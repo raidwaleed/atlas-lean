@@ -59,36 +59,16 @@ private lemma trisect_noRoot : ∀ x : ℚ, ¬ (Polynomial.X ^ 3 - Polynomial.C 
       - (x.den : ℚ) ^ 3 = 0 := by
     linear_combination h8x
   have hint : 8 * x.num ^ 3 - 6 * x.num * (x.den : ℤ) ^ 2 - (x.den : ℤ) ^ 3 = 0 := by
-    have hcast : ((8 * x.num ^ 3 - 6 * x.num * (x.den : ℤ) ^ 2
-        - (x.den : ℤ) ^ 3 : ℤ) : ℚ) = 0 := by
-      push_cast
-      linear_combination key
-    exact_mod_cast hcast
-  have hden8 : x.den ∣ 8 * x.num.natAbs ^ 3 := by
-    have h1 : (x.den : ℤ) ∣ 8 * x.num ^ 3 :=
-      ⟨6 * x.num * (x.den : ℤ) + (x.den : ℤ) ^ 2, by linear_combination hint⟩
-    have h2 : ((x.den : ℤ)).natAbs ∣ (8 * x.num ^ 3).natAbs :=
-      Int.natAbs_dvd_natAbs.mpr h1
-    rwa [Int.natAbs_mul, Int.natAbs_pow] at h2
-  have hnum1 : x.num.natAbs ∣ 1 := by
-    have h1 : (x.num : ℤ) ∣ ((x.den : ℤ)) ^ 3 :=
+    exact_mod_cast key
+  have hna1 : x.num.natAbs = 1 := by
+    have h : x.num ∣ (x.den : ℤ) ^ 3 :=
       ⟨8 * x.num ^ 2 - 6 * (x.den : ℤ) ^ 2, by linear_combination -hint⟩
-    have h2 : x.num.natAbs ∣ (((x.den : ℤ)) ^ 3).natAbs :=
-      Int.natAbs_dvd_natAbs.mpr h1
-    rw [Int.natAbs_pow] at h2
-    have hdd : (((x.den : ℤ))).natAbs = x.den := rfl
-    rw [hdd] at h2
-    have hc : Nat.Coprime x.num.natAbs x.den := Rat.reduced x
-    have e1 : x.num.natAbs ∣ x.den ^ 2 := by
-      have h : x.num.natAbs ∣ x.den ^ 2 * x.den := by rwa [← pow_succ]
-      exact Nat.Coprime.dvd_of_dvd_mul_right hc h
-    have e2 : x.num.natAbs ∣ x.den := by
-      have h : x.num.natAbs ∣ x.den * x.den := by rwa [← pow_two]
-      exact Nat.Coprime.dvd_of_dvd_mul_right hc h
-    have h : x.num.natAbs ∣ 1 * x.den := by rwa [one_mul]
-    exact Nat.Coprime.dvd_of_dvd_mul_right hc h
-  have hna1 : x.num.natAbs = 1 := Nat.dvd_one.mp hnum1
-  have hden8' : x.den ∣ 8 := by simpa [hna1] using hden8
+    apply (x.reduced.pow_right 3).eq_one_of_dvd
+    simpa [Int.natAbs_pow] using Int.natAbs_dvd_natAbs.mpr h
+  have hden8' : x.den ∣ 8 := by
+    have h : (x.den : ℤ) ∣ 8 * x.num ^ 3 :=
+      ⟨6 * x.num * (x.den : ℤ) + (x.den : ℤ) ^ 2, by linear_combination hint⟩
+    simpa [Int.natAbs_mul, Int.natAbs_pow, hna1] using Int.natAbs_dvd_natAbs.mpr h
   have hnum_pm : x.num = 1 ∨ x.num = -1 := by
     have h := Int.natAbs_eq_iff.mp hna1
     simpa using h
@@ -270,25 +250,8 @@ private lemma trisect_not_constructible (IsConstructible : ℝ → Prop)
   have hInt : IsIntegral ℚ (Real.cos (Real.pi / 9)) :=
     ⟨_, trisect_monic, hroot_q⟩
   have hdeg3 : (minpoly ℚ (Real.cos (Real.pi / 9))).natDegree = 3 := by
-    have hmin_irr : Irreducible (minpoly ℚ (Real.cos (Real.pi / 9))) :=
-      minpoly.irreducible hInt
-    have hmin_dvd : minpoly ℚ (Real.cos (Real.pi / 9)) ∣
-        (Polynomial.X ^ 3 - Polynomial.C (3 / 4 : ℚ) * Polynomial.X
-          - Polynomial.C (1 / 8 : ℚ)) :=
-      minpoly.dvd ℚ _ hroot_q
-    have hassoc : Associated (minpoly ℚ (Real.cos (Real.pi / 9)))
-        (Polynomial.X ^ 3 - Polynomial.C (3 / 4 : ℚ) * Polynomial.X
-          - Polynomial.C (1 / 8 : ℚ)) :=
-      Irreducible.associated_of_dvd hmin_irr
-        (trisect_assoc.irreducible hirr) hmin_dvd
-    have hle1 : (minpoly ℚ (Real.cos (Real.pi / 9))).natDegree ≤ 3 := by
-      have h := Polynomial.natDegree_le_of_dvd hassoc.dvd trisect_monic.ne_zero
-      rwa [trisect_natDegree] at h
-    have hle2 : 3 ≤ (minpoly ℚ (Real.cos (Real.pi / 9))).natDegree := by
-      have h := Polynomial.natDegree_le_of_dvd hassoc.symm.dvd
-        (minpoly.ne_zero hInt)
-      rwa [trisect_natDegree] at h
-    omega
+    rw [← minpoly.eq_of_irreducible_of_monic (trisect_assoc.irreducible hirr) hroot_q
+      trisect_monic, trisect_natDegree]
   let F (i : Fin (n + 1)) : IntermediateField ℚ ℝ :=
     (K i).toIntermediateField (SubfieldClass.ratCast_mem (K i))
   have hF0 : F 0 = ⊥ := by

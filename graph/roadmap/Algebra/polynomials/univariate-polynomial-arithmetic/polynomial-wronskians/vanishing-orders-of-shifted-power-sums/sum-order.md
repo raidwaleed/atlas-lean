@@ -13,7 +13,7 @@ Here $\operatorname{ord}_0(P)$ is the greatest $r$ such that $X^r\mid P$. The su
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../polynomial-ring.md)
-- [Field theory reading route](../../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under Prerequisites, for characteristic zero.
+- [Characteristic of a field](../../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for characteristic zero, as in the prerequisites of the field theory reading route.
 
 ## Proof depends on
 

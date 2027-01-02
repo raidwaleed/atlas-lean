@@ -2,6 +2,9 @@
 
 Pell and negative Pell equations, norm equations, Pythagorean triples, Markov triples and quadratic equations in two or three variables.
 
+Mathematics Subject Classification (MSC2020): 11D09.
+
+- [Quadratic and bilinear equations over the integers: core results](quadratic-and-bilinear-equations-core-results.md)
 - [Büchi's problem](b-chi-s-problem/README.md)
 - [Generalized Markov tree computations](generalized-markov-tree-computations/README.md)
 - [Generalized Markov triples](generalized-markov-triples/README.md)

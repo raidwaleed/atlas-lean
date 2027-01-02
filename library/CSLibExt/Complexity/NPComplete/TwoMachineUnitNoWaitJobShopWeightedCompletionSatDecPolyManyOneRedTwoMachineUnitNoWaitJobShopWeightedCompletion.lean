@@ -499,7 +499,9 @@ private theorem emitFrames_spec {emit : Bits → Bits}
     simp only [guarded, unread_workspace, hne, Bool.false_eq_true, ↓reduceIte]
     have ha : advance emit (workspace (delimit p ++ framed ps) out) =
         workspace (framed ps) (out ++ emit p) := by
-      rw [advance, unread_workspace, output_workspace, firstFrame_delimit, afterFrame_delimit]
+      rw [advance, unread_workspace, output_workspace]
+      dsimp only
+      rw [firstFrame_delimit, afterFrame_delimit]
     rw [ha, ite_eq_left hg]
   have run (ps : List Bits) (out : Bits) (k : ℕ) (hk : ps.length ≤ k) :
       afterFrame ((guarded emit)^[k] (workspace (framed ps) out)) = out ++ ps.flatMap emit := by

@@ -1,6 +1,6 @@
 # Strange attractors and chaos: core results
 
-Attractors on which nearby orbits separate exponentially: Lorenz-type flows, Hénon and Lozi maps, singular hyperbolicity, and criteria that prove chaotic behaviour in concrete families.
+Attractors on which orbits separate exponentially in unstable directions: Lorenz-type flows, Hénon and Lozi maps, singular hyperbolicity, and criteria that prove chaotic behaviour in concrete families.
 
 Mathematics Subject Classification (MSC2020): 37D45.
 

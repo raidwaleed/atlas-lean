@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicGeometry.GenericModelOpen
+import Mathlib.AlgebraicGeometry.FunctionField
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry

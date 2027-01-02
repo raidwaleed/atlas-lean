@@ -77,6 +77,10 @@ private theorem uniqueSubgroupOfIndex (G : Type*) [Group G] [Finite G] [IsCyclic
 
 namespace CyclotomicField
 
+-- `CyclotomicField` has its own scalar action of `ℚ`. It equals the one of the `ℚ`-algebra
+-- `CyclotomicField p ℚ`, but not by unfolding instances alone, and Lean then cannot rewrite with
+-- lemmas on `Gal(CyclotomicField p ℚ / ℚ)`.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra in
 /-- **Unique subfield of each degree in the $p$-th cyclotomic field.** Let $p$ be a prime and let
 $s$ be a natural number dividing $p - 1$. Then the $p$-th cyclotomic field $\mathbb{Q}(\zeta_p)$
 has exactly one intermediate field $K$ over $\mathbb{Q}$ with $[K : \mathbb{Q}] = s$. -/

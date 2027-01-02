@@ -22,7 +22,10 @@ open Finset Filter Topology
 
 namespace MetaMathlibExt.FiniteFieldLine
 
-private lemma spectrum_bound (s : Multiset ℂ) {n : ℕ} (hn : 0 < n) {r c : ℝ} (hr : 0 < r)
+/-- If the power sums of a finite multiset of complex numbers at every positive multiple
+of `n > 0` are bounded in norm by a fixed constant times `r` to that power, with `r > 0`,
+then every member has norm at most `r`. -/
+public lemma spectrum_bound (s : Multiset ℂ) {n : ℕ} (hn : 0 < n) {r c : ℝ} (hr : 0 < r)
     (h : ∀ k : ℕ, 0 < k → ‖(s.map (· ^ (n * k))).sum‖ ≤ c * r ^ (n * k)) :
     ∀ z ∈ s, ‖z‖ ≤ r := by
   classical

@@ -56,7 +56,7 @@ private lemma rest_in_inertial_frame (Ω : EuclideanSpace ℝ (Fin 3)) :
     ((cross Ω).toContinuousLinearMap.contDiff.comp contDiff_fst).neg
   have h := EarthScience.rotating_euler_centrifugal_potential isOpen_univ isOpen_univ Ω
     (u := fun y _ => -cross Ω y) (aI := 0) (p := 0) (ρ := 1) (Ψ := 0) hu.contDiffOn
-    contDiffOn_const contDiffOn_const contDiffOn_const (by simp) (by simp [gradient])
+    contDiffOn_const (by simp [gradient])
     (by simp [-EuclideanSpace.cross_anticomm])
   refine ⟨h.1, fun x => ?_⟩
   simpa [gradient, -EuclideanSpace.cross_anticomm] using (h.2 x trivial 0 trivial).1
@@ -70,12 +70,9 @@ private lemma rest_in_inertial_frame (Ω : EuclideanSpace ℝ (Fin 3)) :
 example (Ω x : EuclideanSpace ℝ (Fin 3)) :
     0 = -∇ (fun y => ‖cross Ω y‖ ^ 2 / 2) x - ∇ (fun y => 0 - ‖cross Ω y‖ ^ 2 / 2) x := by
   have hgrad (y : EuclideanSpace ℝ (Fin 3)) := ((rest_in_inertial_frame Ω).1 y).gradient
-  have hp : ContDiff ℝ 1
-      (Function.uncurry fun (y : EuclideanSpace ℝ (Fin 3)) (_ : ℝ) => ‖cross Ω y‖ ^ 2 / 2) :=
-    (((cross Ω).toContinuousLinearMap.contDiff.comp contDiff_fst).norm_sq ℝ).div_const 2
   have h := EarthScience.rotating_euler_centrifugal_potential isOpen_univ isOpen_univ Ω
     (u := 0) (aI := fun y _ => cross Ω (cross Ω y)) (p := fun y _ => ‖cross Ω y‖ ^ 2 / 2)
-    (ρ := 1) (Ψ := 0) contDiffOn_const hp.contDiffOn contDiffOn_const contDiffOn_const (by simp)
+    (ρ := 1) (Ψ := 0) contDiffOn_const contDiffOn_const
     (fun y _ _ _ => by simp [hgrad, -EuclideanSpace.cross_anticomm]) (by simp)
   simpa using (h.2 x trivial 0 trivial).2
 

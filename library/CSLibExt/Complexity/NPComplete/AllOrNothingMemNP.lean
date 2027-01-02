@@ -10,197 +10,143 @@ module
 
 public import CSLibExt.Complexity.NPComplete.AllOrNothingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Data.Fintype.Prod
 
 /-!
 # All or Nothing belongs to NP
 
-The certificate gives the column count, a list of indices, a grid of distances to a root in
-each region and the support of a cycle (including the repeated endpoint). The list of indices
-starts the verifier's bounded quantifiers: it contains zero and is closed under successor up to
-each required bound. In particular no loop runs for a number of steps given in binary.
+A certificate consists of a table of natural numbers, looked up by cell with missing entries read
+as zero, and a list of pairs of natural numbers. The verifier is a Boolean program on the decoded
+instance and certificate, and `mem_NP_of_polyRaw` turns it into membership in NP.
 
-The checks on decoded objects are realised on arbitrary encodings by composing frame loops.
-The distance checks certify region connectivity, and comparing entry positions in the support
-checks the restriction on how often a region can be entered.
+The verifier uses the table to check that every region is connected: some cell of the region is its
+root, and every other cell of the region has a neighbour in the region with a smaller entry. It
+checks that the list is the support of a cycle, including the repeated endpoint. The pairs of
+consecutive cells are the steps of the cycle, and at most one step may enter each region. The other
+two rules are checked on pairs of cells.
+
+The number of regions is given in binary. The verifier first checks that it is at most the number
+of cells, so that it can run through the regions. A well-formed feasible instance whose encoding
+has length $n$ has an accepted certificate of encoded length at most $22 (n + 1)^3$.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.AllOrNothing
 
-open MetaMathlibExt BitstringEncoding Computability DecodedInputTests
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
-
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-
-private theorem readsTail {f : A → List B} (h : Reads f) : Reads (fun a => (f a).tail) := by
-  obtain ⟨r, hr, e⟩ := h
-  refine ⟨_, hr.comp polyAfterFrame, ?_⟩
-  intro x a hx
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp (e hx)
-  change bitDecode (afterFrame (r x)) = some (f a).tail
-  rw [blocks_decode_sound hb]
-  generalize f a = l at hm ⊢
-  cases List.mapM_eq_some_iff_forall₂.mp hm with
-  | nil => rfl
-  | cons h ht =>
-    rw [List.map_cons, List.flatten_cons, afterFrame_delimit, List.tail_cons]
-    exact Option.bind_eq_some_iff.mpr ⟨_, undelimitBlocks_flatten_delimit _,
-      List.mapM_eq_some_iff_forall₂.mpr ht⟩
 
 /-! ### The certificate and its checks -/
 
 private abbrev Point := ℕ × ℕ
 private abbrev Table := List (List ℕ)
-private abbrev Cert := ℕ × List ℕ × Table × List Point
+private abbrev Cert := Table × List Point
 
 private def lookup (t : Table) (x : Point) := (t.getD x.1 []).getD x.2 0
 
-private def near (x y : Point) : Prop :=
-  ((x.1 + 1 = y.1 ∨ y.1 + 1 = x.1) ∧ x.2 = y.2) ∨
-  ((x.2 + 1 = y.2 ∨ y.2 + 1 = x.2) ∧ x.1 = y.1)
+private def near (x y : Point) : Bool :=
+  (decide (x.1 + 1 = y.1) || decide (y.1 + 1 = x.1)) && decide (x.2 = y.2) ||
+    (decide (x.2 + 1 = y.2) || decide (y.2 + 1 = x.2)) && decide (x.1 = y.1)
 
-private def shape (i : AllOrNothingInstance) (w : ℕ) : Prop :=
-  0 < i.2.length ∧ 0 < w ∧ (∀ row ∈ i.2, row.length = w) ∧
-    ∀ row ∈ i.2, ∀ k ∈ row, k < i.1
+private def cells (i : AllOrNothingInstance) : List Point :=
+  (List.range i.2.length).flatMap fun r => (List.range (i.2.headD []).length).map fun c => (r, c)
 
-private def covers (i : AllOrNothingInstance) (w : ℕ) (U : List ℕ) (p : List Point) : Prop :=
-  (∃ n ∈ U, n = 0) ∧ ∀ n ∈ U, (n < i.1 ∨ n < i.2.length ∨ n < w ∨ n < p.length) →
-    ∃ m ∈ U, n + 1 = m
+-- When the number of regions is at most the number of cells, these are all region indices.
+private def regions (i : AllOrNothingInstance) : List ℕ :=
+  (List.range (cells i).length).filter fun k => decide (k < i.1)
 
-private def every (U : List ℕ) (n : ℕ) (P : ℕ → Prop) := ∀ j ∈ U, j < n → P j
+private def shapeCheck (i : AllOrNothingInstance) : Bool :=
+  decide (i.1 ≤ (cells i).length) && i.2.all fun row =>
+    decide (row.length = (i.2.headD []).length) && row.all fun k => decide (k < i.1)
 
-private def eachCell (U : List ℕ) (i : AllOrNothingInstance) (w : ℕ) (P : Point → Prop) :=
-  every U i.2.length fun r => every U w fun c => P (r, c)
+private def connectedCheck (i : AllOrNothingInstance) (D : Table) : Bool :=
+  (regions i).all fun k => (cells i).any fun root => decide (lookup i.2 root = k) &&
+    (cells i).all fun x => !decide (lookup i.2 x = k) || (decide (x = root) ||
+      (cells i).any fun y =>
+        decide (lookup i.2 y = k) && (near x y && decide (lookup D y < lookup D x)))
 
-private def someCell (U : List ℕ) (i : AllOrNothingInstance) (w : ℕ) (P : Point → Prop) :=
-  ¬ eachCell U i w (fun x => ¬ P x)
+-- The pairs of consecutive entries.
+private def steps {α : Type} (p : List α) : List (α × α) := p.zip (p.drop 1)
 
-private def connectedCheck (i : AllOrNothingInstance) (w : ℕ) (U : List ℕ) (D : Table) :=
-  every U i.1 fun k => someCell U i w fun root => lookup i.2 root = k ∧
-    eachCell U i w fun x => lookup i.2 x = k → x = root ∨
-      someCell U i w fun y => lookup i.2 y = k ∧ near x y ∧ lookup D y < lookup D x
+private def cycleCheck (i : AllOrNothingInstance) (p : List Point) : Bool :=
+  decide (3 < p.length) && (p.all (fun x => decide (x ∈ cells i)) &&
+    (decide (p.getD (p.length - 1) (0, 0) = p.getD 0 (0, 0)) &&
+      (decide (p.drop 1).Nodup && (steps p).all fun s => near s.1 s.2)))
 
-private def pt (p : List Point) (j : ℕ) := p.getD j (0, 0)
+private def regionCheck (i : AllOrNothingInstance) (p : List Point) : Bool :=
+  (cells i).all fun x => (cells i).all fun y =>
+    (!decide (lookup i.2 x = lookup i.2 y) || (!decide (x ∈ p) || decide (y ∈ p))) &&
+      (!near x y || (decide (lookup i.2 x = lookup i.2 y) || (decide (x ∈ p) || decide (y ∈ p))))
 
-private def cycleCheck (i : AllOrNothingInstance) (w : ℕ) (U : List ℕ) (p : List Point) :=
-  3 < p.length ∧ (∀ x ∈ p, x.1 < i.2.length ∧ x.2 < w) ∧
-    (every U p.length fun j => ¬ j < p.tail.length → pt p j = pt p 0) ∧
-    (every U p.tail.length fun j => near (pt p j) (pt p.tail j)) ∧
-    every U p.tail.length fun j => every U p.tail.length fun k => pt p.tail j = pt p.tail k → j = k
+private def entryCheck (i : AllOrNothingInstance) (p : List Point) : Bool :=
+  (regions i).all fun k => decide (((steps p).filter fun s =>
+    decide (lookup i.2 s.2 = k) && !decide (lookup i.2 s.1 = k)).length ≤ 1)
 
-private def visited (p : List Point) (x : Point) := ∃ y ∈ p, y = x
+private def check (z : AllOrNothingInstance × Cert) : Bool :=
+  shapeCheck z.1 && (connectedCheck z.1 z.2.1 &&
+    (cycleCheck z.1 z.2.2 && (regionCheck z.1 z.2.2 && entryCheck z.1 z.2.2)))
 
-private def regionCheck (i : AllOrNothingInstance) (w : ℕ) (U : List ℕ) (p : List Point) :=
-  eachCell U i w fun x => eachCell U i w fun y =>
-    (lookup i.2 x = lookup i.2 y → visited p x → visited p y) ∧
-    (near x y → ¬ lookup i.2 x = lookup i.2 y → visited p x ∨ visited p y)
-
-private def enters (t : Table) (p : List Point) (k j : ℕ) :=
-  lookup t (pt p.tail j) = k ∧ ¬ lookup t (pt p j) = k
-
-private def entryCheck (i : AllOrNothingInstance) (U : List ℕ) (p : List Point) :=
-  every U i.1 fun k => every U p.tail.length fun j => every U p.tail.length fun l =>
-    enters i.2 p k j → enters i.2 p k l → j = l
-
-private def check (i : AllOrNothingInstance) (c : Cert) :=
-  shape i c.1 ∧ covers i c.1 c.2.1 c.2.2.2 ∧ connectedCheck i c.1 c.2.1 c.2.2.1 ∧
-    cycleCheck i c.1 c.2.1 c.2.2.2 ∧ regionCheck i c.1 c.2.1 c.2.2.2 ∧ entryCheck i c.2.1 c.2.2.2
-
--- Each quantifier extends the input by one list element. Compare points coordinate by coordinate.
-private theorem testsCheck : Checks (fun q : AllOrNothingInstance × Cert => check q.1 q.2) := by
-  simp only [check, shape, covers, connectedCheck, cycleCheck, regionCheck, entryCheck, someCell,
-    eachCell, every, visited, enters, near, pt, lookup, Prod.ext_iff]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.lengthEq
-    | apply Decoded.Reads.ltLen
-    | apply Checks.eq
-    | apply Checks.lt
-    | apply Reads.self
-    | apply Reads.const
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply readsTail
-    | apply Decoded.Reads.getD
-    | apply Decoded.Reads.add
+attribute [local fun_prop] PolyRaw.le PolyRaw.zip in
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check
+  simp only [shapeCheck, connectedCheck, cycleCheck, regionCheck, entryCheck, regions, cells, near,
+    lookup, steps, ← List.dedup_eq_self]
+  fun_prop
 
 /-! ### Quantification over cells and regions -/
 
 private abbrev Cell (i : AllOrNothingInstance) := Fin (rows i) × Fin (cols i)
 
-variable {i : AllOrNothingInstance} {U : List ℕ} {D : Table} {p : List Point}
+variable {i : AllOrNothingInstance} {D : Table} {p : List Point}
 
 private def coord (x : Cell i) : Point := (x.1, x.2)
 
 private theorem coord_inj {x y : Cell i} : coord x = coord y ↔ x = y := by
   simp [coord, Prod.ext_iff, Fin.ext_iff]
 
-private theorem near_coord (x y : Cell i) : near (coord x) (coord y) ↔ (Grid i).Adj x y := by
-  simp [near, coord, Grid, SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj, Fin.ext_iff]
+private theorem near_coord (x y : Cell i) : near (coord x) (coord y) = true ↔ (Grid i).Adj x y := by
+  simp only [near, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+  simp [coord, Grid, SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj, Fin.ext_iff]
 
 private theorem lookup_coord (x : Cell i) : lookup i.2 (coord x) = region i x := rfl
 
-private theorem width_eq {w : ℕ} (h : shape i w) : w = cols i := by
-  unfold cols
-  exact (h.2.2.1 _ (by cases he : i.2 with
-    | nil => simpa [he] using h.1
-    | cons => simp)).symm
-
-private theorem covers_mem (h : covers i (cols i) U p) {n : ℕ}
-    (hn : n < i.1 ∨ n < rows i ∨ n < cols i ∨ n < p.length) : n ∈ U := by
-  induction n with
-  | zero => obtain ⟨_, hm, rfl⟩ := h.1; exact hm
-  | succ n ih =>
-    unfold rows at *
-    obtain ⟨_, hm, he⟩ := h.2 n (ih (by omega)) (by omega)
-    exact he.symm ▸ hm
-
-private theorem every_iff {n : ℕ} (h : ∀ j < n, j ∈ U) (P : ℕ → Prop) :
-    every U n P ↔ ∀ j < n, P j :=
-  ⟨fun e j hj => e j (h j hj) hj, fun e j _ hj => e j hj⟩
-
-private theorem eachCell_iff (h : covers i (cols i) U p) (P : Point → Prop) :
-    eachCell U i (cols i) P ↔ ∀ x : Cell i, P (coord x) := by
+private theorem mem_cells {x : Point} : x ∈ cells i ↔ ∃ y : Cell i, coord y = x := by
+  simp only [cells, List.mem_flatMap, List.mem_map, List.mem_range]
   constructor
-  · intro e x
-    exact e x.1 (covers_mem h (.inr (.inl x.1.isLt))) x.1.isLt x.2
-      (covers_mem h (.inr (.inr (.inl x.2.isLt)))) x.2.isLt
-  · intro e r _ hr c _ hc
-    exact e (⟨r, hr⟩, ⟨c, hc⟩)
+  · rintro ⟨r, hr, c, hc, rfl⟩
+    exact ⟨(⟨r, hr⟩, ⟨c, hc⟩), rfl⟩
+  · rintro ⟨y, rfl⟩
+    exact ⟨y.1, y.1.isLt, y.2, y.2.isLt, rfl⟩
 
-private theorem someCell_iff (h : covers i (cols i) U p) (P : Point → Prop) :
-    someCell U i (cols i) P ↔ ∃ x : Cell i, P (coord x) := by
-  simp [someCell, eachCell_iff h]
+private theorem length_cells : (cells i).length = Fintype.card (Cell i) := by
+  rw [Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]
+  simp [cells, rows, cols, List.length_flatMap, -List.headD_eq_head?_getD]
+
+private theorem mem_regions (h : i.1 ≤ (cells i).length) {k : ℕ} : k ∈ regions i ↔ k < i.1 := by
+  simp only [regions, List.mem_filter, List.mem_range, decide_eq_true_eq]
+  omega
 
 private def rooted (i : AllOrNothingInstance) (D : Table) :=
   ∀ k < i.1, ∃ r : Cell i, region i r = k ∧ ∀ x : Cell i, region i x = k → x = r ∨
     ∃ y : Cell i, region i y = k ∧ (Grid i).Adj x y ∧ lookup D (coord y) < lookup D (coord x)
 
-private theorem connectedCheck_iff (h : covers i (cols i) U p) :
-    connectedCheck i (cols i) U D ↔ rooted i D := by
-  have hk : ∀ j < i.1, j ∈ U := fun _ hj => covers_mem h (.inl hj)
-  simp only [connectedCheck, every_iff hk, someCell_iff h, eachCell_iff h, lookup_coord,
-    coord_inj, near_coord, rooted]
+private theorem connectedCheck_iff (h : i.1 ≤ (cells i).length) :
+    connectedCheck i D = true ↔ rooted i D := by
+  simp only [connectedCheck, List.all_eq_true, List.any_eq_true, mem_regions h, mem_cells,
+    exists_exists_eq_and, forall_exists_index, forall_apply_eq_imp_iff, Bool.and_eq_true,
+    Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq,
+    ← imp_iff_not_or, lookup_coord, coord_inj, near_coord, rooted]
 
 private abbrev Part (i : AllOrNothingInstance) (k : ℕ) := {x : Cell i // region i x = k}
 
 private abbrev partGraph (i : AllOrNothingInstance) (k : ℕ) : SimpleGraph (Part i k) :=
   (Grid i).induce {x | region i x = k}
 
-private theorem wellFormed_of_rooted (hs : shape i (cols i)) (hr : rooted i D) : WellFormed i := by
-  refine ⟨hs.1, hs.2.1, hs.2.2.1, hs.2.2.2, fun k hk => ?_⟩
+private theorem connected_of_rooted (hr : rooted i D) {k : ℕ} (hk : k < i.1) :
+    (partGraph i k).Connected := by
   obtain ⟨r, hkr, ht⟩ := hr k hk
   let root : Part i k := ⟨r, hkr⟩
   have reach : ∀ x : Part i k, (partGraph i k).Reachable x root := by
@@ -253,178 +199,87 @@ private theorem exists_depth (h : WellFormed i) :
 
 /-! ### Recovering the cycle -/
 
-private theorem points_of_bounds (h : ∀ x ∈ p, x.1 < rows i ∧ x.2 < cols i) :
-    ∃ l : List (Cell i), p = l.map coord := by
-  induction p with
-  | nil => exact ⟨[], rfl⟩
-  | cons x p ih =>
-    obtain ⟨hr, hc⟩ := h x (by simp)
-    obtain ⟨l, rfl⟩ := ih fun y hy => h y (List.mem_cons_of_mem _ hy)
-    exact ⟨(⟨x.1, hr⟩, ⟨x.2, hc⟩) :: l, rfl⟩
+private theorem isChain_iff_steps {α : Type} {R : α → α → Prop} {l : List α} :
+    l.IsChain R ↔ ∀ s ∈ steps l, R s.1 s.2 := by
+  induction l with
+  | nil => simp [steps]
+  | cons a l ih => cases l <;> simp_all [steps]
 
-private theorem pt_map {l : List (Cell i)} {j : ℕ} (hj : j < l.length) :
-    pt (l.map coord) j = coord l[j] := by
-  simp [pt, List.getD, hj]
+private theorem chain_map {l : List (Cell i)} :
+    (∀ s ∈ steps (l.map coord), near s.1 s.2 = true) ↔ l.IsChain (Grid i).Adj := by
+  rw [← isChain_iff_steps (R := fun x y => near x y = true), List.isChain_map]
+  simp only [near_coord]
 
-private theorem cycle_of_check (hu : covers i (cols i) U p)
-    (h : cycleCheck i (cols i) U p) :
+private theorem coord_injective : Function.Injective (coord (i := i)) := fun _ _ => coord_inj.mp
+
+private theorem cycle_of_check (h : cycleCheck i p = true) :
     ∃ u, ∃ c : (Grid i).Walk u u, c.IsCycle ∧ p = c.support.map coord := by
-  obtain ⟨hlen, hb, hclose, ha, hd⟩ := h
-  obtain ⟨l, rfl⟩ := points_of_bounds (i := i) hb
-  rw [List.length_map] at hlen
-  have inU (j : ℕ) (hj : j < l.length) : j ∈ U :=
-    covers_mem hu (.inr (.inr (.inr (by simpa using hj))))
-  rw [List.length_map, ← List.map_tail] at hclose
-  rw [← List.map_tail, List.length_map] at ha
-  rw [← List.map_tail, List.length_map] at hd
-  have hn : l ≠ [] := by intro he; simp [he] at hlen
+  simp only [cycleCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, mem_cells] at h
+  obtain ⟨hlen, hb, hclose, hd, ha⟩ := h
+  obtain ⟨l, rfl⟩ : ∃ l : List (Cell i), l.map coord = p := by
+    rwa [← Set.mem_range, Set.range_list_map]
+  rw [chain_map] at ha
+  rw [← List.map_drop, List.nodup_map_iff coord_injective, List.drop_one] at hd
+  rw [List.length_map] at hlen hclose
+  have hn : l ≠ [] := by rintro rfl; simp at hlen
   have he : l.getLast hn = l.head hn := by
-    have hl : l.length - 1 < l.length := by omega
-    have eq := hclose _ (inU _ hl) hl (by simp)
-    rw [pt_map hl, pt_map (by omega), coord_inj] at eq
-    simpa only [List.getLast_eq_getElem, List.head_eq_getElem] using eq
-  have chain : l.IsChain (Grid i).Adj := by
-    rw [List.isChain_iff_getElem]
-    intro j hj
-    have lt : j < l.tail.length := by simp; omega
-    have adj := ha j (inU j (by omega)) lt
-    dsimp only at adj
-    rw [pt_map (by omega), pt_map lt, near_coord, List.getElem_tail] at adj
-    exact adj
-  have nd : l.tail.Nodup := by
-    rw [List.nodup_iff_injective_getElem]
-    rintro ⟨a, ha⟩ ⟨b, hb⟩ hab
-    have sub : l.tail.length ≤ l.length := by simp
-    apply Fin.ext
-    apply hd a (inU a (ha.trans_le sub)) ha b (inU b (hb.trans_le sub)) hb
-    rw [pt_map ha, pt_map hb, coord_inj]
-    exact hab
-  let c := (SimpleGraph.Walk.ofSupport l hn chain).copy rfl he
+    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega),
+      List.getElem_map, List.getElem_map, coord_inj] at hclose
+    simpa only [List.getLast_eq_getElem, List.head_eq_getElem] using hclose
+  let c := (SimpleGraph.Walk.ofSupport l hn ha).copy rfl he
   have hs : c.support = l := by simp [c]
   have hc : 3 ≤ c.length := by rw [← hs, SimpleGraph.Walk.length_support] at hlen; omega
   refine ⟨_, c, SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length.mpr ⟨?_, hc⟩, by rw [hs]⟩
   rw [SimpleGraph.Walk.isPath_def, c.support_tail_of_not_nil
     (SimpleGraph.Walk.not_nil_iff_lt_length.mpr (by omega)), hs]
-  exact nd
+  exact hd
 
 variable {u : Cell i} {c : (Grid i).Walk u u}
 
-private theorem cycle_passes (hc : c.IsCycle) :
-    cycleCheck i (cols i) U (c.support.map coord) := by
+private theorem cycle_passes (hc : c.IsCycle) : cycleCheck i (c.support.map coord) = true := by
   obtain ⟨hp, hl⟩ := SimpleGraph.Walk.isCycle_iff_isPath_tail_and_le_length.mp hc
   rw [SimpleGraph.Walk.isPath_def, c.support_tail_of_not_nil
     (SimpleGraph.Walk.not_nil_iff_lt_length.mpr (by omega))] at hp
   have hs := c.length_support
-  unfold cycleCheck
-  simp only [← List.map_tail, List.length_map]
-  refine ⟨by omega, ?_, ?_, ?_, ?_⟩
-  · intro x hx
-    obtain ⟨y, -, rfl⟩ := List.mem_map.mp hx
-    exact ⟨y.1.isLt, y.2.isLt⟩
-  · intro j _ hj hlast
-    rw [List.length_tail] at hlast
-    rw [pt_map hj, pt_map (by omega), coord_inj, ← c.getVert_eq_support_getElem (by omega),
-      show j = c.length by omega]
+  simp only [cycleCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, mem_cells,
+    chain_map, List.length_map, ← List.map_drop, List.nodup_map_iff coord_injective, List.drop_one]
+  refine ⟨by omega, fun x hx => ?_, ?_, hp, c.isChain_adj_support⟩
+  · obtain ⟨y, -, rfl⟩ := List.mem_map.mp hx
+    exact ⟨y, rfl⟩
+  · rw [List.getD_eq_getElem _ _ (by simp), List.getD_eq_getElem _ _ (by simp),
+      List.getElem_map, List.getElem_map, coord_inj, ← List.getLast_eq_getElem (by simp),
+      ← List.head_eq_getElem (by simp)]
     simp
-  · intro j _ hj
-    have hj' : j + 1 < c.support.length := by rw [List.length_tail] at hj; omega
-    rw [pt_map (by omega), pt_map hj, near_coord, List.getElem_tail]
-    exact List.isChain_iff_getElem.mp c.isChain_adj_support _ hj'
-  · intro j _ hj k _ hk he
-    rw [pt_map hj, pt_map hk, coord_inj] at he
-    exact congrArg Fin.val (List.nodup_iff_injective_getElem.mp hp
-      (a₁ := ⟨j, hj⟩) (a₂ := ⟨k, hk⟩) he)
 
 /-! ### The puzzle rules -/
 
-private theorem unique_index_iff {α : Type} (f : α → Bool) (l : List α) :
-    (∀ j, ∀ hj : j < l.length, ∀ k, ∀ hk : k < l.length,
-      f l[j] → f l[k] → j = k) ↔ (l.filter f).length ≤ 1 := by
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    by_cases h : f a = true
-    · simp only [List.filter_cons_of_pos h, List.length_cons, Nat.succ_le_succ_iff,
-        Nat.le_zero_eq, List.length_eq_zero_iff, List.filter_eq_nil_iff]
-      constructor
-      · intro e x hx
-        obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
-        intro hf
-        exact Nat.succ_ne_zero _ (e (k + 1) (by omega) 0 (by omega) hf h)
-      · intro no j hj k hk hj' hk'
-        cases j with
-        | succ j => exact (no _ (List.getElem_mem (n := j) (by omega)) hj').elim
-        | zero =>
-          cases k with
-          | zero => rfl
-          | succ k => exact (no _ (List.getElem_mem (n := k) (by omega)) hk').elim
-    · rw [List.filter_cons_of_neg h, ← ih]
-      constructor
-      · intro e j hj k hk fj fk
-        exact Nat.succ.inj (e _ (Nat.succ_lt_succ hj) _ (Nat.succ_lt_succ hk) fj fk)
-      · intro e j hj k hk fj fk
-        cases j with
-        | zero => exact (h fj).elim
-        | succ j =>
-          cases k with
-          | zero => exact (h fk).elim
-          | succ k =>
-            exact congrArg Nat.succ (e j (Nat.lt_of_succ_lt_succ hj) k
-              (Nat.lt_of_succ_lt_succ hk) fj fk)
+private theorem steps_support {u v : Cell i} (c : (Grid i).Walk u v) :
+    steps (c.support.map coord) = c.darts.map fun d => (coord d.fst, coord d.snd) := by
+  induction c with
+  | nil => rfl
+  | cons h c ih => cases c <;> simp_all [steps]
 
-private theorem entry_iff (hu : covers i (cols i) U (c.support.map coord)) :
-    entryCheck i U (c.support.map coord) ↔ ∀ k < i.1, (c.darts.filter fun d =>
-      region i d.snd = k ∧ region i d.fst ≠ k).length ≤ 1 := by
-  have hk : ∀ j < i.1, j ∈ U := fun _ hj => covers_mem hu (.inl hj)
-  have hd : ∀ j < c.darts.length, j ∈ U := by
-    intro j hj
-    have hlt : j < c.length := by simpa using hj
-    exact covers_mem hu (.inr (.inr (.inr (by simpa using hlt.le))))
-  have len : (c.support.map coord).tail.length = c.darts.length := by simp
-  simp only [entryCheck, len, every_iff hk, every_iff hd, ← unique_index_iff]
-  refine forall_congr' fun k => forall_congr' fun _ => ?_
-  refine forall_congr' fun j => forall_congr' fun hj => forall_congr' fun l =>
-    forall_congr' fun hl => ?_
-  have he (n : ℕ) (hn : n < c.darts.length) : enters i.2 (c.support.map coord) k n ↔
-      region i c.darts[n].snd = k ∧ region i c.darts[n].fst ≠ k := by
-    have hlt : n < c.length := by simpa using hn
-    unfold enters
-    rw [← List.map_tail, pt_map (by simpa using hlt), pt_map (by simp; omega),
-      lookup_coord, lookup_coord, SimpleGraph.Walk.snd_darts_getElem,
-      SimpleGraph.Walk.fst_darts_getElem, List.getElem_dropLast]
-  simp only [he j hj, he l hl, decide_eq_true_eq]
-
-private theorem rules_iff (hu : covers i (cols i) U (c.support.map coord)) :
-    regionCheck i (cols i) U (c.support.map coord) ∧ entryCheck i U (c.support.map coord) ↔
+private theorem rules_iff (h : i.1 ≤ (cells i).length) :
+    regionCheck i (c.support.map coord) = true ∧ entryCheck i (c.support.map coord) = true ↔
       Solves i c := by
-  have hv (x : Cell i) : visited (c.support.map coord) (coord x) ↔ x ∈ c.support := by
-    simp [visited, coord_inj]
-  simp only [regionCheck, eachCell_iff hu, lookup_coord, near_coord, hv, entry_iff hu, Solves,
-    forall_and, ne_eq]
+  have hv (x : Cell i) : coord x ∈ c.support.map coord ↔ x ∈ c.support := by simp [coord_inj]
+  simp only [regionCheck, entryCheck, steps_support, List.all_eq_true, mem_regions h, mem_cells,
+    forall_exists_index, forall_apply_eq_imp_iff, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', Bool.eq_false_iff, decide_eq_true_eq, hv, lookup_coord, near_coord, Solves,
+    List.filter_map, List.length_map, Function.comp_def, ← decide_not, ← Bool.decide_and, ne_eq,
+    or_iff_not_imp_left, not_not, forall_and]
   tauto
 
-private theorem check_sound {w : ℕ} (h : check i (w, U, D, p)) :
+private theorem check_sound (h : check (i, D, p) = true) :
     WellFormed i ∧ AllOrNothingFeasible i := by
-  obtain ⟨hs, hu, hd, hc, hr, he⟩ := h
-  have hw : w = cols i := width_eq hs
-  subst w
-  obtain ⟨u, c, hcyc, rfl⟩ := cycle_of_check hu hc
-  exact ⟨wellFormed_of_rooted hs ((connectedCheck_iff hu).mp hd), u, c, hcyc,
-    (rules_iff hu).mp ⟨hr, he⟩⟩
+  simp only [check, shapeCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+  obtain ⟨⟨hR, hs⟩, hd, hc, hr⟩ := h
+  obtain ⟨u, c, hcyc, rfl⟩ := cycle_of_check hc
+  exact ⟨⟨u.1.pos, u.2.pos, fun row h => (hs row h).1, fun row h => (hs row h).2,
+    fun k hk => connected_of_rooted ((connectedCheck_iff hR).mp hd) hk⟩, u, c, hcyc,
+    (rules_iff hR).mp hr⟩
 
 /-! ### Size and completeness -/
-
--- On a rectangular grid the number of cells is the sum of the decoded row lengths.
-private theorem cells_le {x : List Bool} (hx : bitDecode x = some i) (h : WellFormed i) :
-    Fintype.card (Cell i) ≤ x.length := by
-  have he : (i.2.map List.length).sum = rows i * cols i := by
-    rw [List.map_congr_left (g := fun _ => cols i) h.2.2.1]
-    simp [rows]
-  obtain ⟨a, b, rfl, -, hb⟩ := decoded_pair_parts hx
-  have hs := sum_le_of_decode (α := List ℕ) List.length (fun _ _ e => decoded_list_length_le e) hb
-  rw [he] at hs
-  simp only [Cell, Fintype.card_prod, Fintype.card_fin, List.length_append]
-  omega
 
 private theorem regions_le (h : WellFormed i) : i.1 ≤ Fintype.card (Cell i) := by
   classical
@@ -435,86 +290,76 @@ private theorem regions_le (h : WellFormed i) : i.1 ≤ Fintype.card (Cell i) :=
   simpa using Fintype.card_le_of_injective _ inj
 
 private theorem dimensions_le (h : WellFormed i) :
-    rows i ≤ Fintype.card (Cell i) ∧ cols i ≤ Fintype.card (Cell i) := by
-  simp only [Cell, Fintype.card_prod, Fintype.card_fin]
-  exact ⟨Nat.le_mul_of_pos_right _ h.2.1, Nat.le_mul_of_pos_left _ h.1⟩
+    rows i ≤ (bitEncode i).length ∧ cols i ≤ (bitEncode i).length := by
+  have hi := PolyRaw.length_encode_snd_le i
+  refine ⟨(PolyRaw.length_le_encode_list i.2).trans hi, ?_⟩
+  have hm : i.2.headD [] ∈ i.2 := by
+    rw [List.headD_eq_head?_getD, List.head?_eq_some_head (List.length_pos_iff.mp h.1)]
+    exact List.head_mem _
+  exact ((PolyRaw.length_le_encode_list _).trans (PolyRaw.length_encode_mem_le hm)).trans hi
 
-private theorem depth_length {N : ℕ} {d : Cell i → ℕ} (hr : rows i ≤ N) (hc : cols i ≤ N)
-    (hd : ∀ x, d x < N) : (bitEncode (tableOf d)).length ≤ N * (2 * (N * (2 * N + 1)) + 1) := by
-  apply le_trans (length_bitEncode_list_le (m := N * (2 * N + 1)) ?_)
-  · apply Nat.mul_le_mul_right
-    simpa [tableOf] using hr
-  intro row hrow
+private theorem table_length {N : ℕ} {d : Cell i → ℕ} (hr : rows i ≤ N) (hc : cols i ≤ N)
+    (hd : ∀ x, (d x).size ≤ 2 * N) :
+    (bitEncode (tableOf d)).length ≤ N * (2 * (N * (2 * (2 * N) + 1)) + 1) := by
+  refine (PolyRaw.length_encode_list_le _ _ fun row hrow => ?_).trans
+    (Nat.mul_le_mul_right _ (by simpa [tableOf] using hr))
   obtain ⟨r, rfl⟩ := List.mem_ofFn.mp hrow
-  apply bounded_nat_list_encode_length_le _ _ (by simpa using hc)
-  intro n hn
+  refine (PolyRaw.length_encode_list_le _ (2 * N) fun n hn => ?_).trans
+    (Nat.mul_le_mul_right _ (by simpa using hc))
   obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hn
+  rw [BinaryNatEncoding.length_bitEncode]
   exact hd _
 
-private theorem path_length {N : ℕ} (hr : rows i ≤ N) (hc : cols i ≤ N)
-    (hl : c.support.length ≤ N) :
-    (bitEncode (c.support.map coord)).length ≤ N * (2 * (3 * N + 1) + 1) := by
-  apply le_trans (length_bitEncode_list_le (m := 3 * N + 1) ?_)
-  · apply Nat.mul_le_mul_right
-    simpa using hl
-  intro a ha
+private theorem path_length {N : ℕ} (hr : rows i ≤ N) (hc : cols i ≤ N) (l : List (Cell i)) :
+    (bitEncode (l.map coord)).length ≤ l.length * (2 * (3 * N + 1) + 1) := by
+  refine (PolyRaw.length_encode_list_le _ (3 * N + 1) fun a ha => ?_).trans (by simp)
   obtain ⟨x, -, rfl⟩ := List.mem_map.mp ha
-  have hr' : x.1.val.size ≤ N := Nat.size_le.mpr
-    ((x.1.isLt.trans_le hr).trans Nat.lt_two_pow_self)
-  have hc' : x.2.val.size ≤ N := Nat.size_le.mpr
-    ((x.2.isLt.trans_le hc).trans Nat.lt_two_pow_self)
-  rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-  unfold coord
-  dsimp only
+  have h₁ := Nat.size_le.mpr ((x.1.isLt.trans_le hr).trans Nat.lt_two_pow_self)
+  have h₂ := Nat.size_le.mpr ((x.2.isLt.trans_le hc).trans Nat.lt_two_pow_self)
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, coord]
   omega
 
-private theorem check_complete {x : List Bool} (hx : bitDecode x = some i) (h : WellFormed i)
-    (hf : AllOrNothingFeasible i) :
-    ∃ t : Cert, (bitEncode t).length ≤ 40 * (x.length + 2) ^ 3 ∧ check i t := by
+private theorem check_complete (h : WellFormed i) (hf : AllOrNothingFeasible i) :
+    ∃ t : Cert, check (i, t) = true ∧
+      (bitEncode t).length ≤ 22 * ((bitEncode i).length + 1) ^ 3 := by
   obtain ⟨u, c, hc, hs⟩ := hf
   obtain ⟨d, hd, hbd⟩ := exists_depth h
-  let N := x.length + 2
-  have hcard := cells_le hx h
-  have hr := (dimensions_le h).1.trans hcard
-  have hw := (dimensions_le h).2.trans hcard
-  have hk := (regions_le h).trans hcard
-  have hl : c.length ≤ x.length := (hc.length_le_natCard.trans (by simpa using hcard))
-  have hlen : c.support.length ≤ N := by rw [c.length_support]; unfold N; omega
-  have hu : covers i (cols i) (List.range N) (c.support.map coord) := by
-    refine ⟨⟨0, List.mem_range.mpr (by unfold N; omega), rfl⟩, fun n _ hn => ?_⟩
-    rw [List.length_map, c.length_support] at hn
-    change n < i.1 ∨ n < rows i ∨ n < cols i ∨ n < c.length + 1 at hn
-    exact ⟨n + 1, List.mem_range.mpr (by unfold N; omega), rfl⟩
-  refine ⟨(cols i, List.range N, tableOf d, c.support.map coord), ?_,
-    ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩, hu, (connectedCheck_iff hu).mpr hd, cycle_passes hc,
-    (rules_iff hu).mpr hs⟩
-  have hr' : rows i ≤ N := by unfold N; omega
-  have hw' : cols i ≤ N := by unfold N; omega
-  have hsize : (cols i).size ≤ N := Nat.size_le.mpr (hw'.trans_lt Nat.lt_two_pow_self)
-  have hU := bounded_nat_list_encode_length_le (List.range N) N (by simp)
-    (fun _ hmem => List.mem_range.mp hmem)
-  have hD := depth_length (d := d) hr' hw' (fun x => (hbd x).trans_le
-    (hcard.trans (by unfold N; omega)))
-  have hP := path_length hr' hw' hlen
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  unfold N at *
-  nlinarith [Nat.zero_le (x.length ^ 3), Nat.zero_le (x.length ^ 2)]
+  have hR := (regions_le h).trans_eq length_cells.symm
+  refine ⟨(tableOf d, c.support.map coord), ?_, ?_⟩
+  · simp only [check, shapeCheck, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+    exact ⟨⟨hR, fun row hr => ⟨h.2.2.1 row hr, h.2.2.2.1 row hr⟩⟩, (connectedCheck_iff hR).mpr hd,
+      cycle_passes hc, (rules_iff hR).mpr hs⟩
+  obtain ⟨hr, hw⟩ := dimensions_le h
+  generalize (bitEncode i).length = N at *
+  have hcard : Fintype.card (Cell i) ≤ N * N := by
+    simpa only [Cell, Fintype.card_prod, Fintype.card_fin] using Nat.mul_le_mul hr hw
+  have hD := table_length (d := d) hr hw fun x => Nat.size_le.mpr <| by
+    rw [two_mul, pow_add]
+    exact ((hbd x).trans_le hcard).trans_le
+      (Nat.mul_le_mul Nat.lt_two_pow_self.le Nat.lt_two_pow_self.le)
+  have hl : c.support.length ≤ N * N + 1 := by
+    rw [c.length_support]
+    exact Nat.succ_le_succ ((hc.length_le_natCard.trans_eq Nat.card_eq_fintype_card).trans hcard)
+  have hP := (path_length hr hw c.support).trans (Nat.mul_le_mul_right _ hl)
+  rw [PolyRaw.length_encode_prod]
+  nlinarith [Nat.zero_le (N ^ 2)]
 
 /-- **ALL OR NOTHING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem allOrNothing_mem_NP :
     allOrNothingDec ∈ Cslib.Complexity.NP := by
-  have ht := polyDecodable_list (polyDecodable_list polyDecodable_nat)
-  have hi : PolyDecodable AllOrNothingInstance := polyDecodable_prod polyDecodable_nat ht
-  have hc : PolyDecodable Cert := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-      (polyDecodable_prod ht (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-        polyDecodable_nat))))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ AllOrNothingFeasible i)
-    (check := check) hi hc (Polynomial.C 40 * (Polynomial.X + Polynomial.C 2) ^ 3)
-    (fun x => ?_) testsCheck (fun _ _ h => check_sound h) (fun x i hx h => ?_)
-  · cases hx : bitDecode (α := AllOrNothingInstance) x <;> simp [allOrNothingDec, hx]
-  · obtain ⟨t, hl, ht⟩ := check_complete hx h.1 h.2
-    exact ⟨t, ht, by simpa using hl⟩
+  refine mem_NP_of_polyRaw (α := AllOrNothingInstance) (β := Cert) ?_ ?_ ?_ ?_
+    (P := fun i => WellFormed i ∧ AllOrNothingFeasible i) (fun x => ?_) polyRaw_check
+    (fun _ _ h => check_sound h) (Polynomial.C 22 * (Polynomial.X + Polynomial.C 1) ^ 3)
+    fun i h => by simpa using check_complete h.1 h.2
+  · exact polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+  · exact polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+  · exact polyCanonical_prod (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat))
+  · exact polyDecodable_prod (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+  · cases h : bitDecode (α := AllOrNothingInstance) x <;> simp [allOrNothingDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.AllOrNothing

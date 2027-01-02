@@ -28,7 +28,8 @@ Moreover, these axioms force $\operatorname{Sq}^1$ to coincide with the mod-$2$ 
 
 ## Proof depends on
 
-- [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md): a family with the stated suspension and Bockstein identities.
+- [Equivariant higher diagonals and descent of relative self-products](equivariant-higher-diagonals-and-descent-of-relative-self-products.md): construction, naturality, additivity and normalization.
+- [Relative Cartan stability and the first square as Bockstein](relative-cartan-stability-and-the-first-square-as-bockstein.md): the relative Cartan formula, connecting maps, suspension and the Bockstein identity.
 - [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md): equality of any two such families.
 - [Cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operation.md)
 - [Classification of unstable cohomology operations](../unstable-to-stable-and-serre-finiteness/cohomology-operations-classification.md)

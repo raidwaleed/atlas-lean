@@ -2,6 +2,9 @@
 
 Strong-operator closures, commutants and the bicommutant theorem, Kaplansky density, generated von Neumann algebras, the bidual of B(H), finite von Neumann algebras and free group factors.
 
+Mathematics Subject Classification (MSC2020): 46L10.
+
+- [Von Neumann algebras: core results](von-neumann-algebras-core-results.md)
 - [Concrete von Neumann algebras](concrete-von-neumann-algebras/README.md)
 - [Fuglede–Putnam theorem](fuglede-putnam-theorem/README.md)
 - [Kaplansky density theorem](kaplansky-density-theorem/README.md)
@@ -17,10 +20,17 @@ Strong-operator closures, commutants and the bicommutant theorem, Kaplansky dens
 - [The isomorphism problem for free group factors](isomorphism-of-free-group-factors/README.md)
 - [The bidual of the bounded operators on a Hilbert space](operator-bidual/README.md)
 - [Bicommutant theorem in strong topology](strong-closure-eq-bicommutant.md)
+- [Comparison theorem for projections in a von Neumann algebra](comparison-theorem-for-projections.md)
+- [Decomposition of a von Neumann algebra into types I, II$_1$, II$_\infty$ and III](decomposition-into-types.md)
+- [Dixmier's approximation theorem for von Neumann algebras](dixmier-approximation-theorem.md)
 - [Kadison–Kastler distance between von Neumann algebras](kadison-kastler-distance.md)
 - [Kadison–Kastler distance under near-identity unitary conjugation](kadison-kastler-distance-under-unitary-conjugation.md)
 - [Strong Kadison–Kastler stability for a fixed von Neumann algebra](strong-kadison-kastler-stability.md)
 - [Near-identity unitary conjugacy when one von Neumann algebra is amenable](amenable-kadison-kastler-conjugacy.md)
 - [Bounded Hochschild cohomology with self coefficients](bounded-hochschild-cohomology-with-self-coefficients.md)
 - [Joint tracial continuity of scalar matrix coefficients of separately normal multilinear maps](joint-tracial-continuity-of-multilinear-matrix-coefficients.md)
+- [Hyperfiniteness and modular invariants of von Neumann factors](classification-of-factors/README.md)
+- [Subfactors of von Neumann algebras and their classification](subfactors/README.md)
+- [Noncommutative measure theory](noncommutative-measure-theory/README.md)
+- [Duality, convexity and martingale inequalities for measurable operators](noncommutative-lp-spaces/README.md)
 - [Vanishing of bounded Hochschild cohomology for property Γ factors](property-gamma-bounded-hochschild-vanishing.md)

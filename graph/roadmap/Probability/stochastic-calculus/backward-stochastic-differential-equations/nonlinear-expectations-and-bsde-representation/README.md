@@ -7,6 +7,7 @@ Filtration-consistent nonlinear expectations, after Coquet, Hu, Mémin and Peng:
 - [Conditional F-expectations are time-consistent and monotone](conditional-f-expectations-are-time-consistent-and-monotone.md)
 - [Translation invariance of g-expectations](translation-invariance-of-g-expectations.md)
 - [Basic properties of g-expectations](basic-properties-of-g-expectations.md)
+- [A second-moment bound for the g-expectation with driver $\mu|z|$](second-moment-bound-for-mu-expectation.md)
 - [Conditional domination of F-expectations](conditional-domination-of-f-expectations.md)
 - [Conditional g-expectation at a stopping time](conditional-g-expectation-at-a-stopping-time.md)
 - [Nonlinear optional sampling at finite-valued stopping times](nonlinear-optional-sampling-at-finite-valued-stopping-times.md)

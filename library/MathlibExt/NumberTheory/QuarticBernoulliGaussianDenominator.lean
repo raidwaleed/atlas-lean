@@ -13,6 +13,7 @@ public import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.NumberTheory.Padics.WithVal
 import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 open Finset Polynomial
 

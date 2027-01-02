@@ -2,9 +2,18 @@
 
 This settles [A Cohn–Elkies function in dimension 8](cohn-elkies-function-dim-eight.md) in the affirmative: its statement holds.
 
-Viazovska constructed a radial Schwartz function $g$ on $\mathbb{R}^8$ with $g(x) \le 0$ for
-$|x| \ge \sqrt{2}$, $\hat g \ge 0$ and $g(0) = \hat g(0) = 1$, proving that $E_8$ gives the densest sphere packing
-in dimension 8.
+There is a radial real Schwartz function $g$ on $\mathbb{R}^8$ with $g(0) = \hat g(0) = 1$, $g(x) \le 0$ for every $x$
+with $|x| \ge \sqrt{2}$, and $\hat g(\xi)$ real and nonnegative for every $\xi$, where
+$\hat g(\xi) = \int g(x) e^{-2\pi i\langle x, \xi\rangle}\,dx$. Viazovska constructed such a function, the auxiliary
+function that the Cohn–Elkies linear programming bound needs in dimension 8 for the radius $\sqrt{2}$. The result is
+only that such a function exists: neither that bound, nor the density of the $E_8$ packing, nor its optimality is part
+of it.
+
+## Remarks
+
+The source's claims beyond the statement above. With this function Viazovska proves that $E_8$ gives the densest sphere
+packing in dimension 8 (*The sphere packing problem in dimension 8*, Theorem 1). See
+[Sphere packing in dimensions 8 and 24: optimal densities hold](../../../../Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings/sphere-packing-in-dimensions-8-and-24/sphere-packing-density-eight-twenty-four-2.md).
 
 ## Sources
 

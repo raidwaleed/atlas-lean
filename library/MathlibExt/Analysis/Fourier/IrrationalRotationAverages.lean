@@ -128,23 +128,23 @@ private theorem tendsto_avg_exp {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi)
     simp only [avg]
     congr 1
     refine sum_congr rfl fun j _ ↦ ?_
-    rw [hzdef, ← exp_nat_mul]
+    rw [hzdef, ← exp_natCast_mul]
     congr 1
     push_cast; ring
 
 /-- The theorem for complex trigonometric polynomials, i.e. the span of the Fourier monomials. -/
 private theorem tendsto_avg_span {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi)))
     {P : C(AddCircle (2 * Real.pi), ℂ)}
-    (hP : P ∈ Submodule.span ℂ (Set.range (fourier (T := 2 * Real.pi)))) :
+    (hP : P ∈ Submodule.span ℂ (Set.range (AddCircle.fourier (T := 2 * Real.pi)))) :
     Tendsto (avg γ fun x ↦ P x) atTop (𝓝 (mean fun x ↦ P x)) := by
   have hc : ∀ Q : C(AddCircle (2 * Real.pi), ℂ), Continuous fun x : ℝ ↦ Q x :=
     fun Q ↦ Q.continuous.comp (AddCircle.continuous_mk' _)
   induction hP using Submodule.span_induction with
   | mem _ h =>
     obtain ⟨k, rfl⟩ := h
-    have he : (fun x : ℝ ↦ fourier (T := 2 * Real.pi) k x) = fun x : ℝ ↦ exp (k * x * I) := by
+    have he : (fun x : ℝ ↦ AddCircle.fourier (T := 2 * Real.pi) k x) = fun x : ℝ ↦ exp (k * x * I) := by
       funext x
-      rw [fourier_coe_apply]
+      rw [AddCircle.fourier_coe_apply]
       congr 1
       field_simp
       push_cast
@@ -158,11 +158,11 @@ private theorem tendsto_avg_span {γ : ℝ} (hγ : Irrational (γ / (2 * Real.pi
     rw [h0, h1]
     simp [mean]
   | add P Q _ _ hP hQ =>
-    simp only [ContinuousMap.add_apply]
+    simp only [add_apply]
     rw [mean_add ((hc P).intervalIntegrable _ _) ((hc Q).intervalIntegrable _ _)]
     exact (hP.add hQ).congr fun n ↦ (avg_add γ _ _ n).symm
   | smul c P _ hP =>
-    simp only [ContinuousMap.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     rw [mean_smul]
     exact (hP.const_mul c).congr fun n ↦ (avg_smul γ c _ n).symm
 
@@ -192,8 +192,8 @@ theorem tendsto_average_periodic {f : ℝ → ℝ} (hf : Continuous f)
     rw [Metric.tendsto_atTop]
     intro ε hε
     have hmem :
-        G ∈ (Submodule.span ℂ (Set.range (fourier (T := 2 * Real.pi)))).topologicalClosure := by
-      rw [span_fourier_closure_eq_top]; trivial
+        G ∈ (Submodule.span ℂ (Set.range (AddCircle.fourier (T := 2 * Real.pi)))).topologicalClosure := by
+      rw [AddCircle.span_fourier_closure_eq_top]; trivial
     rw [← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hmem
     obtain ⟨P, hPspan, hGP⟩ := Metric.mem_closure_iff.mp hmem (ε / 3) (by positivity)
     have hpt : ∀ x : ℝ, ‖F x - P x‖ ≤ ε / 3 := fun x ↦ by

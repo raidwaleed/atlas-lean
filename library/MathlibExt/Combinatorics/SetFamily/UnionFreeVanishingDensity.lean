@@ -159,7 +159,7 @@ private lemma card_fiber (A : Finset (Fin n)) {k : ℕ} (hk : k ≤ n) (hA : A.c
     rw [this, card_compl, card_seg hk, Fintype.card_fin]
   rw [e1, e2]
 
-/-- Swap the position blocks `[s, s + t)` and `[k, k + t)`. -/
+/-- Swap the position blocks `[s, s + t)` and `[k, k + t)`, where `s + t ≤ k`. -/
 private def swapFun (s t k j : ℕ) : ℕ :=
   if s ≤ j ∧ j < s + t then j + (k - s) else if k ≤ j ∧ j < k + t then j - (k - s) else j
 
@@ -183,7 +183,7 @@ private lemma swapFun_lt_add_iff {s t k j : ℕ} (h : s + t ≤ k) :
   unfold swapFun
   split_ifs <;> omega
 
-/-- The block swap as a function on `Fin n`. -/
+/-- The block swap as a function on `Fin n`; it swaps the blocks when `s + t ≤ k`. -/
 private def blockSwapFun (n s t k : ℕ) (hn : k + t ≤ n) (j : Fin n) : Fin n :=
   ⟨swapFun s t k j, swapFun_lt hn j.isLt⟩
 

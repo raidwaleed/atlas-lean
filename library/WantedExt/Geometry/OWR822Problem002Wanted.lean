@@ -79,7 +79,7 @@ def conjecture : Prop :=
 
 end
 
-/--
+/-- **Cohn and Kumar's conjecture for the hexagonal lattice, as a statement.**
 `conjecture` in full, as a statement: for every `α > 0` there is `f : ℝ² → ℝ` with
 `IsSharpAuxiliary α f`: `f` is continuous, `|f x|` and `‖f̂ x‖` are at most
 `C (1 + ‖x‖) ^ (-(2 + δ))` for some `C` and `δ > 0`, `f x ≤ exp (-α ‖x‖²)` for `x ≠ 0`, `f̂` is real
@@ -108,6 +108,12 @@ quantifier is not claimed here." OpenAI's preprint "An atomic certificate for tr
 universal optimality" (OpenAI Math Release, 26 September 2026; unrefereed) claims universal
 optimality of the triangular lattice; its abstract states that "The proof constructs sharp Gaussian
 Fourier minorants using an atomic interpolation certificate."
+
+**Status.** Conjectured; open as of Cohn, Kumar, Miller, Radchenko and Viazovska (2022),
+§§1.2–1.3, quoted above, who prove Conjecture 9.4 of Cohn and Kumar in dimensions 8 and 24 and
+leave the two-dimensional case open. OpenAI's two preprints of September 2026 claim universal
+optimality of the hexagonal lattice and sharp auxiliary functions for every Gaussian
+(not read; unverified).
 
 Source: H. Cohn, Universally optimal configurations of points on spheres (joint work with A. Kumar),
 in Discrete Geometry, Oberwolfach Rep. 2(2) (2005), report 17/2005, 939–942,

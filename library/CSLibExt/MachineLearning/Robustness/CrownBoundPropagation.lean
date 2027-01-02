@@ -145,9 +145,13 @@ $z^{(L)}$. For every hidden neuron $(k, i)$ let $l^{(k)}_i$ and $u^{(k)}_i$ be b
 pre-activation and let $\underline\alpha^{(k)}_i, \underline\beta^{(k)}_i, \overline\alpha^{(k)}_i,
 \overline\beta^{(k)}_i$ be affine bounding parameters of $\phi$ on $[l^{(k)}_i, u^{(k)}_i]$. Let
 $c \in \mathbb R^{d_L}$. On the page, the bounds $l^{(k)}_i \le z^{(k)}_i(x) \le u^{(k)}_i$ hold for
-every input $x$ of an $\ell_p$-ball $\mathcal B_p(x_0, \varepsilon)$ with $p \ge 1$. Allowing any
-real numbers $l^{(k)}_i$ and $u^{(k)}_i$ is introduced here; the setting above is the intended
-one.
+every input $x$ of an $\ell_p$-ball $\mathcal B_p(x_0, \varepsilon)$ with $p \ge 1$, and the page's
+conclusion, that the affine functions it propagates bound $c^\top z^{(L)}$ on that ball, rests on
+them. Here the bounds $l^{(k)}_i$ and $u^{(k)}_i$ are inputs: any real numbers, with no hypothesis
+that they bound the pre-activations. The coefficients are defined for all of them, a soundness
+statement has to assume that the bounds hold on its set of inputs, and without that the affine
+function at layer $0$ need not bound the network. Allowing any real numbers $l^{(k)}_i$ and
+$u^{(k)}_i$ is introduced here; the setting above is the intended one.
 
 The lower bound starts from $\underline A^{(L)} = c$ and $\underline d^{(L)} = 0$, so that
 $c^\top z^{(L)} = \underline A^{(L)} z^{(L)} + \underline d^{(L)}$. For $k < L$, with
@@ -212,9 +216,14 @@ parameters at layer $0$ and at layers $k \ge L$ play no role, and the value at l
 $0$. The condition $L \ge 1$ is the page's; the formula does not use it. The layers are numbered
 from $0$, so that the weights and the bias the page numbers $\ell$ are those numbered $\ell - 1$
 here, a vector of $\mathbb R^n$ is a function from $\{0, \dots, n - 1\}$ to $\mathbb R$, and the
-coefficients at every layer are one recursion on $L - k$; this encoding is introduced here.
-Allowing any real numbers $l^{(k)}_i$ and $u^{(k)}_i$ is introduced here; the setting above is the
-intended one.
+coefficients at every layer are one recursion on $L - k$; this encoding is introduced here. As for
+the lower bound, the bounds $l^{(k)}_i$ and $u^{(k)}_i$ are inputs: any real numbers, with no
+hypothesis that they bound the pre-activations. The coefficients are defined for all of them, the
+page's conclusion that $x \mapsto \overline A^{(0)} \cdot x + \overline d^{(0)}$ bounds
+$c^\top z^{(L)}$ from above on the ball rests on the bounds, a soundness statement has to assume
+that they hold on its set of inputs, and without that the affine function need not bound the
+network. Allowing any real numbers $l^{(k)}_i$ and $u^{(k)}_i$ is introduced here; the setting
+above is the intended one.
 
 Source: as defined on the repository page `crown-linear-bounding-propagation.md` in the folder
 `certified-neural-network-verification/` of

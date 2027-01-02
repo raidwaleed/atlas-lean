@@ -1,7 +1,8 @@
 # Finite-dimensional Stinespring dilation of a quantum channel
 
 Let $A$ and $B$ be nonzero finite-dimensional complex Hilbert spaces. Write $\mathcal L(A)$ for the linear operators on $A$,
-and similarly for $B$. Let $\Phi : \mathcal L(A) \to \mathcal L(B)$ be a quantum channel, that is, a completely positive,
+and similarly for $B$. Let $\Phi : \mathcal L(A) \to \mathcal L(B)$ be a
+[quantum channel](../../../QuantumInformation/quantum-operations/quantum-channel.md), that is, a completely positive,
 trace-preserving linear map.
 
 There are a nonzero finite-dimensional complex Hilbert space $E$ and a linear isometry $V : A \to B \otimes E$ such that
@@ -10,16 +11,15 @@ $$
 \Phi(X) = \operatorname{Tr}_E(V X V^*) \qquad \text{for every } X \in \mathcal L(A).
 $$
 
-Here $V^*$ is the adjoint of $V$, and $\operatorname{Tr}_E$ is the partial trace over the environment $E$.
+Here $V^*$ is the adjoint of $V$, and $\operatorname{Tr}_E$ is the
+[partial trace](../../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md) over the environment $E$.
+In orthonormal bases of $A$, $B$ and $E$, operators are matrices, and $V$ is a matrix with $V^*V=I$.
 
-## Depends on
+## Proof sketch
 
-- [Quantum channel](../../../QuantumInformation/quantum-operations/quantum-channel.md): complete positivity and trace preservation.
-- [Partial trace over the second factor](../../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md): the map $\operatorname{Tr}_E$.
+The isometry $V$ is built from a finite Kraus family for $\Phi$.
 
-## Proof depends on
-
-- [Finite Kraus representation for complex matrix maps](choi-theorem/exists-kraus.md): a finite Kraus family for $\Phi$.
+The proof uses [Finite Kraus representation for complex matrix maps](choi-theorem/exists-kraus.md).
 
 ## Sources
 

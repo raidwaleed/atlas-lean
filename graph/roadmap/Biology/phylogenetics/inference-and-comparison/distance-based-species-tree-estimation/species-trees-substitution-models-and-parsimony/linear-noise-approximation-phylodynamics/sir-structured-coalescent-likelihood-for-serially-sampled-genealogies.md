@@ -18,7 +18,7 @@ Under the structured-coalescent approximation for an SIR epidemic, a serially sa
 
 The source's claims beyond the statement above. Tang, Dudas, Bedford and Minin (Section 2.1) state the density up to proportionality on a regular grid that extends beyond both $c_1$ and $s_m$, a wider grid than the one here. They recover Kingman's coalescent as an approximation, when $S(t)$ stays close to $N$ and the infection rate is constant, with $I(t)/(2\beta N)$ as the effective population size; item 4 is the formal substitution of $N$ and a positive constant.
 
-## Expansion
+## Proof sketch
 
 Coalescences happen only through infection events, which join two lineages when both the infector and the infectee are ancestral; with $l$ lineages among $I$ infecteds this has probability about $\binom{l}{2}/\binom{I}{2}$ per infection, and multiplying by the incidence $\beta S I$ gives $\binom{l}{2}\,2\beta S/(I-1)$; the displayed rate additionally approximates $I-1$ by $I$ for large $I$. The finite pair denominator $\binom{I}{2}$ needs $I \ge 2$, and at $I = 2$ it gives twice the displayed value. Sampling events add lineages and censor waiting times, which is why each inter-coalescent interval is split at sampling times. Only coalescent times carry information about the dynamics in this likelihood; sampling times are treated as fixed.
 

@@ -132,7 +132,7 @@ theorem jed_primalGraph_le (E : Set (Sym2 (Site 2))) : jed_primalGraph E ≤ hyp
 theorem jed_primalGraph_edgeSet_subset (E : Set (Sym2 (Site 2))) :
     (jed_primalGraph E).edgeSet ⊆ E := by
   intro e he; induction e with
-  | h u w => rw [SimpleGraph.mem_edgeSet] at he; exact he.2
+  | mk u w => rw [SimpleGraph.mem_edgeSet] at he; exact he.2
 
 /-- The graph of a set of lattice edges is locally finite. -/
 noncomputable instance jed_primalGraph_locallyFinite (E : Set (Sym2 (Site 2))) :
@@ -269,20 +269,24 @@ theorem jed_reachable_of_separated (H : SimpleGraph (Site 2)) (hfin : H.edgeSet.
   exact hKreach.mono hKleH
 
 theorem jed_finiteKeepReconnect : jkr_FiniteKeepReconnectResidue := by
-  intro H p q f0 g0 hfin hpq hnpq hfg hshared hnr
+  intro H p q f0 g0 hfin hfg hshared hnr
+  have hpq : (hypercubicLattice 2).Adj p q := by
+    obtain ⟨p', q', heq, hadj⟩ := sharedPrimalEdge_isLatticeEdge hfg
+    rw [hshared, Sym2.eq_iff] at heq
+    rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact hadj
+    · exact hadj.symm
+  have hnpq : s(p, q) ∉ H.edgeSet := fun hm => hnr ((SimpleGraph.mem_edgeSet H).mp hm).reachable
   by_contra hsep
   exact hnr (jed_reachable_of_separated H hfin p q f0 g0 hpq hfg hshared hsep)
 
 theorem jed_keepResidue (P : PlanarZ2Subgraph) : jwc_KeepResidue P := by
   intro K hKle x y hadjG hnotK f0 g0 hfg hshared hnr
   have hfin : (jei_pushGraph P K).edgeSet.Finite := jei_pushGraph_edgeSet_finite P K
-  have hpq : (hypercubicLattice 2).Adj (P.emb x) (P.emb y) := P.isSub hadjG
-  have hnpq : s(P.emb x, P.emb y) ∉ (jei_pushGraph P K).edgeSet :=
-    jkd_wall_not_mem_pushGraph P K hnotK
   have hnrpush : ¬ (jei_pushGraph P K).Reachable (P.emb x) (P.emb y) := by
     rw [jei_push_reachable_iff]; exact hnr
   exact jed_finiteKeepReconnect (jei_pushGraph P K) (P.emb x) (P.emb y) f0 g0
-    hfin hpq hnpq hfg hshared hnrpush
+    hfin hfg hshared hnrpush
 
 /-- **Bounded faces of a finite lattice graph are counted by its cycle rank.** For a
 `PlanarZ2Subgraph` `P`, the finite components of the face-region graph `whb_faceRegion` of its
@@ -351,7 +355,7 @@ theorem jed_enclosingBox_witness :
       rw [ne_eq, site2_eq]; norm_num)
   refine ⟨hpq, hnpq, hfg, hshared, hnr, ?_⟩
   exact jed_finiteKeepReconnect jed_boxH ![(0:ℤ), 0] ![(1:ℤ), 0] ![(0:ℤ), 0] ![(0:ℤ), -1]
-    jed_boxH_edgeSet_finite hpq hnpq hfg hshared hnr
+    jed_boxH_edgeSet_finite hfg hshared hnr
 
 theorem jed_witnesses :
     ((whb_faceRegion (⊥ : SimpleGraph (Site 2))).deleteEdges

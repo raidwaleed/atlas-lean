@@ -12,6 +12,10 @@ The proof constructs sentences with only two trace variables.
 
 For HyperLTL, single-trace satisfiability coincides with LTL satisfiability and is PSPACE-complete.
 
+## Proof sketch
+
+The reduction is from the recurrence problem for nondeterministic two-counter machines (Harel): does some computation from the initial configuration with zero counters use the designated recurrent transition infinitely often? For a machine $M$ one constructs a two-variable sentence $\varphi_M$ over the propositions (writing $\Delta$ for the transition set) $\Delta \cup \{c_1, c_2, \#, \mathit{beg}, \mathit{pad}\}$ that has a single-trace model iff $M$ has a recurrent computation. The key observation is that quantifying twice over the same trace and choosing trajectories enforces alignment requirements between two different stuttering expansions of that trace, which is enough to check that consecutive configurations, written as segments of the trace, are related by the machine's transitions.
+
 ## Depends on
 
 

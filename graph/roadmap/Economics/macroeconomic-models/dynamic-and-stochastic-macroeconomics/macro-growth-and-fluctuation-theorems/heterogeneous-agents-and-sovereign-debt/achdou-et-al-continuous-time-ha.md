@@ -16,7 +16,7 @@ $$
 
 ## Expansion
 
-- Expand the Hamilton-Jacobi-Bellman equation for $v_1$ near $\underline a$, where the state constraint gives $c_1(\underline a)=\underline c_1$, to obtain $s_1(a)^2\approx2\nu_1(a-\underline a)$.
+- Expand the Hamilton-Jacobi-Bellman equation for $v_1$ near $\underline a$, where the state constraint gives $c_1(\underline a)=\underline c_1$, to obtain $s_1(a)^2\approx2\nu_1(a-\underline a)$. This step needs $u''<0$ only at $\underline c_1$; elsewhere strict concavity is enough. If the policies are continuous and the equation can be differentiated above $\underline a$, then near $\underline a$ one has $\frac12\frac{d}{da}s_1^2=rs_1-\frac{(\rho-r)u'(c_1)+\lambda_1(u'(c_1)-u'(c_2))}{u''(c_1)}$, and the right side tends to $\nu_1$ as $a\downarrow\underline a$. Integrate from $\underline a$, where $s_1=0$, and take the negative root. Strict concavity alone would not exclude $u''(\underline c_1)=0$.
 - Integrate $\dot a=s_1(a)$: since $\int da/\sqrt{a-\underline a}$ converges at $\underline a$, the hitting time is finite.
 - In the Kolmogorov forward equation, finite-time arrival with zero outflow at $\underline a$ except by income switches forces a point mass there.
 

@@ -6,6 +6,13 @@ $$k = \frac{4\pi D\beta\, k_r}{k_r + 4\pi D\beta\, e^{U(R)/k_B T}},$$
 
 which for $U = 0$ is $4\pi D R\, k_r/(k_r + 4\pi D R)$ (Collins and Kimball 1949; with a potential, Roussel 2023, Section 11.4.1). A surface reaction velocity $\kappa$ corresponds to $k_r = 4\pi R^2\kappa$. As $k_r \to \infty$ the rate constant tends to $4\pi D\beta$, the rate constant of the perfectly absorbing sphere $c(R) = 0$ given by the [steady radial current with an interaction potential](../../../Biology/biophysics/diffusion-limited-rate/current-eq.md) (Debye 1942), and for $U = 0$ to $4\pi D R$, [Smoluchowski's steady radial current](../../../Biology/biophysics/diffusion-limited-rate/current-eq-smoluchowski.md).
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. Use the substitution $c = e^{-U/k_B T}\phi$, which turns the flux into $4\pi D r^2 e^{-U/k_B T}\phi'$, and integrate from $R$ to $\infty$.
+2. Solve the radiation (Robin) condition for $J$, then specialize to $U=0$.
+
 ## Depends on
 
 - [Is Steady Profile](../../../Biology/biophysics/diffusion-limited-rate/is-steady-profile.md)

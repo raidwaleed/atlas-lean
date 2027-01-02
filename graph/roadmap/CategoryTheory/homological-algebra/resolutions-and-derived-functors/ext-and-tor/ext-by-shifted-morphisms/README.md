@@ -12,5 +12,5 @@ The objects stay in one degree before localization. Inverting quasi-isomorphisms
 
 ## In Mathlib
 
-- Local smallness and enough injectives give small Ext groups: [`CategoryTheory.hasExt_of_enoughInjectives`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean#L124 "CategoryTheory.hasExt_of_enoughInjectives").
-- Local smallness and enough projectives give the dual smallness criterion: [`CategoryTheory.hasExt_of_enoughProjectives`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean#L136 "CategoryTheory.hasExt_of_enoughProjectives").
+- Local smallness and enough injectives give small Ext groups: [`CategoryTheory.hasExt_of_enoughInjectives`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughInjectives.lean#L127 "CategoryTheory.hasExt_of_enoughInjectives").
+- Local smallness and enough projectives give the dual smallness criterion: [`CategoryTheory.hasExt_of_enoughProjectives`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/DerivedCategory/Ext/EnoughProjectives.lean#L138 "CategoryTheory.hasExt_of_enoughProjectives").

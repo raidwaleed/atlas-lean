@@ -12,9 +12,9 @@ Different fillings of a polynomial shape may represent the same value. The secti
 
 ## In Mathlib
 
-- [The representation and abstraction laws for one input type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Univariate/Basic.lean#L51 "QPF").
-- [Substituting a family of functors for the input variables](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Comp.lean#L30 "MvQPF.Comp").
-- [Returning a fixed type independently of the input](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Const.lean#L36 "MvQPF.Const").
-- [Projecting onto one input type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Prj.lean#L32 "MvQPF.Prj").
-- [Transporting a polynomial representation through an abstraction map with a section and a map compatibility law](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Quot.lean#L44 "MvQPF.quotientQPF").
-- [Forming the dependent sum of a family of functors at each input](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/QPF/Multivariate/Constructions/Sigma.lean#L31 "MvQPF.Sigma").
+- [The representation and abstraction laws for one input type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Univariate/Basic.lean#L51 "QPF").
+- [Substituting a family of functors for the input variables](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Comp.lean#L32 "MvQPF.Comp").
+- [Returning a fixed type independently of the input](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Const.lean#L35 "MvQPF.Const").
+- [Projecting onto one input type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Prj.lean#L31 "MvQPF.Prj").
+- [Transporting a polynomial representation through an abstraction map with a section and a map compatibility law](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Quot.lean#L43 "MvQPF.quotientQPF").
+- [Forming the dependent sum of a family of functors at each input](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/QPF/Multivariate/Constructions/Sigma.lean#L30 "MvQPF.Sigma").

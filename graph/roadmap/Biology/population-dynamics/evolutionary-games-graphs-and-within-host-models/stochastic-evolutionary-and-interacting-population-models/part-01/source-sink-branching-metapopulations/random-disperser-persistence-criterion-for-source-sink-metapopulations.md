@@ -22,6 +22,10 @@
 
     In particular both patches can be sinks in the absence of dispersal ($M_1M_2 \le 1$, $m_1m_2\le1$) while the dispersing metapopulation persists: with $p = q = \tfrac12$ and $m_1 = m_2 = m$ it suffices that $m(M_1 + M_2) > 4$.
 
+## Proof sketch
+
+For item 1, consider the descendants of an ancestor in patch $1$ who are the first in their lineage to be back in patch $1$. They form a stopping line, and by the branching property their own such descendants are i.i.d. copies, so the population of patch-$1$ "returners" is a single-type Galton–Watson process whose offspring count $Y$ may be infinite and whose mean is $\mathbb E[Y] = \sum_n m_1\,\mathbb E[\mathbf 1_{T=n}\,m_{X_1}\cdots m_{X_{n-1}}]$, a many-to-one formula along the random disperser. With finitely many types and primitive $A$, each individual has a uniformly positive chance of descendants in patch $1$ within a bounded time, so survival entails infinitely many returns almost surely. Thus the whole population survives with positive probability iff the embedded process does, i.e. iff $\mathbb E[Y] > 1$. Item 2 splits the excursion from the source into staying put (probability $1-p$, factor $M$) or leaving and spending $S$ generations in sinks (probability $p$, conditional factor $M m^S$). Item 3 applies the Perron root criterion to the mean matrix of the two-generation process $(Z_{2n})$: the largest eigenvalue of this nonnegative $2\times2$ matrix exceeds $1$ iff the trace exceeds $\min(2, 1 + \det)$.
+
 ## Sources
 
 - Vincent Bansaye, Amaury Lambert, "Past, growth and persistence of source-sink metapopulations", arXiv (2011). Section 1 (model and random disperser), Theorem 2.1, Proposition 2.2, Theorem 4.1 and the remark following it. <https://doi.org/10.48550/arXiv.1111.2535>. Published version: "New approaches to source–sink metapopulations decoupling demography and dispersal", Theoretical Population Biology 88 (2013), 31–46, <https://doi.org/10.1016/j.tpb.2013.06.003>; locators above refer to the arXiv version.

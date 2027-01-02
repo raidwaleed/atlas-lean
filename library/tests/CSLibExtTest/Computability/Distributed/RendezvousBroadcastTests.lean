@@ -83,6 +83,7 @@ theorem emptyRun_execution : emptyRun.execution 0 = .inl [{0}] := by
     exact absurd (ENat.natCast_lt_natCast.mp (hm : (m : ℕ∞) < ((0 : ℕ) : ℕ∞)))
       (Nat.not_lt_zero m)
   rw [Run.execution]
+  dsimp only
   split_ifs with hfin
   · congr 1
     have hcard : hfin.toFinset.card = 0 := by simp [hset]
@@ -101,6 +102,7 @@ example : [({1} : Set (Fin 3))] ∉ fig2.finiteExecutions := by
   rintro ⟨n, hn, ρ, hρ⟩
   have h0 : ρ.conf 0 ⟨0, hn⟩ = 0 := ρ.conf_zero_mem ⟨0, hn⟩
   rw [Run.execution] at hρ
+  dsimp only at hρ
   split_ifs at hρ with hfin
   · simp only [Sum.inl.injEq, List.cons_eq_cons] at hρ
     have h := hρ.1
@@ -141,6 +143,7 @@ example : rendezvousRun.execution 0 = .inl [{0}] := by
     intro _ ⟨j, hj⟩
     fin_cases j <;> simp [pair, Function.Embedding.coeFn_mk] at hj
   rw [Run.execution]
+  dsimp only
   split_ifs with hfin
   · congr 1
     have hcard : hfin.toFinset.card = 0 := by simp [hset]
@@ -164,6 +167,7 @@ example : rendezvousRun.execution 1 = .inl [{0}, {1}] := by
       exact ⟨(ENat.natCast_lt_natCast.mpr Nat.zero_lt_one : ((0 : ℕ) : ℕ∞) < ((1 : ℕ) : ℕ∞)), 0,
         rfl⟩
   rw [Run.execution]
+  dsimp only
   split_ifs with hfin
   · congr 1
     have hcard : hfin.toFinset.card = 1 := by simp [hset]
@@ -232,6 +236,7 @@ example : gapRun.execution 0 = .inl [{0}, {2}] := by
       (0 : Fin 3) ∈ (gapRun.label m).participants) 0 = 1 := by
     rw [Nat.nth_zero, hset, csInf_singleton]
   rw [Run.execution]
+  dsimp only
   split_ifs with hfin
   · congr 1
     have hcard : hfin.toFinset.card = 1 := by simp [hset]
@@ -274,11 +279,11 @@ theorem broadcastRun_execution : broadcastRun.execution 0 = .inr ⟨fun _ ↦ {0
         Set.eq_univ_of_forall fun m ↦ by simp [broadcastRun, GlobalLabel.participants]]
     exact Set.infinite_univ
   rw [Run.execution]
-  split_ifs with hfin
-  · exact absurd hfin hinf
-  · congr 2
-    funext j
-    split_ifs <;> simp [broadcastRun]
+  dsimp only
+  rw [dite_eq_right hinf]
+  congr 2
+  funext j
+  split_ifs <;> simp [broadcastRun]
 
 /-- The infinite word `r r r ⋯` is an infinite execution of `fig2^∞`. -/
 example : (⟨fun _ ↦ {0}⟩ : ωSequence (Set (Fin 3))) ∈ fig2.infiniteExecutions :=

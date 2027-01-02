@@ -4,6 +4,10 @@ Let $G$ be the bipartite graph on two copies of $\{0,\dots,n-1\}$ given by a rel
 
 $\det E_G \ne 0$ as a polynomial if and only if $G$ has a perfect matching. Let $R$ be an integral domain and $T$ a finite subset of $R$. If $G$ has no perfect matching, the determinant is $0$ for every assignment of values in $R$ to the variables. If $G$ has one, the fraction of assignments of values in $T$ to the $n^2$ variables for which the determinant is $0$ is at most $n/|T|$, both sides taken to be $0$ when $T$ is empty; for nonempty $T$ this fraction is the probability for independent uniform values.
 
+## Proof sketch
+
+In the Leibniz expansion, each permutation $\sigma$ contributes the signed monomial $\operatorname{sgn}(\sigma)\prod_j x_{\sigma(j),j}$ exactly when $\sigma$ is a perfect matching, and distinct permutations give distinct monomials, so no cancellation occurs. For nonempty $T$, the probability bound is the Schwartz-Zippel lemma for a nonzero polynomial of degree at most $n$.
+
 ## Sources
 
 - J. Edmonds, "Systems of Distinct Representatives and Linear Algebra", Journal of Research of the National Bureau of Standards, Section B 71B(4), 1967.

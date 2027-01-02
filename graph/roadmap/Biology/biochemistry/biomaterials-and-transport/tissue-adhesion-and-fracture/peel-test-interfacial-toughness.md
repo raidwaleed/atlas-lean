@@ -6,6 +6,10 @@ Let a hydrogel sheet of width $w > 0$, bonded to a fixed rigid substrate and bac
 
 $$\Gamma = \frac{F}{w} .$$
 
+## Proof sketch
+
+Energy balance: when the front advances by $da$, the debonded area grows by $w\,da$; with an inextensible arm at 90 degrees the load point moves by $da$ along the force, doing work $F\,da$, and in steady state the stored energy of the arm is unchanged, so $\Gamma w\,da = F\,da$.
+
 ## Context
 
 Undergraduate mechanics. Yuk et al. (2016) use this test (50 mm/min, stiff backing) to measure hydrogel–solid interfacial toughness, which they attribute to intrinsic work of adhesion plus dissipation in the bulk hydrogel; $\Gamma$ is therefore a protocol-specific apparent toughness, not an intrinsic work of adhesion. If the failure path is a cohesive tear within the gel, a constant $F/w$ measures that different process. Without the stiff backing, elastic stretching of the arm stores energy and the relation fails.

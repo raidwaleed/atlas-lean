@@ -16,6 +16,10 @@ For any $v \in \mathbb{R}$, if $\mathbb{E}[c(x)(y-v)\mathbf{1}[p(x)=v]] \ge \alp
 
 - [Multiaccurate predictors](multiaccurate-predictor.md): Algorithm 3.1 of Hébert-Johnson et al. updates a set when the estimated residual exceeds the query-adjusted threshold in absolute value. Its output is α-multi-AE on the given sets (Claim 3.1), a related indicator-set criterion. Kim et al.'s Multiaccuracy Boost gives multiaccuracy for bounded auditors (Appendix B.2, Lemma 6).
 
+## Proof sketch
+
+Since $\mathbb{E}[c(x)(y - p(x))] = \mathbb{E}[c(x)(p^*(x) - p(x))]$, expanding the square gives $\mathbb{E}[(p + \alpha c - p^*)^2] = \mathbb{E}[(p - p^*)^2] - 2\alpha\mathbb{E}[c(p^* - p)] + \alpha^2\mathbb{E}[c^2] \le \mathbb{E}[(p-p^*)^2] - 2\alpha^2 + \alpha^2$. Projection onto $[0,1]$ cannot increase the distance to $p^*(x) \in [0,1]$. For the level-set update replace $c$ by $c\mathbf1[p=v]$.
+
 ## Sources
 
 - U. Hébert-Johnson, M. P. Kim, O. Reingold and G. N. Rothblum, "Multicalibration: Calibration for the (Computationally-Identifiable) Masses", ICML (2018). In arXiv:1711.08513v2, titled "Calibration for the (Computationally-Identifiable) Masses", see the proofs of Lemmas 3.2 and 3.6 for projected updates on sets and level sets of a finite universe.

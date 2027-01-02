@@ -2,7 +2,7 @@
 
 - [Agreement testability and robustness of tensor codes](agreement-testability-tensor.md)
 - [c3-locally testable code families](c3-ltc-family.md)
-- [Left-right Cayley complexes](left-right-cayley-complex.md)
+- [Left-right Cayley complex](left-right-cayley-complex-2.md)
 - [Left Graph](left-graph.md)
 - [Right Graph](right-graph.md)
 - [Left Graph adj iff](left-graph-adj-iff.md)
@@ -36,4 +36,3 @@
 - [The local tester of a left-right Cayley complex code](lr-local-tester.md)
 - [Soundness of the vertex tester for left-right Cayley complex codes](dellm-soundness.md)
 - [Dinur–Evra–Livne–Lubotzky–Mozes: explicit c3-LTCs from left-right Cayley complexes](dellm-c3-ltc-theorem.md)
-- [Left-right Cayley complex](left-right-cayley-complex-2.md)

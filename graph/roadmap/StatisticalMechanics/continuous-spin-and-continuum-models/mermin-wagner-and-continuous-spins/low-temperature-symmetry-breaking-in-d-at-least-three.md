@@ -31,6 +31,14 @@ The measures $\mu_\theta$, $\theta \in \mathbb{S}^{N-1}$, are pairwise mutually 
 
 For $g = \theta \cdot S_0$ and the total spin $M_L = \sum_{x \in \mathbb{T}_L^d} S_x$ of the torus, the lower bound on the zero mode gives $\langle L^{-2d} \|M_L\|_2^2 \rangle_{L,\beta} \ge 1 - N I_d/\beta + o(1)$. Since $\|M_L\|_2 \le L^d$, this makes $\|M_L\|_2 \ge \epsilon L^d$ with probability bounded below, for a suitable $\epsilon > 0$, and the rotation invariance of $\mu_{L,\beta}$ then gives $\theta \cdot M_L \ge \epsilon' L^d$ with probability bounded below. Hence the right derivative at zero field of the torus free energy of $\theta \cdot S_0$, which does not depend on $\theta$ by rotation invariance, is positive; call it $m_*(\beta)$. The free-energy theorem gives a translation-invariant ergodic $\mu_\theta \in \mathcal{G}_\beta$ with $\int \theta \cdot S_0 \, d\mu_\theta = m_*(\beta)$. The ergodic theorem gives the almost sure limit $v$ of the spin averages, a constant vector with $\theta \cdot v = m_*(\beta)$. An orthogonal map taking $v$ to $\|v\|_2\, \theta$ maps $\mu_\theta$ to a translation-invariant Gibbs measure whose mean of $\theta \cdot S_0$ is $\|v\|_2$, so $\|v\|_2 \le m_*(\beta)$ by the second part of the free-energy theorem. With $\theta \cdot v = m_*(\beta)$ and $\|\theta\|_2 = 1$ this gives $v = m_*(\beta)\, \theta$, and the measures for different $\theta$ are mutually singular because their spin averages converge to different vectors.
 
+Where a Lee–Yang theorem is available, which Fröhlich, Simon and Spencer name for $N = 1, 2, 3$ in the paragraph after their Theorem 3.1, the lower bound on the zero mode carries over to the magnetization that a field selects. For $\beta > N I_d$ and $\theta \in \mathbb{S}^{N-1}$,
+
+$$
+\lim_{h \downarrow 0} \langle S_0 \cdot \theta \rangle_{\beta, h\theta} \ \ge\ \sqrt{1 - \frac{N I_d}{\beta}} \ >\ 0,
+$$
+
+where $\langle \cdot \rangle_{\beta, h\theta}$ is the infinite-volume expectation in the external field $h\theta$.
+
 ## Sources
 
 - M. Biskup, [*Reflection positivity and phase transitions in lattice spin models*](https://arxiv.org/abs/math-ph/0610025v2), arXiv:math-ph/0610025v2 (27 April 2009), Theorem 3.5 (phase coexistence in the $O(n)$ model) and its proof, pp. 20–22, including the remark after (3.25) that the measures are mutually singular, p. 21. The source writes the threshold as $\beta_0 = \frac{n}{2} \int_{[-\pi,\pi]^d} \frac{dk}{(2\pi)^d} (1 - \hat{J}(k))^{-1}$ for its inverse temperature $\beta_B$; with $1 - \hat{J}(k) = E(k)/d$ one has $\beta_0 = d\,N I_d$, so $\beta_B > \beta_0$ reads $\beta > N I_d$ for $\beta_B = d\beta$, the threshold above, at which the lower bound $1 - N I_d/\beta$ of the zero-mode lemma is positive. Read with the factor $\frac{1}{2}$ and the sum over ordered pairs of (3.1), $\beta_B = 2 d \beta$, and the source's condition would be $\beta > N I_d/2$; the range of $\beta$ above is the smaller one.

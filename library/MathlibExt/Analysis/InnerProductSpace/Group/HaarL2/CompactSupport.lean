@@ -18,16 +18,20 @@ public import Mathlib.MeasureTheory.Measure.Haar.Basic
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
 
 /-!
-# The actual compact-support inclusion into Hilbert-valued Haar L2
+# The actual compact-support inclusion into vector-valued Haar L2
 
 Continuous compact-support vectors map into the original Lp H 2 measure
-carrier with their literal almost-everywhere values and original integral
-inner product. Compact-local Radon approximation proves dense range without
-global normality, countability, separability or sigma-finiteness assumptions.
+carrier with their literal almost-everywhere values, original integral squared
+norm and, for an inner-product target, original integral inner product.
+Compact-local Radon approximation proves dense range without global normality,
+countability, separability or sigma-finiteness assumptions.
 
-The construction works for regular Radon measures and specializes to the
-original Haar measure on every locally compact group. Its target stays the
-actual Lp space; no completed-tensor comparison is selected as data here.
+The inclusion and its norm formula need only a measure finite on compact sets
+whose σ-algebra contains the open sets, and a complex normed target; dense range
+uses a regular Borel measure on a locally compact R₁ space. Regular Radon measures
+with Hilbert-space targets are the special case, which includes the original Haar
+measure on every locally compact group. Its target stays the actual Lp space; no
+completed-tensor comparison is selected as data here.
 -/
 
 @[expose] public section
@@ -45,14 +49,22 @@ noncomputable section
 
 universe uG uH
 
-variable {G : Type uG} [TopologicalSpace G] [MeasurableSpace G] [BorelSpace G]
-variable (μ : Measure G) [μ.Regular]
-variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {G : Type uG} [TopologicalSpace G] [MeasurableSpace G]
+variable (μ : Measure G)
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+section Finite
 
-The compact-support linear inclusion into the Hilbert-valued L2 space. -/
+variable [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
+
+section NormedH
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
+
+The compact-support linear inclusion into the vector-valued L2 space. -/
 def compactSupportInclusion : C_c(G, H) →ₗ[ℂ] Lp H 2 μ where
   toFun f :=
     ((map_continuous f).memLp_of_hasCompactSupport f.hasCompactSupport).toLp (f : G → H)
@@ -72,16 +84,24 @@ def compactSupportInclusion : C_c(G, H) →ₗ[ℂ] Lp H 2 μ where
     change c • f s = c • (hf.toLp (f : G → H)) s
     rw [h₂]
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The inclusion has the exact compact-support representative almost everywhere. -/
 theorem compactSupportInclusion_ae_eq (f : C_c(G, H)) :
     compactSupportInclusion (H := H) μ f =ᵐ[μ] (f : G → H) :=
   MemLp.coeFn_toLp ((map_continuous f).memLp_of_hasCompactSupport f.hasCompactSupport)
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end NormedH
+
+section InnerH
+
+variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed inner-product space. A regular
+measure on the Borel σ-algebra is a special case.
 
 The compact-support integral is the L2 inner product, linear in the second variable. -/
 theorem compactSupportInclusion_inner (f g : C_c(G, H)) :
@@ -93,32 +113,47 @@ theorem compactSupportInclusion_inner (f g : C_c(G, H)) :
     compactSupportInclusion_ae_eq μ g] with s hf hg
   rw [hf, hg]
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end InnerH
+
+section NormedH
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The inclusion preserves the exact squared integral norm. -/
 theorem norm_compactSupportInclusion_sq (f : C_c(G, H)) :
     ‖compactSupportInclusion (H := H) μ f‖ ^ 2 = ∫ s : G, ‖f s‖ ^ 2 ∂μ := by
   let ζ := compactSupportInclusion (H := H) μ f
-  calc
-    ‖ζ‖ ^ 2 = (RCLike.re (inner ℂ ζ ζ) : ℝ) :=
-      InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ) ζ
-    _ = RCLike.re (∫ s : G, inner ℂ (ζ s) (ζ s) ∂μ) := rfl
-    _ = ∫ s : G, (RCLike.re (inner ℂ (ζ s) (ζ s)) : ℝ) ∂μ :=
-      (integral_re (L2.integrable_inner (𝕜 := ℂ) ζ ζ)).symm
-    _ = ∫ s : G, ‖ζ s‖ ^ 2 ∂μ :=
-      integral_congr_ae (Eventually.of_forall fun s =>
-        (InnerProductSpace.norm_sq_eq_re_inner (𝕜 := ℂ) (ζ s)).symm)
-    _ = ∫ s : G, ‖f s‖ ^ 2 ∂μ :=
-      integral_congr_ae ((compactSupportInclusion_ae_eq μ f).mono fun s hs =>
-        congrArg (fun z : H => ‖z‖ ^ 2) hs)
+  have h := (Lp.memLp ζ).eLpNorm_eq_integral_rpow_norm (p := 2) two_ne_zero
+    ENNReal.ofNat_ne_top
+  have hnn : 0 ≤ ∫ s : G, ‖(ζ : G → H) s‖ ^ (2 : ℝ) ∂μ :=
+    integral_nonneg fun _ => by positivity
+  change ‖ζ‖ ^ 2 = _
+  rw [Lp.norm_def, h, ENNReal.toReal_ofReal (by positivity)]
+  simp only [ENNReal.toReal_ofNat]
+  rw [← Real.rpow_natCast, ← Real.rpow_mul hnn]
+  norm_num
+  apply integral_congr_ae
+  filter_upwards [compactSupportInclusion_ae_eq μ f] with s hs
+  rw [hs]
 
-variable [R1Space G] [LocallyCompactSpace G]
+end NormedH
+
+end Finite
+
+section Dense
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+variable [BorelSpace G] [μ.Regular] [R1Space G] [LocallyCompactSpace G]
 
 /-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space. Assume `G` is locally compact and R₁.
+and let `H` be a complex normed space. Assume `G` is locally compact and R₁. A complex
+inner-product space `H` is a special case.
 
-Compact-support vectors are dense in the Hilbert-valued L2 space for a regular measure. -/
+Compact-support vectors are dense in the vector-valued L2 space for a regular measure. -/
 theorem denseRange_compactSupportInclusion :
     DenseRange (compactSupportInclusion (H := H) μ) := by
   intro ξ
@@ -144,6 +179,8 @@ theorem denseRange_compactSupportInclusion :
       exact happrox
     exact (ENNReal.ofReal_le_ofReal_iff hhalf.le).mp h
   exact ⟨compactSupportInclusion (H := H) μ F, ⟨F, rfl⟩, hdist.trans_lt (half_lt_self hε)⟩
+
+end Dense
 
 end
 

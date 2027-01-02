@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/approximate-maximin-share-allocations/maximin-share-gap-inverse-fourth-power.md"}], "id": "af_f1090a8c074723e1bbc6516e", "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.exists_maximinShare_gap_inv_pow_four"}}]}

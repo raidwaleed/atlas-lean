@@ -100,63 +100,37 @@ theorem acceptsEmpty_iff {α : Type u} (ps : List (Atom α)) : acceptsEmpty ps =
   | cons a ps ih =>
     cases a with
     | literal b =>
-      simp only [acceptsEmpty, Bool.false_eq_true, false_iff]
-      intro h
-      cases h
-    | star =>
-      rw [acceptsEmpty, ih]
-      refine ⟨.starZero, fun h => ?_⟩
-      cases h with
-      | starZero h => exact h
-    | endOfInput =>
-      rw [acceptsEmpty, ih]
-      refine ⟨.endOfInput, fun h => ?_⟩
-      cases h with
-      | endOfInput h => exact h
+      rw [acceptsEmpty]
+      exact ⟨nofun, nofun⟩
+    | star => exact ih.trans ⟨.starZero, fun | .starZero h => h⟩
+    | endOfInput => exact ih.trans ⟨.endOfInput, fun | .endOfInput h => h⟩
 
 /-- A state in the closure of `q` matches only inputs that `q` matches. -/
 theorem epsClosure_sound {α : Type u} {q q' : List (Atom α)} {cs : List α} (hq : q' ∈ epsClosure q)
     (h : Matches q' cs) : Matches q cs := by
   induction q with
-  | nil =>
-    simp only [epsClosure, List.mem_singleton] at hq
-    exact hq ▸ h
+  | nil => exact List.mem_singleton.mp hq ▸ h
   | cons a ps ih =>
     cases a with
-    | literal b =>
-      simp only [epsClosure, List.mem_singleton] at hq
-      exact hq ▸ h
     | star =>
-      simp only [epsClosure, List.mem_cons] at hq
-      rcases hq with rfl | hq
+      rcases List.mem_cons.mp hq with rfl | hq
       · exact h
       · exact .starZero (ih hq)
-    | endOfInput =>
-      simp only [epsClosure, List.mem_singleton] at hq
-      exact hq ▸ h
+    | literal | endOfInput => exact List.mem_singleton.mp hq ▸ h
 
 /-- A state reached by consuming `c` matches the rest of the input only if its source state
 matches the input with `c` in front. -/
 theorem consume_sound {α : Type u} [DecidableEq α] {c : α} {q q' : List (Atom α)}
     {cs : List α} (hq : q' ∈ consume c q) (h : Matches q' cs) : Matches q (c :: cs) := by
   match q, hq with
-  | [], hq =>
-    simp only [consume, List.mem_singleton] at hq
-    subst hq
-    exact .done _
+  | [], _ => exact .done _
   | .literal b :: ps, hq =>
     simp only [consume] at hq
     split at hq
-    · next hb =>
-      simp only [List.mem_singleton] at hq
-      subst hq hb
-      exact .literal _ h
-    · simp at hq
-  | .star :: ps, hq =>
-    simp only [consume, List.mem_singleton] at hq
-    subst hq
-    exact .starMore c h
-  | .endOfInput :: ps, hq => simp [consume] at hq
+    · next hb => exact hb ▸ List.mem_singleton.mp hq ▸ .literal _ h
+    · cases hq
+  | .star :: ps, hq => exact .starMore c (List.mem_singleton.mp hq ▸ h)
+  | .endOfInput :: ps, hq => cases hq
 
 /-- Every match of an input that starts with `c` passes through a state reached by consuming
 `c` from the closure of the start state. -/
@@ -215,19 +189,10 @@ private theorem matches_literals {α : Type u} (ps cs : List α) :
   induction ps generalizing cs with
   | nil => exact ⟨fun _ => List.nil_prefix, fun _ => .done cs⟩
   | cons b ps ih =>
-    cases cs with
-    | nil =>
-      simp only [List.map_cons, List.prefix_nil, reduceCtorEq, iff_false]
-      intro h
-      cases h
-    | cons c cs =>
-      rw [List.map_cons, List.cons_prefix_cons, ← ih]
-      constructor
-      · intro h
-        cases h with
-        | literal _ h => exact ⟨rfl, h⟩
-      · rintro ⟨rfl, h⟩
-        exact .literal _ h
+    rcases cs with _ | ⟨c, cs⟩
+    · exact ⟨nofun, fun h => by simp at h⟩
+    · rw [List.map_cons, List.cons_prefix_cons, ← ih]
+      exact ⟨fun | .literal _ h => ⟨rfl, h⟩, fun ⟨hb, h⟩ => hb ▸ .literal _ h⟩
 
 /-- Literal patterns coincide with Lean's canonical list-prefix relation. -/
 theorem matchPattern_literals {α : Type u} [DecidableEq α] (ps cs : List α) :
@@ -247,10 +212,7 @@ theorem matchPattern_end {α : Type u} [DecidableEq α] (cs : List α) :
     matchPattern [.endOfInput] cs = cs.isEmpty := by
   cases cs with
   | nil => exact matchPattern_complete (.endOfInput (.done []))
-  | cons c cs =>
-    rw [List.isEmpty_cons, Bool.eq_false_iff]
-    intro h
-    cases matchPattern_sound _ _ h
+  | cons c cs => exact Bool.eq_false_iff.mpr fun h => nomatch matchPattern_sound _ _ h
 
 end Cslib.Algorithms.Lean.StringMatching.Wildcard
 

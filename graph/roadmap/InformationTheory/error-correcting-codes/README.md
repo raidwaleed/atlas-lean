@@ -25,4 +25,5 @@ Codes that detect or correct transmission errors, including linear codes, Hammin
 - [Every $k$ coordinates of an MDS code are an information set](mds-bijective-restrict.md)
 - [Perfect hat-guessing strategies from codes](perfect-hat-strategy/README.md)
 - [A six-letter code of minimum distance three](six-letter-distance-three/README.md)
+- [Families of codes and decoding](families-of-codes-and-decoding/README.md)
 - [Repair of systematic symbols from check symbols](systematic-repair-information/README.md)

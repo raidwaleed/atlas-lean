@@ -5,11 +5,10 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-module
 
-public import Mathlib.CategoryTheory.Category.Basic
-public import MathlibExt.AlgebraicTopology.ModelCategory.ChosenReplacementHomComparison
-public import MathlibExt.AlgebraicTopology.ModelCategory.ChosenReplacementQuillenCriterion
+import Mathlib.CategoryTheory.Category.Basic
+import MathlibExt.AlgebraicTopology.ModelCategory.ChosenReplacementHomComparison
+import MathlibExt.AlgebraicTopology.ModelCategory.ChosenReplacementQuillenCriterion
 
 /-!
 # Clients of the specified cofibrant and fibrant replacements
@@ -19,7 +18,6 @@ projected functors, original unit and counit words, both Hom directions, and
 representatives of arbitrary localized morphisms.
 -/
 
-@[expose] public section
 set_option autoImplicit false
 noncomputable section
 

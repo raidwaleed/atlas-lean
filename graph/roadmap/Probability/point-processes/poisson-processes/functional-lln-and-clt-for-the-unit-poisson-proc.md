@@ -26,3 +26,5 @@ separate statement that needs Donsker's invariance principle and the Skorokhod t
 ## Sources
 
 - P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Wiley (1999). The functional law is derived above.
+- A. L. Stolyar, *Diffusion-scale tightness of invariant distributions of a large-scale flexible service system*, Advances in Applied Probability 47 (2015), 251–269, Proposition 4.2 (not read; unverified), for $Y(n)/n \to 1$ along the integers $n$.
+- S. N. Ethier and T. G. Kurtz, *Markov Processes: Characterization and Convergence*, Wiley (1986), Chapter 11, §2, p. 456, display (2.5) (not read; unverified), for the uniform limit for integer scale $N$.

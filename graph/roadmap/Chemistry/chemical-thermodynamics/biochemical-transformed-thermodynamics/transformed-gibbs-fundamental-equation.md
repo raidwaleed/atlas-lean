@@ -2,7 +2,7 @@
 
 At specified pH the free hydrogen-ion term drops out of the differential of the transformed Gibbs energy, and pH enters as a natural variable whose conjugate is $RT\ln 10$ times the amount of the hydrogen component. Grouping species in equilibrium gives the same equation in reactant amounts.
 
-**Setting.** Use the data and notation of the [transformed Gibbs energy](transformed-gibbs-energy-at-specified-ph-and-pmg.md) in its pH-only variant, $G'=G-n_c(\mathrm H)\,\mu(\mathrm{H^+})$ and $\mu_j'=\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})$, with the ionic strength $I$ fixed. Any magnesium species, $\mathrm{Mg^{2+}}$ included, is then an ordinary member of $J$. Let $t\mapsto(T(t),P(t),\mathrm{pH}(t),n(t))$ be a differentiable path of equilibrium states on an open interval, with $T(t)>0$, such that:
+**Setting.** Use the data and notation of the [transformed Gibbs energy](transformed-gibbs-energy-at-specified-ph-and-pmg.md) in its [pH-only variant](transformed-gibbs-energy-at-specified-ph.md), $G'=G-n_c(\mathrm H)\,\mu(\mathrm{H^+})$ and, for the [potentials of the species](transformed-chemical-potential-at-specified-ph.md), $\mu_j'=\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})$, with the ionic strength $I$ fixed. Any magnesium species, $\mathrm{Mg^{2+}}$ included, is then an ordinary member of $J$. Let $t\mapsto(T(t),P(t),\mathrm{pH}(t),n(t))$ be a differentiable path of equilibrium states on an open interval, with $T(t)>0$, such that:
 
 1. $G$ is differentiable along the path and satisfies the Gibbs fundamental equation
 
@@ -54,6 +54,9 @@ $$
 ## Depends on
 
 - [Transformed Gibbs energy at specified pH and pMg](transformed-gibbs-energy-at-specified-ph-and-pmg.md)
+- [Transformed chemical potential of a species at specified pH and pMg](transformed-chemical-potential-at-specified-ph-and-pmg.md)
+- [Transformed Gibbs energy at specified pH](transformed-gibbs-energy-at-specified-ph.md)
+- [Transformed chemical potential of a species at specified pH](transformed-chemical-potential-at-specified-ph.md)
 
 ## Proof depends on
 

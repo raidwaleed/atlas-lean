@@ -19,6 +19,9 @@ open MathlibExt.RingTheory.AdicRationalRingModels
 private noncomputable abbrev Definition := definitionAlgebra ℤ {(2 : ℤ)} 2
 private abbrev PeriodIdeal : Ideal ℤ := Ideal.span {(2 : ℤ)}
 
+/-- The integers act on the ring of definition through its algebra structure. -/
+private noncomputable local instance : SMul ℤ Definition := Algebra.toSMul
+
 private noncomputable def integralEquiv : ℤ ≃ₐ[ℤ] Definition := by
   classical
   apply AlgEquiv.ofBijective (Algebra.ofId ℤ Definition)

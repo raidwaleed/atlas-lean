@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Foundations.Semantics.WeakMemory.X86TSORunToMemoryOrder
+import Mathlib.Data.Set.Finite.Basic
 
 /-! # Tests of propagation order on an empty run and a two-thread run with repeated stores -/
 

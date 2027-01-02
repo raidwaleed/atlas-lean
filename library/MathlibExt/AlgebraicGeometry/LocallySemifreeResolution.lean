@@ -66,7 +66,7 @@ instance instEpiFreeCoverApp (M : X.Modules) : Epi ((freeCover X).app M) := by
     intro M N f g e
     apply (toPresheaf X).map_injective
     ext U s
-    exact ConcreteCategory.congr_hom (congr_app e (op U)) s
+    exact ConcreteCategory.congr_hom (congr_app e U) s
   exact (freeOnPresheafAdjunction X).counit_epi_of_R_faithful M
 
 variable {X} (x : X)
@@ -105,7 +105,7 @@ def skyscraperSectionsEquiv (H : TopCat.Presheaf (Type 0) X)
     ext U s
     funext h
     change colimit.desc ((OpenNhds.inclusion x).op ⋙ H) _
-      (colimit.ι ((OpenNhds.inclusion x).op ⋙ H) (op ⟨U, h.down⟩) s) = _
+      (colimit.ι ((OpenNhds.inclusion x).op ⋙ H) (op ⟨U.unop, h.down⟩) s) = _
     rw [← ConcreteCategory.comp_apply, colimit.ι_desc]
     rfl
 
@@ -205,7 +205,7 @@ lemma attach_d (n : ℤ) : (attach q a).d n (n + 1) =
 def inclusion : P ⟶ attach q a :=
   CochainComplex.ofHom (fun _ => biprod.inl) (fun n => by
     rw [attach_d]
-    exact biprod.inl_desc _ _)
+    exact (biprod.inl_desc _ _).symm)
 
 /-- The map to `K` extends over the attachment by the first matching coordinate. -/
 def extension : attach q a ⟶ K :=

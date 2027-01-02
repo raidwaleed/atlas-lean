@@ -43,7 +43,7 @@ v1), this file proves:
 
 Descents are counted on lists (`listDescents`), where deleting entries is taking a sublist; the
 one-line notation `List.ofFn σ` of a permutation carries the results over to `permDescents`. A
-list of distinct entries has one more maximal increasing substring than descents
+nonempty list of distinct entries has one more maximal increasing substring than descents
 (`length_splitBy_lt`).
 -/
 
@@ -903,7 +903,8 @@ theorem length_splitBy_cons_of_rel {β : Type*} {r : β → β → Bool} (a : β
       refine ⟨List.cons_ne_nil _ _, hb, ?_⟩
       rwa [List.getLast_cons hg]
 
--- The maximal increasing substrings of a list of distinct entries are one more than its descents.
+-- The maximal increasing substrings of a nonempty list of distinct entries are one more than its
+-- descents.
 theorem length_splitBy_lt (l : List α) (hnd : l.Nodup)
     (hl : l ≠ []) : (l.splitBy fun a b => decide (a < b)).length = listDescents l + 1 := by
   induction l with

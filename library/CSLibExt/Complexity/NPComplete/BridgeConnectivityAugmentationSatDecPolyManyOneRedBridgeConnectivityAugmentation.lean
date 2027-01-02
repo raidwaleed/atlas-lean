@@ -760,8 +760,8 @@ private theorem cycle_connected {n : ℕ} (σ : Equiv.Perm (Fin n)) (hfix : ∀ 
     (hcyc : σ.IsCycle) : ∀ S : Finset (Fin n), S.card < 2 →
       ((SimpleGraph.fromRel fun v w => w = σ v).induce (S : Set (Fin n))ᶜ).Connected := by
   classical
-  have hsupp : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun v => Equiv.Perm.mem_support.mpr (hfix v)
+  have hsupp : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun v => Equiv.Perm.mem_supportFinset_iff.mpr (hfix v)
   have hord : orderOf σ = n := by
     rw [hcyc.orderOf, hsupp, Finset.card_univ, Fintype.card_fin]
   intro S hS
@@ -909,8 +909,8 @@ private theorem cycle_edgeConnected {n : ℕ} (σ : Equiv.Perm (Fin n)) (hfix : 
     (hcyc : σ.IsCycle) (h3 : 3 ≤ n) :
     (SimpleGraph.fromRel fun v w => w = σ v).IsEdgeConnected 2 := by
   classical
-  have hsupp : σ.support = Finset.univ :=
-    Finset.eq_univ_of_forall fun v => Equiv.Perm.mem_support.mpr (hfix v)
+  have hsupp : σ.supportFinset = Finset.univ :=
+    Finset.eq_univ_of_forall fun v => Equiv.Perm.mem_supportFinset_iff.mpr (hfix v)
   have hord : orderOf σ = n := by
     rw [hcyc.orderOf, hsupp, Finset.card_univ, Fintype.card_fin]
   have hinv : ∀ a, σ.symm a ≠ σ a := by
@@ -985,7 +985,7 @@ private theorem ncard_edgeSet_le (n : ℕ) (es : List (ℕ × ℕ)) :
       ((es.map fun e => s(e.1, e.2)).toFinset : Set (Sym2 ℕ)) := by
     rintro _ ⟨e, he, rfl⟩
     induction e using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [SimpleGraph.mem_edgeSet, Cslib.Complexity.Karp.edgeGraph,
         SimpleGraph.fromRel_adj] at he
       rw [Sym2.map_mk, Finset.mem_coe, List.mem_toFinset, List.mem_map]

@@ -4,7 +4,7 @@ Let $\Sigma$ be a finite alphabet, $L_p + L_s = L$, $r = |\Sigma|^{\min(L_p, L_s
 
 $$\frac{\sum_{x \in \Sigma^{L_p}} \sum_{y \in \Sigma^{L_s}} \big(f(x \oplus y) - \varphi_p(x) \cdot \varphi_s(y)\big)^2}{\sum_{z \in \Sigma^L} f(z)^2} \le 1 - \frac{m}{r}$$
 
-while for $m' < m$ there is a score $f$, for example one whose matrix has $r$ equal singular values, admitting no such feature maps. Thus $m'$-dimensional prefix and suffix features always capture at least a fraction $m'/r$ of the squared norm of any score, and no smaller dimension guarantees that fraction for all scores.
+while for $m' < m$ there is a score $f$, for example one whose matrix has $r$ equal singular values, admitting no such feature maps. Thus, for $m' \le r$, $m'$-dimensional prefix and suffix features can always capture at least a fraction $m'/r$ of the squared norm of any score, and no smaller dimension guarantees that fraction for all scores. For $m' \ge r$ they can represent every score exactly.
 
 ## Depends on
 
@@ -17,7 +17,7 @@ while for $m' < m$ there is a score $f$, for example one whose matrix has $r$ eq
 
 ## Proof sketch
 
-Arrange $f$ as the matrix $F$ with rows indexed by prefixes and columns by suffixes, $F_{xy} = f(x \oplus y)$; its rank is at most $r$. A pair of $m'$-dimensional feature maps is exactly a factorisation $\Phi_p \Phi_s^\top$ of a matrix of rank at most $m'$, so by the Eckart–Young theorem the smallest achievable numerator is $\sum_{k > m'} \sigma_k^2$, where $\sigma_1 \ge \sigma_2 \ge \dots$ are the singular values of $F$, while the denominator is $\|F\|_F^2 = \sum_k \sigma_k^2$. The top $m'$ squared singular values are at least the average share, so the relative error is at most $1 - m'/r \le 1 - m/r$ when $m' \ge m$. Conversely, a score whose matrix has $r$ equal singular values (for example a permutation-like $F$) has relative error exactly $1 - m'/r > 1 - m/r$ when $m' < m$. The theorem guarantees existence but also shows that some scores need features of dimension comparable to $|\Sigma|^{\min(L_p,L_s)}$, which is why Dai et al. look for structured scores (Potts models) or learned compact features instead of exact factorisations.
+Arrange $f$ as the matrix $F$ with rows indexed by prefixes and columns by suffixes, $F_{xy} = f(x \oplus y)$; its rank is at most $r$. A pair of $m'$-dimensional feature maps is exactly a factorisation $\Phi_p \Phi_s^\top$ of a matrix of rank at most $m'$, so by the Eckart–Young theorem the smallest achievable numerator is $\sum_{k > m'} \sigma_k^2$, where $\sigma_1 \ge \sigma_2 \ge \dots$ are the singular values of $F$, while the denominator is $\|F\|_F^2 = \sum_k \sigma_k^2$. For $m' \le r$ the top $m'$ squared singular values are at least the average share, so the relative error is at most $1 - m'/r \le 1 - m/r$ when $m' \ge m$; for $m' > r$ it is $0$. Conversely, a score whose matrix has $r$ equal singular values (for example a permutation-like $F$) has relative error exactly $1 - m'/r > 1 - m/r$ when $m' < m$. The theorem guarantees existence but also shows that some scores need features of dimension comparable to $|\Sigma|^{\min(L_p,L_s)}$, which is why Dai et al. look for structured scores (Potts models) or learned compact features instead of exact factorisations.
 
 ## Sources
 

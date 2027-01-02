@@ -9,7 +9,7 @@ The following examples use the setting of [Evidence game](evidence-game.md) with
 
 ## Proof sketch
 
-For 1, the profile in which $t_-$ and $t_0$ send $t_0$ and $t_+$ sends $t_+$, with $\rho(t_0) = \tfrac{(1/2)60 + (1/4)30}{3/4} = 50$, $\rho(t_+) = 90$ and $\rho(t_-) = 30$, satisfies (A), (P), (A0) and (P0); by [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md), part 2, its outcome is the unique optimal mechanism outcome, and by part 3 it is the unique truth-leaning equilibrium outcome. For 2, the profile in which $t_+$ and $t_\pm$ send $t_+$ and $t_-$ and $t_0$ send $t_0$, with $\rho(t_+) = \tfrac{(1/5)102 + (1/20)42}{1/4} = 90$, $\rho(t_0) = 50$, $\rho(t_-) = 30$ and $\rho(t_\pm) = 42$, satisfies the same conditions, giving the first claim in the same way; the pooling profile satisfies (A) and (P), because $\sum_t p_t v(t) = 60$, and its outcome differs from the truth-leaning outcome, so by part 3 it is not truth-leaning. The proof above covers items 1 and 2.
+For 1, the profile in which $t_-$ and $t_0$ send $t_0$ and $t_+$ sends $t_+$, with $\rho(t_0) = \tfrac{(1/2)60 + (1/4)30}{3/4} = 50$, $\rho(t_+) = 90$ and $\rho(t_-) = 30$, satisfies (A), (P), (A0) and (P0); by [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md), part 2, its outcome is the unique optimal mechanism outcome, and by part 3 it is the unique truth-leaning equilibrium outcome. For 2, the profile in which $t_+$ and $t_\pm$ send $t_+$ and $t_-$ and $t_0$ send $t_0$, with $\rho(t_+) = \tfrac{(1/5)102 + (1/20)42}{1/4} = 90$, $\rho(t_0) = 50$, $\rho(t_-) = 30$ and $\rho(t_\pm) = 42$, satisfies the same conditions, giving the first claim in the same way; the pooling profile satisfies (A) and (P), because $\sum_t p_t v(t) = 60$, and its outcome differs from the truth-leaning outcome, so by part 3 it is not truth-leaning. The proof above covers items 1 and 2.
 
 ## Depends on
 
@@ -22,7 +22,7 @@ For 1, the profile in which $t_-$ and $t_0$ send $t_0$ and $t_+$ sends $t_+$, wi
 
 - [Condition (A0) in an evidence game](condition-a0-in-an-evidence-game.md)
 - [Condition (P0) in an evidence game](condition-p0-in-an-evidence-game.md)
-- [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md)
+- [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md)
 
 ## Sources
 

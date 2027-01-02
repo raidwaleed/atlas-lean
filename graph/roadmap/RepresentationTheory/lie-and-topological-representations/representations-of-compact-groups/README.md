@@ -1,4 +1,8 @@
 # Representations of compact groups
+
+Mathematics Subject Classification (MSC2020): 43A77.
+
+- [Matrix Fourier coefficients and central functions on compact groups: core results](matrix-fourier-coefficients-core-results.md)
 - [Irreducible unitary representations of a compact group are finite dimensional](finite-dimensionality-of-irreducible-unitary-representations.md)
 - [Schur orthogonality on a compact group](schur-orthogonality-on-a-compact-group.md)
 - [Isotypic decomposition of a unitary representation of a compact group](isotypic-decomposition-of-unitary-representations.md)

@@ -26,6 +26,28 @@ $X$ is independent of the parameter; equivalently for this Bayesian
 statement, $\theta$ and $X$ are conditionally independent given $S(X)$.
 This condition is part of the claim, not a property of arbitrary summaries.
 
+## Proof sketch
+
+For a measurable parameter set $B$, the probability a single attempt
+accepts with parameter in $B$ is $\int_B a_\varepsilon\,d\mu$.
+The probability of rejecting the first $n$ attempts is
+$(1-Z_\varepsilon)^n$. Summing the geometric series proves the target
+formula and almost-sure termination. This directly proves the general
+kernel result; the linked PMF acceptance-probability theorem alone would
+not establish the accepted law on a continuous parameter space.
+Conditional independence under sufficiency makes the posterior given
+full data equal the posterior given its summary. In the usual discrete
+factorization $P_\theta(X=x)=g_\theta(S(x))h(x)$, both posteriors reweight
+the prior by the same $g_\theta(s_{\rm obs})$, differing only by constants.
+
+For an explicit failure without sufficiency at zero tolerance with a metric, put equal prior mass at
+$\theta=1/4,3/4$, observe two conditionally independent Bernoulli trials with success probability $\theta$
+$(1,1)$, and keep only $S(x)=x_1$. The posterior probability of $\theta=3/4$
+is $3/4$ using the summary, but $9/10$ using both observations.
+With continuous summaries a zero-tolerance event often has probability
+zero, in which case this rejection procedure has no accepted law; a
+limiting-tolerance theorem requires additional assumptions.
+
 ## Depends on
 
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)

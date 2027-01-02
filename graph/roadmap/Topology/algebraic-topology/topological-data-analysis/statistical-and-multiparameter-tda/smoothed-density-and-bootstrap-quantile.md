@@ -1,6 +1,6 @@
 # Smoothed density and its bootstrap quantile
 
-For a Borel probability law $P$ on $\mathbb R^D$, a fixed bandwidth $h>0$ and a radial density kernel with profile $K$, define the smoothed density
+For a Borel probability law $P$ on $\mathbb R^D$, a fixed bandwidth $h>0$ and a radial density kernel with bounded profile $K$, define the smoothed density
 
 $$p_h(x)=\int h^{-D} K(\|x-u\|_2/h)\,dP(u).$$
 
@@ -20,4 +20,4 @@ where $\|g\|_{\infty,X}=\sup_{x\in X}|g(x)|$.
 
 ## Sources
 
-- B. T. Fasy, F. Lecci, A. Rinaldo, L. Wasserman, S. Balakrishnan, and A. Singh, [*Confidence sets for persistence diagrams*](https://arxiv.org/pdf/1303.7117v3), *The Annals of Statistics* 42 (2014), electronic reprint arXiv:1303.7117v3, §4.4, (26)–(27), p. 15, the density formulas on p. 17, and (37) with the quantile immediately following it, p. 18.
+- B. T. Fasy, F. Lecci, A. Rinaldo, L. Wasserman, S. Balakrishnan, and A. Singh, [*Confidence sets for persistence diagrams*](https://arxiv.org/pdf/1303.7117v3), *The Annals of Statistics* 42 (2014), electronic reprint arXiv:1303.7117v3, §4.4 and Lemma 9 (a bounded kernel), (26)–(27), p. 15, the density formulas on p. 17, and (37) with the quantile immediately following it, p. 18.

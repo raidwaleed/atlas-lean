@@ -159,7 +159,7 @@ private lemma memLp_readProcess {H : ℝ≥0 → Ω → ℝ} (hH : IsProgressive
     (h₂ : ∫⁻ ω, (∫⁻ u in Ioc (0 : ℝ) T, ‖H u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞) :
     MemLp (readProcess H) 2 (P.prod (timeMeasure T)) := by
   have hm := (measurable_readProcess hH).aestronglyMeasurable (μ := P.prod (timeMeasure T))
-  rw [memLp_iff]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero]
   apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (p := (2 : ℝ≥0∞))
     two_ne_zero ENNReal.ofNat_ne_top hm).2
   simp only [ENNReal.toReal_ofNat, ENNReal.rpow_two]
@@ -506,7 +506,7 @@ private lemma martingale_bracket [IsProbabilityMeasure P]
   have hQm (t : ℝ≥0) : StronglyMeasurable[F t] (Q t) :=
     (((hJ.stronglyMeasurable t).measurable.pow_const 2).sub (hA t)).stronglyMeasurable
   change Martingale Q F P
-  refine ⟨hQm, fun s t hst ↦ (ae_eq_condExp_of_forall_setIntegral_eq (F.le s) (hQ₁ t)
+  refine ⟨hQm, @fun s t hst ↦ (ae_eq_condExp_of_forall_setIntegral_eq (F.le s) (hQ₁ t)
     (fun _ _ _ ↦ (hQ₁ s).integrableOn) (fun S hS _ ↦ ?_)
     (hQm s).aestronglyMeasurable).symm⟩
   have hSm := F.le s S hS
@@ -745,7 +745,7 @@ private lemma memLp_to_energy [SFinite P] {H : ℝ≥0 → Ω → ℝ}
     ∫⁻ ω, (∫⁻ u in Ioc (0 : ℝ) t, ‖H u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
   have hm := measurable_readProcess hH
   have hn := (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
-    (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num) hm.aestronglyMeasurable).mp (memLp_iff.1 h₂)
+    (by norm_num : (2 : ℝ≥0∞) ≠ 0) (by norm_num) hm.aestronglyMeasurable).mp h₂.eLpNorm_lt_top
   simpa only [ENNReal.toReal_ofNat, ENNReal.rpow_two, readProcess,
     lintegral_prod _ ((hm.eNorm.pow_const 2).aemeasurable)] using hn.ne
 

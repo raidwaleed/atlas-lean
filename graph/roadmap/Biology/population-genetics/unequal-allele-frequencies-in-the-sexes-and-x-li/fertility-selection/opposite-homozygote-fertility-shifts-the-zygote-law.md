@@ -1,13 +1,16 @@
-# Opposite-homozygote fertility shifts the zygote law
+# The zygote law when opposite homozygotes have their own fertility
 
 At one autosomal locus with two alleles, list the unordered genotypes as $(AA,Aa,aa)$. Write
-$H(p)=(p^2,2p(1-p),(1-p)^2)$ for Hardy–Weinberg proportions at allele frequency $p\in[0,1]$.
+$H(p)=(p^2,2p(1-p),(1-p)^2)$ for Hardy–Weinberg proportions at allele frequency $p\in[0,1]$:
+the frequencies of [the $AA$ homozygote](../../hardy-weinberg-law/offspring-true-true.md), of
+[the heterozygote](../../hardy-weinberg-law/offspring-heterozygote.md), with its two allele orders combined, and of
+[the $aa$ homozygote](../../hardy-weinberg-law/offspring-false-false.md).
 Let both sexes have adult distribution $x=H(1/2)=(1/4,1/2,1/4)$.
 
 Parents encounter each other independently with law $x$. Let $r,s$ be distinct nonnegative
 real numbers. Give the two ordered pairs of opposite homozygotes fertility
 $f(AA,aa)=f(aa,AA)=r$ and every other pair fertility $s$. Write $\bar f(x,x)$ for the mean
-fertility and $z$ for the zygote distribution obtained by weighting each pair's Mendelian
+fertility and $z$ for the [zygote distribution](zygote-law.md) obtained by weighting each pair's Mendelian
 offspring law by its encounter probability times its fertility and normalizing by the mean.
 
 The matrix $f$ cannot be written as $f(i,j)=a(i)b(j)$ for nonnegative functions $a,b$ on
@@ -20,14 +23,10 @@ $$
 
 For every $p\in[0,1]$, $z\ne H(p)$. This includes the cases in which one fertility is zero.
 
-## Depends on
+## Related results
 
-- [The fertility-weighted zygote law](zygote-law.md) for the mean and the normalized mixture
-- The unweighted Hardy–Weinberg frequencies of [the $AA$ homozygote](../../hardy-weinberg-law/offspring-true-true.md), [the heterozygote](../../hardy-weinberg-law/offspring-heterozygote.md) and [the $aa$ homozygote](../../hardy-weinberg-law/offspring-false-false.md). The middle frequency combines the two allele orders.
-
-## Proof depends on
-
-- [Mendel's law of segregation](../../hardy-weinberg-law/transmit.md) for each parent and [independent union of the two gametes](../bind-map-prod-mk-apply.md) within a mating
+The statement can be derived from [Mendel's law of segregation](../../hardy-weinberg-law/transmit.md) for each
+parent and [independent union of the two gametes](../bind-map-prod-mk-apply.md) within a mating.
 
 ## Sources
 

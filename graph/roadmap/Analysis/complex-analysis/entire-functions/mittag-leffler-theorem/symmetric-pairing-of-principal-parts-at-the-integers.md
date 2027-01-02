@@ -6,6 +6,16 @@ $$S_N(z)=\frac1z+\sum_{n=1}^N\left(\frac1{z-n}+\frac1{z+n}\right)=\frac1z+\sum_{
 
 converges uniformly on each compact subset of $\mathbb C\setminus\mathbb Z$. Its limit is meromorphic with the prescribed simple poles and no other poles. No polynomial correction terms are needed for this pairing.
 
+## Proof sketch
+
+The proof uses:
+
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): a compact set $K$ in the punctured plane is contained in some $|z|\le R$. For $n>2R$ the paired term is bounded on $K$ by $4R/n^2$.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): the majorants are summable, since for $n\ge2$ one has $1/n^2\le1/(n-1)-1/n$. By contrast, for fixed $z$ the real part of $n/(z-n)$ tends to $-1$; hence sums over the unpaired positive block $M<n\le2M$ have real part at most $-1/4$ for all sufficiently large $M$. These finite tails rule out convergence over arbitrary finite sets.
+- [The principal part is analytic away from its pole](principal-part-analytic-at.md): near a given integer isolate its one singular term; the other finitely many terms at small indices are holomorphic there.
+- [The principal part is meromorphic](principal-part-meromorphic-at.md): near each integer the limit is the principal part plus a holomorphic remainder, so it is meromorphic there; meromorphicity concerns a punctured neighborhood, not a chosen value at the pole.
+- [Locally uniform limits of holomorphic functions are holomorphic](../../cauchy-theory/locally-uniform-limit-of-holomorphic.md): the same tail bound holds on a small closed disc about the integer after the singular term is removed. Thus the remainder is holomorphic there; off the integers all partial sums are holomorphic locally.
+
 ## Related topics
 
 - [Mittag-Leffler theorem for a sequence of poles with polynomial principal parts](mittag-leffler-2.md): the general existence theorem permits polynomial corrections, whereas here pairing opposite poles already gives convergence.

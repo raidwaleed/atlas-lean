@@ -12,7 +12,7 @@ The zero-mode equation has affine solutions, and the displayed condition is the 
 
 ## Proof depends on
 
-- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): zero second derivative makes the slope constant, hence the eigenfunction affine.
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): zero second derivative makes the slope constant, hence the eigenfunction affine.
 
 ## Sources
 

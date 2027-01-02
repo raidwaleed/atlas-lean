@@ -29,6 +29,7 @@ example : Irreducible (X ^ 2 + C 3 * X + C 5 : ℤ[X]) := by
     have h₀ : n ≠ 0 := by omega
     have h₁ : n ≠ 1 := by omega
     simp [coeff_X, h₀, Ne.symm h₁]
+    omega
   apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 2)) _ h
   have hmap : map (Int.castRingHom (ZMod 2)) (X ^ 2 + C 3 * X + C 5 : ℤ[X]) =
       (X ^ 2 + X + 1 : (ZMod 2)[X]) := by

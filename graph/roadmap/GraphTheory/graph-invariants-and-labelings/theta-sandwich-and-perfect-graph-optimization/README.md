@@ -1,6 +1,13 @@
 # Theta Sandwich and Perfect Graph Optimization
 
-- [Well-described polyhedra, centered convex bodies and the strong and weak oracle problems](well-described-polyhedra-and-oracle-problems.md)
+- [Well-described polyhedron](well-described-polyhedron.md)
+- [Centered convex body with rational ball data](centered-convex-body.md)
+- [Inner parallel set](inner-parallel-set.md)
+- [Strong and weak geometric oracle queries](geometric-oracle-query.md)
+- [Reply types for geometric oracle queries](geometric-oracle-replies.md)
+- [Correct replies to geometric oracle queries](correct-geometric-oracle-replies.md)
+- [Encoding length of a geometric oracle query](geometric-query-length.md)
+- [Oracle-polynomial algorithms for geometric queries](oracle-polynomial-algorithm.md)
 - [Vector colorings and the vector chromatic number](vector-colorings-and-vector-chromatic-number.md)
 - [Grotschel-Lovasz-Schrijver equivalence of separation and optimization](separation-optimization-equivalence.md)
 - [Weak membership yields weak optimization for centered convex bodies](weak-membership-yields-weak-optimization.md)

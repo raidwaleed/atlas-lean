@@ -15,5 +15,7 @@
 - [Irreducible characters are linearly independent](linear-independent-irr-characters.md)
 - [Irreducible characters span the class functions](mem-span-irr-characters-of-is-class-func.md)
 - [Number of irreducible characters](card-irr-characters-eq-card-conj-classes.md)
+- [Real conjugacy classes and real-valued irreducible characters of a finite group](real-classes-and-real-characters.md)
+- [Character formula for the number of factorisations into elements of given conjugacy classes](factorisations-into-given-classes.md)
 - [The character-kernel criterion](character-kernel-criterion.md)
 - [The intersection of irreducible character kernels](intersection-of-irreducible-character-kernels.md)

@@ -5,7 +5,7 @@ Fix a class $\mathcal C$ of bimodal product frames. A formula $\varphi$ is globa
 ## Depends on
 
 - [Indexed unary modal formulas](../formula-3.md)
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 - [Satisfaction in a Kripke model](../../kripke-semantics/satisfies.md)
 

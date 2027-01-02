@@ -1,6 +1,6 @@
 # Jacobian of the flow parameter map at the base point
 
-With $f(0)=e_1$ and $\Psi(t,z)=\Phi(t,(0,z))$, the Jacobian matrix $D\Psi(0,0)$ in the ordered parameters $(t,z_1,\ldots,z_{n-1})$ is the identity matrix. The time column is $f(0)=e_1$; the initial-position columns are $e_2,\ldots,e_n$, since $\Psi(0,z)=(0,z)$. In particular the Jacobian determinant is one.
+Let $n\ge1$, let $M\subseteq\mathbb R^n$ be open with $0\in M$, and let $f:M\to\mathbb R^n$ be a $C^k$ autonomous vector field, $k\ge1$, with $f(0)=e_1=(1,0,\ldots,0)$. For $\Psi(t,z)=\Phi(t,(0,z))$, with $\Phi$ the flow of $f$, the Jacobian matrix $D\Psi(0,0)$ in the ordered parameters $(t,z_1,\ldots,z_{n-1})$ is the identity matrix. The time column is $f(0)=e_1$; the initial-position columns are $e_2,\ldots,e_n$, since $\Psi(0,z)=(0,z)$. In particular the Jacobian determinant is one.
 
 ## Depends on
 
@@ -10,6 +10,8 @@ With $f(0)=e_1$ and $\Psi(t,z)=\Phi(t,(0,z))$, the Jacobian matrix $D\Psi(0,0)$ 
 ## Proof depends on
 
 - [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
+- [Openness of the flow parameter domain](openness-of-the-flow-parameter-domain.md)
+- [Membership of the origin in the flow parameter domain](origin-in-the-flow-parameter-domain.md)
 - [Maximal MFlow zero](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-zero.md)
 - [Is MIntegral Curve On maximal MIntegral Curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/is-mintegral-curve-on-maximal-mintegral.md)
 - [Jacobian entries at a point of differentiability](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md)

@@ -62,7 +62,7 @@ public import Mathlib.Algebra.Module.Torsion.Basic
 import Mathlib.RingTheory.Length
 import Mathlib.RingTheory.Filtration
 import Mathlib.RingTheory.TensorProduct.Quotient
-import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
 import Mathlib.RingTheory.Nakayama
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 import Mathlib.RingTheory.Noetherian.Basic
@@ -590,7 +590,11 @@ private theorem faithfullyFlat_of_finite_of_isLocalHom {S S' M : Type u} [CommRi
   exact top_ne_bot (Submodule.eq_bot_of_le_smul_of_le_jacobson (IsLocalRing.maximalIdeal S') ⊤
     Module.Finite.fg_top hle hj)
 
-private theorem flat_of_faithfullyFlat_of_flat (R S M : Type u) [CommRing R] [CommRing S]
+/-- **Descent of flatness along a faithfully flat module.** Let `R` be a commutative ring,
+`S` a commutative `R`-algebra, and `M` an `S`-module with the compatible `R`-module structure
+obtained by restriction of scalars. If `M` is faithfully flat over `S` and flat over `R`, then
+`S` is flat over `R`. -/
+theorem flat_of_faithfullyFlat_of_flat (R S M : Type u) [CommRing R] [CommRing S]
     [Algebra R S] [AddCommGroup M] [Module R M] [Module S M] [IsScalarTower R S M]
     [Module.FaithfullyFlat S M] [Module.Flat R M] : Module.Flat R S := by
   rw [Module.Flat.iff_lTensor_injective']

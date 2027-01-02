@@ -879,7 +879,7 @@ private lemma gapExp_martingale [IsProbabilityMeasure P] (D : Drivers n P)
   have had (t : ℝ≥0) : StronglyMeasurable[history hW J t] (gapExp D.noise p q c t) :=
     ((((history_apply hW J q (.inr le_rfl)).sub (history_apply hW J p (.inr le_rfl))).const_mul
       c).sub measurable_const).exp.stronglyMeasurable
-  refine ⟨had, fun s t hst => ?_⟩
+  refine ⟨had, @fun s t hst => ?_⟩
   have he : gapExp D.noise p q c t = gapExp D.noise p q c s * Δ s (t - s) := by
     funext ω
     simp only [gapExp, Δ, Pi.mul_apply, add_tsub_cancel_of_le hst]

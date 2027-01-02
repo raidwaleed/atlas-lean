@@ -16,7 +16,7 @@ $$\Bigl|\frac{\lambda_A}{\lambda_K}\Bigr| = \Bigl(\frac{A}{K}\Bigr)^{1/\nu} < 1$
 
 for every shape parameter $\nu > 0$: in this model, growth just above the threshold is slower than saturation near $K$, so it cannot reproduce the fast-escape, slow-saturation shape of observed cancer progression.
 
-## Expansion
+## Proof sketch
 
 The formulas follow by differentiating the right-hand side at $x = A$ and $x = K$: only the factor that vanishes contributes, with derivative $-1/(\nu A)$ or $-1/(\nu K)$ respectively, and the ratio simplifies because $(1 - a)/(a^{-1} - 1) = a$ for $a = (A/K)^{1/\nu}$. The source does not conclude that every fixed threshold fails. Its Model 2 adds to Richards' model, for $x > 0$, an immune term $-s(t)$ that removes a number of cells per unit time, and keeps $\dot x = 0$ at $x = 0$. For a suitable constant $s$ it has two positive equilibria $A < K$, an extinction threshold and a carrying capacity, and its growth rate at $A$ is at least its saturation rate at $K$ in absolute value for every $\nu \ge 1$. The complete model adds random stem-cell mutations at a rate that increases with age, and lets the immune response vary in time; the source fits it to age-specific cumulative risk data, for colorectal cancer in women with a constant immune response, and for breast cancer in women with an immune response that varies in time. Carcinogenesis is then a noise-induced tipping point: random mutations carry the number of mutated cells across the extinction threshold.
 

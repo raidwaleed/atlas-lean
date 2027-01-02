@@ -2,7 +2,7 @@
 
 A sequence of lazy irreducible birth-and-death chains on $\{0, 1, \dots, n\}$ exhibits total-variation cutoff if and only if the Peres product condition $t_{\mathrm{rel}}^{(n)} = o(t_{\mathrm{mix}}^{(n)})$ holds.
 
-For each $n \ge 1$, let $P_n$ be an irreducible lazy birth-and-death chain on $\{0, 1, \dots, n\}$ (with holding probability at least $1/2$ at every state, hence reversible with nonnegative eigenvalues), relaxation time $t_{\mathrm{rel}}^{(n)} = 1/\gamma_n$, and mixing time $t_{\mathrm{mix}}^{(n)} = t_{\mathrm{mix}}^{(n)}(1/4)$. Then the sequence $(P_n)_{n \ge 1}$ exhibits total-variation cutoff if and only if
+For each $n \ge 1$, let $P_n$ be an irreducible lazy birth-and-death chain on $\{0, 1, \dots, n\}$ (with holding probability at least $1/2$ at every state, so its eigenvalues are nonnegative; a birth-and-death chain is reversible), relaxation time $t_{\mathrm{rel}}^{(n)} = 1/\gamma_n$, where $\gamma_n$ is the absolute spectral gap, and mixing time $t_{\mathrm{mix}}^{(n)} = t_{\mathrm{mix}}^{(n)}(1/4)$. Then the sequence $(P_n)_{n \ge 1}$ exhibits total-variation cutoff if and only if
 
 $$
 \lim_{n \to \infty} \frac{t_{\mathrm{mix}}^{(n)}}{t_{\mathrm{rel}}^{(n)}} = \infty.
@@ -12,12 +12,16 @@ Moreover, whenever cutoff occurs, the cutoff window has width at most $w_n = O((
 
 ## Depends on
 
-- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff for a family of distance profiles](../has-cutoff.md)
+- [Cutoff window for a sequence of finite Markov chains](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Peres product condition for reversible finite Markov chains](peres-product-condition.md)
+- [Peres product condition in terms of relaxation times](peres-product-condition-and-relaxation-times.md)
 
 ## Proof depends on
 
 - [A Poincaré inequality bounds the mixing time of the lazy chain](../is-mixed-at-of-poincare.md)
-- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff window for a sequence of finite Markov chains](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Peres product condition in terms of relaxation times](peres-product-condition-and-relaxation-times.md)
 
 ## Sources
 

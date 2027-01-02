@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under **2. Splitting fields and algebraic closures (core)**, for splitting $g$ into linear factors over $\mathbb C$.
+- [Nonconstant complex polynomials have a root](../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) and [The factor theorem for a linear polynomial](../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md), for splitting $g$ into linear factors over $\mathbb C$, as in §2 of the field theory reading route.
 - [Coefficients of a product of affine linear polynomials](../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), for the comparison with $\lvert b_\delta\rvert(X+\rho)^\delta$. The leading-coefficient hypothesis allows $\lvert b_\delta\rvert$ to be replaced by $\lvert a_d\rvert$ in that comparison.
 
 ## Sources

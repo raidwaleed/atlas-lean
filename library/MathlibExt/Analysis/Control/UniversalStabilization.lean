@@ -93,13 +93,7 @@ private theorem abs_sub_nnIndex_le {n : ℕ} (y : Fin (n + 2) → ℝ) (j : Fin 
 
 private theorem toLex_le_toLex_iff {n : ℕ} {a b : ℝ} {i j : Fin (n + 1)} :
     toLex (a, i) ≤ toLex (b, j) ↔ a < b ∨ a ≤ b ∧ i ≤ j := by
-  rw [Prod.Lex.toLex_le_toLex]
-  refine ⟨fun h => h.imp_right fun h => ⟨h.1.le, h.2⟩, fun h => ?_⟩
-  rcases h with h | ⟨h, hij⟩
-  · exact Or.inl h
-  · rcases h.lt_or_eq with h | h
-    · exact Or.inl h
-    · exact Or.inr ⟨h, hij⟩
+  grind [Prod.Lex.toLex_le_toLex]
 
 private theorem measurable_abs_sub {n : ℕ} (a b : Fin n) :
     Measurable fun y : Fin n → ℝ => |y a - y b| :=
@@ -183,69 +177,37 @@ private noncomputable def runMax (y : ℕ → ℝ) : ℕ → ℝ
   | n + 1 => max (runMax y n) (y (n + 1))
 
 private theorem runMin_le (y : ℕ → ℝ) {k t : ℕ} (hk : k ≤ t) : runMin y t ≤ y k := by
-  induction t with
-  | zero =>
-    obtain rfl : k = 0 := by omega
-    exact le_rfl
-  | succ t ih =>
-    by_cases h : k ≤ t
-    · exact (min_le_left _ _).trans (ih h)
-    · obtain rfl : k = t + 1 := by omega
-      exact min_le_right _ _
+  induction t <;> grind [runMin]
 
 private theorem le_runMax (y : ℕ → ℝ) {k t : ℕ} (hk : k ≤ t) : y k ≤ runMax y t := by
-  induction t with
-  | zero =>
-    obtain rfl : k = 0 := by omega
-    exact le_rfl
-  | succ t ih =>
-    by_cases h : k ≤ t
-    · exact (ih h).trans (le_max_left _ _)
-    · obtain rfl : k = t + 1 := by omega
-      exact le_max_right _ _
+  induction t <;> grind [runMax]
 
 private theorem runMin_le_runMax (y : ℕ → ℝ) (t : ℕ) : runMin y t ≤ runMax y t :=
   (runMin_le y (Nat.zero_le t)).trans (le_runMax y (Nat.zero_le t))
 
 private theorem exists_runMin_eq (y : ℕ → ℝ) (t : ℕ) : ∃ k ≤ t, runMin y t = y k := by
-  induction t with
-  | zero => exact ⟨0, le_rfl, rfl⟩
-  | succ t ih =>
-    obtain ⟨k, hk, hk'⟩ := ih
-    rcases min_choice (runMin y t) (y (t + 1)) with h | h
-    · exact ⟨k, by omega, h.trans hk'⟩
-    · exact ⟨t + 1, le_rfl, h⟩
+  induction t <;> grind [runMin]
 
 private theorem exists_runMax_eq (y : ℕ → ℝ) (t : ℕ) : ∃ k ≤ t, runMax y t = y k := by
-  induction t with
-  | zero => exact ⟨0, le_rfl, rfl⟩
-  | succ t ih =>
-    obtain ⟨k, hk, hk'⟩ := ih
-    rcases max_choice (runMax y t) (y (t + 1)) with h | h
-    · exact ⟨k, by omega, h.trans hk'⟩
-    · exact ⟨t + 1, le_rfl, h⟩
+  induction t <;> grind [runMax]
 
 private theorem min'_image_eq_runMin (y : ℕ → ℝ) (t : ℕ) :
     (Finset.univ.image fun k : Fin (t + 1) => y k).min' (Finset.univ_nonempty.image _) =
       runMin y t := by
-  refine le_antisymm ?_ (Finset.le_min' _ _ _ fun z hz => ?_)
+  refine (Finset.isLeast_min' _ _).unique ⟨?_, fun z hz => ?_⟩
   · obtain ⟨k, hk, hk'⟩ := exists_runMin_eq y t
-    rw [hk']
-    exact Finset.min'_le _ _ (Finset.mem_image_of_mem (fun k : Fin (t + 1) => y k)
-      (Finset.mem_univ ⟨k, by omega⟩))
+    simpa [hk'] using ⟨⟨k, by omega⟩, rfl⟩
   · obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hz
     exact runMin_le y (by omega)
 
 private theorem max'_image_eq_runMax (y : ℕ → ℝ) (t : ℕ) :
     (Finset.univ.image fun k : Fin (t + 1) => y k).max' (Finset.univ_nonempty.image _) =
       runMax y t := by
-  refine le_antisymm (Finset.max'_le _ _ _ fun z hz => ?_) ?_
+  refine (Finset.isGreatest_max' _ _).unique ⟨?_, fun z hz => ?_⟩
+  · obtain ⟨k, hk, hk'⟩ := exists_runMax_eq y t
+    simpa [hk'] using ⟨⟨k, by omega⟩, rfl⟩
   · obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hz
     exact le_runMax y (by omega)
-  · obtain ⟨k, hk, hk'⟩ := exists_runMax_eq y t
-    rw [hk']
-    exact Finset.le_max' _ _ (Finset.mem_image_of_mem (fun k : Fin (t + 1) => y k)
-      (Finset.mem_univ ⟨k, by omega⟩))
 
 /-- In a closed loop driven by `stateSwitchingFeedback ε r` with `ε < 0`, the control at time
 `n + 1` is `u_i - y_{i+1}` plus the midpoint of the outputs observed so far, for an earlier output
@@ -288,46 +250,23 @@ private theorem rangeWidth_le_succ (y : ℕ → ℝ) (t : ℕ) :
 private theorem exists_near_of_mem (y : ℕ → ℝ) (t : ℕ) {z : ℝ} (h1 : runMin y t ≤ z)
     (h2 : z ≤ runMax y t) : ∃ k ≤ t, |z - y k| ≤ maxIncr y t := by
   induction t generalizing z with
-  | zero =>
-    have hz : z = y 0 := le_antisymm h2 h1
-    exact ⟨0, le_rfl, by simp [hz, maxIncr]⟩
+  | zero => exact ⟨0, le_rfl, by simp [le_antisymm h2 h1, runMax, maxIncr]⟩
   | succ t ih =>
     by_cases hz : runMin y t ≤ z ∧ z ≤ runMax y t
     · obtain ⟨k, hk, hk'⟩ := ih hz.1 hz.2
       exact ⟨k, by omega, hk'.trans (le_max_left _ _)⟩
     · refine ⟨t + 1, le_rfl, le_max_of_le_right ?_⟩
-      have hmM := runMin_le_runMax y t
       simp only [rangeWidth, runMin, runMax] at h1 h2 ⊢
-      rcases not_and_or.mp hz with h | h
-      · rw [not_le] at h
-        have hx : y (t + 1) ≤ z := (min_le_iff.mp h1).resolve_left (not_le.mpr h)
-        rw [min_eq_right (hx.trans h.le), max_eq_left (by linarith), abs_le]
-        constructor <;> linarith
-      · rw [not_le] at h
-        have hx : z ≤ y (t + 1) := (le_max_iff.mp h2).resolve_left (not_le.mpr h)
-        rw [max_eq_right (h.le.trans hx), min_eq_left (by linarith), abs_le]
-        constructor <;> linarith
+      grind
 
 /-- Some earlier output, hence the nearest one, is within `H_{t+1}` of `y (t + 1)`. -/
 private theorem exists_near_succ (y : ℕ → ℝ) (t : ℕ) :
     ∃ k ≤ t, |y (t + 1) - y k| ≤ maxIncr y (t + 1) := by
-  have hmM := runMin_le_runMax y t
-  by_cases hz : runMin y t ≤ y (t + 1) ∧ y (t + 1) ≤ runMax y t
-  · obtain ⟨k, hk, hk'⟩ := exists_near_of_mem y t hz.1 hz.2
-    exact ⟨k, hk, hk'.trans (le_max_left _ _)⟩
-  · rcases not_and_or.mp hz with h | h
-    · rw [not_le] at h
-      obtain ⟨k, hk, hk'⟩ := exists_runMin_eq y t
-      refine ⟨k, hk, le_max_of_le_right ?_⟩
-      simp only [rangeWidth, runMin, runMax]
-      rw [min_eq_right h.le, max_eq_left (by linarith), abs_le]
-      constructor <;> linarith
-    · rw [not_le] at h
-      obtain ⟨k, hk, hk'⟩ := exists_runMax_eq y t
-      refine ⟨k, hk, le_max_of_le_right ?_⟩
-      simp only [rangeWidth, runMin, runMax]
-      rw [max_eq_right h.le, min_eq_left (by linarith), abs_le]
-      constructor <;> linarith
+  obtain ⟨i, hi, hi'⟩ := exists_runMin_eq y t
+  obtain ⟨j, hj, hj'⟩ := exists_runMax_eq y t
+  have h := exists_near_of_mem y t (z := y (t + 1))
+  simp only [maxIncr, rangeWidth, runMin, runMax]
+  grind
 
 /-- The width grows at most by the amount by which the next output is farther from the midpoint
 than half the width. -/
@@ -336,18 +275,7 @@ private theorem rangeWidth_succ_sub_le (y : ℕ → ℝ) (s : ℕ) :
       max 0 (|y (s + 1) - (runMin y s + runMax y s) / 2| - rangeWidth y s / 2) := by
   have hmM := runMin_le_runMax y s
   simp only [rangeWidth, runMin, runMax]
-  rcases le_total (y (s + 1)) (runMax y s) with h1 | h1
-  · rcases le_total (runMin y s) (y (s + 1)) with h2 | h2
-    · rw [max_eq_left h1, min_eq_left h2]
-      exact le_max_of_le_left (by linarith)
-    · rw [max_eq_left h1, min_eq_right h2]
-      refine le_max_of_le_right ?_
-      rw [abs_of_nonpos (by linarith)]
-      linarith
-  · rw [max_eq_right h1, min_eq_left (hmM.trans h1)]
-    refine le_max_of_le_right ?_
-    rw [abs_of_nonneg (by linarith)]
-    linarith
+  grind
 
 /-! ### Growth of the observed range -/
 

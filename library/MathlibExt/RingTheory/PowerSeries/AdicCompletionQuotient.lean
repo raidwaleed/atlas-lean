@@ -34,7 +34,6 @@ public import Mathlib.RingTheory.AdicCompletion.Algebra
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
 import Mathlib.RingTheory.PowerSeries.Trunc
 import Mathlib.RingTheory.AdicCompletion.Noetherian
-import Mathlib.Tactic.LinearCombination
 import MathlibExt.RingTheory.PowerSeries.DVRQuotient
 
 /-!
@@ -68,19 +67,12 @@ private theorem psum_add (ϖ : O) (n : ℕ) (F G : PowerSeries O) :
   simp only [psum, map_add, add_mul, Finset.sum_add_distrib]
 
 omit [IsDomain O] [IsDiscreteValuationRing O] in
-private theorem psum_succ (ϖ : O) (n : ℕ) (F : PowerSeries O) :
-    psum ϖ (n + 1) F = psum ϖ n F + coeff n F * ϖ ^ n := by
-  simp [psum, Finset.sum_range_succ]
-
-omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_sub_psum_mem (ϖ : O) {m n : ℕ} (h : n ≤ m) (F : PowerSeries O) :
     psum ϖ m F - psum ϖ n F ∈ Ideal.span {ϖ ^ n} := by
-  induction m, h using Nat.le_induction with
-  | base => rw [sub_self]; exact zero_mem _
-  | succ m hnm ih =>
-      rw [psum_succ, add_sub_right_comm]
-      refine add_mem ih (Ideal.mem_span_singleton.mpr ⟨coeff m F * ϖ ^ (m - n), ?_⟩)
-      rw [mul_comm (ϖ ^ n), mul_assoc, ← pow_add, Nat.sub_add_cancel hnm]
+  unfold psum
+  rw [← Finset.sum_Ico_eq_sub _ h]
+  refine Ideal.sum_mem _ fun i hi => Ideal.mem_span_singleton.mpr ?_
+  exact dvd_mul_of_dvd_right (pow_dvd_pow ϖ (Finset.mem_Ico.mp hi).1) _
 
 private theorem mk_pow_zero_eq (x y : O) :
     Ideal.Quotient.mk ((IsLocalRing.maximalIdeal O) ^ 0) x =
@@ -89,40 +81,26 @@ private theorem mk_pow_zero_eq (x y : O) :
 
 omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_C (ϖ : O) {n : ℕ} (hn : 1 ≤ n) (o : O) : psum ϖ n (C o) = o := by
-  induction n, hn using Nat.le_induction with
-  | base => simp [psum, coeff_C]
-  | succ m hm ih => rw [psum_succ, ih, coeff_C, ite_eq_right (by omega), zero_mul, add_zero]
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [psum_eq_eval_trunc, trunc_C, Polynomial.eval₂_C, RingHom.id_apply]
 
 omit [IsDomain O] [IsDiscreteValuationRing O] in
-private theorem psum_X (ϖ : O) {n : ℕ} (hn : 2 ≤ n) :
-    psum ϖ n (X : PowerSeries O) = ϖ := by
-  induction n, hn using Nat.le_induction with
-  | base => simp [psum, Finset.sum_range_succ, coeff_X]
-  | succ m hm ih => rw [psum_succ, ih, coeff_X, ite_eq_right (by omega), zero_mul, add_zero]
+/-- For a polynomial `p` over a commutative ring `O`, an element `ϖ : O` and a natural
+number `n`, truncating `p` below degree `n` preserves its value at `ϖ` modulo `(ϖ ^ n)`. -/
+private theorem eval_trunc_sub_eval_mem (ϖ : O) (n : ℕ) (p : Polynomial O) :
+    (trunc n (p : PowerSeries O)).eval ϖ - p.eval ϖ ∈ Ideal.span {ϖ ^ n} := by
+  have h := psum_sub_psum_mem ϖ (Nat.le_add_right n (p.natDegree + 1)) (p : PowerSeries O)
+  rw [psum_eq_eval_trunc, trunc_coe_eq_self (by omega), psum_eq_eval_trunc] at h
+  rw [← neg_sub]
+  exact neg_mem h
 
 omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_mul_sub_mem (ϖ : O) (n : ℕ) (F G : PowerSeries O) :
     psum ϖ n (F * G) - psum ϖ n F * psum ϖ n G ∈ Ideal.span {ϖ ^ n} := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · rw [pow_zero, Ideal.span_singleton_one]; exact Submodule.mem_top
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-  set p : Polynomial O := trunc (k + 1) F * trunc (k + 1) G with hp
-  have h1 : psum ϖ (k + 1) (F * G) = psum ϖ (k + 1) (p : PowerSeries O) := by
-    rw [psum_eq_eval_trunc, psum_eq_eval_trunc, ← trunc_trunc_mul_trunc, hp,
-      Polynomial.coe_mul]
-  have h2 : psum ϖ (k + 1) F * psum ϖ (k + 1) G =
-      Polynomial.eval₂ (RingHom.id O) ϖ p := by
-    rw [psum_eq_eval_trunc, psum_eq_eval_trunc, hp, Polynomial.eval₂_mul]
-  have hdeg : p.natDegree < (k + 1) + (k + 1) :=
-    calc p.natDegree ≤ (trunc (k + 1) F).natDegree + (trunc (k + 1) G).natDegree :=
-          Polynomial.natDegree_mul_le
-      _ < (k + 1) + (k + 1) :=
-          add_lt_add (natDegree_trunc_lt F k) (natDegree_trunc_lt G k)
-  have h3 : Polynomial.eval₂ (RingHom.id O) ϖ p =
-      psum ϖ ((k + 1) + (k + 1)) (p : PowerSeries O) := by
-    rw [psum_eq_eval_trunc, trunc_coe_eq_self hdeg]
-  rw [h1, h2, h3, ← neg_sub]
-  exact neg_mem (psum_sub_psum_mem ϖ (by omega) _)
+  have h := eval_trunc_sub_eval_mem ϖ n (trunc n F * trunc n G)
+  rw [Polynomial.coe_mul, trunc_trunc_mul_trunc, Polynomial.eval_mul] at h
+  simp only [psum_eq_eval_trunc]
+  exact h
 
 /-- For an irreducible `ϖ` in the discrete valuation ring `O`, `𝔪 ^ n = (ϖ ^ n)` for every `n`. -/
 private theorem maximalIdeal_pow_eq_span (ϖ : O) (hϖ : Irreducible ϖ) (n : ℕ) :
@@ -186,13 +164,12 @@ private theorem Phi_C (ϖ : O) (hϖ : Irreducible ϖ) (o : O) :
 
 private theorem Phi_X (ϖ : O) (hϖ : Irreducible ϖ) :
     Phi ϖ hϖ X = algebraMap O (AdicCompletion (IsLocalRing.maximalIdeal O) O) ϖ := by
-  refine Phi_eq_of_evalₐ ϖ hϖ _ _ fun n hn => ?_
-  rw [AlgHom.commutes, Ideal.Quotient.algebraMap_eq]
-  obtain rfl | hn2 : n = 1 ∨ 2 ≤ n := by omega
-  · have h0 : psum ϖ 1 (X : PowerSeries O) = 0 := by simp [psum, coeff_X]
-    rw [Ideal.Quotient.eq, maximalIdeal_pow_eq_span ϖ hϖ, pow_one, h0, zero_sub]
-    exact neg_mem (Ideal.mem_span_singleton_self ϖ)
-  · rw [psum_X ϖ hn2]
+  refine Phi_eq_of_evalₐ ϖ hϖ _ _ fun n _ => ?_
+  rw [AlgHom.commutes, Ideal.Quotient.algebraMap_eq, Ideal.Quotient.eq,
+    maximalIdeal_pow_eq_span ϖ hϖ, psum_eq_eval_trunc]
+  have h := eval_trunc_sub_eval_mem ϖ n Polynomial.X
+  rw [Polynomial.coe_X, Polynomial.eval_X] at h
+  exact h
 
 private theorem Phi_X_sub_C (ϖ : O) (hϖ : Irreducible ϖ) : Phi ϖ hϖ (X - C ϖ) = 0 := by
   rw [map_sub, Phi_X, Phi_C, sub_self]
@@ -217,31 +194,18 @@ private theorem Phi_surjective (ϖ : O) (hϖ : Irreducible ϖ) :
   intro x
   induction x using AdicCompletion.induction_on with
   | h b =>
-    have hd : ∀ n : ℕ, ∃ d : O, (b : ℕ → O) (n + 1) - (b : ℕ → O) n = ϖ ^ n * d := by
+    have hd : ∀ n : ℕ, ∃ d : O, d * ϖ ^ n = (b : ℕ → O) (n + 1) - (b : ℕ → O) n := by
       intro n
-      have h := (AdicCompletion.AdicCauchySequence.mk_eq_mk (Nat.le_succ n) b)
+      have h := AdicCompletion.AdicCauchySequence.mk_eq_mk (Nat.le_succ n) b
       rw [Submodule.Quotient.eq] at h
-      have h' : (b : ℕ → O) (n + 1) - (b : ℕ → O) n ∈ Ideal.span {ϖ ^ n} := by
-        rw [← maximalIdeal_pow_eq_span ϖ hϖ]
-        simpa [smul_eq_mul, Ideal.mul_top] using h
-      exact Ideal.mem_span_singleton'.mp h' |>.imp fun d hd => by rw [← hd, mul_comm]
+      apply Ideal.mem_span_singleton'.mp
+      rw [← maximalIdeal_pow_eq_span ϖ hϖ]
+      simpa [smul_eq_mul, Ideal.mul_top] using h
     choose d hd using hd
     refine ⟨C ((b : ℕ → O) 0) + PowerSeries.mk d, ?_⟩
-    have htel : ∀ n, psum ϖ n (C ((b : ℕ → O) 0) + PowerSeries.mk d) =
-        if n = 0 then 0 else (b : ℕ → O) n := by
-      intro n
-      induction n with
-      | zero => simp [psum]
-      | succ n ih =>
-          rw [psum_succ, ih, map_add, coeff_mk, coeff_C]
-          simp only [Nat.succ_ne_zero, ite_false]
-          rcases Nat.eq_zero_or_pos n with rfl | hn
-          · simp only [ite_true, zero_add]
-            linear_combination -(hd 0)
-          · simp only [hn.ne', ite_false, zero_add]
-            linear_combination -(hd n)
     refine Phi_eq_of_evalₐ ϖ hϖ _ _ fun n hn => ?_
-    rw [AdicCompletion.evalₐ_mk, htel, ite_eq_right hn.ne']
+    rw [AdicCompletion.evalₐ_mk, psum_add, psum_C ϖ hn]
+    simp only [psum, coeff_mk, hd, Finset.sum_range_sub, add_sub_cancel]
 
 private theorem Phibar_surjective (ϖ : O) (hϖ : Irreducible ϖ) :
     Function.Surjective (Phibar ϖ hϖ) := by

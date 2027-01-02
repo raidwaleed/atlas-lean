@@ -1,10 +1,10 @@
 # Fenchel–Young inequality and its equality case
 
-Let $f$ be a proper lower semicontinuous convex function on $\mathbb{R}^n$, with effective domain $\operatorname{dom} f = \{v : f(v) < \infty\}$, and let
+Let $f : \mathbb{R}^n \to (-\infty, \infty]$ (dropping properness beyond $f(v) < \infty$, lower semicontinuity, and convexity is derived here), with effective domain $\operatorname{dom} f = \{v : f(v) < \infty\}$, and let
 
 $$f^*(w) = \sup_{u \in \mathbb{R}^n} \big(w \cdot u - f(u)\big)$$
 
-be its [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md), a function with values in $(-\infty, \infty]$. A vector $w$ is a *subgradient* of $f$ at $v \in \operatorname{dom} f$, written $w \in \partial f(v)$, if $f(u) \ge f(v) + w \cdot (u - v)$ for all $u \in \mathbb{R}^n$.
+be its [Fenchel conjugate](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md). If $\operatorname{dom} f$ is nonempty then $f^*$ takes values in $(-\infty, \infty]$; otherwise $f^*\equiv-\infty$. A vector $w$ is a *subgradient* of $f$ at $v \in \operatorname{dom} f$, written $w \in \partial f(v)$, if $f(u) \ge f(v) + w \cdot (u - v)$ for all $u \in \mathbb{R}^n$.
 
 **Theorem.** For all $v \in \operatorname{dom} f$ and $w \in \mathbb{R}^n$,
 

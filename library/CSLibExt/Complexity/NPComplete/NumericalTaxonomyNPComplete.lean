@@ -195,7 +195,6 @@ private theorem instance_cell {n a b : ℕ} {E : List Pair}
 private theorem instance_wf (n : ℕ) (E : List Pair) : WellFormed (instanceOf n E) := by
   refine ⟨?_, Nat.zero_lt_one, fun a ha b hb => ?_, fun a ha => ?_⟩
   · simp [instanceOf, table]
-    grind
   · rw [instance_cell ha hb, instance_cell hb ha, center_symm E a b]
   · simp [instance_cell ha ha, center]
 

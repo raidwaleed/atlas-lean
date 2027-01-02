@@ -17,6 +17,7 @@
 - [A zero entry of H stays zero under the update](update-h-eq-zero.md)
 - [A zero entry of W stays zero under the update](update-w-eq-zero.md)
 - [Compressive hyperprior for signature-number selection](compressive-hyperprior-for-signature-number-selection.md)
+- [Full conditional law of a scale under the compressive hyperprior](full-conditional-of-a-scale-under-the-compressive-hyperprior.md)
 - [Power posterior for Poisson NMF](power-posterior-for-poisson-nmf.md)
 
 - [Mutational signature extraction by Frobenius-norm NMF](mutational-signature-extraction-by-frobenius-nmf/README.md)
@@ -27,9 +28,9 @@
 
 - [The likelihood is the model's probability of the counts](model-singleton.md)
 - [The normalizing constant is at most the prior mass](norm-const-le.md)
-- [The power posterior has integral one](lintegral-power-posterior.md)
+- [The power posterior has integral one when its normalizing constant is positive and finite](lintegral-power-posterior.md)
 - [The power posterior density is measurable](measurable-power-posterior.md)
-- [At power zero the power posterior is the prior](power-posterior-zero.md)
+- [At power zero the power posterior of a prior with integral one is the prior](power-posterior-zero.md)
 - [At power one the power posterior is the standard posterior formula](power-posterior-one.md)
 - [The evidence of the Poisson NMF model](comp-apply-singleton-eq-norm-const.md)
 - [The power posterior at power one is the Bayes posterior](with-density-power-posterior-one.md)

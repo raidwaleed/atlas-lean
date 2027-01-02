@@ -12,7 +12,8 @@ Here the essential spectrum of a self-adjoint operator is its spectrum with the 
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Symmetric operator](../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the domains of the operator and its Hilbert adjoint.
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md): for a partial operator $T:D(T)\to H$, its eigenspace at $\lambda$ means $\{u\in D(T):Tu=\lambda u\}$. Equivalently it is the kernel of $T-\lambda\iota_T:D(T)\to H$, where $\iota_T$ is the inclusion. Use this convention for the defect spaces of $A^*$ and for the eigenvalue multiplicities of the extensions.

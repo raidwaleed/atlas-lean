@@ -1,6 +1,6 @@
 # Gorman's aggregation theorem: exact aggregation and the polar form
 
-Let $I \ge 2$ consumers have continuously differentiable demand functions $x^1, \dots, x^I : \Omega \to \mathbb{R}^n_{+}$ as in [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md). Let $P \subseteq \mathbb{R}^n_{++}$ be a nonempty open set of prices and $J_1, \dots, J_I \subseteq (0, \infty)$ nonempty open income intervals, and write $J = \lbrace \sum_{i=1}^{I} m_i : m_i \in J_i \rbrace$. Consider the following conditions on $P \times \prod_{i=1}^{I} J_i$:
+Let $I \ge 2$ and $n \ge 0$ be integers, put $\Omega = \mathbb{R}^n_{++} \times (0, \infty)$, and let $I$ consumers have continuously differentiable demand functions $x^1, \dots, x^I$, that is, maps $\Omega \to \mathbb{R}^n_{+}$ (for $n \ge 2$ see [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md)). Let $P \subseteq \mathbb{R}^n_{++}$ be a nonempty open set of prices and $J_1, \dots, J_I \subseteq (0, \infty)$ nonempty open income intervals, and write $J = \lbrace \sum_{i=1}^{I} m_i : m_i \in J_i \rbrace$. Consider the following conditions on $P \times \prod_{i=1}^{I} J_i$:
 
 1. (Exact aggregation.) There is a function $X : P \times J \to \mathbb{R}^n$ such that, for all $p \in P$ and all $(m_1, \dots, m_I) \in \prod_{i=1}^{I} J_i$,
 
@@ -11,28 +11,19 @@ Let $I \ge 2$ consumers have continuously differentiable demand functions $x^1, 
 Then:
 
 - **Equivalence of exact aggregation and parallel linear Engel curves.** Conditions 1 and 2 are equivalent.
-- **Sufficiency of the Gorman polar form.** Suppose each consumer $i$ has a continuous, [locally nonsatiated](../local-nonsatiation-and-budget-exhaustion/locally-nonsatiated.md) utility function $u_i$ rationalizing $x^i$, with indirect utility $v_i(p, m) = u_i\bigl(x^i(p, m)\bigr)$ on $P \times J_i$ of the Gorman polar form with a common wealth coefficient: there are differentiable functions $c_1, \dots, c_I$ and a common differentiable function $d > 0$ on $P$, and differentiable functions $F_1, \dots, F_I$ with $F_i' > 0$ defined on open intervals containing the values $c_i(p) + d(p)\, m$, such that
+- **Sufficiency of the Gorman polar form.** Suppose each consumer $i$ has a utility function $u_i : \mathbb{R}^n_{+} \to \mathbb{R}$ that is continuous and [locally nonsatiated](../local-nonsatiation-and-budget-exhaustion/locally-nonsatiated.md) on $\mathbb{R}^n_{+}$ and rationalizes $x^i$ (for every $(p, m) \in \Omega$ the bundle $x^i(p, m)$ is the unique maximizer of $u_i$ over the $z \in \mathbb{R}^n_{+}$ with $p \cdot z \le m$), with indirect utility $v_i(p, m) = u_i\bigl(x^i(p, m)\bigr)$ on $P \times J_i$ of the Gorman polar form with a common wealth coefficient: there are differentiable functions $c_1, \dots, c_I$ and a common differentiable function $d > 0$ on $P$, and differentiable functions $F_1, \dots, F_I$ with $F_i' > 0$ defined on open intervals containing the values $c_i(p) + d(p)\, m$, such that
 
     $$v_i(p, m) = F_i\bigl(c_i(p) + d(p)\, m\bigr), \qquad (p, m) \in P \times J_i.$$
 
-    Then condition 2 (and hence condition 1) holds on $P \times \prod_{i=1}^{I} J_i$, with common slope $b(p) = -\nabla \log d(p)$.
+    Then condition 2 (and hence condition 1) holds on $P \times \prod_{i=1}^{I} J_i$.
+
+For the common slope $b(p)$ in the second part, see [Demand and common slope from the Gorman polar form](demand-and-common-slope-from-the-gorman-polar-form.md).
 
 ## Remarks
 
-Mas-Colell, Whinston and Green (Section 4.B, pp. 106–107) establish the equivalence between exact aggregation and parallel linear Engel curves via the wealth-redistribution condition (4.B.1), and state the Gorman polar form characterization in Proposition 4.B.1 (p. 107), deriving sufficiency from Roy's identity (Exercise 4.B.1) while noting that, away from boundary constraints, the local validity of the polar-form necessity converse (2 implies Gorman polar form) is due to Gorman (1953, 1961). Writing $\alpha_i(p) = -c_i(p) / d(p)$ and $\beta(p) = 1 / d(p)$ puts the polar form into $v_i(p, m) = F_i\bigl((m - \alpha_i(p)) / \beta(p)\bigr)$. Restricting to an open domain $P \times \prod_i J_i$ avoids boundary collapse on $\mathbb{R}^n_{+}$: if condition 2 held for all $m > 0$ with $x^i(p, m) \in \mathbb{R}^n_{+}$ and $p \cdot x^i(p, m) \le m$ for every $m > 0$, then $0 \le x^i_j(p, m) \le m / p_j \to 0$ as $m \to 0^{+}$ would force $a^i(p) = 0$ and identical homothetic demands $x^i(p, m) = m\, b(p)$.
+Mas-Colell, Whinston and Green (Section 4.B, pp. 106–107) establish the equivalence between exact aggregation and parallel linear Engel curves via the wealth-redistribution condition (4.B.1), and state the Gorman polar form characterization in Proposition 4.B.1 (p. 107), deriving sufficiency from Roy's identity (Exercise 4.B.1) while noting that, away from boundary constraints, the local validity of the polar-form necessity converse (2 implies Gorman polar form) is due to Gorman (1953, 1961). Writing $\alpha_i(p) = -c_i(p) / d(p)$ and $\beta(p) = 1 / d(p)$ puts the polar form into $v_i(p, m) = F_i\bigl((m - \alpha_i(p)) / \beta(p)\bigr)$. If condition 2 holds with $J_i = (0, \infty)$ for every $i$, and $p \cdot x^i(p, m) \le m$ for every $m > 0$, then $0 \le x^i_j(p, m) \le m / p_j \to 0$ as $m \to 0^{+}$ forces $a^i(p) = 0$, so the demands are identical and proportional to income: $x^i(p, m) = m\, b(p)$. This argument does not apply when every $J_i$ is bounded away from $0$. The local converse (condition 2 implies the Gorman polar form), the form of $v_i$ with $\alpha_i$ and $\beta$, and the argument on $J_i = (0, \infty)$ are not part of the formal statement.
 
-## Depends on
-
-- [Demand functions and the Slutsky matrix](demand-functions-and-slutsky-matrix.md)
-- [Local nonsatiation on a consumption set](../local-nonsatiation-and-budget-exhaustion/locally-nonsatiated.md)
-
-## Proof depends on
-
-- [Roy's identity](../duality-of-expenditure-and-indirect-utility/roy-s-identity.md)
-
-## Expansion
-
-A proof must establish the following implications.
+## Proof sketch
 
 - (1 implies 2.) Differentiating the aggregation identity in $m_i$ on $P \times \prod_j J_j$ gives $\partial x^i / \partial m\, (p, m_i) = \partial X / \partial M\, (p, M)$ at $M = \sum_j m_j$. Holding $p$ and $m_i$ fixed while varying the other incomes over their open intervals shows that $\partial X / \partial M\, (p, \cdot)$ is locally constant on the connected open interval $J$, hence equals a single vector $b(p)$ on $J$; thus $\partial x^i / \partial m\, (p, m) = b(p)$ for every $i$ and every $(p, m) \in P \times J_i$. Integrating in $m$ along $J_i$ yields $x^i(p, m) = a^i(p) + m\, b(p)$.
 - (2 implies 1.) Summing over $i$ gives $X(p, M) = \sum_{i=1}^{I} a^i(p) + M\, b(p)$ on $P \times J$.
@@ -41,6 +32,8 @@ A proof must establish the following implications.
     $$x^i(p, m) = -\frac{\nabla_p v_i(p, m)}{\partial v_i / \partial m\,(p, m)} = -\frac{\nabla c_i(p) + m\, \nabla d(p)}{d(p)},$$
 
     which is affine in $m$ with the common slope $b(p) = -\nabla d(p) / d(p) = -\nabla \log d(p)$.
+
+The proof uses [Roy's identity](../duality-of-expenditure-and-indirect-utility/roy-s-identity.md).
 
 ## Sources
 

@@ -1,5 +1,7 @@
 # Finite-horizon CBF safety from per-step error events
 
+When a learned dynamics model error bound $\varepsilon_k$ holds with per-step confidence at least $1 - \delta$ (via Gaussian-process RKHS bounds or conformal calibration), enforcing the robustified CBF constraint from a safe initial state certifies trajectory safety over horizon $H$ with probability at least $1 - H\delta$.
+
 The target is a bound for a whole trajectory, not just one query. Let $H \ge 1$ be an
 integer, $0 < \delta < 1/H$ and $0 < \gamma \le 1$. Consider states
 $x_k \in X \subseteq \mathbb{R}^n$ with $x_{k+1}=f(x_k,u_k,w_k)$, where $u_k \in U$ is a control
@@ -26,6 +28,8 @@ The bound to establish is
 $$
 \Pr\bigl(x_k \in C\text{ for all }0 \le k \le H\bigr) \ge 1-H\delta.
 $$
+
+The bound holds: under these assumptions the closed-loop trajectory remains safe over the entire horizon with probability at least $1 - H\delta$ (the argument is in item 1 below).
 
 ## Expansion
 

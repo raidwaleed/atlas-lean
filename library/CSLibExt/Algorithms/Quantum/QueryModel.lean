@@ -707,67 +707,17 @@ private noncomputable def liftAnswer (U : Matrix (ι × W) (ι × W) ℂ) :
     Matrix ((ι × Bool) × W) ((ι × Bool) × W) ℂ :=
   Matrix.of fun r s => if r.1.2 = s.1.2 then U (r.1.1, r.2) (s.1.1, s.2) else 0
 
-omit [DecidableEq ι] [DecidableEq W] in
-private theorem liftAnswer_mul (U V : Matrix (ι × W) (ι × W) ℂ) :
-    liftAnswer U * liftAnswer V = liftAnswer (U * V) := by
-  have hterm : ∀ (x y : Bool) (a b : ℂ),
-      (if x = y then a else 0) * (if y = x then b else 0) =
-        if x = y then a * b else 0 := by
-    intro x y a b
-    by_cases hxy : x = y
-    · simp only [ite_eq_left hxy, ite_eq_left hxy.symm]
-    · simp only [ite_eq_right hxy, zero_mul]
-  rw [← Matrix.ext_iff]
-  intro r s
-  by_cases h : r.1.2 = s.1.2
-  · simp only [liftAnswer, Matrix.of_apply, Matrix.mul_apply, ite_eq_left h]
-    rw [← h]
-    simp only [hterm, Fintype.sum_prod_type]
-    conv =>
-      lhs
-      arg 2
-      intro j
-      rw [Finset.sum_comm]
-    simp only [Finset.sum_ite_eq, Finset.mem_univ, ite_true]
-  · simp only [liftAnswer, Matrix.of_apply, Matrix.mul_apply, ite_eq_right h]
-    refine Finset.sum_eq_zero (fun q _ => ?_)
-    by_cases hq : r.1.2 = q.1.2
-    · simp only [ite_eq_left hq, ite_eq_right (fun h2 => h (hq.trans h2)), mul_zero]
-    · simp only [ite_eq_right hq, zero_mul]
-
-omit [Fintype ι] [Fintype W] [DecidableEq ι] [DecidableEq W] in
-private theorem liftAnswer_star (U : Matrix (ι × W) (ι × W) ℂ) :
-    star (liftAnswer U) = liftAnswer (star U) := by
-  rw [← Matrix.ext_iff]
-  intro r s
-  simp only [Matrix.star_apply, liftAnswer, Matrix.of_apply]
-  by_cases h : s.1.2 = r.1.2
-  · simp only [ite_eq_left h, ite_eq_left h.symm]
-  · simp only [ite_eq_right h, ite_eq_right (Ne.symm h), star_zero]
-
+open scoped Kronecker in
 private theorem liftAnswer_mem_unitaryGroup {U : Matrix (ι × W) (ι × W) ℂ}
     (hU : U ∈ Matrix.unitaryGroup (ι × W) ℂ) :
     liftAnswer U ∈ Matrix.unitaryGroup ((ι × Bool) × W) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff', liftAnswer_star, liftAnswer_mul,
-    Matrix.mem_unitaryGroup_iff'.mp hU]
-  rw [← Matrix.ext_iff]
-  intro r s
-  obtain ⟨⟨i, c⟩, w⟩ := r
-  obtain ⟨⟨j, d⟩, v⟩ := s
-  simp only [liftAnswer, Matrix.of_apply, Matrix.one_apply]
-  by_cases h : ((i, c), w) = ((j, d), v)
-  · have hc : c = d := congrArg (fun r : (ι × Bool) × W => r.1.2) h
-    have hiw : (i, w) = (j, v) := congrArg (fun r : (ι × Bool) × W => (r.1.1, r.2)) h
-    simp only [ite_eq_left h, ite_eq_left hc, ite_eq_left hiw]
-  · simp only [ite_eq_right h]
-    by_cases h1 : c = d
-    · by_cases h2 : (i, w) = (j, v)
-      · have hij : i = j := congrArg Prod.fst h2
-        have hwv : w = v := congrArg Prod.snd h2
-        simp only [ite_eq_left h1, ite_eq_left h2]
-        exact absurd (by rw [hij, h1, hwv]) h
-      · simp only [ite_eq_left h1, ite_eq_right h2]
-    · simp only [ite_eq_right h1]
+  let e : (ι × Bool) × W ≃ Bool × (ι × W) :=
+    ((Equiv.prodComm ι Bool).prodCongr (Equiv.refl W)).trans (Equiv.prodAssoc Bool ι W)
+  have h : liftAnswer U = ((1 : Matrix Bool Bool ℂ) ⊗ₖ U).submatrix e e := by
+    ext r s
+    exact (boole_mul _ _).symm
+  rw [h]
+  exact Matrix.submatrix_equiv_mem_unitary.mpr (Matrix.kronecker_mem_unitary (one_mem _) hU)
 
 /-- The vector `φ` with the answer bit in the state `(|0⟩ - |1⟩) / √2`. -/
 private noncomputable def minusAncilla (φ : ι × W → ℂ) : (ι × Bool) × W → ℂ :=

@@ -8,7 +8,7 @@ $$
 H_N^{\mathrm{Bose}} = -\frac{1}{2m_+} \sum_{i=1}^{N} \Delta_{x_i} - \frac{1}{2m_-} \sum_{j=1}^{N} \Delta_{y_j} + \sum_{i < i'} \frac{1}{|x_i - x_{i'}|} + \sum_{j < j'} \frac{1}{|y_j - y_{j'}|} - \sum_{i, j=1}^{N} \frac{1}{|x_i - y_j|}
 $$
 
-acting on the two-species bosonic Hilbert space $L^2_{\mathrm{sym}}(\mathbb{R}^{3N})^{\otimes 2}$. (For $N$ negative bosons and $K = N$ static nuclei of charge $+1$, the instability is even more severe: $E_0 \le -c N^{5/3}$.)
+acting on the two-species bosonic Hilbert space $L^2_{\mathrm{sym}}(\mathbb{R}^{3N})^{\otimes 2}$ and defined through its quadratic form on the $H^1$ functions in this space. (For $N$ negative bosons and $K = N$ static nuclei of charge $+1$, the instability is even more severe: $E_0 \le -c N^{5/3}$.)
 
 **Theorem (Dyson, 1967; Conlon–Lieb–Yau, 1988).** There exist constants $0 < c_1 \le c_2 < \infty$ depending only on $(m_+, m_-)$ such that for all $N \ge 1$, the bosonic ground-state energy $E_0^{\mathrm{Bose}}(N)$ (infimum of $\langle \psi, H_N^{\mathrm{Bose}} \psi \rangle$ over unit vectors $\psi$) satisfies
 
@@ -16,7 +16,7 @@ $$
 -c_2\, N^{7/5} \le E_0^{\mathrm{Bose}}(N) \le -c_1\, N^{7/5}.
 $$
 
-In particular $E_0^{\mathrm{Bose}}(N)/N \to -\infty$: the energy per particle diverges like $-N^{2/5}$ as $N \to \infty$, demonstrating that the Pauli exclusion principle is mathematically necessary for the thermodynamic stability of bulk matter.
+In particular $E_0^{\mathrm{Bose}}(N)/N \to -\infty$: the energy per particle diverges like $-N^{2/5}$ as $N \to \infty$, demonstrating that the Pauli exclusion principle is mathematically necessary for the thermodynamic stability of bulk matter. For equal masses, Dyson proved the upper bound, and Conlon, Lieb and Yau the matching lower bound.
 
 ## Depends on
 
@@ -34,6 +34,8 @@ In particular $E_0^{\mathrm{Bose}}(N)/N \to -\infty$: the energy per particle di
 ## Expansion
 
 The lower-bound argument uses a Coulomb–Yukawa comparison to control the electrostatic cost of localization and a separate estimate to bound the energy loss from boxes with few particles. Develop the averaged kinetic localization bound and the sharp estimate for boxes with many particles, then combine the bounds and extend the equal-mass, large-particle-number result to arbitrary positive masses and all particle numbers. For the upper bounds, develop Dyson's paired trial state for mobile charges and the product trial state for static nuclei.
+
+For mobile charges, put both species into a cube of side $L$, start from their product state, in which all bosons of a species share one orbital, and add Bogoliubov pair excitations. The gain in correlation energy is of Foldy's order $N(N/L^3)^{1/4}$ and the confinement cost of order $N/L^2$. Optimize $L$: for $L = \lambda N^{-1/5}$ both are of order $N^{7/5}$, and for large $\lambda$ the gain wins. For the lower bound, the sharp estimate for boxes with many particles is a bound of Bogoliubov type for the screened interaction in each cube of high occupancy. Prove it and sum over the cubes. Missing prerequisites: the symmetric Fock space of bosons, Bogoliubov trial states and their energy, and an IMS-type localization formula for many-body Schrödinger operators.
 
 Left open here is whether the energy with static nuclei decreases exactly like $-N^{5/3}$. For $N$ negative bosons and $N$ static nuclei of unit charge at distinct positions $R = (R_1, \dots, R_N)$, let $E(N; R)$ be the ground-state energy with the nuclear repulsion included. Establish the matching lower bound $E(N; R) \ge -C N^{5/3}$ with $C$ independent of $N$ and $R$, and pair it with the upper bound from the product trial state in (1), after minimizing over $R$. Lieb's survey states this order (Section 3.2).
 

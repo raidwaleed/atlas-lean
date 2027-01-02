@@ -2,6 +2,10 @@
 
 A square is nonnegative in every order compatible with field arithmetic. The three-way field criterion below asks for the converse at the level of the field: does the obstruction at $-1$ suffice to decide whether *any* such order exists? A different question asks whether a *chosen* order extends to a larger field.
 
+Mathematics Subject Classification (MSC2020): 12D15.
+
+- [Field orderings, Pythagorean closure and Pfister’s bounds for rational functions: core results](field-orderings-pythagorean-closure-core-results.md)
+
 ## Sums of squares
 
 - [Finite sums of squares](sum-of-squares.md)

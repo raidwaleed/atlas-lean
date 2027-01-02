@@ -64,7 +64,7 @@ theorem surjectiveScalarModuleEquiv_tmul (s : S) (n : N) :
 /-- Native exterior base change followed by the actual existing-module unitor. -/
 def surjectiveScalarExteriorEquiv (q : ℕ) :
     S ⊗[R] (⋀[R]^q N) ≃ₗ[S] ⋀[S]^q N :=
-  (baseChangeEquiv R S N q).trans
+  (baseChangeEquiv R N S q).trans
     (mapEquiv S (S ⊗[R] N) q (surjectiveScalarModuleEquiv R S N h))
 
 /-- Every original exterior word maps to the same word with the actual S-scalars. -/

@@ -12,4 +12,4 @@ The two conditions test opposite families of rays. Together they test a subbasis
 
 ## In Mathlib
 
-- [Lower semicontinuity tests whether a strict lower bound persists near each point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Semicontinuity/Defs.lean#L292 "LowerSemicontinuous")
+- [Lower semicontinuity tests whether a strict lower bound persists near each point](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Semicontinuity/Defs.lean#L315 "LowerSemicontinuous")

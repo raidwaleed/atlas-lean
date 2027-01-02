@@ -5,6 +5,8 @@ The *multiphase conjecture* (Pătraşcu 2010) asserts that there are constants $
 ## Depends on
 
 - [Pătraşcu's multiphase problem](multiphase-problem.md)
+- [Time budgets of the multiphase problem](multiphase-time-budgets.md)
+- [Set intersection function](../../../../TheoryOfComputation/communication-complexity/randomized-and-distributional-communication/randomized-communication-protocols/disj-fn.md)
 
 ## Sources
 

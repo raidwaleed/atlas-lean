@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.Games.GR1
 public import CSLibExt.Computability.Games.OmegaRealizability
 public import CSLibExt.Logics.LTL.ReactiveDesign
+public import Mathlib.Basic.Finite.Sum
 public import Mathlib.Order.Hom.Set
 
 /-!

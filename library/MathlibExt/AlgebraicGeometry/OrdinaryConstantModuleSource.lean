@@ -47,12 +47,8 @@ private lemma rawShuffle_zero_zero {k : Type} [CommRing k] (R : CommAlgCat k) (x
   let : Unique (Shuffle 0 0) :=
     { default := ⟨∅, Finset.card_empty⟩
       uniq s := Subtype.ext (Finset.card_eq_zero.mp s.property) }
-  have hi : inversions (default : Shuffle 0 0) = 0 := by simp [inversions]
-  have h (B : SimplicialAlgebraGeometry.SAlg k) (u v : B.obj (op (SimplexCategory.mk 0))) :
-      rawShuffle B 0 0 u v = B.map (leftProjection (default : Shuffle 0 0)).op u *
-        B.map (rightProjection (default : Shuffle 0 0)).op v := by
-    rw [rawShuffle, Fintype.sum_unique, hi, pow_zero, one_smul]
-  exact h ((Functor.const SimplexCategoryᵒᵖ).obj R) x y
+  rw [rawShuffle, Fintype.sum_unique]
+  simp [inversions]
 
 private lemma coeff_id (x : (ringCategory A N)ᵒᵖ) :
     C.degree_zero.hom.hom (dgId ℤ x) = 1 := by
@@ -66,19 +62,11 @@ private lemma coeff_comp {x y z : (ringCategory A N)ᵒᵖ}
     (a : DGHom ℤ 0 x y) (b : DGHom ℤ 0 y z) :
     C.degree_zero.hom.hom (dgComp ℤ a b (add_zero 0)) =
       C.degree_zero.hom.hom b * C.degree_zero.hom.hom a := by
-  have hop := dgComp_op (C := ringCategory A N) ℤ (X := x.unop) (Y := y.unop) (Z := z.unop)
-    a b (add_zero 0)
-  simp only [mul_zero, Int.negOnePow_zero, one_smul] at hop
+  erw [dgComp_op (C := ringCategory A N) ℤ (X := x.unop) (Y := y.unop) (Z := z.unop) a b,
+    mul_zero, Int.negOnePow_zero, one_smul, ← dgCompMap_tmul, dgCompMap_def]
   have hp := (N.model (constantCoefficients.obj A)).product 0 0 b a
-  calc
-    _ = C.degree_zero.hom.hom
-        (dgComp ℤ (X := z.unop) (Y := y.unop) (Z := x.unop) b a (add_zero 0)) :=
-      congrArg C.degree_zero.hom.hom hop
-    _ = C.degree_zero.hom.hom (multiplyHomogeneous (coeffObj A N) b a (add_zero 0)) := by
-      rw [← dgCompMap_tmul, dgCompMap_def]
-      rfl
-    _ = _ := (C.coefficient_zero _).symm.trans (hp.trans ((rawShuffle_zero_zero A _ _).trans
-      (congrArg₂ (· * ·) (C.coefficient_zero b) (C.coefficient_zero a))))
+  exact (C.coefficient_zero _).symm.trans (hp.trans ((rawShuffle_zero_zero A _ _).trans
+    (congrArg₂ (· * ·) (C.coefficient_zero b) (C.coefficient_zero a))))
 
 private abbrev restrictZ := ModuleCat.restrictScalars (algebraMap ℤ A)
 
@@ -129,9 +117,7 @@ private def dgModule (C : ConstantRingSource A N) (F : ModuleComplexes A) :
       exact (δ_ofHom (scalarEnd A F (C.degree_zero.hom.hom a)) (p := 1)).symm
     · rw [coeff_eq_zero A N C hn a, map_zero, map_zero, map_zero, map_zero]
   · intro x
-    change Cochain.ofHom (scalarEnd A F (C.degree_zero.hom.hom (dgId ℤ x))) =
-      dgId ℤ ((integerComplex A).obj F)
-    rw [coeff_id A N C x, dgId_linearHomComplex]
+    erw [act_zero, coeff_id A N C x, dgId_linearHomComplex]
     simp [scalarEnd]
   · intro x y z p q n a b h
     by_cases hp : p = 0
@@ -139,19 +125,11 @@ private def dgModule (C : ConstantRingSource A N) (F : ModuleComplexes A) :
       by_cases hq : q = 0
       · subst q
         obtain rfl : n = 0 := by omega
-        change Cochain.ofHom (scalarEnd A F (C.degree_zero.hom.hom
-            (dgComp ℤ (X := x) (Y := y) (Z := z) a b h))) =
-          dgComp ℤ (X := (integerComplex A).obj F) (Y := (integerComplex A).obj F)
-            (Z := (integerComplex A).obj F)
-            (Cochain.ofHom (scalarEnd A F (C.degree_zero.hom.hom a)))
-            (Cochain.ofHom (scalarEnd A F (C.degree_zero.hom.hom b))) h
-        rw [coeff_comp A N C a b, dgComp_linearHomComplex,
+        erw [act_zero, act_zero, act_zero, coeff_comp A N C a b, dgComp_linearHomComplex,
           mul_zero, Int.negOnePow_zero, one_smul, ← Cochain.ofHom_comp]
         congr 1
         ext i m
-        change (C.degree_zero.hom.hom b * C.degree_zero.hom.hom a) • (show F.X i from m) =
-          C.degree_zero.hom.hom b • C.degree_zero.hom.hom a • (show F.X i from m)
-        rw [mul_smul]
+        exact mul_smul (C.degree_zero.hom.hom b) (C.degree_zero.hom.hom a) (show F.X i from m)
       · rw [coeff_eq_zero A N C hq b, dgComp_zero, map_zero, map_zero, dgComp_zero]
     · rw [coeff_eq_zero A N C hp a, zero_dgComp, map_zero, map_zero, zero_dgComp]
 
@@ -192,27 +170,23 @@ private lemma naturalMap {F G : ModuleComplexes A} {n : ℤ} (f : Cochain F G n)
       (p * n).negOnePow • 0
     exact (smul_zero _).symm
 
-private def family {F G : ModuleComplexes A} {n : ℤ} (f : DGHom ℤ n F G) :
-    DGFunctor.natTransSubmodule (dgModule A N C F) (dgModule A N C G) n :=
-  ⟨fun _ => mapCochain A (F := F) (G := G) n f,
-    DGFunctor.mem_natTransSubmodule.2 (naturalMap A N C (F := F) (G := G) f)⟩
-
 private def moduleMap {F G : ModuleComplexes A} (n : ℤ) :
-    DGHom ℤ n F G →ₗ[ℤ] DGHom ℤ n (dgModule A N C F) (dgModule A N C G) := by
-  let e := DGFunctor.dgHomEquiv ℤ (dgModule A N C F) (dgModule A N C G) n
-  apply linearOnTerms (X := (dgHomComplex ℤ F G).X n)
-    (Y := (dgHomComplex ℤ (dgModule A N C F) (dgModule A N C G)).X n)
-  apply e.symm.toAddMonoidHom.comp
-  exact
-    { toFun := family A N C (F := F) (G := G)
-      map_zero' := Subtype.ext (funext fun _ => (mapCochain A (F := F) (G := G) n).map_zero)
-      map_add' := fun f g => Subtype.ext (funext fun _ => (mapCochain A n).map_add f g) }
+    DGHom ℤ n F G →ₗ[ℤ] DGHom ℤ n (dgModule A N C F) (dgModule A N C G) :=
+  let S := DGFunctor.natTransSubmodule (dgModule A N C F) (dgModule A N C G) n
+  letI := Pi.module (ringCategory A N)ᵒᵖ (fun x => DGHom ℤ n
+    ((dgModule A N C F).toEnrichedFunctor.obj x) ((dgModule A N C G).toEnrichedFunctor.obj x)) ℤ
+  letI := S.module
+  (DGFunctor.dgHomEquiv ℤ (dgModule A N C F) (dgModule A N C G) n).symm.toLinearMap.comp
+    (LinearMap.codRestrict S (LinearMap.pi fun _ => mapCochain A (F := F) (G := G) n)
+      fun f => DGFunctor.mem_natTransSubmodule.2 (naturalMap A N C (F := F) (G := G) f))
 
 private lemma moduleMap_app {F G : ModuleComplexes A} {n : ℤ} (f : DGHom ℤ n F G)
     (x : (ringCategory A N)ᵒᵖ) :
     DGFunctor.dgApp ℤ n x (moduleMap A N C (F := F) (G := G) n f) =
-      mapCochain A (F := F) (G := G) n f :=
-  DGFunctor.dgApp_dgHomEquiv_symm_apply ℤ (family A N C (F := F) (G := G) f) x
+      mapCochain A (F := F) (G := G) n f := by
+  simp only [moduleMap, LinearMap.comp_apply, LinearEquiv.coe_coe,
+    DGFunctor.dgApp_dgHomEquiv_symm_apply]
+  rfl
 
 private def moduleFunctor (C : ConstantRingSource A N) : letI := moduleDG A
     EnrichedFunctor (Cochains ℤ) (ModuleComplexes A) (RightModule ℤ (ringCategory A N)) := by
@@ -236,14 +210,8 @@ private def moduleFunctor (C : ConstantRingSource A N) : letI := moduleDG A
     apply DGFunctor.dgHom_ext
     intro x
     rw [moduleMap_app, DGFunctor.dgApp_dgComp, moduleMap_app, moduleMap_app,
-      dgComp_linearHomComplex, dgComp_linearHomComplex]
-    change (((p * q).negOnePow • (f : Cochain F G p).comp g h).map (restrictZ A)) =
-      (p * q).negOnePow • ((f : Cochain F G p).map (restrictZ A)).comp
-        ((g : Cochain G H q).map (restrictZ A)) h
-    have hsign (s : ℤˣ) (l : Cochain F H n) : (s • l).map (restrictZ A) =
-        s • l.map (restrictZ A) := by
-      rcases Int.units_eq_one_or s with rfl | rfl <;> simp [Units.smul_def]
-    rw [hsign, Cochain.map_comp]
+      dgComp_linearHomComplex, dgComp_linearHomComplex, map_zsmul_unit]
+    exact congrArg ((p * q).negOnePow • ·) (Cochain.map_comp _ f g h (restrictZ A))
 
 -- Preserve the 113-character docstring of the promoted declaration verbatim.
 set_option linter.style.longLine.maxLineLength 113 in

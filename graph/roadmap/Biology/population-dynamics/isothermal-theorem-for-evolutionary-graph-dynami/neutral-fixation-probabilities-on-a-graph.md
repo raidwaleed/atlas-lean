@@ -21,11 +21,13 @@ Let $V$ be a set of $N\ge1$ vertices, let $W=(w_{ij})_{i,j\in V}$ be a real matr
 
 ## Proof depends on
 
-- [Is Fixation Function](is-fixation-function.md)
+- [All types in one neutral Moran process](all-types-in-one-neutral-moran-process.md), for the first item
+- [Is Fixation Function](is-fixation-function.md), for the linear system
+- [The neutral balance equations have at most one probability solution](one-probability-solution-of-the-neutral-equations.md), for the uniqueness
 
 ## Expansion
 
-A good expansion gives every vertex a type of its own and follows all types in one process, whose steps do not depend on the types when $r=1$.
+The steps of the proof have pages, listed above: all types followed in one process, whose steps do not depend on the types when $r=1$, and the uniqueness for the linear system. It remains to compare the two items with the articles cited below.
 
 ## Related topics
 

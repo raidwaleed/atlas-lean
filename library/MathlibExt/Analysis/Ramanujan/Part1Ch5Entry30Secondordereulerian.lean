@@ -311,61 +311,13 @@ private lemma e30_norm_summable (a : ℕ → ℂ) (c : ℝ) (hc : 1 < c)
     exact Real.rpow_nonneg (Nat.cast_nonneg _) _
   · exact e30_coeff_norm_le a c ha n hn
 
-private lemma e30_tsum_coeff_eq (a : ℕ → ℂ) (c : ℝ) (hc : 1 < c)
-    (ha : ∀ p : ℕ, p.Prime → ‖a p‖ ≤ Real.rpow (p : ℝ) (-c)) :
-    (∑' n : ℕ, chapter5Entry30Coeff a n) = 1 + ∑' j : ℕ, chapter5Entry30Coeff a (j + 2) := by
-  have hsumm : Summable (chapter5Entry30Coeff a) :=
-    (e30_norm_summable a c hc ha).of_norm
-  have hshift1 := hsumm.tsum_eq_zero_add
-  have g_summ : Summable (fun n : ℕ => chapter5Entry30Coeff a (n + 1)) :=
-    (summable_nat_add_iff (G := ℂ) 1).mpr hsumm
-  have hshift2 := g_summ.tsum_eq_zero_add
-  have h0 : chapter5Entry30Coeff a 0 = 0 := chapter5Entry30Coeff_zero a
-  have h1 : chapter5Entry30Coeff a (0 + 1) = 1 := by
-    have : (0 + 1 : ℕ) = 1 := rfl
-    rw [this]
-    exact chapter5Entry30Coeff_one a
-  have htail : (fun n : ℕ => chapter5Entry30Coeff a ((n + 1) + 1))
-      = (fun j : ℕ => chapter5Entry30Coeff a (j + 2)) := by
-    funext n
-    have heq : (n + 1) + 1 = n + 2 := by omega
-    rw [heq]
-  rw [h0] at hshift1
-  rw [h1] at hshift2
-  rw [htail] at hshift2
-  have hmid : (∑' b : ℕ, chapter5Entry30Coeff a (b + 1))
-      = 1 + ∑' j : ℕ, chapter5Entry30Coeff a (j + 2) := hshift2
-  rw [hmid] at hshift1
-  simpa using hshift1
-
-private lemma e30_tsum_prime_pow (a : ℕ → ℂ) (c : ℝ) (hc : 1 < c)
-    (ha : ∀ p : ℕ, p.Prime → ‖a p‖ ≤ Real.rpow (p : ℝ) (-c))
-    (p : ℕ) (hp : p.Prime) :
+private lemma e30_tsum_prime_pow (a : ℕ → ℂ) (p : ℕ) (hp : p.Prime) :
     (∑' e : ℕ, chapter5Entry30Coeff a (p ^ e)) = 1 + a p := by
-  have hsumm_all : Summable (chapter5Entry30Coeff a) :=
-    (e30_norm_summable a c hc ha).of_norm
-  have hp2 : 2 ≤ p := hp.two_le
-  have hinj : Function.Injective (fun e : ℕ => p ^ e) := Nat.pow_right_injective hp2
-  have hsumm : Summable (fun e : ℕ => chapter5Entry30Coeff a (p ^ e)) :=
-    hsumm_all.comp_injective hinj
-  have hvanish : ∀ e : ℕ, e ∉ ({0, 1} : Finset ℕ) →
-      chapter5Entry30Coeff a (p ^ e) = 0 := by
-    intro e he
-    have he01 : e ≠ 0 ∧ e ≠ 1 := by
-      simpa using he
-    have he2 : 2 ≤ e := by omega
-    exact chapter5Entry30Coeff_prime_pow_of_two_le a p e hp he2
-  have hHasSum : HasSum (fun e : ℕ => chapter5Entry30Coeff a (p ^ e))
-      (∑ e ∈ ({0, 1} : Finset ℕ), chapter5Entry30Coeff a (p ^ e)) :=
-    hasSum_sum_of_ne_finset_zero hvanish
-  have hsum_eq : (∑ e ∈ ({0, 1} : Finset ℕ), chapter5Entry30Coeff a (p ^ e))
-      = 1 + a p := by
-    rw [Finset.sum_pair (by decide)]
-    have e0 : p ^ (0 : ℕ) = 1 := pow_zero p
-    have e1 : p ^ (1 : ℕ) = p := pow_one p
-    rw [e0, e1, chapter5Entry30Coeff_one, chapter5Entry30Coeff_prime a p hp]
-  rw [hsum_eq] at hHasSum
-  exact HasSum.unique hsumm.hasSum hHasSum
+  rw [tsum_eq_sum (s := Finset.range 2)]
+  · simp [Finset.sum_range_succ, chapter5Entry30Coeff_prime a p hp]
+  · intro e he
+    simp only [Finset.mem_range, not_lt] at he
+    exact chapter5Entry30Coeff_prime_pow_of_two_le a p e hp he
 
 /-- **Euler product for the Entry 30 coefficients.** Let $a : \mathbb{N} \to \mathbb{C}$ and let
 $c > 1$ be real with $|a(p)| \le p^{-c}$ for every prime $p$. Write $f_a(n)$ for the Entry 30
@@ -376,32 +328,14 @@ lemma hasProd_one_add_chapter5Entry30Coeff (a : ℕ → ℂ) (c : ℝ) (hc : 1 <
     (ha : ∀ p : ℕ, p.Prime → ‖a p‖ ≤ Real.rpow (p : ℝ) (-c)) :
     HasProd (fun p : Nat.Primes => 1 + a p)
       (1 + ∑' j : ℕ, chapter5Entry30Coeff a (j + 2)) := by
-  have hnorm_summ := e30_norm_summable a c hc ha
-  have hsumm_all : Summable (chapter5Entry30Coeff a) := hnorm_summ.of_norm
-  have hmult : ∀ {m n : ℕ}, Nat.Coprime m n →
-      chapter5Entry30Coeff a (m * n) =
-        chapter5Entry30Coeff a m * chapter5Entry30Coeff a n :=
-    fun {m n} h => chapter5Entry30Coeff_mul_of_coprime a m n h
+  have hnorm := e30_norm_summable a c hc ha
   have hEP := EulerProduct.eulerProduct_hasProd (f := chapter5Entry30Coeff a)
-    (chapter5Entry30Coeff_one a) hmult hnorm_summ (chapter5Entry30Coeff_zero a)
-  have hfac : ∀ q : Nat.Primes,
-      (∑' e : ℕ, chapter5Entry30Coeff a (((q : ℕ)) ^ e)) = 1 + a ((q : ℕ)) :=
-    fun q => e30_tsum_prime_pow a c hc ha _ q.property
-  have htsum := e30_tsum_coeff_eq a c hc ha
-  have hEP2 := HasProd.congr_fun hEP (fun q => (hfac q).symm)
-  rw [htsum] at hEP2
-  exact hEP2
-
-private lemma e30_part1 (a : ℕ → ℂ) (c : ℝ) (hc : 1 < c)
-    (ha : ∀ p : ℕ, p.Prime → ‖a p‖ ≤ Real.rpow (p : ℝ) (-c)) :
-    Summable (fun j : ℕ => chapter5Entry30Coeff a (j + 2)) ∧
-      (∀ n : ℕ, n ≠ 0 →
-        chapter5Entry30Coeff a n =
-          if Squarefree n then ∏ p ∈ n.primeFactors, a p else 0) ∧
-      HasProd (fun p : Nat.Primes => 1 + a p)
-        (1 + ∑' j : ℕ, chapter5Entry30Coeff a (j + 2)) :=
-  ⟨summable_chapter5Entry30Coeff_add_two a c hc ha, chapter5Entry30Coeff_of_ne_zero a,
-    hasProd_one_add_chapter5Entry30Coeff a c hc ha⟩
+    (chapter5Entry30Coeff_one a) (fun {m n} => chapter5Entry30Coeff_mul_of_coprime a m n)
+    hnorm (chapter5Entry30Coeff_zero a)
+  rw [← hnorm.of_norm.sum_add_tsum_nat_add 2] at hEP
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, chapter5Entry30Coeff_zero,
+    chapter5Entry30Coeff_one, zero_add] at hEP
+  exact hEP.congr_fun fun p => (e30_tsum_prime_pow a _ p.property).symm
 
 private lemma e30_cpow_nat_mul (m n : ℕ) (z : ℂ) :
     ((((m * n : ℕ))) : ℂ) ^ z = ((m : ℂ)) ^ z * ((n : ℂ)) ^ z := by
@@ -434,17 +368,6 @@ private lemma e30_one_div_cpow_eq (n : ℕ) (s : ℂ) :
     1 / ((n : ℂ) ^ s) = ((n : ℂ) ^ (-s)) := by
   rw [one_div, ← Complex.cpow_neg]
 
-private def e30Fplus (s : ℂ) (n : ℕ) : ℂ :=
-  if n = 0 then 0 else if Squarefree n then (n : ℂ) ^ (-s) else 0
-
-private lemma e30Fplus_zero (s : ℂ) : e30Fplus s 0 = 0 := by
-  unfold e30Fplus
-  simp
-
-private lemma e30Fplus_one (s : ℂ) : e30Fplus s 1 = 1 := by
-  unfold e30Fplus
-  simp
-
 /-- For a squarefree natural number `n` and every `z : ℂ`, the product of `p ^ z` over the prime
 factors `p` of `n` equals `n ^ z`. -/
 private lemma e30_prod_primeFactors_cpow (n : ℕ) (hsq : Squarefree n) (z : ℂ) :
@@ -452,71 +375,6 @@ private lemma e30_prod_primeFactors_cpow (n : ℕ) (hsq : Squarefree n) (z : ℂ
   have hcpow := e30_cpow_nat_prod n.primeFactors (fun p => p) z
   rw [Nat.prod_primeFactors_of_squarefree hsq] at hcpow
   exact hcpow.symm
-
-/-- For every `s : ℂ`, the function `e30Fplus s` (equal to `n ^ (-s)` at squarefree `n ≠ 0` and
-to `0` elsewhere) is the Entry 30 coefficient function of `p ↦ p ^ (-s)`. -/
-private lemma e30Fplus_eq_coeff (s : ℂ) :
-    e30Fplus s = chapter5Entry30Coeff (fun p => (p : ℂ) ^ (-s)) := by
-  funext n
-  by_cases hn : n = 0
-  · subst hn
-    rw [e30Fplus_zero, chapter5Entry30Coeff_zero]
-  · rw [chapter5Entry30Coeff_of_ne_zero _ n hn]
-    unfold e30Fplus
-    simp only [hn, ↓reduceIte]
-    split_ifs with hsq
-    · exact (e30_prod_primeFactors_cpow n hsq (-s)).symm
-    · rfl
-
-private lemma e30Fplus_mult (s : ℂ) (m n : ℕ) (hcop : Nat.Coprime m n) :
-    e30Fplus s (m * n) = e30Fplus s m * e30Fplus s n := by
-  rw [e30Fplus_eq_coeff]
-  exact chapter5Entry30Coeff_mul_of_coprime _ m n hcop
-
-private lemma e30Fplus_norm_le (s : ℂ) (hs : 1 < s.re) (n : ℕ) (hn : n ≠ 0) :
-    ‖e30Fplus s n‖ ≤ Real.rpow (n : ℝ) (-s.re) := by
-  rw [e30Fplus_eq_coeff]
-  exact e30_coeff_norm_le _ s.re
-    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le) n hn
-
-private lemma e30_summable_Fplus_norm (s : ℂ) (hs : 1 < s.re) :
-    Summable (fun n : ℕ => ‖e30Fplus s n‖) := by
-  rw [e30Fplus_eq_coeff]
-  exact e30_norm_summable _ s.re hs
-    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le)
-
-private lemma e30Fplus_prime_pow_ge_two (s : ℂ) (p e : ℕ) (hp : p.Prime) (he : 2 ≤ e) :
-    e30Fplus s (p ^ e) = 0 := by
-  rw [e30Fplus_eq_coeff]
-  exact chapter5Entry30Coeff_prime_pow_of_two_le _ p e hp he
-
-private lemma e30Fplus_prime (s : ℂ) (p : ℕ) (hp : p.Prime) :
-    e30Fplus s p = ((p : ℂ) ^ (-s)) := by
-  unfold e30Fplus
-  have hn : p ≠ 0 := hp.ne_zero
-  have hsq : Squarefree p := hp.prime.squarefree
-  simp [hn, hsq]
-
-private lemma e30_tsum_Fplus_prime_pow (s : ℂ) (hs : 1 < s.re) (p : ℕ) (hp : p.Prime) :
-    (∑' e : ℕ, e30Fplus s (p ^ e)) = 1 + ((p : ℂ) ^ (-s)) := by
-  rw [e30Fplus_eq_coeff]
-  exact e30_tsum_prime_pow _ s.re hs
-    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le) p hp
-
-private lemma e30_Fplus_shift (s : ℂ) (hs : 1 < s.re) :
-    (∑' n : ℕ, e30Fplus s n)
-      = ∑' j : ℕ, (if Squarefree (j + 1) then (((j + 1 : ℕ)) : ℂ) ^ (-s) else 0) := by
-  have hsumm : Summable (e30Fplus s) := (e30_summable_Fplus_norm s hs).of_norm
-  have hshift := hsumm.tsum_eq_zero_add
-  have h0 : e30Fplus s 0 = 0 := e30Fplus_zero s
-  rw [h0, zero_add] at hshift
-  have hpt : ∀ b : ℕ, e30Fplus s (b + 1)
-      = (if Squarefree (b + 1) then (((b + 1 : ℕ)) : ℂ) ^ (-s) else 0) := by
-    intro b
-    unfold e30Fplus
-    simp
-  rw [hshift]
-  exact tsum_congr hpt
 
 private lemma e30_two_mul_re (s : ℂ) : (2 * s).re = 2 * s.re := by
   have h2 : (2 : ℂ) * s = s + s := by ring
@@ -545,65 +403,24 @@ private lemma e30_norm_prime_cpow_lt_one (p : ℕ) (hp : p.Prime) (s : ℂ) (hs 
   have hneg : -s.re < 0 := by linarith
   exact Real.rpow_lt_one_of_one_lt_of_neg hp1 hneg
 
-private lemma e30_Splus_eq (s : ℂ) (hs : 1 < s.re) :
-    (∑' n : ℕ, e30Fplus s n) = riemannZeta s / riemannZeta (2 * s) := by
+private lemma e30_Splus_eq (s : ℂ) (hs : 1 < s.re) {S : ℂ}
+    (hEP : HasProd (fun p : Nat.Primes => 1 + (p : ℂ) ^ (-s)) S) :
+    S = riemannZeta s / riemannZeta (2 * s) := by
   have h2re : 1 < (2 * s).re := by
     rw [e30_two_mul_re s]
     linarith
-  have hz2ne : riemannZeta (2 * s) ≠ 0 := riemannZeta_ne_zero_of_one_lt_re h2re
-  have hnorm_summ := e30_summable_Fplus_norm s hs
-  have hsumm : Summable (e30Fplus s) := hnorm_summ.of_norm
-  have hmult : ∀ {m n : ℕ}, Nat.Coprime m n →
-      e30Fplus s (m * n) = e30Fplus s m * e30Fplus s n :=
-    fun {m n} h => e30Fplus_mult s m n h
-  have hEP := EulerProduct.eulerProduct_hasProd (f := e30Fplus s)
-    (e30Fplus_one s) hmult hnorm_summ (e30Fplus_zero s)
-  have hfac : ∀ q : Nat.Primes,
-      (∑' e : ℕ, e30Fplus s (((q : ℕ)) ^ e)) = 1 + (((q : ℕ) : ℂ) ^ (-s)) :=
-    fun q => e30_tsum_Fplus_prime_pow s hs _ q.property
-  have hEP2 := HasProd.congr_fun hEP (fun q => (hfac q).symm)
-  have hZ := riemannZeta_eulerProduct_hasProd (s := s) hs
-  have hZ2 := riemannZeta_eulerProduct_hasProd (s := 2 * s) h2re
-  have hMul := hEP2.mul hZ2
-  have hpt : ∀ q : Nat.Primes,
-      (1 + (((q : ℕ) : ℂ) ^ (-s))) * (1 - (((q : ℕ) : ℂ) ^ (-(2 * s))))⁻¹
-        = (1 - (((q : ℕ) : ℂ) ^ (-s)))⁻¹ := by
-    intro q
-    set pn : ℕ := ((q : ℕ)) with hpn
-    have hp : pn.Prime := q.property
-    have hp0 : ((pn : ℂ)) ≠ 0 := by
-      have hne : pn ≠ 0 := hp.ne_zero
-      exact Nat.cast_ne_zero.mpr hne
-    set x : ℂ := ((pn : ℂ) ^ (-s)) with hx
-    set y : ℂ := ((pn : ℂ) ^ (-(2 * s))) with hy
-    have hy_eq : y = x ^ 2 := by
-      rw [hy, hx]
-      exact e30_cpow_two_mul pn s hp0
-    have hnx : ‖x‖ < 1 := e30_norm_prime_cpow_lt_one pn hp s hs
-    have hny : ‖y‖ < 1 := e30_norm_prime_cpow_lt_one pn hp (2 * s) h2re
-    have h1x : (1 : ℂ) - x ≠ 0 := by
-      intro hcon
-      have hx1 : x = 1 := (sub_eq_zero.mp hcon).symm
-      have h1 : ‖x‖ = 1 := by rw [hx1, norm_one]
-      linarith
-    have h1px : (1 : ℂ) + x ≠ 0 := by
-      intro hcon
-      have hxm1 : x = -1 := by linear_combination hcon
-      have h1 : ‖x‖ = 1 := by rw [hxm1, norm_neg, norm_one]
-      linarith
-    have h1y : (1 : ℂ) - y ≠ 0 := by
-      intro hcon
-      have hy1 : y = 1 := (sub_eq_zero.mp hcon).symm
-      have h1 : ‖y‖ = 1 := by rw [hy1, norm_one]
-      linarith
-    have hfactor : (1 : ℂ) - y = (1 - x) * (1 + x) := by
-      rw [hy_eq]
-      ring
-    rw [hfactor, mul_inv_rev, ← mul_assoc, mul_inv_cancel₀ h1px, one_mul]
-  have hMul2 := HasProd.congr_fun hMul (fun q => (hpt q).symm)
-  have hEq : (∑' n : ℕ, e30Fplus s n) * riemannZeta (2 * s) = riemannZeta s :=
-    HasProd.unique hMul2 hZ
-  exact (eq_div_iff hz2ne).mpr hEq
+  apply (eq_div_iff (riemannZeta_ne_zero_of_one_lt_re h2re)).mpr
+  refine (hEP.mul (riemannZeta_eulerProduct_hasProd h2re)).unique ?_
+  refine (riemannZeta_eulerProduct_hasProd hs).congr_fun fun p => ?_
+  rw [e30_cpow_two_mul p s (Nat.cast_ne_zero.mpr p.property.ne_zero)]
+  set x := (p : ℂ) ^ (-s)
+  have hne : 1 + x ≠ 0 := by
+    intro h
+    have hx : x = -1 := by linear_combination h
+    have hnorm : ‖x‖ < 1 := e30_norm_prime_cpow_lt_one p p.property s hs
+    simp [hx] at hnorm
+  have hfactor : 1 - x ^ 2 = (1 - x) * (1 + x) := by ring
+  rw [hfactor, mul_inv_rev, ← mul_assoc, mul_inv_cancel₀ hne, one_mul]
 
 /-- **Squarefree term, explicit form.** For $s \in \mathbb{C}$ and a natural number $j$, the $j$-th
 term of the Dirichlet series over squarefree integers equals $(j + 1)^{-s}$ if $j + 1$ is
@@ -614,28 +431,24 @@ lemma chapter5Entry30SquarefreeTerm_def (s : ℂ) (j : ℕ) :
   unfold chapter5Entry30SquarefreeTerm
   simp
 
-private lemma e30_summable_shift_one {c : ℝ} (hc : 1 < c) :
-    Summable (fun j : ℕ => Real.rpow ((j + 1 : ℕ) : ℝ) (-c)) := by
-  have h := e30_summable_rpow hc
-  have h1 := (summable_nat_add_iff (G := ℝ) 1).mpr h
-  simpa using h1
-
-private lemma e30_sq_term_Fplus (s : ℂ) (j : ℕ) :
-    chapter5Entry30SquarefreeTerm s j = e30Fplus s (j + 1) := by
-  rw [chapter5Entry30SquarefreeTerm_def s j]
-  unfold e30Fplus
-  simp
+/-- For $s \in \mathbb{C}$, set $a(p) = p^{-s}$ for $p \in \mathbb{N}$. For every
+$j \in \mathbb{N}$, the $j$-th squarefree term is the Entry 30 coefficient of $a$ at $j + 1$. -/
+private lemma e30_sq_term_eq_coeff (s : ℂ) (j : ℕ) :
+    chapter5Entry30SquarefreeTerm s j =
+      chapter5Entry30Coeff (fun p => (p : ℂ) ^ (-s)) (j + 1) := by
+  rw [chapter5Entry30SquarefreeTerm_def, chapter5Entry30Coeff_of_ne_zero _ _ (Nat.succ_ne_zero j)]
+  split_ifs with hsq
+  · exact (e30_prod_primeFactors_cpow _ hsq _).symm
+  · rfl
 
 /-- **Summability of the squarefree terms.** For every complex number $s$ with
 $\operatorname{Re} s > 1$, the series of $n^{-s}$ over the squarefree $n \ge 1$ is summable. -/
 lemma summable_chapter5Entry30SquarefreeTerm (s : ℂ) (hs : 1 < s.re) :
     Summable (chapter5Entry30SquarefreeTerm s) := by
-  have hbound : Summable (fun j : ℕ => Real.rpow ((j + 1 : ℕ) : ℝ) (-s.re)) :=
-    e30_summable_shift_one hs
-  apply Summable.of_norm_bounded hbound
-  intro j
-  rw [e30_sq_term_Fplus s j]
-  exact e30Fplus_norm_le s hs (j + 1) (by omega)
+  have htail := summable_chapter5Entry30Coeff_add_two (fun p => (p : ℂ) ^ (-s)) s.re hs
+    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le)
+  apply (summable_nat_add_iff 1).mp
+  exact htail.congr fun j => (e30_sq_term_eq_coeff s (j + 1)).symm
 
 /-- **Sum of $n^{-s}$ over squarefree $n$.** For every complex number $s$ with
 $\operatorname{Re} s > 1$, the sum of $n^{-s}$ over the squarefree $n \ge 1$ equals
@@ -643,11 +456,12 @@ $\zeta(s)/\zeta(2s)$. -/
 lemma tsum_chapter5Entry30SquarefreeTerm (s : ℂ) (hs : 1 < s.re) :
     (∑' j : ℕ, chapter5Entry30SquarefreeTerm s j)
       = riemannZeta s / riemannZeta (2 * s) := by
-  have h1 : (∑' j : ℕ, chapter5Entry30SquarefreeTerm s j)
-      = (∑' j : ℕ, (if Squarefree (j + 1) then (((j + 1 : ℕ)) : ℂ) ^ (-s) else 0)) :=
-    tsum_congr (fun j => chapter5Entry30SquarefreeTerm_def s j)
-  rw [h1, ← e30_Fplus_shift s hs]
-  exact e30_Splus_eq s hs
+  apply e30_Splus_eq s hs
+  rw [(summable_chapter5Entry30SquarefreeTerm s hs).tsum_eq_zero_add,
+    e30_sq_term_eq_coeff s 0, zero_add, chapter5Entry30Coeff_one,
+    tsum_congr fun j => e30_sq_term_eq_coeff s (j + 1)]
+  exact hasProd_one_add_chapter5Entry30Coeff (fun p => (p : ℂ) ^ (-s)) s.re hs
+    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le)
 
 private def e30Fmu (s : ℂ) (n : ℕ) : ℂ :=
   if n = 0 then 0
@@ -948,39 +762,6 @@ lemma chapter5Entry30SignedCoeff_of_ne_zero (s : ℂ) (n : ℕ) (hn : n ≠ 0) :
       simp [hodd, heven.neg_one_pow]
   · simp [hsq]
 
-private lemma e30_part2 (s : ℂ) (hs : 1 < s.re) :
-    (∀ n : ℕ, n ≠ 0 →
-      chapter5Entry30SignedCoeff s n =
-        if Squarefree n then
-          if Odd n.primeFactors.card then -((((n : ℕ))) : ℂ) ^ (-s)
-          else ((((n : ℕ))) : ℂ) ^ (-s)
-        else 0) ∧
-    riemannZeta s ≠ 0 ∧
-    riemannZeta (2 * s) ≠ 0 ∧
-    Summable (chapter5Entry30SquarefreeTerm s) ∧
-    (∑' j : ℕ, chapter5Entry30SquarefreeTerm s j) =
-      riemannZeta s / riemannZeta (2 * s) ∧
-    Summable (chapter5Entry30OddTerm s) ∧
-    (∑' j : ℕ, chapter5Entry30OddTerm s j) =
-      (riemannZeta s ^ 2 - riemannZeta (2 * s)) /
-        (2 * riemannZeta s * riemannZeta (2 * s)) ∧
-    Summable (chapter5Entry30NonSquarefreeTerm s) ∧
-    (∑' j : ℕ, chapter5Entry30NonSquarefreeTerm s j) =
-      riemannZeta s * (riemannZeta (2 * s) - 1) /
-        riemannZeta (2 * s) := by
-  have h2re : 1 < (2 * s).re := by
-    rw [e30_two_mul_re s]
-    linarith
-  have hz : riemannZeta s ≠ 0 := riemannZeta_ne_zero_of_one_lt_re hs
-  have hz2 : riemannZeta (2 * s) ≠ 0 := riemannZeta_ne_zero_of_one_lt_re h2re
-  refine ⟨fun n hn => chapter5Entry30SignedCoeff_of_ne_zero s n hn, hz, hz2, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact summable_chapter5Entry30SquarefreeTerm s hs
-  · exact tsum_chapter5Entry30SquarefreeTerm s hs
-  · exact summable_chapter5Entry30OddTerm s hs
-  · exact tsum_chapter5Entry30OddTerm s hs
-  · exact summable_chapter5Entry30NonSquarefreeTerm s hs
-  · exact tsum_chapter5Entry30NonSquarefreeTerm s hs
-
 /-- **Ramanujan's squarefree Dirichlet series (Entry 30).** (i) Let $a : \mathbb{N} \to \mathbb{C}$
 and let $c > 1$ be real with $|a(p)| \le p^{-c}$ for every prime $p$, and write $f_a(n)$ for the
 Entry 30 coefficient of $a$ at $n$. Then the family $(f_a(n))_{n \ge 2}$ is summable; for every
@@ -1031,9 +812,17 @@ theorem ramanujan_part1_ch5_entry30_secondordereulerian :
           riemannZeta (2 * s)) := by
   constructor
   · intro a c hc ha
-    exact e30_part1 a c hc ha
+    exact ⟨summable_chapter5Entry30Coeff_add_two a c hc ha, chapter5Entry30Coeff_of_ne_zero a,
+      hasProd_one_add_chapter5Entry30Coeff a c hc ha⟩
   · intro s hs
-    exact e30_part2 s hs
+    have h2re : 1 < (2 * s).re := by
+      rw [e30_two_mul_re s]
+      linarith
+    exact ⟨chapter5Entry30SignedCoeff_of_ne_zero s, riemannZeta_ne_zero_of_one_lt_re hs,
+      riemannZeta_ne_zero_of_one_lt_re h2re,
+      summable_chapter5Entry30SquarefreeTerm s hs, tsum_chapter5Entry30SquarefreeTerm s hs,
+      summable_chapter5Entry30OddTerm s hs, tsum_chapter5Entry30OddTerm s hs,
+      summable_chapter5Entry30NonSquarefreeTerm s hs, tsum_chapter5Entry30NonSquarefreeTerm s hs⟩
 
 end
 

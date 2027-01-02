@@ -16,6 +16,8 @@ Theorem 26.4.2 (not read; unverified).
 - [Supersingular `j`-invariants lie in the field with `q ^ 2` elements](j-pow-q-sq-eq-j-of-forall-q-zsmul-eq-zer.md)
 - [The quadratic relation for Frobenius on an elliptic curve](frobenius-quadratic-relation.md)
 - [Common powers of the roots of a supersingular Frobenius polynomial](powers-of-supersingular-frobenius-roots.md)
+- [Integer powers of Frobenius when $t^2$ is $0$, $q$, $2q$ or $3q$](integer-powers-of-frobenius-with-distinct-roots.md)
+- [Frobenius with a repeated root is multiplication by half its trace](frobenius-with-a-repeated-root.md)
 - [A scalar power of supersingular Frobenius](scalar-power-of-supersingular-frobenius.md)
 - [Embedding degree at most six for supersingular elliptic curves](supersingular-embedding-degree-bound.md)
 - [Finitely many supersingular `j`-invariants](ss-jset-finite.md)

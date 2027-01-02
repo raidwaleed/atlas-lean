@@ -45,11 +45,6 @@ def sqSel (e : Y → X) (he : Function.Injective e) : Sq X →L[ℂ] Sq Y :=
 theorem sqSel_apply (e : Y → X) (he : Function.Injective e) (x : Sq X) (i : Y) :
     sqSel e he x i = x (e i) := rfl
 
-private theorem sqSel_norm (e : Y → X) (he : Function.Injective e) (x : Sq X) :
-    ‖sqSel e he x‖ ≤ ‖x‖ := by
-  rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), ← (sq_hasSum (sqSel e he x)).tsum_eq]
-  exact sq_sel_le x e he
-
 -- Projection to one row, with the adjoint giving insertion into that row.
 def coord (i : I) : Sq (I × G) →L[ℂ] Sq G := sqSel (Prod.mk i) (fun _ _ h => (Prod.mk.inj h).2)
 

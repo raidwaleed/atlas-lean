@@ -34,7 +34,8 @@ local notation "μ" => (volume.restrict (Icc (0 : ℝ) 1))
 
 private theorem memLp_two_iff {h : ℝ → ℝ} (hm : AEStronglyMeasurable h μ) :
     MemLp h 2 μ ↔ ∫⁻ x, ‖h x‖ₑ ^ 2 ∂μ < ∞ := by
-  rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ofNat_ne_top hm]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ofNat_ne_top hm]
   simp
 
 /-- The function `x ^ (-3/4)` is integrable on `[0, 1]` but not square integrable. -/

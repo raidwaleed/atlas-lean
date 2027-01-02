@@ -25,7 +25,8 @@ private abbrev T : End ℂ (Fin 4 → ℂ) := A.toLin'
 private theorem matrix_roots : T.charpoly.roots = {1, 1, -1, 2} := by
   have hu : A.IsUpperTriangular := by
     intro i j h; fin_cases i <;> fin_cases j <;> norm_num [A] at *
-  rw [Matrix.charpoly_toLin', Matrix.charpoly_of_isUpperTriangular _ hu,
+  change A.mulVecLin.charpoly.roots = _
+  rw [Matrix.charpoly_mulVecLin, Matrix.charpoly_of_isUpperTriangular _ hu,
     Polynomial.roots_prod _ _ (by simp [Finset.prod_ne_zero_iff, Polynomial.X_sub_C_ne_zero])]
   simp [A]; rfl
 
@@ -69,4 +70,4 @@ example (μ : ℂ) (h : ∀ l : T.Eigenvalues, (l : ℂ) ^ 2 ≠ μ) :
   have he := (maxGenEigenspace_aeval_directSum T (X ^ 2) μ).2
   have : IsEmpty {l : T.Eigenvalues // (X ^ 2 : ℂ[X]).eval (l : ℂ) = μ} :=
     ⟨fun l => h l.val (by simpa using l.property)⟩
-  simpa using he
+  rwa [iSup_of_empty, map_pow, aeval_X] at he

@@ -20,6 +20,13 @@ In particular, **if** the right side has limit superior at most $\alpha$, then t
 
 ## Expansion
 
+Use [strict exceedance of a data-dependent quantile](strict-exceedance-of-a-data-dependent-quantile.md) with
+$T=\sqrt{nh^D}\,\|\widehat p_h-p_h\|_{\infty,X}$ and $G$ the conditional distribution
+function of $\sqrt{nh^D}\,\|\widehat p_h^*-\widehat p_h\|_{\infty,X}$. A sufficient
+calibration step is to bound $G$ above by the distribution function of $T$ plus
+$\varepsilon_n$ at every real threshold on one event of probability at least
+$1-\delta_n$, with $\varepsilon_n,\delta_n\to0$. Verify measurability of the quantile.
+
 Identify conditions on the kernel class and the sampling law that give the required one-sided uniform band. Check the [empirical process](../../../../Probability/central-limit-theorems/donsker-conditions-under-uniform-bracketing-entr/empirical-process.md) approximation, including the behaviour at jumps or degenerate limits. Do not assume an exact exceedance probability or an error rate.
 
 ## Sources

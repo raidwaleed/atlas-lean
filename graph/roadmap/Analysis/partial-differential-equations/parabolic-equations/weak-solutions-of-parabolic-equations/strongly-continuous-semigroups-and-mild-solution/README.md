@@ -1,5 +1,9 @@
 # Strongly continuous semigroups and mild solutions
 
+Mathematics Subject Classification (MSC2020): 35K90, 47D06.
+
+- [Abstract parabolic equations: core results](abstract-parabolic-equations-core-results.md)
+- [The abstract Cauchy problem and operator semigroups: core results](the-abstract-cauchy-problem-core-results.md)
 - [Forced heat evolution in a Hilbert space](forced-heat-evolution-in-a-hilbert-space/README.md)
 
 ## Semilinear Flow

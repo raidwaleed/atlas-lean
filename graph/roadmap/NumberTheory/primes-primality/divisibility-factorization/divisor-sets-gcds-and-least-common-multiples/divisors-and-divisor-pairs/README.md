@@ -12,5 +12,5 @@ For $n=12$, choosing $a=3$ forces $b=4$. Choosing $a=4$ gives a different ordere
 
 ## In Mathlib
 
-- [`Nat.divisors`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Divisors.lean#L52 "Nat.divisors") — gives the finite set of possible first coordinates: the positive divisors of $n$, with the empty set at zero.
-- [`Nat.mem_divisorsAntidiagonal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Divisors.lean#L125 "Nat.mem_divisorsAntidiagonal") — membership is equivalent to the product equation together with $n\ne0$.
+- [`Nat.divisors`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Divisors.lean#L59 "Nat.divisors") — gives the finite set of possible first coordinates: the positive divisors of $n$, with the empty set at zero.
+- [`Nat.mem_divisorsAntidiagonal`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Divisors.lean#L135 "Nat.mem_divisorsAntidiagonal") — membership is equivalent to the product equation together with $n\ne0$.

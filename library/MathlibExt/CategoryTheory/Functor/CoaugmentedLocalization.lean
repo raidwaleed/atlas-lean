@@ -8,10 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 -- Author: @toskua
 
-module
-
-public import Mathlib.CategoryTheory.Localization.Predicate
-public import MathlibExt.CategoryTheory.Functor.CoaugmentedReflection
+-- This file is not a `module`: its statements identify the values of the descended functor with
+-- those of the original one by unfolding Mathlib's localized category and its lift, whose
+-- definitions Mathlib does not expose to modules.
+import Mathlib.CategoryTheory.Localization.Predicate
+import MathlibExt.CategoryTheory.Functor.CoaugmentedReflection
 
 /-!
 # Original coaugmentations on the actual localization at a weak class
@@ -22,8 +23,6 @@ then retains the full functor, original-map equations and both Hom functions
 of its genuine reflection. No model structure on the localized category,
 adjunction, unit-Hom bijection or desired detection law is an argument.
 -/
-
-@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

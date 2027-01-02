@@ -12,5 +12,5 @@ Evaluating an affine simplex at its vertices gives an ordered tuple of $n+1$ poi
 
 ## In Mathlib
 
-- [The affine extension of given vertex values takes those values at the vertices](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/AffineMap.lean#L119 "Convexity.StdSimplex.affineMapMk_single")
-- [Every affine map from a standard simplex is the extension of its vertex values](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/AffineMap.lean#L123 "Convexity.StdSimplex.affineMapMk_surjective")
+- [The affine extension of given vertex values takes those values at the vertices](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/ConvexSpace/AffineMap.lean#L121 "Convexity.StdSimplex.affineMapMk_single")
+- [Every affine map from a standard simplex is the extension of its vertex values](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/ConvexSpace/AffineMap.lean#L125 "Convexity.StdSimplex.affineMapMk_surjective")

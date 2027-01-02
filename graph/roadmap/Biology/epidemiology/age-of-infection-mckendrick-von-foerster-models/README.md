@@ -2,7 +2,18 @@
 
 Epidemic models in which infected individuals are structured by the time since their infection, with compartment counts recovered by "decorating" the age profile with the law of an individual life-cycle process.
 
-- [Decorated age-of-infection model and compartment counts](decorated-age-of-infection-model-and-compartment-counts.md)
+**The decorated model.** In the [Kermack–McKendrick age-of-infection model](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution-2.md), $n(t,a)$ is the density at time $t$ of the individuals infected at time $t-a$, $\tau(a)$ is the mean rate at which an individual of age of infection $a$ causes new infections, and $S(t)=1-\int_0^\infty n(t,a)\,da$. The density counts every individual ever infected, so the equation has no recovery term. If $p(a,i)$ is the probability that a typical individual is in compartment $i$ at age $a$, the [size of the compartment](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/compartment-size.md) is $n_i(t)=\int_0^\infty n(t,a)\,p(a,i)\,da$. The construction works for any life-cycle process, Markov or not, so non-exponential stage durations need no extra compartments: the age profile follows a single one-dimensional PDE, and compartment counts are linear functionals of it.
+
+**The SIR case.** An individual starts in $I$, jumps to $R$ at rate $\gamma$ and infects at rate $\beta$ while in $I$, so $\tau(a)=\beta e^{-\gamma a}$. Then $S$, $I(t)=\int_0^\infty n(t,a)e^{-\gamma a}\,da$ and $R(t)=\int_0^\infty n(t,a)(1-e^{-\gamma a})\,da$ satisfy the equations of the [Kermack–McKendrick SIR system](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution.md) with population size $1$:
+
+$$\dot S=-\beta IS,\qquad \dot I=\beta IS-\gamma I,\qquad \dot R=\gamma I.$$
+
+To see this for a smooth density, differentiate $I(t)$ under the integral, use $\partial_t n=-\partial_a n$, and integrate by parts in $a$. This gives $\dot I=n(t,0)-\gamma I$ (assuming $n(t,a)e^{-\gamma a}\to0$ as $a\to\infty$). The boundary condition with $\tau(a)=\beta e^{-\gamma a}$ gives $n(t,0)=\beta SI$ for $t>0$. The same computation gives $\dot R=\gamma I$, and $\dot S=-n(t,0)$ because $\int n\,da$ grows by the inflow at age $0$.
+
+The formal results have two forms. On $[0,T]$ the equations for [$S$](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/has-deriv-within-at-susceptible.md), [$I$](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/has-deriv-within-at-infective.md) and [$R$](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/has-deriv-within-at-removed.md) hold with derivatives within the interval, so one-sided at $0$ and at $T$. The statement that [the decorated model solves the SIR system](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution-sir-comp-const-add.md) is about the functions shifted by a time $t_0>0$: it gives ordinary derivatives at the times $t\ge t_0$, so at every positive time, and says nothing about the time $0$.
+
+**Correction of the source.** Eq. (2) of Foutel-Rodier et al. prints the last equation as $\dot R=-\gamma I$. That sign is a misprint: recovered individuals accumulate at rate $\gamma I$, so $S+I+R$ stays constant only with $\dot R=+\gamma I$, and the computation above also gives $+\gamma I$.
+
 - [Rank-one transmission criterion for compartmental ODE models](rank-one-transmission-criterion-for-compartmental-odes.md)
 - [Law of large numbers for a Crump–Mode–Jagers epidemic](law-of-large-numbers-for-a-crump-mode-jagers-epidemic.md)
 - [Age-structured SEQIR model](age-structured-seqir-model/README.md)
@@ -11,7 +22,6 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Time-since-vaccination structured epidemic models](time-since-vaccination-structured-epidemic-models/README.md)
 - [SIRS model structured by continuous immune status](sirs-model-structured-by-continuous-immune-status/README.md)
 - [Class-age-structured epidemic models](class-age-structured-epidemic-models/README.md)
-- [Logistic delay epidemic model](logistic-delay-epidemic-model/README.md)
 - [Time-since-infection distributed recovery models](time-since-infection-distributed-recovery-models/README.md)
 - [Threshold-delay epidemic models](threshold-delay-epidemic-models/README.md)
 - [Rates of the age-structured SIR model](rates.md)
@@ -143,3 +153,8 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Reduction to the classical SIR model](sir.md)
 - [Well-posedness and disease-free threshold of the immune-status-structured SIRS model](well-posed-and-disease-free-threshold.md)
 - [Backward and forward bifurcation from waning immunity](transcritical-bifurcation-critical-beta.md)
+
+## Sources
+
+- F. Foutel-Rodier, F. Blanquart, P. Courau, P. Czuppon, J.-J. Duchamps, J. Gamblin, É. Kerdoncuff, R. Kulathinal, L. Régnier, L. Vuduc, A. Lambert, E. Schertzer, *From individual-based epidemic models to McKendrick–von Foerster PDEs: a guide to modeling and inferring COVID-19 dynamics*, Journal of Mathematical Biology 85 (2022), 43, <https://doi.org/10.1007/s00285-022-01794-4>, PMCID PMC9517997. Section 1.2, Eqs. (1)–(3).
+- W. O. Kermack, A. G. McKendrick, *A contribution to the mathematical theory of epidemics*, Proceedings of the Royal Society A 115 (1927), 700–721, <https://doi.org/10.1098/rspa.1927.0118>.

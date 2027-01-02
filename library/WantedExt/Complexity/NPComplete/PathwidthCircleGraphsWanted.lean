@@ -25,6 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
 public import CSLibExt.Complexity.NPComplete.PathwidthCircleGraphsDefs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -50,7 +51,7 @@ circle graphs, as Mihai and Todinca record. Membership in NP: a path decompositi
 model) is a polynomial certificate.
 
 The graph is given by its vertex count and edge list. It is a circle graph when it is isomorphic
-to the circle graph of a chord model in the sense of `DominatingSetCircleGraphWanted`: chords
+to the circle graph of a chord model: chords
 `(a, b)` with `a < b`, all endpoints distinct, two chords adjacent when their endpoints interleave
 (`DominatingSetCircleGraph.circleGraph`). The predicate `IsCircleGraph` is defined in
 `PathwidthCircleGraphsDefs`.

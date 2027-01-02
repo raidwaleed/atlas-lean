@@ -36,4 +36,4 @@ By the circular law for i.i.d. Gaussian random matrices and a separate bound on 
 
 - H. Sompolinsky, A. Crisanti, and H. J. Sommers, "Chaos in random neural networks," *Physical Review Letters* 61(3) (1988), 259–262. <https://doi.org/10.1103/PhysRevLett.61.259>
 - S. Geman, "The spectral radius of large random matrices," *Annals of Probability* 14(4) (1986), 1318–1328. <https://doi.org/10.1214/aop/1176992372>
-- T. Tao and V. Vu, "Random matrices: universality of ESDs and the circular law," *Annals of Probability* 38(5) (2010), 2023–2065. <https://doi.org/10.1214/10-AOP534>
+- T. Tao and V. Vu, "Random matrices: universality of ESDs and the circular law," *Annals of Probability* 38(5) (2010), 2023–2065. <https://doi.org/10.1214/10-AOP534>; arXiv:0807.4898v5, §1.1, p. 2.

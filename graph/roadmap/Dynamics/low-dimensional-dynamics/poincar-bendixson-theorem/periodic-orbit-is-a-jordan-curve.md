@@ -16,10 +16,7 @@ Let $M\subseteq\mathbb R^2$ be open and $f:M\to\mathbb R^2$ be $C^1$. Suppose $u
 
 - [Uniqueness of global integral curves](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/integral-curve-of-a-vector-field/uniqueness-of-global-integral-curves.md)
 - [Homeomorphisms from a compact space to a Hausdorff space](../../../Topology/compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
-
-## Expansion
-
-Attach the least positive period of a nonconstant periodic solution and the resulting one-to-one circle parametrization of its orbit.
+- [Lift of a periodic continuous function to the circle](../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/lift-periodic-continuous-map.md)
 
 ## Sources
 

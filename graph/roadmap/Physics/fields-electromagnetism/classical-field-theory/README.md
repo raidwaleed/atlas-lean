@@ -2,6 +2,10 @@
 
 A particle has one energy at each instant. A field can lose energy near one point and gain it near another. What replaces the particle's conservation law, and when is the energy inside a fixed region actually constant?
 
+Mathematics Subject Classification (MSC2020): 70S10.
+
+- [Noether currents, stress–energy tensors and topological charges in field theory: core results](noether-currents-stress-energy-core-results.md)
+
 ## Reading order
 
 1. **Vary a path, then a field.** Start with the [charged-particle Lagrangian](../../classical-mechanics/hamiltonian-and-lagrangian-mechanics/charged-particle-in-an-electromagnetic-field.md) and [particle energy under time translations](../../classical-mechanics/particles-and-oscillations/noether-symmetries-and-conservation/energy-function-conservation.md). Review integration by parts, the chain rule, and the fundamental lemma of the calculus of variations: a continuous function that integrates to zero against every smooth interior test function vanishes there.

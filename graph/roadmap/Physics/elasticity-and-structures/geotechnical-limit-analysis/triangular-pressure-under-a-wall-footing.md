@@ -1,6 +1,6 @@
 # Triangular pressure under a wall footing in partial contact
 
-Model a unit strip of a rigid wall with a flat rectangular footing of width $B>0$. Assume the geometry and loading are uniform along the wall and neglect end effects. Forces and moments are per unit length of wall.
+Model a unit strip of a rigid wall with a flat rectangular footing of width $B>0$. Assume the geometry and loading are uniform along the wall and neglect end effects. Forces and moments are per unit length of wall. All quantities are real.
 
 Take as data the effective normal force $N>0$ and its line of action. The latter lies between the middle third and the toe, strictly inside the base. Write $e$ for its signed eccentricity from the center, with the sign set by the choice of transverse axis. Thus
 
@@ -8,7 +8,7 @@ $$
 B/6<|e|<B/2,\qquad d=B/2-|e|
 $$
 
-where $d$ is its distance from the toe. Measure $x$ from the toe toward the heel. Assume the interface carries compression but no tension. The **triangular pressure model** uses a width $0<b<B$ and a toe pressure $P>0$. The effective contact pressure on the base is
+where $d$ is its distance from the toe. Measure $x$ from the toe toward the heel. The **triangular pressure model** uses a width $0<b<B$ and a toe pressure $P>0$. The effective contact pressure on the base is
 
 $$
 q(x)=
@@ -18,17 +18,17 @@ P(1-x/b), & 0\le x\le b,\\
 \end{cases}
 $$
 
-The pair $(b,P)$ is in equilibrium for these data if the area under the pressure diagram is $N$ and its centroid is at $d$. In terms of force and moment about the toe, these conditions are
+The pair $(b,P)$ is said to be in equilibrium for these data when
 
 $$
-\int_0^b q(x)\,dx=N,\qquad \int_0^b x q(x)\,dx=Nd.
+\int_0^b q(x)\,dx=N,\qquad \int_0^b x\,q(x)\,dx=Nd.
 $$
 
-## Depends on
+The first integral is the force and the second is the moment about the toe.
 
-- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md) with length measure for the force and moment integrals from $0$ to $b$.
+## Remarks
 
-## Proof depends on
+The model assumes that the interface carries compression but no tension; the pressure $q$ above is nonnegative. This is not part of the definition.
 
 ## Sources
 

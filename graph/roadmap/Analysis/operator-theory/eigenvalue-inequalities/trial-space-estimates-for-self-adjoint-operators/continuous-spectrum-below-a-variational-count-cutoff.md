@@ -15,7 +15,8 @@ The source's claims beyond the statement above. Ivrii’s Remark 13.2.1 (p. 364)
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the operator equals its Hilbert adjoint on the same domain; the trial subspaces are taken in its form domain, not required to consist of eigenvectors.
-- [Spectrum and eigenvalues of a closed operator](spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](eigenvalues-of-an-operator-with-a-domain.md)
 - [Spectral form domain and quadratic form of a self-adjoint operator](spectral-form-domain-of-a-self-adjoint-operator.md): the form domain $Q(A)$ and the form $q_A$.
 - [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md): an infinite count means admissible linear subspaces of arbitrarily large finite dimension.
 

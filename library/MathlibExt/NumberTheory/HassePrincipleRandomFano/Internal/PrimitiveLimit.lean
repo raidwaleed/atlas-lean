@@ -281,31 +281,23 @@ def unit : Set (Space d n) := {a | ∑ i, a i ^ 2 ≤ 1}
 /-- Membership in `C` is invariant under multiplication by positive real scalars. -/
 def radial (C : Set (Space d n)) := ∀ (a : Space d n) (r : ℝ), 0 < r → (r • a ∈ C ↔ a ∈ C)
 
+private lemma unit_eq_preimage_closedBall : unit d n =
+    (EuclideanSpace.equiv (Mon d n) ℝ).symm ⁻¹' Metric.closedBall 0 1 := by
+  rw [EuclideanSpace.closedBall_zero_eq _ zero_le_one, one_pow]
+  rfl
+
 private lemma unit_convex : Convex ℝ (unit d n) := by
-  intro x hx y hy a b ha hb hab
-  change ∑ i, (a * x i + b * y i) ^ 2 ≤ (1 : ℝ)
-  calc
-    _ ≤ ∑ i, (a * x i ^ 2 + b * y i ^ 2) := by
-      apply Finset.sum_le_sum
-      intro i _
-      have hh : a * x i ^ 2 + b * y i ^ 2 - (a * x i + b * y i) ^ 2 =
-          a * b * (x i - y i) ^ 2 := by
-        rw [show b = 1 - a by linarith]
-        ring
-      exact sub_nonneg.mp (hh.symm ▸ mul_nonneg (mul_nonneg ha hb) (sq_nonneg _))
-    _ ≤ 1 := by
-      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-      exact (add_le_add (mul_le_mul_of_nonneg_left hx ha) (mul_le_mul_of_nonneg_left hy hb)).trans
-        (by simpa using hab.le)
+  rw [unit_eq_preimage_closedBall]
+  exact (convex_closedBall _ _).linear_preimage (EuclideanSpace.equiv (Mon d n) ℝ).symm.toLinearMap
+
+private lemma unit_compact : IsCompact (unit d n) := by
+  rw [unit_eq_preimage_closedBall]
+  exact (EuclideanSpace.equiv (Mon d n) ℝ).symm.toHomeomorph.isCompact_preimage.mpr
+    (isCompact_closedBall _ _)
 
 /-- The closed Euclidean unit ball of coefficient vectors is bounded. -/
 lemma unit_bounded : Bornology.IsBounded (unit d n) := by
-  refine isBounded_iff_forall_norm_le.mpr ⟨1, fun a ha => ?_⟩
-  rw [pi_norm_le_iff_of_nonneg zero_le_one]
-  intro i
-  rw [Real.norm_eq_abs, ← Real.sqrt_sq_eq_abs, Real.sqrt_le_left zero_le_one, one_pow]
-  exact (Finset.single_le_sum (f := fun j => (a j)^2) (fun _ _ => sq_nonneg _)
-    (Finset.mem_univ i)).trans ha
+  exact (unit_compact d n).isBounded
 
 /-- For a measurable radial set `C` with null frontier, the number of lattice points in `C` of
 length at most `A`, divided by `A^Dim`, tends to the volume of `C` intersected with the unit
@@ -317,21 +309,14 @@ lemma ratio_tendsto (C : Set (Space d n)) (hc : radial d n C)
   classical
   let S := unit d n ∩ C
   have hb : IsBounded S := (unit_bounded d n).subset Set.inter_subset_left
-  have hmeas : MeasurableSet S := by
-    have hclosed : IsClosed (unit d n) := isClosed_le (by fun_prop) continuous_const
-    exact hclosed.measurableSet.inter hm
-  have hfr : volume (frontier S) = 0 := by
-    apply measure_mono_null (frontier_inter_subset _ _)
-    exact measure_union_null
-      (measure_mono_null Set.inter_subset_left ((unit_convex d n).addHaar_frontier volume))
-      (measure_mono_null Set.inter_subset_right hf)
+  have hmeas : MeasurableSet S := (unit_compact d n).isClosed.measurableSet.inter hm
+  have hfr : volume (frontier S) = 0 :=
+    null_frontier_inter ((unit_convex d n).addHaar_frontier volume) hf
   have hmono : ∀ ⦃x y : ℝ⦄, 0 < x → x ≤ y → x • S ⊆ y • S := by
     rintro x y hx hxy _ ⟨a, ha, rfl⟩
     have hy := hx.trans_le hxy
-    have hu : (0 : Space d n) ∈ unit d n := by simp [unit]
-    have hz := (unit_convex d n) ha.1 hu (div_pos hx hy).le
-      (sub_nonneg.mpr ((div_le_one hy).mpr hxy)) (add_sub_cancel _ (1 : ℝ))
-    rw [smul_zero, add_zero] at hz
+    have hz := (unit_convex d n).smul_mem_of_zero_mem (by simp [unit]) ha.1
+      ⟨(div_pos hx hy).le, (div_le_one hy).mpr hxy⟩
     exact ⟨_, ⟨hz, (hc a _ (div_pos hx hy)).mpr ha.2⟩, by
       dsimp only
       rw [smul_smul, mul_div_cancel₀ _ hy.ne']⟩
@@ -450,70 +435,50 @@ lemma real_iff (hn : 2 ≤ n) (a : Vec d n) :
       rw [← Module.finrank_eq_rank, Module.finrank_fin_fun]
       exact_mod_cast (show 1 < n + 1 by omega)
     have hs := isPreconnected_sphere hrank 0 1
-    have hp : ¬ castVec d n a ∈ positive d n 1 := fun hp => h (Or.inl hp)
-    have hm : ¬ castVec d n a ∈ positive d n (-1) := fun hm => h (Or.inr hm)
-    simp only [positive, Set.mem_ofPred_eq, one_mul, neg_mul] at hp hm
-    push Not at hp hm
-    obtain ⟨x, hx, hfx⟩ := hp
-    obtain ⟨y, hy, hfy⟩ := hm
+    simp only [soluble, Set.mem_compl_iff, Set.mem_union, positive, Set.mem_ofPred_eq,
+      one_mul, neg_mul] at h
+    push Not at h
+    obtain ⟨⟨x, hx, hfx⟩, ⟨y, hy, hfy⟩⟩ := h
     have hc : Continuous (value d n (castVec d n a)) :=
       (value_cont d n).comp (continuous_const.prodMk continuous_id)
     obtain ⟨z, hz, he⟩ := hs.intermediate_value hx hy hc.continuousOn
       (show 0 ∈ Set.Icc _ _ from ⟨hfx, by linarith⟩)
-    refine ⟨z, ?_, (value_eval d n a z).symm.trans he⟩
-    rintro rfl
-    simp at hz
+    exact ⟨z, Metric.ne_of_mem_sphere hz one_ne_zero, (value_eval d n a z).symm.trans he⟩
+
+private lemma weighted_value_linear (t : ℝ) (x : Fin (n + 1) → ℝ) :
+    IsLinearMap ℝ (fun a => t * value d n a x) where
+  map_add a b := by simp [value, add_mul, Finset.sum_add_distrib, mul_add]
+  map_smul c a := by
+    simp only [value, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
+    exact mul_left_comm _ _ _
 
 /-- For every real `t`, the set `positive d n t` is convex. -/
 lemma positive_convex (t : ℝ) : Convex ℝ (positive d n t) := by
   intro a ha b hb x y hx hy hxy z hz
-  have h : t * value d n (x • a + y • b) z =
-      x * (t * value d n a z) + y * (t * value d n b z) := by
-    simp only [value, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, mul_assoc,
-      Finset.sum_add_distrib, ← Finset.mul_sum]
-    ring
-  rw [h]
-  rcases eq_or_lt_of_le hx with he | hlt
-  · subst x
-    simpa [show y = 1 by linarith] using hb z hz
-  · exact add_pos_of_pos_of_nonneg (mul_pos hlt (ha z hz)) (mul_nonneg hy (hb z hz).le)
+  exact convex_halfSpace_gt (weighted_value_linear d n t z) 0 (ha z hz) (hb z hz) hx hy hxy
 
 /-- For every real `t`, the set `positive d n t` is open. -/
 lemma positive_open (t : ℝ) : IsOpen (positive d n t) := by
-  let _ : CompactSpace (Sphere n) := isCompact_iff_compactSpace.mp (isCompact_sphere _ _)
-  let F := fun z : Space d n × Sphere n => t * value d n z.1 z.2.1
-  have hc : Continuous F := continuous_const.mul ((value_cont d n).comp
-    (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd)))
-  have he : (positive d n t)ᶜ = Prod.fst '' {z | F z ≤ 0} := by
-    ext a
-    constructor
-    · intro h
-      simp only [Set.mem_compl_iff, positive, Set.mem_ofPred_eq] at h
-      push Not at h
-      obtain ⟨x, hx, hfx⟩ := h
-      exact ⟨(a, ⟨x, hx⟩), hfx, rfl⟩
-    · rintro ⟨⟨a, x⟩, hx, rfl⟩ ha
-      exact (ha x.1 x.2).not_ge hx
-  rw [← isClosed_compl_iff, he]
-  exact isClosedMap_fst_of_compactSpace _ (isClosed_le hc continuous_const)
+  refine isOpen_iff_forall_mem_open.mpr fun a ha => ?_
+  have ho := isOpen_lt (continuous_const (y := (0 : ℝ))) ((value_cont d n).const_mul t)
+  obtain ⟨u, v, hu, _, hau, hv, huv⟩ := generalized_tube_lemma (isCompact_singleton (x := a))
+    (isCompact_sphere (0 : Fin (n + 1) → ℝ) 1) ho (by
+      rintro ⟨b, x⟩ ⟨rfl, hx⟩
+      exact ha x hx)
+  exact ⟨u, fun b hb x hx => @huv (b, x) ⟨hb, hv hx⟩, hu, hau rfl⟩
 
 private lemma arch_limit (hd : 2 ≤ d) (h₁ : d ≤ n) :
     ∃ l, Tendsto (latticeRatio d n (fun f => HasSolutionsIn f ℝ)) atTop (nhds l) := by
   refine lattice_limit d n hd h₁ _ (soluble d n) ?_ ?_ ?_ (real_iff d n (hd.trans h₁))
   · intro a r hr
     have he (t : ℝ) : r • a ∈ positive d n t ↔ a ∈ positive d n t := by
-      have hh (x) : t * value d n (r • a) x = r * (t * value d n a x) := by
-        simp only [value, Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
-        ring
-      simp only [positive, Set.mem_ofPred_eq, hh, mul_pos_iff_of_pos_left hr]
+      refine forall_congr' fun x => forall_congr' fun _ => ?_
+      rw [(weighted_value_linear d n t x).map_smul, smul_eq_mul, mul_pos_iff_of_pos_left hr]
     exact not_congr (or_congr (he _) (he _))
   · exact ((positive_open d n 1).union (positive_open d n (-1))).measurableSet.compl
-  · rw [soluble, frontier_compl]
-    apply measure_mono_null (frontier_union_subset _ _)
-    exact measure_union_null
-      (measure_mono_null Set.inter_subset_left ((positive_convex d n 1).addHaar_frontier volume))
-      (measure_mono_null Set.inter_subset_right
-        ((positive_convex d n (-1)).addHaar_frontier volume))
+  · rw [soluble, Set.compl_union]
+    apply null_frontier_inter <;> rw [frontier_compl] <;>
+      exact (positive_convex d n _).addHaar_frontier volume
 
 private lemma padic_all {k : ℕ} (hk : 5 ≤ k) (p : ℕ) [Fact p.Prime]
     {f : MvPolynomial (Fin k) ℚ} (hf : f.IsHomogeneous 2) : HasSolutionsIn f ℚ_[p] := by

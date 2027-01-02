@@ -1,7 +1,7 @@
 # Multiplicity of a Heegner point in a Hecke divisor
 
 Let $N>1$ and let $K$ be an imaginary quadratic field of odd discriminant $D$, prime to $N$ and a square
-modulo $4N$. Let $H$ be its Hilbert class field, $x$ a [Heegner point](../galois-and-atkin-lehner-action-on-heegner-points.md)
+modulo $4N$. Let $H$ be its Hilbert class field, $x$ a [Heegner point](../ideal-pairs-for-heegner-points.md)
 of discriminant $D$ on $X_0(N)$, and $\sigma\in\operatorname{Gal}(H/K)$ the Artin image of an ideal class
 $\mathcal A$ of $K$. Let $m\ge 1$ be prime to $N$.
 
@@ -24,7 +24,7 @@ $\alpha\ne 0$ represents a map of degree $\operatorname{Norm}(\alpha)/\operatorn
 
 ## Depends on
 
-- [Galois and Atkin–Lehner action on Heegner points](../galois-and-atkin-lehner-action-on-heegner-points.md), for $x$ and $x^\sigma$
+- [Galois and Atkin–Lehner action on Heegner points](../simple-transitivity-on-heegner-points.md), for $x$ and $x^\sigma$
 - [Hecke correspondences on the modular curve](../../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $T_m$
 - [Theta series of an ideal class](../../../modular-forms-q-series/rankin-method-and-holomorphic-projection/theta-series-of-an-ideal-class.md), for $r_{\mathcal A}$
 

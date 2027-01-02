@@ -75,7 +75,7 @@ private theorem exists_large : ∃ z : ℂ, 1 < ‖z‖ ∧ Transcendental ℚ z
   have hne : Set.Nonempty {z : ℂ | 1 < ‖z‖} := ⟨2, by simp⟩
   have hf : Set.Countable {z : ℂ | 1 < ‖z‖} := (Algebraic.countable ℚ ℂ).mono (by
     intro z hz
-    exact not_not.mp (h z hz))
+    exact (h z hz))
   exact not_le_of_gt aleph0_lt_continuum
     ((continuum_le_cardinal_of_isOpen ℂ hs hne).trans hf.le_aleph0)
 

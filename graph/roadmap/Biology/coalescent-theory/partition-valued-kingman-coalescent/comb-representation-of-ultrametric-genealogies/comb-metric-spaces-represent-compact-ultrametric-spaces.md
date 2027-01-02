@@ -27,7 +27,7 @@ In genealogical terms, an ultrametric space is the set of leaves of a dated tree
 
 ## Proof depends on
 
-- [Ultrametrics are dated tree metrics](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric-iff-is-dated-tree-metric.md)
+- [Ultrametrics are dated tree metrics on nonempty finite sets](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric-iff-is-dated-tree-metric.md)
 
 ## Expansion
 

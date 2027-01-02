@@ -14,6 +14,8 @@ In the ascending proxy package auction, when every bidder instructs her proxy tr
 - Show that at termination no coalition of bidders together with the seller can find an allocation and payments that every member weakly prefers and some member strictly prefers, up to an error proportional to $\varepsilon$ and the number of bidders.
 - Deduce that every limit point of the payoff vectors satisfies all core inequalities.
 - Under submodularity of $w$, show that each bidder's limit payoff is at least her Vickrey payoff, and use the core bound that payoffs never exceed Vickrey payoffs to obtain equality.
+- For the equilibrium property let the rivals of bidder $i$ report truthfully, and let $i$ make any fixed report. Every limit point then lies in the core for the reported valuations, so the seller and the rivals together get at least $w(N\setminus\{i\})$. In true values all payoffs add up to at most $w(N)$. So $i$ gets at most $w(N)-w(N\setminus\{i\})$, her Vickrey payoff. This holds without submodularity. So straightforward bidding is an equilibrium in the limit whenever it leads to the Vickrey payoff vector.
+- Suppose that $w$ is not submodular but that bidders are still substitutes, so that the Vickrey payoff vector lies in the core. It is then the only core vector that is Pareto optimal for the bidders, because no bidder gets more anywhere in the core. So the second part of the theorem holds in this case too, provided that every limit point is Pareto optimal for the bidders within the core. That is a further condition, which is not proved here. Since the payoff vectors are bounded, they converge as soon as they have only one limit point.
 
 ## Depends on
 

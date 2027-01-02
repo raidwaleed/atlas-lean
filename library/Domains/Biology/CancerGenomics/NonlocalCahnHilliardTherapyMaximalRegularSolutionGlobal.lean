@@ -29,6 +29,7 @@ import Mathlib.Analysis.Calculus.UniformLimitsDeriv
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
+import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Integral
 import Mathlib.LinearAlgebra.Transvection.Basic
@@ -43,6 +44,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationTh
 import Mathlib.MeasureTheory.Measure.Hausdorff
 import Mathlib.MeasureTheory.Order.Group.Lattice
 import Mathlib.MeasureTheory.SpecificCodomains.WithLp
+import Mathlib.Topology.Baire.CompleteMetrizable
 import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Topology.Order.Separable
 import MathlibExt.MeasureTheory.Integral.YoungConvolution
@@ -976,7 +978,7 @@ private theorem calderon_zygmund {E F : Type*} [NormedAddCommGroup E] [NormedAdd
   simp_rw [hpow]
   have hf2 : ∫⁻ y, ‖f y‖ₑ ^ 2 ∂μ ≠ ∞ := by
     have := (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (p := 2) two_ne_zero
-      ENNReal.ofNat_ne_top hf.aestronglyMeasurable).1 hf
+      ENNReal.ofNat_ne_top hf.aestronglyMeasurable).1 hf.eLpNorm_lt_top
     simpa using this.ne
   refine hC _ _ ((hTm f hf).eNorm.pow_const 2) (hf.aestronglyMeasurable.eNorm.pow_const 2)
     (ne_top_of_le_ne_top (by finiteness) (hT2 f hf)) ?_
@@ -2615,7 +2617,8 @@ private theorem wf_slice {X Y F : Type*} [MeasurableSpace X] [MeasurableSpace Y]
         Tendsto (fun k => ∫⁻ y, ‖f (φ k) (x, y) - g (x, y)‖ₑ ∂ν) atTop (𝓝 0) := by
   have hG : MemLp g q (μ.prod ν) := by
     obtain ⟨k, hk⟩ := (h.eventually_lt_const ENNReal.zero_lt_top).exists
-    simpa using (hf k).sub (show MemLp (f k - g) q _ from hk)
+    simpa using (hf k).sub
+      ((memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hq).ne').2 hk)
   have hs (k : ℕ) := (hf k).aestronglyMeasurable.sub hg
   have h' : Tendsto (fun k => eLpNorm (f k - g) 1 (μ.prod ν)) atTop (𝓝 0) := by
     refine wf_sq h (c := (μ.prod ν) univ ^ (1 / (1 : ℝ≥0∞).toReal - 1 / q.toReal)) ?_ fun k =>
@@ -2741,7 +2744,7 @@ private theorem wf_id (hΩ : IsC2Domain Ω ρ) {a : ℕ → Fd N} {g : ℕ → �
     fun x hx => (map_smul _ _ _).trans (h0 k x hx)).symm.trans
       (setIntegral_congr_fun hO.measurableSet fun x hx => ?_)
   · exact (hz.continuousOn.smul (continuousOn_const.clm_comp (c2 k))).add
-      (((ContinuousLinearMap.smulRightL ℝ (ℝ^N) (ℝ^N)).continuous.comp_continuousOn
+      (((StrongDual.smulRightL ℝ (ℝ^N) (ℝ^N)).continuous.comp_continuousOn
         hz'.continuousOn).clm_apply (A.continuous.comp_continuousOn ((c1 k).mono subset_closure)))
   · refine (norm_add_le _ _).trans ?_
     rw [norm_smul, ContinuousLinearMap.norm_smulRight_apply]
@@ -4737,8 +4740,9 @@ private theorem wo_schur {τ : Measure ℝ} [SFinite τ] {q : ℝ} (hq : 1 ≤ q
       rw [mul_rpow_of_nonneg _ _ (by positivity), ← rpow_mul,
         mul_one_div_cancel hq0.ne', rpow_one]
     exacts [hgm, hH.integral_prod_right']
-  refine ⟨?_, hle.trans_lt (mul_lt_top ht.lt_top hg), hle⟩
-  have h1 := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hq' ht hg
+  refine ⟨?_, (memLp_iff_eLpNorm_of_ne_zero hq').2
+    (hle.trans_lt (mul_lt_top ht.lt_top hg.eLpNorm_lt_top)), hle⟩
+  have h1 := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top hq' ht hg.eLpNorm_lt_top
   rw [toReal_ofReal hq0.le] at h1
   filter_upwards [ae_lt_top' ((a1.eNorm.mul a2.eNorm).lintegral_prod_right'.pow_const q)
     (hS.trans_lt (mul_lt_top (rpow_lt_top_of_nonneg hq0.le ht) h1)).ne,
@@ -4985,14 +4989,16 @@ private theorem wo_green (hm : MeasurableSet Ω) (hR : Ω ⊆ 𝔻 R) {C : ℝ} 
     exact ae_restrict_mem (measurableSet_Ioo.prod hm)
   obtain ⟨k₀, hk₀⟩ := eventually_atTop.1 (hn.eventually_lt_const zero_lt_top)
   set d : ℕ → ℝ → (ℝ^N) → ℝ := fun k t w => woT (((a (k + k₀)).dif y).hess t w)
-  have hd1 (k : ℕ) := woT.continuous.comp_aestronglyMeasurable (MemLp.aestronglyMeasurable
-    (le_add_self.trans_lt (hk₀ (k + k₀) (by omega))))
+  have hd1 (k : ℕ) := woT.continuous.comp_aestronglyMeasurable
+    (aestronglyMeasurable_of_eLpNorm_ne_top
+      (le_add_self.trans_lt (hk₀ (k + k₀) (by omega))).ne)
   have hd2 (k : ℕ) : eLpNorm (uncurry (d k)) (𝕣 p) (cylinder Ω T) ≤
       𝕣 ‖woT (N := N)‖ * Nm p Ω T ((a (k + k₀)).dif y) :=
     (eLpNorm_le_mul_eLpNorm_of_ae_le_mul (hd1 k) (.of_forall fun z => woT.le_opNorm _) _).trans
       (mul_le_mul' le_rfl le_add_self)
   have hs (k : ℕ) := wo_schur hJ hm hR wo_m hA hp
-    ((hd2 k).trans_lt (mul_lt_top ofReal_lt_top (hk₀ _ (by omega))))
+    ((memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 (zero_lt_one.trans_le hp)).ne').2
+      ((hd2 k).trans_lt (mul_lt_top ofReal_lt_top (hk₀ _ (by omega)))))
   have hl := ENNReal.Tendsto.const_mul (a := 𝕣 C * 𝕣 ‖woT (N := N)‖)
     (hn.comp (tendsto_add_atTop_nat k₀))
     (.inr (by finiteness))
@@ -6211,7 +6217,7 @@ private theorem wl_hess {F : (ℝ^N) → W} (hF : Continuous F) (hc : HasCompact
       have := hm x
       have h2 : Continuous fun y => (hk t (x - y) • (-(1 / (2 * t))) • innerSL ℝ (x - y)) := by
         fun_prop
-      exact ((ContinuousLinearMap.smulRightL ℝ (ℝ^N) W).continuous₂.comp
+      exact ((StrongDual.smulRightL ℝ (ℝ^N) W).continuous₂.comp
         (h2.prodMk hF)).aestronglyMeasurable)
     (.of_forall fun y x _ => by
       rw [ContinuousLinearMap.norm_smulRight_apply, norm_smul, norm_smul, innerSL_apply_norm,
@@ -6567,7 +6573,7 @@ private theorem wk_hardy : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ F : (ℝ^N) →
     unfold wk_I
     obtain ⟨δ, hδ, hd⟩ := Metric.uniformContinuous_iff.1 (hc.uniformContinuous_of_continuous hF) _
       (Nat.one_div_pos_of_nat (α := ℝ) (n := k))
-    have h1 : eLpNorm F (ofReal p) volume < ⊤ := hF.memLp_of_hasCompactSupport hc
+    have h1 : eLpNorm F (ofReal p) volume < ⊤ := (hF.memLp_of_hasCompactSupport hc).eLpNorm_lt_top
     rw [eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simp; linarith) (by simp),
       ENNReal.toReal_ofReal (by linarith)] at h1
     swap
@@ -6896,7 +6902,8 @@ private theorem wl_Lp (hp : 2 < p) {F : (ℝ^N) → ℝ^N} (hF : Continuous F)
     filter_upwards [ae_restrict_mem (measurableSet_Ioo.prod .univ)] with q hq
     exact (hU q.1 hq.1.1 q.2).symm
   refine MemLp.ae_eq hUU ?_
-  rw [memLp_iff, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp0) (by simp)
+  rw [memLp_iff_eLpNorm_of_ne_zero (by simpa using hp0),
+    eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by simpa using hp0) (by simp)
     hUm.aestronglyMeasurable,
     ENNReal.toReal_ofReal hp0.le, Measure.volume_eq_prod, ← Measure.prod_restrict,
     Measure.restrict_univ, lintegral_prod _ (hUm.eNorm.pow_const p).aemeasurable]
@@ -6996,7 +7003,7 @@ private theorem half_lift (hN : N = 2 ∨ N = 3) (hp : (N : ℝ) + 2 < p) {e : �
   refine ⟨wlV f, wl_smooth hf.continuous hc, wl_even he hr, fun y => ?_,
     wl_unif hf.continuous hc, ?_, ⟨max M M', fun z _ => ⟨(wl_le hM z).trans (le_max_left _ _), ?_⟩⟩,
     wl_Lp hp2 hg hs hG' (innerSL ℝ) (fun z w => ?_) fun t ht x => (wl_dt hf hc ht x).deriv,
-    wl_Lp hp2 hg hs hG' ((ContinuousLinearMap.smulRightL ℝ (ℝ^N) (ℝ^N)).comp (innerSL ℝ))
+    wl_Lp hp2 hg hs hG' ((StrongDual.smulRightL ℝ (ℝ^N) (ℝ^N)).comp (innerSL ℝ))
       (fun z w => ?_) fun t ht x => ?_⟩
   · simp [wlV, integral_mul_const, wl_mass]
   · rw [wl_grad hf hc]
@@ -9490,7 +9497,7 @@ private theorem wh_trs (g : ℝ^N) (a : ℝ) (A : (ℝ^N) →L[ℝ] ℝ^N) :
 private theorem wh_smr {X : Type*} [TopologicalSpace X] [InnerProductSpace ℝ E]
     {g : X → E} {S : Set X} (h : ContinuousOn g S) :
     ContinuousOn (fun x => (innerSL ℝ (g x)).smulRight (g x)) S :=
-  (ContinuousLinearMap.smulRightL ℝ E E).continuous₂.comp_continuousOn
+  (StrongDual.smulRightL ℝ E E).continuous₂.comp_continuousOn
     (((innerSL ℝ).continuous.comp_continuousOn h).prodMk h)
 
 private theorem wh_smn [InnerProductSpace ℝ E] {g : E} {a A C : ℝ} {H : E →L[ℝ] E}
@@ -10328,8 +10335,8 @@ private theorem wb_young (hk : AEStronglyMeasurable k) (hf : wb_T f) :
   rwa [ENNReal.ofReal_ofNat, ENNReal.ofReal_one, eLpNorm_one_eq_lintegral_eNorm hk] at h
 
 private theorem wb_W2 (hk : Integrable k) (hf : wb_T f) : MemLp (wb_W k f) 2 :=
-  (wb_young hk.1 hf).trans_lt (ENNReal.mul_lt_top hk.2
-    (hf.1.continuous.memLp_of_hasCompactSupport hf.2))
+  (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((wb_young hk.1 hf).trans_lt (ENNReal.mul_lt_top hk.2
+    (hf.1.continuous.memLp_of_hasCompactSupport hf.2).eLpNorm_lt_top))
 
 /-- the terms of the backward heat operator -/
 private noncomputable def wb_L (f : 𝕏 N → ℝ) (o : Option (Fin N)) : 𝕏 N → ℝ :=
@@ -10801,7 +10808,8 @@ private theorem wb_cz (hN : 0 < N) {p : ℝ} (hp : 2 < p) (hA : 0 ≤ A) : ∃ C
     exact h
   have H (f : 𝕏 N → ℝ) (hf : MemLp f 2) :
       ∫⁻ y, ‖wb_W K f y‖ₑ ^ 2 ≤ (A.toNNReal ^ 2 : ℝ≥0) * ∫⁻ y, ‖f y‖ₑ ^ 2 := by
-    have hm : MemLp (wb_W K f) 2 := (h2 f hf).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hf)
+    have hm : MemLp (wb_W K f) 2 := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((h2 f hf).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.eLpNorm_lt_top))
     have h3 := wb_pow hm.aestronglyMeasurable two_pos
     have h4 := wb_pow hf.aestronglyMeasurable two_pos
     simp only [ENNReal.rpow_two, ENNReal.ofReal_ofNat] at h3 h4
@@ -11232,7 +11240,7 @@ private theorem wi_even (hp' : 1 ≤ 𝔭) {τ : ℝ} {P : Set (ℝ^N)} (hP : Me
   have hRR (z) : R (R z) = z := Prod.ext rfl (wm_rfl he z.2).2.1
   set F := g₀ - (Ioo 0 τ ×ˢ P).indicator h with hF
   have hFm : AEStronglyMeasurable F volume := aestronglyMeasurable_of_eLpNorm_ne_top
-    (ne_top_of_le_ne_top hh.ne (h4.trans (min_le_left _ _)))
+    (ne_top_of_le_ne_top hh.eLpNorm_ne_top (h4.trans (min_le_left _ _)))
   have h5 : 𝔫(g₀, volume) ≤ 2 * A := by
     rw [← sub_add_cancel g₀ ((Ioo 0 τ ×ˢ P).indicator h), two_mul]
     refine (eLpNorm_add_le hp').trans (add_le_add (h4.trans (min_le_left _ _)) ?_)
@@ -11389,7 +11397,8 @@ private theorem wi_S.rhs (S : wi_S p c b M C) {h : 𝔉}
     exact h3 x hx y hy) (by rw [h6]; exact hh.aestronglyMeasurable)
   rw [h6] at h7
   have h8 : MemLp (fun z : ℝ × ℝ^N => h (z.1, invFunOn c.Ψ 𝔘 z.2)) 𝔭
-      (𝔠 (c.Ψ '' 𝔘) τ) := h7.2.trans_lt (ENNReal.mul_lt_top (wi_k_top N p _).lt_top hh)
+      (𝔠 (c.Ψ '' 𝔘) τ) := (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le S.p1).ne').2
+    (h7.2.trans_lt (ENNReal.mul_lt_top (wi_k_top N p _).lt_top hh.eLpNorm_lt_top))
   obtain ⟨g, hg, hg1, hg2⟩ := wi_even S.p1 hP hPb c.he (by
     rintro _ ⟨x, hx, rfl⟩
     exact c.pos x hx) h8 (ε := 4⁻¹ * (k₁ * k₂)⁻¹) (by
@@ -11459,7 +11468,8 @@ private theorem wi_S.iter (S : wi_S p c b M C) (hτ : 0 < τ) (hτ1 : τ ≤ 1) 
       ring
     rw [h4] at h3
     exact ⟨⟨fun z => u.1 z + 1 * g z, u.2.1.add hg 1,
-      h3.trans_lt (ENNReal.mul_lt_top (by simp) u.2.2)⟩, by simpa using h2, h3⟩
+      (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le S.p1).ne').2
+        (h3.trans_lt (ENNReal.mul_lt_top (by simp) u.property.2.eLpNorm_lt_top))⟩, by simpa using h2, h3⟩
   choose F hF1 hF2 using h1
   let u₀ : Z := ⟨fun _ => 0, wi_T.zero τ c.e, by simpa [wi_q_zero] using hf⟩
   have h2 (k : ℕ) : 𝔫(fun z => f z - wi_q c b (F^[k] u₀).1 z, 𝔠 𝔘 τ) ≤
@@ -11780,7 +11790,7 @@ private theorem patch_solve (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain Ω ρ) (hp 
   have ha (k) : E10 p Ω ρ τ (a k) := S.e10 hτ (hG k)
   have hpow : Tendsto (fun k : ℕ => (2⁻¹ : ℝ≥0∞) ^ k * A) atTop (𝓝 0) := by
     simpa using ENNReal.Tendsto.mul_const (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one
-      (by simp : (2⁻¹ : ℝ≥0∞) < 1)) (Or.inr hf.ne)
+      (by simp : (2⁻¹ : ℝ≥0∞) < 1)) (Or.inr hf.eLpNorm_ne_top)
   have hdif (k l) : Nm p Ω τ ((a k).dif (a l)) ≤ B * 𝔫(fun z => G k z - G l z, volume) := by
     have h4 (k) := (hp_smooth hN0 (hG k).sm (hG k).cs).1
     have h5 := (h1 τ hτ hτ1 _ ((hG k).add (hG l) (-1))).1
@@ -11824,7 +11834,7 @@ private theorem patch_solve (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain Ω ρ) (hp 
     have hm : AEStronglyMeasurable Q (𝔠 (Ω ∩ Metric.ball x₀ c.r) τ) :=
       aestronglyMeasurable_of_eLpNorm_ne_top
       (ne_top_of_le_ne_top (by
-        have := ((hGn k).trans_lt (ENNReal.mul_lt_top hKt.lt_top hf)).ne
+        have := ((hGn k).trans_lt (ENNReal.mul_lt_top hKt.lt_top hf.eLpNorm_lt_top)).ne
         finiteness) h5)
     rw [wi_ind Metric.isOpen_ball.measurableSet (B := Metric.ball x₀ c.r) fun z hz => by
       have h4 : f z.1 z.2 = 0 := hf0 _ _ fun h => hz (Metric.ball_subset_ball
@@ -11871,9 +11881,10 @@ private theorem patch_solve (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain Ω ρ) (hp 
     rw [Nm, Nm]
     ring
   rw [ENNReal.coe_mul, ENNReal.coe_toNNReal hKt]
-  refine ⟨y, fun t x => wi_L b y (t, x) - f t x, hy, hR.trans_lt ?_, .of_forall fun z => ?_,
-    mul_assoc _ _ A ▸ hNm, hR.trans (le_of_eq (by ring))⟩
-  · have := hf.ne
+  refine ⟨y, fun t x => wi_L b y (t, x) - f t x, hy,
+    (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp').ne').2 (hR.trans_lt ?_),
+    .of_forall fun z => ?_, mul_assoc _ _ A ▸ hNm, hR.trans (le_of_eq (by ring))⟩
+  · have := hf.eLpNorm_ne_top
     finiteness
   · simp only [wi_L]
     ring
@@ -12112,7 +12123,7 @@ private theorem lin_solve (hN : N = 2 ∨ N = 3) (hΩ : IsC2Domain Ω ρ) (hp : 
   have hlim (c : ℝ≥0∞) (hc : c ≠ ⊤) : Tendsto (fun n : ℕ => c * nr (S n).1.2) atTop (𝓝 0) := by
     have h := ENNReal.Tendsto.const_mul (a := c * nr g)
       (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (r := 2⁻¹) (by simp))
-      (Or.inr (ENNReal.mul_ne_top hc hg.ne))
+      (Or.inr (ENNReal.mul_ne_top hc hg.eLpNorm_ne_top))
     rw [mul_zero] at h
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => zero_le)
       fun n => (mul_le_mul_right (hE n) c).trans_eq (by ring)
@@ -12920,7 +12931,8 @@ private theorem loc_fix (M : Model N) (ρΩ : (ℝ^N) → ℝ) (hS : Std M ρΩ)
     ⟨?_, ?_, fun z hz => ?_⟩ fun a b d ha ha' hb hb' hd0 hD => ?_).elim
     fun a ⟨ha, ha', f1, f2, f3⟩ => ?_
   · have ha : G a := ⟨ha, ha'⟩
-    exact ⟨memLp_iff.2 ((bF ha hη.le ha'.2.2).trans_lt ENNReal.ofReal_lt_top),
+    exact ⟨(memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hP).ne').2
+        ((bF ha hη.le ha'.2.2).trans_lt ENNReal.ofReal_lt_top),
       (hH₂.mono_measure hle).sub (.of_bound (E' ha).1.1 L₂ (E' ha).1.2), hIc _ _ (E ha).2.1.1⟩
   · simp only [c, sub_zero]
     exact (bF hcG le_rfl fun z _ => by simp [X, c]).trans
@@ -13387,8 +13399,8 @@ private theorem wv_srt {X E : Type*} [TopologicalSpace X] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E]
     {s : Set X} {g G : X → E} (hg : ContinuousOn g s) (hG : ContinuousOn G s) :
     ContinuousOn (fun x => (innerSL ℝ (g x)).smulRight (G x)) s := by
-  have h : ContinuousOn (fun x => ContinuousLinearMap.smulRightL ℝ E E (innerSL ℝ (g x)) (G x)) s :=
-    ((ContinuousLinearMap.smulRightL ℝ E E).continuous.comp_continuousOn
+  have h : ContinuousOn (fun x => StrongDual.smulRightL ℝ E E (innerSL ℝ (g x)) (G x)) s :=
+    ((StrongDual.smulRightL ℝ E E).continuous.comp_continuousOn
       ((innerSL ℝ).continuous.comp_continuousOn hg)).clm_apply hG
   exact h
 
@@ -13479,7 +13491,7 @@ private theorem wv_green (hΩ : IsC2Domain Ω ρ) (hp1 : 1 ≤ p) {T a b : ℝ} 
   have ihy : IntegrableOn (uncurry y.hess) (Ioo a b ×ˢ Ω) := by
     obtain ⟨k, hk⟩ := (hL.eventually (gt_mem_nhds one_pos)).exists
     have := (memLp_one_iff_integrable.2 (ihk k)).sub (g := uncurry (A k).hess - uncurry y.hess)
-      (hk.trans ENNReal.one_lt_top)
+      ((memLp_iff_eLpNorm_of_ne_zero one_ne_zero).2 (hk.trans ENNReal.one_lt_top))
     simpa [IntegrableOn] using memLp_one_iff_integrable.1 this
   obtain ⟨L, hL1, -⟩ := wf_tr (N := N)
   have i0 : ∀ {G : wvS → ℝ^N}, ContinuousOn G (Icc 0 T ×ˢ closure Ω) →
@@ -13748,7 +13760,8 @@ private theorem wv_dual (hΩ : IsC2Domain Ω ρ) (hp1 : 1 ≤ p) (hT : 0 < T) (P
     {f' : ℝ → (ℝ^N) → ℝ} (hf : ∀ t < T, f' t = f t) : timeDerivDualNorm Ω T f' < ⊤ := by
   refine lt_of_le_of_lt (iSup₂_le fun ψ hψ => ENNReal.div_le_of_le_mul (a := ENNReal.ofReal _)
     (c := testNormL2H1 Ω T ψ) (b := eLpNorm (uncurry y.grad) 2 (cylinder Ω T) +
-      eLpNorm (uncurry S) 2 (cylinder Ω T)) ?_) (ENNReal.add_lt_top.2 ⟨mG, mS⟩)
+      eLpNorm (uncurry S) 2 (cylinder Ω T)) ?_)
+        (ENNReal.add_lt_top.2 ⟨mG.eLpNorm_lt_top, mS.eLpNorm_lt_top⟩)
   obtain ⟨h1, h2, h3⟩ := hψ
   obtain ⟨i0, i1⟩ := wv_test hΩ hp1 hT P h1 h2 h3
   have cd := h1.continuous_fderiv (by simp)
@@ -14336,7 +14349,8 @@ private theorem wv_k (hN : 0 < N) (hΩ : IsC2Domain Ω ρ) {G : ℝ → (ℝ^N) 
   have key : ∀ {X : Type} [NormedAddCommGroup X] {F : wvS → X},
       AEStronglyMeasurable F (cylinder Ω T) →
       (MemLp F 2 (cylinder Ω T) ↔ ∫⁻ z, ‖F z‖ₑ ^ 2 ∂cylinder Ω T < ⊤) := fun {X _ F} hF => by
-    rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hF,
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+      eLpNorm_eq_lintegral_rpow_eNorm_toReal two_ne_zero ENNReal.ofNat_ne_top hF,
       ENNReal.rpow_lt_top_iff_of_pos (by simp)]
     simp
   rw [key mf]
@@ -14452,7 +14466,7 @@ private theorem wv_top {α : Type*} [MeasurableSpace α] {μ : Measure α} {F : 
     ∃ U : ℝ, 0 ≤ U ∧ ∀ᵐ z ∂μ, |F z| ≤ U := by
   refine ⟨(eLpNorm F ⊤ μ).toReal, ENNReal.toReal_nonneg, ?_⟩
   filter_upwards [ae_le_eLpNormEssSup (f := F) (μ := μ)] with z hz
-  have h1 := ENNReal.toReal_mono hF.ne (hz.trans eLpNormEssSup_le_eLpNorm_top)
+  have h1 := ENNReal.toReal_mono hF.eLpNorm_ne_top (hz.trans eLpNormEssSup_le_eLpNorm_top)
   simpa using h1
 
 private theorem wv_kb {A B Ca a c₁ c₂ c₃ c₄ φ F F' σ e : ℝ} (hA : 0 < A) (hB : 0 < B) (hc₂ : 0 < c₂)
@@ -15210,14 +15224,16 @@ private noncomputable def wyF (b : (ℝ^N) → ℝ) (y : Fd N) (t : ℝ) (x : �
 
 private theorem wy_F (hb : ContinuousOn b (closure Ω)) (h : Nm p Ω T y ≠ ⊤) :
     nQ (wyF b y) Ω T ≠ ⊤ :=
+  have := cyl_fin hΩ T
   have h := ENNReal.add_ne_top.1 h
-  (MemLp.sub h.1.lt_top ((wz_cyl hΩ le_rfl (hb.comp continuousOn_snd fun _ hz => hz.2) ⊤).mul
-    (wt_tr h.2.lt_top))).ne
+  (MemLp.sub (memLp_iff_eLpNorm_of_isFiniteMeasure.2 h.1.lt_top)
+    ((wz_cyl hΩ le_rfl (hb.comp continuousOn_snd fun _ hz => hz.2) ⊤).mul
+      (wt_tr (memLp_iff_eLpNorm_of_isFiniteMeasure.2 h.2.lt_top)))).eLpNorm_ne_top
 
 private theorem wy_nm (hp1 : 1 < p) (hT : 0 < T) (h : E1 p Ω ρ T y) :
     Nm p Ω T y ≠ ⊤ :=
   have h := (h.props hΩ hp1 hT).2.2.2.2
-  ENNReal.add_ne_top.2 ⟨h.1.ne, h.2.1.ne⟩
+  ENNReal.add_ne_top.2 ⟨h.1.eLpNorm_ne_top, h.2.1.eLpNorm_ne_top⟩
 
 private theorem wy_uniq (hp2 : 2 < p) (hS : 0 < S) {Y : Fd N}
     (hb0 : ∀ x ∈ closure Ω, 0 < b x) (hw : E1 p Ω ρ S w)
@@ -15285,14 +15301,17 @@ private theorem wy_close (hN : N = 2 ∨ N = 3) (hp : (N : ℝ) + 2 < p)
   set K : ℝ≥0∞ := δ * nQ R.hess Ω η + C₂ * nQ R.grad Ω η + C₁ +
     nQ (wyF b R) Ω η with hK
   have hKt : K ≠ ⊤ := by
-    have h1 := (wz_cyl hΩ le_rfl (hR.props hΩ hp1 hη).2.1 pp).ne
+    have h1 := (wz_cyl hΩ le_rfl (hR.props hΩ hp1 hη).2.1 pp).eLpNorm_ne_top
     have h2 := wy_nm hΩ hp1 hη hR
     have h3 := wy_F hΩ hb h2
     have h4 := (ENNReal.add_ne_top.1 h2).2
     finiteness
+  have hmem {S : ℝ} (h : Nm p Ω S w ≠ ⊤) : MemLp (uncurry (wyF b w)) pp (cylinder Ω S) :=
+    (memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 (zero_lt_one.trans hp1)).ne').2
+      (wy_F hΩ hb h).lt_top
   have hbd : ∀ S ∈ Ioo 0 η, Nm p Ω S w ≤ 2 * (C * K) := fun S hS => by
     have hX := wy_nm hΩ hp1 hS.1 (hw S hS)
-    obtain ⟨Y, hY, hYe, hYn⟩ := HL S hS.1 (hS.2.le.trans hητ) _ (wy_F hΩ hb hX).lt_top
+    obtain ⟨Y, hY, hYe, hYn⟩ := HL S hS.1 (hS.2.le.trans hητ) _ (hmem hX)
     obtain ⟨e1, e2, e3⟩ := wy_uniq hΩ hp2 hS.1 hb0 (hw S hS) hw0 hY hYe
     have hS1 : S ≤ 1 := hS.2.le.trans (hητ.trans hτ1)
     have hNm : Nm p Ω S w = Nm p Ω S Y :=
@@ -15333,7 +15352,7 @@ private theorem wy_close (hN : N = 2 ∨ N = 3) (hp : (N : ℝ) + 2 < p)
   have hwn : Nm p Ω η w ≠ ⊤ := ENNReal.add_ne_top.2
     ⟨wy_sup hη (by linarith) hfin fun S hS => le_self_add.trans (hbd S hS),
       wy_sup hη (by linarith) hfin fun S hS => le_add_self.trans (hbd S hS)⟩
-  obtain ⟨Y, hY, hYe, -⟩ := HL η hη hητ _ (wy_F hΩ hb hwn).lt_top
+  obtain ⟨Y, hY, hYe, -⟩ := HL η hη hητ _ (hmem hwn)
   have hu := fun S (hS : S ∈ Ioo 0 η) => wy_uniq hΩ hp2 hS.1 hb0 (hw S hS) hw0
     ((E1.ops hΩ hp1.le hη (z := y)).2.2.2.2.1 hY S hS.1 hS.2.le) (ae_mono (cyl_mono Ω hS.2.le) hYe)
   have hY' : E10 p Ω ρ η (Fd.glue η w (Y.shift η)) := by
@@ -15547,15 +15566,18 @@ private theorem sl_close (M : Model N) (ρΩ : (ℝ^N) → ℝ) (hS : Std M ρΩ
     obtain ⟨η₁, hη₁, hη⟩ := Metric.uniformContinuousOn_iff_le.1
       ((wy_cpt hΩ T).uniformContinuousOn_of_continuous hwc) (δ / (N + 1)) (by positivity)
     refine H T m _ (‖M.B‖ₑ * ENNReal.ofReal C) η₁ (ENNReal.add_ne_top.2
-      ⟨ENNReal.mul_ne_top hWs.ne hV, ENNReal.mul_ne_top (by finiteness : ‖M.B‖ₑ ≠ ⊤)
-        (ENNReal.mul_ne_top (ENNReal.ofReal_ne_top (r := C)) (ENNReal.mul_ne_top hsr.ne hV))⟩)
+      ⟨ENNReal.mul_ne_top hWs.eLpNorm_ne_top hV, ENNReal.mul_ne_top (by finiteness : ‖M.B‖ₑ ≠ ⊤)
+        (ENNReal.mul_ne_top (ENNReal.ofReal_ne_top (r := C))
+          (ENNReal.mul_ne_top hsr.eLpNorm_ne_top hV))⟩)
       (by finiteness) hT hη₁ (fun t ht => (h t ht).em) fun a S ha haη hS0 haS => ?_
     have hT' : a + S ∈ Ioo 0 T := ⟨by linarith, haS⟩
     obtain ⟨-, c2, -, -, -, c6, -⟩ := ((E1.ops hΩ hp1.le hT'.1 (z := m)).2.2.2.2.2.1
       (h _ hT').em a S ha hS0 le_rfl).props hΩ hp1 hS0
     set g := fun t => src M u φ m s (a + t)
     have g3 : nQ g M.Ω S ≤ _ := wy_sb ha haS.le hsr
-    obtain ⟨-, y2⟩ := hK.yJ p S g hp1.le (g3.trans_lt (ENNReal.mul_lt_top hsr hV.lt_top))
+    obtain ⟨-, y2⟩ := hK.yJ p S g hp1.le
+      ((memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 (zero_lt_one.trans hp1)).ne').2
+        (g3.trans_lt (ENNReal.mul_lt_top hsr.eLpNorm_lt_top hV.lt_top)))
     obtain ⟨-, y4⟩ := hK.yj p S _ hp1.le (wz_cyl hΩ le_rfl c2 _)
     have hz' : ∀ z ∈ Ioo 0 S ×ˢ M.Ω, (a + z.1, z.2) ∈ Icc 0 T ×ˢ closure M.Ω := fun z hz =>
       ⟨⟨by linarith [hz.1.1], by linarith [hz.1.2]⟩, subset_closure hz.2⟩
@@ -15596,7 +15618,7 @@ private theorem sl_close (M : Model N) (ρΩ : (ℝ^N) → ℝ) (hS : Std M ρΩ
       hB34 := ⟨hS.hB34.1, contDiff_const⟩} hv hTM hφm hm hs).neg
     obtain ⟨δ, -, H⟩ := wy_close hΩ hS.hN hp (continuousOn_const (c := (1 : ℝ)))
       fun _ _ => one_pos
-    refine H T s _ 0 1 (ENNReal.mul_ne_top hsr.ne hV) ENNReal.zero_ne_top hT one_pos
+    refine H T s _ 0 1 (ENNReal.mul_ne_top hsr.eLpNorm_ne_top hV) ENNReal.zero_ne_top hT one_pos
       (fun t ht => (h t ht).es) fun a S ha _ hS0 haS =>
         le_add_left ((eLpNorm_congr_ae ?_).le.trans (wy_sb ha haS.le hsr))
     filter_upwards [(wy_shift M.Ω ha le_rfl).ae (h (a + S) ⟨by linarith, haS⟩).eqσ] with z h1

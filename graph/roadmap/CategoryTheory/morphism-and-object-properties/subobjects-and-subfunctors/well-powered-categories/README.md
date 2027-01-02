@@ -12,5 +12,5 @@ Only subobjects of one target at a time are counted, and isomorphic representati
 
 ## In Mathlib
 
-- [A strict cardinal bound on the subobjects of the target of a mono also bounds those of its source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subobject/HasCardinalLT.lean#L26 "CategoryTheory.Subobject.hasCardinalLT_of_mono")
-- [Identify subobjects of a type with subsets of its underlying set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subobject/Types.lean#L64 "Types.subobjectEquivSet")
+- [A strict cardinal bound on the subobjects of the target of a mono also bounds those of its source](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subobject/HasCardinalLT.lean#L29 "CategoryTheory.Subobject.hasCardinalLT_of_mono")
+- [Identify subobjects of a type with subsets of its underlying set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subobject/Types.lean#L68 "Types.subobjectEquivSet")

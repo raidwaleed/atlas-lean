@@ -7,6 +7,7 @@ Mathematics Subject Classification (MSC2020): 53D17.
 ## Depends on
 
 - [Poisson manifolds and Hamiltonian vector fields](../../../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/poisson-manifold-and-hamiltonian-vector-fields.md)
+- [Poisson bivector of a Poisson manifold](../../../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/poisson-bivector.md)
 - [Weinstein splitting and symplectic foliation of Poisson manifolds](../../../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/symplectic-foliation-and-casimir-invariance.md)
 
 ## Proof depends on

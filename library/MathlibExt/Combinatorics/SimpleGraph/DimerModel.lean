@@ -169,7 +169,7 @@ theorem dimerConfigurations_edgeSet :
       exact Sym2.congr_right.1 (heu s(v, w') ⟨h.1, Sym2.mem_mk_left v w'⟩)
     · ext e
       induction e using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         rw [Subgraph.mem_edgeSet, toSubgraph_adj, fromEdgeSet_adj]
         exact ⟨fun h => h.1, fun h => ⟨h, G.ne_of_adj ((mem_edgeSet G).1 (hs h))⟩⟩
 

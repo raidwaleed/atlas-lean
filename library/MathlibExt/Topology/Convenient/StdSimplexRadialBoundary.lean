@@ -104,58 +104,23 @@ theorem radDenom_nonneg (x : Convexity.StdSimplex ℝ (Fin (n + 1))) :
 /-- On the complement of the barycenter the denominator is positive. -/
 theorem radDenom_pos_of_ne_bary (x : Convexity.StdSimplex ℝ (Fin (n + 1)))
     (hx : x ≠ Convexity.StdSimplex.barycenter) : 0 < radDenom n x := by
-  have h_nonneg := radDenom_nonneg n x
-  rcases lt_or_eq_of_le h_nonneg with hpos | heq
-  · exact hpos
-  · exfalso
-    apply hx
-    have h_zero : radDenom n x = 0 := heq.symm
-    have hc_pos : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) :=
-      Nat.cast_pos.mpr (Nat.succ_pos n)
-    have hc_ne : ((n + 1 : ℕ) : ℝ) ≠ 0 := ne_of_gt hc_pos
-    have hcm : ((n + 1 : ℕ) : ℝ) * radMin n x = 1 := by
-      unfold radDenom at h_zero
-      linarith
-    have hm_eq : radMin n x = 1 / ((n + 1 : ℕ) : ℝ) := by
-      rw [eq_div_iff hc_ne, mul_comm]
-      exact hcm
-    have h_cast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by
-      push_cast
-      ring
-    have h_all : ∀ i, x.weights i = radMin n x := by
-      intro i
-      apply le_antisymm
-      · have h_erase_card : (Finset.univ.erase i).card = n := by
-          rw [Finset.card_erase_of_mem (Finset.mem_univ i),
-            Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel]
-        have h_le_erase :
-            ∀ j ∈ Finset.univ.erase i, radMin n x ≤ x.weights j :=
-          fun j _ => radMin_le n x j
-        have h_sum_erase := Finset.card_nsmul_le_sum
-          (Finset.univ.erase i) (fun j => x.weights j) (radMin n x) h_le_erase
-        rw [h_erase_card, nsmul_eq_mul] at h_sum_erase
-        have h_split := Finset.univ.add_sum_erase (fun j => x.weights j)
-          (Finset.mem_univ i)
-        have h_sum_one : ∑ j, x.weights j = 1 := x.total_of_fintype
-        rw [h_cast] at hcm
-        linarith
-      · exact radMin_le n x i
-    have h_min_inv : radMin n x = (((n + 1 : ℕ) : ℝ))⁻¹ := by
-      rw [hm_eq, one_div]
-    have h_bary : ∀ i,
-        (Convexity.StdSimplex.barycenter : Convexity.StdSimplex ℝ (Fin (n + 1))).weights i =
-          radMin n x := by
-      intro i
-      rw [Convexity.StdSimplex.weights_barycenter_apply, Fintype.card_fin]
-      exact h_min_inv.symm
-    apply Convexity.StdSimplex.ext
-    ext i
-    have h1 : x.weights i = radMin n x := h_all i
-    have h2 : (Convexity.StdSimplex.barycenter :
-      Convexity.StdSimplex ℝ (Fin (n + 1))).weights i = radMin n x := h_bary i
-    change x.weights i = (Convexity.StdSimplex.barycenter :
-      Convexity.StdSimplex ℝ (Fin (n + 1))).weights i
-    rw [h1, h2]
+  apply lt_of_not_ge
+  intro h
+  apply hx
+  have hzero := le_antisymm h (radDenom_nonneg n x)
+  have hmin : ((n + 1 : ℕ) : ℝ) * radMin n x = 1 := by
+    unfold radDenom at hzero
+    linarith only [hzero]
+  have hle : ∀ i ∈ Finset.univ, radMin n x ≤ x.weights i := fun i _ => radMin_le n x i
+  have hsum : ∑ _i : Fin (n + 1), radMin n x = ∑ i, x.weights i := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, hmin,
+      x.total_of_fintype]
+  have hall := (Finset.sum_eq_sum_iff_of_le hle).mp hsum
+  apply Convexity.StdSimplex.ext
+  ext i
+  rw [← hall i (Finset.mem_univ i), Convexity.StdSimplex.weights_barycenter_apply,
+    Fintype.card_fin]
+  exact eq_inv_of_mul_eq_one_right hmin
 
 /-- Radial coordinate before packaging as a simplex point. -/
 noncomputable def radialCoord (x : Convexity.StdSimplex ℝ (Fin (n + 1)))
@@ -348,49 +313,18 @@ theorem homotopy_ne_bary (t : I) (x : Convexity.StdSimplex ℝ (Fin (n + 1)))
     homotopyPoint n t x hx ≠ Convexity.StdSimplex.barycenter := by
   intro h_eq
   obtain ⟨j, hj⟩ := exists_radMin_eq n x
-  have h_pos := radDenom_pos_of_ne_bary n x hx
-  have hr_j : radialCoord n x j = 0 := by
-    unfold radialCoord
-    have h0 : x.weights j - radMin n x = 0 := sub_eq_zero.mpr hj.symm
-    rw [h0, zero_div]
-  have hHj : homotopyCoord n t x j = (1 - (t : ℝ)) * radMin n x := by
-    unfold homotopyCoord
-    rw [hj.symm, hr_j, mul_zero, add_zero]
-  have h_eq_j : (1 - (t : ℝ)) * radMin n x = ((((n + 1 : ℕ)) : ℝ))⁻¹ := by
-    have h0 := congrArg (fun y : Convexity.StdSimplex ℝ (Fin (n + 1)) => y.weights j) h_eq
-    have h_show : (homotopyPoint n t x hx).weights j = homotopyCoord n t x j :=
-      homotopyPoint_weights n t x hx j
-    rw [h_show, hHj, Convexity.StdSimplex.weights_barycenter_apply,
-      Fintype.card_fin] at h0
-    exact h0
-  have hc_pos : (0 : ℝ) < ((((n + 1 : ℕ)) : ℝ)) := Nat.cast_pos.mpr (Nat.succ_pos n)
-  have h1 : ((((n + 1 : ℕ)) : ℝ)) * ((1 - (t : ℝ)) * radMin n x) = 1 := by
-    rw [h_eq_j, mul_inv_cancel₀ (ne_of_gt hc_pos)]
-  have h_ring : (1 - (t : ℝ)) * ((((n + 1 : ℕ)) : ℝ) * radMin n x) =
-      ((((n + 1 : ℕ)) : ℝ)) * ((1 - (t : ℝ)) * radMin n x) := by ring
-  have h_prod : (1 - (t : ℝ)) * ((((n + 1 : ℕ)) : ℝ) * radMin n x) = 1 :=
-    h_ring.trans h1
-  have hB_nonneg : (0 : ℝ) ≤ ((((n + 1 : ℕ)) : ℝ)) * radMin n x :=
-    mul_nonneg (le_of_lt hc_pos) (radMin_nonneg n x)
-  have hB_le_one : ((((n + 1 : ℕ)) : ℝ)) * radMin n x ≤ 1 := by
-    have h_nn := radDenom_nonneg n x
-    unfold radDenom at h_nn
-    linarith
-  have hB_ge_one : (1 : ℝ) ≤ ((((n + 1 : ℕ)) : ℝ)) * radMin n x := by
-    have ht0 : (0 : ℝ) ≤ (t : ℝ) := t.2.1
-    have h_mul : (0 : ℝ) ≤ (t : ℝ) * (((((n + 1 : ℕ)) : ℝ)) * radMin n x) :=
-      mul_nonneg ht0 hB_nonneg
-    have h_expand : (t : ℝ) * (((((n + 1 : ℕ)) : ℝ)) * radMin n x) =
-        ((((n + 1 : ℕ)) : ℝ)) * radMin n x -
-          (1 - (t : ℝ)) * (((((n + 1 : ℕ)) : ℝ)) * radMin n x) := by ring
-    rw [h_expand, h_prod] at h_mul
-    linarith
-  have hB_eq : ((((n + 1 : ℕ)) : ℝ)) * radMin n x = 1 :=
-    le_antisymm hB_le_one hB_ge_one
-  have h_denom_zero : radDenom n x = 0 := by
-    unfold radDenom
-    linarith
-  linarith
+  have h_eq_j := congrArg (fun y : Convexity.StdSimplex ℝ (Fin (n + 1)) => y.weights j) h_eq
+  rw [homotopyPoint_weights, homotopyCoord, radialCoord, ← hj, sub_self, zero_div,
+    mul_zero, add_zero, Convexity.StdSimplex.weights_barycenter_apply, Fintype.card_fin] at h_eq_j
+  have hle : (1 - (t : ℝ)) * radMin n x ≤ radMin n x :=
+    mul_le_of_le_one_left (radMin_nonneg n x) (sub_le_self _ t.2.1)
+  have hc : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.succ_pos n)
+  rw [h_eq_j, inv_le_iff_one_le_mul₀' hc] at hle
+  apply (radDenom_pos_of_ne_bary n x hx).ne'
+  refine le_antisymm ?_ (radDenom_nonneg n x)
+  unfold radDenom
+  linarith only [hle]
+
 /-- Continuity of the unbundled straight-line homotopy function into the simplex. -/
 theorem continuous_homotopyFun :
     Continuous (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
@@ -400,46 +334,15 @@ theorem continuous_homotopyFun :
   rw [hEmb.continuous_iff]
   apply continuous_pi
   intro i
-  have h_eq : (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
-      x ≠ Convexity.StdSimplex.barycenter} =>
-      (homotopyPoint n p.1 p.2.val p.2.property).weights i) =
-      (fun p => homotopyCoord n p.1 p.2.val i) := by
-    funext p
-    exact homotopyPoint_weights n p.1 p.2.val p.2.property i
-  simp only [Function.comp_apply]
-  rw [h_eq]
-  have h_t :
-      Continuous (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
-        x ≠ Convexity.StdSimplex.barycenter} =>
-      (p.1 : ℝ)) :=
+  simp only [Function.comp_apply, homotopyPoint_weights, homotopyCoord]
+  have ht : Continuous (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
+      x ≠ Convexity.StdSimplex.barycenter} => (p.1 : ℝ)) :=
     continuous_subtype_val.comp continuous_fst
-  have h_xi :
-      Continuous (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
-        x ≠ Convexity.StdSimplex.barycenter} =>
-      (p.2.val : Convexity.StdSimplex ℝ (Fin (n + 1))).weights i) :=
-    ((Convexity.StdSimplex.continuous_weights_apply (R := ℝ) i).comp
-      continuous_subtype_val).comp continuous_snd
-  have h_ri :
-      Continuous (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
-        x ≠ Convexity.StdSimplex.barycenter} =>
-      radialCoord n p.2.val i) := by
-    have h_coord_eq : (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
-        x ≠ Convexity.StdSimplex.barycenter} =>
-        radialCoord n p.2.val i) =
-        (fun p => ((radialMap n p.2).weights i)) := by
-      funext p
-      exact (radialMap_weights n p.2 i).symm
-    rw [h_coord_eq]
-    exact ((Convexity.StdSimplex.continuous_weights_apply (R := ℝ) i).comp
-      (continuous_radialMap n)).comp continuous_snd
-  have h_coord :
-      Continuous (fun p : I × {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //
-        x ≠ Convexity.StdSimplex.barycenter} =>
-      homotopyCoord n p.1 p.2.val i) := by
-    unfold homotopyCoord
-    exact Continuous.add (Continuous.mul (Continuous.sub continuous_const h_t) h_xi)
-      (Continuous.mul h_t h_ri)
-  exact h_coord
+  have hw := Convexity.StdSimplex.continuous_weights_apply (R := ℝ) i
+  have hr := hw.comp (continuous_radialMap n)
+  simp only [Function.comp_def, radialMap_weights] at hr
+  exact ((continuous_const.sub ht).mul ((hw.comp continuous_subtype_val).comp continuous_snd)).add
+    (ht.mul (hr.comp continuous_snd))
 
 /-- The radial image avoids the barycenter. -/
 theorem radialMap_ne_bary (q : {x : Convexity.StdSimplex ℝ (Fin (n + 1)) //

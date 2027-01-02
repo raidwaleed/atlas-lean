@@ -44,6 +44,7 @@ example :
   have hB3 : bernoulli 3 = 0 := bernoulli_eq_zero_of_odd (by decide) (by decide)
   have hB4 : bernoulli 4 = -1 / 30 := by
     rw [bernoulli_eq_bernoulli'_of_ne_one (by decide), bernoulli'_four]
+    grind
   simp only [hB3, hB4] at h
   norm_num [Nat.factorial] at h ⊢
   linarith

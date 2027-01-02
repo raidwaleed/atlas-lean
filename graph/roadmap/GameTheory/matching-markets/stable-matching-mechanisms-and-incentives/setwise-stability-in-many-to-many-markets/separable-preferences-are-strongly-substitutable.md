@@ -16,4 +16,4 @@ None beyond the statement prerequisites.
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.3, the discussion of separability. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.3, the discussion of separability.

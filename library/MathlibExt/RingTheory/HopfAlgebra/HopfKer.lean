@@ -187,9 +187,9 @@ theorem map_antipode (π : A →ₐc[R] B) (a : A) : π (antipode R a) = antipod
     refine WithConv.ext (LinearMap.ext fun x => ?_)
     rw [(ℛ R x).convMul_apply, LinearMap.convOne_def]
     simp only [g, h, LinearMap.comp_apply]
-    have := sum_mul_antipode_eq_algebraMap_counit ((ℛ R x).induced π)
+    have := sum_mul_antipode_eq_algebraMap_counit ((ℛ R x).induced (CoalgHom.ofClass π))
     simp only [Coalgebra.Repr.induced_index, Coalgebra.Repr.induced_left,
-      Coalgebra.Repr.induced_right, Function.comp_apply] at this
+      Coalgebra.Repr.induced_right, Function.comp_apply, CoalgHom.coe_ofClass] at this
     have e : ∀ i, (π : A →ₐc[R] B).toLinearMap ((ℛ R x).left i) * antipode R ((π : A →ₐc[R]
       B).toLinearMap ((ℛ R x).right i))
         = π ((ℛ R x).left i) * antipode R (π ((ℛ R x).right i)) := fun i => rfl
@@ -214,7 +214,7 @@ theorem coaction_eq_map (a : A) :
   rw [coaction_apply]
   induction Coalgebra.comul (R := R) a using TensorProduct.inductionOn with
   | add x y hx hy => simp only [map_add, hx, hy]
-  | tmul x y => simp [Algebra.TensorProduct.map_tmul]; rfl
+  | tmul x y => simp [Algebra.TensorProduct.map_tmul]
 
 theorem coaction_repr {a : A} {ι : Type*} (𝓡 : Coalgebra.Repr R a ι) :
     coaction π a = ∑ i ∈ 𝓡.index, 𝓡.left i ⊗ₜ[R] π (𝓡.right i) := by
@@ -311,7 +311,8 @@ theorem rTensor_coaction_comul [Coalgebra.IsCocomm R A] (a : A) :
   have hΨ : ∀ x y z : A, Ψ (x ⊗ₜ[R] (y ⊗ₜ[R] z)) = (x ⊗ₜ[R] π y) ⊗ₜ[R] z := by
     intro x y z
     simp only [Ψ, LinearMap.comp_apply, LinearMap.lTensor_tmul, TensorProduct.map_tmul,
-      LinearMap.id_apply, LinearEquiv.coe_coe, TensorProduct.assoc_symm_tmul, toLinearMap_apply']
+      LinearMap.id_apply, LinearEquiv.coe_toLinearMap, TensorProduct.assoc_symm_tmul,
+      toLinearMap_apply']
   have key := congr(Ψ $(sum_tmul_tmul_eq 𝓡 a₁ a₂))
   simp only [map_sum, hΨ] at key
   have lhs : (coaction π).toLinearMap.rTensor A (Coalgebra.comul (R := R) a)
@@ -334,7 +335,7 @@ theorem rTensor_coaction_comul [Coalgebra.IsCocomm R A] (a : A) :
     simp only [map_sum, TensorProduct.tmul_sum, TensorProduct.map_tmul, LinearMap.id_apply,
       toLinearMap_apply']
     refine Finset.sum_congr rfl fun k _ => ?_
-    rw [LinearEquiv.coe_coe, TensorProduct.assoc_symm_tmul]
+    rw [LinearEquiv.coe_toLinearMap, TensorProduct.assoc_symm_tmul]
   rw [lhs, key, rhs]
 
 theorem rTensor_rhoSub_comul [Coalgebra.IsCocomm R A] {a : A} (ha : a ∈ hopfKer π) :
@@ -343,7 +344,7 @@ theorem rTensor_rhoSub_comul [Coalgebra.IsCocomm R A] {a : A} (ha : a ∈ hopfKe
     lTensor_coaction_comul π ha, sub_eq_zero]
   induction Coalgebra.comul (R := R) a using TensorProduct.inductionOn with
   | add x y hx hy => simp only [TensorProduct.add_tmul, map_add, hx, hy]
-  | tmul x y => simp [LinearEquiv.coe_coe]
+  | tmul x y => simp [LinearEquiv.coe_toLinearMap]
 
 end Stability
 
@@ -496,7 +497,7 @@ theorem ι₃_assoc_rTensor_comulK (z : ↥(hopfKer π) ⊗[R] ↥(hopfKer π)) 
       rw [← ι₂_comulK π x]
       induction comulK π x using TensorProduct.inductionOn with
       | add c d hc hd => simp only [TensorProduct.add_tmul, map_add, hc, hd]
-      | tmul c d => simp [LinearEquiv.coe_coe]
+      | tmul c d => simp [LinearEquiv.coe_toLinearMap]
 
 noncomputable instance instCoalgebra : Coalgebra R ↥(hopfKer π) where
   comul := comulK π
@@ -604,7 +605,7 @@ instance instIsCocomm : Coalgebra.IsCocomm R ↥(hopfKer π) where
   comm_comp_comul := by
     ext s
     apply ι₂_injective π
-    rw [LinearMap.comp_apply, LinearEquiv.coe_coe, ι₂_comm, ι₂_comul, Coalgebra.comm_comul]
+    rw [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, ι₂_comm, ι₂_comul, Coalgebra.comm_comul]
 
 /-- **Inclusion of the Hopf kernel.** For a map `π : A → B` of commutative Hopf algebras over a
 commutative ring `R` such that `A` is cocommutative and `A`, `B` and `hopfKer π` are flat over

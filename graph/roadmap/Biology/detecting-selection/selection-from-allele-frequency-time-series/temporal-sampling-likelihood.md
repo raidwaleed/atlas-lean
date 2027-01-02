@@ -53,7 +53,7 @@ density can miss probability for a sample consisting entirely of one allele.
 
 - [Hidden Markov likelihood for allele-frequency time series](hmm-likelihood-for-allele-frequency-time-series.md)
 - [Selection diffusion that is Markov for a kernel family](../../population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/strong-markov-wright-fisher-with-selection/is-selection-markov.md)
-- [The forward equation as an equation for measures](../../../Probability/stochastic-calculus/fokker-planck-equation/forward-equation-as-a-measure-equation.md)
+- [The forward equation as an equation for measures](../../../Probability/stochastic-calculus/fokker-planck-equation/forward-equation-for-measures/forward-equation-as-a-measure-equation.md)
 - [Binomial law as a probability measure](../../../Probability/central-limit-theorems/poisson-limit-theorem/binomial-prob-measure.md)
 - [Regular conditional distribution (kernel form)](../../../Probability/foundations/conditional-expectation-and-conditioning/regular-conditional-distributions/is-regular-conditional-distribution.md)
 

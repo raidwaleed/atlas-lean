@@ -1,6 +1,6 @@
 # Pulse vaccination in connected regions
 
-Multi-patch SIR models with seasonality, environmental reservoirs and independent periodic pulse-vaccination schedules in each region. The threshold role of a periodic reproduction number, between eradication and persistence, is a planned statement; for two identical regions that exchange susceptible people synchronised vaccination pulses minimize it.
+Multi-patch SIR models with seasonality, environmental reservoirs and independent periodic pulse-vaccination schedules in each region. The threshold role of a periodic reproduction number, between eradication and persistence, is a planned statement; for two identical regions that exchange susceptible people synchronised vaccination pulses minimize it. In the source, by Browne, Smith? and Bourouiba, that number is a sharp threshold, under an irreducibility condition for the persistence.
 
 - [Pulse vaccination model for connected regions](pulse-vaccination-model-for-connected-regions.md)
 - [The disease-free periodic solution with regional pulse vaccination](disease-free-periodic-solution-with-regional-pulses.md)

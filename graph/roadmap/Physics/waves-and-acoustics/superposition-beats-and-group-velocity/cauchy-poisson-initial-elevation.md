@@ -34,6 +34,7 @@ The initial values are $\eta(x,0)=f(x)$ and $\phi(x,y,0)=0$ for $y\le 0$. Deriva
 
 - [Fourier transform on the Schwartz space](../../../Analysis/harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [Integrability from polynomial decay](../../../Analysis/partial-differential-equations/elliptic-equations/ornstein-uhlenbeck-uniqueness/integrable-of-poly-decay.md)
+- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md) with $k\mapsto k/(2\pi)$ on $(0,\infty)$.
 - [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)

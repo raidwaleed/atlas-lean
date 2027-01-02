@@ -18,18 +18,6 @@ The source's claims beyond the statement above. The source points out that most 
 
 The page adds the restriction to Kripke models, which have one accessibility relation, and to the formulas of the [modal μ-calculus](../../modal-calculus/mu-formula.md) as defined here, whose variables are de Bruijn indices; the source works with labelled transition systems and named variables (§3.3–3.4, pp. 7–8).
 
-## Depends on
-
-- [Kripke model](../../kripke-semantics/kripke-model.md)
-- [Formulas of the modal μ-calculus](../../modal-calculus/mu-formula.md)
-- [Satisfaction in the modal μ-calculus](../../modal-calculus/sat.md)
-- [Extending an environment under a binder](../../modal-calculus/extend-env.md)
-- [The fixed-point operator of a formula](../../modal-calculus/mu-op.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Bradfield and C. Stirling, "Modal mu-calculi", in P. Blackburn, J. van Benthem and F. Wolter (eds.), *Handbook of Modal Logic*, Studies in Logic and Practical Reasoning 3, Elsevier, 2007, Chapter 12, pp. 721–756, [doi:10.1016/S1570-2464(07)80015-2](https://doi.org/10.1016/S1570-2464%2807%2980015-2); read in the [authors' preprint](https://www.julianbradfield.org/Research/MLH-bradstir.pdf) of 15 November 2005, whose page numbers are used here: §3.4, p. 9 (the approximants and the remark on the usual indexing), with the syntax of §3.3 and the semantics of §3.4, pp. 7–8.

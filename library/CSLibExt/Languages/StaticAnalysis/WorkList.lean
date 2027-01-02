@@ -11,6 +11,7 @@ module
 public import CSLibExt.Foundations.Semantics.Rewriting.Basic
 public import Mathlib.Data.Fintype.Defs
 public import Mathlib.Dynamics.FixedPoints.Defs
+public import Mathlib.Order.BourbakiWitt
 public import Mathlib.Order.Hom.Basic
 import Mathlib.Data.DFinsupp.WellFounded
 import Mathlib.Data.Finset.Card

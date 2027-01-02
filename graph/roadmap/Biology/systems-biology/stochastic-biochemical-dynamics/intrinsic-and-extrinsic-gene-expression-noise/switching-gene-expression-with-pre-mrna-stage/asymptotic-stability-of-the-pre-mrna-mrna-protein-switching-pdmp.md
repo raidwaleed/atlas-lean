@@ -21,6 +21,20 @@ $$A=\{(x-y+z,\ x^a-y^a+z^a,\ x^b-y^b+z^b):\ 1\ge x\ge y\ge z\ge0\},$$
 
 and the projection of $A$ onto the coordinates with decay rates $c$ and $d$ is the region of $(u,v)$ with $0\le u\le1$ and $v$ between $u^{d/c}$ and $1-(1-u)^{d/c}$.
 
+## Remarks
+
+**Original variables.** The model above is the rescaled form of
+
+$$\dot x_1=A_1\gamma(t)-d_1x_1,\qquad \dot x_2=A_2x_1-d_2x_2,\qquad \dot x_3=A_3x_2-d_3x_3,$$
+
+with $A_i,d_i>0$, time in units of $1/d_1$, $a=d_2/d_1$ and $b=d_3/d_1$. With constant rates, the stationary mean levels in these variables are $\mathbb E x_1=\frac{A_1q_0}{d_1(q_0+q_1)}$, $\mathbb Ex_2=\frac{A_2}{d_2}\mathbb Ex_1$ and $\mathbb Ex_3=\frac{A_3}{d_3}\mathbb Ex_2$. In the adiabatic limit $q_0,q_1\to\infty$ with fixed ratio, $\gamma$ is replaced by $q_0/(q_0+q_1)$.
+
+The two-dimensional projections of $A$ reproduce the attractor of the planar mRNA–protein model. With suitable negative feedback, however, the three-stage system can display limit-cycle-like oscillations that are impossible in the planar model.
+
+**Outline of the proof.** In each gene state the flow is linear, $\dot x=Mx+\gamma e_1$, with $M$ lower triangular with eigenvalues $-1,-a,-b$. If these are distinct, a trajectory started at a point with coordinates $(u_1,u_2,u_3)$ in the eigenbasis has coordinates $(u_1e^{-t},u_2e^{-at},u_3e^{-bt})$, relative to the target $0$ or $(1,1,1)$. With $x=e^{-t_1}$, $y=e^{-t_2}$, $z=e^{-t_3}$, the points of $A$ are limits of images of $(1,1,1)$ under the switch sequences inactive→active→inactive, which yields the parametrization above. Asymptotic stability follows a general criterion for Markov semigroups of PDMPs on compact spaces. If, on the attractor $A\times\{0,1\}$, (a) $\int_0^\infty P(t)f\,dt>0$ a.e. for every density, and (b) every point has a neighbourhood from which the semigroup dominates a nontrivial integral kernel, then the semigroup is either asymptotically stable or sweeping. On a compact space sweeping is impossible. Condition (b) is verified by a Hörmander-type bracket condition: with $g_0$ the inactive and $g_1$ the active field, $g_1-g_0$ and the Lie brackets of the two vector fields span $\mathbb R^3$, which makes the cumulative-flow map a submersion. Condition (a) follows because every interior point of $A$ can be reached from every point of $A$.
+
+These are the theorem of Section 3.1 and the appendices (attractor formula and proof of asymptotic stability) of the source.
+
 ## Sources
 
 - R. Rudnicki, A. Tomski, "On a stochastic gene expression with pre-mRNA, mRNA and protein contribution", arXiv:1505.06147 (2015). <https://doi.org/10.48550/arXiv.1505.06147>

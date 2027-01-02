@@ -12,5 +12,5 @@ At total three the list runs from $(0,3)$ to $(3,0)$. The first coordinate recor
 
 ## In Mathlib
 
-- [`Finset.Nat.antidiagonal_eq_map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/NatAntidiagonal.lean#L47 "Finset.Nat.antidiagonal_eq_map") — The finite-set representation is the image of the same enumeration.
-- [`Multiset.Nat.antidiagonal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Multiset/NatAntidiagonal.lean#L34 "Multiset.Nat.antidiagonal") — The multiset version forgets only the order of this same list.
+- [`Finset.Nat.antidiagonal_eq_map`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finset/NatAntidiagonal.lean#L47 "Finset.Nat.antidiagonal_eq_map") — The finite-set representation is the image of the same enumeration.
+- [`Multiset.Nat.antidiagonal`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Multiset/NatAntidiagonal.lean#L37 "Multiset.Nat.antidiagonal") — The multiset version forgets only the order of this same list.

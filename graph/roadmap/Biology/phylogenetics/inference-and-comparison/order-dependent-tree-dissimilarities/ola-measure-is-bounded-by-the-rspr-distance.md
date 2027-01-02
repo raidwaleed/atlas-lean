@@ -10,7 +10,7 @@ $$d^\sigma_{\mathrm{OLA}}(T, T') \le 28\, d_{\mathrm{rSPR}}(T, T'),$$
 
 and hence $d^*_{\mathrm{OLA}}(T, T') \le 28\, d_{\mathrm{rSPR}}(T, T')$. Whether the constant 28 can be lowered is open.
 
-## Expansion
+## Proof sketch
 
 Apply the subtree reduction (replace a maximal common pendant subtree by one leaf) and the chain reduction (shorten a maximal common chain to three leaves) until neither applies. Choosing $\sigma$ so that reduced leaves and the three chain leaves receive consecutive ranks, in increasing order along each chain, makes each reduction leave the OLA Hamming distance unchanged. The fully reduced pair has at most $28\, d_{\mathrm{rSPR}}(T, T')$ leaves (the linear kernel for the rSPR distance), and the Hamming distance of two OLA vectors is at most their length, which gives the bound.
 

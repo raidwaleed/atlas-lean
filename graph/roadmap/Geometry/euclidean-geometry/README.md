@@ -2,6 +2,9 @@
 
 The [reading path from elementary to olympiad geometry](olympiad-reading-path.md) connects synthetic and coordinate methods with the classical figures. The folders below range from constructions, distances and angles to simplices, spheres and Euclidean symmetries.
 
+Mathematics Subject Classification (MSC2020): 51M05.
+
+- [Euclidean spaces and their generalisations: core results](euclidean-spaces-core-results.md)
 - [Elementary-to-olympiad reading path](olympiad-reading-path.md)
 
 - [Foundations and constructions](foundations-and-constructions/README.md)
@@ -14,4 +17,6 @@ The [reading path from elementary to olympiad geometry](olympiad-reading-path.md
 - [Inversion in spheres](inversion/README.md)
 - [Euclidean area and volume](area-and-volume/README.md)
 - [Solid and spherical geometry](solid-and-spherical/README.md)
+- [Elementary Euclidean geometry](elementary-euclidean-problems/README.md)
+- [Geometric inequalities and extremal figures](geometric-inequalities-and-extremal-figures/README.md)
 - [Isometries and crystallographic groups](isometries-and-symmetry/README.md)

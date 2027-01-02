@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 35L67.
 ## Depends on
 
 - [Decreasing initial velocities obstruct global classical Burgers flow](../../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/negative-slope-obstruction-to-global-classical-burgers-flow.md)
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../../../Physics/fluid-mechanics/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../../../Physics/fluid-mechanics/compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
 
 ## Proof depends on
 
@@ -36,7 +36,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Interacting Burgers shocks and rarefactions](../../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/interacting-burgers-shocks-and-rarefactions/README.md)
 - [Finite-amplitude waves and shocks in a gas](../../../../../Physics/waves-and-acoustics/sound-in-gases/finite-amplitude-waves-and-shocks/README.md)
 - [Scalar conservation laws and Kružkov entropy solutions](../../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/README.md)
-- [Oblique shock waves](../../../../../Physics/fluid-mechanics/oblique-shock-waves/README.md)
+- [Oblique shock waves](../../../../../Physics/fluid-mechanics/compressible-flow/oblique-shock-waves/README.md)
 
 ## Sources
 

@@ -13,11 +13,13 @@ Let $\mathcal D$ be a [bordered domino system](../../../../TheoryOfComputation/u
 
 ## Proof depends on
 
-- [When the defect sentence holds in an extension of a structure](defect-sentence-in-an-extension.md)
+- [Witness sentence of a finite grid](witness-sentence-of-a-finite-grid.md), for the sentence $\psi$
+- [A solution of a bordered domino system gives a model of the witness sentence](solution-grid-satisfies-the-witness-sentence.md), for the common model of $\varphi_1^{\mathcal D}$ and $\psi$
+- [The witness sentence of a finite grid excludes the defect sentence](witness-sentence-excludes-the-defect-sentence.md)
 
 ## Expansion
 
-A good expansion adds a page for the witness sentence built from a solution, with the two-variable formulas that name a grid position by the lengths of the longest $S_h$-path and $S_v$-path from it, and a page for each half of the lemma: that $\varphi_1^{\mathcal D}$ and the witness have a common model, and that $\varphi_1^{\mathcal D} \wedge \varphi_2^{\mathcal D}$ and the witness have none.
+The witness sentence and the two halves of the lemma have pages, linked above. It remains to compare them with the proof of Lemma 20 of the source cited below.
 
 ## Sources
 

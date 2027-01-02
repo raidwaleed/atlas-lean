@@ -12,4 +12,4 @@ With positive block sizes, the multinomial first sorts the labels into pools by 
 
 ## In Mathlib
 
-- [`Nat.bell`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Enumerative/Bell.lean#L201 "Nat.bell") — The ordinary Bell numbers forget the prescribed block sizes.
+- [`Nat.bell`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/Enumerative/Bell.lean#L198 "Nat.bell") — The ordinary Bell numbers forget the prescribed block sizes.

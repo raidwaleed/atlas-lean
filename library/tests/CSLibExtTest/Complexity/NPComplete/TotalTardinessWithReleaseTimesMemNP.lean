@@ -45,10 +45,10 @@ example : check ([], 0) [] = false := by decide
 example : check ([], 1) [] = true := by decide
 example : check ([(0, 0, 1)], 1) [(0, 0, 0, 0, 1)] = false := by decide
 
--- The raw verifier checks both decoders and requires one row per task.
-example : verify ([], []) = false := by decide
-example : verify (bitEncode (([(1, 0, 1)], 1) : Input), []) = false := by decide
-example : verify (bitEncode (([(1, 0, 1)], 1) : Input),
-    bitEncode ([(0, 1, 0, 0, 1)] : List Row)) = true := by decide
+-- The empty bitstring does not decode as an instance.
+example : (bitDecode (α := Input) []).isSome = false := by decide
+-- A single task requires a row.
+example : check ([(1, 0, 1)], 1) [] = false := by decide
+example : check ([(1, 0, 1)], 1) [(0, 1, 0, 0, 1)] = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TotalTardinessWithReleaseTimes

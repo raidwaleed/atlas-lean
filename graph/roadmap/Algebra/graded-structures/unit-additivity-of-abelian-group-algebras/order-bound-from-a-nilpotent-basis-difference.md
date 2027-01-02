@@ -10,7 +10,7 @@ In particular, if $A[G]$ is unit-additive, every element of $G$ has finite order
 
 ## Depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for the independent group symbols.
 - [Order of an element of a group](../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)

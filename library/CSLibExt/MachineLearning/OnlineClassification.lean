@@ -137,6 +137,20 @@ theorem mistakes_cons (A : List (X × Bool) → X → Bool) (e : X × Bool) (S :
   exact Fin.sum_univ_succ (fun t : Fin (S.length + 1) =>
     if A ((e :: S).take t) (e :: S)[t].1 = (e :: S)[t].2 then 0 else 1)
 
+/-- **One more example at the end: the number of mistakes of a deterministic online learner $A$ on
+a sequence $S$ followed by one example $(x, y)$ is its number of mistakes on $S$, plus one exactly
+when its prediction $A(S; x)$ differs from $y$.**
+
+Source: derived here. -/
+theorem mistakes_append_singleton (A : List (X × Bool) → X → Bool) (S : List (X × Bool))
+    (e : X × Bool) :
+    mistakes A (S ++ [e]) = mistakes A S + (if A S e.1 = e.2 then 0 else 1) := by
+  induction S generalizing A with
+  | nil => simp [mistakes_cons]
+  | cons e₀ S ih =>
+    rw [List.cons_append, mistakes_cons, mistakes_cons, ih]
+    ring
+
 /- The mistakes of a hypothesis, the learner that ignores the earlier examples, are its
 empirical miscount on the sequence. -/
 theorem mistakes_const (h : X → Bool) (S : List (X × Bool)) :

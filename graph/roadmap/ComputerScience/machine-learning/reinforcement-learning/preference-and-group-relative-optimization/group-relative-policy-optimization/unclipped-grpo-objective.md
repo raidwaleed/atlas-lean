@@ -16,20 +16,6 @@ $$
 L_x(\pi;\alpha)=\int_Y w_x(y) A_\alpha(x,y)\,d\alpha_x(y).
 $$
 
-## Depends on
-
-- [σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)
-- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Measurable function](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
-- [Expected value of a random variable](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Group-relative advantage](group-relative-advantage.md)
-- [Absolute continuity and the Radon–Nikodym density](../../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/absolute-continuity-and-the-radon-nikodym-density.md)
-- [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Y. Mroueh, N. Dupuis, B. Belgodere, A. Nitsure, M. Rigotti, K. Greenewald, J. Navratil, J. Ross and J. Rios, [*Revisiting Group Relative Policy Optimization: Insights into On-Policy and Off-Policy Training*](https://proceedings.iclr.cc/paper_files/paper/2026/file/b4008025c2182bfe16fcc8566ee14d64-Paper-Conference.pdf), ICLR 2026, §3, equations (1)–(3), p. 3, in the bounded reward setting of Theorem 1. The density notation makes the importance ratio in (3) precise.

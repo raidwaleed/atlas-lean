@@ -14,11 +14,6 @@ Each matrix has entries in $\{0, \pm 1, \pm i, (\pm 1 \pm i)/2\}$. For $V$: the 
 squared norm $\frac14(2 + 2) = 1$ and inner product $\frac14((1-i)(1-i) + (1+i)(1+i)) = \frac14(-2i + 2i) = 0$; and $V^2 = \frac14 \begin{pmatrix} (1+i)^2 + (1-i)^2 & 2(1+i)(1-i) \\ 2(1-i)(1+i) & (1-i)^2 + (1+i)^2 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. For $e^{i\pi/4}H$: $H$ is real orthogonal and
 $\lvert (1+i)/\sqrt 2 \rvert = 1$. A controlled unitary is block diagonal with blocks $I$ and $U$, hence unitary.
 
-## Depends on
-
-- [Encoded 2-local quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate.md)
-- [Well-formed quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
-
 ## Related topics
 
 - [Basis action of the five encoded Toffoli gates](exact-gaussian-rational-quantum-gates/five-gate-toffoli-basis-action.md)

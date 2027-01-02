@@ -40,4 +40,4 @@ The inclusions $\mathrm{SW}(P), \mathcal B(P) \subseteq \mathcal E(P)$ hold in g
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.2, the second statement of Theorem 6.4, and Section 12, Lemmas 12.3–12.5 with their proofs. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.2, the second statement of Theorem 6.4, and Section 12, Lemmas 12.3–12.5 with their proofs.

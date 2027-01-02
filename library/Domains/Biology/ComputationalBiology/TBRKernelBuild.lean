@@ -12,7 +12,9 @@ public import Domains.Biology.ComputationalBiology.TBRKernelConv
 public import Domains.Biology.ComputationalBiology.TBRKernelParent
 public import Domains.Biology.ComputationalBiology.TBRKernelHier
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import CSLibExt.Bioinformatics.Phylogenetics.QuartetSupport
+import Mathlib.Tactic.FunProp
 
 /-!
 # Raw trees from canonical splits
@@ -96,34 +98,13 @@ theorem dedupL_spec (l : List (List ℕ)) :
     intro acc hacc
     rw [List.foldl_cons]
     by_cases hT : T ∈ acc
-    · have hm : memL T acc = true := (memL_iff T acc).mpr hT
-      simp only [hm, ↓reduceIte]
+    · simp only [(memL_iff T acc).mpr hT, ↓reduceIte]
       obtain ⟨h1, h2⟩ := ih acc hacc
       refine ⟨fun S => (h1 S).trans ?_, h2⟩
-      simp only [List.mem_cons]
-      constructor
-      · rintro (h | h)
-        · exact Or.inl h
-        · exact Or.inr (Or.inr h)
-      · rintro (h | rfl | h)
-        · exact Or.inl h
-        · exact Or.inl hT
-        · exact Or.inr h
-    · have hm : memL T acc = false := by
-        cases h : memL T acc
-        · rfl
-        · exact absurd ((memL_iff T acc).mp h) hT
-      simp only [hm, Bool.false_eq_true, ↓reduceIte]
-      have hacc' : (acc ++ [T]).Nodup := by
-        rw [List.nodup_append]
-        refine ⟨hacc, List.nodup_singleton T, ?_⟩
-        intro x hx y hy
-        rw [List.mem_singleton] at hy
-        subst hy
-        intro e
-        subst e
-        exact hT hx
-      obtain ⟨h1, h2⟩ := ih (acc ++ [T]) hacc'
+      rw [List.mem_cons]
+      exact ⟨by tauto, by rintro (h | rfl | h) <;> tauto⟩
+    · simp only [mt (memL_iff T acc).mp hT, Bool.false_eq_true, ↓reduceIte]
+      obtain ⟨h1, h2⟩ := ih (acc ++ [T]) (by simpa using hacc.concat hT)
       refine ⟨fun S => (h1 S).trans ?_, h2⟩
       simp only [List.mem_append, List.mem_cons]
       tauto
@@ -134,48 +115,50 @@ theorem foldl_take_one {β : Type} (B : List (β × ℕ)) :
       | p :: _ => p.2 + 1 := by
   cases B <;> simp
 
+/- If `a` is listed in `B` and every pair listed in `B` equals `a`, the fold over the first pair
+of `B` gives `a.2 + 1`. -/
+private theorem foldl_take_one_eq {β : Type} {B : List (β × ℕ)} {a : β × ℕ} (ha : a ∈ B)
+    (h : ∀ p ∈ B, p = a) : (B.take 1).foldl (fun _ p => p.2 + 1) 0 = a.2 + 1 := by
+  rw [foldl_take_one]
+  cases B with
+  | nil => simp at ha
+  | cons p B => simp [h p]
+
+/- If every position listed in `B` is below `n`, the fold over the first pair of `B` gives at most
+`n`. -/
+private theorem foldl_take_one_le {β : Type} {B : List (β × ℕ)} {n : ℕ}
+    (h : ∀ p ∈ B, p.2 < n) : (B.take 1).foldl (fun _ p => p.2 + 1) 0 ≤ n := by
+  rw [foldl_take_one]
+  cases B with
+  | nil => exact Nat.zero_le _
+  | cons p B => exact h p List.mem_cons_self
+
+/- The candidates in `parPos`, for `L` the strict supersets of a list, are the members of `L` whose
+lists are shortest. -/
+private theorem mem_shortest_iff {L : List (List ℕ × ℕ)} {p : List ℕ × ℕ} :
+    (p ∈ L.flatMap fun p => if decide ((L.flatMap fun q =>
+      if decide (q.1.length < p.1.length) then [true] else []).length = 0) then [p] else []) ↔
+      p ∈ L ∧ ∀ q ∈ L, p.1.length ≤ q.1.length := by
+  simp only [List.mem_flatMap, List.mem_ite_nil_right, List.mem_singleton, exists_eq_right_right',
+    decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff, ite_eq_right_iff,
+    reduceCtorEq, imp_false, not_lt]
+
+/- The candidates in `posOf` are the entries of `H` equal to `S`, with their positions. -/
+private theorem mem_matches_iff {H : List (List ℕ)} {S : List ℕ} {p : List ℕ × ℕ} :
+    (p ∈ H.zipIdx.flatMap fun p => if eqL p.1 S then [p] else []) ↔
+      (∃ hj : p.2 < H.length, H[p.2] = p.1) ∧ p.1 = S := by
+  simp only [List.mem_flatMap, List.mem_ite_nil_right, List.mem_singleton, exists_eq_right_right',
+    List.mem_zipIdx_iff_getElem?, List.getElem?_eq_some_iff, eqL_iff]
+
 theorem mem_supersL {H : List (List ℕ)} {S S' : List ℕ} {j : ℕ} :
     (S', j) ∈ supersL H S ↔ ∃ hj : j < H.length, H[j] = S' ∧ (∀ z ∈ S, z ∈ S') ∧
       S.length < S'.length := by
-  simp only [supersL, List.mem_flatMap, List.mem_zipIdx_iff_getElem?]
-  constructor
-  · rintro ⟨⟨T, k⟩, hk, hp⟩
-    split_ifs at hp with hc
-    · rw [List.mem_singleton] at hp
-      simp only [Prod.mk.injEq] at hp
-      obtain ⟨rfl, rfl⟩ := hp
-      simp only [Bool.and_eq_true, subL_iff, decide_eq_true_eq] at hc
-      simp only at hk
-      obtain ⟨hj, he⟩ := List.getElem?_eq_some_iff.mp hk
-      exact ⟨hj, he, hc⟩
-    · simp at hp
-  · rintro ⟨hj, rfl, h1, h2⟩
-    refine ⟨(H[j], j), by simp [hj], ?_⟩
-    have hc : (subL S H[j] && decide (S.length < H[j].length)) = true := by
-      simp only [Bool.and_eq_true, subL_iff, decide_eq_true_eq]
-      exact ⟨h1, h2⟩
-    simp only [hc, ↓reduceIte, List.mem_singleton]
+  simp only [supersL, List.mem_flatMap, List.mem_ite_nil_right, List.mem_singleton,
+    exists_eq_right_right', List.mem_zipIdx_iff_getElem?, List.getElem?_eq_some_iff,
+    Bool.and_eq_true, subL_iff, decide_eq_true_eq, exists_and_right]
 
-theorem parPos_le (H : List (List ℕ)) (S : List ℕ) : parPos H S ≤ H.length := by
-  unfold parPos
-  rw [foldl_take_one]
-  split
-  · exact Nat.zero_le _
-  · rename_i p B hB
-    have hp : p ∈ supersL H S := by
-      have : p ∈ (supersL H S).flatMap fun p => if decide (((supersL H S).flatMap fun q =>
-          if decide (q.1.length < p.1.length) then [true] else []).length = 0) then [p]
-            else [] := by
-        rw [hB]
-        exact List.mem_cons_self
-      obtain ⟨p', hp', hpp⟩ := List.mem_flatMap.mp this
-      split_ifs at hpp
-      · rw [List.mem_singleton] at hpp
-        exact hpp ▸ hp'
-      · simp at hpp
-    obtain ⟨T, j⟩ := p
-    obtain ⟨hj, -⟩ := mem_supersL.mp hp
-    exact hj
+theorem parPos_le (H : List (List ℕ)) (S : List ℕ) : parPos H S ≤ H.length :=
+  foldl_take_one_le fun _ hp => (mem_supersL.mp (mem_shortest_iff.mp hp).1).1
 
 /-! ### The clusters of a listed tree -/
 
@@ -204,21 +187,8 @@ theorem clustersOf_spec :
   obtain ⟨hmem, hnd⟩ := dedupL_spec (l.flatMap fun S => if memN 0 S then [] else [S])
   have hmem' : ∀ S, S ∈ clustersOf l ↔ S ∈ l ∧ 0 ∉ S := by
     intro S
-    rw [clustersOf, hmem, List.mem_flatMap]
-    constructor
-    · rintro ⟨T, hT, hS⟩
-      split_ifs at hS with h
-      · simp at hS
-      · rw [List.mem_singleton] at hS
-        subst hS
-        exact ⟨hT, fun h' => h ((memN_iff _ _).mpr h')⟩
-    · rintro ⟨hS, h0⟩
-      refine ⟨S, hS, ?_⟩
-      have : memN 0 S = false := by
-        cases h : memN 0 S
-        · rfl
-        · exact absurd ((memN_iff _ _).mp h) h0
-      simp [this]
+    rw [clustersOf, hmem]
+    simp [List.mem_flatMap, ← memN_iff]
   refine ⟨fun S hS => (hmem' S).1 hS, hnd, fun S hS => ?_, fun C hC => ?_⟩
   · obtain ⟨hS, h0⟩ := (hmem' S).1 hS
     rw [mem_clusterSet_iff]
@@ -237,6 +207,16 @@ theorem subset_finsetOf_iff {m : ℕ} {S S' : List ℕ} (hS : ∀ z ∈ S, z < m
     exact mem_finsetOf.mpr (h _ (mem_finsetOf.mp hi))
   · intro h z hz
     exact mem_finsetOf.mp (h (mem_finsetOf.mpr (show ((⟨z, hS z hz⟩ : Fin m) : ℕ) ∈ S from hz)))
+
+/- The set listed by `[x]` is `{x}`. -/
+private theorem finsetOf_singleton {m : ℕ} (x : Fin m) : finsetOf m [(x : ℕ)] = {x} := by
+  ext y
+  simp [mem_finsetOf, Fin.ext_iff]
+
+/- A strictly increasing list of taxa below `m` whose set is `{x}` is `[x]`. -/
+private theorem eq_singleton_of_finsetOf {m : ℕ} {S : List ℕ} {x : Fin m}
+    (hS : S.Pairwise (· < ·) ∧ ∀ z ∈ S, z < m) (h : finsetOf m S = {x}) : S = [(x : ℕ)] :=
+  eq_of_finsetOf_eq hS (by simp) (h.trans (finsetOf_singleton x).symm)
 
 section Parents
 
@@ -259,15 +239,17 @@ theorem parPos_spec {i : ℕ} (hi : i < (clustersOf l).length) :
   have hcan := canon_clustersOf hl hc hm
   set H := clustersOf l with hHdef
   have hH := isBinaryHierarchy_clusterSet U ⟨0, hm⟩
-  have hSi : H[i] ∈ H := List.getElem_mem hi
+  have hmem : ∀ {j : ℕ} (hj : j < H.length), H[j] ∈ H := fun hj => List.getElem_mem hj
+  have hcard : ∀ {j : ℕ} (hj : j < H.length), (finsetOf m H[j]).card = H[j].length :=
+    fun hj => card_finsetOf (hcan _ (hmem hj))
   -- strict supersets in list form
   have hstrict : ∀ {T : List ℕ} {j : ℕ}, (T, j) ∈ supersL H H[i] →
       ∃ hj : j < H.length, H[j] = T ∧ finsetOf m H[i] ⊂ finsetOf m T := by
     intro T j hT
     obtain ⟨hj, rfl, h1, h2⟩ := mem_supersL.mp hT
-    refine ⟨hj, rfl, Finset.ssubset_iff_subset_ne.mpr ⟨(subset_finsetOf_iff (hcan _ hSi).2).1 h1,
-      fun e => ?_⟩⟩
-    rw [← card_finsetOf (hcan _ hSi), ← card_finsetOf (hcan _ (List.getElem_mem hj)), e] at h2
+    refine ⟨hj, rfl, Finset.ssubset_iff_subset_ne.mpr
+      ⟨(subset_finsetOf_iff (hcan _ (hmem hi)).2).1 h1, fun e => ?_⟩⟩
+    rw [← hcard hi, ← hcard hj, e] at h2
     exact lt_irrefl _ h2
   constructor
   · intro hwhole
@@ -276,112 +258,47 @@ theorem parPos_spec {i : ℕ} (hi : i < (clustersOf l).length) :
       rintro ⟨T, j⟩ hT
       obtain ⟨hj, rfl, hlt⟩ := hstrict hT
       rw [hwhole] at hlt
-      exact not_ssubset_of_subset' (hH.2.1 _ (hin _ (List.getElem_mem hj))).2 hlt
+      exact not_ssubset_of_subset' (hH.2.1 _ (hin _ (hmem hj))).2 hlt
     unfold parPos
     rw [hnil]
     rfl
   · intro hne
-    obtain ⟨D, hD⟩ := exists_parentC hH (hin _ hSi) hne
-    obtain ⟨T, hT, hTD⟩ := hall D hD.1
+    obtain ⟨D, hD⟩ := exists_parentC hH (hin _ (hmem hi)) hne
+    obtain ⟨T, hT, rfl⟩ := hall D hD.1
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hT
-    refine ⟨j, hj, ?_, hTD ▸ hD⟩
-    have hjmem : (H[j], j) ∈ supersL H H[i] := by
-      refine mem_supersL.mpr ⟨hj, rfl, (subset_finsetOf_iff (hcan _ hSi).2).2 (hTD ▸ hD.2.1.1), ?_⟩
-      rw [← card_finsetOf (hcan _ hSi), ← card_finsetOf (hcan _ hT), hTD]
-      exact Finset.card_lt_card hD.2.1
-    -- the shortest strict supersets are exactly the parent
-    have hbest : ∀ p ∈ supersL H H[i], (∀ q ∈ supersL H H[i], ¬ q.1.length < p.1.length) →
-        p = (H[j], j) := by
-      rintro ⟨T', j'⟩ hp hmin
-      obtain ⟨hj', rfl, hlt'⟩ := hstrict hp
-      have hle := hmin _ hjmem
-      simp only [not_lt] at hle
-      have hsub : D ⊆ finsetOf m H[j'] := hD.2.2 _ (hin _ (List.getElem_mem hj')) hlt'
-      rw [← hTD] at hsub
-      have hcard : (finsetOf m H[j']).card ≤ (finsetOf m H[j]).card := by
-        rw [card_finsetOf (hcan _ hT), card_finsetOf (hcan _ (List.getElem_mem hj'))]
-        exact hle
-      have heq := Finset.eq_of_subset_of_card_le hsub hcard
-      have hl' := eq_of_finsetOf_eq (hcan _ hT) (hcan _ (List.getElem_mem hj')) heq
-      have : j = j' := (hnd.getElem_inj_iff).mp hl'
-      subst this
+    refine ⟨j, hj, ?_, hD⟩
+    have hjmem : (H[j], j) ∈ supersL H H[i] :=
+      mem_supersL.mpr ⟨hj, rfl, (subset_finsetOf_iff (hcan _ (hmem hi)).2).2 hD.2.1.1,
+        by simpa only [hcard] using Finset.card_lt_card hD.2.1⟩
+    -- the parent is contained in every strict superset
+    have hsub : ∀ {T : List ℕ} {k : ℕ}, (T, k) ∈ supersL H H[i] →
+        ∃ hk : k < H.length, H[k] = T ∧ finsetOf m H[j] ⊆ finsetOf m T := by
+      intro T k hT
+      obtain ⟨hk, rfl, hlt⟩ := hstrict hT
+      exact ⟨hk, rfl, hD.2.2 _ (hin _ (hmem hk)) hlt⟩
+    -- so the shortest strict supersets are exactly the parent
+    refine foldl_take_one_eq (a := (H[j], j)) (mem_shortest_iff.mpr ⟨hjmem, ?_⟩) ?_
+    · rintro ⟨T, k⟩ hq
+      obtain ⟨hk, rfl, hs⟩ := hsub hq
+      simpa only [hcard] using Finset.card_le_card hs
+    · rintro ⟨T, k⟩ hp
+      obtain ⟨hp, hmin⟩ := mem_shortest_iff.mp hp
+      obtain ⟨hk, rfl, hs⟩ := hsub hp
+      have heq := Finset.eq_of_subset_of_card_le hs (by simpa only [hcard] using hmin _ hjmem)
+      have hl' := eq_of_finsetOf_eq (hcan _ (hmem hj)) (hcan _ (hmem hk)) heq
+      obtain rfl : j = k := (hnd.getElem_inj_iff).mp hl'
       rfl
-    unfold parPos
-    rw [foldl_take_one]
-    split
-    · rename_i hB
-      exfalso
-      have : (H[j], j) ∈ (supersL H H[i]).flatMap fun p => if decide (((supersL H H[i]).flatMap
-          fun q => if decide (q.1.length < p.1.length) then [true] else []).length = 0) then [p]
-            else [] := by
-        refine List.mem_flatMap.mpr ⟨_, hjmem, ?_⟩
-        rw [ite_eq_left_iff.mpr ?_]
-        · exact List.mem_singleton_self _
-        · intro hn
-          exfalso
-          apply hn
-          simp only [decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff,
-            ite_eq_right_iff, reduceCtorEq, imp_false]
-          rintro ⟨T'', j''⟩ hq hlt
-          obtain ⟨hj'', rfl, hlt''⟩ := hstrict hq
-          have hsub : D ⊆ finsetOf m H[j''] := hD.2.2 _ (hin _ (List.getElem_mem hj'')) hlt''
-          rw [← hTD] at hsub
-          have := Finset.card_le_card hsub
-          rw [card_finsetOf (hcan _ hT), card_finsetOf (hcan _ (List.getElem_mem hj''))] at this
-          simp only at hlt
-          omega
-      rw [hB] at this
-      simp at this
-    · rename_i p B hB
-      have hpB : p ∈ (supersL H H[i]).flatMap fun p => if decide (((supersL H H[i]).flatMap
-          fun q => if decide (q.1.length < p.1.length) then [true] else []).length = 0) then [p]
-            else [] := by
-        rw [hB]
-        exact List.mem_cons_self
-      obtain ⟨p', hp', hpp⟩ := List.mem_flatMap.mp hpB
-      split_ifs at hpp with hc'
-      · rw [List.mem_singleton] at hpp
-        simp only [decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff,
-          ite_eq_right_iff, reduceCtorEq, imp_false] at hc'
-        have e := hbest p' hp' (fun q hq h => hc' q hq (by simpa using h))
-        rw [hpp, e]
-      · simp at hpp
 
 omit hc in
 theorem posOf_spec {j : ℕ} (hj : j < (clustersOf l).length) :
     posOf (clustersOf l) (clustersOf l)[j] = j + 1 := by
   obtain ⟨-, hnd, -, -⟩ := clustersOf_spec hl hm
   set H := clustersOf l
-  unfold posOf
-  rw [foldl_take_one]
-  have hmem : ∀ p ∈ H.zipIdx.flatMap (fun p => if eqL p.1 H[j] then [p] else []),
-      p = (H[j], j) := by
-    rintro ⟨T, k⟩ hp
-    obtain ⟨⟨T', k'⟩, hk, hpp⟩ := List.mem_flatMap.mp hp
-    split_ifs at hpp with he
-    · rw [List.mem_singleton] at hpp
-      simp only [Prod.mk.injEq] at hpp
-      obtain ⟨rfl, rfl⟩ := hpp
-      rw [eqL_iff] at he
-      subst he
-      rw [List.mem_zipIdx_iff_getElem?] at hk
-      obtain ⟨hk', he⟩ := List.getElem?_eq_some_iff.mp hk
-      have : k = j := (hnd.getElem_inj_iff).mp he
-      subst this
-      rfl
-    · simp at hpp
-  have hin : (H[j], j) ∈ H.zipIdx.flatMap (fun p => if eqL p.1 H[j] then [p] else []) := by
-    refine List.mem_flatMap.mpr ⟨(H[j], j), ?_, ?_⟩
-    · rw [List.mem_zipIdx_iff_getElem?]
-      exact List.getElem?_eq_some_iff.mpr ⟨hj, rfl⟩
-    · simp [(eqL_iff _ _).mpr rfl]
-  split
-  · rename_i hB
-    rw [hB] at hin
-    simp at hin
-  · rename_i p B hB
-    have : p = (H[j], j) := hmem p (by rw [hB]; exact List.mem_cons_self)
-    rw [this]
+  refine foldl_take_one_eq (a := (H[j], j)) (mem_matches_iff.mpr ⟨⟨hj, rfl⟩, rfl⟩) ?_
+  rintro ⟨T, k⟩ hp
+  obtain ⟨⟨hk, he⟩, rfl⟩ := mem_matches_iff.mp hp
+  obtain rfl : k = j := (hnd.getElem_inj_iff).mp he
+  rfl
 
 end Parents
 
@@ -486,21 +403,10 @@ theorem range_flatMap_lt (m n : ℕ) :
       simp [hn]
 
 theorem posOf_le (H : List (List ℕ)) (S : List ℕ) : posOf H S ≤ H.length := by
-  unfold posOf
-  rw [foldl_take_one]
-  split
-  · exact Nat.zero_le _
-  · rename_i p B hB
-    have hp : p ∈ H.zipIdx.flatMap fun p => if eqL p.1 S then [p] else [] := by
-      rw [hB]
-      exact List.mem_cons_self
-    obtain ⟨⟨T, j⟩, hj, hpp⟩ := List.mem_flatMap.mp hp
-    split_ifs at hpp
-    · rw [List.mem_singleton] at hpp
-      subst hpp
-      rw [List.mem_zipIdx_iff_getElem?] at hj
-      exact (List.getElem?_eq_some_iff.mp hj).1
-    · simp at hpp
+  refine foldl_take_one_le fun p hp => ?_
+  simp only [List.mem_flatMap, List.mem_ite_nil_right, List.mem_singleton] at hp
+  obtain ⟨_, hq, -, rfl⟩ := hp
+  exact List.snd_lt_of_mem_zipIdx hq
 
 section Built2
 
@@ -613,12 +519,8 @@ theorem degree_buildTree (v : Fin ((clustersOf l).length + 1)) :
   have hpar := depB_parB hl hc hm
   have h1 : (graph (buildTree m l)).degree v =
       (parentGraph (0 : Fin ((clustersOf l).length + 1)) (parB (clustersOf l))).degree v := by
-    rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree,
-      SimpleGraph.neighborFinset_eq_filter, SimpleGraph.neighborFinset_eq_filter]
-    congr 1
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    exact adj_buildTree v w
+    simp only [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter,
+      adj_buildTree]
   rw [h1, degree_parentGraph hpar]
   congr 1
   rw [Fin.univ_succ, Finset.filter_cons, ite_eq_right (by simp)]
@@ -680,11 +582,16 @@ theorem singleton_mem_clustersOf (x : Fin m) (hx : (x : ℕ) ≠ 0) :
   have hxa : x ∈ Finset.univ.erase (⟨0, hm⟩ : Fin m) :=
     Finset.mem_erase.mpr ⟨fun h => hx (by rw [h]), Finset.mem_univ _⟩
   obtain ⟨S, hS, hSe⟩ := (clustersOf_spec hl hm).2.2.2 {x} (hH.2.2.1 x hxa)
-  have hcan : [(x : ℕ)].Pairwise (· < ·) ∧ ∀ z ∈ [(x : ℕ)], z < m := by simp
-  have : finsetOf m [(x : ℕ)] = {x} := by
-    ext y
-    simp [mem_finsetOf, Fin.ext_iff]
-  rwa [← eq_of_finsetOf_eq (canon_clustersOf hl hc hm S hS) hcan (hSe.trans this.symm)]
+  rwa [← eq_singleton_of_finsetOf (canon_clustersOf hl hc hm S hS) hSe]
+
+/- Let `l` list the edge splits of a tree on `m > 0` taxa, each split strictly increasing with
+entries below `m`. For a taxon `x ≠ 0`, the cluster `[x]` is at some position `j` of
+`clustersOf l`, and `posOf` gives `j + 1`. -/
+private theorem exists_posOf_singleton (x : Fin m) (hx : (x : ℕ) ≠ 0) :
+    ∃ j, ∃ hj : j < (clustersOf l).length, (clustersOf l)[j] = [(x : ℕ)] ∧
+      posOf (clustersOf l) [(x : ℕ)] = j + 1 := by
+  obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp (singleton_mem_clustersOf hl hc hm x hx)
+  exact ⟨j, hj, he, by rw [← he, posOf_spec hl hm hj]⟩
 
 omit hm in
 theorem m_le_length : m ≤ l.length := by
@@ -692,11 +599,7 @@ theorem m_le_length : m ≤ l.length := by
     intro S hS
     obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp hS
     obtain ⟨T, hT, hTe⟩ := (hl {x}).1 (singleton_mem_edgeSplits U x)
-    have hcan : [(x : ℕ)].Pairwise (· < ·) ∧ ∀ z ∈ [(x : ℕ)], z < m := by simp
-    have : finsetOf m [(x : ℕ)] = {x} := by
-      ext y
-      simp [mem_finsetOf, Fin.ext_iff]
-    rw [List.mem_toFinset, ← eq_of_finsetOf_eq (hc T hT) hcan (hTe.trans this.symm)]
+    rw [List.mem_toFinset, ← eq_singleton_of_finsetOf (hc T hT) hTe]
     exact hT
   have h1 := Finset.card_le_card hsub
   rw [Finset.card_image_of_injective _ (fun x y h => Fin.ext (by simpa using h)),
@@ -730,10 +633,7 @@ theorem cl_card_one_iff {j : ℕ} (hj : j < (clustersOf l).length) :
     · have : x ∈ finsetOf m (clustersOf l)[j] := hx ▸ Finset.mem_singleton_self x
       rw [← e]
       exact mem_finsetOf.mp this
-    · refine eq_of_finsetOf_eq hcan (by simp) ?_
-      rw [hx]
-      ext y
-      simp [mem_finsetOf, Fin.ext_iff]
+    · exact eq_singleton_of_finsetOf hcan hx
   · rintro ⟨x, -, he⟩
     rw [he, card_finsetOf (by simp)]
     rfl
@@ -763,11 +663,8 @@ theorem isPhyloTree_buildTree : IsPhyloTree m (buildTree m l) := by
       · left
         simp [hx0]
       · right
-        have hmem := singleton_mem_clustersOf hl hc hm ⟨x, hx⟩ hx0
-        obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp hmem
-        refine ⟨j, hj, ?_, ⟨x, hx⟩, hx0, he⟩
-        simp only [hx0, decide_false, Bool.false_eq_true, ↓reduceIte]
-        rw [← he, posOf_spec hl hm hj]
+        obtain ⟨j, hj, he, hp⟩ := exists_posOf_singleton hl hc hm ⟨x, hx⟩ hx0
+        exact ⟨j, hj, by simpa [hx0] using hp, ⟨x, hx⟩, hx0, he⟩
     · rintro (rfl | ⟨j, hj, rfl, x, hx0, he⟩)
       · exact ⟨0, List.mem_range.mpr hm, by simp⟩
       · refine ⟨x, List.mem_range.mpr x.isLt, ?_⟩
@@ -813,28 +710,15 @@ theorem isPhyloTree_buildTree : IsPhyloTree m (buildTree m l) := by
     rw [List.mem_range] at hx hy
     by_cases hx0 : x = 0 <;> by_cases hy0 : y = 0
     · rw [hx0, hy0]
-    · exfalso
-      have hmem := singleton_mem_clustersOf hl hc hm ⟨y, hy⟩ hy0
-      obtain ⟨j, hj, hje⟩ := List.mem_iff_getElem.mp hmem
-      simp only [hx0, hy0, decide_true, decide_false, Bool.false_eq_true, ↓reduceIte] at he
-      rw [← hje, posOf_spec hl hm hj] at he
-      omega
-    · exfalso
-      have hmem := singleton_mem_clustersOf hl hc hm ⟨x, hx⟩ hx0
-      obtain ⟨j, hj, hje⟩ := List.mem_iff_getElem.mp hmem
-      simp only [hx0, hy0, decide_true, decide_false, Bool.false_eq_true, ↓reduceIte] at he
-      rw [← hje, posOf_spec hl hm hj] at he
-      omega
-    · have hmx := singleton_mem_clustersOf hl hc hm ⟨x, hx⟩ hx0
-      have hmy := singleton_mem_clustersOf hl hc hm ⟨y, hy⟩ hy0
-      obtain ⟨j, hj, hje⟩ := List.mem_iff_getElem.mp hmx
-      obtain ⟨k, hk, hke⟩ := List.mem_iff_getElem.mp hmy
-      simp only [hx0, hy0, decide_false, Bool.false_eq_true, ↓reduceIte] at he
-      rw [← hje, ← hke, posOf_spec hl hm hj, posOf_spec hl hm hk] at he
-      have : j = k := by omega
-      subst this
-      have := hje.symm.trans hke
-      simpa using this
+    · obtain ⟨j, hj, -, hp⟩ := exists_posOf_singleton hl hc hm ⟨y, hy⟩ hy0
+      simp [hx0, hy0, hp] at he
+    · obtain ⟨j, hj, -, hp⟩ := exists_posOf_singleton hl hc hm ⟨x, hx⟩ hx0
+      simp [hx0, hy0, hp] at he
+    · obtain ⟨j, hj, hje, hp⟩ := exists_posOf_singleton hl hc hm ⟨x, hx⟩ hx0
+      obtain ⟨k, hk, hke, hq⟩ := exists_posOf_singleton hl hc hm ⟨y, hy⟩ hy0
+      simp only [hx0, hy0, decide_false, Bool.false_eq_true, ↓reduceIte, hp, hq] at he
+      obtain rfl : j = k := by omega
+      simpa using hje.symm.trans hke
   · intro v
     refine Fin.cases ?_ (fun j => ?_) v
     · rw [degree_buildTree_zero hl hc hm]
@@ -1009,17 +893,13 @@ theorem labB_zero : labB hl hc hm ⟨0, hm⟩ = 0 := by
 
 theorem clV_labB {x : Fin m} (hx : (x : ℕ) ≠ 0) :
     clV (m := m) (l := l) (labB hl hc hm x) = {x} := by
-  have hmem := singleton_mem_clustersOf hl hc hm x hx
-  obtain ⟨j, hj, hje⟩ := List.mem_iff_getElem.mp hmem
+  obtain ⟨j, hj, hje, hp⟩ := exists_posOf_singleton hl hc hm x hx
   have hv : labB hl hc hm x = (⟨j, hj⟩ : Fin _).succ := by
     apply Fin.ext
     rw [labB_val]
-    simp only [hx, decide_false, Bool.false_eq_true, ↓reduceIte, Fin.val_succ]
-    rw [← hje, posOf_spec hl hm hj]
+    simpa [hx] using hp
   rw [hv, clV_succ]
-  simp only [hje]
-  ext y
-  simp [mem_finsetOf, Fin.ext_iff]
+  simp only [hje, finsetOf_singleton]
 
 omit hc hm hl in
 theorem dist_buildTree (u w : Fin ((clustersOf l).length + 1)) :
@@ -1090,21 +970,14 @@ end Built7
 
 /-! ### The running time of the building program -/
 
+attribute [local fun_prop] PolyRaw PolyRaw.id PolyRaw.const PolyRaw.comp PolyRaw.pair PolyRaw.fst
+  PolyRaw.snd PolyRaw.ite PolyRaw.lt PolyRaw.eqNat PolyRaw.succ PolyRaw.cons
+  PolyRaw.append PolyRaw.length PolyRaw.zipIdx PolyRaw.listFlatMap PolyRaw.listMap
+  polyRaw_memN polyRaw_memL polyRaw_eqL
+
 theorem polyRaw_subL : PolyRaw (fun p : List ℕ × List ℕ => subL p.1 p.2) := by
-  have hf : PolyRaw (fun q : (List ℕ × List ℕ) × ℕ =>
-      if memN q.2 q.1.2 then ([] : List Bool) else [true]) :=
-    PolyRaw.ite (PolyRaw.comp (f := fun q : (List ℕ × List ℕ) × ℕ => (q.2, q.1.2))
-        (g := fun r : ℕ × List ℕ => memN r.1 r.2)
-        (PolyRaw.pair PolyRaw.snd (PolyRaw.comp PolyRaw.fst PolyRaw.snd)) polyRaw_memN)
-      PolyRaw.nil (PolyRaw.singleton (PolyRaw.const true))
-  have hm : PolyRaw (fun p : List ℕ × List ℕ =>
-      (p.1.flatMap fun z => if memN z p.2 then ([] : List Bool) else [true])) :=
-    PolyRaw.listFlatMap (h := fun p : List ℕ × List ℕ => p.1)
-      (f := fun p z => if memN z p.2 then [] else [true]) PolyRaw.fst hf
-  exact PolyRaw.comp (f := fun p : List ℕ × List ℕ =>
-      ((p.1.flatMap fun z => if memN z p.2 then ([] : List Bool) else [true]).length, 0))
-    (g := fun r : ℕ × ℕ => decide (r.1 = r.2))
-    (PolyRaw.pair (PolyRaw.comp hm PolyRaw.length) (PolyRaw.const 0)) PolyRaw.natEq
+  unfold subL
+  fun_prop
 
 /- One step of the duplicate removal. -/
 def dedupStep (q : List (List ℕ) × List ℕ) : List (List ℕ) :=
@@ -1128,11 +1001,9 @@ theorem len_foldl_dedupStep (acc : List (List ℕ)) (l : List (List ℕ)) :
       omega
 
 theorem polyRaw_dedupL : PolyRaw dedupL := by
-  have hstep : PolyRaw dedupStep :=
-    PolyRaw.ite (PolyRaw.comp (f := fun q : List (List ℕ) × List ℕ => (q.2, q.1))
-        (g := fun r : List ℕ × List (List ℕ) => memL r.1 r.2) (PolyRaw.pair PolyRaw.snd
-        PolyRaw.fst) polyRaw_memL) PolyRaw.fst (PolyRaw.append PolyRaw.fst
-      (PolyRaw.singleton PolyRaw.snd))
+  have hstep : PolyRaw dedupStep := by
+    unfold dedupStep
+    fun_prop
   have hfold := PolyRaw.foldl hstep Polynomial.X (fun c l => by
     simp only [Polynomial.eval_X]
     rw [PolyRaw.encode_pair, List.length_append, length_delimit]
@@ -1142,40 +1013,24 @@ theorem polyRaw_dedupL : PolyRaw dedupL := by
     (PolyRaw.pair (PolyRaw.const []) PolyRaw.id) hfold).congr fun l => rfl
 
 theorem polyRaw_clustersOf : PolyRaw clustersOf := by
-  have hf : PolyRaw (fun q : List (List ℕ) × List ℕ =>
-      if memN 0 q.2 then ([] : List (List ℕ)) else [q.2]) :=
-    PolyRaw.ite (PolyRaw.comp (f := fun q : List (List ℕ) × List ℕ => (0, q.2))
-        (g := fun r : ℕ × List ℕ => memN r.1 r.2) (PolyRaw.pair (PolyRaw.const 0) PolyRaw.snd)
-        polyRaw_memN) PolyRaw.nil (PolyRaw.singleton PolyRaw.snd)
   have hfl : PolyRaw (fun l : List (List ℕ) =>
-      l.flatMap fun S => if memN 0 S then ([] : List (List ℕ)) else [S]) :=
-    PolyRaw.listFlatMap (h := fun l : List (List ℕ) => l)
-      (f := fun _ S => if memN 0 S then [] else [S]) PolyRaw.id hf
-  exact (PolyRaw.comp hfl polyRaw_dedupL).congr fun l => rfl
+      l.flatMap fun S => if memN 0 S then ([] : List (List ℕ)) else [S]) := by
+    fun_prop
+  exact hfl.comp polyRaw_dedupL
+
+attribute [local fun_prop] polyRaw_subL
 
 theorem polyRaw_supersL :
-    PolyRaw (fun p : List (List ℕ) × List ℕ => supersL p.1 p.2) := by
-  have hc : PolyRaw (fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) =>
-      subL q.1.2 q.2.1 && decide (q.1.2.length < q.2.1.length)) :=
-    PolyRaw.boolOp (· && ·)
-      (PolyRaw.comp (f := fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) => (q.1.2, q.2.1))
-        (g := fun r : List ℕ × List ℕ => subL r.1 r.2)
-        (PolyRaw.pair (PolyRaw.comp PolyRaw.fst PolyRaw.snd) (PolyRaw.comp PolyRaw.snd
-          PolyRaw.fst)) polyRaw_subL)
-      (PolyRaw.comp (f := fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) =>
-          (q.1.2.length, q.2.1.length))
-        (g := fun r : ℕ × ℕ => decide (r.1 < r.2))
-        (PolyRaw.pair (PolyRaw.comp (PolyRaw.comp PolyRaw.fst PolyRaw.snd) PolyRaw.length)
-          (PolyRaw.comp (PolyRaw.comp PolyRaw.snd PolyRaw.fst) PolyRaw.length)) PolyRaw.natLt)
-  exact (PolyRaw.listFlatMap (h := fun p : List (List ℕ) × List ℕ => p.1.zipIdx)
+    PolyRaw (fun p : List (List ℕ) × List ℕ => supersL p.1 p.2) :=
+  PolyRaw.listFlatMap (h := fun p : List (List ℕ) × List ℕ => p.1.zipIdx)
     (f := fun p q => if subL p.2 q.1 && decide (p.2.length < q.1.length) then [q] else [])
-    (PolyRaw.comp PolyRaw.fst PolyRaw.zipIdx)
-    (PolyRaw.ite hc (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)).congr fun p => rfl
+    (by fun_prop)
+    (.ite (.boolOp (· && ·) (by fun_prop) (by fun_prop)) (by fun_prop) (by fun_prop))
 
 theorem polyRaw_lastIdx :
     PolyRaw (fun B : List (List ℕ × ℕ) => (B.take 1).foldl (fun _ p => p.2 + 1) 0) := by
-  have hstep : PolyRaw (fun q : ℕ × (List ℕ × ℕ) => q.2.2 + 1) :=
-    PolyRaw.comp (PolyRaw.comp PolyRaw.snd PolyRaw.snd) PolyRaw.succ
+  have hstep : PolyRaw (fun q : ℕ × (List ℕ × ℕ) => q.2.2 + 1) := by
+    fun_prop
   have hfold := PolyRaw.foldl hstep (Polynomial.X + 1) (fun c B => by
     simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
     rw [PolyRaw.encode_pair, List.length_append, length_delimit]
@@ -1199,52 +1054,23 @@ theorem polyRaw_lastIdx :
   exact (PolyRaw.comp (f := fun B : List (List ℕ × ℕ) => (0, B.take 1))
     (PolyRaw.pair (PolyRaw.const 0) polyRaw_take_one) hfold).congr fun B => rfl
 
+/- `polyRaw_lastIdx` after a raw polynomial-time map `B`. -/
+private theorem polyRaw_lastIdx_comp {α : Type} [MetaMathlibExt.BitstringEncoding α]
+    {B : α → List (List ℕ × ℕ)} (hB : PolyRaw B) :
+    PolyRaw (fun a => ((B a).take 1).foldl (fun _ p => p.2 + 1) 0) :=
+  hB.comp polyRaw_lastIdx
+
+attribute [local fun_prop] polyRaw_supersL
+
 theorem polyRaw_parPos : PolyRaw (fun p : List (List ℕ) × List ℕ => parPos p.1 p.2) := by
-  -- the number of strictly shorter candidates, for a candidate `q.2`
-  have hcount : PolyRaw (fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) =>
-      ((supersL q.1.1 q.1.2).flatMap fun r =>
-        if decide (r.1.length < q.2.1.length) then [true] else ([] : List Bool)).length) := by
-    have hf : PolyRaw (fun r : ((List (List ℕ) × List ℕ) × (List ℕ × ℕ)) × (List ℕ × ℕ) =>
-        if decide (r.2.1.length < r.1.2.1.length) then [true] else ([] : List Bool)) :=
-      PolyRaw.ite (PolyRaw.comp
-          (f := fun r : ((List (List ℕ) × List ℕ) × (List ℕ × ℕ)) × (List ℕ × ℕ) =>
-            (r.2.1.length, r.1.2.1.length)) (g := fun x : ℕ × ℕ => decide (x.1 < x.2))
-          (PolyRaw.pair (PolyRaw.comp (PolyRaw.comp PolyRaw.snd PolyRaw.fst) PolyRaw.length)
-            (PolyRaw.comp (PolyRaw.comp (PolyRaw.comp PolyRaw.fst PolyRaw.snd) PolyRaw.fst)
-              PolyRaw.length)) PolyRaw.natLt)
-        (PolyRaw.singleton (PolyRaw.const true)) PolyRaw.nil
-    exact PolyRaw.comp (PolyRaw.listFlatMap
-      (h := fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) => supersL q.1.1 q.1.2)
-      (f := fun q r => if decide (r.1.length < q.2.1.length) then [true] else [])
-      (PolyRaw.comp (f := fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) => q.1)
-        (g := fun p : List (List ℕ) × List ℕ => supersL p.1 p.2) PolyRaw.fst polyRaw_supersL)
-      hf) PolyRaw.length
-  have hB : PolyRaw (fun p : List (List ℕ) × List ℕ => (supersL p.1 p.2).flatMap fun q =>
-      if decide (((supersL p.1 p.2).flatMap fun r =>
-        if decide (r.1.length < q.1.length) then [true] else ([] : List Bool)).length = 0)
-      then [q] else []) :=
-    PolyRaw.listFlatMap (h := fun p : List (List ℕ) × List ℕ => supersL p.1 p.2)
-      (f := fun p q => if decide (((supersL p.1 p.2).flatMap fun r =>
-        if decide (r.1.length < q.1.length) then [true] else ([] : List Bool)).length = 0)
-        then [q] else []) polyRaw_supersL
-      (PolyRaw.ite (PolyRaw.comp (g := fun x : ℕ × ℕ => decide (x.1 = x.2))
-        (PolyRaw.pair hcount (PolyRaw.const 0)) PolyRaw.natEq)
-        (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)
-  exact (PolyRaw.comp hB polyRaw_lastIdx).congr fun p => rfl
+  unfold parPos
+  exact polyRaw_lastIdx_comp (by fun_prop)
 
 theorem polyRaw_posOf : PolyRaw (fun p : List (List ℕ) × List ℕ => posOf p.1 p.2) := by
-  have hB : PolyRaw (fun p : List (List ℕ) × List ℕ =>
-      p.1.zipIdx.flatMap fun q => if eqL q.1 p.2 then [q] else []) :=
-    PolyRaw.listFlatMap (h := fun p : List (List ℕ) × List ℕ => p.1.zipIdx)
-      (f := fun p q => if eqL q.1 p.2 then [q] else [])
-      (PolyRaw.comp PolyRaw.fst PolyRaw.zipIdx)
-      (PolyRaw.ite (PolyRaw.comp
-          (f := fun q : (List (List ℕ) × List ℕ) × (List ℕ × ℕ) => (q.2.1, q.1.2))
-          (g := fun r : List ℕ × List ℕ => eqL r.1 r.2)
-          (PolyRaw.pair (PolyRaw.comp PolyRaw.snd PolyRaw.fst)
-            (PolyRaw.comp PolyRaw.fst PolyRaw.snd)) polyRaw_eqL)
-        (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)
-  exact (PolyRaw.comp hB polyRaw_lastIdx).congr fun p => rfl
+  unfold posOf
+  exact polyRaw_lastIdx_comp (by fun_prop)
+
+attribute [local fun_prop] polyRaw_parPos polyRaw_posOf
 
 /- The edge list of the built tree. -/
 def edgesB (H : List (List ℕ)) : List (ℕ × ℕ) := H.zipIdx.map fun p => (p.2 + 1, parPos H p.1)
@@ -1255,67 +1081,27 @@ def leavesB (m : ℕ) (l H : List (List ℕ)) : List ℕ :=
     fun x => if decide (x = 0) then 0 else posOf H [x]
 
 theorem polyRaw_edgesB : PolyRaw edgesB := by
-  have hf : PolyRaw (fun r : List (List ℕ) × (List ℕ × ℕ) => (r.2.2 + 1, parPos r.1 r.2.1)) :=
-    PolyRaw.pair (PolyRaw.comp (f := fun r : List (List ℕ) × (List ℕ × ℕ) => r.2.2)
-        (g := fun n : ℕ => n + 1) (PolyRaw.comp PolyRaw.snd PolyRaw.snd) PolyRaw.succ)
-      (PolyRaw.comp (f := fun r : List (List ℕ) × (List ℕ × ℕ) => (r.1, r.2.1))
-        (g := fun x : List (List ℕ) × List ℕ => parPos x.1 x.2)
-        (PolyRaw.pair PolyRaw.fst (PolyRaw.comp PolyRaw.snd PolyRaw.fst)) polyRaw_parPos)
-  exact (PolyRaw.listMap (h := fun H : List (List ℕ) => H.zipIdx)
-    (f := fun H p => (p.2 + 1, parPos H p.1)) PolyRaw.zipIdx hf).congr fun H => rfl
+  unfold edgesB
+  fun_prop
 
 theorem polyRaw_leavesB :
     PolyRaw (fun q : ℕ × List (List ℕ) × List (List ℕ) => leavesB q.1 q.2.1 q.2.2) := by
   have hR : PolyRaw (fun q : ℕ × List (List ℕ) × List (List ℕ) => List.range (q.2.1.length + 1)) :=
-    (PolyRaw.comp (f := fun q : ℕ × List (List ℕ) × List (List ℕ) => ([] : List ℕ) :: q.2.1)
-      (g := fun L : List (List ℕ) => List.range L.length)
-      (PolyRaw.cons (PolyRaw.const []) (PolyRaw.comp PolyRaw.snd PolyRaw.fst))
-      PolyRaw.rangeLength).congr fun q => by simp
-  have hX : PolyRaw (fun q : ℕ × List (List ℕ) × List (List ℕ) =>
-      (List.range (q.2.1.length + 1)).flatMap fun x => if decide (x < q.1) then [x] else []) :=
-    PolyRaw.listFlatMap (h := fun q : ℕ × List (List ℕ) × List (List ℕ) =>
-        List.range (q.2.1.length + 1))
-      (f := fun q x => if decide (x < q.1) then [x] else []) hR
-      (PolyRaw.ite (PolyRaw.comp
-          (f := fun r : (ℕ × List (List ℕ) × List (List ℕ)) × ℕ => (r.2, r.1.1))
-          (g := fun x : ℕ × ℕ => decide (x.1 < x.2))
-          (PolyRaw.pair PolyRaw.snd (PolyRaw.comp PolyRaw.fst PolyRaw.fst)) PolyRaw.natLt)
-        (PolyRaw.singleton PolyRaw.snd) PolyRaw.nil)
-  have hg : PolyRaw (fun r : (ℕ × List (List ℕ) × List (List ℕ)) × ℕ =>
-      if decide (r.2 = 0) then 0 else posOf r.1.2.2 [r.2]) :=
-    PolyRaw.ite (PolyRaw.comp (f := fun r : (ℕ × List (List ℕ) × List (List ℕ)) × ℕ => (r.2, 0))
-        (g := fun x : ℕ × ℕ => decide (x.1 = x.2))
-        (PolyRaw.pair PolyRaw.snd (PolyRaw.const 0)) PolyRaw.natEq) (PolyRaw.const 0)
-      (PolyRaw.comp (f := fun r : (ℕ × List (List ℕ) × List (List ℕ)) × ℕ => (r.1.2.2, [r.2]))
-        (g := fun x : List (List ℕ) × List ℕ => posOf x.1 x.2)
-        (PolyRaw.pair (PolyRaw.comp (f := fun r : (ℕ × List (List ℕ) × List (List ℕ)) × ℕ => r.1)
-          (g := fun q : ℕ × List (List ℕ) × List (List ℕ) => q.2.2) PolyRaw.fst
-          (PolyRaw.comp PolyRaw.snd PolyRaw.snd)) (PolyRaw.singleton PolyRaw.snd)) polyRaw_posOf)
-  exact (PolyRaw.listMap (h := fun q : ℕ × List (List ℕ) × List (List ℕ) =>
-      (List.range (q.2.1.length + 1)).flatMap fun x => if decide (x < q.1) then [x] else [])
-    (f := fun q x => if decide (x = 0) then 0 else posOf q.2.2 [x]) hX hg).congr fun q => rfl
+    PolyRaw.comp (f := fun q : ℕ × List (List ℕ) × List (List ℕ) => ([] : List ℕ) :: q.2.1)
+      (by fun_prop) PolyRaw.rangeLength
+  unfold leavesB
+  fun_prop
 
 theorem buildTree_eq (m : ℕ) (l : List (List ℕ)) :
     buildTree m l = ((clustersOf l).length + 1, edgesB (clustersOf l),
       leavesB m l (clustersOf l)) := rfl
 
+attribute [local fun_prop] polyRaw_clustersOf polyRaw_edgesB polyRaw_leavesB
+
 theorem polyRaw_buildTree : PolyRaw (fun q : ℕ × List (List ℕ) => buildTree q.1 q.2) := by
-  have hH : PolyRaw (fun q : ℕ × List (List ℕ) => clustersOf q.2) :=
-    PolyRaw.comp (f := fun q : ℕ × List (List ℕ) => q.2) (g := clustersOf) PolyRaw.snd
-      polyRaw_clustersOf
-  have h1 : PolyRaw (fun q : ℕ × List (List ℕ) => (clustersOf q.2).length + 1) :=
-    PolyRaw.comp (f := fun q : ℕ × List (List ℕ) => (clustersOf q.2).length)
-      (g := fun n : ℕ => n + 1)
-      (PolyRaw.comp (f := fun q : ℕ × List (List ℕ) => clustersOf q.2)
-        (g := fun H : List (List ℕ) => H.length) hH PolyRaw.length) PolyRaw.succ
-  have h2 : PolyRaw (fun q : ℕ × List (List ℕ) => edgesB (clustersOf q.2)) :=
-    PolyRaw.comp (f := fun q : ℕ × List (List ℕ) => clustersOf q.2) (g := edgesB) hH
-      polyRaw_edgesB
-  have h3 : PolyRaw (fun q : ℕ × List (List ℕ) => leavesB q.1 q.2 (clustersOf q.2)) :=
-    PolyRaw.comp (f := fun q : ℕ × List (List ℕ) => (q.1, q.2, clustersOf q.2))
-      (g := fun r : ℕ × List (List ℕ) × List (List ℕ) => leavesB r.1 r.2.1 r.2.2)
-      (PolyRaw.pair PolyRaw.fst (PolyRaw.pair PolyRaw.snd hH)) polyRaw_leavesB
-  refine (PolyRaw.pair h1 (PolyRaw.pair h2 h3)).congr fun q => ?_
-  rw [buildTree_eq]
+  have h : PolyRaw (fun q : ℕ × List (List ℕ) => ((clustersOf q.2).length + 1,
+      edgesB (clustersOf q.2), leavesB q.1 q.2 (clustersOf q.2))) := by
+    fun_prop
+  exact h.congr fun q => (buildTree_eq q.1 q.2).symm
 
 end WantedExt.Biology.TBRKernelWanted.Kernel

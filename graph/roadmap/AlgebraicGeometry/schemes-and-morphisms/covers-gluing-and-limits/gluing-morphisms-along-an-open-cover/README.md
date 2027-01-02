@@ -12,5 +12,5 @@ The overlap condition means there is no choice of which local description to use
 
 ## In Mathlib
 
-- [The Zariski hypercover formed by the gluing charts and their pairwise overlaps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/GluingOneHypercover.lean#L39 "AlgebraicGeometry.Scheme.GlueData.oneHypercover")
-- [Assembling the local schemes in a relative gluing datum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/RelativeGluing.lean#L101 "AlgebraicGeometry.Scheme.Cover.RelativeGluingData.glued")
+- [The Zariski hypercover formed by the gluing charts and their pairwise overlaps](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/GluingOneHypercover.lean#L42 "AlgebraicGeometry.Scheme.GlueData.oneHypercover")
+- [Assembling the local schemes in a relative gluing datum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/RelativeGluing.lean#L106 "AlgebraicGeometry.Scheme.Cover.RelativeGluingData.glued")

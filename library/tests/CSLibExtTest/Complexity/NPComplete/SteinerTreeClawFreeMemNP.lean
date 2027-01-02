@@ -52,8 +52,6 @@ example : steinerTreeClawFreeDec (bitEncode ((1, [], [0], 1) : SteinerTreeInstan
   constructor
   · classical
     simp [SteinerTree.steinerTreeDec, SteinerTree.WellFormed, SteinerTree.SteinerTreeFeasible]
-    rintro _ rfl _ rfl
-    exact .refl _
   · decide +kernel
 
 example : steinerTreeClawFreeDec [true] = false := by

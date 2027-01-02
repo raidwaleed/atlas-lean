@@ -32,8 +32,9 @@ and this module makes no claim that the JIS authors originated it.
 
 namespace MetaMathlibExt
 
-/-- Primality of `5` for the Legendre-symbol API. Scoped (not global), so
-importers only see it under `open scoped MetaMathlibExt`. -/
+/-- Primality of `5` for the Legendre-symbol API. Scoped (not global), so importers only see it when
+the namespace `MetaMathlibExt` is open (`open MetaMathlibExt`, `open scoped MetaMathlibExt`, or
+inside `namespace MetaMathlibExt`). -/
 scoped instance instFactPrimeOfNatNat_mathlibExt : Fact (Nat.Prime 5) :=
   ⟨by decide⟩
 

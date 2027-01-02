@@ -12,5 +12,5 @@ The open sets of a space form a frame, so every space gives a locale; a locale b
 
 ## In Mathlib
 
-- [The open sets of a space form a frame, functorially in the space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/CompHaus/Frm.lean#L21 "topCatOpToFrm")
-- [The points of a frame are its frame homomorphisms to truth values](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/Category/FrameAdjunction.lean#L55 "Locale.PT")
+- [The open sets of a space form a frame, functorially in the space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/CompHaus/Frm.lean#L24 "topCatOpToFrm")
+- [The points of a frame are its frame homomorphisms to truth values](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Order/Category/FrameAdjunction.lean#L57 "Locale.PT")

@@ -108,7 +108,6 @@ private noncomputable def tied : Model cohort where
 private lemma score_one (K : Finset (Finset (Fin 3))) : tied.score K = 1 := by
   classical
   simp [Model.score, tied, finitePosterior, finiteEvidence]
-  exact ⟨univ, by decide, fun _ _ => subset_univ _⟩
 
 private def types (P : Finpartition cohort) (i : Fin 2) : ℕ :=
   if {0, 1} ∈ P.parts ∧ i = 0 then 3 else 1

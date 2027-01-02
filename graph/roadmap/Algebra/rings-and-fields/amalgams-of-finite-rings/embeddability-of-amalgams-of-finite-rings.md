@@ -11,6 +11,10 @@ A *ring amalgam* $[S_i ; U ; \phi_i]$, $i \in I$ with $I$ finite, consists of ri
 
 Conventions: rings are associative and are not required to have an identity element (the proof uses semigroup rings $\mathbb{Z}_2[S]$ of semigroups $S$ without identity); a finite ring amalgam may contain a ring that lies outside a given class, and the source also shows undecidability when the amalgam is restricted to members of the class (the *strong* decision problem) for rings and finite rings. The same statements hold for amalgams of finite semigroups; the source notes that Sapir had obtained Theorem 1.4 earlier by a different method, using Minsky machines.
 
+## Proof sketch
+
+The proof first treats semigroups. Given a finite symmetric partial group $G_1$, the source builds, for each extension $G_4$ of rank four of $G_1$, a semigroup amalgam $A(G_1, G_4)$ of a semigroup $S(G_1, G_4)$ of triples $(i, g, j)$ with the upper half of the Brandt semigroup $B_5(\langle 1 \rangle)$, and proves that $G_1$ embeds in a group (respectively a finite group) exactly when, for some extension $G_4$, the amalgam $A(G_1, G_4)$ embeds, or weakly embeds, in a semigroup (respectively a finite semigroup). Embeddability of finite partial groups in groups and in finite groups is undecidable, as recorded in the survey of Kharlampovich and Sapir cited by the source, and the finitely many extensions of rank four can be listed effectively. Finally, the semigroup amalgam $A = [S_i; U]$ gives the ring amalgam $\mathbb{Z}_2[A] = [\mathbb{Z}_2[S_i]; \mathbb{Z}_2[U]]$: if $A$ (weakly) embeds in a semigroup $T$, then $\mathbb{Z}_2[A]$ (weakly) embeds in $\mathbb{Z}_2[T]$, finite when $T$ is; and a (weak) embedding of $\mathbb{Z}_2[A]$ in a ring $R$ restricts to one of $A$ in the multiplicative semigroup of $R$.
+
 ## Depends on
 
 - [Ring, not necessarily with an identity element](../ring.md)

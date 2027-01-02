@@ -1,5 +1,8 @@
 # Local distributed algorithms
 
+Mathematics Subject Classification (MSC2020): 68W15.
+
+- [Distributed algorithms: core results](distributed-algorithms-core-results.md)
 - [Self-stabilization](self-stabilization.md)
 - [Self-stabilization and eventual legitimacy](self-stabilizing-iff-eventually-always.md)
 - [Message complexity of Hirschberg–Sinclair leader election](message-complexity-of-hirschbergsinclair-leader.md)

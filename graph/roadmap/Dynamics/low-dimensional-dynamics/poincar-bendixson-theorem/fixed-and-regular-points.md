@@ -1,12 +1,13 @@
-# Fixed and regular points of an autonomous vector field
+# Fixed point of an autonomous vector field
 
-Let $M\subseteq\mathbb R^n$ be open and let $f:M\to\mathbb R^n$ be $C^1$. A point $p\in M$ is **fixed** (an equilibrium) if $f(p)=0$ and **regular** if $f(p)\ne0$.
+Let $n\ge0$ be an integer, let $M\subseteq\mathbb R^n$, and let $f:\mathbb R^n\to\mathbb R^n$ be a map, of which only the values on $M$ matter. A point $p\in M$ is called a **fixed point** of the vector field $f$ on $M$, or an **equilibrium**, when $f(p)=0$.
 
-## Depends on
+See [Regular point of an autonomous vector field](regular-point-of-an-autonomous-vector-field.md) for the points of $M$ that are not fixed.
 
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+## Remarks
+
+The definition asks neither that $M$ is open nor that $f$ is continuously differentiable on $M$. A point $p\in M$ is fixed if and only if the constant curve $u(t)=p$, $t\in\mathbb R$, solves $u'=f(u)$. This is not part of the definition.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §6.2, p. 190 (definition preceding Lemma 6.2); §7.3, p. 221 (regular points).
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §6.2, p. 190 (definition preceding Lemma 6.2).

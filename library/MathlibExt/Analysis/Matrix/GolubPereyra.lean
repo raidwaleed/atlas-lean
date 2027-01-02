@@ -39,7 +39,7 @@ private lemma probe (A : Matrix M N ℝ) : ∃ D : Matrix N (Fin A.rank) ℝ,
     Function.Injective (A * D).mulVec := by
   classical
   let S := LinearMap.range A.mulVecLin
-  let b := finBasis ℝ S
+  let b := finBasisOfFinrankEq ℝ S A.finrank_range_mulVecLin
   choose d hd using fun j : Fin A.rank ↦ (b j).prop
   let D : Matrix N (Fin A.rank) ℝ := of fun i j ↦ d j i
   refine ⟨D, mulVec_injective_iff.mpr ?_⟩
@@ -112,7 +112,7 @@ private lemma continuous_pinv {A : ℝ → Matrix M N ℝ} {x : ℝ} (ha : Conti
     apply Submodule.eq_of_le_of_finrank_le
     · change LinearMap.range (A y * D).mulVecLin ≤ _
       rw [mulVecLin_mul]; exact LinearMap.range_comp_le_range ..
-    · change (A y).rank ≤ _; rw [hy, LinearMap.finrank_range_of_inj (inj_of_left lf)]
+    · rw [finrank_range_mulVecLin, hy, LinearMap.finrank_range_of_inj (inj_of_left lf)]
       simp
   have fc : F y * C y = A y := by
     ext i j; have mem : (A y).col j ∈ LinearMap.range (F y).mulVecLin := by

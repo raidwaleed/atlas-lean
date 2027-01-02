@@ -12,5 +12,5 @@ For top-degree forms over the reals, positive rescaling retains a choice of orie
 
 ## In Mathlib
 
-- [`Complex.orientation`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Complex/Orientation.lean#L24 "Complex.orientation"): The orientation of the real plane underlying the complex numbers.
-- [`SameRay`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Ray.lean#L43 "SameRay"): The positive-rescaling relation underlying a ray.
+- [`Complex.orientation`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Complex/Orientation.lean#L26 "Complex.orientation"): The orientation of the real plane underlying the complex numbers.
+- [`SameRay`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Ray.lean#L45 "SameRay"): The positive-rescaling relation underlying a ray.

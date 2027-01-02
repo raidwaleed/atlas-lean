@@ -15,7 +15,7 @@ where $m^C_{0,t}(f) = E[C_t \mid F_{t^*-1} = f, D = 0]$ and
 
 $$\omega(D, F) = \frac{D}{E[D]} - \frac{\dfrac{p(F)}{1 - p(F)}(1 - D)}{E\Bigl[\dfrac{p(F)}{1 - p(F)}(1 - D)\Bigr]}.$$
 
-## Expansion
+## Proof sketch
 
 The Markov property gives $E[h(F_t(0)) \mid F_{t-1}(0), \dots, F_{t-k}(0), D = d] = E[h(F_t(0)) \mid F_{t-1}(0), D = d]$, and independence of the shock from $D$ removes the dependence on $d$; iterating from $t^*$ forward yields statement 1 for the whole state, hence for cumulative cases. Statement 2 is the standard propensity-weighted regression-adjustment representation of the ATT under unconfoundedness and overlap. The point is that comparing locations with the same current epidemic state is valid, while comparing their changes is not (see the companion result).
 

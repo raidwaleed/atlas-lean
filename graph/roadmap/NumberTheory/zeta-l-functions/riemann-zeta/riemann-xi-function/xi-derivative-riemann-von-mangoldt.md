@@ -25,7 +25,7 @@ There is an $A\ge1$ with $N_1(t,t+1)\le A\log(|t|+3)$ for every real $t$. These 
 - [Finiteness of zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md)
 - [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md)
 - [Functional equation of the Riemann xi function](riemann-xi-one-sub.md)
-- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle for a piecewise smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [The xi function in terms of the completed zeta function](riemann-xi-eq-mul-completed-riemann-zeta.md)
 - [Real archimedean gamma factor](../../../../Analysis/special-functions/gamma-function/the-real-archimedean-gamma-factor/deligne-s-gamma-factor-at-a-real-place.md)
 - [Lower bound for the gamma function on half-integer vertical lines](../../../../Analysis/special-functions/gamma-function/euler-gamma-function/exists-le-norm-gamma-int-add-half.md)

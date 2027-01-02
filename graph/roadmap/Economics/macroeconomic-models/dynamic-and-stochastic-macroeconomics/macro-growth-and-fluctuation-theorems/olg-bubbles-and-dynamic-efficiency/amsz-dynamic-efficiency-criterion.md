@@ -13,13 +13,15 @@ $$
 1. If (A) holds and there is $\varepsilon>0$ with $D_t/V_t\ge\varepsilon$ at every date and state, the equilibrium is dynamically efficient: no feasible reallocation makes every generation weakly and some strictly better off.
 2. If (B) holds and there is $\varepsilon>0$ with $D_t/V_t\le-\varepsilon$ at every date and state, the equilibrium is dynamically inefficient.
 
+Weaker bounds are enough. In 1, (A) can be replaced by the assumption that the value $\sum_t\mathbb{E}[\pi_tY_t]$ of aggregate resources is finite. In 2, (B) can be replaced by $F_t(K_t,L_t)-F_t((1-s)K_t,L_t)-s\,\Pi_t\le s\,\omega(s)\,V_t$ at all dates and states, for a function $\omega$ with $\omega(s)\to0$ as $s\to0$. Moreover, if $D_t/V_t\ge\varepsilon$ everywhere, the capital stock is worth the future net cash flows: $\pi_tV_t=\mathbb{E}_t\sum_{j\ge1}\pi_{t+j}D_{t+j}$.
+
 **Remark.** Without (A) the first part fails. Let each generation have one worker, $d=1$, $Y_t=\tfrac12K_t+(1+2K_{t+1})L_t$ with $K_t=4^{-t}$ (the second coefficient is an exogenous sequence), and utility $\ln(1+c^y)+\ln(1+c^o)$. Workers save $K_{t+1}$, consume $1+K_{t+1}$ when young and $\tfrac12K_{t+1}$ when old, and the gross interest rate is $\tfrac12$. Here $D_t/V_t=1$. But if every young worker gives $\tfrac1{10}$ to an old one at every date, everybody gains. The value of labor income is infinite.
 
 ## Expansion
 
-- For 1: capital is priced by $\pi_tV_t=\mathbb{E}_t[\pi_{t+1}(D_{t+1}+V_{t+1})]$, so $\mathbb{E}[\pi_tV_t]\le(1+\varepsilon)^{-t}\pi_0V_0$. By (A) the value $\sum_t\mathbb{E}[\pi_tY_t]$ of aggregate resources is finite.
+- For 1: capital is priced by $\pi_tV_t=\mathbb{E}_t[\pi_{t+1}(D_{t+1}+V_{t+1})]$, so $\mathbb{E}[\pi_tV_t]\le(1+\varepsilon)^{-t}\pi_0V_0$. By (A) the value $\sum_t\mathbb{E}[\pi_tY_t]$ of aggregate resources is finite. Iterating the pricing equation gives $\pi_tV_t=\mathbb{E}_t\sum_{j=1}^T\pi_{t+j}D_{t+j}+\mathbb{E}_t[\pi_{t+T}V_{t+T}]$, and the last term is at most $(1+\varepsilon)^{-T}\pi_tV_t$. So the capital stock is worth the future net cash flows. If nothing makes this term vanish, it can be worth more.
 - A Pareto improvement would cost more than the equilibrium allocation at the prices $\pi$. But by concavity of $F_t$ and the pricing of capital, the net output $Y'_t-I'_t$ of another feasible capital path is worth at most $\lim_T\mathbb{E}[\pi_TV_T]=0$ more than that of the equilibrium. This rules out improving chains of transfers.
-- For 2: lower the investment of date $0$ by $sK_1$ and scale all later capital stocks and investments by $1-s$. At a date $t\ge1$ this saves $sI_t$ and, by Taylor's formula and (B), costs at most $s\Pi_t+\frac{s^2}2MV_t$ of output. The gain is at least $(s\varepsilon-\frac{s^2}2M)V_t>0$ for $0<s<\min(\frac12,\frac{2\varepsilon}M)$. So consumption can be raised at every date and state.
+- For 2: lower the investment of date $0$ by $sK_1$ and scale all later capital stocks and investments by $1-s$. At a date $t\ge1$ this saves $sI_t$ and, by Taylor's formula and (B), costs at most $s\Pi_t+\frac{s^2}2MV_t$ of output. The gain is at least $(s\varepsilon-\frac{s^2}2M)V_t>0$ for $0<s<\min(\frac12,\frac{2\varepsilon}M)$. So consumption can be raised at every date and state. With $\omega$ in place of (B) the gain is at least $s\,(\varepsilon-\omega(s))\,V_t$, which is positive for small $s$.
 
 ## Depends on
 

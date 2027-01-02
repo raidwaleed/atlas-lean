@@ -1168,10 +1168,9 @@ private theorem includeRight_formallyEtale [Algebra.FormallyEtale S D] (E : Type
     (Algebra.TensorProduct.includeRight : E →ₐ[S] D ⊗[S] E).toRingHom.toAlgebra
   change Algebra.FormallyEtale E (D ⊗[S] E)
   let e : E ⊗[S] D ≃ₐ[E] D ⊗[S] E :=
-    { Algebra.TensorProduct.comm S E D with
-      commutes' := fun x => by
-        change Algebra.TensorProduct.comm S E D (x ⊗ₜ[S] (1 : D)) = (1 : D) ⊗ₜ[S] x
-        simp }
+    AlgEquiv.ofCommutes (Algebra.TensorProduct.comm S E D) fun x => by
+      change Algebra.TensorProduct.comm S E D (x ⊗ₜ[S] (1 : D)) = (1 : D) ⊗ₜ[S] x
+      simp
   exact Algebra.FormallyEtale.of_equiv e
 
 /-- The cotangent functor inverts the map from an algebra to its base change along a formally étale
@@ -1493,8 +1492,7 @@ private theorem covered_extendBase (hK : ∀ M : ModuleCat.{u} K, Projective M)
   have hg := covered_localized K A D' B hK (isIso_initMap_of_away A D' B r') σ e
   let P := (restrictBase K A B).obj ((restrictBase A D' B).obj (initObj D' B))
   let ε : P.left ≃ₐ[K] D' :=
-    { RingEquiv.refl D' with
-      commutes' := fun x => (f.commutes x) }
+    AlgEquiv.ofCommutes (RingEquiv.refl D') fun x => f.commutes x
   refine Covered.of_iso _ (Over.isoMk (CommAlgCat.isoMk ε) ?_) hg
   apply CommAlgCat.hom_ext
   ext x
@@ -1731,8 +1729,7 @@ private theorem augPointed_setContractible (ε : V ⟶ (SimplicialObject.const _
 /-- An algebra with a chosen element is recovered by restricting the base from `K[X]` to `K`. -/
 private def pointedAlgEquiv (A : CommAlgCat.{u} K) (t : A) :
     A ≃ₐ[K] (CommAlgCat.restrictScalars (algebraMap K K[X])).obj (pointedAlg A t) :=
-  { RingEquiv.refl A with
-    commutes' := fun r => (Polynomial.aeval_C t r).symm }
+  AlgEquiv.ofCommutes (RingEquiv.refl A) fun r => (Polynomial.aeval_C t r).symm
 
 /-- The simplicial algebra of `augOver ε m` is recovered from `augPointed ε m t` by restricting the
 base from `K[X]` to `K`. -/
@@ -2859,10 +2856,12 @@ variable (f) in
 /-- Restriction of functions to the basic open of `g`, as an algebra map over the base. -/
 private def basicRes : @AlgHom Γ(Y, ⊤) Γ(X, U) Γ(X, X.basicOpen g) _ _ _ (topAlg f U)
     (topAlg f (X.basicOpen g)) :=
-  @AlgHom.mk _ _ _ _ _ _ (topAlg f U) (topAlg f (X.basicOpen g))
-    (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom (fun r =>
+  letI := topAlg f U
+  letI := topAlg f (X.basicOpen g)
+  { toRingHom := (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom
+    commutes' := fun r =>
       ConcreteCategory.congr_hom (f.appLE_map (U := ⊤) (V := U) (V' := X.basicOpen g) le_top
-        (homOfLE (X.basicOpen_le g)).op) r)
+        (homOfLE (X.basicOpen_le g)).op) r }
 
 /-- The chosen refinement to the basic open of `g`, as a map of simplicial algebras. -/
 private def refinementAlg : (resTop C hU).algebra ⟶ (resTop C (hU.basicOpen g)).algebra where

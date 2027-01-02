@@ -10,15 +10,17 @@ $$
 \frac{\prod_j b_j^{\,\beta_j}}{\prod_i a_i^{\,\alpha_i}}=\frac{k^{\mathrm{cat}}_+}{k^{\mathrm{cat}}_-}\,\frac{\prod_j\bigl(k^{\mathrm M}_{b_j}\bigr)^{\beta_j}}{\prod_i\bigl(k^{\mathrm M}_{a_i}\bigr)^{\alpha_i}}.
 $$
 
-So at a chemical equilibrium with positive concentrations the equilibrium constant $k^{\mathrm{eq}}=\prod_jb_j^{\beta_j}/\prod_ia_i^{\alpha_i}$ equals the right-hand side; the source draws from this that the turnover rates and constants of one reaction are constrained by its equilibrium constant. The statement concerns the rate law without modifiers.
+The statement concerns the rate law without modifiers.
 
-## Depends on
+## Remarks
 
-- [Convenience rate law](convenience-rate-law.md)
+The source's claims beyond the statement above.
 
-## Proof depends on
+*The displayed equation.* So at a chemical equilibrium with positive concentrations the equilibrium constant $k^{\mathrm{eq}}=\prod_jb_j^{\beta_j}/\prod_ia_i^{\alpha_i}$ equals the right-hand side; the source draws from this that the turnover rates and constants of one reaction are constrained by its equilibrium constant.
 
-- [Convenience rate law](convenience-rate-law.md)
+## Proof sketch
+
+The proof uses [Convenience rate law](convenience-rate-law.md).
 
 ## Expansion
 

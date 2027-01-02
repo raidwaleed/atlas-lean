@@ -12,5 +12,5 @@ The infimum compares rules using a common prior. It need not be attained by a pa
 
 ## In Mathlib
 
-- [The bound supplied by any Markov estimator's average risk (`ProbabilityTheory.bayesRisk_le_avgRisk`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Decision/Risk/Basic.lean#L55 "ProbabilityTheory.bayesRisk_le_avgRisk").
-- [Bayes risk on a countable parameter space with measurable singletons (`ProbabilityTheory.bayesRisk_countable`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Decision/Risk/Countable.lean#L49 "ProbabilityTheory.bayesRisk_countable").
+- [The bound supplied by any Markov estimator's average risk (`ProbabilityTheory.bayesRisk_le_avgRisk`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Decision/Risk/Basic.lean#L59 "ProbabilityTheory.bayesRisk_le_avgRisk").
+- [Bayes risk on a countable parameter space with measurable singletons (`ProbabilityTheory.bayesRisk_countable`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Decision/Risk/Countable.lean#L52 "ProbabilityTheory.bayesRisk_countable").

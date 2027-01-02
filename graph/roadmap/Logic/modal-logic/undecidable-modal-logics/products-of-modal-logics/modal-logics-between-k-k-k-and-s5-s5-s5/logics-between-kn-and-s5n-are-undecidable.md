@@ -2,7 +2,7 @@
 
 Let $n \ge 3$ and let $L$ be a set of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$. Then $L$ is undecidable.
 
-Here $n$-modal formulas and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number. The page assumes that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+Here $n$-modal formulas and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products of modal logics](../README.md). The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number. The page assumes that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -12,7 +12,8 @@ Kurucz states, as Theorem 42, that for $n \ge 3$ every $n$-modal logic $L$ (in t
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Product Logic](../../product-logic.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

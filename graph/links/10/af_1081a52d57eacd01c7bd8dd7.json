@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-error-correction/asymptotically-good-quantum-ldpc-codes/product-expansion-is-agreement-testability.md"}], "id": "af_1081a52d57eacd01c7bd8dd7", "object": [{"location": {"declaration": "Cslib.CodingTheory.LinearCode.productExpanding_iff_tensorAgreementTestable"}}]}

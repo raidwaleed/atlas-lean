@@ -24,7 +24,7 @@ $$w_b(t_2) = \int_{t_2}^{t_2 + G(t_2)} \frac{\sigma_f x(r) - 1}{y(r)}\,dr$$
 
 along the trajectory of the control with switching times $t_1^*$, $t_2$, $t_2 + G(t_2)$. Then $\mu^* = G(t_2^*)$, and: if $w_b(t_c) \le 0$, $t_2^*$ is the unique zero of $w_b$ in $(t_1^*, t_c]$ (Case 2.1; the source's Theorem IV.1 prints the open interval, but its proof gives $(t_1^*, t_c]$, and $w_b(t_c) = 0$ yields $t_2^* = t_c$); if $0 < w_b(t_c) \le 1/(\gamma K)$, then $t_2^* = t_c$ (Case 2.2); if $w_b(t_c) > 1/(\gamma K)$, $t_2^*$ is the unique $t \in (t_c, t_f)$ with $w_b(t) = 1/(\gamma K)$ (Case 2.3).
 
-## Expansion
+## Proof sketch
 
 On the boundary arc the control $\sigma = 1/x$ makes $y' = \gamma y(\sigma x - 1) = 0$, holding the number of infected exactly at hospital capacity; it is admissible as long as $1/x \in [\sigma_s, \sigma_f]$, which the contact-point condition $x > 1/\sigma_f$ guarantees. Necessary conditions for state-constrained problems (Pontryagin with a measure multiplier) restrict optimal controls to bang–boundary–bang concatenations, and comparison of the remaining finitely many candidates gives uniqueness. The structure says: let the epidemic grow freely until hospitals fill, keep them exactly full, then spend the remaining strict-intervention budget in one block.
 

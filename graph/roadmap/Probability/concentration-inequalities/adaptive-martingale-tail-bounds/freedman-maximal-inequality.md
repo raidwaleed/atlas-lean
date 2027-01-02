@@ -15,6 +15,9 @@ For $s \ge 0$, Bennett's one-step bound shows that $\exp\big(s(X_k - X_0) - \fra
 ## Depends on
 
 - [Finite-horizon adaptive discrete process and its supermartingales](finite-horizon-adaptive-discrete-process.md)
+- [Submartingales of a finite-horizon adaptive discrete process](adaptive-discrete-submartingale.md)
+- [Martingales of a finite-horizon adaptive discrete process](adaptive-discrete-martingale.md)
+- [Law of an adaptive history](../adaptive-event-count/history-law.md)
 - [Bennett's inequality and its Bernstein relaxation](bennett-inequality.md)
 - [Ville's maximal inequality](../../hypothesis-testing/sequential-tests-and-quickest-change-detection/anytime-valid-confidence-sequences/ville/ville-maximal-ineq.md)
 

@@ -9,7 +9,8 @@ Let $c$ bound every key's expected probe complexity, so by Markov's inequality e
 ## Depends on
 
 - [Amortized, worst-case and high-probability probe complexity](amortized-and-worst-case-probe-complexity.md)
-- [Open-addressing insertion without reordering](oa-without-reordering-model.md)
+- [Open-addressed hash table without reordering](oa-without-reordering-model.md)
+- [Probe complexity in open addressing without reordering](oa-probe-complexity.md)
 - [Elastic hashing layout and batch insertion rule](elastic-hashing-layout.md)
 
 ## Proof depends on

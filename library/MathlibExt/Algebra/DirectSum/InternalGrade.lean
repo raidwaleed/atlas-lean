@@ -23,10 +23,10 @@ these ranges decompose the total direct sum: the i-th decomposition coordinate o
 the total module, is the element supported at i with value x i.
 
 Finite generation of a summand transfers to its coordinate range by the native range instance.
-The semiring construction also applies to modules over rings. For a graded semiring A indexed by an
-additive monoid I
-and a graded module M indexed by an I-set J, the coordinate ranges carry the graded action:
-degree i acting on degree j has degree i +ᵥ j.
+The semiring construction also applies to modules over rings. For a graded monoid A indexed by an
+additive monoid I acting on J by a `VAdd`, and a graded module M indexed by J, the coordinate ranges
+carry the graded action: degree i acting on degree j has degree i +ᵥ j. A graded semiring A and an
+I-set J are a special case.
 
 See Bourbaki, *Algebra*, Chapter II, for direct sums and their internal decompositions.
 -/
@@ -157,21 +157,22 @@ section GradedSMul
 
 universe uR uI uA uJ uM
 
-/-- Let R be a semiring, I an additive monoid and J an I-set, both with decidable equality. Let A
-i and M j be R-semimodules, with A a graded semiring and M a graded A-module. If x belongs to
-internalGrade R I A i and y belongs to internalGrade R J M j, then x • y belongs to
-internalGrade R J M (i +ᵥ j). For included homogeneous elements a and m, this action is the
-inclusion of their graded scalar product. -/
+/-- Let R be a semiring, I an additive monoid and J a type with an addition `I → J → J` (a
+`VAdd`), both with decidable equality. Let A i and M j be R-semimodules, with A a graded monoid and
+M a graded A-module. If x belongs to internalGrade R I A i and y belongs to internalGrade R J M j,
+then x • y belongs to internalGrade R J M (i +ᵥ j). For included homogeneous elements a and m, this
+action is the inclusion of their graded scalar product. The case of a graded semiring A and an I-set
+J (an `AddAction`) is a special case. -/
 instance internalGradeGradedSMul
     (R : Type uR) [Semiring R]
     {I : Type uI} {J : Type uJ}
     [DecidableEq I] [DecidableEq J]
-    [AddMonoid I] [AddAction I J]
+    [AddMonoid I] [VAdd I J]
     (A : I → Type uA)
     [∀ i, AddCommMonoid (A i)] [∀ i, Module R (A i)]
     (M : J → Type uM)
     [∀ j, AddCommMonoid (M j)] [∀ j, Module R (M j)]
-    [DirectSum.GSemiring A]
+    [GradedMonoid.GMonoid A]
     [DirectSum.Gmodule A M] :
     SetLike.GradedSMul
       (DirectSum.internalGrade R I A)

@@ -13,7 +13,7 @@ Consequently
 
 $$\gamma(M)=\beta(M)\qquad\text{and}\qquad\eta(M)=\zeta(M).$$
 
-## Expansion
+## Proof sketch
 
 From a branching, build the *$B$-split*: one row for each uncovered pair $(r,v)$, with a $1$ in column $j$ exactly when the support of column $j$ is reachable from $v$ along $B$. Because each vertex has at most one outgoing arc, the reachable sets along $B$ form nested chains, so the column supports of the split are laminar and the split is conflict-free; the OR of the rows coming from $r$ recovers $r$ since every vertex containing $r$ is reached from some vertex where $r$ is uncovered. Conversely, in a conflict-free split the laminar family of column supports defines a forest on the supports of $M$, which induces a branching of $D_M$ whose uncovered pairs inject into rows of the split. The reformulation turns a matrix problem into a combinatorial optimization on a DAG, which drives the later min-max and approximability results.
 

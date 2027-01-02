@@ -17,6 +17,10 @@ Here $X$ is nonempty, $r$ counts states used at the leaves, and equality in the 
 3. (SPR lower bound.) For binary trees, $|l_f(T_1) - l_f(T_2)| \le d_{SPR}(T_1,T_2)$ for every character $f$, so $d_{MP}(T_1,T_2) \le d_{SPR}(T_1,T_2)$. For rooted binary trees with unrooted versions $\tilde T_i$, $d_{MP}(T_1,T_2) = d_{MP}(\tilde T_1,\tilde T_2) \le d_{SPR}(\tilde T_1,\tilde T_2) \le d_{rSPR}(T_1,T_2)$.
 4. (Diameter bound.) $d_{MP}(T_1,T_2) \le n - 2\sqrt n + 1$.
 
+## Proof sketch
+
+The triangle inequality follows from $|l_f(T_1) - l_f(T_3)| \le |l_f(T_1) - l_f(T_2)| + |l_f(T_2) - l_f(T_3)|$ for each fixed $f$, and $d_{MP} > 0$ for distinct trees because a two-state character given by a split of one tree that is absent from the other scores $1$ on the first and at least $2$ on the second. For unrooted binary trees, one proof of the SPR bound uses the theorem of Bruen and Bryant that exactly $l_f(T) - (r-1)$ SPR moves are needed to make an $r$-state character $f$ convex: one SPR move changes any parsimony score by at most one. For item 2, assume $l_f(T_1)\ge l_f(T_2)$, interchanging the trees if necessary. Give each monochromatic component of an optimal extension on $T_2$ its own state. The score on $T_2$ stays the same, and merging the new states back shows the score on $T_1$ cannot decrease. The diameter bound is tight: there are pairs of trees on $9$ taxa attaining $n - 2\sqrt n + 1 = 4$.
+
 ## Sources
 
 - Mareike Fischer, Steven Kelk, "On the Maximum Parsimony distance between phylogenetic trees", arXiv (2014); Annals of Combinatorics (2016). Section 3 (Definition 3.1, Theorems 3.2, 3.6, 3.8, 3.11, 3.15–3.16, Corollary 3.12). <https://doi.org/10.48550/arXiv.1402.1553>. Published version: Annals of Combinatorics 20(1) (2016), 87–113, <https://doi.org/10.1007/s00026-015-0298-1>; locators above refer to the arXiv version.

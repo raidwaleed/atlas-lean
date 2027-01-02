@@ -1,5 +1,8 @@
 # Full shift and cellular automata
 
+Mathematics Subject Classification (MSC2020): 37B15.
+
+- [Dynamics of cellular automata: core results](dynamics-of-cellular-automata-core-results.md)
 - [Full shift space](full-shift-space.md)
 - [Unit shift](unit-shift.md)
 - [The unit shift as a homeomorphism](shift-homeomorph.md)

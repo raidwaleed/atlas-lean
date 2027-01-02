@@ -1,5 +1,8 @@
 # Euler–Lagrange equation
 
+Mathematics Subject Classification (MSC2020): 49K05.
+
+- [Extremals of one-dimensional variational integrals: core results](extremals-of-one-dimensional-core-results.md)
 - [Partial derivative of the Lagrangian in position](lagrangian-partial-x.md)
 - [Partial derivative of the Lagrangian in velocity](lagrangian-partial-v.md)
 - [Variational extremum](is-variational-extremum.md)

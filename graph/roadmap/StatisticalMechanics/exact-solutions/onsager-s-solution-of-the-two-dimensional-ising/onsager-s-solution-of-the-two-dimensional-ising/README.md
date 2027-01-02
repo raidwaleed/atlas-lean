@@ -2,12 +2,10 @@
 
 ## Finite volume
 
-- [High-temperature expansion](main-high-temperature-expansion.md)
 - [Finite-volume pressure decomposition for $\beta \ge 0$](main-finite-pressure-decomposition.md)
 
 ## The critical point
 
-- [Kramers-Wannier critical point](main-critical-beta-value.md)
 - [$\beta_c$ is the unique real root of $\sinh 2\beta = 1$](main-critical-beta-unique.md)
 - [Continuity of Onsager's pressure at the critical point](main-pressure-continuous-at-critical.md)
 

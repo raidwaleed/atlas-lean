@@ -12,7 +12,7 @@ The component differentials in a complex of complexes commute. The signs in the 
 
 ## In Mathlib
 
-- [Specify how degrees and differential signs combine (`TotalComplexShape`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ComplexShapeSigns.lean#L41 "TotalComplexShape")
-- [Regard the bicomplex as a complex in a category of complexes (`HomologicalComplex₂`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomologicalBicomplex.lean#L37 "HomologicalComplex₂")
-- [Compare summands after shifting the first complex direction (`HomologicalComplex₂.totalShift₁XIso`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/TotalComplexShift.lean#L124 "HomologicalComplex₂.totalShift₁XIso")
-- [Interchange the two directions of totalisation (`HomologicalComplex₂.totalFlipIso`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/TotalComplexSymmetry.lean#L112 "HomologicalComplex₂.totalFlipIso")
+- [Specify how degrees and differential signs combine (`TotalComplexShape`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ComplexShapeSigns.lean#L44 "TotalComplexShape")
+- [Regard the bicomplex as a complex in a category of complexes (`HomologicalComplex₂`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HomologicalBicomplex.lean#L39 "HomologicalComplex₂")
+- [Compare summands after shifting the first complex direction (`HomologicalComplex₂.totalShift₁XIso`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/TotalComplexShift.lean#L128 "HomologicalComplex₂.totalShift₁XIso")
+- [Interchange the two directions of totalisation (`HomologicalComplex₂.totalFlipIso`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/TotalComplexSymmetry.lean#L110 "HomologicalComplex₂.totalFlipIso")

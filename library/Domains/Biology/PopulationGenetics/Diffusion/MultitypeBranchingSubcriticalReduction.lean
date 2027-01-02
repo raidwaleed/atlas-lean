@@ -90,38 +90,25 @@ private theorem exp_sub_one_sub_le (y : ℝ) :
 
 private theorem mul_exp_neg_le {δ s : ℝ} (hδ : 0 < δ) :
     s * Real.exp (-(δ * s)) ≤ 1 / δ := by
-  have h1 := Real.add_one_le_exp (δ * s)
-  have hm : Real.exp (δ * s) * Real.exp (-(δ * s)) = 1 := by rw [← Real.exp_add]; simp
-  have hpos := Real.exp_pos (-(δ * s))
-  rw [le_div_iff₀ hδ]
-  nlinarith [mul_nonneg hpos.le (by linarith : (0 : ℝ) ≤ Real.exp (δ * s) - 1 - δ * s)]
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) hδ, one_mul, mul_comm s]
+  linarith [Real.add_one_le_exp (δ * s)]
 
 private theorem sq_mul_exp_neg_le {δ s : ℝ} (hδ : 0 < δ) (hs : 0 ≤ s) :
     s ^ 2 * Real.exp (-(δ * s)) ≤ 2 / δ ^ 2 := by
-  have h1 := Real.quadratic_le_exp_of_nonneg (mul_nonneg hδ.le hs)
-  have hm : Real.exp (δ * s) * Real.exp (-(δ * s)) = 1 := by rw [← Real.exp_add]; simp
-  have hpos := Real.exp_pos (-(δ * s))
-  have hδ2 : 0 < δ ^ 2 := by positivity
-  rw [le_div_iff₀ hδ2]
-  have hδs : 0 ≤ δ * s := mul_nonneg hδ.le hs
-  nlinarith [mul_nonneg hpos.le
-    (by linarith : (0 : ℝ) ≤ Real.exp (δ * s) - 1 - δ * s - (δ * s) ^ 2 / 2),
-    mul_nonneg hpos.le hδs]
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (Real.exp_pos _) (pow_pos hδ 2),
+    mul_comm (s ^ 2), ← mul_pow]
+  have hδs := mul_nonneg hδ.le hs
+  linarith [Real.quadratic_le_exp_of_nonneg hδs]
 
--- A positive vector has a positive lower bound, also when there are no types.
-private theorem exists_pos_le {d : ℕ} {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) :
-    ∃ δ, 0 < δ ∧ ∀ i, δ ≤ p i := by
-  refine ⟨1 / (1 + ∑ j, 1 / p j), ?_, fun i => ?_⟩
-  · have : 0 ≤ ∑ j, 1 / p j := Finset.sum_nonneg fun j _ => (one_div_pos.2 (hp j)).le
-    positivity
-  · have hs : 0 ≤ ∑ j, 1 / p j := Finset.sum_nonneg fun j _ => (one_div_pos.2 (hp j)).le
-    have hi : 1 / p i ≤ ∑ j, 1 / p j :=
-      Finset.single_le_sum (f := fun j => 1 / p j) (fun j _ => (one_div_pos.2 (hp j)).le)
-        (Finset.mem_univ i)
-    rw [div_le_iff₀ (by linarith)]
-    have := hp i
-    rw [div_le_iff₀ this] at hi
-    nlinarith
+/-- Near a vector with all coordinates positive, one positive lower bound works for every
+coordinate, even when there are no types. -/
+private theorem exists_pos_le_near {d : ℕ} {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) :
+    ∃ δ, 0 < δ ∧ ∀ᶠ q in 𝓝 p, ∀ i, δ ≤ q i := by
+  have h : ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ i, δ < p i :=
+    eventually_all.2 fun i => (eventually_lt_nhds (hp i)).filter_mono nhdsWithin_le_nhds
+  obtain ⟨δ, hδ, hlt⟩ := (eventually_mem_nhdsWithin.and h).exists
+  exact ⟨δ, hδ, eventually_all.2 fun i =>
+    (continuous_apply i).continuousAt.eventually (Ici_mem_nhds (hlt i))⟩
 
 private theorem le_dotProduct {d : ℕ} {p x : Fin d → ℝ} {δ : ℝ} (hp : ∀ i, δ ≤ p i)
     (hx : ∀ i, 0 ≤ x i) : δ * ∑ i, x i ≤ p ⬝ᵥ x := by
@@ -251,14 +238,18 @@ private theorem integrable_grad (hν : ∀ᵐ x ∂ν, ∀ i, 0 ≤ x i) {p : Fi
   rw [Real.norm_eq_abs]
   exact abs_dotProduct_mul_laplaceTest_le w hδ hp hx
 
+/-- For a probability law carried by the nonnegative orthant, a uniform absolute bound on
+that orthant also bounds the absolute value of the integral. -/
+private theorem abs_integral_le_on_orthant (hν : ∀ᵐ x ∂ν, ∀ i, 0 ≤ x i)
+    {f : (Fin d → ℝ) → ℝ} {C : ℝ} (hf : ∀ x, (∀ i, 0 ≤ x i) → |f x| ≤ C) :
+    |∫ x, f x ∂ν| ≤ C := by
+  have h : ∀ᵐ x ∂ν, ‖f x‖ ≤ C := hν.mono fun x hx => by simpa using hf x hx
+  simpa using norm_integral_le_of_norm_le_const h
+
 private theorem abs_grad_le (hν : ∀ᵐ x ∂ν, ∀ i, 0 ≤ x i) {p : Fin d → ℝ} {δ : ℝ}
     (hδ : 0 < δ) (hp : ∀ i, δ ≤ p i) (w : Fin d → ℝ) : |grad ν p w| ≤ ‖w‖ / δ := by
-  have h : ∀ᵐ x ∂ν, ‖(w ⬝ᵥ x) * laplaceTest p x‖ ≤ ‖w‖ / δ := by
-    filter_upwards [hν] with x hx
-    rw [Real.norm_eq_abs]
-    exact abs_dotProduct_mul_laplaceTest_le w hδ hp hx
-  have := norm_integral_le_of_norm_le_const h
-  rwa [probReal_univ, mul_one, Real.norm_eq_abs] at this
+  unfold grad
+  exact abs_integral_le_on_orthant hν fun _ hx => abs_dotProduct_mul_laplaceTest_le w hδ hp hx
 
 private theorem grad_sub (hν : ∀ᵐ x ∂ν, ∀ i, 0 ≤ x i) {p : Fin d → ℝ} {δ : ℝ}
     (hδ : 0 < δ) (hp : ∀ i, δ ≤ p i) (w₁ w₂ : Fin d → ℝ) :
@@ -274,21 +265,11 @@ private theorem grad_sub (hν : ∀ᵐ x ∂ν, ∀ i, 0 ≤ x i) {p : Fin d →
 private theorem abs_lap_taylor_le (hν : ∀ᵐ x ∂ν, ∀ i, 0 ≤ x i) {p q : Fin d → ℝ} {δ : ℝ}
     (hδ : 0 < δ) (hp : ∀ i, δ ≤ p i) (hq : ∀ i, δ ≤ q i) :
     |lap ν q - lap ν p + grad ν p (q - p)| ≤ ‖q - p‖ ^ 2 * (2 / δ ^ 2) := by
-  have hp0 : ∀ i, 0 ≤ p i := fun i => hδ.le.trans (hp i)
-  have hq0 : ∀ i, 0 ≤ q i := fun i => hδ.le.trans (hq i)
-  have heq : lap ν q - lap ν p + grad ν p (q - p) =
-      ∫ x, (laplaceTest q x - laplaceTest p x + ((q - p) ⬝ᵥ x) * laplaceTest p x) ∂ν := by
-    have h1 := integrable_laplaceTest hν hq0
-    have h2 := integrable_laplaceTest hν hp0
-    have h12 : Integrable (fun x => laplaceTest q x - laplaceTest p x) ν := h1.sub h2
-    rw [lap, lap, grad, ← integral_sub h1 h2, ← integral_add h12 (integrable_grad hν hδ hp _)]
-  have h : ∀ᵐ x ∂ν, ‖laplaceTest q x - laplaceTest p x + ((q - p) ⬝ᵥ x) * laplaceTest p x‖ ≤
-      ‖q - p‖ ^ 2 * (2 / δ ^ 2) := by
-    filter_upwards [hν] with x hx
-    rw [Real.norm_eq_abs]
-    exact abs_laplaceTest_taylor_le hδ hp hq hx
-  have := norm_integral_le_of_norm_le_const h
-  rwa [probReal_univ, mul_one, Real.norm_eq_abs, ← heq] at this
+  have h1 := integrable_laplaceTest hν fun i => hδ.le.trans (hq i)
+  have h2 := integrable_laplaceTest hν fun i => hδ.le.trans (hp i)
+  have h12 : Integrable (fun x => laplaceTest q x - laplaceTest p x) ν := h1.sub h2
+  rw [lap, lap, grad, ← integral_sub h1 h2, ← integral_add h12 (integrable_grad hν hδ hp _)]
+  exact abs_integral_le_on_orthant hν fun _ hx => abs_laplaceTest_taylor_le hδ hp hq hx
 
 end Measure
 
@@ -495,37 +476,19 @@ private theorem hasDerivWithinAt_lap (hμ : SolvesForwardEquation b r γ x₀ μ
 private theorem continuousWithinAt_grad (hμ : SolvesForwardEquation b r γ x₀ μ)
     {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) (w : Fin d → ℝ) {s₀ : ℝ} (hs₀ : 0 ≤ s₀) :
     ContinuousWithinAt (fun s => grad (μ s) p w) (Ici 0) s₀ := by
-  obtain ⟨δ', hδ', hpδ'⟩ := exists_pos_le hp
-  have hδ : 0 < δ' / 2 := by positivity
-  have hpδ : ∀ i, δ' / 2 ≤ p i := fun i => by linarith [hpδ' i]
-  have hC : 0 ≤ ‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2) := by positivity
+  obtain ⟨δ, hδ, hnear⟩ := exists_pos_le_near hp
+  have hpδ := hnear.self_of_nhds
   refine continuousWithinAt_of_locally_uniform_approx_of_continuousWithinAt (mem_Ici.2 hs₀) ?_
   intro u hu
   obtain ⟨ε, hε, hεu⟩ := Metric.mem_uniformity_dist.1 hu
-  obtain ⟨h, hh, hhw, hhC⟩ : ∃ h : ℝ, 0 < h ∧ h * ‖w‖ ≤ δ' / 2 ∧
-      h * (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2)) < ε := by
-    refine ⟨min (δ' / 2 / (‖w‖ + 1)) (ε / (2 * (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2) + 1))),
-      lt_min (by positivity) (by positivity), ?_, ?_⟩
-    · calc min (δ' / 2 / (‖w‖ + 1)) _ * ‖w‖ ≤ δ' / 2 / (‖w‖ + 1) * ‖w‖ :=
-            mul_le_mul_of_nonneg_right (min_le_left _ _) (norm_nonneg w)
-        _ ≤ δ' / 2 := by
-            rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
-            nlinarith [norm_nonneg w]
-    · calc min _ (ε / (2 * (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2) + 1))) *
-            (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2)) ≤
-            ε / (2 * (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2) + 1)) * (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2)) :=
-            mul_le_mul_of_nonneg_right (min_le_right _ _) hC
-        _ < ε := by
-            rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
-            nlinarith
-  have hqδ : ∀ i, δ' / 2 ≤ (p + h • w) i := by
-    intro i
-    have hwi : |w i| ≤ ‖w‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm w i
-    have h1 : -(h * ‖w‖) ≤ h * w i := by
-      have := neg_abs_le (w i)
-      nlinarith
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-    linarith [hpδ' i]
+  have ht : Tendsto (fun h : ℝ => h) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
+  have hshift : Tendsto (fun h : ℝ => p + h • w) (𝓝[>] 0) (𝓝 p) := by
+    simpa using (ht.smul_const w).const_add p
+  have herr : Tendsto (fun h : ℝ => h * (‖w‖ ^ 2 * (2 / δ ^ 2))) (𝓝[>] 0) (𝓝 0) := by
+    simpa using ht.mul_const (‖w‖ ^ 2 * (2 / δ ^ 2))
+  obtain ⟨h, hh, hqδ, hhC⟩ := (eventually_mem_nhdsWithin.and
+    ((hshift.eventually hnear).and (herr.eventually (eventually_lt_nhds hε)))).exists
+  change 0 < h at hh
   have hq : ∀ i, 0 < (p + h • w) i := fun i => hδ.trans_le (hqδ i)
   refine ⟨Ici 0, self_mem_nhdsWithin, fun s => (lap (μ s) p - lap (μ s) (p + h • w)) / h, ?_, ?_⟩
   · exact (((hasDerivWithinAt_lap hμ hp hs₀).continuousWithinAt).sub
@@ -541,9 +504,9 @@ private theorem continuousWithinAt_grad (hμ : SolvesForwardEquation b r γ x₀
       field_simp
       ring
     rw [heq, abs_div, abs_of_pos hh, div_lt_iff₀ hh]
-    calc _ ≤ (h * ‖w‖) ^ 2 * (2 / (δ' / 2) ^ 2) := hT
-      _ = h * (‖w‖ ^ 2 * (2 / (δ' / 2) ^ 2)) * h := by ring
-      _ < ε * h := by nlinarith
+    calc _ ≤ (h * ‖w‖) ^ 2 * (2 / δ ^ 2) := hT
+      _ = h * (‖w‖ ^ 2 * (2 / δ ^ 2)) * h := by ring
+      _ < ε * h := mul_lt_mul_of_pos_right hhC hh
 
 -- Along a characteristic `v' = ψ(v)`, the Laplace transform `∫ e^{-v(s)·x} dμ_s` is constant.
 private theorem hasDerivWithinAt_lap_characteristic (hμ : SolvesForwardEquation b r γ x₀ μ)
@@ -551,20 +514,12 @@ private theorem hasDerivWithinAt_lap_characteristic (hμ : SolvesForwardEquation
     (hv : ∀ s ∈ Icc 0 T, HasDerivWithinAt v (branchingMechanism b r γ (v s)) (Icc 0 T) s)
     {s : ℝ} (hs : s ∈ Icc 0 T) :
     HasDerivWithinAt (fun s => lap (μ s) (v s)) 0 (Icc 0 T) s := by
-  obtain ⟨δ', hδ', hpδ'⟩ := exists_pos_le (hpos s hs)
-  have hδ : 0 < δ' / 2 := by positivity
-  have hpδ : ∀ i, δ' / 2 ≤ v s i := fun i => by linarith [hpδ' i]
+  obtain ⟨δ, hδ, hnear⟩ := exists_pos_le_near (hpos s hs)
+  have hpδ := hnear.self_of_nhds
   have hvs := hv s hs
   have hev0 : ∀ᶠ s' in 𝓝[Icc 0 T] s, 0 ≤ s' :=
     eventually_nhdsWithin_of_forall fun s' hs' => hs'.1
-  have hevδ : ∀ᶠ s' in 𝓝[Icc 0 T] s, ∀ i, δ' / 2 ≤ v s' i := by
-    filter_upwards [Filter.Tendsto.eventually_mem hvs.continuousWithinAt
-      (Metric.ball_mem_nhds (v s) hδ)] with s' hs' i
-    have h1 : |v s' i - v s i| < δ' / 2 := by
-      have := (dist_le_pi_dist (v s') (v s) i).trans_lt (Metric.mem_ball.1 hs')
-      rwa [Real.dist_eq] at this
-    have h2 := (abs_lt.1 h1).1
-    linarith [hpδ' i]
+  have hevδ := hvs.continuousWithinAt.tendsto.eventually hnear
   have hD : (fun s' => lap (μ s') (v s) - lap (μ s) (v s) -
       (s' - s) * grad (μ s) (v s) (branchingMechanism b r γ (v s))) =o[𝓝[Icc 0 T] s]
       (fun s' => s' - s) := by
@@ -590,14 +545,14 @@ private theorem hasDerivWithinAt_lap_characteristic (hμ : SolvesForwardEquation
   have hB : (fun s' => grad (μ s') (v s) (v s' - v s - (s' - s) • branchingMechanism b r γ (v s)))
       =o[𝓝[Icc 0 T] s] (fun s' => s' - s) := by
     refine IsBigO.trans_isLittleO ?_ hR
-    refine IsBigO.of_bound (1 / (δ' / 2)) ?_
+    refine IsBigO.of_bound (1 / δ) ?_
     filter_upwards [hev0] with s' hs'
     have := hμ.isProbabilityMeasure s' hs'
     have h := abs_grad_le (hμ.ae_nonneg s' hs') hδ hpδ
       (v s' - v s - (s' - s) • branchingMechanism b r γ (v s))
     rw [Real.norm_eq_abs]
     calc _ ≤ _ := h
-      _ = 1 / (δ' / 2) * ‖v s' - v s - (s' - s) • branchingMechanism b r γ (v s)‖ := by ring
+      _ = 1 / δ * ‖v s' - v s - (s' - s) • branchingMechanism b r γ (v s)‖ := by ring
   have hO := hvs.hasFDerivWithinAt.isBigO_sub
   have ho : (fun s' => v s' - v s) =o[𝓝[Icc 0 T] s] (fun _ => (1 : ℝ)) := by
     rw [isLittleO_one_iff]
@@ -608,14 +563,14 @@ private theorem hasDerivWithinAt_lap_characteristic (hμ : SolvesForwardEquation
   have hA : (fun s' => lap (μ s') (v s') - lap (μ s') (v s) + grad (μ s') (v s) (v s' - v s))
       =o[𝓝[Icc 0 T] s] (fun s' => s' - s) := by
     refine IsBigO.trans_isLittleO ?_ hsq
-    refine IsBigO.of_bound (2 / (δ' / 2) ^ 2) ?_
+    refine IsBigO.of_bound (2 / δ ^ 2) ?_
     filter_upwards [hev0, hevδ] with s' hs' hδs'
     have := hμ.isProbabilityMeasure s' hs'
     have h := abs_lap_taylor_le (hμ.ae_nonneg s' hs') hδ hpδ hδs'
     rw [Real.norm_eq_abs, Real.norm_eq_abs,
       abs_of_nonneg (by positivity : 0 ≤ ‖v s' - v s‖ * ‖v s' - v s‖)]
     calc _ ≤ _ := h
-      _ = 2 / (δ' / 2) ^ 2 * (‖v s' - v s‖ * ‖v s' - v s‖) := by ring
+      _ = 2 / δ ^ 2 * (‖v s' - v s‖ * ‖v s' - v s‖) := by ring
   rw [hasDerivWithinAt_iff_isLittleO]
   refine (((hA.sub hB).add hC).add hD).congr' ?_ EventuallyEq.rfl
   filter_upwards [hev0] with s' hs'
@@ -677,8 +632,7 @@ private theorem mulVec_nonneg_le {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ}
     (hP : P ∈ rowStochastic ℝ (Fin d)) {u : Fin d → ℝ} {M : ℝ} (h0 : ∀ i, 0 ≤ u i)
     (hM : ∀ i, u i ≤ M) (j : Fin d) : 0 ≤ (P *ᵥ u) j ∧ (P *ᵥ u) j ≤ M := by
   constructor
-  · change 0 ≤ ∑ i, P j i * u i
-    exact Finset.sum_nonneg fun i _ => mul_nonneg (nonneg_of_mem_rowStochastic hP) (h0 i)
+  · exact nonneg_mulVec_of_mem_rowStochastic hP h0 j
   · calc (P *ᵥ u) j = ∑ i, P j i * u i := rfl
       _ ≤ ∑ i, P j i * M := Finset.sum_le_sum fun i _ =>
           mul_le_mul_of_nonneg_left (hM i) (nonneg_of_mem_rowStochastic hP)
@@ -745,6 +699,8 @@ private theorem exists_characteristic {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ}
     intro w j
     simp only [hf, hψ, branchingMechanism, Pi.neg_apply, mutationRateMatrix_mulVec]
     ring
+  have hPbox (τ : ℝ) (j : Fin d) : (P *ᵥ clampBox M (u τ)) j ∈ Icc 0 M :=
+    mulVec_nonneg_le hP (hmaps (u τ)).1 (hmaps (u τ)).2 j
   have hup : ∀ j, ∀ τ ∈ Icc 0 T, u τ j ≤ M := by
     intro j
     refine image_le_of_deriv_right_lt_deriv_boundary (hucont j) (huIci j)
@@ -755,8 +711,7 @@ private theorem exists_characteristic {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ}
     · intro τ _ hτM
       rw [hfj]
       have hcj : clampBox M (u τ) j = M := by simp [clampBox, hτM, hM0.le]
-      have hPc := (mulVec_nonneg_le hP (fun i => (clampBox_mem hM0.le (u τ) i).1)
-        (fun i => (clampBox_mem hM0.le (u τ) i).2) j).2
+      have hPc := (hPbox τ j).2
       rw [hcj]
       nlinarith [mul_pos hM0 (sub_pos.2 hbM), mul_nonneg hθ (sub_nonneg.2 hPc)]
   set k := 2 * (|r| + θ / 2 + b * M + 1) with hk
@@ -783,8 +738,7 @@ private theorem exists_characteristic {d : ℕ} {P : Matrix (Fin d) (Fin d) ℝ}
       have hc0 : 0 ≤ clampBox M (u τ) j := (clampBox_mem hM0.le (u τ) j).1
       have hcM : clampBox M (u τ) j ≤ M := (clampBox_mem hM0.le (u τ) j).2
       have hcu : clampBox M (u τ) j ≤ u τ j := max_le hupos.le (min_le_left _ _)
-      have hPc := (mulVec_nonneg_le hP (fun i => (clampBox_mem hM0.le (u τ) i).1)
-        (fun i => (clampBox_mem hM0.le (u τ) i).2) j).1
+      have hPc := (hPbox τ j).1
       rw [hk]
       nlinarith [mul_nonneg (mul_nonneg hb.le hc0) (sub_nonneg.2 hcM),
         mul_nonneg (by linarith [neg_abs_le r] : 0 ≤ r + |r|) hc0, mul_nonneg hθ hPc,

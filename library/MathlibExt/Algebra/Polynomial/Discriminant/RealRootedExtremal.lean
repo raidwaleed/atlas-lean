@@ -15,6 +15,7 @@ import Mathlib.Analysis.Calculus.LagrangeMultipliers
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Algebra.Module.Cardinality
 import Mathlib.Topology.Instances.Matrix
+import Mathlib.Data.Multiset.Fintype
 
 /-!
 # Discriminants of pseudo-Jacobi polynomials

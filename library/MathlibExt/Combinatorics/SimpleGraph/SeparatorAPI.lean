@@ -113,19 +113,13 @@ theorem SeparatesAB.hit_path {V : Type*} {G : SimpleGraph V} {A B : Set V}
 
 /-- Separator vertices avoid `A`. -/
 theorem IsSeparatorAB.not_mem_left {V : Type*} {G : SimpleGraph V} {A B : Set V}
-    {X : Finset V} (h : IsSeparatorAB G A B X) {x : V} (hx : x ∈ X) : x ∉ A := by
-  have hX : x ∈ (↑X : Set V) := Finset.mem_coe.mpr hx
-  have hnot := Set.disjoint_left.mp h.1 hX
-  intro hxA
-  exact hnot (Set.mem_union_left B hxA)
+    {X : Finset V} (h : IsSeparatorAB G A B X) {x : V} (hx : x ∈ X) : x ∉ A :=
+  fun hxA => Set.disjoint_left.mp h.1 hx (Set.mem_union_left B hxA)
 
 /-- Separator vertices avoid `B`. -/
 theorem IsSeparatorAB.not_mem_right {V : Type*} {G : SimpleGraph V} {A B : Set V}
-    {X : Finset V} (h : IsSeparatorAB G A B X) {x : V} (hx : x ∈ X) : x ∉ B := by
-  have hX : x ∈ (↑X : Set V) := Finset.mem_coe.mpr hx
-  have hnot := Set.disjoint_left.mp h.1 hX
-  intro hxB
-  exact hnot (Set.mem_union_right A hxB)
+    {X : Finset V} (h : IsSeparatorAB G A B X) {x : V} (hx : x ∈ X) : x ∉ B :=
+  fun hxB => Set.disjoint_left.mp h.1 hx (Set.mem_union_right A hxB)
 
 /-- Separators are antitone in the left terminal set. -/
 theorem IsSeparatorAB.mono_left {V : Type*} {G : SimpleGraph V} {A A' B : Set V}
@@ -165,13 +159,9 @@ theorem IsSeparatorAB.hit_path {V : Type*} {G : SimpleGraph V} {A B : Set V}
 walk, which no set disjoint from `A ∪ B` can hit. -/
 theorem IsSeparatorAB.disjointAB {V : Type*} {G : SimpleGraph V} {A B : Set V}
     {X : Finset V} (h : IsSeparatorAB G A B X) : Disjoint A B := by
-  rw [Set.disjoint_left]
-  intro x hxA hxB
-  obtain ⟨v, hv, hvX⟩ := h.toSeparatesAB x x hxA hxB SimpleGraph.Walk.nil
-  rw [SimpleGraph.Walk.support_nil] at hv
-  simp only [List.mem_singleton] at hv
-  subst hv
-  exact h.not_mem_left hvX hxA
+  refine Set.disjoint_left.mpr fun x hxA hxB => ?_
+  have hx : x ∈ X := by simpa using h.toSeparatesAB x x hxA hxB .nil
+  exact h.not_mem_left hx hxA
 
 /-- No edge joins separated terminal sets: an edge gives a two-vertex walk that a
 set disjoint from `A ∪ B` cannot hit. -/
@@ -179,13 +169,8 @@ theorem IsSeparatorAB.not_adj_of_mem {V : Type*} {G : SimpleGraph V} {A B : Set 
     {X : Finset V} (h : IsSeparatorAB G A B X)
     {a b : V} (ha : a ∈ A) (hb : b ∈ B) : ¬ G.Adj a b := by
   intro hadj
-  obtain ⟨v, hv, hvX⟩ :=
-    h.toSeparatesAB a b ha hb (SimpleGraph.Walk.cons hadj SimpleGraph.Walk.nil)
-  rw [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil] at hv
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl | rfl
-  · exact h.not_mem_left hvX ha
-  · exact h.not_mem_right hvX hb
+  have hit : a ∈ X ∨ b ∈ X := by simpa using h.toSeparatesAB a b ha hb (.cons hadj .nil)
+  exact hit.elim (fun hx => h.not_mem_left hx ha) (fun hx => h.not_mem_right hx hb)
 
 /-- The empty set separates `A` from `B` iff no `A`-vertex can reach a `B`-vertex.
 Both directions are proved (reachability is walk-existence by definition). -/
@@ -205,14 +190,7 @@ theorem separatesAB_singleton_iff {V : Type*} (G : SimpleGraph V) (s t : V)
     (X : Finset V) :
     SeparatesAB G {s} {t} X ↔
       ∀ p : G.Walk s t, ∃ v ∈ p.support, v ∈ X := by
-  constructor
-  · intro h p
-    exact h s t (Set.mem_singleton s) (Set.mem_singleton t) p
-  · intro h a b ha hb p
-    rw [Set.mem_singleton_iff] at ha hb
-    subst ha
-    subst hb
-    exact h p
+  simp [SeparatesAB]
 
 /-- Walk-hitting core at a left singleton: `SeparatesAB` on `{a}, B` says every
 walk from `a` to a vertex of `B` meets `X`. -/
@@ -220,13 +198,10 @@ theorem separatesAB_singleton_left_iff {V : Type*} (G : SimpleGraph V) (a : V)
     (B : Set V) (X : Finset V) :
     SeparatesAB G {a} B X ↔
       ∀ b ∈ B, ∀ p : G.Walk a b, ∃ v ∈ p.support, v ∈ X := by
-  constructor
-  · intro h b hb p
-    exact h a b (Set.mem_singleton a) hb p
-  · intro h x b hx hb p
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact h b hb p
+  refine ⟨fun h b => h a b (Set.mem_singleton a), ?_⟩
+  intro h x b hx
+  rw [Set.mem_singleton_iff.mp hx]
+  exact h b
 
 /-- A left singleton recovers the fan separator predicate: separating `{a}`
 from `B` is separating `a` from `B` in the fan sense plus disjointness from
@@ -235,24 +210,8 @@ theorem isSeparatorAB_singleton_left_iff_separatesVertexFromSet {V : Type*}
     (G : SimpleGraph V) (a : V) (B : Set V) (C : Finset V) :
     IsSeparatorAB G {a} B C ↔
       SeparatesVertexFromSet G a B C ∧ Disjoint (↑C : Set V) B := by
-  constructor
-  · rintro ⟨hdisj, hcore⟩
-    have haC : a ∉ C := by
-      intro hcon
-      have hC : a ∈ (↑C : Set V) := Finset.mem_coe.mpr hcon
-      exact Set.disjoint_left.mp hdisj hC
-        (Set.mem_union_left _ (Set.mem_singleton a))
-    refine ⟨⟨haC, (separatesAB_singleton_left_iff G a B C).mp hcore⟩,
-      hdisj.mono_right Set.subset_union_right⟩
-  · rintro ⟨⟨haC, hhit⟩, hdisjB⟩
-    refine ⟨?_, (separatesAB_singleton_left_iff G a B C).mpr hhit⟩
-    rw [Set.disjoint_left]
-    intro x hx hU
-    rw [Finset.mem_coe] at hx
-    rw [Set.mem_union, Set.mem_singleton_iff] at hU
-    rcases hU with rfl | hB
-    · exact haC hx
-    · exact Set.disjoint_left.mp hdisjB (Finset.mem_coe.mpr hx) hB
+  rw [IsSeparatorAB, Set.disjoint_union_right, Set.disjoint_singleton_right, Finset.mem_coe,
+    separatesAB_singleton_left_iff, SeparatesVertexFromSet, and_right_comm]
 
 /-- Singleton terminal sets recover `s-t` vertex cuts, in both directions. -/
 theorem isSeparatorAB_singleton_iff_isSTVertexCut {V : Type*} [Fintype V]
@@ -261,26 +220,8 @@ theorem isSeparatorAB_singleton_iff_isSTVertexCut {V : Type*} [Fintype V]
     IsSeparatorAB G {s} {t} C ↔
       MengerVertexWanted.IsSTVertexCut G s t C := by
   rw [MengerVertexWanted.isSTVertexCut_iff_walkSeparator]
-  constructor
-  · rintro ⟨hdisj, hcore⟩
-    have hs : s ∉ C := by
-      intro hcon
-      have hC : s ∈ (↑C : Set V) := Finset.mem_coe.mpr hcon
-      exact Set.disjoint_left.mp hdisj hC (Set.mem_union_left _ (Set.mem_singleton s))
-    have ht : t ∉ C := by
-      intro hcon
-      have hC : t ∈ (↑C : Set V) := Finset.mem_coe.mpr hcon
-      exact Set.disjoint_left.mp hdisj hC (Set.mem_union_right _ (Set.mem_singleton t))
-    exact ⟨hs, ht, (separatesAB_singleton_iff G s t C).mp hcore⟩
-  · rintro ⟨hs, ht, hhit⟩
-    refine ⟨?_, (separatesAB_singleton_iff G s t C).mpr hhit⟩
-    rw [Set.disjoint_left]
-    intro x hx hU
-    rw [Finset.mem_coe] at hx
-    rw [Set.mem_union, Set.mem_singleton_iff, Set.mem_singleton_iff] at hU
-    rcases hU with rfl | rfl
-    · exact hs hx
-    · exact ht hx
+  simp only [IsSeparatorAB, Set.disjoint_union_right, Set.disjoint_singleton_right,
+    Finset.mem_coe, separatesAB_singleton_iff, and_assoc]
 
 /-- Menger-flavored counting bound: `k` pairwise-disjoint `A–B` walks (distinct
 walks sharing only vertices of `A ∪ B`) force every `A–B` separator to have
@@ -296,18 +237,11 @@ theorem IsSeparatorAB.card_le_of_disjointWalks {V : Type*} {G : SimpleGraph V}
   have hinj : Function.Injective f := by
     intro i j hij
     by_contra hne
-    have hmem : f i ∈ (Q j).support := by rw [hij]; exact hfmem j
-    have hAB := hdisj i j hne (f i) (hfmem i) hmem
-    have hX : f i ∈ (↑X : Set V) := Finset.mem_coe.mpr (hfX i)
-    exact (Set.disjoint_left.mp hsep.1 hX hAB).elim
-  have hcard : (Finset.image f Finset.univ).card = k := by
-    rw [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
-  have hsub : Finset.image f Finset.univ ⊆ X := by
-    intro x hx
-    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hx
-    exact hfX i
-  calc k = (Finset.image f Finset.univ).card := hcard.symm
-    _ ≤ X.card := Finset.card_le_card hsub
+    exact Set.disjoint_left.mp hsep.1 (hfX i)
+      (hdisj i j hne _ (hfmem i) (hij.symm ▸ hfmem j))
+  have hsub : Finset.univ.image f ⊆ X := Finset.image_subset_iff.mpr fun i _ => hfX i
+  simpa only [Finset.card_image_of_injective _ hinj, Finset.card_univ, Fintype.card_fin]
+    using Finset.card_le_card hsub
 
 /-- Path-family version of the counting bound: `k` pairwise-disjoint `A–B` paths
 force every `A–B` separator to have cardinality at least `k`. -/

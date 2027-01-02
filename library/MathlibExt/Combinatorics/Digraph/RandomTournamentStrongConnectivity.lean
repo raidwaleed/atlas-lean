@@ -53,14 +53,12 @@ open MathlibExt.Probability.RandomTournamentTwoStepObstructions
   (Tournament ofBits probability probability_bits)
 namespace MathlibExt.Combinatorics.RandomTournamentStrongConnectivity
 
-@[local ext]
-private lemma tournament_ext {α : Type*} {S T : Tournament α}
-    (h : ∀ i j, S.edge i j = T.edge i j) : S = T := by
-  cases S
-  cases T
-  congr
-  funext i j
-  exact h i j
+-- Keep the names `Tournament` and `probability` in this namespace for its users.
+public section
+
+export MathlibExt.Probability.RandomTournamentTwoStepObstructions (Tournament probability)
+
+end
 
 private def pull {α β} (T : Tournament β) (f : α → β) (inj : Injective f) : Tournament α :=
   ⟨fun i j ↦ T.edge (f i) (f j), fun i ↦ T.loop (f i), fun i j ne ↦ T.flip (f i) (f j) (inj.ne ne)⟩
@@ -330,10 +328,6 @@ private lemma cut_split {α} [Fintype α] [DecidableEq α] (T : Tournament α) (
 open scoped Classical in
 private def prob {α : Type*} [Fintype α] (P : α → Prop) : ℝ :=
     ((univ.filter P).card : ℝ) / Fintype.card α
-open scoped Classical in
-private lemma sum_prob {α} [Fintype α] (P : α → Prop) :
-    prob P = (∑ a, if P a then (1 : ℝ) else 0) / Fintype.card α := by
-  classical simp [prob]
 
 private lemma prob_congr {α} [Fintype α] {P Q : α → Prop} (e : ∀ a, P a ↔ Q a) :
     prob P = prob Q := by
@@ -341,8 +335,8 @@ private lemma prob_congr {α} [Fintype α] {P Q : α → Prop} (e : ∀ a, P a �
 
 private lemma prob_equiv {α β} [Fintype α] [Fintype β] (e : α ≃ β) (P : β → Prop) :
     prob P = prob (P ∘ e) := by
-  classical rw [sum_prob, sum_prob, ← Equiv.sum_comp e, Fintype.card_congr e]
-  rfl
+  simp only [prob, ← card_univ]
+  congr 2 <;> exact card_equiv e.symm (by simp)
 
 private lemma prob_le {α} [Fintype α] {P Q : α → Prop} (h : ∀ a, P a → Q a) : prob P ≤ prob Q := by
   unfold prob
@@ -350,64 +344,42 @@ private lemma prob_le {α} [Fintype α] {P Q : α → Prop} (h : ∀ a, P a → 
   exact h _
 
 private lemma bounds {α} [Fintype α] (P : α → Prop) : 0 ≤ prob P ∧ prob P ≤ 1 := by
-  classical
-  constructor
-  · unfold prob
-    positivity
-  · unfold prob
-    by_cases emp : Fintype.card α = 0
-    · simp [emp]
-    apply (div_le_one (by exact_mod_cast Nat.pos_of_ne_zero emp)).mpr
-    exact_mod_cast card_le_univ _
+  unfold prob
+  exact ⟨by positivity, div_le_one_of_le₀ (Nat.cast_le.mpr (card_le_univ _)) (by positivity)⟩
 
 private lemma all_prob {α} [Fintype α] [Nonempty α] : prob (fun _ : α ↦ True) = 1 := by
   simp [prob, (Fintype.card_pos (α := α)).ne']
 
 private lemma prob_not {α} [Fintype α] [Nonempty α] (P : α → Prop) :
     prob (fun a ↦ ¬ P a) = 1 - prob P := by
-  classical
-  rw [sum_prob, sum_prob, eq_sub_iff_add_eq, ← add_div, ← sum_add_distrib]
-  have p (a : α) : (if ¬ P a then (1 : ℝ) else 0) + (if P a then 1 else 0) = 1 := by
-    split_ifs <;> simp_all
-  apply (div_eq_iff (by exact_mod_cast (Fintype.card_pos (α := α)).ne')).mpr
-  rw [one_mul, ← nsmul_one (Fintype.card α), ← card_univ (α := α), ← sum_const]
-  apply sum_congr rfl
-  intro a _
-  by_cases h : P a <;> simp [h]
+  rw [eq_sub_iff_add_eq', prob, prob, ← add_div, ← Nat.cast_add,
+    card_filter_add_card_filter_not, card_univ, div_self (by positivity)]
+
+open scoped Classical in
+/-- For events `P` on a finite type `α` and a finset `s` of indices, the probability that
+at least one `P i` with `i ∈ s` occurs is the size of their union divided by the size of `α`. -/
+private lemma prob_exists {α ι} [Fintype α] (s : Finset ι) (P : ι → α → Prop) :
+    prob (fun a ↦ ∃ i ∈ s, P i a) =
+      ((s.biUnion fun i ↦ univ.filter (P i)).card : ℝ) / Fintype.card α := by
+  unfold prob
+  congr 3
+  ext a
+  simp
 
 private lemma unions {α ι} [Fintype α] (s : Finset ι) (P : ι → α → Prop) :
     prob (fun a ↦ ∃ i ∈ s, P i a) ≤ ∑ i ∈ s, prob (P i) := by
   classical
-  rw [sum_prob]
-  simp_rw [sum_prob, ← sum_div]
-  rw [sum_comm]
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  apply sum_le_sum
-  intro a _
-  split_ifs with h
-  · obtain ⟨i, hi, v⟩ := h
-    calc
-      (1 : ℝ) = (if P i a then 1 else 0) := by simp [v]
-      _ ≤ _ := single_le_sum (f := fun j ↦ if P j a then (1 : ℝ) else 0)
-        (fun j _ ↦ by split_ifs <;> norm_num) hi
-  · positivity
+  rw [prob_exists]
+  simp only [prob, ← sum_div, ← Nat.cast_sum]
+  gcongr
+  exact card_biUnion_le
 
 private lemma disjoint_union {α ι} [Fintype α] (s : Finset ι) (P : ι → α → Prop) (d : ∀ a, ∀ i ∈ s,
     ∀ j ∈ s, P i a → P j a → i = j) : prob (fun a ↦ ∃ i ∈ s, P i a) = ∑ i ∈ s, prob (P i) := by
   classical
-  rw [sum_prob]
-  simp_rw [sum_prob, ← sum_div]
-  rw [sum_comm]
-  congr 1
-  apply sum_congr rfl
-  intro a _
-  split_ifs with h
-  · obtain ⟨i, hi, v⟩ := h
-    symm
-    exact (sum_eq_single_of_mem i hi (f := fun j ↦ if P j a then (1 : ℝ) else 0) (fun j hj ne ↦
-        ite_eq_right (fun p ↦ ne (d a j hj i hi p v)))).trans (ite_eq_left v)
-  · push Not at h
-    exact (sum_eq_zero (fun j hj ↦ ite_eq_right (h j hj))).symm
+  rw [prob_exists, card_biUnion]
+  · simp only [prob, Nat.cast_sum, sum_div]
+  · exact fun i hi j hj ne ↦ disjoint_filter.mpr fun a _ pi pj ↦ ne (d a i hi j hj pi pj)
 
 private def σ (n : ℕ) := prob (Strong : Tn n → Prop)
 
@@ -433,14 +405,7 @@ private lemma split_prob {α} [Fintype α] [LinearOrder α] (s : Finset α) (L :
     ext ⟨a, b, c⟩
     simp [P]
     tauto
-  have cards : (@Finset.filter _ P (fun a ↦ Classical.propDecidable _) univ).card =
-      ((univ.filter L) ×ˢ ((univ.filter R) ×ˢ {(fun (_ : s) (_ : (sᶜ : Finset α)) ↦
-      true)})).card := by
-    congr 1
-    ext ⟨a, b, c⟩
-    simp [P]
-    tauto
-  rw [cards]
+  rw [filter_congr_decidable _ P _, seteq]
   simp only [card_product, card_singleton, mul_one, Fintype.card_prod, Fintype.card_fun,
     Fintype.card_bool, Fintype.card_coe, card_compl, ← pow_mul]
   push_cast
@@ -450,10 +415,20 @@ private lemma split_prob {α} [Fintype α] [LinearOrder α] (s : Finset α) (L :
 
 private def weight (n k : ℕ) := (n.choose k : ℝ) * (1 / 2 : ℝ) ^ (k * (n - k))
 
-private lemma by_size {α} [Fintype α] [LinearOrder α] (k : ℕ) (P : Finset α → Tournament α →
-    Prop) (q : ℝ) (h : ∀ s, s.card = k → prob (P s) = q) :
-    (∑ s ∈ univ.powersetCard k, prob (P s)) = (Fintype.card α).choose k * q := by
-  rw [sum_congr rfl (g := fun _ ↦ q) (fun s hs ↦ h s (mem_powersetCard.mp hs).2), sum_const,
+/-- On a finite linearly ordered label type `α`, suppose `P s T` forces `s` to be the first
+component of `T` and `P s` has probability `q` for every `k`-element set `s`. The probability
+that `P s` holds for some such `s` is the number of these sets times `q`. -/
+private lemma by_size {α} [Fintype α] [LinearOrder α] (k : ℕ)
+    (P : Finset α → Tournament α → Prop) (hf : ∀ {s T}, P s T → first T s)
+    (q : ℝ) (h : ∀ s, s.card = k → prob (P s) = q) :
+    prob (fun T ↦ ∃ s, s.card = k ∧ P s T) = (Fintype.card α).choose k * q := by
+  have e := disjoint_union (univ.powersetCard k) P (by
+    intro T s _ t _ a b
+    have hs := hf a
+    have ht := hf b
+    exact Subset.antisymm (first_le hs ht.2.1 ht.1) (first_le ht hs.2.1 hs.1))
+  simp only [mem_powersetCard, subset_univ, true_and] at e
+  rw [e, sum_congr rfl (g := fun _ ↦ q) (fun s hs ↦ h s (mem_powersetCard.mp hs).2), sum_const,
     card_powersetCard, card_univ, nsmul_eq_mul]
 
 private lemma first_mass {α} [Fintype α] [LinearOrder α] (s : Finset α) (ne : s.Nonempty) :
@@ -471,18 +446,10 @@ private def headSize {α} (k : ℕ) (T : Tournament α) := ∃ s :
 
 private lemma head_mass {α} [Fintype α] [LinearOrder α] (k : ℕ) (hk : 0 < k) :
     prob (headSize (α := α) k) = weight (Fintype.card α) k * σ k := by
-  have e := disjoint_union (univ.powersetCard (α := α) k) (fun s T ↦ first T s) (by
-    intro T s _ t _ a b
-    exact le_antisymm (first_le a b.2.1 b.1) (first_le b a.2.1 a.1))
-  have eq := by_size (α := α) k (fun s T ↦ first T s) (σ k * (1 / 2 : ℝ) ^ (k *
-      (Fintype.card α - k))) (fun s hs ↦ by rw [first_mass _ (card_pos.mp (hs ▸ hk)), hs])
-  rw [eq] at e
-  rw [← mul_assoc, mul_comm _ (σ k), mul_assoc] at e
-  unfold weight
-  rw [mul_comm _ (σ k), ← e]
-  apply prob_congr
-  intro T
-  simp [headSize, mem_powersetCard]
+  unfold headSize weight
+  rw [by_size k (fun s T ↦ first T s) (fun a ↦ a) (σ k * (1 / 2 : ℝ) ^
+    (k * (Fintype.card α - k))) (fun s hs ↦ by rw [first_mass _ (card_pos.mp (hs ▸ hk)), hs])]
+  ring
 
 private lemma full {α} [Fintype α] (T : Tournament α) : Strong (restrictT T univ) ↔ Strong T := by
   let e : (univ : Finset α) ≃ α := ⟨Subtype.val, fun x ↦ ⟨x, mem_univ _⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
@@ -545,26 +512,18 @@ private lemma cut_one {α} (T : Tournament α) (i : α) :
 
 private lemma unique_src {α} (T : Tournament α) {i j : α} (a : cut T {i}) (b : cut T {j}) :
     i = j := by
-  classical
-  by_contra ne
-  have p := (cut_one ..).mp a j (Ne.symm ne)
-  have q := (cut_one ..).mp b i ne
-  rw [opposite T p] at q
-  contradiction
+  rcases nested a b with h | h
+  · exact mem_singleton.mp (h (mem_singleton_self i))
+  · exact (mem_singleton.mp (h (mem_singleton_self j))).symm
 
 private lemma prob_src {α} [Fintype α] [LinearOrder α] :
     prob (src (α := α)) = weight (Fintype.card α) 1 := by
   have e := disjoint_union (univ : Finset α) (fun i T ↦ cut T {i}) (fun T _ _ _ _ ↦ unique_src T)
   have row (i : α) : prob (fun T : Tournament α ↦ cut T {i}) = (1 /
       2 : ℝ) ^ (Fintype.card α - 1) := by
-    have z := split_prob {i} (fun _ ↦ True) (fun _ ↦ True)
-    simpa [all_prob] using z
-  simp_rw [row] at e
-  convert e using 1
-  · apply prob_congr
-    intro T
-    simp [src]
-  · simp [weight]
+    simpa [all_prob] using split_prob {i} (fun _ ↦ True) (fun _ ↦ True)
+  unfold src
+  simpa [row, weight] using e
 
 private lemma prob_snk {α} [Fintype α] [LinearOrder α] :
     prob (snk (α := α)) = weight (Fintype.card α) 1 := by
@@ -576,18 +535,12 @@ private lemma prob_snk {α} [Fintype α] [LinearOrder α] :
 private lemma snk_out {α} [Fintype α] [LinearOrder α] (T : Tournament α) (i : α) (c : cut T {i})
     (hn : 2 ≤ Fintype.card α) : snk T ↔ snk (restrictT T ({i}ᶜ : Finset α)) := by
   have act (j : α) (ne : j ≠ i) := (cut_one ..).mp c j ne
-  have obt : ∃ j : α, j ≠ i := by
-    by_contra! h
-    have : (univ : Finset α) = {i} := eq_singleton_iff_unique_mem.mpr ⟨mem_univ _, fun j _ ↦ h j⟩
-    have z := congrArg Finset.card this
-    simp only [card_univ, card_singleton] at z
-    omega
   constructor
   · rintro ⟨j, h⟩
     have s := (cut_one ..).mp h
     have ne : j ≠ i := by
       rintro rfl
-      obtain ⟨l, hl⟩ := obt
+      obtain ⟨l, -, hl⟩ := exists_mem_ne (s := univ) hn j
       have bad := s l hl
       change T.edge l j = true at bad
       rw [opposite _ (act l hl)] at bad
@@ -627,12 +580,10 @@ private lemma both_mass {n} (hn : 2 ≤ n) :
 
 private lemma or_prob {α} [Fintype α] (P Q : α → Prop) :
     prob (fun a ↦ P a ∨ Q a) = prob P + prob Q - prob (fun a ↦ P a ∧ Q a) := by
-  simp_rw [sum_prob]
-  rw [← add_div, ← sub_div, ← sum_add_distrib, ← sum_sub_distrib]
-  congr 1
-  apply sum_congr rfl
-  intro a _
-  by_cases p : P a <;> by_cases q : Q a <;> simp [p, q]
+  classical
+  simp only [eq_sub_iff_add_eq, prob, ← add_div, ← Nat.cast_add]
+  rw [← card_union_add_card_inter (univ.filter P) (univ.filter Q), ← filter_or, ← filter_and]
+  congr
 
 -- `ofBits` stores the pair bits by the larger label, `orientation` by the increasing pair.
 private def pairIndex (n : ℕ) : {p : Fin n × Fin n // p.1 < p.2} ≃ (j : Fin n) × Fin j.val where
@@ -694,9 +645,6 @@ private lemma restrict_rev {α} (T : Tournament α) (s : Finset α) :
 private lemma two_mass {n} (k : ℕ) (hk : 0 < k) (kn : k < n) :
     prob (fun T : Tn n ↦ ∃ s : Finset (Fin n), s.card = k ∧ two T s) = weight n k * σ k *
         σ (n - k) := by
-  let S := (univ : Finset (Fin n)).powersetCard k
-  have e := disjoint_union S (fun s (T : Tn n) ↦ two T s) (fun T i _ j _ a b ↦
-      le_antisymm (first_le a.1 b.1.2.1 b.1.1) (first_le b.1 a.1.2.1 a.1.1))
   have row (s : Finset (Fin n)) (sz : s.card = k) :
       prob (fun T : Tn n ↦ two T s) = σ k * σ (n - k) * (1 / 2 : ℝ) ^ (k * (n - k)) := by
     have a : s.Nonempty := card_pos.mp (sz ▸ hk)
@@ -710,9 +658,7 @@ private lemma two_mass {n} (k : ℕ) (hk : 0 < k) (kn : k < n) :
     intro T
     simp [two, first, a, b, cut_rev, restrict_rev, strong_rev]
     tauto
-  rw [show prob (fun T : Tn n ↦ ∃ s : Finset (Fin n), s.card = k ∧ two T s) = _ from
-    prob_congr (Q := fun T ↦ ∃ s ∈ S, two T s) (fun T ↦ by simp [S, mem_powersetCard]), e,
-    by_size k _ _ row]
+  rw [by_size k (fun s T ↦ two T s) (fun a ↦ a.1) _ row]
   simp [weight]
   ring
 

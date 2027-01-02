@@ -28,12 +28,15 @@ $$
 
 ## Proof depends on
 
-- [Storage identity for a full start](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-eq-capacity-sub-required-storage.md)
+- [Combining storage blocks with time-varying spill caps](block-transfers-with-varying-spill-caps.md), with net inputs $Q_i-D_i$ and every cap equal to $C$, for the dependence on the initial volume.
+- [No storage deficit before the first step](../reservoir-storage-capacity-by-the-sequent-peak-m/required-storage-at-zero.md), for the initial value $K_0$.
+- [One-step update of the storage deficit](../reservoir-storage-capacity-by-the-sequent-peak-m/required-storage-at-succ.md), to identify the reflected walk with $K_t$.
+- [Storage identity for a full start](../reservoir-storage-capacity-by-the-sequent-peak-m/storage-eq-capacity-sub-required-storage.md), applied only to the comparison trajectory starting at $C$.
 
 ## Expansion
 
-Keep the starting volume free in the storage identity, including an empty or full
-reservoir, and cover the entire record even when a demand cannot be met.
+Compare the same prefix map at $s$ and at $C$, including the empty prefix.
+Allow shortfalls on both trajectories; neither balance has a lower cutoff.
 
 ## Sources
 

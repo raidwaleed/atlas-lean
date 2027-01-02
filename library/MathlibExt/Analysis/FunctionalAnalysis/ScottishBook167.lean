@@ -47,7 +47,7 @@ def ScottishBookProblem167Claim : Prop :=
       Continuous T → (∀ i, Continuous (f i)) →
       ∃ p0 : ↥(Metric.sphere (0 : E) 1), ∀ i, f i (T p0) = f i p0
 
-private abbrev H := ↥(lp (fun _ : ℕ => ℝ) 2)
+private abbrev H := (lp (fun _ : ℕ => ℝ) 2)
 
 private theorem weights_bounded : ∃ C : ℝ, ∀ n : ℕ, ‖(1 / 2 : ℝ) ^ n‖ ≤ C := by
   refine ⟨1, fun n => ?_⟩

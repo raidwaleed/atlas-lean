@@ -38,6 +38,13 @@ $(2a_i x_i+b_i-m)y_i$. The second sum charges the flow $y$ with the excess of ma
 over $m$; it is not a travel cost. The allocation $x$ is the unique cost minimizer at its demand.
 Tolls $t_i=K-b_i/2$ support $x$ at its demand for every common $K$.
 
+The theorem assumes positive slopes, but two of its conclusions do not depend on their sign. For
+arbitrary real slopes and otherwise the same conditions, the formula for the increase in cost still
+holds, although the increase can then be negative, and the tolls still support $x$ at its demand.
+The reasons are that $(2a_i x_i+b_i-m)x_i=0$ on every route, and that the cost of route $i$ at $x$,
+toll included, is $(2a_i x_i+b_i)/2+K$. Nonnegative slopes are enough for $x$ to minimize the cost
+at its demand, and positive slopes make it the only minimizer.
+
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 8.1.7, p. 152, compares a Wardrop flow to
 alternative routings. The affine social-cost identity and fixed tolls are proved here. -/

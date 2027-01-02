@@ -20,15 +20,7 @@ $$
 \mathcal{L}^2P=\mathbf{x}\cdot\mathbf{B},\qquad\mathcal{L}^2T=\mathbf{x}\cdot(\nabla\times\mathbf{B}),
 $$
 
-and that under the zero-mean normalization the scalars are unique. By the same source, without the normalization $P$ and $T$ are unique up to adding arbitrary functions of $r$ alone, the poloidal part $\nabla\times\nabla\times(P\mathbf{x})$ carries all of $\hat{\mathbf{r}}\cdot\mathbf{B}$, and the toroidal part $\nabla\times(T\mathbf{x})$ is everywhere tangent to the spheres $S_r$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+and that under the zero-mean normalization the scalars are unique. By the same source, without the normalization $P$ and $T$ are unique up to adding any functions of $r$ alone that are smooth on $V$ (at the origin, too, if $r_1=0$), the poloidal part $\nabla\times\nabla\times(P\mathbf{x})$ carries all of $\hat{\mathbf{r}}\cdot\mathbf{B}$, and the toroidal part $\nabla\times(T\mathbf{x})$ is everywhere tangent to the spheres $S_r$.
 
 ## Sources
 

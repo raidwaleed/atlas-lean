@@ -12,7 +12,7 @@ Equivalently, for every proof system verifiable by polynomial-size circuits, all
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [Circuit complexity of a Boolean function and truth tables](../../../../circuit-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on

@@ -22,5 +22,5 @@ Source: Mathlib, [the south pole construction](https://github.com/leanprover-com
 
 ## In Mathlib
 
-- [South pole lemma for triangles: distance to either other vertex equals distance to the incentre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Incenter.lean#L559 "Affine.Triangle.dist_southPole_point_eq_dist_southPole_incenter")
-- [South pole lemma for triangles: distance to either other vertex equals distance to the opposite excentre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Angle/Incenter.lean#L566 "Affine.Triangle.dist_southPole_point_eq_dist_southPole_excenter")
+- [South pole lemma for triangles: distance to either other vertex equals distance to the incentre](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Angle/Incenter.lean#L560 "Affine.Triangle.dist_southPole_point_eq_dist_southPole_incenter")
+- [South pole lemma for triangles: distance to either other vertex equals distance to the opposite excentre](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Angle/Incenter.lean#L567 "Affine.Triangle.dist_southPole_point_eq_dist_southPole_excenter")

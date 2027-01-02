@@ -33,7 +33,7 @@ variable {G : Type} [Group G]
 
 /-- If the abelianization of a group has positive ℤ-rank, an additive
 real character on the group takes the value one somewhere. The extension
-from an infinite cyclic group uses `Module.Baer.of_divisible`. -/
+from an infinite cyclic group uses `Module.Baer.of_isDivisibleBy`. -/
 theorem character_of_rank (pos : 0 < Module.rank ℤ (Additive (Group.Abelianization G))) :
     ∃ χ : G → ℝ, (∀ a b, χ (a * b) = χ a + χ b) ∧ ∃ g, χ g = 1 := by
   have h := mt rank_eq_zero_iff.mpr pos.ne'
@@ -44,7 +44,7 @@ theorem character_of_rank (pos : 0 < Module.rank ℤ (Additive (Group.Abelianiza
     intro a b eq
     by_contra ne
     exact hx (a - b) (sub_ne_zero.mpr ne) (by rw [sub_smul]; exact sub_eq_zero.mpr eq)
-  obtain ⟨f,hf⟩ := (Module.Baer.of_divisible ℝ).injective.out i inj
+  obtain ⟨f,hf⟩ := (Module.Baer.of_isDivisibleBy ℝ).injective.out i inj
     (LinearMap.toSpanSingleton ℤ ℝ 1)
   refine ⟨fun g => f (Additive.ofMul (Group.Abelianization.of g)), fun a b => ?_, ?_⟩
   · simp only [map_mul, ofMul_mul, map_add]

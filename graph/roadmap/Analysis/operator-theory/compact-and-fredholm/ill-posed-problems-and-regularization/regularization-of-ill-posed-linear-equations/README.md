@@ -4,6 +4,9 @@ A linear equation $Ax = y$ with a compact operator $A$ between Hilbert spaces, w
 
 - [Singular value expansion of a compact operator](singular-value-expansion-of-a-compact-operator.md)
 - [Picard criterion](picard-criterion.md)
+- [Scalar decay bound for the Landweber residual polynomial](landweber-scalar-decay-bound.md)
+- [Exact-data convergence of Landweber iteration in real Hilbert spaces](landweber-exact-data-convergence.md)
+- [Norm bound for the Landweber reconstruction operator](landweber-reconstruction-norm.md)
 - [Residual monotonicity and convergence of Landweber iteration](landweber-residual-monotonicity-and-convergence.md)
 - [Error monotonicity inequality for Landweber iteration before discrepancy stopping](landweber-error-monotonicity.md)
 - [Landweber iteration stopped by the discrepancy principle](landweber-iteration-with-the-discrepancy-principle.md)

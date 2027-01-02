@@ -29,7 +29,8 @@ import Mathlib.Tactic.Linarith
 # SAT reduces to CONNECTED VERTEX COVER on planar graphs of maximum degree 4
 
 This module proves `satDec_polyManyOneRed_connectedVertexCoverPlanarMaxDegreeFour`: SAT reduces to
-CONNECTED VERTEX COVER on planar graphs of maximum degree 4. The reduction is derived here.
+CONNECTED VERTEX COVER on planar graphs of maximum degree 4. The hardness is due to Garey and
+Johnson (1977); the reduction here was built independently.
 -/
 
 public section

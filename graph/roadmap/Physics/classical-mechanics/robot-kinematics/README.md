@@ -2,6 +2,10 @@
 
 Rigid motions, Lie algebras of rotations and spatial velocities, exponential and logarithmic coordinates, adjoint and wrench transformations, space and body products of exponentials, manipulator Jacobians, analytical and numerical inverse kinematics, manipulability and singularities, and the worked planar two-link revolute arm.
 
+Mathematics Subject Classification (MSC2020): 70B15.
+
+- [Linkages, mechanisms and robot kinematics: core results](linkages-mechanisms-and-robot-core-results.md)
+
 ## Rigid motions, Lie algebras, and exponential coordinates
 
 - [Homogeneous transformation matrices represent rigid motions](homogeneous-transformation-matrices-represent-rigid-motions.md)

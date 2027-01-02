@@ -13,6 +13,7 @@ module
 
 public import CSLibExt.Foundations.Semantics.LTS.OmegaRun
 public import Mathlib.Order.FixedPoints
+import Mathlib.Data.Nat.Find
 
 /-!
 # Computation tree logic

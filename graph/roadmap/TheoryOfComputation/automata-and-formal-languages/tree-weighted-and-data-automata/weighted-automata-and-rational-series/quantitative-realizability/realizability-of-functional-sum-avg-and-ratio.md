@@ -27,6 +27,18 @@ For deterministic $V$-automata the problem is decidable. The discounted-sum case
 - [Terminated words](../part-02/terminated-of-is-accepting-run.md)
 - [Positive ratio denominators](../part-02/ratio-cost-pos.md)
 
+## Proof sketch
+
+The source's proof of the undecidability (Theorem 5.1, with the encoding in Section 5.1) reduces the halting problem of deterministic two-counter machines. The controller's letters are the machine's instructions,
+so a play spells a claimed run; the environment's letters are a neutral move and *cheat* signals, one for each kind of
+error (a zero test passed on a nonzero counter, a decrement of a zero counter, a structural error in the sequence of
+instructions). For each cheat signal a gadget of the automaton tests for the error with weights; for the
+two counter errors it counts the relevant counter. In the Sum- and Avg-automata, a faithful accepting run that then stops
+receives a positive value, and a run that stops after a rightly signalled error receives zero or a negative value, which is
+not enough to win at the threshold $0$. The gadgets are arranged so that the
+automaton stays functional. The controller wins iff it can spell an accepting run of the machine and stop, that is, iff the
+machine halts.
+
 ## Expansion
 
 The missing proof prerequisites are:

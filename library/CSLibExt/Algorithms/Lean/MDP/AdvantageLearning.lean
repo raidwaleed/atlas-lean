@@ -114,96 +114,63 @@ theorem advantageLearning_spec {M : MDP S A ℝ} {γ α : ℝ} (hM : M.Stochasti
     (0 ≤ α → ∀ s a, optimalValue M γ hM hγ0 hγ1 s - optimalQ M γ hM hγ0 hγ1 (s, a) ≤
       optimalValue M γ hM hγ0 hγ1 s - (optimalQ M γ hM hγ0 hγ1 (s, a) -
         α / (1 - α) * (optimalValue M γ hM hγ0 hγ1 s - optimalQ M γ hM hγ0 hγ1 (s, a)))) := by
-  set Qs := optimalQ M γ hM hγ0 hγ1 with hQs
-  set Vs := optimalValue M γ hM hγ0 hγ1 with hVs
-  set Qt : S × A → ℝ := fun p => Qs p - α / (1 - α) * (Vs p.1 - Qs p) with hQt
+  set Qs := optimalQ M γ hM hγ0 hγ1
+  set Vs := optimalValue M γ hM hγ0 hγ1
+  set Qt : S × A → ℝ := fun p => Qs p - α / (1 - α) * (Vs p.1 - Qs p)
   have h1α : 0 < 1 - α := by linarith
   have hmaxQ : qMax Qs = Vs := qMax_optimalQ hM hγ0 hγ1
-  have hQV : ∀ s a, Qs (s, a) ≤ Vs s := fun s a => by
-    rw [← hmaxQ]
-    exact le_qMax Qs s a
+  have hQV : ∀ s a, Qs (s, a) ≤ Vs s := fun s a => hmaxQ ▸ le_qMax Qs s a
+  -- if at each state `s` every value `R (s, b)` is at most `V s` and one equals it, `qMax R = V`
+  have hmax {R : S × A → ℝ} {V : S → ℝ} (hle : ∀ s b, R (s, b) ≤ V s)
+      (heq : ∀ s, ∃ a, R (s, a) = V s) : qMax R = V := by
+    funext s
+    obtain ⟨a, ha⟩ := heq s
+    exact le_antisymm (Finset.sup'_le _ _ fun b _ => hle s b) (ha ▸ le_qMax R s a)
   -- item 4: the gap formula
   have hgap : ∀ s a, Vs s - Qt (s, a) = (Vs s - Qs (s, a)) / (1 - α) := fun s a => by
-    simp only [hQt]
+    simp only [Qt]
     field_simp
     ring
+  -- item 3: the optimal actions
+  have hopt : ∀ s a, Qt (s, a) = Vs s ↔ Qs (s, a) = Vs s := fun s a => by
+    rw [eq_comm, ← sub_eq_zero, hgap, div_eq_zero_iff, or_iff_left h1α.ne', sub_eq_zero, eq_comm]
   -- item 2: the state maxima
-  have hmaxQt : qMax Qt = Vs := by
-    funext s
-    apply le_antisymm
-    · refine Finset.sup'_le _ _ fun b _ => ?_
-      have h := hgap s b
-      have : 0 ≤ (Vs s - Qs (s, b)) / (1 - α) := div_nonneg (by linarith [hQV s b]) h1α.le
-      linarith
-    · obtain ⟨a, ha⟩ := exists_eq_qMax Qs s
-      have hVa : Qs (s, a) = Vs s := by rw [ha, hmaxQ]
-      have hQta : Qt (s, a) = Vs s := by
-        have h := hgap s a
-        rw [hVa, sub_self, zero_div] at h
-        linarith
-      rw [← hQta]
-      exact le_qMax Qt s a
+  have hmaxQt : qMax Qt = Vs := hmax
+    (fun s b => sub_nonneg.1 (hgap s b ▸ div_nonneg (sub_nonneg.2 (hQV s b)) h1α.le)) fun s =>
+      (exists_eq_qMax Qs s).imp fun a ha => (hopt s a).2 (ha.trans (congrFun hmaxQ s))
   -- the Bellman image of an action-value function whose state maxima are `V*`
   have hTV : ∀ Q : S × A → ℝ, qMax Q = Vs → qBellman M γ Q = Qs := fun Q hQ => by
-    funext p
-    obtain ⟨s, a⟩ := p
+    funext ⟨s, a⟩
     change qValue M γ (qMax Q) s a = Qs (s, a)
-    rw [hQ, hQs, optimalQ_eq_qValue hM hγ0 hγ1 s a]
-  -- item 1: existence
-  have hfix : advantageLearning M γ α Qt = Qt := by
-    funext p
-    obtain ⟨s, a⟩ := p
-    simp only [advantageLearning, hTV Qt hmaxQt, hmaxQt]
-    rw [hgap s a]
-    simp only [hQt]
-    ring
-  -- item 1: uniqueness, with no contraction argument
-  have huniq : ∀ Q, advantageLearning M γ α Q = Q → Q = Qt := by
-    intro Q hQ
+    rw [hQ]
+    exact (optimalQ_eq_qValue hM hγ0 hγ1 s a).symm
+  refine ⟨fun Q => ⟨fun hQ => ?_, ?_⟩, hmaxQt, hopt, hgap, fun hα0 s a => ?_⟩
+  · -- item 1: uniqueness, with no contraction argument
     have hpt : ∀ s a, qBellman M γ Q (s, a) = (1 - α) * Q (s, a) + α * qMax Q s := fun s a => by
       have h := congrFun hQ (s, a)
       simp only [advantageLearning] at h
       linarith
-    have hmaxT : qMax (qBellman M γ Q) = qMax Q := by
-      funext s
-      apply le_antisymm
-      · refine Finset.sup'_le _ _ fun b _ => ?_
-        rw [hpt]
-        nlinarith [le_qMax Q s b]
-      · obtain ⟨a, ha⟩ := exists_eq_qMax Q s
-        have h : qBellman M γ Q (s, a) = qMax Q s := by
-          rw [hpt, ha]
-          ring
-        rw [← h]
-        exact le_qMax _ s a
+    have hmaxT : qMax (qBellman M γ Q) = qMax Q := hmax
+      (fun s b => by rw [hpt]; nlinarith [le_qMax Q s b]) fun s =>
+        (exists_eq_qMax Q s).imp fun a ha => by rw [hpt, ha]; ring
     have hV : qMax Q = Vs :=
       eq_optimalValue_of_bellman_eq hM hγ0 hγ1 ((qMax_qBellman M γ Q).symm.trans hmaxT)
-    have hTQ := hTV Q hV
-    funext p
-    obtain ⟨s, a⟩ := p
+    funext ⟨s, a⟩
     have h1 := hpt s a
-    rw [hTQ, hV] at h1
-    simp only [hQt]
+    rw [hTV Q hV, hV] at h1
+    simp only [Qt]
     field_simp
     linarith
-  refine ⟨fun Q => ⟨huniq Q, fun h => h ▸ hfix⟩, hmaxQt, fun s a => ?_, hgap, fun hα0 s a => ?_⟩
-  rotate_left
-  -- item 5: the gaps increase when `α ≥ 0`
-  · change Vs s - Qs (s, a) ≤ Vs s - Qt (s, a)
+  · -- item 1: existence
+    rintro rfl
+    funext ⟨s, a⟩
+    simp only [advantageLearning, hTV Qt hmaxQt, hmaxQt]
+    rw [hgap s a]
+    simp only [Qt]
+    ring
+  · -- item 5: the gaps increase when `α ≥ 0`
+    change Vs s - Qs (s, a) ≤ Vs s - Qt (s, a)
     rw [hgap s a, le_div_iff₀ h1α]
     nlinarith [hQV s a]
-  -- item 3: the optimal actions
-  have h := hgap s a
-  constructor
-  · intro h'
-    have h0 : (Vs s - Qs (s, a)) / (1 - α) = 0 := by
-      rw [← h, show Qt (s, a) = Vs s from h', sub_self]
-    rcases div_eq_zero_iff.1 h0 with h2 | h2
-    · linarith
-    · exact absurd h2 h1α.ne'
-  · intro h'
-    rw [h', sub_self, zero_div] at h
-    change Qt (s, a) = Vs s
-    linarith
 
 end Cslib.Algorithms.Lean.MarkovDecision

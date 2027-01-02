@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 import Mathlib.FieldTheory.KummerPolynomial
 import Mathlib.Tactic
+import Mathlib.Algebra.CharP.CharAndCard
 
 /-! # The two quadratic-character factors at conductor twenty-one -/
 

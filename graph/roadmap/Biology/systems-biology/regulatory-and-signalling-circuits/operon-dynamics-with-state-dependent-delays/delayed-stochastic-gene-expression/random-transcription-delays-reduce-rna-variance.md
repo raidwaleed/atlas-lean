@@ -6,6 +6,8 @@ This page compares the equilibrium variance of the number of available RNA, in a
 
 **Proposition.** In equilibrium, $\mathbf{Var}[\mathcal N_2]\le\lambda_1^+\lambda_2\tau_1\tau_2+\lambda_1^+\lambda_1^-\lambda_2^2\tau_1^2\tau_2^2\frac{\tau_1}{\tau_1+\tau_2}$, the delay-free value, with equality iff $\mu$ is a point mass: random transcription delays strictly reduce equilibrium RNA noise.
 
+The Proposition assumes $\lambda_1^+,\lambda_1^-,\lambda_2,\tau_2>0$.
+
 ## Sources
 
 - Martin Jansen and Peter Pfaffelhuber, "Stochastic gene expression with delay", *Journal of Theoretical Biology* 364 (2015), 355–363, <https://doi.org/10.1016/j.jtbi.2014.09.031>. Preprint version: arXiv:1305.6635v2 (2014), Section 2 (model), Remark 3.3 (Convexity and deterministic delay), <https://doi.org/10.48550/arXiv.1305.6635>.

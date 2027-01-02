@@ -16,14 +16,6 @@ The energy charge involves only the three adenine nucleotides. It contains no ph
 
 Measured values are empirical findings about particular cells, not part of the definition: the source reports an energy charge of about $0.8$ in growing *Escherichia coli*, declining slowly to about $0.5$ in stationary phase or carbon starvation; a later review reports values between $0.7$ and $0.95$ across many organisms under growth conditions.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 $0\le a+\tfrac12d\le a+d+m$ for nonnegative $a,d,m$, so $0\le E\le1$; the three values are the definition evaluated at $(0,0,m)$, $(0,d,0)$ and $(a,0,0)$.

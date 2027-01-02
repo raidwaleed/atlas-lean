@@ -2,6 +2,9 @@
 
 Right-censored survival data and failure tables, the Kaplan–Meier and Nelson–Aalen estimators, Greenwood's formula, product integrals and the functional delta method, consistency, martingale remainders, the bootstrap and confidence bands.
 
+Mathematics Subject Classification (MSC2020): 62N02.
+
+- [Kaplan–Meier curves, hazard regression and frailty under censoring: core results](kaplan-meier-curves-hazard-core-results.md)
 - [Censored survival data](censored-survival-data/README.md)
 - [Consistency of the Kaplan–Meier estimator](consistency-of-the-kaplan-meier-estimator/README.md)
 - [Kaplan–Meier estimator](kaplan-meier-estimator/README.md)

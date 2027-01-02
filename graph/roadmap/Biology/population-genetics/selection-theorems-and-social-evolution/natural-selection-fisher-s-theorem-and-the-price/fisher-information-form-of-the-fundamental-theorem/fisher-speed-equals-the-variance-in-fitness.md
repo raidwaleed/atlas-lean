@@ -20,6 +20,10 @@ $$I'(t_0)=0,\qquad I''(t_0)=\sum_i\frac{\dot p_i(t_0)^2}{p_i(t_0)}=\operatorname
 
 The speed identity alone requires no continuity of the fitness functions. For any autonomous system $\dot P_i=F_i(P)$ with $F_i:\mathbb R^n\to\mathbb R$, it holds at every time $t$ where all populations are positive and have the indicated derivatives, with fitness values $f_i(P(t))=F_i(P(t))/P_i(t)$.
 
+## Proof sketch
+
+Substitute the replicator equation $\dot p_i = (f_i - \bar f)p_i$ into $\sum_i \dot p_i^2/p_i$ to get $\sum_i (f_i - \bar f)^2 p_i$. The second-derivative identity is the classical fact that the Hessian of relative entropy at the diagonal, with its second argument fixed, is the Fisher metric. Unlike the version for mean fitness, this form needs no assumption that the fitness functions are constant: variance in fitness need not cause progress, but it always causes change, measured in information.
+
 ## Sources
 
 - J. C. Baez, "The fundamental theorem of natural selection", Entropy 23 (2021) 1436, <https://doi.org/10.3390/e23111436>, PMCID PMC8624378. Section 3, Theorem 2 (not read; unverified).

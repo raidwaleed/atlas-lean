@@ -20,6 +20,10 @@ with $u_0 = \min_i y(t_i, \theta)$, $u_K = \max_i y(t_i, \theta)$, and setting $
 
 **Theorem (convexity).** The bound problem, the reduced problem and its difference reformulation (and their versions with gap and size constraints) are convex optimization problems.
 
+## Proof sketch
+
+With positive weights, if an optimal solution had a gap $u_{k} < l_{k+1}$, every observation in category $k$ would lie at or below $u_k$ (else raising $u_k$ to $l_{k+1}$ would lower the objective), and lowering $l_{k+1}$ to $u_k$ can only reduce penalties for category $k+1$; so closing gaps never hurts, which is the lemma. The reduced problem is the original restricted to the subspace $l_{k+1} = u_k$, which contains an optimum. Clipping the bounds to the data range and extending the outer bounds to its endpoints cannot increase the cost. Each summand $\max\{0, \cdot\}^2$ of an affine function of the bounds is convex, sums preserve convexity, and the constraints are linear, so any local minimum is a global minimum of the inner problem. The difference form uses lower bounds on the increments, with their sum fixed when both endpoints are fixed, which in benchmarks made the nested inner optimization substantially faster and more robust than the original formulation.
+
 ## Sources
 
 - L. Schmiester, D. Weindl, J. Hasenauer, "Parameterization of mechanistic models from qualitative data using an efficient optimal scaling approach", Journal of Mathematical Biology (2020), Section 2 (optimal scaling, Eqs. 5–10), Lemma 1, Theorem 1 (reduced problem, Eq. 11), difference reformulation (Eq. 12), Theorem 2 (convexity), Theorem 3 (gap and size constraints, Eqs. 13–14). <https://doi.org/10.1007/s00285-020-01522-w> (PMC7427713).

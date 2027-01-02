@@ -12,4 +12,4 @@ The definition compares values in a common target; it does not require a bijecti
 
 ## In Mathlib
 
-- [`QuadraticMap.IsometryEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/QuadraticForm/IsometryEquiv.lean#L39 "QuadraticMap.IsometryEquiv"): the bijective version is a linear equivalence preserving the same quadratic values.
+- [`QuadraticMap.IsometryEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/QuadraticForm/IsometryEquiv.lean#L42 "QuadraticMap.IsometryEquiv"): the bijective version is a linear equivalence preserving the same quadratic values.

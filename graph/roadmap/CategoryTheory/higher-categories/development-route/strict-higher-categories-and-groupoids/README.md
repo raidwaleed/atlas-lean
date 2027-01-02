@@ -2,6 +2,9 @@
 
 Strict $\omega$-categories and strict $n$-categories in their globular presentation, their strict functors, truncation and inclusion of dimensions, and the strict $\omega$-groupoids. The strict groupoid presentation is distinct from a model of arbitrary homotopy types; it is compared with crossed complexes on a page of its own.
 
+Mathematics Subject Classification (MSC2020): 18N30.
+
+- [Strict higher categories and polygraphs: core results](strict-higher-categories-core-results.md)
 - [Globular sets](globular-sets.md)
 - [Strict omega-categories and strict n-categories](strict-omega-categories.md)
 - [Strict functors of strict omega-categories](strict-omega-functors.md)

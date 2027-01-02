@@ -20,8 +20,8 @@ For Shamir sharing with threshold `t` over a field `F`, in the form
 `f(α i)` with `f(X) = z + X * q(X)` and `q` of degree less than `t` built from the
 randomness):
 
-- `share_add`, `share_smul`: shares are additive and homogeneous in the pair
-  (randomness, secret);
+- `share_smul`: shares are homogeneous in the pair (randomness, secret); that they are
+  additive is `share_add` in CSLib;
 - `reconstruct_eq_sum`: reconstruction from a coalition `S` is the linear functional
   with the Lagrange weights at zero;
 - `exists_share_eq_linear_combination`: for every coalition `L` with at least `t`
@@ -56,23 +56,9 @@ open scoped BigOperators
 
 namespace Cslib.Crypto.Protocols.SecretSharing.Shamir
 
-open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_apply)
+open Cslib.Probability.PMF (uniformOfFintype uniformOfFintype_map_equiv)
 
 variable {F Party : Type*} [Field F] [Fintype Party]
-
-/-- Shamir shares are additive in the pair (randomness, secret): sharing `z + z'` with
-randomness `r + r'` gives each party the sum of its shares of `z` with `r` and of `z'`
-with `r'`.
-
-Source: [G. Asharov, Y. Lindell, *A Full Proof of the BGW Protocol for Perfectly Secure
-Multiparty Computation* (§4.1, addition gate, p. 72)][asharov2017fullproof], stated there
-for the sharing polynomials. -/
-theorem share_add (params : Params F Party) (r r' : Randomness params) (z z' : F)
-    (i : Party) :
-    share params (r + r') (z + z') i = share params r z i + share params r' z' i := by
-  simp only [share, Polynomial.sharingPolynomial_eval, Polynomial.tailPolynomial_add,
-    _root_.Polynomial.eval_add]
-  ring
 
 /-- Shamir shares are homogeneous in the pair (randomness, secret): sharing `c * z` with
 randomness `c • r` gives each party `c` times its share of `z` with `r`, for every `c`,
@@ -117,13 +103,8 @@ theorem reconstruct_eq_sum [DecidableEq Party] (params : Params F Party) (S : Fi
         ∏ j ∈ S.erase i, params.point j / (params.point j - params.point i) := by
     intro i
     have himage : ((Finset.univ : Finset S).erase i).image Subtype.val = S.erase i := by
-      ext x
-      simp only [Finset.mem_image, Finset.mem_erase, Finset.mem_univ, and_true]
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨fun h => hy (Subtype.ext h), y.2⟩
-      · rintro ⟨hx, hS⟩
-        exact ⟨⟨x, hS⟩, fun h => hx (congrArg Subtype.val h), rfl⟩
+      rw [Finset.image_erase Subtype.val_injective, Finset.univ_eq_attach,
+        Finset.attach_image_val]
     rw [← himage, Finset.prod_image (fun a _ b _ h => Subtype.ext h)]
   have hrec : reconstruct params S σ =
       (_root_.Lagrange.interpolate Finset.univ (fun i : S => params.point i) σ).constantCoeff := by
@@ -154,16 +135,8 @@ theorem exists_share_eq_linear_combination (params : Params F Party) (L : Finset
   classical
   let v : Option L → F := fun o => o.elim 0 fun i => params.point i
   have hv : Set.InjOn v (Finset.univ : Finset (Option L)) := by
-    intro x _ y _ hxy
-    cases x with
-    | none =>
-      cases y with
-      | none => rfl
-      | some y => exact absurd hxy.symm (params.point_nonzero y)
-    | some x =>
-      cases y with
-      | none => exact absurd hxy (params.point_nonzero x)
-      | some y => exact congrArg some (Subtype.ext (params.point_injective hxy))
+    simp [v, Set.InjOn, Option.forall, params.point_nonzero, (params.point_nonzero _).symm,
+      params.point_injective.eq_iff, Subtype.ext_iff]
   refine ⟨(_root_.Lagrange.basis Finset.univ v none).eval (params.point j),
     fun i => (_root_.Lagrange.basis Finset.univ v (some i)).eval (params.point j),
     fun r z => ?_⟩
@@ -269,29 +242,24 @@ private theorem exists_shift (params : Params F Party) (I : Finset Party)
   field_simp [params.point_nonzero i]
   ring
 
-/-- A translation-invariant distribution on a finite additive group is uniform. -/
-private theorem eq_uniformOfFintype_of_map_add {H : Type*} [AddGroup H] [Fintype H]
-    [Nonempty H] (μ : PMF H) (hμ : ∀ d : H, μ.map (· + d) = μ) :
-    μ = uniformOfFintype H := by
-  have hconst : ∀ h : H, μ h = μ 0 := by
-    intro h
-    have hmap : (μ.map (· + h)) h = μ 0 := by
-      rw [PMF.map_apply, tsum_eq_single 0]
-      · simp
-      · intro a ha
-        split_ifs with hh
-        · exact absurd (by simpa using (congrArg (· - h) hh).symm) ha
-        · rfl
-    rw [← hmap, hμ h]
-  have hsum : ∑ h : H, μ h = 1 := by
-    have h1 := μ.tsum_coe
-    rwa [tsum_fintype] at h1
-  have hcard : μ 0 * (Fintype.card H : ENNReal) = 1 := by
-    rw [← hsum, Finset.sum_congr rfl fun h _ => hconst h, Finset.sum_const, Finset.card_univ,
-      nsmul_eq_mul, mul_comm]
-  ext h
-  rw [hconst h, uniformOfFintype_apply]
-  exact ENNReal.eq_inv_of_mul_eq_one_left hcard
+/-- A map `f` between finite additive groups sends the uniform distribution to the uniform
+distribution if for every `d` there is `δ` with `f (r + δ) = f r + d` for all `r`. -/
+private theorem map_uniformOfFintype_of_shift {G H : Type*} [AddGroup G] [Fintype G]
+    [AddGroup H] [Fintype H] (f : G → H) (hf : ∀ d, ∃ δ, ∀ r, f (r + δ) = f r + d) :
+    (uniformOfFintype G).map f = uniformOfFintype H := by
+  have hshift (d : H) : (uniformOfFintype G).map (fun r => f r + d) =
+      (uniformOfFintype G).map f := by
+    obtain ⟨δ, hδ⟩ := hf d
+    conv_rhs => rw [← uniformOfFintype_map_equiv (Equiv.addRight δ), PMF.map_comp]
+    exact congrArg (PMF.map · _) (funext fun r => (hδ r).symm)
+  have hleft (r : G) : (uniformOfFintype H).map (f r + ·) = uniformOfFintype H :=
+    uniformOfFintype_map_equiv (Equiv.addLeft (f r))
+  calc (uniformOfFintype G).map f
+      = (uniformOfFintype H).bind fun d => (uniformOfFintype G).map fun r => f r + d := by
+        simp only [hshift, PMF.bind_const]
+    _ = (uniformOfFintype G).bind fun r => (uniformOfFintype H).map (f r + ·) :=
+        PMF.bind_comm _ _ _
+    _ = uniformOfFintype H := by simp only [hleft, PMF.bind_const]
 
 /-- Perfect privacy in its uniform form: under uniformly random coefficients, the shares
 of every coalition `I` with at most `t` parties are uniformly distributed on `F^I`, for
@@ -304,18 +272,9 @@ Multiparty Computation* (§3.2, Claim 3.1 and Corollary 3.2, p. 69)][asharov2017
 theorem viewDistOf_uniformOfFintype_eq [Fintype F] [DecidableEq Party]
     (params : Params F Party) (I : Finset Party) (hI : I.card ≤ params.threshold) (z : F) :
     viewDistOf (uniformOfFintype (Randomness params)) (share params) I z =
-      uniformOfFintype (I → F) := by
-  apply eq_uniformOfFintype_of_map_add
-  intro d
-  obtain ⟨δ, hδ⟩ := exists_shift params I hI d
-  unfold viewDistOf
-  rw [PMF.map_comp]
-  have hcomp : ((· + d) ∘ fun r : Randomness params => fun i : I => share params r z i) =
-      (fun r : Randomness params => fun i : I => share params r z i) ∘ (· + δ) := by
-    funext r i
-    simp [hδ]
-  rw [hcomp, ← PMF.map_comp]
-  exact congrArg _ ((uniformTailSampler params).map_add_eq_self δ)
+      uniformOfFintype (I → F) :=
+  map_uniformOfFintype_of_shift _ fun d =>
+    (exists_shift params I hI d).imp fun _ hδ r => funext (hδ r z)
 
 /-- Perfect privacy for several secrets: if `κ` secrets `z k` are shared with independent
 uniformly random coefficients (one uniform draw from `(Randomness params)^κ`), the joint
@@ -332,20 +291,9 @@ theorem map_uniformOfFintype_jointView_eq [Fintype F] [DecidableEq Party]
     (uniformOfFintype (Fin κ → Randomness params)).map
         (fun R => fun k (i : I) => share params (R k) (z k) i) =
       uniformOfFintype (Fin κ → I → F) := by
-  apply eq_uniformOfFintype_of_map_add
-  intro d
+  refine map_uniformOfFintype_of_shift _ fun d => ?_
   choose δ hδ using fun k => exists_shift params I hI (d k)
-  rw [PMF.map_comp]
-  have hcomp : ((· + d) ∘ fun R : Fin κ → Randomness params =>
-        fun k (i : I) => share params (R k) (z k) i) =
-      (fun R : Fin κ → Randomness params => fun k (i : I) => share params (R k) (z k) i) ∘
-        (· + δ) := by
-    funext R k i
-    simp [hδ]
-  rw [hcomp, ← PMF.map_comp]
-  congr 1
-  simpa using Cslib.Probability.PMF.uniformOfFintype_map_equiv
-    (Equiv.addRight δ : (Fin κ → Randomness params) ≃ (Fin κ → Randomness params))
+  exact ⟨δ, fun R => funext₂ fun k i => hδ k (R k) (z k) i⟩
 
 /-- **Linearity, multiplicativity and privacy of Shamir sharing.** Let `F` be a finite field
 and let `params : Params F Party` give a threshold `t` below the number `n` of parties and

@@ -78,6 +78,6 @@ example (γ : GaloisField 2 2) (x y : Fin 2 → ZMod 2) (hy : y ≠ φ.symm γ) 
 correctness of the trapdoor inversion. -/
 example (γ : GaloisField 2 2) :
     ∀ x y : Fin 2 → ZMod 2, x ∈ (constKey γ).invert φ y ↔ (constKey γ).publicMap φ x = y :=
-  (SecretKey.trapdoor_spec φ (by norm_num) (by norm_num) (constKey γ)).2.2.2
+  (SecretKey.trapdoor_spec φ (constKey γ)).2.2.2
 
 end CSLibExtTest.Crypto.Multivariate.HiddenFieldEquations

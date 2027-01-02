@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Set.Lattice
 public import MathlibExt.GameTheory.Matching.RuralHospitals
 import Mathlib.Data.Fintype.Option
 public import Mathlib.Order.FixedPoints

@@ -4,15 +4,6 @@ An algebra is subdirectly irreducible when, among its congruences other than the
 
 An [algebra](algebras-of-a-finite-type.md) $A$ of a finite type is *subdirectly irreducible* when the set of its [congruences](congruences-of-an-algebra.md) other than the identity relation $\{(a, a) : a \in A\}$ has a least element. A one-element algebra has no such congruence and so is not subdirectly irreducible.
 
-## Depends on
-
-- [Algebras of a finite type](algebras-of-a-finite-type.md)
-- [Congruences of an algebra](congruences-of-an-algebra.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Matthew Moore, *The undecidability of the definability of principal subcongruences*, The Journal of Symbolic Logic 80 (2015), no. 2, 384–432, https://doi.org/10.1017/jsl.2014.51; Section 1 of arXiv:1301.5588v3 (subdirectly irreducible algebras and the residual bound).

@@ -111,16 +111,25 @@ private lemma inf'_le_sum_mul [Nonempty S] {q : S → ℝ} (hq0 : ∀ s, 0 ≤ q
         Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (Finset.inf'_le _ (mem_univ s))
           (hq0 s)
 
--- the means of `V` over the laws near `p` are bounded below
-private lemma bddBelow_means (p V : S → ℝ) (β : ℝ) :
+/-- **The means over an $\ell^1$ ball are bounded below. For a finite set $S$, vectors
+$p, V : S \to \mathbb{R}$ and $\beta \in \mathbb{R}$, the set of the means $\sum_s q(s) V(s)$ over
+the laws $q$ on $S$ with $\sum_s |q(s) - p(s)| \le \beta$ is bounded below.**
+
+Source: derived here. -/
+theorem bddBelow_means (p V : S → ℝ) (β : ℝ) :
     BddBelow ((fun q => ∑ s, q s * V s) '' lawsNear p β) := by
   rcases isEmpty_or_nonempty S with hS | hS
   · exact ⟨0, by rintro _ ⟨_, ⟨-, hq1, -⟩, rfl⟩; simp at hq1⟩
   · exact ⟨univ.inf' univ_nonempty V, by
       rintro _ ⟨q, ⟨hq0, hq1, -⟩, rfl⟩; exact inf'_le_sum_mul hq0 hq1 V⟩
 
--- the worst mean is at most the mean under every law near `p`
-private lemma worstNext_le {p V q : S → ℝ} {β : ℝ} (hq : q ∈ lawsNear p β) :
+/-- **The worst mean is at most every mean over the ball. For a finite set $S$, vectors
+$p, V : S \to \mathbb{R}$, $\beta \in \mathbb{R}$ and a law $q$ on $S$ with
+$\sum_s |q(s) - p(s)| \le \beta$, the infimum of $\sum_s q'(s) V(s)$ over the laws $q'$ on $S$ with
+$\sum_s |q'(s) - p(s)| \le \beta$ is at most $\sum_s q(s) V(s)$.**
+
+Source: derived here. -/
+theorem worstNext_le {p V q : S → ℝ} {β : ℝ} (hq : q ∈ lawsNear p β) :
     worstNext p V β ≤ ∑ s, q s * V s :=
   csInf_le (bddBelow_means p V β) ⟨q, hq, rfl⟩
 

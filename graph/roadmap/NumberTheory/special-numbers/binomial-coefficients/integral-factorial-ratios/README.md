@@ -5,6 +5,7 @@
 - [Scaled factorial product at index zero](factorial-prod-zero.md)
 - [Scaled factorial products at index zero divide](factorial-prod-dvd-zero.md)
 - [Characterization of integral factorial ratios](is-integral-factorial-ratio-iff.md)
+- [Landau's criterion for quotients of products of factorials of linear forms](landau-criterion.md)
 - [Permuting the numerator of an integral factorial ratio](is-integral-factorial-ratio-perm-left.md)
 - [Permuting the denominator of an integral factorial ratio](is-integral-factorial-ratio-perm-right.md)
 - [Integral factorial ratios are invariant under permutation](is-integral-factorial-ratio-perm.md)

@@ -46,6 +46,8 @@ with counting measure and energy `E - μ * N`, at the temperature of inverse tem
 
 ## ii. Key results
 
+- `hasSum_geometric_law`, `hasSum_geometric_law_mul_coe`, `hasSum_geometric_law_mul_sq`: the total
+  mass, mean and second moment of the geometric law `m ↦ (1 - q) * q ^ m` for `0 ≤ q < 1`
 - `boseEinstein_occupation`: the factorization, convergence criterion, geometric laws and moments
 - `tsum_weight_eq_mathematicalPartitionFunction`: the grand partition function is Physlib's
   mathematical partition function of the counting-measure ensemble with energy `E - μ * N`
@@ -58,7 +60,8 @@ with counting measure and energy `E - μ * N`, at the temperature of inverse tem
 
 ## iv. References
 
-[D. Tong, *Statistical Physics* (§3.5.1, pp. 78–79, (3.16) and (3.17))][tong2021statistical].
+[D. Tong, *Statistical Physics* (PDF dated 17 April 2021, §3.5.1, pp. 78–79, (3.16) and
+(3.17))][tong2021statistical].
 -/
 
 @[expose] public section
@@ -76,18 +79,27 @@ include hq0 hq1
 
 private lemma norm_lt_one_of : ‖q‖ < 1 := by rwa [Real.norm_eq_abs, abs_of_nonneg hq0]
 
-private lemma hasSum_geometric_law : HasSum (fun m : ℕ => (1 - q) * q ^ m) 1 := by
+/-- **Total mass of the geometric law.** For a real number `q` with `0 ≤ q < 1`, the masses
+`(1 - q) * q ^ m` of the natural numbers `m` are summable with sum `1`. At `q = 0` all the mass is
+at `m = 0`, because `0 ^ 0 = 1`. Derived here from the geometric series. -/
+lemma hasSum_geometric_law : HasSum (fun m : ℕ => (1 - q) * q ^ m) 1 := by
   convert (hasSum_geometric_of_lt_one hq0 hq1).mul_left (1 - q) using 1
   field_simp [(sub_pos.mpr hq1).ne']
 
-private lemma hasSum_geometric_law_mul_coe :
+/-- **Mean of the geometric law.** For a real number `q` with `0 ≤ q < 1`, the series of the
+products `(1 - q) * q ^ m * m` over the natural numbers `m` converges, with sum `q / (1 - q)`.
+Derived here by scaling the geometric first-moment series. -/
+lemma hasSum_geometric_law_mul_coe :
     HasSum (fun m : ℕ => (1 - q) * q ^ m * m) (q / (1 - q)) := by
   have h := (hasSum_coe_mul_geometric_of_norm_lt_one (norm_lt_one_of hq0 hq1)).mul_left (1 - q)
   convert h using 1
   · funext m; ring
   · field_simp [(sub_pos.mpr hq1).ne']
 
-private lemma hasSum_geometric_law_mul_sq :
+/-- **Second moment of the geometric law.** For a real number `q` with `0 ≤ q < 1`, the series of
+the products `(1 - q) * q ^ m * m ^ 2` over the natural numbers `m` converges, with sum
+`q * (1 + q) / (1 - q) ^ 2`. Derived here by scaling the geometric second-moment series. -/
+lemma hasSum_geometric_law_mul_sq :
     HasSum (fun m : ℕ => (1 - q) * q ^ m * (m : ℝ) ^ 2) (q * (1 + q) / (1 - q) ^ 2) := by
   have h := (hasSum_sq_mul_geometric_of_norm_lt_one (norm_lt_one_of hq0 hq1)).mul_left (1 - q)
   convert h using 1

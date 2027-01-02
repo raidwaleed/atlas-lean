@@ -7,14 +7,12 @@ Let $\mathcal{L}$ be a countable first-order language, let $\mathcal{A}$ and $\m
 
 Then there exists an $\mathcal{L}$-embedding of $\mathcal{A}'$ into $\mathcal{B}$.
 
-## Depends on
+## Proof sketch
 
-- [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
+(outline; not compared with the source's proof)
 
-## Proof depends on
-
-- [Kőnig's lemma for inverse systems](../../../../ComputerScience/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md): yields an infinite coherent sequence $(b_0, b_1, \dots)$ from the nonempty finite sets $T_n \subseteq B^{n+1}$ of tuples satisfying the first $n + 1$ existential constraints under coordinate projection (Krapp 2024 uses the finite-branching tree form of Kőnig's lemma, p. 909)
+Write $A' = \{a_0, a_1, \dots\}$, and for each $i$ choose a formula $\theta_i$ as in hypothesis 2 for $a_i$. Let $\psi_0, \psi_1, \dots$ be the quantifier-free $\mathcal{L}$-formulas in the variables $x_0, x_1, \dots$ that are true in $\mathcal{A}$ when every $x_i$ has the value $a_i$. Let $T_n \subseteq B^{n+1}$ be the set of the tuples $(b_0, \dots, b_n)$ such that $\mathcal{B} \models \theta_i(b_i)$ for every $i \le n$, and such that each $\psi_k$ with $k \le n$ whose variables are among $x_0, \dots, x_n$ is true in $\mathcal{B}$ when $x_i$ has the value $b_i$ for $i \le n$. The sets $T_n$ are finite by hypothesis 2 and nonempty by hypothesis 1. [Kőnig's lemma for inverse systems](../../../../ComputerScience/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md) yields an infinite coherent sequence $(b_0, b_1, \dots)$ from them under coordinate projection. Every $\psi_k$ is true for it, so $a_i \mapsto b_i$ is an embedding of $\mathcal{A}'$ into $\mathcal{B}$.
 
 ## Sources
 
-- L. S. Krapp, "Embedding the prime model of real exponentiation into o-minimal exponential fields", *Bulletin of the London Mathematical Society* 56(3) (2024), 907–913, doi:10.1112/blms.12972 (<https://kops.uni-konstanz.de/handle/123456789/68933>): §2, Theorem 2.1, p. 909.
+- L. S. Krapp, "Embedding the prime model of real exponentiation into o-minimal exponential fields", *Bulletin of the London Mathematical Society* 56(3) (2024), 907–913, doi:10.1112/blms.12972 (<https://kops.uni-konstanz.de/handle/123456789/68933>): §2, Theorem 2.1, p. 909. The source uses the finite-branching tree form of Kőnig's lemma, p. 909.

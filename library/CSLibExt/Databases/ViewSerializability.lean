@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Databases.Serializability
 public import Mathlib.Tactic.DeriveFintype
+import Batteries.Data.List.Pairwise
 
 /-!
 # Reads-from relation, final writes and view serializability

@@ -367,8 +367,7 @@ private theorem posSemidef_smul_one_add (H : Matrix (Fin k) (Fin k) ℝ) (hH : H
 private theorem rank_eq_card_iff {ι κ : Type*} [Fintype κ] (A : Matrix ι κ ℝ) :
     A.rank = Fintype.card κ ↔ Function.Injective A.mulVec := by
   have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
-  rw [Module.finrank_fintype_fun_eq_card] at h
-  rw [Matrix.rank]
+  rw [Module.finrank_fintype_fun_eq_card, Matrix.finrank_range_mulVecLin] at h
   constructor
   · intro hr
     have hk : Module.finrank ℝ (LinearMap.ker A.mulVecLin) = 0 := by omega

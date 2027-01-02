@@ -2,6 +2,9 @@
 
 Convergence in law of normalized sums and their error terms: central limit theorems (Lindeberg–Feller, lacunary and infinite-variance variants), Berry–Esseen bounds and constants, global and local de Moivre–Laplace theorems, Edgeworth expansions, Donsker's invariance principle, and Poisson limit theorems for binomial and urn models.
 
+Mathematics Subject Classification (MSC2020): 60F05.
+
+- [Gaussian approximation and local limits for normalised random sums: core results](gaussian-approximation-and-local-core-results.md)
 - [Aldous's tightness criterion and the functional CLT for martingale arrays](aldous-s-tightness-criterion-and-the-functional/README.md)
 - [Berry–Esseen theorem](berry-esseen-theorem/README.md)
 - [De Moivre–Laplace theorem](de-moivre-laplace-theorem/README.md)

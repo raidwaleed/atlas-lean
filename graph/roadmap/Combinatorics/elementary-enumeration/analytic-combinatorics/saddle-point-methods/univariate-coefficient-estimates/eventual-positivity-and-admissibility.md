@@ -4,7 +4,7 @@ Let $P$ be a polynomial with real coefficients. If $[z^n]e^{P(z)}>0$ for every s
 
 ## Depends on
 
-- [Hayman admissibility for entire functions](entire-hayman-admissibility.md)
+- [Hayman admissibility for entire functions](../../is-entire-hayman-admissible.md)
 
 ## Sources
 

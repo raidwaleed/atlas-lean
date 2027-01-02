@@ -415,7 +415,7 @@ private theorem circleFun_neg_eq {q : ℕ} {X : ℝ} (hq : 2 ≤ q) (hX : 0 < X)
 
 private theorem fourierCoeff_circleFun {q : ℕ} {X T : ℝ} [hT : Fact (0 < T)] (hX : 0 < X)
     (hTX : T = 2 * X + 2 * X / (q : ℝ) ^ 2) (j : ℤ) :
-    fourierCoeff (AddCircle.liftIco T (-X) (circleFun q X)) j = ((1 / T : ℝ) : ℂ) *
+    AddCircle.fourierCoeff (AddCircle.liftIco T (-X) (circleFun q X)) j = ((1 / T : ℝ) : ℂ) *
       ((∫ x in -X..X, cexp ((mainPhase (q ^ 2) X x - 2 * π * j / T * x : ℝ) * I)) +
         ∫ x in X..(X + 2 * X / q ^ 2),
           cexp ((returnPhase (q ^ 2) X x - 2 * π * j / T * x : ℝ) * I)) := by
@@ -424,16 +424,16 @@ private theorem fourierCoeff_circleFun {q : ℕ} {X T : ℝ} [hT : Fact (0 < T)]
     (by fun_prop : Continuous fun x : ℝ => cexp ((-(2 * π * j / T * x) : ℝ) * I)).mul
       (continuous_circleFun q X)
   have h2 : -X + T - -X = T := by ring
-  have h3 : ∀ x : ℝ, fourier (-j) (x : AddCircle (-X + T - -X)) • circleFun q X x =
+  have h3 : ∀ x : ℝ, AddCircle.fourier (-j) (x : AddCircle (-X + T - -X)) • circleFun q X x =
       cexp ((-(2 * π * j / T * x) : ℝ) * I) * circleFun q X x := fun x => by
-    rw [fourier_coe_apply, smul_eq_mul, h2]
+    rw [AddCircle.fourier_coe_apply, smul_eq_mul, h2]
     congr 2
     push_cast
     ring
   have hexp : ∀ u v : ℝ, cexp ((-u : ℝ) * I) * cexp (v * I) = cexp ((v - u : ℝ) * I) :=
     fun u v => by
       rw [← Complex.exp_add, ← add_mul, ← Complex.ofReal_add, neg_add_eq_sub]
-  rw [fourierCoeff_liftIco_eq, fourierCoeffOn_eq_integral,
+  rw [AddCircle.fourierCoeff_liftIco_eq, fourierCoeffOn_eq_integral,
     intervalIntegral.integral_congr fun x _ => h3 x, h2, Complex.real_smul,
     show -X + T = X + 2 * X / (q : ℝ) ^ 2 by rw [hTX]; ring,
     ← intervalIntegral.integral_add_adjacent_intervals (hcont.intervalIntegrable (-X) X)
@@ -483,10 +483,10 @@ a small sum, the central ones give a flat polynomial and carry almost all of the
 private theorem fourier_truncation {T : ℝ} [hT : Fact (0 < T)] (F : C(AddCircle T, ℂ))
     (hF : ∀ x, ‖F x‖ = 1) {n : ℕ} {H : ℕ → ℝ} (hH0 : ∀ i, 0 ≤ H i) (hanti : ∀ i, H (i + 1) ≤ H i)
     (hH : ∀ j : ℤ, ((n : ℝ) + 1) / 2 ≤ |(j : ℝ)| →
-      ‖fourierCoeff F j‖ ≤ H j.natAbs - H (j.natAbs + 1)) :
-    1 - (H 0 + H 1) ≤ ∑ k : Fin (n + 1), ‖fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ)‖ ^ 2 ∧
+      ‖AddCircle.fourierCoeff F j‖ ≤ H j.natAbs - H (j.natAbs + 1)) :
+    1 - (H 0 + H 1) ≤ ∑ k : Fin (n + 1), ‖AddCircle.fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ)‖ ^ 2 ∧
       ∀ z : ℂ, ‖z‖ = 1 →
-        |‖∑ k : Fin (n + 1), fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ) * z ^ (k : ℕ)‖ - 1| ≤
+        |‖∑ k : Fin (n + 1), AddCircle.fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ) * z ^ (k : ℕ)‖ - 1| ≤
           H 0 + H 1 := by
   classical
   let e : Fin (n + 1) → ℤ := fun k => ((k : ℕ) - (n / 2 : ℕ) : ℤ)
@@ -511,23 +511,23 @@ private theorem fourier_truncation {T : ℝ} [hT : Fact (0 < T)] (F : C(AddCircl
     have h3 : ((n : ℝ) + 1) ≤ 2 * |(j : ℝ)| := by exact_mod_cast h2
     linarith
   -- the coefficients left out
-  let f : ℤ → ℝ := fun j => if j ∈ s then 0 else ‖fourierCoeff F j‖
+  let f : ℤ → ℝ := fun j => if j ∈ s then 0 else ‖AddCircle.fourierCoeff F j‖
   obtain ⟨a, ha, haH⟩ := exists_hasSum_int_le (f := f)
     (fun j => by simp only [f]; split_ifs <;> simp) hH0 fun j => by
       simp only [f]
       split_ifs with hj
       · exact sub_nonneg.2 (hanti _)
       · exact hH j (hs j hj)
-  have hsummable : Summable (fourierCoeff F) := by
+  have hsummable : Summable (AddCircle.fourierCoeff F) := by
     refine Summable.of_norm ((ha.summable.add (hasSum_ite_mem s fun j =>
-      ‖fourierCoeff F j‖).summable).of_nonneg_of_le (fun _ => norm_nonneg _) fun j => ?_)
+      ‖AddCircle.fourierCoeff F j‖).summable).of_nonneg_of_le (fun _ => norm_nonneg _) fun j => ?_)
     simp only [f]
     split_ifs <;> simp
   constructor
   · -- Parseval's identity
-    have h1 : HasSum (fun j => ‖fourierCoeff F j‖ ^ 2) 1 := by
-      have h2 := hasSum_sq_fourierCoeff (ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ F)
-      simp_rw [fourierCoeff_toLp] at h2
+    have h1 : HasSum (fun j => ‖AddCircle.fourierCoeff F j‖ ^ 2) 1 := by
+      have h2 := AddCircle.hasSum_sq_fourierCoeff (ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ F)
+      simp_rw [AddCircle.fourierCoeff_toLp] at h2
       convert h2 using 1
       have h3 : (fun x => ‖(ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ F) x‖ ^ 2)
           =ᵐ[AddCircle.haarAddCircle] fun _ : AddCircle T => (1 : ℝ) := by
@@ -536,9 +536,9 @@ private theorem fourier_truncation {T : ℝ} [hT : Fact (0 < T)] (F : C(AddCircl
         rw [hx, hF, one_pow]
       rw [integral_congr_ae h3]
       simp
-    have h2 : 1 - ∑ j ∈ s, ‖fourierCoeff F j‖ ^ 2 ≤ a := by
+    have h2 : 1 - ∑ j ∈ s, ‖AddCircle.fourierCoeff F j‖ ^ 2 ≤ a := by
       refine hasSum_le (fun j => ?_)
-        (h1.sub (hasSum_ite_mem s fun j => ‖fourierCoeff F j‖ ^ 2)) ha
+        (h1.sub (hasSum_ite_mem s fun j => ‖AddCircle.fourierCoeff F j‖ ^ 2)) ha
       simp only [f]
       split_ifs
       · simp
@@ -554,16 +554,16 @@ private theorem fourier_truncation {T : ℝ} [hT : Fact (0 < T)] (F : C(AddCircl
       ⟨z, mem_sphere_zero_iff_norm.2 hz⟩
     rw [AddCircle.homeomorphCircle_apply] at hx
     have hx' : (AddCircle.toCircle x : ℂ) = z := congrArg Subtype.val hx
-    have hfour : ∀ j : ℤ, fourier j x = z ^ j := fun j => by
-      rw [fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, hx']
-    have h1 := ((has_pointwise_sum_fourier_series_of_summable hsummable x).sub
-      (hasSum_ite_mem s fun j => fourierCoeff F j • fourier j x)).norm_le_of_bounded ha fun j => by
+    have hfour : ∀ j : ℤ, AddCircle.fourier j x = z ^ j := fun j => by
+      rw [AddCircle.fourier_apply, AddCircle.toCircle_zsmul, Circle.coe_zpow, hx']
+    have h1 := ((AddCircle.hasSum_fourier_series_apply_of_summable hsummable x).sub
+      (hasSum_ite_mem s fun j => AddCircle.fourierCoeff F j • AddCircle.fourier j x)).norm_le_of_bounded ha fun j => by
         simp only [f]
         split_ifs
         · simp
         · rw [sub_zero, norm_smul, hfour, norm_zpow, hz, one_zpow, mul_one]
-    have h2 : ∑ k, fourierCoeff F (e k) * z ^ (k : ℕ) =
-        z ^ (n / 2) * ∑ j ∈ s, fourierCoeff F j • fourier j x := by
+    have h2 : ∑ k, AddCircle.fourierCoeff F (e k) * z ^ (k : ℕ) =
+        z ^ (n / 2) * ∑ j ∈ s, AddCircle.fourierCoeff F j • AddCircle.fourier j x := by
       rw [Finset.sum_image fun k _ l _ h => he h, Finset.mul_sum]
       refine Finset.sum_congr rfl fun k _ => ?_
       have h3 : z ^ (k : ℕ) = z ^ (n / 2) * z ^ (e k) := by
@@ -573,7 +573,7 @@ private theorem fourier_truncation {T : ℝ} [hT : Fact (0 < T)] (F : C(AddCircl
         ring
       rw [hfour, smul_eq_mul, h3]
       ring
-    change |‖∑ k, fourierCoeff F (e k) * z ^ (k : ℕ)‖ - 1| ≤ H 0 + H 1
+    change |‖∑ k, AddCircle.fourierCoeff F (e k) * z ^ (k : ℕ)‖ - 1| ≤ H 0 + H 1
     rw [h2, norm_mul, norm_pow, hz, one_pow, one_mul, ← hF x]
     refine (abs_norm_sub_norm_le _ _).trans ?_
     rw [norm_sub_rev]
@@ -721,8 +721,8 @@ theorem exists_flat_polynomial {q n : ℕ} (hq : 1000 ≤ q) (hn : 17 * q ^ 24 �
     calc 2 * π * (q : ℝ) ^ 2 ≤ 2 * ((q : ℝ) ^ 2 * 4) * 1 := by nlinarith [Real.pi_le_four]
       _ ≤ 2 * X * X := by gcongr; nlinarith
       _ ≤ X * T := by nlinarith
-  have hcoeff : ∀ j : ℤ, fourierCoeff F j = _ := fourierCoeff_circleFun hX0 hTdef
-  have hsharp : ∀ j : ℤ, ‖fourierCoeff F j‖ ≤ (√(2 * π) + 150 / q) / T := fun j => by
+  have hcoeff : ∀ j : ℤ, AddCircle.fourierCoeff F j = _ := fourierCoeff_circleFun hX0 hTdef
+  have hsharp : ∀ j : ℤ, ‖AddCircle.fourierCoeff F j‖ ≤ (√(2 * π) + 150 / q) / T := fun j => by
     rw [hcoeff, norm_mul, Complex.norm_real, Real.norm_of_nonneg (by positivity), one_div,
       inv_mul_eq_div]
     refine div_le_div_of_nonneg_right ((norm_add_le _ _).trans ((add_le_add
@@ -745,7 +745,7 @@ theorem exists_flat_polynomial {q n : ℕ} (hq : 1000 ≤ q) (hn : 17 * q ^ 24 �
     gcongr
     simp
   have hH : ∀ j : ℤ, ((n : ℝ) + 1) / 2 ≤ |(j : ℝ)| →
-      ‖fourierCoeff F j‖ ≤ H j.natAbs - H (j.natAbs + 1) := by
+      ‖AddCircle.fourierCoeff F j‖ ≤ H j.natAbs - H (j.natAbs + 1) := by
     intro j hj
     have hjc : ((j.natAbs : ℕ) : ℝ) = |(j : ℝ)| := by rw [Nat.cast_natAbs, Int.cast_abs]
     have hu1 : |2 * π * j / T| - Y = u j.natAbs := by
@@ -796,7 +796,7 @@ theorem exists_flat_polynomial {q n : ℕ} (hq : 1000 ≤ q) (hn : 17 * q ^ 24 �
   have hA0 : 0 < A := by positivity
   have hnorm : ∀ w : ℂ, ‖(A : ℂ) * w‖ = A * ‖w‖ := fun w => by
     rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hA0.le]
-  refine ⟨fun k => A * fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ), fun k => ?_, ?_, fun z hz => ?_⟩
+  refine ⟨fun k => A * AddCircle.fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ), fun k => ?_, ?_, fun z hz => ?_⟩
   · rw [hnorm]
     refine (mul_le_mul_of_nonneg_left (hsharp _) hA0.le).trans (le_of_eq ?_)
     rw [hA]
@@ -815,7 +815,7 @@ theorem exists_flat_polynomial {q n : ℕ} (hq : 1000 ≤ q) (hn : 17 * q ^ 24 �
     linarith
   · simp only [mul_assoc]
     rw [← Finset.mul_sum, hnorm]
-    set S := ‖∑ k : Fin (n + 1), fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ) * z ^ (k : ℕ)‖ with hS
+    set S := ‖∑ k : Fin (n + 1), AddCircle.fourierCoeff F ((k : ℕ) - (n / 2 : ℕ) : ℤ) * z ^ (k : ℕ)‖ with hS
     have h1 : |A * (S - 1)| ≤ √((n : ℝ) + 1) * (1 / q) := by
       rw [abs_mul, abs_of_pos hA0]
       exact mul_le_mul hA1 ((hflat z hz).trans hτq) (abs_nonneg _) (Real.sqrt_nonneg _)

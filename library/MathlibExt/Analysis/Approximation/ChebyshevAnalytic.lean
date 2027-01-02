@@ -18,6 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 /-!
 # Chebyshev coefficients of analytic functions

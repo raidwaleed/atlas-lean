@@ -2,3 +2,4 @@
 
 A globally two-term locally free POT with the normalized cotangent target.
 Its actual cochain map is retained for the affine comparison equations.
+The base k is an arbitrary commutative ring.

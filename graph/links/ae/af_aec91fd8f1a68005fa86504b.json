@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/explicit-unit-circle-solution.md"}], "id": "af_aec91fd8f1a68005fa86504b", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/smooth-dynamics/period-functions-and-limit-cycles-of-planar-syst/explicit-unit-circle-solution.md"}], "id": "af_aec91fd8f1a68005fa86504b", "object": [{"location": {"declaration": "MathlibExt.Analysis.ODE.UnitCircleSolution.unitCircle_solution"}}]}

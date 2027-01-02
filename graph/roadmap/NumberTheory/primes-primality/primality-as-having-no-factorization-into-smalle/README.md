@@ -13,6 +13,6 @@ For a number larger than one, a factorisation using the unit repeats the origina
 
 ## In Mathlib
 
-- [`Nat.not_prime_of_mul_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Basic.lean#L30 "Nat.not_prime_of_mul_eq") — two nonunit factors obstruct primality in the naturals.
-- [`Int.not_prime_of_int_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/NatPrime.lean#L26 "Int.not_prime_of_int_mul") — testing a natural number using factors of either sign.
-- [`Nat.prime_iff_prime_int`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Prime/Int.lean#L24 "Nat.prime_iff_prime_int") — comparison with the ring-theoretic prime predicate on the integers.
+- [`Nat.not_prime_of_mul_eq`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Prime/Basic.lean#L34 "Nat.not_prime_of_mul_eq") — two nonunit factors obstruct primality in the naturals.
+- [`Int.not_prime_of_int_mul`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Int/NatPrime.lean#L25 "Int.not_prime_of_int_mul") — testing a natural number using factors of either sign.
+- [`Nat.prime_iff_prime_int`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Prime/Int.lean#L26 "Nat.prime_iff_prime_int") — comparison with the ring-theoretic prime predicate on the integers.

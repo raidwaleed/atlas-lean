@@ -1,14 +1,16 @@
 # Peiffer asphericity of a finite presentation
 
-Let $F_n$ be the free group of reduced words on $n\ge 2$ distinct letters and their inverses. A finite presentation on these letters specifies a list of relator words $R_1,\ldots,R_m$, where $m\ge 0$, and presents the quotient by the smallest normal subgroup containing them. An identity among the relators is a finite sequence of conjugates in $F_n$ of $R_j$ or $R_j^{-1}$, with $1\le j\le m$, whose product in order is the identity; the empty sequence is allowed. A Peiffer move replaces adjacent terms $(s,t)$ by $(t,t^{-1}st)$, deletes adjacent terms whose product is the identity, or inserts a pair of allowed terms whose product is the identity at any position. The presentation is Peiffer aspherical if every identity among its relators can be changed into the empty sequence by finitely many Peiffer moves.
+Let $F$ be the [free group](../../../free-groups/free-group.md) of reduced words on a set of letters and their inverses, and let $R_1,\ldots,R_m$, where $m\ge 0$, be a list of elements of $F$, the relators. The presentation with these letters and relators presents the quotient of $F$ by the smallest [normal subgroup](../../../group-basics/normal-subgroup.md) containing $R_1,\ldots,R_m$. The set of letters may be empty or infinite; if it is finite, this is a finite presentation.
 
-## Depends on
+The *allowed terms* are the conjugates $g^{-1}R_jg$ and $g^{-1}R_j^{-1}g$ with $g\in F$ and $1\le j\le m$. An *identity among the relators* is a finite sequence of allowed terms whose product in order is the identity; the empty sequence is allowed.
 
-- [Group](../../../group-basics/group.md)
+A *Peiffer move* changes a finite sequence of elements of $F$ in one of three ways:
 
-## Proof depends on
+- it replaces adjacent terms $(s,t)$ by $(t,t^{-1}st)$;
+- it deletes adjacent terms $(s,t)$ with $st=1$;
+- it inserts, at any position, a pair $(s,t)$ of allowed terms with $st=1$.
 
-None.
+The presentation is *Peiffer aspherical* if every identity among its relators can be changed into the empty sequence by finitely many Peiffer moves.
 
 ## Sources
 

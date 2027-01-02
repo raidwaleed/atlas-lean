@@ -11,8 +11,10 @@ larger field and rank $n\ell$ over the smaller one.
 - [Automorphic representations induced from unitary cuspidal data](induced-from-cuspidal.md)
 - [Cuspidal twists from equality of Satake powers](cuspidal-twists.md)
 - [Partial L-functions of two weak lifts](partial-l-functions.md)
+- [Regular Weyl weight of the equal-block coordinate Levis](equal-block-levi-weight.md)
 - [Weak lifting and descent in prime degree](weak-lifting-and-descent.md)
 - [Automorphic induction at unramified places in prime degree](automorphic-induction-parameters.md)
+- [A multiplicity criterion for the inert induction parameter](inert-parameter-multiplicities.md)
 - [Automorphic induction for a cyclic extension of prime degree](cyclic-automorphic-induction.md)
 
 ## Local inputs
@@ -39,6 +41,9 @@ concerns all spherical Hecke functions.
 - [Geometric comparison of Arthur and Clozel](geometric-comparison.md)
 - [Spectral comparison of Arthur and Clozel](spectral-comparison.md)
 - [Discrete trace comparison for cyclic base change](discrete-trace-comparison.md)
+- [Matching orbital integrals on norm-one slices](matching-orbital-integrals-on-norm-one-slices.md)
+- [Slicing a trace with a split central character](slicing-a-trace-with-a-split-central-character.md)
+- [The degree factor in the split central integral](the-degree-factor-in-the-split-central-integral.md)
 
 ## Sources
 

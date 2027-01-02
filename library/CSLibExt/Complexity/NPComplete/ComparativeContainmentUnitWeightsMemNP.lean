@@ -10,449 +10,160 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ComparativeContainmentUnitWeightsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.ComparativeContainmentMemNP
-import CSLibExt.Complexity.NPComplete.KAnonymityMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameHelpers
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # COMPARATIVE CONTAINMENT with unit weights belongs to NP
 
-A certificate for an instance `(n, R, S)` is a tuple `(Y, m_R, m_S, t, s)`: the set `Y` as a list
-of numbers, one mask bit per member of `R` and of `S`, a count `t` and a slack `s`. The check
-`check i c` asks that the instance is well formed (every member lists distinct elements below `n`
-and has weight 1), that every element of `Y` is below `n`, that each mask bit says whether its
-member contains `Y`, that exactly `t` members of `R` have mask bit `true`, and that the number of
-members of `S` with mask bit `true`, plus `s`, is `t` as well. With unit weights the containing
-weights are these numbers of members, so `∑_{Y ⊆ S_j} w(S_j) ≤ t = ∑_{Y ⊆ R_i} w(R_i)`.
+For an instance `(n, R, S)`, the candidate certificate is a list of natural numbers. The verifier
+checks that every member of both collections lists distinct elements below `n` and has weight 1,
+and that every certificate entry is below `n`. It then compares the total weights of the members
+containing all the listed elements, accepting when the sum for `S` is at most that for `R`.
+Repeated certificate entries do not affect containment.
 
-* `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance,
-  and a well-formed instance with a witness `Y` passes the certificate of `Y`. A feasible instance
-  has a witness with at most `L + 1` elements, `L` the total number of elements of the members
-  (`exists_short`), whose certificate has at most `12 (|x| + 1)²` bits on an encoding `x` of a
-  well-formed instance (`length_certificateOf_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`. The SUBSET-SUM certificate check `Cslib.Complexity.Karp.SSVerify.ssCheck` does
-  the counting, on a list of ones with one entry per member
-  (`Cslib.Complexity.PolynomialEncoding.StreamScan.marks`); the distinctness of the elements of a
-  member is the multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on
-  its elements normalized to canonical binary.
-* `comparativeContainmentUnitWeights_mem_NP`: COMPARATIVE CONTAINMENT with unit weights belongs to
-  NP.
+A well-formed feasible instance with canonical encoding of length `m` has an accepted list of
+encoded length at most `(m + 1) * (2 * m + 1)`. If a witness has more than `m + 1` elements,
+any `m + 1` of them suffice: no member of `S` even lists that many elements.
+`Cslib.Complexity.PolynomialEncoding.mem_NP_of_polyRaw` handles decoding and the passage from
+canonical lengths to a polynomial bound in the input length.
 
 ## Implementation notes
 
-The verifier and the proof of the main theorem follow the layout of
-`ConjunctiveBooleanQueryMemNP.lean`. The comments at the helpers credit each one copied or adapted
-from another module.
+The original bit-string verifier followed `ConjunctiveBooleanQueryMemNP.lean` for its layout,
+decoding, polynomial-time proof and `size_decodeNat_le` argument. Its list of ones for SUBSET-SUM
+followed `guardInput` and `lengthGuard_spec` of
+`LongestCommonSubsequenceLongestCommonSubsequenceMemNP.lean`. The typed verifier computes the
+sums directly with `PolyRaw.listSum`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ComparativeContainmentUnitWeights
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.NPComplete.ComparativeContainment
-  (WeightedSubsetWellFormed containingWeight Certificate sum_pick_append_true exists_short
-    normFrames_of_decode unframeBits_of_decode ltRaw)
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
-open Cslib.Complexity.Karp (encodeSS)
-open Cslib.Complexity.Karp.SSVerify (ssCheck ssCheck_encode pick)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-
-/-! ### The check on decoded instances -/
-
-/-- Every element of `Y` is an element of `E`. -/
-private def covers (Y E : List ℕ) : Bool := Y.all E.contains
 
 /-- A member of weight 1: distinct elements below `n` and the weight 1. -/
 private def memberOk (n : ℕ) (T : List ℕ × ℕ) : Bool :=
   decide T.1.Nodup && T.1.all (fun e => decide (e < n)) && decide (T.2 = 1)
 
-/-- The mask `m` gives, member by member, whether the member of `C` contains `Y`. -/
-private def maskOk (Y : List ℕ) (C : List (List ℕ × ℕ)) (m : List Bool) : Bool :=
-  decide (C.length = m.length) && (C.zip m).all fun p => p.2 == covers Y p.1.1
+/-- Sum the weights of the members of `C` containing every entry of the list `l`. -/
+private def total (C : List (List ℕ × ℕ)) (l : List ℕ) : ℕ :=
+  (C.map fun T => if l.all (fun y => decide (y ∈ T.1)) then T.2 else 0).sum
 
-/-- The check of a certificate against a decoded instance. -/
-private def check (i : ComparativeContainmentUnitWeightsInstance) (c : Certificate) : Bool :=
-  i.2.1.all (memberOk i.1) && i.2.2.all (memberOk i.1) && c.1.all (fun y => decide (y < i.1)) &&
-    maskOk c.1 i.2.1 c.2.1 && maskOk c.1 i.2.2 c.2.2.1 &&
-    ssCheck (encodeSS (List.replicate i.2.1.length 1) c.2.2.2.1) c.2.1 &&
-    ssCheck (encodeSS (List.replicate i.2.2.length 1 ++ [c.2.2.2.2]) c.2.2.2.1)
-      (c.2.2.1 ++ [true])
+/-- Check well-formedness, the range of the entries of `l` and the comparison of the two sums. -/
+private def check (i : ComparativeContainmentUnitWeightsInstance) (l : List ℕ) : Bool :=
+  i.2.1.all (memberOk i.1) && i.2.2.all (memberOk i.1) && l.all (fun y => decide (y < i.1)) &&
+    decide (total i.2.2 l ≤ total i.2.1 l)
 
-private theorem memberOk_iff {n : ℕ} {T : List ℕ × ℕ} :
-    memberOk n T = true ↔ WeightedSubsetWellFormed n T ∧ T.2 = 1 := by
-  simp only [memberOk, WeightedSubsetWellFormed, Bool.and_eq_true, decide_eq_true_eq,
-    List.all_eq_true]
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
+
+private theorem polyCheck : PolyRaw (fun p : ComparativeContainmentUnitWeightsInstance × List ℕ =>
+    check p.1 p.2) := by
+  unfold check memberOk total
+  simp only [← List.dedup_eq_self]
+  fun_prop
+
+private theorem check_iff {i : ComparativeContainmentUnitWeightsInstance} {l : List ℕ} :
+    check i l = true ↔ WellFormed i ∧ (∀ y ∈ l, y < i.1) ∧ total i.2.2 l ≤ total i.2.1 l := by
+  simp only [check, memberOk, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq]
   constructor
-  · rintro ⟨⟨h₁, h₂⟩, h₃⟩
-    exact ⟨⟨h₁, h₂, by omega⟩, h₃⟩
-  · rintro ⟨⟨h₁, h₂, -⟩, h₃⟩
-    exact ⟨⟨h₁, h₂⟩, h₃⟩
+  · rintro ⟨⟨⟨hR, hS⟩, hl⟩, h⟩
+    refine ⟨⟨⟨?_, ?_⟩, fun T hT => (hR T hT).2, fun T hT => (hS T hT).2⟩, hl, h⟩
+    · intro T hT
+      obtain ⟨⟨hd, hb⟩, hw⟩ := hR T hT
+      exact ⟨hd, hb, by simp [hw]⟩
+    · intro T hT
+      obtain ⟨⟨hd, hb⟩, hw⟩ := hS T hT
+      exact ⟨hd, hb, by simp [hw]⟩
+  · rintro ⟨⟨⟨hR, hS⟩, huR, huS⟩, hl, h⟩
+    exact ⟨⟨⟨fun T hT => ⟨⟨(hR T hT).1, (hR T hT).2.1⟩, huR T hT⟩,
+      fun T hT => ⟨⟨(hS T hT).1, (hS T hT).2.1⟩, huS T hT⟩⟩, hl⟩, h⟩
 
--- The unit-weight check uses `List.contains` where the general check uses `List.any`.
-private theorem covers_eq (Y E : List ℕ) : covers Y E = ComparativeContainment.covers Y E := by
-  rw [Bool.eq_iff_iff, ComparativeContainment.covers_iff]
-  simp [covers]
-
-private theorem maskOk_iff {Y : List ℕ} {C : List (List ℕ × ℕ)} {m : List Bool} :
-    maskOk Y C m = true ↔ m = C.map fun T => covers Y T.1 := by
-  simpa only [maskOk, ComparativeContainment.maskOk, covers_eq] using
-    (@ComparativeContainment.maskOk_iff Y C m)
-
-/-- The weights that the containment mask of `Y` selects sum to the containing weight of `Y`. -/
-private theorem sum_pick_covers {n : ℕ} (C : List (List ℕ × ℕ)) (Y : Finset (Fin n))
-    (Yl : List ℕ) (hY : ∀ y : ℕ, y ∈ Yl ↔ ∃ k ∈ Y, (k : ℕ) = y) :
-    (pick (C.map (·.2)) (C.map fun T => covers Yl T.1)).sum = containingWeight C Y := by
-  simpa only [covers_eq] using ComparativeContainment.sum_pick_covers C Y Yl hY
-
-/-- **Soundness.** A passing certificate gives a well-formed feasible instance. -/
-private theorem check_sound {i : ComparativeContainmentUnitWeightsInstance} {c : Certificate}
-    (h : check i c = true) : WellFormed i ∧ ComparativeContainmentUnitWeightsFeasible i := by
-  obtain ⟨n, R, S⟩ := i
-  obtain ⟨Y, mR, mS, t, s⟩ := c
-  simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
-    ssCheck_encode] at h
-  obtain ⟨⟨⟨⟨⟨⟨hR, hS⟩, hY⟩, hmR⟩, hmS⟩, ht⟩, hs⟩ := h
-  rw [maskOk_iff] at hmR hmS
-  subst hmR hmS
-  have hR' : ∀ T ∈ R, WeightedSubsetWellFormed n T ∧ T.2 = 1 :=
-    fun T hT => memberOk_iff.mp (hR T hT)
-  have hS' : ∀ T ∈ S, WeightedSubsetWellFormed n T ∧ T.2 = 1 :=
-    fun T hT => memberOk_iff.mp (hS T hT)
-  refine ⟨⟨⟨fun T hT => (hR' T hT).1, fun T hT => (hS' T hT).1⟩, fun T hT => (hR' T hT).2,
-    fun T hT => (hS' T hT).2⟩, ?_⟩
-  let Yf : Finset (Fin n) := Finset.univ.filter fun k => (k : ℕ) ∈ Y
-  have hYf : ∀ y : ℕ, y ∈ Y ↔ ∃ k ∈ Yf, (k : ℕ) = y := by
-    intro y
-    constructor
-    · intro hy
-      exact ⟨⟨y, hY y hy⟩, by simp [Yf, hy], rfl⟩
-    · rintro ⟨k, hk, rfl⟩
-      simpa [Yf] using hk
-  refine ⟨Yf, ?_⟩
-  change containingWeight S Yf ≤ containingWeight R Yf
-  rw [← sum_pick_covers R Yf Y hYf, ← sum_pick_covers S Yf Y hYf,
-    List.map_eq_replicate_iff.mpr fun T hT => (hR' T hT).2,
-    List.map_eq_replicate_iff.mpr fun T hT => (hS' T hT).2]
-  rw [sum_pick_append_true _ _ (by simp) s] at hs
-  omega
-
-/-- The certificate of a set `Y`. -/
-private noncomputable def certificateOf (i : ComparativeContainmentUnitWeightsInstance)
-    (Y : Finset (Fin i.1)) : Certificate :=
-  (Y.toList.map Fin.val, i.2.1.map (fun T => covers (Y.toList.map Fin.val) T.1),
-    i.2.2.map (fun T => covers (Y.toList.map Fin.val) T.1), containingWeight i.2.1 Y,
-    containingWeight i.2.1 Y - containingWeight i.2.2 Y)
-
-/-- **Completeness.** A well-formed instance with a witness `Y` passes the certificate of `Y`. -/
-private theorem check_complete {i : ComparativeContainmentUnitWeightsInstance} (hw : WellFormed i)
-    {Y : Finset (Fin i.1)} (hY : containingWeight i.2.2 Y ≤ containingWeight i.2.1 Y) :
-    check i (certificateOf i Y) = true := by
-  obtain ⟨n, R, S⟩ := i
-  obtain ⟨⟨hR, hS⟩, huR, huS⟩ := hw
-  have hYl : ∀ y : ℕ, y ∈ Y.toList.map Fin.val ↔ ∃ k ∈ Y, (k : ℕ) = y := by simp
-  simp only [check, certificateOf, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
-    ssCheck_encode]
-  refine ⟨⟨⟨⟨⟨⟨fun T hT => memberOk_iff.mpr ⟨hR T hT, huR T hT⟩,
-    fun T hT => memberOk_iff.mpr ⟨hS T hT, huS T hT⟩⟩, ?_⟩, maskOk_iff.mpr rfl⟩,
-    maskOk_iff.mpr rfl⟩, ?_⟩, ?_⟩
-  · intro y hy
-    obtain ⟨k, -, rfl⟩ := (hYl y).mp hy
-    exact k.isLt
-  · rw [← List.map_eq_replicate_iff.mpr huR]
-    exact sum_pick_covers R Y _ hYl
-  · rw [sum_pick_append_true _ _ (by simp), ← List.map_eq_replicate_iff.mpr huS,
-      sum_pick_covers S Y _ hYl]
-    dsimp only at hY ⊢
-    omega
-
-/-! ### Lists of ones -/
-
--- The list of ones follows the private `guardInput` and `lengthGuard_spec` of
--- `LongestCommonSubsequenceLongestCommonSubsequenceMemNP.lean`.
-/-- On a raw list of members, one framed `1` per frame gives the canonical frames of a list of
-ones, one per member. -/
-private theorem marks_of_decode {r : List Bool} {C : List (List ℕ × ℕ)}
-    (h : bitDecode r = some C) :
-    marks (delimit (encodeNat 1)) r =
-      (List.replicate C.length 1).flatMap fun a => delimit (encodeNat a) := by
-  obtain ⟨ps, rfl, hf⟩ := (KAnonymity.bitDecode_list_iff r C).mp h
-  rw [marks_frames, hf.length_eq]
-  generalize C.length = k
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [List.replicate_succ, ih]
-
-/-! ### The check on raw bit strings -/
-
--- `verify`, `verify_of_decode` and `polyVerify` follow the private ones of
--- `ConjunctiveBooleanQueryMemNP.lean`.
-
-/-- A member `m = delimit E ++ w`, read on `delimit N ++ m`: the elements of `E`, normalized, are
-distinct and below `N`, and the weight `w` is 1. -/
-private def memberOkRaw (N m : List Bool) : Bool :=
-  FrameCount.countCheck false (FrameHelpers.normFrames (firstFrame m)) [true, true] &&
-    allF ltRaw N (firstFrame m) && decide (decodeNat (afterFrame m) = 1)
-
-/-- Equal numbers, read on `delimit y ++ e`. -/
-private def eqRaw (y e : List Bool) : Bool := decodeNat y == decodeNat e
-
-/-- A number `y` among the elements of `E`, read on `delimit E ++ y`. -/
-private def occursRaw (E y : List Bool) : Bool := anyF eqRaw y E
-
-/-- The mask bit `b` of a member `m` says whether `m` contains `Y`, read on
-`delimit Y ++ delimit m ++ b`. -/
-private def maskRaw (Y m b : List Bool) : Bool :=
-  b.headD false == allF occursRaw (firstFrame m) Y
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF memberOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    allF memberOkRaw (firstFrame x) (afterFrame (afterFrame x)) &&
-    allF ltRaw (firstFrame x) (firstFrame w) &&
-    all2 maskRaw (firstFrame w) (firstFrame (afterFrame x)) (firstFrame (afterFrame w)) &&
-    all2 maskRaw (firstFrame w) (afterFrame (afterFrame x))
-      (firstFrame (afterFrame (afterFrame w))) &&
-    ssCheck (delimit (normalizeNat (firstFrame (afterFrame (afterFrame (afterFrame w))))) ++
-        marks (delimit (encodeNat 1)) (firstFrame (afterFrame x)))
-      (unframeBits (firstFrame (afterFrame w))) &&
-    ssCheck (delimit (normalizeNat (firstFrame (afterFrame (afterFrame (afterFrame w))))) ++
-        (marks (delimit (encodeNat 1)) (afterFrame (afterFrame x)) ++
-          delimit (normalizeNat (afterFrame (afterFrame (afterFrame (afterFrame w)))))))
-      (unframeBits (firstFrame (afterFrame (afterFrame w))) ++ [true])
-
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := ComparativeContainmentUnitWeightsInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem memberOkRaw_eq (N m : List Bool) {T : List ℕ × ℕ} (hm : bitDecode m = some T) :
-    memberOkRaw N m = memberOk (decodeNat N) T := by
-  obtain ⟨E, wv⟩ := T
-  obtain ⟨hE, hw⟩ := decode_pair_fields hm
-  simp only [memberOkRaw, memberOk, normFrames_of_decode hE, FrameRows.countCheck_bitEncode]
-  rw [allF_decode hE (Q := fun e => decide (e < decodeNat N))
-    (fun e v he => by rw [ltRaw, Option.some.inj he]), ← Option.some.inj hw]
-
-private theorem maskRaw_eq (Yw m bb : List Bool) {Y : List ℕ} {T : List ℕ × ℕ} {b : Bool}
-    (hY : bitDecode Yw = some Y) (hm : bitDecode m = some T) (hb : bitDecode bb = some b) :
-    maskRaw Yw m bb = (b == covers Y T.1) := by
-  obtain ⟨E, wv⟩ := T
-  obtain ⟨hE, -⟩ := decode_pair_fields hm
-  rw [maskRaw, bool_eq_of_decode hb, covers, List.headD_cons]
-  congr 1
-  refine allF_decode hY fun y v hy => ?_
-  rw [occursRaw, ← List.any_beq]
-  refine anyF_decode hE fun e u he => ?_
-  rw [eqRaw, Option.some.inj hy, Option.some.inj he]
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : ComparativeContainmentUnitWeightsInstance}
-    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    checkRaw x w = check i c := by
-  obtain ⟨n, R, S⟩ := i
-  obtain ⟨Y, mR, mS, t, s⟩ := c
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hR, hS⟩ := decode_pair_fields hx₁
-  obtain ⟨hY, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hmR, hw₂⟩ := decode_pair_fields hw₁
-  obtain ⟨hmS, hw₃⟩ := decode_pair_fields hw₂
-  obtain ⟨ht, hs⟩ := decode_pair_fields hw₃
-  have hRR : delimit (encodeNat t) ++
-      (List.replicate R.length 1).flatMap (fun a => delimit (encodeNat a)) =
-      encodeSS (List.replicate R.length 1) t := rfl
-  have hSS : delimit (encodeNat t) ++
-      ((List.replicate S.length 1).flatMap (fun a => delimit (encodeNat a)) ++
-        delimit (encodeNat s)) = encodeSS (List.replicate S.length 1 ++ [s]) t := by
-    simp [encodeSS, List.flatMap_append]
-  simp only [checkRaw, check, marks_of_decode hR, marks_of_decode hS,
-    unframeBits_of_decode hmR, unframeBits_of_decode hmS, normalizeNat_eq_encode_decode,
-    Option.some.inj ht, Option.some.inj hs, hRR, hSS]
-  rw [allF_decode hR (fun m T hm => memberOkRaw_eq _ m hm),
-    allF_decode hS (fun m T hm => memberOkRaw_eq _ m hm),
-    allF_decode hY (Q := fun v => decide (v < decodeNat (firstFrame x)))
-      (fun y v hy => by rw [ltRaw, Option.some.inj hy]),
-    all2_decode hR hmR (fun m bb T b hm hb => maskRaw_eq _ m bb hY hm hb),
-    all2_decode hS hmS (fun m bb T b hm hb => maskRaw_eq _ m bb hY hm hb),
-    Option.some.inj hN]
+private theorem feasible_iff {i : ComparativeContainmentUnitWeightsInstance} :
+    ComparativeContainmentUnitWeightsFeasible i ↔ ∃ Y : Finset (Fin i.1),
+      total i.2.2 (Y.toList.map Fin.val) ≤ total i.2.1 (Y.toList.map Fin.val) := by
+  simp only [total, List.all_eq_true, decide_eq_true_eq, List.forall_mem_map, Finset.mem_toList]
   rfl
 
-private theorem verify_of_decode {x w : List Bool}
-    {i : ComparativeContainmentUnitWeightsInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verify (x, w) = check i c := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
+/-- **Soundness.** A passing certificate gives a well-formed feasible instance. -/
+private theorem check_sound {i : ComparativeContainmentUnitWeightsInstance} {l : List ℕ}
+    (h : check i l = true) : WellFormed i ∧ ComparativeContainmentUnitWeightsFeasible i := by
+  obtain ⟨hw, hl, ht⟩ := check_iff.mp h
+  let Y : Finset (Fin i.1) := Finset.univ.filter fun k => (k : ℕ) ∈ l
+  have hmem (y : ℕ) : y ∈ Y.toList.map Fin.val ↔ y ∈ l := by
+    simp only [List.mem_map, Finset.mem_toList, Y, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨by rintro ⟨k, hk, rfl⟩; exact hk, fun hy => ⟨⟨y, hl y hy⟩, hy, rfl⟩⟩
+  refine ⟨hw, feasible_iff.mpr ⟨Y, ?_⟩⟩
+  simpa only [total, List.all_eq_true, hmem] using ht
 
-/-! ### The verifier is polynomial-time -/
+/-- A feasible instance has a witness of cardinality at most one more than the length of the
+canonical instance encoding. -/
+private theorem short_witness {i : ComparativeContainmentUnitWeightsInstance}
+    (hf : ComparativeContainmentUnitWeightsFeasible i) :
+    ∃ Y : Finset (Fin i.1), Y.card ≤ (bitEncode i).length + 1 ∧
+      total i.2.2 (Y.toList.map Fin.val) ≤ total i.2.1 (Y.toList.map Fin.val) := by
+  obtain ⟨Y, hY⟩ := feasible_iff.mp hf
+  by_cases hs : Y.card ≤ (bitEncode i).length + 1
+  · exact ⟨Y, hs, hY⟩
+  obtain ⟨Z, -, hZ⟩ := Finset.exists_subset_card_eq (le_of_not_ge hs)
+  refine ⟨Z, hZ.le, le_trans (le_of_eq ?_) (Nat.zero_le _)⟩
+  -- No member of S can contain Z: even its list of elements is too short.
+  apply List.sum_eq_zero
+  intro x hx
+  obtain ⟨T, hT, rfl⟩ := List.mem_map.mp hx
+  apply ite_eq_right
+  simp only [List.all_eq_true, List.forall_mem_map, Finset.mem_toList, decide_eq_true_eq]
+  intro h
+  have hin : Z.card ≤ T.1.toFinset.card :=
+    Finset.card_le_card_of_injOn Fin.val (fun y hy => List.mem_toFinset.mpr (h y hy))
+      Fin.val_injective.injOn
+  have hlen : Z.card ≤ (bitEncode i).length := calc
+    _ ≤ T.1.length := hin.trans (List.toFinset_card_le _)
+    _ ≤ (bitEncode T.1).length := PolyRaw.length_le_encode_list _
+    _ ≤ (bitEncode T).length := PolyRaw.length_encode_fst_le _
+    _ ≤ (bitEncode i.2.2).length := PolyRaw.length_encode_mem_le hT
+    _ ≤ (bitEncode i.2).length := PolyRaw.length_encode_snd_le _
+    _ ≤ (bitEncode i).length := PolyRaw.length_encode_snd_le _
+  omega
 
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun q => checkRaw (X q) (W q) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hm : IsPolyTime (marks (delimit (encodeNat 1))) := polyBlocks _ _ _
-  have hLt : IsPolyTime fun s => ltRaw (firstFrame s) (afterFrame s) := polyNatLt hA hF
-  have hOne : IsPolyTime fun s => decide (decodeNat (afterFrame (afterFrame s)) = 1) :=
-    polyNatEq (hA.comp hA) (polyConst [true])
-  have hMember : IsPolyTime fun s => memberOkRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and
-      ((polyPair ((hA.comp hF).comp FrameHelpers.polyNormFrames) (polyConst [true, true])).comp
-        (FrameCount.isPolyTime_countCheck false))
-      (polyAllF hLt hF (hA.comp hF))) hOne
-  have hOcc : IsPolyTime fun s => occursRaw (firstFrame s) (afterFrame s) :=
-    polyAnyF (polyNatEq hF hA) hA hF
-  have hMask : IsPolyTime fun s => maskRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine (· == ·) (polyHead (hA.comp hA)) (polyAllF hOcc ((hA.comp hF).comp hF) hF)
-  have hN := hX.comp hF
-  have hR := (hX.comp hA).comp hF
-  have hS := (hX.comp hA).comp hA
-  have hY := hW.comp hF
-  have hmR := (hW.comp hA).comp hF
-  have hmS := ((hW.comp hA).comp hA).comp hF
-  have ht := (((hW.comp hA).comp hA).comp hA).comp hF
-  have hs := (((hW.comp hA).comp hA).comp hA).comp hA
-  have hSSR := (polyPair (polyPack (ht.comp hn) (hR.comp hm)) (hmR.comp hu)).comp
-    Cslib.Complexity.Karp.isPolyTime_ssCheck
-  have hSSS := (polyPair (polyPack (ht.comp hn) (polyAppend (hS.comp hm)
-    ((hs.comp hn).comp polyDelimit))) (polyAppend (hmS.comp hu) (polyConst [true]))).comp
-      Cslib.Complexity.Karp.isPolyTime_ssCheck
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (polyAllF hMember hN hR) (polyAllF hMember hN hS))
-      (polyAllF hLt hN hY)) (polyAll2 hMask hY hR hmR)) (polyAll2 hMask hY hS hmS)) hSSR) hSSS
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hmember : PolyDecodable (List ℕ × ℕ) :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat
-  have hinst : PolyDecodable ComparativeContainmentUnitWeightsInstance :=
-    polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod (polyDecodable_list hmember) (polyDecodable_list hmember))
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list polyDecodable_nat) (polyDecodable_prod
-      (polyDecodable_list polyDecodable_bool) (polyDecodable_prod
-        (polyDecodable_list polyDecodable_bool) (polyDecodable_prod polyDecodable_nat
-          polyDecodable_nat)))
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-
-/-! ### The certificate is short -/
-
-/-- **The certificate is short.** On an encoding `x` of an instance whose members of `R` have
-weight 1, the certificate of a set `Y` with at most `L + 1` elements, `L` the total number of
-elements of the members, is at most `12 (|x| + 1)²` bits long. -/
-private theorem length_certificateOf_le {x : List Bool}
-    {i : ComparativeContainmentUnitWeightsInstance} (hx : bitDecode x = some i)
-    (hu : ∀ T ∈ i.2.1, T.2 = 1) {Y : Finset (Fin i.1)}
-    (hY : Y.card ≤ ((i.2.1 ++ i.2.2).map fun T => T.1.length).sum + 1) :
-    (bitEncode (certificateOf i Y)).length ≤ 12 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, R, S⟩ := i
-  obtain ⟨Np, r₁, rfl, hNp, hr₁⟩ := decoded_pair_parts hx
-  obtain ⟨Rp, Sp, rfl, hRp, hSp⟩ := decoded_pair_parts hr₁
-  have en : decodeNat Np = n := Option.some.inj hNp
-  dsimp only at hY hu ⊢
-  -- The members list at most one element per bit.
-  have hlen {C : List (List ℕ × ℕ)} {Cp : List Bool} (hC : bitDecode Cp = some C) :
-      (C.map fun T => T.1.length).sum ≤ Cp.length := by
-    refine sum_le_of_decode (fun T => T.1.length) (fun b T hb => ?_) hC
-    obtain ⟨Eb, wb, rfl, hEb, -⟩ := decoded_pair_parts hb
-    have := decoded_list_length_le hEb
-    simp only [List.length_append, length_delimit]
-    omega
-  have hR := decoded_list_length_le hRp
-  have hS := decoded_list_length_le hSp
-  have hLR := hlen hRp
-  have hLS := hlen hSp
-  -- The size `n` has at most `|Np| + 1` bits, as the private `size_decodeNat_le` of
-  -- `ConjunctiveBooleanQueryMemNP.lean` shows.
-  have hsn : n.size ≤ Np.length + 1 := by
-    rw [← en, ← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le Np
-  -- The count `t` is at most the number of members of `R`, and the slack `s ≤ t`.
-  have ht : containingWeight R Y ≤ R.length := by
-    have h := List.sum_le_length_nsmul
-      (R.map fun T => if ∀ y ∈ Y, (y : ℕ) ∈ T.1 then T.2 else 0) 1 fun a ha => by
-        obtain ⟨T, hT, rfl⟩ := List.mem_map.mp ha
-        have := hu T hT
-        split_ifs <;> omega
-    simpa [containingWeight] using h
-  have htsize : (containingWeight R Y).size ≤ R.length :=
-    (Nat.size_le.mpr Nat.lt_two_pow_self).trans ht
-  have hssize : (containingWeight R Y - containingWeight S Y).size ≤
-      (containingWeight R Y).size :=
-    Nat.size_le_size (Nat.sub_le _ _)
-  -- The set `Y`.
-  have hYl : (bitEncode (Y.toList.map Fin.val)).length ≤
-      (Y.toList.map Fin.val).length * (2 * n.size + 1) :=
-    list_nat_encode_length_le _ _ fun y hy => by
-      obtain ⟨k, -, rfl⟩ := List.mem_map.mp hy
-      exact Nat.size_le_size k.isLt.le
-  have hcard : (Y.toList.map Fin.val).length = Y.card := by simp
-  rw [List.map_append, List.sum_append] at hY
-  have he : (bitEncode (certificateOf (n, R, S) Y)).length =
-      2 * (bitEncode (Y.toList.map Fin.val)).length + 1 +
-        (2 * (3 * R.length) + 1 + (2 * (3 * S.length) + 1 +
-          (2 * (containingWeight R Y).size + 1 +
-            (containingWeight R Y - containingWeight S Y).size))) := by
-    change (delimit (bitEncode (Y.toList.map Fin.val)) ++ (delimit (bitEncode
-      (R.map fun T => covers (Y.toList.map Fin.val) T.1)) ++ (delimit (bitEncode
-        (S.map fun T => covers (Y.toList.map Fin.val) T.1)) ++
-          (delimit (encodeNat (containingWeight R Y)) ++
-            encodeNat (containingWeight R Y - containingWeight S Y))))).length = _
-    simp only [List.length_append, length_delimit, length_bitEncode_bits, List.length_map,
-      BinaryNatEncoding.length_encodeNat]
-  rw [he]
-  simp only [List.length_append, length_delimit]
-  have hYb : (Y.toList.map Fin.val).length * (2 * n.size + 1) ≤
-      (Rp.length + Sp.length + 1) * (2 * Np.length + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith
+/-- A well-formed feasible instance with canonical encoding of length `m` has an accepted list
+of encoded length at most `(m + 1) * (2 * m + 1)`. -/
+private theorem check_complete {i : ComparativeContainmentUnitWeightsInstance} (hw : WellFormed i)
+    (hf : ComparativeContainmentUnitWeightsFeasible i) :
+    ∃ l : List ℕ, check i l = true ∧
+      (bitEncode l).length ≤ ((bitEncode i).length + 1) * (2 * (bitEncode i).length + 1) := by
+  obtain ⟨Y, hsize, hY⟩ := short_witness hf
+  have hl : ∀ y ∈ Y.toList.map Fin.val, y < i.1 := by
+    intro y hy
+    obtain ⟨k, -, rfl⟩ := List.mem_map.mp hy
+    exact k.isLt
+  refine ⟨_, check_iff.mpr ⟨hw, hl, hY⟩, ?_⟩
+  refine (PolyRaw.length_encode_list_le _ (bitEncode i).length fun y hy =>
+    (PolyRaw.length_encode_nat_mono (hl y hy).le).trans (PolyRaw.length_encode_fst_le i)).trans ?_
+  exact Nat.mul_le_mul_right _ (by simpa using hsize)
 
 /-- **COMPARATIVE CONTAINMENT with unit weights belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem comparativeContainmentUnitWeights_mem_NP :
     comparativeContainmentUnitWeightsDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 12 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := ComparativeContainmentUnitWeightsInstance) x with
-  | none =>
-    simp [comparativeContainmentUnitWeightsDec, hx, verify]
-  | some i =>
-    simp only [comparativeContainmentUnitWeightsDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨Y, hY, hcard⟩ := exists_short hf
-      refine ⟨bitEncode (certificateOf i Y), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw.2.1 hcard
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hY
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hc := polyCanonical_list (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+    polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+    polyDecodable_nat)
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ ComparativeContainmentUnitWeightsFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc hc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd hd))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    ?_ polyCheck (fun _ _ => check_sound)
+    ((Polynomial.X + 1) * (Polynomial.C 2 * Polynomial.X + 1)) ?_
+  · intro x
+    cases hx : bitDecode (α := ComparativeContainmentUnitWeightsInstance) x <;>
+      simp [comparativeContainmentUnitWeightsDec, hx]
+  · rintro i ⟨hw, hf⟩
+    simpa using check_complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.ComparativeContainmentUnitWeights

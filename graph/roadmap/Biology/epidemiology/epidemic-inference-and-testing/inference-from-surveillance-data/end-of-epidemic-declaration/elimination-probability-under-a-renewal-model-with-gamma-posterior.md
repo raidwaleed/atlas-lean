@@ -12,7 +12,7 @@ $$z_s = \prod_{j=s}^{\infty} \Big( 1 + \frac{\hat I_{j+1}}{\alpha_{\tau(j)}} \Bi
 
 where for $j > s$ the quantities $\alpha_{\tau(j)}$, $\beta_{\tau(j)}$, $\Lambda_{j+1}$ and $\hat I_{j+1} = \Lambda_{j+1}\alpha_{\tau(j)}\beta_{\tau(j)}$ are computed from the observed curve $I_1^s$ extended by zeros $I_{s+1} = \cdots = I_j = 0$. An outbreak is declared over with confidence $\mu\%$ at the stopping time $t_\mu = \min\{ s : z_s \ge \mu/100 \}$.
 
-## Expansion
+## Proof sketch
 
 By the chain rule of probability, $z_s = \Pr(I_{s+1} = 0 \mid I_1^s)\prod_{j > s}\Pr(I_{j+1} = 0 \mid I_1^j)$, where each later factor conditions on the observed data followed by the hypothesized zeros (pseudo-data). Integrating the Poisson likelihood against the gamma posterior gives the negative binomial predictive, whose mass at zero is $(1 - p)^{\alpha} = (1 + \Lambda_{j+1}\beta_{\tau(j)})^{-\alpha_{\tau(j)}} = (1 + \hat I_{j+1}/\alpha_{\tau(j)})^{-\alpha_{\tau(j)}}$. Each factor lies in $(0, 1]$ and tends to $1$ as the infectiousness $\Lambda_{j+1}$ of the zero-extended curve decays, so the product converges when the serial interval has finite support or light tails. The formula embeds uncertainty in $R$ through the shape $\alpha$: with $\hat I$ fixed, larger $\alpha$ (more data) moves each factor toward the Poisson value $e^{-\hat I}$. If true cases are reported with probability $\rho_s < 1$, the observed curve understates $\Lambda$ and $\hat I$ and so inflates $z_s$, causing premature declarations; counting imported cases as local inflates the window counts entering $\alpha$ and $\hat R$, lowering $z_s$ and delaying declarations.
 

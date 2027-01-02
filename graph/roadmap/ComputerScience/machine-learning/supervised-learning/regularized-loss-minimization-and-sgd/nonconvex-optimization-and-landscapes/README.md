@@ -16,6 +16,7 @@ Convergence and landscape geometry for nonconvex objectives: the Polyak–Łojas
 - [Lower bounds for nonconvex stochastic optimization](lower-bounds-for-nonconvex-stochastic-optimization.md)
 - [SPIDER: near-optimal nonconvex stochastic first-order optimization](spider-near-optimal-nonconvex-stochastic-optimization.md)
 - [Stochastic subgradient method for weakly convex functions](stochastic-subgradient-for-weakly-convex-functions.md)
+- [Gradient descent with a positive step size is unstable at a critical point where the gradient is differentiable and the Hessian has an eigenvalue above twice the reciprocal step size](gradient-descent-instability-above-two-over-step-size.md)
 
 ## Related topics
 

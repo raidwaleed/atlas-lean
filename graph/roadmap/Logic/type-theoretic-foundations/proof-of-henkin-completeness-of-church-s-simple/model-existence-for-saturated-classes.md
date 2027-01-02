@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-The proof needs these, none of which is a page yet: the replacement of an abstract consistency class by a compact one with the same properties (Lemma 6.18, p. 1069); Hintikka properties and Hintikka sets (Definitions 6.19 and 6.20, p. 1070); the abstract extension lemma, which extends a sufficiently pure member of a compact class to a Hintikka set, saturated if the class is saturated (Lemma 6.32, p. 1075; compactness alone does not give saturation, as the class with the empty set as its only member shows); and model existence for saturated Hintikka sets (Theorem 6.33, p. 1077), which builds a model on the β-normal term evaluation (Definition 3.35 and Lemma 3.36) and passes to its quotient by Leibniz equality (Theorem 3.62).
+The proof needs these, none of which is a page yet: the replacement of an abstract consistency class by a compact one with the same properties (Lemma 6.18, p. 1069); Hintikka properties and Hintikka sets (Definitions 6.19 and 6.20, p. 1070); the abstract extension lemma, which extends a sufficiently pure member of a compact class to a Hintikka set in the class, saturated if the class is saturated (Lemma 6.32, p. 1075; compactness alone does not give saturation, as the class with the empty set as its only member shows); and model existence for saturated Hintikka sets (Theorem 6.33, p. 1077), which builds a model on the β-normal term evaluation (Definition 3.35 and Lemma 3.36) and passes to its quotient by Leibniz equality (Theorem 3.62).
 
 ## Sources
 

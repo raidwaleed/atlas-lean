@@ -12,6 +12,14 @@ $$p_{\mathrm{opt}}^2 = \frac{N_I t_p}{\alpha\gamma N_H t_o}.$$
 
 This is a continuous optimisation, not a choice among integer stage counts. It excludes both a run with no hazards and one in which hazards cause no stalls.
 
+## Remarks
+
+Consequently the optimum depth increases when hazards are rarer (larger $N_I/N_H$), when the latch overhead $t_o$ shrinks relative to the logic delay $t_p$, when the degree of superscalar processing $\alpha$ decreases, and when hazards stall a smaller fraction $\gamma$ of the pipeline.
+
+If $\gamma N_H = 0$ (no hazard stalls), $f$ is strictly decreasing in $p$ and has no minimiser: the model then always favours a deeper pipeline.
+
+The formula is a consequence of the model only; the optimum depths the ISCA paper reports for particular workloads (SPEC, legacy and modern applications) come from trace-driven simulation and fitted parameters, and are empirical estimates, not theorems.
+
 ## Depends on
 
 - [Pipeline busy-time and stall-time model](pipeline-busy-and-stall-time-model.md)
@@ -24,6 +32,10 @@ This is a continuous optimisation, not a choice among integer stage counts. It e
 - [Fréchet derivative of a sum](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/sum.md)
 - [A function with a derivative at a point is continuous there](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
+
+## Expansion
+
+Write $f(p) = a + b/p + c\,p$ with $a = t_o/\alpha + (\gamma N_H/N_I)t_p$, $b = t_p/\alpha > 0$ and $c = \gamma N_H t_o/N_I > 0$. (1) $f'(p) = -b/p^2 + c$, which is negative for $p < \sqrt{b/c}$ and positive for $p > \sqrt{b/c}$, so $f$ strictly decreases and then strictly increases and $p = \sqrt{b/c}$ is its unique minimiser on $(0,\infty)$. (2) $b/c = (t_p/\alpha)\cdot N_I/(\gamma N_H t_o) = N_I t_p/(\alpha\gamma N_H t_o)$, which is the stated $p_{\mathrm{opt}}^2$. (3) The monotone dependences are read off this closed form: $p_{\mathrm{opt}}$ is increasing in $N_I/N_H$ and in $t_p/t_o$, and decreasing in $\alpha$ and in $\gamma$. (4) If $c = 0$, then $f'(p) = -b/p^2 < 0$ everywhere, so there is no minimiser.
 
 ## Sources
 

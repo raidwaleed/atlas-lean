@@ -1,13 +1,13 @@
 # Equilibrium search is total and polynomially verifiable
 
 For explicit games with rational payoffs: (1) every bimatrix game has a Nash equilibrium whose probabilities are rationals of bit size
-polynomial in the input size, and verifying a candidate is polynomial time, so for a suitable polynomial $p$ the restriction of BIMATRIX
-to witnesses of bit size at most $p$ of the input size is in TFNP; (2) for every $k$ and rational $\varepsilon > 0$, every $k$-player game has an
+polynomial in the input size, and verifying a candidate is polynomial time, so for a suitable polynomial $p$ the problem BIMATRIX
+with answers of length bounded by $p$ is in TFNP; (2) for every $k$ and rational $\varepsilon > 0$, every $k$-player game has an
 $\varepsilon$-Nash equilibrium whose probabilities have a common denominator polynomial in the numbers of players and strategies, the payoff
 magnitude and $1/\varepsilon$ (Nash's theorem and a rounding lemma), hence of bit size polynomial in the input size, and verification is
-polynomial time, so for a suitable polynomial $p$ the restriction of $\varepsilon$-NASH$_k$ to witnesses of bit size at most $p$ of the input size is
-in TFNP, relative to the external definition of TFNP, which requires polynomially balanced relations. The unrestricted relations are
-not polynomially balanced and are not themselves in TFNP. The polynomial bit-size bound for bimatrix equilibria (a vertex of a
+polynomial time, so for every $r$ and a suitable polynomial $p$ the problem r-NASH, where $\varepsilon=1/A$, with answers of length bounded by $p$ is
+in TFNP, relative to the external definition of TFNP, which requires polynomially balanced relations. Without the bounds on the length
+the relations are not polynomially balanced: in the bimatrix game whose payoffs are all zero every rational profile is an equilibrium. The polynomial bit-size bound for bimatrix equilibria (a vertex of a
 polytope, by Cramer's rule) and the rounding lemma (replacing the mixed strategies by others changes every expected payoff by at most the
 payoff magnitude times the sum of the $\ell_1$ distances between old and new strategies) are proof prerequisites.
 
@@ -21,7 +21,8 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Depends on
 
-- [Equilibrium search problems](equilibrium-search-problems.md)
+- [BIMATRIX: Nash equilibria of a two-player game](equilibrium-search-problems/bimatrix.md)
+- [r-NASH: approximate Nash equilibria of an r-player game](equilibrium-search-problems/r-nash.md)
 - [Search problems](../../TheoryOfComputation/complexity-classes/total-search-problems/is-search-problem.md)
 - [The class FNP](../../TheoryOfComputation/complexity-classes/total-search-problems/fnp.md)
 - [The class FP](../../TheoryOfComputation/complexity-classes/total-search-problems/fp.md)

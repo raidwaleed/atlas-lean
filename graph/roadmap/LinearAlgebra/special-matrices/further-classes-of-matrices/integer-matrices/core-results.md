@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page, which gives the statement and its hypotheses; where an item follows from its page in one more step, the item says how:
 
-1. Completion of a primitive integer vector to a unimodular matrix
-2. Hermite normal form of an integer matrix of arbitrary shape
-3. Latimer–MacDuffee theorem on integral similarity classes and ideal classes
-4. Minkowski's lemma that a finite group of integer matrices embeds in its reduction modulo any integer at least three
-5. Minkowski's bound on the orders of finite subgroups of $GL_n(\mathbb{Q})$
-6. Presentation of $SL_n(\mathbb{Z})$ for $n\ge 3$ by elementary matrices
-7. Decidability of conjugacy of integer matrices in $GL_n(\mathbb{Z})$
+- Completion of a primitive integer vector to a unimodular matrix: [Completion of a primitive integer vector to a unimodular matrix](completion-of-a-primitive-vector.md)
+- Hermite normal form of an integer matrix of arbitrary shape: [Hermite normal form of an integer matrix](hermite-normal-form.md), for row operations and matrices with at least one row and one column
+- Latimer–MacDuffee theorem on integral similarity classes and ideal classes: [Latimer–MacDuffee theorem for an irreducible characteristic polynomial](latimer-macduffee-theorem.md), for matrices whose characteristic polynomial is irreducible
+- Minkowski's lemma that a finite group of integer matrices embeds in its reduction modulo any integer at least three: [Roots of unity congruent to one modulo `ℓ ^ m`, `ℓ ^ m ≥ 3`, are trivial](../../../../RingTheory/local-rings/eq-one-of-pow-eq-one-of-nat-cast-pow-dvd.md), for the ring of integer matrices and a prime power $\ell^m \ge 3$ that divides the given integer, which exists for every integer at least three; it shows that only the identity matrix of the group reduces to the identity matrix
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Minkowski's bound on the orders of finite subgroups of $GL_n(\mathbb{Q})$
+2. Presentation of $SL_n(\mathbb{Z})$ for $n\ge 3$ by elementary matrices
+3. Decidability of conjugacy of integer matrices in $GL_n(\mathbb{Z})$
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Jordan–Zassenhaus theorem that $GL_n(\mathbb Z)$ has finitely many conjugacy classes of finite subgroups (11H56)
 

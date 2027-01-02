@@ -17,13 +17,6 @@ $$
 
 where $\pi_X(J)$ is the set of restrictions to $X$ of the maps in $J$.
 
-## Depends on
-
-- [Query](../conjunctive-queries/query.md)
-- [Answers](../conjunctive-queries/answers-2.md)
-- [Range restriction](../conjunctive-queries/safe.md)
-- [Full natural join](full-join.md)
-
 ## Sources
 
 - S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995 (authors' web edition), Theorem 4.4.8 and step (ii) of its proof, pp. 60–61 (a rule is equivalent to an algebra expression that combines the body relations, selects on the constants and repeated variables, and projects to the head). <http://webdam.inria.fr/Alice/pdfs/all.pdf>

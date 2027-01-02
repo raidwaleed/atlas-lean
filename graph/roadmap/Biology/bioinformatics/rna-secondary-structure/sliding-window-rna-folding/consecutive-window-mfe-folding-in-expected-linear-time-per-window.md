@@ -19,6 +19,10 @@ $$W(i, j) = \min\Big\{ V(i,j),\ \min_{k \text{ candidate},\ k < j} V(i,k) + W(k+
 
 This improves the naive $O(N L^3)$ (fold each window independently) and the $O(N L^2)$ band algorithm.
 
+## Proof sketch
+
+Every window $[i, i+L-1]$ uses only entries $W(i', j')$ with $i \le i' \le j' \le i + L - 1$, all inside the band $j - i < L$ of the full $N \times N$ table, so filling the band row by row from the bottom answers every window. The triangle inequality is what makes a dominated split point stay dominated for all larger $j'$, so a rejected split point never needs to be reconsidered. It also shows that the minimum of $V(i,k) + W(k+1,j)$ over all $k < j$ equals the minimum over candidates $k < j$ (a non-candidate $k$ is dominated by some $k' < k$, and iterating reaches a candidate), so comparing $V(i,j)$ with the provisional value decides exactly whether $j$ is a candidate, as line 5 of the source's pseudo-code does. (Comparing with the final $W(i,j)$ instead would never add anything, since $W(i,j) \le V(i,j)$ by definition.) Under the stated probability bound, for $j>i$, the probability that column $j$ is a candidate in row $i$ is at most $b(j - i)^{-c}$, so the expected list length in a window is at most $1 + b\sum_{q=1}^{L-1} q^{-c} \le 1 + b\,\zeta(c) = O(1)$. Each of the $O(NL)$ band entries therefore costs $O(1)$ expected time, and only an $L \times L$ block of the band must be kept in memory at once.
+
 ## Sources
 
 - Y. Horesh, Y. Wexler, I. Lebenthal, M. Ziv-Ukelson and R. Unger, "RNAslider: a faster engine for consecutive windows folding and its application to the analysis of genomic folding asymmetry", BMC Bioinformatics 10 (2009) 76, Eqs. (1)–(4), (2a), (3a), Definitions 1–3, Lemma 1, Theorems 1–3, <https://doi.org/10.1186/1471-2105-10-76>, PMCID PMC2682796.

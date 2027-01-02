@@ -2,6 +2,9 @@
 
 Polyhedral foundations of combinatorial optimization: cones, Minkowski–Weyl decompositions, Meyer's integer hull theorem, simplex pivoting and Bland's anti-cycling rule, total unimodularity, Hilbert bases and TDI, Chvátal–Gomory closures and finite rank, separation–optimization equivalence, and the worked $K_3$/$C_4$ matching-polytope capstone.
 
+Mathematics Subject Classification (MSC2020): 90C57.
+
+- [Polyhedral combinatorics and branch-and-cut: core results](polyhedral-combinatorics-and-branch-core-results.md)
 - [Recession cone and lineality space of an H-polyhedron](polyhedral-cone-and-recession-cone.md)
 - [Fourier–Motzkin elimination](fourier-motzkin-elimination.md)
 - [Farkas–Minkowski–Weyl theorem for cones](farkas-minkowski-weyl-cone-theorem.md)

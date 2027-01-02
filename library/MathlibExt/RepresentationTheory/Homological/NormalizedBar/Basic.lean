@@ -274,7 +274,8 @@ theorem rawProjection_eq_lsubtypeDomain (n : ℕ) :
     have heval : πn (Finsupp.single g (MonoidAlgebra.single h (1 : k))) t = 0 :=
       congrArg (fun q : Tuple G n →₀ k[G] => q t) hneg
     exact heval.trans (by
-      simp only [Finsupp.single_apply, ite_eq_right (Ne.symm htg)])
+      simp only [Finsupp.single_apply, ite_eq_right (Ne.symm htg)]
+      grind)
 
 @[simp]
 theorem rawProjection_apply (n : ℕ) (f : (fullDegree k G n).V) (g : Tuple G n) :

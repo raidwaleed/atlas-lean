@@ -128,25 +128,15 @@ theorem keeping_a_baseline_safe (g L : ℕ → ℝ) {μ₀ α : ℝ} (hμ₀ : 0
   induction t with
   | zero => simp [baselineState]
   | succ t ih =>
-    have hadd := baselineState_add L μ₀ α t
-    set n := (baselineState L μ₀ α t).1 with hn
-    set m := (baselineState L μ₀ α t).2 with hm
-    have hadd' : (n : ℝ) + m = t := by exact_mod_cast hadd
+    have hadd : ((baselineState L μ₀ α t).1 : ℝ) + (baselineState L μ₀ α t).2 = t := by
+      exact_mod_cast baselineState_add L μ₀ α t
     rw [baselineState_succ]
-    split_ifs with hact
+    split_ifs with hact <;> push_cast
     · -- The algorithm acts: its new reward is nonnegative and the test held.
-      simp only
-      rw [Finset.sum_range_succ]
-      have h1 := hL n
-      have h2 := hg n
-      push_cast
-      rw [← hadd']
-      linarith
+      rw [Finset.sum_range_succ, ← hadd]
+      linarith [hL (baselineState L μ₀ α t).1, hg (baselineState L μ₀ α t).1]
     · -- The baseline is used: it adds `μ₀ ≥ (1 - α) μ₀`.
-      simp only
-      push_cast
-      have : 0 ≤ α * μ₀ := mul_nonneg hα hμ₀
-      nlinarith
+      linarith [mul_nonneg hα hμ₀]
 
 /-- **With lower bounds of at least $\mu^* n - c \sqrt{n}$, the baseline is played a bounded number
 of times, and for $c \ge 0$ the loss is at most $c \sqrt{T}$ plus a constant.** A system in use has
@@ -180,51 +170,36 @@ theorem keeping_a_baseline_regret (g L : ℕ → ℝ) {μ₀ μs α c : ℝ} (h�
     (q.2 : ℝ) ≤ B ∧
       (0 ≤ c → μs * T - (∑ j ∈ range q.1, g j + μ₀ * q.2) ≤ c * Real.sqrt T + (μs - μ₀) * B) := by
   intro q B
-  have hx : 0 < α * μ₀ + (μs - μ₀) := by nlinarith [mul_pos hα hμ₀]
   have hαμ : 0 < α * μ₀ := mul_pos hα hμ₀
+  have hx : 0 < α * μ₀ + (μs - μ₀) := by linarith
   -- The number of baseline rounds stays below `B`.
-  have hm : ∀ t, ((baselineState L μ₀ α t).2 : ℝ) ≤ B := by
-    intro t
+  have hm (t) : ((baselineState L μ₀ α t).2 : ℝ) ≤ B := by
     induction t with
     | zero =>
-      simp only [baselineState, CharP.cast_eq_zero, B]
-      have h1 : 0 ≤ c ^ 2 / (4 * (α * μ₀ + (μs - μ₀))) := by positivity
-      have h2 : (1 - α) * μ₀ / (α * μ₀) = 1 / α - 1 := by field_simp
-      have h3 : 0 ≤ (c ^ 2 / (4 * (α * μ₀ + (μs - μ₀))) + (1 - α) * μ₀) / (α * μ₀) + 1 := by
-        rw [add_div, h2]
-        have : 0 < 1 / α := by positivity
-        have : 0 ≤ c ^ 2 / (4 * (α * μ₀ + (μs - μ₀))) / (α * μ₀) := by positivity
-        linarith
-      linarith
+      have hB : B = (c ^ 2 / (4 * (α * μ₀ + (μs - μ₀))) + μ₀) / (α * μ₀) := by
+        rw [eq_div_iff hαμ.ne', add_mul, div_mul_cancel₀ _ hαμ.ne']
+        ring
+      rw [hB]
+      exact Nat.cast_zero.trans_le (by positivity)
     | succ t ih =>
-      set n := (baselineState L μ₀ α t).1 with hn
-      set m := (baselineState L μ₀ α t).2 with hmm
       rw [baselineState_succ]
       split_ifs with hact
       · exact ih
-      · -- The test failed, so `α μ₀ m < c √n - (α μ₀ + Δ₀) n + (1 - α) μ₀`.
-        simp only
+      · -- The test failed, so `α μ₀ m < c √n - (α μ₀ + μ* - μ₀) n + (1 - α) μ₀` for the numbers
+        -- `n` and `m` of rounds of the algorithm and of the baseline after `t` rounds.
+        have h1 := hlow (baselineState L μ₀ α t).1
+        have h2 := mul_sqrt_sub_le c _ hx (baselineState L μ₀ α t).1
         push_cast
-        push Not at hact
-        have h1 := hlow n
-        have h2 := mul_sqrt_sub_le c (α * μ₀ + (μs - μ₀)) hx n
-        have h3 : α * μ₀ * m < c ^ 2 / (4 * (α * μ₀ + (μs - μ₀))) + (1 - α) * μ₀ := by
-          nlinarith
-        have h4 : (m : ℝ) < (c ^ 2 / (4 * (α * μ₀ + (μs - μ₀))) + (1 - α) * μ₀) / (α * μ₀) := by
-          rw [lt_div_iff₀ hαμ]; linarith
-        simp only [B]
+        rw [add_comm]
+        refine add_le_add_right ((le_div_iff₀ hαμ).2 ?_) 1
         linarith
   refine ⟨hm T, fun hc ↦ ?_⟩
-  -- The regret: `μ* T - (G_n + μ₀ m) = (μ* n - G_n) + Δ₀ m`.
-  have hadd : ((q.1 : ℕ) : ℝ) + q.2 = T := by exact_mod_cast baselineState_add L μ₀ α T
-  have hG : μs * q.1 - c * Real.sqrt q.1 ≤ ∑ j ∈ range q.1, g j := (hlow q.1).trans (hL q.1)
-  have haddN := baselineState_add L μ₀ α T
+  -- The regret: `μ* T - (G_n + μ₀ m) = (μ* n - G_n) + (μ* - μ₀) m`.
+  have hadd : (q.1 : ℝ) + q.2 = T := by exact_mod_cast baselineState_add L μ₀ α T
   have hsq : Real.sqrt q.1 ≤ Real.sqrt T :=
-    Real.sqrt_le_sqrt (by exact_mod_cast (by simp only [q]; omega : q.1 ≤ T))
-  have hB := mul_le_mul_of_nonneg_left (hm T) (sub_nonneg.2 hμs)
-  have hcs := mul_le_mul_of_nonneg_left hsq hc
-  have e : μs * T = μs * q.1 + μs * q.2 := by rw [← hadd]; ring
-  have e2 : (μs - μ₀) * (q.2 : ℝ) = μs * q.2 - μ₀ * q.2 := by ring
-  linarith
+    Real.sqrt_le_sqrt (hadd ▸ le_add_of_nonneg_right q.2.cast_nonneg)
+  have hμT : μs * T = μs * q.1 + μs * q.2 := by rw [← hadd, mul_add]
+  linarith [hlow q.1, hL q.1, mul_le_mul_of_nonneg_left (hm T) (sub_nonneg.2 hμs),
+    mul_le_mul_of_nonneg_left hsq hc]
 
 end Cslib.MachineLearning.KeepingABaseline

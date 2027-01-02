@@ -92,6 +92,7 @@ theorem sourceCoordinate_tensor (a : ℤ) :
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
   rw [hTensor]
   simp [sourceCoordinate]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 @[simp]
 theorem targetCoordinate_tensor (a : ZMod 4) :
@@ -109,6 +110,7 @@ theorem targetCoordinate_tensor (a : ZMod 4) :
     rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
   rw [hTensor]
   simp [targetCoordinate]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 /-- The coefficient square given by ℤ → ℤ/4 and the identities of ℤ and ℤ[X]. -/
 def targetSquare : KaehlerDifferential.CoefficientRingSquare ℤ ℤ P P ℤ (ZMod 4) where

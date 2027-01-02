@@ -139,7 +139,8 @@ private theorem split_direction (hM : M.Assumptions) (hc : c.Assumptions M)
     rcases hcut w with ⟨h | h, h' | h'⟩ <;> rw [h, h'] <;> ring
   · have small (x : SpaceTime → ℝ) (hx : eLpNorm x ⊤ Q[M] ≤ ENNReal.ofReal (τ / L)) :
         ∀ᵐ w ∂Q[M], L * |x w| ≤ τ := by
-      have ht : MemLp x ⊤ Q[M] := hx.trans_lt ENNReal.ofReal_lt_top
+      have ht : MemLp x ⊤ Q[M] :=
+        (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 (hx.trans_lt ENNReal.ofReal_lt_top)
       have hb : lpNorm x ⊤ Q[M] ≤ τ / L := by
         rw [← toReal_eLpNorm, ← ENNReal.toReal_ofReal (div_nonneg hτ.le hL.le)]
         exact ENNReal.toReal_mono ENNReal.ofReal_ne_top hx

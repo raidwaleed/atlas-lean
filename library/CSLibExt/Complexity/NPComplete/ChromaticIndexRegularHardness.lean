@@ -568,7 +568,7 @@ private theorem colorable_iff {k : ℕ} {i : ChromaticIndexRegularInstance}
         s(⟨e.1, (hL e he).1⟩, ⟨e.2, (hL e he).2.1⟩) := by
       rintro ⟨E, hE⟩
       induction E using Sym2.ind with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeSet, Graph, edgeGraph, SimpleGraph.fromRel_adj] at hE
         rcases hE.2 with h | h
         · exact ⟨_, h, rfl⟩
@@ -1427,7 +1427,7 @@ private theorem bindPin [Nonempty X] (hk : 0 < k) (n : ℕ) (edge : Bool)
       have h₁ : p.2 x = ∅ := congrFun hh (x, ∅)
       let i : Fin k := ⟨0, hk⟩
       have h₂ : p.2 x = {i} := congrFun hh (x, {i})
-      simp [h₁] at h₂
+      exact Finset.singleton_ne_empty i (h₂.symm.trans h₁)
     simp only [F, liftPin, Sum.elim_inl, ite_eq_right hne]
     rfl
   have hr : F (Sum.inl (n, Prod.snd)) = .inr (n, none) := by simp [F]

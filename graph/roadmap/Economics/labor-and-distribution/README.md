@@ -2,6 +2,9 @@
 
 Labor supply and human capital, wage decompositions, flows between employment and unemployment, and the measurement of inequality and poverty: the Gini coefficient, the principle of transfers, inequality-averse social welfare and poverty indices.
 
+Mathematics Subject Classification (MSC2020): 91B39.
+
+- [Labour markets: core results](labour-markets-core-results.md)
 - [Automation and new tasks in a task-based model](automation-and-new-tasks-in-a-task-based-model/README.md)
 - [Bargained wages with decreasing returns to labor](bargained-wages-with-decreasing-returns-to-labor/README.md)
 - [Concave social welfare and equalization](concave-social-welfare-and-equalization/README.md)

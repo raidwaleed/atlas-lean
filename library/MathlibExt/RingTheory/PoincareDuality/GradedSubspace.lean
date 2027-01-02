@@ -115,20 +115,9 @@ private theorem inf_eq_bot_of_orthogonal {M : Type*} [AddCommGroup M] [Module �
     {B : LinearMap.BilinForm ℝ M} (hB : B.IsSymm) {W₁ W₂ : Submodule ℝ M}
     (hnd : (B.restrict W₁).Nondegenerate) (horth : ∀ x ∈ W₁, ∀ y ∈ W₂, B x y = 0) :
     W₁ ⊓ W₂ = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hx₁, hx₂⟩
-  rw [Submodule.mem_bot]
-  refine (nondegenerate_restrict_iff B hB W₁).mp hnd x hx₁ fun y hy => ?_
-  rw [hB.eq]
-  exact horth y hy x hx₂
-
-private theorem nondegenerate_restrict_bot {M : Type*} [AddCommGroup M] [Module ℝ M]
-    (B : LinearMap.BilinForm ℝ M) (hB : B.IsSymm) : (B.restrict ⊥).Nondegenerate :=
-  (nondegenerate_restrict_iff B hB ⊥).mpr fun _ hx _ => (Submodule.mem_bot ℝ).mp hx
-
-private theorem sigPos_restrict_bot {M : Type*} [AddCommGroup M] [Module ℝ M]
-    (B : LinearMap.BilinForm ℝ M) : sigPos (B.restrict ⊥).toQuadraticMap = 0 :=
-  Nat.eq_zero_of_le_zero ((sigPos_le_finrank _).trans (by simp))
+  refine (Submodule.disjoint_def.mpr fun x hx₁ hx₂ => ?_).eq_bot
+  exact (nondegenerate_restrict_iff B hB W₁).mp hnd x hx₁ fun y hy =>
+    (hB.eq x y).trans (horth y hy x hx₂)
 
 private theorem altDimSum_eq_zero {M : Type*} [AddCommGroup M] [Module ℝ M]
     {V : ℕ → Submodule ℝ M} {q : ℕ} (h : ∀ p ≤ q, V p = ⊥) : altDimSum V q = 0 :=
@@ -136,8 +125,11 @@ private theorem altDimSum_eq_zero {M : Type*} [AddCommGroup M] [Module ℝ M]
 
 /-- The family `V q = 0` satisfies `HR(ℓ)`. -/
 theorem satisfiesHodgeRiemann_bot : SatisfiesHodgeRiemann r deg ℓ (fun _ => ⊥) :=
-  fun q _ => ⟨nondegenerate_restrict_bot _ (hodgeRiemannPairing_isSymm r deg ℓ q), by
-    rw [sigPos_restrict_bot, altDimSum_eq_zero fun _ _ => rfl]; rfl⟩
+  fun q _ => by
+    rw [nondegenerate_restrict_iff _ (hodgeRiemannPairing_isSymm r deg ℓ q),
+      altDimSum_eq_zero fun _ _ => rfl, Nat.cast_eq_zero]
+    exact ⟨fun _ hx _ => (Submodule.mem_bot ℝ).mp hx,
+      Nat.eq_zero_of_le_zero ((sigPos_le_finrank _).trans (by simp))⟩
 
 private theorem altDimSum_sup {M : Type*} [AddCommGroup M] [Module ℝ M] [FiniteDimensional ℝ M]
     {V₁ V₂ : ℕ → Submodule ℝ M} {q : ℕ} (hdisj : ∀ p ≤ q, V₁ p ⊓ V₂ p = ⊥) :
@@ -147,9 +139,7 @@ private theorem altDimSum_sup {M : Type*} [AddCommGroup M] [Module ℝ M] [Finit
   refine sum_congr rfl fun i _ => ?_
   have h := Submodule.finrank_sup_add_finrank_inf_eq (V₁ (q - i)) (V₂ (q - i))
   rw [hdisj (q - i) (Nat.sub_le q i), finrank_bot, add_zero] at h
-  rw [h]
-  push_cast
-  ring
+  rw [h, Nat.cast_add, mul_add]
 
 /-- **Hard Lefschetz for an orthogonal sum of graded families.** Let $R$ be a commutative
 $\mathbb{R}$-algebra with a linear map `deg` $: R \to \mathbb{R}$, let $\ell \in R$, let `r`
@@ -187,12 +177,9 @@ theorem SatisfiesHodgeRiemann.sup [FiniteDimensional ℝ R] {V₁ V₂ : ℕ →
   have hsymm := hodgeRiemannPairing_isSymm r deg ℓ
   have hdisj : ∀ p, 2 * p ≤ r → V₁ p ⊓ V₂ p = ⊥ := fun p hp =>
     inf_eq_bot_of_orthogonal (hsymm p) (h₁ p hp).1 (horth p hp)
-  refine ⟨(nondegenerate_restrict_sup_iff _ (hsymm q) (horth q hq)).mpr ⟨(h₁ q hq).1, (h₂ q hq).1⟩,
-    ?_⟩
-  rw [sigPos_restrict_sup _ (hsymm q) (hdisj q hq) (horth q hq),
-    altDimSum_sup fun p hp => hdisj p (by omega)]
-  push_cast
-  rw [(h₁ q hq).2, (h₂ q hq).2]
+  refine ⟨h₁.satisfiesHardLefschetz.sup h₂.satisfiesHardLefschetz horth q hq, ?_⟩
+  rw [sigPos_restrict_sup _ (hsymm q) (hdisj q hq) (horth q hq), Nat.cast_add,
+    (h₁ q hq).2, (h₂ q hq).2, altDimSum_sup fun p hp => hdisj p (by omega)]
 
 /-- **Hodge–Riemann relations for a finite orthogonal sum of graded families.** Let $R$ be a
 commutative $\mathbb{R}$-algebra, finite-dimensional over $\mathbb{R}$, with a linear map `deg`
@@ -243,19 +230,15 @@ theorem hodgeRiemannPairing_eq_zero_of_deg_mul_eq_zero {V₁ V₂ : ℕ → Subm
     (hℓV : ∀ q, ∀ x ∈ V₁ q, ℓ * x ∈ V₁ (q + 1))
     (hpd : ∀ q ≤ r, ∀ x ∈ V₁ (r - q), ∀ y ∈ V₂ q, deg (x * y) = 0) :
     ∀ q, 2 * q ≤ r → ∀ x ∈ V₁ q, ∀ y ∈ V₂ q, hodgeRiemannPairing r deg ℓ q x y = 0 := by
-  have hpow : ∀ k q, ∀ x ∈ V₁ q, ℓ ^ k * x ∈ V₁ (q + k) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      intro q x hx
-      rw [pow_succ', mul_assoc, ← add_assoc]
-      exact hℓV _ _ (ih q x hx)
   intro q hq x hx y hy
-  have hx' := hpow (r - 2 * q) q x hx
+  have hpow (k : ℕ) : ℓ ^ k * x ∈ V₁ (q + k) := by
+    induction k with
+    | zero => simpa using hx
+    | succ k ih => simpa only [pow_succ', mul_assoc, ← add_assoc] using hℓV _ _ ih
+  have hx' := hpow (r - 2 * q)
   rw [show q + (r - 2 * q) = r - q by omega] at hx'
-  rw [hodgeRiemannPairing_apply, show x * (ℓ ^ (r - 2 * q) * y) = ℓ ^ (r - 2 * q) * x * y by ring,
-    hpd q (by omega) _ hx' y hy, mul_zero]
+  rw [hodgeRiemannPairing_apply, mul_left_comm x, ← mul_assoc, hpd q (by omega) _ hx' y hy,
+    mul_zero]
 
 section Transport
 
@@ -280,13 +263,9 @@ theorem hodgeRiemannPairing_map (hS : IsPoincareDualityAlgebra T s degS) (hℓS 
     {q : ℕ} (hq : 2 * q ≤ s) {a b : S} (ha : a ∈ T q) (hb : b ∈ T q) :
     hodgeRiemannPairing r deg ℓ (q + c) (e a) (e b) =
       (-1 : ℝ) ^ c * σ * hodgeRiemannPairing s degS ℓS q a b := by
-  have hek : ∀ k (a : S), e (ℓS ^ k * a) = ℓ ^ k * e a := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      intro a
-      rw [pow_succ', mul_assoc, he, ih, ← mul_assoc, ← pow_succ']
+  have hmul : Function.Semiconj e (ℓS * ·) (ℓ * ·) := he
+  have hek := hmul.iterate_right (s - 2 * q) b
+  simp only [mul_left_iterate] at hek
   rw [hodgeRiemannPairing_apply, hodgeRiemannPairing_apply, show r - 2 * (q + c) = s - 2 * q by
     omega, ← hek, hdeg q (s - q) (by omega) a ha _ (hS.lefschetz_mem hℓS hq hb)]
   ring
@@ -304,48 +283,32 @@ theorem satisfiesHodgeRiemann_map_iff (hS : IsPoincareDualityAlgebra T s degS) (
     (hV0 : ∀ q < c, V q = ⊥) :
     SatisfiesHodgeRiemann r deg ℓ V ↔ HodgeRiemann T s degS ℓS := by
   rw [← satisfiesHodgeRiemann_iff hS hℓS]
-  have key : ∀ q, 2 * q ≤ s →
-      ((((hodgeRiemannPairing r deg ℓ (q + c)).restrict (V (q + c))).Nondegenerate ↔
-        ((hodgeRiemannPairing s degS ℓS q).restrict (T q)).Nondegenerate) ∧
-      sigPos ((hodgeRiemannPairing r deg ℓ (q + c)).restrict (V (q + c))).toQuadraticMap =
-        sigPos ((hodgeRiemannPairing s degS ℓS q).restrict (T q)).toQuadraticMap) := by
-    intro q hq
-    rw [hV q]
-    have hrel : ∀ x ∈ T q, ∀ y ∈ T q, hodgeRiemannPairing r deg ℓ (q + c) (e x) (e y) =
-        hodgeRiemannPairing s degS ℓS q x y := fun x hx y hy => by
-      rw [hodgeRiemannPairing_map hS hℓS hr σ e he hdeg hq hx hy, hσ, one_mul]
-    exact ⟨nondegenerate_restrict_map_iff _ _ e (hinj q) hrel,
-      sigPos_restrict_map _ _ e (hinj q) hrel⟩
-  have halt : ∀ q, altDimSum V (q + c) = altDimSum T q := by
-    intro q
+  have shift (P : ℕ → Prop) (h₀ : ∀ p < c, 2 * p ≤ r → P p) :
+      (∀ p, 2 * p ≤ r → P p) ↔ ∀ q, 2 * q ≤ s → P (q + c) := by
+    refine ⟨fun h q hq => h (q + c) (by omega), fun h p hp => ?_⟩
+    rcases lt_or_ge p c with hpc | hpc
+    · exact h₀ p hpc hp
+    · obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le' hpc
+      exact h q (by omega)
+  unfold SatisfiesHodgeRiemann
+  refine (shift _ ?_).trans (forall_congr' fun q => imp_congr_right fun hq => ?_)
+  · intro p hpc hp
+    rw [altDimSum_eq_zero fun i hi => hV0 i (hi.trans_lt hpc), hV0 p hpc]
+    simpa [altDimSum] using (satisfiesHodgeRiemann_bot (deg := deg) (ℓ := ℓ) p hp)
+  have hrel : ∀ x ∈ T q, ∀ y ∈ T q, hodgeRiemannPairing r deg ℓ (q + c) (e x) (e y) =
+      hodgeRiemannPairing s degS ℓS q x y := fun x hx y hy => by
+    rw [hodgeRiemannPairing_map hS hℓS hr σ e he hdeg hq hx hy, hσ, one_mul]
+  have halt : altDimSum V (q + c) = altDimSum T q := by
     unfold altDimSum
-    rw [show q + c + 1 = (q + 1) + c by omega, Finset.sum_range_add]
-    have h2 : ∑ j ∈ range c, (-1 : ℤ) ^ (q + 1 + j) *
-        (finrank ℝ (V (q + c - (q + 1 + j))) : ℤ) = 0 :=
-      sum_eq_zero fun j hj => by
-        rw [Finset.mem_range] at hj
-        rw [hV0 _ (by omega), finrank_bot]
-        simp
-    rw [h2, add_zero]
+    refine (sum_subset (range_mono (show q + 1 ≤ q + c + 1 by omega)) ?_).symm.trans ?_
+    · intro i hi hi'
+      rw [Finset.mem_range] at hi hi'
+      rw [hV0 _ (by omega), finrank_bot, Nat.cast_zero, mul_zero]
     refine sum_congr rfl fun i hi => ?_
     rw [Finset.mem_range] at hi
     rw [show q + c - i = (q - i) + c by omega, hV, ← (mapEquiv e (hinj _)).finrank_eq]
-  constructor
-  · intro h q hq
-    obtain ⟨h1, h2⟩ := h (q + c) (by omega)
-    rw [(key q hq).1] at h1
-    rw [(key q hq).2, halt] at h2
-    exact ⟨h1, h2⟩
-  · intro h p hp
-    by_cases hpc : p < c
-    · rw [altDimSum_eq_zero fun i hi => hV0 i (by omega), hV0 p hpc]
-      exact ⟨nondegenerate_restrict_bot _ (hodgeRiemannPairing_isSymm r deg ℓ p), by
-        rw [sigPos_restrict_bot]; rfl⟩
-    · obtain ⟨q, rfl⟩ : ∃ q, p = q + c := ⟨p - c, by omega⟩
-      have hq : 2 * q ≤ s := by omega
-      obtain ⟨h1, h2⟩ := h q hq
-      rw [(key q hq).1, (key q hq).2, halt]
-      exact ⟨h1, h2⟩
+  rw [hV q, nondegenerate_restrict_map_iff _ _ e (hinj q) hrel,
+    sigPos_restrict_map _ _ e (hinj q) hrel, halt]
 
 end Transport
 

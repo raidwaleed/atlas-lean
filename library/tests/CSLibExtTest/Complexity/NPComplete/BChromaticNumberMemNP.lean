@@ -37,12 +37,13 @@ example : check (2, [(0, 1)], 2) (2, [(0, 1)], [(0, 0), (0, 0)]) = false := by d
 example : check (3, [(0, 1), (1, 2)], 3)
     (3, [(0, 1), (1, 2)], [(0, 0), (1, 1), (2, 2)]) = false := by decide
 
--- The bit-string verifier rejects both an undecodable input and a reversed duplicate edge.
-example (w : List Bool) : verify ([true], w) = false := by rfl
-example : verify (bitEncode ((2, [(0, 1), (1, 0)], 2) : BChromaticNumberInstance),
-    bitEncode ((2, [(0, 1), (1, 0)], [(0, 0), (1, 1)]) : Certificate)) = false := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-  rw [raw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- The shared verifier rejects an undecodable instance regardless of the certificate.
+example (w : List Bool) :
+    (bitDecode (α := BChromaticNumberInstance × Certificate) (delimit [true] ++ w)).elim
+      false (fun z => check z.1 z.2) = false := by rfl
+
+-- The decoded check rejects a reversed duplicate edge.
+example : check (2, [(0, 1), (1, 0)], 2)
+    (2, [(0, 1), (1, 0)], [(0, 0), (1, 1)]) = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.BChromaticNumberMemNP

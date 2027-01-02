@@ -14,6 +14,7 @@ These pages cover coordinatewise rotation and contraction, convexity in logarith
 
 - [Torus maxima of continuous functions on Reinhardt domains](torus-maxima-of-continuous-functions-on-reinhardt-domains.md)
 - [Torus symmetrization of continuous plurisubharmonic exhaustions](torus-symmetrization-of-continuous-plurisubharmonic-exhaustions.md)
+- [Coordinate rotations and radial mollification](coordinate-rotations-and-radial-mollification.md)
 - [Convexity in logarithmic radii for invariant plurisubharmonic functions](convexity-in-logarithmic-radii.md)
 
 ## Convergence and holomorphic extension

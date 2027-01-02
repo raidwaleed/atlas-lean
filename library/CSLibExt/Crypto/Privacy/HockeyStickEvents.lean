@@ -50,52 +50,11 @@ namespace Cslib.Crypto.Privacy
 
 open MathlibExt.InformationTheory.HockeyStickDivergence
 
--- The difference of two sums in `ℝ≥0∞` is at most the sum of the truncated differences.
-private theorem tsum_sub_tsum_le {ι : Type*} (f g : ι → ℝ≥0∞) :
-    ∑' i, f i - ∑' i, g i ≤ ∑' i, (f i - g i) := by
-  rw [tsub_le_iff_right, ← tsum_add]
-  exact tsum_le_tsum fun _ ↦ le_tsub_add
-
 -- The excess sum behind `hockeyStick` is finite.
 private theorem excess_ne_top {X : Type*} (p q : PMF X) (c : ℝ≥0) :
     ∑' x, (p x - (c : ℝ≥0∞) * q x) ≠ ∞ :=
   ne_top_of_le_ne_top ENNReal.one_ne_top
     (p.tsum_coe ▸ tsum_le_tsum fun _ ↦ tsub_le_self)
-
--- Data processing for the excess sum.
-private theorem excess_bind_le {X Y : Type*} (p q : PMF X) (K : X → PMF Y) (c : ℝ≥0) :
-    ∑' y, (p.bind K y - (c : ℝ≥0∞) * q.bind K y) ≤ ∑' x, (p x - (c : ℝ≥0∞) * q x) := by
-  calc ∑' y, (p.bind K y - (c : ℝ≥0∞) * q.bind K y)
-      ≤ ∑' y, ∑' x, (p x - (c : ℝ≥0∞) * q x) * K x y := by
-        refine tsum_le_tsum fun y ↦ ?_
-        rw [PMF.bind_apply, PMF.bind_apply, ← ENNReal.tsum_mul_left]
-        refine (tsum_sub_tsum_le _ _).trans (tsum_le_tsum fun x ↦ ?_)
-        rw [ENNReal.sub_mul fun _ _ ↦ (K x).apply_ne_top y, mul_assoc]
-    _ = ∑' x, (p x - (c : ℝ≥0∞) * q x) := by
-        rw [tsum_comm]
-        refine tsum_congr fun x ↦ ?_
-        rw [ENNReal.tsum_mul_left, (K x).tsum_coe, mul_one]
-
--- The pointwise step of composition: with `a = p x` and `b = c₁ q x`.
-private theorem mul_sub_mul_le (a b k l c₂ : ℝ≥0∞) (ha : a ≠ ∞) :
-    a * k - c₂ * b * l ≤ (a - b) * k + a * (k - c₂ * l) := by
-  rcases le_total a b with hab | hba
-  · calc a * k - c₂ * b * l ≤ a * k - a * (c₂ * l) := by
-          refine tsub_le_tsub_left ?_ _
-          rw [mul_comm c₂ b, mul_assoc]
-          gcongr
-      _ = a * (k - c₂ * l) := (ENNReal.mul_sub fun _ _ ↦ ha).symm
-      _ ≤ (a - b) * k + a * (k - c₂ * l) := le_add_self
-  · rw [tsub_le_iff_right]
-    calc a * k = (a - b) * k + b * k := by rw [← add_mul, tsub_add_cancel_of_le hba]
-      _ ≤ (a - b) * k + (b * (k - c₂ * l) + c₂ * b * l) := by
-          gcongr
-          rw [mul_comm c₂ b, mul_assoc, ← mul_add]
-          gcongr
-          exact le_tsub_add
-      _ ≤ (a - b) * k + a * (k - c₂ * l) + c₂ * b * l := by
-          rw [← add_assoc]
-          gcongr
 
 -- Composition for the excess sum.
 private theorem excess_bind_bind_le {X Y : Type*} (p q : PMF X) (K L : X → PMF Y)
@@ -105,12 +64,15 @@ private theorem excess_bind_bind_le {X Y : Type*} (p q : PMF X) (K L : X → PMF
   calc ∑' y, (p.bind K y - ((c₁ * c₂ : ℝ≥0) : ℝ≥0∞) * q.bind L y)
       ≤ ∑' y, ∑' x, ((p x - (c₁ : ℝ≥0∞) * q x) * K x y + p x * (K x y - c₂ * L x y)) := by
         refine tsum_le_tsum fun y ↦ ?_
-        rw [PMF.bind_apply, PMF.bind_apply, ← ENNReal.tsum_mul_left]
-        refine (tsum_sub_tsum_le _ _).trans (tsum_le_tsum fun x ↦ ?_)
-        have := mul_sub_mul_le (p x) (c₁ * q x) (K x y) (L x y) c₂ (p.apply_ne_top x)
-        rw [ENNReal.coe_mul]
-        convert this using 2
-        ring
+        rw [PMF.bind_apply, PMF.bind_apply, ← ENNReal.tsum_mul_left, tsub_le_iff_right,
+          ← tsum_add]
+        refine tsum_le_tsum fun x ↦ ?_
+        rw [ENNReal.coe_mul, mul_mul_mul_comm, add_assoc]
+        -- Split off the input excess; the remaining mass is bounded by both input weights.
+        conv_lhs => rw [← tsub_add_min (a := p x) (b := c₁ * q x), add_mul]
+        refine add_le_add le_rfl ((mul_le_mul_right (le_tsub_add (a := c₂ * L x y)) _).trans ?_)
+        rw [mul_add]
+        exact add_le_add (mul_le_mul_left (min_le_left ..) _) (mul_le_mul_left (min_le_right ..) _)
     _ = ∑' x, ((p x - (c₁ : ℝ≥0∞) * q x) + p x * ∑' y, (K x y - c₂ * L x y)) := by
         rw [tsum_comm]
         refine tsum_congr fun x ↦ ?_
@@ -242,7 +204,8 @@ theorem hockeyStick_events_dataProcessing_composition :
     have hexp : ENNReal.ofReal (Real.exp ε) = (((Real.exp ε).toNNReal : ℝ≥0) : ℝ≥0∞) := rfl
     rw [hexp, excess_toMeasure, hockeyStick,
       ENNReal.le_ofReal_iff_toReal_le (excess_ne_top _ _ _) hδ]
-  · exact ENNReal.toReal_mono (excess_ne_top p q c) (excess_bind_le p q K c)
+  · apply ENNReal.toReal_mono (excess_ne_top p q c)
+    simpa only [mul_one, add_zero] using excess_bind_bind_le p q K K c 1 0 (by simp)
   · -- Composition: `δ₂ ≥ 0` because the divergence of `K x` from `L x` is nonnegative.
     obtain ⟨x₀, -⟩ := p.support_nonempty
     have hδ₂ : 0 ≤ δ₂ := (hockeyStick_mem_Icc (K x₀) (L x₀) c₂).1.trans (h x₀)

@@ -1,6 +1,7 @@
 # Entangled Strategies and Nonlocal Games
 
 - [Entangled strategies and the entangled value of a game](entangled-strategies-and-entangled-value.md)
+- [The classical value of a two-prover game is at most its entangled value](classical-value-at-most-entangled-value.md)
 - [Rigidity of near-optimal CHSH strategies](rigidity-of-near-optimal-chsh-strategies.md)
 - [Commuting-operator strategies and value](commuting-operator-strategies-and-value.md)
 - [Linear constraint system games and operator solutions](linear-constraint-system-games.md)

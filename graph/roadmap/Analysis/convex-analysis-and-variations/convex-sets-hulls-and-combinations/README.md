@@ -2,6 +2,9 @@
 
 Convex sets and convex hulls in real vector and affine spaces: convex combinations and barycentres, Carathéodory, Radon and Helly, segments, sides and star-convex sets, relative interiors, strict convexity, faces of hulls, separation, the standard simplex and finite weight distributions.
 
+Mathematics Subject Classification (MSC2020): 52A05.
+
+- [Convex sets in vector spaces: core results](convex-sets-in-vector-spaces-core-results.md)
 - [Exposed subsets](exposed-subsets/README.md)
 - [Total boundedness of convex hulls](total-boundedness-of-convex-hulls/README.md)
 - [Convex sets and convex hulls](convex-sets-and-convex-hulls/README.md)

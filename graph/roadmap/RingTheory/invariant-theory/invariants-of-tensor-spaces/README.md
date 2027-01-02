@@ -1,5 +1,8 @@
 # Invariants of tensor spaces
 
+Mathematics Subject Classification (MSC2020): 15A72.
+
+- [Classical invariant theory of vectors and tensors: core results](classical-invariant-theory-core-results.md)
 - [Invariants of four binary tensor factors](four-binary-tensor-invariants/README.md)
 - [Action of SL4 × SL4 × SL8 on tensors](tensor-action.md)
 - [Separating invariants of matrix tuples](separating-invariants-of-matrix-tuples/README.md)

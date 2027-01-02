@@ -18,7 +18,7 @@ import Mathlib.Order.RelClasses
 ## References
 
 * ATLAS, *Weak orders without ties are strict total orders*, statement and proof:
-  https://facebookresearch.github.io/atlas-lean/roadmap/Order/ordered-sets/strict-total-orders/weak-orders-without-ties-are-strict-total-orders/
+  https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Order/ordered-sets/preorders-partial-orders-and-bounds/strict-total-orders/weak-orders-without-ties-are-strict-total-orders.md
 -/
 
 namespace MathlibExt.Economics.Preference

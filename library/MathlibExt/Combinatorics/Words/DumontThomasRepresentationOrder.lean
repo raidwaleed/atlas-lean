@@ -250,12 +250,12 @@ private theorem depth_gap {p k l : ℕ} (hp : 0 < p) (hk : p ∣ k) (hl : p ∣ 
   omega
 
 private theorem digits_lex_of_expansion_lt {A : Type*} (η : A → List A)
-    (hη : IsSubstitution η) {k : ℕ} (hk : 0 < k) {a : A} {s t : ℕ → List A × A}
+    {k : ℕ} (hk : 0 < k) {a : A} {s t : ℕ → List A × A}
     (hs : IsLetterAdmissibleSequence η a s (k - 1))
     (ht : IsLetterAdmissibleSequence η a t (k - 1))
     (h : (expansion η k s).length < (expansion η k t).length) : digits k s < digits k t := by
   rw [expansion_length, expansion_length] at h
-  exact (tail_injective_and_strictMono η hη k hk a s t hs ht).2.mp h
+  exact (tail_injective_and_strictMono η k hk a s t hs ht).2.mp h
 
 private theorem cmp_zero {a b : List ℕ}
     (h : a.length < b.length ∨ a.length = b.length ∧ a < b) :
@@ -294,7 +294,7 @@ private theorem positive_order {A : Type*} {η : A → List A} {u : ℤ → A} {
   rcases hle.lt_or_eq with hlt | rfl
   · exact Or.inl (by simpa only [digits, List.length_map, List.length_reverse,
         List.length_range] using hlt)
-  · exact Or.inr ⟨by simp [digits], digits_lex_of_expansion_lt η hη hk hs ht hnum⟩
+  · exact Or.inr ⟨by simp [digits], digits_lex_of_expansion_lt η hk hs ht hnum⟩
 
 private theorem negative_order {A : Type*} {η : A → List A} {u : ℤ → A} {p k l N L : ℕ}
     (h : IsTwoSidedPeriodicPoint η u p) (hη : IsSubstitution η)
@@ -318,7 +318,7 @@ private theorem negative_order {A : Type*} {η : A → List A} {u : ℤ → A} {
   rcases hle.lt_or_eq with hlt | rfl
   · exact Or.inl (by simpa only [digits, List.length_map, List.length_reverse,
         List.length_range] using hlt)
-  · exact Or.inr ⟨by simp [digits], digits_lex_of_expansion_lt η hη hk hs ht (by omega)⟩
+  · exact Or.inr ⟨by simp [digits], digits_lex_of_expansion_lt η hk hs ht (by omega)⟩
 
 private theorem positive_data {A : Type*} {η : A → List A} {u : ℤ → A}
     {k N : ℕ} {s : ℕ → List A × A} (hN : 1 ≤ N)

@@ -2,6 +2,9 @@
 
 Comma categories, slice and coslice categories with base change, arrow categories and commutative squares, structured arrows, isomorphism comma categories, slices of presheaf categories, and chains in under categories.
 
+Mathematics Subject Classification (MSC2020): 18A25.
+
+- [Categories of functors, comma categories and slices: core results](categories-of-functors-comma-core-results.md)
 - [Slices of presheaf categories](slices-of-presheaf-categories/README.md)
 - [Lifting arrow isomorphisms to slice categories](arrow-iso/README.md)
 - [Augmented diagrams as diagrams in a slice category](diagram/README.md)
@@ -14,5 +17,8 @@ Comma categories, slice and coslice categories with base change, arrow categorie
 - [The arrow category](the-arrow-category/README.md)
 - [Chosen base change along a morphism](chosen-base-change-along-a-morphism/README.md)
 - [Comma categories of two functors](comma-categories-of-two-functors/README.md)
+- [The two-dimensional universal property of a comma category](universal-property-of-a-comma-category.md)
+- [Free cocompletion of a small category by presheaves](free-cocompletion-by-presheaves.md)
+- [Morita equivalence of small categories](morita-equivalence-of-small-categories.md)
 - [Structured arrows from a fixed object](structured-arrows-from-a-fixed-object/README.md)
 - [The category of commutative squares](the-category-of-commutative-squares/README.md)

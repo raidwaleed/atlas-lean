@@ -115,7 +115,7 @@ the cokernel map of the restricted pairing square. -/
 def firstPositiveCokernelMap : firstPositiveCokernel P h₁ ⟶ firstPositiveCokernel Q g₁ :=
   cokernel.map (firstPositivePairing P h₁) (firstPositivePairing Q g₁)
     (tensorHom (stupidTruncMap f₁ e₊) f₂) f₃
-    (firstPositivePairing_naturality P h₁ Q g₁ f₁ f₂ f₃ hf).symm
+    (firstPositivePairing_naturality P h₁ Q g₁ f₁ f₂ f₃ hf)
 
 theorem firstPositiveProjection_map :
     firstPositiveProjection P h₁ ≫ firstPositiveCokernelMap P h₁ Q g₁ f₁ f₂ f₃ hf =
@@ -155,7 +155,7 @@ theorem firstPositiveCokernelMap_id :
     (firstPositivePairing_naturality P h₁ P h₁ (𝟙 K₁) (𝟙 K₂) (𝟙 K₃)
       (by simp only [HomologicalComplex.tensorHom,
         mapBifunctorMap_id (CategoryTheory.MonoidalCategory.curriedTensor C)
-          (ComplexShape.down ℕ), Category.id_comp, Category.comp_id])).symm
+          (ComplexShape.down ℕ), Category.id_comp, Category.comp_id]))
 
 include h₁ in
 theorem firstPositiveCokernelMap_comp

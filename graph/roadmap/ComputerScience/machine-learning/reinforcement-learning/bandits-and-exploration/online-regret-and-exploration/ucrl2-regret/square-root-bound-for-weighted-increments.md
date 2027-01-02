@@ -14,14 +14,6 @@ $$
 
 The denominator uses the total **before** the increment. The lower cutoff of one applies also to the final total, including when all increments vanish.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Jaksch, R. Ortner and P. Auer, [Near-optimal Regret Bounds for Reinforcement Learning](https://www.jmlr.org/papers/volume11/jaksch10a/jaksch10a.pdf), *Journal of Machine Learning Research* 11 (2010), 1563–1600: Appendix C.3, Lemma 19 (p. 1594); Section 4.3.3, between (19) and (20) (p. 1578).

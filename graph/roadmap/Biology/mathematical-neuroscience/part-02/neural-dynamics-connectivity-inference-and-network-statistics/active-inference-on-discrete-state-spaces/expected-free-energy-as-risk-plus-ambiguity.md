@@ -23,7 +23,7 @@ $$\mathbb{E}_Q[-\log Q(\pi)] = \mathbb{E}_Q[G(\pi;\beta)].$$
 - [Variational free energy of a POMDP generative model](variational-free-energy-of-a-pomdp-generative-model.md)
 - [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
 
-## Expansion
+## Proof sketch
 
 The proof of Lemma 1 writes $\mathbb{E}_Q[G(\pi;\beta)]$ using $Q(s_\tau,A\mid\pi)Q(\pi) = Q(\pi\mid s_\tau,A)Q(s_\tau,A)$; the choice of $\beta$ exactly cancels the policy-entropy term against the outcome log-likelihood, leaving $\mathbb{E}_Q[G(\pi;\beta)] = \mathbb{E}_Q[-\log Q(\pi)] + D_{KL}[Q(s_\tau,A)\,\|\,P(s_\tau,A)]$. The identity in the lemma therefore holds iff the divergence vanishes; when the divergence is infinite, $Q$ is not absolutely continuous with respect to the target. Policies that minimize risk drive predicted states toward preferences (exploitation), and policies that minimize ambiguity seek states with informative outcomes (exploration); the most likely action is then the Bayesian model average $u_t = \arg\max_u \sum_{\pi:\pi_t = u}Q(\pi)$.
 

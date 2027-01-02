@@ -13,6 +13,7 @@ public import MathlibExt.Analysis.ODE.GreenKernel
 public import MathlibExt.Analysis.SpecialFunctions.Dilog
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Topology.Order.ExtendFrom
 
 /-!
 # How old is the most recent ancestor of two copies of an allele?

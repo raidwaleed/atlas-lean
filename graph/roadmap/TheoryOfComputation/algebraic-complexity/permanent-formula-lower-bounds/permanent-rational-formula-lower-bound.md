@@ -13,3 +13,4 @@ Kayal and Saptharishi's survey *A selection of lower bounds for arithmetic circu
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 5 (an unrefereed preprint).
 - N. Kayal and R. Saptharishi, [*A selection of lower bounds for arithmetic circuits*](https://doi.org/10.1007/978-3-319-05446-9_5), in *Perspectives in Computational Complexity*, Progr. Comput. Sci. Appl. Logic 26, Birkhäuser, 2014, 77–115, §3 and §3.2, Theorem 5 (read in the authors' copy).
 - [Claimed statement: `permanent_rational_formula_logarithmic_lower_bound`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/C_PermanentFormulaLowerBound.lean#L90-L99)
+- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), whose proofs we have not checked.

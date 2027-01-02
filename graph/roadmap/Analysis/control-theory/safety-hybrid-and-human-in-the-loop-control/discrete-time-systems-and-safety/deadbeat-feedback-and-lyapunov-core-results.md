@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 93C55.
 
 - [Reachability and null-controllability of discrete-time linear systems](../../controllability-of-linear-systems/kalman-rank-condition-discrete-time.md)
 - [Discrete Lyapunov equation for convergent matrices](../../../ordinary-differential-equations/stability-and-bifurcation/stability-of-linear-systems/discrete-lyapunov-equation.md)
-- [The Riccati recursion converges to the stabilizing solution](../../../../ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/riccati-recursion-converges-to-the-stabilizing-solution.md)
+- [Convergence of the Riccati recursion to the stabilizing solution](../../../../ComputerScience/machine-learning/reinforcement-learning/linear-quadratic-regulator/riccati-recursion-converges-to-the-stabilizing-solution.md)
 
 ## Proof depends on
 

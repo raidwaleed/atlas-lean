@@ -167,7 +167,7 @@ theorem eq_subsetGeneratingPolynomial_of_degreeOf_le_one {p : MvPolynomial σ R}
     simp only [sum_single_one_inj]
     simp
   · simp only [not_exists] at hm
-    rw [Finset.sum_eq_zero fun S _ => by simp [hm S]]
+    rw [Finset.sum_eq_zero fun S _ => by simp [hm S]; grind]
     by_contra hne
     apply hm m.support
     ext i

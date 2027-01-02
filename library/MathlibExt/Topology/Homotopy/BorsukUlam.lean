@@ -2293,147 +2293,55 @@ private theorem bu_label_removal_two {α β : Type*} [DecidableEq α] [Decidable
     {σ : Finset α} {L : α → β} {S : Finset β}
     (hcard : σ.card = S.card + 1) (himg : σ.image L = S) :
     (σ.filter (fun w => S ⊆ (σ.erase w).image L)).card = 2 := by
-  have hlt : S.card < σ.card := by omega
-  have hmaps : Set.MapsTo L (↑σ : Set α) (↑S : Set β) := by
-    intro x hx
-    have hx' : x ∈ σ := Finset.mem_coe.mp hx
-    have hL : L x ∈ σ.image L := Finset.mem_image.mpr ⟨x, hx', rfl⟩
-    rw [himg] at hL
-    exact Finset.mem_coe.mpr hL
-  obtain ⟨x, hxσ, y, hyσ, hne, heq⟩ :=
-    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hlt hmaps
-  have hDn : ∀ w : α, w ∈ σ.filter (fun w => S ⊆ (σ.erase w).image L) ↔ w = x ∨ w = y := by
-    intro w
-    constructor
-    · intro hw
-      rw [Finset.mem_filter] at hw
-      obtain ⟨hwσ, hsubw⟩ := hw
-      by_cases hwx : w = x
-      · exact Or.inl hwx
-      · by_cases hwy : w = y
-        · exact Or.inr hwy
-        · exfalso
-          have hxE : x ∈ σ.erase w :=
-            Finset.mem_erase.mpr ⟨fun h => hwx h.symm, hxσ⟩
-          have hyE : y ∈ σ.erase w :=
-            Finset.mem_erase.mpr ⟨fun h => hwy h.symm, hyσ⟩
-          have hcardE : (σ.erase w).card = S.card := by
-            rw [Finset.card_erase_of_mem hwσ]
-            omega
-          have heqS : (σ.erase w).image L = S := by
-            have hle : ((σ.erase w).image L).card ≤ S.card := by
-              calc ((σ.erase w).image L).card ≤ (σ.erase w).card :=
-                    Finset.card_image_le
-                _ = S.card := hcardE
-            exact (Finset.eq_of_subset_of_card_le hsubw hle).symm
-          have hinj : Set.InjOn L (↑(σ.erase w) : Set α) := by
-            have hc : ((σ.erase w).image L).card = (σ.erase w).card := by
-              rw [heqS, hcardE]
-            exact Finset.card_image_iff.mp hc
-          have hcon : x = y := hinj (Finset.mem_coe.mpr hxE)
-            (Finset.mem_coe.mpr hyE) heq
-          exact hne hcon
-    · intro hw
-      have hSsub : S ⊆ σ.image L := by rw [himg]
-      rcases hw with hwx | hwy
-      · rw [hwx, Finset.mem_filter]
-        refine ⟨hxσ, ?_⟩
-        intro s hs
-        have hsimg : s ∈ σ.image L := hSsub hs
-        obtain ⟨z, hzσ, hLz⟩ := Finset.mem_image.mp hsimg
-        by_cases hzx : z = x
-        · rw [hzx] at hLz
-          have hLy : L y = s := heq.symm.trans hLz
-          exact Finset.mem_image.mpr ⟨y,
-            Finset.mem_erase.mpr ⟨Ne.symm hne, hyσ⟩, hLy⟩
-        · exact Finset.mem_image.mpr ⟨z,
-            Finset.mem_erase.mpr ⟨hzx, hzσ⟩, hLz⟩
-      · rw [hwy, Finset.mem_filter]
-        refine ⟨hyσ, ?_⟩
-        intro s hs
-        have hsimg : s ∈ σ.image L := hSsub hs
-        obtain ⟨z, hzσ, hLz⟩ := Finset.mem_image.mp hsimg
-        by_cases hzy : z = y
-        · rw [hzy] at hLz
-          have hLx : L x = s := heq.trans hLz
-          exact Finset.mem_image.mpr ⟨x,
-            Finset.mem_erase.mpr ⟨hne, hxσ⟩, hLx⟩
-        · exact Finset.mem_image.mpr ⟨z,
-            Finset.mem_erase.mpr ⟨hzy, hzσ⟩, hLz⟩
+  obtain ⟨x, hx, y, hy, hne, hxy⟩ :=
+    Finset.exists_ne_map_eq_of_card_image_lt (s := σ) (f := L) (by rw [himg]; omega)
+  -- Either colliding element may be deleted: the other one still carries the shared label.
+  have hdel : ∀ a ∈ σ, ∀ b ∈ σ, a ≠ b → L a = L b → S ⊆ (σ.erase a).image L := by
+    intro a _ b hb hab hL s hs
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp (himg ▸ hs)
+    by_cases hza : z = a
+    · exact Finset.mem_image.mpr ⟨b, Finset.mem_erase.mpr ⟨hab.symm, hb⟩, by rw [hza, hL]⟩
+    · exact Finset.mem_image_of_mem L (Finset.mem_erase.mpr ⟨hza, hz⟩)
   have hEq : σ.filter (fun w => S ⊆ (σ.erase w).image L) = {x, y} := by
     ext w
-    rw [hDn, Finset.mem_insert, Finset.mem_singleton]
+    rw [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hw, hsub⟩
+      by_contra hcon
+      obtain ⟨hwx, hwy⟩ := not_or.mp hcon
+      -- Any other such deletion leaves `L` injective on a set holding both `x` and `y`.
+      have hcardE : (σ.erase w).card = S.card := by
+        rw [Finset.card_erase_of_mem hw]
+        omega
+      have heqS := Finset.eq_of_subset_of_card_le hsub (Finset.card_image_le.trans_eq hcardE)
+      have hinj := Finset.card_image_iff.mp ((congrArg Finset.card heqS).symm.trans hcardE.symm)
+      exact hne (hinj (Finset.mem_erase.mpr ⟨Ne.symm hwx, hx⟩)
+        (Finset.mem_erase.mpr ⟨Ne.symm hwy, hy⟩) hxy)
+    · rintro (rfl | rfl)
+      · exact ⟨hx, hdel _ hx _ hy hne hxy⟩
+      · exact ⟨hy, hdel _ hy _ hx hne.symm hxy.symm⟩
   rw [hEq, Finset.card_pair_eq_two_iff.mpr hne]
 
 private theorem bu_label_removal_one {α β : Type*} [DecidableEq α] [DecidableEq β]
     {σ : Finset α} {L : α → β} {S : Finset β} {ℓ : β}
     (hcard : σ.card = S.card + 1) (hℓ : ℓ ∉ S) (himg : σ.image L = insert ℓ S) :
-    σ.filter (fun w => S ⊆ (σ.erase w).image L) =
-      σ.filter (fun w => L w = ℓ) ∧
     (σ.filter (fun w => S ⊆ (σ.erase w).image L)).card = 1 := by
-  have hcardI : (insert ℓ S).card = S.card + 1 := Finset.card_insert_of_notMem hℓ
-  have hinj : Set.InjOn L (↑σ : Set α) := by
-    have hc : (σ.image L).card = σ.card := by rw [himg, hcardI, ← hcard]
-    exact Finset.card_image_iff.mp hc
-  have hEq : σ.filter (fun w => S ⊆ (σ.erase w).image L) =
-      σ.filter (fun w => L w = ℓ) := by
-    ext w
-    by_cases hwσ : w ∈ σ
-    · rw [Finset.mem_filter, Finset.mem_filter]
-      constructor
-      · intro h
-        obtain ⟨_, hsubw⟩ := h
-        by_contra hcon
-        have hwimg : L w ∈ σ.image L :=
-          Finset.mem_image.mpr ⟨w, hwσ, rfl⟩
-        rw [himg] at hwimg
-        rw [Finset.mem_insert] at hwimg
-        rcases hwimg with hℓw | hSw
-        · exact hcon ⟨hwσ, hℓw⟩
-        · have hnot : L w ∉ (σ.erase w).image L := by
-            intro hcon2
-            obtain ⟨z, hzE, hLz⟩ := Finset.mem_image.mp hcon2
-            have hzσ : z ∈ σ := Finset.mem_of_mem_erase hzE
-            have hzw : z ≠ w := Finset.ne_of_mem_erase hzE
-            have hzw' : z = w := hinj (Finset.mem_coe.mpr hzσ)
-              (Finset.mem_coe.mpr hwσ) hLz
-            exact hzw hzw'
-          exact hnot (hsubw hSw)
-      · intro h
-        obtain ⟨hwσ', hLw⟩ := h
-        refine ⟨hwσ', ?_⟩
-        intro s hs
-        have hSsub : S ⊆ σ.image L := by rw [himg]; exact Finset.subset_insert ℓ S
-        have hsimg : s ∈ σ.image L := hSsub hs
-        obtain ⟨z, hzσ, hLz⟩ := Finset.mem_image.mp hsimg
-        have hzw : z ≠ w := by
-          intro hcon
-          rw [hcon] at hLz
-          rw [← hLz] at hs
-          rw [hLw] at hs
-          exact hℓ hs
-        exact Finset.mem_image.mpr ⟨z, Finset.mem_erase.mpr ⟨hzw, hzσ⟩, hLz⟩
-    · rw [Finset.mem_filter, Finset.mem_filter]
-      simp [hwσ]
-  refine ⟨hEq, ?_⟩
-  rw [hEq]
-  obtain ⟨w0, hw0σ, hL0⟩ : ∃ w0 ∈ σ, L w0 = ℓ := by
-    have hmem : ℓ ∈ σ.image L := by rw [himg]; exact Finset.mem_insert_self ℓ S
-    obtain ⟨w0, hw0σ, hL0⟩ := Finset.mem_image.mp hmem
-    exact ⟨w0, hw0σ, hL0⟩
-  have hsingle : σ.filter (fun w => L w = ℓ) = {w0} := by
-    ext w
-    rw [Finset.mem_filter, Finset.mem_singleton]
-    constructor
-    · intro h
-      obtain ⟨hwσ, hLw⟩ := h
-      have he : w = w0 := hinj (Finset.mem_coe.mpr hwσ)
-        (Finset.mem_coe.mpr hw0σ) (by rw [hLw, hL0])
-      exact he
-    · intro h
-      rw [h]
-      exact ⟨hw0σ, hL0⟩
-  rw [hsingle, Finset.card_singleton]
+  have hinj : Set.InjOn L (↑σ : Set α) :=
+    Finset.card_image_iff.mp (by rw [himg, Finset.card_insert_of_notMem hℓ, hcard])
+  obtain ⟨w₀, hw₀, hL₀⟩ := Finset.mem_image.mp (himg ▸ Finset.mem_insert_self ℓ S)
+  refine Finset.card_eq_one.mpr ⟨w₀, ?_⟩
+  ext w
+  rw [Finset.mem_filter, Finset.mem_singleton]
+  constructor
+  · rintro ⟨hw, hsub⟩
+    rcases Finset.mem_insert.mp (himg ▸ Finset.mem_image_of_mem L hw) with h | h
+    · exact hinj hw hw₀ (h.trans hL₀.symm)
+    · obtain ⟨z, hz, hLz⟩ := Finset.mem_image.mp (hsub h)
+      exact absurd (hinj (Finset.mem_of_mem_erase hz) hw hLz) (Finset.ne_of_mem_erase hz)
+  · rintro rfl
+    refine ⟨hw₀, fun s hs => Finset.erase_image_subset_image_erase L σ w ?_⟩
+    rw [himg, hL₀]
+    exact Finset.mem_erase.mpr ⟨fun h => hℓ (h ▸ hs), Finset.subset_insert ℓ S hs⟩
 
 /-! ## Bridge lemmas between neighbor finsets and counters -/
 
@@ -2670,7 +2578,7 @@ private theorem bu_degree_loose_new {n m : ℕ} {L : (Fin n → ℤ) → Bool ×
     have hS : bu_tkS σ.val = ∅ := Finset.card_eq_zero.mp hScard
     exact hne ((bu_happy_empty_iff hσ.2.1).mp hS)
   have hdown1 : (bu_downFin L σ.val).card = 1 := by
-    rw [bu_downFin_card_of_two_le h2, (bu_label_removal_one hc hℓnot himg).2]
+    rw [bu_downFin_card_of_two_le h2, bu_label_removal_one hc hℓnot himg]
   have hnb : ¬ bu_tkBdry m σ.val := bu_loose_not_bdry hm hσ.1 hσ.2.1 hc
   rw [bu_degree_eq (hm := hm) hanti hσ, hup1, hdown1, bu_anti_card_neg hnb]
 

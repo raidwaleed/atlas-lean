@@ -9,6 +9,10 @@ every dimension, and the elementary rule 110 and the Game of Life are computatio
 automata as continuous shift-commuting maps are in
 [full shift and cellular automata](../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md).
 
+Mathematics Subject Classification (MSC2020): 68Q80.
+
+- [Synchronisation, universality and undecidable properties of cellular automata: core results](synchronisation-universality-core-results.md)
+
 ## Foundations
 
 - [Cellular automata on groups](group-foundations/README.md): configurations, finite patterns, local rules,

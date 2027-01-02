@@ -16,22 +16,6 @@ $E(S_n / n - \mu)^2 = \operatorname{var}(S_n) / n^2 \le nC / n^2 = C / n \to 0$.
 square-integrable, by the triangle inequality for the $L^2$ seminorm, so for $\varepsilon > 0$ Chebyshev's inequality
 gives $P(|S_n / n - \mu| \ge \varepsilon) \le \varepsilon^{-2} E(S_n / n - \mu)^2 \to 0$.
 
-## Depends on
-
-- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
-- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-
-## Proof depends on
-
-- [Variance of a finite sum](../../moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
-- [Chebyshev's inequality](../../moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Monotonicity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md)
-- [Additivity and positive homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-nonnegative-additive-homogeneous.md)
-- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-- [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
-- [Triangle inequality for the $L^p$ seminorm](../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md)
-- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
-
 ## Sources
 
 - R. Durrett, *Probability: Theory and Examples*, 5th ed., Section 2.2.1 (uncorrelated random variables) and Theorem 2.2.3 (version read: the author's January 2019 PDF).

@@ -72,12 +72,7 @@ theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
     rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => hp_nonneg a), hp_sum,
       ENNReal.ofReal_one]
   have hm : AEMeasurable g μ := Measurable.of_discrete.aemeasurable
-  have hb : ∀ᵐ a ∂μ, g a ∈ Set.Icc (g a_min) (g a_max) := by
-    rw [hμ_def, MeasureTheory.ae_finsetSum_measure_iff]
-    intro a _
-    apply MeasureTheory.Measure.ae_smul_measure _ _
-    rw [MeasureTheory.ae_dirac_iff MeasurableSet.of_discrete]
-    exact ⟨(hle a).1, (hle a).2⟩
+  have hb : ∀ᵐ a ∂μ, g a ∈ Set.Icc (g a_min) (g a_max) := Filter.Eventually.of_forall hle
   have hint : ∀ f : ι → ℝ, (∫ a, f a ∂μ) = ∑ a, p a • f a := by
     intro f
     rw [hμ_def, MeasureTheory.integral_finsetSum_measure (fun a _ =>
@@ -98,21 +93,9 @@ theorem finite_hoeffding {ι : Type*} [Fintype ι] [Nonempty ι]
   rw [hint] at hmgf2
   simp only [smul_eq_mul] at hmgf2
   refine hmgf2.trans (Real.exp_le_exp.mpr ?_)
-  have hPd : ((((‖g a_max - g a_min‖₊ / 2) ^ 2 : NNReal)) : ℝ)
-      = ((g a_max - g a_min) / 2) ^ 2 := by
-    have h1 : ((‖g a_max - g a_min‖₊ : NNReal) : ℝ) = g a_max - g a_min := by
-      rw [coe_nnNorm, Real.norm_eq_abs, abs_of_nonneg hBA0]
-    simp only [NNReal.coe_pow, NNReal.coe_div] at *
-    rw [h1]
-    simp
-  rw [hPd]
-  have hsq : (g a_max - g a_min) ^ 2 ≤ c ^ 2 := pow_le_pow_left₀ hBA0 hBA 2
-  have hmul := mul_le_mul_of_nonneg_right hsq (sq_nonneg s)
-  have e1 : ((g a_max - g a_min) / 2) ^ 2 * s ^ 2 / 2
-      = (g a_max - g a_min) ^ 2 * s ^ 2 / 8 := by ring
-  have e2 : s ^ 2 * c ^ 2 / 8 = c ^ 2 * s ^ 2 / 8 := by ring
-  rw [e1, e2]
-  linarith [hmul]
+  simp only [NNReal.coe_pow, NNReal.coe_div, NNReal.coe_ofNat, coe_nnNorm,
+    Real.norm_eq_abs, abs_of_nonneg hBA0]
+  linarith only [mul_le_mul_of_nonneg_right (pow_le_pow_left₀ hBA0 hBA 2) (sq_nonneg s)]
 
 private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype (α i)]
     [∀ i, Nonempty (α i)]
@@ -128,13 +111,6 @@ private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype
   induction n with
   | zero =>
     intro α _ _ p hp_nonneg hp_sum f c s hbd
-    have hw : ∀ x : (∀ i : Fin 0, α i), (∏ i, p i (x i)) = 1 :=
-      fun x => Fin.prod_univ_zero _
-    simp only [hw, one_mul]
-    have hμ : (∑ y : ∀ i : Fin 0, α i, f y) = f default := Fintype.sum_unique _
-    rw [hμ]
-    rw [Fintype.sum_unique (fun x => Real.exp (s * (f x - f default)))]
-    rw [Fin.sum_univ_zero]
     simp
   | succ m ih =>
     intro α instF instN p hp_nonneg hp_sum f c s hbd
@@ -175,37 +151,20 @@ private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype
     have hbd' : ∀ (i : Fin m) (r r' : ∀ i : Fin m, α i.succ),
         (∀ j, j ≠ i → r j = r' j) → |μ0 r - μ0 r'| ≤ c i.succ := by
       intro i r r' hrr'
-      have hdiff : (μ0 r - μ0 r')
-          = ∑ a0, p 0 a0 * (f (Fin.cons a0 r) - f (Fin.cons a0 r')) := by
-        rw [hμ0_eq r, hμ0_eq r', ← Finset.sum_sub_distrib]
-        apply Finset.sum_congr rfl
-        intro a0 _
-        ring
-      rw [hdiff]
-      have hnorm := norm_sum_le Finset.univ
-        (fun a0 => p 0 a0 * (f (Fin.cons a0 r) - f (Fin.cons a0 r')))
-      simp only [Real.norm_eq_abs] at hnorm
-      refine hnorm.trans ?_
-      calc ∑ a0, |p 0 a0 * (f (Fin.cons a0 r) - f (Fin.cons a0 r'))|
-          = ∑ a0, p 0 a0 * |f (Fin.cons a0 r) - f (Fin.cons a0 r')| := by
-            apply Finset.sum_congr rfl
-            intro a0 _
-            rw [abs_mul, abs_of_nonneg (hp_nonneg 0 a0)]
+      rw [hμ0_eq, hμ0_eq, ← Finset.sum_sub_distrib]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      calc
         _ ≤ ∑ a0, p 0 a0 * c i.succ := by
-            apply Finset.sum_le_sum
-            intro a0 _
-            apply mul_le_mul_of_nonneg_left _ (hp_nonneg 0 a0)
-            apply hbd i.succ (Fin.cons a0 r) (Fin.cons a0 r')
-            intro j hj
-            rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨k, rfl⟩
-            · rw [Fin.cons_zero, Fin.cons_zero]
-            · rw [Fin.cons_succ, Fin.cons_succ]
-              apply hrr' k
-              intro hki
-              apply hj
-              rw [hki]
-        _ = c i.succ := by
-            rw [← Finset.sum_mul, hp_sum 0, one_mul]
+          refine Finset.sum_le_sum fun a0 _ => ?_
+          rw [← mul_sub, abs_mul, abs_of_nonneg (hp_nonneg 0 a0)]
+          apply mul_le_mul_of_nonneg_left _ (hp_nonneg 0 a0)
+          apply hbd i.succ (Fin.cons a0 r) (Fin.cons a0 r')
+          intro j hj
+          rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨k, rfl⟩
+          · rw [Fin.cons_zero, Fin.cons_zero]
+          · rw [Fin.cons_succ, Fin.cons_succ]
+            exact hrr' k (fun e => hj (congrArg Fin.succ e))
+        _ = c i.succ := by rw [← Finset.sum_mul, hp_sum 0, one_mul]
     have hbd0 : ∀ (r : ∀ i : Fin m, α i.succ) (a a' : α 0),
         |f (Fin.cons a r) - f (Fin.cons a' r)| ≤ c 0 := by
       intro r a a'
@@ -220,41 +179,21 @@ private theorem mgf_bound : ∀ (n : ℕ) (α : Fin n → Type*) [∀ i, Fintype
         ≤ Real.exp (s * (μ0 r - (∑ y, (∏ i, p i (y i)) * f y)))
           * Real.exp (s ^ 2 * (c 0) ^ 2 / 8) := by
       intro r
-      have hfactor : ∀ a0 : α 0,
-          p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))
-          = Real.exp (s * (μ0 r - (∑ y, (∏ i, p i (y i)) * f y)))
-            * (p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - μ0 r))) := by
-        intro a0
-        have hexp : s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y))
-            = s * (μ0 r - (∑ y, (∏ i, p i (y i)) * f y))
-              + s * (f (Fin.cons a0 r) - μ0 r) := by ring
-        rw [hexp, Real.exp_add]
-        ring
-      calc ∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))
-          = ∑ a0, Real.exp (s * (μ0 r - (∑ y, (∏ i, p i (y i)) * f y)))
-              * (p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - μ0 r))) := by
-            apply Finset.sum_congr rfl
-            intro a0 _
-            exact hfactor a0
-        _ = Real.exp (s * (μ0 r - (∑ y, (∏ i, p i (y i)) * f y)))
-              * ∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - μ0 r)) := by
-            rw [Finset.mul_sum]
-        _ ≤ Real.exp (s * (μ0 r - (∑ y, (∏ i, p i (y i)) * f y)))
-              * Real.exp (s ^ 2 * (c 0) ^ 2 / 8) := by
-            apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
-            have hH := finite_hoeffding (p 0) (hp_nonneg 0) (hp_sum 0)
-              (fun a0 => f (Fin.cons a0 r)) (c 0) (hbd0 r) s
-            exact hH
+      refine le_trans ?_ (mul_le_mul_of_nonneg_left
+        (finite_hoeffding (p 0) (hp_nonneg 0) (hp_sum 0)
+          (fun a0 => f (Fin.cons a0 r)) (c 0) (hbd0 r) s) (Real.exp_nonneg _))
+      rw [Finset.mul_sum]
+      refine le_of_eq (Finset.sum_congr rfl fun a0 _ => ?_)
+      rw [mul_left_comm (Real.exp _), ← Real.exp_add, ← mul_add]
+      change _ = _ * Real.exp (s * (μ0 r - _ + (f (Fin.cons a0 r) - μ0 r)))
+      rw [add_comm (μ0 r - _), sub_add_sub_cancel]
     have hM : (∑ x, (∏ i, p i (x i)) * Real.exp (s * (f x - (∑ y, (∏ i, p i (y i)) * f y))))
         = ∑ r, (∏ i, p i.succ (r i))
           * (∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y)))) :=
       hsum_split_coord_zero fun x => Real.exp (s * (f x - (∑ y, (∏ i, p i (y i)) * f y)))
     rw [hM]
-    have hw'nonneg : ∀ r : (∀ i : Fin m, α i.succ), 0 ≤ ∏ i, p i.succ (r i) := by
-      intro r
-      apply Finset.prod_nonneg
-      intro i _
-      exact hp_nonneg i.succ (r i)
+    have hw'nonneg (r : ∀ i : Fin m, α i.succ) : 0 ≤ ∏ i, p i.succ (r i) :=
+      Finset.prod_nonneg fun i _ => hp_nonneg i.succ (r i)
     calc ∑ r, (∏ i, p i.succ (r i))
             * (∑ a0, p 0 a0 * Real.exp (s * (f (Fin.cons a0 r) - (∑ y, (∏ i, p i (y i)) * f y))))
         ≤ ∑ r, (∏ i, p i.succ (r i))
@@ -298,41 +237,15 @@ private theorem tail_le_exp_mul_mgf {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
           * Real.exp (s * (f x - ∑ y, (∏ i, p i (y i)) * f y))) := by
   classical
   set μ : ℝ := ∑ y, (∏ i, p i (y i)) * f y
-  have hw_nonneg : ∀ x : (∀ i, α i), 0 ≤ ∏ i, p i (x i) := by
-    intro x
-    apply Finset.prod_nonneg
-    intro i _
-    exact hp_nonneg i (x i)
-  calc ∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ), ∏ i, p i (x i)
-      = ∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ), (∏ i, p i (x i)) * 1 := by
-        simp only [mul_one]
-    _ ≤ ∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ),
-          (∏ i, p i (x i)) * Real.exp (s * (f x - μ - t)) := by
-        apply Finset.sum_le_sum
-        intro x hx
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
-        have h1 : (1 : ℝ) ≤ Real.exp (s * (f x - μ - t)) := by
-          rw [← Real.exp_zero]
-          apply Real.exp_le_exp.mpr
-          apply mul_nonneg hs
-          linarith [hx]
-        exact mul_le_mul_of_nonneg_left h1 (hw_nonneg x)
-    _ = Real.exp (-s * t) * ∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ),
-          (∏ i, p i (x i)) * Real.exp (s * (f x - μ)) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro x _
-        have hexp : s * (f x - μ - t)
-            = s * (f x - μ) + (-s * t) := by ring
-        rw [hexp, Real.exp_add]
-        ring
-    _ ≤ Real.exp (-s * t)
-          * ∑ x, (∏ i, p i (x i)) * Real.exp (s * (f x - μ)) := by
-        apply mul_le_mul_of_nonneg_left _ (Real.exp_nonneg _)
-        apply Finset.sum_le_sum_of_subset_of_nonneg
-        · exact Finset.filter_subset _ _
-        · intro x _ _
-          apply mul_nonneg (hw_nonneg x) (Real.exp_nonneg _)
+  have hw (x : ∀ i, α i) : 0 ≤ ∏ i, p i (x i) := Finset.prod_nonneg fun i _ => hp_nonneg i _
+  rw [Finset.mul_sum, Finset.sum_filter]
+  refine Finset.sum_le_sum fun x _ => ?_
+  split_ifs with hx
+  · rw [mul_left_comm, ← Real.exp_add]
+    apply le_mul_of_one_le_right (hw x)
+    rw [Real.one_le_exp_iff, neg_mul, neg_add_eq_sub, ← mul_sub]
+    exact mul_nonneg hs (sub_nonneg.mpr hx)
+  · exact mul_nonneg (Real.exp_nonneg _) (mul_nonneg (hw x) (Real.exp_nonneg _))
 
 /-- McDiarmid's bounded-differences inequality on a finite product
 space with non-identical marginals (one-sided form): if changing one
@@ -449,72 +362,22 @@ theorem mcdiarmid_product_two_sided {n : ℕ} {α : Fin n → Type*} [∀ i, Fin
         (fun x => t ≤ |f x - ∑ y, (∏ i, p i (y i)) * f y|),
         ∏ i, p i (x i)) ≤ 2 * Real.exp (-2 * t ^ 2 / ∑ i, c i ^ 2) := by
   classical
-  set μ : ℝ := ∑ y, (∏ i, p i (y i)) * f y with hμ_def
-  set V : ℝ := ∑ i, c i ^ 2 with hV_def
   have h1 := mcdiarmid_product p hp_nonneg hp_sum f c hc_pos t ht hbd
-  simp only [← hμ_def, ← hV_def] at h1
-  have hbd_neg : ∀ (i : Fin n) (x y : ∀ i, α i),
-      (∀ j, j ≠ i → x j = y j) → |(-f) x - (-f) y| ≤ c i := by
+  have h2 := mcdiarmid_product p hp_nonneg hp_sum (-f) c hc_pos t ht (by
     intro i x y hxy
-    have h := hbd i x y hxy
-    have heq : (-f) x - (-f) y = -(f x - f y) := by simp [Pi.neg_apply]; ring
-    rw [heq, abs_neg]
-    exact h
-  have h2 := mcdiarmid_product p hp_nonneg hp_sum (-f) c hc_pos t ht hbd_neg
-  have hμneg : (∑ y, (∏ i, p i (y i)) * (-f) y) = -μ := by
-    have hneg : (∑ y, (∏ i, p i (y i)) * (-f) y)
-        = -∑ y, (∏ i, p i (y i)) * f y := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro y _
-      simp [Pi.neg_apply]
-    rw [hneg]
-  -- fold h2's mean to -μ and V
-  rw [hμneg] at h2
-  simp only [← hV_def] at h2
-  -- h2 : ∑ x ∈ filter (t ≤ (-f) x - -μ), w x ≤ exp (...)
-  have hw_nonneg : ∀ x : (∀ i, α i), 0 ≤ ∏ i, p i (x i) := by
-    intro x
-    apply Finset.prod_nonneg
-    intro i _
-    exact hp_nonneg i (x i)
-  -- subset: two-sided filter ⊆ one-sided f ∪ one-sided (-f)
-  have hsub : Finset.univ.filter (fun x => t ≤ |f x - μ|)
-      ⊆ Finset.univ.filter (fun x => t ≤ f x - μ)
-        ∪ Finset.univ.filter (fun x => t ≤ (-f) x - -μ) := by
-    intro x hx
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
-    -- hx : t ≤ |f x - μ|
-    by_cases hle : 0 ≤ f x - μ
-    · left
-      rw [abs_of_nonneg hle] at hx
-      exact hx
-    · right
-      rw [abs_of_neg (lt_of_not_ge hle)] at hx
-      -- hx : t ≤ -(f x - μ) = (-f) x - -μ
-      have : (-f) x - -μ = -(f x - μ) := by simp [Pi.neg_apply]; ring
-      rw [this]
-      exact hx
-  calc ∑ x ∈ Finset.univ.filter (fun x => t ≤ |f x - μ|), ∏ i, p i (x i)
-      ≤ ∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ)
-          ∪ Finset.univ.filter (fun x => t ≤ (-f) x - -μ), ∏ i, p i (x i) := by
-        apply Finset.sum_le_sum_of_subset_of_nonneg hsub
-        intro x _ _
-        exact hw_nonneg x
-    _ ≤ (∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ), ∏ i, p i (x i))
-          + (∑ x ∈ Finset.univ.filter (fun x => t ≤ (-f) x - -μ), ∏ i, p i (x i)) := by
-        have hunion := Finset.sum_union_inter
-          (s₁ := Finset.univ.filter (fun x => t ≤ f x - μ))
-          (s₂ := Finset.univ.filter (fun x => t ≤ (-f) x - -μ))
-          (f := fun x => ∏ i, p i (x i))
-        have hnonneg : 0 ≤ ∑ x ∈ Finset.univ.filter (fun x => t ≤ f x - μ)
-            ∩ Finset.univ.filter (fun x => t ≤ (-f) x - -μ), ∏ i, p i (x i) :=
-          Finset.sum_nonneg (fun x _ => hw_nonneg x)
-        linarith [hunion, hnonneg]
-    _ ≤ Real.exp (-2 * t ^ 2 / V) + Real.exp (-2 * t ^ 2 / V) := by
-        apply add_le_add h1 h2
-    _ = 2 * Real.exp (-2 * t ^ 2 / V) := by ring
+    simpa only [Pi.neg_apply, neg_sub_neg, abs_sub_comm (f y)] using hbd i x y hxy)
+  rw [two_mul]
+  refine le_trans ?_ (add_le_add h1 h2)
+  simp only [Pi.neg_apply, mul_neg, Finset.sum_neg_distrib, neg_sub_neg]
+  rw [← Finset.sum_union]
+  · apply le_of_eq
+    congr 1
+    ext x
+    simp [le_abs, neg_sub]
+  · refine Finset.disjoint_left.mpr fun x hx hy => ?_
+    have h := (Finset.mem_filter.mp hx).2
+    have h' := (Finset.mem_filter.mp hy).2
+    linarith only [h, h', ht]
 
 /-- Two-sided McDiarmid on a finite product space, without the positivity
 hypothesis: the same two-sided bound as `mcdiarmid_product_two_sided`,

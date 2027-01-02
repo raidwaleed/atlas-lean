@@ -17,7 +17,7 @@ Let $\mathcal M_{\alpha,q}$ be the probability measures on $F$ with finite $\alp
 
 Then for every $\mu_0 \in \mathcal M_{1,q}$ there is a unique solution in $\mathcal M_{1,q}$, there is a unique $\mu^* \in \mathcal M_{1,q}$ with $\mathcal P\mu^* = \mu^*$, and $\mu_t \to \mu^*$ in $\mathcal M_{1,q}$. If moreover $K(x,y,dz) = k(x,y,z)\,dz$ with $k$ bounded and continuous, then $\mu^*$ has a bounded continuous density $u_*$, and $\mu_t = e^{-t}\mu_0 + \nu_t$ with $\nu_t$ having bounded continuous densities converging uniformly to $u_*$.
 
-**Example.** If the offspring trait is $\frac{x+y}{2} + Z\frac{|x-y|}{2}$ with $Z$ independent of variance $D(Z) < 1$, the trait variance obeys $\frac{d}{dt}\mathrm{Var}(\mu_t) = -\tfrac12(1 - D(Z))\,\mathrm{Var}(\mu_t)$, so $\mu_t$ converges weakly to the point mass at the conserved mean.
+**Example.** If the offspring trait is $\frac{x+y}{2} + Z\frac{|x-y|}{2}$ with $Z$ independent, of mean $0$ and variance $D(Z) < 1$, and if $\mu_0$ has finite variance (the mean $0$ and the finite variance of $\mu_0$ are assumed here; source not consulted), the trait variance obeys $\frac{d}{dt}\mathrm{Var}(\mu_t) = -\tfrac12(1 - D(Z))\,\mathrm{Var}(\mu_t)$, so $\mu_t$ converges weakly to the point mass at the conserved mean. If moreover $|Z| \le 1$ almost surely (for example $Z = 0$; assumed here; source not consulted), this weak convergence also holds when $\mu_0$ has a finite mean but infinite variance.
 
 ## Expansion
 

@@ -113,24 +113,9 @@ private lemma mean_present (p : ℝ) (B : Finset (Finset E)) (n : ℕ) (h : ∀ 
   unfold present
   simp_rw [← sum_boole, mul_sum]
   rw [sum_comm]
-  calc
-    _ = ∑ _s ∈ B, p ^ n := by
-      refine sum_congr rfl fun s hs ↦ ?_
-      have hm := moment p s (fun b ↦ if b then 1 else 0)
-      simp only [prod_boole, h s hs, ↓reduceIte, Bool.false_eq_true, mul_one, mul_zero,
-        add_zero] at hm
-      rw [← hm]
-      refine sum_congr rfl fun ω _ ↦ ?_
-      by_cases hw : ∀ e ∈ s, ω e = true <;> simp [hw]
-    _ = _ := by simp
-
-private lemma mean_present_sum (p : ℝ) (k : ℕ) (B : ℕ → Finset (Finset E))
-    (hB : ∀ n, ∀ s ∈ B n, #s = n + 1) :
-    ∑ ω, mass p ω * (∑ n ∈ range k, (#(present (B n) ω) : ℝ)) =
-      ∑ n ∈ range k, #(B n) * p ^ (n + 1) := by
-  simp_rw [mul_sum]
-  rw [sum_comm]
-  exact sum_congr rfl fun n _ ↦ mean_present p _ _ (hB n)
+  refine (sum_congr rfl (g := fun _ ↦ p ^ n) ?_).trans (by simp)
+  intro s hs
+  simpa [prod_boole, h s hs] using moment p s (fun b ↦ if b then 1 else 0)
 
 /-- A single sample works for every color assignment. Count each short cycle only
 when all its edges survive, and allow one deletion per such cycle. -/
@@ -144,8 +129,9 @@ private lemma good_sample {N : ℕ} {p : ℝ} (hN : 0 < N) (hp : 0 ≤ p) (hp' :
   let Y (ω : E → Bool) := ∑ n ∈ range k, #(present (B n) ω)
   have hX : ∑ ω, mass p ω * X ω < 1 / 2 := mean_scores hN hp' hc A hA
   have hY : ∑ ω, mass p ω * (Y ω : ℝ) < (N : ℝ) / 2 := by
-    simp only [Y, Nat.cast_sum, mean_present_sum p k B hB]
-    exact hb
+    simp_rw [Y, Nat.cast_sum, mul_sum]
+    rw [sum_comm]
+    exact (sum_congr rfl fun n _ ↦ mean_present p _ _ (hB n)).trans_lt hb
   have hNr : 0 < (N : ℝ) := by exact_mod_cast hN
   have h : ∑ ω, mass p ω * (N * X ω + Y ω) < ∑ ω : E → Bool, mass p ω * (N : ℝ) := by
     simp_rw [mul_add, mul_left_comm (mass p _) (N : ℝ)]
@@ -159,11 +145,8 @@ private lemma good_sample {N : ℕ} {p : ℝ} (hN : 0 < N) (hp : 0 ≤ p) (hp' :
   · intro c
     by_contra! hle
     have hs : 1 ≤ score N (A c) ω := by
-      unfold score
-      refine le_trans ?_ (mul_le_mul_of_nonneg_left
-        (pow_le_pow_of_le_one (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num) hle) (by positivity))
-      rw [← mul_pow]
-      norm_num
+      rw [score, one_div, inv_pow, ← div_eq_mul_inv, one_le_div (by positivity)]
+      exact pow_le_pow_right₀ (by norm_num) hle
     have hx : 1 ≤ X ω := hs.trans (single_le_sum (fun i _ ↦ hpos i) (mem_univ c))
     linarith [mul_le_mul_of_nonneg_left hx hNr.le, Nat.cast_nonneg (α := ℝ) (Y ω)]
   · have hy : (Y ω : ℝ) < N := by linarith [mul_nonneg hNr.le hX0]
@@ -184,12 +167,9 @@ private lemma delete_one {N : ℕ} (ω : E → Bool) (A : C → Finset E)
   have hD : #D < N := card_image_le.trans_lt (by rwa [card_attach])
   refine ⟨{e | ω e = true ∧ e ∉ D}, ?_, ?_⟩
   · intro c
-    by_contra! hc
-    have hs : {e ∈ A c | ω e} ⊆ D := by
-      intro e he
-      obtain ⟨ha, hw⟩ := mem_filter.mp he
-      exact by_contra fun hd ↦ hc e ha ⟨hw, hd⟩
-    exact (hA c).not_ge ((card_le_card hs).trans hD.le)
+    obtain ⟨e, he, hd⟩ := exists_mem_notMem_of_card_lt_card (hD.trans (hA c))
+    obtain ⟨ha, hw⟩ := mem_filter.mp he
+    exact ⟨e, ha, hw, hd⟩
   · intro n hn s hs hsub
     have hsU : s ∈ U := mem_biUnion.mpr ⟨n, mem_range.mpr hn,
       mem_filter.mpr ⟨hs, fun e he ↦ (hsub he).1⟩⟩
@@ -210,15 +190,12 @@ private lemma walk_bound {D : ℕ} (hd : ∀ v, G.degree v ≤ D) (n : ℕ) (x y
     exact Walk.eq_of_length_le_one hp.le hq.le
   | succ n ih =>
     rw [finsetWalkLength, pow_succ']
-    refine card_biUnion_le.trans ?_
-    calc
-      _ ≤ ∑ _w : G.neighborSet x, D ^ n := by
-        refine sum_le_sum fun w _ ↦ ?_
-        rw [card_map]
-        exact ih w
-      _ ≤ _ := by
-        rw [sum_const, card_univ, card_neighborSet_eq_degree, smul_eq_mul]
-        exact Nat.mul_le_mul_right _ (hd x)
+    refine (card_biUnion_le_card_mul _ _ (D ^ n) ?_).trans ?_
+    · intro w _
+      rw [card_map]
+      exact ih w
+    · rw [card_univ, card_neighborSet_eq_degree]
+      exact Nat.mul_le_mul_right _ (hd x)
 
 open scoped Classical in
 private def cycles (n : ℕ) : Finset (Finset (Sym2 V)) :=
@@ -236,11 +213,9 @@ private lemma cycles_size (n : ℕ) (s : Finset (Sym2 V)) (hs : s ∈ cycles G n
 open scoped Classical in
 private lemma cycles_bound {D : ℕ} (hd : ∀ v, G.degree v ≤ D) (n : ℕ) :
     #(cycles G n) ≤ Fintype.card V * D ^ n := by
-  refine card_biUnion_le.trans ?_
-  calc
-    _ ≤ ∑ _x : V, D ^ n := sum_le_sum fun x _ ↦
-      card_image_le.trans ((card_filter_le _ _).trans (walk_bound G hd n x x))
-    _ = _ := by simp
+  rw [← card_univ]
+  exact card_biUnion_le_card_mul _ _ _ fun x _ ↦
+    card_image_le.trans ((card_filter_le _ _).trans (walk_bound G hd n x x))
 
 open scoped Classical in
 private def monoEdges (c : V → Fin 3) : Finset (Sym2 V) :=
@@ -283,16 +258,10 @@ private lemma power_degree (d : ℕ) (x : Fin d → V) :
     (G.cartesianPower d).degree x ≤ d * Fintype.card V := by
   let step (p : Fin d × V) := Function.update x p.1 p.2
   rw [← card_neighborFinset_eq_degree]
-  have hs : (G.cartesianPower d).neighborFinset x ⊆ univ.image step := by
-    intro y hy
-    obtain ⟨i, _, he⟩ := (mem_neighborFinset _ _ _).mp hy
-    refine mem_image.mpr ⟨(i, y i), mem_univ _, ?_⟩
-    funext j
-    by_cases h : j = i
-    · subst j
-      simp [step]
-    · exact (Function.update_of_ne h _ _).trans (he j h)
-  exact (card_le_card hs).trans (card_image_le.trans (by simp))
+  refine (card_le_card_of_surjOn (s := univ) step ?_).trans_eq (by simp)
+  intro y hy
+  obtain ⟨i, _, he⟩ := (mem_neighborFinset _ _ _).mp hy
+  exact ⟨(i, y i), mem_univ _, Function.update_eq_iff.mpr ⟨rfl, he⟩⟩
 
 omit [Fintype V] in
 /-- An unordered edge of a coordinate line determines the line. Given the original
@@ -300,22 +269,16 @@ letter as well, one can recover the word from which the line was chosen. -/
 private lemma recover {d : ℕ} {x y : Fin d → V} {i j : Fin d} {a b a' b' : V}
     (hab : a ≠ b) (he : s(Function.update x i a, Function.update x i b) =
       s(Function.update y j a', Function.update y j b')) (hl : x i = y j) : i = j ∧ x = y := by
+  have coord (t : Fin d) := congrArg (Sym2.map fun z ↦ z t) he
   have hij : i = j := by
     by_contra hn
-    apply hab
-    rcases Sym2.eq_iff.mp he with ⟨h, h'⟩ | ⟨h, h'⟩ <;> {
-      have ha := congrFun h i
-      have hb := congrFun h' i
-      simp [Function.update_of_ne hn] at ha hb
-      exact ha.trans hb.symm
-    }
+    have h : a = y i ∧ b = y i := by simpa [Function.update_of_ne hn] using coord i
+    exact hab (h.1.trans h.2.symm)
   subst j
-  refine ⟨rfl, ?_⟩
-  funext t
+  refine ⟨rfl, funext fun t ↦ ?_⟩
   by_cases ht : t = i
   · exact ht ▸ hl
-  · rcases Sym2.eq_iff.mp he with ⟨h, _⟩ | ⟨h, _⟩ <;>
-      simpa [Function.update_of_ne ht] using congrFun h t
+  · simpa [Function.update_of_ne ht] using coord t
 
 private lemma power_mono (hG : ¬ G.Colorable 3) (d : ℕ) (c : (Fin d → V) → Fin 3) :
     d * Fintype.card (Fin d → V) ≤ Fintype.card V * #(monoEdges (G.cartesianPower d) c) := by
@@ -383,7 +346,7 @@ public theorem exists_high_girth_cartesianPower {V : Type*} [Finite V] (G : Simp
   let := Fintype.ofFinite V
   have hV : Nonempty V := by
     by_contra! h
-    exact hG ⟨Coloring.mk (fun _ ↦ 0) (fun {x _} _ ↦ isEmptyElim x)⟩
+    exact hG (.of_isEmpty 3)
   let m := Fintype.card V
   let d := 2 * budget m k + 8 * m + 1
   let N := Fintype.card (Fin d → V)

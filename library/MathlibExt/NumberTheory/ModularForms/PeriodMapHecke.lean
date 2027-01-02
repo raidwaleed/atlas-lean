@@ -641,155 +641,78 @@ def repMat (ℓ : ℕ) : Option (Fin ℓ) → Matrix (Fin 2) (Fin 2) ℤ
 lemma det_repMat (ℓ : ℕ) (i : Option (Fin ℓ)) : (repMat ℓ i).det = (ℓ : ℤ) := by
   cases i <;> simp [repMat, Matrix.det_fin_two_of]
 
+/-- For a prime `ℓ` not dividing `N` and `g ∈ Γ₀(N)`, an integral factorization
+`repMat ℓ i * g = D * repMat ℓ m` yields a factorization `δ * repMat ℓ k` with `δ ∈ Γ₀(N)`. -/
+private lemma exists_cocycle_of_mul {N ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) {g : SL(2, ℤ)}
+    (hg : g ∈ Gamma0 N) {i : Option (Fin ℓ)} (m : Option (Fin ℓ)) (D : Matrix (Fin 2) (Fin 2) ℤ)
+    (h : repMat ℓ i * (g : Matrix (Fin 2) (Fin 2) ℤ) = D * repMat ℓ m) :
+    ∃ δ : SL(2, ℤ), δ ∈ Gamma0 N ∧ ∃ k : Option (Fin ℓ),
+      repMat ℓ i * (g : Matrix (Fin 2) (Fin 2) ℤ)
+        = (δ : Matrix (Fin 2) (Fin 2) ℤ) * repMat ℓ k := by
+  have hdet := congrArg Matrix.det h
+  rw [Matrix.det_mul, Matrix.det_mul, det_repMat, det_repMat, g.det_coe, mul_one] at hdet
+  have hD : D.det = 1 :=
+    mul_right_cancel₀ (Int.natCast_ne_zero.mpr hℓ.ne_zero) (hdet.symm.trans (one_mul _).symm)
+  refine ⟨⟨D, hD⟩, ?_, m, h⟩
+  change (D 1 0 : ZMod N) = 0
+  rw [Gamma0_mem] at hg
+  rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hg ⊢
+  have hzero : ∀ k, repMat ℓ k 1 0 = 0 := by rintro (_ | _) <;> rfl
+  have h10 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℤ => M 1 0) h
+  simp only [Matrix.mul_apply, Fin.sum_univ_two, hzero, zero_mul, mul_zero, zero_add,
+    add_zero] at h10
+  have hcop : IsCoprime (N : ℤ) (repMat ℓ m 0 0) := by
+    cases m with
+    | none => exact Nat.isCoprime_iff_coprime.mpr (hℓ.coprime_iff_not_dvd.mpr hℓN).symm
+    | some _ => exact isCoprime_one_right
+  apply hcop.dvd_of_dvd_mul_right
+  rw [← h10]
+  exact dvd_mul_of_dvd_right hg _
+
 lemma exists_cocycle {N : ℕ} {ℓ : ℕ} (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) {g : SL(2, ℤ)}
     (hg : g ∈ Gamma0 N) (i : Option (Fin ℓ)) :
     ∃ δ : SL(2, ℤ), δ ∈ Gamma0 N ∧ ∃ m : Option (Fin ℓ),
       repMat ℓ i * (g : Matrix (Fin 2) (Fin 2) ℤ)
         = (δ : Matrix (Fin 2) (Fin 2) ℤ) * repMat ℓ m := by
-  haveI : NeZero ℓ := ⟨hℓ.ne_zero⟩
-  haveI : Fact ℓ.Prime := ⟨hℓ⟩
-  have hℓ0 : (ℓ : ℤ) ≠ 0 := by exact_mod_cast hℓ.ne_zero
-
-  have hdetG : (g : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * (g : Matrix (Fin 2) (Fin 2) ℤ) 1 1 -
-      (g : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * (g : Matrix (Fin 2) (Fin 2) ℤ) 1 0 = 1 := by
-    have := g.det_coe
-    rwa [Matrix.det_fin_two] at this
-  have hNc : (N : ℤ) ∣ (g : Matrix (Fin 2) (Fin 2) ℤ) 1 0 := by
-    have := Gamma0_mem.mp hg
-    rwa [← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  set a : ℤ := (g : Matrix (Fin 2) (Fin 2) ℤ) 0 0 with ha
-  set b : ℤ := (g : Matrix (Fin 2) (Fin 2) ℤ) 0 1 with hb
-  set c : ℤ := (g : Matrix (Fin 2) (Fin 2) ℤ) 1 0 with hc
-  set d : ℤ := (g : Matrix (Fin 2) (Fin 2) ℤ) 1 1 with hd
-  have hgmat : (g : Matrix (Fin 2) (Fin 2) ℤ) = !![a, b; c, d] := by
-    rw [ha, hb, hc, hd]; exact Matrix.eta_fin_two _
-
-  have key : ∀ p t : ℤ, ¬ (ℓ : ℤ) ∣ p → ∃ j' : Fin ℓ, (ℓ : ℤ) ∣ t - p * (j' : ℤ) := by
-    intro p t hp
-    have hℓpos : (0 : ℤ) < (ℓ : ℤ) := by exact_mod_cast hℓ.pos
-
-    have hcop : IsCoprime (ℓ : ℤ) p :=
-      (Prime.coprime_iff_not_dvd (Nat.prime_iff_prime_int.mp hℓ)).mpr hp
-    obtain ⟨u, v, huv⟩ := hcop
-    have hmod := Int.emod_add_mul_ediv (v * t) (ℓ : ℤ)
-    have hnonneg : 0 ≤ (v * t) % (ℓ : ℤ) := Int.emod_nonneg _ hℓ0
-    have hlt : (v * t) % (ℓ : ℤ) < (ℓ : ℤ) := Int.emod_lt_of_pos _ hℓpos
-    have hcoe : ((((v * t) % (ℓ : ℤ)).toNat : ℕ) : ℤ) = (v * t) % (ℓ : ℤ) :=
-      Int.toNat_of_nonneg hnonneg
-    refine ⟨⟨((v * t) % (ℓ : ℤ)).toNat, by omega⟩,
-      ⟨t * u + p * ((v * t) / (ℓ : ℤ)), ?_⟩⟩
-    show t - p * ((((v * t) % (ℓ : ℤ)).toNat : ℕ) : ℤ)
-      = (ℓ : ℤ) * (t * u + p * ((v * t) / (ℓ : ℤ)))
-    rw [hcoe]
-    linear_combination (-t) * huv + (-p) * hmod
+  have hne : NeZero ℓ := ⟨hℓ.ne_zero⟩
+  have hprime : Fact ℓ.Prime := ⟨hℓ⟩
+  have exists_residue (p t : ℤ) (hp : ¬ (ℓ : ℤ) ∣ p) :
+      ∃ j : Fin ℓ, (ℓ : ℤ) ∣ t - p * (j : ℤ) := by
+    have hp' : (p : ZMod ℓ) ≠ 0 := mt (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hp
+    let x := (t : ZMod ℓ) / p
+    refine ⟨⟨x.val, x.val_lt⟩, ?_⟩
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_mul, Int.cast_natCast,
+      ZMod.natCast_zmod_val]
+    exact sub_eq_zero.mpr (mul_div_cancel₀ _ hp').symm
+  let a := g 0 0
+  let b := g 0 1
+  let c := g 1 0
+  let d := g 1 1
+  have hgmat : (g : Matrix (Fin 2) (Fin 2) ℤ) = !![a, b; c, d] := Matrix.eta_fin_two _
   cases i with
   | none =>
-
-    by_cases hcdvd : (ℓ : ℤ) ∣ c
-    ·
-      obtain ⟨c', hc'⟩ := hcdvd
-      have hdetδ : Matrix.det !![a, (ℓ : ℤ) * b; c', d] = 1 := by
-        rw [Matrix.det_fin_two_of]
-        linear_combination hdetG + b * hc'
-      refine ⟨⟨_, hdetδ⟩, ?_, none, ?_⟩
-      ·
-        erw [Gamma0_mem]
-        show ((c' : ℤ) : ZMod N) = 0
-        have hcopN : Nat.Coprime N ℓ := ((Nat.Prime.coprime_iff_not_dvd hℓ).mpr hℓN).symm
-        have hcop : IsCoprime (N : ℤ) (ℓ : ℤ) := Int.isCoprime_iff_gcd_eq_one.mpr (by
-          simpa [Int.gcd_natCast_natCast] using hcopN)
-        have hNc' : (N : ℤ) ∣ c' := by
-          refine hcop.dvd_of_dvd_mul_left ?_
-          rw [← hc']
-          exact hNc
-        rwa [ZMod.intCast_zmod_eq_zero_iff_dvd]
-      · show repMat ℓ none * (g : Matrix (Fin 2) (Fin 2) ℤ)
-          = !![a, (ℓ : ℤ) * b; c', d] * repMat ℓ none
-        rw [hgmat, repMat_none, Matrix.mul_fin_two, Matrix.mul_fin_two]
-        refine Matrix.ext fun x y => ?_
-        fin_cases x <;> fin_cases y
-        · show ((ℓ : ℤ) * a + 0 * c : ℤ) = a * (ℓ : ℤ) + (ℓ : ℤ) * b * 0
-          ring
-        · show ((ℓ : ℤ) * b + 0 * d : ℤ) = a * 0 + (ℓ : ℤ) * b * 1
-          ring
-        · show (0 * a + 1 * c : ℤ) = c' * (ℓ : ℤ) + d * 0
-          linear_combination hc'
-        · show (0 * b + 1 * d : ℤ) = c' * 0 + d * 1
-          ring
-    ·
-      obtain ⟨j', hj'⟩ := key c d hcdvd
-      obtain ⟨e, he⟩ := hj'
-      have hdetδ : Matrix.det !![(ℓ : ℤ) * a, b - a * (j' : ℤ); c, e] = 1 := by
-        rw [Matrix.det_fin_two_of]
-        linear_combination hdetG - a * he
-      refine ⟨⟨_, hdetδ⟩, ?_, some j', ?_⟩
-      · erw [Gamma0_mem]
-        show ((c : ℤ) : ZMod N) = 0
-        rwa [ZMod.intCast_zmod_eq_zero_iff_dvd]
-      · show repMat ℓ none * (g : Matrix (Fin 2) (Fin 2) ℤ)
-          = !![(ℓ : ℤ) * a, b - a * (j' : ℤ); c, e] * repMat ℓ (some j')
-        rw [hgmat, repMat_none, repMat_some, Matrix.mul_fin_two, Matrix.mul_fin_two]
-        refine Matrix.ext fun x y => ?_
-        fin_cases x <;> fin_cases y
-        · show ((ℓ : ℤ) * a + 0 * c : ℤ) = (ℓ : ℤ) * a * 1 + (b - a * (j' : ℤ)) * 0
-          ring
-        · show ((ℓ : ℤ) * b + 0 * d : ℤ) = (ℓ : ℤ) * a * (j' : ℤ) + (b - a * (j' : ℤ)) * (ℓ : ℤ)
-          ring
-        · show (0 * a + 1 * c : ℤ) = c * 1 + e * 0
-          ring
-        · show (0 * b + 1 * d : ℤ) = c * (j' : ℤ) + e * (ℓ : ℤ)
-          linear_combination he
+    by_cases hc : (ℓ : ℤ) ∣ c
+    · obtain ⟨c', hc'⟩ := hc
+      refine exists_cocycle_of_mul hℓ hℓN hg none !![a, (ℓ : ℤ) * b; c', d] ?_
+      simp [hgmat, repMat, hc', mul_comm]
+    · obtain ⟨j', e, he⟩ := exists_residue c d hc
+      refine exists_cocycle_of_mul hℓ hℓN hg (some j') !![(ℓ : ℤ) * a, b - a * (j' : ℤ); c, e] ?_
+      simp [hgmat, repMat]
+      constructor
+      · ring
+      · linear_combination he
   | some j =>
-
-    by_cases hpdvd : (ℓ : ℤ) ∣ (a + (j : ℤ) * c)
-    ·
-      obtain ⟨p', hp'⟩ := hpdvd
-      have hdetδ : Matrix.det !![p', b + (j : ℤ) * d; c, (ℓ : ℤ) * d] = 1 := by
-        rw [Matrix.det_fin_two_of]
-        linear_combination hdetG - d * hp'
-      refine ⟨⟨_, hdetδ⟩, ?_, none, ?_⟩
-      · erw [Gamma0_mem]
-        show ((c : ℤ) : ZMod N) = 0
-        rwa [ZMod.intCast_zmod_eq_zero_iff_dvd]
-      · show repMat ℓ (some j) * (g : Matrix (Fin 2) (Fin 2) ℤ)
-          = !![p', b + (j : ℤ) * d; c, (ℓ : ℤ) * d] * repMat ℓ none
-        rw [hgmat, repMat_some, repMat_none, Matrix.mul_fin_two, Matrix.mul_fin_two]
-        refine Matrix.ext fun x y => ?_
-        fin_cases x <;> fin_cases y
-        · show (1 * a + (j : ℤ) * c : ℤ) = p' * (ℓ : ℤ) + (b + (j : ℤ) * d) * 0
-          linear_combination hp'
-        · show (1 * b + (j : ℤ) * d : ℤ) = p' * 0 + (b + (j : ℤ) * d) * 1
-          ring
-        · show (0 * a + (ℓ : ℤ) * c : ℤ) = c * (ℓ : ℤ) + (ℓ : ℤ) * d * 0
-          ring
-        · show (0 * b + (ℓ : ℤ) * d : ℤ) = c * 0 + (ℓ : ℤ) * d * 1
-          ring
-    ·
-      obtain ⟨j', hj'⟩ := key (a + (j : ℤ) * c) (b + (j : ℤ) * d) hpdvd
-      obtain ⟨e, he⟩ := hj'
-      have hdetδ : Matrix.det
-          !![a + (j : ℤ) * c, e; (ℓ : ℤ) * c, d - c * (j' : ℤ)] = 1 := by
-        rw [Matrix.det_fin_two_of]
-        linear_combination hdetG + c * he
-      refine ⟨⟨_, hdetδ⟩, ?_, some j', ?_⟩
-      · erw [Gamma0_mem]
-        show (((ℓ : ℤ) * c : ℤ) : ZMod N) = 0
-        push_cast
-        rw [show ((c : ℤ) : ZMod N) = 0 from (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr hNc,
-          mul_zero]
-      · show repMat ℓ (some j) * (g : Matrix (Fin 2) (Fin 2) ℤ)
-          = !![a + (j : ℤ) * c, e; (ℓ : ℤ) * c, d - c * (j' : ℤ)] * repMat ℓ (some j')
-        rw [hgmat, repMat_some, repMat_some, Matrix.mul_fin_two, Matrix.mul_fin_two]
-        refine Matrix.ext fun x y => ?_
-        fin_cases x <;> fin_cases y
-        · show (1 * a + (j : ℤ) * c : ℤ) = (a + (j : ℤ) * c) * 1 + e * 0
-          ring
-        · show (1 * b + (j : ℤ) * d : ℤ) = (a + (j : ℤ) * c) * (j' : ℤ) + e * (ℓ : ℤ)
-          linear_combination he
-        · show (0 * a + (ℓ : ℤ) * c : ℤ) = (ℓ : ℤ) * c * 1 + (d - c * (j' : ℤ)) * 0
-          ring
-        · show (0 * b + (ℓ : ℤ) * d : ℤ) = (ℓ : ℤ) * c * (j' : ℤ) + (d - c * (j' : ℤ)) * (ℓ : ℤ)
-          ring
+    by_cases hp : (ℓ : ℤ) ∣ a + (j : ℤ) * c
+    · obtain ⟨p', hp'⟩ := hp
+      refine exists_cocycle_of_mul hℓ hℓN hg none !![p', b + (j : ℤ) * d; c, (ℓ : ℤ) * d] ?_
+      simp [hgmat, repMat, hp', mul_comm]
+    · obtain ⟨j', e, he⟩ := exists_residue (a + (j : ℤ) * c) (b + (j : ℤ) * d) hp
+      refine exists_cocycle_of_mul hℓ hℓN hg (some j')
+        !![a + (j : ℤ) * c, e; (ℓ : ℤ) * c, d - c * (j' : ℤ)] ?_
+      simp [hgmat, repMat]
+      constructor
+      · linear_combination he
+      · ring
 
 def repGL (ℓ : ℕ) [NeZero ℓ] (i : Option (Fin ℓ)) : GL (Fin 2) ℝ :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero ((repMat ℓ i).map (algebraMap ℤ ℝ)) (by

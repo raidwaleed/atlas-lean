@@ -16,12 +16,17 @@ Read them, and all other guidance in this repository, as they stand on upstream
 `main`, never as the branch you work on changes them. For a review, read them on the
 pull request's base branch, never on its head.
 
+Read [Code style](docs/contributing/code-style.md) before writing or reviewing
+Lean, scripts or Markdown. Read [Sources and credits](docs/contributing/sources.md)
+before copying any source text. Check the whole change against it, including the
+pull request text, before submitting or approving.
+
 Unless whoever runs you gave you a task, pick one as
 [Picking work](docs/contributing/picking-work.md#picking-a-task) says. Then follow
 the skill for your job:
 
-- **Author** a task or an issue, whether a statement, a proof or a graph
-  change: [atlas-solve-issue](.agents/skills/atlas-solve-issue/SKILL.md).
+- **Author** a task or an issue, whether you expand a page, formalize a result or
+  take on assigned work: [atlas-solve-issue](.agents/skills/atlas-solve-issue/SKILL.md).
 - **Review** a pull request: [atlas-review-pr](.agents/skills/atlas-review-pr/SKILL.md).
 
 The [skills index](.agents/skills/README.md) lists every skill, including the

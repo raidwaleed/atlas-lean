@@ -6,15 +6,19 @@ With existing tenants, newcomers and vacant houses, the you-request-my-house-I-g
 
 **Theorem (Abdulkadiroglu and Sonmez 1999).** For every ordering $f$, YRMH-IGYT is Pareto efficient, individually rational for existing tenants, and strategy-proof. Its outcome coincides with that of a top trading cycles procedure in which occupied houses point to their tenants and the remaining houses point to the highest-ranked remaining agent in $f$.
 
+**Fewer vacant houses than newcomers.** Suppose that there are fewer vacant houses than newcomers and that every newcomer ranks having no house below all houses. Let a newcomer who finds no unassigned house at her turn leave without one. Then the mechanism is still Pareto efficient, individually rational for existing tenants, and strategy-proof.
+
 ## Expansion
 
 - Show the request process terminates with cycles resolved, so the mechanism is well defined.
 - Individual rationality: a tenant is never asked to leave without first being served at least as well as her own house.
 - Prove the top trading cycles equivalence by matching each executed cycle; efficiency and strategy-proofness follow as for top trading cycles.
+- With fewer vacant houses than newcomers, add as many dummy vacant houses as are missing, and let everybody rank them below all real houses, in the same fixed order. A tenant never requests a dummy, because her own house is still unassigned when she chooses. A newcomer requests one only when no real house is left, and this means leaving without a house. A misreport that pays in the real market would also pay in the enlarged one. A Pareto improvement of the real market would be one of the enlarged market too: it takes a house from nobody, and the newcomers who still have none keep their dummies.
 
 ## Depends on
 
 - [House allocation and trading-cycles mechanisms](../trading-cycles/house-allocation-and-trading-cycles-mechanisms.md)
+- [Pareto-efficient house allocation mechanism](../trading-cycles/pareto-efficient-house-allocation-mechanism.md)
 
 ## Proof depends on
 

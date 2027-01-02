@@ -37,6 +37,8 @@ $$
 
 The first-power formula $I_p=(p,P_p(X))$ gives the displayed generators for the ideal being raised to the $n$-th power.
 
+The contraction of a power contains the corresponding power of the contracted ideal. Apply this under evaluation at every lift of each residue class; use the comaximal factors and their products for the global containment.
+
 ## Sources
 
 - G. Peruginelli, [*Primary decomposition of the ideal of polynomials whose fixed divisor is divisible by a prime power*](https://arxiv.org/html/1304.7450v3), *Journal of Algebra* 398 (2014), 227–242. See arXiv:1304.7450v3, §3, Remark 2 and equation (4), p. 10, and Lemma 3.2 and Corollary 3.1 with proof, p. 11.

@@ -10,6 +10,7 @@ module
 public import CSLibExt.Complexity.KeyTheorems.NondetTimeHierarchy.Internal.Program
 public import Cslib.Computability.Machines.Turing.MultiTape.Nondeterministic
 public import Cslib.Computability.Machines.Turing.MultiTape.Plumbing.InputFromTape
+import Mathlib.Basic.Finite.Sum
 
 /-! # Tile systems of nondeterministic machines -/
 

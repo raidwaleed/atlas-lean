@@ -36,6 +36,7 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [The 3-SAT simplex construction forces three vertices per variable](intermediate-simplex-variable-vertex-count.md)
 - [Leading eigenspace of the sparse spiked covariance](sparse-spiked-covariance-leading-eigenspace.md)
 - [Chi-square error bounds for sparse PCA diagonal thresholding](sparse-pca-diagonal-threshold-chi-square-bounds.md)
+- [Dual certificate for principal component pursuit](dual-certificate-for-principal-component-pursuit.md)
 
 ## Related topics
 

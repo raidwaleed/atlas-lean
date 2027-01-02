@@ -21,7 +21,7 @@ is compact for the distance $\|x-y\|_2=(\sum_n|x_n-y_n|^2)^{1/2}$.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=16), §9.4, Example 9.18 on printed p. 230, after the proof of Theorem 9.17.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 9, §9.4, Example 9.18 on printed p. 230, after the proof of Theorem 9.17.
 - Pinned Mathlib: [norm bound for coordinate evaluation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/lpSpace.lean#L598).
 
 ## Related topics

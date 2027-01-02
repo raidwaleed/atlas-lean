@@ -1,4 +1,4 @@
-# Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh
+# Bass–Serre subgroup theorem
 
 Restricting the action of $G = \pi_1(\mathcal{G}, Y, T)$ on its Bass–Serre tree $\widetilde{X}$ to any subgroup $H \le G$ realizes $H$ as the fundamental group of a graph of groups whose vertex and edge groups are intersections $H \cap g G_v g^{-1}$ and $H \cap g \alpha_{\bar{e}}(G_e) g^{-1}$, yielding the Nielsen–Schreier and Kurosh subgroup theorems as immediate corollaries.
 
@@ -13,6 +13,8 @@ Restricting the action of $G = \pi_1(\mathcal{G}, Y, T)$ on its Bass–Serre tre
 
     where $F \cong \pi_1(H \backslash \widetilde{X})$ is a free group.
 3. (**Nielsen–Schreier theorem via trees — Serre, §§3.3–3.4.**) If $G$ is a free group, then $G$ acts freely on a tree $\widetilde{X}$ (for example its Cayley tree when $Y$ is a bouquet of loops with trivial vertex and edge groups); hence every subgroup $H \le G$ acts freely on $\widetilde{X}$ and is therefore free, with rank formula $\operatorname{rank}(H) - 1 = [G : H](\operatorname{rank}(G) - 1)$ when $G$ is finitely generated and $[G : H] < \infty$ (counting Euler characteristics of the finite covering graph $H \backslash \widetilde{X} \to G \backslash \widetilde{X}$).
+
+For a free product (trivial edge groups), item 1 gives the [Kurosh subgroup theorem](../../../GroupTheory/free-groups/free-products/kurosh-subgroup-theorem.md); for a free group, which acts freely on a tree, it gives the [Nielsen–Schreier theorem](../../../GroupTheory/free-groups/free-groups-and-actions-on-trees/nielsen-schreier-theorem.md) and the [Schreier index formula](../../../GroupTheory/free-groups/subgroups-of-free-groups/schreier-index-formula.md).
 
 ## Background
 

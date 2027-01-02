@@ -10,14 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.FixedPointFreeInvolutionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.NumberTheory.DivisorCountParity
 import Mathlib.Tactic.Linarith
 
@@ -30,16 +26,14 @@ map to a listed edge in one of the two orientations. The vertices left over are 
 when the vertex count is even they can be paired by reversing a finite enumeration. The count
 must also be positive, since the permutation on no vertices has order one.
 
-The verifier checks well-formedness with the GRAPH COLORING verifier, using each vertex's own
-index as its colour. It compares the values of binary fields, not their raw representations.
+The verifier checks `WellFormed` and `Valid` on decoded values and requires a positive even
+vertex count. The shared `mem_NP_of_polyRaw` theorem handles decoding.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.FixedPointFreeInvolution
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt.BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open GraphColoring.Verification
 
 private abbrev Pairs := List (ℕ × ℕ)
 
@@ -178,233 +172,53 @@ private theorem shortMatching {n : ℕ} {E : Pairs} (hw : WellFormed (n, E))
     obtain ⟨x, rfl, -⟩ := hp p h
     exact ⟨x.isLt, (σ x).isLt⟩
 
-/-! ### Checking raw frames -/
+/-! ### Verification on decoded values -/
 
-private def containsPair (w a b : List Bool) : Bool :=
-  anyF (fun k p => decide (decodeNat (firstFrame k) = decodeNat (firstFrame p)) &&
-    decide (decodeNat (afterFrame k) = decodeNat (afterFrame p))) (delimit a ++ b) w
+private def check (z : FixedPointFreeInvolutionInstance × Pairs) : Bool :=
+  @decide (WellFormed z.1 ∧ 0 < z.1.1 ∧ Even z.1.1 ∧ Valid z.1.2 z.2)
+    (by unfold WellFormed Valid; infer_instance)
 
-private def recordOK (w p : List Bool) : Bool :=
-  !decide (decodeNat (firstFrame p) = decodeNat (afterFrame p)) &&
-    (containsPair w (afterFrame p) (firstFrame p) &&
-      allF (fun a b => !decide (decodeNat (firstFrame a) = decodeNat (firstFrame b)) ||
-        decide (decodeNat (afterFrame a) = decodeNat (afterFrame b))) p w)
+attribute [local fun_prop] BinaryNatGcd.mod2
 
-/-- The context packs the matching and the source edge. -/
-private def imageOK (c d : List Bool) : Bool :=
-  let w := firstFrame c
-  let e := afterFrame c
-  (containsPair w (firstFrame e) (firstFrame d) && containsPair w (afterFrame e) (afterFrame d)) ||
-    (containsPair w (firstFrame e) (afterFrame d) && containsPair w (afterFrame e) (firstFrame d))
+private theorem polyCheck : PolyRaw check := by
+  unfold check
+  simp only [WellFormed, Valid, Nat.even_iff, ← List.dedup_eq_self, ne_eq,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or, decide_not]
+  simp only [Decidable.imp_iff_not_or, Bool.decide_or, decide_not]
+  fun_prop
 
-private def checkMatching (es w : List Bool) : Bool :=
-  allF recordOK w w &&
-    allF (fun c e => anyF imageOK (delimit (firstFrame c) ++ e) (afterFrame c)) (delimit w ++ es) es
-
-/-- Use the very same edge list as the list of colour pairs for the identity colouring. -/
-private def checkGraph (x : List Bool) : Bool :=
-  gcCheck (delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)) (afterFrame x)
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := FixedPointFreeInvolutionInstance) q.1).isSome &&
-    ((bitDecode (α := Pairs) q.2).isSome && (checkGraph q.1 &&
-      ((! (firstFrame q.1).isEmpty && !(firstFrame q.1).headD false) &&
-        checkMatching (afterFrame q.1) q.2)))
-
-private theorem allPairsRead {P : Pairs} {w c : List Bool} (h : bitDecode w = some P)
-    {f : List Bool → List Bool → Bool} {Q : ℕ × ℕ → Prop}
-    (hf : ∀ p a, bitDecode p = some a → (f c p = true ↔ Q a)) :
-    allF f c w = true ↔ ∀ a ∈ P, Q a := by
-  classical
-  rw [allF_decode h (Q := fun a => decide (Q a)) (fun p a hp => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, hf p a hp])]
-  simp only [List.all_eq_true, decide_eq_true_eq]
-
-private theorem anyPairRead {P : Pairs} {w c : List Bool} (h : bitDecode w = some P)
-    {f : List Bool → List Bool → Bool} {Q : ℕ × ℕ → Prop}
-    (hf : ∀ p a, bitDecode p = some a → (f c p = true ↔ Q a)) :
-    anyF f c w = true ↔ ∃ a ∈ P, Q a := by
-  classical
-  rw [anyF_decode h (Q := fun a => decide (Q a)) (fun p a hp => by
-    rw [Bool.eq_iff_iff, decide_eq_true_eq, hf p a hp])]
-  simp only [List.any_eq_true, decide_eq_true_eq]
-
-private theorem coords {p : List Bool} {a : ℕ × ℕ} (h : bitDecode p = some a) :
-    decodeNat (firstFrame p) = a.1 ∧ decodeNat (afterFrame p) = a.2 :=
-  ⟨Option.some.inj (decode_pair_fields h).1, Option.some.inj (decode_pair_fields h).2⟩
-
-private theorem containsPair_iff {P : Pairs} {w : List Bool} (h : bitDecode w = some P)
-    (a b : List Bool) : containsPair w a b = true ↔ (decodeNat a, decodeNat b) ∈ P := by
-  unfold containsPair
-  rw [anyPairRead h (Q := fun q => (decodeNat a, decodeNat b) = q) (fun p q hp => by
-    simp only [firstFrame_delimit, afterFrame_delimit, (coords hp).1, (coords hp).2,
-      Bool.and_eq_true, decide_eq_true_eq, Prod.ext_iff])]
-  simp
-
-private theorem checkMatching_iff {E P : Pairs} {es w : List Bool}
-    (he : bitDecode es = some E) (hw : bitDecode w = some P) :
-    checkMatching es w = true ↔ Valid E P := by
-  rw [checkMatching, Bool.and_eq_true, Valid]
-  apply and_congr
-  · apply allPairsRead hw
-    intro p a hp
-    simp only [recordOK, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-      containsPair_iff hw, (coords hp).1, (coords hp).2]
-    refine and_congr_right fun _ => and_congr_right fun _ => allPairsRead hw ?_
-    intro q b hq
-    simp only [Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq,
-      (coords hp).1, (coords hp).2, (coords hq).1, (coords hq).2, imp_iff_not_or]
-  · apply allPairsRead he
-    intro e a ha
-    rw [firstFrame_delimit, afterFrame_delimit]
-    apply anyPairRead he
-    intro d b hb
-    simp only [imageOK, firstFrame_delimit, afterFrame_delimit, Bool.or_eq_true,
-      Bool.and_eq_true, containsPair_iff hw, (coords ha).1, (coords ha).2, (coords hb).1,
-      (coords hb).2]
-
-private theorem checkGraph_iff {n : ℕ} {E : Pairs} {x : List Bool}
-    (hx : bitDecode x = some (n, E)) : checkGraph x = true ↔ WellFormed (n, E) := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  have hd : bitDecode (delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)) =
-      some (n, E, n) := by
-    simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some, hn, he, Option.map_some]
-  simp only [checkGraph, gcCheck, hd, he]
-  refine ⟨fun h => (sound h).1, fun hw => ?_⟩
-  have recEq : recs E E = E.map fun e => (e.1, e.2, e.1, e.2) := by
-    simpa only [List.map_id, id_eq] using recs_map E id
-  simp only [ok, recEq, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, allPairs_iff, List.pairwise_map, true_and]
-  refine ⟨⟨eq_or_ne n 0, ?_⟩, hw.1.imp_of_mem ?_⟩
-  · intro r hr
-    obtain ⟨e, he', rfl⟩ := List.mem_map.mp hr
-    obtain ⟨ha, hb, hne, -⟩ := hw.2 _ he'
-    exact (single_iff ..).mpr ⟨ha, hb, ha, hb, hne, hne⟩
-  · intro a b ha hb hab
-    rw [pairOk_iff]
-    refine ⟨fun h => hab (Prod.ext h.1 h.2), fun h => (hw.2 b hb).2.2.2 ?_,
-      id, id, id, id⟩
-    rwa [show (b.2, b.1) = a from Prod.ext h.1.symm h.2.symm]
-
-private theorem positiveEven_iff (p : List Bool) :
-    (!p.isEmpty && !p.headD false) = true ↔ 0 < decodeNat p ∧ Even (decodeNat p) := by
-  cases p with
-  | nil => simp [decodeNat, decodeNum]
-  | cons b p =>
-    have hpos := Nat.pos_of_ne_zero (mt (decodeNat_eq_zero_iff (b :: p)).mp (List.cons_ne_nil _ _))
-    rw [and_iff_right hpos, Nat.even_iff]
-    cases b
-    · simp [decodeNat, decodeNum, decodePosNum]; omega
-    · simp [decodeNat, decodeNum, decodePosNum, apply_ite]
-      split <;> omega
-
-private theorem verify_iff {n : ℕ} {E P : Pairs} {x w : List Bool}
-    (hx : bitDecode x = some (n, E)) (hw : bitDecode w = some P) :
-    verify (x, w) = true ↔ WellFormed (n, E) ∧ (0 < n ∧ Even n) ∧ Valid E P := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    checkGraph_iff hx, checkMatching_iff he hw]
-  have hp := positiveEven_iff (firstFrame x)
-  rw [Bool.and_eq_true, show decodeNat (firstFrame x) = n from Option.some.inj hn] at hp
-  rw [hp]
-
-/-! ### Polynomial running time and certificate length -/
-
-private theorem polyContainsPair {w a b : List Bool → List Bool} (hw : IsPolyTime w)
-    (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => containsPair (w s) (a s) (b s) := by
-  unfold containsPair
-  refine polyAnyF ?_ (polyPack ha hb) hw
-  exact combine Bool.and (polyNatEq (polyFirstFrame.comp polyFirstFrame)
-    (polyAfterFrame.comp polyFirstFrame)) (polyNatEq (polyFirstFrame.comp polyAfterFrame)
-    (polyAfterFrame.comp polyAfterFrame))
-
-private theorem polyMatching {es w : List Bool → List Bool} (he : IsPolyTime es)
-    (hw : IsPolyTime w) : IsPolyTime fun s => checkMatching (es s) (w s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have recOK : IsPolyTime fun s => recordOK (firstFrame s) (afterFrame s) := by
-    unfold recordOK
-    refine combine Bool.and (polyNotB (polyNatEq (A.comp F) (A.comp A)))
-      (combine Bool.and (polyContainsPair F (A.comp A) (A.comp F)) (polyAllF ?_ A F))
-    exact combine Bool.or (polyNotB (polyNatEq (F.comp F) (A.comp F)))
-      (polyNatEq (F.comp A) (A.comp A))
-  have img : IsPolyTime fun s => imageOK (firstFrame s) (afterFrame s) := by
-    have mem {a b : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b) :=
-      polyContainsPair (F.comp F) ha hb
-    have u := (F.comp A).comp F
-    have v := (F.comp A).comp A
-    exact combine Bool.or (combine Bool.and (mem u (A.comp F)) (mem v (A.comp A)))
-      (combine Bool.and (mem u (A.comp A)) (mem v (A.comp F)))
-  unfold checkMatching
-  refine combine Bool.and (polyAllF recOK hw hw) (polyAllF ?_ (polyPack hw he) he)
-  exact polyAnyF img (polyPack (F.comp F) A) (F.comp A)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have n := x.comp polyFirstFrame
-  have es := x.comp polyAfterFrame
-  have pairList : PolyDecodable Pairs :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have graph := (StreamScan.polyPair (polyPack n (polyPack es n)) es).comp isPolyTime_gcCheck
-  have evenPos := combine Bool.and (polyNotB (n.comp polyIsEmpty)) (polyNotB (polyHead n))
-  have h := combine Bool.and (polyDecodable_prod polyDecodable_nat pairList _ x)
-    (combine Bool.and (pairList _ w) (combine Bool.and graph
-      (combine Bool.and evenPos (polyMatching es w))))
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h ?_
-  rintro ⟨a, b⟩
-  rw [show bitEncode (a, b) = delimit (bitEncode a) ++ bitEncode b from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, checkGraph]
-
-private theorem matchingLength {n : ℕ} {E P : Pairs} {x : List Bool}
-    (hx : bitDecode x = some (n, E)) (hl : P.length = 4 * E.length)
+private theorem matchingLength {n : ℕ} {E P : Pairs} (hl : P.length = 4 * E.length)
     (hr : ∀ p ∈ P, p.1 < n ∧ p.2 < n) :
-    (bitEncode P).length ≤ (Polynomial.C 36 * (Polynomial.X + 1) ^ 2).eval x.length := by
-  have he := decoded_snd_list_length_le hx
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨a, b, rfl, ha, -⟩ := decoded_pair_parts hx
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le a
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      MetaMathlibExt.BinaryNatEncoding.length_encodeNat,
-      show decodeNat a = n from Option.some.inj ha] at h
-    rw [List.length_append, length_delimit]
+    (bitEncode P).length ≤ 6 * (bitEncode (n, E)).length ^ 2 := by
+  have row (p : ℕ × ℕ) (hp : p ∈ P) : (bitEncode p).length ≤ 3 * (bitEncode n).length + 1 := by
+    rw [PolyRaw.length_encode_prod]
+    have := PolyRaw.length_encode_nat_mono (hr p hp).1.le
+    have := PolyRaw.length_encode_nat_mono (hr p hp).2.le
     omega
-  rw [encoded_pairs_length]
-  apply le_trans (List.sum_le_length_nsmul _ (6 * n.size + 3) ?_)
-  · simp only [List.length_map, smul_eq_mul, hl, Polynomial.eval_mul, Polynomial.eval_C,
-      Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    calc 4 * E.length * (6 * n.size + 3) ≤ 4 * x.length * (6 * (x.length + 1) + 3) := by gcongr
-      _ ≤ _ := by nlinarith
-  · intro k hk
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hk
-    have ha := Nat.size_le_size (hr p hp).1.le
-    have hb := Nat.size_le_size (hr p hp).2.le
-    omega
+  refine (PolyRaw.length_encode_list_le P _ row).trans ?_
+  rw [hl, PolyRaw.length_encode_prod]
+  have he := PolyRaw.length_le_encode_list E
+  nlinarith [Nat.mul_le_mul_left (bitEncode n).length he]
 
 /-- **FIXED-POINT-FREE AUTOMORPHISM OF ORDER 2 belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem fixedPointFreeInvolution_mem_NP :
     fixedPointFreeInvolutionDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 36 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := FixedPointFreeInvolutionInstance) x with
-  | none => simp [fixedPointFreeInvolutionDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E⟩ := i
-    simp only [fixedPointFreeInvolutionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨hp, hn, P, hv, hl, hr⟩ := shortMatching hw hf
-      exact ⟨bitEncode P, matchingLength hx hl hr,
-        (verify_iff hx (bitDecode_bitEncode P)).mpr ⟨hw, ⟨hp, hn⟩, hv⟩⟩
-    · rintro ⟨w, -, h⟩
-      have hd : (bitDecode (α := Pairs) w).isSome := (Bool.and_eq_true_iff.mp
-        (Bool.and_eq_true_iff.mp h).2).1
-      obtain ⟨P, hP⟩ := Option.isSome_iff_exists.mp hd
-      obtain ⟨hw, ⟨hp, hn⟩, hv⟩ := (verify_iff hx hP).mp h
-      exact ⟨hw, soundMatching hw hp hn hv⟩
+  have pc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have pd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ FixedPointFreeInvolutionFeasible i)
+    (polyCanonical_prod polyCanonical_nat pc) (polyDecodable_prod polyDecodable_nat pd) pc pd
+    (fun x => ?_) polyCheck ?_ (Polynomial.C 6 * Polynomial.X ^ 2) ?_
+  · unfold fixedPointFreeInvolutionDec
+    cases bitDecode (α := FixedPointFreeInvolutionInstance) x <;> simp
+  · rintro ⟨n, E⟩ P h
+    simp only [check, decide_eq_true_eq] at h
+    obtain ⟨hw, hp, hn, hv⟩ := h
+    exact ⟨hw, soundMatching hw hp hn hv⟩
+  · rintro ⟨n, E⟩ ⟨hw, hf⟩
+    obtain ⟨hp, hn, P, hv, hl, hr⟩ := shortMatching hw hf
+    refine ⟨P, ?_, by simpa using matchingLength hl hr⟩
+    simp only [check, decide_eq_true_eq]
+    exact ⟨hw, hp, hn, hv⟩
 
 end MetaMathlibExt.Complexity.NPComplete.FixedPointFreeInvolution

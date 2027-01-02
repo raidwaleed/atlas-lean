@@ -57,20 +57,6 @@ open Cslib.MachineLearning.Sequence.KalmanFilter
 
 namespace Cslib.MachineLearning.Sequence.KalmanHistory
 
-/-- Scalar predict step on `(mean, variance)`, used only in the proof. -/
-private noncomputable def Predict (F Q : ℝ) (b : ℝ × ℝ) : ℝ × ℝ :=
-  (F * b.1, F ^ 2 * b.2 + Q)
-
-/-- Scalar update step on `(mean, variance)`, used only in the proof. -/
-private noncomputable def Update (H R : ℝ) (b : ℝ × ℝ) (y : ℝ) : ℝ × ℝ :=
-  (b.1 + (b.2 * H / (H ^ 2 * b.2 + R)) * (y - H * b.1),
-    (1 - (b.2 * H / (H ^ 2 * b.2 + R)) * H) * b.2)
-
-/-- Scalar recursion (update, predict, update), used only in the proof. -/
-private noncomputable def Recursive (F Q H0 H1 R0 R1 : ℝ) (b0 : ℝ × ℝ)
-    (y0 y1 : ℝ) : ℝ × ℝ :=
-  Update H1 R1 (Predict F Q (Update H0 R0 b0 y0)) y1
-
 /-- The predict step at `n = Fin 1`: the mean becomes `F * m`. -/
 theorem predict_mean_fin_one (F Q : ℝ) (b : Belief (Fin 1)) :
     (predict !![F] !![Q] b).mean 0 = F * b.mean 0 := by
@@ -178,10 +164,7 @@ lemma innov_pos (H R P : ℝ) (hP : 0 ≤ P) (hR : 0 < R) :
 lemma update_var_eq (H R P : ℝ) (hS : H ^ 2 * P + R ≠ 0) :
     (1 - (P * H / (H ^ 2 * P + R)) * H) * P
       = R * P / (H ^ 2 * P + R) := by
-  have hS2 : P * H ^ 2 + R ≠ 0 := by
-    have h : P * H ^ 2 + R = H ^ 2 * P + R := by ring
-    rwa [h]
-  field_simp
+  field_simp [show P * H ^ 2 + R ≠ 0 by rwa [mul_comm]]
   ring
 
 /-- Joint observation covariance determinant is positive: the `P0^2`
@@ -190,73 +173,9 @@ lemma det_pos (F H0 H1 R0 R1 Q P0 : ℝ) (hP0 : 0 ≤ P0) (hQ : 0 ≤ Q)
     (hR0 : 0 < R0) (hR1 : 0 < R1) :
     0 < (H0 ^ 2 * P0 + R0) * (H1 ^ 2 * (F ^ 2 * P0 + Q) + R1)
       - H0 * H1 * F * P0 * (H0 * H1 * F * P0) := by
-  have heq : (H0 ^ 2 * P0 + R0) * (H1 ^ 2 * (F ^ 2 * P0 + Q) + R1)
-        - H0 * H1 * F * P0 * (H0 * H1 * F * P0)
-      = R0 * R1 + (R0 * (H1 ^ 2 * (F ^ 2 * P0 + Q))
-        + R1 * (H0 ^ 2 * P0) + (H0 * H1) ^ 2 * P0 * Q) := by
-    ring
-  rw [heq]
-  have h1 : 0 < R0 * R1 := mul_pos hR0 hR1
-  have h2 : 0 ≤ R0 * (H1 ^ 2 * (F ^ 2 * P0 + Q)) := by positivity
-  have h3 : 0 ≤ R1 * (H0 ^ 2 * P0) := by positivity
-  have h4 : 0 ≤ (H0 * H1) ^ 2 * P0 * Q := by positivity
+  have h : 0 < R0 * R1 + (R0 * (H1 ^ 2 * (F ^ 2 * P0 + Q)) + R1 * (H0 ^ 2 * P0) +
+      (H0 * H1) ^ 2 * P0 * Q) := by positivity
   linarith
-
-/-- The scalar form of `recursive_eq_batch`, on `(mean, variance)` pairs. -/
-private theorem recursive_eq_batch_scalar (F Q H0 H1 R0 R1 : ℝ) (b0 : ℝ × ℝ)
-    (y0 y1 : ℝ) (hP0 : 0 ≤ b0.2) (hQ : 0 ≤ Q)
-    (hR0 : 0 < R0) (hR1 : 0 < R1) :
-    Recursive F Q H0 H1 R0 R1 b0 y0 y1 =
-      (BatchMean F H0 H1 R0 R1 Q b0.2 b0.1 ![y0, y1],
-        BatchVar F H0 H1 R0 R1 Q b0.2) := by
-  have hS0 : 0 < H0 ^ 2 * b0.2 + R0 :=
-    innov_pos H0 R0 b0.2 hP0 hR0
-  have hP0c : 0 ≤ R0 * b0.2 / (H0 ^ 2 * b0.2 + R0) :=
-    div_nonneg (mul_nonneg hR0.le hP0) hS0.le
-  have hP1c : 0 ≤ F ^ 2 * (R0 * b0.2 / (H0 ^ 2 * b0.2 + R0)) + Q :=
-    add_nonneg (mul_nonneg (sq_nonneg F) hP0c) hQ
-  have hS1c : 0 < H1 ^ 2 * (F ^ 2 * (R0 * b0.2 / (H0 ^ 2 * b0.2 + R0)) + Q)
-      + R1 :=
-    innov_pos H1 R1 _ hP1c hR1
-  have hD : 0 < (H0 ^ 2 * b0.2 + R0) * (H1 ^ 2 * (F ^ 2 * b0.2 + Q) + R1)
-      - H0 * H1 * F * b0.2 * (H0 * H1 * F * b0.2) :=
-    det_pos F H0 H1 R0 R1 Q b0.2 hP0 hQ hR0 hR1
-  have hS0ne := ne_of_gt hS0
-  have hDne := ne_of_gt hD
-  have hS0ne2 : b0.2 * H0 ^ 2 + R0 ≠ 0 := by
-    have h : b0.2 * H0 ^ 2 + R0 = H0 ^ 2 * b0.2 + R0 := by ring
-    rwa [h]
-  have hS1eq : H1 ^ 2 * (F ^ 2 * (R0 * b0.2 / (H0 ^ 2 * b0.2 + R0)) + Q) + R1
-      = (H1 ^ 2 * (F ^ 2 * R0 * b0.2 + Q * (H0 ^ 2 * b0.2 + R0))
-        + R1 * (H0 ^ 2 * b0.2 + R0)) / (H0 ^ 2 * b0.2 + R0) := by
-    field_simp
-  have hS1num : 0 < H1 ^ 2 * (F ^ 2 * R0 * b0.2 + Q * (H0 ^ 2 * b0.2 + R0))
-      + R1 * (H0 ^ 2 * b0.2 + R0) := by
-    have hpos : 0 < (H1 ^ 2 * (F ^ 2 * R0 * b0.2 + Q * (H0 ^ 2 * b0.2 + R0))
-        + R1 * (H0 ^ 2 * b0.2 + R0)) / (H0 ^ 2 * b0.2 + R0) := by
-      rwa [← hS1eq]
-    have hmul := mul_pos hpos hS0
-    rwa [div_mul_cancel₀ _ hS0ne] at hmul
-  have hS1numne := ne_of_gt hS1num
-  simp only [Recursive, Predict, Update, BatchMean, BatchVar,
-    BatchMeanX, BatchVarX, BatchMeanY, BatchCovY, BatchCovXY,
-    Matrix.inv_def, Matrix.adjugate_fin_two, Matrix.det_fin_two,
-    Ring.inverse_eq_inv, Matrix.of_apply, Matrix.cons_val_zero,
-    Matrix.cons_val_one, Matrix.smul_apply, Matrix.mulVec, dotProduct,
-    Fin.sum_univ_two, smul_eq_mul, Pi.sub_apply, Prod.mk.injEq]
-  rw [update_var_eq H0 R0 b0.2 hS0ne, hS1eq]
-  set S0 : ℝ := H0 ^ 2 * b0.2 + R0 with hS0def
-  set N1 : ℝ := H1 ^ 2 * (F ^ 2 * R0 * b0.2 + Q * S0) + R1 * S0 with hN1def
-  set DD : ℝ := S0 * (H1 ^ 2 * (F ^ 2 * b0.2 + Q) + R1)
-    - H0 * H1 * F * b0.2 * (H0 * H1 * F * b0.2) with hDDdef
-  clear hS0ne2
-  constructor
-  · field_simp
-    simp only [hS0def, hN1def, hDDdef]
-    ring
-  · field_simp
-    simp only [hS0def, hN1def, hDDdef]
-    ring
 
 /-- Two-observation specialization of sequential Kalman conditioning
 (scalar case, general parameters): the belief computed by the existing filter
@@ -274,11 +193,24 @@ theorem recursive_eq_batch (F Q H0 H1 R0 R1 : ℝ) (b0 : Belief (Fin 1))
         BatchMean F H0 H1 R0 R1 Q (b0.cov 0 0) (b0.mean 0) ![y0 0, y1 0] ∧
       (step !![F] !![Q] !![H1] !![R1] y1 (update !![H0] !![R0] y0 b0)).cov 0 0 =
         BatchVar F H0 H1 R0 R1 Q (b0.cov 0 0) := by
-  have h := recursive_eq_batch_scalar F Q H0 H1 R0 R1 (b0.mean 0, b0.cov 0 0) (y0 0) (y1 0)
-    hP0 hQ hR0 hR1
-  simp only [Recursive, Predict, Update, Prod.mk.injEq] at h
+  have hS := (innov_pos H0 R0 _ hP0 hR0).ne'
+  have hD := (det_pos F H0 H1 R0 R1 Q _ hP0 hQ hR0 hR1).ne'
   simp only [step, update_mean_fin_one, update_cov_fin_one, predict_mean_fin_one,
-    predict_cov_fin_one]
-  exact h
+    predict_cov_fin_one, update_var_eq H0 R0 _ hS, BatchMean, BatchVar, BatchMeanX, BatchVarX,
+    BatchMeanY, BatchCovY, BatchCovXY, Matrix.inv_def, Matrix.adjugate_fin_two,
+    Matrix.det_fin_two, Ring.inverse_eq_inv, Matrix.of_apply, Matrix.cons_val_zero,
+    Matrix.cons_val_one, Matrix.smul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+    smul_eq_mul, Pi.sub_apply]
+  -- The second innovation variance is the joint determinant divided by the first.
+  have hS1 : H1 ^ 2 * (F ^ 2 * (R0 * b0.cov 0 0 / (H0 ^ 2 * b0.cov 0 0 + R0)) + Q) + R1 =
+      ((H0 ^ 2 * b0.cov 0 0 + R0) * (H1 ^ 2 * (F ^ 2 * b0.cov 0 0 + Q) + R1) -
+        H0 * H1 * F * b0.cov 0 0 * (H0 * H1 * F * b0.cov 0 0)) / (H0 ^ 2 * b0.cov 0 0 + R0) := by
+    rw [eq_div_iff hS]
+    field_simp
+    ring
+  rw [hS1]
+  generalize hDe : (H0 ^ 2 * b0.cov 0 0 + R0) * _ - _ = D at hD ⊢
+  generalize hSe : H0 ^ 2 * b0.cov 0 0 + R0 = S at hS hDe ⊢
+  constructor <;> field_simp <;> subst hDe hSe <;> ring
 
 end Cslib.MachineLearning.Sequence.KalmanHistory

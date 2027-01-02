@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.Ecology.BdDbMoran
 public import Domains.Biology.Ecology.BirthDeathMoran
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import MathlibExt.LinearAlgebra.Matrix.FullRankLinearSystem
 import MathlibExt.Probability.MarkovChain.AbsorptionComparison
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability

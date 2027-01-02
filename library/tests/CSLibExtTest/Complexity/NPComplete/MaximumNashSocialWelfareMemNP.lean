@@ -14,12 +14,7 @@ import all CSLibExt.Complexity.NPComplete.MaximumNashSocialWelfareMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumNashSocialWelfare
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
-
 example : maximumNashSocialWelfareDec ∈ Cslib.Complexity.NP := maximumNashSocialWelfare_mem_NP
-
-private def checkAllocation (i : MaximumNashSocialWelfareInstance) (b : List ℕ) : Bool :=
-  verify (bitEncode i, bitEncode b)
 
 -- The first agent receives both outside goods. The product is (1 + 2) * 4.
 example : checkAllocation (3, [[1, 8, 2], [7, 4, 5]], 12) [0, 1, 0] = true := by decide +kernel
@@ -34,6 +29,6 @@ example : checkAllocation (1, [[1]], 0) [1] = false := by decide +kernel
 example : checkAllocation (1, [[1]], 0) [] = false := by decide +kernel
 example : checkAllocation (1, [[]], 0) [0] = false := by decide +kernel
 example : checkAllocation (0, [], 0) [] = false := by decide +kernel
-example : verify ([true], []) = false := by decide +kernel
+example : maximumNashSocialWelfareDec [true] = false := by decide +kernel
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumNashSocialWelfare

@@ -67,7 +67,7 @@ public def cm131TraceCheck (p t j : ℕ) : Prop := ∃ (_ : Fact p.Prime),
   ∃ (_ : E.IsElliptic), E.j=j ∧ (E.toAffine.frobeniusTrace=t ∨ E.toAffine.frobeniusTrace= -(t:ℤ))
 
 private abbrev pair (k : Type*) := Option (k × k)
-private def encoded {k : Type*} [Field k] [DecidableEq k] {E : WeierstrassCurve k} :
+private def encoded {k : Type*} [Field k] {E : WeierstrassCurve k} :
     E.toAffine.Point → pair k
   | .zero => none
   | .some x y _ => some (x,y)
@@ -154,6 +154,29 @@ private lemma verifyLadder {p j : ℕ} [Fact p.Prime] (P : (cm131Model p j).toAf
 private lemma zeroCode {p : ℕ} [Fact p.Prime] {E : WeierstrassCurve (ZMod p)}
     (P : E.toAffine.Point) :
     encoded P=none ↔ P=0 := by cases P <;> simp [encoded,← Point.zero_def]
+
+/-- Over a prime field, a point has order `n` if its `n`-multiple encodes as `none`
+and its `n / q`-multiple encodes as a coordinate pair for each prime divisor `q` of `n`. -/
+private lemma orderOfEncoded {p n : ℕ} [hp : Fact p.Prime] {E : WeierstrassCurve (ZMod p)}
+    {P : E.toAffine.Point} (h : encoded (n • P) = none)
+    (hd : ∀ q : ℕ, q.Prime → q ∣ n → ∃ xy, encoded ((n / q) • P) = some xy) :
+    addOrderOf P = n := by
+  apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h)
+  intro q prime div e
+  obtain ⟨xy, hxy⟩ := hd q prime div
+  exact Option.some_ne_none xy (hxy.symm.trans ((zeroCode _).mpr e))
+
+/-- For prime `p`, the elliptic model at `j` passes the trace check if `c₄³ = Δ * j`,
+it has `N` points and `p + 1 - N` is `t` or `-t`. -/
+private lemma traceCheckOfCard {p t j N : ℕ} [hp : Fact p.Prime]
+    [hE : (cm131Model p j).IsElliptic] (card : Nat.card (cm131Model p j).toAffine.Point = N)
+    (hj : (cm131Model p j).c₄ ^ 3 = (cm131Model p j).Δ * j)
+    (ht : (p : ℤ) + 1 - N = t ∨ (p : ℤ) + 1 - N = -(t : ℤ)) :
+    cm131TraceCheck p t j := by
+  refine ⟨hp, hE, ?_, ?_⟩
+  · rw [WeierstrassCurve.j_eq, hj, inv_mul_cancel_left₀ (cm131Model p j).isUnit_Δ.ne_zero]
+  · rwa [frobeniusTrace_eq, Nat.card_zmod, card]
+
 private instance classQuinticPrime53 : Fact (Nat.Prime 53) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -182,7 +205,7 @@ private lemma trace53_4 : cm131TraceCheck 53 9 4 := by
       ⟨false,32,(some (3,24))⟩, ⟨true,44,(some (22,41))⟩,
       ⟨true,5,(some (34,5))⟩, ⟨false,40,(some (27,10))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=63 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h63)
+    apply orderOfEncoded h63
     intro q prime div
     have f : q ∣ 3*3*7 := div
     simp only [prime.dvd_mul] at f
@@ -192,15 +215,10 @@ private lemma trace53_4 : cm131TraceCheck 53 9 4 := by
       clear h63 h9 h21
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h9.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h21⟩
+    · exact ⟨_, h9⟩
   have card := cardByOrder E U 63 63 14 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime53,classCurve53_4,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 53) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -228,7 +246,7 @@ private lemma trace53_38 : cm131TraceCheck 53 9 38 := by
       ⟨false,33,(some (50,16))⟩, ⟨true,1,(some (7,27))⟩,
       ⟨true,46,(some (35,10))⟩, ⟨false,38,(some (26,14))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=63 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h63)
+    apply orderOfEncoded h63
     intro q prime div
     have f : q ∣ 3*3*7 := div
     simp only [prime.dvd_mul] at f
@@ -238,15 +256,10 @@ private lemma trace53_38 : cm131TraceCheck 53 9 38 := by
       clear h63 h9 h21
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h9.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h21⟩
+    · exact ⟨_, h9⟩
   have card := cardByOrder E U 63 63 14 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime53,classCurve53_38,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 53) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -274,7 +287,7 @@ private lemma trace53_26 : cm131TraceCheck 53 9 26 := by
       ⟨false,5,(some (28,27))⟩, ⟨true,11,(some (12,43))⟩,
       ⟨true,8,(some (40,51))⟩, ⟨false,34,(some (2,22))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=63 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h63)
+    apply orderOfEncoded h63
     intro q prime div
     have f : q ∣ 3*3*7 := div
     simp only [prime.dvd_mul] at f
@@ -284,15 +297,10 @@ private lemma trace53_26 : cm131TraceCheck 53 9 26 := by
       clear h63 h9 h21
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h9.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h21⟩
+    · exact ⟨_, h9⟩
   have card := cardByOrder E U 63 63 14 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime53,classCurve53_26,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 53) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -319,7 +327,7 @@ private lemma trace53_15 : cm131TraceCheck 53 9 15 := by
       ⟨true,31,(some (4,9))⟩, ⟨false,8,(some (52,31))⟩,
       ⟨true,50,(some (11,5))⟩, ⟨false,41,(some (19,38))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=45 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h45)
+    apply orderOfEncoded h45
     intro q prime div
     have f : q ∣ 3*3*5 := div
     simp only [prime.dvd_mul] at f
@@ -329,15 +337,10 @@ private lemma trace53_15 : cm131TraceCheck 53 9 15 := by
       clear h45 h9 h15
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h9.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h15⟩
+    · exact ⟨_, h9⟩
   have card := cardByOrder E U 45 45 14 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime53,classCurve53_15,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 53) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -365,7 +368,7 @@ private lemma trace53_48 : cm131TraceCheck 53 9 48 := by
       ⟨false,44,(some (30,23))⟩, ⟨true,4,(some (9,8))⟩,
       ⟨true,7,(some (31,50))⟩, ⟨false,49,(some (34,15))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=63 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h63)
+    apply orderOfEncoded h63
     intro q prime div
     have f : q ∣ 3*3*7 := div
     simp only [prime.dvd_mul] at f
@@ -375,15 +378,10 @@ private lemma trace53_48 : cm131TraceCheck 53 9 48 := by
       clear h63 h9 h21
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h9.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h21⟩
+    · exact ⟨_, h9⟩
   have card := cardByOrder E U 63 63 14 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime53,classCurve53_48,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 53) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 private instance classQuinticPrime89 : Fact (Nat.Prime 89) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -413,7 +411,7 @@ private lemma trace89_12 : cm131TraceCheck 89 15 12 := by
       ⟨true,49,(some (71,55))⟩, ⟨true,51,(some (56,87))⟩,
       ⟨true,4,(some (82,76))⟩, ⟨false,80,(some (83,22))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=75 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h75)
+    apply orderOfEncoded h75
     intro q prime div
     have f : q ∣ 3*5*5 := div
     simp only [prime.dvd_mul] at f
@@ -423,15 +421,10 @@ private lemma trace89_12 : cm131TraceCheck 89 15 12 := by
       clear h75 h15 h25
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h25.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h25⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 75 75 18 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime89,classCurve89_12,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 89) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -460,7 +453,7 @@ private lemma trace89_16 : cm131TraceCheck 89 15 16 := by
       ⟨true,58,(some (72,42))⟩, ⟨true,70,(some (39,43))⟩,
       ⟨true,12,(some (66,78))⟩, ⟨false,37,(some (56,25))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=75 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h75)
+    apply orderOfEncoded h75
     intro q prime div
     have f : q ∣ 3*5*5 := div
     simp only [prime.dvd_mul] at f
@@ -470,15 +463,10 @@ private lemma trace89_16 : cm131TraceCheck 89 15 16 := by
       clear h75 h15 h25
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h25.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h25⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 75 75 18 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime89,classCurve89_16,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 89) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -513,7 +501,7 @@ private lemma trace89_19 : cm131TraceCheck 89 15 19 := by
       ⟨false,82,(some (11,86))⟩, ⟨true,80,(some (59,79))⟩,
       ⟨false,40,(some (27,44))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=105 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h105)
+    apply orderOfEncoded h105
     intro q prime div
     have f : q ∣ 3*5*7 := div
     simp only [prime.dvd_mul] at f
@@ -524,16 +512,11 @@ private lemma trace89_19 : cm131TraceCheck 89 15 19 := by
       clear h105 h15 h21 h35
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h35.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h35⟩
+    · exact ⟨_, h21⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 105 105 18 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime89,classCurve89_19,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 89) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -562,7 +545,7 @@ private lemma trace89_33 : cm131TraceCheck 89 15 33 := by
       ⟨true,85,(some (77,19))⟩, ⟨true,78,(some (56,17))⟩,
       ⟨true,58,(some (48,2))⟩, ⟨false,39,(some (43,15))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=75 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h75)
+    apply orderOfEncoded h75
     intro q prime div
     have f : q ∣ 3*5*5 := div
     simp only [prime.dvd_mul] at f
@@ -572,15 +555,10 @@ private lemma trace89_33 : cm131TraceCheck 89 15 33 := by
       clear h75 h15 h25
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h25.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h25⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 75 75 18 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime89,classCurve89_33,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 89) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -609,7 +587,7 @@ private lemma trace89_32 : cm131TraceCheck 89 15 32 := by
       ⟨true,43,(some (72,50))⟩, ⟨true,82,(some (83,27))⟩,
       ⟨true,1,(some (13,43))⟩, ⟨false,66,(some (70,22))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=75 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h75)
+    apply orderOfEncoded h75
     intro q prime div
     have f : q ∣ 3*5*5 := div
     simp only [prime.dvd_mul] at f
@@ -619,15 +597,10 @@ private lemma trace89_32 : cm131TraceCheck 89 15 32 := by
       clear h75 h15 h25
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h25.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h25⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 75 75 18 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime89,classCurve89_32,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 89) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 private instance classQuinticPrime683 : Fact (Nat.Prime 683) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -660,7 +633,7 @@ private lemma trace683_229 : cm131TraceCheck 683 51 229 := by
       ⟨true,479,(some (478,198))⟩, ⟨true,249,(some (258,625))⟩,
       ⟨false,670,(some (593,315))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=245 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h245)
+    apply orderOfEncoded h245
     intro q prime div
     have f : q ∣ 5*7*7 := div
     simp only [prime.dvd_mul] at f
@@ -670,15 +643,10 @@ private lemma trace683_229 : cm131TraceCheck 683 51 229 := by
       clear h245 h35 h49
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h49.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h35.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h49⟩
+    · exact ⟨_, h35⟩
   have card := cardByOrder E U 245 735 52 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime683,classCurve683_229,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 683) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -708,7 +676,7 @@ private lemma trace683_449 : cm131TraceCheck 683 51 449 := by
       ⟨true,89,(some (492,433))⟩, ⟨true,204,(some (335,177))⟩,
       ⟨false,331,(some (629,178))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=147 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h147)
+    apply orderOfEncoded h147
     intro q prime div
     have f : q ∣ 3*7*7 := div
     simp only [prime.dvd_mul] at f
@@ -718,15 +686,10 @@ private lemma trace683_449 : cm131TraceCheck 683 51 449 := by
       clear h147 h21 h49
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h49.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h49⟩
+    · exact ⟨_, h21⟩
   have card := cardByOrder E U 147 735 52 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime683,classCurve683_449,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 683) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -748,7 +711,7 @@ private lemma trace683_233 : cm131TraceCheck 683 51 233 := by
   have h1 : encoded (1 • U) = (some (1,504)) :=
     verifyLadder U 233 1 1 504 _ [] rfl rfl (by decide +kernel)
   have o : addOrderOf U=211 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h211)
+    apply orderOfEncoded h211
     intro q prime div
     have f : q ∣ 211 := div
     have e211 (h : q∣211) : q=211 := (Nat.prime_dvd_prime_iff_eq prime (by norm_num)).mp h
@@ -756,14 +719,9 @@ private lemma trace683_233 : cm131TraceCheck 683 51 233 := by
       clear h211 h1
       tauto
     rcases hs with rfl
-    · change 1 • U ≠ 0; intro z; have h := (zeroCode _).mpr z; rw [one_nsmul U] at h; contradiction
+    · exact ⟨_, h1⟩
   have card := cardByOrder E U 211 633 52 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime683,classCurve683_233,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 683) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -795,7 +753,7 @@ private lemma trace683_610 : cm131TraceCheck 683 51 610 := by
       ⟨false,2,(some (613,482))⟩, ⟨true,389,(some (518,274))⟩,
       ⟨false,309,(some (25,437))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=633 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h633)
+    apply orderOfEncoded h633
     intro q prime div
     have f : q ∣ 3*211 := div
     simp only [prime.dvd_mul] at f
@@ -805,15 +763,10 @@ private lemma trace683_610 : cm131TraceCheck 683 51 610 := by
       clear h633 h3 h211
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h211.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h3.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h211⟩
+    · exact ⟨_, h3⟩
   have card := cardByOrder E U 633 633 52 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime683,classCurve683_610,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 683) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -845,7 +798,7 @@ private lemma trace683_661 : cm131TraceCheck 683 51 661 := by
       ⟨false,563,(some (65,434))⟩, ⟨true,441,(some (379,424))⟩,
       ⟨false,252,(some (289,400))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=633 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h633)
+    apply orderOfEncoded h633
     intro q prime div
     have f : q ∣ 3*211 := div
     simp only [prime.dvd_mul] at f
@@ -855,15 +808,10 @@ private lemma trace683_661 : cm131TraceCheck 683 51 661 := by
       clear h633 h3 h211
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h211.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h3.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h211⟩
+    · exact ⟨_, h3⟩
   have card := cardByOrder E U 633 633 52 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime683,classCurve683_661,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 683) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 private instance classQuinticPrime1223 : Fact (Nat.Prime 1223) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -887,7 +835,7 @@ private lemma trace1223_206 : cm131TraceCheck 1223 69 206 := by
   have h1 : encoded (1 • U) = (some (0,1212)) :=
     verifyLadder U 206 1 0 1212 _ [] rfl rfl (by decide +kernel)
   have o : addOrderOf U=431 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h431)
+    apply orderOfEncoded h431
     intro q prime div
     have f : q ∣ 431 := div
     have e431 (h : q∣431) : q=431 := (Nat.prime_dvd_prime_iff_eq prime (by norm_num)).mp h
@@ -895,14 +843,9 @@ private lemma trace1223_206 : cm131TraceCheck 1223 69 206 := by
       clear h431 h1
       tauto
     rcases hs with rfl
-    · change 1 • U ≠ 0; intro z; have h := (zeroCode _).mpr z; rw [one_nsmul U] at h; contradiction
+    · exact ⟨_, h1⟩
   have card := cardByOrder E U 431 1293 69 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1223,classCurve1223_206,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1223) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -952,7 +895,7 @@ private lemma trace1223_868 : cm131TraceCheck 1223 69 868 := by
       ⟨true,1155,(some (1094,16))⟩, ⟨true,1029,(some (1204,533))⟩,
       ⟨true,522,(some (1016,986))⟩, ⟨false,136,(some (357,582))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1155 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1155)
+    apply orderOfEncoded h1155
     intro q prime div
     have f : q ∣ 3*5*7*11 := div
     simp only [prime.dvd_mul] at f
@@ -964,17 +907,12 @@ private lemma trace1223_868 : cm131TraceCheck 1223 69 868 := by
       clear h1155 h105 h165 h231 h385
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h385.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h231.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h165.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h105.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h385⟩
+    · exact ⟨_, h231⟩
+    · exact ⟨_, h165⟩
+    · exact ⟨_, h105⟩
   have card := cardByOrder E U 1155 1155 69 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1223,classCurve1223_868,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1223) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1007,7 +945,7 @@ private lemma trace1223_295 : cm131TraceCheck 1223 69 295 := by
       ⟨true,155,(some (532,1220))⟩, ⟨false,606,(some (1024,263))⟩,
       ⟨true,256,(some (1115,901))⟩, ⟨false,894,(some (722,663))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1293 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1293)
+    apply orderOfEncoded h1293
     intro q prime div
     have f : q ∣ 3*431 := div
     simp only [prime.dvd_mul] at f
@@ -1017,15 +955,10 @@ private lemma trace1223_295 : cm131TraceCheck 1223 69 295 := by
       clear h1293 h3 h431
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h431.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h3.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h431⟩
+    · exact ⟨_, h3⟩
   have card := cardByOrder E U 1293 1293 69 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1223,classCurve1223_295,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1223) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1048,7 +981,7 @@ private lemma trace1223_1190 : cm131TraceCheck 1223 69 1190 := by
   have h1 : encoded (1 • U) = (some (1,938)) :=
     verifyLadder U 1190 1 1 938 _ [] rfl rfl (by decide +kernel)
   have o : addOrderOf U=431 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h431)
+    apply orderOfEncoded h431
     intro q prime div
     have f : q ∣ 431 := div
     have e431 (h : q∣431) : q=431 := (Nat.prime_dvd_prime_iff_eq prime (by norm_num)).mp h
@@ -1056,14 +989,9 @@ private lemma trace1223_1190 : cm131TraceCheck 1223 69 1190 := by
       clear h431 h1
       tauto
     rcases hs with rfl
-    · change 1 • U ≠ 0; intro z; have h := (zeroCode _).mpr z; rw [one_nsmul U] at h; contradiction
+    · exact ⟨_, h1⟩
   have card := cardByOrder E U 431 1293 69 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1223,classCurve1223_1190,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1223) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1096,7 +1024,7 @@ private lemma trace1223_998 : cm131TraceCheck 1223 69 998 := by
       ⟨true,256,(some (232,108))⟩, ⟨false,337,(some (819,199))⟩,
       ⟨true,1080,(some (466,688))⟩, ⟨false,279,(some (324,1017))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1293 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1293)
+    apply orderOfEncoded h1293
     intro q prime div
     have f : q ∣ 3*431 := div
     simp only [prime.dvd_mul] at f
@@ -1106,15 +1034,10 @@ private lemma trace1223_998 : cm131TraceCheck 1223 69 998 := by
       clear h1293 h3 h431
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h431.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h3.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h431⟩
+    · exact ⟨_, h3⟩
   have card := cardByOrder E U 1293 1293 69 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1223,classCurve1223_998,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1223) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 private instance classQuinticPrime1439 : Fact (Nat.Prime 1439) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -1147,7 +1070,7 @@ private lemma trace1439_384 : cm131TraceCheck 1439 75 384 := by
       ⟨true,1370,(some (440,1087))⟩, ⟨true,377,(some (227,69))⟩,
       ⟨false,434,(some (1059,32))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=505 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h505)
+    apply orderOfEncoded h505
     intro q prime div
     have f : q ∣ 5*101 := div
     simp only [prime.dvd_mul] at f
@@ -1157,15 +1080,10 @@ private lemma trace1439_384 : cm131TraceCheck 1439 75 384 := by
       clear h505 h5 h101
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h101.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h5.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h101⟩
+    · exact ⟨_, h5⟩
   have card := cardByOrder E U 505 1515 75 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1439,classCurve1439_384,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1439) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1217,7 +1135,7 @@ private lemma trace1439_738 : cm131TraceCheck 1439 75 738 := by
       ⟨false,466,(some (472,342))⟩, ⟨true,420,(some (1337,425))⟩,
       ⟨false,178,(some (123,1256))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1365 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1365)
+    apply orderOfEncoded h1365
     intro q prime div
     have f : q ∣ 3*5*7*13 := div
     simp only [prime.dvd_mul] at f
@@ -1229,17 +1147,12 @@ private lemma trace1439_738 : cm131TraceCheck 1439 75 738 := by
       clear h1365 h105 h195 h273 h455
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h455.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h273.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h195.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h105.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h455⟩
+    · exact ⟨_, h273⟩
+    · exact ⟨_, h195⟩
+    · exact ⟨_, h105⟩
   have card := cardByOrder E U 1365 1365 75 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1439,classCurve1439_738,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1439) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1291,7 +1204,7 @@ private lemma trace1439_481 : cm131TraceCheck 1439 75 481 := by
       ⟨false,972,(some (242,1437))⟩, ⟨true,878,(some (535,329))⟩,
       ⟨false,174,(some (961,375))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1365 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1365)
+    apply orderOfEncoded h1365
     intro q prime div
     have f : q ∣ 3*5*7*13 := div
     simp only [prime.dvd_mul] at f
@@ -1303,17 +1216,12 @@ private lemma trace1439_481 : cm131TraceCheck 1439 75 481 := by
       clear h1365 h105 h195 h273 h455
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h455.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h273.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h195.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h105.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h455⟩
+    · exact ⟨_, h273⟩
+    · exact ⟨_, h195⟩
+    · exact ⟨_, h105⟩
   have card := cardByOrder E U 1365 1365 75 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1439,classCurve1439_481,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1439) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1353,7 +1261,7 @@ private lemma trace1439_402 : cm131TraceCheck 1439 75 402 := by
       ⟨true,1337,(some (247,1180))⟩, ⟨false,305,(some (680,582))⟩,
       ⟨true,281,(some (1334,1275))⟩, ⟨false,1197,(some (1107,1351))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=455 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h455)
+    apply orderOfEncoded h455
     intro q prime div
     have f : q ∣ 5*7*13 := div
     simp only [prime.dvd_mul] at f
@@ -1364,16 +1272,11 @@ private lemma trace1439_402 : cm131TraceCheck 1439 75 402 := by
       clear h455 h35 h65 h91
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h91.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h65.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h35.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h91⟩
+    · exact ⟨_, h65⟩
+    · exact ⟨_, h35⟩
   have card := cardByOrder E U 455 1365 75 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1439,classCurve1439_402,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1439) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1413,7 +1316,7 @@ private lemma trace1439_1429 : cm131TraceCheck 1439 75 1429 := by
       ⟨true,745,(some (1143,12))⟩, ⟨false,851,(some (679,566))⟩,
       ⟨true,1144,(some (766,636))⟩, ⟨false,1132,(some (1386,1195))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=455 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h455)
+    apply orderOfEncoded h455
     intro q prime div
     have f : q ∣ 5*7*13 := div
     simp only [prime.dvd_mul] at f
@@ -1424,16 +1327,11 @@ private lemma trace1439_1429 : cm131TraceCheck 1439 75 1429 := by
       clear h455 h35 h65 h91
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h91.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h65.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h35.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h91⟩
+    · exact ⟨_, h65⟩
+    · exact ⟨_, h35⟩
   have card := cardByOrder E U 455 1365 75 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime1439,classCurve1439_1429,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 1439) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 private instance classQuinticPrime2789 : Fact (Nat.Prime 2789) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -1481,7 +1379,7 @@ private lemma trace2789_524 : cm131TraceCheck 2789 105 524 := by
       ⟨false,413,(some (688,1479))⟩, ⟨true,673,(some (2524,1209))⟩,
       ⟨false,2226,(some (2076,366))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=2685 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h2685)
+    apply orderOfEncoded h2685
     intro q prime div
     have f : q ∣ 3*5*179 := div
     simp only [prime.dvd_mul] at f
@@ -1492,16 +1390,11 @@ private lemma trace2789_524 : cm131TraceCheck 2789 105 524 := by
       clear h2685 h15 h537 h895
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h895.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h537.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h895⟩
+    · exact ⟨_, h537⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 2685 2685 105 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime2789,classCurve2789_524,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 2789) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1546,7 +1439,7 @@ private lemma trace2789_737 : cm131TraceCheck 2789 105 737 := by
       ⟨false,1234,(some (717,1229))⟩, ⟨true,155,(some (279,2514))⟩,
       ⟨true,2772,(some (2520,2115))⟩, ⟨false,2004,(some (124,2389))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=2895 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h2895)
+    apply orderOfEncoded h2895
     intro q prime div
     have f : q ∣ 3*5*193 := div
     simp only [prime.dvd_mul] at f
@@ -1557,16 +1450,11 @@ private lemma trace2789_737 : cm131TraceCheck 2789 105 737 := by
       clear h2895 h15 h579 h965
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h965.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h579.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h965⟩
+    · exact ⟨_, h579⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 2895 2895 105 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime2789,classCurve2789_737,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 2789) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1601,7 +1489,7 @@ private lemma trace2789_2353 : cm131TraceCheck 2789 105 2353 := by
       ⟨false,743,(some (2612,1636))⟩, ⟨true,1558,(some (1288,85))⟩,
       ⟨false,2265,(some (2754,1124))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=895 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h895)
+    apply orderOfEncoded h895
     intro q prime div
     have f : q ∣ 5*179 := div
     simp only [prime.dvd_mul] at f
@@ -1611,15 +1499,10 @@ private lemma trace2789_2353 : cm131TraceCheck 2789 105 2353 := by
       clear h895 h5 h179
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h179.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h5.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h179⟩
+    · exact ⟨_, h5⟩
   have card := cardByOrder E U 895 2685 105 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime2789,classCurve2789_2353,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 2789) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1666,7 +1549,7 @@ private lemma trace2789_2257 : cm131TraceCheck 2789 105 2257 := by
       ⟨false,2296,(some (2560,1439))⟩, ⟨true,4,(some (474,1327))⟩,
       ⟨false,1683,(some (1178,1955))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=2685 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h2685)
+    apply orderOfEncoded h2685
     intro q prime div
     have f : q ∣ 3*5*179 := div
     simp only [prime.dvd_mul] at f
@@ -1677,16 +1560,11 @@ private lemma trace2789_2257 : cm131TraceCheck 2789 105 2257 := by
       clear h2685 h15 h537 h895
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h895.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h537.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h15.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h895⟩
+    · exact ⟨_, h537⟩
+    · exact ⟨_, h15⟩
   have card := cardByOrder E U 2685 2685 105 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime2789,classCurve2789_2257,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 2789) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1718,7 +1596,7 @@ private lemma trace2789_1698 : cm131TraceCheck 2789 105 1698 := by
       ⟨true,1330,(some (1920,1738))⟩, ⟨true,1133,(some (2487,110))⟩,
       ⟨false,1569,(some (2165,299))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=965 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h965)
+    apply orderOfEncoded h965
     intro q prime div
     have f : q ∣ 5*193 := div
     simp only [prime.dvd_mul] at f
@@ -1728,15 +1606,10 @@ private lemma trace2789_1698 : cm131TraceCheck 2789 105 1698 := by
       clear h965 h5 h193
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h193.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h5.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h193⟩
+    · exact ⟨_, h5⟩
   have card := cardByOrder E U 965 2895 105 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime2789,classCurve2789_1698,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 2789) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 private instance classQuinticPrime5003 : Fact (Nat.Prime 5003) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -1781,7 +1654,7 @@ private lemma trace5003_445 : cm131TraceCheck 5003 141 445 := by
       ⟨false,765,(some (3444,782))⟩, ⟨true,2955,(some (4908,693))⟩,
       ⟨true,4569,(some (3435,409))⟩, ⟨false,2965,(some (2520,940))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=735 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h735)
+    apply orderOfEncoded h735
     intro q prime div
     have f : q ∣ 3*5*7*7 := div
     simp only [prime.dvd_mul] at f
@@ -1792,16 +1665,11 @@ private lemma trace5003_445 : cm131TraceCheck 5003 141 445 := by
       clear h735 h105 h147 h245
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h245.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h147.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h105.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h245⟩
+    · exact ⟨_, h147⟩
+    · exact ⟨_, h105⟩
   have card := cardByOrder E U 735 5145 141 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime5003,classCurve5003_445,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 5003) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1840,7 +1708,7 @@ private lemma trace5003_506 : cm131TraceCheck 5003 141 506 := by
       ⟨false,3994,(some (2214,1233))⟩, ⟨true,410,(some (3576,683))⟩,
       ⟨false,4634,(some (2504,3989))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1715 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1715)
+    apply orderOfEncoded h1715
     intro q prime div
     have f : q ∣ 5*7*7*7 := div
     simp only [prime.dvd_mul] at f
@@ -1850,15 +1718,10 @@ private lemma trace5003_506 : cm131TraceCheck 5003 141 506 := by
       clear h1715 h245 h343
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h343.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h245.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h343⟩
+    · exact ⟨_, h245⟩
   have card := cardByOrder E U 1715 5145 141 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime5003,classCurve5003_506,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 5003) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1908,7 +1771,7 @@ private lemma trace5003_1609 : cm131TraceCheck 5003 141 1609 := by
       ⟨true,3533,(some (1789,2711))⟩, ⟨false,2685,(some (3115,4118))⟩,
       ⟨true,460,(some (247,4376))⟩, ⟨false,3842,(some (1866,4161))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=5145 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h5145)
+    apply orderOfEncoded h5145
     intro q prime div
     have f : q ∣ 3*5*7*7*7 := div
     simp only [prime.dvd_mul] at f
@@ -1919,16 +1782,11 @@ private lemma trace5003_1609 : cm131TraceCheck 5003 141 1609 := by
       clear h5145 h735 h1029 h1715
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h1715.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1029.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h735.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h1715⟩
+    · exact ⟨_, h1029⟩
+    · exact ⟨_, h735⟩
   have card := cardByOrder E U 5145 5145 141 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime5003,classCurve5003_1609,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 5003) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -1966,7 +1824,7 @@ private lemma trace5003_4890 : cm131TraceCheck 5003 141 4890 := by
       ⟨true,1748,(some (3297,1988))⟩, ⟨true,1844,(some (1708,1373))⟩,
       ⟨false,1786,(some (1177,1426))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=4863 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h4863)
+    apply orderOfEncoded h4863
     intro q prime div
     have f : q ∣ 3*1621 := div
     simp only [prime.dvd_mul] at f
@@ -1976,15 +1834,10 @@ private lemma trace5003_4890 : cm131TraceCheck 5003 141 4890 := by
       clear h4863 h3 h1621
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h1621.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h3.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h1621⟩
+    · exact ⟨_, h3⟩
   have card := cardByOrder E U 4863 4863 141 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime5003,classCurve5003_4890,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 5003) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2023,7 +1876,7 @@ private lemma trace5003_1948 : cm131TraceCheck 5003 141 1948 := by
       ⟨false,2165,(some (2638,1053))⟩, ⟨true,1563,(some (1232,208))⟩,
       ⟨false,4208,(some (414,4875))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1715 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1715)
+    apply orderOfEncoded h1715
     intro q prime div
     have f : q ∣ 5*7*7*7 := div
     simp only [prime.dvd_mul] at f
@@ -2033,15 +1886,10 @@ private lemma trace5003_1948 : cm131TraceCheck 5003 141 1948 := by
       clear h1715 h245 h343
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h343.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h245.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h343⟩
+    · exact ⟨_, h245⟩
   have card := cardByOrder E U 1715 5145 141 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime5003,classCurve5003_1948,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 5003) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 private instance classQuinticPrime6353 : Fact (Nat.Prime 6353) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -2086,7 +1934,7 @@ private lemma trace6353_1010 : cm131TraceCheck 6353 159 1010 := by
       ⟨true,3274,(some (4131,4785))⟩, ⟨true,5085,(some (4959,3227))⟩,
       ⟨false,1554,(some (2169,6040))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=2065 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h2065)
+    apply orderOfEncoded h2065
     intro q prime div
     have f : q ∣ 5*7*59 := div
     simp only [prime.dvd_mul] at f
@@ -2097,16 +1945,11 @@ private lemma trace6353_1010 : cm131TraceCheck 6353 159 1010 := by
       clear h2065 h35 h295 h413
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h413.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h295.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h35.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h413⟩
+    · exact ⟨_, h295⟩
+    · exact ⟨_, h35⟩
   have card := cardByOrder E U 2065 6195 159 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime6353,classCurve6353_1010,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 6353) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2149,7 +1992,7 @@ private lemma trace6353_2607 : cm131TraceCheck 6353 159 2607 := by
       ⟨true,792,(some (2916,21))⟩, ⟨true,4868,(some (1255,4711))⟩,
       ⟨false,5232,(some (3842,4701))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1239 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1239)
+    apply orderOfEncoded h1239
     intro q prime div
     have f : q ∣ 3*7*59 := div
     simp only [prime.dvd_mul] at f
@@ -2160,16 +2003,11 @@ private lemma trace6353_2607 : cm131TraceCheck 6353 159 2607 := by
       clear h1239 h21 h177 h413
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h413.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h177.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h21.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h413⟩
+    · exact ⟨_, h177⟩
+    · exact ⟨_, h21⟩
   have card := cardByOrder E U 1239 6195 159 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime6353,classCurve6353_2607,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 6353) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2218,7 +2056,7 @@ private lemma trace6353_1439 : cm131TraceCheck 6353 159 1439 := by
       ⟨false,701,(some (1610,4482))⟩, ⟨true,3169,(some (1601,4980))⟩,
       ⟨false,286,(some (3958,689))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=6513 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h6513)
+    apply orderOfEncoded h6513
     intro q prime div
     have f : q ∣ 3*13*167 := div
     simp only [prime.dvd_mul] at f
@@ -2229,16 +2067,11 @@ private lemma trace6353_1439 : cm131TraceCheck 6353 159 1439 := by
       clear h6513 h39 h501 h2171
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h2171.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h501.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h39.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h2171⟩
+    · exact ⟨_, h501⟩
+    · exact ⟨_, h39⟩
   have card := cardByOrder E U 6513 6513 159 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime6353,classCurve6353_1439,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 6353) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2297,7 +2130,7 @@ private lemma trace6353_1857 : cm131TraceCheck 6353 159 1857 := by
       ⟨true,3619,(some (3099,3815))⟩, ⟨true,4333,(some (1929,2454))⟩,
       ⟨false,6087,(some (5292,2684))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=6195 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h6195)
+    apply orderOfEncoded h6195
     intro q prime div
     have f : q ∣ 3*5*7*59 := div
     simp only [prime.dvd_mul] at f
@@ -2309,17 +2142,12 @@ private lemma trace6353_1857 : cm131TraceCheck 6353 159 1857 := by
       clear h6195 h105 h885 h1239 h2065
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h2065.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1239.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h885.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h105.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h2065⟩
+    · exact ⟨_, h1239⟩
+    · exact ⟨_, h885⟩
+    · exact ⟨_, h105⟩
   have card := cardByOrder E U 6195 6195 159 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime6353,classCurve6353_1857,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 6353) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2368,7 +2196,7 @@ private lemma trace6353_3026 : cm131TraceCheck 6353 159 3026 := by
       ⟨false,2037,(some (4946,473))⟩, ⟨true,4641,(some (5025,1362))⟩,
       ⟨false,4373,(some (1925,3989))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=6513 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h6513)
+    apply orderOfEncoded h6513
     intro q prime div
     have f : q ∣ 3*13*167 := div
     simp only [prime.dvd_mul] at f
@@ -2379,16 +2207,11 @@ private lemma trace6353_3026 : cm131TraceCheck 6353 159 3026 := by
       clear h6513 h39 h501 h2171
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h2171.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h501.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h39.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h2171⟩
+    · exact ⟨_, h501⟩
+    · exact ⟨_, h39⟩
   have card := cardByOrder E U 6513 6513 159 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime6353,classCurve6353_3026,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 6353) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 private instance classQuinticPrime8963 : Fact (Nat.Prime 8963) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -2443,7 +2266,7 @@ private lemma trace8963_2929 : cm131TraceCheck 8963 189 2929 := by
       ⟨false,2460,(some (8374,5625))⟩, ⟨true,4690,(some (2076,7873))⟩,
       ⟨true,1159,(some (3642,5585))⟩, ⟨false,367,(some (5563,6448))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=8775 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h8775)
+    apply orderOfEncoded h8775
     intro q prime div
     have f : q ∣ 3*3*3*5*5*13 := div
     simp only [prime.dvd_mul] at f
@@ -2454,16 +2277,11 @@ private lemma trace8963_2929 : cm131TraceCheck 8963 189 2929 := by
       clear h8775 h675 h1755 h2925
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h2925.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1755.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h675.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h2925⟩
+    · exact ⟨_, h1755⟩
+    · exact ⟨_, h675⟩
   have card := cardByOrder E U 8775 8775 189 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime8963,classCurve8963_2929,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 8963) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2498,7 +2316,7 @@ private lemma trace8963_3261 : cm131TraceCheck 8963 189 3261 := by
       ⟨true,4269,(some (4156,8266))⟩, ⟨true,1074,(some (6863,6354))⟩,
       ⟨true,6799,(some (8410,7118))⟩, ⟨false,7213,(some (6670,4265))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=675 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h675)
+    apply orderOfEncoded h675
     intro q prime div
     have f : q ∣ 3*3*3*5*5 := div
     simp only [prime.dvd_mul] at f
@@ -2508,15 +2326,10 @@ private lemma trace8963_3261 : cm131TraceCheck 8963 189 3261 := by
       clear h675 h135 h225
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h225.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h135.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h225⟩
+    · exact ⟨_, h135⟩
   have card := cardByOrder E U 675 8775 189 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime8963,classCurve8963_3261,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 8963) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2564,7 +2377,7 @@ private lemma trace8963_6212 : cm131TraceCheck 8963 189 6212 := by
       ⟨true,6742,(some (3769,5285))⟩, ⟨false,6759,(some (4862,1603))⟩,
       ⟨true,8334,(some (508,2409))⟩, ⟨false,4311,(some (3912,4341))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=2925 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h2925)
+    apply orderOfEncoded h2925
     intro q prime div
     have f : q ∣ 3*3*5*5*13 := div
     simp only [prime.dvd_mul] at f
@@ -2575,16 +2388,11 @@ private lemma trace8963_6212 : cm131TraceCheck 8963 189 6212 := by
       clear h2925 h225 h585 h975
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h975.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h585.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h225.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h975⟩
+    · exact ⟨_, h585⟩
+    · exact ⟨_, h225⟩
   have card := cardByOrder E U 2925 8775 189 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime8963,classCurve8963_6212,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 8963) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2625,7 +2433,7 @@ private lemma trace8963_5706 : cm131TraceCheck 8963 189 5706 := by
       ⟨false,2104,(some (390,5265))⟩, ⟨true,1942,(some (6124,316))⟩,
       ⟨false,3889,(some (6579,4863))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=9153 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h9153)
+    apply orderOfEncoded h9153
     intro q prime div
     have f : q ∣ 3*3*3*3*113 := div
     simp only [prime.dvd_mul] at f
@@ -2635,15 +2443,10 @@ private lemma trace8963_5706 : cm131TraceCheck 8963 189 5706 := by
       clear h9153 h81 h3051
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h3051.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h81.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h3051⟩
+    · exact ⟨_, h81⟩
   have card := cardByOrder E U 9153 9153 189 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime8963,classCurve8963_5706,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 8963) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2697,7 +2500,7 @@ private lemma trace8963_3979 : cm131TraceCheck 8963 189 3979 := by
       ⟨false,3811,(some (8434,617))⟩, ⟨true,928,(some (1794,3722))⟩,
       ⟨true,3025,(some (4777,7407))⟩, ⟨false,6493,(some (1281,6768))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=8775 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h8775)
+    apply orderOfEncoded h8775
     intro q prime div
     have f : q ∣ 3*3*3*5*5*13 := div
     simp only [prime.dvd_mul] at f
@@ -2708,16 +2511,11 @@ private lemma trace8963_3979 : cm131TraceCheck 8963 189 3979 := by
       clear h8775 h675 h1755 h2925
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h2925.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1755.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h675.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h2925⟩
+    · exact ⟨_, h1755⟩
+    · exact ⟨_, h675⟩
   have card := cardByOrder E U 8775 8775 189 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime8963,classCurve8963_3979,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 8963) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 private instance classQuinticPrime9539 : Fact (Nat.Prime 9539) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -2761,7 +2559,7 @@ private lemma trace9539_1397 : cm131TraceCheck 9539 195 1397 := by
       ⟨true,5727,(some (8799,898))⟩, ⟨true,2351,(some (5600,3219))⟩,
       ⟨true,7570,(some (2466,7207))⟩, ⟨false,4094,(some (7885,4660))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=1947 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h1947)
+    apply orderOfEncoded h1947
     intro q prime div
     have f : q ∣ 3*11*59 := div
     simp only [prime.dvd_mul] at f
@@ -2772,16 +2570,11 @@ private lemma trace9539_1397 : cm131TraceCheck 9539 195 1397 := by
       clear h1947 h33 h177 h649
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h649.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h177.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h33.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h649⟩
+    · exact ⟨_, h177⟩
+    · exact ⟨_, h33⟩
   have card := cardByOrder E U 1947 9735 195 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime9539,classCurve9539_1397,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 9539) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2843,7 +2636,7 @@ private lemma trace9539_3411 : cm131TraceCheck 9539 195 3411 := by
       ⟨true,3585,(some (1852,9212))⟩, ⟨true,5568,(some (6709,9155))⟩,
       ⟨false,2045,(some (6773,3050))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=9735 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h9735)
+    apply orderOfEncoded h9735
     intro q prime div
     have f : q ∣ 3*5*11*59 := div
     simp only [prime.dvd_mul] at f
@@ -2855,17 +2648,12 @@ private lemma trace9539_3411 : cm131TraceCheck 9539 195 3411 := by
       clear h9735 h165 h885 h1947 h3245
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h3245.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1947.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h885.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h165.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h3245⟩
+    · exact ⟨_, h1947⟩
+    · exact ⟨_, h885⟩
+    · exact ⟨_, h165⟩
   have card := cardByOrder E U 9735 9735 195 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime9539,classCurve9539_3411,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 9539) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2924,7 +2712,7 @@ private lemma trace9539_8273 : cm131TraceCheck 9539 195 8273 := by
       ⟨true,8602,(some (8645,184))⟩, ⟨false,7561,(some (2388,5092))⟩,
       ⟨true,8450,(some (7848,7590))⟩, ⟨false,2154,(some (5453,180))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=9345 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h9345)
+    apply orderOfEncoded h9345
     intro q prime div
     have f : q ∣ 3*5*7*89 := div
     simp only [prime.dvd_mul] at f
@@ -2936,17 +2724,12 @@ private lemma trace9539_8273 : cm131TraceCheck 9539 195 8273 := by
       clear h9345 h105 h1335 h1869 h3115
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h3115.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1869.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1335.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h105.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h3115⟩
+    · exact ⟨_, h1869⟩
+    · exact ⟨_, h1335⟩
+    · exact ⟨_, h105⟩
   have card := cardByOrder E U 9345 9345 195 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime9539,classCurve9539_8273,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 9539) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -2978,7 +2761,7 @@ private lemma trace9539_7673 : cm131TraceCheck 9539 195 7673 := by
       ⟨false,5324,(some (6966,1039))⟩, ⟨true,422,(some (1989,675))⟩,
       ⟨false,624,(some (5827,8241))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=649 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h649)
+    apply orderOfEncoded h649
     intro q prime div
     have f : q ∣ 11*59 := div
     simp only [prime.dvd_mul] at f
@@ -2988,15 +2771,10 @@ private lemma trace9539_7673 : cm131TraceCheck 9539 195 7673 := by
       clear h649 h11 h59
       tauto
     rcases hs with rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h59.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h11.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h59⟩
+    · exact ⟨_, h11⟩
   have card := cardByOrder E U 649 9735 195 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime9539,classCurve9539_7673,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 9539) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -3043,7 +2821,7 @@ private lemma trace9539_8190 : cm131TraceCheck 9539 195 8190 := by
       ⟨false,7048,(some (5071,5538))⟩, ⟨true,5014,(some (4328,9193))⟩,
       ⟨false,8506,(some (3932,1455))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=3115 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h3115)
+    apply orderOfEncoded h3115
     intro q prime div
     have f : q ∣ 5*7*89 := div
     simp only [prime.dvd_mul] at f
@@ -3054,16 +2832,11 @@ private lemma trace9539_8190 : cm131TraceCheck 9539 195 8190 := by
       clear h3115 h35 h445 h623
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h623.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h445.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h35.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h623⟩
+    · exact ⟨_, h445⟩
+    · exact ⟨_, h35⟩
   have card := cardByOrder E U 3115 9345 195 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime9539,classCurve9539_8190,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 9539) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 private instance classQuinticPrime10133 : Fact (Nat.Prime 10133) := ⟨by norm_num⟩
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
@@ -3127,7 +2900,7 @@ private lemma trace10133_17 : cm131TraceCheck 10133 201 17 := by
       ⟨false,4836,(some (7525,1376))⟩, ⟨true,7531,(some (6776,5395))⟩,
       ⟨false,1087,(some (9495,8021))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=9933 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h9933)
+    apply orderOfEncoded h9933
     intro q prime div
     have f : q ∣ 3*7*11*43 := div
     simp only [prime.dvd_mul] at f
@@ -3139,17 +2912,12 @@ private lemma trace10133_17 : cm131TraceCheck 10133 201 17 := by
       clear h9933 h231 h903 h1419 h3311
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h3311.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1419.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h903.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h231.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h3311⟩
+    · exact ⟨_, h1419⟩
+    · exact ⟨_, h903⟩
+    · exact ⟨_, h231⟩
   have card := cardByOrder E U 9933 9933 201 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime10133,classCurve10133_17,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 10133) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -3212,7 +2980,7 @@ private lemma trace10133_6189 : cm131TraceCheck 10133 201 6189 := by
       ⟨false,1744,(some (8897,805))⟩, ⟨true,2022,(some (7357,2244))⟩,
       ⟨false,7778,(some (6049,7981))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=9933 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h9933)
+    apply orderOfEncoded h9933
     intro q prime div
     have f : q ∣ 3*7*11*43 := div
     simp only [prime.dvd_mul] at f
@@ -3224,17 +2992,12 @@ private lemma trace10133_6189 : cm131TraceCheck 10133 201 6189 := by
       clear h9933 h231 h903 h1419 h3311
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h3311.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h1419.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h903.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h231.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h3311⟩
+    · exact ⟨_, h1419⟩
+    · exact ⟨_, h903⟩
+    · exact ⟨_, h231⟩
   have card := cardByOrder E U 9933 9933 201 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime10133,classCurve10133_6189,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 10133) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -3279,7 +3042,7 @@ private lemma trace10133_2658 : cm131TraceCheck 10133 201 2658 := by
       ⟨true,3404,(some (307,9886))⟩, ⟨true,6132,(some (7380,7984))⟩,
       ⟨false,7983,(some (4605,4236))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=3445 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h3445)
+    apply orderOfEncoded h3445
     intro q prime div
     have f : q ∣ 5*13*53 := div
     simp only [prime.dvd_mul] at f
@@ -3290,16 +3053,11 @@ private lemma trace10133_2658 : cm131TraceCheck 10133 201 2658 := by
       clear h3445 h65 h265 h689
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h689.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h265.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h65.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h689⟩
+    · exact ⟨_, h265⟩
+    · exact ⟨_, h65⟩
   have card := cardByOrder E U 3445 10335 201 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime10133,classCurve10133_2658,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 10133) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -3359,7 +3117,7 @@ private lemma trace10133_2622 : cm131TraceCheck 10133 201 2622 := by
       ⟨false,3060,(some (9677,2885))⟩, ⟨true,2212,(some (9750,7900))⟩,
       ⟨true,7913,(some (4528,1545))⟩, ⟨false,10031,(some (5875,4120))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=10335 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h10335)
+    apply orderOfEncoded h10335
     intro q prime div
     have f : q ∣ 3*5*13*53 := div
     simp only [prime.dvd_mul] at f
@@ -3371,17 +3129,12 @@ private lemma trace10133_2622 : cm131TraceCheck 10133 201 2622 := by
       clear h10335 h195 h795 h2067 h3445
       tauto
     rcases hs with rfl|rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h3445.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h2067.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h795.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h195.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h3445⟩
+    · exact ⟨_, h2067⟩
+    · exact ⟨_, h795⟩
+    · exact ⟨_, h195⟩
   have card := cardByOrder E U 10335 10335 201 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime10133,classCurve10133_2622,?_,Or.inr ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 10133) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inr (by decide))
 set_option maxRecDepth 8192 in
 -- Reduce the binary scalar certificates one digit at a time.
 set_option maxHeartbeats 1200000 in
@@ -3429,7 +3182,7 @@ private lemma trace10133_6316 : cm131TraceCheck 10133 201 6316 := by
       ⟨true,5383,(some (390,2048))⟩, ⟨true,1182,(some (8123,7645))⟩,
       ⟨false,6839,(some (1,9873))⟩] rfl rfl (by decide +kernel)
   have o : addOrderOf U=3311 := by
-    apply addOrderOf_eq_of_nsmul_and_div_prime_nsmul ((zeroCode _).mp h3311)
+    apply orderOfEncoded h3311
     intro q prime div
     have f : q ∣ 7*11*43 := div
     simp only [prime.dvd_mul] at f
@@ -3440,16 +3193,11 @@ private lemma trace10133_6316 : cm131TraceCheck 10133 201 6316 := by
       clear h3311 h77 h301 h473
       tauto
     rcases hs with rfl|rfl|rfl
-    · exact fun e ↦ Option.some_ne_none _ (h473.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h301.symm.trans ((zeroCode _).mpr e))
-    · exact fun e ↦ Option.some_ne_none _ (h77.symm.trans ((zeroCode _).mpr e))
+    · exact ⟨_, h473⟩
+    · exact ⟨_, h301⟩
+    · exact ⟨_, h77⟩
   have card := cardByOrder E U 3311 9933 201 o (by decide) (by decide) (by decide) (by decide)
-  refine ⟨classQuinticPrime10133,classCurve10133_6316,?_,Or.inl ?_⟩
-  · rw [WeierstrassCurve.j]; apply E.isUnit_Δ.mul_left_cancel
-    have unit : E.Δ * (↑(E.Δ'⁻¹) : ZMod 10133) = 1 := by
-      simpa only [WeierstrassCurve.coe_Δ'] using E.Δ'.mul_inv
-    rw [← mul_assoc,unit,one_mul]; decide +kernel
-  · rw [frobeniusTrace_eq,Nat.card_zmod,card]; decide
+  exact traceCheckOfCard card (by decide +kernel) (Or.inl (by decide))
 
 /-- The product of $X-j_k$ over the five $j$-invariants. -/
 public noncomputable def cm131Factors (v : CM131Row) : (ZMod v.p)[X] :=
@@ -3472,6 +3220,19 @@ private def kernels : Fin 11 → Fin 5 → ℕ := ![![9,9,29,19,10],
   ![6725,7661,4948,6579,1717],
   ![7496,6312,5453,6420,456],
   ![9495,6049,2623,3050,1181]]
+
+/-- If the quintic differs from the product of the five lifted linear factors of row `v`
+by `C m * g` and `m` vanishes modulo `v.p`, it reduces to the row's product. -/
+private lemma factorOfLift (v : CM131Row) {m : ℤ} {g : ℤ[X]}
+    (zero : Int.castRingHom (ZMod v.p) m = 0)
+    (h : cm131Quintic = (X - C (v.j 0 : ℤ)) * (X - C (v.j 1 : ℤ)) * (X - C (v.j 2 : ℤ)) *
+      (X - C (v.j 3 : ℤ)) * (X - C (v.j 4 : ℤ)) + C m * g) : modQ v.p = cm131Factors v := by
+  unfold modQ cm131Factors
+  rw [h, Polynomial.map_add, Polynomial.map_mul (p := C m), Polynomial.map_C, zero, C_0,
+    zero_mul, add_zero]
+  simp only [Polynomial.map_mul, Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C,
+    Int.coe_castRingHom, Int.cast_natCast]
+
 private lemma rowFactor53 : modQ 53 = cm131Factors (cm131Rows 0) := by
   have h : cm131Quintic =
       ((X-C (4:ℤ)) * (X-C (38:ℤ)) * (X-C (26:ℤ)) * (X-C (15:ℤ)) * (X-C (48:ℤ))) +
@@ -3479,10 +3240,8 @@ private lemma rowFactor53 : modQ 53 = cm131Factors (cm131Rows 0) := by
             * X^1 + C (2022744986487518001758212:ℤ) * X^2 + C (-12663719279796687816:ℤ) * X^3 + C
             (77933694190807:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 53)) (53:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 0) zero h
 private lemma rowFactor89 : modQ 89 = cm131Factors (cm131Rows 1) := by
   have h : cm131Quintic =
       ((X-C (12:ℤ)) * (X-C (16:ℤ)) * (X-C (19:ℤ)) * (X-C (33:ℤ)) * (X-C (32:ℤ))) +
@@ -3490,10 +3249,8 @@ private lemma rowFactor89 : modQ 89 = cm131Factors (cm131Rows 1) := by
             * X^1 + C (1204556003189196113406228:ℤ) * X^2 + C (-7541315975609263515:ℤ) * X^3 + C
             (46409952720368:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 89)) (89:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 1) zero h
 private lemma rowFactor683 : modQ 683 = cm131Factors (cm131Rows 2) := by
   have h : cm131Quintic =
       ((X-C (229:ℤ)) * (X-C (449:ℤ)) * (X-C (233:ℤ)) * (X-C (610:ℤ)) * (X-C (661:ℤ))) +
@@ -3501,10 +3258,8 @@ private lemma rowFactor683 : modQ 683 = cm131Factors (cm131Rows 2) := by
             X^1 + C (156962641704009450682000:ℤ) * X^2 + C (-982689783058896442:ℤ) * X^3 + C
             (6047563385234:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 683)) (683:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 2) zero h
 private lemma rowFactor1223 : modQ 1223 = cm131Factors (cm131Rows 3) := by
   have h : cm131Quintic =
       ((X-C (206:ℤ)) * (X-C (868:ℤ)) * (X-C (295:ℤ)) * (X-C (1190:ℤ)) * (X-C (998:ℤ))) +
@@ -3512,10 +3267,8 @@ private lemma rowFactor1223 : modQ 1223 = cm131Factors (cm131Rows 3) := by
             * X^1 + C (87657795816711739048332:ℤ) * X^2 + C (-548795684243032810:ℤ) * X^3 + C
             (3377339159539:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 1223)) (1223:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 3) zero h
 private lemma rowFactor1439 : modQ 1439 = cm131Factors (cm131Rows 4) := by
   have h : cm131Quintic =
       ((X-C (384:ℤ)) * (X-C (738:ℤ)) * (X-C (481:ℤ)) * (X-C (402:ℤ)) * (X-C (1429:ℤ))) +
@@ -3523,10 +3276,8 @@ private lemma rowFactor1439 : modQ 1439 = cm131Factors (cm131Rows 4) := by
             * X^1 + C (74499989078414493854948:ℤ) * X^2 + C (-466419125663119375:ℤ) * X^3 + C
             (2870386234966:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 1439)) (1439:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 4) zero h
 private lemma rowFactor2789 : modQ 2789 = cm131Factors (cm131Rows 5) := by
   have h : cm131Quintic =
       ((X-C (524:ℤ)) * (X-C (737:ℤ)) * (X-C (2353:ℤ)) * (X-C (2257:ℤ)) * (X-C (1698:ℤ))) +
@@ -3534,10 +3285,8 @@ private lemma rowFactor2789 : modQ 2789 = cm131Factors (cm131Rows 5) := by
             X^1 + C (38438682066632657624375:ℤ) * X^2 + C (-240651531670579393:ℤ) * X^3 + C
             (1480991678781:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 2789)) (2789:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 5) zero h
 private lemma rowFactor5003 : modQ 5003 = cm131Factors (cm131Rows 6) := by
   have h : cm131Quintic =
       ((X-C (445:ℤ)) * (X-C (506:ℤ)) * (X-C (1609:ℤ)) * (X-C (4890:ℤ)) * (X-C (1948:ℤ))) +
@@ -3545,10 +3294,8 @@ private lemma rowFactor5003 : modQ 5003 = cm131Factors (cm131Rows 6) := by
             X^1 + C (21428239912820006165128:ℤ) * X^2 + C (-134154931407006443:ℤ) * X^3 + C
             (825601797346:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 5003)) (5003:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 6) zero h
 private lemma rowFactor6353 : modQ 6353 = cm131Factors (cm131Rows 7) := by
   have h : cm131Quintic =
       ((X-C (1010:ℤ)) * (X-C (2607:ℤ)) * (X-C (1439:ℤ)) * (X-C (1857:ℤ)) * (X-C (3026:ℤ))) +
@@ -3556,10 +3303,8 @@ private lemma rowFactor6353 : modQ 6353 = cm131Factors (cm131Rows 7) := by
             X^1 + C (16874781093001499223321:ℤ) * X^2 + C (-105647272442824271:ℤ) * X^3 + C
             (650163039843:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 6353)) (6353:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 7) zero h
 private lemma rowFactor8963 : modQ 8963 = cm131Factors (cm131Rows 8) := by
   have h : cm131Quintic =
       ((X-C (2929:ℤ)) * (X-C (3261:ℤ)) * (X-C (6212:ℤ)) * (X-C (5706:ℤ)) * (X-C (3979:ℤ))) +
@@ -3567,10 +3312,8 @@ private lemma rowFactor8963 : modQ 8963 = cm131Factors (cm131Rows 8) := by
             X^1 + C (11960893036242247006611:ℤ) * X^2 + C (-74883088455808911:ℤ) * X^3 + C
             (460837419629:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 8963)) (8963:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 8) zero h
 private lemma rowFactor9539 : modQ 9539 = cm131Factors (cm131Rows 9) := by
   have h : cm131Quintic =
       ((X-C (1397:ℤ)) * (X-C (3411:ℤ)) * (X-C (8273:ℤ)) * (X-C (7673:ℤ)) * (X-C (8190:ℤ))) +
@@ -3578,10 +3321,8 @@ private lemma rowFactor9539 : modQ 9539 = cm131Factors (cm131Rows 9) := by
             X^1 + C (11238650202729848214234:ℤ) * X^2 + C (-70361371404711116:ℤ) * X^3 + C
             (433010356656:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 9539)) (9539:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 9) zero h
 private lemma rowFactor10133 : modQ 10133 = cm131Factors (cm131Rows 10) := by
   have h : cm131Quintic =
       ((X-C (17:ℤ)) * (X-C (6189:ℤ)) * (X-C (2658:ℤ)) * (X-C (2622:ℤ)) * (X-C (6316:ℤ))) +
@@ -3589,10 +3330,8 @@ private lemma rowFactor10133 : modQ 10133 = cm131Factors (cm131Rows 10) := by
             X^1 + C (10579836601582823403044:ℤ) * X^2 + C (-66236763231948765:ℤ) * X^3 + C
             (407627138274:ℤ) * X^4) := by
     unfold cm131Quintic; simp only [map_neg,map_ofNat]; ring
-  unfold modQ; rw [h]; simp only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_C]
   have zero : (Int.castRingHom (ZMod 10133)) (10133:ℤ)=0 := by decide +kernel
-  rw [zero,C_0,zero_mul,add_zero]; simp only [Polynomial.map_sub,
-    Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,Int.cast_ofNat]; rfl
+  exact factorOfLift (cm131Rows 10) zero h
 private lemma factorRows (i : Fin 11) : modQ (cm131Rows i).p = cm131Factors (cm131Rows i) := by
   fin_cases i <;> first
     | exact rowFactor53

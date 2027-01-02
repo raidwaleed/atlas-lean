@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 91A65.
 
 ## Depends on
 
-- [Commitment is worth at least any Nash equilibrium](../../../commitment-is-worth-at-least-any-nash-equilibrium.md)
+- [Optimal mixed commitment and Nash equilibria in bimatrix games](../../../commitment-is-worth-at-least-any-nash-equilibrium.md)
 
 ## Proof depends on
 

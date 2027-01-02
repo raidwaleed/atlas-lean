@@ -80,7 +80,7 @@ private lemma normOrd (k E : Type*) [Field k] [Finite k] [Field E] [Finite E] [A
       rw [map_mul]; congr 1; ext; apply g.commutes⟩
     isInvariant := ⟨fun b fix ↦ by
       choose f hf using fun i ↦ Algebra.IsInvariant.isInvariant (A := k) (G := G) (b.coeff i)
-        (fun g ↦ congrArg (fun z : LaurentSeries E ↦ z.coeff i) (fix g))
+        (fun g ↦ by rw [← HahnSeries.coeff_smul]; exact congrArg (fun z : LaurentSeries E ↦ z.coeff i) (fix g))
       have h : Function.support f ⊆ b.support := fun i hi ↦ by
         intro bz; exact hi ((algebraMap k E).injective (by rw [hf,map_zero]; exact bz))
       exact ⟨⟨f,b.isPWO_support.mono h⟩,HahnSeries.ext (funext hf)⟩⟩ }

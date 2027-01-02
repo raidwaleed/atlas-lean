@@ -53,16 +53,36 @@ The source's claims beyond the statement above. Armstrong and Serfaty (2021, pp.
 - [Logarithmic potential of a planar probability measure](../spectral-laws-and-dyson-bm/logarithmic-potential-and-girko-hermitization.md)
 - [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Sum over a finite set](../../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Real $n$-space with the Euclidean norm](../../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+- [Lebesgue measure on $\mathbb R^n$](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-rn.md)
+- [Almost everywhere](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Measurable function](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Probability measure](../../../../foundations/probability-measures/is-probability-measure.md)
+- [Integrating against a measure with a density](../../../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md): apply separately to the positive and negative parts of signed integrands.
+- [An integrable function](../../../../../MeasureTheory/integration/bochner-integration-and-integrability/bochner-integrability/an-integrable-function.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
+- [Complex exponential in real coordinates](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-in-real-coordinates.md): use the real axis.
+- [Point mass on a measurable set](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Essential supremum of a function](../../../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md)
+- [Thermal equilibrium density for the Coulomb kernel](thermal-equilibrium-density-for-the-coulomb-kernel.md)
 
-The thermal equilibrium density and the localized energy in (2.21)–(2.24) still need their own definitions.
+The localized energy in (2.21)–(2.24) still needs its own definition.
 
 ## Proof depends on
 
-The thermal splitting, the local Neumann and Dirichlet energies, screening, the multiscale bound of Proposition 5.1, and the energy-to-discrepancy and test-function estimates.
+- [Thermal Coulomb equation by bounded variations](thermal-coulomb-equation-by-bounded-variations.md): the equation is assumed here; the variation argument also derives it under the stated finiteness and positivity hypotheses.
+- [Dilation of the off-diagonal Coulomb energy](dilation-of-the-off-diagonal-coulomb-energy.md)
+- [Thermal factorization of the Coulomb weight](thermal-factorization-of-the-coulomb-weight.md)
+
+Remaining inputs: the local Neumann and Dirichlet energies, screening, the multiscale bound of Proposition 5.1, and the energy-to-discrepancy and test-function estimates.
 
 ## Expansion
 
-Link the thermal equilibrium measure and its Euler–Lagrange equation (1.6)–(1.7), (2.1); the splitting (2.3) and truncated electric representation (Lemmas 2.1–2.2); the localized energy and its Dirichlet counterpart (2.21)–(2.27); the sub- and superadditivity and screening estimates (Lemma 3.5, Propositions 3.8 and 4.1, Corollary 4.3); the bootstrap bound (5.4) and Corollary 5.2; and the test-function estimate (B.15). For a separate extraction of (1.21), specify a measurable nearest-neighbor observable localized to a deterministic admissible domain. Identify its truncation convention and the coefficient in the exponential using §5.1, (5.4) at $R=\rho_\beta$ and the localized sum (B.7); neither the conditioning event nor an estimate for a randomly centered cube is part of the statement here.
+The thermal factorization uses ordered pairs with a coefficient of one half. It identifies the global fluctuation term after dilation, including the logarithmic correction in dimension two. The localized energy $\mathsf F^\Omega$ is a separate object.
+
+Still to check against the source and expand: the passage from the splitting (2.3) to the truncated electric representation (Lemmas 2.1–2.2); the localized energy and its Dirichlet counterpart (2.21)–(2.27); the sub- and superadditivity and screening estimates (Lemma 3.5, Propositions 3.8 and 4.1, Corollary 4.3); the bootstrap bound (5.4) and Corollary 5.2; and the test-function estimate (B.15). For a separate extraction of (1.21), specify a measurable nearest-neighbor observable localized to a deterministic admissible domain. Identify its truncation convention and the coefficient in the exponential using §5.1, (5.4) at $R=\rho_\beta$ and the localized sum (B.7); neither the conditioning event nor an estimate for a randomly centered cube is part of the statement here.
 
 ## Sources
 

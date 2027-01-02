@@ -104,44 +104,28 @@ private theorem separator (L : System) {Γ I : Set Formula}
     · let F : Order.PFilter (Algebra L) := (Order.IsPFilter.of_def
         (let ⟨a, ha⟩ := hnΓ; ⟨denote L a, ha⟩)
         (by
-          intro x hx y hy
-          refine ⟨x ⊓ y, ?_, inf_le_left, inf_le_right⟩
-          induction x, y using Quotient.inductionOn₂ with
-          | _ a b => exact hΓ.2 a b hx hy)
-        (by
-          intro x y hxy hx
-          induction x, y using Quotient.inductionOn₂ with
-          | _ a b => exact hΓ.1 a b hx hxy) :
+          rintro ⟨a⟩ ha ⟨b⟩ hb
+          exact ⟨denote L a ⊓ denote L b, hΓ.2 a b ha hb, inf_le_left, inf_le_right⟩)
+        (by rintro ⟨a⟩ ⟨b⟩ hab ha; exact hΓ.1 a b ha hab) :
         Order.IsPFilter (quotientCarrier L hΓ)).toPFilter
       let J : Order.Ideal (Algebra L) := (show Order.IsIdeal (quotientIdeal L hI) from
-        ⟨by
-          intro x y hyx hx
-          induction x, y using Quotient.inductionOn₂ with
-          | _ a b => exact hI.1 b a hx hyx,
+        ⟨by rintro ⟨a⟩ ⟨b⟩ hba ha; exact hI.1 b a ha hba,
          let ⟨a, ha⟩ := hnI; ⟨denote L a, ha⟩,
          by
-          intro x hx y hy
-          refine ⟨x ⊔ y, ?_, le_sup_left, le_sup_right⟩
-          induction x, y using Quotient.inductionOn₂ with
-          | _ a b => exact hI.2 a b hx hy⟩).toIdeal
+          rintro ⟨a⟩ ha ⟨b⟩ hb
+          exact ⟨denote L a ⊔ denote L b, hI.2 a b ha hb, le_sup_left, le_sup_right⟩⟩).toIdeal
       have hdFJ : Disjoint (F : Set (Algebra L)) (J : Set (Algebra L)) := by
         apply Set.disjoint_left.2
-        intro x hx hxJ
-        induction x using Quotient.inductionOn with
-        | _ a => exact Set.disjoint_left.1 hd hx hxJ
+        rintro ⟨a⟩ ha
+        exact Set.disjoint_left.1 hd ha
       obtain ⟨J', hJ', hJJ', hFJ'⟩ := DistribLattice.prime_ideal_of_disjoint_filter_ideal hdFJ
       let Δ : Set Formula := {a | denote L a ∉ J'}
       refine ⟨Δ, ?_, ⟨?_, ?_⟩, ?_, ?_⟩
       · exact fun a ha => Set.disjoint_left.1 hFJ' ha
-      · intro a b ha hab
-        exact fun hb => ha (J'.lower hab hb)
-      · intro a b ha hb
-        exact fun h => (hJ'.mem_or_mem h).elim ha hb
-      · intro a b hab
-        by_contra h
-        have ha : denote L a ∈ J' := not_not.1 (not_or.1 h).1
-        have hb : denote L b ∈ J' := not_not.1 (not_or.1 h).2
-        exact hab (Order.Ideal.sup_mem ha hb)
+      · exact fun a b ha hab => Order.Ideal.mem_compl_of_ge (I := J')
+          (show denote L a ≤ denote L b from hab) ha
+      · exact fun a b ha hb h => (hJ'.mem_or_mem h).elim ha hb
+      · exact fun a b hab => not_and_or.mp fun ⟨ha, hb⟩ => hab (Order.Ideal.sup_mem ha hb)
       · exact Set.disjoint_left.2 (fun a ha hIa => ha (hJJ' hIa))
     · refine ⟨Set.univ, Set.subset_univ _, ⟨fun _ _ _ _ => trivial,
         fun _ _ _ _ => trivial⟩, fun _ _ _ => Or.inl trivial, ?_⟩
@@ -229,15 +213,19 @@ private theorem first_extension (L : System) {Γ : Set Formula} (hΓ : Closed L 
   intro a b hab ha
   by_contra hb
   exact Set.disjoint_left.1 hdΔ hab ⟨a, ha, b, hb, ent_refl L (a ⟶ b)⟩
-private theorem second_extension (L : System) {Γ : Set Formula} (hΓ : Closed L Γ)
-    (x z : Point L) (hd : Disjoint Γ (inputIdeal L x z)) :
-    ∃ y : Point L, Γ ⊆ y.val ∧ rel L x y z := by
-  classical
-  obtain ⟨Δ, hΓΔ, hΔ, hpΔ, hdΔ⟩ := separator L hΓ (input_lower L x z) hd
-  refine ⟨⟨Δ, hΔ, hpΔ⟩, hΓΔ, ?_⟩
-  intro a b hab ha
-  by_contra hb
-  exact Set.disjoint_left.1 hdΔ ha ⟨b, hb, hab⟩
+/-- Let $x,y,u,z$ be canonical points for a system $L$. Suppose that for all formulas $a,c,b$,
+if $a ∈ y$, $(a → c) ∈ x$ and $(c → b) ∈ u$, then $b ∈ z$. There is a canonical point $v$
+with $R(x,y,v)$ and $R(u,v,z)$. -/
+private theorem product_extension (L : System) (x y u z : Point L)
+    (h : ∀ a c b, a ∈ y.val → a ⟶ c ∈ x.val → c ⟶ b ∈ u.val → b ∈ z.val) :
+    ∃ v : Point L, rel L x y v ∧ rel L u v z := by
+  have hd : Disjoint (product L x y) (inputIdeal L u z) := by
+    apply Set.disjoint_left.2
+    rintro c ⟨a, ha, hac⟩ ⟨b, hb, hcb⟩
+    exact hb (h a c b ha hac hcb)
+  obtain ⟨Δ, hΔ, hc, hp, hdΔ⟩ := separator L (product_closed L x y) (input_lower L u z) hd
+  exact ⟨⟨Δ, hc, hp⟩, fun a b hab ha => hΔ ⟨a, ha, hab⟩,
+    fun a b hab ha => not_not.mp fun hb => Set.disjoint_left.1 hdΔ ha ⟨b, hb, hab⟩⟩
 private theorem theorem_closed (L : System) : Closed L L.logic :=
   ⟨fun _ _ ha hab => .mp ha hab, fun _ _ ha hb => .adj ha hb⟩
 private def data (L : System) : FrameData (Point L) where
@@ -271,20 +259,13 @@ private theorem truth (L : System) (a : Formula) (x : Point L) :
   induction a generalizing x with
   | atom i => exact Iff.rfl
   | conj a b iha ihb =>
-    constructor
-    · intro h
-      exact x.prop.1.2 _ _ ((iha x).1 h.1) ((ihb x).1 h.2)
-    · intro h
-      exact ⟨(iha x).2 (x.prop.1.1 _ _ h (.ax .proj₁ trivial a b a)),
-        (ihb x).2 (x.prop.1.1 _ _ h (.ax .proj₂ trivial a b a))⟩
+    refine (and_congr (iha x) (ihb x)).trans ⟨And.rec (x.prop.1.2 a b), ?_⟩
+    exact fun h => ⟨x.prop.1.1 _ _ h (.ax .proj₁ trivial a b a),
+      x.prop.1.1 _ _ h (.ax .proj₂ trivial a b a)⟩
   | disj a b iha ihb =>
-    constructor
-    · intro h
-      exact h.elim (fun ha => x.prop.1.1 _ _ ((iha x).1 ha) (.ax .inj₁ trivial a b a))
-        (fun hb => x.prop.1.1 _ _ ((ihb x).1 hb) (.ax .inj₂ trivial a b a))
-    · intro h
-      exact (x.prop.2 _ _ h).elim (fun ha => Or.inl ((iha x).2 ha))
-        (fun hb => Or.inr ((ihb x).2 hb))
+    refine (or_congr (iha x) (ihb x)).trans ⟨?_, x.prop.2 a b⟩
+    exact fun h => h.elim (fun ha => x.prop.1.1 _ _ ha (.ax .inj₁ trivial a b a))
+      (fun hb => x.prop.1.1 _ _ hb (.ax .inj₂ trivial a b a))
   | imp a b iha ihb =>
     constructor
     · intro h
@@ -294,31 +275,19 @@ private theorem truth (L : System) (a : Formula) (x : Point L) :
     · exact fun hab y z hr ha => (ihb z).2 (hr a b hab ((iha y).1 ha))
 private theorem canonical_syll (L : System) : (canonicalFrame L).Syll := by
   intro x y z hr
-  have hd : Disjoint (product L x y) (inputIdeal L x z) := by
-    apply Set.disjoint_left.2
-    rintro c ⟨a, ha, hac⟩ ⟨b, hb, hcb⟩
-    exact hb (hr a b (x.prop.1.1 _ _ (x.prop.1.2 _ _ hac hcb)
-      (.ax .syll trivial a c b)) ha)
-  obtain ⟨u, hpu, hur⟩ := second_extension L (product_closed L x y) x z hd
-  exact ⟨u, fun a b hab ha => hpu ⟨a, ha, hab⟩, hur⟩
+  apply product_extension L x y x z
+  intro a c b ha hac hcb
+  exact hr a b (x.prop.1.1 _ _ (x.prop.1.2 _ _ hac hcb) (.ax .syll trivial a c b)) ha
 private theorem canonical_prefix (L : System) : (canonicalFrame L).Prefix := by
   intro x y u z w hxy huz
-  have hd : Disjoint (product L y z) (inputIdeal L x w) := by
-    apply Set.disjoint_left.2
-    rintro c ⟨a, ha, hac⟩ ⟨b, hb, hcb⟩
-    have hh := x.prop.1.1 _ _ hcb (.ax .prefixing trivial c b a)
-    exact hb (huz a b (hxy _ _ hh hac) ha)
-  obtain ⟨v, hpv, hvw⟩ := second_extension L (product_closed L y z) x w hd
-  exact ⟨v, fun a b hab ha => hpv ⟨a, ha, hab⟩, hvw⟩
+  apply product_extension L y z x w
+  intro a c b ha hac hcb
+  exact huz a b (hxy _ _ (x.prop.1.1 _ _ hcb (.ax .prefixing trivial c b a)) hac) ha
 private theorem canonical_suffix (L : System) : (canonicalFrame L).Suffix := by
   intro x y u z w hxy huz
-  have hd : Disjoint (product L x z) (inputIdeal L y w) := by
-    apply Set.disjoint_left.2
-    rintro c ⟨a, ha, hac⟩ ⟨b, hb, hcb⟩
-    have hh := x.prop.1.1 _ _ hac (.ax .suffix trivial a c b)
-    exact hb (huz a b (hxy _ _ hh hcb) ha)
-  obtain ⟨v, hpv, hvw⟩ := second_extension L (product_closed L x z) y w hd
-  exact ⟨v, fun a b hab ha => hpv ⟨a, ha, hab⟩, hvw⟩
+  apply product_extension L x z y w
+  intro a c b ha hac hcb
+  exact huz a b (hxy _ _ (x.prop.1.1 _ _ hac (.ax .suffix trivial a c b)) hcb) ha
 private theorem canonical_contract (L : System) (hL : L.includes .contract)
     {x y z : Point L} (hr : rel L x y z) :
     ∃ u : Point L, rel L x y u ∧ rel L u y z := by

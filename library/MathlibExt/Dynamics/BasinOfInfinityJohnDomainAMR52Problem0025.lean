@@ -30,6 +30,8 @@ import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.KoebeQuarter
 import MathlibExt.Analysis.Complex.LogOnBall
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 @[expose] public section
 
@@ -3161,11 +3163,6 @@ private lemma evn_isClosedMap (P : Polynomial ℂ) (m : ℕ) : IsClosedMap (ev P
   induction m with
   | zero => exact IsClosedMap.id
   | succ m ih => rw [Function.iterate_succ]; exact ih.comp (ev_isClosedMap P)
-
-private lemma W_image_iter (hP : 2 ≤ P.natDegree) (m : ℕ) (x : ℂ) {r : ℝ} (hr : 0 < r) :
-    (ev P)^[m] '' W P m x r = ball ((ev P)^[m] x) r :=
-  image_cc (evn_continuous P m) (evn_isOpenMap hP m) (evn_isClosedMap P m) isOpen_ball
-    (convex_ball _ _).isPreconnected (mem_ball_self hr)
 
 private lemma W_succ (m : ℕ) (x : ℂ) {r : ℝ} (hr : 0 < r) :
     W P (m + 1) x r = connectedComponentIn (ev P ⁻¹' W P m (ev P x) r) x := by

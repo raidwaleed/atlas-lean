@@ -15,7 +15,7 @@ The input edges are stored in boundary order in a read-only table or doubly link
 - [Balanced polygon-cutting theorem](balanced-polygon-cutting-theorem.md)
 - [Conformal visibility submaps](conformal-visibility-submaps.md)
 - [Size of a $\gamma$-granular conformal visibility submap](size-of-a-gamma-granular-conformal-visibility-submap.md)
-- [Lipton–Tarjan planar separator theorem](lipton-tarjan-planar-separator-theorem.md)
+- [Lipton–Tarjan planar separator theorem](../../graph-algorithms/graph-algorithm-bounds/lipton-tarjan-planar-separator.md)
 
 ## Expansion
 

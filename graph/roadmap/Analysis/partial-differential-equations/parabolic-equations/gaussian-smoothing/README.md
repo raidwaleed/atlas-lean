@@ -3,6 +3,7 @@
 - [Gaussian smoothing](heat.md)
 - [Integration against the heat kernel is a Gaussian expectation](integral-heat-kernel-mul.md)
 - [Convolution with the heat kernel is Gaussian smoothing](integral-heat-kernel-mul-sub.md)
+- [Gaussian kernel of the free heat semigroup on $L^2$](gaussian-kernel-of-the-free-heat-semigroup.md)
 - [Joint continuity of Gaussian smoothing](continuous-heat.md)
 - [Semigroup law of Gaussian smoothing](heat-heat.md)
 

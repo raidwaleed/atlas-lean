@@ -8,18 +8,6 @@ For every fixed depth $L \ge 1$, head count $H \ge 1$, model dimension $d \ge 1$
 
 The proof rests on Hahn's Theorem 1, a random-restriction induction on depth: for any $C \in (0, 1)$, there exists an integer $c \ge 1$ (independent of $n$, depending on $C$ and the fixed transformer) such that for all sufficiently large $n$ there is a partial assignment leaving at least $C n$ input positions free under which the transformer's output depends on at most $c$ inputs. Because $\mathrm{PARITY}$ depends on every unfixed input bit whenever at least $c + 1$ bits remain free, no such transformer can compute $\mathrm{PARITY}$.
 
-## Depends on
-
-- [Hahn's transformer](../transformer-recognizers/hahn-transformers/hahn-transformer.md)
-- [Hahn's attention modes](../transformer-recognizers/hahn-transformers/hahn-attention.md)
-- [Acceptance by Hahn's transformer](../transformer-recognizers/hahn-transformers/accepts.md)
-- [Language of Hahn's transformer](../transformer-recognizers/hahn-transformers/language.md)
-
-## Proof depends on
-
-- [Attention weights of Hahn's models](../transformer-recognizers/hahn-transformers/weights.md)
-- [Activations of Hahn's transformer](../transformer-recognizers/hahn-transformers/activations.md)
-
 ## Background
 
 - [Parity is not in AC0](../../../../TheoryOfComputation/circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/parity-not-in-ac0.md): classical circuit lower bound placing Parity outside AC0

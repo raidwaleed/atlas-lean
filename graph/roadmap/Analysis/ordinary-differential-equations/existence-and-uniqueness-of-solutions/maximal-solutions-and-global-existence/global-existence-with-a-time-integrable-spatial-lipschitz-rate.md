@@ -10,6 +10,37 @@ Regard $L$ as a nonnegative extended-real function. If its Lebesgue integral on 
 
 In particular, if $U=\mathbb R\times\mathbb R^n$ and $L$ has finite nonnegative Lebesgue integral on $[-R,R]$ for every $R>0$, the solution from any initial time and state is defined for all real times.
 
+## Proof sketch
+
+Use the complete space of all continuous paths $z:[t_0,T]\to\mathbb R^n$ with the supremum norm. The Picard map is
+
+$$
+(Kz)(t)=x_0+\int_{t_0}^t f(s,z(s))\,ds.
+$$
+
+The integrand is continuous along each path. Because the slab contains every state, there is no ball in which one must first confine $Kz$. For each fixed pair of distinct states the quotient defining $L$ is continuous in time, so its supremum is lower semicontinuous and measurable. Finiteness of the nonnegative integral implies that $L$ is finite almost everywhere. In integrals below, use the real-valued representative of $L$ obtained by setting it to zero wherever it is infinite. Put $A(t)=\int_{t_0}^t L(s)\,ds$. The spatial estimate is needed only almost everywhere in time. Subtracting two integral equations for the iterates and applying the spatial bound under the integral gives inductively
+
+$$
+\lVert K^m z(t)-K^m w(t)\rVert\le \frac{A(t)^m}{m!}\,\lVert z-w\rVert_\infty.
+$$
+
+The primitive $A$ is absolutely continuous and $A'=L$ almost everywhere. Since $A$ is bounded on the slab, $A^{m+1}$ is absolutely continuous with derivative $(m+1)A^m L$ almost everywhere. The fundamental theorem for absolutely continuous functions therefore gives $\int_{t_0}^t L(s)A(s)^m/m!\,ds=A(t)^{m+1}/(m+1)!$. The resulting Lipschitz bounds with $A(T)$ tend to zero, so $K$ has a fixed point. Two fixed points would have distance at most $A(T)^m/m!$ times their distance for every $m$, and hence coincide. A fixed point is a classical solution by the fundamental theorem of calculus, and integration of the differential equation shows the converse. The same argument backwards from the initial time and uniqueness on overlapping finite intervals give the whole-line conclusion.
+
+The proof uses:
+
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the integral in the Picard map.
+- [Fixed points of maps whose iterates have null Lipschitz constants](../../../fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md): apply to the Picard map on the full continuous-path space.
+- [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the factorial bounds are terms of a convergent exponential series.
+- [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the time integral of the continuous field along its fixed path.
+- [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): put $A(t)=\int_{t_0}^t L(s)\,ds$. Integrating the almost-everywhere derivative of $A^{m+1}$ gives the next factorial bound for the Picard iterates. The rate itself need not be continuous.
+- [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): a supremum-norm Cauchy sequence of paths converges pointwise by completeness of $\mathbb R^n$; the convergence is uniform by the Cauchy bound, so its limit is again a continuous path.
+
+## Remarks
+
+The statement uses:
+
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): a classical solution is continuously differentiable on its time interval.
+
 ## Related topics
 
 - [Global existence and uniqueness for globally Lipschitz ODEs](ode-global-exists-of-global-lipschitz.md): allows a Banach state space but assumes one uniform Lipschitz constant in time.

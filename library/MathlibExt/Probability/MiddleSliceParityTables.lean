@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Polynomial.BigOperators
 public import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Single middle-slice probes for a homogeneous parity table

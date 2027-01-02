@@ -28,6 +28,15 @@ siting. Pressure replaces fugacity for an ideal-gas bulk.
 
 Graduate level. IAST is the default prediction of CO2/N2, CO2/CH4 and hydrocarbon selectivities in metal–organic frameworks.
 
+## Remarks
+
+For nonnegative pure isotherms with $\Pi_i(P)=\int_0^P q_i^0(s)\,ds/s$ finite at every $P>0$, if each $\Pi_i$ is continuous, strictly increasing and unbounded with $\Pi_i(0^+) = 0$, the common value $\Pi$
+determines each $P_i^0$, and $\sum_i f_i/P_i^0(\Pi)$ decreases strictly from $+\infty$ to $0$, so the reference
+fugacities are uniquely determined. They give a solution in the sense above only if moreover $q_i^0(P_i^0) > 0$ at that
+root, which holds for example when $q_i^0(f) > 0$ for every $f > 0$; without it the root can sit where a pure loading
+vanishes (both components with $q^0(f) = f(f-1)^2$ and $f_i = 1/2$ force $P_i^0 = 1$). This existence and uniqueness
+statement is a separate result, not part of the definition. In practice the equations are solved numerically.
+
 ## Sources
 
 - R. Krishna and J. M. van Baten, "How Reliable Is the Ideal Adsorbed Solution Theory for the Estimation of Mixture Separation Selectivities in Microporous Crystalline Adsorbents?", *ACS Omega* 6, 15499–15513 (2021), [doi.org](https://doi.org/10.1021/acsomega.1c02136), Section 2.1, Eqns (2)–(5) and (7), and the stated conditions for applicability.

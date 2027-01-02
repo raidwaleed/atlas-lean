@@ -1,4 +1,4 @@
-# A càdlàg path has at most countably many discontinuities
+# A càdlàg path in a metric space has at most countably many discontinuities
 
 Let $(E,r)$ be a metric space and $T > 0$. Suppose $x:[0,T]\to E$ is right-continuous
 on $[0,T)$ and has a left limit in $E$ at every $t\in(0,T]$. Then the set
@@ -9,21 +9,19 @@ $$
 
 is at most countable. Continuity is relative to $[0,T]$, so the set can include $T$.
 
-## Depends on
+## Proof sketch
 
-- [Separation by a finite real distance](../../../Topology/metric-spaces/metric-spaces/separation-by-a-finite-real-distance.md)
+This argument is derived here.
 
-## Proof depends on
+For $0 < t\le T$ let $x(t-)$ be the left limit of $x$ at $t$. For each $a>0$, only finitely many
+$t\in(0,T]$ satisfy $r(x(t-),x(t))\ge a$. Otherwise these $t$ accumulate at some $u\in[0,T]$,
+from the left or from the right. On that side of $u$ the path $x$ has a limit $z$ at $u$: $z=x(u-)$
+on the left and $z=x(u)$ on the right. So at the points of that side that are close enough to $u$,
+the values of $x$ are within $a/3$ of $z$. Then $r(x(t-),x(t))\le 2a/3 < a$ for every $t$ on that side
+close enough to $u$, a contradiction.
 
-- [Càdlàg functions tend to their strict left limits](cadlag-strict-left-limit.md)
-- [Every infinite subset of a compact space has a limit point](../../../Topology/compactness/compact-implies-limit-point-compact.md)
-- [Triangle inequality for pseudometric distance](../../../Topology/metric-spaces/triangle-inequality-for-pseudometric-distance.md)
-
-## Expansion
-
-It remains to check that for each $a > 0$ only finitely many jumps have size at least
-$a$, allowing accumulation from either side and treating both endpoints. Check that
-these sets for $a=1/n$ with $n\ge 1$ cover all discontinuities.
+The path is continuous at $0$, and it is discontinuous at $t\in(0,T]$ if and only if
+$x(t-)\ne x(t)$. So the finite sets for $a=1/n$ with $n\ge 1$ cover all discontinuities.
 
 ## Sources
 

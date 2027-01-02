@@ -12,4 +12,4 @@ Germs keep the full local behaviour of functions. Passing to the residue field d
 
 ## In Mathlib
 
-- [The spectrum of the local ring at a point maps back to the scheme](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Stalk.lean#L63 "AlgebraicGeometry.Scheme.fromSpecStalk")
+- [The spectrum of the local ring at a point maps back to the scheme](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Stalk.lean#L66 "AlgebraicGeometry.Scheme.fromSpecStalk")

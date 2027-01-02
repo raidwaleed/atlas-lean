@@ -1,11 +1,15 @@
 # A model conservative extension is a strong conservative extension
 
-Let $L$ be $\mathsf{Q^1S5}$ or $\mathsf{Q^1K}$, with the formulas, signatures and strong conservative extensions of the page on [one-variable first-order modal logics](../one-variable-first-order-modal-logics-q1k-and.md). If $\alpha$ and $\beta$ are formulas and $\alpha$ is a [model conservative extension](model-conservative-extension.md) of $\beta$ in $L$, then $\alpha$ is a strong $L$-conservative extension of $\beta$: $\models_L \alpha \to \beta$, and $\models_L \beta \to \chi$ for every formula $\chi$ with $\mathrm{sig}(\chi) \cap \mathrm{sig}(\alpha) \subseteq \mathrm{sig}(\beta)$ and $\models_L \alpha \to \chi$.
+Let $L$ be $\mathsf{Q^1S5}$ or $\mathsf{Q^1K}$, with the formulas, signatures and strong conservative extensions of the pages on [formulas of the one-variable fragment](../formulas-of-the-one-variable-modal-fragment.md), [signatures](../signature-of-a-one-variable-modal-formula.md) and [strong conservative extensions](strong-conservative-extension.md). If $\alpha$ and $\beta$ are formulas and $\alpha$ is a [model conservative extension](model-conservative-extension.md) of $\beta$ in $L$, then $\alpha$ is a strong $L$-conservative extension of $\beta$: $\models_L \alpha \to \beta$, and $\models_L \beta \to \chi$ for every formula $\chi$ with $\mathrm{sig}(\chi) \cap \mathrm{sig}(\alpha) \subseteq \mathrm{sig}(\beta)$ and $\models_L \alpha \to \chi$.
 
 ## Depends on
 
 - [Model conservative extensions in Q¹S5 and Q¹K](model-conservative-extension.md)
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [One-variable first-order modal logic Q¹K](../one-variable-first-order-modal-logics-q1k-and.md)
+- [One-variable first-order modal logic Q¹S5](../one-variable-first-order-modal-logic-q1s5.md)
+- [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md)
+- [Signature of a one-variable modal formula](../signature-of-a-one-variable-modal-formula.md)
+- [Strong conservative extensions of one-variable modal formulas](strong-conservative-extension.md)
 
 ## Proof depends on
 

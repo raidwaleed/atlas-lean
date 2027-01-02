@@ -2,6 +2,9 @@
 
 Quantum foundations studies what quantum mechanics rules out and allows at the level of measurement outcomes, including contextuality, Bell nonlocality and bounds on quantum correlations.
 
+Mathematics Subject Classification (MSC2020): 81P05.
+
+- [Foundations and interpretation of quantum mechanics: core results](foundations-and-interpretation-core-results.md)
 - [Gleason's theorem](gleason-s-theorem/README.md)
 - [The CHSH game](the-chsh-game/README.md)
 - [Tsirelson's bound](tsirelson-s-bound/README.md)
@@ -22,6 +25,9 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Exact universality of CNOT and single-qubit gates](exact-universality-of-cnot-and-single-qubit-gates.md)
 
 - [At most five mutually unbiased bases in dimension six](mutually-unbiased-bases-dimension-six-upper-five.md)
+- [The traceless diagonal spaces of mutually unbiased bases are orthogonal](traceless-diagonal-spaces-of-unbiased-bases-are-orthogonal.md)
+- [For d mutually unbiased bases, conjugation by the remaining space is a projection](conjugation-sum-for-d-unbiased-bases-is-a-projection.md)
+- [Fixed points of a unital sum of Hermitian conjugations](fixed-points-of-a-unital-sum-of-hermitian-conjugations.md)
 - [Completion of d mutually unbiased bases in dimension d](completion-of-d-mutually-unbiased-bases.md)
 - [Tsirelson's Problem and the Connes Embedding Conjecture](tsirelson-problem-and-connes-embedding/README.md)
 - [Pauli Groups, Pauli Twirls and Clifford Observables](pauli-groups-and-clifford-observables/README.md)
@@ -38,4 +44,5 @@ Quantum foundations studies what quantum mechanics rules out and allows at the l
 - [Finite-dimensional pure quantum state](finite-dimensional-pure-state.md)
 - [Finite-outcome projective measurement](finite-projective-measurement.md)
 - [Joint Born rule for local projective measurements](joint-projective-born-rule.md)
+- [Hidden variables and contextuality](hidden-variables-and-contextuality/README.md)
 - [Joint projective Born probabilities form a distribution](joint-projective-born-normalization.md)

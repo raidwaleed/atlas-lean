@@ -18,7 +18,7 @@ Let $(C, \sqsubseteq)$ be a [complete lattice](../../../../Order/lattices-boolea
 ## Proof depends on
 
 - [Sound, optimal and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
-- [Sound and complete abstractions are optimal](../../static-analysis/sound-optimal-and-complete-abstractions/sound-and-complete-abstractions-are-optimal.md)
+- [Optimality and existence of sound and complete abstractions](../../static-analysis/sound-optimal-and-complete-abstractions/sound-and-complete-abstractions-are-optimal.md)
 - [The fixed points of a monotone map form a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/fixed-points-complete-lattice.md)
 
 ## Sources

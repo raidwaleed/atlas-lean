@@ -21,7 +21,11 @@ import Mathlib.FieldTheory.Finite.Polynomial
 /-!
 # SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF[q] belongs to NP
 
-This module proves `quadraticEquations_mem_NP`. Membership is derived here.
+This module proves `quadraticEquations_mem_NP`. For the fixed-prime problem of satisfying all
+equations, see J. Håstad, S. Phillips and S. Safra, A well-characterized approximation problem,
+Information Processing Letters 47 (1993), 301–305, Theorem 4.2. Membership in NP for the decision
+problem with `q` and `K` as inputs is formalized here using Pratt's certificates (1975) for the
+primality of `q`.
 
 A certificate of an instance `(q, n, P, K)` consists of a primality certificate of `q`
 (`Cslib.Complexity.primalityCheck`), a list of points of `GF[q]ⁿ` such that every two polynomials of

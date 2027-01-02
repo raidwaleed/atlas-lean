@@ -16,6 +16,11 @@ See also: [Critical Pore Diameter threshold iff](../capillary-condensation-in-na
 
 Research level. Rieth, Yang, Wang and Dincă used this criterion to design M2Cl2(BTDD) frameworks with 22 Å channels that take up water at the reversibility limit; the material performance is experimental context, not part of the statement.
 
+## Remarks
+
+The formula is a semi-empirical criterion quoted from the capillary-condensation literature; for $\sigma>0$ and $0<T<T_c$, strict increase in $T$ and divergence as $T\uparrow T_c$
+follow from $D_c = 4\sigma/(1 - T/T_c)$.
+
 ## Sources
 
 - A. J. Rieth, S. Yang, E. N. Wang and M. Dincă, "Record Atmospheric Fresh Water Capture and Heat Transfer with a Material Operating at the Water Uptake Reversibility Limit", *ACS Central Science* (2017), [doi.org](https://doi.org/10.1021/acscentsci.7b00186), the definition of $D_c$ in the introduction.

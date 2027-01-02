@@ -244,6 +244,7 @@ public theorem brauerCut_principal (H P : Subgroup G) (hP : IsPGroup 2 P) (hpH :
       · have hne : MulAut.conj h x ≠ 1 := fun he ↦ hx ((MulAut.conj h).map_eq_one_iff.mp he)
         simp only [one_def, coeff_single, Finsupp.single_apply, ite_eq_right (Ne.symm hx),
           ite_eq_right (Ne.symm hne)]
+        simp
   have hkill := hmin (1 - a ^ n) (hone.sub (haH.pow n)) (by
     change (1 - a ^ n) * (1 - a ^ n) = _
     simp [mul_sub, sub_mul, hid.eq]) (by rw [map_sub, map_one, map_pow, haug, zero_pow hn.ne',

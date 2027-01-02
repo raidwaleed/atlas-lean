@@ -24,7 +24,8 @@ Exchangeability forces a distribution on labelled trees to be uniform within eac
 
 ## Depends on
 
-- [Sampling-consistent Markov branching models](../markov-branching-models-of-tree-shapes/sampling-consistent-markov-branching-models.md)
+- [Sampling consistency of tree-shape models](../markov-branching-models-of-tree-shapes/sampling-consistency-of-tree-shape-models.md)
+- [Tree probabilities in Aldous' beta-splitting model](../markov-branching-models-of-tree-shapes/tree-probabilities-in-aldous-beta-splitting-model.md)
 
 ## Sources
 

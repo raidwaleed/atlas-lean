@@ -6,7 +6,7 @@ $$\partial_tf(t,x)=-\partial_x\big[x(1-x)(\beta+\alpha x)f(t,x)\big]+\lambda f(t
 
 with $\alpha=R-S-T+P$, $\beta=S-P$, $\gamma=S+T-2P$ and average group payoff $G(x)=P+\gamma x+\alpha x^2$. The **Hölder exponent** $\theta$ of the initial measure $\mu_0$ near $x=1$ is the infimum of $\Theta\ge0$ such that $\mu_0[1-x,1]/x^\Theta$ has a positive finite limit as $x\to0$. In the explicit cases treated below the dynamics preserve it; the source does not prove preservation in general and leaves that to future work.
 
-**Theorem (Prisoner's Dilemma family).** Take $T=R+2$, $P=S+1$, i.e. payoffs $R=\gamma+P-1$, $S=P-1$, $T=\gamma+P+1$ with $\gamma>1$, so the within-group drift is $-x(1-x)(1+x)$ and $G(x)=P+\gamma x-x^2$. Let $\mu_0$ have Hölder exponent $\theta$ near $x=1$.
+**Theorem (Prisoner's Dilemma family).** Take $T=R+2$, $P=S+1$, i.e. payoffs $R=\gamma+P-1$, $S=P-1$, $T=\gamma+P+1$ with $\gamma>1$, so the within-group drift is $-x(1-x)(1+x)$ and $G(x)=P+\gamma x-x^2$. Let $\mu_0$ have Hölder exponent $\theta>0$ near $x=1$ (assumed here; source not consulted; for $\theta=0$ the point mass $\delta_1$ stays fixed although it is above the threshold, and the density below is not integrable).
 - If $\lambda(\gamma-1)<2\theta$, then $\mu_t\rightharpoonup\delta_0$: cooperation is lost.
 - If $\lambda(\gamma-1)>2\theta$, then $\mu_t$ converges weakly to the density
 
@@ -17,8 +17,8 @@ $$f^\theta_\infty(x)=Z^{-1}x^{\lambda(\gamma-1)-2\theta-1}(1-x)^{\theta-1}(1+x)^
 Moreover, for $\theta\ge1$ the modal group type of the steady state, $\hat x=\arg\sup_xf^\theta_\infty(x)$, tends, as $\lambda\to\infty$, to $\gamma-1$ when $1\le\gamma\le2$ and to $1$ when $\gamma>2$; so when the best group is mixed ($x^*=\gamma/2<1$) even arbitrarily strong group selection makes the most common group type less cooperative than the group optimum.
 
 **Theorem (Hawk–Dove family).** Take $T=R+1$, $S=P+1$, i.e. $R=\gamma+P-2$, $S=P+1$, $T=\gamma+P-1$, so the within-group drift is $x(1-x)(1-2x)$ with interior equilibrium $x=1/2$. Let $\mu_0$ have Hölder exponents $\zeta>0$ near $0$ and $\theta$ near $1$.
-- If $\lambda(\gamma-3)<2\theta$, then $\mu_t\rightharpoonup\delta_{1/2}$.
-- If $\lambda(\gamma-3)>2\theta$, then $\mu_t$ converges to the density supported on $[1/2,1]$
+- If $\lambda(\gamma-3)<2\theta$, and $\gamma\ge1$ or $\lambda(1-\gamma)\le2\zeta$ (assumed here; source not consulted; for $\gamma<1$ group selection favours groups near $x=0$, since $G(0)-G(1/2)=(1-\gamma)/2>0$, and these can keep mass away from $x=1/2$ when $\lambda(1-\gamma)>2\zeta$), then $\mu_t\rightharpoonup\delta_{1/2}$.
+- If $\lambda(\gamma-3)>2\theta$ and $\theta>0$ (assumed here; source not consulted; for $\theta=0$ the density below contains the factor $(1-x)^{-1}$, which is not integrable near $x=1$), then $\mu_t$ converges to the density supported on $[1/2,1]$
 
 $$f_\infty(x)=Z^{-1}(2x-1)^{\lambda(\gamma-3)-2\theta-1}(1-x)^{\theta-1}x^{-\lambda(\gamma-2)+\theta-1},\qquad x\ge\tfrac12 .$$
 

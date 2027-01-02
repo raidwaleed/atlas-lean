@@ -13,6 +13,7 @@ import MathlibExt.AlgebraicGeometry.DiamondRelationKernelPair
 import MathlibExt.AlgebraicGeometry.PerfectoidAffineSections
 import MathlibExt.AlgebraicGeometry.PerfectoidPointwiseSections
 import MathlibExt.AlgebraicGeometry.PerfectoidSpaCompact
+public import Mathlib.CategoryTheory.Limits.Shapes.KernelPair
 
 /-!
 # Pointwise descent of sections of perfectoid spaces

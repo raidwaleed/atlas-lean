@@ -12,7 +12,7 @@ Changing an integer representative by a multiple of $n$ is exactly adding an ele
 
 ## In Mathlib
 
-- [`Int.quotientZMultiplesNatEquivZMod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/QuotientGroup.lean#L40 "Int.quotientZMultiplesNatEquivZMod") — the corresponding additive-group quotient.
-- [`ZMod.ker_intCastRingHom`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/ZMod.lean#L29 "ZMod.ker_intCastRingHom") — the kernel of integer reduction.
-- [`ZMod.commRing`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Defs.lean#L171 "ZMod.commRing") — the commutative ring structure on residues.
-- [`ZMod.valMinAbs_spec`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/ValMinAbs.lean#L82 "ZMod.valMinAbs_spec") — a canonical signed representative at positive modulus.
+- [`Int.quotientZMultiplesNatEquivZMod`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/ZMod/QuotientGroup.lean#L43 "Int.quotientZMultiplesNatEquivZMod") — the corresponding additive-group quotient.
+- [`ZMod.ker_intCastRingHom`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/ZMod.lean#L32 "ZMod.ker_intCastRingHom") — the kernel of integer reduction.
+- [`ZMod.commRing`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/ZMod/Defs.lean#L172 "ZMod.commRing") — the commutative ring structure on residues.
+- [`ZMod.valMinAbs_spec`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/ZMod/ValMinAbs.lean#L82 "ZMod.valMinAbs_spec") — a canonical signed representative at positive modulus.

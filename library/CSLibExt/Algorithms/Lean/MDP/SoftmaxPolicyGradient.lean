@@ -100,40 +100,28 @@ private theorem hasDerivAt_softmax_average {v w : A → ℝ} (a : A)
     HasDerivAt
       (fun x => ∑ b, exp (Function.update v a x b) / (∑ c, exp (Function.update v a x c)) * w b)
       (exp (v a) / (∑ c, exp (v c)) * w a) (v a) := by
-  have hu : ∀ b, HasDerivAt (fun x => Function.update v a x b) (if b = a then 1 else 0) (v a) := by
+  have hu : ∀ b, HasDerivAt (fun x => exp (Function.update v a x b))
+      (if b = a then exp (v a) else 0) (v a) := by
     intro b
     by_cases hb : b = a
     · subst hb
-      simpa using hasDerivAt_id' (v b)
-    · simpa [Function.update_of_ne hb, hb] using hasDerivAt_const (v a) (v b)
+      simpa using hasDerivAt_exp (v b)
+    · simpa [Function.update_of_ne hb, hb] using hasDerivAt_const (v a) (exp (v b))
   -- with `v_x = Function.update v a x`: the denominator `D x = ∑ c, exp (v_x c)` and the
   -- numerator `N x = ∑ b, exp (v_x b) * w b`
   have hD : HasDerivAt (fun x => ∑ c, exp (Function.update v a x c)) (exp (v a)) (v a) := by
-    convert HasDerivAt.sum (u := Finset.univ) fun c _ => (hu c).exp using 1
-    · ext x
-      simp
-    · simp
+    simpa using HasDerivAt.fun_sum (u := Finset.univ) fun c _ => hu c
   have hN : HasDerivAt (fun x => ∑ b, exp (Function.update v a x b) * w b) (exp (v a) * w a)
       (v a) := by
-    convert HasDerivAt.sum (u := Finset.univ) fun b _ => ((hu b).exp).mul_const (w b) using 1
-    · ext x
-      simp
-    · simp
-  have hZ : 0 < ∑ c, exp (v c) := Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty
-  have hN0 : ∑ b, exp (v b) * w b = 0 := by
-    have : ∑ b, exp (v b) / (∑ c, exp (v c)) * w b =
-        (∑ b, exp (v b) * w b) / ∑ c, exp (v c) := by
-      rw [Finset.sum_div]
-      exact Finset.sum_congr rfl fun b _ => by ring
-    rw [this, div_eq_zero_iff] at hw
-    exact hw.resolve_right hZ.ne'
-  convert hN.div hD (by simpa using hZ.ne') using 1
-  · ext x
-    rw [Pi.div_apply, Finset.sum_div]
-    exact Finset.sum_congr rfl fun b _ => by ring
-  · simp only [Function.update_eq_self, hN0]
-    field_simp
-    ring
+    simpa using HasDerivAt.fun_sum (u := Finset.univ) fun b _ => (hu b).mul_const (w b)
+  have hZ : ∑ c, exp (v c) ≠ 0 :=
+    (Finset.sum_pos (fun _ _ => exp_pos _) Finset.univ_nonempty).ne'
+  simp only [div_mul_eq_mul_div, ← Finset.sum_div] at hw ⊢
+  have hN0 := (div_eq_zero_iff.1 hw).resolve_right hZ
+  refine (hN.fun_div hD (by simpa using hZ)).congr_deriv ?_
+  simp only [Function.update_eq_self, hN0]
+  field_simp
+  ring
 
 /-- **The policy gradient theorem for softmax policies** (AKLM Lemma C.1; AJKS Lemma 12.2): the
 partial derivative of `θ ↦ V^{π_θ}(μ)` in the coordinate `θ(s, a)` is
@@ -151,46 +139,25 @@ theorem hasDerivAt_softmaxObjective (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
   set h : ℝ → ℝ := fun x => ∑ b, Real.exp (Function.update (θ s) a x b) /
     (∑ c, Real.exp (Function.update (θ s) a x c)) * w b
   have hθx0 : θx (θ s a) = θ := by simp [θx]
-  -- the policies `π_{θx x}` and `π_θ` agree outside `s`
-  have hprob_ne : ∀ x s', s' ≠ s → ∀ b,
-      (softmax (θx x)).prob s' b = (softmax θ).prob s' b := by
-    intro x s' hs' b
-    rw [softmax_prob, softmax_prob]
-    simp only [θx, Function.update_of_ne hs']
-  have hprob_s : ∀ x b, (softmax (θx x)).prob s b = Real.exp (Function.update (θ s) a x b) /
-      ∑ c, Real.exp (Function.update (θ s) a x c) := by
-    intro x b
-    rw [softmax_prob]
-    simp only [θx, Function.update_self]
   -- the performance difference lemma leaves only the term of the state `s`
-  have hdiff : ∀ x, softmaxObjective hM hγ0 hγ1 μ (θx x) - softmaxObjective hM hγ0 hγ1 μ θ =
-      g x * h x := by
+  have hdiff : ∀ x, softmaxObjective hM hγ0 hγ1 μ (θx x) =
+      softmaxObjective hM hγ0 hγ1 μ θ + g x * h x := by
     intro x
+    rw [← sub_eq_iff_eq_add']
     unfold softmaxObjective
     rw [performance_difference_initial hM hγ0 hγ1 (softmax θ) (softmax (θx x)) μ,
-      Finset.sum_eq_single s]
-    · simp only [g, h, w, hprob_s]
+      Finset.sum_eq_single_of_mem s (Finset.mem_univ s) fun s' _ hs' => ?_]
+    · simp only [g, h, w, softmax_prob, θx, Function.update_self]
       ring
-    · intro s' _ hs'
-      simp only [hprob_ne x s' hs']
-      rw [sum_prob_mul_advantage, mul_zero]
-    · intro hs
-      exact absurd (Finset.mem_univ s) hs
+    · simp only [softmax_prob, θx, Function.update_of_ne hs']
+      simp only [← softmax_prob, sum_prob_mul_advantage, mul_zero]
   -- the derivative of `h`
   have hw : ∑ b, Real.exp (θ s b) / (∑ c, Real.exp (θ s c)) * w b = 0 := by
-    have := sum_prob_mul_advantage hM hγ0 hγ1 (softmax θ) s
-    simpa only [softmax_prob] using this
-  have hh := hasDerivAt_softmax_average a hw
-  have hh0 : h (θ s a) = 0 := by
-    simpa only [h, Function.update_eq_self] using hw
+    simpa only [softmax_prob] using sum_prob_mul_advantage hM hγ0 hγ1 (softmax θ) s
+  have hh0 : h (θ s a) = 0 := by simpa only [h, Function.update_eq_self] using hw
   -- the continuity of `g`
-  have hθc : ∀ s' c, Continuous fun x => θx x s' c := by
-    intro s' c
-    by_cases hs : s' = s
-    · by_cases hc : c = a
-      · simpa only [θx, hs, hc, Function.update_self] using continuous_id'
-      · simpa only [θx, hs, Function.update_self, Function.update_of_ne hc] using continuous_const
-    · simpa only [θx, Function.update_of_ne hs] using continuous_const
+  have hθ : Continuous θx := continuous_const.update s (continuous_const.update a continuous_id)
+  have hθc s' c : Continuous fun x => θx x s' c := (continuous_apply_apply s' c).comp hθ
   have hg : Tendsto g (𝓝 (θ s a))
       (𝓝 ((1 - γ)⁻¹ * ∑ s₀, μ s₀ * occupancy hM hγ0 hγ1 (softmax θ) s₀ s)) := by
     refine (tendsto_finsetSum _ fun s₀ _ => ((tendsto_occupancy_of_tendsto hM hγ0 hγ1
@@ -202,17 +169,13 @@ theorem hasDerivAt_softmaxObjective (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
         fun x => (sum_exp_pos (θx x) s').ne'
     simpa only [hθx0] using hc.tendsto (θ s a)
   -- the difference quotient
-  have key := (hg.mono_left nhdsWithin_le_nhds).mul (hasDerivAt_iff_tendsto_slope.1 hh)
-  have hL : softmaxPolicyGradient hM hγ0 hγ1 μ θ s a =
-      ((1 - γ)⁻¹ * ∑ s₀, μ s₀ * occupancy hM hγ0 hγ1 (softmax θ) s₀ s) *
-        (Real.exp (θ s a) / (∑ c, Real.exp (θ s c)) * w a) := by
-    rw [softmaxPolicyGradient, softmax_prob]
-    ring
-  rw [hasDerivAt_iff_tendsto_slope, hL]
-  refine Tendsto.congr (fun x => ?_) key
-  rw [slope_def_field, slope_def_field]
-  change g x * ((h x - h (θ s a)) / (x - θ s a)) = (softmaxObjective hM hγ0 hγ1 μ (θx x) -
-    softmaxObjective hM hγ0 hγ1 μ (θx (θ s a))) / (x - θ s a)
-  rw [hh0, sub_zero, ← mul_div_assoc, hθx0, hdiff x]
+  have key := (hg.mono_left nhdsWithin_le_nhds).mul
+    (hasDerivAt_iff_tendsto_slope.1 (hasDerivAt_softmax_average a hw))
+  rw [hasDerivAt_iff_tendsto_slope, softmaxPolicyGradient, softmax_prob, mul_assoc]
+  refine key.congr fun x => ?_
+  rw [slope_def_field, slope_def_field, hdiff, hdiff]
+  change g x * ((h x - h (θ s a)) / _) = _
+  rw [hh0]
+  ring
 
 end Cslib.Algorithms.Lean.MarkovDecision.Simplex

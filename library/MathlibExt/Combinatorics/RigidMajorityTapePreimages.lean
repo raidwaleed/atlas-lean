@@ -39,6 +39,10 @@ def smooth (x : ℤ → Bool) (i : ℤ) := (x (i-1) && x i) || (x (i-1) && x (i+
 
 private theorem val (x : ℤ → Bool) (i : ℤ) : smooth x i = vote (x (i-1)) (x i) (x (i+1)) := rfl
 
+private theorem vote_offset {x y : ℤ → Bool} (h : smooth x = y) (c k : ℤ) :
+    vote (x (c + (k - 1))) (x (c + k)) (x (c + (k + 1))) = y (c + k) := by
+  simpa only [val, add_sub_assoc, add_assoc] using congrFun h (c + k)
+
 private def block (y : ℤ → Bool) (c : ℤ) (v : Bool) (l u : ℤ) :=
   ∀ k : ℤ, l ≤ k → k ≤ u → y (c+k) = v
 
@@ -69,33 +73,13 @@ private theorem neighborhood (x y : ℤ → Bool) (same : smooth x = y) (fixed :
     (c : ℤ) (ne : x c ≠ y c) : (block y c (y c) (-2) 2) ∨
       (block y c (y c) (-2) 0 ∧ block y c (!(y c)) 1 3) ∨
       (block y c (!(y c)) (-3) (-1) ∧ block y c (y c) 0 2) := by
-  have y0 : y (c+(-3)) = vote (x (c+(-4))) (x (c+(-3))) (x (c+(-2))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have y1 : y (c+(-2)) = vote (x (c+(-3))) (x (c+(-2))) (x (c+(-1))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have y2 : y (c+(-1)) = vote (x (c+(-2))) (x (c+(-1))) (x (c+(0))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have y3 : y (c+(0)) = vote (x (c+(-1))) (x (c+(0))) (x (c+(1))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have y4 : y (c+(1)) = vote (x (c+(0))) (x (c+(1))) (x (c+(2))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have y5 : y (c+(2)) = vote (x (c+(1))) (x (c+(2))) (x (c+(3))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have y6 : y (c+(3)) = vote (x (c+(2))) (x (c+(3))) (x (c+(4))) := by
-    rw [← same, val]; congr 2 <;> omega
-  have s2 : vote (y (c+(-2))) (y (c+(-1))) (y (c+(0))) = y (c+(-1)) := by
-    have h := congrFun fixed (c+(-1)); rw [val] at h
-    convert h using 3 <;> omega
-  have s3 : vote (y (c+(-1))) (y (c+(0))) (y (c+(1))) = y (c+(0)) := by
-    have h := congrFun fixed (c+(0)); rw [val] at h
-    convert h using 3 <;> omega
-  have s4 : vote (y (c+(0))) (y (c+(1))) (y (c+(2))) = y (c+(1)) := by
-    have h := congrFun fixed (c+(1)); rw [val] at h
-    convert h using 3 <;> omega
+  have step := vote_offset same c
+  have stable := vote_offset fixed c
   have z := local_bits (x (c+(-4))) (x (c+(-3))) (x (c+(-2))) (x (c+(-1)))
     (x (c+(0))) (x (c+(1))) (x (c+(2))) (x (c+(3))) (x (c+(4)))
-  simp only [← y0, ← y1, ← y2, ← y3, ← y4, ← y5, ← y6] at z
-  have z := z s2 s3 s4 (by simpa only [add_zero] using ne)
+  -- `erw` evaluates the neighboring offsets when matching the seven votes.
+  erw [step (-3), step (-2), step (-1), step 0, step 1, step 2, step 3] at z
+  have z := z (stable (-1)) (stable 0) (stable 1) (by simpa only [add_zero] using ne)
   simp only [add_zero] at z
   rcases z with z | z | z
   · left; intro k lo hi; interval_cases k <;> simp_all
@@ -105,47 +89,20 @@ private theorem neighborhood (x y : ℤ → Bool) (same : smooth x = y) (fixed :
 private theorem bump (y : ℤ → Bool) (fixed : smooth y = y) (c : ℤ)
     (one : block y c (y c) (-2) 2 ∨ (block y c (y c) (-2) 0 ∧ block y c (!(y c)) 1 3)) :
     ∃ x, x ≠ y ∧ smooth x = y := by
-  classical
-  rcases one with z | ⟨a,b⟩
-  · let x := fun i : ℤ ↦ if i = c then !(y i) else y i
-    refine ⟨x,?_,?_⟩
-    · intro eq; have bad := congrFun eq c; cases e : y c <;> simp [x,e] at bad
-    · funext i
-      have s0 : y (c+(-2)) = y c := z _ (by norm_num) (by norm_num)
-      have s1 : y (c+(-1)) = y c := z _ (by norm_num) (by norm_num)
-      have s3 : y (c+(1)) = y c := z _ (by norm_num) (by norm_num)
-      have s4 : y (c+(2)) = y c := z _ (by norm_num) (by norm_num)
-      by_cases near : c-1 ≤ i ∧ i ≤ c+1
-      · obtain ⟨lo,hi⟩ := near
-        have casesI : i = c+(-1) ∨ i = c+(0) ∨ i = c+(1) := by omega
-        rcases casesI with rfl | rfl | rfl <;> rw [val] <;> simp only [x,vote]
-        all_goals ring_nf at *; simp_all
-      · have far (k : ℤ) (l : -1 ≤ k) (u : k ≤ 1) : x (i+k) = y (i+k) := by
-          simp only [x]; rw [ite_eq_right (by omega)]
-        rw [← congrFun fixed i, val, val]; congr 1
-        · simpa only [sub_eq_add_neg] using far (-1) (by decide) (by decide)
-        · simpa only [add_zero] using far 0 (by decide) (by decide)
-        · exact far 1 (by decide) (by decide)
-  · let x := fun i : ℤ ↦ if i = c ∨ i = c+1 then !(y i) else y i
-    refine ⟨x,?_,?_⟩
-    · intro eq; have bad := congrFun eq c; cases e : y c <;> simp [x,e] at bad
-    · funext i
-      have s0 : y (c+(-2)) = y c := a _ (by norm_num) (by norm_num)
-      have s1 : y (c+(-1)) = y c := a _ (by norm_num) (by norm_num)
-      have s3 : y (c+(1)) = !(y c) := b _ (by norm_num) (by norm_num)
-      have s4 : y (c+(2)) = !(y c) := b _ (by norm_num) (by norm_num)
-      have s5 : y (c+(3)) = !(y c) := b _ (by norm_num) (by norm_num)
-      by_cases near : c-1 ≤ i ∧ i ≤ c+2
-      · obtain ⟨lo,hi⟩ := near
-        have casesI : i = c+(-1) ∨ i = c+(0) ∨ i = c+(1) ∨ i = c+(2) := by omega
-        rcases casesI with rfl | rfl | rfl | rfl <;> rw [val] <;> simp only [x,vote]
-        all_goals ring_nf at *; simp_all
-      · have far (k : ℤ) (l : -1 ≤ k) (u : k ≤ 1) : x (i+k) = y (i+k) := by
-          simp only [x]; rw [ite_eq_right (by omega)]
-        rw [← congrFun fixed i, val, val]; congr 1
-        · simpa only [sub_eq_add_neg] using far (-1) (by decide) (by decide)
-        · simpa only [add_zero] using far 0 (by decide) (by decide)
-        · exact far 1 (by decide) (by decide)
+  -- Copying the center to its right changes that site only at a block boundary.
+  let x (i : ℤ) := if i = c then !(y c) else if i = c + 1 then y c else y i
+  refine ⟨x, ?_, ?_⟩
+  · intro eq
+    simpa [x] using congrFun eq c
+  funext i
+  by_cases near : i = c - 1 ∨ i = c ∨ i = c + 1 ∨ i = c + 2
+  · unfold block at one
+    rcases near with rfl | rfl | rfl | rfl <;> rw [val]
+    all_goals
+      rcases one with h | ⟨h, h'⟩ <;>
+        simp +contextual (disch := decide) [x, vote, sub_eq_add_neg, add_assoc, *]
+  · rw [← congrFun fixed i, val, val]
+    simp (disch := omega) only [x, ite_eq_right]
 
 /-- **A one-site or two-site edit witnesses nonunique stable-tape ancestry.**
 Suppose a two-sided bit tape is unchanged by synchronous majority. It has a different

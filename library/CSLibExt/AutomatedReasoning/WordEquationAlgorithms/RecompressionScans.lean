@@ -187,14 +187,12 @@ private theorem block_scanned (keys : List (Letter α × ℕ)) (n : ℕ)
     | .inl a :: xs =>
       rw [BlockScan]
       let t := xs.takeWhile (· == Sum.inl a)
-      have he : t ++ xs.drop t.length = xs := by
-        obtain ⟨r, hr⟩ := List.takeWhile_prefix (l := xs) (· == Sum.inl a)
-        change t ++ r = xs at hr
-        conv => lhs; rhs; arg 2; rw [← hr]
-        rw [List.drop_left, hr]
+      have he : t ++ xs.drop t.length = xs :=
+        List.prefix_iff_eq_append.mp (List.takeWhile_prefix _)
       have ht : t = List.replicate t.length (Sum.inl a) :=
         List.eq_replicate_iff.mpr ⟨rfl, fun b hb => beq_iff_eq.mp
           (List.all_eq_true.mp List.all_takeWhile b hb)⟩
+      dsimp only
       split
       next i hi =>
         obtain ⟨hl, hk, _⟩ := List.findIdx?_eq_some_iff_getElem.mp hi
@@ -230,12 +228,8 @@ private theorem pair_stable (ht : pairsOnly tab) (n m : ℕ)
         next i hi =>
           obtain ⟨a, b, he, _⟩ := pair_found ht hi
           rw [he]
-          apply congrArg (List.cons _)
-          apply ih <;> simp_all only [List.length_cons, List.length_drop, Option.getD_some,
-            List.length_nil] <;> omega
-        next =>
-          exact congrArg (List.cons x) (ih m (Nat.le_of_succ_le_succ hn)
-            (Nat.le_of_succ_le_succ hm))
+          exact congrArg _ (ih _ (by simp at *; omega) (by simp at *; omega))
+        next => exact congrArg _ (ih m (Nat.le_of_succ_le_succ hn) (Nat.le_of_succ_le_succ hm))
 
 private theorem block_stable (keys : List (Letter α × ℕ)) (n m : ℕ)
     (hn : w.length ≤ n) (hm : w.length ≤ m) :
@@ -257,6 +251,7 @@ private theorem block_stable (keys : List (Letter α × ℕ)) (n m : ℕ)
             (Nat.le_of_succ_le_succ hm))
         | inl a =>
           rw [BlockScan, BlockScan]
+          dsimp only
           congr 1
           apply ih <;> simp only [List.length_cons, List.length_drop] at * <;> omega
 
@@ -272,21 +267,13 @@ private theorem pair_lookup (ht : pairsOnly tab) (hu : u ≠ [])
       (fun c d he => h c d (List.mem_cons_of_mem _ he))
     have he : ([a, b].map Sum.inl).isPrefixOf (u ++ w) =
         ([a, b].map Sum.inl).isPrefixOf u := by
-      apply Bool.eq_iff_iff.mpr
-      rw [List.isPrefixOf_iff_prefix, List.isPrefixOf_iff_prefix]
-      cases u with
-      | nil => contradiction
-      | cons x xs =>
-        cases xs with
-        | nil =>
-          cases w with
-          | nil => simp
-          | cons y ys =>
-            have hh := h a b (by simp)
-            simp only [List.getLast?_singleton, List.head?_cons, Option.some.injEq] at hh
-            simp [List.cons_prefix_cons]
-            grind
-        | cons y ys => simp [List.cons_prefix_cons]
+      have hh := h a b (by simp)
+      rw [Bool.eq_iff_iff, List.isPrefixOf_iff_prefix, List.isPrefixOf_iff_prefix]
+      rcases u with _ | ⟨x, _ | ⟨y, ys⟩⟩
+      · contradiction
+      · cases w <;> simp_all [List.cons_prefix_cons]
+        grind
+      · simp [List.cons_prefix_cons]
     rw [List.findIdx?_cons, List.findIdx?_cons, he, ih']
 
 private theorem pair_append (ht : pairsOnly tab)
@@ -323,16 +310,11 @@ private theorem run_append (a : Letter α)
   induction u with
   | nil =>
     have hw := h a a rfl rfl
-    cases w with
-    | nil => rfl
-    | cons x xs =>
-      have hx : x ≠ Sum.inl a := fun e => hw (congrArg some e)
-      simp [hx]
+    cases w <;> simp_all
   | cons x xs ih =>
     by_cases hx : x = Sum.inl a
     · subst x
-      have hs := h.suffix (l := [Sum.inl a]) (u := Sum.inl a :: xs)
-      simp [ih hs]
+      simp [ih (h.suffix (l := [Sum.inl a]) (u := Sum.inl a :: xs))]
     · simp [hx]
 
 private theorem block_append (keys : List (Letter α × ℕ))
@@ -354,8 +336,9 @@ private theorem block_append (keys : List (Letter α × ℕ))
         exact congrArg (List.cons (.inr v)) (ih ht (Nat.le_of_succ_le_succ hn))
       | inl a =>
         have hl := (List.takeWhile_prefix (l := xs) (· == Sum.inl a)).length_le
-        rw [BlockScan, BlockScan.eq_4 (xs := xs), run_append a h,
-          List.drop_append_of_le_length hl, List.append_assoc]
+        rw [BlockScan, BlockScan.eq_4 (xs := xs), run_append a h]
+        dsimp only
+        rw [List.drop_append_of_le_length hl, List.append_assoc]
         exact congrArg (_ ++ ·) (ih (ht.drop _) (by rw [List.length_drop]; simp at hn; omega))
 
 end
@@ -391,10 +374,7 @@ private theorem scan_letters_append {f : List (Letter α ⊕ V) → List (Letter
     scanLetters f (xs ++ ys) = scanLetters f xs ++ scanLetters f ys := by
   unfold scanLetters
   rw [List.map_append, ha, List.filterMap_append]
-  intro a b hab hx hy
-  apply h a b hab
-  · simpa using hx
-  · simpa using hy
+  exact fun a b hab hx hy => h a b hab (by simpa using hx) (by simpa using hy)
 
 private theorem scan_eval {f : List (Letter α ⊕ V) → List (Letter α ⊕ V)}
     {P : Letter α → Letter α → Prop}

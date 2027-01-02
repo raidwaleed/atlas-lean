@@ -51,7 +51,7 @@ private lemma compounding_eq_exp {u : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 0
   filter_upwards [hu.eventually_const_lt (by norm_num : (-1 : ℝ) < 0)] with n hn
   have hp : 0 < 1 + u n := by linarith
   rw [mul_assoc, mul_logCost, show -((n : ℝ) * (u n - log (1 + u n))) =
-    n * log (1 + u n) - n * u n by ring, exp_sub, exp_nat_mul (log (1 + u n)) n, exp_log hp]
+    n * log (1 + u n) - n * u n by ring, exp_sub, exp_nat_mul n (log (1 + u n)), exp_log hp]
 
 /-- **Finite relative limits of compound exponentials.** Let $u_n$ be a real sequence tending
 to zero and $L$ a real number. The ratio $(1+u_n)^n/\exp(nu_n)$ tends to $\exp(-L/2)$ if and

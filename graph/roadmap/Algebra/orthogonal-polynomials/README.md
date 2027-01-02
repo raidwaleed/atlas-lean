@@ -2,6 +2,9 @@
 
 Classical and combinatorial families of polynomials, their recurrences and generating functions, and orthogonality via Favard's theorem, J-fractions and Riordan arrays.
 
+Mathematics Subject Classification (MSC2020): 33C45.
+
+- [Classical orthogonal polynomials: core results](classical-orthogonal-polynomials-core-results.md)
 - [Arithmetic of diagonal Laguerre polynomials](diagonal-laguerre-polynomials/README.md)
 - [Bessel polynomials](bessel-polynomials/README.md)
 - [Catalan-type polynomials](catalan-type-polynomials/README.md)
@@ -21,6 +24,9 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Binomial theorem for rising factorials](asc-pochhammer-eval-add.md)
 - [Rising factorial polynomials and their roots](rising-and-falling-factorial-polynomials/README.md)
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)
+- [Orthogonality of the Laguerre polynomials](orthogonality-of-laguerre-polynomials.md)
+- [Generating function of the Laguerre polynomials](generating-function-of-laguerre-polynomials.md)
+- [Mehler's formula for the probabilists' Hermite polynomials](mehler-formula.md)
 - [Coprimality of Fibonacci and Lucas polynomials](coprimality-of-fibonacci-and-lucas-polynomials.md)
 - [Signed index reduction for Fibonacci and Lucas resultants](signed-index-reduction-for-polynomial-resultants.md)
 - [Resultant of two Fibonacci polynomials](resultant-of-two-fibonacci-polynomials.md)

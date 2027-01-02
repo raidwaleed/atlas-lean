@@ -6,7 +6,7 @@ It is $T$, not necessarily $R$, that is local under these conditions.
 
 ## Depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Nilradical of a commutative ring](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical.md)
 - [Subring containing the identity](../../rings-and-fields/subring-with-identity.md)
@@ -17,7 +17,7 @@ It is $T$, not necessarily $R$, that is local under these conditions.
 
 ## Proof depends on
 
-- [Unit-additive rings](unit-additive.md)
+- [Unit-additive rings](../../../RingTheory/ideals-and-constructions/localization-of-rings-and-modules/localization-away-from-an-element-and-prime-avoi/unit-additivity-on-principal-opens/unit-additive-rings.md)
 - [Reading route: core graduate commutative algebra](../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §1, for the nilradical as the ideal of nilpotent elements.
 - [Subring containing the identity](../../rings-and-fields/subring-with-identity.md)
 - [The nilradical of a commutative ring is the intersection of its prime ideals](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical-intersection-of-primes.md)

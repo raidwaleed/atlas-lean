@@ -31,41 +31,27 @@ example (n : ℕ) :
 private abbrev path : CliqueClawFreeInstance := (3, [(1, 0), (1, 2)], 2)
 
 -- The certificate may list the endpoints in the opposite order to the edge.
-example : check (bitEncode path) (bitEncode [0, 1]) = true := by
-  rw [check_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold GraphColoring.WellFormed
-  decide
+example : check path [0, 1] = true := by decide
 
-example : check (bitEncode path) (bitEncode [0, 2]) = false := by
-  rw [← Bool.not_eq_true, check_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold GraphColoring.WellFormed
-  decide
+example : check path [0, 2] = false := by decide
 
--- Different payloads for the same vertex cannot pad a clique.
-example : check (bitEncode path) (delimit [false] ++ delimit [false, true]) = false := by
-  have hd : bitDecode (delimit [false] ++ delimit [false, true]) = some [2, 2] := rfl
-  rw [← Bool.not_eq_true, check_iff (bitDecode_bitEncode _) hd]
-  simp
+-- Different payloads for the same vertex decode to a repeated entry, which cannot pad a clique.
+example : bitDecode (delimit [false] ++ delimit [false, true]) = some [2, 2] := rfl
 
-example : check (bitEncode ((2, [(0, 1), (1, 0)], 2) : CliqueClawFreeInstance))
-    (bitEncode [0, 1]) = false := by
-  rw [← Bool.not_eq_true, check_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold GraphColoring.WellFormed
-  decide
+example : check path [2, 2] = false := by decide
+
+example : check (2, [(0, 1), (1, 0)], 2) [0, 1] = false := by decide
 
 -- The edge certificate passes, but an induced claw disqualifies the graph.
 private abbrev star : CliqueClawFreeInstance := (4, [(0, 1), (0, 2), (0, 3)], 2)
 
-example : check (bitEncode star) (bitEncode [0, 1]) = true ∧
-    cliqueClawFreeDec (bitEncode star) = false := by
+example : check star [0, 1] = true ∧ cliqueClawFreeDec (bitEncode star) = false := by
   have h : ¬ WellFormed star := by
     intro hw
     apply hw.2.1
     refine ⟨0, 1, 2, 3, ?_⟩
     simp [Graph, star, Cslib.Complexity.Karp.edgeGraph]
-  rw [check_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  exact ⟨by unfold GraphColoring.WellFormed; decide,
-    by simp [cliqueClawFreeDec, bitDecode_bitEncode, h]⟩
+  exact ⟨by decide, by simp [cliqueClawFreeDec, bitDecode_bitEncode, h]⟩
 
 example : cliqueClawFreeDec [true] = false := by rfl
 

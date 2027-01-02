@@ -15,7 +15,7 @@ and the uninformed bidders randomize so that the highest uninformed bid has the 
 
 - In every equilibrium the distributions of the informed bid and of the highest uninformed bid are as above, and the informed bidder's expected profit is $\mathbb E\big[(H-\beta(H))F_H(H)\big]$.
 
-**Remark.** Without a lower bound for the bids there are other equilibria. Let $V=X$ be uniform on $(0,1]$, let $n=1$ and put $B(t)=\tfrac t2-\tfrac1t$. If the informed bidder bids $B(V)$ and the uninformed one $B(U)$ with an independent uniform $U$, each bid is a best response, and the uninformed bidder's expected profit is $1$.
+**Remark.** Without a lower bound for the bids there are other equilibria. Let $V=X$ be uniform on $(0,1]$, let $n=1$ and put $B(t)=\tfrac t2-\tfrac1t$. If the informed bidder bids $B(V)$ and the uninformed one $B(U)$ with an independent uniform $U$, each bid is a best response, and the uninformed bidder's expected profit is $1$. But the equilibrium in the second item remains an equilibrium if there is no lower bound for the bids. The informed bid and the highest uninformed bid are both above $\underline h$ with probability one, so whoever bids $\underline h$ or less loses and gets $0$, which is no improvement.
 
 ## Expansion
 

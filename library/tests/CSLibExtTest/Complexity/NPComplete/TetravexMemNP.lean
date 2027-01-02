@@ -14,33 +14,29 @@ import all CSLibExt.Complexity.NPComplete.TetravexMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.Tetravex
 
-open MetaMathlibExt.BitstringEncoding
-
 -- In tile order: bottom right, top left, top right, bottom left.
-private def positions := bitEncode ([(1, 1), (0, 0), (1, 0), (0, 1)] : List Point)
+private def positions : List Point := [(1, 1), (0, 0), (1, 0), (0, 1)]
 
--- The noncanonical payload `[false]` denotes side length two. Vary the two labels
--- of the top left tile that face its neighbours.
-private def square (right bottom : ℕ) :=
-  delimit [false] ++ bitEncode ([(3, 0, 0, 4), (0, right, bottom, 0),
-    (0, 0, 3, 1), (2, 4, 0, 0)] : List Tile)
+-- Vary the two labels of the top left tile that face its neighbours.
+private def square (right bottom : ℕ) : List Tile :=
+  [(3, 0, 0, 4), (0, right, bottom, 0), (0, 0, 3, 1), (2, 4, 0, 0)]
 
-example : verify (square 1 2, positions) = true := by decide +kernel
-example : verify (square 0 2, positions) = false := by decide +kernel
-example : verify (square 1 0, positions) = false := by decide +kernel
+example : check 2 (square 1 2) positions = true := by decide
+example : check 2 (square 0 2) positions = false := by decide
+example : check 2 (square 1 0) positions = false := by decide
 
 -- Equal tiles are distinct occurrences. The certificate must not repeat, omit or
 -- put a position outside the board, even when every edge matches.
-private def repeated := bitEncode ((2, List.replicate 4 (0, 0, 0, 0)) : TetravexInstance)
+private def repeated : List Tile := List.replicate 4 (0, 0, 0, 0)
 
-example : verify (repeated, positions) = true := by decide
-example : verify (repeated, bitEncode [(0, 0), (1, 0), (0, 1), (0, 1)]) = false := by decide
-example : verify (repeated, bitEncode [(0, 0), (1, 0), (0, 1)]) = false := by decide
-example : verify (repeated, bitEncode [(0, 0), (1, 0), (0, 1), (1, 2)]) = false := by decide
+example : check 2 repeated positions = true := by decide
+example : check 2 repeated [(0, 0), (1, 0), (0, 1), (0, 1)] = false := by decide
+example : check 2 repeated [(0, 0), (1, 0), (0, 1)] = false := by decide
+example : check 2 repeated [(0, 0), (1, 0), (0, 1), (1, 2)] = false := by decide
 
-example : verify (bitEncode ((0, []) : TetravexInstance), []) = true := by decide
-example : verify (bitEncode ((1, []) : TetravexInstance), []) = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (repeated, [true]) = false := by decide
+example : check 0 [] [] = true := by decide
+example : check 1 [] [] = false := by decide
+
+example : tetravexDec ∈ Cslib.Complexity.NP := tetravex_mem_NP
 
 end MetaMathlibExt.Complexity.NPComplete.Tetravex

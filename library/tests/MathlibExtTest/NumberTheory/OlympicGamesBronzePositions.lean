@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.OlympicGamesBronzePositions
+import Mathlib.Algebra.Polynomial.Expand
 
 /-!
 # Tests for the bronze game

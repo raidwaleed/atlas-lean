@@ -10,7 +10,7 @@ with environment-dependent optimum $o$. Put the new optimum at $o = 0$; the ance
 
 $$f_y(y) = \frac{\exp\!\big(-\tfrac{r_{\max}}{\lambda}(2 + y_D - y)\big)\,\big(\tfrac{r_{\max}}{\lambda}\big)^{n/2}(1-y)^{n/2-1}\,{}_0F_1\!\big(\tfrac n2;\,(\tfrac{r_{\max}}{\lambda})^2(1+y_D)(1-y)\big)}{\Gamma(n/2)} .$$
 
-**Rescue probability.** The probability of evolutionary rescue is
+**Rescue probability.** Treat the decline of the wild type as deterministic, $N_0e^{-r_Dt}$, and the standing mutants present at $t=0$ as independent Poisson numbers in each fitness class (approximations assumed here; source not consulted). Then the probability of evolutionary rescue is
 
 $$P_R = 1 - e^{-N_0\,\omega}, \qquad \omega = \omega_{DN} \ (\text{clonal start}), \quad \omega = \omega_{DN} + \omega_{SV} \ (\text{start at mutation–selection balance}),$$
 
@@ -18,7 +18,7 @@ with per-capita rescue rates from de novo and standing variation
 
 $$\omega_{DN} = \frac{U}{r_D}\int_0^1 \pi(y)\,f_y(y)\,dy, \qquad \omega_{SV} = U\int_0^1 \frac{\pi(y)}{c_H(y)}\,f_y(y)\,dy, \qquad \pi(y) = 1 - e^{-2 y r_{\max}/\sigma},$$
 
-where $c_H(y) = 1/\mathbb{E}(1/c \mid y)$ is the harmonic mean, over mutants of scaled growth $y$ in the new environment, of their cost $c = \lVert z - z_A\rVert^2/2$ in the previous environment. For $n \ge 2$, $c_H(y) = \lambda \big/ \big(e^{v(y)} E_{(n-1)/2}(v(y))\big)$ with $v(y) = \frac{r_{\max}}{\lambda}\big(2 + y_D - 2\sqrt{(1+y_D)(1-y)} - y\big)$ and $E_k(z) = \int_1^\infty e^{-zt}t^{-k}\,dt$.
+where $c_H(y) = 1/\mathbb{E}(1/c \mid y)$ is the harmonic mean, over mutants of scaled growth $y$ in the new environment, of their cost $c = \lVert z - z_A\rVert^2/2$ in the previous environment. For $n \ge 2$ and $\lambda \ll r_{\max}\sqrt{(1+y_D)(1-y)}$ (assumed here; source not consulted), $c_H(y) \approx \lambda \big/ \big(e^{v(y)} E_{(n-1)/2}(v(y))\big)$ with $v(y) = \frac{r_{\max}}{\lambda}\big(2 + y_D - 2\sqrt{(1+y_D)(1-y)} - y\big)$ and $E_k(z) = \int_1^\infty e^{-zt}t^{-k}\,dt$.
 
 Unlike context-independent rescue models, where the proportion $q_R$ of rescue mutations and their cost are fixed, here both depend on the stress through $r_D$, because a larger shift of the optimum leaves fewer and weaker mutants with positive growth.
 

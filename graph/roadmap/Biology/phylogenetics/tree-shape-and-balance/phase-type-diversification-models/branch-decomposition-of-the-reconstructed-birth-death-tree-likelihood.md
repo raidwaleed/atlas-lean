@@ -29,6 +29,10 @@ $$\mathcal L(T)=(\ell-1)!\prod_{(x,z)}\lambda\,G_x(z)\prod_{\tilde b}D(\tilde b)
 7. For every $z$ with $0\le z\le t$, the series $\sum_{n\ge0}h^{(0)}_n(z)$ has sum $D(z)$, $0\le D(z)\le1$, and $D$ has derivative $-(\lambda+\mu)D(z)+2\lambda\,E(z)\,D(z)$ at $z$.
 8. For all $x_1,x_2$ with $0<x_1<x_2$, the three-tip first-event likelihood satisfies $\mathcal L_3(x_1,x_2)=2\bigl(\lambda\,G_{x_1}(x_2-x_1)\bigr)D(x_2)\,D(x_1)^2$, $1-E(x_2)>0$, and the Nee three-tip likelihood satisfies $\mathcal L_{\mathrm{Nee}}(x_1,x_2)=\mathcal L_3(x_1,x_2)/(1-E(x_2))^2$.
 
+## Proof sketch
+
+In the underlying birth–death process, events occur at total rate $\lambda+\mu$; a death ends the lineage, and a birth whose one daughter leaves no descendants by the present (a hidden speciation) is invisible. Each birth offers two daughters that may be the hidden one, which gives, writing $G=G_x$, the renewal equation $G(z)=e^{-(\lambda+\mu)z}+\int_0^z e^{-(\lambda+\mu)(z-u)}\,2\lambda\,G(u)E(u+x)\,du$ and its differential form; the case $x=0$ gives $D=G_0$. Both are first-order linear ODEs and integrate in closed form using $E$. The observed split at the end of an internal branch contributes the factor $\lambda$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Soewongsono, Holland and O'Reilly (2022, §2.4) read $G_x(b)$ as the probability that a reconstructed internal branch persists for length $b$ with all hidden side branches going extinct before the present, and $D(\tilde b)$ as the corresponding probability for a pendant branch that survives to the present. In their three-tip example (Eq. (27)) the incoming root edge is ignored and a single factor $\lambda$ remains, and conditioning both root lineages to survive gives the reconstructed-tree likelihood of Nee, May and Harvey (1994, Eq. (20)).

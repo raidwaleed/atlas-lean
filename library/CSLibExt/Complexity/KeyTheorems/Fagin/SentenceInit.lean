@@ -374,9 +374,8 @@ theorem eval_blockPos (hS : Std D S) (hL : Large D (n := n)) (r : ℕ) (ρ : ℕ
     Eval S (D.blockPos r) ρ ↔ tval n ((D.nb 0).map ρ) =
       tval n ((D.nb 6).map ρ) + 3 * ((ρ (D.vv 3)).val * n + (ρ (D.vv 4)).val) + r := by
   have hk := hL.k2_ge
-  have hE := fun ρ' : ℕ → Fin n => eval_tEmb2 (S := S) hS.lt (names_nb D (j := 7) (by norm_num))
-    (vv_lt_fr D (i := 3) (by norm_num)) (vv_lt_fr D (i := 4) (by norm_num))
-    (by rw [length_nb]; omega) ρ'
+  have hE := fun ρ' : ℕ → Fin n => eval_tEmb2 (S := S) (x := D.vv 3) (y := D.vv 4) hS.lt
+    (names_nb D (j := 7) (by norm_num)) (by rw [length_nb]; omega) ρ'
   have hA1 := fun ρ' : ℕ → Fin n => eval_add3 hS (length_nb D 7) (length_nb D 7) (length_nb D 8) ρ'
   have hA2 := fun ρ' : ℕ → Fin n => eval_add3 hS (length_nb D 8) (length_nb D 7) (length_nb D 9) ρ'
   have hA3 := fun ρ' : ℕ → Fin n => eval_add3 hS (length_nb D 6) (length_nb D 9) (length_nb D 10) ρ'
@@ -545,8 +544,7 @@ theorem eval_certCell (hS : Std D S) (ρ : ℕ → Fin n) :
   rw [eval_alls_nb]
   unfold CertSem
   refine forall_congr' fun w => forall_congr' fun hw => ?_
-  rw [eval_imp, eval_tLt hS.lt (names_nb2 D (i := 4) (j := 0) (by norm_num) (by norm_num)
-    (by norm_num)) (by rw [length_nb, length_nb])]
+  rw [eval_imp, eval_tLt hS.lt (by rw [length_nb, length_nb])]
   simp only [disj, Eval, eval_ff, or_false, eval_inCell]
   names_simp
 
@@ -562,8 +560,7 @@ theorem eval_gapCell (hS : Std D S) (ρ : ℕ → Fin n) :
   simp only [Eval, eval_imp, eval_inCell, eval_cellAt, and_imp,
     eval_tSucc hS.lt (names_nb2 D (i := 0) (j := 1) (by norm_num) (by norm_num) (by norm_num))
       (by rw [length_nb, length_nb]),
-    eval_tLt hS.lt (names_nb2 D (i := 4) (j := 0) (by norm_num) (by norm_num) (by norm_num))
-      (by rw [length_nb, length_nb])]
+    eval_tLt (xs := D.nb 4) (ys := D.nb 0) hS.lt (by rw [length_nb, length_nb])]
   names_simp
 
 theorem eval_endCell (hS : Std D S) (ρ : ℕ → Fin n) :
@@ -572,8 +569,7 @@ theorem eval_endCell (hS : Std D S) (ρ : ℕ → Fin n) :
   rw [eval_alls_nb]
   unfold EndSem
   refine forall_congr' fun w => forall_congr' fun hw => ?_
-  rw [eval_imp, eval_tLt hS.lt (names_nb2 D (i := 5) (j := 0) (by norm_num) (by norm_num)
-    (by norm_num)) (by rw [length_nb, length_nb]), eval_inCell]
+  rw [eval_imp, eval_tLt hS.lt (by rw [length_nb, length_nb]), eval_inCell]
   names_simp
 
 theorem eval_initRow (hS : Std D S) (hL : Large D (n := n)) (ρ : ℕ → Fin n) :

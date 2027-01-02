@@ -220,11 +220,10 @@ theorem pipeline_zero_eq_init (initPipe : Fin 0 → NNReal) (order : ℕ → NNR
 /-- C3: causal meaning for `L > 0`: the pipeline at `t` never depends on orders
 placed at `t` or later. Two order streams agreeing on all `s < t` give equal
 pipelines at `t`. -/
-theorem pipeline_causal (L : ℕ) (hL : 0 < L) (initPipe : Fin L → NNReal)
+theorem pipeline_causal (L : ℕ) (initPipe : Fin L → NNReal)
     (order1 : ℕ → NNReal) (order2 : ℕ → NNReal) (t : ℕ)
     (h : ∀ s : ℕ, s < t → order1 s = order2 s) :
     pipeline L initPipe order1 t = pipeline L initPipe order2 t := by
-  have _ := hL
   funext j
   by_cases hj : t + j.val < L
   · calc pipeline L initPipe order1 t j

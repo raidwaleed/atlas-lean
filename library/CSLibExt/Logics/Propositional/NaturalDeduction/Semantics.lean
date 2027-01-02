@@ -130,52 +130,21 @@ theorem Theory.Derivation.boolSound {Γ : Ctx Atom} {A : Proposition Atom}
   induction D with
   | ax hA => exact fun _ ↦ hT _ hA
   | ass hA => exact fun hΓ ↦ hΓ _ hA
-  | andI _ _ ih₁ ih₂ =>
-    intro hΓ
-    simp [ih₁ hΓ, ih₂ hΓ]
-  | andE₁ _ ih =>
-    intro hΓ
-    have h := ih hΓ
-    simp only [evalBool_and, Bool.and_eq_true] at h
-    exact h.1
-  | andE₂ _ ih =>
-    intro hΓ
-    have h := ih hΓ
-    simp only [evalBool_and, Bool.and_eq_true] at h
-    exact h.2
-  | orI₁ _ ih =>
-    intro hΓ
-    simp [ih hΓ]
-  | orI₂ _ ih =>
-    intro hΓ
-    simp [ih hΓ]
-  | @orE Γ A B C _ _ _ ih ih₁ ih₂ =>
-    intro hΓ
-    have h := ih hΓ
-    simp only [evalBool_or, Bool.or_eq_true] at h
-    rcases h with hA | hB
-    · exact ih₁ fun X hX ↦ by
-        rcases Finset.mem_insert.mp hX with rfl | hX
-        · exact hA
-        · exact hΓ X hX
-    · exact ih₂ fun X hX ↦ by
-        rcases Finset.mem_insert.mp hX with rfl | hX
-        · exact hB
-        · exact hΓ X hX
+  | andI _ _ ih₁ ih₂ => exact fun hΓ ↦ by simp [ih₁ hΓ, ih₂ hΓ]
+  | andE₁ _ ih => exact fun hΓ ↦ (Bool.and_eq_true_iff.mp (ih hΓ)).1
+  | andE₂ _ ih => exact fun hΓ ↦ (Bool.and_eq_true_iff.mp (ih hΓ)).2
+  | orI₁ _ ih => exact fun hΓ ↦ by simp [ih hΓ]
+  | orI₂ _ ih => exact fun hΓ ↦ by simp [ih hΓ]
+  | orE _ _ _ ih ih₁ ih₂ =>
+    exact fun hΓ ↦ (Bool.or_eq_true_iff.mp (ih hΓ)).elim
+      (fun hA ↦ ih₁ ((Finset.forall_mem_insert ..).mpr ⟨hA, hΓ⟩))
+      fun hB ↦ ih₂ ((Finset.forall_mem_insert ..).mpr ⟨hB, hΓ⟩)
   | @implI A B Γ _ ih =>
     intro hΓ
     cases hA : A.evalBool v
     · simp [hA]
-    · have hB : B.evalBool v = true := ih fun X hX ↦ by
-        rcases Finset.mem_insert.mp hX with rfl | hX
-        · exact hA
-        · exact hΓ X hX
-      simp [hB]
-  | implE _ _ ih₁ ih₂ =>
-    intro hΓ
-    have himp := ih₁ hΓ
-    have hA := ih₂ hΓ
-    simpa [hA] using himp
+    · simp [ih ((Finset.forall_mem_insert ..).mpr ⟨hA, hΓ⟩)]
+  | implE _ _ ih₁ ih₂ => exact fun hΓ ↦ by simpa [ih₂ hΓ] using ih₁ hΓ
 
 /-- **Truth-table soundness of derivability.** Let $T$ be a theory, $\Gamma$ a context and $A$ a
 proposition. If the sequent $\Gamma \vdash A$ is derivable in natural deduction with axioms from

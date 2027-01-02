@@ -1,20 +1,27 @@
 # Higher homotopy groups
 
+Mathematics Subject Classification (MSC2020): 55Q05.
+
+- [Homotopy groups of spaces and pairs, and their exact sequences: core results](homotopy-groups-of-spaces-and-pairs-core-results.md)
 - [Relative homotopy groups of a pair of spaces](relative-homotopy-group.md)
 - [Change of basepoint for relative homotopy groups](relative-homotopy-group-basepoint-change.md)
 - [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
 - [n-connected pair of spaces](n-connected-pair.md)
 - [Homotopy groups of a connected CW pair and of its quotient](cw-pair-quotient-homotopy-isomorphism.md)
 - [CW approximation of pairs: for every pair of spaces $(X, A)$ there are a CW pair $(Z, C)$ and a map of pairs $(Z, C) \to (X, A)$ restricting to weak homotopy equivalences $Z \to X$ and $C \to A$](cw-approximation-pairs.md)
+- [Inductive cell-attaching step for CW approximation](cw-approximation-cell-attaching-step.md)
+- [Attaching $k$-cells preserves lower-degree injectivity and surjectivity on homotopy groups](cw-cell-attaching-preserves-low-homotopy.md)
 - [CW approximation: for every space X there are a CW complex Z and a weak homotopy equivalence Z → X](cw-approximation-theorem.md)
 - [Homotopy excision theorem: for a CW complex X = A ∪ B of subcomplexes with A ∩ B = C nonempty and connected, if (A, C) is m-connected and (B, C) is n-connected, then π_i(A, C) → π_i(X, B) is an isomorphism for i < m + n and a surjection for i = m + n](homotopy-excision-theorem.md)
 - [A based map $f\colon (S^k, s_0) \to (X, x_0)$ represents zero in $\pi_k(X, x_0)$ iff $f$ extends to a continuous map $D^{k+1} \to X$](homotopy-group-zero-iff-extends-disk.md)
 - [An $(n-1)$-connected CW complex is homotopy equivalent to a CW complex with a single $0$-cell and no cells of dimensions $1$ through $n-1$](connected-cw-complex-cell-reduction.md)
 - [A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected](cw-pair-high-cells-connected.md)
+- [Attaching cells of dimension greater than n to a space gives an n-connected pair](attaching-high-cells-gives-an-n-connected-pair.md)
 - [Exact sequence of pointed sets: a sequence of basepoint-preserving maps in which, at each term, the image of the incoming map equals the preimage of the basepoint under the outgoing map](exact-sequence-pointed-sets.md)
 - [Compression criterion: a map (D^n, S^{n−1}, s_0) → (X, A, x_0) represents zero in π_n(X, A, x_0) iff it is homotopic rel S^{n−1} to a map into A](homotopy-compression-criterion.md)
 - [Compression lemma: for a CW pair (X, A) and a pair (Y, B) with B nonempty, if π_n(Y, B, y_0) = 0 for all y_0 and every n such that X − A has n-cells, then every map (X, A) → (Y, B) is homotopic rel A to a map into B](homotopy-compression-lemma.md)
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](homotopy-equivalence-homotopy-groups.md)
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
+- [If the inclusion of a subspace is a weak homotopy equivalence, the pair is n-connected for every n](inclusion-weak-equivalence-pair-is-n-connected-for-every-n.md)
 - [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](homotopy-group.md)
 - [For $n \ge 1$, $\pi_n(X, x_0)$ is in bijection with based homotopy classes of maps $(S^n, s_0) \to (X, x_0)$, via $I^n/\partial I^n \cong S^n$](homotopy-group-based-sphere-maps.md)
 - [Homotopy relative to a subset](homotopy-relative-subset.md)
@@ -25,3 +32,11 @@
 - [Weak homotopy equivalence: a map f: X → Y inducing isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for all n ≥ 0 and all basepoints x_0](weak-homotopy-equivalence.md)
 - [Whitehead’s theorem: a weak homotopy equivalence of CW complexes is a homotopy equivalence](whitehead-theorem.md)
 - [Homotopy equivalences of CW complexes are detected by the fundamental group and the homology of universal covers](homotopy-equivalences-detected-on-universal-covers.md)
+- [The homotopy groups of a pointed space in degrees at least two are abelian](homotopy-groups-in-degrees-at-least-two-are-abelian.md)
+- [A covering map induces isomorphisms on homotopy groups in degrees at least two](covering-map-isomorphisms-on-higher-homotopy-groups.md)
+
+## Sources
+
+For homotopy invariance of the positive homotopy groups:
+
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.

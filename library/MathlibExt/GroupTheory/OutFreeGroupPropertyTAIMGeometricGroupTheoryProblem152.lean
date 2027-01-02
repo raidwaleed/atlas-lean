@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.OnPropertyT
 public import MathlibExt.GroupTheory.OutFreeGroupSharedDefs
+import MathlibExt.GroupTheory.NielsenLengths.Generation
 import MathlibExt.GroupTheory.OzawaPropertyT
 
 /-!
@@ -102,280 +103,15 @@ namespace Nielsen
 open FreeGroup
 variable {n : ℕ}
 local notation "Fr" => FreeGroup (Fin n)
-local notation "Ls" => List (Fin n × Bool)
-
-/-- maximal cancellation -/
-private lemma cancel_list : ∀ (k : ℕ) (L M : Ls), L.length ≤ k → IsReduced L → IsReduced M →
-    ∃ p q r : Ls, L = p ++ invRev r ∧ M = r ++ q ∧ IsReduced (p ++ q) := by
-  intro k
-  induction k with
-  | zero =>
-    intro L M h _ hM
-    have : L = [] := List.length_eq_zero_iff.mp (by omega)
-    subst this
-    exact ⟨[], M, [], by simp, by simp, by simpa using hM⟩
-  | succ k ih =>
-    intro L M h hL hM
-    by_cases hr : IsReduced (L ++ M)
-    · exact ⟨L, M, [], by simp, by simp, hr⟩
-    rcases List.eq_nil_or_concat L with rfl | ⟨L', a, rfl⟩
-    · exact absurd (by simpa using hM) hr
-    cases M with
-    | nil => exact absurd (by simpa using hL) hr
-    | cons b M' =>
-      have hL' : IsReduced L' := hL.infix ⟨[], [a], by simp⟩
-      have hM' : IsReduced M' := hM.infix ⟨[b], [], by simp⟩
-      have hab : a.1 = b.1 ∧ a.2 ≠ b.2 := by
-        by_contra hcon
-        apply hr
-        have h1 : IsReduced ([a] ++ (b :: M')) := by
-          rw [List.singleton_append, FreeGroup.IsReduced, List.isChain_cons_cons]
-          exact ⟨fun h1 => by by_contra h2; exact hcon ⟨h1, h2⟩, hM⟩
-        have := IsReduced.append_overlap (L₁ := L') (L₂ := [a]) (L₃ := b :: M') (by simpa using hL)
-          h1 (by simp)
-        simpa using this
-      obtain ⟨p, q, r, h1, h2, h3⟩ := ih L' M' (by simp at h; omega) hL' hM'
-      refine ⟨p, q, b :: r, ?_, by simp [h2], h3⟩
-      have hb : invRev [b] = [a] := by
-        obtain ⟨a1, a2⟩ := a
-        obtain ⟨b1, b2⟩ := b
-        obtain ⟨rfl, h5⟩ := hab
-        simp only [invRev, List.map_cons, List.map_nil, List.reverse_singleton]
-        cases a2 <;> cases b2 <;> simp_all
-      rw [invRev_cons, hb, h1]; simp
-
-private lemma cancel (x y : Fr) : ∃ p q r : Ls, x.toWord = p ++ invRev r ∧ y.toWord = r ++ q ∧
-    (x * y).toWord = p ++ q := by
-  obtain ⟨p, q, r, h1, h2, h3⟩ :=
-    cancel_list _ x.toWord y.toWord le_rfl isReduced_toWord isReduced_toWord
-  refine ⟨p, q, r, h1, h2, ?_⟩
-  have : x * y = mk (p ++ q) := by
-    rw [← mk_toWord (x := x), ← mk_toWord (x := y), h1, h2, ← mul_mk, ← mul_mk, ← mul_mk,
-      ← inv_mk]
-    group
-  rw [this, toWord_mk, h3.reduce_eq]
-
-/-- numerical value of a word, big-endian -/
-private def val : Ls → ℕ
-  | [] => 0
-  | a :: l => (2 * a.1.val + a.2.toNat) * (2 * n + 1) ^ l.length + val l
-
-private lemma dig_lt (a : Fin n × Bool) : 2 * a.1.val + a.2.toNat < 2 * n + 1 := by
-  have := a.1.isLt
-  have : a.2.toNat ≤ 1 := by cases a.2 <;> simp
-  omega
-
-private lemma val_lt : ∀ l : Ls, val l < (2 * n + 1) ^ l.length
-  | [] => by simp [val]
-  | a :: l => by
-    have h1 := val_lt l
-    have h2 := dig_lt a
-    rw [val, List.length_cons, pow_succ']
-    calc _ < (2 * a.1.val + a.2.toNat) * (2 * n + 1) ^ l.length + (2 * n + 1) ^ l.length := by omega
-      _ = (2 * a.1.val + a.2.toNat + 1) * (2 * n + 1) ^ l.length := by ring
-      _ ≤ _ := Nat.mul_le_mul_right _ h2
-
-private lemma val_append : ∀ l m : Ls, val (l ++ m) = val l * (2 * n + 1) ^ m.length + val m
-  | [], m => by simp [val]
-  | a :: l, m => by
-    rw [List.cons_append, val, val, val_append l m, List.length_append, pow_add]; ring
-
-private lemma val_inj : ∀ {l m : Ls}, l.length = m.length → val l = val m → l = m
-  | [], [], _, _ => rfl
-  | [], _ :: _, h, _ => by simp at h
-  | _ :: _, [], h, _ => by simp at h
-  | a :: l, b :: m, h, hv => by
-    have hl : l.length = m.length := by simpa using h
-    have h1 := val_lt l
-    have h2 := val_lt m
-    rw [val, val, hl] at hv
-    rw [hl] at h1
-    have hp : 0 < (2 * n + 1) ^ m.length := Nat.pow_pos (by omega)
-    have hd : 2 * a.1.val + a.2.toNat = 2 * b.1.val + b.2.toNat := by
-      have h3 := congrArg (· / (2 * n + 1) ^ m.length) hv
-      rwa [mul_comm, Nat.mul_add_div hp, mul_comm (2 * b.1.val + b.2.toNat), Nat.mul_add_div hp,
-        Nat.div_eq_of_lt h1, Nat.div_eq_of_lt h2] at h3
-    rw [hd] at hv
-    have hlm := val_inj hl (Nat.add_left_cancel hv)
-    have hab : a = b := by
-      obtain ⟨⟨a1, ha⟩, a2⟩ := a
-      obtain ⟨⟨b1, hb⟩, b2⟩ := b
-      cases a2 <;> cases b2 <;> simp at hd ⊢ <;> omega
-    rw [hab, hlm]
-
-/-- the first half of a word -/
-private def half (x : Fr) : Ls := x.toWord.take (x.norm / 2)
-
-/-- secondary measure: the values of the first halves of a word and of its inverse -/
-private def mu (x : Fr) : ℕ := val (half x) + val (half x⁻¹)
-
-private lemma mu_inv (x : Fr) : mu x⁻¹ = mu x := by rw [mu, mu, inv_inv, add_comm]
-
-/-- the length of the cancelled part -/
-private def cn (x y : Fr) : ℕ := (x.norm + y.norm - (x * y).norm) / 2
-
-private lemma cancel' (x y : Fr) : ∃ p q r : Ls, x.toWord = p ++ invRev r ∧ y.toWord = r ++ q ∧
-    (x * y).toWord = p ++ q ∧ r.length = cn x y := by
-  obtain ⟨p, q, r, h1, h2, h3⟩ := cancel x y
-  refine ⟨p, q, r, h1, h2, h3, ?_⟩
-  simp only [cn, FreeGroup.norm, h1, h2, h3, List.length_append, invRev_length]
-  omega
-
-private lemma norm_mul_eq (x y : Fr) : (x * y).norm + 2 * cn x y = x.norm + y.norm := by
-  obtain ⟨p, q, r, h1, h2, h3, h4⟩ := cancel' x y
-  simp only [FreeGroup.norm, h1, h2, h3, List.length_append, invRev_length]
-  omega
-
-private lemma cn_self {x : Fr} (hx : x ≠ 1) : 2 * cn x x < x.norm := by
-  obtain ⟨p, q, r, e1, e2, -, e4⟩ := cancel' x x
-  by_contra hcon
-  have hN : x.norm = x.toWord.length := rfl
-  have hpos : x.norm ≠ 0 := fun h => hx (FreeGroup.norm_eq_zero.mp h)
-  have hrl : r.length ≤ x.norm := by rw [hN, e2]; simp
-  have hpl : x.norm = p.length + r.length := by rw [hN, e1]; simp
-  have key : ∀ k (hk : k < r.length), ∃ (h1 : k < x.toWord.length)
-      (h2 : x.norm - 1 - k < x.toWord.length),
-      (x.toWord[k]).1 = (x.toWord[x.norm - 1 - k]).1 ∧
-      (x.toWord[k]).2 = !(x.toWord[x.norm - 1 - k]).2 := by
-    intro k hk
-    have h1 : k < x.toWord.length := by omega
-    have h2 : x.norm - 1 - k < x.toWord.length := by omega
-    refine ⟨h1, h2, ?_⟩
-    have g1 : x.toWord[k] = r[k] := by
-      simp only [e2]; exact List.getElem_append_left hk
-    have g2 : x.toWord[x.norm - 1 - k] = ((r[k]).1, !(r[k]).2) := by
-      have : x.toWord[x.norm - 1 - k]? = some ((r[k]).1, !(r[k]).2) := by
-        rw [e1, List.getElem?_append_right (by omega), invRev,
-          List.getElem?_reverse (by simp; omega), List.length_map]
-        have : r.length - 1 - (x.norm - 1 - k - p.length) = k := by omega
-        rw [this]
-        simp [hk]
-      rw [List.getElem?_eq_getElem h2] at this
-      exact Option.some.inj this
-    rw [g1, g2]; simp
-  have hred : FreeGroup.IsReduced x.toWord := isReduced_toWord
-  rw [FreeGroup.IsReduced, List.isChain_iff_getElem] at hred
-  rcases Nat.even_or_odd' x.norm with ⟨m, hm | hm⟩
-  · obtain ⟨h1, h2, h3, h4⟩ := key (m - 1) (by omega)
-    have h5 : x.norm - 1 - (m - 1) = m - 1 + 1 := by omega
-    simp only [h5] at h3 h4
-    have := hred (m - 1) (by omega) h3
-    rw [h4] at this
-    simp at this
-  · obtain ⟨h1, h2, h3, h4⟩ := key m (by omega)
-    have h5 : x.norm - 1 - m = m := by omega
-    simp only [h5] at h4
-    simp at h4
-
-/-- tie-breaking -/
-private lemma mu_lt {x y : Fr} (h2 : 2 * cn x y = y.norm) (h3 : y.norm ≤ x.norm)
-    (hv : val (half y⁻¹) < val (half y)) :
-    (x * y).norm = x.norm ∧ mu (x * y) < mu x := by
-  obtain ⟨p, q, r, e1, e2, e3, e4⟩ := cancel' x y
-  have hn := norm_mul_eq x y
-  refine ⟨by omega, ?_⟩
-  have ln : y.norm = r.length + q.length := by simp [FreeGroup.norm, e2]
-  have lx : x.norm = p.length + r.length := by simp [FreeGroup.norm, e1]
-  have hq : q.length = r.length := by omega
-  have hhy : half y = r := by
-    have : y.norm / 2 = r.length := by omega
-    rw [half, this, e2, List.take_left']; rfl
-  have hhy' : half y⁻¹ = invRev q := by
-    have : y⁻¹.norm / 2 = (invRev q).length := by rw [norm_inv_eq, invRev_length]; omega
-    rw [half, this, toWord_inv, e2, invRev_append, List.take_left']; rfl
-  rw [hhy, hhy'] at hv
-  have hxy : (x * y).norm = x.norm := by omega
-  -- halves of x and x*y
-  have h4 : half (x * y) = half x := by
-    rw [half, half, hxy, e3, e1, List.take_append_of_le_length (by omega),
-      List.take_append_of_le_length (by omega)]
-  have h5 : half x⁻¹ = r ++ (invRev p).take (x.norm / 2 - r.length) := by
-    rw [half, norm_inv_eq, toWord_inv, e1, invRev_append, invRev_invRev, List.take_append,
-      List.take_of_length_le (by omega)]
-  have h6 : half (x * y)⁻¹ = invRev q ++ (invRev p).take (x.norm / 2 - r.length) := by
-    rw [half, norm_inv_eq, hxy, toWord_inv, e3, invRev_append, List.take_append,
-      List.take_of_length_le (by rw [invRev_length]; omega), invRev_length, hq]
-  rw [mu, mu, h4, h5, h6, val_append, val_append]
-  have h7 : 0 < (2 * n + 1) ^ ((invRev p).take (x.norm / 2 - r.length)).length :=
-    Nat.pow_pos (by omega)
-  have := Nat.mul_lt_mul_of_pos_right hv h7
-  omega
 
 /-- opposite letter -/
 private def opp (a : Fin n × Bool) : Fin n × Bool := (a.1, !a.2)
-
-private lemma growth (v : Fin n × Bool → Fr)
-    (h1 : ∀ a b, b ≠ opp a → 2 * cn (v a) (v b) ≤ (v a).norm)
-    (h1' : ∀ a b, b ≠ opp a → 2 * cn (v a) (v b) ≤ (v b).norm)
-    (h2 : ∀ a b d, b ≠ opp a → d ≠ opp b → cn (v a) (v b) + cn (v b) (v d) < (v b).norm)
-    (hne : ∀ a, 0 < (v a).norm) : ∀ (L : Ls) (a : Fin n × Bool), FreeGroup.IsReduced (a :: L) →
-    ∃ s s' w : Ls, (v a * (L.map v).prod).toWord = s ++ w ∧ (v a).toWord = s ++ s' ∧
-      L.length ≤ w.length ∧ s ≠ [] ∧ ∀ e, a ≠ opp e → cn (v e) (v a) < s.length
-  | [], a, _ => by
-    refine ⟨(v a).toWord, [], [], by simp, by simp, by simp, ?_, fun e he => ?_⟩
-    · intro h; have := hne a; rw [FreeGroup.norm, h] at this; simp at this
-    · have := h1' e a he
-      have := hne a
-      change _ < (v a).norm; omega
-  | b :: L, a, hr => by
-    have hab : b ≠ opp a := by
-      rintro rfl
-      rw [FreeGroup.IsReduced, List.isChain_cons_cons] at hr
-      have := hr.1 rfl
-      simp [opp] at this
-    have hr' : FreeGroup.IsReduced (b :: L) := hr.infix ⟨[a], [], by simp⟩
-    obtain ⟨s, s', w, i1, i2, i3, -, i5⟩ := growth v h1 h1' h2 hne L b hr'
-    have hc := i5 a hab
-    obtain ⟨p, q, r, e1, e2, e3, e4⟩ := cancel' (v a) (v b)
-    rw [← e4] at hc
-    rw [i2] at e2
-    obtain ⟨t, rfl⟩ : ∃ t, s = r ++ t := by
-      have h3 : r = s.take r.length := by
-        have := congrArg (List.take r.length) e2
-        rw [List.take_append_of_le_length hc.le, List.take_left'] at this
-        · exact this.symm
-        · rfl
-      exact ⟨s.drop r.length, by conv_rhs => rw [h3]
-                                 rw [List.length_take, min_eq_left hc.le, List.take_append_drop]⟩
-    rw [List.append_assoc] at e2
-    have hq := List.append_cancel_left e2
-    have ht : t ≠ [] := by rintro rfl; simp at hc
-    have hred : FreeGroup.IsReduced (p ++ (t ++ w)) := by
-      rw [← List.append_assoc]
-      refine IsReduced.append_overlap ?_ ?_ ht
-      · have : FreeGroup.IsReduced (p ++ q) := e3 ▸ isReduced_toWord
-        rw [← hq] at this
-        exact this.infix ⟨[], s', by simp⟩
-      · have : FreeGroup.IsReduced (r ++ t ++ w) := i1 ▸ isReduced_toWord
-        exact this.infix ⟨r, [], by simp⟩
-    refine ⟨p, invRev r, t ++ w, ?_, e1, ?_, ?_, fun e he => ?_⟩
-    · have : v a * ((b :: L).map v).prod = mk (p ++ (t ++ w)) := by
-        rw [List.map_cons, List.prod_cons, ← mk_toWord (x := v b * _), i1, ← mk_toWord (x := v a),
-          e1]
-        simp only [← mul_mk, ← inv_mk]
-        group
-      rw [this, toWord_mk, hred.reduce_eq]
-    · have : 0 < t.length := List.length_pos_iff.mpr ht
-      rw [List.length_cons, List.length_append]; omega
-    · intro hp
-      have h3 := h1 a b hab
-      have h4 := hne a
-      have h5 : (v a).norm = p.length + r.length := by simp [FreeGroup.norm, e1]
-      rw [hp] at h5; simp at h5; omega
-    · have h3 := h2 e a b he hab
-      have h5 : (v a).norm = p.length + r.length := by simp [FreeGroup.norm, e1]
-      omega
 
 /-- the group element of a letter -/
 private def lt (a : Fin n × Bool) : Fr := mk [a]
 
 private lemma lt_opp (a : Fin n × Bool) : lt (opp a) = (lt a)⁻¹ := by
   rw [lt, lt, inv_mk]; simp [invRev, opp]
-
-private lemma mk_eq_prod (L : Ls) : mk L = (L.map lt).prod := by
-  induction L with
-  | nil => rfl
-  | cons a L ih => rw [List.map_cons, List.prod_cons, ← ih, lt, mul_mk]; rfl
 
 /-- endomorphism sending `x_i` to `x_i a` or `a x_i` and fixing other generators (a transvection
 when `a.1 ≠ i`) -/
@@ -404,13 +140,7 @@ private lemma tvHom_comp {i : Fin n} {a : Fin n × Bool} (h : a.1 ≠ i) (side :
   rw [MonoidHom.comp_apply, tvHom_of, MonoidHom.id_apply]
   by_cases hk : k = i
   · subst hk
-    cases side
-    · rw [ite_eq_left rfl]
-      simp only [Bool.false_eq_true, ↓reduceIte]
-      rw [_root_.map_mul, tvHom_lt h, tvHom_of, lt_opp]; simp
-    · rw [ite_eq_left rfl]
-      simp only [↓reduceIte]
-      rw [_root_.map_mul, tvHom_lt h, tvHom_of, lt_opp]; simp
+    cases side <;> simp [tvHom_lt h, tvHom_of, lt_opp]
   · rw [ite_eq_right hk, tvHom_of, ite_eq_right hk]
 
 open scoped Classical in
@@ -426,40 +156,6 @@ private lemma tv_of {i : Fin n} {a : Fin n × Bool} (h : a.1 ≠ i) (side : Bool
     tv i a side x = tvHom i a side x := by
   rw [tv, dite_eq_left h]; rfl
 
-/-- the inverse of an automorphism permuting the letters permutes the letters -/
-private lemma inv_letter {φ : MulAut Fr} (hφ : ∀ i, ∃ a, φ (of i) = lt a) (j : Fin n) :
-    ∃ a, φ⁻¹ (of j) = lt a := by
-  choose a ha using hφ
-  have hinj : Function.Injective fun i => (a i).1 := by
-    intro i j hij
-    have h1 : φ (of i) = φ (of j) ∨ φ (of i) = φ (of j)⁻¹ := by
-      rw [_root_.map_inv, ha, ha, ← lt_opp]
-      have hij' : (a i).1 = (a j).1 := hij
-      by_cases h2 : (a i).2 = (a j).2
-      · exact Or.inl (congrArg lt (Prod.ext hij' h2))
-      · refine Or.inr (congrArg lt (Prod.ext hij' ?_))
-        change _ = !(a j).2
-        revert h2; cases (a i).2 <;> cases (a j).2 <;> simp
-    rcases h1 with h1 | h1
-    · exact of_injective (φ.injective h1)
-    · have := φ.injective h1
-      have := congrArg toWord this
-      rw [toWord_inv, toWord_of, toWord_of] at this
-      simp [invRev] at this
-  obtain ⟨i, hi⟩ := Finite.surjective_of_injective hinj j
-  refine ⟨(i, (a i).2), ?_⟩
-  have h1 := ha i
-  have h2 : a i = (j, (a i).2) := Prod.ext hi rfl
-  apply φ.injective
-  rw [MulAut.apply_inv_self]
-  rw [h2] at h1
-  cases hc : (a i).2
-  · rw [hc] at h1
-    change _ = φ (of i)⁻¹
-    rw [_root_.map_inv, h1, ← lt_opp]; rfl
-  · rw [hc] at h1
-    exact h1.symm
-
 /-- signed permutations -/
 private def W (n : ℕ) : Subgroup (MulAut (FreeGroup (Fin n))) where
   carrier := {φ | ∀ i, ∃ a, φ (of i) = lt a}
@@ -474,7 +170,17 @@ private def W (n : ℕ) : Subgroup (MulAut (FreeGroup (Fin n))) where
       change φ (of j)⁻¹ = _
       rw [_root_.map_inv, h', lt_opp]
     · exact ⟨a, h'⟩
-  inv_mem' hφ := inv_letter hφ
+  inv_mem' {φ} hφ j := by
+    have hm : ∀ a : Fin n × Bool, ∃ b, φ (lt a) = lt b := by
+      rintro ⟨i, _ | _⟩ <;> obtain ⟨b, hb⟩ := hφ i
+      · exact ⟨opp b, by rw [lt_opp, ← hb, ← _root_.map_inv]; rfl⟩
+      · exact ⟨b, hb⟩
+    choose f hf using hm
+    have hlt : Function.Injective (lt (n := n)) := fun a b h => by
+      simpa [lt] using congrArg toWord h
+    obtain ⟨a, ha⟩ := Finite.surjective_of_injective (f := f)
+      (fun a b h => hlt (φ.injective (by rw [hf, hf, h]))) (j, true)
+    exact ⟨a, by rw [MulAut.inv_apply, MulEquiv.symm_apply_eq, hf, ha]; rfl⟩
 
 private instance : Finite (W n) := by
   classical
@@ -506,166 +212,21 @@ private lemma tv_inv {i : Fin n} {a : Fin n × Bool} (h : a.1 ≠ i) (side : Boo
   have := DFunLike.congr_fun (tvHom_comp (a := opp a) h side) x
   simpa [opp] using this
 
-/-- lexicographic measure -/
-private def meas (u : Fin n → Fr) : ℕ ×ₗ ℕ := toLex (∑ i, (u i).norm, ∑ i, mu (u i))
-
-private lemma meas_lt {u u' : Fin n → Fr} (i : Fin n) (h : ∀ k, k ≠ i → u' k = u k)
-    (h1 : (u' i).norm < (u i).norm ∨ ((u' i).norm = (u i).norm ∧ mu (u' i) < mu (u i))) :
-    meas u' < meas u := by
-  classical
-  have e : ∀ f : Fr → ℕ, ∑ k, f (u' k) = f (u' i) + ∑ k ∈ Finset.univ.erase i, f (u k) := by
-    intro f
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    congr 1
-    exact Finset.sum_congr rfl fun k hk => by rw [h k (Finset.ne_of_mem_erase hk)]
-  have e' : ∀ f : Fr → ℕ, ∑ k, f (u k) = f (u i) + ∑ k ∈ Finset.univ.erase i, f (u k) := by
-    intro f
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-  rw [meas, meas, Prod.Lex.toLex_lt_toLex]
-  simp only [e norm, e' norm, e mu, e' mu]
-  rcases h1 with h1 | ⟨h1, h2⟩
-  · left; omega
-  · right; omega
-
 private theorem gen (φ : MulAut Fr) : φ ∈ Subgroup.closure ((W n : Set (MulAut Fr)) ∪ S n) := by
-  set K := Subgroup.closure ((W n : Set (MulAut Fr)) ∪ S n) with hK
-  obtain ⟨ψ, ⟨k0, hk0, rfl⟩, hmin⟩ := WellFounded.has_min
-    (InvImage.wf (fun ψ : MulAut Fr => meas fun i => ψ (of i)) wellFounded_lt)
-    {ψ | ∃ k ∈ K, ψ = φ * k} ⟨φ, 1, K.one_mem, by simp⟩
-  set ψ := φ * k0 with hψ
-  suffices ψ ∈ K by
-    have h := K.mul_mem this (K.inv_mem hk0)
-    rwa [hψ, mul_inv_cancel_right] at h
-  -- images of letters
-  set v : Fin n × Bool → Fr := fun a => ψ (lt a) with hv
-  have vopp : ∀ a, v (opp a) = (v a)⁻¹ := fun a => by
-    change ψ _ = (ψ _)⁻¹; rw [lt_opp, _root_.map_inv]
-  have oppopp : ∀ a : Fin n × Bool, opp (opp a) = a := fun a => by simp [opp]
-  have move : ∀ (i : Fin n) (b : Fin n × Bool) (side : Bool), b.1 ≠ i →
-      ¬ (((if side then v (i, true) * v b else v b * v (i, true)).norm < (v (i, true)).norm) ∨
-        ((if side then v (i, true) * v b else v b * v (i, true)).norm = (v (i, true)).norm ∧
-        mu (if side then v (i, true) * v b else v b * v (i, true)) < mu (v (i, true)))) := by
-    intro i b side hb hcon
-    refine hmin (ψ * tv i b side) ⟨k0 * tv i b side, K.mul_mem hk0
-      (Subgroup.subset_closure (Or.inr (tv_mem_S hb side))), by rw [hψ, mul_assoc]⟩ ?_
-    refine meas_lt i (fun k hk => ?_) ?_
-    · rw [MulAut.mul_apply, tv_of hb, tvHom_of, ite_eq_right hk]
-    · have : (ψ * tv i b side) (of i) =
-          if side then v (i, true) * v b else v b * v (i, true) := by
-        rw [MulAut.mul_apply, tv_of hb, tvHom_of, ite_eq_left rfl]
-        cases side
-        · simp only [Bool.false_eq_true, ↓reduceIte, _root_.map_mul]; rfl
-        · simp only [↓reduceIte, _root_.map_mul]; rfl
-      rw [this]; exact hcon
-  have P : ∀ a b, a.1 ≠ b.1 → (v a).norm ≤ (v a * v b).norm ∧
-      ((v a * v b).norm = (v a).norm → mu (v a) ≤ mu (v a * v b)) := by
-    rintro ⟨i, c⟩ b hab
-    cases c
-    · have h := move i (opp b) false (Ne.symm hab)
-      have e : v (i, false) * v b = (v (opp b) * v (i, true))⁻¹ := by
-        have : v (i, false) = (v (i, true))⁻¹ := vopp (i, true)
-        rw [this, vopp]; group
-      have e' : v (i, false) = (v (i, true))⁻¹ := vopp (i, true)
-      simp only [Bool.false_eq_true, ↓reduceIte] at h
-      rw [e, e', norm_inv_eq, norm_inv_eq, mu_inv, mu_inv]
-      omega
-    · have h := move i b true (Ne.symm hab)
-      simp only [↓reduceIte] at h
-      omega
-  have vne : ∀ a, 0 < (v a).norm := by
-    intro a
-    rw [Nat.pos_iff_ne_zero, Ne, FreeGroup.norm_eq_zero]
-    intro h
-    have h2 : lt a = 1 := ψ.injective (h.trans (_root_.map_one ψ).symm)
-    have h3 := congrArg toWord h2
-    rw [lt, toWord_mk, toWord_one] at h3
-    simp at h3
-  have eqb : ∀ {a b : Fin n × Bool}, b ≠ opp a → a.1 = b.1 → a = b := by
-    rintro ⟨i, c⟩ ⟨j, d⟩ h1 h2
-    obtain rfl : i = j := h2
-    cases c <;> cases d <;> first | rfl | exact absurd rfl h1
-  have h1' : ∀ a b, b ≠ opp a → 2 * cn (v a) (v b) ≤ (v b).norm := by
-    intro a b hab
-    have h3 := norm_mul_eq (v a) (v b)
-    by_cases h : a.1 = b.1
-    · obtain rfl := eqb hab h
-      exact (cn_self fun h => (vne a).ne' (FreeGroup.norm_eq_zero.mpr h)).le
-    · have := (P a b h).1; omega
-  have cninv : ∀ x y : Fr, cn y⁻¹ x⁻¹ = cn x y := by
-    intro x y
-    rw [cn, cn, ← mul_inv_rev, norm_inv_eq, norm_inv_eq, norm_inv_eq, add_comm]
-  have oppne : ∀ {a b : Fin n × Bool}, b ≠ opp a → opp a ≠ opp (opp b) := by
-    intro a b h h'; rw [oppopp] at h'; exact h h'.symm
-  have h1 : ∀ a b, b ≠ opp a → 2 * cn (v a) (v b) ≤ (v a).norm := by
-    intro a b hab
-    have := h1' (opp b) (opp a) (oppne hab)
-    rwa [vopp, vopp, cninv, norm_inv_eq] at this
-  have h2 : ∀ a b d, b ≠ opp a → d ≠ opp b →
-      cn (v a) (v b) + cn (v b) (v d) < (v b).norm := by
-    intro a b d hab hbd
-    have g1 := h1' a b hab
-    have g2 := h1 b d hbd
-    by_contra hcon
-    have g3 : 2 * cn (v a) (v b) = (v b).norm := by omega
-    have g4 : 2 * cn (v b) (v d) = (v b).norm := by omega
-    have hb1 : v b ≠ 1 := fun h => (vne b).ne' (FreeGroup.norm_eq_zero.mpr h)
-    have n1 : a.1 ≠ b.1 := fun h => by
-      obtain rfl := eqb hab h
-      exact (cn_self hb1).ne g3
-    have n2 : d.1 ≠ b.1 := fun h => by
-      obtain rfl := eqb hbd h.symm
-      exact (cn_self hb1).ne g4
-    rcases lt_trichotomy (val (half (v b)⁻¹)) (val (half (v b))) with hlt | heq | hgt
-    · obtain ⟨m1, m2⟩ := mu_lt g3 (by have := h1 a b hab; omega) hlt
-      have := (P a b n1).2 m1; omega
-    · have hl : (half (v b)⁻¹).length = (half (v b)).length := by
-        simp only [half, List.length_take, norm_inv_eq]
-        have e1 : (v b)⁻¹.toWord.length = (v b).norm := norm_inv_eq
-        have e2 : (v b).toWord.length = (v b).norm := rfl
-        rw [e1, e2]
-      have := val_inj hl heq
-      obtain ⟨p, q, r, e1, e2, e3, e4⟩ := cancel' (v a) (v b)
-      have hq : q.length = r.length := by
-        have : (v b).norm = r.length + q.length := by simp [FreeGroup.norm, e2]
-        omega
-      have f1 : half (v b) = r := by
-        have : (v b).norm / 2 = r.length := by omega
-        rw [half, this, e2, List.take_left']; rfl
-      have f2 : half (v b)⁻¹ = invRev q := by
-        have : (v b)⁻¹.norm / 2 = (invRev q).length := by rw [norm_inv_eq, invRev_length]; omega
-        rw [half, this, toWord_inv, e2, invRev_append, List.take_left']; rfl
-      rw [f1, f2] at this
-      apply hb1
-      rw [← mk_toWord (x := v b), e2, ← this, ← mul_mk, ← inv_mk, inv_mul_cancel]
-    · have g5 : 2 * cn (v d)⁻¹ (v b)⁻¹ = (v b)⁻¹.norm := by rw [cninv, norm_inv_eq]; exact g4
-      obtain ⟨m1, m2⟩ := mu_lt g5 (by
-        rw [norm_inv_eq, norm_inv_eq]; have := h1' b d hbd; omega) (by rwa [inv_inv])
-      rw [← vopp, ← vopp] at m1 m2
-      have := (P (opp d) (opp b) n2).2 m1; omega
-  -- each generator is the image of a letter
-  have key : ∀ j, ∃ a, ψ⁻¹ (of j) = lt a := by
-    intro j
-    have hw : (((ψ⁻¹ (of j)).toWord).map v).prod = of j := by
-      have : ((ψ⁻¹ (of j)).toWord.map v).prod = ψ (((ψ⁻¹ (of j)).toWord.map lt).prod) := by
-        rw [map_list_prod, List.map_map]; rfl
-      rw [this, ← mk_eq_prod, mk_toWord, MulAut.apply_inv_self]
-    have hr : FreeGroup.IsReduced (ψ⁻¹ (of j)).toWord := isReduced_toWord
-    have hm : mk (ψ⁻¹ (of j)).toWord = ψ⁻¹ (of j) := mk_toWord
-    generalize (ψ⁻¹ (of j)).toWord = L at hw hr hm
-    cases L with
-    | nil => simp at hw
-    | cons a L =>
-      obtain ⟨s, s', w, i1, i2, i3, i4, -⟩ := growth v h1 h1' h2 vne L a hr
-      rw [← List.prod_cons, ← List.map_cons, hw, toWord_of] at i1
-      have h3 := congrArg List.length i1
-      have h4 : 0 < s.length := List.length_pos_iff.mpr i4
-      rw [List.length_append, List.length_singleton] at h3
-      have : L = [] := List.length_eq_zero_iff.mp (by omega)
-      subst this
-      exact ⟨a, hm.symm⟩
-  have : ψ⁻¹ ∈ W n := key
-  have := K.inv_mem (Subgroup.subset_closure (Or.inl this))
-  rwa [inv_inv] at this
+  have hl : ∀ a : Fin n × Bool, NielsenLengths.letter a = lt a := by rintro ⟨i, _ | _⟩ <;> rfl
+  rw [NielsenLengths.eq_top_of_moves (Subgroup.closure ((W n : Set (MulAut Fr)) ∪ S n))
+    (fun g hg => Subgroup.subset_closure (.inl fun i => (hg i).imp fun a h => h.trans (hl a)))
+    fun x y h => Subgroup.subset_closure (.inr ?_)]
+  · trivial
+  have e : NielsenLengths.move x y = tv x.1 (if x.2 then y else opp y) x.2 := by
+    obtain ⟨i, s⟩ := x
+    refine MulEquiv.toMonoidHom_injective (FreeGroup.ext_hom _ _ fun k => ?_)
+    change NielsenLengths.change (i, s) y (of k) = tv i (if s then y else opp y) s (of k)
+    rw [tv_of (by cases s <;> exact Ne.symm h), tvHom_of]
+    have h' : i ≠ y.1 := h
+    cases s <;> by_cases hk : k = i <;> simp [NielsenLengths.change, lt_opp, hk, h', hl]
+  rw [e]
+  exact tv_mem_S (by split_ifs <;> exact Ne.symm h) _
 
 end Nielsen
 
@@ -4280,6 +3841,11 @@ private structure BlkB (d : Dat) (b : Blk) : Prop where
   wP : b.wP = 2 * (b.P.length * 2 ^ d.m)
   rows : allL (fun rs => allL (rowB d b) rs) b.rows = true
 
+private noncomputable instance BlkB.instDecidable (d : Dat) (b : Blk) : Decidable (BlkB d b) :=
+  decidable_of_iff (_ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _)
+    ⟨fun ⟨h1, h2, h3, h4, h5, h6, h7⟩ => ⟨h1, h2, h3, h4, h5, h6, h7⟩,
+      fun h => ⟨h.lt, h.perm, h.char, h.ne, h.kP, h.wP, h.rows⟩⟩
+
 private lemma Tables.blkOK (h : Tables d) (hn : d.m ≤ n) {b : Blk} (hb : BlkB d b) :
     BlkOK (h.P hn) b where
   grp := ⟨hb.lt, hb.perm, hb.char⟩
@@ -5221,6 +4787,28 @@ private noncomputable def cW (m : ℕ) (A A' pc sm : ℕ → ℕ) (T k : ℕ) : 
     dW m (A' (Nat.mod y 32)) (A (Nat.mod (Nat.shiftRight y 5) 32))
       (Nat.xor (pc (Nat.mod (Nat.shiftRight y 10) 128)) (sm (Nat.shiftRight y 17))) m
 
+/-- the sum over `i < k` of `f i` shifted left by `w * i` bits: the packed table of these values
+when each of them is less than `2 ^ w` -/
+private noncomputable def tab (w : ℕ) (f : ℕ → ℕ) (k : ℕ) : ℕ :=
+  Nat.rec (motive := fun _ => ℕ) 0
+    (fun i ih => Nat.add ih (Nat.shiftLeft (f i) (Nat.mul w i))) k
+
+/-- the letter table of the permutation of `m ≤ 7` indices with the nibble code `c`; the letters
+below `16` that belong to no index are fixed -/
+private noncomputable def pcC (m c : ℕ) : ℕ :=
+  tab 4 (fun k => Bool.rec k
+    (Nat.add (Nat.mul 2 (gt 4 c (Nat.sub (Nat.div k 2) 1))) (Nat.add 2 (Nat.mod k 2)))
+    (band (Nat.ble 2 k) (Nat.ble k (Nat.add (Nat.mul 2 m) 1)))) 16
+
+/-- the multiplication table of the `N ≤ 256` permutations of `m` indices with the nibble codes
+`cd`, provided that these are closed under composition and their codes are pairwise incongruent
+modulo `p`; `ix` holds the position of each code at its residue -/
+private noncomputable def mtC (m N p : ℕ) (cd : ℕ → ℕ) : ℕ :=
+  fc (Nat.rec (motive := fun _ => ℕ) 0
+      (fun q ih => Nat.add ih (Nat.shiftLeft q (Nat.mul 8 (Nat.mod (cd q) p)))) N) fun ix =>
+    tab (Nat.mul 8 N) (fun a => tab 8 (fun b =>
+      gt 8 ix (Nat.mod (tab 4 (fun j => gt 4 (cd a) (gt 4 (cd b) j)) m) p)) N) N
+
 /-! #### checkers -/
 
 /-- the composite of nibble codes -/
@@ -5295,17 +4883,6 @@ section
 
 namespace Cert
 
-/-- letter tables of the permutations -/
-private def pcL4 : Blocks := [
-  0xfedcba7654983210fedcba5498763210fedcba9854763210fedcba7698543210fedcba9876543210,
-  0xfedcba3298765410fedcba9832765410fedcba7698325410fedcba9876325410fedcba5476983210,
-  0xfedcba9832547610fedcba5498327610fedcba9854327610fedcba3276985410fedcba7632985410,
-  0xfedcba5476329810fedcba7654329810fedcba3254987610fedcba5432987610fedcba3298547610,
-  0xfedcba3254769810fedcba5432769810fedcba3276549810fedcba7632549810]
-
-/-- packed form of `pcL4` -/
-private noncomputable def pcT4 : ℕ := jn 320 pcL4
-
 /-- nibble codes of the permutations -/
 private def cdL4 : Blocks := [
   0x203100000321000030210000230100003201000012300000213000001320000031200000231000003210,
@@ -5315,33 +4892,18 @@ private def cdL4 : Blocks := [
 /-- packed form of `cdL4` -/
 private noncomputable def cdT4 : ℕ := jn 352 cdL4
 
+/-- letter tables of the permutations -/
+private noncomputable def pcT4 : ℕ := tab 64 (fun q => pcC 4 (gt 32 cdT4 q)) 24
+
+/-- multiplication table of the permutations -/
+private noncomputable def mtT4 : ℕ := mtC 4 24 52 (gt 32 cdT4)
+
 /-- inverses of the permutations -/
 private def ivL4 : Blocks := [
   0x1711150f0b091610140e0a08130d120c0706050304020100]
 
 /-- packed form of `ivL4` -/
 private noncomputable def ivT4 : ℕ := jn 320 ivL4
-
-/-- multiplication table of the permutations -/
-private def mtL4 : Blocks := [
-  0x1514131209080b0a060703020504000117161514131211100f0e0d0c0b0a09080706050403020100,
-  0xc0d0100040502031514171612130b0a0908070611100f0e0d0c04050100030211100f0e0d0c1716,
-  0xf0e11100c0d09080b0a06071716151413120203000105040b0a090807061514171612130f0e1110,
-  0xd0c0f0e0504030201000b0a0908070609080b0a06070f0e11100c0d151417161213000102030405,
-  0xf0e0a0b0706090810110d0c0f0e16171312151403020504000109080b0a06071617131215141011,
-  0x504030201001312161714150d0c10110e0f07060a0b080913121617141505040302010010110d0c,
-  0x10110e0f131216171415060708090a0b0d0c10110e0f030205040001161713121514080906070b0a,
-  0x2030f0e11100c0d1415121317160a0b0706090804050100030211100f0e0d0c0302050400010d0c,
-  0x1213141516170405010003020a0b0706090810110d0c0f0e0a0b0706090814151213171601000405,
-  0x40502031415121317160e0f0c0d111004050100030212131415161707060a0b08090d0c10110e0f,
-  0x50417161514131201000405020307060a0b08091213141516170c0d0e0f101107060a0b08090100,
-  0x80906070b0a0e0f0c0d11100001020304051514171612130e0f0c0d1110080906070b0a02030001,
-  0xe0f1011060708090a0b1312161714150c0d0e0f1011020300010504080906070b0a161713121514,
-  0x1011121314151617060708090a0b0001020304050e0f0c0d11101415121317160203000105040c0d,
-  0x102030405060708090a0b0c0d0e0f]
-
-/-- packed form of `mtL4` -/
-private noncomputable def mtT4 : ℕ := jn 320 mtL4
 
 /-- representatives of the permutations with given first images -/
 private def cnL4 : Blocks := [
@@ -9278,36 +8840,6 @@ section
 
 namespace Cert
 
-/-- letter tables of the permutations -/
-private def pcL5 : Blocks := [
-  0xfedc9876ba543210fedc76ba98543210fedcba7698543210fedc98ba76543210fedcba9876543210,
-  0xfedc54ba98763210fedcba5498763210fedc98ba54763210fedcba9854763210fedc7698ba543210,
-  0xfedcba5476983210fedc76ba54983210fedcba7654983210fedc5498ba763210fedc9854ba763210,
-  0xfedc769854ba3210fedc987654ba3210fedc5476ba983210fedc7654ba983210fedc54ba76983210,
-  0xfedcba9876325410fedc547698ba3210fedc765498ba3210fedc549876ba3210fedc985476ba3210,
-  0xfedc7698ba325410fedc9876ba325410fedc76ba98325410fedcba7698325410fedc98ba76325410,
-  0xfedc9832ba765410fedc32ba98765410fedcba3298765410fedc98ba32765410fedcba9832765410,
-  0xfedc32ba76985410fedcba3276985410fedc76ba32985410fedcba7632985410fedc3298ba765410,
-  0xfedc983276ba5410fedc769832ba5410fedc987632ba5410fedc3276ba985410fedc7632ba985410,
-  0xfedc98ba54327610fedcba9854327610fedc327698ba5410fedc763298ba5410fedc329876ba5410,
-  0xfedcba9832547610fedc5498ba327610fedc9854ba327610fedc54ba98327610fedcba5498327610,
-  0xfedc3298ba547610fedc9832ba547610fedc32ba98547610fedcba3298547610fedc98ba32547610,
-  0xfedc5432ba987610fedc32ba54987610fedcba3254987610fedc54ba32987610fedcba5432987610,
-  0xfedc329854ba7610fedc983254ba7610fedc549832ba7610fedc985432ba7610fedc3254ba987610,
-  0xfedcba5476329810fedc76ba54329810fedcba7654329810fedc325498ba7610fedc543298ba7610,
-  0xfedc76ba32549810fedcba7632549810fedc5476ba329810fedc7654ba329810fedc54ba76329810,
-  0xfedcba5432769810fedc3276ba549810fedc7632ba549810fedc32ba76549810fedcba3276549810,
-  0xfedc3254ba769810fedc5432ba769810fedc32ba54769810fedcba3254769810fedc54ba32769810,
-  0xfedc543276ba9810fedc327654ba9810fedc763254ba9810fedc547632ba9810fedc765432ba9810,
-  0xfedc54987632ba10fedc98547632ba10fedc76985432ba10fedc98765432ba10fedc325476ba9810,
-  0xfedc98327654ba10fedc76983254ba10fedc98763254ba10fedc54769832ba10fedc76549832ba10,
-  0xfedc54983276ba10fedc98543276ba10fedc32769854ba10fedc76329854ba10fedc32987654ba10,
-  0xfedc76543298ba10fedc32549876ba10fedc54329876ba10fedc32985476ba10fedc98325476ba10,
-  0xfedc32547698ba10fedc54327698ba10fedc32765498ba10fedc76325498ba10fedc54763298ba10]
-
-/-- packed form of `pcL5` -/
-private noncomputable def pcT5 : ℕ := jn 320 pcL5
-
 /-- nibble codes of the permutations -/
 private def cdL5 : Blocks := [
   0x3142000014320000413200003412000043120000234100003241000024310000423100003421000043210,
@@ -9325,6 +8857,12 @@ private def cdL5 : Blocks := [
 /-- packed form of `cdL5` -/
 private noncomputable def cdT5 : ℕ := jn 352 cdL5
 
+/-- letter tables of the permutations -/
+private noncomputable def pcT5 : ℕ := tab 64 (fun q => pcC 5 (gt 32 cdT5 q)) 120
+
+/-- multiplication table of the permutations -/
+private noncomputable def mtT5 : ℕ := mtC 5 120 451 (gt 32 cdT5)
+
 /-- inverses of the permutations -/
 private def ivL5 : Blocks := [
   0x624a34326149604831301d1b1c1a19181711150f0b091610140e0a08130d120c0706050304020100,
@@ -9333,372 +8871,6 @@ private def ivL5 : Blocks := [
 
 /-- packed form of `ivL5` -/
 private noncomputable def ivT5 : ℕ := jn 320 ivL5
-
-/-- multiplication table of the permutations -/
-private def mtL5 : Blocks := [
-  0x27262524232221201f1e1d1c1b1a191817161514131211100f0e0d0c0b0a09080706050403020100,
-  0x4f4e4d4c4b4a494847464544434241403f3e3d3c3b3a393837363534333231302f2e2d2c2b2a2928,
-  0x77767574737271706f6e6d6c6b6a696867666564636261605f5e5d5c5b5a59585756555453525150,
-  0x2d2c2b2a212023221e1f1b1a1d1c181911100f0e0d0c17161514131209080b0a0607030205040001,
-  0x676665646362616041403f3e3d3c47464544434239383b3a36373332353430312928272625242f2e,
-  0x5f5e5d5c5b5a595857565554535251504f4e4d4c4b4a494877767574737271706f6e6d6c6b6a6968,
-  0x21201f1e2928272625241c1d19181b1a1514171612130b0a0908070611100f0e0d0c040501000302,
-  0x37363534333231305f5e5d5c5b5a595857565554535251504f4e4d4c4b4a49482d2c2f2e2a2b2322,
-  0x71706f6e6d6c77767574737269686b6a666763626564606147464544434241403f3e3d3c3b3a3938,
-  0x2f2e2a2b27262928242519181c1d1a1b0b0a090807061514171612130f0e11100c0d010004050203,
-  0x66676362656460615958575655545f5e5d5c5b5a515053524e4f4b4a4d4c4849232221201f1e2d2c,
-  0x47464544434241403f3e3d3c3b3a3938373635343332313071706f6e6d6c77767574737269686b6a,
-  0x23221e1f2f2e2d2c2b2a1a1b18191d1c0f0e11100c0d09080b0a0607171615141312020300010504,
-  0x363733323534303177767574737271706f6e6d6c6b6a696867666564636261602726292824252120,
-  0x5958575655545f5e5d5c5b5a515053524e4f4b4a4d4c484941403f3e3d3c47464544434239383b3a,
-  0x292824252d2c2f2e2a2b18191a1b1c1d09080b0a06070f0e11100c0d151417161213000102030405,
-  0x4e4f4b4a4d4c484971706f6e6d6c77767574737269686b6a6667636265646061212023221e1f2726,
-  0x41403f3e3d3c47464544434239383b3a36373332353430315958575655545f5e5d5c5b5a51505352,
-  0x3f3e3d3c3b3a3938373635343332313016171312151410110d0c0f0e0504030201000b0a09080706,
-  0x55544c4d49484b4a2f2e2d2c2b2a292827262524232221201f1e1d1c1b1a19184746454443424140,
-  0x7574777672736b6a6968676671706f6e6d6c6465616063625d5c5f5e5a5b535251504f4e59585756,
-  0x4544434239383b3a363733323534303110110d0c0f0e16171312151403020504000109080b0a0607,
-  0x6d6c6465616063622928272625242f2e2d2c2b2a212023221e1f1b1a1d1c181941403f3e3d3c4746,
-  0x5d5c5f5e5a5b535251504f4e5958575655544c4d49484b4a7574777672736b6a6968676671706f6e,
-  0x3938373641403f3e3d3c34353130333213121617141505040302010010110d0c0f0e0a0b07060908,
-  0x1f1e1d1c1b1a19185d5c5f5e5a5b535251504f4e5958575655544c4d49484b4a4544474642433b3a,
-  0x6b6a696867667574777672736f6e71706c6d6160646562632f2e2d2c2b2a29282726252423222120,
-  0x474642433f3e41403c3d3130343532330504030201001312161714150d0c10110e0f07060a0b0809,
-  0x6c6d616064656263535251504f4e5d5c5f5e5a5b57565958545549484c4d4a4b3b3a393837364544,
-  0x2f2e2d2c2b2a292827262524232221201f1e1d1c1b1a19186b6a696867667574777672736f6e7170,
-  0x3b3a36374746454443423233303135340d0c10110e0f030205040001161713121514080906070b0a,
-  0x1e1f1b1a1d1c18197574777672736b6a6968676671706f6e6d6c6465616063623f3e41403c3d3938,
-  0x535251504f4e5d5c5f5e5a5b57565958545549484c4d4a4b2928272625242f2e2d2c2b2a21202322,
-  0x41403c3d4544474642433031323334350302050400010d0c10110e0f131216171415060708090a0b,
-  0x545549484c4d4a4b6b6a696867667574777672736f6e71706c6d61606465626339383b3a36373f3e,
-  0x2928272625242f2e2d2c2b2a212023221e1f1b1a1d1c1819535251504f4e5d5c5f5e5a5b57565958,
-  0x57565554535251504f4e4d4c4b4a49481415121317160a0b0706090804050100030211100f0e0d0c,
-  0x3d3c3435313033322d2c2f2e2a2b232221201f1e2928272625241c1d19181b1a5f5e5d5c5b5a5958,
-  0x6f6e71706c6d69686b6a66677776757473726263606165644544474642433b3a3938373641403f3e,
-  0x5d5c5b5a515053524e4f4b4a4d4c48490a0b070609081415121317160100040502030f0e11100c0d,
-  0x7372626360616564232221201f1e2d2c2f2e2a2b27262928242519181c1d1a1b5958575655545f5e,
-  0x4544474642433b3a3938373641403f3e3d3c3435313033326f6e71706c6d69686b6a666777767574,
-  0x51504f4e5958575655544c4d49484b4a1213141516170405010003020a0b0706090810110d0c0f0e,
-  0x25241c1d19181b1a4544474642433b3a3938373641403f3e3d3c3435313033325d5c5f5e5a5b5352,
-  0x69686b6a66676f6e71706c6d7574777672736061626364652d2c2f2e2a2b232221201f1e29282726,
-  0x5f5e5a5b57565958545549484c4d4a4b04050100030212131415161707060a0b08090d0c10110e0f,
-  0x72736061626364653b3a393837364544474642433f3e41403c3d313034353233535251504f4e5d5c,
-  0x2d2c2f2e2a2b232221201f1e2928272625241c1d19181b1a69686b6a66676f6e71706c6d75747776,
-  0x53524e4f5f5e5d5c5b5a4a4b48494d4c07060a0b08090100040502031415121317160e0f0c0d1110,
-  0x242519181c1d1a1b6f6e71706c6d69686b6a66677776757473726263606165645756595854555150,
-  0x3b3a393837364544474642433f3e41403c3d313034353233232221201f1e2d2c2f2e2a2b27262928,
-  0x595854555d5c5f5e5a5b48494a4b4c4d01000405020307060a0b08091213141516170c0d0e0f1011,
-  0x3c3d31303435323369686b6a66676f6e71706c6d757477767273606162636465515053524e4f5756,
-  0x232221201f1e2d2c2f2e2a2b27262928242519181c1d1a1b3b3a393837364544474642433f3e4140,
-  0x6f6e6d6c6b6a696867666564636261600e0f0c0d1110080906070b0a020300010504171615141312,
-  0x4342323330313534272629282425212023221e1f2f2e2d2c2b2a1a1b18191d1c7776757473727170,
-  0x575659585455515053524e4f5f5e5d5c5b5a4a4b48494d4c3f3e41403c3d39383b3a363747464544,
-  0x7574737269686b6a6667636265646061080906070b0a0e0f0c0d1110000102030405151417161213,
-  0x5b5a4a4b48494d4c212023221e1f2726292824252d2c2f2e2a2b18191a1b1c1d71706f6e6d6c7776,
-  0x3f3e41403c3d39383b3a3637474645444342323330313534575659585455515053524e4f5f5e5d5c,
-  0x6968676671706f6e6d6c6465616063620c0d0e0f1011020300010504080906070b0a161713121514,
-  0x2b2a1a1b18191d1c3f3e41403c3d39383b3a36374746454443423233303135347574777672736b6a,
-  0x515053524e4f5756595854555d5c5f5e5a5b48494a4b4c4d272629282425212023221e1f2f2e2d2c,
-  0x777672736f6e71706c6d6160646562630203000105040c0d0e0f1011060708090a0b131216171415,
-  0x5a5b48494a4b4c4d39383b3a36373f3e41403c3d4544474642433031323334356b6a696867667574,
-  0x272629282425212023221e1f2f2e2d2c2b2a1a1b18191d1c515053524e4f5756595854555d5c5f5e,
-  0x6b6a6667777675747372626360616564060708090a0b0001020304050e0f0c0d1110141512131716,
-  0x2a2b18191a1b1c1d575659585455515053524e4f5f5e5d5c5b5a4a4b48494d4c6f6e71706c6d6968,
-  0x39383b3a36373f3e41403c3d454447464243303132333435212023221e1f2726292824252d2c2f2e,
-  0x71706c6d757477767273606162636465000102030405060708090a0b0c0d0e0f1011121314151617,
-  0x4243303132333435515053524e4f5756595854555d5c5f5e5a5b48494a4b4c4d69686b6a66676f6e,
-  0x212023221e1f2726292824252d2c2f2e2a2b18191a1b1c1d39383b3a36373f3e41403c3d45444746,
-  0xf0e0d0c0b0a090807060504030201002f2e2d2c2b2a292827262524232221201f1e1d1c1b1a1918,
-  0x4948535251504f4e46474342454440413d3c3f3e3534333231303b3a393837361716151413121110,
-  0x76777372757470716d6c6f6e6564636261606b6a696867665e5f5b5a5d5c5859555457564d4c4b4a,
-  0x1514131209080b0a06070302050400012928272625242f2e2d2c2b2a212023221e1f1b1a1d1c1819,
-  0x61606b6a6968676640413d3c3f3e46474342454433323534303139383b3a363711100f0e0d0c1716,
-  0x5e5f5b5a5d5c5859555457564d4c4b4a4948535251504f4e76777372757470716d6c6f6e65646362,
-  0x908070611100f0e0d0c0405010003022d2c2f2e2a2b232221201f1e2928272625241c1d19181b1a,
-  0x31303b3a393837365e5f5b5a5d5c5859555457564d4c4b4a4948535251504f4e1514171612130b0a,
-  0x70716d6c6f6e76777372757463626564606169686b6a666746474342454440413d3c3f3e35343332,
-  0x171612130f0e11100c0d010004050203232221201f1e2d2c2f2e2a2b27262928242519181c1d1a1b,
-  0x606169686b6a66675859555457565e5f5b5a5d5c4b4a4d4c4849515053524e4f0b0a090807061514,
-  0x46474342454440413d3c3f3e3534333231303b3a3938373670716d6c6f6e76777372757463626564,
-  0xb0a0607171615141312020300010504272629282425212023221e1f2f2e2d2c2b2a1a1b18191d1c,
-  0x303139383b3a363776777372757470716d6c6f6e6564636261606b6a696867660f0e11100c0d0908,
-  0x5859555457565e5f5b5a5d5c4b4a4d4c4849515053524e4f40413d3c3f3e46474342454433323534,
-  0x11100c0d151417161213000102030405212023221e1f2726292824252d2c2f2e2a2b18191a1b1c1d,
-  0x4849515053524e4f70716d6c6f6e76777372757463626564606169686b6a666709080b0a06070f0e,
-  0x40413d3c3f3e46474342454433323534303139383b3a36375859555457565e5f5b5a5d5c4b4a4d4c,
-  0x3d3c3f3e3534333231303b3a393837362e2f2b2a2d2c2829252427261d1c1b1a1918232221201f1e,
-  0x575652534f4e515017161514131211100f0e0d0c0b0a090807060504030201004647434245444041,
-  0x73727677747565646362616070716d6c6f6e6a6b676669685b5a5e5f5c5d4d4c4b4a494858595554,
-  0x4342454433323534303139383b3a36372829252427262e2f2b2a2d2c1b1a1d1c1819212023221e1f,
-  0x6f6e6a6b6766696811100f0e0d0c17161514131209080b0a060703020504000140413d3c3f3e4647,
-  0x5b5a5e5f5c5d4d4c4b4a494858595554575652534f4e515073727677747565646362616070716d6c,
-  0x3332313040413d3c3f3e3a3b373639382b2a2e2f2c2d1d1c1b1a191828292524272622231f1e2120,
-  0x7060504030201005b5a5e5f5c5d4d4c4b4a494858595554575652534f4e51504342464744453534,
-  0x6564636261607372767774756d6c70716e6f67666a6b686917161514131211100f0e0d0c0b0a0908,
-  0x464744453d3c40413e3f37363a3b38391d1c1b1a19182b2a2e2f2c2d2524282926271f1e22232021,
-  0x6e6f67666a6b68694d4c4b4a49485b5a5e5f5c5d5554585956574f4e525350513534333231304342,
-  0x17161514131211100f0e0d0c0b0a090807060504030201006564636261607372767774756d6c7071,
-  0x35343031464743424544383936373b3a2524282926271b1a1d1c18192e2f2b2a2d2c20211e1f2322,
-  0x60703020504000173727677747565646362616070716d6c6f6e6a6b676669683d3c40413e3f3332,
-  0x4d4c4b4a49485b5a5e5f5c5d5554585956574f4e5253505111100f0e0d0c17161514131209080b0a,
-  0x40413e3f434246474445363738393a3b1b1a1d1c18192524282926272b2a2e2f2c2d1e1f20212223,
-  0x56574f4e525350516564636261607372767774756d6c70716e6f67666a6b68693332353430313d3c,
-  0x11100f0e0d0c17161514131209080b0a06070302050400014d4c4b4a49485b5a5e5f5c5d55545859,
-  0x555457564d4c4b4a4948535251504f4e2c2d2a2b2f2e22231f1e21201c1d19181b1a292827262524,
-  0x3f3e3a3b373639381514171612130b0a0908070611100f0e0d0c0405010003025e5f5b5a5d5c5859,
-  0x6d6c70716e6f636265646061767773727574686966676b6a43424647444535343332313040413d3c,
-  0x5b5a5d5c4b4a4d4c4849515053524e4f22231f1e21202c2d2a2b2f2e19181c1d1a1b272629282425,
-  0x7574686966676b6a0b0a090807061514171612130f0e11100c0d0100040502035859555457565e5f,
-  0x43424647444535343332313040413d3c3f3e3a3b373639386d6c70716e6f63626564606176777372,
-  0x4b4a494858595554575652534f4e51502a2b2c2d2e2f1c1d19181b1a22231f1e2120282925242726,
-  0xd0c04050100030243424647444535343332313040413d3c3f3e3a3b373639385b5a5e5f5c5d4d4c,
-  0x6362656460616d6c70716e6f737276777475666768696a6b1514171612130b0a0908070611100f0e,
-  0x5e5f5c5d5554585956574f4e525350511c1d19181b1a2a2b2c2d2e2f1f1e22232021252428292627,
-  0x7475666768696a6b3534333231304342464744453d3c40413e3f37363a3b38394d4c4b4a49485b5a,
-  0x1514171612130b0a0908070611100f0e0d0c0405010003026362656460616d6c70716e6f73727677,
-  0x4d4c48495e5f5b5a5d5c50514e4f53521f1e2223202119181c1d1a1b2c2d2a2b2f2e262724252928,
-  0xc0d0100040502036d6c70716e6f636265646061767773727574686966676b6a5554585956574b4a,
-  0x3534333231304342464744453d3c40413e3f37363a3b38390b0a090807061514171612130f0e1110,
-  0x585956575b5a5e5f5c5d4e4f5051525319181c1d1a1b1f1e222320212a2b2c2d2e2f242526272829,
-  0x3e3f37363a3b38396362656460616d6c70716e6f737276777475666768696a6b4b4a4d4c48495554,
-  0xb0a090807061514171612130f0e11100c0d0100040502033534333231304342464744453d3c4041,
-  0x6d6c6f6e6564636261606b6a6968676626272425292820211e1f23221a1b18191d1c2f2e2d2c2b2a,
-  0x4544383936373b3a0f0e11100c0d09080b0a06071716151413120203000105047677737275747071,
-  0x5554585956574b4a4d4c48495e5f5b5a5d5c50514e4f53523d3c40413e3f33323534303146474342,
-  0x7372757463626564606169686b6a666720211e1f232226272425292818191a1b1c1d2d2c2f2e2a2b,
-  0x5d5c50514e4f535209080b0a06070f0e11100c0d15141716121300010203040570716d6c6f6e7677,
-  0x3d3c40413e3f333235343031464743424544383936373b3a5554585956574b4a4d4c48495e5f5b5a,
-  0x6362616070716d6c6f6e6a6b676669682425262728291a1b18191d1c20211e1f23222e2f2b2a2d2c,
-  0x13120203000105043d3c40413e3f333235343031464743424544383936373b3a7372767774756564,
-  0x4b4a4d4c48495554585956575b5a5e5f5c5d4e4f505152530f0e11100c0d09080b0a060717161514,
-  0x767774756d6c70716e6f67666a6b68691a1b18191d1c2425262728291e1f202122232b2a2e2f2c2d,
-  0x5c5d4e4f505152533332353430313d3c40413e3f434246474445363738393a3b6564636261607372,
-  0xf0e11100c0d09080b0a06071716151413120203000105044b4a4d4c48495554585956575b5a5e5f,
-  0x65646061767773727574686966676b6a1e1f2021222318191a1b1c1d2627242529282c2d2a2b2f2e,
-  0x12130001020304055554585956574b4a4d4c48495e5f5b5a5d5c50514e4f53526d6c70716e6f6362,
-  0x3332353430313d3c40413e3f434246474445363738393a3b09080b0a06070f0e11100c0d15141716,
-  0x70716e6f737276777475666768696a6b18191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f,
-  0x4445363738393a3b4b4a4d4c48495554585956575b5a5e5f5c5d4e4f505152536362656460616d6c,
-  0x9080b0a06070f0e11100c0d1514171612130001020304053332353430313d3c40413e3f43424647,
-  0xd0c0f0e0504030201000b0a0908070647464544434241403f3e3d3c3b3a39383736353433323130,
-  0x4b4a5958575655542e2f2b2a2d2c2829252427261d1c1b1a1918232221201f1e1617131215141011,
-  0x7475727377766a6b6766696864656160636271706f6e6d6c5c5d5a5b5f5e52534f4e51504c4d4948,
-  0x1312151403020504000109080b0a060741403f3e3d3c47464544434239383b3a3637333235343031,
-  0x636271706f6e6d6c2829252427262e2f2b2a2d2c1b1a1d1c1819212023221e1f10110d0c0f0e1617,
-  0x5c5d5a5b5f5e52534f4e51504c4d49484b4a5958575655547475727377766a6b6766696864656160,
-  0x302010010110d0c0f0e0a0b070609084544474642433b3a3938373641403f3e3d3c343531303332,
-  0x1918232221201f1e5c5d5a5b5f5e52534f4e51504c4d49484b4a5958575655541312161714150504,
-  0x6a6b676669687475727377766160646562636f6e71706c6d2e2f2b2a2d2c2829252427261d1c1b1a,
-  0x161714150d0c10110e0f07060a0b08093b3a393837364544474642433f3e41403c3d313034353233,
-  0x62636f6e71706c6d52534f4e51505c5d5a5b5f5e49484c4d4a4b5756595854550504030201001312,
-  0x2e2f2b2a2d2c2829252427261d1c1b1a1918232221201f1e6a6b6766696874757273777661606465,
-  0x5040001161713121514080906070b0a3f3e41403c3d39383b3a3637474645444342323330313534,
-  0x1819212023221e1f7475727377766a6b6766696864656160636271706f6e6d6c0d0c10110e0f0302,
-  0x52534f4e51505c5d5a5b5f5e49484c4d4a4b5756595854552829252427262e2f2b2a2d2c1b1a1d1c,
-  0x10110e0f131216171415060708090a0b39383b3a36373f3e41403c3d454447464243303132333435,
-  0x4a4b5756595854556a6b676669687475727377766160646562636f6e71706c6d0302050400010d0c,
-  0x2829252427262e2f2b2a2d2c1b1a1d1c1819212023221e1f52534f4e51505c5d5a5b5f5e49484c4d,
-  0x252427261d1c1b1a1918232221201f1e46474342454440413d3c3f3e3534333231303b3a39383736,
-  0x515058595554575616171312151410110d0c0f0e0504030201000b0a090807062e2f2b2a2d2c2829,
-  0x7273747576776465616063626a6b6766696870716d6c6f6e5a5b5c5d5e5f4c4d49484b4a52534f4e,
-  0x2b2a2d2c1b1a1d1c1819212023221e1f40413d3c3f3e46474342454433323534303139383b3a3637,
-  0x696870716d6c6f6e10110d0c0f0e16171312151403020504000109080b0a06072829252427262e2f,
-  0x5a5b5c5d5e5f4c4d49484b4a52534f4e51505859555457567273747576776465616063626a6b6766,
-  0x1b1a191828292524272622231f1e212043424647444535343332313040413d3c3f3e3a3b37363938,
-  0x1000b0a090807065a5b5c5d5e5f4c4d49484b4a52534f4e51505859555457562b2a2e2f2c2d1d1c,
-  0x64656160636272737475767767666a6b68696d6c70716e6f16171312151410110d0c0f0e05040302,
-  0x2e2f2c2d2524282926271f1e222320213534333231304342464744453d3c40413e3f37363a3b3839,
-  0x68696d6c70716e6f4c4d49484b4a5a5b5c5d5e5f4f4e525350515554585956571d1c1b1a19182b2a,
-  0x16171312151410110d0c0f0e0504030201000b0a0908070664656160636272737475767767666a6b,
-  0x1d1c18192e2f2b2a2d2c20211e1f23223d3c40413e3f333235343031464743424544383936373b3a,
-  0x109080b0a06077273747576776465616063626a6b6766696870716d6c6f6e2524282926271b1a,
-  0x4c4d49484b4a5a5b5c5d5e5f4f4e5253505155545859565710110d0c0f0e16171312151403020504,
-  0x282926272b2a2e2f2c2d1e1f202122233332353430313d3c40413e3f434246474445363738393a3b,
-  0x505155545859565764656160636272737475767767666a6b68696d6c70716e6f1b1a1d1c18192524,
-  0x10110d0c0f0e16171312151403020504000109080b0a06074c4d49484b4a5a5b5c5d5e5f4f4e5253,
-  0x4f4e51504c4d49484b4a5958575655544445424347463a3b3736393834353130333241403f3e3d3c,
-  0x272622231f1e212013121617141505040302010010110d0c0f0e0a0b070609085c5d5a5b5f5e5253,
-  0x67666a6b68696160646562637475727377766e6f6c6d71702b2a2e2f2c2d1d1c1b1a191828292524,
-  0x5a5b5f5e49484c4d4a4b5756595854553a3b373639384445424347463130343532333f3e41403c3d,
-  0x77766e6f6c6d71700504030201001312161714150d0c10110e0f07060a0b080952534f4e51505c5d,
-  0x2b2a2e2f2c2d1d1c1b1a191828292524272622231f1e212067666a6b686961606465626374757273,
-  0x49484b4a52534f4e51505859555457564243444546473435313033323a3b3736393840413d3c3f3e,
-  0xf0e0a0b070609082b2a2e2f2c2d1d1c1b1a191828292524272622231f1e21205a5b5c5d5e5f4c4d,
-  0x61606465626367666a6b68697273747576776c6d6e6f707113121617141505040302010010110d0c,
-  0x5c5d5e5f4f4e5253505155545859565734353130333242434445464737363a3b38393d3c40413e3f,
-  0x76776c6d6e6f70711d1c1b1a19182b2a2e2f2c2d2524282926271f1e222320214c4d49484b4a5a5b,
-  0x13121617141505040302010010110d0c0f0e0a0b0706090861606465626367666a6b686972737475,
-  0x4c4d4a4b5c5d5a5b5f5e56575455595837363a3b38393130343532334445424347463e3f3c3d4140,
-  0xe0f07060a0b080967666a6b68696160646562637475727377766e6f6c6d71704f4e525350514948,
-  0x1d1c1b1a19182b2a2e2f2c2d2524282926271f1e222320210504030201001312161714150d0c1011,
-  0x525350515a5b5c5d5e5f54555657585931303435323337363a3b38394243444546473c3d3e3f4041,
-  0x26271f1e2223202161606465626367666a6b68697273747576776c6d6e6f707149484c4d4a4b4f4e,
-  0x504030201001312161714150d0c10110e0f07060a0b08091d1c1b1a19182b2a2e2f2c2d25242829,
-  0x6766696864656160636271706f6e6d6c3e3f3c3d4140383936373b3a323330313534474645444342,
-  0x2d2c20211e1f23220d0c10110e0f030205040001161713121514080906070b0a7475727377766a6b,
-  0x4f4e5253505149484c4d4a4b5c5d5a5b5f5e5657545559582524282926271b1a1d1c18192e2f2b2a,
-  0x727377766160646562636f6e71706c6d383936373b3a3e3f3c3d4140303132333435454447464243,
-  0x5f5e5657545559580302050400010d0c10110e0f131216171415060708090a0b6a6b676669687475,
-  0x2524282926271b1a1d1c18192e2f2b2a2d2c20211e1f23224f4e5253505149484c4d4a4b5c5d5a5b,
-  0x616063626a6b6766696870716d6c6f6e3c3d3e3f4041323330313534383936373b3a464743424544,
-  0x1514080906070b0a2524282926271b1a1d1c18192e2f2b2a2d2c20211e1f23227273747576776465,
-  0x49484c4d4a4b4f4e525350515a5b5c5d5e5f5455565758590d0c10110e0f03020504000116171312,
-  0x7475767767666a6b68696d6c70716e6f3233303135343c3d3e3f4041363738393a3b434246474445,
-  0x5e5f5455565758591b1a1d1c18192524282926272b2a2e2f2c2d1e1f202122236465616063627273,
-  0xd0c10110e0f030205040001161713121514080906070b0a49484c4d4a4b4f4e525350515a5b5c5d,
-  0x646562637475727377766e6f6c6d7170363738393a3b3031323334353e3f3c3d4140444542434746,
-  0x1415060708090a0b4f4e5253505149484c4d4a4b5c5d5a5b5f5e56575455595867666a6b68696160,
-  0x1b1a1d1c18192524282926272b2a2e2f2c2d1e1f202122230302050400010d0c10110e0f13121617,
-  0x6a6b68697273747576776c6d6e6f7071303132333435363738393a3b3c3d3e3f4041424344454647,
-  0x2c2d1e1f2021222349484c4d4a4b4f4e525350515a5b5c5d5e5f5455565758596160646562636766,
-  0x302050400010d0c10110e0f131216171415060708090a0b1b1a1d1c18192524282926272b2a2e2f,
-  0x706090804050100030211100f0e0d0c5f5e5d5c5b5a595857565554535251504f4e4d4c4b4a4948,
-  0x333241403f3e3d3c2c2d2a2b2f2e22231f1e21201c1d19181b1a2928272625241415121317160a0b,
-  0x6e6f6c6d7170686966676b6a6263606165647776757473724445424347463a3b3736393834353130,
-  0x121317160100040502030f0e11100c0d5958575655545f5e5d5c5b5a515053524e4f4b4a4d4c4849,
-  0x656477767574737222231f1e21202c2d2a2b2f2e19181c1d1a1b2726292824250a0b070609081415,
-  0x4445424347463a3b3736393834353130333241403f3e3d3c6e6f6c6d7170686966676b6a62636061,
-  0x10003020a0b0706090810110d0c0f0e5d5c5f5e5a5b535251504f4e5958575655544c4d49484b4a,
-  0x1b1a2928272625244445424347463a3b3736393834353130333241403f3e3d3c1213141516170405,
-  0x686966676b6a6e6f6c6d71706061626364657574777672732c2d2a2b2f2e22231f1e21201c1d1918,
-  0x1415161707060a0b08090d0c10110e0f535251504f4e5d5c5f5e5a5b57565958545549484c4d4a4b,
-  0x64657574777672733a3b373639384445424347463130343532333f3e41403c3d0405010003021213,
-  0x2c2d2a2b2f2e22231f1e21201c1d19181b1a292827262524686966676b6a6e6f6c6d717060616263,
-  0x40502031415121317160e0f0c0d1110575659585455515053524e4f5f5e5d5c5b5a4a4b48494d4c,
-  0x1a1b2726292824256e6f6c6d7170686966676b6a62636061656477767574737207060a0b08090100,
-  0x3a3b373639384445424347463130343532333f3e41403c3d22231f1e21202c2d2a2b2f2e19181c1d,
-  0xa0b08091213141516170c0d0e0f1011515053524e4f5756595854555d5c5f5e5a5b48494a4b4c4d,
-  0x32333f3e41403c3d686966676b6a6e6f6c6d71706061626364657574777672730100040502030706,
-  0x22231f1e21202c2d2a2b2f2e19181c1d1a1b2726292824253a3b3736393844454243474631303435,
-  0x1f1e21201c1d19181b1a2928272625245e5f5b5a5d5c5859555457564d4c4b4a4948535251504f4e,
-  0x393840413d3c3f3e1415121317160a0b0706090804050100030211100f0e0d0c2c2d2a2b2f2e2223,
-  0x6c6d6e6f7071626360616564686966676b6a7677737275744243444546473435313033323a3b3736,
-  0x2a2b2f2e19181c1d1a1b2726292824255859555457565e5f5b5a5d5c4b4a4d4c4849515053524e4f,
-  0x6b6a7677737275740a0b070609081415121317160100040502030f0e11100c0d22231f1e21202c2d,
-  0x4243444546473435313033323a3b3736393840413d3c3f3e6c6d6e6f707162636061656468696667,
-  0x19181b1a22231f1e21202829252427265b5a5e5f5c5d4d4c4b4a494858595554575652534f4e5150,
-  0x30211100f0e0d0c4243444546473435313033323a3b3736393840413d3c3f3e2a2b2c2d2e2f1c1d,
-  0x6263606165646c6d6e6f7071666768696a6b7372767774751415121317160a0b0706090804050100,
-  0x2c2d2e2f1f1e222320212524282926274d4c4b4a49485b5a5e5f5c5d5554585956574f4e52535051,
-  0x6a6b73727677747534353130333242434445464737363a3b38393d3c40413e3f1c1d19181b1a2a2b,
-  0x1415121317160a0b0706090804050100030211100f0e0d0c6263606165646c6d6e6f707166676869,
-  0x1c1d1a1b2c2d2a2b2f2e2627242529285554585956574b4a4d4c48495e5f5b5a5d5c50514e4f5352,
-  0x2030f0e11100c0d6c6d6e6f7071626360616564686966676b6a7677737275741f1e222320211918,
-  0x34353130333242434445464737363a3b38393d3c40413e3f0a0b0706090814151213171601000405,
-  0x222320212a2b2c2d2e2f2425262728294b4a4d4c48495554585956575b5a5e5f5c5d4e4f50515253,
-  0x38393d3c40413e3f6263606165646c6d6e6f7071666768696a6b73727677747519181c1d1a1b1f1e,
-  0xa0b070609081415121317160100040502030f0e11100c0d34353130333242434445464737363a3b,
-  0x3736393834353130333241403f3e3d3c5c5d5a5b5f5e52534f4e51504c4d49484b4a595857565554,
-  0x21202829252427261213141516170405010003020a0b0706090810110d0c0f0e4445424347463a3b,
-  0x666768696a6b6061626364656e6f6c6d71707475727377762a2b2c2d2e2f1c1d19181b1a22231f1e,
-  0x424347463130343532333f3e41403c3d52534f4e51505c5d5a5b5f5e49484c4d4a4b575659585455,
-  0x717074757273777604050100030212131415161707060a0b08090d0c10110e0f3a3b373639384445,
-  0x2a2b2c2d2e2f1c1d19181b1a22231f1e2120282925242726666768696a6b6061626364656e6f6c6d,
-  0x313033323a3b3736393840413d3c3f3e5a5b5c5d5e5f4c4d49484b4a52534f4e5150585955545756,
-  0x90810110d0c0f0e2a2b2c2d2e2f1c1d19181b1a22231f1e21202829252427264243444546473435,
-  0x606162636465666768696a6b6c6d6e6f70717273747576771213141516170405010003020a0b0706,
-  0x4445464737363a3b38393d3c40413e3f4c4d49484b4a5a5b5c5d5e5f4f4e52535051555458595657,
-  0x70717273747576771c1d19181b1a2a2b2c2d2e2f1f1e222320212524282926273435313033324243,
-  0x1213141516170405010003020a0b0706090810110d0c0f0e606162636465666768696a6b6c6d6e6f,
-  0x343532334445424347463e3f3c3d41404f4e5253505149484c4d4a4b5c5d5a5b5f5e565754555958,
-  0x8090d0c10110e0f666768696a6b6061626364656e6f6c6d717074757273777637363a3b38393130,
-  0x1c1d19181b1a2a2b2c2d2e2f1f1e2223202125242829262704050100030212131415161707060a0b,
-  0x3a3b38394243444546473c3d3e3f404149484c4d4a4b4f4e525350515a5b5c5d5e5f545556575859,
-  0x2021252428292627606162636465666768696a6b6c6d6e6f70717273747576773130343532333736,
-  0x4050100030212131415161707060a0b08090d0c10110e0f1c1d19181b1a2a2b2c2d2e2f1f1e2223,
-  0x66676b6a62636061656477767574737256575455595850514e4f53524a4b48494d4c5f5e5d5c5b5a,
-  0x2f2e26272425292807060a0b08090100040502031415121317160e0f0c0d11106e6f6c6d71706869,
-  0x37363a3b38393130343532334445424347463e3f3c3d41401f1e2223202119181c1d1a1b2c2d2a2b,
-  0x6c6d717060616263646575747776727350514e4f535256575455595848494a4b4c4d5d5c5f5e5a5b,
-  0x47463e3f3c3d414001000405020307060a0b08091213141516170c0d0e0f1011686966676b6a6e6f,
-  0x1f1e2223202119181c1d1a1b2c2d2a2b2f2e26272425292837363a3b383931303435323344454243,
-  0x60616564686966676b6a7677737275745455565758594a4b48494d4c50514e4f53525e5f5b5a5d5c,
-  0x17160e0f0c0d11101f1e2223202119181c1d1a1b2c2d2a2b2f2e2627242529286c6d6e6f70716263,
-  0x31303435323337363a3b38394243444546473c3d3e3f404107060a0b080901000405020314151213,
-  0x6e6f7071666768696a6b7372767774754a4b48494d4c5455565758594e4f505152535b5a5e5f5c5d,
-  0x46473c3d3e3f404119181c1d1a1b1f1e222320212a2b2c2d2e2f2425262728296263606165646c6d,
-  0x7060a0b08090100040502031415121317160e0f0c0d111031303435323337363a3b383942434445,
-  0x626364656e6f6c6d71707475727377764e4f5051525348494a4b4c4d5657545559585c5d5a5b5f5e,
-  0x16170c0d0e0f101137363a3b38393130343532334445424347463e3f3c3d4140666768696a6b6061,
-  0x19181c1d1a1b1f1e222320212a2b2c2d2e2f24252627282901000405020307060a0b080912131415,
-  0x68696a6b6c6d6e6f707172737475767748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f,
-  0x2e2f24252627282931303435323337363a3b38394243444546473c3d3e3f40416061626364656667,
-  0x1000405020307060a0b08091213141516170c0d0e0f101119181c1d1a1b1f1e222320212a2b2c2d,
-  0x6070b0a02030001050417161514131277767574737271706f6e6d6c6b6a69686766656463626160,
-  0x353447464544434226272425292820211e1f23221a1b18191d1c2f2e2d2c2b2a0e0f0c0d11100809,
-  0x56575455595850514e4f53524a4b48494d4c5f5e5d5c5b5a3e3f3c3d4140383936373b3a32333031,
-  0xc0d111000010203040515141716121371706f6e6d6c77767574737269686b6a6667636265646061,
-  0x4d4c5f5e5d5c5b5a20211e1f232226272425292818191a1b1c1d2d2c2f2e2a2b080906070b0a0e0f,
-  0x3e3f3c3d4140383936373b3a32333031353447464544434256575455595850514e4f53524a4b4849,
-  0x10504080906070b0a1617131215147574777672736b6a6968676671706f6e6d6c646561606362,
-  0x1d1c2f2e2d2c2b2a3e3f3c3d4140383936373b3a3233303135344746454443420c0d0e0f10110203,
-  0x50514e4f535256575455595848494a4b4c4d5d5c5f5e5a5b26272425292820211e1f23221a1b1819,
-  0xe0f1011060708090a0b1312161714156b6a696867667574777672736f6e71706c6d616064656263,
-  0x4c4d5d5c5f5e5a5b383936373b3a3e3f3c3d41403031323334354544474642430203000105040c0d,
-  0x26272425292820211e1f23221a1b18191d1c2f2e2d2c2b2a50514e4f535256575455595848494a4b,
-  0x20304050e0f0c0d11101415121317166f6e71706c6d69686b6a6667777675747372626360616564,
-  0x1c1d2d2c2f2e2a2b56575455595850514e4f53524a4b48494d4c5f5e5d5c5b5a060708090a0b0001,
-  0x383936373b3a3e3f3c3d414030313233343545444746424320211e1f232226272425292818191a1b,
-  0x8090a0b0c0d0e0f101112131415161769686b6a66676f6e71706c6d757477767273606162636465,
-  0x343545444746424350514e4f535256575455595848494a4b4c4d5d5c5f5e5a5b0001020304050607,
-  0x20211e1f232226272425292818191a1b1c1d2d2c2f2e2a2b383936373b3a3e3f3c3d414030313233,
-  0x1e1f23221a1b18191d1c2f2e2d2c2b2a76777372757470716d6c6f6e6564636261606b6a69686766,
-  0x3b3a4647434245440e0f0c0d1110080906070b0a0203000105041716151413122627242529282021,
-  0x5455565758594a4b48494d4c50514e4f53525e5f5b5a5d5c3c3d3e3f404132333031353438393637,
-  0x2425292818191a1b1c1d2d2c2f2e2a2b70716d6c6f6e76777372757463626564606169686b6a6667,
-  0x53525e5f5b5a5d5c080906070b0a0e0f0c0d111000010203040515141716121320211e1f23222627,
-  0x3c3d3e3f4041323330313534383936373b3a4647434245445455565758594a4b48494d4c50514e4f,
-  0x18191d1c20211e1f23222e2f2b2a2d2c73727677747565646362616070716d6c6f6e6a6b67666968,
-  0x5041716151413123c3d3e3f4041323330313534383936373b3a4647434245442425262728291a1b,
-  0x4a4b48494d4c5455565758594e4f505152535b5a5e5f5c5d0e0f0c0d1110080906070b0a02030001,
-  0x262728291e1f202122232b2a2e2f2c2d6564636261607372767774756d6c70716e6f67666a6b6869,
-  0x52535b5a5e5f5c5d3233303135343c3d3e3f4041363738393a3b4342464744451a1b18191d1c2425,
-  0xe0f0c0d1110080906070b0a0203000105041716151413124a4b48494d4c5455565758594e4f5051,
-  0x1a1b1c1d2627242529282c2d2a2b2f2e6d6c70716e6f636265646061767773727574686966676b6a,
-  0x4051514171612135455565758594a4b48494d4c50514e4f53525e5f5b5a5d5c1e1f202122231819,
-  0x3233303135343c3d3e3f4041363738393a3b434246474445080906070b0a0e0f0c0d111000010203,
-  0x202122232425262728292a2b2c2d2e2f6362656460616d6c70716e6f737276777475666768696a6b,
-  0x3a3b4342464744454a4b48494d4c5455565758594e4f505152535b5a5e5f5c5d18191a1b1c1d1e1f,
-  0x80906070b0a0e0f0c0d11100001020304051514171612133233303135343c3d3e3f404136373839,
-  0x36373b3a3233303135344746454443427475727377766a6b6766696864656160636271706f6e6d6c,
-  0x23222e2f2b2a2d2c0c0d0e0f1011020300010504080906070b0a1617131215143e3f3c3d41403839,
-  0x4e4f5051525348494a4b4c4d5657545559585c5d5a5b5f5e2425262728291a1b18191d1c20211e1f,
-  0x3c3d41403031323334354544474642436a6b676669687475727377766160646562636f6e71706c6d,
-  0x59585c5d5a5b5f5e0203000105040c0d0e0f1011060708090a0b131216171415383936373b3a3e3f,
-  0x2425262728291a1b18191d1c20211e1f23222e2f2b2a2d2c4e4f5051525348494a4b4c4d56575455,
-  0x30313534383936373b3a4647434245447273747576776465616063626a6b6766696870716d6c6f6e,
-  0xb0a1617131215142425262728291a1b18191d1c20211e1f23222e2f2b2a2d2c3c3d3e3f40413233,
-  0x48494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f0c0d0e0f101102030001050408090607,
-  0x3e3f4041363738393a3b43424647444564656160636272737475767767666a6b68696d6c70716e6f,
-  0x58595a5b5c5d5e5f1a1b18191d1c2425262728291e1f202122232b2a2e2f2c2d3233303135343c3d,
-  0xc0d0e0f1011020300010504080906070b0a16171312151448494a4b4c4d4e4f5051525354555657,
-  0x323334353e3f3c3d414044454243474667666a6b68696160646562637475727377766e6f6c6d7170,
-  0xa0b1312161714154e4f5051525348494a4b4c4d5657545559585c5d5a5b5f5e363738393a3b3031,
-  0x1a1b18191d1c2425262728291e1f202122232b2a2e2f2c2d0203000105040c0d0e0f101106070809,
-  0x38393a3b3c3d3e3f404142434445464761606465626367666a6b68697273747576776c6d6e6f7071,
-  0x22232b2a2e2f2c2d48494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f3031323334353637,
-  0x203000105040c0d0e0f1011060708090a0b1312161714151a1b18191d1c2425262728291e1f2021,
-  0x4e4f53524a4b48494d4c5f5e5d5c5b5a6e6f6c6d7170686966676b6a626360616564777675747372,
-  0x29282c2d2a2b2f2e060708090a0b0001020304050e0f0c0d11101415121317165657545559585051,
-  0x363738393a3b3031323334353e3f3c3d41404445424347461e1f2021222318191a1b1c1d26272425,
-  0x5455595848494a4b4c4d5d5c5f5e5a5b686966676b6a6e6f6c6d7170606162636465757477767273,
-  0x4140444542434746000102030405060708090a0b0c0d0e0f101112131415161750514e4f53525657,
-  0x1e1f2021222318191a1b1c1d2627242529282c2d2a2b2f2e363738393a3b3031323334353e3f3c3d,
-  0x48494d4c50514e4f53525e5f5b5a5d5c6c6d6e6f7071626360616564686966676b6a767773727574,
-  0x11101415121317161e1f2021222318191a1b1c1d2627242529282c2d2a2b2f2e5455565758594a4b,
-  0x303132333435363738393a3b3c3d3e3f4041424344454647060708090a0b0001020304050e0f0c0d,
-  0x565758594e4f505152535b5a5e5f5c5d6263606165646c6d6e6f7071666768696a6b737276777475,
-  0x404142434445464718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f4a4b48494d4c5455,
-  0x60708090a0b0001020304050e0f0c0d1110141512131716303132333435363738393a3b3c3d3e3f,
-  0x4a4b4c4d5657545559585c5d5a5b5f5e666768696a6b6061626364656e6f6c6d7170747572737776,
-  0x1011121314151617363738393a3b3031323334353e3f3c3d41404445424347464e4f505152534849,
-  0x18191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f000102030405060708090a0b0c0d0e0f,
-  0x505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7071727374757677,
-  0x28292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f,
-  0x102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021222324252627]
-
-/-- packed form of `mtL5` -/
-private noncomputable def mtT5 : ℕ := jn 320 mtL5
 
 /-- representatives of the permutations with given first images -/
 private def cnL5 : Blocks := [
@@ -12488,110 +11660,11 @@ private lemma tab4 : Tables d4 where
     · exact allL_spec cells4_2 p hp
     · exact allL_spec cells4_3 p hp
 
-private lemma links4 : Links d4 lk4 where
-  mem := by decide +kernel
-  bit := by decide +kernel
-  rad := by decide +kernel
-  le := by decide +kernel
-  all := by decide +kernel
+private lemma links4 : Links d4 lk4 := by constructor <;> decide +kernel
 
-private lemma harm4 : Harm d4 ts4 gs4 where
-  m4 := by decide +kernel
-  tq := by decide +kernel
-  tA := by decide +kernel
-  tl := by decide +kernel
-  gA := by decide +kernel
-  gl := by decide +kernel
-  len := by decide +kernel
-  tgl := by decide +kernel
+private lemma harm4 : Harm d4 ts4 gs4 := by constructor <;> decide +kernel
 
-private lemma blk4_0 : BlkB d4 bl4_0 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_1 : BlkB d4 bl4_1 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_2 : BlkB d4 bl4_2 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_3 : BlkB d4 bl4_3 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_4 : BlkB d4 bl4_4 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_5 : BlkB d4 bl4_5 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_6 : BlkB d4 bl4_6 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_7 : BlkB d4 bl4_7 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_8 : BlkB d4 bl4_8 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_9 : BlkB d4 bl4_9 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_10 : BlkB d4 bl4_10 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_11 : BlkB d4 bl4_11 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_12 : BlkB d4 bl4_12 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_13 : BlkB d4 bl4_13 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_14 : BlkB d4 bl4_14 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk4_15 : BlkB d4 bl4_15 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blks4 : ∀ b ∈ d4.bl, BlkB d4 b := by
-  intro b hb
-  have hb' : b ∈ [bl4_0, bl4_1, bl4_2, bl4_3, bl4_4, bl4_5, bl4_6, bl4_7, bl4_8, bl4_9, bl4_10,
-    bl4_11, bl4_12, bl4_13, bl4_14, bl4_15] := hb
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hb'
-  rcases hb' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl
-  · exact blk4_0
-  · exact blk4_1
-  · exact blk4_2
-  · exact blk4_3
-  · exact blk4_4
-  · exact blk4_5
-  · exact blk4_6
-  · exact blk4_7
-  · exact blk4_8
-  · exact blk4_9
-  · exact blk4_10
-  · exact blk4_11
-  · exact blk4_12
-  · exact blk4_13
-  · exact blk4_14
-  · exact blk4_15
+private lemma blks4 : ∀ b ∈ d4.bl, BlkB d4 b := by decide +kernel
 
 private lemma run4 : run d4 1 d4.prs (enc d4.βg (hP d4 ts4.length gs4))
     (enc d4.βg (hN d4 ts4.length gs4)) = true := by
@@ -12637,125 +11710,11 @@ private lemma tab5 : Tables d5 where
     · exact allL_spec cells5_1 p hp
     · exact allL_spec cells5_2 p hp
 
-private lemma links5 : Links d5 lk5 where
-  mem := by decide +kernel
-  bit := by decide +kernel
-  rad := by decide +kernel
-  le := by decide +kernel
-  all := by decide +kernel
+private lemma links5 : Links d5 lk5 := by constructor <;> decide +kernel
 
-private lemma harm5 : Harm d5 ts5 gs5 where
-  m4 := by decide +kernel
-  tq := by decide +kernel
-  tA := by decide +kernel
-  tl := by decide +kernel
-  gA := by decide +kernel
-  gl := by decide +kernel
-  len := by decide +kernel
-  tgl := by decide +kernel
+private lemma harm5 : Harm d5 ts5 gs5 := by constructor <;> decide +kernel
 
-private lemma blk5_0 : BlkB d5 bl5_0 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_1 : BlkB d5 bl5_1 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_2 : BlkB d5 bl5_2 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_3 : BlkB d5 bl5_3 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_4 : BlkB d5 bl5_4 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_5 : BlkB d5 bl5_5 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_6 : BlkB d5 bl5_6 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_7 : BlkB d5 bl5_7 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_8 : BlkB d5 bl5_8 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_9 : BlkB d5 bl5_9 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_10 : BlkB d5 bl5_10 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_11 : BlkB d5 bl5_11 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_12 : BlkB d5 bl5_12 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_13 : BlkB d5 bl5_13 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_14 : BlkB d5 bl5_14 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_15 : BlkB d5 bl5_15 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_16 : BlkB d5 bl5_16 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_17 : BlkB d5 bl5_17 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blk5_18 : BlkB d5 bl5_18 :=
-  ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
-    by decide +kernel, by decide +kernel⟩
-
-private lemma blks5 : ∀ b ∈ d5.bl, BlkB d5 b := by
-  intro b hb
-  have hb' : b ∈ [bl5_0, bl5_1, bl5_2, bl5_3, bl5_4, bl5_5, bl5_6, bl5_7, bl5_8, bl5_9, bl5_10,
-    bl5_11, bl5_12, bl5_13, bl5_14, bl5_15, bl5_16, bl5_17, bl5_18] := hb
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hb'
-  rcases hb' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    | rfl | rfl | rfl | rfl | rfl
-  · exact blk5_0
-  · exact blk5_1
-  · exact blk5_2
-  · exact blk5_3
-  · exact blk5_4
-  · exact blk5_5
-  · exact blk5_6
-  · exact blk5_7
-  · exact blk5_8
-  · exact blk5_9
-  · exact blk5_10
-  · exact blk5_11
-  · exact blk5_12
-  · exact blk5_13
-  · exact blk5_14
-  · exact blk5_15
-  · exact blk5_16
-  · exact blk5_17
-  · exact blk5_18
+private lemma blks5 : ∀ b ∈ d5.bl, BlkB d5 b := by decide +kernel
 
 private lemma run5 : run d5 0 d5.prs (enc d5.βg (hP d5 ts5.length gs5))
     (enc d5.βg (hN d5 ts5.length gs5)) = true := by

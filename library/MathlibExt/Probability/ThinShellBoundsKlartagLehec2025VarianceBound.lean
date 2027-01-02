@@ -399,18 +399,16 @@ private theorem gint_of_bd {f : (𝔼 n) → ℝ} (hf : Continuous f) {C : ℝ} 
     (h : ∀ g, |f g| ≤ C * (1 + ‖g‖) ^ k) : Integrable f (gs n) :=
   ((gpow k).const_mul C).mono' hf.aestronglyMeasurable (ae_of_all _ h)
 
+private theorem norm_sq_coord_deriv (x : 𝔼 n) (i : Fin n) :
+    HasDerivAt (fun t : ℝ => ‖x + t • ee i‖ ^ 2) (2 * x i) 0 := by
+  simpa [EuclideanSpace.inner_single_right] using
+    (((hasDerivAt_id' (0 : ℝ)).smul_const (ee i)).const_add x).norm_sq
+
 private theorem ρg_line (g : 𝔼 n) (i : Fin n) :
     HasLineDerivAt ℝ (ρg : (𝔼 n) → ℝ) (-(g i) * ρg g) g (ee i) := by
   unfold HasLineDerivAt
   simp only [ρg, MetaMathlibExt.stdGaussianPDFReal]
-  have h1 : HasDerivAt (fun t : ℝ => ‖g + t • ee i‖ ^ 2) (2 * g i) 0 := by
-    have e : ∀ t : ℝ, ‖g + t • ee i‖ ^ 2 = ‖g‖ ^ 2 + 2 * (t * g i) + t ^ 2 := fun t => by
-      rw [norm_add_sq_real, inner_smul_right, norm_smul]
-      simp [EuclideanSpace.inner_single_right]
-    simp only [e]
-    refine (((((hasDerivAt_id' (0 : ℝ)).mul_const (g i)).const_mul 2).const_add (‖g‖ ^ 2)).add
-      ((hasDerivAt_id' (0 : ℝ)).fun_pow 2)).congr_deriv ?_
-    simp
+  have h1 := norm_sq_coord_deriv g i
   have h2 := ((h1.fun_neg.div_const 2).exp).const_mul (((√(2 * Real.pi)) ^ Fintype.card (Fin n))⁻¹)
   refine h2.congr_deriv ?_
   simp only [zero_smul, add_zero]; ring
@@ -1085,28 +1083,9 @@ private theorem mt_cont (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {φ
   have hZ : ∀ ψ, Bd μ ψ → Continuous (fun q : ℝ × (𝔼 n) => Zt μ ψ q.1 q.2) := by
     intro ψ hψ
     rw [continuous_iff_continuousAt]
-    intro q0
-    obtain ⟨m, C, hC⟩ := hψ
-    refine continuousAt_of_dominated (F := fun (q : ℝ × (𝔼 n)) x => ψ x * wt q.1 q.2 x)
-      (bound := fun _ => |C| * Real.exp ((‖q0.2‖ + 1) * R + (|q0.1| + 1) * R ^ 2 / 2))
-      (Eventually.of_forall fun q => (m.mul (by unfold wt; fun_prop)).aestronglyMeasurable) ?_
-      (integrable_const _) (ae_of_all _ fun x => by unfold wt; fun_prop)
-    filter_upwards [Metric.ball_mem_nhds q0 one_pos] with q hq
-    filter_upwards [hR, hC] with x hx hφx
-    have hq' : dist q q0 < 1 := hq
-    rw [Prod.dist_eq, max_lt_iff] at hq'
-    have q1 : |q.1| ≤ |q0.1| + 1 := by
-      have : |q.1 - q0.1| < 1 := hq'.1
-      have := abs_sub_abs_le_abs_sub q.1 q0.1; linarith
-    have q2 : ‖q.2‖ ≤ ‖q0.2‖ + 1 := by
-      have h0 : ‖q.2 - q0.2‖ < 1 := by rw [← dist_eq_norm]; exact hq'.2
-      have := norm_sub_norm_le q.2 q0.2; linarith
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (wt_pos _ _ _)]
-    refine mul_le_mul (hφx.trans (le_abs_self _)) ?_ (wt_pos _ _ _).le (abs_nonneg _)
-    refine (wt_le hR0 hx).trans (Real.exp_le_exp.2 ?_)
-    have := mul_le_mul_of_nonneg_right q2 hR0
-    have := mul_le_mul_of_nonneg_right q1 (sq_nonneg R)
-    linarith
+    intro q
+    obtain ⟨_, hd, _⟩ := Zt_fd hR0 hR hψ q
+    exact hd.continuousAt
   exact (hZ φ hφ).div (hZ _ (Bd.const 1)) fun q => (Z1_pos hR0 hR q.1 q.2).ne'
 
 private theorem mt_PG (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {φ : (𝔼 n) →
@@ -1795,6 +1774,13 @@ private structure Moll (ε : ℝ) (ρ : (𝔼 n) → ℝ) : Prop where
 private theorem moll_one {ε : ℝ} {ρ : (𝔼 n) → ℝ} (h : Moll ε ρ) (x : 𝔼 n) : ∫ z, ρ (x - z) = 1 := by
   rw [integral_sub_left_eq_self ρ volume x]; exact h.one
 
+private theorem cutoff_energy_integrable {W G ζ : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W)
+    (sG : ContDiff ℝ ∞ G) (hζ : TF ζ) (i : Fin n) :
+    Integrable fun x => ew W x * (ζ x * D i G x) ^ 2 := by
+  simp only [sq]
+  have hc := hζ.1.continuous.mul (D_smooth sG i).continuous
+  exact cs_int ((ew_smooth hW).continuous.mul (hc.mul hc)) hζ.2.mul_right.mul_right.mul_left
+
 /-- energy estimate for the mollified solution -/
 private theorem energy {W g ρ ζ : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {ε M c : ℝ} (hM : 0 ≤ M)
     (hlip : ∀ i, ∀ x y, |D i W x - D i W y| ≤ M * ‖x - y‖)
@@ -2010,12 +1996,7 @@ private theorem energy {W g ρ ζ : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) 
       have : 0 ≤ 2 * (5 * c ^ 2 + 2 * M ^ 2 * ε ^ 2) * cn k ρ x := by positivity
       simpa using this
   -- integrate
-  have hiA : ∀ i, Integrable fun x => ew W x * (ζ x * D i G x) ^ 2 := fun i => by
-    have : (fun x => ew W x * (ζ x * D i G x) ^ 2) =
-      fun x => ζ x * (ζ x * D i G x ^ 2 * ew W x) := by ext x; ring
-    rw [this]
-    exact cs_int (hζ.1.continuous.mul ((hζ.1.continuous.mul
-      ((D_smooth sG i).continuous.pow 2)).mul (ew_smooth hW).continuous)) hζ.2.mul_right
+  have hiA := cutoff_energy_integrable hW sG hζ
   have hiB : ∀ i, Integrable fun x => (D i H x + K i x) * D i ψ x := fun i =>
     cs_int (((D_smooth sH i).continuous.add (sK i).continuous).mul (sψ.D i).1.continuous)
       (sψ.D i).2.mul_left
@@ -2198,12 +2179,7 @@ private theorem grad_L1 {W G ζ : (𝔼 n) →
     exact lintegral_congr fun x => (ofReal_norm _).symm
   rw [e1]
   refine ENNReal.ofReal_le_ofReal ?_
-  have iE : ∀ i, Integrable fun x => ew W x * (ζ x * D i G x) ^ 2 := fun i => by
-    have : (fun x => ew W x * (ζ x * D i G x) ^ 2) =
-      fun x => ζ x * (ζ x * D i G x ^ 2 * ew W x) := by ext x; ring
-    rw [this]
-    exact cs_int (hζ.1.continuous.mul ((hζ.1.continuous.mul
-      ((D_smooth sG i).continuous.pow 2)).mul (ew_smooth hW).continuous)) hζ.2.mul_right
+  have iE := cutoff_energy_integrable hW sG hζ
   have hpt : ∀ x ∈ Metric.closedBall (0 : 𝔼 n) r, ‖fderiv ℝ G x‖ ≤
       n * t / 2 + 1 / (2 * m * t) * ∑ i, ew W x * (ζ x * D i G x) ^ 2 := by
     intro x hx
@@ -2428,22 +2404,13 @@ private theorem nuW_prob {W : (𝔼 n) → ℝ} (hi : Integrable (ew W)) (h1 : �
 private theorem cs_ineq {α : Type*} {m : MeasurableSpace α} {ν : Measure α} {a b : α → ℝ}
     (ha : MemLp a 2 ν) (hb : MemLp b 2 ν) :
     (∫ x, a x * b x ∂ν) ^ 2 ≤ (∫ x, a x ^ 2 ∂ν) * ∫ x, b x ^ 2 ∂ν := by
-  have h1 := ha.integrable_sq
-  have h2 := hb.integrable_sq
-  have h3 : Integrable (fun x => a x * b x) ν := ha.integrable_mul hb
-  have h4 : ∀ t : ℝ, 0 ≤ (∫ x, b x ^ 2 ∂ν) * (t * t) + (2 * ∫ x, a x * b x ∂ν) * t +
-      ∫ x, a x ^ 2 ∂ν := by
-    intro t
-    have h5 : 0 ≤ ∫ x, (a x + t * b x) ^ 2 ∂ν := integral_nonneg fun x => sq_nonneg _
-    have e : ∀ x, (a x + t * b x) ^ 2 = a x ^ 2 + 2 * t * (a x * b x) + t ^ 2 * b x ^ 2 :=
-      fun x => by ring
-    simp only [e] at h5
-    rw [integral_add (iadd h1 (h3.const_mul _)) (h2.const_mul _),
-      integral_add h1 (h3.const_mul _), integral_const_mul, integral_const_mul] at h5
-    linarith
-  have h6 := discrim_le_zero h4
-  unfold discrim at h6
-  linarith
+  have pair {f g : α → ℝ} (hf : MemLp f 2 ν) (hg : MemLp g 2 ν) :
+      inner ℝ hf.toLp hg.toLp = ∫ x, f x * g x ∂ν := by
+    rw [L2.inner_def]
+    refine integral_congr_ae ?_
+    filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x hfx hgx
+    simp [hfx, hgx, mul_comm]
+  simpa only [pair, sq] using real_inner_mul_inner_self_le ha.toLp hb.toLp
 
 private theorem LW_add {W u v : (𝔼 n) → ℝ} (hu : TF u) (hv : TF v) :
     LW W (fun x => u x + v x) = fun x => LW W u x + LW W v x := by
@@ -2465,28 +2432,22 @@ private theorem LW_smul {W u : (𝔼 n) → ℝ} (hu : TF u) (c : ℝ) :
   rw [D_const_mul (sm_diff hu.1), D_const_mul (sm_diff (hu.D i).1)]
   ring
 
-private theorem TF.memLp {u : (𝔼 n) → ℝ} (hu : Continuous u) (hs : HasCompactSupport u)
-    {ν : Measure (𝔼 n)} [IsFiniteMeasure ν] : MemLp u 2 ν := by
-  obtain ⟨C, -, hC⟩ := bdd_of_cs hu hs
-  exact MemLp.of_bound hu.aestronglyMeasurable C (ae_of_all _ hC)
-
-/-- the Poincaré inequality follows from its dual form on test functions -/
-private theorem poinc {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M : ℝ} (hM : 0 ≤ M)
+/-- duality: a bound for the pairings with the range of the generator bounds the variance -/
+private theorem D_dual {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M : ℝ} (hM : 0 ≤ M)
     (hlip : ∀ i, ∀ x y, |D i W x - D i W y| ≤ M * ‖x - y‖) (hi : Integrable (ew W))
-    (h1 : ∫ x, ew W x = 1) {k : ℝ} (hk : 0 ≤ k)
-    (hS : ∀ u, TF u → ∑ i, ∫ x, D i u x ^ 2 * ew W x ≤ k * ∫ x, LW W u x ^ 2 * ew W x)
-    {φ : (𝔼 n) → ℝ} (hφ : ContDiff ℝ 1 φ) (h2 : Integrable fun x => φ x ^ 2 * ew W x)
-    (hD : ∀ i, Integrable fun x => D i φ x ^ 2 * ew W x) :
-    (∫ x, φ x ^ 2 * ew W x) - (∫ x, φ x * ew W x) ^ 2 ≤ k * ∑ i, ∫ x, D i φ x ^ 2 * ew W x := by
+    (h1 : ∫ x, ew W x = 1) {B : ℝ} {φ : (𝔼 n) → ℝ} (hφ : Continuous φ)
+    (h2 : Integrable fun x => φ x ^ 2 * ew W x)
+    (hS : ∀ u, TF u → |∫ x, φ x * (LW W u x * ew W x)| ≤ B * √(∫ x, LW W u x ^ 2 * ew W x)) :
+    (∫ x, φ x ^ 2 * ew W x) - (∫ x, φ x * ew W x) ^ 2 ≤ B ^ 2 := by
   have : IsProbabilityMeasure (nuW W) := nuW_prob hi h1
   set ν := nuW W with hν
   have hWc := hW.continuous
-  have mφ : MemLp φ 2 ν := (memLp_two_iff_integrable_sq hφ.continuous.aestronglyMeasurable).2
+  have mφ : MemLp φ 2 ν := (memLp_two_iff_integrable_sq hφ.aestronglyMeasurable).2
     ((nintble hWc _).2 h2)
   set a := ∫ x, φ x ∂ν with ha
   have mf : MemLp (fun x => φ x - a) 2 ν := mφ.sub (memLp_const a)
   have mL : ∀ u, TF u → MemLp (LW W u) 2 ν := fun u hu =>
-    TF.memLp (LW_smooth hW hu.1).continuous (LW_supp hu.2)
+    (LW_smooth hW hu.1).continuous.memLp_of_hasCompactSupport (LW_supp hu.2)
   let V : Submodule ℝ (Lp ℝ 2 ν) :=
     { carrier := {v | ∃ u, TF u ∧ v =ᵐ[ν] LW W u}
       add_mem' := by
@@ -2575,17 +2536,13 @@ private theorem poinc {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M : ℝ}
       rw [hx, ← h5, h6]; rfl
     have h8 : f = K.starProjection f := sub_eq_zero.1 h7
     rw [h8]; exact K.starProjection_apply_mem f
-  -- duality bound
-  set Eφ := ∑ i, ∫ x, D i φ x ^ 2 * ew W x with hE
-  have hE0 : 0 ≤ Eφ := Finset.sum_nonneg fun i _ => integral_nonneg fun x =>
-    mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
-  have hbV : ∀ v ∈ K, inner ℝ f v ≤ √(k * Eφ) * ‖v‖ := by
-    have hcl : IsClosed {v : Lp ℝ 2 ν | inner ℝ f v ≤ √(k * Eφ) * ‖v‖} :=
+  have hbV : ∀ v ∈ K, inner ℝ f v ≤ B * ‖v‖ := by
+    have hcl : IsClosed {v : Lp ℝ 2 ν | inner ℝ f v ≤ B * ‖v‖} :=
       isClosed_le (continuous_const.inner continuous_id) (continuous_const.mul continuous_norm)
     refine fun v hv => (closure_minimal (s := (V : Set (Lp ℝ 2 ν))) ?_ hcl) hv
     rintro v ⟨u, hu, h⟩
-    change inner ℝ f v ≤ √(k * Eφ) * ‖v‖
-    have e1 : inner ℝ f v = -∑ i, ∫ x, D i φ x * D i u x ∂ν := by
+    change inner ℝ f v ≤ B * ‖v‖
+    have e1 : inner ℝ f v = ∫ x, φ x * (LW W u x * ew W x) := by
       rw [inn]
       have e2 : ∫ x, f x * v x ∂ν = ∫ x, (φ x * LW W u x - a * LW W u x) ∂ν := by
         refine integral_congr_ae ?_
@@ -2595,66 +2552,65 @@ private theorem poinc {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M : ℝ}
       rw [e2, integral_sub i5
         (((mL u hu).integrable one_le_two).const_mul _), integral_const_mul, hLm u hu, mul_zero,
         sub_zero, nint hWc]
-      have h3 := ibpL hW hφ hu
-      have e3 : ∫ x, φ x * LW W u x * ew W x = ∫ x, φ x * (LW W u x * ew W x) :=
-        integral_congr_ae (ae_of_all _ fun x => by ring)
-      rw [e3, h3]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [nint hWc]
       exact integral_congr_ae (ae_of_all _ fun x => by ring)
     have hv2 : ‖v‖ ^ 2 = ∫ x, LW W u x ^ 2 * ew W x := by
       rw [← real_inner_self_eq_norm_sq, inn, ← nint hWc]
       refine integral_congr_ae ?_
       filter_upwards [h] with x a2
       rw [a2]; ring
-    have mD : ∀ i, MemLp (D i φ) 2 ν := fun i =>
-      (memLp_two_iff_integrable_sq ((hφ.continuous_fderiv (by simp)).clm_apply
-        continuous_const).aestronglyMeasurable).2 ((nintble hWc _).2 (hD i))
-    have mU : ∀ i, MemLp (D i u) 2 ν := fun i => TF.memLp (hu.D i).1.continuous (hu.D i).2
-    have h4 : (∑ i, ∫ x, D i φ x * D i u x ∂ν) ^ 2 ≤ Eφ * (k * ‖v‖ ^ 2) := by
-      have h5 : ∀ i, |∫ x, D i φ x * D i u x ∂ν| ≤
-          √(∫ x, D i φ x ^ 2 * ew W x) * √(∫ x, D i u x ^ 2 * ew W x) := fun i => by
-        rw [← Real.sqrt_mul (integral_nonneg fun x => mul_nonneg (sq_nonneg _) (Real.exp_pos _).le),
-          ← Real.sqrt_sq_eq_abs]
-        refine Real.sqrt_le_sqrt ?_
-        rw [← nint hWc, ← nint hWc]; exact cs_ineq (mD i) (mU i)
-      have h6 : |∑ i, ∫ x, D i φ x * D i u x ∂ν| ≤
-          ∑ i, √(∫ x, D i φ x ^ 2 * ew W x) * √(∫ x, D i u x ^ 2 * ew W x) :=
-        (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ => h5 i)
-      have h7 := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
-        (fun i => √(∫ x, D i φ x ^ 2 * ew W x)) (fun i => √(∫ x, D i u x ^ 2 * ew W x))
-      have p1 : ∀ (g : (𝔼 n) → ℝ), 0 ≤ ∫ x, g x ^ 2 * ew W x := fun g =>
-        integral_nonneg fun x => mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
-      simp only [Real.sq_sqrt (p1 _)] at h7
-      have h8 := pow_le_pow_left₀ (abs_nonneg _) h6 2
-      rw [sq_abs] at h8
-      refine (h8.trans h7).trans (mul_le_mul_of_nonneg_left ?_ hE0)
-      rw [hv2]; exact hS u hu
-    have h9 : |∑ i, ∫ x, D i φ x * D i u x ∂ν| ≤ √(k * Eφ) * ‖v‖ := by
-      have : √(k * Eφ) * ‖v‖ = √(Eφ * (k * ‖v‖ ^ 2)) := by
-        rw [show Eφ * (k * ‖v‖ ^ 2) = (k * Eφ) * ‖v‖ ^ 2 by ring,
-          Real.sqrt_mul (mul_nonneg hk hE0) (‖v‖ ^ 2), Real.sqrt_sq (norm_nonneg _)]
-      rw [this, ← Real.sqrt_sq_eq_abs]; exact Real.sqrt_le_sqrt h4
-    rw [e1]; exact (neg_le_abs _).trans h9
+    have h3 := hS u hu
+    rw [← hv2, Real.sqrt_sq (norm_nonneg _), ← e1] at h3
+    exact (le_abs_self _).trans h3
   have hff := hbV f hfK
   rw [real_inner_self_eq_norm_sq] at hff
-  have hf2 : ‖f‖ ^ 2 ≤ k * Eφ := by
-    have hs : √(k * Eφ) ^ 2 = k * Eφ := Real.sq_sqrt (by positivity)
-    have h0 := Real.sqrt_nonneg (k * Eφ)
-    nlinarith [sq_nonneg (‖f‖ - √(k * Eφ))]
+  have hf2 : ‖f‖ ^ 2 ≤ B ^ 2 := by nlinarith [sq_nonneg (‖f‖ - B)]
   have hf3 : ‖f‖ ^ 2 = (∫ x, φ x ^ 2 * ew W x) - (∫ x, φ x * ew W x) ^ 2 := by
     rw [← real_inner_self_eq_norm_sq, inn, ← nint hWc, ← nint hWc]
-    have e2 : ∫ x, f x * f x ∂ν = ∫ x, (φ x ^ 2 - 2 * a * φ x + a ^ 2) ∂ν := by
-      refine integral_congr_ae ?_
-      filter_upwards [hof] with x a1
-      rw [a1]; ring
-    have i1 := mφ.integrable_sq
-    have i2 := (mφ.integrable one_le_two).const_mul (2 * a)
-    rw [e2, integral_add (isub i1 i2) (integrable_const _), integral_sub i1 i2, integral_const_mul,
-      ← ha]
-    simp; ring
+    refine Eq.trans ?_ ((ProbabilityTheory.variance_eq_integral mφ.aemeasurable).symm.trans
+      (ProbabilityTheory.variance_eq_sub mφ))
+    refine integral_congr_ae ?_
+    filter_upwards [hof] with x hx
+    rw [hx, ha, sq]
   rw [← hf3]; exact hf2
+
+/-- the Poincaré inequality follows from its dual form on test functions -/
+private theorem poinc {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M : ℝ} (hM : 0 ≤ M)
+    (hlip : ∀ i, ∀ x y, |D i W x - D i W y| ≤ M * ‖x - y‖) (hi : Integrable (ew W))
+    (h1 : ∫ x, ew W x = 1) {k : ℝ} (hk : 0 ≤ k)
+    (hS : ∀ u, TF u → ∑ i, ∫ x, D i u x ^ 2 * ew W x ≤ k * ∫ x, LW W u x ^ 2 * ew W x)
+    {φ : (𝔼 n) → ℝ} (hφ : ContDiff ℝ 1 φ) (h2 : Integrable fun x => φ x ^ 2 * ew W x)
+    (hD : ∀ i, Integrable fun x => D i φ x ^ 2 * ew W x) :
+    (∫ x, φ x ^ 2 * ew W x) - (∫ x, φ x * ew W x) ^ 2 ≤ k * ∑ i, ∫ x, D i φ x ^ 2 * ew W x := by
+  have : IsProbabilityMeasure (nuW W) := nuW_prob hi h1
+  have hWc := hW.continuous
+  let Eφ := ∑ i, ∫ x, D i φ x ^ 2 * ew W x
+  have p1 : ∀ g : (𝔼 n) → ℝ, 0 ≤ ∫ x, g x ^ 2 * ew W x := fun g =>
+    integral_nonneg fun x => mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+  have hE0 : 0 ≤ Eφ := Finset.sum_nonneg fun i _ => p1 _
+  refine (D_dual hW hM hlip hi h1 (B := √(k * Eφ)) hφ.continuous h2 ?_).trans_eq
+    (Real.sq_sqrt (mul_nonneg hk hE0))
+  intro u hu
+  rw [ibpL hW hφ hu, abs_neg]
+  have mD : ∀ i, MemLp (D i φ) 2 (nuW W) := fun i =>
+    (memLp_two_iff_integrable_sq ((hφ.continuous_fderiv (by simp)).clm_apply
+      continuous_const).aestronglyMeasurable).2 ((nintble hWc _).2 (hD i))
+  have mU : ∀ i, MemLp (D i u) 2 (nuW W) := fun i =>
+    (hu.D i).1.continuous.memLp_of_hasCompactSupport (hu.D i).2
+  have hpair : ∀ i, |∫ x, D i φ x * (D i u x * ew W x)| ≤
+      √(∫ x, D i φ x ^ 2 * ew W x) * √(∫ x, D i u x ^ 2 * ew W x) := fun i => by
+    rw [← Real.sqrt_mul (p1 _), ← Real.sqrt_sq_eq_abs]
+    apply Real.sqrt_le_sqrt
+    simpa only [nint hWc, mul_assoc] using cs_ineq (mD i) (mU i)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun i _ => hpair i).trans ?_)
+  have hcs := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ
+    (fun i => √(∫ x, D i φ x ^ 2 * ew W x)) (fun i => √(∫ x, D i u x ^ 2 * ew W x))
+  simp only [Real.sq_sqrt (p1 _)] at hcs
+  rw [← Real.sqrt_mul (mul_nonneg hk hE0)]
+  refine (le_abs_self _).trans ?_
+  rw [← Real.sqrt_sq_eq_abs]
+  apply Real.sqrt_le_sqrt
+  rw [mul_comm k, mul_assoc]
+  exact hcs.trans (mul_le_mul_of_nonneg_left (hS u hu) hE0)
 
 /-- **improved Lichnerowicz inequality** -/
 private theorem lich {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M s α : ℝ} (hM : 0 ≤ M) (hs : 0 < s)
@@ -2729,7 +2685,7 @@ private theorem lich {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M s α : 
     let v : 𝔼 n := WithLp.toLp 2 fun i => ∫ x, D i u x * ew W x
     have hv : ∀ i, v i = ∫ x, D i u x * ew W x := fun i => rfl
     have hsq : ∀ (g : (𝔼 n) → ℝ), TF g → Integrable fun x => g x ^ 2 * ew W x := fun g hg =>
-      (nintble hWc _).1 (TF.memLp hg.1.continuous hg.2 (ν := nuW W)).integrable_sq
+      (nintble hWc _).1 (hg.1.continuous.memLp_of_hasCompactSupport hg.2).integrable_sq
     have p1 : ∀ j, (∫ x, D j u x ^ 2 * ew W x) - v j ^ 2 ≤
         k0 * ∑ i, ∫ x, D i (D j u) x ^ 2 * ew W x := fun j =>
       poinc hW hM hlip hi h1 hk00 hk0S.2 ((hu.D j).1.of_le (by simp)) (hsq _ (hu.D j))
@@ -2759,21 +2715,16 @@ private theorem lich {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M s α : 
         (memLp_two_iff_integrable_sq (by fun_prop)).2 ((nintble hWc _).2 (hl2 v))
       have ml' : MemLp (fun x : 𝔼 n => inner ℝ v x - m) 2 (nuW W) := ml.sub (memLp_const m)
       have mL : MemLp (LW W u) 2 (nuW W) :=
-        TF.memLp (LW_smooth hW hu.1).continuous (LW_supp hu.2)
+        (LW_smooth hW hu.1).continuous.memLp_of_hasCompactSupport (LW_supp hu.2)
       have h6 := cs_ineq ml' mL
       have h7 : ∫ x, (inner ℝ v x - m) * LW W u x ∂(nuW W) = -‖v‖ ^ 2 := by
         rw [nint hWc, ← h4]
         exact integral_congr_ae (ae_of_all _ fun x => by ring)
       have h8 : ∫ x, (inner ℝ v x - m) ^ 2 ∂(nuW W) =
           (∫ x, inner ℝ v x ^ 2 * ew W x) - (∫ x, inner ℝ v x * ew W x) ^ 2 := by
-        have e : ∀ x : 𝔼 n, (inner ℝ v x - m) ^ 2 = inner ℝ v x ^ 2 - 2 * m * inner ℝ v x + m ^ 2 :=
-          fun x => by ring
-        have i1 := ml.integrable_sq
-        have i2 := (ml.integrable one_le_two).const_mul (2 * m)
-        simp only [e]
-        rw [integral_add (isub i1 i2) (integrable_const _), integral_sub i1 i2,
-          integral_const_mul, nint hWc, nint hWc, ← hm]
-        simp; ring
+        rw [← nint hWc, ← nint hWc, hm, ← nint hWc]
+        exact (ProbabilityTheory.variance_eq_integral ml.aemeasurable).symm.trans
+          (ProbabilityTheory.variance_eq_sub ml)
       rw [h7, h8, nint hWc] at h6
       have h9 := h6.trans (mul_le_mul_of_nonneg_right (hvar v) (hX0 u))
       rcases (sq_nonneg ‖v‖).eq_or_lt with h | h
@@ -3135,14 +3086,7 @@ private theorem WW_D (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) (s : �
     D i (WW μ s y r) = fun z => r * z i - r * bt μ i (s + r) (y + r • z) := by
   ext z
   refine D_of_line (sm_diff (WW_smooth hR0 hR s y r) z) ?_
-  have h1 : HasDerivAt (fun t : ℝ => ‖z + t • ee i‖ ^ 2) (2 * z i) 0 := by
-    have e : ∀ t : ℝ, ‖z + t • ee i‖ ^ 2 = ‖z‖ ^ 2 + 2 * (t * z i) + t ^ 2 := fun t => by
-      rw [norm_add_sq_real, inner_smul_right, norm_smul]
-      simp [EuclideanSpace.inner_single_right]
-    simp only [e]
-    refine (((((hasDerivAt_id' (0 : ℝ)).mul_const (z i)).const_mul 2).const_add (‖z‖ ^ 2)).add
-      ((hasDerivAt_id' (0 : ℝ)).fun_pow 2)).congr_deriv ?_
-    simp
+  have h1 := norm_sq_coord_deriv z i
   have h2 := logZ_line (μ := μ) hR0 hR (r • ee i) (s + r) (y + r • z) 0
   simp only [← shift_line, zero_smul, add_zero] at h2
   have h3 : mt μ (lin (r • ee i)) (s + r) (y + r • z) = r * bt μ i (s + r) (y + r • z) := by
@@ -3211,6 +3155,65 @@ private theorem bt_lip (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) (s :
   calc _ ≤ _ := h
     _ = _ := by ring
 
+private theorem WW_mass (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) (s : ℝ) (y : 𝔼 n)
+    {r : ℝ} (hr : 1 ≤ r) : Integrable (ew (WW μ s y r)) ∧ ∫ z, ew (WW μ s y r) z = 1 := by
+  obtain ⟨hi, he⟩ := mom (μ := μ) hR0 hR s y hr (P := fun _ => 1) continuous_const (C := 1)
+    (k := 0) zero_le_one (by simp)
+  refine ⟨by simpa using hi, ?_⟩
+  simp only [one_mul] at he
+  rw [he, show Gr r (fun _ : 𝔼 n => (1 : ℝ)) = fun _ => 1 by ext x; simp [Gr], mt_one hR0 hR]
+
+private theorem D_coord_le (x : 𝔼 n) (i : Fin n) : |x i| ≤ ‖x‖ := by
+  have := PiLp.norm_apply_le x i
+  rwa [Real.norm_eq_abs] at this
+
+private theorem WW_D_lip (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) (s : ℝ) (y : 𝔼 n)
+    {r : ℝ} (hr : 0 < r) (i : Fin n) (x x' : 𝔼 n) :
+    |D i (WW μ s y r) x - D i (WW μ s y r) x'| ≤ (r + r * (2 * (R * R) * r)) * ‖x - x'‖ := by
+  rw [WW_D hR0 hR]
+  have h1 : |x i - x' i| ≤ ‖x - x'‖ := D_coord_le (x - x') i
+  have h2 := bt_lip (μ := μ) hR0 hR (s + r) i (y + r • x) (y + r • x')
+  rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr.le] at h2
+  simp only [← mul_sub]
+  rw [abs_mul, abs_of_pos hr, sub_sub_sub_comm]
+  refine (mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (add_le_add h1 h2)) hr.le).trans ?_
+  exact le_of_eq (by ring)
+
+private theorem WW_hess_lower (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R)
+    {s r : ℝ} (hsr : 0 < s + r) (y x : 𝔼 n) (v : Fin n → ℝ) :
+    r * s / (s + r) * ∑ i, v i ^ 2 ≤ ∑ j, ∑ i, D j (D i (WW μ s y r)) x * v i * v j := by
+  let θ : 𝔼 n := WithLp.toLp 2 v
+  have hθ : ∀ i, θ i = v i := fun i => rfl
+  have hc := cov_le hμ hR0 hR hsr (y + r • x) θ
+  have e2 : cv μ (lin θ) (lin θ) (s + r) (y + r • x) =
+      ∑ j, ∑ i, cv μ (fun x => x i) (fun x => x j) (s + r) (y + r • x) * v i * v j := by
+    rw [cv_lin hR0 hR (Bd.linB hR θ)]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [cv_comm, cv_lin hR0 hR (Bd.coord hR j), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [cv_comm, hθ, hθ]; ring
+  have e3 : ‖θ‖ ^ 2 = ∑ i, v i ^ 2 := EuclideanSpace.real_norm_sq_eq θ
+  have e4 : ∑ j, ∑ i, D j (D i (WW μ s y r)) x * v i * v j =
+      r * ∑ i, v i ^ 2 - r ^ 2 * cv μ (lin θ) (lin θ) (s + r) (y + r • x) := by
+    rw [e2, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [Finset.mul_sum]
+    simp only [WW_DD hR0 hR, sub_mul, Finset.sum_sub_distrib]
+    congr 1
+    · rw [Finset.sum_eq_single j]
+      · simp; ring
+      · intro i _ hij; simp [hij]
+      · simp
+    · exact Finset.sum_congr rfl fun i _ => by ring
+  rw [e4]
+  rw [e3] at hc
+  have h1 := mul_le_mul_of_nonneg_left hc (sq_nonneg r)
+  have e5 : r * s / (s + r) * ∑ i, v i ^ 2 =
+      r * ∑ i, v i ^ 2 - r ^ 2 * ((∑ i, v i ^ 2) / (s + r)) := by
+    field_simp; ring
+  rw [e5]
+  exact sub_le_sub_left h1 _
+
 /-- **Poincaré inequality for tilts** with the improved constant -/
 private theorem PQ (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {s : ℝ} (hs : 0 < s) (y : 𝔼 n)
     {α : ℝ} (hα : 0 ≤ α) (hcov : ∀ θ : 𝔼 n, cv μ (lin θ) (lin θ) s y ≤ α * ‖θ‖ ^ 2)
@@ -3230,14 +3233,7 @@ private theorem PQ (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ 
     have hr0 : 0 < r := by linarith
     have hsr : 0 < r * s / (s + r) := by positivity
     have hWs := WW_smooth (μ := μ) hR0 hR s y r
-    obtain ⟨i1, e1⟩ := mom (μ := μ) hR0 hR s y hr (P := fun _ => 1) continuous_const (C := 1)
-      (k := 0) zero_le_one (by simp)
-    have hint : Integrable (ew (WW μ s y r)) := by simpa using i1
-    have hone : ∫ z, ew (WW μ s y r) z = 1 := by
-      simp only [one_mul] at e1
-      rw [e1]
-      have : Gr r (fun _ : 𝔼 n => (1 : ℝ)) = fun _ => 1 := by ext x; simp [Gr]
-      rw [this, mt_one hR0 hR]
+    obtain ⟨hint, hone⟩ := WW_mass hR0 hR s y hr
     have hlb : ∀ θ : 𝔼 n, Bd μ (lin θ) := fun θ => Bd.linB hR θ
     have hm2 := fun θ : 𝔼 n => mom (μ := μ) hR0 hR s y hr (P := fun x =>
         lin θ x ^ 2) ((lin_cont θ).pow 2) (by positivity)
@@ -3247,57 +3243,8 @@ private theorem PQ (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ 
     have hα' : 0 ≤ α + 1 / r := by positivity
     obtain ⟨κ, hκ0, hκ, hP⟩ := lich hWs (M := r + r * (2 * (R * R) * r)) (s := r * s / (s + r))
       (α := α + 1 / r) (by positivity) hsr hα'
-      (fun i x x' => by
-        rw [WW_D hR0 hR]
-        have h1 : |x i - x' i| ≤ ‖x - x'‖ := by
-          have := PiLp.norm_apply_le (x - x') i
-          rwa [Real.norm_eq_abs] at this
-        have h2 := bt_lip (μ := μ) hR0 hR (s + r) i (y + r • x) (y + r • x')
-        have h3 : ‖y + r • x - (y + r • x')‖ = r * ‖x - x'‖ := by
-          rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr0.le]
-        rw [h3] at h2
-        have e : r * x i - r * bt μ i (s + r) (y + r • x) -
-            (r * x' i - r * bt μ i (s + r) (y + r • x')) = r * (x i - x' i) -
-            r * (bt μ i (s + r) (y + r • x) - bt μ i (s + r) (y + r • x')) := by ring
-        simp only
-        rw [e]
-        refine (abs_sub _ _).trans ?_
-        rw [abs_mul, abs_mul, abs_of_pos hr0]
-        have h4 := mul_le_mul_of_nonneg_left h1 hr0.le
-        have h5 := mul_le_mul_of_nonneg_left h2 hr0.le
-        linarith)
-      hint hone
-      (fun x v => by
-        let θ : 𝔼 n := WithLp.toLp 2 v
-        have hθ : ∀ i, θ i = v i := fun i => rfl
-        have hc := cov_le hμ hR0 hR (by linarith : 0 < s + r) (y + r • x) θ
-        have e2 : cv μ (lin θ) (lin θ) (s + r) (y + r • x) =
-            ∑ j, ∑ i, cv μ (fun x => x i) (fun x => x j) (s + r) (y + r • x) * v i * v j := by
-          rw [cv_lin hR0 hR (hlb θ)]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [cv_comm, cv_lin hR0 hR (Bd.coord hR j), Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [cv_comm, hθ, hθ]; ring
-        have e3 : ‖θ‖ ^ 2 = ∑ i, v i ^ 2 := EuclideanSpace.real_norm_sq_eq θ
-        have e4 : ∑ j, ∑ i, D j (D i (WW μ s y r)) x * v i * v j =
-            r * ∑ i, v i ^ 2 - r ^ 2 * cv μ (lin θ) (lin θ) (s + r) (y + r • x) := by
-          rw [e2, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-          refine Finset.sum_congr rfl fun j _ => ?_
-          rw [Finset.mul_sum]
-          simp only [WW_DD hR0 hR, sub_mul, Finset.sum_sub_distrib]
-          congr 1
-          · rw [Finset.sum_eq_single j]
-            · simp; ring
-            · intro i _ hij; simp [hij]
-            · simp
-          · exact Finset.sum_congr rfl fun i _ => by ring
-        rw [e4]
-        rw [e3] at hc
-        have h1 := mul_le_mul_of_nonneg_left hc (sq_nonneg r)
-        have e5 : r * s / (s + r) * ∑ i, v i ^ 2 =
-            r * ∑ i, v i ^ 2 - r ^ 2 * ((∑ i, v i ^ 2) / (s + r)) := by
-          field_simp; ring
-        rw [e5]; linarith)
+      (WW_D_lip hR0 hR s y hr0) hint hone
+      (WW_hess_lower hμ hR0 hR (add_pos hs hr0) y)
       (fun θ => (hm2 θ).1)
       (fun θ => by
         have h1 := (hm2 θ).2
@@ -3741,18 +3688,24 @@ private theorem mF_pow (M : MJ n) (q : ℕ) (s y) : mF (mpow M q) s y = mF M s y
   | zero => simp [mpow, mF_one]
   | succ q ih => rw [mpow, mF_mul, ih, pow_succ]
 
-private theorem mD_pow (M : MJ n) (k : Fin n) (q : ℕ) (s y) : mD (mpow M q) k s y =
-    ∑ j ∈ Finset.range q, mF M s y ^ j * mD M k s y * mF M s y ^ (q - 1 - j) := by
+private theorem mpow_leibniz (M : MJ n) (q : ℕ) (s : ℝ) (y : 𝔼 n) (δ : MJ n → Mt n)
+    (h₀ : δ mone = 0) (hmul : ∀ A B, δ (mmul A B) = δ A * mF B s y + mF A s y * δ B) :
+    δ (mpow M q) = ∑ j ∈ Finset.range q, mF M s y ^ j * δ M * mF M s y ^ (q - 1 - j) := by
   induction q with
-  | zero => ext i j; simp [mpow, mD, mone, Jet.const]
+  | zero => simp [mpow, h₀]
   | succ q ih =>
-    rw [mpow, mD_mul, ih, mF_pow, Finset.sum_range_succ, Finset.sum_mul]
+    rw [mpow, hmul, ih, mF_pow, Finset.sum_range_succ, Finset.sum_mul]
     congr 1
     · refine Finset.sum_congr rfl fun j hj => ?_
       have hj' := Finset.mem_range.1 hj
       rw [Matrix.mul_assoc, ← pow_succ]
       congr 2; omega
     · simp
+
+private theorem mD_pow (M : MJ n) (k : Fin n) (q : ℕ) (s y) : mD (mpow M q) k s y =
+    ∑ j ∈ Finset.range q, mF M s y ^ j * mD M k s y * mF M s y ^ (q - 1 - j) := by
+  exact mpow_leibniz M q s y (fun A => mD A k s y) (by ext i j; simp [mD, mone, Jet.const])
+    (fun A B => mD_mul A B k s y)
 
 /-- trace of a matrix of jets -/
 private def mtr (M : MJ n) : Jet n := Jet.sum Finset.univ fun i => M i i
@@ -5384,16 +5337,8 @@ private theorem B2_mT_mul (M N : MJ n) (s : ℝ) (y : 𝔼 n) :
 
 private theorem B2_mT_pow (M : MJ n) (q : ℕ) (s : ℝ) (y : 𝔼 n) : mT (mpow M q) s y =
     ∑ j ∈ Finset.range q, mF M s y ^ j * mT M s y * mF M s y ^ (q - 1 - j) := by
-  induction q with
-  | zero => ext i j; simp [mpow, mT, mone, Jet.const]
-  | succ q ih =>
-    rw [mpow, B2_mT_mul, ih, mF_pow, Finset.sum_range_succ, Finset.sum_mul]
-    congr 1
-    · refine Finset.sum_congr rfl fun j hj => ?_
-      have hj' := Finset.mem_range.1 hj
-      rw [Matrix.mul_assoc, ← pow_succ]
-      congr 2; omega
-    · simp
+  exact mpow_leibniz M q s y (fun A => mT A s y) (by ext i j; simp [mT, mone, Jet.const])
+    (fun A B => B2_mT_mul A B s y)
 
 /-- jets of `A (1 + √s A)⁻¹` -/
 private noncomputable def B2_DJ (μ : Measure (𝔼 n)) : MJ n := mmul (Sg μ) (BJ μ)
@@ -6187,151 +6132,6 @@ open MathlibExt.Probability.ThinShell
 
 variable {n : ℕ} {μ : Measure (𝔼 n)} [IsProbabilityMeasure μ] {R : ℝ}
 
-/-- duality: a bound for the pairings with the range of the generator bounds the variance -/
-private theorem D_dual {W : (𝔼 n) → ℝ} (hW : ContDiff ℝ ∞ W) {M : ℝ} (hM : 0 ≤ M)
-    (hlip : ∀ i, ∀ x y, |D i W x - D i W y| ≤ M * ‖x - y‖) (hi : Integrable (ew W))
-    (h1 : ∫ x, ew W x = 1) {B : ℝ} {φ : (𝔼 n) → ℝ} (hφ : Continuous φ)
-    (h2 : Integrable fun x => φ x ^ 2 * ew W x)
-    (hS : ∀ u, TF u → |∫ x, φ x * (LW W u x * ew W x)| ≤ B * √(∫ x, LW W u x ^ 2 * ew W x)) :
-    (∫ x, φ x ^ 2 * ew W x) - (∫ x, φ x * ew W x) ^ 2 ≤ B ^ 2 := by
-  have : IsProbabilityMeasure (nuW W) := nuW_prob hi h1
-  set ν := nuW W with hν
-  have hWc := hW.continuous
-  have mφ : MemLp φ 2 ν := (memLp_two_iff_integrable_sq hφ.aestronglyMeasurable).2
-    ((nintble hWc _).2 h2)
-  set a := ∫ x, φ x ∂ν with ha
-  have mf : MemLp (fun x => φ x - a) 2 ν := mφ.sub (memLp_const a)
-  have mL : ∀ u, TF u → MemLp (LW W u) 2 ν := fun u hu =>
-    TF.memLp (LW_smooth hW hu.1).continuous (LW_supp hu.2)
-  let V : Submodule ℝ (Lp ℝ 2 ν) :=
-    { carrier := {v | ∃ u, TF u ∧ v =ᵐ[ν] LW W u}
-      add_mem' := by
-        rintro v w ⟨u, hu, h⟩ ⟨u', hu', h'⟩
-        refine ⟨fun x => u x + u' x, ⟨hu.1.add hu'.1, hu.2.add hu'.2⟩, ?_⟩
-        filter_upwards [Lp.coeFn_add v w, h, h'] with x a1 a2 a3
-        rw [a1, LW_add hu hu', Pi.add_apply, a2, a3]
-      zero_mem' := by
-        refine ⟨fun _ => 0, ⟨contDiff_const, HasCompactSupport.zero⟩, ?_⟩
-        filter_upwards [Lp.coeFn_zero ℝ 2 ν] with x a1
-        rw [a1, LW_zero]; rfl
-      smul_mem' := by
-        rintro c v ⟨u, hu, h⟩
-        refine ⟨fun x => c * u x, ⟨contDiff_const.mul hu.1, hu.2.mul_left⟩, ?_⟩
-        filter_upwards [Lp.coeFn_smul c v, h] with x a1 a2
-        rw [a1, LW_smul hu, Pi.smul_apply, a2, smul_eq_mul] }
-  let K := V.topologicalClosure
-  have hKc : IsClosed (K : Set (Lp ℝ 2 ν)) := V.isClosed_topologicalClosure
-  have : CompleteSpace K := hKc.completeSpace_coe
-  let f : Lp ℝ 2 ν := mf.toLp
-  let o : Lp ℝ 2 ν := (memLp_const (1 : ℝ)).toLp
-  have hof : ⇑f =ᵐ[ν] fun x => φ x - a := mf.coeFn_toLp
-  have hoo : ⇑o =ᵐ[ν] fun _ => (1 : ℝ) := MemLp.coeFn_toLp _
-  have inn : ∀ v w : Lp ℝ 2 ν, inner ℝ v w = ∫ x, v x * w x ∂ν := fun v w => by
-    rw [L2.inner_def]
-    exact integral_congr_ae (ae_of_all _ fun x => by simp [mul_comm])
-  have hLm : ∀ u, TF u → ∫ x, LW W u x ∂ν = 0 := fun u hu => by
-    have h := ibpL hW (contDiff_const (c := (1 : ℝ))) hu
-    rw [nint hWc]
-    simp only [one_mul] at h
-    rw [h]
-    have : ∀ i x, D i (fun _ : 𝔼 n => (1 : ℝ)) x = 0 := fun i x => by simp [D]
-    simp [this]
-  have hoV : ∀ v ∈ K, inner ℝ o v = 0 := by
-    have hcl : IsClosed {v : Lp ℝ 2 ν | inner ℝ o v = 0} :=
-      isClosed_eq (continuous_const.inner continuous_id) continuous_const
-    refine fun v hv => (closure_minimal (s := (V : Set (Lp ℝ 2 ν))) ?_ hcl) hv
-    rintro v ⟨u, hu, h⟩
-    change inner ℝ o v = 0
-    rw [inn, ← hLm u hu]
-    refine integral_congr_ae ?_
-    filter_upwards [hoo, h] with x a1 a2
-    rw [a1, a2, one_mul]
-  have hof0 : inner ℝ o f = 0 := by
-    rw [inn]
-    have : ∫ x, o x * f x ∂ν = ∫ x, (φ x - a) ∂ν := by
-      refine integral_congr_ae ?_
-      filter_upwards [hoo, hof] with x a1 a2
-      rw [a1, a2, one_mul]
-    rw [this, integral_sub (mφ.integrable one_le_two) (integrable_const a)]
-    simp [ha]
-  -- `f` lies in the closure
-  have hfK : f ∈ K := by
-    set z := f - K.starProjection f with hz
-    have hzo : ∀ v ∈ K, inner ℝ v z = 0 := fun v hv =>
-      (K.sub_starProjection_mem_orthogonal f) v hv
-    have hzm := Lp.memLp z
-    have hzV : ∀ u, TF u → ∫ x, z x * (LW W u x * ew W x) = 0 := by
-      intro u hu
-      have hv : (mL u hu).toLp ∈ K := V.le_topologicalClosure ⟨u, hu, (mL u hu).coeFn_toLp⟩
-      have h3 := hzo _ hv
-      rw [inn] at h3
-      have h4 : ∫ x, ((mL u hu).toLp) x * z x ∂ν = ∫ x, z x * LW W u x ∂ν := by
-        refine integral_congr_ae ?_
-        filter_upwards [(mL u hu).coeFn_toLp] with x a1
-        rw [a1]; ring
-      rw [h4, nint hWc] at h3
-      rw [← h3]
-      exact integral_congr_ae (ae_of_all _ fun x => by ring)
-    obtain ⟨c, hc⟩ := dens hW hM hlip (Lp.stronglyMeasurable z).measurable
-      ((nintble hWc _).1 (hzm.integrable one_le_two)).locallyIntegrable
-      ((nintble hWc _).1 hzm.integrable_sq) hzV
-    have hcν : ∀ᵐ x ∂ν, z x = c := (withDensity_absolutelyContinuous _ _).ae_le hc
-    have h5 : inner ℝ o z = c := by
-      rw [inn]
-      have : ∫ x, o x * z x ∂ν = ∫ _, c ∂ν := by
-        refine integral_congr_ae ?_
-        filter_upwards [hoo, hcν] with x a1 a2
-        rw [a1, a2, one_mul]
-      rw [this]; simp
-    have h6 : inner ℝ o z = 0 := by
-      rw [hz, inner_sub_right, hof0, hoV _ (K.starProjection_apply_mem f), sub_zero]
-    have h7 : z = 0 := by
-      rw [Lp.eq_zero_iff_ae_eq_zero]
-      filter_upwards [hcν] with x hx
-      rw [hx, ← h5, h6]; rfl
-    have h8 : f = K.starProjection f := sub_eq_zero.1 h7
-    rw [h8]; exact K.starProjection_apply_mem f
-  have hbV : ∀ v ∈ K, inner ℝ f v ≤ B * ‖v‖ := by
-    have hcl : IsClosed {v : Lp ℝ 2 ν | inner ℝ f v ≤ B * ‖v‖} :=
-      isClosed_le (continuous_const.inner continuous_id) (continuous_const.mul continuous_norm)
-    refine fun v hv => (closure_minimal (s := (V : Set (Lp ℝ 2 ν))) ?_ hcl) hv
-    rintro v ⟨u, hu, h⟩
-    change inner ℝ f v ≤ B * ‖v‖
-    have e1 : inner ℝ f v = ∫ x, φ x * (LW W u x * ew W x) := by
-      rw [inn]
-      have e2 : ∫ x, f x * v x ∂ν = ∫ x, (φ x * LW W u x - a * LW W u x) ∂ν := by
-        refine integral_congr_ae ?_
-        filter_upwards [hof, h] with x a1 a2
-        rw [a1, a2]; ring
-      have i5 : Integrable (fun x => φ x * LW W u x) ν := mφ.integrable_mul (mL u hu)
-      rw [e2, integral_sub i5
-        (((mL u hu).integrable one_le_two).const_mul _), integral_const_mul, hLm u hu, mul_zero,
-        sub_zero, nint hWc]
-      exact integral_congr_ae (ae_of_all _ fun x => by ring)
-    have hv2 : ‖v‖ ^ 2 = ∫ x, LW W u x ^ 2 * ew W x := by
-      rw [← real_inner_self_eq_norm_sq, inn, ← nint hWc]
-      refine integral_congr_ae ?_
-      filter_upwards [h] with x a2
-      rw [a2]; ring
-    have h3 := hS u hu
-    rw [← hv2, Real.sqrt_sq (norm_nonneg _), ← e1] at h3
-    exact (le_abs_self _).trans h3
-  have hff := hbV f hfK
-  rw [real_inner_self_eq_norm_sq] at hff
-  have hf2 : ‖f‖ ^ 2 ≤ B ^ 2 := by nlinarith [sq_nonneg (‖f‖ - B)]
-  have hf3 : ‖f‖ ^ 2 = (∫ x, φ x ^ 2 * ew W x) - (∫ x, φ x * ew W x) ^ 2 := by
-    rw [← real_inner_self_eq_norm_sq, inn, ← nint hWc, ← nint hWc]
-    have e2 : ∫ x, f x * f x ∂ν = ∫ x, (φ x ^ 2 - 2 * a * φ x + a ^ 2) ∂ν := by
-      refine integral_congr_ae ?_
-      filter_upwards [hof] with x a1
-      rw [a1]; ring
-    have i1 := mφ.integrable_sq
-    have i2 := (mφ.integrable one_le_two).const_mul (2 * a)
-    rw [e2, integral_add (isub i1 i2) (integrable_const _), integral_sub i1 i2, integral_const_mul,
-      ← ha]
-    simp; ring
-  rw [← hf3]; exact hf2
-
 /-- expectation of a function of the smoothed point -/
 private theorem D_mom (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {r : ℝ} (hr : 1 ≤ r) {P : (𝔼 n) → ℝ}
     (hP : Continuous P) {C : ℝ} {k : ℕ} (hC : 0 ≤ C) (hb : ∀ y, |P y| ≤ C * (1 + ‖y‖) ^ k) :
@@ -6346,10 +6146,6 @@ private theorem D_mom (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {r : 
     filter_upwards [ae_fst (μ := μ) hR] with p hp
     refine (Gr_bd hC hb hr p.1 p.2).trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
     exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (by positivity) (by linarith) k) hC
-
-private theorem D_coord_le (x : 𝔼 n) (i : Fin n) : |x i| ≤ ‖x‖ := by
-  have := PiLp.norm_apply_le x i
-  rwa [Real.norm_eq_abs] at this
 
 /-- integrability of bounded continuous functions times powers of the Gaussian variable -/
 private theorem D_int {f : (𝔼 n) × (𝔼 n) → ℝ} (hf : Continuous f) {C : ℝ}
@@ -6534,38 +6330,8 @@ private theorem D_key (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {K : 
 /-- the Hessian of the potential of the smoothed law is nonnegative -/
 private theorem D_hess (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x‖ ≤ R) {r : ℝ} (hr : 0 < r)
     (x : 𝔼 n) (v : Fin n → ℝ) : 0 ≤ ∑ j, ∑ i, D j (D i (WW μ 0 0 r)) x * v i * v j := by
-  let θ : 𝔼 n := WithLp.toLp 2 v
-  have hθ : ∀ i, θ i = v i := fun i => rfl
-  have hc := cov_le hμ hR0 hR (by linarith : 0 < 0 + r) (0 + r • x) θ
-  have hb : Bd μ (lin θ) := by
-    rw [show (lin θ : (𝔼 n) → ℝ) = fun x => ∑ i, θ i * x i from funext fun x => lin_eq θ x]
-    exact Bd.sum Finset.univ fun i => (Bd.const (θ i)).mul (Bd.coord hR i)
-  have e2 : cv μ (lin θ) (lin θ) (0 + r) (0 + r • x) =
-      ∑ j, ∑ i, cv μ (fun x => x i) (fun x => x j) (0 + r) (0 + r • x) * v i * v j := by
-    rw [cv_lin hR0 hR hb]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [cv_comm, cv_lin hR0 hR (Bd.coord hR j), Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [cv_comm, hθ, hθ]; ring
-  have e3 : ‖θ‖ ^ 2 = ∑ i, v i ^ 2 := EuclideanSpace.real_norm_sq_eq θ
-  have e4 : ∑ j, ∑ i, D j (D i (WW μ 0 0 r)) x * v i * v j =
-      r * ∑ i, v i ^ 2 - r ^ 2 * cv μ (lin θ) (lin θ) (0 + r) (0 + r • x) := by
-    rw [e2, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [Finset.mul_sum]
-    simp only [WW_DD hR0 hR, sub_mul, Finset.sum_sub_distrib]
-    congr 1
-    · rw [Finset.sum_eq_single j]
-      · simp; ring
-      · intro i _ hij; simp [hij]
-      · simp
-    · exact Finset.sum_congr rfl fun i _ => by ring
-  rw [e4]
-  rw [e3] at hc
-  have h1 := mul_le_mul_of_nonneg_left hc (sq_nonneg r)
-  have e5 : r * ∑ i, v i ^ 2 = r ^ 2 * ((∑ i, v i ^ 2) / (0 + r)) := by
-    rw [zero_add]; field_simp
-  rw [e5]; linarith
+  simpa only [mul_zero, zero_div, zero_mul] using
+    WW_hess_lower hμ hR0 hR (s := 0) (r := r) (by simpa using hr) 0 x v
 
 private theorem D_nsq (i : Fin n) (x : 𝔼 n) : D i (fun x : 𝔼 n => ‖x‖ ^ 2) x = 2 * x i := by
   have h := (hasStrictFDerivAt_norm_sq x).hasFDerivAt.fderiv
@@ -6582,14 +6348,7 @@ private theorem D_var (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x�
       8 * (K + 1) * n := by
   have hr0 : 0 < r := by linarith
   have hWs := WW_smooth (μ := μ) hR0 hR 0 0 r
-  obtain ⟨i1, e1⟩ := mom (μ := μ) hR0 hR 0 0 hr (P := fun _ => 1) continuous_const (C := 1)
-    (k := 0) zero_le_one (by simp)
-  have hint : Integrable (ew (WW μ 0 0 r)) := by simpa using i1
-  have hone : ∫ z, ew (WW μ 0 0 r) z = 1 := by
-    simp only [one_mul] at e1
-    rw [e1]
-    have : Gr r (fun _ : 𝔼 n => (1 : ℝ)) = fun _ => 1 := by ext x; simp [Gr]
-    rw [this, mt_one hR0 hR]
+  obtain ⟨hint, hone⟩ := WW_mass hR0 hR 0 0 hr
   have m1 := mom (μ := μ) hR0 hR 0 0 hr (P := fun x => (‖x‖ ^ 2) ^ 2) (by fun_prop) (C := 1)
     (k := 4) zero_le_one fun x => by
       rw [← pow_mul, abs_of_nonneg (by positivity), one_mul]
@@ -6601,24 +6360,8 @@ private theorem D_var (hμ : LCD μ) (hR0 : 0 ≤ R) (hR : ∀ᵐ x ∂μ, ‖x�
   have hB : √(8 * (K + 1) * n) ^ 2 = 8 * (K + 1) * n := Real.sq_sqrt (by positivity)
   rw [← m1.2, ← m2.2, ← hB]
   refine D_dual hWs (M := r + r * (2 * (R * R) * r)) (by positivity)
-    (fun i x x' => ?_) hint hone (φ := fun x => ‖x‖ ^ 2) (by fun_prop) m1.1
+    (WW_D_lip hR0 hR 0 0 hr0) hint hone (φ := fun x => ‖x‖ ^ 2) (by fun_prop) m1.1
     fun u hu => ?_
-  · rw [WW_D hR0 hR]
-    have h1 : |x i - x' i| ≤ ‖x - x'‖ := D_coord_le (x - x') i
-    have h2 := bt_lip (μ := μ) hR0 hR (0 + r) i (0 + r • x) (0 + r • x')
-    have h3 : ‖0 + r • x - (0 + r • x')‖ = r * ‖x - x'‖ := by
-      rw [add_sub_add_left_eq_sub, ← smul_sub, norm_smul, Real.norm_of_nonneg hr0.le]
-    rw [h3] at h2
-    have e : r * x i - r * bt μ i (0 + r) (0 + r • x) -
-        (r * x' i - r * bt μ i (0 + r) (0 + r • x')) = r * (x i - x' i) -
-        r * (bt μ i (0 + r) (0 + r • x) - bt μ i (0 + r) (0 + r • x')) := by ring
-    simp only
-    rw [e]
-    refine (abs_sub _ _).trans ?_
-    rw [abs_mul, abs_mul, abs_of_pos hr0]
-    have h4 := mul_le_mul_of_nonneg_left h1 hr0.le
-    have h5 := mul_le_mul_of_nonneg_left h2 hr0.le
-    linarith
   · have hb0 : ∀ i, ∃ C, 0 ≤ C ∧ ∀ x, |D i u x| ≤ C := fun i =>
       bdd_of_cs (hu.D i).1.continuous (hu.D i).2
     have hb1 : ∀ i j, ∃ C, 0 ≤ C ∧ ∀ x, |D j (D i u) x| ≤ C := fun i j =>
@@ -6676,21 +6419,17 @@ private theorem var_bdd : ∃ K : ℝ, 0 < K ∧ ∀ (n : ℕ) (μ : Measure (�
     filter_upwards [eventually_ge_atTop 1] with r hr using hv r hr)
   rw [mt_zero, mt_zero] at h1
   have b1 : Bd μ (fun x => ‖x‖ ^ 2) := Bd.nsq hR
-  have i1 := b1.integrable
-  have i2 := (b1.mul b1).integrable
+  have m : MemLp (fun x => ‖x‖ ^ 2) 2 μ :=
+    (memLp_two_iff_integrable_sq b1.1.aestronglyMeasurable).2 (by
+      simpa only [sq] using (b1.mul b1).integrable)
   have e1 : ∫ x, ‖x‖ ^ 2 ∂μ = n := by
     simp only [EuclideanSpace.real_norm_sq_eq]
     rw [integral_finsetSum _ fun i _ => by
       simpa [sq] using ((Bd.coord hR i).mul (Bd.coord hR i)).integrable]
     simp [sq, hcov]
   have e2 : ∫ x, (‖x‖ ^ 2 - n) ^ 2 ∂μ = ∫ x, (‖x‖ ^ 2) ^ 2 ∂μ - (n : ℝ) ^ 2 := by
-    have e3 : ∀ x : 𝔼 n, (‖x‖ ^ 2 - n) ^ 2 = ‖x‖ ^ 2 * ‖x‖ ^ 2 - 2 * n * ‖x‖ ^ 2 + (n : ℝ) ^ 2 :=
-      fun x => by ring
-    simp only [e3]
-    rw [integral_add (isub i2 (i1.const_mul _)) (integrable_const _), integral_sub i2
-      (i1.const_mul _), integral_const_mul, e1]
-    simp only [integral_const, probReal_univ, one_smul, ← sq]
-    ring
+    simpa only [Pi.pow_apply, e1] using
+      (variance_eq_integral m.aemeasurable).symm.trans (variance_eq_sub m)
   rw [e2]; rw [e1] at h1; exact h1
 
 end

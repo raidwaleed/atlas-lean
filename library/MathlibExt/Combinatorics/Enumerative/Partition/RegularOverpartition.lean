@@ -63,95 +63,6 @@ INTEGERS 25 (2025), Article A3, Identity (1).
 public noncomputable def regularOverpartitionCount (ℓ n : ℕ) : ℕ :=
   Nat.card {O : Nat.Overpartition n // ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a}
 
-/--
-**One $\ell$-regular overpartition of zero.** For every natural number $\ell$, the number
-$A_\ell(0)$ of overpartitions of $0$ with no part divisible by $\ell$ equals $1$: the only one is
-the empty overpartition.
-
-The statement also covers $\ell = 0$, a harmless extension of the paper's positive regularity
-parameter.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Identity (1).
--/
-public theorem regularOverpartitionCount_zero (ℓ : ℕ) :
-    regularOverpartitionCount ℓ 0 = 1 := by
-  let O : {O : Nat.Overpartition 0 //
-      ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a} :=
-    ⟨Nat.Overpartition.ofPartition default, by
-      intro a ha
-      simp [_root_.Nat.Partition.partition_zero_parts] at ha⟩
-  let _ : Nonempty {O : Nat.Overpartition 0 //
-      ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a} := ⟨O⟩
-  let _ : Subsingleton {O : Nat.Overpartition 0 //
-      ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a} :=
-    ⟨fun O₁ O₂ => Subtype.ext (Nat.Overpartition.eq_of_zero O₁.1 O₂.1)⟩
-  exact Nat.card_unique
-
-/--
-**Two $\ell$-regular overpartitions of one.** For every natural number $\ell \ge 2$, the number
-$A_\ell(1)$ of overpartitions of $1$ with no part divisible by $\ell$ equals $2$: they are the
-single part $1$, without and with an overline.
-
-Among positive $\ell$, the hypothesis $\ell \ge 2$ says exactly that $\ell$ does not divide the
-sole part $1$.
-
-Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
-INTEGERS 25 (2025), Article A3, Identity (1).
--/
-public theorem regularOverpartitionCount_one (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
-    regularOverpartitionCount ℓ 1 = 2 := by
-  let e :
-      {O : Nat.Overpartition 1 //
-        ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a} ≃ Bool := {
-    toFun O := decide (1 ∈ O.1.overlines)
-    invFun b :=
-      ⟨{
-        toPartition := default
-        overlines := if b = true then {1} else ∅
-        overlines_subset := by
-          intro a ha
-          rw [_root_.Nat.Partition.partition_one_parts]
-          cases b <;> simp_all
-      }, by
-        intro a ha hdiv
-        rw [_root_.Nat.Partition.partition_one_parts] at ha
-        have haone : a = 1 := by simpa using ha
-        subst a
-        have hle : ℓ ≤ 1 := Nat.le_of_dvd (by decide) hdiv
-        omega⟩
-    left_inv O := by
-      apply Subtype.ext
-      apply Nat.Overpartition.ext
-      · exact Subsingleton.elim _ _
-      · have hsub : O.1.overlines ⊆ {1} := by
-          intro a ha
-          have h := O.1.overlines_subset ha
-          rw [_root_.Nat.Partition.partition_one_parts] at h
-          simpa using h
-        by_cases hmem : 1 ∈ O.1.overlines
-        · have hover : O.1.overlines = {1} := by
-            apply Finset.Subset.antisymm hsub
-            simpa using hmem
-          simp [hover]
-        · have hover : O.1.overlines = ∅ := by
-            apply Finset.Subset.antisymm
-            · intro a ha
-              have haone : a = 1 := by simpa using hsub ha
-              subst a
-              exact (hmem ha).elim
-            · exact Finset.empty_subset _
-          simp [hover]
-    right_inv b := by
-      cases b <;> simp
-  }
-  unfold regularOverpartitionCount
-  calc
-    Nat.card {O : Nat.Overpartition 1 //
-        ∀ a ∈ O.toPartition.parts, ¬ ℓ ∣ a} =
-        Nat.card Bool := Nat.card_congr e
-    _ = 2 := by simp
-
 namespace regularOverpartition_mod_four_progression
 
 open Finset
@@ -174,6 +85,44 @@ private theorem count_eq_sum (ℓ n : ℕ) :
   rw [regularOverpartitionCount, Nat.card_congr (regularEquiv ℓ n), Nat.card_sigma]
   simp only [Nat.card_eq_fintype_card, Fintype.card_coe, card_powerset]
   exact (sum_subtype _ (by simp) (fun p : Nat.Partition n => 2 ^ #p.parts.toFinset)).symm
+
+end regularOverpartition_mod_four_progression
+
+/--
+**One $\ell$-regular overpartition of zero.** For every natural number $\ell$, the number
+$A_\ell(0)$ of overpartitions of $0$ with no part divisible by $\ell$ equals $1$: the only one is
+the empty overpartition.
+
+The statement also covers $\ell = 0$, a harmless extension of the paper's positive regularity
+parameter.
+
+Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
+INTEGERS 25 (2025), Article A3, Identity (1).
+-/
+public theorem regularOverpartitionCount_zero (ℓ : ℕ) :
+    regularOverpartitionCount ℓ 0 = 1 := by
+  rw [regularOverpartition_mod_four_progression.count_eq_sum, Finset.sum_filter, Fintype.sum_unique]
+  simp
+
+/--
+**Two $\ell$-regular overpartitions of one.** For every natural number $\ell \ge 2$, the number
+$A_\ell(1)$ of overpartitions of $1$ with no part divisible by $\ell$ equals $2$: they are the
+single part $1$, without and with an overline.
+
+Among positive $\ell$, the hypothesis $\ell \ge 2$ says exactly that $\ell$ does not divide the
+sole part $1$.
+
+Source: Murugan P and Fathima S. N, *Arithmetic Density of Certain ℓ-Regular Overpartitions*,
+INTEGERS 25 (2025), Article A3, Identity (1).
+-/
+public theorem regularOverpartitionCount_one (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
+    regularOverpartitionCount ℓ 1 = 2 := by
+  rw [regularOverpartition_mod_four_progression.count_eq_sum, Finset.sum_filter, Fintype.sum_unique]
+  simp [show ℓ ≠ 1 from ne_of_gt hℓ]
+
+namespace regularOverpartition_mod_four_progression
+
+open Finset
 
 /-- The partition of `n` into `n / a` parts equal to `a`, for a positive divisor `a` of `n`. -/
 private def single (n a : ℕ) (ha : a ∣ n) (ha0 : 0 < a) : Nat.Partition n where

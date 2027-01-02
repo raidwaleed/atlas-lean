@@ -20,5 +20,5 @@ Source: Mathlib, [the finite-sum membership criterion](https://github.com/leanpr
 
 ## In Mathlib
 
-- [Bundling a pointed cone with its face condition gives an element of the face lattice](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Cone/Face/Lattice.lean#L41 "PointedCone.Face")
-- [Membership for a term with positive coefficient in a nonnegative weighted sum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Cone/Face/Basic.lean#L134 "PointedCone.IsFaceOf.mem_of_sum_smul_mem")
+- [Bundling a pointed cone with its face condition gives an element of the face lattice](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/Cone/Face/Lattice.lean#L44 "PointedCone.Face")
+- [Membership for a term with positive coefficient in a nonnegative weighted sum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/Cone/Face/Basic.lean#L137 "PointedCone.IsFaceOf.mem_of_sum_smul_mem")

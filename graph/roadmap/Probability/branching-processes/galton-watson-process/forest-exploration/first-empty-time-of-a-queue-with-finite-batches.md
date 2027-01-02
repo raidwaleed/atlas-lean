@@ -10,15 +10,7 @@ $$
 
 For each $0\le j\le n$, the first $j$ steps succeed if and only if $S_h>0$ for every $0\le h < j$. This is the [first-passage condition](../../total-progeny-and-the-hitting-time-theorem/is-first-passage.md) on the prefix of length $j$ with starting value $k$.
 
-The queue first empties at time $j$ if and only if this condition holds and $S_j=0$. Time $j$ refers to the queue after $j$ successful removals and appends. At time zero the condition on earlier totals is vacuous, so the empty prefix always succeeds and the first empty time is zero exactly when $k=0$. No empty time within the prescribed batches is required to exist.
-
-## Depends on
-
-- [First passage of the exploration walk](../../total-progeny-and-the-hitting-time-theorem/is-first-passage.md)
-
-## Proof depends on
-
-- [Queue conservation along successful removals](queue-conservation-along-successful-removals.md)
+The queue first empties at time $j$ when the first $j$ steps succeed and leave an empty queue; it was then nonempty at every earlier time. This happens if and only if $S_h>0$ for every $0\le h < j$ and $S_j=0$. At time zero the condition on earlier totals is vacuous, so the empty prefix always succeeds and the first empty time is zero exactly when $k=0$. No empty time within the prescribed batches is required to exist.
 
 ## Sources
 
@@ -27,3 +19,7 @@ The main result is derived here. The running-total identity used in the conserva
 - [The Mathlib Community, *Mathlib* v4.36.0, Finset.sum_range_induction, the additive form of Finset.prod_range_induction, lines 646–658][mathlib-v4-36-0].
 
 [mathlib-v4-36-0]: https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean#L646-L658
+
+## Related topics
+
+- [Queue conservation along successful removals](queue-conservation-along-successful-removals.md)

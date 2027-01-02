@@ -14,7 +14,7 @@ $$\min_{i \ne j} w_{ij} \ \ge\ \frac{1}{2} \max_{i \ne j} w_{ij},$$
 
 then $E_W(G) = K_W(G)$.
 
-## Expansion
+## Proof sketch
 
 It suffices to show $d^W_{ij} = 1/w_{ij}$ for every pair, that is, that the direct edge is a shortest path. Any other path $P$ from $i$ to $j$ has at least two edges, so its length is at least $|P| / \max w \ge 2/\max w \ge 1/\min w \ge 1/w_{ij}$. Hence $1/d^W_{ij} = w_{ij}$ for all pairs and the two averages coincide. The hypothesis is met, approximately, by correlation-based fMRI networks after standardization of the weights into the unit interval, which is why the source argues that weighted efficiency adds little beyond mean connectivity strength and recommends reporting the weighted cost together with [cost-integrated topological metrics](cost-integrated-topological-metrics-are-invariant-under-monotone-reweighting.md).
 

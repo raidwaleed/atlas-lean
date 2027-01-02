@@ -18,7 +18,7 @@ Then:
 
 ## Proof depends on
 
-- [Euclidean Laplacian in terms of the radial profile](../../../potential-theory/fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md), for $n=3$
+- [Euclidean Laplacian in terms of the radial profile](../../../potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-of-a-radial-function.md), for $n=3$
 
 ## Expansion
 

@@ -137,48 +137,6 @@ private lemma cycle_rotate (V : Finset (ℝ × ℝ)) (K : Set (ℝ × ℝ))
     rw [← he] at huv
     exact List.mem_rotate.mp huv
 
-private lemma zip_ne (l : List (ℝ × ℝ)) (hn : l.Nodup)
-    (u v : ℝ × ℝ) (h : (u, v) ∈ l.zip l.tail) : u ≠ v := by
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-    cases l with
-    | nil => simp at h
-    | cons b l =>
-      simp only [List.tail_cons, List.zip_cons_cons, List.mem_cons, Prod.mk.injEq] at h
-      rcases h with ⟨rfl, rfl⟩ | h
-      · exact fun he => (List.nodup_cons.mp hn).1 (by simp [he])
-      · exact ih (List.nodup_cons.mp hn).2 h
-
-private lemma zip_extend (l r s : List (ℝ × ℝ)) (u v : ℝ × ℝ)
-    (h : (u, v) ∈ l.zip r) : (u, v) ∈ l.zip (r ++ s) := by
-  induction l generalizing r with
-  | nil => simp at h
-  | cons a l ih =>
-    cases r with
-    | nil => simp at h
-    | cons b r =>
-      simp only [List.zip_cons_cons, List.mem_cons] at h
-      rcases h with h | h
-      · simp [h]
-      · exact List.mem_cons_of_mem _ (ih r h)
-
-private lemma pairwise_of_zip (l : List (ℝ × ℝ))
-    (h : ∀ u v, (u, v) ∈ l.zip l.tail → u.1 < v.1) :
-    l.Pairwise (fun u v => u.1 < v.1) := by
-  apply List.IsChain.pairwise
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    cases l with
-    | nil => simp
-    | cons b l =>
-      rw [List.isChain_cons_cons]
-      refine ⟨h a b (by simp), ih ?_⟩
-      intro u v huv
-      apply h u v
-      simpa only [List.tail_cons, List.zip_cons_cons] using (List.mem_cons_of_mem (a, b) huv)
-
 private lemma cycle_pairwise (xs : List ℝ) (out : List (ℝ × ℝ)) (a : ℝ × ℝ)
     (ha : a ∈ (xs.map fun x => (x, x ^ 2)).toFinset)
     (hmin : ∀ p ∈ (xs.map fun x => (x, x ^ 2)).toFinset, a.1 ≤ p.1)
@@ -194,33 +152,33 @@ private lemma cycle_pairwise (xs : List ℝ) (out : List (ℝ × ℝ)) (a : ℝ 
       rw [← hc.2.1]; exact List.mem_toFinset.mpr hp
     obtain ⟨z, hz, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp this)
     rfl
-  have amin : ∀ p ∈ out, a.1 ≤ p.1 := by
-    intro p hp
-    apply hmin p
-    rw [← hc.2.1]; exact List.mem_toFinset.mpr hp
-  apply pairwise_of_zip
-  intro u v huv
-  obtain ⟨hu, hv⟩ := List.of_mem_zip huv
-  have hvout : v ∈ out := List.mem_of_mem_tail hv
-  have huvne := zip_ne out hc.1 u v huv
-  have hxne : u.1 ≠ v.1 := by
-    intro he
-    apply huvne
-    exact Prod.ext he (by rw [shape u hu, shape v hvout, he])
+  apply List.IsChain.pairwise
+  rw [List.isChain_iff_getElem]
+  intro i hi
+  have hi' : i < out.length := by omega
+  let u := out[i]
+  let v := out[i + 1]
+  have hu : u ∈ out := List.getElem_mem hi'
+  have hvout : v ∈ out := List.getElem_mem hi
+  have huvne : u ≠ v := fun h => absurd (hc.1.getElem_inj_iff.mp h) (by omega)
+  have hlen : 0 < out.length := by omega
+  have ha0 : out[0] = a := by
+    simpa [List.head?_eq_getElem?, List.getElem?_eq_getElem hlen] using hhead
   have havne : a ≠ v := by
-    cases out with
-    | nil => simp at hhead
-    | cons b out =>
-      simp only [List.head?_cons, Option.some.injEq] at hhead
-      subst b
-      exact fun he => (List.nodup_cons.mp hc.1).1 (he ▸ hv)
+    rw [← ha0]
+    exact fun h => absurd (hc.1.getElem_inj_iff.mp h) (by omega)
+  have xne (p : ℝ × ℝ) (hp : p.2 = p.1 ^ 2) (hne : p ≠ v) : p.1 ≠ v.1 := fun he =>
+    hne (Prod.ext he (by rw [hp, shape v hvout, he]))
+  have hxne := xne u (shape u hu) huvne
   have ashape : a.2 = a.1 ^ 2 := by rw [← hax]
-  have hxv : a.1 < v.1 := lt_of_le_of_ne (amin v hvout) (by
-    intro he
-    apply havne
-    exact Prod.ext he (by rw [ashape, shape v hvout, he]))
-  have ht := hc.2.2 u v (zip_extend out out.tail out.head?.toList u v huv)
-    a (subset_convexHull ℝ _ ha)
+  have hxv : a.1 < v.1 := lt_of_le_of_ne
+    (hmin _ (hc.2.1 ▸ List.mem_toFinset.mpr hvout)) (xne a ashape havne)
+  have huv : (u, v) ∈ out.zip (out.tail ++ out.head?.toList) := by
+    rw [cyclic_zip]
+    have hi'' : i < (out.zip (out.rotate 1)).length := by simpa using hi'
+    simpa only [List.getElem_zip, List.getElem_rotate, Nat.mod_eq_of_lt hi] using
+      List.getElem_mem hi''
+  have ht := hc.2.2 u v huv a (subset_convexHull ℝ _ ha)
   have he : planarTurn u v a = (v.1 - u.1) * (a.1 - u.1) * (a.1 - v.1) := by
     conv_lhs => rw [← Prod.eta u, ← Prod.eta v, ← Prod.eta a]
     rw [shape u hu, shape v hvout]
@@ -442,25 +400,13 @@ public theorem sortingReducesToPlanarConvexHull (xs : List ℝ) (n : ℕ)
   · intro hullAlg T hc ht
     have hnonempty : (hullAlg (xs.map fun x => (x, x ^ 2))).ret ≠ [] := by
       intro he
-      have hz : (xs.map fun x => (x, x ^ 2)).toFinset = ∅ := by
-        simpa [he] using hc.2.1.symm
-      have hx : xs = [] := by
-        apply List.eq_nil_iff_forall_not_mem.mpr
-        intro x hx
-        have : (x, x ^ 2) ∈ (xs.map fun x => (x, x ^ 2)).toFinset :=
-          List.mem_toFinset.mpr (List.mem_map.mpr ⟨x, hx, rfl⟩)
-        simp [hz] at this
+      have hx : xs = [] := by simpa [he] using hc.2.1.symm
       simp [hx] at hlen
       omega
     obtain ⟨a, ha, hm, hh⟩ := rotate_minimum _ hnonempty
     have hrot := cycle_rotate _ _ _ (leastXIdx (hullAlg (xs.map fun x => (x, x ^ 2))).ret) hc
-    have har : a ∈ (xs.map fun x => (x, x ^ 2)).toFinset := by
-      rw [← hc.2.1]; exact List.mem_toFinset.mpr ha
-    have hmr : ∀ p ∈ (xs.map fun x => (x, x ^ 2)).toFinset, a.1 ≤ p.1 := by
-      intro p hp
-      apply hm p
-      exact List.mem_toFinset.mp (hc.2.1 ▸ hp)
-    have heq := (hcorr _ a har hmr hh hrot).2
+    have heq := (hcorr _ a (hc.2.1 ▸ List.mem_toFinset.mpr ha)
+      (fun p hp => hm p (List.mem_toFinset.mp (hc.2.1 ▸ hp))) hh hrot).2
     change hullOutputToSorted _ = _ ∧ _ + 8 * xs.length ≤ T n + 8 * n
     exact ⟨heq, by simpa only [hlen] using Nat.add_le_add_right ht (8 * n)⟩
 

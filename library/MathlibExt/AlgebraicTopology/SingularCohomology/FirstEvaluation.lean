@@ -13,6 +13,7 @@ public import MathlibExt.AlgebraicTopology.SingularHomology.Integral
 public import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.AlgebraicTopology.SingularHomology.HomologyZero
 import MathlibExt.Algebra.Homology.ChainComplex.HomologyZero
+import Mathlib.GroupTheory.QuotientGroup.Basic
 
 /-!
 # Evaluation of first singular cohomology on first homology

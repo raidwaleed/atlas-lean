@@ -14,10 +14,7 @@ Fix a finite set $\mathcal R$ of [Buszkowski rules](buszkowski-rule-extensions.m
 
 ## Expansion
 
-A good expansion starts by checking the statement against the converse proof of Theorem 5 at the locator below. It then has a page for each of the two normalized configurations:
-
-- for the code $(r/q)/p$, the derivation of $p\to r/q$ from the first-form rule and the two cuts;
-- for the code $r/(p/q)$, the derivation of $p/q\to r$ from the second-form rule and the two cuts.
+A good expansion starts by checking the statement against the converse proof of Theorem 5 at the locator below.
 
 ## Sources
 

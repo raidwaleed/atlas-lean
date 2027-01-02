@@ -11,6 +11,7 @@ Left and right Kan extensions, pointwise and preserved Kan extensions, units of 
 - [Dense functors and canonical colimits](dense-functors-and-canonical-colimits/README.md)
 - [Elements of a finite-limit-preserving functor](elements-of-a-finite-limit-preserving-functor/README.md)
 - [Pointwise left Kan extensions](pointwise-left-kan-extensions/README.md)
+- [The coend formula for pointwise left Kan extensions](coend-formula-for-left-kan-extensions.md)
 - [Preservation of left Kan extensions](preservation-of-left-kan-extensions/README.md)
 - [Profunctors](profunctors/README.md)
 - [Representably flat functors](representably-flat-functors/README.md)

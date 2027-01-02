@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.Karp.ColorComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Complexity.NPComplete.ThreeDimensionalMatching.Internal.UnaryEmitter
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.List.Flatten
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring

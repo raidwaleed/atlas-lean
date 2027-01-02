@@ -10,16 +10,6 @@ $$
 
 A shorter list contributes all its entries. Pooling selects these documents for assessment, counting a document only once per topic. Under the scoring convention here, only a positive judgment makes a document relevant. An unjudged document is scored as nonrelevant but remains distinguishable from one explicitly judged nonrelevant. Pooling does not require this particular scoring convention.
 
-## Depends on
-
-- [Test collection](../test-collection/test-collection.md)
-- [Judged-relevant predicate](../test-collection/relevant.md)
-- [Unjudged documents are not judged relevant](../test-collection/not-relevant-of-unjudged.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, Cambridge University Press (2008), online edition (2009), §8.1, p. 152, and §8.5 (not read; unverified).

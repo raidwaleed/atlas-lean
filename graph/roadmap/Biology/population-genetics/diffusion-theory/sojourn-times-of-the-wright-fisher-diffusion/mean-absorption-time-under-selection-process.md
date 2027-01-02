@@ -6,6 +6,10 @@ $$\mathbb{E}_\mu[\tau] = T_\sigma(p),$$
 
 where $T_\sigma$ is the [mean absorption time under selection](selection-mean-absorption-time.md) and time is in units of $2N$ generations. The initial frequency satisfies $p \in [0, 1]$; at $p = 0$ or $p = 1$ both sides are $0$.
 
+## Proof sketch
+
+This is the case $f = 1$ of Durrett's Theorem 7.12. For $0<p<1$, write $L_\sigma$ for the generator. On $(0, 1)$, $T_\sigma$ is twice continuously differentiable, as the solution formula (7.35) in the proof of Durrett's Theorem 7.16 shows, and $L_\sigma T_\sigma = -1$, so $T_\sigma(X_t) + t$ is a martingale while $X$ stays in a compact subinterval of $(0, 1)$; the derivatives of $T_\sigma$ are unbounded at $0$ and $1$, so the argument first stops $X$ on leaving $[\varepsilon, 1 - \varepsilon]$, at the exit time $\tau_\varepsilon$, and optional stopping at the bounded time $\tau_\varepsilon \wedge t$ gives $\mathbb{E}[\tau_\varepsilon \wedge t] = T_\sigma(p) - \mathbb{E}[T_\sigma(X_{\tau_\varepsilon \wedge t})]$, which is bounded since $T_\sigma$ is continuous on $[0, 1]$. Letting $t \to \infty$ and $\varepsilon \to 0$, $\tau_\varepsilon$ increases to $\tau$, by continuity of the paths of $X$; monotone convergence makes $\tau$ integrable, and $T_\sigma(X_\tau) = 0$ with bounded convergence gives $\mathbb{E}[\tau] = T_\sigma(p)$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

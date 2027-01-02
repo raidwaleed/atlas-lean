@@ -1,14 +1,8 @@
 # Strongly group stable outcomes in trading networks are stable
 
-In a [trading network](trading-networks-with-transferable-utility.md), every [strongly group stable](stability-and-competitive-equilibrium-in-trading-networks.md) outcome is stable.
+In a [trading network](trading-networks-with-transferable-utility.md), every [strongly group stable](stability-and-competitive-equilibrium-in-trading-networks.md) outcome is stable. Here the outcome, and the sets $Z$ in the two definitions, are finite sets of contracts. The sets of agents and of trades may be infinite.
 
-## Depends on
-
-- [Stability and competitive equilibrium in trading networks](stability-and-competitive-equilibrium-in-trading-networks.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
+## Proof sketch
 
 Let $A$ be strongly group stable, and suppose a nonempty feasible $Z$, disjoint from $A$, blocks $A$ in the sense of stability.
 

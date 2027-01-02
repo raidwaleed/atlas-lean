@@ -18,7 +18,7 @@ equivalence.
 
 ## Proof depends on
 
-- [Maps out of the localization telescope](module-universal-property.md)
+- [Maps out of the localization telescope](unique-derived-factorization-out-of-the-localization-telescope.md)
 - [Graded homotopy groups of a localized module](graded-homotopy.md)
 - [Detection by shifted homotopy generators](../derived-mappings.md#detection-by-shifted-homotopy-generators),
   for the free $R$-module of rank one on the sphere spectrum

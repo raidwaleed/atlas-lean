@@ -20,7 +20,7 @@ $$R_{ki} = \frac{\exp\bigl(-2(1-Y_k^\top Z_i)/\sigma\bigr)\prod_b (E_{bk}/O_{bk}
 
 so clusters already over-represented in cell $i$'s batch ($O > E$) are down-weighted. The centroid update is the spherical $k$-means step $Y_k \propto \sum_i R_{ki} Z_i$, renormalized to unit length.
 
-## Expansion
+## Proof sketch
 
 The Lagrangian $\sum_k [2R_{ki}(1-Y_k^\top Z_i) + \sigma R_{ki}\log R_{ki} + \sigma\theta R_{ki}\phi_i^\top\log(O_{\cdot k}/E_{\cdot k})] + \lambda(\sum_k R_{ki} - 1)$ has stationarity condition $\log R_{ki} = -2(1-Y_k^\top Z_i)/\sigma - \theta\,\phi_i^\top\log(O_{\cdot k}/E_{\cdot k}) - 1 - \lambda/\sigma$, and normalization eliminates $\lambda$. Because $O$ and $E$ depend on $R$, assignments are updated in small blocks with $O$ and $E$ recomputed on the held-out cells. In practice $1$ is added to $O$ and $E$ to avoid infinite penalties, and $\theta$ is discounted for small batches as $\theta_b = \theta_{\max}\bigl[1 - e^{-(N_b/(K\tau))^2}\bigr]$.
 

@@ -15,4 +15,4 @@ Source: Mathlib, [`Finset.mulAction`](https://github.com/leanprover-community/ma
 
 ## In Mathlib
 
-- [Scalar images of finite subsets for zero-preserving maps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Pointwise/Finset.lean#L36 "Finset.smulZeroClass")
+- [Scalar images of finite subsets for zero-preserving maps](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Pointwise/Finset.lean#L36 "Finset.smulZeroClass")

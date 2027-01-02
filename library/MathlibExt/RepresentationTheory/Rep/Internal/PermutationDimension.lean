@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.CategoryTheory.Abelian.Projective.Dimension
+public import Mathlib.RepresentationTheory.Homological.Resolution
 public import Mathlib.RepresentationTheory.Rep.Iso
 public import Mathlib.Algebra.Group.Action.Sigma
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
@@ -44,9 +45,6 @@ end MonoidAlgebra
 namespace Rep
 
 variable {k : Type u} [CommRing k] {G : Type u} [Group G]
-
-/-- The category of representations admits extension groups in the given universe. -/
-instance instHasExt : HasExt.{u} (Rep.{u} k G) := hasExt_of_enoughProjectives.{u} _
 
 /-! ### Morphisms out of permutation representations -/
 

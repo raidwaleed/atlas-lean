@@ -121,7 +121,6 @@ private noncomputable def equiv : Ix ≃ H := Equiv.ofBijective (fun i => ⟨tab
   fun _ _ e => inj (congrArg Subtype.val e),by
     intro g; have m : g.val∈(H:Set GroupAt) := g.prop; rw [normal] at m; obtain ⟨i,e⟩ := m
     exact ⟨i,Subtype.ext e⟩⟩
-private lemma elem (i : Ix) : (equiv i).val=tab i := rfl
 private lemma size : Nat.card H=288 := by
   rw [←Nat.card_congr equiv,Nat.card_prod,Nat.card_fin,Nat.card_fin]
 private lemma idx : H.index=91 := by

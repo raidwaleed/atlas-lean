@@ -19,6 +19,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-!
 # The discrete Meixner ensemble for geometric last-passage percolation

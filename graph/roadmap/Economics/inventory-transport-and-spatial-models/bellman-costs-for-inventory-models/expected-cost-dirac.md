@@ -3,3 +3,6 @@
 Let $\alpha$ be a measurable space in which every singleton set is measurable, let $E$ be a real
 Banach space, and let $f \colon \alpha \to E$ and $a \in \alpha$. Then the Bochner integral of
 $f$ with respect to the Dirac measure $\delta_a$ equals $f(a)$.
+
+In particular, for deterministic demand $w$, the expected cost at stock $y$ is the cost function
+evaluated at the remaining stock $y-w$.

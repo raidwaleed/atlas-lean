@@ -1,6 +1,6 @@
 # Shear translations of a solution
 
-Let $(u,v,p)$ solve the planar incompressible shearing sheet with rotation rate $\Omega>0$ and shear rate $S=q\Omega$. For arbitrary real $a,b$ define
+Let $(u,v,p)$ solve the [planar incompressible shearing sheet](planar-shearing-sheet.md) with rotation rate $\Omega>0$ and shear rate $S=q\Omega$. For arbitrary real $a,b$ define
 
 $$
 T(x,y,t)=(x+a,y+b-Sat,t).
@@ -14,13 +14,9 @@ $$
 
 is again a solution at the same $\Omega$ and $q$. No periodicity of the original fields is assumed.
 
-## Depends on
+## Remarks
 
-- [Planar incompressible shearing sheet](planar-shearing-sheet.md)
-
-## Proof depends on
-
-- [Partial derivative as a Fréchet derivative](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply.md)
+The statement can be derived from the chain rule and [Partial derivative as a Fréchet derivative](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply.md).
 
 ## Sources
 

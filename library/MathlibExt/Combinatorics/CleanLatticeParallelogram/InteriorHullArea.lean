@@ -205,88 +205,49 @@ private theorem rem_facts (q : ℕ → ℤ) (m : ℕ) (hq : ∀ i ≤ m, 1 ≤ q
 
 private def det2 (u w : ℝ × ℝ) : ℝ := u.1 * w.2 - u.2 * w.1
 
-private theorem mem_P {a n : ℕ} (hn : 0 < n) (x y : ℝ) :
-    (x, y) ∈ stdCleanParallelogram a n ↔
-      0 ≤ y ∧ y ≤ n ∧ (a : ℝ) * y ≤ n * x ∧ (n : ℝ) * x ≤ a * y + n := by
+/-- The linear map `(x, y) ↦ (x - c y, y)`. -/
+private noncomputable def shear (c : ℝ) : ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
+  Matrix.toLin (.finTwoProd ℝ) (.finTwoProd ℝ) !![1, -c; 0, 1]
+
+private theorem shear_apply (c : ℝ) (p : ℝ × ℝ) : shear c p = (p.1 - c * p.2, p.2) := by
+  simp [shear, sub_eq_add_neg]
+
+private theorem P_eq {a n : ℕ} (hn : 0 < n) :
+    stdCleanParallelogram a n = shear (a / n) ⁻¹' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) n) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  ext ⟨x, y⟩
+  simp only [Set.mem_preimage, shear_apply, Set.mem_prod, Set.mem_Icc]
   constructor
   · rintro ⟨s, t, hs0, hs1, ht0, ht1, h⟩
-    simp only [Prod.ext_iff, Prod.smul_mk, Prod.fst_add, Prod.snd_add, smul_eq_mul] at h
-    rw [h.1, h.2]; refine ⟨by nlinarith, by nlinarith, by nlinarith, by nlinarith⟩
-  · rintro ⟨h1, h2, h3, h4⟩
-    refine ⟨x - a * y / n, y / n, ?_, ?_, by positivity, (div_le_one hn').mpr h2, ?_⟩
-    · rw [sub_nonneg, div_le_iff₀ hn']; linarith
-    · have : x - 1 ≤ a * y / n := by rw [le_div_iff₀ hn']; linarith
-      linarith
-    · ext <;> simp <;> field_simp
-      ring_nf
+    obtain ⟨rfl, rfl⟩ : x = s + t * a ∧ y = t * n := by simpa using h
+    rw [show s + t * a - a / n * (t * n) = s by field_simp; ring]
+    exact ⟨⟨hs0, hs1⟩, by positivity, by nlinarith⟩
+  · rintro ⟨⟨h1, h2⟩, h3, h4⟩
+    exact ⟨_, y / n, h1, h2, by positivity, (div_le_one hn').mpr h4, by
+      ext <;> simp <;> field_simp; ring⟩
 
 private theorem mem_interior_P {a n : ℕ} (hn : 0 < n) (x y : ℝ) :
     (x, y) ∈ interior (stdCleanParallelogram a n) ↔
-      0 < y ∧ y < n ∧ (a : ℝ) * y < n * x ∧ (n : ℝ) * x < a * y + n := by
+      0 < n * x - a * y ∧ n * x - a * y < n ∧ 0 < y ∧ y < n := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  let e : (ℝ × ℝ) ≃ₜ (ℝ × ℝ) :=
-    { toFun := fun p => (n * p.1 - a * p.2, p.2)
-      invFun := fun p => ((p.1 + a * p.2) / n, p.2)
-      left_inv := fun p => by ext <;> simp; field_simp
-      right_inv := fun p => by ext <;> simp; field_simp; ring
-      continuous_toFun := by fun_prop
-      continuous_invFun := by fun_prop }
-  have hP : stdCleanParallelogram a n = e ⁻¹' (Set.Icc (0 : ℝ) n ×ˢ Set.Icc (0 : ℝ) n) := by
-    ext ⟨x, y⟩
-    rw [mem_P hn]
-    simp only [Set.mem_preimage, Set.mem_prod, Set.mem_Icc]
-    change _ ↔ (0 ≤ n * x - a * y ∧ n * x - a * y ≤ n) ∧ 0 ≤ y ∧ y ≤ n
-    constructor
-    · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by linarith, by linarith⟩, h1, h2⟩
-    · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨h3, h4, by linarith, by linarith⟩
-  rw [hP, ← e.preimage_interior, interior_prod_eq, interior_Icc]
-  simp only [Set.mem_preimage, Set.mem_prod, Set.mem_Ioo]
-  change (0 < n * x - a * y ∧ n * x - a * y < n) ∧ 0 < y ∧ y < n ↔ _
-  constructor
-  · rintro ⟨⟨h1, h2⟩, h3, h4⟩; exact ⟨h3, h4, by linarith, by linarith⟩
-  · rintro ⟨h1, h2, h3, h4⟩; exact ⟨⟨by linarith, by linarith⟩, h1, h2⟩
+  have hopen := LinearMap.isOpenMap_of_finiteDimensional (shear (a / n)) fun p =>
+    ⟨(p.1 + a / n * p.2, p.2), by simp [shear_apply]⟩
+  rw [P_eq hn, ← hopen.preimage_interior_eq_interior_preimage
+    (by simp only [funext (shear_apply _)]; fun_prop), interior_prod_eq, interior_Icc, interior_Icc,
+    show n * x - a * y = n * (x - a / n * y) by field_simp]
+  simp [shear_apply, and_assoc, hn']
+
+private theorem convex_P {a n : ℕ} (hn : 0 < n) : Convex ℝ (stdCleanParallelogram a n) :=
+  P_eq hn ▸ ((convex_Icc _ _).prod (convex_Icc _ _)).linear_preimage (shear (a / n))
 
 private theorem volume_P {a n : ℕ} (hn : 0 < n) : volume (stdCleanParallelogram a n) = n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  have hclosed : IsClosed (stdCleanParallelogram a n) := by
-    have : stdCleanParallelogram a n = {p : ℝ × ℝ | 0 ≤ p.2 ∧ p.2 ≤ n ∧
-        (a : ℝ) * p.2 ≤ n * p.1 ∧ (n : ℝ) * p.1 ≤ a * p.2 + n} := by
-      ext ⟨x, y⟩; exact mem_P hn x y
-    rw [this]
-    exact (isClosed_le continuous_const continuous_snd).inter
-      ((isClosed_le continuous_snd continuous_const).inter
-        ((isClosed_le (continuous_const.mul continuous_snd)
-          (continuous_const.mul continuous_fst)).inter
-          (isClosed_le (continuous_const.mul continuous_fst)
-            ((continuous_const.mul continuous_snd).add continuous_const))))
-  rw [Measure.volume_eq_prod, Measure.prod_apply_symm hclosed.measurableSet]
-  have hslice (y : ℝ) : volume ((fun x : ℝ => (x, y)) ⁻¹' stdCleanParallelogram a n) =
-      Set.indicator (Set.Icc 0 (n : ℝ)) 1 y := by
-    by_cases hy : y ∈ Set.Icc 0 (n : ℝ)
-    · rw [Set.indicator_of_mem hy]
-      have : (fun x : ℝ => (x, y)) ⁻¹' stdCleanParallelogram a n =
-          Set.Icc (a * y / n) (a * y / n + 1) := by
-        ext x
-        simp only [Set.mem_preimage, mem_P hn, Set.mem_Icc]
-        constructor
-        · rintro ⟨-, -, h3, h4⟩
-          constructor
-          · rw [div_le_iff₀ hn']; linarith
-          · have : x - 1 ≤ a * y / n := by rw [le_div_iff₀ hn']; linarith
-            linarith
-        · rintro ⟨h3, h4⟩
-          refine ⟨hy.1, hy.2, ?_, ?_⟩
-          · rw [div_le_iff₀ hn'] at h3; linarith
-          · have : x - 1 ≤ a * y / n := by linarith
-            rw [le_div_iff₀ hn'] at this; linarith
-      rw [this, Real.volume_Icc]; simp
-    · rw [Set.indicator_of_notMem hy]
-      have : (fun x : ℝ => (x, y)) ⁻¹' stdCleanParallelogram a n = ∅ := by
-        ext x
-        simp only [Set.mem_preimage, mem_P hn, Set.mem_empty_iff_false, iff_false]
-        rintro ⟨h1, h2, -, -⟩; exact hy ⟨h1, h2⟩
-      rw [this, measure_empty]
+  have : (volume : Measure (ℝ × ℝ)).IsAddHaarMeasure := Measure.prod.instIsAddHaarMeasure _ _
+  have hslice (y : ℝ) : volume ((fun x => (x, y)) ⁻¹' Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) n) =
+      (Set.Icc 0 (n : ℝ)).indicator 1 y := by
+    by_cases hy : y ∈ Set.Icc 0 (n : ℝ) <;> simp [hy, -Set.Icc_prod_Icc]
+  rw [P_eq hn, Measure.addHaar_preimage_linearMap _ (by simp [shear]), shear, LinearMap.det_toLin,
+    Matrix.det_fin_two_of, Measure.volume_eq_prod,
+    Measure.prod_apply_symm (measurableSet_Icc.prod measurableSet_Icc)]
   simp_rw [hslice]
   rw [lintegral_indicator_one measurableSet_Icc, Real.volume_Icc]
   simp
@@ -370,14 +331,9 @@ private theorem rem_ge (D : Data) {k : ℕ} (hk : k ≤ D.m + 1) : 1 ≤ rem D.q
 
 private theorem rem_anti (D : Data) {j k : ℕ} (hjk : j ≤ k) (hk : k ≤ D.m + 2) :
     rem D.q D.m k ≤ rem D.q D.m j := by
-  induction k with
-  | zero =>
-    obtain rfl : j = 0 := by omega
-    exact le_rfl
-  | succ k ih =>
-    rcases Nat.eq_or_lt_of_le hjk with h | h
-    · rw [h]
-    · exact ((rem_facts D.q D.m D.hq D.hqm k (by omega)).2.le).trans (ih (by omega) (by omega))
+  induction k, hjk using Nat.le_induction with
+  | base => exact le_rfl
+  | succ k _ ih => exact (rem_facts D.q D.m D.hq D.hqm k (by omega)).2.le.trans (ih (by omega))
 
 private theorem a_pos (D : Data) : 1 ≤ (D.a : ℤ) := by
   rw [← D.ha, ← rem_one]; exact D.rem_ge (by omega)
@@ -389,14 +345,6 @@ private theorem a_lt_n (D : Data) : (D.a : ℤ) < D.n := by
 private theorem err_eq (D : Data) (k : ℕ) :
     err D.q D.m k = D.a * cnum D.q k - D.n * cden D.q k := by
   simp [err, D.ha, D.hn]
-
-private theorem err_even (D : Data) {k : ℕ} (hk : Even k) : err D.q D.m k = -rem D.q D.m k := by
-  have h : (-1 : ℤ) ^ (k + 1) = -1 := hk.add_one.neg_one_pow
-  simp only [rem, h]; ring
-
-private theorem err_odd (D : Data) {k : ℕ} (hk : Odd k) : err D.q D.m k = rem D.q D.m k := by
-  have h : (-1 : ℤ) ^ (k + 1) = 1 := hk.add_one.neg_one_pow
-  simp only [rem, h]; ring
 
 private def v (D : Data) (k : ℕ) : ℝ × ℝ := ((cden D.q k : ℝ), (cnum D.q k : ℝ))
 
@@ -415,14 +363,9 @@ private theorem corner (D : Data) {i : ℕ} (hi : i ≤ D.m) {x y : ℤ} (h : D.
   have hA := cnum_ge_one D.q D.m D.hq (i + 1) (by omega) (by omega)
   have hn : (0 : ℤ) < D.n := by linarith [D.a_pos, D.a_lt_n]
   suffices 0 < D.n * D.phiZ i x y by have := pos_of_mul_pos_right this hn.le; omega
-  have he := D.err_eq (i + 1)
-  rcases Nat.even_or_odd i with h' | h'
-  · rw [D.err_odd h'.add_one] at he
-    simp only [phiZ, h'.add_one.neg_one_pow, Nat.even_iff.mp h']
-    push_cast; nlinarith
-  · rw [D.err_even h'.add_one] at he
-    simp only [phiZ, h'.add_one.neg_one_pow, Nat.odd_iff.mp h']
-    push_cast; nlinarith
+  simp only [rem, D.err_eq, pow_succ, neg_one_pow_eq_pow_mod_two (n := i)] at hr
+  simp only [phiZ, pow_succ, neg_one_pow_eq_pow_mod_two (n := i)]
+  rcases Nat.mod_two_eq_zero_or_one i with h' | h' <;> rw [h'] at hr ⊢ <;> push_cast <;> nlinarith
 
 private theorem inI_reflect (D : Data) {x y : ℤ} (h : D.inI x y) :
     D.inI (D.a + 1 - x) (D.n - y) := by
@@ -487,14 +430,11 @@ private theorem phi_ge_hull (D : Data) {i : ℕ} (hi : i ≤ D.m) {p : ℝ × �
 
 private theorem cnum_mono (D : Data) {j k : ℕ} (hj : 1 ≤ j) (hjk : j ≤ k) (hk : k ≤ D.m + 2) :
     cnum D.q j ≤ cnum D.q k := by
-  induction k with
-  | zero => omega
-  | succ k ih =>
-    rcases Nat.eq_or_lt_of_le hjk with h | h
-    · rw [h]
-    · have := cnum_le D.q D.m D.hq (k - 1) (by omega)
-      rw [show k - 1 + 1 = k by omega, show k - 1 + 2 = k + 1 by omega] at this
-      exact (ih (by omega) (by omega)).trans this
+  induction k, hjk using Nat.le_induction with
+  | base => exact le_rfl
+  | succ k hjk ih =>
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (hj.trans hjk)
+    exact (ih (by omega)).trans (cnum_le D.q D.m D.hq k (by omega))
 
 private theorem cnum_lt_n (D : Data) {k : ℕ} (hk : k ≤ D.m + 1) : cnum D.q k < D.n := by
   rw [← D.hn]
@@ -526,14 +466,8 @@ private theorem w_inI (D : Data) {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ D.m + 1) 
   have han := D.a_lt_n
   have hy1 := cnum_ge_one D.q D.m D.hq k hk1 (by omega)
   have hy2 := D.cnum_lt_n hk
-  rcases Nat.even_or_odd k with he | ho
-  · have herr := D.err_even he
-    rw [D.err_eq] at herr
-    rw [Nat.even_iff.mp he]
-    refine ⟨?_, ?_, hy1, hy2⟩ <;> push_cast <;> linarith
-  · have herr := D.err_odd ho
-    rw [D.err_eq] at herr
-    rw [Nat.odd_iff.mp ho]
+  simp only [rem, D.err_eq, pow_succ, neg_one_pow_eq_pow_mod_two (n := k)] at hr hra
+  rcases Nat.mod_two_eq_zero_or_one k with h | h <;> rw [h] at hr hra ⊢ <;>
     refine ⟨?_, ?_, hy1, hy2⟩ <;> push_cast <;> linarith
 
 private theorem w_mem_intPts (D : Data) {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ D.m + 1) :
@@ -846,14 +780,12 @@ private theorem w_snd (D : Data) (k : ℕ) : (D.w k).2 = cnum D.q k := by simp [
 
 private theorem cnum_strict (D : Data) {j k : ℕ} (hj : 2 ≤ j) (hjk : j < k) (hk : k ≤ D.m + 2) :
     cnum D.q j < cnum D.q k := by
-  induction k with
-  | zero => omega
-  | succ k ih =>
-    have hs := cnum_lt D.q D.m D.hq (k - 1) (by omega) (by omega)
-    rw [show k - 1 + 1 = k by omega, show k - 1 + 2 = k + 1 by omega] at hs
-    rcases Nat.eq_or_lt_of_le (Nat.lt_succ_iff.mp hjk) with h | h
-    · rw [h]; exact hs
-    · exact (ih h (by omega)).trans hs
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_add_of_le' hj
+  induction k, hjk using Nat.le_induction with
+  | base => exact cnum_lt D.q D.m D.hq (i + 1) (by omega) (by omega)
+  | succ k _ ih =>
+    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ k by omega)
+    exact (ih (by omega)).trans (cnum_lt D.q D.m D.hq k (by omega) (by omega))
 
 private theorem two_cnum_lt (D : Data) (hm : 1 ≤ D.m) : 2 * cnum D.q (D.m + 1) < D.n := by
   rw [← D.hn, cnum_add_two]
@@ -1005,19 +937,6 @@ private theorem chain_ncard (st d : ℕ → ℝ × ℝ) (L : ℕ → ℕ) (K : �
         exact ((hS top ⟨L (K + 1), Set.mem_Iic.mpr le_rfl, rfl⟩).2.2.1 (by rw [← e1, h])).symm
       · exact ⟨(hS p hp).2.1, (hS p hp).2.2.2⟩
 
-private theorem convex_P {a n : ℕ} (hn : 0 < n) : Convex ℝ (stdCleanParallelogram a n) := by
-  intro x hx y hy s t hs ht hst
-  rcases x with ⟨x1, x2⟩; rcases y with ⟨y1, y2⟩
-  rw [mem_P hn] at hx hy
-  simp only [Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]
-  rw [mem_P hn]
-  obtain ⟨h1, h2, h3, h4⟩ := hx; obtain ⟨k1, k2, k3, k4⟩ := hy
-  refine ⟨by positivity, ?_, ?_, ?_⟩
-  · nlinarith
-  · nlinarith
-  · have : (n : ℝ) = s * n + t * n := by rw [← add_mul, hst, one_mul]
-    nlinarith
-
 namespace Data
 
 private theorem hull_sub (D : Data) : D.hull ⊆ interior (stdCleanParallelogram D.a D.n) :=
@@ -1143,13 +1062,9 @@ private theorem tight_sub (D : Data) {i : ℕ} (hi : i ≤ D.m) {p : ℝ × ℝ}
   have hF : 0 < rem D.q D.m (i + 2) - (t - D.q i) * rem D.q D.m (i + 1) := by
     have hE : D.a * y - D.n * x = err D.q D.m (i + 2) + (t - D.q i) * err D.q D.m (i + 1) -
         D.n * (i % 2 : ℕ) := by rw [err_add_two, D.err_eq, D.err_eq, hx, hy]; ring
-    rcases Nat.even_or_odd i with he | ho
-    · rw [Nat.even_iff.mp he, D.err_odd he.add_one,
-        D.err_even (by obtain ⟨k, hk⟩ := he; exact ⟨k + 1, by omega⟩)] at hE
-      push_cast at hE; linarith
-    · rw [Nat.odd_iff.mp ho, D.err_even ho.add_one,
-        D.err_odd (by obtain ⟨k, hk⟩ := ho; exact ⟨k + 1, by omega⟩)] at hE
-      push_cast at hE; linarith
+    simp only [rem, pow_succ, neg_one_pow_eq_pow_mod_two (n := i)]
+    rcases Nat.mod_two_eq_zero_or_one i with h' | h' <;> rw [h'] at hE ⊢ <;> push_cast at hE <;>
+      linarith
   have htL : t ≤ D.len i := by
     by_contra hcon
     have hr : rem D.q D.m (i + 2) < rem D.q D.m (i + 1) :=

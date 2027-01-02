@@ -39,7 +39,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Oceanography and marine biogeochemistry](../geochemistry-and-biogeochemical-cycles/oceanographic-sections/README.md)
 - [Wind-driven gyres and thermohaline circulation](../geophysical-fluid-dynamics/wind-driven-gyres-and-thermohaline-circulation/README.md)
 - [Geophysical fluid dynamics](../geophysical-fluid-dynamics/README.md)
-- [Flow in porous media](../../Physics/fluid-mechanics/flow-in-porous-media/README.md)
+- [Flow in porous media](../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/README.md)
 - [Free-boundary water waves](../../Physics/free-boundary-water-waves/README.md)
 
 ## Sources

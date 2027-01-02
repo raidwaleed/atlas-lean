@@ -12,14 +12,6 @@ $X$ denotes the state of the model, the vector $(S_J, E_J, I_{AJ}, I_{SJ}, R_J, 
 
 **Lemma.** For the model, $\Omega_1 = \{X \in \Omega : S_J \le S_J^*, S_A \le S_A^*, S_S \le S_S^*, S_M \le S_M^*\}$ is a region which is positively invariant.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - F. B. Agusto, S. Easley, K. Freeman, M. Thomas, "Mathematical model of three age-structured transmission dynamics of chikungunya virus", Computational and Mathematical Methods in Medicine 2016 (2016) 4320514, Section 2 (system (10)), Section 3.1, Lemmas 1–2, Lemma 4, <https://doi.org/10.1155/2016/4320514>, PMCID PMC4835678.

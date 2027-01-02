@@ -10,7 +10,8 @@ This is the best possible lower bound using only $a,b,E,s,v$: for every tuple ar
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Projection-valued measures on a Hilbert space](../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)

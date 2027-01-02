@@ -347,9 +347,9 @@ private theorem algEquiv_sub_self_mem (hℓ𝔔 : (ℓ : 𝓞 F) ∈ 𝔔) (hℓ
   have h𝔓bot : 𝔓 ≠ ⊥ := Ideal.ne_bot_of_liesOver_of_ne_bot h𝔔bot 𝔓
   have h𝔓max : 𝔓.IsMaximal := Ring.DimensionLEOne.maximalOfPrime h𝔓bot ‹_›
 
-  have hmap : 𝔓.map τ = 𝔓 := by
-    have h1 : 𝔓.map τ ∈ Ideal.primesOver 𝔔 (𝓞 L) :=
-      ⟨Ideal.map_isPrime_of_equiv τ, inferInstance⟩
+  have hmap : 𝔓.map (τ : 𝓞 L →+* 𝓞 L) = 𝔓 := by
+    have h1 : 𝔓.map (τ : 𝓞 L →+* 𝓞 L) ∈ Ideal.primesOver 𝔔 (𝓞 L) :=
+      ⟨Ideal.map_isPrime_of_equiv τ.toRingEquiv, inferInstance⟩
     rw [hprimes, Set.mem_singleton_iff] at h1
     exact h1
 
@@ -365,7 +365,7 @@ private theorem algEquiv_sub_self_mem (hℓ𝔔 : (ℓ : 𝓞 F) ∈ 𝔔) (hℓ
   rw [Ideal.Quotient.algebraMap_mk_of_liesOver, Ideal.Quotient.eq] at hy
 
   have h2 : τ (algebraMap (𝓞 F) (𝓞 L) y - x) ∈ 𝔓 := by
-    have := Ideal.mem_map_of_mem τ hy
+    have := Ideal.mem_map_of_mem (τ : 𝓞 L →+* 𝓞 L) hy
     rwa [hmap] at this
   rw [map_sub, AlgEquiv.commutes] at h2
   have : τ x - x = (algebraMap (𝓞 F) (𝓞 L) y - x) - (algebraMap (𝓞 F) (𝓞 L) y - τ x) := by
@@ -382,11 +382,6 @@ private lemma smul_eq_galRestrict (σ : L ≃ₐ[F] L) (x : 𝓞 L) :
   apply RingOfIntegers.coe_injective
   rw [algebraMap_galRestrict_apply]
   rfl
-
-private theorem smul_sub_self_mem (hℓ𝔔 : (ℓ : 𝓞 F) ∈ 𝔔) (hℓ𝔔2 : (ℓ : 𝓞 F) ∉ 𝔔 ^ 2)
-    (σ : L ≃ₐ[F] L) (x : 𝓞 L) : σ • x - x ∈ 𝔓 := by
-  rw [smul_eq_galRestrict]
-  exact galRestrict_sub_self_mem ℓ 𝔔 𝔓 hℓ𝔔 hℓ𝔔2 σ x
 
 private lemma galRestrict_zetaInt (σ : L ≃ₐ[F] L) :
     haveI : NeZero ℓ := ⟨hℓ.out.ne_zero⟩
@@ -612,14 +607,15 @@ private theorem exists_eq_map_of_natCast_mem (hσt : Function.Surjective σt)
   ext x
   rw [Ideal.mem_of_liesOver 𝔓₂ 𝔔₂ x, ← hσ, Ideal.mem_pointwise_smul_iff_inv_smul_mem,
     smul_eq_galRestrict_int, ← map_inv, ← hcomm, ← Ideal.mem_of_liesOver 𝔓₁ 𝔔₁,
-    ← Ideal.comap_symm, Ideal.mem_comap, hinv]
+    ← Ideal.comap_symm, Ideal.mem_comap, hinv, RingHom.coe_coe]
 
 omit [NumberField F] in
 private lemma absNorm_map_equiv (e : (𝓞 F) ≃+* (𝓞 F)) (𝔔 : Ideal (𝓞 F)) [NumberField F] :
-    Ideal.absNorm (𝔔.map e) = Ideal.absNorm 𝔔 := by
+    Ideal.absNorm (𝔔.map (e : 𝓞 F →+* 𝓞 F)) = Ideal.absNorm 𝔔 := by
   rw [Ideal.absNorm_apply, Ideal.absNorm_apply, Submodule.cardQuot_apply,
     Submodule.cardQuot_apply]
-  exact (Nat.card_congr (Ideal.quotientEquiv 𝔔 (𝔔.map e) e rfl).toEquiv).symm
+  exact (Nat.card_congr
+    (Ideal.quotientEquiv 𝔔 (𝔔.map (e : 𝓞 F →+* 𝓞 F)) e rfl).toEquiv).symm
 
 private theorem span_natCast_eq_prod_primesOver (ℓ : ℕ) [hℓ : Fact ℓ.Prime]
     (hunram : ∀ (𝔔 : Ideal (𝓞 F)) [𝔔.IsMaximal], (ℓ : 𝓞 F) ∈ 𝔔 → (ℓ : 𝓞 F) ∉ 𝔔 ^ 2) :
@@ -1627,7 +1623,7 @@ private theorem map_galRestrict_span_eq (g : L ≃ₐ[K] L)
     (Units.mul_right_inj η).mp (by rw [hrel, ← mul_assoc, Units.mul_inv, one_mul])
   have hgmem : g ∈ MulAction.stabilizer (L ≃ₐ[K] L) (Ideal.span {β} : Ideal B) := by
     change g • (Ideal.span {β} : Ideal B) = Ideal.span {β}
-    rw [smul_eq_map_galRestrict, Ideal.map_span, Set.image_singleton, hgβ,
+    rw [smul_eq_map_galRestrict, Ideal.map_span, Set.image_singleton, RingHom.coe_coe, hgβ,
       Ideal.span_singleton_eq_span_singleton]
     exact ⟨η, by rw [mul_comm ((η⁻¹ : Bˣ) : B) β, mul_assoc, Units.inv_mul, mul_one]⟩
   exact Subgroup.zpowers_le.mpr hgmem (hg σ)
@@ -1653,15 +1649,16 @@ omit [IsFractionRing B L] [IsIntegrallyClosed A] [IsDomain B] [FiniteDimensional
 private theorem count_factors_map_eq (β : B) (hβ : β ≠ 0) (σ : L ≃ₐ[K] L)
     (hinv : (Ideal.span {β}).map (galRestrict A K L B σ⁻¹) = Ideal.span {β})
     (Q : Ideal B) (hQ : Q.IsPrime) (hQ0 : Q ≠ ⊥) :
-    (Associates.mk (Q.map (galRestrict A K L B σ))).count
+    (Associates.mk (Q.map (galRestrict A K L B σ : B →+* B))).count
         (Associates.mk (Ideal.span {β})).factors
       = (Associates.mk Q).count (Associates.mk (Ideal.span {β})).factors := by
   have hspan0 : (Ideal.span {β} : Ideal B) ≠ 0 := by
     simpa [Ideal.span_singleton_eq_bot] using hβ
-  have hQmap : (Q.map (galRestrict A K L B σ)).IsPrime :=
-    Ideal.map_isPrime_of_equiv (galRestrict A K L B σ) (I := Q)
-  have hQmap0 : Q.map (galRestrict A K L B σ) ≠ ⊥ := fun h =>
-    hQ0 (by rwa [Ideal.map_eq_bot_iff_of_injective (galRestrict A K L B σ).injective] at h)
+  have hQmap : (Q.map (galRestrict A K L B σ : B →+* B)).IsPrime :=
+    Ideal.map_isPrime_of_equiv (galRestrict A K L B σ).toRingEquiv (I := Q)
+  have hQmap0 : Q.map (galRestrict A K L B σ : B →+* B) ≠ ⊥ := fun h =>
+    hQ0 ((Ideal.map_eq_bot_iff_of_injective (f := (galRestrict A K L B σ : B →+* B))
+      (galRestrict A K L B σ).injective).1 h)
   have char : ∀ (J : Ideal B), J.IsPrime → J ≠ ⊥ → ∀ m : ℕ,
       (m ≤ (Associates.mk J).count (Associates.mk (Ideal.span {β})).factors ↔
         Ideal.span {β} ≤ J ^ m) := by
@@ -2054,7 +2051,7 @@ private theorem map_galRestrict_span_eq' (g : L ≃ₐ[K] L)
     have hgmem : g ∈ MulAction.stabilizer (L ≃ₐ[K] L) (Ideal.span {β}) := by
       rw [MulAction.mem_stabilizer_iff, Ideal.pointwise_smul_def]
       change (Ideal.span {β}).map (galRestrict A K L B g) = Ideal.span {β}
-      rw [Ideal.map_span, Set.image_singleton, hgβ,
+      rw [Ideal.map_span, Set.image_singleton, RingHom.coe_coe, hgβ,
         Ideal.span_singleton_eq_span_singleton]
       exact associated_unit_mul_left β (η⁻¹ : Bˣ) (Units.isUnit _)
     intro τ
@@ -2088,8 +2085,8 @@ private theorem span_prod_galRestrict_eq (g : L ≃ₐ[K] L)
   have h : ∀ σ : L ≃ₐ[K] L,
       Ideal.span {galRestrict A K L B σ β} = Ideal.span {β} := by
     intro σ
-    rw [← Set.image_singleton, ← Ideal.map_span]
-    exact map_galRestrict_span_eq' A K L B g hg η β hrel σ
+    rw [← map_galRestrict_span_eq' A K L B g hg η β hrel σ, Ideal.map_span, Set.image_singleton,
+      RingHom.coe_coe]
   rw [Finset.prod_congr rfl fun σ _ => h σ, Finset.prod_const, Finset.card_univ]
 
 end Descent
@@ -3124,7 +3121,8 @@ private theorem engine_out (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p)
       intro x hx
       rw [hd₀] at hx
       obtain ⟨y, hy, rfl⟩ :=
-        (Ideal.mem_map_iff_of_surjective (Δact d₀) (Δact d₀).surjective).mp hx
+        (Ideal.mem_map_iff_of_surjective (Δact d₀ : 𝓞 Kplus →+* 𝓞 Kplus)
+          (Δact d₀).surjective).mp hx
       have hyx : (Δact d₀⁻¹) ((Δact d₀) y) = y := by
         have h5 : (Δact d₀⁻¹) * (Δact d₀) = 1 := by
           rw [← map_mul, inv_mul_cancel, map_one]
@@ -3172,7 +3170,6 @@ private theorem engine_out (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p)
         (ThaineDesk.filter_map_eq_pair Δact 𝔏 hstab hminus d₀)
       rintro d -
       rw [hd₀]
-      exact Iff.rfl
     change ((Multiset.count 𝔔 (normalizedFactors (Ideal.span {α})) : ℕ) : ZMod p)
         = ∑ d ∈ Finset.univ.filter (fun d : (ZMod p)ˣ => 𝔏.map (Δact d) = 𝔔),
             -(2 : ZMod p)⁻¹ * t₀ * (((d : ZMod p)) ^ 2)⁻¹
@@ -3227,17 +3224,18 @@ public theorem thaine_relation_plusField (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p
         (CyclotomicField p ℚ) 𝔔 h
   have hπ := ThaineAux.span_natCast_eq_prod_primesOver (F := Kplus) ℓ hunram
   obtain ⟨hpZbot, hpZmax⟩ := ThaineAux.span_intPrime_ne_bot_and_isMaximal ℓ
-  have hφS : ∀ d : (ZMod p)ˣ, 𝔏.map (Δact d) ∈
+  have hφS : ∀ d : (ZMod p)ˣ, 𝔏.map (Δact d : 𝓞 Kplus →+* 𝓞 Kplus) ∈
       IsDedekindDomain.primesOverFinset (Ideal.span {(ℓ : ℤ)}) (𝓞 Kplus) := by
     intro d
     rw [IsDedekindDomain.mem_primesOverFinset_iff hpZbot]
-    have hprime : (𝔏.map (Δact d)).IsPrime := Ideal.map_isPrime_of_equiv _
+    have hprime : (𝔏.map (Δact d : 𝓞 Kplus →+* 𝓞 Kplus)).IsPrime :=
+      Ideal.map_isPrime_of_equiv (Δact d)
     refine ⟨hprime, (ThaineAux.liesOver_intPrime_iff ℓ hprime.ne_top).mpr ?_⟩
-    simpa using Ideal.mem_map_of_mem (Δact d) hℓ𝔏
+    simpa using Ideal.mem_map_of_mem (Δact d : 𝓞 Kplus →+* 𝓞 Kplus) hℓ𝔏
   have hℓ0 : (ℓ : 𝓞 Kplus) ≠ 0 := by exact_mod_cast hℓ.ne_zero
   obtain ⟨α, hα, J, hJ⟩ := ThaineAux.bookkeeping Kplus
     (IsDedekindDomain.primesOverFinset (Ideal.span {(ℓ : ℤ)}) (𝓞 Kplus))
-    (fun d : (ZMod p)ˣ => 𝔏.map (Δact d)) hφS p hp.pos av
+    (fun d : (ZMod p)ˣ => 𝔏.map (Δact d : 𝓞 Kplus →+* 𝓞 Kplus)) hφS p hp.pos av
     (fun d : (ZMod p)ˣ => (t * ((d : ZMod p) ^ 2)⁻¹).val)
     (fun 𝔔 h𝔔 => by simpa only [ZMod.natCast_zmod_val] using hcong 𝔔 h𝔔)
     (ℓ : 𝓞 Kplus) a₀ hℓ0 ha₀ hπ W hrel

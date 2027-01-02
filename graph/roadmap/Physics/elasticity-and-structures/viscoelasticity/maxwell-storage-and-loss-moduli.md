@@ -23,18 +23,6 @@ $$
 \qquad \lim_{\omega\to\infty}G^*(\omega)=E.
 $$
 
-## Depends on
-
-- [Maxwell branch](maxwell-branch-energy-balance-and-held-strain-re/maxwell-branch.md)
-- [Relaxation time](maxwell-branch-energy-balance-and-held-strain-re/relaxation-time.md)
-- [Constitutive relation of a Maxwell branch](maxwell-branch-energy-balance-and-held-strain-re/is-history.md)
-
-## Proof depends on
-
-- [Maxwell law in relaxation form](maxwell-branch-energy-balance-and-held-strain-re/is-history-iff-relaxation.md)
-- [Derivative of the exponential curve in a Banach algebra](../../../Analysis/ordinary-differential-equations/one-parameter-groups-of-matrices/derivative-of-the-exponential-curve-in-a-banach-algebra.md)
-- [Value of the complex exponential at zero](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/value-of-the-complex-exponential-at-zero.md)
-
 ## Sources
 
 - Y. He, L. Li, T. Taniguchi, R. Tuinier and T.-H. Fan, [*Flow induced by an oscillating sphere in probing complex viscosity of polymer solutions*](https://link.aps.org/accepted/10.1103/PhysRevFluids.5.013302), Physical Review Fluids 5 (2020), 013302. APS accepted manuscript via CHORUS, §II.B, pp. 7–10, (5), (8)–(10), (17)–(18) and the surrounding text; §II.D(i), pp. 17–18, text after (56); §III, p. 27, discussion of $\omega\to0$. The limit is for the material viscosity, not the apparent value inferred from drag. Their single-mode relaxation time $\lambda$ is $\tau$ and their zero-frequency viscosity $\eta_0$ is $\eta$ here. With their $e^{i\omega t}$ convention the strain-rate amplitude is $i\omega a$.

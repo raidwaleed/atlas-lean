@@ -23,7 +23,8 @@ namespace MathlibExtTest.LamplighterBlocks
 private def P : Matrix (Fin 2) (Fin 2) ℝ := !![2 / 3, 1 / 3;1 / 4, 3 / 4]
 example : transition P (0, ∅) (0, {0}) = 1 / 3 ∧ transition P (0, ∅) (1, {0}) = 1 / 12 ∧
     transition P (0, ∅) (0, {1}) = 0 := by
-  norm_num [transition, setLamp, Fintype.sum_prod_type, Fintype.sum_bool, P]
+  norm_num [transition, setLamp, Fintype.sum_prod_type, Fintype.sum_bool, P,
+    (Finset.singleton_ne_empty _).symm]
 
 -- Killing the departure endpoint really matters: this row is zero, even though
 -- arrival at 1 alone would be allowed. The surviving diagonal entry is 3/4.

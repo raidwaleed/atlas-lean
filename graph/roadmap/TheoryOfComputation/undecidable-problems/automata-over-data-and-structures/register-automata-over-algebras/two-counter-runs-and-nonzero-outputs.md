@@ -7,6 +7,7 @@ On an input listing transitions of a two-counter machine, the machine's register
 ## Depends on
 
 - [The register automaton of a two-counter machine](register-automaton-of-a-two-counter-machine.md)
+- [Reachability of the last state of a two-counter machine](reachability-of-the-last-state-of-a-two-counter-machine.md)
 - [Composition algebra](composition-algebra.md)
 - [Tree](tree.md)
 - [Determinism](deterministic.md)

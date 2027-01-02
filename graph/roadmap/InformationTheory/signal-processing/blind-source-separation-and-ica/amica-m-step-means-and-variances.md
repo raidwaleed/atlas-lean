@@ -30,6 +30,8 @@ $C(\mu, \sigma^2)$ is the summand of index $(h, i, j)$ in the component part of 
 
 The source's claims beyond the statement above. Bishop states that, with the posterior weights held fixed, maximizing the expected complete-data log-likelihood of a Gaussian mixture over the means and covariances gives the posterior-weighted mean and the posterior-weighted covariance about that new mean (Section 9.3.1, p. 443, with Equations (9.17) and (9.19) of Section 9.2.2, pp. 435–436). That statement is about the responsibilities of a Gaussian mixture; the lemma above, with the AMICA weights $u_{thij}$ in one dimension, is not a special case of it and is derived here. Palmer, Makeig, Kreutz-Delgado and Rao update the location and scale of each subcomponent by their Equations (19) and (20) (Section 4); for a Gaussian subcomponent with precision $\beta_{hij} = 1/\sigma_{hij}^2$, Equation (19) gives $\mu^+$, while Equation (20) gives the inverse of the weighted mean square of $s_t - \mu_{hij}$ about the previous mean $\mu_{hij}$, not about $\mu^+$.
 
+The maximizer is unique: equality in the inequality of the lemma holds only for $\mu = \mu^+$ and $\sigma^2 = \sigma^{2,+}$.
+
 ## Sources
 
 - C. M. Bishop, *Pattern Recognition and Machine Learning*, Springer, 2006, Section 9.2.2, pp. 435–436, Equations (9.17)–(9.19), and Section 9.3.1, p. 443; PDF: <https://www.microsoft.com/en-us/research/wp-content/uploads/2006/01/Bishop-Pattern-Recognition-and-Machine-Learning-2006.pdf>.

@@ -4,9 +4,10 @@ For a string $T$ over a fixed alphabet, Ukkonen’s suffix-trie algorithm constr
 
 When a symbol $a$ is appended, every newly occurring substring ends with that symbol and is obtained by extending a suffix of the old prefix. Visit the suffixes from longest to shortest using suffix links, adding the missing $a$-arcs and their new states until the first existing $a$-arc, or the auxiliary sentinel. If a suffix already has the arc, its shorter suffixes have it as well, because their extensions are suffixes of that existing substring. Link the newly created states in the same longest-to-shortest order, ending at the target of the first existing arc. Each visit other than the final test in a phase creates a state. With constant-time transition lookup, the total work is bounded by the number of states and the number of input symbols; the latter is at most the number of non-root states because all nonempty prefixes occur. One operation per new state is also necessary to construct the explicit trie.
 
-## Depends on
+## Remarks
 
-- [Suffix trie](suffix-trie.md)
+The statement uses:
+
 - [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md): constant-time transitions over the fixed alphabet.
 
 ## Sources

@@ -29,16 +29,24 @@ Here an enriched coend has a cowedge that each $C(-,c)$ sends to an end in $V$.
 - [Enriched functor categories and their hom objects](enriched-functor-mapping.md)
 - [Self-enrichment by internal homs](../transport-and-change-of-base/self-enrichment-by-internal-homs/statement.md)
 - [Contravariant enriched representables](../enriched-natural-transformations-and-yoneda/representable/contravariant-representable.md)
+- [Tensors and cotensors in an enriched category](tensors-in-an-enriched-category.md)
+- [Ends and coends in an enriched category](coends-in-an-enriched-category.md)
 
 ## Proof depends on
 
-- [The end formula for enriched weighted limits](enriched-weighted-limits.md)
+- [Representing objects of an enriched bifunctor form an enriched functor](representing-objects-of-an-enriched-bifunctor.md), for the action of maps of weights and diagrams
+- [Mapping object between enriched functors](mapping-object.md)
+- [End of an enriched functor into the base](enriched-end.md)
+- [The enriched hom bifunctor](enriched-hom-bifunctor.md)
+- [Joint enriched evaluation](joint-evaluation.md)
+
+## Related results
+
+- [The end formula for enriched weighted limits](enriched-weighted-limits.md): the dual statement
 
 ## Expansion
 
-- Tensors in an arbitrary $V$-category and their two covariant actions.
-- Enriched coends and their universal cowedges in $C$.
-- The weighted-colimit functor on pairs of weights and diagrams admitting colimits.
+The three steps have pages, listed above: tensors in an arbitrary $V$-category and their two covariant actions, enriched coends and their universal cowedges in $C$, and the $V$-functor formed by chosen representing objects. The last one gives the weighted-colimit functor on the pairs of weights and diagrams that admit a colimit, as a full subcategory of $[A^{\mathrm{op}},V]\otimes[A,C]$. What is left: expand the page on enriched functor categories, which gives the hom-objects their action, and compare the proof with the cited one.
 
 ## Sources
 

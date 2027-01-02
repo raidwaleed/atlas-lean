@@ -2,6 +2,9 @@
 
 Turing and many-one reducibility, Turing degrees and the jump, recursive isomorphism (Myhill), productive, creative, simple and immune sets, r.e.-completeness, and the arithmetical hierarchy.
 
+Mathematics Subject Classification (MSC2020): 03D55.
+
+- [Arithmetic truth, the difference hierarchy and effective basis theorems: core results](arithmetic-truth-the-difference-core-results.md)
 - [Many-one reducibility](many-one-reducibility/README.md)
 - [Productive, creative, simple and immune sets](productive-creative-simple-and-immune-sets/README.md)
 - [Many-one reduction by precomposition with a computable map](many-one-reducible-mk.md)
@@ -22,4 +25,7 @@ Turing and many-one reducibility, Turing degrees and the jump, recursive isomorp
 - [Analytical hierarchy](analytical-hierarchy/README.md)
 - [Primitive recursive m-degrees](primitive-recursive-m-degrees/README.md)
 - [Weihrauch reducibility](weihrauch-reducibility/README.md)
+- [Splitting, density and minimal pairs among computably enumerable degrees](computably-enumerable-degrees/README.md)
+- [Truth-table reductions, enumeration degrees and mass problems](other-reducibilities-and-degrees/README.md)
+- [Effective cardinal arithmetic and cancellation for isols](isols-and-effective-cardinals/README.md)
 - [Hindman](exists-computable-coloring-no-pi-three-h.md)

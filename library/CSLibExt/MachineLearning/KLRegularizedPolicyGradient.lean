@@ -104,57 +104,38 @@ theorem hasGradientAt_realPromptObjective (p : E → PMF Y) (r : X × Y → ℝ)
         β * Real.log ((p θ y).toReal / (πref x y).toReal))) •
           ∇ (fun θ' => Real.log (p θ' y).toReal) θ) θ := by
   rw [hasGradientAt_iff_hasFDerivAt]
-  set A : Y → ℝ := fun y => (p θ y).toReal with hA
-  set q : Y → ℝ := fun y => (πref x y).toReal with hq
-  set s : Y → E := fun y => ∇ (fun θ' => Real.log (p θ' y).toReal) θ with hs
-  have hApos : ∀ y, 0 < A y := fun y => ENNReal.toReal_pos (hpos y).ne' ((p θ).apply_ne_top y)
+  set q : Y → ℝ := fun y => (πref x y).toReal
+  set s : Y → E := fun y => ∇ (fun θ' => Real.log (p θ' y).toReal) θ
+  have hApos : ∀ y, 0 < (p θ y).toReal := fun y =>
+    ENNReal.toReal_pos (hpos y).ne' ((p θ).apply_ne_top y)
   have hqpos : ∀ y, 0 < q y := fun y => ENNReal.toReal_pos (href y) ((πref x).apply_ne_top y)
   -- each term of the objective
   have hterm : ∀ y ∈ (univ : Finset Y), HasFDerivAt
       (fun θ' => (p θ' y).toReal * r (x, y) -
         β * ((p θ' y).toReal * Real.log ((p θ' y).toReal / q y)))
-      ((A y * (r (x, y) - β * Real.log (A y / q y))) • toDual ℝ E (s y) -
-        (β * A y) • toDual ℝ E (s y)) θ := by
+      (toDual ℝ E (((p θ y).toReal * (r (x, y) - β * Real.log ((p θ y).toReal / q y))) • s y -
+        β • (p θ y).toReal • s y)) θ := by
     intro y _
     have ha := hasFDerivAt_toReal p y (hpos y) (hdiff y)
-    have hdiv : HasFDerivAt (fun θ' => (p θ' y).toReal / q y)
-        ((q y)⁻¹ • (A y • toDual ℝ E (s y))) θ := by
-      have := ha.mul_const (q y)⁻¹
-      simpa only [div_eq_mul_inv] using this
-    have hlog := hdiv.log (div_pos (hApos y) (hqpos y)).ne'
-    have hprod := ha.mul hlog
-    have h := (ha.mul_const (r (x, y))).sub (hprod.const_mul β)
-    refine h.congr_fderiv ?_
+    have hlog := (ha.mul_const (q y)⁻¹).log (div_pos (hApos y) (hqpos y)).ne'
+    refine ((ha.mul_const (r (x, y))).sub ((ha.mul hlog).const_mul β)).congr_fderiv ?_
     have hA0 := (hApos y).ne'
     have hq0 := (hqpos y).ne'
     ext v
-    simp only [hA, hs, FunLike.coe_sub, FunLike.coe_smul,
-      FunLike.coe_add, Pi.sub_apply, Pi.smul_apply, Pi.add_apply, smul_eq_mul]
-    simp only [hA] at hA0
+    simp only [FunLike.coe_sub, FunLike.coe_smul, FunLike.coe_add, Pi.sub_apply, Pi.smul_apply,
+      Pi.add_apply, smul_eq_mul, map_sub, map_smulₛₗ, starRingEnd_apply, star_trivial]
     field_simp
     ring
-  have hsum := HasFDerivAt.fun_sum hterm
   have hfun : (fun θ' => realPromptObjective r πref β x (p θ')) = fun θ' =>
       ∑ y, ((p θ' y).toReal * r (x, y) -
         β * ((p θ' y).toReal * Real.log ((p θ' y).toReal / q y))) := by
     funext θ'
-    simp only [realPromptObjective, hq, sum_sub_distrib, mul_sum]
+    simp only [realPromptObjective, q, sum_sub_distrib, mul_sum]
   rw [hfun]
-  refine hsum.congr_fderiv ?_
+  refine (HasFDerivAt.fun_sum hterm).congr_fderiv ?_
   -- the expected score vanishes
-  have hmean : ∑ y, A y • toDual ℝ E (s y) = 0 := by
-    have h0 : ∑ y, A y • s y = 0 := PMF.sum_toReal_smul_gradient_log_eq_zero p hpos hdiff
-    calc ∑ y, A y • toDual ℝ E (s y) = toDual ℝ E (∑ y, A y • s y) := by
-          rw [map_sum]
-          exact sum_congr rfl fun y _ => by rw [map_smulₛₗ, starRingEnd_apply, star_trivial]
-      _ = 0 := by rw [h0, map_zero]
-  rw [sum_sub_distrib]
-  have hsmul : ∑ y, (β * A y) • toDual ℝ E (s y) = β • ∑ y, A y • toDual ℝ E (s y) := by
-    rw [smul_sum]
-    exact sum_congr rfl fun y _ => by rw [smul_smul]
-  rw [hsmul, hmean, smul_zero, sub_zero, map_sum]
-  refine sum_congr rfl fun y _ => ?_
-  rw [map_smulₛₗ, starRingEnd_apply, star_trivial]
+  rw [← map_sum, sum_sub_distrib, ← smul_sum, PMF.sum_toReal_smul_gradient_log_eq_zero p hpos hdiff,
+    smul_zero, sub_zero]
 
 -- A constant baseline: under the hypotheses of `hasGradientAt_realPromptObjective`, any real `b`
 -- can be subtracted from the regularized reward in the gradient formula.
@@ -166,16 +147,8 @@ theorem hasGradientAt_realPromptObjective_baseline (p : E → PMF Y) (r : X × Y
         β * Real.log ((p θ y).toReal / (πref x y).toReal) - b)) •
           ∇ (fun θ' => Real.log (p θ' y).toReal) θ) θ := by
   convert hasGradientAt_realPromptObjective p r πref β x href hpos hdiff using 1
-  have hmean := PMF.sum_toReal_smul_gradient_log_eq_zero p hpos hdiff
-  have h : ∀ y, ((p θ y).toReal * (r (x, y) -
-      β * Real.log ((p θ y).toReal / (πref x y).toReal) - b)) •
-        ∇ (fun θ' => Real.log (p θ' y).toReal) θ =
-      ((p θ y).toReal * (r (x, y) - β * Real.log ((p θ y).toReal / (πref x y).toReal))) •
-        ∇ (fun θ' => Real.log (p θ' y).toReal) θ -
-      b • ((p θ y).toReal • ∇ (fun θ' => Real.log (p θ' y).toReal) θ) := fun y => by
-    rw [smul_smul, ← sub_smul]
-    ring_nf
-  rw [sum_congr rfl fun y _ => h y, sum_sub_distrib, ← smul_sum, hmean, smul_zero, sub_zero]
+  simp only [mul_sub _ _ b, sub_smul, sum_sub_distrib, mul_comm _ b, mul_smul b, ← smul_sum,
+    PMF.sum_toReal_smul_gradient_log_eq_zero p hpos hdiff, smul_zero, sub_zero]
 
 /-- **The KL-regularized policy gradient vanishes at the tilted distribution.** Let $Y$ be a
 finite set of responses, $x$ a prompt, $\pi_{\mathrm{ref}}(\cdot \mid x)$ a probability mass
@@ -205,31 +178,21 @@ theorem hasGradientAt_realPromptObjective_of_eq_optimalPolicy (p : E → PMF Y) 
   have hpos : ∀ y, 0 < p θ y := fun y => by
     rw [hopt, pos_iff_ne_zero, Ne, optimalPolicy_eq_zero_iff]
     exact href y
-  have hZ := partitionFunction_pos r πref β x
   -- the regularized reward is the constant `β log Z(x)`
-  have hconst : ∀ y, r (x, y) - β * Real.log ((p θ y).toReal / (πref x y).toReal) =
-      β * Real.log (partitionFunction r πref β x) := fun y => by
+  have hconst : ∀ y, r (x, y) - β * Real.log ((p θ y).toReal / (πref x y).toReal) -
+      β * Real.log (partitionFunction r πref β x) = 0 := fun y => by
     have hp : 0 < (πref x y).toReal :=
       ENNReal.toReal_pos (href y) ((πref x).apply_ne_top y)
-    have he := Real.exp_pos (r (x, y) / β)
     have hratio : (p θ y).toReal / (πref x y).toReal =
         Real.exp (r (x, y) / β) / partitionFunction r πref β x := by
       rw [hopt, optimalPolicy_toReal]
       field_simp
-    rw [hratio, Real.log_div he.ne' hZ.ne', Real.log_exp]
+    rw [hratio, Real.log_div (Real.exp_pos _).ne' (partitionFunction_pos r πref β x).ne',
+      Real.log_exp]
     field_simp
     ring
-  have h := hasGradientAt_realPromptObjective p r πref β x href hpos hdiff
-  simp only [hconst] at h
-  have hmean := PMF.sum_toReal_smul_gradient_log_eq_zero p hpos hdiff
-  have hzero : ∑ y, ((p θ y).toReal * (β * Real.log (partitionFunction r πref β x))) •
-      ∇ (fun θ' => Real.log (p θ' y).toReal) θ = 0 := by
-    have hs : ∀ y, ((p θ y).toReal * (β * Real.log (partitionFunction r πref β x))) •
-        ∇ (fun θ' => Real.log (p θ' y).toReal) θ =
-        (β * Real.log (partitionFunction r πref β x)) •
-          ((p θ y).toReal • ∇ (fun θ' => Real.log (p θ' y).toReal) θ) := fun y => by
-      rw [smul_smul, mul_comm]
-    rw [sum_congr rfl fun y _ => hs y, ← smul_sum, hmean, smul_zero]
-  rwa [hzero] at h
+  simpa only [hconst, mul_zero, zero_smul, sum_const_zero] using
+    hasGradientAt_realPromptObjective_baseline p r πref β
+      (β * Real.log (partitionFunction r πref β x)) x href hpos hdiff
 
 end Cslib.MachineLearning.KLRegularizedReward

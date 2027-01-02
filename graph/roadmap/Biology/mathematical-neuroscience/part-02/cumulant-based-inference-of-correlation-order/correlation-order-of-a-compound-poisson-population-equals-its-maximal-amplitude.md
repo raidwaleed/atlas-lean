@@ -21,7 +21,7 @@ Fix a bin width $h>0$ and let $X=(X_1,\dots,X_N)$ be the spike counts of the $N$
 2. Events of amplitude $\xi$ create correlations of every order $\le \xi$; correlations of order exactly $m$ cannot be present without those of all lower orders, and the CPP produces only nonnegative cumulant correlations.
 3. The correlation order does not depend on $h$: it is a property of the injected coincidences, not of the binning.
 
-## Expansion
+## Proof sketch
 
 Write $X = \sum_M \delta_M Y'_M$, where $\delta_M \in \{0,1\}^N$ is the indicator vector of $M$ and $Y'_M$ is the (Poisson, mean $\nu'_M h$) count of $y'_M$ in the bin. By independence the mixed cumulants add over $M$. A mixed cumulant of the vector $\delta_M Y'_M$ vanishes unless $\operatorname{supp}(J) \subseteq M$ (otherwise one argument is the constant $0$), and when $\operatorname{supp}(J) \subseteq M$ it equals a univariate cumulant of the Poisson variable $Y'_M$, which is $\nu'_M h$ for every order. Hence
 

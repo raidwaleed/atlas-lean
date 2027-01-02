@@ -13,15 +13,13 @@ import all CSLibExt.Complexity.NPComplete.MultipurposeParallelPrecedenceMakespan
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelPrecedenceMakespan
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode delimit)
 
 private def twoJobs (arcs : List (ℕ × ℕ)) : Instance :=
   ((2, [[(1, [1, 2])], [(1, [1])]], 2), arcs)
 
 -- The indices in the arcs are positions, not tags. A start at `K - 1` is allowed.
-set_option maxRecDepth 4096 in
-example : verify (bitEncode (twoJobs [(0, 1)]),
-    bitEncode ([(3, 1, 0), (7, 1, 1)] : List Entry)) = true := by decide
+example : check (twoJobs [(0, 1)]) [(3, 1, 0), (7, 1, 1)] = true := by decide
 
 -- At equal start times different machines work, but only without the precedence arc.
 example : check (twoJobs []) [(1, 2, 0), (2, 1, 0)] = true := by decide
@@ -43,10 +41,13 @@ example : check ((1, [[(1, [1, 2])]], 1), []) [(1, 1, 0)] = false := by decide
 example : check ((1, [[(2, [1])]], 2), []) [(1, 1, 0)] = false := by decide
 example : check ((1, [[]], 1), []) [(1, 1, 0)] = false := by decide
 
--- An empty instance needs no time, but still needs a machine and a complete encoding.
-example : verify (bitEncode (((1, [], 0), []) : Instance), []) = true := by decide
-example : verify (bitEncode (((0, [], 0), []) : Instance), []) = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode (((1, [], 0), []) : Instance), [true]) = false := by decide
+-- An empty instance needs no time, but still needs a machine.
+example : check ((1, [], 0), []) [] = true := by decide
+example : check ((0, [], 0), []) [] = false := by decide
+
+-- The frame `[true]` is incomplete in either component of the encoded pair.
+example : bitDecode (α := Instance × List Entry) (delimit [true] ++ []) = none := by decide
+example : bitDecode (α := Instance × List Entry)
+    (delimit (bitEncode (((1, [], 0), []) : Instance)) ++ [true]) = none := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelPrecedenceMakespan

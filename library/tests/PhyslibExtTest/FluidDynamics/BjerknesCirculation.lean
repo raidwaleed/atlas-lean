@@ -98,7 +98,7 @@ example : HasDerivAt (line 2 cut (fun i => flux u X (tangent (slope i)))) (-1 / 
       intro r hr
       norm_num [cut, uIcc] at hr
       exact min_eq_right (by linarith [hr.1])
-  have balance := result isOpen_univ ordConnected_univ op (u := u) (ρ := ρ) (p := p) (φ := 0)
+  have balance := result isOpen_univ op (u := u) (ρ := ρ) (p := p) (φ := 0)
     (by unfold u; fun_prop) ((coord 1).contDiff.contDiffOn.inv fun _ hz => ne_of_gt hz.2)
     (coord 0).contDiff.neg.contDiffOn contDiffOn_const (fun _ hz => inv_pos.mpr hz.2)
     momentum 2 cut rfl (by norm_num [cut]) (by

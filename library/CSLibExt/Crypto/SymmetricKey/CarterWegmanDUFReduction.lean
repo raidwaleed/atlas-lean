@@ -14,6 +14,7 @@ public import CSLibExt.Crypto.SymmetricKey.CarterWegmanSecurity
 import all CSLibExt.Crypto.SymmetricKey.CarterWegmanSecurity
 import CSLibExt.Crypto.Framework.Averaging
 import CSLibExt.Crypto.Hash.UniversalHashingGames
+import CSLibExt.Crypto.SymmetricKey.PRFExperiments
 
 /-!
 # The Carter–Wegman MAC bound with the difference adversary `B_H`
@@ -178,145 +179,33 @@ private theorem duf_card_reuse_le {KH M R T S : Type*} [Fintype R] [DecidableEq 
     (Finset.univ.filter fun f : R → T => eReuse H A Q (k1, f, s, ρ) = true).card ≤
       (Finset.univ.filter fun g : R → T =>
         dufWin H d k1 (runFullOpt (dufHashZ H) (A.forge s) Q none g ρ) = true).card := by
-  classical
-  set A₁ := Finset.univ.filter fun f : R → T => eReuse H A Q (k1, f, s, ρ) = true with hA₁
-  set B₁ := Finset.univ.filter fun g : R → T =>
-    dufWin H d k1 (runFullOpt (dufHashZ H) (A.forge s) Q none g ρ) = true with hB₁
-  set S₁ := Finset.univ.image fun f : R → T => runFullOpt H (A.forge s) Q k1 f ρ with hS₁
-  have hsplitA := Finset.card_eq_sum_card_fiberwise
-    (f := fun f : R → T => runFullOpt H (A.forge s) Q k1 f ρ) (s := A₁) (t := S₁)
-    (fun f _ => Finset.mem_coe.mpr (Finset.mem_image_of_mem _ (Finset.mem_univ f)))
-  have hsplitB := Finset.card_eq_sum_card_fiberwise
-    (f := fun g : R → T => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ)
-    (s := B₁.filter fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ ∈ S₁) (t := S₁)
-    (fun g hg => Finset.mem_coe.mpr (Finset.mem_filter.mp hg).2)
-  have hfib : ∀ V ∈ S₁,
-      (A₁.filter fun f => runFullOpt H (A.forge s) Q k1 f ρ = V).card ≤
-        ((B₁.filter fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ ∈ S₁).filter
-          fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ = V).card := by
-    intro V hV
-    obtain ⟨f₀, -, hf₀⟩ := Finset.mem_image.mp hV
-    have hR : ((B₁.filter fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ ∈ S₁).filter
-        fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ = V) =
-        B₁.filter fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ = V := by
-      ext g
-      simp only [Finset.mem_filter]
-      constructor
-      · rintro ⟨⟨hg, -⟩, hgV⟩
-        exact ⟨hg, hgV⟩
-      · rintro ⟨hg, hgV⟩
-        exact ⟨⟨hg, hgV ▸ hV⟩, hgV⟩
-    rw [hR]
-    cases V with
-    | none =>
-      have hempty : (A₁.filter fun f => runFullOpt H (A.forge s) Q k1 f ρ = none) = ∅ := by
-        apply Finset.filter_false_of_mem
-        intro f hf hnone
-        obtain ⟨V'', hrun'', -⟩ := eReuse_true H A Q k1 f s ρ (Finset.mem_filter.mp hf).2
-        rw [hnone] at hrun''
-        cases hrun''
-      rw [hempty, Finset.card_empty]
-      exact Nat.zero_le _
-    | some V' =>
-      have hf₀' : runFullOpt (dufHashZ H) (A.forge s) Q (some k1) f₀ ρ = some V' := hf₀
-      have hnodup : (logRands V'.2).Nodup :=
-        nodup_logRands H k1 f₀ (A.forge s) [] Q ρ V' hf₀ hinj (by simp [logRands])
-          (by simp [logRands])
-      by_cases hgood : V'.1.2.1 ∈ logRands V'.2 ∧ V'.1 ∉ V'.2
-      · obtain ⟨hreuse, hfreshpair⟩ := hgood
-        obtain ⟨xj, hxjmem, hxjrand⟩ : ∃ xj ∈ V'.2, xj.2.1 = V'.1.2.1 := by
-          simpa only [logRands, List.mem_map] using hreuse
-        by_cases hd : H k1 V'.1.1 - H k1 xj.1 = V'.1.2.2 - xj.2.2
-        · have hm : xj.1 ≠ V'.1.1 := by
-            intro hmeq
-            rw [hmeq, sub_self] at hd
-            have hδ : V'.1.2.2 = xj.2.2 := (sub_eq_zero.mp hd.symm)
-            have hpair : V'.1 = xj := Prod.ext hmeq.symm (Prod.ext hxjrand.symm hδ)
-            exact hfreshpair (hpair ▸ hxjmem)
-          calc (A₁.filter fun f => runFullOpt H (A.forge s) Q k1 f ρ = some V').card
-              ≤ (Finset.univ.filter fun f =>
-                  runFullOpt H (A.forge s) Q k1 f ρ = some V').card := by
-                apply Finset.card_le_card
-                intro f
-                simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-                exact fun h => h.2
-            _ = (Finset.univ.filter (matchesLog (dufHashZ H) (some k1) V')).card := by
-                congr 1
-                ext f
-                simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-                exact runFullOpt_eq_some_iff_matches (dufHashZ H) A Q s ρ V' (some k1) f₀ hf₀'
-                  (some k1) f
-            _ = (Finset.univ.filter (matchesLog (dufHashZ H) none V')).card :=
-                fiber_card_eq (dufHashZ H) V' hnodup (some k1) none
-            _ = (B₁.filter fun g =>
-                  runFullOpt (dufHashZ H) (A.forge s) Q none g ρ = some V').card := by
-                congr 1
-                ext g
-                simp only [hB₁, Finset.mem_filter, Finset.mem_univ, true_and]
-                rw [← runFullOpt_eq_some_iff_matches (dufHashZ H) A Q s ρ V' (some k1) f₀ hf₀'
-                  none g]
-                constructor
-                · intro hg
-                  refine ⟨?_, hg⟩
-                  rw [hg]
-                  exact duf_dufWin_some H d k1 V' hnodup xj hxjmem hxjrand hm hd
-                · exact fun h => h.2
-        · have hempty :
-              (A₁.filter fun f => runFullOpt H (A.forge s) Q k1 f ρ = some V') = ∅ := by
-            apply Finset.filter_false_of_mem
-            intro f hf hrunV
-            have hwin := (Finset.mem_filter.mp hf).2
-            exact hd ((eReuse_iff_hdiff H A Q s ρ hinj V' hreuse hfreshpair xj hxjmem hxjrand
-              k1 f hrunV).mp hwin)
-          rw [hempty, Finset.card_empty]
-          exact Nat.zero_le _
-      · have hempty :
-            (A₁.filter fun f => runFullOpt H (A.forge s) Q k1 f ρ = some V') = ∅ := by
-          apply Finset.filter_false_of_mem
-          intro f hf hrunV
-          obtain ⟨V'', hrun'', -, hpair'', hmem''⟩ :=
-            eReuse_true H A Q k1 f s ρ (Finset.mem_filter.mp hf).2
-          have hVV : V' = V'' := Option.some_inj.mp (hrunV.symm.trans hrun'')
-          rw [← hVV] at hpair'' hmem''
-          exact hgood ⟨hmem'', hpair''⟩
-        rw [hempty, Finset.card_empty]
-        exact Nat.zero_le _
-  calc A₁.card = ∑ V ∈ S₁, (A₁.filter fun f => runFullOpt H (A.forge s) Q k1 f ρ = V).card :=
-        hsplitA
-    _ ≤ ∑ V ∈ S₁,
-          ((B₁.filter fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ ∈ S₁).filter
-            fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ = V).card :=
-        Finset.sum_le_sum hfib
-    _ = (B₁.filter fun g => runFullOpt (dufHashZ H) (A.forge s) Q none g ρ ∈ S₁).card :=
-        hsplitB.symm
-    _ ≤ B₁.card := Finset.card_filter_le _ _
-
-/-- Mapping a constant function gives a point mass. -/
-private theorem duf_map_const {α β : Type*} (p : PMF α) (b : β) :
-    p.map (fun _ => b) = PMF.pure b := by
-  have heq : (fun _ : α => b) = Function.const α b := rfl
-  rw [heq, PMF.map_const]
-
-/-- For an injective tape `ρ`, reading a uniform function at the tape entries gives a uniform tape
-of values. -/
-private theorem duf_map_uniform_comp {R T : Type*} [Fintype R] [DecidableEq R] [Fintype T]
-    [Nonempty T] {Q : ℕ} (ρ : Fin Q → R) (hinj : Function.Injective ρ) :
-    (uniformOfFintype (R → T)).map (fun g i => g (ρ i)) = uniformOfFintype (Fin Q → T) := by
-  classical
-  let e : (R → T) ≃ (Fin Q → T) × ({r // r ∉ Set.range ρ} → T) :=
-    (Equiv.piEquivPiSubtypeProd (fun r => r ∈ Set.range ρ) fun _ => T).trans
-      (Equiv.prodCongr ((Equiv.ofInjective ρ hinj).symm.arrowCongr (Equiv.refl T))
-        (Equiv.refl _))
-  have he : (fun g : R → T => fun i => g (ρ i)) = Prod.fst ∘ e := by
-    funext g i
-    rfl
-  rw [he, ← PMF.map_comp, Cslib.Probability.PMF.uniformOfFintype_map_equiv,
-    ← Cslib.Probability.PMF.uniformOfFintype_prod, PMF.map_bind]
-  simp only [PMF.map_comp, Function.comp_def]
-  have hc : ∀ a : Fin Q → T,
-      (uniformOfFintype ({r // r ∉ Set.range ρ} → T)).map (fun _ => a) = PMF.pure a :=
-    fun a => duf_map_const _ a
-  simp only [hc, PMF.bind_pure]
+  let := Classical.decEq (Option ((M × (R × T)) × List (M × (R × T))))
+  rw [Finset.card_eq_sum_card_image fun f => runFullOpt H (A.forge s) Q k1 f ρ]
+  refine (Finset.sum_le_sum fun V hV => ?_).trans
+    ((Finset.sum_card_fiberwise_eq_card_filter _ _ fun g =>
+      runFullOpt (dufHashZ H) (A.forge s) Q none g ρ).trans_le (Finset.card_filter_le _ _))
+  obtain ⟨f₀, hf₀, rfl⟩ := Finset.mem_image.mp hV
+  have hwin := (Finset.mem_filter.mp hf₀).2
+  obtain ⟨V, hrun, -, hfresh, hreuse⟩ := eReuse_true H A Q k1 f₀ s ρ hwin
+  have hnodup := nodup_logRands H k1 f₀ (A.forge s) [] Q ρ V hrun hinj (by simp [logRands])
+    (by simp [logRands])
+  obtain ⟨xj, hxj, hr⟩ := List.mem_map.mp hreuse
+  have hd := (eReuse_iff_hdiff H A Q s ρ hinj V hreuse hfresh xj hxj hr k1 f₀ hrun).mp hwin
+  have hm : xj.1 ≠ V.1.1 := by
+    intro hm
+    rw [hm, sub_self] at hd
+    have hpair : xj = V.1 := Prod.ext hm (Prod.ext hr (sub_eq_zero.mp hd.symm).symm)
+    exact hfresh (hpair ▸ hxj)
+  have hiff := runFullOpt_eq_some_iff_matches (dufHashZ H) A Q s ρ V (some k1) f₀ hrun
+  rw [hrun]
+  calc _ ≤ (Finset.univ.filter (matchesLog (dufHashZ H) (some k1) V)).card :=
+        Finset.card_le_card fun f hf => Finset.mem_filter.mpr
+          ⟨Finset.mem_univ f, (hiff (some k1) f).mp (Finset.mem_filter.mp hf).2⟩
+    _ = (Finset.univ.filter (matchesLog (dufHashZ H) none V)).card :=
+        fiber_card_eq (dufHashZ H) V hnodup (some k1) none
+    _ ≤ _ := Finset.card_le_card fun g hg => by
+        have hrun' := (hiff none g).mpr (Finset.mem_filter.mp hg).2
+        simp [hrun', duf_dufWin_some H d k1 V hnodup xj hxj hr hm hd]
 
 /-- One branch of the reused-randomizer event is bounded by `B_H` on the same coins and
 randomizers, with independent uniform tag values and an independent uniform hash key. -/
@@ -347,15 +236,13 @@ private theorem duf_branch_le {KH M R T S : Type*} [Fintype KH] [Nonempty KH] [F
       _ = winProb ((uniformOfFintype (Fin Q → T)).map fun σ =>
             dufWin H d k1 (OracleComp.runTape (fun _ p => p) none (fun a _ _ => some a)
               (OracleComp.withLog [] (A.forge s)) Q (fun i => (ρ i, σ i)))) := by
-          rw [← duf_map_uniform_comp (T := T) ρ hinj, PMF.map_comp]
+          rw [← uniformOfFintype_map_restrict ⟨ρ, hinj⟩, PMF.map_comp]
           congr 2
           funext g
-          simp only [Function.comp_apply]
-          rw [duf_run_tape_eq]
-  · have hfalse : ∀ (k1 : KH) (f : R → T), eReuse H A Q (k1, f, s, ρ) = false := by
-      intro k1 f
-      simp [eReuse, badEv, hinj]
-    simp only [hfalse, duf_map_const, PMF.bind_const, winProb_pure, Bool.false_eq_true,
+          exact congrArg _ (duf_run_tape_eq H (A.forge s) Q ρ g).symm
+  · have hfalse (k1 : KH) : (fun f : R → T => eReuse H A Q (k1, f, s, ρ)) =
+        Function.const _ false := funext fun f => by simp [eReuse, badEv, hinj]
+    simp only [hfalse, PMF.map_const, PMF.bind_const, winProb_pure, Bool.false_eq_true,
       ite_false]
     exact winProb_nonneg _
 

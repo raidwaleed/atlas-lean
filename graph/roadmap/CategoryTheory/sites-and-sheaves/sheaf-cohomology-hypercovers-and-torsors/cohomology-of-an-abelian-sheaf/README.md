@@ -12,4 +12,4 @@ In degree zero, a map out of the integers is specified by the image of one. High
 
 ## In Mathlib
 
-- [The exact sequence for a short exact sequence of coefficient sheaves — `CategoryTheory.Sheaf.H.longSequence_exact`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/SheafCohomology/ExactSequences.lean#L79 "CategoryTheory.Sheaf.H.longSequence_exact")
+- [The exact sequence for a short exact sequence of coefficient sheaves — `CategoryTheory.Sheaf.H.longSequence_exact`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/SheafCohomology/ExactSequences.lean#L82 "CategoryTheory.Sheaf.H.longSequence_exact")

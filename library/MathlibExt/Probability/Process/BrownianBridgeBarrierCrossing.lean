@@ -82,34 +82,15 @@ private noncomputable def ratPt (T : ℝ≥0) (q : ℚ) : Set.Icc (0 : ℝ≥0) 
   Set.projIcc 0 T (zero_le : (0 : ℝ≥0) ≤ T) (Real.toNNReal q)
 
 private theorem denseRange_ratPt (T : ℝ≥0) : DenseRange (ratPt T) := by
-  have hsurj : Function.Surjective
-      (fun r : ℝ ↦ Set.projIcc (0 : ℝ≥0) T (zero_le : (0 : ℝ≥0) ≤ T) (Real.toNNReal r)) := by
-    intro s
-    refine ⟨((s : ℝ≥0) : ℝ), ?_⟩
-    simp only [Real.toNNReal_coe]
-    exact Set.projIcc_val (zero_le : (0 : ℝ≥0) ≤ T) s
+  have hsurj : Function.Surjective (projIcc 0 T (zero_le : (0 : ℝ≥0) ≤ T) ∘ Real.toNNReal) :=
+    (projIcc_surjective _).comp fun s ↦ ⟨s, Real.toNNReal_coe⟩
   exact hsurj.denseRange.comp Rat.denseRange_cast
-    ((continuous_projIcc).comp continuous_real_toNNReal)
+    (continuous_projIcc.comp continuous_real_toNNReal)
 
 -- The supremum over `[0, T]` of a continuous function is its supremum over the rational points.
 private theorem ciSup_eq_ciSup_ratPt {T : ℝ≥0} {g : Set.Icc (0 : ℝ≥0) T → ℝ}
-    (hg : Continuous g) : ⨆ s, g s = ⨆ q : ℚ, g (ratPt T q) := by
-  have hbdd : BddAbove (range g) := (isCompact_range hg).bddAbove
-  have hbdd' : BddAbove (range fun q ↦ g (ratPt T q)) :=
-    hbdd.mono (range_comp_subset_range _ _)
-  have : Nonempty (Set.Icc (0 : ℝ≥0) T) := ⟨⟨0, le_rfl, zero_le⟩⟩
-  apply le_antisymm
-  · refine ciSup_le fun s ↦ ?_
-    have hclosed : IsClosed {s | g s ≤ ⨆ q : ℚ, g (ratPt T q)} :=
-      isClosed_le hg continuous_const
-    have hsub : range (ratPt T) ⊆ {s | g s ≤ ⨆ q : ℚ, g (ratPt T q)} := by
-      rintro _ ⟨q, rfl⟩
-      exact le_ciSup hbdd' q
-    have hs : s ∈ closure (range (ratPt T)) := by
-      rw [(denseRange_ratPt T).closure_range]
-      exact mem_univ s
-    exact hclosed.closure_subset_iff.mpr hsub hs
-  · exact ciSup_le fun q ↦ le_ciSup hbdd _
+    (hg : Continuous g) : ⨆ s, g s = ⨆ q : ℚ, g (ratPt T q) :=
+  (Dense.ciSup' (denseRange_ratPt T) hg).symm.trans (iSup_range' g (ratPt T))
 
 -- The running maximum on `[0, T]` of the bridge from `0` to `u` built from `W`.
 private noncomputable def bridgeSup (W : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) (u : ℝ) (ω : Ω) : ℝ :=
@@ -120,10 +101,6 @@ omit [MeasurableSpace Ω] in
 private theorem continuous_bridge (hcont : ∀ ω, Continuous fun t ↦ W t ω) (T : ℝ≥0) (u : ℝ)
     (ω : Ω) : Continuous fun s : Set.Icc (0 : ℝ≥0) T ↦
       W s ω - ((s : ℝ≥0) : ℝ) / T * W T ω + ((s : ℝ≥0) : ℝ) / T * u := by
-  have h1 : Continuous fun s : Set.Icc (0 : ℝ≥0) T ↦ W s ω :=
-    (hcont ω).comp continuous_subtype_val
-  have h2 : Continuous fun s : Set.Icc (0 : ℝ≥0) T ↦ ((s : ℝ≥0) : ℝ) :=
-    NNReal.continuous_coe.comp continuous_subtype_val
   fun_prop
 
 -- For a Brownian motion and `T > 0`, the bridge part of `W` on the rational points of `[0, T]`
@@ -242,16 +219,9 @@ private theorem gaussianPDFReal_two_mul (a u : ℝ) {T : ℝ≥0} (hT : T ≠ 0)
 -- The Gaussian upper tail at `2a - c` is the lower tail at `c` of the Gaussian centred at `2a`.
 private theorem gaussianReal_Ici_eq (a c : ℝ) (T : ℝ≥0) :
     gaussianReal 0 T (Ici (2 * a - c)) = gaussianReal (2 * a) T (Iic c) := by
-  have h : (gaussianReal 0 T).map (fun x ↦ 2 * a + -x) = gaussianReal (2 * a) T := by
-    have hcomp : (fun x : ℝ ↦ 2 * a + -x) = (2 * a + ·) ∘ (fun x ↦ -x) := rfl
-    rw [hcomp, ← Measure.map_map (measurable_const_add (2 * a)) measurable_neg,
-      gaussianReal_map_neg, gaussianReal_map_const_add, neg_zero, zero_add]
-  rw [← h, Measure.map_apply (by fun_prop : Measurable fun x : ℝ ↦ 2 * a + -x)
-    measurableSet_Iic]
-  congr 1
-  ext x
-  simp only [mem_Ici, mem_preimage, mem_Iic]
-  constructor <;> intro hx <;> linarith
+  have h := gaussianReal_map_const_sub (μ := 0) (v := T) (2 * a)
+  rw [sub_zero] at h
+  rw [← h, Measure.map_apply (by fun_prop) measurableSet_Iic, preimage_const_sub_Iic]
 
 -- For a Brownian motion with continuous paths, `T > 0` and `a ≥ 0`, for almost every `u ≤ a` the
 -- bridge from `0` to `u` reaches `a` with probability `exp (-2a(a - u)/T)`.
@@ -305,47 +275,23 @@ private theorem bridge_crossing_core (hW : IsBrownianReal W P)
     (hcont : ∀ ω, Continuous fun t ↦ W t ω) {T : ℝ≥0} (hT : 0 < T) {a u : ℝ} (ha : 0 ≤ a)
     (hu : u < a) :
     P {ω | a ≤ bridgeSup W T u ω} = ENNReal.ofReal (Real.exp (-(2 * a * (a - u)) / T)) := by
-  set G : ℝ → ℝ≥0∞ := fun u ↦ P {ω | a ≤ bridgeSup W T u ω} with hGdef
-  set F : ℝ → ℝ≥0∞ := fun u ↦ ENNReal.ofReal (Real.exp (-(2 * a * (a - u)) / T)) with hFdef
+  set G : ℝ → ℝ≥0∞ := fun u ↦ P {ω | a ≤ bridgeSup W T u ω}
+  set F : ℝ → ℝ≥0∞ := fun u ↦ ENNReal.ofReal (Real.exp (-(2 * a * (a - u)) / T))
   have hF : Continuous F := ENNReal.continuous_ofReal.comp (by fun_prop)
   have hGmono : Monotone G := fun u u' huu' ↦
     measure_mono fun ω (hω : a ≤ bridgeSup W T u ω) ↦ hω.trans (bridgeSup_mono hcont T huu' ω)
   have hae := ae_bridge_crossing hW hcont hT ha
   rw [ae_restrict_iff' measurableSet_Iic] at hae
-  have hgood (l r : ℝ) (hlr : l < r) (hra : r ≤ a) : ∃ v ∈ Ioo l r, G v = F v := by
-    by_contra hne
-    push Not at hne
-    have hnull : volume (Ioo l r) = 0 := by
-      refine measure_mono_null (fun v hv ↦ ?_) (ae_iff.mp hae)
-      exact fun h ↦ hne v hv (h (le_of_lt (lt_of_lt_of_le hv.2 hra)))
-    rw [Real.volume_Ioo, ENNReal.ofReal_eq_zero] at hnull
-    linarith
-  change G u = F u
-  apply le_antisymm
-  · by_contra hlt
-    push Not at hlt
-    obtain ⟨δ, hδ, hball⟩ :=
-      Metric.mem_nhds_iff.mp ((isOpen_lt hF continuous_const).mem_nhds hlt)
-    obtain ⟨v, hv, hGv⟩ := hgood u (min (u + δ) a) (lt_min (by linarith) hu) (min_le_right _ _)
-    have hvball : v ∈ Metric.ball u δ := by
-      rw [Real.ball_eq_Ioo]
-      exact ⟨by linarith [hv.1], lt_of_lt_of_le hv.2 (min_le_left _ _)⟩
-    have h1 : F v < G u := hball hvball
-    have h2 : G u ≤ G v := hGmono hv.1.le
-    rw [hGv] at h2
-    exact (not_lt.mpr h2) h1
-  · by_contra hlt
-    push Not at hlt
-    obtain ⟨δ, hδ, hball⟩ :=
-      Metric.mem_nhds_iff.mp ((isOpen_lt continuous_const hF).mem_nhds hlt)
-    obtain ⟨v, hv, hGv⟩ := hgood (u - δ) u (by linarith) hu.le
-    have hvball : v ∈ Metric.ball u δ := by
-      rw [Real.ball_eq_Ioo]
-      exact ⟨hv.1, by linarith [hv.2]⟩
-    have h1 : G u < F v := hball hvball
-    have h2 : G v ≤ G u := hGmono hv.2.le
-    rw [hGv] at h2
-    exact (not_lt.mpr h2) h1
+  have hD {U : Set ℝ} (hU : IsOpen U) : closure U ⊆ closure (U ∩ {v | v ∈ Iic a → G v = F v}) :=
+    closure_minimal ((Measure.dense_of_ae hae).open_subset_closure_inter hU) isClosed_closure
+  have h1 : Ioo u a ∩ {v | v ∈ Iic a → G v = F v} ⊆ {v | G u ≤ F v} := fun v hv ↦
+    (hGmono hv.1.1.le).trans_eq (hv.2 hv.1.2.le)
+  have h2 : Iio u ∩ {v | v ∈ Iic a → G v = F v} ⊆ {v | F v ≤ G u} := fun v hv ↦
+    (hv.2 (lt_trans hv.1 hu).le).ge.trans (hGmono (le_of_lt hv.1))
+  have hu1 : u ∈ closure (Ioo u a) := by simp [closure_Ioo hu.ne, hu.le]
+  have hu2 : u ∈ closure (Iio u) := by simp
+  exact le_antisymm (closure_minimal h1 (isClosed_le continuous_const hF) (hD isOpen_Ioo hu1))
+    (closure_minimal h2 (isClosed_le hF continuous_const) (hD isOpen_Iio hu2))
 
 -- For a Brownian motion with continuous paths, the bridge suprema are almost everywhere
 -- measurable.
@@ -421,47 +367,22 @@ private theorem bridge_crossing_strict (hW : IsBrownianReal W P)
     P {ω | b < ⨆ t : Set.Icc (0 : ℝ≥0) T, (x + ((t : ℝ≥0) : ℝ) / T * (y - x) + σ * W t ω -
         ((t : ℝ≥0) : ℝ) / T * (σ * W T ω))} =
       ENNReal.ofReal (Real.exp (-(2 * (b - x) * (b - y)) / (σ ^ 2 * T))) := by
-  set M : Ω → ℝ := fun ω ↦ ⨆ t : Set.Icc (0 : ℝ≥0) T, (x + ((t : ℝ≥0) : ℝ) / T * (y - x) +
-    σ * W t ω - ((t : ℝ≥0) : ℝ) / T * (σ * W T ω)) with hMdef
-  set f : ℝ → ℝ≥0∞ := fun b' ↦ ENNReal.ofReal (Real.exp (-(2 * (b' - x) * (b' - y)) /
-    (σ ^ 2 * T))) with hfdef
-  have hunion : {ω | b < M ω} = ⋃ n : ℕ, {ω | b + 1 / ((n : ℝ) + 1) ≤ M ω} := by
-    ext ω
-    simp only [mem_ofPred_eq, mem_iUnion]
-    constructor
-    · intro h
-      obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.mpr h)
-      exact ⟨n, by linarith⟩
-    · rintro ⟨n, hn⟩
-      have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := Nat.one_div_pos_of_nat
-      linarith
-  have hmono : Monotone fun n : ℕ ↦ {ω | b + 1 / ((n : ℝ) + 1) ≤ M ω} := by
-    intro m n hmn ω hω
-    simp only [mem_ofPred_eq] at hω ⊢
-    have : 1 / ((n : ℝ) + 1) ≤ 1 / ((m : ℝ) + 1) := Nat.one_div_le_one_div hmn
-    linarith
-  have hlim := tendsto_measure_iUnion_atTop (μ := P) hmono
-  rw [← hunion] at hlim
-  have hterm (n : ℕ) : P {ω | b + 1 / ((n : ℝ) + 1) ≤ M ω} = f (b + 1 / ((n : ℝ) + 1)) := by
-    have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := Nat.one_div_pos_of_nat
-    exact bridge_crossing_scaled hW hcont hT hσ (by linarith) (by linarith)
-  have hf : Continuous f := ENNReal.continuous_ofReal.comp (by fun_prop)
-  have hseq : Tendsto (fun n : ℕ ↦ b + 1 / ((n : ℝ) + 1)) atTop (𝓝 b) := by
-    simpa using tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  refine tendsto_nhds_unique hlim ?_
-  have : (fun n : ℕ ↦ P {ω | b + 1 / ((n : ℝ) + 1) ≤ M ω}) =
-      fun n : ℕ ↦ f (b + 1 / ((n : ℝ) + 1)) := funext hterm
-  simpa only [Function.comp_def, this] using (hf.tendsto b).comp hseq
+  refine le_antisymm ?_ ?_
+  · rw [← bridge_crossing_scaled hW hcont hT hσ hx hy]
+    exact measure_mono fun ω (h : b < _) ↦ h.le
+  have hf : Continuous fun b' : ℝ ↦
+      ENNReal.ofReal (Real.exp (-(2 * (b' - x) * (b' - y)) / (σ ^ 2 * T))) :=
+    ENNReal.continuous_ofReal.comp (by fun_prop)
+  refine le_of_tendsto (hf.continuousAt.continuousWithinAt (s := Ioi b)) ?_
+  filter_upwards [self_mem_nhdsWithin] with b' (hb : b < b')
+  rw [← bridge_crossing_scaled hW hcont hT hσ (hx.trans hb) (hy.trans hb)]
+  exact measure_mono fun ω h ↦ hb.trans_le h
 
 -- For continuous paths, the bridge from `x` to `y` has continuous paths on `[0, T]`.
 omit [MeasurableSpace Ω] in
 private theorem continuous_bridgeX (hcont : ∀ ω, Continuous fun t ↦ W t ω) (T : ℝ≥0)
     (σ x y : ℝ) (ω : Ω) : Continuous fun t : Set.Icc (0 : ℝ≥0) T ↦
       x + ((t : ℝ≥0) : ℝ) / T * (y - x) + σ * W t ω - ((t : ℝ≥0) : ℝ) / T * (σ * W T ω) := by
-  have h1 : Continuous fun s : Set.Icc (0 : ℝ≥0) T ↦ W s ω :=
-    (hcont ω).comp continuous_subtype_val
-  have h2 : Continuous fun s : Set.Icc (0 : ℝ≥0) T ↦ ((s : ℝ≥0) : ℝ) :=
-    NNReal.continuous_coe.comp continuous_subtype_val
   fun_prop
 
 /-- **Barrier crossing probability of a Brownian bridge.** Let $W$ be a standard real Brownian
@@ -551,74 +472,42 @@ theorem IsBrownianReal.bridge_barrier_crossing (hW : IsBrownianReal W P)
   refine ⟨fun T hT x y b hx hy ↦ ?_, fun T hT σ hσ x y b hx hy ↦ ?_,
     fun T hT x y b hxy ↦ ?_, fun T x y b hxy ↦ ?_, fun x y b hx hy ↦ ?_,
     fun T hT x y a hx hy ↦ ?_⟩
-  · have he : 0 ≤ Real.exp (-(2 * (b - x) * (b - y)) / T) := (Real.exp_pos _).le
-    refine ⟨hunit T hT x y b hx hy, ?_, ?_, ?_, ?_⟩
+  · have h := hunit T hT x y b hx hy
+    refine ⟨h, ?_, ?_, h ▸ Real.exp_pos _, h ▸ hexp_lt T hT x y b hx hy⟩
     · rw [measureReal_def, bridge_crossing_strict hW hcont hT one_pos hx hy, one_pow, one_mul,
-        ENNReal.toReal_ofReal he]
-    · have hcompl : {ω | maxX T 1 x y ω < b} = {ω | b ≤ maxX T 1 x y ω}ᶜ := by
-        ext ω
-        simp only [mem_ofPred_eq, mem_compl_iff, not_le]
-      rw [hcompl, measureReal_def, prob_compl_eq_one_sub₀ (hnm T hT 1 one_pos x y b),
-        hbase T hT 1 one_pos x y b hx hy, one_pow, one_mul,
-        ENNReal.toReal_sub_of_le (ENNReal.ofReal_le_one.mpr (hexp_lt T hT x y b hx hy).le)
-          ENNReal.one_ne_top, ENNReal.toReal_one, ENNReal.toReal_ofReal he]
-    · rw [hunit T hT x y b hx hy]
-      exact Real.exp_pos _
-    · rw [hunit T hT x y b hx hy]
-      exact hexp_lt T hT x y b hx hy
+        ENNReal.toReal_ofReal (Real.exp_pos _).le]
+    · rw [← h, ← probReal_compl_eq_one_sub₀ (hnm T hT 1 one_pos x y b)]
+      congr 1 with ω
+      exact (not_le (a := b) (b := maxX T 1 x y ω)).symm
   · rw [measureReal_def, hbase T hT σ hσ x y b hx hy, ENNReal.toReal_ofReal (Real.exp_pos _).le]
   · have hT0 : ((T : ℝ≥0) : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
-    rcases hxy with hbx | hby
-    · have hae : ∀ᵐ ω ∂P, b ≤ maxX T 1 x y ω := by
-        filter_upwards [hW.eval_zero_ae_eq_zero] with ω hω
-        refine le_trans ?_ (le_ciSup (hbdd T 1 x y ω) ⟨0, le_rfl, zero_le⟩)
-        simp only [X, NNReal.coe_zero, zero_div, zero_mul, add_zero, one_mul, hω, sub_zero]
-        exact hbx
-      have h1 : P {ω | b ≤ maxX T 1 x y ω} = 1 := by
-        rw [← prob_compl_eq_zero_iff₀ (hnm T hT 1 one_pos x y b)]
-        exact ae_iff.mp hae
-      rw [measureReal_def, h1, ENNReal.toReal_one]
-    · have hall (ω : Ω) : b ≤ maxX T 1 x y ω := by
-        refine le_trans ?_ (le_ciSup (hbdd T 1 x y ω) ⟨T, zero_le, le_rfl⟩)
-        simp only [X, div_self hT0, one_mul]
-        linarith
-      have huniv : {ω | b ≤ maxX T 1 x y ω} = univ := eq_univ_of_forall hall
-      rw [huniv, probReal_univ]
+    refine (measureReal_congr (eventuallyEqSet_univ.2 ?_)).trans probReal_univ
+    filter_upwards [hW.eval_zero_ae_eq_zero] with ω hω
+    rcases hxy with h | h
+    · refine h.trans (le_trans ?_ (le_ciSup (hbdd T 1 x y ω) ⟨0, le_rfl, zero_le⟩))
+      simp [X, hω]
+    · refine h.trans (le_trans ?_ (le_ciSup (hbdd T 1 x y ω) ⟨T, zero_le, le_rfl⟩))
+      simp [X, div_self hT0]
   · rcases hxy with rfl | rfl <;> simp
   · have hc : 0 < 2 * (b - x) * (b - y) := by
       have := sub_pos.mpr hx
       have := sub_pos.mpr hy
       positivity
     constructor
-    · have hlim : Tendsto (fun T : ℝ≥0 ↦ Real.exp (-(2 * (b - x) * (b - y)) / T)) atTop
-          (𝓝 1) := by
-        have h0 : Tendsto (fun T : ℝ≥0 ↦ -(2 * (b - x) * (b - y)) / (T : ℝ)) atTop (𝓝 0) :=
-          tendsto_const_nhds.div_atTop (NNReal.tendsto_coe_atTop.mpr tendsto_id)
-        have h1 := (Real.continuous_exp.tendsto 0).comp h0
-        rw [Real.exp_zero] at h1
-        exact h1
+    · have hlim := ((tendsto_const_nhds (x := -(2 * (b - x) * (b - y)))).div_atTop
+        (NNReal.tendsto_coe_atTop.2 tendsto_id)).rexp
+      rw [Real.exp_zero] at hlim
       refine hlim.congr' ?_
       filter_upwards [eventually_gt_atTop 0] with T hT
       exact (hunit T hT x y b hx hy).symm
-    · have hlim : Tendsto (fun T : ℝ≥0 ↦ Real.exp (-(2 * (b - x) * (b - y)) / T)) (𝓝[>] 0)
-          (𝓝 0) := by
-        have hcoe : Tendsto (fun T : ℝ≥0 ↦ (T : ℝ)) (𝓝[>] 0) (𝓝[>] 0) := by
-          refine tendsto_nhdsWithin_iff.mpr ⟨?_, ?_⟩
-          · have := (NNReal.continuous_coe.tendsto 0).mono_left
-              (nhdsWithin_le_nhds (s := Ioi (0 : ℝ≥0)))
-            simpa using this
-          · filter_upwards [self_mem_nhdsWithin] with T hT
-            exact NNReal.coe_pos.mpr hT
-        have hinv : Tendsto (fun T : ℝ≥0 ↦ 2 * (b - x) * (b - y) * (T : ℝ)⁻¹) (𝓝[>] 0)
-            atTop := (tendsto_inv_nhdsGT_zero.comp hcoe).const_mul_atTop hc
-        have := Real.tendsto_exp_neg_atTop_nhds_zero.comp hinv
-        refine this.congr fun T ↦ ?_
-        simp only [Function.comp_apply]
-        congr 1
-        ring
+    · have hcoe : Tendsto (fun T : ℝ≥0 ↦ (T : ℝ)) (𝓝[>] 0) (𝓝[>] 0) :=
+        NNReal.continuous_coe.continuousWithinAt.tendsto_nhdsWithin fun T hT ↦ NNReal.coe_pos.2 hT
+      have hlim := Real.tendsto_exp_neg_atTop_nhds_zero.comp
+        ((tendsto_inv_nhdsGT_zero.comp hcoe).const_mul_atTop hc)
       refine hlim.congr' ?_
       filter_upwards [self_mem_nhdsWithin] with T (hT : 0 < T)
-      exact (hunit T hT x y b hx hy).symm
+      rw [hunit T hT x y b hx hy, neg_div]
+      rfl
   · have hT0 : ((T : ℝ≥0) : ℝ) ≠ 0 := by exact_mod_cast hT.ne'
     have hneg (ω : Ω) : ⨆ t : Set.Icc (0 : ℝ≥0) T, ((-x) + ((t : ℝ≥0) : ℝ) / T * ((-y) - (-x)) +
         1 * (-W t ω) - ((t : ℝ≥0) : ℝ) / T * (1 * (-W T ω))) = -minX T 1 x y ω := by

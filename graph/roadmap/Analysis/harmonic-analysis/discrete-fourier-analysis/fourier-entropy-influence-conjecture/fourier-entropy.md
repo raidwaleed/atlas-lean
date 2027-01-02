@@ -10,6 +10,12 @@ $$H[\hat f^2] = \sum_{S \subseteq \{0, \dots, n-1\}} \hat f(S)^2 \log_2 \frac{1}
 
 where a term with $\hat f(S) = 0$ contributes $0$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Parseval's identity on the Boolean cube](../influences-and-the-noise-operator-on-the-boolean/expect-sq-eq-sum-bool-fourier-coeff-sq.md), for $\sum_S \hat f(S)^2 = \mathbb{E}_x f(x)^2 = 1$, which makes the weights a probability mass function
+
 ## Sources
 
 - R. O'Donnell, J. Wright and Y. Zhou, "The Fourier Entropy–Influence Conjecture for certain

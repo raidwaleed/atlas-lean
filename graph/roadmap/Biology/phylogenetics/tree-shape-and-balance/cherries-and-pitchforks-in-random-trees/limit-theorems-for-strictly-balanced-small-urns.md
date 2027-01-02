@@ -16,7 +16,7 @@ for a fixed real $d\times d$ replacement matrix $R$ (entries may be negative). A
 
 $$\Sigma = \sum_{i,j=2}^d \frac{s\,\lambda_i\lambda_j}{s - \lambda_i - \lambda_j}\,\big(u_i^\top \operatorname{diag}(v_1)\,u_j\big)\, v_i^\top v_j .$$
 
-## Expansion
+## Proof sketch
 
 Work with $Y_n = C_nU$, whose coordinates evolve along the eigen-directions, and the martingale differences $\xi_n = Y_n - E[Y_n\mid\mathcal F_{n-1}]$. Since $E[\chi_n\mid\mathcal F_{n-1}] = C_{n-1}/t_{n-1}$ and $t_\ell = t_0 + \ell s$, coordinate $j$ satisfies $Y_{n,j} = b_{n,0}(j)Y_{0,j} + \sum_k b_{n,k}(j)\,\xi_{k,j}$ with $b_{n,k}(j) = \prod_{\ell=k}^{n-1}(1 + \lambda_j/t_\ell)$, which grows like $(n/k)^{\lambda_j/s}$. For $j \ge 2$ the smallness condition $\lambda_j < s/2$ makes these coordinates $o(n)$ almost surely and of order $\sqrt n$; the first coordinate is deterministic, $Y_{n,1} = t_n$, giving the strong law. A martingale central limit theorem with a conditional Lindeberg condition, applied to the weighted sums of $\xi_k$, gives the normal limit; the covariance comes from $E[\chi_n^\top\chi_n\mid\mathcal F_{n-1}] = \operatorname{diag}(C_{n-1}/t_{n-1}) \to \operatorname{diag}(v_1)$. The proofs adapt the martingale approach of Bai and Hu to replacement matrices with negative entries, and the covariance agrees with Janson's branching-process result.
 

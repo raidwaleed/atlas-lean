@@ -3,7 +3,7 @@
 ## Modal
 
 - [Theorems of K with extra axioms](derivable.md)
-- [Local consequence in K with extra axioms](deduces.md)
+- [Deducibility from hypotheses in K with extra axioms](deduces.md)
 
 ## Axioms
 
@@ -52,6 +52,7 @@
 - [Consistency of S4](not-derivable-bot-s4.md)
 - [Consistency of T](not-derivable-bot-t.md)
 - [Consistency of K](not-derivable-bot-k.md)
+- [Makinson's theorem on the two maximal consistent normal modal logics](makinson-theorem.md)
 - [Deontic logic](deontic-logic/README.md)
 
 ## Grzegorczyk's axiom

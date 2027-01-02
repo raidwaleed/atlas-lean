@@ -524,29 +524,27 @@ private theorem exists_pow_eq_of_line_four_mul {m : ℕ} (hm : 0 < m) {c x y z a
     · exact absurd h3 hdz
   have h0 := h 0
   simp only [zero_mul, add_zero] at h0
+  -- When one direction vanishes, the constant coordinate supplies the power.
+  have constant_coord {u v r : ℤ} (hdir : r ≠ 0 ∨ b ≠ 0) (hr : r ^ d = b ^ d)
+      (hv' : r ^ (d - 1) * v = b ^ (d - 1) * y) (hu : u ^ d + v ^ d - y ^ d = c) :
+      ∃ n : ℕ, (n : ℤ) ^ d = c := by
+    have hr0 : r ≠ 0 := by
+      rintro rfl
+      have hb : b = 0 := (pow_eq_zero_iff hd0).mp (hr.symm.trans (zero_pow hd0))
+      simp [hb] at hdir
+    rw [pow_eq_of_line_case hev hodd hr0 (abs_eq_of_pow_eq_four_mul hm hr) hv',
+      add_sub_cancel_right] at hu
+    exact ⟨u.natAbs, by rw [Int.natCast_natAbs, hev.pow_abs, hu]⟩
   rcases eq_zero_of_pow_add_pow_four_mul hm htop with ha | he
   · subst ha
     rw [zero_pow hd0, zero_add] at htop
     rw [zero_pow hd1, zero_mul, zero_add] at hnext
-    have he : e ≠ 0 := by
-      rintro rfl
-      have hb : b = 0 := pow_eq_zero_iff hd0 |>.mp (by rw [← htop, zero_pow hd0])
-      simp [hb] at hv
-    have hzy := pow_eq_of_line_case hev hodd he (abs_eq_of_pow_eq_four_mul hm htop) hnext
-    refine ⟨x.natAbs, ?_⟩
-    rw [Int.natCast_natAbs, Even.pow_abs hev]
-    linarith
+    exact constant_coord (by simpa [or_comm] using hv) htop hnext h0
   · subst he
     rw [zero_pow hd0, add_zero] at htop
     rw [zero_pow hd1, zero_mul, add_zero] at hnext
-    have ha : a ≠ 0 := by
-      rintro rfl
-      have hb : b = 0 := pow_eq_zero_iff hd0 |>.mp (by rw [← htop, zero_pow hd0])
-      simp [hb] at hv
-    have hxy := pow_eq_of_line_case hev hodd ha (abs_eq_of_pow_eq_four_mul hm htop) hnext
-    refine ⟨z.natAbs, ?_⟩
-    rw [Int.natCast_natAbs, Even.pow_abs hev]
-    linarith
+    rw [add_comm] at h0
+    exact constant_coord (by simpa using hv) htop hnext h0
 
 /-! ### Irreducibility of `X ^ (2 ^ n) - a` -/
 
@@ -1805,6 +1803,16 @@ private theorem eval_leadingCoeff_eq_zero {A : Type*} [CommRing A] {R : Polynomi
     {x : A} (h : R.map (Polynomial.evalRingHom x) = 0) : R.leadingCoeff.eval x = 0 := by
   simpa [Polynomial.coeff_map] using congrArg (fun f => f.coeff R.natDegree) h
 
+private theorem card_le_of_injOn_roots {α F : Type*} [ringF : CommRing F] [domF : IsDomain F]
+    {s : Finset α} {f : α → F} {p : Polynomial F} (hp : p ≠ 0) (hf : Set.InjOn f (s : Set α))
+    (h : ∀ a ∈ s, p.eval (f a) = 0) : s.card ≤ p.natDegree := by
+  classical
+  rw [← Finset.card_image_of_injOn hf]
+  apply Polynomial.card_le_degree_of_subset_roots
+  intro x hx
+  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hx
+  exact (Polynomial.mem_roots hp).mpr (h a ha)
+
 private theorem card_zeros_le {F : Type*} [CommRing F] [IsDomain F] [Fintype F] [DecidableEq F]
     (R : Polynomial (Polynomial F)) (hR : R ≠ 0) {δx δz : ℕ} (hdz : R.natDegree ≤ δz)
     (hdx : ∀ j, (R.coeff j).natDegree ≤ δx) :
@@ -1829,13 +1837,9 @@ private theorem card_zeros_le {F : Type*} [CommRing F] [IsDomain F] [Fintype F] 
     · simp only [lc, eval_leadingCoeff_eq_zero hx, ↓reduceIte]
       exact le_add_left (Finset.card_le_univ _)
     · refine le_trans ?_ (Nat.le_add_right _ _)
-      calc _ ≤ (R.map (Polynomial.evalRingHom x)).natDegree := by
-            apply Polynomial.card_le_degree_of_subset_roots
-            intro z hz
-            rw [Finset.mem_val, Finset.mem_filter] at hz
-            exact (Polynomial.mem_roots hx).mpr hz.2
-        _ ≤ R.natDegree := Polynomial.natDegree_map_le
-        _ ≤ δz := hdz
+      refine (card_le_of_injOn_roots hx (Set.injOn_id _) ?_).trans
+        (Polynomial.natDegree_map_le.trans hdz)
+      exact fun _ hz => (Finset.mem_filter.mp hz).2
   calc ∑ x : F, (Finset.univ.filter fun z : F =>
           (R.map (Polynomial.evalRingHom x)).eval z = 0).card
       ≤ ∑ x : F, (δz + (if lc.eval x = 0 then Fintype.card F else 0)) :=
@@ -1846,12 +1850,8 @@ private theorem card_zeros_le {F : Type*} [CommRing F] [IsDomain F] [Fintype F] 
           ← Finset.sum_filter, Finset.sum_const, smul_eq_mul]
     _ ≤ Fintype.card F * δz + δx * Fintype.card F := by
         gcongr
-        calc _ ≤ lc.natDegree := by
-              apply Polynomial.card_le_degree_of_subset_roots
-              intro x hx
-              rw [Finset.mem_val, Finset.mem_filter] at hx
-              exact (Polynomial.mem_roots hlc).mpr hx.2
-          _ ≤ δx := hdx _
+        refine (card_le_of_injOn_roots hlc (Set.injOn_id _) ?_).trans (hdx _)
+        exact fun _ hx => (Finset.mem_filter.mp hx).2
     _ = Fintype.card F * (δx + δz) := by ring
 
 /-! ### The order of vanishing in the `z`-direction -/
@@ -1963,6 +1963,13 @@ private theorem natDegree_eval_toQ_le (R : Polynomial (Polynomial ℤ)) {δx δz
   have h2 : (ρ ^ j).natDegree ≤ j := Polynomial.natDegree_pow_le.trans (by nlinarith)
   omega
 
+private theorem fst_eq_of_vertical {P₁ P₂ P : ℤ × ℤ} (hne : P₁ ≠ P₂) (hx : P₁.1 = P₂.1)
+    (h : (P₂.1 - P₁.1) * (P.2 - P₁.2) - (P.1 - P₁.1) * (P₂.2 - P₁.2) = 0) :
+    P.1 = P₁.1 := by
+  rw [sub_eq_zero.mpr hx.symm, zero_mul, zero_sub, neg_eq_zero] at h
+  exact sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right fun hy =>
+    hne (Prod.ext hx (sub_eq_zero.mp hy).symm))
+
 /- **Points on a line.** Let `P₁ ≠ P₂` be integer points with `P₁` generic for `R`. Then at most
 `δx + δz` zeros of `R` lie on the line through `P₁` and `P₂`. -/
 private theorem card_collinear_le {R : Polynomial (Polynomial ℤ)} {δx δz : ℕ}
@@ -1974,27 +1981,16 @@ private theorem card_collinear_le {R : Polynomial (Polynomial ℤ)} {δx δz : �
     𝒮.card ≤ δx + δz := by
   classical
   by_cases hx : P₁.1 = P₂.1
-  · have hz : P₂.2 - P₁.2 ≠ 0 := fun h => hne (Prod.ext hx (by linarith))
-    have hcol : ∀ P ∈ 𝒮, P.1 = P₁.1 := by
-      intro P hP
-      have h := (h𝒮 P hP).2
-      rw [hx, sub_self, zero_mul, zero_sub, neg_eq_zero] at h
-      rcases mul_eq_zero.mp h with h1 | h1
-      · linarith
-      · exact absurd h1 hz
+  · have hcol : ∀ P ∈ 𝒮, P.1 = P₁.1 := fun P hP =>
+      fst_eq_of_vertical hne hx (h𝒮 P hP).2
     have hinj : Set.InjOn Prod.snd (𝒮 : Set (ℤ × ℤ)) := by
       intro P hP Q hQ hPQ
       exact Prod.ext ((hcol P hP).trans (hcol Q hQ).symm) hPQ
-    rw [← Finset.card_image_of_injOn hinj]
-    calc (𝒮.image Prod.snd).card ≤ (R.map (Polynomial.evalRingHom P₁.1)).natDegree := by
-          apply Polynomial.card_le_degree_of_subset_roots
-          intro z hz'
-          rw [Finset.mem_val, Finset.mem_image] at hz'
-          obtain ⟨P, hP, rfl⟩ := hz'
-          rw [Polynomial.mem_roots hgen.1, Polynomial.IsRoot.def, ← ev2_apply, ← hcol P hP]
-          exact (h𝒮 P hP).1
-      _ ≤ R.natDegree := Polynomial.natDegree_map_le
-      _ ≤ δx + δz := by omega
+    refine (card_le_of_injOn_roots hgen.1 hinj ?_).trans
+      (Polynomial.natDegree_map_le.trans (by omega))
+    intro P hP
+    rw [← ev2_apply, ← hcol P hP]
+    exact (h𝒮 P hP).1
   · have hx' : ((P₂.1 : ℚ) - P₁.1) ≠ 0 := by
       rw [sub_ne_zero]
       exact_mod_cast Ne.symm hx
@@ -2025,15 +2021,9 @@ private theorem card_collinear_le {R : Polynomial (Polynomial ℤ)} {δx δz : �
       have h1 : P.1 = Q.1 := by exact_mod_cast hPQ
       have h2 : (P.2 : ℚ) = Q.2 := by rw [← hρP P hP, ← hρP Q hQ, hPQ]
       exact Prod.ext h1 (by exact_mod_cast h2)
-    rw [← Finset.card_image_of_injOn hinj]
-    calc (𝒮.image fun P : ℤ × ℤ => (P.1 : ℚ)).card ≤ ((toQ R).eval ρ).natDegree := by
-          apply Polynomial.card_le_degree_of_subset_roots
-          intro x hx''
-          rw [Finset.mem_val, Finset.mem_image] at hx''
-          obtain ⟨P, hP, rfl⟩ := hx''
-          rw [Polynomial.mem_roots hs, Polynomial.IsRoot.def, eval_eval_toQ, hρP P hP,
-            eval_toQ, (h𝒮 P hP).1, Int.cast_zero]
-      _ ≤ δx + δz := natDegree_eval_toQ_le R hdz hdx hρdeg
+    refine (card_le_of_injOn_roots hs hinj ?_).trans (natDegree_eval_toQ_le R hdz hdx hρdeg)
+    intro P hP
+    rw [eval_eval_toQ, hρP P hP, eval_toQ, (h𝒮 P hP).1, Int.cast_zero]
 
 /- If `|a|, |c| ≤ U`, `|b|, |d| ≤ V` and `2 U V < M`, then `|a b - c d| < M`. -/
 private theorem abs_mul_sub_mul_lt {a b c d U V M : ℤ} (ha : |a| ≤ U) (hb : |b| ≤ V)
@@ -2092,6 +2082,26 @@ private theorem card_class_le {R : Polynomial (Polynomial ℤ)} {δx δz : ℕ} 
 
 /-! ### Generic zeros of a plane curve in a box -/
 
+private theorem exists_residue_cover {R : Polynomial (Polynomial ℤ)} {δx δz p : ℕ}
+    (hp : p.Prime) (hdz : R.natDegree ≤ δz) (hdx : ∀ j, (R.coeff j).natDegree ≤ δx)
+    (hR : R.map (Polynomial.mapRingHom (Int.castRingHom (ZMod p))) ≠ 0) :
+    ∃ Z : Finset (ZMod p × ZMod p), Z.card ≤ p * (δx + δz) ∧
+      ∀ x z : ℤ, ev2 x z R = 0 → ((x : ZMod p), (z : ZMod p)) ∈ Z := by
+  have : Fact p.Prime := Fact.mk hp
+  let Rb := R.map (Polynomial.mapRingHom (Int.castRingHom (ZMod p)))
+  have hRbx : ∀ j, (Rb.coeff j).natDegree ≤ δx := fun j => by
+    simp only [Rb, Polynomial.coeff_map, Polynomial.coe_mapRingHom]
+    exact Polynomial.natDegree_map_le.trans (hdx j)
+  refine ⟨Finset.univ.filter fun Q : ZMod p × ZMod p =>
+    (Rb.map (Polynomial.evalRingHom Q.1)).eval Q.2 = 0, ?_, ?_⟩
+  · simpa only [ZMod.card] using
+      card_zeros_le Rb hR (Polynomial.natDegree_map_le.trans hdz) hRbx
+  · intro x z hxz
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+    have h := ev2_map_hom (Int.castRingHom (ZMod p)) R x z
+    rw [hxz, map_zero] at h
+    exact h
+
 /- **Generic zeros, for a fixed prime.** For a prime `p > δz` with `8 B ^ 2 < p ^ 3` not dividing
 `R(Q₀)`, the generic zeros of `R` in the box `[-B, B] ^ 2` number at most
 `δz p (δx + δz) ^ 2` plus the number of those at which `p` divides the first nonvanishing Hasse
@@ -2105,31 +2115,13 @@ private theorem card_generic_le_of_prime {R : Polynomial (Polynomial ℤ)} {δx 
       (𝒢.filter fun P =>
         (p : ℤ) ∣ ev2 P.1 P.2 (Polynomial.hasseDeriv (zOrd R P.1 P.2) R)).card := by
   classical
-  have : Fact p.Prime := Fact.mk hp
-  obtain ⟨Rb, hRbdef⟩ : ∃ Rb : Polynomial (Polynomial (ZMod p)),
-      Rb = R.map (Polynomial.mapRingHom (Int.castRingHom (ZMod p))) := ⟨_, rfl⟩
-  have hev : ∀ x z : ℤ, (Rb.map (Polynomial.evalRingHom (x : ZMod p))).eval (z : ZMod p) =
-      ((ev2 x z R : ℤ) : ZMod p) := by
-    intro x z
-    rw [hRbdef]
-    exact ev2_map_hom (Int.castRingHom (ZMod p)) R x z
-  have hRb : Rb ≠ 0 := by
+  have hRb : R.map (Polynomial.mapRingHom (Int.castRingHom (ZMod p))) ≠ 0 := by
     intro h0
     apply hQ₀
-    have := hev Q₀.1 Q₀.2
+    have := ev2_map_hom (Int.castRingHom (ZMod p)) R Q₀.1 Q₀.2
     rw [h0, Polynomial.map_zero, Polynomial.eval_zero] at this
     exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp this.symm
-  have hRbz : Rb.natDegree ≤ δz := by
-    rw [hRbdef]
-    exact Polynomial.natDegree_map_le.trans hdz
-  have hRbx : ∀ j, (Rb.coeff j).natDegree ≤ δx := fun j => by
-    rw [hRbdef, Polynomial.coeff_map, Polynomial.coe_mapRingHom]
-    exact Polynomial.natDegree_map_le.trans (hdx j)
-  set Z := Finset.univ.filter fun Q : ZMod p × ZMod p =>
-    (Rb.map (Polynomial.evalRingHom Q.1)).eval Q.2 = 0 with hZdef
-  have hZ : Z.card ≤ p * (δx + δz) := by
-    have := card_zeros_le Rb hRb hRbz hRbx
-    rwa [ZMod.card] at this
+  obtain ⟨Z, hZ, hmemZ⟩ := exists_residue_cover hp hdz hdx hRb
   set M : ℤ × ℤ → ℤ := fun P => ev2 P.1 P.2 (Polynomial.hasseDeriv (zOrd R P.1 P.2) R)
     with hMdef
   set Good := 𝒢.filter fun P => ¬ (p : ℤ) ∣ M P
@@ -2140,10 +2132,8 @@ private theorem card_generic_le_of_prime {R : Polynomial (Polynomial ℤ)} {δx 
   have hmaps : ∀ P ∈ Good, f P ∈ t := by
     intro P hP
     obtain ⟨-, -, hR0, hgen⟩ := h𝒢 P (Finset.mem_filter.mp hP).1
-    refine Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨zOrd_pos hgen.1 hR0,
-      (zOrd_le hgen.1).trans hdz⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
-    change (Rb.map (Polynomial.evalRingHom (P.1 : ZMod p))).eval (P.2 : ZMod p) = 0
-    rw [hev, hR0, Int.cast_zero]
+    exact Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr ⟨zOrd_pos hgen.1 hR0,
+      (zOrd_le hgen.1).trans hdz⟩, hmemZ P.1 P.2 hR0⟩
   have hfib : ∀ b ∈ t, (Good.filter fun P => f P = b).card ≤ δx + δz := by
     intro b hb
     by_cases hne : (Good.filter fun P => f P = b).Nonempty
@@ -2287,26 +2277,18 @@ private theorem card_line_collinear_le {m : ℕ} (hm : 0 < m) {c : ℤ}
   classical
   set d := 4 * m with hd
   have hd1 : 1 ≤ d := by omega
-  have hev : Even d := ⟨2 * m, by omega⟩
+  -- Positivity makes the first coordinate injective even on a vertical line.
+  have hinj : Set.InjOn Prod.fst (𝒮 : Set (ℤ × ℤ)) := by
+    intro Q hQ Q' hQ' h
+    obtain ⟨hQe, hQp, -⟩ := h𝒮 Q hQ
+    obtain ⟨hQ'e, hQ'p, -⟩ := h𝒮 Q' hQ'
+    refine Prod.ext h ((pow_left_inj₀ hQp.le hQ'p.le (by omega : d ≠ 0)).mp ?_)
+    rw [hQe, hQ'e, h]
   by_cases ht : Q₂.1 - Q₁.1 = 0
-  · have hy : Q₂.2 - Q₁.2 ≠ 0 := fun h => hne (Prod.ext (by linarith) (by linarith))
-    have hcol : ∀ Q ∈ 𝒮, Q.1 = Q₁.1 := by
-      intro Q hQ
-      have h := (h𝒮 Q hQ).2.2
-      rw [ht, zero_mul, zero_sub, neg_eq_zero] at h
-      rcases mul_eq_zero.mp h with h1 | h1
-      · linarith
-      · exact absurd h1 hy
-    calc 𝒮.card ≤ 1 := by
-          refine Finset.card_le_one.mpr fun Q hQ Q' hQ' => ?_
-          have h1 := hcol Q hQ
-          have h2 := hcol Q' hQ'
-          obtain ⟨hQe, hQp, -⟩ := h𝒮 Q hQ
-          obtain ⟨hQ'e, hQ'p, -⟩ := h𝒮 Q' hQ'
-          have hpow : Q.2 ^ d = Q'.2 ^ d := by rw [hQe, hQ'e, h1, h2]
-          have := (pow_left_inj₀ hQp.le hQ'p.le (by omega : d ≠ 0)).mp hpow
-          exact Prod.ext (h1.trans h2.symm) this
-      _ ≤ d := hd1
+  · have hcol : ∀ Q ∈ 𝒮, Q.1 = Q₁.1 := fun Q hQ =>
+      fst_eq_of_vertical hne (sub_eq_zero.mp ht).symm (h𝒮 Q hQ).2.2
+    refine le_trans (Finset.card_le_one.mpr fun Q hQ Q' hQ' => ?_) hd1
+    exact hinj hQ hQ' ((hcol Q hQ).trans (hcol Q' hQ').symm)
   · set Δt := Q₂.1 - Q₁.1
     set Δy := Q₂.2 - Q₁.2
     set f : Polynomial ℤ := (Polynomial.C (Δt * Q₁.2 - Δy * Q₁.1) + Polynomial.C Δy *
@@ -2356,21 +2338,7 @@ private theorem card_line_collinear_le {m : ℕ} (hm : 0 < m) {c : ℤ}
       · refine Polynomial.natDegree_mul_le.trans ?_
         rw [Polynomial.natDegree_C, zero_add]
         exact natDegree_lineH_le d c x₁ z₁ a e
-    have hinj : Set.InjOn Prod.fst (𝒮 : Set (ℤ × ℤ)) := by
-      intro Q hQ Q' hQ' hQQ
-      have h1 := hyQ Q hQ
-      have h2 := hyQ Q' hQ'
-      rw [hQQ] at h1
-      have : Δt * Q.2 = Δt * Q'.2 := by rw [h1, h2]
-      exact Prod.ext hQQ (mul_left_cancel₀ ht this)
-    rw [← Finset.card_image_of_injOn hinj]
-    calc (𝒮.image Prod.fst).card ≤ f.natDegree := by
-          apply Polynomial.card_le_degree_of_subset_roots
-          intro t htm
-          rw [Finset.mem_val, Finset.mem_image] at htm
-          obtain ⟨Q, hQ, rfl⟩ := htm
-          exact (Polynomial.mem_roots hf0).mpr (hroot Q hQ)
-      _ ≤ d := hfdeg
+    exact (card_le_of_injOn_roots hf0 hinj hroot).trans hfdeg
 
 /- The plane curve `y ^ d = h(t)` as a polynomial in `y` over `ℤ[t]`. -/
 private noncomputable def lineQ (d : ℕ) (c x₁ z₁ a e : ℤ) : Polynomial (Polynomial ℤ) :=
@@ -2433,69 +2401,43 @@ private theorem card_over_line_le {m : ℕ} (hm : 0 < m) {c : ℤ} (hc : ∀ n :
       have hinj : Set.InjOn Prod.fst (F : Set (ℤ × ℤ)) := by
         intro Q hQ Q' hQ' h
         exact Prod.ext h ((hy Q hQ).trans (hy Q' hQ').symm)
-      rw [← Finset.card_image_of_injOn hinj]
-      calc (F.image Prod.fst).card ≤ g.natDegree := by
-            apply Polynomial.card_le_degree_of_subset_roots
-            intro t ht
-            rw [Finset.mem_val, Finset.mem_image] at ht
-            obtain ⟨Q, hQ, rfl⟩ := ht
-            rw [Polynomial.mem_roots hg0, Polynomial.IsRoot.def]
-            have hQ𝒮 := (Finset.mem_filter.mp (Finset.mem_filter.mp hQ).1).1
-            simp only [g, Polynomial.eval_sub, eval_lineH, Polynomial.eval_C]
-            rw [← hy Q hQ, ← (h𝒮 Q hQ𝒮).2.2.2]
-            ring
-        _ ≤ d := (Polynomial.natDegree_sub_le _ _).trans
-            (max_le (natDegree_lineH_le d c x₁ z₁ a e)
-              (by rw [Polynomial.natDegree_C]; exact Nat.zero_le _))
+      refine (card_le_of_injOn_roots hg0 hinj ?_).trans ?_
+      · intro Q hQ
+        have hQ𝒮 := (Finset.mem_filter.mp (Finset.mem_filter.mp hQ).1).1
+        simp only [g, Polynomial.eval_sub, eval_lineH, Polynomial.eval_C]
+        rw [← hy Q hQ, ← (h𝒮 Q hQ𝒮).2.2.2, sub_self]
+      · simpa only [g, Polynomial.natDegree_sub_C] using natDegree_lineH_le d c x₁ z₁ a e
     have := Finset.card_le_mul_card_image_of_maps_to hmaps d hfib
     rwa [Int.card_Icc, show ((B / p : ℕ) : ℤ) + 1 - 1 = ((B / p : ℕ) : ℤ) by ring,
       Int.toNat_natCast] at this
   -- points with `p ∤ y`
-  obtain ⟨Qb, hQbdef⟩ : ∃ Qb : Polynomial (Polynomial (ZMod p)),
-      Qb = (lineQ d c x₁ z₁ a e).map (Polynomial.mapRingHom (Int.castRingHom (ZMod p))) :=
-    ⟨_, rfl⟩
-  have hev : ∀ t y : ℤ, (Qb.map (Polynomial.evalRingHom (t : ZMod p))).eval (y : ZMod p) =
-      ((ev2 t y (lineQ d c x₁ z₁ a e) : ℤ) : ZMod p) := by
-    intro t y
-    rw [hQbdef]
-    exact ev2_map_hom (Int.castRingHom (ZMod p)) (lineQ d c x₁ z₁ a e) t y
   have hlead : (lineQ d c x₁ z₁ a e).coeff d = 1 := by
     rw [lineQ, Polynomial.coeff_sub, Polynomial.coeff_X_pow_self, Polynomial.coeff_C]
     simp [show d ≠ 0 by omega]
-  have hQb0 : Qb ≠ 0 := by
+  have hQb0 : (lineQ d c x₁ z₁ a e).map (Polynomial.mapRingHom (Int.castRingHom (ZMod p))) ≠ 0 := by
     intro h0
     have h1 := congrArg (fun q => q.coeff d) h0
-    simp only [hQbdef, Polynomial.coeff_map, hlead, map_one, Polynomial.coeff_zero] at h1
+    simp only [Polynomial.coeff_map, hlead, map_one, Polynomial.coeff_zero] at h1
     exact one_ne_zero h1
-  have hQbz : Qb.natDegree ≤ d := by
-    rw [hQbdef]
-    refine Polynomial.natDegree_map_le.trans ?_
-    refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ (by simp))
-    exact (Polynomial.natDegree_X_pow_le d)
-  have hQbx : ∀ j, (Qb.coeff j).natDegree ≤ d := by
+  have hQz : (lineQ d c x₁ z₁ a e).natDegree ≤ d := by
+    rw [lineQ, Polynomial.natDegree_sub_C]
+    exact Polynomial.natDegree_X_pow_le d
+  have hQx : ∀ j, ((lineQ d c x₁ z₁ a e).coeff j).natDegree ≤ d := by
     intro j
-    rw [hQbdef, Polynomial.coeff_map, Polynomial.coe_mapRingHom]
-    refine Polynomial.natDegree_map_le.trans ?_
     rw [lineQ, Polynomial.coeff_sub, Polynomial.coeff_X_pow, Polynomial.coeff_C]
     refine (Polynomial.natDegree_sub_le _ _).trans (max_le ?_ ?_)
     · split_ifs <;> simp
     · split_ifs
       · exact natDegree_lineH_le d c x₁ z₁ a e
       · simp
-  set Z := Finset.univ.filter fun P : ZMod p × ZMod p =>
-    (Qb.map (Polynomial.evalRingHom P.1)).eval P.2 = 0
-  have hZ : Z.card ≤ p * (d + d) := by
-    have := card_zeros_le Qb hQb0 hQbz hQbx
-    rwa [ZMod.card] at this
+  obtain ⟨Z, hZ, hmemZ⟩ := exists_residue_cover hp hQz hQx hQb0
+  have hzero : ∀ Q ∈ 𝒮, ev2 Q.1 Q.2 (lineQ d c x₁ z₁ a e) = 0 := by
+    intro Q hQ
+    rw [ev2_lineQ, (h𝒮 Q hQ).2.2.2, sub_self]
   have hcard₁ : (𝒮.filter fun Q => ¬ (p : ℤ) ∣ Q.2).card ≤ d * Z.card := by
     have hmaps : ∀ Q ∈ 𝒮.filter (fun Q => ¬ (p : ℤ) ∣ Q.2),
-        ((Q.1 : ZMod p), (Q.2 : ZMod p)) ∈ Z := by
-      intro Q hQ
-      have hQ𝒮 := (Finset.mem_filter.mp hQ).1
-      rw [Finset.mem_filter]
-      refine ⟨Finset.mem_univ _, ?_⟩
-      change (Qb.map (Polynomial.evalRingHom (Q.1 : ZMod p))).eval (Q.2 : ZMod p) = 0
-      rw [hev, ev2_lineQ, (h𝒮 Q hQ𝒮).2.2.2, sub_self, Int.cast_zero]
+        ((Q.1 : ZMod p), (Q.2 : ZMod p)) ∈ Z := fun Q hQ =>
+      hmemZ Q.1 Q.2 (hzero Q (Finset.mem_filter.mp hQ).1)
     refine Finset.card_le_mul_card_image_of_maps_to hmaps d fun b _ => ?_
     set F := (𝒮.filter fun Q => ¬ (p : ℤ) ∣ Q.2).filter
       fun Q => ((Q.1 : ZMod p), (Q.2 : ZMod p)) = b
@@ -2525,9 +2467,6 @@ private theorem card_over_line_le {m : ℕ} (hm : 0 < m) {c : ℤ} (hc : ∀ n :
           simp only [Prod.mk.injEq] at h
           exact ⟨(ZMod.intCast_eq_intCast_iff_dvd_sub _ _ p).mp h.1.symm,
             (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ p).mp h.2.symm⟩
-        have hzero : ∀ Q' ∈ 𝒮, ev2 Q'.1 Q'.2 (lineQ d c x₁ z₁ a e) = 0 := by
-          intro Q' hQ'
-          rw [ev2_lineQ, (h𝒮 Q' hQ').2.2.2, sub_self]
         have hr : ¬ (p : ℤ) ∣ ev2 Q₁.1 Q₁.2 (Polynomial.derivative (lineQ d c x₁ z₁ a e)) := by
           rw [lineQ, Polynomial.derivative_sub, Polynomial.derivative_X_pow,
             Polynomial.derivative_C, sub_zero, map_mul, map_pow, ev2_X]
@@ -2696,6 +2635,7 @@ private theorem eval_auxPoly {s : ℕ} (mono : Fin s → ℕ × ℕ × ℕ) (g :
 private theorem coeff_monomial_apply {A : Type*} [Semiring A] (n j : ℕ) (r : A) :
     (Polynomial.monomial n r).coeff j = if n = j then r else 0 := by
   rw [Polynomial.coeff_monomial, Finsupp.single_apply]
+  exact if_congr eq_comm rfl rfl
 
 private theorem coeff_auxPoly {s : ℕ} (mono : Fin s → ℕ × ℕ × ℕ) (g : Fin s → ℤ) (j : ℕ) :
     (auxPoly mono g).coeff j = ∑ m, if (mono m).2.1 = j then
@@ -2861,11 +2801,8 @@ private theorem exists_eval_ne_zero_Icc {f : Polynomial ℤ} (hf : f ≠ 0) {B :
   classical
   by_contra hcon
   push Not at hcon
-  have hsub : (Finset.Icc (-(B : ℤ)) B).val ⊆ f.roots := by
-    intro x hx
-    rw [Finset.mem_val, Finset.mem_Icc] at hx
-    exact (Polynomial.mem_roots hf).mpr (hcon x (abs_le.mpr hx))
-  have hcard := Polynomial.card_le_degree_of_subset_roots hsub
+  have hcard := card_le_of_injOn_roots (s := Finset.Icc (-(B : ℤ)) B) hf (Set.injOn_id _)
+    fun x hx => hcon x (abs_le.mpr (Finset.mem_Icc.mp hx))
   rw [Int.card_Icc] at hcard
   omega
 
@@ -3452,33 +3389,6 @@ private theorem eventually_Theta_gt (c : ℤ) (m K δ : ℕ) :
   simp only [P₀] at h2 hP ⊢
   linarith
 
-/- A prime above `|c| + 2` whose `e`-th power exceeds `X`, of size `O(|c| + X ^ (1 / e))`. -/
-private theorem exists_prime_pow_gt (c : ℤ) {X : ℝ} (hX : 0 ≤ X) {e : ℕ} (he : e ≠ 0) :
-    ∃ p : ℕ, p.Prime ∧ c.natAbs + 2 < p ∧ X < (p : ℝ) ^ e ∧
-      (p : ℝ) ≤ 2 * ((c.natAbs : ℝ) + 5 + X ^ ((e : ℝ)⁻¹)) := by
-  set Y := X ^ ((e : ℝ)⁻¹)
-  have hY : 0 ≤ Y := by positivity
-  set Q := max (c.natAbs + 3) (⌈Y⌉₊ + 1)
-  obtain ⟨p, hp, hQp, hpQ⟩ := Nat.exists_prime_lt_and_le_two_mul Q (by positivity)
-  refine ⟨p, hp, ?_, ?_, ?_⟩
-  · have : c.natAbs + 3 ≤ Q := le_max_left _ _
-    omega
-  · have h1 : Y < p := by
-      have h2 : ⌈Y⌉₊ + 1 ≤ Q := le_max_right _ _
-      have h3 : (⌈Y⌉₊ : ℝ) + 1 ≤ Q := by exact_mod_cast h2
-      have h4 : (Q : ℝ) < p := by exact_mod_cast hQp
-      have h5 := Nat.le_ceil Y
-      linarith
-    have h6 : Y ^ e = X := Real.rpow_inv_natCast_pow hX he
-    rw [← h6]
-    exact pow_lt_pow_left₀ h1 hY he
-  · have hQ : (Q : ℝ) ≤ (c.natAbs : ℝ) + 3 + (⌈Y⌉₊ + 1) := by
-      have : Q ≤ c.natAbs + 3 + (⌈Y⌉₊ + 1) := max_le (by omega) (by omega)
-      exact_mod_cast this
-    have hc := Nat.ceil_lt_add_one hY
-    have hp2 : (p : ℝ) ≤ 2 * Q := by exact_mod_cast hpQ
-    linarith
-
 /- A prime above `n₀` and above `b`, of size at most `2 (b + n₀ + 2)`. -/
 private theorem exists_prime_gt_real {b : ℝ} (hb : 0 ≤ b) (n₀ : ℕ) :
     ∃ p : ℕ, p.Prime ∧ n₀ < p ∧ b < p ∧ (p : ℝ) ≤ 2 * (b + n₀ + 2) := by
@@ -3492,6 +3402,17 @@ private theorem exists_prime_gt_real {b : ℝ} (hb : 0 ≤ b) (n₀ : ℕ) :
   · have hc := Nat.ceil_lt_add_one hb
     have hp2 : (p : ℝ) ≤ 2 * Q := by exact_mod_cast hpQ
     have : (Q : ℝ) = ⌈b⌉₊ + n₀ + 1 := by simp [Q]
+    linarith
+
+/- A prime above `|c| + 2` whose `e`-th power exceeds `X`, of size `O(|c| + X ^ (1 / e))`. -/
+private theorem exists_prime_pow_gt (c : ℤ) {X : ℝ} (hX : 0 ≤ X) {e : ℕ} (he : e ≠ 0) :
+    ∃ p : ℕ, p.Prime ∧ c.natAbs + 2 < p ∧ X < (p : ℝ) ^ e ∧
+      (p : ℝ) ≤ 2 * ((c.natAbs : ℝ) + 5 + X ^ ((e : ℝ)⁻¹)) := by
+  have hY : 0 ≤ X ^ ((e : ℝ)⁻¹) := by positivity
+  obtain ⟨p, hp, hpc, hYp, hpY⟩ := exists_prime_gt_real hY (c.natAbs + 2)
+  refine ⟨p, hp, hpc, ?_, ?_⟩
+  · simpa only [Real.rpow_inv_natCast_pow hX he] using pow_lt_pow_left₀ hYp hY he
+  · push_cast at hpY
     linarith
 
 /- **The count of surface points in a box, asymptotically.** For `c` not a `256`-th power there is

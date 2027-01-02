@@ -53,7 +53,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Sources
 
 - Shimura (1973), as cited on the page on [weight-two cusp forms as holomorphic $1$-forms](../cusp-forms-as-one-forms-on-the-modular-jacobian.md):
-  §1, p. 525 (not read; unverified), for the homomorphism $\{\Gamma' \alpha \Gamma\}$ attached, after Weil, to the
+  §1, p. 525, for the homomorphism $\{\Gamma' \alpha \Gamma\}$ attached, after Weil, to the
   correspondence $X(\Gamma' \alpha \Gamma)$, and for (1.3), taken from two commutative diagrams of his book, (7.2.2) and (7.2.6).
 - K. A. Ribet and W. A. Stein, *Lectures on Modular Forms and Hecke Operators*, version of January 12, 2017,
   <https://wstein.org/books/ribet-stein/main.pdf>: §12.3, p. 100 (the Jacobian as the quotient of the dual of the

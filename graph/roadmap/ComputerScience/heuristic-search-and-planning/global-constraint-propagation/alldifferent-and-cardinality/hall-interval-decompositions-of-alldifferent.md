@@ -24,12 +24,13 @@ In the source's cost model, each reification takes $O(1)$ time per wake-up and e
 
 - [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md): the global relation being decomposed.
 - [Generalized arc consistency](../generalized-arc-consistency.md): domain consistency on the range form.
-- [Bounds consistency and range consistency](../bounds-and-range-consistency.md): the local bounds test and the two global guarantees.
+- [Bounds consistency of a constraint](../bounds-and-range-consistency.md): the local bounds test and the guarantee for the bounds form.
+- [Range consistency of a constraint](../range-consistency.md): the guarantee for the range form.
 - [Hall and overloaded intervals](hall-and-overloaded-intervals.md): the interval counts and the failure condition.
 
 ## Proof depends on
 
-- [Hall intervals characterize bound support for ALLDIFFERENT](hall-interval-bound-support.md): failure and unsupported values are witnessed by intervals.
+- [Hall intervals and bound support for ALLDIFFERENT](hall-interval-bound-support.md): failure and unsupported values are witnessed by intervals.
 - [Support in a Boolean capacity inequality](boolean-capacity-propagation.md): overload fails and a tight capacity forces all other indicators to zero.
 - [Bound propagation through interval thresholds](interval-threshold-bound-propagation.md): containment fixes the indicator to one, and exclusion removes any endpoint inside the interval.
 

@@ -1,6 +1,6 @@
 # Obstfeld-Rogoff ruling out speculative hyperinflations
 
-In the perfect-foresight money-in-utility model, self-fulfilling price-level explosions are ruled out when the marginal utility of money times real balances stays positive as balances vanish, and a small real backing of currency rules them out if the money stock stays bounded away from zero, in particular if it does not shrink.
+In the perfect-foresight money-in-utility model, self-fulfilling price-level explosions are ruled out when the marginal utility of money times real balances stays positive as balances vanish, and a small real backing of currency rules them out if the money stock stays bounded away from zero, in particular if it does not shrink, or if the backing per unit of currency rises fast enough while it shrinks.
 
 **Setting.** Continuous time; endowment $y>0$; utility $\int_0^\infty e^{-\rho t}\left(u(c_t)+v(m_t)\right)dt$ with $\rho>0$, $u'(y)>0$, $v$ $C^1$, strictly increasing and strictly concave on $(0,\infty)$; money $M_t=M_0e^{\mu t}$ with $\rho+\mu>0$, lump-sum transfers; a steady state $m^*>0$ with $v'(m^*)=(\rho+\mu)u'(y)$. Equilibria are positive paths with
 
@@ -14,14 +14,14 @@ A *speculative hyperinflation* is an equilibrium with $m_0<m^*$ and $m_t\to0$.
 
 1. If $\liminf_{m\downarrow0}m\,v'(m)>0$, no speculative hyperinflation exists.
 2. If $v'$ is bounded near $0$, a speculative hyperinflation starts from every $m_0\in(0,m^*)$.
-3. If the government guarantees to redeem each unit of currency for $\kappa>0$ units of goods and $\mu\ge0$, then $m_t\ge\kappa M_0$ for all $t$ and no speculative hyperinflation exists.
+3. If the government guarantees to redeem each unit of currency for $\kappa>0$ units of goods and $\mu\ge0$, then $m_t\ge\kappa M_0$ for all $t$ and no speculative hyperinflation exists. For any $\mu$ it is enough that each unit can be redeemed at date $t$ for $\kappa_t>0$ units of goods with $\liminf_{t\to\infty}\kappa_tM_t>0$. A fixed $\kappa$ does not have this property if $\mu<0$.
 
 ## Expansion
 
 - On $(0,m^*)$ the drift is negative, so paths starting below $m^*$ decrease monotonically toward $0$.
-- In case 1 the drift is bounded above by a negative constant near $m=0$ (it need not have a finite limit), so the path reaches $0$ in finite time, contradicting positivity.
+- In case 1 the drift is bounded above by a negative constant near $m=0$ (it need not have a finite limit), so the path reaches $0$ in finite time, contradicting positivity. The drift has the finite negative limit $-L/u'(y)$ if $m\,v'(m)\to L\in(0,\infty)$ as $m\downarrow0$.
 - In case 2 the drift is bounded by $Km$ in absolute value near $0$, so $m_t\ge m_0e^{-Kt}>0$ for all $t$; the transversality condition holds since $m_t$ is bounded.
-- In case 3 redemption bounds $P_t\le1/\kappa$, hence $m_t=M_t/P_t\ge\kappa M_0$.
+- In case 3 redemption bounds $P_t\le1/\kappa$, hence $m_t=M_t/P_t\ge\kappa M_0$. With $\kappa_t$ in place of $\kappa$ it gives $m_t\ge\kappa_tM_t$, which excludes $m_t\to0$ if $\liminf\kappa_tM_t>0$.
 
 ## Depends on
 

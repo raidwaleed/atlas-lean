@@ -26,61 +26,33 @@ variable {V : Type*} [Category* V] [Preadditive V]
 
 private lemma step (n : ℤ) : (ComplexShape.up ℤ).Rel n (n + 1) := rfl
 
+/-- For an integer-indexed cochain complex `K` in a preadditive category and a map
+`s : K.X (n + 1) ⟶ K.X n`, the family of maps `K.X i ⟶ K.X j` for `j + 1 = i` that is `s` when
+`j = n` and zero otherwise. -/
 private def singleBack (K : CochainComplex V ℤ) (n : ℤ) (s : K.X (n + 1) ⟶ K.X n)
-    (i j : ℤ) : K.X i ⟶ K.X j :=
-  if hi : i = n + 1 then
-    if hj : j = n then eqToHom (congrArg K.X hi) ≫ s ≫ eqToHom (congrArg K.X hj.symm) else 0
-  else 0
-
-private def pivotHomotopy (K : CochainComplex V ℤ) (n : ℤ) (s : K.X (n + 1) ⟶ K.X n) :
-    Homotopy (Homotopy.nullHomotopicMap (singleBack K n s)) 0 :=
-  Homotopy.nullHomotopy _ (by
-    intro i j hij
-    by_cases hi : i = n + 1 <;> by_cases hj : j = n
-    · subst i j
-      exact (hij (step n)).elim
-    all_goals simp [singleBack, hi, hj])
+    (i j : ℤ) (hij : (ComplexShape.up ℤ).Rel j i) : K.X i ⟶ K.X j :=
+  if hj : j = n then eqToHom (by rw [← hij, hj]) ≫ s ≫ eqToHom (congrArg K.X hj.symm) else 0
 
 private lemma pivotMap_f (K : CochainComplex V ℤ) (n : ℤ) (s : K.X (n + 1) ⟶ K.X n) (i : ℤ) :
-    (Homotopy.nullHomotopicMap (singleBack K n s)).f i =
+    (Homotopy.nullHomotopicMap' (singleBack K n s)).f i =
       if h : i = n then eqToHom (congrArg K.X h) ≫ K.d n (n + 1) ≫ s ≫
         eqToHom (congrArg K.X h.symm)
       else if h : i = n + 1 then eqToHom (congrArg K.X h) ≫ s ≫ K.d n (n + 1) ≫
         eqToHom (congrArg K.X h.symm)
       else 0 := by
-  have hprev : (ComplexShape.up ℤ).Rel (i - 1) i := by change i - 1 + 1 = i; omega
-  rw [Homotopy.nullHomotopicMap_f hprev (step i)]
-  by_cases h₀ : i = n
-  · subst i
-    simp [singleBack, show n ≠ n + 1 by omega]
-  · by_cases h₁ : i = n + 1
-    · subst i
-      simp [singleBack, show n + 1 ≠ n by omega, assoc]
+  obtain ⟨m, rfl⟩ : ∃ m, i = m + 1 := ⟨i - 1, by omega⟩
+  rw [Homotopy.nullHomotopicMap'_f (step m) (step (m + 1))]
+  by_cases h₀ : m + 1 = n
+  · subst n
+    simp [singleBack]
+  · by_cases h₁ : m = n
+    · subst m
+      simp [singleBack]
     · simp [singleBack, h₀, h₁]
-
-private noncomputable def doubleContraction [HasZeroObject V] {B D : V} (φ : B ≅ D) (n : ℤ) :
-    Homotopy (𝟙 (double φ.hom (step n))) 0 := by
-  have hn : n ≠ n + 1 := by omega
-  let T := double φ.hom (step n)
-  let s : T.X (n + 1) ⟶ T.X n :=
-    (doubleXIso₁ φ.hom (step n) hn).hom ≫ φ.inv ≫ (doubleXIso₀ φ.hom (step n)).inv
-  have h : 𝟙 T = Homotopy.nullHomotopicMap (singleBack T n s) := by
-    apply HomologicalComplex.hom_ext
-    intro i
-    rw [id_f, pivotMap_f]
-    by_cases h₀ : i = n
-    · subst i
-      simp [s, T, double_d _ _ hn]
-    · by_cases h₁ : i = n + 1
-      · subst i
-        simp [s, T, hn.symm, double_d _ _ hn]
-      · simp only [h₀, h₁, dite_false]
-        exact (isZero_double_X _ _ _ h₀ h₁).eq_of_src _ _
-  exact (Homotopy.ofEq h).trans (pivotHomotopy T n s)
 
 section Split
 
-variable {K T : CochainComplex V ℤ} {X : ℤ → V}
+variable {K T : CochainComplex V ℤ} {X : ℤ → V} {Q : K ⟶ K}
 
 private lemma conjugateTotal {A B M : V} [HasBinaryBiproduct A B] (u : M ≅ A ⊞ B) :
     ((u.hom ≫ biprod.fst) ≫ (biprod.inl ≫ u.inv)) +
@@ -89,6 +61,37 @@ private lemma conjugateTotal {A B M : V} [HasBinaryBiproduct A B] (u : M ≅ A �
   simpa only [assoc, comp_add, add_comp, id_comp, u.hom_inv_id] using
     congrArg (fun f => u.hom ≫ f ≫ u.inv) ht
 
+/-- Let `Q` be a chain endomorphism of an integer-indexed cochain complex `K` in a preadditive
+category. Suppose that in every degree `i` the maps `a i : X i ⟶ K.X i` and `b i : K.X i ⟶ X i`
+satisfy `a i ≫ b i = 𝟙` and `Q.f i = b i ≫ a i`. Then, for all `i` and `j`, composing
+`a i ≫ K.d i j` with `b j ≫ a j`, or `K.d i j ≫ b j` with `b i ≫ a i` on the left, changes
+nothing. -/
+private lemma summandComm {a : ∀ i, X i ⟶ K.X i} {b : ∀ i, K.X i ⟶ X i}
+    (hab : ∀ i, a i ≫ b i = 𝟙 _) (hQ : ∀ i, Q.f i = b i ≫ a i) (i j : ℤ) :
+    a i ≫ K.d i j ≫ b j ≫ a j = a i ≫ K.d i j ∧
+      b i ≫ a i ≫ K.d i j ≫ b j = K.d i j ≫ b j := by
+  have h : K.d i j ≫ b j ≫ a j = b i ≫ a i ≫ K.d i j := by
+    simpa only [hQ, assoc] using (Q.comm i j).symm
+  exact ⟨by rw [h, reassoc_of% hab i], by rw [← reassoc_of% h, hab, comp_id]⟩
+
+/-- For integer-indexed cochain complexes `K` and `T` in a preadditive category, the chain map
+`T ⟶ K` with components `a i`, given `a i ≫ b i = 𝟙` in every degree, a chain endomorphism `Q` of
+`K` with `Q.f i = b i ≫ a i`, and `a i ≫ K.d i j ≫ b j = T.d i j` for all `i` and `j`. -/
+private abbrev summandIn {a : ∀ i, T.X i ⟶ K.X i} {b : ∀ i, K.X i ⟶ T.X i}
+    (hab : ∀ i, a i ≫ b i = 𝟙 _) (hQ : ∀ i, Q.f i = b i ≫ a i)
+    (hT : ∀ i j, a i ≫ K.d i j ≫ b j = T.d i j) : T ⟶ K where
+  f := a
+  comm' i j _ := by rw [← hT, assoc, assoc, (summandComm hab hQ i j).1]
+
+/-- For integer-indexed cochain complexes `K` and `T` in a preadditive category, the chain map
+`K ⟶ T` with components `b i`, given `a i ≫ b i = 𝟙` in every degree, a chain endomorphism `Q` of
+`K` with `Q.f i = b i ≫ a i`, and `a i ≫ K.d i j ≫ b j = T.d i j` for all `i` and `j`. -/
+private abbrev summandOut {a : ∀ i, T.X i ⟶ K.X i} {b : ∀ i, K.X i ⟶ T.X i}
+    (hab : ∀ i, a i ≫ b i = 𝟙 _) (hQ : ∀ i, Q.f i = b i ≫ a i)
+    (hT : ∀ i j, a i ≫ K.d i j ≫ b j = T.d i j) : K ⟶ T where
+  f := b
+  comm' i j _ := by rw [← hT, (summandComm hab hQ i j).2]
+
 variable [HasBinaryBiproducts V] (e : ∀ i, K.X i ≅ X i ⊞ T.X i)
 
 private noncomputable abbrev leftIn (i : ℤ) : X i ⟶ K.X i := biprod.inl ≫ (e i).inv
@@ -96,111 +99,49 @@ private noncomputable abbrev leftOut (i : ℤ) : K.X i ⟶ X i := (e i).hom ≫ 
 private noncomputable abbrev rightIn (i : ℤ) : T.X i ⟶ K.X i := biprod.inr ≫ (e i).inv
 private noncomputable abbrev rightOut (i : ℤ) : K.X i ⟶ T.X i := (e i).hom ≫ biprod.snd
 
-variable {e} {Q : K ⟶ K}
+/-- For isomorphisms `e i : K.X i ≅ X i ⊞ T.X i` in a preadditive category with binary biproducts,
+the inclusion of the first summand `X i` followed by the projection onto it is the identity. -/
+private lemma leftInOut (i : ℤ) : leftIn e i ≫ leftOut e i = 𝟙 _ := by simp
 
+/-- For isomorphisms `e i : K.X i ≅ X i ⊞ T.X i` in a preadditive category with binary biproducts,
+the inclusion of the second summand `T.X i` followed by the projection onto it is the identity. -/
+private lemma rightInOut (i : ℤ) : rightIn e i ≫ rightOut e i = 𝟙 _ := by simp
+
+variable {e}
+
+/-- For isomorphisms `e i : K.X i ≅ X i ⊞ T.X i` in a preadditive category with binary biproducts
+and a chain endomorphism `Q` of `K` that is in every degree the projection onto the second summand
+followed by its inclusion, `𝟙 K - Q` is in every degree the projection onto the first summand
+followed by its inclusion. -/
 private lemma leftTotal (hq : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) (i : ℤ) :
-    leftOut e i ≫ leftIn e i = (𝟙 K - Q).f i := by
-  have ht := conjugateTotal (e i)
-  change leftOut e i ≫ leftIn e i + rightOut e i ≫ rightIn e i = _ at ht
-  rw [← hq i] at ht
-  simpa using eq_sub_of_add_eq ht
+    (𝟙 K - Q).f i = leftOut e i ≫ leftIn e i := by
+  simp only [sub_f_apply, id_f, hq, ← conjugateTotal (e i), add_sub_cancel_right]
 
-private lemma leftComm (hq : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) (i j : ℤ) :
-    (leftOut e i ≫ leftIn e i) ≫ K.d i j = K.d i j ≫ (leftOut e j ≫ leftIn e j) := by
-  rw [leftTotal hq i, leftTotal hq j]
-  exact (𝟙 K - Q).comm i j
-
-private noncomputable def complement (h : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) :
+private noncomputable abbrev complement (hq : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) :
     CochainComplex V ℤ where
   X := X
   d i j := leftIn e i ≫ K.d i j ≫ leftOut e j
   shape i j hij := by simp [K.shape i j hij]
   d_comp_d' i j k _ _ := by
-    have H := leftComm h j k
-    calc
-      _ = leftIn e i ≫ K.d i j ≫ ((leftOut e j ≫ leftIn e j) ≫ K.d j k) ≫ leftOut e k := by
-        simp only [assoc]
-      _ = 0 := by
-        rw [H]
-        simp only [assoc, d_comp_d_assoc, zero_comp, comp_zero]
-
-private noncomputable def complementIn (hq : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) :
-    complement (e := e) hq ⟶ K where
-  f := leftIn e
-  comm' i j _ := by
-    change leftIn e i ≫ K.d i j = (leftIn e i ≫ K.d i j ≫ leftOut e j) ≫ leftIn e j
-    calc
-      _ = leftIn e i ≫ ((leftOut e i ≫ leftIn e i) ≫ K.d i j) := by simp [assoc]
-      _ = _ := by rw [leftComm hq i j]; simp only [assoc]
-
-private noncomputable def complementOut (hq : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) :
-    K ⟶ complement (e := e) hq where
-  f := leftOut e
-  comm' i j _ := by
-    change leftOut e i ≫ (leftIn e i ≫ K.d i j ≫ leftOut e j) = K.d i j ≫ leftOut e j
-    calc
-      _ = ((leftOut e i ≫ leftIn e i) ≫ K.d i j) ≫ leftOut e j := by simp only [assoc]
-      _ = _ := by rw [leftComm hq i j]; simp [leftIn, leftOut, assoc]
-
-private lemma rightComm (h : ∀ i, Q.f i = rightOut e i ≫ rightIn e i) (i j : ℤ) :
-    (rightOut e i ≫ rightIn e i) ≫ K.d i j = K.d i j ≫ (rightOut e j ≫ rightIn e j) := by
-  rw [← h i, ← h j]
-  exact Q.comm i j
-
-private noncomputable def pivotIn (h : ∀ i, Q.f i = rightOut e i ≫ rightIn e i)
-    (w : ∀ i j, rightIn e i ≫ K.d i j ≫ rightOut e j = T.d i j) : T ⟶ K where
-  f := rightIn e
-  comm' i j _ := by
-    rw [← w i j]
-    calc
-      _ = rightIn e i ≫ ((rightOut e i ≫ rightIn e i) ≫ K.d i j) := by simp [assoc]
-      _ = _ := by rw [rightComm h i j]; simp only [assoc]
-
-private noncomputable def pivotOut (h : ∀ i, Q.f i = rightOut e i ≫ rightIn e i)
-    (w : ∀ i j, rightIn e i ≫ K.d i j ≫ rightOut e j = T.d i j) : K ⟶ T where
-  f := rightOut e
-  comm' i j _ := by
-    rw [← w i j]
-    calc
-      _ = ((rightOut e i ≫ rightIn e i) ≫ K.d i j) ≫ rightOut e j := by simp only [assoc]
-      _ = _ := by rw [rightComm h i j]; simp [rightIn, rightOut, assoc]
+    rw [assoc (leftIn e i), assoc (K.d i j), (summandComm (leftInOut e) (leftTotal hq) j k).2,
+      K.d_comp_d_assoc, zero_comp, comp_zero]
 
 private noncomputable def complementIso (hq : ∀ i, Q.f i = rightOut e i ≫ rightIn e i)
     (hd : ∀ i j, rightIn e i ≫ K.d i j ≫ rightOut e j = T.d i j) :
-    K ≅ complement (e := e) hq ⊞ T where
-  hom := biprod.lift (complementOut hq) (pivotOut hq hd)
-  inv := biprod.desc (complementIn hq) (pivotIn hq hd)
+    K ≅ complement hq ⊞ T where
+  hom := biprod.lift
+    (summandOut (T := complement hq) (leftInOut e) (leftTotal hq) fun _ _ => rfl)
+    (summandOut (rightInOut e) hq hd)
+  inv := biprod.desc
+    (summandIn (T := complement hq) (leftInOut e) (leftTotal hq) fun _ _ => rfl)
+    (summandIn (rightInOut e) hq hd)
   hom_inv_id := by
     rw [biprod.lift_desc]
-    apply HomologicalComplex.hom_ext
-    intro i
-    change leftOut e i ≫ leftIn e i + rightOut e i ≫ rightIn e i = 𝟙 (K.X i)
-    exact conjugateTotal (e i)
+    exact HomologicalComplex.hom_ext _ _ fun i => conjugateTotal (e i)
   inv_hom_id := by
-    have h₁ : complementIn hq ≫ complementOut hq = 𝟙 _ := by
-      apply HomologicalComplex.hom_ext
-      intro i
-      change leftIn e i ≫ leftOut e i = 𝟙 (X i)
-      simp [leftIn, leftOut, assoc]
-    have h₂ : complementIn hq ≫ pivotOut hq hd = 0 := by
-      apply HomologicalComplex.hom_ext
-      intro i
-      change leftIn e i ≫ rightOut e i = (0 : X i ⟶ T.X i)
-      simp [leftIn, rightOut, assoc]
-    have h₃ : pivotIn hq hd ≫ complementOut hq = 0 := by
-      apply HomologicalComplex.hom_ext
-      intro i
-      change rightIn e i ≫ leftOut e i = (0 : T.X i ⟶ X i)
-      simp [rightIn, leftOut, assoc]
-    have h₄ : pivotIn hq hd ≫ pivotOut hq hd = 𝟙 _ := by
-      apply HomologicalComplex.hom_ext
-      intro i
-      change rightIn e i ≫ rightOut e i = 𝟙 (T.X i)
-      simp [rightIn, rightOut, assoc]
-    apply biprod.hom_ext <;> apply biprod.hom_ext' <;> simp [h₁, h₂, h₃, h₄]
+    apply biprod.hom_ext <;> apply biprod.hom_ext' <;> ext i <;> simp
 
-private lemma strongRetract {L K T : CochainComplex V ℤ} (u : K ≅ L ⊞ T)
-    (h : Homotopy (𝟙 T) 0) :
+private lemma strongRetract {L : CochainComplex V ℤ} (u : K ≅ L ⊞ T) (h : Homotopy (𝟙 T) 0) :
     ∃ v : HomotopyEquiv K L, v.hom = u.hom ≫ biprod.fst ∧ v.inv = biprod.inl ≫ u.inv ∧
       v.inv ≫ v.hom = 𝟙 L ∧
       (∀ i j, v.inv.f i ≫ v.homotopyHomInvId.hom i j = 0) ∧
@@ -213,26 +154,13 @@ private lemma strongRetract {L K T : CochainComplex V ℤ} (u : K ≅ L ⊞ T)
   have hb : p ≫ t + b ≫ a = 𝟙 K := conjugateTotal u
   let k := (h.compLeft b).compRight a
   let hc : Homotopy (p ≫ t) (𝟙 K) :=
-    { hom := fun i j => -k.hom i j
-      zero := fun i j hij => by rw [k.zero i j hij, neg_zero]
-      comm := fun i => by
-        have hδ : dNext i k.hom + prevD i k.hom = (b ≫ a).f i := by
-          simpa only [comp_id, comp_zero, zero_comp, zero_f, add_zero] using (k.comm i).symm
-        have ht' := congrArg (fun (f : K ⟶ K) => f.f i) hb
-        rw [show (fun a b => -k.hom a b) = -k.hom from rfl, map_neg, map_neg, ← neg_add,
-          hδ, ← ht', add_f_apply]
-        abel }
-  refine ⟨⟨p, t, hc, Homotopy.ofEq ht⟩, rfl, rfl, ht, ?_, ?_⟩
-  · intro i j
-    have ht' : t ≫ b = 0 := by simp [t, b]
-    have hz := congrArg (fun (f : L ⟶ T) => f.f i) ht'
-    simp only [comp_f, zero_f] at hz
-    simp [hc, k, ← assoc, hz]
-  · intro i j
-    have ht' : a ≫ p = 0 := by simp [a, p]
-    have hz := congrArg (fun (f : T ⟶ L) => f.f j) ht'
-    simp only [comp_f, zero_f] at hz
-    simp [hc, k, assoc, hz]
+    (Homotopy.ofEq (by simp)).trans
+      (((Homotopy.refl (p ≫ t)).add k.symm).trans (Homotopy.ofEq (by simpa using hb)))
+  refine ⟨⟨p, t, hc, Homotopy.ofEq ht⟩, rfl, rfl, ht, fun i j => ?_, fun i j => ?_⟩
+  · have hz : t.f i ≫ b.f i = 0 := by rw [← comp_f]; simp [t, b]
+    simp [hc, k, reassoc_of% hz]
+  · have hz : a.f j ≫ p.f j = 0 := by rw [← comp_f]; simp [a, p]
+    simp [hc, k, hz]
 
 end Split
 
@@ -307,30 +235,17 @@ theorem gaussianElimination [HasZeroObject V] [HasBinaryBiproducts V]
     simp [leftIn, g, hi, hi']
   have hout (i : ℤ) (hi : i ≠ n) (hi' : i ≠ n + 1) : leftOut g i = (xOut i hi hi').inv := by
     simp [leftOut, g, hi, hi']
-  have swapRight (M N : V) : (biprod.inr : M ⟶ N ⊞ M) ≫ (biprod.braiding M N).inv =
-      biprod.inl := by
-    rw [← biprod.braiding'_eq_braiding]
-    simp
-  have swapLeft (M N : V) : (biprod.inl : N ⟶ N ⊞ M) ≫ (biprod.braiding M N).inv =
-      biprod.inr := by
-    rw [← biprod.braiding'_eq_braiding]
-    simp
-  have swap₀ := reassoc_of% swapRight B C
-  have swap₁ := reassoc_of% swapRight D E
-  have swap₂ := reassoc_of% swapLeft B C
-  have swap₃ := reassoc_of% swapLeft D E
   let s : K.X (n + 1) ⟶ K.X n := a₁.hom ≫ biprod.fst ≫ φ.inv ≫ biprod.inl ≫ a₀.inv
-  let Q := Homotopy.nullHomotopicMap (singleBack K n s)
+  let Q := Homotopy.nullHomotopicMap' (singleBack K n s)
   have hq (i : ℤ) : Q.f i = rightOut g i ≫ rightIn g i := by
-    change (Homotopy.nullHomotopicMap _).f i = _
+    change (Homotopy.nullHomotopicMap' _).f i = _
     rw [pivotMap_f]
     by_cases h₀ : i = n
     · subst i
-      simp [rightOut, rightIn, hg₀, g₀, hmiddle, s, assoc, swap₀, -biprod.braiding_inv]
+      simp [rightOut, rightIn, hg₀, g₀, hmiddle, s, assoc, biprod.lift_eq]
     · by_cases h₁ : i = n + 1
       · subst i
-        simp [rightOut, rightIn, hg₁, g₁, hn.symm, hmiddle, s, assoc, swap₁,
-          -biprod.braiding_inv]
+        simp [rightOut, rightIn, hg₁, g₁, hn.symm, hmiddle, s, assoc, biprod.lift_eq]
       · simp only [h₀, h₁, dite_false]
         rw [(isZero_double_X φ.hom (step n) i h₀ h₁).eq_of_tgt (rightOut g i) 0, zero_comp]
   have hd (i j : ℤ) : rightIn g i ≫ K.d i j ≫ rightOut g j = T.d i j := by
@@ -339,28 +254,35 @@ theorem gaussianElimination [HasZeroObject V] [HasBinaryBiproducts V]
       subst j
       by_cases hi : i = n
       · subst i
-        simp [rightIn, rightOut, hg₀, hg₁, T, g₀, g₁, hmiddle, double_d _ _ hn, assoc, swap₀,
-          -biprod.braiding_inv, t₀, t₁]
+        simp [rightIn, rightOut, hg₀, hg₁, T, g₀, g₁, hmiddle, double_d _ _ hn, assoc,
+          biprod.lift_eq, t₀, t₁]
       · by_cases hi' : i = n + 1
         · exact (isZero_double_X φ.hom (step n) (i + 1) (by omega) (by omega)).eq_of_tgt _ _
         · exact (isZero_double_X φ.hom (step n) i hi hi').eq_of_src _ _
     · simp [K.shape i j hij, T.shape i j hij]
   let U := complementIso hq hd
-  let hT : Homotopy (𝟙 T) 0 := doubleContraction φ n
+  let a := summandIn (rightInOut g) hq hd
+  let b := summandOut (rightInOut g) hq hd
+  have hab : 𝟙 T = (a ≫ Q) ≫ b := HomologicalComplex.hom_ext _ _ fun i => by
+    change 𝟙 _ = (rightIn g i ≫ Q.f i) ≫ rightOut g i
+    simp [hq]
+  let hT : Homotopy (𝟙 T) 0 := (Homotopy.ofEq hab).trans <|
+    (((Homotopy.nullHomotopy' (singleBack K n s)).compLeft a).compRight b).trans
+      (Homotopy.ofEq (by simp))
   refine ⟨complement hq, x₀, x₁, xOut, ?_, ?_, ?_, ?_, ⟨hT⟩, U, strongRetract U hT⟩
   · intro i j hi hi' hj hj'
     change (leftIn g i ≫ K.d i j ≫ leftOut g j) ≫ (xOut j hj hj').hom = _
     rw [hin i hi hi', hout j hj hj']
-    simp [assoc]; rfl
+    simp
   · change (xOut (n - 1) (by omega) (by omega)).inv ≫
       (leftIn g (n - 1) ≫ K.d (n - 1) n ≫ leftOut g n) ≫ x₀.hom = _
     rw [hin (n - 1) (by omega) (by omega)]
     simp [leftOut, hg₀, g₀, a₀, A₀, assoc]
   · change x₀.inv ≫ (leftIn g n ≫ K.d n (n + 1) ≫ leftOut g (n + 1)) ≫ x₁.hom = _
-    simp [leftIn, leftOut, hg₀, hg₁, g₀, g₁, hmiddle, τ, assoc, swap₂, -biprod.braiding_inv]
+    simp [leftIn, leftOut, hg₀, hg₁, g₀, g₁, hmiddle, τ, assoc, biprod.lift_eq]
   · change x₁.inv ≫ (leftIn g (n + 1) ≫ K.d (n + 1) (n + 1 + 1) ≫ leftOut g (n + 1 + 1)) ≫
       (xOut (n + 1 + 1) (by omega) (by omega)).hom = _
     rw [hout (n + 1 + 1) (by omega) (by omega)]
-    simp [leftIn, hg₁, g₁, a₁, A₁, assoc, swap₃, -biprod.braiding_inv, Biprod.ofComponents]
+    simp [leftIn, hg₁, g₁, a₁, A₁, assoc, biprod.lift_eq, Biprod.ofComponents]
 
 end CochainComplex

@@ -14,7 +14,7 @@ The linear quadratic regulator (LQR) controls the linear system $x_{t+1} = A x_t
 - [Finite-horizon LQR cost](lqr-cost.md)
 - [Every control sequence costs at least the Riccati value](lqr-cost-ge.md)
 - [The linear feedback attains the Riccati value](lqr-cost-feedback.md)
-- [The Riccati recursion converges to the stabilizing solution](riccati-recursion-converges-to-the-stabilizing-solution.md)
+- [Convergence of the Riccati recursion to the stabilizing solution](riccati-recursion-converges-to-the-stabilizing-solution.md)
 - [Infinite-horizon optimality of the stabilizing Riccati feedback](infinite-horizon-lqr-optimality-of-the-stabilizing-feedback.md)
 - [Exact cost decomposition for finite-horizon LQR](exact-cost-decomposition-and-unique-optimal-control-of-finite-horizon-lqr.md)
 

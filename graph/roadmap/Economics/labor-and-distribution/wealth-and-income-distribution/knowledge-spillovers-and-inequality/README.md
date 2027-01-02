@@ -11,7 +11,7 @@ In a steady state, the elasticity of access to knowledge must be the same at eve
 
 - [Equilibrium percentiles rise with the ratio of elasticity to spillovers](equilibrium-percentiles-rise-with-the-ratio-of-elasticity-to-spillovers.md)
 - [Vanishing spillovers give equality](vanishing-spillovers-give-equality.md)
-- [The steady-state growth function is increasing](the-steady-state-growth-function-is-increasing.md)
+- [Monotonicity of the steady-state growth function](the-steady-state-growth-function-is-increasing.md)
 - [Growth with copying from leaders](growth-with-copying-from-leaders.md): the definitions
 
 ## Sources

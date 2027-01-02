@@ -106,8 +106,8 @@ private lemma not_isIntegral_add_div_two (σ : K ≃+* K) (hp : σ β ≠ β) (h
     exact sub_nonpos.mpr (pow_le_pow_left₀ (norm_nonneg _) h 2)
   rcases sq_eq_sq_iff_eq_or_eq_neg.mp (h1.trans (one_pow 2).symm) with h | h
   · have g := im (φ.comp σ.symm.toRingHom)
-    simp only [h, map_one, RingHom.comp_apply, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, RingEquiv.symm_apply_apply] at g
+    simp only [h, map_one, RingHom.comp_apply, RingEquiv.coe_toRingHom,
+      RingEquiv.symm_apply_apply] at g
     have g' := congrArg Complex.re g
     simp only [Complex.one_re, Complex.ofReal_re] at g'
     linarith

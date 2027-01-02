@@ -12,6 +12,7 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.Combinatorics.Digraph.OverlapLabeling
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.SetTheory.Cardinal.NatCard
 
 /-!
 # Short overlap labelings over a finite alphabet
@@ -32,54 +33,29 @@ open Filter Topology
 namespace MathlibExt.Combinatorics.Digraph.OverlapReadability
 private theorem card_bipOverlapLabeling_le
     (α : Type) [Fintype α] (n m k : ℕ) (hq : Fintype.card α ≤ 2 ^ k) :
-    Nat.card {G : Fin n → Fin n → Prop //
+    Nat.card {G : Fin n → Fin n → Prop |
       ∃ (ℓs ℓp : Fin n → List α) (r : ℕ), r ≤ m ∧ IsBipOverlapLabeling G ℓs ℓp r}
       ≤ (m + 1) * 2 ^ (k * (2 * n * m)) := by
-  classical
-  let Graph := {G : Fin n → Fin n → Prop //
-    ∃ (ℓs ℓp : Fin n → List α) (r : ℕ), r ≤ m ∧ IsBipOverlapLabeling G ℓs ℓp r}
   let Code := (r : Fin (m + 1)) ×
     ((Fin n → List.Vector α r.val) × (Fin n → List.Vector α r.val))
-  have witnesses (G : Graph) : ∃ r : Fin (m + 1),
-      ∃ s p : Fin n → List.Vector α r.val,
-        ∀ u v, G.val u v ↔ 0 < ov (s u).val (p v).val := by
-    obtain ⟨s, p, r, hr, hs, hp, hG⟩ := G.property
-    exact ⟨⟨r, by omega⟩, fun u => ⟨s u, hs u⟩,
-      fun v => ⟨p v, hp v⟩, hG⟩
-  choose r s p hG using witnesses
-  let encode (G : Graph) : Code := ⟨r G, s G, p G⟩
   let decode (z : Code) (u v : Fin n) : Prop := 0 < ov (z.2.1 u).val (z.2.2 v).val
-  have hdecode (G : Graph) : decode (encode G) = G.val := by
-    funext u v
-    exact propext (hG G u v).symm
-  have hinj : Function.Injective encode := by
-    intro G H h
-    apply Subtype.ext
-    rw [← hdecode G, ← hdecode H, h]
   calc
-    Nat.card Graph ≤ Nat.card Code := Nat.card_le_card_of_injective encode hinj
-    _ = ∑ r : Fin (m + 1), (Fintype.card α ^ r.val) ^ n *
-        (Fintype.card α ^ r.val) ^ n := by
+    _ ≤ Nat.card (Set.range decode) := by
+      refine Nat.card_mono (Set.toFinite _) ?_
+      rintro G ⟨s, p, r, hr, hs, hp, hG⟩
+      refine ⟨⟨⟨r, Nat.lt_succ_of_le hr⟩, fun u => ⟨s u, hs u⟩, fun v => ⟨p v, hp v⟩⟩, ?_⟩
+      funext u v
+      exact propext (hG u v).symm
+    _ ≤ Nat.card Code := Finite.card_range_le decode
+    _ = ∑ r : Fin (m + 1), Fintype.card α ^ (2 * n * r.val) := by
       simp [Code, Nat.card_eq_fintype_card, Fintype.card_sigma, Fintype.card_prod,
-        card_vector]
+        card_vector, pow_mul', pow_two]
     _ ≤ ∑ _r : Fin (m + 1), 2 ^ (k * (2 * n * m)) := by
       apply Finset.sum_le_sum
       intro r _
-      have hbase : (Fintype.card α ^ r.val) ^ n ≤ (2 ^ k) ^ (m * n) := by
-        calc
-          (Fintype.card α ^ r.val) ^ n ≤ ((2 ^ k) ^ r.val) ^ n := by
-            gcongr
-          _ = (2 ^ k) ^ (r.val * n) := (pow_mul _ _ _).symm
-          _ ≤ (2 ^ k) ^ (m * n) := by
-            apply Nat.pow_le_pow_right (by positivity)
-            exact Nat.mul_le_mul_right n (by omega)
-      calc
-        (Fintype.card α ^ r.val) ^ n * (Fintype.card α ^ r.val) ^ n
-            ≤ (2 ^ k) ^ (m * n) * (2 ^ k) ^ (m * n) := Nat.mul_le_mul hbase hbase
-        _ = 2 ^ (k * (2 * n * m)) := by
-          rw [← pow_add, ← pow_mul]
-          congr 1
-          ring
+      rw [pow_mul 2 k]
+      exact pow_le_pow hq (one_le_pow₀ (by decide))
+        (Nat.mul_le_mul_left _ (Nat.le_of_lt_succ r.isLt))
     _ = (m + 1) * 2 ^ (k * (2 * n * m)) := by simp
 
 /-- **Short labelings over a fixed alphabet are rare (bipartite graphs).**
@@ -119,35 +95,20 @@ public theorem tendsto_card_bipOverlapLabeling_lt_of_finite (α : Type) [Finite 
     have hn₂ : 2 * n ≤ n ^ 2 := by nlinarith
     apply Nat.le_sub_of_add_le
     nlinarith
-  have hshort : Nat.card {G : Fin n → Fin n → Prop //
+  have hshort : Nat.card {G : Fin n → Fin n → Prop |
       ∃ (ℓs ℓp : Fin n → List α) (r : ℕ),
         (r : ℝ) < c * n ∧ IsBipOverlapLabeling G ℓs ℓp r}
       ≤ (n + 1) * 2 ^ (n ^ 2 - n) := by
-    let embed : {G : Fin n → Fin n → Prop //
-        ∃ (ℓs ℓp : Fin n → List α) (r : ℕ),
-          (r : ℝ) < c * n ∧ IsBipOverlapLabeling G ℓs ℓp r} →
-        {G : Fin n → Fin n → Prop //
-          ∃ (ℓs ℓp : Fin n → List α) (r : ℕ), r ≤ m ∧ IsBipOverlapLabeling G ℓs ℓp r} :=
-      fun G => ⟨G.val, by
-        obtain ⟨s, p, r, hr, hG⟩ := G.property
+    calc
+      _ ≤ (m + 1) * 2 ^ (k * (2 * n * m)) := by
+        refine le_trans ?_ (card_bipOverlapLabeling_le α n m k hq)
+        refine Nat.card_mono (Set.toFinite _) ?_
+        rintro G ⟨s, p, r, hr, hG⟩
         refine ⟨s, p, r, ?_, hG⟩
         apply (Nat.le_div_iff_mul_le (by positivity)).mpr
-        have hr' : (r : ℝ) * (4 * k) < n := by
-          apply (lt_div_iff₀ hden).mp
-          convert hr using 1
-          dsimp [c]
-          ring
-        exact_mod_cast hr'.le⟩
-    calc
-      _ ≤ Nat.card {G : Fin n → Fin n → Prop //
-          ∃ (ℓs ℓp : Fin n → List α) (r : ℕ), r ≤ m ∧ IsBipOverlapLabeling G ℓs ℓp r} :=
-        Nat.card_le_card_of_injective embed (by
-          intro G H h
-          have heq := congrArg (fun z => z.val) h
-          exact Subtype.ext heq)
-      _ ≤ (m + 1) * 2 ^ (k * (2 * n * m)) := card_bipOverlapLabeling_le α n m k hq
-      _ ≤ (n + 1) * 2 ^ (n ^ 2 - n) := by
-        gcongr
+        simp only [c, one_div_mul_eq_div, lt_div_iff₀ hden] at hr
+        exact_mod_cast hr.le
+      _ ≤ (n + 1) * 2 ^ (n ^ 2 - n) := by gcongr
   calc
     _ ≤ (((n + 1) * 2 ^ (n ^ 2 - n) : ℕ) : ℝ) / 2 ^ (n ^ 2) := by
       exact div_le_div_of_nonneg_right (by exact_mod_cast hshort) (by positivity)

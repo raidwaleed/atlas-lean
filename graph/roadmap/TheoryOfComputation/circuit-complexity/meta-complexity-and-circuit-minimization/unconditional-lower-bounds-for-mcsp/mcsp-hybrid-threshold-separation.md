@@ -5,7 +5,7 @@ In the Bernoulli truth-table hybrid, take an integer $i$ with $0\le i<t$ and $s_
 ## Depends on
 
 - [Bernoulli truth-table hybrid for MCSP](mcsp-bernoulli-hybrid.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 
 ## Proof depends on
 

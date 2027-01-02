@@ -48,7 +48,7 @@ private theorem slices (hu : IsOpen U)
     · intro i; exact ((hc i).uncurry_right t ht).continuousAt (hu.mem_nhds hx)
   · unfold jac Function.uncurry
     apply continuousOn_finsetSum; intro i _
-    let L := ContinuousLinearMap.smulRightL ℝ (Fin n → ℝ) E (ContinuousLinearMap.proj (R := ℝ) i)
+    let L := ContinuousLinearMap.smulRightL ℝ ℝ ℝ (Fin n → ℝ) E (ContinuousLinearMap.proj (R := ℝ) i)
     exact L.continuous.comp_continuousOn (hc i)
 
 variable [MeasurableSpace A] [OpensMeasurableSpace A]

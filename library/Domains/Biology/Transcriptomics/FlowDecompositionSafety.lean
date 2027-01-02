@@ -148,11 +148,6 @@ private lemma mem_edges_of_infix {Q L : List V} {e : V × V} (h : Q <:+: L) (he 
   obtain ⟨l₁, l₂, rfl⟩ := mem_edges_iff.mp he
   exact mem_edges_iff.mpr ⟨s ++ l₁, l₂ ++ t, by simp⟩
 
-private lemma mem_of_mem_edges {l : List V} {a b : V} (h : (a, b) ∈ edges l) :
-    a ∈ l ∧ b ∈ l := by
-  obtain ⟨l₁, l₂, rfl⟩ := mem_edges_iff.mp h
-  simp
-
 private lemma map_fst_edges : ∀ l : List V, (edges l).map Prod.fst = l.dropLast
   | [] => rfl
   | [_] => rfl
@@ -172,49 +167,22 @@ private lemma rel_of_mem_edges {R : V → V → Prop} {l : List V} (h : l.IsChai
   obtain ⟨l₁, l₂, rfl⟩ := mem_edges_iff.mp he
   exact (List.isChain_append_cons_cons.mp h).2.1
 
-private lemma eq_of_mem_edges_of_nodup : ∀ {l : List V}, l.Nodup → ∀ {a b c : V},
-    (a, b) ∈ edges l → (a, c) ∈ edges l → b = c
-  | [], _, _, _, _, h, _ => by simp [edges] at h
-  | [_], _, _, _, _, h, _ => by simp [edges] at h
-  | x :: y :: l, hl, a, b, c, hb, hc => by
-    rw [edges_cons_cons, List.mem_cons] at hb hc
-    have hx : x ∉ y :: l := (List.nodup_cons.mp hl).1
-    rcases hb with hb | hb <;> rcases hc with hc | hc
-    · obtain ⟨-, rfl⟩ := Prod.mk.inj hb
-      obtain ⟨-, rfl⟩ := Prod.mk.inj hc
-      rfl
-    · obtain ⟨rfl, -⟩ := Prod.mk.inj hb
-      exact absurd (mem_of_mem_edges hc).1 hx
-    · obtain ⟨rfl, -⟩ := Prod.mk.inj hc
-      exact absurd (mem_of_mem_edges hb).1 hx
-    · exact eq_of_mem_edges_of_nodup (List.nodup_cons.mp hl).2 hb hc
+/-- If the vertices are distinct, the initial vertices of the successive edges are distinct. -/
+private lemma nodup_map_fst_edges {l : List V} (hl : l.Nodup) :
+    ((edges l).map Prod.fst).Nodup := by
+  rw [map_fst_edges]
+  exact hl.sublist (List.dropLast_sublist l)
 
-private lemma nodup_edges : ∀ {l : List V}, l.Nodup → (edges l).Nodup
-  | [], _ => List.nodup_nil
-  | [_], _ => List.nodup_nil
-  | x :: y :: l, hl => by
-    rw [edges_cons_cons, List.nodup_cons]
-    refine ⟨fun h => (List.nodup_cons.mp hl).1 (mem_of_mem_edges h).1, ?_⟩
-    exact nodup_edges (List.nodup_cons.mp hl).2
+private lemma eq_of_mem_edges_of_nodup {l : List V} (hl : l.Nodup) {a b c : V}
+    (hb : (a, b) ∈ edges l) (hc : (a, c) ∈ edges l) : b = c :=
+  (Prod.mk.inj (List.inj_on_of_nodup_map (nodup_map_fst_edges hl) hb hc rfl)).2
 
-private lemma pairwise_transGen_of_isChain {R : V → V → Prop} :
-    ∀ {l : List V}, l.IsChain R → l.Pairwise (Relation.TransGen R)
-  | [], _ => List.Pairwise.nil
-  | [a], _ => List.pairwise_singleton _ a
-  | a :: b :: l, h => by
-    rw [List.isChain_cons_cons] at h
-    have ih := pairwise_transGen_of_isChain h.2
-    refine List.Pairwise.cons ?_ ih
-    intro y hy
-    rcases List.mem_cons.1 hy with rfl | hy
-    · exact .single h.1
-    · exact .head h.1 (List.rel_of_pairwise_cons ih hy)
+private lemma nodup_edges {l : List V} (hl : l.Nodup) : (edges l).Nodup :=
+  List.Nodup.of_map Prod.fst (nodup_map_fst_edges hl)
 
-private lemma transGen_mono {r s : V → V → Prop} (h : ∀ a b, r a b → s a b) {a b : V}
-    (hab : Relation.TransGen r a b) : Relation.TransGen s a b := by
-  induction hab with
-  | single hr => exact .single (h _ _ hr)
-  | tail _ hr ih => exact .tail ih (h _ _ hr)
+private lemma pairwise_transGen_of_isChain {R : V → V → Prop} {l : List V} (h : l.IsChain R) :
+    l.Pairwise (Relation.TransGen R) :=
+  (h.imp (fun _ _ hab => Relation.TransGen.single hab)).pairwise
 
 private lemma exists_eq_append_pair {l : List V} (h : 2 ≤ l.length) :
     ∃ l' a b, l = l' ++ [a, b] := by
@@ -534,6 +502,17 @@ private lemma isWeighting_of_decomposition {f : V → V → ℝ} (D : FlowDecomp
   ⟨fun q hq => (D.weight_pos q hq).le, D.isSourceSinkPath,
     fun u v => by rw [D.flow_eq u v, sum_filter]⟩
 
+/-- Extending a flow decomposition's weights by zero to a finite superset of its paths
+preserves the flow on each edge. -/
+private lemma flow_eq_of_subset_paths {f : V → V → ℝ} (D : FlowDecomposition f)
+    {S : Finset (List V)} (hS : D.paths ⊆ S) (a b : V) :
+    (∑ q ∈ S with (a, b) ∈ edges q, if q ∈ D.paths then D.weight q else 0) = f a b := by
+  rw [← sum_filter, D.flow_eq a b]
+  refine sum_congr ?_ (fun _ _ => rfl)
+  ext q
+  simp only [mem_filter]
+  exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨hS h.1, h.2⟩, h.1⟩⟩
+
 private lemma throughWeight_eq_wt {f : V → V → ℝ} (D : FlowDecomposition f) (P : List V) :
     throughWeight D P = wt D.paths D.weight P := by
   rw [throughWeight, wt, sum_filter]
@@ -646,11 +625,8 @@ private lemma exists_forward {f : V → V → ℝ} (hf : IsFlowGraph f) (v : V) 
   intro v ih
   by_cases h0 : outflow f v = 0
   · exact ⟨[], List.isChain_singleton v, by simp [h0]⟩
-  · obtain ⟨w, hw⟩ : ∃ w, 0 < f v w := by
-      by_contra hcon
-      push Not at hcon
-      exact h0 (le_antisymm (sum_nonpos fun w _ => hcon w)
-        (sum_nonneg fun w _ => hf.nonneg v w))
+  · obtain ⟨w, _, hw0⟩ := exists_ne_zero_of_sum_ne_zero (f := f v) (s := univ) h0
+    have hw := (hf.nonneg v w).lt_of_ne hw0.symm
     obtain ⟨q, hq, hlast⟩ := ih w (Relation.TransGen.single hw)
     refine ⟨w :: q, List.isChain_cons_cons.mpr ⟨hw, hq⟩, ?_⟩
     simpa using hlast
@@ -669,11 +645,8 @@ private lemma exists_backward {f : V → V → ℝ} (hf : IsFlowGraph f) (v : V)
   intro v ih
   by_cases h0 : inflow f v = 0
   · exact ⟨[], List.isChain_singleton v, by simp [h0]⟩
-  · obtain ⟨u, hu⟩ : ∃ u, 0 < f u v := by
-      by_contra hcon
-      push Not at hcon
-      exact h0 (le_antisymm (sum_nonpos fun u _ => hcon u)
-        (sum_nonneg fun u _ => hf.nonneg u v))
+  · obtain ⟨u, _, hu0⟩ := exists_ne_zero_of_sum_ne_zero (f := fun u => f u v) (s := univ) h0
+    have hu := (hf.nonneg u v).lt_of_ne hu0.symm
     obtain ⟨q, hq, hhead⟩ := ih u (Relation.TransGen.single hu)
     refine ⟨q ++ [u], ?_, ?_⟩
     · rw [IsGraphPath, List.isChain_append]
@@ -725,6 +698,12 @@ private lemma pin_sub_pout : ∀ (p : List V), 2 ≤ p.length → ∀ h : V,
       simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at ih ⊢
       linarith
 
+/-- On a path of a flow graph, the indicator of edge membership equals the edge count. -/
+private lemma edge_indicator_eq_count {f : V → V → ℝ} (hf : IsFlowGraph f) {p : List V}
+    (hp : IsGraphPath f p) (e : V × V) :
+    (if e ∈ edges p then (1 : ℝ) else 0) = ((edges p).count e : ℝ) := by
+  rw [(nodup_edges (nodup_of_isGraphPath hf hp)).count, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
+
 /-- **Existence of flow decompositions.** Every flow graph `f` (`IsFlowGraph f`) has a flow
 decomposition.
 
@@ -765,7 +744,6 @@ theorem exists_flowDecomposition {f : V → V → ℝ} (hf : IsFlowGraph f) :
       have : (qb ++ u :: v :: qf).getLast? = (v :: qf).getLast? := by
         rw [List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _), List.getLast?_cons_cons]
       rwa [hp_def, this] at ht
-  have hnodup := nodup_of_isGraphPath hf hpath
   have hne : (edges p).toFinset.Nonempty :=
     ⟨(u, v), List.mem_toFinset.mpr (mem_edges_iff.mpr ⟨qb, qf, rfl⟩)⟩
   set δ := (edges p).toFinset.inf' hne (fun e => f e.1 e.2) with hδ_def
@@ -773,13 +751,7 @@ theorem exists_flowDecomposition {f : V → V → ℝ} (hf : IsFlowGraph f) :
     (lt_inf'_iff _).mpr fun e he => pos_of_mem_edges hpath (List.mem_toFinset.mp he)
   have hδle : ∀ e ∈ edges p, δ ≤ f e.1 e.2 := fun e he => inf'_le _ (List.mem_toFinset.mpr he)
   obtain ⟨e₀, he₀, he₀δ⟩ := exists_mem_eq_inf' hne (fun e => f e.1 e.2)
-  have hcount : ∀ e, ((edges p).count e : ℝ) = if e ∈ edges p then 1 else 0 := by
-    intro e
-    split_ifs with he
-    · rw [List.count_eq_one_of_mem (nodup_edges hnodup) he]
-      simp
-    · rw [List.count_eq_zero_of_not_mem he]
-      simp
+  have hcount := fun e => (edge_indicator_eq_count hf hpath e).symm
   set g : V → V → ℝ := fun a b => f a b - δ * ((edges p).count (a, b) : ℝ) with hg_def
   have hg_le : ∀ a b, g a b ≤ f a b := fun a b => by
     have : (0 : ℝ) ≤ (edges p).count (a, b) := Nat.cast_nonneg _
@@ -800,19 +772,20 @@ theorem exists_flowDecomposition {f : V → V → ℝ} (hf : IsFlowGraph f) :
   have hout_le : ∀ h, outflow g h ≤ outflow f h := fun h => sum_le_sum fun b _ => hg_le h b
   have hin_nn : ∀ h, 0 ≤ inflow g h := fun h => sum_nonneg fun a _ => hg_nonneg a h
   have hout_nn : ∀ h, 0 ≤ outflow g h := fun h => sum_nonneg fun b _ => hg_nonneg h b
-  have hgflow : IsFlowGraph g := by
-    refine ⟨hg_nonneg, fun w hw => hf.acyclic w
-      (transGen_mono (fun a b (h : IsEdge g a b) => lt_of_lt_of_le h (hg_le a b)) hw), ?_⟩
+  -- The residual flow balances at every internal vertex of the original graph.
+  have residual_conservation : ∀ h, inflow f h ≠ 0 → outflow f h ≠ 0 →
+      inflow g h = outflow g h := by
     intro h hin hout
-    have hin' : inflow f h ≠ 0 := fun h0 => hin (le_antisymm (h0 ▸ hin_le h) (hin_nn h))
-    have hout' : outflow f h ≠ 0 := fun h0 => hout (le_antisymm (h0 ▸ hout_le h) (hout_nn h))
-    have hcons := hf.conservation h hin' hout'
-    have hnh : h ∉ p.head? := fun hh => hin' (hp.2.2.1 h hh)
-    have hnl : h ∉ p.getLast? := fun hh => hout' (hp.2.2.2 h hh)
-    have := hdiff h
-    simp only [hnh, hnl, ite_false, sub_self] at this
-    have hpp : pin p h = pout p h := by linarith
-    rw [hgin, hgout, hcons, hpp]
+    have hnh : h ∉ p.head? := fun hh => hin (hp.2.2.1 h hh)
+    have hnl : h ∉ p.getLast? := fun hh => hout (hp.2.2.2 h hh)
+    have hpp : pin p h = pout p h := sub_eq_zero.mp (by simpa [hnh, hnl] using hdiff h)
+    rw [hgin, hgout, hf.conservation h hin hout, hpp]
+  have hgflow : IsFlowGraph g := by
+    have hsub : IsEdge g ≤ IsEdge f := fun a b h => lt_of_lt_of_le h (hg_le a b)
+    refine ⟨hg_nonneg, fun w hw => hf.acyclic w (Relation.TransGen.mono hsub w w hw), ?_⟩
+    intro h hin hout
+    exact residual_conservation h (fun h0 => hin (le_antisymm (h0 ▸ hin_le h) (hin_nn h)))
+      (fun h0 => hout (le_antisymm (h0 ▸ hout_le h) (hout_nn h)))
   have hcard : (univ.filter fun e : V × V => 0 < g e.1 e.2).card < n := by
     rw [← hn]
     apply card_lt_card
@@ -839,46 +812,20 @@ theorem exists_flowDecomposition {f : V → V → ℝ} (hf : IsFlowGraph f) :
       simp only [List.head?_cons, Option.mem_def, Option.some.injEq] at hs'
       subst hs'
       have hw : 0 < g s'' w := (List.isChain_cons_cons.mp hch).1
-      have houtg : 0 < outflow g s'' :=
-        lt_of_lt_of_le hw (single_le_sum (f := fun b => g s'' b)
-          (fun b _ => hg_nonneg s'' b) (mem_univ w))
-      have houtf : 0 < outflow f s'' := lt_of_lt_of_le houtg (hout_le s'')
+      have houtg := hw.trans_le (le_outflow hgflow s'' w)
       by_contra hne
-      have hcons := hf.conservation s'' hne houtf.ne'
-      have h0 := hsq s'' (by simp)
-      by_cases hl : s'' ∈ p.getLast?
-      · exact houtf.ne' (hp.2.2.2 s'' hl)
-      · by_cases hh : s'' ∈ p.head?
-        · exact hne (hp.2.2.1 s'' hh)
-        · have := hdiff s''
-          simp only [hl, hh, ite_false, sub_self] at this
-          have hpp : pin p s'' = pout p s'' := by linarith
-          rw [hgin, hpp] at h0
-          rw [hgout] at houtg
-          linarith
+      have heq := residual_conservation s'' hne (houtg.trans_le (hout_le s'')).ne'
+      exact houtg.ne' (heq.symm.trans (hsq s'' (by simp)))
     · intro t' ht'
       obtain ⟨l', z, t, rfl⟩ := exists_eq_append_pair hlen
       have htt : t' = t := by simpa using ht'.symm
       subst htt
       have hz : 0 < g z t' :=
         rel_of_mem_edges hch (mem_edges_iff.mpr ⟨l', [], by simp⟩)
-      have hing : 0 < inflow g t' :=
-        lt_of_lt_of_le hz (single_le_sum (f := fun a => g a t')
-          (fun a _ => hg_nonneg a t') (mem_univ z))
-      have hinf : 0 < inflow f t' := lt_of_lt_of_le hing (hin_le t')
+      have hing := hz.trans_le (le_inflow hgflow z t')
       by_contra hne
-      have hcons := hf.conservation t' hinf.ne' hne
-      have h0 := htq t' ht'
-      by_cases hh : t' ∈ p.head?
-      · exact hinf.ne' (hp.2.2.1 t' hh)
-      · by_cases hl : t' ∈ p.getLast?
-        · exact hne (hp.2.2.2 t' hl)
-        · have := hdiff t'
-          simp only [hl, hh, ite_false, sub_self] at this
-          have hpp : pin p t' = pout p t' := by linarith
-          rw [hgout, ← hpp] at h0
-          rw [hgin] at hing
-          linarith
+      have heq := residual_conservation t' (hing.trans_le (hin_le t')).ne' hne
+      exact hing.ne' (heq.trans (htq t' ht'))
   refine ⟨⟨insert p D'.paths,
     fun q => (if q ∈ D'.paths then D'.weight q else 0) + (if q = p then δ else 0), ?_, ?_, ?_⟩⟩
   · intro q hq
@@ -897,33 +844,9 @@ theorem exists_flowDecomposition {f : V → V → ℝ} (hf : IsFlowGraph f) :
     · exact hp
     · exact hD' q hq
   · intro a b
-    rw [sum_filter]
-    have e1 : (∑ q ∈ insert p D'.paths,
-        if (a, b) ∈ edges q then (if q ∈ D'.paths then D'.weight q else 0) else 0) =
-        ∑ q ∈ D'.paths with (a, b) ∈ edges q, D'.weight q := by
-      rw [sum_filter, ← sum_subset (subset_insert p D'.paths)]
-      · exact sum_congr rfl fun q hq => by simp [hq]
-      · intro q _ hq
-        simp [hq]
-    have e2 : (∑ q ∈ insert p D'.paths, if (a, b) ∈ edges q then (if q = p then δ else 0) else 0)
-        = δ * ((edges p).count (a, b) : ℝ) := by
-      rw [hcount]
-      rw [sum_eq_single p]
-      · split_ifs <;> simp
-      · intro q _ hqp
-        simp [hqp]
-      · intro hp'
-        exact absurd (mem_insert_self p D'.paths) hp'
-    have e3 : (∑ q ∈ insert p D'.paths, if (a, b) ∈ edges q then
-        ((if q ∈ D'.paths then D'.weight q else 0) + (if q = p then δ else 0)) else 0) =
-        (∑ q ∈ insert p D'.paths,
-          if (a, b) ∈ edges q then (if q ∈ D'.paths then D'.weight q else 0) else 0) +
-        ∑ q ∈ insert p D'.paths, if (a, b) ∈ edges q then (if q = p then δ else 0) else 0 := by
-      rw [← sum_add_distrib]
-      exact sum_congr rfl fun q _ => by split_ifs <;> simp
-    rw [e3, e1, e2, ← D'.flow_eq a b]
-    simp only [hg_def]
-    ring
+    rw [sum_add_distrib, flow_eq_of_subset_paths D' (subset_insert p D'.paths), sum_ite_eq']
+    simp only [mem_filter, mem_insert_self, true_and, hg_def, hcount, mul_ite, mul_one, mul_zero,
+      sub_add_cancel]
 
 end Existence
 
@@ -968,23 +891,8 @@ private lemma sum_ite_update {S : Finset (List V)} (x : List V → ℝ) (δ : �
       (if q = X then 1 else 0) - (if q = Y then 1 else 0)) else 0) =
     (∑ q ∈ S, if c q then x q else 0) + δ * ((if c X' then 1 else 0) + (if c Y' then 1 else 0) -
       (if c X then 1 else 0) - (if c Y then 1 else 0)) := by
-  have key : ∀ A ∈ S, (∑ q ∈ S, if c q then (if q = A then (1 : ℝ) else 0) else 0) =
-      if c A then 1 else 0 := by
-    intro A hA
-    rw [sum_eq_single A]
-    · simp
-    · intro q _ hq
-      simp [hq]
-    · intro h
-      exact absurd hA h
-  rw [sum_congr rfl fun q _ => (show (if c q then x q + δ * ((if q = X' then (1 : ℝ) else 0) +
-      (if q = Y' then 1 else 0) - (if q = X then 1 else 0) - (if q = Y then 1 else 0)) else 0) =
-      (if c q then x q else 0) + δ * ((if c q then (if q = X' then 1 else 0) else 0) +
-      (if c q then (if q = Y' then 1 else 0) else 0) -
-      (if c q then (if q = X then 1 else 0) else 0) -
-      (if c q then (if q = Y then 1 else 0) else 0)) by split_ifs <;> ring)]
-  rw [sum_add_distrib, ← mul_sum, sum_sub_distrib, sum_sub_distrib, sum_add_distrib,
-    key X' hX', key Y' hY', key X hX, key Y hY]
+  rw [← sum_filter, ← sum_filter, sum_add_distrib, ← mul_sum]
+  simp only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_filter, hX, hY, hX', hY', true_and]
 
 omit [DecidableEq V] in
 private lemma isSourceSinkPath_splice {f : V → V → ℝ} {x₁ x₂ y₁ y₂ : List V} {a b v : V}
@@ -1006,15 +914,6 @@ private lemma isSourceSinkPath_splice {f : V → V → ℝ} {x₁ x₂ y₁ y₂
       List.getLast?_append_of_ne_nil _ (List.cons_ne_nil _ _)
     rwa [e2, ← e1]
 
-omit [Fintype V] in
-private lemma ite_mem_eq_count {L : List (V × V)} (hL : L.Nodup) (e : V × V) :
-    (if e ∈ L then (1 : ℝ) else 0) = (L.count e : ℝ) := by
-  split_ifs with h
-  · rw [List.count_eq_one_of_mem hL h]
-    simp
-  · rw [List.count_eq_zero_of_not_mem h]
-    simp
-
 private lemma edge_indicator_swap {f : V → V → ℝ} (hf : IsFlowGraph f) {x₁ x₂ y₁ y₂ : List V}
     {a b v : V} (hX : IsSourceSinkPath f (x₁ ++ a :: b :: x₂))
     (hY : IsSourceSinkPath f (y₁ ++ a :: v :: y₂)) (e : V × V) :
@@ -1024,10 +923,8 @@ private lemma edge_indicator_swap {f : V → V → ℝ} (hf : IsFlowGraph f) {x�
       (if e ∈ edges (y₁ ++ a :: v :: y₂) then 1 else 0) = 0 := by
   have hX' := isSourceSinkPath_splice hX hY
   have hY' := isSourceSinkPath_splice hY hX
-  rw [ite_mem_eq_count (nodup_edges (nodup_of_isGraphPath hf hX'.2.1)),
-    ite_mem_eq_count (nodup_edges (nodup_of_isGraphPath hf hY'.2.1)),
-    ite_mem_eq_count (nodup_edges (nodup_of_isGraphPath hf hX.2.1)),
-    ite_mem_eq_count (nodup_edges (nodup_of_isGraphPath hf hY.2.1)),
+  rw [edge_indicator_eq_count hf hX'.2.1, edge_indicator_eq_count hf hY'.2.1,
+    edge_indicator_eq_count hf hX.2.1, edge_indicator_eq_count hf hY.2.1,
     edges_append_cons x₁ a (v :: y₂), edges_append_cons y₁ a (b :: x₂),
     edges_append_cons x₁ a (b :: x₂), edges_append_cons y₁ a (v :: y₂)]
   simp only [List.count_append]
@@ -1072,9 +969,22 @@ private lemma infix_of_reach {f : V → V → ℝ} (hf : IsFlowGraph f) {Q M L�
       exact hnot w (by simp) (by rw [hL₂]; simp)
 
 omit [Fintype V] [DecidableEq V] in
-private lemma take_eq_append {P : List V} {i : ℕ} (hi : i < P.length) :
-    P.take (i + 1) = P.take i ++ [P[i]] := by
-  rw [← List.take_concat_get hi, List.concat_eq_append]
+/-- For a positive index within the list, split the two successive prefixes at the last edge. -/
+private lemma take_last_edge {P : List V} {i : ℕ} (hi0 : 0 < i) (hi : i < P.length) :
+    P.take i = P.take (i - 1) ++ [P[i - 1]] ∧
+      P.take (i + 1) = P.take (i - 1) ++ [P[i - 1], P[i]] := by
+  have h := List.take_succ_eq_append_getElem (by omega : i - 1 < P.length)
+  rw [Nat.sub_add_cancel hi0] at h
+  refine ⟨h, ?_⟩
+  rw [List.take_succ_eq_append_getElem hi, h, List.append_assoc, List.singleton_append]
+
+omit [Fintype V] [DecidableEq V] in
+/-- If a list contains the prefix through a positive, in-bounds index, it contains its last edge. -/
+private lemma mem_edges_of_take_infix {P q : List V} {i : ℕ} (hi0 : 0 < i) (hi : i < P.length)
+    (h : P.take (i + 1) <:+: q) : (P[i - 1], P[i]) ∈ edges q := by
+  apply mem_edges_of_infix h
+  rw [(take_last_edge hi0 hi).2]
+  exact mem_edges_iff.mpr ⟨P.take (i - 1), [], by simp⟩
 
 private lemma swap_lt {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset (List V)}
     (hT : ∀ q, IsSourceSinkPath f q → q ∈ T) {x : List V → ℝ} (hw : IsWeighting f T x)
@@ -1084,15 +994,9 @@ private lemma swap_lt {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset (Li
     (hvb : v ≠ P[i]) (hYv : (P[i - 1], v) ∈ edges Y) :
     ∃ x', IsWeighting f T x' ∧ pot P T x' < pot P T x := by
   have hi1 : i - 1 < P.length := by omega
-  have htake_i : P.take i = P.take (i - 1) ++ [P[i - 1]] := by
-    rw [← take_eq_append hi1, show i - 1 + 1 = i by omega]
-  have htake_succ : P.take (i + 1) = P.take (i - 1) ++ [P[i - 1], P[i]] := by
-    rw [take_eq_append hi, htake_i, List.append_assoc, List.singleton_append]
-  have hab_edge : (P[i - 1], P[i]) ∈ edges X := by
-    apply mem_edges_of_infix hXP
-    rw [htake_succ]
-    exact mem_edges_iff.mpr ⟨P.take (i - 1), [], by simp⟩
-  obtain ⟨x₁, x₂, rfl⟩ := mem_edges_iff.mp hab_edge
+  have hi0 : 0 < i := by omega
+  have htake_i := (take_last_edge hi0 hi).1
+  obtain ⟨x₁, x₂, rfl⟩ := mem_edges_iff.mp (mem_edges_of_take_infix hi0 hi hXP)
   obtain ⟨y₁, y₂, rfl⟩ := mem_edges_iff.mp hYv
   have hXs : IsSourceSinkPath f (x₁ ++ P[i - 1] :: P[i] :: x₂) := hw.2.1 _ hX
   have hYs : IsSourceSinkPath f (y₁ ++ P[i - 1] :: v :: y₂) := hw.2.1 _ hY
@@ -1109,12 +1013,12 @@ private lemma swap_lt {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset (Li
     ⟨min _ _, min_le_left _ _, min_le_right _ _, lt_min hxX hxY⟩
   have hQpath : IsGraphPath f (P.take (i - 1) ++ [P[i - 1]]) := by
     rw [← htake_i]
-    exact List.IsChain.infix hP (List.take_prefix i P).isInfix
-  -- prefixes of `P` up to length `i` sit before the splice vertex in every path
-  have hpre : ∀ j ≤ i, ∀ L₁ L₂ : List V,
-      IsGraphPath f (L₁ ++ P[i - 1] :: L₂) → P.take j <:+: L₁ ++ P[i - 1] :: L₂ →
-      P.take j <:+: L₁ ++ [P[i - 1]] := by
-    intro j hj L₁ L₂ hL hML
+    exact List.IsChain.take hP i
+  -- Prefixes of length at most i occur independently of the suffix after the splice vertex.
+  have hpre : ∀ j ≤ i, ∀ {L₁ L₂ : List V}, IsGraphPath f (L₁ ++ P[i - 1] :: L₂) →
+      (P.take j <:+: L₁ ++ P[i - 1] :: L₂ ↔ P.take j <:+: L₁ ++ [P[i - 1]]) := by
+    intro j hj L₁ L₂ hL
+    refine ⟨fun hML => ?_, fun h => h.trans (List.IsPrefix.isInfix ⟨L₂, by simp⟩)⟩
     by_cases hM0 : P.take j = []
     · rw [hM0]
       exact List.nil_infix
@@ -1133,64 +1037,28 @@ private lemma swap_lt {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset (Li
     (if P.take j <:+: Y then 1 else 0)
   have hwt : ∀ j, wt T x' (P.take j) = wt T x (P.take j) + δ * D j := fun j =>
     sum_ite_update x δ hX hY hX'T hY'T (fun q => P.take j <:+: q)
-  have hD : ∀ j, D j ≤ 0 := by
-    intro j
-    by_cases hj : j ≤ i
-    · have h1 : (if P.take j <:+: X' then (1 : ℝ) else 0) ≤ if P.take j <:+: X then 1 else 0 := by
-        split_ifs with ha hb hb
-        · exact le_rfl
-        · exact absurd ((hpre j hj x₁ (v :: y₂) hX's.2.1 ha).trans
-            (List.IsPrefix.isInfix ⟨P[i] :: x₂, by simp [hX_def]⟩)) hb
-        · norm_num
-        · exact le_rfl
-      have h2 : (if P.take j <:+: Y' then (1 : ℝ) else 0) ≤ if P.take j <:+: Y then 1 else 0 := by
-        split_ifs with ha hb hb
-        · exact le_rfl
-        · exact absurd ((hpre j hj y₁ (P[i] :: x₂) hY's.2.1 ha).trans
-            (List.IsPrefix.isInfix ⟨v :: y₂, by simp [hY_def]⟩)) hb
-        · norm_num
-        · exact le_rfl
-      simp only [D]
-      linarith
-    · have hpj : P.take (i + 1) <+: P.take j := List.take_prefix_take_left (by omega)
-      have hnX' : ¬ P.take j <:+: X' := by
-        intro h
-        have hab : (P[i - 1], P[i]) ∈ edges X' := by
-          apply mem_edges_of_infix (hpj.isInfix.trans h)
-          rw [htake_succ]
-          exact mem_edges_iff.mpr ⟨P.take (i - 1), [], by simp⟩
-        have hav : (P[i - 1], v) ∈ edges X' := mem_edges_iff.mpr ⟨x₁, y₂, rfl⟩
-        exact hvb (eq_of_mem_edges_of_nodup (nodup_of_isGraphPath hf hX's.2.1) hav hab)
-      have hnY' : ¬ P.take j <:+: Y' := by
-        intro h
-        have hQ : P.take i <:+: Y' :=
-          ((List.take_prefix_take_left (by omega : i ≤ i + 1)).isInfix.trans hpj.isInfix).trans h
-        apply hYP
-        refine (hpre i le_rfl y₁ (P[i] :: x₂) hY's.2.1 hQ).trans ?_
-        exact List.IsPrefix.isInfix ⟨v :: y₂, by simp [hY_def]⟩
-      have h3 : (0 : ℝ) ≤ if P.take j <:+: X then 1 else 0 := by split_ifs <;> norm_num
-      have h4 : (0 : ℝ) ≤ if P.take j <:+: Y then 1 else 0 := by split_ifs <;> norm_num
-      simp only [D, hnX', hnY', ite_false]
-      linarith
-  have hD1 : D (i + 1) ≤ -1 := by
-    have hnX' : ¬ P.take (i + 1) <:+: X' := by
+  -- Of the four paths, only X can contain a prefix longer than i.
+  have hD_long : ∀ j, i < j → D j = -(if P.take j <:+: X then 1 else 0) := by
+    intro j hj
+    have hnX' : ¬ P.take j <:+: X' := by
       intro h
-      have hab : (P[i - 1], P[i]) ∈ edges X' := by
-        apply mem_edges_of_infix h
-        rw [htake_succ]
-        exact mem_edges_iff.mpr ⟨P.take (i - 1), [], by simp⟩
+      have hab := mem_edges_of_take_infix hi0 hi ((List.take_prefix_take_left hj).isInfix.trans h)
       have hav : (P[i - 1], v) ∈ edges X' := mem_edges_iff.mpr ⟨x₁, y₂, rfl⟩
       exact hvb (eq_of_mem_edges_of_nodup (nodup_of_isGraphPath hf hX's.2.1) hav hab)
-    have hnY' : ¬ P.take (i + 1) <:+: Y' := by
-      intro h
-      have hQ : P.take i <:+: Y' :=
-        (List.take_prefix_take_left (by omega : i ≤ i + 1)).isInfix.trans h
-      apply hYP
-      refine (hpre i le_rfl y₁ (P[i] :: x₂) hY's.2.1 hQ).trans ?_
-      exact List.IsPrefix.isInfix ⟨v :: y₂, by simp [hY_def]⟩
-    have h4 : (0 : ℝ) ≤ if P.take (i + 1) <:+: Y then 1 else 0 := by split_ifs <;> norm_num
-    simp only [D, hnX', hnY', hXP, ite_false, ite_true]
-    linarith
+    have hpj : P.take i <:+: P.take j := (List.take_prefix_take_left hj.le).isInfix
+    have hnY : ¬ P.take j <:+: Y := fun h => hYP (hpj.trans h)
+    have hnY' : ¬ P.take j <:+: Y' := fun h =>
+      hYP ((hpre i le_rfl hYs.2.1).mpr ((hpre i le_rfl hY's.2.1).mp (hpj.trans h)))
+    simp [D, hnX', hnY', hnY]
+  have hD : ∀ j, D j ≤ 0 := by
+    intro j
+    rcases le_or_gt j i with hj | hj
+    · simp only [D, hX_def, hY_def, hX'_def, hY'_def, hpre j hj hXs.2.1, hpre j hj hYs.2.1,
+        hpre j hj hX's.2.1, hpre j hj hY's.2.1]
+      exact le_of_eq (by ring)
+    · rw [hD_long j hj]
+      split_ifs <;> norm_num
+  have hD1 : D (i + 1) = -1 := by rw [hD_long _ (Nat.lt_succ_self i), ite_eq_left hXP]
   refine ⟨x', ⟨?_, hw.2.1, ?_⟩, ?_⟩
   · intro q hq
     have h0 := hw.1 q hq
@@ -1219,8 +1087,10 @@ private lemma swap_lt {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset (Li
     apply sum_lt_sum
     · intro j _
       rw [hwt j]
-      nlinarith [hD j]
-    · exact ⟨i + 1, mem_range.mpr (by omega), by rw [hwt (i + 1)]; nlinarith [hD1]⟩
+      exact add_le_of_nonpos_right (mul_nonpos_of_nonneg_of_nonpos hδ.le (hD j))
+    · refine ⟨i + 1, mem_range.mpr (by omega), ?_⟩
+      rw [hwt, hD1, mul_neg_one, ← sub_eq_add_neg]
+      exact sub_lt_self _ hδ
 
 private lemma upper_step {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset (List V)}
     (hT : ∀ q, IsSourceSinkPath f q → q ∈ T) {x : List V → ℝ} (hw : IsWeighting f T x)
@@ -1230,10 +1100,6 @@ private lemma upper_step {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset 
     wt T x (P.take (i + 1)) ≤
       max (wt T x (P.take i) - (outflow f P[i - 1] - f P[i - 1] P[i])) 0 := by
   have hi1 : i - 1 < P.length := by omega
-  have htake_i : P.take i = P.take (i - 1) ++ [P[i - 1]] := by
-    rw [← take_eq_append hi1, show i - 1 + 1 = i by omega]
-  have htake_succ : P.take (i + 1) = P.take (i - 1) ++ [P[i - 1], P[i]] := by
-    rw [take_eq_append hi, htake_i, List.append_assoc, List.singleton_append]
   by_contra hcon
   rw [not_le, max_lt_iff] at hcon
   obtain ⟨h1, h2⟩ := hcon
@@ -1245,11 +1111,6 @@ private lemma upper_step {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset 
       · exact hne q hq h
       · exact le_rfl
     linarith
-  have hab_edge : ∀ q, P.take (i + 1) <:+: q → (P[i - 1], P[i]) ∈ edges q := by
-    intro q hq
-    apply mem_edges_of_infix hq
-    rw [htake_succ]
-    exact mem_edges_iff.mpr ⟨P.take (i - 1), [], by simp⟩
   have hexit_le : outflow f P[i - 1] - f P[i - 1] P[i] ≤
       ∑ q ∈ T, if (∃ v, v ≠ P[i] ∧ (P[i - 1], v) ∈ edges q) then x q else 0 := by
     rw [← sum_erase_snd f (P[i - 1], P[i])]
@@ -1286,7 +1147,7 @@ private lemma upper_step {f : V → V → ℝ} (hf : IsFlowGraph f) {T : Finset 
     · obtain ⟨hQ, v, hvb, hv⟩ := hc
       have hn : ¬ P.take (i + 1) <:+: q := fun h =>
         hvb (eq_of_mem_edges_of_nodup (nodup_of_isGraphPath hf (hw.2.1 q hq).2.1) hv
-          (hab_edge q h))
+          (mem_edges_of_take_infix (by omega) hi h))
       have hE : ∃ v, v ≠ P[i] ∧ (P[i - 1], v) ∈ edges q := ⟨v, hvb, hv⟩
       simp [hQ, hn, hE]
     · simp only [hc, ↓reduceIte]
@@ -1407,11 +1268,8 @@ theorem exists_throughWeight_le {f : V → V → ℝ} (hf : IsFlowGraph f) {P : 
       split_ifs with h
       · exact (D.weight_pos q h).le
       · exact le_rfl
-    · rw [D.flow_eq u v, sum_filter, ← sum_subset hDT]
-      · exact sum_congr rfl fun q hq => by rw [hxy0]; simp [hq]
-      · intro q _ hq
-        rw [hxy0]
-        simp [hq]
+    · rw [← sum_filter, ← flow_eq_of_subset_paths D hDT u v]
+      exact sum_congr rfl fun p _ => (hxy0 p).symm
   have hpot_cont : Continuous fun y : T → ℝ => pot P T (xOf y) :=
     continuous_finsetSum _ fun j _ => hcont_ite _
   obtain ⟨y, hyK, hymin⟩ := hcompact.exists_isMinOn hne hpot_cont.continuousOn
@@ -1448,15 +1306,14 @@ theorem exists_throughWeight_le {f : V → V → ℝ} (hf : IsFlowGraph f) {P : 
       have hi1 : i - 1 < P.length := by omega
       have h1 := upper_step hf hT hw hP hmin hi2 hi
       have h2' := ih (by omega)
-      have htake_i : P.take i = P.take (i - 1) ++ [P[i - 1]] := by
-        rw [← take_eq_append hi1, show i - 1 + 1 = i by omega]
+      obtain ⟨htake_i, htake_succ⟩ := take_last_edge (by omega) hi
       have hne0 : P.take (i - 1) ≠ [] := by
         apply List.ne_nil_of_length_pos
         rw [List.length_take]
         omega
       have hexc : excessFlow f (P.take (i + 1)) =
           excessFlow f (P.take i) - (outflow f P[i - 1] - f P[i - 1] P[i]) := by
-        rw [take_eq_append hi, htake_i, List.append_assoc, List.singleton_append]
+        rw [htake_succ, htake_i]
         exact excessFlow_append f hne0 _ _
       have hleak : 0 ≤ outflow f P[i - 1] - f P[i - 1] P[i] := by
         have := le_outflow hf P[i - 1] P[i]

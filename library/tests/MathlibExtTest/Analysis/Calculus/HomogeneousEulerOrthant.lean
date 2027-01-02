@@ -95,8 +95,8 @@ theorem cobbDouglas_euler_sum :
     ∑ i, (![4, 16] : Fin 2 → ℝ) i * fderiv ℝ cobbDouglas ![4, 16] (Pi.single i 1)
       = 3 := by
   have hsum :=
-    cobbDouglas_homogeneous.sum_mul_fderiv_single (x := ![4, 16]) cobbDouglas_pos
-      cobbDouglas_differentiable
+    cobbDouglas_homogeneous.sum_mul_fderiv_single (x := ![4, 16])
+      (fun i => (cobbDouglas_pos i).le) cobbDouglas_differentiable
   rw [cobbDouglas_at, show (3/4 : ℝ) * 4 = 3 by norm_num] at hsum
   exact hsum
 
@@ -124,8 +124,8 @@ theorem ratioFunc_euler_sum :
     ∑ i, (![1, 2] : Fin 2 → ℝ) i * fderiv ℝ ratioFunc ![1, 2] (Pi.single i 1)
       = 0 := by
   have hsum :=
-    ratioFunc_homogeneous.sum_mul_fderiv_single (x := ![1, 2]) ratioFunc_pos
-      ratioFunc_differentiable
+    ratioFunc_homogeneous.sum_mul_fderiv_single (x := ![1, 2])
+      (fun i => (ratioFunc_pos i).le) ratioFunc_differentiable
   rw [zero_mul] at hsum
   exact hsum
 

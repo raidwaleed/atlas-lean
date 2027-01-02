@@ -15,3 +15,5 @@ where $\delta_w$ is the point mass at $w\in\mathbb C$.
 ## Remarks
 
 The source's claims beyond the statement above. Tao and Vu define $\mu_A$ by its values on quadrants, $\mu_A(s,t)=\frac1n\#\{1\le i\le n:\operatorname{Re}\lambda_i\le s,\ \operatorname{Im}\lambda_i\le t\}$ for $s,t\in\mathbb R$, and note that $\mu_A$ is a probability measure on $\mathbb C$ supported on finitely many points (Tao and Vu, manuscript p. 2).
+
+Directly from the definition: no diagonalizability is required, and for Hermitian $A$ the measure $\mu_A$ is the pushforward of the [real empirical spectral measure](../empirical-spectral-measure-herm.md) under the inclusion of $\mathbb R$ into $\mathbb C$.

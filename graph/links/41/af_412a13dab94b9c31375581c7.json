@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/discretization-of-differential-equations/linear-multistep-methods/nonlinear-stability/shifted-field-form-of-a-one-sided-lipschitz-bound.md"}], "id": "af_412a13dab94b9c31375581c7", "object": [{"location": {"declaration": "MathlibExt.Analysis.Numerical.oneSidedLipschitzWith_iff"}}]}

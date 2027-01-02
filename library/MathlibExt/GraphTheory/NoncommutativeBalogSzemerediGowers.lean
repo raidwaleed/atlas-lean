@@ -250,7 +250,7 @@ private lemma popular_right_quotients (D : Finset G) (M : ℝ) (hM : 0 < M)
     rw [← hsymm, mem_inv', mul_inv_rev, inv_inv] at hxR
     exact mem_inter.mpr ⟨inv_smul_mem_iff.mp hxR, by simpa using hxD⟩
   refine ⟨R, (hR 1).mpr ⟨?_, hgR.trans ?_⟩, hsymm, fun r hr ↦ ((hR r).mp hr).2, g, hgR⟩
-  · simpa [nonempty_iff_ne_empty] using hD
+  · simpa [ne_empty_iff_nonempty] using hD
   · rw [← card_inter_smul_inv]
     simpa using card_le_card (inter_subset_right (s₁ := g • R) (s₂ := D))
 

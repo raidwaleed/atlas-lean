@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ACMatchingDefs
+public import CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MultipleDepotVehicleSchedulingMemNP
 import CSLibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -37,8 +37,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.ACMatching
 open FirstOrder FirstOrder.Language
 open UnificationForFinitelyPresentedAlgebras (lang tokens)
 
-private abbrev Input := ACMatchingInstance
-private abbrev Word := List (ℕ × ℕ)
+public abbrev Input := ACMatchingInstance
+public abbrev Word := List (ℕ × ℕ)
 -- Each row carries the annotated word and the annotated words of its immediate children.
 -- A label consists of the value number, the head index and the argument numbers.
 private abbrev Label := ℕ × ℕ × List ℕ
@@ -70,15 +70,15 @@ private def Valid (i : Input) (T : Table) : Prop :=
     (∀ p ∈ a.1.1, a.1.1 = [(0, p.2)] → a.1.1 = b.1.1 → a.1.2.1 = b.1.2.1)) ∧
   ∃ a ∈ T, ∃ b ∈ T, a.1.1 = i.2.2.2.1 ∧ b.1.1 = i.2.2.2.2 ∧ a.1.2.1 = b.1.2.1
 
-private theorem tok_func (g : α → ℕ) (f : (lang ar).Functions n) (us : Fin n → (lang ar).Term α) :
+public theorem tok_func (g : α → ℕ) (f : (lang ar).Functions n) (us : Fin n → (lang ar).Term α) :
     tokens g (.func f us) = (1, f.1.val) :: (List.ofFn us).flatMap (tokens g) := by
   simp [tokens, Term.listEncode, List.ofFn_eq_map, List.map_flatMap, List.flatMap_map]
 
-private theorem arity (f : (lang ar).Functions n) : ar[f.1.val]? = some n := by
+public theorem arity (f : (lang ar).Functions n) : ar[f.1.val]? = some n := by
   rw [List.getElem?_eq_getElem f.1.isLt]
   exact congrArg some f.2
 
-private theorem child_lt {β γ : Type} {l : List β} {x : β} (hx : x ∈ l) (g : β → List γ) :
+public theorem child_lt {β γ : Type} {l : List β} {x : β} (hx : x ∈ l) (g : β → List γ) :
     (g x).length < (l.flatMap g).length + 1 := by
   rw [List.length_flatMap]
   exact Nat.lt_succ_of_le (List.le_sum_of_mem (List.mem_map_of_mem hx))
@@ -137,7 +137,7 @@ private noncomputable def semi (f : (lang ar).Functions 2) (hf : f.1.val ∈ ac)
     apply Quotient.sound
     exact fun _ _ _ _ c => c f hf x y
 
-private def sym {h : ℕ} (e : ar[h]? = some n) : (lang ar).Functions n :=
+@[expose] public def sym {h : ℕ} (e : ar[h]? = some n) : (lang ar).Functions n :=
   ⟨⟨h, (List.getElem?_eq_some_iff.mp e).choose⟩, (List.getElem?_eq_some_iff.mp e).choose_spec⟩
 
 private theorem sym_eq (f : (lang ar).Functions n) : sym (arity f) = f := by
@@ -486,15 +486,15 @@ private theorem tag_spec (ha : ∀ k ∈ ac, ar[k]? = some 2) (S : List (Q ar ac
         rw [List.map_const', List.sum_replicate, List.length_ofFn, smul_eq_mul, mul_one] at hle
         exact hle.trans (Nat.le_succ _)
 
-private def forest (t : (lang ar).Term α) : List ((lang ar).Term α) :=
+@[expose] public def forest (t : (lang ar).Term α) : List ((lang ar).Term α) :=
   match t with
   | .var a => [.var a]
   | .func f u => .func f u :: (List.finRange _).flatMap fun j => forest (u j)
 
-private theorem root_mem (t : (lang ar).Term α) : t ∈ forest t := by
+public theorem root_mem (t : (lang ar).Term α) : t ∈ forest t := by
   cases t <;> simp [forest]
 
-private theorem forest_length (g : α → ℕ) (t : (lang ar).Term α) :
+public theorem forest_length (g : α → ℕ) (t : (lang ar).Term α) :
     (forest t).length = (tokens g t).length := by
   induction t with
   | var => rfl
@@ -525,7 +525,7 @@ private theorem below {t z : (lang ar).Term α} (hz : z ∈ forest t) (g : α �
     · rw [forest]
       exact List.mem_cons_of_mem _ (List.mem_flatMap.mpr ⟨_, hj, h₃ v hv⟩)
 
-private def children : (lang ar).Term α → List ((lang ar).Term α)
+@[expose] public def children : (lang ar).Term α → List ((lang ar).Term α)
   | .var _ => []
   | .func _ u => List.ofFn u
 
@@ -561,7 +561,7 @@ private theorem ground_info (t : Ground ar) (σ : Fin n → Ground ar) :
         List.flatMap_map, List.flatMap_map]
       exact congrArg _ (List.flatMap_congr fun j _ => (ih j).2.2.2)
 
-private abbrev Pattern (ar : List ℕ) (n : ℕ) := (lang ar).Term (Fin n)
+public abbrev Pattern (ar : List ℕ) (n : ℕ) := (lang ar).Term (Fin n)
 
 private noncomputable def entry (S : List (Q ar ac)) (σ : Fin n → Ground ar) (t : Pattern ar n) :
     Entry := (tokens Fin.val t, tag S (t.subst σ))
@@ -569,7 +569,7 @@ private noncomputable def entry (S : List (Q ar ac)) (σ : Fin n → Ground ar) 
 private noncomputable def row (S : List (Q ar ac)) (σ : Fin n → Ground ar) (t : Pattern ar n) :
     Row := (entry S σ t, (children t).map (entry S σ))
 
-private theorem tok_var {t : Pattern ar n} {k : ℕ} (he : tokens Fin.val t = [(0, k)]) :
+public theorem tok_var {t : Pattern ar n} {k : ℕ} (he : tokens Fin.val t = [(0, k)]) :
     ∃ a, t = .var a ∧ a.val = k := by
   cases t with
   | var a => exact ⟨a, rfl, by simpa [tokens, Term.listEncode] using he⟩
@@ -632,49 +632,49 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 section
 variable {A B C : Type} [BitstringEncoding A] [BitstringEncoding B] [BitstringEncoding C]
 
-private theorem negTest {P : A → Prop} (h : Test P) : Test (fun a => ¬ P a) := by
+public theorem negTest {P : A → Prop} (h : Test P) : Test (fun a => ¬ P a) := by
   obtain ⟨_, hp, he⟩ := h
   exact ⟨_, polyNotB hp, fun hx => by simp [← he hx]⟩
 
-private theorem impTest {P R : A → Prop} (hp : Test P) (hr : Test R) : Test (fun a => P a → R a) :=
+public theorem impTest {P R : A → Prop} (hp : Test P) (hr : Test R) : Test (fun a => P a → R a) :=
   (negTest (hp.and (negTest hr))).congr fun _ => by simp
 
-private theorem orTest {P R : A → Prop} (hp : Test P) (hr : Test R) : Test (fun a => P a ∨ R a) :=
+public theorem orTest {P R : A → Prop} (hp : Test P) (hr : Test R) : Test (fun a => P a ∨ R a) :=
   (impTest (negTest hp) hr).congr fun _ => by tauto
 
-private theorem exTest {f : A → List B} (hf : Calc f) {P : A → B → Prop}
+public theorem exTest {f : A → List B} (hf : Calc f) {P : A → B → Prop}
     (hp : Test (fun q : A × B => P q.1 q.2)) : Test (fun a => ∃ b ∈ f a, P a b) :=
   (negTest (hf.all (P := fun a b => ¬ P a b) (negTest hp))).congr fun _ => by simp
 
-private theorem consCalc {f : A → B} {g : A → List B} (hf : Calc f) (hg : Calc g) :
+public theorem consCalc {f : A → B} {g : A → List B} (hf : Calc f) (hg : Calc g) :
     Calc fun a => f a :: g a := by
   obtain ⟨_, hu, h⟩ := hf.single
   obtain ⟨_, hv, k⟩ := hg
   exact ⟨_, polyAppend hu hv, fun hx => decodeAppend (h hx) (k hx)⟩
 
-private theorem getTest {f : A → List ℕ} {g v : A → ℕ} (hf : Calc f) (hg : Calc g) (hv : Calc v) :
+public theorem getTest {f : A → List ℕ} {g v : A → ℕ} (hf : Calc f) (hg : Calc g) (hv : Calc v) :
     Test fun a => (f a)[g a]? = some (v a) := by
   refine ((hg.lt hf.length).and ((hf.getD hg 0).eq hv)).congr fun a => ?_
   by_cases h : g a < (f a).length <;> simp [h]
 
-private def EqTest (B : Type) [BitstringEncoding B] : Prop :=
+public def EqTest (B : Type) [BitstringEncoding B] : Prop :=
   Test (fun p : B × B => p.1 = p.2)
 
-private theorem equal {f g : A → B} (he : EqTest B) (hf : Calc f) (hg : Calc g) :
+public theorem equal {f g : A → B} (he : EqTest B) (hf : Calc f) (hg : Calc g) :
     Test fun a => f a = g a := by
   obtain ⟨_, hp, h⟩ := he
   obtain ⟨_, hu, k⟩ := hf.pair hg
   exact ⟨_, hu.comp hp, fun hx => h (k hx)⟩
 
-private theorem eqNat : EqTest ℕ :=
+public theorem eqNat : EqTest ℕ :=
   (Calc.ident (A := ℕ × ℕ)).fst.eq Calc.ident.snd
 
-private theorem eqPair (hb : EqTest B) (hc : EqTest C) : EqTest (B × C) := by
+public theorem eqPair (hb : EqTest B) (hc : EqTest C) : EqTest (B × C) := by
   have q := Calc.ident (A := (B × C) × B × C)
   exact ((equal hb q.fst.fst q.snd.fst).and (equal hc q.fst.snd q.snd.snd)).congr
     fun _ => Prod.ext_iff.symm
 
-private theorem eqList [Inhabited B] (hb : EqTest B) : EqTest (List B) := by
+public theorem eqList [Inhabited B] (hb : EqTest B) : EqTest (List B) := by
   have q := Calc.ident (A := List B × List B)
   have z := Calc.ident (A := (List B × List B) × ℕ)
   let P (a : List B × List B) (k : ℕ) := a.1.getD k default = a.2.getD k default
@@ -689,7 +689,7 @@ private theorem eqList [Inhabited B] (hb : EqTest B) : EqTest (List B) := by
   · rintro rfl
     simp
 
-private theorem memTest {f : A → B} {g : A → List B} (he : EqTest B) (hf : Calc f) (hg : Calc g) :
+public theorem memTest {f : A → B} {g : A → List B} (he : EqTest B) (hf : Calc f) (hg : Calc g) :
     Test fun a => f a ∈ g a := by
   have t := Calc.ident (A := A × B)
   exact (exTest hg (P := fun a b => b = f a) (equal he t.snd (t.fst.comp hf))).congr
@@ -712,7 +712,7 @@ private theorem nodeTest {ar ac : A → List ℕ} {v : A → Label} {cs : A → 
 
 end
 
-private theorem eqWord : EqTest Word := eqList (eqPair eqNat eqNat)
+public theorem eqWord : EqTest Word := eqList (eqPair eqNat eqNat)
 private theorem eqLabel : EqTest Label := eqPair eqNat (eqPair eqNat (eqList eqNat))
 private abbrev Check := Input × Table
 
@@ -759,7 +759,7 @@ private theorem validTest : Test (fun q : Check => Valid q.1 q.2) := by
   · have w := z.fst.fst.fst.snd.snd.snd
     exact (equal eqWord a.fst w.fst).and ((equal eqWord b.fst w.snd).and (a.snd.fst.eq b.snd.fst))
 
-private abbrev Bits := List Bool
+public abbrev Bits := List Bool
 
 private theorem verifier : ∃ v : Bits × Bits → Bool, IsPolyTime v ∧ ∀ x w,
     v (x, w) = true ↔ ∃ i T, bitDecode x = some i ∧ bitDecode w = some T ∧ Valid i T := by
@@ -791,7 +791,7 @@ private theorem verifier : ∃ v : Bits × Bits → Bool, IsPolyTime v ∧ ∀ x
 
 /-! ### Size of a successful certificate -/
 
-private theorem input_bounds {x : Bits} {i : Input} (hx : bitDecode x = some i) :
+public theorem input_bounds {x : Bits} {i : Input} (hx : bitDecode x = some i) :
     i.1.length ≤ x.length ∧ i.2.2.1.size ≤ x.length ∧
       i.2.2.2.1.length + i.2.2.2.2.length ≤ x.length := by
   obtain ⟨a, r, rfl, ha, hr⟩ := decoded_pair_parts hx
@@ -805,19 +805,19 @@ private theorem input_bounds {x : Bits} {i : Input} (hx : bitDecode x = some i) 
     (Nat.add_le_add (decoded_list_length_le hu) (decoded_list_length_le hv)).trans ?_⟩ <;>
     simp only [List.length_append, length_delimit] <;> omega
 
-private theorem pair_bound {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
+public theorem pair_bound {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
     {p : A × B} {a b : ℕ} (ha : (bitEncode p.1).length ≤ a) (hb : (bitEncode p.2).length ≤ b) :
     (bitEncode p).length ≤ 2 * a + 1 + b := by
   change (delimit (bitEncode p.1) ++ bitEncode p.2).length ≤ _
   rw [List.length_append, length_delimit]
   omega
 
-private theorem list_bound {A : Type} [BitstringEncoding A] {l : List A} {k m : ℕ}
+public theorem list_bound {A : Type} [BitstringEncoding A] {l : List A} {k m : ℕ}
     (hl : l.length ≤ k) (hm : ∀ a ∈ l, (bitEncode a).length ≤ m) :
     (bitEncode l).length ≤ k * (2 * m + 1) :=
   (length_encode_list_le m l hm).trans (Nat.mul_le_mul_right _ hl)
 
-private theorem token_bound {m : ℕ} (ha : ar.length ≤ m) (hn : n.size ≤ m)
+public theorem token_bound {m : ℕ} (ha : ar.length ≤ m) (hn : n.size ≤ m)
     (t : Pattern ar n) : ∀ p ∈ tokens Fin.val t, (bitEncode p).length ≤ 2 * 1 + 1 + m := by
   have one : (bitEncode (1 : ℕ)).length ≤ 1 := by decide
   induction t with

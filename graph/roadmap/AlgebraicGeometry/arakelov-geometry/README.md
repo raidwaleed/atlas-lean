@@ -2,6 +2,9 @@
 
 Arithmetic varieties over the integers or over rings of integers, with hermitian vector bundles and Green currents on their complex points: arithmetic Chow groups and intersection theory, arithmetic Chern classes and degrees, the arithmetic Riemann–Roch and Hilbert–Samuel theorems, arithmetic volumes and positivity of hermitian line bundles, and Arakelov divisors of number fields, with a subfield for adelic metrics and heights. Heights of algebraic numbers and of points of projective space are under heights and Mahler measure.
 
+Mathematics Subject Classification (MSC2020): 14G40.
+
+- [Heights of divisors, Arakelov slope inequalities and toric integrals: core results](heights-of-divisors-arakelov-slope-core-results.md)
 - [Arakelov divisors](arakelov-divisors/README.md)
 - [Arithmetic intersection theory and arithmetic Riemann–Roch](arithmetic-intersection-theory/README.md)
 - [Arithmetic positivity, volumes and small sections](arithmetic-positivity-and-volumes/README.md)

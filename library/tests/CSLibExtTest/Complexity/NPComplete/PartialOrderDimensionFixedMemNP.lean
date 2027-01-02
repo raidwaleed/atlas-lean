@@ -21,54 +21,35 @@ example (K : ℕ) (h : 3 ≤ K) : partialOrderDimensionFixedDec K ∈ Cslib.Comp
   partialOrderDimensionFixed_mem_NP K h
 
 private abbrev antichain := [[false, false], [false, false]]
-private abbrev witness : Certificate := (2, [1], [[0, 1], [1, 0]])
-
--- Replace the fixed square root by its value before reducing the frame loops.
-private theorem sqrt_three : Nat.sqrt (4 - 1) = 1 := (Nat.eq_sqrt'.mpr (by decide)).symm
-private theorem sqrt_four : Nat.sqrt (5 - 1) = 2 := (Nat.eq_sqrt'.mpr (by decide)).symm
-private theorem sqrt_two : Nat.sqrt (3 - 1) = 1 := (Nat.eq_sqrt'.mpr (by decide)).symm
+private abbrev witness := [[0, 1], [1, 0]]
 
 -- Opposite orders realize the antichain even at the boundary K = n².
-example : verify 4 (bitEncode antichain, bitEncode witness) = true := by
-  rw [verify, check, sqrt_three]
-  decide
-
-example : verify 5 (bitEncode antichain, bitEncode witness) = false := by
-  rw [verify, check, sqrt_four]
-  decide
+example : check 4 antichain witness = true := by decide
+example : check 5 antichain witness = false := by decide
 
 -- A single order instead realizes the corresponding chain.
-example : verify 3 (bitEncode [[false, true], [false, false]],
-    bitEncode ((2, [1], [[0, 1]]) : Certificate)) = true := by
-  rw [verify, check, sqrt_two]
-  decide
-example : verify 3 (bitEncode antichain,
-    bitEncode ((2, [1], [[0, 1]]) : Certificate)) = false := by
-  rw [verify, check, sqrt_two]
-  decide
+example : check 3 [[false, true], [false, false]] [[0, 1]] = true := by decide
+example : check 3 antichain [[0, 1]] = false := by decide
 
 -- A constant rank table gives the right comparisons but is not a permutation.
-example : verify 3 (bitEncode antichain,
-    bitEncode ((2, [1], [[0, 0]]) : Certificate)) = false := by
-  rw [verify, check, sqrt_two]
-  decide
+example : check 3 antichain [[0, 0]] = false := by decide
 
--- A repeated vertex cannot hide a matrix entry, nor can an empty family realize loops.
-example : verify 3 (bitEncode antichain,
-    bitEncode ((2, [0], [[0, 1]]) : Certificate)) = false := by
-  rw [verify, check, sqrt_two]
-  decide
-example : verify 3 (bitEncode [[true, true], [true, true]],
-    bitEncode ((2, [1], []) : Certificate)) = false := by
-  rw [verify, check, sqrt_two]
-  decide
+-- An empty family of tables cannot realize loops.
+example : check 3 [[true, true], [true, true]] [] = false := by decide
 
--- Reject both a ragged matrix and an incomplete frame.
-example : verify 3 (bitEncode [[false, false], [false]], bitEncode witness) = false := by
-  rw [verify, check, sqrt_two]
-  decide
-example : verify 3 ([true], bitEncode witness) = false := by
-  rw [verify, check, sqrt_two]
-  decide
+-- Reject a family with more than `K` tables, even when its orders realize the matrix.
+example : check 3 antichain [[0, 1], [1, 0], [0, 1], [1, 0]] = false := by decide
+
+-- Reject a ragged matrix.
+example : check 3 [[false, false], [false]] witness = false := by decide
+
+-- An incomplete frame decodes as no matrix, so the decision problem rejects it.
+example : bitDecode (α := List (List Bool)) [true] = none := by decide
+example : partialOrderDimensionFixedDec 3 [true] = false := rfl
+
+-- The accepted certificate shows that the antichain has dimension at most `4`.
+example : partialOrderDimensionFixedDec 4 (bitEncode antichain) = true := by
+  have h := sound (check_iff.mp (show check 4 antichain witness = true by decide))
+  simp [partialOrderDimensionFixedDec, bitDecode_bitEncode, h]
 
 end CSLibExtTest.Complexity.NPComplete.PartialOrderDimensionFixedMemNP

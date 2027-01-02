@@ -18,6 +18,7 @@ import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Algebra.MvPolynomial.Rename
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.RingTheory.Int.Basic
 import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.MvPolynomial.Basic
@@ -620,7 +621,7 @@ private lemma coeff_uPart {m : Type*} (u : m → ℤ) (W : ℤ)
   classical
   rw [uPart, MvPolynomial.coeff_sum]
   simp_rw [MvPolynomial.coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   by_cases h : wt u d = W
   · rw [ite_eq_left h]
     by_cases hd : d ∈ P.support
@@ -719,10 +720,10 @@ private lemma uHomog_dvd_monomial_add_monomial {m : Type*} (u : m → ℤ)
   by_cases hwd : wt u d = wt u d₁
   · simp only [ite_eq_left hwd, AddMonoidAlgebra.coeff_add, MvPolynomial.coeff_monomial]
     have hne : d₂ ≠ d := fun h => hwt (h ▸ hwd.symm)
-    simp [hne]
+    simp [hne, hne.symm]
   · simp only [ite_eq_right hwd, MvPolynomial.coeff_monomial]
     have hne : d₁ ≠ d := fun h => hwd (h ▸ rfl)
-    simp [hne]
+    simp [hne, hne.symm]
 
 private lemma exchPoly_ne_zero {m : Type*} [Fintype m] [DecidableEq m]
     (B : Matrix m m ℤ) (k : m) : exchPoly B k ≠ 0 := by

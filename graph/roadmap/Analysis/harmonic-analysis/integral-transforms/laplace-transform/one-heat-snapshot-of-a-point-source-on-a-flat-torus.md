@@ -9,13 +9,13 @@ On a known flat torus of dimension $d\ge1$, fix an observation time $T>0$. At a 
 ## Depends on
 
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Proof depends on
 
 - [Fourier coefficients on the torus](../../fourier-series/brezis-gallou-t-inequality-on-the-two-dimensiona/fourier-sobolev-optimization-on-the-two-dimensio/fourier-coefficient.md)
 - [Jensen's formula](../../../complex-analysis/entire-functions/value-distribution-and-zeros/jensen-formula.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 
 ## Expansion
 

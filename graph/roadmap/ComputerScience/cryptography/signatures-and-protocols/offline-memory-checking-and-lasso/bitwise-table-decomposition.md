@@ -12,10 +12,6 @@ and likewise for OR and XOR. Hence the table of $\mathrm{AND}$ on $2W$-bit input
 
 Bitwise operations act independently on each bit position, so they act chunkwise; summing chunk outputs with the appropriate powers of two reassembles the result. The multilinear extension of the chunk table is multilinear in the input bits and agrees with $\sum_j2^{j}a_jb_j$ on Boolean inputs.
 
-## Depends on
-
-- [Decomposable lookup tables](decomposable-table.md)
-
 ## Sources
 
 - Arasu Arun, Srinath Setty, Justin Thaler, "Jolt: SNARKs for Virtual Machines via Lookups", EUROCRYPT (2024), IACR ePrint 2023/1217.

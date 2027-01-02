@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.VertexConnectivity
 
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
 
 /-!
 # Říha's cycle lemma
@@ -22,84 +22,6 @@ with another vertex having no neighbors outside that cycle.
 @[expose] public section
 
 namespace SimpleGraph
-
-private theorem List.exists_split_first {α : Type*} (P : α → Prop) {l : List α}
-    (h : ∃ a ∈ l, P a) :
-    ∃ pre a post, l = pre ++ a :: post ∧ P a ∧ ∀ z ∈ pre, ¬P z := by
-  classical
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-      by_cases ha : P a
-      · exact ⟨[], a, l, rfl, ha, by simp⟩
-      · have htail : ∃ b ∈ l, P b := by
-          obtain ⟨b, hb, hPb⟩ := h
-          exact ⟨b, (List.mem_cons.mp hb).resolve_left fun hba ↦ ha (hba ▸ hPb), hPb⟩
-        obtain ⟨pre, b, post, hsplit, hPb, hpre⟩ := ih htail
-        refine ⟨a :: pre, b, post, by simp [hsplit], hPb, ?_⟩
-        intro z hz
-        rcases List.mem_cons.mp hz with rfl | hz
-        · exact ha
-        · exact hpre z hz
-
-private theorem List.exists_split_consecutive {α : Type*} (P : α → Prop) {l : List α}
-    (h : ∃ a ∈ l, ∃ b ∈ l, a ≠ b ∧ P a ∧ P b) :
-    ∃ pre a mid b post,
-      l = pre ++ a :: mid ++ b :: post ∧ P a ∧ P b ∧ ∀ z ∈ mid, ¬P z := by
-  classical
-  obtain ⟨a₀, ha₀, b₀, hb₀, hab₀, hPa₀, hPb₀⟩ := h
-  obtain ⟨pre, a, rest, hsplit, hPa, hpre⟩ :=
-    List.exists_split_first P ⟨a₀, ha₀, hPa₀⟩
-  have hrest : ∃ b ∈ rest, P b := by
-    have mem_rest_of_mem_ne {z : α} (hz : z ∈ l) (hPz : P z) (hza : z ≠ a) :
-        z ∈ rest := by
-      rw [hsplit, List.mem_append, List.mem_cons] at hz
-      rcases hz with hz | hza' | hz
-      · exact False.elim (hpre z hz hPz)
-      · exact False.elim (hza hza')
-      · exact hz
-    by_cases hba : b₀ = a
-    · have haa : a₀ ≠ a := fun h ↦ hab₀ (h.trans hba.symm)
-      exact ⟨a₀, mem_rest_of_mem_ne ha₀ hPa₀ haa, hPa₀⟩
-    · exact ⟨b₀, mem_rest_of_mem_ne hb₀ hPb₀ hba, hPb₀⟩
-  obtain ⟨mid, b, post, hsplit', hPb, hmid⟩ := List.exists_split_first P hrest
-  refine ⟨pre, a, mid, b, post, ?_, hPa, hPb, hmid⟩
-  rw [hsplit, hsplit']
-  simp
-
-private theorem List.take_idxOf_add_one_of_eq_append_cons {α : Type*} [DecidableEq α]
-    {l pre post : List α} {a : α} (hl : l = pre ++ a :: post) (ha : a ∉ pre) :
-    l.take (l.idxOf a + 1) = pre ++ [a] := by
-  subst l
-  rw [List.idxOf_append_of_notMem ha]
-  rw [List.take_append]
-  simp
-
-private theorem List.drop_idxOf_of_eq_append_cons {α : Type*} [DecidableEq α]
-    {l pre post : List α} {a : α} (hl : l = pre ++ a :: post) (ha : a ∉ pre) :
-    l.drop (l.idxOf a) = a :: post := by
-  subst l
-  rw [List.idxOf_append_of_notMem ha]
-  rw [List.drop_append]
-  simp
-
-private theorem List.not_mem_suffix_of_nodup_split {α : Type*}
-    {pre mid post : List α} {a b : α} (h : (pre ++ a :: mid ++ b :: post).Nodup) :
-    a ∉ mid ++ b :: post := by
-  have heq : pre ++ a :: mid ++ b :: post =
-      (pre ++ [a]) ++ (mid ++ b :: post) := by
-    simp [List.append_assoc]
-  rw [heq] at h
-  exact List.disjoint_left.mp h.disjoint (by simp)
-
-private theorem List.first_ne_getLast_of_nodup_split {α : Type*}
-    {pre mid post : List α} {a b : α} (h : (pre ++ a :: mid ++ b :: post).Nodup) :
-    a ≠ (pre ++ a :: mid ++ b :: post).getLast (by simp) := by
-  intro ha
-  apply List.not_mem_suffix_of_nodup_split h
-  rw [ha]
-  have hlast := List.getLast_mem (l := mid ++ b :: post) (by simp)
-  simp at hlast ⊢
 
 private def Walk.outside {V : Type*} {G : SimpleGraph V} {x : V}
     (c : G.Walk x x) : Set V :=
@@ -267,23 +189,6 @@ private theorem IsVertexConnected.exists_two_cycle_attachments
   have htD := c.end_mem_componentVerts_of_unique_attachment K hunique p hd
   exact (c.componentVerts_subset_outside K htD) ht
 
-/-- Assume decidable equality on vertices. If the support of the walk `w` is `pre ++ a :: post`
-with `a ∉ pre`, and `ha : a ∈ w.support`, then `w.takeUntil a ha` has support `pre ++ [a]` and
-`w.dropUntil a ha` has support `a :: post`. -/
-private theorem Walk.support_takeUntil_dropUntil_of_support_eq
-    {V : Type*} {G : SimpleGraph V} [DecidableEq V] {u v a : V} (w : G.Walk u v)
-    {pre post : List V} (hsplit : w.support = pre ++ a :: post) (hapre : a ∉ pre)
-    (ha : a ∈ w.support) :
-    (w.takeUntil a ha).support = pre ++ [a] ∧ (w.dropUntil a ha).support = a :: post := by
-  have hidx : w.support.idxOf a ≤ w.length := by
-    simpa only [Walk.length_takeUntil] using w.length_takeUntil_le_length ha
-  constructor
-  · simp only [Walk.takeUntil_eq_take, Walk.support_copy, Walk.support_take]
-    exact List.take_idxOf_add_one_of_eq_append_cons hsplit hapre
-  · simp only [Walk.dropUntil_eq_drop, Walk.support_copy,
-      Walk.drop_support_eq_support_drop_min, Nat.min_eq_left hidx]
-    exact List.drop_idxOf_of_eq_append_cons hsplit hapre
-
 private theorem Walk.IsCycle.exists_consecutive_arc
     {V : Type*} {G : SimpleGraph V} {x : V} {c : G.Walk x x} (hc : c.IsCycle)
     (P : V → Prop)
@@ -295,142 +200,35 @@ private theorem Walk.IsCycle.exists_consecutive_arc
         (∀ z ∈ q.support, z ∈ c.support) ∧
         ∀ z ∈ c.support, z ∈ p.support ∨ z ∈ q.support := by
   classical
-  have htail_of_support {z : V} (hz : z ∈ c.support) : z ∈ c.tail.support := by
-    rw [← c.cons_support_tail hc.not_nil] at hz
-    rcases List.mem_cons.mp hz with rfl | hz
-    · exact c.tail.end_mem_support
-    · exact hz
   obtain ⟨a₀, ha₀, b₀, hb₀, hab₀, hPa₀, hPb₀⟩ := htwo
-  obtain ⟨pre, a, mid, b, post, hsplit, hPa, hPb, hmid⟩ :=
-    List.exists_split_consecutive P
-      ⟨a₀, htail_of_support ha₀, b₀, htail_of_support hb₀, hab₀, hPa₀, hPb₀⟩
-  have htpath := hc.isPath_tail
-  have hnodup : (pre ++ a :: mid ++ b :: post).Nodup := by
-    rw [← hsplit]
-    exact htpath.support_nodup
-  have hab : a ≠ b := by
-    intro hab
-    exact List.not_mem_suffix_of_nodup_split hnodup (by simp [hab])
-  have hax : a ≠ x := by
-    have htlast : c.tail.support.getLast? = some x := by
-      rw [List.getLast?_eq_some_getLast c.tail.support_ne_nil,
-        c.tail.getLast_support]
-    have hlast? : (pre ++ a :: mid ++ b :: post).getLast? = some x :=
-      (congrArg List.getLast? hsplit).symm.trans htlast
-    have hlast : (pre ++ a :: mid ++ b :: post).getLast (by simp) = x := by
-      rw [List.getLast?_eq_some_getLast (by simp)] at hlast?
-      exact Option.some.inj hlast?
-    intro hax
-    exact List.first_ne_getLast_of_nodup_split hnodup (hax.trans hlast.symm)
-  have ha : a ∈ c.tail.support := by
-    rw [hsplit]
-    simp
-  let u := c.tail.takeUntil a ha
-  let r := c.tail.dropUntil a ha
-  have hapre : a ∉ pre := by
-    intro ha'
-    have heq : pre ++ a :: mid ++ b :: post =
-        pre ++ (a :: (mid ++ b :: post)) := by simp [List.append_assoc]
-    have hn := hnodup
-    rw [heq, List.nodup_append] at hn
-    have hd := hn.2.2 a ha' a (by simp)
-    exact hd rfl
-  have ⟨husupport, hrsupport⟩ : u.support = pre ++ [a] ∧ r.support = a :: mid ++ b :: post :=
-    c.tail.support_takeUntil_dropUntil_of_support_eq (post := mid ++ b :: post)
-      (by simpa [List.append_assoc] using hsplit) hapre ha
-  have hb : b ∈ r.support := by
-    rw [hrsupport]
-    simp
-  let p := r.takeUntil b hb
-  let v := r.dropUntil b hb
-  have hbprefix : b ∉ a :: mid := by
-    intro hb'
-    rcases List.mem_cons.mp hb' with hba | hbmid
-    · exact hab hba.symm
-    · exact hmid b hbmid hPb
-  have ⟨hpsupport, hvsupport⟩ : p.support = (a :: mid) ++ [b] ∧ v.support = b :: post :=
-    r.support_takeUntil_dropUntil_of_support_eq hrsupport hbprefix hb
-  have hupath : u.IsPath := htpath.takeUntil ha
-  have hrpath : r.IsPath := htpath.dropUntil ha
-  have hppath : p.IsPath := hrpath.takeUntil hb
-  have hvpath : v.IsPath := hrpath.dropUntil hb
-  have hxnotu : x ∉ u.support := by
-    exact Walk.endpoint_notMem_support_takeUntil htpath ha (Ne.symm hax)
-  let s : G.Walk x a := Walk.cons (c.adj_snd hc.not_nil) u
-  have hspath : s.IsPath := hupath.cons hxnotu
-  let q : G.Walk b a := v.append s
-  have hqpath : q.IsPath := by
-    change (v.append s).IsPath
-    rw [Walk.isPath_def, Walk.support_append, List.nodup_append]
-    refine ⟨hvpath.support_nodup, ?_, ?_⟩
-    · simpa [s] using hspath.support_nodup.tail
-    · intro z hzv z' hzs hzz'
-      subst z'
-      simp only [s, Walk.support_cons, List.tail_cons] at hzs
-      rw [hvsupport] at hzv
-      rw [husupport] at hzs
-      have heq : pre ++ a :: mid ++ b :: post =
-          (pre ++ [a]) ++ (mid ++ b :: post) := by
-        simp [List.append_assoc]
-      have hn := hnodup
-      rw [heq] at hn
-      have hnot := List.disjoint_left.mp hn.disjoint hzs
-      exact hnot (by simp only [List.mem_append, List.mem_cons] at hzv ⊢; aesop)
-  have hac : a ∈ c.support := by
-    rw [← c.cons_support_tail hc.not_nil]
-    exact List.mem_cons_of_mem x ha
-  have htake : c.takeUntil a hac = s := by
-    have ht := Walk.takeUntil_cons (p := c.tail) ha (Ne.symm hax)
-      (c.adj_snd hc.not_nil)
-    simpa only [c.cons_tail_eq hc.not_nil, u, s] using ht
-  have hdrop : c.dropUntil a hac = r := by
-    have hd :
-        (Walk.cons (c.adj_snd hc.not_nil) c.tail).dropUntil a
-            (List.mem_of_mem_tail ha) = c.tail.dropUntil a ha := by
-      simp [Walk.dropUntil, Ne.symm hax]
-    simpa only [c.cons_tail_eq hc.not_nil, r] using hd
-  have hpv : p.append v = r := r.take_spec hb
-  have hpqrotate : p.append q = c.rotate a hac := by
-    simp only [q, Walk.append_assoc, hpv, Walk.rotate, hdrop, htake]
-  have hpqcycle : (p.append q).IsCycle := by
-    rw [hpqrotate]
-    exact hc.rotate hac
-  have hxq : x ∈ q.support := by
-    change x ∈ (v.append s).support
-    rw [Walk.mem_support_append_iff]
-    exact Or.inl v.end_mem_support
-  refine ⟨a, b, p, q, hab, hPa, hPb, hppath, hqpath, hpqcycle, hxq, ?_, ?_, ?_⟩
-  · intro z hz hza hzb
-    rw [hpsupport, List.mem_append, List.mem_singleton] at hz
-    rcases hz with hz | hzb'
-    · rcases List.mem_cons.mp hz with hza' | hz
-      · exact False.elim (hza hza')
-      · exact hmid z hz
-    · exact False.elim (hzb hzb')
-  · intro z hz
-    change z ∈ (v.append s).support at hz
-    rw [Walk.mem_support_append_iff] at hz
-    rcases hz with hzv | hzs
-    · rw [hvsupport] at hzv
-      rw [← c.cons_support_tail hc.not_nil]
-      apply List.mem_cons_of_mem
-      rw [hsplit]
-      simp only [List.mem_append, List.mem_cons] at hzv ⊢
-      aesop
-    · simp only [s, Walk.support_cons, List.mem_cons] at hzs
-      rcases hzs with rfl | hzu
-      · exact c.start_mem_support
-      · rw [husupport] at hzu
-        rw [← c.cons_support_tail hc.not_nil]
-        apply List.mem_cons_of_mem
-        rw [hsplit]
-        simp only [List.mem_append, List.mem_cons] at hzu ⊢
-        aesop
-  · intro z hzc
-    have hzrotate : z ∈ (c.rotate a hac).support :=
-      (Walk.mem_support_rotate_iff c a hac).mpr hzc
-    rw [← hpqrotate, Walk.mem_support_append_iff] at hzrotate
-    exact hzrotate
+  obtain ⟨a, haP, ha, hafirst⟩ := c.exists_mem_support_forall_mem_support_imp_eq
+    {z ∈ c.support.toFinset | P z} ⟨a₀, by simp [ha₀, hPa₀]⟩
+  obtain ⟨b₁, hb₁, hPb₁, hba₁⟩ : ∃ z ∈ c.support, P z ∧ z ≠ a := by
+    by_cases h : a₀ = a
+    · exact ⟨b₀, hb₀, hPb₀, h ▸ hab₀.symm⟩
+    · exact ⟨a₀, ha₀, hPa₀, h⟩
+  have hb₁r : b₁ ∈ (c.dropUntil a ha).support := by
+    rw [← c.take_spec ha, Walk.mem_support_append_iff] at hb₁
+    exact hb₁.resolve_left fun h ↦ hba₁ <| hafirst b₁
+      (by simp [c.support_takeUntil_subset_support ha h, hPb₁]) h
+  obtain ⟨b, hbP, hb, hbfirst⟩ :=
+    (c.dropUntil a ha).exists_mem_support_forall_mem_support_imp_eq
+      {z ∈ c.support.toFinset | P z ∧ z ≠ a} ⟨b₁, by simp [hb₁, hPb₁, hba₁, hb₁r]⟩
+  simp only [Finset.mem_filter, List.mem_toFinset] at haP hbP
+  let p := (c.dropUntil a ha).takeUntil b hb
+  let q := ((c.dropUntil a ha).dropUntil b hb).append (c.takeUntil a ha)
+  have hpq : p.append q = c.rotate a ha := by
+    simp only [p, q, Walk.append_assoc, Walk.take_spec, Walk.rotate]
+  have hcycle : (p.append q).IsCycle := hpq ▸ hc.rotate ha
+  have hsupport (z : V) : z ∈ c.support ↔ z ∈ p.support ∨ z ∈ q.support := by
+    rw [← Walk.mem_support_append_iff, hpq, Walk.mem_support_rotate_iff]
+  refine ⟨a, b, p, q, hbP.2.2.symm, haP.2, hbP.2.1,
+    hcycle.isPath_of_append_left (Walk.not_nil_of_ne hbP.2.2),
+    hcycle.isPath_of_append_right (Walk.not_nil_of_ne hbP.2.2.symm), hcycle,
+    (Walk.mem_support_append_iff _ _).mpr (Or.inl (Walk.end_mem_support _)), ?_,
+    fun z hz ↦ (hsupport z).mpr (Or.inr hz), fun z ↦ (hsupport z).mp⟩
+  intro z hz hza hzb hPz
+  exact hzb (hbfirst z (by simp [(hsupport z).mpr (Or.inl hz), hPz, hza]) hz)
 
 private theorem IsVertexConnected.exists_bound_or_smaller_component
     {V : Type*} [Fintype V] {G : SimpleGraph V} (hG : G.IsVertexConnected 2)

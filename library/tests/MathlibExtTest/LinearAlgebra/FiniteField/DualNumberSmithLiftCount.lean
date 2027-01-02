@@ -58,7 +58,7 @@ example : lifts pivot 1 2 = 0 := by
 example {F : Type*} [Field F] [Finite F] {m n : ℕ} (A : Matrix (Fin m) (Fin n) F) :
     (Matrix.of fun i j => (⟨A i j, 0⟩ : DualNumber F)).HasDualNumberSmithType A.rank 0 := by
   apply ((natCard_dualNumber_smith_lifts A A.rank 0 rfl).1 0).mpr
-  simp
+  rw [map_zero, LinearMap.zero_comp, LinearMap.comp_zero, LinearMap.range_zero, finrank_bot]
 
 -- Direct determinant enumeration, independent of the count: det(A+εB) is either zero or ε.
 private def dual (x y : K) : DualNumber K := (x, y)

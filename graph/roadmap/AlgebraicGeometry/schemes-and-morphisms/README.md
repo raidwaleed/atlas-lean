@@ -2,6 +2,9 @@
 
 The scheme-theoretic foundations of algebraic geometry: points, immersions, smooth morphisms, varieties over a field, consequences of Zariski's main theorem, properties that persist under base change, projective space over a ring, the Segre embedding and Chow's lemma, algebraic cycles and Weil divisors, the correspondence between affine group schemes and commutative Hopf algebras, the smoothness of geometrically reduced group schemes over a field, effective epimorphisms and the cotangent complex of a morphism of schemes, with subfields for sheaves of modules on schemes, derived categories of coherent sheaves, determinants of perfect complexes and Deligne pairings, and Frobenius and perfection in characteristic p.
 
+Mathematics Subject Classification (MSC2020): 14A15.
+
+- [Schemes: gluing, points and properties of morphisms: core results](schemes-gluing-points-core-results.md)
 - [Immersions, proper and quasi-finite morphisms](immersions-proper-and-quasi-finite-morphisms/README.md)
 - [Flat morphisms and descent](flat-morphisms-and-descent/README.md)
 - [Étale, smooth and unramified morphisms](etale-smooth-and-unramified-morphisms/README.md)
@@ -22,4 +25,8 @@ The scheme-theoretic foundations of algebraic geometry: points, immersions, smoo
 - [Schemes and varieties over a field](schemes-and-varieties-over-a-field/README.md)
 - [Derived categories of coherent sheaves](derived-categories-of-coherent-sheaves/README.md)
 - [Determinants of perfect complexes and Deligne pairings](determinants-and-deligne-pairings/README.md)
+- [Commutative algebra behind schemes](commutative-algebra-behind-schemes/README.md)
+- [Models of algebraic geometry over $\mathbb{F}_1$](geometry-over-f1/README.md)
+- [Hilbert, Quot and Chow schemes](hilbert-and-chow-schemes/README.md)
+- [Picard groups of schemes](picard-groups/README.md)
 - [Frobenius and perfection in characteristic p](frobenius-and-perfection/README.md)

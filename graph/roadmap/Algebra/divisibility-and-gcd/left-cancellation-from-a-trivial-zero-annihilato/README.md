@@ -12,5 +12,5 @@ Apply the hypothesis to the difference of two elements with the same image under
 
 ## In Mathlib
 
-- [Left regularity of zero is equivalent to the ambient type being subsingleton — `isLeftRegular_zero_iff_subsingleton`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Regular.lean#L38 "isLeftRegular_zero_iff_subsingleton")
-- [For an element that commutes with every element, left regularity is equivalent to two-sided regularity — `Commute.isRegular_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Regular/Basic.lean#L49 "Commute.isRegular_iff")
+- [Left regularity of zero is equivalent to the ambient type being subsingleton — `isLeftRegular_zero_iff_subsingleton`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Regular.lean#L38 "isLeftRegular_zero_iff_subsingleton")
+- [For an element that commutes with every element, left regularity is equivalent to two-sided regularity — `Commute.isRegular_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Regular/Basic.lean#L52 "Commute.isRegular_iff")

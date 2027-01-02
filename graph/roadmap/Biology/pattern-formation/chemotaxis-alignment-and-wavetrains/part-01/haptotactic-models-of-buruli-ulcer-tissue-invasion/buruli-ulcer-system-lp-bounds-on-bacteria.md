@@ -12,9 +12,9 @@ with no-flux boundary conditions and initial data $u_0$, $m_0$, $v_0$, $n_0$ at 
 
 **Assumptions.** (A1) $\mathbb{D}_u \in \big(C^{2,\rho}(\Omega)\cap C(\overline\Omega)\big)^{d\times d}$ for some $\rho\in(0,1)$, and it is uniformly elliptic: $\xi^{\top}\mathbb{D}_u(x)\xi \ge \Lambda|\xi|^2$ for some $\Lambda>0$ and all $x\in\Omega$, $\xi\in\mathbb{R}^d$. The initial data are nonnegative, with $u_0 \in W^{1,\infty}(\Omega)$ and $m_0, v_0, n_0 \in W^{2,\infty}(\Omega)$ satisfying the boundary compatibility conditions.
 
-**Notation.** $(u,m,v,n)$ is a nonnegative classical solution on $[0,T_{\max})\times\Omega$, where $T_{\max}\in(0,\infty]$ is its maximal existence time, and $\|u(t)\|_{L^p}$ is the norm of $u(t,\cdot)$ in $L^p(\Omega)$. "Stays bounded" means that there is a constant $C>0$, which may depend on $p$, with $\|u(t)\|_{L^p}\le C$ for all $t\in(0,T_{\max})$.
+**Notation.** $(u,m,v,n)$ is a nonnegative classical solution on $[0,T_{\max})\times\Omega$, where $T_{\max}\in(0,\infty]$ is its maximal existence time, and $\|u(t)\|_{L^p}$ is the norm of $u(t,\cdot)$ in $L^p(\Omega)$. "Stays bounded" means that there is a constant $C>0$, which may depend on $p$, $T_{\max}$ and $\|u_0\|_{L^p}$, with $\|u(t)\|_{L^p}\le C$ for all $t\in(0,T_{\max})$.
 
-**Lemma.** Under (A1), for every $p > 1$, $\|u(t)\|_{L^p}$ stays bounded on $(0, T_{\max})$.
+**Lemma.** Under (A1), for every $p > 1$ and finite $T_{\max}$, $\|u(t)\|_{L^p}$ stays bounded on $(0, T_{\max})$.
 
 ## Sources
 

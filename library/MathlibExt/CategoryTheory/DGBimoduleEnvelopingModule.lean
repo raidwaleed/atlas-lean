@@ -95,7 +95,10 @@ private theorem tensor_smul_right {A B : Type u} [DGCategory k A] [DGCategory k 
   simp only [Units.smul_def, ← Int.cast_smul_eq_zsmul k]
   exact dgTensorHom_smul (X := X) (Y := Y) _ a b h
 
-private theorem comp_tensor {x x' x'' : C} {y y' y'' : Dᵒᵖ} {p q p' q' r s t : ℤ}
+/-- The composite of the pure tensors `a ⊗ b` and `a' ⊗ b'` in the opposite enveloping category is
+`(-1) ^ (q * p')` times the pure tensor of the composites of `a` with `a'` and of `b` with `b'`,
+where `b` has degree `q` and `a'` has degree `p'`. -/
+theorem comp_tensor {x x' x'' : C} {y y' y'' : Dᵒᵖ} {p q p' q' r s t : ℤ}
     (a : DGHom k p x x') (b : DGHom k q y y') (a' : DGHom k p' x' x'')
     (b' : DGHom k q' y' y'') (h : p + q = r) (h' : p' + q' = s) (ht : r + s = t) :
     dgComp k (tensorArrow (C := C) (D := D) a b h) (tensorArrow a' b' h') ht =
@@ -146,7 +149,10 @@ private theorem action_comp_tensor (M : Bimodule k C D) {x x' x'' : C} {y y' y''
     dgComp_assoc k (DGFunctor.dgApp k p' y θ) _ B' (add_comm p' q)
       (add_comm q q') (n := q + s) (by omega)]
 
-private theorem tensor_induction (x x' : C) (y y' : Dᵒᵖ) {n : ℤ}
+/-- The form of `dgTensorHom_induction` for the opposite enveloping category: a property of the
+arrows of degree `n` between two given objects holds for all of them if it holds for every pure
+tensor and is closed under addition. -/
+theorem tensor_induction (x x' : C) (y y' : Dᵒᵖ) {n : ℤ}
     {P : DGHom k n (moduleIndex C D x y) (moduleIndex C D x' y') → Prop}
     (pure : ∀ p q (h : p + q = n) (a : DGHom k p x x') (b : DGHom k q y y'),
       P (tensorArrow (C := C) (D := D) a b h))

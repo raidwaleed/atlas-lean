@@ -1,8 +1,8 @@
 # Beta prime c
 
-$β(c) = d$ (Voevodsky, §6): over a perfect field $k$, for a prime $ℓ$ invertible in $k$, the
-given motivic interface data (whose comparison maps
-$\mathbb{Z}_{tr}(\mathbb{A}^m)/\mathbb{Z}_{tr}(\mathbb{A}^m - 0) \otimes M \to K(M(m), 2m)$ are
+$β(c) = d$ (Voevodsky, §6): over a perfect field $k$, for any $ℓ$ invertible in $k$ (the
+prime case of Voevodsky §6 is a special case), the given motivic interface data (whose comparison
+maps $\mathbb{Z}_{tr}(\mathbb{A}^m)/\mathbb{Z}_{tr}(\mathbb{A}^m - 0) \otimes M \to K(M(m), 2m)$ are
 assumed to be motivic weak equivalences, natural in $M$, multiplicative and normalized in rank one)
 and the given mod-$ℓ$ Bockstein data `betaSource`, the Bockstein of the based class `c` (for a base
 point of the geometric approximation of $BS_ℓ$, a universal Thom class `t` of its permutation bundle

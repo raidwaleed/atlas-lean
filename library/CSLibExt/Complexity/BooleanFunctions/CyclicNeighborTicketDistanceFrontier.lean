@@ -258,7 +258,7 @@ theorem budget {I J : Type*} [Fintype I] [Fintype J] [DecidableEq J] (S : I → 
     simpa [mul_comm] using sum_le_sum (s:=(univ:Finset J)) (fun j _ => bound j)
   have local' i : (2:ℕ)≤(S i).card+(if i ∈ B then 1 else 0)+(if i ∈ A then 2 else 0) := by
     by_cases z : S i=∅ <;> by_cases o : (S i).card=1 <;> simp_all [A,B]
-    have p:=card_pos.mpr (nonempty_iff_ne_empty.mpr z); omega
+    have p:=card_pos.mpr z; omega
   have tally:=sum_le_sum (s:=(univ:Finset I)) (fun i _ => local' i)
   simp only [sum_add_distrib,sum_const,card_univ,nsmul_eq_mul] at tally
   have one : (∑ i,if i ∈ B then 1 else 0)=B.card := by simp

@@ -4,12 +4,14 @@ This node collects the hard-margin and soft-margin SVM results.
 
 ## Expansion
 
-Show that the homogeneous hard-margin SVM program has exactly one minimizer for every nonempty, completely linearly separable binary sample.
+The uniqueness of the homogeneous hard-margin SVM solution for every nonempty, completely linearly separable binary sample is the linked page below, whose proof is derived there. A good expansion compares it with a published source, with an exact locator.
 
 ## Depends on
 
 - [Is Completely Separable](../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
-- [Hard-margin SVM programs](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
+- [Affine hard-margin SVM program](hard-margin-and-soft-margin-svm-programs/affine-hard-margin-svm-program.md)
+- [Homogeneous hard-margin SVM program](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
+- [Existence and uniqueness of the homogeneous hard-margin SVM solution for data separable through the origin](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-solution-is-unique.md)
 - [Separability with a margin and a radius bound](hard-margin-and-soft-margin-svm-programs/separability-with-margin-and-radius.md)
 - [Soft-margin support vector machine objective](svm-objective.md)
 - [Support vector certificate for homogeneous hard-margin SVM](hard-margin-and-soft-margin-svm-programs/hard-margin-svm-certificate.md)

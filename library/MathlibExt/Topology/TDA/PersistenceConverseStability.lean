@@ -40,38 +40,17 @@ private noncomputable def intervalHom (I J : Set ℝ) (s t : ℝ) :
   ModuleCat.ofHom (intervalModuleMap k
     (T := ℝ ⊕ ℝ) {x | x.elim (· ∈ I) (· ∈ J)} (.inl s) (.inr t))
 
-private theorem intervalHom_comp_congr {I J J' K : Set ℝ} {s t t' r : ℝ}
-    (h : s ∈ I → r ∈ K → (t ∈ J ↔ t' ∈ J')) :
-    intervalHom k I J s t ≫ intervalHom k J K t r =
-      intervalHom k I J' s t' ≫ intervalHom k J' K t' r := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun f => funext fun hr => ?_)
-  by_cases hs : s ∈ I
-  · by_cases ht : t ∈ J
-    · have ht' := (h hs hr.down).mp ht
-      simp [intervalHom, intervalModuleMap, hs, ht, ht']
-      rfl
-    · have ht' := mt (h hs hr.down).mpr ht
-      simp [intervalHom, intervalModuleMap, ht, ht']
-      rfl
-  · by_cases ht : t ∈ J <;> by_cases ht' : t' ∈ J' <;>
-      simp [intervalHom, intervalModuleMap, hs, ht, ht'] <;> rfl
+private theorem intervalHom_eq_zero {I J : Set ℝ} {s t : ℝ}
+    (h : s ∈ I → t ∉ J) : intervalHom k I J s t = 0 :=
+  ModuleCat.hom_ext <| LinearMap.ext fun _ => funext fun ht => dite_eq_right (h · ht.down)
 
 private theorem intervalHom_comp {I J K : Set ℝ} {s t r : ℝ}
     (h : s ∈ I → r ∈ K → t ∈ J) :
     intervalHom k I J s t ≫ intervalHom k J K t r = intervalHom k I K s r := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun f => funext fun hr => ?_)
-  by_cases hs : s ∈ I
-  · have ht := h hs hr.down
-    simp [intervalHom, intervalModuleMap, hs, ht]
-    rfl
-  · by_cases ht : t ∈ J <;> simp [intervalHom, intervalModuleMap, hs, ht] <;> rfl
-
-private theorem intervalHom_eq_zero {I J : Set ℝ} {s t : ℝ}
-    (h : s ∈ I → t ∉ J) : intervalHom k I J s t = 0 := by
-  refine ModuleCat.hom_ext (LinearMap.ext fun f => funext fun ht => ?_)
-  have hs : s ∉ I := fun hs => h hs ht.down
-  simp [intervalHom, intervalModuleMap, hs]
-  rfl
+  by_cases ht : t ∈ J
+  · exact ModuleCat.hom_ext <| LinearMap.ext fun _ => funext fun _ => dite_eq_left ht
+  · rw [intervalHom_eq_zero k fun hs hr => ht (h hs hr)]
+    exact ModuleCat.hom_ext <| LinearMap.ext fun _ => funext fun _ => dite_eq_right ht
 
 private theorem exists_mem_near {I J : Set ℝ} {ε x : ℝ} (hε : 0 < ε)
     (h : hausdorffEDist I J < ENNReal.ofReal ε) (hx : x ∈ I) :
@@ -87,16 +66,12 @@ private theorem intervalHom_natural {I J : Set ℝ} (hI : I.OrdConnected) (hJ : 
         (homOfLE (add_le_add_left hst ε)) := by
   change intervalHom k I I s t ≫ intervalHom k I J t (t + ε) =
     intervalHom k I J s (s + ε) ≫ intervalHom k J J (s + ε) (t + ε)
-  apply intervalHom_comp_congr
-  intro hs ht
-  constructor
-  · intro _
-    obtain ⟨y, hy, _, hy'⟩ := exists_mem_near hε h hs
-    exact hJ.out hy ht ⟨hy'.le, add_le_add_left hst ε⟩
-  · intro _
-    rw [hausdorffEDist_comm] at h
+  refine (intervalHom_comp k fun hs ht => ?_).trans (intervalHom_comp k fun hs ht => ?_).symm
+  · rw [hausdorffEDist_comm] at h
     obtain ⟨y, hy, hy', _⟩ := exists_mem_near hε h ht
     exact hI.out hs hy ⟨hst, by linarith⟩
+  · obtain ⟨y, hy, _, hy'⟩ := exists_mem_near hε h hs
+    exact hJ.out hy ht ⟨hy'.le, add_le_add_left hst ε⟩
 
 private theorem intervalHom_triangle {I J : Set ℝ} (hI : I.OrdConnected) (hJ : J.OrdConnected)
     {ε : ℝ} (hε : 0 < ε) (h : hausdorffEDist I J < ENNReal.ofReal ε) (t : ℝ) :

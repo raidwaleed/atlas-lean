@@ -28,30 +28,19 @@ namespace MathlibExt.DGPerfectExtension
 universe u
 variable {k : Type u} [CommRing k] {C D : DGCat k}
 
-private def representableFrom (K : DGDerivedModules k C) : MorphismProperty (weak C).Localization :=
-  fun X Y g => ∀ a : K.obj ⟶ (objEquiv (weak C)).symm X,
-    ∃ b : K.obj ⟶ (objEquiv (weak C)).symm Y, (loc C).map b = (loc C).map a ≫ g
-
 /-- Every zigzag out of a cofibrant DG module is represented by a raw module map. -/
 theorem surjective_localization (K : DGDerivedModules k C) (N : RightModule k C) :
     Function.Surjective ((loc C).map : (K.obj ⟶ N) → _) := by
-  let P := representableFrom K
-  let stable : P.IsStableUnderComposition := ⟨by
-    intro X Y Z g h hg hh a
-    obtain ⟨b, ea⟩ := hg a
-    obtain ⟨c, eb⟩ := hh b
-    exact ⟨c, eb.trans ((congrArg (· ≫ h) ea).trans (Category.assoc _ _ _))⟩⟩
-  have hP : P = ⊤ := by
-    apply morphismProperty_eq_top
-    · intro X Y g a
-      exact ⟨a ≫ g, (loc C).map_comp a g⟩
-    · intro X Y w hw a
-      obtain ⟨b, hb⟩ := Path.lift_weak Y X K w hw a
-      refine ⟨b, ?_⟩
-      exact (Iso.eq_comp_inv (wIso w hw)).mpr hb
   intro g
-  obtain ⟨b, hb⟩ := MorphismProperty.of_eq_top hP g (𝟙 K.obj)
-  exact ⟨b, hb.trans (((congrArg (· ≫ g) ((loc C).map_id K.obj))).trans (Category.id_comp g))⟩
+  induction g using hom_induction_fixed_source with
+  | id => exact ⟨𝟙 K.obj, (loc C).map_id K.obj⟩
+  | comp_map f φ hφ =>
+    obtain ⟨a, rfl⟩ := hφ
+    exact ⟨a ≫ f, (loc C).map_comp a f⟩
+  | comp_wInv w hw φ hφ =>
+    obtain ⟨a, rfl⟩ := hφ
+    obtain ⟨b, hb⟩ := Path.lift_weak _ _ K w hw a
+    exact ⟨b, (Iso.eq_comp_inv (wIso w hw)).mpr (by rw [wIso_hom]; exact hb)⟩
 
 private theorem weak_of_loc_eq_id {M : RightModule k C} (p : M ⟶ M)
     (hp : (loc C).map p = 𝟙 _) : weak C p := by
@@ -64,13 +53,10 @@ private theorem weak_of_loc_eq_id {M : RightModule k C} (p : M ⟶ M)
   have invF : (weak C).IsInvertedBy F := by
     intro A B m hm
     exact (quasiIsoAt_iff_isIso_homologyMap _ n).mp ((hm x).quasiIsoAt n)
-  let G := lift F invF
-  have ef : G.map ((loc C).map p) = F.map p := (Functor.congr_hom (fac F invF) p).trans
-    ((Category.id_comp _).trans (Category.comp_id _))
-  rw [hp, G.map_id] at ef
   apply (quasiIsoAt_iff_isIso_homologyMap _ n).mpr
   change IsIso (F.map p)
-  exact (show 𝟙 (F.obj M) = F.map p from ef) ▸ (Iso.refl (F.obj M)).isIso_hom
+  rw [← NatIso.isIso_map_iff (eqToIso (fac F invF)) p, Functor.comp_map, hp]
+  infer_instance
 
 /-- If `M` is a retract of `N` after localization, there are DG module maps from `M.obj` to
 `N.obj` and back whose composite is homotopic to the identity of `M.obj`. -/

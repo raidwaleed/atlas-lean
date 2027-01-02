@@ -415,25 +415,16 @@ private lemma split_sup {H J : Subgroup G} (hn : J ≤ normalizer H) {g : G} (hg
 private lemma solvable_sup {H J : Subgroup G} (hn : J ≤ normalizer H)
     (hH : Group.IsSolvable H) (hJ : Group.IsSolvable J) :
     Group.IsSolvable (H ⊔ J : Subgroup G) := by
-  let L := H ⊔ J
-  let N := H.subgroupOf L
-  have hN : N.Normal := normal_subgroupOf_of_le_normalizer (sup_le H.le_normalizer hn)
-  let ι := subgroupOfEquivOfLe (show H ≤ L from le_sup_left)
-  have h₁ : Group.IsSolvable N := Group.isSolvable_of_isSolvable_injective
-    (f := ι.toMonoidHom) ι.injective
-  let q := QuotientGroup.mk' N
-  let f := q.comp (Subgroup.inclusion (show J ≤ L from le_sup_right))
-  have hf : Function.Surjective f := by
-    intro g
-    obtain ⟨⟨w, hw⟩, rfl⟩ := QuotientGroup.mk'_surjective N g
-    obtain ⟨a, ha, b, hb, rfl⟩ := split_sup hn hw
-    let a' : L := ⟨a, (show H ≤ L from le_sup_left) ha⟩
-    let b' : L := ⟨b, (show J ≤ L from le_sup_right) hb⟩
-    refine ⟨⟨b, hb⟩, ?_⟩
-    change q b' = q (a' * b')
-    rw [map_mul, show q a' = 1 from (QuotientGroup.eq_one_iff _).mpr ha, one_mul]
-  have h₂ : Group.IsSolvable (L ⧸ N) := Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient N
+  rw [sup_comm]
+  have := normal_subgroupOf_sup_of_le_normalizer hn
+  have := normal_subgroupOf_of_le_normalizer hn
+  have h₁ : Group.IsSolvable (H.subgroupOf (J ⊔ H)) := Group.isSolvable_of_isSolvable_injective
+    (f := (subgroupOfEquivOfLe le_sup_right).toMonoidHom) (MulEquiv.injective _)
+  have h₂ : Group.IsSolvable ((J ⊔ H : Subgroup G) ⧸ H.subgroupOf (J ⊔ H)) :=
+    Group.isSolvable_of_surjective
+      (f := (QuotientGroup.quotientInfEquivProdNormalizerQuotient J H hn).toMonoidHom)
+      (MulEquiv.surjective _)
+  exact Group.isSolvable_of_subgroup_quotient (H.subgroupOf (J ⊔ H))
 
 /-! ### Action of the diagonal subgroup -/
 
@@ -441,21 +432,15 @@ private def roots := (Set.range X ∪ Set.range D) ∪ (secondRow ∪ Set.range 
 
 private lemma root_closure : closure roots = U := by
   rw [roots, closure_union, closure_union secondRow]
-  change closure (Set.range X ∪ Set.range D) ⊔ (B ⊔ C) = U
   refine le_antisymm (sup_le_sup (closure_mono Set.subset_union_left) le_rfl)
     (sup_le ((closure_le _).mpr ?_) le_sup_right)
   rintro a (ha | ⟨⟨i, j⟩, rfl⟩)
-  · exact (show closure (Set.range X ∪ Set.range D) ≤ _ from le_sup_left) (subset_closure ha)
-  · generalize H : closure (Set.range X ∪ Set.range D) ⊔ (B ⊔ C) = L
-    have hx : X i ∈ L := by
-      rw [← H]
-      exact (show closure (Set.range X ∪ Set.range D) ≤ _ from le_sup_left)
-        (subset_closure (.inl (Set.mem_range_self _)))
-    have he : E j ∈ L := by
-      rw [← H]
-      exact (show B ≤ _ from le_sup_left.trans le_sup_right)
-        (subset_closure (.inr (Set.mem_range_self _)))
-    exact L.mul_mem (L.mul_mem (L.mul_mem hx he) (L.inv_mem hx)) (L.inv_mem he)
+  · exact mem_sup_left (subset_closure ha)
+  · have hx : X i ∈ closure (Set.range X ∪ Set.range D) ⊔ (B ⊔ C) :=
+      mem_sup_left (subset_closure (.inl ⟨i, rfl⟩))
+    have he : E j ∈ closure (Set.range X ∪ Set.range D) ⊔ (B ⊔ C) :=
+      mem_sup_right (mem_sup_left (subset_closure (.inr ⟨j, rfl⟩)))
+    exact mul_mem (mul_mem (mul_mem hx he) (inv_mem hx)) (inv_mem he)
 
 private lemma move_add (i j k l : ℤ) (a : P) :
     move i j (move k l a) = move (i + k) (j + l) a := by
@@ -474,103 +459,92 @@ private lemma move_root (i j : ℤ) (a : P) (ha : a ∈ roots) : move i j a ∈ 
   · rw [← moveZ 0 k, move_add, moveZ]; exact .inr (.inr (Set.mem_range_self _))
 
 private lemma fixed_levels {a b g : G} (ha : Commute a g) (hb : Commute g b) (i : ℤ) :
-    MulAut.conj g (level a b i) = level a b i := by rw [conj_level ha.symm, fixed hb]
+    MulAut.conj g (level a b i) = level a b i ^ 1 := by
+  rw [conj_level ha.symm, fixed hb, pow_one]
 
 private lemma double_levels {a b g : G} (ha : Commute a g) (hb : g * b = b ^ 2 * g) (i : ℤ) :
     MulAut.conj g (level a b i) = level a b i ^ 2 := by
   rw [conj_level ha.symm, show MulAut.conj g b = b ^ 2 from mul_inv_eq_iff_eq_mul.mpr hb]
   exact map_pow _ _ _
 
-private lemma rX (i : ℤ) : MulAut.conj r (X i) = X i ^ 2 :=
-  double_levels (show Commute t r from rel 1) (b := x) (rel 20) i
-private lemma rY (i : ℤ) : MulAut.conj r (Y i) = Y i :=
-  fixed_levels (show Commute u r from rel 4) (b := y) (rel 21) i
-private lemma rZ (i : ℤ) : MulAut.conj r (Z i) = Z i :=
-  fixed_levels (show Commute u r from rel 4) (b := z) (rel 22) i
-private lemma rD (i : ℤ) : MulAut.conj r (D i) = D i ^ 2 :=
-  double_levels (show Commute u r from rel 4) (b := d) (rel 23) i
-private lemma rE (i : ℤ) : MulAut.conj r (E i) = E i :=
-  fixed_levels (show Commute t r from rel 1) (b := e) (rel 24) i
-private lemma sX (i : ℤ) : MulAut.conj s (X i) = X i :=
-  fixed_levels (show Commute t s from rel 2) (b := x) (rel 25) i
-private lemma sY (i : ℤ) : MulAut.conj s (Y i) = Y i ^ 2 :=
-  double_levels (show Commute u s from rel 5) (b := y) (rel 26) i
-private lemma sZ (i : ℤ) : MulAut.conj s (Z i) = Z i :=
-  fixed_levels (show Commute u s from rel 5) (b := z) (rel 27) i
-private lemma sD (i : ℤ) : MulAut.conj s (D i) = D i ^ 2 :=
-  double_levels (show Commute u s from rel 5) (b := d) (rel 28) i
-private lemma sE (i : ℤ) : MulAut.conj s (E i) = E i ^ 2 :=
-  double_levels (show Commute t s from rel 2) (b := e) (rel 29) i
-private lemma vX (i : ℤ) : MulAut.conj v (X i) = X i :=
-  fixed_levels (show Commute t v from rel 3) (b := x) (rel 30) i
-private lemma vY (i : ℤ) : MulAut.conj v (Y i) = Y i :=
-  fixed_levels (show Commute u v from rel 6) (b := y) (rel 31) i
-private lemma vZ (i : ℤ) : MulAut.conj v (Z i) = Z i ^ 2 :=
-  double_levels (show Commute u v from rel 6) (b := z) (rel 32) i
-private lemma vD (i : ℤ) : MulAut.conj v (D i) = D i :=
-  fixed_levels (show Commute u v from rel 6) (b := d) (rel 33) i
-private lemma vE (i : ℤ) : MulAut.conj v (E i) = E i ^ 2 :=
-  double_levels (show Commute t v from rel 3) (b := e) (rel 34) i
+-- Conjugation by `g` raises the root elements of the five families to the given powers.
+private structure Scaled (g : P) (k : Fin 5 → ℕ) : Prop where
+  onX (i : ℤ) : MulAut.conj g (X i) = X i ^ k 0
+  onY (i : ℤ) : MulAut.conj g (Y i) = Y i ^ k 1
+  onZ (i : ℤ) : MulAut.conj g (Z i) = Z i ^ k 2
+  onD (i : ℤ) : MulAut.conj g (D i) = D i ^ k 3
+  onE (i : ℤ) : MulAut.conj g (E i) = E i ^ k 4
+
+private lemma r_scaled : Scaled r ![2, 1, 1, 2, 1] :=
+  have ht : Commute t r := rel 1
+  have hu : Commute u r := rel 4
+  ⟨double_levels ht (rel 20), fixed_levels hu (rel 21), fixed_levels hu (rel 22),
+    double_levels hu (rel 23), fixed_levels ht (rel 24)⟩
+
+private lemma s_scaled : Scaled s ![1, 2, 1, 2, 2] :=
+  have ht : Commute t s := rel 2
+  have hu : Commute u s := rel 5
+  ⟨fixed_levels ht (rel 25), double_levels hu (rel 26), fixed_levels hu (rel 27),
+    double_levels hu (rel 28), double_levels ht (rel 29)⟩
+
+private lemma v_scaled : Scaled v ![1, 1, 2, 1, 2] :=
+  have ht : Commute t v := rel 3
+  have hu : Commute u v := rel 6
+  ⟨fixed_levels ht (rel 30), fixed_levels hu (rel 31), double_levels hu (rel 32),
+    fixed_levels hu (rel 33), double_levels ht (rel 34)⟩
 
 -- Sixth roots supply the inverse to doubling, even before the corner is identified.
 private lemma stable_levels {S : Set G} {g : G} {f : ℤ → G} (hm : ∀ i, f i ∈ S)
     (hsix : ∀ i, ∃ j, f j ^ 6 = f i)
-    (h : (∀ i, MulAut.conj g (f i) = f i) ∨ (∀ i, MulAut.conj g (f i) = f i ^ 2)) (i : ℤ) :
+    {n : ℕ} (hn : n = 1 ∨ n = 2) (h : ∀ i, MulAut.conj g (f i) = f i ^ n) (i : ℤ) :
     MulAut.conj g (f i) ∈ closure S ∧ MulAut.conj g⁻¹ (f i) ∈ closure S := by
   have hmem (j : ℤ) : f j ∈ closure S := subset_closure (hm j)
   have hinv (a : G) (ha : MulAut.conj g a = f i) : MulAut.conj g⁻¹ (f i) = a := by
     rw [← ha]; simp [MulAut.conj_apply, mul_assoc]
-  rcases h with h | h
-  · rw [h i, hinv _ (h i)]
+  rcases hn with rfl | rfl
+  · simp only [pow_one] at h
+    rw [h i, hinv _ (h i)]
     exact ⟨hmem i, hmem i⟩
   · obtain ⟨j, hj⟩ := hsix i
     have he : MulAut.conj g (f j ^ 3) = f i := by rw [map_pow, h j, ← pow_mul]; exact hj
     rw [h i, hinv _ he]
     exact ⟨pow_mem (hmem i) _, pow_mem (hmem j) _⟩
 
-private def Scales (g : P) (f : ℤ → P) :=
-  (∀ i, MulAut.conj g (f i) = f i) ∨ (∀ i, MulAut.conj g (f i) = f i ^ 2)
-
-private lemma scale_normal {g : P} (hx : Scales g X) (hy : Scales g Y) (hz : Scales g Z)
-    (hd : Scales g D) (he : Scales g E) : g ∈ normalizer U := by
+private lemma scale_normal {g : P} {k : Fin 5 → ℕ} (hk : ∀ j, k j = 1 ∨ k j = 2)
+    (h : Scaled g k) : g ∈ normalizer U := by
   rw [← root_closure]
   apply normalizes
   have up {f : ℤ → P} (h : ∀ i, f (i + 1) = f i ^ 6) (i : ℤ) : ∃ j, f j ^ 6 = f i :=
     ⟨i - 1, by rw [← h, sub_add_cancel]⟩
   rintro _ ((⟨i, rfl⟩ | ⟨i, rfl⟩) | ((⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨i, rfl⟩))
   · exact stable_levels (S := roots) (f := X) (fun _ => .inl (.inl (Set.mem_range_self _)))
-      (up (raise_six (show t * x = x ^ 6 * t from rel 10))) hx i
+      (up (raise_six (show t * x = x ^ 6 * t from rel 10))) (hk 0) h.onX i
   · exact stable_levels (S := roots) (f := D) (fun _ => .inl (.inr (Set.mem_range_self _)))
-      (up (raise_six (show u * d = d ^ 6 * u from rel 17))) hd i
+      (up (raise_six (show u * d = d ^ 6 * u from rel 17))) (hk 3) h.onD i
   · exact stable_levels (S := roots) (f := Y) (fun _ => .inr (.inl (.inl (Set.mem_range_self _))))
-      (up (raise_six (show u * y = y ^ 6 * u from rel 13))) hy i
+      (up (raise_six (show u * y = y ^ 6 * u from rel 13))) (hk 1) h.onY i
   · exact stable_levels (S := roots) (f := E) (fun _ => .inr (.inl (.inr (Set.mem_range_self _))))
-      (fun j => ⟨j + 1, (lower_six (show t * e ^ 6 = e * t from rel 18) j).symm⟩) he i
+      (fun j => ⟨j + 1, (lower_six (show t * e ^ 6 = e * t from rel 18) j).symm⟩) (hk 4) h.onE i
   · exact stable_levels (S := roots) (f := Z) (fun _ => .inr (.inr (Set.mem_range_self _)))
-      (fun j => ⟨j + 1, (lower_six (show u * z ^ 6 = z * u from rel 15) j).symm⟩) hz i
+      (fun j => ⟨j + 1, (lower_six (show u * z ^ 6 = z * u from rel 15) j).symm⟩) (hk 2) h.onZ i
 
 private lemma diag_normal : T ≤ normalizer U := by
   apply (closure_le _).mpr
   intro a ha
   simp only [diagSet, Set.mem_insert_iff, Set.mem_singleton_iff] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl
-  · rw [← root_closure]
-    apply normalizes
-    intro a ha
-    simpa [move] using And.intro (subset_closure (move_root 1 0 a ha))
-      (subset_closure (move_root (-1) 0 a ha))
-  · rw [← root_closure]
-    apply normalizes
-    intro a ha
-    simpa [move] using And.intro (subset_closure (move_root 0 1 a ha))
-      (subset_closure (move_root 0 (-1) a ha))
-  · exact scale_normal (.inr rX) (.inl rY) (.inl rZ) (.inr rD) (.inl rE)
-  · exact scale_normal (.inl sX) (.inr sY) (.inl sZ) (.inr sD) (.inr sE)
-  · exact scale_normal (.inl vX) (.inl vY) (.inr vZ) (.inl vD) (.inr vE)
+  · exact root_closure ▸ normalizes fun a ha => by
+      simpa [move] using And.intro (subset_closure (move_root 1 0 a ha))
+        (subset_closure (move_root (-1) 0 a ha))
+  · exact root_closure ▸ normalizes fun a ha => by
+      simpa [move] using And.intro (subset_closure (move_root 0 1 a ha))
+        (subset_closure (move_root 0 (-1) a ha))
+  · exact scale_normal (by decide) r_scaled
+  · exact scale_normal (by decide) s_scaled
+  · exact scale_normal (by decide) v_scaled
 
 private lemma span_all : U ⊔ T = ⊤ := by
-  apply eq_top_iff.mpr
-  intro a _
+  apply (Subgroup.eq_top_iff' _).mpr
   apply PresentedGroup.generated_by
   intro i
   have hT : ∀ b ∈ diagSet, b ∈ U ⊔ T := fun _ hb => (show T ≤ U ⊔ T from le_sup_right)
@@ -579,11 +553,7 @@ private lemma span_all : U ⊔ T = ⊤ := by
     rw [← root_closure]
     exact fun _ hb => (show closure roots ≤ _ from le_sup_left) (subset_closure hb)
   fin_cases i
-  · exact hT t (by simp [diagSet])
-  · exact hT u (by simp [diagSet])
-  · exact hT r (by simp [diagSet])
-  · exact hT s (by simp [diagSet])
-  · exact hT v (by simp [diagSet])
+  iterate 5 exact hT _ (by simp [diagSet])
   · exact hU x (.inl (.inl ⟨0, level_zero _ _⟩))
   · exact hU y (.inr (.inl (.inl ⟨0, level_zero _ _⟩)))
   · exact hU z (.inr (.inr ⟨0, level_zero _ _⟩))
@@ -616,7 +586,9 @@ private lemma action_closure {S : Set G} {g : G} (n : ℕ) (hc : IsMulCommutativ
 private lemma rW (i j : ℤ) : MulAut.conj r (W i j) = W i j ^ 2 := by
   have he : ⁅X i ^ 2, E j⁆ = MulAut.conj (X i) (W i j) * W i j := by
     rw [W, MulAut.conj_apply, commutatorElement_def, commutatorElement_def, sq]; group
-  rw [W, map_commutatorElement, rX, rE, he, fixed (XW i i j), sq]
+  have hX : MulAut.conj r (X i) = X i ^ 2 := r_scaled.onX i
+  have hE : MulAut.conj r (E j) = E j ^ 1 := r_scaled.onE j
+  rw [W, map_commutatorElement, hX, hE, pow_one, he, fixed (XW i i j), sq]
   rfl
 
 private lemma drop_row {F : Type*} [Group F] (q : G →* F) (g a b : G)
@@ -642,31 +614,31 @@ private lemma central_diagonal (q : P →* G) (a : P) (hc : ∀ g, Commute (q a)
   have hA : MulAut.conj r a = a ^ 2 := by
     refine action_closure 2 first_comm ?_ a ha
     rintro _ ((⟨i, rfl⟩ | ⟨i, rfl⟩) | ⟨⟨i, j⟩, rfl⟩)
-    · exact rX i
-    · exact rD i
+    · exact r_scaled.onX i
+    · exact r_scaled.onD i
     · exact rW i j
   have hB : MulAut.conj s b = b ^ 2 := by
     refine action_closure 2 second_comm ?_ b hb
     rintro _ (⟨i, rfl⟩ | ⟨i, rfl⟩)
-    · exact sY i
-    · exact sE i
+    · exact s_scaled.onY i
+    · exact s_scaled.onE i
   have hC : MulAut.conj v c = c ^ 2 := by
     refine action_closure 2 third_comm ?_ c hc'
-    rintro _ ⟨i, rfl⟩; exact vZ i
+    rintro _ ⟨i, rfl⟩; exact v_scaled.onZ i
   have hB' : MulAut.conj r b = b := by
     simpa only [pow_one] using action_closure (g := r) 1 second_comm (by
       rintro _ (⟨i, rfl⟩ | ⟨i, rfl⟩)
-      · rw [rY, pow_one]
-      · rw [rE, pow_one]) b hb
-  have hC' (g : P) (hg : ∀ i, MulAut.conj g (Z i) = Z i) : MulAut.conj g c = c := by
+      · exact r_scaled.onY i
+      · exact r_scaled.onE i) b hb
+  have hC' (g : P) (hg : ∀ i, MulAut.conj g (Z i) = Z i ^ 1) : MulAut.conj g c = c := by
     simpa only [pow_one] using action_closure (g := g) 1 third_comm (by
-      rintro _ ⟨i, rfl⟩; rw [hg, pow_one]) c hc'
+      rintro _ ⟨i, rfl⟩; exact hg i) c hc'
   rw [mul_assoc a, mul_assoc b] at hc ⊢
   have h₁ := drop_row q r a (b * (c * l)) hA (by
-    rw [map_mul, map_mul, hB', hC' r rZ, hT r (by simp [diagSet])]) (hc r)
+    rw [map_mul, map_mul, hB', hC' r r_scaled.onZ, hT r (by simp [diagSet])]) (hc r)
   rw [h₁] at hc ⊢
   have h₂ := drop_row q s b (c * l) hB (by
-    rw [map_mul, hC' s sZ, hT s (by simp [diagSet])]) (hc s)
+    rw [map_mul, hC' s s_scaled.onZ, hT s (by simp [diagSet])]) (hc s)
   rw [h₂] at hc ⊢
   rw [drop_row q v c l hC (hT v (by simp [diagSet])) (hc v)]
   exact mem_map_of_mem _ hl
@@ -808,10 +780,7 @@ private def step (n : ℕ) : Subgroup P where
     rintro a ⟨q, ⟨k, m, hm⟩, hq⟩
     refine ⟨-q, ⟨k, -m, by simp [hm]⟩, ?_⟩
     rw [map_inv, hq]
-    apply Equiv.ext
-    intro p
-    change (p.1 - q, p.2) = (p.1 + -q, p.2)
-    rw [sub_eq_add_neg]
+    exact Equiv.ext fun p => congrArg (·, p.2) (sub_eq_add_neg p.1 q)
 
 private def factor : Fin 10 → ℚ := ![1, 1, 2, 2, 2, 1, 1, 1, 1, 1]
 
@@ -828,29 +797,23 @@ private lemma step_normal (n : ℕ) : (step n).Normal := by
   apply PresentedGroup.generated_by
   intro i
   have hi : factor i = 1 ∨ factor i = 2 := by fin_cases i <;> simp [factor]
-  apply mem_normalizer_iff.mpr
-  intro a
+  refine mem_normalizer_iff.mpr fun a => ?_
+  have hconj (q : ℚ) : action (gen i * a * (gen i)⁻¹) = shift (q * factor i) ↔
+      action a = shift q := by
+    rw [map_mul, map_mul, map_inv, ← affine_shift]
+    exact (MulAut.conj (action (gen i))).injective.eq_iff
   constructor
   · rintro ⟨q, ⟨k, m, hm⟩, hq⟩
-    refine ⟨q * factor i, ?_, ?_⟩
-    · rcases hi with h | h <;> rw [h]
-      · rw [mul_one]; exact ⟨k, m, hm⟩
-      · refine ⟨k, m * 2, ?_⟩
-        push_cast
-        rw [← hm]
-        ring
-    · rw [map_mul, map_mul, map_inv, hq]
-      exact affine_shift i q
+    refine ⟨q * factor i, ?_, (hconj q).mpr hq⟩
+    rcases hi with h | h <;> rw [h]
+    · exact ⟨k, m, by rw [mul_one, hm]⟩
+    · exact ⟨k, m * 2, by push_cast; rw [← hm]; ring⟩
   · rintro ⟨q, ⟨k, m, hm⟩, hq⟩
-    refine ⟨q / factor i, ?_, ?_⟩
+    refine ⟨q / factor i, ?_, (hconj _).mp ?_⟩
     · rcases hi with h | h <;> rw [h]
-      · rw [div_one]; exact ⟨k, m, hm⟩
-      · refine ⟨k + 1, m, ?_⟩
-        rw [pow_succ, ← hm]
-        ring
-    · apply (MulAut.conj (action (gen i))).injective
-      rw [affine_shift, div_mul_cancel₀ q (by rcases hi with h | h <;> rw [h] <;> norm_num)]
-      simpa only [map_mul, map_inv, MulAut.conj_apply] using hq
+      · exact ⟨k, m, by rw [div_one, hm]⟩
+      · exact ⟨k + 1, m, by rw [pow_succ, ← hm]; ring⟩
+    · rwa [div_mul_cancel₀ q (by rcases hi with h | h <;> rw [h] <;> norm_num)]
 
 private lemma step_lt (n : ℕ) : step n < step (n + 1) := by
   refine lt_of_le_not_ge ?_ ?_

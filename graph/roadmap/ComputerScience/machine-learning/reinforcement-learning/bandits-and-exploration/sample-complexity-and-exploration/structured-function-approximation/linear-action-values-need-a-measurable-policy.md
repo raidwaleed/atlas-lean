@@ -20,10 +20,6 @@ that is not Lebesgue measurable, and let $\pi$ play $a$ at step $1$, and at step
 - [Features in the probability simplex give linear MDPs](../is-linear-mdp-of-simplex.md), for item 1
 - [Vitali's theorem](../../../../../../MeasureTheory/measures/vitali-set/vitali-nonmeasurable.md), for the set $N$
 
-## Expansion
-
-A good expansion adds the case of a randomized policy whose action probabilities are not measurable.
-
 ## Sources
 
 - The example is derived here.

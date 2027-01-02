@@ -24,7 +24,7 @@ and in the neutral case $\alpha = 0$ it is the [neutral conditional fixation tim
 - [Occupation-time formula for the Wright–Fisher diffusion with selection](../sojourn-times-of-the-wright-fisher-diffusion/occupation-time-formula-under-selection.md)
 - [Kimura's fixation probability is twice continuously differentiable](cont-diff-kimura-fixation.md)
 - [Kimura's fixation probability solves the backward equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-kimura-fixation.md)
-- [Strict monotonicity of Kimura's fixation probability](strict-mono-kimura-fixation.md)
+- [Kimura's fixation probability is strictly increasing](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/strict-mono-kimura-fixation.md)
 - [Kimura's fixation probability vanishes at frequency zero](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-zero-right.md)
 - [Kimura's fixation probability equals one at frequency one](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-one-right.md)
 - [Absorption in finite time](ae-exists-absorbed.md)

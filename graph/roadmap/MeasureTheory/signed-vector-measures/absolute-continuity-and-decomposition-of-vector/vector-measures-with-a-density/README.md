@@ -12,4 +12,4 @@ A scalar density reweights mass. A vector density can also record direction: con
 
 ## In Mathlib
 
-- [`MeasureTheory.VectorMeasure.withDensity`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/VectorMeasure/WithDensityVec.lean#L42 "MeasureTheory.VectorMeasure.withDensity"): density relative to a vector measure using a continuous bilinear pairing.
+- [`MeasureTheory.VectorMeasure.withDensity`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/VectorMeasure/WithDensityVec.lean#L45 "MeasureTheory.VectorMeasure.withDensity"): density relative to a vector measure using a continuous bilinear pairing.

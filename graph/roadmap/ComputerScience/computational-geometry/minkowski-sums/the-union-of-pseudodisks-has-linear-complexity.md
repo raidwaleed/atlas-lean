@@ -5,7 +5,7 @@
 
 ## Depends on
 
-- [Minkowski sums of convex polygons with disjoint interiors are pseudodisks](minkowski-sums-of-disjoint-convex-sets-are-pseudodisks.md)
+- [Pseudodisks from Minkowski sums with a convex polygon](minkowski-sums-of-disjoint-convex-sets-are-pseudodisks.md)
 
 ## Proof depends on
 

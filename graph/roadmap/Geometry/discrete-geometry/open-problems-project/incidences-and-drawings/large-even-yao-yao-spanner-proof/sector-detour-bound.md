@@ -12,13 +12,9 @@ $$
 \frac{\|u-w\|}{r-\|v-w\|}\ \leq\ \frac{1}{1-2\sin(\alpha/2)}.
 $$
 
-## Depends on
+## Proof sketch
 
-- Euclidean distance, polar angles, and the closed circular sector of a specified radius.
-
-## Proof depends on
-
-- Corollary 4 of the source. The closed-sector form is derived from Corollary 4 by continuity: the closed sector is the closure of the sector there (open disk, half-open cone).
+The closed-sector form is derived from Corollary 4 of the source by continuity: the closed sector is the closure of the sector there (open disk, half-open cone). For $\gamma_1=\gamma_2$ that cone is empty; then $w$ lies on the segment from $u$ to $v$, where the ratio is exactly one.
 
 ## Sources
 

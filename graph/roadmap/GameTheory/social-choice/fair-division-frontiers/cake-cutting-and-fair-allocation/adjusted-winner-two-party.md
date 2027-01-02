@@ -13,15 +13,7 @@ For two parties who spread 100 points over divisible goods, the adjusted winner 
 3. Pareto efficient among all divisions;
 4. split in at most one good.
 
-**Proof idea.** Transferring all of $A$'s goods valued positively by $B$ gives $B$ utility $100\ge u_A$, so by continuity equalization occurs. The final division assigns $A$ goods of ratio at least a threshold and $B$ goods of ratio at most it, which is efficient for linear utilities. If the common value were below $50$, swapping the two shares would give both parties more, contradicting efficiency; with total $100$, receiving $50$ means no envy.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+**Proof idea.** If $u_A=u_B$ after the first step, each good is with a party valuing it at least as much, so the division maximises $u_A+u_B$ and is efficient. Otherwise say $u_A>u_B$; the other case is symmetric, apart from goods worth $0$ to both parties, which stay with $A$ and change no utility. Transferring all of $A$'s goods valued positively by $B$ gives $B$ utility $100\ge u_A$, so by continuity equalization occurs. The final division gives $A$ goods of ratio at least that of the last good handled, $g^*$, and $B$ goods of ratio at most it. If $b_{g^*}>0$, it maximises $b_{g^*}u_A+a_{g^*}u_B$, whose weights are positive as $a_{g^*}\ge b_{g^*}$, so it is efficient; if $b_{g^*}=0$, every good $A$ keeps is worth nothing to $B$, so $u_B=100=u_A$ and no division gives either party more. If the common value were below $50$, swapping the two shares would give both parties more, contradicting efficiency; with total $100$, receiving $50$ means no envy.
 
 ## Sources
 

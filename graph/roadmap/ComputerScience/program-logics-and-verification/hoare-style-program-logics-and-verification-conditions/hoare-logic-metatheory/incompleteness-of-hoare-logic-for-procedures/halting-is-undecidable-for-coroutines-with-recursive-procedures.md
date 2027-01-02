@@ -12,16 +12,17 @@ $L_{c,r}$, whether it terminates in $I$ from its initial values.
 
 ## Proof depends on
 
+- [Coroutines with recursive procedures simulate two-stack machines](coroutines-simulate-two-stack-machines.md)
 - [Halting is undecidable for two-stack machines](halting-is-undecidable-for-two-stack-machines.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-State the simulation for the machine model of the [two-stack halting problem](halting-is-undecidable-for-two-stack-machines.md):
-an effective translation of a machine and its input into an $L_{c,r}$ program that terminates
-in $I$ exactly when the machine halts on that input. Account for the initial stacks, the bottom
-of each stack, how a halt finishes in the first routine, and how instruction labels are represented
-when the program has more instructions than the domain has elements.
+The [simulation](coroutines-simulate-two-stack-machines.md) and the
+[two-stack halting problem](halting-is-undecidable-for-two-stack-machines.md) are stated for the same
+[two-stack machines](two-stack-machines.md). The simulation, with initial values that differ for its two
+constant variables, reduces the two-stack halting problem to the termination of programs in $I$. The
+reduction is derived here; no further steps need pages.
 
 ## Sources
 

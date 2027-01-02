@@ -4,14 +4,6 @@ Let $T$ be a finite nonempty task set with strict partial orders $\prec$ and $\p
 
 $$\sum_{i=1}^{k}p'(u_i)\le\sum_{i=1}^{k}p(u_i)\le C.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. L. Graham, “Bounds on Multiprocessing Timing Anomalies”, SIAM Journal on Applied Mathematics 17(2), March 1969 journal version, pp. 416–429, §3, proof of Theorem 1, p. 420, inequalities (3)–(4).

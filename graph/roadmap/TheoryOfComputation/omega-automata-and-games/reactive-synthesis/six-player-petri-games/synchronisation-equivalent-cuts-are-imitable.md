@@ -2,7 +2,7 @@
 
 In a maximally repeated winning strategy for a Petri game, putting a copy of the future of one last known cut in place of the future of a synchronisation equivalent one can give a process that is not a winning strategy.
 
-**Refuted statement.** Let $t_1, t_2$ be transitions of a maximally repeated winning strategy $\sigma$ for a [Petri game](petri-games-and-winning-strategies.md) with $\mathrm{sqc}(t_1, t_2)$, as in [Maximally repeated strategies, synchronisation segments and synchronisation equivalent cuts](synchronisation-segments-and-equivalent-cuts.md). Then $\mathrm{lkc}(t_2)$ is [imitable](cut-and-glue-and-imitable-cuts.md) by $\mathrm{lkc}(t_1)$, and $\mathrm{lkc}(t_1)$ is imitable by $\mathrm{lkc}(t_2)$.
+**Refuted statement.** Let $t_1, t_2$ be transitions of a maximally repeated [winning strategy](winning-strategies-for-petri-games.md) $\sigma$ for a [Petri game](petri-games-and-winning-strategies.md) with $\mathrm{sqc}(t_1, t_2)$, as in [Maximally repeated strategies, synchronisation segments and synchronisation equivalent cuts](synchronisation-segments-and-equivalent-cuts.md). Then $\mathrm{lkc}(t_2)$ is [imitable](cut-and-glue-and-imitable-cuts.md) by $\mathrm{lkc}(t_1)$, and $\mathrm{lkc}(t_1)$ is imitable by $\mathrm{lkc}(t_2)$.
 
 **Theorem.** This statement is false, even for games in which every transition produces at least one place and for transitions $t_1, t_2$ with only one synchronisation segment each: in the following example $\mathrm{sqc}(t_1, t_2)$ holds, but $\mathrm{lkc}(t_2)$ is not imitable by $\mathrm{lkc}(t_1)$.
 
@@ -14,7 +14,8 @@ An isomorphism of segments does not tell which places of a last known cut the tr
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Winning strategies for Petri games](winning-strategies-for-petri-games.md)
 - [Cuts, futures and last known cuts of a branching process](cuts-futures-and-last-known-cuts.md)
 - [Cut and glue of branching processes and imitable cuts](cut-and-glue-and-imitable-cuts.md)
 - [Maximally repeated strategies, synchronisation segments and synchronisation equivalent cuts](synchronisation-segments-and-equivalent-cuts.md)

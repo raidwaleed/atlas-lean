@@ -12,4 +12,4 @@ The tuple retains the ordering: swapping the two vectors reverses the signed res
 
 ## In Mathlib
 
-- [`Orientation.volumeForm_robust`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/Orientation.lean#L197 "Orientation.volumeForm_robust") — computing the volume form in a positively oriented orthonormal basis (`Mathlib/Analysis/InnerProductSpace/Orientation`).
+- [`Orientation.volumeForm_robust`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/InnerProductSpace/Orientation.lean#L199 "Orientation.volumeForm_robust") — computing the volume form in a positively oriented orthonormal basis (`Mathlib/Analysis/InnerProductSpace/Orientation`).

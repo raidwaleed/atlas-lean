@@ -1,10 +1,11 @@
 # Cosets, index and normality
 
-The index of a subgroup, subgroups of index two, products with a normal subgroup, and the normal core of a subgroup. Lagrange's theorem is [Lagrange's theorem](../lagrange-theorem.md); the other standard facts are Mathlib declarations, linked below.
+The index of a subgroup, subgroups of index two, products with a normal subgroup, and the normal core of a subgroup. Lagrange's theorem is [Lagrange's theorem](../lagrange-theorem.md); further standard facts are Mathlib declarations, linked under "In Mathlib" below.
 
 - [Index of a subgroup](subgroup-index.md)
 - [A subgroup of index two is normal](index-two-subgroup-is-normal.md)
 - [The product of a subgroup and a normal subgroup](product-with-normal-subgroup.md)
+- [Product formula for two finite subgroups](product-formula-for-two-finite-subgroups.md)
 - [An infinite cyclic subgroup properly containing a conjugate](an-infinite-cyclic-subgroup-properly-containing-a-conjugate.md)
 - [Normality of the product of two normal subgroups](normality-of-the-product-of-normal-subgroups.md)
 - [A conjugation-stable set generates a normal subgroup](a-conjugation-stable-set-generates-a-normal-subgroup.md)

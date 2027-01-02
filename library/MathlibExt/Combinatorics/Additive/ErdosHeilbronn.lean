@@ -91,8 +91,8 @@ private theorem coeff_add_pow (m a b : ℕ) :
       coeff_monomial]
     simp only [mul_one]
     by_cases h : k = a ∧ m - k = b
-    · rw [ite_eq_left ((single_add_single_eq_iff _ _ _ _).2 h), ite_eq_left h]
-    · rw [ite_eq_right (fun h' => h ((single_add_single_eq_iff _ _ _ _).1 h')), ite_eq_right h]
+    · rw [ite_eq_left ((single_add_single_eq_iff _ _ _ _).2 h).symm, ite_eq_left h]
+    · rw [ite_eq_right (Ne.symm (fun h' => h ((single_add_single_eq_iff _ _ _ _).1 h'))), ite_eq_right h]
   rw [Finset.sum_congr rfl hterm]
   by_cases hab : a + b = m
   · rw [ite_eq_left hab, Finset.sum_eq_single a]
@@ -112,7 +112,7 @@ private theorem coeff_main (n : ℕ) (hn : 2 ≤ n) :
       (Finsupp.single (0 : Fin 2) (n - 1) + Finsupp.single 1 (n - 2))
       = ((2 * n - 4).choose (n - 1) : R) - ((2 * n - 4).choose (n - 2) : R) := by
   classical
-  rw [sub_mul, coeff_sub, coeff_X_mul', coeff_X_mul']
+  rw [sub_mul, MvPolynomial.coeff_sub, coeff_X_mul', coeff_X_mul']
   congr 1
   · by_cases h3 : 3 ≤ n
     · rw [ite_eq_left (by simp; omega)]
@@ -289,7 +289,7 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
           _ = m := by simp [hCcard]
       exact (totalDegree_X_sub_X_mul_le _).trans (by omega)
     · exact le_totalDegree (mem_support_iff.2 hcoeff_ne)
-  obtain ⟨s, hs, hne⟩ := combinatorial_nullstellensatz_exists_eval_nonzero Q t hcoeff_ne htot S
+  obtain ⟨s, hs, hne⟩ := combinatorial_nullstellensatz_exists_eval_ne_zero Q t hcoeff_ne htot S
     (fun i => by
       fin_cases i
       · simp [hS, ht]; omega

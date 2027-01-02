@@ -14,7 +14,7 @@ $$z_{jk} = \frac{y_{jk} - \operatorname{mean}_b\, y^{(b)}_{jk}}{\operatorname{sd
 
 with a one-sided normal p-value; in Ulirsch et al. $B = 50$.
 
-## Expansion
+## Remarks
 
 When $g_{ik} \in \{0, 1\}$ (a peak either carries an annotation or not) this is chromVAR's deviation score; allowing fractional weights propagates fine-mapping uncertainty, so a peak containing one variant with posterior $0.9$ counts more than one containing several weakly supported variants. Matching background peaks on GC content and accessibility (after a whitening transform of these two covariates) reproduces the technical biases of PCR amplification and Tn5 tagmentation, so the $z$-score measures excess accessibility at trait variants beyond what such biases produce. Applied to single cells, the variance of the $z$-scores within a population can be tested against its null value $1$ by a $\chi^2$ statistic, revealing heterogeneity of genetic enrichment inside classically defined progenitor populations.
 

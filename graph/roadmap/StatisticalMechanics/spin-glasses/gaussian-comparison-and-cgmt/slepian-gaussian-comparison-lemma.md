@@ -32,6 +32,12 @@ $$
 \mathbb{E}\Bigl[\max_{1 \le i \le n} X_i\Bigr] \le \mathbb{E}\Bigl[\max_{1 \le i \le n} Y_i\Bigr].
 $$
 
+## Proof sketch
+
+One proof uses:
+
+- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): take independent copies of $X,Y$ and put $Z(t)=\sqrt t\,X+\sqrt{1-t}\,Y$. For smooth nonincreasing cutoffs $h_i$ valued in $[0,1]$ with bounded first and second derivatives, the mixed derivatives of $\prod_i h_i$ are nonnegative off the diagonal. Equal variances cancel the diagonal terms, so $\frac{d}{dt}\mathbb E[\prod_i h_i(Z_i(t))]\ge0$ for $0<t<1$.
+
 ## Sources
 
 - D. Slepian, "The One-Sided Barrier Problem for Gaussian Noise", *Bell System Technical Journal* 41 (1962), 463–501, Theorem 1, [doi:10.1002/j.1538-7305.1962.tb02419.x](https://doi.org/10.1002/j.1538-7305.1962.tb02419.x).

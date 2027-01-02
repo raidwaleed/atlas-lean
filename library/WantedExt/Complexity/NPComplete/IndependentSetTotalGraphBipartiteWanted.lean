@@ -80,8 +80,8 @@ bitstrings decoding to malformed instances, are no-instances.
 
 Only the polynomial-time many-one reduction from SAT remains to be proved here.
 `CSLibExt.Complexity.NPComplete.IndependentSetTotalGraphBipartiteMemNP` proves membership of
-`independentSetTotalGraphBipartiteDec` in `Cslib.Complexity.NP`. Its certificate marks the root
-and edge vertices among the endpoints and gives a vertex cover with distinct labels in `[K,n)`.
+`independentSetTotalGraphBipartiteDec` in `Cslib.Complexity.NP`. Its certificate lists the edge
+vertices with their two root neighbors and a vertex cover with at most `n - K` different entries.
 Since `Cslib.CookLevin.satDec` is already proved NP-complete,
 `Cslib.Complexity.NPHard.of_polyManyOneRed` turns the reduction into NP-hardness, and
 `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.

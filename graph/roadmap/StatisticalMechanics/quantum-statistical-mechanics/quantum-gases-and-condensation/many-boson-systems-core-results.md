@@ -19,13 +19,13 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Unique positive normalised minimiser of the repulsive Gross–Pitaevskii functional in a confining potential without rotation
 2. Convergence of the ground state energy of a trapped dilute gas to the Gross–Pitaevskii energy
-3. Complete condensation of the ground state in the Gross–Pitaevskii limit
-4. Derivation of the time-dependent Gross–Pitaevskii equation from many-body dynamics
+3. Lieb–Seiringer theorem: complete condensation of the ground state of a trapped dilute Bose gas in the Gross–Pitaevskii limit
+4. Erdős–Schlein–Yau derivation of the time-dependent Gross–Pitaevskii equation from many-body dynamics
 5. Bogoliubov excitation spectrum in the mean-field regime
 6. Symplectic diagonalisation of strictly positive finite-mode bosonic quadratic Hamiltonians
 7. Integer filling and particle–hole gap of the repulsive Bose–Hubbard model at zero hopping inside a Mott lobe
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Landau's criterion for the critical velocity of a superfluid (82D50)
 - Penrose–Onsager criterion for condensation by the largest eigenvalue of the one-particle density matrix (82D50)

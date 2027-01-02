@@ -1,6 +1,6 @@
 # Hadamard-product covariance of a marker-by-environment interaction
 
-Let $x_{jm}$ be the genotype of line $j$ at marker $m$ ($m = 1,\dots,p$), and let $W_{ijq}$ be the value of environmental covariate $q$ ($q = 1,\dots,Q$) for line $j$ in environment $i$, both treated as fixed. Define a random genetic score and a random environmental score
+Let $x_{jm}$ be the genotype of line $j$ at marker $m$ ($m = 1,\dots,p$), and let $W_{ijq}$ be the value of environmental covariate $q$ ($q = 1,\dots,Q$) for line $j$ in environment $i$, both treated as fixed, with the genotypes centered and scaled as in the genomic relationship matrix, $x_{jm} = (c_{jm} - 2f_m)/\sqrt{2f_m(1-f_m)}$ for the allele count $c_{jm}$ and allele frequency $f_m \in (0,1)$, and with $\Omega_{ij,i'j'} \propto \sum_{q} W_{ijq}W_{i'j'q}$ (assumed here; source not consulted). Define a random genetic score and a random environmental score
 
 $$\tilde g_j = \sum_{m=1}^{p} x_{jm}\tilde b_m, \qquad \tilde w_{ij} = \sum_{q=1}^{Q} W_{ijq}\tilde\gamma_q ,$$
 
@@ -8,7 +8,7 @@ where the $\tilde b_m$ are i.i.d. with mean $0$ and variance $\sigma_b^2$, the $
 
 $$\operatorname{Cov}(gw_{ij}, gw_{i'j'}) = \operatorname{Cov}(\tilde g_j, \tilde g_{j'})\,\operatorname{Cov}(\tilde w_{ij}, \tilde w_{i'j'}) \propto G_{jj'}\,\Omega_{ij,i'j'},$$
 
-where $G$ is the marker-based genomic relationship matrix and $\Omega$ is the analogous similarity matrix built from the environmental covariates. For a vector of records with genetic incidence matrix $Z_g$, the interaction vector therefore has covariance $\bigl[Z_g G Z_g^{\top}\bigr]\circ\Omega\,\sigma_{gw}^2$, a Hadamard (entrywise) product. This gives the reaction-norm model
+where $G$ is the marker-based genomic relationship matrix and $\Omega$ is the analogous similarity matrix built from the environmental covariates. The mean $0$ and the first equality hold for arbitrary fixed arrays $(x_{jm})$ and $(W_{ijq})$: there $\operatorname{Cov}(\tilde g_j, \tilde g_{j'}) = \sigma_b^2\sum_m x_{jm}x_{j'm}$ and $\operatorname{Cov}(\tilde w_{ij}, \tilde w_{i'j'}) = \sigma_\gamma^2\sum_q W_{ijq}W_{i'j'q}$. The centring and scaling of the genotypes serve only to identify the normalised kernels. For a vector of records with genetic incidence matrix $Z_g$, the interaction vector therefore has covariance $\bigl[Z_g G Z_g^{\top}\bigr]\circ\Omega\,\sigma_{gw}^2$, a Hadamard (entrywise) product. This gives the reaction-norm model
 
 $$y_{ijk} = \mu + w_{ij} + g_j + gw_{ij} + \varepsilon_{ijk}, \quad \mathbf w \sim N(0, \Omega\sigma_w^2), \quad \mathbf g \sim N(0, G\sigma_g^2), \quad \mathbf{gw} \sim N\bigl(0, [Z_gGZ_g^{\top}]\circ\Omega\,\sigma_{gw}^2\bigr),$$
 

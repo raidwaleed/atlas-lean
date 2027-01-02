@@ -1,5 +1,8 @@
 # Hausdorff measure
 
+Mathematics Subject Classification (MSC2020): 28A78.
+
+- [Fractal dimensions, Hausdorff densities and projections of planar sets: core results](fractal-dimensions-hausdorff-core-results.md)
 - [Metric outer measures](metric-outer-measure/README.md)
 - [Borel sets are measurable for a metric outer measure](borel-sets-and-metric-outer-measures/README.md)
 - [Hausdorff measure of dimension d](d-dimensional-hausdorff-measure/README.md)

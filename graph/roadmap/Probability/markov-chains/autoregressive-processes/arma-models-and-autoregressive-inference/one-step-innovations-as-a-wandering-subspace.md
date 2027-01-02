@@ -16,18 +16,7 @@ $$
 
 Here $M_{t-1}^{\perp}$ is taken in $L^2$. In particular $Z_t\in M_t$ and $Z_t\perp M_{t-1}$. The summand $\mathbb K Z_t$ is the zero subspace if $X_t\in M_{t-1}$.
 
-## Depends on
-
-- [Past spaces and the backward shift of a weakly stationary process](stationary-past-spaces-and-backward-shift.md)
-- [The inner product in $L^2$](../../../../MeasureTheory/lp-spaces/the-inner-product-of-square-integrable-functions/integrating-the-pointwise-inner-product.md)
-- [Closed subspaces as ranges of orthogonal projections](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md) and [orthogonal complement](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
-- [Wandering subspace of an isometry](../../../../Analysis/operator-theory/bounded-operators/wold-decomposition/wandering-sub.md)
-
-## Proof depends on
-
-- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md)
-- [Wandering subspace and range are complementary](../../../../Analysis/operator-theory/bounded-operators/wold-decomposition/is-compl-wandering.md)
-- [Finite-dimensional subspaces are complete](../../../../Topology/topological-modules/complete-of-finite-dimensional.md) for the span of the residual
+See [Past spaces and the backward shift of a weakly stationary process](stationary-past-spaces-and-backward-shift.md) for the spaces $M_t$, [The inner product in $L^2$](../../../../MeasureTheory/lp-spaces/the-inner-product-of-square-integrable-functions/integrating-the-pointwise-inner-product.md) for $\langle Y,W\rangle$, [Closed subspaces as ranges of orthogonal projections](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md) for the projections, [orthogonal complement](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md) for $M_{t-1}^{\perp}$ and [Wandering subspace of an isometry](../../../../Analysis/operator-theory/bounded-operators/wold-decomposition/wandering-sub.md) for the general notion.
 
 ## Sources
 

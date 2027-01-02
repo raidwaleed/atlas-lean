@@ -20,7 +20,7 @@ The source's claims beyond the statement above. Consequently no program, given a
 ## Proof depends on
 
 - [Conditional independence constraints with one fair bit are undecidable](ci-constraints-with-a-fair-bit-undecidable.md)
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md)
 - [Multiplication of uniform support sizes can be tested by independent copies](uniform-support-size-product.md)
 - [Comparison of uniform support sizes can be tested](uniform-support-size-comparison.md)
 

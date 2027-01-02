@@ -17,6 +17,10 @@ $$
 
 The source's claims beyond the statement above. The source defines the transpose of a sequentially continuous linear operator $C_c^\infty(V)\to\mathcal D'(U)$ through the bilinear pairing of distributions with test functions (Dyatlov, 2026, Definition 7.12, p. 84). It contrasts the transpose with the adjoint for the sesquilinear pairing (Dyatlov, 2026, Remark 7.13, p. 84). It states that the transpose of a differential operator of order $m$ on $U$ is again a differential operator of order $m$, given by the same formula on all distributions on $U$ (Dyatlov, 2026, (9.3), p. 97).
 
+The statement uses:
+
+- [Test function on an open set](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the smoothness and compact-support conditions on the real and imaginary parts of a complex test function.
+
 ## Sources
 
 - Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=97), December 1, 2026, §9.1.1, Definition 9.1 and (9.1)–(9.3), p. 97; §7.3, Definition 7.12 and Remark 7.13, p. 84 (bilinear transpose on test functions).

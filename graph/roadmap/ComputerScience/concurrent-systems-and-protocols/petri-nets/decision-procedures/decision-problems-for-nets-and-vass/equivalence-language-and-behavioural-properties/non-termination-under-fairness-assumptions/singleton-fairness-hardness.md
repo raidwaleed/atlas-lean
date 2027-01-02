@@ -9,6 +9,8 @@ Only the selected transitions are subject to the fairness requirement.
 
 - [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 - [Fair firing sequences of Petri nets](fair-firing-sequences.md)
+- [Fairness of firing sequences with respect to a family of transition sets](fairness-with-respect-to-a-family.md)
+- [Non-termination problem for fairness with respect to a family](family-fair-non-termination-problem.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on

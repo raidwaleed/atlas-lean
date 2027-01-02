@@ -26,7 +26,7 @@ scheme morphism `f` commutes with applying any module-sheaf morphism, on every o
 
 For the completed fibre of a line bundle, see
 [X. Yuan and S.-W. Zhang, *Adelic Line Bundles on Quasi-projective Varieties*
-(§3.2.2, p. 72)][yuanZhang2025Adelic].
+(§3.2.2, p. 72)][yuanZhang2025adelic].
 -/
 
 @[expose] public noncomputable section

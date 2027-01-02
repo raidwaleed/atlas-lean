@@ -21,6 +21,8 @@ formula gives the washout state; a quadrant steady state besides washout above `
 yield is negative, which shows that `y > 0` is needed; and two non-vacuity witnesses for the
 substrate-equivalent theorem, a nonconstant solution on the invariant line `X = 0` and the
 interior steady state.
+For the unit-yield field `unitYieldField`: its components, a concrete value for `μ(s) = s`, and
+the washout zero.
 -/
 
 open Filter Set Real
@@ -114,5 +116,26 @@ example : substrateEquivalent 1 (interiorState 2 1 (1 / 2) 1 1) = 1 := by
   have hlim := (substrateEquivalent_relaxation ordConnected_univ (mem_univ 0) hx).2.2
     (by norm_num) (subset_univ _)
   exact tendsto_nhds_unique tendsto_const_nhds hlim
+
+/-- **The unit-yield system.** At a state with species density `x 0` and substrate
+concentration `x 1`, the field is `((μ(s) - D) x, D (S_in - s) - μ(s) x)`. -/
+example (μ : ℝ → ℝ) (D Sin : ℝ) (hD : 0 < D) (hSin : 0 < Sin) (hμ : ContDiffOn ℝ 1 μ (Ici 0))
+    (hμ0 : μ 0 = 0) (hμmono : StrictMonoOn μ (Ici 0)) (x : Fin 2 → ℝ) :
+    unitYieldField μ D Sin hD hSin hμ hμ0 hμmono x =
+      ![(μ (x 1) - D) * x 0, D * (Sin - x 1) - μ (x 1) * x 0] := by
+  ext i; fin_cases i <;> simp [unitYieldField]
+
+/-- **A concrete field.** The growth rate `μ(s) = s` is `C¹`, vanishes at `0` and is strictly
+increasing; with `D = 1` and `S_in = 2`, the field at species density `3` and substrate `1` is
+`(0, -2)`. -/
+example : unitYieldField (fun s ↦ s) 1 2 one_pos two_pos contDiffOn_id rfl strictMonoOn_id
+    ![3, 1] = ![0, -2] := by
+  ext i; fin_cases i <;> norm_num [unitYieldField, vectorField]
+
+/-- **Washout.** The washout state `(0, S_in)` is a zero of the unit-yield field. -/
+example (μ : ℝ → ℝ) (D Sin : ℝ) (hD : 0 < D) (hSin : 0 < Sin) (hμ : ContDiffOn ℝ 1 μ (Ici 0))
+    (hμ0 : μ 0 = 0) (hμmono : StrictMonoOn μ (Ici 0)) :
+    unitYieldField μ D Sin hD hSin hμ hμ0 hμmono ![0, Sin] = 0 :=
+  vectorField_washout μ D Sin 1
 
 end DomainsTest.Biology.Dynamics.Chemostat

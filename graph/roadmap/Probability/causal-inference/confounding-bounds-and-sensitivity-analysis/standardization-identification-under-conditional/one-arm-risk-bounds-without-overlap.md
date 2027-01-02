@@ -12,6 +12,10 @@ $$
 
 For $w_x>0$ let $r_t(x)=Q(Y(t)=1\mid X=x)$. Decomposing over the fibres $\{X=x\}$ of the finite covariate, $Q(Y(t)=1)$ is the sum of $w_x r_t(x)$ over the strata with $w_x>0$. If $a_{xt}>0$, exchangeability lets us condition on $T=t$ without changing $r_t(x)$, and consistency gives $r_t(x)=p_{xt1}/a_{xt}$. The supported terms in the sum of $w_x r_t(x)$ therefore contribute $K_t$. On the remaining positive-weight strata, $0\le r_t(x)\le1$, so their contribution is between zero and $M_t$. Zero-weight strata contribute nothing. These are bounds on a population risk, not confidence limits from a sample.
 
+## Informally uses
+
+- [Decomposition of an integral over the fibers of a finite covariate](integral-eq-sum-preimage.md)
+
 ## Sources
 
 - S. Khan, M. Saveski and J. Ugander, [*Off-policy Evaluation Beyond Overlap: Sharp Partial Identification Under Smoothness*](https://proceedings.mlr.press/v235/khan24b.html), ICML 2024, §§3–4: equation (1) splits a single policy value over supported and unsupported regions. For the bounded-response class in equation (2), the population bounds are expressed as an infimum and a supremum. Specializing the supported/unsupported split to a fixed arm, a finite covariate and binary outcomes gives the two inequalities above. The endpoint witnesses in the expansion are a separate finite-table construction; no Lipschitz condition is used.

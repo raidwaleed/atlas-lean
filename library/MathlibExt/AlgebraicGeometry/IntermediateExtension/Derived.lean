@@ -134,7 +134,7 @@ instance boundedUnit : IsIso (boundedAdjunction j h hb).unit := by
   unfold boundedAdjunction
   erw [Adjunction.map_restrictFullyFaithful_unit_app]
   dsimp only [Iso.refl_hom, NatTrans.id_app]
-  erw [CategoryTheory.Functor.map_id, Category.comp_id]
+  erw [CategoryTheory.Functor.map_id, Category.comp_id, Category.comp_id]
   change IsIso ((derivedAdjunction (adjunction h)).unit.app K.obj)
   infer_instance
 

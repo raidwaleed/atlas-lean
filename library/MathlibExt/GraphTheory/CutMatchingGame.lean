@@ -203,7 +203,7 @@ private lemma expansion_ge_iff {V : Type*} [Fintype V] [DecidableEq V] [Nonempty
   classical
   let small := ((Finset.univ : Finset V).powerset.erase ∅).filter (fun S ↦ S.card ≤ n / 2)
   have mem (S : Finset V) : S ∈ small ↔ S.Nonempty ∧ S.card ≤ n / 2 := by
-    simp [small, Finset.nonempty_iff_ne_empty]
+    simp [small]
   obtain ⟨x⟩ := ‹Nonempty V›
   have hs : small.Nonempty := ⟨{x}, (mem _).mpr ⟨Finset.singleton_nonempty _, by simp; omega⟩⟩
   have hi := hs.image (ratio H)

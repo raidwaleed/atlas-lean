@@ -8,7 +8,9 @@ $$
 
 Here $e_j$ is the $j$th coordinate unit vector. Write $D^hu=(D^h_1u,\ldots,D^h_nu)$; the same scalar step is used in every coordinate, not a simultaneous displacement in all directions. The distance is the infimum of $|x-z|$ for $x\in V$ and $z\in\partial\Omega$. On all of $\mathbb R^n$ there is no boundary restriction: any $h\ne0$ is allowed.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Real $n$-space with the Euclidean norm](../radial-sobolev-embedding/rn.md): the standard coordinate axes specify the translations.
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md): the closure of the smaller open set is compact inside the larger one.

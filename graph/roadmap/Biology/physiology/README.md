@@ -2,6 +2,15 @@
 
 Models and quantitative relations of human physiology: how excitable cells and cardiac tissue conduct, how muscle shortens and develops force, how blood cells mature and are kept in balance, how the heart and vessels set flow and pressure, how ventilation sets alveolar gas tensions and how hemoglobin carries oxygen, how kidneys transport ions and water, how the gut moves and empties, and how endocrine feedback shapes physiological dynamics. The precise pages state model definitions and results with their hypotheses. Qualitative physiological relations retain their experimental scope rather than being asserted as universal mathematical theorems.
 
+Mathematics Subject Classification (MSC2020): 92C30.
+
+- [Physiology: core results](physiology-core-results.md)
+- [Blood rheology, vessel branching and transport through compliant tubes](physiological-flows/README.md)
+- [Pathophysiology](pathophysiology/README.md)
+- [Mathematics in medicine](mathematical-medicine/README.md)
+- [Tomographic reconstruction and magnetic resonance measurements](tomography-and-resonance-measurements/README.md)
+- [Plant biology](plant-biology/README.md)
+
 ## Reading order
 
 The subfields run in course order: cellular and cardiac electrophysiology, then muscle, blood and cellular homeostasis, the circulation, respiration, renal and epithelial transport, gastrointestinal physiology and endocrine feedback; physiological measurement comes last.

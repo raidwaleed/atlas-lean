@@ -11,6 +11,20 @@ module
 public import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
 
+/-!
+# Negative mass at fixed partial moments
+
+The theorem below is stated for finitely supported laws. The same range holds among all
+probability laws on the line with finite second moment. Fix the negative and positive first
+partial moments $A,B>0$, using magnitudes on the negative side, and the raw second moment $T$.
+With no atom at zero the possible negative masses $p$ are precisely the interior probabilities
+satisfying $A^2(1-p)+B^2p\le Tp(1-p)$. Indeed $A,B>0$ puts mass on both sides, so $0<p<1$, and
+the Cauchy–Schwarz inequality on each side gives $T\ge A^2/p+B^2/(1-p)$, with equality only if
+the magnitude is constant on each side.
+Conversely, the finitely supported laws of the theorem realize every such $p$.
+This extension is derived here in words; Lean doesn't prove it.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set Finset

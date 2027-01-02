@@ -36,10 +36,21 @@ $$
 - [Pythagorean identity for the Wold decomposition](../../../../Analysis/operator-theory/bounded-operators/wold-decomposition/wold-norm-sq.md)
 - [Convergence criterion for monotone real sequences](../../../../Analysis/sequences-and-series/limits-of-real-sequences/monotone-convergence.md)
 - [Completeness of $L^p$ for $1\le p\le\infty$](../../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md)
+- [Finite blocks of consecutive innovations](finite-blocks-of-consecutive-innovations.md): work inside $M_t$, where $F_n^\perp=M_{t-n}$.
+- [The double orthogonal complement is the closure](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/the-double-orthogonal-complement-is-the-closure.md): the span of all the blocks has orthogonal complement $M_{-\infty}$ inside $M_t$; taking the complement again gives its closure.
+- [Projections onto an increasing family of subspaces](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/projections-onto-an-increasing-family-of-subspaces.md): the projections onto $F_n$ converge in mean square to the projection onto $N_t$.
+- [Closed subspaces as ranges of orthogonal projections](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): project inside the closed Hilbert space $M_t$; the orthogonal residual identifies the same projection in $L^2$.
+- [Innovation covariance and constant lag pairings](innovation-covariance-and-constant-lag-pairings.md): dividing by $\sigma$ makes the innovations orthonormal.
+- [Positive-definite real or complex inner product](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/complex-inner-product-and-its-induced-norm.md): orthogonality removes the projection residual from $\langle e_j,Y\rangle$.
+- [Self-pairing as a squared seminorm](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/self-pairing-as-a-squared-seminorm.md): evaluate the squared norm of a finite orthogonal sum by pairing it with itself.
+- [Normed vector space](../../../../Analysis/banach-spaces/normed-spaces/normed-space.md): the triangle inequality bounds the difference of two norms by the norm of the difference.
+- [The Hilbert basis built from a dense orthonormal family retains its vectors](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/vectors-of-the-basis-from-a-dense-orthonormal-family.md): the Hilbert basis constructed in $N_t$ has vectors $e_j$.
+- [Parseval’s identity for a Hilbert basis](../../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/parseval-for-a-hilbert-basis.md): apply the identity with both arguments equal to $P_{N_t}Y$ for the squared norm formula.
 
 ## Expansion
 
-The finite spans of consecutive innovations and the mean-square limit of the projections onto them are separate targets.
+Formalize the passage from the finite blocks to $N_t$ with orthogonal
+complements taken inside $M_t$, and the resulting projection series in $L^2$.
 
 ## Sources
 

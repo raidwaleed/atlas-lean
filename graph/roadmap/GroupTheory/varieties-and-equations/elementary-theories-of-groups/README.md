@@ -2,6 +2,9 @@
 
 The first-order theory of a group is the set of first-order sentences in the language of groups that hold in it, and the elementary theory of a variety of groups is the set of sentences that hold in all of its groups. These pages record groups and varieties of groups whose elementary theory is decidable, such as non-abelian free groups, and ones whose theory is undecidable, such as higher rank arithmetic groups and every non-abelian variety. A further topic treats solvability of equations over groups, and algebraically closed groups.
 
+Mathematics Subject Classification (MSC2020): 20A15.
+
+- [Elementary equivalence and first-order definability in groups: core results](elementary-equivalence-and-first-core-results.md)
 - [The first-order theory of a higher rank arithmetic group is undecidable](higher-rank-arithmetic-group-theory-undecidable.md)
 - [The first-order theory of the automorphism group of an infinitely generated free group is undecidable](aut-infinitely-generated-free-group-theory-undecidable.md)
 - [Kourovka Problem 1.29 (decidability of the elementary theory of a free group)](free-group-elementary-theory-decidable.md)
@@ -18,4 +21,6 @@ The first-order theory of a group is the set of first-order sentences in the lan
 - [A twisted fixed-point subgroup of a free-group involution](twisted-fixed-subgroup-of-involution.md)
 - [Every element of an infinite-rank free group is a product of two primitive elements](two-primitive-elements-factorization.md)
 - [Sign changes in the centralizer of a paired-basis involution](paired-basis-centralizer-sign-changes.md)
+- [Independence and definability questions about groups](metamathematics-of-group-theory/README.md)
+- [Morley rank, connected components and definable fields in group theory](groups-of-finite-morley-rank-and-algebraic/README.md)
 - [Automorphisms encode all self-maps of half a free basis](self-map-coding-by-free-automorphisms.md)

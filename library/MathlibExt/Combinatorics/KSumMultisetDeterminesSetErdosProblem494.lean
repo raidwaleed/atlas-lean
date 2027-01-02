@@ -239,7 +239,7 @@ private lemma recover {A B : Finset ℂ} (hc : A.card = B.card) (k : ℕ)
         rw [hm, sub_self, eq_comm, mul_eq_zero, or_iff_right (hn m), sub_eq_zero] at hd
         exact hd
   exact Finset.eq_of_veq (Multiset.eq_of_card_eq_of_forall_sum_pow_eq _ _ hc
-    (fun m _ => hall m))
+    (fun m _ _ => hall m))
 
 /- Modulo a prime divisor of n larger than the subset size, only the last summand survives. -/
 private lemma smooth_of_zero (n k m : ℕ) (hk : k ≤ n) (h : moser n (k + 1) m = 0)

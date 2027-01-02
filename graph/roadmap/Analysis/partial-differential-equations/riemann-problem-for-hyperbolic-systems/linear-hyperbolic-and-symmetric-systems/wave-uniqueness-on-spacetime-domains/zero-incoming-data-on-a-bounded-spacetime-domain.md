@@ -1,6 +1,6 @@
 # Zero incoming data on a bounded spacetime domain
 
-Fix a wave speed $c>0$. Let $\Omega\subset\mathbb R_t\times\mathbb R_x^n$ be a bounded connected domain with piecewise smooth boundary consisting of incoming faces $\Sigma_-$ and outgoing faces $\Sigma_+$, with the respective normal inequalities at their regular points. Let $u$ be a real classical solution, twice continuously differentiable up to the faces, of
+Fix a wave speed $c>0$ and an integer $n\ge1$. Let $\Omega\subset\mathbb R_t\times\mathbb R_x^n$ be a bounded connected domain with piecewise smooth boundary consisting of incoming faces $\Sigma_-$ and outgoing faces $\Sigma_+$: at their regular points the outward unit normal $\nu$ satisfies the incoming face condition on $\Sigma_-$ and the outgoing face condition on $\Sigma_+$, for the speed $c$. Let $u$ be a real classical solution, twice continuously differentiable up to the faces, of
 
 $$u_{tt}-c^2\Delta_xu=0\quad\text{in }\Omega.$$
 
@@ -10,7 +10,8 @@ If $u=0$ and $u_t=0$ on $\Sigma_-$, then $u=0$ throughout $\Omega$. No Cauchy da
 
 ## Depends on
 
-- [Spacetime boundary types for a wave speed](spacetime-boundary-types-for-a-wave-speed.md)
+- [Incoming face condition for a wave speed](incoming-face-condition-for-a-wave-speed.md)
+- [Outgoing face condition for a wave speed](outgoing-face-condition-for-a-wave-speed.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Classical time derivative](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)

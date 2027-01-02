@@ -6,7 +6,7 @@
 
 ## Depends on
 
-- [Movie representations and the Carter-Saito movie-move theorem](movie-representation-and-carter-saito-movie-moves.md)
+- [Carter-Saito equivalence of oriented movies](carter-saito-movie-equivalence.md)
 - [Movie-induced cobordism chain maps on the formal bracket and Khovanov homology](cobordism-induced-chain-maps-from-movies.md)
 
 ## Proof depends on

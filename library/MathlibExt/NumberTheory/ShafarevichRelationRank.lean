@@ -919,7 +919,7 @@ private lemma fixes_adjoin {z : A} (x : Gal(A/F)) (h : x z = z) :
     rw [adjoin_simple_le_iff, mem_fixedField_iff]
     intro σ hσ
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hσ
-    exact MulAction.mem_fixedBy_zpow (g := x) (a := z) h n
+    exact MulAction.mem_fixedBy_zpow (g := x) (a := z) (by simpa using h) n
   exact fun y => (mem_fixedField_iff _ _).mp (hle y.2) x (Subgroup.mem_zpowers x)
 
 omit [NumberField F] in
@@ -939,7 +939,7 @@ private theorem baseChange_restriction (z : A) (M : IntermediateField F A)
       rw [show r x = x.restrictNormal M from rfl, AlgEquiv.restrictNormal_commutes,
         ← IsScalarTower.algebraMap_apply]
       exact fixes_adjoin F x hx y
-    exact Function.invFun_eq (f := i) ⟨AlgEquiv.ofRingEquiv (f := (r x).toRingEquiv) h', rfl⟩
+    exact Function.invFun_eq (f := i) ⟨AlgEquiv.ofCommutes (r x).toRingEquiv h', rfl⟩
   have hc : IsLocallyConstant r := (IsLocallyConstant.iff_continuous r).mpr
     (InfiniteGalois.restrictNormalHom_continuous M)
   refine ⟨s, hc.comp _, hs, fun x y hx hy => hi ?_⟩

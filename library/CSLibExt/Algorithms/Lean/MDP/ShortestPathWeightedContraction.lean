@@ -157,6 +157,16 @@ private lemma proper_of_exists_rowSum_lt_one (hM : M.Substochastic) (μ : S → 
   simp only [hW, mem_filter, mem_univ, true_and] at hs
   exact hs
 
+/-- **A policy is proper once all row sums fall below one. Let $M$ be a Markov decision process with
+a finite set of nonterminal states with decidable equality and substochastic transition
+probabilities, and $\mu$ a stationary policy. If for some $m$ every row sum $\sum_y (P_\mu^m)(s, y)$
+of the $m$-th power of the transition matrix of $\mu$ is less than $1$, then $\mu$ is proper.**
+
+Source: derived here. -/
+theorem proper_of_exists_sum_pow_lt_one (hM : M.Substochastic) (μ : S → A)
+    (h : ∃ m, ∀ s, ∑ y, (transitionMatrix M μ ^ m) s y < 1) : M.Proper μ :=
+  proper_of_exists_rowSum_lt_one hM μ h
+
 -- A function with `P ξ ≤ ξ - 1` bounds the sums of the row sums, so the row sums fall below `1`.
 private lemma proper_of_le_sub_one (hM : M.Substochastic) (μ : S → A) {ξ : S → ℝ}
     (hξ : ∀ s, ∑ y, M.prob s (μ s) y * ξ y ≤ ξ s - 1) : M.Proper μ := by

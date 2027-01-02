@@ -26,4 +26,5 @@
 - [Kaplan–Meier is the nonparametric MLE](likelihood-le-km-measure.md)
 - [Kaplan–Meier survival is positive at a censoring time](km-survival-pos-of-censored-pos.md)
 - [Self-consistency](size-mul-km-survival.md)
+- [Efron's redistribution to the right for the Kaplan–Meier estimator](efron-redistribution-to-the-right.md)
 - [Kaplan–Meier estimate without censoring is the empirical survival](km-survival-of-censored-eq-zero.md)

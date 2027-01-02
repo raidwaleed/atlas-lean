@@ -283,47 +283,6 @@ private theorem freshPair_restrict (n : ℕ)
   rw [Finset.image_insert, Finset.image_insert, hp, hn, hi, Finset.insert_idem,
     Finset.erase_insert_eq_erase]
   simpa only [Finset.bot_eq_empty] using Finset.erase_eq_of_notMem P.bot_notMem
-private theorem restrict_typeB (n m : ℕ) (h : m ≤ n)
-    (P : Finpartition (Finset.Icc (-(n : ℤ)) n)) (hP : IsTypeBSetPartition P) :
-    IsTypeBSetPartition (P.restrict (b := Finset.Icc (-(m : ℤ)) m)
-      (by intro x hx; simp only [Finset.mem_Icc] at hx ⊢; omega)) := by
-  classical
-  let s := Finset.Icc (-(m : ℤ)) m
-  have closed : ∀ b ∈ P.parts, b.image (fun x => -x) ∈ P.parts := hP.1
-  have hi (b : Finset ℤ) :
-      (b ∩ s).image (fun x => -x) = b.image (fun x => -x) ∩ s := by
-    ext x
-    simp only [Finset.mem_image, Finset.mem_inter, s, Finset.mem_Icc]
-    constructor
-    · rintro ⟨y, ⟨hy, hyl, hyu⟩, rfl⟩
-      exact ⟨⟨y, hy, rfl⟩, by omega, by omega⟩
-    · rintro ⟨⟨y, hy, rfl⟩, hyl, hyu⟩
-      exact ⟨y, ⟨hy, by omega, by omega⟩, rfl⟩
-  apply isTypeBSetPartition_iff_neg_closed_and_zero_mem.mpr
-  constructor
-  · intro b hb
-    obtain ⟨hne, a, ha, rfl⟩ := by
-      simpa only [Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image,
-        Finset.bot_eq_empty] using hb
-    rw [Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image]
-    refine ⟨?_, a.image (fun x => -x), closed a ha, (hi a).symm⟩
-    intro he
-    apply hne
-    simpa using he
-  · intro b hb hf
-    obtain ⟨hne, a, ha, rfl⟩ := by
-      simpa only [Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image,
-        Finset.bot_eq_empty] using hb
-    have hself : a.image (fun x => -x) = a := by
-      obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.mpr hne
-      have hx' : x ∈ a.image (fun x => -x) := by
-        have : x ∈ (a ∩ s).image (fun x => -x) := hf.symm ▸ hx
-        rw [hi] at this
-        exact (Finset.mem_inter.mp this).1
-      exact (P.part_eq_of_mem (closed a ha) hx').symm.trans
-        (P.part_eq_of_mem ha (Finset.mem_inter.mp hx).1)
-    exact Finset.mem_inter.mpr
-      ⟨(isTypeBSetPartition_iff_neg_closed_and_zero_mem.mp hP).2 a ha hself, by simp⟩
 private theorem neg_inter (n : ℕ) (c : Finset ℤ) :
     (c ∩ Finset.Icc (-(n : ℤ)) n).image (fun x => -x) =
       c.image (fun x => -x) ∩ Finset.Icc (-(n : ℤ)) n := by
@@ -334,6 +293,36 @@ private theorem neg_inter (n : ℕ) (c : Finset ℤ) :
     exact ⟨⟨y, hy, rfl⟩, by omega, by omega⟩
   · rintro ⟨⟨y, hy, rfl⟩, hyl, hyu⟩
     exact ⟨y, ⟨hy, by omega, by omega⟩, rfl⟩
+private theorem restrict_typeB (n m : ℕ) (h : m ≤ n)
+    (P : Finpartition (Finset.Icc (-(n : ℤ)) n)) (hP : IsTypeBSetPartition P) :
+    IsTypeBSetPartition (P.restrict (b := Finset.Icc (-(m : ℤ)) m)
+      (by intro x hx; simp only [Finset.mem_Icc] at hx ⊢; omega)) := by
+  classical
+  let s := Finset.Icc (-(m : ℤ)) m
+  have closed : ∀ b ∈ P.parts, b.image (fun x => -x) ∈ P.parts := hP.1
+  apply isTypeBSetPartition_iff_neg_closed_and_zero_mem.mpr
+  constructor
+  · intro b hb
+    obtain ⟨hne, a, ha, rfl⟩ := by
+      simpa only [Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image,
+        Finset.bot_eq_empty] using hb
+    rw [Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image]
+    refine ⟨?_, a.image (fun x => -x), closed a ha, (neg_inter m a).symm⟩
+    intro he
+    apply hne
+    simpa using he
+  · intro b hb hf
+    obtain ⟨hne, a, ha, rfl⟩ := by
+      simpa only [Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image,
+        Finset.bot_eq_empty] using hb
+    have hself : a.image (fun x => -x) = a := by
+      obtain ⟨x, hx⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+      have hx' : x ∈ (a ∩ s).image (fun x => -x) := hf.symm ▸ hx
+      rw [neg_inter] at hx'
+      exact P.eq_of_mem_parts (closed a ha) ha (Finset.mem_of_mem_inter_left hx')
+        (Finset.mem_of_mem_inter_left hx)
+    exact Finset.mem_inter.mpr
+      ⟨(isTypeBSetPartition_iff_neg_closed_and_zero_mem.mp hP).2 a ha hself, by simp⟩
 private theorem outerPart_lift (n : ℕ)
     (Q : Finpartition (Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ)))
     (hQ : IsTypeBSetPartition Q)
@@ -350,53 +339,27 @@ private theorem outerPart_lift (n : ℕ)
   have hna : -a ∈ Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ) := by
     simp only [a, Finset.mem_Icc]
     omega
-  have hn : (Q.part (-a) ∩ s).Nonempty := by
-    obtain ⟨y, hy⟩ := hb
-    obtain ⟨hy, hi⟩ := Finset.mem_inter.mp hy
-    refine ⟨-y, Finset.mem_inter.mpr ⟨?_, ?_⟩⟩
-    · rw [IsTypeBSetPartition.part_neg (n := n + 1) hQ ha]
-      exact Finset.mem_image.mpr ⟨y, hy, rfl⟩
-    · have := Finset.mem_Icc.mp hi
-      simp only [s, Finset.mem_Icc]
-      omega
-  have every (d : Finset ℤ) (hd : d ∈ Q.parts) : (d ∩ s).Nonempty := by
-    obtain ⟨x, hx⟩ := Q.nonempty_of_mem_parts hd
-    by_cases hi : x ∈ s
-    · exact ⟨x, Finset.mem_inter.mpr ⟨hx, hi⟩⟩
-    · have bound := Finset.mem_Icc.mp (Q.subset hd hx)
-      have hout : x = a ∨ x = -a := by
-        simp only [s, Finset.mem_Icc] at hi
-        dsimp [a]
-        omega
-      rcases hout with rfl | rfl
-      · rwa [← Q.part_eq_of_mem hd hx]
-      · rwa [← Q.part_eq_of_mem hd hx]
-  have inj (d : Finset ℤ) (hd : d ∈ Q.parts) (e : Finset ℤ) (he : e ∈ Q.parts)
-      (hde : d ∩ s = e ∩ s) : d = e := by
-    obtain ⟨x, hx⟩ := every d hd
-    have hx' : x ∈ e ∩ s := hde ▸ hx
-    exact (Q.part_eq_of_mem hd (Finset.mem_inter.mp hx).1).symm.trans
-      (Q.part_eq_of_mem he (Finset.mem_inter.mp hx').1)
-  have e1 : c ∩ s = Q.part a ∩ s ↔ a ∈ c := by
+  have trace_eq (z : ℤ) (hz : z ∈ Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ))
+      (hne : (Q.part z ∩ s).Nonempty) : c ∩ s = Q.part z ∩ s ↔ z ∈ c := by
+    rw [← Q.part_eq_iff_mem hc]
     constructor
     · intro h
-      rw [inj c hc _ (Q.part_mem.mpr ha) h]
-      exact Q.mem_part ha
+      obtain ⟨x, hx⟩ := hne
+      have hxc : x ∈ c ∩ s := h.symm ▸ hx
+      exact Q.eq_of_mem_parts (Q.part_mem.mpr hz) hc (Finset.mem_of_mem_inter_left hx)
+        (Finset.mem_of_mem_inter_left hxc)
     · intro h
-      rw [Q.part_eq_of_mem hc h]
-  have e2 : c ∩ s = (Q.part a ∩ s).image (fun x => -x) ↔ -a ∈ c := by
+      rw [h]
+  have hneg : (Q.part a ∩ s).image (fun x => -x) = Q.part (-a) ∩ s := by
     rw [neg_inter, ← IsTypeBSetPartition.part_neg (n := n + 1) hQ ha]
-    constructor
-    · intro h
-      rw [inj c hc _ (Q.part_mem.mpr hna) h]
-      exact Q.mem_part hna
-    · intro h
-      rw [Q.part_eq_of_mem hc h]
+  have hn : (Q.part (-a) ∩ s).Nonempty := by
+    rw [← hneg]
+    exact hb.image _
   ext x
   rw [liftBlock_mem]
   change x ∈ c ∩ s ∨ (c ∩ s = Q.part a ∩ s ∧ x = a) ∨
     (c ∩ s = (Q.part a ∩ s).image (fun x => -x) ∧ x = -a) ↔ x ∈ c
-  rw [e1, e2, Finset.mem_inter]
+  rw [hneg, trace_eq a ha hb, trace_eq (-a) hna hn, Finset.mem_inter]
   constructor
   · rintro (⟨h, _⟩ | ⟨h, rfl⟩ | ⟨h, rfl⟩) <;> exact h
   · intro h
@@ -418,6 +381,10 @@ private theorem restrictOuter_typeB (n : ℕ)
     (Q : Finpartition (Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ)))
     (hQ : IsTypeBSetPartition Q) : IsTypeBSetPartition (restrictOuter n Q) :=
   restrict_typeB (n + 1) n (by omega) Q hQ
+private theorem eq_of_parts_subset {s : Finset ℤ} {P Q : Finpartition s}
+    (h : P.parts ⊆ Q.parts) : P = Q := by
+  have hle : P ≤ Q := fun b hb => ⟨b, h hb, le_rfl⟩
+  exact Finpartition.ext (Finset.eq_of_subset_of_card_le h (Finpartition.card_mono hle))
 private theorem recover_join (n : ℕ)
     (Q : Finpartition (Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ)))
     (hQ : IsTypeBSetPartition Q)
@@ -432,26 +399,13 @@ private theorem recover_join (n : ℕ)
   have hbm : b ∈ (restrictOuter n Q).parts := by
     rw [restrictOuter, Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image]
     exact ⟨hb.ne_empty, _, Q.part_mem.mpr ha, rfl⟩
-  refine ⟨b, hbm, Finpartition.ext ?_⟩
+  refine ⟨b, hbm, eq_of_parts_subset ?_⟩
   rw [joinPair_parts, restrictOuter, Finpartition.parts_restrict]
-  ext c
-  simp only [Finset.mem_image, Finset.mem_erase]
-  constructor
-  · rintro ⟨d, ⟨hne, e, he, rfl⟩, rfl⟩
-    rw [outerPart_lift n Q hQ hb e he]
-    exact he
-  · intro hc
-    have hl := outerPart_lift n Q hQ hb c hc
-    have hne : c ∩ Finset.Icc (-(n : ℤ)) n ≠ ∅ := by
-      intro h
-      have hb0 : b ≠ ∅ := hb.ne_empty
-      have hbn0 : b.image (fun x => -x) ≠ ∅ := by simpa using hb0
-      change liftBlock n b (c ∩ Finset.Icc (-(n : ℤ)) n) = c at hl
-      have hc0 : c = ∅ := by
-        simpa only [h, liftBlock, ite_eq_right (Ne.symm hb0), ite_eq_right (Ne.symm hbn0),
-          Finset.union_empty] using hl.symm
-      exact Q.bot_notMem (by simpa only [hc0, Finset.bot_eq_empty] using hc)
-    exact ⟨_, ⟨hne, c, hc, rfl⟩, hl⟩
+  intro c hc
+  simp only [Finset.mem_image, Finset.mem_erase] at hc
+  obtain ⟨d, ⟨_, e, he, rfl⟩, rfl⟩ := hc
+  rw [outerPart_lift n Q hQ hb e he]
+  exact he
 private theorem recover_fresh (n : ℕ)
     (Q : Finpartition (Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ)))
     (hQ : IsTypeBSetPartition Q)
@@ -462,8 +416,6 @@ private theorem recover_fresh (n : ℕ)
   let a : ℤ := n + 1
   change Q.part a ∩ s = ∅ at hb
   have ha : a ∈ Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ) := by
-    simp only [a, Finset.mem_Icc]; omega
-  have hna : -a ∈ Finset.Icc (-((n + 1 : ℕ) : ℤ)) (n + 1 : ℕ) := by
     simp only [a, Finset.mem_Icc]; omega
   have hnot : -a ∉ Q.part a := by
     intro h
@@ -492,60 +444,29 @@ private theorem recover_fresh (n : ℕ)
     · rintro rfl
       exact Q.mem_part ha
   have hneg : Q.part (-a) = {-a} := by rw [hQ.part_neg ha, hpos]; simp
-  have old (c : Finset ℤ) (hc : c ∈ Q.parts) (hp : c ≠ {a}) (hn : c ≠ {-a}) :
-      c ∩ s = c := by
-    apply Finset.inter_eq_left.mpr
-    intro x hx
-    have bound := Finset.mem_Icc.mp (Q.subset hc hx)
-    have hxa : x ≠ a := by
-      rintro rfl
-      exact hp ((Q.part_eq_of_mem hc hx).symm.trans hpos)
-    have hxna : x ≠ -a := by
-      rintro rfl
-      exact hn ((Q.part_eq_of_mem hc hx).symm.trans hneg)
-    simp only [s, Finset.mem_Icc]
-    dsimp [a] at hxa hxna
-    omega
-  apply Finpartition.ext
+  symm
+  apply eq_of_parts_subset
   rw [freshPair_parts]
-  ext c
-  change c ∈ insert {-a} (insert {a} (restrictOuter n Q).parts) ↔ c ∈ Q.parts
-  constructor
-  · intro hc
-    rcases Finset.mem_insert.mp hc with rfl | hc
-    · rw [← hneg]
-      exact Q.part_mem.mpr hna
-    · rcases Finset.mem_insert.mp hc with rfl | hc
-      · rw [← hpos]
-        exact Q.part_mem.mpr ha
-      · obtain ⟨hne, d, hd, rfl⟩ := by
-          simpa only [restrictOuter, Finpartition.parts_restrict, Finset.mem_erase,
-            Finset.mem_image, Finset.bot_eq_empty] using hc
-        have hp : d ≠ {a} := by
-          rintro rfl
-          apply hne
-          rw [← hpos]
-          exact hb
-        have hn : d ≠ {-a} := by
-          rintro rfl
-          apply hne
-          rw [← hneg, hQ.part_neg ha, ← neg_inter]
-          change (Q.part a ∩ s).image (fun x => -x) = ∅
-          rw [hb]
-          simp
-        rw [old d hd hp hn]
-        exact hd
-  · intro hc
-    by_cases hp : c = {a}
-    · rw [hp]
-      exact Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-    · by_cases hn : c = {-a}
-      · rw [hn]
-        exact Finset.mem_insert_self _ _
-      · apply Finset.mem_insert_of_mem
-        apply Finset.mem_insert_of_mem
-        rw [restrictOuter, Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image]
-        exact ⟨Q.ne_bot hc, c, hc, old c hc hp hn⟩
+  intro c hc
+  rw [Finset.mem_insert, Finset.mem_insert]
+  by_cases hn : c = {-a}
+  · exact Or.inl hn
+  by_cases hp : c = {a}
+  · exact Or.inr (Or.inl hp)
+  refine Or.inr (Or.inr ?_)
+  rw [restrictOuter, Finpartition.parts_restrict, Finset.mem_erase, Finset.mem_image]
+  refine ⟨Q.ne_bot hc, c, hc, Finset.inter_eq_left.mpr ?_⟩
+  intro x hx
+  have bound := Finset.mem_Icc.mp (Q.subset hc hx)
+  have hxa : x ≠ a := by
+    rintro rfl
+    exact hp ((Q.part_eq_of_mem hc hx).symm.trans hpos)
+  have hxna : x ≠ -a := by
+    rintro rfl
+    exact hn ((Q.part_eq_of_mem hc hx).symm.trans hneg)
+  simp only [Finset.mem_Icc]
+  dsimp [a] at hxa hxna
+  omega
 private abbrev TypeB (n : ℕ) :=
   {P : Finpartition (Finset.Icc (-(n : ℤ)) n) // IsTypeBSetPartition P}
 private abbrev Extensions (n : ℕ) :=

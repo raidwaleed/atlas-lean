@@ -208,8 +208,13 @@ noncomputable def bestNext [Fintype S] (p V : S → ℝ) (β : ℝ) : ℝ :=
   sSup ((fun q ↦ ∑ s, q s * V s) '' lawsNear p β)
 
 omit [DecidableEq S] in
--- the best mean is minus the worst mean of `-V`
-private theorem bestNext_eq_neg [Fintype S] (p V : S → ℝ) (β : ℝ) :
+/-- **The best mean is minus the worst mean of $-V$. For a finite set $S$, vectors
+$p, V : S \to \mathbb{R}$ and $\beta \in \mathbb{R}$, the supremum of $\sum_s q(s) V(s)$ over the
+laws $q$ on $S$ with $\sum_s |q(s) - p(s)| \le \beta$ is minus the infimum of
+$\sum_s q(s) (-V(s))$ over the same laws, both read as $0$ when there is no such law.**
+
+Source: derived here. -/
+theorem bestNext_eq_neg [Fintype S] (p V : S → ℝ) (β : ℝ) :
     bestNext p V β = -worstNext p (fun s ↦ -V s) β := by
   have e : (fun q ↦ ∑ s, q s * -V s) '' lawsNear p β =
       -((fun q ↦ ∑ s, q s * V s) '' lawsNear p β) := by
@@ -221,15 +226,13 @@ private theorem bestNext_eq_neg [Fintype S] (p V : S → ℝ) (β : ℝ) :
   rw [bestNext, RobustL1Ball.worstNext, e, Real.sInf_neg, neg_neg]
 
 omit [DecidableEq S] in
--- the largest value of `-V` is minus the least value of `V`
-private theorem sup'_neg [Fintype S] [Nonempty S] (V : S → ℝ) :
-    univ.sup' univ_nonempty (fun s ↦ -V s) = -univ.inf' univ_nonempty V := by
-  obtain ⟨s₁, -, hs₁⟩ := Finset.exists_min_image univ V univ_nonempty
-  have hm : univ.inf' univ_nonempty V = V s₁ :=
-    le_antisymm (Finset.inf'_le _ (mem_univ s₁)) (Finset.le_inf' _ _ fun s _ ↦ hs₁ s (mem_univ s))
-  rw [hm]
-  exact le_antisymm (Finset.sup'_le _ _ fun s _ ↦ neg_le_neg (hs₁ s (mem_univ s)))
-    (Finset.le_sup' (fun s ↦ -V s) (mem_univ s₁))
+/-- **The largest value of $-V$ is minus the least value of $V$: for a finite nonempty set $S$ and
+$V : S \to \mathbb{R}$, $\max_s (-V(s)) = -\min_s V(s)$.**
+
+Source: derived here. -/
+theorem sup'_neg [Fintype S] [Nonempty S] (V : S → ℝ) :
+    univ.sup' univ_nonempty (fun s ↦ -V s) = -univ.inf' univ_nonempty V :=
+  (map_finset_inf' (OrderIso.neg ℝ) univ_nonempty V).symm
 
 omit [DecidableEq S] in
 -- the least value of `-V` is minus the largest value of `V`

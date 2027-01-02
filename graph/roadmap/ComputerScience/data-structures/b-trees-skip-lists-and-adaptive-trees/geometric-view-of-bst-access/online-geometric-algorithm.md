@@ -10,6 +10,12 @@ $$
 
 is arborally satisfied. Its cost on $X$ is the number of points it adds, the number of points of $\bigcup_{s=1}^{m} f(x_1,\dots,x_s)$.
 
+## Remarks
+
+The source's claims beyond the statement above. The cost on $X$ is also taken as the total number of points in the output, that is, the number of points of $P(X)\cup\bigcup_{s=1}^{m} f(x_1,\dots,x_s)$, which includes the access points that $f$ does not add.
+
+[Greedy satisfies the access lemma](greedy-access-lemma.md) counts in this way: one for each access, and one for each point that Greedy adds.
+
 ## Sources
 
 - Erik D. Demaine, Dion Harmon, John Iacono, Daniel Kane, Mihai Pătraşcu, "The Geometry of Binary Search Trees", SODA (2009).

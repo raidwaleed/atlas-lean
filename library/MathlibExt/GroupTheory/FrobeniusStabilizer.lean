@@ -16,7 +16,7 @@ public import MathlibExt.GroupTheory.FrobeniusAction
 
 The stabilizer of `g • x` is the conjugate by `g` of the stabilizer of `x`. In a transitive
 action, to test whether the stabilizers of distinct points intersect trivially it suffices to
-compare the stabilizer of one point with its conjugates.
+compare the stabilizer of one point with its conjugates by the elements outside it.
 -/
 
 namespace MulAction

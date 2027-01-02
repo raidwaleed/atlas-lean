@@ -138,7 +138,7 @@ structure Admissible (ψ θ : ℕ → ℝ) (V W : Finset ℕ) (t C : ℝ) (E : F
   le_primeSumL : ∀ e ∈ E, C ≤ primeSumL t e.1 e.2
 
 /-- **The bound (1.9).** $\mu(\mathcal{E}) \le B^{P}\,(\mu(V)\mu(W)e^{-Ct})^{3/4}$ with
-$P = $ `boundExponent p0 V W` (Hauke-Treuer–Vazquez–Walker, Theorem 1.7, with
+$P$ equal to `boundExponent p0 V W` (Hauke-Treuer–Vazquez–Walker, Theorem 1.7, with
 $\varepsilon = 1/4$). -/
 def BoundHolds (B : ℝ) (p0 : ℕ) (ψ θ : ℕ → ℝ) (V W : Finset ℕ) (t C : ℝ)
     (E : Finset (ℕ × ℕ)) : Prop :=

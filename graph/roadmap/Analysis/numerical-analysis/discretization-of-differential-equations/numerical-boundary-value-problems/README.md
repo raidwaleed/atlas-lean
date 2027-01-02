@@ -2,6 +2,9 @@
 
 Discretizations of steady problems, where boundary conditions are imposed at more than one point. For the Dirichlet problem for the Laplacian on the unit square, the five-point difference operator is consistent of second order, satisfies a discrete maximum principle and is stable in the maximum norm with constant $1/8$, so the computed solution converges with error $O(h^2)$; the same pattern, consistency plus stability gives convergence, is the abstract principle behind most convergence proofs for discretizations of linear problems. The eigenvectors of the one-dimensional second-difference operator are sampled sine functions, which gives stability in the discrete $L^2$ norm and underlies the analysis of time stepping and multigrid. For two-point boundary value problems of ordinary differential equations, shooting turns the problem into root finding for the solution of an initial value problem.
 
+Mathematics Subject Classification (MSC2020): 65N06.
+
+- [Monotone grid stencils for linear and fully nonlinear elliptic equations: core results](monotone-grid-stencils-for-linear-core-results.md)
 - [Five-point Laplacian](five-point-laplacian.md)
 - [Consistency of the five-point Laplacian](consistency-of-the-five-point-laplacian.md)
 - [Discrete maximum principle for the five-point Laplacian](discrete-maximum-principle-for-the-five-point-laplacian.md)
@@ -11,6 +14,19 @@ Discretizations of steady problems, where boundary conditions are imposed at mor
 - [Consistency and stability imply convergence](consistency-and-stability-imply-convergence.md)
 - [Error order under uniform inverse stability](discrete-error-is-big-o-of-consistency.md)
 - [Eigenvectors of the one-dimensional discrete Dirichlet Laplacian](eigenvectors-of-the-one-dimensional-discrete-dirichlet-laplacian.md)
+- [Cell flux balances and convergence of diffusion schemes on dual meshes](finite-volumes-for-elliptic-equations/README.md)
+- [Discrete stability tests and stabilisation of Galerkin schemes](stability-of-elliptic-discretisations/README.md)
+- [Error estimates for elliptic discretisations](error-estimates/README.md)
+- [Regularisation of elliptic continuation from partial Cauchy data](ill-posed-elliptic-problems/README.md)
+- [Conductivity recovery and inclusion tests in impedance tomography](inverse-elliptic-problems/README.md)
+- [Fast Poisson solvers and preconditioning of discrete Stokes systems](solving-discretised-elliptic-equations/README.md)
+- [Galerkin bounds for Laplace eigenvalues and spurious discrete Maxwell modes](elliptic-eigenvalue-problems/README.md)
+- [Layer potentials and Galerkin discretisation of boundary integral operators](boundary-element-methods/README.md)
+- [Transverse discretisation and sine modes for the Laplacian on strips](method-of-lines-for-elliptic-problems/README.md)
+- [Flux maps and layer elimination for elliptic equations on nested domains](boundary-contraction-and-invariant-embedding/README.md)
+- [Brownian exit laws and random walk solvers for elliptic equations](probabilistic-elliptic-solvers/README.md)
+- [Exterior sources and Trefftz approximation of elliptic fields](fundamental-solution-methods/README.md)
+- [Weak Dirichlet conditions and cut cells on unfitted meshes](fictitious-domains-for-elliptic-problems/README.md)
 - [Shooting method for two-point boundary value problems](shooting-method-for-two-point-boundary-value-problems.md)
 
 ## Exact theory for shooting

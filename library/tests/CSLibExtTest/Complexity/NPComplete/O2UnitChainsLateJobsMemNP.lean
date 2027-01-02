@@ -13,8 +13,9 @@ import all CSLibExt.Complexity.NPComplete.O2UnitChainsLateJobsMemNP
 /-!
 # Tests for the two-machine open-shop verifier
 
-Exercise both empty and nonempty tables, the due-date boundary, repeated arcs, simultaneous
-operations, a missing index and a noncanonical due date.
+Exercise both empty and nonempty tables, the due-date boundary, the bound on the number of late
+jobs, repeated arcs, simultaneous operations, a violated arc, a missing or extra row, a noncanonical
+due date and an undecodable instance.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.O2UnitChainsLateJobsMemNP
@@ -25,32 +26,36 @@ open MetaMathlibExt.Complexity.NPComplete.F3UnitChainsLateJobs (F3UnitChainsLate
 
 example : o2UnitChainsLateJobsDec ∈ Cslib.Complexity.NP := o2UnitChainsLateJobs_mem_NP
 
-private def accepts (i : F3UnitChainsLateJobsInstance) (c : Certificate) : Bool :=
-  verify (bitEncode i, bitEncode c)
-
-example : accepts ([], [], 0) (1, [], [], []) = true := by decide
+example : check ([], [], 0) [] = true := by decide
 
 -- Only job 1 is late. Its first operation can start when job 0 finishes, at time 2.
-example : accepts ([2, 3], [(0, 1)], 1) (2, [1], [(1, 0), (2, 3)], [1]) = true := by decide
+example : late [2, 3] [(1, 0), (2, 3)] = [1] := by decide
 
-example : accepts ([2, 3], [(0, 1)], 1) (2, [1], [(1, 0), (2, 3)], [0]) = false := by decide
+example : check ([2, 3], [(0, 1)], 1) [(1, 0), (2, 3)] = true := by decide
 
--- A duplicated arc cannot be hidden by omitting the second row from the scan.
-example : accepts ([2, 4], [(0, 1), (0, 1)], 0) (2, [1], [(0, 1), (2, 3)], []) = false := by
-  decide
+example : check ([2, 3], [(0, 1)], 0) [(1, 0), (2, 3)] = false := by decide
 
-example : accepts ([2, 4], [(0, 1), (0, 1)], 0) (2, [0], [(0, 1), (2, 3)], []) = false := by
-  decide
+-- With due date 4, job 1 finishes exactly on time.
+example : check ([2, 4], [(0, 1)], 0) [(1, 0), (2, 3)] = true := by decide
+
+-- A repeated arc, a violated arc, a missing row and an extra row, respectively.
+example : check ([2, 4], [(0, 1), (0, 1)], 0) [(0, 1), (2, 3)] = false := by decide
+
+example : check ([2, 4], [(1, 0)], 0) [(0, 1), (2, 3)] = false := by decide
+
+example : check ([2, 4], [], 0) [(0, 1)] = false := by decide
+
+example : check ([2], [], 0) [(0, 1), (2, 3)] = false := by decide
 
 -- A machine collision and a collision within one job, respectively.
-example : accepts ([2, 2], [], 0) (2, [1], [(0, 1), (0, 1)], []) = false := by decide
+example : check ([2, 2], [], 2) [(0, 1), (0, 1)] = false := by decide
 
-example : accepts ([2], [], 0) (1, [], [(1, 1)], []) = false := by decide
+example : check ([2], [], 1) [(1, 1)] = false := by decide
 
 -- The binary payload `[false]` also decodes to 2.
-example : verify (delimit (delimit [false]) ++ delimit [],
-    bitEncode ((1, [], [(1, 0)], []) : Certificate)) = true := by decide
+example : (bitDecode (α := F3UnitChainsLateJobsInstance)
+    (delimit (delimit [false]) ++ delimit [])).map (check · [(1, 0)]) = some true := by decide
 
-example : verify ([true], bitEncode ((1, [], [], []) : Certificate)) = false := by decide
+example : bitDecode (α := F3UnitChainsLateJobsInstance) [true] = none := by decide
 
 end CSLibExtTest.Complexity.NPComplete.O2UnitChainsLateJobsMemNP

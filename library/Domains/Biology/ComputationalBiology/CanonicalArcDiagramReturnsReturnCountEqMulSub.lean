@@ -92,16 +92,20 @@ private theorem prefix_arc_iff (n i : ℕ) (D : PartialChordDiagram n) (hi : i �
     change (D.val ⟨a, ha⟩).val = b
     exact congrArg Fin.val he
 
+private theorem map_crossing {m k : ℕ} {D : PartialChordDiagram m} {E : PartialChordDiagram n}
+    (f : Fin m → Fin n) (hf : StrictMono f) (hp : ∀ j, f (D.val j) = E.val (f j))
+    (h : HasCrossing D k) : HasCrossing E k := by
+  obtain ⟨l, r, hl, hr, hlr, he⟩ := h
+  refine ⟨f ∘ l, f ∘ r, hf.comp hl, hf.comp hr, fun s t => hf (hlr s t), ?_⟩
+  intro t
+  exact (hp (l t)).symm.trans (congrArg f (he t))
+
 private theorem canonical_prefix (n i k σ : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
     (hc : ∀ j : Fin n, j.val < i → (D.val j).val < i)
     (hD : IsCanonical D k σ) : IsCanonical (prefixDiagram n i D hi hc) k σ := by
   refine ⟨?_, ?_, ?_⟩
-  · rintro ⟨l, r, hl, hr, hlr, he⟩
-    apply hD.1
-    refine ⟨fun t => Fin.castLE hi (l t), fun t => Fin.castLE hi (r t),
-      hl, hr, hlr, ?_⟩
-    intro t
-    exact congrArg (Fin.castLE hi) (he t)
+  · exact fun h => hD.1 (map_crossing (Fin.castLE hi) (Fin.strictMono_castLE hi)
+      (prefixDiagram_apply n i D hi hc) h)
   · intro j hj
     exact hD.2.1 (Fin.castLE hi j) hj
   · intro j hj houter t ht
@@ -140,6 +144,10 @@ private theorem return_last_iff (n : ℕ) (D : PartialChordDiagram n) (hn : 1 �
 private def suffixVertex (n i : ℕ) (hi : i ≤ n) (j : Fin (n - i)) : Fin n :=
   ⟨i + j.val, by omega⟩
 
+private theorem suffixVertex_sub (n i : ℕ) (hi : i ≤ n) (j : Fin n) (hj : i ≤ j.val) :
+    suffixVertex n i hi ⟨j.val - i, by omega⟩ = j :=
+  Fin.ext (Nat.add_sub_of_le hj)
+
 private def suffixDiagram (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
     (hc : ∀ j : Fin n, j.val < i → (D.val j).val < i) : PartialChordDiagram (n - i) := by
   let f : Fin (n - i) → Fin (n - i) := fun j =>
@@ -150,12 +158,9 @@ private def suffixDiagram (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
   have hf : Function.Involutive f := by
     intro j
     apply Fin.ext
-    have he : suffixVertex n i hi (f j) = D.val (suffixVertex n i hi j) := by
-      apply Fin.ext
-      change i + ((D.val (suffixVertex n i hi j)).val - i) =
-        (D.val (suffixVertex n i hi j)).val
-      have hp := suffix_closed n i D hc (suffixVertex n i hi j) (by dsimp [suffixVertex]; omega)
-      omega
+    have he : suffixVertex n i hi (f j) = D.val (suffixVertex n i hi j) :=
+      suffixVertex_sub n i hi _ (suffix_closed n i D hc (suffixVertex n i hi j)
+        (Nat.le_add_right i j.val))
     change (D.val (suffixVertex n i hi (f j))).val - i = j.val
     rw [he, partner_partner]
     dsimp [suffixVertex]
@@ -165,12 +170,9 @@ private def suffixDiagram (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
 private theorem suffixDiagram_apply (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
     (hc : ∀ j : Fin n, j.val < i → (D.val j).val < i) (j : Fin (n - i)) :
     suffixVertex n i hi ((suffixDiagram n i D hi hc).val j) =
-      D.val (suffixVertex n i hi j) := by
-  apply Fin.ext
-  change i + ((D.val (suffixVertex n i hi j)).val - i) =
-    (D.val (suffixVertex n i hi j)).val
-  have hp := suffix_closed n i D hc (suffixVertex n i hi j) (by dsimp [suffixVertex]; omega)
-  omega
+      D.val (suffixVertex n i hi j) :=
+  suffixVertex_sub n i hi _ (suffix_closed n i D hc (suffixVertex n i hi j)
+    (Nat.le_add_right i j.val))
 
 private def gluePartner (i m : ℕ) (D : PartialChordDiagram i) (E : PartialChordDiagram m)
     (j : Fin (i + m)) : Fin (i + m) :=
@@ -196,15 +198,11 @@ private theorem gluePartner_right (i m : ℕ) (D : PartialChordDiagram i)
 private def glueDiagram (i m : ℕ) (D : PartialChordDiagram i)
     (E : PartialChordDiagram m) : PartialChordDiagram (i + m) := by
   have hf : Function.Involutive (gluePartner i m D E) := by
-    intro j
-    by_cases hj : j.val < i
-    · have he : j = (⟨j.val, hj⟩ : Fin i).castAdd m := rfl
-      rw [he, gluePartner_left, gluePartner_left, partner_partner]
-    · have he : j = (⟨j.val - i, by omega⟩ : Fin m).natAdd i := by
-        apply Fin.ext
-        dsimp
-        omega
-      rw [he, gluePartner_right, gluePartner_right, partner_partner]
+    refine Fin.addCases ?_ ?_
+    · intro a
+      rw [gluePartner_left, gluePartner_left, partner_partner]
+    · intro a
+      rw [gluePartner_right, gluePartner_right, partner_partner]
   exact ⟨hf.toPerm (gluePartner i m D E), by ext j; exact congrArg Fin.val (hf j)⟩
 
 private theorem glueDiagram_left (i m : ℕ) (D : PartialChordDiagram i)
@@ -251,69 +249,50 @@ private theorem canonical_suffix (n i k σ : ℕ) (D : PartialChordDiagram n) (h
     intro a b hab
     change i + a.val < i + b.val
     exact Nat.add_lt_add_left hab i
+  have lift_lt (j : Fin (n - i)) (hj : j < S.val j) :
+      suffixVertex n i hi j < D.val (suffixVertex n i hi j) := by
+    rw [← suffixDiagram_apply n i D hi hc j]
+    exact hmono hj
+  have partner_val (j : Fin (n - i)) :
+      (D.val (suffixVertex n i hi j)).val = i + (S.val j).val :=
+    congrArg Fin.val (suffixDiagram_apply n i D hi hc j).symm
   refine ⟨?_, ?_, ?_⟩
-  · rintro ⟨l, r, hl, hr, hlr, he⟩
-    apply hD.1
-    refine ⟨fun t => suffixVertex n i hi (l t), fun t => suffixVertex n i hi (r t),
-      hmono.comp hl, hmono.comp hr, fun s t => hmono (hlr s t), ?_⟩
-    intro t
-    have hh := congrArg (suffixVertex n i hi) (he t)
-    rw [suffixDiagram_apply] at hh
-    exact hh
+  · exact fun h => hD.1 (map_crossing (suffixVertex n i hi) hmono
+      (suffixDiagram_apply n i D hi hc) h)
   · intro j hj
-    have hj' : suffixVertex n i hi j < D.val (suffixVertex n i hi j) := by
-      rw [← suffixDiagram_apply n i D hi hc j]
-      exact hmono hj
-    have hh := hD.2.1 _ hj'
-    rw [← suffixDiagram_apply n i D hi hc j] at hh
+    have hh := hD.2.1 _ (lift_lt j hj)
+    rw [partner_val] at hh
     simpa only [suffixVertex, Nat.add_sub_add_left] using hh
   · intro j hj houter t ht
-    have hj' : suffixVertex n i hi j < D.val (suffixVertex n i hi j) := by
-      rw [← suffixDiagram_apply n i D hi hc j]
-      exact hmono hj
+    have hj' := lift_lt j hj
     have houterD : ¬ (1 ≤ (suffixVertex n i hi j : ℕ) ∧
         IsArcAt D ((suffixVertex n i hi j : ℕ) - 1)
           ((D.val (suffixVertex n i hi j) : ℕ) + 1)) := by
-      rintro ⟨hjpos, ha, hb, hab, he⟩
-      have hv := congrArg Fin.val he
-      dsimp only [Fin.val_mk] at hv
-      rw [← suffixDiagram_apply n i D hi hc j] at hb hab hv
-      change i + j.val - 1 < n at ha
-      change i + (S.val j).val + 1 < n at hb
-      change i + j.val - 1 < i + (S.val j).val + 1 at hab
-      change (D.val ⟨i + j.val - 1, ha⟩).val = i + (S.val j).val + 1 at hv
-      have he' : D.val ⟨i + j.val - 1, ha⟩ = ⟨i + (S.val j).val + 1, hb⟩ := Fin.ext hv
+      rintro ⟨hjpos, hArc⟩
+      rw [partner_val] at hArc
+      change IsArcAt D (i + j.val - 1) (i + (S.val j).val + 1) at hArc
+      obtain ⟨ha, hb, hab, he⟩ := hArc
       by_cases hjzero : j.val = 0
       · have hleft : i + j.val - 1 < i := by dsimp [suffixVertex] at hjpos; omega
         have hh := hc ⟨i + j.val - 1, ha⟩ hleft
-        rw [he'] at hh
+        rw [he] at hh
         dsimp at hh
         omega
       · apply houter
         have hbi : (S.val j).val + 1 < n - i := by omega
         refine ⟨by omega, (suffix_arc_iff n i D hi hc (j.val - 1) ((S.val j).val + 1) hbi).mpr ?_⟩
-        have hp : i + (j.val - 1) = i + j.val - 1 := by omega
-        rw [hp]
-        exact ⟨ha, hb, hab, he'⟩
-    obtain ⟨ha, hb, hab, he⟩ := hD.2.2 _ hj' houterD t ht
-    have hv := congrArg Fin.val he
-    dsimp only [Fin.val_mk] at hv
-    rw [← suffixDiagram_apply n i D hi hc j] at hb hab hv
-    change i + j.val + t < n at ha
-    change i + (S.val j).val - t < n at hb
-    change i + j.val + t < i + (S.val j).val - t at hab
-    change (D.val ⟨i + j.val + t, ha⟩).val = i + (S.val j).val - t at hv
-    have he' : D.val ⟨i + j.val + t, ha⟩ = ⟨i + (S.val j).val - t, hb⟩ := Fin.ext hv
-    have hs := suffix_closed n i D hc ⟨i + j.val + t, ha⟩ (by dsimp; omega)
-    rw [he'] at hs
-    change i ≤ i + (S.val j).val - t at hs
-    have hjlt : j.val < (S.val j).val := hj
-    have ht' : t ≤ (S.val j).val := by omega
-    have hp : i + (S.val j).val - t = i + ((S.val j).val - t) := by omega
-    refine (suffix_arc_iff n i D hi hc _ _ (by have hh := (S.val j).isLt; omega)).mpr ?_
-    change IsArcAt D (i + (j.val + t)) (i + ((S.val j).val - t))
-    rw [← Nat.add_assoc, ← hp]
-    exact ⟨ha, hb, hab, he'⟩
+        rw [← Nat.add_sub_assoc (show 1 ≤ j.val by omega)]
+        exact ⟨ha, hb, hab, he⟩
+    have hArc := hD.2.2 _ hj' houterD t ht
+    rw [partner_val] at hArc
+    change IsArcAt D (i + j.val + t) (i + (S.val j).val - t) at hArc
+    have ht' : t ≤ (S.val j).val := by
+      obtain ⟨_, _, hab, _⟩ := hArc
+      omega
+    have hb := lt_of_le_of_lt (Nat.sub_le (S.val j).val t) (S.val j).isLt
+    refine (suffix_arc_iff n i D hi hc (j.val + t) _ hb).mpr ?_
+    rw [← Nat.add_assoc, ← Nat.add_sub_assoc ht']
+    exact hArc
 
 private theorem glue_arc_left (i m : ℕ) (D : PartialChordDiagram i)
     (E : PartialChordDiagram m) (a b : ℕ) (h : IsArcAt D a b) :
@@ -341,101 +320,48 @@ private theorem canonical_glue (i m k σ : ℕ) (hk : 2 ≤ k)
   have hc := glueDiagram_closed i m D E
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨l, r, hl, hr, hlr, he⟩
+    have restrict_crossing {p : ℕ} (F : PartialChordDiagram p) (f : Fin p → Fin (i + m))
+        (hf : StrictMono f) (hp : ∀ j, G.val (f j) = f (F.val j))
+        (a : Fin k → Fin p) (ha : ∀ t, f (a t) = l t) : HasCrossing F k := by
+      have hb (t : Fin k) : f (F.val (a t)) = r t := by
+        rw [← hp, ha]
+        exact he t
+      refine ⟨a, fun t => F.val (a t), ?_, ?_, ?_, fun _ => rfl⟩
+      · intro s t hst
+        exact hf.lt_iff_lt.mp (by rw [ha, ha]; exact hl hst)
+      · intro s t hst
+        exact hf.lt_iff_lt.mp (by rw [hb, hb]; exact hr hst)
+      · intro s t
+        exact hf.lt_iff_lt.mp (by rw [ha, hb]; exact hlr s t)
     let z : Fin k := ⟨0, by omega⟩
     by_cases hz : (l z).val < i
     · have hrz : (r z).val < i := by simpa only [he z] using hc (l z) hz
-      have hleft (t : Fin k) : (l t).val < i := by
-        have hh := hlr t z
-        change (l t).val < (r z).val at hh
-        omega
-      have hright (t : Fin k) : (r t).val < i := by
-        simpa only [he t] using hc (l t) (hleft t)
-      apply hD.1
-      refine ⟨fun t => ⟨(l t).val, hleft t⟩, fun t => ⟨(r t).val, hright t⟩,
-        hl, hr, hlr, ?_⟩
-      intro t
-      have ht := he t
-      have hl' : l t = (⟨(l t).val, hleft t⟩ : Fin i).castAdd m := rfl
-      rw [hl', glueDiagram_left] at ht
-      apply Fin.ext
-      change (D.val ⟨(l t).val, hleft t⟩).val = (r t).val
-      exact congrArg Fin.val ht
-    · have hrz : i ≤ (r z).val := by
-        have hh := hlr z z
-        change (l z).val < (r z).val at hh
-        omega
-      have hright (t : Fin k) : i ≤ (r t).val := by
-        have hh := hlr z t
-        change (l z).val < (r t).val at hh
-        omega
-      have hleft (t : Fin k) : i ≤ (l t).val := by
-        by_contra hn
-        have hh := hc (l t) (by omega)
-        rw [he t] at hh
-        change (r t).val < i at hh
-        have hrt := hright t
-        omega
-      apply hE.1
-      refine ⟨fun t => ⟨(l t).val - i, by have hh := (l t).isLt; omega⟩,
-        fun t => ⟨(r t).val - i, by have hh := (r t).isLt; omega⟩, ?_, ?_, ?_, ?_⟩
-      · intro s t hst
-        have hh := hl hst
-        have hs := hleft s
-        have ht := hleft t
-        change (l s).val < (l t).val at hh
-        change (l s).val - i < (l t).val - i
-        omega
-      · intro s t hst
-        have hh := hr hst
-        have hs := hright s
-        have ht := hright t
-        change (r s).val < (r t).val at hh
-        change (r s).val - i < (r t).val - i
-        omega
-      · intro s t
-        have hh := hlr s t
-        have hs := hleft s
-        have ht := hright t
-        change (l s).val < (r t).val at hh
-        change (l s).val - i < (r t).val - i
-        omega
-      · intro t
-        have hl' : l t = (⟨(l t).val - i, by have hh := (l t).isLt; omega⟩ : Fin m).natAdd i := by
-          apply Fin.ext
-          have hh := hleft t
-          dsimp
-          omega
-        have ht := he t
-        rw [hl', glueDiagram_right] at ht
-        apply Fin.ext
-        have hv := congrArg Fin.val ht
-        dsimp only [Fin.val_natAdd] at hv
-        change (E.val ⟨(l t).val - i, _⟩).val = (r t).val - i
-        omega
-  · intro j hj
-    by_cases hjl : j.val < i
-    · let a : Fin i := ⟨j.val, hjl⟩
-      have he : j = a.castAdd m := rfl
-      rw [he, glueDiagram_left] at hj ⊢
+      have hleft (t : Fin k) : (l t).val < i := lt_trans (Fin.lt_def.mp (hlr t z)) hrz
+      exact hD.1 (restrict_crossing D (Fin.castAdd m) (Fin.strictMono_castAdd m)
+        (glueDiagram_left i m D E) (fun t => (l t).castLT (hleft t)) (fun _ => rfl))
+    · have hleft (t : Fin k) : i ≤ (l t).val :=
+        le_trans (le_of_not_gt hz) (Fin.le_def.mp (hl.monotone (show z ≤ t from Nat.zero_le _)))
+      exact hE.1 (restrict_crossing E (Fin.natAdd i) (Fin.strictMono_natAdd i)
+        (glueDiagram_right i m D E) (fun t => Fin.subNat i ((l t).cast (Nat.add_comm i m))
+          (hleft t)) (fun t => Fin.natAdd_subNat_cast (hleft t)))
+  · refine Fin.addCases ?_ ?_
+    · intro a hj
+      rw [glueDiagram_left] at hj ⊢
       exact hD.2.1 a hj
-    · let a : Fin m := ⟨j.val - i, by have hh := j.isLt; omega⟩
-      have he : j = a.natAdd i := by apply Fin.ext; dsimp [a]; omega
-      rw [he, glueDiagram_right] at hj ⊢
-      have ha : a < E.val a := by change i + a.val < i + (E.val a).val at hj; omega
-      simpa only [Fin.val_natAdd, Nat.add_sub_add_left] using hE.2.1 a ha
-  · intro j hj houter t ht
-    by_cases hjl : j.val < i
-    · let a : Fin i := ⟨j.val, hjl⟩
-      have he : j = a.castAdd m := rfl
-      rw [he, glueDiagram_left] at hj houter ⊢
+    · intro a hj
+      rw [glueDiagram_right] at hj ⊢
+      simpa only [Fin.val_natAdd, Nat.add_sub_add_left] using
+        hE.2.1 a ((Fin.natAdd_lt_natAdd_iff i).mp hj)
+  · refine Fin.addCases ?_ ?_
+    · intro a hj houter t ht
+      rw [glueDiagram_left] at hj houter ⊢
       have hoa : ¬ (1 ≤ a.val ∧ IsArcAt D (a.val - 1) ((D.val a).val + 1)) := by
         rintro ⟨hpos, hArc⟩
         exact houter ⟨hpos, glue_arc_left i m D E _ _ hArc⟩
       exact glue_arc_left i m D E _ _ (hD.2.2 a hj hoa t ht)
-    · let a : Fin m := ⟨j.val - i, by have hh := j.isLt; omega⟩
-      have he : j = a.natAdd i := by apply Fin.ext; dsimp [a]; omega
-      rw [he, glueDiagram_right] at hj houter ⊢
-      have ha : a < E.val a := by change i + a.val < i + (E.val a).val at hj; omega
+    · intro a hj houter t ht
+      rw [glueDiagram_right] at hj houter ⊢
+      have ha := (Fin.natAdd_lt_natAdd_iff i).mp hj
       have hoa : ¬ (1 ≤ a.val ∧ IsArcAt E (a.val - 1) ((E.val a).val + 1)) := by
         rintro ⟨hpos, hArc⟩
         apply houter
@@ -532,11 +458,7 @@ private theorem joinAt_split (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤
   by_cases hj : j.val < i
   · have he : j = Fin.castLE hi ⟨j.val, hj⟩ := rfl
     rw [he, joinAt_left, prefixDiagram_apply]
-  · have he : j = suffixVertex n i hi ⟨j.val - i, by have hh := j.isLt; omega⟩ := by
-      apply Fin.ext
-      dsimp [suffixVertex]
-      omega
-    rw [he, joinAt_right, suffixDiagram_apply]
+  · rw [← suffixVertex_sub n i hi j (le_of_not_gt hj), joinAt_right, suffixDiagram_apply]
 
 private theorem return_prefix_iff (n i : ℕ) (D : PartialChordDiagram n) (hi : i ≤ n)
     (hc : ∀ j : Fin n, j.val < i → (D.val j).val < i) :
@@ -657,18 +579,10 @@ private noncomputable def isolatedEquiv (n k σ : ℕ) (hn : 1 ≤ n) (hk : 2 �
 private theorem returnCount_last (n k σ : ℕ) (hn : 1 ≤ n) (hk : 2 ≤ k) :
     returnCount k σ n n = diagramCount k σ n - diagramCount k σ (n - 1) := by
   classical
-  let C := {D : PartialChordDiagram n // IsCanonical D k σ}
-  let P : C → Prop := fun D => HasReturn D.val n
-  let ep : {D : C // P D} ≃ {D : PartialChordDiagram n // IsCanonical D k σ ∧ HasReturn D n} :=
-    { toFun := fun D => ⟨D.val.val, D.val.property, D.property⟩
-      invFun := fun D => ⟨⟨D.val, D.property.1⟩, D.property.2⟩
-      left_inv := fun D => rfl
-      right_inv := fun D => rfl }
-  let en : {D : C // ¬ P D} ≃ {D : PartialChordDiagram n // IsCanonical D k σ ∧ ¬ HasReturn D n} :=
-    { toFun := fun D => ⟨D.val.val, D.val.property, D.property⟩
-      invFun := fun D => ⟨⟨D.val, D.property.1⟩, D.property.2⟩
-      left_inv := fun D => rfl
-      right_inv := fun D => rfl }
+  let canonical := fun D : PartialChordDiagram n => IsCanonical D k σ
+  let P : Subtype canonical → Prop := fun D => HasReturn D.val n
+  let ep := Equiv.subtypeSubtypeEquivSubtypeInter canonical (fun D => HasReturn D n)
+  let en := Equiv.subtypeSubtypeEquivSubtypeInter canonical (fun D => ¬ HasReturn D n)
   have hcard := Nat.card_congr (Equiv.sumCompl P)
   rw [Nat.card_sum, Nat.card_congr ep, Nat.card_congr en,
     Nat.card_congr (isolatedEquiv n k σ hn hk)] at hcard

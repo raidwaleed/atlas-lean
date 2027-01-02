@@ -4,6 +4,7 @@ Choice reveals which boundary accumulated evidence reaches; response time also i
 
 - [Two-boundary evidence accumulation](wiener-diffusion-decision-process.md): specify the evidence units, starting point, drift and noise scale.
 - [Response time and nondecision time](diffusion-model-response-time.md): predict how a fixed delay shifts time distributions but preserves choices.
+- [Observation of one trial](diffusion-model-observation.md): pair the choice with the response time.
 - [Choice probability and mean decision time](diffusion-choice-probability-and-mean-time.md): vary the threshold separation and drift separately.
 - **Graduate.** [Scale invariance](diffusion-scaling-invariance.md): explain why fitting more choices and times cannot identify the unit of latent evidence.
 

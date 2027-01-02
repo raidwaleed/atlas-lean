@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 03B45.
 
 ## Depends on
 
-- [Van Benthem's characterization theorem](bisimulation/van-benthem-characterisation.md)
+None.
 
 ## Proof depends on
 
@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. The Goldblatt–Thomason theorem on modally definable elementary frame classes
-2. Sahlqvist's completeness theorem: Sahlqvist logics are canonical
-3. Bull's theorem that every normal extension of S4.3 has the finite model property
-4. McKinsey–Tarski theorem: S4 is the logic of any nonempty dense-in-itself separable metric space
-5. Makinson's theorem on the two maximal consistent normal modal logics
-6. Fine's theorem that logics of elementary frame classes are canonical
-7. Neighbourhood semantics and completeness of the minimal classical modal logic
+- The Goldblatt–Thomason theorem on modally definable elementary frame classes: [Goldblatt–Thomason theorem](kripke-semantics/goldblatt-thomason-theorem.md)
+- Sahlqvist's completeness theorem: Sahlqvist logics are canonical: [Sahlqvist's canonicity and completeness theorem](sahlqvist-formulas/sahlqvist-completeness-theorem.md)
+- Bull's theorem that every normal extension of S4.3 has the finite model property: [Bull's theorem on normal extensions of S4.3](kripke-semantics/bull-s43-finite-model-property.md)
+- Makinson's theorem on the two maximal consistent normal modal logics: [Makinson's theorem on the two maximal consistent normal modal logics](normal-modal-logics/makinson-theorem.md)
+- Neighbourhood semantics and completeness of the minimal classical modal logic: [Soundness and completeness of the minimal classical modal logic for neighbourhood models](neighbourhood-completeness-of-minimal-classical-modal-logic.md)
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. McKinsey–Tarski theorem: S4 is the logic of any nonempty dense-in-itself separable metric space
+2. Fine's theorem that logics of elementary frame classes are canonical
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Canonical extension of a Boolean algebra with operators (Jónsson–Tarski) (06E25)
 

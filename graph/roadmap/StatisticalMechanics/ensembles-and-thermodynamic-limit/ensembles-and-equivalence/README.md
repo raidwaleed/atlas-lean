@@ -3,6 +3,9 @@
 Microcanonical Boltzmann entropy, canonical free energy, grand-canonical pressure, and thermodynamic equivalence via Legendre–Fenchel duality.
 
 - [Microcanonical energy-shell measure and Boltzmann entropy density](microcanonical-phase-space-and-boltzmann-entropy.md)
+- [Corrected Liouville measure of a classical particle system](corrected-liouville-measure.md)
+- [Sigma-finiteness and total mass of the corrected Liouville measure](mass-of-the-corrected-liouville-measure.md)
+- [Liouville measure of energy shells: bounded region, potential bounded below](finite-energy-shells-for-a-potential-bounded-below.md)
 - [Infinite-volume canonical free-energy function and Gibbs law](canonical-free-energy-and-gibbs-measure.md)
 - [Continuum grand-canonical partition function and grand potential](grand-canonical-ensemble-and-grand-potential.md)
 - [Legendre–Fenchel equivalence of microcanonical and canonical ensembles](legendre-fenchel-equivalence-of-ensembles.md)

@@ -278,8 +278,8 @@ private lemma mode_neg_mul (n : ℤ) (z : ℂ) : mode (-n) z * mode n z = 1 := b
   rw [he, Complex.exp_zero]
 
 private lemma mode_on_circle (n : ℤ) (x : ℝ) :
-    fourier n (x : AddCircle (1 : ℝ)) = mode n x := by
-  rw [fourier_coe_apply]
+    AddCircle.fourier n (x : AddCircle (1 : ℝ)) = mode n x := by
+  rw [AddCircle.fourier_coe_apply]
   simp [mode]
 
 private lemma fourier_recovers {r : ℝ} {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (strip r))
@@ -307,23 +307,23 @@ private lemma fourier_recovers {r : ℝ} {g : ℂ → ℂ} (hg : DifferentiableO
   let V : C(AddCircle (1 : ℝ), ℂ) := ⟨hvp.lift, hlift⟩
   let fact_period : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
   have hV (x : ℝ) : V (x : AddCircle (1 : ℝ)) = v x := hvp.lift_coe x
-  have hc (n : ℤ) : fourierCoeff V n = coeff g n * mode n (y * I) := by
-    rw [fourierCoeff_eq_intervalIntegral V n 0, coeff_eq_horizontal hg hp hy,
+  have hc (n : ℤ) : AddCircle.fourierCoeff V n = coeff g n * mode n (y * I) := by
+    rw [AddCircle.fourierCoeff_eq_intervalIntegral V n 0, coeff_eq_horizontal hg hp hy,
       ← intervalIntegral.integral_mul_const]
     simp only [zero_add, div_one, one_smul, smul_eq_mul]
     apply intervalIntegral.integral_congr
     intro x _
-    change fourier (-n) (x : AddCircle (1 : ℝ)) * V (x : AddCircle (1 : ℝ)) =
+    change AddCircle.fourier (-n) (x : AddCircle (1 : ℝ)) * V (x : AddCircle (1 : ℝ)) =
       g ((x : ℂ) + y * I) * mode (-n) ((x : ℂ) + y * I) * mode n (y * I)
     rw [mode_on_circle, hV, mode_add]
     change mode (-n) x * v x = v x * (mode (-n) x * mode (-n) (y * I)) * mode n (y * I)
     rw [mul_assoc, mul_assoc (mode (-n) x), mode_neg_mul, mul_one, mul_comm]
-  have hsum : Summable (fourierCoeff V) := hs.congr fun n ↦ (hc n).symm
-  have hf := (has_pointwise_sum_fourier_series_of_summable hsum (z.re : AddCircle (1 : ℝ))).tsum_eq
+  have hsum : Summable (AddCircle.fourierCoeff V) := hs.congr fun n ↦ (hc n).symm
+  have hf := (AddCircle.hasSum_fourier_series_apply_of_summable hsum (z.re : AddCircle (1 : ℝ))).tsum_eq
   rw [hV] at hf
   have hz' : (z.re : ℂ) + y * I = z := Complex.re_add_im z
   calc
-    _ = ∑' n : ℤ, fourierCoeff V n • fourier n (z.re : AddCircle (1 : ℝ)) := by
+    _ = ∑' n : ℤ, AddCircle.fourierCoeff V n • AddCircle.fourier n (z.re : AddCircle (1 : ℝ)) := by
       apply tsum_congr
       intro n
       have he : mode n z = mode n z.re * mode n (y * I) :=

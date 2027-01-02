@@ -4,9 +4,20 @@ Let $G$ be a group. A *subnormal series* of $G$ is a chain of subgroups $G = G_0
 
 Then any two subnormal series of $G$ have refinements that are equivalent to each other. The same holds with normal series, in which every term is normal in $G$, and normal refinements.
 
+## Proof sketch
+
+One proof uses:
+
+- [Zassenhaus butterfly lemma](zassenhaus-butterfly-lemma.md), to compare the factors $G_{i+1}(G_i \cap H_j) / G_{i+1}(G_i \cap H_{j+1})$ and $H_{j+1}(G_i \cap H_j) / H_{j+1}(G_{i+1} \cap H_j)$ of the two refinements obtained by inserting these subgroups
+
 ## Remarks
 
 The source's claims beyond the statement above. The source obtains the [Jordan–Hölder theorem](jordan-holder-theorem.md) from this theorem (R. Gardner, *Modern Algebra*, Section II.8, Theorem II.8.11).
+
+The statement uses:
+
+- [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for equivalence of series
+- [Quotient group by a normal subgroup](../../group-basics/quotient-group.md), for the factors
 
 ## Sources
 

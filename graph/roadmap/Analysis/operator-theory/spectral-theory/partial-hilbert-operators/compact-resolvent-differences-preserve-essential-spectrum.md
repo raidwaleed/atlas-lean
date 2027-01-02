@@ -18,7 +18,9 @@ Set $v_n=R_Tu_n$. These vectors lie in $D(T)$ and are weakly null because $R_T$ 
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the inverses are bounded on $H$ and take values in the respective operator domains.
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md): the inverses are bounded on $H$ and take values in the respective operator domains.
+- [Spectrum of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 
 ## Proof depends on
 

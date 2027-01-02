@@ -1866,7 +1866,7 @@ private lemma metricValue_eq (h : HermitianMetric B) {i : Fin B.count} {x : M}
       exact B.core.coordChange_self _ _ hx _
   have h2 := transitionMatrix_mulVec_eq i (B.core.indexAt x) x u
   have h3 := transitionMatrix_mulVec_eq i (B.core.indexAt x) x v
-  rw [metricValue, h1, h1, frameMetricValue, frameMetricValue,
+  rw [metricValue]; dsimp only; rw [h1, h1, frameMetricValue, frameMetricValue,
     h.transition i (B.core.indexAt x) x ⟨hi, hx⟩, ← h2, ← h3, Matrix.star_mulVec,
     ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc]
 
@@ -1968,7 +1968,7 @@ private lemma exists_isLocalFrame [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
       rfl
     have h2 : (∑ l, e W (hW.trans hU) (c l • restrict F hW (s l))) y =
         ∑ l, c l • e W (hW.trans hU) (restrict F hW (s l)) y := by
-      rw [← LocallyConstant.coeFnAddMonoidHom_apply, map_sum, Finset.sum_apply]
+      rw [← FunLike.coeAddMonoidHom_apply, map_sum, Finset.sum_apply]
       exact Finset.sum_congr rfl fun l _ ↦ by rw [map_smul]; rfl
     rw [map_sum, h2]
     simp only [h1]
@@ -1980,7 +1980,7 @@ private lemma exists_isLocalFrame [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
     have hV' : V' ≤ U₀ := inf_le_right.trans hU
     let f := e V' hV' (restrict F inf_le_left t)
     let W : Opens M := ⟨Subtype.val '' {y' : V' | f y' = f ⟨y, hyV, hyU⟩},
-      V'.isOpen.isOpenMap_subtype_val _ (f.isLocallyConstant.isOpen_fiber _)⟩
+      V'.isOpen.isOpenMap_subtypeVal _ (f.isLocallyConstant.isOpen_fiber _)⟩
     have hW : W ≤ V' := by
       rintro _ ⟨y', -, rfl⟩
       exact y'.property

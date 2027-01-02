@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Topology.ContinuousMap.CompactlySupported
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
+public import Mathlib.Analysis.Calculus.ContDiff.Operations
 
 /-!
 # Local Chern currents of the actual model metric

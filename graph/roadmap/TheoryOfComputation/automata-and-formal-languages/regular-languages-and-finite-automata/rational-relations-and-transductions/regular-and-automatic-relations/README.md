@@ -3,11 +3,13 @@
 Relations recognized by synchronous multitape automata, and undecidable questions about intersecting and separating them.
 
 - [Regular relations](regular-relations.md)
+- [Recognizable, regular and rational relations](recognizable-regular-and-rational-relations.md)
 - [Intersecting a regular relation with the suffix or subword relation is undecidable](intersecting-a-regular-relation-with-the-suffix.md)
 
 ## Reachability and coloring
 
 - [Reversible Turing machines and their configuration graphs](reversible-machine-configurations.md)
+- [Reversible Turing machines simulate queue machines](reversible-simulation-of-a-queue-machine.md)
 - [Halting of deterministic reversible Turing machines is undecidable](reversible-machine-halting.md)
 - [Regularity of the reachable configurations is undecidable](reachable-regularity.md)
 - [Automatic graphs and regular colorings](regular-colorings.md)

@@ -2,12 +2,17 @@
 
 Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Young, Bauer–Fike, Peierls–Klein for self-adjoint operators; statements only about finite matrices move to LinearAlgebra.
 
+Mathematics Subject Classification (MSC2020): 15A42, 49R05.
+
+- [Matrix majorisation, singular value bounds and angles between subspaces: core results](matrix-majorisation-singular-value-core-results.md)
+- [Minimax principles and Rayleigh–Ritz bounds for self-adjoint spectra: core results](minimax-principles-and-rayleigh-core-results.md)
 - [Schur's theorem on diagonals of self-adjoint operators](schur-diagonal-eigenvalues-doubly-stocha.md)
 - [Testing the Schatten norm with two orthonormal families](testing-the-schatten-norm-with-two-orthonormal-families.md)
 - [A two-sided operator order bound controls the Schatten norm](schatten-norm-bound-from-two-sided-operator-order.md)
 - [When absolute column sums bound a Schatten norm](absolute-column-sums-and-schatten-norms.md)
 - [For a bounded self-adjoint operator on a separable Hilbert space, the quadratic form is bounded by the absolute column sums of its matrix](quadratic-form-bounded-by-absolute-column-sums.md)
-- [Eigenvalue signs and possible scaling degrees of relatively bounded potentials](virial-signs-and-admissible-dilation-degrees.md)
+- [Scaling obstruction for a relatively Laplacian-bounded homogeneous perturbation](scaling-obstruction-for-a-relatively-laplacian-bounded-homogeneous-perturbation.md)
+- [A difference-quotient virial identity without a dilation derivative](a-difference-quotient-virial-identity-without-a-dilation-derivative.md)
 - [Bauer–Fike theorem](bauer-fike-theorem/README.md)
 - [Exact gap pollution for Ritz values of a self-adjoint involution](ritz-pollution-for-a-self-adjoint-involution.md)
 - [Courant–Fischer min–max theorem](courant-fischer-min-max-theorem/README.md)

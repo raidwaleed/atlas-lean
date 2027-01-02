@@ -124,11 +124,11 @@ private theorem exists_lift_of_isStandardEtale_mvPolynomial
 private theorem exists_lift_of_isSmoothAt
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.FinitePresentation R S]
     (φ : S →ₐ[R] ResidueField R)
-    [@Algebra.IsSmoothAt R S _ _ _ (RingHom.ker φ) (RingHom.ker_isPrime φ)] :
+    [@Algebra.IsSmoothAt R S _ _ _ (RingHom.ker (RingHomClass.toRingHom φ)) (RingHom.ker_isPrime (RingHomClass.toRingHom φ))] :
     ∃ ψ : S →ₐ[R] R, ∀ s, algebraMap R (ResidueField R) (ψ s) = φ s := by
-  have := RingHom.ker_isPrime φ
+  have := RingHom.ker_isPrime (RingHomClass.toRingHom φ)
   obtain ⟨f, hf, n, iA, hT, hE⟩ :=
-    Algebra.IsSmoothAt.exists_isStandardEtale_mvPolynomial (R := R) (p := RingHom.ker φ)
+    Algebra.IsSmoothAt.exists_isStandardEtale_mvPolynomial (R := R) (p := RingHom.ker (RingHomClass.toRingHom φ))
   have hu : ∀ y : Submonoid.powers f, IsUnit (φ y) := by
     rintro ⟨y, k, rfl⟩
     rw [map_pow]
@@ -150,7 +150,7 @@ private theorem exists_lift_of_smooth
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S]
     (φ : S →ₐ[R] ResidueField R) :
     ∃ ψ : S →ₐ[R] R, ∀ s, algebraMap R (ResidueField R) (ψ s) = φ s := by
-  haveI := RingHom.ker_isPrime φ
+  haveI := RingHom.ker_isPrime (RingHomClass.toRingHom φ)
   exact exists_lift_of_isSmoothAt S φ
 
 private theorem exists_section {X : Scheme.{u}}

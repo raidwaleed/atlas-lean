@@ -18,7 +18,7 @@ public import Mathlib.Tactic.Abel
 /-!
 # Product-ring idempotents and module decomposition
 
-For rings `R` and `S`, the elements `e = (1,0)` and `f = (0,1)` in `R × S` are complementary
+For semirings `R` and `S`, the elements `e = (1,0)` and `f = (0,1)` in `R × S` are complementary
 central idempotents: `e * e = e`, `f * f = f`, `e * f = 0`, `f * e = 0`, and `e + f = 1`.
 For any `(R × S)`-module `M`, left multiplication by `e` and `f` gives idempotent
 `(R × S)`-linear endomorphisms `eEnd` and `fEnd`. Their images `eSubmodule` and `fSubmodule`
@@ -36,7 +36,7 @@ namespace ProdIdempotent
 
 section Idempotents
 
-variable (R S : Type*) [Ring R] [Ring S]
+variable (R S : Type*) [Semiring R] [Semiring S]
 
 /-- `e = (1,0)` in `R × S`. -/
 def e : R × S := (1, 0)
@@ -142,8 +142,8 @@ end Idempotents
 
 section Component
 
-variable {R S : Type*} [Ring R] [Ring S]
-variable {M : Type*} [AddCommGroup M] [Module (R × S) M]
+variable {R S : Type*} [Semiring R] [Semiring S]
+variable {M : Type*} [AddCommMonoid M] [Module (R × S) M]
 
 /-- Left multiplication by `e = (1,0)` as an `(R × S)`-linear endomorphism. -/
 def eEnd : M →ₗ[R × S] M where
@@ -682,9 +682,9 @@ end Component
 
 section Functoriality
 
-variable {R S : Type*} [Ring R] [Ring S]
-variable {M N : Type*} [AddCommGroup M] [Module (R × S) M]
-  [AddCommGroup N] [Module (R × S) N]
+variable {R S : Type*} [Semiring R] [Semiring S]
+variable {M N : Type*} [AddCommMonoid M] [Module (R × S) M]
+  [AddCommMonoid N] [Module (R × S) N]
 
 /-- An `(R × S)`-linear map commutes with `e • _`. -/
 lemma LinearMap.map_e_smul (f : M →ₗ[R × S] N) (m : M) :

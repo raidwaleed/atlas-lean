@@ -4,7 +4,7 @@
 
 $$\frac{dX}{dt} = f(X) := \eta\frac{X^n}{\theta^n + X^n} - \delta X, \qquad X(\tau_k^+) = (1+\alpha_k)X(\tau_k^-),$$
 
-with $n, \eta, \theta, \delta > 0$. This is a special case of the [scalar impulsive equation](periodic-solutions-of-a-scalar-impulsive-differential-equation.md); let $\varphi_\omega$ and $\Gamma_\omega(X_0) = X_0/\varphi_\omega(X_0) - 1$ be as there.
+with $n, \eta, \theta, \delta > 0$. For $U=[0,\infty)$, $0<\tau_1<\tau_2<\dots$ with $\tau_k\to\infty$ and $\alpha_k>-1$, this is a special case of the [scalar equation with impulses at arbitrary times and of varying sizes](scalar-equation-with-impulses-at-arbitrary-times-and-of-varying-sizes.md). For $n\ge1$ let $\varphi_\omega$ and $\Gamma_\omega(X_0) = X_0/\varphi_\omega(X_0) - 1$ be as in [Periodic solutions of a scalar impulsive differential equation](periodic-solutions-of-a-scalar-impulsive-differential-equation.md).
 
 **Proposition (steady states without impulses).** Let $n > 1$. $f$ is convex on $[0,\Theta)$ and concave on $(\Theta,\infty)$ with $\Theta = \theta\sqrt[n]{(n-1)/(n+1)}$, and:
 
@@ -24,6 +24,17 @@ with $n, \eta, \theta, \delta > 0$. This is a special case of the [scalar impuls
 ## Depends on
 
 - [Periodic solutions of a scalar impulsive differential equation](periodic-solutions-of-a-scalar-impulsive-differential-equation.md)
+- [Scalar differential equation with impulses at arbitrary times and of varying sizes](scalar-equation-with-impulses-at-arbitrary-times-and-of-varying-sizes.md)
+- [Solutions of a scalar differential equation with periodic impulses](solutions-of-a-scalar-differential-equation-with-periodic-impulses.md)
+
+## Proof depends on
+
+- [Long-time behavior of upward-moving solutions of a scalar impulsive equation](long-time-behavior-of-upward-moving-solutions-of-a-scalar-impulsive-equation.md)
+- [Long-time behavior of downward-moving solutions of a scalar impulsive equation](long-time-behavior-of-downward-moving-solutions-of-a-scalar-impulsive-equation.md)
+- [Attraction at the impulse times of a scalar impulsive equation](attraction-at-the-impulse-times-of-a-scalar-impulsive-equation.md)
+- [Repulsion at the impulse times of a scalar impulsive equation](repulsion-at-the-impulse-times-of-a-scalar-impulsive-equation.md)
+- [Local convexity of the time map of a scalar autonomous equation](local-convexity-of-the-time-map-of-a-scalar-autonomous-equation.md)
+- [Local concavity of the time map of a scalar autonomous equation](local-concavity-of-the-time-map-of-a-scalar-autonomous-equation.md)
 
 ## Expansion
 

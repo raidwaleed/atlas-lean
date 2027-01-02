@@ -21,12 +21,19 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [The formal logarithmic derivative sends products to sums](formal-log-derivative-product-rule.md)
 - [Big Witt ghost coordinates from the logarithmic derivative](ghost-log-derivative.md)
 - [The Euler product identifies Witt addition with series multiplication](euler-product-isomorphism.md)
+- [Euler products in the image of the restriction kernel](euler-image-of-the-restriction-kernel.md)
 - [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
 - [Reduction of power series units modulo a power of the variable](reduction-of-series-units.md)
 - [An additive block of coefficients of a power series unit](additive-block-of-series-coefficients.md)
 - [Successive quotients of the power series unit filtration](unit-filtration.md)
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
 - [A big Witt ring is the inverse limit of its finite truncations](finite-truncation-inverse-limit.md)
+
+## Related results
+
+- [Big Witt vectors and their ghost components](../binomial-rings-and-integer-valued-polynomials/big-witt-vectors-and-ghost-components.md) — truncation sets, the vectors and the ghost map.
+- [Dwork congruences characterize big Witt ghost sequences](../binomial-rings-and-integer-valued-polynomials/dwork-criterion-for-big-witt-ghosts.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
 
 ## Sources
 

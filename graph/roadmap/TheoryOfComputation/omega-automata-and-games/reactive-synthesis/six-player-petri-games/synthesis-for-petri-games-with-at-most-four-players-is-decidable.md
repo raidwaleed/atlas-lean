@@ -2,11 +2,13 @@
 
 For Petri games with a global safety condition, synthesis is NP-complete with two players and in NEXP with three or four players, so it is decidable with at most four players.
 
-**Theorem.** For [Petri games](petri-games-and-winning-strategies.md), whose safety condition is global, the synthesis problem is [NP-complete](../../../complexity-classes/mahaney-s-theorem/npcomplete.md) for $2$-player Petri games and lies in [NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md) for $3$-player and $4$-player Petri games. In particular, synthesis is [decidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) for Petri games with a global safety condition and at most four players.
+**Theorem.** For [Petri games](petri-games-and-winning-strategies.md), whose safety condition is global, the [synthesis problem](synthesis-problem-for-petri-games.md) is [NP-complete](../../../complexity-classes/mahaney-s-theorem/npcomplete.md) for [$2$-player](k-player-petri-games.md) Petri games and lies in [NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md) for $3$-player and $4$-player Petri games. In particular, synthesis is [decidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) for Petri games with a global safety condition and at most four players.
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Synthesis problem for Petri games](synthesis-problem-for-petri-games.md)
+- [K-player Petri games](k-player-petri-games.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
 - [NP-complete decision problems](../../../complexity-classes/mahaney-s-theorem/npcomplete.md)

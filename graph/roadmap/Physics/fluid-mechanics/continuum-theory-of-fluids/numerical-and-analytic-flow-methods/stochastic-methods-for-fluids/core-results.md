@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76M35.
 
 ## Depends on
 
-- [Kirchhoff's equations for point vortices](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/kirchhoff-point-vortex-equations.md)
+- [Kirchhoff's equations for point vortices](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/kirchhoff-point-vortex-equations.md)
 
 ## Proof depends on
 

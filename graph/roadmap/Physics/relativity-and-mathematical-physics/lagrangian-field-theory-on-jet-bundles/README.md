@@ -2,6 +2,9 @@
 
 First-order Lagrangian field theory on jet bundles over an $m$-dimensional base: prolongation of sections, the Euler–Lagrange field equations, the Poincaré–Cartan form, and Noether's first and second theorems.
 
+Mathematics Subject Classification (MSC2020): 70S05.
+
+- [Lagrangian and Hamiltonian field theory: core results](lagrangian-and-hamiltonian-field-core-results.md)
 - [First jet bundle and prolongation of sections](first-jet-bundle-and-prolongation.md)
 - [First variation and Euler–Lagrange equations on jet bundles](lagrangian-density-and-euler-lagrange-field-equations.md)
 - [Poincaré–Cartan form and multisymplectic form](poincare-cartan-form-and-multisymplectic-variation.md)

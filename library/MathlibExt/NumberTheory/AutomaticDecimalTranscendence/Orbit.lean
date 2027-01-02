@@ -50,12 +50,12 @@ variable {Y : σ → S} {d : ℕ}
 
 /-- Independence of the chosen monomials modulo the kernel of evaluation at `Y`. -/
 public theorem independent_mod (B : BoxBasis k Y d) (v : Fin B.size → k)
-    (hv : (∑ i, v i • B.poly i) ∈ RingHom.ker (aeval Y : MvPolynomial σ k →ₐ[k] S)) :
+    (hv : (∑ i, v i • B.poly i) ∈ RingHom.ker (RingHomClass.toRingHom (aeval Y : MvPolynomial σ k →ₐ[k] S))) :
     v = 0 := by
   apply funext
   rw [RingHom.mem_ker] at hv
   simp only [map_sum, map_smul, poly, map_prod, map_pow, aeval_X] at hv
-  exact Fintype.linearIndependent_iff.mp B.indep v hv
+  exact Fintype.linearIndependent_iff.mp B.indep v (by simpa using hv)
 
 /-- A product of a basis monomial by a coordinate has a representation in any larger box
 whose exponent bound exceeds `d`. -/

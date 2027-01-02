@@ -21,8 +21,11 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Kovalevskaya's divergent formal solution of the heat equation with analytic data
 3. Fully nonlinear analytic Cauchy problems reduced to first-order quasilinear systems
 4. Analytic Goursat problem for a semilinear equation solved for the mixed second derivative with compatible data on the coordinate axes
-5. Ovsyannikov's theorem for linear equations in a scale of Banach spaces
-6. Nishida's nonlinear version of the abstract Cauchy–Kovalevskaya theorem
+5. Nishida's nonlinear version of the abstract Cauchy–Kovalevskaya theorem
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Ovsyannikov's theorem in a scale of Banach spaces, and the case of linear equations (34G20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

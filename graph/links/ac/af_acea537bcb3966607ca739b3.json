@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/injective-coding-of-the-ring-language-with-decidable-codes.md"}], "id": "af_acea537bcb3966607ca739b3", "object": [{"location": {"declaration": "Cslib.Logic.FOL.effective_godelNumbering_ringLanguage"}}]}

@@ -89,11 +89,6 @@ private theorem norm_eval_ge (q : ℂ[X]) {w : ℕ} (hq : q.natDegree ≤ w) {t 
   rw [norm_mul, norm_pow] at h2
   linarith
 
-private theorem eval_map_eval (H : ℂ[X][X]) (t x : ℂ) :
-    (H.map (evalRingHom t)).eval x = ∑ k ∈ range (H.natDegree + 1), (H.coeff k).eval t * x ^ k := by
-  rw [eval_eq_sum_range' (Nat.lt_succ_of_le natDegree_map_le)]
-  simp only [coeff_map, coe_evalRingHom]
-
 private theorem eval_map_factorization (F : ℂ[X][X]) (c : ℂ) {n : ℕ} (P : Fin n → ℂ[X]) (t x : ℂ) :
     (F.map (evalRingHom t)).eval x = c * ∏ i, (x - (P i).eval t) +
       ((F - C (C c) * ∏ i, (X - C (P i))).map (evalRingHom t)).eval x := by

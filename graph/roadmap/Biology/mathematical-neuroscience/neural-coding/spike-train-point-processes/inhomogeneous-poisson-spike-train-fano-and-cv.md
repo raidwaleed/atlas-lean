@@ -20,17 +20,6 @@ Every inhomogeneous Poisson spike train has unit spike-count Fano factor on any 
 
 **Derivation.** Part 1 follows from the Poisson increment law $N_T \sim \mathrm{Poisson}(\Lambda(T))$, whose mean and variance both equal $\Lambda(T) > 0$. Part 2 uses the exponential interarrival law of a homogeneous Poisson process. Part 3 follows immediately from shift invariance of variance, $\operatorname{Var}(I_k) = r^{-2}$, and mean $\mathbb{E}[I_k] = \tau_{\mathrm{ref}} + r^{-1} > r^{-1}$.
 
-## Depends on
-
-- [Inhomogeneous Poisson processes by a deterministic time change](../../../../Probability/point-processes/poisson-processes/inhomogeneous-poisson-processes-by-deterministic.md)
-- [Exponential interarrival times of a Poisson process](../../../../Probability/point-processes/poisson-processes/has-law-interarrival.md)
-- [Renewal processes](../../../../Probability/point-processes/renewal-processes/renewal-processes.md)
-
-## Proof depends on
-
-- [Inhomogeneous Poisson processes by a deterministic time change](../../../../Probability/point-processes/poisson-processes/inhomogeneous-poisson-processes-by-deterministic.md)
-- [Exponential interarrival times of a Poisson process](../../../../Probability/point-processes/poisson-processes/has-law-interarrival.md)
-
 ## Sources
 
 - P. Dayan and L. F. Abbott, *Theoretical Neuroscience*, MIT Press, 2001, Ch. 1, §1.4. <https://mitpress.mit.edu/9780262541855/theoretical-neuroscience/>

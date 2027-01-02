@@ -6,6 +6,10 @@ Lawvere–Tierney topologies, including the double-negation topology. These sema
 naive reasoning with elements used in
 [synthetic differential geometry](../../../Geometry/differential-geometry/synthetic-differential-geometry/README.md).
 
+Mathematics Subject Classification (MSC2020): 03G30.
+
+- [Categorical logic and toposes: core results](categorical-logic-and-toposes-core-results.md)
+
 ## Topics
 
 - [Generalized elements and satisfaction](generalized-elements-and-satisfaction/README.md)

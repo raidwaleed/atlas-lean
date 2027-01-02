@@ -26,7 +26,7 @@ import Mathlib.Tactic.NormNum
 * Stay or move with $101$ actions, $\gamma = 1/2$, $\beta = 1$ and $r = \log 100$: three fixed
   points.
 
-Every hypothesis is proved.
+The example on the Lipschitz constant assumes $\beta \ne 0$; every other hypothesis is proved.
 -/
 
 namespace CSLibExtTest.Algorithms.Lean.MDP.BoltzmannValueIteration

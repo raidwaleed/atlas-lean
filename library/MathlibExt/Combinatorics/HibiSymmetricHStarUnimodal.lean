@@ -56,127 +56,73 @@ private def weights : Fin 6 → ℕ := ![1, 1, 1, 1, 1, 3]
 
 private theorem sum_weights : ∑ i, weights i = 8 := by decide +kernel
 
-private def barycentricMap : (Fin 7 → ℝ) →ₗ[ℝ] (Fin 6 → ℝ) where
-  toFun a i := a i.succ - weights i * a 0
-  map_add' a b := by
-    funext i
-    change (a i.succ + b i.succ) - weights i * (a 0 + b 0) =
-      (a i.succ - weights i * a 0) + (b i.succ - weights i * b 0)
-    ring
-  map_smul' c a := by
-    funext i
-    change c * a i.succ - weights i * (c * a 0) = c * (a i.succ - weights i * a 0)
-    ring
+-- The vertices of the simplex: the negative one, then the standard basis vectors.
+private def vertex : Fin 7 → Fin 6 → ℝ :=
+  Fin.cons (fun i => -(weights i : ℝ)) fun i => Pi.single i 1
 
-private theorem barycentricMap_apply (a : Fin 7 → ℝ) (i : Fin 6) :
-    barycentricMap a i = a i.succ - weights i * a 0 := rfl
+private theorem sum_smul_vertex (a : Fin 7 → ℝ) (i : Fin 6) :
+    (∑ j, a j • vertex j) i = a i.succ - weights i * a 0 := by
+  rw [Fin.sum_univ_succ]
+  simp [vertex, Pi.single_apply]
+  ring
 
-private theorem hull_single_eq :
-    convexHull ℝ (Set.range fun j : Fin 7 => Pi.single j (1 : ℝ)) =
-      {a : Fin 7 → ℝ | (∀ j, 0 ≤ a j) ∧ ∑ j, a j = 1} := by
-  refine Set.Subset.antisymm (convexHull_min ?_ ?_) ?_
-  · rintro _ ⟨i, rfl⟩
-    exact ⟨fun j => by by_cases h : j = i <;> simp [h], by simp⟩
-  · intro a ha b hb u v hu hv huv
-    change (∀ j, 0 ≤ (u • a + v • b) j) ∧ ∑ j, (u • a + v • b) j = 1
-    refine ⟨fun j => add_nonneg (mul_nonneg hu (ha.1 j)) (mul_nonneg hv (hb.1 j)), ?_⟩
-    simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
-      ← Finset.mul_sum, ha.2, hb.2, mul_one] using huv
-  · rintro a ⟨ha, hs⟩
-    have he : (∑ j, a j • Pi.single j (1 : ℝ)) = a := by
-      funext i
-      simp [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, mul_ite]
-    rw [← he]
-    exact (convex_convexHull ℝ _).sum_mem (fun j _ => ha j) hs
-      (fun j _ => subset_convexHull ℝ _ ⟨j, rfl⟩)
-
-private theorem simplex_eq_image : weightedSimplex weights =
-    barycentricMap '' {a : Fin 7 → ℝ | (∀ j, 0 ≤ a j) ∧ ∑ j, a j = 1} := by
-  rw [← hull_single_eq, barycentricMap.image_convexHull, weightedSimplex]
-  congr 1
-  ext x
+private theorem mem_simplex_iff (x : Fin 6 → ℝ) : x ∈ weightedSimplex weights ↔
+    ∃ a : Fin 7 → ℝ, (∀ j, 0 ≤ a j) ∧ ∑ j, a j = 1 ∧ ∑ j, a j • vertex j = x := by
+  rw [weightedSimplex, Set.union_singleton, ← Fin.range_cons,
+    convexHull_range_eq_exists_affineCombination]
   constructor
-  · rintro (⟨i, rfl⟩ | hx)
-    · exact ⟨Pi.single i.succ 1, ⟨i.succ, rfl⟩, by
-        ext j
-        by_cases h : j = i <;> simp [barycentricMap_apply, h]⟩
-    · rw [Set.mem_singleton_iff] at hx
-      refine ⟨Pi.single 0 1, ⟨0, rfl⟩, ?_⟩
-      ext j
-      simp [hx, barycentricMap_apply]
-  · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
-    refine Fin.cases ?_ (fun j => ?_) i
-    · right
-      ext j
-      simp [barycentricMap_apply]
-    · left
-      refine ⟨j, ?_⟩
-      ext k
-      by_cases h : k = j <;> simp [barycentricMap_apply, h]
-
-private theorem mem_simplex_smul (t : ℕ) (x : Fin 6 → ℝ) :
-    x ∈ (t : ℝ) • weightedSimplex weights ↔
-      ∃ a : Fin 7 → ℝ, (∀ j, 0 ≤ a j) ∧ ∑ j, a j = t ∧ barycentricMap a = x := by
-  rw [simplex_eq_image]
-  constructor
-  · rintro ⟨_, ⟨a, ⟨ha, hs⟩, rfl⟩, rfl⟩
-    refine ⟨(t : ℝ) • a, fun i => mul_nonneg (Nat.cast_nonneg _) (ha i), ?_, ?_⟩
-    · simp [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hs]
-    · exact barycentricMap.map_smul _ _
+  · rintro ⟨s, w, hw, hs, rfl⟩
+    refine ⟨fun j => if j ∈ s then w j else 0, fun j => ?_, by simpa using hs, ?_⟩
+    · by_cases hj : j ∈ s <;> simp [hj, hw]
+    · rw [s.affineCombination_eq_linear_combination _ _ hs]
+      simp [vertex]
   · rintro ⟨a, ha, hs, rfl⟩
-    rcases Nat.eq_zero_or_pos t with rfl | ht
-    · have ha0 : a = 0 := by
-        funext j
-        exact (Finset.sum_eq_zero_iff_of_nonneg (fun i _ => ha i)).1
-          (by simpa using hs) j (Finset.mem_univ j)
-      refine ⟨barycentricMap (Pi.single 0 1), ⟨_, ⟨?_, by simp⟩, rfl⟩, ?_⟩
-      · intro i
-        by_cases h : i = 0 <;> simp [h]
-      · simp [ha0]
-    · have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-      let b : Fin 7 → ℝ := fun j => a j / t
-      refine ⟨barycentricMap b, ⟨b, ⟨fun j => div_nonneg (ha j) ht'.le, ?_⟩, rfl⟩, ?_⟩
-      · simp [b, ← Finset.sum_div, hs, ht'.ne']
-      · change (t : ℝ) • barycentricMap b = barycentricMap a
-        rw [← map_smul]
-        congr 1
-        ext j
-        change (t : ℝ) * (a j / t) = a j
-        rw [mul_comm, div_mul_cancel₀ _ ht'.ne']
+    exact ⟨Finset.univ, a, fun j _ => ha j, hs,
+      Finset.univ.affineCombination_eq_linear_combination _ _ hs⟩
 
 private theorem mem_simplex_smul_iff (t : ℕ) (x : Fin 6 → ℝ) :
     x ∈ (t : ℝ) • weightedSimplex weights ↔
       0 ≤ (t : ℝ) - ∑ i, x i ∧
         ∀ i, 0 ≤ 9 * x i + weights i * ((t : ℝ) - ∑ j, x j) := by
   have hq : (∑ i, (weights i : ℝ)) = 8 := by exact_mod_cast sum_weights
-  rw [mem_simplex_smul]
   constructor
-  · rintro ⟨a, ha, hs, rfl⟩
+  · rintro ⟨_, hy, rfl⟩
+    obtain ⟨a, ha, hs, rfl⟩ := (mem_simplex_iff _).1 hy
     rw [Fin.sum_univ_succ] at hs
-    simp only [barycentricMap_apply]
-    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hq]
-    constructor
-    · linarith [ha 0]
-    · intro i
-      have h0 : (t : ℝ) - ((∑ j : Fin 6, a j.succ) - 8 * a 0) = 9 * a 0 := by linarith
-      rw [h0]
-      linarith only [ha i.succ]
+    have h0 : (t : ℝ) - ∑ i, t * (a i.succ - weights i * a 0) = 9 * (t * a 0) := by
+      rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.sum_mul, hq]
+      linear_combination (-t : ℝ) * hs
+    simp only [Pi.smul_apply, smul_eq_mul, sum_smul_vertex, h0]
+    have hta (j) : 0 ≤ t * a j := mul_nonneg t.cast_nonneg (ha j)
+    exact ⟨by linarith only [hta 0], fun i => by linarith only [hta i.succ]⟩
   · rintro ⟨h0, hi⟩
-    let z : ℝ := ((t : ℝ) - ∑ i, x i) / 9
-    refine ⟨Fin.cons z (fun i => x i + weights i * z), ?_, ?_, ?_⟩
-    · refine Fin.cases ?_ (fun i => ?_)
-      · exact div_nonneg h0 (by norm_num)
-      · change 0 ≤ x i + weights i * z
-        have hzi : 9 * (x i + weights i * z) = 9 * x i + weights i * (t - ∑ j, x j) := by
-          dsimp only [z]
-          ring
-        linarith only [hi i, hzi]
-    · rw [Fin.sum_univ_succ]
-      simp only [Fin.cons_zero, Fin.cons_succ, Finset.sum_add_distrib, ← Finset.sum_mul, hq]
-      dsimp only [z]
-      linarith
-    · ext i
-      simp [barycentricMap_apply]
+    set z := (t : ℝ) - ∑ i, x i with hz
+    have hs : ∑ i, (9 * x i + weights i * z) = 9 * t - z := by
+      rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, hq]
+      linarith only [hz]
+    rcases Nat.eq_zero_or_pos t with rfl | ht
+    · have hz0 : z = 0 := by
+        have hnn := Finset.sum_nonneg fun i (_ : i ∈ Finset.univ) => hi i
+        rw [hs, Nat.cast_zero] at hnn
+        linarith only [h0, hnn]
+      have hx : x = 0 := funext fun i => by
+        simpa [hz0] using (Finset.sum_eq_zero_iff_of_nonneg fun i _ => hi i).1
+          (hs.trans (by simp [hz0])) i (Finset.mem_univ i)
+      have hne : (weightedSimplex weights).Nonempty := ⟨_, subset_convexHull ℝ _ (Or.inr rfl)⟩
+      simp [hx, Set.zero_smul_set hne]
+    · have ht' : (0 : ℝ) < t := by exact_mod_cast ht
+      rw [Set.mem_smul_set_iff_inv_smul_mem₀ ht'.ne', mem_simplex_iff]
+      let b : Fin 7 → ℝ := Fin.cons z fun i => 9 * x i + weights i * z
+      refine ⟨fun j => b j / (9 * t), fun j => ?_, ?_, ?_⟩
+      · exact div_nonneg (Fin.cases h0 hi j) (by positivity)
+      · rw [← Finset.sum_div, Fin.sum_univ_succ, div_eq_one_iff_eq (by positivity)]
+        simp only [b, Fin.cons_zero, Fin.cons_succ, hs]
+        ring
+      · ext i
+        rw [sum_smul_vertex]
+        simp only [b, Fin.cons_zero, Fin.cons_succ, Pi.smul_apply, smul_eq_mul]
+        field_simp
+        ring
 
 private theorem zero_mem_interior : (0 : Fin 6 → ℝ) ∈ interior (weightedSimplex weights) := by
   let U : Set (Fin 6 → ℝ) := {x | ∑ i, x i < 1 ∧ ∀ i,

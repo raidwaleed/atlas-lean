@@ -94,42 +94,24 @@ private theorem appApprox_of_ctxApprox :
 
 /-- Evaluation of an application, inverted. -/
 private theorem eval_app_iff {A B : Ty} {f : Tm [] (A ⇒ B)} {a : Tm [] A} {v : Tm [] B} :
-    Eval (.app f a) v ↔ ∃ body, Eval f (.lam body) ∧ Eval (body.instantiate a) v := by
-  constructor
-  · intro h
-    cases h with
-    | app hf hb => exact ⟨_, hf, hb⟩
-  · rintro ⟨_, hf, hb⟩
-    exact .app hf hb
+    Eval (.app f a) v ↔ ∃ body, Eval f (.lam body) ∧ Eval (body.instantiate a) v :=
+  ⟨fun | .app hf hb => ⟨_, hf, hb⟩, fun ⟨_, hf, hb⟩ => .app hf hb⟩
 
 /-- A β-redex evaluates exactly as its contractum. -/
 private theorem eval_beta_iff {A B : Ty} (body : Tm [A] B) (a : Tm [] A) (v : Tm [] B) :
-    Eval (.app (.lam body) a) v ↔ Eval (body.instantiate a) v := by
-  constructor
-  · intro h
-    cases h with
-    | app hf hb =>
-      cases hf
-      exact hb
-  · exact fun h => .app .lam h
+    Eval (.app (.lam body) a) v ↔ Eval (body.instantiate a) v :=
+  ⟨fun | .app .lam hb => hb, fun h => .app .lam h⟩
 
-/-- Applicative approximation depends on the left term only through its evaluations. -/
-private theorem appApprox_congr_left : ∀ (A : Ty) {M M' N : Tm [] A},
-    (∀ v, Eval M v ↔ Eval M' v) → (AppApprox A M N ↔ AppApprox A M' N)
-  | .base _, _, _, _, h =>
-      ⟨fun hM n h' => hM n ((h _).mpr h'), fun hM n h' => hM n ((h _).mp h')⟩
-  | .arr _ B, _, _, _, h => forall_congr' fun _ => appApprox_congr_left B fun _ => by
-      rw [eval_app_iff, eval_app_iff]
-      exact exists_congr fun _ => and_congr_left' (h _)
-
-/-- Applicative approximation depends on the right term only through its evaluations. -/
-private theorem appApprox_congr_right : ∀ (A : Ty) {M N N' : Tm [] A},
-    (∀ v, Eval N v ↔ Eval N' v) → (AppApprox A M N ↔ AppApprox A M N')
-  | .base _, _, _, _, h =>
-      ⟨fun hM n h' => (h _).mp (hM n h'), fun hM n h' => (h _).mpr (hM n h')⟩
-  | .arr _ B, _, _, _, h => forall_congr' fun _ => appApprox_congr_right B fun _ => by
-      rw [eval_app_iff, eval_app_iff]
-      exact exists_congr fun _ => and_congr_left' (h _)
+/-- Applicative approximation depends on both terms only through their evaluations. Let $M$, $M'$,
+$N$ and $N'$ be closed PCF terms of type $A$. If $M$ and $M'$ evaluate to the same values, and $N$
+and $N'$ evaluate to the same values, then $M$ applicatively approximates $N$ if and only if $M'$
+applicatively approximates $N'$. -/
+private theorem appApprox_congr : ∀ (A : Ty) {M M' N N' : Tm [] A},
+    (∀ v, Eval M v ↔ Eval M' v) → (∀ v, Eval N v ↔ Eval N' v) →
+      (AppApprox A M N ↔ AppApprox A M' N')
+  | .base _, _, _, _, _, hM, hN => forall_congr' fun _ => imp_congr (hM _) (hN _)
+  | .arr _ B, _, _, _, _, hM, hN => forall_congr' fun _ => appApprox_congr B
+      (fun _ => by simp only [eval_app_iff, hM]) (fun _ => by simp only [eval_app_iff, hN])
 
 /-- Contextual approximation implies applicative approximation of every closed instance: close
 the variables one at a time by abstraction and application. -/
@@ -144,7 +126,7 @@ private theorem ciu_of_ctxApprox : ∀ {Γ : List Ty} {A : Ty} {t u : Tm Γ A},
         cases x <;> rfl
       have key := ciu_of_ctxApprox (h.congr (.lam .hole)) (fun y => σ y.succ) (σ .zero)
       rw [Ctx.plug_lam, Ctx.plug_lam, Ctx.plug_hole, Ctx.plug_hole, subst_lam, subst_lam,
-        appApprox_congr_left A (eval_beta_iff _ _), appApprox_congr_right A (eval_beta_iff _ _),
+        appApprox_congr A (eval_beta_iff _ _) (eval_beta_iff _ _),
         instantiate_subst_lift, instantiate_subst_lift, subst_congr hσ, subst_congr hσ] at key
       exact key
 
@@ -157,6 +139,23 @@ private def OApprox {Γ : List Ty} {A : Ty} (t u : Tm Γ A) : Prop :=
 /-- Applicative approximation of every closed instance gives formal approximation. -/
 private theorem oApprox_of_ciu {Γ : List Ty} {A : Ty} {t u : Tm Γ A} (h : CIUApprox t u) :
     OApprox t u := fun η σ hσ => approx_of_approx_appApprox A (approx_denote t η σ hσ) (h σ)
+
+/-- Formal approximation of open terms is preserved by the zero test. Let all terms have the
+ground type of natural numbers in one typing context. If $r$, $s_1$ and $s_2$ formally approximate
+$r'$, $s_1'$ and $s_2'$ respectively, then the zero test of $r$ with branches $s_1$ and $s_2$
+formally approximates the zero test of $r'$ with branches $s_1'$ and $s_2'$. -/
+private theorem OApprox.ifz {Γ : List Ty} {r r' s₁ s₁' s₂ s₂' : Tm Γ .nat}
+    (hr : OApprox r r') (h₁ : OApprox s₁ s₁') (h₂ : OApprox s₂ s₂') :
+    OApprox (.ifz r s₁ s₂) (.ifz r' s₁' s₂') := by
+  intro η σ hσ n hn
+  obtain ⟨m, hm, hn'⟩ := Part.mem_bind_iff.mp hn
+  cases m with
+  | zero =>
+      simp only [↓reduceIte] at hn'
+      exact .ifzZero (hr η σ hσ 0 hm) (h₁ η σ hσ n hn')
+  | succ m =>
+      simp only [Nat.add_one_ne_zero, ↓reduceIte] at hn'
+      exact .ifzSucc (hr η σ hσ (m + 1) hm) (h₂ η σ hσ n hn')
 
 /-- Formal approximation of open terms is preserved by plugging into a context. -/
 private theorem oApprox_plug {Γ : List Ty} {A : Ty} {t u : Tm Γ A} (h : OApprox t u) :
@@ -191,43 +190,17 @@ private theorem oApprox_plug {Γ : List Ty} {A : Ty} {t u : Tm Γ A} (h : OAppro
       cases m with
       | zero => exact .predZero (ih η σ hσ 0 hm)
       | succ m => exact .predSucc (ih η σ hσ (m + 1) hm)
-  | ifzTest c s₁ s₂ ih =>
-      intro η σ hσ n hn
-      obtain ⟨m, hm, hn'⟩ := Part.mem_bind_iff.mp hn
-      cases m with
-      | zero =>
-          simp only [↓reduceIte] at hn'
-          exact .ifzZero (ih η σ hσ 0 hm) (approx_denote s₁ η σ hσ n hn')
-      | succ m =>
-          simp only [Nat.add_one_ne_zero, ↓reduceIte] at hn'
-          exact .ifzSucc (ih η σ hσ (m + 1) hm) (approx_denote s₂ η σ hσ n hn')
-  | ifzThen r c s₂ ih =>
-      intro η σ hσ n hn
-      obtain ⟨m, hm, hn'⟩ := Part.mem_bind_iff.mp hn
-      cases m with
-      | zero =>
-          simp only [↓reduceIte] at hn'
-          exact .ifzZero (approx_denote r η σ hσ 0 hm) (ih η σ hσ n hn')
-      | succ m =>
-          simp only [Nat.add_one_ne_zero, ↓reduceIte] at hn'
-          exact .ifzSucc (approx_denote r η σ hσ (m + 1) hm) (approx_denote s₂ η σ hσ n hn')
-  | ifzElse r s₁ c ih =>
-      intro η σ hσ n hn
-      obtain ⟨m, hm, hn'⟩ := Part.mem_bind_iff.mp hn
-      cases m with
-      | zero =>
-          simp only [↓reduceIte] at hn'
-          exact .ifzZero (approx_denote r η σ hσ 0 hm) (approx_denote s₁ η σ hσ n hn')
-      | succ m =>
-          simp only [Nat.add_one_ne_zero, ↓reduceIte] at hn'
-          exact .ifzSucc (approx_denote r η σ hσ (m + 1) hm) (ih η σ hσ n hn')
+  | ifzTest c s₁ s₂ ih => exact ih.ifz (approx_denote s₁) (approx_denote s₂)
+  | ifzThen r c s₂ ih => exact .ifz (approx_denote r) ih (approx_denote s₂)
+  | ifzElse r s₁ c ih => exact .ifz (approx_denote r) (approx_denote s₁) ih
   | @fix Δ B c ih =>
       intro η σ hσ
       change Approx B (OmegaCompletePartialOrder.ContinuousHom.lfp (denote (c.plug t) η))
         (.fix (subst σ (c.plug u)))
       rw [OmegaCompletePartialOrder.ContinuousHom.lfp_def]
       refine approx_ωSup B _
-        (OmegaCompletePartialOrder.fixedPoints.iterateChain (denote (c.plug t) η) ⊥ bot_le)
+        (OmegaCompletePartialOrder.fixedPoints.iterateChain
+          (denote (c.plug t) η).toOrderHom ⊥ bot_le)
         fun k => ?_
       induction k with
       | zero => exact approx_bot B _

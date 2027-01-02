@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/non-euclidean-plates-and-incompatibility/airy-stress-tensor-as-adjugate-of-the-hessian.md"}], "id": "af_26e816dc2b3e89966ee76d01", "object": [{"location": {"declaration": "Elasticity.MongeAmpereAiry.airyStress_eq_adjugate"}}]}

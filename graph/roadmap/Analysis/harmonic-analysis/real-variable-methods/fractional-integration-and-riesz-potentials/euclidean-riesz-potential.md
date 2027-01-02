@@ -6,7 +6,14 @@ $$
 I_\alpha f(x)=\int_{\mathbb R^n}\frac{f(y)}{|x-y|^{n-\alpha}}\,dy.
 $$
 
-The measure is Lebesgue measure and no normalizing coefficient multiplies the integral. For nonnegative measurable $f$ the value is in $[0,\infty]$; for signed $f$ the formula gives a finite value wherever the integral is absolutely convergent. The kernel may be set to zero at $y=x$.
+The measure is Lebesgue measure and no normalizing coefficient multiplies the integral. If $f\ge0$ almost everywhere, the value is a lower Lebesgue integral in $[0,\infty]$, which is the usual integral for measurable $f$. Otherwise the value is finite, and it is $0$ by convention where the integral does not converge absolutely. The integrand is set to zero at $y=x$.
+
+## Remarks
+
+The statement uses:
+
+- [Real $n$-space with the Euclidean norm](../../../function-spaces/radial-sobolev-embedding/rn.md): the kernel uses Euclidean distance.
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): for signed data, take the usual real integral when the weighted integrand is absolutely integrable.
 
 ## Sources
 

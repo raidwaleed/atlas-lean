@@ -673,12 +673,16 @@ private theorem reduce_encode_of_wf {x : List Bool} {n : ℕ} {E : Edges}
   simp only [reduce, hwf, ite_true, hN, hE', hK]
   rfl
 
-private theorem hamPath_polyManyOneRed_inducedPathBipartite :
-    Cslib.Complexity.PolyManyOneRed hamiltonianPathUndirectedDec inducedPathBipartiteDec := by
-  refine ⟨reduce, polyReduce, fun x => ?_⟩
-  have hnil : inducedPathBipartiteDec [] = false := by
-    have h : bitDecode (α := InducedPathInstance) [] = none := rfl
-    simp [inducedPathBipartiteDec, h]
+/-- **Transfer of the bipartite induced-path reduction.** Let a decision problem on bit strings
+reject the empty string and agree with bipartite INDUCED PATH on canonical encodings of
+well-formed bipartite instances (simple graph and positive vertex bound at most its order).
+Then SAT reduces to this problem by a polynomial-time many-one reduction. -/
+public theorem satDec_polyManyOneRed_of_agree (D : DecisionProblem)
+    (hnil : D [] = false) (hag : ∀ i, WellFormed i →
+      D (bitEncode i) = inducedPathBipartiteDec (bitEncode i)) :
+    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec D := by
+  refine Cslib.Complexity.PolyManyOneRed.trans
+    satDec_polyManyOneRed_hamiltonianPathUndirected ⟨reduce, polyReduce, fun x => ?_⟩
   cases hx : bitDecode (α := HamiltonianPathUndirectedInstance) x with
   | none =>
     have hwf : wfRaw x = false := by simp [wfRaw, hx]
@@ -686,7 +690,8 @@ private theorem hamPath_polyManyOneRed_inducedPathBipartite :
   | some i =>
     obtain ⟨n, E⟩ := i
     by_cases hw : HamiltonianPathUndirected.WellFormed (n, E)
-    · rw [reduce_encode_of_wf hx hw, hamiltonianPathUndirectedDec, inducedPathBipartiteDec, hx,
+    · rw [reduce_encode_of_wf hx hw, hag _ (subdivInst_wellFormed hw),
+        hamiltonianPathUndirectedDec, inducedPathBipartiteDec, hx,
         bitDecode_bitEncode, Bool.eq_iff_iff]
       simp only [decide_eq_true_eq, hw, subdivInst_wellFormed hw, true_and]
       exact ⟨feasible_of_hamPath hw, hamPath_of_feasible hw⟩
@@ -701,8 +706,8 @@ For the underlying NP-hardness result: Garey and Johnson (1979), [GT23]; Yannaka
 public theorem satDec_polyManyOneRed_inducedPathBipartite :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec inducedPathBipartiteDec :=
-  Cslib.Complexity.PolyManyOneRed.trans
-    satDec_polyManyOneRed_hamiltonianPathUndirected
-    hamPath_polyManyOneRed_inducedPathBipartite
+  satDec_polyManyOneRed_of_agree _ (by
+    simp [inducedPathBipartiteDec, show bitDecode (α := InducedPathInstance) [] = none from rfl])
+    (fun _ _ => rfl)
 
 end MetaMathlibExt.Complexity.NPComplete.InducedPathBipartite

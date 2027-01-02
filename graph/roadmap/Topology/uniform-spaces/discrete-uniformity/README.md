@@ -12,4 +12,4 @@ The subspace $\{1/n:n=1,2,\ldots\}$ of the real line has discrete topology: each
 
 ## In Mathlib
 
-- [Every map from a space with discrete uniformity to a uniform space is uniformly continuous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/DiscreteUniformity.lean#L74 "DiscreteUniformity.uniformContinuous").
+- [Every map from a space with discrete uniformity to a uniform space is uniformly continuous](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/UniformSpace/DiscreteUniformity.lean#L77 "DiscreteUniformity.uniformContinuous").

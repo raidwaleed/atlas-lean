@@ -50,6 +50,10 @@ $$
 N=4c,\qquad k_s=\frac{k\log r}{\log(1-2/N)}.
 $$
 
+## Proof sketch
+
+Let $P_k$ be the probability that a given adjacency of $G$ is absent in $G_k$; by symmetry it does not depend on the adjacency, so $\mathbb E[B_k] = aP_k$. One DCJ cuts a present adjacency with probability $p_s = 2(n-1)/(n(n-1)) = 2/n$ and recreates an absent one with probability $1/(n(n-1))$, so $P_k = P_{k-1}(q_u - p_s) + p_s$ with $q_u = 1 - \frac{1}{n(n-1)}$ and $P_0 = 0$. Solving this linear recurrence gives $P_k = \frac{p_s}{1 - q_u + p_s}\big(1 - (q_u - p_s)^k\big)$, and $q_u - p_s = 1 - \frac{1}{n-1} - \frac1n$. As a heuristic for the factor four, one DCJ changes four adjacency sites at once (two removed, two created), but the exact comparison matches the saturation levels $N/2=2c$ and the decay factors $(1-2/N)^{k_s}=r^k$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

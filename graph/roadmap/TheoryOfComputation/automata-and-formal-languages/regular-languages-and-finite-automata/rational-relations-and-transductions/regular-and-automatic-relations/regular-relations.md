@@ -11,19 +11,16 @@ automaton over the alphabet $\Sigma_\bot^n$ accepts exactly the language
 $\{w_1 \otimes \cdots \otimes w_n : (w_1, \dots, w_n) \in R\}$. The class of regular $n$-ary relations is written
 $\mathrm{REG}_n$.
 
-Every recognizable relation, a finite union of products $L_1 \times \cdots \times L_n$ of regular languages, is regular, and
-every regular relation is [rational](../part-01/rational-relations-and-transducers.md). The prefix relation and equality of words are
-regular, and the subword (factor) relation and the subsequence relation are rational. Over an alphabet with at least two
-letters, the suffix relation is rational but not regular, both inclusions are strict for $n \ge 2$, and rational relations are not
-closed under intersection; recognizable and regular relations are closed under intersection over every alphabet.
+The same definition is used for an infinite alphabet, where the automaton still has finitely many states, and for $n = 0$, where the
+convolution of no words is the empty word.
 
-## Depends on
+## Remarks
 
-- [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
+The source's claims beyond the statement above.
 
-## Proof depends on
-
-None.
+The prefix relation and equality of words are regular, and regular relations are closed under intersection. Over a finite
+alphabet, every recognizable relation, that is, every finite union of products $L_1 \times \cdots \times L_n$ of regular languages, is
+regular, and every regular relation is rational; see [Recognizable, regular and rational relations](recognizable-regular-and-rational-relations.md).
 
 ## Sources
 

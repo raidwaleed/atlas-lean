@@ -11,10 +11,10 @@ of finite type and a letter-to-letter map, such that:
 
 ## Expansion
 
-A good expansion adds pages for the two effective subshifts of dimension two from which $Y$ is built. In each of them the
-columns are arranged by the 2-adic valuation of their distance to a possibly missing centre, the columns of valuation $i$
-carry the symbol number $i$ of a sequence determined by a run, and they are periodic with smallest period $2^i$ if this
-symbol records a visit of $q_0$.
+The two effective subshifts of dimension two from which $Y$ is built have a page, listed below: in each of them the columns
+are arranged by the 2-adic valuation of their distance to a possibly missing centre, and the two centres differ by $\tfrac13$,
+so at most one of them is an integer. The sequences come from the runs of $\mathcal{M}$, on the page listed first. What is left:
+expand the page on lifts of effective subshifts, and compare the construction with the cited one.
 
 ## Depends on
 
@@ -22,6 +22,8 @@ symbol records a visit of $q_0$.
 
 ## Proof depends on
 
+- [Infinite runs as words with decidable prefixes](infinite-runs-as-words-with-decidable-prefixes.md)
+- [An effective planar subshift with columns arranged by 2-adic valuation](columns-arranged-by-two-adic-valuation.md)
 - [Lifts of effective subshifts to one more dimension are sofic](lifts-of-effective-subshifts-are-sofic.md)
 
 ## Sources

@@ -1,17 +1,14 @@
 # Functional determination in a belief network
 
-A structured belief network consists of a finite directed acyclic graph $G=(V,E)$ and a set
-$F \subseteq V$ of nodes designated as deterministic functions of their parents. The parents of
+A structured belief network consists of a finite [directed acyclic graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md) $G=(V,E)$ and a set
+$F \subseteq V$ of nodes designated as deterministic functions of their parents. The
+[parents](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md) of
 $v$ are the nodes $u$ with $u \to v$ in $E$.
 
 For an observed set $Z \subseteq V$, the set $D_Z$ of nodes determined by $Z$ is defined
 recursively: $v \in D_Z$ if and only if $v \in Z$ or both $v \in F$ and every parent of $v$
 belongs to $D_Z$. This includes deterministic nodes without parents, even for $Z=\varnothing$.
-
-## Depends on
-
-- [Acyclic directed graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
-- [Parents of a vertex in a finite digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
+Since $G$ is acyclic, the recursion along the parents is well founded, so it defines $D_Z$.
 
 ## Sources
 

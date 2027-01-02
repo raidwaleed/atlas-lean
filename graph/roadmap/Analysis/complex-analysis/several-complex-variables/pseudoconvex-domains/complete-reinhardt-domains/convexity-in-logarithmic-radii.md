@@ -23,6 +23,10 @@ Neither completeness of $U$ nor convexity of $D$ is assumed.
 
 ## Proof depends on
 
+- [Coordinate rotations and radial mollification](coordinate-rotations-and-radial-mollification.md), for invariance of the regularized functions on the inner domains.
+- [Heine–Borel theorem](../../../../../Topology/metric-spaces/heine-borel.md) and [the image of a compact subset under a map continuous on it](../../../../../Topology/compactness/compact-subsets/image-of-compact-subset.md), applied to $t\mapsto E((1-t)x+ty)$ on $[0,1]$.
+- [A thickening of a compact set stays inside an open set containing it](../../../../../Topology/metric-spaces/compact-set-thickening-in-an-open-set.md), for a single inner domain containing the exponential image of the segment.
+- [Standard Friedrichs mollifier on Euclidean space](../../../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md), for pointwise convergence on the whole space applied to a continuous extension from a closed ball about each point.
 - [Radial mollification gives a smooth plurisubharmonic majorant](../../complex-hessian/smooth-majorants-of-plurisubharmonic-functions/radial-mollification-preserves-the-complex-line-submean-inequality.md): smooth plurisubharmonic regularisations on inner open sets.
 - [A C² plurisubharmonic function has semipositive complex Hessian](../../complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-implies-semipositive-hessian.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
@@ -32,8 +36,7 @@ Neither completeness of $U$ nor convexity of $D$ is assumed.
 
 ## Expansion
 
-- Preservation of coordinate rotation invariance by radial mollification.
-- Pointwise convergence of mollifications of continuous functions on open sets.
+- Localize the whole-space convergence by composing with radial projection onto a closed ball contained in the domain.
 - The complex Hessian formula for the pullback of a smooth function along a holomorphic curve.
 
 ## Sources

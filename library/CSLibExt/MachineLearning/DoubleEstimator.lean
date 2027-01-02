@@ -77,46 +77,18 @@ omit [Fintype K] in
 -- transported from an enumeration of `K`.
 theorem exists_argmax_rule [Finite K] :
     ∃ f : (K → ℝ) → K, (∀ (x : K → ℝ) b, x b ≤ x (f x)) ∧ ∀ a, MeasurableSet {x | f x = a} := by
-  classical
   have := Fintype.ofFinite K
   let _ : LinearOrder K := LinearOrder.lift' (Fintype.equivFin K) (Fintype.equivFin K).injective
-  let S : (K → ℝ) → Finset K := fun x ↦ Finset.univ.filter fun a ↦ ∀ b, x b ≤ x a
-  have hS : ∀ x, (S x).Nonempty := fun x ↦ by
-    obtain ⟨a, -, ha⟩ := Finset.univ.exists_max_image x Finset.univ_nonempty
-    exact ⟨a, Finset.mem_filter.2 ⟨Finset.mem_univ a, fun b ↦ ha b (Finset.mem_univ b)⟩⟩
-  have hmem : ∀ x a, a ∈ S x ↔ ∀ b, x b ≤ x a := fun x a ↦ by simp [S]
-  refine ⟨fun x ↦ (S x).min' (hS x), fun x b ↦ (hmem x _).1 (Finset.min'_mem _ _) b,
-    fun a ↦ ?_⟩
-  have hset : {x | (S x).min' (hS x) = a} =
-      {x | ∀ b, x b ≤ x a} ∩ {x | ∀ b, b < a → x b < x a} := by
-    ext x
-    simp only [Set.mem_ofPred_eq, Set.mem_inter_iff]
-    constructor
-    · rintro rfl
-      refine ⟨(hmem x _).1 (Finset.min'_mem _ _), fun b hb ↦ ?_⟩
-      by_contra hle
-      push Not at hle
-      have hbS : b ∈ S x := (hmem x b).2 fun c ↦
-        ((hmem x _).1 (Finset.min'_mem _ _) c).trans hle
-      exact absurd (Finset.min'_le _ _ hbS) (not_le.2 hb)
-    · rintro ⟨hmax, hlt⟩
-      have haS : a ∈ S x := (hmem x a).2 hmax
-      refine le_antisymm (Finset.min'_le _ _ haS) (le_of_not_gt fun hlt' ↦ ?_)
-      have hc := (hmem x _).1 (Finset.min'_mem (S x) (hS x)) a
-      exact absurd (hlt _ hlt') (not_lt.2 hc)
-  rw [hset]
-  refine MeasurableSet.inter ?_ ?_
-  · have : {x : K → ℝ | ∀ b, x b ≤ x a} = ⋂ b, {x | x b ≤ x a} := by ext; simp
-    rw [this]
-    exact MeasurableSet.iInter fun b ↦ measurableSet_le (measurable_pi_apply b)
-      (measurable_pi_apply a)
-  · have : {x : K → ℝ | ∀ b, b < a → x b < x a} = ⋂ b, {x | b < a → x b < x a} := by
-      ext; simp
-    rw [this]
-    refine MeasurableSet.iInter fun b ↦ ?_
-    by_cases hb : b < a
-    · simpa [hb] using measurableSet_lt (measurable_pi_apply b) (measurable_pi_apply a)
-    · simp [hb]
+  have wf : WellFounded ((· < ·) : K → K → Prop) := wellFounded_lt
+  let S : (K → ℝ) → Set K := fun x ↦ {a | ∀ b, x b ≤ x a}
+  have hS : Measurable S := measurable_set_iff.2 fun a ↦ .forall fun b ↦
+    measurableSet_setOfPred.1 (measurableSet_le (measurable_pi_apply b) (measurable_pi_apply a))
+  have hne : ∀ x, (S x).Nonempty := Finite.exists_max
+  refine ⟨fun x ↦ wf.min (S x) (hne x), fun x ↦ wf.min_mem (S x) (hne x), fun a ↦ ?_⟩
+  -- The rule depends only on `S x`, and every family of subsets of finite `K` is measurable.
+  rw [show {x | wf.min (S x) (hne x) = a} = S ⁻¹' {T | ∃ hT, wf.min T hT = a} from
+    Set.ext fun x ↦ ⟨fun hx ↦ ⟨hne x, hx⟩, fun ⟨_, hx⟩ ↦ hx⟩]
+  exact hS (Set.to_countable _).measurableSet
 
 variable [IsProbabilityMeasure μ]
 
@@ -146,59 +118,35 @@ theorem integral_select_eq_sum {X Y : K → Ω → ℝ} (f : (K → ℝ) → K)
       ⨅ a, ∫ ω, Y a ω ∂μ ≤ ∫ ω, Y (f fun a ↦ X a ω) ω ∂μ ∧
       ∫ ω, Y (f fun a ↦ X a ω) ω ∂μ ≤ ⨆ a, ∫ ω, Y a ω ∂μ := by
   classical
-  set Xv : Ω → K → ℝ := fun ω a ↦ X a ω with hXv
+  set Xv : Ω → K → ℝ := fun ω a ↦ X a ω
   have hXvm : Measurable Xv := measurable_pi_iff.2 hX
   -- The indicator of the event that the rule selects `a`, as a function of the vector.
-  set g : K → (K → ℝ) → ℝ := fun a ↦ {x | f x = a}.indicator fun _ ↦ (1 : ℝ) with hg
-  have hgm : ∀ a, Measurable (g a) := fun a ↦ measurable_const.indicator (hf a)
+  set g : K → (K → ℝ) → ℝ := fun a ↦ {x | f x = a}.indicator 1 with hg
+  have hgm : ∀ a, Measurable (g a) := fun a ↦ measurable_one.indicator (hf a)
   have hS : ∀ a, MeasurableSet {ω | f (Xv ω) = a} := fun a ↦ hXvm (hf a)
   have hdecomp : ∀ ω, Y (f (Xv ω)) ω = ∑ a, g a (Xv ω) * Y a ω := by
-    intro ω
-    simp only [hg, Set.indicator_apply, Set.mem_ofPred_eq, ite_mul, one_mul, zero_mul]
-    rw [Finset.sum_ite_eq Finset.univ (f (Xv ω)) (fun a ↦ Y a ω)]
-    simp
-  have hterm_int : ∀ a, Integrable (fun ω ↦ g a (Xv ω) * Y a ω) μ := by
-    intro a
-    refine ((hY a).indicator (hS a)).congr (ae_of_all _ fun ω ↦ ?_)
-    simp only [hg, Set.indicator_apply, Set.mem_ofPred_eq]
-    split_ifs <;> simp
+    simp [hg, Set.indicator_apply]
+  have hterm_int : ∀ a, Integrable (fun ω ↦ g a (Xv ω) * Y a ω) μ := fun a ↦
+    ((hY a).indicator (hS a)).congr (ae_of_all _ fun ω ↦ by simp [hg, Set.indicator_apply])
   have hterm : ∀ a, ∫ ω, g a (Xv ω) * Y a ω ∂μ =
-      μ.real {ω | f (Xv ω) = a} * ∫ ω, Y a ω ∂μ := by
-    intro a
-    have hind' := hind.comp (hgm a) (measurable_pi_apply a)
-    have h := hind'.integral_mul_eq_mul_integral
+      μ.real {ω | f (Xv ω) = a} * ∫ ω, Y a ω ∂μ := fun a ↦ by
+    rw [← integral_indicator_one (hS a)]
+    exact (hind.comp (hgm a) (measurable_pi_apply a)).integral_mul_eq_mul_integral
       ((hgm a).comp hXvm).aestronglyMeasurable (hY a).aestronglyMeasurable
-    have h1 : ∫ ω, g a (Xv ω) ∂μ = μ.real {ω | f (Xv ω) = a} := by
-      have : (fun ω ↦ g a (Xv ω)) = {ω | f (Xv ω) = a}.indicator 1 := by
-        funext ω
-        simp [hg, Set.indicator_apply]
-      rw [this, integral_indicator_one (hS a)]
-    rw [← h1]
-    exact h
   have hid : ∫ ω, Y (f (Xv ω)) ω ∂μ = ∑ a, μ.real {ω | f (Xv ω) = a} * ∫ ω, Y a ω ∂μ := by
-    rw [integral_congr_ae (ae_of_all _ hdecomp),
-      integral_finsetSum Finset.univ fun a _ ↦ hterm_int a]
-    exact Finset.sum_congr rfl fun a _ ↦ hterm a
+    simp only [hdecomp, integral_finsetSum Finset.univ fun a _ ↦ hterm_int a, hterm]
   -- The selection probabilities are nonnegative and sum to one.
   have hp0 : ∀ a, 0 ≤ μ.real {ω | f (Xv ω) = a} := fun a ↦ measureReal_nonneg
-  have hp1 : ∑ a, μ.real {ω | f (Xv ω) = a} = 1 := by
-    rw [← measureReal_biUnion_finset₀ (fun a _ b _ hab ↦ ?_) fun a _ ↦ (hS a).nullMeasurableSet]
-    · have : (⋃ a ∈ (Finset.univ : Finset K), {ω | f (Xv ω) = a}) = Set.univ := by
-        ext ω; simp
-      rw [this, probReal_univ]
-    · change AEDisjoint μ {ω | f (Xv ω) = a} {ω | f (Xv ω) = b}
-      exact (Set.disjoint_left.2 fun ω (h1 : f (Xv ω) = a) (h2 : f (Xv ω) = b) ↦
-        hab (h1.symm.trans h2)).aedisjoint
-  have hbdd := (Set.finite_range fun a ↦ ∫ ω, Y a ω ∂μ)
-  refine ⟨hid, ?_, ?_⟩
-  · rw [hid]
-    calc ⨅ a, ∫ ω, Y a ω ∂μ = ∑ a, μ.real {ω | f (Xv ω) = a} * ⨅ b, ∫ ω, Y b ω ∂μ := by
+  have hp1 : ∑ a, μ.real {ω | f (Xv ω) = a} = 1 :=
+    (sum_measureReal_preimage_singleton (f := fun ω ↦ f (Xv ω)) Finset.univ fun a _ ↦ hS a).trans
+      (by simp)
+  have hbdd := Set.finite_range fun a ↦ ∫ ω, Y a ω ∂μ
+  refine ⟨hid, ?_, ?_⟩ <;> rw [hid]
+  · calc ⨅ a, ∫ ω, Y a ω ∂μ = ∑ a, μ.real {ω | f (Xv ω) = a} * ⨅ b, ∫ ω, Y b ω ∂μ := by
           rw [← Finset.sum_mul, hp1, one_mul]
       _ ≤ _ := Finset.sum_le_sum fun a _ ↦
           mul_le_mul_of_nonneg_left (ciInf_le hbdd.bddBelow a) (hp0 a)
-  · rw [hid]
-    calc ∑ a, μ.real {ω | f (Xv ω) = a} * ∫ ω, Y a ω ∂μ
-        ≤ ∑ a, μ.real {ω | f (Xv ω) = a} * ⨆ b, ∫ ω, Y b ω ∂μ := Finset.sum_le_sum fun a _ ↦
+  · calc _ ≤ ∑ a, μ.real {ω | f (Xv ω) = a} * ⨆ b, ∫ ω, Y b ω ∂μ := Finset.sum_le_sum fun a _ ↦
           mul_le_mul_of_nonneg_left (le_ciSup hbdd.bddAbove a) (hp0 a)
       _ = ⨆ a, ∫ ω, Y a ω ∂μ := by rw [← Finset.sum_mul, hp1, one_mul]
 

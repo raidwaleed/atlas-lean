@@ -2,6 +2,9 @@
 
 Directed graphs, orientations of undirected graphs, digraph colorings and tournaments.
 
+Mathematics Subject Classification (MSC2020): 05C20.
+
+- [Hamiltonian paths in tournaments and strong connectivity in digraphs: core results](hamiltonian-paths-in-tournaments-core-results.md)
 - [Acyclic orientations](acyclic-orientations/README.md)
 - [Acyclic sets in planar oriented graphs](acyclic-sets-in-planar-oriented-graphs/README.md)
 - [Tournaments and oriented graphs](tournaments/README.md)
@@ -15,6 +18,7 @@ Directed graphs, orientations of undirected graphs, digraph colorings and tourna
 - [Modular orientations](modular-orientations/README.md)
 - [Road coloring theorem](road-coloring-theorem/README.md)
 - [Robbins' theorem](robbins-theorem/README.md)
+- [Richardson's theorem on kernels of finite digraphs](richardson-kernels.md)
 - [Walks and edge volumes in arc networks](walks-and-edge-volumes-in-arc-networks/README.md)
 - [Functional graphs](functional-graphs/README.md)
 - [Binary tree partitions](binary-tree-partitions/README.md)

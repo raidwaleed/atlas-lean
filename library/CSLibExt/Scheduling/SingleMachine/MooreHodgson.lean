@@ -108,21 +108,14 @@ private theorem _mh_dueDate_le_of_mem_take {J R : Type*}
     (hτ : τ.Pairwise fun i j => d i ≤ d j) {j k : J}
     (hj : j ∈ τ) (hk : k ∈ τ.take (τ.idxOf j + 1)) :
     d k ≤ d j := by
-  by_cases hkj : k = j
-  · exact hkj ▸ le_rfl
-  have hkτ : k ∈ τ := List.mem_of_mem_take hk
-  have hlt : τ.idxOf k < τ.idxOf j := by
-    have hle := (List.mem_take_iff_idxOf_lt hkτ).1 hk
-    have hne : τ.idxOf k ≠ τ.idxOf j :=
-      fun h => hkj ((List.idxOf_inj hkτ).1 h)
-    omega
-  have hk' : k ∈ τ.take (τ.idxOf j) :=
-    (List.mem_take_iff_idxOf_lt hkτ).2 hlt
-  have hj' : j ∈ τ.drop (τ.idxOf j) := by
-    rw [List.drop_eq_getElem_cons (List.idxOf_lt_length_of_mem hj)]
-    rw [List.getElem_idxOf]
+  have hlt := List.idxOf_lt_length_of_mem hj
+  rw [List.take_succ_eq_append_getElem hlt, List.getElem_idxOf, List.mem_append,
+    List.mem_singleton] at hk
+  obtain hk | rfl := hk
+  · refine hτ.rel_of_mem_take_of_mem_drop hk ?_
+    rw [List.drop_eq_getElem_cons hlt, List.getElem_idxOf]
     exact List.mem_cons_self
-  exact hτ.rel_of_mem_take_of_mem_drop hk' hj'
+  · exact le_rfl
 
 private theorem _mh_completionTime_eq_sum_toFinset {J R : Type*}
     [DecidableEq J] [AddCommMonoid R] (p : J → R) {σ : List J}
@@ -151,29 +144,39 @@ private theorem _mh_exists_subset_erase_longest {J R : Type*} [DecidableEq J]
       exact add_le_add_left (hmax z hzT) _
   · exact ⟨U, Finset.subset_erase.2 ⟨hUT, hmU⟩, rfl, le_rfl⟩
 
+/-- For times in an additive commutative monoid with a linear order, the due-date condition on a
+finite set `S` of jobs: for every `k ∈ S`, the total processing time of the jobs of `S` due no later
+than `k` is at most `d k`. -/
+private def DueCond {J R : Type*} [AddCommMonoid R] [LinearOrder R] (p d : J → R)
+    (S : Finset J) : Prop :=
+  ∀ k ∈ S, ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k
+
 /-- Let times take values in a linearly ordered additive commutative monoid. If the nonempty
 finite set `S` satisfies `∑_{i ∈ S, d i ≤ d k} p i ≤ d k` for every `k ∈ S`, and every job of `S`
 has due date at most `t`, then the total processing time of `S` is at most `t`. -/
 private theorem _mh_sum_le_of_D {J R : Type*} [AddCommMonoid R] [LinearOrder R]
-    (p d : J → R) {S : Finset J} {t : R} (hS : S.Nonempty) (hmax : ∀ i ∈ S, d i ≤ t)
-    (hD : ∀ k ∈ S, ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
-    ∑ i ∈ S, p i ≤ t := by
+    {p d : J → R} {S : Finset J} {t : R} (hS : S.Nonempty) (hmax : ∀ i ∈ S, d i ≤ t)
+    (hD : DueCond p d S) : ∑ i ∈ S, p i ≤ t := by
   obtain ⟨k, hkS, hkmax⟩ := S.exists_max_image d hS
   have h := hD k hkS
   rw [Finset.filter_true_of_mem hkmax] at h
   exact h.trans (hmax k hkS)
 
+/-- Let times take values in a linearly ordered additive commutative group whose order is
+compatible with addition. For nonnegative processing times, if a finite set `S` satisfies the
+due-date condition, so does every subset `T` of `S`. -/
+private theorem DueCond.subset {J R : Type*} [AddCommGroup R] [LinearOrder R]
+    [IsOrderedAddMonoid R] {p d : J → R} (hp : ∀ j, 0 ≤ p j) {S T : Finset J} (hTS : T ⊆ S)
+    (hD : DueCond p d S) : DueCond p d T := fun k hk =>
+  (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset_filter _ hTS)
+    fun i _ _ => hp i).trans (hD k (hTS hk))
+
 private theorem _mh_step_D {J R : Type*} [DecidableEq J]
     [Fintype J] [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R]
     (p d : J → R) (hp : ∀ j, 0 ≤ p j) (S : Finset J) (j : J)
-    (hjS : j ∉ S) (hmax : ∀ i ∈ S, d i ≤ d j)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
-    mooreHodgsonStep p d S j ⊆ insert j S ∧
-    ∀ k ∈ mooreHodgsonStep p d S j,
-      ∑ i ∈ (mooreHodgsonStep p d S j).filter
-        (fun i => d i ≤ d k), p i ≤ d k := by
+    (hjS : j ∉ S) (hmax : ∀ i ∈ S, d i ≤ d j) (hD : DueCond p d S) :
+    mooreHodgsonStep p d S j ⊆ insert j S ∧ DueCond p d (mooreHodgsonStep p d S j) := by
   have hsub : mooreHodgsonStep p d S j ⊆ insert j S := by
     unfold mooreHodgsonStep
     split_ifs
@@ -195,7 +198,7 @@ private theorem _mh_step_D {J R : Type*} [DecidableEq J]
     have hS : S.Nonempty := (Finset.mem_insert.1 hkT).elim
       (fun hkj => ⟨m, (Finset.mem_insert.1 hm).resolve_left fun hmj => hkm (hkj.trans hmj.symm)⟩)
       fun hkS => ⟨k, hkS⟩
-    refine le_trans ?_ (_mh_sum_le_of_D p d hS hmax hD)
+    refine le_trans ?_ (_mh_sum_le_of_D hS hmax hD)
     rw [← add_le_add_iff_left (p m), Finset.add_sum_erase _ p hm, Finset.sum_insert hjS]
     exact add_le_add_left (hmmax j (Finset.mem_insert_self j S)) _
   · -- As `k` is due before `j`, every job of the step result due no later than `k` is in `S`.
@@ -205,40 +208,6 @@ private theorem _mh_step_D {J R : Type*} [DecidableEq J]
       (hD k (hmem k hk le_rfl))
     obtain ⟨hi, hik⟩ := Finset.mem_filter.1 hi
     exact Finset.mem_filter.2 ⟨hmem i hi hik, hik⟩
-
-/-- Let the job type be finite with decidable equality, and let times take values in a linearly
-ordered additive commutative group whose order is compatible with addition. For nonnegative
-processing times, let `S ⊆ done.toFinset` satisfy `∑_{i ∈ S, d i ≤ d k} p i ≤ d k` for every
-`k ∈ S`. Let `j ∉ done` have due date at least `d x` for every `x ∈ done.toFinset`. Then
-`j ∉ S`, the step result satisfies `mooreHodgsonStep p d S j ⊆ (done ++ [j]).toFinset`, and it
-satisfies the same inequality for each of its jobs `k`. -/
-private theorem _mh_step_D_append {J R : Type*} [DecidableEq J]
-    [Fintype J] [AddCommGroup R] [LinearOrder R]
-    [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) (done : List J) (S : Finset J)
-    (j : J) (hjdone : j ∉ done)
-    (hle : ∀ x ∈ done.toFinset, d x ≤ d j)
-    (hSsub : S ⊆ done.toFinset)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
-    j ∉ S ∧ mooreHodgsonStep p d S j ⊆ (done ++ [j]).toFinset ∧
-    ∀ k ∈ mooreHodgsonStep p d S j,
-      ∑ i ∈ (mooreHodgsonStep p d S j).filter
-        (fun i => d i ≤ d k), p i ≤ d k := by
-  have hjS : j ∉ S := by
-    intro hmem
-    have hmem2 : j ∈ done.toFinset := hSsub hmem
-    have hmem3 : j ∈ done := List.mem_toFinset.mp hmem2
-    exact hjdone hmem3
-  have hmax : ∀ i ∈ S, d i ≤ d j := by
-    intro i hi
-    exact hle i (hSsub hi)
-  obtain ⟨hsub1, hD1⟩ :=
-    _mh_step_D p d hp S j hjS hmax hD
-  have hdone : done.toFinset ⊆ (done ++ [j]).toFinset := by simp
-  have hinsert : insert j S ⊆ (done ++ [j]).toFinset :=
-    Finset.insert_subset (by simp) (hSsub.trans hdone)
-  exact ⟨hjS, hsub1.trans hinsert, hD1⟩
 
 private theorem _mh_eddOrder_next {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R] {d : J → R} {done rest : List J} {j : J}
@@ -250,230 +219,85 @@ private theorem _mh_eddOrder_next {J R : Type*} [DecidableEq J] [Fintype J]
   exact ⟨fun hj => hnod.2.2 j hj j List.mem_cons_self rfl,
     fun x hx => hpair.2.2 x (List.mem_toFinset.mp hx) j List.mem_cons_self, by simp [heq]⟩
 
-private theorem _mh_fold_D {J R : Type*} [DecidableEq J]
-    [Fintype J] [AddCommGroup R] [LinearOrder R]
-    [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) (done rem : List J) (S : Finset J)
-    (heq : eddOrder d = done ++ rem)
-    (hSsub : S ⊆ done.toFinset)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
-    (rem.foldl (mooreHodgsonStep p d) S) ⊆
-      (eddOrder d).toFinset ∧
-    ∀ k ∈ rem.foldl (mooreHodgsonStep p d) S,
-      ∑ i ∈ (rem.foldl (mooreHodgsonStep p d) S).filter
-        (fun i => d i ≤ d k), p i ≤ d k := by
-  induction rem generalizing done S with
-  | nil =>
-    simp only [List.foldl_nil]
-    rw [List.append_nil] at heq
-    have hEq : done.toFinset = (eddOrder d).toFinset := by
-      rw [←heq]
-    constructor
-    · rw [hEq] at hSsub
-      exact hSsub
-    · exact hD
-  | cons j rest ih =>
-    simp only [List.foldl_cons]
-    obtain ⟨hjdone, hle, hdone1⟩ := _mh_eddOrder_next heq
-    obtain ⟨-, hsub2, hD1⟩ :=
-      _mh_step_D_append p d hp done S j hjdone hle hSsub hD
-    exact ih (done ++ [j]) _ hdone1 hsub2 hD1
-
 private theorem _mh_D_implies_Feasible {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) (S : Finset J)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
-    FeasibleSet p d S := by
-  set L := eddOrder d with hLdef
-  set σ := L.filter (fun j => decide (j ∈ S)) with hσdef
-  have hspec := eddOrder_spec d
-  have hnodL : L.Nodup := hspec.1.1
-  have hmemL : ∀ j, j ∈ L := hspec.1.2
-  have hpairL : L.Pairwise fun i j => d i ≤ d j := hspec.2
-  have hnodσ : σ.Nodup := List.Nodup.filter _ hnodL
-  have hmem_iff : ∀ j, j ∈ σ ↔ j ∈ S := by
-    intro j
-    simp only [hσdef, List.mem_filter, decide_eq_true_eq]
-    constructor
-    · intro h
-      exact h.2
-    · intro hS
-      exact ⟨hmemL j, hS⟩
-  have hpairσ : σ.Pairwise fun i j => d i ≤ d j :=
-    List.Pairwise.filter _ hpairL
-  refine ⟨σ, hnodσ, hmem_iff, ?_⟩
-  intro j hjS
-  have hjσ : j ∈ σ := (hmem_iff j).mpr hjS
-  have hC := _mh_completionTime_eq_sum_toFinset p hnodσ j
-  rw [hC]
-  have hsub :
-      (σ.take (σ.idxOf j + 1)).toFinset ⊆
-        S.filter (fun i => d i ≤ d j) := by
-    intro x hx
-    have hxTake : x ∈ σ.take (σ.idxOf j + 1) :=
-      List.mem_toFinset.mp hx
-    have hxσ : x ∈ σ := List.mem_of_mem_take hxTake
-    have hxS : x ∈ S := (hmem_iff x).mp hxσ
-    have hle : d x ≤ d j :=
-      _mh_dueDate_le_of_mem_take hpairσ hjσ hxTake
-    exact Finset.mem_filter.mpr ⟨hxS, hle⟩
-  have hle :
-      ∑ i ∈ (σ.take (σ.idxOf j + 1)).toFinset, p i ≤
-        ∑ i ∈ S.filter (fun i => d i ≤ d j), p i :=
-    Finset.sum_le_sum_of_subset_of_nonneg hsub
-      fun i _ _ => hp i
-  exact le_trans hle (hD j hjS)
+    (hp : ∀ j, 0 ≤ p j) (S : Finset J) (hD : DueCond p d S) : FeasibleSet p d S := by
+  obtain ⟨⟨hnod, hmem⟩, hpair⟩ := eddOrder_spec d
+  have hσ (j : J) : j ∈ (eddOrder d).filter (· ∈ S) ↔ j ∈ S := by simp [hmem j]
+  refine ⟨_, hnod.filter _, hσ, fun j hjS => ?_⟩
+  rw [_mh_completionTime_eq_sum_toFinset p (hnod.filter _) j]
+  refine (Finset.sum_le_sum_of_subset_of_nonneg (fun x hx => ?_) fun i _ _ => hp i).trans
+    (hD j hjS)
+  have hx := List.mem_toFinset.mp hx
+  exact Finset.mem_filter.mpr ⟨(hσ x).mp (List.mem_of_mem_take hx),
+    _mh_dueDate_le_of_mem_take (hpair.filter _) ((hσ j).mpr hjS) hx⟩
 
 /-- Let job equality be decidable, and let times take values in a linearly ordered additive
-commutative group whose order is compatible with addition. For nonnegative processing times,
-if every job of a nonempty finite set `D` occurs in a duplicate-free list `σ`, then some job
-`l ∈ D` has completion time in `σ` at least the total processing time of `D` (take `l` to be
-the job of `D` that occurs last in `σ`). -/
-private theorem _mh_sum_le_completionTime {J R : Type*}
+commutative group whose order is compatible with addition. For nonnegative processing times, if
+every job of a finite set `S` occurs in a duplicate-free list `σ` and completes in `σ` no later than
+its due date, then `S` satisfies the due-date condition. -/
+private theorem _mh_D_of_onTime {J R : Type*}
     [DecidableEq J] [AddCommGroup R] [LinearOrder R]
-    [IsOrderedAddMonoid R] (p : J → R) (hp : ∀ j, 0 ≤ p j)
-    {σ : List J} (hσ : σ.Nodup) {D : Finset J} (hD : D.Nonempty)
-    (hmem : ∀ x ∈ D, x ∈ σ) :
-    ∃ l ∈ D, ∑ i ∈ D, p i ≤ completionTime p σ l := by
-  obtain ⟨l, hlD, hlmax⟩ := D.exists_max_image σ.idxOf hD
-  have hsub :
-      D ⊆ (σ.take (σ.idxOf l + 1)).toFinset := by
-    intro x hxD
-    have hle_idx : σ.idxOf x ≤ σ.idxOf l := hlmax x hxD
-    have hlt : σ.idxOf x < σ.idxOf l + 1 :=
-      Nat.lt_succ_of_le hle_idx
-    have hmem_take : x ∈ σ.take (σ.idxOf l + 1) :=
-      (List.mem_take_iff_idxOf_lt (hmem x hxD)).mpr hlt
-    exact List.mem_toFinset.mpr hmem_take
-  refine ⟨l, hlD, ?_⟩
+    [IsOrderedAddMonoid R] {p d : J → R} (hp : ∀ j, 0 ≤ p j) {S : Finset J} {σ : List J}
+    (hσ : σ.Nodup) (hmem : ∀ x ∈ S, x ∈ σ) (hS : ∀ j ∈ S, completionTime p σ j ≤ d j) :
+    DueCond p d S := by
+  intro k hkS
+  -- Take the last job of `σ` among those due by `d k`.
+  obtain ⟨l, hl, hmax⟩ := (S.filter fun i => d i ≤ d k).exists_max_image σ.idxOf
+    ⟨k, Finset.mem_filter.mpr ⟨hkS, le_rfl⟩⟩
+  obtain ⟨hlS, hlk⟩ := Finset.mem_filter.mp hl
+  refine le_trans ?_ ((hS l hlS).trans hlk)
   rw [_mh_completionTime_eq_sum_toFinset p hσ l]
-  exact Finset.sum_le_sum_of_subset_of_nonneg hsub
-    fun i _ _ => hp i
+  exact Finset.sum_le_sum_of_subset_of_nonneg (fun x hx => List.mem_toFinset.mpr
+    ((List.mem_take_iff_idxOf_lt (hmem x (Finset.mem_filter.mp hx).1)).mpr
+      (Nat.lt_succ_of_le (hmax x hx)))) fun i _ _ => hp i
 
 private theorem _mh_Feasible_implies_D {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) (S : Finset J)
-    (hS : FeasibleSet p d S) :
-    ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k := by
-  obtain ⟨σ, hnod, hmem, hwit⟩ := hS
-  intro k hkS
-  set D := S.filter (fun i => d i ≤ d k) with hDdef
-  have hkD : k ∈ D := Finset.mem_filter.mpr ⟨hkS, le_rfl⟩
-  have hDσ : ∀ x ∈ D, x ∈ σ :=
-    fun x hxD => (hmem x).mpr (Finset.mem_filter.mp hxD).1
-  obtain ⟨l, hlD, hle1⟩ :=
-    _mh_sum_le_completionTime p hp hnod ⟨k, hkD⟩ hDσ
-  have hlS : l ∈ S := (Finset.mem_filter.mp hlD).1
-  have hle_dl : d l ≤ d k := (Finset.mem_filter.mp hlD).2
-  have hwit_l : completionTime p σ l ≤ d l := hwit l hlS
-  calc ∑ i ∈ D, p i
-      ≤ completionTime p σ l := hle1
-    _ ≤ d l := hwit_l
-    _ ≤ d k := hle_dl
+    (hp : ∀ j, 0 ≤ p j) (S : Finset J) (hS : FeasibleSet p d S) : DueCond p d S :=
+  let ⟨_, hnod, hmem, hwit⟩ := hS
+  _mh_D_of_onTime hp hnod (fun x hx => (hmem x).mpr hx) hwit
 
-/-- For nonnegative processing times (finite job type, times in a linearly ordered additive
-commutative group), the Moore–Hodgson greedy set is feasible: some ordering of exactly that
-set meets every due date. -/
-theorem mooreHodgson_feasible {J R : Type*} [DecidableEq J] [Fintype J]
-    [AddCommGroup R] [LinearOrder R]
-    [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) :
-    FeasibleSet p d (mooreHodgson p d) := by
-  have hfold := _mh_fold_D p d hp [] (eddOrder d) ∅ rfl
-    (fun x hx => False.elim (Finset.notMem_empty x hx))
-    (fun k hk => False.elim (Finset.notMem_empty k hk))
-  exact _mh_D_implies_Feasible p d hp _ hfold.2
-
-private theorem _mh_D_subset {J R : Type*} [DecidableEq J]
-    [Fintype J] [AddCommGroup R] [LinearOrder R]
-    [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) {S T : Finset J} (hTS : T ⊆ S)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k) :
-    ∀ k ∈ T,
-      ∑ i ∈ T.filter (fun i => d i ≤ d k), p i ≤ d k := by
-  intro k hkT
-  have hkS : k ∈ S := hTS hkT
-  have hsub : T.filter (fun i => d i ≤ d k) ⊆
-      S.filter (fun i => d i ≤ d k) := by
-    intro x hx
-    rw [Finset.mem_filter] at hx ⊢
-    exact ⟨hTS hx.1, hx.2⟩
-  have hle : ∑ i ∈ T.filter (fun i => d i ≤ d k), p i ≤
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i :=
-    Finset.sum_le_sum_of_subset_of_nonneg hsub
-      fun i _ _ => hp i
-  exact le_trans hle (hD k hkS)
-
-private theorem _mh_Feasible_subset {J R : Type*}
-    [DecidableEq J] [Fintype J] [AddCommGroup R]
-    [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R)
-    (hp : ∀ j, 0 ≤ p j) {S T : Finset J} (hTS : T ⊆ S)
-    (hS : FeasibleSet p d S) : FeasibleSet p d T := by
-  have hD := _mh_Feasible_implies_D p d hp S hS
-  have hDT := _mh_D_subset p d hp hTS hD
-  exact _mh_D_implies_Feasible p d hp T hDT
-
-private theorem _mh_feasible_erase_last {J R : Type*} [DecidableEq J] [Fintype J]
-    [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R] {p d : J → R}
-    (hp : ∀ j, 0 ≤ p j) {done : List J} {F : Finset J} {j : J}
-    (hF : FeasibleSet p d F) (hFsub : F ⊆ (done ++ [j]).toFinset) (hjF : j ∈ F) :
-    FeasibleSet p d (F.erase j) ∧ F.erase j ⊆ done.toFinset ∧
-    F.card = (F.erase j).card + 1 ∧ (∑ i ∈ F, p i) = p j + ∑ i ∈ F.erase j, p i := by
-  refine ⟨_mh_Feasible_subset p d hp (Finset.erase_subset j F) hF, ?_,
-    (Finset.card_erase_add_one hjF).symm, (Finset.add_sum_erase F p hjF).symm⟩
-  apply Finset.subset_insert_iff.mp
-  simpa using hFsub
+/-- The invariant of the greedy scan, for a finite job type with decidable equality and times in an
+additive commutative group with a linear order: the kept set `S` consists of jobs of the scanned
+list `done`, it satisfies the due-date condition, and for every feasible set `F` of jobs of `done`
+it has a subset with as many jobs as `F` and total processing time at most that of `F`. -/
+private def ScanInv {J R : Type*} [DecidableEq J] [Fintype J] [AddCommGroup R] [LinearOrder R]
+    (p d : J → R) (done : List J) (S : Finset J) : Prop :=
+  S ⊆ done.toFinset ∧ DueCond p d S ∧ ∀ F : Finset J, FeasibleSet p d F → F ⊆ done.toFinset →
+    ∃ S' ⊆ S, S'.card = F.card ∧ ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i
 
 private theorem _mh_step_opt {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
     [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R)
     (hp : ∀ j, 0 ≤ p j) (done : List J) (S : Finset J)
-    (j : J) (hjdone : j ∉ done)
-    (hle : ∀ x ∈ done.toFinset, d x ≤ d j)
-    (hSsub : S ⊆ done.toFinset)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k)
-    (hopt : ∀ F : Finset J, FeasibleSet p d F →
-      F ⊆ done.toFinset →
-      F.card ≤ S.card ∧
-        ∃ S', S' ⊆ S ∧ S'.card = F.card ∧
-          ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i) :
-    mooreHodgsonStep p d S j ⊆ (done ++ [j]).toFinset ∧
-    (∀ k ∈ mooreHodgsonStep p d S j,
-      ∑ i ∈ (mooreHodgsonStep p d S j).filter
-        (fun i => d i ≤ d k), p i ≤ d k) ∧
-    ∀ F : Finset J, FeasibleSet p d F →
-      F ⊆ (done ++ [j]).toFinset →
-      F.card ≤ (mooreHodgsonStep p d S j).card ∧
-        ∃ S', S' ⊆ mooreHodgsonStep p d S j ∧ S'.card = F.card ∧
-          ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i := by
-  obtain ⟨hjS, hS1sub, hD1⟩ :=
-    _mh_step_D_append p d hp done S j hjdone hle hSsub hD
-  refine ⟨hS1sub, hD1, fun F hF hFsub => ?_⟩
-  have hFins : F ⊆ insert j done.toFinset := by simpa using hFsub
+    (j : J) (hjdone : j ∉ done) (hle : ∀ x ∈ done.toFinset, d x ≤ d j)
+    (hS : ScanInv p d done S) : ScanInv p d (done ++ [j]) (mooreHodgsonStep p d S j) := by
+  obtain ⟨hSsub, hD, hopt⟩ := hS
+  have hdone : (done ++ [j]).toFinset = insert j done.toFinset := by ext; simp
+  have hjS : j ∉ S := fun h => hjdone (List.mem_toFinset.mp (hSsub h))
+  obtain ⟨hsub, hD1⟩ := _mh_step_D p d hp S j hjS (fun i hi => hle i (hSsub hi)) hD
+  rw [ScanInv, hdone]
+  refine ⟨hsub.trans (Finset.insert_subset_insert j hSsub), hD1, fun F hF hFins => ?_⟩
   -- Before any job is dropped, `insert j S` has a subset at least as good as `F`.
   obtain ⟨U, hUsub, hUcard, hUsum⟩ : ∃ U ⊆ insert j S, U.card = F.card ∧
       ∑ i ∈ U, p i ≤ ∑ i ∈ F, p i := by
     by_cases hjF : j ∈ F
-    · obtain ⟨hF0feas, hF0sub, hFcard, hsumF⟩ := _mh_feasible_erase_last hp hF hFsub hjF
-      obtain ⟨-, S', hsub', hcard', hleS'⟩ := hopt _ hF0feas hF0sub
+    · have hF' : FeasibleSet p d (F.erase j) := _mh_D_implies_Feasible p d hp _
+        ((_mh_Feasible_implies_D p d hp F hF).subset hp (Finset.erase_subset j F))
+      obtain ⟨S', hsub', hcard', hleS'⟩ := hopt _ hF' (Finset.subset_insert_iff.mp hFins)
       have hjS' : j ∉ S' := fun h => hjS (hsub' h)
       refine ⟨insert j S', Finset.insert_subset_insert j hsub', ?_, ?_⟩
-      · rw [Finset.card_insert_of_notMem hjS', hcard', hFcard]
-      · rw [Finset.sum_insert hjS', hsumF]
+      · rw [Finset.card_insert_of_notMem hjS', hcard', Finset.card_erase_add_one hjF]
+      · rw [Finset.sum_insert hjS', ← Finset.add_sum_erase F p hjF]
         exact add_le_add_right hleS' (p j)
-    · obtain ⟨-, S', hsub', hcard', hleS'⟩ :=
-        hopt F hF ((Finset.subset_insert_iff_of_notMem hjF).1 hFins)
-      exact ⟨S', hsub'.trans (Finset.subset_insert j S), hcard', hleS'⟩
-  rw [← hUcard]
+    · obtain ⟨S', hsub', h⟩ := hopt F hF ((Finset.subset_insert_iff_of_notMem hjF).1 hFins)
+      exact ⟨S', hsub'.trans (Finset.subset_insert j S), h⟩
   unfold mooreHodgsonStep
   split_ifs with h
-  · exact ⟨Finset.card_le_card hUsub, U, hUsub, rfl, hUsum⟩
+  · exact ⟨U, hUsub, hUcard, hUsum⟩
   · have hmmax := (Classical.choose_spec
       ((insert j S).exists_max_image p ⟨j, Finset.mem_insert_self j S⟩)).2
     -- If `U` were all of `insert j S`, its total would be at most that of `F`, hence at most `d j`.
@@ -486,100 +310,57 @@ private theorem _mh_step_opt {J R : Type*}
       have hFmax : ∀ x ∈ F, d x ≤ d j := fun x hx =>
         (Finset.mem_insert.1 (hFins hx)).elim (fun hxj => hxj ▸ le_rfl) (hle x)
       rw [hU] at hUsum
-      exact h (hUsum.trans
-        (_mh_sum_le_of_D p d hFne hFmax (_mh_Feasible_implies_D p d hp F hF)))
+      exact h (hUsum.trans (_mh_sum_le_of_D hFne hFmax (_mh_Feasible_implies_D p d hp F hF)))
     obtain ⟨U', hU'sub, hU'card, hU'sum⟩ :=
       _mh_exists_subset_erase_longest p hmmax hUsub hlt
-    exact ⟨hU'card ▸ Finset.card_le_card hU'sub, U', hU'sub, hU'card, hU'sum.trans hUsum⟩
+    exact ⟨U', hU'sub, hU'card.trans hUcard, hU'sum.trans hUsum⟩
 
 private theorem _mh_fold_opt {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
     [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R)
     (hp : ∀ j, 0 ≤ p j) (done rem : List J) (S : Finset J)
-    (heq : eddOrder d = done ++ rem)
-    (hSsub : S ⊆ done.toFinset)
-    (hD : ∀ k ∈ S,
-      ∑ i ∈ S.filter (fun i => d i ≤ d k), p i ≤ d k)
-    (hopt : ∀ F : Finset J, FeasibleSet p d F →
-      F ⊆ done.toFinset →
-      F.card ≤ S.card ∧
-        ∃ S', S' ⊆ S ∧ S'.card = F.card ∧
-          ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i) :
-    (rem.foldl (mooreHodgsonStep p d) S) ⊆
-      (eddOrder d).toFinset ∧
-    (∀ k ∈ rem.foldl (mooreHodgsonStep p d) S,
-      ∑ i ∈ (rem.foldl (mooreHodgsonStep p d) S).filter
-        (fun i => d i ≤ d k), p i ≤ d k) ∧
-    ∀ F : Finset J, FeasibleSet p d F →
-      F ⊆ (eddOrder d).toFinset →
-      F.card ≤ (rem.foldl (mooreHodgsonStep p d) S).card ∧
-        ∃ S', S' ⊆ rem.foldl (mooreHodgsonStep p d) S ∧ S'.card = F.card ∧
-          ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i := by
+    (heq : eddOrder d = done ++ rem) (hS : ScanInv p d done S) :
+    ScanInv p d (eddOrder d) (rem.foldl (mooreHodgsonStep p d) S) := by
   induction rem generalizing done S with
-  | nil =>
-    simp only [List.foldl_nil]
-    rw [List.append_nil] at heq
-    have hEq : done.toFinset = (eddOrder d).toFinset := by
-      rw [←heq]
-    refine ⟨?_, hD, ?_⟩
-    · rw [hEq] at hSsub
-      exact hSsub
-    · intro F hF hFsub
-      rw [←hEq] at hFsub
-      exact hopt F hF hFsub
+  | nil => rwa [heq, List.append_nil]
   | cons j rest ih =>
-    simp only [List.foldl_cons]
     obtain ⟨hjdone, hle, hdone1⟩ := _mh_eddOrder_next heq
-    obtain ⟨hS1sub, hD1, hopt1⟩ :=
-      _mh_step_opt p d hp done S j hjdone hle hSsub hD hopt
-    exact ih (done ++ [j]) _ hdone1 hS1sub hD1 hopt1
+    exact ih (done ++ [j]) _ hdone1 (_mh_step_opt p d hp done S j hjdone hle hS)
+
+/-- Let the job type be finite with decidable equality, and let times take values in a linearly
+ordered additive commutative group whose order is compatible with addition. For nonnegative
+processing times, the Moore–Hodgson greedy set satisfies the scan invariant for the whole
+earliest-due-date order. -/
+private theorem _mh_mooreHodgson {J R : Type*} [DecidableEq J] [Fintype J] [AddCommGroup R]
+    [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) :
+    ScanInv p d (eddOrder d) (mooreHodgson p d) :=
+  _mh_fold_opt p d hp [] (eddOrder d) ∅ rfl (by simp +contextual [ScanInv, DueCond])
+
+/-- For nonnegative processing times (finite job type, times in a linearly ordered additive
+commutative group), the Moore–Hodgson greedy set is feasible: some ordering of exactly that
+set meets every due date. -/
+theorem mooreHodgson_feasible {J R : Type*} [DecidableEq J] [Fintype J]
+    [AddCommGroup R] [LinearOrder R]
+    [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) :
+    FeasibleSet p d (mooreHodgson p d) :=
+  _mh_D_implies_Feasible p d hp _ (_mh_mooreHodgson p d hp).2.1
 
 private theorem _mh_onTimeSet_feasible {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
     [LinearOrder R] [IsOrderedAddMonoid R] (p d : J → R)
     (hp : ∀ j, 0 ≤ p j) (τ : List J) (hτ : IsSchedule τ) :
-    FeasibleSet p d (onTimeSet p d τ) := by
-  apply _mh_D_implies_Feasible p d hp
-  intro k hk
-  set Dk := (onTimeSet p d τ).filter
-    (fun i => d i ≤ d k) with hDkdef
-  have hkDk : k ∈ Dk := Finset.mem_filter.mpr ⟨hk, le_rfl⟩
-  obtain ⟨l, hlDk, hle1⟩ :=
-    _mh_sum_le_completionTime p hp hτ.1 ⟨k, hkDk⟩ fun x _ => hτ.2 x
-  have hlOn : l ∈ onTimeSet p d τ :=
-    (Finset.mem_filter.mp hlDk).1
-  have hle_dl : d l ≤ d k := (Finset.mem_filter.mp hlDk).2
-  have hwit_l : completionTime p τ l ≤ d l := by
-    simp only [onTimeSet, Finset.mem_filter,
-      Finset.mem_univ, true_and] at hlOn
-    exact hlOn
-  calc ∑ i ∈ Dk, p i
-      ≤ completionTime p τ l := hle1
-    _ ≤ d l := hwit_l
-    _ ≤ d k := hle_dl
+    FeasibleSet p d (onTimeSet p d τ) :=
+  _mh_D_implies_Feasible p d hp _ (_mh_D_of_onTime hp hτ.1 (fun x _ => hτ.2 x) fun _ hj =>
+    (Finset.mem_filter.mp hj).2)
 
 private theorem _mh_card_tardy_add_ontime {J R : Type*}
     [DecidableEq J] [Fintype J] [AddCommGroup R]
     [LinearOrder R] (p d : J → R) (σ : List J) :
     numTardy p d σ + (onTimeSet p d σ).card =
       Fintype.card J := by
-  have hEq : Finset.univ.filter
-      (fun j => d j < completionTime p σ j) =
-      Finset.univ.filter
-        (fun j => ¬ completionTime p σ j ≤ d j) := by
-    apply Finset.ext
-    intro j
-    simp only [Finset.mem_filter, not_le]
-  have hAdd := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset J))
-    (p := fun j => completionTime p σ j ≤ d j)
-  unfold numTardy onTimeSet
-  rw [hEq]
-  have huniv : (Finset.univ : Finset J).card =
-      Fintype.card J := rfl
-  rw [huniv] at hAdd
+  simp only [numTardy, onTimeSet, ← not_le]
   rw [add_comm]
-  exact hAdd
+  exact Finset.card_filter_add_card_filter_not _
 
 /-- For nonnegative processing times (finite job type, times in a linearly
     ordered additive commutative group), no feasible set has more jobs than
@@ -589,32 +370,9 @@ theorem mooreHodgson_maximal {J R : Type*} [DecidableEq J] [Fintype J]
     [AddCommGroup R] [LinearOrder R]
     [IsOrderedAddMonoid R] (p d : J → R) (hp : ∀ j, 0 ≤ p j) (S : Finset J)
     (hS : FeasibleSet p d S) : S.card ≤ (mooreHodgson p d).card := by
-  have hopt0 : ∀ F : Finset J, FeasibleSet p d F →
-      F ⊆ ([] : List J).toFinset →
-      F.card ≤ (∅ : Finset J).card ∧
-        ∃ S', S' ⊆ (∅ : Finset J) ∧ S'.card = F.card ∧
-          ∑ i ∈ S', p i ≤ ∑ i ∈ F, p i := by
-    intro F hF hFsub
-    have hnil : ([] : List J).toFinset = ∅ := by simp
-    rw [hnil] at hFsub
-    have hle : F.card ≤ (∅ : Finset J).card :=
-      Finset.card_le_card hFsub
-    have hle0 : F.card ≤ 0 := by simpa using hle
-    have hF0 : F.card = 0 := by omega
-    have hFeq : F = ∅ := Finset.card_eq_zero.mp hF0
-    subst hFeq
-    exact ⟨hle, ∅, Finset.empty_subset ∅, rfl, le_rfl⟩
-  have hfold := _mh_fold_opt p d hp [] (eddOrder d) ∅ rfl
-    (fun x hx => False.elim (Finset.notMem_empty x hx))
-    (fun k hk => False.elim (Finset.notMem_empty k hk))
-    hopt0
-  obtain ⟨_, _, hoptF⟩ := hfold
-  have hSsub : S ⊆ (eddOrder d).toFinset := by
-    intro x hx
-    rw [List.mem_toFinset]
-    exact (eddOrder_spec d).1.2 x
-  obtain ⟨hle, _⟩ := hoptF S hS hSsub
-  exact hle
+  obtain ⟨S', hsub, hcard, -⟩ := (_mh_mooreHodgson p d hp).2.2 S hS fun x _ =>
+    List.mem_toFinset.mpr ((eddOrder_spec d).1.2 x)
+  exact hcard ▸ Finset.card_le_card hsub
 
 /-- For nonnegative processing times (finite job type, times in a linearly
     ordered additive commutative group), there is a schedule in which every
@@ -629,84 +387,25 @@ theorem mooreHodgson_optimal {J R : Type*} [DecidableEq J] [Fintype J]
     ∃ σ : List J, IsSchedule σ ∧ (∀ j ∈ mooreHodgson p d, completionTime p σ j ≤ d j) ∧
       numTardy p d σ = Fintype.card J - (mooreHodgson p d).card ∧
       ∀ τ : List J, IsSchedule τ → numTardy p d σ ≤ numTardy p d τ := by
-  obtain ⟨σG, hnodG, hmemG, hwitG⟩ :=
-    mooreHodgson_feasible p d hp
-  set rest := ((Finset.univ : Finset J) \
-    mooreHodgson p d).toList with hrestdef
-  set σ := σG ++ rest with hσdef
-  have hmem_rest : ∀ j, j ∈ rest ↔ j ∈
-      (Finset.univ : Finset J) \ mooreHodgson p d := by
-    intro j
-    rw [hrestdef]
-    exact Finset.mem_toList
-  have hnod_rest : rest.Nodup := by
-    rw [hrestdef]
-    exact Finset.nodup_toList _
+  obtain ⟨σG, hnodG, hmemG, hwitG⟩ := mooreHodgson_feasible p d hp
+  set σ := σG ++ ((Finset.univ : Finset J) \ mooreHodgson p d).toList
   have hSched : IsSchedule σ := by
-    constructor
-    · rw [hσdef, List.nodup_append]
-      refine ⟨hnodG, hnod_rest, ?_⟩
-      intro a ha b hb hab
-      have haG : a ∈ mooreHodgson p d :=
-        (hmemG a).mp ha
-      have hb2 : b ∈ (Finset.univ : Finset J) \
-          mooreHodgson p d :=
-        (hmem_rest b).mp hb
-      have hbN : b ∉ mooreHodgson p d :=
-        (Finset.mem_sdiff.mp hb2).2
-      subst hab
-      exact hbN haG
-    · intro j
-      rw [hσdef, List.mem_append]
-      by_cases hjG : j ∈ mooreHodgson p d
-      · exact Or.inl ((hmemG j).mpr hjG)
-      · exact Or.inr ((hmem_rest j).mpr
-          (Finset.mem_sdiff.mpr ⟨Finset.mem_univ j, hjG⟩))
-  have hOnTime : ∀ j ∈ mooreHodgson p d,
-      completionTime p σ j ≤ d j := by
-    intro j hjG
-    have hjσG : j ∈ σG := (hmemG j).mpr hjG
-    have hCeq := completionTime_append_of_mem p rest hjσG
-    rw [hσdef, hCeq]
-    exact hwitG j hjG
-  have hGsubOn : mooreHodgson p d ⊆ onTimeSet p d σ := by
-    intro j hjG
-    simp only [onTimeSet, Finset.mem_filter,
-      Finset.mem_univ, true_and]
-    exact hOnTime j hjG
-  have hOnSubG : onTimeSet p d σ ⊆ mooreHodgson p d := by
-    intro j hjOn
-    by_contra hjG
-    have hOnFeas : FeasibleSet p d (onTimeSet p d σ) :=
-      _mh_onTimeSet_feasible p d hp σ hSched
-    have hle : (onTimeSet p d σ).card ≤
-        (mooreHodgson p d).card :=
-      mooreHodgson_maximal p d hp _ hOnFeas
-    have hss : mooreHodgson p d ⊂ onTimeSet p d σ :=
-      (Finset.ssubset_iff_of_subset hGsubOn).mpr
-        ⟨j, hjOn, hjG⟩
-    have hlt : (mooreHodgson p d).card <
-        (onTimeSet p d σ).card :=
-      Finset.card_lt_card hss
-    omega
-  have hOnEq : onTimeSet p d σ = mooreHodgson p d :=
-    Finset.Subset.antisymm hOnSubG hGsubOn
-  have hCardσ : numTardy p d σ +
-      (mooreHodgson p d).card = Fintype.card J := by
-    have hAdd := _mh_card_tardy_add_ontime p d σ
-    rw [hOnEq] at hAdd
-    exact hAdd
-  have hTardyσ : numTardy p d σ =
-      Fintype.card J - (mooreHodgson p d).card := by
-    omega
-  refine ⟨σ, hSched, hOnTime, hTardyσ, ?_⟩
-  intro τ hτ
-  have hOnFeasτ : FeasibleSet p d (onTimeSet p d τ) :=
-    _mh_onTimeSet_feasible p d hp τ hτ
-  have hleτ : (onTimeSet p d τ).card ≤
-      (mooreHodgson p d).card :=
-    mooreHodgson_maximal p d hp _ hOnFeasτ
-  have hAddτ := _mh_card_tardy_add_ontime p d τ
+    refine ⟨List.nodup_append.mpr ⟨hnodG, Finset.nodup_toList _, ?_⟩, fun j => ?_⟩
+    · rintro a ha _ hb rfl
+      exact (Finset.mem_sdiff.mp (Finset.mem_toList.mp hb)).2 ((hmemG a).mp ha)
+    · simp [σ, hmemG, em]
+  have hOnTime : ∀ j ∈ mooreHodgson p d, completionTime p σ j ≤ d j := fun j hj => by
+    rw [completionTime_append_of_mem p _ ((hmemG j).mpr hj)]
+    exact hwitG j hj
+  have hmax (τ : List J) (hτ : IsSchedule τ) :=
+    mooreHodgson_maximal p d hp _ (_mh_onTimeSet_feasible p d hp τ hτ)
+  have hOnEq : mooreHodgson p d = onTimeSet p d σ := Finset.eq_of_subset_of_card_le
+    (fun j hj => Finset.mem_filter.mpr ⟨Finset.mem_univ j, hOnTime j hj⟩) (hmax σ hSched)
+  have hAdd := _mh_card_tardy_add_ontime p d σ
+  rw [← hOnEq] at hAdd
+  refine ⟨σ, hSched, hOnTime, by omega, fun τ hτ => ?_⟩
+  have := hmax τ hτ
+  have := _mh_card_tardy_add_ontime p d τ
   omega
 
 end Cslib.Scheduling.SingleMachine

@@ -1,5 +1,9 @@
 # Rocket and electric propulsion
 
+Mathematics Subject Classification (MSC2020): 70P05.
+
+- [Variable-mass systems and rockets: core results](variable-mass-systems-and-rockets-core-results.md)
+
 ## Ion beam quantities
 
 - [Exhaust speed of an ion falling through the beam voltage](ion-exhaust-speed.md)

@@ -14,4 +14,4 @@ Pick three vertices and read the angle at the middle one. Equal edge lengths fix
 
 ## In Mathlib
 
-- [Distances from a vertex and from its opposite face centroid to the simplex centroid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Simplex.lean#L70 "Affine.Simplex.dist_point_centroid")
+- [Distances from a vertex and from its opposite face centroid to the simplex centroid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Simplex.lean#L72 "Affine.Simplex.dist_point_centroid")

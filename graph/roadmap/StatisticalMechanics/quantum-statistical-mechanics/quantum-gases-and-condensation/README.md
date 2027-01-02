@@ -2,6 +2,9 @@
 
 Bose–Einstein mode statistics, ideal Bose and Fermi grand potentials, polylogarithm equations of state, 3D Bose–Einstein condensation, degenerate Fermi seas, Sommerfeld expansion, and dilute interacting Bose gases.
 
+Mathematics Subject Classification (MSC2020): 81V73.
+
+- [Many-boson systems: core results](many-boson-systems-core-results.md)
 - [Bose–Einstein occupation of independent modes](bose-einstein-occupation-of-independent-modes.md)
 - [Grand potential of ideal Bose and Fermi gases in a box](ideal-quantum-gas-grand-potential.md)
 - [Thermodynamic limit and polylogarithm equations of state for the ideal Bose gas](bose-einstein-polylogarithm-state-equations.md)

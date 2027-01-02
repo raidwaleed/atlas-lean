@@ -26,6 +26,12 @@ which satisfies $L(A) \in \mathrm{PSPACE}^A$ and $L(A) \notin \mathrm{PH}^A$.
 - [Small-depth circuit simulation of a weak alternating oracle machine](weak-oracle-machine-to-small-depth-circuit.md)
 - [Depth-d circuit size of parity](../../../circuit-complexity/lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/depth-d-circuit-size-of-parity.md)
 
+## Remarks
+
+The separation is proved via the $\mathrm{AC}^0$ Parity lower bound. With it, $\mathrm{PH} = \mathrm{PSPACE}$ cannot be settled by relativizing techniques in either direction: the two classes differ relative to $A$, and they coincide relative to a $\mathrm{PSPACE}$-complete oracle (compare [Baker-Gill-Solovay: oracles separate and collapse P vs NP](../relativization-and-oracle-separations/baker-gill-solovay.md)).
+
+The oracle is built by stage-by-stage diagonalization: enumerate all pairs $(M_e, k_e)$ of a polynomial-time alternating oracle machine and a bound on its alternations, pick a fresh and sufficiently large input length $n_e$ beyond all previously queried lengths, fix the oracle bits outside $\{0,1\}^{n_e}$, build the circuit for the acceptance of $M_e^A(1^{n_e})$ as a function of the slice $A \cap \{0,1\}^{n_e}$, and use the Parity lower bound to choose a slice on which this circuit disagrees with Parity; set $A \cap \{0,1\}^{n_e}$ to that slice.
+
 ## Sources
 
 - Johan Håstad, [*Computational Limitations for Small-Depth Circuits*](https://people.kth.se/~johanh/thesis.pdf), author's book manuscript based on his 1986 MIT Ph.D. thesis, §7.2, Theorem 7.3 and its proof, printed pp. 55–57 (applying Theorem 5.1, printed p. 35); published as *Computational Limitations of Small-Depth Circuits*, MIT Press, 1987 (not read; unverified).

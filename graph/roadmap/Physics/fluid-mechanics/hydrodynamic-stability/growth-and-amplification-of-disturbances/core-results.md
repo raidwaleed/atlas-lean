@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76E15.
 ## Depends on
 
 - [Plane-wave frequency for complex Ginzburg–Landau dynamics](../../../../Analysis/partial-differential-equations/amplitude-equations-near-onset/plane-wave-frequency.md)
-- [Kelvin–Helmholtz instability of a vortex sheet](../../rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
+- [Kelvin–Helmholtz instability of a vortex sheet](../../inviscid-flow/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
 
 ## Proof depends on
 

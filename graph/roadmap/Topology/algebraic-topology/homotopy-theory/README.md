@@ -15,6 +15,8 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Eilenberg–MacLane space](is-eilenberg-maclane-space.md)
 - [Stable equivalence: a map of sequential spectra inducing isomorphisms on all homotopy groups π_k, k ∈ Z](stable-equivalence-spectra.md)
 - [The fundamental groupoid](fundamental-groupoid.md)
+- [Homomorphism of fundamental groups induced by a map](fundamental-group-map.md)
+- [Homotopy types, loop spaces and homotopy groups](homotopy-types-and-homotopy-groups/README.md)
 - [Coverings of the Hawaiian earring](coverings-of-the-hawaiian-earring/README.md)
 
 ## Sources
@@ -27,6 +29,8 @@ Homotopy of maps and spaces: paths and path homotopy, homotopy equivalences, con
 - [Cellular maps between CW complexes](cellular-map.md)
 - [Products of CW complexes](../../topological-spaces/subspace-quotient-and-dependent-product-topologi/products-of-cw-complexes.md)
 - [Cofibrations and homotopy extension](cofibration.md)
+- [Deformation retraction of the disk cylinder](disk-cylinder-retraction.md)
+- [The skeleta of a CW cylinder](cw-cylinder-skeleta.md)
 - [A CW subcomplex is a cofibration](cw-pair-cofibration.md)
 - [Serre fibrations](serre-fibration.md)
 

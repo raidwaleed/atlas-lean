@@ -1,5 +1,8 @@
 # Computable structure theory
 
+Mathematics Subject Classification (MSC2020): 03C57.
+
+- [Computable model theory: core results](computable-model-theory-core-results.md)
 - [Degree spectrum of a countable structure](degree-spectrum-of-a-structure.md)
 - [Computably categorical structures](computably-categorical-structure.md)
 - [Slaman–Wehner theorem: a structure computable from exactly the non-computable sets](slaman-wehner-theorem.md)

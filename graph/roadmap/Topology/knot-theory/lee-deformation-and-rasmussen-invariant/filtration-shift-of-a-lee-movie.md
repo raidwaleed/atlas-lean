@@ -17,7 +17,7 @@ The elementary degree bounds are $0$ for Reidemeister moves in either direction,
 ## Proof depends on
 
 - [Lee's filtered Frobenius algebra deformation](lee-filtered-frobenius-algebra.md)
-- [Movie representations and the Carter-Saito movie-move theorem](../bar-natan-cobordisms/movie-representation-and-carter-saito-movie-moves.md)
+- [A movie presenting a link cobordism](../bar-natan-cobordisms/movie-presentation.md)
 
 ## Sources
 

@@ -1,5 +1,8 @@
 # Observability of linear systems
 
+Mathematics Subject Classification (MSC2020): 93B07.
+
+- [Observability of control systems: core results](observability-of-control-systems-core-results.md)
 - [Locating a point on a flat torus from one heat record](locating-a-point-on-a-flat-torus-from-one-heat-record.md)
 - [The flat two-torus of a planar lattice](flat-two-torus-of-a-planar-lattice.md)
 - [Completeness of the characters of a flat two-torus](completeness-of-the-characters-of-a-flat-two-torus.md)
@@ -9,17 +12,20 @@
 - [Orthogonal symmetries of a planar lattice and of its angular dual](orthogonal-symmetries-of-a-planar-lattice-and-its-dual.md)
 - [Two-point observation of periodic Schrödinger evolution](two-point-observation-of-periodic-schrodinger-evolution.md)
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
-- [Admissible sensor traces of a semibounded unitary group](admissible-sensor-traces-of-a-semibounded-unitary-group.md)
+- [Uniqueness of semibounded sensor measures from partial time data](uniqueness-of-semibounded-sensor-measures-from-partial-time-data.md)
+- [An exact sensor range norm and the finite-atom stability criterion](an-exact-sensor-range-norm-and-the-finite-atom-stability-criterion.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
 - [A planar observation of the free wave determines the even part of its initial velocity](planar-wave-observations-determine-the-even-velocity.md)
 - [Recovering circle heat data from late intensity samples](recovering-circle-heat-data-from-late-intensity-samples.md)
 
 - [Recovering diffusivity with a rotating circle thermometer](recovering-diffusivity-with-a-rotating-circle-thermometer.md)
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
-- [Hamiltonian recovery from rank-one loss records](hamiltonian-recovery-from-rank-one-loss-records.md)
+- [Polarized loss jets detect vector equality on a Krylov chain](polarized-loss-jets-detect-vector-equality-on-a-krylov-chain.md)
+- [Sharp reconstruction order and componentwise scalar freedom for several losses](sharp-reconstruction-order-and-componentwise-scalar-freedom-for-several-losses.md)
 - [Which initial heat modes can one interior thermometer detect?](heat-modes-visible-to-an-interior-thermometer.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
-- [Recovering initial velocity from one displacement snapshot of an interval wave](velocity-recovery-from-one-interval-wave-snapshot.md)
+- [The energy-valued snapshot map for an interval wave](the-energy-valued-snapshot-map-for-an-interval-wave.md)
+- [Exact inverse norm and nonclosed range in interval wave recovery](exact-inverse-norm-and-nonclosed-range-in-interval-wave-recovery.md)
 - [Sharp frame count for constant-velocity transport streams](sharp-frame-count-for-constant-velocity-transport-streams.md)
 - [Vanishing forcing of a stable system, and finite cost under detectability](finite-cost-implies-state-convergence-under-detectability.md)
 - [Sharp observation time for a moving circle wave sensor](sharp-observation-time-for-a-moving-circle-wave-sensor.md)

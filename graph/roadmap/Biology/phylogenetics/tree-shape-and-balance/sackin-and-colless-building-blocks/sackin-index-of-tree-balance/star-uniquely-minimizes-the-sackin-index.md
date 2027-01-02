@@ -6,14 +6,6 @@ $$
 \mathcal S(T^{star}_n)=n .
 $$
 
-## Depends on
-
-- [Sackin index of a rooted tree](sackin-index.md), for rooted trees and the Sackin index.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 In a rooted tree with $n\ge2$ leaves every leaf has depth at least $1$, so the Sackin index is at least $n$, with equality exactly when every leaf is a child of the root. The root then has no other children, since any other child would be an inner vertex with leaves below it at depth at least $2$; so the minimizer is the star. Among binary trees with $n\ge3$ leaves the minimizers are different: their [leaf depths](leaf-depths-of-binary-trees-with-minimal-sackin-index.md) are $k-1$ and $k$ with $k=\lceil\log_2 n\rceil$.

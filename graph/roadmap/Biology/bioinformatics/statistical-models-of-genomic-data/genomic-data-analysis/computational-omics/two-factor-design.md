@@ -2,7 +2,7 @@
 
 In an additive model with intercept, condition and batch, suppose the condition and batch columns of the design matrix are identical. The matrix does not have full column rank: the fitted means cannot determine separate condition and batch coefficients. This is the identical-column case in the DESeq2 vignette’s “Linear combinations” example.
 
-## Expansion
+## Proof sketch
 
 **Derived exercise: find the whole ambiguity, then remove it.** Let $X$ have real rows $(1,c_i,b_i)$ for finitely many binary pairs. A difference $h$ between coefficient triples gives the same fitted means precisely when $Xh=0$. Work this out for two designs:
 

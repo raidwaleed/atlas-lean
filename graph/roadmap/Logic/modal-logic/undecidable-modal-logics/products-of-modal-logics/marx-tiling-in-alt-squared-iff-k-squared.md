@@ -8,7 +8,7 @@ Every $\mathbf{Alt}^2$ product model is a $\mathbf K^2$ product model. Conversel
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md)
 - [Alt² product models](alt-squared-product-models.md)
 - [Marx’s quadrant-tiling formula](marx-quadrant-tiling-formula.md)
 - [Global satisfiability over bimodal product frames](global-satisfiability-over-product-frames.md)

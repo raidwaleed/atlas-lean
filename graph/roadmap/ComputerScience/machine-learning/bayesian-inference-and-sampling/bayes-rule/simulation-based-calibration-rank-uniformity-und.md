@@ -30,6 +30,14 @@ $$R_{\mathrm{lex}}=\#\{1\le l\le L:S_l<S_0\text{ or }(S_l=S_0\text{ and }U_l<U_0
 
 Both ranks start at zero and are zero when $L=0$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. For almost every $y$, given $Y=y$, all $L+1$ parameter values have the same law $K_y$ and are
+independent. In the no-ties case their scores are distinct almost surely.
+Exchangeability makes each distinguished draw equally likely to occupy
+each of the $L+1$ ranks, proving the conditional formula. Independent identically distributed continuous keys make the lexicographic pairs distinct and exchangeable
+even when scores tie, proving the randomized version.
+
 ## Depends on
 
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)

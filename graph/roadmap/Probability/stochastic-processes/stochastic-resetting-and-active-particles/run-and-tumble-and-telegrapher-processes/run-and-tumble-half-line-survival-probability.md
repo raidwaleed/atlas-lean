@@ -33,6 +33,7 @@ exhibiting $t^{-1/2}$ late-time decay while remaining strictly positive at $x_0 
 ## Depends on
 
 - [One-dimensional run-and-tumble (telegrapher) process](one-dimensional-run-and-tumble-process.md)
+- [Orientation of a one-dimensional run-and-tumble motion](run-and-tumble-orientation.md)
 - [Kac's telegrapher equation and its diffusive scaling limit](kac-telegrapher-equation-and-diffusive-limit.md)
 
 ## Proof depends on

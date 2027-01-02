@@ -61,9 +61,10 @@ example : Eval S3 (tSucc 0 [1, 2] [3, 4] 5) ρ1 :=
 example : ¬ Eval S3 (tSucc 0 [3, 4] [1, 2] 5) ρ1 := fun h =>
   absurd ((eval_tSucc hlt3 (ys := [1, 2]) (xs := [3, 4]) ⟨by decide, by decide⟩ rfl ρ1).1 h)
     (by decide)
-example : Eval S3 (tLt 0 [1, 2] [3, 4] 5) ρ1 := (eval_tLt hlt3 names1 rfl ρ1).2 (by decide)
+example : Eval S3 (tLt 0 [1, 2] [3, 4] 5) ρ1 :=
+  (eval_tLt (xs := [1, 2]) (ys := [3, 4]) hlt3 rfl ρ1).2 (by decide)
 example : ¬ Eval S3 (tLt 0 [3, 4] [1, 2] 5) ρ1 := fun h =>
-  absurd ((eval_tLt hlt3 (ys := [1, 2]) (xs := [3, 4]) ⟨by decide, by decide⟩ rfl ρ1).1 h)
+  absurd ((eval_tLt hlt3 (ys := [1, 2]) (xs := [3, 4]) rfl ρ1).1 h)
     (by decide)
 
 -- Constants, embeddings and adding a constant.
@@ -74,7 +75,7 @@ example : ¬ Eval S3 (tConst 0 2 [3, 4] 5) ρ1 := fun h =>
 example : Eval S3 (tPow 0 1 [3, 4] 5) ρ1 :=
   (eval_tPow hlt3 (by norm_num) ⟨by decide, by decide⟩ (by simp) ρ1).2 (by decide)
 example : Eval S3 (tEmb2 0 [3, 4] 3 4 5) ρ1 :=
-  (eval_tEmb2 hlt3 ⟨by decide, by decide⟩ (by norm_num) (by norm_num) (by simp) ρ1).2 (by decide)
+  (eval_tEmb2 hlt3 ⟨by decide, by decide⟩ (by simp) ρ1).2 (by decide)
 example : Eval S3 (tAddConst 0 1 [1, 2] [3, 4] 5) ρ1 :=
   (eval_tAddConst hlt3 1 names1 rfl ρ1).2 (by decide)
 example : ¬ Eval S3 (tAddConst 0 2 [1, 2] [3, 4] 5) ρ1 := fun h =>

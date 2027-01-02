@@ -36,14 +36,14 @@ theorem Function.Periodic.wirtinger_sq {f g : ℝ → ℝ} {P : ℝ} (hp : 0 < P
     fun t => (hd t).continuousAt)
   have hG : Continuous G := Complex.continuous_ofReal.comp hg
   have hFp : Function.Periodic F P := fun t => congrArg Complex.ofReal (hf t)
-  have hf0 : fourierCoeffOn hp F 0 = 0 := by
-    rw [fourierCoeffOn_eq_integral]
+  have hf0 : AddCircle.fourierCoeffOn hp F 0 = 0 := by
+    rw [AddCircle.fourierCoeffOn_eq_integral]
     simp [F, intervalIntegral.integral_ofReal, hm]
-  have hA := hasSum_sq_fourierCoeffOn hp (memLp_of_continuousOn_Ioc hF)
-  have hB := hasSum_sq_fourierCoeffOn hp (memLp_of_continuousOn_Ioc hG)
+  have hA := AddCircle.hasSum_sq_fourierCoeffOn hp (memLp_of_continuousOn_Ioc hF)
+  have hB := AddCircle.hasSum_sq_fourierCoeffOn hp (memLp_of_continuousOn_Ioc hG)
   let c := 2 * Real.pi / P
   have hc : 0 < c := by dsimp [c]; positivity
-  have hcoeff (n : ℤ) : c ^ 2 * ‖fourierCoeffOn hp F n‖ ^ 2 ≤ ‖fourierCoeffOn hp G n‖ ^ 2 := by
+  have hcoeff (n : ℤ) : c ^ 2 * ‖AddCircle.fourierCoeffOn hp F n‖ ^ 2 ≤ ‖AddCircle.fourierCoeffOn hp G n‖ ^ 2 := by
     by_cases hn : n = 0
     · simp [hn, hf0]
     have habs : (1 : ℝ) ≤ |(n : ℝ)| := by
@@ -52,7 +52,7 @@ theorem Function.Periodic.wirtinger_sq {f g : ℝ → ℝ} {P : ℝ} (hp : 0 < P
         | inr h => omega)
     have he := norm_fourierCoeffOn_eq_of_hasDerivAt hp hFp (fun t => (hd t).ofReal_comp)
       (hG.intervalIntegrable 0 P) hn
-    have hs : c * ‖fourierCoeffOn hp F n‖ ≤ ‖fourierCoeffOn hp G n‖ := by
+    have hs : c * ‖AddCircle.fourierCoeffOn hp F n‖ ≤ ‖AddCircle.fourierCoeffOn hp G n‖ := by
       rw [he]
       have hi : c * (P / (2 * Real.pi * |(n : ℝ)|)) = 1 / |(n : ℝ)| := by
         dsimp [c]

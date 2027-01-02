@@ -7,8 +7,8 @@ Mathematics Subject Classification (MSC2020): 76B07.
 ## Depends on
 
 - [Irrotational free-boundary Euler water-wave system](../hamiltonian-and-well-posedness/incompressible-euler-free-boundary-water-waves.md)
-- [The unsteady Bernoulli equation for potential flow](../../fluid-mechanics/bernoulli-s-theorem-along-a-streamline/unsteady-bernoulli-potential-flow.md)
-- [One Bernoulli constant for steady irrotational flow](../../fluid-mechanics/bernoulli-s-theorem-along-a-streamline/steady-irrotational-bernoulli.md)
+- [The unsteady Bernoulli equation for potential flow](../../fluid-mechanics/inviscid-flow/bernoulli-s-theorem-along-a-streamline/unsteady-bernoulli-potential-flow.md)
+- [One Bernoulli constant for steady irrotational flow](../../fluid-mechanics/inviscid-flow/bernoulli-s-theorem-along-a-streamline/steady-irrotational-bernoulli.md)
 
 ## Proof depends on
 

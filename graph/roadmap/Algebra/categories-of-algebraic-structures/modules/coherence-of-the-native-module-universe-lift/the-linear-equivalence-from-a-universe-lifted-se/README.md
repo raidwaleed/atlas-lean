@@ -14,4 +14,4 @@ Source: Mathlib, [`ULift.moduleEquiv`](https://github.com/leanprover-community/m
 
 ## In Mathlib
 
-- [`ULift.smulLeft`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/ULift.lean#L37 "ULift.smulLeft") — the action when the scalar, rather than the module, is lifted.
+- [`ULift.smulLeft`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Module/ULift.lean#L36 "ULift.smulLeft") — the action when the scalar, rather than the module, is lifted.

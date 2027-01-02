@@ -6,6 +6,8 @@ For $n\ge2$, every smooth compactly supported $(0,1)$-form on $\mathbb C^n$ sati
 
 - [Integration in one coordinate gives a smooth primitive](one-coordinate-integral.md): specifies the primitive appearing in the statement.
 - [Compatible compactly supported data for the scalar ∂̄ equation](compatible-compactly-supported-data.md)
+- [Smooth primitive of a (0,1)-form on complex n-space](smooth-primitive-of-a-zero-one-form.md)
+- [Support of a (0,1)-form on complex n-space](support-of-a-zero-one-form.md)
 - [Bar Deriv Along](../../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)

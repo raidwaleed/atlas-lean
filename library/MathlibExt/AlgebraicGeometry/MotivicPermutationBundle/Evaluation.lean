@@ -125,48 +125,56 @@ variable {k H : Type} [Field k] [Group H] [C : ConstantGroupGeometry (k := k) (H
   (P : FreeQuotient (k := k) (H := H)) {n : ℕ} (r : H →* Equiv.Perm
     (Fin n)) {N : P.total.scheme.left.Modules}
 
-private abbrev col (l : trivialBundle P.total.scheme.left n ⟶ N) (j : Fin n) :
-    (SheafOfModules.unit P.total.scheme.left.ringCatSheaf : P.total.scheme.left.Modules) ⟶ N :=
-  SheafOfModules.ιFree j ≫ l
-
 private abbrev forward (l : trivialBundle P.total.scheme.left n ⟶ N) :
     invariantModule P r ⟶ push P N :=
   (Scheme.Modules.pullbackPushforwardAdjunction P.projection.left).homEquiv _ _ (frameMap P r ≫ l)
 
-private lemma fromCoords_comp {X : Scheme.{0}} {M N : SheafOfModules.{0} X.ringCatSheaf} {n : ℕ}
-    (v : Fin n → (M ⟶ SheafOfModules.unit X.ringCatSheaf)) (l : SheafOfModules.free (Fin n) ⟶ N) :
-    fromCoords M v ≫ l = ∑ j, v j ≫ SheafOfModules.ιFree j ≫ l := by
-  simp only [fromCoords, Preadditive.sum_comp, Category.assoc]
+/-- Let `P` be a torsor under the constant group scheme of a group `H` over a smooth quotient over a
+field `k`, and let `N` be a module sheaf on its total space. A morphism from the trivial bundle of
+rank `n` to `N` amounts to `n` global sections of `N`, its values on the standard frame. -/
+private def columns : (trivialBundle P.total.scheme.left n ⟶ N) ≃ (Fin n → Γ(N, ⊤)) :=
+  let T := Over.mk P.total.scheme.left.toSpecΓ
+  N.freeHomEquiv.trans (Equiv.piCongrRight fun _ ↦ N.unitHomEquiv.symm.trans
+    ⟨homSection T, sectionHom T N, sectionHom_homSection T N, homSection_sectionHom T N⟩)
 
-private lemma forward_eq (l : trivialBundle P.total.scheme.left n ⟶ N) : forward P r l =
-    ∑ i : Fin n, invariantCoordinate P r i ≫ (Scheme.Modules.pushforward P.projection.left).map
-      (col P l i) := by
-  let p := P.projection.left
-  let M := invariantModule P r
-  let F := Scheme.Modules.pullback p
-  let A := Scheme.Modules.pullbackPushforwardAdjunction p
-  let q (j : Fin n) : F.obj M ⟶ N := evaluation P r j ≫ col P l j
-  have eqn : frameMap P r ≫ l = ∑ j, q j := fromCoords_comp (X := P.total.scheme.left)
-    (evaluation P r) l
-  change A.homEquiv M N (frameMap P r ≫ l) = _
-  rw [eqn, ← Adjunction.homAddEquiv_apply, map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  change A.homEquiv M N (evaluation P r i ≫ col P l i) = _
-  refine (A.homEquiv_naturality_right (evaluation P r i) (col P l i)).trans ?_
-  exact congrArg (· ≫ _) (A.homEquiv M _ |>.apply_symm_apply (invariantCoordinate P r i))
-
+/-- Let `P` be a torsor under the constant group scheme of a group `H` over a smooth quotient over a
+field `k`, let `l` be a morphism from the trivial bundle of rank `n` to a module sheaf `N` on its
+total space, and let `U` be an open of the quotient. This linear map sends `n` functions on the
+preimage of `U` to the combination, with these coefficients, of the values of `l` on the standard
+frame restricted to that preimage. -/
 private abbrev colMap (l : trivialBundle P.total.scheme.left n ⟶ N)
     (U : P.base.scheme.left.Opens) :
     (Fin n → upstairs P U) →ₗ[upstairs P U] Γ(N, V P U) :=
-  ∑ j, ((col P l j).val.app (op (V P U))).hom ∘ₗ LinearMap.proj j
+  Fintype.linearCombination (upstairs P U) fun j ↦
+    N.presheaf.map (homOfLE (le_top : V P U ≤ ⊤)).op (columns P l j)
 
 private lemma forward_app (l : trivialBundle P.total.scheme.left n ⟶ N)
-    (U : P.base.scheme.left.Opens)
-    (s : sections P r U) :
+    (U : P.base.scheme.left.Opens) (s : sections P r U) :
     (forward P r l).app U s = colMap P l U (coords P r U s) := by
-  rw [forward_eq, app_sum, colMap, LinearMap.sum_apply]
-  rfl
+  let p := P.projection.left
+  let A := Scheme.Modules.pullbackPushforwardAdjunction p
+  have eqn : forward P r l = ∑ i, invariantCoordinate P r i ≫
+      (Scheme.Modules.pushforward p).map (SheafOfModules.ιFree i ≫ l) := by
+    have hf : frameMap P r ≫ l = ∑ i, evaluation P r i ≫ SheafOfModules.ιFree i ≫ l :=
+      (Preadditive.sum_comp (C := P.total.scheme.left.Modules) _
+        (fun i ↦ evaluation P r i ≫ SheafOfModules.ιFree i) l).trans
+          (Finset.sum_congr rfl fun _ _ ↦ Category.assoc ..)
+    rw [forward, hf, ← Adjunction.homAddEquiv_apply, map_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    refine (A.homEquiv_naturality_right (evaluation P r i) _).trans ?_
+    exact congrArg (· ≫ _) (A.homEquiv _ _ |>.apply_symm_apply (invariantCoordinate P r i))
+  rw [eqn, app_sum, Fintype.linearCombination_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  let c : Scheme.Modules.Hom _ N := SheafOfModules.ιFree j ≫ l
+  have hc : columns P l j = c.app ⊤ (1 : Γ(P.total.scheme.left, ⊤)) :=
+    congrArg (homSection (Over.mk P.total.scheme.left.toSpecΓ))
+      (SheafOfModules.unitHomEquiv_symm_freeHomEquiv_apply l j)
+  have hr : N.presheaf.map (homOfLE (le_top : V P U ≤ ⊤)).op (columns P l j) =
+      c.app (V P U) (1 : upstairs P U) :=
+    hc ▸ (N.unitHomEquiv c).property (homOfLE (le_top : V P U ≤ ⊤)).op
+  rw [hr]
+  exact (congrArg (c.app (V P U)) (mul_one (coords P r U s j)).symm).trans
+    (Scheme.Modules.Hom.app_smul c (coords P r U s j) (1 : upstairs P U))
 
 variable [Finite H]
 
@@ -189,98 +197,35 @@ namespace MotivicPermutationDescent
 /-- Maps of module sheaves are determined by their values on affine opens. -/
 public lemma affine_hom_ext {X : Scheme.{0}} {M N : X.Modules} {f g : M ⟶ N}
     (h : ∀ U : X.Opens, IsAffineOpen U → ∀ s : Γ(M, U), f.app U s = g.app U s) : f = g := by
-  apply Scheme.Modules.hom_ext
-  intro U
-  apply AddCommGrpCat.hom_ext
-  apply AddMonoidHom.ext
-  intro s
-  refine TopCat.Presheaf.section_ext (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf Ab X) U _ _ fun x hx
-    ↦ ?_
-  obtain ⟨W, hW, hxW, hw⟩ := exists_isAffineOpen_mem_and_subset hx
-  change N.presheaf.germ U x hx (f.app U s) = N.presheaf.germ U x hx (g.app U s)
-  rw [← TopCat.Presheaf.germ_res_apply N.presheaf (homOfLE hw) x hxW]
-  exact congrArg (N.presheaf.germ W x hxW)
-    ((PresheafOfModules.naturality_apply f.val (homOfLE hw).op s).symm.trans
-      ((h W hW _).trans (PresheafOfModules.naturality_apply g.val _ _))) |>.trans
-        (TopCat.Presheaf.germ_res_apply N.presheaf (homOfLE hw) x hxW (g.app U s))
+  apply (Scheme.Modules.toPresheaf X).map_injective
+  exact TopCat.Sheaf.hom_ext (B := fun U : X.affineOpens ↦ U.val) M.presheaf ⟨N.presheaf, N.isSheaf⟩
+    (by rw [Subtype.range_coe]; exact X.isBasis_affineOpens)
+    fun U ↦ AddCommGrpCat.hom_ext (AddMonoidHom.ext (h U.val U.property))
 
 variable {k H : Type} [Field k] [Group H] [Finite H] [C : ConstantGroupGeometry (k := k) (H := H)]
   (P : FreeQuotient (k := k) (H := H)) {n : ℕ} (r : H →* Equiv.Perm
     (Fin n)) {N : P.total.scheme.left.Modules}
 
-private abbrev columnAt (l : trivialBundle P.total.scheme.left n ⟶ N) (j : Fin n)
-    (W : P.total.scheme.left.Opens)
-    (x : Γ(P.total.scheme.left, W)) : Γ(N, W) := ((col P l j).val.app (op W)).hom x
-
-omit [Finite H] in
-private lemma colMap_single (l : trivialBundle P.total.scheme.left n ⟶ N)
-    (U : P.base.scheme.left.Opens)
-    (j : Fin n) :
-    colMap P l U (Pi.single j 1) = columnAt P l j (V P U) 1 := by
-  rw [colMap, LinearMap.sum_apply]
-  change ∑ i : Fin n, columnAt P l i (V P U) ((Pi.single (M := fun _ : Fin n ↦ ↑(upstairs P U)) j
-    1) i) = _
-  calc
-    _ = ((col P l j).val.app (op (V P U))).hom ((Pi.single (M := fun _ : Fin n ↦ ↑(upstairs P U))
-      j 1) j) :=
-      Finset.sum_eq_single (s := Finset.univ) (f := fun i : Fin n ↦
-        ((col P l i).val.app (op (V P U))).hom ((Pi.single (M := fun _ : Fin n ↦ ↑(upstairs P U))
-          j 1) i)) j
-        (fun i _ hij ↦ by rw [Pi.single_eq_of_ne hij]; exact ((col P l i).val.app _).hom.map_zero)
-          (by simp)
-    _ = _ := by rw [Pi.single_eq_same]
-
-private abbrev topColumn (l : trivialBundle P.total.scheme.left n ⟶ N) (j : Fin n) : Γ(N, ⊤) :=
-  columnAt P l j ⊤ 1
-
-omit [Finite H] in
-private lemma res_topColumn (l : trivialBundle P.total.scheme.left n ⟶ N) (j : Fin n)
-    (W : P.total.scheme.left.Opens) :
-    N.presheaf.map (homOfLE (le_top : W ≤ ⊤)).op (topColumn P l j) = columnAt P l j W 1 := by
-  refine (PresheafOfModules.naturality_apply (col P l j).val (homOfLE (le_top : W ≤ ⊤)).op
-    (1 : Γ(P.total.scheme.left, ⊤))).symm.trans ?_
-  exact congrArg (fun a ↦ columnAt P l j W a) (PresheafOfModules.unit_map_one _ _)
-
-private lemma column_property (l : trivialBundle P.total.scheme.left n ⟶ N) (j : Fin n)
-    (U : P.base.scheme.left.Opens) (hU : IsAffineOpen U) :
-    N.presheaf.map (homOfLE (le_top : V P U ≤ ⊤)).op (topColumn P l j) = func P r
-      (forward P r l) U hU (Pi.single j 1) := by
-  rw [func_forward]
-  exact (res_topColumn P l j _).trans (colMap_single P l U j).symm
-
-private lemma forward_injective : Function.Injective (forward P r (N := N)) := by
-  intro f g eqn
-  apply Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan
-    (R := P.total.scheme.left.ringCatSheaf) (Fin n))
-  intro j
-  have eqj : topColumn P f j = topColumn P g j := (glueColumn P r (forward P r g) j).unique
-    (eqn ▸ column_property P r f j) (column_property P r g j)
-  change col P f j = col P g j
-  let T := Over.mk P.total.scheme.left.toSpecΓ
-  exact (sectionHom_homSection T N _).symm.trans ((congrArg (sectionHom T N) eqj).trans
-    (sectionHom_homSection T N _))
-
-private lemma forward_surjective : Function.Surjective (forward P r (N := N)) := by
-  intro g
-  choose s hs using fun j ↦ (glueColumn P r g j).exists
-  let R := P.total.scheme.left.ringCatSheaf
-  let l : trivialBundle P.total.scheme.left n ⟶ N := Cofan.IsColimit.desc
-    (SheafOfModules.isColimitFreeCofan
-    (R := R) (Fin n)) (fun j ↦ topSectionHom P.total.scheme.left N (s j))
-  have cj (j : Fin n) : col P l j = topSectionHom P.total.scheme.left N
-    (s j) := Sigma.ι_comp_desc _ _
-  have lj (j : Fin n) : topColumn P l j = s j := (congrArg
-    (homSection (Over.mk P.total.scheme.left.toSpecΓ)) (cj j)).trans (homSection_sectionHom _ _ _)
-  refine ⟨l, affine_hom_ext fun U hU m ↦ ?_⟩
-  have e : colMap P l U = func P r g U hU := by
-    apply (Pi.basisFun (upstairs P U) (Fin n)).ext
-    intro j
-    rw [Pi.basisFun_apply]
-    exact (colMap_single P l U j).trans ((res_topColumn P l j _).symm.trans
-      ((congrArg (fun z ↦ N.presheaf.map (homOfLE (le_top : V P U ≤ ⊤)).op z) (lj j)).trans
-        (hs j U hU)))
-  rw [forward_app, e]
-  exact func_spec P r g U hU m
+/-- Let `P` be a torsor under the constant group scheme of a finite group `H` over a smooth quotient
+over a field `k`, let `r` be a homomorphism from `H` to the permutations of `Fin n`, and let `N` be
+a module sheaf on the total space. Let `l` be a morphism from the trivial bundle of rank `n` to `N`,
+and `g` one from the invariant module to the pushforward of `N`. The adjoint of the frame map
+followed by `l` is `g` exactly when, for each `j` and each affine open `U` of the quotient, the
+value of `l` on the `j`-th frame section restricts on the preimage of `U` to the value at the `j`-th
+unit vector of the linear map induced by `g`. -/
+private lemma forward_eq_iff (g : invariantModule P r ⟶ push P N)
+    (l : trivialBundle P.total.scheme.left n ⟶ N) :
+    forward P r l = g ↔ ∀ j (U : P.base.scheme.left.Opens) (hU : IsAffineOpen U),
+      N.presheaf.map (homOfLE (le_top : V P U ≤ ⊤)).op (columns P l j) =
+        func P r g U hU (Pi.single j 1) := by
+  constructor
+  · rintro rfl j U hU
+    rw [func_forward, Fintype.linearCombination_apply_single, one_smul]
+  · refine fun h ↦ affine_hom_ext fun U hU m ↦ ?_
+    have e : colMap P l U = func P r g U hU := (Pi.basisFun (upstairs P U) (Fin n)).ext fun j ↦ by
+      rw [Pi.basisFun_apply, Fintype.linearCombination_apply_single, one_smul, h]
+    rw [forward_app, e]
+    exact func_spec P r g U hU m
 
 /-- The canonical evaluation map trivializes the invariant module on the torsor. -/
 public theorem frame_iso : IsIso (frameMap P r) := by
@@ -288,6 +233,9 @@ public theorem frame_iso : IsIso (frameMap P r) := by
   intro N
   let e := (Scheme.Modules.pullbackPushforwardAdjunction P.projection.left).homEquiv
     (invariantModule P r) N
-  exact (e.bijective.of_comp_iff' _).mp ⟨forward_injective P r, forward_surjective P r⟩
+  refine (e.bijective.of_comp_iff' _).mp (Function.bijective_iff_existsUnique _ |>.mpr fun g ↦ ?_)
+  choose s hs hu using glueColumn P r g
+  refine ⟨(columns P).symm s, (forward_eq_iff P r g _).mpr (by simpa using hs), fun l hl ↦ ?_⟩
+  exact (columns P).eq_symm_apply.mpr (funext fun j ↦ hu j _ ((forward_eq_iff P r g l).mp hl j))
 
 end MotivicPermutationDescent

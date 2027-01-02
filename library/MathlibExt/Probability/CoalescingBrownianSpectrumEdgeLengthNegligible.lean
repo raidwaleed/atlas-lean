@@ -602,9 +602,9 @@ private lemma gapIncrement_law {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     {s t : ℝ≥0} (hst : s ≤ t) (p : DistinctPair n) :
     HasLaw (gapIncrement B s t p) (gaussianReal 0 ((t - s) + (t - s))) P := by
   have hd (j : Fin n) : HasLaw (delta B s t j) (gaussianReal 0 (t - s)) P := by
-    have hdist : nndist (t : ℝ) (s : ℝ) = t - s := by
+    have hdist : nnDist (t : ℝ) (s : ℝ) = t - s := by
       apply NNReal.eq
-      rw [coe_nndist, Real.dist_eq, NNReal.coe_sub hst,
+      rw [coe_nnDist, Real.dist_eq, NNReal.coe_sub hst,
         abs_of_nonneg (sub_nonneg.mpr (NNReal.coe_le_coe.mpr hst))]
     rw [← hdist]
     exact (hB j).hasLaw_sub t s

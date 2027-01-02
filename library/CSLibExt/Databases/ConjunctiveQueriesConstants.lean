@@ -216,36 +216,9 @@ read-back map in `t'` recovers `t`. -/
 private theorem subst_readBack_of_eval_eq {N : ℕ} {τ : Assign} {t' t : Term} :
     (∀ c ∈ t'.consts, c < N) → (∀ c ∈ t.consts, c < N) →
     t'.eval τ = t.eval (freeze N) → t'.subst (readBack N τ) = t := by
-  cases t' with
-  | const c' =>
-    cases t with
-    | const c =>
-      intro _ _ heq
-      have heq' : c' = c := heq
-      subst heq'
-      rfl
-    | var w =>
-      intro hc' _ heq
-      have hlt : c' < N := hc' c' (by simp [Term.consts])
-      have heq' : c' = N + w := heq
-      omega
-  | var v =>
-    cases t with
-    | const c =>
-      intro _ hc heq
-      have hlt : c < N := hc c (by simp [Term.consts])
-      have heq' : τ v = c := heq
-      have hN : ¬ N ≤ τ v := by omega
-      change (if N ≤ τ v then Term.var (τ v - N) else Term.const (τ v)) = Term.const c
-      rw [ite_eq_right hN, heq']
-    | var w =>
-      intro _ _ heq
-      have heq' : τ v = N + w := heq
-      have hN : N ≤ τ v := by omega
-      change (if N ≤ τ v then Term.var (τ v - N) else Term.const (τ v)) = Term.var w
-      rw [ite_eq_left hN]
-      congr 1
-      omega
+  cases t' <;> cases t <;>
+    simp only [Term.consts, List.mem_singleton, forall_eq, Term.eval, Term.subst, freeze,
+      readBack] <;> grind
 
 /-- A homomorphism yields containment, via `τ v := (h v).eval σ`. -/
 private theorem contained_of_hom {Q Q' : Query} {h : ℕ → Term} (hh : Hom Q' Q h) :
@@ -329,24 +302,8 @@ and assignment `σ` ranging over all of `ℕ`, `Satisfies D (ofCQ Q) σ` holds e
 `ConjunctiveQueries.Satisfies D Q σ` holds. -/
 theorem satisfies_ofCQ (D : DB) (Q : CQ) (σ : Assign) :
     Satisfies D (ofCQ Q) σ ↔ ConjunctiveQueries.Satisfies D Q σ := by
-  have hmap : ∀ l : List ℕ, (l.map Term.var).map (Term.eval σ) = l.map σ := by
-    intro l
-    simp [List.map_map, Function.comp_def, Term.eval]
-  have hbody : (ofCQ Q).body = Q.body.map fun a => (a.1, a.2.map Term.var) := rfl
-  unfold Satisfies ConjunctiveQueries.Satisfies
-  rw [hbody]
-  constructor
-  · intro h a ha
-    have hmem := h _ (List.mem_map.mpr ⟨a, ha, rfl⟩)
-    have hmem' : (a.2.map Term.var).map (Term.eval σ) ∈ D a.1 := hmem
-    rw [hmap] at hmem'
-    exact hmem'
-  · intro h a ha
-    rw [List.mem_map] at ha
-    obtain ⟨b, hbQ, rfl⟩ := ha
-    change (b.2.map Term.var).map (Term.eval σ) ∈ D b.1
-    rw [hmap]
-    exact h b hbQ
+  simp only [Satisfies, ConjunctiveQueries.Satisfies, ofCQ, List.forall_mem_map, List.map_map,
+    Function.comp_def, Term.eval]
 
 /-- The embedding preserves answer sets: for every database `D` and constant-free query
 `Q`, `answers D (ofCQ Q) = ConjunctiveQueries.answers D Q` as sets of head tuples. Both answer
@@ -370,58 +327,13 @@ theorem contained_ofCQ_iff (Q Q' : CQ) :
 homomorphism of the constant-free queries. -/
 theorem hom_ofCQ_iff (Q' Q : CQ) (h : ℕ → ℕ) :
     Hom (ofCQ Q') (ofCQ Q) (Term.var ∘ h) ↔ ConjunctiveQueries.Hom Q' Q h := by
-  have hsubst : ∀ v : ℕ, (Term.var v).subst (Term.var ∘ h) = Term.var (h v) :=
-    fun v => rfl
-  have hcomp : ∀ l : List ℕ,
+  have hcomp (l : List ℕ) :
       (l.map Term.var).map (Term.subst (Term.var ∘ h)) = (l.map h).map Term.var := by
-    intro l
-    induction l with
-    | nil => rfl
-    | cons v l ih => simp only [List.map_cons, ih, hsubst]
-  have hinj : Function.Injective Term.var := fun _ _ hvar => Term.var.inj hvar
-  have hmap_inj : Function.Injective (List.map Term.var) :=
-    List.map_injective_iff.2 hinj
-  have hatom_inj :
-      Function.Injective (fun b : ℕ × List ℕ => (b.1, b.2.map Term.var)) := by
-    intro b c hbc
-    have hbc' : (b.1, b.2.map Term.var) = (c.1, c.2.map Term.var) := hbc
-    simp only [Prod.mk.injEq] at hbc'
-    obtain ⟨h1, h2⟩ := hbc'
-    exact Prod.ext h1 (hmap_inj h2)
-  have hhead' : (ofCQ Q').head = Q'.head.map Term.var := rfl
-  have hhead : (ofCQ Q).head = Q.head.map Term.var := rfl
-  have hbod' : (ofCQ Q').body = Q'.body.map fun b => (b.1, b.2.map Term.var) := rfl
-  have hbod : (ofCQ Q).body = Q.body.map fun b => (b.1, b.2.map Term.var) := rfl
-  have hhead_iff : (ofCQ Q').head.map (Term.subst (Term.var ∘ h)) = (ofCQ Q).head ↔
-      Q'.head.map h = Q.head := by
-    rw [hhead', hhead, hcomp]
-    exact hmap_inj.eq_iff
-  have hbody_iff :
-      (∀ a ∈ (ofCQ Q').body, (a.1, a.2.map (Term.subst (Term.var ∘ h))) ∈ (ofCQ Q).body) ↔
-      (∀ a ∈ Q'.body, (a.1, a.2.map h) ∈ Q.body) := by
-    rw [hbod', hbod]
-    constructor
-    · intro H a ha
-      have hmem := H _ (List.mem_map.mpr ⟨a, ha, rfl⟩)
-      have h1 : ((fun b => (b.1, b.2.map Term.var)) a).1 = a.1 := rfl
-      have h2 : ((fun b => (b.1, b.2.map Term.var)) a).2 = a.2.map Term.var := rfl
-      rw [h1, h2, hcomp] at hmem
-      have h3 : (a.1, (a.2.map h).map Term.var)
-          = (fun b => (b.1, b.2.map Term.var)) (a.1, a.2.map h) := rfl
-      rw [h3] at hmem
-      exact (List.mem_map_of_injective hatom_inj).mp hmem
-    · intro H a ha
-      rw [List.mem_map] at ha
-      obtain ⟨b, hbQ, rfl⟩ := ha
-      have h1 : ((fun b => (b.1, b.2.map Term.var)) b).1 = b.1 := rfl
-      have h2 : ((fun b => (b.1, b.2.map Term.var)) b).2 = b.2.map Term.var := rfl
-      rw [h1, h2, hcomp]
-      have h3 : (b.1, (b.2.map h).map Term.var)
-          = (fun b => (b.1, b.2.map Term.var)) (b.1, b.2.map h) := rfl
-      rw [h3]
-      exact List.mem_map.mpr ⟨_, H b hbQ, rfl⟩
-  unfold Hom ConjunctiveQueries.Hom
-  exact and_congr hhead_iff hbody_iff
+    simp only [List.map_map, Function.comp_def, Term.subst]
+  have hinj : Function.Injective (List.map Term.var) :=
+    List.map_injective_iff.2 fun _ _ => Term.var.inj
+  simp only [Hom, ConjunctiveQueries.Hom, ofCQ, List.forall_mem_map]
+  simp [hcomp, hinj.eq_iff, -List.map_map]
 
 end WithConstants
 

@@ -57,7 +57,7 @@ open scoped BigOperators
 variable {n : ℕ}
 
 local notation "biasedLaw(" p ")" =>
-  bernoulliProductMeasure (Subtype.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
+  bernoulliProductMeasure (NNReal.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))))
     (le_of_lt (And.right (Subtype.property p)))
 
 private theorem extendOff_empty (y : BoolCube n) (a : (∅ : Finset (Fin n)) → Bool) :
@@ -252,7 +252,7 @@ theorem generalizedInfluence_singleton (p : Set.Ioo (0 : ℝ) 1) (f : BoolCube n
 theorem generalizedInfluence_coordinate (p : Set.Ioo (0 : ℝ) 1) (i j : Fin n) :
     generalizedInfluence p (fun x => if x i then (1 : ℝ) else 0) {j} =
       if i = j then 1 else 0 := by
-  let q : NNReal := ⟨p, p.property.1.le⟩
+  let q : NNReal := .mk p p.property.1.le
   have hq : q ≤ 1 := p.property.2.le
   rw [generalizedInfluence_singleton]
   change (∫ y : BoolCube n,
@@ -266,7 +266,7 @@ theorem generalizedInfluence_coordinate (p : Set.Ioo (0 : ℝ) 1) (i j : Fin n) 
 
 private theorem integral_biasedLaw_half (p : Set.Ioo (0 : ℝ) 1) (hp : (p : ℝ) = 1 / 2)
     (f : BoolCube n → ℝ) : (∫ y : BoolCube n, f y ∂biasedLaw(p)) = 𝔼 y, f y := by
-  let q : NNReal := ⟨p, p.property.1.le⟩
+  let q : NNReal := .mk p p.property.1.le
   have hq : q ≤ 1 := p.property.2.le
   change (∫ y : BoolCube n, f y ∂bernoulliProductMeasure q hq) = _
   have hf : Integrable f (bernoulliProductMeasure q hq) := Integrable.of_finite

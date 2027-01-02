@@ -22,7 +22,6 @@ $$
 
 ## Proof depends on
 
-- [Localized Rademacher complexity of a star-shaped class is sub-root](star-hull-localized-rademacher-is-sub-root.md)
 - [Concentration of Lipschitz functions of Gaussian variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md)
 
 ## Sources

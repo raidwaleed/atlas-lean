@@ -12,6 +12,7 @@ public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.Digits.Lemmas
 import Mathlib.Data.Nat.PadicValNat
+import Mathlib.Data.List.Indexes
 
 /-!
 # Franklin's partition identity

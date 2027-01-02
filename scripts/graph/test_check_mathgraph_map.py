@@ -16,6 +16,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import clean_git_environment  # noqa: F401
 from scripts.graph import check_mathgraph_map as checker
 from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki

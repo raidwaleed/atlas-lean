@@ -12,6 +12,8 @@ Only the virus diffuses. Here $\alpha$ is the production rate of uninfected T ce
 
 $$T_0(r) = \frac{r - \mu_T + \sqrt{(r - \mu_T)^2 + 4\alpha r/T_{\max}}}{2r}\, T_{\max}, \qquad R_0(N, r) = \frac{\gamma N T_0(r)}{\mu_V}.$$
 
+At $r = 0$ the formula for $T_0$ is understood by continuity, $T_0(0) = \alpha/\mu_T$.
+
 The uninfected steady state is $\mathbf{X}_u = (T_u, 0, 0)$ with $T_u = T_0(r)$. Let $\mathcal{U} = \{(N,r) : R_0 < 1\}$ and $\mathcal{I} = \{(N,r) : R_0 > 1\}$.
 
 **Theorem.** $\mathbf{X}_u$ is asymptotically stable in $\mathcal{U}$ and unstable in $\mathcal{I}$.
@@ -23,6 +25,10 @@ The uninfected steady state is $\mathbf{X}_u = (T_u, 0, 0)$ with $T_u = T_0(r)$.
 ## Proof depends on
 
 None.
+
+## Proof sketch
+
+The linearization at the uninfected state generates an analytic semigroup on $(L^2)^3$ and also on $(H^2_{\mathrm{per}})^3$, where the nonlinear reaction terms are smooth and the linearized stability principle applies. The mode equation is $d_V\Delta V = c(\lambda)V$ with $c(\lambda) = \lambda + \mu_V - \gamma\mu_I N T_u/(\lambda + \mu_I)$. Here $c(\lambda)$ increases strictly for $\lambda \ge 0$ and $c(0) = \mu_V(1 - R_0)$, so the zero mode has a positive root exactly when $R_0 > 1$. For $R_0 < 1$ the quadratic $(\lambda + \mu_I)(c(\lambda) + d_V\lambda_k)$ has positive linear and constant coefficients for every mode, where $-\lambda_k$ are the eigenvalues of the periodic Laplacian, and the remaining T-cell eigenvalue is negative.
 
 ## Sources
 

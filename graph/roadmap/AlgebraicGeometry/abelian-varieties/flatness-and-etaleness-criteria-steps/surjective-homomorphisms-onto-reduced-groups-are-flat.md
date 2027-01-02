@@ -1,37 +1,18 @@
 # Surjective homomorphisms onto reduced group schemes are flat
 
-This node is still to be broken down: the statement is precise, but its proof is not (see
-Expansion).
-
-Let $k$ be a field and $f \colon G \to H$ a homomorphism of group schemes of finite type over $k$
-with $H$ reduced. If $f$ is surjective, then $f$ is faithfully flat. In particular a surjective
-homomorphism onto a smooth group scheme over $k$ is flat.
+Let $k$ be a field and $f \colon G \to H$ a homomorphism of
+[group schemes](group-schemes-over-a-base.md) of finite type over $k$ with $H$ reduced. If $f$
+is surjective, then $f$ is faithfully
+[flat](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md).
+In particular a surjective homomorphism onto a
+[smooth](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
+group scheme over $k$ is flat.
 
 **Proof sketch.** An open subset of $H$ meeting only one irreducible component of $H$ is integral, as $H$ is
 reduced, and by
 [generic flatness](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/exists-ne-zero-flat-localization-tensor.md)
 $f$ is flat over a nonempty open subset of it; as $f$ is surjective this gives a point of $G$ at
 which $f$ is flat, and translations make $f$ flat everywhere.
-
-## Depends on
-
-- [Group schemes over a base](group-schemes-over-a-base.md), for homomorphisms of group schemes
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for flatness
-- [Smooth morphisms of schemes](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md),
-  for smooth targets
-
-## Proof depends on
-
-- [Generic flatness](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/exists-ne-zero-flat-localization-tensor.md),
-  for a point of flatness
-- [Openness of the flat locus](../../../RingTheory/modules/flatness-and-faithfully-flat-descent/is-open-set-of-flat-localization-at-prim.md),
-  the affine Noetherian case of the openness of the flat locus, for the translation step
-- [Density of rational points over an algebraically closed field](../../schemes-and-morphisms/schemes-affine-schemes-and-stalks/points-and-sections-of-schemes/dense-set-of-exists-section-of-is-alg-cl.md),
-  for the translation step
-- [Smooth schemes over a field are reduced](../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/smooth-morphisms/is-reduced-of-smooth-over-field.md),
-  for smooth targets
-- [Flatness at one point of a group scheme homomorphism](flatness-at-one-point-of-a-group-scheme-homomorphism.md),
-  for the translation step
 
 ## Sources
 

@@ -49,31 +49,13 @@ namespace Cslib.Algorithms.Lean.MillerRabin
 open Cslib.Algorithms.Lean TimeM ModularExponentiation
 
 /-- Uniqueness of the decomposition `m = 2^k d` with `d` odd. -/
-private theorem two_pow_mul_odd_inj :
-    ∀ {k t d u : ℕ}, 2 ^ k * d = 2 ^ t * u → Odd d → Odd u → k = t ∧ d = u := by
-  intro k
-  induction k with
-  | zero =>
-      intro t d u h hd hu
-      rcases t with _ | t
-      · simpa using h
-      · exfalso
-        rw [pow_zero, one_mul] at h
-        rw [h, pow_succ] at hd
-        exact (Nat.not_even_iff_odd.2 hd) ⟨2 ^ t * u, by ring⟩
-  | succ k ih =>
-      intro t d u h hd hu
-      rcases t with _ | t
-      · exfalso
-        rw [pow_zero, one_mul] at h
-        rw [← h, pow_succ] at hu
-        exact (Nat.not_even_iff_odd.2 hu) ⟨2 ^ k * d, by ring⟩
-      · have h' : 2 ^ k * d = 2 ^ t * u := by
-          rw [pow_succ, pow_succ] at h
-          have : 2 * (2 ^ k * d) = 2 * (2 ^ t * u) := by linarith
-          omega
-        obtain ⟨h1, h2⟩ := ih h' hd hu
-        exact ⟨by rw [h1], h2⟩
+private theorem two_pow_mul_odd_inj {k t d u : ℕ} (h : 2 ^ k * d = 2 ^ t * u) (hd : Odd d)
+    (hu : Odd u) : k = t ∧ d = u := by
+  have exponent_le {k t d u : ℕ} (h : 2 ^ k * d = 2 ^ t * u) (hu : Odd u) : k ≤ t :=
+    (Nat.pow_dvd_pow_iff_le_right Nat.one_lt_two).1
+      ((Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hu)).dvd_of_dvd_mul_right ⟨d, h.symm⟩)
+  obtain rfl := (exponent_le h hu).antisymm (exponent_le h.symm hd)
+  exact ⟨rfl, Nat.eq_of_mul_eq_mul_left (by positivity) h⟩
 
 private theorem natCast_eq_one_iff' {n x : ℕ} (hn : 1 < n) : (x : ZMod n) = 1 ↔ x % n = 1 := by
   rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff', Nat.one_mod_eq_one.2 (by omega)]
@@ -102,32 +84,24 @@ theorem witnessLoop_eq_false_of {n : ℕ} (hn : 2 < n) :
   intro k
   induction k with
   | zero =>
-      intro x _ h
-      rcases h with rfl | ⟨i, hi, _⟩
+      rintro x _ (rfl | ⟨i, hi, _⟩)
       · simp [witnessLoop]
       · omega
   | succ k ih =>
       intro x hx h
-      simp only [witnessLoop, ret_bind]
-      split_ifs with hc
-      · exfalso
-        rcases h with rfl | ⟨i, hi, hxi⟩
-        · exact hc.2.1 rfl
-        · rcases i with _ | j
-          · rw [pow_zero, pow_one, Nat.mod_eq_of_lt hx] at hxi
-            exact hc.2.2 hxi
-          · rw [← pow_two_pow_mod', hc.1, one_pow, Nat.one_mod_eq_one.2 (by omega)] at hxi
-            omega
-      · refine ih _ (Nat.mod_lt _ (by omega)) ?_
-        rcases h with rfl | ⟨i, hi, hxi⟩
-        · left; simp [Nat.one_mod_eq_one.2 (show n ≠ 1 by omega)]
-        · rcases i with _ | j
-          · rw [pow_zero, pow_one, Nat.mod_eq_of_lt hx] at hxi
-            left
-            rw [hxi]
-            exact sub_one_mul_sub_one_mod (by omega)
-          · right
-            exact ⟨j, by omega, by rw [pow_two_pow_mod']; exact hxi⟩
+      have hone : 1 % n = 1 := Nat.mod_eq_of_lt (by omega)
+      obtain ⟨hc, hnext⟩ : ¬(x * x % n = 1 ∧ x ≠ 1 ∧ x ≠ n - 1) ∧
+          (x * x % n = 1 ∨ ∃ i < k, (x * x % n) ^ (2 ^ i) % n = n - 1) := by
+        rcases h with rfl | ⟨_ | j, hi, hxi⟩
+        · simp [hone]
+        · obtain rfl : x = n - 1 := by rwa [pow_zero, pow_one, Nat.mod_eq_of_lt hx] at hxi
+          exact ⟨fun hc => hc.2.2 rfl, .inl (sub_one_mul_sub_one_mod (by omega))⟩
+        · rw [← pow_two_pow_mod'] at hxi
+          refine ⟨fun hc => ?_, .inr ⟨j, by omega, hxi⟩⟩
+          rw [hc.1, one_pow, hone] at hxi
+          omega
+      simp only [witnessLoop, ret_bind, hc, ite_false]
+      exact ih _ (Nat.mod_lt _ (by omega)) hnext
 
 /-- **The Miller–Rabin non-witnesses, by congruences.** For `n > 2`, with `n - 1 = 2^t u` and `u`
 odd (`twoAdicSplit`), `WITNESS(a, n)` reports no witness if and only if `a^u ≡ 1 (mod n)` or
@@ -140,14 +114,10 @@ theorem witness_eq_false_iff {n a : ℕ} (hn : 2 < n) :
         ∃ i < (twoAdicSplit (n - 1)).1, a ^ (2 ^ i * (twoAdicSplit (n - 1)).2) % n = n - 1) := by
   refine ⟨witness_eq_false_imp (by omega), fun h => ?_⟩
   obtain ⟨_, hodd⟩ := twoAdicSplit_spec (n - 1) (by omega)
-  have hu : 0 < (twoAdicSplit (n - 1)).2 := by omega
   simp only [witness, ret_bind]
-  rw [modularExponentiation_correct a _ n hu]
+  rw [modularExponentiation_correct a _ n (by omega)]
   refine witnessLoop_eq_false_of hn _ _ (Nat.mod_lt _ (by omega)) ?_
-  rcases h with h | ⟨i, hi, h⟩
-  · exact Or.inl h
-  · refine Or.inr ⟨i, hi, ?_⟩
-    rwa [← Nat.pow_mod, ← pow_mul, Nat.mul_comm]
+  simpa only [← Nat.pow_mod, ← pow_mul, Nat.mul_comm] using h
 
 /-- **Miller–Rabin non-witnesses are exactly the bases to which `n` is a strong pseudoprime.**
 For an odd composite `n` and every natural `a`, `n` is a strong pseudoprime to the base
@@ -157,35 +127,15 @@ number-theoretic and the algorithmic definitions; both sides depend only on `a m
 theorem isStrongPseudoprime_iff_witness_eq_false {n : ℕ} (hn : 1 < n) (hcomp : ¬ n.Prime)
     (hodd : Odd n) (a : ℕ) :
     MetaMathlibExt.IsStrongPseudoprime n (a : ZMod n) ↔ (witness a n).ret = false := by
-  have hn2 : 2 < n := by
-    rcases hodd with ⟨m, rfl⟩
-    rcases m with _ | m
-    · omega
-    · rcases m with _ | m
-      · exact absurd Nat.prime_three hcomp
-      · omega
+  have hn2 : 2 < n := lt_of_le_of_ne hn (by rintro rfl; exact absurd hodd (by decide))
   obtain ⟨hsplit, hu⟩ := twoAdicSplit_spec (n - 1) (by omega)
-  set t := (twoAdicSplit (n - 1)).1
-  set u := (twoAdicSplit (n - 1)).2
   rw [witness_eq_false_iff hn2, MetaMathlibExt.isStrongPseudoprime_iff]
+  simp only [← Nat.cast_pow, natCast_eq_one_iff' hn, natCast_eq_neg_one_iff' hn]
   constructor
   · rintro ⟨-, -, -, k, d, hkd, hd, h⟩
-    obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_inj (hkd.symm.trans hsplit) hd
-      (Nat.odd_iff.2 hu)
-    rcases h with h | ⟨i, hi, h⟩
-    · left
-      rwa [← Nat.cast_pow, natCast_eq_one_iff' hn] at h
-    · right
-      refine ⟨i, hi, ?_⟩
-      rwa [← Nat.cast_pow, natCast_eq_neg_one_iff' hn] at h
-  · intro h
-    refine ⟨hn, hcomp, hodd, t, u, hsplit, Nat.odd_iff.2 hu, ?_⟩
-    rcases h with h | ⟨i, hi, h⟩
-    · left
-      rwa [← Nat.cast_pow, natCast_eq_one_iff' hn]
-    · right
-      refine ⟨i, hi, ?_⟩
-      rwa [← Nat.cast_pow, natCast_eq_neg_one_iff' hn]
+    obtain ⟨rfl, rfl⟩ := two_pow_mul_odd_inj (hkd.symm.trans hsplit) hd (Nat.odd_iff.2 hu)
+    exact h
+  · exact fun h => ⟨hn, hcomp, hodd, _, _, hsplit, Nat.odd_iff.2 hu, h⟩
 
 open Classical in
 /-- **Rabin's `1/4` bound for strong pseudoprimes.** An odd composite `n` is a strong pseudoprime

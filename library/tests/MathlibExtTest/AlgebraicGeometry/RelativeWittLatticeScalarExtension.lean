@@ -37,13 +37,11 @@ private abbrev W := WittVector 2 k
 private def coeffs : CoefficientData 2 k W 2 where
   complete := WittVector.isAdicCompleteIdealSpanP (p := 2) (k := k)
   perfect := PerfectRing.bijective_frobenius
-  uniformizer_nonzero := (WittVector.irreducible 2).ne_zero
   maximal := (WittVector.irreducible 2).maximalIdeal_eq
   residue := (Ideal.quotEquivOfEq (WittVector.irreducible 2).maximalIdeal_eq).trans
     WittVector.quotientPEquiv
   residue_normalized := by ext x; rfl
   ramification := 1
-  ramification_positive := Nat.zero_lt_one
   ramification_ideal := (pow_one _).symm
 
 private def src : PerfectAlgebra 2 k :=

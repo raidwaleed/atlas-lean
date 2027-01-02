@@ -231,10 +231,13 @@ class SafeMathMarkdown(unittest.TestCase):
         for text in (" " * 40 + "a diagram {x}", "> " * 40 + "a quote {x}", "\t1. " * 40 + "{x}",
                      "{x}\n" + "    " * 20 + "code\n" * 2000, "`" * 20000 + " {x}", "<!--" * 5000 + " {x}",
                      "\\begin{x}" * 5000 + " {y}", "$$a " * 5000 + "{x}", "```\n" * 5000 + "{x}",
-                     "".join("`" * (i % 7 + 1) + "a " for i in range(5000)) + "{x}"):
+                     "".join("`" * (i % 7 + 1) + "a " for i in range(5000)) + "{x}",
+                     "".join("`" * i + "a " for i in range(300)) + "{x}", "{x}\n\n" + "- a\n" * 20000,
+                     "{x}\n" + "1. a\n 1. b\n 2. c\n" * 2000):
             started = time.monotonic()
             wiki.escaped_markdown(text)
             wiki.kept_markdown(text)
+            wiki.page_body(text)
             self.assertLess(time.monotonic() - started, 2, text[:40])
 
     def test_code_spans_are_read_as_the_site_reads_them(self) -> None:
@@ -318,6 +321,144 @@ class SafeMathMarkdown(unittest.TestCase):
         # Nor does the site refuse what keeps plain-text math from being a link.
         page = f"# Result\n\n{wiki.safe_math_markdown('∑ [x^{λ+δ}](a_δ f).')}\n"
         self.assertEqual(publishable_article(page)[1], ())
+
+
+class PageBody(unittest.TestCase):
+    """A docstring's text in the site's Markdown (page_body), its paragraphs as docstring_parts gives them."""
+
+    def body(self, docstring: str) -> str:
+        return wiki.page_body(wiki.docstring_parts(docstring).statement)
+
+    def shown(self, docstring: str) -> str:
+        """The HTML the site makes of it, each formula as `display` or `inline` and its TeX."""
+        from autoform_cli.ui.publishable import SITE_EXTENSION_CONFIGS, SITE_EXTENSIONS, markdown_renderer
+        parser = markdown_renderer.Markdown(extensions=list(SITE_EXTENSIONS), extension_configs=SITE_EXTENSION_CONFIGS)
+        html = parser.convert(self.body(docstring))
+        for kind, formula in (("display", r'<div class="arithmatex">\\\[(.*?)\\\]</div>'),
+                              ("inline", r'<span class="arithmatex">\\\((.*?)\\\)</span>')):
+            html = re.sub(formula, rf"{kind} \1", html, flags=re.S)
+        return " ".join(html.split())
+
+    def test_a_display_formula_is_a_paragraph_of_its_own_wherever_it_stands(self) -> None:
+        for docstring, body in (
+            ("The sum is\n$$x$$\nfor all $y$.", "The sum is\n\n$$x$$\n\nfor all $y$."),
+            ("The sum is $$x\n- y$$ for all $y$.", "The sum is\n\n$$x\n- y$$\n\nfor all $y$."),
+            ("**Both.** $$x$$ and $$y.$$", "**Both.**\n\n$$x$$\n\nand\n\n$$y.$$"),
+            ("The sum $a$$b$ is $$x$$", "The sum $a$$b$ is\n\n$$x$$"),
+            ("For \\$$x$ or $$y$$", "For \\$$x$ or\n\n$$y$$"),
+            ("For x_i and \\*y $$z$$", "For x_i and \\*y\n\n$$z$$"),
+            # Two in a row stand two blank lines apart, as on the pages the wiki has.
+            ("Both\n$$x$$\n$$y$$", "Both\n\n$$x$$\n\n\n\n$$y$$"),
+            # A star that emphasises nothing, as Lean's documentation reads it, keeps none in its line.
+            ("**The Q*(a) update.** Here $$x$$.", "**The Q*(a) update.** Here\n\n$$x$$\n\n."),
+            ("The Q*(a) update $$x$$", "The Q*(a) update\n\n$$x$$"),
+        ):
+            with self.subTest(docstring=docstring):
+                self.assertEqual(self.body(docstring), body)
+                self.assertEqual(self.shown(docstring).count("display"), docstring.count("$$") // 2)
+
+    def test_an_operator_a_year_or_a_quotation_sign_beside_a_formula_stays_text(self) -> None:
+        for docstring, body in (
+            ("The result is $$a$$\n+ $$b$$.", "The result is\n\n$$a$$\n\n\\+\n\n$$b$$\n\n."),
+            ("$$x$$\n- 1 is positive", "$$x$$\n\n\\- 1 is positive"),
+            ("$$x$$ * y\n$$z$$\n1998. D\n$$w$$ > 0", "$$x$$\n\n\\* y\n\n$$z$$\n\n1998\\. D\n\n$$w$$\n\n\\> 0"),
+            # A sign left alone below a line would make it a heading.
+            ("The result is\n- $$a$$ or\n= $$b$$", "The result is -\n\n$$a$$\n\nor =\n\n$$b$$"),
+        ):
+            with self.subTest(docstring=docstring):
+                self.assertEqual(self.body(docstring), body)
+                self.assertNotRegex(self.shown(docstring), r"\$|<(?!/?p>)")
+        # In a list item too.
+        self.assertEqual(self.body("1. It is $$a$$\n   + $$b$$\n2. c"),
+                         "1. It is\n\n    $$a$$\n\n    \\+\n\n    $$b$$\n\n2. c")
+
+    def test_a_docstring_that_holds_more_than_text_and_lists_stays_as_written(self) -> None:
+        # Where a formula within its line stays, the check reports it (test_check_pages).
+        item = ("1. as in\n   ```lean\n   def a := 1 -- a comment\n   + 2\n\n   def b := \"$$x$$ c\"\n   ```\n"
+                "2. d $$y$$ e")
+        for docstring in (
+            # A formula that bold text, emphasis, a link or an image holds.
+            "**The bound $a$ and $$x$$ hold.** More.", "__The bound $$x$$.__", "*The bound $$x$$* and a*b",
+            "*A bound (*b $$x$$ c*) d*",
+            "See [the bound $$x$$](https://a.org \"A title\").", "[a](b.md \"See $$x$$\")", "![the bound $$x$$][a]",
+            # Code, a quotation, a table, a heading, a rule, HTML, a link's definition, another display formula, a tab.
+            item, item.replace("```", "~~~"), "```\na\n```\n\nb $$x$$ c", "~~~\na\n~~~\n\nb $$x$$ c",
+            "- a\n\n      code $$x$$", "a\n\n    code $$x$$ b",
+            "-      code\n- $$x$$ b", "> The bound $$x$$.", "- > The bound $$x$$ b", "a | b\n---|---\n$$x$$ c | d",
+            "| a |\n|---|\n| $$x$$ |",
+            "The bound\n---\n$$x$$ a", "a $$x$$ b\n\n***", "---$$x$$ a", "<b>a $$x$$</b>", "<https://a.org> $$x$$ a",
+            "$$x$$ [a]: https://a.org", "\\[x\\] and $$y$$", "\\begin{a} $$x$$", "a\t$$x$$ b", "- - a $$x$$",
+            "1. +\n   a $$x$$", "1.\n   a $$x$$ b", "a\n\n+\n  b $$x$$",
+            # A formula nothing closes, or that a blank line or code parts.
+            "a $$x$$ b $$y", "a $$x\n\ny$$ b $$z$$", "a $$`x`$$ b",
+            # An item whose formula, code or text has a line that the site would take for an item.
+            "1. $$x\n   - y$$ b\n2. a", "1. a `b\n   1. c`\n2. $$x$$ d", "- a\n  + 1 $$x$$ b",
+            "1. a\n       1. b\n       2. c $$x$$", "1. For $$x$$ consider:\n    - a\n2. b",
+            # A list right after one of the other kind, which the site would join.
+            "1. a $$x$$\n\n- b", "- a $$x$$\n- b\n\n1. c\n2. d", "Here:\n\n  - a $$x$$\n1. b\n2. c",
+            # Two markers right after a formula, operators or a list.
+            "1. For $$x$$\n   - a\n   - b\n2. c", "Then $$x$$\n+ $$y$$\n+ $$z$$", "For $$x$$\n- a\n  1. b",
+            # A marker that stands left of the text of the item above.
+            "1. a $$x$$\n- b", "- a\n\n  b $$x$$ c\n1. d",
+        ):
+            with self.subTest(docstring=docstring):
+                written = "\n\n".join(paragraph.strip() for paragraph in docstring.split("\n\n"))
+                self.assertEqual(self.body(docstring), written)
+        self.assertEqual(self.body("# The bound $$x$$"), "\\# The bound $$x$$")
+        self.assertEqual(self.body("> a\n\nb\n$$x$$\nc $$y$$"), "> a\n\nb\n\n$$x$$\n\nc $$y$$")
+        self.assertEqual(self.body("$$x$$\n- a\n- b $$y$$"), "$$x$$\n\n- a\n- b $$y$$")
+
+    def test_a_list_item_keeps_its_formulas_and_its_paragraphs(self) -> None:
+        # Lean's documentation wants them under the item's text, the site four spaces in.
+        docstring = ("Then:\n\n1. for $a$,\n   $$x\n     y$$\n   where\n   b;\n2. $$z$$ for c;\n3. d.\n\n"
+                     "   Moreover\n\n   $$w$$\n\n   if e;\n4. f.\n\nEnd.")
+        self.assertEqual(self.body(docstring),
+                         "Then:\n\n1. for $a$,\n\n    $$x\n      y$$\n\n    where\n    b;\n\n2. $$z$$\n\n    for c;\n\n"
+                         "3. d.\n\n    Moreover\n\n    $$w$$\n\n    if e;\n\n4. f.\n\nEnd.")
+        self.assertEqual(self.shown(docstring),
+                         "<p>Then:</p> <ol> <li> <p>for inline a,</p> display x y <p>where b;</p> </li> "
+                         "<li> display z <p>for c;</p> </li> "
+                         "<li> <p>d.</p> <p>Moreover</p> display w <p>if e;</p> </li> "
+                         "<li> <p>f.</p> </li> </ol> <p>End.</p>")
+
+        # A star left open in one item is no emphasis of the next.
+        self.assertEqual(self.body("- a*b\n- $$x$$ c"), "- a*b\n- $$x$$\n\n    c")
+
+    def test_a_list_within_an_item_stays_in_it(self) -> None:
+        docstring = "* a\n  1. b $$x$$ c\n  2. d\n* e\n  - f\n  - g\n\n  - h"
+        self.assertEqual(self.body(docstring),
+                         "* a\n    1. b\n\n        $$x$$\n\n        c\n\n    2. d\n\n* e\n    - f\n    - g\n\n    - h")
+        self.assertEqual(re.findall(r"</?[uo]l>|\b[a-h]\b", self.shown(docstring)),
+                         ["<ul>", "a", "<ol>", "b", "c", "d", "</ol>", "e", "<ul>", "f", "g", "h", "</ul>", "</ul>"])
+
+    def test_a_list_after_a_formula_in_an_item_stays_in_it(self) -> None:
+        for docstring in ("1. For $$f$$ consider:\n    - a\n    - b\n2. Next.",
+                          "1. For\n   $$f$$\n   consider:\n   - a\n   - b\n2. Next."):
+            with self.subTest(docstring=docstring):
+                self.assertEqual(self.body(docstring),
+                                 "1. For\n\n    $$f$$\n\n    consider:\n\n    - a\n    - b\n\n2. Next.")
+                self.assertEqual(re.findall(r"</?[uo]l>|\b[ab]\b|Next", self.shown(docstring)),
+                                 ["<ol>", "<ul>", "a", "b", "</ul>", "Next", "</ol>"])
+
+    def test_numbers_right_after_a_line_of_text_open_a_list_only_where_they_count(self) -> None:
+        for docstring, body in (("Then:\n1. a\n   $$x$$\n2. b", "Then:\n\n1. a\n\n    $$x$$\n\n2. b"),
+                                ("If\n$$x$$\n1. a\n2. b", "If\n\n$$x$$\n\n1. a\n2. b"),
+                                ("Then:\n1. a\n   1. b\n   2. c\n2. d", "Then:\n\n1. a\n    1. b\n    2. c\n2. d")):
+            with self.subTest(docstring=docstring):
+                self.assertEqual(self.body(docstring), body)
+        # A year, a page's number or the number a sentence ends with opens none, however long, nor does an operator or
+        # any other bullet, nor a number within bold text.
+        for docstring in ("It was so until\n1998. Then a.", "The ratio is\n1. Then a.", "See pp.\n2. a\n3. b",
+                          "See\n1. a\n3. b", "a tends to\n0. So does b, to\n0. Both are c.", "a is\n1. b is\n1. c",
+                          "It is\n" + "1" * 5000 + ". Then a.", "**Then\n1. a\n2. b**",
+                          "For n\n+ 2 and m\n- 1, where\n* is the product.", "Then:\n- a\n- b"):
+            with self.subTest(docstring=docstring[:40]):
+                self.assertEqual(self.body(docstring), docstring)
+
+    def test_what_the_site_reads_as_lean_does_stays_as_written(self) -> None:
+        for docstring in ("**A.** Let $a$ be\n  b.\n\n1. c\n   d\n2. e\n\n- f\n\n- g", "a - b, `- d`\n\nE * f"):
+            with self.subTest(docstring=docstring):
+                self.assertEqual(self.body(docstring), docstring)
 
 
 class NameTitle(unittest.TestCase):
@@ -678,6 +819,14 @@ class SourceClaims(unittest.TestCase):
         self.assertEqual(page.count("## Remarks"), 1)
         self.assertIn("## Remarks\n\nThe source's claims beyond the statement above. First claim.\n\n"
                       "Second claim.\n\n## Depends on", page)
+
+    def test_a_formula_or_a_list_the_remarks_start_with_stands_below_the_opener(self) -> None:
+        # Beside the opener, the site would show the one as typed and the other as running text.
+        for claim, shown in (("$$x^2 > 0$$ for every real $x$.", "$$x^2 > 0$$\n\nfor every real $x$."),
+                             ("1. a\n2. b", "1. a\n2. b"), ("\n- a\n- b", "- a\n- b")):
+            with self.subTest(claim=claim):
+                page = wiki.render_target(self.target(f"A statement.\n\nSource claims: {claim}"), None)
+                self.assertIn(f"## Remarks\n\nThe source's claims beyond the statement above.\n\n{shown}\n\n## ", page)
 
     def test_a_remark_opens_no_section_of_its_own(self) -> None:
         page = wiki.render_target(self.target("A statement.\n\nSource claims: A claim.\n## Proof\nmore."), None)

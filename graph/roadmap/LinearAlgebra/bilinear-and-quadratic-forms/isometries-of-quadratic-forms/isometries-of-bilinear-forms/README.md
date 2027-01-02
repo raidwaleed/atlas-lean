@@ -12,4 +12,4 @@ An isometry need not be bijective, even between nondegenerate forms: the inclusi
 
 ## In Mathlib
 
-- [`LinearMap.BilinForm.IsometryEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean#L39 "LinearMap.BilinForm.IsometryEquiv"): the invertible version, a linear equivalence preserving all pairings.
+- [`LinearMap.BilinForm.IsometryEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/BilinearForm/IsometryEquiv.lean#L42 "LinearMap.BilinForm.IsometryEquiv"): the invertible version, a linear equivalence preserving all pairings.

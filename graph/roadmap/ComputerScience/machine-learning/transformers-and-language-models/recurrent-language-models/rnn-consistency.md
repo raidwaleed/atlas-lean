@@ -9,6 +9,7 @@ $$
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 
 ## Proof depends on

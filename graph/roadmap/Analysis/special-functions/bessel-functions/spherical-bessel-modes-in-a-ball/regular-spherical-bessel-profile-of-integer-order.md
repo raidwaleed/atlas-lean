@@ -1,15 +1,20 @@
 # Regular spherical Bessel profile of integer order
 
-For an integer $\ell\ge0$, the spherical Bessel equation in the positive, dimensionless argument $s$ is
+For an integer $\ell\ge0$, the first-kind spherical Bessel function $j_\ell:\mathbb R\to\mathbb C$ is
+
+$$j_\ell(s)=\sqrt{\frac{\pi}{2s}}\,J_{\ell+1/2}(s)\qquad(s>0),$$
+
+where $J_\nu$ is the [Bessel function of the first kind](../bessel-j.md). For $s\le0$ the value is $0$, by convention.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+The spherical Bessel equation in the positive, dimensionless argument $s$ is
 
 $$s^2F''(s)+2sF'(s)+\bigl(s^2-\ell(\ell+1)\bigr)F(s)=0.$$
 
-The first-kind spherical Bessel function $j_\ell$ is normalized by $j_\ell(s)=\sqrt{\pi/(2s)}J_{\ell+1/2}(s)$ for $s>0$. This selects the regular radial solution, not just its span. The prime on $j_\ell'$ denotes differentiation in $s$.
-
-## Depends on
-
-- [Bessel function of the first kind](../bessel-j.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+Primes, also in $j_\ell'$, denote differentiation in $s$. On $s>0$ the function $j_\ell$ solves this equation: see [Regular spherical Bessel functions solve the spherical Bessel equation](spherical-bessel-functions-solve-the-spherical-bessel-equation.md). On $s>0$ the normalization above selects the regular radial solution, not just its span: it extends continuously to $s=0$ from the right. For $\ell=0$ the value $0$ at $s=0$ is not the limit of $j_0(s)$ as $s\downarrow0$, which is $1$.
 
 ## Sources
 

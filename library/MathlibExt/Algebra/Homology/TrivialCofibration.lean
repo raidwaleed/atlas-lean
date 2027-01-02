@@ -50,9 +50,9 @@ instance instIsStableUnderCobaseChangeTrivCof : (trivCof C).IsStableUnderCobaseC
     have sq : IsPushout f g (pushout.inl f g) (pushout.inr f g) := IsPushout.of_hasPushout f g
     have hm' : Mono (pushout.inr f g) := inferInstance
     refine ⟨hm', ?_⟩
-    have h1 : IsIso (cokernel.map f (pushout.inr f g) g (pushout.inl f g) sq.w) :=
+    have h1 : IsIso (cokernel.map f (pushout.inr f g) g (pushout.inl f g) sq.w.symm) :=
       isIso_cokernel_map_of_isPushout sq.flip.flip
-    have e := asIso (cokernel.map f (pushout.inr f g) g (pushout.inl f g) sq.w)
+    have e := asIso (cokernel.map f (pushout.inr f g) g (pushout.inl f g) sq.w.symm)
     have hS : ∀ {K L : CochainComplex C ℤ} (φ : K ⟶ L) [Mono φ],
         (ShortComplex.mk φ (cokernel.π φ) (cokernel.condition _)).ShortExact := fun φ _ =>
       { exact := ShortComplex.exact_cokernel _

@@ -8,6 +8,9 @@ the theorem for zeros. Throughout, a place of $\mathbb{Q}$ is a prime $p$ or $\i
 $\mathbb{Q}_\infty = \mathbb{R}$, and $\langle a_1, \dots, a_n \rangle$ is the form
 $a_1 x_1^2 + \dots + a_n x_n^2$.
 
+Mathematics Subject Classification (MSC2020): 11E12.
+
+- [Quadratic forms and lattices over number fields: core results](quadratic-forms-and-lattices-over-core-results.md)
 - [Hasse–Minkowski theorem for diagonal forms over $\mathbb{Q}$](exists-diagonal-eq-zero-iff-forall-local.md)
 - [Hasse–Minkowski theorem for representations by diagonal forms over $\mathbb{Q}$](exists-diagonal-eq-iff-forall-local.md)
 - [Hasse–Minkowski theorem for diagonal quaternary forms over `ℚ`](exists-quaternary-eq-zero-of-forall-loca.md)

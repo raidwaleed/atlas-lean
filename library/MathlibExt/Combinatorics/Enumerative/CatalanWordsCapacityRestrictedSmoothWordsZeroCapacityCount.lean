@@ -23,14 +23,11 @@ length `n + 1` ending in `2` in `dist_one`. A restricted smooth word of capacity
 ending in `2` never returns to `1`, so deleting the initial `1` and lowering the other
 letters by one identifies the zero-capacity restricted words of length `m + 2` ending in `2`
 with the zero-capacity smooth words of length `m + 1` ending in `1` in `reduce_two`, and
-`eval_ending_two` and `eval_ending_two_two` then apply Theorem 6
-(`smoothWords_zero_capacity_count`) to count them. The small ending-letter counts
-`r^*(2, 1)` and `r^*(3, 1)` come from `dist_one`, and `r^*(2, 2)` comes from `reduce_two`
-and Theorem 6. Only `r^*(n)` is obtained by summing over the last letter, in
+`eval_ending_two` then applies Theorem 6 (`smoothWords_zero_capacity_count`) to count them
+for `m + 2` at least `3`. Only `r^*(n)` is obtained by summing over the last letter, in
 `eval_total_by_last` and `eval_total_add_four` using `restrictedSmoothCapacityDist_eval_zero`
-for last letters of at least three. Only the length-one counts (`eval_ending_one_small`
-and `eval_ending_two_one`) and the totals for `n` at most `3` (`eval_total_one`,
-`eval_total_two` and `eval_total_three`) are checked by `decide`.
+for last letters of at least three. All counts for `n` at most `3` are checked by `decide`
+in the theorem itself.
 
 ## References
 
@@ -197,30 +194,6 @@ private theorem reduce_two (m : ℕ) :
   rw [eval_capacityDist_zero, eval_capacityDist_zero]
   exact_mod_cast hc
 
-private theorem eval_ending_one_small : (restrictedSmoothCapacityDist 1 1).eval 0 = 1 := by
-  have hcard : ((wordsEndingIn (restrictedSmoothWords 1) 1).filter
-      fun w => wordCapacity w = 0).card = 1 := by
-    decide
-  simp [restrictedSmoothCapacityDist, eval_capacityDist_zero, hcard]
-
-private theorem eval_ending_two_one : (restrictedSmoothCapacityDist 1 2).eval 0 = 0 := by
-  have hcard : ((wordsEndingIn (restrictedSmoothWords 1) 2).filter
-      fun w => wordCapacity w = 0).card = 0 := by
-    decide
-  simp [restrictedSmoothCapacityDist, eval_capacityDist_zero, hcard]
-
-private theorem eval_ending_two_two : (restrictedSmoothCapacityDist 2 2).eval 0 = 1 := by
-  rw [show (2 : ℕ) = 0 + 2 by omega, reduce_two]
-  exact (smoothWords_zero_capacity_count 2 le_rfl).2.1
-
-private theorem eval_ending_one_two : (restrictedSmoothCapacityDist 2 1).eval 0 = 0 := by
-  rw [show (2 : ℕ) = 0 + 2 by omega, dist_one]
-  exact eval_ending_two_one
-
-private theorem eval_ending_one_three : (restrictedSmoothCapacityDist 3 1).eval 0 = 1 := by
-  rw [show (3 : ℕ) = 1 + 2 by omega, dist_one]
-  exact eval_ending_two_two
-
 private theorem eval_ending_two (n : ℕ) (hn : 3 ≤ n) :
     (restrictedSmoothCapacityDist n 2).eval 0 = 2 ^ (n - 3) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
@@ -285,21 +258,6 @@ private theorem eval_total_add_four (m : ℕ) :
     sum_add_distrib, hweighted, hrow, pow_succ]
   ring
 
-private theorem eval_total_one : (capacityDist (restrictedSmoothWords 1)).eval 0 = 1 := by
-  have hcard : ((restrictedSmoothWords 1).filter fun w => wordCapacity w = 0).card = 1 := by
-    decide
-  simp [eval_capacityDist_zero, hcard]
-
-private theorem eval_total_two : (capacityDist (restrictedSmoothWords 2)).eval 0 = 1 := by
-  have hcard : ((restrictedSmoothWords 2).filter fun w => wordCapacity w = 0).card = 1 := by
-    decide
-  simp [eval_capacityDist_zero, hcard]
-
-private theorem eval_total_three : (capacityDist (restrictedSmoothWords 3)).eval 0 = 3 := by
-  have hcard : ((restrictedSmoothWords 3).filter fun w => wordCapacity w = 0).card = 3 := by
-    decide
-  simp [eval_capacityDist_zero, hcard]
-
 end restrictedSmoothWords_zero_capacity_count
 
 open restrictedSmoothWords_zero_capacity_count in
@@ -320,34 +278,15 @@ public theorem restrictedSmoothWords_zero_capacity_count (n : ℕ) (hn : 1 ≤ n
         (capacityDist (restrictedSmoothWords n)).eval 0 =
           if n ≤ 2 then 1 else if n = 3 then 3 else (n + 2) * 2 ^ (n - 4)
     := by
-  refine ⟨?_, ?_, ?_⟩
-  · by_cases h1 : n = 1 ∨ n = 3
-    · rcases h1 with rfl | rfl
-      · simp [eval_ending_one_small]
-      · simp [eval_ending_one_three]
-    · by_cases h2 : n = 2
-      · subst h2
-        simp [eval_ending_one_two]
-      · have h1' : n ≠ 1 ∧ n ≠ 3 := by simpa using h1
-        have hn4 : 4 ≤ n := by omega
-        rw [eval_ending_one n hn4, ite_eq_right h1, ite_eq_right h2]
-  · intro hn2
-    by_cases h2 : n = 2
-    · subst h2
-      simp [eval_ending_two_two]
-    · have hn3 : 3 ≤ n := by omega
-      rw [eval_ending_two n hn3, ite_eq_right h2]
-  · by_cases hle : n ≤ 2
-    · have h12 : n = 1 ∨ n = 2 := by omega
-      rcases h12 with rfl | rfl
-      · simp [eval_total_one]
-      · simp [eval_total_two]
-    · by_cases h3 : n = 3
-      · subst h3
-        simp [eval_total_three]
-      · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-        rw [eval_total_add_four m, ite_eq_right hle, ite_eq_right h3, show m + 4 - 4 = m by omega]
-        push_cast
-        ring
+  obtain _ | _ | _ | _ | m := n
+  · omega
+  iterate 3
+    · simp only [restrictedSmoothCapacityDist, eval_capacityDist_zero]
+      decide
+  · refine ⟨?_, fun _ => ?_, ?_⟩
+    · simp [eval_ending_one (m + 4) (by omega)]
+    · simp [eval_ending_two (m + 4) (by omega)]
+    · simp [eval_total_add_four]
+      ring
 
 end MetaMathlibExt

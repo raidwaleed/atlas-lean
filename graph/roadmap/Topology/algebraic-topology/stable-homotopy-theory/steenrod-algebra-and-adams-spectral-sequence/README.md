@@ -2,11 +2,17 @@
 
 This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dual $\mathcal{A}_*$, and the classical mod-$p$ Adams spectral sequence, concluding with the exact computation of the first three stable homotopy stems $\pi_0^s$ through $\pi_3^s$.
 
+Mathematics Subject Classification (MSC2020): 55S10, 55T15.
+
+- [The Steenrod algebra: core results](the-steenrod-algebra-core-results.md)
+- [Adams spectral sequences: core results](adams-spectral-sequences-core-results.md)
+
 ## Pages
 
 - [Relative cup pairing for an excisive CW triad](relative-cup-pairing-mod-two.md)
 - [Axioms for a family of mod-2 squares](mod-two-square-family.md)
-- [Realization of the mod-2 square axioms by higher cup products](cup-i-squares.md)
+- [Equivariant higher diagonals and descent of relative self-products](equivariant-higher-diagonals-and-descent-of-relative-self-products.md)
+- [Relative Cartan stability and the first square as Bockstein](relative-cartan-stability-and-the-first-square-as-bockstein.md)
 - [Uniqueness from the mod-2 square axioms](steenrod-square-uniqueness.md)
 - [Mod-2 Steenrod squares](steenrod-squares.md)
 - [Cartan formula for Steenrod operations](cartan-formula-steenrod-operations.md)

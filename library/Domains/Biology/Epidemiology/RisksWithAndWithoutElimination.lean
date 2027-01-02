@@ -42,6 +42,24 @@ open MeasureTheory Cslib.MachineLearning.GraphicalModels
 
 open scoped ENNReal NNReal
 
+/-- **The event of a first event by time $t$ with a given label.** For a finite recursive
+structural causal model $M$ with treatment node $A$ and an encoding $b$ of the treatment
+assignments, time and label readouts, a follow-up time $t \ge 0$, an assignment $a \in \{0, 1\}$
+and a label $j$: the set of noise values at which the first event $(T^a, J^a)$ under assignment
+$a$, read off the counterfactual solution of $M$ under $do(A = b(a))$ at that noise value,
+satisfies $T^a \le t$ and $J^a = j$. For $j = 1$ its probability is the target-event risk
+$F_1^a(t) = \Pr(T^a \le t, J^a = 1)$.
+
+Allowing any label $j \in \mathbb N$ and any encoding $b$ is introduced here; the labels $1$
+(target) and $2$ (competing) and an injective $b$ are the intended ones.
+
+Source: as defined on the repository page `risks-with-and-without-elimination.md` in the folder
+`causal-risks-with-competing-events/` of
+`graph/roadmap/Biology/epidemiology/chronic-disease-and-social-contagion/`, which credits
+[J. G. Young, M. J. Stensrud, E. J. Tchetgen Tchetgen and M. A. Hernán, *A causal framework for
+classical statistical estimands in failure-time settings with competing events*][young2020causal]
+(§§4.1–4.2, equations (5)–(8); §§5–6 distinguish censoring and identification) (not read;
+unverified). -/
 def firstEventBy {α : Type*} {n : ℕ} {U : Fin n → Type*}
     (M : FiniteSCM α n U) (treatment : Fin n) (assignment : Fin 2 → α)
     (eventTime : (Fin n → α) → ℝ≥0∞) (eventLabel : (Fin n → α) → ℕ)

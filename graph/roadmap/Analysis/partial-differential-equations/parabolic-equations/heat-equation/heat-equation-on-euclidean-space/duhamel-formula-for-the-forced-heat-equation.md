@@ -27,14 +27,19 @@ Then $\partial_t u(t,x)=\tfrac12\Delta_x u(t,x)+F(t,x)$ for $t>0$ and $x\in\math
 - [Parameter derivative of an integral under a dominated derivative](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 - [Derivative of an interval integral at the upper endpoint](../../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Expansion
 
 Attach the bounded-continuous initial trace in Driver’s Theorem 45.1 (pp. 949–950) and the spatial integration by parts and varying-time approximate-identity limit in the proof of Theorem 45.3 (p. 951).
 
+- Prove that for bounded continuous $g$, $(p_t*g)(x)\to g(x)$ as $t\downarrow0$, uniformly for $x$ in [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md) sets.
+- Prove that $\int_\varepsilon^t\bigl(p_\tau*\tfrac12\Delta F(t-\tau,\cdot)\bigr)(x)\,d\tau=\int_\varepsilon^t\bigl(\tfrac12\Delta p_\tau*F(t-\tau,\cdot)\bigr)(x)\,d\tau$ for $0<\varepsilon<t$.
+- Prove that $\bigl(p_\varepsilon*F(t-\varepsilon,\cdot)\bigr)(x)\to F(t,x)$ as $\varepsilon\downarrow0$.
+
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 45, Theorem 45.1 and (45.3)–(45.4), pp. 949–950; Theorem 45.3, p. 951.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, Chapter 45, Theorem 45.1 and (45.3)–(45.4), pp. 949–950; Theorem 45.3, p. 951.
 
 ## Related topics
 

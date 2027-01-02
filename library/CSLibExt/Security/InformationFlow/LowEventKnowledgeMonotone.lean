@@ -35,16 +35,16 @@ private theorem emits_before_event {Γ : Nat → Bool} {start finish : Configura
 
 /-- **Monotonicity of attacker knowledge.** Fix a two-level policy `Γ`, a command `c` and
 an initial low projection represented by `low₀`. For a trace in the terminating low-event
-language and `1 ≤ i ≤ trace.length`, every initial memory in the termination-insensitive
+trace `trace` and `1 ≤ i ≤ trace.length`, every initial memory in the termination-insensitive
 knowledge set after `i` events is also in that set after `i - 1` events. This includes the
-empty prefix and the final termination event. The language hypothesis specifies the domain
-of the proposition; the inclusion itself holds even for arbitrary traces.
+empty prefix and the final termination event. The source states this for traces in the language
+of `c` from `low₀`; the inclusion holds for any list of low events.
 
 Source: A. Askarov and A. Sabelfeld, "Gradual release: unifying declassification, encryption
 and key release policies", *Proceedings of the 2007 IEEE Symposium on Security and Privacy*,
 Section 2, Proposition 1 (monotonicity of knowledge). -/
 public theorem knowledge_prefix_antitone (Γ : Nat → Bool) (c : Command) (low₀ : Memory)
-    (trace : List (LowEvent Γ)) (_htrace : trace ∈ (attackerKnowledge Γ).language c low₀)
+    (trace : List (LowEvent Γ))
     (i : Nat) (hi : 1 ≤ i) (hle : i ≤ trace.length) :
     (attackerKnowledge Γ).terminationInsensitive c low₀ (trace.take i) ⊆
       (attackerKnowledge Γ).terminationInsensitive c low₀ (trace.take (i - 1)) := by

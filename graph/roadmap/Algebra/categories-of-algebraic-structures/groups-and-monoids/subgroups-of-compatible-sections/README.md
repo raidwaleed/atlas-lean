@@ -12,4 +12,4 @@ The compatibility equations are preserved by the structure maps because they are
 
 ## In Mathlib
 
-- [The analogous compatible families form a submonoid in monoid-valued diagrams](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Category/MonCat/Limits.lean#L43 "MonCat.sectionsSubmonoid")
+- [The analogous compatible families form a submonoid in monoid-valued diagrams](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Category/MonCat/Limits.lean#L46 "MonCat.sectionsSubmonoid")

@@ -18,7 +18,7 @@ The smaller bound is chosen separately for each coefficient, not once for the wh
 
 ## Proof depends on
 
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under **2. Splitting fields and algebraic closures (core)**, for the fundamental theorem of algebra: the complex factor $g$ splits into linear factors.
+- [Nonconstant complex polynomials have a root](../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md), the fundamental theorem of algebra, and [The factor theorem for a linear polynomial](../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md): the complex factor $g$ splits into linear factors, as in §2 of the field theory reading route.
 - [Coefficients of a product of affine linear polynomials](../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), for the subset expansion of the split factor. Abbott, arXiv v1, §3.1, p. 5, bounds its coefficients by those of $|a_d|(X+\rho)^\delta$.
 - Abbott, arXiv v1, “The Reversal Trick”, p. 5: reversal preserves products and exchanges coefficient $i$ of a degree-$\delta$ factor with coefficient $\delta-i$ of its reversal. The second comparison polynomial in §3.1 is $|a_0|(RX+1)^\delta$.
 - [Forward binomial bound for a polynomial factor coefficient](forward-binomial-bound-for-a-factor-coefficient.md)

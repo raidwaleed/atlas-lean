@@ -38,6 +38,35 @@ neutral Wright–Fisher clock for the same number of gene copies.
 Excluding self-replacement or introducing selection changes this model
 and is not covered implicitly.
 
+## Proof sketch
+
+When $R=J$ all offspring numbers equal one. Otherwise exactly one
+parent has two offspring, one has none and the remainder have one.
+For a fixed parent, the probability of two offspring is
+$(N-1)/N^2$, proving the moments and the absence of triples or simultaneous
+separate pair mergers. Uniformity of $\sigma$ absorbs every extra child
+permutation, and uniformity of $\tau$ absorbs every extra parent
+permutation, proving both Cannings invariances.
+
+For the full relabeling claim, condition on the entire genealogy traced
+so far. Suppose its $b\le N$ current sample blocks occupy distinct
+individual labels $a_1,\ldots,a_b$. The next literal parent map merges
+one specified unordered pair of blocks $u,v$ exactly when
+$(J,R)=(a_u,a_v)$ or $(a_v,a_u)$, a probability $2/N^2$.
+No other merger pattern can occur. Therefore its partition kernel has
+probability $2/N^2$ for each specified pair merger and
+$1-b(b-1)/N^2$ for no change, independently of the actual labels.
+Precomposing by $\sigma$ merely changes the distinct labels to which
+this same calculation applies; postcomposing by $\tau$ preserves all
+parent equalities. Thus the conditional partition kernel is identical
+for both encodings after every history. Starting from the same sample
+partition, induction gives equality of every finite-time joint law,
+hence of the discrete-time partition-process laws.
+In particular their lineage-count kernels agree: for $b\ge2$, row $b$ has mass
+$b(b-1)/N^2$ at $b-1$ and the remaining mass at $b$.
+Apply the linked limit theorem to the relabeled chain, then transfer its
+finite-dimensional limit through this exact kernel equality.
+
 ## Depends on
 
 - [Cannings model of a haploid population](../../coalescent-theory/multiple-merger-coalescents/cannings-models/cannings-model.md)

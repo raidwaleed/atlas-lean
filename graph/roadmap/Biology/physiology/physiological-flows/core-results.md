@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76Z05.
 
 ## Depends on
 
-- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
+- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
 - [Glomerular filtration Starling balance](../renal-and-epithelial-transport/renal-clearance-and-countercurrent-multiplication/glomerular-filtration-starling-balance.md)
 - [One-dimensional blood-flow model with viscous damping and a power-law tube law](../circulation/mathematical-hemodynamics/reduced-arterial-models/damped-one-dimensional-blood-flow-model.md)
 

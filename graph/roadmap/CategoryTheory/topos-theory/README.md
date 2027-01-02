@@ -2,7 +2,11 @@
 
 Topos theory studies elementary and Grothendieck toposes, categories with finite limits, exponentials and a subobject classifier that behave like universes of sets.
 
+Mathematics Subject Classification (MSC2020): 18B25.
+
+- [Toposes: core results](toposes-core-results.md)
 - [Elementary toposes](elementary-toposes/README.md)
+- [Grothendieck topos](grothendieck-topos.md)
 - [Exponentiable morphisms and dependent products](exponentiable-morphisms-and-dependent-products/README.md)
 - [Geometric morphisms](geometric-morphisms/README.md)
 - [Axiomatic cohesion](cohesion/README.md)

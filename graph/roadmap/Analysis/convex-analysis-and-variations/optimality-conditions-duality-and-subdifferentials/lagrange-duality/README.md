@@ -4,6 +4,10 @@ For the problem of minimizing $f_0(x)$ over $x \in D$ subject to $f_i(x) \le 0$ 
 
 Equality constraints are not covered yet: Boyd–Vandenberghe's Slater theorem also allows affine equality constraints, with the strictly feasible point in the relative interior of $D$.
 
+Mathematics Subject Classification (MSC2020): 49N15.
+
+- [Duality in optimisation and the calculus of variations: core results](duality-in-optimisation-core-results.md)
+
 ## Definitions
 
 - [Lagrangian](lagrangian.md)

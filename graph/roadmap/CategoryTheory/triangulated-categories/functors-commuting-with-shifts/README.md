@@ -12,5 +12,5 @@ Consider a shift by two written as two shifts by one. Coherence ensures that mov
 
 ## In Mathlib
 
-- [Compatibility of the unit and counit of an adjunction with shifts](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/Adjunction.lean#L202 "CategoryTheory.Adjunction.CommShift")
-- [Commutation in two variables](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/CommShiftTwo.lean#L83 "CategoryTheory.Functor.CommShift₂")
+- [Compatibility of the unit and counit of an adjunction with shifts](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/Adjunction.lean#L205 "CategoryTheory.Adjunction.CommShift")
+- [Commutation in two variables](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/CommShiftTwo.lean#L87 "CategoryTheory.Functor.CommShift₂")

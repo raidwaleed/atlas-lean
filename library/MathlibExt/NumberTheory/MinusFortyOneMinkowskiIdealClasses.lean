@@ -265,7 +265,7 @@ private lemma smallPrime (J : Ideal O) (nz : J ≠ 0) (pr : J.IsPrime) (b : J.ab
 private lemma bound (g : ClassGroup O) : ∃ J : (Ideal O)⁰,ClassGroup.mk0 J=g ∧ J.val.absNorm≤8 := by
   obtain ⟨J,e,b⟩ := exists_ideal_in_class_of_norm_le g
   have f : Module.finrank ℚ K=2 := QuadraticAlgebra.finrank_eq_two ..
-  rw [f,disc] at b; norm_num at b
+  rw [NumberField.minkowskiNormBound, f,disc] at b; norm_num at b
   have pl := InfinitePlace.card_add_two_mul_card_eq_rank K; rw [f] at pl
   have u : Real.sqrt 164≤13 := (Real.sqrt_le_left (by norm_num)).mpr (by norm_num)
   have pow : (4/Real.pi)^InfinitePlace.nrComplexPlaces K≤4/3 := by

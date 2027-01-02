@@ -2,6 +2,9 @@
 
 Serre graphs and inversion-free actions on trees, graphs of groups, path groups and fundamental groups, independence of spanning tree and basepoint, the Higgins–Serre normal form, the Bass–Serre universal covering tree, amalgam and HNN tree characterizations, the Fundamental Theorem of Bass–Serre theory, tree automorphism classification, Serre's fixed-point lemma and Property (FA), the Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh, and the modular group $\mathrm{PSL}_2(\mathbb{Z})$ tree splitting.
 
+Mathematics Subject Classification (MSC2020): 20E08.
+
+- [Tree automorphisms, fixed points and group splittings: core results](tree-automorphisms-fixed-points-core-results.md)
 - [Serre graphs and inversion-free group actions on trees](serre-graph-and-inversion-free-action.md)
 - [Graph of groups](graph-of-groups.md)
 - [Path group and reduced paths of a graph of groups](path-group-of-graph-of-groups.md)
@@ -17,8 +20,8 @@ Serre graphs and inversion-free actions on trees, graphs of groups, path groups 
 - [Reversors of a hyperbolic automorphism of a tree](reversors-of-a-hyperbolic-tree-automorphism.md)
 - [Serre's fixed-point lemma for finitely generated groups acting on trees](serre-fixed-point-lemma-for-trees.md)
 - [Serre's Property (FA) and algebraic characterization](serre-property-fa-characterization.md)
-- [Bass–Serre subgroup theorem unifying Nielsen–Schreier and Kurosh](bass-serre-subgroup-theorem.md)
-- [Bass–Serre tree splitting of PSL_2(Z) and SL_2(Z)](psl2z-bass-serre-tree-splitting.md)
+- [Bass–Serre subgroup theorem](bass-serre-subgroup-theorem.md)
+- [Bass–Serre tree of PSL_2(Z)](psl2z-bass-serre-tree-splitting.md)
 - [Pointwise edge stabilizers](pointwise-edge-stabilizers.md)
 - [Tree actions over finite edge groups](tree-action-over-finite-edge-groups.md)
 - [Terminal groups for splittings over finite groups](terminal-groups-for-finite-edge-splittings.md)

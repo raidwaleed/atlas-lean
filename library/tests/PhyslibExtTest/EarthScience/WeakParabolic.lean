@@ -461,7 +461,7 @@ example : ¬ ∀ w wx : ℝ → ℝ → ℝ,
   have hinf : eLpNorm (fun x : ℝ => x⁻¹) 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) = ⊤ := by
     by_contra hne
     have hmem : MemLp (fun x : ℝ => x⁻¹) 2 (volume.restrict (Set.Icc (0 : ℝ) 1)) :=
-      memLp_iff.mpr (lt_top_iff_ne_top.mpr hne)
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).mpr (lt_top_iff_ne_top.mpr hne)
     have hint : IntegrableOn (fun x : ℝ => x⁻¹) (Set.Icc (0 : ℝ) 1) :=
       (hmem.mono_exponent (by norm_num : (1 : ENNReal) ≤ 2)).integrable le_rfl
     have hII : IntervalIntegrable (fun x : ℝ => x⁻¹) volume 0 1 := by

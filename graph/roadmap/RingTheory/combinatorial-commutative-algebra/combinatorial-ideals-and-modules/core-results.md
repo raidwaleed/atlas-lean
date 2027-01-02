@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Alexander dual of a squarefree monomial ideal
-2. Eagon–Reiner theorem on linear resolutions and Cohen–Macaulay complexes
-3. Ideals with linear quotients
-4. Polymatroidal ideals
-5. Sequentially Cohen–Macaulay modules
-6. Squarefree modules over a polynomial ring
-7. Computation of Stanley depth of a monomial ideal quotient by interval partitions of its characteristic poset
-8. Herzog–Hibi characterisation of Cohen–Macaulay bipartite graphs by partial orders
+- Alexander dual of a squarefree monomial ideal: [Alexander dual of a squarefree monomial ideal](alexander-dual.md)
+- Polymatroidal ideals: [Linear quotients of polymatroidal ideals](polymatroidal-ideals.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Eagon–Reiner theorem on linear resolutions and Cohen–Macaulay complexes
+2. Ideals with linear quotients; a part, a special case or a related result is on [Ideals with linear quotients and their graded Betti numbers](ideals-with-linear-quotients.md)
+3. Sequentially Cohen–Macaulay modules
+4. Squarefree modules over a polynomial ring
+5. Computation of Stanley depth of a monomial ideal quotient by interval partitions of its characteristic poset
+6. Herzog–Hibi characterisation of Cohen–Macaulay bipartite graphs by partial orders
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

@@ -2,8 +2,6 @@
 
 Let $\Pi$ be a Desarguesian synthetic projective plane. There is a division ring $D$ such that $\Pi$ is isomorphic to the projective plane $\mathbb P(D^3)$ of the three-dimensional left $D$-vector space. An isomorphism consists of bijections on points and on lines that preserve and reflect incidence.
 
-The coordinate division ring is unique up to isomorphism: for any division rings $D_1,D_2$, if $\mathbb P(D_1^3)$ and $\mathbb P(D_2^3)$ are isomorphic as incidence structures, then $D_1$ and $D_2$ are isomorphic as rings.
-
 ## Depends on
 
 - [Synthetic projective plane](../synthetic-projective-plane.md)
@@ -16,13 +14,17 @@ The coordinate division ring is unique up to isomorphism: for any division rings
 - [Desargues's theorem in the projective plane](desargues-configuration-and-theorem.md)
 - [Parallel Desargues and the existence of translations](parallel-desargues-and-translations.md)
 - [Central Desargues and the existence of dilatations](central-desargues-and-dilatations.md)
+- [The direction of a translation](direction-of-a-translation.md)
 - [Affine coordinates from translations](affine-translation-coordinates.md)
 - [Homogeneous coordinates for the completed affine plane](homogeneous-coordinates-for-the-completion.md)
-- [Fundamental theorem of projective geometry](../../projective-transformations-and-cross-ratio/fundamental-theorem-of-projective-geometry.md)
 
 ## Expansion
 
-Verify both the projective incidence isomorphism and uniqueness of the division ring against a refereed source. The Artin and Hartshorne references below are unverified leads.
+Verify the projective incidence isomorphism against a refereed source. The Artin and Hartshorne references below are unverified leads.
+
+## Related results
+
+- [Uniqueness of the coordinate division ring](uniqueness-of-the-coordinate-division-ring.md)
 
 ## Sources
 

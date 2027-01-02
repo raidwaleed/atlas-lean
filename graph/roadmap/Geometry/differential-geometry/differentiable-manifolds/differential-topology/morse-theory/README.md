@@ -1,5 +1,8 @@
 # Morse theory
 
+Mathematics Subject Classification (MSC2020): 57R70.
+
+- [Morse theory of finite-dimensional manifolds: core results](morse-theory-of-finite-dimensional-core-results.md)
 - [Morse quadratic form](morse-quadratic.md)
 - [The Morse quadratic form vanishes at the origin](morse-quadratic-zero.md)
 - [Smoothness of the Morse quadratic form](cont-diff-morse-quadratic.md)

@@ -5,6 +5,9 @@ random coding bound makes achievability quantitative: averaged over random codes
 probability is at most $(M - 1)^\rho e^{-N E_0(\rho, p)}$, and the exponent is positive at every
 rate below the mutual information.
 
+Mathematics Subject Classification (MSC2020): 94A40.
+
+- [Capacity of channels with memory, varying states or feedback: core results](capacity-of-channels-with-memory-core-results.md)
 - [Gaussian MIMO channel](gaussian-mimo-channel/README.md)
 - [Mutual-information capacity of finite symmetric channels](mutual-information-capacity-of-finite-symmetric/README.md)
 - [Shannon's channel coding theorem](shannon-s-channel-coding-theorem/README.md)
@@ -13,6 +16,9 @@ rate below the mutual information.
 - [Capacity of the binary deletion channel](capacity-of-the-binary-deletion-channel.md)
 - [Two-receiver discrete memoryless broadcast channel and its private-message capacity region](two-receiver-discrete-memoryless-broadcast-channel.md)
 - [Capacity region of the two-receiver broadcast channel (open problem)](two-receiver-broadcast-channel-capacity-region-question.md)
+- [Capacity region of the degraded two-receiver broadcast channel](degraded-broadcast-channel-capacity-region.md)
+- [Marton's inner bound for the two-receiver broadcast channel](marton-inner-bound-for-the-two-receiver-broadcast-channel.md)
+- [Marton's inner bound is tight for semi-deterministic two-receiver broadcast channels](semi-deterministic-broadcast-channel-capacity-region.md)
 - [Two-user discrete memoryless multiple-access channel and its capacity region](two-user-discrete-memoryless-multiple-access-channel-and-its.md)
 - [Maximum mutual information of weakly symmetric channels](capacity-of-bsc-bec-and-symmetric-channels.md)
 - [Differential entropy and Gaussian maximum entropy](differential-entropy-and-gaussian-maximum-entropy.md)
@@ -32,4 +38,5 @@ rate below the mutual information.
 - [Binary symmetric channel capacity computation](binary-symmetric-channel-capacity-computation/README.md)
 - [Nearest-codeword decoding](nearest-codeword-decoding/README.md)
 - [Computability of channel capacity](computability-of-channel-capacity/README.md)
+- [Communication systems](communication-systems/README.md)
 - [Network coding solvability](network-coding-solvability/README.md)

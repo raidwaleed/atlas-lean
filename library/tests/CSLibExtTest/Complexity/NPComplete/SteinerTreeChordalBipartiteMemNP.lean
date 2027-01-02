@@ -20,24 +20,24 @@ obligations. Closing it via two new vertices instead defeats every proposed cut.
 namespace CSLibExtTest.Complexity.NPComplete.SteinerTreeChordalBipartiteMemNP
 
 open MetaMathlibExt.BitstringEncoding
-open MetaMathlibExt.Complexity.NPComplete.SteinerTree (SteinerTreeInstance joins)
+open MetaMathlibExt.Complexity.NPComplete.SteinerTree (SteinerTreeInstance)
 open MetaMathlibExt.Complexity.NPComplete.SteinerTreeChordalBipartite
 
 private def path : SteinerTreeInstance := (4, [(0, 1, 1), (2, 1, 1), (2, 3, 1)], [0, 3], 4)
 
 private def cuts (k : ℕ) (t : List (List ℕ)) : Cert := (k, [0, 1, 2, 3], [0, 2], t)
 
-example : valid path (cuts 3 [[0], [3]]) := by
-  simp [valid, path, cuts, triple, separates, allowed, linked, joins]
+private theorem pathCuts : valid path (cuts 3 [[0], [3]]) := by
+  simp [valid, path, cuts, triple, separates, allowed, linked]
 
 example : ¬ valid path (cuts 3 [[0]]) := by
-  simp [valid, path, cuts, triple, separates, allowed, linked, joins]
+  simp [valid, path, cuts, triple, separates, allowed, linked]
 
 example : ¬ valid path (cuts 4 [[0], [3]]) := by
-  simp [valid, path, cuts, triple, separates, allowed, linked, joins]
+  simp [valid, path, cuts, triple, separates, allowed, linked]
 
 example : valid (4, (0, 3, 1) :: path.2.1, [0, 3], 4) (cuts 3 []) := by
-  simp [valid, path, cuts, triple, separates, allowed, linked, joins]
+  simp [valid, path, cuts, triple, separates, allowed, linked]
 
 private def hexagon : Edges := [(3, 4, 1), (4, 5, 1), (5, 0, 1)] ++ path.2.1
 
@@ -47,29 +47,44 @@ example (S : List ℕ) : ¬ separates hexagon [0, 1, 2, 3, 4, 5] 0 1 2 3 S := by
       (he : linked hexagon x y) (px : allowed (linked hexagon) 0 1 2 3 x)
       (py : allowed (linked hexagon) 0 1 2 3 y) := (h x hx y hy he px py).mp
   refine h0 (step 5 0 ?_ ?_ ?_ ?_ ?_ (step 4 5 ?_ ?_ ?_ ?_ ?_ (step 3 4 ?_ ?_ ?_ ?_ ?_ h3)))
-  all_goals simp [allowed, linked, joins, hexagon, path]
+  all_goals simp [allowed, linked, hexagon, path]
 
--- The combined verifier passes the original edges, terminals and the decreased budget to V.
-example (p : Polynomial ℕ) (V : List Bool × List Bool → Bool) (r : List Bool → Bool)
-    (w : List Bool) (hr : r (delimit (bitEncode path) ++ bitEncode (cuts 3 [[0], [3]])) = true)
-    (hw : w.length ≤ p.eval (bitEncode (toEdgeBudget path)).length) :
-    verify p V r (bitEncode path, delimit (bitEncode (cuts 3 [[0], [3]])) ++ w) =
-      V (bitEncode (toEdgeBudget path), w) := by
-  have h : parent (bitEncode path) (bitEncode (cuts 3 [[0], [3]])) =
-      bitEncode (toEdgeBudget path) := by decide +kernel
-  simp only [verify, Cslib.Complexity.PolynomialEncoding.FrameLoop.firstFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.FrameLoop.afterFrame_delimit, bitDecode_bitEncode,
-    Option.isSome_some, hr, h, hw, decide_true, Bool.true_and]
+-- The selected edges cost exactly the decreased budget. Ranks decrease towards either terminal.
+private def ranks : Table :=
+  [(0, 0, 0), (1, 0, 1), (2, 0, 2), (3, 0, 3), (3, 3, 0), (2, 3, 1), (1, 3, 2), (0, 3, 3)]
+
+example : check path (path.2.1, ranks, cuts 3 [[0], [3]]) := by
+  refine ⟨?_, pathCuts, ?_, ?_, ?_, ?_⟩
+  · unfold MetaMathlibExt.Complexity.NPComplete.SteinerTree.WellFormed
+    decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · unfold linked
+    decide +kernel
+
+-- The same ranks cannot connect the terminals without the first edge.
+example : ¬ check path (path.2.1.tail, ranks, cuts 3 [[0], [3]]) := by
+  intro h
+  have step := h.2.2.2.2.2 (0, 3, 3) (by decide)
+  simp [ranks, linked, path] at step
+
+-- The only possible next vertex is 1, whose rank towards 3 is already 2.
+example : ¬ check path (path.2.1, (0, 3, 2) :: ranks, cuts 3 [[0], [3]]) := by
+  intro h
+  have step := h.2.2.2.2.2 (0, 3, 2) (by decide)
+  simp [ranks, linked, path] at step
+
+example : ¬ check (4, path.2.1, [0, 3], 3) (path.2.1, ranks, cuts 2 [[0], [3]]) := by
+  intro h
+  exact (by decide : ¬ (path.2.1.map fun e => e.2.2).sum ≤ 2) h.2.2.2.1
 
 example : steinerTreeChordalBipartiteDec [true] = false := by
   have h : bitDecode (α := SteinerTreeInstance) [true] = none := rfl
   simp [steinerTreeChordalBipartiteDec, h]
 
-example (p : Polynomial ℕ) (V : List Bool × List Bool → Bool) (r : List Bool → Bool) :
-    verify p V r (bitEncode path, delimit [] ++ []) = false := by
-  have h : bitDecode (α := Cert) [] = none := rfl
-  simp only [verify, Cslib.Complexity.PolynomialEncoding.FrameLoop.firstFrame_delimit,
-    h, Option.isSome_none, Bool.false_and, Bool.and_false]
+example : bitDecode (α := SteinerTreeInstance × Witness)
+    (delimit (bitEncode path) ++ (delimit [] ++ [])) = none := by decide +kernel
 
 example : steinerTreeChordalBipartiteDec ∈ Cslib.Complexity.NP :=
   steinerTreeChordalBipartite_mem_NP

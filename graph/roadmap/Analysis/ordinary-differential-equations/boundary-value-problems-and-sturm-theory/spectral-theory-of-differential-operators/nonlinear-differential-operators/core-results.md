@@ -23,10 +23,10 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Ambrosetti–Prodi theorem: $u\mapsto -u''-f(u)$ as a global fold
 5. Global invertibility of the Dirichlet operator $u\mapsto-u''-f(u)$ when $f'$ stays uniformly inside a gap between consecutive eigenvalues
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Fučík spectrum of the Dirichlet Laplacian on an interval (47J10)
 - Continuity of superposition operators between Lebesgue spaces (Krasnosel'skii) (46T20)
+- Fučík spectrum of the Laplacian (35P30)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

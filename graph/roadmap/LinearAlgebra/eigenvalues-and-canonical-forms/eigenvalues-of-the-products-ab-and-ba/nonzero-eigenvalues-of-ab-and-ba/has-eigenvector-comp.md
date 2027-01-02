@@ -1,4 +1,4 @@
-# Eigenvectors of fg map to eigenvectors of gf
+# Eigenvectors of fg with nonzero eigenvalue map to eigenvectors of gf under g
 
 Let $V$ and $W$ be vector spaces over a field $\mathbb{K}$, of any dimension, let $f : V \to W$ and
 $g : W \to V$ be linear maps, and let $\mu \in \mathbb{K}$ be nonzero. If $x$ is an eigenvector of

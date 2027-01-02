@@ -92,7 +92,7 @@ The initial array and workspace are arbitrary, and the workspace is preserved. -
 theorem deposit_step {w : ℕ} (input : Fin p → Option (Entry p)) (work : Fin w → Option (Entry p)) :
     let start := localState key (Equiv.refl _) (fun _ => false)
     Step (deposit p w) start (Sum.elim input work) start (array key (Equiv.refl _) work) := by
-  refine ⟨by simp [deposit], by simp [deposit, localState, records]; grind, by simp [deposit],
+  refine ⟨by simp [deposit], by simp [deposit, localState, records], by simp [deposit],
     fun _ => rfl, ?_, ?_⟩
   · intro i a v h
     cases h
@@ -105,7 +105,7 @@ theorem deposit_step {w : ℕ} (input : Fin p → Option (Entry p)) (work : Fin 
 private theorem copy_step (spare : Fin p → Option (Entry p)) :
     Step (copy p) (fun _ => {}) (array key σ spare) (localState key σ (fun _ => false))
       (array key σ (records key σ)) := by
-  refine ⟨by simp [copy], by simp [copy, localState, records]; grind,
+  refine ⟨by simp [copy], by simp [copy, localState, records],
     by simp [copy, localState, records], fun _ => rfl, ?_, ?_⟩
   · intro i a v h
     cases h

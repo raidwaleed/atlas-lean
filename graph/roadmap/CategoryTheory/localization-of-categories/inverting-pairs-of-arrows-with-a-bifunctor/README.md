@@ -12,5 +12,5 @@ The test concerns a pair of arrows at once. It does not presume that either chos
 
 ## In Mathlib
 
-- [Inversion in four variables (`IsInvertedBy₄`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/Quadrifunctor.lean#L35 "CategoryTheory.MorphismProperty.IsInvertedBy₄")
-- [Inversion in three variables (`IsInvertedBy₃`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/Trifunctor.lean#L38 "CategoryTheory.MorphismProperty.IsInvertedBy₃")
+- [Inversion in four variables (`IsInvertedBy₄`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/Quadrifunctor.lean#L38 "CategoryTheory.MorphismProperty.IsInvertedBy₄")
+- [Inversion in three variables (`IsInvertedBy₃`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/Trifunctor.lean#L41 "CategoryTheory.MorphismProperty.IsInvertedBy₃")

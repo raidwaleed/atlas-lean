@@ -43,12 +43,6 @@ namespace MathlibExt.Combinatorics.ReducedComplexitiesWanted
 
 open InfiniteWord
 
--- The middle letter agrees with one of its neighbors.
-private theorem redWord_skip_middle (a b c : Bool) (w : List Bool) (h : c = !a) :
-    redWord (a :: b :: c :: w) = a :: redWord (c :: w) := by
-  subst c
-  cases a <;> cases b <;> simp [redWord]
-
 /-- **Runs in a word whose even-position letters alternate.** Let $n$ be a natural number and let
 $w = w_0 w_1 \cdots w_{2n}$ be a binary word of length $2n + 1$ with $w_{2i} \ne w_{2i+2}$ for
 every $i < n$, so that its even positions read $abab\cdots$ with $a \ne b$ and its odd positions
@@ -79,18 +73,6 @@ public theorem redWord_length_alternating_even (n : ℕ)
       List.length_cons, ih v hv]
 
 namespace rhoRed_paperfolding_two_mul
-
-private theorem paperfoldingSeq_even_add (j m : ℕ) (hm : m % 2 = 1) :
-    paperfoldingSeq (2 * (j + m)) = !paperfoldingSeq (2 * j) := by
-  rw [paperfoldingSeq_even, paperfoldingSeq_even, ← decide_not, Bool.eq_iff_iff]
-  simp only [decide_eq_true_eq]
-  omega
-
-private theorem redWord_cons_iterate (a b : Bool) (w : List Bool) (k : ℕ)
-    (h : redWord (b :: w) = List.iterate Bool.not b k) :
-    redWord (a :: b :: w) =
-      List.iterate Bool.not a (k + (decide (a ≠ b)).toNat) := by
-  cases a <;> cases b <;> simp [redWord, h]
 
 public theorem red_factor_one (i : ℕ) :
     redWord (factorList paperfoldingSeq 1 i) = List.iterate Bool.not (paperfoldingSeq i) 1 := by
@@ -270,8 +252,7 @@ private theorem paperfoldingSeq_opposite_at_even_shift (m : ℕ) (hm : 0 < m) (a
   | ind m ih =>
     by_cases h : m % 2 = 1
     · use 2 * a.toNat
-      rw [← Nat.mul_add, rhoRed_paperfolding_two_mul.paperfoldingSeq_even_add _ _ h,
-        paperfoldingSeq_even]
+      rw [← Nat.mul_add, paperfoldingSeq_even_add _ _ h, paperfoldingSeq_even]
       cases a <;> decide
     · obtain ⟨j, hj, hj'⟩ := ih (m / 2) (by omega) (by omega)
       refine ⟨2 * j + 1, (paperfoldingSeq_odd j).trans hj, ?_⟩
@@ -285,7 +266,7 @@ private theorem paperfoldingSeq_odd_factor_boundaries (m : ℕ) (hm : 0 < m) (b 
   · use 2 * (!b).toNat
     constructor
     · cases b <;> decide +kernel
-    · rw [← Nat.mul_add, rhoRed_paperfolding_two_mul.paperfoldingSeq_even_add _ _ h]
+    · rw [← Nat.mul_add, paperfoldingSeq_even_add _ _ h]
   · obtain ⟨r, hr, hr'⟩ := paperfoldingSeq_opposite_at_even_shift (m / 2) (by omega) b
     refine ⟨2 * r + 1, ?_, ?_⟩
     · rw [paperfoldingSeq_odd, hr, paperfoldingSeq_even]

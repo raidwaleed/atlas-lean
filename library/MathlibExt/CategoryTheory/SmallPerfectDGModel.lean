@@ -64,6 +64,16 @@ private theorem encode_matrix (X Y : TwistedCells C) (n : ℤ) :
 private abbrev scAt (M : RightModule k C) (x : Cᵒᵖ) (i : ℤ) :=
   (M.toEnrichedFunctor.obj x).sc' i (i + 1) (i + 1 + 1)
 
+-- A functor on a localized category which restricts to `F` up to isomorphism sends retractions
+-- between localized objects to retractions between the values of `F`.
+private theorem retraction_of_iso {A D T : Type*} [Category* A] [Category* D] [Category* T]
+    {Q : A ⥤ D} {L : D ⥤ T} {F : A ⥤ T} (e : Q ⋙ L ≅ F) {X Y : A} {a : Q.obj X ⟶ Q.obj Y}
+    {b : Q.obj Y ⟶ Q.obj X} (h : a ≫ b = 𝟙 (Q.obj X)) :
+    (e.inv.app X ≫ L.map a ≫ e.hom.app Y) ≫ e.inv.app Y ≫ L.map b ≫ e.hom.app X =
+      𝟙 (F.obj X) := by
+  have hL : L.map a ≫ L.map b = 𝟙 (L.obj (Q.obj X)) := by rw [← L.map_comp, h, L.map_id]
+  simp [reassoc_of% hL]
+
 private theorem encode_classes (M : PerfectDGCategory C) (x : Cᵒᵖ) (i : ℤ) :
     Nonempty ((scAt M.obj x i).homology ↪ Labels C) := by
   obtain ⟨P, a, b, hab⟩ := M.property.2
@@ -75,13 +85,16 @@ private theorem encode_classes (M : PerfectDGCategory C) (x : Cᵒᵖ) (i : ℤ)
     intro A B f hf
     exact (ShortComplex.quasiIso_iff _).mp ((quasiIsoAt_iff' _ i (i + 1) (i + 1 + 1)
       (by simp) (by simp)).mp ((hf x).quasiIsoAt _))
-  let L := Localization.Construction.lift F hF
+  let L := Localization.lift F hF W.Q
+  let e := Localization.fac F hF W.Q
   let S := scAt (cellModule P) x i
-  let r : (scAt M.obj x i).homology ⟶ S.homology := L.map a
+  let r : (scAt M.obj x i).homology ⟶ S.homology :=
+    e.inv.app M.obj ≫ L.map a ≫ e.hom.app (cellModule P)
+  let r' : S.homology ⟶ (scAt M.obj x i).homology :=
+    e.inv.app (cellModule P) ≫ L.map b ≫ e.hom.app M.obj
   have hr : Function.Injective r := by
-    have h : r ≫ L.map b = 𝟙 _ := (L.map_comp a b).symm.trans ((congrArg L.map hab).trans
-      (L.map_id _))
-    exact Function.LeftInverse.injective (g := fun v => L.map b v) fun v =>
+    have h : r ≫ r' = 𝟙 _ := retraction_of_iso e hab
+    exact Function.LeftInverse.injective (g := r') fun v =>
       congrArg (fun m : (scAt M.obj x i).homology ⟶ (scAt M.obj x i).homology => m v) h
   have surj := (ModuleCat.epi_iff_surjective S.homologyπ).mp inferInstance
   obtain ⟨e⟩ := encode_matrix ((cellEmbedding C).obj x.unop).obj P.obj (i + 1)

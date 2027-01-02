@@ -132,8 +132,8 @@ example :
     let b := c4SqB alternatingCoefficients
     let c := c4SqC alternatingCoefficients
     b 0 * b 2 + b 1 * b 3 + c 0 * c 2 + c 1 * c 3 ≡ 2 [ZMOD 4] := by
-  obtain ⟨h₀, h₁, h₂, hb, hc, hN, _⟩ := alternating_coefficients_computation
-  exact (c4Sq_cross_sum_mod_four_of_two_power alternatingCoefficients).2 h₀ h₁ h₂
+  obtain ⟨_, _, _, hb, hc, hN, _⟩ := alternating_coefficients_computation
+  exact (c4Sq_cross_sum_mod_four_of_two_power alternatingCoefficients).2
     ⟨1, by rw [hb, hc]; decide⟩ ⟨162, by rw [hN]; decide⟩
 
 end MetaMathlibExt

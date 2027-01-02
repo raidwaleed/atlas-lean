@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 86A70.
 ## Depends on
 
 - [McKenzie Compaction Length and Magma Solitary Waves](../../geochemistry-and-biogeochemical-cycles/magma-dynamics-and-metamorphic-phase-rules/mckenzie-magma-compaction-solitary-waves.md)
-- [The Reynolds equation from the lubrication approximation](../../../Physics/fluid-mechanics/thin-film-lubrication/the-reynolds-equation-from-the-lubrication-approximation.md)
+- [The Reynolds equation from the lubrication approximation](../../../Physics/fluid-mechanics/viscous-flow/thin-film-lubrication/the-reynolds-equation-from-the-lubrication-approximation.md)
 
 ## Proof depends on
 

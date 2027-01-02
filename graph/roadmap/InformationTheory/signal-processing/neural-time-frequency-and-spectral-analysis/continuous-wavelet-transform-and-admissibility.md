@@ -24,6 +24,12 @@ $$
 
 Here $f(t)$ denotes the chosen representative of the $L^2$ equivalence class.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The admissibility condition requires $\hat{\psi}(0) = \int_{\mathbb{R}} \psi(t)\,dt = 0$ because $\hat{\psi}$ is continuous for $\psi \in L^1(\mathbb{R})$; for real wavelets Mallat links the finite integral to the zero mean (Section 4.3.1, p. 73, after the proof of Theorem 4.4). The wavelet atoms $\psi_{u,s}$ have unit $L^2$ norm, and the transform is the inner product $W_\psi f(u, s) = \langle f, \psi_{u,s} \rangle_{L^2}$ (Mallat, Section 4.3, p. 70, (4.30) and (4.31)).
+
 ## Expansion
 
 Statement prerequisites:
@@ -38,4 +44,4 @@ Proof prerequisites:
 
 - A. Grossmann and J. Morlet, "Decomposition of Hardy functions into square integrable wavelets of constant shape", *SIAM Journal on Mathematical Analysis* 15(4) (1984), 723–736, Section 2, [doi:10.1137/0515056](https://doi.org/10.1137/0515056).
 - I. Daubechies, *Ten Lectures on Wavelets*, SIAM, 1992, Section 2.4, Equations (2.4.1)–(2.4.5), [doi:10.1137/1.9781611970104](https://doi.org/10.1137/1.9781611970104).
-- S. Mallat, *A Wavelet Tour of Signal Processing*, 3rd ed., Academic Press, 2009, Section 4.3.1.
+- S. Mallat, *A Wavelet Tour of Signal Processing*, 3rd ed., Academic Press, 2009, Section 4.3.1. The pages and equation numbers under Remarks are those of the author's manuscript of this edition, dated 3 September 2008; those of the printed book may differ.

@@ -3,6 +3,7 @@
 - [Finite microstates and nonmicrostates free entropies separated by one half, as a statement](finite-free-entropy-separation.md)
 - [Ultraweak topology from trace-class operators](ultraweak-operator-topology.md)
 - [Faithful normal tracial states](faithful-normal-tracial-state.md)
+- [Matrix form of the Connes embedding conjecture](matrix-form-of-the-connes-embedding-conjecture.md)
 - [The normalized trace of a finite factor](finite-factor-trace.md)
 - [Trace two-norm topology on the operator-norm unit ball](trace-two-norm-topology.md)
 - [Weak operator closure of the tracial standard representation](tracial-standard-representation.md)

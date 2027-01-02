@@ -144,7 +144,12 @@ theorem deriv_uncalibrate_pos {a : ℝ} (ha : 0 < a) (y : ℝ) : 0 < deriv (unca
   rw [(hasDerivAt_uncalibrate a y).deriv]
   positivity
 
-/-- For `0 < a`, `uncalibrate a` is strictly increasing on all real scores. -/
+/-- For `0 < a`, `uncalibrate a` is strictly increasing on all real scores.
+
+The general criterion is `strictMono_of_deriv_pos` in `Mathlib.Analysis.Calculus.Deriv.MeanValue`:
+if $f:\mathbb R\to\mathbb R$ is differentiable and $f'(x)>0$ for every $x$, then $f$ is strictly
+increasing. It applies here because `uncalibrate a` has a positive derivative at every score
+(`deriv_uncalibrate_pos`). -/
 theorem strictMono_uncalibrate {a : ℝ} (ha : 0 < a) : StrictMono (uncalibrate a) :=
   strictMono_of_deriv_pos (deriv_uncalibrate_pos ha)
 

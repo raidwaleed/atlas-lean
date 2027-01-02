@@ -6,7 +6,7 @@ At any critical node of a pruned two-process wait-free binary consensus tree, th
 
 - [Process choices after pruning 1-valent responses](pruning-one-valent-responses.md)
 - [Critical nodes in two-process computation trees](critical-nodes-in-two-process-computation-trees.md)
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 
 ## Proof depends on
 

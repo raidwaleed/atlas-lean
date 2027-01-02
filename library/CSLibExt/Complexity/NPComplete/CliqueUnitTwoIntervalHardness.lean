@@ -30,7 +30,8 @@ four new vertices, with bound `k + 2 m`: a set is a clique of the complement exa
 independent in the subdivided graph, and the four new vertices of each path raise the
 independence number by exactly two.
 
-The complement is a unit 2-interval graph by an explicit layout, derived here. Each vertex gets two
+The complement is a unit 2-interval graph by an explicit layout. The hardness is due to Francis,
+Gonçalves and Ochem (2015); the reduction here was built independently. Each vertex gets two
 closed unit intervals whose left endpoints are `z + v / (n + 3)`, with an integer zone `z` and a
 value `v ∈ [0, n + 2]`. Two such left endpoints are at distance at most one exactly when they
 share a zone, or their zones are adjacent and the value of the right one is at most the value of

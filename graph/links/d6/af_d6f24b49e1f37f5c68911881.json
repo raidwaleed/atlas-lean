@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Geometry/metric-geometry/alexandrov-curvature-bounds/four-point-comparison/independence-of-the-hinge-angle-from-the-comparison-curvature.md"}], "id": "af_d6f24b49e1f37f5c68911881", "object": [{"location": {"declaration": "AlexandrovGeometry.hasHingeAngle_iff_hasHingeAngle"}}]}

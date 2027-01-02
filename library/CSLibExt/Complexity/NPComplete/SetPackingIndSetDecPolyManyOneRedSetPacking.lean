@@ -445,6 +445,7 @@ private theorem setFrame_eq (n bits : Bits) (v : ℕ) (hlen : bits.length = (pai
           encodeNat ((pairs n.length)[t]'hpair).2 :=
         afterFrame_delimit _ _
       have hbit : (bitEncode bits[t]).headD false = bits[t] := rfl
+      dsimp only
       rw [hf, hs, hbit, Computability.decode_encodeNat, Computability.decode_encodeNat,
         Computability.decode_encodeNat, Computability.decode_encodeNat]
       have htest : (bits[t] && (decide (v = ((pairs n.length)[t]'hpair).1) ||

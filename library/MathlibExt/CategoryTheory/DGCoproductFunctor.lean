@@ -50,7 +50,9 @@ private theorem mapsOnImage (i : A ⟶ C) (hi : ∀ a b, IsIso (i.map a b)) (f :
   · intro a b
     simp
 
-private theorem tensorZero {U V : Cochains k} (h : IsZero U ∨ IsZero V) : IsZero (U ⊗ V) := by
+/-- Over a field, a tensor product of cochain complexes with a zero factor is zero. -/
+public theorem MathlibExt.CategoryTheory.DGCoproductFunctor.tensorZero {U V : Cochains k}
+    (h : IsZero U ∨ IsZero V) : IsZero (U ⊗ V) := by
   rw [IsZero.iff_id_eq_zero, ← id_tensorHom_id]
   rcases h with h | h
   · rw [h.eq_of_src (𝟙 U) 0]
@@ -58,6 +60,7 @@ private theorem tensorZero {U V : Cochains k} (h : IsZero U ∨ IsZero V) : IsZe
   · rw [h.eq_of_src (𝟙 V) 0]
     exact HomologicalComplex.tensorHom_zero (𝟙 U)
 
+open MathlibExt.CategoryTheory.DGCoproductFunctor in
 private theorem combinedFunctor (P : DGCoproductModel A B) (f : A ⟶ X) (g : B ⟶ X) :
     Nonempty (CoproductFunctorModel P f g) := by
   let t : P.category → X := fun x => Sum.elim f.obj g.obj (P.objects x)

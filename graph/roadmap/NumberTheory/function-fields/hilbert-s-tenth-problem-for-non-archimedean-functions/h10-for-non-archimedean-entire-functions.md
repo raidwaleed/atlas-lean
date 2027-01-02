@@ -12,7 +12,7 @@ Let $L_t = \{0, 1, +, \cdot, =, t\}$ be the language of rings with a constant sy
 
 **Theorem (Garcia-Fritz–Pasten).** For every integral domain $R$ with a non-Archimedean absolute value, the positive existential theory of $\mathcal{A}_R$ in the language $L_t$ is undecidable.
 
-Conventions: with the trivial absolute value $\mathcal{A}_R = R[t]$, the polynomial ring, where the result is [Denef's theorem](../undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md); for $R = \mathbb{C}_p$ the ring $\mathcal{A}_R$ is the ring of entire $p$-adic analytic functions; the case of an Archimedean absolute value, such as the ring of entire functions on $\mathbb{C}$, is not covered. In positive characteristic the source proves more: $(\mathbb{Z}; 0, 1, +, \cdot)$ is positive existentially interpretable in all these rings $\mathcal{A}_R$ by one uniform interpretation.
+Conventions: with the trivial absolute value $\mathcal{A}_R = R[t]$, the polynomial ring, where the result is Denef's theorem on [Hilbert's tenth problem over polynomial rings over integral domains](../undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md); for $R = \mathbb{C}_p$ the ring $\mathcal{A}_R$ is the ring of entire $p$-adic analytic functions; the case of an Archimedean absolute value, such as the ring of entire functions on $\mathbb{C}$, is not covered. In positive characteristic the source proves more: $(\mathbb{Z}; 0, 1, +, \cdot)$ is positive existentially interpretable in all these rings $\mathcal{A}_R$ by one uniform interpretation.
 
 ## Depends on
 

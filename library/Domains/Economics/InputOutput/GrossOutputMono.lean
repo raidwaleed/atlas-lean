@@ -102,7 +102,7 @@ theorem grossOutput_mono_of_rowSum_lt_one {ι : Type*} [Fintype ι]
             Finset.sum_congr rfl fun j _ => hentry j
       _ < 1 := hrow i
   have hρ : spectralRadius ℂ (A.map (algebraMap ℝ ℂ)) < 1 :=
-    lt_of_le_of_lt (spectrum.spectralRadius_le_nnnorm _) (by exact_mod_cast hnorm)
+    lt_of_le_of_lt (spectralRadius_le_eNorm ℂ _) (by rw [eNorm_eq_nnNorm]; exact_mod_cast hnorm)
   exact grossOutput_mono hA0 hρ hx hx' hd
 
 end MathlibExt.Economics.InputOutput

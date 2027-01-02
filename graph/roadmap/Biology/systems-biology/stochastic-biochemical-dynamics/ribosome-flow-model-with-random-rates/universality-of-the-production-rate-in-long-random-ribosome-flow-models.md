@@ -24,7 +24,7 @@ $$\big(2\|X^{-1/2}\|_\infty\big)^{-2}\le R_n\le\big(2\|X^{-1/2}\|_\infty\big)^{-
 
 with probability at least $1 - \exp\!\big(-\lfloor (n-1)/k\rfloor\,a(\epsilon)^k\big)$. Convergence can be slow because $a(\epsilon)^k$ may be tiny.
 
-## Expansion
+## Proof sketch
 
 Upper bound on $\lambda_{\max}$: a non-negative symmetric matrix has spectral radius at most its maximal row sum, and each row of $T_n$ sums to at most $2\|X^{-1/2}\|_\infty$. Lower bound: with probability one, some block of $k$ consecutive rates all lie within $\epsilon$ of the slowest essential value, so $T_n$ dominates entrywise a matrix containing $s M_k$, where $s = \|X^{-1/2}\|_\infty - \epsilon$ and $M_k$ is the path adjacency matrix of size $k+1$ with $\lambda_{\max}(M_k) = 2\cos(\pi/(k+2))$. Letting $k\to\infty$ and $\epsilon\to 0$ gives the limit. Biologically, a long chain almost surely contains a stretch of near-minimal rates; this bottleneck, not the details of the rate distribution, sets the production rate.
 

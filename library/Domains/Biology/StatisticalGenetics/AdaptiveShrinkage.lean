@@ -23,6 +23,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import MathlibExt.Probability.Statistics.Bayesian.FinitePosterior
+import MathlibExt.Probability.Kernel.CompProdMap
 
 /-!
 # Adaptive shrinkage with a unimodal Gaussian-mixture prior
@@ -426,19 +427,6 @@ private instance posteriorKernel_markov (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
       (mixture_density_pos K σ π hπ s hs x)).ne'
       ENNReal.ofReal_ne_top
 
-private theorem map_source_compProd {A : Type*} [MeasurableSpace A]
-    (P : Measure A) [IsProbabilityMeasure P] (f : A → ℝ) (hf : Measurable f)
-    (κ : Kernel ℝ ℝ) [IsMarkovKernel κ] :
-    (P ⊗ₘ κ.comap f hf).map (Prod.map f id) = P.map f ⊗ₘ κ := by
-  apply Measure.ext_prod
-  intro S T hS hT
-  rw [Measure.map_apply (by fun_prop) (hS.prod hT)]
-  change (P ⊗ₘ κ.comap f hf) ((f ⁻¹' S) ×ˢ T) = _
-  rw [Measure.compProd_apply_prod (hS.preimage hf) hT,
-    Measure.compProd_apply_prod hS hT]
-  simp only [Kernel.comap_apply]
-  exact (setLIntegral_map hS (κ.measurable_coe hT) hf).symm
-
 private theorem bayes_compProd (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
     (hσ₀ : σ 0 = 0) (π : Fin (K + 1) → ℝ) (hπ : π ∈ simplex K)
     (s : ℝ≥0) (hs : 0 < s) :
@@ -703,7 +691,8 @@ public theorem adaptive_shrinkage_model {Ω : Type*} [MeasurableSpace Ω]
               (Prod.map (fun b : Fin J → ℝ => b j) id) := by
           rw [Measure.compProd_congr hc]
         _ = (μ.map (fun ω i => β i ω)).map (fun b => b j) ⊗ₘ κ :=
-          map_source_compProd _ _ (measurable_pi_apply j) κ
+          Measure.map_prodMap_compProd_comap (f := fun b : Fin J → ℝ => b j) _
+            (measurable_pi_apply j) κ
         _ = prior K σ π ⊗ₘ κ := by
           rw [Measure.map_map (measurable_pi_apply j) hB]
           change μ.map (β j) ⊗ₘ κ = _

@@ -22,6 +22,10 @@ $$
 
 Hence the $O(d \sqrt{n} \log n)$ regret of confidence-ellipsoid methods such as LinUCB is minimax optimal up to logarithmic factors in $n$. Restricting $\theta$ to a degenerate set such as $\{0\}$ would make every regret zero, which is why the hard families are part of the statement.
 
+## Proof sketch
+
+For the hypercube, the regret decomposes over coordinates, since the optimal action is $\operatorname{sign}(\theta)$; for each coordinate $i$, comparing $\theta$ with the parameter $\theta'$ that differs only in the sign of $\theta_i$, the relative entropy between the two laws of the observations is at most of order $\sum_t \mathbb{E} A_{ti}^2 / n \le 1$, so by the Bretagnolle–Huber inequality the policy plays the wrong sign of coordinate $i$ (counting zero as wrong) in a constant fraction of rounds in expectation under one of them, each such round costing order $n^{-1/2}$; averaging over $\Theta$ gives the order of the hypercube lower bound.
+
 ## Expansion
 
 

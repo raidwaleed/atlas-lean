@@ -17,6 +17,7 @@ public import Mathlib.Analysis.Polynomial.Basic
 import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Polynomial
 
 namespace MetaMathlibExt
 namespace RealSeventyNine
@@ -161,8 +162,8 @@ private lemma d401Mod : Irreducible (d401F (ZMod 7)) := by
         528*a^5 + 1631*a^6 + 4648*a^7 + 11703*a^8 + 26777*a^9 + 55192*a^10 + 102880*a^11 +
           173067*a^12 + 262027*a^13 + 353950*a^14 + 423962*a^15 + 443042*a^16 + 394387*a^17 +
           290636*a^18 + 165597*a^19 + 62514*a^20 + 11160*a^21)*p0
-  apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [d401Deg]; decide)).mpr
-  rw [d401Deg,Nat.card_zmod]; constructor
+  apply irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+  rw [d401Deg,Nat.card_zmod]; refine ⟨by decide,?_,?_⟩
   · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub,map_pow,AdjoinRoot.mk_X,sub_eq_zero]; exact h5
   · intro m dm ne
     obtain rfl : m=1 := ((Nat.dvd_prime (by decide : Nat.Prime 5)).mp dm).resolve_right ne
@@ -279,8 +280,8 @@ private lemma d577Mod : Irreducible (d577F (ZMod 3)) := by
       2*a^10 + 2*a^11)*rel+(3 + 3*a + (-8)*a^2 + 13*a^3 + 3*a^4 + (-4)*a^5 + 64*a^6 +
         (-1)*a^7 + 14*a^8 + 23*a^9 + 36*a^10 + 42*a^11 + 8*a^12 + (-1)*a^13 + 66*a^14 +
           10*a^15 + (-19)*a^16 + 22*a^17 + 2*a^18)*p0
-  apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [d577Deg]; decide)).mpr
-  rw [d577Deg,Nat.card_zmod]; constructor
+  apply irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+  rw [d577Deg,Nat.card_zmod]; refine ⟨by decide,?_,?_⟩
   · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub,map_pow,AdjoinRoot.mk_X,sub_eq_zero]; exact h7
   · intro m dm ne
     obtain rfl : m=1 := ((Nat.dvd_prime (by decide : Nat.Prime 7)).mp dm).resolve_right ne

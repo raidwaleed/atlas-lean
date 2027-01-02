@@ -29,10 +29,6 @@ For each $j$, the component $I(\rho_j)$ is $I(\widetilde\rho_j)$-primary. All th
 
 Theorem 2.1(d) gives the intersection after extending along the prime-to-characteristic index and a filtration for the remaining $p$-power index. Corollary 2.2 uses the filtration to establish primaryness, not merely equality of radicals.
 
-## Expansion
-
-Formalize the two stages of character extension and the minimal primary decomposition in Eisenbud–Sturmfels, Corollary 2.2 (pp. 13–14).
-
 ## Related results
 
 - [The least prime containing a primary ideal](../least-prime.md)

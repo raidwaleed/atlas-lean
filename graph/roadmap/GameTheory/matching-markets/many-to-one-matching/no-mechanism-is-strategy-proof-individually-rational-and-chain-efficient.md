@@ -7,6 +7,10 @@ Some refugee-matching market, with one dimension and family sizes at most $2$, a
 1. no mechanism is strategy-proof, individually rational and chain-efficient;
 2. no mechanism is strategy-proof, individually rational and Pareto-efficient, where a mechanism is *Pareto-efficient* if, for every preference profile, the matching it selects is Pareto dominated by no matching.
 
+## Proof sketch
+
+The source proves the theorem by a counterexample with one dimension and family sizes at most $2$, given in its online appendix.
+
 ## Sources
 
 - David Delacrétaz, Scott Duke Kominers and Alexander Teytelboym, "Matching mechanisms for refugee resettlement", American Economic Review 113 (2023), 2689–2717, Section III.B, Theorem 1 and the remarks following it; read in the published article. <https://doi.org/10.1257/aer.20210096>

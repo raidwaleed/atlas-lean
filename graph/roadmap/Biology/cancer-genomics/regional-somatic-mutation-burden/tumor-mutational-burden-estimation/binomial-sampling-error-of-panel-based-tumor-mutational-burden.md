@@ -14,6 +14,10 @@ $$\frac{\sqrt{\operatorname{Var}(\hat{\tau})}}{\tau} = \frac{\sqrt{1 - \tau / 10
 
 Moreover $\operatorname{Var}(\hat{\tau}) \le \tau / m$ and $\sqrt{\operatorname{Var}(\hat{\tau})} / \tau \le 1 / \sqrt{\tau m}$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Unbiasedness and the variance follow from $\mathbb{E}[M] = np$ and $\operatorname{Var}(M) = np(1-p)$, divided by $m$ and $m^2$. Here $p=\tau/10^6$. Real panels also deviate from the model through local mutation-rate heterogeneity, which can cause overdispersion when the underlying rate varies between samples, and through the exclusion of known driver hotspots, which the source removes because panel genes are enriched for them.
+
 ## Remarks
 
 The source's claims beyond the statement above. Chalmers et al. define TMB as the number of somatic, coding base substitutions and indels per megabase of genome examined, with synonymous changes included because they lower the sampling noise, and compute it by dividing the number of counted mutations by the size of the coding region of the targeted territory (Methods, "Tumor mutational burden"). They simulated the observed number of mutations per megabase 1000 times with the binomial distribution, at whole-exome TMB of 100, 20 and 10 mutations per megabase and for 0 to 10 Mb of exome sequenced, without stating the binomial's parameters (Methods, "WES analysis of TCGA data"). In these simulations the percentage deviation from the whole-exome TMB was smaller at high TMB and, at intermediate TMB, began to grow, most of all below 0.5 Mb sequenced (Results, first subsection (accuracy of TMB from targeted comprehensive genomic profiling), Fig. 1c).

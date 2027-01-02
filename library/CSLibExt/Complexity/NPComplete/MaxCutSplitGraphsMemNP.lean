@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MaxCutSplitGraphsDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaxKCutMemNP
+public import CSLibExt.Complexity.KeyTheorems.PHCollapse
+public import CSLibExt.Complexity.NPComplete.MaxKCutMemNP
 import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
@@ -41,15 +41,22 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
 
 /-! ### Inserting the number of parts into the input -/
 
-private def twoParts (x : Bits) : Bits :=
+/-- Inserts the number `2` of parts into a bit string: if `x` encodes an instance `(n, E, K)` of
+MAXIMUM CUT, then `twoParts x` encodes the instance `(n, E, 2, K)` of MAXIMUM k-CUT. -/
+public def twoParts (x : Bits) : Bits :=
   delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++
     (delimit (encodeNat 2) ++ afterFrame (afterFrame x)))
 
-private theorem polyTwoParts : IsPolyTime twoParts :=
+/-- `twoParts` is computable in polynomial time. -/
+public theorem polyTwoParts : IsPolyTime twoParts :=
   polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame)
     (polyPack (polyConst (encodeNat 2)) (polyAfterFrame.comp polyAfterFrame)))
 
-private theorem twoParts_iff {x : Bits} {n K : ℕ} {E : List (ℕ × ℕ)}
+/-- **MAXIMUM CUT is MAXIMUM k-CUT with two parts.** If the bit string `x` decodes to `(n, E, K)`,
+then MAXIMUM k-CUT accepts `twoParts x` if and only if `(n, E, K)` is well formed and some set of
+vertices has at least `K` edges between it and the other vertices. The bound `K` may be zero, and
+the graph need not be a split graph. -/
+public theorem twoParts_iff {x : Bits} {n K : ℕ} {E : List (ℕ × ℕ)}
     (hx : bitDecode x = some (n, E, K)) :
     MaxKCut.maxKCutDec (twoParts x) = true ↔
       MaxCut.WellFormed (n, E, K) ∧ MaxCutSplitGraphsFeasible (n, E, K) := by

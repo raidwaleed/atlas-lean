@@ -8,11 +8,6 @@ $$
 
 No Hermitian symmetry or positivity is assumed.
 
-## Depends on
-
-- [Vector spaces as modules over a field](../../../../../Algebra/modules/module.md)
-- [Linear map](../../../../../Algebra/modules/linear-map.md)
-
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS GSM 157 (2014), §0.3, (0.36), p. 21, the note after Theorem 0.23, p. 23, and Problem 0.22, (0.54), p. 25.

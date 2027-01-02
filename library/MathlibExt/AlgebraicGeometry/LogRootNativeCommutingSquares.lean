@@ -32,16 +32,17 @@ open EtaleLogSchemes EtaleLogDiagrams EtaleLogNativeCategory LogRootCompositionM
 
 variable [InverseImageTheory.{0}] [N : NativeCategoryModel.{0}]
 
-omit [InverseImageTheory.{0}] in
-/-- Native composition equality fixes the actual original log sections. -/
-theorem original_square_of_equality {X Y Z : LogScheme.{0}}
+omit [InverseImageTheory.{0}] [N : NativeCategoryModel.{0}] in
+/-- Native composition equality fixes the actual original log sections.
+Only the native composition operations are used, not the category laws. -/
+theorem original_square_of_equality {O : Operations.{0}} {X Y Z : LogScheme.{0}}
     (f : EtaleLogSchemes.Hom X Y) (g : EtaleLogSchemes.Hom Y Z)
-    (h : EtaleLogSchemes.Hom X Z) (w : N.operations.compose f g = h) :
+    (h : EtaleLogSchemes.Hom X Z) (w : O.compose f g = h) :
     OriginalSquare f g h := by
   subst h
   exact
-    { base := N.operations.compose_map f g
-      log_sections := N.operations.compose_sections f g }
+    { base := O.compose_map f g
+      log_sections := O.compose_sections f g }
 
 omit [InverseImageTheory.{0}] in
 /-- The slice arrow supplies that precise square through its original Over.w equation. -/

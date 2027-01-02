@@ -23,7 +23,9 @@ $$-\Delta p - \lambda\Big(p - \frac{2u_h p}{K} - \frac{2c\,u_h}{(1+u_h^2)^2}\,p 
 $$h(x) = \min\Big\{H,\ \max\Big\{0,\ \frac{u_h - \lambda\,p\,u_h - B_1}{2B_2}\Big\}\Big\}.$$
 
 
-**Theorem.** For $N \in \{2,3\}$ and $B_2$ large, the optimality system (state equation, adjoint equation and the characterization of item 3) for $(h, p, u_h)$ with $u_h > 0$ has a unique solution.
+**Theorem.** For $N \in \{2,3\}$ and $B_2$ large, any two solutions $(h, p, u_h)$ of the optimality system (state equation, adjoint equation and the characterization of item 3) with $u_h > 0$ in $\Omega$ coincide.
+
+That the system has a solution is a separate result: an optimal control exists ([Existence of an optimal harvesting control](existence-of-an-optimal-harvesting-control.md)) and every optimal control satisfies the system ([Adjoint characterization of optimal harvesting](adjoint-characterization-of-optimal-harvesting.md)).
 
 ## Sources
 

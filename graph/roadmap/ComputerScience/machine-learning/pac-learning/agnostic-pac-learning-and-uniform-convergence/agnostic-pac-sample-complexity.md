@@ -41,7 +41,7 @@ of infinite risk fails the requirement. The infimum still ranges over $H$.
 
 - [Learners and proper outputs for a general loss](learners-and-proper-outputs.md)
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
-- [Approximation-estimation (bias-complexity) decomposition](approximation-estimation-decomposition.md)
+- [Approximation error of a hypothesis class](approximation-estimation-decomposition.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Independent random variables](../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
 - [Product σ-algebra of a family of measurable spaces](../../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-space-pi.md)

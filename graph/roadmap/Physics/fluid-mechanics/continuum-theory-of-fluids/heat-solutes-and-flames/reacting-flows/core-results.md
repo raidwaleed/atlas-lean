@@ -42,8 +42,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Thermal runaway and combustion acoustics](../../../../../Chemistry/chemical-kinetics/thermal-runaway-and-combustion-acoustics/README.md)
 - [Plug-flow reactors](../../../../../Chemistry/chemical-kinetics/plug-flow-reactor/README.md)
 - [Chemical kinetics and reactors](../../../../../Chemistry/chemical-kinetics/README.md)
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
 - [Linear irreversible transport and Onsager reciprocal relations](../../../../thermodynamics-and-heat-transfer/linear-irreversible-transport-and-onsager/README.md)
 
 ## Sources

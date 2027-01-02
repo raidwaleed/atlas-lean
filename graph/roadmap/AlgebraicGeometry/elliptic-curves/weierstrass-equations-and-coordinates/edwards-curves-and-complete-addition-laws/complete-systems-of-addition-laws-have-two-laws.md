@@ -11,6 +11,10 @@ $a,d\in k$ with $a$ a square and $d$ a nonsquare. The
 [completeness of its addition law](twisted-edwards-addition-law-is-complete.md)
 concerns only the affine $k$-points.
 
+## Proof sketch
+
+Bosma–Lenstra, Section 3 (with $Z_1,Z_2,Z_3$ the last coordinates of the two inputs and the output): for a nonzero law of bidegree $(\mu,\nu)$ with $h=Z_3Z_1^{-\mu}Z_2^{-\nu}$, the *exceptional divisor* $D=(h)+3\mu V+3\nu H-3\nabla$ is effective, linearly equivalent to $3\mu V+3\nu H-3\nabla$, and its support is the set of exceptional pairs. Intersecting with the graph $\Gamma_n$ of multiplication by $n$, using $V\cdot\Gamma_n=1$, $H\cdot\Gamma_n=n^2$, $\nabla\cdot\Gamma_n=(n+1)^2$, gives $3(\mu+n^2\nu-(n+1)^2)\ge0$ for almost all $n$, so $\nu\ge2$, and by symmetry $\mu\ge2$. A single complete law would have $D=0$, contradicting its bidegree $(3\mu-3,3\nu-3)\ne(0,0)$. For two laws of bidegrees $(\mu,\nu)$ and $(\kappa,\lambda)$ forming a complete system, the exceptional divisors are disjoint, so their intersection number is $0$; with $V\cdot H=V\cdot\nabla=H\cdot\nabla=1$ and $V\cdot V=H\cdot H=\nabla\cdot\nabla=0$ this gives $(\mu-1)(\lambda-1)+(\nu-1)(\kappa-1)=2$, forcing $\mu=\nu=\kappa=\lambda=2$. Existence of a complete system of two laws follows from the exceptional-pair theorem.
+
 ## Depends on
 
 - [The projective Weierstrass curve](../elliptic-curves-in-projective-coordinates/projective-scheme.md)

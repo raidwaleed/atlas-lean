@@ -20,7 +20,7 @@ If $V^*\ne\varnothing$ and $1/\lambda^*=\sum_i m_i/(\alpha_i(r_i+1))$, then the 
 
 For a nonempty set $V^*$ of pairwise unconnected activities, take $1/\lambda^*=\sum_{j\in V^*}1/\alpha_j$. For a vector vanishing off $V^*$, the equations $p_j(x^*)=\lambda^*$ on $V^*$ are equivalent to $x_j^*=\lambda^*/\alpha_j$ on $V^*$. Such a vector lies in $S$ and is a Nash equilibrium with $\lambda^*$ contacts if $p_j(x^*)\ge\lambda^*$ off $V^*$.
 
-## Expansion
+## Proof sketch
 
 Theorem 1 is the Karush–Kuhn–Tucker condition for minimising the linear function $x \mapsto x^{\top}A^{\alpha}x^*$ over the simplex: a mixed strategy is a best response exactly when all activities it uses give the same, minimal, contact payoff. In Theorem 2, an activity $j \in V_i^*$ meets only its own group, so $p_j(x^*) = \alpha_i\,(x_j^* + \sum_{k \sim j} x_k^*)$; summing the equalities $p_j(x^*) = \lambda^*$ over the $m_i$ activities of a regular group counts each group member $r_i + 1$ times, giving $\alpha_i(r_i+1)\sum_{j \in V_i^*}x_j^* = \lambda^* m_i$, and normalising over all groups fixes $\lambda^*$. The converse fails: the group totals alone do not make the payoffs equal. On a 4-cycle with $\alpha \equiv 1$ (so $\lambda^* = 3/4$), $x^* = (0.4, 0.1, 0.4, 0.1)$ has the right total but payoffs $(0.6, 0.9, 0.6, 0.9)$, so it is not an equilibrium; this is why the theorem imposes $p_j(x^*) = \lambda^*$ on each activity of $V^*$, as the source's proof does. Equilibrium contacts are therefore a harmonic-type mean of the group contact values: concentrating participation in many disconnected, low-contact activities lowers $\lambda^*$.
 

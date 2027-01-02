@@ -83,21 +83,21 @@ private theorem scottContinuous_pi {α ι β : Type*} [CompleteLattice α] [Comp
     {F : α → ι → β} (hF : ∀ i, ScottContinuous fun a => F a i) : ScottContinuous F := by
   refine ScottContinuous.of_map_sSup fun d hne hd => ?_
   funext i
-  simp only [(hF i).map_sSup hne hd, sSup_image, iSup_apply]
+  simp only [UpperScottContinuous.map_sSup (hF i) hne hd, sSup_image, iSup_apply]
 
 theorem scottContinuous_consEnv_right (v : Set ℕ) :
     ScottContinuous (consEnv v) :=
   scottContinuous_pi fun n => by
     cases n with
-    | zero => exact ScottContinuous.const v
+    | zero => exact UpperScottContinuous.const v
     | succ n => exact scottContinuous_eval n
 
 theorem scottContinuous_consEnv_left (bs : ℕ → Set ℕ) :
     ScottContinuous fun v => consEnv v bs :=
   scottContinuous_pi fun n => by
     cases n with
-    | zero => exact ScottContinuous.id
-    | succ n => exact ScottContinuous.const (bs n)
+    | zero => exact UpperScottContinuous.id
+    | succ n => exact UpperScottContinuous.const (bs n)
 
 /-- `graph : (Set ℕ → Set ℕ) → Set ℕ` is Scott-continuous for the pointwise order. -/
 private theorem scottContinuous_graph : ScottContinuous graph :=
@@ -111,12 +111,13 @@ theorem scottContinuous_denote (ρ : Var → Set ℕ) (M : Term Var) :
     ScottContinuous (denote ρ M) := by
   induction M with
   | bvar i => exact scottContinuous_eval i
-  | fvar x => exact ScottContinuous.const (ρ x)
+  | fvar x => exact UpperScottContinuous.const (ρ x)
   | app M N ihM ihN =>
-    exact (ihM.prodMk ihN).comp scottContinuous_app
+    exact UpperScottContinuous.comp (f := fun bs => (denote ρ M bs, denote ρ N bs))
+      (g := fun p => app p.1 p.2) (UpperScottContinuous.prodMk ihM ihN) scottContinuous_app
   | abs M ih =>
-    exact (scottContinuous_pi fun v => (scottContinuous_consEnv_right v).comp ih).comp
-      scottContinuous_graph
+    exact UpperScottContinuous.comp (scottContinuous_pi fun v =>
+      UpperScottContinuous.comp (scottContinuous_consEnv_right v) ih) scottContinuous_graph
 
 /-- **Denotations are Scott-continuous in the free variables.** For every term `M` and valuation
 `bs` of its bound variables, the denotation of `M` is a Scott-continuous function of the
@@ -126,19 +127,22 @@ continuous). -/
 theorem scottContinuous_denote_fvar (M : Term Var) (bs : ℕ → Set ℕ) :
     ScottContinuous fun ρ : Var → Set ℕ => denote ρ M bs := by
   induction M generalizing bs with
-  | bvar i => exact ScottContinuous.const (bs i)
+  | bvar i => exact UpperScottContinuous.const (bs i)
   | fvar x =>
     refine ScottContinuous.of_map_sSup fun d _ _ => ?_
     ext m
     simp [denote, sSup_apply]
   | app M N ihM ihN =>
-    exact ((ihM bs).prodMk (ihN bs)).comp scottContinuous_app
+    exact UpperScottContinuous.comp (f := fun ρ => (denote ρ M bs, denote ρ N bs))
+      (g := fun p => app p.1 p.2) (UpperScottContinuous.prodMk (ihM bs) (ihN bs))
+      scottContinuous_app
   | abs M ih =>
-    exact (scottContinuous_pi fun v => ih (consEnv v bs)).comp scottContinuous_graph
+    exact UpperScottContinuous.comp (scottContinuous_pi fun v => ih (consEnv v bs))
+      scottContinuous_graph
 
 theorem scottContinuous_denote_consEnv (ρ : Var → Set ℕ) (M : Term Var) (bs : ℕ → Set ℕ) :
     ScottContinuous fun v => denote ρ M (consEnv v bs) :=
-  (scottContinuous_consEnv_left bs).comp (scottContinuous_denote ρ M)
+  UpperScottContinuous.comp (scottContinuous_consEnv_left bs) (scottContinuous_denote ρ M)
 
 /-- **β at the level of denotations.** Applying the denotation of `λ.M` to `v` gives the
 denotation of `M` with the new bound variable valued by `v`; this is Scott's graph theorem

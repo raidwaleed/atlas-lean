@@ -44,6 +44,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfRealExpansion
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStar
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsIsMinOnZeckendorfDeltaStar
 public import MathlibExt.NumberTheory.Digits.ZeckendorfDeltaStarShift
+public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionNotIsLocalExtrZeckendorfDeltaStarOfInfinite
 
 /-!
 # Fundamental sequences and the duality formula for Zeckendorf binary expansions
@@ -75,7 +76,11 @@ general coefficient functions, taken here as `ℕ →₀ ℕ` with the same shif
 
 Sections 3.3-4 (the function `δ*` on `(0, 1)`, its continuity, differentiability and extrema) are
 checked against the journal text (INTEGERS 25 (2025), Article A25, pp. 18-42); see the section
-note below for the indexing conventions.
+note below for the indexing conventions. `IsPeriodicZeckendorfPair` is defined in
+`MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLStarBarDecomposition`.
+
+Proved targets (`not_isLocalExtr_zeckendorfDeltaStar_of_infinite`) is re-exported via the module
+header above.
 -/
 
 namespace MetaMathlibExt
@@ -97,10 +102,10 @@ public theorem ascLexLT_example :
   refine ⟨3, ?_, fun j hj => ?_⟩
   · simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
     decide
-  · have h0 : (0 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
-    have h1 : (1 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
-    have h2 : (2 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
-    have h3 : (3 : ℕ) ≠ j := Nat.ne_of_lt hj
+  · have h0 : j ≠ 0 := Nat.ne_of_gt (lt_trans (by decide) hj)
+    have h1 : j ≠ 1 := Nat.ne_of_gt (lt_trans (by decide) hj)
+    have h2 : j ≠ 2 := Nat.ne_of_gt (lt_trans (by decide) hj)
+    have h3 : j ≠ 3 := Nat.ne_of_gt hj
     simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, h0, h1, h2, h3, ↓reduceIte]
 
 /-- **Zeckendorf collections contain zero.** Every Zeckendorf collection $E$ of finitely supported
@@ -126,30 +131,6 @@ public theorem subcollectionCount_of_nonpos (E : Set (ℕ →₀ ℕ)) (H : ℕ 
     exact ⟨fun hn => absurd hn.1 (not_lt.mpr (le_trans hx (Nat.cast_nonneg n))), fun h => h.elim⟩
   unfold subcollectionCount
   rw [h, Set.ncard_empty]
-
-/-- **Asymptotic form of the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
-numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
-periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
-$\tilde H$ be a strictly increasing sequence of positive integers such that
-$\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$, and let
-$z(x)$ be the number of natural numbers $n < x$ of the form $\sum_k \mu_k \tilde H_k$ with
-$\mu \in E$. Then there are reals $\gamma$ and $\tilde\varphi$ with $0 < \gamma < 1$ and
-$\tilde\varphi > 1$, and a continuous function $\Phi : \mathbb R \to \mathbb R$, such that
-$z(x) \sim x^\gamma \Phi(\{\log_{\tilde\varphi} x\})$ as $x \to \infty$, where $\{t\}$ is the
-fractional part of $t$, and $\Phi$ is differentiable at almost every point of $(0, 1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 2 (`integers-2025-A25-thm-2`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted exists_isEquivalent_subcollectionCount (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {H' : ℕ → ℕ}
-    (hmono : StrictMono H') (hpos : ∀ k, 0 < H' k)
-    (hbij : Set.BijOn (zeckendorfEval H') (periodicZeckendorfCollection L') Set.univ) :
-    ∃ γ φ' : ℝ, 0 < γ ∧ γ < 1 ∧ 1 < φ' ∧ ∃ Φ : ℝ → ℝ, Continuous Φ ∧
-      Asymptotics.IsEquivalent Filter.atTop
-        (fun x : ℝ => (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ))
-        (fun x : ℝ => x ^ γ * Φ (Int.fract (Real.logb φ' x))) ∧
-      ∀ᵐ t ∂MeasureTheory.volume, t ∈ Set.Ioo (0 : ℝ) 1 → DifferentiableAt ℝ Φ t
 
 /-- **The maximal block $\bar\beta^2$ for $L = (2, 3, 0)$.** For $L = (2, 3, 0)$, the maximal
 $L^*$-block starting at index $1$ (indices start at $0$; the paper's $\bar\beta^2$) has entries
@@ -319,37 +300,6 @@ Theorem 11 (`integers-2025-A25-thm-11`). -/
 public theorem_wanted volume_zeckendorfSmoothSet {L L' : List ℕ}
     (hp : IsPeriodicZeckendorfPair L L') {Q' : ℕ → ℝ} (hQ' : IsLStarFundamentalSequence L' Q') :
     MeasureTheory.volume (zeckendorfSmoothSet L L' Q') = 1
-
-/-- **Local minima of $\delta^\ast$ at finitely supported points.** Let $L$ and $\tilde L$ form a
-periodic Zeckendorf pair, let $Q$ and $\tilde Q$ be fundamental sequences of the $L^*$-collection
-$E^*$ and the $\tilde L^*$-collection $\tilde E^*$, and let $\delta^*$ be the function determined
-by $L$, $\tilde L$, $Q$ and $\tilde Q$. If $\varepsilon \in E^*$ has finite support, then
-$\delta^*$ has a local minimum at $\sum_k \varepsilon_k \tilde Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 6 (`integers-2025-A25-prop-6`). -/
-public theorem_wanted isLocalMin_zeckendorfDeltaStar_of_finite {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L)
-    (hfin : ∃ M, ∀ i, M < i → ε i = 0) :
-    IsLocalMin (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε)
-
-/-- **$\delta^*$ has no local extremum at infinite expansions in $E^*$.** Let $L$ and $\tilde L$ be
-lists of natural numbers of length at least $2$ with nonzero first entries whose periodic
-Zeckendorf collections satisfy $E \subsetneq \tilde E$. Let $Q$ be a fundamental sequence of the
-collection $E^*$ determined by $L$, let $\tilde Q$ be a fundamental sequence of the collection
-$\tilde E^*$ determined by $\tilde L$, and let $\delta^*$ be the function determined by $L$,
-$\tilde L$, $Q$ and $\tilde Q$. If $\varepsilon \in E^*$ has infinitely many nonzero entries, then
-$\delta^*$ has neither a local minimum nor a local maximum at $\sum_k \varepsilon_k \tilde Q_k$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Proposition 7 (`integers-2025-A25-prop-7`). -/
-public theorem_wanted not_isLocalExtr_zeckendorfDeltaStar_of_infinite {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L)
-    (hinf : ∀ M, ∃ i, M < i ∧ ε i ≠ 0) :
-    ¬ IsLocalMin (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε) ∧
-      ¬ IsLocalMax (zeckendorfDeltaStar L L' Q Q') (zeckendorfRealEval Q' ε)
 
 /-- **Strict local maxima of $\delta^{\ast}$ at the closure points.** Let $L$ and $\tilde L$ form a
 periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by

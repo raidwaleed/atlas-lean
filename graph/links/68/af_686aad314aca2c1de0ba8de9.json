@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/link-cut-tree/adjacent-b-eq-true-iff.md"}], "id": "af_686aad314aca2c1de0ba8de9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.LinkCutTree.adjacentB_eq_true_iff"}}]}

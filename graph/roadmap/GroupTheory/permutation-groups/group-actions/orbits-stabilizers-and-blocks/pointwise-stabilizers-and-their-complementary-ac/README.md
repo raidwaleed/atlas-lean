@@ -15,4 +15,4 @@ Source: Mathlib, [`fixingSubgroup`](https://github.com/leanprover-community/math
 
 ## In Mathlib
 
-- [The stabilizer of one point acting away from that point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/SubMulAction/OfStabilizer.lean#L54 "SubMulAction.ofStabilizer")
+- [The stabilizer of one point acting away from that point](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/GroupAction/SubMulAction/OfStabilizer.lean#L56 "SubMulAction.ofStabilizer")

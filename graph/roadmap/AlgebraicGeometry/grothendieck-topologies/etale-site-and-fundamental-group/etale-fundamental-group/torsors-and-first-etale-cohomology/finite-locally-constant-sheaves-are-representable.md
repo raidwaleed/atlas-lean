@@ -37,7 +37,7 @@ The descent results needed for this equivalence concern covering families:
 ## Depends on
 
 - [Finite étale morphisms](../../etale-fibre-frobenius/finite-etale.md)
-- [The small étale site is subcanonical](small-etale-site-is-subcanonical.md), for the sheaf
+- [The small étale site is subcanonical](../../the-tale-topologies-are-subcanonical/small-etale-site-subcanonical.md), for the sheaf
   represented by $V$
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md), for
   constant sheaves with finite value

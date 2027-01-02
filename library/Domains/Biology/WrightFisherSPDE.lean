@@ -602,6 +602,12 @@ private theorem hk_integral {t : ℝ} (ht : 0 < t) (x : ℝ) : ∫ y, heatKernel
   simp_rw [hka_gauss ht]
   exact integral_gaussianPDFReal_eq_one _ (hka_nn ht)
 
+/-- The heat kernel has mass at most one at every time; at times `t ≤ 0` it vanishes. -/
+private lemma hk_mass_le (t x : ℝ) : ∫ y, heatKernel t (x - y) ≤ 1 := by
+  rcases le_or_gt t 0 with h | h
+  · simp [hka_npos h]
+  · exact (hk_integral h x).le
+
 private lemma hka_sq_id {s t : ℝ} (hs : 0 < s) (ht : 0 < t) (x y z : ℝ) :
     heatKernel s (x - y) * heatKernel t (y - z) =
       heatKernel (s + t) (x - z) *
@@ -801,10 +807,9 @@ private theorem hk_tail {t : ℝ} (ht : 0 < t) (x a : ℝ) (ha : 0 < a) :
   simp_rw [abs_sub_comm x]
   exact h2
 
-private lemma hka_bint {g : ℝ → ℝ} (hg : Measurable g) (hgm : ∀ y, |g y| ≤ 1) (r x : ℝ) :
-    Integrable (fun y => heatKernel r (x - y) * g y) := by
-  refine (hk_integrable r x).mul_bdd (c := 1) hg.aestronglyMeasurable ?_
-  exact ae_of_all _ hgm
+private lemma hka_bint {g : ℝ → ℝ} {C : ℝ} (hg : Measurable g) (hgm : ∀ y, |g y| ≤ C) (r x : ℝ) :
+    Integrable (fun y => heatKernel r (x - y) * g y) :=
+  (hk_integrable r x).mul_bdd hg.aestronglyMeasurable (ae_of_all _ hgm)
 
 /-- `ha` facts -/
 private theorem ha_mem {r : ℝ} (hr : 0 ≤ r) {g : ℝ → ℝ} (hg : Measurable g)
@@ -1107,6 +1112,19 @@ private theorem field_meas {Ω : Type*} [MeasurableSpace Ω] {u : ℝ≥0 → �
     Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2) :=
   measurable_uncurry_of_continuous_of_measurable (u := fun (p : ℝ≥0 × ℝ) ω => u p.1 p.2 ω) hc
     fun p => hm p.1 p.2
+
+/-- A jointly measurable field stays jointly measurable when read at real times, with negative times
+sent to `0`. -/
+private theorem field_real_meas {Ω : Type*} [MeasurableSpace Ω] {u : ℝ≥0 → ℝ → Ω → ℝ}
+    (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2)) :
+    Measurable (fun p : (ℝ × ℝ) × Ω => u p.1.1.toNNReal p.1.2 p.2) :=
+  hu.comp ((measurable_fst.fst.real_toNNReal.prodMk measurable_fst.snd).prodMk measurable_snd)
+/-- A function `φ a ω` that is measurable in `ω` for each `a` and continuous in `a` for each `ω` is
+jointly measurable. -/
+private lemma slice_meas {Ω : Type*} [MeasurableSpace Ω] {φ : ℝ → Ω → ℝ}
+    (hm : ∀ a, Measurable (φ a)) (hc : ∀ ω, Continuous fun a => φ a ω) :
+    Measurable fun p : ℝ × Ω => φ p.1 p.2 :=
+  measurable_uncurry_of_continuous_of_measurable (u := φ) hc hm
 
 /-! ### Walsh integrals of elementary integrands -/
 
@@ -1482,7 +1500,7 @@ private lemma walx_memLp {α : Type*} [MeasurableSpace α] {μ : Measure α} {f 
     {g : α → ℝ} (hf : ∀ n, MemLp (f n) 2 μ)
     (h : Tendsto (fun n => eLpNorm (f n - g) 2 μ) atTop (𝓝 0)) : MemLp g 2 μ := by
   obtain ⟨n, hn⟩ := (h.eventually (gt_mem_nhds ENNReal.zero_lt_top)).exists
-  have h1 : MemLp (f n - g) 2 μ := hn
+  have h1 : MemLp (f n - g) 2 μ := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
   have h2 := (hf n).sub h1
   simpa using h2
 
@@ -1895,25 +1913,16 @@ section SEM
 private noncomputable def semD (g : ℝ → ℝ → ℝ) (T s x : ℝ) : ℝ :=
   ∫ r in (0 : ℝ)..s, ∫ y, heatKernel (T - r) (x - y) * g r y
 
-private lemma sem_mass {t : ℝ} (ht : 0 ≤ t) (x : ℝ) : ∫ y, heatKernel t (x - y) ≤ 1 := by
-  rcases ht.eq_or_lt with rfl | h
-  · simp [heatKernel]
-  · exact (hk_integral h x).le
-
-private lemma sem_in_le {g : ℝ → ℝ} {C t : ℝ} (hC : 0 ≤ C) (hg : ∀ y, |g y| ≤ C) (ht : 0 ≤ t)
-    (x : ℝ) :
+private lemma sem_in_le {g : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C) (hg : ∀ y, |g y| ≤ C) (t x : ℝ) :
     |∫ y, heatKernel t (x - y) * g y| ≤ C := by
-  calc |∫ y, heatKernel t (x - y) * g y| ≤ ∫ y, heatKernel t (x - y) * C := by
-        rw [← Real.norm_eq_abs]
-        refine norm_integral_le_of_norm_le ((hk_integrable t x).mul_const C)
-          (ae_of_all _ fun y => ?_)
-        rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hk_nonneg _ _)]
-        exact mul_le_mul_of_nonneg_left (hg y) (hk_nonneg _ _)
-    _ = (∫ y, heatKernel t (x - y)) * C := integral_mul_const _ _
-    _ ≤ 1 * C := mul_le_mul_of_nonneg_right (sem_mass ht x) hC
-    _ = C := one_mul C
+  rw [← Real.norm_eq_abs]
+  refine (norm_integral_le_of_norm_le ((hk_integrable t x).mul_const C)
+    (ae_of_all _ fun y => ?_)).trans ?_
+  · rw [norm_mul, Real.norm_of_nonneg (hk_nonneg _ _)]
+    exact mul_le_mul_of_nonneg_left (hg y) (hk_nonneg _ _)
+  · rw [integral_mul_const]; exact mul_le_of_le_one_left hC (hk_mass_le t x)
 
-private lemma sem_K_int (T x a b : ℝ) (hb : b ≤ T) :
+private lemma sem_K_int (T x a b : ℝ) :
     Integrable (fun p : ℝ × ℝ => heatKernel (T - p.1) (x - p.2))
       ((volume.restrict (Ioc a b)).prod volume) := by
   have hm : Measurable (fun p : ℝ × ℝ => heatKernel (T - p.1) (x - p.2)) :=
@@ -1923,37 +1932,41 @@ private lemma sem_K_int (T x a b : ℝ) (hb : b ≤ T) :
   refine ⟨ae_of_all _ fun r => hk_integrable (T - r) x, ?_⟩
   refine Integrable.of_bound (C := 1) ?_ ?_
   · exact (hm.norm.stronglyMeasurable.integral_prod_right').aestronglyMeasurable
-  · refine (ae_restrict_iff' measurableSet_Ioc).2 (ae_of_all _ fun r hr => ?_)
+  · refine ae_of_all _ fun r => ?_
     have h1 : ∀ y, ‖heatKernel (T - r) (x - y)‖ = heatKernel (T - r) (x - y) := fun y => by
       rw [Real.norm_eq_abs, abs_of_nonneg (hk_nonneg _ _)]
     simp only [h1]
     rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun y => hk_nonneg _ _)]
-    exact sem_mass (by linarith [hr.2]) x
+    exact hk_mass_le _ x
+
+/-- The heat kernel is integrable on every time strip `(a, b] × ℝ`. -/
+private lemma sem_strip_int (T x a b : ℝ) :
+    IntegrableOn (fun p : ℝ × ℝ => heatKernel (T - p.1) (x - p.2)) (Ioc a b ×ˢ univ) := by
+  rw [IntegrableOn, Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
+  exact sem_K_int T x a b
 
 private lemma sem_Kg_int {g : ℝ → ℝ → ℝ} {C : ℝ} (hg : Measurable fun p : ℝ × ℝ => g p.1 p.2)
-    (hgb : ∀ r y, |g r y| ≤ C) (T x a b : ℝ) (hb : b ≤ T) :
+    (hgb : ∀ r y, |g r y| ≤ C) (T x a b : ℝ) :
     Integrable (fun p : ℝ × ℝ => heatKernel (T - p.1) (x - p.2) * g p.1 p.2)
       ((volume.restrict (Ioc a b)).prod volume) :=
-  (sem_K_int T x a b hb).mul_bdd hg.aestronglyMeasurable (ae_of_all _ fun p => hgb p.1 p.2)
+  (sem_K_int T x a b).mul_bdd hg.aestronglyMeasurable (ae_of_all _ fun p => hgb p.1 p.2)
 
 private lemma sem_D_ii {g : ℝ → ℝ → ℝ} {C : ℝ} (hg : Measurable fun p : ℝ × ℝ => g p.1 p.2)
-    (hgb : ∀ r y, |g r y| ≤ C) (T x a b : ℝ) (hab : a ≤ b) (hb : b ≤ T) :
+    (hgb : ∀ r y, |g r y| ≤ C) (T x a b : ℝ) (hab : a ≤ b) :
     IntervalIntegrable (fun r => ∫ y, heatKernel (T - r) (x - y) * g r y) volume a b := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hab]
-  exact (sem_Kg_int hg hgb T x a b hb).integral_prod_left
+  exact (sem_Kg_int hg hgb T x a b).integral_prod_left
 
 private lemma sem_D_sub {g : ℝ → ℝ → ℝ} {C : ℝ} (hg : Measurable fun p : ℝ × ℝ => g p.1 p.2)
-    (hgb : ∀ r y, |g r y| ≤ C) (T x s s' : ℝ) (hs : 0 ≤ s) (hss : s ≤ s') (hs' : s' ≤ T) :
+    (hgb : ∀ r y, |g r y| ≤ C) (T x s s' : ℝ) (hs : 0 ≤ s) (hss : s ≤ s') :
     semD g T s' x - semD g T s x = ∫ r in s..s', ∫ y, heatKernel (T - r) (x - y) * g r y :=
-  intervalIntegral.integral_interval_sub_left (sem_D_ii hg hgb T x 0 s' (hs.trans hss) hs')
-    (sem_D_ii hg hgb T x 0 s hs (hss.trans hs'))
+  intervalIntegral.integral_interval_sub_left (sem_D_ii hg hgb T x 0 s' (hs.trans hss))
+    (sem_D_ii hg hgb T x 0 s hs)
 
 private lemma sem_D_le {g : ℝ → ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hgb : ∀ r y, |g r y| ≤ C) (s x : ℝ) (hs : 0 ≤ s) : |semD g s s x| ≤ C * s := by
   have := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := s) (C := C)
-    (f := fun r => ∫ y, heatKernel (s - r) (x - y) * g r y) (fun r hr => by
-      rw [uIoc_of_le hs] at hr
-      exact sem_in_le hC (hgb r) (by linarith [hr.2]) x)
+    (f := fun r => ∫ y, heatKernel (s - r) (x - y) * g r y) (fun r _ => sem_in_le hC (hgb r) _ x)
   simpa [semD, abs_of_nonneg hs] using this
 
 private lemma sem_comp {g : ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C) (hg : Measurable g) (hgb : ∀ y, |g y| ≤ C)
@@ -1982,11 +1995,7 @@ private lemma sem_D_comp {g : ℝ → ℝ → ℝ} {C : ℝ} (hC : 0 ≤ C)
   have hint : Integrable (Function.uncurry fun y r => heatKernel (T - s) (x - y) *
       ∫ z, heatKernel (s - r) (y - z) * g r z) (volume.prod (volume.restrict (Ioc 0 s))) := by
     refine ((hk_integrable (T - s) x).comp_fst (volume.restrict (Ioc 0 s))).mul_bdd (c := C)
-      hm.aestronglyMeasurable ?_
-    have : ∀ᵐ p : ℝ × ℝ ∂(volume.prod (volume.restrict (Ioc 0 s))), p.2 ∈ Ioc 0 s :=
-      Measure.quasiMeasurePreserving_snd.ae (ae_restrict_mem measurableSet_Ioc)
-    filter_upwards [this] with p hp
-    exact sem_in_le hC (hgb p.2) (by linarith [hp.2]) p.1
+      hm.aestronglyMeasurable (ae_of_all _ fun p => sem_in_le hC (hgb p.2) _ p.1)
   have h0 : ∀ y, heatKernel (T - s) (x - y) * semD g s s y = ∫ r in Ioc 0 s,
       heatKernel (T - s) (x - y) * ∫ z, heatKernel (s - r) (y - z) * g r z := fun y => by
     rw [semD, intervalIntegral.integral_of_le hs.le, integral_const_mul]
@@ -2167,9 +2176,7 @@ private lemma sem_u (h : Mild B f P F W u) :
   field_meas (fun t x => (h.adapted t x).mono (F.le t) le_rfl) h.cont
 
 private lemma sem_ur (h : Mild B f P F W u) :
-    Measurable (fun p : (ℝ × ℝ) × Ω => u p.1.1.toNNReal p.1.2 p.2) :=
-  (sem_u h).comp (((measurable_real_toNNReal.comp (measurable_fst.comp measurable_fst)).prodMk
-    (measurable_snd.comp measurable_fst)).prodMk measurable_snd)
+    Measurable (fun p : (ℝ × ℝ) × Ω => u p.1.1.toNNReal p.1.2 p.2) := field_real_meas (sem_u h)
 
 private lemma sem_H_meas (h : Mild B f P F W u) (T a b : ℝ) :
     Measurable fun p : ℝ × ((ℝ × ℝ) × Ω) => semH u T p.1 a b p.2.1 p.2.2 := by
@@ -2245,7 +2252,7 @@ private lemma sem_V (hB : Measurable B) (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| 
     · simp only [Measure.restrict_univ]
     · rw [IntegrableOn, ← Measure.prod_restrict, Measure.restrict_univ]
       exact sem_Kg_int (g := fun r y => B (u r.toNNReal y ω)) (sem_gm hB h ω)
-        (fun r z => hBb _ (h.mem _ _ _)) t y 0 t le_rfl
+        (fun r z => hBb _ (h.mem _ _ _)) t y 0 t
   have hZV : Z =ᵐ[P] semI B f u t t y := by
     filter_upwards [he] with ω hω
     rw [sem_IT, ← hd ω, hω]
@@ -2394,12 +2401,12 @@ private lemma sem_inc (hB : Measurable B) (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z
   rw [hω]
 
 private lemma sem_inc_eq (hB : Measurable B) (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| ≤ C)
-    (h : Mild B f P F W u) (T s s' : ℝ≥0) (hs : s ≤ s') (hsT : (s' : ℝ) ≤ T) (x : ℝ) (ω : Ω) :
+    (h : Mild B f P F W u) (T s s' : ℝ≥0) (hs : s ≤ s') (x : ℝ) (ω : Ω) :
     semI B f u T s' x ω - semI B f u T s x ω =
       ha (T - s') (fun y => u s' y ω) x - ha (T - s) (fun y => u s y ω) x
           - ∫ r in (s : ℝ)..s', ∫ y, heatKernel (T - r) (x - y) * B (u r.toNNReal y ω) := by
   rw [← sem_D_sub (g := fun r y => B (u r.toNNReal y ω)) (sem_gm hB h ω)
-    (fun r z => hBb _ (h.mem _ _ _)) T x s s' s.coe_nonneg (NNReal.coe_le_coe.2 hs) hsT]
+    (fun r z => hBb _ (h.mem _ _ _)) T x s s' s.coe_nonneg (NNReal.coe_le_coe.2 hs)]
   simp only [semI]; ring
 
 private theorem sol_of_mild {Ω : Type*} [mΩ : MeasurableSpace Ω] {B f : ℝ → ℝ} {P : Measure Ω}
@@ -2417,11 +2424,11 @@ private theorem sol_of_mild {Ω : Type*} [mΩ : MeasurableSpace Ω] {B f : ℝ �
       ((walsh_memLp h.wn hJ.hm hJ.zm hJ.wi).1.integrable one_le_two).bdd_mul (c := 1)
         hGm.aestronglyMeasurable (ae_of_all _ hGb)
     have hgi := fun ω : Ω => sem_Kg_int (g := fun r y => B (u r.toNNReal y ω))
-      (sem_gm hB h ω) (fun r z => hBb _ (h.mem _ _ _)) T x s s' hsT
+      (sem_gm hB h ω) (fun r z => hBb _ (h.mem _ _ _)) T x s s'
     have hI : Integrable (Function.uncurry fun (ω : Ω) (z : ℝ × ℝ) =>
         heatKernel (T - z.1) (x - z.2) * (G ω * B (u z.1.toNNReal z.2 ω)))
         (P.prod ((volume.restrict (Ioc (s : ℝ) s')).prod volume)) := by
-      refine ((sem_K_int T x s s' hsT).comp_snd P).mul_bdd (c := 1 * C) ?_
+      refine ((sem_K_int T x s s').comp_snd P).mul_bdd (c := 1 * C) ?_
         (ae_of_all _ fun z => ?_)
       · exact ((hGm.comp measurable_fst).mul
           (hB.comp ((sem_ur h).comp measurable_swap))).aestronglyMeasurable
@@ -2437,7 +2444,7 @@ private theorem sol_of_mild {Ω : Type*} [mΩ : MeasurableSpace Ω] {B f : ℝ �
     have e2 : ∀ ω, G ω * (ha (T - s') (fun y => u s' y ω) x - ha (T - s) (fun y => u s y ω) x) =
         G ω * (semI B f u T s' x ω - semI B f u T s x ω) + ∫ z, heatKernel (T - z.1) (x - z.2) *
           (G ω * B (u z.1.toNNReal z.2 ω)) ∂((volume.restrict (Ioc (s : ℝ) s')).prod volume) :=
-      fun ω => by rw [← e1 ω, sem_inc_eq hB hBb h T s s' hs hsT x ω]; ring
+      fun ω => by rw [← e1 ω, sem_inc_eq hB hBb h T s s' hs x ω]; ring
     have hI1 := hI.integral_prod_left
     have hI2 := hI.integral_prod_right
     simp only [Function.uncurry] at hI1 hI2
@@ -2450,7 +2457,7 @@ private theorem sol_of_mild {Ω : Type*} [mΩ : MeasurableSpace Ω] {B f : ℝ �
     have hGm : Measurable G := hG.mono (F.le s) le_rfl
     have hJ := sem_inc hB hBb hf hfm h T s s' hT hs hsT x
     have hJ' := sem_inc hB hBb hf hfm h T s s' hT hs hsT x'
-    simp only [← sem_inc_eq hB hBb h T s s' hs hsT]
+    simp only [← sem_inc_eq hB hBb h T s s' hs]
     rw [walsh_cov h.wn hJ.hm hJ.zm hJ'.hm hJ'.zm hJ.wi hJ'.wi s
       (fun p ω hp => sem_H_zero hp ω) (fun p ω hp => sem_H_zero hp ω) hG hGb]
     have hI : Integrable (fun z : (ℝ × ℝ) × Ω => G z.2 *
@@ -2554,9 +2561,10 @@ private lemma ito_split {n : ℕ} {G : Ω → ℝ} {f : Fin n → Ω → ℝ} {g
   rw [integral_add i1 (i3.const_mul _), integral_const_mul, integral_finsetSum _ fun i _ => hf i,
     integral_finsetSum _ fun i _ => i2 i]
   simp only [integral_finsetSum _ fun j _ => hg _ j]
+private lemma ito_int [IsFiniteMeasure P] {f : Ω → ℝ} {M : ℝ} (hf : Measurable f)
+    (hb : ∀ ω, |f ω| ≤ M) : Integrable f P :=
+  Integrable.of_bound hf.aestronglyMeasurable M (ae_of_all _ hb)
 variable [IsProbabilityMeasure P]
-private lemma ito_int {f : Ω → ℝ} {M : ℝ} (hf : Measurable f) (hb : ∀ ω, |f ω| ≤ M) :
-    Integrable f P := Integrable.of_bound hf.aestronglyMeasurable M (ae_of_all _ hb)
 private lemma ito_abs {f : Ω → ℝ} {M : ℝ} (hb : ∀ ω, |f ω| ≤ M) : |∫ ω, f ω ∂P| ≤ M := by
   have := norm_integral_le_of_norm_le_const (μ := P) (f := f) (ae_of_all _ hb)
   simpa using this
@@ -3703,22 +3711,10 @@ private lemma hie_Xm (h : Sol B f P F u) (τ : ℝ) {n : ℕ} (x : Fin n → ℝ
 private lemma hie_Xmem (h : Sol B f P F u) {τ : ℝ} {n : ℕ} (x : Fin n → ℝ) {s : ℝ≥0}
     (hs : (s : ℝ) ≤ τ) (i : Fin n) (ω : Ω) : hieX u τ x s i ω ∈ Icc (0 : ℝ) 1 :=
   ha_mem (by linarith) (hie_uc h s ω).measurable (fun y => h.mem s y ω) _
-private lemma hie_avg {r K : ℝ} (hr : 0 ≤ r) (hK : 0 ≤ K) {g : ℝ → ℝ} (hg : ∀ y, |g y| ≤ K)
-    (x : ℝ) : |∫ y, heatKernel r (x - y) * g y| ≤ K := by
-  have h1 : ∫ y, heatKernel r (x - y) ≤ 1 := by
-    rcases hr.eq_or_lt with rfl | h0
-    · simp [heatKernel]
-    · exact (hk_integral h0 x).le
-  rw [← Real.norm_eq_abs]
-  refine (norm_integral_le_of_norm_le ((hk_integrable r x).mul_const K)
-    (.of_forall fun y => ?_)).trans ?_
-  · rw [norm_mul, Real.norm_of_nonneg (hk_nonneg _ _)]
-    exact mul_le_mul_of_nonneg_left (hg y) (hk_nonneg _ _)
-  · rw [integral_mul_const]; exact mul_le_of_le_one_left hK h1
 private lemma hie_Ab {C : ℝ} (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| ≤ C) (h : Sol B f P F u) {τ : ℝ}
-    {n : ℕ} (x : Fin n → ℝ) {r : ℝ} (hr : r ≤ τ) (i : Fin n) (ω : Ω) :
+    {n : ℕ} (x : Fin n → ℝ) {r : ℝ} (i : Fin n) (ω : Ω) :
     |hieA B u τ x r i ω| ≤ C :=
-  hie_avg (by linarith) ((abs_nonneg _).trans (hBb 0 (by simp))) (fun y => hBb _ (h.mem _ _ _)) _
+  sem_in_le ((abs_nonneg _).trans (hBb 0 (by simp))) (fun y => hBb _ (h.mem _ _ _)) _ _
 private lemma hie_uu {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : |z * (1 - z)| ≤ 1 := by
   obtain ⟨h0, h1⟩ := hz
   rw [abs_of_nonneg (mul_nonneg h0 (by linarith))]; nlinarith
@@ -3732,7 +3728,7 @@ private lemma hie_Cb (h : Sol B f P F u) {τ d : ℝ} (hd : 0 < d)
     |hieC u τ x r i j ω| ≤ 1 / √d := by
   unfold hieC
   simp_rw [mul_assoc]
-  refine hie_avg (by linarith) (by positivity) (fun y => ?_) _
+  refine sem_in_le (by positivity) (fun y => ?_) _ _
   rw [abs_mul]
   exact (mul_le_mul (hie_hks hd hr _) (hie_uu (h.mem _ _ _)) (abs_nonneg _)
     (by positivity)).trans (mul_one _).le
@@ -3782,8 +3778,8 @@ private lemma hie_ito (hB : Measurable B) {C : ℝ} (hBb : ∀ z ∈ Icc (0 : �
   have hXb : ∀ (s : ℝ≥0) i ω, s ≤ b → |hieX u τ x s i ω| ≤ 1 := fun s i ω hs => by
     have := hie_Xmem h x (s := s) (τ := τ) ((NNReal.coe_le_coe.2 hs).trans hb.le) i ω
     rw [abs_of_nonneg this.1]; exact this.2
-  have hAM : ∀ r i ω, (a : ℝ) ≤ r → r ≤ b → |hieA B u τ x r i ω| ≤ M := fun r i ω _ hr =>
-    (hie_Ab hBb h x (hr.trans hb.le) i ω).trans hMC
+  have hAM : ∀ r i ω, (a : ℝ) ≤ r → r ≤ b → |hieA B u τ x r i ω| ≤ M := fun r i ω _ _ =>
+    (hie_Ab hBb h x i ω).trans hMC
   have hCM : ∀ r i j ω, (a : ℝ) ≤ r → r ≤ b → |hieC u τ x r i j ω| ≤ M := fun r i j ω _ hr =>
     (hie_Cb h hd x (by linarith) i j ω).trans hMd
   refine ito (F := F) (hieX u τ x) a b hab M (fun s i _ _ => hie_Xad h τ x s i)
@@ -4552,10 +4548,6 @@ private lemma cmpuH_integral {n : ℕ} (a b : Fin n → ℝ → ℝ) (ha : ∀ i
     · simpa [cmpuH, h, h.not_gt, h.ne] using hb j
   · simp
 
-private lemma cmpu_prod_integrable {n : ℕ} {r : ℝ} (x : Fin n → ℝ) :
-    Integrable (fun w : Fin n → ℝ => ∏ i, heatKernel r (x i - w i)) :=
-  Integrable.fintype_prod (f := fun i y => heatKernel r (x i - y)) fun i => hk_integrable r (x i)
-
 /-- `L¹` modulus of the product kernel -/
 private lemma cmpu_L1 {n : ℕ} {r : ℝ} (hr : 0 < r) (x x' : Fin n → ℝ) :
     ∫ w : Fin n → ℝ, |∏ i, heatKernel r (x i - w i) - ∏ i, heatKernel r (x' i - w i)| ≤
@@ -4567,7 +4559,7 @@ private lemma cmpu_L1 {n : ℕ} {r : ℝ} (hr : 0 < r) (x x' : Fin n → ℝ) :
   have hI : ∀ i, Integrable (fun w : Fin n → ℝ => ∏ j, cmpuH a b i j (w j)) := fun i =>
     Integrable.fintype_prod fun j => cmpuH_integrable a b hai hbi i j
   calc _ ≤ ∫ w : Fin n → ℝ, ∑ i, ∏ j, cmpuH a b i j (w j) :=
-        integral_mono ((cmpu_prod_integrable x).sub (cmpu_prod_integrable x')).abs
+        integral_mono ((hkb_int_prod r x).sub (hkb_int_prod r x')).abs
           (integrable_finsetSum _ fun i _ => hI i)
           (cmpu_tele a b (fun _ _ => hk_nonneg _ _) (fun _ _ => hk_nonneg _ _))
     _ = ∑ i, ∫ y, |a i y - b i y| := by
@@ -4607,7 +4599,7 @@ private lemma cmpu_PP {n : ℕ} {r δ C : ℝ} (hr : 0 < r) (hδ : 0 ≤ δ) (hC
     {ψ : (Fin n → ℝ) → ℝ} (hψ : Measurable ψ) (hC : ∀ w, |ψ w| ≤ C) (x x' : Fin n → ℝ)
     (h : ∀ i, |x i - x' i| ≤ δ) :
     |PP r ψ x - PP r ψ x'| ≤ C * (n * (2 * Real.sqrt δ)) * r ^ (-(1 / 4) : ℝ) := by
-  have hK := ((cmpu_prod_integrable (r := r) x).sub (cmpu_prod_integrable (r := r) x')).abs
+  have hK := ((hkb_int_prod r x).sub (hkb_int_prod r x')).abs
   unfold PP
   rw [← integral_sub (PP_integrable hr hψ hC x) (PP_integrable hr hψ hC x')]
   refine (abs_integral_le_integral_abs).trans ?_
@@ -4665,7 +4657,7 @@ private lemma cmpu_col {n : ℕ} {r δ C : ℝ} (hr : 0 < r) (hδ : 0 ≤ δ) (h
     |PP r (fun w => heatKernel r (x j - w i) * ψ w) x -
       PP r (fun w => heatKernel r (x' j - w i) * ψ w) x'| ≤
       C * ((n + 1) * (2 * Real.sqrt δ)) * r ^ (-(3 / 4) : ℝ) := by
-  have hK := ((cmpu_prod_integrable (r := r) x).sub (cmpu_prod_integrable (r := r) x')).abs
+  have hK := ((hkb_int_prod r x).sub (hkb_int_prod r x')).abs
   obtain ⟨hq, hq'⟩ := cmpu_q hr hδ x' (x j) (x' j) (h j) i
   have hm : ∀ y : Fin n → ℝ, Measurable fun w : Fin n → ℝ => heatKernel r (y j - w i) * ψ w :=
     fun y => ((hk_cont r).measurable.comp (by fun_prop)).mul hψ
@@ -5351,17 +5343,24 @@ private noncomputable def cora_k (t b : ℝ) : ℝ := 14 * √(4 * Real.pi) / �
 private noncomputable def cora_Q (t b a z : ℝ) : ℝ := cora_k t b * heatKernel (2 * t - b - a) z
 private noncomputable def cora_D (d D x y : ℝ) : ℝ :=
   200 * (1 / d + 1 / d ^ 2) * Real.exp (-(x - y) ^ 2 / (8 * D))
+private noncomputable def fin_c (r : ℝ) : ℝ := 14 / r * Real.sqrt (2 * Real.pi * (2 * r))
+private lemma fin_c_eq {r : ℝ} (hr : 0 < r) : fin_c r = 28 * Real.sqrt Real.pi / Real.sqrt r := by
+  have h : 2 * Real.pi * (2 * r) = 2 ^ 2 * (Real.pi * r) := by ring
+  have h2 : Real.sqrt r * Real.sqrt r = r := Real.mul_self_sqrt hr.le
+  have h3 : Real.sqrt r ≠ 0 := (Real.sqrt_pos.2 hr).ne'
+  rw [fin_c, h, Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num),
+    Real.sqrt_mul Real.pi_pos.le, div_mul_eq_mul_div, div_eq_div_iff hr.ne' h3]
+  linear_combination (28 * Real.sqrt Real.pi) * h2
+private lemma fin_ww {r : ℝ} (hr : 0 < r) (y : ℝ) : ww r y = fin_c r * heatKernel (2 * r) y := by
+  have h3 : Real.sqrt (2 * Real.pi * (2 * r)) ≠ 0 :=
+    (Real.sqrt_pos.2 (by have := Real.pi_pos; positivity)).ne'
+  rw [ww, fin_c, heatKernel, ite_eq_right (by positivity), show 2 * (2 * r) = 4 * r by ring]
+  field_simp
 private lemma cora_ww {ρ : ℝ} (hρ : 0 < ρ) (z : ℝ) :
     ww ρ z = 14 * √(4 * Real.pi) / √ρ * heatKernel (2 * ρ) z := by
-  have h4 : (0 : ℝ) < √(4 * Real.pi) := Real.sqrt_pos.2 (by positivity)
-  have hs : 0 < √ρ := Real.sqrt_pos.2 hρ
-  have h1 : √(2 * Real.pi * (2 * ρ)) = √(4 * Real.pi) * √ρ := by
-    rw [← Real.sqrt_mul (by positivity)]; ring_nf
-  have h2 : √ρ * √ρ = ρ := Real.mul_self_sqrt hρ.le
-  unfold ww heatKernel
-  rw [ite_eq_right (by positivity), h1, show 2 * (2 * ρ) = 4 * ρ by ring]
-  field_simp
-  rw [sq, h2]
+  rw [fin_ww hρ, fin_c_eq hρ, show 4 * Real.pi = 2 ^ 2 * Real.pi by ring,
+    Real.sqrt_mul (by norm_num), Real.sqrt_sq (by norm_num)]
+  ring
 private lemma cora_Q_diag {t a : ℝ} (h : a < t) (z : ℝ) : cora_Q t a a z = ww (t - a) z := by
   rw [cora_ww (sub_pos.2 h), cora_Q, cora_k, show 2 * t - a - a = 2 * (t - a) by ring]
 private lemma cora_ww_nonneg {ρ : ℝ} (hρ : 0 < ρ) (z : ℝ) : 0 ≤ ww ρ z := by
@@ -5479,14 +5478,6 @@ private lemma cora_int {k D g : ℝ → ℝ} (hk : Measurable k) (hg : Measurabl
       _ ≤ D y := by rw [mul_one]; exact hkD y
   refine ⟨hD.mono' (hk.mul hg).aestronglyMeasurable (Eventually.of_forall hb), ?_⟩
   exact norm_integral_le_of_norm_le hD (Eventually.of_forall hb)
-private lemma cora_E {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {Z : Ω → ℝ} {C : ℝ} (hZ : ∀ ω, |Z ω| ≤ C) : |∫ ω, Z ω ∂P| ≤ C := by
-  have := norm_integral_le_of_norm_le_const (μ := P) (f := Z) (C := C)
-    (Eventually.of_forall hZ)
-  simpa using this
-private lemma cora_bi {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {Z : Ω → ℝ} {C : ℝ} (hm : Measurable Z) (hZ : ∀ ω, |Z ω| ≤ C) : Integrable Z P :=
-  Integrable.of_bound hm.aestronglyMeasurable C (Eventually.of_forall hZ)
 private lemma cora_swap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {k D : ℝ → ℝ} {G : Ω → ℝ} {H : ℝ → Ω → ℝ} (hk : Measurable k)
     (hD : Integrable D) (hkD : ∀ y, |k y| ≤ D y) (hG : Measurable G) (hG1 : ∀ ω, |G ω| ≤ 1)
@@ -5656,7 +5647,7 @@ private lemma cora_g {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProba
     {G : Ω → ℝ} {H : ℝ → Ω → ℝ} (hG : Measurable G) (hG1 : ∀ ω, |G ω| ≤ 1)
     (hH : Measurable fun p : ℝ × Ω => H p.1 p.2) (hH1 : ∀ y ω, |H y ω| ≤ 1) :
     (Measurable fun y => ∫ ω, G ω * H y ω ∂P) ∧ ∀ y, |∫ ω, G ω * H y ω ∂P| ≤ 1 := by
-  refine ⟨cora_Em ((hG.comp measurable_snd).mul hH), fun y => cora_E fun ω => ?_⟩
+  refine ⟨cora_Em ((hG.comp measurable_snd).mul hH), fun y => ito_abs fun ω => ?_⟩
   rw [abs_mul]
   exact (mul_le_mul (hG1 ω) (hH1 y ω) (abs_nonneg _) zero_le_one).trans (by norm_num)
 private lemma cora_sw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -5672,8 +5663,8 @@ private lemma cora_sw {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProb
       hD hkD (fun y => hH1 y ω)).2
     calc _ ≤ 1 * |∫ y, k (x - y) * H y ω| := by gcongr; exact hG1 ω
       _ ≤ _ := by rwa [one_mul]
-  exact ⟨cora_swap (cora_sh hk x) hD hkD hG hG1 hH hH1, cora_bi (hG.mul (cora_pint1 hk hH x)) hb,
-    cora_E hb⟩
+  exact ⟨cora_swap (cora_sh hk x) hD hkD hG hG1 hH hH1, ito_int (hG.mul (cora_pint1 hk hH x)) hb,
+    ito_abs hb⟩
 private lemma cora_k_deriv {t r : ℝ} (h : r < t) :
     HasDerivAt (cora_k t) (cora_k t r / (2 * (t - r))) r := by
   have h0 : 0 < t - r := sub_pos.2 h
@@ -5690,19 +5681,13 @@ section
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
   {u : ℝ≥0 → ℝ → Ω → ℝ} {f : ℝ → ℝ}
 private lemma cora_um (h : Sol (fun _ => 0) f P F u) :
-    Measurable fun p : (ℝ × ℝ) × Ω => u p.1.1.toNNReal p.1.2 p.2 :=
-  (field_meas (fun t x => (h.adapted t x).mono (F.le t) le_rfl) h.cont).comp
-    (((measurable_real_toNNReal.comp measurable_fst.fst).prodMk measurable_fst.snd).prodMk
-      measurable_snd)
+    Measurable fun p : (ℝ × ℝ) × Ω => u p.1.1.toNNReal p.1.2 p.2 := field_real_meas (hie_um h)
 private lemma cora_uy (h : Sol (fun _ => 0) f P F u) (s : ℝ≥0) (ω : Ω) :
     Measurable fun y => u s y ω :=
   ((h.cont ω).comp (Continuous.prodMk_right s)).measurable
 private lemma cora_us (h : Sol (fun _ => 0) f P F u) (s : ℝ≥0) :
-    Measurable[MeasurableSpace.prod inferInstance (F s)] fun p : ℝ × Ω => u s p.1 p.2 := by
-  have := @field_meas Ω (F s) (fun _ y => u s y) (fun _ y => h.adapted s y)
-    (fun ω => (h.cont ω).comp (Continuous.prodMk continuous_const continuous_snd))
-  exact this.comp (((@measurable_const _ _ _ (_) (0 : ℝ≥0)).prodMk measurable_fst).prodMk
-    measurable_snd)
+    Measurable[MeasurableSpace.prod inferInstance (F s)] fun p : ℝ × Ω => u s p.1 p.2 :=
+  @slice_meas Ω (F s) (u s) (h.adapted s) fun ω => (h.cont ω).comp (Continuous.prodMk_right s)
 private lemma cora_v1 (h : Sol (fun _ => 0) f P F u) (s : ℝ≥0) (y : ℝ) (ω : Ω) :
     |1 - u s y ω| ≤ 1 := by
   have := h.mem s y ω
@@ -6032,12 +6017,12 @@ private lemma cora_covA (h : Sol (fun _ => 0) f P F u) {t s₂ : ℝ} (h2 : s₂
   have hΔ : Measurable fun ω => N' ω - N ω := hNm'.sub hNm
   have hDm' := hDm.mono (F.le s) le_rfl
   have i1 : Integrable (fun ω => G ω * ((N' ω - N ω) * (N' ω - N ω))) P :=
-    cora_bi (C := 1) (hGm.mul (hΔ.mul hΔ)) fun ω => by
+    ito_int (M := 1) (hGm.mul (hΔ.mul hΔ)) fun ω => by
       rw [abs_mul, abs_mul]
       calc _ ≤ (1 : ℝ) * (1 * 1) := by gcongr <;> first | exact hG1 ω | exact hNb ω
         _ = 1 := by norm_num
   have i2 : Integrable (fun ω => G ω * D ω / (B + 1) * (N' ω - N ω)) P :=
-    cora_bi (C := B / (B + 1) * 1) (((hGm.mul hDm').div_const _).mul hΔ) fun ω => by
+    ito_int (M := B / (B + 1) * 1) (((hGm.mul hDm').div_const _).mul hΔ) fun ω => by
       rw [abs_mul, abs_div, abs_mul, abs_of_pos hB1]
       calc _ ≤ 1 * B / (B + 1) * 1 := by
             gcongr <;> first | exact hG1 ω | exact hNb ω | exact hDb ω
@@ -6046,7 +6031,7 @@ private lemma cora_covA (h : Sol (fun _ => 0) f P F u) {t s₂ : ℝ} (h2 : s₂
     rw [abs_mul, abs_mul]
     calc _ ≤ 1 * (B * B) := by gcongr <;> first | exact hG1 ω | exact hDb ω
       _ = _ := by ring
-  have i3 : Integrable (fun ω => G ω * (D ω * D ω)) P := cora_bi (hGm.mul (hDm'.mul hDm')) b3
+  have i3 : Integrable (fun ω => G ω * (D ω * D ω)) P := ito_int (hGm.mul (hDm'.mul hDm')) b3
   have i12 : Integrable (fun ω => k ^ 2 * (G ω * ((N' ω - N ω) * (N' ω - N ω))) +
       -2 * k * (B + 1) * (G ω * D ω / (B + 1) * (N' ω - N ω))) P :=
     (i1.const_mul _).add (i2.const_mul _)
@@ -6071,7 +6056,7 @@ private lemma cora_covA (h : Sol (fun _ => 0) f P F u) {t s₂ : ℝ} (h2 : s₂
     simp only [cora_Q]
     ring
   rw [e, e2, r1, mul_zero, add_zero, add_sub_cancel_left]
-  exact cora_E b3
+  exact ito_abs b3
 private lemma cora_cov (h : Sol (fun _ => 0) f P F u) {t s₂ : ℝ} (h2 : s₂ < t) (x : ℝ) :
     ∃ K : ℝ, ∀ (s s' : ℝ≥0), s ≤ s' → (s' : ℝ) ≤ s₂ → ∀ G : Ω → ℝ, Measurable[F s] G →
     (∀ ω, |G ω| ≤ 1) →
@@ -6355,8 +6340,8 @@ private theorem cora {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F
     fun r ω h3 h4 => by
       rw [abs_mul]
       gcongr <;> first | exact hE1 r ω h3 h4 | exact hJb r ω h3 h4
-  have I1 := cora_ii (cora_Em (P := P) hZm) h12 (fun r h3 h4 => cora_E fun ω => hZb r ω h3 h4)
-  have I2 := cora_ii (cora_Em (P := P) hYm) h12 (fun r h3 h4 => cora_E fun ω => hYb r ω h3 h4)
+  have I1 := cora_ii (cora_Em (P := P) hZm) h12 (fun r h3 h4 => ito_abs fun ω => hZb r ω h3 h4)
+  have I2 := cora_ii (cora_Em (P := P) hYm) h12 (fun r h3 h4 => ito_abs fun ω => hYb r ω h3 h4)
   have I1' : IntervalIntegrable (fun r : ℝ => -∫ ω, (-Real.exp (-XX u t x r.toNNReal ω) * A r ω +
       1 / 2 * (Real.exp (-XX u t x r.toNNReal ω) * Γ r ω)) ∂P) volume s₁ s₂ := by
     refine I1.neg.congr fun r hr => ?_
@@ -6365,8 +6350,8 @@ private theorem cora {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F
     rw [Real.coe_toNNReal r (hs1.trans hr.1.le)]
   refine intervalIntegral.integral_mono_on h12 I1' (I2.const_mul _) fun r hr => ?_
   rw [Real.coe_toNNReal r (hs1.trans hr.1), ← integral_neg, ← integral_const_mul]
-  have cZ := cora_bi (P := P) (hZm.comp measurable_prodMk_left) (fun ω => hZb r ω hr.1 hr.2)
-  have cY := cora_bi (P := P) (hYm.comp measurable_prodMk_left) (fun ω => hYb r ω hr.1 hr.2)
+  have cZ := ito_int (P := P) (hZm.comp measurable_prodMk_left) (fun ω => hZb r ω hr.1 hr.2)
+  have cY := ito_int (P := P) (hYm.comp measurable_prodMk_left) (fun ω => hYb r ω hr.1 hr.2)
   refine integral_mono cZ.neg (cY.const_mul _) fun ω => ?_
   have a := mul_le_mul_of_nonneg_left (cora_pt h h2 x (hs1.trans hr.1) hr.2 ω)
     (Real.exp_pos (-XX u t x r ω)).le
@@ -6377,6 +6362,18 @@ private theorem cora {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F
   linarith
 
 /-! ### A singular quadratic estimate -/
+
+private lemma fin_slice {Ω : Type*} {u : ℝ≥0 → ℝ → Ω → ℝ}
+    (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω) (s : ℝ≥0) (ω : Ω) :
+    Continuous fun y => u s y ω := (hc ω).comp (Continuous.prodMk_right s)
+
+private lemma fin_XX {Ω : Type*} {u : ℝ≥0 → ℝ → Ω → ℝ}
+    (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω)
+    (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) {t s : ℝ} (hs : s < t) (x : ℝ) (ω : Ω) :
+    XX u t x s ω = fin_c (t - s) * (1 - ha (2 * (t - s)) (fun y => u s.toNNReal y ω) x) := by
+  rw [cora_one_sub (by linarith) (fin_slice hc _ ω).measurable (fun y => hm _ y ω) x, XX,
+    ← integral_const_mul]
+  simp only [fin_ww (sub_pos.2 hs), mul_assoc]
 
 private lemma corb_mul_le {a b : ℝ} (h : a ≤ 1) (hb0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 :=
   (mul_le_mul_of_nonneg_right h hb0).trans (by rwa [one_mul])
@@ -6502,12 +6499,6 @@ private lemma corb_pt {K Y M M0 : ℝ} (hK : 0 ≤ K) (hM0 : 0 < M0) (hM : M0 �
     have := Real.exp_pos (-(K * M0 / 2))
     linarith
 
-private lemma corb_ww {r : ℝ} (hr : 0 < r) (y : ℝ) :
-    ww r y = 14 * √(2 * Real.pi * (2 * r)) / r * heatKernel (2 * r) y := by
-  have : 0 < √(2 * Real.pi * (2 * r)) := Real.sqrt_pos.2 (by have := Real.pi_pos; positivity)
-  rw [ww, heatKernel, ite_eq_right (by positivity), show 2 * (2 * r) = 4 * r by ring]
-  field_simp
-
 private lemma corb_K {r : ℝ} (hr : 0 < r) : 1 / √r ≤ 14 * √(2 * Real.pi * (2 * r)) / r := by
   have h1 : √r ≤ √(2 * Real.pi * (2 * r)) :=
     Real.sqrt_le_sqrt (by nlinarith [Real.pi_gt_three])
@@ -6517,60 +6508,39 @@ private lemma corb_K {r : ℝ} (hr : 0 < r) : 1 / √r ≤ 14 * √(2 * Real.pi 
 
 private lemma corb_ha_one_sub {ρ : ℝ} (hρ : 0 ≤ ρ) {g : ℝ → ℝ} (hg : Measurable g)
     (hgm : ∀ y, g y ∈ Icc (0 : ℝ) 1) (x : ℝ) : ha ρ (fun y => 1 - g y) x = 1 - ha ρ g x := by
+  rcases hρ.eq_or_lt with rfl | hp
+  · simp [ha]
+  · rw [cora_one_sub hp hg hgm, ha, ite_eq_right hp.ne']
+
+private lemma sb_ha_meas {Ω : Type*} [MeasurableSpace Ω] {g : ℝ → Ω → ℝ}
+    (hg : Measurable fun q : ℝ × Ω => g q.1 q.2) :
+    Measurable fun q : (ℝ × ℝ) × Ω => ha q.1.1 (fun y => g y q.2) q.1.2 := by
   unfold ha
-  split_ifs with h0
-  · rfl
-  · have hp : 0 < ρ := lt_of_le_of_ne hρ (Ne.symm h0)
-    have hi : Integrable (fun y => heatKernel ρ (x - y) * g y) :=
-      (hk_integrable ρ x).mul_bdd hg.aestronglyMeasurable
-        (Eventually.of_forall fun y => by
-          rw [Real.norm_eq_abs, abs_of_nonneg (hgm y).1]; exact (hgm y).2)
-    conv_rhs => rw [← hk_integral hp x, ← integral_sub (hk_integrable ρ x) hi]
-    refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-    simp only
-    ring
+  refine Measurable.ite (measurableSet_eq_fun (by fun_prop) measurable_const)
+    (hg.comp (by fun_prop : Measurable fun q : (ℝ × ℝ) × Ω => (q.1.2, q.2))) ?_
+  have h1 : Measurable fun q : ((ℝ × ℝ) × Ω) × ℝ =>
+      heatKernel q.1.1.1 (q.1.1.2 - q.2) * g q.2 q.1.2 :=
+    (hk_meas.comp (by fun_prop : Measurable fun q : ((ℝ × ℝ) × Ω) × ℝ =>
+      (q.1.1.1, q.1.1.2 - q.2))).mul
+      (hg.comp (by fun_prop : Measurable fun q : ((ℝ × ℝ) × Ω) × ℝ => (q.2, q.1.2)))
+  exact h1.stronglyMeasurable.integral_prod_right'.measurable
+
+private lemma sb_ha_meas1 {Ω : Type*} [MeasurableSpace Ω] {g : ℝ → Ω → ℝ}
+    (hg : Measurable fun q : ℝ × Ω => g q.1 q.2) (r x : ℝ) :
+    Measurable fun ω => ha r (fun y => g y ω) x :=
+  (sb_ha_meas hg).comp (by fun_prop : Measurable fun ω : Ω => ((r, x), ω))
 
 private lemma corb_ha_meas {Ω : Type*} [MeasurableSpace Ω] {φ : ℝ → Ω → ℝ}
     (hm : ∀ a, Measurable (φ a)) (hc : ∀ ω, Continuous fun a => φ a ω) (ρ x : ℝ) :
-    Measurable (fun ω => ha ρ (fun a => φ a ω) x) := by
-  unfold ha
-  split_ifs with h0
-  · exact hm x
-  · have hj : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => φ p.1.2 p.2) :=
-      field_meas (u := fun _ a ω => φ a ω) (fun _ a => hm a) (fun ω => (hc ω).comp continuous_snd)
-    have hj' : Measurable (fun p : Ω × ℝ => φ p.2 p.1) :=
-      hj.comp (((measurable_const (a := (0 : ℝ≥0))).prodMk measurable_snd).prodMk measurable_fst)
-    have hk : Measurable (fun p : Ω × ℝ => heatKernel ρ (x - p.2)) :=
-      (hk_cont ρ).measurable.comp (measurable_const.sub measurable_snd)
-    exact (StronglyMeasurable.integral_prod_right (hk.mul hj').stronglyMeasurable).measurable
+    Measurable (fun ω => ha ρ (fun a => φ a ω) x) := sb_ha_meas1 (slice_meas hm hc) ρ x
 
 private lemma corb_swap {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {φ : ℝ → Ω → ℝ} (hm : ∀ a, Measurable (φ a)) (hc : ∀ ω, Continuous fun a => φ a ω)
     (hb : ∀ a ω, |φ a ω| ≤ 1) {G : Ω → ℝ} (hG : Measurable G) (hGb : ∀ ω, |G ω| ≤ 1) {ρ : ℝ}
     (hρ : 0 < ρ) (x : ℝ) : ∫ ω, G ω * ha ρ (fun a => φ a ω) x ∂P =
       ∫ a, heatKernel ρ (x - a) * ∫ ω, G ω * φ a ω ∂P := by
-  have hj : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => φ p.1.2 p.2) :=
-    field_meas (u := fun _ a ω => φ a ω) (fun _ a => hm a) (fun ω => (hc ω).comp continuous_snd)
-  have hj' : Measurable (fun p : ℝ × Ω => G p.2 * φ p.1 p.2) :=
-    (hG.comp measurable_snd).mul
-      (hj.comp (((measurable_const (a := (0 : ℝ≥0))).prodMk measurable_fst).prodMk measurable_snd))
-  have hi : Integrable (fun p : ℝ × Ω => heatKernel ρ (x - p.1) * (G p.2 * φ p.1 p.2))
-      (volume.prod P) := by
-    have h1 : Integrable (fun p : ℝ × Ω => heatKernel ρ (x - p.1) * (1 : ℝ)) (volume.prod P) :=
-      (hk_integrable ρ x).mul_prod (integrable_const (1 : ℝ))
-    simp only [mul_one] at h1
-    refine h1.mul_bdd (c := 1) hj'.aestronglyMeasurable (Eventually.of_forall fun p => ?_)
-    rw [Real.norm_eq_abs, abs_mul]
-    exact corb_mul_le (hGb _) (abs_nonneg _) (hb _ _)
-  calc ∫ ω, G ω * ha ρ (fun a => φ a ω) x ∂P
-      = ∫ ω, (∫ a, heatKernel ρ (x - a) * (G ω * φ a ω)) ∂P := by
-        congr 1; ext ω
-        rw [ha, ite_eq_right hρ.ne', ← integral_const_mul]
-        congr 1; ext a; ring
-    _ = ∫ a, ∫ ω, heatKernel ρ (x - a) * (G ω * φ a ω) ∂P := by
-        exact (integral_integral_swap
-          (f := fun a ω => heatKernel ρ (x - a) * (G ω * φ a ω)) hi).symm
-    _ = _ := by congr 1; ext a; rw [integral_const_mul]
+  simpa only [ha, ite_eq_right hρ.ne'] using cora_swap (cora_hkm ρ x) (hk_integrable ρ x)
+    (fun a => (abs_of_nonneg (hk_nonneg _ _)).le) hG hGb (slice_meas hm hc) hb
 
 section
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
@@ -6591,10 +6561,6 @@ private lemma corb_ha01 (h : Sol (fun _ => 0) f P F u) (t : ℝ≥0) {ρ : ℝ} 
     (ω : Ω) : ha ρ (fun y => u t y ω) x ∈ Icc (0 : ℝ) 1 :=
   ha_mem hρ (corb_c h t ω).measurable (fun y => h.mem t y ω) x
 
-private lemma corb_int [IsProbabilityMeasure P] {G : Ω → ℝ} (hG : Measurable G) {C : ℝ}
-    (hb : ∀ ω, |G ω| ≤ C) : Integrable G P :=
-  Integrable.of_bound hG.aestronglyMeasurable C (Eventually.of_forall hb)
-
 private lemma corb_R1 (h : Sol (fun _ => 0) f P F u) {T : ℝ} (x : ℝ) {s s' : ℝ≥0} (hT : 0 < T)
     (hs : s ≤ s') (hs' : (s' : ℝ) ≤ T) {G : Ω → ℝ} (hG : Measurable[F s] G)
     (hGb : ∀ ω, |G ω| ≤ 1) :
@@ -6605,7 +6571,7 @@ private lemma corb_R1 (h : Sol (fun _ => 0) f P F u) {T : ℝ} (x : ℝ) {s s' :
   have hss : (s : ℝ) ≤ s' := by exact_mod_cast hs
   have key : ∀ (q : ℝ≥0), (q : ℝ) ≤ T →
       Integrable (fun ω => G ω * ha (T - q) (fun y => u q y ω) x) P := fun q hq => by
-    refine corb_int (C := 1) (hG'.mul (corb_ha_meas (corb_m h q) (corb_c h q) _ _)) fun ω => ?_
+    refine ito_int (M := 1) (hG'.mul (corb_ha_meas (corb_m h q) (corb_c h q) _ _)) fun ω => ?_
     have h2 := corb_ha01 h q (ρ := T - q) (by linarith) x ω
     rw [abs_mul]
     exact corb_mul_le (hGb _) (abs_nonneg _) (by rw [abs_of_nonneg h2.1]; exact h2.2)
@@ -6623,22 +6589,27 @@ private lemma corb_R2 (h : Sol (fun _ => 0) f P F u) {T : ℝ} (x : ℝ) {s s' :
   rw [← h.R2 T x x s s' hT hs hs' G hG hGb]
   simp only [mul_zero, integral_zero, intervalIntegral.integral_zero, sub_zero, sq]
 
-private lemma corb_mean {ε : ℝ} (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) (t : ℝ≥0) (y : ℝ) :
-    ∫ ω, (1 - u t y ω) ∂P = ε := by
+/-- For a driftless solution started from the constant `1 - ε`, the mean stays `1 - ε`. -/
+private lemma corb_mean_u {ε : ℝ} (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) (t : ℝ≥0) (y : ℝ) :
+    ∫ ω, u t y ω ∂P = 1 - ε := by
   have := h.prob
   have h0 : ∀ a, ∫ ω, u 0 a ω ∂P = 1 - ε := fun a => by
     rw [integral_congr_ae (h.init a)]; simp
-  have h1 : ∫ ω, u t y ω ∂P = 1 - ε := by
-    rcases eq_or_lt_of_le (show (0 : ℝ≥0) ≤ t from zero_le) with ht | ht
-    · rw [← ht]; exact h0 y
-    · have ht' : (0 : ℝ) < t := by exact_mod_cast ht
-      have h2 := corb_R1 h y ht' (s := 0) (s' := t) zero_le le_rfl
-        (G := fun _ => 1) measurable_const (by simp)
-      simp only [sub_self, NNReal.coe_zero, sub_zero] at h2
-      rw [corb_swap (corb_m h 0) (corb_c h 0) (corb_ab h 0) measurable_const (by simp) ht'] at h2
-      simp only [one_mul, h0, integral_mul_const, hk_integral ht'] at h2
-      simpa [ha] using h2
-  rw [integral_sub (integrable_const _) (corb_int (corb_m h t y) (corb_ab h t y)), h1]; simp
+  rcases eq_or_lt_of_le (show (0 : ℝ≥0) ≤ t from zero_le) with ht | ht
+  · rw [← ht]; exact h0 y
+  · have ht' : (0 : ℝ) < t := by exact_mod_cast ht
+    have h2 := corb_R1 h y ht' (s := 0) (s' := t) zero_le le_rfl
+      (G := fun _ => 1) measurable_const (by simp)
+    simp only [sub_self, NNReal.coe_zero, sub_zero] at h2
+    rw [corb_swap (corb_m h 0) (corb_c h 0) (corb_ab h 0) measurable_const (by simp) ht'] at h2
+    simp only [one_mul, h0, integral_mul_const, hk_integral ht'] at h2
+    simpa [ha] using h2
+private lemma corb_mean {ε : ℝ} (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) (t : ℝ≥0) (y : ℝ) :
+    ∫ ω, (1 - u t y ω) ∂P = ε := by
+  have := h.prob
+  rw [integral_sub (integrable_const _) (ito_int (corb_m h t y) (corb_ab h t y)),
+    corb_mean_u h t y]
+  simp
 
 private lemma corb_first {ε : ℝ} (hε : 0 ≤ ε) (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u)
     {s s' : ℝ≥0} (hs0 : 0 < s') (hs : s ≤ s') (y : ℝ) :
@@ -6674,7 +6645,7 @@ private lemma corb_first {ε : ℝ} (hε : 0 ≤ ε) (h : Sol (fun _ => 0) (fun 
       refine integral_mono_of_nonneg
         (Eventually.of_forall fun ω => mul_nonneg (hb ω).1 (by linarith [(hb ω).2])) ?_
         (Eventually.of_forall fun ω => ?_)
-      · exact (integrable_const _).sub (corb_int (corb_m h _ a) (corb_ab h _ a))
+      · exact (integrable_const _).sub (ito_int (corb_m h _ a) (corb_ab h _ a))
       · exact mul_le_of_le_one_left (by linarith [(hb ω).2]) (hb ω).2
   rcases eq_or_lt_of_le hq.2 with hqe | hql
   · rw [hqe]
@@ -6709,7 +6680,7 @@ private lemma corb_second (h : Sol (fun _ => 0) f P F u) {s s' : ℝ≥0} (hs : 
   have hss : (s : ℝ) ≤ s' := by exact_mod_cast hs
   have hGb : ∀ ω, |G ω| ≤ 1 := fun ω => by rw [abs_of_nonneg (hG0 ω)]; exact hG1 ω
   have hG' : Measurable G := hG.mono (F.le s) le_rfl
-  have hGi : Integrable G P := corb_int hG' hGb
+  have hGi : Integrable G P := ito_int hG' hGb
   have hs0 : (0 : ℝ) ≤ s := s.2
   have hT : 0 < (s' : ℝ) + 2 * r := by linarith
   have h2 := corb_R2 h x hT hs (by linarith) hG hGb
@@ -6731,7 +6702,7 @@ private lemma corb_second (h : Sol (fun _ => 0) f P F u) {s s' : ℝ≥0} (hs : 
   have hτ : 0 < τ := by linarith [hq.2]
   have hb := fun a ω => h.mem Q a ω
   have hint : ∀ a, Integrable (fun ω => G ω * (1 - u Q a ω)) P := fun a =>
-    corb_int (C := 1) (hG'.mul (measurable_const.sub (corb_m h Q a))) fun ω => by
+    ito_int (M := 1) (hG'.mul (measurable_const.sub (corb_m h Q a))) fun ω => by
       rw [abs_mul]
       exact corb_mul_le (hGb _) (abs_nonneg _) (abs_le.2 ⟨by linarith [(hb a ω).2],
         by linarith [(hb a ω).1]⟩)
@@ -6766,7 +6737,7 @@ private lemma corb_second (h : Sol (fun _ => 0) f P F u) {s s' : ℝ≥0} (hs : 
     rw [hqc, show (s' : ℝ) + 2 * r - s = 2 * r + (s' - s) by ring] at e1
     have key : ∀ (q : ℝ≥0) (ρ : ℝ), 0 ≤ ρ →
         Integrable (fun ω => G ω * ha ρ (fun y => u q y ω) x) P := fun q ρ hρ => by
-      refine corb_int (C := 1) (hG'.mul (corb_ha_meas (corb_m h q) (corb_c h q) _ _)) fun ω => ?_
+      refine ito_int (M := 1) (hG'.mul (corb_ha_meas (corb_m h q) (corb_c h q) _ _)) fun ω => ?_
       have h2 := corb_ha01 h q hρ x ω
       rw [abs_mul]
       exact corb_mul_le (hGb _) (abs_nonneg _) (by rw [abs_of_nonneg h2.1]; exact h2.2)
@@ -6790,10 +6761,8 @@ private lemma corb_second (h : Sol (fun _ => 0) f P F u) {s s' : ℝ≥0} (hs : 
 private lemma corb_XX (h : Sol (fun _ => 0) f P F u) (s : ℝ≥0) {t r : ℝ} (hr : 0 < r)
     (htr : t - s = r) (x : ℝ) (ω : Ω) : XX u t x s ω =
       14 * √(2 * Real.pi * (2 * r)) / r * (1 - ha (2 * r) (fun y => u s y ω) x) := by
-  rw [← corb_ha_one_sub (by positivity) (corb_c h s ω).measurable (fun y => h.mem s y ω), XX, ha,
-    ite_eq_right (by positivity), ← integral_const_mul, htr, Real.toNNReal_coe]
-  refine integral_congr_ae (Eventually.of_forall fun y => ?_)
-  simp only [corb_ww hr, mul_assoc]
+  rw [fin_XX h.cont h.mem (by linarith) x ω, htr, Real.toNNReal_coe, fin_c]
+  ring
 
 private lemma corb_ptw {ε : ℝ} (hε : 0 ≤ ε) (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u)
     {s s' : ℝ≥0} (hs0 : 0 < s') (hs : s ≤ s') {ρ t : ℝ} (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
@@ -6854,14 +6823,14 @@ private lemma corb_ptw {ε : ℝ} (hε : 0 ≤ ε) (h : Sol (fun _ => 0) (fun _ 
     have hs0' : (0 : ℝ) < s' := by exact_mod_cast hs0
     have h2 := corb_R1 h y hs0' hs le_rfl (G := fun _ => 1) measurable_const (by simp)
     simp only [one_mul, hss, sub_self] at h2
-    rw [integral_sub (integrable_const _) (corb_int (C := 1) hNm fun ω => by
+    rw [integral_sub (integrable_const _) (ito_int (M := 1) hNm fun ω => by
       rw [abs_of_nonneg (hN1 ω).1]; exact (hN1 ω).2), ← h2, ← corb_mean h s' y,
-      integral_sub (integrable_const _) (corb_int (corb_m h s' y) (corb_ab h s' y))]
+      integral_sub (integrable_const _) (ito_int (corb_m h s' y) (corb_ab h s' y))]
     simp [ha]
   have hPA : P.real A ≤ 4 * ε := by
     rw [← hNe, ← integral_const_mul, ← integral_indicator_one hAm]
     refine integral_mono_of_nonneg (Eventually.of_forall fun ω =>
-      indicator_nonneg (fun _ _ => zero_le_one) ω) (corb_int (C := 4)
+      indicator_nonneg (fun _ _ => zero_le_one) ω) (ito_int (M := 4)
       (measurable_const.mul (measurable_const.sub hNm)) fun ω => ?_)
       (Eventually.of_forall fun ω => ?_)
     · rw [abs_le]; constructor <;> linarith [(hN1 ω).1, (hN1 ω).2]
@@ -6874,7 +6843,7 @@ private lemma corb_ptw {ε : ℝ} (hε : 0 ≤ ε) (h : Sol (fun _ => 0) (fun _ 
   have hGM : ∫ ω, G ω * (1 - M ω) ∂P ≤ M0 * P.real A := by
     rw [← integral_indicator_one hAm, ← integral_const_mul]
     refine integral_mono_of_nonneg (Eventually.of_forall fun ω =>
-      mul_nonneg (hG0 ω) (by linarith [(hM1 ω).2])) ((corb_int (C := 1)
+      mul_nonneg (hG0 ω) (by linarith [(hM1 ω).2])) ((ito_int (M := 1)
       (measurable_one.indicator hAm) fun ω => ?_).const_mul M0) (Eventually.of_forall fun ω => ?_)
     · by_cases hω : ω ∈ A <;> simp [hω]
     · by_cases hω : ω ∈ A
@@ -6887,15 +6856,15 @@ private lemma corb_ptw {ε : ℝ} (hε : 0 ≤ ε) (h : Sol (fun _ => 0) (fun _ 
       · simp [hG, hω]
   set e₁ := Real.exp (-(1 / ρ ^ 5 * M0 / 2)) with he₁
   have hi1 : Integrable (fun ω => 16 * (u s' y ω - N ω) ^ 2) P := by
-    refine (corb_int (G := fun ω => (u s' y ω - N ω) ^ 2) (C := 1)
+    refine (ito_int (f := fun ω => (u s' y ω - N ω) ^ 2) (M := 1)
       (((corb_m h s' y).sub hNm).pow_const 2) fun ω => ?_).const_mul 16
     rw [abs_of_nonneg (sq_nonneg _), sq_le_one_iff_abs_le_one, abs_le]
     constructor <;> linarith [(hN1 ω).1, (hN1 ω).2, (h.mem s' y ω).1, (h.mem s' y ω).2]
   have hi2 : Integrable (fun ω => e₁ * A.indicator 1 ω) P := by
-    refine (corb_int (C := 1) (measurable_one.indicator hAm) fun ω => ?_).const_mul e₁
+    refine (ito_int (M := 1) (measurable_one.indicator hAm) fun ω => ?_).const_mul e₁
     by_cases hω : ω ∈ A <;> simp [hω]
   have hi3 : Integrable (fun ω => 4 / M0 ^ 2 * (G ω * (Y ω - M ω) ^ 2)) P := by
-    refine (corb_int (G := fun ω => G ω * (Y ω - M ω) ^ 2) (C := 1)
+    refine (ito_int (f := fun ω => G ω * (Y ω - M ω) ^ 2) (M := 1)
       (hGm.mul ((hYm.sub hMm).pow_const 2)) fun ω => ?_).const_mul _
     rw [abs_of_nonneg (mul_nonneg (hG0 ω) (sq_nonneg _))]
     refine corb_mul_le (hG1 ω) (sq_nonneg _) ?_
@@ -7046,14 +7015,16 @@ private theorem corb : ∃ C : ℝ, 0 ≤ C ∧ ∀ (Ω : Type) (mΩ : Measurabl
 private noncomputable def law_mon {Ω : Type*} (u : ℝ≥0 → ℝ → Ω → ℝ) (l : List (ℝ≥0 × ℝ)) (ω : Ω) :
     ℝ := (l.map (fun q => u q.1 q.2 ω)).prod
 
+/-- A finite product of numbers in `[0, 1]` lies in `[0, 1]`. -/
+private lemma prod_map_mem {α : Type*} {g : α → ℝ} (hg : ∀ a, g a ∈ Icc (0 : ℝ) 1)
+    (L : Multiset α) : (L.map g).prod ∈ Icc (0 : ℝ) 1 :=
+  unitInterval.submonoid.multiset_prod_mem _ fun a ha => by
+    obtain ⟨b, -, rfl⟩ := Multiset.mem_map.1 ha
+    exact hg b
+
 private lemma law_mon_mem {Ω : Type*} {u : ℝ≥0 → ℝ → Ω → ℝ} (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1)
     (l : List (ℝ≥0 × ℝ)) (ω : Ω) : law_mon u l ω ∈ Icc (0 : ℝ) 1 := by
-  induction l with
-  | nil => simp [law_mon]
-  | cons q l ih =>
-    have h := hm q.1 q.2 ω
-    simp only [law_mon, List.map_cons, List.prod_cons] at ih ⊢
-    exact ⟨mul_nonneg h.1 ih.1, (mul_le_of_le_one_left ih.1 h.2).trans ih.2⟩
+  simpa [law_mon] using prod_map_mem (fun q : ℝ≥0 × ℝ => hm q.1 q.2 ω) (l : Multiset (ℝ≥0 × ℝ))
 
 private lemma law_mon_abs {Ω : Type*} {u : ℝ≥0 → ℝ → Ω → ℝ} (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1)
     (l : List (ℝ≥0 × ℝ)) (ω : Ω) : |law_mon u l ω| ≤ 1 := by
@@ -7373,16 +7344,6 @@ section Core
 variable {Ω : Type} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
   {u : ℝ≥0 → ℝ → Ω → ℝ} {ε : ℝ}
 
-private noncomputable def fin_c (r : ℝ) : ℝ := 14 / r * Real.sqrt (2 * Real.pi * (2 * r))
-
-private lemma fin_c_eq {r : ℝ} (hr : 0 < r) : fin_c r = 28 * Real.sqrt Real.pi / Real.sqrt r := by
-  have h : 2 * Real.pi * (2 * r) = 2 ^ 2 * (Real.pi * r) := by ring
-  have h2 : Real.sqrt r * Real.sqrt r = r := Real.mul_self_sqrt hr.le
-  have h3 : Real.sqrt r ≠ 0 := (Real.sqrt_pos.2 hr).ne'
-  rw [fin_c, h, Real.sqrt_mul (by positivity), Real.sqrt_sq (by norm_num),
-    Real.sqrt_mul Real.pi_pos.le, div_mul_eq_mul_div, div_eq_div_iff hr.ne' h3]
-  linear_combination (28 * Real.sqrt Real.pi) * h2
-
 private lemma fin_c_pos {r : ℝ} (hr : 0 < r) : 0 < fin_c r := by
   rw [fin_c]; have := Real.pi_pos; positivity
 
@@ -7398,78 +7359,22 @@ private lemma fin_c_tendsto : Tendsto fin_c (𝓝[>] 0) atTop := by
   filter_upwards [self_mem_nhdsWithin] with r hr
   rw [fin_c_eq hr, div_eq_mul_inv]
 
-private lemma fin_ww {r : ℝ} (hr : 0 < r) (y : ℝ) : ww r y = fin_c r * heatKernel (2 * r) y := by
-  have h3 : Real.sqrt (2 * Real.pi * (2 * r)) ≠ 0 :=
-    (Real.sqrt_pos.2 (by have := Real.pi_pos; positivity)).ne'
-  rw [ww, fin_c, heatKernel, ite_eq_right (by positivity), show 2 * (2 * r) = 4 * r by ring]
-  field_simp
-
-private lemma fin_slice (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω) (s : ℝ≥0) (ω : Ω) :
-    Continuous fun y => u s y ω := (hc ω).comp (Continuous.prodMk_right s)
-
-private lemma fin_XX (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω)
-    (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) {t s : ℝ} (hs : s < t) (x : ℝ) (ω : Ω) :
-    XX u t x s ω = fin_c (t - s) * (1 - ha (2 * (t - s)) (fun y => u s.toNNReal y ω) x) := by
-  have hr : 0 < t - s := sub_pos.2 hs
-  have hu : Continuous fun y => u s.toNNReal y ω := fin_slice hc _ ω
-  have h2 : (0 : ℝ) < 2 * (t - s) := by positivity
-  have hi : Integrable fun y => heatKernel (2 * (t - s)) (x - y) * u s.toNNReal y ω := by
-    refine (hk_integrable (2 * (t - s)) x).mul_bdd (c := 1) hu.aestronglyMeasurable
-      (ae_of_all _ fun y => ?_)
-    rw [Real.norm_eq_abs, abs_le]
-    exact ⟨by linarith [(hm s.toNNReal y ω).1], (hm s.toNNReal y ω).2⟩
-  have h3 := integral_sub (hk_integrable (2 * (t - s)) x) hi
-  rw [hk_integral h2] at h3
-  rw [XX, ha, ite_eq_right h2.ne', ← h3, ← integral_const_mul]
-  refine integral_congr_ae (ae_of_all _ fun y => ?_)
-  simp only [fin_ww hr]
-  ring
-
-private lemma fin_ha_meas (hu : ∀ t x, Measurable (u t x))
-    (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω) (r x : ℝ) (s : ℝ≥0) :
-    Measurable fun ω => ha r (fun y => u s y ω) x := by
-  unfold ha
-  split_ifs
-  · exact hu s x
-  · have h1 : Measurable fun p : Ω × ℝ => heatKernel r (x - p.2) * u s p.2 p.1 :=
-      ((hk_cont r).measurable.comp (measurable_const.sub measurable_snd)).mul
-        ((field_meas hu hc).comp ((measurable_const.prodMk measurable_snd).prodMk measurable_fst))
-    exact (h1.stronglyMeasurable.integral_prod_right').measurable
-
 private lemma fin_ha_int (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) {r : ℝ} (hr : 0 ≤ r)
     (s : ℝ≥0) (x : ℝ) : Integrable (fun ω => ha r (fun y => u s y ω) x) P := by
   have := h.prob
-  have hu : ∀ t x, Measurable (u t x) := fun t x => (h.adapted t x).mono (F.le t) le_rfl
-  refine Integrable.of_bound (C := 1) (fin_ha_meas hu h.cont r x s).aestronglyMeasurable
-    (ae_of_all _ fun ω => ?_)
-  have := ha_mem hr (g := fun y => u s y ω) (fin_slice h.cont _ ω).measurable
-    (fun y => h.mem s y ω) x
-  rw [Real.norm_eq_abs, abs_le]
-  exact ⟨by linarith [this.1], this.2⟩
+  refine ito_int (M := 1) (corb_ha_meas (corb_m h s) (corb_c h s) r x) fun ω => ?_
+  have := corb_ha01 h s hr x ω
+  rw [abs_of_nonneg this.1]
+  exact this.2
 
 private lemma fin_mean (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) {r : ℝ} (hr : 0 ≤ r) (s : ℝ≥0)
-    (hs : 0 < (s : ℝ)) (x : ℝ) : ∫ ω, ha r (fun y => u s y ω) x ∂P = 1 - ε := by
+    (x : ℝ) : ∫ ω, ha r (fun y => u s y ω) x ∂P = 1 - ε := by
   have := h.prob
-  have hu : ∀ t x, Measurable (u t x) := fun t x => (h.adapted t x).mono (F.le t) le_rfl
-  have hint : ∀ {r : ℝ}, 0 ≤ r → ∀ s, Integrable (fun ω => ha r (fun y => u s y ω) x) P :=
-    fun hr s => fin_ha_int h hr s x
-  have h1 := h.R1 (s + r) x 0 s (by positivity) zero_le (by linarith) (fun _ => 1)
-    measurable_const (by simp)
-  have e : (s : ℝ) + r - s = r := by ring
-  simp only [one_mul, integral_zero, mul_zero, intervalIntegral.integral_zero, e,
-    NNReal.coe_zero, sub_zero] at h1
-  rw [integral_sub (hint hr s) (hint (by positivity) 0), sub_eq_zero] at h1
-  rw [h1]
-  have h2 : ∀ᵐ ω ∂P, ∀ q : ℚ, u 0 q ω = 1 - ε := ae_all_iff.2 fun q => h.init q
-  have h3 : ∀ᵐ ω ∂P, ha (s + r) (fun y => u 0 y ω) x = 1 - ε := by
-    filter_upwards [h2] with ω hω
-    have h4 : (fun y => u 0 y ω) = fun _ => 1 - ε :=
-      Continuous.ext_on Rat.denseRange_cast (fin_slice h.cont _ ω) continuous_const
-        (by rintro _ ⟨q, rfl⟩; exact hω q)
-    have h5 : (0 : ℝ) < s + r := by positivity
-    rw [h4, ha, ite_eq_right h5.ne', integral_mul_const, hk_integral h5, one_mul]
-  rw [integral_congr_ae h3]
-  simp
+  rcases hr.eq_or_lt with rfl | hr
+  · simpa [ha] using corb_mean_u h s x
+  · simpa only [one_mul, corb_mean_u h s, integral_mul_const, hk_integral hr] using
+      corb_swap (P := P) (corb_m h s) (corb_c h s) (corb_ab h s) (G := fun _ => 1) measurable_const
+        (by simp) hr x
 
 private lemma fin_path (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω)
     (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (t : ℝ≥0) (x : ℝ) (ω : Ω) {s : ℕ → ℝ}
@@ -7518,9 +7423,9 @@ private lemma fin_rpow {t s C : ℝ} (hC : 0 ≤ C) (h1 : t / 2 ≤ s) (h2 : s <
 private lemma fin_Y_meas (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) {t s : ℝ} (hs : s < t)
     (x : ℝ) :
     Measurable (fun ω => Real.exp (-XX u t x s ω)) := by
-  have hu : ∀ t x, Measurable (u t x) := fun t x => (h.adapted t x).mono (F.le t) le_rfl
   simp only [fin_XX h.cont h.mem hs]
-  exact ((measurable_const.mul (measurable_const.sub (fin_ha_meas hu h.cont _ x _))).neg).exp
+  exact ((measurable_const.mul (measurable_const.sub
+    (corb_ha_meas (corb_m h _) (corb_c h _) _ x))).neg).exp
 
 private lemma fin_XX_nonneg (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) {t s : ℝ} (hs : s < t)
     (x : ℝ) (ω : Ω) : 0 ≤ XX u t x s ω := by
@@ -7544,7 +7449,7 @@ private lemma fin_start (h : Sol (fun _ => 0) (fun _ => 1 - ε) P F u) {t : ℝ}
     have hi' := ((integrable_const (μ := P) (1 : ℝ)).sub hi).const_mul (fin_c (t - t / 2))
     simp only [Pi.sub_apply] at hi'
     rw [integral_sub (integrable_const _) hi',
-      integral_const_mul, integral_sub (integrable_const _) hi, fin_mean h hr _ (by simpa using ht)]
+      integral_const_mul, integral_sub (integrable_const _) hi, fin_mean h hr _]
     simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
     rw [show t - t / 2 = t / 2 by ring]; ring
   rw [← hE]
@@ -7681,6 +7586,9 @@ private lemma gap_congr {t : ℝ} (ht : 0 ≤ t) {f g : ℝ → ℝ} (h : ∀ s,
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 (measure_singleton (μ := volume) t)] with s hs h'
   rw [uIoc_of_le ht] at h'
   exact h s h'.1 (lt_of_le_of_ne h'.2 fun e => hs (by simp [e]))
+private lemma gap_nice_of {φ : ℝ → (Fin n → ℝ) → ℝ}
+    (hφ : Measurable fun p : ℝ × (Fin n → ℝ) => φ p.1 p.2) {C : ℝ} (hC : ∀ s w, |φ s w| ≤ C) :
+    gap_Nice φ := ⟨hφ, C, (abs_nonneg _).trans (hC 0 0), hC⟩
 private lemma gap_nice_lin {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_Nice φ) (hψ : gap_Nice ψ) (c : ℝ) :
     gap_Nice (fun s w => φ s w + c * ψ s w) := by
   obtain ⟨h1, C, hC, h2⟩ := hφ
@@ -7689,26 +7597,26 @@ private lemma gap_nice_lin {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_
   refine (abs_add_le _ _).trans (add_le_add (h2 s w) ?_)
   rw [abs_mul]
   exact mul_le_mul_of_nonneg_left (h4 s w) (abs_nonneg c)
-private lemma gap_PP_lin {r : ℝ} (hr : 0 < r) {φ ψ : (Fin n → ℝ) → ℝ} (hφ : Measurable φ)
-    (hψ : Measurable ψ) {C D : ℝ} (hC : ∀ w, |φ w| ≤ C) (hD : ∀ w, |ψ w| ≤ D) (c : ℝ)
-    (x : Fin n → ℝ) : PP r (fun w => φ w + c * ψ w) x = PP r φ x + c * PP r ψ x := by
+private lemma gap_PP_lin {r : ℝ} (hr : 0 < r) {ψ φ : (Fin n → ℝ) → ℝ} (hψ : Measurable ψ)
+    (hφ : Measurable φ) {C C' : ℝ} (hC : ∀ w, |ψ w| ≤ C) (hC' : ∀ w, |φ w| ≤ C') (α β : ℝ)
+    (x : Fin n → ℝ) : PP r (fun w => α * ψ w + β * φ w) x = α * PP r ψ x + β * PP r φ x := by
   unfold PP
-  rw [← integral_const_mul, ← integral_add (PP_integrable hr hφ hC x)
-    ((PP_integrable hr hψ hD x).const_mul c)]
-  refine integral_congr_ae (.of_forall fun w => ?_)
-  simp only
+  rw [← integral_const_mul, ← integral_const_mul, ← integral_add
+    ((PP_integrable hr hψ hC x).const_mul α) ((PP_integrable hr hφ hC' x).const_mul β)]
+  congr 1
+  ext w
   ring
-private lemma gap_Src_lin {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_Nice φ) (hψ : gap_Nice ψ) (c : ℝ)
+private lemma gap_Src_lin {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_Nice φ) (hψ : gap_Nice ψ) (α β : ℝ)
     {t : ℝ} (ht : 0 ≤ t) (x : Fin n → ℝ) :
-    gap_Src t x (fun s w => φ s w + c * ψ s w) = gap_Src t x φ + c * gap_Src t x ψ := by
+    gap_Src t x (fun s w => α * φ s w + β * ψ s w) = α * gap_Src t x φ + β * gap_Src t x ψ := by
   obtain ⟨h1, C, hC, h2⟩ := hφ
   obtain ⟨h3, D, hD, h4⟩ := hψ
   unfold gap_Src
-  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add
-    (PP_src_intble h1 h2 t ht x) ((PP_src_intble h3 h4 t ht x).const_mul c)]
-  refine gap_congr ht fun s hs hst => ?_
-  exact gap_PP_lin (sub_pos.2 hst) (h1.comp measurable_prodMk_left)
-    (h3.comp measurable_prodMk_left) (h2 s) (h4 s) c x
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add ((PP_src_intble h1 h2 t ht x).const_mul α)
+      ((PP_src_intble h3 h4 t ht x).const_mul β)]
+  exact gap_congr ht fun s hs hst => gap_PP_lin (sub_pos.2 hst) (h1.comp measurable_prodMk_left)
+    (h3.comp measurable_prodMk_left) (h2 s) (h4 s) α β x
 private lemma gap_hk_meas (r a : ℝ) (i : Fin n) :
     Measurable fun w : Fin n → ℝ => heatKernel r (a - w i) :=
   (hk_cont r).measurable.comp (measurable_const.sub (measurable_pi_apply i))
@@ -7716,22 +7624,23 @@ private lemma gap_hk_bd {r : ℝ} (hr : 0 < r) (y : ℝ) {a C : ℝ} (h : |a| �
     |heatKernel r y * a| ≤ 1 / Real.sqrt r * C := by
   rw [abs_mul, abs_of_nonneg (hk_nonneg r y)]
   exact mul_le_mul (hk_le_one_div_sqrt hr y) h (abs_nonneg _) (by positivity)
-private lemma gap_Col_lin {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_Nice φ) (hψ : gap_Nice ψ) (c : ℝ)
+private lemma gap_Col_lin {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_Nice φ) (hψ : gap_Nice ψ) (α β : ℝ)
     {t : ℝ} (ht : 0 ≤ t) (x : Fin n → ℝ) (i j : Fin n) :
-    gap_Col t x i j (fun s w => φ s w + c * ψ s w) =
-      gap_Col t x i j φ + c * gap_Col t x i j ψ := by
+    gap_Col t x i j (fun s w => α * φ s w + β * ψ s w) =
+      α * gap_Col t x i j φ + β * gap_Col t x i j ψ := by
   obtain ⟨h1, C, hC, h2⟩ := hφ
   obtain ⟨h3, D, hD, h4⟩ := hψ
   unfold gap_Col
-  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_add
-    (PP_col_intble h1 h2 t ht x i j) ((PP_col_intble h3 h4 t ht x i j).const_mul c)]
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add ((PP_col_intble h1 h2 t ht x i j).const_mul α)
+      ((PP_col_intble h3 h4 t ht x i j).const_mul β)]
   refine gap_congr ht fun s hs hst => ?_
   have hr := sub_pos.2 hst
-  have e := gap_PP_lin hr (φ := fun w => heatKernel (t - s) (x j - w i) * φ s w)
-    (ψ := fun w => heatKernel (t - s) (x j - w i) * ψ s w)
+  have e := gap_PP_lin hr (ψ := fun w => heatKernel (t - s) (x j - w i) * φ s w)
+    (φ := fun w => heatKernel (t - s) (x j - w i) * ψ s w)
     ((gap_hk_meas _ _ i).mul (h1.comp measurable_prodMk_left))
     ((gap_hk_meas _ _ i).mul (h3.comp measurable_prodMk_left))
-    (fun w => gap_hk_bd hr _ (h2 s w)) (fun w => gap_hk_bd hr _ (h4 s w)) c x
+    (fun w => gap_hk_bd hr _ (h2 s w)) (fun w => gap_hk_bd hr _ (h4 s w)) α β x
   rw [← e]
   congr 1
   ext w
@@ -7895,40 +7804,104 @@ private lemma gap_sub {V : ℝ → Multiset ℝ → ℝ} {g : ∀ n : ℕ, ℝ �
       rfl
     rw [e1, e2]
     rfl
+/-- right-hand side of the hierarchy -/
+private noncomputable def uniOp (t : ℝ) (x : Fin n → ℝ) (a : (Fin n → ℝ) → ℝ)
+    (S : ℝ → (Fin n → ℝ) → ℝ) (φ : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ) : ℝ :=
+  PP t a x + gap_Src t x S + ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, gap_Col t x i j (φ i j)
+private lemma uniOp_lin {t : ℝ} (ht : 0 < t) (x : Fin n → ℝ) {a a' : (Fin n → ℝ) → ℝ}
+    {S S' : ℝ → (Fin n → ℝ) → ℝ} {φ φ' : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ}
+    (ha : gap_Nice (fun _ => a)) (ha' : gap_Nice (fun _ => a')) (hS : gap_Nice S)
+    (hS' : gap_Nice S') (hφ : ∀ i j, gap_Nice (φ i j)) (hφ' : ∀ i j, gap_Nice (φ' i j))
+    (α β : ℝ) :
+    uniOp t x (fun w => α * a w + β * a' w) (fun s w => α * S s w + β * S' s w)
+      (fun i j s w => α * φ i j s w + β * φ' i j s w) =
+    α * uniOp t x a S φ + β * uniOp t x a' S' φ' := by
+  have sec : ∀ {φ : ℝ → (Fin n → ℝ) → ℝ}, gap_Nice φ → Measurable (φ 0) := fun h =>
+    h.1.comp measurable_prodMk_left
+  obtain ⟨C, -, hC⟩ := ha.2
+  obtain ⟨C', -, hC'⟩ := ha'.2
+  unfold uniOp
+  rw [gap_PP_lin ht (sec ha) (sec ha') (hC 0) (hC' 0) α β x, gap_Src_lin hS hS' α β ht.le x]
+  simp only [gap_Col_lin (hφ _ _) (hφ' _ _) α β ht.le x, Finset.sum_add_distrib, ← Finset.mul_sum]
+  ring
+private lemma uniOp_congr {t : ℝ} (ht : 0 < t) (x : Fin n → ℝ) {a a' : (Fin n → ℝ) → ℝ}
+    {S S' : ℝ → (Fin n → ℝ) → ℝ} {φ φ' : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ}
+    (ha : ∀ w, a w = a' w) (hS : ∀ s w, 0 < s → s < t → S s w = S' s w)
+    (hφ : ∀ i j s w, 0 < s → s < t → φ i j s w = φ' i j s w) :
+    uniOp t x a S φ = uniOp t x a' S' φ' := by
+  unfold uniOp
+  rw [funext ha]
+  congr 1
+  · congr 1
+    refine gap_congr ht.le fun s h1 h2 => ?_
+    rw [funext fun w => hS s w h1 h2]
+  · refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
+    refine gap_congr ht.le fun s h1 h2 => ?_
+    congr 1
+    ext w
+    rw [hφ i j s w h1 h2]
+private lemma uni_ce_meas {a : ℝ → Multiset ℝ → ℝ}
+    (h : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) (j : Fin n)
+    (k : ℕ) :
+    Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (Multiset.replicate k (p.2 j) + ce p.2 j)) := by
+  obtain ⟨m, φ, -, hφ⟩ := rep_ce_eq j k
+  simp only [hφ]
+  exact (h m).comp (measurable_fst.prodMk (Measurable.of_eval fun i =>
+    (measurable_pi_apply (φ i)).comp measurable_snd))
+private lemma uco_ce_meas {a : ℝ → Multiset ℝ → ℝ}
+    (ha : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) (j : Fin n) :
+    Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (ce p.2 j)) := by
+  simpa only [Multiset.replicate_zero, zero_add] using uni_ce_meas ha j 0
+/-- the collision difference of a function of configurations -/
+private def uniC (a : ℝ → Multiset ℝ → ℝ) (i j : Fin n) (s : ℝ) (w : Fin n → ℝ) : ℝ :=
+  a s (ce w j) - a s (cf (Function.update w j (w i)))
+private lemma uniC_meas {a : ℝ → Multiset ℝ → ℝ}
+    (ha : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) (i j : Fin n) :
+    Measurable (fun p : ℝ × (Fin n → ℝ) => uniC a i j p.1 p.2) :=
+  (uco_ce_meas ha j).sub ((ha n).comp
+    (measurable_fst.prodMk ((gap_upd_meas i j).comp measurable_snd)))
+private lemma uniC_bd {a : ℝ → Multiset ℝ → ℝ} {K : ℕ → ℝ} (hK : ∀ s L, |a s L| ≤ K L.card)
+    (i j : Fin n) (s : ℝ) (w : Fin n → ℝ) : |uniC a i j s w| ≤ K (n - 1) + K n :=
+  (abs_sub _ _).trans (add_le_add (by simpa only [ce_card] using hK s (ce w j))
+    (by simpa only [cf_card] using hK s (cf (Function.update w j (w i)))))
+private lemma uniC_BM {a : ℝ → Multiset ℝ → ℝ}
+    (h : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) {b : ℕ → ℝ}
+    (hb : ∀ s L, |a s L| ≤ b L.card) (i j : Fin n) : gap_Nice (uniC a i j) :=
+  gap_nice_of (uniC_meas h i j) (uniC_bd hb i j)
+/-- A linear combination of two solutions `V`, `W` of the hierarchy up to time `T` solves it with
+the combined source, if `V` and `W` are jointly measurable in time and configuration and bounded in
+terms of the number of points, and the sources are jointly measurable and bounded for each number
+of points. -/
+private lemma hier_lin {T : ℝ} {V W : ℝ → Multiset ℝ → ℝ} {f g : ∀ n : ℕ, ℝ → (Fin n → ℝ) → ℝ}
+    {K K' : ℕ → ℝ} (hVm : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => V p.1 (cf p.2)))
+    (hWm : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => W p.1 (cf p.2)))
+    (hV : ∀ s L, |V s L| ≤ K L.card) (hW : ∀ s L, |W s L| ≤ K' L.card)
+    (hf : ∀ n, gap_Nice (f n)) (hg : ∀ n, gap_Nice (g n)) (h1 : Hier T V f) (h2 : Hier T W g)
+    (α β : ℝ) :
+    Hier T (fun s L => α * V s L + β * W s L) (fun n s w => α * f n s w + β * g n s w) := by
+  intro n x t ht htT
+  have l := uniOp_lin ht x (a := fun w => V 0 (cf w)) (a' := fun w => W 0 (cf w))
+    (gap_nice_of (C := K n) ((hVm n).comp (measurable_const.prodMk measurable_snd)) fun _ w => by
+      simpa only [cf_card] using hV 0 (cf w))
+    (gap_nice_of (C := K' n) ((hWm n).comp (measurable_const.prodMk measurable_snd)) fun _ w => by
+      simpa only [cf_card] using hW 0 (cf w))
+    (hf n) (hg n) (uniC_BM hVm hV) (uniC_BM hWm hW) α β
+  refine ((congrArg₂ (fun a b => α * a + β * b) (h1 n x t ht htT) (h2 n x t ht htT)).trans
+    l.symm).trans (uniOp_congr ht x (fun _ => rfl) (fun _ _ _ _ => rfl) fun i j s w _ _ => ?_)
+  unfold uniC
+  ring
 private lemma gap_diff {V : ℝ → Multiset ℝ → ℝ} (hV : gap_VN V) (i j : Fin n) :
     gap_Nice (fun s w => V s (ce w j) - V s (cf (Function.update w j (w i)))) := by
-  have := gap_nice_lin (hV.nice (Finset.univ.erase j)) (hV.niceU Finset.univ i j) (-1)
-  simp only [neg_one_mul, ← sub_eq_add_neg] at this
-  exact this
+  obtain ⟨h, K, -, hK⟩ := hV
+  exact uniC_BM h (b := fun n => K * (n + 1)) hK i j
 private lemma gap_hier_lin {V W : ℝ → Multiset ℝ → ℝ} {f g : ∀ n : ℕ, ℝ → (Fin n → ℝ) → ℝ}
     (hV : gap_VN V) (hW : gap_VN W) (hf : ∀ n, gap_Nice (f n)) (hg : ∀ n, gap_Nice (g n))
     (h1 : Hier 1 V f) (h2 : Hier 1 W g) (c : ℝ) :
     Hier 1 (fun s L => V s L + c * W s L) (fun n s w => f n s w + c * g n s w) := by
-  intro n x t ht ht1
-  have e1 := h1 n x t ht ht1
-  have e2 := h2 n x t ht ht1
-  obtain ⟨v1, C, hC, v2⟩ := hV.nice (Finset.univ : Finset (Fin n))
-  obtain ⟨w1, D, hD, w2⟩ := hW.nice (Finset.univ : Finset (Fin n))
-  have l0 := gap_PP_lin ht (φ := fun w => V 0 (cf w)) (ψ := fun w => W 0 (cf w))
-    (v1.comp measurable_prodMk_left) (w1.comp measurable_prodMk_left) (v2 0) (w2 0) c x
-  have l1 := gap_Src_lin (hf n) (hg n) c ht.le x
-  have l2 : ∀ i j : Fin n, gap_Col t x i j (fun s w => (V s (ce w j) + c * W s (ce w j)) -
-      (V s (cf (Function.update w j (w i))) + c * W s (cf (Function.update w j (w i))))) =
-      gap_Col t x i j (fun s w => V s (ce w j) - V s (cf (Function.update w j (w i)))) +
-      c * gap_Col t x i j (fun s w => W s (ce w j) - W s (cf (Function.update w j (w i)))) := by
-    intro i j
-    rw [← gap_Col_lin (gap_diff hV i j) (gap_diff hW i j) c ht.le]
-    congr 1
-    ext s w
-    ring
-  change _ = PP t (fun w => V 0 (cf w) + c * W 0 (cf w)) x +
-    gap_Src t x (fun s w => f n s w + c * g n s w) + ∑ i, ∑ j ∈ Finset.Ioi i,
-      gap_Col t x i j (fun s w => (V s (ce w j) + c * W s (ce w j)) -
-      (V s (cf (Function.update w j (w i))) + c * W s (cf (Function.update w j (w i)))))
-  simp only [l2, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [l0, l1, e1, e2]
-  simp only [gap_Col, gap_Src]
-  ring
+  obtain ⟨v1, C, -, v2⟩ := hV
+  obtain ⟨w1, D, -, w2⟩ := hW
+  simpa only [one_mul] using hier_lin v1 w1 (K := fun n => C * (n + 1))
+    (K' := fun n => D * (n + 1)) v2 w2 hf hg h1 h2 1 c
 private lemma gap_exists_list {l l' : List ℝ} (h : (l : Multiset ℝ) ≤ l') :
     ∃ (x : Fin (Multiset.card (l' : Multiset ℝ)) → ℝ)
       (S : Finset (Fin (Multiset.card (l' : Multiset ℝ)))), cf x = l' ∧ S.val.map x = l := by
@@ -8042,15 +8015,15 @@ private lemma gap_step {V W : ℝ → Multiset ℝ → ℝ} {f g : ∀ n : ℕ, 
     (fun t x ht ht1 => by
       have e1 := h1 n x t ht ht1
       have e2 := gap_sub h2 S x t ht ht1
-      have l0 := gap_PP_lin ht (φ := fun w => V 0 (cf w)) (ψ := fun w => W 0 (S.val.map w))
+      have l0 := gap_PP_lin ht (ψ := fun w => V 0 (cf w)) (φ := fun w => W 0 (S.val.map w))
         ((hV.nice Finset.univ).1.comp measurable_prodMk_left)
         ((hW.nice S).1.comp measurable_prodMk_left) (fun w => b1 0 _ (hcT _ _))
-        (fun w => b2 0 _ (hcT _ _)) (-1) x
-      have l1 := gap_Src_lin (hf n) ⟨m4, K4, hK4, b4⟩ (-1) ht.le x
+        (fun w => b2 0 _ (hcT _ _)) 1 (-1) x
+      have l1 := gap_Src_lin (hf n) ⟨m4, K4, hK4, b4⟩ 1 (-1) ht.le x
       have l2 : ∀ i, ∀ j ∈ Finset.Ioi i, gap_Col t x i j (fun s w =>
           (if i < j then V s (ce w j) - D i j s w else 0) -
           (V s (cf (Function.update w j (w i))) - W s (S.val.map (Function.update w j (w i))))) =
-          gap_Col t x i j (fun s w => V s (ce w j) - V s (cf (Function.update w j (w i)))) +
+          1 * gap_Col t x i j (fun s w => V s (ce w j) - V s (cf (Function.update w j (w i)))) +
           (-1) * gap_Col t x i j (fun s w => if i ∈ S ∧ j ∈ S then W s ((S.erase j).val.map w) -
             W s (S.val.map (Function.update w j (w i))) else 0) := by
         intro i j hij
@@ -8060,7 +8033,7 @@ private lemma gap_step {V W : ℝ → Multiset ℝ → ℝ} {f g : ∀ n : ℕ, 
           · have := gap_nice_lin (hW.nice (S.erase j)) (hW.niceU S i j) (-1)
             simpa only [ite_eq_left h, neg_one_mul, ← sub_eq_add_neg] using this
           · simpa only [ite_eq_right h] using gap_nice0
-        rw [← gap_Col_lin (gap_diff hV i j) hN (-1) ht.le]
+        rw [← gap_Col_lin (gap_diff hV i j) hN 1 (-1) ht.le]
         congr 1
         ext s w
         simp only [ite_eq_left (Finset.mem_Ioi.1 hij), D]
@@ -8070,7 +8043,7 @@ private lemma gap_step {V W : ℝ → Multiset ℝ → ℝ} {f g : ∀ n : ℕ, 
           (V s (cf (Function.update w j (w i))) - W s (S.val.map (Function.update w j (w i)))))
       rw [Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl (l2 i)]
       simp only [Finset.sum_add_distrib, ← Finset.mul_sum]
-      simp only [neg_one_mul, ← sub_eq_add_neg] at l0 l1
+      simp only [one_mul, neg_one_mul, ← sub_eq_add_neg] at l0 l1
       simp only [zero_mul, sub_zero]
       rw [l0, e1, e2]
       have l1' : (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => f n s w -
@@ -8099,44 +8072,6 @@ private lemma gap_VN_lin {V W : ℝ → Multiset ℝ → ℝ} (hV : gap_VN V) (h
   rw [abs_mul, add_mul, mul_assoc]
   exact add_le_add (h2 s w) (mul_le_mul_of_nonneg_left (h4 s w) (abs_nonneg c))
 end
-/-- integrated coalescent count -/
-private noncomputable def gap_J (U : ℝ → Multiset ℝ → ℝ) (r : ℝ) (L : Multiset ℝ) : ℝ :=
-  ∫ ρ in Ioc (0 : ℝ) 1, if ρ ≤ r then U ρ L else 0
-private lemma gap_J_eq (U : ℝ → Multiset ℝ → ℝ) {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1)
-    (L : Multiset ℝ) : gap_J U r L = ∫ ρ in (0 : ℝ)..r, U ρ L := by
-  have h : (fun ρ => if ρ ≤ r then U ρ L else 0) = (Iic r).indicator fun ρ => U ρ L := by
-    ext ρ; simp [indicator]
-  rw [gap_J, h, setIntegral_indicator measurableSet_Iic, intervalIntegral.integral_of_le hr,
-    Ioc_inter_Iic, min_eq_right hr1]
-private lemma gap_UN {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) : gap_VN U :=
-  ⟨hU.meas, 1, zero_le_one, fun s L => by
-    rw [abs_of_nonneg (hU.nonneg s L)]; linarith [hU.le_card s L]⟩
-private lemma gap_JN {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) : gap_VN (gap_J U) := by
-  refine ⟨fun n => ?_, 1, zero_le_one, fun s L => ?_⟩
-  · have hm : Measurable (Function.uncurry fun (p : ℝ × (Fin n → ℝ)) (ρ : ℝ) =>
-        if ρ ≤ p.1 then U ρ (cf p.2) else 0) :=
-      Measurable.ite (measurableSet_le measurable_snd (measurable_fst.comp measurable_fst))
-        ((hU.meas n).comp (measurable_snd.prodMk (measurable_snd.comp measurable_fst)))
-        measurable_const
-    exact (hm.stronglyMeasurable.integral_prod_right
-      (ν := volume.restrict (Ioc (0 : ℝ) 1))).measurable
-  · have := norm_setIntegral_le_of_norm_le_const (μ := volume) (s := Ioc (0 : ℝ) 1)
-      (f := fun ρ => if ρ ≤ s then U ρ L else 0) (C := 1 * (L.card + 1)) (by simp) (fun ρ _ => by
-        split_ifs
-        · rw [Real.norm_eq_abs, abs_of_nonneg (hU.nonneg ρ L)]; linarith [hU.le_card ρ L]
-        · rw [norm_zero]; positivity)
-    simpa [gap_J] using this
-private lemma gap_U_int {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) (r : ℝ) (L : Multiset ℝ) :
-    IntervalIntegrable (fun ρ => U ρ L) volume 0 r := by
-  obtain ⟨x, hx⟩ := exists_cf L
-  have hm : Measurable fun ρ => U ρ L := by
-    have := (hU.meas L.card).comp (measurable_prodMk_right (y := x))
-    simpa only [Function.comp_def, hx] using this
-  refine (intervalIntegrable_const (c := (L.card : ℝ))).mono_fun hm.aestronglyMeasurable
-    (.of_forall fun ρ => ?_)
-  simp only [Real.norm_eq_abs, abs_of_nonneg (hU.nonneg ρ L)]
-  rw [abs_of_nonneg (by positivity)]
-  exact hU.le_card ρ L
 private lemma gap_sqrt {t : ℝ} (M : ℝ) (ht : 0 ≤ t) :
     IntervalIntegrable (fun s => M / Real.sqrt s) volume 0 t ∧
     ∫ s in (0 : ℝ)..t, M / Real.sqrt s = 2 * M * Real.sqrt t := by
@@ -8153,6 +8088,80 @@ private lemma gap_sqrt {t : ℝ} (M : ℝ) (ht : 0 ≤ t) :
       integral_rpow (Or.inl (by norm_num)), Real.sqrt_eq_rpow]
     norm_num
     ring
+/-- integrated coalescent count, with the time clamped to `[0, 1]` -/
+private noncomputable def uniV (U : ℝ → Multiset ℝ → ℝ) (r : ℝ) (L : Multiset ℝ) : ℝ :=
+  ∫ ρ in (0 : ℝ)..(max 0 (min r 1)), U ρ L
+private lemma uniV_eq (U : ℝ → Multiset ℝ → ℝ) {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) (L : Multiset ℝ) :
+    uniV U r L = ∫ ρ in (0 : ℝ)..r, U ρ L := by
+  unfold uniV
+  rw [min_eq_left h1, max_eq_right h0]
+section
+variable {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU)
+include hU
+private lemma uniU_ii (L : Multiset ℝ) (a b : ℝ) :
+    IntervalIntegrable (fun ρ => U ρ L) volume a b := by
+  obtain ⟨x, hx⟩ := exists_cf L
+  have hm : Measurable (fun ρ => U ρ L) := by
+    have := (hU.meas L.card).comp (measurable_id.prodMk (measurable_const (a := x)))
+    simpa only [Function.comp_def, hx, id] using this
+  refine (intervalIntegrable_const (c := (L.card : ℝ))).mono_fun hm.aestronglyMeasurable
+    (ae_of_all _ fun ρ => ?_)
+  change ‖U ρ L‖ ≤ ‖(L.card : ℝ)‖
+  rw [Real.norm_of_nonneg (hU.nonneg _ _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
+  exact hU.le_card _ _
+private lemma uniV_nonneg (r : ℝ) (L : Multiset ℝ) :
+    0 ≤ uniV U r L :=
+  intervalIntegral.integral_nonneg (le_max_left _ _) fun _ _ => hU.nonneg _ _
+private lemma uniV_le (r : ℝ) (L : Multiset ℝ) :
+    uniV U r L ≤ L.card := by
+  have h1 : max 0 (min r 1) ≤ 1 := max_le zero_le_one (min_le_right _ _)
+  have h0 : (0 : ℝ) ≤ max 0 (min r 1) := le_max_left _ _
+  have h := intervalIntegral.integral_mono_on h0 (uniU_ii hU L 0 (max 0 (min r 1)))
+    (intervalIntegrable_const (c := (L.card : ℝ))) fun ρ _ => hU.le_card ρ L
+  rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h
+  exact h.trans (mul_le_of_le_one_left (Nat.cast_nonneg _) h1)
+private lemma uniV_mono (r : ℝ) (L L' : Multiset ℝ) :
+    uniV U r L ≤ uniV U r (L + L') :=
+  intervalIntegral.integral_mono_on (le_max_left _ _) (uniU_ii hU _ _ _) (uniU_ii hU _ _ _)
+    fun ρ _ => hU.mono ρ L L'
+private lemma uniV_rep {r T : ℝ} (h0 : 0 ≤ r)
+    (hr : r ≤ T) (hT : T ≤ 1) (k : ℕ) (x : ℝ) (L : Multiset ℝ) :
+    uniV U r (Multiset.replicate k x + L) ≤ uniV U r L + 2 * CU * Real.sqrt T := by
+  have h1 := hr.trans hT
+  rw [uniV_eq U h0 h1, uniV_eq U h0 h1]
+  have e1 : ∫ ρ in (0 : ℝ)..r, U ρ (Multiset.replicate k x + L) ≤
+      ∫ ρ in (0 : ℝ)..r, (CU / Real.sqrt ρ + U ρ L) :=
+    intervalIntegral.integral_mono_on_of_le_Ioo h0 (uniU_ii hU _ _ _)
+      ((gap_sqrt CU h0).1.add (uniU_ii hU _ _ _)) fun ρ hρ => (hU.sub ρ _ _).trans
+        (add_le_add (hU.rep ρ hρ.1 (hρ.2.le.trans h1) k x) le_rfl)
+  rw [intervalIntegral.integral_add (gap_sqrt CU h0).1 (uniU_ii hU _ _ _), (gap_sqrt CU h0).2] at e1
+  have := mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hr) hU.C_nonneg
+  linarith
+private lemma uniV_meas (n : ℕ) :
+    Measurable (fun p : ℝ × (Fin n → ℝ) => uniV U p.1 (cf p.2)) := by
+  have hm : Measurable (fun q : (ℝ × (Fin n → ℝ)) × ℝ =>
+      if 0 < q.2 ∧ q.2 ≤ max 0 (min q.1.1 1) then U q.2 (cf q.1.2) else 0) := by
+    refine Measurable.ite ?_ ((hU.meas n).comp (measurable_snd.prodMk measurable_fst.snd))
+      measurable_const
+    simp only [Set.ofPred_and]
+    exact (measurableSet_lt measurable_const measurable_snd).inter
+      (measurableSet_le measurable_snd
+        (measurable_const.max (measurable_fst.fst.min measurable_const)))
+  have e : (fun p : ℝ × (Fin n → ℝ) => uniV U p.1 (cf p.2)) = fun p => ∫ ρ,
+      if 0 < ρ ∧ ρ ≤ max 0 (min p.1 1) then U ρ (cf p.2) else 0 := by
+    ext p
+    unfold uniV
+    rw [intervalIntegral.integral_of_le (le_max_left _ _), ← integral_indicator measurableSet_Ioc]
+    simp only [indicator_apply, mem_Ioc]
+  rw [e]
+  exact hm.stronglyMeasurable.integral_prod_right'.measurable
+end
+private lemma gap_UN {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) : gap_VN U :=
+  ⟨hU.meas, 1, zero_le_one, fun s L => by
+    rw [abs_of_nonneg (hU.nonneg s L)]; linarith [hU.le_card s L]⟩
+private lemma gap_JN {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) : gap_VN (uniV U) :=
+  ⟨uniV_meas hU, 1, zero_le_one, fun s L => by
+    rw [abs_of_nonneg (uniV_nonneg hU s L)]; linarith [uniV_le hU s L]⟩
 /-- the two orders of time integration on a triangle -/
 private lemma gap_tri {K : ℝ → ℝ → ℝ} (hK : Measurable (Function.uncurry K)) {M : ℝ}
     (hM : ∀ σ s, |K σ s| ≤ M / Real.sqrt σ) {t : ℝ} (ht : 0 ≤ t) :
@@ -8253,49 +8262,49 @@ private lemma gap_K {n : ℕ} {D : ℝ → (Fin n → ℝ) → ℝ} (hD : gap_Ni
     rcases lt_or_ge 0 σ with hσ | hσ
     · refine (PP_abs_le hσ.le (C := 1 / Real.sqrt σ * M) (by positivity)
         (fun w => gap_hk_bd hσ _ (b s w)) x).trans (le_of_eq (by ring))
-    · have h0 : ∀ y, heatKernel σ y = 0 := fun y => by
-        have : Real.sqrt (2 * Real.pi * σ) = 0 :=
-          Real.sqrt_eq_zero_of_nonpos (mul_nonpos_of_nonneg_of_nonpos (by positivity) hσ)
-        simp [heatKernel, this]
-      simp [PP, h0, Real.sqrt_eq_zero_of_nonpos hσ]
+    · simp [PP, hka_npos hσ, Real.sqrt_eq_zero_of_nonpos hσ]
+/-- For a bounded, jointly measurable `φ` and `τ ≥ 0`, the collision integral of `φ` is integrable
+up to time `τ`, and integrating it in time gives the collision integral of the time integral of
+`φ`. -/
+private lemma uni_key {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (x : Fin n → ℝ) (i j : Fin n)
+    {φ : ℝ → (Fin n → ℝ) → ℝ} (hφ : gap_Nice φ) :
+    IntervalIntegrable (fun r => gap_Col r x i j φ) volume 0 τ ∧
+    ∫ r in (0 : ℝ)..τ, gap_Col r x i j φ =
+      gap_Col τ x i j fun s w => ∫ ρ in (0 : ℝ)..s, φ ρ w := by
+  obtain ⟨h1, M, h2⟩ := gap_K hφ x i j
+  obtain ⟨i1, i2⟩ := gap_tri h1 h2 hτ
+  exact ⟨i1, i2.trans (gap_congr hτ fun s h0 hs =>
+    (gap_fub hφ (sub_pos.2 hs) h0.le x i j).symm)⟩
 private lemma gap_J_hier {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) :
-    Hier 1 (gap_J U) (fun n _ _ => (n : ℝ)) := by
+    Hier 1 (uniV U) (fun n _ _ => (n : ℝ)) := by
   intro n x t ht ht1
-  let D : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ := fun i j s w =>
-    U s (ce w j) - U s (cf (Function.update w j (w i)))
-  have hD : ∀ i j, gap_Nice (D i j) := gap_diff (gap_UN hU)
-  let K : Fin n → Fin n → ℝ → ℝ → ℝ := fun i j σ s =>
-    PP σ (fun w => heatKernel σ (x j - w i) * D i j s w) x
-  have hT : ∀ i j, IntervalIntegrable (fun ρ => ∫ s in (0 : ℝ)..ρ, K i j (ρ - s) s) volume 0 t ∧
-      ∫ ρ in (0 : ℝ)..t, ∫ s in (0 : ℝ)..ρ, K i j (ρ - s) s =
-        ∫ s in (0 : ℝ)..t, ∫ ρ in (0 : ℝ)..s, K i j (t - s) ρ := fun i j => by
-    obtain ⟨h1, M, h2⟩ := gap_K (hD i j) x i j
-    exact gap_tri h1 h2 ht.le
-  have e1 : gap_J U t (cf x) = ∫ ρ in (0 : ℝ)..t, ((n : ℝ) +
-      ∑ i, ∑ j ∈ Finset.Ioi i, ∫ s in (0 : ℝ)..ρ, K i j (ρ - s) s) := by
-    rw [gap_J_eq U ht.le ht1]
+  have hT := fun i j : Fin n => uni_key ht.le x i j (φ := uniC U i j) (gap_diff (gap_UN hU) i j)
+  have e1 : uniV U t (cf x) = ∫ ρ in (0 : ℝ)..t, ((n : ℝ) +
+      ∑ i, ∑ j ∈ Finset.Ioi i, gap_Col ρ x i j (uniC U i j)) := by
+    rw [uniV_eq U ht.le ht1]
     refine gap_congr ht.le fun ρ hρ hρt => ?_
     rw [hU.hier n x ρ hρ (hρt.le.trans ht1)]
     simp only [hU.zero, cf_card]
     rw [PP_const hρ]
     have : ∫ s in (0 : ℝ)..ρ, PP (ρ - s) (fun _ : Fin n → ℝ => (0 : ℝ)) x = 0 := by simp [PP]
     rw [this, add_zero]
+    rfl
   have e2 : ∀ i j, ∫ s in (0 : ℝ)..t, PP (t - s) (fun w => heatKernel (t - s) (x j - w i) *
-      (gap_J U s (ce w j) - gap_J U s (cf (Function.update w j (w i))))) x =
-        ∫ s in (0 : ℝ)..t, ∫ ρ in (0 : ℝ)..s, K i j (t - s) ρ := fun i j => by
-    refine gap_congr ht.le fun s hs hst => ?_
-    rw [← gap_fub (hD i j) (sub_pos.2 hst) hs.le]
+      (uniV U s (ce w j) - uniV U s (cf (Function.update w j (w i))))) x =
+        ∫ ρ in (0 : ℝ)..t, gap_Col ρ x i j (uniC U i j) := fun i j => by
+    refine Eq.trans (gap_congr ht.le fun s hs hst => ?_) (hT i j).2.symm
     congr 1
     ext w
-    rw [gap_J_eq U hs.le (hst.le.trans ht1), gap_J_eq U hs.le (hst.le.trans ht1),
-      ← intervalIntegral.integral_sub (gap_U_int hU _ _) (gap_U_int hU _ _)]
+    rw [uniV_eq U hs.le (hst.le.trans ht1), uniV_eq U hs.le (hst.le.trans ht1),
+      ← intervalIntegral.integral_sub (uniU_ii hU _ _ _) (uniU_ii hU _ _ _)]
+    rfl
   have e3 : ∫ s in (0 : ℝ)..t, PP (t - s) (fun _ : Fin n → ℝ => (n : ℝ)) x = t * n := by
     rw [gap_congr ht.le fun s _ hst => PP_const (sub_pos.2 hst) (n : ℝ) x]
     simp
-  have e4 : PP t (fun w : Fin n → ℝ => gap_J U 0 (cf w)) x = 0 := by
-    simp [gap_J_eq U le_rfl zero_le_one, PP]
+  have e4 : PP t (fun w : Fin n → ℝ => uniV U 0 (cf w)) x = 0 := by
+    simp [uniV_eq U le_rfl zero_le_one, PP]
   rw [e1, e3, e4]
-  simp only [e2, ← (hT _ _).2]
+  simp only [e2]
   have hS := fun i => gap_sum_int (Finset.Ioi i) fun j => (hT i j).1
   rw [intervalIntegral.integral_add intervalIntegrable_const (gap_sum_int Finset.univ hS),
     intervalIntegral.integral_finsetSum fun i _ => hS i]
@@ -8305,83 +8314,110 @@ private lemma gap_J_hier {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU
   exact intervalIntegral.integral_finsetSum fun j _ => (hT i j).1
 private lemma gap_J_rep {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) {η : ℝ} (hη : 0 < η)
     (hη1 : η ≤ 1) (k : ℕ) (x : ℝ) :
-    gap_J U η (Multiset.replicate k x) ≤ 2 * CU * Real.sqrt η := by
-  rw [gap_J_eq U hη.le hη1, ← (gap_sqrt CU hη.le).2]
-  exact intervalIntegral.integral_mono_on_of_le_Ioo hη.le (gap_U_int hU _ _)
-    (gap_sqrt CU hη.le).1
-    fun ρ hρ => hU.rep ρ hρ.1 (hρ.2.le.trans hη1) k x
+    uniV U η (Multiset.replicate k x) ≤ 2 * CU * Real.sqrt η := by
+  have h1 := uniV_rep hU hη.le le_rfl hη1 k x 0
+  have h2 := uniV_le hU η 0
+  simp only [add_zero, Multiset.card_zero, Nat.cast_zero] at h1 h2
+  linarith
+/-! products of the field -/
+section
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+  {u : ℝ≥0 → ℝ → Ω → ℝ}
+omit mΩ in
+private lemma uni_prod_mem (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (t : ℝ≥0) (L : Multiset ℝ)
+    (ω : Ω) :
+    (L.map (fun x => u t x ω)).prod ∈ Icc (0 : ℝ) 1 :=
+  prod_map_mem (fun x => hm t x ω) L
+omit mΩ in
+private lemma uni_prod_abs (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (t : ℝ≥0) (L : Multiset ℝ)
+    (ω : Ω) :
+    |(L.map (fun x => u t x ω)).prod| ≤ 1 := by
+  rw [abs_of_nonneg (uni_prod_mem hm t L ω).1]
+  exact (uni_prod_mem hm t L ω).2
+private lemma uni_prod_meas (hu : ∀ t x, Measurable (u t x)) (t : ℝ≥0) (L : Multiset ℝ) :
+    Measurable fun ω => (L.map (fun x => u t x ω)).prod := by
+  obtain ⟨x, hx⟩ := exists_cf L
+  rw [← hx]
+  simp only [hie_cf]
+  exact Finset.measurable_prod _ fun i _ => hu t _
+private lemma uni_mom_abs {G : Ω → ℝ} (hGb : ∀ ω, |G ω| ≤ 1) (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1)
+    (t : ℝ≥0) (L : Multiset ℝ) : |mom P G u t L| ≤ 1 :=
+  ito_abs fun ω => by
+    rw [abs_mul]
+    exact corb_mul_le (hGb ω) (abs_nonneg _) (uni_prod_abs hm t L ω)
+/-- Under a probability measure `P`, for a measurable weight `G` and a field `u` that is measurable
+in the sample point and continuous in space-time, the moments at time `s + r` are jointly measurable
+in `r` and the configuration. -/
+private lemma uni_mom_meas {G : Ω → ℝ} (hG : Measurable G) (hu : ∀ t x, Measurable (u t x))
+    (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω) (s : ℝ≥0) (n : ℕ) :
+    Measurable (fun p : ℝ × (Fin n → ℝ) => mom P G u (s + p.1.toNNReal) (cf p.2)) :=
+  (mom_meas (P := P) hG (field_meas hu hc) n).comp
+    ((measurable_fst.real_toNNReal.const_add s).prodMk measurable_snd)
+private lemma uni_mom_BM {G : Ω → ℝ} (hG : Measurable G) (hb : ∀ ω, |G ω| ≤ 1)
+    (hu : ∀ t x, Measurable (u t x)) (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω)
+    (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (s : ℝ≥0) (n : ℕ) :
+    gap_Nice (n := n) (fun _ w => mom P G u s (cf w)) :=
+  gap_nice_of ((mom_meas (P := P) hG (field_meas hu hc) n).comp
+    (measurable_const.prodMk measurable_snd)) fun _ w => uni_mom_abs hb hm s (cf w)
+omit [IsProbabilityMeasure P] in
+private lemma uni_mom_rep {G : Ω → ℝ} (t : ℝ≥0) (k : ℕ) (x : ℝ) (L : Multiset ℝ) :
+    mom P G u t (Multiset.replicate k x + L) =
+      ∫ ω, G ω * (u t x ω ^ k * (L.map (fun x => u t x ω)).prod) ∂P := by
+  unfold mom
+  simp only [Multiset.map_add, Multiset.prod_add, Multiset.map_replicate, Multiset.prod_replicate]
+/-- the drift source of the hierarchy -/
+private noncomputable def uniS (P : Measure Ω) (G : Ω → ℝ) (B : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ)
+    (s : ℝ≥0) (n : ℕ) (r : ℝ) (w : Fin n → ℝ) : ℝ :=
+  ∑ i, ∫ ω, G ω * (B (u (s + r.toNNReal) (w i) ω) *
+    ((ce w i).map (fun x => u (s + r.toNNReal) x ω)).prod) ∂P
+private lemma uniS_bd {G : Ω → ℝ} (hGb : ∀ ω, |G ω| ≤ 1) {B : ℝ → ℝ} {C : ℝ}
+    (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| ≤ C) (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (s : ℝ≥0) (n : ℕ)
+    (r : ℝ) (w : Fin n → ℝ) : |uniS P G B u s n r w| ≤ C * n := by
+  have hC : 0 ≤ C := (abs_nonneg _).trans (hBb 0 ⟨le_rfl, zero_le_one⟩)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_card_nsmul _ _ C fun i _ =>
+    ito_abs fun ω => ?_).trans (by simp [mul_comm]))
+  rw [abs_mul, abs_mul]
+  calc |G ω| * (|B (u (s + r.toNNReal) (w i) ω)| * _) ≤ 1 * (C * 1) := by
+        gcongr
+        exacts [hGb ω, hBb _ (hm _ _ _), uni_prod_abs hm _ _ _]
+    _ = C := by ring
+private lemma uniS_BM {G : Ω → ℝ} (hG : Measurable G) (hGb : ∀ ω, |G ω| ≤ 1) {B : ℝ → ℝ}
+    (hB : Measurable B) {C : ℝ} (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| ≤ C)
+    (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2))
+    (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (s : ℝ≥0) (n : ℕ) : gap_Nice (uniS P G B u s n) := by
+  refine gap_nice_of ?_ (uniS_bd hGb hBb hm s n)
+  refine Finset.measurable_sum _ fun i _ => ?_
+  obtain ⟨m, φ, -, hφ⟩ := rep_ce_eq i 0
+  simp only [Multiset.replicate_zero, zero_add] at hφ
+  simp only [hφ, hie_cf]
+  have ht : Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => s + q.1.1.toNNReal :=
+    measurable_const.add measurable_fst.fst.real_toNNReal
+  have hux : ∀ i : Fin n, Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω =>
+      u (s + q.1.1.toNNReal) (q.1.2 i) q.2 := fun i =>
+    hu.comp ((ht.prodMk ((measurable_pi_apply i).comp measurable_fst.snd)).prodMk measurable_snd)
+  have : Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => G q.2 *
+      (B (u (s + q.1.1.toNNReal) (q.1.2 i) q.2) *
+      ∏ l, u (s + q.1.1.toNNReal) ((q.1.2 ∘ φ) l) q.2) :=
+    (hG.comp measurable_snd).mul ((hB.comp (hux i)).mul
+      (Finset.measurable_prod _ fun l _ => hux (φ l)))
+  exact this.stronglyMeasurable.integral_prod_right'.measurable
+end
 section
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B f : ℝ → ℝ} {P : Measure Ω}
   {F : Filtration ℝ≥0 mΩ} {u : ℝ≥0 → ℝ → Ω → ℝ} {n : ℕ}
-private lemma gap_prod_mem (h : Sol B f P F u) (t : ℝ≥0) (L : Multiset ℝ) (ω : Ω) :
-    (L.map fun x => u t x ω).prod ∈ Icc (0 : ℝ) 1 := by
-  induction L using Multiset.induction_on with
-  | empty => simp
-  | cons a L ih =>
-    rw [Multiset.map_cons, Multiset.prod_cons]
-    exact ⟨mul_nonneg (h.mem t a ω).1 ih.1,
-      (mul_le_mul (h.mem t a ω).2 ih.2 ih.1 zero_le_one).trans (one_mul 1).le⟩
 private lemma gap_mom_mem (h : Sol B f P F u) (t : ℝ≥0) (L : Multiset ℝ) :
     mom P (fun _ => 1) u t L ∈ Icc (0 : ℝ) 1 := by
   have := h.prob
-  unfold mom
-  refine ⟨integral_nonneg fun ω => by simpa using (gap_prod_mem h t L ω).1, ?_⟩
-  have := norm_integral_le_of_norm_le_const (μ := P) (C := 1)
-    (f := fun ω => (1 : ℝ) * (L.map fun x => u t x ω).prod) (.of_forall fun ω => by
-      have := gap_prod_mem h t L ω
-      rw [one_mul, Real.norm_eq_abs, abs_of_nonneg this.1]; exact this.2)
-  simpa using (le_abs_self _).trans this
-private lemma gap_fm (h : Sol B f P F u) (s₀ : ℝ≥0) (k : Fin n) :
-    Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => u (s₀ + q.1.1.toNNReal) (q.1.2 k) q.2 := by
-  have hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2) :=
-    field_meas (fun t x => (h.adapted t x).mono (F.le t) le_rfl) h.cont
-  have h1 : Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => s₀ + q.1.1.toNNReal :=
-    measurable_const.add (measurable_fst.comp measurable_fst).real_toNNReal
-  have h2 : Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => q.1.2 k :=
-    (measurable_pi_apply k).comp (measurable_snd.comp measurable_fst)
-  exact hu.comp ((h1.prodMk h2).prodMk measurable_snd)
+  exact ⟨integral_nonneg fun ω => by simpa using (uni_prod_mem h.mem t L ω).1,
+    (le_abs_self _).trans (uni_mom_abs (by simp) h.mem t L)⟩
 private lemma gap_momN (h : Sol B f P F u) (s₀ : ℝ≥0) :
     gap_VN (fun r L => mom P (fun _ => 1) u (s₀ + r.toNNReal) L) := by
   have := h.prob
-  refine ⟨fun n => ?_, 1, zero_le_one, fun s L => ?_⟩
-  · have hm : Measurable (Function.uncurry fun (p : ℝ × (Fin n → ℝ)) (ω : Ω) =>
-        (1 : ℝ) * ((cf p.2).map (fun x => u (s₀ + p.1.toNNReal) x ω)).prod) := by
-      refine measurable_const.mul ?_
-      simp only [cf, Multiset.map_map]
-      exact Finset.measurable_prod (Finset.univ : Finset (Fin n)) fun k _ => gap_fm h s₀ k
-    exact (hm.stronglyMeasurable.integral_prod_right (ν := P)).measurable
-  · have := gap_mom_mem h (s₀ + s.toNNReal) L
-    rw [abs_of_nonneg this.1]
-    have : (0 : ℝ) ≤ L.card := by positivity
-    linarith [this, (gap_mom_mem h (s₀ + s.toNNReal) L).2]
-private noncomputable def gap_N (P : Measure Ω) (B : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ) (s₀ : ℝ≥0)
-    (n : ℕ) (r : ℝ) (w : Fin n → ℝ) : ℝ :=
-  ∑ i, ∫ ω, (1 : ℝ) * (B (u (s₀ + r.toNNReal) (w i) ω) *
-        ((ce w i).map (fun x => u (s₀ + r.toNNReal) x ω)).prod) ∂P
-private lemma gap_N_bd {C : ℝ} (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| ≤ C) (h : Sol B f P F u)
-    (s₀ : ℝ≥0) (n : ℕ) (r : ℝ) (w : Fin n → ℝ) : |gap_N P B u s₀ n r w| ≤ C * n := by
-  have := h.prob
-  have hC : 0 ≤ C := (abs_nonneg _).trans (hBb 0 (by simp))
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
-  refine (Finset.sum_le_card_nsmul _ _ C fun i _ => ?_).trans (by simp [mul_comm])
-  have := norm_integral_le_of_norm_le_const (μ := P) (C := C)
-    (f := fun ω => (1 : ℝ) * (B (u (s₀ + r.toNNReal) (w i) ω) *
-        ((ce w i).map (fun x => u (s₀ + r.toNNReal) x ω)).prod)) (.of_forall fun ω => by
-      have h1 := gap_prod_mem h (s₀ + r.toNNReal) (ce w i) ω
-      rw [one_mul, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg h1.1]
-      exact (mul_le_mul (hBb _ (h.mem _ _ ω)) h1.2 h1.1 hC).trans (mul_one C).le)
-  simpa using this
-private lemma gap_N_meas (hB : Measurable B) (h : Sol B f P F u) (s₀ : ℝ≥0) (n : ℕ) :
-    Measurable fun p : ℝ × (Fin n → ℝ) => gap_N P B u s₀ n p.1 p.2 := by
-  have := h.prob
-  refine Finset.measurable_sum _ fun i _ => ?_
-  have hm : Measurable (Function.uncurry fun (p : ℝ × (Fin n → ℝ)) (ω : Ω) =>
-      (1 : ℝ) * (B (u (s₀ + p.1.toNNReal) (p.2 i) ω) *
-        ((ce p.2 i).map (fun x => u (s₀ + p.1.toNNReal) x ω)).prod)) := by
-    refine measurable_const.mul ((hB.comp (gap_fm h s₀ i)).mul ?_)
-    simp only [ce, Multiset.map_map]
-    exact Finset.measurable_prod ((Finset.univ : Finset (Fin n)).erase i) fun k _ => gap_fm h s₀ k
-  exact (hm.stronglyMeasurable.integral_prod_right (ν := P)).measurable
+  refine ⟨fun n => uni_mom_meas measurable_const (fun t x => (h.adapted t x).mono (F.le t) le_rfl)
+    h.cont s₀ n, 1, zero_le_one, fun s L => ?_⟩
+  have h1 := gap_mom_mem h (s₀ + s.toNNReal) L
+  rw [abs_of_nonneg h1.1]
+  linarith [h1.2, (Nat.cast_nonneg L.card : (0 : ℝ) ≤ L.card)]
 end
 private theorem gap {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) {Ω : Type*}
     [mΩ : MeasurableSpace Ω]
@@ -8397,9 +8433,10 @@ private theorem gap {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU
   have hst : s₀ + η.toNNReal = t := tsub_add_cancel_of_le (Real.toNNReal_le_iff_le_coe.2 hηt)
   set a : ℝ → Multiset ℝ → ℝ := fun r L => mom P (fun _ => 1) u (s₀ + r.toNNReal) L with ha
   have haN : gap_VN a := gap_momN h s₀
-  have hNN : ∀ n, gap_Nice (gap_N P B u s₀ n) := fun n =>
-    ⟨gap_N_meas hB h s₀ n, C * n, by positivity, fun s w => gap_N_bd hBb h s₀ n s w⟩
-  have ha1 : Hier 1 a (gap_N P B u s₀) :=
+  have hNN := uniS_BM (P := P) (G := fun _ => 1) measurable_const (by simp) hB hBb
+    (hie_um h) h.mem s₀
+  have hNb := uniS_bd (P := P) (G := fun _ => 1) (by simp) hBb h.mem s₀
+  have ha1 : Hier 1 a (uniS P (fun _ => 1) B u s₀) :=
     hier_of_sol hB hBb h s₀ (fun _ => 1) measurable_const (by simp) 1
   have hnn : ∀ n : ℕ, gap_Nice (fun (_ : ℝ) (_ : Fin n → ℝ) => (n : ℝ)) := fun n =>
     ⟨measurable_const, n, by positivity, by simp⟩
@@ -8409,9 +8446,9 @@ private theorem gap {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU
   have hp := fun c => gap_hier_lin hbN (gap_JN hU) hb0 hnn hb (gap_J_hier hU) c
   have key := gap_main (gap_VN_lin hbN (gap_JN hU) C) (gap_VN_lin hbN (gap_JN hU) (-C))
     (fun n => gap_nice_lin (hb0 n) (hnn n) C) (fun n => gap_nice_lin (hb0 n) (hnn n) (-C))
-    (hp C) (hp (-C)) (fun n s w => by linarith [(abs_le.1 (gap_N_bd hBb h s₀ n s w)).1])
-    (fun n s w => by linarith [(abs_le.1 (gap_N_bd hBb h s₀ n s w)).2]) (fun L L' hL => by
-      rw [gap_J_eq U le_rfl zero_le_one, gap_J_eq U le_rfl zero_le_one, hU.zero, hU.zero]
+    (hp C) (hp (-C)) (fun n s w => by linarith [(abs_le.1 (hNb n s w)).1])
+    (fun n s w => by linarith [(abs_le.1 (hNb n s w)).2]) (fun L L' hL => by
+      rw [uniV_eq U le_rfl zero_le_one, uniV_eq U le_rfl zero_le_one, hU.zero, hU.zero]
       simp only [intervalIntegral.integral_same]
       rcases eq_or_ne L L' with e | e
       · rw [e]; linarith
@@ -8437,440 +8474,16 @@ private theorem gap {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU
 
 /-! ### Propagation of equal moments -/
 
-private lemma uni_ml1 {a b : ℝ} (ha : a ≤ 1) (h0 : 0 ≤ b) (hb : b ≤ 1) : a * b ≤ 1 :=
-  (mul_le_of_le_one_left h0 ha).trans hb
-/-- right-hand side of the hierarchy -/
-private noncomputable def uniOp {n : ℕ} (t : ℝ) (x : Fin n → ℝ) (a : (Fin n → ℝ) → ℝ)
-    (S : ℝ → (Fin n → ℝ) → ℝ) (φ : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ) : ℝ :=
-  PP t a x + (∫ s in (0 : ℝ)..t, PP (t - s) (S s) x) +
-    ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, ∫ s in (0 : ℝ)..t, PP (t - s)
-      (fun w => heatKernel (t - s) (x j - w i) * φ i j s w) x
-/-- bounded measurable -/
-private def uniBM {n : ℕ} (φ : ℝ → (Fin n → ℝ) → ℝ) : Prop :=
-  Measurable (fun p : ℝ × (Fin n → ℝ) => φ p.1 p.2) ∧ ∃ C, ∀ s w, |φ s w| ≤ C
-private lemma uniBM.lin {n : ℕ} {φ ψ : ℝ → (Fin n → ℝ) → ℝ} (h : uniBM φ) (h' : uniBM ψ) (α β : ℝ) :
-    uniBM (fun s w => α * φ s w + β * ψ s w) := by
-  obtain ⟨m, C, hC⟩ := h
-  obtain ⟨m', C', hC'⟩ := h'
-  refine ⟨(m.const_mul α).add (m'.const_mul β), |α| * C + |β| * C', fun s w => ?_⟩
-  refine (abs_add_le _ _).trans ?_
-  rw [abs_mul, abs_mul]
-  exact add_le_add (mul_le_mul_of_nonneg_left (hC s w) (abs_nonneg _))
-    (mul_le_mul_of_nonneg_left (hC' s w) (abs_nonneg _))
-private lemma uni_ic {t : ℝ} (ht : 0 ≤ t) {f g : ℝ → ℝ} (h : ∀ s, 0 < s → s < t → f s = g s) :
-    ∫ s in (0 : ℝ)..t, f s = ∫ s in (0 : ℝ)..t, g s := by
-  apply intervalIntegral.integral_congr_ae
-  have h1 : ∀ᵐ s : ℝ, s ≠ t := by
-    rw [ae_iff]
-    simp
-  filter_upwards [h1] with s hs hs'
-  rw [uIoc_of_le ht] at hs'
-  exact h s hs'.1 (lt_of_le_of_ne hs'.2 hs)
-private lemma uniPP_lin {n : ℕ} {r : ℝ} (hr : 0 < r) {ψ φ : (Fin n → ℝ) → ℝ} (hψ : Measurable ψ)
-    (hφ : Measurable φ) {C C' : ℝ} (hC : ∀ w, |ψ w| ≤ C) (hC' : ∀ w, |φ w| ≤ C') (α β : ℝ)
-    (x : Fin n → ℝ) : PP r (fun w => α * ψ w + β * φ w) x = α * PP r ψ x + β * PP r φ x := by
-  unfold PP
-  rw [← integral_const_mul, ← integral_const_mul, ← integral_add
-    ((PP_integrable hr hψ hC x).const_mul α) ((PP_integrable hr hφ hC' x).const_mul β)]
-  congr 1
-  ext w
-  ring
-private lemma uni_hk_abs {r : ℝ} (hr : 0 < r) (y : ℝ) {c C : ℝ} (hc : |c| ≤ C) :
-    |heatKernel r y * c| ≤ 1 / Real.sqrt r * C := by
-  rw [abs_mul, abs_of_nonneg (hk_nonneg r y)]
-  exact mul_le_mul (hk_le_one_div_sqrt hr y) hc (abs_nonneg _) (by positivity)
-private lemma uni_col_meas {n : ℕ} (r y : ℝ) (i : Fin n) {φ : (Fin n → ℝ) → ℝ} (hφ : Measurable φ) :
-    Measurable (fun w : Fin n → ℝ => heatKernel r (y - w i) * φ w) :=
-  ((hk_cont r).measurable.comp (measurable_const.sub (measurable_pi_apply i))).mul hφ
-private lemma uniOp_lin {n : ℕ} {t : ℝ} (ht : 0 < t) (x : Fin n → ℝ) {a a' : (Fin n → ℝ) → ℝ}
-    {S S' : ℝ → (Fin n → ℝ) → ℝ} {φ φ' : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ}
-    (ha : uniBM (fun _ => a)) (ha' : uniBM (fun _ => a')) (hS : uniBM S) (hS' : uniBM S')
-    (hφ : ∀ i j, uniBM (φ i j)) (hφ' : ∀ i j, uniBM (φ' i j)) (α β : ℝ) :
-    uniOp t x (fun w => α * a w + β * a' w) (fun s w => α * S s w + β * S' s w)
-      (fun i j s w => α * φ i j s w + β * φ' i j s w) =
-    α * uniOp t x a S φ + β * uniOp t x a' S' φ' := by
-  have sec : ∀ {φ : ℝ → (Fin n → ℝ) → ℝ}, uniBM φ → ∀ s, Measurable (φ s) := fun h s =>
-    h.1.comp (measurable_const.prodMk measurable_id)
-  have e1 : PP t (fun w => α * a w + β * a' w) x = α * PP t a x + β * PP t a' x := by
-    obtain ⟨C, hC⟩ := ha.2
-    obtain ⟨C', hC'⟩ := ha'.2
-    exact uniPP_lin ht (sec ha 0) (sec ha' 0) (hC 0) (hC' 0) α β x
-  have e2 : (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => α * S s w + β * S' s w) x) =
-      α * (∫ s in (0 : ℝ)..t, PP (t - s) (S s) x) + β * ∫ s in (0 : ℝ)..t, PP (t - s) (S' s) x := by
-    obtain ⟨C, hC⟩ := hS.2
-    obtain ⟨C', hC'⟩ := hS'.2
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add ((PP_src_intble hS.1 hC t ht.le x).const_mul α)
-        ((PP_src_intble hS'.1 hC' t ht.le x).const_mul β)]
-    exact uni_ic ht.le fun s _ h2 => uniPP_lin (sub_pos.2 h2) (sec hS s) (sec hS' s) (hC s) (hC' s)
-      α β x
-  have e3 : ∀ i j, (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => heatKernel (t - s) (x j - w i) *
-      (α * φ i j s w + β * φ' i j s w)) x) =
-      α * (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => heatKernel (t - s) (x j - w i) * φ i j s w) x) +
-      β * ∫ s in (0 : ℝ)..t, PP (t - s) (fun w =>
-        heatKernel (t - s) (x j - w i) * φ' i j s w) x := by
-    intro i j
-    obtain ⟨C, hC⟩ := (hφ i j).2
-    obtain ⟨C', hC'⟩ := (hφ' i j).2
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add ((PP_col_intble (hφ i j).1 hC t ht.le x i j).const_mul α)
-        ((PP_col_intble (hφ' i j).1 hC' t ht.le x i j).const_mul β)]
-    refine uni_ic ht.le fun s _ h2 => ?_
-    rw [← uniPP_lin (sub_pos.2 h2) (uni_col_meas _ _ i (sec (hφ i j) s))
-      (uni_col_meas _ _ i (sec (hφ' i j) s)) (fun w => uni_hk_abs (sub_pos.2 h2) _ (hC s w))
-      (fun w => uni_hk_abs (sub_pos.2 h2) _ (hC' s w)) α β x]
-    congr 1
-    ext w
-    ring
-  unfold uniOp
-  rw [e1, e2]
-  simp_rw [e3, Finset.sum_add_distrib, ← Finset.mul_sum]
-  ring
-private lemma uniOp_congr {n : ℕ} {t : ℝ} (ht : 0 < t) (x : Fin n → ℝ) {a a' : (Fin n → ℝ) → ℝ}
-    {S S' : ℝ → (Fin n → ℝ) → ℝ} {φ φ' : Fin n → Fin n → ℝ → (Fin n → ℝ) → ℝ}
-    (ha : ∀ w, a w = a' w) (hS : ∀ s w, 0 < s → s < t → S s w = S' s w)
-    (hφ : ∀ i j s w, 0 < s → s < t → φ i j s w = φ' i j s w) :
-    uniOp t x a S φ = uniOp t x a' S' φ' := by
-  unfold uniOp
-  rw [funext ha]
-  congr 1
-  · congr 1
-    refine uni_ic ht.le fun s h1 h2 => ?_
-    rw [funext fun w => hS s w h1 h2]
-  · refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    refine uni_ic ht.le fun s h1 h2 => ?_
-    congr 1
-    ext w
-    rw [hφ i j s w h1 h2]
-/-! time integration -/
-private lemma uni_sqrt_int {τ : ℝ} (hτ : 0 ≤ τ) :
-    IntervalIntegrable (fun s : ℝ => 1 / Real.sqrt s) volume 0 τ := by
-  have h := @intervalIntegral.intervalIntegrable_rpow' 0 τ (-(1 / 2)) (by norm_num)
-  refine h.congr_ae ?_
-  refine ae_restrict_of_forall_mem measurableSet_uIoc fun s hs => ?_
-  rw [uIoc_of_le hτ] at hs
-  simp only [Real.rpow_neg hs.1.le, Real.sqrt_eq_rpow, one_div]
-private lemma uni_sqrt_val {τ : ℝ} (hτ : 0 ≤ τ) :
-    ∫ s in (0 : ℝ)..τ, 1 / Real.sqrt s = 2 * Real.sqrt τ := by
-  have h := @integral_rpow 0 τ (-(1 / 2)) (Or.inl (by norm_num))
-  have e : ∫ s in (0 : ℝ)..τ, 1 / Real.sqrt s = ∫ s in (0 : ℝ)..τ, s ^ (-(1 / 2) : ℝ) := by
-    refine uni_ic hτ fun s h0 _ => ?_
-    rw [Real.rpow_neg h0.le, Real.sqrt_eq_rpow, one_div]
-  rw [e, h, Real.sqrt_eq_rpow]
-  norm_num
-  ring
-private noncomputable def uniq {n : ℕ} (x : Fin n → ℝ) (i j : Fin n) (φ : ℝ → (Fin n → ℝ) → ℝ)
-    (σ ρ : ℝ) : ℝ := PP σ (fun w => heatKernel σ (x j - w i) * φ ρ w) x
-private lemma uni_ker_meas {n : ℕ} (x : Fin n → ℝ) : Measurable (fun p : ℝ × (Fin n → ℝ) =>
-    ∏ i, heatKernel p.1 (x i - p.2 i)) := by
-  refine Finset.measurable_prod _ fun i _ => ?_
-  exact hk_meas.comp (measurable_fst.prodMk
-    (measurable_const.sub ((measurable_pi_apply i).comp measurable_snd)))
-private lemma uniq_meas {n : ℕ} (x : Fin n → ℝ) (i j : Fin n) {φ : ℝ → (Fin n → ℝ) → ℝ}
-    (hφ : uniBM φ) : Measurable (fun p : ℝ × ℝ => uniq x i j φ p.1 p.2) := by
-  have h : Measurable (fun q : (ℝ × ℝ) × (Fin n → ℝ) => (∏ i, heatKernel q.1.1 (x i - q.2 i)) *
-      (heatKernel q.1.1 (x j - q.2 i) * φ q.1.2 q.2)) := by
-    refine ((uni_ker_meas x).comp (measurable_fst.fst.prodMk measurable_snd)).mul
-      (Measurable.mul ?_ ?_)
-    · exact hk_meas.comp (measurable_fst.fst.prodMk (measurable_const.sub
-        ((measurable_pi_apply i).comp measurable_snd)))
-    · exact hφ.1.comp (measurable_fst.snd.prodMk measurable_snd)
-  exact (h.stronglyMeasurable.integral_prod_right').measurable
-private noncomputable def uniF (q : ℝ → ℝ → ℝ) (τ σ ρ : ℝ) : ℝ :=
-  if 0 < σ ∧ 0 < ρ ∧ σ + ρ < τ then q σ ρ else 0
-private lemma uniF_int {q : ℝ → ℝ → ℝ} {τ C : ℝ} (hτ : 0 ≤ τ)
-    (hq : Measurable (fun p : ℝ × ℝ => q p.1 p.2))
-    (hC : ∀ σ ρ, 0 < σ → |q σ ρ| ≤ 1 / Real.sqrt σ * C) :
-    Integrable (Function.uncurry (uniF q τ)) (volume.prod volume) := by
-  have g1 : Integrable (indicator (Ioc 0 τ) (fun s : ℝ => 1 / Real.sqrt s * C)) := by
-    rw [integrable_indicator_iff measurableSet_Ioc,
-      ← intervalIntegrable_iff_integrableOn_Ioc_of_le hτ]
-    exact (uni_sqrt_int hτ).mul_const C
-  have g2 : Integrable (indicator (Ioc 0 τ) (fun _ : ℝ => (1 : ℝ))) := by
-    rw [integrable_indicator_iff measurableSet_Ioc]
-    exact integrableOn_const (by simp) (by simp)
-  have ms : MeasurableSet {p : ℝ × ℝ | 0 < p.1 ∧ 0 < p.2 ∧ p.1 + p.2 < τ} := by
-    simp only [Set.ofPred_and]
-    exact (measurableSet_lt measurable_const measurable_fst).inter
-      ((measurableSet_lt measurable_const measurable_snd).inter
-        (measurableSet_lt (f := fun p : ℝ × ℝ => p.1 + p.2) (measurable_fst.add measurable_snd)
-          measurable_const))
-  refine (g1.mul_prod g2).mono' (Measurable.ite ms hq measurable_const).aestronglyMeasurable
-    (ae_of_all _ fun p => ?_)
-  simp only [Function.uncurry, uniF]
-  split_ifs with h
-  · rw [indicator_of_mem (show p.1 ∈ Ioc 0 τ from ⟨h.1, by linarith⟩),
-      indicator_of_mem (show p.2 ∈ Ioc 0 τ from ⟨h.2.1, by linarith⟩), mul_one]
-    exact hC _ _ h.1
-  · rw [norm_zero]
-    have : 0 ≤ C := by
-      have := (abs_nonneg _).trans (hC 1 0 one_pos)
-      simpa using this
-    refine mul_nonneg (indicator_nonneg (fun s _ => by positivity) _)
-      (indicator_nonneg (fun s _ => zero_le_one) _)
-private lemma uni_inner {q : ℝ → ℝ → ℝ} {τ t : ℝ} (h : t < τ) (h0 : 0 ≤ t) :
-    ∫ s, uniF q τ (t - s) s = ∫ s in (0 : ℝ)..t, q (t - s) s := by
-  rw [intervalIntegral.integral_of_le h0, integral_Ioc_eq_integral_Ioo,
-    ← integral_indicator measurableSet_Ioo]
-  congr 1
-  ext s
-  unfold uniF
-  by_cases hs : s ∈ Ioo 0 t
-  · rw [indicator_of_mem hs, ite_eq_left ⟨sub_pos.2 hs.2, hs.1, by linarith⟩]
-  · rw [indicator_of_notMem hs, ite_eq_right fun h' => hs ⟨h'.2.1, by linarith [h'.1]⟩]
-private lemma uni_inner' {q : ℝ → ℝ → ℝ} {τ σ : ℝ} (h : 0 < σ) (h0 : σ ≤ τ) :
-    ∫ s, uniF q τ σ s = ∫ s in (0 : ℝ)..(τ - σ), q σ s := by
-  rw [intervalIntegral.integral_of_le (by linarith), integral_Ioc_eq_integral_Ioo,
-    ← integral_indicator measurableSet_Ioo]
-  congr 1
-  ext s
-  unfold uniF
-  by_cases hs : s ∈ Ioo 0 (τ - σ)
-  · rw [indicator_of_mem hs, ite_eq_left ⟨h, hs.1, by linarith [hs.2]⟩]
-  · rw [indicator_of_notMem hs, ite_eq_right fun h' => hs ⟨h'.2.1, by linarith [h'.2.2]⟩]
-private lemma uni_outer {g : ℝ → ℝ} {τ : ℝ} (hτ : 0 ≤ τ) (h : ∀ t, t ∉ Ioo 0 τ → g t = 0) :
-    ∫ t, g t = ∫ t in (0 : ℝ)..τ, g t := by
-  rw [intervalIntegral.integral_of_le hτ, integral_Ioc_eq_integral_Ioo,
-    setIntegral_eq_integral_of_forall_compl_eq_zero h]
-private lemma uni_fub {q : ℝ → ℝ → ℝ} {τ C : ℝ} (hτ : 0 ≤ τ)
-    (hq : Measurable (fun p : ℝ × ℝ => q p.1 p.2))
-    (hC : ∀ σ ρ, 0 < σ → |q σ ρ| ≤ 1 / Real.sqrt σ * C) :
-    IntervalIntegrable (fun t => ∫ s in (0 : ℝ)..t, q (t - s) s) volume 0 τ ∧
-    ∫ t in (0 : ℝ)..τ, ∫ s in (0 : ℝ)..t, q (t - s) s =
-      ∫ s in (0 : ℝ)..τ, ∫ ρ in (0 : ℝ)..s, q (τ - s) ρ := by
-  have hF := uniF_int hτ hq hC
-  have hG : Integrable (Function.uncurry fun t s => uniF q τ (t - s) s) (volume.prod volume) :=
-    (measurePreserving_sub_prod (volume : Measure ℝ)
-      (volume : Measure ℝ)).integrable_comp_of_integrable hF
-  constructor
-  · rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hτ]
-    refine (hG.integral_prod_left.integrableOn (s := Ioo 0 τ)).congr_fun (fun t ht => ?_)
-      measurableSet_Ioo
-    exact uni_inner ht.2 ht.1.le
-  · have l : ∫ t in (0 : ℝ)..τ, ∫ s in (0 : ℝ)..t, q (t - s) s = ∫ t, ∫ s, uniF q τ (t - s) s := by
-      rw [uni_outer hτ]
-      · exact uni_ic hτ fun t h1 h2 => (uni_inner h2 h1.le).symm
-      · intro t ht
-        rw [integral_eq_zero_of_ae]
-        refine ae_of_all _ fun s => ?_
-        exact ite_eq_right fun h => ht ⟨by linarith [h.1, h.2.1], by linarith [h.2.2]⟩
-    have r : ∫ s in (0 : ℝ)..τ, ∫ ρ in (0 : ℝ)..s, q (τ - s) ρ = ∫ σ, ∫ ρ, uniF q τ σ ρ := by
-      rw [uni_outer hτ]
-      · have := intervalIntegral.integral_comp_sub_left (a := 0) (b := τ)
-          (fun σ => ∫ ρ in (0 : ℝ)..(τ - σ), q σ ρ) τ
-        simp only [sub_sub_cancel, sub_zero, sub_self] at this
-        rw [this]
-        exact uni_ic hτ fun t h1 h2 => (uni_inner' h1 h2.le).symm
-      · intro t ht
-        rw [integral_eq_zero_of_ae]
-        refine ae_of_all _ fun s => ?_
-        exact ite_eq_right fun h => ht ⟨h.1, by linarith [h.2.1, h.2.2]⟩
-    rw [l, r, integral_integral_swap hG, integral_integral_swap hF]
-    congr 1
-    ext s
-    exact integral_sub_right_eq_self (fun t => uniF q τ t s) s
-private lemma uni_key {n : ℕ} {τ : ℝ} (hτ : 0 ≤ τ) (x : Fin n → ℝ) (i j : Fin n)
-    {φ : ℝ → (Fin n → ℝ) → ℝ} (hφ : uniBM φ) :
-    IntervalIntegrable (fun t => ∫ s in (0 : ℝ)..t,
-      PP (t - s) (fun w => heatKernel (t - s) (x j - w i) * φ s w) x) volume 0 τ ∧
-    ∫ t in (0 : ℝ)..τ, ∫ s in (0 : ℝ)..t,
-      PP (t - s) (fun w => heatKernel (t - s) (x j - w i) * φ s w) x =
-      ∫ s in (0 : ℝ)..τ, PP (τ - s) (fun w => heatKernel (τ - s) (x j - w i) *
-        ∫ ρ in (0 : ℝ)..s, φ ρ w) x := by
-  obtain ⟨hm, C, hC⟩ := hφ
-  have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC 0 0)
-  have hb : ∀ σ ρ, 0 < σ → |uniq x i j φ σ ρ| ≤ 1 / Real.sqrt σ * C := fun σ ρ h =>
-    PP_abs_le h.le (by positivity) (fun w => uni_hk_abs h _ (hC ρ w)) x
-  obtain ⟨h1, h2⟩ := uni_fub hτ (uniq_meas x i j ⟨hm, C, hC⟩) hb
-  refine ⟨h1, h2.trans (uni_ic hτ fun s h0 hs => ?_)⟩
-  have hr : 0 < τ - s := sub_pos.2 hs
-  have ik : Integrable (fun w : Fin n → ℝ => (∏ i, heatKernel (τ - s) (x i - w i)) *
-      (heatKernel (τ - s) (x j - w i) * 1)) :=
-    PP_integrable hr (uni_col_meas _ _ i measurable_const)
-      (fun w => uni_hk_abs hr _ (by simp : |(1 : ℝ)| ≤ 1)) x
-  have ii : Integrable (Function.uncurry fun (ρ : ℝ) (w : Fin n → ℝ) =>
-      (∏ i, heatKernel (τ - s) (x i - w i)) * (heatKernel (τ - s) (x j - w i) * φ ρ w))
-      ((volume.restrict (Set.uIoc 0 s)).prod volume) := by
-    have : IsFiniteMeasure (volume.restrict (Set.uIoc 0 s)) := by
-      rw [uIoc_of_le h0.le]
-      infer_instance
-    have i1 : Integrable (fun _ : ℝ => (1 : ℝ)) (volume.restrict (Set.uIoc 0 s)) :=
-      integrable_const _
-    have := (i1.mul_prod ik).bdd_mul
-      hm.aestronglyMeasurable (ae_of_all _ fun p => hC p.1 p.2)
-    refine this.congr (ae_of_all _ fun p => ?_)
-    simp only [Function.uncurry]
-    ring
-  unfold uniq PP
-  rw [intervalIntegral_integral_swap ii]
-  congr 1
-  ext w
-  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-/-! the integrated number of particles -/
-private noncomputable def uniV (U : ℝ → Multiset ℝ → ℝ) (r : ℝ) (L : Multiset ℝ) : ℝ :=
-  ∫ ρ in (0 : ℝ)..(max 0 (min r 1)), U ρ L
-private lemma uniV_eq (U : ℝ → Multiset ℝ → ℝ) {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) (L : Multiset ℝ) :
-    uniV U r L = ∫ ρ in (0 : ℝ)..r, U ρ L := by
-  unfold uniV
-  rw [min_eq_left h1, max_eq_right h0]
-section
-variable {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU)
-include hU
-private lemma uniU_ii (L : Multiset ℝ) (a b : ℝ) :
-    IntervalIntegrable (fun ρ => U ρ L) volume a b := by
-  obtain ⟨x, hx⟩ := exists_cf L
-  have hm : Measurable (fun ρ => U ρ L) := by
-    have := (hU.meas L.card).comp (measurable_id.prodMk (measurable_const (a := x)))
-    simpa only [Function.comp_def, hx, id] using this
-  refine (intervalIntegrable_const (c := (L.card : ℝ))).mono_fun hm.aestronglyMeasurable
-    (ae_of_all _ fun ρ => ?_)
-  change ‖U ρ L‖ ≤ ‖(L.card : ℝ)‖
-  rw [Real.norm_of_nonneg (hU.nonneg _ _), Real.norm_of_nonneg (Nat.cast_nonneg _)]
-  exact hU.le_card _ _
-private lemma uniV_nonneg (r : ℝ) (L : Multiset ℝ) :
-    0 ≤ uniV U r L :=
-  intervalIntegral.integral_nonneg (le_max_left _ _) fun _ _ => hU.nonneg _ _
-private lemma uniV_le (r : ℝ) (L : Multiset ℝ) :
-    uniV U r L ≤ L.card := by
-  have h1 : max 0 (min r 1) ≤ 1 := max_le zero_le_one (min_le_right _ _)
-  have h0 : (0 : ℝ) ≤ max 0 (min r 1) := le_max_left _ _
-  have h := intervalIntegral.integral_mono_on h0 (uniU_ii hU L 0 (max 0 (min r 1)))
-    (intervalIntegrable_const (c := (L.card : ℝ))) fun ρ _ => hU.le_card ρ L
-  rw [intervalIntegral.integral_const, smul_eq_mul, sub_zero] at h
-  exact h.trans (mul_le_of_le_one_left (Nat.cast_nonneg _) h1)
-private lemma uniV_mono (r : ℝ) (L L' : Multiset ℝ) :
-    uniV U r L ≤ uniV U r (L + L') :=
-  intervalIntegral.integral_mono_on (le_max_left _ _) (uniU_ii hU _ _ _) (uniU_ii hU _ _ _)
-    fun ρ _ => hU.mono ρ L L'
-private lemma uniV_rep {r T : ℝ} (h0 : 0 ≤ r)
-    (hr : r ≤ T) (hT : T ≤ 1) (k : ℕ) (x : ℝ) (L : Multiset ℝ) :
-    uniV U r (Multiset.replicate k x + L) ≤ uniV U r L + 2 * CU * Real.sqrt T := by
-  have h1 := hr.trans hT
-  rw [uniV_eq U h0 h1, uniV_eq U h0 h1]
-  have e1 : ∫ ρ in (0 : ℝ)..r, U ρ (Multiset.replicate k x + L) ≤
-      ∫ ρ in (0 : ℝ)..r, (CU * (1 / Real.sqrt ρ) + U ρ L) := by
-    refine intervalIntegral.integral_mono_on_of_le_Ioo h0 (uniU_ii hU _ _ _)
-      (((uni_sqrt_int h0).const_mul CU).add (uniU_ii hU _ _ _)) fun ρ hρ => ?_
-    refine (hU.sub ρ _ _).trans (add_le_add ?_ le_rfl)
-    rw [mul_one_div]
-    exact hU.rep ρ hρ.1 (hρ.2.le.trans h1) k x
-  rw [intervalIntegral.integral_add ((uni_sqrt_int h0).const_mul CU) (uniU_ii hU _ _ _),
-    intervalIntegral.integral_const_mul, uni_sqrt_val h0] at e1
-  have := mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hr) hU.C_nonneg
-  linarith
-private lemma uniV_meas (n : ℕ) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => uniV U p.1 (cf p.2)) := by
-  have hm : Measurable (fun q : (ℝ × (Fin n → ℝ)) × ℝ =>
-      if 0 < q.2 ∧ q.2 ≤ max 0 (min q.1.1 1) then U q.2 (cf q.1.2) else 0) := by
-    refine Measurable.ite ?_ ((hU.meas n).comp (measurable_snd.prodMk measurable_fst.snd))
-      measurable_const
-    simp only [Set.ofPred_and]
-    exact (measurableSet_lt measurable_const measurable_snd).inter
-      (measurableSet_le measurable_snd
-        (measurable_const.max (measurable_fst.fst.min measurable_const)))
-  have e : (fun p : ℝ × (Fin n → ℝ) => uniV U p.1 (cf p.2)) = fun p => ∫ ρ,
-      if 0 < ρ ∧ ρ ≤ max 0 (min p.1 1) then U ρ (cf p.2) else 0 := by
-    ext p
-    unfold uniV
-    rw [intervalIntegral.integral_of_le (le_max_left _ _), ← integral_indicator measurableSet_Ioc]
-    simp only [indicator_apply, mem_Ioc]
-  rw [e]
-  exact hm.stronglyMeasurable.integral_prod_right'.measurable
-end
-private lemma uni_ce_meas {a : ℝ → Multiset ℝ → ℝ}
-    (h : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) {n : ℕ} (j : Fin n)
-    (k : ℕ) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (Multiset.replicate k (p.2 j) + ce p.2 j)) := by
-  obtain ⟨m, φ, -, hφ⟩ := rep_ce_eq j k
-  simp only [hφ]
-  exact (h m).comp (measurable_fst.prodMk (Measurable.of_eval fun i =>
-    (measurable_pi_apply (φ i)).comp measurable_snd))
-private lemma uni_up_meas {a : ℝ → Multiset ℝ → ℝ}
-    (h : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) {n : ℕ} (i j : Fin n) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf (Function.update p.2 j (p.2 i)))) := by
-  refine (h n).comp (measurable_fst.prodMk
-    (Measurable.of_eval (f := fun p : ℝ × (Fin n → ℝ) => Function.update p.2 j (p.2 i))
-      fun l => ?_))
-  rcases eq_or_ne l j with rfl | hl
-  · simp only [Function.update_self]
-    exact (measurable_pi_apply i).comp measurable_snd
-  · simp only [Function.update_of_ne hl]
-    exact (measurable_pi_apply l).comp measurable_snd
-/-- collision term of a function on configurations -/
-private def uniC (a : ℝ → Multiset ℝ → ℝ) {n : ℕ} (i j : Fin n) (s : ℝ) (w : Fin n → ℝ) : ℝ :=
-  a s (ce w j) - a s (cf (Function.update w j (w i)))
-private lemma uniC_BM {a : ℝ → Multiset ℝ → ℝ}
-    (h : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) {b : ℕ → ℝ}
-    (hb : ∀ s L, |a s L| ≤ b L.card) {n : ℕ} (i j : Fin n) : uniBM (uniC a i j) := by
-  refine ⟨?_, b (n - 1) + b n, fun s w => ?_⟩
-  · have := (uni_ce_meas h j 0).sub (uni_up_meas h i j)
-    simp only [Multiset.replicate_zero, zero_add] at this
-    exact this
-  · refine (abs_sub _ _).trans (add_le_add ?_ ?_)
-    · simpa only [ce_card] using hb s (ce w j)
-    · simpa only [cf_card] using hb s (cf (Function.update w j (w i)))
-section
-variable {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU)
-include hU
-private lemma uniU_eq {n : ℕ} (x : Fin n → ℝ)
-    {r : ℝ} (h0 : 0 < r) (h1 : r ≤ 1) : U r (cf x) = (n : ℝ) + ∑ i : Fin n, ∑ j ∈ Finset.Ioi i,
-      ∫ s in (0 : ℝ)..r,
-        PP (r - s) (fun w => heatKernel (r - s) (x j - w i) * uniC U i j s w) x := by
-  have z : ∫ s in (0 : ℝ)..r, PP (r - s) (fun _ : Fin n → ℝ => (0 : ℝ)) x = 0 := by
-    rw [uni_ic (g := fun _ => 0) h0.le fun s _ h => PP_const (sub_pos.2 h) 0 x]
-    simp
-  have h := hU.hier n x r h0 h1
-  simp only [hU.zero, cf_card] at h
-  rw [PP_const h0, z, add_zero] at h
-  exact h
-end
-private lemma uni_sumint {n : ℕ} {t : ℝ} (c : ℝ) (g : Fin n → Fin n → ℝ → ℝ)
-    (hg : ∀ i j, IntervalIntegrable (g i j) volume 0 t) :
-    ∫ r in (0 : ℝ)..t, (c + ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, g i j r) =
-      (∫ _ in (0 : ℝ)..t, c) + ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, ∫ r in (0 : ℝ)..t, g i j r := by
-  have h1 : ∀ i : Fin n, IntervalIntegrable (fun r => ∑ j ∈ Finset.Ioi i, g i j r) volume 0 t :=
-    fun i => by
-      have := IntervalIntegrable.sum (Finset.Ioi i) fun j _ => hg i j
-      simpa only [Finset.sum_fn] using this
-  have h2 : IntervalIntegrable (fun r => ∑ i : Fin n, ∑ j ∈ Finset.Ioi i, g i j r) volume 0 t := by
-    have := IntervalIntegrable.sum (Finset.univ : Finset (Fin n)) fun i _ => h1 i
-    simpa only [Finset.sum_fn] using this
-  rw [intervalIntegral.integral_add intervalIntegrable_const h2,
-    intervalIntegral.integral_finsetSum fun i _ => h1 i]
-  congr 1
-  exact Finset.sum_congr rfl fun i _ => intervalIntegral.integral_finsetSum fun j _ => hg i j
 private lemma uniV_hier {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) {n : ℕ} (x : Fin n → ℝ)
     {t : ℝ} (h0 : 0 < t) (h1 : t ≤ 1) :
-    uniV U t (cf x) = uniOp t x (fun _ => 0) (fun _ _ => (n : ℝ)) (uniC (uniV U)) := by
-  have hBM : ∀ i j : Fin n, uniBM (uniC U i j) := fun i j =>
-    uniC_BM hU.meas (b := fun n => n) (fun s L => by
-      rw [abs_of_nonneg (hU.nonneg _ _)]
-      exact hU.le_card _ _) i j
-  have k1 := fun i j => (uni_key h0.le x i j (hBM i j)).1
-  have k2 := fun i j => (uni_key h0.le x i j (hBM i j)).2
-  have e1 : uniV U t (cf x) = (∫ _ in (0 : ℝ)..t, (n : ℝ)) + ∑ i : Fin n, ∑ j ∈ Finset.Ioi i,
-      ∫ r in (0 : ℝ)..t, ∫ s in (0 : ℝ)..r,
-        PP (r - s) (fun w => heatKernel (r - s) (x j - w i) * uniC U i j s w) x := by
-    rw [uniV_eq U h0.le h1]
-    exact (uni_ic h0.le fun r a b => uniU_eq hU x a (b.le.trans h1)).trans (uni_sumint _ _ k1)
-  rw [e1]
-  unfold uniOp
-  refine congrArg₂ (· + ·) ?_ ?_
-  · rw [PP_const h0, zero_add]
-    exact (uni_ic h0.le fun s _ h => PP_const (sub_pos.2 h) _ x).symm
-  · refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
-    rw [k2 i j]
-    refine uni_ic h0.le fun s hs0 hs1 => ?_
-    refine congrArg (fun ψ => PP (t - s) ψ x) (funext fun w => ?_)
-    refine congrArg (fun c => heatKernel (t - s) (x j - w i) * c) ?_
-    unfold uniC
-    rw [uniV_eq U hs0.le (hs1.le.trans h1), uniV_eq U hs0.le (hs1.le.trans h1),
-      ← intervalIntegral.integral_sub (uniU_ii hU _ _ _) (uniU_ii hU _ _ _)]
+    uniV U t (cf x) = uniOp t x (fun _ => 0) (fun _ _ => (n : ℝ)) (uniC (uniV U)) :=
+  (gap_J_hier hU n x t h0 h1).trans (uniOp_congr h0 x
+    (fun w => by simp [uniV_eq U le_rfl zero_le_one]) (fun _ _ _ _ => rfl) fun _ _ _ _ _ _ => rfl)
 section
 variable {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} (hU : IsU U CU) {β R T : ℝ} (hβ : 0 ≤ β)
     (hR : 1 ≤ R) (hT1 : T ≤ 1) (hT : 2 * CU * Real.sqrt T * β ≤ 1 / 2) {d : ℝ → Multiset ℝ → ℝ}
     (hdm : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => d p.1 (cf p.2)))
-    (hdb : ∀ s L, |d s L| ≤ 2) {S : ∀ n : ℕ, ℝ → (Fin n → ℝ) → ℝ} (hSm : ∀ n, uniBM (S n))
+    (hdb : ∀ s L, |d s L| ≤ 2) {S : ∀ n : ℕ, ℝ → (Fin n → ℝ) → ℝ} (hSm : ∀ n, gap_Nice (S n))
     (hd : ∀ (n : ℕ) (x : Fin n → ℝ) (t : ℝ), 0 < t → t ≤ T →
       d t (cf x) = uniOp t x (fun _ => 0) (S n) (uniC d))
     (hS : ∀ (n : ℕ) (r : ℝ) (w : Fin n → ℝ) (A : ℝ), 0 < r → r ≤ T →
@@ -8893,9 +8506,8 @@ private lemma uni_cmp_step (K : ℕ)
   have pos : ∀ θ : ℝ, |θ| = ((K + 1 : ℕ) : ℝ) →
       0 ≤ 4 * β * R ^ n * uniV U r (cf x) + θ * d r (cf x) := by
     intro θ hθ
-    obtain ⟨hSm1, CS, hCS⟩ := hSm n
+    obtain ⟨hSm1, CS, hCS0, hCS⟩ := hSm n
     have hα : 0 ≤ 4 * β * R ^ n := by positivity
-    have hCS0 : 0 ≤ CS := (abs_nonneg _).trans (hCS 0 0)
     have hVb : ∀ s (L : Multiset ℝ), |uniV U s L| ≤ (fun n : ℕ => (n : ℝ)) L.card := fun s L => by
       rw [abs_of_nonneg (uniV_nonneg hU _ _)]
       exact uniV_le hU _ _
@@ -8919,10 +8531,7 @@ private lemma uni_cmp_step (K : ℕ)
       (fun i j => ?_) (fun s w => ?_) (fun w => ?_) (fun s w => ?_) (fun i j s w => ?_)
       (fun _ => le_rfl) (fun s w hs0 hs1 => ?_) (fun i j s w _ hs0 hs1 => ?_) (fun i j s w c => ?_)
       (fun t x ht0 ht1 => ?_) r x h0 hr
-    · have m1 := uni_ce_meas (uniV_meas hU) j 0
-      have m2 := uni_ce_meas hdm j 0
-      simp only [Multiset.replicate_zero, zero_add] at m1 m2
-      exact (m1.const_mul _).add (m2.const_mul _)
+    · exact ((uco_ce_meas (uniV_meas hU) j).const_mul _).add ((uco_ce_meas hdm j).const_mul _)
     · refine (hzb s _ (cf_card w).le).trans (le_add_of_nonneg_left ?_)
       positivity
     · rw [abs_zero]
@@ -8975,8 +8584,7 @@ private lemma uni_cmp_step (K : ℕ)
     · simp only [ce_update]
     · have l := uniOp_lin ht0 x (a := fun _ => 0) (a' := fun _ => 0) (S := fun _ _ => (n : ℝ))
         (S' := S n) (φ := uniC (uniV U)) (φ' := uniC d)
-        ⟨measurable_const, 0, fun _ _ => by simp⟩ ⟨measurable_const, 0, fun _ _ => by simp⟩
-        ⟨measurable_const, |(n : ℝ)|, fun _ _ => le_rfl⟩
+        gap_nice0 gap_nice0 (gap_nice_of measurable_const fun _ _ => le_rfl)
         (hSm n) (fun i j => uniC_BM (uniV_meas hU) hVb i j)
         (fun i j => uniC_BM hdm (b := fun _ => 2) hdb i j) (4 * β * R ^ n) θ
       rw [← uniV_hier hU x ht0 (ht1.trans hT1), ← hd n x t ht0 ht1] at l
@@ -9119,10 +8727,6 @@ private theorem drift_bdd {b : ℕ → ℝ} (binf : ℝ) (hsum : Summable b) :
 /-! expansion of the drift under the expectation -/
 section
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-private lemma uni_int_le {X : Ω → ℝ} {C : ℝ} (hC : ∀ ω, |X ω| ≤ C) : |∫ ω, X ω ∂P| ≤ C := by
-  have := norm_integral_le_of_norm_le_const (μ := P) (f := X) (C := C)
-    (ae_of_all _ fun ω => by simpa using hC ω)
-  simpa using this
 private lemma uni_exp {b : ℕ → ℝ} (binf : ℝ) (hsum : Summable b) {G v Q : Ω → ℝ} (hG : Measurable G)
     (hGb : ∀ ω, |G ω| ≤ 1) (hv : Measurable v) (hvm : ∀ ω, v ω ∈ Icc (0 : ℝ) 1) (hQ : Measurable Q)
     (hQb : ∀ ω, |Q ω| ≤ 1) :
@@ -9133,8 +8737,8 @@ private lemma uni_exp {b : ℕ → ℝ} (binf : ℝ) (hsum : Summable b) {G v Q 
       (𝓝 (∫ ω, G ω * ((if v ω = 1 then 1 else 0) * Q ω) ∂P)) := by
   have b1 : ∀ k ω, |G ω * (v ω ^ k * Q ω)| ≤ 1 := fun k ω => by
     rw [abs_mul, abs_mul, abs_of_nonneg (pow_nonneg (hvm ω).1 k)]
-    exact uni_ml1 (hGb ω) (by positivity [(hvm ω).1])
-      (uni_ml1 (pow_le_one₀ (hvm ω).1 (hvm ω).2) (abs_nonneg _) (hQb ω))
+    exact corb_mul_le (hGb ω) (by positivity [(hvm ω).1])
+      (corb_mul_le (pow_le_one₀ (hvm ω).1 (hvm ω).2) (abs_nonneg _) (hQb ω))
   have m1 : ∀ k, Measurable fun ω => G ω * (v ω ^ k * Q ω) := fun k =>
     hG.mul ((hv.pow_const k).mul hQ)
   have mi : Measurable fun ω => G ω * ((if v ω = 1 then 1 else 0) * Q ω) :=
@@ -9153,7 +8757,7 @@ private lemma uni_exp {b : ℕ → ℝ} (binf : ℝ) (hsum : Summable b) {G v Q 
       (F := fun k ω => b k * (G ω * (v ω ^ k * Q ω))) (fun k => (i1 k).const_mul _) (by
         refine hsum.abs.of_nonneg_of_le (fun k => integral_nonneg fun ω => norm_nonneg _)
           fun k => ?_
-        refine (le_abs_self _).trans (uni_int_le fun ω => ?_)
+        refine (le_abs_self _).trans (ito_abs fun ω => ?_)
         rw [abs_norm, Real.norm_eq_abs, abs_mul]
         exact mul_le_of_le_one_right (abs_nonneg _) (b1 k ω))
     simp only [integral_const_mul] at h
@@ -9185,81 +8789,7 @@ private lemma uni_exp {b : ℕ → ℝ} (binf : ℝ) (hsum : Summable b) {G v Q 
     · exact tendsto_const_nhds.congr fun k : ℕ => by rw [h, one_pow]
     · exact tendsto_pow_atTop_nhds_zero_of_lt_one (hvm ω).1 (lt_of_le_of_ne (hvm ω).2 h)
 end
-/-! products of the field and assembly -/
-section
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  {u : ℝ≥0 → ℝ → Ω → ℝ}
-omit mΩ in
-private lemma uni_prod_mem (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (t : ℝ≥0) (L : Multiset ℝ)
-    (ω : Ω) :
-    (L.map (fun x => u t x ω)).prod ∈ Icc (0 : ℝ) 1 := by
-  induction L using Multiset.induction with
-  | empty => simp
-  | cons a L ih =>
-    rw [Multiset.map_cons, Multiset.prod_cons]
-    exact ⟨mul_nonneg (hm t a ω).1 ih.1, (mul_le_of_le_one_left ih.1 (hm t a ω).2).trans ih.2⟩
-omit mΩ in
-private lemma uni_prod_abs (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (t : ℝ≥0) (L : Multiset ℝ)
-    (ω : Ω) :
-    |(L.map (fun x => u t x ω)).prod| ≤ 1 := by
-  rw [abs_of_nonneg (uni_prod_mem hm t L ω).1]
-  exact (uni_prod_mem hm t L ω).2
-private lemma uni_prod_cf {n : ℕ} (f : ℝ → ℝ) (w : Fin n → ℝ) :
-    ((cf w).map f).prod = ∏ i, f (w i) := by
-  unfold cf
-  rw [Multiset.map_map]
-  rfl
-private lemma uni_prod_meas (hu : ∀ t x, Measurable (u t x)) (t : ℝ≥0) (L : Multiset ℝ) :
-    Measurable fun ω => (L.map (fun x => u t x ω)).prod := by
-  obtain ⟨x, hx⟩ := exists_cf L
-  rw [← hx]
-  simp only [uni_prod_cf]
-  exact Finset.measurable_prod _ fun i _ => hu t _
-private lemma uni_mom_abs {G : Ω → ℝ} (hGb : ∀ ω, |G ω| ≤ 1) (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1)
-    (t : ℝ≥0) (L : Multiset ℝ) : |mom P G u t L| ≤ 1 :=
-  uni_int_le fun ω => by
-    rw [abs_mul]
-    exact uni_ml1 (hGb ω) (abs_nonneg _) (uni_prod_abs hm t L ω)
-omit [IsProbabilityMeasure P] in
-private lemma uni_mom_rep {G : Ω → ℝ} (t : ℝ≥0) (k : ℕ) (x : ℝ) (L : Multiset ℝ) :
-    mom P G u t (Multiset.replicate k x + L) =
-      ∫ ω, G ω * (u t x ω ^ k * (L.map (fun x => u t x ω)).prod) ∂P := by
-  unfold mom
-  simp only [Multiset.map_add, Multiset.prod_add, Multiset.map_replicate, Multiset.prod_replicate]
-/-- the drift source of the hierarchy -/
-private noncomputable def uniS (P : Measure Ω) (G : Ω → ℝ) (B : ℝ → ℝ) (u : ℝ≥0 → ℝ → Ω → ℝ)
-    (s : ℝ≥0) (n : ℕ) (r : ℝ) (w : Fin n → ℝ) : ℝ :=
-  ∑ i, ∫ ω, G ω * (B (u (s + r.toNNReal) (w i) ω) *
-    ((ce w i).map (fun x => u (s + r.toNNReal) x ω)).prod) ∂P
-private lemma uniS_BM {G : Ω → ℝ} (hG : Measurable G) (hGb : ∀ ω, |G ω| ≤ 1) {B : ℝ → ℝ}
-    (hB : Measurable B) {C : ℝ} (hBb : ∀ z ∈ Icc (0 : ℝ) 1, |B z| ≤ C)
-    (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2))
-    (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (s : ℝ≥0) (n : ℕ) : uniBM (uniS P G B u s n) := by
-  have hC : 0 ≤ C := (abs_nonneg _).trans (hBb 0 ⟨le_rfl, zero_le_one⟩)
-  refine ⟨?_, ∑ _ : Fin n, C, fun r w => ?_⟩
-  · refine Finset.measurable_sum _ fun i _ => ?_
-    obtain ⟨m, φ, -, hφ⟩ := rep_ce_eq i 0
-    simp only [Multiset.replicate_zero, zero_add] at hφ
-    simp only [hφ, uni_prod_cf]
-    have ht : Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => s + q.1.1.toNNReal :=
-      measurable_const.add measurable_fst.fst.real_toNNReal
-    have hux : ∀ i : Fin n, Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω =>
-        u (s + q.1.1.toNNReal) (q.1.2 i) q.2 := fun i =>
-      hu.comp ((ht.prodMk ((measurable_pi_apply i).comp measurable_fst.snd)).prodMk measurable_snd)
-    have : Measurable fun q : (ℝ × (Fin n → ℝ)) × Ω => G q.2 *
-        (B (u (s + q.1.1.toNNReal) (q.1.2 i) q.2) *
-        ∏ l, u (s + q.1.1.toNNReal) ((q.1.2 ∘ φ) l) q.2) :=
-      (hG.comp measurable_snd).mul ((hB.comp (hux i)).mul
-        (Finset.measurable_prod _ fun l _ => hux (φ l)))
-    exact this.stronglyMeasurable.integral_prod_right'.measurable
-  · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ =>
-      uni_int_le fun ω => ?_)
-    rw [abs_mul, abs_mul]
-    calc |G ω| * (|B (u (s + r.toNNReal) (w i) ω)| * _) ≤ 1 * (C * 1) := by
-          gcongr
-          exacts [hGb ω, hBb _ (hm _ _ _), uni_prod_abs hm _ _ _]
-      _ = C := by ring
-end
+/-! assembly -/
 section
 variable {U : ℝ → Multiset ℝ → ℝ} {CU : ℝ} {b : ℕ → ℝ} {binf R : ℝ}
     {Ω₁ Ω₂ : Type*} [m₁ : MeasurableSpace Ω₁] [m₂ : MeasurableSpace Ω₂] {f₁ f₂ : ℝ → ℝ}
@@ -9319,22 +8849,6 @@ private lemma uni_mom_op (hBm : Measurable (drift b binf)) {C : ℝ}
   have h := hier_of_sol hBm hBb h₁ s G₁ hG₁ hb₁ t n x t ht le_rfl
   simp only [Real.toNNReal_zero, add_zero] at h
   exact h
-private lemma uni_mom_BM [IsProbabilityMeasure P₁] {G₁ : Ω₁ → ℝ} (hG₁ : Measurable G₁)
-    (hb₁ : ∀ ω, |G₁ ω| ≤ 1) (hu₁ : ∀ t x, Measurable (u₁ t x))
-    (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u₁ p.1 p.2 ω)
-    (hm₁ : ∀ t x ω, u₁ t x ω ∈ Icc (0 : ℝ) 1) (s : ℝ≥0) (n : ℕ) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => mom P₁ G₁ u₁ (s + p.1.toNNReal) (cf p.2)) ∧
-    uniBM (n := n) (fun _ w => mom P₁ G₁ u₁ s (cf w)) := by
-  have h := mom_meas (P := P₁) hG₁ (field_meas hu₁ hc) n
-  have t0 : Measurable fun p : ℝ × (Fin n → ℝ) => p.1.toNNReal := measurable_fst.real_toNNReal
-  have t1 : Measurable fun p : ℝ × (Fin n → ℝ) => s + p.1.toNNReal := t0.const_add s
-  have t2 : Measurable fun p : ℝ × (Fin n → ℝ) => (s + p.1.toNNReal, p.2) :=
-    t1.prodMk measurable_snd
-  have t3 : Measurable fun p : ℝ × (Fin n → ℝ) => (s, p.2) := measurable_const.prodMk measurable_snd
-  have h2 := h.comp t2
-  have h3 := h.comp t3
-  simp only [Function.comp_def] at h2 h3
-  exact ⟨h2, h3, 1, fun _ w => uni_mom_abs hb₁ hm₁ s (cf w)⟩
 private lemma uni_diff_op [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂] (hsum : Summable b)
     (h₁ : Sol (drift b binf) f₁ P₁ F₁ u₁) (h₂ : Sol (drift b binf) f₂ P₂ F₂ u₂)
     (hu₁ : ∀ t x, Measurable (u₁ t x)) (hu₂ : ∀ t x, Measurable (u₂ t x)) (s : ℝ≥0) (G₁ : Ω₁ → ℝ)
@@ -9349,17 +8863,19 @@ private lemma uni_diff_op [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂
   have hG₂' : Measurable G₂ := hG₂.mono (F₂.le s) le_rfl
   have hBm := drift_meas binf hsum
   have hBb := drift_bdd binf hsum
-  have mm₁ := uni_mom_BM (P₁ := P₁) hG₁' hb₁ hu₁ h₁.cont h₁.mem s
-  have mm₂ := uni_mom_BM (P₁ := P₂) hG₂' hb₂ hu₂ h₂.cont h₂.mem s
-  have c₁ : ∀ i j : Fin n, uniBM (uniC (fun r L => mom P₁ G₁ u₁ (s + r.toNNReal) L) i j) :=
+  have mm₁ := uni_mom_BM (P := P₁) hG₁' hb₁ hu₁ h₁.cont h₁.mem s
+  have mm₂ := uni_mom_BM (P := P₂) hG₂' hb₂ hu₂ h₂.cont h₂.mem s
+  have c₁ : ∀ i j : Fin n, gap_Nice (uniC (fun r L => mom P₁ G₁ u₁ (s + r.toNNReal) L) i j) :=
     fun i j =>
-    uniC_BM (a := fun r L => mom P₁ G₁ u₁ (s + r.toNNReal) L) (fun n => (mm₁ n).1) (b := fun _ => 1)
+    uniC_BM (a := fun r L => mom P₁ G₁ u₁ (s + r.toNNReal) L)
+      (uni_mom_meas hG₁' hu₁ h₁.cont s) (b := fun _ => 1)
       (fun r L => uni_mom_abs hb₁ h₁.mem (s + r.toNNReal) L) i j
-  have c₂ : ∀ i j : Fin n, uniBM (uniC (fun r L => mom P₂ G₂ u₂ (s + r.toNNReal) L) i j) :=
+  have c₂ : ∀ i j : Fin n, gap_Nice (uniC (fun r L => mom P₂ G₂ u₂ (s + r.toNNReal) L) i j) :=
     fun i j =>
-    uniC_BM (a := fun r L => mom P₂ G₂ u₂ (s + r.toNNReal) L) (fun n => (mm₂ n).1) (b := fun _ => 1)
+    uniC_BM (a := fun r L => mom P₂ G₂ u₂ (s + r.toNNReal) L)
+      (uni_mom_meas hG₂' hu₂ h₂.cont s) (b := fun _ => 1)
       (fun r L => uni_mom_abs hb₂ h₂.mem (s + r.toNNReal) L) i j
-  have l := uniOp_lin ht x (mm₁ n).2 (mm₂ n).2
+  have l := uniOp_lin ht x (mm₁ n) (mm₂ n)
     (uniS_BM (P := P₁) hG₁' hb₁ hBm hBb (field_meas hu₁ h₁.cont) h₁.mem s n)
     (uniS_BM (P := P₂) hG₂' hb₂ hBm hBb (field_meas hu₂ h₂.cont) h₂.mem s n) c₁ c₂ 1 (-1)
   rw [← uni_mom_op hBm hBb h₁ s G₁ hG₁ hb₁ x ht, ← uni_mom_op hBm hBb h₂ s G₂ hG₂ hb₂ x ht] at l
@@ -9397,21 +8913,18 @@ private lemma uni_step (hU : IsU U CU) (hsum : Summable b) (hR : 1 ≤ R)
   have hu₂ : ∀ t x, Measurable (u₂ t x) := fun t x => (h₂.adapted t x).mono (F₂.le t) le_rfl
   have hBm := drift_meas binf hsum
   have hBb := drift_bdd binf hsum
-  have mm₁ := uni_mom_BM (P₁ := P₁) hG₁' hb₁ hu₁ h₁.cont h₁.mem s
-  have mm₂ := uni_mom_BM (P₁ := P₂) hG₂' hb₂ hu₂ h₂.cont h₂.mem s
   have hS₁ := uniS_BM (P := P₁) hG₁' hb₁ hBm hBb (field_meas hu₁ h₁.cont) h₁.mem s
   have hS₂ := uniS_BM (P := P₂) hG₂' hb₂ hBm hBb (field_meas hu₂ h₂.cont) h₂.mem s
   have key := uni_core hU hβ hR hT1 hT
     (d := fun r L => mom P₁ G₁ u₁ (s + r.toNNReal) L - mom P₂ G₂ u₂ (s + r.toNNReal) L)
-    (fun n => (mm₁ n).1.sub (mm₂ n).1)
+    (fun n => (uni_mom_meas hG₁' hu₁ h₁.cont s n).sub (uni_mom_meas hG₂' hu₂ h₂.cont s n))
     (fun r L => by
       have h1 := abs_le.1 (uni_mom_abs (P := P₁) hb₁ h₁.mem (s + r.toNNReal) L)
       have h2 := abs_le.1 (uni_mom_abs (P := P₂) hb₂ h₂.mem (s + r.toNNReal) L)
       exact abs_le.2 ⟨by linarith, by linarith⟩)
     (S := fun n r w =>
       uniS P₁ G₁ (drift b binf) u₁ s n r w - uniS P₂ G₂ (drift b binf) u₂ s n r w) (fun n => by
-      have := (hS₁ n).lin (hS₂ n) 1 (-1)
-      simpa only [one_mul, neg_mul, ← sub_eq_add_neg] using this)
+      simpa only [neg_one_mul, ← sub_eq_add_neg] using gap_nice_lin (hS₁ n) (hS₂ n) (-1))
     (fun n x t ht _ => uni_diff_op hsum h₁ h₂ hu₁ hu₂ s G₁ G₂ hG₁ hG₂ hb₁ hb₂ h0 x ht)
     (fun n t w A _ _ hA => uni_srcsum hsum hR hCs hCb hdis hu₁ hu₂ h₁.mem h₂.mem hG₁' hG₂' hb₁ hb₂
       s t w hA)
@@ -9738,16 +9251,12 @@ private lemma sa_odd (v : ℝ≥0) {g : ℝ → ℝ} (hg : ∀ z, g (-z) = -g z)
   simp only [hg, integral_neg] at h2
   linarith
 
-private lemma sa_bdd {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
-    {f : Ω → ℝ} (hf : Measurable f) (C : ℝ) (h : ∀ ω, |f ω| ≤ C) : Integrable f P :=
-  Integrable.of_bound hf.aestronglyMeasurable C (ae_of_all _ h)
-
 private lemma sa_mgf (v : ℝ≥0) {l : ℝ} (hl : 0 ≤ l) (a : ℝ) :
     ∫ z, Real.exp (a * clip l z - a ^ 2 * v / 2) ∂(gaussianReal 0 v) ≤ 1 := by
   have hb : ∀ (c z : ℝ), |c * clip l z| ≤ |c| * l := fun c z => by
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left (sa_clip_le hl z) (abs_nonneg _)
   have hi : ∀ c : ℝ, Integrable (fun z => Real.exp (c * clip l z)) (gaussianReal 0 v) := fun c =>
-    sa_bdd (((sa_clip_meas l).const_mul c).exp) (Real.exp (|c| * l)) fun z => by
+    ito_int (M := Real.exp (|c| * l)) (((sa_clip_meas l).const_mul c).exp) fun z => by
       rw [Real.abs_exp]; exact Real.exp_le_exp.2 ((le_abs_self _).trans (hb c z))
   have hE : ∀ c : ℝ, Integrable (fun z => Real.exp (c * z)) (gaussianReal 0 v) :=
     fun c => integrable_exp_mul_gaussianReal c
@@ -9817,7 +9326,7 @@ private lemma sa_step (v : ℝ≥0) {l : ℝ} (hl : 0 ≤ l) {U a Y : Ω → ℝ
       ((hU0 ω).trans (hUB ω))
   have hgi : Integrable g (P.map fun ω => ((U ω, a ω), Y ω)) :=
     (integrable_map_measure hg.aestronglyMeasurable (hUa.prodMk hY).aemeasurable).2
-      (sa_bdd (hg.comp (hUa.prodMk hY)) _ hbd)
+      (ito_int (hg.comp (hUa.prodMk hY)) hbd)
   have e1 : ∫ ω, U ω * Real.exp (a ω * clip l (Y ω) - a ω ^ 2 * v / 2) ∂P =
       ∫ q, g q ∂(P.map fun ω => ((U ω, a ω), Y ω)) :=
     (integral_map (hUa.prodMk hY).aemeasurable hg.aestronglyMeasurable).symm
@@ -9825,7 +9334,7 @@ private lemma sa_step (v : ℝ≥0) {l : ℝ} (hl : 0 ≤ l) {U a Y : Ω → ℝ
     (Measure.isProbabilityMeasure_map_iff hUa.aemeasurable).2 inferInstance
   have hU' : Integrable (fun x : ℝ × ℝ => x.1) (P.map fun ω => (U ω, a ω)) :=
     (integrable_map_measure measurable_fst.aestronglyMeasurable hUa.aemeasurable).2
-      (sa_bdd hU B fun ω => by simpa [abs_of_nonneg (hU0 ω)] using hUB ω)
+      (ito_int (M := B) hU fun ω => by simpa [abs_of_nonneg (hU0 ω)] using hUB ω)
   rw [hmap, hlaw] at hgi
   rw [e1, hmap, hlaw, integral_prod _ hgi]
   have e2 : ∫ ω, U ω ∂P = ∫ x : ℝ × ℝ, x.1 ∂(P.map fun ω => (U ω, a ω)) :=
@@ -9896,12 +9405,12 @@ private lemma sa_exp' (hl : 0 ≤ l) (hG : ∀ i, G i ≤ mΩ) (ha : ∀ i j, i 
     rw [abs_mul]
     exact mul_le_mul (haA i ω) (sa_clip_le hl _) (abs_nonneg _) ((abs_nonneg _).trans (haA i ω))
   have I1 : Integrable (fun ω => Real.exp (∑ i ∈ s, a i ω * clip l (Y i ω))) P := by
-    refine sa_bdd (by fun_prop) (Real.exp (∑ i ∈ s, A * l)) fun ω => ?_
+    refine ito_int (M := Real.exp (∑ i ∈ s, A * l)) (by fun_prop) fun ω => ?_
     rw [Real.abs_exp]
     exact Real.exp_le_exp.2 (Finset.sum_le_sum fun i _ => h1 i ω)
   have I2 : Integrable (fun ω => Real.exp (∑ i ∈ s,
       (a i ω * clip l (Y i ω) - a i ω ^ 2 * v / 2))) P := by
-    refine sa_bdd (by fun_prop) (Real.exp (∑ i ∈ s, A * l)) fun ω => ?_
+    refine ito_int (M := Real.exp (∑ i ∈ s, A * l)) (by fun_prop) fun ω => ?_
     rw [Real.abs_exp]
     refine Real.exp_le_exp.2 (Finset.sum_le_sum fun i _ => ?_)
     have h2 : 0 ≤ a i ω ^ 2 * v / 2 := by positivity
@@ -10195,15 +9704,13 @@ private theorem sg_close {κ z : ℝ} (hκ : 0 < κ) (hz : z ∈ Icc (0 : ℝ) 1
     rw [this, sub_self]
     positivity
 
-private lemma sb_clip {a : ℝ} (ha : 0 ≤ a) (z : ℝ) : |clip a z| ≤ a :=
-  abs_le.2 ⟨le_max_left _ _, max_le (by linarith) (min_le_left _ _)⟩
-
-private lemma sb_cell (hh : 0 < p.h) {i j : ℤ} {y : ℝ} (hi : y ∈ cell p i) (hj : y ∈ cell p j) :
-    ¬ i < j := by
-  intro h
-  have h1 : (i : ℝ) + 1 ≤ j := by exact_mod_cast h
-  have h2 := mul_le_mul_of_nonneg_right h1 hh.le
-  linarith [hi.2, hj.1]
+private lemma sd_uniq {h : ℝ} (hh : 0 < h) {y : ℝ} {i j : ℤ} (hi : y ∈ Ioc (i * h) ((i + 1) * h))
+    (hj : y ∈ Ioc (j * h) ((j + 1) * h)) : i = j := by
+  have a1 : (i : ℝ) < j + 1 := lt_of_mul_lt_mul_right (hi.1.trans_le hj.2) hh.le
+  have a2 : (j : ℝ) < i + 1 := lt_of_mul_lt_mul_right (hj.1.trans_le hi.2) hh.le
+  have b1 : i < j + 1 := by exact_mod_cast a1
+  have b2 : j < i + 1 := by exact_mod_cast a2
+  omega
 
 private theorem Tn_bound (hp : p.Ok Lp) (k : ℕ) (y : ℝ) (ω : ℕ → ℝ) :
     |Tn w p k y ω| ≤ p.lev / p.h := by
@@ -10213,34 +9720,13 @@ private theorem Tn_bound (hp : p.Ok Lp) (k : ℕ) (y : ℝ) (ω : ℕ → ℝ) :
   by_cases h : ∃ i ∈ box p, y ∈ cell p i
   · obtain ⟨i, hi, hy⟩ := h
     rw [Finset.sum_eq_single_of_mem i hi, indicator_of_mem hy, abs_div, abs_of_pos hh]
-    · exact div_le_div_of_nonneg_right (sb_clip hl _) hh.le
+    · exact div_le_div_of_nonneg_right (sa_clip_le hl _) hh.le
     · intro j _ hj
       refine indicator_of_notMem (fun hyj => ?_) _
-      rcases lt_or_gt_of_ne hj with h | h
-      · exact sb_cell hh hyj hy h
-      · exact sb_cell hh hy hyj h
+      exact hj (sd_uniq hh hyj hy)
   · push Not at h
     rw [Finset.sum_eq_zero fun i hi => indicator_of_notMem (h i hi) _, abs_zero]
     positivity
-
-/-- measurability of the heat average in all variables -/
-private lemma sb_ha_meas {Ω : Type*} [MeasurableSpace Ω] {g : ℝ → Ω → ℝ}
-    (hg : Measurable fun q : ℝ × Ω => g q.1 q.2) :
-    Measurable fun q : (ℝ × ℝ) × Ω => ha q.1.1 (fun y => g y q.2) q.1.2 := by
-  unfold ha
-  refine Measurable.ite (measurableSet_eq_fun (by fun_prop) measurable_const)
-    (hg.comp (by fun_prop : Measurable fun q : (ℝ × ℝ) × Ω => (q.1.2, q.2))) ?_
-  have h1 : Measurable fun q : ((ℝ × ℝ) × Ω) × ℝ =>
-      heatKernel q.1.1.1 (q.1.1.2 - q.2) * g q.2 q.1.2 :=
-    (hk_meas.comp (by fun_prop : Measurable fun q : ((ℝ × ℝ) × Ω) × ℝ =>
-      (q.1.1.1, q.1.1.2 - q.2))).mul
-      (hg.comp (by fun_prop : Measurable fun q : ((ℝ × ℝ) × Ω) × ℝ => (q.2, q.1.2)))
-  exact h1.stronglyMeasurable.integral_prod_right'.measurable
-
-private lemma sb_ha_meas1 {Ω : Type*} [MeasurableSpace Ω] {g : ℝ → Ω → ℝ}
-    (hg : Measurable fun q : ℝ × Ω => g q.1 q.2) (r x : ℝ) :
-    Measurable fun ω => ha r (fun y => g y ω) x :=
-  (sb_ha_meas hg).comp (by fun_prop : Measurable fun ω : Ω => ((r, x), ω))
 
 private lemma sb_sg_meas (κ : ℝ) : Measurable (sg κ) := by
   unfold sg wfNoise
@@ -10248,17 +9734,13 @@ private lemma sb_sg_meas (κ : ℝ) : Measurable (sg κ) := by
 
 private lemma sb_cell_meas (i : ℤ) : MeasurableSet (cell p i) := measurableSet_Ioc
 
-private lemma sb_clip_meas (a : ℝ) : Measurable (clip a) := by
-  unfold clip
-  fun_prop
-
 private lemma sb_Tn_meas {Ω : Type*} [MeasurableSpace Ω] (ι : Ω → ℕ → ℝ) (k : ℕ)
     (hm : ∀ i, Measurable fun ω => w (tcell p k i) (ι ω)) :
     Measurable fun q : ℝ × Ω => Tn w p k q.1 (ι q.2) := by
   unfold Tn
   refine Finset.measurable_sum _ fun i _ => ?_
   have h1 : Measurable fun q : ℝ × Ω => clip p.lev (w (tcell p k i) (ι q.2)) / p.h :=
-    ((sb_clip_meas _).comp ((hm i).comp measurable_snd)).div_const _
+    ((sa_clip_meas _).comp ((hm i).comp measurable_snd)).div_const _
   exact h1.indicator (measurable_fst (sb_cell_meas (p := p) i))
 
 private lemma sb_st_meas {Ω : Type*} [MeasurableSpace Ω] (ι : Ω → ℕ → ℝ) (hf : Continuous f)
@@ -10388,18 +9870,11 @@ private theorem uu_adapted {F : Filtration ℝ≥0 (inferInstance : MeasurableSp
   @sb_ha_meas1 (ℕ → ℝ) (F t) (st w p f β ⌊(t : ℝ) / p.τ⌋₊)
     (st_adapted hw hF hf hβ hp _ t (sb_floor hp t)) _ x
 
-private lemma sb_int (r x : ℝ) {g : ℝ → ℝ} {C : ℝ} (hg : Measurable g) (hC : ∀ y, |g y| ≤ C) :
-    Integrable fun y => heatKernel r (x - y) * g y := by
-  refine ((hk_integrable r x).mul_const C).mono'
-    ((hk_integrable r x).aestronglyMeasurable.mul hg.aestronglyMeasurable) (ae_of_all _ fun y => ?_)
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hk_nonneg _ _)]
-  exact mul_le_mul_of_nonneg_left (hC y) (hk_nonneg _ _)
-
 private lemma sb_ha_add {r : ℝ} (hr : 0 < r) (x : ℝ) {g g' : ℝ → ℝ} {C C' : ℝ} (hg : Measurable g)
     (hC : ∀ y, |g y| ≤ C) (hg' : Measurable g') (hC' : ∀ y, |g' y| ≤ C') :
     ha r (fun y => g y + g' y) x = ha r g x + ha r g' x := by
   simp only [ha, ite_eq_right hr.ne', mul_add]
-  exact integral_add (sb_int r x hg hC) (sb_int r x hg' hC')
+  exact integral_add (hka_bint hg hC r x) (hka_bint hg' hC' r x)
 
 private lemma sb_sum (hf : Continuous f) (hfm : ∀ x, f x ∈ Icc (0 : ℝ) 1) (hβ : Continuous β)
     (hL : ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1, |β x - β y| ≤ Lp * |x - y|) (h0 : 0 ≤ β 0)
@@ -10454,11 +9929,11 @@ private lemma sb_expand (hf : Continuous f) (hfm : ∀ x, f x ∈ Icc (0 : ℝ) 
   have hSm := fun y => st_mem (w := w) hf hfm hβ hL h0 h1 hp k y ω
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (hβ.continuousOn (s := Icc 0 1))
   have i1 : Integrable fun y => heatKernel r (x - y) * β (st w p f β k y ω) :=
-    sb_int r x (hβ.measurable.comp hS) fun y => hC _ (hSm y)
+    hka_bint (hβ.measurable.comp hS) (fun y => hC _ (hSm y)) r x
   have i2 : Integrable fun y => heatKernel r (x - y) * sg p.κ (st w p f β k y ω) :=
-    sb_int (C := 1 / 2) r x ((sb_sg_meas p.κ).comp hS) fun y => by
-      rw [abs_of_nonneg (sg_nonneg hp.κ_nonneg (hSm y))]
-      exact (sg_le (hSm y)).2
+    hka_bint (C := 1 / 2) ((sb_sg_meas p.κ).comp hS) (fun y => by
+      rw [Function.comp_apply, abs_of_nonneg (sg_nonneg hp.κ_nonneg (hSm y))]
+      exact (sg_le (hSm y)).2) r x
   have i3 : ∀ i ∈ box p, Integrable ((cell p i).indicator fun y =>
       heatKernel r (x - y) * sg p.κ (st w p f β k y ω) *
         (clip p.lev (w (tcell p k i) ω) / p.h)) := fun i _ =>
@@ -10585,34 +10060,20 @@ private lemma sc_sum2 {τ : ℝ} (hτ : 0 < τ) {b : ℝ} (hb : 0 ≤ b) (K : �
     rw [h0, zero_div, mul_zero, sub_zero]
     nlinarith
 
-private lemma sc_hk_nonpos {t : ℝ} (ht : t ≤ 0) (x : ℝ) : heatKernel t x = 0 := by
-  unfold heatKernel
-  split_ifs with h
-  · rfl
-  · rw [Real.sqrt_eq_zero_of_nonpos (by nlinarith [Real.pi_pos]), div_zero]
-
 private lemma sc_hk_bdd (t : ℝ) : ∃ B, 0 ≤ B ∧ ∀ x, |heatKernel t x| ≤ B := by
   rcases le_or_gt t 0 with h | h
-  · exact ⟨0, le_rfl, fun x => by simp [sc_hk_nonpos h]⟩
+  · exact ⟨0, le_rfl, fun x => by simp [hka_npos h]⟩
   · exact ⟨1 / √t, by positivity, fun x => by
       rw [abs_of_nonneg (hk_nonneg _ _)]; exact hk_le_one_div_sqrt h x⟩
-
-private lemma sc_hk_int_le (t x : ℝ) : ∫ y, heatKernel t (x - y) ≤ 1 := by
-  rcases le_or_gt t 0 with h | h
-  · simp [sc_hk_nonpos h]
-  · exact (hk_integral h x).le
 
 private lemma sc_mul_int {g f : ℝ → ℝ} (hg : Integrable g) (hf : Measurable f) {B : ℝ}
     (hB : ∀ y, |f y| ≤ B) : Integrable (fun y => g y * f y) :=
   Integrable.mul_bdd (c := B) hg hf.aestronglyMeasurable (ae_of_all _ fun y => by simpa using hB y)
 
-private lemma sc_hk_meas (t x : ℝ) : Measurable (fun y => heatKernel t (x - y)) :=
-  (hk_cont t).measurable.comp (measurable_const.sub measurable_id)
-
 private lemma sc_hk_mul (t s x x' : ℝ) :
     Integrable (fun y => heatKernel t (x - y) * heatKernel s (x' - y)) := by
   obtain ⟨B, -, hB⟩ := sc_hk_bdd s
-  exact sc_mul_int (hk_integrable t x) (sc_hk_meas s x') (fun y => hB _)
+  exact sc_mul_int (hk_integrable t x) (cora_hkm s x') (fun y => hB _)
 
 private lemma sc_E_space {r : ℝ} (hr : 0 < r) (x x' : ℝ) :
     ∫ y, (heatKernel r (x - y) - heatKernel r (x' - y)) ^ 2 ≤
@@ -10687,8 +10148,8 @@ private noncomputable def sc_g (τ t t' x x' : ℝ) (K k : ℕ) (y : ℝ) : ℝ 
 private lemma sc_g_meas (τ t t' x x' : ℝ) (K k : ℕ) : Measurable (sc_g τ t t' x x' K k) := by
   unfold sc_g
   split_ifs
-  · exact (sc_hk_meas _ _).sub (sc_hk_meas _ _)
-  · exact (sc_hk_meas _ _).sub measurable_const
+  · exact (cora_hkm _ _).sub (cora_hkm _ _)
+  · exact (cora_hkm _ _).sub measurable_const
 
 private lemma sc_g_int (τ t t' x x' : ℝ) (K k : ℕ) : Integrable (sc_g τ t t' x x' K k) := by
   unfold sc_g
@@ -10722,7 +10183,7 @@ private lemma sc_g_L1_two (τ t t' x x' : ℝ) (K k : ℕ) :
         split_ifs <;> refine abs_le.2 ⟨?_, ?_⟩ <;> linarith
     _ ≤ _ := by
         rw [integral_add (hk_integrable _ _) (hk_integrable _ _)]
-        linarith [sc_hk_int_le (t' - k * τ) x', sc_hk_int_le (t - k * τ) x]
+        linarith [hk_mass_le (t' - k * τ) x', hk_mass_le (t - k * τ) x]
 
 private lemma sc_min_sqrt {a : ℝ} (ha : 0 ≤ a) : min 2 a ≤ 2 * √a := by
   have h := Real.sq_sqrt ha
@@ -10877,7 +10338,7 @@ private lemma sc_sum_L (hτ : 0 < τ) (hτ1 : τ ≤ 1) (h0 : 0 ≤ t) (htt : t 
         fun y => heatKernel (t' - (K + i : ℕ) * τ) (x' - y) := by
       ext y; simp [sc_g, abs_of_nonneg (hk_nonneg _ _)]
     rw [e]
-    exact sc_hk_int_le _ _
+    exact hk_mass_le _ _
   have h3 : (n : ℝ) * τ ≤ √(t' - t) * √T + √τ := by
     have a1 : t' - t ≤ √(t' - t) * √T := by
       calc t' - t = √(t' - t) * √(t' - t) := (Real.mul_self_sqrt hd).symm
@@ -10936,10 +10397,6 @@ private lemma sc_meas {Ω' : Type*} [MeasurableSpace Ω'] {g φ : ℝ → ℝ} (
 private lemma sc_cm {Ω' : Type*} [MeasurableSpace Ω'] {φ : Ω' → ℝ} (h : Measurable φ) (c : ℝ) :
     Measurable (fun ω => c * φ ω) := h.const_mul c
 
-private lemma sc_sg_meas (κ : ℝ) : Measurable (sg κ) := by
-  unfold sg wfNoise
-  fun_prop
-
 private lemma sc_split (K n : ℕ) (A B G : ℕ → ℝ) (h1 : ∀ k < K, G k = A k - B k)
     (h2 : ∀ k, K ≤ k → G k = A k) :
     ∑ k ∈ Finset.range (K + n), A k - ∑ k ∈ Finset.range K, B k =
@@ -10959,23 +10416,6 @@ private lemma sc_pow_exp (z : ℝ) :
   calc z ^ 16 ≤ Real.exp |z| * (Nat.factorial 16 : ℝ) := h
     _ ≤ _ := by rw [mul_comm]; gcongr
 
-private lemma sc_add_pow (a b : ℝ) : (a + b) ^ 16 ≤ 2 ^ 15 * (a ^ 16 + b ^ 16) := by
-  have h : ∀ u v : ℝ, (u + v) ^ 2 ≤ 2 * (u ^ 2 + v ^ 2) := fun u v => by
-    nlinarith [sq_nonneg (u - v)]
-  have h1 := h a b
-  have h2 := h (a ^ 2) (b ^ 2)
-  have h3 := h (a ^ 4) (b ^ 4)
-  have h4 := h (a ^ 8) (b ^ 8)
-  calc (a + b) ^ 16 = (((a + b) ^ 2) ^ 2) ^ 4 := by ring
-    _ ≤ ((2 * (a ^ 2 + b ^ 2)) ^ 2) ^ 4 := by gcongr
-    _ = 2 ^ 8 * (((a ^ 2 + b ^ 2) ^ 2) ^ 2) ^ 2 := by ring
-    _ ≤ 2 ^ 8 * ((2 * ((a ^ 2) ^ 2 + (b ^ 2) ^ 2)) ^ 2) ^ 2 := by gcongr
-    _ = 2 ^ 12 * ((a ^ 4 + b ^ 4) ^ 2) ^ 2 := by ring
-    _ ≤ 2 ^ 12 * (2 * ((a ^ 4) ^ 2 + (b ^ 4) ^ 2)) ^ 2 := by gcongr
-    _ = 2 ^ 14 * (a ^ 8 + b ^ 8) ^ 2 := by ring
-    _ ≤ 2 ^ 14 * (2 * ((a ^ 8) ^ 2 + (b ^ 8) ^ 2)) := by gcongr
-    _ = _ := by ring
-
 /-- moments of a sum with a bounded part and a sub-Gaussian part -/
 private lemma sc_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {D N : Ω → ℝ} {l A V : ℝ} (hV : 0 < V) (hl : l ^ 2 * V = 1) (hD : ∀ ω, D ω ^ 16 ≤ A)
@@ -10987,7 +10427,7 @@ private lemma sc_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
       2 ^ 15 * (A + V ^ 8 * ((Nat.factorial 16 : ℝ) * (2 * Real.exp (1 / 2)))) := by
   have hle : ∀ ω, (D ω + N ω) ^ 16 ≤ 2 ^ 15 * (A + V ^ 8 * ((Nat.factorial 16 : ℝ) *
       (Real.exp (l * N ω) + Real.exp (-(l * N ω))))) := fun ω => by
-    refine (sc_add_pow _ _).trans ?_
+    refine (Even.add_pow_le (by decide)).trans ?_
     have e : N ω ^ 16 = V ^ 8 * (l * N ω) ^ 16 := by
       calc N ω ^ 16 = (l ^ 2 * V) ^ 8 * N ω ^ 16 := by rw [hl]; ring
         _ = _ := by ring
@@ -11067,7 +10507,7 @@ private lemma sc_ordered {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw : 
         Integrable fun y => heatKernel s (z - y) * φ (S k y ω) := fun φ B hφ hB k s z =>
       sc_mul_int (hk_integrable s z) (hφ.comp (hslice k ω)) (hB k)
     have i1 := hi β Cb hβ.measurable fun k y => hb _ (hst k y ω)
-    have i2 := hi (sg p.κ) 1 (sc_sg_meas _) fun k y => hsg k y ω
+    have i2 := hi (sg p.κ) 1 (sb_sg_meas _) fun k y => hsg k y ω
     have e1 := sc_split K n (fun k => p.τ * ∫ y, heatKernel (t' - k * p.τ) (x' - y) * β (S k y ω))
       (fun k => p.τ * ∫ y, heatKernel (t - k * p.τ) (x - y) * β (S k y ω))
       (fun k => p.τ * ∫ y, g k y * β (S k y ω)) (fun k hk => by
@@ -11124,10 +10564,10 @@ private lemma sc_ordered {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw : 
     refine le_trans (Finset.sum_le_sum fun k _ => ?_) hE
     obtain ⟨B, hB⟩ := sc_g_bdd p.τ t t' x x' K k
     have i1 : Integrable fun y => g k y * sg p.κ (S k y ω) :=
-      sc_mul_int (hgi k) ((sc_sg_meas _).comp (hslice k ω)) (fun y => hsg k y ω)
+      sc_mul_int (hgi k) ((sb_sg_meas _).comp (hslice k ω)) (fun y => hsg k y ω)
     have i2 : Integrable fun y => (g k y * sg p.κ (S k y ω)) ^ 2 := by
       have hm : Measurable fun y => g k y * sg p.κ (S k y ω) :=
-        (sc_g_meas _ _ _ _ _ _ _).mul ((sc_sg_meas p.κ).comp (hslice k ω))
+        (sc_g_meas _ _ _ _ _ _ _).mul ((sb_sg_meas p.κ).comp (hslice k ω))
       simpa only [sq] using sc_mul_int i1 hm (B := B) (fun y => by
         rw [abs_mul]
         exact (mul_le_of_le_one_right (abs_nonneg _) (hsg k y ω)).trans (hB y))
@@ -11149,7 +10589,7 @@ private lemma sc_ordered {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw : 
           exact pow_le_one₀ (abs_nonneg _) (hsg k y ω)
   have ham : ∀ (k : ℕ) (i : ℤ) (s : ℝ≥0), (s : ℝ) = (k : ℝ) * p.τ → Measurable[F s] (a k i) :=
       fun k i s hs => by
-    have := @sc_meas _ (F s) _ _ (sc_g_meas p.τ t t' x x' K k) (sc_sg_meas p.κ) (S k)
+    have := @sc_meas _ (F s) _ _ (sc_g_meas p.τ t t' x x' K k) (sb_sg_meas p.κ) (S k)
       (st_adapted hw hF hf hβ hp k s hs.ge) (cell p i)
     exact @sc_cm _ (F s) _ this _
   have key : ∀ l : ℝ, l ^ 2 * (34 * d) = 1 →
@@ -11201,7 +10641,6 @@ private theorem scheme_mod {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw 
 /-! ### The scheme solves the equation approximately -/
 
 section SD
-private instance sd_prob : IsProbabilityMeasure gI := by unfold gI; infer_instance
 private theorem par_ok (Lp : ℝ) (n : ℕ) : (par Lp n).Ok Lp := by
   have hN : (1 : ℝ) ≤ (n : ℝ) + 1 := by have := n.cast_nonneg (α := ℝ); linarith
   have hN0 : (0 : ℝ) < (n : ℝ) + 1 := by linarith
@@ -11337,7 +10776,7 @@ private lemma sd_elem {F : Filtration ℝ≥0 (inferInstance : MeasurableSpace (
     fun j => measurableSet_Ioc, fun j => measure_Ioc_lt_top,
         fun j => a (e.symm j).1.1 (e.symm j).1.2,
     fun j => ?_, fun j => ⟨A, hA _ _⟩⟩, fun q ω => ?_, fun W ω => ?_⟩
-  · exact Subtype.mk_le_mk.2 (mul_le_mul_of_nonneg_right (by linarith) hτ.le)
+  · exact Nonneg.mk_le_mk.2 (mul_le_mul_of_nonneg_right (by linarith) hτ.le)
   · exact (ham _ _ _ rfl).stronglyMeasurable
   · rw [← Finset.sum_coe_sort S]
     exact Equiv.sum_comp e.symm (fun c : S => a c.1.1 c.1.2 ω *
@@ -11363,13 +10802,6 @@ private lemma sd_exi {h : ℝ} (hh : 0 < h) (y : ℝ) : ∃ i : ℤ, y ∈ Ioc (
   · rw [← div_le_iff₀ hh]
     have := Int.le_ceil (y / h)
     push_cast; linarith
-private lemma sd_uniq {h : ℝ} (hh : 0 < h) {y : ℝ} {i j : ℤ} (hi : y ∈ Ioc (i * h) ((i + 1) * h))
-    (hj : y ∈ Ioc (j * h) ((j + 1) * h)) : i = j := by
-  have a1 : (i : ℝ) < j + 1 := lt_of_mul_lt_mul_right (hi.1.trans_le hj.2) hh.le
-  have a2 : (j : ℝ) < i + 1 := lt_of_mul_lt_mul_right (hj.1.trans_le hi.2) hh.le
-  have b1 : i < j + 1 := by exact_mod_cast a1
-  have b2 : j < i + 1 := by exact_mod_cast a2
-  omega
 private lemma sd_eval (p : Par) (hτ : 0 < p.τ) (hh : 0 < p.h) (S : Finset (ℕ × ℤ)) {q : ℝ × ℝ}
     {k : ℕ}
     {i : ℤ} (hq : q ∈ tcell p k i) (g : ℕ × ℤ → ℝ) :
@@ -11580,16 +11012,17 @@ private noncomputable def sdR (w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ) (
     (x : ℝ) (ω : ℕ → ℝ) : ℝ :=
   ∑ k ∈ Finset.range ⌊(t : ℝ) / p.τ⌋₊, ∑ i ∈ box p, sda w p f β t x k i ω *
     (w (tcell p k i) ω - clip p.lev (w (tcell p k i) ω))
+/-- Joint measurability in space-time and noise of the drift integrand of the scheme, for a white
+noise `w`, continuous `f` and `β`, and mesh parameters `p` satisfying `p.Ok Lp`. -/
+private lemma sd_ku_meas (hw : IsWN w) (hf : Continuous f) (hβ : Continuous β) {p : Par}
+    (hp : p.Ok Lp) (t : ℝ≥0) (x : ℝ) : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) =>
+      heatKernel ((t : ℝ) - q.1.1) (x - q.1.2) * β (uu w p f β q.1.1.toNNReal q.1.2 q.2) := by
+  refine (hk_meas.comp ((measurable_const.sub measurable_fst.fst).prodMk
+    (measurable_const.sub measurable_fst.snd))).mul (hβ.measurable.comp ?_)
+  exact field_real_meas (uu_meas hw hf hβ hp)
 private lemma sd_drift_meas (hw : IsWN w) (hf : Continuous f) (hβ : Continuous β) {p : Par}
     (hp : p.Ok Lp) (t : ℝ≥0) (x : ℝ) : Measurable (sdD w p f β t x) := by
-  have h1 : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) => heatKernel ((t : ℝ) - q.1.1) (x - q.1.2) *
-      β (uu w p f β q.1.1.toNNReal q.1.2 q.2) := by
-    refine (hk_meas.comp ((measurable_const.sub measurable_fst.fst).prodMk
-      (measurable_const.sub measurable_fst.snd))).mul (hβ.measurable.comp ?_)
-    have h := uu_meas (w := w) (f := f) (β := β) hw hf hβ hp
-    generalize uu w p f β = v at h ⊢
-    exact h.comp
-      ((measurable_fst.fst.real_toNNReal.prodMk measurable_fst.snd).prodMk measurable_snd)
+  have h1 := sd_ku_meas hw hf hβ hp t x
   have h2 : ∀ k : ℕ, Measurable fun q : ℝ × (ℕ → ℝ) => heatKernel ((t : ℝ) - k * p.τ) (x - q.1) *
       β (st w p f β k q.1 q.2) := fun k =>
     ((hk_cont _).measurable.comp (measurable_const.sub measurable_fst)).mul
@@ -11606,24 +11039,7 @@ private lemma sd_drift_meas (hw : IsWN w) (hf : Continuous f) (hβ : Continuous 
   exact g1.sub g2
 private lemma sd_ker_int (t : ℝ≥0) (x c : ℝ) :
     IntegrableOn (fun q : ℝ × ℝ => heatKernel ((t : ℝ) - q.1) (x - q.2) * c)
-        (Ioc (0 : ℝ) t ×ˢ univ) := by
-  have hm : Measurable fun q : ℝ × ℝ => heatKernel ((t : ℝ) - q.1) (x - q.2) :=
-    hk_meas.comp ((measurable_const.sub measurable_fst).prodMk (measurable_const.sub
-        measurable_snd))
-  refine Integrable.mul_const ?_ c
-  rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ]
-  refine (integrable_prod_iff hm.aestronglyMeasurable).2 ⟨ae_of_all _ fun s => hk_integrable (t -
-      s) x, ?_⟩
-  refine Integrable.of_bound hm.norm.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable 1
-    (ae_of_all _ fun s => ?_)
-  simp only [Real.norm_eq_abs, abs_of_nonneg (hk_nonneg _ _)]
-  rw [abs_of_nonneg (integral_nonneg fun _ => hk_nonneg _ _)]
-  rcases lt_or_ge 0 ((t : ℝ) - s) with h | h
-  · exact (hk_integral h x).le
-  · have : ∀ y, heatKernel ((t : ℝ) - s) y = 0 := fun y => by
-      unfold heatKernel
-      rw [Real.sqrt_eq_zero_of_nonpos (by nlinarith [Real.pi_pos])]; simp
-    simp [this]
+        (Ioc (0 : ℝ) t ×ˢ univ) := (sem_strip_int t x 0 t).mul_const c
 private lemma sd_drift_bdd (hf : Continuous f) (hfm : ∀ x, f x ∈ Icc (0 : ℝ) 1) (hβ : Continuous β)
     (hL : ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1, |β x - β y| ≤ Lp * |x - y|) (h0 : 0 ≤ β 0)
     (h1 : β 1 ≤ 0) (hb : ∀ z ∈ Icc (0 : ℝ) 1, |β z| ≤ Cb) (t : ℝ≥0) (x : ℝ) :
@@ -11813,8 +11229,8 @@ private lemma sd_S_meas (hw : IsWN w) (hf : Continuous f) (hβ : Continuous β) 
   have h3 : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) => noiseIntegrand (uu w p f β) t x q.1 q.2 := by
     have h := uu_meas (w := w) (f := f) (β := β) hw hf hβ hp
     generalize uu w p f β = v at h ⊢
-    have a1 : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) => v q.1.1.toNNReal q.1.2 q.2 := h.comp
-      ((measurable_fst.fst.real_toNNReal.prodMk measurable_fst.snd).prodMk measurable_snd)
+    have a1 : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) => v q.1.1.toNNReal q.1.2 q.2 :=
+      field_real_meas h
     have a2 : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) => heatKernel ((t : ℝ) - q.1.1) (x - q.1.2) :=
       hk_meas.comp ((measurable_const.sub measurable_fst.fst).prodMk
         (measurable_const.sub measurable_fst.snd))
@@ -12297,15 +11713,7 @@ private lemma sd_E_meas (hw : IsWN w) (hf : Continuous f) (hβ : Continuous β) 
     · have h := st_meas (w := w) hw hf hβ hp k
       generalize st w p f β k = v at h ⊢
       exact hβ.measurable.comp (h.comp (measurable_fst.snd.prodMk measurable_snd))
-  have h3 : Measurable fun q : (ℝ × ℝ) × (ℕ → ℝ) => heatKernel (t - q.1.1) (x - q.1.2) *
-      β (uu w p f β q.1.1.toNNReal q.1.2 q.2) := by
-    refine (hk_meas.comp ((measurable_const.sub measurable_fst.fst).prodMk
-      (measurable_const.sub measurable_fst.snd))).mul (hβ.measurable.comp ?_)
-    have h := uu_meas (w := w) (f := f) (β := β) hw hf hβ hp
-    generalize uu w p f β = v at h ⊢
-    exact h.comp ((measurable_fst.fst.real_toNNReal.prodMk measurable_fst.snd).prodMk
-        measurable_snd)
-  exact h2.sub h3
+  exact h2.sub (sd_ku_meas hw hf hβ hp t x)
 private lemma sd_Ioo (t : ℝ) : (volume : Measure (ℝ × ℝ)).restrict (Ioo 0 t ×ˢ univ) =
     volume.restrict (Ioc 0 t ×ˢ univ) := by
   rw [Measure.volume_eq_prod, ← Measure.prod_restrict, ← Measure.prod_restrict,
@@ -12315,14 +11723,10 @@ private lemma sd_E_int (hw : IsWN w) (hf : Continuous f) (hfm : ∀ x, f x ∈ I
     (hL : ∀ x ∈ Icc (0 : ℝ) 1, ∀ y ∈ Icc (0 : ℝ) 1, |β x - β y| ≤ Lp * |x - y|) (h0 : 0 ≤ β 0)
     (h1 : β 1 ≤ 0) (hb : ∀ z ∈ Icc (0 : ℝ) 1, |β z| ≤ Cb) {p : Par} (hp : p.Ok Lp) (t : ℝ≥0) (x : ℝ)
     (ω : ℕ → ℝ) : sdD w p f β t x ω = ∫ q in Ioc (0 : ℝ) t ×ˢ univ, sdE w p f β t x q ω := by
-  have hum := uu_meas (w := w) (f := f) (β := β) hw hf hβ hp
   have i1 : IntegrableOn (fun q : ℝ × ℝ => heatKernel (t - q.1) (x - q.2) *
       β (uu w p f β q.1.toNNReal q.2 ω)) (Ioc (0 : ℝ) t ×ˢ univ) := by
     refine Integrable.mono' (sd_ker_int t x Cb) ?_ (ae_of_all _ fun q => ?_)
-    · refine Measurable.aestronglyMeasurable ((hk_meas.comp ((measurable_const.sub
-        measurable_fst).prodMk (measurable_const.sub measurable_snd))).mul (hβ.measurable.comp ?_))
-      generalize uu w p f β = v at hum ⊢
-      exact hum.comp ((measurable_fst.real_toNNReal.prodMk measurable_snd).prodMk measurable_const)
+    · exact ((sd_ku_meas hw hf hβ hp t x).comp measurable_prodMk_right).aestronglyMeasurable
     · rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (hk_nonneg _ _)]
       exact mul_le_mul_of_nonneg_left (hb _ (uu_mem hf hfm hβ hL h0 h1 hp _ _ _)) (hk_nonneg _ _)
   have i2 : ∀ k : ℕ, Integrable (fun y => heatKernel (t - k * p.τ) (x - y) *
@@ -12622,7 +12026,7 @@ private theorem scheme {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw : Is
     fun n => uu w (par Lp n) f β, by simpa using (sd_tau_lim Lp).sqrt, fun n => Real.sqrt_nonneg _,
     fun n => ?_, ?_⟩⟩
   · have hp := par_ok Lp n
-    exact ⟨sd_prob, measurable_id, Measure.map_id, hF, uu_meas hw hf hβ hp,
+    exact ⟨wno_prob, measurable_id, Measure.map_id, hF, uu_meas hw hf hβ hp,
         uu_adapted hw hF hf hβ hp,
       uu_mem hf hfm hβ hL h0 h1 hp, uu_zero hp, hC f hf hfm β Lp hβ hL h0 h1 hb _ hp⟩
   · exact scheme_pl hw C hf hfm hβ hL h0 h1 hb
@@ -12674,10 +12078,6 @@ private lemma stb_tight {Q : Type} [Countable Q] (μ : ℕ → Measure ((Q → �
   filter_upwards [hb n] with p hp hpc hpK
   exact hpc ⟨fun q _ => abs_le.1 (hp q), hpK⟩
 
-private lemma stb_gI : IsProbabilityMeasure gI := by
-  unfold gI
-  infer_instance
-
 private theorem stable {Q : Type} [Countable Q] (μ : ℕ → Measure ((Q → ℝ) × (ℕ → ℝ)))
     (hp : ∀ n, IsProbabilityMeasure (μ n)) (hs : ∀ n, (μ n).map Prod.snd = gI)
     (hb : ∀ n, ∀ᵐ p ∂(μ n), ∀ q, |p.1 q| ≤ 1) :
@@ -12686,7 +12086,6 @@ private theorem stable {Q : Type} [Countable Q] (μ : ℕ → Measure ((Q → �
       ∀ (Φ : (Q → ℝ) → ℝ) (Ψ : (ℕ → ℝ) → ℝ), Continuous Φ → (∃ K, ∀ d, |Φ d| ≤ K) →
         Measurable Ψ → Integrable Ψ gI →
         Tendsto (fun n => ∫ p, Φ p.1 * Ψ p.2 ∂(μ (φ n))) atTop (𝓝 (∫ p, Φ p.1 * Ψ p.2 ∂ν)) := by
-  have hgI := stb_gI
   let m : ℕ → ProbabilityMeasure ((Q → ℝ) × (ℕ → ℝ)) := fun n => ⟨μ n, hp n⟩
   have hc : IsCompact (closure (range m)) := by
     refine isCompact_closure_of_isTightMeasureSet ?_
@@ -12697,7 +12096,7 @@ private theorem stable {Q : Type} [Countable Q] (μ : ℕ → Measure ((Q → �
   have hν2 : (ν : Measure ((Q → ℝ) × (ℕ → ℝ))).map Prod.snd = gI := by
     have h1 := ProbabilityMeasure.tendsto_map_of_tendsto_of_continuous _ _ hν
       (continuous_snd (X := Q → ℝ) (Y := ℕ → ℝ))
-    let G : ProbabilityMeasure (ℕ → ℝ) := ⟨gI, hgI⟩
+    let G : ProbabilityMeasure (ℕ → ℝ) := ⟨gI, wno_prob⟩
     have h2 : ∀ n, ((m ∘ φ) n).map (Prod.snd : (Q → ℝ) × (ℕ → ℝ) → ℕ → ℝ) = G :=
       fun n => Subtype.ext (hs (φ n))
     simp_rw [h2] at h1
@@ -13392,14 +12791,12 @@ private lemma dis_claim {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} {f : �
 private lemma dis_Hmeas {Ω : Type} [MeasurableSpace Ω] {γ : ℝ → ℝ} (hγm : Measurable γ)
     {u : ℝ≥0 → ℝ → Ω → ℝ} (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2))
     (t : ℝ≥0) (x : ℝ) : Measurable (fun z : (ℝ × ℝ) × Ω => disH γ u t x z.1 z.2) := by
-  have h1 : Measurable (fun z : (ℝ × ℝ) × Ω => u z.1.1.toNNReal z.1.2 z.2) :=
-    hu.comp (f := fun z : (ℝ × ℝ) × Ω => ((z.1.1.toNNReal, z.1.2), z.2)) (by fun_prop)
   have h2 : Measurable (fun z : (ℝ × ℝ) × Ω => disk t x z.1) :=
     hk_meas.comp (f := fun z : (ℝ × ℝ) × Ω => (t - z.1.1, x - z.1.2)) (by fun_prop)
   have h3 : Measurable (fun z : (ℝ × ℝ) × Ω =>
       Set.indicator (Ioc (0 : ℝ) t) (fun _ => (1 : ℝ)) z.1.1) :=
     (measurable_const.indicator measurableSet_Ioc).comp (measurable_fst.comp measurable_fst)
-  exact h3.mul (h2.mul (hγm.comp h1))
+  exact h3.mul (h2.mul (hγm.comp (field_real_meas hu)))
 
 private lemma dis_Smeas {Ω : Type} [MeasurableSpace Ω] {γ : ℝ → ℝ} (hγm : Measurable γ)
     {u : ℝ≥0 → ℝ → Ω → ℝ} (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2))
@@ -13466,18 +12863,6 @@ private lemma dis_kmeas (t x : ℝ) : Measurable (disk t x) :=
 
 private lemma dis_k0 (t x : ℝ) (p : ℝ × ℝ) : 0 ≤ disk t x p := hk_nonneg _ _
 
-private lemma dis_kle {r : ℝ} (hr : r ≤ 0) (y : ℝ) : heatKernel r y = 0 := by
-  unfold heatKernel
-  split_ifs
-  · rfl
-  · rw [Real.sqrt_eq_zero_of_nonpos, div_zero]
-    exact mul_nonpos_of_nonneg_of_nonpos (by positivity) hr
-
-private lemma dis_kI (r x : ℝ) : ∫ y, heatKernel r (x - y) ≤ 1 := by
-  rcases lt_or_ge 0 r with h | h
-  · exact (hk_integral h x).le
-  · simp [dis_kle h]
-
 private lemma dis_ksq (r x : ℝ) : Integrable (fun y => heatKernel r (x - y) ^ 2) ∧
     ∫ y, heatKernel r (x - y) ^ 2 ≤ r ^ (-(1/2) : ℝ) := by
   rcases lt_or_ge 0 r with h | h
@@ -13496,24 +12881,16 @@ private lemma dis_ksq (r x : ℝ) : Integrable (fun y => heatKernel r (x - y) ^ 
     refine ⟨h2, (integral_mono h2 hi hb).trans ?_⟩
     rw [integral_const_mul, hk_integral h, mul_one]
   · rcases h.lt_or_eq with h' | h'
-    · simp only [dis_kle h, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
+    · simp only [hka_npos h, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow]
       refine ⟨integrable_zero _ _ _, ?_⟩
       rw [integral_zero, Real.rpow_def_of_neg h']
       rw [show -(1/2:ℝ) * Real.pi = -(Real.pi / 2) by ring, Real.cos_neg, Real.cos_pi_div_two,
         mul_zero]
     · subst h'
-      simp [dis_kle le_rfl]
+      simp [hka_npos le_rfl]
 
-private lemma dis_kint (t : ℝ≥0) (x : ℝ) : IntegrableOn (disk t x) (Ioc (0 : ℝ) t ×ˢ univ) := by
-  unfold IntegrableOn
-  rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ,
-    integrable_prod_iff (dis_kmeas t x).aestronglyMeasurable]
-  refine ⟨ae_of_all _ fun s => hk_integrable (t - s) x, Integrable.mono' (integrable_const (1 : ℝ))
-    (dis_kmeas t x).norm.stronglyMeasurable.integral_prod_right'.aestronglyMeasurable
-    (ae_of_all _ fun s => ?_)⟩
-  rw [Real.norm_of_nonneg (integral_nonneg fun _ => norm_nonneg _)]
-  refine le_trans (le_of_eq (integral_congr_ae (ae_of_all _ fun y => ?_))) (dis_kI (t - s) x)
-  exact Real.norm_of_nonneg (hk_nonneg _ _)
+private lemma dis_kint (t : ℝ≥0) (x : ℝ) : IntegrableOn (disk t x) (Ioc (0 : ℝ) t ×ˢ univ) :=
+  sem_strip_int t x 0 t
 private lemma dis_k2int (t : ℝ≥0) (x : ℝ) :
     IntegrableOn (fun p => disk t x p ^ 2) (Ioc (0 : ℝ) t ×ˢ univ) := by
   unfold IntegrableOn
@@ -14508,12 +13885,6 @@ private theorem lima {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw : IsWN
 
 /-! ### The limit equation -/
 
-private lemma limb_nc : Continuous wfNoise := by
-  unfold wfNoise; fun_prop
-private lemma limb_nb {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : |wfNoise z| ≤ 1 := by
-  unfold wfNoise
-  rw [abs_of_nonneg (Real.sqrt_nonneg _)]
-  exact Real.sqrt_le_one.mpr (by nlinarith [hz.1, hz.2])
 /-- the elementary integrand built from the discretisation -/
 private noncomputable def limb_E {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ}
     {u : ℝ≥0 → ℝ → Ω → ℝ} (hu : ∀ t x, Measurable[F t] (u t x))
@@ -14528,10 +13899,11 @@ private noncomputable def limb_E {Ω : Type} [mΩ : MeasurableSpace Ω] {F : Fil
   spatialFin := fun _ => measure_Ioc_lt_top
   coeff := fun l ω => c l * wfNoise (u (q l).1 (q l).2 ω)
   coeffMeas := fun l =>
-    (Measurable.const_mul (limb_nc.measurable.comp (hu (q l).1 (q l).2)) (c l)).stronglyMeasurable
+    ((sd_wf_cont.measurable.comp (hu (q l).1 (q l).2)).const_mul (c l)).stronglyMeasurable
   coeffBdd := fun l => ⟨|c l|, fun ω => by
     rw [abs_mul]
-    exact mul_le_of_le_one_right (abs_nonneg _) (limb_nb (hm _ _ _))⟩
+    exact mul_le_of_le_one_right (abs_nonneg _) (by
+      rw [abs_of_nonneg (sd_wf_mem (hm _ _ _)).1]; exact (sd_wf_mem (hm _ _ _)).2)⟩
 private lemma limb_three {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {a b c : Ω → ℝ}
     (ha : MemLp a 2 P) (hb : MemLp b 2 P) (hc : MemLp c 2 P) :
     ∫ ω, (a ω + b ω + c ω) ^ 2 ∂P ≤
@@ -14575,22 +13947,6 @@ private lemma limb_exp {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {ξ : �
   refine integral_congr_ae (ae_of_all _ fun ω => ?_)
   simp only [sq, Finset.sum_mul_sum]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-private lemma limb_hkint (t : ℝ≥0) (x : ℝ) : Integrable
-    (fun p : ℝ × ℝ => heatKernel ((t : ℝ) - p.1) (x - p.2))
-      (volume.restrict (Ioc (0 : ℝ) t ×ˢ univ)) := by
-  have hm : Measurable (fun p : ℝ × ℝ => heatKernel ((t : ℝ) - p.1) (x - p.2)) :=
-    hk_meas.comp ((measurable_const.sub measurable_fst).prodMk
-      (measurable_const.sub measurable_snd))
-  rw [Measure.volume_eq_prod, ← Measure.prod_restrict, Measure.restrict_univ,
-    integrable_prod_iff hm.aestronglyMeasurable]
-  refine ⟨ae_of_all _ fun s => hk_integrable (t - s) x, ?_⟩
-  refine Integrable.of_bound (C := 1)
-    (hm.norm.stronglyMeasurable.integral_prod_right).aestronglyMeasurable ?_
-  refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun s hs => ?_)
-  simp only [Real.norm_of_nonneg (hk_nonneg _ _)]
-  rcases eq_or_lt_of_le hs.2 with h | h
-  · simp [h, heatKernel]
-  · rw [hk_integral (sub_pos.mpr h)]; simp
 private lemma limb_B {B : ℝ → ℝ} {β : ℕ → ℝ → ℝ} {Cb : ℝ}
     (hβb : ∀ j, ∀ z ∈ Icc (0 : ℝ) 1, |β j z| ≤ Cb)
     (hβB : ∀ z ∈ Icc (0 : ℝ) 1, Tendsto (fun j => β j z) atTop (𝓝 (B z))) :
@@ -14598,17 +13954,13 @@ private lemma limb_B {B : ℝ → ℝ} {β : ℕ → ℝ → ℝ} {Cb : ℝ}
   le_of_tendsto (hβB z hz).abs (Eventually.of_forall fun j => hβb j z hz)
 section
 variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {u : ℝ≥0 → ℝ → Ω → ℝ}
-private lemma limb_um (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2)) :
-    Measurable (fun p : (ℝ × ℝ) × Ω => u p.1.1.toNNReal p.1.2 p.2) :=
-  hu.comp (((measurable_real_toNNReal.comp (measurable_fst.comp measurable_fst)).prodMk
-    (measurable_snd.comp measurable_fst)).prodMk measurable_snd)
 private lemma limb_drm (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2))
     {B : ℝ → ℝ} (hB : Measurable B) (t : ℝ≥0) (x : ℝ) : Measurable (dr B u t x) := by
   have hm : Measurable (fun p : Ω × (ℝ × ℝ) => heatKernel ((t : ℝ) - p.2.1) (x - p.2.2) *
       B (u p.2.1.toNNReal p.2.2 p.1)) :=
     (hk_meas.comp ((measurable_const.sub (measurable_fst.comp measurable_snd)).prodMk
       (measurable_const.sub (measurable_snd.comp measurable_snd)))).mul
-      (hB.comp ((limb_um hu).comp measurable_swap))
+      (hB.comp ((field_real_meas hu).comp measurable_swap))
   exact (hm.stronglyMeasurable.integral_prod_right).measurable
 omit mΩ in
 private lemma limb_drb (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) {B : ℝ → ℝ} {Cb : ℝ}
@@ -14616,7 +13968,7 @@ private lemma limb_drb (hm : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) {B : ℝ 
       ∫ p in Ioc (0 : ℝ) t ×ˢ univ, heatKernel ((t : ℝ) - p.1) (x - p.2) * Cb := by
   unfold dr
   refine norm_integral_le_of_norm_le (f := fun p : ℝ × ℝ => heatKernel ((t : ℝ) - p.1) (x - p.2) *
-    B (u p.1.toNNReal p.2 ω)) ((limb_hkint t x).mul_const Cb) (ae_of_all _ fun p => ?_)
+    B (u p.1.toNNReal p.2 ω)) (sd_ker_int t x Cb) (ae_of_all _ fun p => ?_)
   rw [norm_mul, Real.norm_of_nonneg (hk_nonneg _ _)]
   exact mul_le_mul_of_nonneg_left (hb _ (hm _ _ _)) (hk_nonneg _ _)
 private lemma limb_drL [IsProbabilityMeasure P]
@@ -14634,9 +13986,9 @@ private lemma limb_dr [IsProbabilityMeasure P]
   have h1 : ∀ ω, Tendsto (fun j => dr (β j) u t x ω) atTop (𝓝 (dr B u t x ω)) := fun ω => by
     refine tendsto_integral_of_dominated_convergence
       (fun p => heatKernel ((t : ℝ) - p.1) (x - p.2) * Cb) (fun j => ?_)
-      ((limb_hkint t x).mul_const Cb) (fun j => ae_of_all _ fun p => ?_) (ae_of_all _ fun p => ?_)
+      (sd_ker_int t x Cb) (fun j => ae_of_all _ fun p => ?_) (ae_of_all _ fun p => ?_)
     · exact ((hk_meas.comp ((measurable_const.sub measurable_fst).prodMk
-        (measurable_const.sub measurable_snd))).mul ((hβ j).comp ((limb_um hu).comp
+        (measurable_const.sub measurable_snd))).mul ((hβ j).comp ((field_real_meas hu).comp
           (measurable_id.prodMk measurable_const)))).aestronglyMeasurable
     · rw [norm_mul, Real.norm_of_nonneg (hk_nonneg _ _)]
       exact mul_le_mul_of_nonneg_left (hβb j _ (hm _ _ _)) (hk_nonneg _ _)
@@ -14661,7 +14013,7 @@ private lemma limb_nm (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.
     (measurable_fst.comp measurable_snd)) (Measurable.mul ?_ ?_)
   · exact hk_meas.comp ((measurable_const.sub (measurable_fst.comp measurable_snd)).prodMk
       (measurable_const.sub (measurable_snd.comp measurable_snd)))
-  · exact limb_nc.measurable.comp ((limb_um hu).comp measurable_swap)
+  · exact sd_wf_cont.measurable.comp ((field_real_meas hu).comp measurable_swap)
 /-- isometry and triangle inequality for two elementary integrands near the noise integrand -/
 private lemma limb_iso [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {W : Set (ℝ × ℝ) → Ω → ℝ}
     (hW : IsWhiteNoise F P W) (hu : Measurable (fun p : (ℝ≥0 × ℝ) × Ω => u p.1.1 p.1.2 p.2))
@@ -14799,7 +14151,7 @@ private lemma limb_hL {w : Set (ℝ × ℝ) → (ℕ → ℝ) → ℝ} (hw : IsW
       | none =>
         simp only [Option.elim]
         fun_prop
-      | some l => exact continuous_const.mul (limb_nc.comp (continuous_apply _)))
+      | some l => exact continuous_const.mul (sd_wf_cont.comp (continuous_apply _)))
     (fun i => by
       cases i with
       | none => exact measurable_const
@@ -14985,65 +14337,13 @@ private structure UcoQ (ε C : ℝ) (V : ℝ → Multiset ℝ → ℝ) : Prop wh
   hier : Hier 1 V (fun _ _ _ => 0)
   rep : ∀ t, 0 < t → t ≤ 1 → ∀ (k : ℕ) (x : ℝ), V t (Multiset.replicate k x) ≤ C / Real.sqrt t
 
-private lemma uco_ce_meas {a : ℝ → Multiset ℝ → ℝ}
-    (ha : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) {n : ℕ} (j : Fin n) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (ce p.2 j)) := by
-  cases n with
-  | zero => exact j.elim0
-  | succ n =>
-    simp_rw [ce_eq_cf]
-    have h1 : Measurable fun p : ℝ × (Fin (n + 1) → ℝ) => (p.1, p.2 ∘ j.succAbove) :=
-      measurable_fst.prodMk
-        (measurable_pi_iff.2 fun i => (measurable_pi_apply (j.succAbove i)).comp measurable_snd)
-    exact (ha n).comp h1
-
-/-- the collision difference -/
-private noncomputable def ucoD (a : ℝ → Multiset ℝ → ℝ) {n : ℕ} (i j : Fin n) (s : ℝ)
-    (w : Fin n → ℝ) : ℝ := a s (ce w j) - a s (cf (Function.update w j (w i)))
-
-private lemma uco_D_meas {a : ℝ → Multiset ℝ → ℝ}
-    (ha : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => a p.1 (cf p.2))) {n : ℕ} (i j : Fin n) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => ucoD a i j p.1 p.2) := by
-  have h1 : Measurable fun p : ℝ × (Fin n → ℝ) => (p.1, Function.update p.2 j (p.2 i)) := by
-    refine measurable_fst.prodMk (measurable_pi_iff.2 fun k => ?_)
-    by_cases hk : k = j
-    · subst hk
-      simp only [Function.update_self]
-      exact (measurable_pi_apply i).comp measurable_snd
-    · simp only [Function.update_of_ne hk]
-      exact (measurable_pi_apply k).comp measurable_snd
-  exact (uco_ce_meas ha j).sub ((ha n).comp h1)
-
-private lemma uco_D_bd {a : ℝ → Multiset ℝ → ℝ} {K : ℕ → ℝ} (hK : ∀ s L, |a s L| ≤ K L.card)
-    {n : ℕ} (i j : Fin n) (s : ℝ) (w : Fin n → ℝ) : |ucoD a i j s w| ≤ K (n - 1) + K n := by
-  have h1 := hK s (ce w j)
-  have h2 := hK s (cf (Function.update w j (w i)))
-  rw [ce_card] at h1
-  rw [cf_card] at h2
-  exact (abs_sub _ _).trans (add_le_add h1 h2)
-
 private lemma uco_col_intble {n : ℕ} {φ : (Fin n → ℝ) → ℝ} (hφ : Measurable φ) {C : ℝ}
     (hC : ∀ w, |φ w| ≤ C) (r : ℝ) (x : Fin n → ℝ) (i j : Fin n) :
     Integrable (fun w : Fin n → ℝ =>
       (∏ k, heatKernel r (x k - w k)) * (heatKernel r (x j - w i) * φ w)) := by
   rcases le_or_gt r 0 with hr | hr
-  · have h0 : ∀ y, heatKernel r y = 0 := fun y => by
-      have h1 : 2 * Real.pi * r ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) hr
-      simp [heatKernel, Real.sqrt_eq_zero_of_nonpos h1]
-    simp [h0]
-  · have hm : Measurable fun w : Fin n → ℝ => heatKernel r (x j - w i) :=
-      (hk_cont r).measurable.comp (measurable_const.sub (measurable_pi_apply i))
-    refine PP_integrable hr (hm.mul hφ) (C := 1 / Real.sqrt r * C) (fun w => ?_) x
-    rw [Pi.mul_apply, abs_mul, abs_of_nonneg (hk_nonneg _ _)]
-    exact mul_le_mul (hk_le_one_div_sqrt hr _) (hC w) (abs_nonneg _) (by positivity)
-
-private lemma uco_PP_lin {n : ℕ} {r : ℝ} {x : Fin n → ℝ} {ψ φ : (Fin n → ℝ) → ℝ} (α β : ℝ)
-    (h1 : Integrable (fun w : Fin n → ℝ => (∏ i, heatKernel r (x i - w i)) * ψ w))
-    (h2 : Integrable (fun w : Fin n → ℝ => (∏ i, heatKernel r (x i - w i)) * φ w)) :
-    PP r (fun w => α * ψ w + β * φ w) x = α * PP r ψ x + β * PP r φ x := by
-  unfold PP
-  rw [← integral_const_mul, ← integral_const_mul, ← integral_add (h1.const_mul _) (h2.const_mul _)]
-  exact integral_congr_ae (Eventually.of_forall fun w => by dsimp only; ring)
+  · simp [hka_npos hr]
+  · exact PP_integrable hr ((gap_hk_meas r (x j) i).mul hφ) (fun w => gap_hk_bd hr _ (hC w)) x
 
 private lemma uco_src {n : ℕ} (t : ℝ) (x : Fin n → ℝ) :
     ∫ s in (0 : ℝ)..t, PP (t - s) (fun _ => (0 : ℝ)) x = 0 := by simp [PP]
@@ -15054,70 +14354,16 @@ private lemma uco_lin {T : ℝ} {a b : ℝ → Multiset ℝ → ℝ} {K K' : ℕ
     (hbm : ∀ n : ℕ, Measurable (fun p : ℝ × (Fin n → ℝ) => b p.1 (cf p.2)))
     (haK : ∀ s L, |a s L| ≤ K L.card) (hbK : ∀ s L, |b s L| ≤ K' L.card) (α β : ℝ) :
     Hier T (fun t L => α * a t L + β * b t L) (fun _ _ _ => 0) := by
-  intro n x t ht htT
-  have e1 := ha n x t ht htT
-  have e2 := hb n x t ht htT
-  rw [uco_src, add_zero] at e1 e2 ⊢
-  have p1 : PP t (fun w => α * a 0 (cf w) + β * b 0 (cf w)) x =
-      α * PP t (fun w => a 0 (cf w)) x + β * PP t (fun w => b 0 (cf w)) x := by
-    refine uco_PP_lin α β (PP_integrable ht ((ham n).comp measurable_prodMk_left) (C := K n)
-      (fun w => ?_) x) (PP_integrable ht ((hbm n).comp measurable_prodMk_left) (C := K' n)
-      (fun w => ?_) x)
-    · simpa [cf_card] using haK 0 (cf w)
-    · simpa [cf_card] using hbK 0 (cf w)
-  have p2 : ∀ i j : Fin n, (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => heatKernel (t - s) (x j - w i) *
-        ((α * a s (ce w j) + β * b s (ce w j)) - (α * a s (cf (Function.update w j (w i))) +
-          β * b s (cf (Function.update w j (w i)))))) x) =
-      α * (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => heatKernel (t - s) (x j - w i) *
-        ucoD a i j s w) x) +
-      β * (∫ s in (0 : ℝ)..t, PP (t - s) (fun w => heatKernel (t - s) (x j - w i) *
-        ucoD b i j s w) x) := by
-    intro i j
-    have i1 := PP_col_intble (uco_D_meas ham i j) (uco_D_bd haK i j) t ht.le x i j
-    have i2 := PP_col_intble (uco_D_meas hbm i j) (uco_D_bd hbK i j) t ht.le x i j
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add (i1.const_mul _) (i2.const_mul _)]
-    refine intervalIntegral.integral_congr fun s _ => ?_
-    have m1 : Measurable (ucoD a i j s) := (uco_D_meas ham i j).comp measurable_prodMk_left
-    have m2 : Measurable (ucoD b i j s) := (uco_D_meas hbm i j).comp measurable_prodMk_left
-    rw [← uco_PP_lin α β (uco_col_intble m1 (uco_D_bd haK i j s) _ x i j)
-      (uco_col_intble m2 (uco_D_bd hbK i j s) _ x i j)]
-    congr 1
-    funext w
-    simp only [ucoD]
-    ring
-  simp only [p1, p2, Finset.sum_add_distrib, ← Finset.mul_sum]
-  rw [e1, e2]
-  simp only [ucoD]
-  ring
+  simpa only [mul_zero, add_zero] using
+    hier_lin ham hbm haK hbK (fun _ => gap_nice0) (fun _ => gap_nice0) ha hb α β
 
 section field
 variable {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {u : ℝ≥0 → ℝ → Ω → ℝ}
 
-omit mΩ in
-private lemma uco_prod_mem (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (t : ℝ≥0) (ω : Ω)
-    (L : Multiset ℝ) : (L.map (fun x => u t x ω)).prod ∈ Icc (0 : ℝ) 1 := by
-  induction L using Multiset.induction_on with
-  | empty => simp
-  | cons a L ih =>
-    simp only [Multiset.map_cons, Multiset.prod_cons]
-    exact ⟨mul_nonneg (hu t a ω).1 ih.1, (mul_le_of_le_one_left ih.1 (hu t a ω).2).trans ih.2⟩
-
-private lemma uco_prod_meas (hm : ∀ t x, Measurable (u t x)) (t : ℝ≥0) (L : Multiset ℝ) :
-    Measurable (fun ω => (L.map (fun x => u t x ω)).prod) := by
-  induction L using Multiset.induction_on with
-  | empty => simp
-  | cons a L ih =>
-    simp only [Multiset.map_cons, Multiset.prod_cons]
-    exact (hm t a).mul ih
-
 private lemma uco_prod_int (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : ∀ t x, Measurable (u t x))
     (t : ℝ≥0) (L : Multiset ℝ) : Integrable (fun ω => (L.map (fun x => u t x ω)).prod) P :=
-  Integrable.of_bound (uco_prod_meas hm t L).aestronglyMeasurable 1
-    (Eventually.of_forall fun ω => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (uco_prod_mem hu t ω L).1]
-      exact (uco_prod_mem hu t ω L).2)
+  ito_int (uni_prod_meas hm t L) (uni_prod_abs hu t L)
 
 private lemma uco_one_sub (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : ∀ t x, Measurable (u t x))
     (t : ℝ≥0) (L : Multiset ℝ) : 1 - mom P (fun _ => 1) u t L =
@@ -15127,15 +14373,8 @@ private lemma uco_one_sub (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : 
 
 private lemma uco_mom_zero {ε : ℝ} (hi : ∀ x, ∀ᵐ ω ∂P, u 0 x ω = 1 - ε) (L : Multiset ℝ) :
     mom P (fun _ => 1) u 0 L = (1 - ε) ^ L.card := by
-  have h : ∀ᵐ ω ∂P, (L.map (fun x => u 0 x ω)).prod = (1 - ε) ^ L.card := by
-    induction L using Multiset.induction_on with
-    | empty => simp
-    | cons a L ih =>
-      filter_upwards [ih, hi a] with ω h1 h2
-      simp only [Multiset.map_cons, Multiset.prod_cons, Multiset.card_cons, h1, h2]
-      ring
-  unfold mom
-  rw [integral_congr_ae (g := fun _ => (1 - ε) ^ L.card) (h.mono fun ω h => by simp [h])]
+  change mom P (law_mon u []) u 0 L = _
+  rw [law_mom_zero hi L]
   simp
 private lemma uco_hsub (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : ∀ t x, Measurable (u t x))
     (t : ℝ≥0) (L L' : Multiset ℝ) : 1 - mom P (fun _ => 1) u t (L + L') ≤
@@ -15144,8 +14383,8 @@ private lemma uco_hsub (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : ∀
     fun L => (integrable_const (1 : ℝ)).sub (uco_prod_int (P := P) hu hm t L)
   rw [uco_one_sub hu hm, uco_one_sub hu hm, uco_one_sub hu hm, ← integral_add (hI L) (hI L')]
   refine integral_mono (hI (L + L')) ((hI L).add (hI L')) fun ω => ?_
-  have h1 := (uco_prod_mem hu t ω L).2
-  have h2 := (uco_prod_mem hu t ω L').2
+  have h1 := (uni_prod_mem hu t L ω).2
+  have h2 := (uni_prod_mem hu t L' ω).2
   simp only [Multiset.map_add, Multiset.prod_add]
   nlinarith [mul_nonneg (sub_nonneg.2 h1) (sub_nonneg.2 h2)]
 
@@ -15156,8 +14395,8 @@ private lemma uco_hmono (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : �
     fun L => (integrable_const (1 : ℝ)).sub (uco_prod_int (P := P) hu hm t L)
   rw [uco_one_sub hu hm, uco_one_sub hu hm]
   refine integral_mono (hI L) (hI (L + L')) fun ω => ?_
-  have h1 := uco_prod_mem hu t ω L
-  have h2 := (uco_prod_mem hu t ω L').2
+  have h1 := uni_prod_mem hu t L ω
+  have h2 := (uni_prod_mem hu t L' ω).2
   simp only [Multiset.map_add, Multiset.prod_add]
   nlinarith [mul_nonneg h1.1 (sub_nonneg.2 h2)]
 
@@ -15170,22 +14409,12 @@ private lemma uco_hrep (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : ∀
   rw [uco_one_sub hu hm, ← integral_indicator_one hms]
   refine integral_mono (hI _) ((integrable_const (1 : ℝ)).indicator hms) fun ω => ?_
   by_cases hω : u t x ω < 1
-  · have := (uco_prod_mem hu t ω (Multiset.replicate k x)).1
+  · have := (uni_prod_mem hu t (Multiset.replicate k x) ω).1
     rw [indicator_of_mem (show ω ∈ {ω | u t x ω < 1} from hω)]
     simp only [Pi.one_apply]
     linarith
   · have h3 : u t x ω = 1 := le_antisymm (hu _ _ _).2 (not_lt.1 hω)
     simp [h3]
-
-private lemma uco_hab (hu : ∀ t x ω, u t x ω ∈ Icc (0 : ℝ) 1) (hm : ∀ t x, Measurable (u t x))
-    (t : ℝ≥0) (L : Multiset ℝ) : |mom P (fun _ => 1) u t L| ≤ 1 := by
-  have h1 : 0 ≤ mom P (fun _ => 1) u t L :=
-    integral_nonneg fun ω => by simpa using (uco_prod_mem hu t ω L).1
-  have h2 : 0 ≤ 1 - mom P (fun _ => 1) u t L := by
-    rw [uco_one_sub hu hm]
-    exact integral_nonneg fun ω => by simpa using (uco_prod_mem hu t ω L).2
-  rw [abs_of_nonneg h1]
-  linarith
 
 private lemma uco_hone {ε : ℝ} (hi : ∀ x, ∀ᵐ ω ∂P, u 0 x ω = 1 - ε)
     (hH : ∀ T, Hier T (fun r L => mom P (fun _ => 1) u r.toNNReal L) (fun _ _ _ => 0))
@@ -15263,20 +14492,6 @@ private lemma uco_sol_hier {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure �
   simp only [zero_add, zero_mul, mul_zero, integral_zero, Finset.sum_const_zero] at h
   exact h
 
-private lemma uco_nn_meas (n : ℕ) {A : ℝ≥0 → Multiset ℝ → ℝ}
-    (h : Measurable (fun p : ℝ≥0 × (Fin n → ℝ) => A p.1 (cf p.2))) :
-    Measurable fun p : ℝ × (Fin n → ℝ) => A p.1.toNNReal (cf p.2) := by
-  have h2 : Measurable fun p : ℝ × (Fin n → ℝ) => (p.1.toNNReal, p.2) :=
-    (measurable_real_toNNReal.comp measurable_fst).prodMk measurable_snd
-  exact h.comp h2
-
-private lemma uco_sol_meas {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {u : ℝ≥0 → ℝ → Ω → ℝ} (hm : ∀ t x, Measurable (u t x))
-    (hc : ∀ ω, Continuous fun p : ℝ≥0 × ℝ => u p.1 p.2 ω) (n : ℕ) :
-    Measurable (fun p : ℝ × (Fin n → ℝ) => mom P (fun _ => 1) u p.1.toNNReal (cf p.2)) :=
-  uco_nn_meas n (A := mom P (fun _ => 1) u)
-    (mom_meas (P := P) (G := fun _ => 1) measurable_const (field_meas hm hc) n)
-
 private lemma uco_of_sol {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
     {F : Filtration ℝ≥0 mΩ} {u : ℝ≥0 → ℝ → Ω → ℝ} {ε C : ℝ} (hε : 0 < ε)
     (hS : Sol (fun _ => 0) (fun _ => 1 - ε) P F u)
@@ -15285,7 +14500,8 @@ private lemma uco_of_sol {Ω : Type} [mΩ : MeasurableSpace Ω] {P : Measure Ω}
   have hP := hS.prob
   have hm : ∀ t x, Measurable (u t x) := fun t x => (hS.adapted t x).mono (F.le t) le_rfl
   refine ⟨_, uco_mk (a := fun r L => mom P (fun _ => 1) u r.toNNReal L) hε (uco_sol_hier hS 1)
-    (uco_sol_meas hm hS.cont) (fun t L => uco_hab hS.mem hm _ L) (fun t => by simp [mom])
+    (fun n => by simpa only [zero_add] using uni_mom_meas (P := P) measurable_const hm hS.cont 0 n)
+    (fun t L => uni_mom_abs (by simp) hS.mem _ L) (fun t => by simp [mom])
     (fun t y => uco_hone hS.init (uco_sol_hier hS) _ y)
     (fun t L L' => uco_hsub hS.mem hm _ L L') (fun t L L' => uco_hmono hS.mem hm _ L L')
     (fun L => ?_) (fun t ht ht1 k x => ?_)⟩
@@ -15418,8 +14634,8 @@ private lemma uco_hier_lim {T : ℝ} {V : ℕ → ℝ → Multiset ℝ → ℝ} 
     · have h0 : 0 ≤ ∏ i, heatKernel t (x i - w i) := Finset.prod_nonneg fun k _ => hk_nonneg _ _
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg h0]
       exact mul_le_mul_of_nonneg_left (hb m w) h0
-  · exact uco_col_lim ht x i j (φ := fun m => ucoD (V m) i j) (ψ := ucoD U i j)
-      (fun m => uco_D_meas (hm m) i j) (fun m => uco_D_bd (hK m) i j)
+  · exact uco_col_lim ht x i j (φ := fun m => uniC (V m) i j) (ψ := uniC U i j)
+      (fun m => uniC_meas (hm m) i j) (fun m => uniC_bd (hK m) i j)
       (fun s w => (hl s _).sub (hl s _))
 
 private lemma uco_clamp {V : ℝ → Multiset ℝ → ℝ} {c : ℝ → ℝ} (hc : ∀ t, 0 ≤ t → t ≤ 1 → c t = t)
@@ -15484,16 +14700,10 @@ private theorem exists_U : ∃ (U : ℝ → Multiset ℝ → ℝ) (CU : ℝ), Is
 
 /-! ### Existence with the jump -/
 
-/-- clamp to `[0, 1]` -/
-private noncomputable def ex2_c (z : ℝ) : ℝ := Set.projIcc (0 : ℝ) 1 zero_le_one z
 /-- regularised drift: powers above `m + 1` (and the jump at `1`) are replaced by `z ^ (m + 1)` -/
 private noncomputable def ex2_b (b : ℕ → ℝ) (binf : ℝ) (m : ℕ) (z : ℝ) : ℝ :=
-  (∑' k, b k * ex2_c z ^ min k (m + 1)) + binf * ex2_c z ^ (m + 1)
+  (∑' k, b k * limaCl z ^ min k (m + 1)) + binf * limaCl z ^ (m + 1)
 
-private lemma ex2_c_mem (z : ℝ) : ex2_c z ∈ Icc (0 : ℝ) 1 :=
-  (Set.projIcc (0 : ℝ) 1 zero_le_one z).2
-private lemma ex2_c_eq {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) : ex2_c z = z := by
-  rw [ex2_c, Set.projIcc_of_mem zero_le_one hz]
 private lemma ex2_pow {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) (n : ℕ) : |z ^ n| ≤ 1 := by
   rw [abs_of_nonneg (pow_nonneg hz.1 n)]; exact pow_le_one₀ hz.1 hz.2
 private lemma ex2_mul {a z : ℝ} (hz : |z| ≤ 1) : ‖a * z‖ ≤ |a| := by
@@ -15503,26 +14713,26 @@ private lemma ex2_summ {b : ℕ → ℝ} (hs : Summable b) {z : ℝ} (hz : z ∈
   Summable.of_norm_bounded hs.abs fun _ => ex2_mul (ex2_pow hz _)
 private lemma ex2_b_cont {b : ℕ → ℝ} (hs : Summable b) (binf : ℝ) (m : ℕ) :
     Continuous (ex2_b b binf m) := by
-  have hc : Continuous ex2_c := continuous_subtype_val.comp continuous_projIcc
+  have hc : Continuous limaCl := limaCl_cont
   unfold ex2_b
   exact (continuous_tsum (fun k => continuous_const.mul (hc.pow (min k (m + 1)))) hs.abs
-    fun k z => ex2_mul (ex2_pow (ex2_c_mem z) _)).add (continuous_const.mul (hc.pow (m + 1)))
+    fun k z => ex2_mul (ex2_pow (limaCl_mem z) _)).add (continuous_const.mul (hc.pow (m + 1)))
 private lemma ex2_b_bdd {b : ℕ → ℝ} (hs : Summable b) (binf : ℝ) (m : ℕ) (z : ℝ) :
     |ex2_b b binf m z| ≤ (∑' k, |b k|) + |binf| := by
-  refine (abs_add_le _ _).trans (add_le_add ?_ (ex2_mul (ex2_pow (ex2_c_mem z) _)))
-  exact tsum_of_norm_bounded hs.abs.hasSum fun k => ex2_mul (ex2_pow (ex2_c_mem z) _)
+  refine (abs_add_le _ _).trans (add_le_add ?_ (ex2_mul (ex2_pow (limaCl_mem z) _)))
+  exact tsum_of_norm_bounded hs.abs.hasSum fun k => ex2_mul (ex2_pow (limaCl_mem z) _)
 private lemma ex2_b_zero {b : ℕ → ℝ} (binf : ℝ) (m : ℕ) : ex2_b b binf m 0 = drift b binf 0 := by
-  have h0 : ex2_c 0 = 0 := ex2_c_eq ⟨le_rfl, zero_le_one⟩
+  have h0 : limaCl 0 = 0 := limaCl_eq ⟨le_rfl, zero_le_one⟩
   rw [ex2_b, h0, drift, driftSeries, tsum_eq_single 0, tsum_eq_single 0]
   · simp
   · intro k hk; simp [hk]
   · intro k hk; simp [hk]
 private lemma ex2_b_one {b : ℕ → ℝ} (binf : ℝ) (m : ℕ) : ex2_b b binf m 1 = drift b binf 1 := by
-  have h0 : ex2_c 1 = 1 := ex2_c_eq ⟨zero_le_one, le_rfl⟩
+  have h0 : limaCl 1 = 1 := limaCl_eq ⟨zero_le_one, le_rfl⟩
   simp [ex2_b, h0, drift, driftSeries]
 private lemma ex2_b_lim {b : ℕ → ℝ} (hs : Summable b) (binf : ℝ) {z : ℝ} (hz : z ∈ Icc (0 : ℝ) 1) :
     Tendsto (fun m => ex2_b b binf m z) atTop (𝓝 (drift b binf z)) := by
-  simp only [ex2_b, ex2_c_eq hz]
+  simp only [ex2_b, limaCl_eq hz]
   refine Tendsto.add ?_ (Tendsto.const_mul _ ?_)
   · refine tendsto_tsum_of_dominated_convergence hs.abs (fun k => ?_)
       (Eventually.of_forall fun m k => ex2_mul (ex2_pow hz _))
@@ -15564,7 +14774,7 @@ private lemma ex2_b_lip {b : ℕ → ℝ} (hs : Summable b) (binf : ℝ) (m : �
     rw [← (ex2_summ hs hz _).tsum_sub (ex2_summ hs hy _)]
     refine tsum_of_norm_bounded (E := ℝ) (hs.abs.hasSum.mul_right _) fun k => ?_
     rw [← mul_sub]; exact key k _ (min_le_right _ _)
-  simp only [ex2_b, ex2_c_eq hz, ex2_c_eq hy]
+  simp only [ex2_b, limaCl_eq hz, limaCl_eq hy]
   rw [add_sub_add_comm]
   refine (abs_add_le _ _).trans ((add_le_add h1 h2).trans_eq (by ring))
 private lemma ex2_b_diff {b : ℕ → ℝ} (hs : Summable b) (binf : ℝ) {j m : ℕ} (hjm : j ≤ m) {z : ℝ}
@@ -15584,7 +14794,7 @@ private lemma ex2_b_diff {b : ℕ → ℝ} (hs : Summable b) (binf : ℝ) {j m :
       exact sub_nonneg.2 (an (by omega))
     · rw [min_eq_right h, abs_sub_comm, abs_of_nonneg (sub_nonneg.2 (an (by omega)))]
       exact sub_le_sub_left (an (min_le_right _ _)) _
-  simp only [ex2_b, ex2_c_eq hz]
+  simp only [ex2_b, limaCl_eq hz]
   rw [add_sub_add_comm]
   refine (abs_add_le _ _).trans ((add_le_add h1 h2).trans_eq (by ring))
 
@@ -15609,14 +14819,7 @@ private lemma ex2_K_fin (t : ℝ≥0) (x : ℝ) : IsFiniteMeasure (ex2_K t x) :=
     intro s
     have h1 := ofReal_integral_eq_lintegral_ofReal (hk_integrable (t - s) x)
       (Eventually.of_forall fun y => hk_nonneg _ _)
-    refine (le_of_eq h1.symm).trans ?_
-    rcases lt_or_ge 0 ((t : ℝ) - s) with h | h
-    · rw [hk_integral h]; simp
-    · have h2 : ∀ y, heatKernel (t - s) (x - y) = 0 := fun y => by
-        rw [heatKernel, Real.sqrt_eq_zero_of_nonpos (mul_nonpos_of_nonneg_of_nonpos
-          (by positivity) h)]
-        simp
-      simp [h2]
+    exact h1.symm.trans_le ((ENNReal.ofReal_le_ofReal (hk_mass_le _ x)).trans (by simp))
   refine (lintegral_mono h).trans_lt ?_
   rw [lintegral_const, Measure.restrict_apply_univ, Real.volume_Ioc]
   exact ENNReal.mul_lt_top (by simp) ENNReal.ofReal_lt_top
@@ -15624,9 +14827,6 @@ private lemma ex2_K_pos (t : ℝ≥0) (x : ℝ) : ∀ᵐ p ∂(ex2_K t x), 0 < p
   (withDensity_absolutelyContinuous _ _).ae_le
     ((ae_restrict_mem (measurableSet_Ioc.prod MeasurableSet.univ)).mono fun _ hp => hp.1.1)
 
-private lemma ex2_int {α : Type*} [MeasurableSpace α] {μ : Measure α} [IsFiniteMeasure μ]
-    {g : α → ℝ} (hg : Measurable g) {C : ℝ} (hC : ∀ a, |g a| ≤ C) : Integrable g μ :=
-  Integrable.of_bound hg.aestronglyMeasurable C (Eventually.of_forall hC)
 private lemma ex2_sq {Ω : Type*} [MeasurableSpace Ω] {κ : Measure (ℝ × ℝ)} [IsFiniteMeasure κ]
     {P : Measure Ω} [IsProbabilityMeasure P] {v : ℝ × ℝ → Ω → ℝ}
     (hv : Measurable fun q : (ℝ × ℝ) × Ω => v q.1 q.2) (hvm : ∀ p ω, v p ω ∈ Icc (0 : ℝ) 1)
@@ -15643,20 +14843,20 @@ private lemma ex2_sq {Ω : Type*} [MeasurableSpace Ω] {κ : Measure (ℝ × ℝ
   have hwa : ∀ p ω, |v p ω ^ (j + 1) - v p ω ^ (m + 1)| ≤ 1 := fun p ω => by
     rw [abs_of_nonneg (hw p ω).1]; exact (hw p ω).2
   have hwi : Integrable (fun q : (ℝ × ℝ) × Ω => v q.1 q.2 ^ (j + 1) - v q.1 q.2 ^ (m + 1))
-      (κ.prod P) := ex2_int ((hv.pow_const _).sub (hv.pow_const _)) fun q => hwa q.1 q.2
+      (κ.prod P) := ito_int ((hv.pow_const _).sub (hv.pow_const _)) fun q => hwa q.1 q.2
   rw [integral_integral_swap hwi, ← integral_const_mul]
   refine integral_mono_of_nonneg (Eventually.of_forall fun ω => sq_nonneg _)
     (hwi.integral_prod_right.const_mul _) (Eventually.of_forall fun ω => ?_)
   have hiw : Integrable (fun p => v p ω ^ (j + 1) - v p ω ^ (m + 1)) κ :=
-    ex2_int (((hvω ω).pow_const _).sub ((hvω ω).pow_const _)) fun p => hwa p ω
+    ito_int (((hvω ω).pow_const _).sub ((hvω ω).pow_const _)) fun p => hwa p ω
   have hI0 : 0 ≤ ∫ p, (v p ω ^ (j + 1) - v p ω ^ (m + 1)) ∂κ := integral_nonneg fun p => (hw p ω).1
   have hI1 : ∫ p, (v p ω ^ (j + 1) - v p ω ^ (m + 1)) ∂κ ≤ κ.real univ := by
     refine (integral_mono hiw (integrable_const 1) fun p => (hw p ω).2).trans ?_
     simp
   have hD : |(∫ p, β₁ (v p ω) ∂κ) - ∫ p, β₂ (v p ω) ∂κ| ≤
       Cb * ∫ p, (v p ω ^ (j + 1) - v p ω ^ (m + 1)) ∂κ := by
-    have i1 : Integrable (fun p => β₁ (v p ω)) κ := ex2_int (h1.comp (hvω ω)) fun p => hb1 _
-    have i2 : Integrable (fun p => β₂ (v p ω)) κ := ex2_int (h2.comp (hvω ω)) fun p => hb2 _
+    have i1 : Integrable (fun p => β₁ (v p ω)) κ := ito_int (h1.comp (hvω ω)) fun p => hb1 _
+    have i2 : Integrable (fun p => β₂ (v p ω)) κ := ito_int (h2.comp (hvω ω)) fun p => hb2 _
     rw [← integral_sub i1 i2, ← integral_const_mul]
     rw [← Real.norm_eq_abs]
     exact norm_integral_le_of_norm_le (hiw.const_mul _)
@@ -15785,11 +14985,6 @@ private lemma ex2_eta (A : ℕ → ℕ → ℝ) {K : ℝ} (hK : ∀ j m, j ≤ m
 section
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {F : Filtration ℝ≥0 mΩ} {P : Measure Ω}
   {W : Set (ℝ × ℝ) → Ω → ℝ} {u : ℝ≥0 → ℝ → Ω → ℝ} {B f : ℝ → ℝ}
-private lemma ex2_vm (h : Mild B f P F W u) :
-    Measurable fun q : (ℝ × ℝ) × Ω => u q.1.1.toNNReal q.1.2 q.2 :=
-  (field_meas (fun t x => (h.adapted t x).mono (F.le t) le_rfl) h.cont).comp
-    (((measurable_fst.comp measurable_fst).real_toNNReal.prodMk
-      (measurable_snd.comp measurable_fst)).prodMk measurable_snd)
 private lemma ex2_drm (h : Mild B f P F W u) {β : ℝ → ℝ} (hβ : Measurable β) (t : ℝ≥0) (x : ℝ) :
     Measurable (dr β u t x) := by
   have := ex2_K_fin t x
@@ -15798,7 +14993,7 @@ private lemma ex2_drm (h : Mild B f P F W u) {β : ℝ → ℝ} (hβ : Measurabl
   rw [this]
   have h2 : StronglyMeasurable
       (Function.uncurry fun (ω : Ω) (p : ℝ × ℝ) => β (u p.1.toNNReal p.2 ω)) :=
-    ((hβ.comp (ex2_vm h)).comp measurable_swap).stronglyMeasurable
+    ((hβ.comp (sem_ur h)).comp measurable_swap).stronglyMeasurable
   exact h2.integral_prod_right.measurable
 omit mΩ in
 private lemma ex2_drb {β : ℝ → ℝ} {C : ℝ} (hβ : ∀ z, |β z| ≤ C) (t : ℝ≥0) (x : ℝ) (ω : Ω) :
@@ -15897,7 +15092,7 @@ private lemma ex2_PL {b : ℕ → ℝ} {binf : ℝ} (hs : Summable b) {f : ℝ �
     exact sq_le_sq' (by linarith [h1.1, h2.2]) (by linarith [h1.2, h2.1])
   have hDi : ∀ j m, Integrable (fun ω => (dr (ex2_b b binf m) (u m) t x ω -
       dr (ex2_b b binf j) (u m) t x ω) ^ 2) (P m) := fun j m =>
-    ex2_int (((ex2_drm (hM m) (hβm m) t x).sub (ex2_drm (hM m) (hβm j) t x)).pow_const _)
+    ito_int (((ex2_drm (hM m) (hβm m) t x).sub (ex2_drm (hM m) (hβm j) t x)).pow_const _)
       fun ω => by
       rw [abs_of_nonneg (sq_nonneg _)]; exact hDb j m ω
   have hAK : ∀ j m, A j m ≤ (2 * (Cb * L)) ^ 2 := fun j m =>
@@ -15907,12 +15102,12 @@ private lemma ex2_PL {b : ℕ → ℝ} {binf : ℝ} (hs : Summable b) {f : ℝ �
       A j m ≤ Cb ^ 2 * L * ∫ p, ex2_G U (4 * CU * Cb) i j p ∂(ex2_K t x) := by
     intro i j m hjm
     have h1 := ex2_sq (κ := ex2_K t x) (P := P m)
-      (v := fun p ω => u m p.1.toNNReal p.2 ω) (ex2_vm (hM m)) (fun p ω => (hM m).mem _ _ ω)
+      (v := fun p ω => u m p.1.toNNReal p.2 ω) (sem_ur (hM m)) (fun p ω => (hM m).mem _ _ ω)
       (hβm m) (hβm j) (hβb m) (hβb j) hjm (fun z hz => ex2_b_diff hs binf hjm hz)
     simp only [hA, ex2_dr]
     refine h1.trans (mul_le_mul_of_nonneg_left ?_ (mul_nonneg (sq_nonneg _) hL0))
     refine integral_mono_of_nonneg (Eventually.of_forall fun p => integral_nonneg fun ω => ?_)
-      (ex2_int (ex2_Gm hU _ i j) (ex2_Gb hU (by have := hU.C_nonneg; positivity) i j))
+      (ito_int (ex2_Gm hU _ i j) (ex2_Gb hU (by have := hU.C_nonneg; positivity) i j))
       (Eventually.of_forall fun p => ex2_gapE hU (hβm m) (hβb m) hf hfm (hM m) hjm i p)
     have hv := (hM m).mem p.1.toNNReal p.2 ω
     exact sub_nonneg.2 (pow_le_pow_of_le_one hv.1 hv.2 (by omega))

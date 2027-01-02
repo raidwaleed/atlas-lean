@@ -8,7 +8,7 @@ $$
 
 and that $\sum_j g(j/N)(j/N)\,\omega^N_j\to\int_0^1 g(y)\,y\,\nu(dy)$ for all $g\in C[0,1]$, for a Borel measure $\nu$ on $(0,1)$ with $\int_0^1 x\,\nu(dx)<\infty$ (the ancestral, or legacy, polymorphisms).
 
-Let $X_t$ be the limiting diffusion with generator $x(1-x)\frac{d^2}{dx^2}+\gamma x(1-x)\frac{d}{dx}$, scale function $s(x)=(1-e^{-\gamma x})/\gamma$, speed measure $m(dx)=e^{\gamma x}\,dx/(x(1-x))$, symmetric transition density $p(t,x,y)$ with respect to $m$, and $Q_tf(x)=\int_0^1 p(t,x,y)f(y)\,m(dy)$.
+Let $X_t$ be the limiting diffusion with generator $x(1-x)\frac{d^2}{dx^2}+\gamma x(1-x)\frac{d}{dx}$, scale function $s(x)=(1-e^{-\gamma x})/\gamma$ for $\gamma\ne0$ and $s(x)=x$ for $\gamma=0$ (assumed here; source not consulted), its limit as $\gamma\to0$, since the first formula is $0/0$ at $\gamma=0$, which $\sigma_N=0$ allows, speed measure $m(dx)=e^{\gamma x}\,dx/(x(1-x))$, symmetric transition density $p(t,x,y)$ with respect to $m$, and $Q_tf(x)=\int_0^1 p(t,x,y)f(y)\,m(dy)$.
 
 **Theorem (polymorphic sites).** For every $f\in C[0,1]$ with $f(0)=f(1)=0$ such that $f(x)/x$ extends continuously to $[0,1]$,
 

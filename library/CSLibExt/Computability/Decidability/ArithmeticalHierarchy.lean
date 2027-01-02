@@ -67,8 +67,7 @@ Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Lemma 4.2. -/
 theorem computablePred_comp {P : ℕ → Prop} (hP : ComputablePred P) {g : ℕ → ℕ}
     (hg : Computable g) : ComputablePred (fun w ↦ P (g w)) := by
   rw [computablePred_iff_partrec_charFun] at hP ⊢
-  have h1 := Partrec.comp hP hg
-  exact h1.of_eq (fun _ ↦ rfl)
+  exact (Partrec.comp hP hg).of_eq fun _ ↦ rfl
 
 /-- **The first projection of the pairing function is computable.** Let
 $\langle a, b \rangle$ denote the pairing bijection $\mathbb{N} \times \mathbb{N} \to \mathbb{N}$,
@@ -96,13 +95,8 @@ $\langle a, b \rangle = b^2 + a$ if $a < b$ and $\langle a, b \rangle = a^2 + a 
 is a computable function of its two arguments.
 
 Source: Rogers, *Theory of Recursive Functions and Effective Computability*, §1.3. -/
-theorem computable_pair : Computable₂ Nat.pair := by
-  apply Primrec₂.to_comp
-  apply Primrec₂.nat_iff.2
-  apply Nat.Primrec.of_eq
-    (Nat.Primrec.succ.comp (Nat.Primrec.pair Nat.Primrec.left Nat.Primrec.right))
-  intro n
-  simp [Nat.unpaired]
+theorem computable_pair : Computable₂ Nat.pair :=
+  Primrec₂.natPair.to_comp
 
 /-- **Computable predicates are closed under precomposition with pairing.** Let
 $\langle a, b \rangle$ denote the pairing bijection $\mathbb{N} \times \mathbb{N} \to \mathbb{N}$,
@@ -113,10 +107,8 @@ $(a, b) \in \mathbb{N} \times \mathbb{N}$ with $\langle a, b \rangle \in Q$ is d
 Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Lemma 4.2. -/
 theorem computablePred_comp_prod {Q : ℕ → Prop} (hQ : ComputablePred Q) :
     ComputablePred (fun p : ℕ × ℕ ↦ Q (Nat.pair p.1 p.2)) := by
-  obtain ⟨fQ, hfQ, hQeq⟩ := ComputablePred.computable_iff.1 hQ
-  refine ComputablePred.computable_iff.2 ⟨fun p : ℕ × ℕ ↦ fQ (Nat.pair p.1 p.2),
-    hfQ.comp computable_pair, ?_⟩
-  rw [hQeq]
+  obtain ⟨fQ, hfQ, rfl⟩ := ComputablePred.computable_iff.1 hQ
+  exact ComputablePred.computable_iff.2 ⟨_, hfQ.comp computable_pair, rfl⟩
 
 
 /-- **The hierarchy is closed under computable precomposition.** Let $n$ be a natural number
@@ -131,24 +123,14 @@ theorem comp_closure (n : ℕ) :
     (∀ P : ℕ → Prop, IsPi n P → ∀ g : ℕ → ℕ, Computable g →
       IsPi n (fun w ↦ P (g w))) := by
   induction n with
-  | zero =>
-    exact ⟨fun _ hP _ hg ↦ computablePred_comp hP hg,
-      fun _ hP _ hg ↦ computablePred_comp hP hg⟩
+  | zero => constructor <;> exact fun _ hP _ ↦ computablePred_comp hP
   | succ n ih =>
-    obtain ⟨ihS, ihP⟩ := ih
-    have hpair : ∀ g : ℕ → ℕ, Computable g →
-        Computable (fun z : ℕ ↦ Nat.pair (g z.unpair.1) z.unpair.2) := fun g hg ↦
-      Computable₂.comp computable_pair (hg.comp computable_unpair_fst)
-        computable_unpair_snd
-    refine ⟨?_, ?_⟩
-    · intro P hP g hg
-      obtain ⟨Q, hQ, hiff⟩ := hP
-      refine ⟨fun z ↦ Q (Nat.pair (g z.unpair.1) z.unpair.2),
-        ihP Q hQ _ (hpair g hg), fun w ↦ by simpa [Nat.unpair_pair] using hiff (g w)⟩
-    · intro P hP g hg
-      obtain ⟨Q, hQ, hiff⟩ := hP
-      refine ⟨fun z ↦ Q (Nat.pair (g z.unpair.1) z.unpair.2),
-        ihS Q hQ _ (hpair g hg), fun w ↦ by simpa [Nat.unpair_pair] using hiff (g w)⟩
+    have hpair (g : ℕ → ℕ) (hg : Computable g) :
+        Computable (fun z : ℕ ↦ Nat.pair (g z.unpair.1) z.unpair.2) :=
+      computable_pair.comp (hg.comp computable_unpair_fst) computable_unpair_snd
+    constructor <;> rintro P ⟨Q, hQ, hiff⟩ g hg
+    · exact ⟨_, ih.2 Q hQ _ (hpair g hg), fun w ↦ by simpa using hiff (g w)⟩
+    · exact ⟨_, ih.1 Q hQ _ (hpair g hg), fun w ↦ by simpa using hiff (g w)⟩
 
 /-- **Every Σₙ predicate is Πₙ₊₁.** Let $\Sigma_n$ and $\Pi_n$ be the levels of the arithmetical
 hierarchy of predicates on $\mathbb{N}$: $\Sigma_0 = \Pi_0$ is the class of computable predicates,
@@ -162,14 +144,8 @@ The proof adds a dummy universal quantifier.
 
 Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 4.3. -/
 theorem sigma_subset_pi_succ {n : ℕ} {P : ℕ → Prop} (h : IsSigma n P) :
-    IsPi (n + 1) P := by
-  refine ⟨fun w ↦ P w.unpair.1, (comp_closure n).1 P h _ computable_unpair_fst,
-    fun x ↦ ?_⟩
-  constructor
-  · intro hP _
-    simpa [Nat.unpair_pair] using hP
-  · intro h
-    simpa [Nat.unpair_pair] using h 0
+    IsPi (n + 1) P :=
+  ⟨_, (comp_closure n).1 P h _ computable_unpair_fst, fun x ↦ by simp⟩
 
 /-- **Every Πₙ set is Σₙ₊₁.** For every natural number $n$, every set of natural numbers in the
 class $\Pi_n$ of the arithmetical hierarchy is also in $\Sigma_{n+1}$; that is,
@@ -177,15 +153,8 @@ $\Pi_n \subseteq \Sigma_{n+1}$, by adding a dummy existential quantifier.
 
 Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 4.3. -/
 theorem pi_subset_sigma_succ {n : ℕ} {P : ℕ → Prop} (h : IsPi n P) :
-    IsSigma (n + 1) P := by
-  refine ⟨fun w ↦ P w.unpair.1, (comp_closure n).2 P h _ computable_unpair_fst,
-    fun x ↦ ?_⟩
-  constructor
-  · intro hP
-    exact ⟨0, by simpa [Nat.unpair_pair] using hP⟩
-  · intro h
-    obtain ⟨y, hy⟩ := h
-    simpa [Nat.unpair_pair] using hy
+    IsSigma (n + 1) P :=
+  ⟨_, (comp_closure n).2 P h _ computable_unpair_fst, fun x ↦ by simp⟩
 
 /-- **Monotonicity of the hierarchy.** For every natural number $n$, writing $\Sigma_n$ and $\Pi_n$
 for the classes of the arithmetical hierarchy, every $\Sigma_n$ set of natural numbers is in
@@ -204,14 +173,9 @@ theorem mono_aux : ∀ n : ℕ,
     exact ⟨fun _ hP ↦ pi_subset_sigma_succ (n := 0) hP,
       fun _ hP ↦ sigma_subset_pi_succ (n := 0) hP⟩
   | succ n ih =>
-    obtain ⟨ihS, ihP⟩ := ih
-    refine ⟨?_, ?_⟩
-    · intro P hP
-      obtain ⟨Q, hQ, hiff⟩ := hP
-      exact ⟨Q, ihP Q hQ, hiff⟩
-    · intro P hP
-      obtain ⟨Q, hQ, hiff⟩ := hP
-      exact ⟨Q, ihS Q hQ, hiff⟩
+    constructor <;> rintro P ⟨Q, hQ, hiff⟩
+    · exact ⟨Q, ih.2 Q hQ, hiff⟩
+    · exact ⟨Q, ih.1 Q hQ, hiff⟩
 
 /-- **Every Σₙ predicate is Σₙ₊₁.** Let $\Sigma_n$ and $\Pi_n$ be the levels of the arithmetical
 hierarchy of predicates on $\mathbb{N}$: $\Sigma_0 = \Pi_0$ is the class of computable predicates,
@@ -244,10 +208,9 @@ $\Pi_{n+1}$.
 
 Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 4.3. -/
 theorem sigma_pi_subset_delta_succ {n : ℕ} {P : ℕ → Prop}
-    (h : IsSigma n P ∨ IsPi n P) : IsDelta (n + 1) P := by
-  cases h with
-  | inl hS => exact ⟨sigma_mono hS, sigma_subset_pi_succ hS⟩
-  | inr hP => exact ⟨pi_subset_sigma_succ hP, pi_mono hP⟩
+    (h : IsSigma n P ∨ IsPi n P) : IsDelta (n + 1) P :=
+  h.elim (fun hS ↦ ⟨sigma_mono hS, sigma_subset_pi_succ hS⟩)
+    (fun hP ↦ ⟨pi_subset_sigma_succ hP, pi_mono hP⟩)
 
 /-- **Σ₁ is the class of recursively enumerable predicates.** A predicate $P$ on $\mathbb{N}$ is
 recursively enumerable if and only if it is in $\Sigma_1$, that is, if and only if there is a
@@ -260,58 +223,20 @@ This is the first level of Post's theorem.
 Source: Soare, *Recursively Enumerable Sets and Degrees*, Ch. I, Theorem 4.4 (Post). -/
 theorem sigma_one_eq_re {P : ℕ → Prop} : IsSigma 1 P ↔ REPred P := by
   constructor
-  · intro h
-    obtain ⟨Q, hQ, hiff⟩ := h
-    have hQ' : REPred (fun p : ℕ × ℕ ↦ Q (Nat.pair p.1 p.2)) :=
-      (computablePred_comp_prod hQ).to_re
-    have hRE : REPred (fun x : ℕ ↦ ∃ y, Q (Nat.pair x y)) :=
-      MetaMathlibExt.REPred.exists (R := fun a b ↦ Q (Nat.pair a b)) hQ'
-    exact hRE.of_eq (fun x ↦ (hiff x).symm)
+  · rintro ⟨Q, hQ, hiff⟩
+    exact (MetaMathlibExt.REPred.exists (R := fun a b ↦ Q (Nat.pair a b))
+      (computablePred_comp_prod hQ).to_re).of_eq fun x ↦ (hiff x).symm
   · intro hP
-    have hP' : Partrec (fun a : ℕ ↦ Part.assert (P a) (fun _ ↦ Part.some ())) := hP
     have hf : Partrec (fun a : ℕ ↦
         (Part.assert (P a) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))) :=
-      hP'.map (Computable.const (0 : ℕ)).to₂
+      Partrec.map hP (Computable.const (0 : ℕ)).to₂
     obtain ⟨c, hc⟩ := Nat.Partrec.Code.exists_code.1 (Partrec.nat_iff.1 hf)
-    have hiff : ∀ x, P x ↔ (Nat.Partrec.Code.eval c x).Dom := fun x ↦ by
-      rw [hc]
-      change P x ↔ ((Part.assert (P x) (fun _ ↦ Part.some ())).map (fun _ ↦ (0 : ℕ))).Dom
-      rw [Part.map_Dom]
-      constructor
-      · intro h
-        exact Part.dom_iff_mem.2
-          ⟨(), Part.mem_assert h (Part.mem_some_iff.2 rfl)⟩
-      · intro hDom
-        obtain ⟨z, hz⟩ := Part.dom_iff_mem.1 hDom
-        obtain ⟨h, -⟩ := Part.mem_assert_iff.1 hz
-        exact h
-    refine ⟨fun w ↦ ((Nat.Partrec.Code.evaln w.unpair.2 c w.unpair.1).isSome = true),
-      ?_, fun x ↦ ?_⟩
-    · have hcomp : Computable (fun w : ℕ ↦
-          (Nat.Partrec.Code.evaln w.unpair.2 c w.unpair.1).isSome) :=
-        (Primrec.option_isSome.to_comp).comp
-          ((Nat.Partrec.Code.primrec_evaln.to_comp).comp
-            (Computable.pair
-              (Computable.pair computable_unpair_snd (Computable.const c))
-              computable_unpair_fst))
-      exact ComputablePred.computable_iff.2
-        ⟨fun w ↦ (Nat.Partrec.Code.evaln w.unpair.2 c w.unpair.1).isSome, hcomp, rfl⟩
-    · constructor
-      · intro h
-        obtain ⟨x', hx'⟩ := Part.dom_iff_mem.1 ((hiff x).1 h)
-        obtain ⟨k, hk⟩ := Nat.Partrec.Code.evaln_complete.1 hx'
-        refine ⟨k, ?_⟩
-        change ((Nat.Partrec.Code.evaln (Nat.pair x k).unpair.2 c
-          (Nat.pair x k).unpair.1).isSome = true)
-        rw [Nat.unpair_pair]
-        exact Option.isSome_iff_exists.2 ⟨x', hk⟩
-      · intro h
-        obtain ⟨y, hy⟩ := h
-        apply (hiff x).2
-        have hy' : (Nat.Partrec.Code.evaln y c x).isSome = true := by
-          have h2 := hy
-          rw [Nat.unpair_pair] at h2
-          exact h2
-        obtain ⟨x', hx'⟩ := Option.isSome_iff_exists.1 hy'
-        exact Part.dom_iff_mem.2 ⟨x', Nat.Partrec.Code.evaln_sound hx'⟩
+    have htest : Computable (fun w : ℕ ↦ (Nat.Partrec.Code.evaln w.unpair.2 c w.unpair.1).isSome) :=
+      Primrec.option_isSome.to_comp.comp (Nat.Partrec.Code.primrec_evaln.to_comp.comp
+        ((computable_unpair_snd.pair (Computable.const c)).pair computable_unpair_fst))
+    refine ⟨_, ComputablePred.computable_iff.2 ⟨_, htest, rfl⟩, fun x ↦ ?_⟩
+    have hiff : P x ↔ (Nat.Partrec.Code.eval c x).Dom := by simp [hc, Part.assert]
+    simp only [hiff, Part.dom_iff_mem, Nat.Partrec.Code.evaln_complete, Nat.unpair_pair,
+      Option.isSome_iff_exists, Option.mem_def]
+    exact exists_comm
 end Cslib.Decidability

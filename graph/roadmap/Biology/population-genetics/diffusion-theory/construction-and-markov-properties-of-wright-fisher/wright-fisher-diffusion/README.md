@@ -45,11 +45,12 @@
 
 - [Convergence and PDEs of the neutral Gegenbauer series](kimura-1955-eigen-series-convergence-and-pde-for.md)
 - [Spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md)
+- [Absorbed neutral Wright–Fisher paths stay absorbed](absorbed-neutral-wright-fisher-paths-stay-absorbed.md)
 - [Law and moments of the absorption time of the neutral Wright–Fisher diffusion](law-of-the-neutral-absorption-time.md)
 
 - [Robertson's limit of artificial selection](robertson-s-limit-of-artificial-selection.md)
 
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 
 - [Loss of alleles and invariance of faces in the K-allele diffusion](loss-of-alleles-and-face-invariance-in-the-k-allele-diffusion.md)
 - [Laplace transform of the absorption time of the neutral Wright–Fisher diffusion](laplace-transform-of-the-absorption-time.md)

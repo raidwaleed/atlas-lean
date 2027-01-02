@@ -4,7 +4,7 @@ Let $K_t$ be the [neutral Wright–Fisher kernel](../construction-and-markov-pro
 
 $$Q_{t, x}(A) = \frac{K_t(x, A)}{K_t(x, (0, 1))}, \qquad A \subseteq (0, 1) \text{ Borel},$$
 
-converges weakly to the uniform law on $(0, 1)$ as $t \to \infty$: $\int f\,dQ_{t, x} \to \int_0^1 f(y)\,dy$ for every bounded continuous $f \colon (0, 1) \to \mathbb R$. The limit is the same for every interior starting point $x$. Starting points $x = 0$ and $x = 1$ are excluded: there $K_t(x, (0, 1)) = 0$ for every $t$, as the [identification page](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md) states, and $Q_{t, x}$ is undefined.
+converges weakly to the uniform law on $(0, 1)$ as $t \to \infty$: $\int f\,dQ_{t, x} \to \int_0^1 f(y)\,dy$ for every bounded continuous $f \colon (0, 1) \to \mathbb R$. The limit is the same for every interior starting point $x$. Starting points $x = 0$ and $x = 1$ are excluded: there $K_t(x, (0, 1)) = 0$ for every $t$, as the [identification page](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md) states, and $Q_{t, x}$ is undefined.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ converges weakly to the uniform law on $(0, 1)$ as $t \to \infty$: $\int f\,dQ_{
 ## Proof depends on
 
 - [Survival asymptotics of the neutral Wright–Fisher diffusion](survival-asymptotics-of-the-neutral-wright-fisher-diffusion.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Convergence and PDEs of the neutral Gegenbauer series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-1955-eigen-series-convergence-and-pde-for.md)
 
 ## Expansion

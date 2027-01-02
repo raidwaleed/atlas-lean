@@ -7,7 +7,9 @@ Let $H_0=-\Delta$ in complex $L^2(\mathbb R^n)$, with domain $H^2(\mathbb R^n)$,
 - [Short-range condition from exterior resolvent tails](short-range-condition-from-exterior-resolvent-tails.md)
 - [Maximal multiplication operator on $L^2$](../../../integral-and-multiplication/free-laplacian/maximal-multiplication-operator.md)
 - [Sum of two partial semilinear maps](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/operator-sum-on-the-common-domain.md)
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on

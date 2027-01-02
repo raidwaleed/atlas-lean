@@ -20,7 +20,7 @@ $$P_k = \binom{n}{k}\int_0^\infty \mu e^{-\mu a}\, \epsilon(a)^k (1 - \epsilon(a
 
 A newly acquired partner has $k$ partners (counting the new one) with probability $q_k = (n-k+1)P_{k-1}/(n\bar F)$, and one end of a uniformly chosen partnership has $k$ partners with probability $Q_k = k P_k / (n(1-\bar F))$.
 
-## Expansion
+## Proof sketch
 
 Since sites are independent and the age distribution is stationary, the free-site fraction gains $\mu$ from newborns (all sites free), gains $(\sigma+\mu)(1-F)$ from dissolutions, loses $\rho F \cdot F$ from pairing (a free site pairs at rate $\rho F$) and $\mu F$ from deaths, giving a scalar Riccati equation; its unique root in $(0,1)$ solves $\rho F^2 + (\sigma + 2\mu)F - (\sigma + 2\mu) = 0$ and is globally attracting on $[0,1]$. For fixed $F = \bar F$, each site of a living individual is a two-state Markov chain started free, with occupancy probability $\epsilon(a)$; independence of the $n$ sites gives a binomial count, and averaging over the exponential age distribution gives $P_k$. The size-biased laws $q_k$ and $Q_k$ follow because a potential partner with $k-1$ partners offers $n - k + 1$ free sites, and an individual with $k$ partners appears in $k$ partnerships.
 

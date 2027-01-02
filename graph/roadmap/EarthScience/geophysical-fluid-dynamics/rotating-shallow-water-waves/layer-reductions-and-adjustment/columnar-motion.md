@@ -31,16 +31,16 @@ of height, and $V$ and the thickness $h=H+\eta$ satisfy the nonlinear
 
 ## Depends on
 
-- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
+- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
 - [An integral curve on a set of times](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/integral-curves-of-time-dependent-vector-fields/an-integral-curve-on-a-set-of-times.md)
 - [Rotating shallow-water equations](../f-plane-and-beta-plane-shallow-water-equations.md)
 
 ## Proof depends on
 
-- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
+- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
 - [Symmetry of mixed partial derivatives](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
 - [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 
 ## Sources
 

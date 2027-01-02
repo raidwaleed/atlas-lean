@@ -12,7 +12,7 @@ that is, some loop runs only through active reactions, in their active direction
 2. there is $y \in \mathbb{R}^m$ with $\operatorname{sign}\big((A^\top y)_i\big) = -\operatorname{sign}(v_i)$ whenever $v_i \ne 0$;
 3. there is $G \in \mathbb{R}^n$ with $N G = 0$, where the rows of $N$ span the null space of $A$, and $\operatorname{sign}(G_i) = -\operatorname{sign}(v_i)$ whenever $v_i \ne 0$.
 
-## Expansion
+## Proof sketch
 
 The sign-pattern alternative (exactly one of: some $x \ne 0$ with $Ax = 0$ and $\operatorname{sign}(x_i) \in \{d_i, 0\}$ for all $i$; some $y$ with $\operatorname{sign}((A^\top y)_i) = d_i$ whenever $d_i \ne 0$) follows from Gordan's theorem applied to the matrix obtained from $A$ by deleting the columns with $d_i = 0$ and negating those with $d_i = -1$. Taking $d = \operatorname{sign}(v)$ and replacing $y$ by $-y$ gives 1 $\Leftrightarrow$ 2. Since the null space of $A$ is the orthogonal complement of the row space, $NG = 0$ iff $G = A^\top y$ for some $y$, giving 2 $\Leftrightarrow$ 3. Thermodynamically, $y$ plays the role of metabolite formation energies and $G = A^\top y$ of reaction Gibbs energies, which must be negative in the direction of positive flux.
 

@@ -7,6 +7,8 @@ For the term map $t$ of [A CPS translation of λΔ](a-cps-translation-of-lambda-
 1. **Conversion:** if $M =_{\beta\Delta} N$, then $t(M) =_\beta t(N)$.
 2. **Infinite reductions:** if an infinite $\beta\Delta$-reduction starts at $M$, then an infinite β-reduction starts at $t(M)$.
 
+Both are propositions of the lecture notes below: 8.6.5 for the first and 8.6.6 for the second, which is stated there without proof. Consequently $\to_{\beta\Delta}$ is strongly normalizing on typable terms of the simply typed [λΔ-calculus](the-lambda-delta-calculus.md), since $t$ maps them to typable simply typed λ-terms (Corollary 8.6.7 there).
+
 ## Depends on
 
 - [The λΔ-calculus](the-lambda-delta-calculus.md)

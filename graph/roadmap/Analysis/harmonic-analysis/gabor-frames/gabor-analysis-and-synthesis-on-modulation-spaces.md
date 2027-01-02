@@ -24,6 +24,7 @@ There is a constant $C = C(d, \alpha, \beta)$ such that for all $g, \gamma \in S
 ## Proof depends on
 
 - [Summable local suprema of the Short-Time Fourier Transform on Feichtinger's algebra](../modulation-spaces-and-uncertainty/stft-summable-local-suprema.md)
+- [Mixed-norm sequence spaces: convolution and box integrals](../modulation-spaces-and-uncertainty/mixed-norm-sequences-on-a-lattice.md)
 - [Time-frequency covariance of the Short-Time Fourier Transform](../time-frequency-representations/stft-covariance-property.md)
 - [Duality of modulation spaces and the Wiener amalgam bridge](../modulation-spaces-and-uncertainty/modulation-space-duality-and-wiener-amalgam-bridge.md)
 
@@ -31,9 +32,10 @@ There is a constant $C = C(d, \alpha, \beta)$ such that for all $g, \gamma \in S
 
 A good expansion first compares the statement with §12.2 of Gröchenig's book, then gives pages for:
 
-- the mixed sequence spaces $\ell^{p,q}$ and the bound of a convolution on $\mathbb Z^{2d}$ with an $\ell^1$ array in the $\ell^{p,q}$ norm;
-- the bound of the $\ell^{p,q}$ norm of the integrals of $|F|$ over the boxes $\lambda + [0,\alpha)^d \times [0,\beta)^d$ by the $L^{p,q}(\mathbb R^{2d})$ norm of $F$;
+- the pointwise bound of $|V_g f|$ by the convolution of $|V_\phi f|$ with $|V_g\phi|$, for $f\in S_0'(\mathbb R^d)$ and windows $g,\phi\in S_0(\mathbb R^d)$ with $\|\phi\|_2=1$;
 - the analysis and the synthesis bound separately.
+
+The mixed sequence spaces $\ell^{p,q}$, the bound of a convolution with an $\ell^1$ array and the bound by integrals over the boxes $\lambda + [0,\alpha)^d \times [0,\beta)^d$ have a page, linked above.
 
 ## Sources
 

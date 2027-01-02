@@ -16,6 +16,25 @@ fixed. Write $d_{\rm TV}$ for the supremum of the absolute probability
 difference over Borel sets, $\varphi$ for the standard normal density and
 $x^+=\max(x,0)$.
 
+**Theorem.** Let the data be drawn under $P_{\theta_0}$ and let $h_n>0$ with
+$h_n\to0$. Then:
+
+1. *Concentration.* For every sequence $M_n\to\infty$,
+
+    $$
+    \Pi_{n,h_n}\bigl(|\theta-\theta_0|>M_n\max(h_n,n^{-1/2})\mid S_n\bigr)\to0
+    \quad\text{in }P_{\theta_0}\text{-probability.}
+    $$
+
+2. *Asymptotic normality.* If $h_n=o(n^{-1/2})$, then the total-variation
+   distance between $\Pi_{n,h_n}(\cdot\mid S_n)$ and $\mathcal N(S_n,1/n)$
+   tends to $0$ in $P_{\theta_0}$-probability.
+
+A tolerance that does not tend to zero gives no concentration: for fixed
+$h>0$, as $n\to\infty$ the ABC posterior converges to the prior restricted to
+$[\theta_0-h,\theta_0+h]$ and renormalized, in total variation and for
+$P_{\theta_0}$-almost every sequence of observations.
+
 ## Depends on
 
 - [Rejection ABC returns the tolerance-conditioned posterior](abc-rejection-target-law-and-zero-tolerance-disc.md)

@@ -114,17 +114,21 @@ private lemma fermat_dixon {f₁ g₁ f₂ g₂ F G s t : ℂ} (h₁ : f₁ ^ 3 
   have e2 := (mul_eq_zero.mp ((mul_eq_zero.mp eβ).resolve_left hB0)).resolve_left hst
   exact ⟨by linear_combination -e1, by linear_combination e2⟩
 
+/-- If `z`, `w`, their sum and their difference avoid the lattice, the chord has nonzero
+abscissa difference. -/
+private lemma weierstrassP_sub_ne_zero {L : PeriodPair} {z w : ℂ}
+    (hz : z ∉ L.lattice) (hw : w ∉ L.lattice) (hadd : z + w ∉ L.lattice)
+    (hsub : z - w ∉ L.lattice) : L.weierstrassP z - L.weierstrassP w ≠ 0 := by
+  intro he
+  exact ((L.weierstrassP_eq_weierstrassP_iff hw hz).mp (sub_eq_zero.mp he).symm).elim hsub hadd
+
 private lemma derivWeierstrassP_add_chord (L : PeriodPair) (hg₂ : L.g₂ = 0) {z w : ℂ}
     (hw : w ∉ L.lattice) (hz : z ∉ L.lattice) (hadd : z + w ∉ L.lattice)
     (hsub : z - w ∉ L.lattice) :
     L.derivWeierstrassP (z + w) =
       -((L.derivWeierstrassP z - L.derivWeierstrassP w) / (L.weierstrassP z - L.weierstrassP w) *
         (L.weierstrassP (z + w) - L.weierstrassP z) + L.derivWeierstrassP z) := by
-  have hd : L.weierstrassP z - L.weierstrassP w ≠ 0 := by
-    intro he
-    rcases (L.weierstrassP_eq_weierstrassP_iff hz hw).mp (sub_eq_zero.mp he) with h | h
-    · exact hsub (by simpa using L.lattice.neg_mem h)
-    · exact hadd (by simpa [add_comm] using h)
+  have hd := weierstrassP_sub_ne_zero hz hw hadd hsub
   have hU : ∀ᶠ t in 𝓝 z, t ∉ L.lattice ∧ t + w ∉ L.lattice ∧ t - w ∉ L.lattice := by
     have h1 := L.isClosed_lattice.isOpen_compl.mem_nhds hz
     have h2 : ∀ᶠ t in 𝓝 z, t + w ∉ L.lattice :=
@@ -188,21 +192,11 @@ private lemma dixon_add (L : PeriodPair) (hg₂ : L.g₂ = 0)
       g (z + w) * (1 - f z ^ 3 * f w ^ 3) =
         g z * g w - f z * f w * (f z * g w ^ 2 + f w * g z ^ 2) := by
   intro f g
-  have hd : L.weierstrassP z - L.weierstrassP w ≠ 0 := by
-    intro he
-    rcases (L.weierstrassP_eq_weierstrassP_iff hz hw).mp (sub_eq_zero.mp he) with h | h
-    · exact hsub (by simpa using L.lattice.neg_mem h)
-    · exact hadd (by simpa [add_comm] using h)
-  have hx31 : L.weierstrassP (z + w) - L.weierstrassP z ≠ 0 := by
-    intro he
-    rcases (L.weierstrassP_eq_weierstrassP_iff hadd hz).mp (sub_eq_zero.mp he) with h | h
-    · exact hw (by simpa using L.lattice.neg_mem h)
-    · exact h2zw (by convert h using 1; ring)
-  have hx32 : L.weierstrassP (z + w) - L.weierstrassP w ≠ 0 := by
-    intro he
-    rcases (L.weierstrassP_eq_weierstrassP_iff hadd hw).mp (sub_eq_zero.mp he) with h | h
-    · exact hz (by convert L.lattice.neg_mem h using 1; ring)
-    · exact hz2w (by convert h using 1; ring)
+  have hd := weierstrassP_sub_ne_zero hz hw hadd hsub
+  have hx31 := weierstrassP_sub_ne_zero hadd hz
+    (by rwa [add_right_comm, ← two_mul]) (by simpa using hw)
+  have hx32 := weierstrassP_sub_ne_zero hadd hw
+    (by rwa [add_assoc, ← two_mul]) (by simpa using hz)
   have hchord := derivWeierstrassP_add_chord L hg₂ hw hz hadd hsub
   have c₁ := hcurve z hz
   have c₂ := hcurve w hw
@@ -238,23 +232,16 @@ private lemma dixon_add (L : PeriodPair) (hg₂ : L.g₂ = 0)
     rw [hxt, h0]
     ring
   have hsum : (1 - t) * (y₁ + 9) + t * (y₂ + 9) = 9 - y₃ := by linear_combination -hyt
+  have weighted (r s : ℂ) : (1 - t) * (y₁ + 9) * (r / (y₁ + 9)) +
+      t * (y₂ + 9) * (s / (y₂ + 9)) = (1 - t) * r + t * s := by
+    rw [mul_assoc (1 - t), mul_div_cancel₀ _ h9z', mul_assoc t, mul_div_cancel₀ _ h9w']
   have hF : ((1 - t) * (y₁ + 9) + t * (y₂ + 9)) * (6 * x₃ / (9 - y₃)) =
       (1 - t) * (y₁ + 9) * (6 * x₁ / (9 + y₁)) + t * (y₂ + 9) * (6 * x₂ / (9 + y₂)) := by
-    have e₁ : (1 - t) * (y₁ + 9) * (6 * x₁ / (9 + y₁)) = (1 - t) * (6 * x₁) := by
-      field_simp
-      ring
-    have e₂ : t * (y₂ + 9) * (6 * x₂ / (9 + y₂)) = t * (6 * x₂) := by
-      field_simp
-      ring
-    rw [hsum, mul_div_cancel₀ _ h9b, e₁, e₂, hxt]
+    rw [hsum, mul_div_cancel₀ _ h9b, add_comm 9 y₁, add_comm 9 y₂, weighted, hxt]
     ring
   have hG : ((1 - t) * (y₁ + 9) + t * (y₂ + 9)) * ((-y₃ - 9) / (9 - y₃)) =
       (1 - t) * (y₁ + 9) * ((y₁ - 9) / (y₁ + 9)) + t * (y₂ + 9) * ((y₂ - 9) / (y₂ + 9)) := by
-    have e₁ : (1 - t) * (y₁ + 9) * ((y₁ - 9) / (y₁ + 9)) = (1 - t) * (y₁ - 9) := by
-      field_simp
-    have e₂ : t * (y₂ + 9) * ((y₂ - 9) / (y₂ + 9)) = t * (y₂ - 9) := by
-      field_simp
-    rw [hsum, mul_div_cancel₀ _ h9b, e₁, e₂]
+    rw [hsum, mul_div_cancel₀ _ h9b, weighted]
     linear_combination hyt
   have hfer := fermat_of_curve
   have hQ : (6 * x₃ / (9 - y₃)) ^ 3 + ((-y₃ - 9) / (9 - y₃)) ^ 3 = 1 := by
@@ -336,17 +323,19 @@ private lemma eis_mem_lattice_iff {L : PeriodPair} {ϖ : ℝ} (hϖ0 : ϖ ≠ 0) 
   · rintro ⟨m, n, rfl⟩
     exact ⟨m, n, by ring⟩
 
+/-- Real coordinates in the basis `1, ρ` agree with any integer coordinates of the same point. -/
+private lemma real_int_rho_eq {x y : ℝ} {m n : ℤ}
+    (h : (x : ℂ) + y * ρ₀ = m + n * ρ₀) : x = m ∧ y = n := by
+  have h' : ((x - m : ℝ) : ℂ) + ((y - n : ℝ) : ℂ) * ρ₀ = 0 := by
+    push_cast
+    linear_combination h
+  exact (rho_lin_indep h').imp sub_eq_zero.mp sub_eq_zero.mp
+
 /-- Integer coordinates in `ℤ + ℤρ` are unique. -/
 private lemma int_rho_eq {m n m' n' : ℤ}
     (h : (m : ℂ) + n * Complex.exp (2 * Real.pi * Complex.I / 3) =
       m' + n' * Complex.exp (2 * Real.pi * Complex.I / 3)) : m = m' ∧ n = n' := by
-  have h' : (((m - m' : ℤ) : ℝ) : ℂ) + ((n - n' : ℤ) : ℝ) *
-      Complex.exp (2 * Real.pi * Complex.I / 3) = 0 := by
-    push_cast
-    linear_combination h
-  obtain ⟨h1, h2⟩ := rho_lin_indep h'
-  exact ⟨by exact_mod_cast sub_eq_zero.mp (by exact_mod_cast h1),
-    by exact_mod_cast sub_eq_zero.mp (by exact_mod_cast h2)⟩
+  simpa using real_int_rho_eq (x := m) (y := n) (m := m') (n := n') (by simpa using h)
 
 private lemma lam_ne_zero {a b : ℤ} {ℓ : ℕ} (hℓ : ℓ.Prime) (hN : (ℓ : ℤ) = a ^ 2 - a * b + b ^ 2) :
     (a : ℂ) + b * ρ₀ ≠ 0 := by
@@ -393,20 +382,14 @@ private lemma notMem_of_re {L : PeriodPair} {ϖ : ℝ} (hϖ0 : ϖ ≠ 0) (hω₁
     (ϖ : ℂ) * ((x : ℂ) + y * ρ₀) ∉ L.lattice := by
   rw [eis_mem_lattice_iff hϖ0 hω₁ hω₂]
   rintro ⟨m, n, h⟩
-  have h' : (((x - m : ℝ)) : ℂ) + ((y - n : ℝ) : ℂ) * ρ₀ = 0 := by
-    push_cast
-    linear_combination h
-  exact hx m (sub_eq_zero.mp (rho_lin_indep h').1).symm
+  exact hx m (real_int_rho_eq h).1.symm
 
 private lemma notMem_of_im {L : PeriodPair} {ϖ : ℝ} (hϖ0 : ϖ ≠ 0) (hω₁ : L.ω₁ = ϖ)
     (hω₂ : L.ω₂ = ϖ * ρ₀) {x y : ℝ} (hy : ∀ n : ℤ, (n : ℝ) ≠ y) :
     (ϖ : ℂ) * ((x : ℂ) + y * ρ₀) ∉ L.lattice := by
   rw [eis_mem_lattice_iff hϖ0 hω₁ hω₂]
   rintro ⟨m, n, h⟩
-  have h' : (((x - m : ℝ)) : ℂ) + ((y - n : ℝ) : ℂ) * ρ₀ = 0 := by
-    push_cast
-    linear_combination h
-  exact hy n (sub_eq_zero.mp (rho_lin_indep h').2).symm
+  exact hy n (real_int_rho_eq h).2.symm
 
 private lemma int_ne_third (m : ℤ) : (m : ℝ) ≠ 1 / 3 := by
   intro h
@@ -578,19 +561,11 @@ private lemma eisPhi_continuousAt {L : PeriodPair} {ϖ : ℝ} {u : ℂ} (hz : (�
 /-- Near a point, an injective affine image avoids the lattice except possibly at the point. -/
 private lemma eventually_notMem_affine (L : PeriodPair) {α β : ℂ} (hα : α ≠ 0) (u : ℂ) :
     ∀ᶠ t in 𝓝[≠] u, α * t + β ∉ L.lattice := by
-  have hc : ContinuousAt (fun t : ℂ => α * t + β) u :=
-    ((continuous_const.mul continuous_id).add continuous_const).continuousAt
-  have h := hc.preimage_mem_nhds (L.compl_lattice_sdiff_singleton_mem_nhds (α * u + β))
-  filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with t ht htu
-  intro hmem
-  apply ht
-  refine ⟨hmem, ?_⟩
-  intro heq
-  apply htu
-  have : α * (t - u) = 0 := by
-    simp only [Set.mem_singleton_iff] at heq
-    linear_combination heq
-  exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hα)
+  have ht := ((hasDerivAt_const_mul (x := u) α).add_const β).tendsto_nhdsNE hα
+  refine ht.eventually (p := fun z => z ∉ L.lattice) ?_
+  have h := L.compl_lattice_sdiff_singleton_mem_nhds (α * u + β)
+  filter_upwards [nhdsWithin_le_nhds h, self_mem_nhdsWithin] with z hz hne
+  exact fun hmem => hz ⟨hmem, hne⟩
 
 /-- Off the lattice, `℘'` takes each nonzero value only at isolated points when `g₂ = 0`. -/
 private lemma eventually_derivWeierstrassP_ne {L : PeriodPair} (hg₂ : L.g₂ = 0) {z : ℂ}
@@ -617,6 +592,20 @@ private lemma eventually_derivWeierstrassP_ne {L : PeriodPair} (hg₂ : L.g₂ =
     exact hc (h0 ▸ h.self_of_nhds).symm
   · exact h
 
+/-- Off the lattice and away from zeros of `9 + ℘'`, both conditions persist locally. -/
+private lemma eventually_regular {L : PeriodPair} {z : ℂ} (hz : z ∉ L.lattice)
+    (h9 : 9 + L.derivWeierstrassP z ≠ 0) :
+    ∀ᶠ w in 𝓝 z, w ∉ L.lattice ∧ 9 + L.derivWeierstrassP w ≠ 0 := by
+  have hd : ContinuousAt (fun w => 9 + L.derivWeierstrassP w) z :=
+    continuousAt_const.add (L.analyticOnNhd_derivWeierstrassP z hz).continuousAt
+  exact Filter.Eventually.and (L.isClosed_lattice.isOpen_compl.mem_nhds hz) (hd.eventually_ne h9)
+
+/-- If two complex functions are continuous at `u` and agree in a punctured neighbourhood of `u`,
+they agree at `u`. -/
+private lemma eq_of_punctured {u : ℂ} {f g : ℂ → ℂ} (hf : ContinuousAt f u)
+    (hg : ContinuousAt g u) (he : f =ᶠ[𝓝[≠] u] g) : f u = g u :=
+  ((hf.eventuallyEq_nhds_iff_eventuallyEq_nhdsNE hg).mp he).eq_of_nhds
+
 /-- **Dixon's addition formula for `φ` and `ψ`**, wherever both sides are defined. -/
 private lemma eis_dixon' {L : PeriodPair} (hg₂ : L.g₂ = 0)
     (hcurve : ∀ t ∉ L.lattice, L.derivWeierstrassP t ^ 2 = 4 * L.weierstrassP t ^ 3 - 27)
@@ -639,83 +628,37 @@ private lemma eis_dixon' {L : PeriodPair} (hg₂ : L.g₂ = 0)
   obtain ⟨ca, ca'⟩ := eisPhi_continuousAt (u := u + v) hadd h9a
   have ca2 : ContinuousAt (fun t => eisPhi L ϖ (t + v)) u := ca.comp_of_eq hsh rfl
   have ca2' : ContinuousAt (fun t => eisPsi L ϖ (t + v)) u := ca'.comp_of_eq hsh rfl
-  have hopen (s : Set ℂ) (hs : IsOpen s) (f : ℂ → ℂ) (hf : ContinuousAt f u) (h : f u ∈ s) :
-      ∀ᶠ t in 𝓝[≠] u, f t ∈ s := nhdsWithin_le_nhds (hf.preimage_mem_nhds (hs.mem_nhds h))
-  have hm : ContinuousAt (fun t : ℂ => (ϖ : ℂ) * t) u :=
-    (continuous_const.mul continuous_id).continuousAt
-  have hm2 : ContinuousAt (fun t : ℂ => (ϖ : ℂ) * (t + v)) u :=
-    (continuous_const.mul (continuous_id.add continuous_const)).continuousAt
-  have hD : ContinuousAt (fun t : ℂ => 9 + L.derivWeierstrassP (ϖ * t)) u :=
-    continuousAt_const.add ((L.analyticOnNhd_derivWeierstrassP _ hz).continuousAt.comp_of_eq hm rfl)
-  have hD2 : ContinuousAt (fun t : ℂ => 9 + L.derivWeierstrassP (ϖ * (t + v))) u :=
-    continuousAt_const.add
-      ((L.analyticOnNhd_derivWeierstrassP _ hadd).continuousAt.comp_of_eq hm2 rfl)
-  have e1 := hopen _ L.isClosed_lattice.isOpen_compl _ hm hz
-  have e2 := hopen _ L.isClosed_lattice.isOpen_compl _ hm2 hadd
-  have e3 := hopen _ isOpen_ne _ hD h9z
-  have e4 := hopen _ isOpen_ne _ hD2 h9a
-  have e5 : ∀ᶠ t in 𝓝[≠] u, (ϖ : ℂ) * (t - v) ∉ L.lattice := by
-    filter_upwards [eventually_notMem_affine L (β := -(ϖ * v)) hϖ0' u] with t ht
-    convert ht using 2
-    ring
-  have e6 : ∀ᶠ t in 𝓝[≠] u, (ϖ : ℂ) * (2 * t + v) ∉ L.lattice := by
-    filter_upwards [eventually_notMem_affine L (β := ϖ * v) (mul_ne_zero hϖ0' two_ne_zero) u]
-      with t ht
-    convert ht using 2
-    ring
-  have e7 : ∀ᶠ t in 𝓝[≠] u, (ϖ : ℂ) * (t + 2 * v) ∉ L.lattice := by
-    filter_upwards [eventually_notMem_affine L (β := ϖ * (2 * v)) hϖ0' u] with t ht
-    convert ht using 2
-    ring
-  have e8 : ∀ᶠ t in 𝓝[≠] u, 9 - L.derivWeierstrassP (ϖ * (t + v)) ≠ 0 := by
+  have hm := hasDerivAt_const_mul (x := u) (ϖ : ℂ)
+  have ha := (hasDerivAt_const_mul (ϖ : ℂ)).comp_add_const u v
+  have reg := hm.continuousAt.tendsto.eventually (eventually_regular hz h9z)
+  have regAdd := ha.continuousAt.tendsto.eventually (eventually_regular hadd h9a)
+  have esub : ∀ᶠ t in 𝓝[≠] u, (ϖ : ℂ) * (t - v) ∉ L.lattice := by
+    simpa only [mul_sub, ← sub_eq_add_neg] using eventually_notMem_affine L (β := -(ϖ * v)) hϖ0' u
+  have eleft : ∀ᶠ t in 𝓝[≠] u, (ϖ : ℂ) * (2 * t + v) ∉ L.lattice := by
+    simpa only [mul_add, mul_assoc] using
+      eventually_notMem_affine L (β := ϖ * v) (mul_ne_zero hϖ0' two_ne_zero) u
+  have eright : ∀ᶠ t in 𝓝[≠] u, (ϖ : ℂ) * (t + 2 * v) ∉ L.lattice := by
+    simpa only [mul_add] using eventually_notMem_affine L (β := ϖ * (2 * v)) hϖ0' u
+  have eneg : ∀ᶠ t in 𝓝[≠] u, 9 - L.derivWeierstrassP (ϖ * (t + v)) ≠ 0 := by
     have hne := eventually_derivWeierstrassP_ne hg₂ hadd 9 (by norm_num)
-    have ht : Filter.Tendsto (fun t : ℂ => (ϖ : ℂ) * (t + v)) (𝓝[≠] u) (𝓝[≠] (ϖ * (u + v))) := by
-      refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-        (hm2.tendsto.mono_left nhdsWithin_le_nhds) ?_
-      filter_upwards [self_mem_nhdsWithin] with t htu
-      intro heq
-      apply htu
-      have : (ϖ : ℂ) * (t - u) = 0 := by
-        simp only [Set.mem_singleton_iff] at heq
-        linear_combination heq
-      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hϖ0')
-    filter_upwards [ht.eventually hne] with t h h0
-    exact h (by linear_combination -h0)
-  have hev : ∀ᶠ t in 𝓝[≠] u, _ := (((((((e1.and e2).and e3).and e4).and e5).and e6).and e7).and e8)
+    exact ((ha.tendsto_nhdsNE hϖ0').eventually hne).mono fun _ h => sub_ne_zero.mpr h.symm
+  have hev := ((reg.and regAdd).filter_mono nhdsWithin_le_nhds).and
+    (esub.and (eleft.and (eright.and eneg)))
   have key := hev.mono fun t ht => by
-    obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := ht
-    exact eis_dixon hg₂ hcurve ϖ (u := t) (v := v) h1 hw h2 h5 h6 h7 h3 h9w h4 h8
+    obtain ⟨⟨⟨hz', h9z'⟩, ha', h9a'⟩, hs, hl, hr, hn⟩ := ht
+    exact eis_dixon hg₂ hcurve ϖ (u := t) (v := v) hz' hw ha' hs hl hr h9z' h9w h9a' hn
+  have cden : ContinuousAt (fun t => 1 - eisPhi L ϖ t ^ 3 * eisPhi L ϖ v ^ 3) u :=
+    continuousAt_const.sub ((cu.pow 3).mul continuousAt_const)
+  have csum : ContinuousAt (fun t => eisPhi L ϖ t * eisPsi L ϖ v ^ 2 +
+      eisPhi L ϖ v * eisPsi L ϖ t ^ 2) u :=
+    (cu.mul continuousAt_const).add (continuousAt_const.mul (cu'.pow 2))
   constructor
-  · have hl : Filter.Tendsto (fun t => eisPhi L ϖ (t + v) * (1 - eisPhi L ϖ t ^ 3 *
-        eisPhi L ϖ v ^ 3) - (eisPhi L ϖ t * eisPsi L ϖ v ^ 2 + eisPhi L ϖ v * eisPsi L ϖ t ^ 2 -
-          eisPhi L ϖ t ^ 2 * eisPhi L ϖ v ^ 2 * eisPsi L ϖ t * eisPsi L ϖ v)) (𝓝[≠] u)
-        (𝓝 (eisPhi L ϖ (u + v) * (1 - eisPhi L ϖ u ^ 3 * eisPhi L ϖ v ^ 3) -
-          (eisPhi L ϖ u * eisPsi L ϖ v ^ 2 + eisPhi L ϖ v * eisPsi L ϖ u ^ 2 -
-            eisPhi L ϖ u ^ 2 * eisPhi L ϖ v ^ 2 * eisPsi L ϖ u * eisPsi L ϖ v))) := by
-      refine ContinuousAt.tendsto ?_ |>.mono_left nhdsWithin_le_nhds
-      exact (ca2.mul (continuousAt_const.sub ((cu.pow 3).mul continuousAt_const))).sub
-        (((cu.mul continuousAt_const).add (continuousAt_const.mul (cu'.pow 2))).sub
-          ((((cu.pow 2).mul continuousAt_const).mul cu').mul continuousAt_const))
-    have h0 : Filter.Tendsto (fun t => eisPhi L ϖ (t + v) * (1 - eisPhi L ϖ t ^ 3 *
-        eisPhi L ϖ v ^ 3) - (eisPhi L ϖ t * eisPsi L ϖ v ^ 2 + eisPhi L ϖ v * eisPsi L ϖ t ^ 2 -
-          eisPhi L ϖ t ^ 2 * eisPhi L ϖ v ^ 2 * eisPsi L ϖ t * eisPsi L ϖ v)) (𝓝[≠] u) (𝓝 0) :=
-      tendsto_const_nhds.congr' (key.mono fun t ht => (sub_eq_zero.mpr ht.1).symm)
-    exact sub_eq_zero.mp (tendsto_nhds_unique hl h0)
-  · have hl : Filter.Tendsto (fun t => eisPsi L ϖ (t + v) * (1 - eisPhi L ϖ t ^ 3 *
-        eisPhi L ϖ v ^ 3) - (eisPsi L ϖ t * eisPsi L ϖ v - eisPhi L ϖ t * eisPhi L ϖ v *
-          (eisPhi L ϖ t * eisPsi L ϖ v ^ 2 + eisPhi L ϖ v * eisPsi L ϖ t ^ 2))) (𝓝[≠] u)
-        (𝓝 (eisPsi L ϖ (u + v) * (1 - eisPhi L ϖ u ^ 3 * eisPhi L ϖ v ^ 3) -
-          (eisPsi L ϖ u * eisPsi L ϖ v - eisPhi L ϖ u * eisPhi L ϖ v *
-            (eisPhi L ϖ u * eisPsi L ϖ v ^ 2 + eisPhi L ϖ v * eisPsi L ϖ u ^ 2)))) := by
-      refine ContinuousAt.tendsto ?_ |>.mono_left nhdsWithin_le_nhds
-      exact (ca2'.mul (continuousAt_const.sub ((cu.pow 3).mul continuousAt_const))).sub
-        ((cu'.mul continuousAt_const).sub ((cu.mul continuousAt_const).mul
-          ((cu.mul continuousAt_const).add (continuousAt_const.mul (cu'.pow 2)))))
-    have h0 : Filter.Tendsto (fun t => eisPsi L ϖ (t + v) * (1 - eisPhi L ϖ t ^ 3 *
-        eisPhi L ϖ v ^ 3) - (eisPsi L ϖ t * eisPsi L ϖ v - eisPhi L ϖ t * eisPhi L ϖ v *
-          (eisPhi L ϖ t * eisPsi L ϖ v ^ 2 + eisPhi L ϖ v * eisPsi L ϖ t ^ 2))) (𝓝[≠] u) (𝓝 0) :=
-      tendsto_const_nhds.congr' (key.mono fun t ht => (sub_eq_zero.mpr ht.2).symm)
-    exact sub_eq_zero.mp (tendsto_nhds_unique hl h0)
+  · exact eq_of_punctured (ca2.mul cden)
+      (csum.sub ((((cu.pow 2).mul continuousAt_const).mul cu').mul continuousAt_const))
+      (key.mono fun _ h => h.1)
+  · exact eq_of_punctured (ca2'.mul cden)
+      ((cu'.mul continuousAt_const).sub ((cu.mul continuousAt_const).mul csum))
+      (key.mono fun _ h => h.2)
 
 /-- **Tripling for `φ` and `ψ`.** With `X = φ(u)³`, `φ(3u) P(X) = 3 φ(u) ψ(u) (1 - X + X²)²` and
 `ψ(3u) P(X) = s(X)`, where `P(X) = 1 + 2X - 8X² + 10X³ - 7X⁴ + X⁵` and
@@ -1378,9 +1321,7 @@ private lemma divisionValue_multiple_aux {L : PeriodPair} {ϖ : ℝ}
     (Polynomial.continuous_aeval _).continuousAt.comp_of_eq (c1.pow 3) rfl
   have cB : ContinuousAt (fun u => Polynomial.aeval (eisPhi L ϖ u ^ 3) (mulPoly k).2.1) u₀ :=
     (Polynomial.continuous_aeval _).continuousAt.comp_of_eq (c1.pow 3) rfl
-  have hlim := tendsto_nhds_unique_of_eventuallyEq
-    ((cn.mul cB).tendsto.mono_left nhdsWithin_le_nhds) ((c1.mul cA).tendsto.mono_left
-      nhdsWithin_le_nhds) key
+  have hlim := eq_of_punctured (cn.mul cB) (c1.mul cA) key
   change x * aeval (Λ ^ 3) (mulPoly k).2.1 = Λ * aeval (Λ ^ 3) (mulPoly k).1 at hlim
   rw [eA, eB] at hlim
   refine ⟨Λ * (Λ * A - x * B), T.mul_mem hΛT (T.sub_mem (T.mul_mem hΛT hA) (T.mul_mem hxT hB)), ?_⟩

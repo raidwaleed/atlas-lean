@@ -1,7 +1,7 @@
 # Gradient of the conjugate of a Legendre function
 
 Let $F : \bar D \to \mathbb R$ be a [Legendre function](legendre-function.md) on the closure of a nonempty open convex set
-$D \subseteq \mathbb R^d$, with dual space $D^* = \nabla F(D)$, and let
+$D \subseteq \mathbb R^d$, with [dual space](dual-space-of-a-legendre-function.md) $D^* = \nabla F(D)$, and let
 $F^*(u) = \sup_{x \in \bar D} \big(u^{\top} x - F(x)\big)$ be its [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md) (with $F = +\infty$ outside
 $\bar D$). Then:
 
@@ -15,11 +15,13 @@ D_F(x, y) = D_{F^*}\big(\nabla F(y), \nabla F(x)\big),
 $$
 
 where $D_{F^*}(u, v) = F^*(u) - F^*(v) - (u - v)^{\top} \nabla F^*(v)$ for $u, v \in D^*$ is the Bregman divergence of
-$F^*$.
+$F^*$, and $D_F$ is the [Bregman divergence](bregman-divergence-in-gradient-form.md) of $F$.
 
 ## Depends on
 
 - [Legendre function](legendre-function.md)
+- [Bregman divergence in gradient form](bregman-divergence-in-gradient-form.md)
+- [Dual space of a Legendre function](dual-space-of-a-legendre-function.md)
 - [Fenchel conjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-conj.md)
 - [Fenchel biconjugate](../../optimality-conditions-duality-and-subdifferentials/fenchel-moreau-theorem/fenchel-biconj.md)
 - [Bregman divergence (prox-function) of a distance-generating function](bregman.md)

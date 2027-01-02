@@ -9,6 +9,7 @@ Player $i$'s expected payoff is multilinear in the mixed strategies of the at mo
 ## Depends on
 
 - [Graphical game](graphical-game.md)
+- [Payoff in a graphical game](payoff-in-a-graphical-game.md)
 - [Additive approximate Nash equilibrium](../approximate-and-symmetric-equilibria/additive-approximate-nash-equilibrium.md)
 
 ## Sources

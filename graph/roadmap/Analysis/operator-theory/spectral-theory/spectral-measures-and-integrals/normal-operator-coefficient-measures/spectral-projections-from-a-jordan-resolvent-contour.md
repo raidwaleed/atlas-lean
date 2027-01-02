@@ -11,7 +11,9 @@ The integral is taken in the norm of the bounded operators. The spectrum enclose
 - [Jordan curves in the plane](../../../../../Dynamics/complex-dynamics/parameter-space-of-cubic-polynomials/is-jordan-curve.md)
 - [Jordan curve separation](../../../../../Topology/not-yet-classified/jordan-curve-separation.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md)
 

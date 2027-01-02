@@ -982,7 +982,7 @@ Appendix A.1)][lawleyJohnson2023slowest] (not read; unverified). -/
 theorem exponential_reference_moments (Q : Measure Ω') [IsProbabilityMeasure Q]
     (E : ℕ → Ω' → ℝ) (hE : ∀ i, Measurable (E i)) (hiE : iIndepFun E Q)
     {r : ℝ} (hr : 0 < r) (hl : ∀ i, HasLaw (E i) (expMeasure r) Q)
-    {A : ℝ} (_hA : 0 < A) {k n : ℕ} (hk : k < n) :
+    {A : ℝ} {k n : ℕ} (hk : k < n) :
     let Z := fun ω => slowestOrderStatistic E k n ω + log A / r
     let V := fun i : ℕ => ∑' j : ℕ, (((j + (i + 1) : ℕ) : ℝ) ^ 2)⁻¹
     (∫ ω, Z ω ∂Q) = ((harmonic n : ℝ) - harmonic k + log A) / r ∧
@@ -1020,7 +1020,7 @@ private theorem exp_exact {E : ℕ → Ω' → ℝ} (hE : ∀ i, Measurable (E i
     (∫ ω, slowestOrderStatistic E k n ω ∂Q) = (harmonic n : ℝ) - harmonic k ∧
     variance (slowestOrderStatistic E k n) Q = psi k - psi n := by
   simpa only [log_one, div_one, one_pow, add_zero, psi] using
-    exponential_reference_moments Q E hE hiE one_pos hl one_pos hk
+    exponential_reference_moments Q E hE hiE one_pos hl (A := 1) hk
 
 private theorem centered_stats {τ : ℕ → Ω → ℝ} (hτ : ∀ i, Measurable (τ i))
     (hi : iIndepFun τ P) (hd : ∀ i, IdentDistrib (τ i) (τ 0) P P)

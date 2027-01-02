@@ -21,11 +21,14 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Riemann–Liouville and Caputo fractional derivatives and the relation between them
 3. Fractional integration by parts
 4. Hardy–Littlewood theorem on fractional integrals between $L^p$ spaces and into Hölder classes
-5. Inversion of Abel's integral equation by the half-order derivative
-6. Grünwald–Letnikov derivative as a limit of fractional difference quotients
-7. Marchaud fractional derivative and its characterisation of the range of the fractional integral
-8. Leibniz rule for the fractional derivative of a product
-9. Linear fractional differential equations solved by the Mittag-Leffler function
+5. Grünwald–Letnikov derivative as a limit of fractional difference quotients
+6. Marchaud fractional derivative and its characterisation of the range of the fractional integral
+7. Leibniz rule for the fractional derivative of a product
+8. Linear fractional differential equations solved by the Mittag-Leffler function
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Abel's integral equation, its inversion formula and its relation to the half-order derivative (45E10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

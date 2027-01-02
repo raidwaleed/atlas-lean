@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.CurvePrincipalParts.AffinePoleClearing
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Consecutive pole orders at the boundary of an affine open

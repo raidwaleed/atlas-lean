@@ -470,6 +470,9 @@ noncomputable def profile (K : Capacity) (θ : ℝ≥0) : StieltjesFunction ℝ�
   right_continuous' _ := ((continuous_const.sub (K.continuous.comp
     (NNReal.continuous_coe.min continuous_const))).continuousAt).continuousWithinAt
 
+private lemma profile_apply (K : Capacity) (θ t : ℝ≥0) :
+    profile K θ t = 1 - K.survival (min (t : ℝ) (θ : ℝ)) := rfl
+
 /-- The Stieltjes law of the maximal-rate, stopped schedule, not an optimizer by definition. -/
 noncomputable def stopped (K : Capacity) (θ : ℝ≥0) : Measure ℝ≥0 := (profile K θ).measure
 
@@ -477,20 +480,20 @@ private lemma stopped_Iic (K : Capacity) (θ t : ℝ≥0) :
     stopped K θ (Iic t) = ENNReal.ofReal (1 - K.survival (min (t : ℝ) θ)) := by
   have hbot : Tendsto (profile K θ) atBot (𝓝 0) := by
     rw [atBot_eq_pure_of_isBot (isBot_bot : IsBot (0 : ℝ≥0))]
-    simpa [profile, K.initial, min_eq_left θ.coe_nonneg] using
+    simpa [profile_apply, K.initial, min_eq_left θ.coe_nonneg] using
       (tendsto_pure_nhds (profile K θ) (0 : ℝ≥0))
-  simpa [stopped, profile] using (profile K θ).measure_Iic hbot t
+  simpa [stopped, profile_apply] using (profile K θ).measure_Iic hbot t
 
 private lemma stopped_univ (K : Capacity) (θ : ℝ≥0) :
     stopped K θ univ = ENNReal.ofReal (1 - K.survival θ) := by
   have hbot : Tendsto (profile K θ) atBot (𝓝 0) := by
     rw [atBot_eq_pure_of_isBot (isBot_bot : IsBot (0 : ℝ≥0))]
-    simpa [profile, K.initial, min_eq_left θ.coe_nonneg] using
+    simpa [profile_apply, K.initial, min_eq_left θ.coe_nonneg] using
       (tendsto_pure_nhds (profile K θ) (0 : ℝ≥0))
   have hlim : Tendsto (profile K θ) atTop (𝓝 (1 - K.survival θ)) := by
     apply tendsto_const_nhds.congr'
     filter_upwards [eventually_ge_atTop θ] with x hx
-    simp [profile, min_eq_right (show (θ : ℝ) ≤ x from hx)]
+    simp [profile_apply, min_eq_right (show (θ : ℝ) ≤ x from hx)]
   simpa [stopped] using (profile K θ).measure_univ hbot hlim
 
 private lemma stopped_cdf (K : Capacity) (θ : ℝ≥0) {x : ℝ} (hx : 0 ≤ x) :

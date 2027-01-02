@@ -12,4 +12,4 @@ Each nonzero vector stays on the same ray. Only its radius changes, so a finite 
 
 ## In Mathlib
 
-- [Using a direction and a radius as coordinates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Module/Ball/RadialEquiv.lean#L41 "homeomorphSphereProd") (`Analysis/Normed/Module/Ball/RadialEquiv`)
+- [Using a direction and a radius as coordinates](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Module/Ball/RadialEquiv.lean#L41 "homeomorphSphereProd") (`Analysis/Normed/Module/Ball/RadialEquiv`)

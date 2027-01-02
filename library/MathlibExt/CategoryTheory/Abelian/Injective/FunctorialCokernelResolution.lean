@@ -186,10 +186,9 @@ def cocomplex (X : C) : CochainComplex C ℕ :=
 
 /-- The natural morphism between the actual resolution complexes. -/
 def cocomplexMap {X Y : C} (f : X ⟶ Y) : M.cocomplex X ⟶ M.cocomplex Y :=
-  CochainComplex.ofHom (X := M.cocomplex X) (Y := M.cocomplex Y)
-    (fun n => (M.termFunctor n).map f) (fun n => by
-      rw [M.cocomplex_d Y n, M.cocomplex_d X n]
-      exact M.differential_naturality f n)
+  CochainComplex.ofHom (fun n => (M.termFunctor n).map f) (fun n => by
+    rw [M.cocomplex_d Y n, M.cocomplex_d X n]
+    exact (M.differential_naturality f n).symm)
 
 @[simp] theorem cocomplexMap_f {X Y : C} (f : X ⟶ Y) (n : ℕ) :
     (M.cocomplexMap f).f n = (M.termFunctor n).map f := rfl

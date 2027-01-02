@@ -17,7 +17,7 @@ infima over simple projections $M$ (projection versus embedding).
 3. **(Main result.)** For $p\in[1,\infty)$, $W^-_{\mathrm{tr},p}(\mu,\nu)=W^+_{\mathrm{tr},p}(\mu,\nu)<\infty$.
 4. The common value $W^{m,n}_{\mathrm{tr},p}$ is $1$-Lipschitz in $(\mu,\nu)$ for $W_{\mathrm{tr},p}$, so its plug-in value on empirical measures of independent samples is a consistent estimator. It is not a metric: it vanishes whenever $\mu=M_\ast\nu$ for a simple projection $M$ (take $M$ in the infimum defining $W^-_{\mathrm{tr},p}$).
 
-## Expansion
+## Proof sketch
 
 Non-expansiveness follows by comparing the maximizing indices in the rows realizing the tropical distance. The inequality $W^-\le W^+$ is immediate from non-expansiveness: if $M_\ast\alpha=\mu$ then $W(\mu,M_\ast\nu)\le W(\alpha,\nu)$. For the converse, a simple projection with equidimensional fibres admits a homeomorphism $f_M$ of the $n$-torus onto the product of the $m$-torus with the fibre over $\mathbf{0}$ whose inverse satisfies $d_{\mathrm{tr}}\bigl(f_M^{-1}(\mathbf{x},\mathbf{y}),f_M^{-1}(\mathbf{z},\mathbf{y})\bigr)=d_{\mathrm{tr}}(\mathbf{x},\mathbf{z})$ for a common fibre coordinate $\mathbf{y}$; given a near-optimal coupling of $\mu$ and $M_\ast\nu$, the gluing lemma lifts it to a coupling of $\nu$ with some $\alpha$ satisfying $M_\ast\alpha=\mu$ at no extra transport cost. This mirrors the Euclidean equivalence of projection and embedding Wasserstein distances under semi-orthogonal maps. For tree data, whether the optimal simple projection can be taken to map tree space into tree space is left open; the distance is computed in practice by optimizing over simple projections and applied to influenza tree samples.
 

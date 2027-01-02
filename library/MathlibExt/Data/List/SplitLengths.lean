@@ -64,64 +64,27 @@ theorem eq_of_extract_mul_eq {α : Type*} (width count : ℕ) (xs ys : List α)
       xs.extract (i * width) (i * width + width) =
         ys.extract (i * width) (i * width + width)) :
     xs = ys := by
-  induction count generalizing xs ys with
-  | zero => simp_all
-  | succ count ih =>
-    rw [Nat.succ_mul] at hxs hys
-    have htake : xs.take width = ys.take width := by
-      simpa [extract_eq_take_drop] using h 0 (by omega)
-    have hdrop : xs.drop width = ys.drop width := by
-      apply ih
-      · rw [length_drop, hxs]
-        omega
-      · rw [length_drop, hys]
-        omega
-      · intro i hi
-        have hi' := h (i + 1) (by omega)
-        simpa [extract_eq_take_drop, drop_drop, Nat.add_mul, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using hi'
-    rw [← take_append_drop width xs, htake, hdrop, take_append_drop]
+  refine ext_getElem (hxs.trans hys.symm) fun n hn hn' => ?_
+  have hpos := Nat.pos_of_lt_mul_left (hxs ▸ hn)
+  simpa [extract_eq_take_drop, Nat.mod_lt n hpos, Nat.div_add_mod', hn, hn'] using
+    congrArg (·[n % width]?) (h (n / width) ((Nat.div_lt_iff_lt_mul hpos).2 (hxs ▸ hn)))
 
 /-- Concatenating `count` lists of length `width` has length `count * width`. -/
 theorem length_flatMap_range {α : Type*} (count width : ℕ) (blocks : ℕ → List α)
     (hblocks : ∀ i < count, (blocks i).length = width) :
     ((List.range count).flatMap blocks).length = count * width := by
-  induction count with
-  | zero => simp
-  | succ count ih =>
-    rw [range_succ, flatMap_append, length_append,
-      ih fun i hi => hblocks i (by omega)]
-    simp [hblocks count (by omega), Nat.succ_mul]
-
-private theorem extract_flatMap_getElem {α β : Type*} (width : ℕ) (items : List β)
-    (blocks : β → List α) (hblocks : ∀ item ∈ items, (blocks item).length = width)
-    {i : ℕ} (hi : i < items.length) :
-    (items.flatMap blocks).extract (i * width) (i * width + width) = blocks items[i] := by
-  induction items generalizing i with
-  | nil => simp at hi
-  | cons item items ih =>
-    cases i with
-    | zero =>
-      rw [getElem_cons_zero, flatMap_cons, extract_eq_take_drop]
-      simpa using take_left' (hblocks item mem_cons_self)
-    | succ i =>
-      have hitem : (blocks item).length = width := hblocks item mem_cons_self
-      have hstart : (i + 1) * width = (blocks item).length + i * width := by
-        rw [hitem, Nat.succ_mul]
-        omega
-      rw [getElem_cons_succ, flatMap_cons, extract_eq_take_drop,
-        Nat.add_sub_cancel_left, hstart, drop_length_add_append]
-      simpa [extract_eq_take_drop] using
-        ih (fun item hi => hblocks item (mem_cons_of_mem _ hi)) (by simpa using hi)
+  simp [length_flatMap, map_congr_left fun i hi => hblocks i (mem_range.mp hi), map_const']
 
 /-- A uniform-width extract of a concatenated family recovers that family member. -/
 theorem extract_flatMap_range {α : Type*} (count width : ℕ) (blocks : ℕ → List α)
     (hblocks : ∀ i < count, (blocks i).length = width) {i : ℕ} (hi : i < count) :
     ((List.range count).flatMap blocks).extract (i * width) (i * width + width) =
       blocks i := by
-  have h := extract_flatMap_getElem width (List.range count) blocks
-    (fun item hitem => hblocks item (mem_range.mp hitem)) (by simpa using hi)
-  simpa only [getElem_range] using h
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hi
+  have hlen := length_flatMap_range i width blocks fun j hj => hblocks j (hj.trans hi)
+  rw [range_add, range_succ, flatMap_append, flatMap_append, append_assoc,
+    extract_eq_take_drop, drop_left' hlen, flatMap_singleton, Nat.add_sub_cancel_left,
+    take_left' (hblocks i hi)]
 
 /-- Every finite family of equal-length lists is realized by their concatenation. -/
 theorem exists_length_eq_and_extract_eq {α : Type*} (width count : ℕ)

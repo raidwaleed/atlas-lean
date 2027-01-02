@@ -17,9 +17,10 @@ example : multiprocessorTaskOpenShopTreeLatenessDec ∈ Cslib.Complexity.NP :=
 
 -- With due date -1 and bound 2, a single job may finish at 1. The default start
 -- time zero in the empty table is just as valid as an explicit zero.
-example : Pass (1, [[0]], [([1], 0, 1)], [], 2, 0) ([0, 1, 2], [], []) := by
-  simp [Pass, Covers, Shape, Separate, InTime, Closed, Tree, CoverArc, Same, Each, Arc,
-    Reaches, cell, List.getD]
+example : check (1, [[0]], [([1], 0, 1)], [], 2, 0) ([], []) = true := by decide
+
+-- A negative deadline truncated to zero still rules out a start at zero.
+example : check (1, [[0]], [([1], 0, 1)], [], 0, 0) ([], []) = false := by decide
 
 -- A redundant arc from 0 to 2 does not give 0 a second immediate successor.
 private def chain : Input :=
@@ -27,27 +28,19 @@ private def chain : Input :=
 
 private def closureTable : Table := [[0, 1, 1], [0, 0, 1], [0, 0, 0]]
 
-example : Tree chain [0, 1, 2] closureTable := by
-  unfold Tree CoverArc Each Reaches cell closureTable chain
-  decide
+example : Tree chain closureTable := by decide
+
+example : check chain ([[0], [1], [2]], closureTable) = true := by decide
 
 -- A false reachability claim in the opposite direction fails the recurrence.
-example : ¬ Closed chain [0, 1, 2] [[0, 1, 1], [0, 0, 1], [1, 0, 0]] := by
-  unfold Closed Each Reaches cell Arc chain
-  decide
+example : ¬ Closed chain [[0, 1, 1], [0, 0, 1], [1, 0, 0]] := by decide
 
 -- The negative lateness bound moves every deadline back by one slot.
-example : InTime chain [0, 1, 2, 3, 4] [[0], [1], [2]] := by
-  unfold InTime Each cell chain
-  decide
+example : InTime chain [[0], [1], [2]] := by decide
 
-example : ¬ InTime chain [0, 1, 2, 3, 4] [[0], [1], [3]] := by
-  unfold InTime Each cell chain
-  decide
+example : ¬ InTime chain [[0], [1], [3]] := by decide
 
--- Omitting an index cannot hide a check on the middle job.
-example : ¬ Covers [0, 2, 3] chain.2.2.1 := by
-  unfold Covers chain
-  decide
+-- The verifier visits the middle job even if a proposed list of indices omits it.
+example : ¬ Each chain.2.2.1 (fun j => j ∈ [0, 2, 3]) := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeLateness

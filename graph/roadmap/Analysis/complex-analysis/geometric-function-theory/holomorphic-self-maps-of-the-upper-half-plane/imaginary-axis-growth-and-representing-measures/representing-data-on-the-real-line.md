@@ -1,6 +1,6 @@
 # Real-line representing data of a Herglotz–Nevanlinna function
 
-Real-line representing data for a Herglotz–Nevanlinna function $F$ consist of a real $a$, a number $b\ge0$ and a positive Borel measure $\mu$ on $\mathbb R$ with
+Real-line representing data for a Herglotz–Nevanlinna function $F$ consist of a real $a$, a number $b\ge0$ and a positive Borel [measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) $\mu$ on $\mathbb R$ with
 
 $$
 \int_{\mathbb R}\frac{d\mu(\lambda)}{1+\lambda^2}<\infty,
@@ -14,13 +14,11 @@ $$
 
 The first integral is the nonnegative Lebesgue integral, with values in $[0,\infty]$. The complex integral uses the compensated difference as a single integrable function, without assuming that $\mu(\mathbb R)$ is finite.
 
-## Depends on
+## Remarks
 
-- [Herglotz–Nevanlinna functions on the upper half-plane](herglotz-nevanlinna-functions.md)
-- [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
-- [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+The statement uses:
+
 - [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md): the weighted mass condition requires this nonnegative integral to be finite.
-- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Sources
 

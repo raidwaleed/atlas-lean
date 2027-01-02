@@ -11,6 +11,12 @@ The fixed-point questions concern systems of bounds for programs with affine ass
 3. Identify the anti-cycling rules and termination guarantees for zero-weight cycles or degenerate linear programs.
 4. Determine the iteration lower bound for all-switches Vöge–Jurdziński strategy improvement on binary-counter parity games, specifying the family and initial strategy.
 
+## Remarks
+
+For the questions above, let $T \in \mathbb{Q}^{m \times n}$ be a fixed matrix of linear template rows, and define the template polyhedron domain $\mathcal{T}_T = \{\bot\} \cup (\mathbb{R} \cup \{+\infty\})^m$ with concretization $\gamma(\bot) = \emptyset$ and $\gamma(c) = \{x \in \mathbb{R}^n \mid T x \le c\}$ (identifying infeasible bound vectors $c$ with $\bot$ upon canonicalization).
+
+An earlier account credits Gawlitza and Seidl with exact least solutions by max-strategy iteration for their rational and integer equation systems, and Friedmann with exponentially many iterations of the Vöge–Jurdziński all-switches rule on binary-counter parity games. The applicable hypotheses and reductions remain to be checked.
+
 ## Depends on
 
 - [Template polyhedra and their concretization](template-polyhedra.md)

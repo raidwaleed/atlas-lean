@@ -43,6 +43,10 @@ python3 -m unittest discover -s scripts/graph -p test_fragments.py
 uv run --locked --project autoform python -m unittest scripts.graph.test_sync_wiki
 ```
 
+A test that runs Git, itself or through the script it tests, imports
+[`clean_git_environment`](clean_git_environment.py) first, so that it can't write into the
+repository of whoever starts it.
+
 ## Guides to each folder
 
 - `checks/`: what `check.sh` runs, and the

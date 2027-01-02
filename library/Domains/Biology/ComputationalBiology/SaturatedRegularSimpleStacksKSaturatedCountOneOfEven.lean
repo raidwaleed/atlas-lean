@@ -117,59 +117,17 @@ private theorem sh_injective (t : ℕ) : Function.Injective (sh t) := by
 
 private theorem stk_shift_iff {lo hi t : ℕ} {P : Finset (ℕ × ℕ)} :
     Stk (lo + t) (hi + t) (P.image (sh t)) ↔ Stk lo hi P := by
-  constructor
-  · rintro ⟨h1, h2, h3⟩
-    refine ⟨fun p hp => ?_, fun p hp q hq hpq => ?_, fun p hp q hq => ?_⟩
-    · have := h1 _ (Finset.mem_image_of_mem _ hp)
-      simp only [sh] at this
-      omega
-    · have hne : sh t p ≠ sh t q := fun e => hpq (sh_injective t e)
-      have := h2 _ (Finset.mem_image_of_mem _ hp) _ (Finset.mem_image_of_mem _ hq) hne
-      simp only [sh] at this
-      omega
-    · have := h3 _ (Finset.mem_image_of_mem _ hp) _ (Finset.mem_image_of_mem _ hq)
-      simp only [sh] at this
-      omega
-  · rintro ⟨h1, h2, h3⟩
-    refine ⟨fun p hp => ?_, fun p hp q hq hpq => ?_, fun p hp q hq => ?_⟩
-    · obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hp
-      have := h1 p' hp'
-      simp only [sh]
-      omega
-    · obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨q', hq', rfl⟩ := Finset.mem_image.mp hq
-      have hne : p' ≠ q' := fun e => hpq (e ▸ rfl)
-      have := h2 p' hp' q' hq' hne
-      simp only [sh]
-      omega
-    · obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hp
-      obtain ⟨q', hq', rfl⟩ := Finset.mem_image.mp hq
-      have := h3 p' hp' q' hq'
-      simp only [sh]
-      omega
+  simp only [Stk, Finset.forall_mem_image, ne_eq, (sh_injective t).eq_iff]
+  simp only [sh, Nat.add_right_comm _ t 1, Nat.add_le_add_iff_right,
+    Nat.add_lt_add_iff_right, Nat.add_right_cancel_iff]
 
 private theorem unp_shift_iff {t v : ℕ} {P : Finset (ℕ × ℕ)} :
     Unp (P.image (sh t)) (v + t) ↔ Unp P v := by
-  constructor
-  · intro h p hp
-    have := h _ (Finset.mem_image_of_mem _ hp)
-    simp only [sh] at this
-    omega
-  · intro h p hp
-    obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hp
-    have := h p' hp'
-    simp only [sh]
-    omega
+  simp only [Unp, Finset.forall_mem_image, sh, ne_eq, Nat.add_right_cancel_iff]
 
 private theorem cov_shift_iff {t v : ℕ} {P : Finset (ℕ × ℕ)} :
     Cov (P.image (sh t)) (v + t) ↔ Cov P v := by
-  constructor
-  · rintro ⟨p, hp, h⟩
-    obtain ⟨p', hp', rfl⟩ := Finset.mem_image.mp hp
-    simp only [sh] at h
-    exact ⟨p', hp', by omega⟩
-  · rintro ⟨p, hp, h⟩
-    exact ⟨sh t p, Finset.mem_image_of_mem _ hp, by simp only [sh]; omega⟩
+  simp only [Cov, Finset.exists_mem_image, sh, Nat.add_lt_add_iff_right]
 
 private theorem crosses_shift_iff {t i j : ℕ} {p : ℕ × ℕ} :
     Crosses (sh t p) (i + t) (j + t) ↔ Crosses p i j := by
@@ -218,35 +176,28 @@ private theorem image_unsh_sh (t : ℕ) (P : Finset (ℕ × ℕ)) :
   intro p _
   simp only [Function.comp, sh, unsh, id, Nat.add_sub_cancel]
 
+private theorem mem_fam_shift_iff {lo hi k r t : ℕ} {P : Finset (ℕ × ℕ)} :
+    P.image (sh t) ∈ Fam (lo + t) (hi + t) k r ↔ P ∈ Fam lo hi k r := by
+  rw [mem_fam, mem_fam, stk_shift_iff, sat_shift_iff, Nat.add_right_comm lo t r,
+    covFrom_shift_iff, Finset.card_image_of_injective _ (sh_injective t)]
+
 private theorem card_fam_shift (lo hi k r t : ℕ) :
     (Fam (lo + t) (hi + t) k r).card = (Fam lo hi k r).card := by
+  have hinv : ∀ Q ∈ Fam (lo + t) (hi + t) k r, (Q.image (unsh t)).image (sh t) = Q := by
+    intro Q hQ
+    apply image_sh_unsh
+    intro p hp
+    have := (mem_fam.1 hQ).1.1 p hp
+    omega
   symm
   apply Finset.card_nbij' (fun P => P.image (sh t)) (fun Q => Q.image (unsh t))
-  · intro P hP
-    have hP' := mem_fam.1 hP
-    refine mem_fam.2 ⟨stk_shift_iff.2 hP'.1, sat_shift_iff.2 hP'.2.1, ?_, ?_⟩
-    · have := covFrom_shift_iff (t := t) |>.2 hP'.2.2.1
-      rwa [show lo + r + t = lo + t + r by omega] at this
-    · rw [Finset.card_image_of_injective _ (sh_injective t)]
-      exact hP'.2.2.2
+  · exact fun _ hP => mem_fam_shift_iff.2 hP
   · intro Q hQ
-    have hQ' := mem_fam.1 hQ
-    have hb : ∀ p ∈ Q, t ≤ p.1 ∧ t ≤ p.2 := fun p hp => by
-      have := hQ'.1.1 p hp
-      omega
-    rw [← image_sh_unsh hb] at hQ'
-    refine mem_fam.2 ⟨stk_shift_iff.1 hQ'.1, sat_shift_iff.1 hQ'.2.1, ?_, ?_⟩
-    · have h := hQ'.2.2.1
-      rw [show lo + t + r = lo + r + t by omega] at h
-      exact covFrom_shift_iff.1 h
-    · rw [← hQ'.2.2.2, Finset.card_image_of_injective _ (sh_injective t)]
-  · intro P _
-    exact image_unsh_sh t P
-  · intro Q hQ
-    have hQ' := mem_fam.1 hQ
-    exact image_sh_unsh fun p hp => by
-      have := hQ'.1.1 p hp
-      omega
+    apply (mem_fam_shift_iff (t := t)).1
+    rw [hinv Q hQ]
+    exact hQ
+  · exact fun P _ => image_unsh_sh t P
+  · exact fun Q hQ => hinv Q hQ
 
 private instance (P : Finset (ℕ × ℕ)) (v : ℕ) : Decidable (Unp P v) :=
   inferInstanceAs (Decidable (∀ p ∈ P, p.1 ≠ v ∧ p.2 ≠ v))
@@ -311,28 +262,34 @@ private theorem eq_glue {lo hi j : ℕ} {P : Finset (ℕ × ℕ)} (hP : Stk lo h
     · exact Or.inr (Or.inl ⟨hp, h⟩)
     · exact Or.inr (Or.inr ⟨hp, h⟩)
 
+private theorem card_glue {lo j : ℕ} {Q1 Q2 : Finset (ℕ × ℕ)}
+    (h1 : ∀ p ∈ Q1, p.2 < j) (h2 : ∀ p ∈ Q2, j < p.2) :
+    (glue lo j Q1 Q2).card = Q1.card + Q2.card + 1 := by
+  have hdisj : Disjoint Q1 Q2 :=
+    Finset.disjoint_left.2 fun {p} hp hq => lt_asymm (h1 p hp) (h2 p hq)
+  have hnot : (lo, j) ∉ Q1 ∪ Q2 := by
+    rw [Finset.mem_union]
+    rintro (h | h)
+    · exact lt_irrefl j (h1 _ h)
+    · exact lt_irrefl j (h2 _ h)
+  rw [glue, Finset.card_insert_of_notMem hnot, Finset.card_union_of_disjoint hdisj]
+
 private theorem card_decomp {lo hi j : ℕ} {P : Finset (ℕ × ℕ)} (hP : Stk lo hi P)
     (hj : (lo, j) ∈ P) : (inner lo j P).card + (outer j P).card + 1 = P.card := by
-  have hjb := hP.1 _ hj
-  simp only at hjb
   conv_rhs => rw [← eq_glue hP hj]
-  have hdisj : Disjoint (inner lo j P) (outer j P) := by
-    rw [Finset.disjoint_left]
-    intro p h1 h2
-    simp only [inner, outer, Finset.mem_filter] at h1 h2
-    have := hP.1 p h1.1
+  symm
+  apply card_glue
+  · exact fun _ hp => (Finset.mem_filter.1 hp).2.2
+  · intro p hp
+    obtain ⟨hp, hjp⟩ := Finset.mem_filter.1 hp
+    have := hP.1 p hp
     omega
-  have hnot : (lo, j) ∉ inner lo j P ∪ outer j P := by
-    intro h
-    rw [Finset.mem_union] at h
-    rcases h with h | h
-    · obtain ⟨-, h⟩ := Finset.mem_filter.1 h
-      simp only at h
-      omega
-    · obtain ⟨-, h⟩ := Finset.mem_filter.1 h
-      simp only at h
-      omega
-  rw [glue, Finset.card_insert_of_notMem hnot, Finset.card_union_of_disjoint hdisj]
+
+private theorem Stk.restrict {lo hi a b : ℕ} {P Q : Finset (ℕ × ℕ)} (h : Stk lo hi P)
+    (hs : Q ⊆ P) (hb : ∀ p ∈ Q, a ≤ p.1 ∧ p.2 < b) : Stk a b Q := by
+  refine ⟨fun p hp => ?_, fun p hp q hq => h.2.1 p (hs hp) q (hs hq),
+    fun p hp q hq => h.2.2 p (hs hp) q (hs hq)⟩
+  exact ⟨(hb p hp).1, (h.1 p (hs hp)).2.1, (hb p hp).2⟩
 
 private theorem inner_mem {lo hi j k r : ℕ} {P : Finset (ℕ × ℕ)} (hP : P ∈ Fam lo hi k r)
     (hj : (lo, j) ∈ P) :
@@ -340,15 +297,8 @@ private theorem inner_mem {lo hi j k r : ℕ} {P : Finset (ℕ × ℕ)} (hP : P 
   obtain ⟨hS, hSat, -, -⟩ := mem_fam.1 hP
   have hjb := hS.1 _ hj
   simp only at hjb
-  refine mem_fam.2 ⟨⟨?_, ?_, ?_⟩, ?_, ?_, rfl⟩
-  · intro p hp
-    rw [inner, Finset.mem_filter] at hp
-    have := hS.1 p hp.1
-    omega
-  · intro p hp q hq hpq
-    exact hS.2.1 p (Finset.mem_filter.1 hp).1 q (Finset.mem_filter.1 hq).1 hpq
-  · intro p hp q hq
-    exact hS.2.2 p (Finset.mem_filter.1 hp).1 q (Finset.mem_filter.1 hq).1
+  refine mem_fam.2 ⟨hS.restrict (Finset.filter_subset _ _) ?_, ?_, ?_, rfl⟩
+  · exact fun _ hp => (Finset.mem_filter.1 hp).2
   · intro i i' hi hii hi' hu hu'
     obtain ⟨p, hp, hc⟩ := hSat i i' (by omega) hii (by omega)
       (unp_of_unp_inner hS hj (by omega) (by omega) hu)
@@ -370,15 +320,10 @@ private theorem outer_mem {lo hi j k r : ℕ} {P : Finset (ℕ × ℕ)} (hP : P 
   obtain ⟨hS, hSat, hCov, -⟩ := mem_fam.1 hP
   have hjb := hS.1 _ hj
   simp only at hjb
-  refine mem_fam.2 ⟨⟨?_, ?_, ?_⟩, ?_, ?_, rfl⟩
+  refine mem_fam.2 ⟨hS.restrict (Finset.filter_subset _ _) ?_, ?_, ?_, rfl⟩
   · intro p hp
-    rw [outer, Finset.mem_filter] at hp
-    have := hS.1 p hp.1
-    omega
-  · intro p hp q hq hpq
-    exact hS.2.1 p (Finset.mem_filter.1 hp).1 q (Finset.mem_filter.1 hq).1 hpq
-  · intro p hp q hq
-    exact hS.2.2 p (Finset.mem_filter.1 hp).1 q (Finset.mem_filter.1 hq).1
+    obtain ⟨hp, hjp⟩ := Finset.mem_filter.1 hp
+    exact ⟨hjp, (hS.1 p hp).2.2⟩
   · intro i i' hi hii hi' hu hu'
     obtain ⟨p, hp, hc⟩ := hSat i i' (by omega) hii hi'
       (unp_of_unp_outer hS hj (by omega) hu) (unp_of_unp_outer hS hj (by omega) hu')
@@ -460,22 +405,10 @@ private theorem glue_mem {lo hi j k1 k2 r : ℕ} {Q1 Q2 : Finset (ℕ × ℕ)} (
     · exact ⟨(lo, j), hlj, show lo < v by omega, show v < j by omega⟩
     · obtain ⟨p, hp, hpv⟩ := hCov2 v (by omega) hv2 hu2
       exact ⟨p, hmem2 p hp, hpv⟩
-  · have hnot : (lo, j) ∉ Q1 ∪ Q2 := by
-      rw [Finset.mem_union]
-      rintro (h | h)
-      · have := hS1.1 _ h
-        simp only at this
-        omega
-      · have := hS2.1 _ h
-        simp only at this
-        omega
-    have hdisj : Disjoint Q1 Q2 := by
-      rw [Finset.disjoint_left]
-      intro p hp1 hp2
-      have := hS1.1 p hp1
-      have := hS2.1 p hp2
-      omega
-    rw [glue, Finset.card_insert_of_notMem hnot, Finset.card_union_of_disjoint hdisj, hc1, hc2]
+  · rw [card_glue (fun p hp => (hS1.1 p hp).2.2) ?_, hc1, hc2]
+    intro p hp
+    have := hS2.1 p hp
+    omega
 
 private theorem inner_glue {lo hi j k1 k2 r : ℕ} {Q1 Q2 : Finset (ℕ × ℕ)}
     (h1 : Q1 ∈ Fam (lo + 1) j k1 (j - lo - 1)) (h2 : Q2 ∈ Fam (j + 1) hi k2 r) :
@@ -721,39 +654,17 @@ private theorem fa_succ (L k : ℕ) : fa (L + 1) k = fb L k + conv fa fa (L + 1)
   · rcases Nat.eq_zero_or_pos L with rfl | hL
     · rw [cnt_vacuous 0 k _ (by omega), cnt_vacuous 0 k 1 (by omega)]
     · rw [show min (L + 1) 2 - 1 = 1 by omega]
-  · apply Finset.sum_congr rfl
-    intro j hj
-    rw [Finset.mem_Ico] at hj
-    split_ifs
-    · rfl
-    · apply Finset.sum_congr rfl
-      intro kk _
-      rw [show L + 1 - 1 - j = L - j by omega, show L + 1 - (j + 1) = L - j by omega]
+  · simp only [Nat.add_sub_cancel, Nat.add_sub_add_right]
 
 private theorem fb_succ (L k : ℕ) : fb (L + 1) k = fd L k + conv fa fd (L + 1) k := by
   unfold fa fb fd conv
   rw [cnt_succ, ite_eq_right (by omega), show min 1 2 - 1 = 0 by omega]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Finset.mem_Ico] at hj
-  split_ifs
-  · rfl
-  · apply Finset.sum_congr rfl
-    intro kk _
-    rw [show L + 1 - 1 - j = L - j by omega, show 1 - (j + 1) = 0 by omega]
+  simp only [Nat.add_sub_cancel, show ∀ j : ℕ, 1 - (j + 1) = 0 by intro j; omega]
 
 private theorem fd_succ (L k : ℕ) : fd (L + 1) k = conv fa fd (L + 1) k := by
   unfold fa fd conv
   rw [cnt_succ, ite_eq_left rfl, zero_add]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Finset.mem_Ico] at hj
-  split_ifs
-  · rfl
-  · apply Finset.sum_congr rfl
-    intro kk _
-    rw [show L + 1 - 1 - j = L - j by omega, show 0 - (j + 1) = 0 by omega]
+  simp only [Nat.add_sub_cancel, Nat.zero_sub]
 
 private theorem cnt_zero (k r : ℕ) : cnt 0 k r = if k = 0 then 1 else 0 := by
   have hfam : Fam 0 0 k r = if k = 0 then {∅} else ∅ := by
@@ -975,71 +886,61 @@ private theorem fb_zero_zero : fb 0 0 = 1 := by
   unfold fb
   rw [cnt_zero, ite_eq_left rfl]
 
-private theorem row_fa_succ (u : ℕ) :
-    row fa (u + 1) = row fb u +
-      X * (∑ p ∈ Finset.antidiagonal (u + 1), row fa p.1 * row fa p.2 - row fa (u + 1)) := by
-  have h := row_conv fa fa vanish_fa vanish_fa (u + 1)
-  rw [fa_zero_zero, Nat.cast_one, map_one, one_mul] at h
-  rw [← h]
-  ext K
-  simp only [row, coeff_mk, map_add]
-  rw [show 2 * K + (u + 1) = (2 * K + u) + 1 by ring, fa_succ, Nat.cast_add]
+private theorem row_conv_fa {g : ℕ → ℕ → ℕ} (hg : Vanish g) (u : ℕ) :
+    row (conv fa g) u = X * (∑ p ∈ Finset.antidiagonal u, row fa p.1 * row g p.2 - row g u) := by
+  simpa only [row, fa_zero_zero, Nat.cast_one, map_one, one_mul] using row_conv fa g vanish_fa hg u
 
-private theorem row_fa_zero :
-    row fa 0 = 1 + X * (∑ p ∈ Finset.antidiagonal 0, row fa p.1 * row fa p.2 - row fa 0) := by
-  have h := row_conv fa fa vanish_fa vanish_fa 0
-  rw [fa_zero_zero, Nat.cast_one, map_one, one_mul] at h
-  rw [← h]
+private theorem row_succ_of_rec {f b g : ℕ → ℕ → ℕ} (hg : Vanish g)
+    (h : ∀ L k, f (L + 1) k = b L k + conv fa g (L + 1) k) (u : ℕ) :
+    row f (u + 1) = row b u +
+      X * (∑ p ∈ Finset.antidiagonal (u + 1), row fa p.1 * row g p.2 - row g (u + 1)) := by
+  rw [← row_conv_fa hg]
+  ext K
+  simp only [row, coeff_mk, map_add, ← Nat.add_assoc, h, Nat.cast_add]
+
+private theorem row_zero_of_rec {f g : ℕ → ℕ → ℕ} (hg : Vanish g) (hf : f 0 0 = 1)
+    (h : ∀ K, f (2 * K + 1 + 1) (K + 1) = conv fa g (2 * K + 1 + 1) (K + 1)) :
+    row f 0 = 1 + X * (∑ p ∈ Finset.antidiagonal 0, row fa p.1 * row g p.2 - row g 0) := by
+  rw [← row_conv_fa hg]
   ext K
   simp only [row, coeff_mk, map_add, coeff_one]
   rcases K with _ | K
-  · simp [fa_zero_zero, conv]
-  · rw [show 2 * (K + 1) + 0 = (2 * K + 1) + 1 by ring, fa_succ, vanish_fb _ _ (by omega)]
+  · simp [hf, conv]
+  · rw [show 2 * (K + 1) + 0 = 2 * K + 1 + 1 by ring, h]
     simp
+
+private theorem row_fa_succ (u : ℕ) :
+    row fa (u + 1) = row fb u +
+      X * (∑ p ∈ Finset.antidiagonal (u + 1), row fa p.1 * row fa p.2 - row fa (u + 1)) := by
+  exact row_succ_of_rec vanish_fa fa_succ u
+
+private theorem row_fa_zero :
+    row fa 0 = 1 + X * (∑ p ∈ Finset.antidiagonal 0, row fa p.1 * row fa p.2 - row fa 0) := by
+  apply row_zero_of_rec vanish_fa fa_zero_zero
+  intro K
+  rw [fa_succ, vanish_fb _ _ (by omega), zero_add]
 
 private theorem row_fb_succ (u : ℕ) :
     row fb (u + 1) = row fd u +
       X * (∑ p ∈ Finset.antidiagonal (u + 1), row fa p.1 * row fd p.2 - row fd (u + 1)) := by
-  have h := row_conv fa fd vanish_fa vanish_fd (u + 1)
-  rw [fa_zero_zero, Nat.cast_one, map_one, one_mul] at h
-  rw [← h]
-  ext K
-  simp only [row, coeff_mk, map_add]
-  rw [show 2 * K + (u + 1) = (2 * K + u) + 1 by ring, fb_succ, Nat.cast_add]
+  exact row_succ_of_rec vanish_fd fb_succ u
 
 private theorem row_fb_zero :
     row fb 0 = 1 + X * (∑ p ∈ Finset.antidiagonal 0, row fa p.1 * row fd p.2 - row fd 0) := by
-  have h := row_conv fa fd vanish_fa vanish_fd 0
-  rw [fa_zero_zero, Nat.cast_one, map_one, one_mul] at h
-  rw [← h]
-  ext K
-  simp only [row, coeff_mk, map_add, coeff_one]
-  rcases K with _ | K
-  · simp [fb_zero_zero, conv]
-  · rw [show 2 * (K + 1) + 0 = (2 * K + 1) + 1 by ring, fb_succ, vanish_fd _ _ (by omega)]
-    simp
+  apply row_zero_of_rec vanish_fd fb_zero_zero
+  intro K
+  rw [fb_succ, vanish_fd _ _ (by omega), zero_add]
 
 private theorem row_fd_succ (u : ℕ) :
     row fd (u + 1) =
       X * (∑ p ∈ Finset.antidiagonal (u + 1), row fa p.1 * row fd p.2 - row fd (u + 1)) := by
-  have h := row_conv fa fd vanish_fa vanish_fd (u + 1)
-  rw [fa_zero_zero, Nat.cast_one, map_one, one_mul] at h
-  rw [← h]
+  rw [← row_conv_fa vanish_fd]
   ext K
-  simp only [row, coeff_mk]
-  rw [show 2 * K + (u + 1) = (2 * K + u) + 1 by ring, fd_succ]
+  simp only [row, coeff_mk, ← Nat.add_assoc, fd_succ]
 
 private theorem row_fd_zero :
     row fd 0 = 1 + X * (∑ p ∈ Finset.antidiagonal 0, row fa p.1 * row fd p.2 - row fd 0) := by
-  have h := row_conv fa fd vanish_fa vanish_fd 0
-  rw [fa_zero_zero, Nat.cast_one, map_one, one_mul] at h
-  rw [← h]
-  ext K
-  simp only [row, coeff_mk, map_add, coeff_one]
-  rcases K with _ | K
-  · simp [fd_zero_zero, conv]
-  · rw [show 2 * (K + 1) + 0 = (2 * K + 1) + 1 by ring, fd_succ]
-    simp
+  exact row_zero_of_rec vanish_fd fd_zero_zero fun K => fd_succ (2 * K + 1) (K + 1)
 
 /-! ### Solving the rows with at most four free positions -/
 

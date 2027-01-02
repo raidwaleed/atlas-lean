@@ -30,6 +30,20 @@ $$M_u^2-4R\Bigl(u-\frac{\tau}{2}L\Bigr)\Bigl(c-\frac{\tau}{2}L(R+2K)\Bigr)<0,$$
 
 then the equilibrium $(G_b,I_b)$ is globally asymptotically stable in the source's sense: the solution with these initial data is attracted to $(G_b,I_b)$. Since $M_u$ can depend on $G(0)$ and $I(0)$, this stability is not uniform in the initial data.
 
+## Proof sketch
+
+The bounds on $G$ and $I$ come from positivity of solutions and the comparison $h'\le p-qh\Rightarrow h(t)\le p/q+(h(0)-p/q)e^{-qt}$ (and its reverse), applied to each equation in turn (Lemmas 1–2 of the source). The functional is $V=W+U$ with
+
+$$W=\tfrac12u\,(G-G_b)^2+\tfrac12(I-I_b)^2,$$
+
+$$U=\tfrac12RL\int_{t-\tau}^{t}\!\int_{z}^{t}(G(s)-G_b)^2\,ds\,dz+\tfrac12KL\int_{t-\tau}^{t}\!\int_{z}^{t}(I(s)-I_b)^2\,ds\,dz .$$
+
+The source writes $d\bigl(f(G(t-\tau))-f(G_b)\bigr)=d\,f'(\xi)\bigl(G(t-\tau)-G(t)+G(t)-G_b\bigr)$ by the mean value theorem, expresses $G(t)-G(t-\tau)$ as the integral of $G'$ over $[t-\tau,t]$, bounds the resulting products by $uv\le\frac12(u^2+v^2)$ using $R$ and $K$, and uses $|d f'(\xi)-uaG|\le M_u$. Along solutions for $t>\tau$ it obtains
+
+$$\frac{dV}{dt}\le-R\Bigl(u-\frac{\tau}{2}L\Bigr)(G-G_b)^2+M_u|G-G_b||I-I_b|-\Bigl(c-\frac{\tau}{2}L(R+2K)\Bigr)(I-I_b)^2,$$
+
+a quadratic form that the two conditions make negative definite.
+
 ## Context
 
 For $0<\gamma\le1$ the source states that the equilibrium is globally asymptotically stable for every $\tau\ge0$, citing an earlier theorem in item (A4); that result is not proved there or here. The source therefore considers $\gamma>1$. Choosing $u=L/K$ reduces the two conditions to explicit intervals of $\tau$ (Corollary 1 of the source), and choosing $u$ larger than $L/K$ gives another bound (Corollary 2). The source's numerical comparison of these bounds with fitted delays is an empirical illustration, not part of the theorem.

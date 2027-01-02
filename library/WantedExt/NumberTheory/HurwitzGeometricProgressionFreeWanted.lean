@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.HurwitzNormCountAsymptotic
 public import MathlibExt.NumberTheory.HurwitzDisjointProgressions
 public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeSSupUpperDensityHurwitzGpFreeBounds
 public import MathlibExt.NumberTheory.HurwitzNormSqNotUnitMulSq
+public import MathlibExt.NumberTheory.HurwitzGeometricProgressionFreeUpperDensityHurwitzNormInIntervalUnion
 
 /-!
 # Avoiding 3-term geometric progressions in Hurwitz quaternions: wishlist
@@ -34,6 +35,9 @@ in Hurwitz Quaternions*, Journal of Integer Sequences 27 (2024), Article 24.7.7
 The remaining statement concerns the upper density of a union of norm intervals.
 Here `S(N)` consists of nonzero Hurwitz quaternions of norm at most `N`; the upper density
 uses the limsup of the proportions in `S(N)`.
+
+Proved targets (`upperDensity_hurwitz_norm_in_interval_union`) is re-exported via the module header
+above.
 -/
 
 namespace MetaMathlibExt
@@ -69,29 +73,6 @@ set_option quotPrecheck false in
 local notation "IsQuaternionGreedy" Gq:max => ∀ q : Quaternion ℚ, q ∈ Gq ↔
   (q ∈ 𝐇 ∧ q ≠ 0 ∧ ¬ ∃ a ∈ Gq, ∃ r ∈ 𝐇, r ≠ 0 ∧ Quaternion.normSq r ≠ 1 ∧
     a * r ∈ Gq ∧ q = a * r ^ 2)
-/-- **Upper density of Hurwitz quaternions with norms in a lacunary union of intervals.** Let
-$Q_{\mathrm{Hur}}$ be the set of Hurwitz quaternions, the rational quaternions whose four
-coordinates are all integers or all lie in $\mathbb{Z} + \tfrac12$, and let $\mathrm{Nm}(q)$ be
-the sum of the squares of the coordinates of $q$. For $N \in \mathbb{N}$ let $S(N)$ be the set of
-nonzero $q \in Q_{\mathrm{Hur}}$ with $\mathrm{Nm}(q) \le N$, and define the upper density of a
-set $A$ of quaternions as $\limsup_{N \to \infty} |A \cap S(N)| / |S(N)|$. For a natural number
-$M$ let $T_M$ be the set of positive integers in $(M/48, M/45] \cup (M/40, M/36] \cup
-(M/32, M/27] \cup (M/24, M/12] \cup (M/9, M/8] \cup (M/4, M]$, and let
-$\mathcal{S} = \bigcup_{i \ge 1} T_{N_i}$ with $N_i = 48^{2^i}$. Then the set of
-$q \in Q_{\mathrm{Hur}}$ with $\mathrm{Nm}(q) \in \mathcal{S}$ has upper density
-$17665627/18662400$.
-
-Source: Asada, Fang, Fourakis, Manski, McNew, Miller, Moreland, Yamin, and Zhang, *Avoiding
-3-Term Geometric Progressions in Hurwitz Quaternions*, J. Integer Seq. 27 (2024), Article
-24.7.7, Lemma 10 (the set `𝒮` from Section 4.1). -/
-public theorem_wanted upperDensity_hurwitz_norm_in_interval_union :
-    Filter.limsup (fun N : ℕ => ρ (𝐒ᴳ (Set.ofPred fun n : ℕ => 0 < n ∧
-        ∃ i : ℕ, 1 ≤ i ∧
-          let M : ℚ := ((48 ^ (2 ^ i) : ℕ) : ℚ)
-          (M / 48 < n ∧ (n : ℚ) ≤ M / 45) ∨ (M / 40 < n ∧ (n : ℚ) ≤ M / 36) ∨
-            (M / 32 < n ∧ (n : ℚ) ≤ M / 27) ∨ (M / 24 < n ∧ (n : ℚ) ≤ M / 12) ∨
-            (M / 9 < n ∧ (n : ℚ) ≤ M / 8) ∨ (M / 4 < n ∧ (n : ℚ) ≤ M))) N) Filter.atTop =
-      17665627 / 18662400
 
 end
 

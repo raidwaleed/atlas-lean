@@ -1,10 +1,16 @@
 # Normal numbers
 
+Mathematics Subject Classification (MSC2020): 11K16.
+
+- [Normal numbers and digits of real numbers: core results](normal-numbers-and-digits-of-real-core-results.md)
 - [Base-$b$ digits of a real number](digit-seq.md)
 - [Simply normal numbers](is-simply-normal-in-base.md)
 - [Normal numbers](is-normal-in-base.md)
 - [Normal numbers are simply normal](is-simply-normal-in-base-2.md)
 - [Absolutely normal numbers](is-absolutely-normal.md)
+- [Normality and uniform distribution modulo one](normality-and-uniform-distribution.md)
+- [Borel's theorem on normal numbers](borel-theorem-on-normal-numbers.md)
+- [Wall's theorem on normal numbers and rational numbers](wall-theorem-on-rational-operations.md)
 - [Borel normality in base two](borel-normality-in-base-two/README.md)
 - [Campbell's sequence $h_1$](campbell-h1.md)
 - [Small values of $h_1$](campbell-h1-small.md)

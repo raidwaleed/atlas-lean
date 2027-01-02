@@ -88,4 +88,46 @@ public theorem robust_survival_bit_threshold (a b : ℝ) (ha : 0 < a) (hab : a �
     · exact (strict t ht h).le
   · intro t ht; exact ⟨fun h => by_contra fun ne => (strict t ht ne).ne h,fun h => h ▸ center⟩
 
+/-- **Robust survival-bit threshold when time zero is allowed.**
+A positive lifetime has survival probability $s/(s+t)$ at time $t≥0$ for an unknown scale $s>0$.
+At $t=0$ this is $1$ for every $s$, so the survival bit is constant and carries no information,
+and $F(s,t)=st/(s+t)^2$ is $0$ there. For $0<a≤b$ and every threshold $t≥0$, the minimum of
+$F(s,t)$ over $s∈[a,b]$ is the smaller of $F(a,t)$ and $F(b,t)$. Among all $t≥0$ this minimum is
+largest for $t=\sqrt{ab}$ and for no other $t$.
+
+Derived here. For $t>0$, `robust_survival_bit_threshold` shows that $F(s,t)$ is the Fisher
+information of the bit in log scale. -/
+public theorem robust_survival_bit_threshold_of_nonneg (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) :
+    let F := fun (s t : ℝ) => s * t / (s + t) ^ 2
+    let g := sqrt (a * b)
+    let worst := fun t => min (F a t) (F b t)
+    (∀ s > 0, s / (s + 0) = 1 ∧ F s 0 = 0) ∧
+      (∀ t ≥ 0, IsLeast {v | ∃ s ∈ Set.Icc a b, F s t = v} (worst t)) ∧
+      IsGreatest {v | ∃ t ≥ 0, worst t = v} (F a g) ∧
+      ∀ t ≥ 0, worst t = F a g ↔ t = g := by
+  intro F g worst
+  obtain ⟨-, least, greatest, unique⟩ := robust_survival_bit_threshold a b ha hab
+  have zero s : F s 0 = 0 := by simp [F]
+  have worstZero : worst 0 = 0 := by simp [worst, zero]
+  have gp : 0 < g := sqrt_pos.mpr (mul_pos ha (ha.trans_le hab))
+  have top : 0 < F a g := by dsimp only [F]; positivity
+  refine ⟨?_, ?_, ⟨⟨g, gp.le, (unique g gp).mpr rfl⟩, ?_⟩, ?_⟩
+  · intro s hs
+    exact ⟨by rw [add_zero]; exact div_self (show 0 < s from hs).ne', zero s⟩
+  · intro t ht
+    rcases eq_or_lt_of_le ht with rfl | pos
+    · rw [worstZero]
+      refine ⟨⟨a, ⟨le_rfl, hab⟩, zero a⟩, ?_⟩
+      rintro _ ⟨s, -, rfl⟩
+      exact (zero s).ge
+    · exact least t pos
+  · rintro _ ⟨t, ht, rfl⟩
+    rcases eq_or_lt_of_le ht with rfl | pos
+    · rw [worstZero]; exact top.le
+    · exact greatest.2 ⟨t, pos, rfl⟩
+  · intro t ht
+    rcases eq_or_lt_of_le ht with rfl | pos
+    · rw [worstZero]; exact ⟨fun h => absurd h top.ne, fun h => absurd h gp.ne⟩
+    · exact unique t pos
+
 end InformationTheory

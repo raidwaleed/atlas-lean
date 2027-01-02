@@ -12,7 +12,7 @@ with the Gamma parameterized by shape $\theta_g > 0$ and mean $\mu_{ng}$. Infere
 2. For any genes $g, g'$, $\log(\mu_{ng}/\mu_{ng'}) = (w_g - w_{g'})^{\top} z_n$, so relative expression is log-linear in the cell coordinates and each coordinate $d$ shifts the log-ratio by $w_{gd} - w_{g'd}$ per unit.
 3. The model is unchanged if a common vector $c \in \mathbb{R}^D$ is added to every row of $W$ (softmax invariance), so loadings are identified only up to this shift.
 
-## Expansion
+## Proof sketch
 
 Item 1 is the Gamma–Poisson mixture: integrating $\mathrm{Poisson}(v s)$ against a Gamma law with shape $\theta$ and mean $\mu$ gives the negative binomial with mean $s\mu$ and variance $s\mu + (s\mu)^2/\theta$. Item 2 holds because the softmax normalizer cancels in the ratio, and item 3 because adding $c^\top z_n$ to every logit leaves the softmax unchanged. Replacing the scVI neural decoder $f_W(z_n)$ by the linear map $W z_n$ increases reconstruction error but turns the columns of $W$ into gene programs, as in PCA or factor analysis, while keeping amortized variational inference that scales to hundreds of thousands of cells.
 

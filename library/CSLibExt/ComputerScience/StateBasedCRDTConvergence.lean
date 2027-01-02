@@ -114,12 +114,7 @@ public theorem stateBased_strongEventualConsistency
   have hEmpty : ∀ r : Replica, H.delivered r 0 = ∅ := by
     intro r
     ext u
-    simp only [History.delivered]
-    constructor
-    · rintro ⟨k, hk, -⟩
-      exact absurd hk (Nat.not_lt_zero k)
-    · intro h
-      exact False.elim h
+    simp [History.delivered]
   have key : ∀ (t : ℕ) (r : Replica),
       IsLUB (insert obj.initial
         ((fun u => obj.update (eventMethod u) (eventPreState u)) '' H.delivered r t))
@@ -132,58 +127,17 @@ public theorem stateBased_strongEventualConsistency
         rw [hEmpty r, Set.image_empty, ← Set.singleton_def, hInitial r]
         exact isLUB_singleton
     | succ k =>
+        have ihr := ih k (Nat.lt_succ_self k) r
+        rw [hSucc r k]
         rcases hSteps r k with ⟨hSt, hDl⟩ | ⟨u, -, -, hPre, hPost, hSing⟩ |
           ⟨j, t', hlt, hMrg, hDlM⟩
-        · have hDeq : H.delivered r (k + 1) = H.delivered r k := by
-            rw [hSucc r k, hDl, Set.union_empty]
-          rw [hDeq, hSt]
-          exact ih k (Nat.lt_succ_self k) r
-        · have hD : H.delivered r (k + 1) = H.delivered r k ∪ {u} := by
-            rw [hSucc r k, hSing]
-          have hS : H.states (k + 1) r
-              = obj.update (eventMethod u) (eventPreState u) := by
-            rw [hPost, hPre]
-          have hle : H.states k r
-              ≤ obj.update (eventMethod u) (eventPreState u) := by
-            rw [← hPre]
-            exact hInfl (eventMethod u) (eventPreState u)
-          have hImg : (fun u => obj.update (eventMethod u) (eventPreState u)) '' {u}
-              = {obj.update (eventMethod u) (eventPreState u)} := Set.image_singleton
-          have ihr := ih k (Nat.lt_succ_self k) r
-          rw [hD, Set.image_union, hImg, Set.union_singleton, Set.insert_comm, hS]
-          constructor
-          · intro x hx
-            rcases hx with rfl | hx
-            · exact le_rfl
-            · exact le_trans (ihr.1 hx) hle
-          · intro c hc
-            exact hc (Or.inl rfl)
-        · have hD : H.delivered r (k + 1) = H.delivered r k ∪ H.delivered j t' := by
-            rw [hSucc r k, hDlM]
-          have hS : H.states (k + 1) r = H.states k r ⊔ H.states t' j := by
-            rw [hMrg, hMerge]
-          have ihr := ih k (Nat.lt_succ_self k) r
-          have ihj := ih t' (lt_trans hlt (Nat.lt_succ_self k)) j
-          rw [hD, Set.image_union, hS]
-          constructor
-          · intro x hx
-            rcases hx with rfl | hx
-            · exact le_trans (ihr.1 (Or.inl rfl)) le_sup_left
-            · rcases hx with hxA | hxB
-              · exact le_trans (ihr.1 (Or.inr hxA)) le_sup_left
-              · exact le_trans (ihj.1 (Or.inr hxB)) le_sup_right
-          · intro c hc
-            apply sup_le
-            · apply ihr.2
-              intro x hx
-              rcases hx with rfl | hxA
-              · exact hc (Or.inl rfl)
-              · exact hc (Or.inr (Or.inl hxA))
-            · apply ihj.2
-              intro x hx
-              rcases hx with rfl | hxB
-              · exact hc (Or.inl rfl)
-              · exact hc (Or.inr (Or.inr hxB))
+        · rwa [hDl, Set.union_empty, hSt]
+        · rw [hSing, Set.image_union, Set.image_singleton, Set.union_singleton,
+            Set.insert_comm, hPost, hPre]
+          have h := ihr.insert (obj.update (eventMethod u) (H.states k r))
+          rwa [sup_eq_left.mpr (hInfl _ _)] at h
+        · rw [hDlM, Set.image_union, Set.insert_union_distrib, hMrg, hMerge]
+          exact ihr.union (ih t' (Nat.lt_succ_of_lt hlt) j)
   have hEq : ∀ (i j : Replica) (t t' : ℕ), H.delivered i t = H.delivered j t' →
       H.states t i = H.states t' j := by
     intro i j t t' h

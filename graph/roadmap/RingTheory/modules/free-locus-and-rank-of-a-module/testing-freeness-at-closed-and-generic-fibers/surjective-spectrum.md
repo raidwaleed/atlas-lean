@@ -17,7 +17,7 @@ Surjectivity is a condition on the map **of spectra**, not on the structure map 
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for a basis with a prescribed number of elements.
 - [Linear maps out of an extension of scalars](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md), for the tensor product that extends scalars.
-- [Reading route: core graduate commutative algebra](../../../ideals-and-constructions/core-commutative-algebra-reading-route.md), §1 for the prime spectrum.
+- The [prime spectrum of a ring](../../../algebras-and-differentials/kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/prime-spectrum-of-a-ring.md) is the set of its prime ideals, as in §1 of *Reading route: core graduate commutative algebra*.
 
 ## Proof depends on
 

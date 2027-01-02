@@ -25,7 +25,7 @@ example :
       ∫ x, Matrix.vecMulVec ⇑x ⇑x 0 1
         ∂((μH[((2 : ℕ) : ℝ) - 1] (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1))⁻¹ •
           (μH[((2 : ℕ) : ℝ) - 1]).restrict (Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1)) :=
-  sign_averaging_outer_product_mean 2 le_rfl 0 1
+  sign_averaging_outer_product_mean 2 0 1
 
 -- The integrand parses as intended: the factor `2⁻ᵈ` multiplies the whole sum, and the entry is
 -- taken after averaging.

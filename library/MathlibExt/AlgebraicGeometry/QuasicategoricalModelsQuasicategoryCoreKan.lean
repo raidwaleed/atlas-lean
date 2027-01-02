@@ -35,12 +35,8 @@ open scoped Simplicial
 
 variable {X : SSet.{u}} {n : ℕ}
 
--- Natural indices make it possible to shift an entire family of faces at once.
 private def d (X : SSet) {n : ℕ} (i : ℕ) (x : X _⦋n + 1⦌) : X _⦋n⦌ :=
   X.δ (if h : i < n + 2 then ⟨i, h⟩ else 0) x
-
-private lemma df (i : Fin (n + 2)) (x : X _⦋n + 1⦌) :
-    d X i.val x = X.δ i x := by simp [d, i.isLt]
 
 private lemma dd (x : X _⦋n + 2⦌) {i j : ℕ} (h : i ≤ j) (hj : j ≤ n + 1) :
     d X i (d X (j + 1) x) = d X j (d X i x) := by
@@ -48,41 +44,23 @@ private lemma dd (x : X _⦋n + 2⦌) {i j : ℕ} (h : i ≤ j) (hj : j ≤ n + 
     dite_eq_left (show j < n + 2 by omega), dite_eq_left (show j + 1 < n + 3 by omega)]
   exact X.δ_comp_δ_apply (i := ⟨i, by omega⟩) (j := ⟨j, by omega⟩) h x
 
-private def Compatible (X : SSet) {n : ℕ} (k : ℕ) (f : ℕ → X _⦋n + 1⦌) :=
-  ∀ i j : ℕ, i ≤ j → j ≤ n + 1 → i ≠ k → j + 1 ≠ k →
-    d X i (f (j + 1)) = d X j (f i)
+/-- Every compatible family of faces of an `(n + 2)`-simplex in `X` missing face `k`
+has a filler in `X`. -/
+private def Fill (X : SSet) (n : ℕ) (k : Fin (n + 3)) :=
+  ∀ f : ∀ i : Fin (n + 3), i ≠ k → X _⦋n + 1⦌, HornCompat f →
+    ∃ x : X _⦋n + 2⦌, ∀ i hi, X.δ i x = f i hi
 
-private def Fill (X : SSet) (n k : ℕ) :=
-  ∀ f : ℕ → X _⦋n + 1⦌, Compatible X k f →
-    ∃ x : X _⦋n + 2⦌, ∀ i : ℕ, i ≤ n + 2 → i ≠ k → d X i x = f i
-
-private def Inner (X : SSet) := ∀ n k, 0 < k → k < n + 2 → Fill X n k
+/-- In every dimension `n + 2`, `X` fills horns missing a face strictly between the endpoints. -/
+private def Inner (X : SSet) :=
+  ∀ (n : ℕ) (k : Fin (n + 3)), 0 < k → k < Fin.last _ → Fill X n k
 
 private lemma inner [Quasicategory X] : Inner X := by
   intro n k hk hkn f hf
-  let l : Fin (n + 3) := ⟨k, by omega⟩
-  let g := fun (i : Fin (n + 3)) (_ : i ≠ l) => yonedaEquiv.symm (f i.val)
-  have hg : horn.IsCompatible g := by
-    rw [horn.isCompatible_iff]
-    intro i j hi hj hij
-    obtain ⟨i, rfl⟩ := i.eq_castSucc_of_ne_last (Fin.ne_last_of_lt hij)
-    obtain ⟨j, rfl⟩ := j.eq_succ_of_ne_zero (Fin.ne_zero_of_lt hij)
-    simp only [g, Fin.pred_succ, Fin.castPred_castSucc, stdSimplex.δ_comp_yonedaEquiv_symm]
-    congr 1
-    change i.val < j.val + 1 at hij
-    have e := hf i.val j.val (by omega) (by omega)
-      (fun h => hi (Fin.ext h)) (fun h => hj (Fin.ext h))
-    rw [df, df] at e
-    exact e.symm
-  obtain ⟨a, ha⟩ := hg.exists_desc
-  obtain ⟨b, rfl⟩ := Quasicategory.hornFilling (i := l) hk hkn a
-  refine ⟨yonedaEquiv b, fun i hi h => ?_⟩
-  let j : Fin (n + 3) := ⟨i, by omega⟩
-  have e := ha j (fun he => h (congrArg Fin.val he))
-  rw [← Category.assoc, horn.ι_ι] at e
-  change d X j.val _ = _
-  rw [df, ← stdSimplex.yonedaEquiv_δ_comp, e]
-  exact Equiv.apply_symm_apply _ _
+  have lift := (hornLift_iff (terminal.from X) (n + 1) k).mpr
+    (Quasicategory.hasLiftingProperty X terminalIsTerminal hk hkn)
+  obtain ⟨x, hx, -⟩ := lift f ((terminal.from X).app _ (X.σ 0 (f 0 hk.ne))) hf
+    (fun _ _ => yonedaEquiv.symm.injective (Subsingleton.elim _ _))
+  exact ⟨x, hx⟩
 
 private lemma ds00 (x : X _⦋n⦌) : d X 0 (X.σ 0 x) = x :=
   X.δ_comp_σ_self_apply 0 x
@@ -93,38 +71,18 @@ private lemma ds10 (x : X _⦋n⦌) : d X 1 (X.σ 0 x) = x :=
 /-- If every compatible family of `(n + 1)`-simplices of `X`, indexed by the faces `i ≠ k` of
 `Δ[n + 2]`, has a filler, then every compatible family `f` of maps `Δ[n + 1] ⟶ X` indexed by the
 same faces consists of the restrictions of a map `Δ[n + 2] ⟶ X`. -/
-private lemma fillHom {k : Fin (n + 3)} (h : Fill X n k.val)
+private lemma fillHom {k : Fin (n + 3)} (h : Fill X n k)
     (f : ∀ i : Fin (n + 3), i ≠ k → (Δ[n + 1] ⟶ X)) (hf : horn.IsCompatible f) :
     ∃ φ : Δ[n + 2] ⟶ X, ∀ i (hi : i ≠ k), stdSimplex.δ i ≫ φ = f i hi := by
-  obtain ⟨l, hl⟩ : ∃ l, l ≠ k := exists_ne k
-  let g := fun i : ℕ => if hi : i < n + 3 ∧ i ≠ k.val then
-      yonedaEquiv (f ⟨i, hi.1⟩ (fun eq => hi.2 (congrArg Fin.val eq)))
-    else yonedaEquiv (f l hl)
-  have ge (i : Fin (n + 3)) (hi : i ≠ k) : g i.val = yonedaEquiv (f i hi) := by
-    simp [g, i.isLt, show i.val ≠ k.val from fun eq => hi (Fin.ext eq)]
-  obtain ⟨x, hx⟩ := h g (by
-    intro i j hij hj hi hk
-    let a : Fin (n + 2) := ⟨i, by omega⟩
-    let b : Fin (n + 2) := ⟨j, by omega⟩
-    have ha : a.castSucc ≠ k := fun eq => hi (congrArg Fin.val eq)
-    have hb : b.succ ≠ k := fun eq => hk (congrArg Fin.val eq)
-    have eq := congrArg yonedaEquiv (hf.δ_pred_comp a.castSucc b.succ ha hb
-      (Fin.castSucc_lt_succ_iff.mpr hij))
-    rw [Fin.pred_succ, Fin.castPred_castSucc, stdSimplex.yonedaEquiv_δ_comp,
-      stdSimplex.yonedaEquiv_δ_comp] at eq
-    change d X a.val (g b.succ.val) = d X b.val (g a.castSucc.val)
-    rw [ge _ ha, ge _ hb, df, df]
-    exact eq.symm)
+  obtain ⟨x, hx⟩ := h _ ((hornCompat_iff f).mpr hf)
   refine ⟨yonedaEquiv.symm x, fun i hi => ?_⟩
-  have eq := hx i.val (by omega) (fun eq => hi (Fin.ext eq))
-  rw [df, ge i hi] at eq
-  rw [stdSimplex.δ_comp_yonedaEquiv_symm, eq, Equiv.symm_apply_apply]
+  rw [stdSimplex.δ_comp_yonedaEquiv_symm, hx i hi, Equiv.symm_apply_apply]
 
 /-- If every compatible family of faces of an inner horn in `X` has a filler, then `X` is a
 quasicategory. -/
 private lemma quasi (h : Inner X) : Quasicategory X where
   hornFilling' n k f hk hkn := by
-    obtain ⟨φ, hφ⟩ := fillHom (h n k.val hk hkn) _ (horn.IsCompatible.of_hom f)
+    obtain ⟨φ, hφ⟩ := fillHom (h n k hk hkn) _ (horn.IsCompatible.of_hom f)
     exact ⟨φ, horn.hom_ext' fun i hi => by rw [horn.ι_ι_assoc, hφ]⟩
 
 private lemma leftFill (h : Inner X) (e : ∀ x, IsEquivalenceEdge X x) (n : ℕ) :
@@ -133,26 +91,25 @@ private lemma leftFill (h : Inner X) (e : ∀ x, IsEquivalenceEdge X x) (n : ℕ
   have := quasi h
   have : Quasicategory (⊤_ SSet.{u}) :=
     (quasicategory_iff_of_isTerminal (𝟙 _) terminalIsTerminal).mpr ⟨innerFibrations.id_mem _⟩
-  obtain ⟨x, hx, -⟩ := exists_outerHorn_lift n (terminal.from X) (fun i _ => f i.val)
-    ((terminal.from X).app _ (X.σ 0 (f 1))) (by
-      intro i j hi hj hij
-      obtain ⟨i, rfl⟩ := i.eq_castSucc_of_ne_last (Fin.ne_last_of_lt hij)
-      obtain ⟨j, rfl⟩ := j.eq_succ_of_ne_zero (Fin.ne_zero_of_lt hij)
-      rw [Fin.pred_succ, Fin.castPred_castSucc, ← df, ← df]
-      exact (hf i.val j.val (Nat.le_of_lt_succ hij) (by omega)
-        (fun h => hi (Fin.ext h)) (by omega)).symm)
+  obtain ⟨x, hx, -⟩ := exists_outerHorn_lift n (terminal.from X) f
+    ((terminal.from X).app _ (X.σ 0 (f _ Fin.last_pos.ne'))) hf
     (fun _ _ => yonedaEquiv.symm.injective (Subsingleton.elim _ _)) (e _)
-  exact ⟨x, fun i hi hk => (df ⟨i, by omega⟩ x).trans
-    (hx ⟨i, by omega⟩ (fun h => hk (congrArg Fin.val h)))⟩
+  exact ⟨x, hx⟩
 
-private lemma opFace (i : ℕ) (hi : i ≤ n + 1) (x : X.op _⦋n + 1⦌) :
-    opObjEquiv (d X.op i x) = d X (n + 1 - i) (opObjEquiv x) := by
-  simp only [d, dite_eq_left (show i < n + 2 by omega),
-    dite_eq_left (show n + 1 - i < n + 2 by omega), op_δ, Equiv.apply_symm_apply]
-  have eq : (⟨i, by omega⟩ : Fin (n + 2)).rev = ⟨n + 1 - i, by omega⟩ := by
-    ext
-    simp [Fin.rev]
-  rw [eq]
+/-- Suppose degreewise bijections from `X` to `Y` reverse face indices. If `Y` fills
+`(n + 2)`-horns missing the reversed index of `k`, then `X` fills those missing `k`. -/
+private lemma reverseFill {Y : SSet.{u}} (e : ∀ m : ℕ, X _⦋m⦌ ≃ Y _⦋m⦌)
+    (he : ∀ {m : ℕ} (i : Fin (m + 2)) (x : X _⦋m + 1⦌), Y.δ i (e _ x) = e _ (X.δ i.rev x))
+    (k : Fin (n + 3)) (h : Fill Y n k.rev) : Fill X n k := by
+  intro f hf
+  obtain ⟨y, hy⟩ := h (fun i hi => e _ (f i.rev (Fin.rev_ne_iff.mpr hi))) (by
+    intro i j hi hj hij
+    rw [he, he, Fin.rev_pred, Fin.rev_castPred]
+    exact congrArg (e n) (hf j.rev i.rev (Fin.rev_ne_iff.mpr hj) (Fin.rev_ne_iff.mpr hi)
+      (Fin.rev_lt_rev.mpr hij)).symm)
+  obtain ⟨x, rfl⟩ := (e _).surjective y
+  refine ⟨x, fun i hi => (e _).injective ?_⟩
+  simpa only [he, Fin.rev_rev] using hy i.rev (Fin.rev_injective.ne hi)
 
 private lemma opInv (e : ∀ x, IsEquivalenceEdge X x) (x : X.op _⦋1⦌) :
     IsEquivalenceEdge X.op x := by
@@ -164,40 +121,22 @@ private lemma opInv (e : ∀ x, IsEquivalenceEdge X x) (x : X.op _⦋1⦌) :
   exacts [b0, b2, b1, a0, a2, a1]
 
 private lemma opInner (h : Inner X) : Inner X.op := by
-  intro n k hk hkn f hf
-  obtain ⟨x, hx⟩ := h n (n + 2 - k) (by omega) (by omega)
-    (fun i => opObjEquiv (f (n + 2 - i))) (by
-      intro i j hij hj hi hk'
-      have eq := congrArg opObjEquiv
-        (hf (n + 1 - j) (n + 1 - i) (by omega) (by omega) (by omega) (by omega))
-      rw [opFace _ (by omega), opFace _ (by omega),
-        show n + 1 - (n + 1 - j) = j by omega, show n + 1 - (n + 1 - i) = i by omega,
-        show n + 1 - i + 1 = n + 2 - i by omega,
-        show n + 1 - j = n + 2 - (j + 1) by omega] at eq
-      exact eq.symm)
-  refine ⟨opObjEquiv.symm x, fun i hi hik => opObjEquiv.injective ?_⟩
-  rw [opFace _ hi, Equiv.apply_symm_apply, hx _ (by omega) (by omega),
-    show n + 2 - (n + 2 - i) = i by omega]
+  intro n k hk hkn
+  apply reverseFill (Y := X) (fun _ => opObjEquiv) (fun i x => δ_opObjEquiv X i x) k
+  exact h n k.rev (Fin.lt_rev_iff.mpr (by simpa using hkn))
+    (Fin.rev_lt_iff.mpr (by simpa using hk))
 
+/-- If `X` fills inner horns and every edge of `X` is an equivalence, then it fills
+`(n + 2)`-horns for every missing face `k`. -/
 private lemma allFill (h : Inner X) (e : ∀ x, IsEquivalenceEdge X x)
-    (n k : ℕ) (hk : k ≤ n + 2) : Fill X n k := by
-  obtain rfl | hk' | rfl : k = 0 ∨ 0 < k ∧ k < n + 2 ∨ k = n + 2 := by omega
+    (n : ℕ) (k : Fin (n + 3)) : Fill X n k := by
+  rcases (Fin.zero_le k).eq_or_lt with rfl | hk
   · exact leftFill h e n
-  · exact h n k hk'.1 hk'.2
-  intro f hf
-  obtain ⟨x, hx⟩ := leftFill (opInner h) (opInv e) n
-    (fun i => opObjEquiv.symm (f (n + 2 - i))) (by
-      intro i j hij hj hi hk'
-      apply opObjEquiv.injective
-      rw [opFace _ (by omega), opFace _ (by omega), Equiv.apply_symm_apply,
-        Equiv.apply_symm_apply, show n + 2 - i = n + 1 - i + 1 by omega,
-        show n + 2 - (j + 1) = n + 1 - j by omega]
-      exact (hf _ _ (by omega) (by omega) (by omega) (by omega)).symm)
-  refine ⟨opObjEquiv x, fun i hi hik => ?_⟩
-  have eq := congrArg opObjEquiv (hx (n + 2 - i) (by omega) (by omega))
-  rw [opFace _ (by omega), Equiv.apply_symm_apply,
-    show n + 2 - (n + 2 - i) = i by omega] at eq
-  exact eq
+  rcases (Fin.le_last k).lt_or_eq with hkn | rfl
+  · exact h n k hk hkn
+  apply reverseFill (Y := X.op) (fun _ => opObjEquiv.symm) (fun i x => by simp) _
+  rw [Fin.rev_last]
+  exact leftFill (opInner h) (opInv e) n
 
 private lemma kan (h : Inner X) (e : ∀ x, IsEquivalenceEdge X x) : KanComplex X := by
   rw [KanComplex.iff]
@@ -217,7 +156,7 @@ private lemma kan (h : Inner X) (e : ∀ x, IsEquivalenceEdge X x) : KanComplex 
       · rw [stdSimplex.δ_comp_yonedaEquiv_symm]
         exact (congrArg yonedaEquiv.symm (ds00 _)).trans (Equiv.symm_apply_apply _ _)
       · contradiction
-  | succ n => exact fillHom (allFill h e n k.val (by omega)) f hf
+  | succ n => exact fillHom (allFill h e n k) f hf
 
 private lemma invData {x y : X _⦋0⦌} (f : Edge x y) :
     IsEquivalenceEdge X f.edge ↔ Nonempty (Edge.InvStruct f) := by
@@ -325,35 +264,28 @@ private lemma coreInv [Quasicategory X] (f : (core X) _⦋1⦌) :
 
 private lemma coreInner [Quasicategory X] : Inner (core X) := by
   intro n k hk hkn f hf
-  obtain ⟨s, hs⟩ := inner (X := X) n k hk hkn (fun i => (f i).val) (by
-    intro i j hij hj hi hjk
-    exact congrArg Subtype.val (hf i j hij hj hi hjk))
+  obtain ⟨s, hs⟩ := inner (X := X) n k hk hkn (fun i hi => (f i hi).val) (by
+    intro i j hi hj hij
+    exact congrArg Subtype.val (hf i j hi hj hij))
   have mem : s ∈ (coreSubcomplex X).obj _ := by
     cases n with
     | zero =>
       apply memTriangle
-      · change IsEquivalenceEdge X (d X 2 s)
-        exact (hs 2 (by omega) (by omega)).symm ▸ coreEdge (f 2)
-      · change IsEquivalenceEdge X (d X 0 s)
-        exact (hs 0 (by omega) (by omega)).symm ▸ coreEdge (f 0)
+      · rw [hs 2 hkn.ne']
+        exact coreEdge _
+      · rw [hs 0 hk.ne]
+        exact coreEdge _
     | succ n =>
       intro i j hij
-      change Fin (n + 4) at i j
-      obtain ⟨l, hl, li, lj, lk⟩ :
-          ∃ l : ℕ, l < n + 4 ∧ i.val ≠ l ∧ j.val ≠ l ∧ l ≠ k := by
-        by_cases h : i.val ≠ 0 ∧ j.val ≠ 0
-        · exact ⟨0, by omega⟩
-        by_cases h' : i.val ≠ n + 3 ∧ j.val ≠ n + 3
-        · exact ⟨n + 3, by omega⟩
-        by_cases h'' : k = 1
-        · exact ⟨2, by omega⟩
-        exact ⟨1, by omega⟩
-      let m : Fin (n + 4) := ⟨l, hl⟩
-      refine viaFace s i j hij m (fun eq => li (congrArg Fin.val eq))
-        (fun eq => lj (congrArg Fin.val eq)) ?_
-      rw [← df m, hs _ (by omega) lk]
-      exact (f l).property
-  exact ⟨⟨s, mem⟩, fun i hi hik => Subtype.ext (hs i hi hik)⟩
+      have bound : ({i, j, k} : Finset (Fin (n + 4))).card <
+          (Finset.univ : Finset (Fin (n + 4))).card :=
+        Finset.card_le_three.trans_lt (by simp only [Finset.card_univ, Fintype.card_fin]; omega)
+      obtain ⟨m, -, hm⟩ := Finset.exists_mem_notMem_of_card_lt_card bound
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hm
+      refine viaFace s i j hij m (Ne.symm hm.1) (Ne.symm hm.2.1) ?_
+      rw [hs m hm.2.2]
+      exact (f m hm.2.2).property
+  exact ⟨⟨s, mem⟩, fun i hi => Subtype.ext (hs i hi)⟩
 
 end Helpers
 

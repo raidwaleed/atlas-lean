@@ -124,45 +124,29 @@ theorem exists_mem_nhds_Ioo_prod_subset_maximalMFlowDomain
   obtain ⟨α, hα, hαc⟩ := (hpl 0).exists_forall_mem_closedBall_eq_hasDerivWithinAt_continuousOn
   set D := Metric.closedBall (φ q) r ×ˢ Icc (0 - ε) (0 + ε)
   have hα0 : α (φ q, 0) = φ q := (hα (φ q) (Metric.mem_closedBall_self r.2)).1
-  have hqD : (φ q, (0 : ℝ)) ∈ D :=
-    ⟨Metric.mem_closedBall_self r.2, by simp [hε.le]⟩
-  -- the local flow stays in the interior of the chart target on a small box
-  have hpre : α ⁻¹' interior φ.target ∈ 𝓝[D] (φ q, 0) :=
-    hαc _ hqD (isOpen_interior.mem_nhds (by rwa [hα0]))
-  obtain ⟨u, hu, hqu, hsub⟩ := mem_nhdsWithin.mp hpre
-  obtain ⟨ρ, hρ, hball⟩ := Metric.isOpen_iff.mp hu _ hqu
-  set δ := min ρ ε
-  set r' := min ρ (r : ℝ)
-  have hδ : 0 < δ := lt_min hρ hε
-  have hr' : 0 < r' := lt_min hρ hr
-  set W := φ.source ∩ φ ⁻¹' Metric.ball (φ q) r'
+  -- Take one product ball inside both the solution domain and the chart preimage.
+  have hD : D ∈ 𝓝 (φ q, 0) := prod_mem_nhds (Metric.closedBall_mem_nhds _ hr)
+    (Icc_mem_nhds (sub_lt_self _ hε) (lt_add_of_pos_right _ hε))
+  have hpre : α ⁻¹' interior φ.target ∈ 𝓝 (φ q, 0) :=
+    (hαc.continuousAt hD).preimage_mem_nhds (isOpen_interior.mem_nhds (by rwa [hα0]))
+  obtain ⟨δ, hδ, hsub⟩ := Metric.mem_nhds_iff.mp (inter_mem hD hpre)
+  rw [← ball_prod_same, Real.ball_zero_eq_Ioo] at hsub
+  set W := φ.source ∩ φ ⁻¹' Metric.ball (φ q) δ
   have hW : W ∈ 𝓝 q := inter_mem (extChartAt_source_mem_nhds q)
-    ((continuousAt_extChartAt q).preimage_mem_nhds (Metric.ball_mem_nhds _ hr'))
-  have hmem : ∀ x ∈ W, ∀ t ∈ Ioo (-δ) δ, (φ x, t) ∈ D ∧ α (φ x, t) ∈ interior φ.target := by
-    intro x hx t ht
-    have hxr : dist (φ x) (φ q) < r' := hx.2
-    have hD : (φ x, t) ∈ D :=
-      ⟨Metric.mem_closedBall.mpr (hxr.le.trans (min_le_right _ _)),
-        by constructor <;> linarith [ht.1, ht.2, min_le_right ρ ε]⟩
-    refine ⟨hD, hsub ⟨hball ?_, hD⟩⟩
-    rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
-    refine ⟨hxr.trans_le (min_le_left _ _), ?_⟩
-    rw [Real.dist_eq, sub_zero, abs_lt]
-    constructor <;> linarith [ht.1, ht.2, min_le_left ρ ε]
+    ((continuousAt_extChartAt q).preimage_mem_nhds (Metric.ball_mem_nhds _ hδ))
+  have hmem : ∀ x ∈ W, ∀ t ∈ Ioo (-δ) δ, (φ x, t) ∈ D ∧ α (φ x, t) ∈ interior φ.target :=
+    fun x hx t ht ↦ hsub (show (φ x, t) ∈ _ from ⟨hx.2, ht⟩)
+  have h0 : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
   -- the curves `t ↦ φ.symm (α (φ x, t))` are integral curves of `v`
   have hcurve : ∀ x ∈ W, IsMIntegralCurveOn (fun t ↦ φ.symm (α (φ x, t))) v (Ioo (-δ) δ) := by
     intro x hx t ht
-    have hxr : φ x ∈ Metric.closedBall (φ q) r := (hmem x hx t ht).1.1
-    have hd : HasDerivAt (fun t ↦ α (φ x, t)) (chartField v q (α (φ x, t))) t :=
-      ((hα (φ x) hxr).2 t (hmem x hx t ht).1.2).hasDerivAt (Icc_mem_nhds
-        (by linarith [ht.1, min_le_right ρ ε]) (by linarith [ht.2, min_le_right ρ ε]))
-    exact (hasMFDerivAt_extChartAt_symm_comp hd (hmem x hx t ht).2).hasMFDerivWithinAt
+    obtain ⟨⟨hxr, htD⟩, hint⟩ := hmem x hx t ht
+    have hd := ((hα (φ x) hxr).2 t htD).hasDerivAt
+      (mem_of_superset (isOpen_Ioo.mem_nhds ht) fun u hu ↦ (hmem x hx u hu).1.2)
+    exact (hasMFDerivAt_extChartAt_symm_comp hd hint).hasMFDerivWithinAt
   have hstart : ∀ x ∈ W, φ.symm (α (φ x, 0)) = x := fun x hx ↦ by
-    have hxr : φ x ∈ Metric.closedBall (φ q) r :=
-      (hmem x hx 0 ⟨neg_lt_zero.mpr hδ, hδ⟩).1.1
-    rw [(hα (φ x) hxr).1]
+    rw [(hα (φ x) (hmem x hx 0 h0).1.1).1]
     exact φ.left_inv hx.1
-  have h0 : (0 : ℝ) ∈ Ioo (-δ) δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
   have hdom : ∀ x ∈ W, Ioo (-δ) δ ⊆ maximalMIntegralCurveDomain v x := fun x hx ↦
     subset_maximalMIntegralCurveDomain isOpen_Ioo ordConnected_Ioo h0 (hstart x hx)
       (hcurve x hx)
@@ -210,49 +194,35 @@ private lemma exists_mem_nhds_subset_maximalMFlowDomain
     have hγ : ContinuousAt γ s :=
       ((isMIntegralCurveOn_maximalMIntegralCurve hv p).continuousOn s hsJ).continuousAt
         (hJ.mem_nhds hsJ)
-    have hW₀ : interior W ∈ 𝓝 (γ s) := interior_mem_nhds.mpr hW
-    have hV : Ioo (s - δ / 2) (s + δ / 2) ∩ γ ⁻¹' interior W ∩ J ∈ 𝓝 s :=
-      inter_mem (inter_mem (Ioo_mem_nhds (by linarith) (by linarith)) (hγ.preimage_mem_nhds hW₀))
-        (hJ.mem_nhds hsJ)
-    obtain ⟨s', ⟨⟨hs's, hs'W⟩, hs'J⟩, U, hU, hUD, hUc⟩ := mem_closure_iff_nhds.mp hsA _ hV
-    -- the points `x` near `p` with `(s', x)` in the interior of `U` and flowing into `W`
-    set U' := interior U
-    have hU' : U' ∈ 𝓝 (s', p) := interior_mem_nhds.mpr hU
-    have hslice : Continuous fun x : M ↦ (s', x) := continuous_const.prodMk continuous_id
-    set P := (fun x : M ↦ (s', x)) ⁻¹' U'
-    have hPo : IsOpen P := isOpen_interior.preimage hslice
-    have hθP : ContinuousOn (fun x ↦ maximalMFlow v (s', x)) P := fun x hx ↦
-      ((hUc.mono interior_subset).continuousAt (isOpen_interior.mem_nhds hx)).comp
-        hslice.continuousAt |>.continuousWithinAt
-    set Wp := P ∩ (fun x ↦ maximalMFlow v (s', x)) ⁻¹' interior W
-    have hWp : Wp ∈ 𝓝 p :=
-      (hθP.isOpen_inter_preimage hPo isOpen_interior).mem_nhds
-        ⟨mem_of_mem_nhds (hslice.continuousAt.preimage_mem_nhds hU'), hs'W⟩
-    refine ⟨Ioo (s - δ / 2) (s + δ / 2) ×ˢ Wp,
-      prod_mem_nhds (Ioo_mem_nhds (by linarith) (by linarith)) hWp, ?_, ?_⟩
-    · -- membership through the composition of flow maps
-      rintro ⟨τ, x⟩ ⟨hτ, hx⟩
-      have hs'x : (s', x) ∈ maximalMFlowDomain v := hUD (interior_subset hx.1)
-      have hbox : (τ - s', maximalMFlow v (s', x)) ∈ maximalMFlowDomain v :=
-        hsub ⟨⟨by linarith [hτ.1, hs's.2], by linarith [hτ.2, hs's.1]⟩, interior_subset hx.2⟩
-      have h := (mem_maximalMFlowDomain_maximalMFlow_iff hv hs'x).mp hbox
-      rwa [sub_add_cancel] at h
-    · -- continuity through the composition of flow maps
-      have hg : ContinuousOn (fun q : ℝ × M ↦ maximalMFlow v (q.1 - s', maximalMFlow v (s', q.2)))
-          (Ioo (s - δ / 2) (s + δ / 2) ×ˢ Wp) := by
-        refine hcont.comp ((continuousOn_fst.sub continuousOn_const).prodMk
-          (hθP.comp continuousOn_snd fun q hq ↦ hq.2.1)) fun q hq ↦ ?_
-        exact ⟨⟨by linarith [hq.1.1, hs's.2], by linarith [hq.1.2, hs's.1]⟩,
-          interior_subset hq.2.2⟩
-      refine hg.congr fun q hq ↦ ?_
-      have hs'x : (s', q.2) ∈ maximalMFlowDomain v := hUD (interior_subset hq.2.1)
-      have hbox : (q.1 - s', maximalMFlow v (s', q.2)) ∈ maximalMFlowDomain v :=
-        hsub ⟨⟨by linarith [hq.1.1, hs's.2], by linarith [hq.1.2, hs's.1]⟩,
-          interior_subset hq.2.2⟩
-      have hq' := (mem_maximalMFlowDomain_maximalMFlow_iff hv hs'x).mp hbox
-      have h := maximalMFlow_add hv hs'x hq'
-      rw [sub_add_cancel] at h
-      exact h.symm
+    -- Choose a nearby good time from which the local flow reaches time `s`.
+    set B := Ioo (-δ) δ ×ˢ W
+    have hB : B ∈ 𝓝 (s - s, γ s) := by
+      rw [sub_self]
+      exact prod_mem_nhds (Ioo_mem_nhds (neg_lt_zero.mpr hδ) hδ) hW
+    have hnear : ContinuousAt (fun t ↦ (s - t, γ t)) s :=
+      (continuousAt_const.sub continuousAt_id).prodMk hγ
+    obtain ⟨s', hs'B, U, hU, hUD, hUc⟩ := mem_closure_iff_nhds.mp hsA _
+      (hnear.preimage_mem_nhds (interior_mem_nhds.mpr hB))
+    -- Pull back both domains along the two stages of the flow.
+    let g : ℝ × M → ℝ × M := fun q ↦ (s', q.2)
+    let f : ℝ × M → ℝ × M := fun q ↦ (q.1 - s', maximalMFlow v (g q))
+    have hg : Continuous g := continuous_const.prodMk continuous_snd
+    have hV : g ⁻¹' U ∈ 𝓝 (s, p) := hg.continuousAt.preimage_mem_nhds hU
+    have hf : ContinuousOn f (g ⁻¹' U) := (continuousOn_fst.sub continuousOn_const).prodMk
+      (hUc.comp hg.continuousOn (mapsTo_preimage _ _))
+    have hfB : f ⁻¹' B ∈ 𝓝 (s, p) := (hf.continuousAt hV).preimage_mem_nhds
+      (mem_interior_iff_mem_nhds.mp hs'B)
+    set V := g ⁻¹' U ∩ f ⁻¹' B
+    have hstep : ∀ q ∈ V, q ∈ maximalMFlowDomain v ∧ maximalMFlow v q = maximalMFlow v (f q) := by
+      rintro ⟨τ, x⟩ ⟨hx, htx⟩
+      have hx' : (s', x) ∈ maximalMFlowDomain v := hUD hx
+      have ht := (mem_maximalMFlowDomain_maximalMFlow_iff hv hx' (t := τ - s')).mp (hsub htx)
+      have heq := maximalMFlow_add hv hx' ht
+      rw [sub_add_cancel] at ht heq
+      exact ⟨ht, heq.symm⟩
+    refine ⟨V, inter_mem hV hfB, fun q hq ↦ (hstep q hq).1, ?_⟩
+    exact (hcont.comp (hf.mono inter_subset_left) fun _ hq ↦ hq.2).congr fun q hq ↦
+      (hstep q hq).2
   exact (convex_maximalMIntegralCurveDomain v p).isPreconnected.subset_of_closure_inter_subset hA
     ⟨0, h0⟩ hclosed hs
 
@@ -281,17 +251,14 @@ is `ε > 0` such that `Ioo (-ε) ε ⊆ maximalMIntegralCurveDomain v x` for eve
 theorem exists_pos_forall_Ioo_subset_maximalMIntegralCurveDomain
     (hv : CMDiff 1 (fun x ↦ (⟨x, v x⟩ : TangentBundle I M))) {K : Set M} (hK : IsCompact K) :
     ∃ ε > 0, ∀ x ∈ K, Ioo (-ε) ε ⊆ maximalMIntegralCurveDomain v x := by
-  choose W hW ε hε hsub _ using exists_mem_nhds_Ioo_prod_subset_maximalMFlowDomain hv
-  obtain ⟨t, -, hKt⟩ := hK.elim_nhds_subcover W fun x _ ↦ hW x
-  rcases t.eq_empty_or_nonempty with rfl | ht
-  · refine ⟨1, one_pos, fun x hx ↦ ?_⟩
-    simpa using hKt hx
-  obtain ⟨q₀, -, hq₀⟩ := t.exists_min_image ε ht
-  refine ⟨ε q₀, hε q₀, fun x hx τ hτ ↦ ?_⟩
-  obtain ⟨q, hq, hxq⟩ := mem_iUnion₂.mp (hKt hx)
-  have hle := hq₀ q hq
-  exact hsub q (show (τ, x) ∈ Ioo (-ε q) (ε q) ×ˢ W q from
-    ⟨⟨by linarith [hτ.1], by linarith [hτ.2]⟩, hxq⟩)
+  have hzero : {(0 : ℝ)} ×ˢ K ⊆ maximalMFlowDomain v := by
+    rintro ⟨_, x⟩ ⟨rfl, -⟩
+    exact zero_mem_maximalMFlowDomain_of_contMDiffAt (hv x)
+  obtain ⟨U, V, hU, -, h0, hKV, hsub⟩ :=
+    generalized_tube_lemma isCompact_singleton hK (isOpen_maximalMFlowDomain hv) hzero
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds (h0 rfl))
+  rw [Real.ball_zero_eq_Ioo] at hball
+  exact ⟨ε, hε, fun x hx t ht ↦ hsub (show (t, x) ∈ U ×ˢ V from ⟨hball ht, hKV hx⟩)⟩
 
 /-- If `S ⊆ ℝ` is bounded above, `t₀ ∈ S` and `0 < δ`, then there is `t ∈ S` with `t₀ ≤ t` and
 `δ + t ∉ S`. -/

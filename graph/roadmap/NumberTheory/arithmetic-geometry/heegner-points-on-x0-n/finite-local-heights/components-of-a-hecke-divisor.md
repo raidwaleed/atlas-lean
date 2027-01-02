@@ -30,6 +30,19 @@ and the ring class extensions over which the points are defined. Separate the or
 comparison with the canonical lift $y_0$ is $y\equiv y_0\pmod{\pi_y}$ but $y\not\equiv y_0\pmod{\pi_y^2}$,
 where $\pi_y$ is a uniformizer of the extension ring $W_y$ of the lift.
 
+In a complex lattice presentation, start with the maximal order ideal $A_0$
+and write the lattice after the prime-to-$p$ quotient as $B_0\supseteq A_0$
+with $[B_0:A_0]=r$. After scaling, $B=rB_0$ has index $r$ in $A=A_0$
+and its multiplier ring has conductor dividing $r$. The level on the
+lattice side is the $p$-part $p^s$ of the new conductor. The residue unit
+orbits count subgroup labels, not distinct points of the coarse model.
+
+It remains to identify this level with the deformation level and to
+justify the local Galois action over $\operatorname{Frac}(W)$, including
+how coincident images are counted in each $Y(s)$. The global field of a
+$j$-invariant alone does not give this identification. The congruences
+in the intersection calculation are separate from the orbit counts.
+
 ## Depends on
 
 - [Multiplicity of a Heegner point in a Hecke divisor](multiplicity-in-a-hecke-divisor.md), for the convention for $T_m$ and the CM data
@@ -37,6 +50,10 @@ where $\pi_y$ is a uniformizer of the extension ring $W_y$ of the lift.
 - [Decomposition of primes in a quadratic field](../../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for the three cases
 
 ## Proof depends on
+
+- [Conductors of quotients by subgroups of prime power order](conductors-of-quotients-by-prime-power-subgroups.md): pass from each subgroup label to its conductor.
+- [Residue unit orbits of sublattices of prime power index](residue-unit-orbits-of-prime-power-index.md): count the labels at each level for a fixed occurrence of $z$.
+- [Ring class degrees and labelled Hecke terms](ring-class-degrees-and-labelled-hecke-terms.md): distinguish the global fields of the $j$-invariants from the fields of the lifts.
 
 The lifting and orbit calculations are the inputs in III §5 described under Expansion.
 

@@ -50,3 +50,14 @@ example (m' : FixedGaugeAdelicMetric (L := L) B) (v : A.places)
   have e := (norm_apply m D F v p z w).symm.trans (norm_apply m' D F v p z w)
   rw [h] at e
   exact mul_left_cancel₀ (fun h ↦ hz ((fibreNorm_zero_iff B _ v p z).mp h)) e
+
+-- A section pair with algebraic evaluation one still evaluates to one at every place.
+example (hL : CoherentCurveLinearSeries.IsLineBundle L) (U : X.left.Opens)
+    (s : Γ(L, U)) (t : Γ(D.line, U))
+    (h : D.evaluation.app U (MetrizedFibrePowerModels.tensorSectionAt L D.line U s t) =
+      (1 : Γ(X.left, U)))
+    (v : A.places) (p : Point (A := A) (X := X) v) (hp : placeProjection A X v p.schemePoint ∈ U) :
+    (WantedExt.AlgebraicGeometry.AdelicCompletionOperations.allPlaceDual A X L hL D).map v p
+      (ValuedLineFibres.evaluateSection _ _ _ (placeSection U t v) p hp)
+      (ValuedLineFibres.evaluateSection _ _ _ (placeSection U s v) p hp) = 1 := by
+  rw [AllPlaceDual.normalized, h, map_one, map_one, map_one]

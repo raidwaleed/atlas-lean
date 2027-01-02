@@ -6,14 +6,16 @@ For a set $S$, write $\operatorname{Int}(\mathbb Z^S)$ for the subring of $\math
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Subring containing the identity](../../../../../Algebra/rings-and-fields/subring-with-identity.md)
+- [Multivariate polynomials over a commutative semiring](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Evaluation of rational polynomials at integer assignments](evaluation-at-integer-assignments.md)
 
-## Expansion
+## Proof depends on
 
-The evaluation prerequisite specifies how an assignment of integers to the variables gives a rational value. The [prime-denominator example](integer-valued-polynomial-with-prime-denominator.md) shows that integer values do not force integer coefficients. A statement page for the ambient polynomial ring on an arbitrary set of variables is still needed.
+None.
 
 ## Related results
 
+- [An integer-valued polynomial with prime denominator](integer-valued-polynomial-with-prime-denominator.md) shows that integer values do not force integer coefficients.
 - [The triangular-number function is not LIP on the integers](../../../locally-integer-polynomial-functions/triangular-not-mem-lip-subring-univ.md)
 
 ## Sources

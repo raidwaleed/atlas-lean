@@ -31,12 +31,11 @@ example :
 
 /-- Zero-slip value of the rational torque curve at the same parameters. -/
 example : torqueCurve (1 : ℂ) 0 1 1 3 0 = 0 :=
-  torqueCurve_zero (1 : ℂ) 0 1 1 3 (by norm_num) (by norm_num) (by norm_num)
+  torqueCurve_zero (1 : ℂ) 0 1 1 3 (by norm_num) (by norm_num)
 
 /-- The rational torque curve is continuous at zero slip. -/
 example : ContinuousAt (fun s : ℝ => torqueCurve (1 : ℂ) 0 1 1 3 s) 0 :=
-  (torqueCurve_continuousAt_zero (1 : ℂ) 0 1 1 3 (by norm_num) (by norm_num)
-    (by norm_num)).1
+  (torqueCurve_continuousAt_zero (1 : ℂ) 0 1 1 3 (by norm_num) (by norm_num)).1
 
 /-- Power split at unit current, `R2 = 1`, `s = 3 / 8`: the air-gap power
 `8` splits into converted power `5` and rotor copper loss `3`. -/
@@ -94,7 +93,7 @@ example :
   obtain ⟨-, hag, hcu, hcv, htq⟩ := rotorQuantities_zero_slip (1 : ℂ) 1 1 0 3
   refine ⟨hag, hcu, hcv, ?_⟩
   rw [htq]
-  exact torqueCurve_zero (1 : ℂ) 1 1 0 3 (by norm_num) (by norm_num) (by norm_num)
+  exact torqueCurve_zero (1 : ℂ) 1 1 0 3 (by norm_num) (by norm_num)
 
 /-- At nonzero slip the cleared current is the Thevenin quotient. -/
 example :

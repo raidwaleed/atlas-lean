@@ -1,11 +1,29 @@
 # Pătraşcu's multiphase problem
 
-Let $f : \{0,1\}^n \times \{0,1\}^n \to \{0,1\}$. In the *multiphase problem* for $f$ with parameters $k$ and $n$: in Phase I the structure receives $x_1, \dots, x_k \in \{0,1\}^n$ and may preprocess them; in Phase II it receives $y \in \{0,1\}^n$ and may update its memory with $t_u$ probes per bit of $y$; in Phase III it receives an index $i \in [k]$ and must output $f(x_i, y)$ using $t_q$ probes. Pătraşcu's original version uses set disjointness: Phase III must answer whether the set with characteristic vector $x_i$ is disjoint from the set with characteristic vector $y$. Outputting the complement, the set intersection function ($f(x, y) = 1$ iff the two sets intersect), is the same problem up to negating the answer. In Ko's normalization (with $m$ for $k$ and $f$ valued in $\{\pm 1\}$), the bits of $y$ arrive as $n$ single-bit updates of $t_u$ probes each, and $t_{tot}$ is the total number of probes the query of Phase III makes. In Pătraşcu's original normalization the three phases have time budgets $O(nk\tau)$, $O(n\tau)$ and $O(\tau)$ for a single parameter $\tau$.
+Fix natural numbers $n, k, s, w$, a function $f : \{0,1\}^n \times \{0,1\}^n \to \{0,1\}$ and real numbers $t_u, t_q \ge 0$. In the *multiphase problem* for $f$, a structure with $s$ memory cells of $w$ bits each works in three phases.
 
-## Depends on
+- In Phase I it receives $x_1, \dots, x_k \in \{0,1\}^n$ and preprocesses them into some contents of its memory. This is not charged.
+- In Phase II it receives $y \in \{0,1\}^n$ and may update its memory.
+- In Phase III it receives an index $i \in \{1, \dots, k\}$ and must output $f(x_i, y)$.
 
-- [Amortized update and query cost of a dynamic cell-probe structure](../dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)
-- [Set intersection function](../../../../TheoryOfComputation/communication-complexity/randomized-and-distributional-communication/randomized-communication-protocols/disj-fn.md)
+Phases II and III run deterministic programs of the [cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md). The program of Phase II is chosen from $y$ alone, and the program of Phase III from $i$ alone; between the phases only the contents of the memory are passed on. Each read and each write of a cell is one probe.
+
+The structure solves the multiphase problem for $f$ with budgets $t_u$ and $t_q$ when, for all $x_1, \dots, x_k$ and all $y$,
+
+- Phase II makes at most $n t_u$ probes in total, a budget of $t_u$ probes per bit of $y$;
+- for every index $i$, Phase III, run on the memory that Phase II leaves, returns $f(x_i, y)$ and makes at most $t_q$ probes.
+
+The bound on Phase II is also required when $k = 0$, where there is no query.
+
+## Remarks
+
+If the programs may use random bits, a structure solves the problem when it meets the same conditions for every outcome of these bits. Negating the answer then still passes from one problem to its complement. This is not part of the definition.
+
+See [Ko's single-bit normalization of the multiphase problem](ko-multiphase-normalization.md) for the version in which the bits of $y$ arrive as $n$ separate updates.
+
+See [Time budgets of the multiphase problem](multiphase-time-budgets.md) for the version in which one parameter bounds the times of the three phases.
+
+See [Set disjointness and set intersection in the multiphase problem](multiphase-disjointness-and-intersection.md) for the function $f$ of the original version.
 
 ## Sources
 

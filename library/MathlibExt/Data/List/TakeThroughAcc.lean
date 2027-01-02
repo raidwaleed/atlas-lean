@@ -118,7 +118,7 @@ theorem takeThroughAcc_eq_map_takeThrough_scanl {α γ : Type*} (f : γ → α �
   | cons x xs ih =>
     rw [takeThroughAcc]
     cases h : stop (f c x)
-    · rw [ih (f c x)]
+    · dsimp only; rw [ih (f c x)]
       cases xs <;> simp [h]
     · cases xs <;> simp [h]
 

@@ -55,21 +55,6 @@ def_wanted native_algebraic_space_pullback_system [SourceTheory.{u}] : PullbackS
 def_wanted native_space_fibre_presentation (X Y : SourceSpace.{u}) (f : X ⟶ Y)
     (T : Scheme.{u}) (g : represented.obj T ⟶ Y.sheaf) : SpaceModel (pullback (sheafMap f) g)
 
-/-- Assemble the same source restriction on every actual chart and every scheme test. -/
-def_wanted native_space_chart_restriction_system
-    (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}] : ChartRestrictionSystem O
-
-
-/-- Both space criteria use the same native X_T object, actual chart restrictions and native A-Tor complexes. -/
-theorem_wanted native_space_relative_perfect_criterion
-    (O : ∀ S : Scheme.{u}, EtaleStructureSource S) [SourceTheory.{u}]
-    (L : EtalePullbackSystem O) (J : ∀ A : CommRingCat.{u}, AffineEtaleModuleSource O A)
-    (R : ChartRestrictionSystem O) (D : ProperSpaceSituation.{u})
-    (T : MathlibExt.AlgebraicGeometry.ProperSpaceComplexFamilies.FamilyTest D) (E : Derived (familySpace D T)) :
-  MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations.IsCanonicalRelativelyPerfect L J R D T E ↔
-    MathlibExt.AlgebraicGeometry.SpaceComplexAffinePresentations.IsRelativelyPerfect L J R D T E
-
-
 /-- A cofibrant whole test diagram has augmented native source and K-injective target pullback models. -/
 def_wanted native_space_test_dg_pullback [SourceTheory.{u}] (P : PullbackSystem.{u})
     (X Y : SourceSpace.{u}) (f : X ⟶ Y) (A : CommRingCat.{u})

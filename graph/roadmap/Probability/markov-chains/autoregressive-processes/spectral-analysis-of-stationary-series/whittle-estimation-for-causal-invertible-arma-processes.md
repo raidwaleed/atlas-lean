@@ -26,7 +26,7 @@ Write $\beta_0$ for the true parameter and $f$ for the corresponding spectral de
 
 ## Related results
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md) for the first-order autoregressive example.
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md) for the first-order autoregressive example.
 
 ## Depends on
 

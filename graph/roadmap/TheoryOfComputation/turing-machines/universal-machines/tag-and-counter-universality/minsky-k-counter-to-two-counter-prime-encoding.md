@@ -13,17 +13,6 @@ Together with [Simulation of single-tape Turing machines by three-counter and fo
 
 **Proof.** Unique prime factorization in $\mathbb{N}_{\ge 1}$ guarantees that $p_r \mid N \iff c_r \ge 1$, that $N \cdot p_r$ increments $c_r$ by $1$ while leaving all other exponents $c_j$ ($j \ne r$) unchanged, and that $N / p_r$ decrements $c_r$ by $1$ when $p_r \mid N$ while leaving all other exponents unchanged. The remainder-restoration loop recovers $p_r \cdot q + t = N$ identically when $p_r \nmid N$. Induction on the computation length of $M$ establishes exact simulation.
 
-## Depends on
-
-- [One step of a counter machine](../../../equivalence-of-models/counter-machines/counter-step.md)
-- [Simulation of single-tape Turing machines by three-counter and four-counter machines](minsky-four-counter-tm-simulation.md)
-- [Every partial recursive function is URM-computable](../../../equivalence-of-models/partrec-to-urm.md)
-
-## Proof depends on
-
-- [Simulation of single-tape Turing machines by three-counter and four-counter machines](minsky-four-counter-tm-simulation.md)
-- [A URM-computable partial function is partial recursive](../../../equivalence-of-models/unlimited-register-machines/partrec-of-computable.md)
-
 ## Sources
 
 - M. L. Minsky, "Recursive unsolvability of Post's problem of 'Tag' and other topics in theory of Turing machines", *Annals of Mathematics* 74(3):437–455, 1961, [doi:10.2307/1970290](https://doi.org/10.2307/1970290) (Theorem Ia: prime-exponent simulation of arbitrary counter machines by two-counter machines).

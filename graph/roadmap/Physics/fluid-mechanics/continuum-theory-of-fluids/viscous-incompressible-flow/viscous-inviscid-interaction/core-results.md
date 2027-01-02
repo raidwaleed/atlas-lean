@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76D09.
 
 ## Depends on
 
-- [Prandtl two-dimensional laminar boundary-layer equations](../../../laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
-- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
+- [Prandtl two-dimensional laminar boundary-layer equations](../../../boundary-layers-and-turbulence/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
+- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../boundary-layers-and-turbulence/laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
 
 ## Proof depends on
 
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
 - [Singularity formation for the Euler equations](../../../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/README.md)
 

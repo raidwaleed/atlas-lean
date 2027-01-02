@@ -13,8 +13,8 @@ import MathlibExt.GroupTheory.FrobeniusStabilizer
 /-!
 # Tests for the Frobenius action on cosets
 
-Every point stabilizer gives another Frobenius action on its cosets. The stabilizer cannot be
-normal. A normal subgroup disjoint from it acts freely on the original set.
+Every point stabilizer of a Frobenius action gives another Frobenius action on its cosets and cannot
+be normal. A normal subgroup that meets it trivially acts freely on the original set.
 -/
 
 open MulAction

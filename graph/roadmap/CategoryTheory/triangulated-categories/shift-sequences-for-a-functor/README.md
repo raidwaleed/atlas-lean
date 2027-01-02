@@ -12,4 +12,4 @@ Instead of fixing the literal composite of a shift with F, one can choose a conv
 
 ## In Mathlib
 
-- [Inducing a shift sequence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Shift/InducedShiftSequence.lean#L85 "CategoryTheory.Functor.ShiftSequence.induced")
+- [Inducing a shift sequence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Shift/InducedShiftSequence.lean#L88 "CategoryTheory.Functor.ShiftSequence.induced")

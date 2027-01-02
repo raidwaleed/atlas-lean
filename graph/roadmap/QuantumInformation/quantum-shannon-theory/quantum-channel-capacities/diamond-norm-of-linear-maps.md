@@ -46,5 +46,5 @@ and this has the same nonzero singular values as $(\mathrm{id}_{\mathbb{C}^{d_A}
 
 ## Sources
 
-- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Section 3.3, Definitions 3.37 and 3.43, Theorems 3.46, 3.49, 3.51 and 3.52. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Section 1.1.3 and Section 3.3, Definition 3.37, (3.232), Definition 3.43, (3.256), and Theorems 3.46, 3.49, 3.51 and 3.52. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
 - A. Yu. Kitaev, A. H. Shen and M. N. Vyalyi, *Classical and Quantum Computation*, Graduate Studies in Mathematics 47, American Mathematical Society, 2002, Section 11.2. <https://doi.org/10.1090/gsm/047>

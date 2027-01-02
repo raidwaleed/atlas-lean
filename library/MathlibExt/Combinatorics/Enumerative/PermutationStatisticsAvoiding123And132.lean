@@ -110,6 +110,11 @@ private theorem front_free {n} (v : Fin (n + 2)) (w : Word (n + 1)) :
 private noncomputable def weightedSum {n} (f : Word n → R) : R := by
   classical exact ∑ w, if Avo w then f w else 0
 
+private theorem weightedSum_small (n : ℕ) [h : Subsingleton (Fin n)] (f : Word n → R) :
+    weightedSum f = f 1 := by
+  have ha : Avo (1 : Word n) := (free_iff _).mp fun i j _ hij => (hij.ne (h.elim i j)).elim
+  rw [weightedSum, Fintype.sum_subsingleton _ 1, ite_eq_left ha]
+
 private theorem sum_split {n} (f : Word (n + 2) → R) :
     weightedSum f = weightedSum (fun w => f (front (topV n) w)) +
       weightedSum (fun w => f (front (nextV n) w)) := by
@@ -137,13 +142,6 @@ private abbrev lm {n} (w : Word n) (i : Fin n) := ∀ j < i, w i < w j
 private abbrev lx {n} (w : Word n) (i : Fin n) := ∀ j < i, w j < w i
 private abbrev rm {n} (w : Word n) (i : Fin n) := ∀ j > i, w i < w j
 private abbrev rx {n} (w : Word n) (i : Fin n) := ∀ j > i, w j < w i
-
-private theorem below_front {n} (w : Word (n + 1)) (j) :
-    (front (nextV n) w j.succ < nextV n ↔ w j ≠ Fin.last n) ∧
-    (nextV n < front (nextV n) w j.succ ↔ w j = Fin.last n) := by
-  simp only [front, Equiv.Perm.decomposeFin'Symm_succ, Fin.succAbove_lt_iff,
-    Fin.lt_succAbove_iff_le_castSucc, nextV, Fin.castSucc_lt_castSucc_iff,
-    Fin.castSucc_le_castSucc_iff, Fin.last_le_iff, Fin.lt_last_iff_ne_last, and_self]
 
 private abbrev high {n} (w : Word (n + 1)) := w 0 = Fin.last n
 
@@ -395,12 +393,11 @@ private theorem wt_step {n} (w : Word (n + 2)) (b : Bool) :
     left, right.1, right.2, shape.2, pow_add]
   cases b <;> by_cases hi : high w <;> by_cases r : rises w
   all_goals try exact False.elim (not_rise_of_high w hi r)
-  all_goals first
-    | have hh' := iff_true_intro (show high w from hi)
-    | have hh' := iff_false_intro (show ¬ high w from hi)
-  all_goals simp only [mult, cls, hh', r, Bool.false_eq_true, ite_true, ite_false,
-      not_true_eq_false, not_false_eq_true, and_self, and_false, and_true, pow_zero, pow_one,
-      P, Q, S, V, L, M, Z]; norm_num; ring
+  all_goals
+    unfold high at hi
+    simp only [mult, cls, r, high, hi]
+    norm_num [P, Q, S, V, L, M, Z]
+    ring
 
 private noncomputable def comp (j : Fin 3) (n : ℕ) := weightedSum (fun w : Word (n + 2) =>
   if cls w = j then wt w else 0)
@@ -428,11 +425,7 @@ open PowerSeries
 private theorem one_comp (j : Fin 3) : comp j 0 =
     if j = 0 then Q * V ^ 2 * S ^ 2 * T else if j = 2 then P * V * S * T ^ 2 else 0 := by
   classical
-  have only (f : Word 1 → R) : weightedSum f = f 1 := by
-    unfold weightedSum; have hu : ∀ w : Word 1, Avo w := by
-      intro w; apply (free_iff _).mp; intro i j k hij; exact (hij.ne (Subsingleton.elim i j)).elim
-    rw [Fintype.sum_unique]; rw [ite_eq_left (hu _)]; exact congrArg f (Subsingleton.elim _ _)
-  unfold comp; rw [sum_split, only, only]
+  unfold comp; rw [sum_split, weightedSum_small 1, weightedSum_small 1]
   let a := front (topV 0) (1 : Word 1); let b := front (nextV 0) (1 : Word 1)
   change (if cls a = j then wt a else 0) + (if cls b = j then wt b else 0) = _
   have hA : a = Equiv.swap 0 1 := by ext i; fin_cases i <;> decide +kernel
@@ -441,29 +434,11 @@ private theorem one_comp (j : Fin 3) : comp j 0 =
   have acls : cls (Equiv.swap 0 1 : Word 2) = 0 := by decide +kernel
   have bcls : cls (1 : Word 2) = 2 := by decide +kernel
   have wa : wt (Equiv.swap 0 1 : Word 2) = Q * V ^ 2 * S ^ 2 * T := by
-    unfold wt
-    rw [show permAscents (Equiv.swap 0 1 : Word 2) = 0 by decide +kernel,
-      show permDescents (Equiv.swap 0 1 : Word 2) = 1 by decide +kernel,
-      show permRightToLeftMaxCount (Equiv.swap 0 1 : Word 2) = 2 by decide +kernel,
-      show permLeftToRightMinCount (Equiv.swap 0 1 : Word 2) = 2 by decide +kernel,
-      show permRightToLeftMinCount (Equiv.swap 0 1 : Word 2) = 1 by decide +kernel,
-      show permDoubleAscents (Equiv.swap 0 1 : Word 2) = 0 by decide +kernel,
-      show permDoubleDescents (Equiv.swap 0 1 : Word 2) = 0 by decide +kernel,
-      show permPeaks (Equiv.swap 0 1 : Word 2) = 0 by decide +kernel,
-      show permValleys (Equiv.swap 0 1 : Word 2) = 0 by decide +kernel]
-    simp [Q, V, S, T]
+    change P ^ 0 * Q ^ 1 * V ^ 2 * S ^ 2 * T ^ 1 * Y ^ 0 * Z ^ 0 * L ^ 0 * M ^ 0 = _
+    simp
   have wb : wt (1 : Word 2) = P * V * S * T ^ 2 := by
-    unfold wt
-    rw [show permAscents (1 : Word 2) = 1 by decide +kernel,
-      show permDescents (1 : Word 2) = 0 by decide +kernel,
-      show permRightToLeftMaxCount (1 : Word 2) = 1 by decide +kernel,
-      show permLeftToRightMinCount (1 : Word 2) = 1 by decide +kernel,
-      show permRightToLeftMinCount (1 : Word 2) = 2 by decide +kernel,
-      show permDoubleAscents (1 : Word 2) = 0 by decide +kernel,
-      show permDoubleDescents (1 : Word 2) = 0 by decide +kernel,
-      show permPeaks (1 : Word 2) = 0 by decide +kernel,
-      show permValleys (1 : Word 2) = 0 by decide +kernel]
-    simp [P, V, S, T]
+    change P ^ 1 * Q ^ 0 * V ^ 1 * S ^ 1 * T ^ 2 * Y ^ 0 * Z ^ 0 * L ^ 0 * M ^ 0 = _
+    simp
   rw [acls, bcls, wa, wb]; fin_cases j <;> simp
 
 
@@ -500,31 +475,13 @@ private theorem gf_shape : G = 1 + C (U * V * S * T) * X + X ^ 2 *
     (C U * series 0 + C (U ^ 2) * (series 1 + series 2)) := by
   apply PowerSeries.ext; intro n
   rw [coeff_full]; rcases n with _ | _ | n
-  · classical
-    simp only [weightedSum, Fintype.sum_unique, map_add, coeff_one, coeff_X_pow_mul', coeff_C_mul,
-      coeff_X, Nat.reduceLeDiff, ite_true, ite_false, add_zero]
-    have hh : Avo (default : Word 0) := by decide +kernel
-    rw [ite_eq_left hh]; unfold wt
-    norm_num [permAscents, permDescents, permLeftToRightMaxCount, permRightToLeftMaxCount,
-      permLeftToRightMinCount, permRightToLeftMinCount, permDoubleAscents, permDoubleDescents,
-      permPeaks, permValleys]
-  · classical
-    simp only [weightedSum, map_add, coeff_one, coeff_X_pow_mul', coeff_C_mul,
-      coeff_X, Nat.reduceLeDiff, ite_true, ite_false, mul_one, add_zero, zero_add]
-    let _ : Unique (Word 1) := uniqueOfSubsingleton (1 : Word 1)
-    rw [Fintype.sum_unique]
-    have hh : Avo (default : Word 1) := by decide +kernel
-    rw [ite_eq_left hh]; unfold wt
-    rw [show permAscents (default : Word 1) = 0 by decide +kernel,
-      show permDescents (default : Word 1) = 0 by decide +kernel,
-      show permLeftToRightMaxCount (default : Word 1) = 1 by decide +kernel,
-      show permRightToLeftMaxCount (default : Word 1) = 1 by decide +kernel,
-      show permLeftToRightMinCount (default : Word 1) = 1 by decide +kernel,
-      show permRightToLeftMinCount (default : Word 1) = 1 by decide +kernel,
-      show permDoubleAscents (default : Word 1) = 0 by decide +kernel,
-      show permDoubleDescents (default : Word 1) = 0 by decide +kernel,
-      show permPeaks (default : Word 1) = 0 by decide +kernel,
-      show permValleys (default : Word 1) = 0 by decide +kernel]; simp [V, S, T]; ring
+  · rw [weightedSum_small 0]
+    change U ^ 0 * (P ^ 0 * Q ^ 0 * V ^ 0 * S ^ 0 * T ^ 0 * Y ^ 0 * Z ^ 0 * L ^ 0 * M ^ 0) = _
+    simp
+  · rw [weightedSum_small 1]
+    change U ^ 1 * (P ^ 0 * Q ^ 0 * V ^ 1 * S ^ 1 * T ^ 1 * Y ^ 0 * Z ^ 0 * L ^ 0 * M ^ 0) = _
+    simp [coeff_X_pow_mul']
+    ring
   · classical
     simp only [weightedSum, map_mul, series, Fin.isValue, mul_add, map_add, coeff_one,
       Nat.add_eq_zero_iff, one_ne_zero, and_false, and_self, ↓reduceIte, coeff_succ_mul_X,

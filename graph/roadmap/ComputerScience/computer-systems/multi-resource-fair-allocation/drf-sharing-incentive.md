@@ -8,15 +8,6 @@ Let $A$ be the allocation by unweighted dominant resource fairness (DRF) with pr
 
 For each $i\in N$, the dominant share $\max_{r\in R} A_{ir}$ is at least $1/n$, and $u_i(A_i)\ge u_i(e)$. If a resource $k\in R$ is dominant for everyone, meaning $d_{ik}=1$ for every $i\in N$, then $A_{ik}=1/n$ for every $i\in N$.
 
-## Depends on
-
-- [Task demands of the Leontief multi-resource allocation model](leontief-multi-resource-allocation-model.md)
-- [Dominant resource fairness mechanism](dominant-resource-fairness-allocation-rule.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Ghodsi, M. Zaharia, B. Hindman, A. Konwinski, S. Shenker and I. Stoica, "Dominant resource fairness: fair allocation of multiple resource types", *8th USENIX Symposium on Networked Systems Design and Implementation (NSDI 11)*, Boston, MA, 2011, <https://www.usenix.org/legacy/event/nsdi11/tech/full_papers/Ghodsi.pdf>, Section 3 (p. 3) and Appendix A.1 and A.2, Theorem 10 (pp. 13 to 14).

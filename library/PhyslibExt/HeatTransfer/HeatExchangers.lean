@@ -203,47 +203,22 @@ lemma isParallelFlowSolution_closedForm {Ch Cc : ℝ} (hCh : 0 < Ch) (hCc : 0 < 
     (K L Thi Tci : ℝ) :
     IsParallelFlowSolution Ch Cc K L Thi Tci (parallelHotTemp Ch Cc K Thi Tci)
       (parallelColdTemp Ch Cc K Thi Tci) := by
-  have hCh' : Ch ≠ 0 := ne_of_gt hCh
-  have hCc' : Cc ≠ 0 := ne_of_gt hCc
-  have hCC : Ch + Cc ≠ 0 := ne_of_gt (add_pos hCh hCc)
   have hE : ∀ t, HasDerivAt (fun t => Real.exp (-(parallelDecayRate Ch Cc K * t)))
       (-(parallelDecayRate Ch Cc K) * Real.exp (-(parallelDecayRate Ch Cc K * t))) t :=
     (MetaMathlibExt.scalar_exp_solution
       (x := fun t => Real.exp (-(parallelDecayRate Ch Cc K * t)))
       (a := -(parallelDecayRate Ch Cc K)) (x₀ := 1)
       (fun t => by rw [neg_mul, one_mul])).2
-  have hTh : ∀ x, HasDerivAt (parallelHotTemp Ch Cc K Thi Tci)
-      (Cc / (Ch + Cc) * (Thi - Tci) * (-(parallelDecayRate Ch Cc K) *
-        Real.exp (-(parallelDecayRate Ch Cc K * x)))) x := by
-    intro x
-    have h2 := ((hasDerivAt_const x (1 : ℝ)).sub (hE x)).const_mul
-      (Cc / (Ch + Cc) * (Thi - Tci))
-    have h3 := (hasDerivAt_const x Thi).sub h2
-    exact h3.congr_deriv (by ring)
-  have hTc : ∀ x, HasDerivAt (parallelColdTemp Ch Cc K Thi Tci)
-      (Ch / (Ch + Cc) * (Thi - Tci) * (parallelDecayRate Ch Cc K *
-        Real.exp (-(parallelDecayRate Ch Cc K * x)))) x := by
-    intro x
-    have h2 := ((hasDerivAt_const x (1 : ℝ)).sub (hE x)).const_mul
-      (Ch / (Ch + Cc) * (Thi - Tci))
-    have h3 := (hasDerivAt_const x Tci).add h2
-    exact h3.congr_deriv (by ring)
-  have hTh0 : parallelHotTemp Ch Cc K Thi Tci 0 = Thi := by
-    unfold parallelHotTemp
-    simp only [mul_zero, neg_zero, Real.exp_zero, sub_self, mul_zero, sub_zero]
-  have hTc0 : parallelColdTemp Ch Cc K Thi Tci 0 = Tci := by
-    unfold parallelColdTemp
-    simp only [mul_zero, neg_zero, Real.exp_zero, sub_self, mul_zero, add_zero]
-  have hdiff := parallelHotTemp_sub_parallelColdTemp hCh hCc K Thi Tci
-  refine ⟨hTh0, hTc0, fun x _ => ⟨?_, ?_⟩⟩
-  · refine ((hTh x).const_mul Ch).hasDerivWithinAt.congr_deriv ?_
-    rw [hdiff x]
-    unfold parallelDecayRate
+  refine ⟨by simp [parallelHotTemp], by simp [parallelColdTemp], fun x _ => ?_⟩
+  have hd := (hE x).const_sub 1
+  rw [parallelHotTemp_sub_parallelColdTemp hCh hCc]
+  constructor
+  · refine (((hd.const_mul _).const_sub Thi).const_mul Ch).hasDerivWithinAt.congr_deriv ?_
+    rw [parallelDecayRate]
     field_simp
     ring
-  · refine ((hTc x).const_mul Cc).hasDerivWithinAt.congr_deriv ?_
-    rw [hdiff x]
-    unfold parallelDecayRate
+  · refine (((hd.const_mul _).const_add Tci).const_mul Cc).hasDerivWithinAt.congr_deriv ?_
+    rw [parallelDecayRate]
     field_simp
     ring
 
@@ -277,53 +252,21 @@ lemma IsParallelFlowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : �
     (hCh : 0 < Ch) (hCc : 0 < Cc) (h : IsParallelFlowSolution Ch Cc K L Thi Tci Th Tc) :
     ∀ x ∈ Set.Icc 0 L,
       Th x = parallelHotTemp Ch Cc K Thi Tci x ∧ Tc x = parallelColdTemp Ch Cc K Thi Tci x := by
-  obtain ⟨hTh0, hTc0, hsol⟩ := h
-  by_cases hL : 0 ≤ L
-  · have hCh' : Ch ≠ 0 := ne_of_gt hCh
-    have hCc' : Cc ≠ 0 := ne_of_gt hCc
-    have hCC : Ch + Cc ≠ 0 := ne_of_gt (add_pos hCh hCc)
-    have hD_at : ∀ x ∈ Set.Icc 0 L, HasDerivWithinAt (fun x => Th x - Tc x)
-        (-(parallelDecayRate Ch Cc K) * (Th x - Tc x)) (Set.Icc 0 L) x := by
-      intro x hx
-      obtain ⟨h1, h2⟩ := hsol x hx
-      refine ((hasDerivWithinAt_of_const_mul hCh' h1).sub
-        (hasDerivWithinAt_of_const_mul hCc' h2)).congr_deriv ?_
-      unfold parallelDecayRate
-      field_simp
-      ring
-    have hDE : ∀ y ∈ Set.Icc 0 L, Th y - Tc y =
-        (Thi - Tci) * Real.exp (-(parallelDecayRate Ch Cc K * y)) := by
-      intro y hy
-      rw [← hTh0, ← hTc0]
-      exact eq_exp_of_hasDerivWithinAt_linear (D := fun x => Th x - Tc x) hD_at y hy
-    have hS_at : ∀ x ∈ Set.Icc 0 L,
-        HasDerivWithinAt (fun x => Ch * Th x + Cc * Tc x) 0 (Set.Icc 0 L) x := by
-      intro x hx
-      obtain ⟨h1, h2⟩ := hsol x hx
-      exact (h1.add h2).congr_deriv (by ring)
-    have hS : ∀ y ∈ Set.Icc 0 L, Ch * Th y + Cc * Tc y = Ch * Thi + Cc * Tci := by
-      have hconst := eq_of_has_deriv_right_eq (f := fun x => Ch * Th x + Cc * Tc x)
-        (g := fun _ => Ch * Thi + Cc * Tci) (f' := fun _ => 0) (a := 0) (b := L)
-        (fun x hx => (hS_at x (Set.mem_Icc_of_Ico hx)).mono_of_mem_nhdsWithin
-          (Icc_mem_nhdsGE_of_mem hx))
-        (fun x _ => (hasDerivAt_const x (Ch * Thi + Cc * Tci)).hasDerivWithinAt)
-        (fun x hx => (hS_at x hx).continuousWithinAt) continuous_const.continuousOn
-        (by show Ch * Th 0 + Cc * Tc 0 = Ch * Thi + Cc * Tci; rw [hTh0, hTc0])
-      intro y hy
-      exact hconst y hy
-    intro x hx
-    have hDx := hDE x hx
-    have hSx := hS x hx
-    constructor
-    · unfold parallelHotTemp
-      field_simp
-      linear_combination hSx + Cc * hDx
-    · unfold parallelColdTemp
-      field_simp
-      linear_combination hSx - Ch * hDx
-  · intro x hx
-    rw [Set.Icc_eq_empty hL] at hx
-    exact absurd hx (by simp)
+  obtain ⟨rfl, rfl, hsol⟩ := h
+  intro x hx
+  have hD := eq_exp_of_hasDerivWithinAt_linear (D := fun x => Th x - Tc x)
+    (r := parallelDecayRate Ch Cc K) (fun x hx =>
+      ((hasDerivWithinAt_of_const_mul hCh.ne' (hsol x hx).1).sub
+        (hasDerivWithinAt_of_const_mul hCc.ne' (hsol x hx).2)).congr_deriv (by
+          rw [parallelDecayRate]
+          ring)) x hx
+  have hS : Ch * Th x + Cc * Tc x = Ch * Th 0 + Cc * Tc 0 :=
+    MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero
+      (fun x hx => ((hsol x hx).1.add (hsol x hx).2).congr_deriv (by ring)) x hx
+  rw [parallelHotTemp, parallelColdTemp]
+  constructor <;> field_simp
+  · linear_combination hS + Cc * hD
+  · linear_combination hS - Ch * hD
 
 /-! ## B. Outlets, heat duty and the logarithmic mean -/
 
@@ -341,21 +284,11 @@ lemma IsParallelFlowSolution.outlet {Ch Cc UA L Thi Tci : ℝ} {Th Tc : ℝ → 
     (hCc : 0 < Cc) (hL : 0 < L) (h : IsParallelFlowSolution Ch Cc (UA / L) L Thi Tci Th Tc) :
     Th L = Thi - Cc / (Ch + Cc) * (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))) ∧
       Tc L = Tci + Ch / (Ch + Cc) * (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))) := by
-  have hLmem : L ∈ Set.Icc (0 : ℝ) L := ⟨hL.le, le_refl L⟩
-  obtain ⟨hTh, hTc⟩ := h.eq_closedForm hCh hCc L hLmem
+  obtain ⟨hTh, hTc⟩ := h.eq_closedForm hCh hCc L ⟨hL.le, le_rfl⟩
   have hr : parallelDecayRate Ch Cc (UA / L) * L = UA * (1 / Ch + 1 / Cc) := by
-    have hL' : L ≠ 0 := ne_of_gt hL
-    have hCh' : Ch ≠ 0 := ne_of_gt hCh
-    have hCc' : Cc ≠ 0 := ne_of_gt hCc
-    unfold parallelDecayRate
-    field_simp
-  constructor
-  · rw [hTh]
-    unfold parallelHotTemp
-    rw [hr]
-  · rw [hTc]
-    unfold parallelColdTemp
-    rw [hr]
+    rw [parallelDecayRate, mul_right_comm, div_mul_cancel₀ _ hL.ne']
+  rw [hTh, hTc, parallelHotTemp, parallelColdTemp, hr]
+  exact ⟨rfl, rfl⟩
 
 /-- **Equal and opposite heat.** Along a solution the heat lost by the hot stream up to `x`
 equals the heat gained by the cold stream: `Ch * (Thi - Th x) = Cc * (Tc x - Tci)`. -/
@@ -371,6 +304,14 @@ lemma IsParallelFlowSolution.heat_balance {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
   field_simp
   ring
 
+private lemma IsParallelFlowSolution.outlet_sub {Ch Cc UA L Thi Tci : ℝ} {Th Tc : ℝ → ℝ}
+    (hCh : 0 < Ch) (hCc : 0 < Cc) (hL : 0 < L)
+    (h : IsParallelFlowSolution Ch Cc (UA / L) L Thi Tci Th Tc) :
+    Th L - Tc L = (Thi - Tci) * Real.exp (-(UA * (1 / Ch + 1 / Cc))) := by
+  obtain ⟨hTh, hTc⟩ := h.eq_closedForm hCh hCc L (Set.right_mem_Icc.2 hL.le)
+  rw [hTh, hTc, parallelHotTemp_sub_parallelColdTemp hCh hCc, parallelDecayRate,
+    mul_right_comm (UA / L), div_mul_cancel₀ _ hL.ne']
+
 /-- **Logarithmic-mean relation.** For `K = UA / L` with `L > 0`, the heat duty is `UA` times the
 logarithmic mean of the end differences `Thi - Tci` and `Th(L) - Tc(L)`, including the
 equal-difference branch (`UA = 0` or equal inlets). -/
@@ -378,70 +319,25 @@ lemma IsParallelFlowSolution.heat_eq_UA_mul_logMean {Ch Cc UA L Thi Tci : ℝ} {
     (hCh : 0 < Ch) (hCc : 0 < Cc) (hL : 0 < L)
     (h : IsParallelFlowSolution Ch Cc (UA / L) L Thi Tci Th Tc) :
     Ch * (Thi - Th L) = UA * logMeanTempDiff (Thi - Tci) (Th L - Tc L) := by
-  have hCh' : Ch ≠ 0 := ne_of_gt hCh
-  have hCc' : Cc ≠ 0 := ne_of_gt hCc
-  have hCC : Ch + Cc ≠ 0 := ne_of_gt (add_pos hCh hCc)
-  obtain ⟨hTh, hTc⟩ := h.outlet hCh hCc hL
-  have hΔ : Th L - Tc L = (Thi - Tci) * Real.exp (-(UA * (1 / Ch + 1 / Cc))) := by
-    rw [hTh, hTc]
+  have hsum : (1 / Ch + 1 / Cc) ≠ 0 := by positivity
+  have hΔ := h.outlet_sub hCh hCc hL
+  have hQ : (Thi - Tci) - (Th L - Tc L) = Ch * (Thi - Th L) * (1 / Ch + 1 / Cc) := by
     field_simp
-    ring
-  have hQ : Ch * (Thi - Th L) =
-      Ch * Cc / (Ch + Cc) * ((Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc))))) := by
-    rw [hTh]
-    field_simp
-    ring
-  by_cases heq : Thi - Tci = Th L - Tc L
-  · have hlm : logMeanTempDiff (Thi - Tci) (Th L - Tc L) = Thi - Tci := by
-      unfold logMeanTempDiff
-      simp only [heq, ite_true]
-    rw [hlm, hQ]
-    have hfactor : (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))) = 0 := by
-      linear_combination heq + hΔ
-    by_cases hΔ0 : Thi - Tci = 0
-    · rw [hΔ0]
-      simp only [zero_mul, mul_zero]
-    · have h10 : (1 : ℝ) - Real.exp (-(UA * (1 / Ch + 1 / Cc))) = 0 :=
-        (mul_eq_zero.mp hfactor).resolve_left hΔ0
-      have hE1 : Real.exp (-(UA * (1 / Ch + 1 / Cc))) = 1 := by linarith [h10]
-      have hS0 : UA * (1 / Ch + 1 / Cc) = 0 := by
-        have hlog := congrArg Real.log hE1
-        rw [Real.log_exp, Real.log_one] at hlog
-        linarith [hlog]
-      have hsum : (0 : ℝ) < 1 / Ch + 1 / Cc := by positivity
-      have hUA0 : UA = 0 := (mul_eq_zero.mp hS0).resolve_right (ne_of_gt hsum)
-      simp only [hUA0, sub_self, mul_zero, zero_mul, neg_zero, Real.exp_zero]
-  · have hlm : logMeanTempDiff (Thi - Tci) (Th L - Tc L) =
-        ((Thi - Tci) - (Th L - Tc L)) / Real.log ((Thi - Tci) / (Th L - Tc L)) := by
-      unfold logMeanTempDiff
-      simp only [heq, ite_false]
-    rw [hlm]
-    have hΔ1 : Thi - Tci ≠ 0 := fun h => heq (by rw [hΔ, h, zero_mul])
-    have hexp : Real.exp (-(UA * (1 / Ch + 1 / Cc))) ≠ 0 := Real.exp_ne_zero _
-    have hmul : Real.exp (UA * (1 / Ch + 1 / Cc)) * Real.exp (-(UA * (1 / Ch + 1 / Cc))) = 1 := by
-      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-    have hratio : (Thi - Tci) / (Th L - Tc L) = Real.exp (UA * (1 / Ch + 1 / Cc)) := by
-      rw [hΔ, div_eq_iff (mul_ne_zero hΔ1 hexp)]
-      linear_combination (-(Thi - Tci)) * hmul
+    linear_combination -h.heat_balance hCh hCc L (Set.right_mem_Icc.2 hL.le)
+  unfold logMeanTempDiff
+  split_ifs with heq
+  · rw [heq, sub_self, zero_eq_mul, or_iff_left hsum] at hQ
+    rw [hQ]
+    rcases mul_right_eq_self₀.1 (heq.trans hΔ).symm with h1 | h1
+    · rw [Real.exp_eq_one_iff, neg_eq_zero, mul_eq_zero, or_iff_left hsum] at h1
+      rw [h1, zero_mul]
+    · rw [h1, mul_zero]
+  · have hΔ1 : Thi - Tci ≠ 0 := fun h => heq (by rw [hΔ, h, zero_mul])
+    have hUA : UA ≠ 0 := fun h => heq (by simp [hΔ, h])
     have hlog : Real.log ((Thi - Tci) / (Th L - Tc L)) = UA * (1 / Ch + 1 / Cc) := by
-      rw [hratio, Real.log_exp]
-    have hdiff : (Thi - Tci) - (Th L - Tc L) =
-        (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))) := by
-      linear_combination -hΔ
-    have hS0 : UA * (1 / Ch + 1 / Cc) ≠ 0 := fun h => heq (by rw [hΔ, h]; simp)
-    have hkey : UA / (UA * (1 / Ch + 1 / Cc)) = Ch * Cc / (Ch + Cc) := by
-      rw [div_eq_iff hS0]
-      field_simp
-      ring
-    have hrhs : UA * (((Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc))))) /
-          (UA * (1 / Ch + 1 / Cc))) =
-        (UA / (UA * (1 / Ch + 1 / Cc))) *
-          ((Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc))))) :=
-      (mul_div_assoc UA ((Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))))
-        (UA * (1 / Ch + 1 / Cc))).symm.trans
-        (div_mul_eq_mul_div UA (UA * (1 / Ch + 1 / Cc))
-          ((Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))))).symm
-    rw [hQ, hdiff, hlog, hrhs, hkey]
+      rw [hΔ, div_mul_cancel_left₀ hΔ1, Real.log_inv, Real.log_exp, neg_neg]
+    rw [hlog, hQ]
+    field_simp
 
 /-- **Temperature bounds.** With `K ≥ 0` and the hot inlet no colder than the cold one, every
 solution satisfies `Tci ≤ Tc x` and `Th x ≤ Thi` on `[0, L]`. -/
@@ -451,33 +347,12 @@ lemma IsParallelFlowSolution.bounds {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ → �
     ∀ x ∈ Set.Icc 0 L, Tci ≤ Tc x ∧ Th x ≤ Thi := by
   intro x hx
   obtain ⟨hTh, hTc⟩ := h.eq_closedForm hCh hCc x hx
-  have hx0 : (0 : ℝ) ≤ x := hx.1
-  have hsum : (0 : ℝ) < 1 / Ch + 1 / Cc := by positivity
-  have hr : 0 ≤ parallelDecayRate Ch Cc K := by
-    unfold parallelDecayRate
-    exact mul_nonneg hK hsum.le
-  have hexp : Real.exp (-(parallelDecayRate Ch Cc K * x)) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    have hrx : 0 ≤ parallelDecayRate Ch Cc K * x := mul_nonneg hr hx0
-    linarith [hrx]
-  have hterm : (0 : ℝ) ≤ 1 - Real.exp (-(parallelDecayRate Ch Cc K * x)) :=
-    sub_nonneg.mpr hexp
-  have hDT : (0 : ℝ) ≤ Thi - Tci := sub_nonneg.mpr hin
-  have hch : (0 : ℝ) ≤ Ch / (Ch + Cc) := by positivity
-  have hcc : (0 : ℝ) ≤ Cc / (Ch + Cc) := by positivity
-  constructor
-  · rw [hTc]
-    unfold parallelColdTemp
-    have hpos : (0 : ℝ) ≤
-        Ch / (Ch + Cc) * (Thi - Tci) * (1 - Real.exp (-(parallelDecayRate Ch Cc K * x))) :=
-      mul_nonneg (mul_nonneg hch hDT) hterm
-    linarith [hpos]
-  · rw [hTh]
-    unfold parallelHotTemp
-    have hpos : (0 : ℝ) ≤
-        Cc / (Ch + Cc) * (Thi - Tci) * (1 - Real.exp (-(parallelDecayRate Ch Cc K * x))) :=
-      mul_nonneg (mul_nonneg hcc hDT) hterm
-    linarith [hpos]
+  have hr : 0 ≤ parallelDecayRate Ch Cc K * x :=
+    mul_nonneg (mul_nonneg hK (by positivity)) hx.1
+  have hterm := sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 hr))
+  have hDT := sub_nonneg.2 hin
+  rw [hTh, hTc]
+  exact ⟨le_add_of_nonneg_right (by positivity), sub_le_self _ (by positivity)⟩
 
 /-- **Parallel-flow outlet order.** For `K = UA / L` with `L > 0`, `UA > 0` and `Thi > Tci`, the
 outlets satisfy `Tci < Tc(L) < Th(L) < Thi`: the cold outlet stays strictly below the hot
@@ -486,37 +361,17 @@ lemma IsParallelFlowSolution.outlet_order {Ch Cc UA L Thi Tci : ℝ} {Th Tc : �
     (hCh : 0 < Ch) (hCc : 0 < Cc) (hL : 0 < L) (hUA : 0 < UA) (hin : Tci < Thi)
     (h : IsParallelFlowSolution Ch Cc (UA / L) L Thi Tci Th Tc) :
     Tci < Tc L ∧ Tc L < Th L ∧ Th L < Thi := by
-  have hCC : Ch + Cc ≠ 0 := ne_of_gt (add_pos hCh hCc)
+  have hΔ1 := sub_pos.2 hin
+  have h1E := sub_pos.2 (Real.exp_lt_one_iff.2 (neg_lt_zero.2
+    (by positivity : 0 < UA * (1 / Ch + 1 / Cc))))
   obtain ⟨hTh, hTc⟩ := h.outlet hCh hCc hL
-  have hΔ1 : (0 : ℝ) < Thi - Tci := sub_pos.mpr hin
-  have hsum : (0 : ℝ) < 1 / Ch + 1 / Cc := by positivity
-  have hS : (0 : ℝ) < UA * (1 / Ch + 1 / Cc) := mul_pos hUA hsum
-  have hE1 : Real.exp (-(UA * (1 / Ch + 1 / Cc))) < 1 := by
-    rw [Real.exp_lt_one_iff]
-    linarith [hS]
-  have hEpos : (0 : ℝ) < Real.exp (-(UA * (1 / Ch + 1 / Cc))) := Real.exp_pos _
-  have h1E : (0 : ℝ) < 1 - Real.exp (-(UA * (1 / Ch + 1 / Cc))) := sub_pos.mpr hE1
-  have hch : (0 : ℝ) < Ch / (Ch + Cc) := by positivity
-  have hcc : (0 : ℝ) < Cc / (Ch + Cc) := by positivity
-  have hΔ : Th L - Tc L = (Thi - Tci) * Real.exp (-(UA * (1 / Ch + 1 / Cc))) := by
-    rw [hTh, hTc]
-    field_simp
-    ring
   refine ⟨?_, ?_, ?_⟩
   · rw [hTc]
-    have hpos : (0 : ℝ) <
-        Ch / (Ch + Cc) * (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))) :=
-      mul_pos (mul_pos hch hΔ1) h1E
-    linarith [hpos]
-  · have hpos : (0 : ℝ) < Th L - Tc L := by
-      rw [hΔ]
-      exact mul_pos hΔ1 hEpos
-    linarith [hpos]
+    exact lt_add_of_pos_right _ (by positivity)
+  · rw [← sub_pos, h.outlet_sub hCh hCc hL]
+    exact mul_pos hΔ1 (Real.exp_pos _)
   · rw [hTh]
-    have hpos : (0 : ℝ) <
-        Cc / (Ch + Cc) * (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch + 1 / Cc)))) :=
-      mul_pos (mul_pos hcc hΔ1) h1E
-    linarith [hpos]
+    exact sub_lt_self _ (by positivity)
 
 /-! ## C. The counterflow solution -/
 
@@ -567,6 +422,13 @@ private lemma expDecayIntegral_zero (s : ℝ) : expDecayIntegral s 0 = 0 := by
   unfold expDecayIntegral
   by_cases hs : s = 0 <;> simp [hs]
 
+private lemma mul_expDecayIntegral (s x : ℝ) :
+    s * expDecayIntegral s x = 1 - Real.exp (-(s * x)) := by
+  unfold expDecayIntegral
+  split_ifs with hs
+  · simp [hs]
+  · exact mul_div_cancel₀ _ hs
+
 private lemma expDecayIntegral_nonneg {s L : ℝ} (hL : 0 ≤ L) :
     0 ≤ expDecayIntegral s L := by
   unfold expDecayIntegral
@@ -592,61 +454,30 @@ private lemma counterflowDenom_pos {Ch Cc K L : ℝ} (hCc : 0 < Cc) (hK : 0 ≤ 
 
 private lemma hasDerivAt_expDecayIntegral (s x : ℝ) :
     HasDerivAt (fun y => expDecayIntegral s y) (Real.exp (-(s * x))) x := by
-  by_cases hs : s = 0
-  · simp only [expDecayIntegral, ite_eq_left hs]
-    exact (hasDerivAt_id' x).congr_deriv (by simp [hs])
-  · simp only [expDecayIntegral, ite_eq_right hs]
-    have hsy : HasDerivAt (fun y : ℝ => s * y) s x :=
-      ((hasDerivAt_id' x).const_mul s).congr_deriv (by ring)
-    have hneg : HasDerivAt (fun y : ℝ => -(s * y)) (-s) x := hsy.neg
-    have hexp : HasDerivAt (fun y : ℝ => Real.exp (-(s * y)))
-        (Real.exp (-(s * x)) * (-s)) x := hneg.exp
-    have hsub : HasDerivAt (fun y : ℝ => 1 - Real.exp (-(s * y)))
-        (-(Real.exp (-(s * x)) * (-s))) x := hexp.const_sub 1
-    have hdiv : HasDerivAt (fun y : ℝ => (1 - Real.exp (-(s * y))) / s)
-        ((-(Real.exp (-(s * x)) * (-s))) / s) x := hsub.div_const s
-    exact hdiv.congr_deriv (by rw [div_eq_iff hs]; ring)
+  unfold expDecayIntegral
+  split_ifs with hs
+  · simpa [hs] using hasDerivAt_id' x
+  · refine (((hasDerivAt_const_mul s).fun_neg.exp.const_sub 1).div_const s).congr_deriv ?_
+    field_simp
+
+private lemma mul_expDecayIntegral_counterflowRate {Ch Cc : ℝ} (hCh : 0 < Ch) (hCc : 0 < Cc)
+    (K x : ℝ) :
+    K * (Cc - Ch) * expDecayIntegral (counterflowRate Ch Cc K) x =
+      Ch * Cc * (1 - Real.exp (-(counterflowRate Ch Cc K * x))) := by
+  rw [← mul_expDecayIntegral, counterflowRate]
+  field_simp
+
+private lemma counterflowBranchDenom_eq {Ch Cc : ℝ} (hCh : 0 < Ch) (hCc : 0 < Cc) (K L : ℝ) :
+    Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L)) =
+      (Cc - Ch) * (1 + K / Cc * expDecayIntegral (counterflowRate Ch Cc K) L) := by
+  field_simp
+  linear_combination -mul_expDecayIntegral_counterflowRate hCh hCc K L
 
 private lemma counterflowBranchDenom_ne_zero {Ch Cc K L : ℝ} (hCh : 0 < Ch) (hCc : 0 < Cc)
     (hK : 0 ≤ K) (hL : 0 ≤ L) (hne : Ch ≠ Cc) :
     Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L)) ≠ 0 := by
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have h1 : (1 : ℝ) / Cc < 1 / Ch := one_div_lt_one_div_of_lt hCh hlt
-    have hs : 0 ≤ counterflowRate Ch Cc K := by
-      unfold counterflowRate
-      exact mul_nonneg hK (sub_nonneg.mpr h1.le)
-    have hE : Real.exp (-(counterflowRate Ch Cc K * L)) ≤ 1 :=
-      Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg hs hL))
-    have hCE : Ch * Real.exp (-(counterflowRate Ch Cc K * L)) ≤ Ch * 1 :=
-      mul_le_mul_of_nonneg_left hE hCh.le
-    rw [mul_one] at hCE
-    have hpos : 0 < Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L)) := by linarith
-    exact ne_of_gt hpos
-  · have h1 : (1 : ℝ) / Ch < 1 / Cc := one_div_lt_one_div_of_lt hCc hgt
-    have hs : counterflowRate Ch Cc K ≤ 0 := by
-      unfold counterflowRate
-      exact mul_nonpos_of_nonneg_of_nonpos hK (sub_nonpos.mpr h1.le)
-    have hE : 1 ≤ Real.exp (-(counterflowRate Ch Cc K * L)) :=
-      Real.one_le_exp (neg_nonneg.mpr (mul_nonpos_of_nonpos_of_nonneg hs hL))
-    have hCE : Ch * 1 ≤ Ch * Real.exp (-(counterflowRate Ch Cc K * L)) :=
-      mul_le_mul_of_nonneg_left hE hCh.le
-    rw [mul_one] at hCE
-    have hneg : Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L)) < 0 := by linarith
-    exact ne_of_lt hneg
-
-private lemma IsCounterflowSolution.balance_aux {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ → ℝ}
-    (h : IsCounterflowSolution Ch Cc K L Thi Tci Th Tc) :
-    ∀ x ∈ Set.Icc 0 L, Ch * (Thi - Th x) = Cc * (Tc 0 - Tc x) := by
-  have hF : ∀ x ∈ Set.Icc 0 L,
-      HasDerivWithinAt (fun y => Ch * Th y - Cc * Tc y) 0 (Set.Icc 0 L) x := by
-    intro x hx
-    obtain ⟨hH, hC⟩ := h.2.2 x hx
-    exact (hH.sub hC).congr_deriv (by ring)
-  intro x hx
-  have hconst := MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hF x hx
-  have hconst' : Ch * Th x - Cc * Tc x = Ch * Th 0 - Cc * Tc 0 := hconst
-  rw [h.1] at hconst'
-  linear_combination -hconst'
+  rw [counterflowBranchDenom_eq hCh hCc]
+  exact mul_ne_zero (sub_ne_zero.2 hne.symm) (counterflowDenom_pos hCc hK hL).ne'
 
 private lemma counterflowInletDiff_eq_of_equalCap {C UA L Thi Tci : ℝ} (hC : 0 < C)
     (hL : 0 < L) :
@@ -664,23 +495,10 @@ private lemma counterflowInletDiff_eq_of_equalCap {C UA L Thi Tci : ℝ} (hC : 0
 lemma counterflowHotTemp_sub_counterflowColdTemp (Ch Cc K L Thi Tci x : ℝ) :
     counterflowHotTemp Ch Cc K L Thi Tci x - counterflowColdTemp Ch Cc K L Thi Tci x =
       counterflowInletDiff Ch Cc K L Thi Tci * Real.exp (-(counterflowRate Ch Cc K * x)) := by
-  have key : ∀ φ : ℝ, Thi - K / Ch * counterflowInletDiff Ch Cc K L Thi Tci * φ -
-        (Thi - counterflowInletDiff Ch Cc K L Thi Tci -
-          K / Cc * counterflowInletDiff Ch Cc K L Thi Tci * φ)
-      = counterflowInletDiff Ch Cc K L Thi Tci *
-        (1 - counterflowRate Ch Cc K * φ) := by
-    intro φ
-    simp only [counterflowRate]
-    ring
-  unfold counterflowHotTemp counterflowColdTemp
-  rw [key]
-  by_cases hs : counterflowRate Ch Cc K = 0
-  · simp only [expDecayIntegral, ite_eq_left hs]
-    rw [hs]
-    simp
-  · simp only [expDecayIntegral, ite_eq_right hs]
-    field_simp [hs]
-    ring
+  have hφ := mul_expDecayIntegral (counterflowRate Ch Cc K) x
+  rw [counterflowHotTemp, counterflowColdTemp]
+  rw [counterflowRate] at hφ ⊢
+  linear_combination -counterflowInletDiff Ch Cc K L Thi Tci * hφ
 
 /-- **Boundary constant for unequal capacity rates.** For `Ch ≠ Cc`, `K, L ≥ 0`, the inlet-end
 difference is `(Cc - Ch) (Thi - Tci) / (Cc - Ch exp (-s L))`, the textbook form, whose
@@ -689,51 +507,9 @@ lemma counterflowInletDiff_eq_of_ne {Ch Cc K L : ℝ} (hCh : 0 < Ch) (hCc : 0 < 
     (hL : 0 ≤ L) (hne : Ch ≠ Cc) (Thi Tci : ℝ) :
     counterflowInletDiff Ch Cc K L Thi Tci =
       (Cc - Ch) * (Thi - Tci) / (Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L))) := by
-  have hCh0 : Ch ≠ 0 := ne_of_gt hCh
-  have hCc0 : Cc ≠ 0 := ne_of_gt hCc
-  have hCd : Cc - Ch ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
-  have hden2 := counterflowBranchDenom_ne_zero hCh hCc hK hL hne
-  by_cases hK0 : K = 0
-  · subst hK0
-    have hs0 : counterflowRate Ch Cc 0 = 0 := by simp [counterflowRate]
-    have hφ : expDecayIntegral (counterflowRate Ch Cc 0) L = L := by
-      simp [expDecayIntegral, hs0]
-    unfold counterflowInletDiff
-    rw [hφ, hs0]
-    simp only [zero_mul, neg_zero, Real.exp_zero, mul_one]
-    field_simp [hCd]
-    ring
-  · have h11 : (1 : ℝ) / Ch ≠ 1 / Cc := by
-      intro hcon
-      apply hne
-      rw [one_div, one_div, inv_inj] at hcon
-      exact hcon
-    have hs : counterflowRate Ch Cc K ≠ 0 := by
-      unfold counterflowRate
-      exact mul_ne_zero hK0 (sub_ne_zero.mpr h11)
-    have hφ : expDecayIntegral (counterflowRate Ch Cc K) L
-        = (1 - Real.exp (-(counterflowRate Ch Cc K * L))) / counterflowRate Ch Cc K := by
-      simp only [expDecayIntegral, ite_eq_right hs]
-    have hrel : counterflowRate Ch Cc K * (Ch * Cc) = K * (Cc - Ch) := by
-      simp only [counterflowRate]
-      field_simp [hCh0, hCc0]
-    have hCcσ : Cc * counterflowRate Ch Cc K ≠ 0 := mul_ne_zero hCc0 hs
-    have hKeq : K / (Cc * counterflowRate Ch Cc K) = Ch / (Cc - Ch) := by
-      rw [div_eq_div_iff hCcσ hCd]
-      linear_combination -hrel
-    have hden : 1 + K / Cc * expDecayIntegral (counterflowRate Ch Cc K) L
-        = (Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L))) / (Cc - Ch) := by
-      have hKK : K / Cc * ((1 - Real.exp (-(counterflowRate Ch Cc K * L))) /
-          counterflowRate Ch Cc K)
-          = (K / (Cc * counterflowRate Ch Cc K)) *
-            (1 - Real.exp (-(counterflowRate Ch Cc K * L))) := by
-        field_simp [hCc0, hs]
-      rw [hφ, hKK, hKeq]
-      field_simp [hCd]
-      ring
-    unfold counterflowInletDiff
-    rw [hden]
-    field_simp [hden2, hCd]
+  rw [eq_div_iff (counterflowBranchDenom_ne_zero hCh hCc hK hL hne),
+    counterflowBranchDenom_eq hCh hCc, mul_left_comm, counterflowInletDiff,
+    div_mul_cancel₀ _ (counterflowDenom_pos hCc hK hL).ne']
 
 /-- **Existence.** For `K ≥ 0` and `L ≥ 0` the closed form solves the counterflow equations on
 `[0, L]` with the hot inlet at `x = 0` and the cold inlet at `x = L`. -/
@@ -741,66 +517,19 @@ lemma isCounterflowSolution_closedForm {Ch Cc K L : ℝ} (hCh : 0 < Ch) (hCc : 0
     (hK : 0 ≤ K) (hL : 0 ≤ L) (Thi Tci : ℝ) :
     IsCounterflowSolution Ch Cc K L Thi Tci (counterflowHotTemp Ch Cc K L Thi Tci)
       (counterflowColdTemp Ch Cc K L Thi Tci) := by
-  have hCh0 : Ch ≠ 0 := ne_of_gt hCh
-  have hCc0 : Cc ≠ 0 := ne_of_gt hCc
-  have hden : 1 + K / Cc * expDecayIntegral (counterflowRate Ch Cc K) L ≠ 0 :=
-    ne_of_gt (counterflowDenom_pos hCc hK hL)
-  refine ⟨?_, ?_, ?_⟩
-  · -- Th 0 = Thi
-    simp [counterflowHotTemp, expDecayIntegral_zero]
-  · -- Tc L = Tci
-    unfold counterflowColdTemp counterflowInletDiff
-    have hcancel : (Thi - Tci) / (1 + K / Cc * expDecayIntegral (counterflowRate Ch Cc K) L) *
+  refine ⟨by simp [counterflowHotTemp, expDecayIntegral_zero], ?_, fun x _ => ?_⟩
+  · have hcancel : counterflowInletDiff Ch Cc K L Thi Tci *
         (1 + K / Cc * expDecayIntegral (counterflowRate Ch Cc K) L) = Thi - Tci :=
-      div_mul_cancel₀ _ hden
+      div_mul_cancel₀ _ (counterflowDenom_pos hCc hK hL).ne'
+    rw [counterflowColdTemp]
     linear_combination -hcancel
-  · -- derivatives
-    intro x hx
-    have hsub := counterflowHotTemp_sub_counterflowColdTemp Ch Cc K L Thi Tci x
-    have hE := hasDerivAt_expDecayIntegral (counterflowRate Ch Cc K) x
+  · have hE := hasDerivAt_expDecayIntegral (counterflowRate Ch Cc K) x
+    rw [counterflowHotTemp_sub_counterflowColdTemp]
     constructor
-    · -- hot equation
-      have hfun : (fun y => Ch * counterflowHotTemp Ch Cc K L Thi Tci y)
-          = fun y => Ch * Thi - K * counterflowInletDiff Ch Cc K L Thi Tci *
-            expDecayIntegral (counterflowRate Ch Cc K) y := by
-        funext y
-        simp only [counterflowHotTemp]
-        field_simp [hCh0]
-      have hcomp : HasDerivAt (fun y => Ch * Thi - K * counterflowInletDiff Ch Cc K L Thi Tci *
-            expDecayIntegral (counterflowRate Ch Cc K) y)
-          (-((K * counterflowInletDiff Ch Cc K L Thi Tci) *
-            Real.exp (-(counterflowRate Ch Cc K * x)))) x :=
-        ((hE.const_mul _).const_sub _).congr_deriv (by ring)
-      rw [hfun]
-      have hder : -((K * counterflowInletDiff Ch Cc K L Thi Tci) *
-            Real.exp (-(counterflowRate Ch Cc K * x)))
-          = -K * (counterflowHotTemp Ch Cc K L Thi Tci x -
-            counterflowColdTemp Ch Cc K L Thi Tci x) := by
-        rw [hsub]
-        ring
-      exact hcomp.hasDerivWithinAt.congr_deriv hder
-    · -- cold equation
-      have hfun : (fun y => Cc * counterflowColdTemp Ch Cc K L Thi Tci y)
-          = fun y => Cc * (Thi - counterflowInletDiff Ch Cc K L Thi Tci) -
-            K * counterflowInletDiff Ch Cc K L Thi Tci *
-            expDecayIntegral (counterflowRate Ch Cc K) y := by
-        funext y
-        simp only [counterflowColdTemp]
-        field_simp [hCc0]
-      have hcomp : HasDerivAt (fun y => Cc * (Thi - counterflowInletDiff Ch Cc K L Thi Tci) -
-            K * counterflowInletDiff Ch Cc K L Thi Tci *
-            expDecayIntegral (counterflowRate Ch Cc K) y)
-          (-((K * counterflowInletDiff Ch Cc K L Thi Tci) *
-            Real.exp (-(counterflowRate Ch Cc K * x)))) x :=
-        ((hE.const_mul _).const_sub _).congr_deriv (by ring)
-      rw [hfun]
-      have hder : -((K * counterflowInletDiff Ch Cc K L Thi Tci) *
-            Real.exp (-(counterflowRate Ch Cc K * x)))
-          = -K * (counterflowHotTemp Ch Cc K L Thi Tci x -
-            counterflowColdTemp Ch Cc K L Thi Tci x) := by
-        rw [hsub]
-        ring
-      exact hcomp.hasDerivWithinAt.congr_deriv hder
+    · refine (((hE.const_mul _).const_sub _).const_mul Ch).hasDerivWithinAt.congr_deriv ?_
+      field_simp
+    · refine (((hE.const_mul _).const_sub _).const_mul Cc).hasDerivWithinAt.congr_deriv ?_
+      field_simp
 
 /-- **Uniqueness.** For `K ≥ 0`, every solution of the counterflow equations on `[0, L]` with the
 hot inlet `Thi` at `x = 0` and the cold inlet `Tci` at `x = L` is the closed form on `[0, L]`. -/
@@ -810,177 +539,40 @@ lemma IsCounterflowSolution.eq_closedForm {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ
     ∀ x ∈ Set.Icc 0 L,
       Th x = counterflowHotTemp Ch Cc K L Thi Tci x ∧
         Tc x = counterflowColdTemp Ch Cc K L Thi Tci x := by
-  have hCh0 : Ch ≠ 0 := ne_of_gt hCh
-  have hCc0 : Cc ≠ 0 := ne_of_gt hCc
-  have hD : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y - Tc y)
-      (-counterflowRate Ch Cc K * (Th t - Tc t)) (Set.Icc 0 L) t := by
-    intro t ht
-    have hTh := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
-    have hTc := hasDerivWithinAt_of_const_mul hCc0 (h.2.2 t ht).2
-    have hder : Ch⁻¹ * (-K * (Th t - Tc t)) - Cc⁻¹ * (-K * (Th t - Tc t))
-        = -counterflowRate Ch Cc K * (Th t - Tc t) := by
-      simp only [counterflowRate]
-      ring
-    exact (hTh.sub hTc).congr_deriv hder
-  have hDexp : ∀ t ∈ Set.Icc 0 L, Th t - Tc t
-      = (Th 0 - Tc 0) * Real.exp (-(counterflowRate Ch Cc K * t)) :=
-    eq_exp_of_hasDerivWithinAt_linear (D := fun y => Th y - Tc y) hD
+  obtain ⟨rfl, rfl, hsol⟩ := h
   intro x hx
-  have hL : 0 ≤ L := le_trans hx.1 hx.2
-  have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
-  have hbal := IsCounterflowSolution.balance_aux h L hLmem
-  rw [h.2.1] at hbal
-  have hDL := hDexp L hLmem
-  rw [h.2.1] at hDL
-  have hThL : Th L
-      = Tci + (Th 0 - Tc 0) * Real.exp (-(counterflowRate Ch Cc K * L)) := by
-    linarith [hDL]
-  have hTc0 : Tc 0 = Thi - (Th 0 - Tc 0) := by linarith [h.1]
-  rw [hTc0, hThL] at hbal
-  have hsol : (Th 0 - Tc 0) * (Cc - Ch * Real.exp (-(counterflowRate Ch Cc K * L)))
-      = (Cc - Ch) * (Thi - Tci) := by linear_combination hbal
-  by_cases hne : Ch = Cc
-  · -- Equal capacity rates: the difference is constant; integrate the hot equation.
-    subst hne
-    have hs0 : counterflowRate Ch Ch K = 0 := by simp [counterflowRate]
-    have hDconst : ∀ t ∈ Set.Icc 0 L, Th t - Tc t = Th 0 - Tc 0 := by
-      intro t ht
-      have hdt := hDexp t ht
-      rw [hs0] at hdt
-      simp only [zero_mul, neg_zero, Real.exp_zero, mul_one] at hdt
-      exact hdt
-    have hTh : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y)
-        ((1 / Ch) * (-K * (Th 0 - Tc 0))) (Set.Icc 0 L) t := by
-      intro t ht
-      have h1 := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
-      have hdt := hDconst t ht
-      have hder : Ch⁻¹ * (-K * (Th t - Tc t))
-          = (1 / Ch) * (-K * (Th 0 - Tc 0)) := by rw [hdt, one_div]
-      exact h1.congr_deriv hder
-    have hW1 : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
-        (fun y => Th y + (K / Ch) * (Th 0 - Tc 0) * y) 0 (Set.Icc 0 L) t := by
-      intro t ht
-      have hlin : HasDerivWithinAt (fun y : ℝ => (K / Ch) * (Th 0 - Tc 0) * y)
-          ((K / Ch) * (Th 0 - Tc 0) * 1) (Set.Icc 0 L) t :=
-        ((hasDerivAt_id' t).const_mul _).hasDerivWithinAt
-      have hadd := (hTh t ht).add hlin
-      apply hadd.congr_deriv
-      change (1 / Ch) * (-K * (Th 0 - Tc 0)) + (K / Ch) * (Th 0 - Tc 0) * 1 = 0
-      ring
-    have hThaff : ∀ t ∈ Set.Icc 0 L,
-        Th t = Thi - (K / Ch) * (Th 0 - Tc 0) * t := by
-      intro t ht
-      have hconst :=
-        MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hW1 t ht
-      have hconst' : Th t + (K / Ch) * (Th 0 - Tc 0) * t
-          = Th 0 + (K / Ch) * (Th 0 - Tc 0) * 0 := hconst
-      linear_combination hconst' + h.1
-    have hTc : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Tc y)
-        ((1 / Ch) * (-K * (Th 0 - Tc 0))) (Set.Icc 0 L) t := by
-      intro t ht
-      have h1 := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).2
-      have hdt := hDconst t ht
-      have hder : Ch⁻¹ * (-K * (Th t - Tc t))
-          = (1 / Ch) * (-K * (Th 0 - Tc 0)) := by rw [hdt, one_div]
-      exact h1.congr_deriv hder
-    have hW1c : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
-        (fun y => Tc y + (K / Ch) * (Th 0 - Tc 0) * y) 0 (Set.Icc 0 L) t := by
-      intro t ht
-      have hlin : HasDerivWithinAt (fun y : ℝ => (K / Ch) * (Th 0 - Tc 0) * y)
-          ((K / Ch) * (Th 0 - Tc 0) * 1) (Set.Icc 0 L) t :=
-        ((hasDerivAt_id' t).const_mul _).hasDerivWithinAt
-      have hadd := (hTc t ht).add hlin
-      apply hadd.congr_deriv
-      change (1 / Ch) * (-K * (Th 0 - Tc 0)) + (K / Ch) * (Th 0 - Tc 0) * 1 = 0
-      ring
-    have hTcaff : ∀ t ∈ Set.Icc 0 L,
-        Tc t = Tc 0 - (K / Ch) * (Th 0 - Tc 0) * t := by
-      intro t ht
-      have hconst :=
-        MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hW1c t ht
-      have hconst' : Tc t + (K / Ch) * (Th 0 - Tc 0) * t
-          = Tc 0 + (K / Ch) * (Th 0 - Tc 0) * 0 := hconst
-      linear_combination hconst'
-    have hTcL := hTcaff L hLmem
-    rw [h.2.1] at hTcL
-    have hD0eq : Th 0 - Tc 0 = counterflowInletDiff Ch Ch K L Thi Tci := by
-      have hden : (1 : ℝ) + K / Ch * expDecayIntegral (counterflowRate Ch Ch K) L ≠ 0 :=
-        ne_of_gt (counterflowDenom_pos hCc hK hL)
-      have hφ : expDecayIntegral (counterflowRate Ch Ch K) L = L := by
-        simp [expDecayIntegral, hs0]
-      unfold counterflowInletDiff
-      rw [eq_div_iff hden, hφ]
-      linear_combination hTcL + hTc0
-    have hφx : expDecayIntegral (counterflowRate Ch Ch K) x = x := by
-      simp [expDecayIntegral, hs0]
-    constructor
-    · have hGx : counterflowHotTemp Ch Ch K L Thi Tci x
-          = Thi - (K / Ch) * (Th 0 - Tc 0) * x := by
-        unfold counterflowHotTemp
-        rw [hφx, ← hD0eq]
-      rw [hGx]
-      exact hThaff x hx
-    · have hGcx : counterflowColdTemp Ch Ch K L Thi Tci x
-          = Tc 0 - (K / Ch) * (Th 0 - Tc 0) * x := by
-        unfold counterflowColdTemp
-        rw [hφx, ← hD0eq]
-        linear_combination -hTc0
-      rw [hGcx]
-      exact hTcaff x hx
-  · -- Unequal capacity rates: read off the boundary constant, then match each stream.
-    have hden := counterflowBranchDenom_ne_zero hCh hCc hK hL hne
-    have hD0eq : Th 0 - Tc 0 = counterflowInletDiff Ch Cc K L Thi Tci := by
-      rw [counterflowInletDiff_eq_of_ne hCh hCc hK hL hne]
-      rw [eq_div_iff hden]
-      exact hsol
-    have hex := isCounterflowSolution_closedForm hCh hCc hK hL Thi Tci
-    have hTh : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y)
-        ((1 / Ch) * (-K * ((Th 0 - Tc 0) *
-          Real.exp (-(counterflowRate Ch Cc K * t))))) (Set.Icc 0 L) t := by
-      intro t ht
-      have h1 := hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
-      have hdt := hDexp t ht
-      have hder : Ch⁻¹ * (-K * (Th t - Tc t))
-          = (1 / Ch) * (-K * ((Th 0 - Tc 0) *
-            Real.exp (-(counterflowRate Ch Cc K * t)))) := by rw [hdt, one_div]
-      exact h1.congr_deriv hder
-    have hG : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
-        (fun y => counterflowHotTemp Ch Cc K L Thi Tci y)
-        ((1 / Ch) * (-K * ((Th 0 - Tc 0) *
-          Real.exp (-(counterflowRate Ch Cc K * t))))) (Set.Icc 0 L) t := by
-      intro t ht
-      have h1 := hasDerivWithinAt_of_const_mul hCh0 (hex.2.2 t ht).1
-      have hsub := counterflowHotTemp_sub_counterflowColdTemp Ch Cc K L Thi Tci t
-      have hder : Ch⁻¹ * (-K * (counterflowHotTemp Ch Cc K L Thi Tci t -
-            counterflowColdTemp Ch Cc K L Thi Tci t))
-          = (1 / Ch) * (-K * ((Th 0 - Tc 0) *
-            Real.exp (-(counterflowRate Ch Cc K * t)))) := by
-        rw [hsub, ← hD0eq, one_div]
-      exact h1.congr_deriv hder
-    have hW2 : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt
-        (fun y => Th y - counterflowHotTemp Ch Cc K L Thi Tci y) 0
-        (Set.Icc 0 L) t := by
-      intro t ht
-      have hsub := (hTh t ht).sub (hG t ht)
-      exact hsub.congr_deriv (by ring)
-    have hThx : Th x = counterflowHotTemp Ch Cc K L Thi Tci x := by
-      have hconst :=
-        MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hW2 x hx
-      have hconst' : Th x - counterflowHotTemp Ch Cc K L Thi Tci x
-          = Th 0 - counterflowHotTemp Ch Cc K L Thi Tci 0 := hconst
-      have hG0 : counterflowHotTemp Ch Cc K L Thi Tci 0 = Thi := hex.1
-      rw [h.1, hG0] at hconst'
-      have hzero : Th x - counterflowHotTemp Ch Cc K L Thi Tci x = 0 := by
-        linear_combination hconst'
-      exact sub_eq_zero.mp hzero
-    have hTcx : Tc x = counterflowColdTemp Ch Cc K L Thi Tci x := by
-      have hDx := hDexp x hx
-      have hsub := counterflowHotTemp_sub_counterflowColdTemp Ch Cc K L Thi Tci x
-      rw [← hD0eq] at hsub
-      have hzero : Tc x - counterflowColdTemp Ch Cc K L Thi Tci x = 0 := by
-        linear_combination -hDx + hsub + hThx
-      exact sub_eq_zero.mp hzero
-    exact ⟨hThx, hTcx⟩
+  have hL : L ∈ Set.Icc 0 L := ⟨hx.1.trans hx.2, le_rfl⟩
+  have hD := eq_exp_of_hasDerivWithinAt_linear (D := fun y => Th y - Tc y)
+    (r := counterflowRate Ch Cc K) fun t ht =>
+      ((hasDerivWithinAt_of_const_mul hCh.ne' (hsol t ht).1).sub
+        (hasDerivWithinAt_of_const_mul hCc.ne' (hsol t ht).2)).congr_deriv (by
+          rw [counterflowRate]
+          ring)
+  -- Integrate either stream equation without dividing by the decay rate.
+  have hIntegral {C : ℝ} {F : ℝ → ℝ} (hF : ∀ t ∈ Set.Icc 0 L,
+      HasDerivWithinAt (fun y => C * F y) (-K * (Th t - Tc t)) (Set.Icc 0 L) t) :
+      ∀ t ∈ Set.Icc 0 L, C * F t +
+        K * (Th 0 - Tc 0) * expDecayIntegral (counterflowRate Ch Cc K) t = C * F 0 := by
+    intro t ht
+    have hzero : ∀ y ∈ Set.Icc 0 L, HasDerivWithinAt
+        (fun z => C * F z + K * (Th 0 - Tc 0) * expDecayIntegral (counterflowRate Ch Cc K) z)
+        0 (Set.Icc 0 L) y := by
+      intro y hy
+      have hφ := hasDerivAt_expDecayIntegral (counterflowRate Ch Cc K) y
+      refine ((hF y hy).add (hφ.const_mul _).hasDerivWithinAt).congr_deriv ?_
+      linear_combination -K * hD y hy
+    simpa [expDecayIntegral_zero] using
+      MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hzero t ht
+  have hTh := hIntegral fun t ht => (hsol t ht).1
+  have hTc := hIntegral fun t ht => (hsol t ht).2
+  have hD0 : counterflowInletDiff Ch Cc K L (Th 0) (Tc L) = Th 0 - Tc 0 := by
+    rw [counterflowInletDiff, div_eq_iff (counterflowDenom_pos hCc hK hL.1).ne']
+    field_simp
+    linear_combination -hTc L hL
+  rw [counterflowHotTemp, counterflowColdTemp, hD0]
+  constructor <;> field_simp
+  · linear_combination hTh x hx
+  · linear_combination hTc x hx
 
 /-! ## D. Counterflow bounds, heat balance and equal capacity rates -/
 
@@ -1002,47 +594,29 @@ lemma IsCounterflowSolution.cold_lt_hot {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ �
     exact mul_pos hD0 (Real.exp_pos _)
   exact sub_pos.mp hpos
 
+private lemma antitoneOn_of_flow {C K L : ℝ} {F D : ℝ → ℝ} (hC : 0 < C) (hK : 0 ≤ K)
+    (hD : ∀ x ∈ Set.Icc 0 L, 0 ≤ D x)
+    (hF : ∀ x ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => C * F y) (-K * D x) (Set.Icc 0 L) x) :
+    AntitoneOn F (Set.Icc 0 L) := by
+  have h' := fun x hx => hasDerivWithinAt_of_const_mul hC.ne' (hF x hx)
+  refine antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 L)
+    (fun x hx => (h' x hx).continuousWithinAt)
+    (fun x hx => (h' x (interior_subset hx)).mono interior_subset) fun x hx => ?_
+  exact mul_nonpos_of_nonneg_of_nonpos (inv_pos.2 hC).le
+    (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 hK) (hD x (interior_subset hx)))
+
 /-- **Cold-stream bounds.** For `K ≥ 0`, `L ≥ 0` and `Thi > Tci`, the cold outlet
 `Tc_out = Tc 0` lies below the hot inlet, and `Tci ≤ Tc x ≤ Tc_out` on `[0, L]`. -/
 lemma IsCounterflowSolution.cold_bounds {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ → ℝ}
     (hCh : 0 < Ch) (hCc : 0 < Cc) (hK : 0 ≤ K) (hL : 0 ≤ L) (hin : Tci < Thi)
     (h : IsCounterflowSolution Ch Cc K L Thi Tci Th Tc) :
     Tc 0 < Thi ∧ ∀ x ∈ Set.Icc 0 L, Tci ≤ Tc x ∧ Tc x ≤ Tc 0 := by
-  have hCc0 : Cc ≠ 0 := ne_of_gt hCc
-  have h0mem : (0 : ℝ) ∈ Set.Icc 0 L := Set.left_mem_Icc.mpr hL
-  have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
-  have hTc' : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Tc y)
-      (Cc⁻¹ * (-K * (Th t - Tc t))) (Set.Icc 0 L) t :=
-    fun t ht => hasDerivWithinAt_of_const_mul hCc0 (h.2.2 t ht).2
-  have hcont : ContinuousOn Tc (Set.Icc 0 L) :=
-    fun t ht => (hTc' t ht).continuousWithinAt
-  have hderiv : ∀ t ∈ interior (Set.Icc 0 L), HasDerivWithinAt (fun y => Tc y)
-      (Cc⁻¹ * (-K * (Th t - Tc t))) (interior (Set.Icc 0 L)) t := by
-    intro t ht
-    have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
-    have hmem : Set.Icc 0 L ∈ nhds t := mem_interior_iff_mem_nhds.mp ht
-    exact ((hTc' t htIcc).hasDerivAt hmem).hasDerivWithinAt
-  have hnonpos : ∀ t ∈ interior (Set.Icc 0 L),
-      Cc⁻¹ * (-K * (Th t - Tc t)) ≤ 0 := by
-    intro t ht
-    have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
-    have hlt := IsCounterflowSolution.cold_lt_hot hCh hCc hK hin h t htIcc
-    have hD : 0 < Th t - Tc t := sub_pos.mpr hlt
-    have h1 : (0 : ℝ) ≤ Cc⁻¹ := (inv_pos.mpr hCc).le
-    have h2 : -K * (Th t - Tc t) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hK) hD.le
-    exact mul_nonpos_of_nonneg_of_nonpos h1 h2
-  have hanti : AntitoneOn Tc (Set.Icc 0 L) :=
-    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 L) hcont hderiv hnonpos
-  have hTc0 : Tc 0 < Thi := by
-    have hlt := IsCounterflowSolution.cold_lt_hot hCh hCc hK hin h 0 h0mem
-    rw [h.1] at hlt
-    exact hlt
-  refine ⟨hTc0, fun x hx => ⟨?_, ?_⟩⟩
-  · have hle := hanti hx hLmem hx.2
-    rw [h.2.1] at hle
-    exact hle
-  · exact hanti h0mem hx hx.1
+  have hlt := h.cold_lt_hot hCh hCc hK hin
+  have hanti := antitoneOn_of_flow hCc hK (fun x hx => sub_nonneg.2 (hlt x hx).le)
+    fun x hx => (h.2.2 x hx).2
+  have h0 := Set.left_mem_Icc.2 hL
+  exact ⟨h.1 ▸ hlt 0 h0, fun x hx =>
+    ⟨h.2.1 ▸ hanti hx (Set.right_mem_Icc.2 hL) hx.2, hanti h0 hx hx.1⟩⟩
 
 /-- **Hot-stream bounds.** For `K ≥ 0`, `L ≥ 0` and `Thi > Tci`, the hot outlet `Th_out = Th L`
 lies above the cold inlet, and `Th_out ≤ Th x ≤ Thi` on `[0, L]`. No order between `Th_out` and
@@ -1051,41 +625,12 @@ lemma IsCounterflowSolution.hot_bounds {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ �
     (hCh : 0 < Ch) (hCc : 0 < Cc) (hK : 0 ≤ K) (hL : 0 ≤ L) (hin : Tci < Thi)
     (h : IsCounterflowSolution Ch Cc K L Thi Tci Th Tc) :
     Tci < Th L ∧ ∀ x ∈ Set.Icc 0 L, Th L ≤ Th x ∧ Th x ≤ Thi := by
-  have hCh0 : Ch ≠ 0 := ne_of_gt hCh
-  have h0mem : (0 : ℝ) ∈ Set.Icc 0 L := Set.left_mem_Icc.mpr hL
-  have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
-  have hTh' : ∀ t ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Th y)
-      (Ch⁻¹ * (-K * (Th t - Tc t))) (Set.Icc 0 L) t :=
-    fun t ht => hasDerivWithinAt_of_const_mul hCh0 (h.2.2 t ht).1
-  have hcont : ContinuousOn Th (Set.Icc 0 L) :=
-    fun t ht => (hTh' t ht).continuousWithinAt
-  have hderiv : ∀ t ∈ interior (Set.Icc 0 L), HasDerivWithinAt (fun y => Th y)
-      (Ch⁻¹ * (-K * (Th t - Tc t))) (interior (Set.Icc 0 L)) t := by
-    intro t ht
-    have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
-    have hmem : Set.Icc 0 L ∈ nhds t := mem_interior_iff_mem_nhds.mp ht
-    exact ((hTh' t htIcc).hasDerivAt hmem).hasDerivWithinAt
-  have hnonpos : ∀ t ∈ interior (Set.Icc 0 L),
-      Ch⁻¹ * (-K * (Th t - Tc t)) ≤ 0 := by
-    intro t ht
-    have htIcc : t ∈ Set.Icc 0 L := interior_subset ht
-    have hlt := IsCounterflowSolution.cold_lt_hot hCh hCc hK hin h t htIcc
-    have hD : 0 < Th t - Tc t := sub_pos.mpr hlt
-    have h1 : (0 : ℝ) ≤ Ch⁻¹ := (inv_pos.mpr hCh).le
-    have h2 : -K * (Th t - Tc t) ≤ 0 :=
-      mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hK) hD.le
-    exact mul_nonpos_of_nonneg_of_nonpos h1 h2
-  have hanti : AntitoneOn Th (Set.Icc 0 L) :=
-    antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 L) hcont hderiv hnonpos
-  have hThL : Tci < Th L := by
-    have hlt := IsCounterflowSolution.cold_lt_hot hCh hCc hK hin h L hLmem
-    rw [h.2.1] at hlt
-    exact hlt
-  refine ⟨hThL, fun x hx => ⟨?_, ?_⟩⟩
-  · exact hanti hx hLmem hx.2
-  · have hle := hanti h0mem hx hx.1
-    rw [h.1] at hle
-    exact hle
+  have hlt := h.cold_lt_hot hCh hCc hK hin
+  have hanti := antitoneOn_of_flow hCh hK (fun x hx => sub_nonneg.2 (hlt x hx).le)
+    fun x hx => (h.2.2 x hx).1
+  have hL' := Set.right_mem_Icc.2 hL
+  exact ⟨h.2.1 ▸ hlt L hL', fun x hx =>
+    ⟨hanti hx hL' hx.2, h.1 ▸ hanti (Set.left_mem_Icc.2 hL) hx hx.1⟩⟩
 
 /-- **Counterflow heat balance.** Along a solution the heat lost by the hot stream between `0` and
 `x` equals the heat gained by the cold stream over the same stretch:
@@ -1094,7 +639,12 @@ lemma IsCounterflowSolution.hot_bounds {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ �
 lemma IsCounterflowSolution.heat_balance {Ch Cc K L Thi Tci : ℝ} {Th Tc : ℝ → ℝ}
     (h : IsCounterflowSolution Ch Cc K L Thi Tci Th Tc) :
     ∀ x ∈ Set.Icc 0 L, Ch * (Thi - Th x) = Cc * (Tc 0 - Tc x) := by
-  exact IsCounterflowSolution.balance_aux h
+  intro x hx
+  have hconst : Ch * Th x - Cc * Tc x = Ch * Th 0 - Cc * Tc 0 :=
+    MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero
+      (fun x hx => ((h.2.2 x hx).1.sub (h.2.2 x hx).2).congr_deriv (sub_self _)) x hx
+  rw [h.1] at hconst
+  linear_combination -hconst
 
 /-- **The parallel-flow sign breaks counterflow accounting.** If the cold equation is given the
 parallel-flow sign `Cc * Tc' = K * (Th - Tc)` while the cold stream still enters at `x = L`, then
@@ -1107,23 +657,11 @@ lemma parallelSign_violates_counterflow_balance {Ch Cc K L : ℝ} {Th Tc : ℝ �
         HasDerivWithinAt (fun y => Cc * Tc y) (K * (Th x - Tc x)) (Set.Icc 0 L) x)
     (hQ : Th L ≠ Th 0) :
     Ch * (Th 0 - Th L) ≠ Cc * (Tc 0 - Tc L) := by
-  have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL
-  have hG : ∀ x ∈ Set.Icc 0 L, HasDerivWithinAt (fun y => Ch * Th y + Cc * Tc y) 0
-      (Set.Icc 0 L) x := by
-    intro x hx
-    obtain ⟨hH, hC⟩ := hpar x hx
-    exact (hH.add hC).congr_deriv (by ring)
-  have hconst := MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero hG L hLmem
-  have hconst' : Ch * Th L + Cc * Tc L = Ch * Th 0 + Cc * Tc 0 := hconst
-  intro heq
-  have hzero : Ch * (Th 0 - Th L) = 0 := by
-    linear_combination (1 / 2 : ℝ) * heq - (1 / 2 : ℝ) * hconst'
-  have hdiff : Th 0 - Th L = 0 := by
-    rcases mul_eq_zero.mp hzero with h' | h'
-    · exact absurd h' (ne_of_gt hCh)
-    · exact h'
-  have hEq : Th 0 = Th L := sub_eq_zero.mp hdiff
-  exact hQ hEq.symm
+  have hconst : Ch * Th L + Cc * Tc L = Ch * Th 0 + Cc * Tc 0 :=
+    MathlibExt.Biology.Biophysics.MembraneCable.eq_of_hasDerivWithinAt_zero
+      (fun x hx => ((hpar x hx).1.add (hpar x hx).2).congr_deriv (by ring)) L
+      (Set.right_mem_Icc.2 hL)
+  exact fun heq => hQ (mul_left_cancel₀ hCh.ne' (by linarith))
 
 /-- **Equal capacity rates: constant difference.** For `Ch = Cc = C > 0`, `K = UA / L` with
 `L > 0` and `UA ≥ 0`, the temperature difference is the same at every `x ∈ [0, L]`:
@@ -1149,26 +687,14 @@ lemma IsCounterflowSolution.equalCapacity_heat {C UA L Thi Tci : ℝ} {Th Tc : �
     (h : IsCounterflowSolution C C (UA / L) L Thi Tci Th Tc) :
     C * (Thi - Th L) = UA * (Thi - Tci) / (1 + UA / C) ∧
       C * (Tc 0 - Tci) = UA * (Thi - Tci) / (1 + UA / C) := by
-  have hK : 0 ≤ UA / L := div_nonneg hUA hL.le
-  have hs0 : counterflowRate C C (UA / L) = 0 := by simp [counterflowRate]
-  have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.mpr hL.le
-  have hD0 : counterflowInletDiff C C (UA / L) L Thi Tci = (Thi - Tci) / (1 + UA / C) :=
-    counterflowInletDiff_eq_of_equalCap hC hL
+  have hLmem : L ∈ Set.Icc 0 L := Set.right_mem_Icc.2 hL.le
   have hleft : C * (Thi - Th L) = UA * (Thi - Tci) / (1 + UA / C) := by
-    have hThL := (IsCounterflowSolution.eq_closedForm hC hC hK h L hLmem).1
-    rw [hThL]
-    unfold counterflowHotTemp
-    have hφ : expDecayIntegral (counterflowRate C C (UA / L)) L = L := by
-      simp [expDecayIntegral, hs0]
-    rw [hφ, hD0]
-    field_simp [hC.ne', hL.ne']
+    rw [(h.eq_closedForm hC hC (div_nonneg hUA hL.le) L hLmem).1, counterflowHotTemp,
+      counterflowInletDiff_eq_of_equalCap hC hL]
+    simp only [counterflowRate, sub_self, mul_zero, expDecayIntegral, ite_true]
+    field_simp
     ring
-  have hbal := IsCounterflowSolution.balance_aux h L hLmem
-  rw [h.2.1] at hbal
-  have hright : C * (Tc 0 - Tci) = UA * (Thi - Tci) / (1 + UA / C) := by
-    rw [← hbal]
-    exact hleft
-  exact ⟨hleft, hright⟩
+  exact ⟨hleft, by rw [← hleft, h.heat_balance L hLmem, h.2.1]⟩
 
 /-! ## E. Capacity-rate ratio, transfer units and effectiveness -/
 
@@ -1216,128 +742,66 @@ lemma IsParallelFlowSolution.heat_eq_effectiveness {Ch Cc UA L Thi Tci : ℝ} {T
         min Ch Cc * (Thi - Tci) ∧
       Cc * (Tc L - Tci) = parallelEffectiveness (transferUnits UA Ch Cc) (capacityRatio Ch Cc) *
         min Ch Cc * (Thi - Tci) := by
-  have hCh0 : Ch ≠ 0 := hCh.ne'
-  have hCc0 : Cc ≠ 0 := hCc.ne'
-  have hCC : Ch + Cc ≠ 0 := (add_pos hCh hCc).ne'
-  obtain ⟨hTh, -⟩ := h.outlet hCh hCc hL
-  have hbal := h.heat_balance hCh hCc L ⟨hL.le, le_rfl⟩
   have key : Ch * (Thi - Th L) =
       parallelEffectiveness (transferUnits UA Ch Cc) (capacityRatio Ch Cc) * min Ch Cc *
         (Thi - Tci) := by
-    rw [hTh]
-    unfold parallelEffectiveness transferUnits capacityRatio
+    rw [(h.outlet hCh hCc hL).1, parallelEffectiveness, transferUnits, capacityRatio]
     rcases le_total Ch Cc with hle | hle
-    · rw [min_eq_left hle, max_eq_right hle]
-      have hexp : UA / Ch * (1 + Ch / Cc) = UA * (1 / Ch + 1 / Cc) := by
-        field_simp
-      have h1 : 1 + Ch / Cc ≠ 0 := (by positivity : (0 : ℝ) < 1 + Ch / Cc).ne'
-      rw [hexp]
+    · rw [min_eq_left hle, max_eq_right hle,
+        show UA / Ch * (1 + Ch / Cc) = UA * (1 / Ch + 1 / Cc) by field_simp]
       field_simp
       ring
-    · rw [min_eq_right hle, max_eq_left hle]
-      have hexp : UA / Cc * (1 + Cc / Ch) = UA * (1 / Ch + 1 / Cc) := by
-        field_simp
-        ring
-      have h1 : 1 + Cc / Ch ≠ 0 := (by positivity : (0 : ℝ) < 1 + Cc / Ch).ne'
-      rw [hexp]
+    · rw [min_eq_right hle, max_eq_left hle,
+        show UA / Cc * (1 + Cc / Ch) = UA * (1 / Ch + 1 / Cc) by field_simp; ring]
       field_simp
       ring
-  exact ⟨key, hbal.symm.trans key⟩
+  exact ⟨key, (h.heat_balance hCh hCc L ⟨hL.le, le_rfl⟩).symm.trans key⟩
 
 private lemma counterflow_duty_of_ne {Ch Cc UA L Thi Tci : ℝ} (hCh : 0 < Ch) (hCc : 0 < Cc)
     (hUA : 0 ≤ UA) (hL : 0 < L) (hne : Ch ≠ Cc) :
     Ch * (Thi - counterflowHotTemp Ch Cc (UA / L) L Thi Tci L) =
       Ch * Cc * (Thi - Tci) * (1 - Real.exp (-(UA * (1 / Ch - 1 / Cc)))) /
         (Cc - Ch * Real.exp (-(UA * (1 / Ch - 1 / Cc)))) := by
-  have hCh0 : Ch ≠ 0 := hCh.ne'
-  have hCc0 : Cc ≠ 0 := hCc.ne'
-  have hL0 : L ≠ 0 := hL.ne'
-  have hK : 0 ≤ UA / L := div_nonneg hUA hL.le
+  have hK := div_nonneg hUA hL.le
   have hsL : counterflowRate Ch Cc (UA / L) * L = UA * (1 / Ch - 1 / Cc) := by
-    unfold counterflowRate
-    field_simp
-  have hD := counterflowInletDiff_eq_of_ne hCh hCc hK hL.le hne Thi Tci
-  rw [hsL] at hD
-  have hden : Cc - Ch * Real.exp (-(UA * (1 / Ch - 1 / Cc))) ≠ 0 := by
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have h1 : 0 ≤ 1 / Ch - 1 / Cc := sub_nonneg.mpr (one_div_le_one_div_of_le hCh hlt.le)
-      have hE : Real.exp (-(UA * (1 / Ch - 1 / Cc))) ≤ 1 :=
-        Real.exp_le_one_iff.mpr (by nlinarith)
-      apply ne_of_gt
-      nlinarith
-    · have h1 : 1 / Ch - 1 / Cc ≤ 0 := sub_nonpos.mpr (one_div_le_one_div_of_le hCc hgt.le)
-      have hE : 1 ≤ Real.exp (-(UA * (1 / Ch - 1 / Cc))) := Real.one_le_exp (by nlinarith)
-      apply ne_of_lt
-      nlinarith
-  unfold counterflowHotTemp
-  rw [hD]
-  rcases hUA.lt_or_eq with hUApos | hUA0
-  · have h11 : 1 / Ch - 1 / Cc ≠ 0 := by
-      intro h0
-      apply hne
-      rw [sub_eq_zero, one_div, one_div, inv_inj] at h0
-      exact h0
-    have hs : counterflowRate Ch Cc (UA / L) ≠ 0 := by
-      unfold counterflowRate
-      exact mul_ne_zero (div_pos hUApos hL).ne' h11
-    have hφ : expDecayIntegral (counterflowRate Ch Cc (UA / L)) L =
-        (1 - Real.exp (-(UA * (1 / Ch - 1 / Cc)))) / counterflowRate Ch Cc (UA / L) := by
-      simp only [expDecayIntegral, ite_eq_right hs]
-      rw [hsL]
-    rw [hφ]
-    unfold counterflowRate
-    field_simp
-    ring
-  · subst hUA0
-    simp
+    rw [counterflowRate, mul_right_comm, div_mul_cancel₀ _ hL.ne']
+  have hφ := mul_expDecayIntegral_counterflowRate hCh hCc (UA / L) L
+  have hden := counterflowBranchDenom_ne_zero hCh hCc hK hL.le hne
+  rw [counterflowHotTemp, counterflowInletDiff_eq_of_ne hCh hCc hK hL.le hne]
+  rw [hsL] at hφ hden ⊢
+  calc
+    _ = UA / L * (Cc - Ch) * expDecayIntegral (counterflowRate Ch Cc (UA / L)) L * (Thi - Tci) /
+        (Cc - Ch * Real.exp (-(UA * (1 / Ch - 1 / Cc)))) := by
+      field_simp
+      ring
+    _ = _ := by
+      rw [hφ]
+      ring
 
 private lemma counterflowEffectiveness_mul_min_of_ne {Ch Cc UA : ℝ} (hCh : 0 < Ch)
     (hCc : 0 < Cc) (hUA : 0 ≤ UA) (hne : Ch ≠ Cc) :
     counterflowEffectiveness (transferUnits UA Ch Cc) (capacityRatio Ch Cc) * min Ch Cc =
       Ch * Cc * (1 - Real.exp (-(UA * (1 / Ch - 1 / Cc)))) /
         (Cc - Ch * Real.exp (-(UA * (1 / Ch - 1 / Cc)))) := by
-  have hCh0 : Ch ≠ 0 := hCh.ne'
-  have hCc0 : Cc ≠ 0 := hCc.ne'
-  have hCr : capacityRatio Ch Cc ≠ 1 := fun h1 =>
-    hne ((capacityRatio_domain hCh hCc hUA).2.2.1.mp h1)
-  unfold counterflowEffectiveness
-  rw [ite_eq_right hCr]
-  unfold transferUnits capacityRatio
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · rw [min_eq_left hlt.le, max_eq_right hlt.le]
-    have hexp : UA / Ch * (1 - Ch / Cc) = UA * (1 / Ch - 1 / Cc) := by
-      field_simp
-    rw [hexp]
-    have h1 : 0 ≤ 1 / Ch - 1 / Cc := sub_nonneg.mpr (one_div_le_one_div_of_le hCh hlt.le)
-    have hE : Real.exp (-(UA * (1 / Ch - 1 / Cc))) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
-    generalize Real.exp (-(UA * (1 / Ch - 1 / Cc))) = E at hE ⊢
-    have hden2 : 0 < Cc - Ch * E := by nlinarith
-    have hden1 : 1 - Ch / Cc * E ≠ 0 := by
-      have : 1 - Ch / Cc * E = (Cc - Ch * E) / Cc := by field_simp
-      rw [this]
-      exact div_ne_zero hden2.ne' hCc0
+  have hden : Cc - Ch * Real.exp (-(UA * (1 / Ch - 1 / Cc))) ≠ 0 := by
+    simpa [counterflowRate] using
+      counterflowBranchDenom_ne_zero hCh hCc hUA (zero_le_one (α := ℝ)) hne
+  have hE := Real.exp_ne_zero (-(UA * (1 / Ch - 1 / Cc)))
+  have hCr : capacityRatio Ch Cc ≠ 1 := mt (capacityRatio_domain hCh hCc hUA).2.2.1.mp hne
+  rw [counterflowEffectiveness, ite_eq_right hCr, transferUnits, capacityRatio]
+  rcases le_total Ch Cc with hle | hle
+  · rw [min_eq_left hle, max_eq_right hle,
+      show UA / Ch * (1 - Ch / Cc) = UA * (1 / Ch - 1 / Cc) by field_simp]
+    generalize Real.exp _ = E at hden
+    rw [show 1 - Ch / Cc * E = (Cc - Ch * E) / Cc by field_simp]
     field_simp
-  · rw [min_eq_right hgt.le, max_eq_left hgt.le]
-    have hexp : UA / Cc * (1 - Cc / Ch) = -(UA * (1 / Ch - 1 / Cc)) := by
-      field_simp
-      ring
-    rw [hexp, neg_neg]
-    have h1 : 1 / Ch - 1 / Cc ≤ 0 := sub_nonpos.mpr (one_div_le_one_div_of_le hCc hgt.le)
-    have hE : 1 ≤ Real.exp (-(UA * (1 / Ch - 1 / Cc))) := Real.one_le_exp (by nlinarith)
-    have hF : Real.exp (UA * (1 / Ch - 1 / Cc)) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith)
-    have hFE : Real.exp (UA * (1 / Ch - 1 / Cc)) * Real.exp (-(UA * (1 / Ch - 1 / Cc))) = 1 := by
-      rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
-    generalize Real.exp (-(UA * (1 / Ch - 1 / Cc))) = E at hE hFE ⊢
-    generalize Real.exp (UA * (1 / Ch - 1 / Cc)) = F at hF hFE ⊢
-    have hden2 : Cc - Ch * E < 0 := by nlinarith
-    have hden1' : 0 < Ch - Cc * F := by nlinarith
-    have hden1 : 1 - Cc / Ch * F ≠ 0 := by
-      have : 1 - Cc / Ch * F = (Ch - Cc * F) / Ch := by field_simp
-      rw [this]
-      exact div_ne_zero hden1'.ne' hCh0
-    rw [div_mul_eq_mul_div, div_eq_div_iff hden1 hden2.ne]
+  · rw [min_eq_right hle, max_eq_left hle,
+      show UA / Cc * (1 - Cc / Ch) = -(UA * (1 / Ch - 1 / Cc)) by field_simp; ring,
+      Real.exp_neg (-_)]
+    generalize Real.exp _ = E at hden hE
+    rw [show 1 - Cc / Ch * E⁻¹ = -(Cc - Ch * E) / (Ch * E) by field_simp; ring]
     field_simp
-    linear_combination (Ch - Cc) * hFE
+    ring
 
 /-- **Counterflow effectiveness.** For `K = UA / L` with `L > 0` and `UA ≥ 0`, every counterflow
 solution loses `Q = ε_c(NTU, Cr) Cmin (Thi - Tci)` from the hot stream and passes the same `Q` to

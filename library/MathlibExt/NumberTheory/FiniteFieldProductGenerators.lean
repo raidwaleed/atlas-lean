@@ -39,7 +39,7 @@ private abbrev gen (k : Type*) [Field k] {L : Type*} [Field L] [Algebra k L] {m 
 
 private noncomputable abbrev kern (k : Type*) [Field k] {L : Type*} [Field L]
     [Algebra k L] {m : ℕ} (v : V L m) :=
-  RingHom.ker (ev k v)
+  RingHom.ker (RingHomClass.toRingHom (ev k v))
 
 private lemma evComm (g : Gal(L/k)) (v : V L m) :
     g.toAlgHom.comp (ev k v) = ev k (g ∘ v) :=
@@ -81,7 +81,8 @@ private lemma crt (v : Fin r → V L m) :
       have h : f ∈ kern k (v i) := a; change kern k (v i) = kern k (v j) at eq
       rw [eq] at h; exact one_ne_zero (b.symm.trans h)
   · rintro ⟨row, diff⟩ w; choose f hf using fun i => row i (w i)
-    have mx (i) := RingHom.ker_isMaximal_of_surjective (ev k (v i)) (row i)
+    have mx (i) := RingHom.ker_isMaximal_of_surjective
+      (RingHomClass.toRingHom (ev k (v i))) (row i)
     obtain ⟨g, h⟩ :=
       Ideal.exists_forall_sub_mem_ideal (I := fun i => kern k (v i))
         (fun i j ij => Ideal.isCoprime_of_isMaximal (diff.ne ij)) f

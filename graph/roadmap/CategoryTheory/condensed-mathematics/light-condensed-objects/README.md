@@ -12,6 +12,6 @@ The difference from ordinary condensed objects is the choice of test site. An es
 
 ## In Mathlib
 
-- [A light condensed object from a sheaf on light profinite sets (`ofSheafLightProfinite`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/Explicit.lean#L44 "LightCondensed.ofSheafLightProfinite")
-- [Sheafification on light profinite sets (`hasSheafify`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/Instances.lean#L35 "LightProfinite.hasSheafify")
-- [A small-site model of light condensed objects (`equivSmall`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/Small.lean#L29 "LightCondensed.equivSmall")
+- [A light condensed object from a sheaf on light profinite sets (`ofSheafLightProfinite`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/Explicit.lean#L47 "LightCondensed.ofSheafLightProfinite")
+- [Sheafification on light profinite sets (`hasSheafify`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/Instances.lean#L38 "LightProfinite.hasSheafify")
+- [A small-site model of light condensed objects (`equivSmall`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/Small.lean#L32 "LightCondensed.equivSmall")

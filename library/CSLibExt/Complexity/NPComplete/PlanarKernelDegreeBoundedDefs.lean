@@ -17,9 +17,30 @@ public import CSLibExt.Complexity.NPComplete.KernelDefs
 /-!
 # KERNEL for planar digraphs with degree bounds: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PlanarKernelDegreeBoundedWanted` use, moved here unchanged so that
-their proofs can import them.
+INSTANCE: a directed graph `G = (V, A)` whose underlying graph is planar and in which every
+vertex has total degree at most `3`, in-degree at most `2` and out-degree at most `2`.
+QUESTION: does `G` have a kernel, i.e., a subset `V' ⊆ V` such that no two vertices in `V'` are
+joined by an arc in `A` and such that, for every vertex `u ∈ V - V'`, there is a vertex `v ∈ V'`
+for which `(u, v) ∈ A`?
+
+This is the restriction of KERNEL ([GT57], `CSLibExt.Complexity.NPComplete.KernelDefs`) to
+Fraenkel's class: planar digraphs with `d ≤ 3`, `d_out ≤ 2`, `d_in ≤ 2`. The instance type, digraph
+and question are the parent's; `WellFormed` is the parent's plus the restriction. Planarity is
+MathlibExt's `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, equivalent to planarity
+for finite simple graphs by Fáry's theorem, as in
+`WantedExt.Complexity.NPComplete.PlanarSubgraphWanted`) of the underlying undirected graph
+`SimpleGraph.fromRel (Kernel.Graph i).Adj`. The out-degree of `v` is the number of arcs `(v, u)`,
+the in-degree the number of arcs `(u, v)`, and the total degree their sum.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`planarKernelDegreeBounded_npComplete` in
+`CSLibExt.Complexity.NPComplete.PlanarKernelDegreeBounded.Complete` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

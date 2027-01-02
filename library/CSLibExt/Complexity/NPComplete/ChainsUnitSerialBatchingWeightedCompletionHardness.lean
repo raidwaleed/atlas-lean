@@ -31,7 +31,8 @@ import Mathlib.Tactic.Ring
 
 This module proves `satDec_polyManyOneRed_chainsUnitSerialBatchingWeightedCompletion`: SAT reduces
 in polynomial time to SERIAL BATCHING WITH CHAINS AND UNIT PROCESSING TIMES TO MINIMIZE TOTAL
-WEIGHTED COMPLETION TIME (`1|chains; pⱼ = 1; s-batch|∑ wⱼCⱼ`). The reduction is derived here.
+WEIGHTED COMPLETION TIME (`1|chains; pⱼ = 1; s-batch|∑ wⱼCⱼ`). The hardness is due to Albers and
+Brucker (1993); the reduction here was built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitSerialBatchingWeightedCompletion

@@ -10,14 +10,6 @@ with $\min \emptyset = +\infty$, so that $\tau_\varphi$ is the first day of a po
 
 **Lemma.** If $\Delta_L$ contains $D$ consecutive days starting at $t_d = \min \Delta_L$, then every phase detects and $\tau_\varphi \le t_d + D - 1$; with daily testing, $\tau_\varphi = t_d$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. B. Larremore et al., "Test sensitivity is secondary to frequency and turnaround time for COVID-19 screening", Science Advances 7 (2021), eabd5393, Materials and Methods, "Testing, isolation, and sample-to-answer turnaround times", <https://doi.org/10.1126/sciadv.abd5393>, PMCID: PMC7775777.

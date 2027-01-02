@@ -6,7 +6,8 @@ The horizontal rank $\mathrm{hr}_M(x)$ is the greatest length of a finite $\over
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md): bimodal frames and formulas.
+- [Indexed unary modal formulas](../formula-3.md): bimodal formulas.
+- [Kripke frames for normal polymodal logics](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md): bimodal frames.
 - [Kripke model](../../kripke-semantics/kripke-model.md): truth of an atom is given by its valuation.
 
 ## Proof depends on

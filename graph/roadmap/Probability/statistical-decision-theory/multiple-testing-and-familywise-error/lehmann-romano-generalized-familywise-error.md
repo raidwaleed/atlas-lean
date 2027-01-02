@@ -10,9 +10,9 @@ $$
 
 which rejects $H_{(1)}, \dots, H_{(j)}$ where $j$ is the largest index with $p_{(i)} \le \alpha_i$ for all $i \le j$, also controls the $k$-FWER at level $\alpha$. For $k = 1$ these reduce to the Bonferroni and Holm procedures.
 
-## Expansion
+## Proof sketch
 
-Part (i) is a Markov-inequality argument: the number $V$ of true nulls with $p_i \le k\alpha/n$ has $\mathbb{E}V \le n_0 k\alpha/n \le k\alpha$, so $\mathbb{P}(V \ge k) \le \alpha$. Part (ii) considers the first time the step-down procedure rejects its $k$-th true null; at that stage at most $n - n_0 + k - 1$ hypotheses have been rejected, so the index $i$ satisfies $i \le n - n_0 + k$ and $\alpha_i \le k\alpha/n_0$; hence $k$ false rejections imply that at least $k$ true null p-values are at most $k\alpha/n_0$, which has probability at most $\alpha$ by the same Markov argument.
+Let $n_0$ be the number of true nulls. If $n_0<k$, the $k$-FWER is zero. Otherwise part (i) is a Markov-inequality argument: the number $V$ of true nulls with $p_i \le k\alpha/n$ has $\mathbb{E}V \le n_0 k\alpha/n \le k\alpha$, so $\mathbb{P}(V \ge k) \le \alpha$. For part (ii), just before the step-down procedure rejects its $k$-th true null, at most $n - n_0 + k - 1$ hypotheses have been rejected, so the index $i$ of that null satisfies $k \le i \le n - n_0 + k$ and $\alpha_i \le k\alpha/n_0$; hence $k$ false rejections imply that at least $k$ true null p-values are at most $k\alpha/n_0$, which has probability at most $\alpha$ by the same Markov argument.
 
 ## Depends on
 

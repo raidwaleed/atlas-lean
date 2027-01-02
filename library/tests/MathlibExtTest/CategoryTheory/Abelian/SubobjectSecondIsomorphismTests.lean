@@ -143,7 +143,7 @@ example : IsIso rightZ := by
   exact IsIso.of_isIso_comp_left (infSupCokernelIso A B).hom rightZ
 
 example : (infSupCokernelIso A B).hom =
-    cokernel.map _ _ _ _ (infSupCommSq A B).w := rfl
+    cokernel.map _ _ _ _ (infSupCommSq A B).w.symm := rfl
 
 example (b : (B : ModuleCat ℚ)) :
     rightZ ((infSupCokernelIso A B).hom (cokernel.π meetToB b)) = (B.arrow b) 2 := by

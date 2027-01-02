@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76M15.
 
 ## Depends on
 
-- [Stokes flow past a sphere](../../../stokes-settling-velocity/stokes-flow-past-a-sphere.md)
-- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
+- [Stokes flow past a sphere](../../../viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../inviscid-flow/rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Potential theory](../../../../../Analysis/potential-theory/README.md)
-- [Stokes settling velocity](../../../stokes-settling-velocity/README.md)
+- [Stokes settling velocity](../../../viscous-flow/stokes-settling-velocity/README.md)
 
 ## Sources
 

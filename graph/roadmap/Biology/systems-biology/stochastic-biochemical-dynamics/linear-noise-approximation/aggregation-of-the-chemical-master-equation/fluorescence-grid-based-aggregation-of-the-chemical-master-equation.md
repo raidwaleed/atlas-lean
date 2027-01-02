@@ -24,7 +24,7 @@ $$
 
 The $i$-th block gives the joint probabilities of bin $i$ and the individual phases. The model's histogram height for that bin is their sum $\sum_g P_f(t)_{i,g}$.
 
-## Expansion
+## Remarks
 
 The aggregation is linear and partitions the count states without merging phases. It need not be lumpable: $P_a$ generally approximates $EP$ even under exact calibration. The uniform redistribution in $F$ is a separate approximation from rounding the bin sizes. In fluorescence units each bin has $G$ entries, and summing over phases makes the model comparable with flow cytometry data bin by bin.
 

@@ -1,22 +1,29 @@
-# Molar reaction Gibbs energy and its standard value
+# Molar reaction Gibbs energy
 
-The molar reaction Gibbs energy of a reaction is $\Delta_rG=\sum_i\nu_i\mu_i$ and its standard value is $\Delta_rG^\circ=\sum_i\nu_i\mu_i^\circ$, both per unit advancement of the reaction as written.
+The molar reaction Gibbs energy of a reaction is $\Delta_rG=\sum_i\nu_i\mu_i$, per unit advancement of the reaction as written, with the chemical potential of each species taken in the phase where the species is.
 
-For a reaction with stoichiometric numbers $\nu_i$ (positive for products, negative for reactants) among
-species with chemical potentials $\mu_i$ (in the activity form of
-[the chemical potential](chemical-potential-in-terms-of-relative-activity.md)), the **molar reaction Gibbs
-energy** is
+Consider a reaction among finitely many species $i$ with real stoichiometric numbers $\nu_i$, positive for
+products and negative for reactants. Let $\mu_i$ be the chemical potential (J mol$^{-1}$) of species $i$ in
+the phase where it is; for a charged species this is its electrochemical potential at the inner electric
+potential of that phase. A species that takes part in several phases is indexed separately in each of them.
+The **molar reaction Gibbs energy** is
 
 $$\Delta_rG=\sum_i\nu_i\mu_i ,$$
 
-and, with standard chemical potentials $\mu_i^\circ$ (functions of $T$ for chosen standard states), the
-**standard molar reaction Gibbs energy** is
+and $-\Delta_rG$ is the **affinity** of the reaction. Both are in J mol$^{-1}$.
 
-$$\Delta_rG^\circ=\sum_i\nu_i\mu_i^\circ .$$
+Let the species have [relative activities](chemical-potential-in-terms-of-relative-activity.md) $a_i>0$ at the
+temperature $T>0$, standard chemical potentials $\mu_i^\circ(T)$ for chosen standard states, and integer
+charge numbers $z_i$, and let $\phi_i$ be the inner electric potential of the phase of species $i$. With the
+gas constant $R$ and the Faraday constant $F$, $\mu_i=\mu_i^\circ(T)+RT\ln a_i+z_iF\phi_i$, so
 
-Both are per unit advancement (J mol$^{-1}$) and so depend on how the reaction equation is written: scaling
-every $\nu_i$ by $c$ scales both by $c$. $\Delta_rG^\circ$ depends only on $T$ and the standard states.
-$-\Delta_rG$ is the affinity of the reaction.
+$$\Delta_rG=\sum_i\nu_i\bigl(\mu_i^\circ(T)+RT\ln a_i+z_iF\phi_i\bigr).$$
+
+The potentials $\phi_i$ may differ from one species to another. $\Delta_rG$ depends on how the reaction
+equation is written: scaling every $\nu_i$ by a real number $c$ scales it by $c$.
+
+See [Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity](molar-reaction-gibbs-energy-2.md)
+for the case without electrical terms and for the standard molar reaction Gibbs energy $\Delta_rG^\circ$.
 
 ## Context
 
@@ -32,7 +39,7 @@ None.
 
 ## Expansion
 
-A definition. Interpretation (not part of the definition): for a closed system whose amounts change only through this reaction, $n_i=n_i^{(0)}+\nu_i\xi$ ([amounts after advancing by an extent](../../amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/amount-after-extents.md)), and if $G(T,p,n)$ is differentiable with $\mu_i=\partial G/\partial n_i$ at fixed $T,p$ and other amounts, the chain rule gives $\Delta_rG=(\partial G/\partial\xi)_{T,p}$ and $dG=-S\,dT+V\,dp+\Delta_rG\,d\xi$ (DeVoe Eqs. 11.7.1–11.7.3).
+A definition. Interpretation (not part of the definition): for a closed system whose amounts change only through this reaction, $n_i=n_i^{(0)}+\nu_i\xi$ ([amounts after advancing by an extent](../../amounts-and-stoichiometry/balanced-reactions-and-stoichiometric-conservati/amount-after-extents.md)), and if $G(T,p,n)$ is differentiable with $\mu_i=\partial G/\partial n_i$ at fixed $T,p$ and other amounts, the chain rule gives $\Delta_rG=(\partial G/\partial\xi)_{T,p}$ and, if also $\partial G/\partial T=-S$ and $\partial G/\partial p=V$, each at fixed other variables, $dG=-S\,dT+V\,dp+\Delta_rG\,d\xi$ (DeVoe Eqs. 11.7.1–11.7.3).
 
 ## Sources
 

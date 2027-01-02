@@ -1,5 +1,6 @@
-"""autoform_cli.moved: the move ledger's resolution for the whole-project map (map_table, map_moved), and render's use
-of it (graph_pages.moved_addresses). scripts/graph/test_cards.py tests the replay itself."""
+"""autoform_cli.moved: the one owner of an address (read_ledger), the move ledger's resolution for the whole-project map
+(map_table, map_moved), and render's use of it (graph_pages.moved_addresses). scripts/graph/test_cards.py tests the
+replay itself."""
 
 from __future__ import annotations
 
@@ -79,6 +80,21 @@ class LinksDigest(unittest.TestCase):
             self.assertNotEqual(moved.links_digest(links), first)
 
 
+class OneOwner(unittest.TestCase):
+    def test_a_page_and_a_folder_never_both_move_away_from_an_address(self) -> None:
+        page = {"page": "A/x", "to": "A/y", "article_id": _IDS[4]}
+        folder = {"folder": "A/x", "to": "A/z", "article_id": _IDS[4]}
+        retired = {"statement": _IDS[5], "page": "A/x", "replaced_by": _IDS[4]}
+        both = "moved both as a page and as a folder; an address has one owner"
+        # In either order, whether or not a statement was retired there first.
+        for before, reason in (((), f"A/x {both}"),
+                               ((retired,), f"A/x is the last address of the retired statement {_IDS[5]}, and {both}")):
+            for rows in ((*before, page, folder), (*before, folder, page)):
+                with self.subTest(rows=rows), self.assertRaisesRegex(moved.CardDataError,
+                                                                     f"^scripts/card-moves.jsonl: {reason}$"):
+                    moved.read_ledger("".join(json.dumps(row) + "\n" for row in rows))
+
+
 class MapTable(unittest.TestCase):
     def test_a_page_its_moved_folder_already_leads_to_is_left_out_and_live_ids_are_never_moved(self) -> None:
         pages = moved.Pages(moved.read_index(_INDEX))
@@ -119,6 +135,14 @@ class MapMoved(unittest.TestCase):
         rows = [{"statement": _IDS[5], "page": "A/old-thm", "replaced_by": _IDS[6]}]
         root = _checkout(self.top, rows, replacements={_IDS[6]: {"kind": "page", "node": "A/q"}})
         self.assertEqual(moved.map_moved(root, _INDEX, self.served), {"folders": {}, "pages": {"A/old-thm": "A/q"}})
+
+    def test_a_folder_that_replaced_a_retired_statement_in_place_moves_away_alone(self) -> None:
+        # The statement at A/x was retired for a folder there, which then moved to A/new: both routes lead there.
+        rows = [{"statement": _IDS[5], "page": "A/x", "replaced_by": _IDS[1]},
+                {"folder": "A/x", "to": "A/new", "article_id": _IDS[1]}]
+        root = _checkout(self.top, rows, replacements={_IDS[1]: {"kind": "folder", "node": "A/new"}})
+        self.assertEqual(moved.map_moved(root, _INDEX, self.served),
+                         {"folders": {"A/x": "A/new"}, "pages": {"A/x": "A/new"}})
 
     def test_a_receipt_of_another_commit_or_none_is_refused(self) -> None:
         root = _checkout(self.top, _ROWS)

@@ -2,13 +2,13 @@
 
 For every n ≥ 2, the first-order theory of all expansions of (ℝⁿ, β) by one unary predicate is Π¹₁-hard; in particular the monadic Π¹₁-theory of (ℝⁿ, β) is not arithmetical.
 
-**Theorem (Kuusisto, Meyers and Virtema).** Let $n \ge 2$. The first-order theory of the [unary expansion class](affine-betweenness-structures.md) $\mathcal E(\mathbb R^n, \beta)$ of the Euclidean betweenness structure is $\Pi^1_1$-hard. Consequently the monadic $\Pi^1_1$-theory of $(\mathbb R^n, \beta)$, the set of sentences $\forall P_1 \cdots \forall P_k\,\varphi$, a block of universal quantifiers over sets followed by a first-order $\varphi$ in $\{\beta, P_1, \dots, P_k\}$, true in $(\mathbb R^n, \beta)$ (the logic $\forall$MSO of Section 2.2), is not arithmetical (Corollary 4.17).
+**Theorem (Kuusisto, Meyers and Virtema).** Let $n \ge 2$. The first-order theory of the [unary expansion class](affine-betweenness-structures-2.md) $\mathcal E(\mathbb R^n, \beta)$ of the Euclidean betweenness structure is $\Pi^1_1$-hard. Consequently the monadic $\Pi^1_1$-theory of $(\mathbb R^n, \beta)$, the set of sentences $\forall P_1 \cdots \forall P_k\,\varphi$, a block of universal quantifiers over sets followed by a first-order $\varphi$ in $\{\beta, P_1, \dots, P_k\}$, true in $(\mathbb R^n, \beta)$ (the logic $\forall$MSO of Section 2.2), is not arithmetical (Corollary 4.17).
 
 This refutes a conjecture of Aiello and van Benthem.
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 - [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 
 ## Proof depends on

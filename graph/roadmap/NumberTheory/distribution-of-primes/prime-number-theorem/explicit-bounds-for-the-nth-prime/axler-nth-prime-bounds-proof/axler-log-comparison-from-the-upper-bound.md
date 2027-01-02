@@ -15,7 +15,7 @@ $$
 
 - [Dusart's upper bound for the $n$th prime with constant $2$](dusart-upper-bound-for-the-nth-prime.md), to bound $\log p_n$ from above.
 - [Nonnegativity of Axler's auxiliary function for the factor $0.87$](axler-log-comparison-auxiliary-function.md), at $x=\log\log n$ for $n\ge\exp(\exp(3.046))$.
-- [Finite range of Axler's logarithmic comparison with factor $0.87$](axler-log-comparison-finite-range.md), for the indices below that cutoff.
+- [Axler's logarithmic comparison below the index cutoff](axler-finite-comparison.md), for the indices below that cutoff.
 
 ## Sources
 

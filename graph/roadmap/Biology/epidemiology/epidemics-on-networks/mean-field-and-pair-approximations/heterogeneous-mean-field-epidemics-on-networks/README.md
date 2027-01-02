@@ -22,5 +22,6 @@ Degree-class (heterogeneous mean-field) SIS-type models on uncorrelated networks
 - [Prevalence Of Theta](prevalence-of-theta.md)
 - [Self Consistency](self-consistency.md)
 - [Unique endemic equilibrium of the network SIS model with media coverage](unique-endemic-equilibrium-of-the-network-sis-model-with-media-coverage.md)
-- [Network SIVS model with imperfect vaccination and backward bifurcation](network-sivs-model-with-imperfect-vaccination-and-backward-bifurcation.md)
+- [Network SIVS model with imperfect vaccination](network-sivs-model-with-imperfect-vaccination-and-backward-bifurcation.md)
+- [Backward bifurcation in the network SIVS model with imperfect vaccination](backward-bifurcation-in-the-network-sivs-model.md)
 - [Threshold dynamics of the network SIVS model with imperfect vaccination](threshold-dynamics-of-the-network-sivs-model-with-imperfect-vaccination.md)

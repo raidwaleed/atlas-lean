@@ -18,6 +18,10 @@ $$
 
 holds if and only if $\det\widetilde{H}_{11}(z) \ne 0$ for every $|z| < 1$ (minimum-phase / outer condition on the intrinsic subsystem, which holds in particular whenever $H_{12}(z) \equiv 0$ or the $Y$-block polynomial $A_{22}(z)$ is itself stable under $\Sigma_{12} = 0$).
 
+## Proof sketch
+
+The integration argument uses three identities: (1) Szegő–Kolmogorov–Wiener–Masani identity applied to the marginal process $X_t$ giving $\frac{1}{2\pi}\int_{-\pi}^{\pi} \log\det S_{XX}(\omega)\,d\omega = \log\det\Sigma_{XX}^r$; (2) the equality $\widetilde{H}_{11}(0) = I_{d_1}$ and stability imply that $g(z) = \det\widetilde{H}_{11}(z)$ is analytic on a neighborhood of the closed unit disc with $g(0) = 1$; (3) Jensen's formula on the unit disc giving $\frac{1}{2\pi}\int_{-\pi}^{\pi} \log|g(e^{-i\omega})|^2\,d\omega = 2\sum_{|z_r|<1} \log(1/|z_r|) \ge 0$ with zeros counted with multiplicity, vanishing iff $g$ has no zeros in $|z| < 1$.
+
 ## Depends on
 
 - [Geweke frequency-domain (spectral) Granger causality](geweke-spectral-granger-causality.md)

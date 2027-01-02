@@ -42,7 +42,7 @@ example (Q : HarmonicOscillator 1) :
   hamiltonian_isEssentiallySelfAdjoint Q
 
 example (Q : HarmonicOscillator 1) :
-    LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure =
+    LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure =
       matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n)) :=
   unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q
 

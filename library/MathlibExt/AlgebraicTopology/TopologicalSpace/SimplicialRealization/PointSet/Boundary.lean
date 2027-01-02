@@ -83,6 +83,19 @@ private noncomputable def botSSet (n : ℕ) : SSet.{u} :=
 private noncomputable def botTop (n : ℕ) : TopCat.{u} :=
   SSet.toTop.obj (botSSet (n := n))
 
+/-- The realization of the `i`-th face map `Δ[n] ⟶ Δ[n + 1]` is a closed embedding. -/
+private lemma isClosedEmbedding_toTop_map_δ {n : ℕ} (i : Fin (n + 2)) :
+    Topology.IsClosedEmbedding (SSet.toTop.{u}.map (SSet.stdSimplex.δ (n := n) i)) := by
+  have h : ⇑(SSet.toTop.{u}.map (SSet.stdSimplex.δ (n := n) i)) =
+      (SimplexCategory.toTopHomeo ⦋n + 1⦌).symm ∘ Convexity.StdSimplex.map i.succAbove ∘
+        SimplexCategory.toTopHomeo ⦋n⦌ :=
+    funext fun x => (Homeomorph.eq_symm_apply _).2
+      (SimplexCategory.toTopHomeo_naturality_apply (SimplexCategory.δ i) x)
+  rw [h]
+  exact (Homeomorph.isClosedEmbedding _).comp
+    ((Convexity.StdSimplex.isClosedEmbedding_map_succAbove i).comp
+      (Homeomorph.isClosedEmbedding _))
+
 private lemma isClosedEmbedding_realizedFaceInclusion (n : ℕ) (i : Fin (n + 1)) :
     Topology.IsClosedEmbedding (SSet.toTop.{u}.map (SSet.stdSimplex.face (n := n) {i}ᶜ).ι) := by
   cases n with
@@ -124,82 +137,9 @@ private lemma isClosedEmbedding_realizedFaceInclusion (n : ℕ) (i : Fin (n + 1)
     rw [this, Set.image_empty]
     exact isClosed_empty
   | succ n =>
-    have hEq : SSet.toTop.map (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι =
-        SSet.toTop.map (SSet.stdSimplex.faceSingletonComplIso (n := n) i).inv ≫
-          SSet.toTop.map (SSet.stdSimplex.δ (n := n) i) := by
-      have h := SSet.stdSimplex.faceSingletonComplIso_hom_ι (n := n) (i := i)
-      calc SSet.toTop.map (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι
-          = SSet.toTop.map ((SSet.stdSimplex.faceSingletonComplIso (n := n) i).inv ≫
-              (SSet.stdSimplex.faceSingletonComplIso (n := n) i).hom ≫
-                (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι) := by
-                simp only [Iso.inv_hom_id_assoc]
-        _ = SSet.toTop.map ((SSet.stdSimplex.faceSingletonComplIso (n := n) i).inv ≫
-              SSet.stdSimplex.δ (n := n) i) := by rw [h]
-        _ = SSet.toTop.map (SSet.stdSimplex.faceSingletonComplIso (n := n) i).inv ≫
-              SSet.toTop.map (SSet.stdSimplex.δ (n := n) i) := by
-                rw [Functor.map_comp]
-    let hHomeo_n : SSet.toTop.obj Δ[n] ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 1)) :=
-      SimplexCategory.toTopHomeo (SimplexCategory.mk n)
-    let hHomeo_succ : SSet.toTop.obj Δ[n + 1] ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 2)) :=
-      SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))
-    have hδ_eq : ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n) i)) =
-        ⇑hHomeo_succ.symm ∘ (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘ ⇑hHomeo_n := by
-      funext x
-      have h_nat :
-          hHomeo_succ ((ConcreteCategory.hom (SSet.toTop.map (SSet.stdSimplex.δ (n := n) i))) x) =
-          (Convexity.StdSimplex.map (Fin.succAbove i)) (hHomeo_n x) := by
-        have h_fun : (hHomeo_succ : _ → _) ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n) i)) =
-            (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘ ⇑hHomeo_n := by
-            have h1 :
-                (SSet.stdSimplex.δ.{u} (n := n) i : Δ[n] ⟶ Δ[n + 1]) =
-                SSet.stdSimplex.{u}.map (SimplexCategory.δ (n := n) i) := rfl
-            have h2 :
-                (⇑(SimplexCategory.δ (n := n) i) : Fin (n + 1) → Fin (n + 2)) =
-                Fin.succAbove i := rfl
-            have h_nat' :
-                (SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk (n + 1)) : SSet.toTop.{u}.obj
-                Δ[n + 1] → Convexity.StdSimplex ℝ (Fin (n + 2))) ∘
-                ⇑(SSet.toTop.{u}.map (SSet.stdSimplex.{u}.map (SimplexCategory.δ (n := n) i))) =
-                (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘
-                ⇑(SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk n)) := by
-              simpa [h1, h2] using SimplexCategory.toTopHomeo_naturality (f :=
-                  SimplexCategory.δ (n := n) i)
-            change (hHomeo_succ : _ → _) ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n) i)) =
-                (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘ ⇑hHomeo_n
-            change (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1)) : _ → _) ∘
-                ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n) i)) =
-                (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘
-                ⇑(SimplexCategory.toTopHomeo (SimplexCategory.mk n)) at h_nat'
-            exact h_nat'
-        exact congr_fun h_fun x
-      apply hHomeo_succ.injective
-      simpa only [Function.comp_apply, Homeomorph.apply_symm_apply] using h_nat
-    have hEq_fun : ⇑(SSet.toTop.map (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι) =
-        ⇑hHomeo_succ.symm ∘ (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘ ⇑hHomeo_n ∘
-          ⇑(SSet.toTop.map (SSet.stdSimplex.faceSingletonComplIso (n := n) i).inv) := by
-      funext x
-      apply hHomeo_succ.injective
-      have h1 := ConcreteCategory.congr_hom hEq x
-      simp only [CategoryTheory.comp_apply] at h1 ⊢
-      rw [h1]
-      have h2 := congr_fun hδ_eq (SSet.toTop.map (SSet.stdSimplex.faceSingletonComplIso (n :=
-          n) i).inv x)
-      simp only [Function.comp_apply] at h2 ⊢
-      rw [h2]
-    rw [hEq_fun]
-    have hCoord : Topology.IsClosedEmbedding
-        (Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove i)) :=
-      Convexity.StdSimplex.isClosedEmbedding_map_succAbove i
-    have hHomeo_n_emb : Topology.IsClosedEmbedding (⇑hHomeo_n : _ → _) :=
-      Homeomorph.isClosedEmbedding hHomeo_n
-    have hHomeo_succ_emb : Topology.IsClosedEmbedding (⇑hHomeo_succ.symm : _ → _) :=
-      Homeomorph.isClosedEmbedding hHomeo_succ.symm
-    have hIso_emb :
-        Topology.IsClosedEmbedding (SSet.toTop.map (SSet.stdSimplex.faceSingletonComplIso (n :=
-        n) i).inv) :=
-      (TopCat.homeoOfIso (SSet.toTop.mapIso (SSet.stdSimplex.faceSingletonComplIso (n :=
-          n) i |>.symm))).isClosedEmbedding
-    exact (hHomeo_succ_emb.comp (hCoord.comp hHomeo_n_emb)).comp hIso_emb
+    rw [(Iso.eq_inv_comp _).2 (SSet.stdSimplex.faceSingletonComplIso_hom_ι i), Functor.map_comp]
+    exact (isClosedEmbedding_toTop_map_δ i).comp (TopCat.homeoOfIso
+      (SSet.toTop.mapIso (SSet.stdSimplex.faceSingletonComplIso i).symm)).isClosedEmbedding
 
 private lemma isClosedEmbedding_realizedFacePair (n : ℕ) (i j : Fin (n + 1)) (h : i < j) :
     Topology.IsClosedEmbedding (SSet.toTop.{u}.map (SSet.stdSimplex.face (n := n) {i, j}ᶜ).ι) := by
@@ -252,158 +192,11 @@ private lemma isClosedEmbedding_realizedFacePair (n : ℕ) (i j : Fin (n + 1)) (
       rw [this, Set.image_empty]
       exact isClosed_empty
     | succ n =>
-      have hEq : SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i, j}ᶜ).ι =
-          SSet.toTop.map (SSet.stdSimplex.facePairComplIso (n := n) i j h).inv ≫
-            SSet.toTop.map (SSet.stdSimplex.δ (n := n) (i.castPred (Fin.ne_last_of_lt h))) ≫
-              SSet.toTop.map (SSet.stdSimplex.δ (n := n + 1) j) := by
-        have h' := SSet.stdSimplex.facePairComplIso_hom_ι (n := n) (i := i) (j := j) (h := h)
-        calc SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i, j}ᶜ).ι
-            = SSet.toTop.map ((SSet.stdSimplex.facePairComplIso (n := n) i j h).inv ≫
-                (SSet.stdSimplex.facePairComplIso (n := n) i j h).hom ≫
-                  (SSet.stdSimplex.face (n := n + 2) {i, j}ᶜ).ι) := by
-                simp only [Iso.inv_hom_id_assoc]
-          _ = SSet.toTop.map ((SSet.stdSimplex.facePairComplIso (n := n) i j h).inv ≫
-                (SSet.stdSimplex.δ (n := n) (i.castPred (Fin.ne_last_of_lt h)) ≫
-                    SSet.stdSimplex.δ (n := n + 1) j)) := by rw [h']
-          _ = SSet.toTop.map (SSet.stdSimplex.facePairComplIso (n := n) i j h).inv ≫
-                SSet.toTop.map (SSet.stdSimplex.δ (n := n) (i.castPred (Fin.ne_last_of_lt h))) ≫
-                  SSet.toTop.map (SSet.stdSimplex.δ (n := n + 1) j) := by
-                simp only [Functor.map_comp]
-      let hHomeo_n : SSet.toTop.obj Δ[n] ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 1)) :=
-        SimplexCategory.toTopHomeo (SimplexCategory.mk n)
-      let hHomeo_mid : SSet.toTop.obj Δ[n + 1] ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 2)) :=
-        SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))
-      let hHomeo_succ : SSet.toTop.obj Δ[n + 2] ≃ₜ Convexity.StdSimplex ℝ (Fin (n + 3)) :=
-        SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2))
-      have hδ1_eq :
-          ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n) (i.castPred (Fin.ne_last_of_lt h)))) =
-          ⇑hHomeo_mid.symm ∘
-              (Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h))) : _ →
-              _) ∘ ⇑hHomeo_n := by
-        funext x
-        have h_nat :
-            hHomeo_mid ((ConcreteCategory.hom (SSet.toTop.map (SSet.stdSimplex.δ (n :=
-            n) (i.castPred (Fin.ne_last_of_lt h))))) x) =
-            (Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h)))) (hHomeo_n
-                x) := by
-          have h_fun :
-              (hHomeo_mid : _ → _) ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n :=
-              n) (i.castPred (Fin.ne_last_of_lt h)))) =
-              (Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h))) : _ →
-                  _) ∘ ⇑hHomeo_n := by
-            have h1 :
-                (SSet.stdSimplex.δ.{u} (n :=
-                n) (i.castPred (Fin.ne_last_of_lt h)) : Δ[n] ⟶ Δ[n + 1]) =
-                SSet.stdSimplex.{u}.map (SimplexCategory.δ (n :=
-                n) (i.castPred (Fin.ne_last_of_lt h))) := rfl
-            have h2 :
-                (⇑(SimplexCategory.δ (n :=
-                n) (i.castPred (Fin.ne_last_of_lt h))) : Fin (n + 1) → Fin (n + 2)) =
-                Fin.succAbove (i.castPred (Fin.ne_last_of_lt h)) := rfl
-            have h_nat' :
-                (SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk (n + 1)) : SSet.toTop.{u}.obj
-                Δ[n + 1] → Convexity.StdSimplex ℝ (Fin (n + 2))) ∘
-                ⇑(SSet.toTop.{u}.map (SSet.stdSimplex.{u}.map (SimplexCategory.δ (n :=
-                n) (i.castPred (Fin.ne_last_of_lt h))))) =
-                (Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h))) : _ →
-                _) ∘ ⇑(SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk n)) := by
-              simpa [h1, h2] using SimplexCategory.toTopHomeo_naturality (f :=
-                  SimplexCategory.δ (n := n) (i.castPred (Fin.ne_last_of_lt h)))
-            change (hHomeo_mid : _ → _) ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n :=
-                n) (i.castPred (Fin.ne_last_of_lt h)))) =
-                (Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h))) : _ →
-                _) ∘ ⇑hHomeo_n
-            change (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1)) : _ → _) ∘
-                ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n :=
-                n) (i.castPred (Fin.ne_last_of_lt h)))) =
-                (Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h))) : _ →
-                _) ∘ ⇑(SimplexCategory.toTopHomeo (SimplexCategory.mk n)) at h_nat'
-            exact h_nat'
-          exact congr_fun h_fun x
-        apply hHomeo_mid.injective
-        simpa only [Function.comp_apply, Homeomorph.apply_symm_apply] using h_nat
-      have hδ2_eq : ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n + 1) j)) =
-          ⇑hHomeo_succ.symm ∘ (Convexity.StdSimplex.map (Fin.succAbove j) : _ → _) ∘
-              ⇑hHomeo_mid := by
-        funext x
-        have h_nat :
-            hHomeo_succ ((ConcreteCategory.hom (SSet.toTop.map (SSet.stdSimplex.δ (n :=
-            n + 1) j))) x) =
-            (Convexity.StdSimplex.map (Fin.succAbove j)) (hHomeo_mid x) := by
-          have h_fun :
-              (hHomeo_succ : _ → _) ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n + 1) j)) =
-              (Convexity.StdSimplex.map (Fin.succAbove j) : _ → _) ∘ ⇑hHomeo_mid := by
-            have h1 :
-                (SSet.stdSimplex.δ.{u} (n := n + 1) j : Δ[n + 1] ⟶ Δ[n + 2]) =
-                SSet.stdSimplex.{u}.map (SimplexCategory.δ (n := n + 1) j) := rfl
-            have h2 :
-                (⇑(SimplexCategory.δ (n := n + 1) j) : Fin (n + 2) → Fin (n + 3)) =
-                Fin.succAbove j := rfl
-            have h_nat' :
-                (SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk (n + 2)) : SSet.toTop.{u}.obj
-                Δ[n + 2] → Convexity.StdSimplex ℝ (Fin (n + 3))) ∘
-                ⇑(SSet.toTop.{u}.map (SSet.stdSimplex.{u}.map (SimplexCategory.δ (n :=
-                n + 1) j))) = (Convexity.StdSimplex.map (Fin.succAbove j) : _ → _) ∘
-                ⇑(SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk (n + 1))) := by
-              simpa [h1, h2] using SimplexCategory.toTopHomeo_naturality (f :=
-                  SimplexCategory.δ (n := n + 1) j)
-            change (hHomeo_succ : _ → _) ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n :=
-                n + 1) j)) = (Convexity.StdSimplex.map (Fin.succAbove j) : _ → _) ∘ ⇑hHomeo_mid
-            change (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2)) : _ → _) ∘
-                ⇑(SSet.toTop.map (SSet.stdSimplex.δ (n := n + 1) j)) =
-                (Convexity.StdSimplex.map (Fin.succAbove j) : _ → _) ∘
-                ⇑(SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))) at h_nat'
-            exact h_nat'
-          exact congr_fun h_fun x
-        apply hHomeo_succ.injective
-        simpa only [Function.comp_apply, Homeomorph.apply_symm_apply] using h_nat
-      have hEq_fun : ⇑(SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i, j}ᶜ).ι) =
-          ⇑hHomeo_succ.symm ∘ (Convexity.StdSimplex.map (Fin.succAbove j) ∘
-              Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h)))) ∘
-            ⇑hHomeo_n ∘ ⇑(SSet.toTop.map (SSet.stdSimplex.facePairComplIso (n :=
-                n) i j h).inv) := by
-        funext x
-        apply hHomeo_succ.injective
-        have h1 := ConcreteCategory.congr_hom hEq x
-        simp only [CategoryTheory.comp_apply, Function.comp_apply] at h1 ⊢
-        rw [h1]
-        have h2 := congr_fun hδ1_eq (SSet.toTop.map (SSet.stdSimplex.facePairComplIso (n :=
-            n) i j h).inv x)
-        have h3 := congr_fun hδ2_eq (SSet.toTop.map (SSet.stdSimplex.δ (n :=
-            n) (i.castPred (Fin.ne_last_of_lt h))) (SSet.toTop.map (SSet.stdSimplex.facePairComplIso
-            (n := n) i j h).inv x))
-        simp only [Function.comp_apply, Homeomorph.apply_symm_apply] at h2 h3 ⊢
-        rw [h3]
-        simp only [h2, Homeomorph.apply_symm_apply]
-      rw [hEq_fun]
-      have hCoord1 : Topology.IsClosedEmbedding
-          (Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h)))) :=
-        Convexity.StdSimplex.isClosedEmbedding_map_succAbove _
-      have hCoord2 : Topology.IsClosedEmbedding
-          (Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove j)) :=
-        Convexity.StdSimplex.isClosedEmbedding_map_succAbove j
-      have hIso_emb :
-          Topology.IsClosedEmbedding (SSet.toTop.map (SSet.stdSimplex.facePairComplIso (n :=
-          n) i j h).inv) :=
-        (TopCat.homeoOfIso (SSet.toTop.mapIso (SSet.stdSimplex.facePairComplIso (n :=
-            n) i j h |>.symm))).isClosedEmbedding
-      have hHomeo_n_emb : Topology.IsClosedEmbedding (hHomeo_n : _ → _) :=
-        Homeomorph.isClosedEmbedding hHomeo_n
-      have hHomeo_succ_emb : Topology.IsClosedEmbedding (hHomeo_succ.symm : _ → _) :=
-        Homeomorph.isClosedEmbedding hHomeo_succ.symm
-      -- The pair face inclusion is `hHomeo_succ.symm ∘ (StdSimplex.map (succAbove j) ∘
-      -- StdSimplex.map (succAbove i.castPred)) ∘ hHomeo_n ∘ isoInv`
-      -- after cancelling the middle `hHomeo_mid` terms; this is a composite of closed embeddings.
-      have hPairCoord : Topology.IsClosedEmbedding
-          (Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove j) ∘ Convexity.StdSimplex.map (R :=
-              ℝ) (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h)))) :=
-        hCoord2.comp hCoord1
-      have hTotal : Topology.IsClosedEmbedding
-          ((hHomeo_succ.symm : _ → _) ∘ (Convexity.StdSimplex.map (Fin.succAbove j) ∘
-              Convexity.StdSimplex.map (Fin.succAbove (i.castPred (Fin.ne_last_of_lt h))) ) ∘
-              (hHomeo_n : _ → _)) :=
-        hHomeo_succ_emb.comp (hPairCoord.comp hHomeo_n_emb)
-      exact hTotal.comp hIso_emb
+      rw [(Iso.eq_inv_comp _).2 (SSet.stdSimplex.facePairComplIso_hom_ι i j h), Functor.map_comp,
+        Functor.map_comp]
+      exact ((isClosedEmbedding_toTop_map_δ j).comp (isClosedEmbedding_toTop_map_δ _)).comp
+        (TopCat.homeoOfIso
+          (SSet.toTop.mapIso (SSet.stdSimplex.facePairComplIso i j h).symm)).isClosedEmbedding
 
 /-- A point of the realized face `{i}ᶜ` of `Δ[n + 1]` has `i`-th barycentric coordinate zero. -/
 lemma singleton_face_coord_zero {n : ℕ} (i : Fin (n + 2))
@@ -413,44 +206,9 @@ lemma singleton_face_coord_zero {n : ℕ} (i : Fin (n + 2))
         (SSet.toTop.map (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι p)) :
     w.weights i = 0 := by
   have h_range : w ∈ Set.range (Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove i)) := by
-    let e := SSet.stdSimplex.faceSingletonComplIso (n := n) i
-    have hEq :
-        (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι = e.inv ≫ SSet.stdSimplex.δ (n :=
-        n) i := by
-      calc (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι
-          = e.inv ≫ e.hom ≫ (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι := by simp
-        _ = e.inv ≫ SSet.stdSimplex.δ (n :=
-            n) i := by rw [SSet.stdSimplex.faceSingletonComplIso_hom_ι]
-    have hEqTop : SSet.toTop.map (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι =
-        SSet.toTop.map e.inv ≫ SSet.toTop.map (SSet.stdSimplex.δ (n := n) i) := by
-      rw [hEq, Functor.map_comp]
-    have hEqFun : SSet.toTop.map (SSet.stdSimplex.face (n := n + 1) {i}ᶜ).ι p =
-        SSet.toTop.map (SSet.stdSimplex.δ (n := n) i) (SSet.toTop.map e.inv p) := by
-      have h1 := ConcreteCategory.congr_hom hEqTop p
-      simpa [CategoryTheory.comp_apply] using h1
-    have h_nat :
-        (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1)) : SSet.toTop.{u}.obj Δ[n + 1] →
-        Convexity.StdSimplex ℝ (Fin (n + 2))) (SSet.toTop.map (SSet.stdSimplex.δ (n :=
-        n) i) (SSet.toTop.map e.inv p)) = (Convexity.StdSimplex.map (Fin.succAbove i) : _ →
-        _) (SimplexCategory.toTopHomeo (SimplexCategory.mk n) (SSet.toTop.map e.inv p)) := by
-      have h1 :
-          (SSet.stdSimplex.δ.{u} (n := n) i : Δ[n] ⟶ Δ[n + 1]) =
-          SSet.stdSimplex.{u}.map (SimplexCategory.δ (n := n) i) := rfl
-      have h2 :
-          (⇑(SimplexCategory.δ (n := n) i) : Fin (n + 1) → Fin (n + 2)) = Fin.succAbove i :=
-          rfl
-      have h_nat' :
-          (SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk (n + 1)) : _ → _) ∘
-          ⇑(SSet.toTop.{u}.map (SSet.stdSimplex.{u}.map (SimplexCategory.δ (n := n) i))) =
-          (Convexity.StdSimplex.map (Fin.succAbove i) : _ → _) ∘
-          ⇑(SimplexCategory.toTopHomeo.{u} (SimplexCategory.mk n)) := by
-        simpa [h1, h2] using SimplexCategory.toTopHomeo_naturality (f := SimplexCategory.δ (n :=
-            n) i)
-      exact congr_fun h_nat' (SSet.toTop.map e.inv p)
-    rw [hw, hEqFun]
-    simp only at ⊢
-    rw [h_nat]
-    exact ⟨_, rfl⟩
+    rw [hw, (Iso.eq_inv_comp _).2 (SSet.stdSimplex.faceSingletonComplIso_hom_ι i),
+      Functor.map_comp, ConcreteCategory.comp_apply]
+    exact ⟨_, (SimplexCategory.toTopHomeo_naturality_apply (SimplexCategory.δ i) _).symm⟩
   rw [Convexity.StdSimplex.mem_range_map_iff] at h_range
   exact h_range i (by simp)
 
@@ -548,163 +306,18 @@ lemma realizedFacePair_lift {n : ℕ} (i₀ j₀ : Fin (n + 1)) (h_lt : i₀ < j
                   h_pair_val⟩
             exact ha hmem
       obtain ⟨y, hy⟩ := h_mem_pair
-      have h_pair_range : SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀}ᶜ).ι p₀ ∈
-          Set.range (SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι) := by
-        let hIsoPair : Δ[n] ≅ (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ : SSet.{u}) :=
-          SSet.stdSimplex.facePairComplIso (n := n) i₀ j₀ h_lt
-        have h_y : w = Convexity.StdSimplex.map (R := ℝ) pairMap y := hy.symm
-        have hTop_eq : SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι
-            (SSet.toTop.map hIsoPair.hom ((SimplexCategory.toTopHomeo (SimplexCategory.mk n)).symm
-                y)) =
-            SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀}ᶜ).ι p₀ := by
-          have hEq : hIsoPair.hom ≫ (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι =
-              SSet.stdSimplex.δ (i₀.castPred (Fin.ne_last_of_lt h_lt)) ≫ SSet.stdSimplex.δ j₀ :=
-            SSet.stdSimplex.facePairComplIso_hom_ι (n := n) i₀ j₀ h_lt
-          have hEqTop :
-              SSet.toTop.map hIsoPair.hom ≫ SSet.toTop.map (SSet.stdSimplex.face (n :=
-              n + 2) {i₀, j₀}ᶜ).ι =
-              SSet.toTop.map (SSet.stdSimplex.δ (i₀.castPred (Fin.ne_last_of_lt h_lt)) ≫
-                  SSet.stdSimplex.δ j₀) := by
-            rw [← hEq, Functor.map_comp]
-          have hEqFun : SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι
-                (SSet.toTop.map hIsoPair.hom ((SimplexCategory.toTopHomeo (SimplexCategory.mk
-                    n)).symm y)) =
-              SSet.toTop.map (SSet.stdSimplex.δ (i₀.castPred (Fin.ne_last_of_lt h_lt)) ≫
-                  SSet.stdSimplex.δ j₀)
-                  ((SimplexCategory.toTopHomeo (SimplexCategory.mk n)).symm y) := by
-            have h1 :=
-                ConcreteCategory.congr_hom hEqTop ((SimplexCategory.toTopHomeo (SimplexCategory.mk
-                n)).symm y)
-            simpa [CategoryTheory.comp_apply] using h1
-          calc SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι
-                (SSet.toTop.map hIsoPair.hom ((SimplexCategory.toTopHomeo (SimplexCategory.mk
-                    n)).symm y))
-              = SSet.toTop.map (SSet.stdSimplex.δ (i₀.castPred (Fin.ne_last_of_lt h_lt)) ≫
-                  SSet.stdSimplex.δ j₀)
-                  ((SimplexCategory.toTopHomeo (SimplexCategory.mk n)).symm y) := hEqFun
-            _ = SSet.toTop.map (SSet.stdSimplex.δ j₀)
-                  (SSet.toTop.map (SSet.stdSimplex.δ (i₀.castPred (Fin.ne_last_of_lt h_lt)))
-                    ((SimplexCategory.toTopHomeo (SimplexCategory.mk n)).symm y)) := by
-                simp only [Functor.map_comp, CategoryTheory.comp_apply]
-            _ = (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2))).symm
-                  (Convexity.StdSimplex.map (Fin.succAbove j₀)
-                    (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt)))
-                        y)) := by
-                have hδ₁ :
-                    (SSet.stdSimplex.δ.{u} (n :=
-                    n) (i₀.castPred (Fin.ne_last_of_lt h_lt)) : Δ[n] ⟶ Δ[n + 1]) =
-                    SSet.stdSimplex.{u}.map (SimplexCategory.δ (n :=
-                        n) (i₀.castPred (Fin.ne_last_of_lt h_lt))) := rfl
-                have hδ₂ : (SSet.stdSimplex.δ.{u} (n := n + 1) j₀ : Δ[n + 1] ⟶ Δ[n + 2]) =
-                    SSet.stdSimplex.{u}.map (SimplexCategory.δ (n := n + 1) j₀) := rfl
-                have hSucc₁ :
-                    (⇑(SimplexCategory.δ (n :=
-                    n) (i₀.castPred (Fin.ne_last_of_lt h_lt))) : Fin (n + 1) → Fin (n + 2)) =
-                    Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt)) := rfl
-                have hSucc₂ : (⇑(SimplexCategory.δ (n := n + 1) j₀) : Fin (n + 2) → Fin (n + 3)) =
-                    Fin.succAbove j₀ := rfl
-                have hNat₁ :
-                    SSet.toTop.map (SSet.stdSimplex.δ.{u} (n :=
-                    n) (i₀.castPred (Fin.ne_last_of_lt h_lt))) ((SimplexCategory.toTopHomeo
-                    (SimplexCategory.mk n)).symm y) =
-                    (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))).symm
-                        (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt
-                        h_lt))) y) := by
-                  have h1 :
-                      (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1)) : SSet.toTop.obj Δ[n
-                      + 1] → Convexity.StdSimplex ℝ (Fin (n + 2))) ∘
-                      ⇑(SSet.toTop.map (SSet.stdSimplex.{u}.map (SimplexCategory.δ (n :=
-                      n) (i₀.castPred (Fin.ne_last_of_lt h_lt))))) =
-                      (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt
-                          h_lt))) : _ → _) ∘
-                          ⇑(SimplexCategory.toTopHomeo (SimplexCategory.mk n)) := by
-                    simpa [hδ₁, hSucc₁] using SimplexCategory.toTopHomeo_naturality (f :=
-                        SimplexCategory.δ (n := n) (i₀.castPred (Fin.ne_last_of_lt h_lt)))
-                  have h2 :=
-                      congr_fun h1 ((SimplexCategory.toTopHomeo (SimplexCategory.mk n)).symm y)
-                  have h := SimplexCategory.toTopHomeo_symm_naturality_apply (f :=
-                      SimplexCategory.δ (n := n) (i₀.castPred (Fin.ne_last_of_lt h_lt))) (x := y)
-                  change SSet.toTop.map (SSet.stdSimplex.δ (n :=
-                      n) (i₀.castPred (Fin.ne_last_of_lt h_lt))) ((SimplexCategory.toTopHomeo
-                      (SimplexCategory.mk n)).symm y) =
-                      (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))).symm
-                      (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt
-                      h_lt))) y)
-                  simpa [hδ₁, hSucc₁] using h.symm
-                have hNat₂ :
-                    SSet.toTop.map (SSet.stdSimplex.δ.{u} (n :=
-                    n + 1) j₀) ((SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))).symm
-                    (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt)))
-                    y)) =
-                    (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2))).symm
-                        (Convexity.StdSimplex.map (Fin.succAbove j₀) (Convexity.StdSimplex.map
-                        (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt))) y)) := by
-                  have h1 :
-                      (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2)) : SSet.toTop.obj Δ[n
-                      + 2] → Convexity.StdSimplex ℝ (Fin (n + 3))) ∘
-                      ⇑(SSet.toTop.map (SSet.stdSimplex.{u}.map (SimplexCategory.δ (n :=
-                      n + 1) j₀))) =
-                      (Convexity.StdSimplex.map (Fin.succAbove j₀) : _ → _) ∘
-                          ⇑(SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))) := by
-                    simpa [hδ₂, hSucc₂] using SimplexCategory.toTopHomeo_naturality (f :=
-                        SimplexCategory.δ (n := n + 1) j₀)
-                  have h2 :=
-                      congr_fun h1 ((SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))).symm
-                      (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt
-                      h_lt))) y))
-                  have h := SimplexCategory.toTopHomeo_symm_naturality_apply (f :=
-                      SimplexCategory.δ (n := n + 1) j₀) (x :=
-                      Convexity.StdSimplex.map
-                          (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt)))
-                      y)
-                  change SSet.toTop.map (SSet.stdSimplex.δ (n :=
-                      n + 1) j₀) ((SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 1))).symm
-                      (Convexity.StdSimplex.map (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt
-                      h_lt))) y)) =
-                      (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2))).symm
-                      (Convexity.StdSimplex.map (Fin.succAbove j₀) (Convexity.StdSimplex.map
-                      (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt))) y))
-                  simpa [hδ₂, hSucc₂] using h.symm
-                rw [hNat₁, hNat₂]
-            _ = (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2))).symm
-                  (Convexity.StdSimplex.map pairMap y) := by
-                have h_pair_eq : pairMap =
-                    (Fin.succAbove j₀) ∘
-                        (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt))) := by
-                  funext k
-                  simp only [pairMap, SSet.stdSimplex.finOrderIsoPairCompl_apply_val,
-                      Function.comp_apply]
-                have h_map_pair : Convexity.StdSimplex.map (R := ℝ) pairMap y =
-                    Convexity.StdSimplex.map (R := ℝ)
-                      ((Fin.succAbove j₀) ∘
-                          (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt)))) y := by
-                  rw [h_pair_eq]
-                have h_map_comp : Convexity.StdSimplex.map (R := ℝ)
-                      ((Fin.succAbove j₀) ∘
-                          (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt)))) y =
-                    Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove j₀)
-                      (Convexity.StdSimplex.map (R :=
-                          ℝ) (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt))) y) :=
-                  Convexity.StdSimplex.map_comp y _ _
-                have h_eq : Convexity.StdSimplex.map (R := ℝ) (Fin.succAbove j₀)
-                      (Convexity.StdSimplex.map (R :=
-                          ℝ) (Fin.succAbove (i₀.castPred (Fin.ne_last_of_lt h_lt))) y) =
-                    Convexity.StdSimplex.map (R := ℝ) pairMap y := by
-                  rw [← h_map_comp, ← h_map_pair]
-                rw [h_eq]
-            _ = (SimplexCategory.toTopHomeo (SimplexCategory.mk (n + 2))).symm w := by rw [h_y]
-            _ = SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀}ᶜ).ι p₀ := by
-                simp only [w, hHomeo, Homeomorph.symm_apply_apply]
-        exact Set.mem_range.mpr ⟨SSet.toTop.map hIsoPair.hom ((SimplexCategory.toTopHomeo
-            (SimplexCategory.mk n)).symm y), hTop_eq⟩
-      obtain ⟨r, hr⟩ := h_pair_range
-      have hr₁ :
-          SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι r =
-          SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀}ᶜ).ι p₀ := hr
-      have hr₂ :
-          SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι r =
-          SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {j₀}ᶜ).ι q₀ := hr.trans h_eq
-      exact ⟨r, hr₁, hr₂⟩
+      have hr : SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀, j₀}ᶜ).ι
+          (SSet.toTop.map (SSet.stdSimplex.facePairComplIso i₀ j₀ h_lt).hom
+            ((SimplexCategory.toTopHomeo ⦋n⦌).symm y)) =
+          SSet.toTop.map (SSet.stdSimplex.face (n := n + 2) {i₀}ᶜ).ι p₀ := by
+        apply hHomeo.injective
+        rw [← ConcreteCategory.comp_apply, ← Functor.map_comp,
+          SSet.stdSimplex.facePairComplIso_hom_ι]
+        refine (SimplexCategory.toTopHomeo_naturality_apply (SimplexCategory.δ
+          (i₀.castPred (Fin.ne_last_of_lt h_lt)) ≫ SimplexCategory.δ j₀) _).trans ?_
+        rw [Homeomorph.apply_symm_apply]
+        exact hy
+      exact ⟨_, hr, hr.trans h_eq⟩
 
 /-- Every point of the realized boundary of `Δ[n]` is the image of a point of the realized face
 `{i}ᶜ` for some vertex `i`. -/

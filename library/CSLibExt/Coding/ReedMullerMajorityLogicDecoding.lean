@@ -64,6 +64,13 @@ private lemma face_eval {m : ℕ} (b : Bits m) (S U : Cube m) (hU : Disjoint S U
 
 private abbrev parity {m : ℕ} (f : Bits m) (S U : Cube m) := ∑ V ∈ S.powerset, f (V ∪ U)
 
+/-- If `V ⊆ S` (`hV`) and `U` is disjoint from `S` (`hU`), removing the free coordinates
+`S` from the face point `V ∪ U` recovers its fixed part `U`. -/
+private lemma face_sdiff {m : ℕ} {S U V : Cube m} (hV : V ∈ S.powerset) (hU : Disjoint S U) :
+    (V ∪ U) \ S = U := by
+  rw [union_sdiff_distrib, sdiff_eq_empty_iff_subset.mpr (mem_powerset.mp hV), empty_union,
+    sdiff_eq_self_of_disjoint hU.symm]
+
 private lemma count_bad_faces {m : ℕ} (f g : Bits m) (S : Cube m) (z : ZMod 2)
     (hg : ∀ U ∈ Sᶜ.powerset, parity g S U = z) :
     (Sᶜ.powerset.filter fun U ↦ parity f S U ≠ z).card ≤ hammingDist f g := by
@@ -74,12 +81,8 @@ private lemma count_bad_faces {m : ℕ} (f g : Bits m) (S : Cube m) (z : ZMod 2)
     by_contra! he
     exact hbad ((sum_congr rfl he).trans (hg U hU))
   obtain ⟨V, hV, hv⟩ := hex
-  refine ⟨V ∪ U, mem_filter.mpr ⟨mem_univ _, hv⟩, ?_⟩
-  have hvs := mem_powerset.mp hV
-  have hus := mem_powerset.mp hU
-  ext i
-  simp
-  grind [Finset.mem_compl]
+  exact ⟨V ∪ U, mem_filter.mpr ⟨mem_univ _, hv⟩,
+    face_sdiff hV (subset_compl_iff_disjoint_left.mp (mem_powerset.mp hU))⟩
 
 private abbrev vote {m : ℕ} (f : Bits m) (S : Cube m) : ZMod 2 :=
   if Sᶜ.powerset.card < 2 * (Sᶜ.powerset.filter fun U ↦ parity f S U = 1).card then 1 else 0
@@ -121,8 +124,7 @@ private lemma recover_layer {m r k : ℕ} (hk : k ≤ r) (w b : Bits m)
       simp [hammingDist, ev, c, sum_sub_distrib]
     apply vote_eq (g := ev c)
     · intro U hU
-      have hU' := mem_powerset.mp hU
-      have hdis := disjoint_left.mpr (fun i hi hj ↦ (mem_compl.mp (hU' hj)) hi)
+      have hdis := subset_compl_iff_disjoint_left.mp (mem_powerset.mp hU)
       rw [parity, face_eval c S U hdis (he ▸ hc)]
       simp [c, a, high, he]
     · rw [hd, card_powerset, card_compl, Fintype.card_fin, he]
@@ -259,38 +261,32 @@ private lemma face_bucket {m : ℕ} (S U : Finset (Fin m)) (hU : Disjoint S U)
       ∑ V ∈ S.powerset, f (V ∪ U) := by
   rw [← sum_filter]
   symm
-  apply sum_bij (fun V _ ↦ V ∪ U)
-  · intro V hV
-    have hs := mem_powerset.mp hV
-    apply mem_filter.mpr ⟨mem_univ _, ?_⟩
-    ext i
-    simp only [mem_sdiff, mem_union]
-    grind [Finset.disjoint_left]
-  · intro V hV W hW e
-    have hs := mem_powerset.mp hV
-    have ht := mem_powerset.mp hW
-    ext i
-    have := Finset.ext_iff.mp e i
-    simp only [mem_union] at this
-    grind [Finset.disjoint_left]
+  refine sum_bij (fun V _ ↦ V ∪ U) (fun V hV ↦ mem_filter.mpr ⟨mem_univ _, face_sdiff hV hU⟩)
+    ?_ ?_ (fun _ _ ↦ rfl)
+  · intro V hV W hW
+    exact (union_left_inj (disjoint_of_subset_right (mem_powerset.mp hV) hU.symm)
+      (disjoint_of_subset_right (mem_powerset.mp hW) hU.symm)).mp
   · intro X hX
     obtain ⟨_, rfl⟩ := mem_filter.mp hX
-    refine ⟨X ∩ S, mem_powerset.mpr inter_subset_right, ?_⟩
-    ext i
-    simp only [mem_union, mem_inter, mem_sdiff]
-    tauto
-  · simp
+    exact ⟨X ∩ S, mem_powerset.mpr inter_subset_right, by rw [union_comm, sdiff_union_inter]⟩
+
+/-- For `i, j < 2 ^ m` (`hi`, `hj`), equality of masks is equivalent to equality of indices. -/
+private lemma eq_mask_iff {m i j : ℕ} (hi : i < 2 ^ m)
+    (hj : j < 2 ^ m) : maskOf m j = maskOf m i ↔ j = i := by
+  change maskEquiv m ⟨j, hj⟩ = maskEquiv m ⟨i, hi⟩ ↔ j = i
+  exact (maskEquiv m).injective.eq_iff.trans Fin.val_inj.symm
+
+/-- For `m`-bit indices `s`, `u` and `j`, projection of `j` away from `s` yields `u` exactly
+when removing the mask of `s` from that of `j` yields the mask of `u`. -/
+private lemma proj_eq_mask_iff {m : ℕ} (s u j : Fin (2 ^ m)) :
+    proj s j = u ↔ maskOf m j \ maskOf m s = maskOf m u := by
+  rw [← mask_proj s.isLt j.isLt, eq_mask_iff u.isLt ((proj_le s j).trans_lt j.isLt)]
 
 private lemma bucket_by_index {m : ℕ} (s u : Fin (2 ^ m))
     (hu : Disjoint (maskOf m s) (maskOf m u)) (f : Finset (Fin m) → ZMod 2) :
     (∑ j : Fin (2 ^ m), if proj s j = u then f (maskOf m j) else 0) =
       ∑ V ∈ (maskOf m s).powerset, f (V ∪ maskOf m u) := by
-  have hp (j : Fin (2 ^ m)) : proj s j = u ↔ maskOf m j \ maskOf m s = maskOf m u := by
-    rw [← mask_proj s.isLt j.isLt]
-    let q : Fin (2 ^ m) := ⟨proj s j, (proj_le s j).trans_lt j.isLt⟩
-    change q.val = u.val ↔ (maskEquiv m) q = (maskEquiv m) u
-    exact Fin.val_inj.trans (maskEquiv m).injective.eq_iff.symm
-  simp_rw [hp]
+  simp_rw [proj_eq_mask_iff s u]
   rw [← face_bucket _ _ hu]
   exact (maskEquiv m).sum_comp (fun X ↦ if X \ maskOf m s = maskOf m u then f X else 0)
 
@@ -319,23 +315,10 @@ private lemma scannedVote_spec {m : ℕ} (s : Fin (2 ^ m)) (f : Finset (Fin m) �
   let e := maskEquiv m
   let clean := univ.filter fun u : Fin (2 ^ m) ↦ u.val ≤ proj s u
   have spec (u : Fin (2 ^ m)) : u ∈ clean ↔ maskOf m u ⊆ (maskOf m s)ᶜ := by
-    change (_ ∈ univ.filter _) ↔ _
-    simp only [mem_filter, mem_univ, true_and]
-    let p : Fin (2 ^ m) := ⟨proj s u, (proj_le s u).trans_lt u.isLt⟩
-    have he : proj s u = u ↔ maskOf m u \ maskOf m s = maskOf m u := by
-      rw [← mask_proj s.isLt u.isLt]
-      change p.val = u.val ↔ e p = e u
-      exact Fin.val_inj.trans e.injective.eq_iff.symm
     have hl := proj_le s u
-    rw [show u.val ≤ proj s u ↔ proj s u = u by omega, he]
-    constructor
-    · intro hh i hi
-      have h := mem_sdiff.mp (hh.symm ▸ hi)
-      exact mem_compl.mpr h.2
-    · intro hh
-      ext i
-      simp only [mem_sdiff]
-      exact ⟨And.left, fun hi ↦ ⟨hi, mem_compl.mp (hh hi)⟩⟩
+    simp only [clean, mem_filter, mem_univ, true_and]
+    rw [show u.val ≤ proj s u ↔ proj s u = u by omega, proj_eq_mask_iff s u u,
+      Finset.sdiff_eq_self_iff_disjoint, subset_compl_iff_disjoint_right]
   have hm : clean.map e.toEmbedding = (maskOf m s)ᶜ.powerset := by
     ext U
     obtain ⟨u, rfl⟩ := e.surjective U
@@ -352,9 +335,7 @@ private lemma scannedVote_spec {m : ℕ} (s : Fin (2 ^ m)) (f : Finset (Fin m) �
     rw [spec]
     apply and_congr_right
     intro hu
-    have hdis : Disjoint (maskOf m s) (maskOf m u) :=
-      disjoint_left.mpr fun i hi hj ↦ (mem_compl.mp (hu hj)) hi
-    rw [bucket_by_index s u hdis f]
+    rw [bucket_by_index s u (subset_compl_iff_disjoint_left.mp hu) f]
     rfl
   change (if clean.card < 2 * ones.card then _ else _) = _
   rw [← ho, ← hm]
@@ -651,20 +632,39 @@ private lemma Within.seq {c d s a b P Q} (hc : Within c s a P) (hd : ∀ u, P u 
   obtain ⟨t, k', h', hk', ht⟩ := hd u hu
   exact ⟨t, k + k', h.seq h', by omega, ht⟩
 
+/-- From `I i s` (`hs`) with `i ≤ n` (`hi`), the loop reaches `I n` within `F n - F i`
+plus the last test, provided `price` covers each iteration, `step` proves the test is nonzero
+and the body advances `I` within `cost`, and `finish` makes the test zero at `n`. -/
+private lemma Within.loopCost {v body n} (I : ℕ → Registers → Prop) (F cost : ℕ → ℕ)
+    (price : ∀ i < n, F i + (v.code.length + 1 + cost i + 1) ≤ F (i + 1))
+    (step : ∀ i < n, ∀ s, I i s → v.eval s ≠ 0 ∧ Within body s (cost i) (I (i + 1)))
+    (finish : ∀ s, I n s → v.eval s = 0) {i s} (hi : i ≤ n) (hs : I i s) :
+    Within (.whileNZ v body) s ((F n - F i) + (v.code.length + 1)) (I n) := by
+  have mono {x y : ℕ} (hxy : x ≤ y) (hy : y ≤ n) : F x ≤ F y := by
+    induction y, hxy using Nat.le_induction with
+    | base => exact le_rfl
+    | succ k hk ih =>
+      have hp := price k (by omega)
+      exact le_trans (ih (by omega)) (by omega)
+  by_cases h : i = n
+  · subst i
+    exact ⟨s, _, Runs.stop (finish s hs), by simp, hs⟩
+  · obtain ⟨hz, u, k, hk, hc, hI⟩ := step i (by omega) s hs
+    obtain ⟨t, j, hj, hj', ht⟩ :=
+        Within.loopCost I F cost price step finish (i := i + 1) (by omega) hI
+    have := price i (by omega)
+    have := mono (x := i + 1) (y := n) (by omega) le_rfl
+    exact ⟨t, _, Runs.again hz hk hj, by omega, ht⟩
+termination_by n - i
+
 private lemma Within.loop {v body n C} (I : ℕ → Registers → Prop)
     (step : ∀ i < n, ∀ s, I i s → v.eval s ≠ 0 ∧ Within body s C (I (i + 1)))
     (finish : ∀ s, I n s → v.eval s = 0) {i s} (hi : i ≤ n) (hs : I i s) :
     Within (.whileNZ v body) s ((n - i) * (v.code.length + 1 + C + 1) + (v.code.length + 1))
         (I n) := by
-  by_cases h : i = n
-  · subst i
-    exact ⟨s, _, Runs.stop (finish s hs), by simp, hs⟩
-  · obtain ⟨hpos, u, k, hu, hk, hI⟩ := step i (by omega) s hs
-    obtain ⟨t, j, ht, hj, hfinal⟩ := Within.loop I step finish (i := i + 1) (by omega) hI
-    refine ⟨t, _, Runs.again hpos hu ht, ?_, hfinal⟩
-    rw [show n - i = (n - (i + 1)) + 1 by omega, Nat.add_mul, Nat.one_mul]
-    omega
-termination_by n - i
+  rw [Nat.sub_mul]
+  exact Within.loopCost I (fun j ↦ j * (v.code.length + 1 + C + 1)) (fun _ ↦ C)
+    (fun j _ ↦ (Nat.succ_mul j _).ge) step finish hi hs
 
 private lemma Within.weaken {c s a b P Q} (h : Within c s a P) (hab : a ≤ b)
     (hp : ∀ t, P t → Q t) : Within c s b Q := by
@@ -948,28 +948,6 @@ private lemma place_spec {n r : ℕ} {w : ℕ → ℕ} {s : Registers} (h : Prep
     · intro z hz'
       simpa (disch := omega) [dst] using hz z hz'
 
-private lemma Within.loopCost {v body n} (I : ℕ → Registers → Prop) (F cost : ℕ → ℕ)
-    (price : ∀ i < n, F i + (v.code.length + 1 + cost i + 1) ≤ F (i + 1))
-    (step : ∀ i < n, ∀ s, I i s → v.eval s ≠ 0 ∧ Within body s (cost i) (I (i + 1)))
-    (finish : ∀ s, I n s → v.eval s = 0) {i s} (hi : i ≤ n) (hs : I i s) :
-    Within (.whileNZ v body) s ((F n - F i) + (v.code.length + 1)) (I n) := by
-  have mono {x y : ℕ} (hxy : x ≤ y) (hy : y ≤ n) : F x ≤ F y := by
-    induction y, hxy using Nat.le_induction with
-    | base => exact le_rfl
-    | succ k hk ih =>
-      have hp := price k (by omega)
-      exact le_trans (ih (by omega)) (by omega)
-  by_cases h : i = n
-  · subst i
-    exact ⟨s, _, Runs.stop (finish s hs), by simp, hs⟩
-  · obtain ⟨hz, u, k, hk, hc, hI⟩ := step i (by omega) s hs
-    obtain ⟨t, j, hj, hj', ht⟩ :=
-        Within.loopCost I F cost price step finish (i := i + 1) (by omega) hI
-    have := price i (by omega)
-    have := mono (x := i + 1) (y := n) (by omega) le_rfl
-    exact ⟨t, _, Runs.again hz hk hj, by omega, ht⟩
-termination_by n - i
-
 -- Symbolic execution for straight-line register updates.
 private lemma putCanon {s : Registers} {d v} {p x : ℕ} (hp : dst s d = p) (hx : v.eval s = x) :
     Runs (.put d v) s (Function.update s p x) (v.code.length + 1) := by
@@ -1110,6 +1088,23 @@ private structure Tables (n : ℕ) (s : Registers) : Prop extends Layout n s whe
   half : ∀ j < n, s (64 + 4 * n + j) = j / 2
   pop : ∀ j < n, s (64 + 5 * n + j) = (supp j).card
 
+/-- The layout and tables in `s` (`T`) also hold in `t` if the two agree on registers below
+10 and on the half-index and popcount banks (`keep`). -/
+private lemma Tables.congr {n} {s t : Registers} (T : Tables n s)
+    (keep : ∀ z, z < 10 ∨ 64 + 4 * n ≤ z ∧ z < 64 + 6 * n → t z = s z) : Tables n t :=
+  ⟨T.toLayout.low (fun z hz ↦ keep z (Or.inl hz)),
+    fun j hj ↦ (keep _ (by omega)).trans (T.half j hj),
+    fun j hj ↦ (keep _ (by omega)).trans (T.pop j hj)⟩
+
+/-- Given tables `T` in `s` and a copy `C` of `n` entries from `src` to `dest` producing `t`,
+if `64 ≤ dest ≤ 64 + n` (`hd`), the tables survive the copy and setting register 10 to `v`. -/
+private lemma Tables.afterCopy {n s t src dest v} (T : Tables n s) (C : Copied s src dest n n t)
+    (hd : 64 ≤ dest ∧ dest ≤ 64 + n) : Tables n (Function.update t 10 v) := by
+  apply T.congr
+  intro z hz
+  rw [Function.update_of_ne (by omega)]
+  exact C.kept z (by unfold savedCopy; omega) (by omega)
+
 private structure StartLayer (m : ℕ) (w a : Bits m) (k : ℕ)
     (s : Registers) : Prop extends Tables (2 ^ m) s where
   degree : s 10 = k
@@ -1147,20 +1142,9 @@ private lemma init_spec {m r} {w : Bits m} {s : Registers} (hm : s 0 = m) (hr : 
     have hv₁ : v 1 = r := (lo 1 (by decide)).trans ((H.frame _ (Or.inl (by decide))).trans pl.order)
     have curr (j : ℕ) (hj : j < n) : u (64 + j) = (w (maskOf m j)).val :=
       (H.frame _ (Or.inr (Or.inl ⟨by omega, by omega⟩))).trans (pl.cur j hj)
-    refine ⟨_, _, Runs.put, le_rfl, ?_⟩
-    constructor
-    · constructor
-      · apply L.low
-        intro z hz
-        simpa (disch := omega) [dst] using lo z (by omega)
-      · intro j hj
-        have hval := H.half j (by omega)
-        have h := C.kept (64 + 4 * n + j) (by unfold savedCopy; omega) (by omega)
-        simpa (disch := omega) [dst] using h.trans hval
-      · intro j hj
-        have hval := H.pop j (Or.inl (by omega))
-        have h := C.kept (64 + 5 * n + j) (by unfold savedCopy; omega) (by omega)
-        simpa (disch := omega) [dst] using h.trans hval
+    have T : Tables n u := ⟨L, fun j hj ↦ H.half j (by omega),
+      fun j hj ↦ H.pop j (Or.inl (by omega))⟩
+    refine ⟨_, _, Runs.put, le_rfl, ⟨T.afterCopy C (by omega), ?_, ?_, ?_, ?_⟩⟩
     · simp [dst, Val.eval, operand, hv₁]
     · intro j hj
       have h := C.kept (64 + 6 * n + j) (by unfold savedCopy; omega) (by omega)
@@ -1593,16 +1577,11 @@ private structure Words (n : ℕ) (f a g : ℕ → ZMod 2) (s : Registers) : Pro
   coeff : ∀ j < n, s (64 + 6 * n + j) = (a j).val
   next : ∀ j < n, s (64 + n + j) = (g j).val
 
-private lemma Tables.main {n} {s t : Registers} (h : Tables n s)
-    (hf : agree (mainKeep n) s t) : Tables n t := by
-  exact ⟨h.toLayout.low (fun z hz ↦ hf z (Or.inl (by omega))),
-    fun j hj ↦ (hf _ (Or.inr ⟨by omega, Or.inr (by omega)⟩)).trans (h.half j hj),
-    fun j hj ↦ (hf _ (Or.inr ⟨by omega, Or.inr (by omega)⟩)).trans (h.pop j hj)⟩
-
 private lemma Words.main {n f a g} {s t : Registers} (h : Words n f a g s)
     (hf : agree (mainKeep n) s t)
     : Words n f a g t := by
-  exact ⟨h.toTables.main hf, fun j hj ↦ (hf _ (Or.inr ⟨by omega, Or.inl (by omega)⟩)).trans
+  have T : Tables n t := h.toTables.congr fun z hz ↦ hf z (by unfold mainKeep; omega)
+  exact ⟨T, fun j hj ↦ (hf _ (Or.inr ⟨by omega, Or.inl (by omega)⟩)).trans
       (h.current j hj),
     fun j hj ↦ (hf _ (Or.inr ⟨by omega, Or.inr (by omega)⟩)).trans (h.coeff j hj),
     fun j hj ↦ (hf _ (Or.inr ⟨by omega, Or.inl (by omega)⟩)).trans (h.next j hj)⟩
@@ -1636,10 +1615,10 @@ private lemma yesVote {n mask} {f a g} {s : Registers} (S : Words n f a g s) (hm
   have low (z : ℕ) (hz : z ≤ 11) := (hv.frame z (Or.inl hz)).trans (hlow z hz)
   have same (z : ℕ) (hz : 64 ≤ z) (h₁ : z < 64 + n ∨ 64 + 2 * n ≤ z) (hz' : z ≠ b + mask) :=
     (hv.frame z (Or.inr ⟨hz, by omega⟩)).trans (hf z ⟨by omega, hz'⟩)
-  refine ⟨low _ (by decide), low _
-      (by decide), ⟨⟨S.toLayout.low (fun z hz ↦ low z (by omega)), ?_, ?_⟩, ?_, ?_, ?_⟩⟩
-  · intro j hj; exact (same _ (by omega) (by omega) (by dsimp [b]; omega)).trans (S.half j hj)
-  · intro j hj; exact (same _ (by omega) (by omega) (by dsimp [b]; omega)).trans (S.pop j hj)
+  refine ⟨low _ (by decide), low _ (by decide), ⟨S.toTables.congr ?_, ?_, ?_, ?_⟩⟩
+  · rintro z (hz | hz)
+    · exact low z (by omega)
+    · exact same z (by omega) (by omega) (by dsimp [b]; omega)
   · intro j hj; exact (same _ (by omega) (by omega) (by dsimp [b]; omega)).trans (S.current j hj)
   · intro j hj
     by_cases he : j = mask
@@ -1752,11 +1731,6 @@ private lemma checkDegree {q : Registers} {c : Cmd} {A P}
     · refine ⟨t, _, Runs.no (by simp [Val.eval, operand]; omega) hj, ?_, ht⟩
       change 2 + 1 + j + 1 ≤ A + 8; omega
 
-private lemma eq_mask_iff {m i j : ℕ} (hi : i < 2 ^ m)
-    (hj : j < 2 ^ m) : maskOf m j = maskOf m i ↔ j = i := by
-  constructor
-  · intro h; simpa only [index_of hi, index_of hj] using congrArg (fun S ↦ (maskIndex S).val) h
-  · rintro rfl; rfl
 private abbrev stagedWords {m : ℕ} (w a : Bits m) (k j : ℕ) (s : Registers) :=
   Words (2 ^ m) (fun x ↦ residual w a (maskOf m x))
     (fun x ↦ partLayer w a k j (maskOf m x)) (fun x ↦ residual w (partLayer w a k j) (maskOf m x)) s
@@ -1804,9 +1778,7 @@ private lemma vote_or_skip {m k i : ℕ} {w a : Bits m} {q : Registers} (S : Sca
 private lemma Words.scratch {n f a g s} (h : Words n f a g s) {z v : ℕ} (hlo : 10 ≤ z)
     (hhi : z < 64) :
     Words n f a g (Function.update s z v) := by
-  refine ⟨⟨h.toLayout.low (fun j hj ↦ Function.update_of_ne (by omega) ..), ?_, ?_⟩, ?_, ?_, ?_⟩
-  · intro j hj; simpa (disch := omega) using h.half j hj
-  · intro j hj; simpa (disch := omega) using h.pop j hj
+  refine ⟨h.toTables.congr (fun j hj ↦ Function.update_of_ne (by omega) ..), ?_, ?_, ?_⟩
   · intro j hj; simpa (disch := omega) using h.current j hj
   · intro j hj; simpa (disch := omega) using h.coeff j hj
   · intro j hj; simpa (disch := omega) using h.next j hj
@@ -1902,15 +1874,7 @@ private lemma run_layer_spec {m k : ℕ} {w a : Bits m} {s : Registers}
     have eqf := part_full w a k
     have hcur (j : ℕ) (hj : j < n) := HC.data j hj
     simp only [h3, h4] at hcur
-    refine ⟨_, _, Runs.put, le_rfl, ⟨⟨?_, ?_, ?_⟩, ?_, ?_, ?_, ?_⟩⟩
-    · apply H.toLayout.low
-      intro z hz; simpa (disch := omega) [dst] using lo z (by omega)
-    · intro j hj
-      have := HC.kept (64 + 4 * n + j) (by unfold savedCopy; omega) (by omega)
-      simpa (disch := omega) [dst, n] using this.trans (H.half j hj)
-    · intro j hj
-      have := HC.kept (64 + 5 * n + j) (by unfold savedCopy; omega) (by omega)
-      simpa (disch := omega) [dst, n] using this.trans (H.pop j hj)
+    refine ⟨_, _, Runs.put, le_rfl, ⟨H.toTables.afterCopy HC (by omega), ?_, ?_, ?_, ?_⟩⟩
     · simp [Val.eval, dst, operand, hd]
     · intro j hj
       have := HC.kept (64 + 6 * n + j) (by unfold savedCopy; omega) (by omega)

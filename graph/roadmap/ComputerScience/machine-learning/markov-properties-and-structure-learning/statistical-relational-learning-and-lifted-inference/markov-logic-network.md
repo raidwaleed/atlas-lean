@@ -1,28 +1,20 @@
 # Markov logic network
 
-A Markov logic network attaches a real weight to each formula of a first-order knowledge base. Together with a finite set of constants it determines a log-linear distribution over truth assignments to ground atoms. A finite positive weight favors true groundings of its formula; a negative weight favors false groundings. Neither makes a world impossible.
+Let $C$ be a finite nonempty set, the *domain*, whose elements also serve as distinct names for themselves, called *constants*. Let $R$ be a finite set of predicates, each with an arity, a nonnegative integer. Formulas are first-order formulas with equality over these predicates and constants, without other function symbols.
 
-**Definition (finite relational case).** Fix a finite nonempty domain $C$ of distinct named constants and a function-free relational vocabulary. A Markov logic network assigns a finite real log-weight $w_i$ to each formula $F_i$. A world specifies which ground atoms over $C$ are true. Each assignment of constants to the free variables of $F_i$ gives one grounding; quantifiers inside the resulting sentence range over $C$.
+A *Markov logic network* $L$ over $C$ and $R$, with a finite index set $I$, assigns to each $i\in I$
 
-Each grounding is indexed by a tuple in $C^{k_i}$ for a fixed ordering of the $k_i$ distinct free variables. Different variables may receive the same constant; repeated occurrences of one variable must receive the same constant. A closed formula has one grounding (the empty tuple), not one per domain element. For example, if a unary predicate $S$ is true of $s$ constants, the formula $S(x)\wedge S(y)$ has $s^2$ true groundings, including the diagonal; $S(x)\wedge S(x)$ has only $s$.
+- an integer $k_i\ge 0$;
+- a formula $F_i$ with $k_i$ distinct free variables, in a fixed order, each of which occurs free in $F_i$;
+- a finite real *log-weight* $w_i$.
 
-For this network $L$, the *ground Markov network* $M_{L,C}$ has one binary node for each ground atom, that is, for each predicate of $L$ applied to constants, with value $1$ when the atom is true. It has one feature for each grounding of each $F_i$, with value $1$ when that ground formula is true and weight $w_i$. A *possible world* $x$ is a truth assignment to all ground atoms. Writing $n_i(x)$ for the number of groundings of $F_i$ that are true in $x$, the distribution of $M_{L,C}$ is
+The set $I$ may be empty, and the same formula may belong to several indices.
 
-$$P(X = x) = \frac{1}{Z} \exp\Big(\sum_{i=1}^{k} w_i\, n_i(x)\Big), \qquad Z = \sum_{x'} \exp\Big(\sum_{i=1}^{k} w_i\, n_i(x')\Big),$$
+See [World probability in a Markov logic network](world-probability-in-a-markov-logic-network.md) for the distribution that $L$ defines on the possible worlds, and [Ground graph of a Markov logic network](ground-graph-of-a-markov-logic-network.md) for the graph on the ground atoms.
 
-where $x'$ ranges over the finitely many possible worlds. Since every summand of $Z$ is positive, $Z > 0$. Two ground atoms are adjacent in $M_{L,C}$ exactly when they occur together in some grounding of some $F_i$. The atoms of each ground formula therefore form a clique, and $P$ factorizes over these cliques with potential $e^{w_i}$ raised to the truth value of the ground formula.
+## Remarks
 
-**Example.** Take the single weighted formula $1.5 : \mathrm{Smokes}(x) \Rightarrow \mathrm{Cancer}(x)$ with $x$ free and $C = \{A, B\}$. The four ground atoms give $16$ worlds, and $n_1(x) \in \{0, 1, 2\}$ counts the constants $c$ with $\neg\mathrm{Smokes}(c) \lor \mathrm{Cancer}(c)$ true in $x$. Each constant contributes the factor $3e^{1.5} + 1$ independently, so $Z = (3 e^{1.5} + 1)^2$.
-
-Markov logic networks are a modelling formalism. Their weights are parameters fitted to data, not consequences of the logic.
-
-## Depends on
-
-- [Gibbs factorization](../markov-random-fields-gibbs-factorization-and-the/gibbs-factorization.md)
-
-## Proof depends on
-
-None.
+If no constant occurs in the formulas $F_i$, the same formulas and log-weights define a Markov logic network over every finite nonempty domain. A page that speaks of one network and lets the number of constants vary means this family; its partition function and its distribution over the domain $C$ are then written $Z_{L,C}$ and $P_{L,C}$. This is not part of the definition.
 
 ## Sources
 

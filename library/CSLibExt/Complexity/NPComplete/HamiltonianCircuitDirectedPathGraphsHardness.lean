@@ -11,6 +11,7 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitDirectedPathGraphsDefs
+import Batteries.Data.List.Pairwise
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import MathlibExt.Combinatorics.SimpleGraph.HamiltonianCycle

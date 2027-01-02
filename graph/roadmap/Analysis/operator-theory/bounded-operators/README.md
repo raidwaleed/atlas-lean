@@ -2,6 +2,9 @@
 
 General bounded operators: Douglas lemma, direct sums, strong and weak operator convergence, uniform boundedness, Hellinger–Toeplitz, invariant subspaces (Lomonosov), hypercyclicity criteria, Wold decomposition.
 
+Mathematics Subject Classification (MSC2020): 47B02.
+
+- [Weak and strong operator topologies, unitary density and partial isometries: core results](weak-and-strong-operator-topologies-core-results.md)
 - [Weak operator convergence by matrix coefficients](weak-operator-convergence-by-matrix-coefficients/README.md)
 - [Operator norms, open mapping and uniform boundedness](operator-norms-open-mapping-uniform-boundedness/README.md)
 - [Invariant subspaces, orbits and hypercyclicity](invariant-subspaces-and-orbits/README.md)
@@ -17,4 +20,12 @@ General bounded operators: Douglas lemma, direct sums, strong and weak operator 
 - [Finite Schur multiplier factorization](hadamard-contractive-iff-exists-inner.md)
 - [Complex Structure Commute](inner-comp-eq-zero-iff-commute-of-comple.md)
 - [Relaxation Iteration](norm-sub-iterate-le-and-tendsto.md)
+- [Structure and approximation of operators](structure-of-operators/README.md)
+- [Dilations, models and factorisation of operators](dilations-models-and-factorization/README.md)
+- [Sylvester and Riccati equations, means and majorisation](operator-equations-and-inequalities/README.md)
+- [Factorisation, positivity and order continuity on Banach lattices](operators-on-banach-and-ordered-spaces/README.md)
+- [Shifts, multipliers, composition and kernel operators](operators-on-function-spaces/README.md)
+- [Commutator criteria, inner derivations and maps that keep an invariant](commutators-derivations-and-preservers/README.md)
+- [Generation theorems, cosine families and heat kernels](one-parameter-semigroups/README.md)
+- [Quaternionic, nonstandard, constructive and fuzzy settings](nonclassical-operator-theory/README.md)
 - [Positive Subadditive Map](norm-sub-le-of-is-positive-of-le-add.md)

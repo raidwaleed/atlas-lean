@@ -25,7 +25,7 @@ $$
 
 ## Proof depends on
 
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §1, for the degree of a simple extension in terms of the minimal polynomial.
+- [The degree of a simple algebraic extension is the degree of the minimal polynomial](../../../../extensions-and-closure/algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md), as in §1 of the field theory reading route.
 - [Tower law for degrees of field extensions](../../../../../LinearAlgebra/bases-and-dimension/tower-law.md)
 - [Entry of a right-basis regular matrix](../../../../../LinearAlgebra/bases-and-dimension/division-ring-scalar-change/regular-representation-with-basis-apply.md), for the multiplication blocks of the matrix representation.
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md), applied to the scalar companion matrix over $K$.

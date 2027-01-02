@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Mertens–Zamir universal type space and its homeomorphism property
-2. Milgrom–Weber distributional strategies and existence of Bayesian equilibria
-3. Harsanyi's purification theorem for regular mixed equilibria
-4. Purification of strategies under atomless independent types
-5. Athey's theorem on the single-crossing condition and pure equilibria in monotone strategies
-6. Carlsson–van Damme global games: selection of the risk-dominant equilibrium as noise vanishes
-7. Rubinstein's electronic mail game
-8. Weinstein–Yildiz structure theorem for rationalizable actions
+- Mertens–Zamir universal type space and its homeomorphism property: [Mertens–Zamir universal type space theorem](../../bayesian-type-spaces-and-global-games/mertens-zamir-universal-type-space.md)
+- Milgrom–Weber distributional strategies and existence of Bayesian equilibria: [Milgrom–Weber distributional strategies Bayesian equilibrium theorem](../../bayesian-type-spaces-and-global-games/milgrom-weber-distributional-strategies.md)
+- Carlsson–van Damme global games: selection of the risk-dominant equilibrium as noise vanishes: [Carlsson–van Damme global games equilibrium selection theorem](../../bayesian-type-spaces-and-global-games/carlsson-van-damme-global-games.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Harsanyi's purification theorem for regular mixed equilibria; a part, a special case or a related result is on [Harsanyi's purification theorem](../../equilibrium-refinements-and-purification/harsanyi-purification-theorem.md)
+2. Purification of strategies under atomless independent types; a part, a special case or a related result is on [Milgrom–Weber distributional strategies Bayesian equilibrium theorem](../../bayesian-type-spaces-and-global-games/milgrom-weber-distributional-strategies.md)
+3. Athey's theorem on the single-crossing condition and pure equilibria in monotone strategies
+4. Rubinstein's electronic mail game
+5. Weinstein–Yildiz structure theorem for rationalizable actions
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

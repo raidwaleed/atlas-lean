@@ -1,6 +1,6 @@
 # Golub–Jackson wisdom of crowds in DeGroot learning
 
-For primitive row-stochastic DeGroot matrices $T^{(n)}$ with stationary probability vectors $\pi^{(n)}$ and independent noisy signals of common mean $\mu$ and bounded positive variances, the DeGroot consensus limit $\pi^{(n)} \cdot x^{(n)}$ of signals in $[0, 1]$ converges to $\mu$ in probability if and only if $\max_i \pi_i^{(n)} \to 0$.
+For primitive row-stochastic DeGroot matrices $T^{(n)}$ with stationary probability vectors $\pi^{(n)}$ and independent noisy signals of common mean $\mu$ and variances uniformly bounded away from zero, the DeGroot consensus limit $\pi^{(n)} \cdot x^{(n)}$ of signals in $[0, 1]$ converges to $\mu$ in probability if and only if $\max_i \pi_i^{(n)} \to 0$.
 
 ## Statement
 
@@ -24,17 +24,7 @@ $$
 \left(\max_{1 \le i \le n} \pi_i^{(n)}\right)^2 \le \sum_{i=1}^n \bigl(\pi_i^{(n)}\bigr)^2 \le \left(\max_{1 \le i \le n} \pi_i^{(n)}\right) \sum_{i=1}^n \pi_i^{(n)} = \max_{1 \le i \le n} \pi_i^{(n)}.
 $$
 
-Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$, proving Part 1 directly by Chebyshev's inequality. For Part 2, when $x_i^{(n)} \in [0, 1]$ we also have $B_n \in [0, 1]$ and $(B_n - \mu)^2 \le 1$ uniformly, so by bounded convergence $B_n \xrightarrow{\mathbb{P}} \mu$ is equivalent to $\mathbb{E}[(B_n - \mu)^2] \to 0$, which by Part 1 holds if and only if $\max_i \pi_i^{(n)} \to 0$.
-
-## Depends on
-
-- [DeGroot opinion dynamics](de-groot/degroot-opinion.md)
-- [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
-
-## Proof depends on
-
-- [DeGroot opinions converge to consensus](de-groot/tendsto-degroot-opinion-consensus.md)
-- [Perron–Frobenius theorem for primitive nonnegative matrices](../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md)
+Thus $\|\pi^{(n)}\|_2^2 \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$. Since the variances of the $x_i^{(n)}$ lie between $\sigma_{\min}^2$ and $\sigma_{\max}^2$, we have $\sigma_{\min}^2 \|\pi^{(n)}\|_2^2 \le \operatorname{Var}(B_n) \le \sigma_{\max}^2 \|\pi^{(n)}\|_2^2$, so $\operatorname{Var}(B_n) = \mathbb{E}[(B_n - \mu)^2] \to 0$ if and only if $\max_i \pi_i^{(n)} \to 0$. When $x_i^{(n)} \in [0, 1]$ we also have $B_n \in [0, 1]$ and $(B_n - \mu)^2 \le 1$ uniformly, so by bounded convergence $B_n \xrightarrow{\mathbb{P}} \mu$ is equivalent to $\mathbb{E}[(B_n - \mu)^2] \to 0$, hence to $\max_i \pi_i^{(n)} \to 0$.
 
 ## Sources
 

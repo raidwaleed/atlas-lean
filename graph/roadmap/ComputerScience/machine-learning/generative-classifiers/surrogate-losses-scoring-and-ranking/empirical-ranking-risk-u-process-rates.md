@@ -16,6 +16,8 @@ $$
 
 If in addition the low-noise condition $\mathbb E_{X'}\big|\eta(x)-\eta(X')\big|^{-\alpha}\le C$ holds for all $x$ (with $\alpha\in[0,1)$, $\eta(x)=\mathbb P(Y=1\mid X=x)$) and $\mathcal R$ contains a Bayes ranking rule, then $\mathbb E\,L(r_n)-L^*\le C'\,(V\log n/n)^{1/(2-\alpha)}$.
 
+**Uncountable classes.** Both bounds also hold if $\mathcal R$ is not countable but has a countable subclass such that every rule in $\mathcal R$ is the pointwise limit on $\mathcal X\times\mathcal X$ of a sequence from it. Here $r_n$ can be any empirical minimizer in $\mathcal R$ whose risk $L(r_n)$ is measurable, and all other assumptions stay as they are. Under the same two conditions, the [disjoint-pair Rademacher bound](disjoint-pair-rademacher-bound-for-ranking-erm.md) and the [projected-variance VC tail bound](projected-variance-vc-tail-bound-for-ranking-erm.md) also hold without countability. For instance, on $\mathcal X=\mathbb R$ the rules with $r_t(x,x')=1$ exactly if $x-x'\ge t$, for real $t$, are limits of those with rational $t$. This extension is a result of its own, derived here; it is not part of the theorem above.
+
 ## Expansion
 
 
@@ -35,4 +37,4 @@ For the first-order rate, reduce the mean estimation error to a Rademacher avera
 
 ## Sources
 
-- S. Clémençon, G. Lugosi and N. Vayatis, *Ranking and empirical minimization of U-statistics*, Annals of Statistics 36(2) (2008), Sections 2–5. <https://doi.org/10.1214/009052607000000910>
+- S. Clémençon, G. Lugosi and N. Vayatis, *Ranking and empirical minimization of U-statistics*, Annals of Statistics 36(2) (2008), Sections 2–5. <https://doi.org/10.1214/009052607000000910>. Cited for the theorem; the extension to uncountable classes is derived here.

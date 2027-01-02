@@ -88,15 +88,6 @@ private instance (s : Bool) (p b m : ℕ) : Finite (Words s p b m) :=
     (fun _ _ h => Subtype.ext (funext fun i => Prod.ext
       (congrArg (fun a => (a i).1.val) h) (congrArg (fun a => (a i).2) h)))
 
-private theorem avoids_pairs {m : ℕ} (e : Fin m → Entry) (B : Finset SignedPattern2) :
-    (∀ p ∈ B, ¬ SignedInvSeqContains e p) ↔
-      ∀ i j, i < j → (⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ : SignedPattern2) ∉ B := by
-  constructor
-  · intro h i j hij hm
-    exact h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h ⟨ord, s, t⟩ hm ⟨i, j, hij, ho, hs, ht⟩
-    exact h i j hij (by simpa only [ho, hs, ht] using hm)
-
 private theorem left_pair (x y : Entry) :
     (⟨compare x.1 y.1, x.2, y.2⟩ : SignedPattern2) ∉ leftPatterns ↔
       Compatible true x y := by
@@ -127,7 +118,7 @@ private theorem left_count (n : ℕ) : signedInvAvoidCount leftPatterns n = left
   apply Nat.card_congr
   apply Equiv.subtypeEquivRight
   intro e
-  rw [avoids_pairs]
+  rw [signedInvSeqAvoids_iff_pairs]
   simp_rw [left_pair]
   exact ⟨fun ⟨h, hp⟩ => ⟨h, fun i => by simpa using (h i).trans_lt i.isLt, hp⟩,
     fun h => ⟨h.bound, h.pair⟩⟩
@@ -137,7 +128,7 @@ private theorem right_count (n : ℕ) : signedInvAvoidCount rightPatterns n = ri
   apply Nat.card_congr
   apply Equiv.subtypeEquivRight
   intro e
-  rw [avoids_pairs]
+  rw [signedInvSeqAvoids_iff_pairs]
   simp_rw [right_pair]
   constructor
   · rintro ⟨hb, hp⟩
@@ -183,37 +174,21 @@ private noncomputable def splitLetter {s : Bool} {p b p' b' m : ℕ} (a : Entry)
   let keep (w : Words s p b (m + 1)) : Words s p' b' (m + 1) :=
     ⟨w.val, w.property.bound, fun i => (hcap _).2 (Or.inl (w.property.cap i)), w.property.pair⟩
   let insert (q : {q // E q}) (w : Words s p b m) : Words s p' b' (m + 1) := by
-    refine ⟨q.val.insertNth a w.val, ?_, ?_, ?_⟩
-    · intro i
-      refine q.val.succAboveCases ?_ (fun j => ?_) i
-      · simpa only [Fin.insertNth_apply_same] using hbound q.val q.property
-      · simp only [Fin.insertNth_apply_succAbove]
-        by_cases hj : j.castSucc < q.val
-        · simpa only [Fin.succAbove_of_castSucc_lt q.val j hj, Fin.val_castSucc] using
-            w.property.bound j
-        · rw [Fin.succAbove_of_le_castSucc q.val j (le_of_not_gt hj), Fin.val_succ]
-          exact (w.property.bound j).trans (Nat.le_succ _)
-    · intro i
-      refine q.val.succAboveCases ?_ (fun j => ?_) i
-      · simp only [Fin.insertNth_apply_same]
-        exact (hcap _).2 (Or.inr rfl)
-      · simp only [Fin.insertNth_apply_succAbove]
-        exact (hcap _).2 (Or.inl (w.property.cap j))
-    · intro i j
-      refine q.val.succAboveCases ?_ (fun u => ?_) i
-      · refine q.val.succAboveCases (fun h => (lt_irrefl _ h).elim) (fun v h => ?_) j
-        simpa only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove] using
-          hright _ _ q.property h _ (w.property.cap v)
-      · refine q.val.succAboveCases (fun _ => ?_) (fun v h => ?_) j
-        · simpa only [Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove] using
-            hleft _ (w.property.cap u)
-        · simpa only [Fin.insertNth_apply_succAbove] using
-            w.property.pair u v (Fin.succAbove_lt_succAbove_iff.mp h)
+    refine ⟨q.val.insertNth a w.val, ?_, ?_, ?_⟩ <;>
+      simp only [Fin.forall_iff_succAbove q.val, Fin.insertNth_apply_same,
+        Fin.insertNth_apply_succAbove]
+    · refine ⟨hbound _ q.property, fun j => ?_⟩
+      by_cases hj : j.castSucc < q.val
+      · simpa only [Fin.succAbove_of_castSucc_lt q.val j hj, Fin.val_castSucc] using
+          w.property.bound j
+      · rw [Fin.succAbove_of_le_castSucc q.val j (le_of_not_gt hj), Fin.val_succ]
+        exact (w.property.bound j).trans (Nat.le_succ _)
+    · exact ⟨(hcap _).2 (Or.inr rfl), fun j => (hcap _).2 (Or.inl (w.property.cap j))⟩
+    · simp only [lt_self_iff_false, false_implies, true_and, Fin.succAbove_lt_succAbove_iff]
+      exact ⟨fun v h => hright _ _ q.property h _ (w.property.cap v),
+        fun u => ⟨fun _ => hleft _ (w.property.cap u), w.property.pair u⟩⟩
   have insert_same (q : {q // E q}) (w : Words s p b m) :
       (insert q w).val q.val = a := by
-    simp [insert]
-  have insert_other (q : {q // E q}) (w : Words s p b m) (i : Fin m) :
-      (insert q w).val (q.val.succAbove i) = w.val i := by
     simp [insert]
   have unique (w : Words s p' b' (m + 1)) (i j) (hi : w.val i = a) (hj : w.val j = a) :
       i = j := by
@@ -223,41 +198,21 @@ private noncomputable def splitLetter {s : Bool} {p b p' b' m : ℕ} (a : Entry)
     · exact (hself (by simpa only [hi, hj] using w.property.pair j i h)).elim
   apply Equiv.ofBijective (Sum.elim keep (fun x => insert x.1 x.2))
   constructor
-  · intro x y h
-    cases x with
-    | inl u =>
-      cases y with
-      | inl v =>
-        change keep u = keep v at h
-        exact congrArg Sum.inl (Subtype.ext (congrArg (fun w : Words s p' b' (m + 1) =>
-          w.val) h))
-      | inr v =>
-        have he : u.val v.1.val = a :=
-          (congrArg (fun w : Words s p' b' (m + 1) => w.val v.1.val) h).trans
-            (insert_same v.1 v.2)
-        exact (hnot (he ▸ u.property.cap v.1.val)).elim
-    | inr u =>
-      cases y with
-      | inl v =>
-        have he : v.val u.1.val = a :=
-          (congrArg (fun w : Words s p' b' (m + 1) => w.val u.1.val) h.symm).trans
-            (insert_same u.1 u.2)
-        exact (hnot (he ▸ v.property.cap u.1.val)).elim
-      | inr v =>
-        obtain ⟨q, u⟩ := u
-        obtain ⟨r, v⟩ := v
-        have hh : q = r := Subtype.ext (unique (insert q u) q.val r.val
-          (insert_same q u) (by
-            change insert q u = insert r v at h
-            rw [h]
-            exact insert_same r v))
-        subst r
-        congr 2
-        apply Subtype.ext
-        funext i
-        exact (insert_other q u i).symm.trans
-          ((congrArg (fun w : Words s p' b' (m + 1) => w.val (q.val.succAbove i)) h).trans
-            (insert_other q v i))
+  · refine Sum.elim_injective.mpr ⟨?_, ?_, ?_⟩
+    · intro u v h
+      exact Subtype.ext (congrArg (fun w : Words s p' b' (m + 1) => w.val) h)
+    · rintro ⟨q, u⟩ ⟨r, v⟩ h
+      change insert q u = insert r v at h
+      have hqr : q = r := Subtype.ext (unique (insert q u) q.val r.val
+        (insert_same q u) (by rw [h]; exact insert_same r v))
+      subst r
+      exact congrArg (Prod.mk q) (Subtype.ext
+        (Fin.insertNth_right_injective (α := fun _ => Entry) (p := q.val) a
+          (congrArg Subtype.val h)))
+    · rintro u ⟨q, v⟩ h
+      have he : u.val q.val = a :=
+        (congrFun (congrArg Subtype.val h) q.val).trans (insert_same q v)
+      exact hnot (he ▸ u.property.cap q.val)
   · intro w
     by_cases h : ∃ q, w.val q = a
     · obtain ⟨q, hq⟩ := h
@@ -265,16 +220,15 @@ private noncomputable def splitLetter {s : Bool} {p b p' b' m : ℕ} (a : Entry)
       have hc (j : Fin m) : Allowed p b (w.val (q.succAbove j)) :=
         ((hcap _).1 (w.property.cap _)).resolve_right
           (fun hj => Fin.succAbove_ne q j (unique w _ _ hj hq))
-      let tail : Words s p b m := ⟨fun j => w.val (q.succAbove j), fun j => by
+      let tail : Words s p b m := ⟨q.removeNth w.val, fun j => by
         by_cases hj : j.castSucc < q
-        · simpa only [Fin.succAbove_of_castSucc_lt q j hj, Fin.val_castSucc] using
+        · simpa only [Fin.removeNth, Fin.succAbove_of_castSucc_lt q j hj, Fin.val_castSucc] using
             w.property.bound (q.succAbove j)
         · exact (hsmall _ (hc j)).trans ((hbound q hE).trans (le_of_not_gt hj)),
         hc, fun i j hij => w.property.pair _ _ ((Fin.strictMono_succAbove q) hij)⟩
-      refine ⟨Sum.inr (⟨q, hE⟩, tail), Subtype.ext (funext fun i => ?_)⟩
-      refine q.succAboveCases ?_ (fun j => ?_) i
-      · exact (insert_same ⟨q, hE⟩ tail).trans hq.symm
-      · exact insert_other ⟨q, hE⟩ tail j
+      refine ⟨Sum.inr (⟨q, hE⟩, tail), Subtype.ext ?_⟩
+      change q.insertNth a (q.removeNth w.val) = w.val
+      rw [← hq, Fin.insertNth_self_removeNth]
     · exact ⟨Sum.inl ⟨w.val, w.property.bound, fun i =>
         ((hcap _).1 (w.property.cap i)).resolve_right (fun hi => h ⟨i, hi⟩), w.property.pair⟩,
         Subtype.ext rfl⟩

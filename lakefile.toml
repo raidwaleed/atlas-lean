@@ -3,6 +3,9 @@ version = "0.1.0"
 keywords = ["math", "formalization"]
 defaultTargets = ["MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt"]
 testDriver = "MathlibExtTest"
+# Some files have no `module` header, which Mathlib asks of its importers (`requiresModuleSystem`). Without this,
+# Lake 4.37 repeats its warning along every import path, so the log grows exponentially.
+allowNonModules = true
 
 [leanOptions]
 pp.unicode.fun = true
@@ -15,17 +18,17 @@ weak.linter.style.header = false
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.36.0"
+rev = "v4.37.1"
 
 [[require]]
 name = "cslib"
 scope = "leanprover"
-rev = "v4.36.0"
+rev = "v4.37.1"
 
 [[require]]
 name = "Physlib"
 git = "https://github.com/leanprover-community/physlib"
-rev = "v4.36.0"
+rev = "v4.37.1-mathlib-compatible"
 
 # Reusable, proved mathematics that extends Mathlib.
 [[lean_lib]]

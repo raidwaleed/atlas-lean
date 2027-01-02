@@ -15,4 +15,4 @@ In sets, every map is local when the only test object is a singleton: both hom s
 
 ## In Mathlib
 
-- [Local arrows are closed under transfinite composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Localization/BousfieldTransfiniteComposition.lean#L69 "CategoryTheory.ObjectProperty.instIsStableUnderTransfiniteCompositionIsLocal")
+- [Local arrows are closed under transfinite composition](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Localization/BousfieldTransfiniteComposition.lean#L69 "CategoryTheory.ObjectProperty.instIsStableUnderTransfiniteCompositionIsLocal")

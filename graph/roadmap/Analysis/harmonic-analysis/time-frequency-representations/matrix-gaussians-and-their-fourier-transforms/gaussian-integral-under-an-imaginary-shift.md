@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=17), §11.5, proof of Proposition 11.26, equation (11.25), printed p. 303.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.5, proof of Proposition 11.26, equation (11.25), printed p. 303.

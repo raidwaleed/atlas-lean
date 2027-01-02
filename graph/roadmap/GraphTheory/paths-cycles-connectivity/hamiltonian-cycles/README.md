@@ -1,9 +1,14 @@
 # Hamiltonian cycles
 
+Mathematics Subject Classification (MSC2020): 05C45.
+
+- [Hamiltonian cycles and Euler tours in graphs: core results](hamiltonian-cycles-and-euler-tours-core-results.md)
 - [Dirac's theorem](dirac.md)
 - [A cyclic listing of the vertices gives a Hamiltonian cycle](of-cyclic-list.md)
 - [Bondy–Chvátal single-edge lemma](is-hamiltonian-sup-edge-iff-of-degree-su.md)
 - [Ore's theorem](ore.md)
+- [The Chvátal–Erdős theorem on Hamiltonian cycles](chvatal-erdos.md)
+- [Smith's theorem on Hamiltonian cycles of cubic graphs](smith-cubic-graphs.md)
 - [Prism-Hamiltonicity conjecture for 3-connected planar graphs](conjecture.md)
 - [Negation of prism-Hamiltonicity for 3-connected planar graphs, as a statement](conjecture-refuted.md)
 - [Edges of the complete graph](complete-edges.md)

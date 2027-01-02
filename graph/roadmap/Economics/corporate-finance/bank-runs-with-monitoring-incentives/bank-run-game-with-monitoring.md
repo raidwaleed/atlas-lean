@@ -20,13 +20,25 @@ $$
 \nu(\xi, \lambda) = \begin{cases} \omega D R_D - D r_D & \text{if } \delta \le \lambda \le \hat\lambda(\xi), \\ -D r_D & \text{if } \hat\lambda(\xi) < \lambda \le \min\{\theta(\xi), 1\}, \\ -(\xi I + L)/\lambda & \text{if } \min\{\theta(\xi), 1\} < \lambda \le 1, \end{cases}
 $$
 
-with $\omega R_D > r_D$. Each patient depositor $i$ observes $x_i = \xi + \varepsilon_i$, where the $\varepsilon_i$ are independent and uniform on $[-\varepsilon, \varepsilon]$. Under a common threshold strategy $x^*$, the fraction withdrawing is $\lambda(\xi, x^*) = 1$ for $\xi < x^* - \varepsilon$, $\delta + (1 - \delta)(x^* - \xi + \varepsilon)/(2\varepsilon)$ for $|\xi - x^*| \le \varepsilon$, and $\delta$ for $\xi > x^* + \varepsilon$. The lower and upper dominance cutoffs are
+with $\omega R_D > r_D$. Each patient depositor $i$ observes $x_i = \xi + \varepsilon_i$, where the $\varepsilon_i$ are independent and uniform on $[-\varepsilon, \varepsilon]$. Under a common threshold strategy $x^*$, the fraction withdrawing is $\lambda(\xi, x^*) = 1$ for $\xi < x^* - \varepsilon$, $\delta + (1 - \delta)(x^* - \xi + \varepsilon)/(2\varepsilon)$ for $|\xi - x^*| \le \varepsilon$, and $\delta$ for $\xi > x^* + \varepsilon$. The lower and upper dominance cutoffs come from the monitoring condition at $\lambda = \delta$ and at $\lambda = 1$. Write
 
 $$
-\xi_{ld} = \frac{\delta D r_D - L}{I - (1 - \delta)D R_D/R_I - X/(\omega R_I)}, \qquad \xi_{ud} = \frac{D r_D - L}{I - X/(\omega R_I)},
+\kappa_{ld} = I - \frac{(1 - \delta)D R_D}{R_I} - \frac{X}{\omega R_I}, \qquad \kappa_{ud} = I - \frac{X}{\omega R_I}.
 $$
 
-the values of $\xi$ at which the monitoring condition binds for $\lambda = \delta$ and $\lambda = 1$.
+If the recall at $\lambda = \delta$ is positive, that is $\delta D r_D > L$, multiplying the monitoring condition at $\lambda = \delta$ by $\xi/(\omega R_I) > 0$ turns it into $\xi \kappa_{ld} \ge \delta D r_D - L$. So, when $\kappa_{ld} > 0$, it holds exactly for $\xi \ge \xi_{ld}$, where
+
+$$
+\xi_{ld} = \frac{\delta D r_D - L}{\kappa_{ld}},
+$$
+
+and, when $\kappa_{ld} \le 0$, it holds for no $\xi > 0$. If $\delta D r_D \le L$, nothing is recalled at $\lambda = \delta$, and the condition holds for every $\xi$ when $\kappa_{ld} \ge 0$ and for none when $\kappa_{ld} < 0$. In the same way, if $D r_D > L$, the monitoring condition at $\lambda = 1$ becomes $\xi \kappa_{ud} \ge D r_D - L$. So, when $\kappa_{ud} > 0$, it holds exactly for $\xi \ge \xi_{ud}$, where
+
+$$
+\xi_{ud} = \frac{D r_D - L}{\kappa_{ud}},
+$$
+
+and, when $\kappa_{ud} \le 0$, for instance when $X = \omega R_I I$, it holds for no $\xi > 0$. If $D r_D \le L$, nothing is recalled at $\lambda = 1$, and the condition holds for every $\xi$ when $\kappa_{ud} \ge 0$ and for none when $\kappa_{ud} < 0$. Thus $\xi_{ld}$ and $\xi_{ud}$ are defined, and are the values of $\xi$ at which the monitoring condition binds for $\lambda = \delta$ and $\lambda = 1$, exactly when the corresponding recall is positive and $\kappa_{ld} > 0$, respectively $\kappa_{ud} > 0$.
 
 ## Depends on
 

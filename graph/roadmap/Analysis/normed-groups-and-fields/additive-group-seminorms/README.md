@@ -12,5 +12,5 @@ Subadditivity applied to $x+(-x)$ implies nonnegativity. A nonzero element can n
 
 ## In Mathlib
 
-- [A class of maps satisfying the additive group seminorm laws](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Hom/GroupNorm.lean#L48 "AddGroupSeminormClass") (`Algebra/Order/Hom/GroupNorm`)
-- [Inducing a seminormed group from a chosen seminorm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Order/Hom/Basic.lean#L32 "GroupSeminormClass.toSeminormedGroup") (`Analysis/Normed/Order/Hom/Basic`)
+- [A class of maps satisfying the additive group seminorm laws](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Hom/GroupNorm.lean#L52 "AddGroupSeminormClass") (`Algebra/Order/Hom/GroupNorm`)
+- [Inducing a seminormed group from a chosen seminorm](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Order/Hom/Basic.lean#L33 "GroupSeminormClass.toSeminormedGroup") (`Analysis/Normed/Order/Hom/Basic`)

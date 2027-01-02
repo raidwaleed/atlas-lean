@@ -17,6 +17,9 @@ The following three categories are equivalent:
 
 ## Depends on
 
+- [Full subcategories cut out by a predicate: definition](../../../../CategoryTheory/constructions-of-categories/full-subcategories-cut-out-by-a-predicate/statement.md)
+- [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/isomorphisms-equivalences-and-transport/equivalence-of-categories.md)
+- [Localization functors](../../../../CategoryTheory/localization-of-categories/localization-functors/statement.md)
 - [Equivalences, local objects and localization at a module](module-locality.md)
 - [Topological models for algebras over a commutative sphere algebra](algebra-models.md)
 - [Relative tensor, Hom and change of scalars](../relative-modules-scalars.md)
@@ -26,6 +29,21 @@ The following three categories are equivalent:
 - [The derived adjoint triple at an algebra unit](the-derived-adjoint-triple-at-an-algebra-unit.md)
 - [Extension to the localized algebra on finite cell modules](finite-cell.md)
 - [Derived mapping objects and stable invariants](../derived-mappings.md)
+- [Local objects for a functor with two adjoints](local-objects-for-a-functor-with-two-adjoints.md): item 1 for the two subcategories of local objects and item 2 for the test by restriction.
+- [Coinducing a localization after restriction](coinducing-a-localization-after-restriction.md): the explicit comparison on localized modules, with $A=R_E$.
+
+## Expansion
+
+Use restriction in the direction from $R_E$ to $R$ and coinduction
+in the other direction on local objects. To apply the comparison,
+verify that restriction reflects isomorphisms and that the derived
+change of scalars identifies the two smash tests. To identify a formal
+localization with its local objects one must also supply local
+replacements. A choice over $R$ suffices: after restriction, coinduce
+the resulting localization to obtain one over $R_E$.
+
+Do not infer that extension of scalars takes every module to a local
+one from the result for finite cell modules.
 
 ## Sources
 

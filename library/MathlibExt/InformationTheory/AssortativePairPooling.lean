@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Order.Rearrangement
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
+public import Mathlib.RingTheory.MvPolynomial.Symmetric.Defs
 
 namespace InformationTheory
 open Finset

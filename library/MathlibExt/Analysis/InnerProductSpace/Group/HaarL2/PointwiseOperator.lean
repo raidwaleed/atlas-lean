@@ -26,7 +26,13 @@ the original Lp H 2 carrier. Compact-support approximation and actual
 almost-everywhere subsequences retain its literal formula on all vectors.
 
 No globally separable operator-field range, countability, sigma-finiteness
-or supplied L2 comparison is an input to this construction.
+or supplied L2 comparison is an input to this construction. The target need
+only be a complex normed space (complete from the source extension on). The
+compact-support stage needs no separation axiom on `G`, and the source
+extension needs only a measure finite on compact sets; regularity, the R₁
+property and local compactness enter only with the final operator on Lp. A
+regular Borel measure on an R₁ space with a Hilbert-space target is the
+special case.
 -/
 
 @[expose] public section
@@ -44,20 +50,22 @@ noncomputable section
 
 universe uG uH
 
-variable {G : Type uG} [TopologicalSpace G] [R1Space G]
-variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {G : Type uG} [TopologicalSpace G]
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
 variable (T : G → H →L[ℂ] H) (hT : Continuous (fun z : G × H => T z.1 z.2))
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous.
+/-- Let `G` be a topological space and let `H` be a complex normed space. Specify an operator field
+`T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. An R₁ space `G` and a
+complex inner-product space `H` form a special case.
 
 The bounded operator field acts on the same compact-support vector functions. -/
 def pointwiseCompactSupport : C_c(G, H) →ₗ[ℂ] C_c(G, H) where
   toFun f :=
     { toFun s := T s (f s)
       continuous_toFun := hT.comp (continuous_id.prodMk f.continuous)
-      hasCompactSupport' := HasCompactSupport.intro f.hasCompactSupport fun s hs => by
-        rw [image_eq_zero_of_notMem_tsupport hs, map_zero] }
+      hasCompactSupport' := f.hasCompactSupport.mono' fun s hs => by
+        by_contra h
+        exact hs (show T s (f s) = 0 by rw [image_eq_zero_of_notMem_tsupport h, map_zero]) }
   map_add' f g := by
     apply CompactlySupportedContinuousMap.ext
     intro s
@@ -67,8 +75,9 @@ def pointwiseCompactSupport : C_c(G, H) →ₗ[ℂ] C_c(G, H) where
     intro s
     exact map_smul (T s) c (f s)
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous.
+/-- Let `G` be a topological space and let `H` be a complex normed space. Specify an operator field
+`T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. An R₁ space `G` and a
+complex inner-product space `H` form a special case.
 
 The compact-support operator retains every pointwise value. -/
 @[simp]
@@ -76,14 +85,20 @@ theorem pointwiseCompactSupport_apply (f : C_c(G, H)) (s : G) :
     pointwiseCompactSupport T hT f s = T s (f s) :=
   rfl
 
-variable [MeasurableSpace G] [BorelSpace G]
-variable (μ : Measure G) [μ.Regular]
+variable [MeasurableSpace G]
+
+section Finite
+
+variable [OpensMeasurableSpace G]
+variable (μ : Measure G) [IsFiniteMeasureOnCompacts μ]
 variable (C : ℝ) (hBound : ∀ s : G, ‖T s‖ ≤ C)
 
 include hBound in
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets and let `H` be a complex
+normed space. Specify an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly
+continuous. Let `μ` be a measure on `G` that is finite on compact sets. Assume `‖T(s)‖ ≤ C` for
+every `s ∈ G`. An R₁ space `G` with its Borel σ-algebra, a regular measure `μ` and a complex
+inner-product space `H` form a special case.
 
 The pointwise operator bound gives the same compact-support L2 bound. -/
 theorem pointwiseCompactSupport_l2Bound (f : C_c(G, H)) :
@@ -98,15 +113,16 @@ theorem pointwiseCompactSupport_l2Bound (f : C_c(G, H)) :
 
 variable [CompleteSpace H]
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
-Assume `H` is complete.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets and let `H` be a complex
+normed space. Specify an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly
+continuous. Let `μ` be a measure on `G` that is finite on compact sets. Assume `‖T(s)‖ ≤ C` for
+every `s ∈ G`. Assume `H` is complete. An R₁ space `G` with its Borel σ-algebra, a regular measure
+`μ` and a complex Hilbert space `H` form a special case.
 
 Descend and extend the compact-support operator through the computed L2 completion. -/
 def pointwiseSourceMap : CompletionCore (H := H) μ →L[ℂ] Lp H 2 μ := by
   let _ : SeminormedAddCommGroup C_c(G, H) := compactSupportSeminormedAddCommGroup (H := H) μ
-  let _ : InnerProductSpace ℂ C_c(G, H) := compactSupportInnerProductSpace (H := H) μ
+  let _ : NormedSpace ℂ C_c(G, H) := compactSupportL2NormedSpace (H := H) μ
   let _ : UniformContinuousConstSMul ℂ (SeparatedCore (H := H) μ) :=
     uniformContinuousConstSMul_of_continuousConstSMul ℂ (SeparatedCore (H := H) μ)
   let _ : UniformContinuousConstSMul ℂ (Lp H 2 μ) :=
@@ -121,17 +137,18 @@ def pointwiseSourceMap : CompletionCore (H := H) μ →L[ℂ] Lp H 2 μ := by
   let Q := SeparationQuotient.liftCLM F (fun a b h => (h.map F.continuous).eq)
   exact Q.fromCompletion
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
-Assume `H` is complete.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets and let `H` be a complex
+normed space. Specify an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly
+continuous. Let `μ` be a measure on `G` that is finite on compact sets. Assume `‖T(s)‖ ≤ C` for
+every `s ∈ G`. Assume `H` is complete. An R₁ space `G` with its Borel σ-algebra, a regular measure
+`μ` and a complex Hilbert space `H` form a special case.
 
 The source extension has the exact compact-support value. -/
 theorem pointwiseSourceMap_apply (f : C_c(G, H)) :
     pointwiseSourceMap T hT μ C hBound (toCompletion μ f) =
       compactSupportInclusion μ (pointwiseCompactSupport T hT f) := by
   let _ : SeminormedAddCommGroup C_c(G, H) := compactSupportSeminormedAddCommGroup (H := H) μ
-  let _ : InnerProductSpace ℂ C_c(G, H) := compactSupportInnerProductSpace (H := H) μ
+  let _ : NormedSpace ℂ C_c(G, H) := compactSupportL2NormedSpace (H := H) μ
   let _ : UniformContinuousConstSMul ℂ (SeparatedCore (H := H) μ) :=
     uniformContinuousConstSMul_of_continuousConstSMul ℂ (SeparatedCore (H := H) μ)
   let _ : UniformContinuousConstSMul ℂ (Lp H 2 μ) :=
@@ -143,22 +160,28 @@ theorem pointwiseSourceMap_apply (f : C_c(G, H)) :
   rw [ContinuousLinearMap.fromCompletion_apply_coe]
   rfl
 
-variable [LocallyCompactSpace G]
+end Finite
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
-Assume `H` is complete. Assume `G` is locally compact.
+section Dense
+
+variable [BorelSpace G] (μ : Measure G) [μ.Regular]
+variable (C : ℝ) (hBound : ∀ s : G, ‖T s‖ ≤ C)
+variable [CompleteSpace H] [R1Space G] [LocallyCompactSpace G]
+
+/-- Let `G` be an R₁ topological space and let `H` be a complex normed space. Specify an operator
+field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give `G` its Borel
+σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`. Assume `H` is
+complete. Assume `G` is locally compact. A complex Hilbert space `H` is a special case.
 
 The bounded pointwise operator on the same vector-valued L2 carrier. -/
 def pointwiseOperator : Lp H 2 μ →L[ℂ] Lp H 2 μ :=
   (pointwiseSourceMap T hT μ C hBound).comp
     (completionToLp (H := H) μ).symm.toLinearIsometry.toContinuousLinearMap
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
-Assume `H` is complete. Assume `G` is locally compact.
+/-- Let `G` be an R₁ topological space and let `H` be a complex normed space. Specify an operator
+field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give `G` its Borel
+σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`. Assume `H` is
+complete. Assume `G` is locally compact. A complex Hilbert space `H` is a special case.
 
 The L2 operator retains the compact-support coefficient values. -/
 theorem pointwiseOperator_apply_compactSupport (f : C_c(G, H)) :
@@ -169,10 +192,10 @@ theorem pointwiseOperator_apply_compactSupport (f : C_c(G, H)) :
   rw [← completionToLp_apply μ f, LinearIsometryEquiv.symm_apply_apply]
   exact pointwiseSourceMap_apply T hT μ C hBound f
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
-Assume `H` is complete. Assume `G` is locally compact.
+/-- Let `G` be an R₁ topological space and let `H` be a complex normed space. Specify an operator
+field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give `G` its Borel
+σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`. Assume `H` is
+complete. Assume `G` is locally compact. A complex Hilbert space `H` is a special case.
 
 Every L2 vector has the pointwise operator-field action almost everywhere. -/
 theorem pointwiseOperator_ae_eq (ξ : Lp H 2 μ) :
@@ -210,10 +233,10 @@ theorem pointwiseOperator_ae_eq (ξ : Lp H 2 μ) :
     h₂.congr' (Eventually.of_forall fun n => h₄ (ns (ms n)))
   exact tendsto_nhds_unique houtput hpoint
 
-/-- Let `G` be an R₁ topological space and let `H` be a complex normed inner-product space. Specify
-an operator field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give
-`G` its Borel σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`.
-Assume `H` is complete. Assume `G` is locally compact.
+/-- Let `G` be an R₁ topological space and let `H` be a complex normed space. Specify an operator
+field `T : G → (H →L[ℂ] H)` for which `(s,x) ↦ T(s)x` is jointly continuous. Give `G` its Borel
+σ-algebra and let `μ` be a regular measure. Assume `‖T(s)‖ ≤ C` for every `s ∈ G`. Assume `H` is
+complete. Assume `G` is locally compact. A complex Hilbert space `H` is a special case.
 
 The pointwise bound controls every L2 vector image. -/
 theorem pointwiseOperator_norm_apply_le (ξ : Lp H 2 μ) :
@@ -223,6 +246,8 @@ theorem pointwiseOperator_norm_apply_le (ξ : Lp H 2 μ) :
   rw [hs]
   exact (T s).le_opNorm (ξ s) |>.trans
     (mul_le_mul_of_nonneg_right (hBound s) (norm_nonneg (ξ s)))
+
+end Dense
 
 end
 

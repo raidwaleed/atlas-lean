@@ -10,7 +10,6 @@
 - [Nonemptiness of one-way universal two-register automata is undecidable](part-01/nonemptiness-of-one-way-universal-two-register.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](part-01/bisimilarity-of-vpdra-sf-undecidable.md)
 - [Emptiness of nested data class memory automata of level two is undecidable](part-01/emptiness-of-level-two-nested-class-memory-automata.md)
-- [Nonemptiness of alternating one-register automata on data ω-words is undecidable](part-01/nonemptiness-of-alternating-one-register.md)
 - [Synchronization of nondeterministic register automata is undecidable](part-01/synchronization-of-register-automata.md)
 - [Labeled Cert](part-01/labeled-cert.md)
 - [Labeled Cert subset reachable append](part-01/labeled-cert-subset-reachable-append.md)

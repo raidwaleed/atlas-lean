@@ -14,6 +14,7 @@
 - [Heisenberg's uncertainty principle about the mean position](heisenberg-uncertainty-centered.md)
 - [Gaussian overlap from the covariance-adjusted uncertainty deficit](gaussian-fidelity-from-the-uncertainty-deficit.md)
 - [Heisenberg uncertainty principle](integral-sq-mul-norm-sq-mul-integral-sq.md)
-- [Sharp uncertainty bounds in each of the four Fourier eigenspaces](sharp-uncertainty-in-fourier-eigenspaces.md)
+- [An extended Hermite moment identity in a Fourier eigenspace](an-extended-hermite-moment-identity-in-a-fourier-eigenspace.md)
+- [Sharp uncertainty and stability in the four Fourier eigenspaces](sharp-phase-class-uncertainty-with-the-full-stability-equality-locus.md)
 - [Heisenberg uncertainty inequality with shifted moments](exists-const-sq-integral-sq-le-mul-shift.md)
 - [Weighted $L^2$ inequality for real Schwartz functions](integral-sq-le-two-mul-sqrt-integral-mul.md)

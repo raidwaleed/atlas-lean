@@ -63,69 +63,45 @@ theorem other_of_snd {x y : ℕ} (h : y ≠ x) : other x (y, x) = y := by simp [
 
 /-! ### Positions -/
 
-private theorem idxOf_aux (l : List ℕ) (y : ℕ) : ∀ m, m ≤ l.length →
-    ((List.range m).foldl
-      (fun r i => if decide (r = l.length) && decide (l.getD i 0 = y) then i else r)
-      l.length = l.length ∨
-    ((List.range m).foldl
-      (fun r i => if decide (r = l.length) && decide (l.getD i 0 = y) then i else r)
-      l.length < m ∧
-      l.getD ((List.range m).foldl
-        (fun r i => if decide (r = l.length) && decide (l.getD i 0 = y) then i else r)
-        l.length) 0 = y)) ∧
-    ((∃ i < m, l.getD i 0 = y) →
-      (List.range m).foldl
-        (fun r i => if decide (r = l.length) && decide (l.getD i 0 = y) then i else r)
-        l.length ≠ l.length)
-  | 0, _ => by simp
-  | m + 1, hm => by
-    obtain ⟨ih1, ih2⟩ := idxOf_aux l y m (by omega)
-    rw [List.range_succ, List.foldl_append]
-    simp only [List.foldl_cons, List.foldl_nil]
-    set r := (List.range m).foldl
-      (fun r i => if decide (r = l.length) && decide (l.getD i 0 = y) then i else r) l.length
-    by_cases hr : r = l.length
-    · by_cases hy : l.getD m 0 = y
-      · simp only [hr, hy, decide_true, Bool.and_self, ite_true]
-        refine ⟨Or.inr ⟨by omega, by simp⟩, fun _ => by omega⟩
-      · simp only [hr, hy, decide_true, decide_false, Bool.and_false, Bool.false_eq_true,
-          ite_false, true_or, true_and]
-        rintro ⟨i, hi, hiy⟩
-        rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
-        · exact absurd hr (ih2 ⟨i, hi, hiy⟩)
-        · exact absurd hiy hy
-    · simp only [hr, decide_false, Bool.false_and, Bool.false_eq_true, ite_false]
-      refine ⟨?_, fun _ => hr⟩
-      rcases ih1 with h | ⟨h1, h2⟩
-      · exact absurd h hr
-      · exact Or.inr ⟨by omega, h2⟩
+-- Either `y` is not in `l` and its position is the length, or the position is an index of `y`.
+private theorem idxOf_spec (l : List ℕ) (y : ℕ) :
+    idxOf l y = l.length ∧ y ∉ l ∨ idxOf l y < l.length ∧ l.getD (idxOf l y) 0 = y := by
+  let f := fun r i => if decide (r = l.length) && decide (l.getD i 0 = y) then i else r
+  have key (m : ℕ) (hm : m ≤ l.length) :
+      ((List.range m).foldl f l.length = l.length ∧ ∀ i < m, l.getD i 0 ≠ y) ∨
+        ((List.range m).foldl f l.length < m ∧
+          l.getD ((List.range m).foldl f l.length) 0 = y) := by
+    induction m with
+    | zero => simp
+    | succ m ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      generalize (List.range m).foldl f l.length = r at ih ⊢
+      rw [show f r m = if r = l.length ∧ l.getD m 0 = y then m else r by simp [f]]
+      split_ifs with h
+      · exact .inr ⟨m.lt_succ_self, h.2⟩
+      · rcases ih (by omega) with ⟨hr, hn⟩ | ⟨hr, hy⟩
+        · refine .inl ⟨hr, fun i hi => ?_⟩
+          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
+          exacts [hn i hi, fun hy => h ⟨hr, hy⟩]
+        · exact .inr ⟨by omega, hy⟩
+  refine (key _ (Nat.le_refl _)).imp_left fun ⟨h, hn⟩ => ⟨h, fun hy => ?_⟩
+  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hy
+  exact hn i hi (List.getD_eq_getElem _ _ hi)
 
 theorem idxOf_le (l : List ℕ) (y : ℕ) : idxOf l y ≤ l.length := by
-  rcases (idxOf_aux l y l.length (Nat.le_refl _)).1 with h | ⟨h, -⟩
-  · exact Nat.le_of_eq (show idxOf l y = l.length from h)
-  · exact Nat.le_of_lt h
+  have := idxOf_spec l y
+  omega
 
 theorem idxOf_lt_of_mem {l : List ℕ} {y : ℕ} (h : y ∈ l) :
-    idxOf l y < l.length ∧ l.getD (idxOf l y) 0 = y := by
-  obtain ⟨h1, h2⟩ := idxOf_aux l y l.length (Nat.le_refl _)
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h
-  have hne := h2 ⟨i, hi, by simp [List.getD_eq_getElem?_getD, hi]⟩
-  rcases h1 with h | h
-  · exact absurd h hne
-  · exact h
+    idxOf l y < l.length ∧ l.getD (idxOf l y) 0 = y :=
+  (idxOf_spec l y).resolve_left fun h' => h'.2 h
 
 theorem idxOf_eq_length_iff {l : List ℕ} {y : ℕ} : idxOf l y = l.length ↔ y ∉ l := by
-  constructor
-  · intro h hy
-    have := (idxOf_lt_of_mem hy).1
-    omega
-  · intro hy
-    rcases (idxOf_aux l y l.length (Nat.le_refl _)).1 with h | ⟨h1, h2⟩
-    · exact h
-    · exfalso
-      apply hy
-      rw [← h2, List.getD_eq_getElem _ _ h1]
-      exact List.getElem_mem h1
+  rcases idxOf_spec l y with h | ⟨h1, h2⟩
+  · simp [h]
+  · refine iff_of_false (Nat.ne_of_lt h1) (not_not.mpr ?_)
+    rw [← h2, List.getD_eq_getElem _ _ h1]
+    exact List.getElem_mem h1
 
 /-! ### Folds that filter -/
 
@@ -160,12 +136,7 @@ theorem contract_eq (C : List ℕ) (E : List (ℕ × ℕ)) :
 theorem mem_contract {C : List ℕ} {E : List (ℕ × ℕ)} {e : ℕ × ℕ} :
     e ∈ contract C E ↔ ∃ f ∈ E, contractV C f.1 ≠ contractV C f.2 ∧
       e = (contractV C f.1, contractV C f.2) := by
-  rw [contract_eq]
-  simp only [List.mem_map, List.mem_filter, Bool.not_eq_eq_eq_not, Bool.not_true,
-    decide_eq_false_iff_not]
-  constructor
-  · rintro ⟨f, ⟨hf, hne⟩, rfl⟩; exact ⟨f, hf, hne, rfl⟩
-  · rintro ⟨f, hf, hne, rfl⟩; exact ⟨f, ⟨hf, hne⟩, rfl⟩
+  simp [contract_eq, and_assoc, eq_comm (a := e)]
 
 theorem contractV_of_mem {C : List ℕ} {v : ℕ} (h : v ∈ C) : contractV C v = C.getD 0 0 := by
   simp [contractV, h]
@@ -181,9 +152,7 @@ theorem contractV_of_not_mem {C : List ℕ} {v : ℕ} (h : v ∉ C) : contractV 
 theorem mem_pairsOf {l : List ℕ} {e : ℕ × ℕ} :
     e ∈ pairsOf l ↔ ∃ j, 2 * j + 1 < l.length ∧ e = (l.getD (2 * j) 0, l.getD (2 * j + 1) 0) := by
   simp only [pairsOf, List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, by omega, rfl⟩
-  · rintro ⟨j, hj, rfl⟩; exact ⟨j, by omega, rfl⟩
+  exact exists_congr fun j => and_congr ⟨by omega, by omega⟩ eq_comm
 
 /-! ### Matchings -/
 
@@ -215,22 +184,14 @@ theorem IsMatching.eq_of_touch {E M : List (ℕ × ℕ)} (hM : IsMatching E M) {
 -- The matching partner of a vertex is unique.
 theorem IsMatching.partner_unique {E M : List (ℕ × ℕ)} (hM : IsMatching E M) {u v w : ℕ}
     (h1 : InM M u v) (h2 : InM M u w) : v = w := by
-  rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
-  · exact (Prod.ext_iff.mp (hM.eq_of_touch h1 h2 (x := u) (by simp) (by simp))).2
-  · have := hM.eq_of_touch h1 h2 (x := u) (by simp) (by simp)
-    simp only [Prod.mk.injEq] at this
-    have := hM.ne h1; simp_all
-  · have := hM.eq_of_touch h1 h2 (x := u) (by simp) (by simp)
-    simp only [Prod.mk.injEq] at this
-    have := hM.ne h1; simp_all
-  · exact (Prod.ext_iff.mp (hM.eq_of_touch h1 h2 (x := u) (by simp) (by simp))).1
+  rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2 <;>
+    have he := Prod.ext_iff.mp (hM.eq_of_touch h1 h2 (x := u) (by simp) (by simp)) <;>
+    have hne := hM.ne h1 <;> simp_all
 
 theorem InM.symm {M : List (ℕ × ℕ)} {u v : ℕ} (h : InM M u v) : InM M v u := Or.symm h
 
-theorem InM.covered {M : List (ℕ × ℕ)} {u v : ℕ} (h : InM M u v) : Covered M u := by
-  rcases h with h | h
-  · exact ⟨_, h, Or.inl rfl⟩
-  · exact ⟨_, h, Or.inr rfl⟩
+theorem InM.covered {M : List (ℕ × ℕ)} {u v : ℕ} (h : InM M u v) : Covered M u :=
+  h.elim (fun h => ⟨_, h, Or.inl rfl⟩) (fun h => ⟨_, h, Or.inr rfl⟩)
 
 theorem Adj.symm {E : List (ℕ × ℕ)} {u v : ℕ} (h : Adj E u v) : Adj E v u :=
   ⟨h.1.symm, h.2.symm⟩
@@ -246,10 +207,7 @@ def verts (F : List (ℕ × ℕ)) : List ℕ := F.flatMap (fun e => [e.1, e.2])
   | cons e F ih => simp [verts, List.flatMap_cons] at *; omega
 
 theorem mem_verts {F : List (ℕ × ℕ)} {x : ℕ} : x ∈ verts F ↔ Covered F x := by
-  simp only [verts, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false, Covered]
-  constructor
-  · rintro ⟨e, he, h | h⟩ <;> exact ⟨e, he, by omega⟩
-  · rintro ⟨e, he, h | h⟩ <;> exact ⟨e, he, by omega⟩
+  simp [verts, Covered, eq_comm]
 
 theorem nodup_verts_of_pairwise {F : List (ℕ × ℕ)} (hp : F.Pairwise Disj)
     (hne : ∀ e ∈ F, e.1 ≠ e.2) : (verts F).Nodup := by
@@ -257,15 +215,12 @@ theorem nodup_verts_of_pairwise {F : List (ℕ × ℕ)} (hp : F.Pairwise Disj)
   | nil => simp [verts]
   | cons e F ih =>
     rw [List.pairwise_cons] at hp
-    have h1 : ∀ x ∈ verts F, x ≠ e.1 ∧ x ≠ e.2 := by
-      intro x hx
+    have h1 (x) (hx : x ∈ verts F) : x ≠ e.1 ∧ x ≠ e.2 := by
       obtain ⟨f, hf, hfx⟩ := mem_verts.mp hx
       have := hp.1 f hf; unfold Disj at this; omega
     have hv : verts (e :: F) = e.1 :: e.2 :: verts F := by simp [verts]
-    rw [hv, List.nodup_cons, List.nodup_cons]
-    refine ⟨?_, fun hx => (h1 _ hx).2 rfl, ih hp.2 (fun f hf => hne f (by simp [hf]))⟩
-    simp only [List.mem_cons, not_or]
-    exact ⟨hne e (by simp), fun hx => (h1 _ hx).1 rfl⟩
+    have := ih hp.2 fun f hf => hne f (by simp [hf])
+    grind
 
 theorem IsMatching.nodup_verts {E M : List (ℕ × ℕ)} (hM : IsMatching E M) : (verts M).Nodup :=
   nodup_verts_of_pairwise hM.pairwise (fun _ he => hM.ne he)

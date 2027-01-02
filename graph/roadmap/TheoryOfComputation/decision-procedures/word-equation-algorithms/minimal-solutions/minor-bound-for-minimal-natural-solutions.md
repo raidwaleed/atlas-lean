@@ -8,18 +8,6 @@ $$
 
 with empty sums equal to zero. If $q\in\mathbb{Z}_{\ge 0}^r$ is a componentwise-minimal natural solution of $Ax=b$, $Cx\ge d$, then $q_j\le(w+r)M$ for every $j\in\{1,\ldots,r\}$.
 
-## Depends on
-
-- [Componentwise-minimal natural solution of an integer linear system](componentwise-minimal-natural-solution.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The source states the bound without a derivation. Split its formalization into a decomposition of the nonnegative feasible polyhedron, determinant estimates for vertices and integral recession generators, and a componentwise-minimality lemma controlling the coefficients of the recession generators.
-
 ## Sources
 
 - Artur Jeż, "Recompression: a simple and powerful technique for word equations", arXiv:1203.3705v3 (2014), https://arxiv.org/abs/1203.3705v3; Section 8, Claim 5, attributed there to Joachim von zur Gathen and Malte Sieveking and independently to J. L. Lambert.

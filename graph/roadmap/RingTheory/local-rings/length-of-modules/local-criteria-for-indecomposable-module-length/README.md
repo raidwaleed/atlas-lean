@@ -8,6 +8,9 @@ Finiteness of each indecomposable module’s length and a uniform bound on those
 ## Related results
 
 - [Artinian rings and modules](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/README.md)
+- [Maximal localization maps of a Gelfand ring are surjective](gelfand-maximal-localization-surjective.md)
+- [Indecomposable modules are concentrated at one Artinian valuation localization](indecomposable-module-unique-maximal-localization.md)
+- [Artinian valuation localizations force indecomposable modules to be cyclic](artinian-valuation-localizations-imply-cyclicity.md)
 - [Indecomposable modules over a clean ring localize at one maximal ideal](indecomposable-modules-over-a-clean-ring-localize-at-one-maximal-ideal.md)
 - [Restriction from a maximal localization preserves indecomposability](restriction-from-a-maximal-localization-preserves-indecomposability.md)
 - [A local ring with incomparable ideals has a non-finitely generated indecomposable module](non-chain-local-ring-indecomposable-witness.md)

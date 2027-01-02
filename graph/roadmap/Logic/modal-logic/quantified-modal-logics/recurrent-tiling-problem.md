@@ -14,14 +14,6 @@ $$(T_3) \quad \{m \in \mathbb N : f(0,m) = t_0\} \text{ is infinite}.$$
 
 The recurrent tiling problem asks, given $T$ and $t_0$, whether a recurrent tiling satisfying ($T_1$) through ($T_3$) exists.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Rybakov and D. Shkatov, "Algorithmic properties of first-order modal logics of linear Kripke frames in restricted languages", *Journal of Logic and Computation* 31(5):1266–1288, 2021, doi:10.1093/logcom/exab030; read as arXiv:2105.11811v1, <https://arxiv.org/abs/2105.11811v1>, whose numbering is used here: Section 3.1.

@@ -357,12 +357,12 @@ private theorem externalCycle_apply_eq {X' Y' : SmoothScheme k} (f : U ⟶ X) (�
       range_toSource_of_support_eq _ _ (D'.image_eq (ε z)), hζ]
     exact congrArg (fun a : externalScheme g h ⟶ (P.obj U V).scheme.left =>
       closure {a z.2.1.genericPoint}) hq
-  have hiff : D.image z = e ↔ D'.image (ε z) = e' := by
+  have hiff : e = D.image z ↔ e' = D'.image (ε z) := by
     constructor
     · intro hz
-      exact generator_graph_ext _ (hgraph f' φ' hg' hh' D' _) he' (by rw [← hr, hz, hee])
+      exact (generator_graph_ext _ (hgraph f' φ' hg' hh' D' _) he' (by rw [← hr, ← hz, hee])).symm
     · intro hz
-      exact generator_graph_ext _ (hgraph f φ hg hh D _) he (by rw [hr, hz, hee])
+      exact (generator_graph_ext _ (hgraph f φ hg hh D _) he (by rw [hr, ← hz, hee])).symm
   rw [Finsupp.smul_apply, Finsupp.smul_apply, hlen, generatorCycle, generatorCycle,
     Finsupp.single_apply, Finsupp.single_apply]
   simp only [hiff]
@@ -389,7 +389,7 @@ private theorem exists_image_of_externalCycle_ne_zero {g : Generator U X} {h : G
   unfold ExternalGeometry.cycle
   rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun z _ => ?_
-  rw [Finsupp.smul_apply, generatorCycle, Finsupp.single_apply, ite_eq_right (hc z), smul_zero]
+  rw [Finsupp.smul_apply, generatorCycle, Finsupp.single_apply, ite_eq_right (hc z).symm, smul_zero]
 
 private theorem range_toSource_graph (f : U ⟶ X) (z : irreducibleComponents U.scheme.left) :
     Set.range (toSource ((G.geometry U X f).image z)) = z.1 := by
@@ -417,7 +417,7 @@ private theorem exists_image_eq (f : U ⟶ X) (e : Generator U X)
   push Not at hc
   have h := graphCycle_apply G f e
   rw [ite_eq_left he, graphCycle_eq_sum, Finsupp.finsetSum_apply, Finset.sum_eq_zero fun z _ => by
-    rw [generatorCycle, Finsupp.single_apply, ite_eq_right (hc z)]] at h
+    rw [generatorCycle, Finsupp.single_apply, ite_eq_right (hc z).symm]] at h
   exact zero_ne_one h
 
 /- If the external products of cycles define a bifunctor on the category of finite correspondences,

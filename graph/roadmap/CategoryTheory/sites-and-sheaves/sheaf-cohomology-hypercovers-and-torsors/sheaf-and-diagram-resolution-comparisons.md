@@ -7,6 +7,15 @@ when the Čech complex of the sheaf itself suffices. The
 [hypercover comparison](hypercover-descent-for-injective-resolutions.md) instead
 uses a resolution of the coefficients in every simplicial degree.
 
+Functor categories and sheaves of modules admit resolution and derived comparison methods
+under their categorical existence hypotheses. Derived sections, tensor and Hom interact
+with sheafification, change of site and change of coefficients.
+
+Čech and hypercover constructions compute derived objects under the required acyclicity
+or descent conditions. Pointwise calculations and global derived calculations are
+separate, and finite exactness does not imply preservation of arbitrary products or limits.
+The diagram-category and sheaf branches retain their own model and descent hypotheses.
+
 ## Expansion
 
 - **Diagram categories.** Separate resolutions in a functor category from resolutions

@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Tactic.Ring.RingNF
+import Mathlib.Algebra.Order.Group.Nat
 
 /-!
 # Vanishing coefficients in a relation with powers of `1 - X²`

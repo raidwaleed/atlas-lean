@@ -12,6 +12,7 @@ public import Cslib.Foundations.Data.OmegaSequence.InfOcc
 public import CSLibExt.Computability.Languages.ContextSensitive.LBA
 public import Mathlib.Computability.TuringMachine.Tape
 public import Mathlib.Data.Seq.Defs
+import Mathlib.Order.Filter.Cofinite
 
 /-!
 # Non-recurrence through a machine state

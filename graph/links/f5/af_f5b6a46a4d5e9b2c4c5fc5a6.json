@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/sequences-and-series/convergence-of-continued-fractions/convergents-and-their-determinant-formula.md"}], "id": "af_f5b6a46a4d5e9b2c4c5fc5a6", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "GenContFract.determinant", "relation": "weaker"}]}, "org.autoform": {"not_ready": true}}}

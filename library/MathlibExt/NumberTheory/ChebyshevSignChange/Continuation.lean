@@ -14,6 +14,7 @@ import MathlibExt.NumberTheory.PrimeCounting.Uniform.PeriodicBounds
 import MathlibExt.Analysis.Complex.LogOnBall
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Continuation under an eventual sign assumption

@@ -19,6 +19,20 @@ triangular lattice they span. The kagome lattice has the sites `Λ ∪ (Λ + a�
 The sum over the neighbours is written as a `tsum`; by the first clause it is a sum of four
 terms.
 
+## Proof sketch
+
+The basis displacements $a_1/2$, $-a_2/2$ and their difference $a_3/2$ (up to sign) all have length $\ell$, which gives
+the nearest-neighbour bonds.
+
+## Context
+
+Research level. The sources write the model in second quantization; with each bond counted once it reads
+$H_0 = -t\sum_{\langle ij\rangle,\sigma}(c^\dagger_{i\sigma}c_{j\sigma} + \mathrm{h.c.})$, equivalently a sum over ordered nearest-neighbour
+pairs. The operator $H$ above is its action on the states with a single electron of a given spin, which is how the
+one-particle model is read.
+Further-neighbour hopping, spin–orbit coupling and Zeeman terms are added to $H_0$ when fitting real materials.
+Yamada, Soejima, Tsuji, Hirai, Dincă and Aoki predicted from first-principles calculations 2D MOFs whose frontier bands are fitted by this model, with the Fermi level at an approximately half-filled, nearly flat band; this is a computational design, not an experimental realization of an exactly flat band.
+
 ## Sources
 
 - M. G. Yamada, T. Soejima, N. Tsuji, D. Hirai, M. Dincă and H. Aoki, *First-principles design of a half-filled flat band of the kagome lattice in two-dimensional metal-organic frameworks*, Phys. Rev. B 94, 081102(R) (2016), https://doi.org/10.1103/PhysRevB.94.081102, arXiv:1510.00164v3, Eq. (1) with `t₁ = t`, `t₂ = 0`, and Fig. 1(c); D. L. Bergman, C. Wu and L. Balents, *Band touching from real-space topology in frustrated hopping models*, Phys. Rev. B 78, 125104 (2008), https://doi.org/10.1103/PhysRevB.78.125104, arXiv:0803.3628v2, Eq. (1) and Fig. 1.

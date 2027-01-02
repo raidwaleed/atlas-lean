@@ -569,182 +569,33 @@ theorem mapTensorPowObjIso_hom_add (G : Functor C D) [G.Monoidal]
             (mapTensorPowObjIso G X n).hom) := by
   induction n generalizing m with
   | zero =>
-      have hTensor :
-          (G.obj (tensorPowObj X m) ◁ Functor.OplaxMonoidal.η G) ≫
-              ((mapTensorPowObjIso G X m).hom ▷ 𝟙_ D) =
-            (mapTensorPowObjIso G X m).hom ⊗ₘ
-              Functor.OplaxMonoidal.η G := by
-        rw [← id_tensorHom, ← tensorHom_id,
-          tensorHom_comp_tensorHom, Category.id_comp,
-          Category.comp_id]
       change (mapTensorPowObjIso G X m).hom ≫
           (rightUnitor (tensorPowObj (G.obj X) m)).inv =
         G.map (rightUnitor (tensorPowObj X m)).inv ≫
           Functor.OplaxMonoidal.δ G (tensorPowObj X m) (𝟙_ C) ≫
             ((mapTensorPowObjIso G X m).hom ⊗ₘ
               Functor.OplaxMonoidal.η G)
-      calc
-        (mapTensorPowObjIso G X m).hom ≫
-              (rightUnitor (tensorPowObj (G.obj X) m)).inv =
-            (rightUnitor (G.obj (tensorPowObj X m))).inv ≫
-              ((mapTensorPowObjIso G X m).hom ▷ 𝟙_ D) :=
-          rightUnitor_inv_naturality _
-        _ = (G.map (rightUnitor (tensorPowObj X m)).inv ≫
-              Functor.OplaxMonoidal.δ G (tensorPowObj X m) (𝟙_ C) ≫
-              G.obj (tensorPowObj X m) ◁ Functor.OplaxMonoidal.η G) ≫
-                ((mapTensorPowObjIso G X m).hom ▷ 𝟙_ D) := by
-          rw [Functor.OplaxMonoidal.right_unitality]
-        _ = G.map (rightUnitor (tensorPowObj X m)).inv ≫
-              Functor.OplaxMonoidal.δ G (tensorPowObj X m) (𝟙_ C) ≫
-                ((mapTensorPowObjIso G X m).hom ⊗ₘ
-                  Functor.OplaxMonoidal.η G) := by
-          simp only [Category.assoc, hTensor]
+      rw [rightUnitor_inv_naturality, Functor.OplaxMonoidal.right_unitality G,
+        tensorHom_def']
+      simp only [Category.assoc]
   | succ n ih =>
-      let pM := (mapTensorPowObjIso G X m).hom
-      let pN := (mapTensorPowObjIso G X n).hom
-      let addC := (tensorPowAddIso X m n).hom
-      let addD := (tensorPowAddIso (G.obj X) m n).hom
-      have hTensorComp :
-          ((mapTensorPowObjIso G X (m + n)).hom ⊗ₘ 𝟙 (G.obj X)) ≫
-              (addD ⊗ₘ 𝟙 (G.obj X)) =
-            ((mapTensorPowObjIso G X (m + n)).hom ≫ addD) ⊗ₘ
-              𝟙 (G.obj X) := by
-        rw [tensorHom_comp_tensorHom, Category.comp_id]
-      have hInduction :
-          Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-              (((mapTensorPowObjIso G X (m + n)).hom ≫ addD) ⊗ₘ
-                𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom =
-            Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-              ((G.map addC ≫
-                Functor.OplaxMonoidal.δ G
-                  (tensorPowObj X m) (tensorPowObj X n) ≫
-                (pM ⊗ₘ pN)) ⊗ₘ 𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom := by
-        have h := congrArg (fun f =>
-          Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-            (f ⊗ₘ 𝟙 (G.obj X)) ≫ (associator _ _ _).hom) (ih m)
-        simpa only [pM, pN, addC, addD,
-          Functor.Monoidal.μIso_inv] using h
-      have hSplit :
-          ((G.map addC ≫
-              Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n) ≫
-              (pM ⊗ₘ pN)) ⊗ₘ 𝟙 (G.obj X)) =
-            (G.map addC ⊗ₘ 𝟙 (G.obj X)) ≫
-              (Functor.OplaxMonoidal.δ G
-                  (tensorPowObj X m) (tensorPowObj X n) ⊗ₘ
-                𝟙 (G.obj X)) ≫
-              ((pM ⊗ₘ pN) ⊗ₘ 𝟙 (G.obj X)) := by
-        rw [tensorHom_comp_tensorHom, tensorHom_comp_tensorHom,
-          Category.comp_id]
-        simp only [Category.comp_id]
-      have hDelta :
-          Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-              (G.map addC ⊗ₘ 𝟙 (G.obj X)) =
-            G.map (addC ⊗ₘ 𝟙 X) ≫
-              Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m ⊗ tensorPowObj X n) X := by
-        simpa only [G.map_id] using
-          (Functor.OplaxMonoidal.δ_natural G addC (𝟙 X))
-      have hOplax := Functor.OplaxMonoidal.associativity G
-        (tensorPowObj X m) (tensorPowObj X n) X
-      have hOplax' :
-          Functor.OplaxMonoidal.δ G
-              (tensorPowObj X m ⊗ tensorPowObj X n) X ≫
-              (Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n) ⊗ₘ
-                  𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom =
-            G.map (associator _ _ _).hom ≫
-              Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n ⊗ X) ≫
-              (G.obj (tensorPowObj X m) ◁
-                Functor.OplaxMonoidal.δ G (tensorPowObj X n) X) := by
-        simpa only [tensorHom_id] using hOplax
-      have hLast :
-          (G.obj (tensorPowObj X m) ◁
-              Functor.OplaxMonoidal.δ G (tensorPowObj X n) X) ≫
-              (pM ⊗ₘ (pN ⊗ₘ 𝟙 (G.obj X))) =
-            pM ⊗ₘ
-              (Functor.OplaxMonoidal.δ G (tensorPowObj X n) X ≫
-                (pN ⊗ₘ 𝟙 (G.obj X))) := by
-        rw [← id_tensorHom, tensorHom_comp_tensorHom,
-          Category.id_comp]
       change
         (Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
             ((mapTensorPowObjIso G X (m + n)).hom ⊗ₘ 𝟙 (G.obj X))) ≫
-          ((addD ⊗ₘ 𝟙 (G.obj X)) ≫
-            (associator _ _ _).hom) =
-        G.map ((addC ⊗ₘ 𝟙 X) ≫ (associator _ _ _).hom) ≫
+          ((tensorPowAddIso (G.obj X) m n).hom ⊗ₘ 𝟙 (G.obj X)) ≫
+            (associator _ _ _).hom =
+        G.map (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 X) ≫ (associator _ _ _).hom) ≫
           Functor.OplaxMonoidal.δ G
             (tensorPowObj X m) (tensorPowObj X n ⊗ X) ≫
-          (pM ⊗ₘ
+          ((mapTensorPowObjIso G X m).hom ⊗ₘ
             (Functor.OplaxMonoidal.δ G (tensorPowObj X n) X ≫
-              (pN ⊗ₘ 𝟙 (G.obj X))))
-      calc
-        (Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-              ((mapTensorPowObjIso G X (m + n)).hom ⊗ₘ 𝟙 (G.obj X))) ≫
-            ((addD ⊗ₘ 𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom) =
-          Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-            (((mapTensorPowObjIso G X (m + n)).hom ≫ addD) ⊗ₘ
-              𝟙 (G.obj X)) ≫
-                (associator _ _ _).hom := by
-          slice_lhs 2 3 => rw [hTensorComp]
-        _ = Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-            ((G.map addC ≫
-              Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n) ≫
-              (pM ⊗ₘ pN)) ⊗ₘ 𝟙 (G.obj X)) ≫
-                (associator _ _ _).hom := by
-          exact hInduction
-        _ = (Functor.OplaxMonoidal.δ G (tensorPowObj X (m + n)) X ≫
-              (G.map addC ⊗ₘ 𝟙 (G.obj X))) ≫
-            (Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n) ⊗ₘ
-              𝟙 (G.obj X)) ≫
-            ((pM ⊗ₘ pN) ⊗ₘ 𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom := by
-          rw [hSplit]
-          simp only [Category.assoc]
-        _ = (G.map (addC ⊗ₘ 𝟙 X) ≫
-              Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m ⊗ tensorPowObj X n) X) ≫
-            (Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n) ⊗ₘ
-              𝟙 (G.obj X)) ≫
-            ((pM ⊗ₘ pN) ⊗ₘ 𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom := by
-          rw [hDelta]
-        _ = G.map (addC ⊗ₘ 𝟙 X) ≫
-            (Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m ⊗ tensorPowObj X n) X ≫
-              (Functor.OplaxMonoidal.δ G
-                  (tensorPowObj X m) (tensorPowObj X n) ⊗ₘ
-                𝟙 (G.obj X)) ≫
-              (associator _ _ _).hom) ≫
-            (pM ⊗ₘ (pN ⊗ₘ 𝟙 (G.obj X))) := by
-          rw [associator_naturality]
-          simp only [Category.assoc]
-        _ = G.map (addC ⊗ₘ 𝟙 X) ≫
-            (G.map (associator _ _ _).hom ≫
-              Functor.OplaxMonoidal.δ G
-                (tensorPowObj X m) (tensorPowObj X n ⊗ X) ≫
-              (G.obj (tensorPowObj X m) ◁
-                Functor.OplaxMonoidal.δ G (tensorPowObj X n) X)) ≫
-            (pM ⊗ₘ (pN ⊗ₘ 𝟙 (G.obj X))) := by
-          exact congrArg (fun f => G.map (addC ⊗ₘ 𝟙 X) ≫ f ≫
-            (pM ⊗ₘ (pN ⊗ₘ 𝟙 (G.obj X)))) hOplax'
-        _ = G.map ((addC ⊗ₘ 𝟙 X) ≫
-              (associator _ _ _).hom) ≫
-            Functor.OplaxMonoidal.δ G
-              (tensorPowObj X m) (tensorPowObj X n ⊗ X) ≫
-            (pM ⊗ₘ
-              (Functor.OplaxMonoidal.δ G (tensorPowObj X n) X ≫
-                (pN ⊗ₘ 𝟙 (G.obj X)))) := by
-          rw [G.map_comp]
-          simp only [Category.assoc, hLast]
+              ((mapTensorPowObjIso G X n).hom ⊗ₘ 𝟙 (G.obj X))))
+      rw [Category.assoc, tensorHom_comp_tensorHom_assoc, ih m, Category.comp_id]
+      simp only [tensorHom_id, comp_whiskerRight, Category.assoc,
+        Functor.Monoidal.μIso_inv, G.map_comp]
+      rw [Functor.OplaxMonoidal.δ_natural_left_assoc,
+        ← tensorHom_id (_ ⊗ₘ _), associator_naturality,
+        Functor.OplaxMonoidal.associativity_assoc, whiskerLeft_comp_tensorHom, tensorHom_id]
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in

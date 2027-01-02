@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.PseudorandomGrassmann.ExceptionalConvolution
 public import MathlibExt.Combinatorics.PseudorandomGrassmann.GlobalRestrictions
+import Mathlib.Data.FunLike.Fintype
 
 /-!
 # Realizing frequency marks on two consecutive ranks

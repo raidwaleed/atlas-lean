@@ -16,6 +16,14 @@ $$\frac{d}{dt}\int_V u\, dV + \oint_{\partial V} S\cdot n\, dA = -\int_V E\cdot 
 
 The divergence equations are not used.
 
+## Proof sketch
+
+As in the source (Section 27-3, Eqs. (27.6)–(27.15)), use the product rule $\nabla\cdot(B\times E) = E\cdot(\nabla\times B) - B\cdot(\nabla\times E)$, substitute both curl equations, and recognize $E\cdot\partial_t E = \tfrac12\partial_t |E|^2$ and $B\cdot\partial_t B = \tfrac12\partial_t |B|^2$. The integral form follows from the [divergence theorem on the box](../electromagnetic-fields-and-waves/charge-conservation-through-the-faces-of-a-box/sum-box-outward-flux-eq-integral-diverge.md) and differentiation under the integral sign. With $\mu_0 = 1/(\epsilon_0 c^2)$, $S = E\times B/\mu_0$.
+
+## Remarks
+
+The source's claims beyond the statement above. The density $u$ and flux $S$ are not unique: the source shows other choices satisfying the same balance (Section 27-4).
+
 ## Sources
 
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II, New Millennium Edition, Basic Books, 2010, Section 27-2 and Section 27-3, Eqs. (27.6)–(27.15), and Section 27-4; free online edition, California Institute of Technology, [Chapter 27](https://www.feynmanlectures.caltech.edu/II_27.html).

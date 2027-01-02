@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Automata.TwoWayNA.TwoWayDFA
 public import Mathlib.Computability.DFA
+import Cslib.Computability.Languages.RegularLanguage
 
 @[expose] public section
 

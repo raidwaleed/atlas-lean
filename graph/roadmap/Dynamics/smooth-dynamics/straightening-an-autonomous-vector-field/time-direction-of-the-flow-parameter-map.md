@@ -1,6 +1,6 @@
 # Time direction of the flow parameter map
 
-For the map $\Psi(t,z)=\Phi(t,(0,z))$ of a normalized $C^k$ vector field, the derivative with respect to the first coordinate at every point of this maximal parameter domain is the original vector field at the image point:
+Let $n\ge1$, let $M\subseteq\mathbb R^n$ be open with $0\in M$, and let $f:M\to\mathbb R^n$ be a $C^k$ autonomous vector field, $k\ge1$, with $f(0)=e_1=(1,0,\ldots,0)$. For the map $\Psi(t,z)=\Phi(t,(0,z))$, with $\Phi$ the flow of $f$, the derivative with respect to the first coordinate at every point of the parameter domain is the original vector field at the image point:
 
 $$
 D\Psi(t,z)e_1=\partial_t\Psi(t,z)=f(\Psi(t,z)).
@@ -9,11 +9,12 @@ $$
 ## Depends on
 
 - [Flow parameters from a coordinate hyperplane](flow-parameters-from-a-coordinate-hyperplane.md)
+- [Parameter domain of the flow from a coordinate hyperplane](parameter-domain-of-the-flow-from-a-hyperplane.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
-- [The flow domain is open](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/is-open-maximal-mflow-domain.md)
+- [Openness of the flow parameter domain](openness-of-the-flow-parameter-domain.md)
 - [Is MIntegral Curve On maximal MIntegral Curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/is-mintegral-curve-on-maximal-mintegral.md)
 - [Smooth dependence on initial data](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
 - [Jacobian entries at a point of differentiability](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md)

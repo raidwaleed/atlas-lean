@@ -86,20 +86,20 @@ does not use the affineness of `W`; it is retained because only on affine `W` do
 global sections generate the lines, so that the tensor relation fixes the action on the
 whole tensor and the quotient is the equivariant Picard group. -/
 def picardRelations [_hW : IsAffine W.left] :
-    AddSubgroup (FreeAbelianGroup (LinearizedLineBundle G W)) :=
+    AddSubgroup (FreeAddCommGroup (LinearizedLineBundle G W)) :=
   AddSubgroup.closure {z |
     (∃ (L M : LinearizedLineBundle G W), Nonempty (LineIso G W L M) ∧
-      z = FreeAbelianGroup.of L - FreeAbelianGroup.of M) ∨
+      z = FreeAddCommGroup.of L - FreeAddCommGroup.of M) ∨
     (∃ (L M N : LinearizedLineBundle G W), Nonempty (TensorLine G W L M N) ∧
-      z = FreeAbelianGroup.of N - FreeAbelianGroup.of L - FreeAbelianGroup.of M) ∨
+      z = FreeAddCommGroup.of N - FreeAddCommGroup.of L - FreeAddCommGroup.of M) ∨
     (∃ L : LinearizedLineBundle G W, Nonempty (TrivialLine G W L) ∧
-      z = FreeAbelianGroup.of L)}
+      z = FreeAddCommGroup.of L)}
 
 abbrev EquivariantPicard [IsAffine W.left] :=
-  FreeAbelianGroup (LinearizedLineBundle G W) ⧸ picardRelations G W
+  FreeAddCommGroup (LinearizedLineBundle G W) ⧸ picardRelations G W
 
 def lineClass [IsAffine W.left] (L : LinearizedLineBundle G W) : EquivariantPicard G W :=
-  QuotientAddGroup.mk' (picardRelations G W) (FreeAbelianGroup.of L)
+  QuotientAddGroup.mk' (picardRelations G W) (FreeAddCommGroup.of L)
 
 variable {G W}
 

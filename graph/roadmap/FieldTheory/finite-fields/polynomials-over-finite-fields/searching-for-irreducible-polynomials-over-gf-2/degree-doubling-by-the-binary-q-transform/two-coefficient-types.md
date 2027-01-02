@@ -10,6 +10,7 @@ For a monic irreducible $f(X)=\sum_{i=0}^n a_iX^i$ over $\mathbb F_2$, with $n\g
 | $(0,0)$ | $(D,n)$ |
 
 The first entry is the coefficient just below the leading one; the second is the linear coefficient. In degree one these are the constant coefficient and the leading coefficient, respectively.
+In degree two both entries are the coefficient $a_1$: the two positions are not required to be distinct.
 
 ## Depends on
 
@@ -19,10 +20,6 @@ The first entry is the coefficient just below the leading one; the second is the
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Index coefficients by their powers in the original polynomial. The comparisons use the two field elements of $\mathbb F_2$ and do not require the two chosen positions to be distinct.
 
 ## Sources
 

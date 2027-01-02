@@ -83,7 +83,7 @@ theorem trdeg_residueField_lt {R : Type u} [CommRing R] [Algebra k R] [Algebra.F
     {p q : Ideal R} [p.IsPrime] [q.IsPrime] (h : p < q) :
     Algebra.trdeg k q.ResidueField < Algebra.trdeg k p.ResidueField := by
   rw [trdeg_fractionRing_eq (D := R ⧸ q), trdeg_fractionRing_eq (D := R ⧸ p)]
-  let Q := q.map (Ideal.Quotient.mkₐ k p)
+  let Q := q.map (RingHomClass.toRingHom (Ideal.Quotient.mkₐ k p))
   have hker : RingHom.ker (Ideal.Quotient.mkₐ k p : R →+* R ⧸ p) ≤ q := by
     change RingHom.ker (Ideal.Quotient.mk p) ≤ q
     rw [Ideal.mk_ker]
@@ -177,14 +177,13 @@ theorem trdeg_residueField_eq {Y : Scheme.{u}} (φ : k →+* Γ(Y, ⊤)) {V : Y.
   let _ : Algebra k P.ResidueField := (((algebraMap Γ(Y, V) P.ResidueField).comp
     ((Y.presheaf.map (homOfLE le_top).op).hom.comp φ)).toAlgebra)
   let e : Y.residueField y ≃ₐ[k] P.ResidueField :=
-    { e₂ with
-      commutes' := fun c ↦ by
+    (AlgEquiv.ofRingEquiv e₂ (fun c ↦ by
         change e₂ (Y.residue y (Y.presheaf.germ ⊤ y trivial (φ c))) =
           algebraMap Γ(Y, V) P.ResidueField (Y.presheaf.map (homOfLE le_top).op (φ c))
         rw [← Y.presheaf.germ_res (homOfLE le_top) y hy, ConcreteCategory.comp_apply]
         change IsLocalRing.residue _ (e₁ (algebraMap Γ(Y, V) (Y.presheaf.stalk y) _)) = _
         rw [AlgEquiv.commutes]
-        rfl }
+        rfl))
   exact e.trdeg_eq
 
 end Schemes

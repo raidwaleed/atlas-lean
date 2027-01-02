@@ -12,5 +12,5 @@ For $z=-72$, the absolute value has factorization $2^3\cdot3^2$, so the radical 
 
 ## In Mathlib
 
-- [`Int.radical_natAbs_eq_radical`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Radical/NatInt.lean#L129 "Int.radical_natAbs_eq_radical") — taking the natural-number radical of the absolute value and casting back to the integers preserves the radical.
-- [`Int.radical_eq_one_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Radical/NatInt.lean#L149 "Int.radical_eq_one_iff") — the only integers with radical one are those with absolute value at most one.
+- [`Int.radical_natAbs_eq_radical`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/Radical/NatInt.lean#L132 "Int.radical_natAbs_eq_radical") — taking the natural-number radical of the absolute value and casting back to the integers preserves the radical.
+- [`Int.radical_eq_one_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/Radical/NatInt.lean#L152 "Int.radical_eq_one_iff") — the only integers with radical one are those with absolute value at most one.

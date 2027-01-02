@@ -33,34 +33,35 @@ variable {T : ℝ} [Fact (0 < T)]
 
 -- The mode -3 is integrated by every translated grid of size at least 4.
 example : ∀ N ≥ 4, ∀ x : AddCircle T,
-    (∑ j ∈ range N, fourier (-3) (x + j • (↑(T / N) : AddCircle T))) / N =
-      fourierCoeff (T := T) (fourier (-3)) 0 := by
-  apply (all_shifted_grids_exact_iff (fourier (-3)) 4 (by decide)).mpr
-  intro k hk; rw [fourierCoeff_fourier, Pi.single_eq_of_ne _]
+    (∑ j ∈ range N, AddCircle.fourier (-3) (x + j • (↑(T / N) : AddCircle T))) / N =
+      AddCircle.fourierCoeff (T := T) (AddCircle.fourier (-3)) 0 := by
+  apply (all_shifted_grids_exact_iff (AddCircle.fourier (-3)) 4 (by decide)).mpr
+  intro k hk; rw [AddCircle.fourierCoeff_fourier, Pi.single_eq_of_ne _]
   rintro rfl; norm_num at hk
 
 -- Size 3 fails for that same mode because the nonzero frequency is divisible by 3.
 example : ¬ ∀ x : AddCircle T,
-    (∑ j ∈ range 3, fourier (-3) (x + j • (↑(T / 3) : AddCircle T))) / 3 =
-      fourierCoeff (T := T) (fourier (-3)) 0 := by
+    (∑ j ∈ range 3, AddCircle.fourier (-3) (x + j • (↑(T / 3) : AddCircle T))) / 3 =
+      AddCircle.fourierCoeff (T := T) (AddCircle.fourier (-3)) 0 := by
   intro ht
-  have h := ((shifted_grid_exact_iff (T := T) (fourier (-3)) 3 (by decide)).mp
+  have h := ((shifted_grid_exact_iff (T := T) (AddCircle.fourier (-3)) 3 (by decide)).mp
     (by simpa using ht)) (-3) (by decide) (by decide)
-  simp [fourierCoeff_fourier] at h
+  simp [AddCircle.fourierCoeff_fourier] at h
 
 -- Requiring all grids of size at least two eliminates both signs of the second harmonic.
 example (f : C(AddCircle T, ℂ))
     (h : ∀ N ≥ 2, ∀ x, (∑ j ∈ range N, f (x + j • (↑(T / N) : AddCircle T))) / N =
-      fourierCoeff f 0) : fourierCoeff f 2 = 0 ∧ fourierCoeff f (-2) = 0 := by
+      AddCircle.fourierCoeff f 0) :
+    AddCircle.fourierCoeff f 2 = 0 ∧ AddCircle.fourierCoeff f (-2) = 0 := by
   have hv := (all_shifted_grids_exact_iff f 2 (by decide)).mp h
   exact ⟨hv 2 (by decide), hv (-2) (by decide)⟩
 
 -- The sine series above has signed dyadic frequencies. For any continuous function supported on
 -- those frequencies in the Fourier domain, every translated three-point grid is exact.
 example (f : C(AddCircle T, ℂ))
-    (hf : ∀ k : ℤ, fourierCoeff f k ≠ 0 → ∃ m : ℕ, k.natAbs = 2 ^ m) :
+    (hf : ∀ k : ℤ, AddCircle.fourierCoeff f k ≠ 0 → ∃ m : ℕ, k.natAbs = 2 ^ m) :
     ∀ x : AddCircle T, (∑ j ∈ range 3, f (x + j • (↑(T / 3) : AddCircle T))) / 3 =
-      fourierCoeff f 0 := by
+      AddCircle.fourierCoeff f 0 := by
   have he := (shifted_grid_exact_iff f 3 (by decide)).mpr
   apply_mod_cast he ?_
   intro k _ hd; by_contra hn; obtain ⟨m, hm⟩ := hf k hn

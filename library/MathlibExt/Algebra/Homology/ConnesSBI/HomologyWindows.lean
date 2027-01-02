@@ -93,13 +93,13 @@ abbrev Hom.ordinaryHomologyShortComplexMap (F : D ⟶ D') (n : ℕ) :
 @[simp]
 theorem Hom.cyclicHomologyShortComplexMap_τ₂ (F : D ⟶ D') (n : ℕ) :
     (F.cyclicHomologyShortComplexMap n).τ₂ = F.hcMap (n + 2) :=
-  rfl
+  rfl.symm
 
 /-- The ordinary short-complex map uses the ordinary homology map on its middle object. -/
 @[simp]
 theorem Hom.ordinaryHomologyShortComplexMap_τ₂ (F : D ⟶ D') (n : ℕ) :
     (F.ordinaryHomologyShortComplexMap n).τ₂ = F.hMap (n + 2) :=
-  rfl
+  rfl.symm
 
 end CategoryTheory.ConnesSBIPresentation
 

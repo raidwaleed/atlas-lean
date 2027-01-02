@@ -3,7 +3,7 @@
 Let $E$ be a finite-dimensional complex inner product
 space, $A$ and $B$ self-adjoint operators on $E$, $S \subseteq \mathbb R$ a convex set that
 contains the spectra of $A$ and $B$, and $f, f' : \mathbb R \to \mathbb R$ such that $f$ is convex
-on $S$ and has derivative $f'(b)$ at every point $b$ of the spectrum of $B$. Then
+on $S$ and has derivative $f'(b)$ within $S$ at every point $b$ of the spectrum of $B$. Then
 
 $$\operatorname{Re}\operatorname{tr}\bigl(f'(B)(A-B)\bigr)
   \le \operatorname{Re}\operatorname{tr} f(A) - \operatorname{Re}\operatorname{tr} f(B),$$
@@ -13,7 +13,7 @@ $A = \sum_\lambda \lambda P_\lambda$, and likewise for $f(B)$ and $f'(B)$.
 
 ## Remarks
 
-**The source's version.** Nielsen and Chuang pose the problem for a convex function $f$ from the real numbers to the real numbers; convexity of $f$ only on $S$, the derivative $f'$ only on the spectrum of $B$, and the real parts of the traces are this statement's form. (Problem 11.1, p. 525 by the book's index.)
+**The source's version.** Nielsen and Chuang pose the problem for a convex function $f$ from the real numbers to the real numbers; convexity of $f$ only on $S$, the derivative $f'$ only within $S$ and only on the spectrum of $B$, and the real parts of the traces are this statement's form. The version that asks $f$ to have derivative $f'(b)$ at each such $b$, as AxQM's `generalized_klein_inequality` does, is the special case. (Problem 11.1, p. 525 by the book's index.)
 
 ## Sources
 

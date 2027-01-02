@@ -2,6 +2,9 @@
 
 The smooth Thom class and real de Rham Thom isomorphism for oriented vector bundles, recovery of the Euler class via the zero section, unoriented and oriented smooth cobordism rings, the Pontryagin–Thom collapse, characteristic numbers, and Thom's cobordism theorems.
 
+Mathematics Subject Classification (MSC2020): 57R75.
+
+- [Unoriented and oriented cobordism: core results](unoriented-and-oriented-cobordism-core-results.md)
 - [Thom class and real de Rham Thom isomorphism](de-rham-thom-class-and-isomorphism.md)
 - [Euler class as zero-section pullback of the Thom class](euler-class-as-zero-section-pullback.md)
 - [Unoriented and oriented smooth cobordism rings](smooth-cobordism-rings.md)

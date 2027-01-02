@@ -285,14 +285,6 @@ theorem exampleTail_pos (s : ℝ) : 0 < exampleTail s := by
   have : 0 ≤ max s 0 := le_max_right s 0
   positivity
 
--- The tail of the example is nonincreasing.
-private theorem exampleTail_antitone : Antitone exampleTail := fun a b hab => by
-  unfold exampleTail
-  have ha : 0 ≤ max a 0 := le_max_right a 0
-  have hb : max a 0 ≤ max b 0 := max_le_max hab le_rfl
-  apply one_div_le_one_div_of_le (by positivity)
-  exact pow_le_pow_left₀ (by linarith) (by linarith) 2
-
 /-- **The ratios of the tail of the example tend to one.** Let $G(s) = 1/(1 + \max(s, 0))^2$. For
 every $h \ge 0$, $G(s + h)/G(s)$ tends to $1$ as $s \to \infty$.
 

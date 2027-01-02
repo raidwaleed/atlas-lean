@@ -9,8 +9,11 @@ A quota leaves a seat unavailable to a majority applicant even when no minority 
 ## Statements
 
 - [School choice with majority quotas and minority reserves](school-choice-with-minority-reserves.md)
-- [Minority reserves improve on majority quotas](minority-reserves-improve-on-majority-quotas.md)
+- [Minority reserves and matchings stable under majority quotas](minority-reserves-improve-on-majority-quotas.md)
 - [Deferred acceptance with minority reserves](deferred-acceptance-with-minority-reserves.md)
+- [Strategy-proof school-choice mechanism](strategy-proof-school-choice-mechanism.md)
+- [Weakly group strategy-proof school-choice mechanism](weakly-group-strategy-proof-school-choice-mechanism.md)
+- [Strongly group strategy-proof school-choice mechanism](strongly-group-strategy-proof-school-choice-mechanism.md)
 - [Reserves at most the minority counts keep a stable matching stable](reserves-at-most-the-minority-counts-keep-a-stable-matching-stable.md)
 
 ## Related topics

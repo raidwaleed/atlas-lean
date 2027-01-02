@@ -6,9 +6,9 @@ Let $R$ be a finite [shallow term rewriting system](shallow-term-rewriting-syste
 
 ## Remarks
 
-The source states: "In the case where $R$ is left-shallow, we will also assume that $R$ is, indeed, left-flat. If this was not the case, we proceed by applying several times the following transformation step a), until $R$ is left-flat." (p. 5), "We will also assume that all rules in $R$ are right-flat. If this was not the case, as before we proceed by applying several times the following transformation step b), until the obtained TRS is right-flat." (p. 6), and "Every step (a or b) decreases the total sum of the number of positions at depth more than one in all the left-hand and right-hand sides of $R$." (p. 6).
+In the source the two phases prepare its proofs: a left-shallow $R$ may be taken to be left-flat, because repeated use of step a) makes it so (p. 5), and all rules may be taken to be right-flat, because repeated use of step b) makes them so (p. 6). That each step decreases the number of positions counted above is also said there (p. 6).
 
-The source's claims beyond the statement above. "Moreover, also at every step, the total size of the TRS increases by at most the size of two constants. Hence, this process terminates in linear time and the size of the resulting flat TRS is within a constant factor of the size of the original shallow TRS." (p. 6).
+The source's claims beyond the statement above. Each step also makes the system larger by at most two constants. From this the source concludes that the process ends in linear time and that the flat system it reaches is larger than the shallow one by at most a constant factor (p. 6).
 
 ## Depends on
 

@@ -6,6 +6,7 @@ Fix one group law and look for a second law making a skew left brace. A regular 
 - [The regular subgroup of a skew left brace](regular-subgroup-of-a-skew-brace.md)
 - [The second projection of a regular subgroup of the holomorph](second-projection.md)
 - [The skew left brace induced by a regular subgroup](skew-brace-from-a-regular-subgroup.md)
+- [Transport of a brace law under a fixed relabeling](transport-of-a-brace-law-under-relabeling.md)
 - [Brace laws on a fixed group up to isomorphism](isomorphism-and-automorphism-conjugacy.md)
 
 ## The lambda maps and the holomorph construction

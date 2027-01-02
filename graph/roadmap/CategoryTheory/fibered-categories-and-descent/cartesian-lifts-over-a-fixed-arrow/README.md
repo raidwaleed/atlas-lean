@@ -12,4 +12,4 @@ The comparison arrow stays in one fibre. Strong cartesianness tests more general
 
 ## In Mathlib
 
-- [A morphism lying over a specified base arrow](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/FiberedCategory/HomLift.lean#L52 "CategoryTheory.Functor.IsHomLift")
+- [A morphism lying over a specified base arrow](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/FiberedCategory/HomLift.lean#L56 "CategoryTheory.Functor.IsHomLift")

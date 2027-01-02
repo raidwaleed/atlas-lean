@@ -12,6 +12,7 @@ public import Mathlib.LinearAlgebra.TensorProduct.Basis
 public import Mathlib.RingTheory.LocalRing.Module
 public import Mathlib.RingTheory.Spectrum.Prime.FreeLocus
 public import MathlibExt.AlgebraicGeometry.CanonicalKoszulDeterminantsCanonicalEvaluation.ScalarSplittings
+import Mathlib.RingTheory.Localization.Free
 
 /-!
 # A simultaneous principal cover

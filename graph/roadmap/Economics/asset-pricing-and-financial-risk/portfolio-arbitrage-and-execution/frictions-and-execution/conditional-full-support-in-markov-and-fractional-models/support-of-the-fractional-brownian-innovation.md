@@ -13,6 +13,10 @@ The set inside the closure is the reproducing kernel Hilbert space of $Y$, viewe
 - [Brownian Volterra representation of fractional Brownian motion](brownian-volterra-representation-of-fractional-brownian-motion.md)
 - [Conditional Gaussian law of fractional Brownian motion](conditional-gaussian-law-of-fractional-brownian-motion.md)
 
+## Remarks
+
+The source's claims beyond the statement above. The lemma is a case of a general theorem on [supports of Gaussian laws](../../../../../Probability/probability-on-topological-structures/laws-on-infinite-dimensional-vector-spaces/core-results.md) that the source applies on p. 512. For a centred Gaussian process with continuous paths on a compact interval, the support of its law in the uniform norm is the closure of its reproducing kernel Hilbert space, viewed as a set of paths (Kallianpur (1971), Theorem 3).
+
 ## Sources
 
 - P. Guasoni, M. Rásonyi and W. Schachermayer, "Consistent price systems and face-lifting pricing under transaction costs", *The Annals of Applied Probability* 18(2):491–520, 2008, <https://doi.org/10.1214/07-AAP461>: Section 4.2, p. 512, proof of Proposition 4.2, application of Theorem 3 of their reference 27 and the displayed description of the reproducing kernel Hilbert space.

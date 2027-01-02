@@ -329,6 +329,7 @@ private theorem prodPoly :
     simp [f, Polynomial.coeff_X_pow, Polynomial.coeff_X, show k ≠ 0 by omega,
       show 1 ≠ k by omega, show k ≠ 2 by omega, show k ≠ 3 by omega, show k ≠ 4 by omega,
       show k ≠ 5 by omega]
+    omega
 
 open Polynomial in
 private theorem fbDeg : fb.natDegree = 5 := by
@@ -339,8 +340,7 @@ private theorem fbDeg : fb.natDegree = 5 := by
 private theorem irreducibleF : Irreducible fb := by
   open
     Polynomial in
-    rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (fbDeg ▸ (by decide : 0 < 5)),
+    rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, and_iff_right (fbDeg ▸ (by decide : 0 < 5)),
       fbDeg, Nat.card_zmod];
     have twoE : (2 : Polynomial (ZMod 2)) = 0 := CharP.cast_eq_zero _ 2
     constructor

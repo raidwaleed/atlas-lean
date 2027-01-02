@@ -9,17 +9,6 @@ $$ c(f)^m c(fg)=c(f)^{m+1}c(g). $$
 The power is taken on the content of $f$, whereas the bound $m$ comes from $g$;
 as usual the zeroth power of an ideal is $R$.
 
-## Depends on
-
-- [Sum, intersection and product of two ideals](../../commutative-rings/ideals-and-ideal-operations/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [The content ideal of a polynomial](content-ideal.md)
-
-## Proof depends on
-
-- [Product coefficients lie in the product of the content ideals](product-containment.md)
-
 ## Sources
 
 - [*A direct proof of the Dedekind–Mertens Lemma*](https://www.cse.chalmers.se/~coquand/mertens.pdf), April 5, 2006, p. 1, opening paragraph and the proof of Theorem 0.1 using the formal degree of the second polynomial.

@@ -22,7 +22,7 @@ Let $\tau_n = \inf\{t : A(t) \ge n\}$ and $\sigma_n = \inf\{t : A(t) + B(t) \ge 
 
 So with a fixed mutation rate, less fit mutants settle at a constant fraction of the tumour, neutral mutants take over at a logarithmically slow rate, and fitter mutants take over polynomially fast.
 
-## Expansion
+## Proof sketch
 
 Conditionally on the wildtype path, the mean mutant count is $\int_0^t \nu A(s)\,e^{\lambda_B(t-s)}\,ds$. Substituting $A(s) \approx W e^{\lambda_A s}$ gives $\nu W e^{\lambda_A t}/(\lambda_A - \lambda_B)$, $\nu W t e^{\lambda_A t}$ or $O(e^{\lambda_B t})$ in the three regimes; martingale arguments upgrade these to almost-sure limits, and in the fitter-mutant regime the early clones dominate, leaving a nondegenerate random limit $V$. Part 1 is a special case of Janson's limit theorems for generalized Pólya urns, and part 3 is due to Durrett and Moseley. The corollaries follow by evaluating at the hitting times, where $e^{\lambda_A\tau_n} \sim n/W$.
 

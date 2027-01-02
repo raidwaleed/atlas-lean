@@ -58,7 +58,6 @@ theorem horizontalFirstPageAdjacentConnectingMap_eq_boundaryCycles
   let j : ℤ := -(p : ℤ) - q
   have hij : (ComplexShape.up ℤ).Rel n j := by
     dsimp [n, j]
-    simp only [ComplexShape.up_Rel]
     omega
   let x₃ := S.X₃.iCycles n
   let s : S.X₃.X n ⟶ S.X₂.X n := horizontalFirstPageAdjacentMiddleSection K p q

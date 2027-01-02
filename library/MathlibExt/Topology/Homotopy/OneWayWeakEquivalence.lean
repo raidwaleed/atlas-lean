@@ -175,7 +175,7 @@ theorem reverse_iff : (∃ g : X ⟶ TopCat.of (Σ c, X.pathComponentSubspace c)
   · intro ho
     let := (isIso_iff X).mpr ho
     let e := TopCat.homeoOfIso (asIso (project X))
-    exact ⟨TopCat.ofHom e.symm, weak_of_lifts _ e.symm.bijective fun a ↦
+    exact ⟨TopCat.ofHom (Homeomorph.toContinuousMap e.symm), weak_of_lifts _ e.symm.bijective fun a ↦
       ⟨(⟨e, e.continuous⟩ : C(_, _)).comp a, fun t ↦ e.symm_apply_apply (a t)⟩⟩
 
 /-- **Maps from spaces with open path components lift uniquely.**

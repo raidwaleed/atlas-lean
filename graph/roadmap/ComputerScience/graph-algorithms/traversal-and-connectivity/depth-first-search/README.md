@@ -2,7 +2,6 @@
 
 - [Depth-first traversal record](traversal.md)
 - [Left-first depth-first search](dfs.md)
-- [Sequences of depth-first search machine steps](steps.md)
 - [Left-first depth-first traversals](is-left-first-dfs.md)
 - [Executable DFS meets the left-first specification](dfs-is-left-first.md)
 - [The left-first DFS specification determines the traversal](eq-dfs.md)

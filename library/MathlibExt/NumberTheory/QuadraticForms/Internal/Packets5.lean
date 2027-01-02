@@ -1,0 +1,272 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.QuadraticForms.Internal.SharedSchedules
+public import MathlibExt.NumberTheory.QuadraticForms.Internal.TailPacket
+public import MathlibExt.NumberTheory.QuadraticForms.Internal.LocalBlocks
+public import MathlibExt.NumberTheory.QuadraticForms.Internal.DischargeRules
+
+/-!
+# Progressions beyond the initial interval
+
+Each packet checks all branches for a consecutive range of target classes.
+Within a row, the residue of the target modulo four is one plus the class index
+modulo three.
+-/
+
+@[expose] public section
+
+namespace NumberTheory.QuadraticForms.Internal.Sieve.Tail
+
+open LocalBlock Neighbour
+
+private def payload5At0 : ℕ := packWords 312 [
+      0x80080100000c00003001004000030000080080100000c000030010040000300000800801000,
+      0x20040000300000c0040100000c00003001004000030000080080100000c000020020040000300,
+      0xc00003001004000030000080080100000c000020020040000300000c0040100000c000020,
+      0x300000c0040100000c00003001004000030000080080100000c000020020040000300000c00401,
+      0xc000030010040000]
+
+private theorem verified5At0 : ClassData.run dir5 block5 plan5 11 121
+    0 60 payload5At0 = true := by decide +kernel
+
+private def payload5At60 : ℕ := packWords 312 [
+      0xc000030010040000300000800801000]
+
+private theorem verified5At60 : ClassData.run dir5 block5 plan5 11 121
+    60 6 payload5At60 = true := by decide +kernel
+
+private def payload5At66 : ℕ := packWords 312 [
+      0xc0040100000c00002002004000030000080080100000c000020020040000300000c00401000,
+      0x20040000300000c0040100000c00003001004000030000080080100000c000020020040000300,
+      0xc00003001004000030000080080100000c000020020040000300000c0040100000c000020,
+      0x300000c0040100000c00003001004000030000080080100000c000020020040000300000c00401,
+      0xc000030010040000]
+
+private theorem verified5At66 : ClassData.run dir5 block5 plan5 11 121
+    66 60 payload5At66 = true := by decide +kernel
+
+private def payload5At126 : ℕ := packWords 312 [
+      0x300000800801000]
+
+private theorem verified5At126 : ClassData.run dir5 block5 plan5 11 121
+    126 3 payload5At126 = true := by decide +kernel
+
+private def payload5At129 : ℕ := packWords 312 [
+      0x800000060202000000080008000010400020000001808080000001000200000410000800000,
+      0x200000410000800000060202000000040008000010400020000001808080000002000200000410,
+      0x2000200000410000800000060202000000040008000010400020000001808080000001000,
+      0x1808080000001000200000410000800000060202000000080008000010400020000001808080,
+      0x400020000001808080000001000200000410000800000060202000000080008000010400020000,
+      0x8000010400020000001808080000002000200000410000800000060202000000040008000010,
+      0x40008000010400020000001808080000001000200000410000800000060202000000080,
+      0x60202000000080008000010400020000001808080000002000200000410000800000060202,
+      0x60202000000080008000010400020000001808080000001000200000410000800]
+
+private theorem verified5At129 : ClassData.run dir5 block5 plan5 11 121
+    129 60 payload5At129 = true := by decide +kernel
+
+private def payload5At189 : ℕ := packWords 312 [
+      0xc0040100000c00002002004000030000080080100000c000020020040000300000800801000,
+      0x2004000030000080080100000c000030010040000300000c0040100000c000020020040000300,
+      0xc000020020040000300000c0040100000c000020020040000300000c0040100000c000020,
+      0x300000c0040100000c000030010040000300000c0040100000c000020020040000300000c00401,
+      0xc000020020040000]
+
+private theorem verified5At189 : ClassData.run dir5 block5 plan5 11 121
+    189 60 payload5At189 = true := by decide +kernel
+
+private def payload5At249 : ℕ := packWords 312 [
+      0x300000c00401000]
+
+private theorem verified5At249 : ClassData.run dir5 block5 plan5 11 121
+    249 3 payload5At249 = true := by decide +kernel
+
+private def payload5At252 : ℕ := packWords 312 [
+      0x80080100000c00003001004000030000080080100000c000030010040000300000800801000,
+      0x10040000300000c0040100000c00003001004000030000080080100000c000020020040000300,
+      0xc00003001004000030000080080100000c00002002004000030000080080100000c000030,
+      0x300000c0040100000c00003001004000030000080080100000c000020020040000300000c00401,
+      0xc000020020040000]
+
+private theorem verified5At252 : ClassData.run dir5 block5 plan5 11 121
+    252 60 payload5At252 = true := by decide +kernel
+
+private def payload5At312 : ℕ := packWords 312 [
+      0x300000c00401000]
+
+private theorem verified5At312 : ClassData.run dir5 block5 plan5 11 121
+    312 3 payload5At312 = true := by decide +kernel
+
+private def payload5At315 : ℕ := packWords 312 [
+      0x80080100000c000020020040000300000c0040100000c000020020040000300000800801000,
+      0x20040000300000c0040100000c00003001004000030000080080100000c000030010040000300,
+      0xc00003001004000030000080080100000c00003001004000030000080080100000c000020,
+      0x300000c0040100000c00003001004000030000080080100000c000030010040000300000800801,
+      0xc000030010040000]
+
+private theorem verified5At315 : ClassData.run dir5 block5 plan5 11 121
+    315 60 payload5At315 = true := by decide +kernel
+
+private def payload5At375 : ℕ := packWords 312 [
+      0x300000800801000]
+
+private theorem verified5At375 : ClassData.run dir5 block5 plan5 11 121
+    375 3 payload5At375 = true := by decide +kernel
+
+private def payload5At378 : ℕ := packWords 312 [
+      0x8000030000080000200100c0000200000800403000008004020000080000200000800003000,
+      0xc0000200100800402000008004020000080000200100800402000008004020010080000200,
+      0x8004020000080000200000800403000008004020000080000200000800003000008000020,
+      0x2001008004020000080040200100800002000008000030000080000200100c0000200000800403,
+      0x80000200000c0000]
+
+private theorem verified5At378 : ClassData.run dir5 block5 plan5 11 121
+    378 60 payload5At378 = true := by decide +kernel
+
+private def payload5At438 : ℕ := packWords 312 [
+      0x80000200100c0000200100800002000]
+
+private theorem verified5At438 : ClassData.run dir5 block5 plan5 11 121
+    438 6 payload5At438 = true := by decide +kernel
+
+private def payload5At444 : ℕ := packWords 312 [
+      0x8000030000080000200100c0000200000800003000008004020000080000200000800403000,
+      0xc0000200100800002000008004020010080000200000800003000008004020010080000200,
+      0x80040200000800002000008004030000080000200100c0000200100800002000008000020,
+      0x2001008004020000080040200100800002001008004020000080000200100c0000200000800003,
+      0x8004020000080000]
+
+private theorem verified5At444 : ClassData.run dir5 block5 plan5 11 121
+    444 60 payload5At444 = true := by decide +kernel
+
+private def payload5At504 : ℕ := packWords 312 [
+      0x80000200100c0000200000800003000]
+
+private theorem verified5At504 : ClassData.run dir5 block5 plan5 11 121
+    504 6 payload5At504 = true := by decide +kernel
+
+private def payload5At510 : ℕ := packWords 312 [
+      0x8000030000080040200000800002001008000020000080000200100c0000200000800003000,
+      0x100800002001008004020000080000200000c0000200100800002000008004020010080000200,
+      0x80000200000c00002000008004030000080000200100c0000200100800002000008004020,
+      0x200100800402000008004020010080000200000800003000008004020000080000200000800403,
+      0x8004020000080000]
+
+private theorem verified5At510 : ClassData.run dir5 block5 plan5 11 121
+    510 60 payload5At510 = true := by decide +kernel
+
+private def payload5At570 : ℕ := packWords 312 [
+      0x80000200000c0000200000800403000]
+
+private theorem verified5At570 : ClassData.run dir5 block5 plan5 11 121
+    570 6 payload5At570 = true := by decide +kernel
+
+private def payload5At576 : ℕ := packWords 312 [
+      0x1008004020000080000200100c00002001008000020000080000200000c0000200000800403000,
+      0xc00002001008004020000080040200000800002001008004020000080000200000c0000200,
+      0x80000200100c00002000008000030000080000200100c0000200100800002000008000020,
+      0x200100800002000008004020010080000200000800403000008004020000080000200000800003,
+      0x8004020010080000]
+
+private theorem verified5At576 : ClassData.run dir5 block5 plan5 11 121
+    576 60 payload5At576 = true := by decide +kernel
+
+private def payload5At636 : ℕ := packWords 312 [
+      0x80000200100c0000200000800003000]
+
+private theorem verified5At636 : ClassData.run dir5 block5 plan5 11 121
+    636 6 payload5At636 = true := by decide +kernel
+
+private def payload5At642 : ℕ := packWords 312 [
+      0x8000000100020000040c0408000000100020000000c04080000003010200000008000800000,
+      0x200000008000800000030102000000040008000010200020000000400080000103010200000004,
+      0x103010200000004000800000010002000004040008000010100020000000c04080000003010,
+      0x400080000101000200000404000800000010002000004040008000010100020000000400080,
+      0x2000200000004000800001030102000000040008000000301020000000c0408000000200020000,
+      0x80000102000200000004000800001030102000000040008000000301020000000c0408000000,
+      0xc0408000000200020000000c04080000001000200000408000800000030102000000040,
+      0x10002000004040008000010100020000000400080000101000200000404000800000030102,
+      0x30102000000040008000010200020000000400080000103010200000004000800]
+
+private theorem verified5At642 : ClassData.run dir5 block5 plan5 11 121
+    642 60 payload5At642 = true := by decide +kernel
+
+private def payload5At702 : ℕ := packWords 312 [
+      0x1c140c04100000006040200040000001c140c041000000020100030000041008000c00000,
+      0x7050301040]
+
+private theorem verified5At702 : ClassData.run dir5 block5 plan5 11 121
+    702 6 payload5At702 = true := by decide +kernel
+
+private def payload5At708 : ℕ := packWords 312 [
+      0x100800402000008004020000080000200000800003000008004020000080000200000800403000,
+      0x100800002001008000020000080040200100800002000008000030000080000200000c0000200,
+      0x80000200000c00002001008000020000080000200100c0000200000800403000008004020,
+      0x2001008004020000080000200000c0000200100800402000008004020000080000200000800403,
+      0x8004020010080000]
+
+private theorem verified5At708 : ClassData.run dir5 block5 plan5 11 121
+    708 60 payload5At708 = true := by decide +kernel
+
+private def payload5At768 : ℕ := packWords 312 [
+      0x8004020000080000200000800403000]
+
+private theorem verified5At768 : ClassData.run dir5 block5 plan5 11 121
+    768 6 payload5At768 = true := by decide +kernel
+
+theorem packet5 : ClassData.Covers dir5 block5 plan5 11 0 774 :=
+  (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At0)
+    (ClassData.of_run verified5At60))
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At66)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At126)
+    (ClassData.of_run verified5At129))))
+    (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At189)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At249)
+    (ClassData.of_run verified5At252)))
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At312)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At315)
+    (ClassData.of_run verified5At375)))))
+    (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At378)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At438)
+    (ClassData.of_run verified5At444)))
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At504)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At510)
+    (ClassData.of_run verified5At570))))
+    (ClassData.Covers.append
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At576)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At636)
+    (ClassData.of_run verified5At642)))
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At702)
+    (ClassData.Covers.append
+    (ClassData.of_run verified5At708)
+    (ClassData.of_run verified5At768))))))
+
+end NumberTheory.QuadraticForms.Internal.Sieve.Tail

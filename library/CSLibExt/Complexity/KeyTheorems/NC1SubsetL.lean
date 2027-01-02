@@ -12,6 +12,7 @@ import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Machines.Turing.MultiTape.TimeFromSpace
 import Cslib.Computability.Machines.Turing.MultiTape.Plumbing.WordsCfg
+import Cslib.Computability.Machines.Turing.MultiTape.TapeLemmas
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Data.Set.Finite.List
 

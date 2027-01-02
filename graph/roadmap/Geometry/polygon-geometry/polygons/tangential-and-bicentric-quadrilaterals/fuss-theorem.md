@@ -8,14 +8,6 @@ Equivalently $(R^2 - x^2)^2 = 2 r^2 (R^2 + x^2)$, and hence $R \ge \sqrt{2}\, r$
 
 Proof sketch: the classical proof combines the angle bisectors through $I$, the supplementary opposite angles of the cyclic quadrilateral and the power of $I$ with respect to the circumcircle, which Mathlib states as [`EuclideanGeometry.Sphere.mul_dist_eq_abs_power`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L255 "EuclideanGeometry.Sphere.mul_dist_eq_abs_power").
 
-## Depends on
-
-None among the pages; bicentric quadrilaterals are defined in the statement.
-
-## Proof depends on
-
-None among the pages; the proof sketch above uses the angle bisectors through $I$, the supplementary opposite angles of a cyclic quadrilateral and the power of a point, which Mathlib proves.
-
 ## Sources
 
 - R. A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, 1929, §124, p. 95 (if two circles admit a quadrilateral inscribed in one and circumscribed about the other, they admit infinitely many, with any point of the first circle as a vertex) and §125, pp. 95–96 (for such circles of radii $r$ and $\rho$ at distance $d$, $1/(r - d)^2 + 1/(r + d)^2 = 1/\rho^2$).

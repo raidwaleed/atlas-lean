@@ -24,7 +24,7 @@ See also [Stationarity of the standard Gaussian](ou-marginal-std-gaussian.md).
 
 - [Forward process at time zero](ou-marginal-zero.md)
 - [Density of the forward Ornstein–Uhlenbeck marginal relative to the standard Gaussian](ou-marginal-density.md)
-- [Ornstein–Uhlenbeck entropy decay for smooth densities](ou-entropy-decay-smooth.md)
+- [Mehler entropy decay through density truncation and approximation](mehler-entropy-decay-through-density-truncation-and-approximation.md)
 - [Gross' logarithmic Sobolev inequality](../../../../Probability/concentration-inequalities/transport-cost-inequalities/kl-div-with-density-std-gaussian-le.md)
 - [Lower semicontinuity of the Kullback–Leibler divergence on a metric space](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-under-weak-convergence/lower-semicontinuity-on-a-metric-space.md)
 - [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md), for convergence of truncated densities and of their entropies

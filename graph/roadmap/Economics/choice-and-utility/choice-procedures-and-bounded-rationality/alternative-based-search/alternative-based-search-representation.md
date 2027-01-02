@@ -4,10 +4,6 @@ Let $X$ be a nonempty finite set and $\mathcal X$ the set of its nonempty subset
 
 **Theorem.** A choice process has an ABS representation if and only if $\succ_C$ and $\sim$ satisfy only weak cycles.
 
-## Depends on
-
-None beyond the definitions on this page.
-
 ## Sources
 
 - A. Caplin and M. Dean, "Search, choice, and revealed preference", *Theoretical Economics* 6 (2011), 19–48, <https://doi.org/10.3982/TE592>, Section 2.1 (Definition 1, choice processes), Section 2.2 (Definition 2, ABS representations; Definition 3, the relations $\sim$ and $\succ_C$; Lemma 1 and the only-weak-cycles condition; Theorem 1).

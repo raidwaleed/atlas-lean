@@ -86,9 +86,9 @@ theorem tendsto_weighted_normal_band {ι : Type*} [Fintype ι] {Ω : ι → Type
     refine ⟨fun k ↦ .of_eval fun i ↦ (hm i k).comp_quasiMeasurePreserving
       (Measure.quasiMeasurePreserving_eval P i), .of_eval fun i ↦
       ((measurable_pi_apply i).prodMk measurable_const).aemeasurable, ?_⟩
-    have hs (j : ℕ) : (⟨(Measure.pi P).map (Y j), inferInstance⟩ : ProbabilityMeasure _) =
+    have hs (j : ℕ) : ((Measure.pi P).map (Y j)).toProbabilityMeasure =
         ProbabilityMeasure.pi (m j) := Subtype.ext (Measure.pi_map_pi (fun i ↦ hm i j))
-    have h₀ : (⟨G.map Z, inferInstance⟩ : ProbabilityMeasure _) = ProbabilityMeasure.pi m₀ :=
+    have h₀ : (G.map Z).toProbabilityMeasure = ProbabilityMeasure.pi m₀ :=
       Subtype.ext (Measure.pi_map_pi (fun _ ↦ (measurable_id.prodMk measurable_const).aemeasurable))
     simp_rw [hs, h₀]
     exact (ProbabilityMeasure.continuous_pi.tendsto _).comp hlim

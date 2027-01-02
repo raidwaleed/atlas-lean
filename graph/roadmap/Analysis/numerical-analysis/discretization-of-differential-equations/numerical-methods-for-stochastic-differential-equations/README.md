@@ -2,6 +2,9 @@
 
 Time-stepping schemes for an Itô stochastic differential equation $dX_t = a(t, X_t)\,dt + b(t, X_t)\,dB_t$ produce approximations $\widehat X$ on a grid of step $\Delta$. Their accuracy is measured pathwise (strong order) or in law (weak order). Monte Carlo estimates of $\mathbb{E}\,f(X_T)$ combine the discretization bias with sampling error, and multilevel Monte Carlo balances the two across a hierarchy of grids.
 
+Mathematics Subject Classification (MSC2020): 60H35, 65C30.
+
+- [Euler–Maruyama, Milstein and weak schemes for stochastic equations: core results](euler-maruyama-milstein-and-weak-core-results.md)
 - [Strong and weak order of convergence](strong-and-weak-order-of-convergence.md)
 - [Euler–Maruyama scheme and its continuous interpolation](euler-maruyama-scheme.md)
 - [Strong solutions of time-dependent Lipschitz SDEs with a random initial value](lipschitz-sde-with-random-initial-value.md)

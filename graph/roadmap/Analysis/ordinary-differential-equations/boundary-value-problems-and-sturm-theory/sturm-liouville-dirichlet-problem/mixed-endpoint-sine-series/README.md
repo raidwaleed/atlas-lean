@@ -3,6 +3,7 @@
 These pages describe the eigenfunctions and interior sine expansion on $[0,\pi/2]$ when the value is zero at the left endpoint and the slope is zero at the right endpoint.
 
 - [Mixed value and slope eigenproblem on the half-pi interval](mixed-endpoint-eigenproblem.md)
+- [Eigenvalues of the mixed value and slope problem on the half-pi interval](mixed-endpoint-eigenvalues.md)
 - [Odd-square eigenvalues for mixed endpoint conditions](odd-square-eigenvalues.md)
 - [Weighted coefficient of an eigenfunction](weighted-eigenfunction-coefficient.md)
 - [Recovering a coefficient by weighted integration](recovering-a-coefficient-by-weighted-integration.md)

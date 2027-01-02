@@ -26,6 +26,7 @@ private def vs : List (Fin 7) := [6, 0, 3, 1, 5, 4, 2]
 private def ranks : Fin 7 → ℕ := ![0, 1, 1, 2, 2, 3, 0]
 private def counts : Fin 7 → ℕ := ![1, 1, 1, 2, 1, 3, 0]
 
+example : ∀ t, level net 0 t = ranks t := by decide +kernel
 example : ∀ t, ((breadth net vs 0 7).2.lookup t).getD 0 = ranks t := by decide +kernel
 example : ∀ t, ((forward net vs 0 ranks 3).lookup t).getD 0 = counts t := by decide +kernel
 example : ((backward net vs ranks counts 7).lookup 3 = some (2/3) ∧

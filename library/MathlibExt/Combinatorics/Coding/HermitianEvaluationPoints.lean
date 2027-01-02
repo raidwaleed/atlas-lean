@@ -10,6 +10,7 @@ module
 
 public import Mathlib.FieldTheory.Finite.Trace
 import MathlibExt.FieldTheory.Finite.NormOneCount
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # Affine Hermitian evaluation points over a quadratic finite field extension

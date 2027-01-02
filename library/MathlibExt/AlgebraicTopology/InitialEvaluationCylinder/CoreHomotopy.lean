@@ -77,7 +77,6 @@ public lemma precomposition_cylinder {f g : X ⟶ Y}
     (CartesianMonoidalCategory.fst _ _)
   refine ⟨F ≫ pair ≫ coreMap (sHomComp X Y Z), ?_, ?_⟩
   · ext n x
-    apply Subtype.ext
     change _ = (sHomComp X Y Z).app n
       ((mapping X Y).map (SimplexCategory.const n.unop ⦋0⦌ 0).op (mappingZero X Y f), x.val)
     rw [← hs]
@@ -85,7 +84,6 @@ public lemma precomposition_cylinder {f g : X ⟶ Y}
     rw [← Functor.map_comp_apply, ← op_comp]
     rfl
   · ext n x
-    apply Subtype.ext
     change _ = (sHomComp X Y Z).app n
       ((mapping X Y).map (SimplexCategory.const n.unop ⦋0⦌ 0).op (mappingZero X Y g), x.val)
     rw [← ht]

@@ -300,6 +300,12 @@ private theorem face_add (hc : IsPolyhedralCone C) (hf : IsExposed ℝ C F)
   rw [map_add] at h
   exact ⟨hx, h.trans (add_le_of_nonpos_right (hl y hy))⟩
 
+private theorem transfer_face (hd : IsPolyhedralCone D) (hf : IsExposed ℝ D F)
+    (ht : ∀ x ∈ C, ∀ y ∈ C, x + y ∈ D → x ∈ D) :
+    ∀ x ∈ C, ∀ y ∈ C, x + y ∈ F → x ∈ F :=
+  fun x hx y hy hz => face_add hd hf (ht x hx y hy (hf.subset hz))
+    (ht y hy x hx (add_comm x y ▸ hf.subset hz)) hz
+
 private theorem exposed_of_add (hc : IsPolyhedralCone C) (hf : IsPolyhedralCone F) (hs : F ⊆ C)
     (he : ∀ x ∈ C, ∀ y ∈ C, x + y ∈ F → x ∈ F) : IsExposed ℝ C F := by
   obtain rfl | hn := F.eq_empty_or_nonempty
@@ -393,6 +399,11 @@ private theorem mass_nn (h : ∀ e, 0 ≤ x e) (U : Finset (Split n)) : 0 ≤ ma
   Finset.sum_nonneg fun e _ => h e
 
 private theorem sq_nn (T : TreeSpace n) (e) : 0 ≤ square T e := sq_nonneg _
+
+private theorem ratio_nonneg (T : TreeSpace n) (hx : ∀ e, 0 ≤ x e) (U V : Finset (Split n)) :
+    0 ≤ ratio T U V x := by
+  rw [ratio_eq]
+  exact div_nonneg (mass_nn hx U) (mass_nn (sq_nn T) V)
 
 private theorem IsPositiveSupport.pos (h : IsPositiveSupport T E A B) (i) :
     0 < mass (square T) (B i) :=
@@ -705,14 +716,13 @@ private theorem greedy (hg : Generic T E x) (hx : ∀ e, 0 ≤ x e)
       subst X
       refine ⟨0, Fin.elim0, Fin.elim0, ?_, by simp⟩
       constructor <;> simp [StrictMono]
-    let choices := Finset.univ.filter fun p : Finset (Split n) × Finset (Split n) =>
-      Removal X Y p.1 p.2
-    have hn' : choices.Nonempty := ⟨(X, Y), Finset.mem_filter.mpr ⟨Finset.mem_univ _,
-      Finset.Subset.refl _, Finset.Subset.refl _, hn, fun _ he hn => (hn he).elim⟩⟩
-    obtain ⟨⟨U, V⟩, hr, hm⟩ := choices.exists_min_image (fun p => ratio T p.1 p.2 x) hn'
-    have hr : Removal X Y U V := (Finset.mem_filter.mp hr).2
-    have hm (I J) (hij : Removal X Y I J) : ratio T U V x ≤ ratio T I J x :=
-      hm (I, J) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hij⟩)
+    let choices := {p : Finset (Split n) × Finset (Split n) | Removal X Y p.1 p.2}
+    have hn' : choices.Nonempty := ⟨(X, Y), Finset.Subset.refl _, Finset.Subset.refl _, hn,
+      fun _ he hn => (hn he).elim⟩
+    obtain ⟨⟨U, V⟩, hr, hm⟩ := choices.exists_min_image (fun p => ratio T p.1 p.2 x)
+      (Set.toFinite _) hn'
+    change Removal X Y U V at hr
+    have hm (I J) (hij : Removal X Y I J) : ratio T U V x ≤ ratio T I J x := hm (I, J) hij
     have hu : U.Nonempty := by
       obtain ⟨f, hf⟩ := hr.2.2.1
       obtain ⟨e, he, hc⟩ := h.2 f (hr.2.1 hf)
@@ -744,10 +754,8 @@ private theorem strict_exists (hx : x ∈ orthant E) (hp : ∀ e ∈ E, 0 < x e)
       obtain ⟨hf, e, he, hc⟩ := (hy f).mp hf
       exact ⟨e, Finset.mem_filter.mpr ⟨he, f, hf, hc⟩, hc⟩
   have hpos (f) (hf : f ∈ Y) : 0 < square T f := sq_pos_of_pos ((hy f).mp hf).1
-  have hl (I J) (_ : Removal X Y I J) : -1 < ratio T I J x := by
-    rw [ratio_eq]
-    exact neg_one_lt_zero.trans_le (div_nonneg (mass_nn hx.1 _) (mass_nn (sq_nn _) _))
-  obtain ⟨k, A, B, s, _⟩ := greedy hg hx.1 hp (Finset.filter_subset _ _) hpos h _ hl
+  obtain ⟨k, A, B, s, _⟩ := greedy hg hx.1 hp (Finset.filter_subset _ _) hpos h (-1)
+    fun I J _ => neg_one_lt_zero.trans_le (ratio_nonneg T hx.1 I J)
   have hs : IsPositiveSupport T E A B := ⟨s.ne, fun e => (s.left e).trans Finset.mem_filter,
     fun f => (s.right f).trans (hy f), s.disj, s.compat⟩
   exact ⟨k, A, B, hx, hp, hs, (strict_order hs).mpr s.mono, s.blocks⟩
@@ -787,13 +795,8 @@ private theorem exists_orthant (hx : x ∈ squaredTreeSpace n) :
   let S := Finset.univ.filter fun e => 0 < X.1 e
   have hs : IsOrthant S := ⟨fun e he => X.2.2.1 _ (Finset.mem_filter.mp he).2,
     fun e he f hf => X.2.2.2 e f (Finset.mem_filter.mp he).2 (Finset.mem_filter.mp hf).2⟩
-  let candidates := Finset.univ.filter fun E => IsOrthant E ∧ S ⊆ E
-  have hn : candidates.Nonempty :=
-    ⟨S, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hs, Finset.Subset.refl _⟩⟩
-  obtain ⟨E, he, hm⟩ := candidates.exists_max_image Finset.card hn
-  obtain ⟨_, he, hse⟩ := Finset.mem_filter.mp he
-  refine ⟨E, ⟨he, fun D hd h => (Finset.eq_of_subset_of_card_le h
-    (hm D (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd, hse.trans h⟩))).symm⟩, sq_nn X, ?_⟩
+  obtain ⟨E, hse, he⟩ := Finite.exists_le_maximal hs
+  refine ⟨E, ⟨he.1, fun _ hd h => (he.eq_of_le hd h).symm⟩, sq_nn X, ?_⟩
   intro e hn
   have hz : X.1 e = 0 := le_antisymm (le_of_not_gt (fun hp => hn
     (hse (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp⟩)))) (X.2.1 e)
@@ -883,22 +886,13 @@ private theorem sum_inter (x : Coordinates n) (U : Finset (Split n))
 private theorem value_bound (hs : IsPositiveSupport T E A B) (hw : Weak T E A B x)
     (h : Selection T U V) {t : ℝ} (ht : 0 ≤ t) : gain T x t U V ≤ value T x t A B := by
   have ha : (∑ i, mass x (A i ∩ U)) = mass x U := by
-    rw [sum_inter x U (fun i j hij => (hs.2.2.2.1 i j hij).1)]
-    apply Finset.sum_subset
-    · intro e he
-      obtain ⟨_, _, hi⟩ := Finset.mem_biUnion.mp he
-      exact (Finset.mem_inter.mp hi).2
-    · intro e he hn
-      apply hw.1.2
-      intro he'
-      obtain ⟨i, hi⟩ := (hs.2.1 e).mpr ⟨he', (h e he).1⟩
-      exact hn (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, Finset.mem_inter.mpr ⟨hi, he⟩⟩)
+    rw [sum_inter x U (fun i j hij => (hs.2.2.2.1 i j hij).1), ← Finset.biUnion_inter]
+    refine Finset.sum_subset Finset.inter_subset_right fun e he hn => hw.1.2 e fun he' => ?_
+    obtain ⟨i, hi⟩ := (hs.2.1 e).mpr ⟨he', (h e he).1⟩
+    exact hn (Finset.mem_inter.mpr ⟨Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _, hi⟩, he⟩)
   have hb : (∑ i, mass (square T) (B i ∩ V)) ≤ mass (square T) V := by
-    rw [sum_inter _ V (fun i j hij => (hs.2.2.2.1 i j hij).2)]
-    refine Finset.sum_le_sum_of_subset_of_nonneg ?_ (fun f _ _ => sq_nn T f)
-    intro f hf
-    obtain ⟨_, _, hi⟩ := Finset.mem_biUnion.mp hf
-    exact (Finset.mem_inter.mp hi).2
+    rw [sum_inter _ V (fun i j hij => (hs.2.2.2.1 i j hij).2), ← Finset.biUnion_inter]
+    exact Finset.sum_le_sum_of_subset_of_nonneg Finset.inter_subset_right fun f _ _ => sq_nn T f
   refine le_trans ?_ (Finset.sum_le_sum (s := Finset.univ) fun i _ => local_bound hs hw h i t)
   simp only [gain, Finset.sum_sub_distrib, ← Finset.mul_sum, ha]
   exact sub_le_sub_left (mul_le_mul_of_nonneg_left hb ht) _
@@ -987,10 +981,8 @@ private theorem value_split (hs : IsPositiveSupport T E A B) (hx : Weak T E A B 
     (hy : Weak T E A B y) : ∃ u : ℝ → ℝ, Monotone u ∧ ∀ t, 0 ≤ t →
       0 ≤ u t ∧ 0 ≤ t - u t ∧ value T (x + y) t A B =
         value T x (u t) A B + value T y (t - u t) A B := by
-  have nn {z} (hz : Weak T E A B z) (i) : 0 ≤ ratio T (A i) (B i) z := by
-    rw [ratio_eq]
-    exact div_nonneg (mass_nn hz.1.1 _) (hs.pos i).le
-  obtain ⟨u, hu, h⟩ := split_price _ _ hx.2.1 hy.2.1 (nn hx) (nn hy)
+  obtain ⟨u, hu, h⟩ := split_price _ _ hx.2.1 hy.2.1
+    (fun i => ratio_nonneg T hx.1.1 (A i) (B i)) (fun i => ratio_nonneg T hy.1.1 (A i) (B i))
   refine ⟨u, hu, fun t ht => ⟨(h t ht).1, sub_nonneg.mpr (h t ht).2.1, ?_⟩⟩
   unfold value
   rw [← Finset.sum_add_distrib]
@@ -1112,10 +1104,7 @@ private theorem weak_transfer (hs : IsPositiveSupport T E A B) (hx : Weak T E A 
     Weak T G P Q x := by
   obtain ⟨u, hu, h⟩ := value_split hs hx hy
   let r i := ratio T (P i) (Q i) (x + y)
-  have ht (i) : 0 ≤ r i := by
-    unfold r
-    rw [ratio_eq]
-    exact div_nonneg (mass_nn hz.1.1 _) (hd.pos i).le
+  have ht (i) : 0 ≤ r i := ratio_nonneg T hz.1.1 (P i) (Q i)
   have step (i) := transfer_block hs hx hy hd hz i (h _ (ht i)).1 (h _ (ht i)).2.1
     (add_sub_cancel (u (r i)) (r i)).symm (by rw [add_sub_cancel]; exact (h _ (ht i)).2.2)
   refine ⟨orthant_add hx.1.1 hy.1.1 hz.1, ?_, ?_⟩
@@ -1177,15 +1166,12 @@ private theorem single_subdivision (T : TreeSpace n) : IsVistalSubdivision (vist
     obtain ⟨D, hd, h⟩ := cell_iff.mp hc
     refine cell_iff.mpr ⟨D, hd, exposed_of_add (facet_poly hd) ((poly C hc).of_exposed hf)
       (hf.subset.trans h.subset) ?_⟩
-    intro x hx y hy hz
-    exact face_add (poly C hc) hf (face_add (facet_poly hd) h hx hy (hf.subset hz))
-      (face_add (facet_poly hd) h hy hx (add_comm x y ▸ hf.subset hz)) hz
-  · intro C hc D hd x hx y hy hz
+    exact transfer_face (poly C hc) hf fun _ hx _ hy => face_add (facet_poly hd) h hx hy
+  · intro C hc D hd
     obtain ⟨M, hm, h⟩ := cell_iff.mp hc
     obtain ⟨N, hn, g⟩ := cell_iff.mp hd
-    have hxy := g.subset hz
-    exact face_add (facet_poly hn) g (facet_transfer hm hn (h.subset hx) (h.subset hy) hxy)
-      (facet_transfer hm hn (h.subset hy) (h.subset hx) (add_comm x y ▸ hxy)) hz
+    exact transfer_face (facet_poly hn) g fun _ hx _ hy =>
+      facet_transfer hm hn (h.subset hx) (h.subset hy)
   · rintro C ⟨E, he, k, A, B, hn, h⟩
     refine ⟨E, he.1, h.subset.trans ?_⟩
     rw [(facet_desc hn).2]
@@ -1201,46 +1187,30 @@ private theorem orthant_face (he : IsOrthant E) (hf : IsExposed ℝ (orthant E) 
   classical
   obtain rfl | hn := F.eq_empty_or_nonempty
   · exact Or.inl rfl
-  obtain ⟨l, hl, rfl⟩ := exposed_desc (system_orthant E) hf hn
-  let v (e : Split n) : Coordinates n := Pi.single e 1
-  let G := E.filter fun e => l (v e) = 0
+  -- Apply the face criterion in the full nonnegative orthant: its cuts are coordinates.
+  let L : Finset (Form n) := Finset.univ.image LinearMap.proj
+  have hL (x) : x ∈ system L ↔ ∀ e, 0 ≤ x e := by simp [system, L]
+  have hp := (system_orthant E).poly
+  obtain ⟨S, hS, hF⟩ := face_cuts (L := L) ((hp.of_exposed hf).rep hn)
+    (fun x hx => (hL x).mpr (hf.subset hx).1)
+    (transfer_face hp hf fun x hx y hy => orthant_add ((hL x).mp hx) ((hL y).mp hy))
+  let G := E.filter fun e => LinearMap.proj e ∉ S
   have hg : G ⊆ E := Finset.filter_subset ..
-  have hv (e) (he : e ∈ E) : l (v e) ≤ 0 := by
-    apply hl
-    constructor
-    · intro f
-      by_cases h : f = e <;> simp [v, h, Pi.single_eq_of_ne]
-    · intro f hf
-      exact Pi.single_eq_of_ne (show f ≠ e from fun h => hf (h ▸ he)) _
-  have sum (x) (hx : x ∈ orthant E) : (∑ e ∈ E, x e * l (v e)) = l x := by
-    have hx' : ∑ e ∈ E, x e • v e = x := by
-      ext f
-      by_cases h : f ∈ E
-      · simp [Finset.sum_apply, v, Pi.single_apply, h]
-      · simp [Finset.sum_apply, v, Pi.single_apply, h, hx.2 f h]
-    simpa using congrArg l hx'
   refine Or.inr ⟨G, ⟨fun e h => he.1 e (hg h), fun e h f h' => he.2 e (hg h) f (hg h')⟩, ?_⟩
   ext x
   constructor
-  · rintro ⟨hx, hn⟩
-    have hz := (sum x hx).trans ((hl x hx).antisymm hn)
-    have heq := (Finset.sum_eq_zero_iff_of_nonpos fun e h =>
-      mul_nonpos_of_nonneg_of_nonpos (hx.1 e) (hv e h)).mp hz
-    refine ⟨hx.1, fun e he => ?_⟩
-    by_cases h : e ∈ E
-    · exact (mul_eq_zero.mp (heq e h)).resolve_right fun hh => he (Finset.mem_filter.mpr ⟨h, hh⟩)
-    · exact hx.2 e h
   · intro hx
-    have h : x ∈ orthant E := ⟨hx.1, fun e he => hx.2 e (mt (@hg e) he)⟩
-    refine ⟨h, ?_⟩
-    rw [← sum x h]
-    apply le_of_eq
-    symm
-    apply Finset.sum_eq_zero
-    intro e _
-    by_cases he : e ∈ G
-    · rw [(Finset.mem_filter.mp he).2, mul_zero]
-    · rw [hx.2 e he, zero_mul]
+    have h := hf.subset hx
+    rw [hF] at hx
+    refine ⟨h.1, fun e he => ?_⟩
+    by_cases he' : e ∈ E
+    · exact hx.2 (LinearMap.proj e) (by_contra fun hn => he (Finset.mem_filter.mpr ⟨he', hn⟩))
+    · exact h.2 e he'
+  · intro hx
+    rw [hF]
+    refine ⟨(hL x).mpr hx.1, fun l hl => ?_⟩
+    obtain ⟨e, _, rfl⟩ := Finset.mem_image.mp (hS hl)
+    exact hx.2 e fun he => (Finset.mem_filter.mp he).2 hl
 
 private theorem natural_subdivision (n : ℕ) : IsVistalSubdivision (naturalCells n) := by
   classical
@@ -1282,15 +1252,8 @@ private theorem common_refinement {S R : Set (Set (Coordinates n))} (hs : IsVist
   refine subdivision (hs.1.image2 _ hr.1) ?_ ?_ ?_ ?_ ?_
   · rintro _ ⟨C, hc, D, hd, rfl⟩
     exact (hs.2.1 _ hc).meet (hr.2.1 _ hd)
-  · ext x
-    constructor
-    · rintro ⟨_, ⟨C, hc, D, hd, rfl⟩, hx, _⟩
-      rw [← hs.2.2.1]
-      exact ⟨C, hc, hx⟩
-    · intro hx
-      obtain ⟨C, hc, hx'⟩ := Set.mem_sUnion.mp (hs.2.2.1.symm ▸ hx : x ∈ ⋃₀ S)
-      obtain ⟨D, hd, hx''⟩ := Set.mem_sUnion.mp (hr.2.2.1.symm ▸ hx : x ∈ ⋃₀ R)
-      exact ⟨_, ⟨C, hc, D, hd, rfl⟩, hx', hx''⟩
+  · rw [← Set.image_prod, Set.sUnion_image, ← Set.sUnion_inter_sUnion, hs.2.2.1, hr.2.2.1,
+      Set.inter_self]
   · rintro _ ⟨C, hc, D, hd, rfl⟩ F hf
     obtain ⟨A, B, ha, hb, rfl⟩ := faces_of_inter (hs.2.1 _ hc) (hr.2.1 _ hd) hf
     exact ⟨A, hs.2.2.2.1 _ hc _ ha, B, hr.2.2.2.1 _ hd _ hb, rfl⟩

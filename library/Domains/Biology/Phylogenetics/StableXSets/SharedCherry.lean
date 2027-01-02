@@ -208,8 +208,7 @@ Section 5 (Theorem 5.1), <https://doi.org/10.48550/arXiv.1804.01841>
 Published version: Advances in Applied Mathematics 113 (2020) 101959,
 <https://doi.org/10.1016/j.aam.2019.101959> (not read; unverified). -/
 theorem displayed_and_base_trees_via_x_sets {V X : Type*} [Fintype X]
-    (N : Network V X) (h : N.SemiResolved) (_taxa : 3 ≤ Fintype.card X)
-    (_root : (N.dag.next N.root).card = 2) (T : Hierarchy X) :
+    (N : Network V X) (h : N.SemiResolved) (T : Hierarchy X) :
     (∀ F : N.Fan, F.Subdivision T → ∃ C : N.XSet, C.fan = F ∧ C.Endorses T) ∧
     (SharedCherry.net.SemiResolved ∧ (SharedCherry.net.dag.next SharedCherry.net.root).card = 2 ∧
       ∃ (U : Hierarchy (Fin 4)) (D : SharedCherry.net.XSet),

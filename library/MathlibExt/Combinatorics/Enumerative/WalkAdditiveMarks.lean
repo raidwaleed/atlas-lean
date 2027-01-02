@@ -133,6 +133,6 @@ theorem coeff_markedResolvent [CommRing R] (M : Matrix S S R) (f : S → S → F
     Finsupp.finsetSum_apply, Finset.sum_filter]
   apply Finset.sum_congr rfl
   intro p _
-  exact Finsupp.single_apply
+  exact (Finsupp.single_apply.trans (if_congr eq_comm rfl rfl))
 
 end MetaMathlibExt.WalkSeries

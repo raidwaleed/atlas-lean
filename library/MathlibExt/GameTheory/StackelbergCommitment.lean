@@ -73,7 +73,7 @@ public theorem bilinPayoff_single_right {M N : Type*} [Fintype M] [Fintype N]
     bilinPayoff C x (StdSimplex.single j) = ∑ i, x.weights i * C i j := by
   classical
   rw [bilinPayoff_eq_right]
-  simp only [StdSimplex.weights_single, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
+  simp only [StdSimplex.weights_single, Finsupp.single_apply, eq_comm, ite_mul, one_mul, zero_mul,
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
 /-- The greatest optimistic mixed-commitment payoff exists and is at least the leader's payoff

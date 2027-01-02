@@ -6,12 +6,6 @@ In a monotone valid utility game, every pure Nash equilibrium $s$ satisfies $V(o
 
 By monotonicity and submodularity, $V(o) - V(s) \le \sum_i [V(s + o_i) - V(s)] \le \sum_i [V(s - s_i + o_i) - V(s - s_i)] \le \sum_i u_i(o_i, s_{-i}) \le \sum_i u_i(s) \le V(s)$, using the validity conditions and the equilibrium inequalities.
 
-## Depends on
-
-- [Valid utility games on available actions](valid-and-basic-utility-games.md)
-- [Monotone utility games](monotone-utility-games.md)
-- [Coarse correlated equilibrium](../../no-regret-dynamics/is-coarse-correlated-eq.md)
-
 ## Sources
 
 - Eva Tardos and Tom Wexler, "Network Formation Games and the Potential Function Method", Algorithmic Game Theory, Cambridge University Press, 2007.

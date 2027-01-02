@@ -30,7 +30,7 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §5.2, Example 5.17, p. 99](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=10), states the norm equality. Its proof is posed as an exercise in [Exercise 5.5, p. 121](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=32). The operator norm and its supremum characterizations are (5.2)–(5.3), p. 95; their equivalence is posed as an exercise in Exercise 5.1, p. 120.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §5.2, Example 5.17, p. 99, states the norm equality. Its proof is posed as an exercise in Exercise 5.5, p. 121. The operator norm and its supremum characterizations are (5.2)–(5.3), p. 95; their equivalence is posed as an exercise in Exercise 5.1, p. 120.
 
 ## Related topics
 

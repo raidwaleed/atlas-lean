@@ -23,7 +23,8 @@ A nonempty permutation avoiding $132$ and $321$ either ends with its largest ent
 avoider of one entry fewer, or is a rotation $(k, k + 1, \dots, n - 1, 0, 1, \dots, k - 1)$ with
 $1 \le k \le n - 1$. Both generating functions below follow this decomposition.
 
-* `ascDesGF_132_321`: the joint generating function of ascents and descents.
+* `ascDesGF_132_321`: the joint generating function of ascents and descents, read off from the
+  recurrences for the ten-statistic series by setting the other eight variables to one.
 * `classicalStatGF_132_321`: the closed form for the joint generating function `classicalStatGF`
   of ten classical statistics over the avoiders of the pair $132$, $321$.
   Appending the largest entry to a nonempty permutation adds one ascent, one left-to-right
@@ -166,12 +167,18 @@ private theorem rotate_inversion {n : ℕ} (m : Fin n) {i j : Fin (n + 1)} (hij 
   simp only [Fin.lt_def, Fin.le_def, Fin.val_castSucc, rotate_val] at hij ⊢
   split_ifs <;> omega
 
+/-- For a position `m` other than the last and positions `i < j`, the entry of `rotate m` at `i` is
+smaller than its entry at `j` if and only if `i ≤ m < j` fails. -/
+private theorem rotate_lt_rotate {n : ℕ} (m : Fin n) {i j : Fin (n + 1)} (hij : i < j) :
+    rotate m i < rotate m j ↔ ¬ (i ≤ m.castSucc ∧ m.castSucc < j) := by
+  rw [← rotate_inversion m hij, not_lt, le_iff_lt_or_eq,
+    or_iff_left ((rotate m).injective.ne hij.ne)]
+
 private theorem good_rotate {n : ℕ} (m : Fin n) : Good (rotate m) := by
   intro i j k hij hjk hkj
   obtain ⟨hjm, hmk⟩ := (rotate_inversion m hjk).mp hkj
   exact ⟨(rotate_inversion m (hij.trans hjk)).mpr ⟨hij.le.trans hjm, hmk⟩,
-    lt_of_not_ge fun h => ((rotate_inversion m hij).mp
-      (lt_of_le_of_ne h ((rotate m).injective.ne hij.ne'))).2.not_ge hjm⟩
+    (rotate_lt_rotate m hij).mpr fun h => h.2.not_ge hjm⟩
 
 -- An interior maximum separates two increasing blocks, with every prefix value larger.
 private theorem inversion_of_good {n : ℕ} {σ : Perm (n + 1)} (hσ : Good σ)
@@ -238,19 +245,10 @@ private theorem descents_rotate {n : ℕ} (m : Fin (n + 1)) :
 private theorem ascents_rotate {n : ℕ} (m : Fin (n + 1)) :
     permAscents (rotate m) = n := by
   have hass (i : Fin (n + 1)) : rotate m i.castSucc < rotate m i.succ ↔ i ≠ m := by
-    rw [Ne, ← rotate_adjacent_descent]
-    exact ⟨fun h => h.not_gt, fun h =>
-      lt_of_le_of_ne (le_of_not_gt h) ((rotate m).injective.ne (Fin.castSucc_lt_succ (i := i)).ne)⟩
-  have hs : permAscents (rotate m) + permDescents (rotate m) = n + 1 := by
-    rw [ascents_eq_sum, descents_eq_sum, ← Finset.sum_add_distrib]
-    calc
-      _ = ∑ _ : Fin (n + 1), (1 : ℕ) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        by_cases h : i = m <;> simp [hass, rotate_adjacent_descent, h]
-      _ = _ := by simp
-  rw [descents_rotate] at hs
-  omega
+    rw [rotate_lt_rotate m Fin.castSucc_lt_succ, ← rotate_inversion m Fin.castSucc_lt_succ,
+      rotate_adjacent_descent]
+  rw [ascents_eq_sum, ← Finset.card_filter]
+  simp [hass, Finset.filter_ne']
 
 private noncomputable def avoiderEquiv (n : ℕ) :
     ({σ : Perm (n + 1) // Good σ} ⊕ Fin (n + 1)) ≃ {σ : Perm (n + 2) // Good σ} := by
@@ -281,88 +279,6 @@ private noncomputable def avoiderEquiv (n : ℕ) :
         Fin.lt_last_iff_ne_last.mpr fun he => h (σ.val.symm_apply_eq.mp he).symm
       let m : Fin (n + 1) := (σ.val.symm (Fin.last (n + 1))).castLT hm
       exact ⟨Sum.inr m, Subtype.ext (eq_rotate σ.property (σ.val.apply_symm_apply _)).symm⟩
-
-private noncomputable def total (n : ℕ) : R := by
-  classical exact ∑ σ : {σ : Perm n // Good σ}, weight σ.val
-
-private theorem total_succ_succ (n : ℕ) :
-    total (n + 2) = P * total (n + 1) + (n + 1 : R) * P ^ n * Q := by
-  classical
-  unfold total
-  rw [← (avoiderEquiv n).sum_comp, Fintype.sum_sum_type]
-  change (∑ σ : {σ : Perm (n + 1) // Good σ}, weight (appendMax σ.val)) +
-      (∑ m : Fin (n + 1), weight (rotate m)) = _
-  simp only [weight, ascents_appendMax, descents_appendMax, ascents_rotate, descents_rotate,
-    pow_succ]
-  rw [Finset.mul_sum]
-  have hmul (σ : Perm (n + 1)) :
-      P ^ permAscents σ * P * Q ^ permDescents σ =
-        P * (P ^ permAscents σ * Q ^ permDescents σ) := by ring
-  simp [hmul, mul_assoc]
-
-private theorem total_eq_filtered (n : ℕ) :
-    total n = ∑ σ ∈ (Finset.univ.filter fun σ : Perm n => Good σ), weight σ := by
-  classical
-  exact (Finset.sum_subtype _ (fun σ => by simp) weight).symm
-
-private theorem total_small {n : ℕ} (hn : n ≤ 1) : total n = 1 := by
-  classical
-  have hgood (σ : Perm n) : Good σ := by
-    intro i j k hij hjk
-    have := k.isLt
-    change i.val < j.val at hij
-    change j.val < k.val at hjk
-    omega
-  have hnext (i : Fin n) : ¬ i.val + 1 < n := by omega
-  have : Subsingleton (Fin n) := Fin.subsingleton_iff_le_one.mpr hn
-  rw [total_eq_filtered]
-  simp [hgood, weight, permAscents, permDescents, hnext]
-
-open PowerSeries
-
-private noncomputable abbrev G := ascDesGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0])
-
-private theorem coeff_G (n : ℕ) : coeff n G = total n := by
-  classical
-  rw [total_eq_filtered]
-  simp only [G, ascDesGF, coeff_mk, weight, good_iff]
-
-private noncomputable def positiveLengths : PowerSeries R := mk fun n => total (n + 1)
-private noncomputable def geometric : PowerSeries R := mk fun n => P ^ n
-private noncomputable def weightedGeometric : PowerSeries R := mk fun n => (n + 1 : R) * P ^ n
-
-private theorem series_eq : G = 1 + X * positiveLengths := by
-  apply PowerSeries.ext
-  intro n
-  rw [coeff_G]
-  cases n <;> simp [positiveLengths, coeff_one, total_small]
-
-/-- If `f` and `g` have the same constant coefficient and
-`coeff (n + 1) f = P * coeff n f + coeff (n + 1) g` for every `n`,
-then `(1 - X * C P) * f = g`. -/
-private theorem mul_one_sub_X_mul_C_eq {f g : PowerSeries R} (h0 : coeff 0 f = coeff 0 g)
-    (hsucc : ∀ n, coeff (n + 1) f = P * coeff n f + coeff (n + 1) g) :
-    (1 - X * C P) * f = g := by
-  have h : f = g + X * (C P * f) := by
-    ext n
-    cases n <;> simp [h0, hsucc, coeff_succ_X_mul, coeff_C_mul, add_comm]
-  linear_combination h
-
-private theorem positiveLengths_rec :
-    (1 - X * C P) * positiveLengths = 1 + X * C Q * weightedGeometric := by
-  refine mul_one_sub_X_mul_C_eq (by simp [positiveLengths, total_small]) fun n => ?_
-  simp [positiveLengths, weightedGeometric, coeff_one, mul_assoc, total_succ_succ]
-  ring
-
-private theorem weightedGeometric_rec : (1 - X * C P) * weightedGeometric = geometric := by
-  refine mul_one_sub_X_mul_C_eq (by simp [weightedGeometric, geometric]) fun n => ?_
-  simp [weightedGeometric, geometric]
-  ring
-
-private theorem geometric_rec : (1 - X * C P) * geometric = 1 := by
-  refine mul_one_sub_X_mul_C_eq (by simp [geometric]) fun n => ?_
-  simp [geometric, coeff_one, pow_succ, mul_comm]
-
 
 /-! ### Ten statistics -/
 
@@ -513,109 +429,61 @@ private theorem rotate_val' {n : ℕ} (m : Fin (n + 1)) (i : Fin (n + 2)) :
 
 private theorem lrmax_rotate {n : ℕ} (m : Fin (n + 1)) :
     permLeftToRightMaxCount (rotate m) = m.val + 1 := by
-  unfold permLeftToRightMaxCount
-  have key : ∀ i : Fin (n + 2),
-      (∀ j : Fin (n + 2), j < i → rotate m j < rotate m i) ↔ i.val ≤ m.val := by
-    intro i
-    constructor
-    · intro h
-      by_contra hc
-      have h0 := h ⟨0, by omega⟩ (Fin.lt_def.mpr (show 0 < i.val by omega))
-      rw [Fin.lt_def, rotate_val', rotate_val'] at h0
-      dsimp only at h0
-      split_ifs at h0 <;> omega
-    · intro hi j hj
-      rw [Fin.lt_def] at hj
-      rw [Fin.lt_def, rotate_val', rotate_val']
-      split_ifs <;> omega
-  rw [Finset.filter_congr fun i _ => key i, card_filter_fin (n + 2) (· ≤ m.val)]
-  have : (Finset.range (n + 2)).filter (· ≤ m.val) = Finset.range (m.val + 1) := by
-    ext k; simp; omega
-  rw [this, Finset.card_range]
+  have key : (Finset.univ.filter fun i => ∀ j < i, rotate m j < rotate m i) =
+      Finset.Iic m.castSucc := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iic]
+    exact ⟨fun h => le_of_not_gt fun hi => (rotate_lt_rotate m hi).mp (h _ hi) ⟨le_rfl, hi⟩,
+      fun hi j hj => (rotate_lt_rotate m hj).mpr fun h => h.2.not_ge hi⟩
+  rw [permLeftToRightMaxCount, key, Fin.card_Iic, Fin.val_castSucc]
 
 private theorem rlmax_rotate {n : ℕ} (m : Fin (n + 1)) :
     permRightToLeftMaxCount (rotate m) = 2 := by
-  unfold permRightToLeftMaxCount
-  have key : ∀ i : Fin (n + 2),
-      (∀ j : Fin (n + 2), i < j → rotate m j < rotate m i) ↔
-        (i.val = m.val ∨ i.val = n + 1) := by
-    intro i
+  have key : (Finset.univ.filter fun i => ∀ j, i < j → rotate m j < rotate m i) =
+      {m.castSucc, Fin.last (n + 1)} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton]
     constructor
     · intro h
-      by_contra hc
-      push Not at hc
-      rcases Nat.lt_or_gt_of_ne hc.1 with hlt | hgt
-      · have h0 := h ⟨m.val, by omega⟩ (Fin.lt_def.mpr (show i.val < m.val by omega))
-        rw [Fin.lt_def, rotate_val', rotate_val'] at h0
-        dsimp only at h0
-        split_ifs at h0 <;> omega
-      · have h0 := h ⟨n + 1, by omega⟩ (Fin.lt_def.mpr (show i.val < n + 1 by omega))
-        rw [Fin.lt_def, rotate_val', rotate_val'] at h0
-        dsimp only at h0
-        split_ifs at h0 <;> omega
-    · intro hi j hj
-      rw [Fin.lt_def] at hj
-      rw [Fin.lt_def, rotate_val', rotate_val']
-      split_ifs <;> omega
-  rw [Finset.filter_congr fun i _ => key i,
-    card_filter_fin (n + 2) (fun k => k = m.val ∨ k = n + 1)]
-  have : (Finset.range (n + 2)).filter (fun k => k = m.val ∨ k = n + 1) =
-      {m.val, n + 1} := by
-    ext k; simp; omega
-  rw [this, Finset.card_pair (by omega)]
+      by_contra! hi
+      have hlast := Fin.lt_last_iff_ne_last.mpr hi.2
+      have hm := lt_of_le_of_ne ((rotate_inversion m hlast).mp (h _ hlast)).1 hi.1
+      exact ((rotate_inversion m hm).mp (h _ hm)).2.false
+    · rintro (rfl | rfl) j hj
+      · exact (rotate_inversion m hj).mpr ⟨le_rfl, hj⟩
+      · exact absurd hj (Fin.le_last j).not_gt
+  rw [permRightToLeftMaxCount, key, Finset.card_pair (Fin.castSucc_ne_last m)]
 
 private theorem lrmin_rotate {n : ℕ} (m : Fin (n + 1)) :
     permLeftToRightMinCount (rotate m) = 2 := by
-  unfold permLeftToRightMinCount
-  have key : ∀ i : Fin (n + 2),
-      (∀ j : Fin (n + 2), j < i → rotate m i < rotate m j) ↔
-        (i.val = 0 ∨ i.val = m.val + 1) := by
-    intro i
+  have key : (Finset.univ.filter fun i => ∀ j < i, rotate m i < rotate m j) = {0, m.succ} := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+      Finset.mem_singleton]
     constructor
     · intro h
-      by_contra hc
-      push Not at hc
-      rcases Nat.lt_or_ge m.val i.val with hlt | hge
-      · have h0 := h ⟨m.val + 1, by omega⟩ (Fin.lt_def.mpr (show m.val + 1 < i.val by omega))
-        rw [Fin.lt_def, rotate_val', rotate_val'] at h0
-        dsimp only at h0
-        split_ifs at h0 <;> omega
-      · have h0 := h ⟨0, by omega⟩ (Fin.lt_def.mpr (show 0 < i.val by omega))
-        rw [Fin.lt_def, rotate_val', rotate_val'] at h0
-        dsimp only at h0
-        split_ifs at h0 <;> omega
-    · intro hi j hj
-      rw [Fin.lt_def] at hj
-      rw [Fin.lt_def, rotate_val', rotate_val']
-      split_ifs <;> omega
-  rw [Finset.filter_congr fun i _ => key i,
-    card_filter_fin (n + 2) (fun k => k = 0 ∨ k = m.val + 1)]
-  have : (Finset.range (n + 2)).filter (fun k => k = 0 ∨ k = m.val + 1) =
-      {0, m.val + 1} := by
-    ext k; simp; omega
-  rw [this, Finset.card_pair (by omega)]
+      by_contra! hi
+      have hzero := Fin.pos_iff_ne_zero.mpr hi.1
+      have hm := lt_of_le_of_ne (Fin.castSucc_lt_iff_succ_le.mp
+        ((rotate_inversion m hzero).mp (h _ hzero)).2) hi.2.symm
+      exact ((rotate_inversion m hm).mp (h _ hm)).1.not_gt Fin.castSucc_lt_succ
+    · rintro (rfl | rfl) j hj
+      · exact absurd hj (Fin.zero_le j).not_gt
+      · exact (rotate_inversion m hj).mpr ⟨Fin.le_castSucc_iff.mpr hj, Fin.castSucc_lt_succ⟩
+  rw [permLeftToRightMinCount, key, Finset.card_pair (Fin.succ_ne_zero m).symm]
 
 private theorem rlmin_rotate {n : ℕ} (m : Fin (n + 1)) :
     permRightToLeftMinCount (rotate m) = n + 1 - m.val := by
-  unfold permRightToLeftMinCount
-  have key : ∀ i : Fin (n + 2),
-      (∀ j : Fin (n + 2), i < j → rotate m i < rotate m j) ↔ m.val < i.val := by
-    intro i
-    constructor
-    · intro h
-      by_contra hc
-      have h0 := h ⟨m.val + 1, by omega⟩ (Fin.lt_def.mpr (show i.val < m.val + 1 by omega))
-      rw [Fin.lt_def, rotate_val', rotate_val'] at h0
-      dsimp only at h0
-      split_ifs at h0 <;> omega
-    · intro hi j hj
-      rw [Fin.lt_def] at hj
-      rw [Fin.lt_def, rotate_val', rotate_val']
-      split_ifs <;> omega
-  rw [Finset.filter_congr fun i _ => key i, card_filter_fin (n + 2) (fun k => m.val < k)]
-  have : (Finset.range (n + 2)).filter (fun k => m.val < k) = Finset.Ico (m.val + 1) (n + 2) := by
-    ext k; simp; omega
-  rw [this, Nat.card_Ico]
+  have key : (Finset.univ.filter fun i => ∀ j, i < j → rotate m i < rotate m j) =
+      Finset.Ioi m.castSucc := by
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Ioi]
+    refine ⟨fun h => lt_of_not_ge fun hi => ?_,
+      fun hi j hj => (rotate_lt_rotate m hj).mpr fun h => h.1.not_gt hi⟩
+    have hlast := hi.trans_lt (Fin.castSucc_lt_last m)
+    exact (rotate_lt_rotate m hlast).mp (h _ hlast) ⟨hi, Fin.castSucc_lt_last m⟩
+  rw [permRightToLeftMinCount, key, Fin.card_Ioi, Fin.val_castSucc]
   omega
 
 private theorem triple_rotate {n : ℕ} (m : Fin (n + 1)) (Q : ℕ → ℕ → ℕ → Prop)
@@ -919,19 +787,11 @@ private theorem E_rec :
       coeff_C_mul]
     simp
 
-private theorem coeff_F (N : ℕ) :
-    coeff N (classicalStatGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0])) = cseq N := by
-  classical
-  have h : cseq N = ∑ σ ∈ (Finset.univ.filter fun σ : Perm N => Good σ), W σ :=
-    (Finset.sum_subtype _ (fun σ => by simp) W).symm
-  rw [h]
-  simp only [classicalStatGF, coeff_mk, W, good_iff]
-
-private theorem F_eq : classicalStatGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0]) =
+private theorem F_eq : mk cseq =
     1 + X * Eser + X * (X * (C (MvPolynomial.X 1 * MvPolynomial.X 2 * MvPolynomial.X 5 *
       MvPolynomial.X 3 ^ 2 * MvPolynomial.X 4 ^ 2) * (Aser * Bser))) := by
   refine PowerSeries.ext fun N => ?_
-  rw [coeff_F]
+  rw [coeff_mk]
   rcases N with _ | N
   · simp [cseq_zero]
   rcases N with _ | N
@@ -939,6 +799,33 @@ private theorem F_eq : classicalStatGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0
   · rw [cseq_succ_succ, rseq_eq]
     simp only [map_add, coeff_succ_X_mul, coeff_C_mul, Eser, coeff_mk, coeff_one]
     simp
+
+/-- For every length `N`, the sum `cseq N` over the subtype of good permutations is the sum of the
+weights `W σ` over the permutations `σ` of `{0, …, N - 1}` filtered by `Good`. -/
+private theorem cseq_eq_filtered (N : ℕ) :
+    cseq N = ∑ σ ∈ (Finset.univ.filter fun σ : Perm N => Good σ), W σ :=
+  (Finset.sum_subtype _ (fun σ => by simp) W).symm
+
+/-- For the pair of patterns `132` and `321`, `classicalStatGF` is the power series whose
+coefficients are the sums `cseq`. -/
+private theorem classicalStatGF_eq :
+    classicalStatGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0]) = mk cseq := by
+  classical
+  ext1 n
+  simp only [classicalStatGF, coeff_mk, cseq_eq_filtered, W, good_iff]
+
+/-- The ring homomorphism from the ten-variable to the two-variable polynomial ring that keeps the
+variables `0` and `1`, which mark ascents and descents, and sends the other eight to `1`. -/
+private noncomputable def keepAscDes : R10 →+* R :=
+  MvPolynomial.eval₂Hom MvPolynomial.C ![P, Q, 1, 1, 1, 1, 1, 1, 1, 1]
+
+/-- For the pair of patterns `132` and `321`, applying `keepAscDes` to every coefficient of the
+power series with coefficients `cseq` gives `ascDesGF`. -/
+private theorem ascDesGF_eq :
+    ascDesGF (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0]) = map keepAscDes (mk cseq) := by
+  classical
+  ext1 n
+  simp [ascDesGF, cseq_eq_filtered, W, good_iff, keepAscDes]
 
 end ascDesGF_132_321
 
@@ -967,18 +854,22 @@ public theorem ascDesGF_132_321 :
         3 * p ^ 2 * PowerSeries.X ^ 2 + q * PowerSeries.X ^ 2 + p ^ 2 * PowerSeries.X ^ 3 -
         p ^ 3 * PowerSeries.X ^ 3 := by
   dsimp only
-  rw [show ascDesGF _ _ = _ from series_eq]
+  have hX : ∀ i, keepAscDes (MvPolynomial.X i) = ![P, Q, 1, 1, 1, 1, 1, 1, 1, 1] i :=
+    MvPolynomial.eval₂Hom_X' _ _
+  have hF := congrArg (PowerSeries.map keepAscDes) F_eq
+  have hE := congrArg (PowerSeries.map keepAscDes) E_rec
+  have hA := congrArg (PowerSeries.map keepAscDes) A_rec
+  have hB := congrArg (PowerSeries.map keepAscDes) B_rec
+  have hG := congrArg (PowerSeries.map keepAscDes) G_rec
+  rw [← ascDesGF_eq] at hF
+  simp only [map_add, map_sub, map_mul, map_pow, map_one, PowerSeries.map_X, PowerSeries.map_C,
+    hX, Matrix.cons_val] at hF hE hA hB hG
   let x : PowerSeries R := PowerSeries.X
   let d : PowerSeries R := 1 - x * PowerSeries.C P
-  calc
-    _ = d ^ 3 + x * d ^ 2 * (d * positiveLengths) := by dsimp [d, x]; ring
-    _ = d ^ 3 + x * d ^ 2 + x ^ 2 * PowerSeries.C Q * (d * (d * weightedGeometric)) := by
-      rw [show d * positiveLengths = _ from positiveLengths_rec]
-      ring
-    _ = d ^ 3 + x * d ^ 2 + x ^ 2 * PowerSeries.C Q := by
-      rw [show d * weightedGeometric = _ from weightedGeometric_rec,
-        show d * geometric = _ from geometric_rec, mul_one]
-    _ = _ := by dsimp [d, x]; ring
+  linear_combination d ^ 3 * hF + x * d ^ 2 * hE +
+    (x ^ 3 * PowerSeries.C P * PowerSeries.C Q * d * PowerSeries.map keepAscDes Gser +
+      x ^ 2 * PowerSeries.C Q * d ^ 2 * PowerSeries.map keepAscDes Bser) * hA +
+    x ^ 2 * PowerSeries.C Q * d * hB + x ^ 3 * PowerSeries.C P * PowerSeries.C Q * hG
 
 
 set_option linter.unusedVariables false in -- the statement binds `z`, which it does not use
@@ -1043,7 +934,7 @@ public theorem classicalStatGF_132_321 :
         - p ^ 3 * q * s ^ 2 * t ^ 3 * u ^ 3 * v ^ 2 * x ^ 5 * y ^ 3
  := by
   dsimp only
-  have hF := F_eq
+  have hF := classicalStatGF_eq.trans F_eq
   have hE := E_rec
   have hA := A_rec
   have hB := B_rec

@@ -56,6 +56,7 @@ public import Mathlib.Topology.MetricSpace.Holder
 import Mathlib.Analysis.Calculus.ContDiff.WithLp
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Trace
 import Mathlib.Analysis.Normed.Operator.Prod
@@ -2243,7 +2244,7 @@ private theorem vel_contDiff (ξ : ℝ³ → ℝ) (hξ : Integrable ξ) (k : ℝ
     (ContinuousLinearMap.fst ℝ ℝ³ ℝ).prod ((ContinuousLinearMap.snd ℝ ℝ³ ℝ).smulRight v)
   have hPc : Continuous P := by
     have h1 : Continuous fun v : ℝ³ ↦ (ContinuousLinearMap.snd ℝ ℝ³ ℝ).smulRight v :=
-      (ContinuousLinearMap.smulRightL ℝ (ℝ³ × ℝ) ℝ³ (ContinuousLinearMap.snd ℝ ℝ³ ℝ)).continuous
+      (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ℝ³ × ℝ) ℝ³ (ContinuousLinearMap.snd ℝ ℝ³ ℝ)).continuous
     have h2 : P = fun v ↦ (ContinuousLinearMap.inl ℝ ℝ³ ℝ³).comp (ContinuousLinearMap.fst ℝ ℝ³ ℝ) +
         (ContinuousLinearMap.inr ℝ ℝ³ ℝ³).comp ((ContinuousLinearMap.snd ℝ ℝ³ ℝ).smulRight v) := by
       funext v
@@ -5407,7 +5408,7 @@ private theorem FL.Q_deriv (F : FL K dl M ε N X Y V) (hK : 0 < K) (hε : 0 < ε
     intro j
     let sR : ℝ³ → (ℝ³ × ℝ) →L[ℝ] ℝ³ := fun v ↦ (ContinuousLinearMap.snd ℝ ℝ³ ℝ).smulRight v
     have hsR : Continuous sR :=
-      (ContinuousLinearMap.smulRightL ℝ (ℝ³ × ℝ) ℝ³ (ContinuousLinearMap.snd ℝ ℝ³ ℝ)).continuous
+      (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (ℝ³ × ℝ) ℝ³ (ContinuousLinearMap.snd ℝ ℝ³ ℝ)).continuous
     let hk : ℝ³ → ℝ³ →L[ℝ] ℝ := fun w ↦ ∑ l, HK ε j l w • (EuclideanSpace.proj l : ℝ³ →L[ℝ] ℝ)
     have hhk : Continuous hk :=
       continuous_finsetSum _ fun l _ ↦ (HK_continuous hε j l).smul continuous_const

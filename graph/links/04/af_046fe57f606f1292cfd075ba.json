@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/linear-quadratic-control/is-admissible-trajectory.md"}], "id": "af_046fe57f606f1292cfd075ba", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.InfiniteHorizonLinearQuadraticControlWanted.IsAdmissibleTrajectory"}}]}

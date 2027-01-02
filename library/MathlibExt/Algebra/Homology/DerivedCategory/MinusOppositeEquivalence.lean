@@ -16,12 +16,13 @@ public import Mathlib.CategoryTheory.ObjectProperty.Opposite
 /-!
 # Opposite equivalences for bounded-above complexes and derived objects
 
-For an abelian category `C`, degree-negating reflection sends upper term bound `n`
+For a category `C` with zero morphisms, degree-negating reflection sends upper term bound `n`
 to lower term bound `-n`. Restriction through `Equivalence.congrFullSubcategory` gives
-`CochainComplex.Minus C ≌ (CochainComplex.Plus Cᵒᵖ)ᵒᵖ` and preserves quasi-isomorphisms.
+`CochainComplex.Minus C ≌ (CochainComplex.Plus Cᵒᵖ)ᵒᵖ`, which preserves quasi-isomorphisms
+when `C` also has homology. An abelian `C` is the special case used below.
 
-With independently chosen derived categories for `C` and `Cᵒᵖ`, the same restriction
-gives `DerivedCategory.Minus C ≌ (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ`.
+For an abelian `C` with independently chosen derived categories for `C` and `Cᵒᵖ`, the same
+restriction gives `DerivedCategory.Minus C ≌ (DerivedCategory.Plus Cᵒᵖ)ᵒᵖ`.
 -/
 
 @[expose] public section
@@ -33,11 +34,12 @@ universe u v w w'
 
 namespace CochainComplex
 
-variable (C : Type u) [Category.{v} C] [Abelian C]
+variable (C : Type u) [Category.{v} C] [Limits.HasZeroMorphisms C]
 
-/-- For abelian `C`, cochain reflection gives an equivalence
+/-- For a category `C` with zero morphisms, cochain reflection gives an equivalence
 `CochainComplex.Minus C ≌ (CochainComplex.Plus Cᵒᵖ)ᵒᵖ` between bounded-above complexes
-and opposite bounded-below complexes. -/
+and opposite bounded-below complexes. The case of an abelian category `C` is a special
+case. -/
 def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
   let e := (CategoryTheory.opOpEquivalence (CochainComplex C ℤ)).symm.trans
     (CochainComplex.opEquivalence C).op
@@ -60,14 +62,18 @@ def minusOppositePlusEquivalence : Minus C ≌ (Plus Cᵒᵖ)ᵒᵖ := by
       exact ⟨-n, isStrictlyGE_opEquivalence_obj C K n⟩
   exact (e.congrFullSubcategory h).trans (ObjectProperty.opEquivalence (CochainComplex.plus Cᵒᵖ))
 
-/-- Over abelian `C`, bounded-above reflection preserves and reflects quasi-isomorphisms
-in the opposite bounded-below category. -/
+variable [CategoryWithHomology C] in
+/-- Over a category `C` with zero morphisms and homology, bounded-above reflection preserves
+and reflects quasi-isomorphisms in the opposite bounded-below category. The case of an
+abelian category `C` is a special case. -/
 theorem minusOppositePlusEquivalence_map_quasiIso_iff {K L : Minus C} (f : K ⟶ L) :
     (Plus.quasiIso Cᵒᵖ).op ((minusOppositePlusEquivalence C).functor.map f) ↔
       Minus.quasiIso C f :=
   DerivedCategory.Opposite.cochain_map_quasiIso_iff C f.hom.op
 
-/-- Over abelian `C`, inverse bounded reflection preserves quasi-isomorphisms. -/
+variable [CategoryWithHomology C] in
+/-- Over a category `C` with zero morphisms and homology, inverse bounded reflection
+preserves quasi-isomorphisms. The case of an abelian category `C` is a special case. -/
 theorem quasiIso_minusOppositePlusEquivalence_inverse_map {K L : (Plus Cᵒᵖ)ᵒᵖ}
     (f : K ⟶ L) (hf : (Plus.quasiIso Cᵒᵖ).op f) :
     Minus.quasiIso C ((minusOppositePlusEquivalence C).inverse.map f) :=

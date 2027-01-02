@@ -7,7 +7,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $f:M\to\mathbb R^2$ be a $C^1$ vecto
 - [The Euclidean plane](plane.md)
 - [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Regular point of an autonomous vector field](regular-point-of-an-autonomous-vector-field.md)
 - [Transversal arcs for a planar vector field](transversal-arcs.md)
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
 - [Successor criterion for monotone or antitone sequences](../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/monotone-or-antitone-nat-iff.md)

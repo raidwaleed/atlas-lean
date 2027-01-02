@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.MotivicPowerDescentModels
+import MathlibExt.AlgebraicGeometry.RootStackArtin.PullbackAssociativity
 import Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
@@ -33,64 +34,28 @@ open MathlibExt.AlgebraicGeometry TopologicalSpace
 open FiniteTransferCycleModels FiniteTransferProductModels MotivicStandardSchemes
 open MotivicFinitePermutationModels MotivicPowerQuotientModels MotivicPowerDescentModels
 open GeneralModuleTotalSpaces MotivicBundleModels GeneralMotivicBundleFrameMaps
+open GenericSectionMaps LineBundleTaskContracts
+open _root_.AlgebraicGeometry.RootStackArtin.BaseFrames (pbOver_coherence section_comp)
 
-private abbrev imageSection {S : Scheme.{0}} {M N : S.Modules} (u : M ⟶ N)
-    (s : Γ(M, ⊤)) : Γ(N, ⊤) := u.app ⊤ s
+/-- The global section given by the value at one of a morphism `s` from the structure module of
+`S` to `M`. -/
+private def atOne {S : Scheme.{0}} {M : S.Modules} (s : Section M) : Γ(M, ⊤) :=
+  (s.val.app (op ⊤)).hom (1 : Γ(S, ⊤))
 
-private abbrev baseSection {S T : Scheme.{0}} (f : T ⟶ S) (M : S.Modules) (s : Γ(M, ⊤)) :
-    Γ((Scheme.Modules.pullback f).obj M, ⊤) :=
-  (Scheme.Modules.pullbackPushforwardAdjunction f).unit.app M |>.app ⊤ <| s
+/-- For a morphism `s` from the structure module to `M` and a morphism `c : M ⟶ N`, applying `c` to
+the value of `s` at one gives the value of `s ≫ c` at one. -/
+private lemma atOne_comp {S : Scheme.{0}} {M N : S.Modules} (s : Section M) (c : M ⟶ N) :
+    c.app ⊤ (atOne s) = atOne (s ≫ c) := rfl
 
-private lemma image_comp {S : Scheme.{0}} {M N K : S.Modules} (a : M ⟶ N) (b : N ⟶ K)
-    (s : Γ(M, ⊤)) : imageSection (a ≫ b) s = imageSection b (imageSection a s) := rfl
-
-private lemma base_naturality {S T : Scheme.{0}} (f : T ⟶ S) {M N : S.Modules}
-    (u : M ⟶ N) (s : Γ(M, ⊤)) :
-    baseSection f N (imageSection u s) =
-      imageSection ((Scheme.Modules.pullback f).map u) (baseSection f M s) :=
-  congrArg (fun a => imageSection a s)
-    ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.naturality u)
-
-private lemma base_comp {S T Z : Scheme.{0}} (a : T ⟶ S) (b : S ⟶ Z) (M : Z.Modules)
-    (s : Γ(M, ⊤)) :
-    baseSection a _ (baseSection b M s) =
-      imageSection ((Scheme.Modules.pullbackComp a b).inv.app M) (baseSection (a ≫ b) M s) := by
-  have e := unit_conjugateEquiv ((Scheme.Modules.pullbackPushforwardAdjunction b).comp
-    (Scheme.Modules.pullbackPushforwardAdjunction a))
-    (Scheme.Modules.pullbackPushforwardAdjunction (a ≫ b)) (Scheme.Modules.pullbackComp a b).inv M
-  rw [Scheme.Modules.conjugateEquiv_pullbackComp_inv] at e
-  exact congrArg (fun m => imageSection m s) e
-
-private lemma base_eq_pull {S T : Scheme.{0}} (a : T ⟶ S) (M : S.Modules) (s : Γ(M, ⊤)) :
-    imageSection (LineBundleTaskContracts.pullbackSection a
-      (GenericSectionMaps.topSectionHom S M s)) (1 : Γ(T, ⊤)) = baseSection a M s := by
-  let u := AlgebraicBundleGeometry.pullbackUnit T S a
-  let t := GenericSectionMaps.topSectionHom S M s
-  let adj := Scheme.Modules.pullbackPushforwardAdjunction a
-  have hu : adj.unit.app (CoherentCurveLinearSeries.structureModule S) ≫
-      (Scheme.Modules.pushforward a).map u.hom =
-      SheafOfModules.unitToPushforwardObjUnit a.toRingCatSheafHom :=
-    SheafOfModules.pullbackPushforwardAdjunction_homEquiv_pullbackObjUnitToUnit _
-  let os : Γ(CoherentCurveLinearSeries.structureModule S, ⊤) := (1 : Γ(S, ⊤))
-  let ot : Γ(CoherentCurveLinearSeries.structureModule T, ⊤) := (1 : Γ(T, ⊤))
-  have hone := congrArg (fun (m : CoherentCurveLinearSeries.structureModule S ⟶ _) =>
-    imageSection m os) hu
-  have h1 : imageSection u.hom (baseSection a _ os) = ot := hone.trans a.appTop.hom.map_one
-  have h2 : imageSection u.inv ot = baseSection a _ os := by
-    rw [← h1, ← image_comp, u.hom_inv_id]
-    rfl
-  have ht : imageSection t os = s :=
-    GenericSectionMaps.homSection_sectionHom (Over.mk S.toSpecΓ) M s
-  change imageSection ((Scheme.Modules.pullback a).map t) (imageSection u.inv ot) = _
-  rw [h2, ← base_naturality, ht]
-
-private lemma pull_eq {S T Z : Scheme.{0}} (M : S.Modules) (p : Z ⟶ S)
-    (s : Γ((Scheme.Modules.pullback p).obj M, ⊤)) (f : T ⟶ S) (a : T ⟶ Z) (w : a ≫ p = f) :
-    pulledSection M p s f a w =
-      imageSection ((Scheme.Modules.pullbackCongr w).hom.app M)
-        (imageSection ((Scheme.Modules.pullbackComp a p).hom.app M) (baseSection a _ s)) := by
-  exact congrArg (fun x => imageSection ((Scheme.Modules.pullbackCongr w).hom.app M)
-    (imageSection ((Scheme.Modules.pullbackComp a p).hom.app M) x)) (base_eq_pull a _ s)
+/-- For `h : a ≫ p = f` and a morphism `s` from the structure module of `Z` to the inverse image of
+`M` along `p`, pulling the value of `s` at one back along `a` gives the value at one of the pullback
+of `s`, followed by the comparisons for `a ≫ p` and for `h`. -/
+private lemma pulledSection_atOne {S T Z : Scheme.{0}} (M : S.Modules) (p : Z ⟶ S)
+    (s : Section ((Scheme.Modules.pullback p).obj M)) (f : T ⟶ S) (a : T ⟶ Z) (h : a ≫ p = f) :
+    pulledSection M p (atOne s) f a h = atOne (pullbackSection a s ≫
+      (Scheme.Modules.pullbackComp a p).hom.app M ≫ (Scheme.Modules.pullbackCongr h).hom.app M) :=
+  congrArg (fun x => atOne (pullbackSection a x ≫ _))
+    (sectionHom_homSection (Over.mk Z.toSpecΓ) _ s)
 
 private lemma locallyFreePullback {S T : Scheme.{0}} (f : T ⟶ S) {M : S.Modules} {r : ℕ}
     (hM : AlgebraicBundleGeometry.IsBundle M r) :
@@ -104,122 +69,84 @@ private lemma locallyFreePullback {S T : Scheme.{0}} (f : T ⟶ S) {M : S.Module
   exact (asIso (sigmaComparison (Scheme.Modules.pullback (f ∣_ U)) _)).symm ≪≫
     Sigma.mapIso (fun _ => AlgebraicBundleGeometry.pullbackUnit _ _ (f ∣_ U))
 
-private abbrev via {S T Z : Scheme.{0}} (M : Z.Modules) (a : T ⟶ S) (b : S ⟶ Z)
-    (c : T ⟶ Z) (w : a ≫ b = c) :=
-  ((Scheme.Modules.pullbackComp a b) ≪≫ Scheme.Modules.pullbackCongr w).app M
-
-private lemma via_self {S T Z : Scheme.{0}} (M : Z.Modules) (a : T ⟶ S) (b : S ⟶ Z) :
-    via M a b (a ≫ b) rfl = (Scheme.Modules.pullbackComp a b).app M := by
-  simp [via, Scheme.Modules.pullbackCongr]
-
-private lemma image_hom_inv {S : Scheme.{0}} {M N : S.Modules} (e : M ≅ N) (x : Γ(N, ⊤)) :
-    imageSection e.hom (imageSection e.inv x) = x :=
-  congrArg (fun m => imageSection m x) e.inv_hom_id
-
-private lemma via_assoc {S T Z B : Scheme.{0}} (M : B.Modules)
-    (a : T ⟶ S) (b : S ⟶ Z) (c : Z ⟶ B) {d : T ⟶ Z} {e : S ⟶ B} {t : T ⟶ B}
-    (hd : a ≫ b = d) (he : b ≫ c = e) (ht : d ≫ c = t) :
-    (via ((Scheme.Modules.pullback c).obj M) a b d hd).hom ≫
-        (via M d c t ht).hom =
-      (Scheme.Modules.pullback a).map (via M b c e he).hom ≫
-        (via M a e t (by rw [← he, ← Category.assoc, hd, ht])).hom := by
-  subst d e t
-  have h := NatTrans.congr_app (Scheme.Modules.pseudofunctor_associativity a b c) M
-  dsimp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.associator_hom_app,
-    Functor.whiskerLeft_app] at h
-  simp only [Category.id_comp, eqToHom_app] at h
-  let u := (Scheme.Modules.pullbackComp a (b ≫ c)).app M
-  let v := (Scheme.Modules.pullback a).mapIso ((Scheme.Modules.pullbackComp b c).app M)
-  let t := (Scheme.Modules.pullbackCongr (Category.assoc a b c).symm).app M
-  let ab := (Scheme.Modules.pullbackComp a b).hom.app ((Scheme.Modules.pullback c).obj M)
-  let bc := (Scheme.Modules.pullbackComp (a ≫ b) c).hom.app M
-  have key : u.inv ≫ v.inv ≫ ab ≫ bc = t.hom := by
-    simpa only [u, v, ab, bc, t, Scheme.Modules.pullbackCongr, Iso.app_inv, Iso.app_hom,
-      Functor.mapIso_inv, eqToIso.hom, eqToHom_app] using h
-  have flat : ab ≫ bc = v.hom ≫ u.hom ≫ t.hom := by
-    rw [← key]
-    simp only [Iso.hom_inv_id_assoc]
-  simpa only [via, Iso.app_hom, Iso.trans_hom, NatTrans.comp_app, Scheme.Modules.pullbackCongr,
-    eqToIso.hom, eqToHom_app, eqToHom_refl, Category.comp_id, u, v, ab, bc, t,
-    Functor.mapIso_hom, NatTrans.id_app] using flat
-
-private lemma pull_via {S T Z : Scheme.{0}} (M : S.Modules) (p : Z ⟶ S)
-    (s : Γ((Scheme.Modules.pullback p).obj M, ⊤)) (f : T ⟶ S) (a : T ⟶ Z) (w : a ≫ p = f) :
-    pulledSection M p s f a w = imageSection (via M a p f w).hom (baseSection a _ s) :=
-  pull_eq M p s f a w
-
 section BaseChange
 
 variable {S B D : Scheme.{0}} {M : S.Modules} (V : TotalSpace S M)
   (f : B ⟶ S) (q : D ⟶ V.total) (p : D ⟶ B) (w : q ≫ V.projection = p ≫ f)
 
-private def vectorSection :
-    Γ((Scheme.Modules.pullback p).obj ((Scheme.Modules.pullback f).obj M), ⊤) :=
-  imageSection (via M p f _ rfl).inv
-    (imageSection (via M q V.projection _ w).hom (baseSection q _ V.universalSection))
+/-- For `w : q ≫ V.projection = p ≫ f`, the universal section of `V` pulled back along `q`, as a
+morphism from the structure module of `D` to the iterated inverse image of `M` along `f` and `p`. -/
+private def vectorHom :
+    Section ((Scheme.Modules.pullback p).obj ((Scheme.Modules.pullback f).obj M)) :=
+  pullbackSection q (topSectionHom _ _ V.universalSection) ≫
+    ((Scheme.Modules.pullbackComp q V.projection).hom.app M ≫
+      (Scheme.Modules.pullbackCongr w).hom.app M) ≫ (Scheme.Modules.pullbackComp p f).inv.app M
 
-set_option maxHeartbeats 1000000 in
--- Comparing the two composites elaborates nested inverse images on both sides of the square.
-private lemma vectorSection_spec {T : Scheme.{0}} (t : T ⟶ B) (a : T ⟶ D) (ha : a ≫ p = t) :
-    imageSection (via M t f _ rfl).hom (pulledSection _ p (vectorSection V f q p w) t a ha) =
+/-- For `w : q ≫ V.projection = p ≫ f` and `ha : a ≫ p = t`, pulling the value of `vectorHom` at
+one back along `a` gives, after the comparison for `t ≫ f`, the universal section of `V` pulled
+back along `a ≫ q`. -/
+private lemma vectorHom_spec {T : Scheme.{0}} (t : T ⟶ B) (a : T ⟶ D) (ha : a ≫ p = t) :
+    ((Scheme.Modules.pullbackComp t f).hom.app M).app ⊤
+        (pulledSection _ p (atOne (vectorHom V f q p w)) t a ha) =
       pulledSection M V.projection V.universalSection (t ≫ f) (a ≫ q)
         (by rw [Category.assoc, w, ← Category.assoc, ha]) := by
-  have hq : (a ≫ q) ≫ V.projection = t ≫ f := by rw [Category.assoc, w, ← Category.assoc, ha]
-  let E := (Scheme.Modules.pullback f).obj M
-  let N := (Scheme.Modules.pullback V.projection).obj M
-  let s := vectorSection V f q p w
-  let cp := via M p f _ rfl
-  let cq := via M q V.projection _ w
-  let top := via M a (p ≫ f) (t ≫ f) (by rw [← Category.assoc, ha])
-  let last := via M (a ≫ q) V.projection (t ≫ f) hq
-  let x := baseSection q N V.universalSection
-  have cancel : imageSection cp.hom s = imageSection cq.hom x := image_hom_inv cp _
-  have paste₁ := via_assoc M a p f ha rfl rfl
-  have paste₂ := via_assoc M a q V.projection rfl w hq
-  have restore : imageSection (via N a q _ rfl).hom (baseSection a _ x) =
-      baseSection (a ≫ q) N V.universalSection := by
-    rw [via_self]
-    exact (congrArg (imageSection ((Scheme.Modules.pullbackComp a q).app N).hom)
-      (base_comp a q N V.universalSection)).trans
-      (image_hom_inv ((Scheme.Modules.pullbackComp a q).app N) _)
-  calc
-    _ = imageSection ((via E a p t ha).hom ≫ (via M t f _ rfl).hom) (baseSection a _ s) := by
-      rw [pull_via]; rfl
-    _ = imageSection ((Scheme.Modules.pullback a).map cp.hom ≫ top.hom) (baseSection a _ s) :=
-      congrArg (fun m => imageSection m (baseSection a _ s)) paste₁
-    _ = imageSection top.hom (baseSection a _ (imageSection cp.hom s)) :=
-      congrArg (imageSection top.hom) (base_naturality a cp.hom s).symm
-    _ = imageSection top.hom (baseSection a _ (imageSection cq.hom x)) :=
-      congrArg (fun z => imageSection top.hom (baseSection a _ z)) cancel
-    _ = imageSection ((Scheme.Modules.pullback a).map cq.hom ≫ top.hom) (baseSection a _ x) :=
-      congrArg (imageSection top.hom) (base_naturality a cq.hom x)
-    _ = imageSection ((via N a q _ rfl).hom ≫ last.hom) (baseSection a _ x) :=
-      congrArg (fun m => imageSection m (baseSection a _ x)) paste₂.symm
-    _ = imageSection last.hom (baseSection (a ≫ q) N V.universalSection) :=
-      congrArg (imageSection last.hom) restore
-    _ = _ := (pull_via M V.projection V.universalSection _ _ hq).symm
+  subst t
+  let u := topSectionHom _ _ V.universalSection
+  let σ := vectorHom V f q p w
+  have h₁ := pbOver_coherence a p f _ _ rfl (Category.assoc a p f).symm M
+  have h₂ := pbOver_coherence a q V.projection _ _ w (Category.assoc a p f).symm M
+  have h₃ : pullbackSection a σ ≫ (Scheme.Modules.pullback a).map
+        ((Scheme.Modules.pullbackComp p f).hom.app M) =
+      pullbackSection a (pullbackSection q u) ≫ (Scheme.Modules.pullback a).map
+        ((Scheme.Modules.pullbackComp q V.projection).hom.app M ≫
+          (Scheme.Modules.pullbackCongr w).hom.app M) := by
+    simp [σ, u, vectorHom, pullbackSection, ← Functor.map_comp]
+  simp only [Scheme.Modules.pullbackCongr, eqToIso_refl, Iso.refl_hom, NatTrans.id_app,
+    Category.comp_id] at h₁ h₂ h₃
+  have key : pullbackSection a σ ≫ (Scheme.Modules.pullbackComp a p).hom.app _ ≫
+        (Scheme.Modules.pullbackComp (a ≫ p) f).hom.app M =
+      pullbackSection (a ≫ q) u ≫ (Scheme.Modules.pullbackComp (a ≫ q) V.projection).hom.app M ≫
+        (Scheme.Modules.pullbackCongr (by rw [Category.assoc, w, ← Category.assoc])).hom.app M :=
+    (congrArg (pullbackSection a σ ≫ ·) h₁).trans <| ((reassoc_of% h₃) _).trans <|
+      (congrArg (pullbackSection a (pullbackSection q u) ≫ ·) h₂.symm).trans <|
+        (Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) (section_comp a q u))
+  rw [pulledSection_atOne, atOne_comp, pulledSection]
+  refine congrArg atOne (Eq.trans ?_ key)
+  simp [σ, Scheme.Modules.pullbackCongr]
+
+/-- For `w : q ≫ V.projection = p ≫ f`, the inverse image of the identity along `p` followed by the
+comparison for `p ≫ f` takes the value of `vectorHom` at one to the universal section of `V` pulled
+back along `q`. -/
+private lemma atOne_vectorHom :
+    ((Scheme.Modules.pullback p).map (𝟙 _) ≫ (Scheme.Modules.pullbackComp p f).hom.app M).app ⊤
+        (atOne (vectorHom V f q p w)) =
+      pulledSection M V.projection V.universalSection (p ≫ f) q w := by
+  rw [atOne_comp, pulledSection]
+  exact congrArg atOne (by simp [vectorHom])
 
 private def changedTotal (square : IsPullback q p V.projection f) :
     TotalSpace B ((Scheme.Modules.pullback f).obj M) where
   total := D
   projection := p
-  universalSection := vectorSection V f q p square.w
+  universalSection := atOne (vectorHom V f q p square.w)
   universal T t s := by
-    let s' := imageSection (via M t f _ rfl).hom s
+    let c := (Scheme.Modules.pullbackComp t f).app M
+    let s' := c.hom.app ⊤ s
     let v := V.lift (t ≫ f) s'
     let g := square.lift v t (V.lift_over _ _)
     have hg : g ≫ p = t := square.lift_snd _ _ _
     refine ⟨g, ⟨hg, ?_⟩, ?_⟩
-    · have hv := vectorSection_spec V f q p square.w t g hg
+    · have hv := vectorHom_spec V f q p square.w t g hg
       have hq : g ≫ q = v := square.lift_fst _ _ _
       simp only [hq] at hv
       rw [V.lift_section] at hv
-      exact (ConcreteCategory.bijective_of_isIso ((via M t f _ rfl).hom.app ⊤)).injective hv
+      exact (ConcreteCategory.bijective_of_isIso (c.hom.app ⊤)).injective hv
     · rintro g' ⟨hp, hs⟩
       apply square.hom_ext _ (hp.trans hg.symm)
       rw [show g ≫ q = v from square.lift_fst _ _ _]
       apply V.lift_unique _ _ _ (by rw [Category.assoc, square.w, ← Category.assoc, hp])
-      rw [← vectorSection_spec V f q p square.w t g' hp, hs]
+      rw [← vectorHom_spec V f q p square.w t g' hp, hs]
+      rfl
 
 end BaseChange
 
@@ -286,8 +213,6 @@ private def geometryOfTotal {B Y : SmoothScheme k} {M : B.scheme.left.Modules} {
           complement := openSmooth Y O, complementInclusion := Over.homMk O.ι rfl,
           openComplement := inferInstanceAs (IsOpenImmersion O.ι), complement_eq := O.range_ι }
 
-set_option maxHeartbeats 800000 in
--- Identifying the representing map unfolds the smooth presentation and its inverse-image functors.
 private def productBundle (P : SmoothProductSystem k) (X : SmoothScheme k)
     {Y : SmoothScheme k} {M : Y.scheme.left.Modules} {r : ℕ} (G : BundleGeometry Y M r) :
     {H : BundleGeometry (P.obj X Y) ((Scheme.Modules.pullback (P.geometry X Y).snd.left).obj M) r //
@@ -306,17 +231,8 @@ private def productBundle (P : SmoothProductSystem k) (X : SmoothScheme k)
   let H := geometryOfTotal (Y := Z) T (Iso.refl _)
     (by change Z.scheme.hom = 𝟙 _ ≫ p.left ≫ (P.obj X Y).scheme.hom
         rw [Category.id_comp]; exact (Over.w p).symm) (locallyFreePullback f.left G.locallyFree)
-  have hq : moduleTotalMap H G f (𝟙 _) = q' := by
-    symm
-    apply G.total.lift_unique _ _ _ sq'.w
-    change pulledSection M G.total.projection G.total.universalSection _ q' sq'.w =
-      imageSection (((Scheme.Modules.pullback p.left).map (𝟙 _)) ≫
-        (Scheme.Modules.pullbackComp p.left f.left).hom.app M)
-          (vectorSection G.total f.left q' p.left sq'.w)
-    rw [(Scheme.Modules.pullback p.left).map_id, Category.id_comp, pull_via]
-    unfold vectorSection
-    rw [via_self]
-    exact (image_hom_inv ((Scheme.Modules.pullbackComp p.left f.left).app M) _).symm
+  have hq : moduleTotalMap H G f (𝟙 _) = q' :=
+    (G.total.lift_unique _ _ _ sq'.w (atOne_vectorHom G.total f.left q' p.left sq'.w).symm).symm
   have hmap : (moduleSmoothMap H G f (𝟙 _)).left = q.left := by
     change 𝟙 _ ≫ moduleTotalMap H G f (𝟙 _) ≫ G.totalIso.inv = _
     simp [hq, q']

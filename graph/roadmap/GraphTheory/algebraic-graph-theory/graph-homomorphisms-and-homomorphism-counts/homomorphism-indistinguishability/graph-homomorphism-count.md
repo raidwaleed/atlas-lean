@@ -2,6 +2,10 @@
 
 Let $K$ and $G$ be finite undirected graphs without parallel edges; a vertex may have a loop. The **homomorphism count** $\hom(K,G)$ is the number of maps $f:V(K)\to V(G)$ such that $u\sim_K v$ implies $f(u)\sim_G f(v)$ for every $u,v\in V(K)$. Each vertex map counts once. The maps need not be injective and need not preserve nonadjacency.
 
+## Remarks
+
+The source's claims beyond the statement above. For example, if $K$ is a single vertex without a loop, its image can be any vertex of $G$, so $\hom(K,G)=|V(G)|$ (the single-vertex example immediately before Lemma 7.10).
+
 ## Expansion
 
 Statement prerequisites:

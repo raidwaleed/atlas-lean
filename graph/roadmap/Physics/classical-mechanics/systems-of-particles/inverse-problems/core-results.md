@@ -21,12 +21,12 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Bertrand's inverse problem: central forces for which all orbits are conics
 4. Szebehely's equation for a potential with a given family of orbits
 5. Firsov's recovery of a repulsive central potential from the scattering angle
-6. Helmholtz conditions for the existence of a Lagrangian
-7. Recovery of central force per unit mass on the range of a nonradial orbit by Binet’s equation given the specific angular momentum
+6. Recovery of central force per unit mass on the range of a nonradial orbit by Binet’s equation given the specific angular momentum
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Douglas's classification of variational second-order systems with two degrees of freedom (49N45)
+- Helmholtz conditions for a second-order system to be the Euler–Lagrange system of a Lagrangian (49N45)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

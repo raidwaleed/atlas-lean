@@ -8,7 +8,7 @@ No moment condition on $\nu$ is needed. The source projects distributions with b
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos (p. 2894). They define the projection as an arg min (p. 2895). Their Lemma 2 (p. 2895). Their inverse c.d.f. (p. 2893).
+*The source.* Dabney, Rowland, Bellemare and Munos work with distributions that have a fixed number of equally weighted atoms (p. 2894), and project onto them by minimizing the 1-Wasserstein distance (p. 2895). Their Lemma 2 (p. 2895) gives the atoms: the inverse distribution function (p. 2893), evaluated at the quantile midpoints. The formula above is used in the proof of their Lemma 4 (p. 2901). In Proposition 2 (p. 2896) the projection acts on every value distribution individually.
 
 ## Sources
 

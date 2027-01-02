@@ -24,7 +24,7 @@ example : threeProcessorEqualLengthJobShopDec ∈ Cslib.Complexity.NP :=
   threeProcessorEqualLengthJobShop_mem_NP
 
 private def accepts (i : JobShopSchedulingInstance) (r : List ℕ) (w : List (List (ℕ × ℕ))) : Bool :=
-  verify (bitEncode i, bitEncode (r, w))
+  verify (i, r, w)
 
 -- The second task may start on another processor as soon as the first one finishes.
 private abbrev chain : JobShopSchedulingInstance := (3, [[(2, 1), (2, 3)]], 4)
@@ -48,6 +48,6 @@ example : accepts (3, [], 1) [0] [] = true := by decide +kernel
 
 example : accepts (3, [[]], 1) [0, 1] [[]] = false := by decide +kernel
 
-example : verify ([true], []) = false := by decide +kernel
+example : (bitDecode (delimit [true] ++ [])).elim false verify = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopMemNP

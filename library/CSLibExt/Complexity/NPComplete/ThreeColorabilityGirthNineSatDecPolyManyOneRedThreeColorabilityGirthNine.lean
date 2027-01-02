@@ -462,8 +462,8 @@ private theorem blockGraph_egirth {act : I → Prop} {pt : I → Fin 9 → P}
       have := w.adj_getVert_succ (show w.length - 1 < w.length by omega)
       rwa [Nat.sub_add_cancel (by omega), SimpleGraph.Walk.getVert_length] at this
   · simp only [Nat.mod_eq_of_lt ht, Nat.mod_eq_of_lt ht'] at h
-    exact hw.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) h
+    exact hw.getVert_injOn' (by simp only [Set.mem_Iio]; omega)
+      (by simp only [Set.mem_Iio]; omega) h
 
 end Blocks
 

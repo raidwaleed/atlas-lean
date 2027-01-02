@@ -18,17 +18,13 @@ and $Q^E_{E,g,B} = \{q_E : q \in Q_{E,g,B}\}$.
 
 $$Q^E_{E,g,B} \cap \arg\min_{q \in C_{E,g,B}} \int u \circ g\, dq \ne \emptyset.$$
 
-## Depends on
-
-None beyond the definitions on this page.
-
-## Proof depends on
+## Proof sketch
 
 In the source's proof of Proposition 1 (Appendix B.1), the converse uses the separation argument of Lemma 3 (convex separation for bounded measurable acts with finitely additive measures as normals); for finite $S$ and $Z$ this is separation of convex sets in $\mathbb R^{S}$.
 
 ## Remarks
 
-The source proves the equivalence in a wider setting, which the theorem above does not claim: an arbitrary state set with an algebra $\Sigma$ of events, bounded $\Sigma$-measurable acts into the simple lotteries on an arbitrary consequence set, finitely additive priors, and update rules with values in all weak orders on acts.
+The source's claims beyond the statement above. The source proves the equivalence in a wider setting, which the theorem above does not claim: an arbitrary state set with an algebra $\Sigma$ of events, bounded $\Sigma$-measurable acts into the simple lotteries on an arbitrary consequence set, finitely additive priors, and update rules with values in all weak orders on acts.
 
 ## Sources
 

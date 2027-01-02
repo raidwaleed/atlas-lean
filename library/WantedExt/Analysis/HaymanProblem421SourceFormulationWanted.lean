@@ -102,13 +102,14 @@ and OpenAI, "Ultraflat real Littlewood polynomials" (2026),
 https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Ultraflat-real-Littlewood-polynomials-October-5-2026/ultraflat-real-littlewood-polynomials.pdf,
 claim, for every `η > 0` and every large `N`, a polynomial with `N` coefficients `±1` whose maximum
 modulus on the unit circle is at most `(1 + η) √N`. The first of them (23 September 2026, abstract
-and Corollary 8.1, p. 22) states that "the largest binary merit factor at length N tends to infinity
-through all integer lengths, disproving Turyn's conjecture". The unrefereed preprint E. H. el
+and Corollary 8.1, p. 22) states that the maximum of the merit factor over all binary sequences of
+length `N` goes to infinity as `N → ∞` over all integers, and that this refutes Turyn's
+conjecture. The unrefereed preprint E. H. el
 Abdalaoui, "A generalization of Littlewood's L^α flat theorem, α > 0", arXiv:2509.04212 (2025),
 https://arxiv.org/abs/2509.04212, claims the opposite: it claims to confirm Erdős's conjecture that,
 for some `c > 0`, every polynomial of large degree `n` with coefficients `±1` has maximum modulus
-greater than `(1 + c) √n` on the unit circle, and it states (p. 3) that "there is a positive
-constant `d` such that for any polynomial `P` from type (1) we have `‖P‖₄ ≥ (1+d)`", its type (1)
+greater than `(1 + c) √n` on the unit circle, and it states (p. 3) that a single `d > 0` gives
+`‖P‖₄ ≥ (1+d)` for all polynomials `P` of type (1), its type (1)
 being the normalized polynomials `n ^ (-1/2) ∑_{m=1}^{n} ε_m z ^ m` with `ε_m = ±1`.
 -/
 public theorem_wanted statement_refuted : ¬ statement

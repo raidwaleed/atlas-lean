@@ -10,7 +10,6 @@ module
 
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Basic
 public import MathlibExt.GroupTheory.KrophollerGroup.Internal.Coefficients
-public import MathlibExt.CategoryTheory.Abelian.Ext.ProjectiveLinearComparison
 public import MathlibExt.CategoryTheory.Abelian.Ext.ThreeStepDimensionShift
 
 /-!
@@ -203,8 +202,7 @@ private theorem ext_four_nontrivial :
 private lemma subsingleton_groupCohomology_iff (M : Rep ℚ KrophollerGroup) (n : ℕ) :
     Subsingleton (groupCohomology M n) ↔
       Subsingleton (Abelian.Ext (Rep.trivial ℚ KrophollerGroup ℚ) M n) :=
-  (groupCohomologyIsoExt M n ≪≫ (Rep.barResolution ℚ KrophollerGroup).isoFirstVariableLinearExt
-    ℚ n M).toLinearEquiv.toEquiv.subsingleton_congr
+  (groupCohomologyIsoExt M n).toLinearEquiv.toEquiv.subsingleton_congr
 
 end MathlibExt.GroupTheory.KrophollerGroup
 

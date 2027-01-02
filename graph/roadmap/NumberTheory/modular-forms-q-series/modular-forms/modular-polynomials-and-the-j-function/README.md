@@ -2,6 +2,9 @@
 
 The modular j-function and its q-expansion, the classical modular polynomials Φ_N with their symmetry and explicit levels, Fricke functions and level-N function fields, supersingular j-invariants and isogeny graphs, and Laurent coefficients of the Weierstrass function.
 
+Mathematics Subject Classification (MSC2020): 11F32.
+
+- [Modular correspondences and modular equations: core results](modular-correspondences-and-modular-core-results.md)
 - [Surjectivity of the modular j-function](surjectivity-of-the-modular-j-function/README.md)
 - [The modular polynomial](the-modular-polynomial/README.md)
 - [Descends](coeff-map-q-twist.md)

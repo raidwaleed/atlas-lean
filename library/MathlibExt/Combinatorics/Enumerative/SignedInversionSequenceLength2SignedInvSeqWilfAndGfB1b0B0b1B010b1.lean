@@ -44,69 +44,27 @@ private def Valid {n : ℕ} (e : Fin n → Entry) : Prop :=
 
 private abbrev Avoiders (n : ℕ) := {e : Fin n → Entry // (∀ i, (e i).1 ≤ i) ∧ Valid e}
 
-private theorem pair_mem (x y : Entry) :
-    ⟨compare x.1 y.1, x.2, y.2⟩ ∉
-        ({⟨.lt, true, true⟩, ⟨.lt, true, false⟩, ⟨.lt, false, true⟩} :
-          Finset SignedPattern2) ↔
-      Allowed x y := by
-  cases hx : x.2 <;> cases hy : y.2 <;>
-    simp [Allowed, hx, hy, SignedPattern2.mk.injEq, compare_lt_iff_lt]
-
-private theorem shared_iff {n : ℕ} (e : Fin n → Entry) :
-    (∀ p ∈ ({⟨.lt, true, true⟩, ⟨.lt, true, false⟩, ⟨.lt, false, true⟩} :
-      Finset SignedPattern2), ¬ SignedInvSeqContains e p) ↔ Valid e := by
-  constructor
-  · intro h i j hij
-    exact (pair_mem _ _).mp fun hm => h _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-  · rintro h p hm ⟨i, j, hij, ho, hs, ht⟩
-    cases p
-    exact (pair_mem _ _).mpr (h i j hij) (by simpa only [ho, hs, ht] using hm)
-
 private theorem barred_zero {n : ℕ} {e : Fin n → Entry} (bound : ∀ i, (e i).1 ≤ i)
     (h : Valid e) {i : Fin n} (hi : (e i).2 = true) : (e i).1 = 0 := by
-  cases n with
-  | zero => exact i.elim0
-  | succ n =>
-    have h0 : (e 0).1 = 0 := Nat.le_zero.mp (bound 0)
-    by_cases hi0 : i = 0
-    · subst hi0
-      exact h0
-    · have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr hi0
-      by_contra hne
-      have hpos : 0 < (e i).1 := Nat.pos_of_ne_zero hne
-      have hall := h 0 i hlt (by omega)
-      exact absurd hall.2 (by simp [hi])
+  by_contra hne
+  have h0 : (e ⟨0, i.pos⟩).1 ≤ 0 := bound _
+  have hlt : (⟨0, i.pos⟩ : Fin n) < i := (Nat.pos_of_ne_zero hne).trans_le (bound i)
+  simpa [hi] using (h _ i hlt (by omega)).2
 
 private theorem avoids_iff {n : ℕ} (b : Bool) (e : Fin n → Entry)
     (bound : ∀ i, (e i).1 ≤ i) :
     (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔ Valid e := by
+  rw [signedInvSeqAvoids_iff_pairs]
   constructor
-  · intro h
-    apply (shared_iff e).mp
-    intro p hm hc
-    apply h p _ hc
-    simp only [patterns, Finset.mem_insert, Finset.mem_singleton] at hm ⊢
-    tauto
-  · intro h p hm hc
-    obtain ⟨i, j, hij, ho, hs, ht⟩ := hc
-    have hmem : ⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ ∈ patterns b := by
-      rw [ho, hs, ht]
-      exact hm
-    simp only [patterns, Finset.mem_insert, Finset.mem_singleton,
-      SignedPattern2.mk.injEq] at hmem
-    rcases hmem with ⟨ho', hs', ht'⟩ | ⟨ho', hs', ht'⟩ | ⟨ho', hs', ht'⟩ | ⟨ho', hs', ht'⟩
-    · rw [compare_gt_iff_gt] at ho'
-      have hz := barred_zero bound h hs'
-      omega
-    · rw [compare_lt_iff_lt] at ho'
-      have hcon := h i j hij ho'
-      simp [hs'] at hcon
-    · rw [compare_lt_iff_lt] at ho'
-      have hcon := h i j hij ho'
-      simp [hs'] at hcon
-    · rw [compare_lt_iff_lt] at ho'
-      have hcon := h i j hij ho'
-      simp [ht'] at hcon
+  · intro h i j hij hlt
+    have hp := h i j hij
+    rw [compare_lt_iff_lt.mpr hlt] at hp
+    cases hi : (e i).2 <;> cases hj : (e j).2 <;> simp [patterns, hi, hj] at hp ⊢
+  · intro h i j hij hm
+    have ha := h i j hij
+    have hz := barred_zero bound h (i := i)
+    cases hi : (e i).2 <;> cases hj : (e j).2 <;>
+      simp_all [patterns, Allowed, compare_lt_iff_lt, compare_gt_iff_gt]
 
 private theorem count_eq (b : Bool) (n : ℕ) :
     signedInvAvoidCount (patterns b) n = Nat.card (Avoiders n) :=
@@ -222,22 +180,8 @@ private theorem card_unbarred (n : ℕ) : Nat.card (UnbarredWords n) = n ! := by
   simp only [Nat.card_fin]
   rw [Fin.prod_univ_eq_prod_range fun i => i + 1, Finset.prod_range_add_one_eq_factorial]
 
-private def posValsEquiv (n : ℕ) : PosVals n ≃ Fin n where
-  toFun v := ⟨v.val.val - 1, by have h1 := v.val.isLt; have h2 := v.property; omega⟩
-  invFun k := ⟨⟨k.val + 1, by have hk := k.isLt; omega⟩, by change 0 < k.val + 1; omega⟩
-  left_inv v := by
-    apply Subtype.ext
-    apply Fin.ext
-    change (v.val.val - 1) + 1 = v.val.val
-    have h := v.property
-    omega
-  right_inv k := by
-    apply Fin.ext
-    change (k.val + 1) - 1 = k.val
-    omega
-
 private theorem card_posVals (n : ℕ) : Nat.card (PosVals n) = n := by
-  rw [Nat.card_congr (posValsEquiv n), Nat.card_eq_fintype_card, Fintype.card_fin]
+  simp [PosVals, Fintype.card_subtype, Fin.card_filter_univ_succ]
 
 private def posEquiv (n : ℕ) : PosLast n ≃ UnbarredWords n × PosVals n where
   toFun w :=

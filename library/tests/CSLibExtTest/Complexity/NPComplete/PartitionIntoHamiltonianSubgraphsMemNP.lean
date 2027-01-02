@@ -20,6 +20,12 @@ open MetaMathlibExt.Complexity.NPComplete.PartitionIntoHamiltonianSubgraphs
 example : partitionIntoHamiltonianSubgraphsDec ∈ Cslib.Complexity.NP :=
   partitionIntoHamiltonianSubgraphs_mem_NP
 
+-- Decode the instance and certificate together, as in the typed verifier.
+private def verify (q : List Bool × List Bool) : Bool :=
+  match bitDecode (delimit q.1 ++ q.2) with
+  | some z => check z
+  | none => false
+
 -- No vertices need covering. A truncated frame is not an empty certificate or input.
 example : verify ([false], []) = true := by decide
 example : verify ([false], [true]) = false := by decide
@@ -35,6 +41,10 @@ private def cycleWith (e : ℕ × ℕ) : List Bool :=
 
 -- The extra reverse arc is allowed in the input but need not be selected.
 example : verify (cycleWith (1, 0), cycleFrames) = true := by decide
+
+-- The witness can use the canonical encoding of 1 → 2 even when the input does not.
+example : verify (cycleWith (1, 0),
+    bitEncode ([(0, 1), (1, 2), (2, 0)] : List (ℕ × ℕ))) = true := by decide
 
 -- A second 1 → 2 encoded canonically is still a repeated arc.
 example : verify (cycleWith (1, 2), cycleFrames) = false := by decide

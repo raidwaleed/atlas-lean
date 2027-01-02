@@ -14,6 +14,10 @@ For a fixed alphabet size $\sigma \ge 2$ and a fixed $0 < \delta < 1$, in the ra
 
 **Navigational and linear-set lower bounds** (Chikhi, Holub and Medvedev, Section 6). Let $\sigma = 4$, and write $\mathrm{CONST}(S)$ for the bit string that a data structure stores for a set $S$ of $k$-mers. For every navigational data structure and every $0 < \varepsilon < 1$ there are a $k$ and a nonempty set $S$ of $k$-mers with $|\mathrm{CONST}(S)| \ge |S|\,(3.24 - \varepsilon)$. Call $S$ *linear* if its node-centric de Bruijn graph is a single unitig, a unitig being a path through nodes $x_1, \dots, x_\ell$, $\ell \ge 1$, that is a single node or in which each $x_i$ with $1 < i < \ell$ has in-degree and out-degree $1$, $x_1$ has out-degree $1$ and $x_\ell$ has in-degree $1$ (Section 4.2). For every data structure that answers membership queries correctly on linear sets and every $0 < \varepsilon < 1$ there are $n \ge 1$, $k$ and a linear set $S$ of $n$ $k$-mers with $|\mathrm{CONST}(S)| \ge 2n(1 - \varepsilon)$.
 
+## Proof sketch
+
+There are $\binom{\sigma^k}{n}$ possible sets, and a structure that answers membership correctly must distinguish all of them, which gives $L(n,k)$; the two-sided estimate follows from $(N/n)^n \le \binom{N}{n} \le (eN/n)^n$ with $N=\sigma^k$ and $1\le n\le N$. A navigational structure escapes it because it is only queried on $k$-mers known to be in $S$, so it need not separate sets that agree on the neighbourhoods of their common members.
+
 ## Remarks
 
 The source's claims beyond the statement above. Chikhi, Holub and Medvedev report the two bounds of Chikhi et al. as counts (Section 6): with four letters, a navigational structure takes $L_{nav}(n,k) = 3.24\,n$ bits, and a linear set takes $L_{lin}(n,k) = 2n$ bits.

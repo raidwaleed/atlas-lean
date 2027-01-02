@@ -118,33 +118,14 @@ private lemma ker (x : hurwitz) : red x=0 ↔ ∃ y : hurwitz, x=(13:ℤ) • y 
     change qlin v=(13:ℤ) • qlin w; rw [←map_smul]; exact congrArg qlin (funext hw)
   · rintro ⟨y,h⟩; rw [h,map_zsmul]; ext i j; simp [zsmul_eq_mul,show (13:k)=0 by decide]
 private abbrev N := Quaternion.normSq (R:=ℚ)
-private def roundZ (a : ℚ) := ⌊a+1/2⌋
-private lemma bounds (a : ℚ) : -1/2≤a-roundZ a ∧ a-roundZ a<1/2 := by
-  have h := Int.floor_le (a+1/2); have h' := Int.lt_floor_add_one (a+1/2)
-  unfold roundZ; constructor <;> linarith
 private lemma cover (x : Q) : ∃ y ∈ hurwitz, N (x-y)<1 := by
-  let a := roundZ x.re; let b := roundZ x.imI; let c := roundZ x.imJ; let d := roundZ x.imK
-  let y : Q := ⟨a,b,c,d⟩
-  have hy : y ∈ hurwitz := ⟨![a-d,b-d,c-d,2*d],by ext <;> simp [put,y]⟩
-  by_cases hit : N (x-y)<1
-  · exact ⟨y,hy,hit⟩
-  have bd (r : ℚ) : (r-roundZ r)^2≤1/4 := by
-    obtain ⟨l,h⟩ := bounds r; nlinarith [mul_nonneg (sub_nonneg.mpr l) (sub_nonneg.mpr h.le)]
-  have full : N (x-y)=(x.re-a)^2+(x.imI-b)^2+(x.imJ-c)^2+(x.imK-d)^2 := by
-    rw [Quaternion.normSq_def']; rfl
-  rw [full] at hit
-  have eq (r : ℚ) (h : (r-roundZ r)^2=1/4) : r-roundZ r= -1/2 := by
-    obtain ⟨_,u⟩ := bounds r
-    rcases (sq_eq_sq_iff_eq_or_eq_neg.mp
-      (show (r-roundZ r)^2=(1/2)^2 by linarith)) with h|h <;> linarith
-  have H := bd x.re; have I := bd x.imI; have J := bd x.imJ; have K := bd x.imK
-  change ¬ _ < 1 at hit; dsimp only [a,b,c,d] at hit
-  have er := eq _ (show (x.re-roundZ x.re)^2=1/4 by linarith)
-  have ei := eq _ (show (x.imI-roundZ x.imI)^2=1/4 by linarith)
-  have ej := eq _ (show (x.imJ-roundZ x.imJ)^2=1/4 by linarith)
-  have ek := eq _ (show (x.imK-roundZ x.imK)^2=1/4 by linarith)
-  refine ⟨x,⟨![a-d,b-d,c-d,2*d-1],?_⟩,by simp [N]⟩
-  ext <;> simp [put,a,b,c,d] <;> linarith
+  let d := round (2*x.imK); let r (a : ℚ) := round (a-d/2)
+  refine ⟨put ![r x.re,r x.imI,r x.imJ,d],⟨_,rfl⟩,?_⟩
+  have near (a : ℚ) : (a-round a)^2≤1/4 := by
+    have h := abs_le.mp (abs_sub_round a); nlinarith
+  have D := near (2*x.imK); have R (a : ℚ) := near (a-d/2)
+  have A := R x.re; have B := R x.imI; have C := R x.imJ
+  rw [Quaternion.normSq_def']; dsimp [put,r,d] at A B C D ⊢; linarith
 private lemma normNat (x : hurwitz) : ∃ n : ℕ, N x.val=n := by
   obtain ⟨v,rfl⟩ : ∃ v,elem v=x := ⟨_,ints_spec _⟩
   let n := v 0^2+v 1^2+v 2^2+v 3*(v 0+v 1+v 2)+v 3^2
@@ -158,13 +139,9 @@ private def upper : Subring M where
   carrier := {m | m 1 0=0}
   zero_mem' := rfl
   one_mem' := by decide
-  add_mem' := by
-    intro a b ha hb; change a 1 0+b 1 0=0; rw [show a 1 0=0 from ha,show b 1 0=0 from hb,add_zero]
-  neg_mem' := by intro a ha; change -a 1 0=0; rw [show a 1 0=0 from ha,neg_zero]
-  mul_mem' := by
-    intro a b ha hb; change (a*b) 1 0=0
-    simp [Matrix.mul_apply,Fin.sum_univ_two,show a 1 0=0 from ha,show b 1 0=0 from hb]
-private def liftAdd (x : hurwitz) : Q := x.val
+  add_mem' ha hb := by simp_all
+  neg_mem' ha := by simp_all
+  mul_mem' ha hb := by simp_all [Matrix.mul_apply]
 private def liftLin : hurwitz →ₗ[ℤ] Q := hurwitz.subtype.toIntLinearMap
 private noncomputable def redLin : hurwitz →ₗ[ℤ] M := red.toAddMonoidHom.toIntLinearMap
 /-- The Hurwitz elements whose residue matrix preserves the first coordinate line. -/
@@ -180,10 +157,7 @@ private lemma Rone : (1:Q) ∈ eichler := ⟨1,(upper.comap red).one_mem,rfl⟩
 private lemma conductor {x : Q} (hx : x ∈ H) : (13:ℤ) • x ∈ eichler := by
   let a : hurwitz := ⟨x,hx⟩
   exact ⟨(13:ℤ) • a,show ((red ((13:ℤ) • a)) 1 0)=0 by rw [(ker _).mpr ⟨a,rfl⟩]; rfl,rfl⟩
-private def left (a : Q) : Q →ₗ[ℤ] Q where
-  toFun := (a*·)
-  map_add' := mul_add _
-  map_smul' _ _ := mul_smul_comm ..
+private def left (a : Q) : Q →ₗ[ℤ] Q := LinearMap.mulLeft ℤ a
 /-- Left multiplication of a lattice by an invertible rational quaternion. -/
 public noncomputable def translate (u : (Quaternion ℚ)ˣ) (L : Submodule ℤ (Quaternion ℚ)) :
     Submodule ℤ (Quaternion ℚ) := L.map (left u.val)
@@ -195,16 +169,14 @@ private lemma translate_iff (u : Qˣ) (L : Submodule ℤ Q) (x : Q) :
 private lemma tm (u v : Qˣ) (L : Submodule ℤ Q) :
     translate u (translate v L)=translate (u*v) L := by
   ext x; simp only [translate_iff,_root_.mul_inv_rev,Units.val_mul,mul_assoc]
+/-- Translating a lattice by the unit one leaves it unchanged. -/
+private lemma translate_one (L : Submodule ℤ Q) : translate 1 L = L := by
+  ext x; simp [translate_iff]
+/-- The translate of a lattice by a unit `u` is the product of the span of `u` with the lattice. -/
+private lemma translate_eq (u : Qˣ) (L : Submodule ℤ Q) :
+    translate u L = Submodule.span ℤ {u.val} * L := Submodule.span_singleton_mul.symm
 private lemma tprod (u : Qˣ) (L A : Submodule ℤ Q) : translate u L*A=translate u (L*A) := by
-  apply le_antisymm
-  · apply Submodule.mul_le.mpr; rintro _ ⟨a,ha,rfl⟩ b hb
-    exact ⟨a*b,Submodule.mul_mem_mul ha hb,(mul_assoc ..).symm⟩
-  · rintro _ ⟨x,hx,rfl⟩
-    let T := (translate u L*A).comap (left u.val)
-    have incl : L*A≤T := Submodule.mul_le.mpr (fun a ha b hb => by
-      change (u:Q)*(a*b) ∈ translate u L*A; rw [←mul_assoc]
-      exact Submodule.mul_mem_mul (show (u:Q)*a ∈ translate u L from ⟨a,ha,rfl⟩) hb)
-    exact incl hx
+  rw [translate_eq,translate_eq,mul_assoc]
 private def stable (L A : Submodule ℤ Q) := ∀ x ∈ L, ∀ y ∈ A, x*y ∈ L
 private lemma fullMul : H * H = H :=
   le_antisymm
@@ -261,8 +233,7 @@ private lemma principalHull {L : Submodule ℤ Q} (loc : localAt 13 L) :
     intro e; rw [e] at m; exact mul_ne_zero u⁻¹.ne_zero nz m
   have st : stable (K*H) H := Submodule.mul_le.mp (by rw [mul_assoc,fullMul])
   obtain ⟨v,eq⟩ := smallH _ Hle non st; refine ⟨u*v,?_⟩
-  have e := congrArg (translate u) eq
-  rw [←tm u v H]; rw [←e]; unfold K; rw [tprod,tm,mul_inv_cancel]; ext x; simp [translate_iff]
+  rw [←tm u v H,←eq]; unfold K; rw [tprod,tm,mul_inv_cancel,translate_one]
 
 
 private lemma starH {x : Q} (hx : x ∈ H) : star x ∈ H := by
@@ -279,12 +250,8 @@ private lemma holds {L : Submodule ℤ Q} (h : L * H = H) (s : stable L eichler)
 private lemma transportStable {L : Submodule ℤ Q} (s : stable L eichler) (u : Qˣ) :
     stable (translate u L) eichler := by
   rintro _ ⟨x,hx,rfl⟩ y hy; exact ⟨x*y,s _ hx _ hy,(mul_assoc ..).symm⟩
-private def matLeft (a : M) : M →ₗ[ℤ] M where
-  toFun := (a*·)
-  map_add' := mul_add _
-  map_smul' _ _ := mul_smul_comm ..
 private def matLine (a : Mˣ) : Submodule ℤ M :=
-  upper.toAddSubgroup.toIntSubmodule.map (matLeft a.val)
+  upper.toAddSubgroup.toIntSubmodule.map (LinearMap.mulLeft ℤ a.val)
 private lemma natS (d : ℕ) (m : M) : (d:ℤ) • m=(d:k) • m := by
   apply Matrix.ext; intro i j; change (d:ℤ) • m i j=(d:k)*m i j; simp [zsmul_eq_mul]
 private noncomputable def liftIdeal (a : Mˣ) : Submodule ℤ Q :=
@@ -295,6 +262,10 @@ private lemma lift_mem (a : Mˣ) (x : hurwitz) : (x:Q) ∈ liftIdeal a ↔
   · rintro ⟨z,⟨b,hb,eq⟩,hz⟩; have hh : z=x := Subtype.ext hz
     subst z; change a.val*b=red x at eq; rw [←eq]; simpa using hb
   · intro h; exact ⟨x,⟨_,h,by change a.val*((↑a⁻¹:M)*red x)=red x; simp⟩,rfl⟩
+/-- If the residue matrix of a Hurwitz element equals the invertible matrix `a`, then the element
+lies in the lattice lifted from `a`. -/
+private lemma mem_lift_of_red {a : Mˣ} {x : hurwitz} (h : red x = a.val) : (x:Q) ∈ liftIdeal a :=
+  (lift_mem a x).mpr (by rw [h,a.inv_mul]; exact upper.one_mem)
 private lemma lift_sub (a : Mˣ) : liftIdeal a≤H := by rintro _ ⟨x,_,rfl⟩; exact x.property
 private lemma liftedStable (a : Mˣ) : stable (liftIdeal a) eichler := by
   intro x hx y hy; let X : hurwitz := ⟨x,lift_sub a hx⟩; let Y : hurwitz := ⟨y,Rsub hy⟩
@@ -343,7 +314,7 @@ private lemma holo (a : Mˣ) : liftIdeal a*H=H := by
   have incl : liftIdeal a*H≤H :=
     Submodule.mul_le.mpr (fun _ hy _ hz => hurwitz.mul_mem (lift_sub a hy) hz)
   obtain ⟨g,eg⟩ := sur a.val; obtain ⟨v,ev⟩ := sur (↑a⁻¹:M)
-  have m : g.val ∈ liftIdeal a := (lift_mem a g).mpr (by rw [eg,a.inv_mul]; exact upper.one_mem)
+  have m := mem_lift_of_red eg
   have z : red (1-g*v)=0 := by rw [map_sub,map_one,map_mul,eg,ev,a.mul_inv,sub_self]
   have one : (1:Q) ∈ liftIdeal a*H := by
     have mem : ((1-g*v:hurwitz):Q) ∈ liftIdeal a :=
@@ -367,21 +338,19 @@ private lemma locLift (a : Mˣ) (p : ℕ) (hp : p.Prime) : localAt p (liftIdeal 
       apply Subtype.ext; change star g.val*g.val=(n:ℤ) • (1:Q)
       rw [Quaternion.star_mul_self,hn]; ext <;> simp [zsmul_eq_mul]
     have h' : red gs*a.val=(n:k) • (1:M) := by rw [←eg,←map_mul,h,map_zsmul,map_one,natS]
+    have scalar : red gs=(n:k) • (↑a⁻¹:M) := by
+      have eq := congrArg (· *(↑a⁻¹:M)) h'
+      simpa only [mul_assoc,a.mul_inv,mul_one,smul_mul_assoc,one_mul] using eq
     have nd : ¬13∣n := by
-      intro dvd; have zero : (n:k)=0 := (ZMod.natCast_eq_zero_iff ..).mpr dvd
-      rw [zero,zero_smul] at h'
-      have hz := congrArg (· *(↑a⁻¹:M)) h'; rw [mul_assoc,a.mul_inv,mul_one,zero_mul] at hz
-      obtain ⟨y,hy⟩ := (ker gs).mp hz; let ys : hurwitz := ⟨star y.val,starH y.property⟩
+      intro dvd; rw [(ZMod.natCast_eq_zero_iff ..).mpr dvd,zero_smul] at scalar
+      obtain ⟨y,hy⟩ := (ker gs).mp scalar; let ys : hurwitz := ⟨star y.val,starH y.property⟩
       have eq : g=(13:ℤ) • ys := by
         apply Subtype.ext; change g.val=(13:ℤ) • star y.val
         have hh : star g.val=(13:ℤ) • y.val := congrArg Subtype.val hy
         simpa only [star_star,star_zsmul] using congrArg star hh
       exact a.ne_zero (eg.symm.trans ((ker g).mpr ⟨ys,eq⟩))
-    refine ⟨g.val,(lift_mem a g).mpr (by rw [eg,a.inv_mul]; exact upper.one_mem),nz,n,nd,?_⟩
+    refine ⟨g.val,mem_lift_of_red eg,nz,n,nd,?_⟩
     intro x hx; let X : hurwitz := ⟨x,lift_sub a hx⟩
-    have scalar : red gs=(n:k) • (↑a⁻¹:M) := by
-      have eq := congrArg (· *(↑a⁻¹:M)) h'
-      simpa only [mul_assoc,a.mul_inv,mul_one,smul_mul_assoc,one_mul] using eq
     have hm : red (gs*X) ∈ upper := by
       rw [map_mul,scalar,smul_mul_assoc]; change (n:k)*_=0
       rw [show ((↑a⁻¹:M)*red X) 1 0=0 from (lift_mem a X).mp hx,mul_zero]
@@ -405,15 +374,11 @@ private def frame : S → Mˣ
       by ext i j; fin_cases i <;> fin_cases j <;> simp⟩
 private lemma invUpper (a : Mˣ) (h : a.val ∈ upper) : (↑a⁻¹:M) ∈ upper := by
   change a.val 1 0=0 at h; change (↑a⁻¹:M) 1 0=0
-  have e₀ := congrArg (fun m : M => m 1 0) a.mul_inv
-  have e₁ := congrArg (fun m : M => m 1 1) a.mul_inv
-  simp [Matrix.mul_apply,Fin.sum_univ_two,h] at e₀ e₁
-  simpa only [Matrix.coe_units_inv] using e₀.resolve_left (fun z => by simp [z] at e₁)
+  simp [Matrix.coe_units_inv,Matrix.inv_def,Matrix.adjugate_fin_two,h]
 private lemma matEq (a b : Mˣ) : liftIdeal a=liftIdeal b ↔ (↑b⁻¹:M)*a.val ∈ upper := by
   constructor
   · intro h; obtain ⟨x,eq⟩ := sur a.val
-    have m : x.val ∈ liftIdeal a := (lift_mem a x).mpr (by rw [eq,a.inv_mul]; exact upper.one_mem)
-    rw [h] at m; simpa only [eq] using (lift_mem b x).mp m
+    have m := mem_lift_of_red eq; rw [h] at m; simpa only [eq] using (lift_mem b x).mp m
   · intro h; have hi : (↑a⁻¹:M)*b.val ∈ upper := invUpper (b⁻¹*a) h
     have incl (u v : Mˣ) (ok : (↑v⁻¹:M)*u.val ∈ upper) : liftIdeal u≤liftIdeal v := by
       intro x hx; let X : hurwitz := ⟨x,lift_sub u hx⟩; apply (lift_mem v X).mpr
@@ -499,20 +464,11 @@ private lemma unitsOnto (u : hurwitzˣ) : ∃ i : Fin 24,unit i=u := by
     exact_mod_cast (show (2*(v 0:ℚ)+v 3)^2+(2*(v 1:ℚ)+v 3)^2+(2*(v 2:ℚ)+v 3)^2+(v 3:ℚ)^2=4 by
       rw [Quaternion.normSq_def'] at hn; dsimp [put] at hn; linarith only [hn])
   have bd (i : Fin 4) : -2≤v i ∧ v i≤2 := by
-    have box (a : ℤ) (h : a^2≤4) : -2≤a ∧ a≤2 := by constructor <;> nlinarith
-    have D := box (v 3) (by
-      nlinarith [sq_nonneg (2*v 0+v 3),sq_nonneg (2*v 1+v 3),sq_nonneg (2*v 2+v 3)])
-    have A := box (2*v 0+v 3) (by
-      nlinarith [sq_nonneg (2*v 1+v 3),sq_nonneg (2*v 2+v 3),sq_nonneg (v 3)])
-    have B := box (2*v 1+v 3) (by
-      nlinarith [sq_nonneg (2*v 0+v 3),sq_nonneg (2*v 2+v 3),sq_nonneg (v 3)])
-    have C := box (2*v 2+v 3) (by
-      nlinarith [sq_nonneg (2*v 0+v 3),sq_nonneg (2*v 1+v 3),sq_nonneg (v 3)])
-    fin_cases i
-    · change -2≤v 0 ∧ v 0≤2; omega
-    · change -2≤v 1 ∧ v 1≤2; omega
-    · change -2≤v 2 ∧ v 2≤2; omega
-    · exact D
+    have box {a b c d : ℤ} (h : a^2+b^2+c^2+d^2=4) :
+        (-2≤a ∧ a≤2) ∧ (-2≤b ∧ b≤2) ∧ (-2≤c ∧ c≤2) ∧ -2≤d ∧ d≤2 := by
+      refine ⟨?_,?_,?_,?_⟩ <;> constructor <;>
+        nlinarith [sq_nonneg a,sq_nonneg b,sq_nonneg c,sq_nonneg d]
+    have h := box en; fin_cases i <;> dsimp <;> omega
   let b : Fin 4 → Fin 5 := fun i => ⟨(v i+2).toNat,by have := bd i; omega⟩
   have ev : valbox b=v := by funext i; have := bd i; dsimp [valbox,b]; omega
   have cert : ∀ b : Fin 4 → Fin 5, N (put (valbox b))=1 → ∃ i, table i=valbox b := by decide +kernel
@@ -562,7 +518,7 @@ private lemma relComp {A B C : Submodule ℤ Q} (h : transRel A B)
     (h' : transRel B C) : transRel A C := by
   obtain ⟨u,rfl⟩ := h; obtain ⟨v,rfl⟩ := h'; exact ⟨v*u,(tm ..).symm⟩
 private lemma relSym {A B : Submodule ℤ Q} (h : transRel A B) : transRel B A := by
-  obtain ⟨u,rfl⟩ := h; use u⁻¹; rw [tm,inv_mul_cancel]; ext x; simp [translate_iff]
+  obtain ⟨u,rfl⟩ := h; use u⁻¹; rw [tm,inv_mul_cancel,translate_one]
 private lemma orbitCert : (∀ s : S, ∃ r, ∃ i, move i s (repSlope r)=true) ∧
     (∀ a b : Fin 3,(∃ i,move i (repSlope a) (repSlope b)=true) → a=b) ∧
     (∀ r : Fin 3,
@@ -575,7 +531,7 @@ private lemma classify {L : Submodule ℤ Q} (st : stable L eichler)
     ∃! r, transRel L (representative r) := by
   obtain ⟨u,eu⟩ := principalHull (loc 13 (by decide))
   let K := translate u⁻¹ L
-  have eh : K*H=H := by unfold K; rw [tprod,eu,tm,inv_mul_cancel]; ext x; simp [translate_iff]
+  have eh : K*H=H := by unfold K; rw [tprod,eu,tm,inv_mul_cancel,translate_one]
   obtain ⟨a,ea⟩ := normalized eh (transportStable st u⁻¹) (locT (loc 13 (by decide)) u⁻¹)
   obtain ⟨s,es⟩ := asLine a; obtain ⟨r,i,hi⟩ := orbitCert.1 s
   have h := relComp (show transRel L (liftIdeal (frame s)) from ⟨u⁻¹,ea.trans es⟩)

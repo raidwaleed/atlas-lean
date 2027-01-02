@@ -230,9 +230,11 @@ private abbrev Mat (K : Type*) (m n : ℕ) := Matrix (Fin m) (Fin n) K
 
 private theorem mat_iff (A : Mat K m n) (B : Mat K k l) (C : Mat K m l) (X : Mat K n k) :
     A * X * B = C ↔ A.toLin' ∘ₗ X.toLin' ∘ₗ B.toLin' = C.toLin' := by
-  rw [← Matrix.toLin'.injective.eq_iff, Matrix.toLin'_mul, Matrix.toLin'_mul]; rfl
+  rw [← Matrix.toLin'.injective.eq_iff, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+    Matrix.mulVecLin_mul]
+  rfl
 
-private theorem mat_rk (A : Mat K m n) : rk A.toLin' = A.rank := rfl
+private theorem mat_rk (A : Mat K m n) : rk A.toLin' = A.rank := A.finrank_range_mulVecLin
 
 end Matrix.TwoSidedCount
 
@@ -264,8 +266,9 @@ public theorem mul_mul_eq_solvable_minRank (K : Type*) [Field K] {m n k l : ℕ}
     · rintro ⟨f, hf⟩; obtain ⟨X, rfl⟩ := Matrix.toLin'.surjective f; exact ⟨X,(h X).mpr hf⟩
   refine ⟨he, fun hs => ⟨?_, ?_⟩⟩
   · obtain ⟨f, hf, hr⟩ := min_exists _ _ _ (he.mp hs)
-    obtain ⟨X, rfl⟩ := Matrix.toLin'.surjective f; exact ⟨X,(h X).mpr hf, hr⟩
-  · rintro r ⟨X, hX, rfl⟩; exact bound ((h X).mp hX)
+    obtain ⟨X, rfl⟩ := Matrix.toLin'.surjective f
+    exact ⟨X, (h X).mpr hf, by rw [← mat_rk X, hr, mat_rk]⟩
+  · rintro r ⟨X, hX, rfl⟩; simpa only [mat_rk] using bound ((h X).mp hX)
 
 /-- **Number of solutions of a two-sided matrix equation.** Let $X$ have size $n\times k$ over a
 field of order $q$ and let $A,B,C$ have compatible sizes. Put $a=\operatorname{rank}A$ and
@@ -318,7 +321,7 @@ public theorem natCard_mul_mul_eq_minRank (K : Type*) [Field K] [Fintype K] {m n
   let e := Matrix.toLin'.toEquiv.subtypeEquiv
     (p := fun X : Mat K n k => A * X * B = C ∧ X.rank = C.rank)
     (q := fun f => A.toLin' ∘ₗ f ∘ₗ B.toLin' = C.toLin' ∧ rk f = rk C.toLin')
-    (fun X => and_congr (mat_iff A B C X) Iff.rfl)
+    (fun X => and_congr (mat_iff A B C X) (by rw [← mat_rk X, ← mat_rk C]; rfl))
   rw [Nat.card_congr e, min_total _ _ _ hc, Module.finrank_fin_fun, Module.finrank_fin_fun,
     mat_rk, mat_rk, mat_rk, Nat.card_eq_fintype_card]
 

@@ -8,25 +8,21 @@ $$
 \sum_{\substack{a \in A \\ a \le x}} \frac{1}{a} \le c\, \frac{\log x}{\sqrt{\log\log x}}.
 $$
 
-Consequently, every primitive set $A \subseteq \mathbb{Z}_{\ge 2}$ has logarithmic density zero ($\lim_{x \to \infty} \frac{1}{\log x} \sum_{a \in A,\, a \le x} \frac{1}{a} = 0$) and lower asymptotic density zero, even though Besicovitch (1934) showed its upper asymptotic density can be arbitrarily close to $\tfrac{1}{2}$.
+Consequently, every primitive set $A \subseteq \mathbb{Z}_{\ge 2}$ has logarithmic density zero ($\lim_{x \to \infty} \frac{1}{\log x} \sum_{a \in A,\, a \le x} \frac{1}{a} = 0$) and lower asymptotic density zero.
 
 ## Depends on
 
 - [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets-and-multiplicative-conditions/primitive-sets/is-primitive.md)
 - [Logarithmic density](../../additive-number-theory/natural-and-logarithmic-density/has-log-density.md)
 - [Lower density](../../additive-number-theory/natural-and-logarithmic-density/lower-density.md)
-- [Upper density](../../additive-number-theory/natural-and-logarithmic-density/upper-density.md)
 
 ## Proof depends on
 
 - [Primitive-set reciprocal sums on multiplicative intervals](primitive-set-reciprocal-sums-on-multiplicative-intervals.md): take $Q=N$ for the sum over $(1,N]$.
 
-## Expansion
-
-Pass from integer to real cutoffs, and compare lower asymptotic density with logarithmic density by partial summation. For the separate upper-density assertion, give Besicovitch's construction using a union of intervals and extract its elements minimal under divisibility.
-
 ## Related results
 
+- [Besicovitch's primitive sets of upper density near one half](besicovitch-primitive-sets-of-upper-density-near-one-half.md): the upper asymptotic density of a primitive set can be arbitrarily close to $\tfrac{1}{2}$.
 - [Sharpness of Behrend's bound on a prime-factor layer](sharpness-of-behrends-bound-on-a-prime-factor-layer.md)
 - [Explicit Mertens third theorem](../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md): an alternative product estimate for large prime cutoffs.
 

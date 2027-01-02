@@ -60,7 +60,7 @@ example (level : ModelCategory C)
     (OriginalGeneratedModel.levelToConstructedAdjunction
       I K W hW hRight hAcyclic givenI givenK level).IsQuillenAdjunction :=
   OriginalGeneratedModel.levelToConstructedAdjunction_isQuillen
-    I K W hW hRight hAcyclic givenI givenK level hCof hWeak
+    I K W hW hRight hAcyclic givenI givenK level hCof.le (inf_le_right.trans hWeak)
 
 example (level : ModelCategory C)
     (X : ExplicitModelIdentity.Carrier level) (Y : ExplicitModelIdentity.Carrier M)

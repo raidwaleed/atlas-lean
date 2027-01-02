@@ -1,5 +1,6 @@
 # Whisker Left mem cofibrations
 
-Under the pushout-product laws in a braided closed monoidal model-category setting, left
-tensor by cofibrant `K` preserves cofibrations. The tensor adjunctions supply empty-colimit
-preservation at both arrow endpoints.
+Under the pushout-product laws in a monoidal model-category setting where every right tensor
+preserves the empty colimit, left tensor by cofibrant `K` preserves cofibrations. That
+preservation is used at both arrow endpoints; closedness is not needed. The braided closed
+setting is a special case.

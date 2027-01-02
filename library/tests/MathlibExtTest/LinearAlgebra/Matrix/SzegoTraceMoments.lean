@@ -24,15 +24,16 @@ private noncomputable abbrev a : ℤ →₀ ℂ := Finsupp.single 1 (-I) + Finsu
 
 private lemma coeff (d : ℤ) : a d = (if 1 = d then -I else 0) + (if -1 = d then I else 0) := by
   by_cases h : (1 : ℤ) = d <;> simp [a, Finsupp.single_apply, h]
+  all_goals simp [eq_comm]
 
-private lemma sym (θ : ℝ) : (∑ d ∈ a.support, a d * fourier d (θ : AddCircle (2 * π))) =
+private lemma sym (θ : ℝ) : (∑ d ∈ a.support, a d * AddCircle.fourier d (θ : AddCircle (2 * π))) =
     ↑(2 * Real.sin θ) := by
   have supp : a.support = {1, -1} := by
     rw [Finsupp.support_add_eq
       ((Finsupp.support_single_disjoint (neg_ne_zero.mpr I_ne_zero) I_ne_zero).2 (by norm_num))]
     simp [I_ne_zero]
   rw [supp, sum_insert (by decide : (1 : ℤ) ∉ {-1}), sum_singleton, coeff, coeff]
-  simp only [fourier_coe_apply]; norm_num
+  simp only [AddCircle.fourier_coe_apply]; norm_num
   have hn : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
   have p : 2 * (π : ℂ) * I * θ / (2 * (π : ℂ)) = θ * I := by field_simp
   have m : -(2 * (π : ℂ) * I * θ) / (2 * (π : ℂ)) = -(θ : ℂ) * I := by field_simp

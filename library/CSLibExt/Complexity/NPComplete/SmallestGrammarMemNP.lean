@@ -10,12 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SmallestGrammarDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Languages.ContextFree.CYK
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.Flatten
@@ -29,8 +26,9 @@ We prove membership in NP using a table of factorizations of words.
 namespace MetaMathlibExt.Complexity.NPComplete.SmallestGrammar
 
 open Cslib.Language
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit
 
 private abbrev Word := List ℕ
 private abbrev Row := List Word
@@ -254,23 +252,22 @@ private theorem short_table {K : ℕ} (h : SmallestGrammarFeasible (w, K)) :
 
 private noncomputable def bound : Polynomial ℕ :=
   open Polynomial in
-  (X + 1) * (C 2 * (X * (C 6 * X + 1)) + 1)
+  (X + 1) * (C 2 * (X * X) + 1)
 
-/-- A short table whose rows spell sublists of the input fits the cubic bit bound. The
+/-- If the rows of a finite set spell sublists of `w` and together have at most `w.length`
+pieces, their list encoding fits the cubic bound in the encoded length of `(w, K)` for any `K`. The
 sublist encoding estimate follows `CSLibExt.Complexity.NPComplete.MinimumStringAttractorMemNP`. -/
-private theorem table_length {x : List Bool} {K : ℕ} (hx : bitDecode x = some (w, K))
-    {s : Finset Row} (hsub : ∀ a ∈ s, a.flatten.Sublist w)
+private theorem table_length {K : ℕ} {s : Finset Row} (hsub : ∀ a ∈ s, a.flatten.Sublist w)
     (hl : s.toList.flatten.length ≤ w.length) :
-    (bitEncode s.toList).length ≤ bound.eval x.length := by
-  have hn := decoded_fst_list_length_le hx
-  have hw : (bitEncode w).length ≤ 3 * x.length := by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts hx
-    have := decoded_list_nat_encode_length_le hp
-    rw [List.length_append, length_delimit]
-    omega
+    (bitEncode s.toList).length ≤ bound.eval (bitEncode (w, K)).length := by
+  let n := (bitEncode (w, K)).length
+  have hw : 2 * (bitEncode w).length + 1 ≤ n := by
+    simp only [n, length_bitEncode_prod]
+    exact Nat.le_add_right _ _
+  have hn : w.length ≤ n := (length_le_length_bitEncode w).trans (by omega)
   rw [List.length_flatten, ← List.sum_toFinset _ s.nodup_toList, Finset.toList_toFinset] at hl
   -- All rows except the (unique possible) empty row cost at least one.
-  have hcard : s.toList.length ≤ x.length + 1 := by
+  have hcard : s.toList.length ≤ n + 1 := by
     have h : (s.erase []).card ≤ w.length := calc
       _ = ∑ _a ∈ s.erase [], 1 := by simp
       _ ≤ ∑ a ∈ s.erase [], a.length := Finset.sum_le_sum fun a ha =>
@@ -282,20 +279,16 @@ private theorem table_length {x : List Bool} {K : ℕ} (hx : bitDecode x = some 
     omega
   simp only [bound, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X,
     Polynomial.eval_one, Polynomial.eval_C]
-  refine (MinimumEquivalentDigraph.length_encode_list_le _ (x.length * (6 * x.length + 1))
-    ?_).trans (Nat.mul_le_mul_right _ hcard)
+  refine (length_bitEncode_list_le (m := n * n) ?_).trans (Nat.mul_le_mul_right _ hcard)
   intro a ha
   have ha' := Finset.mem_toList.mp ha
-  have hrow : a.length ≤ x.length :=
+  have hrow : a.length ≤ n :=
     (Finset.single_le_sum (f := List.length) (fun _ _ => Nat.zero_le _) ha').trans (hl.trans hn)
-  rw [show 6 * x.length = 2 * (3 * x.length) by omega]
-  refine (MinimumEquivalentDigraph.length_encode_list_le _ (3 * x.length) ?_).trans
-    (Nat.mul_le_mul_right _ hrow)
+  refine (length_bitEncode_list_le ?_).trans (Nat.mul_le_mul hrow hw)
   intro u hu
   have hpiece : u.Sublist a.flatten := by
     simpa only [List.flatten_singleton] using (List.singleton_sublist.mpr hu).flatten
-  have hs := hpiece.trans (hsub a ha')
-  exact (((hs.map bitEncode).map delimit).flatten.length_le).trans hw
+  exact length_bitEncode_sublist (hpiece.trans (hsub a ha'))
 
 /-! ### Polynomial-time verification -/
 
@@ -313,104 +306,32 @@ private theorem check_iff {i : SmallestGrammarInstance} {c : Table} :
   simp only [check, checkRow, hasRow, Valid, Listed, List.all_eq_true, List.any_eq_true,
     Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Nat.lt_succ_iff]
 
--- Emit one marker per failed test and check that the output is empty.
-private theorem polyAll {α β : Type} [encA : BitstringEncoding α] [encB : BitstringEncoding β]
-    {l : α → List β} (hl : PolyRaw l) (p : α → β → Bool)
-    (hp : PolyRaw fun q : α × β => p q.1 q.2) : PolyRaw fun a => (l a).all (p a) := by
-  have h := PolyRaw.listFlatMap (f := fun a b => if p a b then [] else [false]) hl
-    (hp.ite PolyRaw.nil (PolyRaw.const [false]))
-  refine (((h.comp PolyRaw.length).pair (PolyRaw.const 0)).comp PolyRaw.natEq).congr fun a => ?_
-  rw [Bool.eq_iff_iff, decide_eq_true_eq, List.length_eq_zero_iff, List.flatMap_eq_nil_iff]
-  simp
-
-/-- Compare words by length and matching letters, using the zip criterion as in
-`CSLibExt.Complexity.NPComplete.MinimumStringAttractorMemNP`. -/
-private theorem polyWordEq : PolyRaw fun p : Word × Word => decide (p.1 = p.2) := by
-  have h : PolyRaw fun p : Word × Word => decide (p.1.length = p.2.length) :=
-    ((PolyRaw.fst.comp PolyRaw.length).pair (PolyRaw.snd.comp PolyRaw.length)).comp PolyRaw.natEq
-  have hz := polyAll (α := Word × Word) PolyRaw.zip (fun _ q => decide (q.1 = q.2))
-    (PolyRaw.snd.comp PolyRaw.natEq)
-  refine (PolyRaw.boolOp Bool.and h hz).congr fun p => ?_
-  rw [Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq]
-  simpa only [List.all_eq_true, Prod.forall, decide_eq_true_eq, List.forall₂_eq_eq_eq] using
-    (List.forall₂_iff_zip (R := Eq) (l₁ := p.1) (l₂ := p.2)).symm
-
-private theorem polyHasRow : PolyRaw fun p : Table × Word => hasRow p.1 p.2 := by
-  have h : PolyRaw fun q : (Table × Word) × Row => decide (q.2.flatten = q.1.2) :=
-    ((PolyRaw.snd.comp PolyRaw.flatten).pair (PolyRaw.fst.comp PolyRaw.snd)).comp polyWordEq
-  have hall := polyAll (α := Table × Word) PolyRaw.fst
-    (fun p r => !decide (r.flatten = p.2)) (h.ite (PolyRaw.const false) (PolyRaw.const true)
-      |>.congr fun _ => by simp)
-  refine (hall.ite (PolyRaw.const false) (PolyRaw.const true)).congr fun p => ?_
-  rw [hasRow, List.any_eq_not_all_not]
-  generalize List.all _ _ = b
-  cases b <;> rfl
-
-private theorem polyCheckRow : PolyRaw fun p : Table × Row => checkRow p.1 p.2 := by
-  refine polyAll PolyRaw.snd (fun p u => decide (u.length = 1) ||
-    (decide (u.length < p.2.flatten.length) && hasRow p.1 u)) ?_
-  have hu : PolyRaw fun q : (Table × Row) × Word => q.2.length := PolyRaw.snd.comp PolyRaw.length
-  have hr : PolyRaw fun q : (Table × Row) × Word => q.1.2.flatten.length :=
-    ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.flatten).comp PolyRaw.length
-  exact PolyRaw.boolOp Bool.or ((hu.pair (PolyRaw.const 1)).comp PolyRaw.natEq)
-    (PolyRaw.boolOp Bool.and ((hu.pair hr).comp PolyRaw.natLt)
-      (((PolyRaw.fst.comp PolyRaw.fst).pair PolyRaw.snd).comp polyHasRow))
-
+-- `PolyRaw.decide_eq` replaces the zip criterion for comparing words used in
+-- `CSLibExt.Complexity.NPComplete.MinimumStringAttractorMemNP`.
 private theorem polyCheck : PolyRaw check := by
-  have hc : PolyRaw fun q : SmallestGrammarInstance × Table => q.2 := PolyRaw.snd
-  have h := polyAll hc (fun q a => checkRow q.2 a)
-    (((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd).comp polyCheckRow)
-  exact PolyRaw.boolOp Bool.and
-    (PolyRaw.boolOp Bool.and ((hc.pair (PolyRaw.fst.comp PolyRaw.fst)).comp polyHasRow) h)
-    ((((hc.comp PolyRaw.flatten).comp PolyRaw.length).pair
-      ((PolyRaw.fst.comp PolyRaw.snd).comp PolyRaw.succ)).comp PolyRaw.natLt)
+  unfold check checkRow hasRow
+  fun_prop
 
-private def verify (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := SmallestGrammarInstance) p.1).elim false fun i =>
-    (bitDecode (α := Table) p.2).elim false fun c => check (i, c)
-
-/-- The verifier runs in polynomial time. Unframe the two bitstrings as in
-`CSLibExt.Complexity.NPComplete.MinimumStringAttractorMemNP`, then use `PolyRaw.decodeElim`
-to decode and canonicalize the instance and certificate together. -/
-private theorem polyVerify : IsPolyTime verify := by
-  have hw := polyCanonical_list polyCanonical_nat
-  have hd := polyDecodable_list polyDecodable_nat
-  have hc := PolyRaw.decodeElim (polyCanonical_prod (polyCanonical_prod hw polyCanonical_nat)
-      (polyCanonical_list (polyCanonical_list hw)))
-    (polyDecodable_prod (polyDecodable_prod hd polyDecodable_nat)
-      (polyDecodable_list (polyDecodable_list hd))) polyCheck false
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hp := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw (hp.comp hc)
-    fun ⟨x, y⟩ => ?_
-  simp only [PolyRaw.encode_pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
-  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-  simp only [Option.bind_some]
-  cases bitDecode (α := SmallestGrammarInstance) x <;> cases bitDecode (α := Table) y <;> rfl
+-- `mem_NP_of_polyRaw` handles the unframing and decoding previously done as in
+-- `CSLibExt.Complexity.NPComplete.MinimumStringAttractorMemNP`.
 
 /-- **SMALLEST GRAMMAR belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem smallestGrammar_mem_NP :
     smallestGrammarDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨bound, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := SmallestGrammarInstance) x with
-  | none => simp [smallestGrammarDec, hx, verify]
-  | some i =>
-    obtain ⟨w, K⟩ := i
-    simp only [smallestGrammarDec, hx, decide_eq_true_eq]
-    constructor
-    · intro hf
-      obtain ⟨s, hc, hs, hl, hk⟩ := short_table hf
-      refine ⟨bitEncode s.toList, table_length hx hs hl, ?_⟩
-      simpa [verify, hx] using (check_iff (i := (w, K))).mpr ⟨hc, hk⟩
-    · rintro ⟨y, -, hy⟩
-      cases h : bitDecode (α := Table) y with
-      | none => simp [verify, hx, h] at hy
-      | some c =>
-        have hpass : check ((w, K), c) = true := by simpa [verify, hx, h] using hy
-        obtain ⟨hc, hk⟩ := check_iff.mp hpass
-        exact feasible_of_valid hc hk
+  have hw := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := SmallestGrammarFeasible)
+    (polyCanonical_prod hw polyCanonical_nat) (polyDecodable_prod hd polyDecodable_nat)
+    (polyCanonical_list (polyCanonical_list hw)) (polyDecodable_list (polyDecodable_list hd))
+    ?_ polyCheck ?_ bound ?_
+  · intro x
+    cases hx : bitDecode (α := SmallestGrammarInstance) x <;> simp [smallestGrammarDec, hx]
+  · rintro ⟨w, K⟩ c h
+    obtain ⟨hc, hk⟩ := check_iff.mp h
+    exact feasible_of_valid hc hk
+  · rintro ⟨w, K⟩ hf
+    obtain ⟨s, hc, hs, hl, hk⟩ := short_table hf
+    exact ⟨s.toList, check_iff.mpr ⟨hc, hk⟩, table_length hs hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.SmallestGrammar

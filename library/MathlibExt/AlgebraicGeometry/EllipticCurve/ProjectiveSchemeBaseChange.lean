@@ -304,9 +304,10 @@ theorem tensorCoordinateRingAtInfinityEquiv_one_tmul (b : W.CoordinateRingAtInfi
       rw [← Algebra.TensorProduct.tmul_one_eq_one_tmul,
         show algebraMap R S r ⊗ₜ[R] (1 : W.CoordinateRingAtInfinity) =
           algebraMap S (S ⊗[R] W.CoordinateRingAtInfinity) (algebraMap R S r) by
-          rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply],
-        AlgEquiv.commutes]
-      rfl
+          rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply]]
+      exact AlgEquiv.commutes (R := S) (A₁ := S ⊗[R] W.CoordinateRingAtInfinity)
+        (A₂ := (W.baseChange S).CoordinateRingAtInfinity)
+        (W.tensorCoordinateRingAtInfinityEquiv S) _
     · fin_cases i
       · change W.tensorCoordinateRingAtInfinityEquiv S (1 ⊗ₜ W.zAtInfinity) =
           W.coordinateRingAtInfinityMap S W.zAtInfinity
@@ -339,8 +340,8 @@ theorem isPushout_coordinateRingAtInfinity :
   · refine RingHom.ext fun t => ?_
     change (W.tensorCoordinateRingAtInfinityEquiv S).symm
       (algebraMap S (W.baseChange S).CoordinateRingAtInfinity t) = t ⊗ₜ 1
-    rw [AlgEquiv.commutes]
-    rfl
+    exact AlgEquiv.commutes (A₁ := (W.baseChange S).CoordinateRingAtInfinity)
+      (A₂ := S ⊗[R] W.CoordinateRingAtInfinity) (W.tensorCoordinateRingAtInfinityEquiv S).symm t
   · refine RingHom.ext fun b => ?_
     change (W.tensorCoordinateRingAtInfinityEquiv S).symm (W.coordinateRingAtInfinityMap S b) =
       1 ⊗ₜ b

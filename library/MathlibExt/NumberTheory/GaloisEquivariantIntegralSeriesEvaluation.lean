@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.Analysis.Normed.Algebra.Ultra
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
+import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # Evaluating integral power series at algebraic local points

@@ -1,12 +1,14 @@
 # Undecidability of avoiding letters in triangular tables
 
-There is no algorithm that decides, given a [triangular rule](triangular-tables-with-a-left-marker-and-right-blanks.md), whether its table avoids its forbidden letters.
+There is no algorithm that decides, given a [triangular rule](triangular-rule.md), whether its [table](triangular-tables-with-a-left-marker-and-right-blanks.md) [avoids](avoidance-of-forbidden-letters-in-a-triangular-table.md) its forbidden letters.
 
 More precisely, number the letters from $0$ to $s-1$ for an arbitrary $s\ge 1$, and use $s$ for the external left marker. Encode the rule by $s$, the start and blank indices, the $s$ membership bits of the forbidden set, and the outputs of the local function in lexicographic order of the input triples. Use a primitive recursive coding of finite lists of natural numbers with primitive recursive decoding. No [multi-stack Turing machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) decides avoidance on all valid codes. No answer is prescribed on invalid codes.
 
 ## Depends on
 
+- [Triangular rule with a left marker and a blank](triangular-rule.md)
 - [Triangular tables with a left marker and right blanks](triangular-tables-with-a-left-marker-and-right-blanks.md)
+- [Avoidance of forbidden letters in a triangular table](avoidance-of-forbidden-letters-in-a-triangular-table.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

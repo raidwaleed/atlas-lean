@@ -597,12 +597,6 @@ private lemma keep_lt {s} (t : Tree s) (a : vertices s) : (keep t a.val).card < 
   change (branch t a.val).card ≤ s.card at hi
   omega
 
-private lemma keep_pos {s} (t : Tree s) (a : vertices s) : 0 < (keep t a.val).card := by
-  apply card_pos.mpr
-  have lt := par_lt t (mem_filter.mp a.2).1 (mem_filter.mp a.2).2
-  exact ⟨parent t a.val, mem_sdiff.mpr ⟨par_mem t (mem_filter.mp a.2).1, fun h ↦
-      (not_le_of_gt lt) (branch_min h)⟩⟩
-
 /-- **Cut expectation on a fixed recursive tree.** Average the supplied function of
 the decrement list over uniform successive cuts in the surviving root component.
 Each cut removes a positive number of labels and only executed cuts enter the list.

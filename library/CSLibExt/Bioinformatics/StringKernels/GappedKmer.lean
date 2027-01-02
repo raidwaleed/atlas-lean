@@ -241,17 +241,13 @@ private theorem inner_eq_mismatchProfile [Fintype α] (l k : ℕ) (S₁ S₂ : L
   have hmaps : ∀ x ∈ (univ : Finset (Fin (kmers l S₁).length × Fin (kmers l S₂).length)),
       hammingDist (lmer l S₁ x.1) (lmer l S₂ x.2) ∈ range (l + 1) := by
     intro x _
-    have := hammingDist_le_card_fintype (x := lmer l S₁ x.1) (y := lmer l S₂ x.2)
-    rw [Fintype.card_fin] at this
-    exact mem_range.2 (Nat.lt_succ_of_le this)
-  rw [← sum_fiberwise_of_maps_to hmaps]
-  rw [sum_congr rfl fun m _ => sum_congr rfl fun x hx => by rw [(mem_filter.1 hx).2]]
-  simp only [sum_const, smul_eq_mul]
-  symm
-  apply sum_subset
-  · intro m hm
-    simp only [mem_range] at hm ⊢
-    omega
+    simpa only [mem_range, Nat.lt_succ_iff, Fintype.card_fin] using
+      hammingDist_le_card_fintype (x := lmer l S₁ x.1) (y := lmer l S₂ x.2)
+  rw [sum_subset (range_mono (Nat.succ_le_succ (Nat.sub_le l k)))]
+  · have hfibers := sum_fiberwise_of_maps_to' (M := ℕ) hmaps
+    simp only [sum_const, smul_eq_mul] at hfibers
+    symm
+    apply hfibers
   · intro m hm hm'
     simp only [mem_range] at hm hm'
     rw [Nat.choose_eq_zero_of_lt (by omega), mul_zero]
@@ -278,28 +274,21 @@ private theorem timed_eq [Fintype α] (l k : ℕ) (S₁ S₂ : List α) :
           pure (if l - k < m then acc else acc + (l - m).choose k)) acc) 0 : TimeM ℕ ℕ) =
       ⟨∑ g, gkmFeature l k S₁ g * gkmFeature l k S₂ g,
         (kmers l S₁).length * (kmers l S₂).length⟩ := by
-  have hinner : ∀ (i : Fin (kmers l S₁).length) (a : ℕ),
-      ((List.finRange (kmers l S₂).length).foldlM (fun acc j => do
-          TimeM.tick 1
-          let m := hammingDist (lmer l S₁ i) (lmer l S₂ j)
-          pure (if l - k < m then acc else acc + (l - m).choose k)) a : TimeM ℕ ℕ) =
-        ⟨a + ∑ j, (l - hammingDist (lmer l S₁ i) (lmer l S₂ j)).choose k,
-          (kmers l S₂).length⟩ := by
-    intro i a
-    rw [foldlM_eq _ (fun j => (l - hammingDist (lmer l S₁ i) (lmer l S₂ j)).choose k) 1,
-      Fin.sum_univ_def, List.length_finRange, one_mul]
-    intro a j
-    have hm := hammingDist_le_card_fintype (x := lmer l S₁ i) (y := lmer l S₂ j)
-    rw [Fintype.card_fin] at hm
-    ext
-    · simp only [TimeM.ret_bind, TimeM.ret_pure]
-      split_ifs with h
-      · rw [Nat.choose_eq_zero_of_lt (by omega), add_zero]
-      · rfl
-    · simp
   rw [foldlM_eq _ (fun i => ∑ j, (l - hammingDist (lmer l S₁ i) (lmer l S₂ j)).choose k)
-    (kmers l S₂).length fun a i => hinner i a, ← Fin.sum_univ_def, List.length_finRange, zero_add,
+    (kmers l S₂).length, ← Fin.sum_univ_def, List.length_finRange, zero_add,
     inner_eq_sum_choose, mul_comm]
+  intro a i
+  rw [foldlM_eq _ (fun j => (l - hammingDist (lmer l S₁ i) (lmer l S₂ j)).choose k) 1,
+    Fin.sum_univ_def, List.length_finRange, one_mul]
+  intro b j
+  ext
+  · simp only [TimeM.ret_bind, TimeM.ret_pure]
+    split_ifs with h
+    · have hm := hammingDist_le_card_fintype (x := lmer l S₁ i) (y := lmer l S₂ j)
+      rw [Fintype.card_fin] at hm
+      rw [Nat.choose_eq_zero_of_lt (by omega), add_zero]
+    · rfl
+  · simp
 
 -- `K ∈ [0, 1]`, by the Cauchy–Schwarz inequality.
 private theorem gkmKernel_mem_Icc [Fintype α] (l k : ℕ) (S₁ S₂ : List α) :
@@ -319,46 +308,19 @@ private theorem gkmKernel_mem_Icc [Fintype α] (l k : ℕ) (S₁ S₂ : List α)
 -- The feature vector is nonzero exactly when `S` has a window (for `k ≤ l`).
 private theorem inner_self_pos_iff [Fintype α] (hkl : k ≤ l) (S : List α) :
     0 < ∑ g, gkmFeature l k S g * gkmFeature l k S g ↔ l ≤ S.length := by
-  constructor
-  · intro h
-    by_contra hlt
-    have h0 : ∀ g, gkmFeature l k S g = 0 := by
-      intro g
-      refine card_eq_zero.2 (eq_empty_of_forall_notMem fun i _ => ?_)
-      have hi := i.2
-      simp only [kmers, List.length_map, List.length_range] at hi
-      omega
-    simp [h0] at h
-  · intro h
-    rw [inner_eq_sum_choose]
-    have hn : 0 < (kmers l S).length := by
-      simp only [kmers, List.length_map, List.length_range]
-      omega
-    let i₀ : Fin (kmers l S).length := ⟨0, hn⟩
-    calc 0 < (l - hammingDist (lmer l S i₀) (lmer l S i₀)).choose k := by
-          rw [hammingDist_self, Nat.sub_zero]
-          exact Nat.choose_pos hkl
-      _ ≤ ∑ j, (l - hammingDist (lmer l S i₀) (lmer l S j)).choose k :=
-          single_le_sum (f := fun j => (l - hammingDist (lmer l S i₀) (lmer l S j)).choose k)
-            (fun _ _ => Nat.zero_le _) (mem_univ i₀)
-      _ ≤ ∑ i, ∑ j, (l - hammingDist (lmer l S i) (lmer l S j)).choose k :=
-          single_le_sum (f := fun i => ∑ j, (l - hammingDist (lmer l S i) (lmer l S j)).choose k)
-            (fun _ _ => Nat.zero_le _) (mem_univ i₀)
+  have hlen : 0 < (kmers l S).length ↔ l ≤ S.length := by simp [kmers]
+  rw [inner_eq_sum_choose, sum_pos_iff, ← hlen]
+  refine ⟨fun ⟨i, _, _⟩ => i.pos, fun h => ?_⟩
+  let i : Fin (kmers l S).length := ⟨0, h⟩
+  refine ⟨i, mem_univ _, sum_pos_iff.2 ⟨i, mem_univ _, ?_⟩⟩
+  rw [hammingDist_self, Nat.sub_zero]
+  exact Nat.choose_pos hkl
 
 -- `K(S, S) = 1` exactly when `S` has a window (for `k ≤ l`).
 private theorem gkmKernel_self_eq_one_iff [Fintype α] (hkl : k ≤ l) (S : List α) :
     gkmKernel l k S S = 1 ↔ l ≤ S.length := by
-  rw [← inner_self_pos_iff hkl]
-  unfold gkmKernel
-  rw [Real.sqrt_mul_self (Nat.cast_nonneg _)]
-  constructor
-  · intro h
-    by_contra ha
-    rw [Nat.pos_iff_ne_zero, not_not] at ha
-    rw [ha] at h
-    simp at h
-  · intro ha
-    exact div_self (Nat.cast_ne_zero.2 ha.ne')
+  rw [← inner_self_pos_iff hkl, gkmKernel, Real.sqrt_mul_self (Nat.cast_nonneg _),
+    div_self_eq_one₀, Nat.cast_ne_zero, Nat.pos_iff_ne_zero]
 
 -- The kernel is the inner product of the normalized feature vectors.
 private noncomputable def normalizedFeature [Fintype α] (l k : ℕ) (S : List α) :

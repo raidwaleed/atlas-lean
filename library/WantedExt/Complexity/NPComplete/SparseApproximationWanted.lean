@@ -41,7 +41,7 @@ solvable exactly over `ℚ`.
 
 The input numbers are rationals, given as `((a, b), d)` with value `(a - b) / d` and `0 < d`
 (`QuadraticProgramming.RatCode`, `QuadraticProgramming.ratVal`, reused from
-`QuadraticProgrammingWanted`);
+`QuadraticProgrammingDefs`);
 `ε` must be positive. The matrix is a list of `m` rows of `n` entries and `b` a list of `m`
 entries. `x` ranges over real vectors `Fin n → ℝ`, the number of nonzero entries is the size of
 its support, and `‖·‖₂` is the Euclidean norm `√(∑ᵢ (∑ⱼ Aᵢⱼ xⱼ - bᵢ)²)`. All numbers use the

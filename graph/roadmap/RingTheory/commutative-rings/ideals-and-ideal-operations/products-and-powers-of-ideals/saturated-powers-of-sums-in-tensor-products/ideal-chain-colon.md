@@ -30,17 +30,14 @@ The colons on the right are taken before extension. At $s=0$ both sides are the 
 
 ## Proof depends on
 
-- [Anti diagonal ideal sums as intersections of extensions](anti-diagonal-ideal-sums-as-intersections-of-extensions.md)
-- [Extending a linearly independent set within a larger set](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-linear-indep-on-extension.md)
-- [A product basis for the tensor product of free modules](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
-- [Interchanging the two factors of a tensor product](../../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/symmetry.md)
-- [Testing a generating set suffices for the colon](../../colon-ideals-and-ideal-quotients/testing-a-generating-set.md)
-- [Colons preserve intersections in the first argument](../../colon-ideals-and-ideal-quotients/intersections-and-unions.md)
-- [How the colon changes under inclusion](../../colon-ideals-and-ideal-quotients/changing-the-two-arguments.md)
+- [The colon by a product of two ideals is a successive colon](../../colon-ideals-and-ideal-quotients/colon-by-a-product-of-two-ideals.md): the colon by $(KR)(LR)$ is the colon by $KR$ followed by the colon by $LR$.
+- [The colon of a chain sum by an ideal from one factor of a tensor product](colon-of-a-chain-sum-by-a-one-factor-ideal.md): the colon of a chain sum by $KR$, and by symmetry by $LR$, replaces the chain of that factor by its colons.
+- [How the colon changes under inclusion](../../colon-ideals-and-ideal-quotients/changing-the-two-arguments.md): $(P_i:_AK)$ and $(Q_j:_BL)$ are again descending chains starting at $A$ and $B$.
+- Swapping the factors is an isomorphism of $k$-algebras (Mathlib, `Algebra.TensorProduct.comm`), for the second application of the one-factor colon, and $(A:_AK)=A$, $(B:_BL)=B$ (Mathlib, `Submodule.top_colon`), so the intermediate chains start at the whole rings.
 
 ## Expansion
 
-The outstanding steps are the colon of a sum of two extended ideals by an ideal from one factor, and the relation between a colon by a product and successive colons. The one-factor calculation must allow an arbitrary generating set.
+- Formalize the statement, derived here.
 
 ## Sources
 

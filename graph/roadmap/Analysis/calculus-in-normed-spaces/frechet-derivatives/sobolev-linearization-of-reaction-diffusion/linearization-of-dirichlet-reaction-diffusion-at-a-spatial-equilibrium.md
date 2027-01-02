@@ -26,4 +26,4 @@ Consequently the linearization of $u_t=F(u)$ at $\bar u$ is $v_t=D\Delta v+Df(\b
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=30), §13.6, Dirichlet problem (13.56), equilibrium equation and definition (13.57), printed p. 406; derivative after Lemma 13.33 and linearized equation (13.58), p. 407; the opening paragraph of p. 408 explicitly notes that the equilibrium, hence the coefficient matrix, may depend on position.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.6, Dirichlet problem (13.56), equilibrium equation and definition (13.57), printed p. 406; derivative after Lemma 13.33 and linearized equation (13.58), p. 407; the opening paragraph of p. 408 explicitly notes that the equilibrium, hence the coefficient matrix, may depend on position.

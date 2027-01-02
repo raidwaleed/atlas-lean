@@ -1,6 +1,20 @@
 # Affine schedule construction and chamberwise iteration counts
 
-This node covers two questions about bounded affine loop nests that are distinct from the choice of tiling rows: Feautrier's construction of multidimensional affine schedules, including how many affine coordinates are needed to order all dependent instances, and Clauss and Loechner's chamberwise quasipolynomial counts of the instances of a parametric iteration domain. Neither result is stated here; the Expansion lists what a settled page must contain.
+This node covers two questions about bounded affine loop nests that are distinct from the choice of tiling rows: Feautrier's construction of multidimensional affine schedules, including how many affine coordinates are needed to order all dependent instances, and Clauss and Loechner's chamberwise quasipolynomial counts of the instances of a parametric iteration domain. Both results are stated below in outline; the Expansion lists what a settled page must contain.
+
+Every static-control affine loop nest with bounded iteration domains admits a valid multidimensional affine schedule computed via iterative Farkas linear programs, and the number of integer iterations in any parametric rational polytope is given by a piecewise Ehrhart quasipolynomial across convex parameter chambers.
+
+In the [polyhedral loop model](affine-loop-nests-and-iteration-domains.md):
+
+**1. Multidimensional scheduling (Feautrier, 1992).** Any static-control affine loop nest with bounded iteration domains admits a finite-dimensional lexicographic affine schedule $\Theta_S = (\theta_S^{(1)}, \dots, \theta_S^{(k)})$ into $\mathbb{Z}^k$ satisfying
+
+$$
+\Theta_S(\vec{i}, \vec{p}) \prec_{\mathrm{lex}} \Theta_T(\vec{j}, \vec{p})
+$$
+
+on every dependence polyhedron, constructed greedily by repeatedly maximizing the set of strongly satisfied dependences via [Farkas linear constraints](affine-schedules-and-farkas-legality-characterization.md).
+
+**2. Parametric Ehrhart counting (Clauss and Loechner, 1998).** For a parametric rational polytope $\mathcal{D}(p) = \{i \in \mathbb{Z}^d : A i + B p + c \ge 0\}$, the parameter space partitions into finitely many convex *chambers* on each of which $|\mathcal{D}(p)|$ is an Ehrhart quasipolynomial in $p$ of degree at most $d$, enabling exact compile-time footprint and memory-traffic counting.
 
 ## Expansion
 

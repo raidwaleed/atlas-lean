@@ -2,6 +2,9 @@
 
 Pisano periods, periods and zero indices of recurrences modulo primes and prime powers, residue distribution.
 
+Mathematics Subject Classification (MSC2020): 11B50.
+
+- [Integer sequences modulo an integer: core results](integer-sequences-modulo-an-integer-core-results.md)
 - [Bi-periodic Fibonacci sequences modulo primes](bi-periodic-fibonacci-sequences-modulo-primes/README.md)
 - [Periods and averages of Lucas sequences modulo n](periods-and-averages-of-lucas-sequences-modulo-n/README.md)
 - [Pisano periods](pisano-periods/README.md)

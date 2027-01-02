@@ -31,12 +31,6 @@ Schreier condition: `t = 0` gives all of them and `t = 1` the non-maximal ones. 
 private def family (q t n : ℕ) : Finset (Finset ℕ) :=
   (Icc 1 n).powerset.filter fun F => n ∈ F ∧ ∀ x ∈ F, F.card + t ≤ q * x
 
-private theorem mem_family {q t n : ℕ} {F : Finset ℕ} :
-    F ∈ family q t n ↔
-      n ∈ F ∧ (∀ x ∈ F, 1 ≤ x ∧ x ≤ n) ∧ ∀ x ∈ F, F.card + t ≤ q * x := by
-  simp only [family, mem_filter, mem_powerset, subset_iff, mem_Icc]
-  tauto
-
 private theorem card_family_zero (q n : ℕ) : (family q 0 n).card = schreierCount 1 q n := by
   unfold schreierCount family
   simp only [Nat.add_zero, Nat.one_mul]
@@ -65,112 +59,47 @@ private theorem maximalSchreierCount_add_card_family_one (q n : ℕ) :
       have : q * x ≠ F.card := fun he => hne ⟨x, hx, he⟩
       omega
 
+/-- For positive `q` and `b`, the `(1, q)`-Schreier sets with maximum `b` are equinumerous
+with the subsets `R` of `{1, …, b - 1}` satisfying `R.card + 1 ≤ q * x` for every `x ∈ R`. -/
+private theorem card_family_erase {q b : ℕ} (hq : 1 ≤ q) (hb : 1 ≤ b) :
+    (family q 0 b).card = (((Icc 1 b).erase b).powerset.filter fun R =>
+      ∀ x ∈ R, R.card + 1 ≤ q * x).card := by
+  unfold family
+  refine card_bij (fun F _ => F.erase b) ?_ ?_ ?_
+  · intro F hF
+    obtain ⟨hsub, hbF, hsch⟩ := mem_filter.mp hF
+    refine mem_filter.mpr ⟨mem_powerset.mpr (erase_subset_erase b (mem_powerset.mp hsub)), ?_⟩
+    intro x hx
+    rw [card_erase_add_one hbF]
+    exact hsch x (mem_of_mem_erase hx)
+  · intro F hF G hG h
+    exact erase_injOn' b (mem_filter.mp hF).2.1 (mem_filter.mp hG).2.1 h
+  · intro R hR
+    obtain ⟨hR, hsch⟩ := mem_filter.mp hR
+    obtain ⟨hsub, hnot⟩ := subset_erase.mp (mem_powerset.mp hR)
+    have hins := insert_subset (mem_Icc.mpr ⟨hb, le_rfl⟩) hsub
+    refine ⟨insert b R, mem_filter.mpr ⟨mem_powerset.mpr hins, mem_insert_self .., ?_⟩,
+      erase_insert hnot⟩
+    intro x hx
+    rcases mem_insert.mp hx with rfl | hx
+    · refine (card_mono hins).trans ?_
+      rw [Nat.card_Icc, Nat.add_sub_cancel]
+      exact Nat.le_mul_of_pos_left x hq
+    · rw [← card_erase_add_one (mem_insert_self b R), erase_insert hnot]
+      exact hsch x hx
+
 /-- Splitting the Schreier sets with maximum `n + 1` by whether they contain `n`. -/
 private theorem card_family_succ {q n : ℕ} (hq : 1 ≤ q) (hn : 1 ≤ n) :
     (family q 0 (n + 1)).card = (family q 0 n).card + (family q 1 n).card := by
-  let S := family q 0 (n + 1)
-  have withPrev : (S.filter fun F => n ∈ F).card = (family q 1 n).card := by
-    apply card_nbij' (fun F => F.erase (n + 1)) (insert (n + 1))
-    · intro F hF
-      dsimp only
-      obtain ⟨hF, hnF⟩ := mem_filter.mp hF
-      obtain ⟨hmax, hbd, hsch⟩ := mem_family.mp hF
-      have hcard := card_erase_of_mem hmax
-      have hpos := card_pos.mpr ⟨n, hnF⟩
-      refine mem_family.mpr ⟨mem_erase.mpr ⟨by omega, hnF⟩, fun x hx => ?_, fun x hx => ?_⟩
-      · obtain ⟨hxn, hx⟩ := mem_erase.mp hx
-        have := hbd x hx
-        omega
-      · have := hsch x (mem_of_mem_erase hx)
-        omega
-    · intro G hG
-      obtain ⟨hnG, hbd, hsch⟩ := mem_family.mp hG
-      have hnew : n + 1 ∉ G := fun h => by have := hbd _ h; omega
-      have hcard := card_insert_of_notMem hnew
-      refine mem_filter.mpr ⟨mem_family.mpr ⟨mem_insert_self .., fun x hx => ?_,
-        fun x hx => ?_⟩, mem_insert_of_mem hnG⟩
-      · rcases mem_insert.mp hx with rfl | hx
-        · omega
-        · have := hbd x hx
-          omega
-      · rw [hcard]
-        rcases mem_insert.mp hx with rfl | hx
-        · have := hsch n hnG
-          have := Nat.mul_le_mul_left q (Nat.le_add_right n 1)
-          omega
-        · have := hsch x hx
-          omega
-    · intro F hF
-      exact insert_erase (mem_family.mp (mem_filter.mp hF).1).1
-    · intro G hG
-      apply erase_insert
-      intro h
-      have := ((mem_family.mp hG).2.1 _ h).2
-      omega
-  have withoutPrev : (S.filter fun F => n ∉ F).card = (family q 0 n).card := by
-    apply card_nbij' (fun F => insert n (F.erase (n + 1)))
-      (fun G => insert (n + 1) (G.erase n))
-    · intro F hF
-      dsimp only
-      obtain ⟨hF, hnF⟩ := mem_filter.mp hF
-      obtain ⟨hmax, hbd, hsch⟩ := mem_family.mp hF
-      have hnot : n ∉ F.erase (n + 1) := fun h => hnF (mem_of_mem_erase h)
-      have hcard : (insert n (F.erase (n + 1))).card = F.card := by
-        rw [card_insert_of_notMem hnot, card_erase_of_mem hmax,
-          Nat.sub_add_cancel (card_pos.mpr ⟨n + 1, hmax⟩)]
-      -- The new maximum `n` obeys the condition: `F` is a singleton or has an element below `n`.
-      have hcardn : F.card ≤ q * n := by
-        by_cases hone : F.card ≤ 1
-        · have := Nat.mul_le_mul hq hn
-          omega
-        · obtain ⟨y, hy, hyne⟩ := exists_mem_ne (s := F) (by omega) (n + 1)
-          have := hsch y hy
-          have := Nat.mul_le_mul_left q (show y ≤ n by have := hbd y hy; omega)
-          omega
-      refine mem_family.mpr ⟨mem_insert_self .., fun x hx => ?_, fun x hx => ?_⟩
-      · rcases mem_insert.mp hx with rfl | hx
-        · omega
-        · obtain ⟨hxn, hx⟩ := mem_erase.mp hx
-          have := hbd x hx
-          omega
-      · rw [hcard]
-        rcases mem_insert.mp hx with rfl | hx
-        · omega
-        · exact hsch x (mem_of_mem_erase hx)
-    · intro G hG
-      dsimp only
-      obtain ⟨hnG, hbd, hsch⟩ := mem_family.mp hG
-      have hnew : n + 1 ∉ G.erase n := fun h => by have := hbd _ (mem_of_mem_erase h); omega
-      have hcard : (insert (n + 1) (G.erase n)).card = G.card := by
-        rw [card_insert_of_notMem hnew, card_erase_of_mem hnG,
-          Nat.sub_add_cancel (card_pos.mpr ⟨n, hnG⟩)]
-      refine mem_filter.mpr ⟨mem_family.mpr ⟨mem_insert_self .., fun x hx => ?_,
-        fun x hx => ?_⟩, ?_⟩
-      · rcases mem_insert.mp hx with rfl | hx
-        · omega
-        · have := hbd x (mem_of_mem_erase hx)
-          omega
-      · rw [hcard]
-        rcases mem_insert.mp hx with rfl | hx
-        · have := hsch n hnG
-          have := Nat.mul_le_mul_left q (Nat.le_add_right n 1)
-          omega
-        · exact hsch x (mem_of_mem_erase hx)
-      · simp
-    · intro F hF
-      dsimp only
-      obtain ⟨hF, hnF⟩ := mem_filter.mp hF
-      have hmax := (mem_family.mp hF).1
-      ext x
-      simp only [mem_insert, mem_erase]
-      grind
-    · intro G hG
-      obtain ⟨hnG, hbd, -⟩ := mem_family.mp hG
-      have hnew : n + 1 ∉ G := fun h => by have := hbd _ h; omega
-      ext x
-      simp only [mem_insert, mem_erase]
-      grind
-  rw [← withPrev, ← withoutPrev, add_comm (card _), card_filter_add_card_filter_not]
+  have hI : Ico 1 n.succ = Icc 1 n := Ico_succ_right_eq_Icc 1 n
+  rw [card_family_erase hq (Nat.succ_pos n), Icc_erase_right, hI, card_family_erase hq hn,
+    add_comm, ← card_filter_add_card_filter_not (fun R : Finset ℕ => n ∈ R)]
+  congr 2 <;> rw [filter_comm]
+  · unfold family
+    rw [filter_filter]
+  · congr 1
+    ext R
+    simp only [mem_filter, mem_powerset, subset_erase]
 
 end MetaMathlibExt.maximalSchreierCount_eq_two_mul_sub
 

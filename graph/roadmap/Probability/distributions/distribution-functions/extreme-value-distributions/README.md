@@ -4,6 +4,11 @@ A sample of ten readings and a sample of ten thousand can have the same parent d
 
 **Before starting.** You need a first course in probability: [cumulative distribution functions](../properties-of-distribution-functions/distribution-function-properties.md), [mutual independence](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md), conditional probability, and the elementary exponential limit $(1+t/n)^n\to e^t$ for fixed real $t$. No density estimation or measure theory is required.
 
+Mathematics Subject Classification (MSC2020): 60G70, 62G32.
+
+- [Extreme value theory: core results](extreme-value-theory-core-results.md)
+- [Statistical estimation of tail indices and extreme quantiles: core results](statistical-estimation-of-tail-core-results.md)
+
 ## Three lessons
 
 ### 1. Count the ways to stay below a cutoff

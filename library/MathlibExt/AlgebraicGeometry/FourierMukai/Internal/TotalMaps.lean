@@ -141,7 +141,7 @@ private lemma isIso_tmapX [∀ (J : Type), PreservesColimitsOfShape (Discrete J)
     exact h5.symm
   have h5 : PreservesColimit (Discrete.functor g) S := inferInstance
   have h6 : IsIso (sigmaComparison S g) := by
-    rw [← PreservesCoproduct.inv_hom]
+    rw [← PreservesCoproduct.iso_inv]
     exact ⟨(PreservesCoproduct.iso S g).hom, Iso.inv_hom_id _, Iso.hom_inv_id _⟩
   have h7 : IsIso (Limits.Sigma.map (fun i => (e i).hom) : ∐ g₁ ⟶ ∐ fun i => S.obj (g i)) := by
     refine ⟨(Limits.Sigma.map (fun i => (e i).inv) : (∐ fun i => S.obj (g i)) ⟶ ∐ g₁), ?_, ?_⟩

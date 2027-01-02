@@ -1,5 +1,9 @@
 # Certified numerical analysis
 
+Mathematics Subject Classification (MSC2020): 65G20.
+
+- [Verified numerical computation: core results](verified-numerical-computation-core-results.md)
+
 ## A. Rational interval certificates
 
 - [Rational interval](rat-interval.md)

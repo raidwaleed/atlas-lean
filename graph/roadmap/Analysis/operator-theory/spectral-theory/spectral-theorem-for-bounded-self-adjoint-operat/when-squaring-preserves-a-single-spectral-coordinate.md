@@ -17,22 +17,34 @@ is onto **if and only if** $\nu_+$ and $\nu_-$ are mutually singular. The unitar
 - [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
+- [Separation by a measurable set](../../../../MeasureTheory/absolute-continuity-densities/mutually-singular-measures/separation-by-a-measurable-set.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Transporting a measure along a function](../../../../MeasureTheory/measures/measures-and-countable-additivity/pushforward-measures/transporting-a-measure-along-a-function.md)
+- [The measure restricted to a subset](../../../../MeasureTheory/measures/measures-and-countable-additivity/restriction-of-a-measure-to-a-set/the-measure-restricted-to-a-subset.md)
+- [Maximal multiplication operator on $L^2$](../../integral-and-multiplication/free-laplacian/maximal-multiplication-operator.md): take $d=1$ and finite Borel measures.
+- [A norm-preserving semilinear map](../../../banach-spaces/normed-spaces/linear-isometries-of-normed-spaces/a-norm-preserving-semilinear-map.md)
+- [Real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
+- [Integration against an image measure](../../integral-and-multiplication/pushforward-coordinates-for-real-multipliers/integration-against-an-image-measure.md): extend test functions on $[0,\infty)$ by zero on the negative half-line. Apply to each restriction and to $\mu$ itself.
+- [Finite additivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): splitting a preimage at zero gives $q_*\mu=\nu_++\nu_-$.
+- [Pullback by a measure-preserving map is an isometry on $L^p$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/pullback-by-a-measure-preserving-map-is-an-isometry.md): the isometry of $J$.
+- [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md)
+- [Measurability of nondecreasing functions](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/monotone-measurable.md): for the square root on the nonnegative half-line.
+- [Equality with a real square root](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt-eq-iff-eq-sq.md)
+- [Two measurable branches for a real multiplier](two-measurable-branches-for-a-real-multiplier.md): take $E_1=[0,\infty)$, $E_2=(-\infty,0)$, $b_1(y)=\sqrt y$, $b_2(y)=-\sqrt y$ for $y\ge0$, and $a(y)=y$.
+- [When the diagonal map for a sum of measures is onto](when-the-diagonal-map-for-a-sum-of-measures-is-onto.md): $VJ$ takes the same representative in both coordinates.
+- [Point mass on a measurable set](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/dirac-measure.md)
+- [Integral against a point mass](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/dirac-point-evaluation.md)
+- [The seminorm for a unit point mass](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-norms-for-atomic-measures/the-seminorm-for-a-unit-point-mass.md)
+- [Dimension of a finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md): compare $\mathbb C$ with $\mathbb C^2$ when $\mu=\delta_0$.
 
 ## Expansion
 
-A good expansion links:
-
-- integration against an image measure, $\int F\,d(\phi_*\rho)=\int F\circ\phi\,d\rho$ for Borel $F\ge0$ (Teschl, §3.2, (3.70));
-- the identities $\int F\,d\nu_\pm=\int F(x^2)\,d\mu(x)$ over $[0,\infty)$ and $(-\infty,0)$, and $\int F\,d\nu=\int F(x^2)\,d\mu(x)$ over $\mathbb R$;
-- [mutual singularity](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/mutually-singular-measures/mutually-singular.md) of two positive measures as a Borel set $D$ with $\nu_+(Y\setminus D)=0$ and $\nu_-(D)=0$;
-- a page defining multiplication by a real Borel function on its maximal domain in $L^2$ of a measure;
-- the unitary map $V$ onto $L^2(\nu_+)\oplus L^2(\nu_-)$ and its identity $VTV^{-1}=M_y\oplus M_y$ on maximal domains;
-- the example $\mu=\delta_0$, where $L^2(\mu)$ is one-dimensional and $L^2(\nu)\oplus L^2(\nu)$ is two-dimensional.
+Use the two branches to transport the domain as well as the operator. Check that $\nu_-(\{0\})=0$ and that $VJ$ is the diagonal map. For the distinction between the two target spaces, take $\mu=\delta_0$: evaluation at zero gives one scalar, whereas two copies of $L^2(\nu)$ give two.
 
 ## Sources
 

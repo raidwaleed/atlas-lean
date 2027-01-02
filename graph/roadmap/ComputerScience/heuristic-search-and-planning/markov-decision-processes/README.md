@@ -2,6 +2,9 @@
 
 Markov decision processes and the algorithms that solve them, including finite-horizon dynamic programming: the backward Bellman recursion for the finite-horizon value and its optimal policies, with or without a terminal value.
 
+Mathematics Subject Classification (MSC2020): 90C40.
+
+- [Markov and semi-Markov models for sequential decisions: core results](markov-and-semi-markov-models-core-results.md)
 - [Average-reward optimality equation](average-reward-optimality-equation.md)
 - [Complexity of discounted policy iteration](complexity-of-discounted-policy-iteration/README.md)
 - [Strongly polynomial algorithms for Markov decision processes](strongly-polynomial-algorithms-for-mdps.md)

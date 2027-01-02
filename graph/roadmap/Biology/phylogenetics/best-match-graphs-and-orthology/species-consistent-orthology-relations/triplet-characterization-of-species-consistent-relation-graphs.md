@@ -14,6 +14,10 @@ $$P_3(R) = \{\, s(x)s(y)|s(z) \;:\; zx, zy \in E(R),\ xy \notin E(R),\ s(x) \ne 
 
 **Theorem 2.** Let $R$ be a satisfiable relation graph and $S$ a species tree. Then $R$ is $S$-consistent iff $S$ displays every triplet of $P_3(R)$.
 
+## Proof sketch
+
+Necessity in Theorem 2: if $z$ is orthologous to both $x$ and $y$ while $x,y$ are paralogous and $s(x)\ne s(y)$, then in any satisfying tree $\mathrm{lca}_G(x,y)$ is a duplication strictly below the speciation $\mathrm{lca}_G(x,z) = \mathrm{lca}_G(y,z)$, so $G$ contains the gene triplet $xy|z$; $S$-consistency of that speciation forces $S$ to display $s(x)s(y)|s(z)$. Sufficiency builds the cotree of the cograph and uses that every internal node $v$ has leaves $x,y$ below it with $\mathrm{lca}_S(s(x),s(y)) = s_G(v)$ and $\mathrm{lca}_G(x,y) = v$ (the source's Lemma 2). At a speciation in the reduced cotree, each internal child is a duplication. The witnessing pair for that child is paralogous and orthologous to every leaf of another child, so the displayed triplets exclude those other species from its species cluster; for a single-species child this follows directly from the edge condition. Thus the child clusters are disjoint. When $S$ is binary, Lemma 1 permits a binary refinement of the gene tree. Theorem 2 gives a polynomial test for $S$-consistency, which is the certificate check in the source's hardness results.
+
 ## Sources
 
 - M. Lafond, R. Dondi, N. El-Mabrouk, "The link between orthology relations and gene trees: a correction perspective", Algorithms for Molecular Biology 11 (2016) 4, Definitions 1–2, Theorem 1 (restated from earlier work), Lemmas 1–2, Theorem 2, <https://doi.org/10.1186/s13015-016-0067-7>, PMCID PMC4833969.

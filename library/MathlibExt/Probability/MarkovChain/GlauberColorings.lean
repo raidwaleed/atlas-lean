@@ -253,11 +253,6 @@ private lemma self_not_blockedA {n q : ℕ} (adj : Fin n → Fin n → Bool)
   rw [hcj] at hne
   exact hne rfl
 
-private lemma self_not_blockedB {n q : ℕ} (adj : Fin n → Fin n → Bool)
-    (d : Fin n → Fin q) (hd : IsProper adj d) (i : Fin n) :
-    d i ∉ blockedB adj d i :=
-  self_not_blockedA adj d hd i
-
 private lemma blocked_ne_selfA {n q : ℕ} (adj : Fin n → Fin n → Bool)
     (c : Fin n → Fin q) (hc : IsProper adj c) (i : Fin n) (col : Fin q)
     (hmem : col ∈ blockedA adj c i) : col ≠ c i := by

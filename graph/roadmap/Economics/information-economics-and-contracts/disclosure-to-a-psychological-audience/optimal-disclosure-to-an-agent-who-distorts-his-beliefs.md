@@ -21,6 +21,7 @@ is affine in $\nu^*(\nu)$, and $\nu^*$ is affine on each of $[0, \underline\nu]$
 ## Depends on
 
 - [An agent with psychological preferences](agent-with-psychological-preferences.md)
+- [Optimal information policies](optimal-information-policy.md)
 
 ## Proof depends on
 

@@ -8,7 +8,7 @@ $$e^{Qt}-I_n=\hat Q .$$
 
 **Theorem.** Let $\mathcal L^+$ be a linear Markov model. Then $\mathcal L^+$ is uniformization stable if and only if $\mathrm{span}_{\mathbb R}(\mathcal L^+)$ is a Jordan algebra.
 
-## Expansion
+## Proof sketch
 
 If the model is uniformization stable, then $\hat Q(t)=e^{Qt}-I_n$ lies in the closed subspace $\mathrm{span}(\mathcal L^+)$ for all $t\ge0$, so all derivatives at $t=0$, namely $Q^k$, lie there too. Since a linear model is a convex cone, $Q_1+Q_2\in\mathcal L^+$, and $Q_1Q_2+Q_2Q_1=(Q_1+Q_2)^2-Q_1^2-Q_2^2$ is in the span; bilinearity extends closure to the whole span. Conversely, closure under powers puts every partial sum of $e^{Qt}-I_n=\sum_{k\ge1}(Qt)^k/k!$ in the span, hence the limit, and $e^{Qt}$ is a Markov matrix so the limit is a rate matrix in $\mathcal L^+$.
 

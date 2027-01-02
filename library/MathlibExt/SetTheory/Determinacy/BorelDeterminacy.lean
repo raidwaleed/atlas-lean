@@ -1355,7 +1355,8 @@ private def guarded (T : Arena E) (s : List E → E) (h : List E) := T.repair h 
 private theorem guarded_legal (T : Arena E) (s : List E → E) : T.legal (guarded T s) :=
   fun h => T.repair_mem h _
 
-/-- Transfer the first player’s continuation on the announced arena. -/
+/-- Transfer the first player’s continuation: play on the announced arena until a target is hit,
+then continue on the whole tail arena. -/
 private def iTail [Nonempty E] [TopologicalSpace E] [DiscreteTopology E] (T : Arena E)
     (D : E → Set (List E)) (u : Mark E) (s : List (Mark E) → Mark E) : List E → E :=
   let Q := rootQ T u

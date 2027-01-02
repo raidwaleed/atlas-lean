@@ -59,27 +59,6 @@ private def belowIncl {n m m' : ℕ} (h : m ≤ m') :
   map_id _ := rfl
   map_comp _ _ := rfl
 
-private def belowToLatchingFullyFaithful (n m : ℕ) :
-    (belowToLatching n m).FullyFaithful where
-  preimage f := ObjectProperty.homMk f
-
-private instance belowToLatching_full (n m : ℕ) : (belowToLatching n m).Full :=
-  (belowToLatchingFullyFaithful n m).full
-
-private instance belowToLatching_faithful (n m : ℕ) : (belowToLatching n m).Faithful :=
-  (belowToLatchingFullyFaithful n m).faithful
-
-private def belowInclFullyFaithful {n m m' : ℕ} (h : m ≤ m') :
-    (belowIncl (n := n) h).FullyFaithful where
-  preimage f := ObjectProperty.homMk f.hom
-
-private instance belowIncl_full {n m m' : ℕ} (h : m ≤ m') : (belowIncl (n := n) h).Full :=
-  (belowInclFullyFaithful h).full
-
-private instance belowIncl_faithful {n m m' : ℕ} (h : m ≤ m') :
-    (belowIncl (n := n) h).Faithful :=
-  (belowInclFullyFaithful h).faithful
-
 @[simp]
 private theorem belowToLatching_obj (n m : ℕ) (a : latchingIndexBelow n m) :
     (belowToLatching n m).obj a = a.obj :=
@@ -88,26 +67,6 @@ private theorem belowToLatching_obj (n m : ℕ) (a : latchingIndexBelow n m) :
 @[simp]
 private theorem belowToLatching_map (n m : ℕ) {a b : latchingIndexBelow n m} (f : a ⟶ b) :
     (belowToLatching n m).map f = f.hom :=
-  rfl
-
-@[simp]
-private theorem belowIncl_obj_obj {n m m' : ℕ} (h : m ≤ m') (a : latchingIndexBelow n m) :
-    ((belowIncl h).obj a).obj = a.obj :=
-  rfl
-
-@[simp]
-private theorem belowIncl_map_hom {n m m' : ℕ} (h : m ≤ m')
-    {a b : latchingIndexBelow n m} (f : a ⟶ b) :
-    ((belowIncl h).map f).hom = f.hom :=
-  rfl
-
-private theorem belowIncl_refl (n m : ℕ) :
-    belowIncl (n := n) (Nat.le_refl m) = 𝟭 (latchingIndexBelow n m) :=
-  rfl
-
-private theorem belowIncl_trans {n m m' m'' : ℕ} (h : m ≤ m') (h' : m' ≤ m'') :
-    belowIncl (n := n) h ⋙ belowIncl (n := n) h' =
-      belowIncl (n := n) (h.trans h') :=
   rfl
 
 private instance latchingIndexBelow_zero_isEmpty (n : ℕ) : IsEmpty (latchingIndexBelow n 0) where
@@ -128,19 +87,6 @@ private noncomputable instance latchingIndexDegree_finite (n m : ℕ) :
     Finite (latchingIndexDegree n m) :=
   Finite.of_injective (fun a => a.obj)
     (fun _ _ h => ObjectProperty.FullSubcategory.ext h)
-
-private instance latchingIndexDegree_hom_subsingleton (n m : ℕ)
-    (a b : latchingIndexDegree n m) : Subsingleton (a ⟶ b) where
-  allEq f g := by
-    apply ObjectProperty.hom_ext
-    apply ObjectProperty.hom_ext
-    apply CostructuredArrow.hom_ext
-    let _ : Epi b.obj.obj.hom.unop := b.obj.property.1
-    let _ : Mono b.obj.obj.hom := by
-      simpa using (inferInstance : Mono b.obj.obj.hom.unop.op)
-    apply (cancel_mono b.obj.obj.hom).1
-    exact (CostructuredArrow.w f.hom.hom).trans
-      (CostructuredArrow.w g.hom.hom).symm
 
 /-- A morphism in one exact-degree stratum forces equality of its endpoints. -/
 private theorem eq_of_hom_in_degree {n m : ℕ} {a b : latchingIndexDegree n m} (f : a ⟶ b) :
@@ -173,22 +119,6 @@ private theorem eq_of_hom_in_degree {n m : ℕ} {a b : latchingIndexDegree n m} 
   apply ObjectProperty.FullSubcategory.ext
   apply CostructuredArrow.obj_ext _ _ hleft
   simpa [hfleft] using CostructuredArrow.w f.hom.hom
-
-/-- The degree-`m` stratum is equivalent to a discrete category on its objects. -/
-private noncomputable def latchingIndexDegreeEquivDiscrete (n m : ℕ) :
-    latchingIndexDegree n m ≌ Discrete (latchingIndexDegree n m) := by
-  let F : latchingIndexDegree n m ⥤ Discrete (latchingIndexDegree n m) :=
-    { obj := Discrete.mk
-      map := fun f => eqToHom (congrArg Discrete.mk (eq_of_hom_in_degree f))
-      map_id := by intro; subsingleton
-      map_comp := by intros; subsingleton }
-  let G : Discrete (latchingIndexDegree n m) ⥤ latchingIndexDegree n m :=
-    Discrete.functor fun a => a
-  exact
-    { functor := F
-      inverse := G
-      unitIso := NatIso.ofComponents (fun _ => Iso.refl _)
-      counitIso := NatIso.ofComponents (fun _ => Iso.refl _) }
 
 private instance latchingIndex_hom_subsingleton (n : ℕ)
     (a b : CategoryTheory.SimplicialObject.latchingIndex n) : Subsingleton (a ⟶ b) where
@@ -270,21 +200,9 @@ private def predecessorToLatchingIndex {n m : ℕ}
   map_comp _ _ := Subsingleton.elim _ _
 
 @[simp]
-private theorem predecessorToLatchingIndex_obj_left {n m : ℕ}
-    {a : latchingIndexDegree n m} (x : latchingPredecessor n m a) :
-    ((predecessorToLatchingIndex a).obj x).obj.left = x.left.obj.obj.left :=
-  rfl
-
-@[simp]
 private theorem predecessorToLatchingIndex_obj_hom {n m : ℕ}
     {a : latchingIndexDegree n m} (x : latchingPredecessor n m a) :
     ((predecessorToLatchingIndex a).obj x).obj.hom = predecessorCanonicalHom x :=
-  rfl
-
-@[simp]
-private theorem predecessorToLatchingIndex_map_left {n m : ℕ}
-    {a : latchingIndexDegree n m} {x y : latchingPredecessor n m a} (g : x ⟶ y) :
-    ((predecessorToLatchingIndex a).map g).hom.left = g.left.hom.hom.left :=
   rfl
 
 private def liftedHom {n m : ℕ} (a : latchingIndexDegree n m)
@@ -337,32 +255,10 @@ private def latchingIndexToPredecessor {n m : ℕ} (a : latchingIndexDegree n m)
   map_comp _ _ := Subsingleton.elim _ _
 
 @[simp]
-private theorem latchingIndexToPredecessor_obj_left_obj_left {n m : ℕ}
-    (a : latchingIndexDegree n m)
-    (b : CategoryTheory.SimplicialObject.latchingIndex m) :
-    ((latchingIndexToPredecessor a).obj b).left.obj.obj.left = b.obj.left :=
-  rfl
-
-@[simp]
 private theorem latchingIndexToPredecessor_obj_left_obj_hom {n m : ℕ}
     (a : latchingIndexDegree n m)
     (b : CategoryTheory.SimplicialObject.latchingIndex m) :
     ((latchingIndexToPredecessor a).obj b).left.obj.obj.hom = liftedHom a b :=
-  rfl
-
-@[simp]
-private theorem latchingIndexToPredecessor_obj_hom_left {n m : ℕ}
-    (a : latchingIndexDegree n m)
-    (b : CategoryTheory.SimplicialObject.latchingIndex m) :
-    ((latchingIndexToPredecessor a).obj b).hom.hom.left =
-      b.obj.hom ≫ eqToHom (newTargetEq a).symm :=
-  rfl
-
-@[simp]
-private theorem latchingIndexToPredecessor_map_left_left {n m : ℕ}
-    (a : latchingIndexDegree n m)
-    {b c : CategoryTheory.SimplicialObject.latchingIndex m} (g : b ⟶ c) :
-    ((latchingIndexToPredecessor a).map g).left.hom.hom.left = g.hom.left :=
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -373,22 +269,11 @@ private theorem predecessorCanonicalHom_lifted {n m : ℕ} (a : latchingIndexDeg
     latchingIndexToPredecessorObj, liftedToNew]
   rw [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem liftedHom_predecessor {n m : ℕ} (a : latchingIndexDegree n m)
     (x : latchingPredecessor n m a) :
     liftedHom a ((predecessorToLatchingIndex a).obj x) = x.left.obj.obj.hom := by
-  have hc : eqToHom (newTargetEq a) ≫ eqToHom (newTargetEq a).symm = 𝟙 _ := by
-    simp
-  calc
-    liftedHom a ((predecessorToLatchingIndex a).obj x) =
-        x.hom.hom.left ≫
-          (eqToHom (newTargetEq a) ≫ eqToHom (newTargetEq a).symm) ≫
-            a.obj.obj.hom := by
-              simp only [liftedHom, predecessorToLatchingIndex,
-                predecessorToLatchingIndexObj, predecessorCanonicalHom,
-                CostructuredArrow.mk_hom_eq_self, Category.assoc]
-    _ = x.hom.hom.left ≫ a.obj.obj.hom := by rw [hc]; simp
-    _ = x.left.obj.obj.hom := CostructuredArrow.w x.hom.hom
+  simp [liftedHom, predecessorToLatchingIndex, predecessorToLatchingIndexObj,
+    predecessorCanonicalHom]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem predecessor_counit_obj_eq {n m : ℕ} (a : latchingIndexDegree n m)
@@ -431,10 +316,6 @@ private noncomputable def predecessorEquivalence {n m : ℕ} (a : latchingIndexD
   counitIso := NatIso.ofComponents
     (fun b => CategoryTheory.eqToIso (predecessor_counit_obj_eq a b))
 
-private theorem belowIncl_comp_belowToLatching {n m m' : ℕ} (h : m ≤ m') :
-    belowIncl (n := n) h ⋙ belowToLatching n m' = belowToLatching n m :=
-  rfl
-
 private theorem predecessorCanonicalHom_comp_targetEq {n m : ℕ}
     {a : latchingIndexDegree n m} (x : latchingPredecessor n m a) :
     predecessorCanonicalHom x ≫ eqToHom (newTargetEq a).symm = x.hom.hom.left := by
@@ -446,20 +327,6 @@ section DiagramEquations
 universe v u
 
 variable {C : Type u} [Category.{v} C] (X : CategoryTheory.SimplicialObject C)
-
-private theorem predecessor_diagram_obj {n m : ℕ} {a : latchingIndexDegree n m}
-    (x : latchingPredecessor n m a) :
-    (CategoryTheory.SimplicialObject.latchingDiagram X n).obj x.left.obj =
-      (CategoryTheory.SimplicialObject.latchingDiagram X m).obj
-        ((predecessorToLatchingIndex a).obj x) :=
-  rfl
-
-private theorem predecessor_diagram_map {n m : ℕ} {a : latchingIndexDegree n m}
-    {x y : latchingPredecessor n m a} (g : x ⟶ y) :
-    (CategoryTheory.SimplicialObject.latchingDiagram X n).map g.left.hom =
-      (CategoryTheory.SimplicialObject.latchingDiagram X m).map
-        ((predecessorToLatchingIndex a).map g) :=
-  rfl
 
 private theorem predecessor_structure_map {n m : ℕ} {a : latchingIndexDegree n m}
     (x : latchingPredecessor n m a) :
@@ -589,10 +456,6 @@ private theorem predecessorBoundaryToOld_ι
         colimit.ι (filteredLatchingDiagram X n m) ((predecessorLiftFunctor a).obj b) = _
   simp
 
-private noncomputable instance latchingIndexDegree_fintype (n m : ℕ) :
-    Fintype (latchingIndexDegree n m) :=
-  Fintype.ofFinite _
-
 private noncomputable abbrev stratumBoundaries
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) : C :=
   ∐ fun _ : latchingIndexDegree n m => CategoryTheory.SimplicialObject.latchingObject X m
@@ -639,35 +502,11 @@ private theorem stratumBoundaryToOld_naturality
   rw [Sigma.ι_comp_desc_assoc, Sigma.ι_map_assoc, Sigma.ι_comp_desc]
   apply colimit.hom_ext
   intro b
-  calc
-    CategoryTheory.SimplicialObject.latchingι X m b ≫
-          (predecessorBoundaryToOld X a ≫ filteredLatchingMap f n m) =
-        colimit.ι (filteredLatchingDiagram X n m) ((predecessorLiftFunctor a).obj b) ≫
-          filteredLatchingMap f n m := by
-            rw [← Category.assoc, predecessorBoundaryToOld_ι]
-    _ = f.app ((predecessorLiftFunctor a).obj b).obj.obj.left ≫
-        colimit.ι (filteredLatchingDiagram Y n m) ((predecessorLiftFunctor a).obj b) := by
-          rw [filteredLatchingMap_ι]
-    _ = f.app b.obj.left ≫
-        colimit.ι (filteredLatchingDiagram Y n m) ((predecessorLiftFunctor a).obj b) := by
-          rfl
-    _ = f.app b.obj.left ≫
-        (CategoryTheory.SimplicialObject.latchingι Y m b ≫
-          predecessorBoundaryToOld Y a) := by rw [predecessorBoundaryToOld_ι]
-    _ = (f.app b.obj.left ≫ CategoryTheory.SimplicialObject.latchingι Y m b) ≫
-        predecessorBoundaryToOld Y a := by simp only [Category.assoc]
-    _ = (CategoryTheory.SimplicialObject.latchingι X m b ≫
-          (CategoryTheory.SimplicialObject.latchingObjectFunctor m).map f) ≫
-        predecessorBoundaryToOld Y a := by
-          rw [CategoryTheory.SimplicialObject.latchingObjectFunctor_map_ι]
-    _ = (colimit.ι (CategoryTheory.SimplicialObject.latchingDiagram X m) b ≫
-          (CategoryTheory.SimplicialObject.latchingObjectFunctor m).map f) ≫
-        predecessorBoundaryToOld Y a := by rfl
-    _ = colimit.ι (CategoryTheory.SimplicialObject.latchingDiagram X m) b ≫
-        ((CategoryTheory.SimplicialObject.latchingObjectFunctor m).map f ≫
-          predecessorBoundaryToOld Y a) := by simp only [Category.assoc]
+  change latchingι X m b ≫ _ = latchingι X m b ≫ _
+  rw [predecessorBoundaryToOld_ι_assoc, filteredLatchingMap_ι,
+    reassoc_of% (latchingObjectFunctor_map_ι m f b), predecessorBoundaryToOld_ι]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem stratumBoundaryToObjects_naturality
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     stratumBoundaryToObjects X n m ≫ stratumObjectsMap f n m =
@@ -676,30 +515,8 @@ private theorem stratumBoundaryToObjects_naturality
   intro a
   unfold stratumBoundaryToObjects stratumObjectsMap stratumBoundaryMap
   rw [Sigma.ι_map_assoc, Sigma.ι_map_assoc, Sigma.ι_map, Sigma.ι_map]
-  have hbase :
-      (CategoryTheory.SimplicialObject.latchingMap X m ≫
-            X.map (eqToHom (newTargetEq a).symm)) ≫ f.app a.obj.obj.left =
-        (CategoryTheory.SimplicialObject.latchingObjectFunctor m).map f ≫
-          (CategoryTheory.SimplicialObject.latchingMap Y m ≫
-            Y.map (eqToHom (newTargetEq a).symm)) := by
-    calc
-      (CategoryTheory.SimplicialObject.latchingMap X m ≫
-            X.map (eqToHom (newTargetEq a).symm)) ≫ f.app a.obj.obj.left =
-        CategoryTheory.SimplicialObject.latchingMap X m ≫
-          (X.map (eqToHom (newTargetEq a).symm) ≫ f.app a.obj.obj.left) := by
-            simp only [Category.assoc]
-      _ = CategoryTheory.SimplicialObject.latchingMap X m ≫
-          (f.app (op ⦋m⦌) ≫ Y.map (eqToHom (newTargetEq a).symm)) := by
-            rw [f.naturality]
-      _ = (CategoryTheory.SimplicialObject.latchingObjectFunctor m).map f ≫
-          (CategoryTheory.SimplicialObject.latchingMap Y m ≫
-            Y.map (eqToHom (newTargetEq a).symm)) := by
-              have hn := CategoryTheory.SimplicialObject.latchingMap_naturality m f
-              simpa only [Category.assoc] using congrArg
-                (fun t => t ≫ Y.map (eqToHom (newTargetEq a).symm)) hn.symm
-  simpa only [Category.assoc] using congrArg
-    (fun t => t ≫ Sigma.ι (fun a : latchingIndexDegree n m => Y.obj a.obj.obj.left) a)
-    hbase
+  simp only [Category.assoc]
+  rw [f.naturality_assoc, reassoc_of% (latchingMap_naturality m f)]
 
 private noncomputable def latchingAttachmentMap
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
@@ -709,8 +526,8 @@ private noncomputable def latchingAttachmentMap
     (stratumBoundaryToOld Y n m) (stratumBoundaryToObjects Y n m)
     (filteredLatchingMap f n m) (stratumObjectsMap f n m)
     (stratumBoundaryMap f n m)
-    (stratumBoundaryToOld_naturality f n m)
-    (stratumBoundaryToObjects_naturality f n m)
+    (stratumBoundaryToOld_naturality f n m).symm
+    (stratumBoundaryToObjects_naturality f n m).symm
 
 private noncomputable instance latchingPredecessor_finite
     {n m : ℕ} (a : latchingIndexDegree n m) : Finite (latchingPredecessor n m a) :=
@@ -822,10 +639,6 @@ private theorem latching_hom_degree_le {n : ℕ}
     CategoryTheory.epi_of_epi b.obj.hom.unop g.hom.left.unop
   exact SimplexCategory.len_le_of_epi g.hom.left.unop
 
-private theorem below_succ_old_or_new {n m : ℕ} (a : latchingIndexBelow n (m + 1)) :
-    a.obj.obj.left.unop.len < m ∨ a.obj.obj.left.unop.len = m := by
-  exact Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp a.property)
-
 private def oldPart {n m : ℕ} (a : latchingIndexBelow n (m + 1))
     (h : a.obj.obj.left.unop.len < m) : latchingIndexBelow n m :=
   ⟨a.obj, h⟩
@@ -884,17 +697,10 @@ private theorem attachmentLeg_naturality
   by_cases ha : a.obj.obj.left.unop.len < m
   · by_cases hb : b.obj.obj.left.unop.len < m
     · let gOld : oldPart a ha ⟶ oldPart b hb := ObjectProperty.homMk g.hom
-      have hw := colimit.w (filteredLatchingDiagram X n m) gOld
-      have hw' := congrArg
-        (fun t => t ≫ pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m)) hw
       rw [attachmentLeg_old X a ha, attachmentLeg_old X b hb]
-      change (filteredLatchingDiagram X n m).map gOld ≫
-          colimit.ι (filteredLatchingDiagram X n m) (oldPart b hb) ≫
-            pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) = _
-      simpa only [Category.assoc] using hw'
+      exact colimit.w_assoc (filteredLatchingDiagram X n m) gOld _
     · let bNew := newPart b hb
-      let xleft := oldPart a ha
-      let xhom : (belowToLatching n m).obj xleft ⟶ bNew.obj :=
+      let xhom : (belowToLatching n m).obj (oldPart a ha) ⟶ bNew.obj :=
         ObjectProperty.homMk g.hom.hom
       let x : latchingPredecessor n m bNew := CostructuredArrow.mk xhom
       let preι := colimit.ι (predecessorRestrictedDiagram X bNew) x ≫
@@ -909,44 +715,20 @@ private theorem attachmentLeg_naturality
             Sigma.ι (fun c : latchingIndexDegree n m => X.obj c.obj.obj.left) bNew := by
         dsimp [preι, rawBoundaryToObjects]
         rw [Category.assoc, Sigma.ι_map]
-        have hι := predecessorRawToObject_ι X bNew x
-        change colimit.ι (predecessorRestrictedDiagram X bNew) x ≫
-          predecessorRawToObject X bNew = X.map g.hom.hom.left at hι
-        simpa only [Category.assoc] using congrArg
-          (fun t => t ≫
-            Sigma.ι (fun c : latchingIndexDegree n m => X.obj c.obj.obj.left) bNew) hι
-      have hcondition :
-          rawBoundaryToOld X n m ≫
-              pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) =
-            rawBoundaryToObjects X n m ≫
-              pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) :=
-        pushout.condition
-      have hcond := congrArg (fun t => preι ≫ t)
-        hcondition
-      have hcond' : (preι ≫ rawBoundaryToOld X n m) ≫
-          pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) =
-        (preι ≫ rawBoundaryToObjects X n m) ≫
-          pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) := by
-        simpa only [Category.assoc] using hcond
-      rw [hleft, hright] at hcond'
+        exact predecessorRawToObject_ι_assoc X bNew x _
+      have hcond := preι ≫= pushout.condition (f := rawBoundaryToOld X n m)
+        (g := rawBoundaryToObjects X n m)
+      rw [reassoc_of% hleft, reassoc_of% hright] at hcond
       rw [attachmentLeg_old X a ha, attachmentLeg_new X b hb]
-      change X.map g.hom.hom.left ≫
-          (Sigma.ι (fun c : latchingIndexDegree n m => X.obj c.obj.obj.left) bNew ≫
-            pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m)) = _
-      simpa only [Category.assoc] using hcond'.symm
+      exact hcond.symm
   · by_cases hb : b.obj.obj.left.unop.len < m
     · have hle := latching_hom_degree_le g.hom
       have haeq := (newPart a ha).property
       omega
-    · let aNew := newPart a ha
-      let bNew := newPart b hb
-      let gNew : aNew ⟶ bNew := ObjectProperty.homMk g.hom
-      have hab : aNew = bNew := eq_of_hom_in_degree gNew
-      have habObj : a.obj = b.obj := congrArg (fun z => z.obj) hab
-      have habBelow : a = b := ObjectProperty.FullSubcategory.ext habObj
-      subst b
-      have hg : g = 𝟙 a := Subsingleton.elim _ _
-      subst g
+    · let gNew : newPart a ha ⟶ newPart b hb := ObjectProperty.homMk g.hom
+      obtain rfl : a = b := ObjectProperty.FullSubcategory.ext
+        (congrArg (fun z => z.obj) (eq_of_hom_in_degree gNew))
+      obtain rfl : g = 𝟙 a := Subsingleton.elim _ _
       simp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -1005,25 +787,8 @@ private theorem attachmentDesc_compat
   rw [Sigma.ι_comp_desc_assoc, Sigma.ι_map_assoc, Sigma.ι_comp_desc]
   apply colimit.hom_ext
   intro x
-  calc
-    colimit.ι (predecessorRestrictedDiagram X a) x ≫
-          (predecessorRawToOld X a ≫ attachmentOldDesc X s) =
-        colimit.ι (filteredLatchingDiagram X n m) x.left ≫
-          attachmentOldDesc X s := by
-            rw [← Category.assoc, predecessorRawToOld_ι]
-    _ = s.ι.app ((oldEmbedding n m).obj x.left) := by
-          apply colimit.ι_desc
-    _ = (filteredLatchingDiagram X n (m + 1)).map (predecessorStepHom x) ≫
-        s.ι.app ((newEmbedding n m).obj a) := by
-          rw [s.w (predecessorStepHom x)]
-    _ = X.map x.hom.hom.left ≫ s.ι.app ((newEmbedding n m).obj a) := by rfl
-    _ = (colimit.ι (predecessorRestrictedDiagram X a) x ≫
-          predecessorRawToObject X a) ≫
-        s.ι.app ((newEmbedding n m).obj a) := by
-          rw [predecessorRawToObject_ι]
-    _ = colimit.ι (predecessorRestrictedDiagram X a) x ≫
-        (predecessorRawToObject X a ≫ s.ι.app ((newEmbedding n m).obj a)) := by
-          simp only [Category.assoc]
+  rw [predecessorRawToOld_ι_assoc, predecessorRawToObject_ι_assoc]
+  exact (colimit.ι_desc _ _).trans (s.w (predecessorStepHom x)).symm
 
 private noncomputable def attachmentDesc
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ}
@@ -1060,27 +825,16 @@ private noncomputable def attachmentIsColimit
     apply pushout.hom_ext
     · apply colimit.hom_ext
       intro a
-      let z := (oldEmbedding n m).obj a
-      have h := (hk z).trans (attachmentDesc_fac X s z).symm
-      change attachmentLeg X z ≫ k = attachmentLeg X z ≫ attachmentDesc X s at h
-      have hz : z.obj.obj.left.unop.len < m := a.property
-      rw [attachmentLeg_old X z hz] at h
-      have hza : oldPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-      cases hza
-      simpa [z, oldPart, oldEmbedding, attachmentCocone, Category.assoc] using h
+      have h := (hk ((oldEmbedding n m).obj a)).trans (attachmentDesc_fac X s _).symm
+      change attachmentLeg X _ ≫ k = _ at h
+      rw [attachmentLeg_old X _ a.property, Category.assoc, Category.assoc] at h
+      exact h
     · apply Sigma.hom_ext
       intro a
-      let z := (newEmbedding n m).obj a
-      have h := (hk z).trans (attachmentDesc_fac X s z).symm
-      change attachmentLeg X z ≫ k = attachmentLeg X z ≫ attachmentDesc X s at h
-      have hz : ¬ z.obj.obj.left.unop.len < m := by
-        change ¬ a.obj.obj.left.unop.len < m
-        rw [a.property]
-        exact Nat.lt_irrefl m
-      rw [attachmentLeg_new X z hz] at h
-      have hza : newPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-      cases hza
-      simpa [z, newPart, newEmbedding, attachmentCocone, Category.assoc] using h
+      have h := (hk ((newEmbedding n m).obj a)).trans (attachmentDesc_fac X s _).symm
+      change attachmentLeg X _ ≫ k = _ at h
+      rw [attachmentLeg_new X _ a.property.not_lt, Category.assoc, Category.assoc] at h
+      exact h
 
 private noncomputable def attachmentColimitCocone
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
@@ -1094,7 +848,6 @@ private noncomputable def latchingAttachmentIso
   (colimit.isoColimitCocone
     (attachmentColimitCocone X n m)).symm
 
-@[reassoc]
 private theorem attachmentLeg_iso_hom
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ}
     (a : latchingIndexBelow n (m + 1)) :
@@ -1105,7 +858,6 @@ private theorem attachmentLeg_iso_hom
         (attachmentColimitCocone X n m)).inv = _
   exact colimit.isoColimitCocone_ι_inv (attachmentColimitCocone X n m) a
 
-@[reassoc]
 private theorem latchingAttachmentIso_hom_inl
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) ≫
@@ -1113,30 +865,11 @@ private theorem latchingAttachmentIso_hom_inl
       filteredLatchingIncl X (Nat.le_succ m) := by
   apply colimit.hom_ext
   intro a
-  let z := (oldEmbedding n m).obj a
-  have hz : z.obj.obj.left.unop.len < m := a.property
-  have hza : oldPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-  have hleg := attachmentLeg_iso_hom X z
-  rw [attachmentLeg_old X z hz] at hleg
-  have hincl := filteredLatchingIncl_ι X (Nat.le_succ m) a
-  have hchain : colimit.ι (filteredLatchingDiagram X n m) (oldPart z hz) ≫
-      (pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) ≫
-        (latchingAttachmentIso X n m).hom) =
-      colimit.ι (filteredLatchingDiagram X n m) a ≫
-        filteredLatchingIncl X (Nat.le_succ m) := by
-    exact (Category.assoc
-      (colimit.ι (filteredLatchingDiagram X n m) (oldPart z hz))
-      (pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m))
-      (latchingAttachmentIso X n m).hom).symm.trans (hleg.trans hincl.symm)
-  have hi : HEq (colimit.ι (filteredLatchingDiagram X n m) a)
-      (colimit.ι (filteredLatchingDiagram X n m) (oldPart z hz)) := by
-    cases hza
-    rfl
-  apply eq_of_heq
-  exact (heq_comp (by rfl) (by rfl) (by rfl) hi (by rfl)).trans
-    (heq_of_eq hchain)
+  have hleg := attachmentLeg_iso_hom X ((oldEmbedding n m).obj a)
+  rw [attachmentLeg_old X _ a.property] at hleg
+  exact (Category.assoc _ _ _).symm.trans
+    (hleg.trans (filteredLatchingIncl_ι X (Nat.le_succ m) a).symm)
 
-@[reassoc]
 private theorem latchingAttachmentIso_hom_inr_ι
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ)
     (a : latchingIndexDegree n m) :
@@ -1144,31 +877,9 @@ private theorem latchingAttachmentIso_hom_inr_ι
         pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) ≫
           (latchingAttachmentIso X n m).hom =
       colimit.ι (filteredLatchingDiagram X n (m + 1)) ((newEmbedding n m).obj a) := by
-  let z := (newEmbedding n m).obj a
-  have hz : ¬ z.obj.obj.left.unop.len < m := by
-    change ¬ a.obj.obj.left.unop.len < m
-    rw [a.property]
-    exact Nat.lt_irrefl m
-  have hza : newPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-  have hleg := attachmentLeg_iso_hom X z
-  rw [attachmentLeg_new X z hz] at hleg
-  have hchain :
-      Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) (newPart z hz) ≫
-          (pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) ≫
-            (latchingAttachmentIso X n m).hom) =
-        colimit.ι (filteredLatchingDiagram X n (m + 1)) ((newEmbedding n m).obj a) := by
-    dsimp [z]
-    exact (Category.assoc
-      (Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) (newPart z hz))
-      (pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m))
-      (latchingAttachmentIso X n m).hom).symm.trans hleg
-  have hi : HEq
-      (Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a)
-      (Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) (newPart z hz)) := by
-    cases hza
-    rfl
-  apply eq_of_heq
-  exact (heq_comp (by rfl) (by rfl) (by rfl) hi (by rfl)).trans (heq_of_eq hchain)
+  have hleg := attachmentLeg_iso_hom X ((newEmbedding n m).obj a)
+  rw [attachmentLeg_new X _ a.property.not_lt] at hleg
+  exact (Category.assoc _ _ _).symm.trans hleg
 
 set_option backward.isDefEq.respectTransparency false in
 private noncomputable def predecessorEquivalenceDiagramIso
@@ -1265,102 +976,31 @@ private theorem predecessorBoundaryIso_hom_comp_toObject
       predecessorRawToObject X a := by
   apply colimit.hom_ext
   intro x
-  calc
-    colimit.ι (predecessorRestrictedDiagram X a) x ≫
-          ((predecessorBoundaryIso X a).hom ≫
-            (CategoryTheory.SimplicialObject.latchingMap X m ≫
-              X.map (eqToHom (newTargetEq a).symm))) =
-        (colimit.ι (predecessorRestrictedDiagram X a) x ≫
-          (predecessorBoundaryIso X a).hom) ≫
-            CategoryTheory.SimplicialObject.latchingMap X m ≫
-              X.map (eqToHom (newTargetEq a).symm) := by
-                simp only [Category.assoc]
-    _ = CategoryTheory.SimplicialObject.latchingι X m
-          ((predecessorEquivalence a).functor.obj x) ≫
-            CategoryTheory.SimplicialObject.latchingMap X m ≫
-              X.map (eqToHom (newTargetEq a).symm) := by
-                rw [predecessorBoundaryIso_ι_hom]
-    _ = X.map (predecessorCanonicalHom x) ≫
-          X.map (eqToHom (newTargetEq a).symm) := by
-            have hι := CategoryTheory.SimplicialObject.latchingMap_ι X m
-              ((predecessorEquivalence a).functor.obj x)
-            change CategoryTheory.SimplicialObject.latchingι X m
-                ((predecessorEquivalence a).functor.obj x) ≫
-                  CategoryTheory.SimplicialObject.latchingMap X m =
-              X.map (predecessorCanonicalHom x) at hι
-            simpa only [Category.assoc] using congrArg
-              (fun t => t ≫ X.map (eqToHom (newTargetEq a).symm)) hι
-    _ = X.map x.hom.hom.left := predecessor_structure_map X x
-    _ = colimit.ι (predecessorRestrictedDiagram X a) x ≫
-          predecessorRawToObject X a :=
-      (predecessorRawToObject_ι X a x).symm
+  have hι : latchingι X m ((predecessorEquivalence a).functor.obj x) ≫ latchingMap X m =
+      X.map (predecessorCanonicalHom x) := latchingMap_ι X m _
+  rw [predecessorBoundaryIso_ι_hom_assoc, reassoc_of% hι, predecessorRawToObject_ι]
+  exact predecessor_structure_map X x
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem rawBoundaryToOld_eq
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     rawBoundaryToOld X n m =
       (rawStratumBoundariesIso X n m).hom ≫ stratumBoundaryToOld X n m := by
   apply Sigma.hom_ext
   intro a
-  unfold rawBoundaryToOld stratumBoundaryToOld
-  rw [Sigma.ι_comp_desc]
-  symm
-  calc
-    Sigma.ι (fun a : latchingIndexDegree n m => predecessorBoundary X a) a ≫
-          ((rawStratumBoundariesIso X n m).hom ≫
-            Sigma.desc (fun a => predecessorBoundaryToOld X a)) =
-        (Sigma.ι (fun a : latchingIndexDegree n m => predecessorBoundary X a) a ≫
-          (rawStratumBoundariesIso X n m).hom) ≫
-            Sigma.desc (fun a => predecessorBoundaryToOld X a) := by
-              simp only [Category.assoc]
-    _ = ((predecessorBoundaryIso X a).hom ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.latchingObject X m) a) ≫
-        Sigma.desc (fun a => predecessorBoundaryToOld X a) := by
-          rw [rawStratumBoundariesIso_ι_hom]
-    _ = (predecessorBoundaryIso X a).hom ≫ predecessorBoundaryToOld X a := by
-          rw [Category.assoc, Sigma.ι_comp_desc]
-    _ = predecessorRawToOld X a :=
-      predecessorBoundaryIso_hom_comp_toOld X a
+  rw [rawBoundaryToOld, stratumBoundaryToOld, Sigma.ι_comp_desc,
+    rawStratumBoundariesIso_ι_hom_assoc, Sigma.ι_comp_desc,
+    predecessorBoundaryIso_hom_comp_toOld]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem rawBoundaryToObjects_eq
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     rawBoundaryToObjects X n m =
       (rawStratumBoundariesIso X n m).hom ≫ stratumBoundaryToObjects X n m := by
   apply Sigma.hom_ext
   intro a
-  unfold rawBoundaryToObjects stratumBoundaryToObjects
-  rw [Sigma.ι_map]
-  symm
-  calc
-    Sigma.ι (fun a : latchingIndexDegree n m => predecessorBoundary X a) a ≫
-          ((rawStratumBoundariesIso X n m).hom ≫
-            CategoryTheory.Limits.Sigma.map (fun a =>
-              CategoryTheory.SimplicialObject.latchingMap X m ≫
-                X.map (eqToHom (newTargetEq a).symm))) =
-        (Sigma.ι (fun a : latchingIndexDegree n m => predecessorBoundary X a) a ≫
-          (rawStratumBoundariesIso X n m).hom) ≫
-            CategoryTheory.Limits.Sigma.map (fun a =>
-              CategoryTheory.SimplicialObject.latchingMap X m ≫
-                X.map (eqToHom (newTargetEq a).symm)) := by
-                  simp only [Category.assoc]
-    _ = ((predecessorBoundaryIso X a).hom ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.latchingObject X m) a) ≫
-        CategoryTheory.Limits.Sigma.map (fun a =>
-          CategoryTheory.SimplicialObject.latchingMap X m ≫
-            X.map (eqToHom (newTargetEq a).symm)) := by
-              rw [rawStratumBoundariesIso_ι_hom]
-    _ = ((predecessorBoundaryIso X a).hom ≫
-          (CategoryTheory.SimplicialObject.latchingMap X m ≫
-            X.map (eqToHom (newTargetEq a).symm))) ≫
-        Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a := by
-          rw [Category.assoc, Sigma.ι_map]
-          simp only [← Category.assoc]
-    _ = predecessorRawToObject X a ≫
-        Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a := by
-          rw [predecessorBoundaryIso_hom_comp_toObject]
+  rw [rawBoundaryToObjects, stratumBoundaryToObjects, Sigma.ι_map,
+    rawStratumBoundariesIso_ι_hom_assoc, Sigma.ι_map,
+    ← predecessorBoundaryIso_hom_comp_toObject]
+  simp only [Category.assoc]
 
 private noncomputable def rawToStandardAttachmentMap
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
@@ -1369,8 +1009,8 @@ private noncomputable def rawToStandardAttachmentMap
     (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m)
     (stratumBoundaryToOld X n m) (stratumBoundaryToObjects X n m)
     (𝟙 _) (𝟙 _) (rawStratumBoundariesIso X n m).hom
-    (by simpa using rawBoundaryToOld_eq X n m)
-    (by simpa using rawBoundaryToObjects_eq X n m)
+    (by symm; simpa using rawBoundaryToOld_eq X n m)
+    (by symm; simpa using rawBoundaryToObjects_eq X n m)
 
 private noncomputable instance rawToStandardAttachmentMap_isIso
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
@@ -1386,7 +1026,6 @@ private noncomputable def rawToStandardAttachmentIso
   asIso (rawToStandardAttachmentMap X n m)
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem rawToStandardAttachmentIso_hom_inl
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     pushout.inl (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) ≫
@@ -1399,7 +1038,6 @@ private theorem rawToStandardAttachmentIso_hom_inl
   rw [pushout.inl_desc, Category.id_comp]
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem rawToStandardAttachmentIso_hom_inr
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     pushout.inr (rawBoundaryToOld X n m) (rawBoundaryToObjects X n m) ≫
@@ -1412,7 +1050,6 @@ private theorem rawToStandardAttachmentIso_hom_inr
   rw [pushout.inr_desc, Category.id_comp]
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem rawToStandardAttachmentIso_inv_inl
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     pushout.inl (stratumBoundaryToOld X n m) (stratumBoundaryToObjects X n m) ≫
@@ -1479,29 +1116,9 @@ private theorem filteredLatchingIncl_naturality
       filteredLatchingMap f n m ≫ filteredLatchingIncl Y h := by
   apply colimit.hom_ext
   intro a
-  calc
-    colimit.ι (filteredLatchingDiagram X n m) a ≫
-          (filteredLatchingIncl X h ≫ filteredLatchingMap f n m') =
-        colimit.ι (filteredLatchingDiagram X n m') ((belowIncl h).obj a) ≫
-          filteredLatchingMap f n m' := by
-            rw [← Category.assoc, filteredLatchingIncl_ι]
-    _ = f.app a.obj.obj.left ≫
-        colimit.ι (filteredLatchingDiagram Y n m') ((belowIncl h).obj a) := by
-          have hmap := filteredLatchingMap_ι f n m' ((belowIncl h).obj a)
-          change colimit.ι (filteredLatchingDiagram X n m') ((belowIncl h).obj a) ≫
-              filteredLatchingMap f n m' =
-            f.app a.obj.obj.left ≫
-              colimit.ι (filteredLatchingDiagram Y n m') ((belowIncl h).obj a) at hmap
-          exact hmap
-    _ = f.app a.obj.obj.left ≫
-        (colimit.ι (filteredLatchingDiagram Y n m) a ≫
-          filteredLatchingIncl Y h) := by rw [filteredLatchingIncl_ι]
-    _ = (colimit.ι (filteredLatchingDiagram X n m) a ≫
-          filteredLatchingMap f n m) ≫ filteredLatchingIncl Y h := by
-            rw [filteredLatchingMap_ι, Category.assoc]
-    _ = colimit.ι (filteredLatchingDiagram X n m) a ≫
-        (filteredLatchingMap f n m ≫ filteredLatchingIncl Y h) := by
-          simp only [Category.assoc]
+  rw [filteredLatchingIncl_ι_assoc, filteredLatchingMap_ι, filteredLatchingMap_ι_assoc,
+    Category.assoc, filteredLatchingIncl_ι]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
@@ -1534,83 +1151,14 @@ private theorem standardLatchingAttachmentIso_naturality
     (standardLatchingAttachmentIso X n m).hom ≫ filteredLatchingMap f n (m + 1) =
       latchingAttachmentMap f n m ≫ (standardLatchingAttachmentIso Y n m).hom := by
   apply pushout.hom_ext
-  · calc
-      pushout.inl (stratumBoundaryToOld X n m) (stratumBoundaryToObjects X n m) ≫
-            ((standardLatchingAttachmentIso X n m).hom ≫
-              filteredLatchingMap f n (m + 1)) =
-          filteredLatchingIncl X (Nat.le_succ m) ≫
-            filteredLatchingMap f n (m + 1) := by
-              rw [← Category.assoc, standardLatchingAttachmentIso_hom_inl]
-      _ = filteredLatchingMap f n m ≫
-          filteredLatchingIncl Y (Nat.le_succ m) :=
-        filteredLatchingIncl_naturality f (Nat.le_succ m)
-      _ = filteredLatchingMap f n m ≫
-          (pushout.inl (stratumBoundaryToOld Y n m)
-              (stratumBoundaryToObjects Y n m) ≫
-            (standardLatchingAttachmentIso Y n m).hom) := by
-              rw [standardLatchingAttachmentIso_hom_inl]
-      _ = (pushout.inl (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m) ≫
-            latchingAttachmentMap f n m) ≫
-          (standardLatchingAttachmentIso Y n m).hom := by
-            rw [latchingAttachmentMap_inl, Category.assoc]
-      _ = pushout.inl (stratumBoundaryToOld X n m)
-            (stratumBoundaryToObjects X n m) ≫
-          (latchingAttachmentMap f n m ≫
-            (standardLatchingAttachmentIso Y n m).hom) := by
-              simp only [Category.assoc]
+  · rw [standardLatchingAttachmentIso_hom_inl_assoc, filteredLatchingIncl_naturality,
+      latchingAttachmentMap_inl_assoc, standardLatchingAttachmentIso_hom_inl]
   · apply Sigma.hom_ext
     intro a
-    calc
-      Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-            pushout.inr (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m) ≫
-            ((standardLatchingAttachmentIso X n m).hom ≫
-              filteredLatchingMap f n (m + 1)) =
-          colimit.ι (filteredLatchingDiagram X n (m + 1))
-              ((newEmbedding n m).obj a) ≫
-            filteredLatchingMap f n (m + 1) := by
-              simpa only [Category.assoc] using
-                standardLatchingAttachmentIso_hom_inr_ι_assoc X n m a
-                  (filteredLatchingMap f n (m + 1))
-      _ = f.app a.obj.obj.left ≫
-          colimit.ι (filteredLatchingDiagram Y n (m + 1))
-            ((newEmbedding n m).obj a) := by
-              have hmap := filteredLatchingMap_ι f n (m + 1)
-                ((newEmbedding n m).obj a)
-              change colimit.ι (filteredLatchingDiagram X n (m + 1))
-                    ((newEmbedding n m).obj a) ≫
-                  filteredLatchingMap f n (m + 1) =
-                f.app a.obj.obj.left ≫
-                  colimit.ι (filteredLatchingDiagram Y n (m + 1))
-                    ((newEmbedding n m).obj a) at hmap
-              exact hmap
-      _ = f.app a.obj.obj.left ≫
-          (Sigma.ι (fun a : latchingIndexDegree n m => Y.obj a.obj.obj.left) a ≫
-            pushout.inr (stratumBoundaryToOld Y n m)
-              (stratumBoundaryToObjects Y n m) ≫
-            (standardLatchingAttachmentIso Y n m).hom) := by
-              rw [standardLatchingAttachmentIso_hom_inr_ι]
-      _ = (Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-              stratumObjectsMap f n m ≫
-              pushout.inr (stratumBoundaryToOld Y n m)
-                (stratumBoundaryToObjects Y n m)) ≫
-            (standardLatchingAttachmentIso Y n m).hom := by
-              unfold stratumObjectsMap
-              rw [Sigma.ι_map_assoc]
-              simp only [Category.assoc]
-      _ = (Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-              pushout.inr (stratumBoundaryToOld X n m)
-                (stratumBoundaryToObjects X n m) ≫
-              latchingAttachmentMap f n m) ≫
-            (standardLatchingAttachmentIso Y n m).hom := by
-              rw [latchingAttachmentMap_inr]
-      _ = Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-          pushout.inr (stratumBoundaryToOld X n m)
-            (stratumBoundaryToObjects X n m) ≫
-          (latchingAttachmentMap f n m ≫
-            (standardLatchingAttachmentIso Y n m).hom) := by
-              simp only [Category.assoc]
+    rw [standardLatchingAttachmentIso_hom_inr_ι_assoc, filteredLatchingMap_ι,
+      latchingAttachmentMap_inr_assoc, stratumObjectsMap, Sigma.ι_map_assoc,
+      standardLatchingAttachmentIso_hom_inr_ι]
+    rfl
 
 /-- The first intermediate object in the two-step attachment-map factorization. -/
 private noncomputable abbrev attachmentIntermediate
@@ -1635,7 +1183,6 @@ private noncomputable def attachmentSecondMap
     (latchingAttachmentMap_inl f n m).symm
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem attachmentSecondMap_inl
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     pushout.inl (filteredLatchingMap f n m)
@@ -1646,20 +1193,12 @@ private theorem attachmentSecondMap_inl
         (stratumBoundaryToObjects Y n m) := by
   apply pushout.inl_desc
 
-set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
-private theorem attachmentSecondMap_inr
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
-    attachmentFirstMap f n m ≫ attachmentSecondMap f n m =
-      latchingAttachmentMap f n m := by
-  apply pushout.inr_desc
-
 /-- The attachment comparison is the displayed two-step composite. -/
 private theorem attachmentMap_factorization
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     attachmentFirstMap f n m ≫ attachmentSecondMap f n m =
       latchingAttachmentMap f n m :=
-  attachmentSecondMap_inr f n m
+  pushout.inr_desc _ _ _
 
 /-- The first factor is exhibited by its canonical pushout square. -/
 private theorem attachmentFirstMap_isPushout
@@ -1672,17 +1211,6 @@ private theorem attachmentFirstMap_isPushout
           (stratumBoundaryToObjects X n m)))
       (attachmentFirstMap f n m) := by
   exact IsPushout.of_hasPushout _ _
-
-@[reassoc]
-private theorem attachmentFirstMap_condition
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
-    filteredLatchingMap f n m ≫
-        pushout.inl (filteredLatchingMap f n m)
-          (pushout.inl (stratumBoundaryToOld X n m)
-            (stratumBoundaryToObjects X n m)) =
-      pushout.inl (stratumBoundaryToOld X n m) (stratumBoundaryToObjects X n m) ≫
-        attachmentFirstMap f n m := by
-  apply pushout.condition
 
 /-- `R = E_X ⨿_{B_X} B_Y`, the source of the second cobase change. -/
 private noncomputable abbrev relativeStratumSource
@@ -1724,32 +1252,8 @@ private theorem relativeStratumToIntermediate_compat
           pushout.inl (filteredLatchingMap f n m)
             (pushout.inl (stratumBoundaryToOld X n m)
               (stratumBoundaryToObjects X n m))) := by
-  calc
-    stratumBoundaryToObjects X n m ≫
-          (pushout.inr (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m) ≫ attachmentFirstMap f n m) =
-        (stratumBoundaryToOld X n m ≫
-            pushout.inl (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m)) ≫ attachmentFirstMap f n m := by
-          rw [← Category.assoc, pushout.condition]
-    _ = stratumBoundaryToOld X n m ≫
-        (filteredLatchingMap f n m ≫
-          pushout.inl (filteredLatchingMap f n m)
-            (pushout.inl (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m))) := by
-          unfold attachmentFirstMap
-          rw [Category.assoc, pushout.condition]
-    _ = (stratumBoundaryMap f n m ≫ stratumBoundaryToOld Y n m) ≫
-        pushout.inl (filteredLatchingMap f n m)
-          (pushout.inl (stratumBoundaryToOld X n m)
-            (stratumBoundaryToObjects X n m)) := by
-          rw [← Category.assoc, stratumBoundaryToOld_naturality]
-    _ = stratumBoundaryMap f n m ≫
-        (stratumBoundaryToOld Y n m ≫
-          pushout.inl (filteredLatchingMap f n m)
-            (pushout.inl (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m))) := by
-          simp only [Category.assoc]
+  rw [← pushout.condition_assoc, attachmentFirstMap, ← pushout.condition,
+    reassoc_of% (stratumBoundaryToOld_naturality f n m)]
 
 /-- The map `R ⟶ T` in the second pushout square. -/
 private noncomputable def relativeStratumToIntermediate
@@ -1823,58 +1327,10 @@ private theorem relativeStratum_secondMap_comm
         pushout.inr (stratumBoundaryToOld Y n m)
           (stratumBoundaryToObjects Y n m) := by
   apply pushout.hom_ext
-  · calc
-      pushout.inl (stratumBoundaryToObjects X n m) (stratumBoundaryMap f n m) ≫
-            (relativeStratumToIntermediate f n m ≫ attachmentSecondMap f n m) =
-          (pushout.inr (stratumBoundaryToOld X n m)
-              (stratumBoundaryToObjects X n m) ≫ attachmentFirstMap f n m) ≫
-            attachmentSecondMap f n m := by
-              rw [← Category.assoc, relativeStratumToIntermediate_inl]
-      _ = pushout.inr (stratumBoundaryToOld X n m)
-            (stratumBoundaryToObjects X n m) ≫
-          latchingAttachmentMap f n m := by
-            rw [Category.assoc, attachmentSecondMap_inr]
-      _ = stratumObjectsMap f n m ≫
-          pushout.inr (stratumBoundaryToOld Y n m)
-            (stratumBoundaryToObjects Y n m) := latchingAttachmentMap_inr f n m
-      _ = (pushout.inl (stratumBoundaryToObjects X n m)
-              (stratumBoundaryMap f n m) ≫ relativeStratumMap f n m) ≫
-          pushout.inr (stratumBoundaryToOld Y n m)
-            (stratumBoundaryToObjects Y n m) := by
-              rw [relativeStratumMap_inl]
-      _ = pushout.inl (stratumBoundaryToObjects X n m)
-            (stratumBoundaryMap f n m) ≫
-          (relativeStratumMap f n m ≫
-            pushout.inr (stratumBoundaryToOld Y n m)
-              (stratumBoundaryToObjects Y n m)) := by
-                simp only [Category.assoc]
-  · calc
-      pushout.inr (stratumBoundaryToObjects X n m) (stratumBoundaryMap f n m) ≫
-            (relativeStratumToIntermediate f n m ≫ attachmentSecondMap f n m) =
-          (stratumBoundaryToOld Y n m ≫
-              pushout.inl (filteredLatchingMap f n m)
-                (pushout.inl (stratumBoundaryToOld X n m)
-                  (stratumBoundaryToObjects X n m))) ≫
-            attachmentSecondMap f n m := by
-              rw [← Category.assoc, relativeStratumToIntermediate_inr]
-      _ = stratumBoundaryToOld Y n m ≫
-          pushout.inl (stratumBoundaryToOld Y n m)
-            (stratumBoundaryToObjects Y n m) := by
-              rw [Category.assoc, attachmentSecondMap_inl]
-      _ = stratumBoundaryToObjects Y n m ≫
-          pushout.inr (stratumBoundaryToOld Y n m)
-            (stratumBoundaryToObjects Y n m) := pushout.condition
-      _ = (pushout.inr (stratumBoundaryToObjects X n m)
-              (stratumBoundaryMap f n m) ≫ relativeStratumMap f n m) ≫
-          pushout.inr (stratumBoundaryToOld Y n m)
-            (stratumBoundaryToObjects Y n m) := by
-              rw [relativeStratumMap_inr]
-      _ = pushout.inr (stratumBoundaryToObjects X n m)
-            (stratumBoundaryMap f n m) ≫
-          (relativeStratumMap f n m ≫
-            pushout.inr (stratumBoundaryToOld Y n m)
-              (stratumBoundaryToObjects Y n m)) := by
-                simp only [Category.assoc]
+  · rw [relativeStratumToIntermediate_inl_assoc, attachmentMap_factorization,
+      latchingAttachmentMap_inr, relativeStratumMap_inl_assoc]
+  · rw [relativeStratumToIntermediate_inr_assoc, attachmentSecondMap_inl, pushout.condition,
+      relativeStratumMap_inr_assoc]
 
 /-- The second factor is the cobase change of the finite-stratum relative map. -/
 private theorem attachmentSecondMap_isPushout
@@ -1885,24 +1341,10 @@ private theorem attachmentSecondMap_isPushout
       (attachmentSecondMap f n m)
       (pushout.inr (stratumBoundaryToOld Y n m)
         (stratumBoundaryToObjects Y n m)) := by
-  have hTop := boundaryToOld_relativeStratum_isPushout f n m
-  have hOuter : IsPushout
-      (stratumBoundaryToOld Y n m)
-      (pushout.inr (stratumBoundaryToObjects X n m)
-          (stratumBoundaryMap f n m) ≫ relativeStratumMap f n m)
-      (pushout.inl (filteredLatchingMap f n m)
-          (pushout.inl (stratumBoundaryToOld X n m)
-            (stratumBoundaryToObjects X n m)) ≫ attachmentSecondMap f n m)
-      (pushout.inr (stratumBoundaryToOld Y n m)
-        (stratumBoundaryToObjects Y n m)) := by
-    have h := IsPushout.of_hasPushout
-      (stratumBoundaryToOld Y n m) (stratumBoundaryToObjects Y n m)
-    apply h.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) (Iso.refl _)
-    · simp
-    · simpa using (relativeStratumMap_inr f n m).symm
-    · simpa using (attachmentSecondMap_inl f n m).symm
-    · simp
-  exact hOuter.of_top (relativeStratum_secondMap_comm f n m) hTop
+  refine IsPushout.of_top ?_ (relativeStratum_secondMap_comm f n m)
+    (boundaryToOld_relativeStratum_isPushout f n m)
+  rw [relativeStratumMap_inr, attachmentSecondMap_inl]
+  exact IsPushout.of_hasPushout _ _
 
 private noncomputable abbrev coproductRelativeLatchingSource
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) : C :=
@@ -2027,7 +1469,6 @@ private noncomputable def stratumObjectsToStandardIso
   (colim : (Discrete (latchingIndexDegree n m) ⥤ C) ⥤ C).mapIso
     (Discrete.natIso fun a => Z.mapIso (CategoryTheory.eqToIso (newTargetEq a.as)))
 
-@[reassoc]
 private theorem stratumObjectsToStandardIso_ι_hom
     (Z : CategoryTheory.SimplicialObject C) (n m : ℕ)
     (a : latchingIndexDegree n m) :
@@ -2069,7 +1510,6 @@ private theorem coproductRelativeLatchingInr_ι
   unfold coproductRelativeLatchingInr
   rw [Sigma.ι_map]
 
-@[reassoc]
 private theorem coproductRelativeLatchingMap_ι
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : latchingIndexDegree n m) :
@@ -2081,7 +1521,6 @@ private theorem coproductRelativeLatchingMap_ι
   unfold coproductRelativeLatchingMap
   rw [Sigma.ι_map]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem relativeStratumMap_arrow_comm
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     relativeStratumMap f n m ≫ (stratumObjectsToStandardIso Y n m).hom =
@@ -2091,106 +1530,18 @@ private theorem relativeStratumMap_arrow_comm
   · rw [relativeStratumMap_inl_assoc, relativeStratumSourceIso_hom_inl_assoc]
     apply Sigma.hom_ext
     intro a
-    calc
-      Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-            (stratumObjectsMap f n m ≫
-              (stratumObjectsToStandardIso Y n m).hom) =
-          f.app a.obj.obj.left ≫
-            (Sigma.ι (fun a : latchingIndexDegree n m => Y.obj a.obj.obj.left) a ≫
-              (stratumObjectsToStandardIso Y n m).hom) := by
-                unfold stratumObjectsMap
-                rw [← Category.assoc, Sigma.ι_map]
-                simp only [Category.assoc]
-      _ = f.app a.obj.obj.left ≫ Y.map (eqToHom (newTargetEq a)) ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a := by
-            rw [stratumObjectsToStandardIso_ι_hom]
-      _ = X.map (eqToHom (newTargetEq a)) ≫ f.app (op ⦋m⦌) ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a := by
-            simpa only [Category.assoc] using congrArg
-              (fun t => t ≫
-                Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a)
-              (f.naturality (eqToHom (newTargetEq a))).symm
-      _ = (X.map (eqToHom (newTargetEq a)) ≫
-              pushout.inl (CategoryTheory.SimplicialObject.latchingMap X m)
-                ((CategoryTheory.SimplicialObject.latchingObjectFunctor m).map f)) ≫
-            CategoryTheory.SimplicialObject.relativeLatchingMap f m ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a := by
-            simpa only [Category.assoc] using congrArg
-              (fun t => X.map (eqToHom (newTargetEq a)) ≫ t)
-              (CategoryTheory.SimplicialObject.relativeLatchingMap_inl_assoc f m
-                (Sigma.ι (fun _ : latchingIndexDegree n m =>
-                  Y.obj (op ⦋m⦌)) a)).symm
-      _ = stratumToRelativeLatchingInl f a ≫
-          (CategoryTheory.SimplicialObject.relativeLatchingMap f m ≫
-            Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a) := by
-              rfl
-      _ = stratumToRelativeLatchingInl f a ≫
-          (Sigma.ι (fun _ : latchingIndexDegree n m =>
-                CategoryTheory.SimplicialObject.relativeLatchingObject f m) a ≫
-            coproductRelativeLatchingMap f n m) := by
-              rw [coproductRelativeLatchingMap_ι]
-      _ = (Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-              coproductRelativeLatchingInl f n m) ≫
-            coproductRelativeLatchingMap f n m := by
-              simpa only [Category.assoc] using
-                (coproductRelativeLatchingInl_ι_assoc f n m a
-                  (coproductRelativeLatchingMap f n m)).symm
-      _ = Sigma.ι (fun a : latchingIndexDegree n m => X.obj a.obj.obj.left) a ≫
-          (coproductRelativeLatchingInl f n m ≫
-            coproductRelativeLatchingMap f n m) := by
-              simp only [Category.assoc]
+    rw [stratumObjectsMap, Sigma.ι_map_assoc, stratumObjectsToStandardIso_ι_hom,
+      coproductRelativeLatchingInl_ι_assoc, coproductRelativeLatchingMap_ι,
+      ← f.naturality_assoc, stratumToRelativeLatchingInl, Category.assoc,
+      relativeLatchingMap_inl_assoc]
   · rw [relativeStratumMap_inr_assoc, relativeStratumSourceIso_hom_inr_assoc]
     apply Sigma.hom_ext
     intro a
-    calc
-      Sigma.ι (fun _ : latchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.latchingObject Y m) a ≫
-          (stratumBoundaryToObjects Y n m ≫
-            (stratumObjectsToStandardIso Y n m).hom) =
-        (CategoryTheory.SimplicialObject.latchingMap Y m ≫
-            Y.map (eqToHom (newTargetEq a).symm)) ≫
-          (Sigma.ι (fun a : latchingIndexDegree n m => Y.obj a.obj.obj.left) a ≫
-            (stratumObjectsToStandardIso Y n m).hom) := by
-              unfold stratumBoundaryToObjects
-              rw [← Category.assoc, Sigma.ι_map]
-              simp only [Category.assoc]
-      _ = CategoryTheory.SimplicialObject.latchingMap Y m ≫
-          Y.map (eqToHom (newTargetEq a).symm) ≫
-          Y.map (eqToHom (newTargetEq a)) ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a := by
-            rw [stratumObjectsToStandardIso_ι_hom]
-            simp only [Category.assoc]
-      _ = CategoryTheory.SimplicialObject.latchingMap Y m ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a := by
-            have hm : Y.map (eqToHom (newTargetEq a).symm) ≫
-                Y.map (eqToHom (newTargetEq a)) = 𝟙 _ := by
-              rw [← Y.map_comp, eqToHom_trans, eqToHom_refl, Y.map_id]
-            simpa only [Category.assoc, Category.id_comp, Category.comp_id] using congrArg
-              (fun t => CategoryTheory.SimplicialObject.latchingMap Y m ≫ t ≫
-                Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a) hm
-      _ = stratumToRelativeLatchingInr f a ≫
-          CategoryTheory.SimplicialObject.relativeLatchingMap f m ≫
-          Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a := by
-            unfold stratumToRelativeLatchingInr
-            exact (CategoryTheory.SimplicialObject.relativeLatchingMap_inr_assoc f m
-              (Sigma.ι (fun _ : latchingIndexDegree n m => Y.obj (op ⦋m⦌)) a)).symm
-      _ = stratumToRelativeLatchingInr f a ≫
-          (Sigma.ι (fun _ : latchingIndexDegree n m =>
-                CategoryTheory.SimplicialObject.relativeLatchingObject f m) a ≫
-            coproductRelativeLatchingMap f n m) := by
-              rw [coproductRelativeLatchingMap_ι]
-      _ = (Sigma.ι (fun _ : latchingIndexDegree n m =>
-                CategoryTheory.SimplicialObject.latchingObject Y m) a ≫
-              coproductRelativeLatchingInr f n m) ≫
-            coproductRelativeLatchingMap f n m := by
-              simpa only [Category.assoc] using
-                (coproductRelativeLatchingInr_ι_assoc f n m a
-                  (coproductRelativeLatchingMap f n m)).symm
-      _ = Sigma.ι (fun _ : latchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.latchingObject Y m) a ≫
-          (coproductRelativeLatchingInr f n m ≫
-            coproductRelativeLatchingMap f n m) := by
-              simp only [Category.assoc]
+    rw [stratumBoundaryToObjects, Sigma.ι_map_assoc, Category.assoc,
+      stratumObjectsToStandardIso_ι_hom, coproductRelativeLatchingInr_ι_assoc,
+      coproductRelativeLatchingMap_ι, stratumToRelativeLatchingInr,
+      relativeLatchingMap_inr_assoc, ← Y.map_comp_assoc, eqToHom_trans, eqToHom_refl, Y.map_id,
+      Category.id_comp]
 
 /-- Arrow identification of the finite-stratum map with the finite coproduct
 of the degree-`m` relative latching map. -/
@@ -2294,26 +1645,8 @@ private theorem filteredTotalObjectIso_naturality
       filteredLatchingMap f n n ≫ (filteredTotalObjectIso Y n).hom := by
   apply colimit.hom_ext
   intro a
-  calc
-    colimit.ι (filteredLatchingDiagram X n n) a ≫
-          ((filteredTotalObjectIso X n).hom ≫
-            (CategoryTheory.SimplicialObject.latchingObjectFunctor n).map f) =
-        CategoryTheory.SimplicialObject.latchingι X n a.obj ≫
-          (CategoryTheory.SimplicialObject.latchingObjectFunctor n).map f := by
-            rw [← Category.assoc, filteredTotalObjectIso_ι_hom]
-    _ = f.app a.obj.obj.left ≫
-        CategoryTheory.SimplicialObject.latchingι Y n a.obj := by
-          rw [CategoryTheory.SimplicialObject.latchingObjectFunctor_map_ι]
-    _ = f.app a.obj.obj.left ≫
-        (colimit.ι (filteredLatchingDiagram Y n n) a ≫
-          (filteredTotalObjectIso Y n).hom) := by
-            rw [filteredTotalObjectIso_ι_hom]
-    _ = (colimit.ι (filteredLatchingDiagram X n n) a ≫
-          filteredLatchingMap f n n) ≫ (filteredTotalObjectIso Y n).hom := by
-            rw [filteredLatchingMap_ι, Category.assoc]
-    _ = colimit.ι (filteredLatchingDiagram X n n) a ≫
-        (filteredLatchingMap f n n ≫ (filteredTotalObjectIso Y n).hom) := by
-          simp only [Category.assoc]
+  rw [filteredTotalObjectIso_ι_hom_assoc, latchingObjectFunctor_map_ι,
+    filteredLatchingMap_ι_assoc, Category.assoc, filteredTotalObjectIso_ι_hom]
 
 private noncomputable def filteredTotalMapArrowIso
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
@@ -2322,44 +1655,13 @@ private noncomputable def filteredTotalMapArrowIso
   Arrow.isoMk (filteredTotalObjectIso X n) (filteredTotalObjectIso Y n)
     (filteredTotalObjectIso_naturality f n)
 
-private def filteredZeroCocone (X : CategoryTheory.SimplicialObject C)
-    (n : ℕ) (Z : C) : Cocone (filteredLatchingDiagram X n 0) where
-  pt := Z
-  ι :=
-    { app := fun a => isEmptyElim a
-      naturality := by
-        intro a
-        exact isEmptyElim a }
-
-private noncomputable def filteredZeroIsInitial
-    (X : CategoryTheory.SimplicialObject C) (n : ℕ) :
-    IsInitial (filteredLatchingObject X n 0) :=
-  IsInitial.ofUniqueHom
-    (fun Z => colimit.desc (filteredLatchingDiagram X n 0) (filteredZeroCocone X n Z))
-    (fun _ _ => by
-      apply colimit.hom_ext
-      intro a
-      exact isEmptyElim a)
-
-private noncomputable def filteredZeroObjectIso
-    (X Y : CategoryTheory.SimplicialObject C) (n : ℕ) :
-    filteredLatchingObject X n 0 ≅ filteredLatchingObject Y n 0 :=
-  (filteredZeroIsInitial X n).uniqueUpToIso (filteredZeroIsInitial Y n)
-
-private theorem filteredLatchingMap_zero_eq_iso_hom
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
-    filteredLatchingMap f n 0 = (filteredZeroObjectIso X Y n).hom :=
-  (filteredZeroIsInitial X n).hom_ext _ _
-
-private instance filteredLatchingMap_zero_isIso
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
-    IsIso (filteredLatchingMap f n 0) := by
-  rw [filteredLatchingMap_zero_eq_iso_hom]
-  infer_instance
-
 private theorem filteredLatchingMap_zero_trivialCofibration
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
     HomotopicalAlgebra.trivialCofibrations C (filteredLatchingMap f n 0) := by
+  have := isIso_of_isInitial
+    (isColimitEquivIsInitialOfIsEmpty C _ (colimit.isColimit (filteredLatchingDiagram X n 0)))
+    (isColimitEquivIsInitialOfIsEmpty C _ (colimit.isColimit (filteredLatchingDiagram Y n 0)))
+    (filteredLatchingMap f n 0)
   exact (HomotopicalAlgebra.trivialCofibrations C).of_isIso _
 
 private theorem filteredLatchingMap_trivialCofibration_of_lower
@@ -2505,27 +1807,6 @@ private def belowIncl {n m m' : ℕ} (h : m ≤ m') :
   map_id _ := rfl
   map_comp _ _ := rfl
 
-private def belowToMatchingFullyFaithful (n m : ℕ) :
-    (belowToMatching n m).FullyFaithful where
-  preimage f := ObjectProperty.homMk f
-
-private instance belowToMatching_full (n m : ℕ) : (belowToMatching n m).Full :=
-  (belowToMatchingFullyFaithful n m).full
-
-private instance belowToMatching_faithful (n m : ℕ) : (belowToMatching n m).Faithful :=
-  (belowToMatchingFullyFaithful n m).faithful
-
-private def belowInclFullyFaithful {n m m' : ℕ} (h : m ≤ m') :
-    (belowIncl (n := n) h).FullyFaithful where
-  preimage f := ObjectProperty.homMk f.hom
-
-private instance belowIncl_full {n m m' : ℕ} (h : m ≤ m') : (belowIncl (n := n) h).Full :=
-  (belowInclFullyFaithful h).full
-
-private instance belowIncl_faithful {n m m' : ℕ} (h : m ≤ m') :
-    (belowIncl (n := n) h).Faithful :=
-  (belowInclFullyFaithful h).faithful
-
 @[simp]
 private theorem belowToMatching_obj (n m : ℕ) (a : matchingIndexBelow n m) :
     (belowToMatching n m).obj a = a.obj :=
@@ -2534,26 +1815,6 @@ private theorem belowToMatching_obj (n m : ℕ) (a : matchingIndexBelow n m) :
 @[simp]
 private theorem belowToMatching_map (n m : ℕ) {a b : matchingIndexBelow n m} (f : a ⟶ b) :
     (belowToMatching n m).map f = f.hom :=
-  rfl
-
-@[simp]
-private theorem belowIncl_obj_obj {n m m' : ℕ} (h : m ≤ m') (a : matchingIndexBelow n m) :
-    ((belowIncl h).obj a).obj = a.obj :=
-  rfl
-
-@[simp]
-private theorem belowIncl_map_hom {n m m' : ℕ} (h : m ≤ m')
-    {a b : matchingIndexBelow n m} (f : a ⟶ b) :
-    ((belowIncl h).map f).hom = f.hom :=
-  rfl
-
-private theorem belowIncl_refl (n m : ℕ) :
-    belowIncl (n := n) (Nat.le_refl m) = 𝟭 (matchingIndexBelow n m) :=
-  rfl
-
-private theorem belowIncl_trans {n m m' m'' : ℕ} (h : m ≤ m') (h' : m' ≤ m'') :
-    belowIncl (n := n) h ⋙ belowIncl (n := n) h' =
-      belowIncl (n := n) (h.trans h') :=
   rfl
 
 private instance matchingIndexBelow_zero_isEmpty (n : ℕ) : IsEmpty (matchingIndexBelow n 0) where
@@ -2574,19 +1835,6 @@ private noncomputable instance matchingIndexDegree_finite (n m : ℕ) :
     Finite (matchingIndexDegree n m) :=
   Finite.of_injective (fun a => a.obj)
     (fun _ _ h => ObjectProperty.FullSubcategory.ext h)
-
-private instance matchingIndexDegree_hom_subsingleton (n m : ℕ)
-    (a b : matchingIndexDegree n m) : Subsingleton (a ⟶ b) where
-  allEq f g := by
-    apply ObjectProperty.hom_ext
-    apply ObjectProperty.hom_ext
-    apply StructuredArrow.hom_ext
-    let _ : Mono a.obj.obj.hom.unop := a.obj.property.1
-    let _ : Epi a.obj.obj.hom := by
-      simpa using (inferInstance : Epi a.obj.obj.hom.unop.op)
-    apply (cancel_epi a.obj.obj.hom).1
-    exact (StructuredArrow.w f.hom.hom).trans
-      (StructuredArrow.w g.hom.hom).symm
 
 /-- A morphism in one exact-degree stratum forces equality of its endpoints. -/
 private theorem eq_of_hom_in_degree {n m : ℕ} {a b : matchingIndexDegree n m} (f : a ⟶ b) :
@@ -2619,22 +1867,6 @@ private theorem eq_of_hom_in_degree {n m : ℕ} {a b : matchingIndexDegree n m} 
   apply ObjectProperty.FullSubcategory.ext
   apply StructuredArrow.obj_ext _ _ hright
   simpa [hfright] using StructuredArrow.w f.hom.hom
-
-/-- The degree-`m` stratum is equivalent to a discrete category on its objects. -/
-private noncomputable def matchingIndexDegreeEquivDiscrete (n m : ℕ) :
-    matchingIndexDegree n m ≌ Discrete (matchingIndexDegree n m) := by
-  let F : matchingIndexDegree n m ⥤ Discrete (matchingIndexDegree n m) :=
-    { obj := Discrete.mk
-      map := fun f => eqToHom (congrArg Discrete.mk (eq_of_hom_in_degree f))
-      map_id := by intro; subsingleton
-      map_comp := by intros; subsingleton }
-  let G : Discrete (matchingIndexDegree n m) ⥤ matchingIndexDegree n m :=
-    Discrete.functor fun a => a
-  exact
-    { functor := F
-      inverse := G
-      unitIso := NatIso.ofComponents (fun _ => Iso.refl _)
-      counitIso := NatIso.ofComponents (fun _ => Iso.refl _) }
 
 private instance matchingIndex_hom_subsingleton (n : ℕ)
     (a b : CategoryTheory.SimplicialObject.matchingIndex n) : Subsingleton (a ⟶ b) where
@@ -2718,21 +1950,9 @@ private def successorToMatchingIndex {n m : ℕ}
   map_comp _ _ := Subsingleton.elim _ _
 
 @[simp]
-private theorem successorToMatchingIndex_obj_right {n m : ℕ}
-    {a : matchingIndexDegree n m} (x : matchingSuccessor n m a) :
-    ((successorToMatchingIndex a).obj x).obj.right = x.right.obj.obj.right :=
-  rfl
-
-@[simp]
 private theorem successorToMatchingIndex_obj_hom {n m : ℕ}
     {a : matchingIndexDegree n m} (x : matchingSuccessor n m a) :
     ((successorToMatchingIndex a).obj x).obj.hom = successorCanonicalHom x :=
-  rfl
-
-@[simp]
-private theorem successorToMatchingIndex_map_right {n m : ℕ}
-    {a : matchingIndexDegree n m} {x y : matchingSuccessor n m a} (g : x ⟶ y) :
-    ((successorToMatchingIndex a).map g).hom.right = g.right.hom.hom.right :=
   rfl
 
 private def liftedHom {n m : ℕ} (a : matchingIndexDegree n m)
@@ -2786,32 +2006,10 @@ private def matchingIndexToSuccessor {n m : ℕ} (a : matchingIndexDegree n m) :
   map_comp _ _ := Subsingleton.elim _ _
 
 @[simp]
-private theorem matchingIndexToSuccessor_obj_right_obj_right {n m : ℕ}
-    (a : matchingIndexDegree n m)
-    (b : CategoryTheory.SimplicialObject.matchingIndex m) :
-    ((matchingIndexToSuccessor a).obj b).right.obj.obj.right = b.obj.right :=
-  rfl
-
-@[simp]
 private theorem matchingIndexToSuccessor_obj_right_obj_hom {n m : ℕ}
     (a : matchingIndexDegree n m)
     (b : CategoryTheory.SimplicialObject.matchingIndex m) :
     ((matchingIndexToSuccessor a).obj b).right.obj.obj.hom = liftedHom a b :=
-  rfl
-
-@[simp]
-private theorem matchingIndexToSuccessor_obj_hom_right {n m : ℕ}
-    (a : matchingIndexDegree n m)
-    (b : CategoryTheory.SimplicialObject.matchingIndex m) :
-    ((matchingIndexToSuccessor a).obj b).hom.hom.right =
-      eqToHom (newSourceEq a) ≫ b.obj.hom :=
-  rfl
-
-@[simp]
-private theorem matchingIndexToSuccessor_map_right_right {n m : ℕ}
-    (a : matchingIndexDegree n m)
-    {b c : CategoryTheory.SimplicialObject.matchingIndex m} (g : b ⟶ c) :
-    ((matchingIndexToSuccessor a).map g).right.hom.hom.right = g.hom.right :=
   rfl
 
 set_option backward.isDefEq.respectTransparency false in
@@ -2826,18 +2024,8 @@ set_option backward.isDefEq.respectTransparency false in
 private theorem liftedHom_successor {n m : ℕ} (a : matchingIndexDegree n m)
     (x : matchingSuccessor n m a) :
     liftedHom a ((successorToMatchingIndex a).obj x) = x.right.obj.obj.hom := by
-  have hc : eqToHom (newSourceEq a) ≫ eqToHom (newSourceEq a).symm = 𝟙 _ := by
-    simp
-  calc
-    liftedHom a ((successorToMatchingIndex a).obj x) =
-        a.obj.obj.hom ≫
-          (eqToHom (newSourceEq a) ≫ eqToHom (newSourceEq a).symm) ≫
-            x.hom.hom.right := by
-              simp only [liftedHom, successorToMatchingIndex,
-                successorToMatchingIndexObj, successorCanonicalHom,
-                StructuredArrow.mk_hom_eq_self, Category.assoc]
-    _ = a.obj.obj.hom ≫ x.hom.hom.right := by rw [hc]; simp
-    _ = x.right.obj.obj.hom := StructuredArrow.w x.hom.hom
+  simp [liftedHom, successorToMatchingIndex, successorToMatchingIndexObj,
+    successorCanonicalHom]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem successor_counit_obj_eq {n m : ℕ} (a : matchingIndexDegree n m)
@@ -2880,45 +2068,6 @@ private noncomputable def successorEquivalence {n m : ℕ} (a : matchingIndexDeg
     (fun x => CategoryTheory.eqToIso (successor_unit_obj_eq a x).symm)
   counitIso := NatIso.ofComponents
     (fun b => CategoryTheory.eqToIso (successor_counit_obj_eq a b))
-
-private theorem belowIncl_comp_belowToMatching {n m m' : ℕ} (h : m ≤ m') :
-    belowIncl (n := n) h ⋙ belowToMatching n m' = belowToMatching n m :=
-  rfl
-
-private theorem sourceEq_comp_successorCanonicalHom {n m : ℕ}
-    {a : matchingIndexDegree n m} (x : matchingSuccessor n m a) :
-    eqToHom (newSourceEq a) ≫ successorCanonicalHom x = x.hom.hom.right := by
-  dsimp [successorCanonicalHom]
-  rw [← Category.assoc, eqToHom_trans, eqToHom_refl, Category.id_comp]
-
-section DiagramEquations
-
-universe v u
-
-variable {C : Type u} [Category.{v} C] (X : CategoryTheory.SimplicialObject C)
-
-private theorem successor_diagram_obj {n m : ℕ} {a : matchingIndexDegree n m}
-    (x : matchingSuccessor n m a) :
-    (CategoryTheory.SimplicialObject.matchingDiagram X n).obj x.right.obj =
-      (CategoryTheory.SimplicialObject.matchingDiagram X m).obj
-        ((successorToMatchingIndex a).obj x) :=
-  rfl
-
-private theorem successor_diagram_map {n m : ℕ} {a : matchingIndexDegree n m}
-    {x y : matchingSuccessor n m a} (g : x ⟶ y) :
-    (CategoryTheory.SimplicialObject.matchingDiagram X n).map g.right.hom =
-      (CategoryTheory.SimplicialObject.matchingDiagram X m).map
-        ((successorToMatchingIndex a).map g) :=
-  rfl
-
-private theorem successor_structure_map {n m : ℕ} {a : matchingIndexDegree n m}
-    (x : matchingSuccessor n m a) :
-    X.map (eqToHom (newSourceEq a)) ≫ X.map (successorCanonicalHom x) =
-      X.map x.hom.hom.right := by
-  rw [← X.map_comp, sourceEq_comp_successorCanonicalHom]
-  rfl
-
-end DiagramEquations
 
 section FilteredLimits
 
@@ -2968,7 +2117,6 @@ private noncomputable def filteredMatchingRestrict
   limit.pre (filteredMatchingDiagram X n m') (belowIncl (n := n) h)
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem filteredMatchingRestrict_π
     (X : CategoryTheory.SimplicialObject C) {n m m' : ℕ} (h : m ≤ m')
     (a : matchingIndexBelow n m) :
@@ -2978,7 +2126,6 @@ private theorem filteredMatchingRestrict_π
       limit.π (belowIncl (n := n) h ⋙ filteredMatchingDiagram X n m') a = _
   apply limit.pre_π
 
-@[reassoc]
 private theorem filteredMatchingMap_π {X Y : CategoryTheory.SimplicialObject C}
     (f : X ⟶ Y) (n m : ℕ) (a : matchingIndexBelow n m) :
     filteredMatchingMap f n m ≫ limit.π (filteredMatchingDiagram Y n m) a =
@@ -3039,10 +2186,6 @@ private theorem successorBoundaryFromOld_π
   change limit.π (filteredMatchingDiagram X n m) ((successorLiftFunctor a).obj b) ≫
       𝟙 _ = _
   simp
-
-private noncomputable instance matchingIndexDegree_fintype (n m : ℕ) :
-    Fintype (matchingIndexDegree n m) :=
-  Fintype.ofFinite _
 
 private noncomputable abbrev stratumMatchingObjects
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) : C :=
@@ -3110,145 +2253,24 @@ private theorem oldToStratumMatchingObjects_naturality
       oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m := by
   apply Pi.hom_ext _ _
   intro a
-  calc
-    (filteredMatchingMap f n m ≫ oldToStratumMatchingObjects Y n m) ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject Y m) a =
-        filteredMatchingMap f n m ≫
-          (oldToStratumMatchingObjects Y n m ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.matchingObject Y m) a) := by
-                simp only [Category.assoc]
-    _ = filteredMatchingMap f n m ≫ successorBoundaryFromOld Y a := by
-          unfold oldToStratumMatchingObjects
-          rw [Pi.lift_comp_π]
-    _ = successorBoundaryFromOld X a ≫
-        (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f := by
-          apply limit.hom_ext
-          intro b
-          calc
-            (filteredMatchingMap f n m ≫ successorBoundaryFromOld Y a) ≫
-                  CategoryTheory.SimplicialObject.matchingπ Y m b =
-                filteredMatchingMap f n m ≫
-                  limit.π (filteredMatchingDiagram Y n m)
-                    ((successorLiftFunctor a).obj b) := by
-                      rw [Category.assoc, successorBoundaryFromOld_π]
-            _ = limit.π (filteredMatchingDiagram X n m)
-                  ((successorLiftFunctor a).obj b) ≫
-                f.app ((successorLiftFunctor a).obj b).obj.obj.right := by
-                    rw [filteredMatchingMap_π]
-            _ = limit.π (filteredMatchingDiagram X n m)
-                  ((successorLiftFunctor a).obj b) ≫ f.app b.obj.right := by rfl
-            _ = successorBoundaryFromOld X a ≫
-                (CategoryTheory.SimplicialObject.matchingπ X m b ≫
-                  f.app b.obj.right) := by
-                    simpa only [Category.assoc] using
-                      (successorBoundaryFromOld_π_assoc X a b
-                        (f.app b.obj.right)).symm
-            _ = successorBoundaryFromOld X a ≫
-                ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f ≫
-                  CategoryTheory.SimplicialObject.matchingπ Y m b) := by
-                    rw [CategoryTheory.SimplicialObject.matchingObjectFunctor_map_π]
-            _ = (successorBoundaryFromOld X a ≫
-                  (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) ≫
-                CategoryTheory.SimplicialObject.matchingπ Y m b := by
-                  simp only [Category.assoc]
-    _ = (oldToStratumMatchingObjects X n m ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject X m) a) ≫
-        (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f := by
-          unfold oldToStratumMatchingObjects
-          rw [Pi.lift_comp_π]
-    _ = oldToStratumMatchingObjects X n m ≫
-        (Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.matchingObject X m) a ≫
-          (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) := by
-            simp only [Category.assoc]
-    _ = oldToStratumMatchingObjects X n m ≫
-        (stratumMatchingObjectsMap f n m ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject Y m) a) := by
-              unfold stratumMatchingObjectsMap
-              rw [Pi.map_π]
-    _ = (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m) ≫
-        Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.matchingObject Y m) a := by
-            simp only [Category.assoc]
+  rw [Category.assoc, Category.assoc, oldToStratumMatchingObjects, oldToStratumMatchingObjects,
+    stratumMatchingObjectsMap, Pi.lift_comp_π, Pi.map_π, Pi.lift_comp_π_assoc]
+  apply limit.hom_ext
+  intro b
+  change (_ ≫ _) ≫ matchingπ Y m b = (_ ≫ _) ≫ matchingπ Y m b
+  rw [Category.assoc, Category.assoc, successorBoundaryFromOld_π, filteredMatchingMap_π,
+    matchingObjectFunctor_map_π, successorBoundaryFromOld_π_assoc]
+  rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem stratumObjectsToMatchingObjects_naturality
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     stratumObjectsMap f n m ≫ stratumObjectsToMatchingObjects Y n m =
       stratumObjectsToMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m := by
   apply Pi.hom_ext _ _
   intro a
-  calc
-    (stratumObjectsMap f n m ≫ stratumObjectsToMatchingObjects Y n m) ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject Y m) a =
-        stratumObjectsMap f n m ≫
-          (stratumObjectsToMatchingObjects Y n m ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.matchingObject Y m) a) := by
-                simp only [Category.assoc]
-    _ = stratumObjectsMap f n m ≫
-        (Pi.π (fun a : matchingIndexDegree n m => Y.obj a.obj.obj.right) a ≫
-          Y.map (eqToHom (newSourceEq a)) ≫
-            CategoryTheory.SimplicialObject.matchingMap Y m) := by
-            unfold stratumObjectsToMatchingObjects
-            rw [Pi.map_π]
-    _ = (stratumObjectsMap f n m ≫
-          Pi.π (fun a : matchingIndexDegree n m => Y.obj a.obj.obj.right) a) ≫
-        (Y.map (eqToHom (newSourceEq a)) ≫
-          CategoryTheory.SimplicialObject.matchingMap Y m) := by
-            simp only [Category.assoc]
-    _ = (Pi.π (fun a : matchingIndexDegree n m => X.obj a.obj.obj.right) a ≫
-          f.app a.obj.obj.right) ≫
-        (Y.map (eqToHom (newSourceEq a)) ≫
-          CategoryTheory.SimplicialObject.matchingMap Y m) := by
-            unfold stratumObjectsMap
-            rw [Pi.map_π]
-    _ = Pi.π (fun a : matchingIndexDegree n m => X.obj a.obj.obj.right) a ≫
-        ((f.app a.obj.obj.right ≫ Y.map (eqToHom (newSourceEq a))) ≫
-          CategoryTheory.SimplicialObject.matchingMap Y m) := by
-            simp only [Category.assoc]
-    _ = Pi.π (fun a : matchingIndexDegree n m => X.obj a.obj.obj.right) a ≫
-        ((X.map (eqToHom (newSourceEq a)) ≫ f.app (op ⦋m⦌)) ≫
-          CategoryTheory.SimplicialObject.matchingMap Y m) := by
-            rw [f.naturality]
-    _ = Pi.π (fun a : matchingIndexDegree n m => X.obj a.obj.obj.right) a ≫
-        (X.map (eqToHom (newSourceEq a)) ≫
-          (CategoryTheory.SimplicialObject.matchingMap X m ≫
-            (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f)) := by
-              rw [Category.assoc,
-                ← CategoryTheory.SimplicialObject.matchingMap_naturality]
-    _ = (Pi.π (fun a : matchingIndexDegree n m => X.obj a.obj.obj.right) a ≫
-          X.map (eqToHom (newSourceEq a)) ≫
-            CategoryTheory.SimplicialObject.matchingMap X m) ≫
-        (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f := by
-            simp only [Category.assoc]
-    _ = (stratumObjectsToMatchingObjects X n m ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject X m) a) ≫
-        (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f := by
-          unfold stratumObjectsToMatchingObjects
-          rw [Pi.map_π]
-    _ = stratumObjectsToMatchingObjects X n m ≫
-        (Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.matchingObject X m) a ≫
-          (CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) := by
-            simp only [Category.assoc]
-    _ = stratumObjectsToMatchingObjects X n m ≫
-        (stratumMatchingObjectsMap f n m ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject Y m) a) := by
-              unfold stratumMatchingObjectsMap
-              rw [Pi.map_π]
-    _ = (stratumObjectsToMatchingObjects X n m ≫
-          stratumMatchingObjectsMap f n m) ≫
-        Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.matchingObject Y m) a := by
-            simp only [Category.assoc]
+  rw [Category.assoc, Category.assoc, stratumObjectsToMatchingObjects_π, stratumObjectsMap,
+    Pi.map_π_assoc, stratumMatchingObjectsMap, Pi.map_π, stratumObjectsToMatchingObjects_π_assoc,
+    ← f.naturality_assoc, ← matchingMap_naturality]
 
 private noncomputable def matchingAttachmentMap
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
@@ -3295,7 +2317,6 @@ private noncomputable def successorRawFromOld
   limit.pre (filteredMatchingDiagram X n m)
     (StructuredArrow.proj a.obj (belowToMatching n m))
 
-@[reassoc]
 private theorem successorRawFromOld_π
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ} (a : matchingIndexDegree n m)
     (x : matchingSuccessor n m a) :
@@ -3325,7 +2346,6 @@ private noncomputable def successorRawFromObject
     X.obj a.obj.obj.right ⟶ successorBoundary X a :=
   limit.lift (successorRestrictedDiagram X a) (successorFromObjectCone X a)
 
-@[reassoc]
 private theorem successorRawFromObject_π
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ} (a : matchingIndexDegree n m)
     (x : matchingSuccessor n m a) :
@@ -3393,10 +2413,6 @@ private theorem matching_hom_degree_le {n : ℕ}
     CategoryTheory.mono_of_mono g.hom.right.unop a.obj.hom.unop
   exact SimplexCategory.len_le_of_mono g.hom.right.unop
 
-private theorem below_succ_old_or_new {n m : ℕ} (a : matchingIndexBelow n (m + 1)) :
-    a.obj.obj.right.unop.len < m ∨ a.obj.obj.right.unop.len = m := by
-  exact Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp a.property)
-
 private def oldPart {n m : ℕ} (a : matchingIndexBelow n (m + 1))
     (h : a.obj.obj.right.unop.len < m) : matchingIndexBelow n m :=
   ⟨a.obj, h⟩
@@ -3457,22 +2473,13 @@ private theorem attachmentProjection_naturality
     attachmentProjection X a ≫ (filteredMatchingDiagram X n (m + 1)).map g =
       attachmentProjection X b := by
   by_cases ha : a.obj.obj.right.unop.len < m
-  · have hle := matching_hom_degree_le g.hom
-    have hb : b.obj.obj.right.unop.len < m := hle.trans_lt ha
+  · have hb : b.obj.obj.right.unop.len < m := (matching_hom_degree_le g.hom).trans_lt ha
     let gOld : oldPart a ha ⟶ oldPart b hb := ObjectProperty.homMk g.hom
-    have hw := limit.w (filteredMatchingDiagram X n m) gOld
-    have hw' := congrArg
-      (fun t => pullback.fst (rawOldToStratumMatchingObjects X n m)
-        (rawObjectsToStratumMatchingObjects X n m) ≫ t) hw
-    have hgmap : (filteredMatchingDiagram X n (m + 1)).map g =
-        (filteredMatchingDiagram X n m).map gOld := rfl
     rw [attachmentProjection_old X a ha, attachmentProjection_old X b hb]
-    rw [hgmap]
-    simpa only [Category.assoc] using hw'
+    exact (Category.assoc _ _ _).trans (_ ≫= limit.w (filteredMatchingDiagram X n m) gOld)
   · by_cases hb : b.obj.obj.right.unop.len < m
     · let aNew := newPart a ha
-      let yright := oldPart b hb
-      let yhom : aNew.obj ⟶ (belowToMatching n m).obj yright :=
+      let yhom : aNew.obj ⟶ (belowToMatching n m).obj (oldPart b hb) :=
         ObjectProperty.homMk g.hom.hom
       let y : matchingSuccessor n m aNew := StructuredArrow.mk yhom
       let preπ := Pi.π (fun c : matchingIndexDegree n m => successorBoundary X c) aNew ≫
@@ -3485,54 +2492,18 @@ private theorem attachmentProjection_naturality
       have hright : rawObjectsToStratumMatchingObjects X n m ≫ preπ =
           Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) aNew ≫
             X.map g.hom.hom.right := by
-        have hπ := successorRawFromObject_π X aNew y
-        have hy : y.hom.hom.right = g.hom.hom.right := rfl
-        calc
-          rawObjectsToStratumMatchingObjects X n m ≫ preπ =
-              (Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) aNew ≫
-                successorRawFromObject X aNew) ≫
-                  limit.π (successorRestrictedDiagram X aNew) y := by
-                    dsimp [preπ]
-                    rw [← Category.assoc, rawObjectsToStratumMatchingObjects_π]
-          _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) aNew ≫
-              X.map y.hom.hom.right := by
-                simpa only [Category.assoc] using congrArg
-                  (fun t => Pi.π (fun c : matchingIndexDegree n m =>
-                    X.obj c.obj.obj.right) aNew ≫ t) hπ
-          _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) aNew ≫
-              X.map g.hom.hom.right := by rw [hy]
-      have hcondition :
-          pullback.fst (rawOldToStratumMatchingObjects X n m)
-              (rawObjectsToStratumMatchingObjects X n m) ≫
-              rawOldToStratumMatchingObjects X n m =
-            pullback.snd (rawOldToStratumMatchingObjects X n m)
-              (rawObjectsToStratumMatchingObjects X n m) ≫
-              rawObjectsToStratumMatchingObjects X n m :=
-        pullback.condition
-      have hcond := congrArg (fun t => t ≫ preπ) hcondition
-      have hcond' : pullback.fst (rawOldToStratumMatchingObjects X n m)
-              (rawObjectsToStratumMatchingObjects X n m) ≫
-            (rawOldToStratumMatchingObjects X n m ≫ preπ) =
-          pullback.snd (rawOldToStratumMatchingObjects X n m)
-              (rawObjectsToStratumMatchingObjects X n m) ≫
-            (rawObjectsToStratumMatchingObjects X n m ≫ preπ) := by
-        simpa only [Category.assoc] using hcond
-      rw [hleft, hright] at hcond'
+        dsimp only [preπ]
+        rw [rawObjectsToStratumMatchingObjects_π_assoc, successorRawFromObject_π]
+        rfl
+      have hcond := pullback.condition (f := rawOldToStratumMatchingObjects X n m)
+        (g := rawObjectsToStratumMatchingObjects X n m) =≫ preπ
+      simp only [Category.assoc, hleft, hright] at hcond
       rw [attachmentProjection_new X a ha, attachmentProjection_old X b hb]
-      change (pullback.snd (rawOldToStratumMatchingObjects X n m)
-            (rawObjectsToStratumMatchingObjects X n m) ≫
-          Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) aNew) ≫
-            X.map g.hom.hom.right = _
-      simpa only [Category.assoc] using hcond'.symm
-    · let aNew := newPart a ha
-      let bNew := newPart b hb
-      let gNew : aNew ⟶ bNew := ObjectProperty.homMk g.hom
-      have hab : aNew = bNew := eq_of_hom_in_degree gNew
-      have habObj : a.obj = b.obj := congrArg (fun z => z.obj) hab
-      have habBelow : a = b := ObjectProperty.FullSubcategory.ext habObj
-      subst b
-      have hg : g = 𝟙 a := Subsingleton.elim _ _
-      subst g
+      exact (Category.assoc _ _ _).trans hcond.symm
+    · let gNew : newPart a ha ⟶ newPart b hb := ObjectProperty.homMk g.hom
+      obtain rfl : a = b := ObjectProperty.FullSubcategory.ext
+        (congrArg (fun z => z.obj) (eq_of_hom_in_degree gNew))
+      obtain rfl : g = 𝟙 a := Subsingleton.elim _ _
       simp
 
 set_option backward.isDefEq.respectTransparency false in
@@ -3602,48 +2573,11 @@ private theorem attachmentLift_compat
   intro a
   apply limit.hom_ext
   intro x
-  calc
-    ((attachmentOldLift X s ≫ rawOldToStratumMatchingObjects X n m) ≫
-          Pi.π (fun c : matchingIndexDegree n m => successorBoundary X c) a) ≫
-          limit.π (successorRestrictedDiagram X a) x =
-        attachmentOldLift X s ≫ limit.π (filteredMatchingDiagram X n m) x.right := by
-          calc
-            ((attachmentOldLift X s ≫ rawOldToStratumMatchingObjects X n m) ≫
-                  Pi.π (fun c : matchingIndexDegree n m => successorBoundary X c) a) ≫
-                limit.π (successorRestrictedDiagram X a) x =
-              attachmentOldLift X s ≫
-                ((rawOldToStratumMatchingObjects X n m ≫
-                    Pi.π (fun c : matchingIndexDegree n m => successorBoundary X c) a) ≫
-                  limit.π (successorRestrictedDiagram X a) x) := by
-                    simp only [Category.assoc]
-            _ = attachmentOldLift X s ≫
-                (successorRawFromOld X a ≫
-                  limit.π (successorRestrictedDiagram X a) x) := by
-                    rw [rawOldToStratumMatchingObjects_π]
-            _ = attachmentOldLift X s ≫
-                limit.π (filteredMatchingDiagram X n m) x.right := by
-                  rw [successorRawFromOld_π]
-    _ = s.π.app ((oldEmbedding n m).obj x.right) := by
-          apply limit.lift_π
-    _ = s.π.app ((newEmbedding n m).obj a) ≫
-        (filteredMatchingDiagram X n (m + 1)).map (successorStepHom x) := by
-          rw [s.w (successorStepHom x)]
-    _ = s.π.app ((newEmbedding n m).obj a) ≫ X.map x.hom.hom.right := by rfl
-    _ = attachmentNewLift X s ≫
-        (Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map x.hom.hom.right) := by
-            simpa only [Category.assoc] using
-              (attachmentNewLift_π_assoc X s a (X.map x.hom.hom.right)).symm
-    _ = attachmentNewLift X s ≫
-        ((rawObjectsToStratumMatchingObjects X n m ≫
-            Pi.π (fun c : matchingIndexDegree n m => successorBoundary X c) a) ≫
-          limit.π (successorRestrictedDiagram X a) x) := by
-            rw [rawObjectsToStratumMatchingObjects_π,
-              Category.assoc, successorRawFromObject_π]
-    _ = ((attachmentNewLift X s ≫ rawObjectsToStratumMatchingObjects X n m) ≫
-        Pi.π (fun c : matchingIndexDegree n m => successorBoundary X c) a) ≫
-          limit.π (successorRestrictedDiagram X a) x := by
-            simp only [Category.assoc]
+  simp only [Category.assoc]
+  rw [rawOldToStratumMatchingObjects_π_assoc, successorRawFromOld_π,
+    rawObjectsToStratumMatchingObjects_π_assoc, successorRawFromObject_π,
+    attachmentNewLift_π_assoc]
+  exact (limit.lift_π _ _).trans (s.w (successorStepHom x)).symm
 
 private noncomputable def attachmentLift
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ}
@@ -3680,27 +2614,16 @@ private noncomputable def attachmentIsLimit
     apply pullback.hom_ext
     · apply limit.hom_ext
       intro a
-      let z := (oldEmbedding n m).obj a
-      have h := (hk z).trans (attachmentLift_fac X s z).symm
-      change k ≫ attachmentProjection X z = attachmentLift X s ≫ attachmentProjection X z at h
-      have hz : z.obj.obj.right.unop.len < m := a.property
-      rw [attachmentProjection_old X z hz] at h
-      have hza : oldPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-      cases hza
-      simpa [z, oldPart, oldEmbedding, attachmentCone, Category.assoc] using h
+      have h := (hk ((oldEmbedding n m).obj a)).trans (attachmentLift_fac X s _).symm
+      change k ≫ attachmentProjection X _ = _ at h
+      rw [attachmentProjection_old X _ a.property, ← Category.assoc, ← Category.assoc] at h
+      exact h
     · apply Pi.hom_ext _ _
       intro a
-      let z := (newEmbedding n m).obj a
-      have h := (hk z).trans (attachmentLift_fac X s z).symm
-      change k ≫ attachmentProjection X z = attachmentLift X s ≫ attachmentProjection X z at h
-      have hz : ¬ z.obj.obj.right.unop.len < m := by
-        change ¬ a.obj.obj.right.unop.len < m
-        rw [a.property]
-        exact Nat.lt_irrefl m
-      rw [attachmentProjection_new X z hz] at h
-      have hza : newPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-      cases hza
-      simpa [z, newPart, newEmbedding, attachmentCone, Category.assoc] using h
+      have h := (hk ((newEmbedding n m).obj a)).trans (attachmentLift_fac X s _).symm
+      change k ≫ attachmentProjection X _ = _ at h
+      rw [attachmentProjection_new X _ a.property.not_lt, ← Category.assoc, ← Category.assoc] at h
+      exact h
 
 private noncomputable def attachmentLimitCone
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
@@ -3713,7 +2636,6 @@ private noncomputable def rawMatchingAttachmentIso
     rawMatchingAttachment X n m ≅ filteredMatchingObject X n (m + 1) :=
   (limit.isoLimitCone (attachmentLimitCone X n m)).symm
 
-@[reassoc]
 private theorem attachmentIso_hom_projection
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ}
     (a : matchingIndexBelow n (m + 1)) :
@@ -3724,7 +2646,6 @@ private theorem attachmentIso_hom_projection
       limit.π (filteredMatchingDiagram X n (m + 1)) a = _
   exact limit.isoLimitCone_inv_π (attachmentLimitCone X n m) a
 
-@[reassoc]
 private theorem rawMatchingAttachmentIso_hom_fst
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     (rawMatchingAttachmentIso X n m).hom ≫
@@ -3733,28 +2654,11 @@ private theorem rawMatchingAttachmentIso_hom_fst
         (rawObjectsToStratumMatchingObjects X n m) := by
   apply limit.hom_ext
   intro a
-  let z := (oldEmbedding n m).obj a
-  have hz : z.obj.obj.right.unop.len < m := a.property
-  have hza : oldPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-  have hproj := attachmentIso_hom_projection X z
-  rw [attachmentProjection_old X z hz] at hproj
-  have hrestrict := filteredMatchingRestrict_π X (Nat.le_succ m) a
-  have hrestrict' : filteredMatchingRestrict X (Nat.le_succ m) ≫
-        limit.π (filteredMatchingDiagram X n m) a =
-      limit.π (filteredMatchingDiagram X n (m + 1)) z := by
-    simpa [z, oldEmbedding] using hrestrict
-  cases hza
-  have hchain : ((rawMatchingAttachmentIso X n m).hom ≫
-      filteredMatchingRestrict X (Nat.le_succ m)) ≫
-        limit.π (filteredMatchingDiagram X n m) a =
-      pullback.fst (rawOldToStratumMatchingObjects X n m)
-          (rawObjectsToStratumMatchingObjects X n m) ≫
-        limit.π (filteredMatchingDiagram X n m) (oldPart z hz) := by
-    rw [Category.assoc, hrestrict']
-    exact hproj
-  exact hchain
+  have hproj := attachmentIso_hom_projection X ((oldEmbedding n m).obj a)
+  rw [attachmentProjection_old X _ a.property] at hproj
+  rw [Category.assoc, filteredMatchingRestrict_π]
+  exact hproj
 
-@[reassoc]
 private theorem rawMatchingAttachmentIso_hom_new_π
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -3763,15 +2667,8 @@ private theorem rawMatchingAttachmentIso_hom_new_π
       pullback.snd (rawOldToStratumMatchingObjects X n m)
           (rawObjectsToStratumMatchingObjects X n m) ≫
         Pi.π (fun a : matchingIndexDegree n m => X.obj a.obj.obj.right) a := by
-  let z := (newEmbedding n m).obj a
-  have hz : ¬ z.obj.obj.right.unop.len < m := by
-    change ¬ a.obj.obj.right.unop.len < m
-    rw [a.property]
-    exact Nat.lt_irrefl m
-  have hza : newPart z hz = a := ObjectProperty.FullSubcategory.ext rfl
-  have hproj := attachmentIso_hom_projection X z
-  rw [attachmentProjection_new X z hz] at hproj
-  cases hza
+  have hproj := attachmentIso_hom_projection X ((newEmbedding n m).obj a)
+  rw [attachmentProjection_new X _ a.property.not_lt] at hproj
   exact hproj
 
 set_option backward.isDefEq.respectTransparency false in
@@ -3791,7 +2688,6 @@ private noncomputable def successorBoundaryIso
     (successorInverseDiagramIso X a)).symm
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem successorBoundaryIso_hom_π
     (X : CategoryTheory.SimplicialObject C) {n m : ℕ} (a : matchingIndexDegree n m)
     (b : CategoryTheory.SimplicialObject.matchingIndex m) :
@@ -3853,27 +2749,12 @@ private theorem rawObjectsToStratumMatchingObjects_compat
   apply limit.hom_ext
   intro b
   simp only [Category.assoc]
-  rw [rawStratumMatchingObjectsIso_hom_π_assoc,
-    rawObjectsToStratumMatchingObjects_π_assoc]
-  change Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-      successorRawFromObject X a ≫
-        ((successorBoundaryIso X a).hom ≫
-          CategoryTheory.SimplicialObject.matchingπ X m b) = _
-  rw [successorBoundaryIso_hom_π, successorRawFromObject_π]
-  rw [stratumObjectsToMatchingObjects_π_assoc]
-  have hm := CategoryTheory.SimplicialObject.matchingMap_π X m b
-  calc
-    Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map ((matchingIndexToSuccessor a).obj b).hom.hom.right =
-        Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map (eqToHom (newSourceEq a) ≫ b.obj.hom) := by rfl
-    _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-        (X.map (eqToHom (newSourceEq a)) ≫ X.map b.obj.hom) := by
-          rw [X.map_comp]
-    _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-        (X.map (eqToHom (newSourceEq a)) ≫
-          (CategoryTheory.SimplicialObject.matchingMap X m ≫
-            CategoryTheory.SimplicialObject.matchingπ X m b)) := by rw [hm]
+  rw [rawStratumMatchingObjectsIso_hom_π_assoc, rawObjectsToStratumMatchingObjects_π_assoc]
+  change _ ≫ successorRawFromObject X a ≫ ((successorBoundaryIso X a).hom ≫ matchingπ X m b) = _
+  rw [successorBoundaryIso_hom_π, successorRawFromObject_π,
+    stratumObjectsToMatchingObjects_π_assoc]
+  refine _ ≫= Eq.trans ?_ (_ ≫= (matchingMap_π X m b).symm)
+  exact X.map_comp (eqToHom (newSourceEq a)) b.obj.hom
 
 private noncomputable def rawToStandardAttachmentMap
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
@@ -3899,7 +2780,6 @@ private noncomputable def rawToStandardAttachmentIso
   asIso (rawToStandardAttachmentMap X n m)
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem rawToStandardAttachmentIso_hom_fst
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     (rawToStandardAttachmentIso X n m).hom ≫
@@ -3914,7 +2794,6 @@ private theorem rawToStandardAttachmentIso_hom_fst
   rw [pullback.lift_fst, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem rawToStandardAttachmentIso_hom_snd
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     (rawToStandardAttachmentIso X n m).hom ≫
@@ -3929,7 +2808,6 @@ private theorem rawToStandardAttachmentIso_hom_snd
   rw [pullback.lift_snd, Category.comp_id]
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem rawToStandardAttachmentIso_inv_fst
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     (rawToStandardAttachmentIso X n m).inv ≫
@@ -3961,7 +2839,6 @@ private noncomputable def standardMatchingAttachmentIso
   (rawToStandardAttachmentIso X n m).symm ≪≫ rawMatchingAttachmentIso X n m
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem standardMatchingAttachmentIso_hom_restrict
     (X : CategoryTheory.SimplicialObject C) (n m : ℕ) :
     (standardMatchingAttachmentIso X n m).hom ≫
@@ -3996,59 +2873,8 @@ private theorem standardMatchingAttachmentIso_hom_old_π
       pullback.fst (oldToStratumMatchingObjects X n m)
           (stratumObjectsToMatchingObjects X n m) ≫
         limit.π (filteredMatchingDiagram X n m) a := by
-  calc
-    (standardMatchingAttachmentIso X n m).hom ≫
-          limit.π (filteredMatchingDiagram X n (m + 1)) ((oldEmbedding n m).obj a) =
-        (standardMatchingAttachmentIso X n m).hom ≫
-          (filteredMatchingRestrict X (Nat.le_succ m) ≫
-            limit.π (filteredMatchingDiagram X n m) a) := by
-              have hr := filteredMatchingRestrict_π X (Nat.le_succ m) a
-              simpa [oldEmbedding] using congrArg
-                (fun t => (standardMatchingAttachmentIso X n m).hom ≫ t) hr.symm
-    _ = ((standardMatchingAttachmentIso X n m).hom ≫
-          filteredMatchingRestrict X (Nat.le_succ m)) ≫
-        limit.π (filteredMatchingDiagram X n m) a := by
-          simp only [Category.assoc]
-    _ = pullback.fst (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) ≫
-        limit.π (filteredMatchingDiagram X n m) a := by
-          rw [standardMatchingAttachmentIso_hom_restrict]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem filteredMatchingRestrict_naturality
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y)
-    {n m m' : ℕ} (h : m ≤ m') :
-    filteredMatchingMap f n m' ≫ filteredMatchingRestrict Y h =
-      filteredMatchingRestrict X h ≫ filteredMatchingMap f n m := by
-  apply limit.hom_ext
-  intro a
-  calc
-    (filteredMatchingMap f n m' ≫ filteredMatchingRestrict Y h) ≫
-          limit.π (filteredMatchingDiagram Y n m) a =
-        filteredMatchingMap f n m' ≫
-          limit.π (filteredMatchingDiagram Y n m') ((belowIncl h).obj a) := by
-            rw [Category.assoc, filteredMatchingRestrict_π]
-    _ = limit.π (filteredMatchingDiagram X n m') ((belowIncl h).obj a) ≫
-        f.app a.obj.obj.right := by
-          have hmap := filteredMatchingMap_π f n m' ((belowIncl h).obj a)
-          change filteredMatchingMap f n m' ≫
-              limit.π (filteredMatchingDiagram Y n m') ((belowIncl h).obj a) =
-            limit.π (filteredMatchingDiagram X n m') ((belowIncl h).obj a) ≫
-              f.app a.obj.obj.right at hmap
-          exact hmap
-    _ = (filteredMatchingRestrict X h ≫
-          limit.π (filteredMatchingDiagram X n m) a) ≫ f.app a.obj.obj.right := by
-            rw [filteredMatchingRestrict_π]
-    _ = filteredMatchingRestrict X h ≫
-        (limit.π (filteredMatchingDiagram X n m) a ≫ f.app a.obj.obj.right) := by
-          simp only [Category.assoc]
-    _ = filteredMatchingRestrict X h ≫
-        (filteredMatchingMap f n m ≫
-          limit.π (filteredMatchingDiagram Y n m) a) := by
-            rw [filteredMatchingMap_π]
-    _ = (filteredMatchingRestrict X h ≫ filteredMatchingMap f n m) ≫
-        limit.π (filteredMatchingDiagram Y n m) a := by
-          simp only [Category.assoc]
+  rw [← standardMatchingAttachmentIso_hom_restrict, Category.assoc, filteredMatchingRestrict_π]
+  rfl
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
@@ -4086,108 +2912,16 @@ private theorem standardMatchingAttachmentIso_naturality
   apply limit.hom_ext
   intro a
   by_cases h : a.obj.obj.right.unop.len < m
-  · let aOld := oldPart a h
-    have ha : (oldEmbedding n m).obj aOld = a := oldEmbedding_oldPart_eq a h
-    cases ha
-    calc
-      ((standardMatchingAttachmentIso X n m).hom ≫
-            filteredMatchingMap f n (m + 1)) ≫
-          limit.π (filteredMatchingDiagram Y n (m + 1)) ((oldEmbedding n m).obj aOld) =
-        (standardMatchingAttachmentIso X n m).hom ≫
-          (limit.π (filteredMatchingDiagram X n (m + 1))
-              ((oldEmbedding n m).obj aOld) ≫
-            f.app aOld.obj.obj.right) := by
-              have hmap := filteredMatchingMap_π f n (m + 1)
-                ((oldEmbedding n m).obj aOld)
-              change filteredMatchingMap f n (m + 1) ≫
-                    limit.π (filteredMatchingDiagram Y n (m + 1))
-                      ((oldEmbedding n m).obj aOld) =
-                  limit.π (filteredMatchingDiagram X n (m + 1))
-                      ((oldEmbedding n m).obj aOld) ≫ f.app aOld.obj.obj.right at hmap
-              rw [Category.assoc, hmap]
-      _ = pullback.fst (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          limit.π (filteredMatchingDiagram X n m) aOld ≫
-            f.app aOld.obj.obj.right := by
-              simpa only [Category.assoc] using
-                standardMatchingAttachmentIso_hom_old_π_assoc X n m aOld
-                  (f.app aOld.obj.obj.right)
-      _ = pullback.fst (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          (filteredMatchingMap f n m ≫
-            limit.π (filteredMatchingDiagram Y n m) aOld) := by
-              rw [filteredMatchingMap_π]
-      _ = matchingAttachmentMap f n m ≫
-          pullback.fst (oldToStratumMatchingObjects Y n m)
-            (stratumObjectsToMatchingObjects Y n m) ≫
-          limit.π (filteredMatchingDiagram Y n m) aOld := by
-            simpa only [Category.assoc] using
-              (matchingAttachmentMap_fst_assoc f n m
-                (limit.π (filteredMatchingDiagram Y n m) aOld)).symm
-      _ = matchingAttachmentMap f n m ≫
-          (standardMatchingAttachmentIso Y n m).hom ≫
-            limit.π (filteredMatchingDiagram Y n (m + 1))
-              ((oldEmbedding n m).obj aOld) := by
-                simpa only [Category.assoc] using congrArg
-                  (fun t => matchingAttachmentMap f n m ≫ t)
-                  (standardMatchingAttachmentIso_hom_old_π Y n m aOld).symm
-      _ = (matchingAttachmentMap f n m ≫
-            (standardMatchingAttachmentIso Y n m).hom) ≫
-          limit.π (filteredMatchingDiagram Y n (m + 1))
-            ((oldEmbedding n m).obj aOld) := by
-            simp only [Category.assoc]
-  · let aNew := newPart a h
-    have ha : (newEmbedding n m).obj aNew = a := newEmbedding_newPart_eq a h
-    cases ha
-    calc
-      ((standardMatchingAttachmentIso X n m).hom ≫
-            filteredMatchingMap f n (m + 1)) ≫
-          limit.π (filteredMatchingDiagram Y n (m + 1)) ((newEmbedding n m).obj aNew) =
-        (standardMatchingAttachmentIso X n m).hom ≫
-          (limit.π (filteredMatchingDiagram X n (m + 1))
-              ((newEmbedding n m).obj aNew) ≫
-            f.app aNew.obj.obj.right) := by
-              have hmap := filteredMatchingMap_π f n (m + 1)
-                ((newEmbedding n m).obj aNew)
-              change filteredMatchingMap f n (m + 1) ≫
-                    limit.π (filteredMatchingDiagram Y n (m + 1))
-                      ((newEmbedding n m).obj aNew) =
-                  limit.π (filteredMatchingDiagram X n (m + 1))
-                      ((newEmbedding n m).obj aNew) ≫ f.app aNew.obj.obj.right at hmap
-              rw [Category.assoc, hmap]
-      _ = pullback.snd (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) aNew ≫
-            f.app aNew.obj.obj.right := by
-              simpa only [Category.assoc] using
-                standardMatchingAttachmentIso_hom_new_π_assoc X n m aNew
-                  (f.app aNew.obj.obj.right)
-      _ = pullback.snd (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          (stratumObjectsMap f n m ≫
-            Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) aNew) := by
-              unfold stratumObjectsMap
-              rw [Pi.map_π]
-      _ = matchingAttachmentMap f n m ≫
-          pullback.snd (oldToStratumMatchingObjects Y n m)
-            (stratumObjectsToMatchingObjects Y n m) ≫
-          Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) aNew := by
-            simpa only [Category.assoc] using
-              (matchingAttachmentMap_snd_assoc f n m
-                (Pi.π (fun c : matchingIndexDegree n m =>
-                  Y.obj c.obj.obj.right) aNew)).symm
-      _ = matchingAttachmentMap f n m ≫
-          (standardMatchingAttachmentIso Y n m).hom ≫
-            limit.π (filteredMatchingDiagram Y n (m + 1))
-              ((newEmbedding n m).obj aNew) := by
-                simpa only [Category.assoc] using congrArg
-                  (fun t => matchingAttachmentMap f n m ≫ t)
-                  (standardMatchingAttachmentIso_hom_new_π Y n m aNew).symm
-      _ = (matchingAttachmentMap f n m ≫
-            (standardMatchingAttachmentIso Y n m).hom) ≫
-          limit.π (filteredMatchingDiagram Y n (m + 1))
-            ((newEmbedding n m).obj aNew) := by
-            simp only [Category.assoc]
+  · obtain ⟨b, rfl⟩ : ∃ b, (oldEmbedding n m).obj b = a := ⟨_, oldEmbedding_oldPart_eq a h⟩
+    rw [Category.assoc, Category.assoc, filteredMatchingMap_π,
+      standardMatchingAttachmentIso_hom_old_π_assoc, standardMatchingAttachmentIso_hom_old_π,
+      matchingAttachmentMap_fst_assoc, filteredMatchingMap_π]
+    rfl
+  · obtain ⟨b, rfl⟩ : ∃ b, (newEmbedding n m).obj b = a := ⟨_, newEmbedding_newPart_eq a h⟩
+    rw [Category.assoc, Category.assoc, filteredMatchingMap_π,
+      standardMatchingAttachmentIso_hom_new_π_assoc, standardMatchingAttachmentIso_hom_new_π,
+      matchingAttachmentMap_snd_assoc, stratumObjectsMap, Pi.map_π]
+    rfl
 
 /-- The target of the finite-stratum relative matching map. -/
 private noncomputable abbrev relativeStratumTarget
@@ -4355,7 +3089,6 @@ private noncomputable def productRelativeMatchingMap
   CategoryTheory.Limits.Pi.map fun _ =>
     CategoryTheory.SimplicialObject.relativeMatchingMap f m
 
-@[reassoc]
 private theorem productRelativeMatchingFst_π
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -4367,7 +3100,6 @@ private theorem productRelativeMatchingFst_π
   unfold productRelativeMatchingFst
   rw [Pi.map_π]
 
-@[reassoc]
 private theorem productRelativeMatchingSnd_π
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -4380,7 +3112,6 @@ private theorem productRelativeMatchingSnd_π
   unfold productRelativeMatchingSnd
   rw [Pi.map_π]
 
-@[reassoc]
 private theorem productRelativeMatchingMap_π
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -4393,7 +3124,6 @@ private theorem productRelativeMatchingMap_π
   rw [Pi.map_π]
 
 set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem sourceProductMap_π
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -4406,8 +3136,6 @@ private theorem sourceProductMap_π
   rw [Category.assoc, productRelativeMatchingMap_π,
     stratumObjectsToStandardIso_hom_π_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem targetIso_component_fst
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -4420,34 +3148,10 @@ private theorem targetIso_component_fst
     pullback.fst (stratumObjectsToMatchingObjects Y n m)
         (stratumMatchingObjectsMap f n m) ≫
       Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) a := by
-  calc
-    (((relativeStratumTargetIso f n m).hom ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.relativeMatchingObject f m) a) ≫
-        pullback.fst (CategoryTheory.SimplicialObject.matchingMap Y m)
-          ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f)) ≫
-      Y.map (eqToHom (newSourceEq a).symm) =
-    (relativeStratumTargetIso f n m).hom ≫
-      (Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.relativeMatchingObject f m) a ≫
-        relativeMatchingToStratumFst f a) := by
-          unfold relativeMatchingToStratumFst
-          simp only [Category.assoc]
-    _ = (relativeStratumTargetIso f n m).hom ≫
-        (productRelativeMatchingFst f n m ≫
-          Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) a) := by
-            rw [productRelativeMatchingFst_π]
-    _ = ((relativeStratumTargetIso f n m).hom ≫
-          productRelativeMatchingFst f n m) ≫
-        Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) a := by
-          simp only [Category.assoc]
-    _ = pullback.fst (stratumObjectsToMatchingObjects Y n m)
-          (stratumMatchingObjectsMap f n m) ≫
-        Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) a := by
-          rw [relativeStratumTargetIso_hom_fst]
+  rw [← relativeStratumTargetIso_hom_fst_assoc, productRelativeMatchingFst_π,
+    relativeMatchingToStratumFst]
+  simp only [Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
-@[reassoc]
 private theorem targetIso_component_snd
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
     (a : matchingIndexDegree n m) :
@@ -4460,146 +3164,27 @@ private theorem targetIso_component_snd
         (stratumMatchingObjectsMap f n m) ≫
       Pi.π (fun _ : matchingIndexDegree n m =>
         CategoryTheory.SimplicialObject.matchingObject X m) a := by
-  calc
-    ((relativeStratumTargetIso f n m).hom ≫
-        Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.relativeMatchingObject f m) a) ≫
-      pullback.snd (CategoryTheory.SimplicialObject.matchingMap Y m)
-        ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) =
-    (relativeStratumTargetIso f n m).hom ≫
-      (Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.relativeMatchingObject f m) a ≫
-        relativeMatchingToStratumSnd f a) := by
-          unfold relativeMatchingToStratumSnd
-          simp only [Category.assoc]
-    _ = (relativeStratumTargetIso f n m).hom ≫
-        (productRelativeMatchingSnd f n m ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject X m) a) := by
-              rw [productRelativeMatchingSnd_π]
-    _ = ((relativeStratumTargetIso f n m).hom ≫
-          productRelativeMatchingSnd f n m) ≫
-        Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.matchingObject X m) a := by
-            simp only [Category.assoc]
-    _ = pullback.snd (stratumObjectsToMatchingObjects Y n m)
-          (stratumMatchingObjectsMap f n m) ≫
-        Pi.π (fun _ : matchingIndexDegree n m =>
-          CategoryTheory.SimplicialObject.matchingObject X m) a := by
-            rw [relativeStratumTargetIso_hom_snd]
+  rw [← relativeStratumTargetIso_hom_snd_assoc, productRelativeMatchingSnd_π,
+    relativeMatchingToStratumSnd, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem relativeStratumMap_arrow_comm
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     (stratumObjectsToStandardIso X n m).hom ≫ productRelativeMatchingMap f n m =
       relativeStratumMap f n m ≫ (relativeStratumTargetIso f n m).hom := by
   apply Pi.hom_ext _ _
   intro a
+  rw [sourceProductMap_π]
   apply pullback.hom_ext
   · apply (cancel_mono (Y.map (eqToHom (newSourceEq a).symm))).1
-    calc
-      ((((stratumObjectsToStandardIso X n m).hom ≫
-              productRelativeMatchingMap f n m) ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.relativeMatchingObject f m) a) ≫
-          pullback.fst (CategoryTheory.SimplicialObject.matchingMap Y m)
-            ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f)) ≫
-        Y.map (eqToHom (newSourceEq a).symm) =
-      ((Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map (eqToHom (newSourceEq a)) ≫
-            CategoryTheory.SimplicialObject.relativeMatchingMap f m) ≫
-          pullback.fst (CategoryTheory.SimplicialObject.matchingMap Y m)
-            ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f)) ≫
-        Y.map (eqToHom (newSourceEq a).symm) := by
-          rw [sourceProductMap_π]
-      _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map (eqToHom (newSourceEq a)) ≫ f.app (op ⦋m⦌) ≫
-            Y.map (eqToHom (newSourceEq a).symm) := by
-              simpa only [Category.assoc] using congrArg
-                (fun t => (Pi.π (fun c : matchingIndexDegree n m =>
-                    X.obj c.obj.obj.right) a ≫ X.map (eqToHom (newSourceEq a))) ≫
-                  t ≫ Y.map (eqToHom (newSourceEq a).symm))
-                (CategoryTheory.SimplicialObject.relativeMatchingMap_fst f m)
-      _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          f.app a.obj.obj.right ≫ Y.map (eqToHom (newSourceEq a)) ≫
-            Y.map (eqToHom (newSourceEq a).symm) := by
-            have hn := f.naturality (eqToHom (newSourceEq a))
-            simpa only [Category.assoc] using congrArg
-              (fun t => Pi.π (fun c : matchingIndexDegree n m =>
-                X.obj c.obj.obj.right) a ≫ t ≫
-                  Y.map (eqToHom (newSourceEq a).symm)) hn
-      _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          f.app a.obj.obj.right := by
-            have hi : Y.map (eqToHom (newSourceEq a)) ≫
-                Y.map (eqToHom (newSourceEq a).symm) = 𝟙 _ := by
-              rw [← Y.map_comp, eqToHom_trans, eqToHom_refl, Y.map_id]
-            simpa only [Category.assoc, Category.comp_id] using congrArg
-              (fun t => (Pi.π (fun c : matchingIndexDegree n m =>
-                X.obj c.obj.obj.right) a ≫ f.app a.obj.obj.right) ≫ t) hi
-      _ = stratumObjectsMap f n m ≫
-          Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) a := by
-            unfold stratumObjectsMap
-            rw [Pi.map_π]
-      _ = relativeStratumMap f n m ≫
-          pullback.fst (stratumObjectsToMatchingObjects Y n m)
-              (stratumMatchingObjectsMap f n m) ≫
-            Pi.π (fun c : matchingIndexDegree n m => Y.obj c.obj.obj.right) a := by
-              simpa only [Category.assoc] using
-                (relativeStratumMap_fst_assoc f n m
-                  (Pi.π (fun c : matchingIndexDegree n m =>
-                    Y.obj c.obj.obj.right) a)).symm
-      _ = (((relativeStratumMap f n m ≫
-              (relativeStratumTargetIso f n m).hom) ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.relativeMatchingObject f m) a) ≫
-          pullback.fst (CategoryTheory.SimplicialObject.matchingMap Y m)
-            ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f)) ≫
-        Y.map (eqToHom (newSourceEq a).symm) := by
-          simpa only [Category.assoc] using congrArg
-            (fun t => relativeStratumMap f n m ≫ t)
-            (targetIso_component_fst f n m a).symm
-  · calc
-      (((stratumObjectsToStandardIso X n m).hom ≫
-              productRelativeMatchingMap f n m) ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.relativeMatchingObject f m) a) ≫
-          pullback.snd (CategoryTheory.SimplicialObject.matchingMap Y m)
-            ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) =
-      (Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map (eqToHom (newSourceEq a)) ≫
-            CategoryTheory.SimplicialObject.relativeMatchingMap f m) ≫
-          pullback.snd (CategoryTheory.SimplicialObject.matchingMap Y m)
-            ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) := by
-              rw [sourceProductMap_π]
-      _ = Pi.π (fun c : matchingIndexDegree n m => X.obj c.obj.obj.right) a ≫
-          X.map (eqToHom (newSourceEq a)) ≫
-            CategoryTheory.SimplicialObject.matchingMap X m := by
-              simpa only [Category.assoc] using congrArg
-                (fun t => (Pi.π (fun c : matchingIndexDegree n m =>
-                  X.obj c.obj.obj.right) a ≫ X.map (eqToHom (newSourceEq a))) ≫ t)
-                (CategoryTheory.SimplicialObject.relativeMatchingMap_snd f m)
-      _ = stratumObjectsToMatchingObjects X n m ≫
-          Pi.π (fun _ : matchingIndexDegree n m =>
-            CategoryTheory.SimplicialObject.matchingObject X m) a := by
-              exact (stratumObjectsToMatchingObjects_π X n m a).symm
-      _ = relativeStratumMap f n m ≫
-          pullback.snd (stratumObjectsToMatchingObjects Y n m)
-              (stratumMatchingObjectsMap f n m) ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.matchingObject X m) a := by
-                simpa only [Category.assoc] using
-                  (relativeStratumMap_snd_assoc f n m
-                    (Pi.π (fun _ : matchingIndexDegree n m =>
-                      CategoryTheory.SimplicialObject.matchingObject X m) a)).symm
-      _ = ((relativeStratumMap f n m ≫
-              (relativeStratumTargetIso f n m).hom) ≫
-            Pi.π (fun _ : matchingIndexDegree n m =>
-              CategoryTheory.SimplicialObject.relativeMatchingObject f m) a) ≫
-          pullback.snd (CategoryTheory.SimplicialObject.matchingMap Y m)
-            ((CategoryTheory.SimplicialObject.matchingObjectFunctor m).map f) := by
-              simpa only [Category.assoc] using congrArg
-                (fun t => relativeStratumMap f n m ≫ t)
-                (targetIso_component_snd f n m a).symm
+    have h := targetIso_component_fst f n m a
+    simp only [Category.assoc] at h ⊢
+    rw [h, relativeStratumMap_fst_assoc, stratumObjectsMap, Pi.map_π,
+      relativeMatchingMap_fst_assoc, f.naturality_assoc, ← Y.map_comp, eqToHom_trans,
+      eqToHom_refl, Y.map_id, Category.comp_id]
+  · have h := targetIso_component_snd f n m a
+    simp only [Category.assoc] at h ⊢
+    rw [h, relativeStratumMap_snd_assoc, relativeMatchingMap_snd,
+      stratumObjectsToMatchingObjects_π]
 
 private noncomputable def relativeStratumMapArrowIso
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
@@ -4624,30 +3209,7 @@ private theorem attachmentFirstMap_compat
       (pullback.snd (oldToStratumMatchingObjects X n m)
           (stratumObjectsToMatchingObjects X n m) ≫ stratumObjectsMap f n m) ≫
         stratumObjectsToMatchingObjects Y n m := by
-  calc
-    pullback.fst (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) ≫
-        (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m) =
-      (pullback.fst (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) ≫
-        oldToStratumMatchingObjects X n m) ≫ stratumMatchingObjectsMap f n m := by
-          simp only [Category.assoc]
-    _ = (pullback.snd (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) ≫
-        stratumObjectsToMatchingObjects X n m) ≫ stratumMatchingObjectsMap f n m := by
-          rw [pullback.condition]
-    _ = pullback.snd (oldToStratumMatchingObjects X n m)
-        (stratumObjectsToMatchingObjects X n m) ≫
-          (stratumObjectsToMatchingObjects X n m ≫
-            stratumMatchingObjectsMap f n m) := by simp only [Category.assoc]
-    _ = pullback.snd (oldToStratumMatchingObjects X n m)
-        (stratumObjectsToMatchingObjects X n m) ≫
-          (stratumObjectsMap f n m ≫
-            stratumObjectsToMatchingObjects Y n m) := by
-              rw [stratumObjectsToMatchingObjects_naturality]
-    _ = (pullback.snd (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) ≫ stratumObjectsMap f n m) ≫
-        stratumObjectsToMatchingObjects Y n m := by simp only [Category.assoc]
+  rw [pullback.condition_assoc, Category.assoc, stratumObjectsToMatchingObjects_naturality]
 
 /-- The first factor from the source attachment into `T`. -/
 private noncomputable def attachmentFirstMap
@@ -4671,7 +3233,6 @@ private theorem attachmentFirstMap_fst
         (stratumObjectsToMatchingObjects X n m) := by
   apply pullback.lift_fst
 
-@[reassoc]
 private theorem attachmentFirstMap_snd
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     attachmentFirstMap f n m ≫
@@ -4692,25 +3253,7 @@ private theorem attachmentSecondMap_compat
           (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
           (stratumObjectsToMatchingObjects Y n m) ≫
         stratumObjectsToMatchingObjects Y n m := by
-  calc
-    (pullback.fst
-          (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-          (stratumObjectsToMatchingObjects Y n m) ≫ filteredMatchingMap f n m) ≫
-        oldToStratumMatchingObjects Y n m =
-      pullback.fst
-          (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-          (stratumObjectsToMatchingObjects Y n m) ≫
-        (filteredMatchingMap f n m ≫ oldToStratumMatchingObjects Y n m) := by
-          simp only [Category.assoc]
-    _ = pullback.fst
-          (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-          (stratumObjectsToMatchingObjects Y n m) ≫
-        (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m) := by
-          rw [oldToStratumMatchingObjects_naturality]
-    _ = pullback.snd
-          (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-          (stratumObjectsToMatchingObjects Y n m) ≫
-        stratumObjectsToMatchingObjects Y n m := pullback.condition
+  rw [Category.assoc, oldToStratumMatchingObjects_naturality, pullback.condition]
 
 /-- The second factor from `T` into the target attachment. -/
 private noncomputable def attachmentSecondMap
@@ -4725,7 +3268,6 @@ private noncomputable def attachmentSecondMap
       (stratumObjectsToMatchingObjects Y n m))
     (attachmentSecondMap_compat f n m)
 
-@[reassoc]
 private theorem attachmentSecondMap_fst
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     attachmentSecondMap f n m ≫
@@ -4736,7 +3278,6 @@ private theorem attachmentSecondMap_fst
           (stratumObjectsToMatchingObjects Y n m) ≫ filteredMatchingMap f n m := by
   apply pullback.lift_fst
 
-@[reassoc]
 private theorem attachmentSecondMap_snd
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     attachmentSecondMap f n m ≫
@@ -4752,40 +3293,10 @@ private theorem attachmentMap_factorization
     attachmentFirstMap f n m ≫ attachmentSecondMap f n m =
       matchingAttachmentMap f n m := by
   apply pullback.hom_ext
-  · calc
-      (attachmentFirstMap f n m ≫ attachmentSecondMap f n m) ≫
-            pullback.fst (oldToStratumMatchingObjects Y n m)
-              (stratumObjectsToMatchingObjects Y n m) =
-          attachmentFirstMap f n m ≫
-            (pullback.fst
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) ≫
-              filteredMatchingMap f n m) := by
-                rw [Category.assoc, attachmentSecondMap_fst]
-      _ = pullback.fst (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          filteredMatchingMap f n m := by
-            rw [attachmentFirstMap_fst_assoc]
-      _ = matchingAttachmentMap f n m ≫
-          pullback.fst (oldToStratumMatchingObjects Y n m)
-            (stratumObjectsToMatchingObjects Y n m) :=
-        (matchingAttachmentMap_fst f n m).symm
-  · calc
-      (attachmentFirstMap f n m ≫ attachmentSecondMap f n m) ≫
-            pullback.snd (oldToStratumMatchingObjects Y n m)
-              (stratumObjectsToMatchingObjects Y n m) =
-          attachmentFirstMap f n m ≫
-            pullback.snd
-              (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-              (stratumObjectsToMatchingObjects Y n m) := by
-                rw [Category.assoc, attachmentSecondMap_snd]
-      _ = pullback.snd (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫ stratumObjectsMap f n m := by
-              rw [attachmentFirstMap_snd]
-      _ = matchingAttachmentMap f n m ≫
-          pullback.snd (oldToStratumMatchingObjects Y n m)
-            (stratumObjectsToMatchingObjects Y n m) :=
-        (matchingAttachmentMap_snd f n m).symm
+  · rw [Category.assoc, attachmentSecondMap_fst, attachmentFirstMap_fst_assoc,
+      matchingAttachmentMap_fst]
+  · rw [Category.assoc, attachmentSecondMap_snd, attachmentFirstMap_snd,
+      matchingAttachmentMap_snd]
 
 private noncomputable def intermediateToRelativeTarget
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
@@ -4800,7 +3311,6 @@ private noncomputable def intermediateToRelativeTarget
     (by
       rw [Category.assoc, pullback.condition])
 
-@[reassoc]
 private theorem intermediateToRelativeTarget_fst
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     intermediateToRelativeTarget f n m ≫
@@ -4811,7 +3321,6 @@ private theorem intermediateToRelativeTarget_fst
         (stratumObjectsToMatchingObjects Y n m) := by
   apply pullback.lift_fst
 
-@[reassoc]
 private theorem intermediateToRelativeTarget_snd
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ) :
     intermediateToRelativeTarget f n m ≫
@@ -4831,96 +3340,8 @@ private theorem attachmentFirstSquare_comm
   apply pullback.hom_ext
   · rw [Category.assoc, intermediateToRelativeTarget_fst,
       attachmentFirstMap_snd, Category.assoc, relativeStratumMap_fst]
-  · calc
-      (attachmentFirstMap f n m ≫ intermediateToRelativeTarget f n m) ≫
-            pullback.snd (stratumObjectsToMatchingObjects Y n m)
-              (stratumMatchingObjectsMap f n m) =
-          attachmentFirstMap f n m ≫
-            (pullback.fst
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) ≫
-              oldToStratumMatchingObjects X n m) := by
-                rw [Category.assoc, intermediateToRelativeTarget_snd]
-      _ = pullback.fst (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          oldToStratumMatchingObjects X n m := by
-            rw [attachmentFirstMap_fst_assoc]
-      _ = pullback.snd (oldToStratumMatchingObjects X n m)
-            (stratumObjectsToMatchingObjects X n m) ≫
-          stratumObjectsToMatchingObjects X n m := pullback.condition
-      _ = (pullback.snd (oldToStratumMatchingObjects X n m)
-              (stratumObjectsToMatchingObjects X n m) ≫ relativeStratumMap f n m) ≫
-            pullback.snd (stratumObjectsToMatchingObjects Y n m)
-              (stratumMatchingObjectsMap f n m) := by
-                rw [Category.assoc, relativeStratumMap_snd]
-
-private noncomputable def attachmentFirstSquareLift
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone (intermediateToRelativeTarget f n m)
-      (relativeStratumMap f n m)) :
-    s.pt ⟶ matchingAttachment X n m :=
-  pullback.lift
-    (s.fst ≫ pullback.fst
-      (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-      (stratumObjectsToMatchingObjects Y n m))
-    s.snd
-    (by
-      have hc := congrArg (fun t => t ≫
-        pullback.snd (stratumObjectsToMatchingObjects Y n m)
-          (stratumMatchingObjectsMap f n m)) s.condition
-      simpa only [Category.assoc, intermediateToRelativeTarget_snd,
-        relativeStratumMap_snd] using hc)
-
-@[reassoc]
-private theorem attachmentFirstSquareLift_snd
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone (intermediateToRelativeTarget f n m)
-      (relativeStratumMap f n m)) :
-    attachmentFirstSquareLift f n m s ≫
-        pullback.snd (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) = s.snd := by
-  apply pullback.lift_snd
-
-@[reassoc]
-private theorem attachmentFirstSquareLift_fst
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone (intermediateToRelativeTarget f n m)
-      (relativeStratumMap f n m)) :
-    attachmentFirstSquareLift f n m s ≫
-        pullback.fst (oldToStratumMatchingObjects X n m)
-          (stratumObjectsToMatchingObjects X n m) =
-      s.fst ≫ pullback.fst
-        (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-        (stratumObjectsToMatchingObjects Y n m) := by
-  apply pullback.lift_fst
-
-private theorem attachmentFirstSquareLift_first
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone (intermediateToRelativeTarget f n m)
-      (relativeStratumMap f n m)) :
-    attachmentFirstSquareLift f n m s ≫ attachmentFirstMap f n m = s.fst := by
-  apply pullback.hom_ext
-  · rw [Category.assoc, attachmentFirstMap_fst, attachmentFirstSquareLift_fst]
-  · calc
-      (attachmentFirstSquareLift f n m s ≫ attachmentFirstMap f n m) ≫
-            pullback.snd
-              (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-              (stratumObjectsToMatchingObjects Y n m) =
-          attachmentFirstSquareLift f n m s ≫
-            (pullback.snd (oldToStratumMatchingObjects X n m)
-              (stratumObjectsToMatchingObjects X n m) ≫ stratumObjectsMap f n m) := by
-                rw [Category.assoc, attachmentFirstMap_snd]
-      _ = s.snd ≫ stratumObjectsMap f n m := by
-            rw [attachmentFirstSquareLift_snd_assoc]
-      _ = s.fst ≫
-          pullback.snd
-            (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-            (stratumObjectsToMatchingObjects Y n m) := by
-        have hc := congrArg (fun t => t ≫
-          pullback.fst (stratumObjectsToMatchingObjects Y n m)
-            (stratumMatchingObjectsMap f n m)) s.condition
-        simpa only [Category.assoc, intermediateToRelativeTarget_fst,
-          relativeStratumMap_fst] using hc.symm
+  · rw [Category.assoc, intermediateToRelativeTarget_snd, attachmentFirstMap_fst_assoc,
+      pullback.condition, Category.assoc, relativeStratumMap_snd]
 
 /-- The first factor is the base change of the finite-stratum relative matching map. -/
 private theorem attachmentFirstMap_isPullback
@@ -4930,120 +3351,14 @@ private theorem attachmentFirstMap_isPullback
       (pullback.snd (oldToStratumMatchingObjects X n m)
         (stratumObjectsToMatchingObjects X n m))
       (intermediateToRelativeTarget f n m)
-      (relativeStratumMap f n m) where
-  w := attachmentFirstSquare_comm f n m
-  isLimit' := ⟨PullbackCone.IsLimit.mk (attachmentFirstSquare_comm f n m)
-    (fun s => attachmentFirstSquareLift f n m s)
-    (fun s => attachmentFirstSquareLift_first f n m s)
-    (fun s => attachmentFirstSquareLift_snd f n m s)
-    (fun s k hk₁ hk₂ => by
-      apply pullback.hom_ext
-      · calc
-          k ≫ pullback.fst (oldToStratumMatchingObjects X n m)
-                (stratumObjectsToMatchingObjects X n m) =
-              k ≫ (attachmentFirstMap f n m ≫
-                pullback.fst
-                  (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                  (stratumObjectsToMatchingObjects Y n m)) := by
-                    rw [attachmentFirstMap_fst]
-          _ = (k ≫ attachmentFirstMap f n m) ≫
-              pullback.fst
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) := by
-                  simp only [Category.assoc]
-          _ = s.fst ≫ pullback.fst
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) := by rw [hk₁]
-          _ = attachmentFirstSquareLift f n m s ≫
-              pullback.fst (oldToStratumMatchingObjects X n m)
-                (stratumObjectsToMatchingObjects X n m) :=
-            (attachmentFirstSquareLift_fst f n m s).symm
-      · exact hk₂.trans (attachmentFirstSquareLift_snd f n m s).symm)⟩
-
-private noncomputable def attachmentSecondSquareLift
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone
-      (pullback.fst (oldToStratumMatchingObjects Y n m)
-        (stratumObjectsToMatchingObjects Y n m))
-      (filteredMatchingMap f n m)) :
-    s.pt ⟶ matchingIntermediate f n m :=
-  pullback.lift s.snd
-    (s.fst ≫ pullback.snd (oldToStratumMatchingObjects Y n m)
-      (stratumObjectsToMatchingObjects Y n m))
-    (by
-      have hc := congrArg (fun t => t ≫ oldToStratumMatchingObjects Y n m) s.condition
-      calc
-        s.snd ≫
-              (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m) =
-            s.snd ≫
-              (filteredMatchingMap f n m ≫ oldToStratumMatchingObjects Y n m) := by
-                rw [oldToStratumMatchingObjects_naturality]
-        _ = s.fst ≫
-            (pullback.fst (oldToStratumMatchingObjects Y n m)
-                (stratumObjectsToMatchingObjects Y n m) ≫
-              oldToStratumMatchingObjects Y n m) := by
-                simpa only [Category.assoc] using hc.symm
-        _ = s.fst ≫
-            (pullback.snd (oldToStratumMatchingObjects Y n m)
-                (stratumObjectsToMatchingObjects Y n m) ≫
-              stratumObjectsToMatchingObjects Y n m) := by
-                rw [pullback.condition]
-        _ = (s.fst ≫ pullback.snd (oldToStratumMatchingObjects Y n m)
-              (stratumObjectsToMatchingObjects Y n m)) ≫
-            stratumObjectsToMatchingObjects Y n m := by simp only [Category.assoc])
-
-@[reassoc]
-private theorem attachmentSecondSquareLift_fst
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone
-      (pullback.fst (oldToStratumMatchingObjects Y n m)
-        (stratumObjectsToMatchingObjects Y n m))
-      (filteredMatchingMap f n m)) :
-    attachmentSecondSquareLift f n m s ≫
-        pullback.fst
-          (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-          (stratumObjectsToMatchingObjects Y n m) = s.snd := by
-  apply pullback.lift_fst
-
-@[reassoc]
-private theorem attachmentSecondSquareLift_snd
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone
-      (pullback.fst (oldToStratumMatchingObjects Y n m)
-        (stratumObjectsToMatchingObjects Y n m))
-      (filteredMatchingMap f n m)) :
-    attachmentSecondSquareLift f n m s ≫
-        pullback.snd
-          (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-          (stratumObjectsToMatchingObjects Y n m) =
-      s.fst ≫ pullback.snd (oldToStratumMatchingObjects Y n m)
-        (stratumObjectsToMatchingObjects Y n m) := by
-  apply pullback.lift_snd
-
-private theorem attachmentSecondSquareLift_second
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
-    (s : PullbackCone
-      (pullback.fst (oldToStratumMatchingObjects Y n m)
-        (stratumObjectsToMatchingObjects Y n m))
-      (filteredMatchingMap f n m)) :
-    attachmentSecondSquareLift f n m s ≫ attachmentSecondMap f n m = s.fst := by
-  apply pullback.hom_ext
-  · calc
-      (attachmentSecondSquareLift f n m s ≫ attachmentSecondMap f n m) ≫
-            pullback.fst (oldToStratumMatchingObjects Y n m)
-              (stratumObjectsToMatchingObjects Y n m) =
-          attachmentSecondSquareLift f n m s ≫
-            (pullback.fst
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) ≫
-              filteredMatchingMap f n m) := by
-                rw [Category.assoc, attachmentSecondMap_fst]
-      _ = s.snd ≫ filteredMatchingMap f n m := by
-            rw [attachmentSecondSquareLift_fst_assoc]
-      _ = s.fst ≫ pullback.fst (oldToStratumMatchingObjects Y n m)
-            (stratumObjectsToMatchingObjects Y n m) := s.condition.symm
-  · rw [Category.assoc, attachmentSecondMap_snd,
-      attachmentSecondSquareLift_snd]
+      (relativeStratumMap f n m) := by
+  refine IsPullback.of_right (h₁₂ := pullback.fst _ _) (h₂₂ := pullback.snd _ _) ?_
+    (attachmentFirstSquare_comm f n m) (IsPullback.of_bot (v₂₁ := pullback.fst _ _) ?_
+      (intermediateToRelativeTarget_snd f n m).symm (IsPullback.of_hasPullback _ _).flip)
+  · rw [attachmentFirstMap_fst, relativeStratumMap_snd]
+    exact IsPullback.of_hasPullback _ _
+  · rw [intermediateToRelativeTarget_fst]
+    exact IsPullback.of_hasPullback _ _
 
 /-- The second factor is a base change of the preceding filtered matching map. -/
 private theorem attachmentSecondMap_isPullback
@@ -5055,33 +3370,10 @@ private theorem attachmentSecondMap_isPullback
         (stratumObjectsToMatchingObjects Y n m))
       (pullback.fst (oldToStratumMatchingObjects Y n m)
         (stratumObjectsToMatchingObjects Y n m))
-      (filteredMatchingMap f n m) where
-  w := attachmentSecondMap_fst f n m
-  isLimit' := ⟨PullbackCone.IsLimit.mk (attachmentSecondMap_fst f n m)
-    (fun s => attachmentSecondSquareLift f n m s)
-    (fun s => attachmentSecondSquareLift_second f n m s)
-    (fun s => attachmentSecondSquareLift_fst f n m s)
-    (fun s k hk₁ hk₂ => by
-      apply pullback.hom_ext
-      · exact hk₂.trans (attachmentSecondSquareLift_fst f n m s).symm
-      · calc
-          k ≫ pullback.snd
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) =
-              k ≫ (attachmentSecondMap f n m ≫
-                pullback.snd (oldToStratumMatchingObjects Y n m)
-                  (stratumObjectsToMatchingObjects Y n m)) := by
-                    rw [attachmentSecondMap_snd]
-          _ = (k ≫ attachmentSecondMap f n m) ≫
-              pullback.snd (oldToStratumMatchingObjects Y n m)
-                (stratumObjectsToMatchingObjects Y n m) := by simp only [Category.assoc]
-          _ = s.fst ≫ pullback.snd (oldToStratumMatchingObjects Y n m)
-                (stratumObjectsToMatchingObjects Y n m) := by rw [hk₁]
-          _ = attachmentSecondSquareLift f n m s ≫
-              pullback.snd
-                (oldToStratumMatchingObjects X n m ≫ stratumMatchingObjectsMap f n m)
-                (stratumObjectsToMatchingObjects Y n m) :=
-            (attachmentSecondSquareLift_snd f n m s).symm)⟩
+      (filteredMatchingMap f n m) := by
+  refine IsPullback.of_right ?_ (attachmentSecondMap_fst f n m) (IsPullback.of_hasPullback _ _).flip
+  rw [attachmentSecondMap_snd, oldToStratumMatchingObjects_naturality]
+  exact (IsPullback.of_hasPullback _ _).flip
 
 private theorem productRelativeMatchingMap_trivialFibration
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n m : ℕ)
@@ -5147,44 +3439,13 @@ private theorem filteredMatchingMap_succ_trivialFibration
     (filteredMatchingMapSuccessorArrowIso f n m)).1
       (matchingAttachmentMap_trivialFibration f n m hstage hrelative)
 
-private def filteredZeroCone (X : CategoryTheory.SimplicialObject C)
-    (n : ℕ) (Z : C) : Cone (filteredMatchingDiagram X n 0) where
-  pt := Z
-  π :=
-    { app := fun a => isEmptyElim a
-      naturality := by
-        intro a
-        exact isEmptyElim a }
-
-private noncomputable def filteredZeroIsTerminal
-    (X : CategoryTheory.SimplicialObject C) (n : ℕ) :
-    IsTerminal (filteredMatchingObject X n 0) :=
-  IsTerminal.ofUniqueHom
-    (fun Z => limit.lift (filteredMatchingDiagram X n 0) (filteredZeroCone X n Z))
-    (fun _ _ => by
-      apply limit.hom_ext
-      intro a
-      exact isEmptyElim a)
-
-private noncomputable def filteredZeroObjectIso
-    (X Y : CategoryTheory.SimplicialObject C) (n : ℕ) :
-    filteredMatchingObject X n 0 ≅ filteredMatchingObject Y n 0 :=
-  (filteredZeroIsTerminal X n).uniqueUpToIso (filteredZeroIsTerminal Y n)
-
-private theorem filteredMatchingMap_zero_eq_iso_hom
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
-    filteredMatchingMap f n 0 = (filteredZeroObjectIso X Y n).hom :=
-  (filteredZeroIsTerminal Y n).hom_ext _ _
-
-private instance filteredMatchingMap_zero_isIso
-    {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
-    IsIso (filteredMatchingMap f n 0) := by
-  rw [filteredMatchingMap_zero_eq_iso_hom]
-  infer_instance
-
 private theorem filteredMatchingMap_zero_trivialFibration
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :
     HomotopicalAlgebra.trivialFibrations C (filteredMatchingMap f n 0) := by
+  have := isIso_of_isTerminal
+    (isLimitEquivIsTerminalOfIsEmpty C _ (limit.isLimit (filteredMatchingDiagram X n 0)))
+    (isLimitEquivIsTerminalOfIsEmpty C _ (limit.isLimit (filteredMatchingDiagram Y n 0)))
+    (filteredMatchingMap f n 0)
   exact (HomotopicalAlgebra.trivialFibrations C).of_isIso _
 
 set_option backward.isDefEq.respectTransparency false in
@@ -5207,33 +3468,10 @@ private theorem filteredTotalObjectIso_naturality
       filteredMatchingMap f n n ≫ (filteredTotalObjectIso Y n).hom := by
   apply limit.hom_ext
   intro a
-  calc
-    ((filteredTotalObjectIso X n).hom ≫
-          (CategoryTheory.SimplicialObject.matchingObjectFunctor n).map f) ≫
-        CategoryTheory.SimplicialObject.matchingπ Y n a =
-      (filteredTotalObjectIso X n).hom ≫
-        (CategoryTheory.SimplicialObject.matchingπ X n a ≫ f.app a.obj.right) := by
-          rw [Category.assoc,
-            CategoryTheory.SimplicialObject.matchingObjectFunctor_map_π]
-    _ = limit.π (filteredMatchingDiagram X n n) ((belowTotalInverse n).obj a) ≫
-        f.app a.obj.right := by
-          simpa only [Category.assoc] using
-            filteredTotalObjectIso_hom_π_assoc X n a (f.app a.obj.right)
-    _ = filteredMatchingMap f n n ≫
-        limit.π (filteredMatchingDiagram Y n n) ((belowTotalInverse n).obj a) := by
-          have hmap := filteredMatchingMap_π f n n ((belowTotalInverse n).obj a)
-          change filteredMatchingMap f n n ≫
-              limit.π (filteredMatchingDiagram Y n n) ((belowTotalInverse n).obj a) =
-            limit.π (filteredMatchingDiagram X n n) ((belowTotalInverse n).obj a) ≫
-              f.app a.obj.right at hmap
-          exact hmap.symm
-    _ = filteredMatchingMap f n n ≫
-        ((filteredTotalObjectIso Y n).hom ≫
-          CategoryTheory.SimplicialObject.matchingπ Y n a) := by
-            rw [filteredTotalObjectIso_hom_π]
-    _ = (filteredMatchingMap f n n ≫ (filteredTotalObjectIso Y n).hom) ≫
-        CategoryTheory.SimplicialObject.matchingπ Y n a := by
-          simp only [Category.assoc]
+  change (_ ≫ _) ≫ matchingπ Y n a = (_ ≫ _) ≫ matchingπ Y n a
+  rw [Category.assoc, Category.assoc, matchingObjectFunctor_map_π,
+    filteredTotalObjectIso_hom_π_assoc, filteredTotalObjectIso_hom_π, filteredMatchingMap_π]
+  rfl
 
 private noncomputable def filteredTotalMapArrowIso
     {X Y : CategoryTheory.SimplicialObject C} (f : X ⟶ Y) (n : ℕ) :

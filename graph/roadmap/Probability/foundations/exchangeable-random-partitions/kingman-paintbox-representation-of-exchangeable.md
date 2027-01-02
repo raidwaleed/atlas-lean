@@ -37,7 +37,7 @@ and if $S$ denotes the decreasing rearrangement of the frequencies of the blocks
 ## Related topics
 
 - [Paintbox sampling from GEM weights gives the Ewens partition](../../../Biology/population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/paintbox-sampling-from-gem-gives-the-ewens-partition.md): an example, with Poisson–Dirichlet($\theta$) masses
-- [Almost-sure l1 convergence of nested Ewens frequencies to GEM and PD](../../../Biology/population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ranked-ewens-frequencies-converge-to-pd-theta.md): the block frequencies of the Ewens partition
+- [Almost-sure l1 convergence of nested Ewens frequencies to GEM and PD](../../../Biology/population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/mass-preservation-and-ranking-give-almost-sure-ewens-convergence-in-l1.md): the block frequencies of the Ewens partition
 
 ## Sources
 

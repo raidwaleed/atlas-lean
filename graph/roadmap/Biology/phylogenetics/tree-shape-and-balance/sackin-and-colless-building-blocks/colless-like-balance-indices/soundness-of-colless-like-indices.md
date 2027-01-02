@@ -8,16 +8,6 @@ $C_{D,f}$ is sound if and only if $\delta_f(T_1) \ne \delta_f(T_2)$ for every pa
 
 The source's claims beyond the statement above. If $D$ costs $O(k)$ on $k$ values and each $f(k)$ costs $O(k)$, then $C_{D,f}(T)$ is computable in $O(n)$ time for $T$ with $n$ leaves.
 
-## Depends on
-
-- [The f-size of a rooted tree](f-size-of-a-rooted-tree.md)
-- [Dissimilarity of a finite sequence](dissimilarity-of-a-finite-sequence.md)
-- [Colless-like balance index](colless-like-balance-index.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 If two different fully symmetric trees had equal $f$-size, joining them under a common root gives a non-symmetric tree with balance value $0$ at the root and $0$ elsewhere; conversely, if all fully symmetric trees have distinct $f$-sizes, induction from the leaves shows that a zero index forces equal child shapes at each node. Naive choices fail: with the leaf count as size, a node whose children are the star with four leaves and $FS_{2,2}$ can have zero dissimilarity.

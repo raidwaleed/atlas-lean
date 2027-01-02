@@ -46,19 +46,19 @@ The converse is not claimed: $\gamma \cdot \tau$ and $\tau$ can have different p
   morphisms that preserve the origin
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md), for the
   isomorphism classes as orbits of $\operatorname{Sp}_{2g}(\mathbb{Z})$
+- [Lower bound for half-integral theta constants](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/one-le-half-char-max.md), since the half-integral grid is contained in the level grid for even $r$.
+- [Theta functions of a given order and their residue basis](order-theta-functions-and-their-residue-basis.md)
+- [Characteristic coordinates at division points](characteristic-coordinates-at-division-points.md)
+- [Sampling double-order theta functions at square level](sampling-double-order-theta-functions-at-square-level.md)
+- [Hilbert's Nullstellensatz](../../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/hilbert-nullstellensatz.md), on affine charts to identify the two reduced closed images from their complex points.
+- [Dual abelian variety](../../rigidity-line-bundles-and-duality/dual-abelian-variety.md), items 2 and 3, for pullback of the homomorphism of a line bundle.
+- [Homomorphisms and Tate modules](../../../grothendieck-topologies/etale-cohomology-of-abelian-varieties/homomorphisms-and-tate-modules/homomorphisms-of-abelian-varieties-and-tate-modules.md), item 2, to cancel $r^2$ in the polarization identity.
 
 ## Expansion
 
-First compare the statement with the two works below, which study theta constants through the equations
-of the abelian variety. A good expansion has pages for:
+Compare the statement and conventions with the two works below. Put $n=r^2$. Use the characteristic basis of $T_n$ in the specified order, not a basis up to an arbitrary change of theta coordinates. Its projective values at all $n$-division points follow from the value at zero by the same monomial matrices for both period matrices. A quadric in these coordinates gives an element of $T_{2n}$. Sampling detects whether it vanishes identically, hence determines the quadrics of the image.
 
-- the theta functions of order $m$ for the lattice $\mathbb{Z}^g + \tau \mathbb{Z}^g$, a space of
-  dimension $m^g$, with the basis given by Fourier series, the basis given by the functions $z \mapsto
-  \theta_{(m_1, m_2)}(\tau, rz)$ for $m = r^2$, and a member that does not vanish at the origin for $m \ge
-  2$;
-- the lemma that, for $n = r^2$, a theta function of order $2n$ that vanishes at the $n^{2g}$ points of
-  order dividing $n$ is zero, so that $N_r(\tau)$ determines the quadrics that contain the image of the
-  embedding by the theta functions of order $n$.
+Recover the common closed image from those quadrics. The two embeddings match the origins, so the resulting isomorphism is a group homomorphism. The hyperplane bundle identifies the $n$th powers of the theta bundles; cancel $n$ on homomorphisms to the dual, not on line bundles. Apply the period classification.
 
 ## Related topics
 

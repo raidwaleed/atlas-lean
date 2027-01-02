@@ -34,7 +34,7 @@ Contact tracing enters through $\alpha_u$ (traced exposed moved to quarantine) a
 susceptibility of quarantined susceptibles and $\psi_q$ the rate at which they are released. The
 model has a line of disease-free equilibria $(S_u(0), 0, \dots, 0)$ for $S_u(0) > 0$ (which holds for every parameter tuple $P$ without requiring the epidemiological admissibility inequalities).
 
-## Expansion
+## Remarks
 
 A susceptible making an effective contact is quarantined with probability $(1-p)$ if not infected,
 quarantined while infected with probability $qp$, or infected without being traced with probability

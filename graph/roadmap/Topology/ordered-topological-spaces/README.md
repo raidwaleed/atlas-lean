@@ -2,6 +2,9 @@
 
 Order topologies and order-closed topologies on ordered sets: the intermediate value theorem, compactness of intervals, monotone functions and their one-sided limits, liminf and limsup, local extrema, semicontinuity, the extended real line, upper, lower, Scott and Lawson topologies, topological lattices, and Priestley and Esakia spaces.
 
+Mathematics Subject Classification (MSC2020): 06F30, 54F05.
+
+- [Gaps, compactness and monotone extension in ordered spaces: core results](gaps-compactness-and-monotone-core-results.md)
 - [Order topology and interval bases](order-topology-and-interval-bases/README.md)
 - [Strict left limits in the order topology](strict-left-limits-in-the-order-topology/README.md)
 - [Continuity is equivalent to lower and upper semicontinuity](continuity-is-equivalent-to-lower-and-upper-semi/README.md)
@@ -30,4 +33,5 @@ Order topologies and order-closed topologies on ordered sets: the intermediate v
 - [Upper bound for a continuous image of a compact set](upper-bound-for-a-continuous-image-of-a-compact-set.md)
 - [Limits preserve non-strict inequalities](limits-preserve-non-strict-inequalities.md)
 - [Compact range of a continuous periodic function](compact-range-of-a-continuous-periodic-function.md)
+- [Compact semilattices, continuous characters and the Lawson topology](topological-lattices-and-compact-semilattices/README.md)
 - [A local minimum on a set pulls back along a continuous map](local-minima-pull-back-along-continuous-maps.md)

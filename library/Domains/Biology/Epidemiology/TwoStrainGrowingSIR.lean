@@ -221,10 +221,6 @@ private theorem β₁_mul_threshold₁ : P.β₁ * P.threshold₁ = P.γ₁ + P.
   rw [threshold₁]
   field_simp [P.β₁_pos.ne']
 
-private theorem β₂_mul_threshold₂ : P.β₂ * P.threshold₂ = P.γ₂ + P.lam := by
-  rw [threshold₂]
-  field_simp [P.β₂_pos.ne']
-
 private theorem lam_add_ω_pos : 0 < P.lam + P.ω :=
   add_pos_of_pos_of_nonneg P.lam_pos P.ω_nonneg
 

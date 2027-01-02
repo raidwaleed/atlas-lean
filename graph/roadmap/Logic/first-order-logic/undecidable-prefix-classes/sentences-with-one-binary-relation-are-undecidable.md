@@ -18,6 +18,13 @@ The source's claims beyond the statement above. Börger, Grädel and Gurevich li
 - [The Kalmár–Surányi class with prefix ∀*∃ is undecidable](kalmar-suranyi-forall-star-exists.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
+## Expansion
+
+A second route to the theorem starts from [three-variable logic with one binary relation](../undecidable-fragments-of-first-order-logic/calculus-of-relations/three-variable-logic-with-one-binary-relation.md), whose validity problem is undecidable.
+
+- For a formula $\varphi$ of that logic, let $\psi$ be a [prenex form](../automated-deduction/prenex-transformation-preserves-equivalence.md) of the sentence that binds all free variables of $\neg\varphi$ by existential quantifiers. Prove that $\psi$ belongs to the class of the theorem, and that $\varphi$ is valid exactly when $\psi$ is true in no structure.
+- Prove that $\psi$ can be computed from $\varphi$ on the codes. A procedure that decides the class would then also decide validity, with its two answers exchanged.
+
 ## Sources
 
 - E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Perspectives in Mathematical Logic, Springer, 1997, doi:[10.1007/978-3-642-59207-2](https://doi.org/10.1007/978-3-642-59207-2), read in the authors' copy at <https://web.eecs.umich.edu/~gurevich/Books/00.pdf>, whose printed page numbers are used: the introduction, p. 6; Definition 1.3.1, p. 8; Table 1.1, p. 10; Section 2.1.1, Theorem 2.1.1, p. 19, and Definition 2.1.6, p. 24; Theorem 3.1.23 and Corollary 3.1.24, pp. 112–113; the historical remarks of Section 3.4, p. 146; and Exercise 5.3.6, p. 222.

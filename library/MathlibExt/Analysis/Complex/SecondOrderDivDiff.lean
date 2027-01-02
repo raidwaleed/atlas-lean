@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.RemovableSingularity
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # The second-order divided difference of a holomorphic function

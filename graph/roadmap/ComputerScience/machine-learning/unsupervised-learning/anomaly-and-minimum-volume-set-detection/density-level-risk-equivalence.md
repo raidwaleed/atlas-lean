@@ -13,6 +13,12 @@ $$
 In particular, for every measurable $f:X\to\mathbb R$, the error $S_{\mu,h,\rho}(f)$
 vanishes if and only if $R_P(f)=R_P^*$.
 
+The hypothesis $\mu\{h=\rho\}=0$ cannot be dropped. Take $Q=\mu$, $h\equiv1$ and $\rho=1$, so that
+$\{h>\rho\}$ is empty and the [posterior](labelled-mixture-posterior.md) is $1/2$ almost
+everywhere. Every score $f$ then has $R_P(f)=R_P^*$, but $f\equiv1$ selects all of $X$, so
+$S_{\mu,h,\rho}(f)=1$. With $f_n\equiv1$ the right side of the equivalence holds and the left side
+fails.
+
 ## Depends on
 
 - [Symmetric difference error for density level detection](density-level-detection-error.md)

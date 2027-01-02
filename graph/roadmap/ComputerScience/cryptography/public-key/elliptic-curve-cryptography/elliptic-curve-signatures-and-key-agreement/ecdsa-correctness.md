@@ -4,15 +4,6 @@ Every ECDSA signature output by the signing algorithm is accepted by the verific
 
 **Theorem.** Fix ECDSA domain parameters: $E$ over $\mathbb{F}_q$, $G$ of prime order $n$, the message-to-integer map $e(\cdot)$ and the field-element conversion $x\mapsto\bar x$, shared by signer and verifier. Let $d\in[1,n-1]$ and $Q=[d]G$, and suppose the signing algorithm, run on a message $M$ with per-message secret $k$, outputs $(r,s)$. Then the verification algorithm accepts $(r,s)$ on $M$ under $Q$.
 
-## Depends on
-
-- [ECDSA](ecdsa.md)
-- [Correctness of a signature scheme](../../../security-games/generic-security-games/correct-4.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 The signer outputs only $r,s\in[1,n-1]$, so the range check passes, and verification recomputes the same $e$. With $u=es^{-1}$ and $v=rs^{-1}$ modulo $n$,

@@ -21,7 +21,8 @@ open Finset Polynomial
 
 namespace MetaMathlibExt.FiniteFieldLine
 
-variable {K L F : Type} [Field K] [Fintype K] [Field L] [Fintype L] [Algebra K L]
+variable {K : Type*} {L : Type*} {F : Type*} [Field K] [Fintype K] [Field L] [Fintype L]
+  [Algebra K L]
   [Field F] [Fintype F] [Algebra K F]
 
 omit [Fintype F] in
@@ -39,9 +40,12 @@ private lemma period_iff [Finite F] (x : F) (m : ℕ) :
     exact minpoly.dvd K x (he.trans (sub_eq_zero.mpr h))
 
 omit [Fintype F] in
-private lemma orbit_product [Finite F] (x y : F) :
-    ∏ i ∈ range (Module.finrank K F), (y - x ^ (Fintype.card K ^ i)) =
-      (aeval y (minpoly K x)) ^ (Module.finrank K F / (minpoly K x).natDegree) := by
+/-- Over a finite extension of a finite field, multiplying the linear factors of the
+Frobenius iterates through the extension degree gives a power of the minimal polynomial.
+The exponent is the extension degree divided by the minimal polynomial degree. -/
+public lemma orbit_product_polynomial [Finite F] (x : F) :
+    ∏ i ∈ range (Module.finrank K F), (X - C (x ^ (Fintype.card K ^ i))) =
+      (minpoly K x).map (algebraMap K F) ^ (Module.finrank K F / (minpoly K x).natDegree) := by
   let P := minpoly K x
   let d := P.natDegree
   let q := Fintype.card K
@@ -79,21 +83,29 @@ private lemma orbit_product [Finite F] (x y : F) :
         aeval_algHom_apply, minpoly.aeval, map_zero]
     · rw [hm.natDegree_map, natDegree_prod_of_monic _ _ (fun i _ => monic_X_sub_C _)]
       simp [d, P]
-  have he : (∏ i ∈ range d, (y - a i)) = aeval y P := by
-    rw [← eval_map_algebraMap, hprod, eval_prod]
-    simp only [eval_sub, eval_X, eval_C]
-  have hrep (k : ℕ) : ∏ i ∈ range (d * k), (y - a i) = aeval y P ^ k := by
+  have hrep (k : ℕ) : ∏ i ∈ range (d * k), (X - C (a i)) =
+      P.map (algebraMap K F) ^ k := by
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [Nat.mul_succ, Nat.add_comm, prod_range_add, he, pow_succ', ← ih]
+      rw [Nat.mul_succ, Nat.add_comm, prod_range_add, ← hprod, pow_succ', ← ih]
       congr 1
       refine prod_congr rfl fun i _ => ?_
-      change y - x ^ (q ^ (d + i)) = _
+      change X - C (x ^ (q ^ (d + i))) = _
       rw [pow_add, pow_mul, show x ^ (q ^ d) = x from hper]
   simpa only [Nat.mul_div_cancel' hd] using hrep (Module.finrank K F / d)
 
-private lemma moment_sum [DecidableEq K] (w : K[X] →* ℂ) :
+omit [Fintype F] in
+private lemma orbit_product [Finite F] (x y : F) :
+    ∏ i ∈ range (Module.finrank K F), (y - x ^ (Fintype.card K ^ i)) =
+      (aeval y (minpoly K x)) ^ (Module.finrank K F / (minpoly K x).natDegree) := by
+  simpa only [eval_prod, eval_sub, eval_X, eval_C, eval_pow, eval_map_algebraMap] using
+    congrArg (Polynomial.eval y) (orbit_product_polynomial (K := K) x)
+
+/-- For a multiplicative weight on polynomials over a finite field, the prime power moment
+at the degree of a finite extension is the sum over elements of the extension of the weight
+of the minimal polynomial raised to the extension degree divided by its degree. -/
+public lemma moment_sum [DecidableEq K] (w : K[X] →* ℂ) :
     moment w (Module.finrank K F) =
       ∑ x : F, w (minpoly K x) ^ (Module.finrank K F / (minpoly K x).natDegree) := by
   let m := Module.finrank K F

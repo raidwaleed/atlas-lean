@@ -41,6 +41,10 @@ $$
 
 The second congruence is interpreted in the integers.
 
+## Proof sketch
+
+Harvey's proof of Theorem 3: step 1 leaves $x\in[0,2p)$ in the same class modulo $p$. Since $0\le Y<4p<\beta$, the precomputed-quotient bound gives $0\le WY-qp<Yp/\beta+p<2p$, so $t$ is a representative of $WY$ in $[0,2p)$. Then $x+t\in[0,4p)$ and $(x+2p)-t\in(0,4p)$, both below $\beta$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Harvey works over a prime field where the prime is congruent to one modulo the transform length (§1). The update above occurs in decimation in time and when the forward transform is run in reverse (§4).

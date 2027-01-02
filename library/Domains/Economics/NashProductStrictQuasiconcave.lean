@@ -12,7 +12,6 @@ public import Domains.Economics.Consumer.DemandUniqueness
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -26,7 +25,9 @@ $d \in S$ and a pair of $S$ above $d$) are not used.
 
 ## Implementation notes
 
-The proof splits on whether $x - d$ and $y - d$ are ordered alike in both coordinates.
+For $x,y \in S$ strictly above $d$ in both coordinates and real $a,b > 0$ with $a+b=1$,
+the proof writes $H(ax+by)-\min(H(x),H(y))$ as a sum of three nonnegative terms.
+If all three vanish, then $x=y$.
 -/
 
 set_option autoImplicit false
@@ -48,106 +49,58 @@ public theorem strictQuasiconcaveOn_nashProduct_of_convex {S : Set (ℝ × ℝ)}
     (d : ℝ × ℝ) :
     MathlibExt.Economics.Consumer.StrictQuasiconcaveOn {s ∈ S | d.1 < s.1 ∧ d.2 < s.2}
       fun s : ℝ × ℝ ↦ (s.1 - d.1) * (s.2 - d.2) := by
-  refine ⟨?_, ?_⟩
-  · intro x hx y hy a b ha hb hab
-    obtain ⟨hxS, hx1, hx2⟩ := hx
-    obtain ⟨hyS, hy1, hy2⟩ := hy
-    refine ⟨hconv hxS hyS ha hb hab, ?_, ?_⟩
-    · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul]
-      have hm : 0 < min (x.1 - d.1) (y.1 - d.1) := lt_min (sub_pos.mpr hx1) (sub_pos.mpr hy1)
-      have h₁ := mul_le_mul_of_nonneg_left (min_le_left (x.1 - d.1) (y.1 - d.1)) ha
-      have h₂ := mul_le_mul_of_nonneg_left (min_le_right (x.1 - d.1) (y.1 - d.1)) hb
-      have h₃ : a * min (x.1 - d.1) (y.1 - d.1) + b * min (x.1 - d.1) (y.1 - d.1) =
-          min (x.1 - d.1) (y.1 - d.1) := by rw [← add_mul, hab, one_mul]
-      have h₄ : a * d.1 + b * d.1 = d.1 := by rw [← add_mul, hab, one_mul]
-      nlinarith
-    · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-      have hm : 0 < min (x.2 - d.2) (y.2 - d.2) := lt_min (sub_pos.mpr hx2) (sub_pos.mpr hy2)
-      have h₁ := mul_le_mul_of_nonneg_left (min_le_left (x.2 - d.2) (y.2 - d.2)) ha
-      have h₂ := mul_le_mul_of_nonneg_left (min_le_right (x.2 - d.2) (y.2 - d.2)) hb
-      have h₃ : a * min (x.2 - d.2) (y.2 - d.2) + b * min (x.2 - d.2) (y.2 - d.2) =
-          min (x.2 - d.2) (y.2 - d.2) := by rw [← add_mul, hab, one_mul]
-      have h₄ : a * d.2 + b * d.2 = d.2 := by rw [← add_mul, hab, one_mul]
-      nlinarith
-  · intro x hx y hy hxy a b ha hb hab
-    obtain ⟨-, hx1, hx2⟩ := hx
-    obtain ⟨-, hy1, hy2⟩ := hy
-    simp only [Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul]
-    -- Gains relative to the disagreement point.
-    set u₁ := x.1 - d.1 with hu₁
-    set u₂ := x.2 - d.2 with hu₂
-    set v₁ := y.1 - d.1 with hv₁
-    set v₂ := y.2 - d.2 with hv₂
-    have hu₁0 : 0 < u₁ := sub_pos.mpr hx1
-    have hu₂0 : 0 < u₂ := sub_pos.mpr hx2
-    have hv₁0 : 0 < v₁ := sub_pos.mpr hy1
-    have hv₂0 : 0 < v₂ := sub_pos.mpr hy2
-    have e₁ : a * x.1 + b * y.1 - d.1 = a * u₁ + b * v₁ := by
-      rw [hu₁, hv₁]; linear_combination d.1 * hab
-    have e₂ : a * x.2 + b * y.2 - d.2 = a * u₂ + b * v₂ := by
-      rw [hu₂, hv₂]; linear_combination d.2 * hab
-    rw [e₁, e₂]
-    -- The two points differ in some coordinate.
-    have hne : u₁ ≠ v₁ ∨ u₂ ≠ v₂ := by
-      by_contra h
-      push Not at h
-      exact hxy (Prod.ext (by linarith [h.1]) (by linarith [h.2]))
-    rcases lt_or_ge ((u₁ - v₁) * (u₂ - v₂)) 0 with hneg | hnn
-    · -- Opposite orders: the product at the mixture exceeds the weighted mean of the products.
-      have key : (a * u₁ + b * v₁) * (a * u₂ + b * v₂) =
-          a * (u₁ * u₂) + b * (v₁ * v₂) - a * b * ((u₁ - v₁) * (u₂ - v₂)) := by
-        have hb' : b = 1 - a := by linarith
-        subst hb'; ring
-      rw [key]
-      have hab0 : 0 < a * b := mul_pos ha hb
-      have hD : 0 < a * b * -((u₁ - v₁) * (u₂ - v₂)) := mul_pos hab0 (neg_pos.mpr hneg)
-      rcases le_total (u₁ * u₂) (v₁ * v₂) with h | h
-      · rw [min_eq_left h]
-        have hP : a * (u₁ * u₂) + b * (u₁ * u₂) = u₁ * u₂ := by rw [← add_mul, hab, one_mul]
-        nlinarith [mul_nonneg hb.le (sub_nonneg.mpr h)]
-      · rw [min_eq_right h]
-        have hQ : a * (v₁ * v₂) + b * (v₁ * v₂) = v₁ * v₂ := by rw [← add_mul, hab, one_mul]
-        nlinarith [mul_nonneg ha.le (sub_nonneg.mpr h)]
-    · -- Same order: the mixture dominates the smaller point coordinatewise, strictly in one.
-      have hcomp : (u₁ ≤ v₁ ∧ u₂ ≤ v₂) ∨ (v₁ ≤ u₁ ∧ v₂ ≤ u₂) := by
-        rcases le_total u₁ v₁ with h1 | h1 <;> rcases le_total u₂ v₂ with h2 | h2
-        · exact Or.inl ⟨h1, h2⟩
-        · have h0 : (u₁ - v₁) * (u₂ - v₂) = 0 := le_antisymm (by nlinarith) hnn
-          rcases mul_eq_zero.mp h0 with h | h
-          · exact Or.inr ⟨by linarith, h2⟩
-          · exact Or.inl ⟨h1, by linarith⟩
-        · have h0 : (u₁ - v₁) * (u₂ - v₂) = 0 := le_antisymm (by nlinarith) hnn
-          rcases mul_eq_zero.mp h0 with h | h
-          · exact Or.inl ⟨by linarith, h2⟩
-          · exact Or.inr ⟨h1, by linarith⟩
-        · exact Or.inr ⟨h1, h2⟩
-      have ha' : a = 1 - b := by linarith
-      rcases hcomp with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · -- `x` is below `y`: compare with the product at `x`.
-        refine lt_of_le_of_lt (min_le_left _ _) ?_
-        have hA : u₁ ≤ a * u₁ + b * v₁ := by rw [ha']; nlinarith
-        have hB : u₂ ≤ a * u₂ + b * v₂ := by rw [ha']; nlinarith
-        have hBpos : 0 < a * u₂ + b * v₂ := by positivity
-        rcases hne with h | h
-        · have hA' : u₁ < a * u₁ + b * v₁ := by
-            rw [ha']; nlinarith [lt_of_le_of_ne h1 h]
-          linarith [mul_lt_mul_of_pos_right hA' hBpos, mul_le_mul_of_nonneg_left hB hu₁0.le]
-        · have hB' : u₂ < a * u₂ + b * v₂ := by
-            rw [ha']; nlinarith [lt_of_le_of_ne h2 h]
-          linarith [mul_le_mul_of_nonneg_right hA hBpos.le, mul_lt_mul_of_pos_left hB' hu₁0]
-      · -- `y` is below `x`: compare with the product at `y`.
-        refine lt_of_le_of_lt (min_le_right _ _) ?_
-        have hb' : b = 1 - a := by linarith
-        have hA : v₁ ≤ a * u₁ + b * v₁ := by rw [hb']; nlinarith
-        have hB : v₂ ≤ a * u₂ + b * v₂ := by rw [hb']; nlinarith
-        have hBpos : 0 < a * u₂ + b * v₂ := by positivity
-        rcases hne with h | h
-        · have hA' : v₁ < a * u₁ + b * v₁ := by
-            rw [hb']; nlinarith [lt_of_le_of_ne h1 (Ne.symm h)]
-          linarith [mul_lt_mul_of_pos_right hA' hBpos, mul_le_mul_of_nonneg_left hB hv₁0.le]
-        · have hB' : v₂ < a * u₂ + b * v₂ := by
-            rw [hb']; nlinarith [lt_of_le_of_ne h2 (Ne.symm h)]
-          linarith [mul_le_mul_of_nonneg_right hA hBpos.le, mul_lt_mul_of_pos_left hB' hv₁0]
+  refine ⟨hconv.inter ((convex_Ioi d.1).prod (convex_Ioi d.2)), ?_⟩
+  rintro x ⟨-, hx1, hx2⟩ y ⟨-, hy1, hy2⟩ hxy a b ha hb hab
+  simp only [Prod.fst_add, Prod.smul_fst, Prod.snd_add, Prod.smul_snd, smul_eq_mul]
+  -- Gains relative to the disagreement point.
+  set u₁ := x.1 - d.1 with hu₁
+  set u₂ := x.2 - d.2 with hu₂
+  set v₁ := y.1 - d.1 with hv₁
+  set v₂ := y.2 - d.2 with hv₂
+  have hu₁0 : 0 < u₁ := sub_pos.mpr hx1
+  have hu₂0 : 0 < u₂ := sub_pos.mpr hx2
+  have hv₁0 : 0 < v₁ := sub_pos.mpr hy1
+  have hv₂0 : 0 < v₂ := sub_pos.mpr hy2
+  have e₁ : a * x.1 + b * y.1 - d.1 = a * u₁ + b * v₁ := by
+    rw [hu₁, hv₁]; linear_combination d.1 * hab
+  have e₂ : a * x.2 + b * y.2 - d.2 = a * u₂ + b * v₂ := by
+    rw [hu₂, hv₂]; linear_combination d.2 * hab
+  rw [e₁, e₂]
+  -- By AM-GM the mixed term is at least twice the smaller endpoint product.
+  set m := min (u₁ * u₂) (v₁ * v₂)
+  have hP : m ≤ u₁ * u₂ := min_le_left _ _
+  have hQ : m ≤ v₁ * v₂ := min_le_right _ _
+  have hm : 0 < m := lt_min (mul_pos hu₁0 hu₂0) (mul_pos hv₁0 hv₂0)
+  have hmix : 2 * m ≤ u₁ * v₂ + v₁ * u₂ := by
+    refine two_mul_le_add_of_sq_le_mul (by positivity) (by positivity) ?_
+    calc
+      m ^ 2 = m * m := sq m
+      _ ≤ u₁ * u₂ * (v₁ * v₂) := mul_le_mul hP hQ hm.le (hm.le.trans hP)
+      _ = u₁ * v₂ * (v₁ * u₂) := by ac_rfl
+  -- If the mixture does not improve on m, all three nonnegative terms must vanish.
+  by_contra! hle
+  have hsum : a ^ 2 * (u₁ * u₂ - m) + b ^ 2 * (v₁ * v₂ - m) +
+      a * b * (u₁ * v₂ + v₁ * u₂ - 2 * m) ≤ 0 := by
+    linear_combination hle - (a + b + 1) * m * hab
+  have h1 := mul_nonneg (sq_nonneg a) (sub_nonneg.mpr hP)
+  have h2 := mul_nonneg (sq_nonneg b) (sub_nonneg.mpr hQ)
+  have h3 := mul_nonneg (mul_pos ha hb).le (sub_nonneg.mpr hmix)
+  have hzero := le_antisymm hsum (add_nonneg (add_nonneg h1 h2) h3)
+  rw [add_eq_zero_iff_of_nonneg (add_nonneg h1 h2) h3, add_eq_zero_iff_of_nonneg h1 h2,
+    mul_eq_zero_iff_left (sq_pos_of_pos ha).ne', mul_eq_zero_iff_left (sq_pos_of_pos hb).ne',
+    mul_eq_zero_iff_left (mul_pos ha hb).ne', sub_eq_zero, sub_eq_zero, sub_eq_zero] at hzero
+  obtain ⟨⟨hP', hQ'⟩, hmix'⟩ := hzero
+  -- One gain agrees, and equality of the products then forces the other to agree.
+  have hprod := hP'.trans hQ'.symm
+  have hdiff : (u₁ - v₁) * (u₂ - v₂) = 0 := by linear_combination hP' + hQ' - hmix'
+  apply hxy
+  suffices u₁ = v₁ ∧ u₂ = v₂ from Prod.ext (sub_left_inj.mp this.1) (sub_left_inj.mp this.2)
+  rw [mul_eq_zero, sub_eq_zero, sub_eq_zero] at hdiff
+  rcases hdiff with h | h
+  · rw [← h] at hprod
+    exact ⟨h, mul_left_cancel₀ hu₁0.ne' hprod⟩
+  · rw [← h] at hprod
+    exact ⟨mul_right_cancel₀ hu₂0.ne' hprod, h⟩
 
 -- Derived from `strictQuasiconcaveOn_nashProduct_of_convex`, which needs neither compactness, nor
 -- `d ∈ S`, nor a pair of `S` above `d`.

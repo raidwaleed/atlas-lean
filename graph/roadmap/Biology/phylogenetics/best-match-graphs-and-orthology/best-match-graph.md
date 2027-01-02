@@ -8,7 +8,7 @@ $$\mathrm{lca}_T(x, y) \preceq_T \mathrm{lca}_T(x, y') \quad \text{for every lea
 
 The **best match graph** (BMG) $\vec G(T, \sigma)$ is the vertex-colored digraph on $L(T)$ with an arc $(x, y)$ exactly when $y$ is a best match of $x$.
 
-## Expansion
+## Remarks
 
 If $x$ and $y$ are orthologs, their last common ancestor is a speciation. A gene $y'$ of species $\sigma(y)$ closer to $x$ would sit in the subtree of $x$, and the two subtrees below the speciation would then share the color $\sigma(y)$, which forces a duplication. Hence $y$ is a best match of $x$ and vice versa. Best matches are neither unique nor transitive, in contrast to the clusters-of-orthologous-groups picture.
 

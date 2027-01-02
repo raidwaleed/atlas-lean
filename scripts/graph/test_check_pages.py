@@ -16,8 +16,10 @@ import sys
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from scripts import clean_git_environment  # noqa: F401
 from scripts.graph import card_moves, cards, check_pages, fragments
 from scripts.graph import generate_wiki as wiki
 from scripts.graph import graph_batch
@@ -368,17 +370,13 @@ class Imports(unittest.TestCase):
         listed = {(module, name) for module, names in check_pages.IMPORTED.items() for name in names
                   if module in aliases.values()}
         # The docstrings name the functions they mirror or follow, which are no uses.
-        mentioned = {("generate_wiki", "slugify"), ("generate_wiki", "DISPLAY_MATH"), ("sync_wiki", "KINDS"),
-                     ("sync_wiki", "read_rows"), ("graph_batch", "math_issues"), ("fragments", "read_links")}
+        mentioned = {("generate_wiki", "slugify"), ("sync_wiki", "KINDS"), ("sync_wiki", "read_rows"),
+                     ("graph_batch", "math_issues"), ("fragments", "read_links")}
         self.assertEqual(used - mentioned, listed)
 
     def test_the_mirrored_slug_is_the_generators(self) -> None:
         for title in ("Groups and rings", "Poincaré duality", "A" * 70, "  -- ", "Lie groups: Ⅱ"):
             self.assertEqual(check_pages.slugify(title), wiki.slugify(title))
-
-    def test_the_mirrored_display_math_is_the_generators(self) -> None:
-        self.assertEqual((check_pages.DISPLAY_MATH.pattern, check_pages.DISPLAY_MATH.flags),
-                         (wiki.DISPLAY_MATH.pattern, wiki.DISPLAY_MATH.flags))
 
     def test_the_mirrored_kinds_are_the_syncs(self) -> None:
         self.assertEqual(check_pages.KINDS, sync.KINDS)
@@ -915,6 +913,17 @@ class Lean(Fixture):
                                                         "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"})
         self.assertFound(self.check(head), "lean", "credits MathlibExt.Foo.a, which the change removes or renames")
 
+    def test_a_removed_declaration_its_row_credits_to_mathlib_is_no_error(self) -> None:
+        # Mathlib has the result now, under the same name: the change drops the project's copy and relinks the row.
+        relinked = json.loads(row("Algebra/a.md", af(3)))
+        relinked["object"] = [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4",
+                               "location": {"declaration": "MathlibExt.Foo.a", "module": "Mathlib.Foo"}}]
+        relinked["extensions"] = {"org.autoform": {"mathlib": True}}
+        lean = {"library/MathlibExt/Foo.lean": "namespace MathlibExt.Foo\n\n/-- The group $g$. -/\n"
+                                               "theorem g : 1 = 1 := rfl\n\nend MathlibExt.Foo\n"}
+        head = self.repo.commit({**self.links(rows_with(a_md=json.dumps(relinked))), **lean})
+        self.assertEqual(self.errors(self.check(head)), [])
+
     def test_a_declaration_the_head_declares_in_another_file_is_not_removed(self) -> None:
         # The change takes `a` out of its file, but a file of the head's libraries that it leaves alone, under
         # library/, declares it too: the row's credit stands.
@@ -945,6 +954,61 @@ class Lean(Fixture):
         head = self.repo.commit({"library/MathlibExt/Bar.lean": copy, "library/MathlibExt/Foo.lean":
                                  BASE["library/MathlibExt/Foo.lean"].replace("theorem a", "private theorem a")})
         self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.a, which the change removes")
+
+    def test_a_declaration_made_private_is_looked_for_in_the_other_files(self) -> None:
+        # The change makes `a` private in its file; the row's credit stands while a file it leaves alone declares `a`.
+        foo, zoo = "library/MathlibExt/Foo.lean", "library/MathlibExt/Zoo.lean"
+        public = BASE[foo]
+        private = public.replace("theorem a", "private theorem a")
+        base = self.repo.commit({zoo: public.replace("theorem g", "theorem z")})
+        head = self.repo.commit({foo: private})
+        self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+        # With no public copy left, it is an error, whether the private one is in the change's file or in another.
+        for other, left in ((None, private),
+                            (private.replace("theorem g", "theorem z"), public.replace("theorem a", "theorem b"))):
+            with self.subTest(other=other):
+                base = self.repo.commit({foo: public, zoo: other})
+                head = self.repo.commit({foo: left})
+                self.assertFound(self.check(head, base=base), "lean", "credits MathlibExt.Foo.a, which the change "
+                                 f"leaves private ({foo}): relink the row to its successor, keeping its id, or hold "
+                                 "the declaration back (docs/graph/maintaining.md)")
+        # A row that holds it back passes, and one that lists it as a duplicate.
+        for own in ({"held": {"declaration": "MathlibExt.Foo.a", "reason": "private by design"}},
+                    {"duplicates": ["MathlibExt.Foo.a"]}):
+            with self.subTest(own=own):
+                credit = "MathlibExt.Foo.z" if "duplicates" in own else None
+                head = self.repo.commit(self.links(rows_with(a_md=row("Algebra/a.md", af(3), credit, **own))))
+                self.assertEqual(self.errors(self.check(head, base=base), "lean"), [])
+
+    def test_the_change_s_own_first_credit_of_what_it_removes_or_makes_private_is_an_error(self) -> None:
+        # No row of the base names `a`: the rows of the head say what its credits are.
+        foo = "library/MathlibExt/Foo.lean"
+        lean = BASE[foo]
+        planned = self.links(rows_with(a_md=row("Algebra/a.md", af(3))))
+        for left, said in ((lean.replace("theorem a", "private theorem a"), "leaves private"),
+                           (lean.replace("theorem a", "theorem b"), "removes or renames")):
+            with self.subTest(said=said):
+                base = self.repo.commit({foo: lean, **planned})
+                head = self.repo.commit({foo: left, **self.links(rows_with())})
+                self.assertFound(self.check(head, base=base), "lean",
+                                 f"credits MathlibExt.Foo.a, which the change {said}")
+
+    def test_a_credit_of_mathlib_s_declaration_of_the_name_passes(self) -> None:
+        # A page switches from the project's `geom_sum_eq`, or from none, to Mathlib's, as the change makes the
+        # project's private or removes it; and the change edits a private one once the page credits Mathlib's.
+        foo, planned = "library/MathlibExt/Foo.lean", row("Algebra/a.md", af(3))
+        ours = row("Algebra/a.md", af(3), "geom_sum_eq")
+        mathlib = json.dumps({**json.loads(planned), "extensions": {"org.autoform": {"mathlib": True}}, "object": [{
+            "type": "lean", "uri": "https://github.com/leanprover-community/mathlib4",
+            "location": {"declaration": "geom_sum_eq", "module": "Mathlib.Algebra.Field.GeomSum"}}]})
+        public = "\ntheorem geom_sum_eq : True := trivial\n"
+        private = public.replace("theorem", "private theorem")
+        for before, old, new in ((ours, public, private), (planned, public, private), (ours, public, ""),
+                                 (planned, public, ""), (mathlib, private, private.replace("True", "1 = 1"))):
+            with self.subTest(before=before, new=new):
+                base = self.repo.commit({foo: BASE[foo] + old, **self.links(rows_with(a_md=before))})
+                head = self.repo.commit({foo: BASE[foo] + new, **self.links(rows_with(a_md=mathlib))})
+                self.assertEqual([f.line() for f in self.check(head, base=base)], [])
 
     def test_a_removed_declaration_relinked_passes(self) -> None:
         lines = rows_with(a_md=row("Algebra/a.md", af(3), "MathlibExt.Foo.a'"))
@@ -1263,11 +1327,64 @@ class Lean(Fixture):
                 self.assertEqual(self.restated(before, alias.replace("MathlibExt.Bar.rel", "Bar.rel") + "\n" + near, "rel",
                                                base_files={"library/MathlibExt/Bar.lean": moved, **more}), [])
 
-    def test_a_docstring_with_a_display_formula_on_its_own_lines_passes(self) -> None:
-        # The generator sets the formula apart as a block of its own, so its page pairs every delimiter.
-        head = self.repo.commit({"library/MathlibExt/Bar.lean": "/-- For every `δ > 0`,\n$$\\sum_p p^{-x} \\le \\delta$$\n"
-                                                        "for all real `x > 1`. -/\ntheorem bound : True := trivial\n"})
-        self.assertEqual(self.check(head), [])
+    def test_an_alias_passes_over_a_protected_declaration_it_names_without_its_namespace(self) -> None:
+        # The alias's own namespace holds a protected `rel'`, which `rel'` does not name there, and the namespace around
+        # it a public one, in a file the change leaves as it was.
+        before = "/-- The relation. -/\ndef rel (S : Type) (s t : S) : Prop := s = t\n"
+        same = before.replace("rel ", "rel' ")
+        other = same.replace("s = t", "s ≠ t")
+        near, alias = other.replace("def", "protected def"), "\nalias rel := rel'\n"
+
+        def around(text: str) -> dict[str, str]:
+            return {"library/MathlibExt/Bar.lean": f"namespace MathlibExt\n\n{text}\nend MathlibExt\n"}
+
+        self.assertEqual(self.restated(before, near + alias, "rel", base_files=around(same)), [])
+        # Named with its namespace, or private too, it is what the alias names.
+        for after in (near + alias.replace("rel'", "Foo.rel'"), near.replace("protected", "private protected") + alias):
+            with self.subTest(after=after):
+                self.assertRestated(self.restated(before, after, "rel", base_files=around(same)), "rel")
+        # Nor is a further one, in a file the change adds, taken for the public one around it.
+        self.assertEqual(self.restated(before, near + alias, "rel", {"library/MathlibExt/Baz.lean": other},
+                                       around(same)), [])
+        self.assertRestated(self.restated(before, near + alias, "rel", {"library/MathlibExt/Baz.lean": same},
+                                          around(other)), "rel")
+
+    def test_a_docstring_with_a_display_formula_passes_wherever_it_stands_in_the_text(self) -> None:
+        def head(docstring: str) -> str:
+            return self.repo.commit({"library/MathlibExt/Bar.lean": f"/-- {docstring} -/\n"
+                                                                    "theorem bound : True := trivial\n"})
+
+        # The generator sets the formula apart as a block of its own, so its page pairs every delimiter, whatever the
+        # docstring's sources hold.
+        for docstring in ("For every `δ > 0`,\n$$\\sum_p p^{-x} \\le \\delta$$\nfor all real `x > 1`.",
+                          "For every `δ > 0`, $$\\sum_p p^{-x} \\le \\delta$$ for all real `x > 1`.",
+                          "For every $x$, $$x \\le y$$ holds.\n\nSource: A. Author, p. 3, <https://a.org/3>.",
+                          "A bound.\n\nSource claims: $$x^2 > 0$$ for every real $x$."):
+            with self.subTest(docstring=docstring):
+                self.assertEqual(self.check(head(docstring)), [])
+        # Bold text, which setting it apart would break, keeps it in its line, where the site reads none.
+        self.assertFound(self.check(head("**The bound is $$x$$.**")), "lean", "does not pair", "warning")
+
+    def test_the_page_read_for_a_docstring_is_the_one_the_sync_writes(self) -> None:
+        docstrings = ("**The bound $$x$$.** For $$x$$ a.\n\nSource claims: $$x$$ b.\n\nSource claims: c.\n\n"
+                      "Sources:\n- A. Author, *B* (Theorem 2) (`a-thm-2`).\n- C. Author, $p$-adic D.",
+                      "**A title**: 1. a\n\n1. b $$x$$ c\n2. d", "For $a$:\n1. $$x$$\n2. b")
+        source = Path("library/MathlibExt/Algebra/Bar.lean")
+        (self.repo.root / source).parent.mkdir(parents=True, exist_ok=True)
+        text, declarations = "", {}
+        for name, docstring in zip(("first", "second", "third"), docstrings):
+            text += f"/-- {docstring} -/\ntheorem {name} : True := trivial\n"
+            declarations[name] = SimpleNamespace(path=source, line=text.count("\n"), keyword="theorem", name=name)
+        (self.repo.root / source).write_text(text)
+        with patch.object(wiki, "ROOT", self.repo.root):
+            targets, _ = wiki.load_library("MathlibExt", SimpleNamespace(declarations=declarations),
+                                           {"subjects": {"Algebra": {}}, "placements": {}})
+        written = []
+        for target in targets:
+            target.path = wiki.ROADMAP / "Algebra" / f"{target.slug}.md"
+            written.append(sync.page_text(target)[0])
+        self.assertEqual([check_pages.page_body(docstring) for docstring in docstrings],
+                         [*written[:2], written[2].replace("# Third\n", "# Page\n")])
 
     def test_a_docstring_with_a_spaced_span_is_a_warning(self) -> None:
         head = self.repo.commit({"library/MathlibExt/Bar.lean": "/-- For $M = $ `fitMax`, a bound. -/\n"
@@ -1376,6 +1493,229 @@ class Folders(Fixture):
                                                           "## Statements\n\n- [On $(0,1]$ and `[1]`](g.md)\n",
             **self.links(lines)})
         self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+
+class Placements(Fixture):
+    """Where placements put their modules, and the folders they name with their `folder` key, which the graph sync stops
+    on when they are not in order."""
+
+    FIELD = "graph/roadmap/Algebra/groups"
+    SUBJECTS = {"Algebra": {"fields": [{"slug": "groups", "title": "Groups", "subfields": []}]}}
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.rows = [*ALGEBRA, row("Algebra/groups/basics/README.md", af(7)),
+                     row("Algebra/groups/notion/README.md", af(8), card={"kind": "concept"})]
+        self.base = self.repo.commit({
+            f"{self.FIELD}/README.md": "# Groups\n\n- [G](g.md)\n- [Basics](basics/README.md)\n"
+                                       "- [Notion](notion/README.md)\n",
+            f"{self.FIELD}/basics/README.md": "# Basics\n", f"{self.FIELD}/notion/README.md": "# Notion\n",
+            "graph/taxonomy.json": self.core(self.SUBJECTS), **self.links(self.rows),
+            **self.place("Foo", "Group basics", "basics"), **self.place("Old", "Old topic")})
+
+    def core(self, subjects: dict) -> str:
+        return json.dumps({"schema": fragments.TAXONOMY_SCHEMA, "subjects": subjects}) + "\n"
+
+    def place(self, module: str, title: str, folder: str | None = None, to: str = "Algebra/groups") -> dict[str, str]:
+        """The file that places MathlibExt/*module* in the topic *title* of the field *to*, naming *folder* if given."""
+        spot = {"to": to, "title": title, **({} if folder is None else {"folder": folder})}
+        return {self.file(module): fragments.placement_bytes(f"MathlibExt/{module}", spot).decode()}
+
+    def file(self, module: str) -> str:
+        return fragments.placement_path(f"MathlibExt/{module}")
+
+    def found(self, files: dict[str, str | None], base: str | None = None, only: set[str] | None = None) -> list:
+        """What the check says of the placements of a change that writes *files* onto *base*, each with its file."""
+        self.repo.git("reset", "-q", "--hard", base or self.base)
+        return [(finding.path, finding.message) for finding in self.check(self.repo.commit(files), only, base)
+                if finding.check == "placements" and finding.level == "error"]
+
+    def test_a_folder_that_would_stop_the_sync_is_an_error_at_the_change_s_file(self) -> None:
+        basics = f"{self.FIELD}/basics/README.md"
+        subfield = {"Algebra": {"fields": [{"slug": "groups", "title": "Groups",
+                                            "subfields": [{"slug": "basics", "title": "Basics"}]}]}}
+        card = {link(af(7)): fragment(row("Algebra/groups/basics/README.md", af(7), card={"kind": "concept"}))}
+        new, also = self.file("New"), self.place("Aaa", "Group basics", "basics")
+        for name, files, path, message in (
+            ("no folder name", {**also, **self.place("New", "Group basics", "Not a name")}, new, "is no folder name"),
+            ("two names of one topic", {**self.place("Aaa", "Group basics"), f"{self.FIELD}/other/README.md": "# O\n",
+                                        **self.place("New", "Group basics", "other")},
+             new, "name the folders 'other' and 'basics'"),
+            ("another topic's", self.place("New", "New", "basics"), new, "topics 'New' and 'Group basics' in"),
+            ("another topic's, by its title", self.place("New", "Basics"), new, "topics 'Basics' and 'Group basics'"),
+            ("a subfield's", {"graph/taxonomy.json": self.core(subfield)}, "graph/taxonomy.json", "a subfield of the"),
+            ("no folder page", {**also, **self.place("New", "New", "gone")}, new, "is no folder right in"),
+            ("a card", self.place("New", "New", "notion"), new, "which is a card"),
+            ("a folder page that goes", {basics: None}, basics, "stop on it (named by MathlibExt/Foo)"),
+            ("one that goes, a topic that did not name it coming", {
+                basics: None, f"{self.FIELD}/first/README.md": "# F\n", **self.place("Foo", "Group basics", "first"),
+                **self.place("New", "New", "basics")}, new, "topic 'New' in Algebra/groups names the folder 'basics'"),
+            ("a folder that becomes a card", card, link(af(7)), "which is a card"),
+        ):
+            with self.subTest(name):
+                (found, said), = self.found(files)
+                self.assertEqual(found, path)
+                self.assertIn(message, said)
+                self.assertIn("the graph sync would stop on", said)
+
+    def test_a_change_that_leaves_the_folders_in_order_passes(self) -> None:
+        basics = f"{self.FIELD}/basics/README.md"
+        for name, files in (
+            ("another module of the topic", self.place("New", "Group basics", "basics")),
+            ("a topic that names no folder", self.place("New", "New")),
+            ("a placement that goes, its folder page left", {self.file("Foo"): None}),
+            ("a folder renamed with its key", {basics: None, f"{self.FIELD}/first/README.md": "# Basics\n",
+                                               **self.place("Foo", "Group basics", "first")}),
+            ("a folder page no placement names", {f"{self.FIELD}/notion/README.md": None}),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.found(files), [])
+
+    def test_a_place_that_is_no_field_is_an_error_at_the_change_s_file(self) -> None:
+        stop, leave = "the graph sync would stop at a page there", "the graph sync would leave out every page there"
+        for to, does in (("Algebra/gruops", stop), ("Algebra/groups/nope", stop), ("Algebra", stop),
+                         ("Algebra/not-yet-classified/x", stop), ("Algbra/groups", leave)):
+            with self.subTest(to):
+                said = f"MathlibExt/New is placed in {to!r}, which is no field of the taxonomy; {does}"
+                self.assertEqual(self.found(self.place("New", "New", to=to)), [(self.file("New"), said)])
+        core, field = "graph/taxonomy.json", {"slug": "rings", "title": "Rings", "subfields": [
+            {"slug": "ideals", "title": "Ideals"}]}
+        # A field the change takes away is said once, of the placements the change leaves there.
+        for name, subjects, files, said in (
+            ("a field that goes", {"Algebra": {"fields": [field]}}, {},
+             f"MathlibExt/Foo and 1 more are placed in 'Algebra/groups', which is no field of the taxonomy; {stop}"),
+            ("one of its two modules moved", {"Algebra": {"fields": [field]}},
+             self.place("Foo", "Group basics", to="Algebra/rings/ideals"),
+             f"MathlibExt/Old is placed in 'Algebra/groups', which is no field of the taxonomy; {stop}"),
+            ("a subject that goes", {"Logic": {"fields": [field]}}, {},
+             f"MathlibExt/Foo and 1 more are placed in 'Algebra/groups', which is no field of the taxonomy; {leave}"),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.found({core: self.core(subjects), **files}), [(core, said)])
+        for to in ("Algebra/rings", "Algebra/rings/ideals", "Algebra/not-yet-classified"):
+            with self.subTest(to):
+                fields = {"Algebra": {"fields": [*self.SUBJECTS["Algebra"]["fields"], field]}}
+                self.assertEqual(self.found({core: self.core(fields), **self.place("New", "New", to=to)}), [])
+
+    def test_what_the_base_has_is_no_fault_of_a_change(self) -> None:
+        base = self.repo.commit({**self.place("Bad", "Bad", "Bad name"), **self.place("Gone", "Gone", "gone"),
+                                 **self.place("Lost", "Lost", to="Algebra/gruops")})
+        fields = {"Algebra": {"fields": [*self.SUBJECTS["Algebra"]["fields"], {"slug": "rings", "title": "Rings"}]}}
+        new = [self.file("New")]
+        for name, files, found in (("another topic", self.place("New", "New"), []),
+                                   ("another module of the topic", self.place("New", "Gone"), []),
+                                   ("another field", {"graph/taxonomy.json": self.core(fields)}, []),
+                                   ("one of them repaired", self.place("Bad", "Bad"), []),
+                                   ("one of them renamed", self.place("Lost", "Found", to="Algebra/gruops"), []),
+                                   ("one more", self.place("New", "New", "New name"), new),
+                                   ("one more place", self.place("New", "New", to="Algebra/gruops"), new),
+                                   ("another wrong place", self.place("Lost", "Lost", to="Algebra/grps"),
+                                    [self.file("Lost")])):
+            with self.subTest(name):
+                self.assertEqual([path for path, _ in self.found(files, base)], found)
+
+    def test_a_change_of_no_placement_reads_none(self) -> None:
+        head = self.repo.commit({f"{self.FIELD}/h.md": "# H\n\nSee [G](g.md).\n", "library/MathlibExt/Foo.lean": "\n",
+                                 f"{self.FIELD}/README.md": "# Groups\n\n- [G](g.md)\n- [H](h.md)\n",
+                                 **self.links([*self.rows, row("Algebra/groups/h.md", af(9))])})
+        with patch.object(fragments, "read_taxonomy", side_effect=AssertionError):
+            self.assertEqual([finding for finding in self.check(head) if finding.check == "placements"], [])
+        # One that names no folder reads the head's placements alone.
+        with patch.object(fragments, "read_taxonomy", wraps=fragments.read_taxonomy) as read:
+            self.assertEqual(self.found(self.place("New", "New")), [])
+        self.assertEqual(read.call_count, 1)
+        # One whose topics name no further folder asks for no folder's row, which takes reading them all.
+        with patch.object(check_pages.Side, "is_card", side_effect=AssertionError):
+            self.assertEqual(self.found(self.place("New", "New") | self.place("Nine", "Group basics", "basics")), [])
+
+    def test_a_placement_this_clone_lacks_fails_the_check_rather_than_pass(self) -> None:
+        head = self.repo.commit(self.place("New", "New", "gone"))
+        with patch.object(fragments, "read_taxonomy", side_effect=fragments.MissingObjects("this clone lacks it")):
+            with self.assertRaisesRegex(AssertionError, "check_placements could not run: MissingObjects"):
+                self.check(head)
+
+    def test_a_repair_of_one_of_the_base_s_faults_is_blamed_for_none(self) -> None:
+        pages = {f"{self.FIELD}/{name}/README.md": "# A\n" for name in ("alpha", "beta", "delta", "eta", "zeta")}
+        for name, topics, folders in (
+            ("three folders of a topic", ("New", "New", "New"), ("alpha", "beta", "delta")),
+            ("two, one of them twice", ("New", "New", "New"), ("alpha", "beta", "alpha")),
+            ("a folder of four topics", ("New", "Newer", "Newest"), ("basics", "basics", "basics")),
+            ("a second folder that another topic has", ("New", "New", "Other"), ("alpha", "beta", "beta")),
+            ("a second folder with no page", ("New", "New", "Other"), ("alpha", "gone", "beta")),
+        ):
+            self.repo.git("reset", "-q", "--hard", self.base)
+            base = self.repo.commit({**pages, **{path: text for spot in zip("ABC", topics, folders)
+                                                 for path, text in self.place(*spot).items()}})
+            for module in "ABC":
+                with self.subTest(name, removed=module):
+                    self.assertEqual(self.found({self.file(module): None}, base), [])
+            with self.subTest(name, removed="A", added="a fault of its own"):
+                self.assertEqual(self.found({self.file("A"): None, **self.place("N", "Nine", "zeta"),
+                                             **self.place("O", "Nine", "eta")}, base), [
+                    (self.file("N"), "the placements of topic 'Nine' in Algebra/groups name the folders 'eta' and "
+                     "'zeta'; the graph sync would stop on it (the change's placements at fault: MathlibExt/N and "
+                     "MathlibExt/O)")])
+
+    def test_a_fault_is_said_once_of_its_topic_or_folder(self) -> None:
+        # The change's own topics first, then the base's, and no more of them than LISTED.
+        files = {path: text for number in range(1, 8)
+                 for path, text in self.place(f"N{number}", f"N{number}", "basics").items()}
+        said = [(self.file("N1"), (
+            "topics 'N1', 'N2', 'N3', 'N4', 'N5' and 3 more in Algebra/groups have, or would be numbered to, the "
+            "folder 'basics'; the graph sync would stop on it (the change's placements at fault: MathlibExt/N1, "
+            "MathlibExt/N2, MathlibExt/N3, MathlibExt/N4, MathlibExt/N5 and 2 more)"))]
+        self.assertEqual(self.found(files), said)
+        # --files keeps it for each placement at fault, and a card's for its folder page, as every row's.
+        self.assertEqual(self.found(files, only={self.file("N7")}), said)
+        self.assertEqual(self.found({**files, **self.place("Z", "Group basics", "basics")}, only={self.file("Z")}), [])
+        card = {link(af(7)): fragment(row("Algebra/groups/basics/README.md", af(7), card={}))}
+        (path, message), = self.found(card, only={f"{self.FIELD}/basics/README.md"})
+        self.assertEqual(path, link(af(7)))
+        self.assertIn("which is a card", message)
+
+    def test_the_placement_at_fault_is_the_one_that_differs_from_the_base(self) -> None:
+        basics = f"{self.FIELD}/basics/README.md"
+        # The base: two topics with one slug, a topic whose folder one of its two placements names, and a folder that
+        # two topics name, a fault of its own.
+        base = self.repo.commit({
+            **self.place("S1", "Same"), **self.place("S2", "Same!"), **self.place("T", "Two", "beta"),
+            **self.place("B1", "Basics", "first"), **self.place("B2", "Basics"), **self.place("L", "Left", "shared"),
+            **self.place("R", "Right", "shared"), **{f"{self.FIELD}/{name}/README.md": "# P\n" for name in (
+                "beta", "delta", "first", "gamma", "old-topic", "shared", "two-2")}})
+        both = " (the change's placements at fault: MathlibExt/A and MathlibExt/Z)"
+        two = "the placements of topic {} in Algebra/groups name the folders {} and {}"
+        have = "topics {} and {} in Algebra/groups have, or would be numbered to, the folder {}"
+        no_page = ("topic {} in Algebra/groups names the folder {}, which is no folder right in Algebra/groups with "
+                   "its folder page: a placement names only a folder that exists there")
+        for name, files, expected in (
+            ("the base's folder and another", self.place("A", "Group basics", "basics")
+             | self.place("Z", "Group basics", "gamma"),
+             [("Z", two.format("'Group basics'", "'gamma'", "'basics'"), "")]),
+            ("two of a topic that named none", self.place("A", "Old topic", "delta") | self.place("M", "Old topic")
+             | self.place("Z", "Old topic", "gamma"), [("A", two.format("'Old topic'", "'delta'", "'gamma'"), both)]),
+            ("a topic with the folder by its title", self.place("A", "Old topic") | self.place("Z", "New", "old-topic"),
+             [("Z", have.format("'New'", "'Old topic'", "'old-topic'"), "")]),
+            ("one that now names it", self.place("A", "Old topic", "old-topic") | self.place("Z", "New", "old-topic"),
+             [("Z", have.format("'New'", "'Old topic'", "'old-topic'"), "")]),
+            ("one that now names it, where another has it", self.place("A", "Same!", "same") | {
+                f"{self.FIELD}/same/README.md": "# S\n"}, [("A", have.format("'Same!'", "'Same'", "'same'"), "")]),
+            ("a topic that would be numbered to it", self.place("T", "Two", "gamma") | self.place("Z", "New", "two-2"),
+             [("Z", have.format("'New'", "'Two'", "'two-2'"), "")]),
+            ("two topics, both new", self.place("A", "Nine") | self.place("Z", "New", "nine")
+             | {f"{self.FIELD}/nine/README.md": "# N\n"}, [("A", have.format("'New'", "'Nine'", "'nine'"), both)]),
+            ("the title's folder, once the placement that named another goes", {self.file("B1"): None},
+             [("B1", have.format("'Basics'", "'Group basics'", "'basics'"), "")]),
+            ("one more topic for a folder that two name", self.place("A", "New", "shared"),
+             [("A", have.format("'New', 'Left'", "'Right'", "'shared'"), "")]),
+            ("a folder page that goes, a topic that comes", {basics: None} | self.place("A", "New", "basics"), [
+                ("A", have.format("'New'", "'Group basics'", "'basics'"), ""),
+                (None, no_page.format("'Group basics'", "'basics'"), " (named by MathlibExt/Foo)"),
+                ("A", no_page.format("'New'", "'basics'"), "")]),
+        ):
+            with self.subTest(name):
+                self.assertEqual(self.found(files, base), [
+                    (self.file(module) if module else basics, f"{message}; the graph sync would stop on it{more}")
+                    for module, message, more in expected])
 
 
 class CardsAgainstTheBase(Fixture):

@@ -23,6 +23,8 @@ Approximation and interpolation of functions: Chebyshev equioscillation, best ap
 - [Runge's theorem](runge.md)
 - [Diagonal Padé approximants of the exponential function](diagonal-pade-approximants-of-the-exponential.md)
 - [Uniqueness of Padé approximants](uniqueness-of-pade-approximants.md)
+- [Approximating families and operators](approximating-families-and-operators/README.md)
+- [Degree of approximation](degree-of-approximation/README.md)
 - [Universal approximation theorem](universal-approximation.md)
 
 ## Related topics

@@ -2,6 +2,9 @@
 
 Jordan blocks and the Jordan normal form over an algebraically closed field, Jordan chain bases, and the real Jordan form with its complex-pair blocks, multiplicities and power nullities; diagonalization, triangularization and the Smith form are in the parent.
 
+Mathematics Subject Classification (MSC2020): 15A20.
+
+- [Diagonalisable matrices and the Jordan canonical form: core results](diagonalisable-matrices-core-results.md)
 - [Jordan normal form](jordan-normal-form/README.md)
 - [Independence of Jordan chains](independence-of-jordan-chains.md)
 - [Powers of a nilpotent Jordan block](powers-of-a-nilpotent-jordan-block.md)

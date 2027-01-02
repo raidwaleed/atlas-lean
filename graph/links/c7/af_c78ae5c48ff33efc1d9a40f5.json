@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/turning-rate-form-of-the-steering-limit-of-a-car-like-robot.md"}], "id": "af_c78ae5c48ff33efc1d9a40f5", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.CarLike.turnRate_le_iff"}}]}

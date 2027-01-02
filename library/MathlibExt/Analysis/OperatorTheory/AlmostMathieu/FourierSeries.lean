@@ -35,15 +35,15 @@ theorem hasSum_fc {f : ℝ → ℂ} (hf : Continuous f) (hp : Function.Periodic 
     continuous_coinduced_dom.mpr hf
   set F : C(AddCircle (1 : ℝ), ℂ) := ⟨hp.lift, hlift⟩ with hF
   have hFx : ∀ y : ℝ, F (y : AddCircle (1 : ℝ)) = f y := fun y ↦ hp.lift_coe y
-  have hcoef : ∀ k : ℤ, fourierCoeff F k = fc f k := by
+  have hcoef : ∀ k : ℤ, AddCircle.fourierCoeff F k = fc f k := by
     intro k
-    rw [fourierCoeff_eq_intervalIntegral _ k 0, zero_add, div_one, one_smul, fc]
+    rw [AddCircle.fourierCoeff_eq_intervalIntegral _ k 0, zero_add, div_one, one_smul, fc]
     refine intervalIntegral.integral_congr fun y _ ↦ ?_
     rw [hFx, fourier_coe_apply, smul_eq_mul, ex]
     congr 2
     push_cast
     ring
-  have h1 := has_pointwise_sum_fourier_series_of_summable (f := F)
+  have h1 := AddCircle.hasSum_fourier_series_apply_of_summable (f := F)
     (Summable.of_norm (by simpa only [hcoef] using hs)) (x : AddCircle (1 : ℝ))
   rw [hFx] at h1
   convert h1 using 2 with k

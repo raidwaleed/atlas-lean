@@ -126,9 +126,9 @@ private lemma ratio {r : ℕ} [Module.Finite ℤ M] (B : M →ₗ[ℤ] M →ₗ[
   have tn : (Nat.card (T M):ℝ) ≠ 0 := by
     exact_mod_cast (Nat.card_ne_zero.mpr ⟨inferInstance,tors⟩ : Nat.card (T M)≠0)
   rw [index_eq b v li,gram_eq B b w v hw]; push_cast
-  change _ / ((Nat.card (T M):ℝ)*((b.det u).natAbs:ℝ))^2=_
+  change ((b.det u:ℤ):ℝ)^2*(G B w).det / ((Nat.card (T M):ℝ)*((b.det u).natAbs:ℝ))^2=_
   rw [Nat.cast_natAbs,Int.cast_abs,mul_pow,sq_abs]
-  field_simp [tn,show ((b.det u:ℤ):ℝ)≠0 by exact_mod_cast nz]; ring
+  field_simp [tn,show ((b.det u:ℤ):ℝ)≠0 by exact_mod_cast nz]
 
 /-- **The normalized Mordell–Weil Gram determinant is independent of the generators.**
 Let $E$ be an elliptic curve over $\mathbb Q$, $A=E(\mathbb Q)$ its group of rational points,

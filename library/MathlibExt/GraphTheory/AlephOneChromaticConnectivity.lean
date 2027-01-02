@@ -83,17 +83,14 @@ private lemma card_level : #Level = ℵ₁ := (mk_toType _).trans (card_omega 1)
 private lemma countable_initial (i : Level) : (Iic i).Countable := by
   rw [← insert_Iio]
   apply Set.Countable.insert
-  rw [← countable_coe_iff, ← mk_le_aleph0_iff, ← lt_aleph_one_iff, ← card_type (· < ·),
-    type_Iio_lt, ← lt_omega_iff_card_lt]
-  exact typein_lt_self i
+  exact ((countable_Iio_of_lt_omega_one (typein_lt_self i)).preimage
+    (typein_injective (· < ·))).mono fun _ h => (typein_lt_typein _).mpr h
 
 private lemma above (f : ℕ → Level) : ∃ b, ∀ n, f n < b := by
   by_contra! h
-  have hc : (univ : Set Level).Countable := by
-    apply (countable_iUnion fun n => countable_initial (f n)).mono
-    exact fun i _ => mem_iUnion.mpr (h i)
-  have : #Level ≤ ℵ₀ := mk_le_aleph0_iff.mpr (countable_univ_iff.mp hc)
-  exact aleph0_lt_aleph_one.not_ge (card_level ▸ this)
+  apply (card_level.symm ▸ aleph0_lt_aleph_one : ℵ₀ < #Level).not_ge
+  rw [mk_le_aleph0_iff, ← countable_univ_iff]
+  exact (countable_iUnion fun n => countable_initial (f n)).mono fun i _ => mem_iUnion.mpr (h i)
 
 private lemma ht_ne {x y : Node} (e : treeGraph.Adj x y) : x.ht ≠ y.ht :=
   e.elim (fun h => h.1.ne) (fun h => h.1.ne')
@@ -122,15 +119,10 @@ private lemma step_trans {p q r : Stage} (hp : Step p q) (hq : Step q r) : Step 
 
 private lemma exists_follower (p : Stage) : ∃ y, Follows p y := by
   obtain ⟨b, hb⟩ := above fun _ => p.node.ht
-  let m (i : Level) := if i < p.node.ht then p.node.mark i else if i < b then p.keep else ∅
-  refine ⟨⟨b, m, ?_⟩, hb 0, ?_, ?_⟩
-  · intro i hi
-    simp [m, not_lt.mpr hi, not_lt.mpr ((hb 0).le.trans hi)]
-  · intro i hi
-    simp [m, hi]
-  · intro i hi hib
-    change i < b at hib
-    simp [m, not_lt.mpr hi, hib]
+  let m (i : Level) := if i < b then (if i < p.node.ht then p.node.mark i else p.keep) else ∅
+  refine ⟨⟨b, m, fun i hi => ite_eq_right hi.not_gt⟩, hb 0, ?_, ?_⟩
+  · exact fun i hi => by simp [m, hi, hi.trans (hb 0)]
+  · exact fun i hi hib => by simp [m, hi.not_gt, show i < b from hib]
 
 -- The least strict upper bound lets us read every mark from a finite stage. In particular
 -- the union node does not itself need a finite set containing all chosen heights.
@@ -138,48 +130,36 @@ private lemma common_follower (p : ℕ → Stage) (h : ∀ n, Step (p n) (p (n +
     ∃ y, ∀ n, Follows (p n) y := by
   let _ : IsTrans Stage Step := ⟨fun _ _ _ => step_trans⟩
   have hs := Nat.rel_of_forall_rel_succ_of_lt Step h
+  have mono : StrictMono fun n => (p n).node.ht := fun _ _ hlt => (hs hlt).1.1
   obtain ⟨b, hb, hmin⟩ := wellFounded_lt.has_min {b | ∀ n, (p n).node.ht < b}
     (above fun n => (p n).node.ht)
-  change ∀ n, (p n).node.ht < b at hb
-  have hcover : ∀ i < b, ∃ n, i < (p n).node.ht := by
-    intro i hi
+  have hcover (i : Level) (hi : i < b) : ∃ n, i < (p n).node.ht := by
     by_contra! hn
     exact hmin i (fun n => (h n).1.1.trans_le (hn (n + 1))) hi
   choose! k hk using hcover
   let m (i : Level) := if i < b then (p (k i)).node.mark i else ∅
-  have hm (n : ℕ) (i : Level) (hi : i < (p n).node.ht) : (p n).node.mark i = m i := by
+  refine ⟨⟨b, m, fun i hi => ite_eq_right hi.not_gt⟩, fun n => ⟨hb n, ?_, ?_⟩⟩
+  · intro i hi
     have hib := hi.trans (hb n)
-    rw [show m i = (p (k i)).node.mark i from ite_eq_left hib]
-    rcases lt_trichotomy n (k i) with hn | hn | hn
+    simp only [m, ite_eq_left hib]
+    rcases lt_trichotomy n (k i) with hn | rfl | hn
     · exact (hs hn).1.2.1 i hi
-    · rw [hn]
+    · rfl
     · exact ((hs hn).1.2.1 i (hk i hib)).symm
-  refine ⟨⟨b, m, fun i hi => ite_eq_right (not_lt.mpr hi)⟩, fun n => ⟨hb n, hm n, ?_⟩⟩
-  intro i hi hib
-  have hik := hk i hib
-  have hnk : n < k i := by
-    rcases lt_trichotomy n (k i) with hn | hn | hn
-    · exact hn
-    · rw [← hn] at hik
-      exact (hik.not_ge hi).elim
-    · exact ((hs hn).1.1.not_ge (hi.trans hik.le)).elim
-  change (p n).keep ⊆ m i
-  rw [← hm (k i) i hik]
-  exact (hs hnk).1.2.2 i hi hik
+  · intro i hi hib
+    have hik := hk i hib
+    simpa only [m, ite_eq_left (show i < b from hib)] using
+      (hs (mono.lt_iff_lt.mp (hi.trans_lt hik))).1.2.2 i hi hik
 
 -- Try colour `n` at step `n`. The colour of the union was available at its own step.
 private lemma no_nat_coloring (c : treeGraph.Coloring ℕ) : False := by
   classical
   have pick (n : ℕ) (p : Stage) : ∃ q, Step p q ∧
       ((∃ y, Follows p y ∧ c y = n) → c q.node = n) := by
-    obtain ⟨y, hy, h⟩ : ∃ y, Follows p y ∧ ((∃ z, Follows p z ∧ c z = n) → c y = n) := by
-      by_cases he : ∃ z, Follows p z ∧ c z = n
-      · obtain ⟨z, hz, hc⟩ := he
-        exact ⟨z, hz, fun _ => hc⟩
-      · obtain ⟨z, hz⟩ := exists_follower p
-        exact ⟨z, hz, fun e => (he e).elim⟩
+    obtain ⟨⟨y, hy⟩, h⟩ := Classical.strongIndefiniteDescription
+      (fun z : {z // Follows p z} => c z.val = n) (nonempty_subtype.mpr (exists_follower p))
     exact ⟨⟨y, insert y.ht p.keep, Finset.mem_insert_self ..⟩,
-      ⟨hy, Finset.subset_insert ..⟩, h⟩
+      ⟨hy, Finset.subset_insert ..⟩, fun ⟨z, hz, he⟩ => h ⟨⟨z, hz⟩, he⟩⟩
   choose next hn using pick
   obtain ⟨i⟩ : Nonempty Level := Cardinal.mk_ne_zero_iff.mp (card_level.trans_ne (aleph_pos 1).ne')
   let init : Stage := ⟨⟨i, fun _ => ∅, fun _ _ => rfl⟩, {i}, Finset.mem_singleton_self i⟩
@@ -191,14 +171,12 @@ private lemma no_nat_coloring (c : treeGraph.Coloring ℕ) : False := by
 
 private lemma chromatic_treeGraph : treeGraph.chromaticCardinal = ℵ₁ := by
   let c : treeGraph.Coloring Level := .mk Node.ht fun e => ht_ne e
-  apply le_antisymm
-  · exact csInf_le (OrderBot.bddBelow _) ⟨Level, card_level, ⟨c⟩⟩
-  · refine le_csInf ⟨_, Level, rfl, ⟨c⟩⟩ ?_
-    rintro κ ⟨C, rfl, ⟨d⟩⟩
-    by_contra! h
-    have : Countable C := mk_le_aleph0_iff.mp (lt_aleph_one_iff.mp h)
-    obtain ⟨f, hf⟩ := Countable.exists_injective_nat C
-    exact no_nat_coloring (treeGraph.recolorOfEmbedding ⟨f, hf⟩ d)
+  refine le_antisymm (csInf_le (OrderBot.bddBelow _) ⟨Level, card_level, ⟨c⟩⟩)
+    (le_csInf ⟨_, Level, rfl, ⟨c⟩⟩ ?_)
+  rintro κ ⟨C, rfl, ⟨d⟩⟩
+  by_contra! h
+  rw [lt_aleph_one_iff, ← mk_nat, Cardinal.le_def] at h
+  exact no_nat_coloring (treeGraph.recolorOfEmbedding h.some d)
 
 private def Cone (x : Node) (k : Level) (z : Node) : Prop :=
   k < z.ht ∧ ∀ i ≤ k, z.mark i = x.mark i
@@ -225,16 +203,13 @@ private lemma marked_of_connected {W : Set Node} (hc : IsInfinitelyConnected (tr
   choose d hd hin hout using fun n => (P n).exists_boundary_dart S hxs hys
   have hcut (n : ℕ) := leaving_cone (x := x.val) (k := k) (z := (d n).fst.val)
     (w := (d n).snd.val) (hin n) (hout n) (d n).adj
-  let f (n : ℕ) : ↥(x.val.mark k) := ⟨(d n).snd.val.ht, (hcut n).1⟩
-  refine Infinite.not_finite (Finite.of_injective f ?_)
-  intro i j he
-  have hht : (d i).snd.val.ht = (d j).snd.val.ht := congrArg Subtype.val he
+  obtain ⟨i, _, j, _, hij, hht⟩ := infinite_univ.exists_ne_map_eq_of_mapsTo
+    (f := fun n => (d n).snd.val.ht) (fun n _ => (hcut n).1) (x.val.mark k).finite_toSet
   have heq : (d i).snd = (d j).snd := by
     refine Subtype.ext (Node.ext hht (funext fun a => ?_))
     rcases lt_or_ge a (d i).snd.val.ht with h | h
     · exact ((hcut i).2 a h).trans ((hcut j).2 a (h.trans_eq hht)).symm
     · exact ((d i).snd.val.stop a h).trans ((d j).snd.val.stop a (hht ▸ h)).symm
-  by_contra hij
   have hmem (n : ℕ) := (P n).dart_snd_mem_support_of_mem_darts (hd n)
   rcases disj i j hij (d i).snd (hmem i) (heq.symm ▸ hmem j) with h | h
   · exact hout i (h.symm ▸ hxs)
@@ -249,18 +224,13 @@ private lemma connected_chromatic_le (W : Set Node)
   have hR : R.Countable := by
     by_contra hu
     have hi : R.Infinite := fun h => hu h.countable
-    let f := hi.natEmbedding R
-    obtain ⟨k, hk⟩ := above fun n => (f n).val
-    obtain ⟨x, hx⟩ : ∃ x : W, k < x.val.ht := by
-      by_contra! h
-      exact hu ((countable_initial k).mono (range_subset_iff.mpr h))
-    have hm (n : ℕ) : (f n).val ∈ x.val.mark k := by
-      obtain ⟨y, hy⟩ := (f n).property
-      exact hy ▸ marked_of_connected hc x y k hx (hy.le.trans (hk n).le)
-    let g (n : ℕ) : ↥(x.val.mark k) := ⟨_, hm n⟩
-    apply Infinite.not_finite (α := ℕ)
-    refine Finite.of_injective g fun i j h => f.injective (Subtype.ext ?_)
-    exact congrArg (fun z : ↥(x.val.mark k) => z.val) h
+    obtain ⟨s, hs, hsc, hsi⟩ := hi.exists_subset_countable_infinite
+    obtain ⟨f, rfl⟩ := hsc.exists_eq_range hsi.nonempty
+    obtain ⟨k, hk⟩ := above f
+    obtain ⟨_, ⟨x, rfl⟩, hx⟩ := Set.not_subset.mp fun h => hu ((countable_initial k).mono h)
+    obtain ⟨_, ⟨n, rfl⟩, hmiss⟩ := hsi.exists_notMem_finset (x.val.mark k)
+    obtain ⟨y, hy⟩ := hs (mem_range_self n)
+    exact hmiss (hy ▸ marked_of_connected hc x y k (not_le.mp hx) (hy.le.trans (hk n).le))
   let c : (treeGraph.induce W).Coloring R :=
     .mk (fun x => ⟨x.val.ht, mem_range_self x⟩) fun e h => ht_ne e (congrArg Subtype.val h)
   refine le_trans (b := #R) ?_ (mk_le_aleph0_iff.mpr (countable_coe_iff.mpr hR))

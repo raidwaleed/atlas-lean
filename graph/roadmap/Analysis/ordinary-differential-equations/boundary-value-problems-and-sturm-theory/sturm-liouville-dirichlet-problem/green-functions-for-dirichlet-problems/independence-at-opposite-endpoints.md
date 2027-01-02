@@ -15,4 +15,4 @@ Let $Lu=au''+bu'+cu$ on $I=[0,1]$, where $a,b,c:I\to\mathbb C$ are continuous an
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf), World Scientific, 2001, §10.3, (10.19)–(10.20) and the equivalence immediately following (10.20), p. 256.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 10, World Scientific, 2001, §10.3, (10.19)–(10.20) and the equivalence immediately following (10.20), p. 256.

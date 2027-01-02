@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. O-minimal structures and the monotonicity theorem for definable functions of one variable
-2. The cell decomposition theorem
-3. Uniform finiteness in definable families, and o-minimality passes to elementarily equivalent structures
-4. Definable choice and curve selection in o-minimal expansions of real closed fields
-5. Dimension and Euler characteristic of definable sets
-6. Definable triangulation of definable sets in o-minimal fields
-7. Wilkie's theorem that the real field with exponentiation is model complete and o-minimal
-8. Miller's dichotomy for o-minimal expansions of the real field: polynomial boundedness or definability of exponentiation
+- O-minimal structures and the monotonicity theorem for definable functions of one variable: [O-minimal, definably complete, definably Baire structures and Pfaffian chains](../../../wilkie-s-conjecture/real-exponential-field/o-minimal-definably-complete-and-baire-structures.md), for the definition of o-minimal structures, and [Monotonicity theorem for o-minimal structures](monotonicity-theorem.md), for dense linear orders without endpoints
+- Definable choice and curve selection in o-minimal expansions of real closed fields: [Definable choice in o-minimal expansions of ordered fields](definable-choice.md), for definable choice, and [Curve selection in o-minimal expansions of ordered fields](curve-selection.md), for curve selection, both over ordered fields, so in particular over real closed fields
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The cell decomposition theorem
+2. Uniform finiteness in definable families, and o-minimality passes to elementarily equivalent structures
+3. Dimension and Euler characteristic of definable sets
+4. Definable triangulation of definable sets in o-minimal fields
+5. Wilkie's theorem that the real field with exponentiation is model complete and o-minimal; it is mentioned, without a proof, on [Decidability of the real exponential field (open problem)](../../../wilkie-s-conjecture/real-exponential-field/decidability-of-the-real-exponential-field-open-problem.md)
+6. Miller's dichotomy for o-minimal expansions of the real field: polynomial boundedness or definability of exponentiation; it is mentioned, without a proof, on [Recursive axiomatization of o-minimal EXP-fields](../../../wilkie-s-conjecture/real-exponential-field/recursive-axiomatization-of-o-minimal-exp-fields.md)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

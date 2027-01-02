@@ -721,28 +721,28 @@ private lemma psModEq_qEuler_two (k : ℕ) (hk : 1 ≤ k) :
     psModEq 2 (𝔣 k ^ 2) (𝔣 (2 * k)) := by
   intro n
   have h := qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    Nat.prime_two hk one_pos one_pos le_rfl n
+    Nat.prime_two hk le_rfl n
   simpa [mul_comm] using h
 
 private lemma psModEq_qEuler_four (k : ℕ) (hk : 1 ≤ k) :
     psModEq 4 (𝔣 k ^ 4) (𝔣 (2 * k) ^ 2) := by
   intro n
   have h := qEulerProduct_iterated_primePower_congruence 2 2 k 1 1
-    Nat.prime_two hk one_pos one_pos (by decide) n
+    Nat.prime_two hk (by decide) n
   simpa [mul_comm] using h
 
 private lemma psModEq_qEuler_eight (k : ℕ) (hk : 1 ≤ k) :
     psModEq 8 (𝔣 k ^ 8) (𝔣 (2 * k) ^ 4) := by
   intro n
   have h := qEulerProduct_iterated_primePower_congruence 2 3 k 1 1
-    Nat.prime_two hk one_pos one_pos (by decide) n
+    Nat.prime_two hk (by decide) n
   simpa [mul_comm] using h
 
 private lemma psModEq_qEuler_sixteen (k : ℕ) (hk : 1 ≤ k) :
     psModEq 16 (𝔣 k ^ 16) (𝔣 (2 * k) ^ 8) := by
   intro n
   have h := qEulerProduct_iterated_primePower_congruence 2 4 k 1 1
-    Nat.prime_two hk one_pos one_pos (by decide) n
+    Nat.prime_two hk (by decide) n
   simpa [mul_comm] using h
 
 private noncomputable def evenPart (F : ℤ⟦X⟧) : ℤ⟦X⟧ :=

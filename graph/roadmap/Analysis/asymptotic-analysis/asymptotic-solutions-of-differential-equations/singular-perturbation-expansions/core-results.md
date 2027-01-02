@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../../Physics/fluid-mechanics/laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../../Physics/fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 - [Oscillator averaging and turning points](../../oscillator-averaging-and-turning-points/README.md)
 
 ## Sources

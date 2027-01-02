@@ -2,6 +2,9 @@
 
 Abstract reduction systems, confluence and termination, reduction and simplification orderings (lexicographic path and Knuth–Bendix orderings), and Knuth–Bendix completion, which has its own chapter. Term rewriting systems and critical pairs themselves are in [Automated deduction](../automated-deduction/README.md).
 
+Mathematics Subject Classification (MSC2020): 68Q42.
+
+- [Term rewriting, graph rewriting and grammar families: core results](term-rewriting-graph-rewriting-core-results.md)
 - [Abstract reduction system](abstract-reduction-system.md)
 - [Terminating relations are normalizing](terminating-relations-are-normalizing.md)
 - [Termination via well-founded orderings](termination-via-well-founded-orderings.md)
@@ -9,6 +12,11 @@ Abstract reduction systems, confluence and termination, reduction and simplifica
 - [The Church–Rosser property is equivalent to confluence](church-rosser-property-and-confluence.md)
 - [Newman's lemma](newman-s-lemma.md)
 - [Termination of term rewriting is undecidable](termination-of-term-rewriting-is-undecidable.md)
+- [Relation on terms stable under substitutions](relation-stable-under-substitutions.md)
+- [Compatibility with operations and replacement at a position](compatibility-and-replacement-at-a-position.md)
+- [Rewrite relation on terms](rewrite-relation-on-terms.md)
+- [The one-step relation of a term rewriting system is a rewrite relation](one-step-relation-is-a-rewrite-relation.md)
+- [Rewrite ordering](rewrite-ordering.md)
 - [Reduction ordering](reduction-ordering.md)
 - [Reduction orderings characterize termination](reduction-orderings-characterize-termination.md)
 - [Termination](termination/README.md)

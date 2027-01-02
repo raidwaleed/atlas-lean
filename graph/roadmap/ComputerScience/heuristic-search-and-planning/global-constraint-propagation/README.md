@@ -3,7 +3,10 @@
 Generalized arc consistency and its weaker bounds and range forms for constraints of unbounded arity, the complexity of enforcing them, and the matching, flow, grammar and decomposition techniques that propagate particular global constraints.
 
 - [Generalized arc consistency](generalized-arc-consistency.md)
-- [Bounds consistency and range consistency](bounds-and-range-consistency.md)
+- [Interval support of a value in a constraint](interval-support.md)
+- [Range consistency of a constraint](range-consistency.md)
+- [Bounds consistency of a constraint](bounds-and-range-consistency.md)
+- [Range consistency and generalized arc consistency on interval domains](range-consistency-on-interval-domains.md)
 - [Decision problems of generalized arc consistency](gac-reasoning-problems.md)
 - [GACSupport and IsItGAC are NP-complete](gac-support-and-is-it-gac-np-complete.md)
 - [MaxGAC is D^P-complete](maxgac-dp-complete.md)
@@ -17,6 +20,9 @@ Generalized arc consistency and its weaker bounds and range forms for constraint
 - [Local Tseitin clauses for a binary monotone circuit](local-tseitin-clauses-for-a-binary-monotone-circuit.md)
 - [False propagation in a monotone checker decomposition](false-propagation-in-a-monotone-checker-decomposition.md)
 - [CNF decompositions of consistency checkers give monotone circuits](checker-decompositions-give-monotone-circuits.md)
+- [Checker decompositions without negative input literals](checker-decompositions-without-negative-input-literals.md)
+- [Checker decompositions with one negative literal per clause](checker-decompositions-with-one-negative-literal-per-clause.md)
+- [Layered monotone circuits for unit propagation with one negative literal per clause](layered-monotone-circuits-for-unit-propagation.md)
 - [Polynomial CNF decompositions are polynomial monotone circuits](polynomial-cnf-decompositions-are-polynomial-monotone-circuits.md)
 - [ALLDIFFERENT and cardinality constraints](alldifferent-and-cardinality/README.md)
 - [Grammar and sequence constraints](grammar-and-sequence-constraints/README.md)

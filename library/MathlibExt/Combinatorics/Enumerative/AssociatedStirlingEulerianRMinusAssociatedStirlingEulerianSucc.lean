@@ -47,12 +47,12 @@ theorem isRMinusAssociatedCyclePerm_iff_card_sameCycle_le {r n : ℕ} (σ : Equi
     IsRMinusAssociatedCyclePerm r n σ ↔
       ∀ i : Fin n, (Finset.univ.filter (σ.SameCycle i)).card ≤ r := by
   have key : ∀ i, σ i ≠ i →
-      Finset.univ.filter (σ.SameCycle i) = (σ.cycleOf i).support := by
+      Finset.univ.filter (σ.SameCycle i) = (σ.cycleOf i).supportFinset := by
     intro i hi
     ext j
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     rw [Equiv.Perm.mem_support_cycleOf_iff]
-    exact ⟨fun h => ⟨h, Equiv.Perm.mem_support.mpr hi⟩, fun h => h.1⟩
+    exact ⟨fun h => ⟨h, Equiv.Perm.mem_supportFinset_iff.mpr hi⟩, fun h => h.1⟩
   have fixed : ∀ i, σ i = i → Finset.univ.filter (σ.SameCycle i) = {i} := by
     intro i hi
     ext j
@@ -71,7 +71,8 @@ theorem isRMinusAssociatedCyclePerm_iff_card_sameCycle_le {r n : ℕ} (σ : Equi
       apply h2
       rw [Multiset.mem_toFinset, Equiv.Perm.cycleType_def, Multiset.mem_map]
       exact ⟨σ.cycleOf i, Finset.mem_val.mpr
-        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (Equiv.Perm.mem_support.mpr hi)),
+        (Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr
+            (Equiv.Perm.mem_supportFinset_iff.mpr hi)),
         rfl⟩
   · intro h
     constructor
@@ -86,7 +87,7 @@ theorem isRMinusAssociatedCyclePerm_iff_card_sameCycle_le {r n : ℕ} (σ : Equi
       obtain ⟨a, ha⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc').1.nonempty_support
       have hca : c = σ.cycleOf a := Equiv.Perm.cycle_is_cycleOf ha hc'
       have hσa : σ a ≠ a :=
-        Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' ha)
+        Equiv.Perm.mem_supportFinset_iff.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc' ha)
       simp only [Function.comp_apply]
       rw [hca, ← key a hσa]
       exact h a

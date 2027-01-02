@@ -6,10 +6,6 @@ $$\emptyset \ne X \subseteq S_1, \qquad S_2 = (S_1 - X) \cup Y, \qquad \forall y
 
 So $S_2$ arises from $S_1$ by replacing a nonempty part by elements each smaller than some removed element. For example, over $(\mathbb{N}, >)$, $\{5, 3, 1, 1\} \succ_{\mathrm{mul}} \{4, 3, 3, 1\}$, replacing $5$ and one $1$ by $4$ and $3$.
 
-## Depends on
-
-- [Abstract reduction system](../abstract-reduction-system.md)
-
 ## Sources
 
 - U. Waldmann, *Automated Reasoning*, lecture notes, Max Planck Institute for Informatics, winter semester 2019/20, <https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf>, Section 1.4, multisets over a set (p. 8) and the multiset extension for an abstract reduction system $(M, \succ)$ (p. 9), with Section 1.2, p. 3, for abstract reduction systems on a nonempty set; the extension is due to N. Dershowitz and Z. Manna (1979).

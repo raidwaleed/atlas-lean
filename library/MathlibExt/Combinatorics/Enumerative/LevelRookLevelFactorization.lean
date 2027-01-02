@@ -62,21 +62,21 @@ theorem levelRookZoneProduct_eq_levelProduct (m : ℕ) (hm : 0 < m) (b : List �
     intro i hi
     exact (Nat.div_le_div_right (c := m) (hheight i hi)).trans_eq
       (Nat.mul_div_cancel_left n hm)
-  have htop : levelRookZoneRemainder m b n = 0 := by
-    unfold levelRookZoneRemainder
+  -- If a column attains a level outside the occupied set, the height bound forces
+  -- its height to be exactly m * n, so it contributes no remainder.
+  have hrem (l : ℕ) (hl : l ∉ ferrersOccupiedLevels n c) : levelRookZoneRemainder m b l = 0 := by
     apply sum_eq_zero
     intro i hi
-    have hi := mem_range.mp hi
-    change (if c i = n then ((b.getD i 0 % m : ℕ) : ℤ) else 0) = 0
-    by_cases he : c i = n
-    · rw [ite_eq_left he]
+    split
+    · rename_i he
+      have hn : ¬l < n := fun h =>
+        hl (mem_filter.mpr ⟨mem_range.mpr h, mem_image.mpr ⟨i, hi, he⟩⟩)
+      have hle : b.getD i 0 / m ≤ n := hbound i (mem_range.mp hi)
       have hd := Nat.div_add_mod (b.getD i 0) m
-      change b.getD i 0 / m = n at he
-      rw [he] at hd
-      have hhi := hheight i hi
-      have hz : b.getD i 0 % m = 0 := by omega
-      simp only [hz, Nat.cast_zero]
-    · rw [ite_eq_right he]
+      rw [show b.getD i 0 / m = n by omega] at hd
+      have := hheight i (mem_range.mp hi)
+      omega
+    · rfl
   have hcol (i : ℕ) (hi : i < n) :
       levelRookZoneFactor m b x i =
         if i ∈ ferrersLastCorners n c then g (c i) else f ((i : ℤ) - c i) := by
@@ -91,41 +91,22 @@ theorem levelRookZoneProduct_eq_levelProduct (m : ℕ) (hm : 0 < m) (b : List �
       ring
     · have hcorr : (if i + 1 = n ∨ c (i + 1) ≠ c i then
           levelRookZoneRemainder m b (c i) else 0) = 0 := by
-        by_cases hlast : i + 1 = n ∨ c (i + 1) ≠ c i
-        · have he : c i = n := by
-            have hle := hbound i hi
-            by_contra hne
-            exact hiA (mem_filter.mpr ⟨mem_range.mpr hi, by omega, hlast⟩)
-          rw [ite_eq_left hlast, he, htop]
-        · rw [ite_eq_right hlast]
+        split
+        · rename_i hlast
+          exact hrem (c i) fun hl =>
+            hiA (mem_filter.mpr ⟨mem_range.mpr hi, mem_range.mp (mem_filter.mp hl).1, hlast⟩)
+        · rfl
       rw [ite_eq_right hiA, hcorr]
       dsimp only [f]
       push_cast
       ring
-  have hrow (l : ℕ) (hl : l < n) :
-      (if l ∈ ferrersOccupiedLevels n c then g l else
-        f ((ferrersPrefixCount n c l : ℤ) - l - 1)) = g l := by
-    by_cases hlB : l ∈ ferrersOccupiedLevels n c
-    · rw [ite_eq_left hlB]
-    · have hnot : l ∉ (range n).image c :=
-        fun he => hlB (mem_filter.mpr ⟨mem_range.mpr hl, he⟩)
-      have hrem : levelRookZoneRemainder m b l = 0 := by
-        unfold levelRookZoneRemainder
-        apply sum_eq_zero
-        intro i hi
-        have hne : c i ≠ l := fun he => hnot (mem_image.mpr ⟨i, hi, he⟩)
-        change (if c i = l then ((b.getD i 0 % m : ℕ) : ℤ) else 0) = 0
-        rw [ite_eq_right hne]
-      rw [ite_eq_right hlB]
-      simp only [g, hrem, add_zero]
-  calc
-    levelRookZoneProduct m b x =
-        ∏ i ∈ range n, if i ∈ ferrersLastCorners n c then g (c i) else f ((i : ℤ) - c i) :=
-      prod_congr rfl fun i hi => hcol i (mem_range.mp hi)
-    _ = ∏ l ∈ range n, if l ∈ ferrersOccupiedLevels n c then g l else
-        f ((ferrersPrefixCount n c l : ℤ) - l - 1) :=
-      ferrersBoundary_modified_prod n c hc hbound f g
-    _ = ∏ l ∈ range n, g l := prod_congr rfl fun l hl => hrow l (mem_range.mp hl)
+  refine (prod_congr rfl fun i hi => hcol i (mem_range.mp hi)).trans ?_
+  rw [ferrersBoundary_modified_prod n c hc hbound f g]
+  refine prod_congr rfl fun l _ => ?_
+  split
+  · rfl
+  · rename_i hl
+    rw [hrem l hl, add_zero]
 
 /-- **Level-number factorization of the $m$-level rook polynomial.** Let $m \ge 1$ and let
 $B = (b_1, \dots, b_n)$ be a Ferrers board, that is $b_1 \le \dots \le b_n$, with $b_i \le mn$ for
@@ -149,35 +130,21 @@ theorem levelRookNumber_factorization_levels (m : ℕ) (hm : 1 ≤ m) (b : List 
         (levelRookNumber m b k : ℤ) * mFallingFactorial x (b.length - k) m =
       ∏ j ∈ range b.length,
         (x + ((ferrersBoardCells b).filter fun c => c.2 / m = b.length - 1 - j).card - m * j) := by
-  have hm0 : 0 < m := by omega
   let g (l : ℕ) : ℤ := x - (m : ℤ) *
     ((ferrersPrefixCount b.length (fun i => b.getD i 0 / m) l : ℤ) - l - 1) +
       levelRookZoneRemainder m b l
-  have hzone :
-      (∑ k ∈ range (b.length + 1),
-        (levelRookNumber m b k : ℤ) * mFallingFactorial x (b.length - k) m) =
-      levelRookZoneProduct m b x := by
-    simpa only [levelRookZoneProduct, levelRookZoneFactor, levelRookZoneRemainder, sum_filter]
-      using levelRookNumber_factorization_zones m hm b hb x
-  have hlevel :
-      (∏ j ∈ range b.length,
-        (x + ((ferrersBoardCells b).filter fun c => c.2 / m = b.length - 1 - j).card - m * j)) =
-      ∏ l ∈ range b.length, g l := by
-    calc
-      _ = ∏ j ∈ range b.length, g (b.length - 1 - j) := by
-        apply prod_congr rfl
-        intro j hj
-        have hj := mem_range.mp hj
-        rw [levelRookLevel_card_eq m hm0 b (b.length - 1 - j)]
-        have ha : ferrersPrefixCount b.length (fun i => b.getD i 0 / m)
-            (b.length - 1 - j) ≤ b.length := by
-          exact (card_le_card (filter_subset _ _)).trans_eq (card_range b.length)
-        have hl : ((b.length - 1 - j : ℕ) : ℤ) = (b.length : ℤ) - 1 - j := by omega
-        dsimp only [g]
-        rw [Nat.cast_sub ha, hl]
-        ring
-      _ = _ := prod_range_reflect g b.length
-  exact hzone.trans ((levelRookZoneProduct_eq_levelProduct m hm0 b hb hbn x).trans hlevel.symm)
+  have hzone := levelRookNumber_factorization_zones m hm b hb x
+  simp only [sum_filter] at hzone
+  refine hzone.trans ((levelRookZoneProduct_eq_levelProduct m hm b hb hbn x).trans ?_)
+  rw [← prod_range_reflect g b.length]
+  refine prod_congr rfl fun j hj => ?_
+  have hj := mem_range.mp hj
+  have ha : ferrersPrefixCount b.length (fun i => b.getD i 0 / m) (b.length - 1 - j) ≤ b.length :=
+    (card_le_card (filter_subset _ _)).trans_eq (card_range b.length)
+  have hl : ((b.length - 1 - j : ℕ) : ℤ) = (b.length : ℤ) - 1 - j := by omega
+  dsimp only [g]
+  rw [levelRookLevel_card_eq m hm b, Nat.cast_sub ha, hl]
+  ring
 
 end
 

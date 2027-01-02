@@ -22,6 +22,8 @@ import Mathlib.Dynamics.Circle.RotationNumber.TranslationNumber
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.Topology.Instances.AddCircle.DenseSubgroup
+import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # Analytic linearization of circle diffeomorphisms at a non-Diophantine angle

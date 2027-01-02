@@ -61,10 +61,6 @@ private def ee {R : Type*} [Ring R] (x y : R) (k : ℕ) : R :=
 private def br {R : Type*} [Ring R] (x y : R) (m n : ℕ) : R :=
   ⁅ee x y m, ee x y n⁆ + (adj x)^[n] ⁅y, ee x y m⁆ - (adj x)^[m] ⁅y, ee x y n⁆
 
-private lemma iterE {R : Type*} [Ring R] (x y : R) (m n : ℕ) :
-    (adj x)^[m] (ee x y n) = ee x y (m + n) :=
-  Function.iterate_add_apply .. |>.symm
-
 private lemma expand {R : Type*} [Ring R] (x y : R) (m n : ℕ) :
     br x y m n =
       ⁅ee x y m, ee x y n⁆ +

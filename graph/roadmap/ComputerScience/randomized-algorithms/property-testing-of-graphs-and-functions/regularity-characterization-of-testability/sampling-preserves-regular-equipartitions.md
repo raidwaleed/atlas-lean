@@ -20,7 +20,8 @@ Break the proof of Lemma 5.2 of the source into pages:
 
 ## Depends on
 
-- [Regular pairs and regular equipartitions](regular-pairs-and-regular-equipartitions.md): densities, regular pairs and equipartitions.
+- [Regular pair of vertex sets](regular-pair-of-vertex-sets.md): densities and regular pairs.
+- [Regular equipartitions of a graph](regular-pairs-and-regular-equipartitions.md): equipartitions, their order, and regular equipartitions.
 
 ## Proof depends on
 

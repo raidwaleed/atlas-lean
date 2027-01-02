@@ -12,7 +12,12 @@ The theorem turns an economic condition, no riskless profit, into a probabilisti
 - [Fundamental theorem of asset pricing for a finite one-period market](one-period-fundamental-theorem-asset-pri.md)
   This version needs no decidability assumptions on the index sets; the main statement is derived from it.
 - [Measurable random subsequences of random vectors with a finite lower limit](random-subsequences-of-bounded-random-vectors.md)
+- [A lower limit of claims on the event of bounded subsequences](a-lower-limit-of-claims-on-the-event-of-bounded-subsequences.md)
+- [A null portfolio direction from diverging positions](a-null-portfolio-direction-from-diverging-positions.md)
+- [Measurable orthogonal reduction of one-period gains](measurable-orthogonal-reduction-of-one-period-gains.md)
 - [Closedness of conditional one-period gains under no arbitrage](closedness-of-conditional-gains-under-no-arbitrage.md)
+- [A bounded separator detected by one event](a-bounded-separator-detected-by-one-event.md)
+- [Bounded sums of nonnegative separators](bounded-sums-of-nonnegative-separators.md)
 - [Yan's separation theorem in $L^1$](yan-separation-in-l1.md)
 - [Conditional one-period fundamental theorem of asset pricing](conditional-one-period-ftap.md)
 - [Weak-star closedness of the cone of bounded claims under NFLVR](weak-star-closedness-under-nflvr.md)

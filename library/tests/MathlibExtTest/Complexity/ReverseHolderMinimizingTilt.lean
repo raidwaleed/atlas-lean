@@ -17,6 +17,10 @@ open scoped BigOperators
 example {I : Type*} [Fintype I] (w f g : I → ℝ) (hw : ∀ i, 0 < w i)
     (hf : ∀ i, 0 < f i) (hg : ∀ i, 0 < g i) (mass : ∑ i, w i = 1)
     (norm : (∑ i, w i * g i ^ ((1 / 2 : ℝ) / (1 / 2 - 1))) = 1) :
-    (∑ i, w i * f i ^ (1 / 2 : ℝ)) ^ (1 / (1 / 2 : ℝ)) ≤ ∑ i, w i * f i * g i :=
-  ((reverse_holder_minimizing_tilt w f hw hf mass (1 / 2) (by norm_num) (by norm_num)).2.2.2
+    (∑ i, w i * f i ^ (1 / 2 : ℝ)) ^ (1 / (1 / 2 : ℝ)) ≤ ∑ i, w i * f i * g i := by
+  have : Nonempty I := by
+    rcases isEmpty_or_nonempty I with h | h
+    · simp at mass
+    · exact h
+  exact ((reverse_holder_minimizing_tilt w f hw hf (1 / 2) (by norm_num) (by norm_num)).2.2.2
     g hg norm).1

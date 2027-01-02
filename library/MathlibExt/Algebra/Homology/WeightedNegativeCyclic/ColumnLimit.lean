@@ -89,6 +89,7 @@ theorem assemble_restrict (s : Cone (tower M)) (n : ℤ) (k : ℕ) :
 /-- The compatible product reconstruction is an actual cochain map into the supplied full model. -/
 def lift (s : Cone (tower M)) : s.pt ⟶ M.complex :=
   CochainComplex.ofHom (fun n => assemble M s n ≫ (M.termIso n).inv) (fun n => by
+    symm
     apply (cancel_mono (M.termIso (n + 1)).hom).1
     change (assemble M s n ≫ (M.termIso n).inv) ≫ M.complex.d n (n + 1) ≫
         (M.termIso (n + 1)).hom =

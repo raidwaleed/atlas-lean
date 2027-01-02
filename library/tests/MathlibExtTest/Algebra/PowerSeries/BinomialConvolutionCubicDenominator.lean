@@ -60,6 +60,7 @@ example :
     have h1 : 1 ≠ n := by omega
     have h2 : n ≠ 2 := by omega
     simp [p, Polynomial.coeff_X, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, h0, h1, h2]
+    omega
   have hf : f * (1 + C (-7 : ℚ) * X + C 14 * X ^ 2 + C (-8 : ℚ) * X ^ 3) =
       (p : PowerSeries ℚ) := by
     rw [hD, Fin.prod_univ_three]

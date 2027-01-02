@@ -23,7 +23,7 @@ with $H_2$ the differentiable $h$ whose derivative is Lipschitz and $\|h'\|_\inf
 
 Hence the rate $1/n$ is sharp.
 
-## Expansion
+## Proof sketch
 
 Run the stationary chain one step to get an exchangeable pair $(W, W')$. With $\lambda = 1/(4n^2)$ it satisfies Döbler's conditions for Beta approximation: $\frac1\lambda\mathbb{E}[W' - W \mid W] = (a+b)\big(\frac{a}{a+b} - W\big)$ exactly, and $\frac{1}{2\lambda}\mathbb{E}[(W'-W)^2 \mid W] = W(1-W) + S$ with a remainder $S = O(1/n)$; Döbler's theorem bounds $d_2$ by $C(a,b)\,\mathbb{E}|S|$ plus a multiple of $\mathbb{E}|W'-W|^3/\lambda$, both $O(1/n)$. The mean and variance follow from the same linear regression identity; the exact variance differs from the Beta variance $ab/((a+b)^2(a+b+1))$ at order $1/n$, which is what prevents a faster rate.
 

@@ -104,24 +104,10 @@ theorem exists_recombination_vector
       p.eval 0 = ∑ i, r i * p.eval (x i) := by
   classical
   refine ⟨fun i => (_root_.Lagrange.basis Finset.univ x i).eval 0, fun p hp => ?_⟩
-  show p.eval 0 = ∑ i, (_root_.Lagrange.basis Finset.univ x i).eval 0 * p.eval (x i)
-  have hvs : Set.InjOn x (Finset.univ : Finset Party) := hx_inj.injOn
-  have hlt : p.natDegree < (Finset.univ : Finset Party).card := by
-    rw [Finset.card_univ]
-    exact lt_of_le_of_lt hp hcard
-  have hdeg : p.degree < ((Finset.univ : Finset Party).card : WithBot ℕ) := by
-    by_cases hp0 : p = 0
-    · subst hp0
-      rw [_root_.Polynomial.degree_zero]
-      exact WithBot.bot_lt_coe _
-    · rw [_root_.Polynomial.degree_eq_natDegree hp0]
-      exact_mod_cast hlt
-  have heq := _root_.Lagrange.eq_interpolate (s := Finset.univ) (v := x) hvs hdeg
-  conv_lhs => rw [heq]
-  rw [_root_.Lagrange.interpolate_apply, _root_.Polynomial.eval_finsetSum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [_root_.Polynomial.eval_mul, _root_.Polynomial.eval_C]
-  exact mul_comm _ _
+  have hdeg : p.degree < (Finset.univ : Finset Party).card :=
+    _root_.Polynomial.degree_le_natDegree.trans_lt (by exact_mod_cast hp.trans_lt hcard)
+  conv_lhs => rw [_root_.Lagrange.eq_interpolate hx_inj.injOn hdeg]
+  simp [_root_.Lagrange.interpolate_apply, _root_.Polynomial.eval_finsetSum, mul_comm]
 
 /-- Boundary: with `n ≤ 2 * t` points, point evaluations do not determine the
 secret. The vanishing polynomial `∏ i, (X - C (x i))` agrees with `0` on every
@@ -133,35 +119,9 @@ theorem exists_ambiguous_sharings
     ∃ p q : _root_.Polynomial F,
       p.natDegree ≤ 2 * t ∧ q.natDegree ≤ 2 * t ∧
         (∀ i, p.eval (x i) = q.eval (x i)) ∧ p.eval 0 ≠ q.eval 0 := by
-  classical
-  refine ⟨∏ i ∈ Finset.univ, (_root_.Polynomial.X - _root_.Polynomial.C (x i)),
-    0, ?_, ?_, ?_, ?_⟩
-  · have hne : ∀ i ∈ Finset.univ,
-        _root_.Polynomial.X - _root_.Polynomial.C (x i) ≠ 0 :=
-        fun i _ => _root_.Polynomial.X_sub_C_ne_zero (x i)
-    have h1 : ∀ i ∈ Finset.univ,
-        (_root_.Polynomial.X - _root_.Polynomial.C (x i)).natDegree = 1 :=
-        fun i _ => _root_.Polynomial.natDegree_X_sub_C (x i)
-    calc (∏ i ∈ Finset.univ,
-            (_root_.Polynomial.X - _root_.Polynomial.C (x i))).natDegree
-        = ∑ i ∈ Finset.univ,
-            (_root_.Polynomial.X - _root_.Polynomial.C (x i)).natDegree :=
-          _root_.Polynomial.natDegree_prod _ _ hne
-      _ = ∑ i ∈ Finset.univ, 1 := Finset.sum_congr rfl h1
-      _ = Fintype.card Party := by simp
-      _ ≤ 2 * t := hcard
-  · rw [_root_.Polynomial.natDegree_zero]
-    exact Nat.zero_le _
-  · intro i
-    rw [_root_.Polynomial.eval_prod, _root_.Polynomial.eval_zero]
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    simp [_root_.Polynomial.eval_sub]
-  · rw [_root_.Polynomial.eval_prod, _root_.Polynomial.eval_zero]
-    rw [Finset.prod_ne_zero_iff]
-    intro i _
-    simp only [_root_.Polynomial.eval_sub, _root_.Polynomial.eval_X,
-      _root_.Polynomial.eval_C, zero_sub, neg_ne_zero]
-    exact hx_ne i
+  refine ⟨_root_.Lagrange.nodal Finset.univ x, 0, by simpa using hcard, by simp,
+    fun i => by simp [_root_.Lagrange.eval_nodal_at_node], ?_⟩
+  simpa using _root_.Lagrange.eval_nodal_not_at_node fun i _ => (hx_ne i).symm
 
 /-- Corollary: no recombination vector exists when `n ≤ 2 * t`. Any candidate
 vector gives the same output on the two ambiguous sharings above, although

@@ -15,6 +15,5 @@ open MathlibExt.Complexity Finset
 open scoped BigOperators
 
 example (X Y : Bool → ℝ) :=
-  independent_affine_test_sum ⟨fun _ => 1 / 2, by simp⟩ ⟨fun _ => 1 / 2, by simp⟩
-    (by intro; norm_num) (by intro; norm_num) X Y 2 4 (by norm_num) (by norm_num)
-    ⟨1 / 3, by norm_num, by norm_num⟩
+  independent_affine_test_sum (fun _ => 1 / 2) (fun _ => 1 / 2)
+    (by intro; norm_num) (by intro; norm_num) X Y 2 4 (by norm_num) (by norm_num) (1 / 3)

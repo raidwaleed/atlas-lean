@@ -32,4 +32,4 @@ The case of setwise stable matchings follows because they are fixed points.
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 8, Definition 8.1, Theorem 8.2 and Corollary 8.3, and Section 13.2, the proof of Theorem 8.2. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 8, Definition 8.1, Theorem 8.2 and Corollary 8.3, and Section 13.2, the proof of Theorem 8.2.

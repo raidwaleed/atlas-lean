@@ -10,6 +10,7 @@ module
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.AlgebraicTopology.SingularHomology.Basic
+import Mathlib.CategoryTheory.Types.Monomorphisms
 import MathlibExt.Algebra.Homology.ExactColimits
 import MathlibExt.Algebra.Homology.ShortComplex.MiddleQuasiIso
 import MathlibExt.AlgebraicTopology.SimplicialSet.ChainComplexColimits

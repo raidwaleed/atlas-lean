@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.SpecialFunctions.HypergeometricNIntegrality
 
 import Mathlib.NumberTheory.LSeries.PrimesInAP
 import Mathlib.Algebra.Order.Floor.BigOperators
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
 # Exact least rescaling of hypergeometric series

@@ -38,14 +38,12 @@ public import Mathlib.Topology.MetricSpace.Ultra.Basic
 
 import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
-import Mathlib.GroupTheory.ArchimedeanDensely
 import Mathlib.LinearAlgebra.Charpoly.BaseChange
 import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import Mathlib.RingTheory.DedekindDomain.AdicValuation
 import Mathlib.RingTheory.Localization.FractionRing
-import Mathlib.RingTheory.Polynomial.Vieta
 import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 import Mathlib.RingTheory.Valuation.Discrete.RankOne
 import Mathlib.RingTheory.Valuation.RankOne
@@ -55,7 +53,6 @@ import Mathlib.Topology.Algebra.Valued.ValuedField
 @[expose] public section
 
 
-set_option maxHeartbeats 800000
 set_option autoImplicit false
 universe u
 
@@ -64,13 +61,6 @@ open IsLocalRing Polynomial
 namespace P1Arch
 
 variable {W : Type u} [CommRing W] [IsDomain W] [IsDiscreteValuationRing W]
-
-private def IsPureSlope (r : ℕ) (n : W) (d : ℕ) (f : Polynomial W) : Prop :=
-  f.Monic ∧ f.natDegree = d ∧
-    (∀ i : ℕ, i ≤ d → ((d - i : ℕ) : ℕ∞) * IsDiscreteValuationRing.addVal W n ≤
-      (r : ℕ∞) * IsDiscreteValuationRing.addVal W (f.coeff i)) ∧
-    ((d : ℕ∞) * IsDiscreteValuationRing.addVal W n = (r : ℕ∞) * IsDiscreteValuationRing.addVal W
-      (f.coeff 0))
 
 namespace HCprime
 
@@ -83,22 +73,14 @@ private theorem aeval_eq_zero_of_aeval_charpoly_mulLeft (a : O) (p : R[X]) (hp :
     (L : Type*) [Field L] [Algebra R L] (x : L) (hx : aeval x (LinearMap.mulLeft R a).charpoly = 0)
       :
     aeval x p = 0 := by
-  set T : Module.End R O := LinearMap.mulLeft R a with hTdef
-  have hT : aeval T p = 0 := by
-    have h1 : T = Algebra.lmul R O a := LinearMap.ext fun _ => rfl
-    rw [h1, aeval_algHom_apply, hp, map_zero]
-  have hev : Module.End.HasEigenvalue (T.baseChange L) x := by
-    rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, LinearMap.charpoly_baseChange, IsRoot,
-      eval_map,
-      ← aeval_def, hx]
-  obtain ⟨y, hy⟩ := hev.exists_hasEigenvector
-  have h2 : aeval (T.baseChange L) (p.map (algebraMap R L)) = 0 := by
-    rw [aeval_map_algebraMap]
-    change aeval (Module.End.baseChangeHom R L O T) p = 0
-    rw [aeval_algHom_apply, hT, map_zero]
-  have h3 := Module.End.aeval_apply_of_hasEigenvector (p := p.map (algebraMap R L)) hy
-  rw [h2, LinearMap.zero_apply, eval_map, ← aeval_def, eq_comm, smul_eq_zero] at h3
-  exact h3.resolve_right hy.2
+  have hev : Module.End.HasEigenvalue ((LinearMap.mulLeft R a).baseChange L) x := by
+    rwa [Module.End.hasEigenvalue_iff_isRoot_charpoly, LinearMap.charpoly_baseChange, IsRoot,
+      eval_map_algebraMap]
+  rw [← eval_map_algebraMap]
+  refine (Module.End.isRoot_of_hasEigenvalue hev).dvd (minpoly.dvd L _ ?_)
+  rw [aeval_map_algebraMap]
+  change aeval (Module.End.baseChangeHom R L O (Algebra.lmul R O a)) p = 0
+  rw [aeval_algHom_apply, aeval_algHom_apply, hp, map_zero, map_zero]
 
 end Algebra
 
@@ -107,55 +89,36 @@ section Normed
 variable {K : Type*} [NontriviallyNormedField K] [CompleteSpace K] [IsUltrametricDist K]
 variable {L : Type*} [Field L] [Algebra K L] [Algebra.IsAlgebraic K L]
 
-private theorem spectralMulAlgNorm_multiset_prod_eq_pow (s : Multiset L) {ρ : ℝ}
-    (hρ : ∀ α ∈ s, spectralNorm K L α = ρ) : spectralMulAlgNorm K L s.prod = ρ ^ s.card := by
-  rw [map_multiset_prod, Multiset.map_congr rfl (fun a ha => (spectralMulAlgNorm_def (K := K)
-    a).trans (hρ a ha)),
-    Multiset.map_const', Multiset.prod_replicate]
-
-/-- Vieta in norm form: let `K` be a complete ultrametric field with a nontrivial norm and `L/K`
-an algebraic extension. For monic `f : K[X]` splitting over `L` and `k ≤ f.natDegree`,
-`‖f.coeff k‖` is the spectral norm of `esymm (f.natDegree - k)` of the roots of `f` in `L`. -/
-private theorem norm_coeff_eq_spectralMulAlgNorm_esymm_roots (f : K[X]) (hf : f.Monic)
-    (hs : (f.map (algebraMap K L)).Splits) (k : ℕ) (hk : k ≤ f.natDegree) :
-    ‖f.coeff k‖ =
-      spectralMulAlgNorm K L ((f.map (algebraMap K L)).roots.esymm (f.natDegree - k)) := by
-  rw [← (spectralMulAlgNorm K L).extends_norm (f.coeff k), ← coeff_map,
-    coeff_eq_esymm_roots_of_splits hs (by rwa [hf.natDegree_map])]
-  simp [(hf.map (algebraMap K L)).leadingCoeff, hf.natDegree_map, map_mul, map_pow,
-    map_neg_eq_map]
-
-private theorem norm_coeff_le_of_spectralNorm_roots_eq (f : K[X]) (hf : f.Monic)
-    (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ}
-    (hρ : ∀ α ∈ (f.map (algebraMap K L)).roots,
-      spectralNorm K L α = ρ) (k : ℕ) (hk : k ≤ f.natDegree) :
-    ‖f.coeff k‖ ≤ ρ ^ (f.natDegree - k) := by
-  obtain ⟨t, ht, hmem, hle⟩ := IsNonarchimedean.multiset_powerset_image_add
-    (f := spectralMulAlgNorm K L) isNonarchimedean_spectralNorm k (f.map (algebraMap K L)).roots
-  rw [← hs.natDegree_eq_card_roots, hf.natDegree_map] at ht hle
-  rw [norm_coeff_eq_spectralMulAlgNorm_esymm_roots f hf hs k hk, ← ht,
-    ← spectralMulAlgNorm_multiset_prod_eq_pow t fun a ha => hρ a (hmem a ha), ht]
-  exact hle
-
-private theorem norm_coeff_zero_eq_of_spectralNorm_roots_eq (f : K[X]) (hf : f.Monic)
-    (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ}
-    (hρ : ∀ α ∈ (f.map (algebraMap K L)).roots, spectralNorm K L α = ρ) :
-    ‖f.coeff 0‖ = ρ ^ f.natDegree := by
-  have hcard : f.natDegree = (f.map (algebraMap K L)).roots.card := by
-    rw [← hs.natDegree_eq_card_roots, hf.natDegree_map]
-  rw [norm_coeff_eq_spectralMulAlgNorm_esymm_roots f hf hs 0 (Nat.zero_le _), Nat.sub_zero, hcard]
-  simp [Multiset.esymm, spectralMulAlgNorm_multiset_prod_eq_pow _ hρ]
-
+/-- Let `K` be a complete ultrametric field with a nontrivial norm and `L/K` an algebraic extension.
+If `f : K[X]` is monic, splits over `L`, and all its roots in `L` have the same spectral norm
+`ρ ≥ 0`, then `‖f.coeff k‖ ^ f.natDegree ≤ ‖f.coeff 0‖ ^ (f.natDegree - k)` for every `k`, with
+truncated subtraction. -/
 private theorem norm_coeff_pow_le_of_spectralNorm_roots_eq (f : K[X]) (hf : f.Monic)
-    (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ}
+    (hs : (f.map (algebraMap K L)).Splits) {ρ : ℝ} (hρ0 : 0 ≤ ρ)
     (hρ : ∀ α ∈ (f.map (algebraMap K L)).roots, spectralNorm K L α = ρ) (k : ℕ) :
     ‖f.coeff k‖ ^ f.natDegree ≤ ‖f.coeff 0‖ ^ (f.natDegree - k) := by
-  by_cases hk : k ≤ f.natDegree
-  · rw [norm_coeff_zero_eq_of_spectralNorm_roots_eq f hf hs hρ, ← pow_mul, mul_comm, pow_mul]
-    exact pow_le_pow_left₀ (norm_nonneg _)
-      (norm_coeff_le_of_spectralNorm_roots_eq f hf hs hρ k hk) _
-  · rw [coeff_eq_zero_of_natDegree_lt (by omega), norm_zero, Nat.sub_eq_zero_of_le (by omega),
-    pow_zero]
+  obtain hk | rfl | hk := lt_trichotomy k f.natDegree
+  · have h0 : ‖f.coeff 0‖ = ρ ^ f.natDegree := by
+      rw [← (spectralMulAlgNorm K L).extends_norm, ← coeff_map,
+        hs.coeff_zero_eq_prod_roots_of_monic (hf.map _), map_mul, map_pow, map_neg_eq_map, map_one,
+        one_pow, one_mul, map_multiset_prod, Multiset.map_congr rfl fun α hα =>
+          (spectralMulAlgNorm_def α).trans (hρ α hα), Multiset.map_const',
+        Multiset.prod_replicate, ← hs.natDegree_eq_card_roots, natDegree_map]
+    have hle : spectralValue f ≤ ρ := by
+      classical
+      rw [← max_norm_root_eq_spectralValue (f := spectralAlgNorm K L) spectralAlgNorm_isPowMul
+        isNonarchimedean_spectralNorm spectralAlgNorm_one f _
+        (hs.eq_prod_roots_of_monic (hf.map _))]
+      refine ciSup_le fun x => ?_
+      split_ifs with hx
+      exacts [(hρ x hx).le, hρ0]
+    have h := (le_ciSup (spectralValueTerms_bddAbove f) k).trans hle
+    rw [spectralValueTerms_of_lt_natDegree f hk, one_div, ← Nat.cast_sub hk.le,
+      Real.rpow_inv_le_iff_of_pos (norm_nonneg _) hρ0 (by simpa using hk), Real.rpow_natCast] at h
+    rw [h0, ← pow_mul, mul_comm, pow_mul]
+    exact pow_le_pow_left₀ (norm_nonneg _) h _
+  · simp [hf.coeff_natDegree]
+  · rw [coeff_eq_zero_of_natDegree_lt hk, norm_zero, Nat.sub_eq_zero_of_le hk.le, pow_zero]
     exact pow_le_one₀ le_rfl zero_le_one
 
 end Normed
@@ -169,9 +132,6 @@ variable (W)
   (IsDiscreteValuationRing.maximalIdeal W).adicValued
 
 attribute [local instance] adicValuedFrac
-
-private theorem v_apply (x : FractionRing W) :
-    Valued.v x = (IsDiscreteValuationRing.maximalIdeal W).valuation (FractionRing W) x := rfl
 
 @[reducible] private noncomputable def rankOneFrac : (Valued.v : Valuation (FractionRing W)
   (WithZero (Multiplicative ℤ))).RankOne :=
@@ -191,82 +151,33 @@ private theorem integers_fractionRing :
   map_le_one := (IsDiscreteValuationRing.maximalIdeal W).valuation_le_one
   exists_of_le_one _ := IsDiscreteValuationRing.exists_lift_of_le_one
 
-private theorem addVal_le_of_norm_le {x y : W}
-    (h : ‖algebraMap W (FractionRing W) x‖ ≤ ‖algebraMap W (FractionRing W) y‖) :
-    IsDiscreteValuationRing.addVal W y ≤ IsDiscreteValuationRing.addVal W x :=
-  IsDiscreteValuationRing.addVal_le_iff_dvd.mpr
-    ((integers_fractionRing W).dvd_of_le (Valued.toNormedField.norm_le_iff.mp h))
-
-private theorem mem_pow_iff_v_le {ϖ : W} (hϖ : Irreducible ϖ) (z : W) (k : ℕ) :
-    z ∈ maximalIdeal W ^ k ↔
-      Valued.v (algebraMap W (FractionRing W) z) ≤ Valued.v (algebraMap W (FractionRing W) ϖ ^ k)
-        := by
-  rw [← map_pow, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton]
-  exact (integers_fractionRing W).dvd_iff_le
-
-set_option backward.isDefEq.respectTransparency false in
-open Filter Topology in
-
+/-- If the discrete valuation ring `W` is complete for its maximal-ideal adic topology, then its
+fraction field is complete for the uniform structure of the maximal-ideal adic valuation. -/
 private theorem completeSpace_fractionRing [IsAdicComplete (maximalIdeal W) W] : CompleteSpace
   (FractionRing W) := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible W
   set π : FractionRing W := algebraMap W (FractionRing W) ϖ with hπ
-  have hπ0 : π ≠ 0 := (map_ne_zero_iff _ (IsFractionRing.injective W (FractionRing W))).mpr
-    hϖ.ne_zero
-  have hvπ0 : ∀ k : ℕ, Valued.v (π ^ k) ≠ 0 := fun k => by
-    rw [Valuation.ne_zero_iff]; exact pow_ne_zero _ hπ0
-  have hvπ1 : Valued.v π < 1 := by
-    rw [v_apply, IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_mem]
-    exact hϖ.not_isUnit
-  apply UniformSpace.complete_of_cauchySeq_tendsto
-  intro u hu
-  rw [(Valued.hasBasis_uniformity (FractionRing W)
-    (WithZero (Multiplicative ℤ))).cauchySeq_iff] at hu
-  have hu' : ∀ k : ℕ, ∃ N, ∀ m, N ≤ m → ∀ n, N ≤ n → Valued.v (u n - u m) < Valued.v (π ^ k) := by
-    intro k
-    obtain ⟨N, hN⟩ := hu (Units.mk0 (Valued.v.restrict (π ^ k))
-      (mt (Valuation.restrict_eq_zero_iff _).mp (hvπ0 k))) trivial
-    refine ⟨N, fun m hm n hn => ?_⟩
-    have h := hN m hm n hn
-    simp only [Set.mem_ofPred_eq, Units.val_mk0] at h
-    rwa [Valuation.restrict_lt_iff] at h
-  choose N hN using hu'
-  let M : ℕ → ℕ := fun k => (Finset.range (k + 1)).sup N
-  have hMN : ∀ {j k : ℕ}, j ≤ k → N j ≤ M k := fun {j k} h =>
-    Finset.le_sup (f := N) (Finset.mem_range.mpr (Nat.lt_succ_of_le h))
-  have hlift : ∀ k, ∃ y : W, algebraMap W (FractionRing W) y = u (M k) - u (M 0) := by
-    intro k
-    apply IsDiscreteValuationRing.exists_lift_of_le_one
-    have := hN 0 (M 0) (hMN le_rfl) (M k) (hMN (Nat.zero_le _))
-    rw [pow_zero, Valuation.map_one] at this
-    exact this.le
-  choose y hy using hlift
-  have hprec : ∀ {m n : ℕ}, m ≤ n → y m ≡ y n [SMOD (maximalIdeal W ^ m • ⊤ : Submodule W W)] := by
-    intro m n hmn
-    rw [smul_eq_mul, Ideal.mul_top, SModEq.sub_mem, mem_pow_iff_v_le W hϖ, map_sub, hy, hy,
-      sub_sub_sub_cancel_right]
-    exact (hN m (M n) (hMN hmn) (M m) (hMN le_rfl)).le
-  obtain ⟨Lim, hL⟩ := IsPrecomplete.prec (IsAdicComplete.toIsPrecomplete (I := maximalIdeal W) (R
-    := W)) hprec
-  refine ⟨u (M 0) + algebraMap W (FractionRing W) Lim, ?_⟩
-  rw [tendsto_def]
-  intro s hs
-  obtain ⟨γ, hγ⟩ := Valued.mem_nhds.mp hs
-  have hγ0 : MonoidWithZeroHom.ValueGroup₀.embedding γ.1 ≠ 0 := (_root_.map_ne_zero _).mpr γ.ne_zero
-  obtain ⟨k, hk⟩ := exists_pow_lt₀ hvπ1 (Units.mk0 _ hγ0)
-  rw [mem_atTop_sets]
-  refine ⟨M k, fun n hn => hγ ?_⟩
-  simp only [Set.mem_ofPred_eq, Valuation.restrict_lt_iff_lt_embedding]
-  have e1 : u n - (u (M 0) + algebraMap W (FractionRing W) Lim) =
-      (u n - u (M k)) + algebraMap W (FractionRing W) (y k - Lim) := by
-    rw [map_sub, hy]; ring
-  rw [e1]
-  refine lt_of_le_of_lt (Valued.v.map_add _ _) (lt_of_le_of_lt (max_le (hN k (M k) (hMN le_rfl) n
-    ((hMN le_rfl).trans hn)).le ?_) ?_)
-  · rw [← mem_pow_iff_v_le W hϖ, ← Ideal.mul_top (maximalIdeal W ^ k), ← smul_eq_mul,
-    ← SModEq.sub_mem]
-    exact hL k
-  · rw [Valuation.map_pow]; exact hk
+  have hπ1 : ‖π‖ < 1 := Valued.toNormedField.norm_lt_one_iff.mpr
+    ((integers_fractionRing W).valuation_irreducible_lt_one hϖ)
+  have hmem (z : W) (k : ℕ) : z ∈ (maximalIdeal W ^ k • ⊤ : Submodule W W) ↔
+      ‖algebraMap W (FractionRing W) z‖ ≤ ‖π‖ ^ k := by
+    rw [smul_eq_mul, Ideal.mul_top, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow,
+      Ideal.mem_span_singleton, (integers_fractionRing W).dvd_iff_le, ← norm_pow, hπ, ← map_pow,
+      Valued.toNormedField.norm_le_iff]
+  refine Metric.complete_of_convergent_controlled_sequences (fun n => ‖π‖ ^ n)
+    (fun n => pow_pos (norm_pos_iff.mpr (by simpa [hπ] using hϖ.ne_zero)) n) fun u hu => ?_
+  choose y hy using fun n => IsDiscreteValuationRing.exists_lift_of_le_one
+    (Valued.toNormedField.norm_le_one_iff.mp
+      (by simpa [dist_eq_norm] using (hu 0 n 0 n.zero_le le_rfl).le : ‖u n - u 0‖ ≤ 1))
+  obtain ⟨Lim, hL⟩ := IsPrecomplete.prec (I := maximalIdeal W) inferInstance (f := y)
+    fun {m n} hmn => by
+      rw [SModEq.sub_mem, hmem, map_sub, hy, hy, sub_sub_sub_cancel_right, ← dist_eq_norm]
+      exact (hu m m n le_rfl hmn).le
+  refine ⟨u 0 + algebraMap W (FractionRing W) Lim, tendsto_iff_norm_sub_tendsto_zero.mpr
+    (squeeze_zero (fun _ => norm_nonneg _) (fun n => ?_)
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) hπ1))⟩
+  rw [← sub_sub, ← hy, ← map_sub, ← hmem, ← SModEq.sub_mem]
+  exact hL n
 
 end Bridge
 
@@ -277,72 +188,38 @@ open IsDiscreteValuationRing
 attribute [local instance] adicValuedFrac rankOneFrac
 open scoped Valued
 
-set_option backward.isDefEq.respectTransparency false in
-
-private theorem norm_charpoly_coeff_pow_le [IsAdicComplete (maximalIdeal W) W]
+/-- Let `W` be a discrete valuation ring, complete for its maximal-ideal adic topology, let `O` be a
+domain which is a `W`-algebra, free of finite rank `n` as a `W`-module, and let `a ∈ O`. If `χ` is
+the characteristic polynomial of multiplication by `a` on `O`, then
+`(n - i) · v(χ_0) ≤ n · v(χ_i)` for every `i`, with truncated subtraction and `v` the additive
+valuation of `W`. -/
+private theorem addVal_charpoly_mulLeft_coeff_zero_le [IsAdicComplete (maximalIdeal W) W]
     (O : Type u) [CommRing O] [IsDomain O] [Algebra W O] [Module.Free W O] [Module.Finite W O] (a :
       O) (i : ℕ) :
-    ‖algebraMap W (FractionRing W) ((LinearMap.mulLeft W a).charpoly.coeff i)‖ ^ Module.finrank W O
-      ≤
-      ‖algebraMap W (FractionRing W) ((LinearMap.mulLeft W a).charpoly.coeff 0)‖ ^ (Module.finrank
-        W O - i) := by
-  haveI : CompleteSpace (FractionRing W) := completeSpace_fractionRing W
-  set K := FractionRing W with hK
-  set χ := (LinearMap.mulLeft W a).charpoly with hχ
-  have hmon : χ.Monic := LinearMap.charpoly_monic _
-  have hdeg : χ.natDegree = Module.finrank W O := LinearMap.charpoly_natDegree _
-  set χK := χ.map (algebraMap W K) with hχK
-  have hmonK : χK.Monic := hmon.map _
-  have hdegK : χK.natDegree = Module.finrank W O := by rw [hmon.natDegree_map, hdeg]
+    ((Module.finrank W O - i : ℕ) : ℕ∞) * addVal W ((LinearMap.mulLeft W a).charpoly.coeff 0) ≤
+      (Module.finrank W O : ℕ∞) * addVal W ((LinearMap.mulLeft W a).charpoly.coeff i) := by
+  have := completeSpace_fractionRing W
+  let K := FractionRing W
   let L := AlgebraicClosure K
-
-  have hint : IsIntegral W a := Algebra.IsIntegral.isIntegral a
-  set m := minpoly W a with hm
-  have hmirr : Irreducible (m.map (algebraMap W K)) :=
-    ((minpoly.monic hint).irreducible_iff_irreducible_map_fraction_map).mp (minpoly.irreducible
-      hint)
-  have hmmon : (m.map (algebraMap W K)).Monic := (minpoly.monic hint).map _
-
-  set ρ : ℝ := spectralValue (m.map (algebraMap W K)) with hρ
-  have hroots : ∀ α ∈ (χK.map (algebraMap K L)).roots, spectralNorm K L α = ρ := by
-    intro α hα
-    have hχα : aeval α χ = 0 := by
-      rw [mem_roots ((hmonK.map _).ne_zero), IsRoot, hχK, map_map, ← IsScalarTower.algebraMap_eq,
-        eval_map,
-        ← aeval_def] at hα
-      exact hα
-    have hmα : aeval α (m.map (algebraMap W K)) = 0 := by
-      rw [aeval_map_algebraMap]
-      exact aeval_eq_zero_of_aeval_charpoly_mulLeft a m (minpoly.aeval W a) L α hχα
-    rw [spectralNorm, ← minpoly.eq_of_irreducible_of_monic hmirr hmα hmmon]
-  have key := norm_coeff_pow_le_of_spectralNorm_roots_eq (L := L) χK hmonK (IsAlgClosed.splits _)
-    hroots i
-  rwa [hdegK, hχK, coeff_map, coeff_map] at key
-
-private theorem _root_.P1Arch.HCprime.charpoly_mulLeft_isPureSlope_of_isDomain [IsAdicComplete
-  (maximalIdeal W) W]
-    (O : Type u) [CommRing O] [IsDomain O] [Algebra W O] [Module.Free W O] [Module.Finite W O] (a :
-      O) :
-    IsPureSlope (Module.finrank W O) (Algebra.norm W a) (Module.finrank W O) (LinearMap.mulLeft W
-      a).charpoly := by
-  set d := Module.finrank W O with hd
-  set χ := (LinearMap.mulLeft W a).charpoly with hχ
+  set χ := (LinearMap.mulLeft W a).charpoly
   have hmon : χ.Monic := LinearMap.charpoly_monic _
-  have hdeg : χ.natDegree = d := LinearMap.charpoly_natDegree _
-  have hc0 : addVal W (Algebra.norm W a) = addVal W (χ.coeff 0) := by
-    have h1 : Algebra.norm W a = (-1) ^ d * χ.coeff 0 := by
-      rw [Algebra.norm_apply, ← LinearMap.det_eq_sign_charpoly_coeff]
-      congr 1
-    rw [h1, addVal_mul, addVal_pow, AddValuation.map_neg, addVal_one, nsmul_zero, zero_add]
-  refine ⟨hmon, hdeg, ?_, by rw [hc0]⟩
-  intro i hi
-  have key := norm_charpoly_coeff_pow_le (W := W) O a i
-  rw [← norm_pow, ← norm_pow, ← map_pow (algebraMap W (FractionRing W)),
-    ← map_pow (algebraMap W (FractionRing W))] at key
-  have h2 := addVal_le_of_norm_le W key
-  rw [addVal_pow, addVal_pow, nsmul_eq_mul, nsmul_eq_mul] at h2
-  rw [hc0]
-  exact h2
+  have hint : IsIntegral W a := Algebra.IsIntegral.isIntegral a
+  have hmmon := (minpoly.monic hint).map (algebraMap W K)
+  have hmirr := ((minpoly.monic hint).irreducible_iff_irreducible_map_fraction_map (K := K)).mp
+    (minpoly.irreducible hint)
+  have key := norm_coeff_pow_le_of_spectralNorm_roots_eq (L := L) (χ.map (algebraMap W K))
+    (hmon.map _) (IsAlgClosed.splits _) (spectralValue_nonneg ((minpoly W a).map (algebraMap W K)))
+    (fun α hα => by
+      have hχα := (mem_aroots.mp hα).2
+      rw [aeval_map_algebraMap] at hχα
+      rw [spectralNorm, ← minpoly.eq_of_irreducible_of_monic hmirr _ hmmon]
+      rw [aeval_map_algebraMap]
+      exact aeval_eq_zero_of_aeval_charpoly_mulLeft a _ (minpoly.aeval W a) L α hχα) i
+  rw [hmon.natDegree_map, LinearMap.charpoly_natDegree, coeff_map, coeff_map, ← norm_pow,
+    ← norm_pow, ← map_pow (algebraMap W K), ← map_pow (algebraMap W K),
+    Valued.toNormedField.norm_le_iff] at key
+  simpa only [addVal_pow, nsmul_eq_mul] using
+    addVal_le_iff_dvd.mpr ((integers_fractionRing W).dvd_of_le key)
 
 end Main
 
@@ -372,4 +249,10 @@ theorem IsDiscreteValuationRing.charpoly_mulLeft_single_slope_of_isAdicComplete
     ((Module.finrank W O : ℕ∞) * IsDiscreteValuationRing.addVal W (Algebra.norm W a) =
       (Module.finrank W O : ℕ∞) * IsDiscreteValuationRing.addVal W ((LinearMap.mulLeft W
         a).charpoly.coeff 0)) := by
-  exact P1Arch.HCprime.charpoly_mulLeft_isPureSlope_of_isDomain O a
+  have hc0 : addVal W (Algebra.norm W a) = addVal W ((LinearMap.mulLeft W a).charpoly.coeff 0) := by
+    rw [Algebra.norm_apply, show Algebra.lmul W O a = LinearMap.mulLeft W a from rfl,
+      LinearMap.det_eq_sign_charpoly_coeff, addVal_mul, addVal_pow, AddValuation.map_neg,
+      addVal_one, nsmul_zero, zero_add]
+  rw [hc0]
+  exact ⟨LinearMap.charpoly_monic _, LinearMap.charpoly_natDegree _,
+    fun i _ => P1Arch.HCprime.addVal_charpoly_mulLeft_coeff_zero_le O a i, rfl⟩

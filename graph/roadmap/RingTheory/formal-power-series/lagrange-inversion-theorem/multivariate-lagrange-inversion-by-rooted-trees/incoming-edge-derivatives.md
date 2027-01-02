@@ -17,13 +17,9 @@ An edge $i\to j$ differentiates the factor **at its target** $j$, with respect t
 
 None; this is a definition.
 
-## Expansion
-
-Collect the incoming source labels separately at each target. Compose their partial derivatives and multiply the resulting series over all targets. Commutation of formal partials makes the order within an incoming set immaterial.
-
 ## Related results
 
-- [Formal differentiation in one chosen variable](https://github.com/facebookresearch/atlas-lean/blob/c0e08ebc9eaa96bfb19756a043b127e3903606ae/graph/roadmap/RingTheory/formal-power-series/partial-derivatives-of-multivariate-power-series/first-partial-as-a-derivation.md), for first-order formal differentiation.
+- [Formal differentiation in one chosen variable](../../partial-derivatives-of-multivariate-power-series/formal-partial-derivative/first-partial-as-a-derivation.md), for first-order formal differentiation.
 
 ## Sources
 

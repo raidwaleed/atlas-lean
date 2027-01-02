@@ -4,7 +4,7 @@ A *zero-error average-case device* for $\mathrm{MCSP}[s]$ on $n$-variable truth 
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problems.md)
 
 ## Sources
 

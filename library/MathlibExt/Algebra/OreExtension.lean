@@ -307,7 +307,7 @@ theorem smul_monomial (c : R) (k : ℕ) (a : R) :
 
 theorem monomial_apply (k : ℕ) (a : R) (i : ℕ) :
     (monomial k a : OreExtension R σ δ) i = if k = i then a else 0 :=
-  single_apply
+  single_apply.trans (if_congr eq_comm rfl rfl)
 
 theorem one_eq_monomial : (1 : OreExtension R σ δ) = monomial 0 1 := rfl
 

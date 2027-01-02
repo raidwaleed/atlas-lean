@@ -177,7 +177,7 @@ private lemma extendScalarsComp_hom_map_eqToHom {f f' : R →+* S} (h : f = f') 
 
 /-- Composition of two comparisons through `extendScalarsComp` and `eqToHom`. -/
 private lemma comparison_trans (a : R →+* S) (f g k : S →+* T) (h₁ : f.comp a = g.comp a)
-    (h₂ : g.comp a = k.comp a) (h₃ : f.comp a = k.comp a) (M : ModuleCat.{u} R) :
+    (h₂ : g.comp a = k.comp a) (M : ModuleCat.{u} R) :
     ((ModuleCat.extendScalarsComp a f).inv.app M ≫
         eqToHom (congrArg (fun f => (ModuleCat.extendScalars f).obj M) h₁) ≫
         (ModuleCat.extendScalarsComp a g).hom.app M) ≫
@@ -185,7 +185,7 @@ private lemma comparison_trans (a : R →+* S) (f g k : S →+* T) (h₁ : f.com
         eqToHom (congrArg (fun f => (ModuleCat.extendScalars f).obj M) h₂) ≫
         (ModuleCat.extendScalarsComp a k).hom.app M) =
       (ModuleCat.extendScalarsComp a f).inv.app M ≫
-        eqToHom (congrArg (fun f => (ModuleCat.extendScalars f).obj M) h₃) ≫
+        eqToHom (congrArg (fun f => (ModuleCat.extendScalars f).obj M) (h₁.trans h₂)) ≫
         (ModuleCat.extendScalarsComp a k).hom.app M := by
   simp
 
@@ -214,9 +214,7 @@ theorem canonical_cocycle (M : ModuleCat.{u} A) :
   exact comparison_trans (algebraMap A B) ((c₁₂ A B).hom.comp (i₁ A B).hom)
     ((c₁₂ A B).hom.comp (i₂ A B).hom) ((c₂₃ A B).hom.comp (i₂ A B).hom)
     (congrArg (c₁₂ A B).hom.comp (i₁_comp_algebraMap_eq A B))
-    (congrArg (c₂₃ A B).hom.comp (i₁_comp_algebraMap_eq A B))
-    ((congrArg (c₁₂ A B).hom.comp (i₁_comp_algebraMap_eq A B)).trans
-      (congrArg (c₂₃ A B).hom.comp (i₁_comp_algebraMap_eq A B))) M
+    (congrArg (c₂₃ A B).hom.comp (i₁_comp_algebraMap_eq A B)) M
 
 end Algebra.DescentCofaces
 

@@ -72,8 +72,6 @@ private lemma deg (n : ℕ) : (B n).degree = n := by
     rw [B_succ,degree_mul,degree_mul,degree_C (inv_ne_zero hz),degree_X_sub_C,ih]
     simp [add_comm]
 
-private lemma nonzero (n : ℕ) : B n ≠ 0 := degree_ne_bot.mp (by simp [deg])
-
 private def ints : Subring (Polynomial ℂ) := (mapRingHom (Int.castRingHom ℂ)).range
 private lemma ints_X : (X : Polynomial ℂ) ∈ ints := ⟨X,by simp⟩
 private lemma ints_C (n : ℕ) : C (n:ℂ) ∈ ints := ⟨C (n:ℤ), by simp⟩

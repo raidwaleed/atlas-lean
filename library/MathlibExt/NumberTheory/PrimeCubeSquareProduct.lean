@@ -18,6 +18,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.GeneralizedFermatExponents
 import MathlibExt.NumberTheory.PrimeCubeSquareNeighbors
+import Mathlib.Algebra.Order.Ring.Abs
 
 /-!
 # A Diophantine obstruction for consecutive powerful numbers

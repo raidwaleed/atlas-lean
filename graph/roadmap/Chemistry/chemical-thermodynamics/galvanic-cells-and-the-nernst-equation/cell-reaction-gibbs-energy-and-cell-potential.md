@@ -27,7 +27,7 @@ junction with $E_j=\phi^\beta-\phi^\alpha$, and the electrode reactions balance 
 $\sum_{i\in\mathrm L}\nu_iz_i=z$ and $\sum_{j\in\mathrm R}\nu_jz_j=-z$, then $\Delta_rG_{\mathrm{cell}}=\Delta_rG-zFE_j$ and
 $E_{\mathrm{cell,eq}}=-\Delta_rG/(zF)+E_j$.
 
-When no current flows and the cell potential has its zero-current value $E_{\mathrm{cell,eq}}$, the cell is in thermal, mechanical and transfer equilibrium; it is in reaction equilibrium as well only if $\Delta_rG=0$. By the two relations above, reaction equilibrium therefore requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. A cell in reaction equilibrium is exhausted: it can do no more electrical work.
+When no current flows and the cell potential has its zero-current value $E_{\mathrm{cell,eq}}$, the cell is taken to be in thermal and mechanical equilibrium, and a cell without liquid junction in transfer equilibrium as well. In a cell with a liquid junction, ions can still diffuse through the junction, so transfer equilibrium need not hold there. The direct reaction is at equilibrium only if $\Delta_rG=0$. By the two relations above, this requires $E_{\mathrm{cell,eq}}=0$ for a cell without liquid junction and $E_{\mathrm{cell,eq}}=E_j$ for a cell with one. A cell without liquid junction whose reaction is at equilibrium is exhausted: it can do no more electrical work.
 
 ## Context
 
@@ -36,7 +36,7 @@ Undergraduate electrochemistry: the open-circuit voltage of a battery is the fre
 ## Depends on
 
 - [Cell reaction, electron number and cell potential](cell-reaction-and-its-electron-number.md)
-- [Molar reaction Gibbs energy and its standard value](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
 
 ## Proof depends on
 

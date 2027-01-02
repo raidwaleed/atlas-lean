@@ -5,7 +5,7 @@
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md), for the coefficient field.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §4 for Frobenius.
+- [The cardinal-power endomorphism of a finite-field algebra](../../../../FieldTheory/finite-fields/berlekamp-algebra-and-factorization/frobenius-over-the-base-field.md), for Frobenius, as in §4 of the field theory reading route.
 
 ## Proof depends on
 

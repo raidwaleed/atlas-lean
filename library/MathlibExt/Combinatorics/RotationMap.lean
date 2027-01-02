@@ -63,8 +63,8 @@ structure _root_.MathlibExt.Combinatorics.RotationMap (V L : Type*) where
 variable {V K L : Type*}
 
 /-- **Adjacency matrix of a rotation map.** Its `(v, w)` entry is the number of labels `i` such
-that the `i`-th edge at `v` leads to `w`: the number of edges from `v` to `w`, a loop at `v`
-counted once for each of its two labels at `v`. -/
+that the `i`-th edge at `v` leads to `w`: the number of edges from `v` to `w`, a loop at `v` counted
+once for each of its labels at `v` (two labels, or one if `rot` fixes `(v, i)`). -/
 noncomputable def adjMatrix [Fintype L] [DecidableEq V] (G : RotationMap V L) : Matrix V V ℝ :=
   fun v w => ((Finset.univ.filter fun i => (G.rot (v, i)).1 = w).card : ℝ)
 

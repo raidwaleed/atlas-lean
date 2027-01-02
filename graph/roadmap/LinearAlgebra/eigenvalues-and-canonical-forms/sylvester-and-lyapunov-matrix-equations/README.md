@@ -1,5 +1,8 @@
 # Sylvester and Lyapunov matrix equations
 
+Mathematics Subject Classification (MSC2020): 65F45.
+
+- [Triangular reduction and iterative solvers for Sylvester and Lyapunov equations: core results](triangular-reduction-and-iterative-core-results.md)
 - [Polynomials preserve intertwining](aeval-mul-eq-mul-aeval.md)
 - [Sylvester's theorem](eq-zero-of-mul-eq-mul-of-disjoint.md)
 - [The equation RY + YR = 2X with R positive definite has a unique solution, and it is Hermitian](unique-hermitian-solution-of-ry-plus-yr-for-positive-definite-r.md)

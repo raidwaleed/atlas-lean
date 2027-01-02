@@ -18,6 +18,7 @@ import Mathlib.Algebra.Category.ModuleCat.Descent
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.AlgebraicTopology.SimplicialSet.Homology.MapHomologicalComplex
 import MathlibExt.Algebra.Homology.Functor
+import Mathlib.RingTheory.Flat.Localization
 
 /-!
 # Rational coefficients in singular homology

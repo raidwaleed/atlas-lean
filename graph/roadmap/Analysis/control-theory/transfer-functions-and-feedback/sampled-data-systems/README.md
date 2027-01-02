@@ -1,7 +1,11 @@
 # Sampled-data systems
 
+Mathematics Subject Classification (MSC2020): 93C57.
+
+- [Sampled-data systems: core results](sampled-data-systems-core-results.md)
 - [Circle diffusions from one reversible transition](circle-diffusions-from-one-reversible-transition.md)
-- [Continuous-time embeddings of a planar Gaussian transition](continuous-time-embeddings-of-a-planar-gaussian-transition.md)
+- [Stationary whitening for Gaussian embeddings with possibly singular noise](stationary-whitening-for-gaussian-embeddings-with-possibly-singular-noise.md)
+- [All dissipative real logarithms in dimension two and every finite branch count](all-dissipative-real-logarithms-in-dimension-two-and-every-finite-branch-count.md)
 - [Zero-order-hold sampling of a linear time-invariant system](zero-order-hold-sampled-system.md)
 - [Recovering a bounded self-adjoint generator from two sampled transition operators](two-clock-stability-for-bounded-unitary-generators.md)
 
@@ -18,8 +22,10 @@
 - [A unit vector has least angle variance $\pi^2/3$ for a unitary exactly when its orbit under the unitary is orthonormal, and such vectors need not exist when the spectrum is the whole circle](unit-vectors-of-largest-least-angle-variance.md)
 - [Probability measures on the circle approach least mean squared circular distance $\pi^2/3$ exactly when they converge weakly to the uniform measure](sequences-approaching-the-largest-least-angle-variance.md)
 - [Intersample displacement enclosure](intersample-displacement-le.md)
-- [Positive circle velocities from sampled flow maps](positive-circle-velocities-from-sampled-flow-maps.md)
+- [Optimal positive speed profile for one sampled circle flow](optimal-positive-speed-profile-for-one-sampled-circle-flow.md)
+- [All aliases and exact compatibility at an irrational second sampling time](all-aliases-and-exact-compatibility-at-an-irrational-second-sampling-time.md)
 - [A sensor-plane criterion for identifying all active heat modes](a-sensor-plane-criterion-for-identifying-all-active-heat-modes.md)
 - [Four labeled sensors, exact clock aliases and the three-sensor obstruction](four-labeled-sensors-exact-clock-aliases-and-the-three-sensor-obstruction.md)
 - [Band-limited signals and sampling](band-limited-signals-and-sampling/README.md)
-- [Optimal decay prefactors for pulsed circle transport](optimal-decay-prefactors-for-pulsed-circle-transport.md)
+- [One-sided visit deficits force an irrational rotation eigenvalue](one-sided-visit-deficits-force-an-irrational-rotation-eigenvalue.md)
+- [Optimal pulsed transport prefactors and the exact rational threshold](optimal-pulsed-transport-prefactors-and-the-exact-rational-threshold.md)

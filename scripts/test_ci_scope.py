@@ -24,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import clean_git_environment  # noqa: E402,F401
 import ci_scope  # noqa: E402
 
 SKIPPED = [
@@ -104,6 +105,7 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
+    "scripts test_clean_git_environment.py",
     "scripts/checks test_audit_parallel.py",
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",
@@ -115,7 +117,6 @@ TOOL_TESTS = [
     "scripts/graph test_control_board.py",
     "scripts/graph test_graph_sync_lag.py",
     "scripts/checks test_check_quoted_passages.py",
-    "scripts/checks test_website_workflow.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
 ]
@@ -184,7 +185,7 @@ class NeedsBuildTests(unittest.TestCase):
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
-        for path in ENGINE + list(ci_scope.ENGINE_TEST_INPUTS):
+        for path in ENGINE + ["docs/autoform/outputs.md"] + list(ci_scope.ENGINE_TEST_INPUTS):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_autoform_tests([path]))
                 self.assertTrue(ci_scope.needs_autoform_tests(SKIPPED + BUILT + [path]))

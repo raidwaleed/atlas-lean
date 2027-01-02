@@ -136,11 +136,6 @@ private theorem distance (w z : F[X] × F[X]) [DecidableEq (RatFunc F)]
   congr 1
   omega
 
-private theorem determinant_one_coprime (u v a b : F[X]) (h : u * b - a * v = 1) :
-    IsCoprime a b := by
-  refine ⟨-v, u, ?_⟩
-  linear_combination h
-
 /-- If $xy = pq - c$ for a nonzero constant $c$, where $\deg p < \deg y$ and $\deg y > 0$, then
 $\deg x < \deg q$. -/
 private theorem degree_lt_of_mul_eq_mul_sub_C {x y p q : F[X]} {c : F} (hc : c ≠ 0)
@@ -161,21 +156,25 @@ private theorem degree_lt_of_mul_eq_mul_sub_C {x y p q : F[X]} {c : F} (hc : c �
   rw [natDegree_mul hx (ne_zero_of_natDegree_gt hy)] at hbound
   exact degree_lt_degree (by omega)
 
-private theorem small_bezout (u v : F[X]) (huv : u.degree < v.degree)
-    (hv : v.Monic) (hc : IsCoprime u v) (hd : 0 < v.natDegree) :
-    ∃ a b : F[X], a.degree < v.degree ∧ b.degree < v.degree ∧ u * b - a * v = 1 := by
+-- A nonzero constant determinant gives both properness and coprimality.
+private theorem mem_polyFareySeries_of_det {n : ℕ} {w z : F[X] × F[X]}
+    (hw : w ∈ polyFareySeries n) (hq : 0 < w.2.natDegree)
+    (hz : z.2.Monic) (hzn : z.2.natDegree ≤ n) {c : F} (hc : c ≠ 0)
+    (hdet : w.1 * z.2 - z.1 * w.2 = C c) : z ∈ polyFareySeries n := by
+  refine ⟨?_, hzn, ?_, hz⟩
+  · exact degree_lt_of_mul_eq_mul_sub_C hc hq hw.1 (by linear_combination -hdet)
+  · refine ⟨-C c⁻¹ * w.2, C c⁻¹ * w.1, ?_⟩
+    calc
+      _ = C c⁻¹ * (w.1 * z.2 - z.1 * w.2) := by ring
+      _ = 1 := by rw [hdet, ← map_mul, inv_mul_cancel₀ hc, map_one]
+
+/-- For coprime polynomials $u,v$ over a field with $v$ monic, there are polynomials $a,b$
+with $\deg b < \deg v$ and $ub-av=1$. -/
+private theorem small_bezout (u v : F[X]) (hv : v.Monic) (hc : IsCoprime u v) :
+    ∃ a b : F[X], b.degree < v.degree ∧ u * b - a * v = 1 := by
   obtain ⟨s, t, hst⟩ := hc
-  let b := s % v
-  let a := -(t + u * (s / v))
-  have hb : b.degree < v.degree := degree_mod_lt s hv.ne_zero
-  have hdet : u * b - a * v = 1 := by
-    have hm := EuclideanDomain.div_add_mod s v
-    dsimp only [a, b]
-    linear_combination hst + u * hm
-  have hab : a.degree < b.degree :=
-    degree_lt_of_mul_eq_mul_sub_C one_ne_zero hd huv (by rw [C_1]; linear_combination -hdet)
-  have ha : a.degree < v.degree := hab.trans hb
-  exact ⟨a, b, ha, hb, hdet⟩
+  refine ⟨-(t + u * (s / v)), s % v, degree_mod_lt s hv.ne_zero, ?_⟩
+  linear_combination hst + u * EuclideanDomain.div_add_mod s v
 
 private theorem zero_of_degree_zero (n : ℕ) (w : F[X] × F[X])
     (hw : w ∈ polyFareySeries n) (hd : w.2.natDegree = 0) : w = (0, 1) := by
@@ -189,6 +188,12 @@ private theorem zero_of_degree_zero (n : ℕ) (w : F[X] × F[X])
     simpa using (degree_lt_iff_coeff_zero w.1 0).mp h i (Nat.zero_le i)
   exact Prod.ext hu hv
 
+private theorem degree_scaled_lt_mul {v b m : F[X]} (hv : v ≠ 0) (hb : b.degree < v.degree)
+    (hm : m ≠ 0) (c : F) : (C c * b).degree < (m * v).degree := by
+  have hc : (C c * b).degree ≤ b.degree := by
+    simpa only [smul_eq_C_mul] using degree_smul_le c b
+  exact (hc.trans_lt hb).trans_le (degree_le_of_dvd (dvd_mul_left _ _) (mul_ne_zero hm hv))
+
 private theorem competitor (n e : ℕ) (w : F[X] × F[X]) (hw : w ∈ polyFareySeries n)
     (hle : w.2.natDegree ≤ e) (he : 0 < e) (hen : e ≤ n) :
     ∃ z ∈ polyFareySeries n, z.2.natDegree = e ∧ w.1 * z.2 - z.1 * w.2 = 1 := by
@@ -199,55 +204,32 @@ private theorem competitor (n e : ℕ) (w : F[X] × F[X]) (hw : w ∈ polyFareyS
     refine ⟨?_, by simpa using hen, ?_, monic_X_pow e⟩
     · simp only [degree_neg, degree_one, degree_X_pow]
       exact WithBot.coe_lt_coe.mpr he
-    · exact determinant_one_coprime 0 1 (-1) (X ^ e) (by simp)
-  obtain ⟨a, b, ha, hb, hdet⟩ := small_bezout w.1 w.2 hw.1 hw.2.2.2 hw.2.2.1
-    (Nat.pos_of_ne_zero hd)
+    · exact isCoprime_one_left.neg_left
+  obtain ⟨a, b, hb, hdet⟩ := small_bezout w.1 w.2 hw.2.2.2 hw.2.2.1
   let t : F[X] := X ^ (e - w.2.natDegree)
   have ht : t.Monic := monic_X_pow _
-  have htv : (t * w.2).degree = (e : WithBot ℕ) := by
-    rw [degree_mul, degree_eq_natDegree ht.ne_zero, degree_eq_natDegree hw.2.2.2.ne_zero]
-    dsimp only [t]
-    rw [natDegree_X_pow, ← Nat.cast_add, Nat.sub_add_cancel hle]
-  have hvle : w.2.degree ≤ (t * w.2).degree := by
-    rw [htv, degree_eq_natDegree hw.2.2.2.ne_zero]
-    exact WithBot.coe_le_coe.mpr hle
-  have hb' : b.degree < (t * w.2).degree := hb.trans_le hvle
+  have hb' : b.degree < (t * w.2).degree := by
+    simpa only [C_1, one_mul] using degree_scaled_lt_mul hw.2.2.2.ne_zero hb ht.ne_zero 1
   have hk : (b + t * w.2).Monic := (ht.mul hw.2.2.2).add_of_right hb'
-  have hkdeg : (b + t * w.2).degree = (e : WithBot ℕ) :=
-    (degree_add_eq_right_of_degree_lt hb').trans htv
-  have htu : (t * w.1).degree < (e : WithBot ℕ) := by
-    by_cases hu : w.1 = 0
-    · simp [hu]
-    rw [degree_eq_natDegree (mul_ne_zero ht.ne_zero hu), natDegree_mul ht.ne_zero hu]
-    have h := natDegree_lt_natDegree hu hw.1
-    dsimp only [t]
-    rw [natDegree_X_pow]
-    have hlt : e - w.2.natDegree + w.1.natDegree < e := by omega
-    exact_mod_cast hlt
-  have hnum : (a + t * w.1).degree < (b + t * w.2).degree := by
-    rw [hkdeg]
-    exact lt_of_le_of_lt (degree_add_le _ _) (max_lt (ha.trans_le (hvle.trans_eq htv)) htu)
+  have hkdeg : (b + t * w.2).natDegree = e := by
+    rw [natDegree_add_eq_right_of_degree_lt hb', natDegree_mul ht.ne_zero hw.2.2.2.ne_zero,
+      natDegree_X_pow, Nat.sub_add_cancel hle]
   have hdet' : w.1 * (b + t * w.2) - (a + t * w.1) * w.2 = 1 := by
     linear_combination hdet
-  refine ⟨(a + t * w.1, b + t * w.2), ?_, ?_, hdet'⟩
-  · exact ⟨hnum, (natDegree_eq_of_degree_eq_some hkdeg).le.trans hen,
-      determinant_one_coprime _ _ _ _ hdet', hk⟩
-  · exact natDegree_eq_of_degree_eq_some hkdeg
+  refine ⟨(a + t * w.1, b + t * w.2), ?_, hkdeg, hdet'⟩
+  exact mem_polyFareySeries_of_det hw (Nat.pos_of_ne_zero hd) hk (hkdeg.trans_le hen)
+    one_ne_zero (hdet'.trans C_1.symm)
 
 private theorem directed_of_constant (n : ℕ) (w z : F[X] × F[X])
     [DecidableEq (RatFunc F)] (hw : w ∈ polyFareySeries n) (hz : z ∈ polyFareySeries n)
     (hdet : (w.1 * z.2 - z.1 * w.2).degree = 0) : IsPolyFareyDegNeighbor n w z := by
-  have hd : w.1 * z.2 - z.1 * w.2 ≠ 0 := by
-    intro h
-    simp [h] at hdet
+  have hd := (isUnit_iff_degree_eq_zero.mpr hdet).ne_zero
   have hne := (frac_ne_iff w z hw.2.2.2.ne_zero hz.2.2.2.ne_zero).mpr hd
   refine ⟨hw, hz, hne.symm, ?_⟩
   intro z' hz' hdeg hne'
   rw [distance w z hw.2.2.2.ne_zero hz.2.2.2.ne_zero hne,
     distance w z' hw.2.2.2.ne_zero hz'.2.2.2.ne_zero hne'.symm, WithZero.exp_le_exp]
-  have hzero : (w.1 * z.2 - z.1 * w.2).natDegree = 0 :=
-    Nat.eq_zero_of_le_zero (natDegree_le_of_degree_le (n := 0) hdet.le)
-  rw [hzero, hdeg]
+  rw [natDegree_eq_zero_iff_degree_le_zero.mpr hdet.le, hdeg]
   omega
 
 private theorem constant_of_directed (n : ℕ) (w z : F[X] × F[X])
@@ -296,27 +278,12 @@ public theorem arePolyFareyNeighbors_iff [DecidableEq (RatFunc F)] (n : ℕ)
     refine ⟨directed_of_constant n z w hz hw ?_, directed_of_constant n w z hw hz hdet⟩
     simpa only [hswap, degree_neg] using hdet
 
--- A nonzero constant determinant gives both properness and coprimality.
-private theorem mem_polyFareySeries_of_det {n : ℕ} {w z : F[X] × F[X]}
-    (hw : w ∈ polyFareySeries n) (hq : 0 < w.2.natDegree)
-    (hz : z.2.Monic) (hzn : z.2.natDegree ≤ n) {c : F} (hc : c ≠ 0)
-    (hdet : w.1 * z.2 - z.1 * w.2 = C c) : z ∈ polyFareySeries n := by
-  refine ⟨?_, hzn, ?_, hz⟩
-  · exact degree_lt_of_mul_eq_mul_sub_C hc hq hw.1 (by linear_combination -hdet)
-  · refine ⟨-C c⁻¹ * w.2, C c⁻¹ * w.1, ?_⟩
-    calc
-      _ = C c⁻¹ * (w.1 * z.2 - z.1 * w.2) := by ring
-      _ = 1 := by rw [hdet, ← map_mul, inv_mul_cancel₀ hc, map_one]
-
 private theorem neighbor_det {n : ℕ} [DecidableEq (RatFunc F)] {w z : F[X] × F[X]}
     (hw : w ∈ polyFareySeries n) (hz : z ∈ polyFareySeries n)
     (h : ArePolyFareyNeighbors n w z) : ∃ c : F, c ≠ 0 ∧ w.1 * z.2 - z.1 * w.2 = C c := by
   have hd := (arePolyFareyNeighbors_iff n hw hz).mp h
-  refine ⟨_, ?_, eq_C_of_degree_eq_zero hd⟩
-  intro hc
-  have he := eq_C_of_degree_eq_zero hd
-  rw [hc, map_zero] at he
-  simp [he] at hd
+  obtain ⟨c, hc, he⟩ := Polynomial.isUnit_iff.mp (isUnit_iff_degree_eq_zero.mpr hd)
+  exact ⟨c, hc.ne_zero, he.symm⟩
 
 -- The determinant-one pair and the original pair are a basis for polynomial pairs.
 private theorem neighbor_coordinates {w z : F[X] × F[X]} {a b : F[X]} {c : F}
@@ -328,34 +295,19 @@ private theorem neighbor_coordinates {w z : F[X] × F[X]} {a b : F[X]} {c : F}
   · dsimp
     linear_combination b * hdet - z.2 * hab
 
-private theorem degree_scaled_lt_mul {v b m : F[X]} (hv : v ≠ 0) (hb : b.degree < v.degree)
-    (hm : m ≠ 0) (c : F) : (C c * b).degree < (m * v).degree := by
-  have hle : v.degree ≤ (m * v).degree := by
-    rw [degree_eq_natDegree hv, degree_eq_natDegree (mul_ne_zero hm hv), natDegree_mul hm hv]
-    exact WithBot.coe_le_coe.mpr (Nat.le_add_left _ _)
-  have hc : (C c * b).degree ≤ b.degree := by
-    simpa only [smul_eq_C_mul] using degree_smul_le c b
-  exact (hc.trans_lt hb).trans_le hle
-
 private theorem unique_smaller_neighbor {n : ℕ} [DecidableEq (RatFunc F)] {w : F[X] × F[X]}
     (hw : w ∈ polyFareySeries n) (hq : 0 < w.2.natDegree) {a b : F[X]}
     (hb : b.degree < w.2.degree) (hab : w.1 * b - a * w.2 = 1) :
     ∃! z, z ∈ polyFareySeries n ∧ z.2.natDegree < w.2.natDegree ∧ ArePolyFareyNeighbors n w z := by
   have hv := hw.2.2.2.ne_zero
-  have hb0 : b ≠ 0 := by
-    intro he
-    have h : a * w.2 = -1 := by rw [he, mul_zero, zero_sub, neg_eq_iff_eq_neg] at hab; exact hab
-    have ha0 : a ≠ 0 := by rintro rfl; simp at h
-    have hn := congrArg natDegree h
-    rw [natDegree_mul ha0 hv, natDegree_neg, natDegree_one] at hn
-    omega
-  have hbc := leadingCoeff_ne_zero.mpr hb0
+  have hablt : a.degree < b.degree :=
+    degree_lt_of_mul_eq_mul_sub_C one_ne_zero hq hw.1 (by rw [C_1]; linear_combination -hab)
+  have hb0 : b ≠ 0 := degree_ne_bot.mp (ne_bot_of_gt hablt)
   let c := b.leadingCoeff⁻¹
-  have hc : c ≠ 0 := inv_ne_zero hbc
+  have hc : c ≠ 0 := inv_ne_zero (leadingCoeff_ne_zero.mpr hb0)
   let z : F[X] × F[X] := (C c * a, C c * b)
   have hzmonic : z.2.Monic := by
-    change (C c * b).leadingCoeff = 1
-    rw [leadingCoeff_mul, leadingCoeff_C, inv_mul_cancel₀ hbc]
+    simpa only [z, c, mul_comm] using monic_mul_leadingCoeff_inv hb0
   have hzd : z.2.natDegree < w.2.natDegree := by
     exact natDegree_lt_natDegree hzmonic.ne_zero (by simpa only [z, degree_C_mul hc] using hb)
   have hzdet : w.1 * z.2 - z.1 * w.2 = C c := by
@@ -375,12 +327,7 @@ private theorem unique_smaller_neighbor {n : ℕ} [DecidableEq (RatFunc F)] {w :
   have hd' := hy.2.2.2.leadingCoeff
   change (C d * b + m * w.2).leadingCoeff = 1 at hd'
   rw [hm, zero_mul, add_zero, leadingCoeff_mul, leadingCoeff_C] at hd'
-  have hdc : d = c := by
-    calc
-      d = (d * b.leadingCoeff) * c := by
-        dsimp only [c]
-        rw [mul_assoc, mul_inv_cancel₀ hbc, mul_one]
-      _ = c := by rw [hd', one_mul]
+  have hdc : d = c := eq_inv_of_mul_eq_one_left hd'
   simp [hm, hdc, z]
 
 private noncomputable def monicOfDegreeEquiv (t : ℕ) :
@@ -461,7 +408,7 @@ public theorem polyFarey_neighbor_count (p : ℕ) [Fact p.Prime]
         ArePolyFareyNeighbors (F := ZMod p) n w z} = (p - 1) * p ^ t) ∧
       ∃! z, z ∈ polyFareySeries (F := ZMod p) n ∧ z.2.natDegree < w.2.natDegree ∧
         ArePolyFareyNeighbors (F := ZMod p) n w z := by
-  obtain ⟨a, b, _, hb, hab⟩ := small_bezout w.1 w.2 hw.1 hw.2.2.2 hw.2.2.1 hq
+  obtain ⟨a, b, hb, hab⟩ := small_bezout w.1 w.2 hw.2.2.2 hw.2.2.1
   refine ⟨?_, unique_smaller_neighbor hw hq hb hab⟩
   intro t ht
   let e := largerNeighborEquiv hw hq ht hb hab

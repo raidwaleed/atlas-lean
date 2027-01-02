@@ -15,6 +15,10 @@ For initial fractions $S_0,I_0,V_0,R_0$, Turkyilmazoglu (2022, §2, Eq. (3)) (no
 
 Turkyilmazoglu's rescaling (2022, §4, Eqs. (10)–(11)) (not read; unverified) replaces $\beta, \nu, \alpha, \gamma$ by $1, \nu/\beta, \alpha/\beta, \gamma/\beta$ in the field for dimensionless time $\tau = \beta t$.
 
+## Proof sketch
+
+Setting $\dot S = 0$ with $\nu > 0$ forces $S(\beta I + \nu) = 0$, so $S = 0$; then $\dot V = -\alpha VI = 0$ and $\dot R = \gamma I = 0$ force $I = 0$, and conservation gives $V + R = 1$. At $S = I = 0$ the Jacobian is block triangular with diagonal entries $-\nu$ (from $S$), $\alpha V + \beta S - \gamma = \alpha V - \gamma$ (from $I$) and zeros for $V$ and $R$, reflecting the continuum of equilibria. Because $\dot S \le -\nu S$, $S(t) \le S_0e^{-\nu t} \to 0$, so the contribution $\beta SI$ to new infections tends to zero; with full protection ($\alpha = 0$) the model reduces to an SIR model with vaccination.
+
 ## Sources
 
 - M. Turkyilmazoglu, [*An extended epidemic model with vaccination: Weak-immune SIRVI*](https://doi.org/10.1016/j.physa.2022.127429), Physica A (2022), PMCID PMC9033298, Section 2, Eqs. (1)–(3); Section 3, Theorems 1–3, Eqs. (4)–(9); Section 4, Eqs. (10)–(11) and Corollary (not read; unverified).

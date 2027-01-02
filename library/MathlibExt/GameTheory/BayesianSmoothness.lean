@@ -39,265 +39,96 @@ open Finset
 
 namespace MathlibExt.GameTheory.BayesianSmoothnessWanted
 
-private theorem update_action_const {ι : Type*} {Θ S : ι → Type*}
-    [DecidableEq ι] (σ : ∀ i, Θ i → S i) (i : ι)
-    (φ : ∀ j, Θ j) (u : Θ i) (c : S i) :
-    Function.update (fun j ↦ σ j (Function.update φ i u j)) i c
-      = Function.update (fun j ↦ σ j (φ j)) i c := by
-  funext j
-  by_cases hj : j = i
-  · subst hj
-    rw [Function.update_self, Function.update_self]
-  · rw [Function.update_of_ne hj, Function.update_of_ne hj, Function.update_of_ne hj]
+/-- Averaging a real constant under a probability mass function on a finite type returns it. -/
+private theorem sum_pmf_mul_const {α : Type*} [Fintype α] (p : PMF α) (c : ℝ) :
+    ∑ x, (p x).toReal * c = c := by
+  rw [← sum_mul, ← ENNReal.toReal_sum fun x _ ↦ p.apply_ne_top x,
+    ← tsum_fintype (L := .unconditional _), p.tsum_coe, ENNReal.toReal_one, one_mul]
 
-private theorem jointPrior_toReal_mul {ι : Type*} {Θ S : ι → Type*} [Fintype ι]
-    [DecidableEq ι] [∀ i, Fintype (Θ i)] (G : IndependentBayesianCostGame ι Θ S)
-    (i : ι) (θ : ∀ i, Θ i) :
-    (G.jointPrior θ).toReal
-      = (G.prior i (θ i)).toReal * (∏ j ∈ univ.erase i, G.prior j (θ j)).toReal := by
-  rw [G.jointPrior_apply θ, ← mul_prod_erase _ _ (mem_univ i), ENNReal.toReal_mul]
+section
 
-private theorem prior_toReal_sum {ι : Type*} {Θ S : ι → Type*} [Fintype ι]
-    [∀ i, Fintype (Θ i)] (G : IndependentBayesianCostGame ι Θ S)
-    (i : ι) : ∑ t, (G.prior i t).toReal = 1 := by
-  have hsum : ∑ t, G.prior i t = 1 := (tsum_fintype _).symm.trans (G.prior i).tsum_coe
-  calc ∑ t, (G.prior i t).toReal = (∑ t, G.prior i t).toReal :=
-        (ENNReal.toReal_sum fun t _ ↦ (G.prior i).apply_ne_top t).symm
-    _ = 1 := by rw [hsum, ENNReal.toReal_one]
-
-private theorem jointPrior_toReal_sum {ι : Type*} {Θ S : ι → Type*} [Fintype ι]
-    [DecidableEq ι] [∀ i, Fintype (Θ i)] (G : IndependentBayesianCostGame ι Θ S) :
-    ∑ θ, (G.jointPrior θ).toReal = 1 := by
-  have hsum : ∑ θ, G.jointPrior θ = 1 := (tsum_fintype _).symm.trans G.jointPrior.tsum_coe
-  calc ∑ θ, (G.jointPrior θ).toReal = (∑ θ, G.jointPrior θ).toReal :=
-        (ENNReal.toReal_sum fun θ _ ↦ G.jointPrior.apply_ne_top θ).symm
-    _ = 1 := by rw [hsum, ENNReal.toReal_one]
-
-private theorem opponents_mass_update {ι : Type*} {Θ S : ι → Type*} [Fintype ι]
-    [DecidableEq ι] [∀ i, Fintype (Θ i)] (G : IndependentBayesianCostGame ι Θ S)
-    (i : ι) (φ : ∀ j, Θ j) (u : Θ i) :
-    (∏ j ∈ univ.erase i, G.prior j (Function.update φ i u j)).toReal
-      = (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal := by
-  congr 1
-  refine prod_congr rfl fun j hj ↦ ?_
-  rw [Function.update_of_ne (ne_of_mem_erase hj)]
+variable {ι : Type*} {Θ S : ι → Type*} [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
+  (G : IndependentBayesianCostGame ι Θ S)
 
 open scoped Classical in
-private theorem sum_fiber_const {ι : Type*} {Θ : ι → Type*} [Fintype ι]
-    [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (i : ι) (w H : (∀ j, Θ j) → ℝ)
-    (hw : ∀ φ u, w (Function.update φ i u) = w φ)
-    (hH : ∀ φ u, H (Function.update φ i u) = H φ) (t u : Θ i) :
-    ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = u), w φ * H φ
-      = ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t), w φ * H φ := by
-  refine sum_bij (fun φ _ ↦ Function.update φ i t) ?maps ?inj ?surj ?congr
-  · intro φ hφ
-    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-    exact Function.update_self i t φ
-  · intro φ₁ h₁ φ₂ h₂ heq
-    have heq' : Function.update φ₁ i t = Function.update φ₂ i t := heq
-    have e₁ : φ₁ i = u := (mem_filter.mp h₁).2
-    have e₂ : φ₂ i = u := (mem_filter.mp h₂).2
-    funext j
-    by_cases hj : j = i
-    · subst hj
-      rw [e₁, e₂]
-    · have hcongr := congrFun heq' j
-      rwa [Function.update_of_ne hj, Function.update_of_ne hj] at hcongr
-  · intro ψ hψ
-    have e : ψ i = t := (mem_filter.mp hψ).2
-    refine ⟨Function.update ψ i u, mem_filter.mpr ⟨mem_univ _, Function.update_self i u ψ⟩, ?_⟩
-    change Function.update (Function.update ψ i u) i t = ψ
-    rw [Function.update_idem, ← e, Function.update_eq_self]
-  · intro φ _
-    simp only [hw, hH]
-
-open scoped Classical in
-private theorem sum_joint_eq_sum_fiber {ι : Type*} {Θ S : ι → Type*} [Fintype ι]
-    [DecidableEq ι] [∀ i, Fintype (Θ i)] (G : IndependentBayesianCostGame ι Θ S)
-    (i : ι) (t : Θ i) (H : (∀ j, Θ j) → ℝ)
-    (hH : ∀ φ u, H (Function.update φ i u) = H φ) :
-    ∑ φ, (G.jointPrior φ).toReal * H φ
-      = ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-          (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ := by
-  have hfib : ∀ u : Θ i,
-      ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = u),
-        (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ
-      = ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-        (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ :=
-    fun u ↦ sum_fiber_const i
-      (fun φ ↦ (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal) H
-      (fun φ v ↦ opponents_mass_update G i φ v) hH t u
-  calc ∑ φ, (G.jointPrior φ).toReal * H φ
-      = ∑ u, ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = u),
-          (G.jointPrior φ).toReal * H φ := by
-        exact (sum_fiberwise_of_maps_to (fun _ _ ↦ mem_univ _) _).symm
-    _ = ∑ u, (G.prior i u).toReal *
-          ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = u),
-            (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ := by
-        refine sum_congr rfl fun u _ ↦ ?_
-        rw [mul_sum]
-        refine sum_congr rfl fun φ hφ ↦ ?_
-        have hti : φ i = u := (mem_filter.mp hφ).2
-        rw [jointPrior_toReal_mul G i φ, hti, mul_assoc]
-    _ = ∑ u, (G.prior i u).toReal *
-          ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ := by
-        refine sum_congr rfl fun u _ ↦ ?_
-        rw [hfib u]
-    _ = _ := by
-        rw [← sum_mul, prior_toReal_sum G i, one_mul]
-
-open scoped Classical in
-private theorem opponents_mass_sum_one {ι : Type*} {Θ S : ι → Type*} [Fintype ι]
-    [DecidableEq ι] [∀ i, Fintype (Θ i)] (G : IndependentBayesianCostGame ι Θ S)
-    (i : ι) (t : Θ i) :
-    ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-      (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal = 1 := by
-  have h := sum_joint_eq_sum_fiber G i t (fun _ ↦ (1 : ℝ)) (fun _ _ ↦ rfl)
-  simp only [mul_one] at h
-  rw [jointPrior_toReal_sum G] at h
-  exact h.symm
-
-open scoped Classical in
-private theorem interimCost_eq_fiber_cost {ι : Type*} {Θ S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (G : IndependentBayesianCostGame ι Θ S) (σ : ∀ i, Θ i → S i) (i : ι)
-    (t : Θ i) :
-    G.interimCost σ i t (σ i t)
-      = ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-          (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal
-            * G.cost i t (fun j ↦ σ j (φ j)) := by
-  rw [G.interimCost_eq_sum]
+/-- In a Bayesian cost game with finitely many players, decidable player equality and independent
+finite types, split the expectation of a real function of the profile by player `i`'s type.
+The inner sum uses only the opponents' marginal weights. -/
+private theorem sum_joint_eq_sum_fibers (i : ι) (H : (∀ j, Θ j) → ℝ) :
+    ∑ φ, (G.jointPrior φ).toReal * H φ = ∑ t, (G.prior i t).toReal *
+      ∑ φ : ∀ j, Θ j with φ i = t, (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ := by
+  rw [← sum_fiberwise univ (fun φ ↦ φ i)]
+  refine sum_congr rfl fun t _ ↦ ?_
+  rw [mul_sum]
   refine sum_congr rfl fun φ hφ ↦ ?_
-  have hti : φ i = t := (mem_filter.mp hφ).2
-  have hupd : Function.update (fun j ↦ σ j (φ j)) i (σ i t)
-      = (fun j ↦ σ j (φ j)) := by
-    funext j
-    by_cases hj : j = i
-    · subst hj
-      rw [Function.update_self, hti]
-    · rw [Function.update_of_ne hj]
-  rw [hupd]
+  rw [G.jointPrior_apply φ, ← mul_prod_erase _ _ (mem_univ i), ENNReal.toReal_mul,
+    (mem_filter.mp hφ).2, mul_assoc]
 
 open scoped Classical in
-private theorem expected_cost_eq_sum_interim {ι : Type*} {Θ S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (G : IndependentBayesianCostGame ι Θ S) (σ : ∀ i, Θ i → S i) (i : ι) :
+/-- In a Bayesian cost game with finitely many players, decidable player equality and independent
+finite types, suppose a real function of the profile is invariant under changes to player `i`'s
+type. Averaging over opponents with that type fixed at any `t`, even one of zero mass, gives
+the full expectation. -/
+private theorem sum_fiber_eq_sum_joint (i : ι) (t : Θ i) (H : (∀ j, Θ j) → ℝ)
+    (hH : ∀ φ u, H (Function.update φ i u) = H φ) :
+    ∑ φ : ∀ j, Θ j with φ i = t, (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ =
+      ∑ φ, (G.jointPrior φ).toReal * H φ := by
+  have hfiber (u : Θ i) :
+      ∑ φ : ∀ j, Θ j with φ i = u, (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ =
+        ∑ φ : ∀ j, Θ j with φ i = t, (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal * H φ := by
+    refine sum_nbij' (Function.update · i t) (Function.update · i u) (by simp) (by simp)
+      (fun φ hφ ↦ by simp [← (mem_filter.mp hφ).2]) (fun φ hφ ↦ by simp [← (mem_filter.mp hφ).2])
+      fun φ _ ↦ ?_
+    rw [hH]
+    have hprod : ∏ j ∈ univ.erase i, G.prior j (Function.update φ i t j) =
+        ∏ j ∈ univ.erase i, G.prior j (φ j) :=
+      prod_congr rfl fun j hj ↦ by rw [Function.update_of_ne (ne_of_mem_erase hj)]
+    rw [hprod]
+  simp only [sum_joint_eq_sum_fibers G i H, hfiber, sum_pmf_mul_const]
+
+variable (σ : ∀ i, Θ i → S i) (cStar : (∀ i, Θ i) → ∀ i, S i)
+
+private theorem expected_cost_eq_sum_interim (i : ι) :
     ∑ θ, (G.jointPrior θ).toReal * G.cost i (θ i) (fun j ↦ σ j (θ j))
       = ∑ t, (G.prior i t).toReal * G.interimCost σ i t (σ i t) := by
-  calc ∑ θ, (G.jointPrior θ).toReal * G.cost i (θ i) (fun j ↦ σ j (θ j))
-      = ∑ t, ∑ θ ∈ univ.filter (fun θ : ∀ j, Θ j ↦ θ i = t),
-          (G.jointPrior θ).toReal * G.cost i (θ i) (fun j ↦ σ j (θ j)) :=
-        (sum_fiberwise_of_maps_to (fun _ _ ↦ mem_univ _) _).symm
-    _ = ∑ t, (G.prior i t).toReal * G.interimCost σ i t (σ i t) := by
-        refine sum_congr rfl fun t _ ↦ ?_
-        rw [interimCost_eq_fiber_cost G σ i t, mul_sum]
-        refine sum_congr rfl fun θ hθ ↦ ?_
-        have hti : θ i = t := (mem_filter.mp hθ).2
-        rw [jointPrior_toReal_mul G i θ, hti, mul_assoc]
+  classical
+  rw [sum_joint_eq_sum_fibers G i]
+  refine sum_congr rfl fun t _ ↦ congrArg _ ?_
+  rw [G.interimCost_eq_sum]
+  refine sum_congr rfl fun φ hφ ↦ ?_
+  rw [← (mem_filter.mp hφ).2, Function.update_eq_self i fun j ↦ σ j (φ j)]
 
 open scoped Classical in
-private theorem sum_interim_le_sum_deviation {ι : Type*} {Θ S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (G : IndependentBayesianCostGame ι Θ S) (σ : ∀ i, Θ i → S i)
-    (cStar : (∀ i, Θ i) → ∀ i, S i) (hσ : G.IsPureBayesNash σ) (i : ι) :
+private theorem sum_interim_le_sum_deviation (hσ : G.IsPureBayesNash σ) (i : ι) :
     ∑ t, (G.prior i t).toReal * G.interimCost σ i t (σ i t)
       ≤ ∑ t, (G.prior i t).toReal *
-          ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
-              * G.interimCost σ i t (cStar ψ i) := by
-  have hbest : ∀ t : Θ i,
-      G.interimCost σ i t (σ i t)
-        ≤ ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
-              * G.interimCost σ i t (cStar ψ i) := by
-    intro t
-    calc G.interimCost σ i t (σ i t)
-        = (∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal)
+          ∑ ψ : ∀ j, Θ j with ψ i = t, (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
+            * G.interimCost σ i t (cStar ψ i) := by
+  refine sum_le_sum fun t _ ↦ mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
+  calc
+    _ = ∑ ψ : ∀ j, Θ j with ψ i = t, (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
           * G.interimCost σ i t (σ i t) := by
-          rw [opponents_mass_sum_one G i t, one_mul]
-      _ = ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
-              * G.interimCost σ i t (σ i t) :=
-          sum_mul _ _ _
-      _ ≤ ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
-              * G.interimCost σ i t (cStar ψ i) :=
-          sum_le_sum fun ψ _ ↦ mul_le_mul_of_nonneg_left
-            ((G.isPureBayesNash_iff σ).mp hσ i t (cStar ψ i))
-            ENNReal.toReal_nonneg
-  exact sum_le_sum fun t _ ↦
-    mul_le_mul_of_nonneg_left (hbest t) ENNReal.toReal_nonneg
+      rw [sum_fiber_eq_sum_joint G i t (fun _ ↦ G.interimCost σ i t (σ i t)) (fun _ _ ↦ rfl),
+        sum_pmf_mul_const]
+    _ ≤ _ := sum_le_sum fun ψ _ ↦ mul_le_mul_of_nonneg_left
+      ((G.isPureBayesNash_iff σ).mp hσ i t (cStar ψ i)) ENNReal.toReal_nonneg
 
 open scoped Classical in
-private theorem sum_deviation_eq {ι : Type*} {Θ S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (G : IndependentBayesianCostGame ι Θ S) (σ : ∀ i, Θ i → S i)
-    (cStar : (∀ i, Θ i) → ∀ i, S i) (i : ι) :
+private theorem sum_deviation_eq (i : ι) :
     ∑ t, (G.prior i t).toReal *
-        ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-          (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
-            * G.interimCost σ i t (cStar ψ i)
+        ∑ ψ : ∀ j, Θ j with ψ i = t, (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal
+          * G.interimCost σ i t (cStar ψ i)
       = ∑ ψ, (G.jointPrior ψ).toReal *
           ∑ φ, (G.jointPrior φ).toReal *
             G.cost i (ψ i) (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-  have hmain : (∑ ψ, (G.jointPrior ψ).toReal *
-          ∑ φ, (G.jointPrior φ).toReal *
-            G.cost i (ψ i) (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)))
-      = ∑ t, (G.prior i t).toReal *
-          ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal *
-              ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-                (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal *
-                  G.cost i t
-                    (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-    calc ∑ ψ, (G.jointPrior ψ).toReal *
-            ∑ φ, (G.jointPrior φ).toReal *
-              G.cost i (ψ i) (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i))
-        = ∑ t, ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-            (G.jointPrior ψ).toReal *
-              ∑ φ, (G.jointPrior φ).toReal *
-                G.cost i (ψ i)
-                  (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) :=
-          (sum_fiberwise_of_maps_to (fun _ _ ↦ mem_univ _) _).symm
-      _ = ∑ t, (G.prior i t).toReal *
-            ∑ ψ ∈ univ.filter (fun ψ : ∀ j, Θ j ↦ ψ i = t),
-              (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal *
-                ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-                  (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal *
-                    G.cost i t
-                      (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-          refine sum_congr rfl fun t _ ↦ ?_
-          rw [mul_sum]
-          refine sum_congr rfl fun ψ hψ ↦ ?_
-          have hψi : ψ i = t := (mem_filter.mp hψ).2
-          have hpi : (G.jointPrior ψ).toReal
-              = (G.prior i t).toReal
-                * (∏ j ∈ univ.erase i, G.prior j (ψ j)).toReal := by
-            rw [jointPrior_toReal_mul G i ψ, hψi]
-          have hT : (∑ φ, (G.jointPrior φ).toReal *
-                  G.cost i (ψ i)
-                    (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)))
-              = ∑ φ ∈ univ.filter (fun φ : ∀ j, Θ j ↦ φ i = t),
-                  (∏ j ∈ univ.erase i, G.prior j (φ j)).toReal *
-                    G.cost i (ψ i)
-                      (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) :=
-            sum_joint_eq_sum_fiber G i t
-              (fun φ ↦ G.cost i (ψ i)
-                (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)))
-              (fun φ u ↦ congrArg (fun a ↦ G.cost i (ψ i) a)
-                (update_action_const σ i φ u (cStar ψ i)))
-          rw [hpi, hT, ← hψi, mul_assoc]
-  simp only [G.interimCost_eq_sum]
-  exact hmain.symm
+  rw [sum_joint_eq_sum_fibers G i]
+  refine sum_congr rfl fun t _ ↦ congrArg _ ?_
+  refine sum_congr rfl fun ψ hψ ↦ congrArg _ ?_
+  rw [(mem_filter.mp hψ).2, G.interimCost_eq_sum]
+  refine sum_fiber_eq_sum_joint G i t _ fun φ u ↦ ?_
+  rw [funext (Function.apply_update σ φ i u), Function.update_idem]
 
-open scoped Classical in
-private theorem sum_deviation_le {ι : Type*} {Θ S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (G : IndependentBayesianCostGame ι Θ S) (σ : ∀ i, Θ i → S i)
-    (cStar : (∀ i, Θ i) → ∀ i, S i) (lam mu : ℝ)
+private theorem sum_deviation_le (lam mu : ℝ)
     (hsmooth : ∀ (θ φ : ∀ i, Θ i) (a : ∀ i, S i),
       (∑ i, G.cost i (θ i) (Function.update a i (cStar θ i))) ≤
         lam * G.socialCost θ (cStar θ) + mu * G.socialCost φ a) :
@@ -307,135 +138,29 @@ private theorem sum_deviation_le {ι : Type*} {Θ S : ι → Type*}
       ≤ lam * (∑ θ, (G.jointPrior θ).toReal * G.socialCost θ (cStar θ))
         + mu * ∑ θ, (G.jointPrior θ).toReal
           * G.socialCost θ (fun i ↦ σ i (θ i)) := by
-  have hreassoc : (∑ i, ∑ ψ, (G.jointPrior ψ).toReal *
-          ∑ φ, (G.jointPrior φ).toReal *
-            G.cost i (ψ i)
-              (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)))
-      = ∑ ψ, ∑ φ, (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-          ∑ i, G.cost i (ψ i)
-            (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-    calc _ = ∑ ψ, ∑ i, (G.jointPrior ψ).toReal *
-              ∑ φ, (G.jointPrior φ).toReal *
-                G.cost i (ψ i)
-                  (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := sum_comm
-      _ = ∑ ψ, (G.jointPrior ψ).toReal *
-            ∑ i, ∑ φ, (G.jointPrior φ).toReal *
-              G.cost i (ψ i)
-                (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-            refine sum_congr rfl fun ψ _ ↦ (mul_sum _ _ _).symm
-      _ = ∑ ψ, (G.jointPrior ψ).toReal *
-            ∑ φ, ∑ i, (G.jointPrior φ).toReal *
-              G.cost i (ψ i)
-                (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-            refine sum_congr rfl fun ψ _ ↦ ?_
-            congr 1
-            exact sum_comm
-      _ = ∑ ψ, (G.jointPrior ψ).toReal *
-            ∑ φ, (G.jointPrior φ).toReal *
-              ∑ i, G.cost i (ψ i)
-                (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
-            refine sum_congr rfl fun ψ _ ↦ ?_
-            congr 1
-            refine sum_congr rfl fun φ _ ↦ (mul_sum _ _ _).symm
-      _ = _ := by
-            refine sum_congr rfl fun ψ _ ↦ ?_
-            rw [mul_sum]
-            refine sum_congr rfl fun φ _ ↦ ?_
-            rw [mul_assoc]
-  have hle : (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-          ∑ i, G.cost i (ψ i)
-            (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)))
-      ≤ ∑ ψ, ∑ φ, (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-          (lam * G.socialCost ψ (cStar ψ)
-            + mu * G.socialCost φ (fun i ↦ σ i (φ i))) := by
-    refine sum_le_sum fun ψ _ ↦ sum_le_sum fun φ _ ↦ ?_
-    exact mul_le_mul_of_nonneg_left (hsmooth ψ φ (fun i ↦ σ i (φ i)))
-      (mul_nonneg ENNReal.toReal_nonneg ENNReal.toReal_nonneg)
-  have hmarg : (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-          (lam * G.socialCost ψ (cStar ψ)
-            + mu * G.socialCost φ (fun i ↦ σ i (φ i))))
-      = lam * (∑ θ, (G.jointPrior θ).toReal * G.socialCost θ (cStar θ))
-        + mu * ∑ θ, (G.jointPrior θ).toReal
-          * G.socialCost θ (fun i ↦ σ i (θ i)) := by
-    have hsplit : ∀ ψ φ : (∀ i, Θ i),
-        (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-            (lam * G.socialCost ψ (cStar ψ)
-              + mu * G.socialCost φ (fun i ↦ σ i (φ i)))
-        = (G.jointPrior ψ).toReal * (lam * G.socialCost ψ (cStar ψ))
-            * (G.jointPrior φ).toReal
-          + (G.jointPrior ψ).toReal
-            * ((G.jointPrior φ).toReal
-              * (mu * G.socialCost φ (fun i ↦ σ i (φ i)))) := by
-      intro ψ φ
-      ring
-    have hA : (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal
-            * (lam * G.socialCost ψ (cStar ψ)) * (G.jointPrior φ).toReal)
-        = lam * ∑ θ, (G.jointPrior θ).toReal * G.socialCost θ (cStar θ) := by
-      calc _ = ∑ ψ, (G.jointPrior ψ).toReal
-              * (lam * G.socialCost ψ (cStar ψ)) := by
-              refine sum_congr rfl fun ψ _ ↦ ?_
-              rw [← mul_sum, jointPrior_toReal_sum G, mul_one]
-        _ = lam * ∑ θ, (G.jointPrior θ).toReal * G.socialCost θ (cStar θ) := by
-              rw [mul_sum]
-              refine sum_congr rfl fun ψ _ ↦ ?_
-              ring
-    have hB : (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal
-            * ((G.jointPrior φ).toReal
-              * (mu * G.socialCost φ (fun i ↦ σ i (φ i)))))
-        = mu * ∑ θ, (G.jointPrior θ).toReal
-          * G.socialCost θ (fun i ↦ σ i (θ i)) := by
-      have hinner : ∀ ψ : (∀ i, Θ i),
-          (∑ φ, (G.jointPrior ψ).toReal
-            * ((G.jointPrior φ).toReal
-              * (mu * G.socialCost φ (fun i ↦ σ i (φ i)))))
-          = (G.jointPrior ψ).toReal
-            * (mu * ∑ φ, (G.jointPrior φ).toReal
-              * G.socialCost φ (fun i ↦ σ i (φ i))) := by
-        intro ψ
-        rw [← mul_sum]
-        congr 1
-        rw [mul_sum]
-        refine sum_congr rfl fun φ _ ↦ ?_
-        ring
-      calc (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal
-                * ((G.jointPrior φ).toReal
-                  * (mu * G.socialCost φ (fun i ↦ σ i (φ i)))))
-          = ∑ ψ, (G.jointPrior ψ).toReal
-              * (mu * ∑ φ, (G.jointPrior φ).toReal
-                * G.socialCost φ (fun i ↦ σ i (φ i))) :=
-            sum_congr rfl fun ψ _ ↦ hinner ψ
-        _ = (∑ ψ, (G.jointPrior ψ).toReal)
-            * (mu * ∑ φ, (G.jointPrior φ).toReal
-              * G.socialCost φ (fun i ↦ σ i (φ i))) :=
-            (sum_mul _ _ _).symm
-        _ = mu * ∑ θ, (G.jointPrior θ).toReal
-            * G.socialCost θ (fun i ↦ σ i (θ i)) := by
-            rw [jointPrior_toReal_sum G, one_mul]
-    simp only [hsplit, sum_add_distrib]
-    rw [hA, hB]
-  calc (∑ i, ∑ ψ, (G.jointPrior ψ).toReal *
-          ∑ φ, (G.jointPrior φ).toReal *
-            G.cost i (ψ i)
-              (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)))
-      = (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-          ∑ i, G.cost i (ψ i)
-            (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i))) := hreassoc
-    _ ≤ (∑ ψ, ∑ φ, (G.jointPrior ψ).toReal * (G.jointPrior φ).toReal *
-          (lam * G.socialCost ψ (cStar ψ)
-            + mu * G.socialCost φ (fun i ↦ σ i (φ i)))) := hle
-    _ = lam * (∑ θ, (G.jointPrior θ).toReal * G.socialCost θ (cStar θ))
-        + mu * ∑ θ, (G.jointPrior θ).toReal
-          * G.socialCost θ (fun i ↦ σ i (θ i)) := hmarg
+  calc
+    _ = ∑ ψ, (G.jointPrior ψ).toReal * ∑ φ, (G.jointPrior φ).toReal *
+        ∑ i, G.cost i (ψ i) (Function.update (fun j ↦ σ j (φ j)) i (cStar ψ i)) := by
+      rw [sum_comm]
+      simp only [mul_sum]
+      exact sum_congr rfl fun ψ _ ↦ sum_comm
+    _ ≤ ∑ ψ, (G.jointPrior ψ).toReal * ∑ φ, (G.jointPrior φ).toReal *
+        (lam * G.socialCost ψ (cStar ψ) + mu * G.socialCost φ (fun i ↦ σ i (φ i))) := by
+      gcongr with ψ _ φ _
+      exact hsmooth ψ φ _
+    _ = _ := by
+      simp only [mul_add, sum_add_distrib, sum_pmf_mul_const]
+      rw [mul_sum, mul_sum]
+      congr 1 <;> exact sum_congr rfl fun _ _ ↦ mul_left_comm ..
 
-open scoped Classical in
-private theorem expected_socialCost_eq {ι : Type*} {Θ S : ι → Type*}
-    [Fintype ι] [DecidableEq ι] [∀ i, Fintype (Θ i)]
-    (G : IndependentBayesianCostGame ι Θ S) (σ : ∀ i, Θ i → S i) :
+private theorem expected_socialCost_eq :
     ∑ θ, (G.jointPrior θ).toReal * G.socialCost θ (fun i ↦ σ i (θ i))
       = ∑ i, ∑ θ, (G.jointPrior θ).toReal
         * G.cost i (θ i) (fun j ↦ σ j (θ j)) := by
   simp only [G.socialCost_eq_sum, mul_sum]
   exact sum_comm
+
+end
 
 open scoped Classical in
 /-- **Smoothness extends to pure Bayes–Nash equilibria with independent types.**

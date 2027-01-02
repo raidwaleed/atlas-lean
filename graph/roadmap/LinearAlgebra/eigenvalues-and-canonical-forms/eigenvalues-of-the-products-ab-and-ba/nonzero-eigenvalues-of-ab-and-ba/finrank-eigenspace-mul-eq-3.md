@@ -1,4 +1,4 @@
-# Geometric multiplicities of matrix products AB and BA agree
+# Geometric multiplicities of nonzero eigenvalues of matrix products AB and BA agree
 
 Let $\mathbb{K}$ be a field, let $A$ be an $m \times n$ matrix and $B$ an $n \times m$ matrix over
 $\mathbb{K}$, with rows and columns indexed by finite sets, and let $\mu \in \mathbb{K}$ be nonzero.

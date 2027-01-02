@@ -33,6 +33,14 @@ with $\beta, \gamma, \epsilon, \rho, \theta > 0$ and vaccine failure factor $h \
 
 None.
 
+## Proof sketch
+
+Incidence counts infection transitions, which move the chain up one level; conditioning on the first jump gives a linear system. Level by level this reads for the moments (differentiating the generating functions $k$ times at $z = 1$)
+
+$$-\mathbf A_{i,i-1}\mathbf m_{i-1}^k - \mathbf A_{i,i}\mathbf m_i^k - (1-\delta_{i,N})\mathbf A_{i,i+1}\mathbf m_{i+1}^k = \mathbf D_i^k.$$
+
+The block-tridiagonal structure lets this be solved by forward elimination and back substitution, avoiding the inversion of the full generator of size $\binom{N+3}{3}$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

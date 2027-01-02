@@ -1,5 +1,8 @@
 # Multiple view geometry
 
+Mathematics Subject Classification (MSC2020): 65D19.
+
+- [Computational problems of computer and robot vision: core results](computational-problems-of-computer-core-results.md)
 - [Fundamental matrix of two projective cameras](fundamental-matrix.md)
 - [Joint image map of a camera arrangement](joint-image-map.md)
 - [Multiview ideal of a camera arrangement](multiview-ideal.md)

@@ -8,7 +8,7 @@ A quadratic propensity is $w_r(x) = x^{\mathsf T}Sx$ with $S$ a symmetric $D \ti
 
 **Proposition.** For elementary reactions the constants are explicit: a quadratic propensity $w_r = x^{\mathsf T}Sx$ gives $M = 0$ and $\mu \le \|\mathbb{N}_r\|\,\|S\|$.
 
-## Expansion
+## Remarks
 
 Polynomial propensities are not globally Lipschitz. So the assumptions use one-sided bounds, which allow the dissipative nonlinearities typical of bimolecular chemistry.
 

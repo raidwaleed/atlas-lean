@@ -19,6 +19,16 @@ This is the rule of §1.8 of Deligne–Serre, who cite Li and Ogg for it and not
 $k = 1$. It is Theorem 3 (ii)–(iii) of Li, whose third case is the more precise $a_p^2 = \varepsilon(p) p^{k-2}$, with
 $\varepsilon(p)$ the value at $p$ of $\varepsilon$ as a character modulo $N/p$.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- for $\varepsilon$ defined modulo $N/p$ and $p^2 \mid N$: $U_p$ maps $S_k(N, \varepsilon)$ into $S_k(N/p, \varepsilon)$ (Li, Lemma 1,
+  p. 287), so $a_p f = f|U_p$ is an old form, and $a_p = 0$ as $f$ is new (Li, p. 295, Case I i);
+- for $\varepsilon$ defined modulo $N/p$ and $p^2 \nmid N$: Li's operator $V_p^N$ and her Lemmas 2 and 3 (pp. 288–289), which
+  give $f|U_p = -p^{k/2-1} f|V_p^N$ and, with $f|V_p^N|V_p^N = \varepsilon(p) f$, the relation $a_p^2 = \varepsilon(p) p^{k-2}$
+  (Li, p. 295, Case I ii);
+
 ## Depends on
 
 - [Primitive forms of type (k, ε) on Γ₀(N)](primitive-forms-of-type-k-epsilon.md)

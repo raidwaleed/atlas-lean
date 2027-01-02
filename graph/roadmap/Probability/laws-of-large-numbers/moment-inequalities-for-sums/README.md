@@ -4,3 +4,4 @@ Two-sided moment bounds for sums of independent centred random variables in term
 
 - [Marcinkiewicz-Zygmund inequality](marcinkiewicz-zygmund-inequality.md)
 - [Rosenthal's inequality](rosenthal-inequality.md)
+- [Order of the best constant in Rosenthal's inequality](order-of-the-best-constant-in-rosenthals-inequality.md)

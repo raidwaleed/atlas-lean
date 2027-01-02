@@ -126,16 +126,21 @@ private lemma small_sheafification (tests : SmallCoverTests J) :
 
 end Sheafification
 
-section Charts
+namespace MathlibExt.AlgebraicGeometry.AlgebraicSpaceComplexSourceSites
 
 variable {X : SourceSpace.{u}} {U V : EtaleChart X}
 
-private lemma chart_ext {f g : U ⟶ V} (h : f.schemeMap = g.schemeMap) : f = g := by
+/-- Two morphisms between the same étale charts of a source space are equal if their
+underlying scheme maps are equal. -/
+public lemma chart_ext {f g : U ⟶ V} (h : f.schemeMap = g.schemeMap) : f = g := by
   cases f
   cases g
   congr 1
 
-private lemma etale_comp_chart (U : EtaleChart X) {Y : Scheme.{u}} (f : Y ⟶ U.scheme)
+/-- For an étale chart `U` of a source space and an étale scheme map `f : Y ⟶ U.scheme`,
+the composite with `U.map` is representably étale. For every scheme over the space there is
+a scheme representing the fibre product whose projection to that scheme is étale. -/
+public lemma etale_comp_chart (U : EtaleChart X) {Y : Scheme.{u}} (f : Y ⟶ U.scheme)
     [Etale f] : IsRepresentablyEtale (X := X) (represented.map f ≫ U.map) := by
   intro Z b
   obtain ⟨P, hP⟩ := U.etale Z b
@@ -162,7 +167,9 @@ private def chartOver (U : EtaleChart X) {Y : Scheme.{u}} (f : Y ⟶ U.scheme) [
 private def chartArrow (U : EtaleChart X) {Y : Scheme.{u}} (f : Y ⟶ U.scheme) [Etale f] :
     chartOver U f ⟶ U := ⟨f, rfl⟩
 
-private lemma map_mem_iff (S : Sieve U) (f : V ⟶ U) :
+/-- For a sieve on an étale chart of a source space, a morphism into that chart belongs
+to the sieve if and only if its scheme map belongs to the pushforward along `chartForget`. -/
+public lemma map_mem_iff (S : Sieve U) (f : V ⟶ U) :
     S.functorPushforward (chartForget X) f.schemeMap ↔ S f := by
   constructor
   · rintro ⟨W, g, k, hg, hk⟩
@@ -218,7 +225,9 @@ private lemma sheaf_on_chart_cover (P : Sheaf Scheme.etaleTopology.{u} (Type (u 
     rw [hpq, Functor.map_comp, Category.assoc]⟩
   exact hx i j W l r (chart_ext hpq)
 
-private lemma chart_cover_of_pushforward {S : Sieve U}
+/-- A sieve on an étale chart of a source space is covering in its small étale topology
+if its pushforward along `chartForget` covers the chart scheme in the étale topology. -/
+public lemma chart_cover_of_pushforward {S : Sieve U}
     (hS : S.functorPushforward (chartForget X) ∈ Scheme.etaleTopology U.scheme) :
     S ∈ smallEtaleTopology X U := by
   apply Sheaf.mem_finestTopology_of_forall_isSheafFor
@@ -278,7 +287,7 @@ private lemma chart_tests (X : SourceSpace.{u}) : SmallCoverTests (smallEtaleTop
   rw [← MorphismProperty.Over.w e.inv]
   exact (T.functorPushforward (chartForget X)).downward_closed hT _
 
-end Charts
+end MathlibExt.AlgebraicGeometry.AlgebraicSpaceComplexSourceSites
 
 /-- Supply native sheafification/Γ-ring sheaf proofs on the actual space chart site. -/
 public theorem native_algebraic_space_site_source (X : SourceSpace.{u}) : SiteSource X where

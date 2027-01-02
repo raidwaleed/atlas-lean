@@ -2,6 +2,9 @@
 
 Adic completions of rings and modules, their functoriality and their maps through ideal-power quotients, and derived adic completeness, derived completion, scalar extension and completed tensor products of complexes.
 
+Mathematics Subject Classification (MSC2020): 13J10.
+
+- [Complete rings and derived completion: core results](complete-rings-and-derived-core-results.md)
 - [Adic completion](adic-completion/README.md)
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](artin-rees-lemma.md)
 - [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](krull-intersection-theorem.md)

@@ -24,6 +24,10 @@ $$\lim_{t \to \infty} \omega_t = \omega_\infty := \bigotimes_{i=1}^n \omega_0^{\
 
 for some $C,c>0$ and all $t\ge 0$. The all-pairs hypothesis corrects the neighbour-only hypothesis of Corollary 3.7 (not read; unverified); the source does not prove the corrected convergence claim or this explicit bound.
 
+## Proof sketch
+
+Argument given here; not taken from the source. In the infinite-population interpretation, the type of an individual at time $t$ is assembled from the types of its ancestors at time $0$: sites in the same block of $\Sigma_t$ come from one ancestor, sites in different blocks from different, independently sampled ancestors, because in an infinite population distinct lineages never coalesce. Since time-$0$ ancestors are drawn from $\omega_0$, the type distribution given $\Sigma_t = \mathcal{A}$ is $R_{\mathcal{A}}(\omega_0)$, and averaging over $\Sigma_t$ gives the formula. This turns a nonlinear ODE on $\boldsymbol{P}(X)$ into a finite linear Markov chain on partitions. Under the all-pairs separation hypothesis, each block containing two separable sites $i, j$ is split by the restriction of a partition that separates them, so only the singleton partition is absorbing. Each pair stays together until time $t$ with probability $e^{-t\lambda_{ij}}$, where $\lambda_{ij}>0$ is its total separation rate. A union bound gives the exponential estimate, since the sum of absolute differences between two probability laws is at most two. Separability of neighbours alone does not suffice for general two-block partitions: for $S = \{1,2,3\}$ with $\varrho(\{\{1,3\},\{2\}\}) > 0$ the only positive rate, sites $1$ and $3$ are never separated. The neighbour-only assumption attributed to Corollary 3.7 is enough for single crossovers but not in general.
+
 ## Remarks
 
 The source's claims beyond the statement above.

@@ -1,6 +1,6 @@
 # Bernstein's inequality and finite length of holonomic $\mathcal{D}_X$-modules
 
-Every irreducible component of the characteristic variety of a nonzero coherent $\mathcal{D}_X$-module on an $n$-dimensional smooth variety or complex manifold $X$ has dimension at least $n$; consequently, holonomic $\mathcal{D}_X$-modules (where $\dim \operatorname{Ch}(\mathcal{M}) = n$) form a thick abelian subcategory of finite length with Lagrangian characteristic varieties.
+Every irreducible component of the characteristic variety of a nonzero coherent $\mathcal{D}_X$-module on an $n$-dimensional smooth variety or complex manifold $X$ has dimension at least $n$; consequently, holonomic $\mathcal{D}_X$-modules (where $\dim \operatorname{Ch}(\mathcal{M}) = n$) form a thick abelian subcategory of finite length in the algebraic case and locally finite length in the analytic case, with Lagrangian characteristic varieties.
 
 **Theorem (Bernstein's inequality and finite length).** Let $X$ be a smooth complex variety or complex manifold of dimension $n \ge 1$, and let $\mathcal{M}$ be a coherent $\mathcal{D}_X$-module.
 

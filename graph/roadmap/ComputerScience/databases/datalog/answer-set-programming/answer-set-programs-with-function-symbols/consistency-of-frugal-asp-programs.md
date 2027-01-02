@@ -7,6 +7,10 @@ For normal programs with function symbols that have only finite answer sets, con
 1. Consistency of frugal programs is in $\Sigma^0_1$: there is a procedure that, given a frugal finite normal program with function symbols, halts exactly when the program has an [answer set](answer-sets-of-normal-programs.md).
 2. Consistency is $\Sigma^0_1$-hard already for programs that are both frugal and non-proliferous.
 
+## Proof sketch
+
+For item 1, enumerate finite sets of ground atoms and test each for being an answer set; a frugal consistent program has a finite answer set, so the search stops. For item 2, take the Turing machine simulation used for the $\Sigma^0_2$-hardness of non-proliferation but fix the input word by ground facts instead of generating all inputs. The resulting program has a single finite answer set if the machine halts on that input and no answer set otherwise, so it is always frugal and non-proliferous, and its consistency is the halting problem. The difficulty is that even for such programs no bound on the size of the answer set is known in advance.
+
 ## Depends on
 
 - [Answer sets of normal programs with function symbols](answer-sets-of-normal-programs.md)

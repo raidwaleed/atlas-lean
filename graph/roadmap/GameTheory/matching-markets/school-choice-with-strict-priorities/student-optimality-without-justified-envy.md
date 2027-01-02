@@ -17,9 +17,10 @@ The comparison extends to **every other matching** $\nu$ that eliminates [justif
 - [Student-proposing deferred acceptance by rounds and by seats](rounds-and-seats.md)
 - [Stability of resident deferred acceptance](../stable-matching-mechanisms-and-incentives/resident-da-stable.md)
 - [Optimality of resident deferred acceptance among stable assignments](../stable-matching-mechanisms-and-incentives/resident-da-optimal.md)
+- [Deferred acceptance never rejects a student from her school in a matching without justified envy](no-rejection-from-a-school-without-justified-envy.md)
 
 ## Sources
 
 - School Choice: A Mechanism Design Approach — Abdulkadiroglu and Sonmez, AER 93 (2003); read in the Columbia University Department of Economics Discussion Paper 0203-18 version (July 2003), Section II.A, Proposition 1.
 
-The paper is credited here only for the notion of justified envy; its Proposition 1, which it attributes to Gale and Shapley, is the comparison that this page extends. The result as stated above, for the linked school-choice model with an outside option, arbitrary nonnegative capacities and matchings $\nu$ that may be wasteful or not individually rational, is derived here.
+The paper is credited here only for the notion of justified envy; its Proposition 1, which it attributes to Gale and Shapley, is the comparison that this page extends. The result as stated above, for the linked school-choice model with an outside option, arbitrary nonnegative capacities and matchings $\nu$ that may be wasteful or not individually rational, extends that comparison and is derived here.

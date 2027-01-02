@@ -10,5 +10,7 @@
 - [Euler equation with β(1 + r) = 1 equalizes consumption](eq-of-euler-of-discount-mul-gross-eq-one.md)
 - [Consumption smoothing when β(1 + r) = 1](consumption-eq-of-discount-mul-gross-eq.md)
 - [Quasi-hyperbolic discounted utility](quasi-hyperbolic-discounted-utility.md)
-- [Exponential discounting is dynamically consistent](exponential-discounting-is-dynamically-consistent.md)
+- [Exponential discounted utility](exponential-discounted-utility.md)
+- [Quasi-hyperbolic weak preference at a period](quasi-hyperbolic-weak-preference-at-a-period.md)
+- [Dynamic consistency of exponential discounting](exponential-discounting-is-dynamically-consistent.md)
 - [Present bias reverses a planned choice](present-bias-reverses-a-planned-choice.md)

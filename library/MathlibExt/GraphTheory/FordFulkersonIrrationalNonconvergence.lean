@@ -143,15 +143,8 @@ private lemma state_conserved (r x y z : ℝ) :
     ∀ v : Fin 8, v ≠ 0 → v ≠ 7 →
       ∑ u : Fin 8, state r x y z u v = ∑ w : Fin 8, state r x y z v w := by
   intro v hs ht
-  fin_cases v
-  · exact (hs rfl).elim
-  · norm_num [state, Fin.sum_univ_succ]; ring
-  · norm_num [state, Fin.sum_univ_succ]; ring
-  · norm_num [state, Fin.sum_univ_succ]; ring
-  · norm_num [state, Fin.sum_univ_succ]; ring
-  · norm_num [state, Fin.sum_univ_succ]; ring
-  · norm_num [state, Fin.sum_univ_succ]; ring
-  · exact (ht rfl).elim
+  fin_cases v <;> try contradiction
+  all_goals norm_num [state, Fin.sum_univ_succ]; ring
 
 private lemma state_feasible (r x y z : ℝ) (hr : 0 ≤ r) (hr1 : r ≤ 1)
     (hx : 0 ≤ x) (hy : 0 ≤ y) (hz : 0 ≤ z)
@@ -188,15 +181,6 @@ private lemma path_simple (j : Fin 3) :
   intro i k hi hk h
   exact congrArg Fin.val (hinj (a₁ := ⟨i, by omega⟩) (a₂ := ⟨k, by omega⟩) h)
 
-private lemma exists_step (P : ℕ → Prop) :
-    (∃ i, i < 7 ∧ P i) ↔ P 0 ∨ P 1 ∨ P 2 ∨ P 3 ∨ P 4 ∨ P 5 ∨ P 6 := by
-  constructor
-  · rintro ⟨i, hi, h⟩
-    interval_cases i <;> tauto
-  · intro h
-    rcases h with h | h | h | h | h | h | h
-    all_goals exact ⟨_, by omega, h⟩
-
 /-- The flow of phase `j`: the special arcs carry `a`, `b` and `0`, rotated cyclically by `j`. -/
 private noncomputable def phase (r a b : ℝ) (j : Fin 3) : Fin 8 → Fin 8 → ℝ :=
   match j with
@@ -216,7 +200,8 @@ private lemma phase_augment (r a b : ℝ) (hr1 : r ≤ 1)
     (hb : 0 < b) (hba : b ≤ a) (hbr : b ≤ r) (j : Fin 3) :
     phase r b (a - b) (j + 1) = augmentFlow (path j) 7 (capacity r) (phase r a b j) b := by
   funext u v
-  simp only [augmentFlow, exists_step, phase_forward r a b hr1 hb hba hbr, Nat.reduceLT]
+  simp only [augmentFlow, Nat.exists_lt_succ_right, phase_forward r a b hr1 hb hba hbr,
+    Nat.reduceLT]
   fin_cases j <;> norm_num [path, phase] <;> fin_cases u <;> fin_cases v <;> try rfl
   all_goals norm_num [state]
   all_goals ring
@@ -250,36 +235,20 @@ private lemma tail_feasible (k : ℕ) :
     IsFeasibleFlow (capacity ratio) 0 7 (tailFlow ratio k) := by
   obtain ⟨hr, hr1, he⟩ := ratio_spec
   have hq := pow_nonneg hr.le k
-  have hq1 : ratio ^ k ≤ 1 := pow_le_one₀ hr.le hr1.le
+  have hb := mul_nonneg hr.le hq
+  have hbr := mul_le_of_le_one_right hr.le (pow_le_one₀ hr.le hr1.le (n := k))
   have hmul : (1 + ratio) * ratio = 1 := by nlinarith [he]
   have hmul2 : (1 + ratio) * ratio ^ 2 = ratio := by
-    calc
-      (1 + ratio) * ratio ^ 2 = ((1 + ratio) * ratio) * ratio := by ring
-      _ = ratio := by rw [hmul, one_mul]
+    rw [sq, ← mul_assoc, hmul, one_mul]
+  -- In each phase the two nonzero coordinates are largest at its first occurrence.
+  have hqj := pow_le_pow_of_le_one hr.le hr1.le (Nat.mod_le k 3)
+  have hsum := mul_le_mul_of_nonneg_left hqj (by linarith : 0 ≤ 1 + ratio)
+  rw [one_add_mul] at hsum
   have hmod := Nat.mod_lt k (show 0 < 3 by decide)
-  generalize hm : k % 3 = j at hmod
-  interval_cases j
-  · simp only [tailFlow, Fin.ofNat, hm]
-    apply state_feasible _ _ _ _ hr.le hr1.le hq (mul_nonneg hr.le hq) (by norm_num)
-    · nlinarith
-    · simpa using hq1
-    · nlinarith
-  · have hq2 : ratio ^ k ≤ ratio := by
-      simpa using pow_le_pow_of_le_one hr.le hr1.le (show 1 ≤ k by omega)
-    have hb := mul_le_mul_of_nonneg_left hq2 (by linarith : 0 ≤ 1 + ratio)
-    simp only [tailFlow, Fin.ofNat, hm]
-    apply state_feasible _ _ _ _ hr.le hr1.le (mul_nonneg hr.le hq) (by norm_num) hq
-    · nlinarith
-    · nlinarith [hmul]
-    · simpa using hq2
-  · have hq2 : ratio ^ k ≤ ratio ^ 2 :=
-      pow_le_pow_of_le_one hr.le hr1.le (show 2 ≤ k by omega)
-    have hb := mul_le_mul_of_nonneg_left hq2 (by linarith : 0 ≤ 1 + ratio)
-    simp only [tailFlow, Fin.ofNat, hm]
-    apply state_feasible _ _ _ _ hr.le hr1.le (by norm_num) hq (mul_nonneg hr.le hq)
-    · nlinarith
-    · nlinarith
-    · nlinarith [hmul2]
+  generalize hm : k % 3 = j at hmod hqj hsum
+  interval_cases j <;> norm_num [hmul, hmul2] at hqj hsum <;>
+    simp only [tailFlow, Fin.ofNat, hm] <;> apply state_feasible _ _ _ _ hr.le hr1.le <;>
+    linarith
 
 private lemma tail_step (k : ℕ) :
     IsFFStep (capacity ratio) 0 7 (tailFlow ratio k) (tailFlow ratio (k + 1)) := by
@@ -324,15 +293,6 @@ private lemma short_simple (j : Fin 2) :
   intro i k hi hk h
   exact congrArg Fin.val (hinj (a₁ := ⟨i, by omega⟩) (a₂ := ⟨k, by omega⟩) h)
 
-private lemma exists_short (P : ℕ → Prop) :
-    (∃ i, i < 3 ∧ P i) ↔ P 0 ∨ P 1 ∨ P 2 := by
-  constructor
-  · rintro ⟨i, hi, h⟩
-    interval_cases i <;> tauto
-  · intro h
-    rcases h with h | h | h
-    all_goals exact ⟨_, by omega, h⟩
-
 private lemma first_feasible : IsFeasibleFlow (capacity ratio) 0 7 firstFlow := by
   refine ⟨?_, ?_, ?_⟩
   · intro u v
@@ -352,7 +312,7 @@ private lemma initial_step : IsFFStep (capacity ratio) 0 7 (fun _ _ => 0) firstF
   · intro i hi
     interval_cases i <;> norm_num [resGap, shortPath, capacity]
   · funext u v
-    simp only [augmentFlow, exists_short]
+    simp only [augmentFlow, Nat.exists_lt_succ_right]
     norm_num [shortPath, capacity]
     fin_cases u <;> fin_cases v <;> norm_num [firstFlow]
 
@@ -367,7 +327,7 @@ private lemma second_step : IsFFStep (capacity ratio) 0 7 firstFlow (tailFlow ra
     interval_cases i <;> norm_num [resGap, shortPath, capacity, firstFlow, hr, h10]
   · norm_num [resGap, shortPath, capacity, firstFlow, hr]
   · funext u v
-    simp only [augmentFlow, exists_short]
+    simp only [augmentFlow, Nat.exists_lt_succ_right]
     norm_num [shortPath, capacity, firstFlow, hr]
     fin_cases u <;> fin_cases v <;> norm_num [tailFlow, phase, state, firstFlow]
 

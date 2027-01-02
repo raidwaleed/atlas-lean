@@ -170,18 +170,9 @@ private theorem sum_cos_sub_nonneg (N : ℕ) (φ : ℝ) :
 private theorem sum_sin_sub_eq_zero (N : ℕ) (φ : ℝ) :
     ∑ m ∈ Finset.range (N + 1), ∑ m' ∈ Finset.range (N + 1),
       Real.sin (((m : ℝ) - m') * φ) = 0 := by
-  have h : ∑ m ∈ Finset.range (N + 1), ∑ m' ∈ Finset.range (N + 1),
-      Real.sin (((m : ℝ) - m') * φ) = ∑ m ∈ Finset.range (N + 1), ∑ m' ∈ Finset.range (N + 1),
-      Real.sin (((m' : ℝ) - m) * φ) := Finset.sum_comm
-  have h2 : ∑ m ∈ Finset.range (N + 1), ∑ m' ∈ Finset.range (N + 1),
-      Real.sin (((m' : ℝ) - m) * φ) = -∑ m ∈ Finset.range (N + 1), ∑ m' ∈ Finset.range (N + 1),
-      Real.sin (((m : ℝ) - m') * φ) := by
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun m' _ => ?_
-    rw [← Real.sin_neg]; ring_nf
-  linarith
+  rw [← self_eq_neg]
+  conv_lhs => rw [Finset.sum_comm]
+  simp only [← Finset.sum_neg_distrib, ← Real.sin_neg, ← neg_mul, neg_sub]
 
 /-- If `∑_{k < 5} a_k cos (k θ) ≥ 0` for every real `θ` and `c ≥ 0`, then
 `0 ≤ ∑_{k < 5} ∑_{m, m' ≤ N} a_k c cos ((k t + (m - m') η) ℓ)` for all real `ℓ`, `t` and `η`. -/
@@ -197,10 +188,8 @@ private theorem sum_cos_comb_nonneg (a : ℕ → ℝ)
       c * (a k * Real.sin (k * (t * ℓ))) * ∑ m ∈ Finset.range (N + 1),
         ∑ m' ∈ Finset.range (N + 1), Real.sin (((m : ℝ) - m') * (η * ℓ)) := by
     intro k
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun m' _ => ?_
+    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun m' _ => ?_
     rw [show ((k : ℝ) * t + ((m : ℝ) - m') * η) * ℓ = k * (t * ℓ) + ((m : ℝ) - m') * (η * ℓ) by
       ring, Real.cos_add]
     ring
@@ -238,6 +227,11 @@ private theorem pairKernel_eq (σ τ : ℝ) (u : ℂ) :
     Complex.ofReal_im, Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.conj_re,
     Complex.conj_im, Complex.one_re, Complex.one_im]
   ring_nf
+
+/-- `K(σ + iτ, β + it) = K(σ, β, τ - t)`. -/
+private theorem pairKernel_add_mul_I (σ τ β t : ℝ) :
+    pairKernel (σ + τ * I) (β + t * I) = kernel σ β (τ - t) := by
+  rw [pairKernel_eq]; simp
 
 /-- The polynomial form of Stechkin's inequality: for `1 ≤ S ≤ 11 / 10`, `0 ≤ p ≤ 121 / 400`,
 `1137 / 1000 ≤ q ≤ 3 / 2` and `Y ≥ 0`,
@@ -323,15 +317,8 @@ private theorem kernel_stechkin {σ β y : ℝ} (hσ : 1 < σ) (hσ' : σ ≤ 21
   have hpoly := stechkin_poly (S := 2 * σ - 1) (p := (σ - β) * (σ - 1 + β))
     (q := (17 / 10 - β) * (17 / 10 - 1 + β)) (Y := y ^ 2) (by linarith) (by linarith) hp0
     (by linarith) (by rw [hqp]; linarith) (by rw [hqp]; linarith) hY0
-  have hk1 : kernel (17 / 10) β y = ((17 / 10 - β) * ((17 / 10 - 1 + β) ^ 2 + y ^ 2) +
-      ((17 / 10 - β) ^ 2 + y ^ 2) * (17 / 10 - 1 + β)) /
-      (((17 / 10 - β) ^ 2 + y ^ 2) * ((17 / 10 - 1 + β) ^ 2 + y ^ 2)) := by
-    simp only [kernel]; rw [div_add_div _ _ hd3.ne' hd4.ne']
-  have hk : kernel σ β y = ((σ - β) * ((σ - 1 + β) ^ 2 + y ^ 2) +
-      ((σ - β) ^ 2 + y ^ 2) * (σ - 1 + β)) /
-      (((σ - β) ^ 2 + y ^ 2) * ((σ - 1 + β) ^ 2 + y ^ 2)) := by
-    simp only [kernel]; rw [div_add_div _ _ hd1.ne' hd2.ne']
-  rw [hk1, hk, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+  rw [kernel, kernel, div_add_div _ _ hd3.ne' hd4.ne', div_add_div _ _ hd1.ne' hd2.ne',
+    mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
   have := hpoly
   ring_nf at this ⊢
   linarith
@@ -345,6 +332,13 @@ private theorem one_div_sub_one_re (σ τ : ℝ) :
     Complex.I_im, Complex.ofReal_im, Complex.one_re, Complex.sub_im, Complex.add_im,
     Complex.mul_im, Complex.one_im]
   ring_nf
+
+/-- For `0 ≤ a ≤ A` and `0 < T ≤ τ`, `Re (1 / (1 + a + iτ - 1)) ≤ A / T ^ 2`. -/
+private theorem re_one_div_add_sub_one_le {a A T τ : ℝ} (ha : 0 ≤ a) (haA : a ≤ A) (hT : 0 < T)
+    (hτ : T ≤ τ) : (1 / (((1 + a : ℝ) : ℂ) + (τ : ℂ) * I - 1)).re ≤ A / T ^ 2 := by
+  rw [one_div_sub_one_re, add_sub_cancel_left]
+  exact div_le_div₀ (ha.trans haA) haA (by positivity)
+    (by linarith [pow_le_pow_left₀ hT.le hτ 2, sq_nonneg a])
 
 private theorem negReLogDeriv_le_ofReal {σ : ℝ} (hσ : 1 < σ) (τ : ℝ) :
     negReLogDeriv (σ + τ * I) ≤ (σ - 1) / ((σ - 1) ^ 2 + τ ^ 2) + gammaPart (σ + τ * I) := by
@@ -545,6 +539,30 @@ private theorem log_sub_le_of_le {x X : ℝ} (hx : 1 ≤ x) (hxX : x ≤ X) :
   have h3 : (x - x⁻¹) / 2 - 1 / (2 * x) = x / 2 - 1 / x := by field_simp; ring
   linarith
 
+private theorem div_sq_add_zero_sq {a : ℝ} (ha : a ≠ 0) : a / (a ^ 2 + 0 ^ 2) = 1 / a := by
+  rw [show a ^ 2 + 0 ^ 2 = a * a by ring, div_mul_eq_div_div, div_self ha]
+
+/-- For `σ > 1` and `σ / 2 + 1 ≤ X`, `F(σ) ≤ 1 / (σ - 1) + (X / 2 - 1 / X) / 2 - log π / 2`. -/
+private theorem negReLogDeriv_ofReal_le {σ X : ℝ} (hσ : 1 < σ) (hX : σ / 2 + 1 ≤ X) :
+    negReLogDeriv (σ : ℂ) ≤ 1 / (σ - 1) + (X / 2 - 1 / X) / 2 - Real.log Real.pi / 2 := by
+  have h1 := negReLogDeriv_le_ofReal hσ 0
+  have h2 := gammaPart_le_near hσ 0
+  rw [Complex.ofReal_zero, zero_mul, add_zero] at h1 h2
+  rw [div_sq_add_zero_sq (sub_pos.mpr hσ).ne'] at h1
+  linarith [log_sub_le_of_le (by linarith) hX]
+
+/-- For `L ≥ 5 / 2`, `(3 / 25) / L ≤ (3 / 25) / (5 / 2)`. -/
+private theorem offset_large_le {L : ℝ} (hL : 5 / 2 ≤ L) : 3 / 25 / L ≤ 3 / 25 / (5 / 2) :=
+  div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
+
+/-- For `L ≥ 5 / 2` and `|j| ≤ 5`, the shift `j (1 / 10) / L` is at most `1 / 5` in size. -/
+private theorem abs_shift_large_le {L j : ℝ} (hL : 5 / 2 ≤ L) (hj : |j| ≤ 5) :
+    |j * (1 / 10 / L)| ≤ 1 / 5 := by
+  have hη : 0 < 1 / 10 / L := by positivity
+  rw [abs_mul, abs_of_pos hη]
+  calc |j| * (1 / 10 / L) ≤ 5 * (1 / 10 / (5 / 2)) := by gcongr
+    _ = 1 / 5 := by norm_num
+
 /-- For `L ≥ 5 / 2`, real `j`, `τ = j (1 / 10) / L` and `σ = 1 + (3 / 25) / L`,
 `F(σ + iτ) ≤ L A + B` with `A = (3 / 25) / ((3 / 25) ^ 2 + j ^ 2 / 100)` and
 `B = ((381 / 250) / 2 - 250 / 381 + j ^ 2 / 100 / (25 / 2)) / 2 - log π / 2`. -/
@@ -554,14 +572,11 @@ private theorem bound_large_zero {L : ℝ} (hL : 5 / 2 ≤ L) (j τ : ℝ) (hτ 
         ((381 / 250) / 2 - 1 / (381 / 250) + j ^ 2 * (1 / 10) ^ 2 / (2 * (5 / 2) ^ 2)) / 2 -
           Real.log Real.pi / 2 := by
   have hL0 : 0 < L := by linarith
-  have hδL : 0 < 3 / 25 / L := by positivity
-  have hσ : 1 < 1 + 3 / 25 / L := by linarith
+  have hσ : 1 < 1 + 3 / 25 / L := lt_add_of_pos_right 1 (by positivity)
   have h1 := negReLogDeriv_le_ofReal hσ τ
   have h2 := gammaPart_le_near hσ τ
   have hx1 : 1 ≤ (1 + 3 / 25 / L) / 2 + 1 := by linarith
-  have hxX : (1 + 3 / 25 / L) / 2 + 1 ≤ 381 / 250 := by
-    have : 3 / 25 / L ≤ 3 / 25 / (5 / 2) := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
-    linarith
+  have hxX : (1 + 3 / 25 / L) / 2 + 1 ≤ 381 / 250 := by linarith [offset_large_le hL]
   have h3 := log_sub_le_of_le hx1 hxX
   have h4 : τ ^ 2 ≤ j ^ 2 * (1 / 10) ^ 2 / (5 / 2) ^ 2 := by
     have hL2 : (5 / 2 : ℝ) ^ 2 ≤ L ^ 2 := by nlinarith
@@ -589,15 +604,7 @@ private theorem negReLogDeriv_seventeen_tenths_le (τ : ℝ) :
   have h1 := negReLogDeriv_le_re (s := ((17 / 10 : ℝ) : ℂ) + (τ : ℂ) * I) (by simp; norm_num)
   have hre : (((17 / 10 : ℝ) : ℂ) + (τ : ℂ) * I).re = 17 / 10 := by simp
   rw [hre] at h1
-  have e : ((17 / 10 : ℝ) : ℂ) + ((0 : ℝ) : ℂ) * I = ((17 / 10 : ℝ) : ℂ) := by simp
-  have h2 := negReLogDeriv_le_ofReal (σ := 17 / 10) (by norm_num) 0
-  have h3 := gammaPart_le_near (σ := 17 / 10) (by norm_num) 0
-  rw [e] at h2 h3
-  have h4 := log_sub_le_of_le (x := 17 / 10 / 2 + 1) (X := 37 / 20) (by norm_num) (by norm_num)
-  have h5 : (17 / 10 - 1 : ℝ) / ((17 / 10 - 1) ^ 2 + 0 ^ 2) = 10 / 7 := by norm_num
-  rw [h5] at h2
-  have h6 : (0 : ℝ) ^ 2 / 2 = 0 := by norm_num
-  rw [h6, add_zero] at h3
+  have h2 := negReLogDeriv_ofReal_le (σ := 17 / 10) (X := 37 / 20) (by norm_num) (by norm_num)
   linarith
 
 /-- `logHalfBound 1 = -6931471803 / 10 ^ 10`, `logHalfBound 2 = 0`, `logHalfBound 3 = 5 / 12`,
@@ -653,38 +660,17 @@ private theorem rhs_large_le {L t : ℝ} (hL : 5 / 2 ≤ L) (ht : 12 ≤ t) (hLt
   have hL0 : 0 < L := by linarith
   have hk : (1 : ℝ) ≤ k := by exact_mod_cast hk1
   have hk4' : (k : ℝ) ≤ 4 := by exact_mod_cast hk4
-  have hη : 0 < 1 / 10 / L := by positivity
-  have hηle : 1 / 10 / L ≤ 1 / 10 / (5 / 2) := div_le_div_of_nonneg_left (by norm_num) (by
-      norm_num) hL
-  have hjη : |j * (1 / 10 / L)| ≤ 1 / 5 := by
-    rw [abs_mul, abs_of_pos hη]
-    calc |j| * (1 / 10 / L) ≤ 5 * (1 / 10 / (5 / 2)) :=
-          mul_le_mul hj hηle hη.le (by norm_num)
-      _ = 1 / 5 := by norm_num
+  have hjη := abs_shift_large_le hL hj
   have hτmin : 12 * k - 1 / 5 ≤ τ := by
     rw [hτ]
     have := neg_abs_le (j * (1 / 10 / L))
     nlinarith
   have hτmin0 : 0 < 12 * (k : ℝ) - 1 / 5 := by linarith
   have hτ0 : 0 < τ := lt_of_lt_of_le hτmin0 hτmin
-  have hσ1_aux : 0 < 3 / 25 / L := by positivity
-  have hσ1 : 1 < 1 + 3 / 25 / L := by linarith
-  have hσle : 1 + 3 / 25 / L ≤ 17 / 10 := by
-    have : 3 / 25 / L ≤ 3 / 25 / (5 / 2) := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
-    linarith
+  have hσ1 : 1 < 1 + 3 / 25 / L := lt_add_of_pos_right 1 (by positivity)
+  have hσle : 1 + 3 / 25 / L ≤ 17 / 10 := by linarith [offset_large_le hL]
   -- the pole terms
-  have hR1 : (1 / (((1 + 3 / 25 / L : ℝ) : ℂ) + (τ : ℂ) * I - 1)).re ≤
-      (3 / 25 / (5 / 2)) / (12 * k - 1 / 5) ^ 2 := by
-    rw [one_div_sub_one_re]
-    have hσm : 1 + 3 / 25 / L - 1 = 3 / 25 / L := by ring
-    rw [hσm]
-    have hpos : 0 < 3 / 25 / L := by positivity
-    calc 3 / 25 / L / ((3 / 25 / L) ^ 2 + τ ^ 2) ≤ 3 / 25 / L / τ ^ 2 :=
-          div_le_div_of_nonneg_left hpos.le (by positivity) (by nlinarith [sq_nonneg (3 / 25 / L)])
-      _ ≤ (3 / 25 / (5 / 2)) / (12 * k - 1 / 5) ^ 2 := by
-          apply div_le_div₀ (by norm_num) (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL)
-            (by positivity)
-          exact pow_le_pow_left₀ hτmin0.le hτmin 2
+  have hR1 := re_one_div_add_sub_one_le (by positivity) (offset_large_le hL) hτmin0 hτmin
   have hR2 : 0 ≤ (1 / (((17 / 10 : ℝ) : ℂ) + (τ : ℂ) * I - 1)).re := by
     rw [one_div_sub_one_re]; positivity
   -- the Gamma terms
@@ -692,9 +678,7 @@ private theorem rhs_large_le {L t : ℝ} (hL : 5 / 2 ≤ L) (ht : 12 ≤ t) (hLt
     hτ0.ne' (by norm_num)
   rw [abs_of_pos hτ0, log_norm_half_add_one hτ0.ne', abs_of_pos hτ0] at hG
   set x := (1 + 3 / 25 / L) / 2 + 1 with hx
-  have hxM : x ≤ 381 / 250 := by
-    have : 3 / 25 / L ≤ 3 / 25 / (5 / 2) := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
-    rw [hx]; linarith
+  have hxM : x ≤ 381 / 250 := by rw [hx]; linarith [offset_large_le hL]
   have hx0 : 0 < x := by rw [hx]; positivity
   have hlog1 : Real.log (1 + 4 * x ^ 2 / τ ^ 2) / 2 ≤ 2 * (381 / 250) ^ 2 / (12 * k - 1 / 5)
       ^ 2 := by
@@ -709,10 +693,10 @@ private theorem rhs_large_le {L t : ℝ} (hL : 5 / 2 ≤ L) (ht : 12 ≤ t) (hLt
     have ht0 : 0 < t := by linarith
     have hkt : 0 < (k : ℝ) * t := by positivity
     set v := j * (1 / 10 / L) / (k * t) with hv
+    have hvabs : |v| ≤ 1 / 5 / (k * t) := by
+      rw [hv, abs_div, abs_of_pos hkt]
+      exact div_le_div_of_nonneg_right hjη hkt.le
     have hv1 : -1 < v := by
-      have : |v| ≤ 1 / 5 / (k * t) := by
-        rw [hv, abs_div, abs_of_pos hkt]
-        exact div_le_div_of_nonneg_right hjη hkt.le
       have h2 : 1 / 5 / (k * t) ≤ 1 / 5 / 12 := by
         apply div_le_div_of_nonneg_left (by norm_num) (by norm_num)
         nlinarith
@@ -725,14 +709,10 @@ private theorem rhs_large_le {L t : ℝ} (hL : 5 / 2 ≤ L) (ht : 12 ≤ t) (hLt
     have h3 := Real.log_le_sub_one_of_pos h1v
     have h4 := log_k_half_le k hk1 hk4
     have h5 : v ≤ 5 * (1 / 10) / (5 / 2 * (k * 12)) := by
-      have h6 : v ≤ |v| := le_abs_self v
-      have h7 : |v| ≤ 1 / 5 / (k * t) := by
-        rw [hv, abs_div, abs_of_pos hkt]
-        exact div_le_div_of_nonneg_right hjη hkt.le
       have h8 : 1 / 5 / (k * t) ≤ 5 * (1 / 10) / (5 / 2 * (k * 12)) := by
         rw [div_le_div_iff₀ hkt (by positivity)]
         nlinarith
-      linarith
+      linarith [le_abs_self v]
     linarith
   have hτinv : (1 / 2 + 2 / 5) / τ ≤ (1 / 2 + 2 / 5) / (12 * k - 1 / 5) :=
     div_le_div_of_nonneg_left (by norm_num) hτmin0 hτmin
@@ -758,21 +738,11 @@ private theorem zero_kernel_large {L β t : ℝ} (hL : 5 / 2 ≤ L) (hβ1 : β <
         2 / 5 * pairKernel (((17 / 10 : ℝ) : ℂ) + ((t + j * (1 / 10 / L) : ℝ) : ℂ) * I)
           (β + t * I) := by
   have hL0 : 0 < L := by linarith
-  rw [pairKernel_eq, pairKernel_eq]
-  have hre : (β + t * I : ℂ).re = β := by simp
-  have him : (β + t * I : ℂ).im = t := by simp
-  rw [hre, him, show t + j * (1 / 10 / L) - t = j * (1 / 10 / L) by ring]
-  simp only [kernel]
+  rw [pairKernel_add_mul_I, pairKernel_add_mul_I, add_sub_cancel_left, kernel, kernel]
   set y := j * (1 / 10 / L) with hy
   have hy2 : y ^ 2 ≤ 1 / 25 := by
-    have h1 : |y| ≤ 1 / 5 := by
-      rw [hy, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < 1 / 10 / L)]
-      calc |j| * (1 / 10 / L) ≤ 5 * (1 / 10 / (5 / 2)) :=
-            mul_le_mul hj (div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL)
-              (by positivity) (by norm_num)
-        _ = 1 / 5 := by norm_num
-    have := sq_abs y
-    nlinarith [abs_nonneg y]
+    have h1 : |y| ≤ 1 / 5 := abs_shift_large_le hL hj
+    nlinarith [abs_nonneg y, sq_abs y]
   -- first term
   have hfirst : (1 + 3 / 25 / L - β) / ((1 + 3 / 25 / L - β) ^ 2 + y ^ 2) =
       L * ((3 / 25 + (1 - β) * L) / ((3 / 25 + (1 - β) * L) ^ 2 + j ^ 2 * (1 / 10) ^ 2)) := by
@@ -785,9 +755,7 @@ private theorem zero_kernel_large {L β t : ℝ} (hL : 5 / 2 ≤ L) (hβ1 : β <
   have hb1 : 1 ≤ 1 + 3 / 25 / L - 1 + β := by
     have : 1000 / 8463 / L ≤ 3 / 25 / L := div_le_div_of_nonneg_right (by norm_num) hL0.le
     linarith
-  have hbU : 1 + 3 / 25 / L - 1 + β ≤ 131 / 125 := by
-    have : 3 / 25 / L ≤ 3 / 25 / (5 / 2) := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
-    linarith
+  have hbU : 1 + 3 / 25 / L - 1 + β ≤ 131 / 125 := by linarith [offset_large_le hL]
   have hsecond : 1 / ((131 / 125) ^ 2 + 1 / 25) ≤
       (1 + 3 / 25 / L - 1 + β) / ((1 + 3 / 25 / L - 1 + β) ^ 2 + y ^ 2) := by
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
@@ -878,11 +846,8 @@ private theorem bound_large_term {L t β : ℝ} (hL : 5 / 2 ≤ L) (hLt : Real.l
     negReLogDeriv (((1 + 3 / 25 / L : ℝ) : ℂ) + (((k : ℝ) * t + j * (1 / 10 / L) : ℝ) : ℂ) * I) ≤
       L * coefA (3 / 25 + (1 - β) * L) k j + coefB k j := by
   have hL0 : 0 < L := by linarith
-  have hσ1_aux : 0 < 3 / 25 / L := by positivity
-  have hσ1 : 1 < 1 + 3 / 25 / L := by linarith
-  have hσ2 : 1 + 3 / 25 / L ≤ 21 / 20 := by
-    have : 3 / 25 / L ≤ 3 / 25 / (5 / 2) := div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
-    linarith
+  have hσ1 : 1 < 1 + 3 / 25 / L := lt_add_of_pos_right 1 (by positivity)
+  have hσ2 : 1 + 3 / 25 / L ≤ 21 / 20 := by linarith [offset_large_le hL]
   rcases Nat.eq_zero_or_pos k with rfl | hk1
   · -- k = 0
     have h := bound_large_zero hL j ((((0 : ℕ) : ℝ) * t + j * (1 / 10 / L))) (by simp)
@@ -977,67 +942,43 @@ private theorem piece_bound {u v x : ℝ} (hu : 0 < u) (hux : u ≤ x) (hxv : x 
   simp only [psum, gsum]
   linarith
 
+/-- If `0 < u ≤ x ≤ v` and `constLarge < (2448 / 1000) psum u v`, then
+`∑_{k < 5} coeffLarge k ∑_{m, m' < 6} coefA x k (m - m') < 0`. -/
+private theorem sum_coefA_neg_of_piece {u v x : ℝ} (hu : 0 < u) (hux : u ≤ x) (hxv : x ≤ v)
+    (hnum : constLarge < 2448 / 1000 * psum u v) :
+    ∑ k ∈ Finset.range 5, coeffLarge k * ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
+      coefA x k ((m : ℝ) - m') < 0 := by
+  rw [sum_coefA_eq]
+  linarith [piece_bound hu hux hxv]
+
 /-- For `3 / 25 ≤ x ≤ 3 / 25 + 1000 / 8463`,
 `∑_{k < 5} coeffLarge k ∑_{m, m' < 6} coefA x k (m - m') < 0`. -/
 private theorem sum_coefA_neg {x : ℝ} (hx0 : 3 / 25 ≤ x) (hx1 : x ≤ 3 / 25 + 1000 / 8463) :
     ∑ k ∈ Finset.range 5, coeffLarge k * ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
       coefA x k ((m : ℝ) - m') < 0 := by
-  rw [sum_coefA_eq]
-  have hn0 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 0 / 8463) (3 / 25 + 125 * 1 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn1 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 1 / 8463) (3 / 25 + 125 * 2 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn2 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 2 / 8463) (3 / 25 + 125 * 3 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn3 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 3 / 8463) (3 / 25 + 125 * 4 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn4 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 4 / 8463) (3 / 25 + 125 * 5 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn5 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 5 / 8463) (3 / 25 + 125 * 6 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn6 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 6 / 8463) (3 / 25 + 125 * 7 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
-  have hn7 : constLarge <
-      2448 / 1000 * psum (3 / 25 + 125 * 7 / 8463) (3 / 25 + 125 * 8 / 8463) := by
-    norm_num [constLarge, psum, gsum, min_def]
   rcases le_or_gt x (3 / 25 + 125 * 1 / 8463) with h1 | h1
-  · have := piece_bound (u := (3 / 25 + 125 * 0 / 8463)) (v := (3 / 25 + 125 * 1 / 8463)) (by
-      norm_num) (by linarith) h1
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 0 / 8463) (v := 3 / 25 + 125 * 1 / 8463)
+      (by norm_num) (by linarith) h1 (by norm_num [constLarge, psum, gsum, min_def])
   rcases le_or_gt x (3 / 25 + 125 * 2 / 8463) with h2 | h2
-  · have := piece_bound (u := (3 / 25 + 125 * 1 / 8463)) (v := (3 / 25 + 125 * 2 / 8463)) (by
-      norm_num) (by linarith) h2
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 1 / 8463) (v := 3 / 25 + 125 * 2 / 8463)
+      (by norm_num) h1.le h2 (by norm_num [constLarge, psum, gsum, min_def])
   rcases le_or_gt x (3 / 25 + 125 * 3 / 8463) with h3 | h3
-  · have := piece_bound (u := (3 / 25 + 125 * 2 / 8463)) (v := (3 / 25 + 125 * 3 / 8463)) (by
-      norm_num) (by linarith) h3
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 2 / 8463) (v := 3 / 25 + 125 * 3 / 8463)
+      (by norm_num) h2.le h3 (by norm_num [constLarge, psum, gsum, min_def])
   rcases le_or_gt x (3 / 25 + 125 * 4 / 8463) with h4 | h4
-  · have := piece_bound (u := (3 / 25 + 125 * 3 / 8463)) (v := (3 / 25 + 125 * 4 / 8463)) (by
-      norm_num) (by linarith) h4
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 3 / 8463) (v := 3 / 25 + 125 * 4 / 8463)
+      (by norm_num) h3.le h4 (by norm_num [constLarge, psum, gsum, min_def])
   rcases le_or_gt x (3 / 25 + 125 * 5 / 8463) with h5 | h5
-  · have := piece_bound (u := (3 / 25 + 125 * 4 / 8463)) (v := (3 / 25 + 125 * 5 / 8463)) (by
-      norm_num) (by linarith) h5
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 4 / 8463) (v := 3 / 25 + 125 * 5 / 8463)
+      (by norm_num) h4.le h5 (by norm_num [constLarge, psum, gsum, min_def])
   rcases le_or_gt x (3 / 25 + 125 * 6 / 8463) with h6 | h6
-  · have := piece_bound (u := (3 / 25 + 125 * 5 / 8463)) (v := (3 / 25 + 125 * 6 / 8463)) (by
-      norm_num) (by linarith) h6
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 5 / 8463) (v := 3 / 25 + 125 * 6 / 8463)
+      (by norm_num) h5.le h6 (by norm_num [constLarge, psum, gsum, min_def])
   rcases le_or_gt x (3 / 25 + 125 * 7 / 8463) with h7 | h7
-  · have := piece_bound (u := (3 / 25 + 125 * 6 / 8463)) (v := (3 / 25 + 125 * 7 / 8463)) (by
-      norm_num) (by linarith) h7
-    linarith
-  · have := piece_bound (x := x) (u := (3 / 25 + 125 * 7 / 8463)) (v := (3 / 25 + 125 * 8 / 8463))
-      (by norm_num) (by linarith) (by linarith)
-    linarith
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 6 / 8463) (v := 3 / 25 + 125 * 7 / 8463)
+      (by norm_num) h6.le h7 (by norm_num [constLarge, psum, gsum, min_def])
+  · exact sum_coefA_neg_of_piece (u := 3 / 25 + 125 * 7 / 8463) (v := 3 / 25 + 125 * 8 / 8463)
+      (by norm_num) h7.le (by linarith) (by norm_num [constLarge, psum, gsum, min_def])
 
 private theorem sum_split (L : ℝ) (a : ℕ → ℝ) (A B : ℕ → ℝ → ℝ) :
     ∑ k ∈ Finset.range 5, ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
@@ -1064,34 +1005,20 @@ private theorem no_zero_large {β t : ℝ} (ht0 : 0 < t) (hL : 5 / 2 ≤ Real.lo
     linarith
   have hlam : 1000 / 8463 / L ≤ 1000 / 8463 / (5 / 2) :=
     div_le_div_of_nonneg_left (by norm_num) (by norm_num) hL
-  have hρre : (β + t * I : ℂ).re ≠ 1 / 2 := by
-    have : (β + t * I : ℂ).re = β := by simp
-    rw [this]; intro h; linarith
-  have hσ1_aux : 0 < 3 / 25 / L := by positivity
-  have hσ1 : 1 < 1 + 3 / 25 / L := by linarith
-  have hpos := sum_negReLogDeriv_nonneg (σ := 1 + 3 / 25 / L) (t := t) (η := 1 / 10 / L) hσ1
-    coeffLarge sum_coeffLarge_cos_nonneg 5
-  change 0 ≤ ∑ k ∈ Finset.range 5, ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
-      coeffLarge k * negReLogDeriv (((1 + 3 / 25 / L : ℝ) : ℂ) +
-        (((k : ℝ) * t + ((m : ℝ) - m') * (1 / 10 / L) : ℝ) : ℂ) * I) at hpos
-  have hle : ∑ k ∈ Finset.range 5, ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
-      coeffLarge k * negReLogDeriv (((1 + 3 / 25 / L : ℝ) : ℂ) +
-        (((k : ℝ) * t + ((m : ℝ) - m') * (1 / 10 / L) : ℝ) : ℂ) * I) ≤
-      ∑ k ∈ Finset.range 5, ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
-        coeffLarge k * (L * coefA (3 / 25 + (1 - β) * L) k ((m : ℝ) - m') +
-          coefB k ((m : ℝ) - m')) := by
+  have hρre : (β + t * I : ℂ).re ≠ 1 / 2 := by simpa using (by linarith : 1 / 2 < β).ne'
+  have hσ1 : 1 < 1 + 3 / 25 / L := lt_add_of_pos_right 1 (by positivity)
+  have hle : 0 ≤ ∑ k ∈ Finset.range 5, ∑ m ∈ Finset.range 6, ∑ m' ∈ Finset.range 6,
+      coeffLarge k * (L * coefA (3 / 25 + (1 - β) * L) k ((m : ℝ) - m') +
+        coefB k ((m : ℝ) - m')) := by
+    refine (sum_negReLogDeriv_nonneg (t := t) (η := 1 / 10 / L) hσ1 coeffLarge
+      sum_coeffLarge_cos_nonneg 5).trans ?_
     refine Finset.sum_le_sum fun k hk => Finset.sum_le_sum fun m hm =>
       Finset.sum_le_sum fun m' hm' => ?_
     exact mul_le_mul_of_nonneg_left (bound_large_term hL rfl ht12 hβ1 hβ hρ hρre
       (Finset.mem_range.mp hk) (abs_natCast_sub_le_five hm hm')) (coeffLarge_nonneg k)
   rw [sum_split] at hle
-  have hA := sum_coefA_neg (x := 3 / 25 + (1 - β) * L) (by nlinarith) (by
-    have : (1 - β) * L < 1000 / 8463 := by
-      have h := hβ
-      rw [sub_lt_iff_lt_add, ← sub_lt_iff_lt_add'] at h
-      rw [lt_div_iff₀ hL0] at h
-      linarith
-    linarith)
+  have hβL : (1 - β) * L < 1000 / 8463 := (lt_div_iff₀ hL0).mp (by linarith)
+  have hA := sum_coefA_neg (x := 3 / 25 + (1 - β) * L) (by nlinarith) (by linarith)
   have hB := sum_coefB_neg
   have := mul_neg_of_pos_of_neg hL0 hA
   linarith
@@ -1152,18 +1079,10 @@ private theorem bound_small_pos {L t La ta : ℝ} (hLt : Real.log t = L) (hLa0 :
   have ht0 : 0 < t := by linarith
   have hkt : 0 < (k : ℝ) * t := by positivity
   have hkta : (k : ℝ) * ta ≤ k * t := by gcongr
-  have hσ1_aux : 0 < 1 / 2 / L := by positivity
-  have hσ1 : 1 < 1 + 1 / 2 / L := by linarith
+  have hσ1 : 1 < 1 + 1 / 2 / L := lt_add_of_pos_right 1 (by positivity)
+  have hLinv : 1 / 2 / L ≤ 1 / 2 / La := by gcongr
   -- pole term
-  have hR : (1 / (((1 + 1 / 2 / L : ℝ) : ℂ) + (((k : ℝ) * t : ℝ) : ℂ) * I - 1)).re ≤
-      (1 / 2 / La) / (k * ta) ^ 2 := by
-    rw [one_div_sub_one_re, show 1 + 1 / 2 / L - 1 = 1 / 2 / L by ring]
-    calc 1 / 2 / L / ((1 / 2 / L) ^ 2 + (k * t) ^ 2) ≤ 1 / 2 / L / (k * t) ^ 2 :=
-          div_le_div_of_nonneg_left (by positivity) (by positivity)
-            (by nlinarith [sq_nonneg (1 / 2 / L)])
-      _ ≤ (1 / 2 / La) / (k * ta) ^ 2 :=
-          div_le_div₀ (by positivity) (div_le_div_of_nonneg_left (by norm_num) hLa0 hLa)
-            (by positivity) (pow_le_pow_left₀ (by positivity) hkta 2)
+  have hR := re_one_div_add_sub_one_le (by positivity) hLinv (by positivity) hkta
   -- Gamma term
   have hG := gammaPart_sub_le (σ := 1 + 1 / 2 / L) (σ₁ := 1 + 1 / 2 / L) (τ := (k : ℝ) * t)
     (κ := 0) hσ1 le_rfl hkt.ne' le_rfl
@@ -1173,9 +1092,7 @@ private theorem bound_small_pos {L t La ta : ℝ} (hLt : Real.log t = L) (hLa0 :
     rw [show (k : ℝ) * t / 2 = (k / 2) * t by ring, Real.log_mul (by positivity) ht0.ne', hLt]
     ring
   have hx : (1 + 1 / 2 / L) / 2 + 1 ≤ 3 / 2 + 1 / 2 / (2 * La) := by
-    have : 1 / 2 / L ≤ 1 / 2 / La := div_le_div_of_nonneg_left (by norm_num) hLa0 hLa
-    have e : 1 / 2 / (2 * La) = (1 / 2 / La) / 2 := by field_simp
-    rw [e]; linarith
+    linarith [show 1 / 2 / (2 * La) = (1 / 2 / La) / 2 by field_simp]
   have hx0 : 0 ≤ (1 + 1 / 2 / L) / 2 + 1 := by positivity
   have hu : 4 * ((1 + 1 / 2 / L) / 2 + 1) ^ 2 / ((k : ℝ) * t) ^ 2 ≤
       4 * (3 / 2 + 1 / 2 / (2 * La)) ^ 2 / (k * ta) ^ 2 :=
@@ -1203,9 +1120,6 @@ private noncomputable def constSmall (La ta : ℝ) : ℝ :=
     1 / 2 / ta - 1 / (1 + 1 / 2 / La)) +
   ((1 / 2 / La) / (2 * ta) ^ 2 + 1 / 2 * (phiSmall La ta 2 - 143 / 125) + 1 / 2 / (2 * ta))
 
-private theorem div_sq_add_zero_sq {a : ℝ} (ha : a ≠ 0) : a / (a ^ 2 + 0 ^ 2) = 1 / a := by
-  rw [show a ^ 2 + 0 ^ 2 = a * a by ring, div_mul_eq_div_div, div_self ha]
-
 /-- **No zero on a piece of small heights.** Let `69 / 100 ≤ La ≤ log t ≤ Lb`, `0 < ta ≤ t`
 and `1 - (1000 / 8463) / log t < β < 1`. If `Lb c + constSmall La ta < 0`, where
 `c = 3 / (1 / 2) + 4 (1 / 2) + 1 / 2 - 4 / (1 / 2 + 1000 / 8463)`, then `β + it` is not a zero
@@ -1219,8 +1133,8 @@ private theorem no_zero_small_piece {β t La Lb ta : ℝ} (hLa1 : 69 / 100 ≤ L
   have hLa0 : 0 < La := by linarith
   have hL0 : 0 < L := by linarith
   have hL1 : 69 / 100 ≤ L := le_trans hLa1 hLa
-  have hσ1_aux : 0 < 1 / 2 / L := by positivity
-  have hσ1 : 1 < 1 + 1 / 2 / L := by linarith
+  have hσ1 : 1 < 1 + 1 / 2 / L := lt_add_of_pos_right 1 (by positivity)
+  have hLinv : 1 / 2 / L ≤ 1 / 2 / La := by gcongr
   have hpi := log_pi_gt
   have hlog2 := Real.log_two_gt_d9
   have hlam : 1000 / 8463 / L < 1 / 5 := by
@@ -1229,33 +1143,19 @@ private theorem no_zero_small_piece {β t La Lb ta : ℝ} (hLa1 : 69 / 100 ≤ L
   have hpos := sum_negReLogDeriv_nonneg (σ := 1 + 1 / 2 / L) (t := t) (η := 0) hσ1
     coeffSmall sum_coeffSmall_cos_nonneg 0
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, Nat.cast_zero,
-    mul_zero, add_zero, coeffSmall, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul] at hpos
+    mul_zero, add_zero, coeffSmall, Nat.cast_one, Nat.cast_ofNat, zero_mul, one_mul,
+    Complex.ofReal_zero] at hpos
   -- k = 0
-  have e00 : (((1 + 1 / 2 / L : ℝ) : ℂ) + ((0 : ℝ) : ℂ) * I) = ((1 + 1 / 2 / L : ℝ) : ℂ) := by simp
-  have h0 := negReLogDeriv_le_ofReal hσ1 0
-  have hG0 := gammaPart_le_near hσ1 0
-  rw [e00] at h0 hG0
-  rw [e00] at hpos
-  have hσm : (1 + 1 / 2 / L - 1) = 1 / 2 / L := by ring
-  rw [hσm, div_sq_add_zero_sq hσ1_aux.ne'] at h0
-  have e0 : 1 / (1 / 2 / L) = L * (1 / (1 / 2)) := by field_simp
-  rw [e0] at h0
-  have hx1 : 1 ≤ (1 + 1 / 2 / L) / 2 + 1 := by linarith
   have hxX : (1 + 1 / 2 / L) / 2 + 1 ≤ 3 / 2 + 1 / 2 / (2 * La) := by
-    have : 1 / 2 / L ≤ 1 / 2 / La := div_le_div_of_nonneg_left (by norm_num) hLa0 hLa
-    have e : 1 / 2 / (2 * La) = (1 / 2 / La) / 2 := by field_simp
-    rw [e]; linarith
-  have hls := log_sub_le_of_le hx1 hxX
-  have e02 : (0 : ℝ) ^ 2 / 2 = 0 := by norm_num
-  rw [e02, add_zero] at hG0
+    linarith [show 1 / 2 / (2 * La) = (1 / 2 / La) / 2 by field_simp]
+  have h0 := negReLogDeriv_ofReal_le hσ1 hxX
+  rw [add_sub_cancel_left, show 1 / (1 / 2 / L) = L * (1 / (1 / 2)) by field_simp] at h0
   -- k = 1
   have hK : ∀ u, riemannXi u = 0 → 0 * pairKernel (((1 + 1 / 2 / L : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I) u
       ≤
       pairKernel (((1 + 1 / 2 / L : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I) u := fun u hu => by
     rw [zero_mul]; exact (re_one_div_add_re_one_div_pos (by simpa using hσ1) hu).le
-  have hρre : (β + t * I : ℂ).re ≠ 1 / 2 := by
-    have : (β + t * I : ℂ).re = β := by simp
-    rw [this]; intro h; linarith
+  have hρre : (β + t * I : ℂ).re ≠ 1 / 2 := by simpa using (by linarith : 1 / 2 < β).ne'
   have h1 := negReLogDeriv_sub_le_of_zero (s := ((1 + 1 / 2 / L : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I)
     (s₁ := ((1 + 1 / 2 / L : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I) (κ := 0) (by simpa using hσ1)
     (by simpa using hσ1) hK hρ hρre
@@ -1268,25 +1168,15 @@ private theorem no_zero_small_piece {β t La Lb ta : ℝ} (hLa1 : 69 / 100 ≤ L
   have hb : 0 < 1 + 1 / 2 / L - 1 + β := by linarith
   have hpk : pairKernel (((1 + 1 / 2 / L : ℝ) : ℂ) + ((t : ℝ) : ℂ) * I) (β + t * I) =
       1 / (1 + 1 / 2 / L - β) + 1 / (1 + 1 / 2 / L - 1 + β) := by
-    rw [pairKernel_eq]
-    have hre : (β + t * I : ℂ).re = β := by simp
-    have him : (β + t * I : ℂ).im = t := by simp
-    rw [hre, him, sub_self]
-    simp only [kernel]
-    rw [div_sq_add_zero_sq ha.ne', div_sq_add_zero_sq hb.ne']
+    rw [pairKernel_add_mul_I, sub_self, kernel, div_sq_add_zero_sq ha.ne',
+      div_sq_add_zero_sq hb.ne']
   have hz1 : L / (1 / 2 + 1000 / 8463) ≤ 1 / (1 + 1 / 2 / L - β) := by
-    have hlam' : (1 - β) * L < 1000 / 8463 := by
-      have h := hβ
-      rw [sub_lt_iff_lt_add, ← sub_lt_iff_lt_add', lt_div_iff₀ hL0] at h
-      linarith
+    have hlam' : (1 - β) * L < 1000 / 8463 := (lt_div_iff₀ hL0).mp (by linarith)
     have e : 1 + 1 / 2 / L - β = (1 / 2 + (1 - β) * L) / L := by field_simp; ring
     rw [e, one_div_div]
     exact div_le_div_of_nonneg_left hL0.le (by nlinarith) (by linarith)
-  have hz2 : 1 / (1 + 1 / 2 / La) ≤ 1 / (1 + 1 / 2 / L - 1 + β) := by
-    have hb' : 1 + 1 / 2 / L - 1 + β ≤ 1 + 1 / 2 / La := by
-      have : 1 / 2 / L ≤ 1 / 2 / La := div_le_div_of_nonneg_left (by norm_num) hLa0 hLa
-      linarith
-    exact one_div_le_one_div_of_le hb hb'
+  have hz2 : 1 / (1 + 1 / 2 / La) ≤ 1 / (1 + 1 / 2 / L - 1 + β) :=
+    one_div_le_one_div_of_le hb (by linarith)
   rw [hpk] at h1
   -- the log terms
   have hl1 : Real.log ((1 : ℝ) / 2) = -Real.log 2 := by rw [one_div, Real.log_inv]
@@ -1309,15 +1199,16 @@ private theorem no_zero_small_piece {β t La Lb ta : ℝ} (hLa1 : 69 / 100 ≤ L
 private theorem le_of_le_log {t La : ℝ} (ht0 : 0 < t) (h : La ≤ Real.log t) : Real.exp La ≤ t :=
   (Real.le_log_iff_exp_le ht0).mp h
 
+/-- For `t ≥ 2`, `log t > 69 / 100`. -/
+private theorem lt_log_of_two_le {t : ℝ} (ht : 2 ≤ t) : 69 / 100 < Real.log t := by
+  linarith [Real.log_le_log two_pos ht, Real.log_two_gt_d9]
+
 /-- **No zero for small heights.** If `2 ≤ t`, `log t ≤ 5 / 2` and
 `1 - 1 / (8.463 log t) < β < 1`, then `β + i t` is not a zero of `ξ`. -/
 private theorem no_zero_small {β t : ℝ} (ht2 : 2 ≤ t) (hL : Real.log t ≤ 5 / 2) (hβ1 : β < 1)
     (hβ : 1 - 1000 / 8463 / Real.log t < β) (hρ : riemannXi (β + t * I) = 0) : False := by
   have ht0 : 0 < t := by linarith
-  have hlog : 69 / 100 ≤ Real.log t := by
-    have h1 : Real.log 2 ≤ Real.log t := Real.log_le_log (by norm_num) ht2
-    have h2 := Real.log_two_gt_d9
-    linarith
+  have hlog := (lt_log_of_two_le ht2).le
   rcases le_or_gt (Real.log t) 1 with h1 | h1
   · exact no_zero_small_piece (La := 69 / 100) (Lb := 1) (ta := 2) le_rfl hlog h1
       (by norm_num) ht2 hβ1 hβ hρ (by norm_num [constSmall, phiSmall])
@@ -1361,11 +1252,7 @@ private theorem riemannZeta_ne_zero_of_one_sub_lt_re {s : ℂ} (ht : 2 ≤ |s.im
     rwa [e] at hσ
   have hβpos : 0 < β := by
     have : 1000 / 8463 / Real.log t < 1 := by
-      have hl2 : (69 : ℝ) / 100 < Real.log t := by
-        have h1 : Real.log 2 ≤ Real.log t := Real.log_le_log (by norm_num) ht2
-        have h2 := Real.log_two_gt_d9
-        linarith
-      rw [div_lt_iff₀ hL0]; linarith
+      rw [div_lt_iff₀ hL0]; linarith [lt_log_of_two_le ht2]
     linarith
   have hs : s = β + t * I := (Complex.re_add_im s).symm
   have hξ : riemannXi (β + t * I) = 0 := by
@@ -1380,19 +1267,24 @@ private theorem isAdmissibleConstant_8463 : IsAdmissibleConstant 8.463 :=
   ⟨by norm_num, fun _ hs => riemannZeta_ne_zero_of_one_sub_lt_re hs.1 hs.2⟩
 
 /--
-The statement that `classicalZeroFreeRegionConstant ≤ 8.463` (`upperBound_F2002`).
+The statement that `classicalZeroFreeRegionConstant ≤ 8.463` (`upperBound_F2002`). The constant
+$C_8$ on the left is the infimum of the real numbers $R > 0$ such that $\zeta(\sigma + it) \ne 0$
+whenever $|t| \ge 2$ and $\sigma > 1 - 1/(R \log |t|)$.
 
-Mossinghoff and Trudgian (2015, Table 1) list Ford (2002) with R₀ = 8.463 for the classical
-zero-free region σ > 1 − 1/(R₀ log|t|). Mossinghoff, Trudgian and Yang (2024; arXiv:2212.06867,
-abstract) show "that the zeta-function has no zeros in the region σ ≥ 1 − 1/(5.558691 log|t|) for
-|t| ≥ 2".
+Record 8a of Optimization Constants in Mathematics (teorth/optimizationproblems at commit 2c1968cd,
+26 September 2026) lists the bound $C_8 \le 8.463$.
+
+Mossinghoff and Trudgian (2015, Table 1) list Ford (2002) with $R_0 = 8.463$ for the classical
+zero-free region $\sigma > 1 - 1/(R_0 \log |t|)$. Mossinghoff, Trudgian and Yang (2024;
+arXiv:2212.06867, abstract) prove that the zeta function has no zero $\sigma + it$ with $|t| \ge 2$
+and $\sigma \ge 1 - 1/(5.558691 \log |t|)$.
 
 Source: K. Ford, Zero-free regions for the Riemann zeta function, in Number Theory for the
 Millennium, II (Urbana, IL, 2000), A K Peters, 2002, 25–56; M. J. Mossinghoff and T. S. Trudgian,
 Nonnegative trigonometric polynomials and a zero-free region for the Riemann zeta-function, J.
-Number Theory 157 (2015), 329–349, https://doi.org/10.1016/j.jnt.2015.05.010, Table 1 (quoted from
-arXiv:1410.3926); M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for the
-Riemann zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
+Number Theory 157 (2015), 329–349, https://doi.org/10.1016/j.jnt.2015.05.010, Table 1 (paraphrased
+from arXiv:1410.3926); M. J. Mossinghoff, T. S. Trudgian and A. Yang, Explicit zero-free regions for
+the Riemann zeta-function, Res. Number Theory 10 (2024), no. 1, paper no. 11,
 https://doi.org/10.1007/s40993-023-00498-y.
 -/
 theorem upperBound_F2002_holds : upperBound_F2002 :=

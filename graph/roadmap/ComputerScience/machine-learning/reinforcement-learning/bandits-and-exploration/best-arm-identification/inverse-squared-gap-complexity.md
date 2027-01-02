@@ -1,24 +1,21 @@
 # Inverse-squared-gap complexity of best-arm identification
 
-Let $K \ge 2$ and consider a [stochastic bandit](../multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md) with
-$K$ arms whose [means](../multi-armed-bandits/canonical-bandit-model/mean.md) $\mu_1, \dots, \mu_K$ have a unique largest
-one: some arm $i^*$ has $\mu_{i^*} = \mu^* = \max_i \mu_i$ and $\mu_i < \mu^*$ for every $i \ne i^*$. Let
-$\Delta_i = \mu^* - \mu_i$ for $i \ne i^*$, and let $\Delta_{i^*} = \min_{i \ne i^*} \Delta_i$ be the smallest of these gaps,
-so that $\Delta_i > 0$ for every arm $i$. The complexity is
+Let $K \ge 1$ be an integer, consider a [stochastic bandit](../multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md) with
+$K$ arms whose [means](../multi-armed-bandits/canonical-bandit-model/mean.md) are $\mu_1, \dots, \mu_K$, with
+[largest mean](../multi-armed-bandits/canonical-bandit-model/max-mean.md) $\mu^* = \max_i \mu_i$, and fix an arm $b$. An arm
+whose reward law has no finite first moment has mean $0$ by convention. Let $\Delta_i = \mu^* - \mu_i$ for $i \ne b$, and let
+$\Delta_b = \min_{i \ne b} \Delta_i$ be the smallest of these gaps, with $\Delta_b = 0$ if $K = 1$. The complexity relative to
+$b$ is
 
 $$
-H_1 = \sum_{i=1}^{K} \frac{1}{\Delta_i^2}.
+H_1 = \sum_{i=1}^{K} \frac{1}{\Delta_i^2},
 $$
 
-## Depends on
+where a term with $\Delta_i = 0$ is read as $0$.
 
-- [Stochastic k-armed bandit](../multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md)
-- [Mean of an arm](../multi-armed-bandits/canonical-bandit-model/mean.md)
-- [Largest mean of a bandit](../multi-armed-bandits/canonical-bandit-model/max-mean.md)
+## Remarks
 
-## Proof depends on
-
-None.
+If $K \ge 2$ and $\mu_i < \mu_b$ for every $i \ne b$, so that $b$ is the only arm of largest mean, then $\Delta_i > 0$ for every arm $i$, and no term is read by the convention. This is not part of the formal statement.
 
 ## Sources
 

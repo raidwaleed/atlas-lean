@@ -250,7 +250,8 @@ private theorem spectralRadius_offDiagonal (x y : ℝ) (h : 0 ≤ x * y) :
   · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
     rcases hz with rfl | rfl
     · exact hnorm.le
-    · rw [nnNorm_neg, hnorm]
+    · rw [eNorm_neg]
+      exact hnorm.le
   · rw [← hnorm]
     exact le_iSup₂ (f := fun z (_ : z ∈ ({(r : ℂ), -(r : ℂ)} : Set ℂ)) =>
       ((‖z‖₊ : ℝ≥0) : ℝ≥0∞)) (r : ℂ) (by simp)

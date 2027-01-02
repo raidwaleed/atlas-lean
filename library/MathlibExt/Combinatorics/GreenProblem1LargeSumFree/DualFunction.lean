@@ -15,6 +15,7 @@ import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.MeanValue
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.RingTheory.RootsOfUnity.Complex
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Exponential sums and bounded functions that are small on grids
@@ -52,21 +53,22 @@ lemma integrable_of_cont {E : Type*} [NormedAddCommGroup E] {f : AddCircle (2 * 
 
 /-- The exponential sum $x \mapsto \sum_{n \in s} e^{inx}$ of a finite set $s$ of integers, as a
 continuous function on the circle $\mathbb{R}/2\pi\mathbb{Z}$. -/
-def expSum (s : Finset ℤ) : C(AddCircle (2 * Real.pi), ℂ) := ∑ n ∈ s, fourier n
+def expSum (s : Finset ℤ) : C(AddCircle (2 * Real.pi), ℂ) := ∑ n ∈ s, AddCircle.fourier n
 
 /-- The value of `expSum s` at `x` is $\sum_{n \in s} e^{inx}$. -/
-private lemma expSum_apply (s : Finset ℤ) (x : 𝕋) : expSum s x = ∑ n ∈ s, fourier n x :=
-  ContinuousMap.sum_apply ..
+private lemma expSum_apply (s : Finset ℤ) (x : 𝕋) : expSum s x = ∑ n ∈ s, AddCircle.fourier n x :=
+  sum_apply ..
 
 /-- If $t \subseteq s$ are finite sets of integers with exponential sums $S_t$ and $S_s$, then
 $\int \operatorname{Re}(\overline{S_s} S_t) = |t|$ for the normalized Haar measure of the circle. -/
 theorem integral_conj_expSum_mul_expSum {s t : Finset ℤ} (h : t ⊆ s) :
     ∫ x, (conj (expSum s x) * expSum t x).re ∂haarAddCircle = t.card := by
-  have hx (x : 𝕋) : conj (expSum s x) * expSum t x = ∑ n ∈ t, ∑ m ∈ s, fourier (n - m) x := by
-    simp only [expSum_apply, map_sum, mul_comm, sum_mul_sum, sub_eq_add_neg, fourier_add,
-      fourier_neg]
-  have hi (n : ℤ) : Integrable (fourier n : C(𝕋, ℂ)) haarAddCircle :=
-    integrable_of_cont (fourier n).continuous
+  have hx (x : 𝕋) : conj (expSum s x) * expSum t x =
+      ∑ n ∈ t, ∑ m ∈ s, AddCircle.fourier (n - m) x := by
+    simp only [expSum_apply, map_sum, mul_comm, sum_mul_sum, sub_eq_add_neg, AddCircle.fourier_add,
+      AddCircle.fourier_neg]
+  have hi (n : ℤ) : Integrable (AddCircle.fourier n : C(𝕋, ℂ)) haarAddCircle :=
+    integrable_of_cont (AddCircle.fourier n).continuous
   refine (integral_re (𝕜 := ℂ) (integrable_of_cont (by fun_prop))).trans ?_
   simp_rw [hx]
   rw [integral_finsetSum _ fun n _ => integrable_finsetSum _ fun m _ => hi _]
@@ -84,7 +86,7 @@ private lemma integral_sq_norm_expSum (s : Finset ℤ) :
 /-- If $\Phi$ is an entire function, then the mean of $\Phi(e^{ix})$ over the circle is $\Phi(0)$.
 -/
 private lemma integral_comp_fourier_one {Φ : ℂ → ℂ} (hΦ : Differentiable ℂ Φ) :
-    ∫ x : 𝕋, Φ (fourier 1 x) ∂haarAddCircle = Φ 0 := by
+    ∫ x : 𝕋, Φ (AddCircle.fourier 1 x) ∂haarAddCircle = Φ 0 := by
   rw [← (hΦ.diffContOnCl (s := Metric.ball 0 |1|)).circleAverage, Real.circleAverage,
     integral_haarAddCircle, ← AddCircle.intervalIntegral_preimage (2 * Real.pi) 0, zero_add]
   simp [circleMap, toCircle]
@@ -92,10 +94,10 @@ private lemma integral_comp_fourier_one {Φ : ℂ → ℂ} (hΦ : Differentiable
 /-- If $\Phi$ is an entire function and $\Phi(0)$ is real, then the integral of $|\Phi(e^{ix})|^2$
 over the circle is at most twice that of $(\operatorname{Re} \Phi(e^{ix}))^2$. -/
 private lemma integral_sq_norm_comp_le {Φ : ℂ → ℂ} (hΦ : Differentiable ℂ Φ) (h0 : (Φ 0).im = 0) :
-    ∫ x : 𝕋, ‖Φ (fourier 1 x)‖ ^ 2 ∂haarAddCircle ≤
-      2 * ∫ x : 𝕋, (Φ (fourier 1 x)).re ^ 2 ∂haarAddCircle := by
+    ∫ x : 𝕋, ‖Φ (AddCircle.fourier 1 x)‖ ^ 2 ∂haarAddCircle ≤
+      2 * ∫ x : 𝕋, (Φ (AddCircle.fourier 1 x)).re ^ 2 ∂haarAddCircle := by
   have hc := hΦ.continuous
-  have h : ∫ x : 𝕋, (Φ (fourier 1 x) ^ 2).re ∂haarAddCircle = (Φ 0 ^ 2).re :=
+  have h : ∫ x : 𝕋, (Φ (AddCircle.fourier 1 x) ^ 2).re ∂haarAddCircle = (Φ 0 ^ 2).re :=
     (integral_re (𝕜 := ℂ) (integrable_of_cont (by fun_prop))).trans
       (congrArg Complex.re (integral_comp_fourier_one (hΦ.pow 2)))
   have he (z : ℂ) : (z ^ 2).re = 2 * z.re ^ 2 - ‖z‖ ^ 2 := by
@@ -109,13 +111,16 @@ private lemma integral_sq_norm_comp_le {Φ : ℂ → ℂ} (hΦ : Differentiable 
 function $\Phi$ with $\Phi(0)$ real such that, for every `x`, the real part of $\Phi(e^{ix})$
 differs from `g x` by less than `δ`. -/
 private lemma exists_entire_re_near {g : 𝕋 → ℝ} (hg : Continuous g) {δ : ℝ} (hδ : 0 < δ) :
-    ∃ Φ : ℂ → ℂ, Differentiable ℂ Φ ∧ (Φ 0).im = 0 ∧ ∀ x, |g x - (Φ (fourier 1 x)).re| < δ := by
+    ∃ Φ : ℂ → ℂ, Differentiable ℂ Φ ∧ (Φ 0).im = 0 ∧
+      ∀ x, |g x - (Φ (AddCircle.fourier 1 x)).re| < δ := by
   obtain ⟨q, hq, hgq⟩ := (Submodule.dense_iff_topologicalClosure_eq_top.mpr
-    span_fourier_closure_eq_top).exists_dist_lt (⟨fun x => (g x : ℂ), by fun_prop⟩ : C(𝕋, ℂ)) hδ
+    AddCircle.span_fourier_closure_eq_top).exists_dist_lt
+      (⟨fun x => (g x : ℂ), by fun_prop⟩ : C(𝕋, ℂ)) hδ
   obtain ⟨c, rfl⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hq
   let Φ (z : ℂ) := ∑ n ∈ c.support, (if 0 ≤ n then c n else conj (c n)) * z ^ n.natAbs
-  have hΦ (x : 𝕋) : ((c.sum fun n a => a • fourier n : C(𝕋, ℂ)) x).re = (Φ (fourier 1 x)).re := by
-    simp only [Φ, Finsupp.sum, ContinuousMap.sum_apply, re_sum]
+  have hΦ (x : 𝕋) : ((c.sum fun n a => a • AddCircle.fourier n : C(𝕋, ℂ)) x).re =
+      (Φ (AddCircle.fourier 1 x)).re := by
+    simp only [Φ, Finsupp.sum, sum_apply, re_sum]
     refine sum_congr rfl fun n _ => ?_
     obtain ⟨k, rfl | rfl⟩ := n.eq_nat_or_neg
     · simp [toCircle_nsmul]
@@ -125,7 +130,9 @@ private lemma exists_entire_re_near {g : 𝕋 → ℝ} (hg : Continuous g) {δ :
   refine ⟨fun z => Φ z - (Φ 0).im * I, by fun_prop, by simp, fun x => ?_⟩
   have h := (ContinuousMap.dist_apply_le_dist x).trans_lt hgq
   rw [dist_eq_norm] at h
-  simpa [hΦ] using (abs_re_le_norm _).trans_lt h
+  replace h := (abs_re_le_norm _).trans_lt h
+  rw [sub_re, hΦ] at h
+  simpa using h
 
 /-- If the real part of `w` is nonnegative, then $|1 - e^{-w}| \le |w|$. -/
 private lemma norm_one_sub_exp_neg_le {w : ℂ} (hw : 0 ≤ w.re) : ‖1 - exp (-w)‖ ≤ ‖w‖ := by
@@ -138,15 +145,15 @@ function $\Psi$ such that $|\Psi(e^{ix})| + |S(x)| / (2|c|) \le 1$ for every $x$
 $\int |1 - \Psi(e^{ix})|^2 \le 3/|c|$ for the normalized Haar measure of the circle. -/
 private lemma exists_entire_norm_add_le {c : Finset ℤ} (hc : c.Nonempty) :
     ∃ Ψ : ℂ → ℂ, Differentiable ℂ Ψ ∧
-      (∀ x : 𝕋, ‖Ψ (fourier 1 x)‖ + ‖expSum c x‖ / (2 * c.card) ≤ 1) ∧
-      ∫ x : 𝕋, ‖1 - Ψ (fourier 1 x)‖ ^ 2 ∂haarAddCircle ≤ 3 / c.card := by
+      (∀ x : 𝕋, ‖Ψ (AddCircle.fourier 1 x)‖ + ‖expSum c x‖ / (2 * c.card) ≤ 1) ∧
+      ∫ x : 𝕋, ‖1 - Ψ (AddCircle.fourier 1 x)‖ ^ 2 ∂haarAddCircle ≤ 3 / c.card := by
   have hN : (1 : ℝ) ≤ c.card := Nat.one_le_cast.mpr hc.card_pos
   set N := (c.card : ℝ)
   let r (x : 𝕋) : ℝ := ‖expSum c x‖ / N
   have hr0 (x : 𝕋) : 0 ≤ r x := by positivity
   have hr1 (x : 𝕋) : r x ≤ 1 := by
     refine div_le_one_of_le₀ ?_ (by positivity)
-    simpa [expSum_apply] using norm_sum_le c fun n => fourier n x
+    simpa [expSum_apply] using norm_sum_le c fun n => AddCircle.fourier n x
   have hr2 : ∫ x, r x ^ 2 ∂haarAddCircle = 1 / N := by
     simp only [r, div_pow, integral_div, integral_sq_norm_expSum]
     change N / N ^ 2 = 1 / N; field_simp
@@ -155,7 +162,7 @@ private lemma exists_entire_norm_add_le {c : Finset ℤ} (hc : c.Nonempty) :
   obtain ⟨Φ, hΦ, h0, hre⟩ := exists_entire_re_near (g := fun x => r x + δ) (by fun_prop)
     (show 0 < δ by positivity)
   have hΦc := hΦ.continuous
-  have hle (x : 𝕋) : r x ≤ (Φ (fourier 1 x)).re := by linarith [(abs_lt.mp (hre x)).2]
+  have hle (x : 𝕋) : r x ≤ (Φ (AddCircle.fourier 1 x)).re := by linarith [(abs_lt.mp (hre x)).2]
   refine ⟨fun z => exp (-Φ z), by fun_prop, fun x => ?_, ?_⟩
   · have h : Real.exp (-r x) * (1 + r x) ≤ 1 := by
       rw [Real.exp_neg, inv_mul_le_iff₀ (Real.exp_pos _), mul_one]
@@ -163,11 +170,11 @@ private lemma exists_entire_norm_add_le {c : Finset ℤ} (hc : c.Nonempty) :
     have h' := Real.exp_le_exp.mpr (neg_le_neg (hle x))
     rw [norm_exp, neg_re, show ‖expSum c x‖ / (2 * N) = r x / 2 by simp only [r]; ring]
     nlinarith [hr0 x, hr1 x]
-  · have h1 : ∫ x : 𝕋, ‖1 - exp (-Φ (fourier 1 x))‖ ^ 2 ∂haarAddCircle ≤
-        ∫ x : 𝕋, ‖Φ (fourier 1 x)‖ ^ 2 ∂haarAddCircle :=
+  · have h1 : ∫ x : 𝕋, ‖1 - exp (-Φ (AddCircle.fourier 1 x))‖ ^ 2 ∂haarAddCircle ≤
+        ∫ x : 𝕋, ‖Φ (AddCircle.fourier 1 x)‖ ^ 2 ∂haarAddCircle :=
       integral_mono (integrable_of_cont (by fun_prop)) (integrable_of_cont (by fun_prop)) fun x =>
         pow_le_pow_left₀ (norm_nonneg _) (norm_one_sub_exp_neg_le ((hr0 x).trans (hle x))) 2
-    have h2 : ∫ x : 𝕋, (Φ (fourier 1 x)).re ^ 2 ∂haarAddCircle ≤
+    have h2 : ∫ x : 𝕋, (Φ (AddCircle.fourier 1 x)).re ^ 2 ∂haarAddCircle ≤
         ∫ x, (r x ^ 2 + 8 * δ) ∂haarAddCircle := by
       refine integral_mono (integrable_of_cont (by fun_prop)) (integrable_of_cont (by fun_prop))
         fun x => ?_
@@ -182,7 +189,7 @@ private lemma exists_entire_norm_add_le {c : Finset ℤ} (hc : c.Nonempty) :
 
 /-- The function $x \mapsto \sum_{n \in s} e^{inx} \Phi_n(e^{ix})$. -/
 private def twistedSum (s : Finset ℤ) (Φ : ℤ → ℂ → ℂ) (x : 𝕋) : ℂ :=
-  ∑ n ∈ s, fourier n x * Φ n (fourier 1 x)
+  ∑ n ∈ s, AddCircle.fourier n x * Φ n (AddCircle.fourier 1 x)
 
 /-- If the functions `Φ n` are entire, then `twistedSum s Φ` is continuous. -/
 private lemma continuous_twistedSum (s : Finset ℤ) {Φ : ℤ → ℂ → ℂ}
@@ -204,9 +211,10 @@ private lemma integral_conj_expSum_mul_twistedSum {a c : Finset ℤ} (h : ∀ i 
   refine sum_eq_zero fun j hj => ?_
   have hij := h i hi j hj
   obtain ⟨k, hk⟩ := Int.eq_ofNat_of_zero_le (sub_nonneg.mpr hij.le)
-  have he (x : 𝕋) : conj (fourier i x) * (fourier j x * Φ j (fourier 1 x)) =
-      (fun z => z ^ k * Φ j z) (fourier 1 x) := by
-    rw [← fourier_neg, ← mul_assoc, ← fourier_add, neg_add_eq_sub, hk]
+  have he (x : 𝕋) :
+      conj (AddCircle.fourier i x) * (AddCircle.fourier j x * Φ j (AddCircle.fourier 1 x)) =
+        (fun z => z ^ k * Φ j z) (AddCircle.fourier 1 x) := by
+    rw [← AddCircle.fourier_neg, ← mul_assoc, ← AddCircle.fourier_add, neg_add_eq_sub, hk]
     simp [toCircle_nsmul]
   have hd : Differentiable ℂ fun z => z ^ k * Φ j z := by fun_prop
   exact (integral_congr_ae (.of_forall he)).trans
@@ -233,9 +241,9 @@ private lemma exists_twistedSum_union {a b : Finset ℤ} (hb : b.Nonempty)
   have hNa : 63 * (a.card : ℝ) ≤ b.card := by exact_mod_cast hab
   set N := (b.card : ℝ)
   let F := twistedSum a Φ
-  let G (x : 𝕋) := Ψ (fourier 1 x)
+  let G (x : 𝕋) := Ψ (AddCircle.fourier 1 x)
   have hF : Continuous F := continuous_twistedSum a hΦ
-  have hG : Continuous G := hΨ.continuous.comp (fourier 1).continuous
+  have hG : Continuous G := hΨ.continuous.comp (AddCircle.fourier 1).continuous
   let Φ' (n : ℤ) (z : ℂ) : ℂ := if n ∈ a then Φ n z * Ψ z else 1 / ((2 * b.card : ℕ) : ℂ)
   have hΦ' (n : ℤ) : Differentiable ℂ (Φ' n) := by
     by_cases hn : n ∈ a
@@ -357,7 +365,7 @@ def gridPoint (p j : ℕ) : AddCircle (2 * Real.pi) := (((j : ℝ) * (2 * Real.p
 $\sum_{0 \le j < p} e^{in(x + 2\pi j/p)} = 0$ for every $x$. -/
 lemma sum_fourier_add_gridPoint (x : AddCircle (2 * Real.pi)) (n : ℤ) {p : ℕ} (hp : 0 < p)
     (hn : ¬ (p : ℤ) ∣ n) :
-    ∑ j ∈ range p, fourier n (x + gridPoint p j) = 0 := by
+    ∑ j ∈ range p, AddCircle.fourier n (x + gridPoint p j) = 0 := by
   let z := Complex.exp (2 * Real.pi * I / p)
   have hz : IsPrimitiveRoot z p := Complex.isPrimitiveRoot_exp _ hp.ne'
   have h₁ : z ^ n ≠ 1 := mt (hz.zpow_eq_one_iff_dvd n).mp hn
@@ -367,13 +375,14 @@ lemma sum_fourier_add_gridPoint (x : AddCircle (2 * Real.pi)) (n : ℤ) {p : ℕ
     have h := geom_sum_mul (z ^ n) p
     rw [h₂, sub_self] at h
     exact (mul_eq_zero.mp h).resolve_right (sub_ne_zero.mpr h₁)
-  have hgrid (j : ℕ) : fourier n (x + gridPoint p j) = fourier n x * (z ^ n) ^ j := by
-    have hh : fourier n (gridPoint p j) = (z ^ n) ^ j := by
-      rw [gridPoint, fourier_coe_apply, show z = _ from rfl, ← Complex.exp_int_mul,
+  have hgrid (j : ℕ) :
+      AddCircle.fourier n (x + gridPoint p j) = AddCircle.fourier n x * (z ^ n) ^ j := by
+    have hh : AddCircle.fourier n (gridPoint p j) = (z ^ n) ^ j := by
+      rw [gridPoint, AddCircle.fourier_coe_apply, show z = _ from rfl, ← Complex.exp_int_mul,
         ← Complex.exp_nat_mul]
       congr 1; push_cast; field_simp [Real.pi_ne_zero]
     rw [← hh]
-    simp only [fourier_apply, smul_add, toCircle_add, Circle.coe_mul]
+    simp only [AddCircle.fourier_apply, smul_add, toCircle_add, Circle.coe_mul]
   simp_rw [hgrid, ← Finset.mul_sum, hs, mul_zero]
 
 /-- The set of the pairs of elements of `c` whose difference is divisible by `p`. -/
@@ -384,11 +393,12 @@ private def congruentPairs (c : Finset ℤ) (p : ℕ) : Finset (ℤ × ℤ) :=
 most `p * |congruentPairs c p|`. -/
 private lemma sum_sq_norm_expSum_le (c : Finset ℤ) {p : ℕ} (hp : 0 < p) (x : 𝕋) :
     ∑ j ∈ range p, ‖expSum c (x + gridPoint p j)‖ ^ 2 ≤ p * (congruentPairs c p).card := by
-  have he (y : 𝕋) : (‖expSum c y‖ ^ 2 : ℂ) = ∑ q ∈ c ×ˢ c, fourier (q.2 - q.1) y := by
+  have he (y : 𝕋) : (‖expSum c y‖ ^ 2 : ℂ) = ∑ q ∈ c ×ˢ c, AddCircle.fourier (q.2 - q.1) y := by
     rw [← Complex.conj_mul', expSum_apply, map_sum, sum_mul_sum, sum_product]
-    simp only [← fourier_neg, ← fourier_add, neg_add_eq_sub]
+    simp only [← AddCircle.fourier_neg, ← AddCircle.fourier_add, neg_add_eq_sub]
   have h : ((∑ j ∈ range p, ‖expSum c (x + gridPoint p j)‖ ^ 2 : ℝ) : ℂ) =
-      ∑ q ∈ congruentPairs c p, ∑ j ∈ range p, fourier (q.2 - q.1) (x + gridPoint p j) := by
+      ∑ q ∈ congruentPairs c p, ∑ j ∈ range p,
+        AddCircle.fourier (q.2 - q.1) (x + gridPoint p j) := by
     push_cast
     simp_rw [he]
     rw [sum_comm, congruentPairs, sum_filter]

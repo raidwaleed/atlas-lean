@@ -188,8 +188,8 @@ public theorem wt_nonneg (hw : ∀ x, 0 ≤ w x) (l : List (X × Bool)) : 0 ≤ 
   List.sum_nonneg (by simpa using fun a _ => hw a)
 
 omit [DecidableEq X] in
-/- With nonnegative letter weights, passing to a sublist cannot increase the weight. -/
-private theorem wt_sublist (hw : ∀ x, 0 ≤ w x) {l l' : List (X × Bool)} (h : l.Sublist l') :
+-- With nonnegative letter weights, passing to a sublist cannot increase the weight.
+public theorem wt_sublist (hw : ∀ x, 0 ≤ w x) {l l' : List (X × Bool)} (h : l.Sublist l') :
     wt w l ≤ wt w l' := by
   exact (h.map fun a => w a.1).sum_le_sum (by simpa using fun a _ => hw a)
 

@@ -2,8 +2,14 @@
 
 Linear relations and inequalities between the face numbers $f_0, f_1, \dots$ of convex polytopes: the Euler–Poincaré relation for all polytopes, McMullen's upper bound theorem, and the passage from simplicial polytopes to simplicial spheres, where the h-vector and the Dehn–Sommerville equations live.
 
+Mathematics Subject Classification (MSC2020): 52B05.
+
+- [Face numbers and graphs of polytopes: core results](face-numbers-and-graphs-core-results.md)
 - [Euler–Poincaré relation](euler-poincare.md)
 - [Steinitz's lemma: the f-vectors of 3-polytopes](steinitz-lemma.md)
+- [Subdivisions of complete graphs in the graphs of polytopes](complete-graph-subdivisions-in-polytope-graphs.md)
+- [Blind–Mani theorem on the graphs of simple polytopes](blind-mani-theorem.md)
+- [Gram's relation for the angles of a convex polytope](gram-relation.md)
 - [Boundary complex of a simplicial polytope](boundary-complex.md)
 - [Realization of the boundary complex](boundary-space.md)
 - [The boundary complex of a simplicial polytope is a simplicial sphere](exists-simplicial-sphere-face-count-eq.md)

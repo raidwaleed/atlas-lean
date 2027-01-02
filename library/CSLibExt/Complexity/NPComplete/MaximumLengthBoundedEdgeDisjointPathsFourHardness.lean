@@ -19,8 +19,9 @@ public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedEdgeDisjointPat
 /-!
 # SAT reduces to MAXIMUM LENGTH-BOUNDED EDGE-DISJOINT PATHS with `K = 4`
 
-The reduction is derived here directly from arbitrary CNF formulas, without a bound on the
-number of occurrences of a variable. Every vertex other than `s` and `t` is
+The hardness is due to Bley and Neto (2010); the reduction here was built independently, directly
+from arbitrary CNF formulas, without a bound on the number of occurrences of a variable. Every
+vertex other than `s` and `t` is
 adjacent to at most one of them, and `J` is the number of neighbours of `s`, which equals the
 number of neighbours of `t`; so a family of `J` edge-disjoint paths of at most `4` edges uses
 every edge at `s` and at `t` once, and each path is `s, a, (m), c, t` with at most two edges

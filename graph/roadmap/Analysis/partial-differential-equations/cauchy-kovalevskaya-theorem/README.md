@@ -1,5 +1,8 @@
 # Cauchy–Kovalevskaya theorem
 
+Mathematics Subject Classification (MSC2020): 35A10.
+
+- [Majorant series and analytic solvability of noncharacteristic Cauchy problems: core results](majorant-series-and-analytic-core-results.md)
 - [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
 - [Scalar Cauchy data on a coordinate hyperplane](scalar-cauchy-data-on-a-coordinate-hyperplane.md)
 - [Transport from spatial infinity for a quadratic velocity field](initial-data-and-incoming-characteristics-from-infinity.md)

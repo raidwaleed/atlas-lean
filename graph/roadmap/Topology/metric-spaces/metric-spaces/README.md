@@ -12,5 +12,5 @@ If two points have distance $r>0$, the open balls of radius $r/3$ about them are
 
 ## In Mathlib
 
-- [A separating topology upgrades a pseudometric to a metric](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Basic.lean#L45 "MetricSpace.ofT0PseudoMetricSpace")
-- [Transporting the metric structure across a bijection](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/TransferInstance.lean#L33 "Equiv.metricSpace")
+- [A separating topology upgrades a pseudometric to a metric](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/Basic.lean#L48 "MetricSpace.ofT0PseudoMetricSpace")
+- [Transporting the metric structure across a bijection](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/TransferInstance.lean#L36 "Equiv.metricSpace")

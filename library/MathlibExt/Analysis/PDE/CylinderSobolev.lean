@@ -31,7 +31,8 @@ boundary conditions `∂ₙ f = 0` and `w · n = 0` on `∂U`.
   (`sobolevNorm`).
 * `‖f‖_{L^q(0,T;W^{k,p}(U))}` is the `L^q(0, T)` norm of `t ↦ ‖f t‖_{W^{k,p}(U)}`; membership also
   asks for almost everywhere strong measurability on the cylinder.
-* Integrals are Lebesgue integrals, `0` for an integrand that is not integrable.
+* Integrals of real-valued functions are Lebesgue integrals, `0` for an integrand that is not
+  integrable; the integral in `l2H1Norm` is the lower integral of a `[0, ∞]`-valued function.
 
 ## References
 
@@ -377,7 +378,8 @@ theorem memSobolevOn_zero_order {p : ℝ≥0∞} {U : Set (E n)} {f : E n → �
     MemSobolevOn 0 p U f := by
   refine ⟨hf, ?_⟩
   rw [sobolevNorm, multiIndices_zero, Finset.sum_singleton]
-  exact lt_of_le_of_lt (iInf₂_le f ⟨hf.aestronglyMeasurable, isWeakDerivOn_zero_self hloc⟩) hf
+  exact lt_of_le_of_lt (iInf₂_le f ⟨hf.aestronglyMeasurable, isWeakDerivOn_zero_self hloc⟩)
+    hf.eLpNorm_lt_top
 
 theorem l2H1Norm_zero (T : ℝ) (U : Set (E n)) : l2H1Norm T U (0 : ℝ → E n → ℝ) = 0 := by
   simp [l2H1Norm, weakDerivNorm_zero, ENNReal.zero_rpow_of_pos]
@@ -388,6 +390,7 @@ theorem memLqSobolev_top_const {k : ℕ} {p : ℝ≥0∞} {T : ℝ} {U : Set (E 
   · have h := hg.1.aestronglyMeasurable.comp_snd (μ := volume.restrict (Ioo 0 T))
     rw [Measure.prod_restrict] at h
     exact h
-  · exact memLp_top_const_eNorm (c := sobolevNorm k p U g) (by simpa using hg.2.ne)
+  · exact (memLp_top_const_eNorm (c := sobolevNorm k p U g)
+      (by simpa using hg.2.ne)).eLpNorm_lt_top
 
 end MathlibExt.Analysis.PDE.CylinderSobolev

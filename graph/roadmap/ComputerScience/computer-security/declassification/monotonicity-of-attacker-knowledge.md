@@ -1,6 +1,6 @@
 # Monotonicity of attacker knowledge
 
-**Proposition.** For a command $c$, a low projection $M^0_L$ and $\vec\ell_n = \ell_1, \dots, \ell_n \in L(c, M^0_L)$, writing $\vec\ell_i$ for the prefix of length $i$,
+**Proposition.** For a command $c$, a low projection $M^0_L$, and any trace $\vec\ell_n = \ell_1, \dots, \ell_n$ of low events (in particular $\vec\ell_n \in L(c, M^0_L)$ as in the source), writing $\vec\ell_i$ for the prefix of length $i$,
 
 $$k_\downarrow(c, M^0_L, \vec\ell_{i-1}) \supseteq k_\downarrow(c, M^0_L, \vec\ell_i) \qquad (1 \le i \le n),$$
 

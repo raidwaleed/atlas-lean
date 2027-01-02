@@ -155,121 +155,54 @@ private theorem choose_two_pow_half {t : ℕ} (ht : 1 ≤ t) :
   rw [← mul_pow_sub_one (Nat.ne_of_gt ht) (2 : ℕ)]
   exact Nat.choose_mul_right (by positivity)
 
-/-- Split a range sum at three distinct indices to compute it mod 4. -/
-private theorem sum_split_three {M s : ℕ} (g : ℕ → ℕ) (hs0 : 0 < s) (hsM : s < M)
-    (h0 : g 0 = 1) (hM : g M = 0) (hs : g s % 4 = 2)
-    (hrest : ∀ k ∈ (((Finset.range (M + 1)).erase 0).erase s).erase M, 4 ∣ g k) :
-    (∑ k ∈ Finset.range (M + 1), g k) % 4 = 3 := by
-  have h0mem : 0 ∈ Finset.range (M + 1) := Finset.mem_range.mpr (by omega)
-  have peel0 := Finset.add_sum_erase (Finset.range (M + 1)) g h0mem
-  have hsmem : s ∈ (Finset.range (M + 1)).erase 0 :=
-    Finset.mem_erase.mpr ⟨by omega, Finset.mem_range.mpr (by omega)⟩
-  have peel1 := Finset.add_sum_erase ((Finset.range (M + 1)).erase 0) g hsmem
-  have hMmem : M ∈ (((Finset.range (M + 1)).erase 0).erase s) :=
-    Finset.mem_erase.mpr
-      ⟨by omega, Finset.mem_erase.mpr ⟨by omega, Finset.mem_range.mpr (by omega)⟩⟩
-  have peel2 := Finset.add_sum_erase (((Finset.range (M + 1)).erase 0).erase s) g hMmem
-  have h4rest : 4 ∣ ∑ k ∈ (((Finset.range (M + 1)).erase 0).erase s).erase M, g k :=
-    Finset.dvd_sum hrest
-  have hS : ∑ k ∈ Finset.range (M + 1), g k
-      = g 0 + (g s + (g M + ∑ k ∈ (((Finset.range (M + 1)).erase 0).erase s).erase M, g k)) := by
-    rw [← peel0, ← peel1, ← peel2]
-  rw [hS, h0, hM]
-  have hS3 : (∑ k ∈ (((Finset.range (M + 1)).erase 0).erase s).erase M, g k) % 4 = 0 := by
-    rcases h4rest with ⟨q, hq⟩
-    omega
-  omega
-
 /-- For `t ≥ 1`, `C(2^(t+1)-1, 2^t) ≡ 3 mod 4`. -/
 private theorem mod_four_choose_two_pow {t : ℕ} (ht : 1 ≤ t) :
     ((2 ^ (t + 1) - 1).choose (2 ^ t)) % 4 = 3 := by
-  have hM2 : (2:ℕ) ^ t = 2 * 2 ^ (t - 1) := by
-    have h := pow_succ' (2:ℕ) (t - 1)
-    rw [Nat.sub_add_cancel ht] at h
-    exact h
-  have hMge : 2 ≤ (2:ℕ) ^ t := by
-    have h1 : 0 < (2:ℕ) ^ (t - 1) := by positivity
-    omega
-  have hs0 : 0 < (2:ℕ) ^ (t - 1) := by positivity
-  have hsM : (2:ℕ) ^ (t - 1) < 2 ^ t := by omega
-  have hMs : 2 ^ t - 2 ^ (t - 1) = 2 ^ (t - 1) := by omega
+  have hM2 := mul_pow_sub_one (Nat.ne_of_gt ht) (2 : ℕ)
+  have hs0 : 0 < (2 : ℕ) ^ (t - 1) := by positivity
+  have hsM : (2 : ℕ) ^ (t - 1) < 2 ^ t := by omega
   have hV : 2 ^ (t + 1) - 1 = (2 ^ t - 1) + 2 ^ t := by
-    have hpow : 2 ^ (t + 1) = 2 * 2 ^ t := pow_succ' 2 t
+    rw [pow_succ']
     omega
   rw [hV, Nat.add_choose_eq, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-  dsimp only
-  rw [Nat.succ_eq_add_one]
-  have h0 : (fun k => (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)) 0 = 1 := by
-    change (2 ^ t - 1).choose 0 * (2 ^ t).choose (2 ^ t - 0) = 1
-    rw [Nat.choose_zero_right, Nat.sub_zero, Nat.choose_self, mul_one]
-  have hM : (fun k => (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)) (2 ^ t) = 0 := by
-    change (2 ^ t - 1).choose (2 ^ t) * (2 ^ t).choose (2 ^ t - 2 ^ t) = 0
-    have hlt : 2 ^ t - 1 < 2 ^ t := by omega
-    rw [Nat.choose_eq_zero_of_lt hlt, zero_mul]
-  have hs : (fun k => (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)) (2 ^ (t - 1)) % 4 = 2 := by
-    change ((2 ^ t - 1).choose (2 ^ (t - 1)) * (2 ^ t).choose (2 ^ t - 2 ^ (t - 1))) % 4 = 2
-    rw [hMs, choose_two_pow_half ht]
-    have hE1 : Odd ((2 ^ t - 1).choose (2 ^ (t - 1))) :=
-      odd_choose_two_pow_sub_one t _ hsM
-    have hO' : Odd ((2 ^ t - 1).choose (2 ^ (t - 1) - 1)) :=
-      odd_choose_two_pow_sub_one t _ (by omega)
-    have hPodd : Odd ((2 ^ t - 1).choose (2 ^ (t - 1)) * (2 ^ t - 1).choose (2 ^ (t - 1) - 1)) :=
-      hE1.mul hO'
-    have heq : (2 ^ t - 1).choose (2 ^ (t - 1)) * (2 * ((2 ^ t - 1).choose (2 ^ (t - 1) - 1)))
-        = 2 * ((2 ^ t - 1).choose (2 ^ (t - 1)) * (2 ^ t - 1).choose (2 ^ (t - 1) - 1)) := by
-      ring
-    rw [heq]
-    rcases hPodd with ⟨r, hr⟩
+  let g (k : ℕ) := (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)
+  change (∑ k ∈ Finset.range (2 ^ t + 1), g k) % 4 = 3
+  have htop : g (2 ^ t) = 0 := by
+    dsimp only [g]
+    rw [Nat.choose_eq_zero_of_lt (show 2 ^ t - 1 < 2 ^ t by omega), zero_mul]
+  have h0 : g 0 = 1 := by simp [g]
+  have hs : g (2 ^ (t - 1)) % 4 = 2 := by
+    dsimp only [g]
+    rw [show 2 ^ t - 2 ^ (t - 1) = 2 ^ (t - 1) by omega, choose_two_pow_half ht, mul_left_comm]
+    obtain ⟨r, hr⟩ := (odd_choose_two_pow_sub_one t _ hsM).mul
+      (odd_choose_two_pow_sub_one t (2 ^ (t - 1) - 1) (by omega))
     rw [hr]
     omega
-  have hrest : ∀ k ∈ (((Finset.range (2 ^ t + 1)).erase 0).erase (2 ^ (t - 1))).erase (2 ^ t),
-      4 ∣ (fun k => (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)) k := by
+  -- Only zero and the midpoint contribute modulo four below the top endpoint.
+  have hsub : ({0, 2 ^ (t - 1)} : Finset ℕ) ⊆ Finset.range (2 ^ t) := by
+    simp only [Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_range]
+    exact ⟨hs0.trans hsM, hsM⟩
+  have hrest : 4 ∣ ∑ k ∈ Finset.range (2 ^ t) \ {0, 2 ^ (t - 1)}, g k := by
+    apply Finset.dvd_sum
     intro k hk
-    simp only [Finset.mem_erase, Finset.mem_range] at hk
-    rcases hk with ⟨hkM', hks, hk0', hklt⟩
-    have hj0 : 0 < 2 ^ t - k := by omega
-    have hjM : 2 ^ t - k < 2 ^ t := by omega
-    have hjne : 2 ^ t - k ≠ 2 ^ (t - 1) := by
-      intro hcon
-      have hk_eq : k = 2 ^ (t - 1) := by omega
-      exact hks hk_eq
-    have h4 : 4 ∣ (2 ^ t).choose (2 ^ t - k) := four_dvd_choose_two_pow ht hj0 hjM hjne
-    change 4 ∣ (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)
-    exact dvd_mul_of_dvd_right h4 _
-  have hfin := sum_split_three
-    (fun k => (2 ^ t - 1).choose k * (2 ^ t).choose (2 ^ t - k)) hs0 hsM h0 hM hs hrest
-  exact hfin
+    simp only [Finset.mem_sdiff, Finset.mem_range, Finset.mem_insert, Finset.mem_singleton] at hk
+    apply dvd_mul_of_dvd_right
+    apply four_dvd_choose_two_pow ht <;> omega
+  rw [Finset.sum_range_succ_comm, htop, zero_add, ← Finset.sum_sdiff hsub,
+    Finset.sum_pair hs0.ne, h0]
+  omega
 
 /-- For `n ≥ 1`, the Bala sum is `C₀ + C₁·(-2) + R` with `4 ∣ R`. -/
 private theorem bala_sum_split {n : ℕ} (hn : 1 ≤ n) :
     ∃ R : ℤ, (∑ k ∈ Finset.range (n + 1), ((2*n+1).choose (n+k+1) : ℤ)*(-2)^k)
       = ((2*n+1).choose (n+1) : ℤ) + ((2*n+1).choose (n+2) : ℤ)*(-2) + R
       ∧ (4:ℤ) ∣ R := by
-  have h0mem : 0 ∈ Finset.range (n + 1) := Finset.mem_range.mpr (by omega)
-  have h1mem : 1 ∈ (Finset.range (n + 1)).erase 0 :=
-    Finset.mem_erase.mpr ⟨one_ne_zero, Finset.mem_range.mpr (by omega)⟩
-  have peel0 := Finset.add_sum_erase (Finset.range (n + 1))
-    (fun k => ((2*n+1).choose (n+k+1) : ℤ)*(-2)^k) h0mem
-  have peel1 := Finset.add_sum_erase ((Finset.range (n + 1)).erase 0)
-    (fun k => ((2*n+1).choose (n+k+1) : ℤ)*(-2)^k) h1mem
-  refine ⟨∑ k ∈ ((Finset.range (n + 1)).erase 0).erase 1,
-    ((2*n+1).choose (n+k+1) : ℤ)*(-2)^k, ?_, ?_⟩
-  · rw [← peel0, ← peel1]
-    have h01 : n + 0 + 1 = n + 1 := by omega
-    have h11 : n + 1 + 1 = n + 2 := by omega
-    rw [h01, h11, pow_zero, pow_one, mul_one]
-    ring
-  · apply Finset.dvd_sum
-    intro k hk
-    simp only [Finset.mem_erase, Finset.mem_range] at hk
-    rcases hk with ⟨hk1, hk0, hklt⟩
-    have hk2 : 2 ≤ k := by omega
-    have hpow : (-2:ℤ)^k = 4 * (-2)^(k-2) := by
-      have hke : k = 2 + (k-2) := by omega
-      rw [hke, pow_add]
-      norm_num
-    rw [hpow]
-    exact dvd_mul_of_dvd_right (dvd_mul_right 4 _) _
+  have hrange : Finset.range (n + 1) = Finset.range (2 + (n - 1)) :=
+    congrArg Finset.range (by omega)
+  rw [hrange, Finset.sum_range_add, show Finset.range 2 = {0, 1} by decide,
+    Finset.sum_pair zero_ne_one, pow_zero, mul_one, pow_one]
+  refine ⟨_, rfl, Finset.dvd_sum fun k _ => dvd_mul_of_dvd_right ?_ _⟩
+  exact pow_dvd_pow (-2 : ℤ) (Nat.le_add_right 2 k)
 
 /-- The Bala binomial sum identity `(n+2)·C₁ = n·C₀`. -/
 private theorem bala_choose_identity (n : ℕ) :

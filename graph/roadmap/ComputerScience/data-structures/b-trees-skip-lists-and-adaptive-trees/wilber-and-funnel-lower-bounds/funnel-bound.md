@@ -1,11 +1,26 @@
 # Wilber's funnel bound
 
-For an access sequence $X = (x_1, \dots, x_m)$ and a time $t$, the *funnel* of $x_t$ is the set of keys $a \ne x_t$ that were accessed before time $t$ and such that, with $\tau_a < t$ the last access time of $a$ before $t$, no key in the closed key interval between $a$ and $x_t$ other than $a$ is accessed at a time in $(\tau_a, t)$; equivalently, the points $(a, \tau_a)$ for which the closed rectangle spanned by $(a, \tau_a)$ and $(x_t, t)$ contains no other point of $P(X)$. Order the funnel by $\tau_a$ and let $\kappa_t(X)$ be the number of alternations between funnel keys smaller than $x_t$ and funnel keys larger than $x_t$ in this order. The *funnel bound* is $\mathrm{W2}(X) = \sum_{t=1}^m \kappa_t(X)$. Variants in the literature (counting blocks of consecutive funnel keys on one side instead of alternations, for instance) differ by at most an additive $O(m)$.
+Let $n,m$ be natural numbers and $X=(x_t)_{0\le t < m}$ a sequence of keys from $\{i\in\mathbb{N}:i < n\}$, with repetitions allowed. The *funnel bound* counts changes of side in the following lists, one for each access.
 
-## Depends on
+At time $0\le t < m$, consider each key $a\ne x_t$ that occurs before $t$. Let $s$ be the last time before $t$ with $x_s=a$. Keep $a$ in the *funnel* exactly when there is no index $j$ with $s < j < t$ satisfying
 
-- [The binary search tree access model](../dynamic-optimality/the-binary-search-tree-access-model.md)
-- [Point set of an access sequence and touched set of a BST execution](../geometric-view-of-bst-access/access-point-set.md)
+$$
+\min(a,x_t)\le x_j\le\max(a,x_t).
+$$
+
+Order the retained keys by increasing $s$. Label each key left if it is smaller than $x_t$ and right if it is larger. Let $\kappa_t(X)$ count adjacent pairs of different labels, with count zero for an empty list or a singleton. The funnel bound is the natural number
+
+$$
+\mathrm{W2}(X)=\sum_{0\le t < m}\kappa_t(X).
+$$
+
+In particular, the empty sequence has sum zero; it is the only sequence when $n=0$.
+
+## Remarks
+
+The [comparison with block counts](funnel-block-count-comparison.md) and the geometric description below are not part of the definition.
+
+The geometric description of a funnel is separate from this comparison. Fix an access at time $t$ and a key $a\ne x_t$ accessed earlier, and let $s$ be the last time before $t$ when $a$ was accessed. The key $a$ belongs to the funnel at $t$ exactly when the closed rectangle whose opposite corners are the points corresponding to the accesses at $s$ and $t$ contains no other point of the [access point set](../geometric-view-of-bst-access/access-point-set.md).
 
 ## Sources
 

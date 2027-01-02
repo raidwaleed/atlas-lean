@@ -18,7 +18,7 @@ If $\mu=0$ both sides vanish.
 
 ## Depends on
 
-- [Stieltjes inversion formula](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md), for the transform of a finite positive measure.
+- [Stieltjes inversion on an open interval](../../../Probability/high-dimensional-probability/random-matrices/stieltjes-inversion/stieltjes-inversion-ioo.md), for the transform of a finite positive measure.
 - [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 
 ## Proof depends on

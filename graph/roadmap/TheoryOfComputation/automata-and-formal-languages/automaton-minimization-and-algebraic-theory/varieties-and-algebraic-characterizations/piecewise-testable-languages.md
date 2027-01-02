@@ -6,4 +6,4 @@ These are the languages of level $1$ of the Straubing–Thérien hierarchy; all 
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: Section 2.5 (the definition of subwords), the introduction (piecewise testable languages) and Section 8.1 (the languages of level 1).
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 2.5 (the definition of subwords), the introduction (piecewise testable languages) and Section 8.1 (the languages of level 1).

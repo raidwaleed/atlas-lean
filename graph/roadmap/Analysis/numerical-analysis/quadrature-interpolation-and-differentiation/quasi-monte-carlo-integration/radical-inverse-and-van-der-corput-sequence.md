@@ -3,14 +3,16 @@
 Let $b\ge2$ be an integer. Write an integer $i\ge0$ in base $b$ as $i=\sum_{k\ge0}d_k(i)b^k$, with digits $d_k(i)\in\{0,\ldots,b-1\}$ of which finitely many are nonzero. The *radical inverse* of $i$ in base $b$ is
 
 $$
-\phi_b(i)=\sum_{k\ge0}d_k(i)b^{-k-1}\in[0,1),
+\phi_b(i)=\sum_{k\ge0}d_k(i)b^{-k-1},
 $$
 
-the number obtained by reflecting the digits of $i$ about the radix point. The *van der Corput sequence* in base $b$ is $\phi_b(0),\phi_b(1),\phi_b(2),\ldots$; with indices that start at one, its $i$th term is $\phi_b(i-1)$.
+the number obtained by reflecting the digits of $i$ about the radix point. The *van der Corput sequence* in base $b$ is $\phi_b(0),\phi_b(1),\phi_b(2),\ldots$.
 
-## Depends on
+## Remarks
 
-None.
+If $i$ has $m$ digits, then $0\le\phi_b(i)\le1-b^{-m}<1$, by summing the bounds for the digits. This is not part of the formal statement.
+
+With indices that start at one, the $i$th term of the van der Corput sequence is $\phi_b(i-1)$. This is not part of the formal statement.
 
 ## Sources
 

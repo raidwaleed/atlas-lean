@@ -12,4 +12,4 @@ These two preservation tests address different steps: passing to cycles and quot
 
 ## In Mathlib
 
-- [Relate preservation of homology to exactness and preservation of finite limits and colimits for additive functors between abelian categories (`CategoryTheory.Functor.exact_tfae`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/ExactFunctor.lean#L215 "CategoryTheory.Functor.exact_tfae")
+- [Relate preservation of homology to exactness and preservation of finite limits and colimits for additive functors between abelian categories (`CategoryTheory.Functor.exact_tfae`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/ExactFunctor.lean#L221 "CategoryTheory.Functor.exact_tfae")

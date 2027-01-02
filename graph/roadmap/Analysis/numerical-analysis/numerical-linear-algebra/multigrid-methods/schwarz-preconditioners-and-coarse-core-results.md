@@ -7,7 +7,8 @@ Mathematics Subject Classification (MSC2020): 65N55.
 ## Depends on
 
 - [Two-grid iteration](two-grid-iteration.md)
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](preconditioning-and-v-cycle-contraction/hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's smoothing property](preconditioning-and-v-cycle-contraction/hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's approximation property](preconditioning-and-v-cycle-contraction/hackbusch-approximation-property.md)
 
 ## Proof depends on
 
@@ -22,7 +23,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Bramble–Pasciak–Xu multilevel preconditioner and its uniform condition number
 4. Two-level overlapping Schwarz preconditioner and its dependence on the overlap
 5. Steklov–Poincaré interface operator and its spectral equivalence
-6. Balancing domain decomposition and its logarithmic condition number bound
+6. Balancing domain decomposition and its condition number bound $C(1+\log(H/h))^2$ for scalar elliptic problems
 7. Mortar coupling of non-matching grids and its error
 8. Local Fourier analysis of smoothing and of the two-grid operator
 

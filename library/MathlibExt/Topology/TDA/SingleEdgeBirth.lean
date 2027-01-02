@@ -123,18 +123,12 @@ private lemma ker_rank {V : Type*} [AddCommGroup V] [Module ℚ V]
     (f : V →ₗ[ℚ] ℚ) : Module.finrank ℚ (V ⧸ f.ker) ≤ 1 ∧
       (Module.finrank ℚ (V ⧸ f.ker) = 1 ↔ ∃ z, f z ≠ 0) := by
   rw [f.quotKerEquivRange.finrank_eq]
-  have hl := f.range.finrank_le
-  rw [Module.finrank_self] at hl
-  refine ⟨hl, ?_, ?_⟩
-  · intro ht
-    by_contra! h
-    have eqz : f = 0 := LinearMap.ext h
-    rw [eqz, LinearMap.range_zero, finrank_bot] at ht
-    omega
-  · rintro ⟨z, hz⟩
-    have hne : f ≠ 0 := fun h ↦ hz (DFunLike.congr_fun h z)
-    have hr := LinearMap.range_eq_top.mpr (LinearMap.surjective hne)
-    rw [hr, finrank_top, Module.finrank_self]
+  have hl : Module.finrank ℚ f.range ≤ 1 := by simpa using f.range.finrank_le
+  have h0 : Module.finrank ℚ f.range = 0 ↔ ∀ z, f z = 0 := by
+    rw [Submodule.finrank_eq_zero, LinearMap.range_eq_bot, LinearMap.ext_iff]
+    rfl
+  rw [← not_forall, ← h0]
+  omega
 
 /-- **An edge gives one birth exactly when a cycle uses it and no triangle contains it.**
 Let $J$ be a finite simplicial complex with natural-number vertex labels. Designate a family
@@ -174,16 +168,6 @@ private lemma mem_pair {n : ℕ} (G : SimpleGraph (Fin n)) {a b : Fin n} (hab : 
   rw [mem_flagFaces_map_val_iff, Finset.coe_insert, Finset.coe_singleton, SimpleGraph.isClique_pair]
   simp [hab]
 
-private lemma edge_vertices {n : ℕ} {G : SimpleGraph (Fin n)} (e : Edge (flagFaces G)) :
-    ∃ i j : Fin n, i < j ∧ e.val = ({i, j} : Finset (Fin n)).map Fin.valEmbedding := by
-  obtain ⟨hm, hc⟩ := Finset.mem_filter.mp e.2
-  obtain ⟨s, _, hs⟩ := Finset.mem_image.mp hm
-  rw [← hs, Finset.card_map] at hc
-  obtain ⟨i, j, hij, rfl⟩ := Finset.card_eq_two.mp hc
-  rcases hij.lt_or_gt with h | h
-  · exact ⟨i, j, h, hs.symm⟩
-  · exact ⟨j, i, h, by rw [Finset.pair_comm]; exact hs.symm⟩
-
 variable {X : Type*} [MetricSpace X] {n : ℕ} (p : Fin n ↪ X)
 
 /-- **A Rips edge that completes a triangle contributes no birth in first homology.**
@@ -217,7 +201,7 @@ public theorem oneBirthMultiplicity_rips_single_distance
     intro d
     constructor
     · intro h
-      obtain ⟨i, j, hij, hpair⟩ := edge_vertices d
+      obtain ⟨i, j, hij, hpair⟩ := exists_lt_of_flagEdge d
       have hH := (Finset.mem_filter.mp d.2).1
       rw [hpair, mem_pair H hij.ne] at hH
       rw [hpair, mem_pair G hij.ne] at h

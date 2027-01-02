@@ -31,9 +31,9 @@ namespace MathlibExt.GroupTheory.BraidGroup
 /-- An even involution moves a number of points divisible by four. This is a corollary of
 `Equiv.Perm.sign_of_pow_two_eq_one`. -/
 theorem four_dvd_support {Ω : Type*} [Fintype Ω] [DecidableEq Ω] {σ : Equiv.Perm Ω}
-    (h2 : σ * σ = 1) (hs : Equiv.Perm.sign σ = 1) : 4 ∣ σ.support.card := by
+    (h2 : σ * σ = 1) (hs : Equiv.Perm.sign σ = 1) : 4 ∣ σ.supportFinset.card := by
   have h1 : σ ^ 2 = 1 := by rw [pow_two]; exact h2
-  obtain ⟨c, hc⟩ := Equiv.Perm.two_dvd_card_support h1
+  obtain ⟨c, hc⟩ := Equiv.Perm.two_dvd_card_supportFinset h1
   have h3 := Equiv.Perm.sign_of_pow_two_eq_one h1
   rw [hs, σ.card_fixedPoints, Nat.sub_sub_self σ.sum_cycleType_le, σ.sum_cycleType, hc,
     Nat.mul_div_cancel_left _ two_pos] at h3
@@ -197,21 +197,21 @@ theorem fixed_four {Ω : Type} [Finite Ω] {h : Br 4 → Equiv.Perm Ω} (hh : GH
   set b := s 3 1 * a * (s 3 1)⁻¹ with hb
   -- its unique fixed point
   have h4 := four_dvd_support hX2 hXs
-  have h5 : (k a).support.card ≠ 0 := fun h0 => hX1 (by
-    rw [Finset.card_eq_zero] at h0; exact Equiv.Perm.support_eq_empty_iff.1 h0)
-  have h6 : (k a).support.card ≤ 5 := by
+  have h5 : (k a).supportFinset.card ≠ 0 := fun h0 => hX1 (by
+    rw [Finset.card_eq_zero] at h0; exact Equiv.Perm.supportFinset_eq_empty_iff.1 h0)
+  have h6 : (k a).supportFinset.card ≤ 5 := by
     rw [← hcard, Nat.card_eq_fintype_card]; exact Finset.card_le_univ _
-  have h7 : ((k a).support)ᶜ.card = 1 := by
+  have h7 : ((k a).supportFinset)ᶜ.card = 1 := by
     rw [Finset.card_compl, ← Nat.card_eq_fintype_card, hcard]; omega
   obtain ⟨p, hp⟩ := Finset.card_eq_one.1 h7
   have huniq : ∀ q, k a q = q → q = p := fun q hq => by
-    have : q ∈ ((k a).support)ᶜ := by
-      rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]; exact hq
+    have : q ∈ ((k a).supportFinset)ᶜ := by
+      rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]; exact hq
     rw [hp] at this
     exact Finset.mem_singleton.1 this
   have hpfix : k a p = p := by
-    have : p ∈ ((k a).support)ᶜ := by rw [hp]; exact Finset.mem_singleton_self p
-    rwa [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at this
+    have : p ∈ ((k a).supportFinset)ᶜ := by rw [hp]; exact Finset.mem_singleton_self p
+    rwa [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at this
   -- the other involutions also fix it
   have hab : k a * k b = k b * k a := by
     rw [← hk.mul ga gb, ← hk.mul gb ga]

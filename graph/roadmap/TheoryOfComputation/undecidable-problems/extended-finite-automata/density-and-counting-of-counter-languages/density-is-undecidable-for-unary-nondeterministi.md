@@ -24,7 +24,7 @@ nondeterminism is used here.
 
 ## Proof depends on
 
-- [Density is undecidable for deterministic two-pushdown automata with one reversal each](density-is-undecidable-for-deterministic-two-pus.md)
+- [Emptiness is undecidable for real-time deterministic two-pushdown automata with one reversal each](emptiness-of-real-time-two-pushdown-automata.md)
 - [Empty-input halting in the recurrent network reductions](../../../../ComputerScience/machine-learning/transformers-and-language-models/recurrent-language-models/empty-input-halting-in-rnn-reductions.md)
 
 ## Sources

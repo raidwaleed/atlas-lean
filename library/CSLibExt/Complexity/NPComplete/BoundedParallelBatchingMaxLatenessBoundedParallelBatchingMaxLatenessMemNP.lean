@@ -11,15 +11,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLatenessDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.Karp.PartitionMembership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Fintype.EquivFin
 
 /-!
@@ -35,57 +29,46 @@ namespace MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLatenes
 
 open BoundedParallelBatchingReleaseCompletion
   (BoundedParallelBatchingReleaseCompletionInstance numJobs proc batchLength completion)
-open BitstringEncoding ComplexityTheory Computability
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 section Helpers
 
 private abbrev Inst := BoundedParallelBatchingReleaseCompletionInstance
 private abbrev Row := ℕ × ℕ × ℕ
-private abbrev Bits := List Bool
-
-private def Has (rs : List Row) (j : ℕ) := ∃ a ∈ rs, a.1 = j
 
 private def Compatible (a b : Row) (p d k : ℕ) : Prop :=
   (a.2.1 < b.2.1 → a.2.1 + p ≤ b.2.1) ∧
   (a.2.1 = b.2.1 → a.2.1 + p ≤ d + k ∧ (a.2.2 = b.2.2 → a.1 = b.1))
 
 private def Valid (i : Inst) (rs : List Row) : Prop :=
-  0 < i.1 ∧ i.1 < numJobs i ∧ Has rs 0 ∧
-  ∀ a ∈ rs, ∃ ha : a.1 < numJobs i,
-    0 < proc i ⟨a.1, ha⟩ ∧ a.2.2 < i.1 ∧
-    (a.1 + 1 < numJobs i → Has rs (a.1 + 1)) ∧
-    ∀ b ∈ rs, ∃ hb : b.1 < numJobs i,
-      Compatible a b (proc i ⟨a.1, ha⟩) (dueDate i ⟨b.1, hb⟩) i.2.2
+  WellFormed i ∧ (∀ j ∈ List.range (numJobs i), ∃ a ∈ rs, a.1 = j) ∧
+  ∀ a ∈ rs, a.1 < numJobs i ∧ a.2.2 < i.1 ∧ ∀ b ∈ rs,
+    Compatible a b (i.2.1.getD a.1 (0, 0)).1 (i.2.1.getD b.1 (0, 0)).2 i.2.2
+
+private instance instDecidableValid (i : Inst) (rs : List Row) : Decidable (Valid i rs) := by
+  unfold Valid WellFormed Compatible
+  infer_instance
+
+attribute [local fun_prop] PolyRaw.le
+
+private theorem polyValid : PolyRaw (fun z : Inst × List Row => decide (Valid z.1 z.2)) := by
+  simp only [Valid, WellFormed, numJobs, Compatible, List.decide_forall_mem,
+    List.decide_exists_mem, Bool.decide_and, decide_implies, dite_eq_ite]
+  fun_prop
 
 private theorem sound {i : Inst} {rs : List Row} (h : Valid i rs) :
     WellFormed i ∧ BoundedParallelBatchingMaxLatenessFeasible i := by
-  obtain ⟨hp, hn, hz, hr⟩ := h
-  have cover (j : ℕ) (hj : j < numJobs i) : Has rs j := by
-    induction j with
-    | zero => exact hz
-    | succ j ih =>
-      obtain ⟨a, ha, rfl⟩ := ih (by omega)
-      exact (hr a ha).choose_spec.2.2.1 hj
-  choose r mem idx using fun j : Fin (numJobs i) => cover j.val j.isLt
-  have pos (j : Fin (numJobs i)) : 0 < proc i j := by
-    obtain ⟨hj, hpos, -⟩ := hr _ (mem j)
-    rwa [show (⟨(r j).1, hj⟩ : Fin (numJobs i)) = j from Fin.ext (idx j)] at hpos
+  obtain ⟨hw, cover, hr⟩ := h
+  choose r mem idx using fun j : Fin (numJobs i) => cover j (List.mem_range.mpr j.isLt)
   have pair (j l : Fin (numJobs i)) :
       Compatible (r j) (r l) (proc i j) (dueDate i l) i.2.2 := by
-    obtain ⟨hj, -, -, -, ht⟩ := hr _ (mem j)
-    obtain ⟨hl, hc⟩ := ht _ (mem l)
-    rwa [show (⟨(r j).1, hj⟩ : Fin (numJobs i)) = j from Fin.ext (idx j),
-      show (⟨(r l).1, hl⟩ : Fin (numJobs i)) = l from Fin.ext (idx l)] at hc
+    have hc := (hr _ (mem j)).2.2 _ (mem l)
+    rw [idx j, idx l, List.getD_eq_getElem _ _ j.isLt, List.getD_eq_getElem _ _ l.isLt] at hc
+    exact hc
   let B := fun j => (r j).2.1
-  refine ⟨⟨hp, hn, ?_⟩, B, id, ?_, ?_, ?_⟩
-  · intro job hj
-    obtain ⟨j, rfl⟩ := List.mem_iff_get.mp hj
-    exact pos j
+  refine ⟨hw, B, id, ?_, ?_, ?_⟩
   · intro j l hjl
     change B j + batchLength (proc i) B (B j) ≤ B l
     obtain ⟨u, hu, heq⟩ := Finset.exists_mem_eq_sup
@@ -97,7 +80,7 @@ private theorem sound {i : Inst} {rs : List Row} (h : Valid i rs) :
     exact (pair u l).1 (he.trans_lt hjl)
   · intro k
     let s := Finset.univ.filter fun j => B j = k
-    let slot : s → Fin i.1 := fun j => ⟨(r j).2.2, (hr _ (mem j)).choose_spec.2.1⟩
+    let slot : s → Fin i.1 := fun j => ⟨(r j).2.2, (hr _ (mem j)).2.1⟩
     have inj : Function.Injective slot := by
       intro j l he
       have eq := ((Finset.mem_filter.mp j.property).2).trans
@@ -115,257 +98,10 @@ private theorem sound {i : Inst} {rs : List Row} (h : Valid i rs) :
     rw [heq, ← he]
     exact ((pair u j).2 he).1
 
-private def plus (a b : Bits) : Bits := encodeNat (decodeNat a + decodeNat b)
-
-private theorem polyPlus {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => plus (a s) (b s) := by
-  have h := (polyPack ha (hb.comp polyDelimit)).comp
-    (Partition.MembershipMachine.isPolyTime_reduceToSubsetSum.comp polyFirstFrame)
-  convert h using 1
-  funext s
-  have hd : bitDecode (α := List ℕ) (delimit (a s) ++ delimit (b s)) =
-      some [decodeNat (a s), decodeNat (b s)] := by
-    simpa using (show bitDecode (α := List ℕ) ([a s, b s].map delimit).flatten =
-      some [decodeNat (a s), decodeNat (b s)] by
-        rw [decode_list_nat, undelimitBlocks_flatten_delimit]
-        rfl)
-  simp [Function.comp_def, Partition.reduceToSubsetSum, hd, Cslib.Complexity.Karp.encodeSS, plus]
-
-private def occurs (j w : Bits) : Bool :=
-  anyF (fun n a => decide (decodeNat (firstFrame a) = decodeNat n)) j w
-
-private def jobs (x : Bits) := firstFrame (afterFrame x)
-private def bound (x : Bits) := afterFrame (afterFrame x)
-private def start (a : Bits) := firstFrame (afterFrame a)
-private def slot (a : Bits) := afterFrame (afterFrame a)
-private def job (x a : Bits) := frameAt (firstFrame a) (jobs x)
-
--- The context holds the instance and the first row.
-private def pairRaw (c b : Bits) : Bool :=
-  let x := firstFrame c
-  let a := afterFrame c
-  let e := plus (start a) (firstFrame (job x a))
-  let d := plus (afterFrame (job x b)) (bound x)
-  frameLt (firstFrame b) (jobs x) &&
-    ((!decide (decodeNat (start a) < decodeNat (start b)) ||
-      !decide (decodeNat (start b) < decodeNat e)) &&
-    (!decide (decodeNat (start a) = decodeNat (start b)) ||
-      (!decide (decodeNat d < decodeNat e) &&
-        (!decide (decodeNat (slot a) = decodeNat (slot b)) ||
-          decide (decodeNat (firstFrame a) = decodeNat (firstFrame b))))))
-
-private def rowRaw (c a : Bits) : Bool :=
-  let x := firstFrame c
-  let w := afterFrame c
-  let next := plus (firstFrame a) (encodeNat 1)
-  frameLt (firstFrame a) (jobs x) &&
-    (!((firstFrame (job x a)).isEmpty) &&
-    (decide (decodeNat (slot a) < decodeNat (firstFrame x)) &&
-    ((!frameLt next (jobs x) || occurs next w) &&
-      allF pairRaw (delimit x ++ a) w)))
-
-private def verify (q : Bits × Bits) : Bool :=
-  let x := q.1
-  let w := q.2
-  ((bitDecode (α := Inst) x).isSome && (bitDecode (α := List Row) w).isSome) &&
-    (!(firstFrame x).isEmpty && (frameLt (firstFrame x) (jobs x) &&
-      (occurs (encodeNat 0) w && allF rowRaw (delimit x ++ w) w)))
-
-private theorem polyOccurs {j w : Bits → Bits} (hj : IsPolyTime j) (hw : IsPolyTime w) :
-    IsPolyTime fun s => occurs (j s) (w s) :=
-  polyAnyF (P := fun n a => decide (decodeNat (firstFrame a) = decodeNat n))
-    (polyNatEq (polyAfterFrame.comp polyFirstFrame) polyFirstFrame) hj hw
-
-private theorem polyJob {x a : Bits → Bits} (hx : IsPolyTime x) (ha : IsPolyTime a) :
-    IsPolyTime fun s => job (x s) (a s) :=
-  polyFrameAt (ha.comp polyFirstFrame) ((hx.comp polyAfterFrame).comp polyFirstFrame)
-
-private theorem polyPairRaw :
-    IsPolyTime fun s => pairRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have x := f.comp f
-  have a := f.comp g
-  have sa := (a.comp g).comp f
-  have sb := (g.comp g).comp f
-  have e := polyPlus sa ((polyJob x a).comp f)
-  have d := polyPlus ((polyJob x g).comp g) ((x.comp g).comp g)
-  exact combine Bool.and (polyFrameLt (g.comp f) ((x.comp g).comp f))
-    (combine Bool.and
-      (combine Bool.or (polyNotB (polyNatLt sa sb)) (polyNotB (polyNatLt sb e)))
-      (combine Bool.or (polyNotB (polyNatEq sa sb))
-        (combine Bool.and (polyNotB (polyNatLt d e))
-          (combine Bool.or (polyNotB (polyNatEq ((a.comp g).comp g) ((g.comp g).comp g)))
-            (polyNatEq (a.comp f) (g.comp f))))))
-
-private theorem polyRowRaw :
-    IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have x := f.comp f
-  have w := f.comp g
-  have js := (x.comp g).comp f
-  have next := polyPlus (g.comp f) (polyConst (encodeNat 1))
-  exact combine Bool.and (polyFrameLt (g.comp f) js)
-    (combine Bool.and (polyNotB (((polyJob x g).comp f).comp polyIsEmpty))
-      (combine Bool.and (polyNatLt ((g.comp g).comp g) (x.comp f))
-        (combine Bool.and (combine Bool.or (polyNotB (polyFrameLt next js)) (polyOccurs next w))
-          (polyAllF polyPairRaw (polyPack x g) w))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have w := polyAfterFrame.comp hu
-  have n := polyDecodable_nat
-  have hi : PolyDecodable Inst :=
-    polyDecodable_prod n (polyDecodable_prod (polyDecodable_list (polyDecodable_prod n n)) n)
-  have hr : PolyDecodable (List Row) :=
-    polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n n))
-  have b := x.comp polyFirstFrame
-  have h := combine Bool.and (combine Bool.and (hi _ x) (hr _ w))
-    (combine Bool.and (polyNotB (b.comp polyIsEmpty))
-      (combine Bool.and (polyFrameLt b ((x.comp polyAfterFrame).comp polyFirstFrame))
-        (combine Bool.and (polyOccurs (polyConst (encodeNat 0)) w)
-          (polyAllF polyRowRaw (polyPack x w) w))))
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨u, v⟩ := q
-  have he : bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify, jobs]
-
-variable {x w a b : List Bool} {i : BoundedParallelBatchingReleaseCompletionInstance}
-  {rs : List (ℕ × ℕ × ℕ)} {r t : ℕ × ℕ × ℕ}
-
-private theorem natVal {z : Bits} {n : ℕ} (h : bitDecode z = some n) : decodeNat z = n :=
-  Option.some.inj h
-
-private theorem fields (hx : bitDecode x = some i) :
-    decodeNat (firstFrame x) = i.1 ∧ bitDecode (jobs x) = some i.2.1 ∧
-      decodeNat (bound x) = i.2.2 := by
-  obtain ⟨hb, hs⟩ := decode_pair_fields hx
-  obtain ⟨hj, hk⟩ := decode_pair_fields hs
-  exact ⟨natVal hb, hj, natVal hk⟩
-
-private theorem rowFields (ha : bitDecode a = some r) :
-    decodeNat (firstFrame a) = r.1 ∧ decodeNat (start a) = r.2.1 ∧
-      decodeNat (slot a) = r.2.2 := by
-  obtain ⟨hj, hs⟩ := decode_pair_fields ha
-  obtain ⟨hu, hv⟩ := decode_pair_fields hs
-  exact ⟨natVal hj, natVal hu, natVal hv⟩
-
-private theorem jobFields (hx : bitDecode x = some i) (ha : bitDecode a = some r)
-    (h : r.1 < numJobs i) :
-    decodeNat (firstFrame (job x a)) = proc i ⟨r.1, h⟩ ∧
-    decodeNat (afterFrame (job x a)) = dueDate i ⟨r.1, h⟩ := by
-  have he := (rowFields ha).1
-  have hj := frameAt_decode (fields hx).2.1 (j := firstFrame a) (by rw [he]; exact h)
-  simp only [he] at hj
-  obtain ⟨hp, hd⟩ := decode_pair_fields hj
-  exact ⟨natVal hp, natVal hd⟩
-
-private theorem occurs_iff (hw : bitDecode w = some rs) (j : Bits) :
-    occurs j w = true ↔ Has rs (decodeNat j) := by
-  unfold occurs
-  rw [anyF_decode (Q := fun r => decide (r.1 = decodeNat j)) hw
-    (fun _ _ ha => by rw [(rowFields ha).1])]
-  simp [Has]
-
-private theorem allRows {P : Bits → Bits → Bool} {c : Bits} (hw : bitDecode w = some rs)
-    (Q : Row → Prop) (h : ∀ z r, bitDecode z = some r → (P c z = true ↔ Q r)) :
-    allF P c w = true ↔ ∀ r ∈ rs, Q r := by
-  classical
-  rw [allF_decode (Q := fun r => decide (Q r)) hw
-    (fun z r hz => by rw [Bool.eq_iff_iff, decide_eq_true_eq, h z r hz])]
-  simp
-
-private theorem pair_iff (hx : bitDecode x = some i) (ha : bitDecode a = some r)
-    (hr : r.1 < numJobs i) (hb : bitDecode b = some t) :
-    pairRaw (delimit x ++ a) b = true ↔ ∃ ht : t.1 < numJobs i,
-      Compatible r t (proc i ⟨r.1, hr⟩) (dueDate i ⟨t.1, ht⟩) i.2.2 := by
-  obtain ⟨bt, bs, bv⟩ := rowFields hb
-  obtain ⟨ar, sa, av⟩ := rowFields ha
-  obtain ⟨-, hj, hk⟩ := fields hx
-  simp only [pairRaw, firstFrame_delimit, afterFrame_delimit, frameLt_decode hj, bt,
-    Bool.and_eq_true, decide_eq_true_eq]
-  by_cases ht : t.1 < numJobs i
-  · simp [plus, (jobFields hx ha hr).1, (jobFields hx hb ht).2, hk, sa, bs, av, bv,
-      ar, Compatible, numJobs, show t.1 < i.2.1.length from ht, imp_iff_not_or]
-  · simp [numJobs] at ht
-    simp [numJobs, ht]
-
-private theorem row_iff (hx : bitDecode x = some i) (hw : bitDecode w = some rs)
-    (ha : bitDecode a = some r) :
-    rowRaw (delimit x ++ w) a = true ↔ ∃ hr : r.1 < numJobs i,
-      0 < proc i ⟨r.1, hr⟩ ∧ r.2.2 < i.1 ∧
-      (r.1 + 1 < numJobs i → Has rs (r.1 + 1)) ∧
-      ∀ t ∈ rs, ∃ ht : t.1 < numJobs i,
-        Compatible r t (proc i ⟨r.1, hr⟩) (dueDate i ⟨t.1, ht⟩) i.2.2 := by
-  obtain ⟨hj, -, hv⟩ := rowFields ha
-  obtain ⟨hc, hd, -⟩ := fields hx
-  simp only [rowRaw, firstFrame_delimit, afterFrame_delimit, frameLt_decode hd, hj,
-    Bool.and_eq_true, decide_eq_true_eq]
-  by_cases hr : r.1 < numJobs i
-  · rw [allRows (P := pairRaw) (c := delimit x ++ a) hw _ (fun _ _ hb => pair_iff hx ha hr hb)]
-    have hp := (jobFields hx ha hr).1
-    simp [occurs_iff hw, plus, hj, hv, hc, numJobs, show r.1 < i.2.1.length from hr,
-      ← decodeNat_eq_zero_iff, hp, Nat.pos_iff_ne_zero, imp_iff_not_or]
-  · simp [numJobs] at hr
-    simp [numJobs, hr]
-
-private theorem verify_iff (hx : bitDecode x = some i) (hw : bitDecode w = some rs) :
-    verify (x, w) = true ↔ Valid i rs := by
-  obtain ⟨hc, hj, -⟩ := fields hx
-  unfold verify
-  simp only [Bool.and_eq_true]
-  rw [allRows (P := rowRaw) (c := delimit x ++ w) hw _ (fun _ _ ha => row_iff hx hw ha)]
-  simp [hx, hw, Valid, occurs_iff hw, frameLt_decode hj, ← decodeNat_eq_zero_iff,
-    hc, Nat.pos_iff_ne_zero, numJobs]
-
-private theorem sizeBound {u : Bits} {m : ℕ} (hu : bitDecode u = some m) :
-    m.size ≤ u.length + 1 := by
-  rw [← natVal hu, ← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le u
-
-private theorem deadlineBound (hx : bitDecode x = some i) (j : Fin (numJobs i)) :
-    (dueDate i j + i.2.2).size ≤ x.length + 2 := by
-  obtain ⟨p, s, rfl, -, hs⟩ := decoded_pair_parts hx
-  obtain ⟨q, k, rfl, hq, hk⟩ := decoded_pair_parts hs
-  have sum := sum_le_of_decode (fun z : ℕ × ℕ => z.2.size - 1) (by
-    intro u z hz
-    obtain ⟨v, w, rfl, -, hw⟩ := decoded_pair_parts hz
-    have := sizeBound hw
-    simp only [List.length_append]
-    omega) hq
-  have hd : (dueDate i j).size - 1 ≤ q.length := by
-    refine le_trans ?_ sum
-    apply List.single_le_sum (fun _ _ => Nat.zero_le _)
-    exact List.mem_map.mpr ⟨_, List.get_mem i.2.1 j, rfl⟩
-  have hl := sizeBound hk
-  generalize he : (delimit p ++ (delimit q ++ k)).length = n
-  simp only [List.length_append, length_delimit] at he
-  have hd' : dueDate i j < 2 ^ (n + 1) := Nat.size_le.mp (by omega)
-  have hk' : i.2.2 < 2 ^ (n + 1) := Nat.size_le.mp (hl.trans (by omega))
-  apply Nat.size_le.mpr
-  rw [pow_succ]
-  omega
-
-private theorem lengthBound (rs : List Row) (n : ℕ)
-    (h : ∀ r ∈ rs, r.1.size ≤ n ∧ r.2.1.size ≤ n + 2 ∧ r.2.2.size ≤ n) :
-    (bitEncode rs).length ≤ rs.length * (10 * n + 13) := by
-  induction rs with
-  | nil => change 0 ≤ _; exact Nat.zero_le _
-  | cons r rs ih =>
-    obtain ⟨hj, ht, hs⟩ := h r (by simp)
-    have hr := ih (fun a ha => h a (by simp [ha]))
-    change (delimit (delimit (bitEncode r.1) ++ bitEncode r.2) ++ bitEncode rs).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length, List.length_cons, Nat.add_mul]
-    omega
-
-private theorem complete (hx : bitDecode x = some i) (hw : WellFormed i)
+private theorem complete {i : Inst} (hw : WellFormed i)
     (hf : BoundedParallelBatchingMaxLatenessFeasible i) :
-    ∃ rs : List Row, (bitEncode rs).length ≤ x.length * (10 * x.length + 13) ∧ Valid i rs := by
+    ∃ rs : List Row, Valid i rs ∧
+      (bitEncode rs).length ≤ (bitEncode i).length * (10 * (bitEncode i).length + 5) := by
   classical
   obtain ⟨B, S, seq, cap, due⟩ := hf
   let group := fun k => Finset.univ.filter fun j => B j = k
@@ -391,26 +127,16 @@ private theorem complete (hx : bitDecode x = some i) (hw : WellFormed i)
     Finset.le_sup (f := proc i) (by simp)
   have strict (j l) (h : B j < B l) : S (B j) < S (B l) :=
     lt_of_lt_of_le (Nat.lt_add_of_pos_right ((pos j).trans_le (len j))) (seq j l h)
-  have hn := decoded_middle_list_length_le hx
-  have hl : numJobs i ≤ x.length := hn
-  have has (j) (hj : j < numJobs i) : Has (List.ofFn row) j :=
-    ⟨row ⟨j, hj⟩, List.mem_ofFn.mpr ⟨⟨j, hj⟩, rfl⟩, rfl⟩
-  refine ⟨List.ofFn row, ?_, hw.1, hw.2.1, has 0 (hw.1.trans hw.2.1), ?_⟩
-  · refine (lengthBound _ x.length ?_).trans (Nat.mul_le_mul_right _ (by simpa using hl))
-    intro a ha
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-    have hs : S (B j) ≤ dueDate i j + i.2.2 :=
-      (Nat.le_add_right _ _).trans (due j)
-    have hpow : x.length < 2 ^ x.length := Nat.lt_two_pow_self
-    exact ⟨Nat.size_le.mpr ((j.isLt.trans_le hl).trans hpow),
-      (Nat.size_le_size hs).trans (deadlineBound hx j),
-      Nat.size_le.mpr ((((small j).trans hw.2.1).trans_le hl).trans hpow)⟩
+  refine ⟨List.ofFn row, ⟨hw, ?_, ?_⟩, ?_⟩
+  · intro j hj
+    exact ⟨row ⟨j, List.mem_range.mp hj⟩, List.mem_ofFn.mpr ⟨_, rfl⟩, rfl⟩
   · intro a ha
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-    refine ⟨j.isLt, pos j, small j, has _, ?_⟩
+    refine ⟨j.isLt, small j, ?_⟩
     intro b hb
     obtain ⟨l, rfl⟩ := List.mem_ofFn.mp hb
-    refine ⟨l.isLt, ?_, ?_⟩
+    rw [List.getD_eq_getElem _ _ j.isLt, List.getD_eq_getElem _ _ l.isLt]
+    constructor
     · change S (B j) < S (B l) → S (B j) + proc i j ≤ S (B l)
       intro h
       have hlt : B j < B l := by
@@ -432,6 +158,29 @@ private theorem complete (hx : bitDecode x = some i) (hw : WellFormed i)
       change S (B j) + proc i j ≤ _
       rw [eq]
       exact hle.trans (due l)
+  · let n := (bitEncode i).length
+    have hl : numJobs i ≤ n := (PolyRaw.length_le_encode_list i.2.1).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+    have short (m : ℕ) (hm : m < numJobs i) : (bitEncode m).length ≤ n := by
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact Nat.size_le.mpr ((hm.trans_le hl).trans Nat.lt_two_pow_self)
+    refine (PolyRaw.length_encode_list_le _ (5 * n + 2) ?_).trans
+      (Nat.mul_le_mul (by simpa only [List.length_ofFn] using hl) (by omega))
+    intro a ha
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
+    have hs : S (B j) ≤ dueDate i j + i.2.2 := (Nat.le_add_right _ _).trans (due j)
+    have ht : (bitEncode (S (B j))).length ≤ n := by
+      refine (PolyRaw.length_encode_nat_mono hs).trans ((PolyRaw.length_encode_add_le _ _).trans ?_)
+      have hd : (bitEncode (dueDate i j)).length ≤ (bitEncode i.2.1).length :=
+        (PolyRaw.length_encode_snd_le (i.2.1.get j)).trans
+          (PolyRaw.length_encode_mem_le (List.get_mem _ j))
+      unfold n
+      rw [PolyRaw.length_encode_prod i, PolyRaw.length_encode_prod i.2]
+      omega
+    have hj := short _ j.isLt
+    have hv := short _ ((small j).trans hw.2.1)
+    simp only [row, PolyRaw.length_encode_prod]
+    omega
 
 end Helpers
 
@@ -441,19 +190,19 @@ public theorem boundedParallelBatchingMaxLateness_mem_NP :
     boundedParallelBatchingMaxLatenessDec ∈ Cslib.Complexity.NP
     := by
   classical
-  refine ⟨Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 13),
-    verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Inst) x with
-  | none => simp [boundedParallelBatchingMaxLatenessDec, verify, hx]
-  | some i =>
-    simp only [boundedParallelBatchingMaxLatenessDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, hl, hv⟩ := complete hx hw hf
-      exact ⟨bitEncode rs, by simpa using hl, (verify_iff hx (bitDecode_bitEncode rs)).mpr hv⟩
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := List Row) w with
-      | none => simp [verify, hw] at h
-      | some rs => exact sound ((verify_iff hx hw).mp h)
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ BoundedParallelBatchingMaxLatenessFeasible i)
+    (polyCanonical_prod c (polyCanonical_prod (polyCanonical_list (polyCanonical_prod c c)) c))
+    (polyDecodable_prod d (polyDecodable_prod (polyDecodable_list (polyDecodable_prod d d)) d))
+    (polyCanonical_list (polyCanonical_prod c (polyCanonical_prod c c)))
+    (polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d d)))
+    ?_ polyValid (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.X * (Polynomial.C 10 * Polynomial.X + Polynomial.C 5)) ?_
+  · intro x
+    cases hx : bitDecode (α := Inst) x <;> simp [boundedParallelBatchingMaxLatenessDec, hx]
+  · rintro i ⟨hw, hf⟩
+    simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedParallelBatchingMaxLateness

@@ -33,5 +33,5 @@ compare with the relative-maps argument for vanishing above $g-2$.
 
 ## Sources
 
-- E. Looijenga, *On the tautological ring of $\mathcal{M}_g$*, Invent. Math. 121 (1995), pp. 411–419, Theorem 1.1, vanishing assertion. DOI: 10.1007/BF01884306.
-- T. Graber and R. Vakil, *Relative virtual localization and vanishing of tautological classes on moduli spaces of curves*, Duke Math. J. 130 (2005), pp. 1–37, Theorem 1.1, for the relative-maps approach. DOI: 10.1215/S0012-7094-05-13011-3.
+- E. Looijenga, *On the tautological ring of $\mathcal{M}_g$*, Invent. Math. 121 (1995), pp. 411–419, Theorem 1.1, vanishing assertion (not read; unverified). DOI: 10.1007/BF01884306.
+- T. Graber and R. Vakil, *Relative virtual localization and vanishing of tautological classes on moduli spaces of curves*, Duke Math. J. 130 (2005), pp. 1–37, Theorem 1.1, for the relative-maps approach (not read; unverified). DOI: 10.1215/S0012-7094-05-13011-3.

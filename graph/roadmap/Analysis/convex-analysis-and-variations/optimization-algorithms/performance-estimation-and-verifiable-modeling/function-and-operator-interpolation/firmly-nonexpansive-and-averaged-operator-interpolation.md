@@ -25,7 +25,7 @@ Thus the pairwise inequality is equivalent to $\|w_i - w_j\| \le \|x_i - x_j\|$ 
 
 - [Firmly nonexpansive operators](firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-operators.md)
 - [Averaged operators](firmly-nonexpansive-and-averaged-operators/averaged-operators.md)
-- [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../../hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 
 ## Proof depends on
 
@@ -33,7 +33,7 @@ Thus the pairwise inequality is equivalent to $\|w_i - w_j\| \le \|x_i - x_j\|$ 
 - [Clearing denominators in the averagedness inequality](firmly-nonexpansive-and-averaged-operators/clearing-denominators-in-the-averagedness-inequality.md)
 - [Firmly nonexpansive operators are the 1/2-averaged operators](firmly-nonexpansive-and-averaged-operators/firmly-nonexpansive-iff-half-averaged.md)
 - [The 1-averaged operators are the nonexpansive operators](firmly-nonexpansive-and-averaged-operators/one-averaged-iff-nonexpansive.md)
-- [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../../hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 
 ## Sources
 

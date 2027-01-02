@@ -400,138 +400,56 @@ private theorem sum_wrongAt (σ : List (Option (Fin H)) → Code A H)
     (hall : ∀ x, ∃ t, attempt σ firstWrong x t = x) (h : Fin H) :
     A ^ H * (A - 1) ≤ 2 * ∑ x, wrongAt σ hall h x := by
   classical
-  -- `x'` differs from `x` exactly at step `h`
-  let Q : Code A H → Code A H → Prop := fun x x' => x' ≠ x ∧ ∀ i ≠ h, x' i = x i
-  -- before finding `x`, the run on `x` tries the choice of `x'` at `h`, right before `h`
-  let E : Code A H → Code A H → Prop := fun x x' => ∃ t, t < Nat.find (hall x) ∧
-    (∀ i < h, attempt σ firstWrong x t i = x i) ∧ attempt σ firstWrong x t h = x' h
-  have hdiff : ∀ x x', Q x x' → x' h ≠ x h := by
-    intro x x' ⟨hne, hagree⟩ heq
-    exact hne (funext fun i => if hi : i = h then hi ▸ heq else hagree i hi)
-  have hQsymm : ∀ x x', Q x x' ↔ Q x' x := fun x x' =>
-    ⟨fun ⟨hne, ha⟩ => ⟨Ne.symm hne, fun i hi => (ha i hi).symm⟩,
-      fun ⟨hne, ha⟩ => ⟨Ne.symm hne, fun i hi => (ha i hi).symm⟩⟩
-  -- the number of codes that differ from `x` exactly at `h`
-  have hQcard : ∀ x, (univ.filter (Q x)).card = A - 1 := by
-    intro x
-    have hA : (univ.filter fun a : Fin A => a ≠ x h).card = A - 1 := by
-      rw [filter_ne' univ (x h), card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
-    rw [← hA]
-    symm
-    refine card_nbij' (fun a => Function.update x h a) (fun x' => x' h) ?_ ?_ ?_ ?_
-    · intro a ha
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at ha ⊢
-      refine ⟨fun heq => ha ?_, fun i hi => Function.update_of_ne hi _ _⟩
-      rw [← heq, Function.update_self]
-    · intro x' hx'
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hx' ⊢
-      exact hdiff x x' hx'
-    · intro a _
-      simp
-    · intro x' hx'
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hx'
-      funext i
-      by_cases hi : i = h
-      · subst hi
-        simp
-      · dsimp only
-        rw [Function.update_of_ne hi, hx'.2 i hi]
-  -- each pair is seen from one of its two codes
-  have hpair : ∀ x x', Q x x' → E x x' ∨ E x' x := by
-    intro x x' hQ
-    have hagree := hQ.2
-    let P : Code A H → Prop := fun g => (∀ i < h, g i = x i) ∧ (g h = x h ∨ g h = x' h)
-    have hfx := Nat.find_spec (hall x)
-    have hfx' := Nat.find_spec (hall x')
+  -- the pairs of a code `x` and a choice at `h` other than the one of `x`
+  let S : Finset (Σ _ : Code A H, Fin A) := univ.sigma fun x => univ.erase (x h)
+  -- the pairs of a code `x` and an attempt of the run on `x` whose first wrong step is `h`
+  let W : Finset (Σ _ : Code A H, ℕ) := univ.sigma fun x => (range (Nat.find (hall x))).filter
+    fun t => firstWrong (attempt σ firstWrong x t) x = some h
+  -- such an attempt, with the choice `a` at `h`, covers two pairs: `x` with the choice `a`, and
+  -- the code that has `a` in place of `x h` with the choice `x h`
+  let f : (Σ _ : Code A H, ℕ) → Σ _ : Code A H, Fin A := fun p =>
+    ⟨p.1, attempt σ firstWrong p.1 p.2 h⟩
+  let g : (Σ _ : Code A H, ℕ) → Σ _ : Code A H, Fin A := fun p =>
+    ⟨Function.update p.1 h (f p).2, p.1 h⟩
+  have hsurj : Set.SurjOn (Sum.elim f g) (W.disjSum W) S := by
+    rintro ⟨x, a⟩ hxa
+    have ha : a ≠ x h := by simpa [S] using hxa
+    set x' := Function.update x h a
+    have hself : x' h = a := Function.update_self ..
+    have hagree : ∀ i ≠ h, x' i = x i := fun i hi => Function.update_of_ne hi ..
+    -- the first attempt right before `h` with the choice of `x` or `x'` at `h`
+    let P : Code A H → Prop := fun y => (∀ i < h, y i = x i) ∧ (y h = x h ∨ y h = x' h)
     have hPx : P x := ⟨fun _ _ => rfl, Or.inl rfl⟩
     have hPx' : P x' := ⟨fun i hi => hagree i hi.ne, Or.inr rfl⟩
-    have hex : ∃ t, P (attempt σ firstWrong x t) := ⟨_, by rw [hfx]; exact hPx⟩
-    have hmin : ∀ s < Nat.find hex, ¬ P (attempt σ firstWrong x s) := fun s hs =>
-      Nat.find_min hex hs
-    have hP := Nat.find_spec hex
-    have hle : Nat.find hex ≤ Nat.find (hall x) := Nat.find_min' hex (by rw [hfx]; exact hPx)
-    have hhist : ∀ t ≤ Nat.find hex,
-        attempt σ firstWrong x' t = attempt σ firstWrong x t := by
-      intro t ht
-      unfold attempt
-      rw [history_eq (x := x) (x' := x') fun s hs => firstWrong_congr hagree (hmin s (by omega))]
-    have hxh := hdiff x x' hQ
+    have hex : ∃ t, P (attempt σ firstWrong x t) := ⟨_, (Nat.find_spec (hall x)).symm ▸ hPx⟩
+    obtain ⟨n, hP, hmin⟩ : ∃ n, P (attempt σ firstWrong x n) ∧
+        ∀ s < n, ¬ P (attempt σ firstWrong x s) :=
+      ⟨Nat.find hex, Nat.find_spec hex, fun _ => Nat.find_min hex⟩
+    have hhist : ∀ t ≤ n, attempt σ firstWrong x' t = attempt σ firstWrong x t := fun t ht =>
+      (congrArg σ (history_eq fun s hs => firstWrong_congr hagree (hmin s (hs.trans_le ht)))).symm
+    -- the run on `x` or `x'` is not over at `n` if the attempt `n` has the other choice at `h`
+    have hlt : ∀ y, P y → (∀ t ≤ n, attempt σ firstWrong y t = attempt σ firstWrong x t) →
+        attempt σ firstWrong x n h ≠ y h → n < Nat.find (hall y) := by
+      intro y hy hyx hne
+      by_contra! hle
+      have heq := (hyx _ hle).symm.trans (Nat.find_spec (hall y))
+      have hge : n ≤ Nat.find (hall y) := not_lt.mp fun hl => hmin _ hl (heq.symm ▸ hy)
+      exact hne (by rw [hge.antisymm hle, heq])
+    have hW : ∀ y t, t < Nat.find (hall y) → firstWrong (attempt σ firstWrong y t) y = some h →
+        (⟨y, t⟩ : Σ _ : Code A H, ℕ) ∈ W := fun y t ht hy => by simp [W, ht, hy]
     rcases hP.2 with hd | hd
-    · right
-      refine ⟨Nat.find hex, ?_, fun i hi => ?_, ?_⟩
-      · by_contra hge
-        push Not at hge
-        rcases hge.lt_or_eq with hlt | heq
-        · apply hmin _ hlt
-          rw [← hhist _ hlt.le, hfx']
-          exact hPx'
-        · have h1 := hhist _ le_rfl
-          rw [← heq, hfx'] at h1
-          rw [← heq, ← h1] at hd
-          exact hxh hd
-      · rw [hhist _ le_rfl, hP.1 i hi, hagree i hi.ne]
-      · rw [hhist _ le_rfl, hd]
-    · left
-      refine ⟨Nat.find hex, ?_, hP.1, hd⟩
-      rcases hle.lt_or_eq with hlt | heq
-      · exact hlt
-      · exfalso
-        rw [heq, hfx] at hd
-        exact hxh hd.symm
-  -- the pairs seen from `x` are attempts of the run on `x` with first wrong step `h`
-  have hW : ∀ x, (univ.filter fun x' => Q x x' ∧ E x x').card ≤ wrongAt σ hall h x := by
-    intro x
-    unfold wrongAt
-    refine card_le_card_of_injOn (fun x' => if hE : E x x' then Nat.find hE else 0) ?_ ?_
-    · intro x' hx'
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hx'
-      obtain ⟨hQ, hE⟩ := hx'
-      simp only [hE, ↓reduceDIte, coe_filter, mem_range, Set.mem_ofPred_eq]
-      obtain ⟨hlt, hbelow, hdigit⟩ := Nat.find_spec hE
-      refine ⟨hlt, firstWrong_eq_some_iff.mpr ⟨?_, hbelow⟩⟩
-      rw [hdigit]
-      exact hdiff x x' hQ
-    · intro x' hx' x'' hx'' heq
-      simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hx' hx''
-      simp only [hx'.2, hx''.2, ↓reduceDIte] at heq
-      have h1 := (Nat.find_spec hx'.2).2.2
-      have h2 := (Nat.find_spec hx''.2).2.2
-      rw [heq] at h1
-      funext i
-      by_cases hi : i = h
-      · subst hi
-        rw [← h1, h2]
-      · rw [hx'.1.2 i hi, hx''.1.2 i hi]
-  -- double counting of the pairs
-  have hcount : ∑ x, (univ.filter (Q x)).card ≤
-      2 * ∑ x, (univ.filter fun x' => Q x x' ∧ E x x').card := by
-    simp only [card_filter]
-    have hle : ∀ x x', (if Q x x' then 1 else 0) ≤
-        (if Q x x' ∧ E x x' then 1 else 0) + (if Q x' x ∧ E x' x then 1 else 0) := by
-      intro x x'
-      by_cases hQ : Q x x'
-      · rcases hpair x x' hQ with hE | hE
-        · simp [hQ, hE]
-        · simp [hQ, (hQsymm x x').mp hQ, hE]
-      · simp [hQ]
-    calc ∑ x, ∑ x', (if Q x x' then 1 else 0)
-        ≤ ∑ x, ∑ x', ((if Q x x' ∧ E x x' then 1 else 0) +
-            (if Q x' x ∧ E x' x then 1 else 0)) :=
-          sum_le_sum fun x _ => sum_le_sum fun x' _ => hle x x'
-      _ = ∑ x, ∑ x', (if Q x x' ∧ E x x' then 1 else 0) +
-            ∑ x, ∑ x', (if Q x' x ∧ E x' x then 1 else 0) := by
-          rw [← sum_add_distrib]
-          exact sum_congr rfl fun x _ => sum_add_distrib
-      _ = 2 * ∑ x, ∑ x', (if Q x x' ∧ E x x' then 1 else 0) := by
-          rw [sum_comm (f := fun x x' => if Q x' x ∧ E x' x then 1 else 0)]
-          ring
-  have hcard : Fintype.card (Code A H) = A ^ H := by simp
-  calc A ^ H * (A - 1) = ∑ x, (univ.filter (Q x)).card := by
-        rw [sum_congr rfl fun x _ => hQcard x, sum_const, card_univ, hcard, smul_eq_mul]
-    _ ≤ 2 * ∑ x, (univ.filter fun x' => Q x x' ∧ E x x').card := hcount
-    _ ≤ 2 * ∑ x, wrongAt σ hall h x := by
-        gcongr with x
-        exact hW x
+    · have hne : attempt σ firstWrong x n h ≠ x' h := by rw [hd, hself]; exact ha.symm
+      refine ⟨.inr ⟨x', n⟩, inr_mem_disjSum.mpr (hW _ _ (hlt x' hPx' hhist hne) ?_), ?_⟩
+      · rw [hhist n le_rfl, firstWrong_eq_some_iff]
+        exact ⟨hne, fun i hi => (hP.1 i hi).trans (hagree i hi.ne).symm⟩
+      · simp only [Sum.elim_inr, g, f, hhist n le_rfl, hd, hself]
+        simp [x']
+    · have hne : attempt σ firstWrong x n h ≠ x h := by rwa [hd, hself]
+      exact ⟨.inl ⟨x, n⟩, inl_mem_disjSum.mpr (hW _ _ (hlt x hPx (fun _ _ => rfl) hne)
+        (firstWrong_eq_some_iff.mpr ⟨hne, hP.1⟩)), by simp [f, hd, hself]⟩
+  calc A ^ H * (A - 1) = S.card := by simp [S, card_sigma]
+    _ ≤ (W.disjSum W).card := card_le_card_of_surjOn _ hsurj
+    _ = 2 * ∑ x, wrongAt σ hall h x := by rw [card_disjSum, ← two_mul, card_sigma]; rfl
 
 /-- **For $A \ge 1$, when an attempt is told its first wrong digit, every strategy needs on average
 at least $1 + H(A - 1)/2$ attempts, all codes having equal weights.** A code is a sequence $x =

@@ -17,6 +17,7 @@ import Mathlib.Topology.ContinuousMap.Polynomial
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-! # Malik's refinement of the Erdős–Lax derivative inequality -/
 

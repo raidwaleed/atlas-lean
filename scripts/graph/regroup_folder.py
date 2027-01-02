@@ -1901,9 +1901,10 @@ def build_scratch(plan_: Plan, root: Path) -> Scratch:
 
     def take_tree(relative: str) -> None:
         """Copy a file of the vault, or a folder whole but for the symbolic links in it, with take. A root that is a
-        symbolic link or is reached through one (move._linked) is refused before anything there is read, an empty
-        linked folder and a missing path behind a linked folder included: is_dir and rglob would follow the link."""
-        if move._linked(real, real / relative):
+        symbolic link or is reached through one (move.through_symlink) is refused before anything there is read, an
+        empty linked folder and a missing path behind a linked folder included: is_dir and rglob would follow the
+        link."""
+        if move.through_symlink(real, real / relative):
             raise Refused(f"{relative}: a symbolic link or reached through one, which the copy will not follow")
         if (real / relative).is_file():
             take(relative)

@@ -19,10 +19,6 @@ $$
 - [Column orthogonality at the identity](../burnside-s-p-a-q-b-theorem/regular-character-vanishes.md)
 - [Sum of squared degrees](../burnside-s-p-a-q-b-theorem/sum-deg-sq.md)
 
-## Expansion
-
-Attach the criterion for conjugacy in terms of all character values used in Perumal’s proof (Proposition 1.3.22).
-
 ## Sources
 
 - P. Perumal, [*On the Theory of the Frobenius Groups*](https://researchspace.ukzn.ac.za/items/4f38eca5-8b0e-49cd-a269-0deeab7ac215), MSc thesis, University of KwaZulu-Natal, 2012, §1.3.6, Proposition 1.3.22 and Corollary 1.3.23 with its proof, p. 18. For the sum of squared degrees and column orthogonality see §1.3.1, Proposition 1.3.10(2), p. 9, and Theorem 1.3.11(2), p. 10.

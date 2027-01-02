@@ -12,6 +12,8 @@ $$
 R(z)=\frac{1+z/2}{1-z/2}\qquad\text{and}\qquad R(z)=\frac{1+z/2+z^2/12}{1-z/2+z^2/12}.
 $$
 
+Moreover, $|R(\mathrm i y)|=1$ for every $y\in\mathbb R$ with $\det(I-\mathrm i yA)\ne0$.
+
 ## Depends on
 
 - [Gauss method](gauss-method.md)

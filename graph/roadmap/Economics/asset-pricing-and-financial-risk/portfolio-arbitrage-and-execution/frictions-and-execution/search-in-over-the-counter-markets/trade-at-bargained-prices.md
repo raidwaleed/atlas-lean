@@ -19,7 +19,8 @@ None.
 
 ## Proof depends on
 
-None.
+- Rearranging linear inequalities between real numbers: $S_0+p\ge S_1$ exactly when $p\ge s$, and $B_1-p\ge B_0$ exactly when $p\le b$ (plain text; Mathlib, `sub_le_iff_le_add`, `le_sub_iff_add_le`).
+- For real $s\le b$, the segment between $s$ and $b$, made of the convex combinations $(1-q)s+qb$ with $q\in[0,1]$, is the closed interval $[s,b]$ (plain text; Mathlib, `segment_eq_image` for the parametrization by $q\in[0,1]$, and `segment_eq_Icc`, `Set.mem_Icc`, which need $s\le b$); the gains are $p-s=q(b-s)$ and $b-p=(1-q)(b-s)$ by distributivity (Mathlib, `mul_sub`, `sub_mul`); when $s<b$ the share of a point $p$ of $[s,b]$ is $q=(p-s)/(b-s)$, and it is unique as $b-s\ne0$ (Mathlib, `eq_div_iff`); when $s=b$ the two inequalities force $p=s$ (Mathlib, `le_antisymm`).
 
 ## Sources
 

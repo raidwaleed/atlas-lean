@@ -212,10 +212,12 @@ private theorem coeff_separated (s : Fin m → ℕ) (n : ℕ) (f : Fin m → ℕ
     · simp [prod_mul_distrib]
     · intro k _ hk
       simp [hk]
+      grind
   · rw [ite_eq_right hs]
     refine sum_eq_zero fun k hk => ?_
     have hks : k ≠ s := fun h => hs (h ▸ Finset.Nat.mem_antidiagonalTuple.mp hk)
     simp [hks]
+    grind
 
 private theorem exp_as_spread (a : P) : E a = spread a (fun k => (k.factorial : ℂ)⁻¹) := by
   ext k

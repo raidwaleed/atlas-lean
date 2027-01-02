@@ -25,6 +25,16 @@ A forward trajectory of the coupled system solves its equations for $t\ge 0$, wi
 
 **Theorem.** Under these assumptions, the equilibrium $e^* = (I^*,R^*,x^*,0)$, where $(I^*,R^*)=(\hat I_{\beta^*},\hat R_{\beta^*})$, of the coupled evolutionary-dynamics and epidemic system is globally asymptotically stable on $\mathbb Y = \{0<I\le 1,\ 0\le R\le 1-I\}\times\mathbb X\times\mathbb R$ in the following sense, for the Lyapunov function $\mathcal L=\mathscr S(I,R,\mathcal B)+\mathcal S(x,p)$: $e^*\in\mathbb Y$ is an equilibrium, $\mathcal L\ge 0$ on $\mathbb Y$ with $e^*$ its only zero there, a forward trajectory exists from every initial state in $\mathbb Y$, and every forward trajectory starting in $\mathbb Y$ stays in $\mathbb Y$ and has $e^*$ as its one and only accumulation point. Moreover $\hat I_{\beta^*}\le\hat I_{\vec\beta^{T}x}$ for every $x\in\mathbb X$ with $\tilde c^{T}x\le c^*$, and $(I,R,x,q,\mathcal B)(t)\to(I^*,R^*,x^*,0,\beta^*)$ and the planner's running cost $r(t)^{T}x(t)\to c^*$, as does its time average $\frac1t\int_0^t r(s)^{T}x(s)\,ds$.
 
+## Proof sketch
+
+The Lyapunov candidate is $\mathcal L = \mathscr S(I,R,\mathcal B) + \mathcal S(x,p)$. With $G = -\partial_{\mathcal B}\mathscr S$, the $\mathcal B$-dependence of $\mathscr S$ is offset by the passivity supply term, and
+
+$$
+\frac{d}{dt}\mathcal L \le -\mathcal P(x,p) - (\mathcal B - \delta)(\hat I_{\mathcal B} - I)^2 - a_{\mathcal B}(\omega - \delta I)(\hat R_{\mathcal B} - R)^2 .
+$$
+
+The last two terms vanish only on the moving endemic curve, and $\mathcal P$ vanishes only at rest points of the strategy dynamics. A LaSalle-type argument then shows that $e^*$ is the unique accumulation point, provided $q$ stays bounded. To bound $\dot q$, use the positive lower bound on $I$ from $\mathcal L$ and uniform bounds on $\partial_{\mathcal B}\hat I_{\mathcal B}$, $\partial_{\mathcal B}\hat R_{\mathcal B}$, $a_{\mathcal B}$ and $\ln\hat I_{\mathcal B}$ for $\mathcal B\in[\vec\beta_1,\vec\beta_n]$. The nonnegative dissipation terms are uniformly continuous and integrable, hence tend to zero. Along any sequence with $q\to\pm\infty$, homogeneity gives $\mathcal P(x,p/|q|)\to0$, forcing $x$ towards the best response to $\pm\vec\beta$. Thus $\dot q$ points strictly inwards at either extreme, ruling out escape. The positive death rate couples $I$ and $R$ through $\delta RI$, which is why $a_{\mathcal B}$ depends on $\hat R_{\mathcal B}$. The same $\mathcal L$ also yields anytime upper bounds on the infectious fraction, by restricting the state to its initial sublevel set.
+
 ## Remarks
 
 The source's claims beyond the statement above. Every impartial pairwise comparison protocol with nondecreasing switching rates, such as Smith's protocol, satisfies Nash stationarity and $\delta$-passivity with homogeneity (Certório, Martins and La, 2022, Section II). Under the policy $G$, the endemic infection level converges to the lowest one achievable with long-run average cost $c^*$, without the planner knowing the protocol (Certório, Martins and La, 2022, Section IV).

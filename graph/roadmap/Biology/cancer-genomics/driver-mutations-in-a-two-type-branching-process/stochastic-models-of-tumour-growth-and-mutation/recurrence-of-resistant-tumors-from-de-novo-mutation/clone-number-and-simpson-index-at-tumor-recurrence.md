@@ -72,7 +72,7 @@ item 6 it states $u<\min\{(1-\alpha)/4,(\lambda_1-\lambda_0)\alpha/(2\lambda_1)\
 Eq. (3.6)). Its proofs give only the ranges above: the bound of Proposition 1, used for Corollary 1,
 also needs $u<\alpha$, and Lemma 5 of Section 6.4 assumes $u<\min\{\alpha/4,(1-\alpha)/4\}$.
 
-## Expansion
+## Proof sketch
 
 Mutant clones arrive as a Cox process with intensity $Z_0^n(s)n^{-\alpha} \approx n^{1-\alpha}e^{\lambda_0 s}$, each surviving forever with probability $\lambda_1/r_1$, so the expected number of surviving clones is $\frac{\lambda_1}{r_1}\int_0^\infty n^{1-\alpha}e^{\lambda_0 s}\,ds = -\lambda_1 n^{1-\alpha}/(\lambda_0 r_1)$ (the fraction arriving after a fixed time $T$ tends to $e^{\lambda_0T}$, which can be made arbitrarily small by taking $T$ large). A surviving clone born at time $s$ has size of order $e^{\lambda_1(t-s)}$ times an exponential random variable, so for a fixed birth time $s$ its share of $Z_1^n$ at recurrence is of order $n^{-(1-\alpha)}$ (a clone born just before recurrence has a share of only about $1/n$), and the sum of squared shares gives the Simpson constant from the second moment of the exponential limit and the arrival profile. Concentration follows from second-moment bounds at the deterministic time $\zeta_n$ together with the polynomial closeness of $\gamma_n$ to $\zeta_n$ (Theorem 1). Clones that are alive at $\gamma_n$ but doomed are negligible because a doomed supercritical clone behaves as a subcritical one with birth and death rates swapped (Proposition 1).
 

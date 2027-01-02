@@ -4,7 +4,7 @@ Carlton and Waldman show that a monopolist of a primary good can rationally tie 
 
 **Setting.** Time has two periods. Firm 1 is initially the only producer of a primary good $A$ and of a complement $B$; consumers value $A$ and $B$ only as a system. An entrant can produce a superior complement from period 1 and, after paying an entry cost, an equally good primary product from period 2. Entry into $B$ requires a fixed cost, and entry into $A$ in period 2 is profitable only if the entrant has already established itself in $B$. Before period 1, firm 1 may commit to tie, so that its $A$ works only with its own $B$.
 
-**Theorem (Carlton and Waldman 2002).** There are parameter values satisfying these assumptions for which: without tying, the entrant enters $B$ in period 1 and $A$ in period 2; with tying, the entrant's period-1 profit and its continuation profit together do not cover its entry costs, so it enters neither market. Firm 1's two-period profit is strictly higher with the tie, although its period-1 profit is lower than without tying.
+**Theorem (Carlton and Waldman 2002).** There are parameter values satisfying these assumptions for which: without tying, the entrant enters $B$ in period 1 and $A$ in period 2; with tying, the entrant's period-1 profit and its continuation profit together do not cover its entry costs, so it enters neither market. In period 1 its complement would earn nothing under the tie, less than its positive entry cost, and even its best discounted continuation payoff, net of later entry costs, does not make up this shortfall. Firm 1's two-period profit is strictly higher with the tie, although its period-1 profit is lower than without tying.
 
 ## Expansion
 

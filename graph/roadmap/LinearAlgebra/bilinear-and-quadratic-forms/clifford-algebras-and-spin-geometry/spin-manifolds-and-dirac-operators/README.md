@@ -2,6 +2,9 @@
 
 Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$ structures with their Stiefel–Whitney obstructions, the Levi-Civita spin connection and curvature, the Atiyah–Singer Dirac operator, Bochner–Weitzenböck and Schrödinger–Lichnerowicz formulas, harmonic spinor vanishing, the $\hat{A}$-genus and index-theorem bridge, and Friedrich's eigenvalue bound.
 
+Mathematics Subject Classification (MSC2020): 53C27.
+
+- [Spin and spin-c geometry on Riemannian manifolds: core results](spin-and-spin-c-geometry-core-results.md)
 - [Clifford bundle and Clifford module (Dirac) bundle of a Riemannian manifold](clifford-bundle-and-clifford-module-bundle.md)
 - [Spin structure on an oriented Riemannian manifold](spin-structure-on-oriented-riemannian-manifold.md)
 - [Stiefel–Whitney obstruction and classification of Spin structures](stiefel-whitney-obstruction-to-spin-structures.md)
@@ -25,6 +28,8 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 - [Schrödinger–Lichnerowicz formula for the spin Dirac operator](schrodinger-lichnerowicz-formula.md)
 - [Lichnerowicz vanishing theorem for harmonic spinors](lichnerowicz-harmonic-spinor-vanishing.md)
 - [The A-hat polynomial and A-hat genus from Pontryagin classes](a-hat-genus-from-pontryagin-classes.md)
+- [Heat kernel of the square of a Dirac operator and its small-time expansion](heat-kernel-of-the-square-of-a-dirac-operator.md)
+- [McKean–Singer formula for twisted Dirac operators](mckean-singer-formula-for-twisted-dirac-operators.md)
 - [Atiyah–Singer index theorem for spin and twisted Dirac operators](atiyah-singer-index-theorem-for-dirac-operators.md)
 - [Friedrich's lower bound for Dirac eigenvalues](dirac-eigenvalue-friedrich-lower-bound.md)
 

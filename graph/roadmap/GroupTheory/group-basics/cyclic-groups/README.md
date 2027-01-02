@@ -7,13 +7,13 @@ The subgroups of a finite cyclic group are described by the divisors of its orde
 - [Cyclic group](cyclic-group.md)
 - [A group of prime order is cyclic](group-of-prime-order-is-cyclic.md)
 - [Finite subgroups of a cyclic group are determined by their orders](finite-subgroups-of-cyclic-group-determined-by-order.md)
+- [Every subgroup of a cyclic group is cyclic](every-subgroup-of-a-cyclic-group-is-cyclic.md)
 - [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](product-of-groups-is-cyclic-iff-coprime-cyclic.md)
 - [A finite subgroup of the units of an integral domain is cyclic](finite-subgroup-of-units-of-domain-is-cyclic.md)
 
 ## In Mathlib
 
 - [Every cyclic group is commutative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic/Basic.lean#L58 "IsCyclic.isMulCommutative")
-- [Every subgroup of a cyclic group is cyclic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic/Subgroup.lean#L174 "Subgroup.isCyclic")
 - [Cyclic groups of the same order are isomorphic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L612 "mulEquivOfCyclicCardEq")
 - [A finite group with at most $n$ solutions of $x^n = 1$ for every $n \ge 1$ is cyclic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L144 "isCyclic_of_card_pow_eq_one_le")
 - [A group whose quotient by its centre is cyclic is commutative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L218 "isMulCommutative_of_isCyclic_quotient_center_self")

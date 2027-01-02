@@ -52,9 +52,11 @@ theorem signedSequence_shortExact (hi : Mono i) : sq.shortComplex.ShortExact whe
 attribute [local instance] preservesBinaryBiproducts_of_preservesBiproducts
 private abbrev H (n : ℕ) := homologyFunctor C (ComplexShape.down ℕ) n
 
-/-- **Transport of the signed homology sequence of a chain pushout.** Let $W$ be the pushout
-of $A\leftarrow I\to B$ in nonnegative chain complexes of an abelian category, with the
-signed sequence $I\to A\oplus B\to W$ short exact. Choose isomorphisms $H_k(W)\cong V_k$.
+/-- **Transport of the signed homology sequence of a chain pushout.** Let $A\leftarrow I\to B$
+and $A\to W\leftarrow B$ form a commutative square in nonnegative chain complexes of an
+abelian category, with the signed sequence $I\to A\oplus B\to W$ short exact. This short
+exactness already makes $W$ the pushout, so the pushout case is the special case, and no
+separate pushout hypothesis is taken. Choose isomorphisms $H_k(W)\cong V_k$.
 For every $n\ge0$, the resulting six terms from $H_{n+1}(I)$ to $V_n$ are exact at the
 four interior terms. The maps out of intersection homology have signs $(+,-)$, and the map
 from $H_0(A)\oplus H_0(B)$ to $V_0$ is an epimorphism.
@@ -62,8 +64,9 @@ from $H_0(A)\oplus H_0(B)$ to $V_0$ is an epimorphism.
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.1, Theorem 2.16, p. 117, for the long exact sequence of homology groups;
 §2.2, pp. 149–150, for its signed small-chain application. Transport to specified target
-objects for chain pushouts in an abelian category is derived here. -/
-theorem signedSequence_exact (hs : sq.shortComplex.ShortExact)
+objects, for commutative chain squares in an abelian category with short exact signed
+sequence, is derived here. -/
+theorem signedSequence_exact (sq : CommSq i j l r) (hs : sq.shortComplex.ShortExact)
     {V : ℕ → C} (e : ∀ k, W.homology k ≅ V k) (n : ℕ) :
     let a := fun k => biprod.lift (homologyMap i k) (-(homologyMap j k))
     let b := fun k => biprod.desc (homologyMap l k) (homologyMap r k) ≫ (e k).hom

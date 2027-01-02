@@ -75,7 +75,7 @@ private theorem ratioChart_reduction [IsGCDMonoid R] (K : Type*) [Field K] [Alge
     [IsFractionRing R K] (h : IsRelPrime f g) (hf : f ≠ 0)
     {p : Ideal R} (hp : Ideal.span {f, g} ≤ p) :
     ∃ π : ratioChart K f g →ₐ[R] (R ⧸ p)[X], Function.Surjective π ∧
-      RingHom.ker π = p.map (algebraMap R (ratioChart K f g)) ∧
+      RingHom.ker π.toRingHom = p.map (algebraMap R (ratioChart K f g)) ∧
       ∀ t : R[X], π (ratioEval K f g t) = t.map (Ideal.Quotient.mk p) := by
   let ev := ratioEval K f g
   let red := Polynomial.mapAlgHom (Ideal.Quotient.mkₐ R p)
@@ -98,7 +98,7 @@ private theorem ratioChart_reduction [IsGCDMonoid R] (K : Type*) [Field K] [Alge
     obtain ⟨t, rfl⟩ := Polynomial.map_surjective (Ideal.Quotient.mk p)
       Ideal.Quotient.mk_surjective y
     exact ⟨ev t, hπ t⟩
-  · have hcom : (RingHom.ker π).comap ev.toRingHom = p.map C := by
+  · have hcom : (RingHom.ker π.toRingHom).comap ev.toRingHom = p.map C := by
       have hker : RingHom.ker (mapRingHom (Ideal.Quotient.mk p)) = p.map C := by
         rw [ker_mapRingHom, Ideal.mk_ker]
       rw [← hker]
@@ -106,7 +106,7 @@ private theorem ratioChart_reduction [IsGCDMonoid R] (K : Type*) [Field K] [Alge
       change π (ev t) = 0 ↔ t.map (Ideal.Quotient.mk p) = 0
       rw [hπ]
     rw [← Ideal.map_comap_of_surjective ev.toRingHom (ratioEval_surjective K f g)
-      (RingHom.ker π), hcom, Ideal.map_map]
+      (RingHom.ker π.toRingHom), hcom, Ideal.map_map]
     have hC : ev.toRingHom.comp C = algebraMap R (ratioChart K f g) :=
       RingHom.ext fun a => ev.commutes a
     rw [hC]
@@ -166,9 +166,11 @@ theorem ratioChart_component [IsGCDMonoid R] [IsNoetherianRing R]
       ∀ t : R[X], ratioEval K f g t ∈ Q ↔ t.map (Ideal.Quotient.mk p) = 0 := by
   intro A Q
   obtain ⟨π, hπ, hker, hev⟩ := ratioChart_reduction K h hf hp.1
-  have hQ : Q.IsPrime := (show RingHom.ker π = Q from hker) ▸ RingHom.ker_isPrime π
+  have hQ : Q.IsPrime :=
+    (show RingHom.ker π.toRingHom = Q from hker) ▸ RingHom.ker_isPrime π.toRingHom
   have ht (t : R[X]) : ratioEval K f g t ∈ Q ↔ t.map (Ideal.Quotient.mk p) = 0 := by
-    rw [← show RingHom.ker π = Q from hker, RingHom.mem_ker, hev]
+    rw [← show RingHom.ker π.toRingHom = Q from hker, RingHom.mem_ker]
+    exact Eq.congr_left (hev t)
   have hunder : Q.under R = p := by
     ext r
     change algebraMap R A r ∈ Q ↔ _

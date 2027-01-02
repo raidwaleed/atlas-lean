@@ -18,6 +18,10 @@ $$
 V(R_0\sin l) = v_t + V_0\sin l.
 $$
 
+## Proof sketch
+
+$R(s)^2 = (s - R_0\cos l)^2 + R_0^2\sin^2 l$ gives part 1. Since $\sin l > 0$ and $\Omega$ is strictly decreasing, $v(s)$ is a strictly decreasing function of $R(s)$, hence maximal exactly where $R(s)$ is minimal; positivity of $v_t$ is $\Omega(R_0\sin l) > \Omega(R_0)$. Part 3 multiplies out $\Omega(R_0\sin l)R_0\sin l$. The velocity formula itself is the projection of the relative circular velocity onto the sight line, which the source derives.
+
 ## Remarks
 
 The source's claims beyond the statement above.

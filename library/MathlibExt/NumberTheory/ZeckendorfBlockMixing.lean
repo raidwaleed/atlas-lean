@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckAdicVariationCountLe
 public import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerInvariantMeasureCylinder
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Data.List.Flatten
 import Mathlib.Data.List.SplitBy
 import Mathlib.MeasureTheory.Group.Arithmetic
 import Mathlib.MeasureTheory.Measure.Real

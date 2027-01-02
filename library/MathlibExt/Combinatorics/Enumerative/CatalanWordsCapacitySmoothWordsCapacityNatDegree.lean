@@ -31,44 +31,15 @@ private theorem depth_adjacent {n : ℕ} (w : Fin n → ℕ)
     let d := fun k : Fin n =>
       min ((Finset.univ.filter (· < k)).sup w) ((Finset.univ.filter (k < ·)).sup w) - w k
     d i ≤ d j + 1 ∧ d j ≤ d i + 1 := by
-  let A := (Finset.univ.filter (· < i)).sup w
-  let B := (Finset.univ.filter (j < ·)).sup w
-  have hleft : (Finset.univ.filter (· < j)).sup w = max A (w i) := by
-    apply le_antisymm
-    · apply Finset.sup_le
-      intro k hk
-      have hk' := (Finset.mem_filter.mp hk).2
-      by_cases hki : k < i
-      · exact (Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hki⟩)).trans
-          (le_max_left A (w i))
-      · have e : k = i := Fin.ext (by omega)
-        simpa only [e] using le_max_right A (w i)
-    · apply max_le
-      · apply Finset.sup_mono
-        intro k hk
-        simp only [Finset.mem_filter] at hk ⊢
-        exact ⟨hk.1, by have := hk.2; omega⟩
-      · exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ i, by omega⟩)
-  have hright : (Finset.univ.filter (i < ·)).sup w = max (w j) B := by
-    apply le_antisymm
-    · apply Finset.sup_le
-      intro k hk
-      have hk' := (Finset.mem_filter.mp hk).2
-      by_cases hjk : j < k
-      · exact (Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ k, hjk⟩)).trans
-          (le_max_right (w j) B)
-      · have e : k = j := Fin.ext (by omega)
-        simpa only [e] using le_max_left (w j) B
-    · apply max_le
-      · exact Finset.le_sup (Finset.mem_filter.mpr ⟨Finset.mem_univ j, by omega⟩)
-      · apply Finset.sup_mono
-        intro k hk
-        simp only [Finset.mem_filter] at hk ⊢
-        exact ⟨hk.1, by have := hk.2; omega⟩
-  dsimp only
-  rw [hleft, hright]
-  change min A (max (w j) B) - w i ≤ min (max A (w i)) B - w j + 1 ∧
-    min (max A (w i)) B - w j ≤ min A (max (w j) B) - w i + 1
+  have hleft : Finset.univ.filter (· < j) = insert i (Finset.univ.filter (· < i)) := by
+    ext k
+    simp
+    omega
+  have hright : Finset.univ.filter (i < ·) = insert j (Finset.univ.filter (j < ·)) := by
+    ext k
+    simp
+    omega
+  simp only [hleft, hright, Finset.sup_insert]
   have := step i j hij
   omega
 
@@ -78,27 +49,17 @@ private theorem depth_interval {n : ℕ} (w : Fin n → ℕ)
     let d := fun k : Fin n =>
       min ((Finset.univ.filter (· < k)).sup w) ((Finset.univ.filter (k < ·)).sup w) - w k
     d i ≤ d j + (j.val - i.val) ∧ d j ≤ d i + (j.val - i.val) := by
-  let d := fun k : Fin n =>
-    min ((Finset.univ.filter (· < k)).sup w) ((Finset.univ.filter (k < ·)).sup w) - w k
-  change d i ≤ d j + (j.val - i.val) ∧ d j ≤ d i + (j.val - i.val)
-  have key : ∀ a (ha : a < n), i.val ≤ a →
-      d i ≤ d ⟨a, ha⟩ + (a - i.val) ∧ d ⟨a, ha⟩ ≤ d i + (a - i.val) := by
-    intro a
-    induction a with
-    | zero =>
-      intro ha hia
-      have e : (⟨0, ha⟩ : Fin n) = i := Fin.ext (by change 0 = i.val; omega)
-      simp [e]
-    | succ a ih =>
-      intro ha hia
-      by_cases e : i.val = a + 1
-      · have e' : (⟨a + 1, ha⟩ : Fin n) = i := Fin.ext e.symm
-        simp [e', e]
-      · have h := ih (by omega) (by omega)
-        have h' := depth_adjacent w step ⟨a, by omega⟩ ⟨a + 1, ha⟩ rfl
-        change d ⟨a, _⟩ ≤ d ⟨a + 1, _⟩ + 1 ∧ d ⟨a + 1, _⟩ ≤ d ⟨a, _⟩ + 1 at h'
-        omega
-  exact key j.val j.isLt hij
+  intro d
+  obtain ⟨a, ha⟩ := j
+  change i.val ≤ a at hij
+  induction a, hij using Nat.le_induction with
+  | base => simp
+  | succ a hia ih =>
+    have h := ih (by omega)
+    have h' := depth_adjacent w step ⟨a, by omega⟩ ⟨a + 1, ha⟩ rfl
+    change d ⟨a, _⟩ ≤ d ⟨a + 1, _⟩ + 1 ∧ d ⟨a + 1, _⟩ ≤ d ⟨a, _⟩ + 1 at h'
+    dsimp only at h ⊢
+    omega
 
 private theorem smooth_records {n D : ℕ} (w : Fin n → ℕ) (hw : w ∈ smoothWords n)
     (p : Fin n) (hp : D + 1 ≤ w p) :
@@ -224,27 +185,12 @@ private theorem smooth_depth_budget {n : ℕ} (w : Fin n → ℕ) (hw : w ∈ sm
   let L := Finset.univ.image f
   let M := Finset.univ.image middle
   let R := Finset.univ.image right
-  have hLM : Disjoint L M := Finset.disjoint_left.mpr fun j hj hj' => by
-    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hj
-    obtain ⟨b, _, e⟩ := Finset.mem_image.mp hj'
-    have h := hfl a
-    have h' := (hmid b).1
-    rw [e] at h'
-    omega
-  have hLR : Disjoint L R := Finset.disjoint_left.mpr fun j hj hj' => by
-    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hj
-    obtain ⟨b, _, e⟩ := Finset.mem_image.mp hj'
-    have h := (hf a).1.trans_lt hpi
-    have h' := hright b
-    rw [e] at h'
-    omega
-  have hMR : Disjoint M R := Finset.disjoint_left.mpr fun j hj hj' => by
-    obtain ⟨a, _, rfl⟩ := Finset.mem_image.mp hj
-    obtain ⟨b, _, e⟩ := Finset.mem_image.mp hj'
-    have h := (hmid a).2
-    have h' := hright b
-    rw [e] at h'
-    omega
+  obtain ⟨hLM, hR⟩ : Disjoint L M ∧ Disjoint (L ∪ M) R := by
+    rw [Finset.disjoint_union_left]
+    simp only [L, M, R, Finset.disjoint_iff_ne, Finset.forall_mem_image]
+    exact ⟨fun a _ b _ => ((hfl a).trans_lt (hmid b).1).ne,
+      fun a _ b _ => ((hf a).1.trans_lt (hpi.trans (hright b))).ne,
+      fun a _ b _ => ((hmid a).2.trans (hright b)).ne⟩
   let deficit (j : Fin n) := D - d j
   have hLsum : ∑ j ∈ L, deficit j = (D + 1) * D := by
     dsimp only [L]
@@ -283,7 +229,7 @@ private theorem smooth_depth_budget {n : ℕ} (w : Fin n → ℕ) (hw : w ∈ sm
     calc
       _ ≤ (∑ j ∈ L, deficit j) + (∑ j ∈ M, deficit j) + ∑ j ∈ R, deficit j := by omega
       _ = ∑ j ∈ (L ∪ M) ∪ R, deficit j := by
-        rw [Finset.sum_union (Finset.disjoint_union_left.mpr ⟨hLR, hMR⟩), Finset.sum_union hLM]
+        rw [Finset.sum_union hR, Finset.sum_union hLM]
       _ ≤ _ := Finset.sum_le_sum_of_subset (Finset.subset_univ _)
   have hcap : wordCapacity w + ∑ j : Fin n, deficit j = n * D := by
     unfold wordCapacity
@@ -405,57 +351,29 @@ private theorem basin_capacity (m p : ℕ) (hm : 1 ≤ m) :
     wordCapacity (basin m p) = m * (2 * m + p - 1) := by
   let F (i : ℕ) := if i ≤ m then 0 else if i < 2 * m then i - m
     else if i < 3 * m + p then m else 4 * m + p - 1 - i
-  have hd (i : Fin (4 * m + p)) :
-      min ((Finset.univ.filter (· < i)).sup (basin m p))
-        ((Finset.univ.filter (i < ·)).sup (basin m p)) - basin m p i = F i.val :=
-    basin_depth m p hm i
   unfold wordCapacity
-  simp_rw [hd]
+  simp_rw [basin_depth m p hm]
   rw [Fin.sum_univ_eq_sum_range F (4 * m + p)]
-  have hfirst : ∑ k ∈ Finset.range (m + 1), F k = 0 := by
-    apply Finset.sum_eq_zero
-    intro k hk
-    have := Finset.mem_range.mp hk
-    simp only [F, ite_eq_left (by omega : k ≤ m)]
-  have hdesc : ∑ k ∈ Finset.range (m - 1), F (m + 1 + k) =
-      ∑ k ∈ Finset.range (m - 1), (k + 1) := by
-    apply Finset.sum_congr rfl
+  have hfirst : ∑ k ∈ Finset.range m, F k = 0 :=
+    Finset.sum_eq_zero fun k hk => ite_eq_left (Finset.mem_range.mp hk).le
+  have hbottom : ∑ k ∈ Finset.range (m + p), F (m + m + k) = (m + p) * m := by
+    rw [Finset.sum_const_nat (m := m), Finset.card_range]
     intro k hk
     have := Finset.mem_range.mp hk
     dsimp [F]
     split_ifs <;> omega
-  have hbottom : ∑ k ∈ Finset.range (m + p), F (m + 1 + (m - 1) + k) = (m + p) * m := by
-    calc
-      _ = ∑ _ ∈ Finset.range (m + p), m := by
-        apply Finset.sum_congr rfl
-        intro k hk
-        have := Finset.mem_range.mp hk
-        dsimp [F]
-        split_ifs <;> omega
-      _ = _ := by simp
-  have hasc : ∑ k ∈ Finset.range m, F (m + 1 + (m - 1) + (m + p) + k) =
-      ∑ k ∈ Finset.range m, (m - 1 - k) := by
-    apply Finset.sum_congr rfl
+  -- At the same offset on opposite slopes the two depths sum to m - 1.
+  have hpair : ∑ k ∈ Finset.range m, (F (m + k) + F (m + m + (m + p) + k)) =
+      m * (m - 1) := by
+    rw [Finset.sum_const_nat (m := m - 1), Finset.card_range]
     intro k hk
     have := Finset.mem_range.mp hk
     dsimp [F]
     split_ifs <;> omega
-  rw [show 4 * m + p = m + 1 + (m - 1) + (m + p) + m by omega,
+  rw [show 4 * m + p = m + m + (m + p) + m by omega,
     Finset.sum_range_add, Finset.sum_range_add, Finset.sum_range_add,
-    hfirst, hdesc, hbottom, hasc, zero_add]
-  have hreflect : ∑ k ∈ Finset.range m, (m - 1 - k) = ∑ k ∈ Finset.range m, k :=
-    Finset.sum_range_reflect (fun k : ℕ => k) m
-  rw [hreflect]
-  have hsucc : (∑ k ∈ Finset.range (m - 1), (k + 1)) = ∑ k ∈ Finset.range m, k := by
-    have h := Finset.sum_range_succ' (fun k : ℕ => k) (m - 1)
-    have he : m - 1 + 1 = m := by omega
-    rw [he] at h
-    simpa using h.symm
-  rw [hsucc]
-  have hs := Finset.sum_range_id_mul_two m
-  have ht : 2 * m + p - 1 = (m - 1) + (m + p) := by omega
-  rw [ht, Nat.mul_add]
-  nlinarith
+    hfirst, zero_add, hbottom, add_right_comm, ← Finset.sum_add_distrib, hpair,
+    Nat.mul_comm (m + p), ← Nat.mul_add, show m - 1 + (m + p) = 2 * m + p - 1 by omega]
 
 /-- **Maximum capacity of smooth words.** A smooth word is a word of positive integers with first
 letter $1$ whose consecutive letters differ by at most $1$. Let

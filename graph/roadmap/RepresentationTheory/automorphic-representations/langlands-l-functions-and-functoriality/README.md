@@ -2,6 +2,9 @@
 
 Godement–Jacquet global L-functions for GLₙ, general automorphic Langlands and Langlands–Shahidi L-functions, the global Jacquet–Langlands correspondence, Jacquet–Langlands and Cogdell–Piatetski-Shapiro converse theorems, the principle of Langlands functoriality, symmetric power lifts, and the generalized Ramanujan–Petersson conjecture.
 
+Mathematics Subject Classification (MSC2020): 11F66.
+
+- [Automorphic L-functions, integral formulas and converse theorems: core results](automorphic-l-functions-integral-core-results.md)
 - [Godement–Jacquet global L-function and functional equation for GLₙ](godement-jacquet-global-l-function-and-functional-equation.md)
 - [Automorphic Langlands L-function attached to an L-group representation](automorphic-langlands-l-function.md)
 - [Langlands–Shahidi method for meromorphic continuation of automorphic L-functions](langlands-shahidi-meromorphic-continuation.md)

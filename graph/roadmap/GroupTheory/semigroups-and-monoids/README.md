@@ -2,6 +2,9 @@
 
 Magmas, semigroups and monoids and their morphisms: units and invertible elements, commuting and semiconjugate elements, submonoids and subsemigroups, monoids and groups with zero, congruences and quotients, free magmas, semigroups and monoids, localization of commutative monoids, the Grothendieck group and Ore localization, opposites and adjoined identities; groups proper are under Groups, subgroups and quotients.
 
+Mathematics Subject Classification (MSC2020): 20M10.
+
+- [Green’s relations, Rees matrices and semilattice decompositions of semigroups: core results](green-s-relations-rees-matrices-core-results.md)
 - [Commutative binary operation](commutative-binary-operation.md)
 - [Abelian group of additive homomorphisms into an abelian group](hom-group-abelian.md)
 - [Multiplication-preserving maps and group homomorphisms](group-homomorphism.md)
@@ -27,4 +30,5 @@ Magmas, semigroups and monoids and their morphisms: units and invertible element
 - [Monoid homomorphisms and their products](monoid-homomorphisms-and-their-products/README.md)
 - [Monoid structure and transport](monoid-structure-and-transport/README.md)
 - [Submonoids and subsemigroups](submonoids-and-subsemigroups/README.md)
+- [Classes and constructions of semigroups](structure-and-classes-of-semigroups/README.md)
 - [Commutation, ideals and units](commutation-ideals-and-units/README.md)

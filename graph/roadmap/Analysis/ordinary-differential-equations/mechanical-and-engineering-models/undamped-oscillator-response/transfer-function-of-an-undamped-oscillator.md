@@ -25,7 +25,7 @@ Thus at real $s$ in the domain of the transformed equation, the one-sided Laplac
 
 ## Proof depends on
 
-- [Laplace identity throughout the open convergence half plane](laplace-identity-throughout-the-open-convergence-half-plane.md)
+- [Laplace identity for a driven oscillator on a right half-plane](laplace-identity-throughout-the-open-convergence-half-plane.md)
 
 ## Sources
 

@@ -9,6 +9,8 @@ module
 
 public import MathlibExt.Combinatorics.PseudorandomGrassmann.MarkFilter
 import MathlibExt.Combinatorics.PseudorandomGrassmann.HybridDerivative
+import Mathlib.Algebra.Module.LinearMap.DivisionRing
+import Mathlib.Data.FunLike.Fintype
 
 /-!
 # Descent by one marked direction

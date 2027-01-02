@@ -1,5 +1,8 @@
 # Hardy space
 
+Mathematics Subject Classification (MSC2020): 30H10.
+
+- [Hardy spaces of the disc: core results](hardy-spaces-of-the-disc-core-results.md)
 - [Boundary Hardy spaces and Szegő kernels on smooth domains](boundary-traces-and-szego-kernels/README.md)
 - [Squared norms of the Szegő kernel coefficients](norm-sq-szego-coeff.md)
 - [Szegő kernel coefficients lie in ℓ²](mem-p-szego-kernel.md)

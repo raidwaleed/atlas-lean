@@ -13,4 +13,4 @@ An ordered pair contributes one product. If two pairs yield the same value, the 
 
 ## In Mathlib
 
-- [A nonzero left factor gives a lower bound under cancellation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Pointwise/Finset.lean#L33 "Finset.card_le_card_mul_left₀")
+- [A nonzero left factor gives a lower bound under cancellation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Pointwise/Finset.lean#L33 "Finset.card_le_card_mul_left₀")

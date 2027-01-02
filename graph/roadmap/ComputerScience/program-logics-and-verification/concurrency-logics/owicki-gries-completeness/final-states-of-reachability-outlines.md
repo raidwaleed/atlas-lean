@@ -18,10 +18,7 @@ Here the same history value and the same original state are required in all the 
 
 - [Auxiliary variables of a parallel program](auxiliary-variables-of-a-parallel-program.md)
 - [Owicki–Gries proof system with auxiliary variables](owicki-gries-system-with-auxiliary-variables.md)
-
-## Expansion
-
-Give the joint reachability step for the exits of all components before projecting away the history. For one prescribed point in each of a nonempty set of distinct components, merge the separate witnesses with the same decoded records and final store into one execution reaching those points together. Adapt the Merging Lemma to the logging convention here: the intervening steps can include successful $\mathbf{await}\ B\ \mathbf{then}\ \mathbf{skip}\ \mathbf{end}$ and ordinary skips, not just tests. A false await guard gives no step.
+- [Merging component histories in arithmetic parallel programs](merging-component-histories.md)
 
 ## Sources
 

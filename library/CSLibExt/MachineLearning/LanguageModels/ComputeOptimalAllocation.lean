@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.MeanInequalities
 
 /-!
 # Compute-optimal split of parameters and tokens for a loss E + A/N^α + B/D^β
@@ -54,16 +53,6 @@ namespace Cslib.MachineLearning.ComputeOptimalAllocation
 
 variable {E A B α β C : ℝ}
 
--- The logarithm of the best number of parameters.
-private theorem log_best (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < β) (hC : 0 < C) :
-    Real.log ((α * A / (β * B)) ^ (1 / (α + β)) * (C / 6) ^ (β / (α + β))) =
-      (Real.log α + Real.log A - Real.log β - Real.log B) / (α + β) +
-        β / (α + β) * Real.log (C / 6) := by
-  rw [Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity),
-    Real.log_rpow (by positivity), Real.log_div (by positivity) (by positivity),
-    Real.log_mul hα.ne' hA.ne', Real.log_mul hβ.ne' hB.ne']
-  ring
-
 -- At the best split the parameter term is `β/(α + β)` and the data term `α/(α + β)` of
 -- `T = (α + β)(A/β)^{β/(α+β)} (B/α)^{α/(α+β)} (C/6)^{-αβ/(α+β)}`.
 private theorem best_terms (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < β) (hC : 0 < C) :
@@ -73,49 +62,18 @@ private theorem best_terms (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < �
       (C / 6) ^ (-(α * β / (α + β)))
     A * N₀ ^ (-α) = β / (α + β) * T ∧ B * D₀ ^ (-β) = α / (α + β) * T := by
   intro N₀ D₀ T
-  have hN : 0 < N₀ := by positivity
-  have hD : 0 < D₀ := by positivity
-  have hT : 0 < T := by positivity
-  have hlN := log_best hA hB hα hβ hC
-  have hab : α + β ≠ 0 := by positivity
-  have hlT : Real.log T = Real.log (α + β) +
-      β / (α + β) * (Real.log A - Real.log β) + α / (α + β) * (Real.log B - Real.log α) -
-        α * β / (α + β) * Real.log (C / 6) := by
-    simp only [T]
-    rw [Real.log_mul (by positivity) (by positivity), Real.log_mul (by positivity) (by positivity),
-      Real.log_mul (by positivity) (by positivity), Real.log_rpow (by positivity),
-      Real.log_rpow (by positivity), Real.log_rpow (by positivity),
-      Real.log_div hA.ne' hβ.ne', Real.log_div hB.ne' hα.ne']
-    ring
-  constructor
-  · refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-    rw [Real.log_mul hA.ne' (by positivity), Real.log_rpow hN, hlN,
-      Real.log_mul (by positivity) hT.ne', hlT, Real.log_div hβ.ne' hab]
-    field_simp
-    ring
-  · refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_
-    rw [Real.log_mul hB.ne' (by positivity), Real.log_rpow hD, Real.log_div (by positivity) hN.ne',
-      hlN, Real.log_mul (by positivity) hT.ne', hlT, Real.log_div hα.ne' hab]
-    field_simp
-    ring
+  constructor <;>
+    refine Real.log_injOn_pos (Set.mem_Ioi.2 (by positivity)) (Set.mem_Ioi.2 (by positivity)) ?_ <;>
+    simp (disch := positivity) only [D₀, N₀, T, Real.log_mul, Real.log_div, Real.log_rpow] <;>
+    field_simp <;> ring
 
 -- `β k^{-α} + α k^β ≥ α + β` for `k > 0`, with equality exactly at `k = 1`.
 private theorem factor_ge (hα : 0 < α) (hβ : 0 < β) {k : ℝ} (hk : 0 < k) :
-    α + β ≤ β * k ^ (-α) + α * k ^ β ∧ (β * k ^ (-α) + α * k ^ β = α + β → k = 1) := by
-  have hab : 0 < α + β := add_pos hα hβ
-  have hge : α + β ≤ β * k ^ (-α) + α * k ^ β := by
-    have h := Real.geom_mean_le_arith_mean2_weighted (w₁ := β / (α + β)) (w₂ := α / (α + β))
-      (by positivity) (by positivity) (Real.rpow_nonneg hk.le (-α)) (Real.rpow_nonneg hk.le β)
-      (by field_simp; ring)
-    rw [← Real.rpow_mul hk.le, ← Real.rpow_mul hk.le, ← Real.rpow_add hk,
-      show -α * (β / (α + β)) + β * (α / (α + β)) = 0 by ring, Real.rpow_zero] at h
-    calc α + β = (α + β) * 1 := (mul_one _).symm
-      _ ≤ (α + β) * (β / (α + β) * k ^ (-α) + α / (α + β) * k ^ β) :=
-          mul_le_mul_of_nonneg_left h hab.le
-      _ = β * k ^ (-α) + α * k ^ β := by field_simp
-  refine ⟨hge, fun heq => ?_⟩
-  by_contra hk1
-  rw [Real.rpow_def_of_pos hk, Real.rpow_def_of_pos hk] at heq
+    α + β ≤ β * k ^ (-α) + α * k ^ β ∧ (β * k ^ (-α) + α * k ^ β = α + β ↔ k = 1) := by
+  by_cases hk1 : k = 1
+  · simp [hk1, add_comm]
+  suffices h : α + β < β * k ^ (-α) + α * k ^ β from ⟨h.le, iff_of_false h.ne' hk1⟩
+  rw [Real.rpow_def_of_pos hk, Real.rpow_def_of_pos hk]
   have ht0 : Real.log k ≠ 0 := fun h => hk1 (by rw [← Real.exp_log hk, h, Real.exp_zero])
   have h1 := Real.add_one_le_exp (Real.log k * -α)
   have h3 := Real.add_one_lt_exp (show Real.log k * β ≠ 0 from mul_ne_zero ht0 hβ.ne')
@@ -184,35 +142,14 @@ theorem best_split (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < β) (hC :
     linarith
   obtain ⟨hsplit, hbest⟩ := split_loss hA hB hα hβ hC hkpos
   obtain ⟨hge, heq1⟩ := factor_ge hα hβ hkpos
-  have hT : 0 < (α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
-      (C / 6) ^ (-(α * β / (α + β))) := by positivity
   have hab : 0 < α + β := by positivity
-  have hφ : 1 ≤ (β * k ^ (-α) + α * k ^ β) / (α + β) := by
-    rw [le_div_iff₀ hab]
-    linarith
-  have hLN : L N D - E = (β * k ^ (-α) + α * k ^ β) / (α + β) *
-      ((α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
-        (C / 6) ^ (-(α * β / (α + β)))) := by
-    rw [← hsplit, hNk, hDk]
-    simp only [L]
-    ring
-  have hL0 : L N₀ D₀ - E = (α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
-      (C / 6) ^ (-(α * β / (α + β))) := by
-    rw [← hbest]
-    simp only [L]
-    ring
-  refine ⟨by nlinarith, ⟨fun h => ?_, fun h => ?_⟩⟩
-  · have hφ1 : (β * k ^ (-α) + α * k ^ β) / (α + β) = 1 := by
-      have : (β * k ^ (-α) + α * k ^ β) / (α + β) * ((α + β) * (A / β) ^ (β / (α + β)) *
-          (B / α) ^ (α / (α + β)) * (C / 6) ^ (-(α * β / (α + β)))) =
-          1 * ((α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
-          (C / 6) ^ (-(α * β / (α + β)))) := by
-        rw [← hLN, one_mul, ← hL0, h]
-      exact mul_right_cancel₀ hT.ne' this
-    have hk1 : k = 1 := heq1 (by rw [div_eq_one_iff_eq hab.ne'] at hφ1; exact hφ1)
-    rw [hNk, hk1, one_mul]
-  · have hk1 : k = 1 := by rw [hk, h, div_self hN.ne']
-    rw [hNk, hDk, hk1, one_mul, div_one]
+  have hT : 0 < A * N₀ ^ (-α) + B * D₀ ^ (-β) := by positivity
+  rw [← hbest] at hsplit
+  dsimp only [L]
+  rw [add_assoc, add_assoc E (A * N ^ (-α)), hNk, hDk, hsplit, add_le_add_iff_left,
+    add_right_inj]
+  refine ⟨le_mul_of_one_le_left hT.le ((le_div_iff₀ hab).mpr (by rwa [one_mul])), ?_⟩
+  rw [mul_eq_right₀ hT.ne', div_eq_one_iff_eq hab.ne', mul_eq_right₀ hN.ne', heq1]
 
 /-- **For a loss $E + AN^{-\alpha} + BD^{-\beta}$ with $A, B, \alpha, \beta > 0$ and a compute
 budget $C = 6ND > 0$ with real $N, D > 0$, the parameter term and the token term stand in the ratio
@@ -289,35 +226,21 @@ theorem misallocation (hA : 0 < A) (hB : 0 < B) (hα : 0 < α) (hβ : 0 < β) (h
   obtain ⟨hge, heq1⟩ := factor_ge hα hβ hk
   have hab : 0 < α + β := by positivity
   have hφpos : 0 < φ := by positivity
-  have hLk : L (k * N₀) (D₀ / k) - E = φ * ((α + β) * (A / β) ^ (β / (α + β)) *
-      (B / α) ^ (α / (α + β)) * (C / 6) ^ (-(α * β / (α + β)))) := by
-    rw [← hsplit]
-    simp only [L]
-    ring
-  have hL0 : L N₀ D₀ - E = (α + β) * (A / β) ^ (β / (α + β)) * (B / α) ^ (α / (α + β)) *
-      (C / 6) ^ (-(α * β / (α + β))) := by
-    rw [← hbest]
-    simp only [L]
-    ring
-  refine ⟨by rw [hLk, hL0], ?_, ⟨fun h => heq1 ?_, fun h => ?_⟩, ?_⟩
-  · simp only [φ]
-    rw [le_div_iff₀ hab]
-    linarith
-  · simp only [φ] at h
-    rwa [div_eq_one_iff_eq hab.ne'] at h
-  · simp only [φ]
-    rw [h, Real.one_rpow, Real.one_rpow, mul_one, mul_one, add_comm, div_self hab.ne']
-  · -- The best split with the compute `C φ^{-(α+β)/(αβ)}` has the loss `E + φ T`.
-    have hγ : α * β / (α + β) ≠ 0 := by positivity
-    have hpow : (C * φ ^ (-((α + β) / (α * β))) / 6) ^ (-(α * β / (α + β))) =
-        (C / 6) ^ (-(α * β / (α + β))) * φ := by
-      rw [show C * φ ^ (-((α + β) / (α * β))) / 6 = C / 6 * φ ^ (-((α + β) / (α * β))) by ring,
-        Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hφpos.le]
-      congr 1
-      rw [show -((α + β) / (α * β)) * -(α * β / (α + β)) = 1 by field_simp, Real.rpow_one]
-    have hLk' := hLk
-    simp only [Lmin]
-    rw [hpow]
-    linarith
+  have hLk : L (k * N₀) (D₀ / k) - E = φ * (L N₀ D₀ - E) := by
+    simp only [L, add_assoc, add_sub_cancel_left]
+    rw [hsplit, hbest]
+  refine ⟨hLk, (le_div_iff₀ hab).mpr (by rwa [one_mul]),
+    (div_eq_one_iff_eq hab.ne').trans heq1, ?_⟩
+  -- The best split with the compute `C φ^{-(α+β)/(αβ)}` has the loss `E + φ T`.
+  have hγ : α * β / (α + β) ≠ 0 := by positivity
+  have hpow : (C * φ ^ (-((α + β) / (α * β))) / 6) ^ (-(α * β / (α + β))) =
+      (C / 6) ^ (-(α * β / (α + β))) * φ := by
+    rw [show C * φ ^ (-((α + β) / (α * β))) / 6 = C / 6 * φ ^ (-((α + β) / (α * β))) by ring,
+      Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hφpos.le]
+    congr 1
+    rw [show -((α + β) / (α * β)) * -(α * β / (α + β)) = 1 by field_simp, Real.rpow_one]
+  dsimp only [Lmin, L]
+  rw [hpow, add_assoc E (A * _), hsplit]
+  ring
 
 end Cslib.MachineLearning.ComputeOptimalAllocation

@@ -23,7 +23,7 @@ variance one.
 ## Depends on
 
 - [Achaz's weighted estimator](../../coalescent-theory/site-frequency-spectrum/site-frequency-spectrum-under-variable-populatio/theta-weighted.md)
-- [General linear neutrality tests](../linear-and-optimal-neutrality-tests/general-linear-neutrality-tests-and-weight-consistent-scaling.md)
+- [General linear neutrality tests](../linear-and-optimal-neutrality-tests/linear-neutrality-test.md)
 
 ## Proof depends on
 

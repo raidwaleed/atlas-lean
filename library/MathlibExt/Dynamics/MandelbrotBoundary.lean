@@ -1402,20 +1402,6 @@ private theorem At_ne_zero {z : ℂ} (hz : z ∈ p.At) (n : ℕ) : (fl p.l0)^[n]
   rw [h2, iterate_add_apply, h, iter_zero] at h1
   exact h1 rfl
 
-private theorem At_asymp {z : ℂ} (hz : z ∈ p.At) (ε R : ℝ) (hε : 0 < ε) :
-    ∃ i : ℕ, ∃ a : ℝ, R ≤ a ∧ 0 < a ∧ ‖p.W ((fl p.l0)^[p.q * i] z) - a‖ ≤ ε * a := by
-  have hs : ∀ i, (fl p.l0)^[p.q * (i + 1)] z = (fl p.l0)^[p.q] ((fl p.l0)^[p.q * i] z) := by
-    intro i; rw [← iterate_add_apply]; congr 2; ring
-  refine seq_asymp (U := fun i => p.W ((fl p.l0)^[p.q * i] z)) p.R₁_pos ?_ ?_
-    (by simpa using hz.2.1)
-    (by simpa using hz.2.2) ε R hε
-  · intro i hi
-    rw [hs]; exact (p.R₁_spec (p.At_orbit hz i).1 hi).2
-  · intro ε hε
-    obtain ⟨R, hR, h⟩ := p.one_step_l0 ε hε
-    refine ⟨R, hR, fun i hi => ?_⟩
-    rw [hs]; exact (h _ (p.At_orbit hz i).1 hi).2
-
 /-- Right inverse branch of `W` off `0`, depending on a root `b` of `-(q * A)`. -/
 private noncomputable def chi (b w : ℂ) : ℂ := (b * Complex.exp (Complex.log w / p.q))⁻¹
 

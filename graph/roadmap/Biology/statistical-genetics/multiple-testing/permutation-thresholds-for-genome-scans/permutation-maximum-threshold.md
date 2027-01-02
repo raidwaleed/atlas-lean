@@ -6,7 +6,7 @@ $$T^{\max}(y, G) = \max_{\ell \in L} T_\ell(y, G).$$
 
 For a permutation $\pi$ of $\{1, \dots, n\}$ write $y_\pi = (y_{\pi(1)}, \dots, y_{\pi(n)})$: the trait values are shuffled among individuals while every individual's marker data stay intact, so linkage and linkage disequilibrium among markers are preserved and only the trait–genotype association is broken.
 
-Draw permutations $\pi_1, \dots, \pi_M$ independently and uniformly at random and record $T^{\max}_m = T^{\max}(y_{\pi_m}, G)$. The empirical genome-wide threshold at level $\alpha \in (0, 1)$ is the $100(1 - \alpha)$ percentile of $T^{\max}_1, \dots, T^{\max}_M$; a position $\ell$ is declared significant when $T_\ell(y, G)$ exceeds it. A single threshold applies to every position, so the procedure controls the experiment-wise (genome-wide) rather than the per-position error rate.
+Draw permutations $\pi_1, \dots, \pi_M$ independently and uniformly at random and record $T^{\max}_m = T^{\max}(y_{\pi_m}, G)$. The empirical genome-wide threshold at level $\alpha \in (0, 1)$ is the $100(1 - \alpha)$ percentile of $T^{\max}_1, \dots, T^{\max}_M$; a position $\ell$ is declared significant when $T_\ell(y, G)$ exceeds it. A single threshold applies to every position, so, when under the null hypothesis the trait vector is exchangeable given the genotypes (assumed here; source not consulted), the procedure controls the experiment-wise (genome-wide) error rate at level $\alpha$, up to Monte Carlo error in $M$, rather than the per-position error rate.
 
 ## Expansion
 

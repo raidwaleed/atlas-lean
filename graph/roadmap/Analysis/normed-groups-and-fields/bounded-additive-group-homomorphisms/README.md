@@ -12,5 +12,5 @@ Additivity converts control at zero into control over differences everywhere. No
 
 ## In Mathlib
 
-- [Lifting a controlled surjectivity bound to a closure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/ControlledClosure.lean#L35 "controlled_closure_of_complete") (`Analysis/Normed/Group/ControlledClosure`)
-- [The induced homomorphism on completions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/HomCompletion.lean#L64 "NormedAddGroupHom.completion") (`Analysis/Normed/Group/HomCompletion`)
+- [Lifting a controlled surjectivity bound to a closure](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/ControlledClosure.lean#L34 "controlled_closure_of_complete") (`Analysis/Normed/Group/ControlledClosure`)
+- [The induced homomorphism on completions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/HomCompletion.lean#L66 "NormedAddGroupHom.completion") (`Analysis/Normed/Group/HomCompletion`)

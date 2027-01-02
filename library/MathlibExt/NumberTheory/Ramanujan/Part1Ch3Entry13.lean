@@ -600,19 +600,6 @@ private theorem abel_tsum_zero (a : ℝ) :
     exact hasSum_ite_eq 0 1
   exact hsum.tsum_eq
 
-private theorem abel_tsum_nat_pow (m : ℕ) (a : ℝ) (ha : |a| ≥ Real.exp 1) :
-    (∑' k : ℕ, abelTerm k (m : ℝ) * (1 / a) ^ k / (Nat.factorial k : ℝ))
-      = (∑' k : ℕ, abelTerm k 1 * (1 / a) ^ k / (Nat.factorial k : ℝ)) ^ m := by
-  induction m with
-  | zero =>
-      simp only [Nat.cast_zero, pow_zero]
-      exact abel_tsum_zero a
-  | succ n ih =>
-      have hstep := abel_tsum_mul (n : ℝ) 1 a ha
-      have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
-      rw [hcast, ← hstep, ih]
-      ring
-
 private theorem hasDerivAt_abelTerm_all (k : ℕ) (t : ℝ) :
     HasDerivAt (fun t => abelTerm k t)
       (if k = 0 then 0 else if k = 1 then 1

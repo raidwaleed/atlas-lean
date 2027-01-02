@@ -97,9 +97,10 @@ Here the mean-fitness term is bounded once using `∑ₖ yₖ(t) ≤ 1`, so that
   the first case. There the limit equations can have a stationary probability vector with
   `ρ₀ > 0` (as for `a = 1`, `f(0) = e` and `f(k) = k / (k + 3)` for `k ≥ 1`, where the stationary
   recursion has a summable solution), and the source's argument does not settle the limit.
-* The basins theorem of the infinite system (Dalmau, Theorem 3.1) and its deterministic Moran
-  analogue, which `WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted` states; its last
-  clause (convergence to `0` outside every basin) has the extra hypothesis that
+* The basins theorem of the infinite system (Dalmau, Theorem 3.1), proved in
+  `Domains.Biology.Dynamics.QuasispeciesLongGenomeEigenInfiniteBasins`, and its deterministic
+  Moran analogue, proved in `Domains.Biology.Dynamics.QuasispeciesLongGenomeMoranInfiniteBasins`;
+  its last clause (convergence to `0` outside every basin) has the extra hypothesis that
   `f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`. Dalmau states that clause
   without the condition; the condition corrects it.
 

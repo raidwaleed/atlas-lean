@@ -27,9 +27,9 @@ Generic polynomial-time helpers over canonical framed bit strings, extending
   framed list of keyed records has length `n > 0` and carries keys `0, 1, …, n - 1` in strictly
   increasing order, without iterating up to a binary natural number.
 
-These helpers generalise private code of
-`CSLibExt.Complexity.NPComplete.SimpleMaxCutCoBipartiteMemNP`: its `splice`, its `ordered`
-key-range check with `ordered_eq`, and the polynomial-time bound of that check.
+These helpers generalise code that was private to
+`CSLibExt.Complexity.NPComplete.SimpleMaxCutCoBipartiteMemNP`: the splicing of two framed lists,
+a key-range check with its characterization, and the polynomial-time bound of that check.
 -/
 
 @[expose] public section

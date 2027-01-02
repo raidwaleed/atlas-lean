@@ -1,8 +1,9 @@
 # The sign changes of $(X + 1)^n P$ are non-increasing in $n$
 
 For a polynomial $P$ over a
-linearly ordered ring, the number of sign changes of the coefficients of $(X + 1)^n P$ is a
-non-increasing function of the natural number $n$.
+ring with a linear order compatible with addition, the number of sign changes of the coefficients
+of $(X + 1)^n P$ is a non-increasing function of the natural number $n$. The statement in the
+source below, for a nonzero real polynomial, is a special case.
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/non-euclidean-plates-and-incompatibility/linearity-of-the-bracket-in-its-first-argument.md"}], "id": "af_723c845047b2f85701b38c4f", "object": [{"location": {"declaration": "Elasticity.MongeAmpereAiry.mongeAmpereBracket_linear_left"}}]}

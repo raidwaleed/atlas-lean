@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Distributions.Hypergeometric
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic
+import Mathlib.Data.Nat.Choose.Vandermonde
 
 @[expose] public section
 namespace MathlibExt.Probability

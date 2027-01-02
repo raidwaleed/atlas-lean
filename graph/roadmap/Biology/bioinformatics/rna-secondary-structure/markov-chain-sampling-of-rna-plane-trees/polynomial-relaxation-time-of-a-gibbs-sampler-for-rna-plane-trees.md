@@ -20,7 +20,7 @@ Write $P_m$ for the transition matrix of $\mathcal{M}$ on $\Omega_m$; $\mathrm{G
 3. $\tau_{\mathrm{rel}}(m) = O(m^7)$ as $m \to \infty$.
 4. There is $C > 0$ such that, for every $m \ge 1$: $\mathrm{Gap}(P_m) > 0$, $\tau_{\mathrm{rel}}(m) \le C m^7$, and, for every $0 < \varepsilon < 1$, some $t$ has the property defining $\tau(\varepsilon)$, $\tau(\varepsilon) \le \lceil \tau_{\mathrm{rel}}(m) \log(1/(\pi_{\min}\varepsilon)) \rceil$ and $\tau(\varepsilon) \le \lceil C m^7 ((2(|\alpha| + |\beta|) + \log 4) m + \log(1/\varepsilon)) \rceil$.
 
-## Expansion
+## Proof sketch
 
 The proof bounds the spectral gap through four nested decompositions. The decomposition theorems used are Martin–Randall, $\mathrm{Gap}(P) \ge \tfrac12 \mathrm{Gap}(\bar P)\min_i \mathrm{Gap}(P_i)$, and Hermon–Salez, $\mathrm{Gap}(P) \ge \min\{\chi\, \mathrm{Gap}(\bar P), \min_i \mathrm{Gap}(P_i)\}$.
 

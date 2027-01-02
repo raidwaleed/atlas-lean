@@ -25,13 +25,15 @@ public import CSLibExt.Complexity.KeyTheorems.DinurGapAmplificationDefs
 
 @[expose] public section
 
-namespace MetaMathlibExt.Complexity.KeyTheorems.DinurGapAmplification
+namespace MetaMathlibExt.Complexity.KeyTheorems.DinurGapAmplification.ExactVariables
 
 open Cslib.Complexity.Classes
 open MetaMathlibExt.ComplexityTheory
 
 /-!
 # Dinur's gap amplification: the combinatorial PCP theorem
+
+## Original open request (historical wording, not a statement of the cited paper)
 
 Dinur's proof of the PCP theorem proceeds by *gap amplification* for 2CSPs (binary
 constraint satisfaction problems): a polynomial-time transformation that keeps the variable
@@ -127,6 +129,10 @@ $1 - \min(\alpha', c' \min(\alpha, c\delta))$.
 The constants $c$ and $c'$ are not tied together: the statement does not assert $c' c > 1$, so
 the composed map $R \circ A$ need not enlarge the gap.
 
+The proved theorem requires amplification only for alphabet sizes up to $S_0$ and allows up to
+$V(m + n + 1)$ output variables for $m$ constraints and $n$ input variables; Dinur's paper does
+not state the stronger requirement of exactly $n$ output variables for every alphabet size.
+
 Source: I. Dinur, "The
 PCP theorem by gap amplification", Journal of the ACM 54 (2007), 12:1-12:44 (Proceedings
 of the Thirty-Eighth Annual ACM Symposium on Theory of Computing, STOC 2006, 241-250). -/
@@ -153,4 +159,4 @@ public theorem_wanted dinur_gap_amplification :
               ∀ assign, cspVal (Tred (Tamp I)) assign ≤
                 1 - min α' (c' * min α (c * δ))
 
-end MetaMathlibExt.Complexity.KeyTheorems.DinurGapAmplification
+end MetaMathlibExt.Complexity.KeyTheorems.DinurGapAmplification.ExactVariables

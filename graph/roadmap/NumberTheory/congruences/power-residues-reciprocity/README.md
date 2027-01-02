@@ -2,6 +2,9 @@
 
 Quadratic and cubic residues, Legendre, Jacobi and Kronecker symbols, quadratic reciprocity and its extensions, Legendre-symbol sums.
 
+Mathematics Subject Classification (MSC2020): 11A15.
+
+- [Power residues and reciprocity laws: core results](power-residues-and-reciprocity-laws-core-results.md)
 - [Consecutive power residues](consecutive-power-residues/README.md)
 - [Cubic residue symbol](cubic-residue-symbol/README.md)
 - [Eisenstein's lemma](eisenstein-s-lemma/README.md)

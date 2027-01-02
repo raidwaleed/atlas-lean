@@ -2,6 +2,9 @@
 
 How many edges or copies of a subgraph a graph can have while avoiding a forbidden structure: Turán and Zarankiewicz problems, saturation, and extremal graphs of given girth.
 
+Mathematics Subject Classification (MSC2020): 05C35.
+
+- [Extremal graph theory: core results](extremal-graph-theory-core-results.md)
 - [Balanced subgraphs](balanced-subgraphs/README.md)
 - [Bipartite subgraphs and max cut](bipartite-subgraphs-and-max-cut/README.md)
 - [Books in graphs](books-in-graphs/README.md)

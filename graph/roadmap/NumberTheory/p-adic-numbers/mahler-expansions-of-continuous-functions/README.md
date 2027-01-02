@@ -12,5 +12,5 @@ Taking one forward difference lowers the index of a binomial polynomial by one. 
 
 ## In Mathlib
 
-- [`PadicInt.fwdDiff_tendsto_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/MahlerBasis.lean#L220 "PadicInt.fwdDiff_tendsto_zero") — the forward differences at zero tend to zero.
-- [`PadicInt.mahlerEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/MahlerBasis.lean#L353 "PadicInt.mahlerEquiv") — the coefficient map is an isometric linear equivalence onto the sequences tending to zero.
+- [`PadicInt.fwdDiff_tendsto_zero`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/MahlerBasis.lean#L220 "PadicInt.fwdDiff_tendsto_zero") — the forward differences at zero tend to zero.
+- [`PadicInt.mahlerEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/MahlerBasis.lean#L352 "PadicInt.mahlerEquiv") — the coefficient map is an isometric linear equivalence onto the sequences tending to zero.

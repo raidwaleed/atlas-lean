@@ -13,8 +13,8 @@ import all CSLibExt.Complexity.NPComplete.LongestDirectedPathMemNP
 /-!
 # Tests for the LONGEST DIRECTED PATH verifier
 
-Check the weight threshold on a sparse instance, suffix sums, repeated vertices, duplicate
-ordered pairs with different weights and malformed inputs.
+Check the weight threshold on a sparse instance, arc weights, truncated paths, repeated vertices,
+duplicate ordered pairs with different weights and malformed inputs.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.LongestDirectedPathMemNP
@@ -24,45 +24,30 @@ open MetaMathlibExt.Complexity.NPComplete.LongestDirectedPath
 
 example : longestDirectedPathDec ∈ Cslib.Complexity.NP := longestDirectedPath_mem_NP
 
-private theorem accepts (i : LongestDirectedPathInstance) (l : List (ℕ × ℕ)) :
-    verify (bitEncode i, bitEncode l) = true ↔ WellFormed i ∧ Certifies i l := by
-  simp only [verify, bitDecode_bitEncode, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    checkInstance_iff (bitDecode_bitEncode i),
-    checkPath_iff (bitDecode_bitEncode i) (bitDecode_bitEncode l)]
-
 private abbrev sparse : LongestDirectedPathInstance :=
   (2 ^ 40, [(0, 1, 3), (1, 2, 5), (1, 0, 2)], 8, 0, 2)
 
 -- The two arcs attain the threshold exactly; no enumeration of the vertex set is needed.
-example : verify (bitEncode sparse, bitEncode ([(0, 8), (1, 5), (2, 0)] : List (ℕ × ℕ))) = true := by
-  rw [accepts]
-  constructor
-  · unfold WellFormed; decide
-  · simp [Certifies, Valid, Links, Link, ends]
+example : Check sparse [(0, 1, 3), (1, 2, 5)] := by decide
+
+-- The same path fails when the threshold is one more.
+example : ¬ Check (2 ^ 40, [(0, 1, 3), (1, 2, 5), (1, 0, 2)], 9, 0, 2) [(0, 1, 3), (1, 2, 5)] := by
+  decide
 
 -- A truncated certificate cannot pass even on this yes-instance.
-example : verify (bitEncode sparse, [true]) = false := by
-  have h : bitDecode (α := List (ℕ × ℕ)) [true] = none := rfl
-  simp [verify, h]
+example : ¬ Check sparse [(0, 1, 3)] := by decide
 
--- Increasing the first sum without increasing the arc length fails the addition check.
-example : verify (bitEncode sparse, bitEncode ([(0, 9), (1, 5), (2, 0)] : List (ℕ × ℕ))) = false := by
-  rw [← Bool.not_eq_true, accepts]
-  simp [Certifies, Valid, Links, Link, ends, sparse]
+-- Increasing the first weight above the listed arc length fails the check.
+example : ¬ Check sparse [(0, 1, 4), (1, 2, 5)] := by decide
 
--- All sums are correct for this walk, but it revisits 0 and 1.
-example : verify (bitEncode sparse,
-    bitEncode ([(0, 13), (1, 10), (0, 8), (1, 5), (2, 0)] : List (ℕ × ℕ))) = false := by
-  rw [← Bool.not_eq_true, accepts]
-  simp [Certifies, Valid]
+-- All arcs of this walk are listed, but it revisits 0 and 1.
+example : ¬ Check sparse [(0, 1, 3), (1, 0, 2), (0, 1, 3), (1, 2, 5)] := by decide
 
-example (w : List Bool) : verify (bitEncode ((2, [(0, 1, 3), (0, 1, 4)], 3, 0, 1) :
-    LongestDirectedPathInstance), w) = false := by
-  rw [← Bool.not_eq_true]
-  simp [verify, checkInstance_iff (bitDecode_bitEncode _), WellFormed]
+example (c : List (ℕ × ℕ × ℕ)) : ¬ Check (2, [(0, 1, 3), (0, 1, 4)], 3, 0, 1) c := by
+  simp [Check, WellFormed]
 
-example (w : List Bool) : verify ([true], w) = false := by
+example : longestDirectedPathDec [true] = false := by
   have h : bitDecode (α := LongestDirectedPathInstance) [true] = none := rfl
-  simp [verify, h]
+  simp [longestDirectedPathDec, h]
 
 end CSLibExtTest.Complexity.NPComplete.LongestDirectedPathMemNP

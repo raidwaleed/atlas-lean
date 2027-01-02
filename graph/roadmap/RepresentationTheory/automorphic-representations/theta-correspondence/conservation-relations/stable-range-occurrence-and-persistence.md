@@ -14,11 +14,13 @@ In particular some $\sigma \in t$ has $\pi \in R_\sigma$.
 
 ## Proof depends on
 
-Its proof is that of the sources below, as the Expansion describes.
+- [Evaluation at zero on the hyperbolic oscillator representation](hyperbolic-plane-evaluation.md), for the trivial quotient used when adding a hyperbolic plane in the persistence principle
+
+The other proof inputs are listed under Expansion.
 
 ## Expansion
 
-A good expansion adds, as separate pages, with $t^\circ_U$ and $d_{D,\epsilon}$ as on the page of the [anti-split Witt tower](anti-split-witt-tower.md): Proposition 5.6, that for $\sigma_1$ and $\sigma_2$ in the Grothendieck group $\widehat{W}_U$ of $\widehat{W}^+_U$ (with $R_\sigma$ empty for $\sigma \notin \widehat{W}^+_U$) whose difference represents $t^\circ_U$ and whose dimensions add up to $2 \dim U + d_{D,\epsilon} - 2$, every $\pi$ genuine with respect to $\sigma_1$ lies in $R_{\sigma_1} \cup R_{\sigma_2}$; Proposition 1.7, that two Witt towers of $-\epsilon$-Hermitian spaces whose difference is the anti-split tower have anisotropic degrees adding up to $d_{D,\epsilon}$; the nonvanishing of $\mathrm{Hom}_{\bar G(U)}(\omega_U, 1_U)$, for the hyperbolic plane $H_U = (H, \omega_U)$ and the trivial representation $1_U$ of $\bar G(U)$; for archimedean $F$, the stable-range occurrence result of Protsak and Przebinda; and the archimedean persistence principle, which the source states without a citation (§7.2, p. 43).
+A good expansion adds, as separate pages, with $t^\circ_U$ and $d_{D,\epsilon}$ as on the page of the [anti-split Witt tower](anti-split-witt-tower.md): Proposition 5.6, that for $\sigma_1$ and $\sigma_2$ in the Grothendieck group $\widehat{W}_U$ of $\widehat{W}^+_U$ (with $R_\sigma$ empty for $\sigma \notin \widehat{W}^+_U$) whose difference represents $t^\circ_U$ and whose dimensions add up to $2 \dim U + d_{D,\epsilon} - 2$, every $\pi$ genuine with respect to $\sigma_1$ lies in $R_{\sigma_1} \cup R_{\sigma_2}$; Proposition 1.7, that two Witt towers of $-\epsilon$-Hermitian spaces whose difference is the anti-split tower have anisotropic degrees adding up to $d_{D,\epsilon}$; for archimedean $F$, the stable-range occurrence result of Protsak and Przebinda; and the archimedean persistence principle, which the source states without a citation (§7.2, p. 43).
 
 ## Sources
 

@@ -9,421 +9,217 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.LinearArboricityTwoRecognitionDefs
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import MathlibExt.Combinatorics.SimpleGraph.ForestAdjMatrixRank
 
 /-!
 # Linear arboricity at most two is in NP
 
-The certificate consists of two tables. Each input edge must be covered in both directions
-by one table. A row for `u → v` gives a second possible neighbour `z` of `u` and a cut `S`
-containing `u` but not `v`. Comparing the row with every other row checks that all arcs out of
-`u` end at `v` or `z`, and that only `u → v` leaves `S`. Thus every covered edge is a bridge.
-The tables need not be disjoint: assign edges covered by both to the first forest.
+The certificate consists of two lists of vertices. A list covers an edge when both endpoints
+occur in it and their first positions differ by one. The verifier checks that the instance is
+well formed and that one of the two lists covers each input edge.
 
-For completeness take the cuts from reachability after deleting one edge, listing only incident
-vertices. This keeps the certificate polynomial even when the binary vertex count is large.
+The positions in one list, extended injectively to the vertices it omits, send every edge it covers
+to two consecutive natural numbers. Thus a graph whose edges are all covered by one list is acyclic
+and has maximum degree at most two. An edge may be covered by both lists: assign it to the first
+forest.
+
+For completeness number the vertices of a linear forest so that adjacent vertices get consecutive
+numbers: by induction, remove a leaf and insert it next to its neighbour. Listing only endpoints of
+input edges in this order keeps the constructed certificate polynomial even when the binary vertex
+count is large.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.LinearArboricityTwoRecognition
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory SimpleGraph
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding SimpleGraph
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Row := (ℕ × ℕ) × ℕ × List ℕ
-private abbrev Table := List Row
+-- Both endpoints occur in the list, at first positions that differ by one.
+private def covers (p : List ℕ) (e : ℕ × ℕ) : Bool :=
+  decide (e.1 ∈ p) && decide (e.2 ∈ p) &&
+    (decide (p.idxOf e.1 + 1 = p.idxOf e.2) || decide (p.idxOf e.2 + 1 = p.idxOf e.1))
 
-private def compatible (r s : Row) : Bool :=
-  (!(decide (r.1.1 = s.1.1)) || (decide (r.1.2 = s.1.2) || decide (r.2.1 = s.1.2))) &&
-  (decide (r.1 = s.1) || (!(decide (s.1.1 ∈ r.2.2)) || decide (s.1.2 ∈ r.2.2)))
+private def check (z : LinearArboricityTwoRecognitionInstance × List ℕ × List ℕ) : Bool :=
+  decide z.1.2.Nodup && (z.1.2.all fun e => decide (e.1 < z.1.1 ∧ e.2 < z.1.1) &&
+    !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ z.1.2)) &&
+  z.1.2.all fun e => covers z.2.1 e || covers z.2.2 e
 
-private def valid (t : Table) : Bool :=
-  t.all fun r => decide (r.1.1 ∈ r.2.2) && !(decide (r.1.2 ∈ r.2.2)) && t.all (compatible r)
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check covers
+  simp only [← List.dedup_eq_self]
+  fun_prop
 
-private def covers (t : Table) (e : ℕ × ℕ) : Bool :=
-  t.any (fun r => decide (e = r.1)) && t.any (fun r => decide (e.swap = r.1))
+private theorem covers_iff {p : List ℕ} {a b : ℕ} : covers p (a, b) = true ↔
+    a ∈ p ∧ b ∈ p ∧ (p.idxOf a + 1 = p.idxOf b ∨ p.idxOf b + 1 = p.idxOf a) := by
+  simp only [covers, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, and_assoc]
 
-private theorem covers_swap (t : Table) (e : ℕ × ℕ) : covers t e.swap = covers t e := by
-  simp only [covers, Prod.swap_swap, Bool.and_comm]
+private theorem covers_swap {p : List ℕ} {a b : ℕ} : covers p (a, b) = covers p (b, a) := by
+  simp only [covers, Bool.and_comm, Bool.or_comm]
 
-private theorem valid_iff {t : Table} : valid t = true ↔
-    ∀ r ∈ t, (r.1.1 ∈ r.2.2 ∧ r.1.2 ∉ r.2.2) ∧ ∀ s ∈ t,
-      (r.1.1 ≠ s.1.1 ∨ r.1.2 = s.1.2 ∨ r.2.1 = s.1.2) ∧
-      (r.1 = s.1 ∨ s.1.1 ∉ r.2.2 ∨ s.1.2 ∈ r.2.2) := by
-  simp only [valid, compatible, List.all_eq_true, Bool.and_eq_true, Bool.or_eq_true,
-    Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, ne_eq]
+private theorem check_iff {i : LinearArboricityTwoRecognitionInstance} {p q : List ℕ} :
+    check (i, p, q) = true ↔
+      WellFormed i ∧ ∀ e ∈ i.2, covers p e = true ∨ covers q e = true := by
+  simp only [check, WellFormed, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true,
+    decide_eq_true_eq, Bool.not_eq_true', decide_eq_false_iff_not, ne_eq, and_assoc]
 
-/-- Any graph covered by a valid table is a linear forest. -/
-private theorem forest_of_cover {n : ℕ} {H : SimpleGraph (Fin n)} {t : Table}
-    (ht : valid t = true) (hc : ∀ u v, H.Adj u v → covers t (u.val, v.val) = true) :
-    IsLinearForest H := by
+/-- If one list covers every edge of a graph on `Fin n`, then the graph is a linear forest. -/
+private theorem forest_of_order {n : ℕ} {H : SimpleGraph (Fin n)} {p : List ℕ}
+    (hc : ∀ u v, H.Adj u v → covers p (u.val, v.val) = true) : IsLinearForest H := by
   classical
-  have row : ∀ u v, H.Adj u v → ∃ z S, ((u.val, v.val), z, S) ∈ t := by
-    intro u v huv
-    obtain ⟨⟨e, z, S⟩, hr, he⟩ := List.any_eq_true.mp (Bool.and_eq_true _ _ |>.mp (hc u v huv)).1
-    exact ⟨z, S, (of_decide_eq_true he : (u.val, v.val) = e).symm ▸ hr⟩
-  have ok := valid_iff.mp ht
-  constructor
-  · refine isAcyclic_iff_forall_adj_isBridge.mpr fun u v huv => isBridge_iff.mpr ?_
-    obtain ⟨z, S, hr⟩ := row u v huv
-    obtain ⟨⟨hu, hv⟩, hs⟩ := ok _ hr
-    rintro ⟨p⟩
-    obtain ⟨d, -, ha, hb⟩ := p.exists_boundary_dart {w | w.val ∈ S} hu hv
-    obtain ⟨hadj, hne⟩ := deleteEdges_adj.mp d.adj
-    obtain ⟨w, U, hf⟩ := row _ _ hadj
-    rcases (hs _ hf).2 with he | h | h
-    · obtain ⟨h₁, h₂⟩ := Prod.mk.inj he
-      exact hne (Set.mem_singleton_iff.mpr (congrArg₂ Sym2.mk (Fin.ext h₁.symm) (Fin.ext h₂.symm)))
-    · exact h ha
-    · exact hb h
-  · intro u
-    rw [← card_neighborFinset_eq_degree]
-    by_contra! h
-    obtain ⟨a, b, c, ha, hb, hc', hab, hac, hbc⟩ := Finset.two_lt_card_iff.mp h
-    obtain ⟨z, S, hr⟩ := row u a ((H.mem_neighborFinset u a).mp ha)
-    have other : ∀ v ∈ H.neighborFinset u, a ≠ v → z = v.val := by
-      intro v hv hne
-      obtain ⟨w, U, hf⟩ := row u v ((H.mem_neighborFinset u v).mp hv)
-      exact (((ok _ hr).2 _ hf).1.resolve_left (not_not.mpr rfl)).resolve_left
-        (fun h => hne (Fin.ext h))
-    exact hbc (Fin.ext ((other b hb hab).symm.trans (other c hc' hac)))
+  let f (v : Fin n) := (p ++ List.range n).idxOf v.val
+  have hf : Function.Injective f := fun u v h => Fin.ext ((List.idxOf_inj (by simp)).mp h)
+  have hs (u v) (h : H.Adj u v) : f u + 1 = f v ∨ f v + 1 = f u := by
+    obtain ⟨hu, hv, h⟩ := covers_iff.mp (hc u v h)
+    simpa only [f, List.idxOf_append_of_mem hu, List.idxOf_append_of_mem hv] using h
+  refine ⟨(isAcyclic_hasse_of_linearOrder ℕ).comap ⟨f, fun {u v} h => ?_⟩ hf, fun v => ?_⟩
+  · simpa only [hasse_adj, Order.covBy_iff_add_one_eq] using hs u v h
+  · rw [← card_neighborFinset_eq_degree, ← Finset.card_image_of_injective _ hf]
+    refine (Finset.card_le_card (t := {f v + 1, f v - 1}) fun k hk => ?_).trans Finset.card_le_two
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hk
+    have := hs v w ((H.mem_neighborFinset v w).mp hw)
+    simp only [Finset.mem_insert, Finset.mem_singleton]
+    omega
 
-private theorem feasible_of_tables {i : LinearArboricityTwoRecognitionInstance} {t u : Table}
-    (ht : valid t = true) (hu : valid u = true)
-    (hc : ∀ e ∈ i.2, covers t e = true ∨ covers u e = true) :
-    LinearArboricityTwoRecognitionFeasible i := by
+/-- The vertices of a linear forest on a finite vertex type have distinct numbers such that the
+numbers of adjacent vertices are consecutive. -/
+private theorem exists_rank {V : Type} [Fintype V] (H : SimpleGraph V) : IsLinearForest H →
+    ∃ f : V → ℕ, Function.Injective f ∧ ∀ u v, H.Adj u v → f u + 1 = f v ∨ f v + 1 = f u := by
+  classical
+  induction H using WellFoundedLT.induction with
+  | ind H ih =>
+  intro h
+  by_cases hne : H = ⊥
+  · exact ⟨fun v => (Fintype.equivFin V v).val,
+      Fin.val_injective.comp (Fintype.equivFin V).injective, by simp [hne]⟩
+  obtain ⟨v, u, hu⟩ := h.1.exists_leaf hne
+  have huv : H.Adj u v := (hu v).mpr rfl
+  have hlt : H.deleteIncidenceSet u < H :=
+    lt_of_le_not_ge (H.deleteIncidenceSet_le u) fun hle =>
+      (deleteIncidenceSet_adj.mp (hle huv)).2.1 rfl
+  obtain ⟨f, hf, hK⟩ := ih _ hlt ⟨h.1.anti hlt.le,
+    fun w => by convert (degree_le_of_le hlt.le).trans (h.2 w)⟩
+  have hs (a b) (hab : H.Adj a b) (ha : a ≠ u) (hb : b ≠ u) : f a + 1 = f b ∨ f b + 1 = f a :=
+    hK a b (deleteIncidenceSet_adj.mpr ⟨hab, ha, hb⟩)
+  -- At most one neighbour of `v` other than `u` remains, so one side of `f v` is free for `u`.
+  obtain ⟨d, hd, hside⟩ : ∃ d ≤ 1, ∀ w, H.Adj v w → w ≠ u → (f v + d ≤ f w ↔ d = 0) := by
+    by_cases hw : ∃ w, H.Adj v w ∧ w ≠ u ∧ f v + 1 = f w
+    · obtain ⟨w, hvw, hwu, he⟩ := hw
+      refine ⟨0, Nat.zero_le _, fun x hvx hxu => iff_of_true ?_ rfl⟩
+      obtain rfl : x = w := by
+        by_contra hxw
+        have hdeg := h.2 v
+        rw [← card_neighborFinset_eq_degree] at hdeg
+        exact hdeg.not_gt (Finset.two_lt_card_iff.mpr ⟨u, w, x, by simpa using huv.symm,
+          by simpa using hvw, by simpa using hvx, hwu.symm, hxu.symm, Ne.symm hxw⟩)
+      omega
+    · refine ⟨1, le_rfl, fun x hvx hxu =>
+        iff_of_false (fun hle => hw ⟨x, hvx, hxu, ?_⟩) one_ne_zero⟩
+      have := hs v x hvx huv.ne' hxu
+      omega
+  let g (x : V) := if x = u then f v + d else if f v + d ≤ f x then f x + 1 else f x
+  have up (a b) (hab : H.Adj a b) (ha : a ≠ u) (hb : b ≠ u) (he : f a + 1 = f b) :
+      g a + 1 = g b := by
+    have h₁ : f a = f v → (f v + d ≤ f b ↔ d = 0) := fun e => hside b (hf e ▸ hab) hb
+    have h₂ : f b = f v → (f v + d ≤ f a ↔ d = 0) := fun e => hside a (hf e ▸ hab.symm) ha
+    simp only [g, ha, hb, ite_false]
+    split_ifs <;> omega
+  refine ⟨g, fun a b hab => ?_, fun a b hab => ?_⟩
+  · by_contra hne
+    have := hf.ne hne
+    dsimp only [g] at hab
+    split_ifs at hab <;> first | omega | exact hne (by simp_all)
+  · by_cases ha : a = u
+    · obtain rfl := (hu b).mp (ha ▸ hab)
+      simp only [g, ha, huv.ne', ite_true, ite_false]
+      split_ifs <;> omega
+    · by_cases hb : b = u
+      · obtain rfl := (hu a).mp (hb ▸ hab.symm)
+        simp only [g, hb, huv.ne', ite_true, ite_false]
+        split_ifs <;> omega
+      · exact (hs a b hab ha hb).imp (up a b hab ha hb) (up b a hab.symm hb ha)
+
+/-- For a linear forest contained in the graph of an instance whose encoding has length `m`, some
+list covers all its edges and has encoded length at most `2 m (2 m + 1)`. -/
+private theorem exists_order {i : LinearArboricityTwoRecognitionInstance}
+    {H : SimpleGraph (Fin i.1)} (hle : H ≤ Graph i) (h : IsLinearForest H) :
+    ∃ p : List ℕ, (∀ u v, H.Adj u v → covers p (u.val, v.val) = true) ∧ (bitEncode p).length ≤
+      2 * (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
+  classical
+  let L := i.2.map Prod.fst ++ i.2.map Prod.snd
+  have hL (u v) (huv : H.Adj u v) : u.val ∈ L := by
+    obtain ⟨-, he | he⟩ := hle huv
+    · exact List.mem_append_left _ (List.mem_map_of_mem (f := Prod.fst) he)
+    · exact List.mem_append_right _ (List.mem_map_of_mem (f := Prod.snd) he)
+  obtain ⟨f, hf, hs⟩ := exists_rank H h
+  obtain ⟨M, hM⟩ := (Set.finite_range f).bddAbove
+  let p := (((List.range (M + 1)).filterMap (Function.partialInv f)).map Fin.val).filter (· ∈ L)
+  have hnd : p.Nodup := ((List.nodup_range.filterMap
+    (Function.injective_of_isPartialInv_right hf.isPartialInv)).map Fin.val_injective).filter _
+  have up (u v) (huv : H.Adj u v) (he : f u + 1 = f v) : covers p (u.val, v.val) = true := by
+    have hin : [f u, f v] <:+: List.range (M + 1) := by
+      have : f v ≤ M := hM ⟨v, rfl⟩
+      refine ⟨List.range (f u), List.range' (f u + 2) (M - f v), ?_⟩
+      rw [← he, show M + 1 = f u + 2 + (M - (f u + 1)) by omega]
+      simp [List.range_eq_range', ← List.range'_append_1 (s := 0), List.range'_succ]
+    obtain ⟨s, t, hst⟩ := ((hin.filterMap (Function.partialInv f)).map Fin.val).filter (· ∈ L)
+    simp only [List.filterMap_cons, Function.partialInv_left hf, List.filterMap_nil, List.map_cons,
+      List.map_nil, List.filter_cons, hL u v huv, hL v u huv.symm, decide_true, ite_true,
+      List.filter_nil] at hst
+    change _ = p at hst
+    rw [← hst] at hnd ⊢
+    have hne : u.val ≠ v.val := fun h => huv.ne (Fin.ext h)
+    have ⟨hu, hv⟩ : u.val ∉ s ∧ v.val ∉ s := by simp at hnd; grind
+    exact covers_iff.mpr ⟨by simp, by simp, .inl <| by
+      simp [List.idxOf_append, hu, hv, hne, Nat.add_comm]⟩
+  refine ⟨p, fun u v huv => (hs u v huv).elim (up u v huv) fun he =>
+    covers_swap.trans (up v u huv.symm he), ?_⟩
+  have hi := PolyRaw.length_encode_prod i
+  have hlen : p.length ≤ 2 * (bitEncode i).length := by
+    have h₁ := (hnd.subperm fun x hx => by simpa using (List.mem_filter.mp hx).2).length_le
+    have h₂ := PolyRaw.length_le_encode_list i.2
+    simp only [L, List.length_append, List.length_map] at h₁
+    omega
+  refine (PolyRaw.length_encode_list_le p _ fun x hx => ?_).trans (Nat.mul_le_mul_right _ hlen)
+  obtain ⟨v, -, rfl⟩ := List.mem_map.mp (List.mem_of_mem_filter hx)
+  exact (PolyRaw.length_encode_nat_mono v.isLt.le).trans (PolyRaw.length_encode_fst_le i)
+
+private theorem sound {i : LinearArboricityTwoRecognitionInstance} {c : List ℕ × List ℕ}
+    (h : check (i, c) = true) : WellFormed i ∧ LinearArboricityTwoRecognitionFeasible i := by
+  obtain ⟨hw, hc⟩ := check_iff.mp h
   let H : SimpleGraph (Fin i.1) := {
-    Adj := fun a b => (Graph i).Adj a b ∧ covers t (a.val, b.val) = true
-    symm := ⟨fun a b h => ⟨h.1.symm, (covers_swap t (a.val, b.val)).trans h.2⟩⟩
+    Adj := fun a b => (Graph i).Adj a b ∧ covers c.1 (a.val, b.val) = true
+    symm := ⟨fun a b h => ⟨h.1.symm, covers_swap.trans h.2⟩⟩
     loopless := ⟨fun _ h => h.1.ne rfl⟩ }
-  have hle : H ≤ Graph i := fun _ _ h => h.1
-  refine ⟨H, Graph i \ H, disjoint_sdiff_self_right, sup_sdiff_cancel_right hle,
-    forest_of_cover ht (fun _ _ h => h.2), forest_of_cover hu ?_⟩
-  intro a b hab
+  refine ⟨hw, H, Graph i \ H, disjoint_sdiff_self_right, sup_sdiff_cancel_right fun _ _ h => h.1,
+    forest_of_order fun _ _ h => h.2, forest_of_order (p := c.2) fun a b hab => ?_⟩
   obtain ⟨hg, hnot⟩ := (sdiff_adj _ _ _ _).mp hab
-  have h : covers t (a.val, b.val) = true ∨ covers u (a.val, b.val) = true := by
-    change a ≠ b ∧ ((a.val, b.val) ∈ i.2 ∨ (b.val, a.val) ∈ i.2) at hg
-    rcases hg.2 with h | h
+  have h : covers c.1 (a.val, b.val) = true ∨ covers c.2 (a.val, b.val) = true := by
+    obtain ⟨-, h | h⟩ := hg
     · exact hc _ h
-    · rw [← covers_swap, ← covers_swap u]
-      exact hc _ h
+    · exact (hc _ h).imp covers_swap.trans covers_swap.trans
   exact h.resolve_left fun h' => hnot ⟨hg, h'⟩
 
-/-- From each directed edge, at most one neighbour other than its target is possible. -/
-private theorem second_neighbor {n : ℕ} {H : SimpleGraph (Fin n)} (h : IsLinearForest H)
-    (a b : Fin n) : ∃ z : Fin n, H.Adj a b → ∀ w, H.Adj a w → b = w ∨ z = w := by
-  classical
-  by_cases he : ∃ z, H.Adj a z ∧ b ≠ z
-  · obtain ⟨z, hz, hn⟩ := he
-    refine ⟨z, fun hab w hw => ?_⟩
-    by_contra! hne
-    have hd := h.2 a
-    rw [← card_neighborFinset_eq_degree] at hd
-    exact hd.not_gt (Finset.two_lt_card_iff.mpr ⟨b, z, w, (H.mem_neighborFinset a _).mpr hab,
-      (H.mem_neighborFinset a _).mpr hz, (H.mem_neighborFinset a _).mpr hw, hn, hne.1, hne.2⟩)
-  · exact ⟨b, fun _ w hw => Or.inl (by_contra fun hne => he ⟨w, hw, hne⟩)⟩
-
-/-- A sparse list of all directed edges of a subgraph, including both orientations. -/
-private theorem darts_of_subgraph {n : ℕ} {es : List (ℕ × ℕ)} {H : SimpleGraph (Fin n)}
-    (hle : H ≤ Graph (n, es)) : ∃ D : List (Fin n × Fin n),
-      D.length ≤ 2 * es.length ∧ ∀ a b, (a, b) ∈ D ↔ H.Adj a b := by
-  classical
-  let readEdge (e : ℕ × ℕ) : Option (Fin n × Fin n) :=
-    if h : e.1 < n ∧ e.2 < n then some (⟨e.1, h.1⟩, ⟨e.2, h.2⟩) else none
-  let L := (es ++ es.map Prod.swap).filterMap readEdge
-  refine ⟨L.filter (fun p => decide (H.Adj p.1 p.2)), ?_, fun a b => ?_⟩
-  · exact (List.length_filter_le _ _).trans ((List.length_filterMap_le _ _).trans
-      (by simp [two_mul]))
-  · rw [List.mem_filter, decide_eq_true_eq]
-    refine ⟨And.right, fun h => ⟨?_, h⟩⟩
-    have hg := hle h
-    change a ≠ b ∧ ((a.val, b.val) ∈ es ∨ (b.val, a.val) ∈ es) at hg
-    refine List.mem_filterMap.mpr ⟨(a.val, b.val), List.mem_append.mpr ?_, ?_⟩
-    · exact hg.2.imp_right fun he => List.mem_map.mpr ⟨_, he, rfl⟩
-    · simp [readEdge, a.isLt, b.isLt]
-
-/-- Deleting a bridge separates its endpoints. In the cut we only list tails of darts,
-which include every endpoint that any row can mention. -/
-private theorem table_of_forest {n : ℕ} {H : SimpleGraph (Fin n)} (h : IsLinearForest H)
-    (D : List (Fin n × Fin n)) (hd : ∀ a b, (a, b) ∈ D ↔ H.Adj a b) :
-    ∃ t : Table, valid t = true ∧ (∀ a b, H.Adj a b → covers t (a.val, b.val) = true) ∧
-      (bitEncode t).length ≤
-        D.length * (2 * (8 * n.size + 4 + D.length * (2 * n.size + 1)) + 1) := by
-  classical
-  choose z hz using second_neighbor h
-  let R (p : Fin n × Fin n) := (H.deleteEdges {s(p.1, p.2)}).Reachable p.1
-  let cut (p : Fin n × Fin n) := ((D.map Prod.fst).filter (fun w => decide (R p w))).map Fin.val
-  have mem (p : Fin n × Fin n) {a b : Fin n} (hab : H.Adj a b) :
-      a.val ∈ cut p ↔ R p a := by
-    constructor
-    · intro ha
-      obtain ⟨w, hw, he⟩ := List.mem_map.mp ha
-      exact (Fin.ext he : w = a) ▸ of_decide_eq_true (List.mem_filter.mp hw).2
-    · intro ha
-      exact List.mem_map.mpr ⟨a, List.mem_filter.mpr
-        ⟨List.mem_map.mpr ⟨_, (hd _ _).mpr hab, rfl⟩, decide_eq_true ha⟩, rfl⟩
-  let row (p : Fin n × Fin n) : Row := ((p.1.val, p.2.val), (z p.1 p.2).val, cut p)
-  refine ⟨D.map row, valid_iff.mpr ?_, ?_, ?_⟩
-  · intro r hr
-    obtain ⟨⟨a, b⟩, hp, rfl⟩ := List.mem_map.mp hr
-    have hab := (hd a b).mp hp
-    have hn : ¬R (a, b) b := isBridge_iff.mp (isAcyclic_iff_forall_adj_isBridge.mp h.1 hab)
-    refine ⟨⟨(mem _ hab).mpr Reachable.rfl, fun hb => hn ((mem _ hab.symm).mp hb)⟩, ?_⟩
-    intro s' hs
-    obtain ⟨⟨c, d⟩, hq, rfl⟩ := List.mem_map.mp hs
-    have hcd := (hd c d).mp hq
-    dsimp only [row]
-    constructor
-    · by_cases he : a = c
-      · subst c
-        exact Or.inr ((hz a b hab d hcd).imp (congrArg Fin.val) (congrArg Fin.val))
-      · exact Or.inl (fun hv => he (Fin.ext hv))
-    · rw [mem _ hcd, mem _ hcd.symm]
-      by_cases he : s(c, d) = s(a, b)
-      · rcases Sym2.eq_iff.mp he with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact Or.inl rfl
-        · exact Or.inr (Or.inl hn)
-      · have ha : (H.deleteEdges {s(a, b)}).Adj c d := deleteEdges_adj.mpr ⟨hcd, he⟩
-        exact Or.inr (or_iff_not_imp_left.mpr fun hc => (not_not.mp hc).trans ha.reachable)
-  · intro a b hab
-    refine (Bool.and_eq_true _ _).mpr ⟨List.any_eq_true.mpr ?_, List.any_eq_true.mpr ?_⟩
-    · exact ⟨_, List.mem_map.mpr ⟨_, (hd _ _).mpr hab, rfl⟩, decide_eq_true rfl⟩
-    · exact ⟨_, List.mem_map.mpr ⟨_, (hd _ _).mpr hab.symm, rfl⟩, decide_eq_true rfl⟩
-  · rw [← List.length_map (f := row) (as := D)]
-    apply MinimumEquivalentDigraph.length_encode_list_le
-    intro r hr
-    obtain ⟨p, -, rfl⟩ := List.mem_map.mp hr
-    have hs (a : Fin n) := Nat.size_le_size a.isLt.le
-    have hl : (cut p).length ≤ (D.map row).length := by
-      simp only [cut, List.length_map]
-      simpa using List.length_filter_le (fun w => decide (R p w)) (D.map Prod.fst)
-    have hcut := (list_nat_encode_length_le (cut p) n.size (by
-      intro v hv
-      obtain ⟨w, -, rfl⟩ := List.mem_map.mp hv
-      exact hs w)).trans (Nat.mul_le_mul_right _ hl)
-    change (delimit (bitEncode (p.1.val, p.2.val)) ++
-      (delimit (bitEncode (z p.1 p.2).val) ++ bitEncode (cut p))).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      BinaryNatEncoding.length_bitEncode]
-    have := hs p.1
-    have := hs p.2
-    have := hs (z p.1 p.2)
-    omega
-
-private theorem small_table {x : List Bool} {n : ℕ} {es : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es)) {H : SimpleGraph (Fin n)} (hle : H ≤ Graph (n, es))
-    (h : IsLinearForest H) : ∃ t : Table, valid t = true ∧
-      (∀ a b, H.Adj a b → covers t (a.val, b.val) = true) ∧
-      (bitEncode t).length ≤ 20 * (x.length + 1) ^ 3 := by
-  obtain ⟨D, hl, hd⟩ := darts_of_subgraph hle
-  obtain ⟨t, ht, hc, hb⟩ := table_of_forest h D hd
-  have hD := hl.trans (Nat.mul_le_mul_left 2 (decoded_snd_list_length_le hx))
-  have hn : n.size ≤ x.length := by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts hx
-    have he : decodeNat p = n := Option.some.inj hp
-    rw [← he, List.length_append, length_delimit]
-    have := MinimumEquivalentDigraph.size_decodeNat_le p
-    omega
-  refine ⟨t, ht, hc, hb.trans ?_⟩
-  calc
-    _ ≤ (2 * x.length) * (2 * (8 * x.length + 4 + 2 * x.length * (2 * x.length + 1)) + 1) := by
-      gcongr
-    _ ≤ _ := by nlinarith [Nat.zero_le (x.length ^ 3)]
-
-private theorem tables_of_feasible {x : List Bool} {n : ℕ} {es : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es)) (hw : WellFormed (n, es))
-    (hf : LinearArboricityTwoRecognitionFeasible (n, es)) :
-    ∃ t u : Table, valid t = true ∧ valid u = true ∧
-      (∀ e ∈ es, covers t e = true ∨ covers u e = true) ∧
-      (bitEncode (t, u)).length ≤ 64 * (x.length + 1) ^ 3 := by
+private theorem complete {i : LinearArboricityTwoRecognitionInstance} (hw : WellFormed i)
+    (hf : LinearArboricityTwoRecognitionFeasible i) : ∃ c, check (i, c) = true ∧
+      (bitEncode c).length ≤ (12 * (Polynomial.X + 1) ^ 2).eval (bitEncode i).length := by
   obtain ⟨H, K, -, hG, hH, hK⟩ := hf
-  obtain ⟨t, ht, ct, lt⟩ := small_table hx (le_sup_left.trans_eq hG) hH
-  obtain ⟨u, hu, cu, lu⟩ := small_table hx (le_sup_right.trans_eq hG) hK
-  refine ⟨t, u, ht, hu, ?_, ?_⟩
-  · intro e he
-    obtain ⟨ha, hb, hne, -⟩ := hw.2 e he
-    have hg : (Graph (n, es)).Adj ⟨e.1, ha⟩ ⟨e.2, hb⟩ :=
+  obtain ⟨p, hp, lp⟩ := exists_order (le_sup_left.trans_eq hG) hH
+  obtain ⟨q, hq, lq⟩ := exists_order (le_sup_right.trans_eq hG) hK
+  refine ⟨(p, q), check_iff.mpr ⟨hw, fun e he => ?_⟩, ?_⟩
+  · obtain ⟨ha, hb, hne, -⟩ := hw.2 e he
+    have hg : (Graph i).Adj ⟨e.1, ha⟩ ⟨e.2, hb⟩ :=
       ⟨fun h => hne (congrArg Fin.val h), Or.inl he⟩
     rw [← hG, sup_adj] at hg
-    exact hg.imp (ct _ _) (cu _ _)
-  · change (delimit (bitEncode t) ++ bitEncode u).length ≤ _
-    rw [List.length_append, length_delimit]
-    have : 0 < (x.length + 1) ^ 3 := by positivity
-    omega
-
-/-! ### Checking the raw bitstrings -/
-
-private abbrev Bits := List Bool
-
-private def src (r : Bits) := firstFrame (firstFrame r)
-private def dst (r : Bits) := afterFrame (firstFrame r)
-private def side (r : Bits) := afterFrame (afterFrame r)
-
-private def inside (v S : Bits) := anyF (fun a b => decide (decodeNat a = decodeNat b)) v S
-
-private def rowMatches (e r : Bits) :=
-  decide (decodeNat (firstFrame e) = decodeNat (src r)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (dst r))
-
-private def compareRows (r s : Bits) :=
-  (!decide (decodeNat (src r) = decodeNat (src s)) ||
-    (decide (decodeNat (dst r) = decodeNat (dst s)) ||
-      decide (decodeNat (firstFrame (afterFrame r)) = decodeNat (dst s)))) &&
-  (rowMatches (firstFrame r) s || (!inside (src s) (side r) || inside (dst s) (side r)))
-
-private def checkRow (t r : Bits) :=
-  inside (src r) (side r) && !inside (dst r) (side r) && allF compareRows r t
-
-private def hasEdge (t e : Bits) :=
-  anyF rowMatches e t && anyF rowMatches (delimit (afterFrame e) ++ firstFrame e) t
-
-private def covered (w e : Bits) := hasEdge (firstFrame w) e || hasEdge (afterFrame w) e
-
-private def verify (q : Bits × Bits) : Bool :=
-  let N := firstFrame q.1
-  let E := afterFrame q.1
-  let T := firstFrame q.2
-  let U := afterFrame q.2
-  (bitDecode (α := LinearArboricityTwoRecognitionInstance) q.1).isSome &&
-    (bitDecode (α := Table × Table) q.2).isSome &&
-    GraphColoring.Verification.gcCheck (delimit N ++ (delimit E ++ N)) E &&
-    allF checkRow T T && allF checkRow U U && allF covered q.2 E
-
-private theorem inside_eq {v S : Bits} {a : ℕ} {l : List ℕ}
-    (hv : bitDecode v = some a) (hs : bitDecode S = some l) : inside v S = decide (a ∈ l) := by
-  have he : inside v S = l.any (fun b => decide (a = b)) := by
-    apply anyF_decode hs
-    intro p b hp
-    simp only [Option.some.inj hv, Option.some.inj hp]
-  rw [he, Bool.eq_iff_iff]
-  simp
-
-private theorem matches_eq {e r : Bits} {p : ℕ × ℕ} {q : Row}
-    (he : bitDecode e = some p) (hr : bitDecode r = some q) :
-    rowMatches e r = decide (p = q.1) := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields he
-  obtain ⟨h₃, h₄⟩ := decode_pair_fields (decode_pair_fields hr).1
-  rw [Bool.eq_iff_iff]
-  simp only [rowMatches, src, dst, Bool.and_eq_true, decide_eq_true_eq, Option.some.inj h₁,
-    Option.some.inj h₂, Option.some.inj h₃, Option.some.inj h₄, Prod.ext_iff]
-
-private theorem compareRows_eq {r s : Bits} {p q : Row} (hr : bitDecode r = some p)
-    (hs : bitDecode s = some q) : compareRows r s = compatible p q := by
-  obtain ⟨he, ht⟩ := decode_pair_fields hr
-  obtain ⟨ha, hb⟩ := decode_pair_fields he
-  obtain ⟨hz, hS⟩ := decode_pair_fields ht
-  obtain ⟨hc, hd⟩ := decode_pair_fields (decode_pair_fields hs).1
-  simp only [compareRows, compatible, src, dst, side, matches_eq he hs, inside_eq hc hS,
-    inside_eq hd hS, Option.some.inj ha, Option.some.inj hb, Option.some.inj hz,
-    Option.some.inj hc, Option.some.inj hd]
-
-private theorem checkRows_eq {T : Bits} {t : Table} (ht : bitDecode T = some t) :
-    allF checkRow T T = valid t := by
-  apply allF_decode ht
-  intro r p hr
-  obtain ⟨he, ht'⟩ := decode_pair_fields hr
-  obtain ⟨ha, hb⟩ := decode_pair_fields he
-  have hS := (decode_pair_fields ht').2
-  have hcmp : allF compareRows r T = t.all (compatible p) :=
-    allF_decode ht (fun _ _ hs => compareRows_eq hr hs)
-  simp only [checkRow, src, dst, side, inside_eq ha hS, inside_eq hb hS, hcmp]
-
-private theorem hasEdge_eq {T e : Bits} {t : Table} {p : ℕ × ℕ}
-    (ht : bitDecode T = some t) (he : bitDecode e = some p) : hasEdge T e = covers t p := by
-  obtain ⟨ha, hb⟩ := decode_pair_fields he
-  have hrev : bitDecode (delimit (afterFrame e) ++ firstFrame e) = some p.swap := by
-    simp only [Prod.swap, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, ha, hb, Option.map_some]
-  exact congrArg₂ Bool.and (anyF_decode ht (fun _ _ hr => matches_eq he hr))
-    (anyF_decode ht (fun _ _ hr => matches_eq hrev hr))
-
-private theorem verify_iff {x w : Bits} {n : ℕ} {es : List (ℕ × ℕ)} {t u : Table}
-    (hx : bitDecode x = some (n, es)) (hw : bitDecode w = some (t, u)) :
-    verify (x, w) = true ↔ WellFormed (n, es) ∧ valid t = true ∧ valid u = true ∧
-      ∀ e ∈ es, covers t e = true ∨ covers u e = true := by
-  obtain ⟨hN, hE⟩ := decode_pair_fields hx
-  obtain ⟨hT, hU⟩ := decode_pair_fields hw
-  have hg : bitDecode (delimit (firstFrame x) ++ (delimit (afterFrame x) ++ firstFrame x)) =
-      some (n, es, n) := by
-    simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-      Option.bind_some, hN, hE, Option.map_some]
-  have hc : allF covered w (afterFrame x) = es.all (fun e => covers t e || covers u e) := by
-    apply allF_decode hE
-    intro e p he
-    exact congrArg₂ Bool.or (hasEdge_eq hT he) (hasEdge_eq hU he)
-  simp only [verify, hx, hw, GraphColoring.Verification.gcCheck, hg, hE, checkRows_eq hT,
-    checkRows_eq hU, hc, Bool.and_eq_true, GraphColoring.Verification.ok_self_iff_wellFormed,
-    List.all_eq_true, Bool.or_eq_true, Option.isSome_some, true_and, and_assoc]
-  rfl
-
-private theorem polyInside {v S : Bits → Bits} (hv : IsPolyTime v) (hS : IsPolyTime S) :
-    IsPolyTime fun s => inside (v s) (S s) :=
-  polyAnyF (P := fun a b => decide (decodeNat a = decodeNat b))
-    (polyNatEq polyFirstFrame polyAfterFrame) hv hS
-
-private theorem polyMatches {e r : Bits → Bits} (he : IsPolyTime e) (hr : IsPolyTime r) :
-    IsPolyTime fun s => rowMatches (e s) (r s) :=
-  combine Bool.and
-    (polyNatEq (he.comp polyFirstFrame) ((hr.comp polyFirstFrame).comp polyFirstFrame))
-    (polyNatEq (he.comp polyAfterFrame) ((hr.comp polyFirstFrame).comp polyAfterFrame))
-
-private theorem polyRow : IsPolyTime fun s => checkRow (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have x := f.comp f
-  have y := a.comp f
-  have hcmp : IsPolyTime fun s => compareRows (firstFrame s) (afterFrame s) :=
-    combine Bool.and
-      (combine Bool.or (polyNotB (polyNatEq (x.comp f) (y.comp f)))
-        (combine Bool.or (polyNatEq (x.comp a) (y.comp a))
-          (polyNatEq ((f.comp a).comp f) (y.comp a))))
-      (combine Bool.or (polyMatches x a)
-        (combine Bool.or (polyNotB (polyInside (y.comp f) ((f.comp a).comp a)))
-          (polyInside (y.comp a) ((f.comp a).comp a))))
-  have hside := (a.comp a).comp a
-  exact combine Bool.and (combine Bool.and (polyInside (y.comp f) hside)
-    (polyNotB (polyInside (y.comp a) hside))) (polyAllF hcmp a f)
-
-private theorem polyCovered : IsPolyTime fun s => covered (firstFrame s) (afterFrame s) := by
-  have hmatch := polyMatches polyFirstFrame polyAfterFrame
-  have he := polyAfterFrame
-  have hrev := polyPack (he.comp polyAfterFrame) (he.comp polyFirstFrame)
-  have both {t : Bits → Bits} (ht : IsPolyTime t) :
-      IsPolyTime fun s => hasEdge (t s) (afterFrame s) :=
-    combine Bool.and (polyAnyF hmatch he ht) (polyAnyF hmatch hrev ht)
-  exact combine Bool.or (both (polyFirstFrame.comp polyFirstFrame))
-    (both (polyFirstFrame.comp polyAfterFrame))
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have n := x.comp polyFirstFrame
-  have e := x.comp polyAfterFrame
-  have t := w.comp polyFirstFrame
-  have u := w.comp polyAfterFrame
-  have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have input := polyDecodable_prod polyDecodable_nat (polyDecodable_list pair)
-  have table : PolyDecodable Table := polyDecodable_list (polyDecodable_prod pair
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_nat)))
-  have decode := combine Bool.and (input _ x) (polyDecodable_prod table table _ w)
-  have gc := (polyPair (polyPack n (polyPack e n)) e).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  have checked := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and decode gc)
-    (polyAllF polyRow t t)) (polyAllF polyRow u u)) (polyAllF polyCovered w e)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw checked ?_
-  rintro ⟨X, W⟩
-  simp only [show bitEncode (X, W) = delimit (bitEncode X) ++ bitEncode W from rfl,
-    Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
+    exact hg.imp (hp _ _) (hq _ _)
+  · simp only [PolyRaw.length_encode_prod, Polynomial.eval_mul, Polynomial.eval_pow,
+      Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_ofNat]
+      at lp lq ⊢
+    nlinarith
 
 /-- **LINEAR ARBORICITY TWO RECOGNITION, the recognition of graphs of linear arboricity at most
 `2`, belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
@@ -431,22 +227,15 @@ polynomial time. -/
 public theorem linearArboricityTwoRecognition_mem_NP :
     linearArboricityTwoRecognitionDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 64 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := LinearArboricityTwoRecognitionInstance) x with
-  | none => simp [linearArboricityTwoRecognitionDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    simp only [linearArboricityTwoRecognitionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨t, u, ht, hu, hc, hb⟩ := tables_of_feasible hx hw hf
-      exact ⟨bitEncode (t, u), by simpa using hb,
-        (verify_iff hx (bitDecode_bitEncode (t, u))).mpr ⟨hw, ht, hu, hc⟩⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Table × Table) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨h, ht, hu, hc⟩ := (verify_iff hx hw).mp hv
-        exact ⟨h, feasible_of_tables ht hu hc⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  refine mem_NP_of_polyRaw (α := LinearArboricityTwoRecognitionInstance) (β := List ℕ × List ℕ)
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cn)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dn)))
+    (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_list cn))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_list dn))
+    (fun x => ?_) polyRaw_check (fun _ _ => sound) _ (fun _ h => complete h.1 h.2)
+  cases hx : bitDecode (α := LinearArboricityTwoRecognitionInstance) x <;>
+    simp [linearArboricityTwoRecognitionDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.LinearArboricityTwoRecognition

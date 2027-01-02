@@ -29,6 +29,7 @@ BI takes bunches up to $\equiv$, that is, as the classes of this equivalence rel
 ## Remarks
 
 BI uses intuitionistic additives and multiplicative intuitionistic linear connectives. A sequent $\Gamma \vdash \varphi$ relates a bunch to one conclusion. To read the tree as a formula $\Phi_\Gamma$, use $\wedge$ and $\top$ for additive nodes and their unit, and $\ast$ and $\mathrm{I}$ for multiplicative nodes and theirs (Galmiche, Méry and Pym, after Definitions 2.1, 2.2 and 2.5). Neither bunch operation distributes over the other (O'Hearn and Pym, Section 2, Coherent Equivalence).
+For example $\varphi ; (\psi , \chi)$ and $(\varphi ; \psi) , (\varphi ; \chi)$ are not coherently equivalent. In the formula $\Phi_\Gamma$ the association follows the tree structure of $\Gamma$, and the semantics of sequents is defined through $\Phi_\Gamma$.
 
 ## Expansion
 

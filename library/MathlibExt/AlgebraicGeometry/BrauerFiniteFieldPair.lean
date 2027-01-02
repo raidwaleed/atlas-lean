@@ -40,8 +40,8 @@ def source_finite_field_pair (K L : Type) [Field K] [Field L]
       rw [IntermediateField.mem_fixingSubgroup_iff]
       rintro _ ⟨x, rfl⟩
       exact g.commutes x⟩
-    invFun g := { g.val.toRingEquiv with
-      commutes' := fun x => (f.fieldRange.mem_fixingSubgroup_iff g.val).mp g.property _ ⟨x, rfl⟩ }
+    invFun g := AlgEquiv.ofCommutes g.val.toRingEquiv
+      fun x => (f.fieldRange.mem_fixingSubgroup_iff g.val).mp g.property _ ⟨x, rfl⟩
     left_inv _ := rfl
     right_inv _ := rfl
     map_mul' _ _ := rfl }

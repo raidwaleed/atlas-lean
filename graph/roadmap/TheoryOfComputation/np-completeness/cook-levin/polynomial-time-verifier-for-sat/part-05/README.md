@@ -17,6 +17,5 @@
 - [The tokenizer accepts when the formula stack is empty](fin-acc.md)
 - [Accepting run of the SAT tokenizer](run-some.md)
 - [Rejecting run](run-none.md)
-- [Input alphabet of the SAT verifier host](g.md)
 - [Stacks of the SAT verifier host](hk.md)
 - [Stack alphabets of the SAT verifier host](h.md)

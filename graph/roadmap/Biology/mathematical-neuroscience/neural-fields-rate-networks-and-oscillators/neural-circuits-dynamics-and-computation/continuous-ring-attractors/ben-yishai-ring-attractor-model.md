@@ -20,14 +20,6 @@ $$
 m_1(t) e^{i\psi(t)} = \frac{1}{2\pi}\int_{-\pi}^{\pi} m(\theta, t)\, e^{i\theta}\, d\theta.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Ben-Yishai, R. L. Bar-Or, and H. Sompolinsky, "Theory of orientation tuning in visual cortex," *Proceedings of the National Academy of Sciences* 92(9) (1995), 3844–3848, Eqs. (1)–(5). <https://doi.org/10.1073/pnas.92.9.3844>

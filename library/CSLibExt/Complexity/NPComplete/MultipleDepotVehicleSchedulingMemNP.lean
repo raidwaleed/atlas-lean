@@ -455,7 +455,7 @@ public theorem Calc.eq {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
   refine ⟨_, polyNatEq hu hv, fun hd => ?_⟩
   rw [decide_eq_true_eq, Option.some.inj (h hd), Option.some.inj (h' hd)]
 
-private theorem Calc.add {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
+public theorem Calc.add {f g : A → ℕ} (hf : Calc f) (hg : Calc g) :
     Calc (fun a => f a + g a) := by
   obtain ⟨_, hu, h⟩ := hf
   obtain ⟨_, hv, h'⟩ := hg

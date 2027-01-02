@@ -360,8 +360,6 @@ private lemma massRatio : Tendsto (fun sk : ℝ × ℕ => mass sk.1 sk.2 2 / mas
     nlinarith [mul_le_mul_of_nonneg_right lo.2 (mul_nonneg hd.le pp.le),
       mul_le_mul_of_nonneg_left hi.1 num]
 
-private lemma massNN (s : ℝ) (k : ℕ) (b : ℝ) : 0 ≤ mass s k b := Finset.sum_nonneg fun _ _
-    => by positivity
 private lemma cutNN (s : ℝ) (P : ℕ → Prop) (n : ℕ) : 0 ≤ cutSum s P n := by
   apply Finset.sum_nonneg; intro i _; dsimp [term]; split_ifs <;> positivity
 private lemma cutBound {s : ℝ} (hs : 1 ≤ s) (P : ℕ → Prop) (n : ℕ) : cutSum s P n ≤ n + 1 := by

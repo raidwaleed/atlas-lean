@@ -8,7 +8,7 @@ Let $F_1, \dots, F_H$ be the CDFs of $H$ clusterings and let $F^*(x)$ be the $\l
 
 $$\sum_{h=1}^{H} \mathrm{EMD}(F_h, F^*) \le \sum_{h=1}^{H} \mathrm{EMD}(F_h, G).$$
 
-## Expansion
+## Proof sketch
 
 For each fixed $x$ the function $y \mapsto \sum_h \lvert F_h(x) - y\rvert$ is minimized by any median of the numbers $F_h(x)$, in particular by $F^*(x)$; integrating this pointwise inequality over $x$ gives the global inequality for every candidate $G$. The order statistic of finitely many nondecreasing right-continuous functions is nondecreasing and right-continuous, it equals $0$ below the smallest location and $1$ above the largest, and it can only jump where some $F_h$ jumps, so $F^*$ is a step CDF supported on the union of the input locations. Because each CDF is a step function, the EMD between two clusterings is a sum of at most $K_i + K_j$ rectangle areas. The median clustering usually has many more clusters than any individual reconstruction, which is why the consensus is projected onto at most $K$ clusters; WeMe uses only the per-lineage summaries $(p_k, f_k)$ and no per-mutation assignments.
 

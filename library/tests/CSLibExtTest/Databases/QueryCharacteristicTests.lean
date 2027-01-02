@@ -45,7 +45,7 @@ theorem reachable_of_mem {Q : Query} {x y : Q.hypergraph.vertexSet}
   by_cases hxy : x = y
   · rw [hxy]
   · exact SimpleGraph.Adj.reachable
-      ⟨hxy, _, ⟨a, ha, rfl⟩, by simpa using hx, by simpa using hy⟩
+      ⟨hxy, fun h => hxy (Subtype.ext h), _, ⟨a, ha, rfl⟩, by simpa using hx, by simpa using hy⟩
 
 /-- A query is connected if some variable shares an atom with every variable. -/
 theorem isConnected_of_hub {Q : Query} (v : ℕ) (hv : v ∈ Q.varOrder)
@@ -111,7 +111,7 @@ theorem eq_two_iff_of_reachable {v w : splitQuery.hypergraph.vertexSet}
   | refl => rfl
   | tail _ hadj ih =>
     rw [ih]
-    obtain ⟨-, _, ⟨a, ha, rfl⟩, hb, hc⟩ := hadj
+    obtain ⟨-, -, _, ⟨a, ha, rfl⟩, hb, hc⟩ := hadj
     simp only [splitQuery, List.mem_cons, List.not_mem_nil, or_false] at ha
     obtain rfl | rfl := ha <;> simp [Term.vars] at hb hc <;> omega
 

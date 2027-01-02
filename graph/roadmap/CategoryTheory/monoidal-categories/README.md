@@ -2,6 +2,9 @@
 
 Monoidal categories equip a category with a tensor product and unit object, with braided and symmetric variants governing how tensor factors may be exchanged.
 
+Mathematics Subject Classification (MSC2020): 18M05.
+
+- [Monoidal categories, braidings, symmetries and coherence: core results](monoidal-categories-braidings-core-results.md)
 - [Monoid, group and ring objects](monoid-group-and-ring-objects/README.md)
 - [Closed monoidal and cartesian closed categories](closed-monoidal-categories/README.md)
 
@@ -23,4 +26,8 @@ Monoidal categories equip a category with a tensor product and unit object, with
 - [Formal tensor words](formal-tensor-words/README.md)
 - [The diagonal action on a tensor product](the-diagonal-action-on-a-tensor-product/README.md)
 - [The discrete monoidal category of a monoid](the-discrete-monoidal-category-of-a-monoid/README.md)
+- [Operads, multicategories and PROPs](operads/README.md)
+- [Tannakian categories](tannakian-categories/README.md)
+- [Diagrammatic calculi, processes and linear logic](diagrammatic-calculi-and-processes/README.md)
+- [Duoidal, skew-monoidal and bimonoidal structures on categories](bimonoidal-and-duoidal-categories/README.md)
 - [The object monoid of a skeletal monoidal category](the-object-monoid-of-a-skeletal-monoidal-categor/README.md)

@@ -46,6 +46,7 @@ theorem memLpLoc_iff_lintegral_lt_top {f : X → ε} {p : ℝ≥0∞} (hp₀ : p
     {Ω : Set X} {μ : Measure X} (hf : AEStronglyMeasurable f (μ.restrict Ω)) :
     MemLpLoc f p Ω μ ↔ ∀ K ⊆ Ω, IsCompact K → ∫⁻ x in K, ‖f x‖ₑ ^ p.toReal ∂μ < ∞ := by
   refine forall₃_congr fun K hK _ => ?_
+  rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by assumption)]
   exact eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top hp₀ hp
     (hf.mono_measure (Measure.restrict_mono_set μ hK))
 
@@ -60,12 +61,12 @@ are equivalent:
    Euclidean ball;
 3. $\int_A |f|^p\,dx < \infty$ for each bounded Lebesgue measurable $A \subseteq \mathbb R^n$.
 
-The proof does not use $n \ge 1$, which is part of the setting.
+The cited setting takes $n \ge 1$; the equivalence also holds at $n = 0$.
 
 Source: Juha Kinnunen, *Real Analysis* (Aalto University, 2026; 153-page author PDF, SHA-256
 prefix `c0d0ddb237bb`), §1.8, Remarks 1.64(3–4), p. 32; Definition 1.62 and Example 1.63(4),
 p. 31. -/
-theorem memLpLoc_univ_tfae {n : ℕ} (_hn : 1 ≤ n) {p : ℝ≥0∞} (hp₁ : 1 ≤ p) (hp : p ≠ ∞)
+theorem memLpLoc_univ_tfae {n : ℕ} {p : ℝ≥0∞} (hp₁ : 1 ≤ p) (hp : p ≠ ∞)
     {f : EuclideanSpace ℝ (Fin n) → ε} (hf : AEStronglyMeasurable f volume) :
     List.TFAE [
       MemLpLoc f p univ volume,

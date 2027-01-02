@@ -115,14 +115,10 @@ private lemma thin_covers {P : (ι → ℤ) → Prop} {c : ℝ} (hc : 0 < c)
   refine ⟨_, Finset.prod_pos (fun p _ => pow_pos p.property.pos _), S, hS, ?_⟩
   refine le_trans (mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)) hcard
   have hsum : K / c ≤ ∑ p ∈ t, 1 / (p.val : ℝ) := by
-    by_cases hq : q ∈ s
-    · rw [← Finset.add_sum_erase _ _ hq] at hs
-      have he : (q.val : ℝ) = 2 := by norm_num [q]
-      rw [he] at hs
-      unfold t
-      linarith
-    · simpa [t, Finset.erase_eq_of_notMem hq] using
-        (show K / c ≤ ∑ p ∈ s, 1 / (p.val : ℝ) by linarith)
+    have h₂ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.insert_erase_subset q s)
+      fun p _ _ => show 0 ≤ 1 / (p.val : ℝ) by positivity
+    rw [Finset.sum_insert (Finset.notMem_erase _ _), show (q.val : ℝ) = 2 from rfl] at h₂
+    linarith
   rw [div_le_iff₀ hc] at hsum
   linarith
 
@@ -215,55 +211,26 @@ private def q {R : Type} [CommRing R] (a : Coeff R) (x : Fin 3 → R) : R :=
   a 0 * x 0 * x 0 + a 1 * x 0 * x 1 + a 2 * x 0 * x 2 +
     a 3 * x 1 * x 1 + a 4 * x 1 * x 2 + a 5 * x 2 * x 2
 
-private noncomputable def pairMon (i j : Fin 3) : Mon 2 2 :=
-  ⟨Finsupp.single i 1 + Finsupp.single j 1, by simp⟩
+/-- The six exponent vectors of degree 2 in three variables, in the order used by `q`. -/
+private def exps : Fin 6 → Fin 3 → ℕ :=
+  ![![2, 0, 0], ![1, 1, 0], ![1, 0, 1], ![0, 2, 0], ![0, 1, 1], ![0, 0, 2]]
 
-private noncomputable def indices : Fin 6 → Mon 2 2 :=
-  ![pairMon 0 0, pairMon 0 1, pairMon 0 2, pairMon 1 1, pairMon 1 2, pairMon 2 2]
-
-private def triple (m : Mon 2 2) := (m.1 0, m.1 1, m.1 2)
-
-private def triples : Fin 6 → ℕ × ℕ × ℕ :=
-  ![(2,0,0), (1,1,0), (1,0,1), (0,2,0), (0,1,1), (0,0,2)]
-
-private lemma indices_bijective : Function.Bijective indices := by
-  have he (i : Fin 6) : triple (indices i) = triples i := by
-    fin_cases i <;> norm_num [triple, indices, pairMon, triples, Finsupp.single_apply]
-  constructor
-  · intro i j hij
-    have hi : ∀ i j : Fin 6, triples i = triples j → i = j := by decide
-    exact hi i j (by rw [← he, ← he, hij])
-  · intro m
-    have hd : m.1 0 + m.1 1 + m.1 2 = 2 := by
-      have h := m.2
-      change m.1.sum (fun _ x => x) = 2 at h
-      rw [Finsupp.sum_fintype _ _ (by simp), Fin.sum_univ_three] at h
-      exact h
-    have ht : ∃ i : Fin 6, triples i = triple m := by
-      simp only [Fin.exists_fin_succ, triples, triple, Matrix.cons_val_zero, Matrix.cons_val_succ,
-        Prod.mk.injEq]
-      omega
-    obtain ⟨i, hi⟩ := ht
-    refine ⟨i, Subtype.ext ?_⟩
-    have eq := (he i).trans hi
-    simp only [triple, Prod.mk.injEq] at eq
-    ext j
-    fin_cases j
-    · exact eq.1
-    · exact eq.2.1
-    · exact eq.2.2
+/-- The degree-2 monomials in three variables, enumerated by `exps`. -/
+private noncomputable def indices : Fin 6 ≃ Mon 2 2 :=
+  Equiv.ofBijective (fun i => ⟨Finsupp.equivFunOnFinite.symm (exps i), by
+    rw [Finsupp.degree_eq_sum]
+    revert i
+    decide⟩) <| by
+    refine ⟨fun i j h => (by decide : Function.Injective exps) (by simpa using h), fun m => ?_⟩
+    have ht := (by decide : ∀ m ∈ Finset.Nat.antidiagonalTuple 3 2, ∃ i, exps i = m) m.1
+      (Finset.Nat.mem_antidiagonalTuple.mpr ((Finsupp.degree_eq_sum _).symm.trans m.2))
+    exact ht.imp fun i hi => Subtype.ext (by simp [hi])
 
 private lemma eval_q {K : Type} [Field K] [CharZero K] (a : Vec 2 2) (x : Fin 3 → K) :
     aeval x (form 2 2 a) = q (fun i => (a (indices i) : K)) x := by
-  have hp (i j : Fin 3) (c : ℤ) : aeval x (monomial (pairMon i j).1 (c : ℚ)) =
-      (c : K) * x i * x j := by
-    unfold pairMon
-    dsimp only
-    rw [monomial_add_single, ← zero_add (Finsupp.single i 1), monomial_add_single]
-    simp [monomial_zero']
-  let e := Equiv.ofBijective indices indices_bijective
-  rw [form, map_sum, ← e.sum_comp, Fin.sum_univ_six]
-  simp [e, Equiv.ofBijective, q, indices, hp]
+  rw [form, map_sum, ← indices.sum_comp, Fin.sum_univ_six]
+  simp [aeval_monomial, Finsupp.prod_fintype, Fin.prod_univ_three, q, indices, exps]
+  ring
 
 private lemma mod_zero (p : ℕ) [Fact p.Prime] {a : Vec 2 2} (ha : AllLocal 2 (form 2 2 a)) :
     ∃ (z : Fin 3 → ZMod (p ^ 2)) (j : Fin 3), z j = 1 ∧
@@ -279,12 +246,9 @@ private lemma mod_zero (p : ℕ) [Fact p.Prime] {a : Vec 2 2} (ha : AllLocal 2 (
   have hjy : y j = 1 := PadicInt.ext (div_self (norm_pos_iff.mp hjp))
   have he : q (fun i => (a (indices i) : ℤ_[p])) y = 0 := by
     have hu := eval_scalar (form_homogeneous a) x (x j)⁻¹
-    rw [eval_q, hfx, mul_zero] at hu
-    apply PadicInt.ext
-    change q (fun i => (a (indices i) : ℚ_[p])) (fun k => x k / x j) = 0
-    rw [show (fun k => x k / x j) = (x j)⁻¹ • x by
-      funext k; exact div_eq_inv_mul _ _]
-    exact hu
+    rw [eval_q, hfx, mul_zero, show (x j)⁻¹ • x = fun k => x k / x j from
+      funext fun k => (div_eq_inv_mul _ _).symm] at hu
+    exact PadicInt.ext hu
   refine ⟨fun i => PadicInt.toZModPow 2 (y i), j, by simp [hjy], ?_⟩
   simpa [q] using congrArg (PadicInt.toZModPow 2) he
 
@@ -306,63 +270,46 @@ private lemma sq_zero {x : R p} (h : red p x = 0) : x ^ 2 = 0 := by
   rw [← ZMod.natCast_zmod_val x, ← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
   exact pow_dvd_pow_of_dvd h _
 
-private noncomputable def liftPair (x y : ZMod p) : R p := ↑(x.val + p * y.val)
-
-private lemma red_lift (x y : ZMod p) : red p (liftPair x y) = x := by
-  rw [liftPair, map_natCast, Nat.cast_add, Nat.cast_mul, ZMod.natCast_self,
-    zero_mul, add_zero, ZMod.natCast_zmod_val]
-
-private lemma lift_inj {x y z w : ZMod p} (h : liftPair x y = liftPair z w) : x = z ∧ y = w := by
-  have h1 := congrArg (red p) h
-  rw [red_lift, red_lift] at h1
-  subst z
-  have hb (t : ZMod p) : x.val + p * t.val < p ^ 2 := by
-    rw [pow_two]
-    have hh := Nat.mul_le_mul_left p (show t.val + 1 ≤ p from t.val_lt)
-    rw [Nat.mul_add, Nat.mul_one] at hh
-    have hx := x.val_lt
-    omega
-  have h2 := congrArg ZMod.val h
-  rw [liftPair, liftPair, ZMod.val_natCast_of_lt (hb y), ZMod.val_natCast_of_lt (hb w)] at h2
-  exact ⟨rfl, ZMod.val_injective p (Nat.eq_of_mul_eq_mul_left hp.out.pos (Nat.add_left_cancel h2))⟩
+/-- For prime `p`, the residues modulo `p²` that reduce modulo `p` into `t` number `p · #t`. -/
+private lemma card_red (t : Finset (ZMod p)) :
+    (Finset.univ.filter fun a : R p => red p a ∈ t).card = t.card * p := by
+  have hs : Function.Surjective (red p) := ZMod.ringHom_surjective _
+  have hc (t : Finset (ZMod p)) := Finset.sum_card_fiberwise_eq_card_filter Finset.univ t (red p)
+  have he (x : ZMod p) := AddMonoidHom.card_fiber_eq_of_mem_range (red p) (hs x) (hs 0)
+  simp only [he, Finset.sum_const, smul_eq_mul] at hc
+  have h := hc Finset.univ
+  simp only [Finset.mem_univ, Finset.filter_true, Finset.card_univ, ZMod.card, pow_two] at h
+  rw [← hc, Nat.eq_of_mul_eq_mul_left hp.out.pos h]
 
 private noncomputable def nsq (p : ℕ) [Fact p.Prime] : Finset (ZMod p) :=
-  Finset.univ.filter fun x => quadraticChar (ZMod p) x = -1
+  Finset.univ.filter fun x => ¬ IsSquare x
 
 private lemma nsq_card (ho : p ≠ 2) : 2 * (nsq p).card + 1 = p := by
-  have he (x : ZMod p) : quadraticChar (ZMod p) x = (1 : ℤ) -
-      (if x = 0 then 1 else 0) - 2 * (if quadraticChar (ZMod p) x = -1 then 1 else 0) := by
-    by_cases hx : x = 0
-    · simp [hx]
-    rcases quadraticChar_dichotomy hx with h | h <;> norm_num [hx, h]
-  have hs := quadraticChar_sum_zero (F := ZMod p) (by rwa [ZMod.ringChar_zmod_n])
-  conv_lhs at hs => arg 2; ext x; rw [he]
-  rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_boole,
-    Finset.sum_boole] at hs
-  have hz : (Finset.univ.filter fun x : ZMod p => x = 0) = {0} := by ext; simp
-  rw [hz, Finset.card_singleton, Finset.sum_const, Finset.card_univ, ZMod.card,
-    nsmul_eq_mul, mul_one] at hs
-  change (p : ℤ) - (↑(1 : ℕ) : ℤ) - 2 * (nsq p).card = 0 at hs
-  omega
+  have he (x : ZMod p) : quadraticChar (ZMod p) x + 2 * (if ¬ IsSquare x then 1 else 0) +
+      (if x = 0 then 1 else 0) = 1 := by
+    rw [quadraticChar_apply, quadraticCharFun]
+    split_ifs <;> simp_all
+  have hs := Finset.sum_congr rfl fun x (_ : x ∈ Finset.univ) => he x
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_boole,
+    quadraticChar_sum_zero (by rwa [ZMod.ringChar_zmod_n])] at hs
+  simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.sum_const, Finset.card_univ,
+    ZMod.card, nsmul_eq_mul, mul_one, zero_add] at hs
+  exact_mod_cast hs
 
 private noncomputable def factors (p : ℕ) [Fact p.Prime] : Finset (R p) :=
-  (nsq p ×ˢ (Finset.univ : Finset (ZMod p))).image fun z => liftPair z.1 z.2
+  Finset.univ.filter fun a => red p a ∈ nsq p
 
 private noncomputable def constants (p : ℕ) [Fact p.Prime] : Finset (R p) :=
-  (Finset.univ.erase (0 : ZMod p)).image (liftPair 0)
+  (Finset.univ.filter fun a => red p a ∈ ({0} : Finset (ZMod p))).erase 0
 
 private lemma factors_spec {a : R p} (h : a ∈ factors p) : ¬ IsSquare (red p a) := by
-  obtain ⟨⟨x,y⟩, hxy, rfl⟩ := Finset.mem_image.mp h
-  rw [red_lift, ← quadraticChar_neg_one_iff_not_isSquare]
-  exact (Finset.mem_filter.mp (Finset.mem_product.mp hxy).1).2
+  simpa [factors, nsq] using h
 
 private lemma factors_unit {a : R p} (h : a ∈ factors p) : IsUnit a :=
   unit_of_red fun he => factors_spec h (he.symm ▸ IsSquare.zero)
 
 private lemma constants_spec {a : R p} (h : a ∈ constants p) : red p a = 0 ∧ a ≠ 0 := by
-  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp h
-  refine ⟨red_lift _ _, fun he => (Finset.mem_erase.mp hy).1 ?_⟩
-  exact (lift_inj (show liftPair (0 : ZMod p) y = liftPair 0 0 by simpa [liftPair] using he)).2
+  simpa [constants, and_comm] using h
 
 private abbrev Params (p : ℕ) := R p × R p × R p × R p × R p × R p
 
@@ -429,16 +376,9 @@ private lemma obstruct {s : Params p} (hs : s ∈ params p) (x : Fin 3 → R p)
   simp [hj] at hh
 
 private lemma params_card (ho : p ≠ 2) : (p : ℝ) ^ 12 ≤ 32 * p * ((params p).card : ℝ) := by
-  have hf : (factors p).card = (nsq p).card * p := by
-    unfold factors
-    rw [Finset.card_image_of_injective _ (by
-      intro z w h
-      exact Prod.ext (lift_inj h).1 (lift_inj h).2),
-      Finset.card_product, Finset.card_univ, ZMod.card]
+  have hf : (factors p).card = (nsq p).card * p := card_red _
   have hc : (constants p).card = p - 1 := by
-    unfold constants
-    rw [Finset.card_image_of_injective _ (fun _ _ h => (lift_inj h).2),
-      Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card]
+    rw [constants, Finset.card_erase_of_mem (by simp), card_red, Finset.card_singleton, one_mul]
   have hn := nsq_card ho
   have h2 := hp.out.two_le
   have hl : (p : ℝ) ≤ 4 * (nsq p).card := by exact_mod_cast (show p ≤ 4 * (nsq p).card by omega)
@@ -456,16 +396,15 @@ private lemma cover (p : ℕ) (hp : p.Prime) (ho : p ≠ 2) :
       (1 + (1/32 : ℝ) / p) * S.card ≤ ((p : ℝ) ^ 2) ^ Fintype.card (Mon 2 2) := by
   classical
   let _ : Fact p.Prime := ⟨hp⟩
-  let E := Equiv.ofBijective indices indices_bijective
-  let f : Params p → Sieve.ModVec (Mon 2 2) (p ^ 2) := fun u i => bad u (E.symm i)
+  let f : Params p → Sieve.ModVec (Mon 2 2) (p ^ 2) := fun u i => bad u (indices.symm i)
   let T := (params p).image f
   have htc : T.card = (params p).card := by
     apply Finset.card_image_iff.mpr
     intro u hu v hv huv
     apply bad_inj ho hu hv
     funext i
-    simpa [f] using congrFun huv (E i)
-  have hmon : Fintype.card (Mon 2 2) = 6 := by rw [← Fintype.card_congr E, Fintype.card_fin]
+    simpa [f] using congrFun huv (indices i)
+  have hmon : Fintype.card (Mon 2 2) = 6 := by rw [← Fintype.card_congr indices, Fintype.card_fin]
   refine ⟨Tᶜ, ?_, ?_⟩
   · intro a ha
     apply Finset.mem_compl.mpr
@@ -473,11 +412,8 @@ private lemma cover (p : ℕ) (hp : p.Prime) (ho : p ≠ 2) :
     obtain ⟨u, hu, e⟩ := Finset.mem_image.mp h
     obtain ⟨z, j, hj, hz⟩ := mod_zero p ha
     apply obstruct hu z j hj
-    have heq : bad u = fun i => (a (indices i) : ZMod (p ^ 2)) := by
-      funext i
-      change bad u i = (a (E i) : ZMod (p ^ 2))
-      simpa [f] using congrFun e (E i)
-    rwa [heq]
+    rwa [show bad u = fun i => (a (indices i) : ZMod (p ^ 2)) from
+      funext fun i => by simpa [f] using congrFun e (indices i)]
   · have hall : Fintype.card (Sieve.ModVec (Mon 2 2) (p ^ 2)) = p ^ 12 := by
       change Fintype.card (Mon 2 2 → ZMod (p ^ 2)) = p ^ 12
       rw [Fintype.card_fun, ZMod.card, hmon, ← pow_mul]

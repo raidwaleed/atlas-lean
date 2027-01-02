@@ -12,4 +12,4 @@ Split the coefficients of an affine dependence according to sign. Balancing and 
 
 ## In Mathlib
 
-- [`Convex.helly_theorem`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Radon.lean#L145 "Convex.helly_theorem") — The finite intersection criterion of Helly (`Mathlib/Analysis/Convex/Radon`).
+- [`Convex.helly_theorem`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Radon.lean#L145 "Convex.helly_theorem") — The finite intersection criterion of Helly (`Mathlib/Analysis/Convex/Radon`).

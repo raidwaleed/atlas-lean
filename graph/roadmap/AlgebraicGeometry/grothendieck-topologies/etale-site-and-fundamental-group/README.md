@@ -2,6 +2,9 @@
 
 The étale sites, their subcanonicity and geometric points, base change on small étale sites, finite étale coverings with fibre functors and Frobenius at closed points, and the étale fundamental group with first étale cohomology. Torsion-coefficient cohomology is under étale cohomology.
 
+Mathematics Subject Classification (MSC2020): 14F35.
+
+- [Fundamental groups and homotopy types of schemes: core results](fundamental-groups-and-homotopy-core-results.md)
 - [A geometric point on the small étale site](a-geometric-point-on-the-small-tale-site/README.md)
 - [The étale site](the-tale-site/README.md)
 - [The étale topologies are subcanonical](the-tale-topologies-are-subcanonical/README.md)

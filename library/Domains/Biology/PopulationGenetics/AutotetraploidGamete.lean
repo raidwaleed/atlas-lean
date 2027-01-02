@@ -259,16 +259,7 @@ private theorem card_gameteState_quadrivalent :
 /-- Each bivalent has four gamete states. -/
 private theorem card_gameteState_of_ne {v : Formation} (hv : v ≠ .quadrivalent) :
     Fintype.card (GameteState v) = 4 := by
-  revert hv
-  cases v
-  · intro
-    decide
-  · intro
-    decide
-  · intro
-    decide
-  · intro hv
-    exact absurd rfl hv
+  rw [Fintype.card_prod, card_homologState_of_ne hv]
 
 /-- Initial weights sum to one. -/
 private theorem sum_initialWeight (v : Formation) :
@@ -308,6 +299,32 @@ private theorem pathWeight_snoc (v : Formation) (n : ℕ) (d : Fin (n + 1) → �
     Fin.succ_last]
   ring
 
+/-- For any formation and distance, summing a row scaled by `w` gives back `w`. -/
+private theorem sum_mul_gameteTransition {v : Formation} (w d : ℝ) (a : GameteState v) :
+    ∑ s, w * gameteTransition v d a s = w := by
+  rw [← Finset.mul_sum, gameteTransition_row_sum, mul_one]
+
+/-- For any formation, interval distances and decidable path event, split its weight
+by prefix and then by the final state, factoring out the last transition. -/
+private theorem sum_pathWeight_event_snoc {v : Formation} {n : ℕ} (d : Fin (n + 1) → ℝ)
+    (E : GametePath (n + 1) v → Prop) [decE : DecidablePred E] :
+    (∑ x, if E x then pathWeight (n + 1) d v x else 0) =
+      ∑ x : GametePath n v, ∑ s : GameteState v,
+        if E (Fin.snoc (α := fun _ => GameteState v) x s) then
+          pathWeight n (fun t => d t.castSucc) v x *
+            gameteTransition v (d (Fin.last n)) (x (Fin.last n)) s else 0 := by
+  rw [sum_snoc_split, Finset.sum_comm]
+  simp only [pathWeight_snoc]
+
+/-- For any formation, prefix `x` and appended state `s`, a history through a marker
+`t` in the prefix holds exactly when `x` agrees with it through `t`. -/
+private theorem hasHistory_snoc {v : Formation} {n : ℕ} (t : Fin (n + 1))
+    (h : Fin (t.val + 1) → GameteState v) (x : GametePath n v) (s : GameteState v) :
+    HasHistory (n + 1) v t h (Fin.snoc (α := fun _ => GameteState v) x s) ↔
+      ∀ i, x (Fin.castLE t.isLt i) = h i := by
+  change (∀ i, Fin.snoc (α := fun _ => GameteState v) x s (Fin.castLE t.isLt i).castSucc = h i) ↔ _
+  simp only [Fin.snoc_castSucc]
+
 /-- Path weights sum to one. -/
 private theorem sum_pathWeight (v : Formation) (n : ℕ) (d : Fin n → ℝ) :
     ∑ x : GametePath n v, pathWeight n d v x = 1 := by
@@ -318,10 +335,8 @@ private theorem sum_pathWeight (v : Formation) (n : ℕ) (d : Fin n → ℝ) :
       GameteState v ≃ GametePath 0 v)]
     exact sum_initialWeight v
   | succ n ih =>
-    rw [sum_snoc_split]
-    simp only [pathWeight_snoc]
-    rw [Finset.sum_comm]
-    simp only [← Finset.mul_sum, gameteTransition_row_sum, mul_one]
+    rw [sum_snoc_split, Finset.sum_comm]
+    simp only [pathWeight_snoc, sum_mul_gameteTransition]
     exact ih _
 
 open scoped Classical in
@@ -338,40 +353,10 @@ private theorem sum_tailWeight (v : Formation) (n : ℕ) (d : Fin n → ℝ) (a 
     change ∑ s, (if s = a then (1 : ℝ) else 0) = 1
     exact Fintype.sum_ite_eq' a _
   | succ n ih =>
-    have hsnoc : ∀ (x' : GametePath n v) (s : GameteState v),
-        (if (Fin.snoc (α := fun _ => GameteState v) x' s) 0 = a then
-          ∏ t : Fin (n + 1), gameteTransition v (d t)
-            ((Fin.snoc (α := fun _ => GameteState v) x' s) t.castSucc)
-            ((Fin.snoc (α := fun _ => GameteState v) x' s) t.succ) else (0 : ℝ)) =
-        (if x' 0 = a then
-          (∏ t : Fin n, gameteTransition v (d t.castSucc) (x' t.castSucc) (x' t.succ)) *
-            gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else 0) := by
-      intro x' s
-      by_cases h : x' 0 = a
-      · have hC1 : (Fin.snoc (α := fun _ => GameteState v) x' s) 0 = a := by
-          rw [Fin.snoc_apply_zero]
-          exact h
-        rw [ite_eq_left hC1, ite_eq_left h, Fin.prod_univ_castSucc]
-        simp only [Fin.snoc_castSucc, Fin.snoc_last, Fin.succ_castSucc, Fin.succ_last]
-      · have hC1 : ¬ (Fin.snoc (α := fun _ => GameteState v) x' s) 0 = a := by
-          rw [Fin.snoc_apply_zero]
-          exact h
-        rw [ite_eq_right hC1, ite_eq_right h]
-    rw [sum_snoc_split]
-    simp only [hsnoc]
-    rw [Finset.sum_comm]
-    have hinner : ∀ x' : GametePath n v,
-        (∑ s, (if x' 0 = a then
-          (∏ t : Fin n, gameteTransition v (d t.castSucc) (x' t.castSucc) (x' t.succ)) *
-            gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-        (if x' 0 = a then
-          ∏ t : Fin n, gameteTransition v (d t.castSucc) (x' t.castSucc) (x' t.succ)
-          else 0) := by
-      intro x'
-      by_cases h : x' 0 = a
-      · simp only [h, ite_true, ← Finset.mul_sum, gameteTransition_row_sum, mul_one]
-      · simp only [h, ite_false, Finset.sum_const_zero]
-    simp only [hinner]
+    rw [sum_snoc_split, Finset.sum_comm]
+    simp only [Fin.snoc_apply_zero, Fin.prod_univ_castSucc, Fin.snoc_castSucc, Fin.snoc_last,
+      Fin.succ_castSucc, Fin.succ_last, Finset.sum_ite_irrel, Finset.sum_const_zero,
+      sum_mul_gameteTransition]
     exact ih _ _
 
 /-- Histories are decidable by checking every marker. -/
@@ -392,187 +377,25 @@ private theorem condMarkov_weights (v : Formation) (n : ℕ) (d : Fin n → ℝ)
   induction n with
   | zero => nomatch t
   | succ n ih =>
+    simp only [sum_pathWeight_event_snoc]
     revert h
     refine Fin.lastCases ?_ ?_ t
     · intro h
-      have hcast : ∀ j : Fin (↑(Fin.last n) + 1),
-          Fin.castLE (Nat.succ_le_succ (Fin.last n).isLt.le) j =
-            (j : Fin (n + 1)).castSucc := fun j => rfl
-      have hhist : ∀ (x' : GametePath n v) (s : GameteState v),
-          HasHistory (n + 1) v (Fin.last n) h
-              (Fin.snoc (α := fun _ => GameteState v) x' s) ↔ x' = h := by
-        intro x' s
-        constructor
-        · intro hH
-          funext i
-          have h1 := hH (i : Fin (↑(Fin.last n) + 1))
-          rw [hcast, Fin.snoc_castSucc] at h1
-          exact h1
-        · intro hx j
-          rw [hcast, Fin.snoc_castSucc, hx]
-      have hlast : ∀ (x' : GametePath n v) (s : GameteState v),
-          (Fin.snoc (α := fun _ => GameteState v) x' s) (Fin.last n).succ = b ↔
-            s = b := by
-        intro x' s
-        rw [Fin.succ_last, Fin.snoc_last]
-      have htermLHS : ∀ (s : GameteState v) (x' : GametePath n v),
-          (if HasHistory (n + 1) v (Fin.last n) h
-              (Fin.snoc (α := fun _ => GameteState v) x' s) ∧
-            (Fin.snoc (α := fun _ => GameteState v) x' s) (Fin.last n).succ = b then
-            pathWeight (n + 1) d v (Fin.snoc (α := fun _ => GameteState v) x' s)
-            else (0 : ℝ)) =
-          (if x' = h ∧ s = b then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else 0) := by
-        intro s x'
-        have hW := pathWeight_snoc v n d x' s
-        rw [hW]
-        have hC := (hhist x' s).and (hlast x' s)
-        by_cases hc : (x' = h ∧ s = b)
-        · rw [ite_eq_left (hC.mpr hc), ite_eq_left hc]
-        · rw [ite_eq_right (mt hC.mp hc), ite_eq_right hc]
-      have htermRHS : ∀ (s : GameteState v) (x' : GametePath n v),
-          (if HasHistory (n + 1) v (Fin.last n) h
-              (Fin.snoc (α := fun _ => GameteState v) x' s) then
-            pathWeight (n + 1) d v (Fin.snoc (α := fun _ => GameteState v) x' s)
-            else (0 : ℝ)) =
-          (if x' = h then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else 0) := by
-        intro s x'
-        have hW := pathWeight_snoc v n d x' s
-        rw [hW]
-        have hC := hhist x' s
-        by_cases hc : x' = h
-        · rw [ite_eq_left (hC.mpr hc), ite_eq_left hc]
-        · rw [ite_eq_right (mt hC.mp hc), ite_eq_right hc]
-      have hLHSval : (∑ s : GameteState v, ∑ x' : GametePath n v,
-          (if x' = h ∧ s = b then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-          pathWeight n (fun t => d t.castSucc) v h *
-            gameteTransition v (d (Fin.last n)) (h (Fin.last ↑(Fin.last n))) b := by
-        rw [Finset.sum_comm]
-        have hper : ∀ x' : GametePath n v,
-            (∑ s : GameteState v, (if x' = h ∧ s = b then
-              pathWeight n (fun t => d t.castSucc) v x' *
-                gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-            (if x' = h then
-              pathWeight n (fun t => d t.castSucc) v x' *
-                gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) b else 0) := by
-          intro x'
-          by_cases hx : x' = h
-          · subst hx
-            simp only [true_and, ite_true]
-            exact Fintype.sum_ite_eq' b _
-          · have hz : ∀ s : GameteState v,
-                (if x' = h ∧ s = b then
-                  pathWeight n (fun t => d t.castSucc) v x' *
-                    gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s
-                  else (0 : ℝ)) = 0 :=
-              fun s => ite_eq_right (fun hs => hx hs.1)
-            simp only [hz, Finset.sum_const_zero]
-            simp only [hx, ite_false]
-        simp only [hper]
-        exact Fintype.sum_ite_eq' h _
-      have hRHSval : (∑ s : GameteState v, ∑ x' : GametePath n v,
-          (if x' = h then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-          pathWeight n (fun t => d t.castSucc) v h := by
-        have hinner : ∀ s : GameteState v,
-            (∑ x' : GametePath n v, (if x' = h then
-              pathWeight n (fun t => d t.castSucc) v x' *
-                gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-            pathWeight n (fun t => d t.castSucc) v h *
-              gameteTransition v (d (Fin.last n)) (h (Fin.last n)) s := by
-          intro s
-          exact Fintype.sum_ite_eq' h _
-        simp only [hinner]
-        rw [← Finset.mul_sum, gameteTransition_row_sum, mul_one]
-      simp only [sum_snoc_split, htermLHS, htermRHS]
-      rw [hLHSval, hRHSval]
+      have hhist (x : GametePath n v) (s : GameteState v) :
+          HasHistory (n + 1) v (Fin.last n) h (Fin.snoc (α := fun _ => GameteState v) x s) ↔
+            x = h := by
+        rw [hasHistory_snoc]
+        exact funext_iff.symm
+      simp only [hhist, Fin.succ_last, Fin.snoc_last, ite_and,
+        Finset.sum_ite_irrel, Finset.sum_const_zero, Fintype.sum_ite_eq', sum_mul_gameteTransition]
+      rfl
     · intro j h
-      have hsucc : (j.castSucc).succ = j.succ.castSucc := rfl
-      have hpos : ∀ (x' : GametePath n v) (s : GameteState v),
-          (Fin.snoc (α := fun _ => GameteState v) x' s) (j.castSucc).succ =
-            x' j.succ := by
-        intro x' s
-        rw [hsucc, Fin.snoc_castSucc]
-      have hcast2 : ∀ i : Fin ((j.castSucc).val + 1),
-          Fin.castLE (Nat.succ_le_succ j.castSucc.isLt.le) i =
-            (Fin.castLE (Nat.succ_le_succ j.isLt.le) i).castSucc := fun i => rfl
-      have hhist2 : ∀ (x' : GametePath n v) (s : GameteState v),
-          HasHistory (n + 1) v j.castSucc h
-              (Fin.snoc (α := fun _ => GameteState v) x' s) ↔
-            HasHistory n v j h x' := by
-        intro x' s
-        constructor
-        · intro hH i
-          have h1 := hH i
-          rw [hcast2, Fin.snoc_castSucc] at h1
-          exact h1
-        · intro hH i
-          rw [hcast2, Fin.snoc_castSucc]
-          exact hH i
-      have htermLHS2 : ∀ (s : GameteState v) (x' : GametePath n v),
-          (if HasHistory (n + 1) v j.castSucc h
-              (Fin.snoc (α := fun _ => GameteState v) x' s) ∧
-            (Fin.snoc (α := fun _ => GameteState v) x' s) (j.castSucc).succ = b then
-            pathWeight (n + 1) d v (Fin.snoc (α := fun _ => GameteState v) x' s)
-            else (0 : ℝ)) =
-          (if HasHistory n v j h x' ∧ x' j.succ = b then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else 0) := by
-        intro s x'
-        have hW := pathWeight_snoc v n d x' s
-        rw [hW]
-        have hC2 : ((Fin.snoc (α := fun _ => GameteState v) x' s)
-            (j.castSucc).succ = b) ↔ (x' j.succ = b) := by rw [hpos x' s]
-        have hC := (hhist2 x' s).and hC2
-        by_cases hc : (HasHistory n v j h x' ∧ x' j.succ = b)
-        · rw [ite_eq_left (hC.mpr hc), ite_eq_left hc]
-        · rw [ite_eq_right (mt hC.mp hc), ite_eq_right hc]
-      have htermRHS2 : ∀ (s : GameteState v) (x' : GametePath n v),
-          (if HasHistory (n + 1) v j.castSucc h
-              (Fin.snoc (α := fun _ => GameteState v) x' s) then
-            pathWeight (n + 1) d v (Fin.snoc (α := fun _ => GameteState v) x' s)
-            else (0 : ℝ)) =
-          (if HasHistory n v j h x' then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else 0) := by
-        intro s x'
-        have hW := pathWeight_snoc v n d x' s
-        rw [hW]
-        have hC := hhist2 x' s
-        by_cases hc : HasHistory n v j h x'
-        · rw [ite_eq_left (hC.mpr hc), ite_eq_left hc]
-        · rw [ite_eq_right (mt hC.mp hc), ite_eq_right hc]
-      have hLHSval2 : (∑ s : GameteState v, ∑ x' : GametePath n v,
-          (if HasHistory n v j h x' ∧ x' j.succ = b then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-          (∑ x' : GametePath n v, (if HasHistory n v j h x' ∧ x' j.succ = b then
-            pathWeight n (fun t => d t.castSucc) v x' else 0)) := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun x' _ => ?_
-        by_cases hc : (HasHistory n v j h x' ∧ x' j.succ = b)
-        · simp only [hc, true_and, ite_true, ← Finset.mul_sum, gameteTransition_row_sum,
-            mul_one]
-        · simp only [hc, ite_false, Finset.sum_const_zero]
-      have hRHSval2 : (∑ s : GameteState v, ∑ x' : GametePath n v,
-          (if HasHistory n v j h x' then
-            pathWeight n (fun t => d t.castSucc) v x' *
-              gameteTransition v (d (Fin.last n)) (x' (Fin.last n)) s else (0 : ℝ))) =
-          (∑ x' : GametePath n v, (if HasHistory n v j h x' then
-            pathWeight n (fun t => d t.castSucc) v x' else 0)) := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun x' _ => ?_
-        by_cases hc : HasHistory n v j h x'
-        · simp only [hc, ite_true, ← Finset.mul_sum, gameteTransition_row_sum, mul_one]
-        · simp only [hc, ite_false, Finset.sum_const_zero]
-      simp only [sum_snoc_split, htermLHS2, htermRHS2]
-      rw [hLHSval2, hRHSval2]
+      have hhist (x : GametePath n v) (s : GameteState v) :
+          HasHistory (n + 1) v j.castSucc h (Fin.snoc (α := fun _ => GameteState v) x s) ↔
+            HasHistory n v j h x :=
+        hasHistory_snoc j.castSucc h x s
+      simp only [hhist, Fin.succ_castSucc, Fin.snoc_castSucc,
+        Finset.sum_ite_irrel, Finset.sum_const_zero, sum_mul_gameteTransition]
       exact ih (fun t => d t.castSucc) j h
 
 /-- The total `ofReal` path mass is one. -/
@@ -609,46 +432,9 @@ private theorem independentGametes_apply {α β : Type*}
     (p : PMF α) (q : PMF β) (x : α) (y : β) :
     independentGametes p q (x, y) = p x * q y := by
   classical
-  have hinner : ∀ a : α,
-      (∑' b : β, (@ite ℝ≥0∞ ((x, y) = (a, b)) (Classical.propDecidable _)
-        (q b) 0)) = (if x = a then q y else 0) := by
-    intro a
-    by_cases h : x = a
-    · subst h
-      have hsingle : ∀ b : β, b ≠ y →
-          (@ite ℝ≥0∞ ((x, y) = (x, b)) (Classical.propDecidable _) (q b) 0) =
-            0 := by
-        intro b hb
-        apply ite_eq_right
-        intro hcon
-        exact hb (congrArg Prod.snd hcon).symm
-      rw [tsum_eq_single y hsingle, ite_eq_left rfl, ite_eq_left rfl]
-    · have hz : ∀ b : β,
-          (@ite ℝ≥0∞ ((x, y) = (a, b)) (Classical.propDecidable _) (q b) 0) =
-            0 := by
-        intro b
-        apply ite_eq_right
-        intro hcon
-        exact h (congrArg Prod.fst hcon)
-      rw [ite_eq_right h, tsum_congr hz, tsum_zero]
-  have hmap : ∀ a : α, ((q.map (fun y' : β => (a, y'))) (x, y)) =
-      (if x = a then q y else 0) := by
-    intro a
-    rw [PMF.map_apply]
-    exact hinner a
-  have hterm : ∀ a : α, p a * ((q.map (fun y' : β => (a, y'))) (x, y)) =
-      (if x = a then p a * q y else (0 : ℝ≥0∞)) := by
-    intro a
-    rw [hmap a]
-    by_cases h : x = a
-    · rw [ite_eq_left h, ite_eq_left h]
-    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
-  have hsingle : ∀ a : α, a ≠ x →
-      (if x = a then p a * q y else (0 : ℝ≥0∞)) = 0 :=
-    fun a ha => ite_eq_right (Ne.symm ha)
-  unfold independentGametes
-  simp only [PMF.bind_apply]
-  rw [tsum_congr hterm, tsum_eq_single x hsingle, ite_eq_left rfl]
+  have hmap (a : α) : q.map (fun b => (a, b)) (x, y) = if x = a then q y else 0 := by
+    by_cases ha : x = a <;> simp [PMF.map_apply, ha, tsum_ite_eq']
+  simp only [independentGametes, PMF.bind_apply, hmap, mul_ite, mul_zero, tsum_ite_eq']
 
 open scoped ENNReal in
 /-- The scaled total mass over meioses is one. -/

@@ -1,10 +1,18 @@
-# Gap function and tangent residual for monotone variational inequalities
+# Gap function of a variational inequality
 
-For a monotone operator $F$ on a compact convex set $\mathcal{Z}$ of diameter $D$, the gap function of a point $z \in \mathcal{Z}$ is $\mathrm{Gap}(z) = \max_{z' \in \mathcal{Z}} \langle F(z), z - z' \rangle \ge 0$, which is zero exactly at solutions; for a monotone game the sum of players' unilateral improvements $\sum_i \bigl(f_i(z) - \min_{x_i'} f_i(x_i', z_{-i})\bigr)$ is at most $\mathrm{Gap}(z)$. The tangent residual of $z$ is $r^{\tan}(z) = \min\{ \lVert F(z) + c \rVert : c \in N_{\mathcal{Z}}(z) \}$, where $N_{\mathcal{Z}}(z)$ is the normal cone at $z$; it satisfies $\mathrm{Gap}(z) \le D \cdot r^{\tan}(z)$.
+Let $E$ be a real inner product space, $F : E \to E$ an operator, $\mathcal{Z} \subseteq E$ a set and $z \in E$ a point. The *gap function* of $F$ on $\mathcal{Z}$ has at $z$ the value
 
-## Depends on
+$$
+\mathrm{Gap}(z) = \sup_{z' \in \mathcal{Z}} \langle F(z), z - z' \rangle,
+$$
 
-- [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
+taken to be $0$ when $\mathcal{Z}$ is empty or when these values are unbounded above.
+
+See [Sign and zeros of the gap function](sign-and-zeros-of-the-gap-function.md) for the link with solutions of the variational inequality, [Attainment of the gap function and the tangent residual](attainment-of-the-gap-function-and-the-tangent-residual.md) for when the supremum is a maximum, [Unilateral improvements and the gap function](unilateral-improvements-and-the-gap-function.md) for its meaning in games, and [Bound of the gap function by the tangent residual](bound-of-the-gap-function-by-the-tangent-residual.md). See also [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md) for the operators of games.
+
+## Remarks
+
+The source's claims beyond the statement above. If $\mathcal{Z}$ is nonempty and compact, the supremum is a maximum, in any real inner product space, since $z' \mapsto \langle F(z), z - z' \rangle$ is continuous.
 
 ## Sources
 

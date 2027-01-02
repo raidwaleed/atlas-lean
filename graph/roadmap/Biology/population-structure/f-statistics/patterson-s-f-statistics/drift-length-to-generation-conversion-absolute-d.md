@@ -23,6 +23,21 @@ counts are large. A positive-length edge with $M_e=1$ fixes the allele,
 gives $f_2=H_0/2$ and makes this logarithmic transform infinite.
 A zero-step edge, even with $M_e=1$, does not do so.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Conditioning successively propagates expected heterozygosity by the product
+of the edge retention factors. The lineage martingale identity expresses
+$f_2$ as half the heterozygosity lost. Each factor is positive for finite
+$t_e$ and $M_e\ge2$, proving strict inequality. Taking logarithms proves
+additivity. Integrating $1/(1-x)$ between zero and $x\in(0,1)$ yields
+$x\le-\log(1-x)\le x/(1-x)$ and the displayed bounds.
+The untransformed $f_2$ is also exactly additive in the **unconditional
+edge increment second moments**, by martingale orthogonality; those edge
+values already account for decreasing ancestral heterozygosity. It is
+not proportional to generations at one fixed rate for all depths.
+In general no individual edge time can be recovered from the total alone without
+its sizes and the other edge contributions.
+
 ## Depends on
 
 - [$f_2$ statistic](f2.md): the expected squared difference in allele frequencies.

@@ -12,7 +12,7 @@ $$
 
 Then $E$ is *derived from* $j$, and $\operatorname{crit}(E) = \kappa$, $\operatorname{lh}(E) = \lambda$. If transitivity of $N$ is weakened to $\lambda \subseteq \operatorname{wfp}(N)$, the wellfounded part of $N$, then $E$ is a *$(\kappa, \lambda)$ pre-extender*.
 
-**Components and ultrapower.** For a pre-extender $E$ and $a \in [\lambda]^{<\omega}$, $E_a = \{ x : (a, x) \in E \}$ is an $M$-$\kappa$-complete nonprincipal ultrafilter on the field of sets $\mathcal P([\kappa]^{|a|}) \cap M$. For $a \subseteq c$ in $[\lambda]^{<\omega}$, let $s$ enumerate $\{ i : c(i) \in a \}$ increasingly, put $x^{ac} = \{ u \in [\kappa]^{|c|} : u \circ s \in x \}$, and for $f$ with domain $[\kappa]^{|a|}$ put $f^{ac}(u) = f(u \circ s)$. On pairs $(a, f)$ with $f \in M$ and $\operatorname{dom}(f) = [\kappa]^{|a|}$ set
+**Components and ultrapower.** For a pre-extender $E$ and $a \in [\lambda]^{<\omega}$, $E_a = \{ x : (a, x) \in E \}$ is an $M$-$\kappa$-complete ultrafilter on the field of sets $\mathcal P([\kappa]^{|a|}) \cap M$. It is nonprincipal if and only if $a \not\subseteq \kappa$; for $a \subseteq \kappa$, the empty set included, it is the principal ultrafilter $\{ x \in \mathcal P([\kappa]^{|a|}) \cap M : a \in x \}$. For $a \subseteq c$ in $[\lambda]^{<\omega}$, let $s$ enumerate $\{ i : c(i) \in a \}$ increasingly, put $x^{ac} = \{ u \in [\kappa]^{|c|} : u \circ s \in x \}$, and for $f$ with domain $[\kappa]^{|a|}$ put $f^{ac}(u) = f(u \circ s)$. On pairs $(a, f)$ with $f \in M$ and $\operatorname{dom}(f) = [\kappa]^{|a|}$ set
 
 $$
 (a, f) \sim (b, g) \iff \{ u : f^{a, a\cup b}(u) = g^{b, a \cup b}(u) \} \in E_{a \cup b},
@@ -28,15 +28,13 @@ and define $[a, f] \mathrel{\tilde\in} [b, g]$ likewise with $\in$. The classes 
 
 ## Proof depends on
 
-None.
+
+- [Compatibility of pre-extender components](pre-extender-component-compatibility.md)
+- [Normality of pre-extender components](pre-extender-component-normality.md)
 
 ## Expansion
 
-The definition also uses notions that have no page yet. A good expansion adds them and links them under `## Depends on`:
-
-- rudimentary functions and rudimentarily closed sets (required of $M$ and $N$; Steel's outline uses them without defining them);
-- $\Sigma_0$-elementary embeddings between transitive rudimentarily closed structures, and the critical point $\operatorname{crit}(j)$ of such an embedding;
-- the wellfounded part $\operatorname{wfp}(N)$ of a possibly illfounded structure, used for pre-extenders and for $\operatorname{Ult}(M, E)$.
+Compatibility supplies the change-of-index rule for comparing representatives on a common finite index. Normality supplies the coordinate witness used to show that $[a, \mathrm{id}] = a$. The remaining prerequisites are definitions of rudimentary functions and rudimentary closure, $\Sigma_0$-elementary embeddings and their critical points, and the wellfounded part of a possibly illfounded membership structure.
 
 ## Sources
 

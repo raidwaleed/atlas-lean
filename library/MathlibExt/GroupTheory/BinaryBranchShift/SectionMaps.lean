@@ -26,11 +26,8 @@ variable {H : Subgroup Γ} {s : MulAut H} {v w : List Bool} {g h : Γ}
 
 /-- Conjugating by a group element tests support at its translated vertex. -/
 theorem supported_conj_iff : Supported (g * h * g⁻¹) v ↔ Supported h (act g v) := by
-  constructor
-  · intro p
-    simpa [mul_assoc] using p.conj g
-  · intro p
-    simpa using p.conj g⁻¹
+  exact ⟨fun p => by simpa [mul_assoc] using p.conj g,
+    fun p => by simpa using p.conj g⁻¹⟩
 
 /-- A match transports all translates by the two corresponding elements. -/
 theorem Matches.translate (p : Matches s v w) (g : H) :
@@ -86,22 +83,14 @@ theorem Matches.induced [H.FiniteIndex] (p : Matches s v w)
     (hf : FullSection H v) (hk : FullSection H w) :
     ∃ σ : MulAut Γ, Induced s v w σ := by
   have hl (x : Γ) : ∃ g : H, act g.val v = v ∧ atVertex g.val v = x := by
-    obtain ⟨g, hg, he, hx⟩ := hf x
-    exact ⟨⟨g, hg⟩, he, hx⟩
+    simpa only [SetLike.exists, exists_prop] using hf x
   choose j hj he using hl
   let f (x : Γ) := atVertex (s (j x)).val w
   have hiff (x y : H) (hx : act x.val v = v) (hy : act y.val v = v) :
       atVertex x.val v = atVertex y.val v ↔ atVertex (s x).val w = atVertex (s y).val w := by
     rw [section_eq_iff hx hy, section_eq_iff (p.fixes hx) (p.fixes hy)]
-    constructor
-    · intro h
-      have ht := p.silent (g := x * y⁻¹) h
-      rw [map_mul, map_inv] at ht
-      exact ht
-    · intro h
-      have ht := p.symm.silent (g := s x * (s y)⁻¹) h
-      rw [map_mul, map_inv, s.symm_apply_apply, s.symm_apply_apply] at ht
-      exact ht
+    exact ⟨fun h => by simpa using p.silent (g := x * y⁻¹) h,
+      fun h => by simpa using p.symm.silent (g := s x * (s y)⁻¹) h⟩
   have hn (x : H) (hx : act x.val v = v) : f (atVertex x.val v) = atVertex (s x).val w :=
     (hiff _ _ (hj _) hx).mp (he _)
   have hi : Function.Injective f := by

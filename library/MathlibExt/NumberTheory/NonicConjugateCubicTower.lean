@@ -39,8 +39,8 @@ private lemma irNine : Irreducible (P : ℚ[X]) := by
       map_X,Polynomial.map_ofNat,Polynomial.map_one]; reduce_mod_char
   have nd : g.natDegree=9 := by dsimp [g]; compute_degree!
   have ir : Irreducible g := by
-    apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (nd.symm ▸ (by decide : 0<9))).mpr
-    rw [nd,Nat.card_zmod]; constructor
+    apply irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+    rw [nd,Nat.card_zmod]; refine ⟨by decide, ?_, ?_⟩
     · apply AdjoinRoot.mk_eq_zero.mp
       let t := AdjoinRoot.root g
       have rel : t^9+t^6+t^5+t^2+1=0 := by

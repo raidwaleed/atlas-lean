@@ -10,6 +10,7 @@ Definition 40 of the source (p. 28) takes TBoxes $\mathcal{T}_1$, $\mathcal{T}_2
 
 - [TBox](../../alc-description-logic/tbox.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
+- [Consistent knowledge bases](consistent-knowledge-bases.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)
 

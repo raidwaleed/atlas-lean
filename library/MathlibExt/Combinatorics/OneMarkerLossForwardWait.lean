@@ -16,6 +16,12 @@ import Mathlib.Tactic
 /-!
 # Adversarial erasure in a forward seed patrol
 
+The theorem below takes gaps $q$ and $q+1$ with an integer $q>0$. For $q=0$ its layout has only
+positive gaps exactly when $d=1$ and all opposite gaps are long. With $n$ gap pairs all $2n$ gaps
+are then one, and so are the gaps of every competing positive integer layout of the same total
+$2n$. Hence for every permutation joining the gap pairs each joined bill is $2n+2$, which is the
+least possible uniform bound. This case is derived here in words; Lean assumes $q>0$.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2, one-sided random trials, p. 19. Vadhan discusses one-sided randomized tests. The circular
 patrol gap design with a missing success marker is derived here.

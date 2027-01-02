@@ -49,19 +49,19 @@ private theorem trajectory_equations :
 open Classical in
 private theorem trajectory_solution :
     LevinsNetwork.IsSolution ((1 : ℝ) • edge.adjMatrix ℝ) (fun _ => 1) trajectory :=
-  ((nimfa_equations edge 1 1 (by norm_num) (by norm_num)).1 trajectory).mpr
+  ((nimfa_equations edge 1 1 (by norm_num)).1 trajectory).mpr
     trajectory_equations
 
 open Classical in
 example : HasDerivAt (fun s => trajectory s 0) (-1 / 4) 0 := by
-  have h := ((nimfa_equations edge 1 1 (by norm_num) (by norm_num)).1
+  have h := ((nimfa_equations edge 1 1 (by norm_num)).1
     trajectory).mp trajectory_solution 0 (by norm_num) 0
   convert h using 1; norm_num [trajectory, edge, SimpleGraph.adjMatrix, Fin.sum_univ_two]
 
 open Classical in
 example : ∀ i : Fin 2, (1 / 2 : ℝ) =
     1 - 1 / (1 + (2 / 1) * ∑ j, edge.adjMatrix ℝ i j * (1 / 2)) := by
-  apply (nimfa_equations edge 2 1 (by norm_num) (by norm_num)).2 (fun _ => 1 / 2)
+  apply (nimfa_equations edge 2 1 (by norm_num)).2 (fun _ => 1 / 2)
   funext i
   fin_cases i <;> norm_num [LevinsNetwork.field, edge, SimpleGraph.adjMatrix,
     mulVec, dotProduct, Fin.sum_univ_two, smul_apply]
@@ -69,7 +69,7 @@ example : ∀ i : Fin 2, (1 / 2 : ℝ) =
 open Classical in
 example : ∀ i : Fin 2, (-1 : ℝ) =
     1 - 1 / (1 + ((1 / 2) / 1) * ∑ j, edge.adjMatrix ℝ i j * (-1)) := by
-  apply (nimfa_equations edge (1 / 2) 1 (by norm_num) (by norm_num)).2 (fun _ => -1)
+  apply (nimfa_equations edge (1 / 2) 1 (by norm_num)).2 (fun _ => -1)
   funext i
   fin_cases i <;> norm_num [LevinsNetwork.field, edge, SimpleGraph.adjMatrix,
     mulVec, dotProduct, Fin.sum_univ_two, smul_apply]

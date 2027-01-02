@@ -1,22 +1,35 @@
 # Godunov's order barrier for linear monotone schemes
 
-Consider an explicit linear scheme $U^{n+1}_j = \sum_{m=-r}^{r} c_m U^n_{j+m}$, $j \in \mathbb{Z}$, with real coefficients independent of $j$ and $n$, for $u_t + a u_x = 0$ with Courant number $\nu = ak/h$ held fixed.
+Let $r \ge 0$ be an integer, let $c_{-r}, \dots, c_r$ be real numbers, and let $S$ be the [explicit linear scheme](explicit-linear-scheme-on-the-integer-grid.md) with these coefficients, $(SU)_j = \sum_{m=-r}^{r} c_m U_{j+m}$ for $U : \mathbb{Z} \to \mathbb{R}$ and $j \in \mathbb{Z}$. Let $h \ne 0$ and $\nu$ be real numbers, and suppose that
 
-1. **Monotonicity preservation.** The scheme maps every nondecreasing sequence $(U^n_j)_j$ to a nondecreasing sequence if and only if $c_m \ge 0$ for all $m$.
-2. **Order barrier.** Suppose the scheme is at least second-order accurate, in the sense that it reproduces the exact solution for quadratic initial data: $\sum_m c_m q(x + mh) = q(x - \nu h)$ for every polynomial $q$ of degree at most $2$, equivalently $\sum_m c_m = 1$, $\sum_m m\, c_m = -\nu$, $\sum_m m^2 c_m = \nu^2$. If it also preserves monotonicity, then $\nu$ is an integer and the scheme is the exact shift $U^{n+1}_j = U^n_{j - \nu}$.
+1. $\sum_{m=-r}^{r} c_m\, q(x + mh) = q(x - \nu h)$ for every real polynomial $q$ of degree at most $2$, the zero polynomial included, and every $x \in \mathbb{R}$;
+2. $S$ maps every nondecreasing sequence $\mathbb{Z} \to \mathbb{R}$ to a nondecreasing sequence.
 
-So for a Courant number that is not an integer, a linear monotonicity-preserving scheme is at most first-order accurate, and second-order schemes that do not create oscillations must be nonlinear, as flux- and slope-limited schemes are. For part 1, the step sequence $U_j = 1$ for $j \ge i$ and $0$ otherwise is mapped to a sequence whose increments are the coefficients $c_m$. For part 2, with $c_m \ge 0$ the Cauchy–Schwarz inequality gives $\nu^2 = (\sum_m m c_m)^2 \le (\sum_m c_m)(\sum_m m^2 c_m) = \nu^2$, and equality forces $c$ to be supported at the single index $m = -\nu$.
+Then $\nu$ is an integer with $|\nu| \le r$, the coefficients are $c_{-\nu} = 1$ and $c_m = 0$ for every other $m$ with $-r \le m \le r$, and $S$ is the exact shift
 
-## Depends on
+$$
+(SU)_j = U_{j-\nu} \qquad \text{for all } U : \mathbb{Z} \to \mathbb{R} \text{ and } j \in \mathbb{Z}.
+$$
 
-## Proof depends on
+See [Godunov's order barrier in terms of moments](godunov-order-barrier-in-terms-of-moments.md) for the form with moment conditions on the coefficients, and [Moment conditions for exactness on quadratic data](moment-conditions-for-exactness-on-quadratic-data.md) for the equivalence of hypothesis 1 and these moment conditions.
 
-- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+## Remarks
+
+- For the advection equation $u_t + a u_x = 0$ with a real constant $a$, a mesh size $h > 0$, a time step $\Delta t > 0$ and the Courant number $\nu = a\,\Delta t/h$, the solution at time $\Delta t$ with initial data $q$ is $q(x - \nu h)$. So hypothesis 1 says that one step of the scheme on any grid $x + h\mathbb{Z}$ reproduces the exact solution for polynomial initial data of degree at most $2$. Here the scheme is called at least second-order accurate in this sense.
+- If $\nu$ is not an integer, then no explicit linear scheme satisfies both hypotheses: one that preserves monotonicity is then not second-order accurate in the sense above.
+- The theorem says nothing about nonlinear schemes, such as flux- and slope-limited schemes, in which the new values in general do not depend linearly on the old ones.
+
+These remarks are not part of the formal statement.
+
+## Proof sketch
+
+By the equivalence linked above, hypothesis 1 gives the three moment conditions, and the form of the theorem with moment conditions applies.
 
 ## Related topics
 
-- [Second-order accuracy and stability of the Lax–Wendroff scheme](lax-wendroff-scheme-for-linear-advection.md): second order and not monotone.
-- [Accuracy, stability and monotonicity of the Lax–Friedrichs scheme](lax-friedrichs-scheme-for-linear-advection.md): monotone and first order.
+- [Monotonicity preservation by explicit linear schemes](monotonicity-preservation-by-explicit-linear-schemes.md): hypothesis 2 in terms of the signs of the coefficients.
+- [Second-order accuracy and stability of the Lax–Wendroff scheme](lax-wendroff-scheme-for-linear-advection.md): it satisfies hypothesis 1, and one of its coefficients is negative when $\nu$ is not $-1$, $0$ or $1$.
+- [Accuracy, stability and monotonicity of the Lax–Friedrichs scheme](lax-friedrichs-scheme-for-linear-advection.md): its coefficients are nonnegative when $|\nu| \le 1$.
 - [Upwind scheme](../upwind-scheme/README.md)
 
 ## Sources

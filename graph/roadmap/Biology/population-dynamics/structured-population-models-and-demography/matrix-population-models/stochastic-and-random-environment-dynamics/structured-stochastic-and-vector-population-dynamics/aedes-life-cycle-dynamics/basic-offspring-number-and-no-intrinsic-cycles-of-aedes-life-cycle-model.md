@@ -24,6 +24,10 @@ the expected number of adult females produced by one female over her lifetime at
 
 4. For every $R_M>0$ the system has no nonconstant periodic solution in $\Omega$.
 
+## Proof sketch
+
+On the nonnegative axes away from the origin the field points strictly inward, giving positivity by uniqueness even for $p_0>C$. In $\Omega$ away from the origin, multiplying the equations by $p$ and $m$ and adding gives $\frac{d(mp)}{dt}>-(\epsilon+\pi+\omega)mp$, so $mp$ stays positive; at a first return to $p=C$ from below one would have $\dot p=-(\pi+\omega)C<0$, a contradiction. For a positive equilibrium, setting $\dot m=\dot p=0$ gives $\tilde m=\kappa\zeta\chi\omega\tilde p/\epsilon$ and $\psi(\tilde p/C)=1/R_M$, which has a solution in $(0,C)$ iff $R_M>1$ by monotonicity of $\psi$; the Jacobian at the origin has determinant $\epsilon(\pi+\omega)(1-R_M)$, with negative trace and real eigenvalues (positive off-diagonal entries), giving the saddle/node dichotomy. Periodic orbits are excluded by the Bendixson criterion: the divergence $-\epsilon+\frac{\phi m}{C}\psi'(p/C)-(\pi+\omega)$ is strictly negative on $\Omega$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Pliego Pliego, Velázquez-Castro and Fraguela-Collar attribute seasonal fluctuations in mosquito abundance and dengue outbreaks to seasonal forcing rather than to intrinsic cycles, with temperature affecting the rates and rainfall affecting $C$ (not read; unverified).

@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Reduction of many-sorted first-order logic to one-sorted logic with sort predicates
-2. Translation of a first-order language with function symbols into a relational language
-3. Smullyan's model existence theorem for consistency properties
-4. Soundness and completeness of analytic tableaux for first-order logic
-5. Conservativity of adding Skolem functions to a first-order theory
-6. Robinson's joint consistency theorem
-7. Lyndon's interpolation theorem with positive and negative occurrences of relation symbols
-8. The finite model property for first-order logic with equality and only unary predicate symbols
+- Reduction of many-sorted first-order logic to one-sorted logic with sort predicates: [Reduction of many-sorted logic to one-sorted logic with sort predicates](many-sorted-to-one-sorted-logic.md)
+- Conservativity of adding Skolem functions to a first-order theory: [Skolem functions and conservative extensions of first-order theories](skolem-functions-conservativity.md)
+- Robinson's joint consistency theorem: [Robinson's joint consistency theorem](robinson-joint-consistency-theorem.md)
+- The finite model property for first-order logic with equality and only unary predicate symbols: [Löwenheim–Behmann decidability of the monadic class](automated-deduction/decidable-fragments-of-first-order-logic/lowenheim-monadic-class.md), with a bound on the size of the model
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Translation of a first-order language with function symbols into a relational language
+2. Smullyan's model existence theorem for consistency properties
+3. Soundness and completeness of analytic tableaux for first-order logic; a part, a special case or a related result is on [Completeness of propositional tableaux](../propositional-logic/semantic-tableaux/completeness-of-propositional-tableaux.md)
+4. Lyndon's interpolation theorem with positive and negative occurrences of relation symbols; a part, a special case or a related result is on [Craig interpolation for first-order logic](../proof-theory/craig-interpolation-for-first-order-logic.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

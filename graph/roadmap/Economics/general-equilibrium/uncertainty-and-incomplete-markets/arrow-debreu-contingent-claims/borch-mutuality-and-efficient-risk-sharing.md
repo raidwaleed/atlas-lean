@@ -26,7 +26,7 @@ Consider the one-period [contingent-commodity exchange economy](date-event-tree-
 ## Proof depends on
 
 - [Arrow–Debreu contingent-claims equilibrium](arrow-debreu-contingent-claims-equilibrium.md)
-- [Walrasian equilibrium allocations are Pareto efficient](../../first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
+- [First welfare theorem for locally nonsatiated utilities](../../first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
 - [Equilibrium with transfers under the cheaper-bundle condition](../../second-welfare-theorem/is-equilibrium-with-transfers-of-cheaper.md)
 - [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/karush-kuhn-tucker-inequality.md)
 

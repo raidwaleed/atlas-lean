@@ -7,7 +7,7 @@ In the islands economy of [GDP volatility in an islands economy](gdp-volatility-
 - $(\ln N)\,h_N \to v_1$ when $\zeta = 1$;
 - $N^{1-1/\zeta}\,h_N \to v_\zeta$ when $1 < \zeta < 2$.
 
-When $\zeta > 2$, $\sqrt N\,h_N$ converges almost surely to the constant $E[S^2]^{1/2}/E[S]$. In each case $\sigma_{GDP} = \sigma h_N$.
+When $\zeta > 2$, $\sqrt N\,h_N$ converges almost surely to the constant $E[S^2]^{1/2}/E[S]$. In each case, when the shocks are independent of the sizes, $\sigma_{GDP} = \sigma h_N$ is the standard deviation of GDP growth conditional on the sizes.
 
 ## Depends on
 
@@ -24,8 +24,8 @@ When $\zeta > 2$, $\sqrt N\,h_N$ converges almost surely to the constant $E[S^2]
 A proof must:
 
 - write $h_N = (\sum_iS_i^2)^{1/2}/\sum_iS_i$;
-- show that $S^2$ has a regularly varying tail of index $\zeta/2 < 1$ with tail balance $1$, and apply [regularly varying tails lie in a stable domain of attraction](../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/in-domain-of-attraction-index-of-regularly-varying-tail.md) (the source's Theorem 5). The normalizers are $a_N \sim a^{2/\zeta}N^{2/\zeta}$;
-- remove the centering. Since $S^2 \ge 0$ and its index is below $1$, the layer-cake formula and [Karamata's integral theorem](../../../../Probability/infinite-divisibility-regular-variation/regular-variation/karamata-integral.md) give
+- for $1 \le \zeta < 2$, show that $S^2$ has a regularly varying tail of index $\zeta/2 < 1$ with tail balance $1$, and apply [regularly varying tails lie in a stable domain of attraction](../../../../Probability/infinite-divisibility-regular-variation/stable-distributions-and-domains-of-attraction/in-domain-of-attraction-index-of-regularly-varying-tail.md) (the source's Theorem 5). The normalizers are $a_N \sim a^{2/\zeta}N^{2/\zeta}$;
+- remove the centering, again for $1 \le \zeta < 2$. Since $S^2 \ge 0$ and its index is below $1$, the layer-cake formula and [Karamata's integral theorem](../../../../Probability/infinite-divisibility-regular-variation/regular-variation/karamata-integral.md) give
 
     $$b_N/a_N = N\,E[S^2\mathbf 1_{\{S^2 \le a_N\}}]/a_N \to \frac{\zeta/2}{1 - \zeta/2}.$$
 

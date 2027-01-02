@@ -10,7 +10,7 @@ $$t_{1/2} \;=\; \frac{\log 2}{k},$$
 
 independently of the starting density and of $t_{\mathrm{lag}}$: for all $t, t' \ge t_{\mathrm{lag}}$, $P(t') = P(t)/2$ exactly when $t' = t + t_{1/2}$. If the half-lives of a population have a law $\nu$ on $\mathbb{R}$ whose image under $\log$ is the normal law with mean $\mu$ and some variance $v \ge 0$ ($v = 0$, a point mass, included), the geometric mean half-life $\exp \int \log t_{1/2}\, d\nu$ is $e^{\mu}$; here $\log$ is extended to all of $\mathbb{R}$ by $\log x = \log|x|$ and $\log 0 = 0$, so $\nu$ need not live on the positive reals.
 
-## Expansion
+## Proof sketch
 
 From the log-linear law, $P(t + t_{1/2})/P(t) = e^{-k t_{1/2}} = 1/2$ gives $t_{1/2} = \log 2/k$, the same relation as for first-order drug elimination. If $\log t_{1/2}$ has mean $\mu$, then $\exp \int \log t_{1/2}\, d\nu = e^{\mu}$ by definition of the mean.
 

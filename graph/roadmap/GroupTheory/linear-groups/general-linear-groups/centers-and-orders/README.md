@@ -5,6 +5,7 @@ Over a field $F$, the [general linear group](https://github.com/leanprover-commu
 Over a finite field, counting bases gives the [order of the general linear group](../../card-general-linear-group-finite-field.md); the determinant and then the scalar center give the other two orders. See also the [definition of the projective quotient](../../../orders-and-spectra/element-orders-of-extensions-of-projective-linea/psl.md) and its [degree-two order formula in odd characteristic](../../dickson-s-classification-of-finite-subgroups-of/card-projective-special-linear-group-fin.md).
 
 - [Center of the general linear group and its action on lines](general-linear-center.md)
+- [Faithful conjugation on the full matrix algebra](projective-conjugation-on-matrices.md)
 - [Center of the special linear group](special-linear-center.md)
 - [Order of the special linear group over a finite field](special-linear-order.md)
 - [Order of the projective special linear group over a finite field](projective-special-linear-order.md)

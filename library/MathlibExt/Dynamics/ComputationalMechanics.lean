@@ -20,12 +20,15 @@ equivalent when they have the same predictive law, and the causal states are the
 this equivalence. The epsilon-machine on the causal states emits a symbol `a` from the state of
 a past `p` with probability `κ_p{f : f₀ = a}`. When that probability is nonzero it moves to the
 state of a chosen representative past extended by `a`, which is the state of `p` extended by `a`
-for a finite kernel compatible with past extension; when it is zero it has no `a`-transition.
+for a kernel compatible with past extension when `κ_p{f : f₀ = a}` is also finite (for instance
+for a finite kernel, the setting of the source); when it is zero it has no `a`-transition.
 
 * `epsilonMachine`: the epsilon-machine of a predictive kernel.
 * `epsilonMachine_prob`, `epsilonMachine_step_of_prob_ne_zero` and
   `epsilonMachine_step_of_prob_eq_zero`: its emission probabilities and transitions. The middle
-  one needs the kernel to be finite and compatible with past extension (`PredictiveCompatible`).
+  one needs the kernel to be compatible with past extension (`PredictiveCompatible`) and the
+  probability `κ_p{f : f₀ = a}` to be finite; the finite kernels of the source are a special
+  case.
 
 Source: C. R. Shalizi and J. P. Crutchfield, "Computational mechanics: Pattern and prediction,
 structure and simplicity", _Journal of Statistical Physics_ 104 (2001), no. 3–4, 817–879
@@ -111,8 +114,9 @@ open scoped Classical in
 /-- **The epsilon-machine of a predictive kernel.** On the causal states of `κ`, the machine
 emits `a` from the state `[p]` with probability `κ_p{f : f₀ = a}`. When that probability is
 nonzero it moves to the state of a representative past of `[p]` extended by `a`, which is
-`[p·a]` for a finite kernel compatible with past extension
-(`epsilonMachine_step_of_prob_ne_zero`), and when it is zero the machine has no `a`-transition.
+`[p·a]` for a kernel compatible with past extension when that probability is also finite, for
+instance for a finite kernel (`epsilonMachine_step_of_prob_ne_zero`), and when it is zero the
+machine has no `a`-transition.
 
 Source: C. R. Shalizi and J. P. Crutchfield, "Computational mechanics: Pattern and prediction,
 structure and simplicity", _Journal of Statistical Physics_ 104 (2001), no. 3–4, 817–879
@@ -138,14 +142,15 @@ theorem epsilonMachine_step_out (κ : Kernel (Past S) (Future S)) (q : CausalSta
   simp [h]
 
 /-- **Past extension preserves causal equivalence.** Pasts with the same predictive law keep the
-same predictive law after extension by a symbol of nonzero probability, for a finite kernel
-compatible with past extension. -/
-theorem kernel_extendPast_eq (κ : Kernel (Past S) (Future S)) [IsFiniteKernel κ]
+same predictive law after extension by a symbol of nonzero, finite probability, for a kernel
+compatible with past extension. The case of a finite kernel, the setting of the source (where
+every such probability is finite), is a special case. -/
+theorem kernel_extendPast_eq (κ : Kernel (Past S) (Future S))
     (hcompat : PredictiveCompatible S κ) {p p' : Past S} (hpp : κ p = κ p') (a : S)
-    (h : (κ p) {f | f ⟨0, le_refl 0⟩ = a} ≠ 0) :
+    (h : (κ p) {f | f ⟨0, le_refl 0⟩ = a} ≠ 0)
+    (ht : (κ p) {f | f ⟨0, le_refl 0⟩ = a} ≠ ∞) :
     κ (extendPast S p a) = κ (extendPast S p' a) := by
   have h' : (κ p') {f | f ⟨0, le_refl 0⟩ = a} ≠ 0 := hpp ▸ h
-  have ht : (κ p) {f | f ⟨0, le_refl 0⟩ = a} ≠ ∞ := measure_ne_top _ _
   ext B hB
   have e1 := hcompat p a B hB h
   have e2 := hcompat p' a B hB h'
@@ -162,12 +167,14 @@ theorem kernel_extendPast_eq (κ : Kernel (Past S) (Future S)) [IsFiniteKernel �
     _ = κ (extendPast S p' a) B := by
         rw [mul_assoc, ENNReal.mul_inv_cancel h ht, mul_one]
 
-/-- **Transitions of the epsilon-machine on symbols of positive probability.** For a finite kernel
+/-- **Transitions of the epsilon-machine on symbols of positive probability.** For a kernel
 compatible with past extension, the epsilon-machine moves from the state of `p` on a symbol `a` of
-nonzero probability to the state of `p` extended by `a`. -/
-theorem epsilonMachine_step_of_prob_ne_zero (κ : Kernel (Past S) (Future S)) [IsFiniteKernel κ]
+nonzero, finite probability to the state of `p` extended by `a`. The case of a finite kernel, the
+setting of the source (where every such probability is finite), is a special case. -/
+theorem epsilonMachine_step_of_prob_ne_zero (κ : Kernel (Past S) (Future S))
     (hcompat : PredictiveCompatible S κ) (p : Past S) (a : S)
-    (h : (epsilonMachine κ).prob (Quotient.mk _ p) a ≠ 0) :
+    (h : (epsilonMachine κ).prob (Quotient.mk _ p) a ≠ 0)
+    (ht : (κ p) {f | f ⟨0, le_refl 0⟩ = a} ≠ ∞) :
     (epsilonMachine κ).step (Quotient.mk _ p) a =
       some (Quotient.mk _ (extendPast S p a)) := by
   rw [epsilonMachine_step_out κ _ a h]
@@ -177,7 +184,10 @@ theorem epsilonMachine_step_of_prob_ne_zero (κ : Kernel (Past S) (Future S)) [I
   have h' : (κ (Quotient.out (Quotient.mk (causalSetoid S κ) p)))
       {f | f ⟨0, le_refl 0⟩ = a} ≠ 0 := by
     rw [hout]; exact h
-  exact congrArg some (Quotient.sound (kernel_extendPast_eq κ hcompat hout a h'))
+  have ht' : (κ (Quotient.out (Quotient.mk (causalSetoid S κ) p)))
+      {f | f ⟨0, le_refl 0⟩ = a} ≠ ∞ := by
+    rw [hout]; exact ht
+  exact congrArg some (Quotient.sound (kernel_extendPast_eq κ hcompat hout a h' ht'))
 
 /-- **No transition on a symbol of probability zero.** The epsilon-machine has no `a`-transition
 from a state where `a` has probability zero. -/

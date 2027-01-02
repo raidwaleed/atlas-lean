@@ -24,29 +24,6 @@ Now $T_y$ maps $C$ into itself. The ball contains $x_0$ and is complete: a Cauch
 
 **Recover $C^k$.** Inversion on invertible matrices is smooth (the adjugate has polynomial entries and the determinant in the denominator is nonzero). Since $g$ and $Df$ are continuous, $Dg=\mathrm{inv}\circ Df\circ g$ is continuous on $W$. If $1\le j<k$ and $g$ is $C^j$ there, then $Df$ is at least $C^j$ on $V$, so the same composition makes $Dg$ of class $C^j$ on $W$. The open-set derivative criterion gives $g\in C^{j+1}(W)$. The starting case and every induction step use the original $V,W,g$.
 
-## Depends on
-
-- [Open sets of a topology](../../Topology/topological-spaces/topological-space.md)
-- [Bijective functions](../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
-- [Linear maps](../../Algebra/modules/linear-map.md)
-- [Linear equivalences](../../Algebra/modules/semilinear-equivalences/statement.md)
-- [Continuous linear maps](../../Topology/topological-modules/continuous-linear-maps/continuous-semilinear-maps.md)
-- [Continuous linear equivalences](../../Topology/topological-modules/continuous-linear-equivalences/bicontinuous-semilinear-equivalences.md)
-- [Fréchet derivative at a point](frechet-derivatives/derivative-at-a-point.md)
-- [Continuous differentiability on a set](smooth-maps/continuous-differentiability-on-a-set.md)
-
-## Proof depends on
-
-- [Completeness of finite-dimensional subspaces](../../Topology/topological-modules/complete-of-finite-dimensional.md)
-- [Linear equivalences in finite dimension](local-inversion/linear-equivalences-in-finite-dimension.md)
-- [Openness of the set of linear isomorphisms](local-inversion/openness-of-linear-isomorphisms.md)
-- [Continuity of the derivative on an open set](local-inversion/continuity-of-the-derivative.md)
-- [The open partial homeomorphism of a differentiable map](local-inversion/open-partial-homeomorphism.md)
-- [The base point belongs to the source](local-inversion/base-point-in-source.md)
-- [Open images inside the source](local-inversion/open-images.md)
-- [Derivative of the inverse on the target](local-inversion/derivative-of-the-inverse.md)
-- [Higher regularity of the inverse on the target](local-inversion/regularity-of-the-inverse.md)
-
 ## Informally uses
 
 - [Rank–nullity in finite dimension](../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)

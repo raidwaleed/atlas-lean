@@ -7,11 +7,7 @@ meets the image of $M$ nontrivially.
 ## Depends on
 
 - [Essential extension of modules](essential-extension.md)
-
-## Expansion
-
-
-The essential-extension link explains the condition on the inclusion. The only remaining prerequisite is a definition of injective modules, to be linked under Depends on.
+- [Baer's criterion for injective modules](../../../../Algebra/modules/baer-criterion.md), for injective modules, which its statement defines
 
 ## Remarks
 

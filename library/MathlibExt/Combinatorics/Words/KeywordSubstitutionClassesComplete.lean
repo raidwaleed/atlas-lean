@@ -110,10 +110,6 @@ private theorem simpleMap_ne_of_applicable (a : Fin (m + 1) → Bool) (i : ℕ) 
   rw [keywordSimpleMap_apply_of_applicable a i u h, ite_eq_left (by simp)] at hval
   exact Bool.not_ne_self (u ⟨i, hi⟩) hval
 
-private theorem simpleMap_ne_iff_applicable (a : Fin (m + 1) → Bool) (i : ℕ) (u : Fin n → Bool) :
-    keywordSimpleMap a i u ≠ u ↔ KeywordApplicable a i u :=
-  ⟨applicable_of_simpleMap_ne a i u, simpleMap_ne_of_applicable a i u⟩
-
 private theorem simpleMap_apply_outside (a : Fin (m + 1) → Bool) (i : ℕ) (u : Fin n → Bool)
     (k : Fin n) (hk : ¬ (i ≤ k.val ∧ k.val ≤ i + m)) : keywordSimpleMap a i u k = u k := by
   by_cases ha : KeywordApplicable a i u

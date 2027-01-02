@@ -142,7 +142,8 @@ variable [Finite ι]
 
 /- A free group of finite rank has finitely many polynomial maps of degree less than `d` to a finite
 abelian group. -/
-private theorem finite_setOf_isPolynomialMap (d : ℕ) (A : Type*) [AddCommGroup A]
+public theorem MathlibExt.GroupTheory.PolynomialTrace.Internal.finite_setOf_isPolynomialMap
+    (d : ℕ) (A : Type*) [AddCommGroup A]
     [Finite A] : {f : FreeGroup ι → A | IsPolynomialMap d f}.Finite := by
   have : Finite {l : List ι // l.length < d} := (List.finite_length_lt ι d).to_subtype
   let T (f : {f : FreeGroup ι → A | IsPolynomialMap d f}) (l : {l : List ι // l.length < d}) : A :=
@@ -183,7 +184,8 @@ public theorem FreeGroup.exists_normal_dvd_sub {d : ℕ} {f : FreeGroup ι → �
   let _ : MulAction (FreeGroup ι) (FreeGroup ι → ZMod n.natAbs) := arrowAction
   let e : FreeGroup ι → ZMod n.natAbs := fun x => f x
   have : Finite (MulAction.orbit (FreeGroup ι) e) := by
-    refine ((finite_setOf_isPolynomialMap d (ZMod n.natAbs)).subset ?_).to_subtype
+    refine ((MathlibExt.GroupTheory.PolynomialTrace.Internal.finite_setOf_isPolynomialMap
+      d (ZMod n.natAbs)).subset ?_).to_subtype
     rintro _ ⟨g, rfl⟩
     exact (h.map (Int.castAddHom (ZMod n.natAbs))).comp_mul_left g⁻¹
   let ρ := MulAction.toPermHom (FreeGroup ι) (MulAction.orbit (FreeGroup ι) e)
@@ -349,7 +351,8 @@ open scoped Classical in
 public theorem classCoeff_of {G : Type*} [Group G] (x g : G) :
     classCoeff x (MonoidAlgebra.of ℤ G g) = if IsConj g x then 1 else 0 := by
   change Finsupp.mapDomain ConjClasses.mk (Finsupp.single g (1 : ℤ)) (ConjClasses.mk x) = _
-  simp only [Finsupp.mapDomain_single, Finsupp.single_apply, ConjClasses.mk_eq_mk_iff_isConj]
+  simp only [Finsupp.mapDomain_single, Finsupp.single_apply, ConjClasses.mk_eq_mk_iff_isConj,
+    isConj_comm (g := x)]
 
 -- Interchanging the two factors of a product does not change its class coefficient.
 public theorem classCoeff_mul_comm {G : Type*} [Group G] (x : G) (a b : MonoidAlgebra ℤ G) :

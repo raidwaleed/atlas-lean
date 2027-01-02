@@ -61,15 +61,9 @@ private abbrev suffix (m : ℕ) := List.replicate m (some false) ++ [some true]
 private theorem down_read (a : Fin n) (m : ℕ) (t : CodeState n) :
     (ternary n).MTr (down a) (suffix m) t ↔ a.val = m ∧ t = .inl .hub := by
   induction m generalizing a with
-  | zero =>
-    rw [show suffix 0 = [some true] by rfl, LTS.MTr.singleton_iff]
-    rfl
+  | zero => exact LTS.MTr.singleton_iff ..
   | succ m ih =>
-    rw [show suffix (m + 1) = some false :: suffix m by simp [suffix, List.replicate_succ],
-      LTS.MTr.cons_iff]
-    simp only [show ∀ u, (ternary n).Tr (down a) (some false) u ↔
-      ∃ j : Fin n, j.val + 1 = a.val ∧ u = down j from fun _ => Iff.rfl]
-    constructor
+    refine LTS.MTr.cons_iff.trans ⟨?_, ?_⟩
     · rintro ⟨_, ⟨j, hj, rfl⟩, h⟩
       obtain ⟨he, ht⟩ := (ih j).mp h
       exact ⟨by omega, ht⟩
@@ -82,18 +76,10 @@ private theorem up_read (a : Fin n) (m : ℕ) (t : CodeState n) :
       ∃ j : Fin n, j.val = a.val + m ∧ t = .inl (.hold j) := by
   induction m generalizing a with
   | zero =>
-    rw [show suffix 0 = [some true] by rfl, LTS.MTr.singleton_iff]
-    change t = .inl (.hold a) ↔ _
-    constructor
-    · exact fun h => ⟨a, rfl, h⟩
-    · rintro ⟨j, h, hj⟩
-      rwa [Fin.ext h] at hj
+    exact (LTS.MTr.singleton_iff ..).trans
+      ⟨fun h => ⟨a, rfl, h⟩, fun ⟨_, hj, h⟩ => Fin.ext hj ▸ h⟩
   | succ m ih =>
-    rw [show suffix (m + 1) = some false :: suffix m by simp [suffix, List.replicate_succ],
-      LTS.MTr.cons_iff]
-    simp only [show ∀ u, (ternary n).Tr (up a) (some false) u ↔
-      ∃ j : Fin n, a.val + 1 = j.val ∧ u = up j from fun _ => Iff.rfl]
-    constructor
+    refine LTS.MTr.cons_iff.trans ⟨?_, ?_⟩
     · rintro ⟨_, ⟨j, hj, rfl⟩, h⟩
       obtain ⟨k, hk, ht⟩ := (ih j).mp h
       exact ⟨k, by omega, ht⟩
@@ -104,26 +90,14 @@ private theorem up_read (a : Fin n) (m : ℕ) (t : CodeState n) :
 private theorem waiting_read (a : Fin n) (m : ℕ) (t : CodeState n) :
     (ternary n).MTr (waiting a) (suffix m) t ↔ t = .inl (.hold a) := by
   induction m with
-  | zero =>
-    rw [show suffix 0 = [some true] by rfl, LTS.MTr.singleton_iff]
-    rfl
-  | succ m ih =>
-    rw [show suffix (m + 1) = some false :: suffix m by simp [suffix, List.replicate_succ],
-      LTS.MTr.cons_iff]
-    change (∃ u, u = waiting a ∧ _) ↔ _
-    simp only [exists_eq_left, ih]
+  | zero => exact LTS.MTr.singleton_iff ..
+  | succ m ih => exact LTS.MTr.cons_iff.trans (exists_eq_left.trans ih)
 
 private theorem sink_read (m : ℕ) (t : CodeState n) :
     (ternary n).MTr (.inl .sink) (suffix m) t ↔ t = .inl .sink := by
   induction m with
-  | zero =>
-    rw [show suffix 0 = [some true] by rfl, LTS.MTr.singleton_iff]
-    rfl
-  | succ m ih =>
-    rw [show suffix (m + 1) = some false :: suffix m by simp [suffix, List.replicate_succ],
-      LTS.MTr.cons_iff]
-    change (∃ u : CodeState n, u = .inl .sink ∧ _) ↔ _
-    simp only [exists_eq_left, ih]
+  | zero => exact LTS.MTr.singleton_iff ..
+  | succ m ih => exact LTS.MTr.cons_iff.trans (exists_eq_left.trans ih)
 
 /-- From any boundary state, the possible endpoints after a whole code
 are exactly the boundary copies of the original letter's successors. -/
@@ -131,35 +105,24 @@ theorem ternary_code (s : State n) (x : Option (Fin n)) (t : CodeState n) :
     (ternary n).MTr (.inl s) (code x) t ↔
       ∃ y, t = .inl y ∧ (automaton n).Tr s x y := by
   cases x with
-  | none =>
-    rw [code, LTS.MTr.singleton_iff]
-    rfl
+  | none => exact LTS.MTr.singleton_iff ..
   | some i =>
     cases s with
     | sink =>
-      rw [code, sink_read (i.val + 1)]
-      constructor
-      · exact fun h => ⟨.sink, h, trivial⟩
-      · rintro ⟨y, rfl, h⟩
-        cases y <;> simp_all [automaton]
+      refine (sink_read (i.val + 1) t).trans ⟨fun h => ⟨.sink, h, trivial⟩, ?_⟩
+      rintro ⟨y, rfl, h⟩
+      cases y <;> simp_all [automaton]
     | hub =>
-      rw [show code (some i) = some false :: suffix i.val by simp [code, List.replicate_succ],
-        LTS.MTr.cons_iff]
-      change (∃ u, (∃ j : Fin n, j.val = 0 ∧ u = up j) ∧ _) ↔ _
-      constructor
+      refine LTS.MTr.cons_iff.trans ⟨?_, ?_⟩
       · rintro ⟨_, ⟨j, hj, rfl⟩, h⟩
         obtain ⟨k, hk, rfl⟩ := (up_read j _ _).mp h
         exact ⟨.hold k, rfl, congrArg some (Fin.ext (by omega : i.val = k.val))⟩
       · rintro ⟨y, rfl, h⟩
-        have hy : y = .hold i := by cases y <;> simp_all [automaton, eq_comm]
-        subst y
+        obtain rfl : y = .hold i := by cases y <;> simp_all [automaton, eq_comm]
         let j : Fin n := ⟨0, Nat.zero_lt_of_lt i.isLt⟩
         exact ⟨up j, ⟨j, rfl, rfl⟩, (up_read j _ _).mpr ⟨i, (Nat.zero_add _).symm, rfl⟩⟩
     | hold a =>
-      rw [show code (some i) = some false :: suffix i.val by simp [code, List.replicate_succ],
-        LTS.MTr.cons_iff]
-      change (∃ u, (u = waiting a ∨ u = down a) ∧ _) ↔ _
-      constructor
+      refine LTS.MTr.cons_iff.trans ⟨?_, ?_⟩
       · rintro ⟨_, rfl | rfl, h⟩
         · exact ⟨.hold a, (waiting_read a _ _).mp h, rfl⟩
         · obtain ⟨he, ht⟩ := (down_read a _ _).mp h
@@ -168,11 +131,9 @@ theorem ternary_code (s : State n) (x : Option (Fin n)) (t : CodeState n) :
         cases y with
         | sink => cases h
         | hold b =>
-          change a = b at h
-          subst b
+          obtain rfl : a = b := h
           exact ⟨waiting a, Or.inl rfl, (waiting_read a _ _).mpr rfl⟩
         | hub =>
-          change some i = some a at h
           exact ⟨down a, Or.inr rfl, (down_read a _ _).mpr
             ⟨congrArg Fin.val (Option.some.inj h).symm, rfl⟩⟩
 

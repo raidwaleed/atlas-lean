@@ -19,6 +19,7 @@ When $\mu = 0$, this reduces directly to the $\mathcal{F}_{0, L}(H)$ condition $
 ## Proof depends on
 
 - [The class of smooth strongly convex functions](smooth-strongly-convex-function-class.md)
+- [Quadratic shift between classes of smooth strongly convex functions](quadratic-shift-between-smooth-strongly-convex-classes.md)
 - [Smooth convex interpolation conditions](smooth-convex-interpolation-conditions.md)
 
 ## Sources

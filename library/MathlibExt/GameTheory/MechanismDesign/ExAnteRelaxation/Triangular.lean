@@ -138,18 +138,10 @@ theorem priceRev_mono_aux {κ : Type*} (S : Finset κ) {s s' : κ → ℝ} {p p'
     have e : ∀ (x : ℝ) (t : κ → ℝ), x * (1 - (1 - t j) * ∏ i ∈ S, (1 - t i)) =
         x * t j + (1 - t j) * (x * (1 - ∏ i ∈ S, (1 - t i))) := by intro x t; ring
     rw [e, e]
-    have hsj := h01 j
-    have hsj' := h01' j
-    have k1 : (1 - s j) * (p * (1 - ∏ i ∈ S, (1 - s i))) ≤
-        (1 - s' j) * (p * (1 - ∏ i ∈ S, (1 - s i))) :=
-      mul_le_mul_of_nonneg_right (by linarith [hanti j]) ih0
-    have k2 : (1 - s' j) * (p * (1 - ∏ i ∈ S, (1 - s i))) ≤
-        (1 - s' j) * (p' * (1 - ∏ i ∈ S, (1 - s' i))) :=
-      mul_le_mul_of_nonneg_left ih1 (by linarith [hsj'.2])
-    refine ⟨by linarith [hmono j], ?_⟩
-    have := mul_nonneg (sub_nonneg.2 hsj.2) ih0
-    have := mul_nonneg hp hsj.1
-    linarith
+    constructor
+    · exact add_le_add (hmono j)
+        (mul_le_mul (sub_le_sub_left (hanti j) 1) ih1 ih0 (sub_nonneg.2 (h01' j).2))
+    · exact add_nonneg (mul_nonneg hp (h01 j).1) (mul_nonneg (sub_nonneg.2 (h01 j).2) ih0)
 
 /-- **One triangular bidder between values.** Let `v ≥ 0`, `0 ≤ q ≤ 1` and `0 < p ≤ p'` with
 `v < p ↔ v < p'`. Then `triSale v q p' ≤ triSale v q p` and
@@ -160,21 +152,15 @@ theorem triSale_anti_and_mul_mono {v q p p' : ℝ} (hv : 0 ≤ v) (hq : q ∈ Ic
   have hp' : 0 < p' := lt_of_lt_of_le hp hpp
   unfold triSale
   by_cases hi : v < p
-  · have hi' := hact.1 hi
-    simp [hi, hi']
-  have hi' : ¬ v < p' := fun h => hi (hact.2 h)
-  simp only [hi, hi', ↓reduceIte]
-  have hA : 0 ≤ v * q := mul_nonneg hv hq.1
+  · simp [← hact, hi]
+  simp only [← hact, hi, ↓reduceIte]
   have hB : 0 ≤ 1 - q := sub_nonneg.2 hq.2
-  rcases eq_or_lt_of_le hA with hA0 | hApos
-  · rw [← hA0]; simp
-  have hd : 0 < p * (1 - q) + v * q := by positivity
-  have hd' : 0 < p' * (1 - q) + v * q := by positivity
+  rcases (mul_nonneg hv hq.1).eq_or_lt with hA0 | hApos
+  · simp [← hA0]
   constructor
-  · rw [div_le_div_iff₀ hd' hd]
-    nlinarith [mul_le_mul_of_nonneg_right hpp hB]
-  · rw [← mul_div_assoc, ← mul_div_assoc, div_le_div_iff₀ hd hd']
-    nlinarith [mul_le_mul_of_nonneg_right hpp (mul_nonneg hA hA)]
+  · gcongr
+  · rw [← mul_div_assoc, ← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith only [mul_le_mul_of_nonneg_right hpp (mul_self_nonneg (v * q))]
 
 /-- **Monotonicity between values.** Let `v i ≥ 0` and `0 ≤ q i ≤ 1`. If `0 < p ≤ p'` and every
 `v i` is on the same side of `p` and `p'` (`v i < p ↔ v i < p'`), then
@@ -202,22 +188,18 @@ theorem triPriceRev_le_of_le_at_values {κ : Type*} [Fintype κ] {v q : κ → �
     (hv : ∀ i, 0 ≤ v i) (hq : ∀ i, q i ∈ Icc (0 : ℝ) 1) {M : ℝ} (hM : 0 ≤ M)
     (hk : ∀ k, triPriceRev v q (v k) ≤ M) {p : ℝ} (hp : 0 < p) : triPriceRev v q p ≤ M := by
   classical
-  set A := Finset.univ.filter fun i => p ≤ v i with hA
-  rcases A.eq_empty_or_nonempty with hAe | hAne
+  rcases (Finset.univ.filter fun i => p ≤ v i).eq_empty_or_nonempty with hAe | hAne
   · have hall : ∀ i, triSale (v i) (q i) p = 0 := by
       intro i
-      have : i ∉ A := by rw [hAe]; exact Finset.notMem_empty i
-      simp only [hA, Finset.mem_filter, Finset.mem_univ, true_and, not_le] at this
-      simp [triSale, this]
+      simp [triSale, not_le.1 (Finset.filter_eq_empty_iff.1 hAe (Finset.mem_univ i))]
     rw [triPriceRev, priceRev_eq_zero_of_forall_eq_zero hall]; exact hM
-  · obtain ⟨k, hkA, hkmin⟩ := A.exists_min_image v hAne
+  · obtain ⟨k, hkA, hkmin⟩ := Finset.exists_min_image _ v hAne
     have hpk : p ≤ v k := (Finset.mem_filter.1 hkA).2
     refine (triPriceRev_mono hv hq hp hpk fun i => ⟨fun h => lt_of_lt_of_le h hpk, ?_⟩).trans
       (hk k)
     intro h
     by_contra hpi
-    have hiA : i ∈ A := Finset.mem_filter.2 ⟨Finset.mem_univ i, not_lt.1 hpi⟩
-    exact absurd (hkmin i hiA) (not_le.2 h)
+    exact h.not_ge (hkmin i (by simpa using hpi))
 
 /-! ### The ex ante revenue of a triangular instance -/
 
@@ -275,69 +257,40 @@ theorem triSale_le_saleProb (hab : a < b) (ha : 0 ≤ a) (hfc : ContinuousOn f (
     (hR : IsDensityRevenueCurve f a b R) (hconc : ConcaveOn ℝ (Icc 0 1) R) {qb : ℝ}
     (hqb : qb ∈ Icc (0 : ℝ) 1) {p : ℝ} (hp : 0 < p) :
     triSale (R qb / qb) qb p ≤ saleProb f a b p := by
-  have hR0 : R 0 = 0 := hR.apply_zero hab hf1
   have hR1 : R 1 = a := hR.apply_one hab
   have hclamp : max a (min b p) ∈ Icc a b :=
     ⟨le_max_left _ _, max_le hab.le (min_le_left _ _)⟩
   have hS0 : 0 ≤ saleProb f a b p := (survival_mem hfc hfpos hf1 hab hclamp).1
-  -- `R` is nonnegative on `[0, 1]`
-  have hRnn : ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ R x := by
-    intro x hx
-    have := hconc.2 (show (0 : ℝ) ∈ Icc 0 1 from ⟨le_rfl, zero_le_one⟩)
-      (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) (sub_nonneg.2 hx.2) hx.1
-      (by ring : (1 - x) + x = 1)
-    simp only [smul_eq_mul, mul_zero, mul_one, zero_add, hR0, hR1] at this
-    nlinarith [hx.1]
   rcases eq_or_lt_of_le hqb.1 with hq0 | hqpos
-  · rw [← hq0]; simp only [triSale, mul_zero, zero_div, ite_self]; exact hS0
-  set r := R qb with hr
-  have hr0 : 0 ≤ r := hRnn qb hqb
-  have hvq : R qb / qb * qb = r := div_mul_cancel₀ _ hqpos.ne'
+  · simpa [triSale, ← hq0] using hS0
   unfold triSale
   split_ifs with hvp
   · exact hS0
-  push Not at hvp
-  rw [hvq]
-  set x := r / (p * (1 - qb) + r) with hx
-  have hd : 0 < p * (1 - qb) + r ∨ p * (1 - qb) + r = 0 := by
-    rcases eq_or_lt_of_le (add_nonneg (mul_nonneg hp.le (sub_nonneg.2 hqb.2)) hr0) with h | h
-    · exact Or.inr h.symm
-    · exact Or.inl h
-  rcases hd with hd | hd
-  swap
-  · rw [hx, hd, div_zero]; exact hS0
-  have hx0 : 0 < x ∨ x = 0 := by
-    rcases eq_or_lt_of_le hr0 with h | h
-    · right; rw [hx, ← h, zero_div]
-    · left; exact div_pos h hd
-  rcases hx0 with hx0 | hx0
-  swap
-  · rw [hx0]; exact hS0
-  have hx1 : x ≤ 1 := div_le_one_of_le₀ (by nlinarith [mul_nonneg hp.le (sub_nonneg.2 hqb.2)])
-    hd.le
-  -- `x ≥ q̄`: the price is at most `v̄`
-  have hpr : p * qb ≤ r := by
-    have := mul_le_mul_of_nonneg_right hvp hqb.1
-    rw [hvq] at this; exact this
-  have hxq : qb ≤ x := by
-    rw [hx, le_div_iff₀ hd]; nlinarith [hqb.2]
-  -- concavity on `[q̄, 1]` puts the revenue curve above the price line at `x`
+  rw [div_mul_cancel₀ _ hqpos.ne']
+  have hpr : p * qb ≤ R qb := (le_div_iff₀ hqpos).1 (not_lt.1 hvp)
+  set d := p * (1 - qb) + R qb with hd
+  have hpd : p ≤ d := by linarith only [hd, hpr]
+  have hdpos := hp.trans_le hpd
+  set x := R qb / d with hx
+  have hx0 : 0 < x := div_pos ((mul_pos hp hqpos).trans_le hpr) hdpos
+  have hx1 : x ≤ 1 := div_le_one_of_le₀
+    (le_add_of_nonneg_left (mul_nonneg hp.le (sub_nonneg.2 hqb.2))) hdpos.le
+  -- The weight `p / d` interpolates between `q̄` and `1` even when `q̄ = 1`.
   have hRx : p * x ≤ R x := by
-    rcases eq_or_lt_of_le hqb.2 with hq1 | hq1
-    · have : x = 1 := le_antisymm hx1 (hq1 ▸ hxq)
-      rw [this, ← hq1]; simpa using hpr
-    have hpos : 0 < 1 - qb := sub_pos.2 hq1
-    set θ := (1 - x) / (1 - qb) with hθ
-    have hθ0 : 0 ≤ θ := div_nonneg (sub_nonneg.2 hx1) hpos.le
-    have hθ1 : θ ≤ 1 := div_le_one_of_le₀ (by linarith) hpos.le
-    have hcomb : θ * qb + (1 - θ) * 1 = x := by rw [hθ]; field_simp; ring
-    have hc := hconc.2 hqb (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) hθ0
-      (sub_nonneg.2 hθ1) (by ring : θ + (1 - θ) = 1)
-    simp only [smul_eq_mul] at hc
-    rw [hcomb, hR1] at hc
-    have hθr : θ * r = p * x := by
-      rw [hθ, hx]; field_simp; ring
-    nlinarith [mul_nonneg (sub_nonneg.2 hθ1) ha]
+    set θ := p / d with hθ
+    have hθ0 : 0 ≤ θ := div_nonneg hp.le hdpos.le
+    have hθ1 : θ ≤ 1 := div_le_one_of_le₀ hpd hdpos.le
+    have hcomb : θ * qb + (1 - θ) * 1 = x := by
+      rw [hθ, hx]
+      field_simp
+      rw [hd]
+      ring
+    have hθr : θ * R qb = p * x := by
+      rw [hθ, hx, div_mul_eq_mul_div, mul_div_assoc]
+    have hc := hconc.2 hqb (right_mem_Icc.2 zero_le_one) hθ0 (sub_nonneg.2 hθ1)
+      (add_sub_cancel θ 1)
+    simp only [smul_eq_mul, hcomb, hθr, hR1] at hc
+    exact (le_add_of_nonneg_right (mul_nonneg (sub_nonneg.2 hθ1) ha)).trans hc
   -- the value `v` with `S v = x` is at least `p`
   obtain ⟨v, hv, hvx⟩ := surjOn_survival hfc hf1 hab ⟨hx0.le, hx1⟩
   have hRv := hR v hv
@@ -377,40 +330,27 @@ theorem exAnteRevenue_le_mul_of_isTriangularAPBound {ι : Type*} [Fintype ι]
     (hconc : ∀ i, ConcaveOn ℝ (Icc 0 1) (R i)) {c : ℝ} (hc : IsTriangularAPBound c) {M : ℝ}
     (hM : ∀ p, 0 < p → priceRev (fun i => saleProb (f i) (a i) (b i) p) p ≤ M) :
     exAnteRevenue R ≤ c * M := by
-  classical
   refine exAnteRevenue_le fun q hq => ?_
   set e := Fintype.equivFin ι
   set n := Fintype.card ι
   -- the triangular instance through the points `(q i, R i (q i))`, indexed by `Fin n`
-  set vb : Fin n → ℝ := fun k => R (e.symm k) (q (e.symm k)) / q (e.symm k) with hvb
-  set qb : Fin n → ℝ := fun k => q (e.symm k) with hqb
+  let vb : Fin n → ℝ := fun k => R (e.symm k) (q (e.symm k)) / q (e.symm k)
+  let qb : Fin n → ℝ := fun k => q (e.symm k)
   have hqi := hq.mem_Icc
+  have hR0 i := (hRc i).apply_zero (hab i) (hf1 i)
   have hRnn : ∀ i, 0 ≤ R i (q i) := by
     intro i
-    have hR0 := (hRc i).apply_zero (hab i) (hf1 i)
-    have hR1 := (hRc i).apply_one (hab i)
-    have hx := hqi i
-    have := (hconc i).2 (show (0 : ℝ) ∈ Icc 0 1 from ⟨le_rfl, zero_le_one⟩)
-      (show (1 : ℝ) ∈ Icc 0 1 from ⟨zero_le_one, le_rfl⟩) (sub_nonneg.2 hx.2) hx.1
-      (by ring : (1 - q i) + q i = 1)
-    simp only [smul_eq_mul, mul_zero, mul_one, zero_add, hR0, hR1] at this
-    nlinarith [hx.1, ha i]
+    have hmin := (hconc i).min_le_of_mem_Icc (left_mem_Icc.2 zero_le_one)
+      (right_mem_Icc.2 zero_le_one) (hqi i)
+    rwa [hR0, (hRc i).apply_one (hab i), min_eq_left (ha i)] at hmin
   have hvb0 : ∀ k, 0 ≤ vb k := fun k => div_nonneg (hRnn _) (hqi _).1
   have hqb0 : ∀ k, 0 ≤ qb k := fun k => (hqi _).1
-  have hsum : ∑ k, qb k = ∑ i, q i := by
-    simp only [hqb]; exact e.symm.sum_comp q
   have hobj : ∑ k, vb k * qb k = ∑ i, R i (q i) := by
-    have : ∀ i, R i (q i) / q i * q i = R i (q i) := by
-      intro i
-      rcases eq_or_lt_of_le (hqi i).1 with h | h
-      · rw [← h]
-        have := (hRc i).apply_zero (hab i) (hf1 i)
-        simp [this]
-      · field_simp
-    simp only [hvb, hqb, this]
-    exact e.symm.sum_comp fun i => R i (q i)
+    refine (e.symm.sum_comp fun i => R i (q i) / q i * q i).trans
+      (Finset.sum_congr rfl fun i _ => ?_)
+    exact div_mul_cancel_of_imp fun h => by rw [h, hR0]
   rw [← hobj]
-  refine hc n vb qb hvb0 hqb0 (hsum ▸ hq.2) M fun p hp => ?_
+  refine hc n vb qb hvb0 hqb0 ((e.symm.sum_comp q).trans_le hq.2) M fun p hp => ?_
   -- each triangular bidder accepts less often than the regular one
   have hdom : ∀ k, triSale (vb k) (qb k) p ≤ saleProb (f (e.symm k)) (a (e.symm k))
       (b (e.symm k)) p := fun k =>

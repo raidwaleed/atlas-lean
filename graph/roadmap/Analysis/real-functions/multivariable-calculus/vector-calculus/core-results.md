@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 26B12.
 ## Depends on
 
 - [Radial homotopy on a star-shaped open set](../integration-in-several-variables/radial-homotopy-on-a-star-shaped-open.md)
-- [Euclidean Curl](../../../../Physics/fluid-mechanics/rotational-fluid-motion/euclidean-curl.md)
+- [Euclidean Curl](../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/euclidean-curl.md)
 
 ## Proof depends on
 

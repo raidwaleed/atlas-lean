@@ -10,7 +10,7 @@ A *zero-point* of $Q$ is a point $z\in Q$ for which there are no $a,b\in Q\setmi
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 
 ## Sources
 

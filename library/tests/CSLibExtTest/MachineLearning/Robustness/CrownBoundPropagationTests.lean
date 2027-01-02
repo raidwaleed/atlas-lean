@@ -25,6 +25,11 @@ import Mathlib.Tactic.Ring
   after the first, with the pre-activation bounds `[-1, 1]` and the output functional `c = 1`: the
   backward propagation gives the lower bound `α x` and the upper bound `x / 2 + 1 / 2`, which
   bound the network `x ↦ max x 0` on `[-1, 1]`.
+* The same network with the bias `3` on the second layer and the output functional `c = -1`. The
+  coefficient at the hidden neuron is negative, so the lower bound takes the upper chord and the
+  upper bound the lower line, and both carry the bias: they are `-x / 2 - 7 / 2` and `-α x - 3`,
+  which bound the network `x ↦ -(max x 0 + 3)` on `[-1, 1]`. Swapping the two affine functions or
+  dropping the bias changes both results.
 -/
 
 namespace CSLibExtTest.MachineLearning.Robustness.CrownBoundPropagation
@@ -121,5 +126,65 @@ example (α : ℝ) (hα : α ∈ Icc (0 : ℝ) 1) (x : ℝ) (hx : x ∈ Icc (-1 
   simp only [relaxation, crownReluRelaxation] at h₁ h₂
   refine ⟨by linarith, le_of_le_of_eq h₂ ?_⟩
   norm_num
+
+/-- The biases of the second example network: `0` on the first layer and `3` on the second. -/
+private noncomputable def biases : (k : Fin 2) → Fin 1 → ℝ :=
+  fun k _ => if (k : ℕ) = 1 then 3 else 0
+
+/-- With the output functional `c = -1` and the bias `3` on the second layer, the lower bound is
+`-x / 2 - 7 / 2`: the negative coefficient at the hidden neuron takes the upper chord, and the bias
+enters the constant. -/
+example (α : ℝ) (hα : α ∈ Icc (0 : ℝ) 1) :
+    crownLowerCoeff (d := fun _ => 1) 2 (by norm_num) weights biases
+        (l := fun _ _ => -1) (u := fun _ _ => 1) (relaxation α hα) (fun _ => -1) 0 =
+      (fun _ => -1 / 2, -7 / 2) := by
+  have h2 : crownLowerCoeff (d := fun _ => 1) 2 (by norm_num) weights biases
+      (l := fun _ _ => -1) (u := fun _ _ => 1) (relaxation α hα) (fun _ => -1) 2 =
+      (fun _ => -1, 0) := by
+    rw [crownLowerCoeff.eq_1]
+    simp only [lt_self_iff_false, ↓reduceDIte]
+  have h1 : crownLowerCoeff (d := fun _ => 1) 2 (by norm_num) weights biases
+      (l := fun _ _ => -1) (u := fun _ _ => 1) (relaxation α hα) (fun _ => -1) 1 =
+      (fun _ => -1 / 2, -7 / 2) := by
+    rw [crownLowerCoeff.eq_1]
+    simp only [Nat.one_lt_ofNat, ↓reduceDIte, one_ne_zero, ↓reduceIte, Nat.reduceAdd, h2]
+    simp [relaxation, crownReluRelaxation, weights, biases, Matrix.vecMul, dotProduct]
+    norm_num
+  rw [crownLowerCoeff.eq_1]
+  simp only [Nat.ofNat_pos, ↓reduceDIte, ↓reduceIte, h1]
+  simp [weights, biases, dotProduct]
+  exact funext fun i => by rw [Fin.fin_one_eq_zero i]; rfl
+
+/-- With the output functional `c = -1` and the bias `3` on the second layer, the upper bound is
+`-α x - 3`: the negative coefficient at the hidden neuron takes the lower line, and the bias enters
+the constant. -/
+example (α : ℝ) (hα : α ∈ Icc (0 : ℝ) 1) :
+    crownUpperCoeff (d := fun _ => 1) 2 (by norm_num) weights biases
+        (l := fun _ _ => -1) (u := fun _ _ => 1) (relaxation α hα) (fun _ => -1) 0 =
+      (fun _ => -α, -3) := by
+  have h2 : crownUpperCoeff (d := fun _ => 1) 2 (by norm_num) weights biases
+      (l := fun _ _ => -1) (u := fun _ _ => 1) (relaxation α hα) (fun _ => -1) 2 =
+      (fun _ => -1, 0) := by
+    rw [crownUpperCoeff.eq_1]
+    simp only [lt_self_iff_false, ↓reduceDIte]
+  have h1 : crownUpperCoeff (d := fun _ => 1) 2 (by norm_num) weights biases
+      (l := fun _ _ => -1) (u := fun _ _ => 1) (relaxation α hα) (fun _ => -1) 1 =
+      (fun _ => -α, -3) := by
+    rw [crownUpperCoeff.eq_1]
+    simp only [Nat.one_lt_ofNat, ↓reduceDIte, one_ne_zero, ↓reduceIte, Nat.reduceAdd, h2]
+    simp [relaxation, crownReluRelaxation, weights, biases, Matrix.vecMul, dotProduct]
+  rw [crownUpperCoeff.eq_1]
+  simp only [Nat.ofNat_pos, ↓reduceDIte, ↓reduceIte, h1]
+  simp [weights, biases, dotProduct]
+  exact funext fun i => by rw [Fin.fin_one_eq_zero i]; rfl
+
+/-- The two bounds enclose the network `x ↦ -(max x 0 + 3)` on the input interval `[-1, 1]`. -/
+example (α : ℝ) (hα : α ∈ Icc (0 : ℝ) 1) (x : ℝ) (hx : x ∈ Icc (-1 : ℝ) 1) :
+    -1 / 2 * x - 7 / 2 ≤ -(max x 0 + 3) ∧ -(max x 0 + 3) ≤ -α * x - 3 := by
+  have h₁ := (relaxation α hα 1 0).lower_le x hx
+  have h₂ := (relaxation α hα 1 0).le_upper x hx
+  simp only [relaxation, crownReluRelaxation] at h₁ h₂
+  have h₃ : max x 0 ≤ 1 / 2 * x + 1 / 2 := le_of_le_of_eq h₂ (by norm_num)
+  constructor <;> linarith
 
 end CSLibExtTest.MachineLearning.Robustness.CrownBoundPropagation

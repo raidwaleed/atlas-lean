@@ -194,7 +194,7 @@ private theorem twoRegularSeries_mod_two :
     simp only [φ, coeff_map, Int.coe_castRingHom]
     exact (ZMod.intCast_eq_intCast_iff _ _ 2).mpr (by
       simpa using qEulerProduct_iterated_primePower_congruence 2 1 1 1 1
-        Nat.prime_two (by decide) (by decide) (by decide) (by decide) n)
+        Nat.prime_two (by decide) (by decide) n)
   have hparts : φ (lRegularPartitionSeries ℤ 2) = lRegularPartitionSeries (ZMod 2) 2 := by
     ext n
     simp [φ, lRegularPartitionSeries]

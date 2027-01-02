@@ -37,13 +37,17 @@ $1-\varepsilon$. In particular $C_m=0$ for all $m>D_0$.
 
 ## Proof depends on
 
-No additional prerequisites.
+- [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md), for the ratio of two successive terms
 
 ## Expansion
 
-The ratio analysis separates the initial step $b_1(0)/b_0(0)$ from the
-positive indices. Persistence of a strict decrease for a fixed $m$ and the
-uniform estimate for large $m$ are distinct parts of the cutoff result.
+The proof is a short ratio analysis and needs no further pages: the ratio
+$b_{k+1}(m)/b_k(m)$ for $k\ge1$ in closed form, the initial step
+$b_1(0)/b_0(0)=(\theta+1)e^{-\theta t/2}$, the strict decrease of the ratios in
+$k$ for $m\ge1$ and for $m=0$, $\theta\ge1$, the bound by $1$ for $m=0$,
+$\theta<1$, and the monotonicity of $(\theta+2k+1)e^{-(2k+\theta)t/2}$ beyond
+$k=1/t-(\theta+1)/2$ for the uniform estimate. The result is derived here and
+has no formal proof yet.
 
 ## Sources
 

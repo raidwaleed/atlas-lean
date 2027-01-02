@@ -16,4 +16,4 @@ where $|x|$ is the Euclidean norm and both integrals are Lebesgue integrals over
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Example 11.8, p. 293](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=7).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, Example 11.8, p. 293.

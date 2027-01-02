@@ -11,6 +11,10 @@ Whether a lossy counter machine has a run from a given configuration that visits
 
 The two problems coincide: by Dickson's lemma an infinite run visiting $\ell$ infinitely often passes through $\langle \ell, \vec{a}_i \rangle$ and later $\langle \ell, \vec{a}_j \rangle$ with $\vec{a}_i \le \vec{a}_j$, and monotonicity of lossy steps turns this into a loop on $\ell$. A loop is a finite witness, which gives membership in $\Sigma^0_1$; unlike termination, the absence of Büchi runs has no finite witness, so the argument used for termination does not apply; undecidability follows from the reduction below (Corollary 7.4).
 
+## Proof sketch
+
+For hardness, take a Minsky machine $M$ with a start location $\ell_{\mathrm{init}}$ and an accepting location $\ell_{\mathrm{end}}$, and put it on a budget: an extra counter $B$ balances every increment and decrement, so the total of the counters is constant across completed reliable simulations of instructions and cannot increase across lossy ones. The new machine $M'$ first loops at a location $\ell_0$ to give $B$ any value, then moves to $\ell_1$ and runs the budgeted machine from $\ell_{\mathrm{init}}$; from $\ell_{\mathrm{end}}$ it moves the total of all counters back into $B$, resets the others to $0$ and returns to $\ell_1$. Then $M$ has an accepting run from $\langle \ell_{\mathrm{init}}, \vec{0} \rangle$ if and only if $M'$ has a lossy run from $\langle \ell_0, \vec{0} \rangle$ visiting $\ell_1$ infinitely often: such a run cannot increase the total from round to round after leaving $\ell_0$, so eventually it makes only reliable steps, which simulate an accepting run of $M$. Existence of an accepting run of a Minsky machine is $\Sigma^0_1$-complete.
+
 ## Depends on
 
 - [Lossy counter machines](lossy-counter-machines.md)

@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 32H02.
 ## Depends on
 
 - [Identity at a fixed point with identity differential](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/cartan-uniqueness/identity-at-a-fixed-point.md)
-- [Open mapping theorem for Riemann surfaces](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md)
+- [Open mapping theorem for one-dimensional complex manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/is-open-map-of-finrank-eq-one.md)
 - [Fatou–Bieberbach domains](../../../several-complex-variables/pseudoconvex-domains/is-fatou-bieberbach-domain.md)
 
 ## Proof depends on

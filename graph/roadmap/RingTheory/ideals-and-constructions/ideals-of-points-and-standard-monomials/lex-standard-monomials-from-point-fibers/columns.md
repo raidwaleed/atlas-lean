@@ -13,11 +13,8 @@ The column consists of the first $h_D(\gamma)$ nonnegative integers: $(j,\gamma)
 
 ## Proof depends on
 
-- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
-
-## Expansion
-
-The predecessor condition for staircases and induction on the first coordinate.
+- [Finite exponent staircases](finite-exponent-staircases.md): the predecessor condition, applied to the first coordinate for the initial intervals and to a tail coordinate for the comparison of heights.
+- [Well-founded induction](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md), on the first coordinate.
 
 ## Sources
 

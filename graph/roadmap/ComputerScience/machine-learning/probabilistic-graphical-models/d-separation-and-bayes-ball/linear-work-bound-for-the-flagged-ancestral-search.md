@@ -24,6 +24,8 @@ $$
 - [Ball Dir](../../markov-properties-and-structure-learning/bayes-ball/ball-dir.md)
 - [Directed adjacency graph](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/directed-adjacency.md): here the lists have no repeated neighbors.
 - [Incoming and outgoing lists for graph searches](incoming-and-outgoing-lists.md)
+- [Word layout of incoming and outgoing lists](two-list-word-layout.md)
+- [Unit costs for two-list graph access](two-list-access-cost.md)
 - [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on

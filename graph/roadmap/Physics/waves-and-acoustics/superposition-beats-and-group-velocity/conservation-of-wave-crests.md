@@ -14,14 +14,15 @@ $$
 
 Here $\Omega_q$ is the laboratory-frame transport velocity, obtained by differentiating the absolute frequency with respect to wavenumber at fixed position and time. The partial derivative $\Omega_x$ holds the wavenumber argument $q$ fixed, whereas $\partial_x\omega$ differentiates the frequency field.
 
-## Depends on
+## Proof sketch
 
-- [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+[Extending smooth germs](../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) gives a global $C^2$ representative that agrees locally with $\theta$. The time and position derivatives of that representative commute by the [symmetry of mixed partial derivatives](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md).
 
-## Proof depends on
+## Remarks
 
-- [Partial derivative as a Fréchet derivative](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv-eq-fderiv-apply.md)
-- [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
+The statement uses:
+
+- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md) at order two for $\theta$ and order one for $\Omega$.
 
 ## Related topics
 

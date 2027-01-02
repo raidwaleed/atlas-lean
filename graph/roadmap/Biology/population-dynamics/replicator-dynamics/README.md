@@ -11,6 +11,7 @@
 - [Rest points equalize fitness on their support](is-rest-point-iff-eq-mean-fitness-on-sup.md)
 - [Rest points in the interior are equalizers](is-rest-point-iff.md)
 - [A rest point gives a constant solution of the replicator equation](is-solution-const.md)
+- [The mean of an invariant measure on the interior of a face is a rest point](mean-of-an-invariant-measure-on-a-face-is-a-rest-point.md)
 
 ## Properties of solutions
 
@@ -21,9 +22,11 @@
 - [Invariance of the simplex (Hofbauer–Sigmund 1998, §7.1)](mem-simplex.md)
 
 - [Lyapunov characterization of evolutionarily stable states for the replicator equation](ess-lyapunov-function-for-the-replicator-equation.md)
-- [Payoff-monotonic dynamics of a matrix game](payoff-monotonic-dynamics.md)
+- [Normalizing coordinate growth rates off the simplex](normalizing-coordinate-growth-rates-off-the-simplex.md)
+- [Comparison and ties in payoff-monotonic coordinate dynamics](comparison-and-ties-in-payoff-monotonic-coordinate-dynamics.md)
 - [Linearization of a payoff-monotonic dynamics at a regular evolutionarily stable strategy](linearization-of-payoff-monotonic-dynamics-at-a-regular-ess.md)
-- [Regular evolutionarily stable strategies are exponentially stable for payoff-monotonic dynamics](regular-ess-stability-for-payoff-monotonic-dynamics.md)
+- [Simplex invariance for smooth coordinate growth fields](simplex-invariance-for-smooth-coordinate-growth-fields.md)
+- [Exponential decay from nondegenerate face linearization at a regular ESS](exponential-decay-from-nondegenerate-face-linearization-at-a-regular-ess.md)
 - [No interior equilibrium means no interior limit points](lotka-volterra-replicator-systems-with-no-interior-equilibrium-have-no.md)
 - [Time averages of interior orbits converge to the interior equilibrium](time-averages-of-interior-lotka-volterra-replicator-orbits-converge-to.md)
 - [Permanence of replicator equations by average Lyapunov functions](permanence-criterion-via-average-lyapunov-functions-hofbauer-1981-jans.md)

@@ -16,16 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The strong perfect graph theorem of Chudnovsky, Robertson, Seymour and Thomas
-2. Lovász's replication lemma
-3. Bipartite graphs, comparability graphs, line graphs of bipartite graphs and their complements are perfect
-4. Dirac's theorem that minimal separators of chordal graphs are cliques, and the perfection of chordal graphs
-5. Chvátal’s theorem that nonnegativity and clique inequalities describe the stable set polytope exactly for perfect graphs
-6. Meyniel's theorem that graphs whose longer odd cycles all have two chords are perfect
-7. Perfection of graphs with no induced path on four vertices
-8. Chvátal's star cutset lemma for minimally imperfect graphs
+- Lovász's replication lemma: [Lovász's replication lemma](replication-lemma.md)
+- The perfection of chordal graphs: [Greedy coloring in the reverse of a perfect elimination order](../../../../ComputerScience/programming-language-semantics/compilers-parsing-translation-and-code-generation/register-allocation/greedy-coloring-along-a-perfect-elimination-or.md), applied to every induced subgraph with the induced order of its vertices
+- Chvátal’s theorem that nonnegativity and clique inequalities describe the stable set polytope exactly for perfect graphs: [Perfect graphs are those with STAB = QSTAB](../../../graph-invariants-and-labelings/theta-function-of-a-graph/is-perfect-iff-stab-eq-qstab.md)
+- Perfection of graphs with no induced path on four vertices: [Perfection of cographs](cographs-are-perfect.md), for finite graphs
+- Chvátal's star cutset lemma for minimally imperfect graphs: [Chvátal's star cutset lemma](star-cutset-lemma.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The strong perfect graph theorem of Chudnovsky, Robertson, Seymour and Thomas; it is mentioned, without a proof, on [Level-1 explainable graphs are weakly chordal and perfect](../../../../Biology/phylogenetics/phylogenetic-networks/level-1-explainable-orthology-graphs/level-1-explainable-graphs-are-perfect.md)
+2. Bipartite graphs, comparability graphs, line graphs of bipartite graphs and their complements are perfect; a part, a special case or a related result is on [König's line coloring theorem](../../edge-colorings/edge-coloring/konig-line-coloring.md)
+3. Dirac's theorem that minimal separators of chordal graphs are cliques; a part, a special case or a related result is on [Edges of a clique tree give minimal separators](../../../graph-families-and-operations/chordal-clique-tree/edge-separator.md)
+4. Meyniel's theorem that a finite simple graph is perfect if every odd cycle of length at least five has at least two chords
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -21,4 +21,7 @@ Mathematical economics studies accounting identities, markets, decisions and the
 - [Actuarial mathematics](actuarial-mathematics/README.md)
 - [Econometric theory](econometric-theory/README.md)
 - [Unsorted yet](not-yet-classified/README.md)
+- [Operations research](operations-research/README.md)
+- [Quantitative methods in economics](quantitative-methods-in-economics/README.md)
+- [Sociology, psychology and politics](sociology-psychology-and-politics/README.md)
 - [Information economics and contracts](information-economics-and-contracts/README.md)

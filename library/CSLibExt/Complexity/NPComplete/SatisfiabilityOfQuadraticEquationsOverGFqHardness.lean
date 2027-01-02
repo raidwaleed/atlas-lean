@@ -96,9 +96,6 @@ private theorem coeff_term2 {N c i j : ℕ} (hi : i < 2 * N) (hj : j < 2 * N)
       List.prod_nil, mul_one, MvPolynomial.X, MvPolynomial.C_apply,
       MvPolynomial.monomial_mul_monomial, zero_add]
   rw [hmul, MvPolynomial.coeff_monomial]
-  by_cases hd : d = Finsupp.single ⟨i, hi⟩ 1 + Finsupp.single ⟨j, hj⟩ 1
-  · subst hd; simp
-  · simp [hd, Ne.symm hd]
 
 private theorem coeff_term1 {N c i : ℕ} (hi : i < 2 * N) (d : Fin (2 * N) →₀ ℕ) :
     (term 3 (2 * N) (c, [i])).coeff d =
@@ -110,9 +107,6 @@ private theorem coeff_term1 {N c i : ℕ} (hi : i < 2 * N) (d : Fin (2 * N) →�
       List.prod_nil, mul_one, MvPolynomial.X, MvPolynomial.C_apply,
       MvPolynomial.monomial_mul_monomial, zero_add]
   rw [hmul, MvPolynomial.coeff_monomial]
-  by_cases hd : d = Finsupp.single ⟨i, hi⟩ 1
-  · subst hd; simp
-  · simp [hd, Ne.symm hd]
 
 private theorem coeff_linear_vertexPoly {N v w : ℕ} (hv : v < N) (hw : w < N) :
     (poly 3 (2 * N) (vertexPoly w)).coeff (Finsupp.single ⟨2 * v, by omega⟩ 1) =

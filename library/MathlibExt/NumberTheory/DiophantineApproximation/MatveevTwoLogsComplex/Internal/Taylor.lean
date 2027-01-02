@@ -17,6 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
 import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.Height.NumberField
 import Mathlib.Tactic.Lemma
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Taylor coefficients of entire functions

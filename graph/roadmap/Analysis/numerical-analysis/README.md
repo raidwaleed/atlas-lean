@@ -21,6 +21,12 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Well-defined equality pruning on bounded boxes](well-defined-equality-pruning.md)
 - [Floating-point intervals](floating-point-intervals.md)
 - [Floating-point interval hull](floating-point-interval-hull.md)
+- [Operator bounds for Galerkin projection, quadrature and time stepping](operator-methods-in-numerical-analysis/README.md)
+- [Tables, graphs, software and models in numerical computing](computational-practice/README.md)
+- [Stochastic numerical methods](stochastic-numerical-methods/README.md)
+- [Numerical complex analysis](numerical-complex-analysis/README.md)
+- [Projection, quadrature and regularisation in Banach spaces](operator-and-integral-equations/README.md)
+- [Continuation, long-time simulation and stable recurrences](dynamical-systems-and-difference-equations/README.md)
 - [Floating-point interval extension](floating-point-interval-extension.md)
 
 ## Related topics

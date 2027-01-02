@@ -16,15 +16,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Group structure on homotopy classes of maps out of a suspension or into an H-group
-2. Commutativity of the homotopy groups in degrees at least two
-3. Action of the fundamental group on higher homotopy groups, and simple spaces
-4. Covering maps induce isomorphisms on homotopy groups in degrees at least two
-5. Homotopy groups of a triad and the tensor product calculation of the first possible nonzero group for simply connected excisive CW triads
-6. Homotopy groups of simply connected finite complexes are finitely generated (Serre)
-7. McGibbon–Neisendorfer theorem on $p$-torsion in infinitely many homotopy groups of a simply connected finite complex with nonzero reduced mod-$p$ homology
+- Commutativity of the homotopy groups in degrees at least two: [The homotopy groups of a pointed space in degrees at least two are abelian](homotopy-groups-in-degrees-at-least-two-are-abelian.md)
+- Covering maps induce isomorphisms on homotopy groups in degrees at least two: [A covering map induces isomorphisms on homotopy groups in degrees at least two](covering-map-isomorphisms-on-higher-homotopy-groups.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Group structure on homotopy classes of maps out of a suspension or into an H-group; a part, a special case or a related result is on [Group law on cubical homotopy classes](homotopy-group-group-structure.md)
+2. Action of the fundamental group on higher homotopy groups, and simple spaces; a part, a special case or a related result is on [Change-of-basepoint isomorphism](../../../not-yet-classified/basepoint-change/change-basepoint-mul-equiv.md)
+3. Homotopy groups of a triad and the tensor product calculation of the first possible nonzero group for simply connected excisive CW triads
+4. Homotopy groups of simply connected finite complexes are finitely generated (Serre); a part, a special case or a related result is on [Serre finiteness theorem for homotopy groups of spheres](../../stable-homotopy-theory/unstable-to-stable-and-serre-finiteness/serre-finiteness-theorem.md)
+5. McGibbon–Neisendorfer theorem on $p$-torsion in infinitely many homotopy groups of a simply connected finite complex with nonzero reduced mod-$p$ homology
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

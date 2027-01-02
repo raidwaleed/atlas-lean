@@ -1,26 +1,26 @@
 # Tropical Laplace distribution on the tropical projective torus
 
-Equidistant (ultrametric) trees on $m$ leaves are encoded by their vectorised pairwise distances in $\mathbb{R}^e$, $e = \binom{m}{2}$, and viewed in the **tropical projective torus** $\mathbb{R}^e/\mathbb{R}\mathbf{1}$, where the space of ultrametrics is a tropical linear space. The **tropical metric** (generalised Hilbert projective metric) is
+Let $e\ge 1$. The **tropical projective torus** $\mathbb{R}^e/\mathbb{R}\mathbf{1}$ is identified with $\mathbb{R}^{e-1}$ by sending the class of $v$ to $(v_2-v_1,\ldots,v_e-v_1)$, and Lebesgue measure on the torus means Lebesgue measure in these $e-1$ coordinates. Let $d_{\mathrm{tr}}$ be the [tropical metric](tropical-metric-on-the-tropical-projective-torus.md) on the torus. For a centre $\omega\in\mathbb{R}^e/\mathbb{R}\mathbf{1}$ and a scale $\sigma > 0$, the **tropical Laplace density** is
 
-$$d_{\mathrm{tr}}(v, w) = \max_i (v_i - w_i) - \min_i (v_i - w_i),$$
+$$f(x) = \frac{1}{e!\,\sigma^{e-1}}\exp\!\Big(-\frac{d_{\mathrm{tr}}(x, \omega)}{\sigma}\Big), \qquad x \in \mathbb{R}^e/\mathbb{R}\mathbf{1}.$$
 
-a well-defined metric on $\mathbb{R}^e/\mathbb{R}\mathbf{1}$. On two trees it measures the spread of the differences in pairwise divergences. The law below is an **ambient** law: its density is taken with respect to Lebesgue measure on the whole torus $\mathbb{R}^e/\mathbb{R}\mathbf{1} \cong \mathbb{R}^{e-1}$, in which the ultrametrics form a lower-dimensional, Lebesgue-null subset, so trees are points at which the density is evaluated, not its support.
+By the page [Normalising constant of the tropical Laplace density](normalising-constant-of-the-tropical-laplace-density.md) this function has integral $1$. The probability law on the whole torus with this density is called the **tropical Laplace distribution** with centre $\omega$ and scale $\sigma$.
 
-**Proposition (normalising constant).** The tropical Laplace density with centre $\omega$ and scale $\sigma > 0$,
+See [Gamma law of powers of the tropical distance to the centre](gamma-law-of-powers-of-the-tropical-distance.md) for the law of the distance to the centre and [Lebesgue measure of dated trees in the tropical projective torus](lebesgue-measure-of-dated-trees-in-the-tropical-projective-torus.md) for the set of trees in the torus.
 
-$$f(x) = \frac{1}{\Lambda}\exp\!\Big(-\frac{d_{\mathrm{tr}}(x, \omega)}{\sigma}\Big), \qquad x \in \mathbb{R}^e/\mathbb{R}\mathbf{1},$$
+## Remarks
 
-has $\Lambda = \int_{\mathbb{R}^e/\mathbb{R}\mathbf{1}} \exp(-d_{\mathrm{tr}}(x, \omega)/\sigma)\,dx = e!\,\sigma^{e-1}$, the integral being over the whole torus.
+This is not part of the definition. The density is taken with respect to Lebesgue measure on the whole torus, and it is positive everywhere, so the support of the distribution is the whole torus. For at least three taxa the classes of the distance vectors of dated trees form a [set of Lebesgue measure zero](lebesgue-measure-of-dated-trees-in-the-tropical-projective-torus.md). So the distribution gives this set probability zero; a tree is a point at which the density is evaluated.
 
-**Proposition (distance law).** Let $d$ be positively homogeneous on $\mathbb{R}^n$ ($d(\alpha x) = \alpha d(x)$ for $\alpha \ge 0$), and let $X$ have density proportional to $\exp\!\big(-d(x)^i/(i\sigma^i)\big)$ for some $i \in \mathbb{N}$. Then $d(X)^i \sim i\sigma^i\,\mathrm{Gamma}(n/i)$. Consequently, under the tropical Laplace ($i = 1$) or tropical normal ($i = 2$) law on $\mathbb{R}^e/\mathbb{R}\mathbf{1} \cong \mathbb{R}^{e-1}$, $d_{\mathrm{tr}}(X, \omega)^i \sim i\sigma^i\,\mathrm{Gamma}\big((e-1)/i\big)$, whereas the Euclidean analogues in $\mathbb{R}^e$ give $\mathrm{Gamma}(e/i)$. Neither the normaliser nor the Gamma law transfers to a law on the space of ultrametric trees, which is not translation invariant: for three leaves the torus is two-dimensional while the ultrametrics are three rays from a common origin, along which the integral of $\exp(-d_{\mathrm{tr}}/\sigma)$ scales as $\sigma$ rather than $\sigma^2$. An intrinsic tree-space law needs its own reference measure and normaliser.
+For the vectors $v$, $w$ of the pairwise distances of two trees on the same taxa, $d_{\mathrm{tr}}(v,w)$ is the difference between the largest and the smallest of the numbers $v_i-w_i$.
 
-## Depends on
+For the vector of the distances of all $e = \binom{m}{2}$ unordered pairs of $m \ge 2$ taxa, [the set of the classes of the distance vectors of dated trees](lebesgue-measure-of-dated-trees-in-the-tropical-projective-torus.md) consists of the classes of the vectors in $\mathbb{R}^e$ for which, for any three taxa, the largest of the three coordinates that belong to their pairs occurs at least twice. This set is a tropical linear space.
 
-- [Ultrametrics are dated tree metrics](../splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/is-ultrametric-iff-is-dated-tree-metric.md)
+The normalising constant $e!\,\sigma^{e-1}$ and, for $e \ge 2$, the gamma law with shape $e-1$ belong to the law on the whole torus. For $m \ge 3$ taxa this law gives the set of trees probability zero, and the set is not invariant under translations; so a law on this set needs its own reference measure, and its normalising constant and the law of the distance depend on that measure. For three taxa the torus has dimension two and the set consists of the three rays of the classes of $(-t,0,0)$, $(0,-t,0)$, $(0,0,-t)$ with $t\ge0$. With centre $0$ and the measure $dt$ on each ray, the integral of $\exp(-d_{\mathrm{tr}}(x,0)/\sigma)$ over the set scales as $\sigma$, while on the torus it is $6\sigma^2$ and scales as $\sigma^2$.
 
-## Expansion
+The source's claims beyond the statement above. The source notes, before its Proposition 4, that the argument from homogeneity for the gamma law does not apply to distributions on the space of ultrametric trees; this is right for $m \ge 3$ taxa, a centre other than the class of $0$ and a reference measure whose support is the whole set of trees, since not every scaling about such a centre maps the set of trees into itself.
 
-The tropical unit ball in $\mathbb{R}^e/\mathbb{R}\mathbf{1}$ has volume $e$, so a ball of radius $r$ has volume $e\,r^{e-1}$ and surface area $e(e-1)r^{e-2}$; integrating $e^{-r}$ against this area gives $e(e-1)\Gamma(e-1) = e!$, and scaling by $\sigma$ contributes $\sigma^{e-1}$. For the distance law, homogeneity gives $C_\alpha = C_1\alpha^{-n}$ for the normaliser at precision $\alpha = 1/\sigma$, and the moment generating function of $d(X)^i$ is then $(1 - i\sigma^i z)^{-n/i}$, the Gamma one. The source notes, before its Proposition 4, that this argument does not apply to distributions on the space of ultrametric trees. Comparing empirical distances of gene trees to the species tree with these ambient Gamma laws is how the source checks that tropical rather than Euclidean noise fits multispecies-coalescent samples.
+With centre $0$ and the measure $dt$ on the three rays above the argument does apply.
 
 ## Sources
 

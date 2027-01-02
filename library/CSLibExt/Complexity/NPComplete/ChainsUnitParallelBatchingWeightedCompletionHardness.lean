@@ -35,7 +35,8 @@ reduction composes the repository's reduction from SAT to 3-COLOR
 (`Cslib.Complexity.Karp.reduceCol`), the reduction from loopless 3-COLOR to exact 4-bin packing
 of `MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal`
 (`colorable_iff_threeDM`, `threeDM_iff_exactFourBin`) and a reduction from exact 4-bin packing to
-the batching problem derived here. For `p` bins of capacity `B` and items `a_i`, the batching
+the batching problem. The NP-hardness of the batching problem is credited at the end of this file
+(Brucker–Knust classification). For `p` bins of capacity `B` and items `a_i`, the batching
 instance has batch capacity `p` and, for each item, one chain of `a_i + p * B + B + 1` unit jobs
 with weights `0, 1, …, 1, 2`.
 -/

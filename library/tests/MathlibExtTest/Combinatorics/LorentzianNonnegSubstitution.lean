@@ -98,9 +98,9 @@ private lemma cubicMonomial_mem : cubicMonomial ∈ L 2 3 := by
     · have hh : single (0 : Fin 2) 2 + single 1 1 ≠ single 0 k + single 1 (3 - k) := by
         intro h
         have h₀ := congrArg (fun a : Fin 2 →₀ ℕ => a 0) h
-        simp [Finsupp.add_apply] at h₀
+        simp [add_apply] at h₀
         exact hk h₀.symm
-      rw [ite_eq_right hh, ite_eq_right hk]
+      rw [ite_eq_right hh.symm, ite_eq_right hk]
   apply (bivariate_mem_L_iff cubicMonomial).2
   simp only [ha]
   refine ⟨fun k _ => ?_, fun k _ _ => ?_, fun i j k hij hjk _ h => ?_⟩

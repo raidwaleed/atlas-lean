@@ -12,5 +12,5 @@ Counting distinct primes forgets the exponent but keeps the distinction that mat
 
 ## In Mathlib
 
-- [`Nat.maxPowDvdDiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/MaxPowDiv.lean#L32 "Nat.maxPowDvdDiv") — for base $p>1$ and input $n>0$, extracts the largest exponent $e$ with $p^e\mid n$ and the remaining quotient; for $p\le1$ or $n=0$ it returns $(0,n)$.
-- [`Nat.Prime.emultiplicity_pow_self`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Multiplicity.lean#L90 "Nat.Prime.emultiplicity_pow_self") — for a prime $p$, its multiplicity in the pure power $p^k$ is exactly $k$.
+- [`Nat.maxPowDvdDiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/MaxPowDiv.lean#L35 "Nat.maxPowDvdDiv") — for base $p>1$ and input $n>0$, extracts the largest exponent $e$ with $p^e\mid n$ and the remaining quotient; for $p\le1$ or $n=0$ it returns $(0,n)$.
+- [`Nat.Prime.emultiplicity_pow_self`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Multiplicity.lean#L93 "Nat.Prime.emultiplicity_pow_self") — for a prime $p$, its multiplicity in the pure power $p^k$ is exactly $k$.

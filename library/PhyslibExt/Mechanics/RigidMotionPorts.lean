@@ -23,7 +23,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import MathlibExt.LinearAlgebra.CrossProduct
 
 /-!
@@ -202,17 +202,11 @@ attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNorm
 /-- The matrix-vector product as a continuous bilinear map. -/
 private noncomputable def mulVecCLM :
     Matrix (Fin 3) (Fin 3) ℝ →L[ℝ] (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
-  LinearMap.toContinuousLinearMap
-    ((LinearMap.toContinuousLinearMap :
-      ((Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ)) ≃ₗ[ℝ] ((Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ))).toLinearMap ∘ₗ
-      Matrix.mulVecBilin ℝ ℝ)
+  (Matrix.mulVecBilin ℝ ℝ).toContinuousBilinearMap
 
 /-- The cross product as a continuous bilinear map. -/
 private noncomputable def crossCLM : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) :=
-  LinearMap.toContinuousLinearMap
-    ((LinearMap.toContinuousLinearMap :
-      ((Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ)) ≃ₗ[ℝ] ((Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ))).toLinearMap ∘ₗ
-      crossProduct)
+  crossProduct.toContinuousBilinearMap
 
 /-- The vee map as a continuous linear map. -/
 private noncomputable def veeCLM : Matrix (Fin 3) (Fin 3) ℝ →L[ℝ] (Fin 3 → ℝ) :=
@@ -238,12 +232,12 @@ private lemma differentiableAt_bilin {E F G : Type} [NormedAddCommGroup E] [Norm
     DifferentiableAt ℝ (fun s => B (f s) (g s)) t :=
   (B.hasFDerivAt_of_bilinear hf.hasFDerivAt hg.hasFDerivAt).differentiableAt
 
-/-- The time derivative of a `C²` function on an open set is `C¹` there. -/
-private lemma contDiffOn_deriv_of_two {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {f : Time → E} {U : Set Time} (hU : IsOpen U) (hf : ContDiffOn ℝ 2 f U) :
-    ContDiffOn ℝ 1 (∂ₜ f) U := by
-  have h := hf.fderiv_of_isOpen hU (m := 1) (by norm_num)
-  exact h.clm_apply contDiffOn_const
+/-- A curve in a real normed space that is `C²` at `t` has a time derivative differentiable
+at `t`. -/
+private lemma differentiableAt_deriv_of_two {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : Time → E} {t : Time} (hf : ContDiffAt ℝ 2 f t) : DifferentiableAt ℝ (∂ₜ f) t :=
+  ((hf.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero).clm_apply
+    (differentiableAt_const _)
 
 /-- Entrywise `C²` regularity of the orientation gives `C²` regularity for the matrix norm of this
 section. -/
@@ -252,28 +246,16 @@ private lemma contDiffOn_orientation_of_entries (M : RigidBodyMotion 3) {U : Set
     ContDiffOn ℝ 2 (fun s => (M.orientation s).1) U := by
   have hpi : ContDiffOn ℝ 2 (fun s => Matrix.of.symm (M.orientation s).1) U :=
     contDiffOn_pi.2 fun i => contDiffOn_pi.2 fun j => hR i j
-  have h := ((Matrix.ofLinearEquiv ℝ).toContinuousLinearEquiv :
+  exact ((Matrix.ofLinearEquiv ℝ).toContinuousLinearEquiv :
     (Fin 3 → Fin 3 → ℝ) ≃L[ℝ] Matrix (Fin 3) (Fin 3) ℝ).contDiff.comp_contDiffOn hpi
-  convert h using 1
-  funext s
-  rfl
 
 /-- The body angular velocity is differentiable where the orientation is `C²`. -/
 private lemma differentiableAt_bodyAngularVelocity (M : RigidBodyMotion 3) {U : Set Time}
     (hU : IsOpen U) (hR : ContDiffOn ℝ 2 (fun s => (M.orientation s).1) U) {t : Time}
     (ht : t ∈ U) : DifferentiableAt ℝ M.bodyAngularVelocity t := by
-  have hR1 : DifferentiableAt ℝ (fun s => (M.orientation s).1) t :=
-    (hR.differentiableOn (by norm_num)).differentiableAt (hU.mem_nhds ht)
-  have hdR : DifferentiableAt ℝ (∂ₜ (fun s => (M.orientation s).1)) t :=
-    ((contDiffOn_deriv_of_two hU hR).differentiableOn (by norm_num)).differentiableAt
-      (hU.mem_nhds ht)
-  have hprod : DifferentiableAt ℝ
-      (fun s => ((M.orientation s).1)ᵀ * ∂ₜ (fun s => (M.orientation s).1) s) t :=
-    hR1.matrix_transpose.mul hdR
-  have : M.bodyAngularVelocity =
-      fun s => veeCLM (((M.orientation s).1)ᵀ * ∂ₜ (fun s => (M.orientation s).1) s) := rfl
-  rw [this]
-  exact veeCLM.differentiableAt.comp t hprod
+  have hRt := hR.contDiffAt (hU.mem_nhds ht)
+  exact veeCLM.differentiableAt.comp t ((hRt.differentiableAt two_ne_zero).matrix_transpose.mul
+    (differentiableAt_deriv_of_two hRt))
 
 /-- The transport law with the matrix norm of this section; `deriv_bodyToInertialVec` states it
 with the default matrix instances. -/
@@ -281,13 +263,9 @@ private lemma deriv_bodyToInertialVec_aux (M : RigidBodyMotion 3) (u : Time → 
     (hR : DifferentiableAt ℝ (fun s => (M.orientation s).1) t) (hu : DifferentiableAt ℝ u t) :
     ∂ₜ (fun s => bodyToInertialVec (M.orientation s) (u s)) t =
       bodyToInertialVec (M.orientation t) (∂ₜ u t + M.bodyAngularVelocity t ⨯₃ u t) := by
-  have h : ∂ₜ (fun s => (M.orientation s : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ u s) t =
-      (M.orientation t : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ ∂ₜ u t +
-        ∂ₜ (fun s => (M.orientation s).1) t *ᵥ u t :=
-    deriv_bilin mulVecCLM hR hu
-  simp only [bodyToInertialVec]
-  rw [h, M.deriv_orientation_mulVec_eq_orientation_bodyAngularVelocity_cross (u t) t hR,
-    Matrix.mulVec_add]
+  simp only [bodyToInertialVec, Matrix.mulVec_add]
+  rw [← M.deriv_orientation_mulVec_eq_orientation_bodyAngularVelocity_cross (u t) t hR]
+  exact deriv_bilin mulVecCLM hR hu
 
 /-- Velocity in the moving frame at every time of the open set `U`:
 `x' = o' + R (x_B' + ω_B × x_B)`. -/
@@ -297,17 +275,12 @@ private lemma deriv_bodyToInertial_of_mem (M : RigidBodyMotion 3) (o xB : Time �
     ∂ₜ (fun s => bodyToInertial (o s) (M.orientation s) (xB s)) τ =
       ∂ₜ o τ + bodyToInertialVec (M.orientation τ)
         (∂ₜ xB τ + M.bodyAngularVelocity τ ⨯₃ xB τ) := by
-  have hRd : DifferentiableAt ℝ (fun s => (M.orientation s).1) τ :=
-    (hR.differentiableOn (by norm_num)).differentiableAt (hU.mem_nhds hτ)
-  have hod : DifferentiableAt ℝ o τ :=
-    (ho.differentiableOn (by norm_num)).differentiableAt (hU.mem_nhds hτ)
-  have hxd : DifferentiableAt ℝ xB τ :=
-    (hx.differentiableOn (by norm_num)).differentiableAt (hU.mem_nhds hτ)
-  have hv : DifferentiableAt ℝ (fun s => bodyToInertialVec (M.orientation s) (xB s)) τ :=
-    differentiableAt_bilin mulVecCLM hRd hxd
-  have : (fun s => bodyToInertial (o s) (M.orientation s) (xB s)) =
-      fun s => o s + bodyToInertialVec (M.orientation s) (xB s) := rfl
-  rw [this, Time.deriv_add _ _ hod hv, deriv_bodyToInertialVec_aux M xB τ hRd hxd]
+  have hτU := hU.mem_nhds hτ
+  have hRd := (hR.contDiffAt hτU).differentiableAt two_ne_zero
+  have hxd := (hx.contDiffAt hτU).differentiableAt two_ne_zero
+  rw [← deriv_bodyToInertialVec_aux M xB τ hRd hxd]
+  exact Time.deriv_add _ _ ((ho.contDiffAt hτU).differentiableAt two_ne_zero)
+    (differentiableAt_bilin mulVecCLM hRd hxd)
 
 /-- The acceleration with the matrix norm of this section; `deriv_deriv_bodyToInertial` states it
 with the default matrix instances and entrywise regularity of `R`. -/
@@ -320,15 +293,11 @@ private lemma deriv_deriv_bodyToInertial_aux (M : RigidBodyMotion 3) (o xB : Tim
           ∂ₜ M.bodyAngularVelocity t ⨯₃ xB t +
           M.bodyAngularVelocity t ⨯₃ (M.bodyAngularVelocity t ⨯₃ xB t)) := by
   have hUt : U ∈ nhds t := hU.mem_nhds ht
-  have hRd : DifferentiableAt ℝ (fun s => (M.orientation s).1) t :=
-    (hR.differentiableOn (by norm_num)).differentiableAt hUt
-  have hxd : DifferentiableAt ℝ xB t := (hx.differentiableOn (by norm_num)).differentiableAt hUt
-  have hdo : DifferentiableAt ℝ (∂ₜ o) t :=
-    ((contDiffOn_deriv_of_two hU ho).differentiableOn (by norm_num)).differentiableAt hUt
-  have hdx : DifferentiableAt ℝ (∂ₜ xB) t :=
-    ((contDiffOn_deriv_of_two hU hx).differentiableOn (by norm_num)).differentiableAt hUt
-  have hω : DifferentiableAt ℝ M.bodyAngularVelocity t :=
-    differentiableAt_bodyAngularVelocity M hU hR ht
+  have hRd := (hR.contDiffAt hUt).differentiableAt two_ne_zero
+  have hxd := (hx.contDiffAt hUt).differentiableAt two_ne_zero
+  have hdo := differentiableAt_deriv_of_two (ho.contDiffAt hUt)
+  have hdx := differentiableAt_deriv_of_two (hx.contDiffAt hUt)
+  have hω := differentiableAt_bodyAngularVelocity M hU hR ht
   -- the velocity formula holds on a neighborhood of `t`, so the acceleration is its derivative
   have hev : ∂ₜ (fun s => bodyToInertial (o s) (M.orientation s) (xB s)) =ᶠ[nhds t]
       fun s => ∂ₜ o s + bodyToInertialVec (M.orientation s)
@@ -516,22 +485,17 @@ private lemma deriv_comAngularMomentum_aux (M : RigidBodyMotion 3) {U : Set Time
           (M.inertiaTensorAbout M.centerOfMass *ᵥ M.bodyAngularVelocity t)) := by
   have hUt : U ∈ nhds t := hU.mem_nhds ht
   have hRd : ∀ s ∈ U, DifferentiableAt ℝ (fun s => (M.orientation s).1) s := fun s hs =>
-    (hR.differentiableOn (by norm_num)).differentiableAt (hU.mem_nhds hs)
-  have hω : DifferentiableAt ℝ M.bodyAngularVelocity t :=
-    differentiableAt_bodyAngularVelocity M hU hR ht
+    (hR.contDiffAt (hU.mem_nhds hs)).differentiableAt two_ne_zero
+  have hω := differentiableAt_bodyAngularVelocity M hU hR ht
   set I := M.inertiaTensorAbout M.centerOfMass with hI
   have hev : comAngularMomentum M =ᶠ[nhds t] fun s =>
       bodyToInertialVec (M.orientation s) (I *ᵥ M.bodyAngularVelocity s) :=
     Filter.eventually_of_mem hUt fun s hs => (comAngularMomentum_eq M s (hRd s hs) hc).2
   have hu : DifferentiableAt ℝ (fun s => I *ᵥ M.bodyAngularVelocity s) t :=
-    differentiableAt_bilin mulVecCLM (differentiableAt_const I) hω
-  have hdu : ∂ₜ (fun s => I *ᵥ M.bodyAngularVelocity s) t =
-      I *ᵥ ∂ₜ M.bodyAngularVelocity t + ∂ₜ (fun _ : Time => I) t *ᵥ M.bodyAngularVelocity t :=
-    deriv_bilin mulVecCLM (differentiableAt_const I) hω
-  have h0 : ∂ₜ (fun _ : Time => I) t = 0 := by
+    (mulVecCLM I).differentiableAt.comp t hω
+  have hdu : ∂ₜ (fun s => I *ᵥ M.bodyAngularVelocity s) t = I *ᵥ ∂ₜ M.bodyAngularVelocity t := by
     rw [Time.deriv_eq]
-    simp
-  rw [h0, Matrix.zero_mulVec, add_zero] at hdu
+    exact congrArg (· 1) ((mulVecCLM I).hasFDerivAt.comp t hω.hasFDerivAt).fderiv
   rw [Time.deriv_eq, hev.fderiv_eq, ← Time.deriv_eq, deriv_bodyToInertialVec M _ t (hRd t ht) hu,
     hdu]
   rfl
@@ -636,47 +600,20 @@ private lemma differentiableAt_bodyAngularVelocity_of_entries (M : RigidBodyMoti
 
 end EulerHelpers
 
-/-- The derivative of `(A f) · (B f)` along a curve `f`, for constant matrices `A` and `B`: its
-value on a time increment `h` is `h (A f' · B f + A f · B f')`. -/
-private lemma hasFDerivAt_dotProduct_mulVec {f : Time → Fin 3 → ℝ} {t : Time}
-    (hf : DifferentiableAt ℝ f t) (A B : Matrix (Fin 3) (Fin 3) ℝ) :
-    ∃ L : Time →L[ℝ] ℝ, HasFDerivAt (fun s => (A *ᵥ f s) ⬝ᵥ (B *ᵥ f s)) L t ∧
-      ∀ h : Time, L h = h.val * ((A *ᵥ ∂ₜ f t) ⬝ᵥ (B *ᵥ f t) + (A *ᵥ f t) ⬝ᵥ (B *ᵥ ∂ₜ f t)) := by
-  set f' := fderiv ℝ f t
-  let LA : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin A)
-  let LB : (Fin 3 → ℝ) →L[ℝ] (Fin 3 → ℝ) := LinearMap.toContinuousLinearMap (Matrix.mulVecLin B)
-  have hA : HasFDerivAt (fun s => A *ᵥ f s) (LA.comp f') t := LA.hasFDerivAt.comp t hf.hasFDerivAt
-  have hB : HasFDerivAt (fun s => B *ᵥ f s) (LB.comp f') t := LB.hasFDerivAt.comp t hf.hasFDerivAt
-  -- differentiate the dot product term by term
-  have hcomp : ∀ i ∈ (Finset.univ : Finset (Fin 3)),
-      HasFDerivAt (fun s => (A *ᵥ f s) i * (B *ᵥ f s) i)
-        ((A *ᵥ f t) i • ((ContinuousLinearMap.proj i).comp (LB.comp f')) +
-          (B *ᵥ f t) i • ((ContinuousLinearMap.proj i).comp (LA.comp f'))) t := by
-    intro i _
-    have hAi : HasFDerivAt (fun s => (A *ᵥ f s) i)
-        ((ContinuousLinearMap.proj i).comp (LA.comp f')) t :=
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i).hasFDerivAt.comp t hA
-    have hBi : HasFDerivAt (fun s => (B *ᵥ f s) i)
-        ((ContinuousLinearMap.proj i).comp (LB.comp f')) t :=
-      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 3 => ℝ) i).hasFDerivAt.comp t hB
-    exact hAi.mul hBi
-  refine ⟨∑ i, ((A *ᵥ f t) i • (ContinuousLinearMap.proj i).comp (LB.comp f') +
-    (B *ᵥ f t) i • (ContinuousLinearMap.proj i).comp (LA.comp f')), ?_, fun h => ?_⟩
-  · convert HasFDerivAt.sum hcomp using 1
-    funext s
-    simp [dotProduct, Finset.sum_apply]
-  · -- on the increment `h`, the derivative of `f` is `h.val • ∂ₜ f t`
-    have h1 : f' h = h.val • ∂ₜ f t := by
-      conv_lhs => rw [Time.eq_one_smul h]
-      rw [map_smul]
-      rfl
-    simp only [sum_apply, add_apply, smul_apply, ContinuousLinearMap.comp_apply,
-      ContinuousLinearMap.proj_apply, smul_eq_mul, h1]
-    simp only [LA, LB, LinearMap.coe_toContinuousLinearMap', Matrix.mulVecLin_apply,
-      Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul, dotProduct, Finset.mul_sum,
-      ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    ring
+/-- For a symmetric real `3 × 3` matrix `A` and a curve `f` differentiable at `t`, the derivative
+of `f · A f` vanishes at `t` if `f(t) · A f'(t) = 0`. -/
+private lemma hasFDerivAt_quadForm_zero {f : Time → Fin 3 → ℝ} {t : Time}
+    (hf : DifferentiableAt ℝ f t) {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsSymm)
+    (h0 : f t ⬝ᵥ (A *ᵥ ∂ₜ f t) = 0) :
+    HasFDerivAt (fun s => f s ⬝ᵥ (A *ᵥ f s)) (0 : Time →L[ℝ] ℝ) t := by
+  let B := (Matrix.toBilin' A).toContinuousBilinearMap
+  have hB (x y : Fin 3 → ℝ) : B x y = x ⬝ᵥ (A *ᵥ y) := Matrix.toBilin'_apply' A x y
+  have h := B.hasFDerivAt_of_bilinear hf.hasFDerivAt hf.hasFDerivAt
+  simp only [hB] at h
+  refine h.congr_fderiv (ContinuousLinearMap.ext fun x => ?_)
+  rw [Time.eq_one_smul x, map_smul, zero_apply]
+  change x.val • (B (f t) (∂ₜ f t) + B (∂ₜ f t) (f t)) = 0
+  rw [hB, hB, h0, hA.dotProduct_mulVec_comm, h0, add_zero, smul_zero]
 
 /-! ### E.2. Euler's equations and torque-free motion -/
 
@@ -741,6 +678,19 @@ lemma comAngularMomentum_dotProduct_self (M : RigidBodyMotion 3) (t : Time)
   rw [(comAngularMomentum_eq M t hR hc).2]
   exact bodyToInertialVec_dotProduct (M.orientation t) _ _
 
+/-- For a rigid body with `c = 0` and `R` of class `C²` entrywise on an open set `U`,
+if `dL_COM/dt = 0` at `t ∈ U`, then `I_B ω_B' = -(ω_B × (I_B ω_B))` at `t`. -/
+private lemma inertia_mulVec_deriv_of_torqueFree (M : RigidBodyMotion 3) {U : Set Time}
+    (hU : IsOpen U) (hR : ∀ i j, ContDiffOn ℝ 2 (fun s => (M.orientation s).1 i j) U)
+    (hc : M.centerOfMass = 0) {t : Time} (ht : t ∈ U)
+    (hfree : ∂ₜ (comAngularMomentum M) t = 0) :
+    M.inertiaTensorAbout M.centerOfMass *ᵥ ∂ₜ M.bodyAngularVelocity t =
+      -(M.bodyAngularVelocity t ⨯₃
+        (M.inertiaTensorAbout M.centerOfMass *ᵥ M.bodyAngularVelocity t)) :=
+  eq_neg_of_add_eq_zero_left <| by
+    simpa only [inertialToBodyVec, Matrix.mulVec_zero] using
+      (deriv_comAngularMomentum_eq_iff_euler M hU hR hc ht 0).mp hfree
+
 /-- Torque-free consequence for the kinetic energy: for `c = 0` and `R` of class `C²` entrywise on
 the open set `U`, if `dL_COM/dt = 0` at `t ∈ U`, the rotational
 kinetic energy `ω_B · (I_B ω_B) / 2` (Physlib's `rotationalKineticEnergy` of the body-fixed
@@ -751,38 +701,17 @@ lemma hasFDerivAt_rotationalKineticEnergy_of_torqueFree (M : RigidBodyMotion 3) 
     (hfree : ∂ₜ (comAngularMomentum M) t = 0) :
     HasFDerivAt (fun s => M.toRigidBody.rotationalKineticEnergy (M.bodyAngularVelocity s))
       (0 : Time →L[ℝ] ℝ) t := by
-  have hω := differentiableAt_bodyAngularVelocity_of_entries M hU hR ht
-  -- without torque, Euler's equations read `I_B ω_B' = -(ω_B × (I_B ω_B))`
-  have heul := (deriv_comAngularMomentum_eq_iff_euler M hU hR hc ht 0).mp hfree
-  simp only [inertialToBodyVec, Matrix.mulVec_zero] at heul
   have hI : M.toRigidBody.inertiaTensor = M.inertiaTensorAbout M.centerOfMass := by
     rw [hc, RigidBody.inertiaTensorAbout_zero]
-  set I := M.inertiaTensorAbout M.centerOfMass
-  have hsymm : Iᵀ = I := by
-    ext i j
-    exact RigidBody.inertiaTensorAbout_symmetric _ _ j i
-  obtain ⟨L, hL, hLv⟩ := hasFDerivAt_dotProduct_mulVec hω 1 I
-  have hfun : (fun s => M.toRigidBody.rotationalKineticEnergy (M.bodyAngularVelocity s)) =
-      fun s => (1 / (2 : ℝ)) * ((1 : Matrix (Fin 3) (Fin 3) ℝ) *ᵥ M.bodyAngularVelocity s) ⬝ᵥ
-        (I *ᵥ M.bodyAngularVelocity s) := by
-    funext s
-    simp [RigidBody.rotationalKineticEnergy, hI]
-  rw [hfun]
-  -- by the symmetry of `I_B`, the derivative is `ω_B · (I_B ω_B') = -ω_B · (ω_B × (I_B ω_B)) = 0`
-  have hL0 : (1 / (2 : ℝ)) • L = 0 := by
-    refine ContinuousLinearMap.ext fun h => ?_
-    rw [smul_apply, hLv h, zero_apply]
-    simp only [Matrix.one_mulVec]
-    set ω := M.bodyAngularVelocity t
-    set a := ∂ₜ M.bodyAngularVelocity t
-    have e1 : a ⬝ᵥ (I *ᵥ ω) = ω ⬝ᵥ (I *ᵥ a) := by
-      rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsymm, dotProduct_comm]
-    have e2 : I *ᵥ a = -(ω ⨯₃ (I *ᵥ ω)) := eq_neg_of_add_eq_zero_left heul
-    rw [e1, e2, dotProduct_neg, dot_self_cross]
-    simp
-  have h := hL.const_mul (1 / (2 : ℝ))
-  rw [hL0] at h
-  exact h
+  have hsymm : (M.inertiaTensorAbout M.centerOfMass).IsSymm :=
+    Matrix.IsSymm.ext fun i j => M.inertiaTensorAbout_symmetric _ j i
+  have hω := differentiableAt_bodyAngularVelocity_of_entries M hU hR ht
+  have h0 : M.bodyAngularVelocity t ⬝ᵥ
+      (M.inertiaTensorAbout M.centerOfMass *ᵥ ∂ₜ M.bodyAngularVelocity t) = 0 := by
+    rw [inertia_mulVec_deriv_of_torqueFree M hU hR hc ht hfree, dotProduct_neg, dot_self_cross,
+      neg_zero]
+  simpa only [RigidBody.rotationalKineticEnergy, hI, smul_zero] using
+    (hasFDerivAt_quadForm_zero hω hsymm h0).const_mul (1 / (2 : ℝ))
 
 /-- Torque-free consequence for the angular momentum: for `c = 0` and `R` of class `C²` entrywise
 on the open set `U`, if `dL_COM/dt = 0` at `t ∈ U`, the squared
@@ -794,27 +723,14 @@ lemma hasFDerivAt_angularMomentum_normSq_of_torqueFree (M : RigidBodyMotion 3) {
     HasFDerivAt (fun s => (M.inertiaTensorAbout M.centerOfMass *ᵥ M.bodyAngularVelocity s) ⬝ᵥ
         (M.inertiaTensorAbout M.centerOfMass *ᵥ M.bodyAngularVelocity s))
       (0 : Time →L[ℝ] ℝ) t := by
-  have hω := differentiableAt_bodyAngularVelocity_of_entries M hU hR ht
-  -- without torque, Euler's equations read `I_B ω_B' = -(ω_B × (I_B ω_B))`
-  have heul := (deriv_comAngularMomentum_eq_iff_euler M hU hR hc ht 0).mp hfree
-  simp only [inertialToBodyVec, Matrix.mulVec_zero] at heul
   set I := M.inertiaTensorAbout M.centerOfMass
-  obtain ⟨L, hL, hLv⟩ := hasFDerivAt_dotProduct_mulVec hω I I
-  -- the derivative is `2 (I_B ω_B) · (I_B ω_B') = -2 (I_B ω_B) · (ω_B × (I_B ω_B)) = 0`
-  have hL0 : L = 0 := by
-    refine ContinuousLinearMap.ext fun h => ?_
-    rw [hLv h, zero_apply]
-    set ω := M.bodyAngularVelocity t
-    set a := ∂ₜ M.bodyAngularVelocity t
-    have e2 : I *ᵥ a = -(ω ⨯₃ (I *ᵥ ω)) := eq_neg_of_add_eq_zero_left heul
-    have z1 : (I *ᵥ ω) ⬝ᵥ (ω ⨯₃ (I *ᵥ ω)) = 0 := dot_cross_self _ _
-    have z2 : (ω ⨯₃ (I *ᵥ ω)) ⬝ᵥ (I *ᵥ ω) = 0 := by
-      rw [dotProduct_comm]
-      exact z1
-    rw [e2]
-    simp only [neg_dotProduct, dotProduct_neg, z1, z2, neg_zero, add_zero, mul_zero]
-  rw [hL0] at hL
-  exact hL
+  have hsq (x y : Fin 3 → ℝ) : x ⬝ᵥ ((Iᵀ * I) *ᵥ y) = (I *ᵥ x) ⬝ᵥ (I *ᵥ y) := by
+    rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec x, Matrix.vecMul_transpose]
+  simp only [← hsq]
+  refine hasFDerivAt_quadForm_zero (differentiableAt_bodyAngularVelocity_of_entries M hU hR ht)
+    (Matrix.isSymm_transpose_mul_self I) ?_
+  rw [hsq, inertia_mulVec_deriv_of_torqueFree M hU hR hc ht hfree, dotProduct_neg, dot_cross_self,
+    neg_zero]
 
 /-- Conservation on a preconnected open set `U` of times on which `R` is `C²` entrywise, for
 `c = 0`: if `dL_COM/dt = 0` on `U`, the rotational kinetic energy and the squared norm
@@ -923,34 +839,24 @@ lemma deriv_fixedAxisMotion_orientation (B : RigidBody 3) (ω₀ α : ℝ) (t : 
         !![-Real.sin (fixedAxisAngle ω₀ α t), -Real.cos (fixedAxisAngle ω₀ α t), 0;
           Real.cos (fixedAxisAngle ω₀ α t), -Real.sin (fixedAxisAngle ω₀ α t), 0; 0, 0, 0] := by
   have hθ := hasDerivAt_fixedAxisAngle ω₀ α t.val
-  have hθ' := (deriv_fixedAxisAngle ω₀ α t).1
   have dc : ∂ₜ (fun s : Time => Real.cos (fixedAxisAngle ω₀ α s)) t =
-      ∂ₜ (fixedAxisAngle ω₀ α) t * -Real.sin (fixedAxisAngle ω₀ α t) := by
-    rw [hθ']
-    exact Time.deriv_eq_of_hasDerivAt
-      (((Real.hasDerivAt_cos _).comp t.val hθ).congr_deriv (by ring))
+      (ω₀ + α * t.val) * -Real.sin (fixedAxisAngle ω₀ α t) :=
+    Time.deriv_eq_of_hasDerivAt (hθ.cos.congr_deriv (mul_comm _ _))
   have ds : ∂ₜ (fun s : Time => Real.sin (fixedAxisAngle ω₀ α s)) t =
-      ∂ₜ (fixedAxisAngle ω₀ α) t * Real.cos (fixedAxisAngle ω₀ α t) := by
-    rw [hθ']
-    exact Time.deriv_eq_of_hasDerivAt
-      (((Real.hasDerivAt_sin _).comp t.val hθ).congr_deriv (by ring))
+      (ω₀ + α * t.val) * Real.cos (fixedAxisAngle ω₀ α t) :=
+    Time.deriv_eq_of_hasDerivAt (hθ.sin.congr_deriv (mul_comm _ _))
   have dns : ∂ₜ (fun s : Time => -Real.sin (fixedAxisAngle ω₀ α s)) t =
-      ∂ₜ (fixedAxisAngle ω₀ α) t * -Real.cos (fixedAxisAngle ω₀ α t) := by
-    rw [hθ']
-    exact Time.deriv_eq_of_hasDerivAt
-      (((Real.hasDerivAt_sin _).comp t.val hθ).neg.congr_deriv (by ring))
+      (ω₀ + α * t.val) * -Real.cos (fixedAxisAngle ω₀ α t) :=
+    Time.deriv_eq_of_hasDerivAt (hθ.sin.fun_neg.congr_deriv (by rw [mul_neg, mul_comm]))
+  rw [(deriv_fixedAxisAngle ω₀ α t).1]
   ext i j
   refine (Time.deriv_matrix_apply _ t
     (differentiableAt_fixedAxisMotion_orientation B ω₀ α t) i j).symm.trans ?_
-  fin_cases i <;> fin_cases j <;> simp only [fixedAxisMotion, rotZ] <;>
-    simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Matrix.of_apply, Matrix.cons_val',
-      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.empty_val',
-      Matrix.cons_val_fin_one, Matrix.smul_apply, smul_eq_mul] <;>
-    first
-      | exact dc
-      | exact ds
-      | exact dns
-      | simp
+  fin_cases i <;> fin_cases j <;> first
+    | exact dc
+    | exact ds
+    | exact dns
+    | exact (Time.deriv_const _).trans (mul_zero _).symm
 
 /-- The body angular velocity of the constructed motion is `ω_B = (0, 0, θ')`. -/
 lemma fixedAxisMotion_bodyAngularVelocity (B : RigidBody 3) (ω₀ α : ℝ) (t : Time) :

@@ -2,6 +2,9 @@
 
 The pages introduce the Følner condition, invariant means and the left and right conventions, followed by examples, analytic criteria, tilings and paradoxical actions.
 
+Mathematics Subject Classification (MSC2020): 43A07.
+
+- [Følner sets, fixed points and other tests for amenability: core results](folner-sets-fixed-points-and-other-core-results.md)
 - [Amenable group (Følner condition)](is-amenable.md)
 - [Trivial groups are amenable](is-amenable-of-subsingleton.md)
 - [Finite groups are amenable](is-amenable-of-finite.md)

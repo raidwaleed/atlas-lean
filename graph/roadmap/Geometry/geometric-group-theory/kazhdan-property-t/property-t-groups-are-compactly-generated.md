@@ -1,19 +1,10 @@
 # Locally compact groups with property (T) are compactly generated
 
-Every locally compact group with Kazhdan's property (T) is compactly generated; in particular, every discrete group with property (T) is finitely generated.
+Every locally compact Hausdorff group with Kazhdan's property (T) is compactly generated; in particular, every discrete group with property (T) is finitely generated.
 
 **Theorem (Kazhdan).** Let $G$ be a locally compact Hausdorff group with Kazhdan's property (T). Then $G$ is compactly generated. In particular, if $G$ is discrete, then $G$ is finitely generated.
 
-**Proof idea.** The direct sum of the quasi-regular representations $\ell^2(G / H)$ over the open compactly generated subgroups $H \le G$ almost has invariant vectors. Property (T) gives a nonzero invariant vector, which lies in some $\ell^2(G / H)$; this forces $G / H$ to be finite, so $G$ is compactly generated.
-
-## Depends on
-
-- [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-- [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
-
-## Proof depends on
-
-- [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
+**Proof idea.** The direct sum of the quasi-regular representations $\ell^2(G / H)$ over the open compactly generated subgroups $H \le G$ almost has invariant vectors. Property (T) gives a nonzero invariant vector. Its component in some $\ell^2(G / H)$ is nonzero and invariant; this forces $G / H$ to be finite, so $G$ is compactly generated.
 
 ## Sources
 

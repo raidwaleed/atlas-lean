@@ -228,11 +228,6 @@ private theorem bval_bitsL (a L : ℕ) : bval (bitsL a L) = a % 2 ^ L := by
   | zero => simp [bitsL, bval, Nat.mod_one]
   | succ L ih => rw [bitsL, bval, ih, decide_toNat, pow_succ', Nat.mod_mul]
 
-private theorem length_bitsL (a L : ℕ) : (bitsL a L).length = L := by
-  induction L generalizing a with
-  | zero => rfl
-  | succ L ih => simp [bitsL, ih]
-
 /-- Every number is the value of a word whose first `n` bits are given by a list of length
 `n`. -/
 private theorem exists_bval (n a : ℕ) :

@@ -19,11 +19,15 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Ueno's fibration of a subvariety by its stabiliser
 2. Kawamata's characterisation of abelian varieties up to birational equivalence by Kodaira dimension and irregularity
 3. Generic finiteness onto its image of the tangent Gauss map of a smooth complex subvariety of general type in an abelian variety
-4. Connectedness of preimages of the diagonal for nondegenerate subvarieties
+4. Dimension and nondegeneracy hypotheses for connectedness of inverse images of the diagonal in products of abelian varieties
 5. Debarre's theorem on subvarieties of minimal class in Jacobians
 6. Log canonicity of the pair formed by a complex principally polarised abelian variety and its theta divisor
 7. Ein–Lazarsfeld theorem that irreducible theta divisors are normal with rational singularities
 8. Ax's theorem on analytic subgroups and algebraic subvarieties
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Uniform Manin–Mumford bound in characteristic zero depending only on the genus for torsion points on an Abel–Jacobi embedded curve of genus at least two (11G30)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

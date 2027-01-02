@@ -30,7 +30,8 @@ Extensions of Blackwell approachability and regret minimization in games: equiva
 - [Weak approachability](weak-approachability.md)
 - [Weak excludability](weak-excludability.md)
 - [Value of the differential game of cumulated payoffs](value-of-the-cumulated-payoff-differential-game.md)
-- [The n-stage games approximate the differential game of cumulated payoffs](n-stage-games-approximate-the-differential-game.md)
+- [A finite-action strategy tracking a nonanticipative payoff guide](a-finite-action-strategy-tracking-a-nonanticipative-payoff-guide.md)
+- [Weak approach or exclusion from the value of the cumulative game](weak-approach-or-exclusion-from-the-value-of-the-cumulative-game.md)
 - [Vieille's weak approachability theorem](vieille-weak-approachability-theorem.md)
 
 ## Related topics

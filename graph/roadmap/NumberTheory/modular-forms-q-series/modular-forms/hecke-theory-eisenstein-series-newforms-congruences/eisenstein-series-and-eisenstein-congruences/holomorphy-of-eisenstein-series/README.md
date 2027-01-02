@@ -12,4 +12,4 @@ For a primitive integer pair, $cz+d$ has no zero in the upper half-plane: if $c\
 
 ## In Mathlib
 
-- [`EisensteinSeries.div_linear_zpow_differentiableOn`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ModularForms/EisensteinSeries/MDifferentiable.lean#L35 "EisensteinSeries.div_linear_zpow_differentiableOn") — complex differentiability of an individual summand is the first step.
+- [`EisensteinSeries.div_linear_zpow_differentiableOn`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ModularForms/EisensteinSeries/MDifferentiable.lean#L35 "EisensteinSeries.div_linear_zpow_differentiableOn") — complex differentiability of an individual summand is the first step.

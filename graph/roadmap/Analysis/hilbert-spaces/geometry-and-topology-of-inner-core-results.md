@@ -14,13 +14,16 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
+
+- [Distance to a finite-dimensional subspace by Gram determinants](hilbert-projection-theorem/distance-to-a-finite-dimensional-subspace-by-gram-determinants.md)
+- [Two orthonormal bases of a real or complex Hilbert space have the same cardinality](separable-hilbert-spaces/orthonormal-bases-have-the-same-cardinality.md)
+- [Von Neumann's alternating projection theorem for two closed subspaces of a Hilbert space](hilbert-projection-theorem/von-neumann-alternating-projection-theorem.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Quotient and completion of a space with a semidefinite inner product
-2. Distance to a finite-dimensional subspace by Gram determinants
-3. Two orthonormal bases of a Hilbert space have the same cardinality
-4. Von Neumann's alternating projection theorem
-5. Halmos's canonical form of a pair of subspaces
+2. Halmos's canonical form of a pair of subspaces; [Jordan's lemma for two orthogonal projections](hilbert-projection-theorem/jordan-s-lemma-for-two-orthogonal-projections.md) is about finite-dimensional complex inner product spaces, and [Principal angles of two subspaces of the same dimension](../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-values/principal-angles-of-two-subspaces.md) is about subspaces of $\mathbb C^d$
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

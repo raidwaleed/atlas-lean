@@ -1,6 +1,9 @@
 # Low-Degree Likelihood Ratio Method
 
 - [Low-degree likelihood ratio and low-degree advantage](low-degree-likelihood-ratio.md)
+- [Low-degree advantage as a largest normalized mean](low-degree-advantage-as-a-largest-normalized-mean.md)
+- [Strong detection of a planted distribution](strong-detection-of-a-planted-distribution.md)
+- [Weak detection of a planted distribution](weak-detection-of-a-planted-distribution.md)
 - [Low-degree advantage for planted problems over the hypercube](boolean-low-degree-advantage.md)
 - [Low-degree advantage of the additive Gaussian model](additive-gaussian-low-degree-advantage.md)
 - [Hermite expansion of the Gaussian likelihood ratio](hermite-expansion-of-likelihood-ratio.md)

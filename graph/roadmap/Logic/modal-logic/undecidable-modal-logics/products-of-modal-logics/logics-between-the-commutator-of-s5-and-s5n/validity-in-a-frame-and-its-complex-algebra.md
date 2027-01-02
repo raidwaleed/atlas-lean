@@ -8,7 +8,7 @@ $$
 
 Then an $n$-modal formula is valid in $\mathcal{F}$ if and only if it is [valid](../../completeness-undecidability/bao-validity.md) in $\mathfrak{A}(\mathcal{F})$.
 
-Here $n$-frames, $n$-modal formulas and validity in a frame are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), with relations and boxes indexed from $0$.
+Here $n$-frames, $n$-modal formulas and validity in a frame are as on [Products of modal logics](../README.md), with relations and boxes indexed from $0$.
 
 ## Remarks
 
@@ -16,7 +16,8 @@ The source's claims beyond the statement above. Kurucz introduces the algebras $
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Kripke frames for normal polymodal logics](../../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 - [Boolean algebra with unary modal operators](../../completeness-undecidability/boolean-algebra-with-unary-operators.md)
 - [Modal validity in a Boolean algebra with operators](../../completeness-undecidability/bao-validity.md)
 

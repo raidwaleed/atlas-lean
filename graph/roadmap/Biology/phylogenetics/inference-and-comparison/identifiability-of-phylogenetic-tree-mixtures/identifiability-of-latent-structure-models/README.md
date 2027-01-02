@@ -14,4 +14,4 @@ This topic records Kruskal's three-way tensor identifiability theorem (`kruskal-
 - [Joint](joint.md)
 - [Coords](coords.md)
 - [Is Identifiable At](is-identifiable-at.md)
-- [Generic identifiability of latent class models](generic-identifiable.md)
+- [Generic identifiability of latent class models under a size condition](generic-identifiable.md)

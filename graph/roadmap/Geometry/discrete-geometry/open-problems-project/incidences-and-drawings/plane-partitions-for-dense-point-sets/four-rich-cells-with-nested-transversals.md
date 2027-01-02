@@ -4,7 +4,7 @@ Use the normalized density grid of an $\alpha$-dense set $P$ of $n$ points in ge
 
 ## Depends on
 
-- [Many cells in the density grid are rich](many-rich-density-cells.md), for the normalized grid and the meaning of rich.
+- [Rich cells in the density grid](many-rich-density-cells.md), for the normalized grid and the meaning of rich.
 - [Few vertices on the convex hull of an integer-grid set](lattice-hull-vertex-bound.md), for the constant $C$ in the hypothesis.
 - Convex hulls and the interior of a nondegenerate triangle.
 

@@ -6,6 +6,7 @@ An eigenfunction records a phase that advances by a fixed angle at each step. Re
 
 - [Modulus of normalized eigenfunctions of an ergodic map](modulus-of-normalized-eigenfunctions-of-an-ergodic-map.md)
 - [The joint circle law of countably many eigenfunctions](the-joint-circle-law-of-countably-many-eigenfunctions.md)
+- [A factor map that is injective on a set of full measure is an isomorphism modulo null sets](injective-factor-maps-are-isomorphisms-modulo-null-sets.md)
 - [An injective eigenbasis gives an isomorphism with a rotation](injective-eigenbasis-gives-a-rotation.md)
 
 ## Examples

@@ -1,4 +1,4 @@
-# Moment generating function of a law on [0, 1] below that of the Bernoulli law
+# The moment generating function of a law on [0, 1] is at most that of the Bernoulli law with the same mean
 
 Let $\nu$ be a [probability measure](../../foundations/probability-measures/is-probability-measure.md) on the interval
 $[0, 1]$ with its Borel sets, and let $\mu = \int x \, d\nu(x)$ be its mean, a
@@ -12,19 +12,11 @@ $$
 where the right side is the moment generating function at $\lambda$ of the Bernoulli law with parameter $\mu$, and
 $e^{x}$ is the [exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 
-## Depends on
+## Proof sketch
 
-- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
-- [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
-- [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+For $x \in [0, 1]$ the point $\lambda x$ is the convex combination $(1 - x) \cdot 0 + x \cdot \lambda$, so by convexity $e^{\lambda x} \le 1 - x + x e^{\lambda}$. Integrating this inequality over $\nu$ gives the bound. This proof is derived here.
 
-## Proof depends on
-
-- [Convexity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/convex-on-exp.md)
-- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-- [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md)
-- [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md)
-- [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md)
+The proof uses [Convexity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/convex-on-exp.md), [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md), [Additivity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md), [Homogeneity of the integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md) and [Integral of a constant](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-const.md).
 
 ## Sources
 

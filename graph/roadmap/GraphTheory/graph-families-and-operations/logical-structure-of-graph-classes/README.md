@@ -7,6 +7,7 @@
 - [The Flipper game and monadic stability](flipper-game-stability/README.md)
 - [Infinite plays of the confining game](infinite-plays-of-the-confining-game/README.md)
 - [Flip-breakability and monadic dependence](flip-breakability-dependence/README.md)
+- [Existential ladders under the moves of the Flipper game](existential-ladders-under-the-moves-of-the-flipper-game/README.md)
 - [Partition flips of a graph](flip-width-partition-flips.md)
 - [Flip-width](flip-width.md)
 - [Isolating vertices by a flip](flip-width-isolating-vertices.md)

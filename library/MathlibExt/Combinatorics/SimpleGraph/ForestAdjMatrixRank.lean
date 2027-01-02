@@ -132,27 +132,15 @@ private lemma rank_adjMatrix_eq_deleteIncidenceSet_add_two [DecidableRel G.Adj] 
     · simp [hA, he, Matrix.col, adjMatrix_apply, hx, huv]
     · have : ¬G.Adj x v := fun h => hx ((hv x).1 h.symm)
       simp [hA, he, Matrix.col, adjMatrix_apply, hx, this]
-  have hcol' : ∀ w, w ≠ u → w ≠ v →
-      A.col w = A'.col w + (if G.Adj u w then (1 : K) else 0) • e := by
-    intro w hwu hwv
+  have hcol' : ∀ w, w ≠ u → A.col w = A'.col w + A u w • e := by
+    intro w hwu
     ext x
-    by_cases hx : x = u
-    · subst hx
-      by_cases h : G.Adj x w <;>
-        simp [hA, hA', he, Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj, h]
-    · by_cases h : G.Adj u w <;>
-        simp [hA, hA', he, Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj, hx, hwu, adj_comm,
-          h]
-  have hzero : ∀ w, w = u ∨ w = v → A'.col w = 0 := by
-    rintro w (rfl | rfl)
-    · ext x
-      simp [hA', Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj]
-    · ext x
-      have : ¬((G.deleteIncidenceSet u).Adj x w) := by
-        rw [deleteIncidenceSet_adj]
-        rintro ⟨h, hxu, -⟩
-        exact hxu ((hv x).1 h.symm)
-      simp [hA', Matrix.col, adjMatrix_apply, this]
+    rw [Pi.add_apply, Pi.smul_apply]
+    by_cases hx : x = u <;>
+      simp [hA, hA', he, Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj, hx, hwu, adj_comm]
+  have hzero : A'.col u = 0 := by
+    ext x
+    simp [hA', Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj]
   have hspan : Submodule.span K (Set.range A.col) = W ⊔ Submodule.span K {e, b} := by
     apply le_antisymm
     · rw [Submodule.span_le]
@@ -160,23 +148,16 @@ private lemma rank_adjMatrix_eq_deleteIncidenceSet_add_two [DecidableRel G.Adj] 
       by_cases hwu : w = u
       · rw [hwu]
         exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_insert_of_mem _ rfl))
-      by_cases hwv : w = v
-      · rw [hwv, hcolv]
-        exact Submodule.mem_sup_right (Submodule.subset_span (Set.mem_insert _ _))
-      rw [hcol' w hwu hwv]
+      rw [hcol' w hwu]
       refine Submodule.add_mem_sup (Submodule.subset_span (Set.mem_range_self w)) ?_
       exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_insert e {b}))
     · refine sup_le ?_ ?_
       · rw [Submodule.span_le]
         rintro _ ⟨w, rfl⟩
-        by_cases hw : w = u ∨ w = v
-        · rw [hzero w hw]
+        by_cases hw : w = u
+        · rw [hw, hzero]
           exact zero_mem _
-        push Not at hw
-        have : A'.col w = A.col w - (if G.Adj u w then (1 : K) else 0) • A.col v := by
-          rw [hcol' w hw.1 hw.2, hcolv]
-          abel
-        rw [this]
+        rw [← sub_eq_iff_eq_add.mpr (hcol' w hw), ← hcolv]
         refine sub_mem (Submodule.subset_span (Set.mem_range_self w)) ?_
         exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_range_self v))
       · rw [Submodule.span_le]
@@ -189,50 +170,22 @@ private lemma rank_adjMatrix_eq_deleteIncidenceSet_add_two [DecidableRel G.Adj] 
     induction hz using Submodule.span_induction with
     | mem x hx =>
       obtain ⟨w, rfl⟩ := hx
-      refine ⟨by simp [hA', Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj], ?_⟩
-      have : ¬((G.deleteIncidenceSet u).Adj v w) := by
-        rw [deleteIncidenceSet_adj]
-        rintro ⟨h, -, hwu⟩
-        exact hwu ((hv w).1 h)
-      simp [hA', Matrix.col, adjMatrix_apply, this]
+      simp [hA', Matrix.col, adjMatrix_apply, deleteIncidenceSet_adj, hv, hne.symm]
     | zero => simp
     | add x y _ _ hx hy => simp [hx, hy]
     | smul a x _ hx => simp [hx]
-  have hbu : b u = 0 := by simp [hb, hA, Matrix.col, adjMatrix_apply]
-  have hbv : b v = 1 := by simp [hb, hA, Matrix.col, adjMatrix_apply, huv]
-  have heu : e u = 1 := by simp [he]
-  have hev : e v = 0 := by simp [he, hne.symm]
-  have hdisj : W ⊓ Submodule.span K {e, b} = ⊥ := by
-    rw [eq_bot_iff]
-    rintro z ⟨hzW, hz⟩
-    obtain ⟨s, t, rfl⟩ := Submodule.mem_span_pair.1 hz
-    obtain ⟨h1, h2⟩ := hW _ hzW
-    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hbu, hbv, heu, hev] at h1 h2
-    simp only [mul_one, mul_zero, add_zero, zero_add] at h1 h2
-    simp [h1, h2]
-  have hpair : Module.finrank K (Submodule.span K {e, b}) = 2 := by
-    have hli : LinearIndependent K ![e, b] := by
-      rw [LinearIndependent.pair_iff]
-      intro s t hst
-      have h1 := congrFun hst u
-      have h2 := congrFun hst v
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hbu, hbv, heu, hev, Pi.zero_apply]
-        at h1 h2
-      simp only [mul_one, mul_zero, add_zero, zero_add] at h1 h2
-      exact ⟨h1, h2⟩
-    have hrange : Set.range ![e, b] = {e, b} := by
-      ext z
-      constructor
-      · rintro ⟨i, rfl⟩
-        fin_cases i <;> simp
-      · rintro (rfl | rfl)
-        exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
-    have := finrank_span_eq_card hli
-    rwa [hrange, Fintype.card_fin] at this
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, hspan]
-  have := Submodule.finrank_sup_add_finrank_inf_eq W (Submodule.span K {e, b})
-  rw [hdisj, finrank_bot, hpair] at this
-  omega
+  have heW : e ∉ W := by
+    intro h
+    have := (hW e h).1
+    simp [he] at this
+  have hbW : b ∉ W ⊔ Submodule.span K {e} := by
+    rw [sup_comm, ← Submodule.span_insert, Submodule.mem_span_insert']
+    rintro ⟨a, ha⟩
+    have := (hW _ ha).2
+    simp [hb, hA, Matrix.col, adjMatrix_apply, huv, he, hne.symm] at this
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col, hspan]
+  rw [Submodule.span_insert, ← sup_assoc, Submodule.finrank_sup_span_singleton hbW,
+    Submodule.finrank_sup_span_singleton heW]
 
 /-- **Rank of the adjacency matrix of a forest.** For every finite acyclic simple graph $G$ and
 every field $K$, the rank over $K$ of the adjacency matrix of $G$ is twice the vertex cover number

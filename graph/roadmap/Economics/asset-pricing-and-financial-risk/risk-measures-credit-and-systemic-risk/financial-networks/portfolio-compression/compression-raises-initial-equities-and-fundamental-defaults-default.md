@@ -1,4 +1,4 @@
-# Compression raises initial equities, and fundamental defaults default
+# Initial equities and fundamental defaults under compression
 
 Consider a payment system $(L, b)$ with $L = V X$, initial margin parameter $J$, a conservative compression network cycle $\mathcal{C}$ of $X$ with node set $\mathcal{C}_{\text{nodes}}$, $0 < \mu \le \mu_{\max}$, $\gamma \in [0, 1]$, the compressed system $(L^{\mathcal{C}, \mu}, b^{\mathcal{C}, \mu, \gamma})$, a valuation function $\mathbb{V}$ with parameter $k \ge 0$, and the greatest re-evaluated equities $E^*$ and $E^{\mathcal{C}, \mu; \gamma; *}$, as in [portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md) and [greatest re-evaluated equity](greatest-re-evaluated-equity.md). The *initial equities* are
 

@@ -10,6 +10,8 @@ $$
 \mathrm{Regret}(K) \le C \min\Big\{\sqrt{SAH^3K \log^5\frac{SAHK}{\delta}},\ HK\Big\}.
 $$
 
+The values $V_h^\pi$ and $V_h^\star$ agree with those of the MDP whose deterministic reward is the mean reward $r_h(s, a) = \mathbb{E}[r_h'] \in [0, H]$.
+
 ## Depends on
 
 - [Modified Monotonic Value Propagation](modified-monotonic-value-propagation.md)

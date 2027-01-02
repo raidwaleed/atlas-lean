@@ -37,6 +37,10 @@ extending $\mathrm{I}\Delta_0 + \mathrm{EXP}$ with a natural provability predica
 al., 1991), as reported in R. Verbrugge, "Provability logic", *Stanford Encyclopedia of Philosophy*, substantive revision of 4 March 2024, §4.2 and §5.1. Solovay's paper also characterizes
 the sentences true in the standard model by the logic GLS.
 
+Mathematics Subject Classification (MSC2020): 03F45.
+
+- [Provability logic: core results](provability-logic-core-results.md)
+
 ## Axioms and first theorems
 
 - [Löb's axiom](axiom-lob.md)

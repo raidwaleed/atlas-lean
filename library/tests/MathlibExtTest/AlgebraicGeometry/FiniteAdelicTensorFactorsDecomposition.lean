@@ -42,8 +42,10 @@ example : Fintype.card (completedTensorFactors ℝ ℂ ℂ).index = 2 := by
   let f : ℂ ⊗[ℝ] ℂ →ₐ[ℝ] ℂ := Algebra.TensorProduct.lmul' ℝ
   let g := Algebra.TensorProduct.productMap (AlgHom.id ℝ ℂ) Complex.conjAe.toAlgHom
   let x := Complex.I ⊗ₜ[ℝ] (1 : ℂ) - (1 : ℂ) ⊗ₜ[ℝ] Complex.I
-  let p : PrimeSpectrum (ℂ ⊗[ℝ] ℂ) := ⟨RingHom.ker f, RingHom.ker_isPrime f⟩
-  let q : PrimeSpectrum (ℂ ⊗[ℝ] ℂ) := ⟨RingHom.ker g, RingHom.ker_isPrime g⟩
+  let p : PrimeSpectrum (ℂ ⊗[ℝ] ℂ) :=
+    ⟨RingHom.ker (RingHomClass.toRingHom f), RingHom.ker_isPrime _⟩
+  let q : PrimeSpectrum (ℂ ⊗[ℝ] ℂ) :=
+    ⟨RingHom.ker (RingHomClass.toRingHom g), RingHom.ker_isPrime _⟩
   have hp : x ∈ p.asIdeal := by
     change f x = 0
     simp [f, x]

@@ -14,7 +14,7 @@ Apply the first welfare argument to the coalition: a blocking redistribution wou
 ## Proof depends on
 
 - [Walras's law](walrass-law.md)
-- [Walrasian equilibrium allocations are Pareto efficient](../../../Economics/general-equilibrium/first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
+- [First welfare theorem for locally nonsatiated utilities](../../../Economics/general-equilibrium/first-welfare-theorem/is-pareto-efficient-of-is-walrasian-equi.md)
 
 ## Sources
 

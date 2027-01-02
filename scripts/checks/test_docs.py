@@ -13,11 +13,15 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import clean_git_environment  # noqa: E402,F401
+
 # The files read: the top-level Markdown files, and those in docs/ and .agents/ at any depth.
 PATHSPECS = (":(glob)*.md", ":(glob)docs/**/*.md", ":(glob).agents/**/*.md")
 # Git's modes for a regular file; a symbolic link (120000) or a submodule (160000) is no file to read.

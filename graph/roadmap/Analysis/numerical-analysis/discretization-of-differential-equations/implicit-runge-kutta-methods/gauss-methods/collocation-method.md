@@ -13,10 +13,17 @@ Condition $B(s)$ says that $b_1,\dots,b_s$ are the weights of the [interpolatory
 ## Proof depends on
 
 - [The conditions B(s) and C(s) determine a method with distinct nodes](collocation-methods-and-the-simplifying-conditions.md): there is exactly one such method.
+- [When condition B determines the output weights](when-condition-b-determines-the-output-weights.md): take $p=s$ with distinct nodes.
 
 ## Expansion
 
-A good expansion starts by comparing this definition with the one in the section on collocation methods of the last source below, with an exact place. It may then split off the statement that condition $B(s)$ determines the weights.
+A good expansion starts by comparing this definition with the one in the section on collocation methods of the last source below, with an exact place.
+
+For the output weights use $p=s$ and all $s$ indices in the weight
+criterion. The node values are distinct, so there are neither free
+weights nor extra moment tests. This determines $b$ without $C(s)$;
+use $C(s)$ for the stage matrix. Uniqueness of the tableau does not
+assert uniqueness of a solution of the stage equations.
 
 ## Sources
 

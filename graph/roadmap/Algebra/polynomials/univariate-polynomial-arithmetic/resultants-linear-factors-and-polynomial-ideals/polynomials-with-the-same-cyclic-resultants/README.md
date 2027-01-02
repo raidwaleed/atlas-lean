@@ -12,6 +12,8 @@ Compare two complex polynomials by taking their resultants against $X^m-1$ for e
 ## Equality of sequences
 
 - [Matching nonzero roots when cyclic resultants agree](matching-roots.md)
+- [Encoding cyclic resultants in the integral group ring](encoding-cyclic-resultants-in-the-integral-group-ring.md)
+- [Matching binomial factors of infinite order](matching-binomial-factors-of-infinite-order.md)
 - [Equal cyclic resultants force a factor reversal](equal-resultants-force-reversal.md)
 - [A factor reversal preserves cyclic resultants](reversal-preserves-resultants.md)
 - [Cyclic resultants determine a reciprocal polynomial](reciprocal-uniqueness.md)

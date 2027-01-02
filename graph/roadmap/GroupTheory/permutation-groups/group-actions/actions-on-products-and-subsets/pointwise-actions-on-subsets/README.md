@@ -14,5 +14,5 @@ Source: Mathlib, [`Set.mulAction`](https://github.com/leanprover-community/mathl
 
 ## In Mathlib
 
-- [Pointwise scalar multiplication of arbitrary subsets by a set of scalars](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Pointwise/Set/Scalar.lean#L79 "Set.smul")
-- [Zero acting on a nonempty subset of a pointed set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Pointwise/Set.lean#L81 "Set.zero_smul_set")
+- [Pointwise scalar multiplication of arbitrary subsets by a set of scalars](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Pointwise/Set/Scalar.lean#L79 "Set.smul")
+- [Zero acting on a nonempty subset of a pointed set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Pointwise/Set.lean#L81 "Set.zero_smul_set")

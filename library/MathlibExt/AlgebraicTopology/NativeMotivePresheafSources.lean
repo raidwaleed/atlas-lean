@@ -82,23 +82,24 @@ structure EndFunctoriality : Prop where
   pre : ∀ (E F G : RawPresheaf C) (f : E ⟶ F), PrecompositionCompatible C f G
   post : ∀ (E F G : RawPresheaf C) (g : F ⟶ G), PostcompositionCompatible C E g
 
-variable (S : SpectrumInfinitySource) [HasInitial (RawPresheaf C)]
+variable (S : SpectrumInfinitySource)
 
-/-- The derived end map is precomposition by the original cofibrant functor image. -/
+/-- The derived end map is precomposition by the original cofibrant functor image.
+No initial presheaf is assumed: the zero presheaf is initial. -/
 def derivedPrecomposition (H : EndFunctoriality C) (R : PresheafReplacements C S)
     {E F : RawPresheaf C} (f : E ⟶ F) (G : RawPresheaf C) :
     derivedHom C S R F G ⟶ derivedHom C S R E G :=
   rawPrecomposition C (R.cofibrant.map f) (R.fibrant.obj G)
     (H.pre _ _ _ (R.cofibrant.map f))
 
-/-- The derived end map is postcomposition by the original fibrant functor image. -/
+/-- The derived end map is postcomposition by the original fibrant functor image.
+No initial presheaf is assumed: the zero presheaf is initial. -/
 def derivedPostcomposition (H : EndFunctoriality C) (R : PresheafReplacements C S)
     (E : RawPresheaf C) {F G : RawPresheaf C} (g : F ⟶ G) :
     derivedHom C S R E F ⟶ derivedHom C S R E G :=
   rawPostcomposition C (R.cofibrant.obj E) (R.fibrant.map g)
     (H.post _ _ _ (R.fibrant.map g))
 
-omit [HasInitial (RawPresheaf C)] in
 /-- The simplicial Hom uses level zero of the actual complete spectral end. -/
 structure PresheafSimplicialEnrichment where
   ordinary : EnrichedOrdinaryCategory SSet.{0} (RawPresheaf C)
@@ -125,25 +126,21 @@ structure PresheafSimplicialEnrichment where
         ((((SymmetricSpectrum.evaluation 0).map (homComponent C E F c)).right).app n
           ((eqToHom (hom_normalization E F)).app n f)) x)
 
-omit [HasInitial (RawPresheaf C)] in
 def presheafCoherentNerve (H : PresheafSimplicialEnrichment C) : SSet.{1} :=
   letI := H.ordinary
   SimplicialNerve (RawPresheaf C)
 
-omit [HasInitial (RawPresheaf C)] in
 def presheafOrdinaryToCoherent (H : PresheafSimplicialEnrichment C) :
     nerve (RawPresheaf C) ⟶ presheafCoherentNerve C H :=
   letI := H.ordinary
   SimplicialNerve.fromNerve (RawPresheaf C)
 
-omit [HasInitial (RawPresheaf C)] in
 def InvertsCoherentPresheafWeak (H : PresheafSimplicialEnrichment C) (Z : SSet.{1})
     (a : (mapping (presheafCoherentNerve C H) Z) _⦋0⦌) : Prop :=
   ∀ (E F : RawPresheaf C) (f : E ⟶ F), IsPresheafWeak C S f →
     IsEquivalenceEdge Z (((mappingZero _ _).symm a).app (op ⦋1⦌)
       ((presheafOrdinaryToCoherent C H).app (op ⦋1⦌) (nerve.edgeMk f).edge))
 
-omit [HasInitial (RawPresheaf C)] in
 /-- The full coherent localization extends the very same ordinary source. -/
 structure PresheafCoherentSource (H : PresheafSimplicialEnrichment C)
     (P : NativeSpectralPresheafModels.PresheafInfinitySource C S) where

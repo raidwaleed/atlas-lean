@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/piecewise-approximate-bayesian-computation/implied-likelihood-of-piecewise-abc.md"}], "id": "af_2b6f8dba8f638ad22b8148b4", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.PiecewiseABC.pwABCPosterior_abc_eq_markovPosterior"}}]}

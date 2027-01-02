@@ -102,7 +102,7 @@ theorem prune_spec (Y : Finset (Fin n)) (A : FreeMagma (Fin n)) :
     ext K; apply Iff.trans _ (fork_mem A B Y).symm; unfold rooted; split
     next empty =>
       simp only [empty,mem_union,iff_or_self,and_imp]; exact fun h eq => (h.ne_empty eq).elim
-    next non => simp [Finset.nonempty_iff_ne_empty]; grind
+    next non => simp; grind
 
 /-- **Recover a maximum agreement subtree itself.** For inputs with no repeated leaf label
 in either tree, prune the first input to the maximizing labels. The second input pruned to

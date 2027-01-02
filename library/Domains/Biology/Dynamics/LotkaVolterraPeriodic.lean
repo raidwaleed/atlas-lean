@@ -33,8 +33,7 @@ parameters and positive initial populations. The coexistence equilibrium is `(γ
   parameters).
 * `exists_global_solution`: a positive solution with prescribed positive initial populations
   exists on all of `ℝ`.
-* `eq_of_initial`: two solutions with the same positive initial populations agree at every
-  nonnegative time.
+* `eq_of_initial`: two solutions with the same initial state agree at every nonnegative time.
 * `exists_minimal_period`: a non-equilibrium solution has a simultaneous positive period and
   no earlier positive return to its initial pair. This proves the least positive return time,
   a stronger conclusion than plain periodicity.
@@ -304,17 +303,15 @@ public theorem exists_global_solution {α β γ δ x₀ y₀ : ℝ}
   exact ⟨by simpa only [hk t, one_mul] using hx t,
     by simpa only [hk t, one_mul] using hy t⟩
 
-/-- **Uniqueness.** Let `α, β, γ, δ > 0`, and let `(x, y)` and `(u, v)` have two-sided derivatives
+/-- **Uniqueness.** Let `α, β, γ, δ : ℝ`, and let `(x, y)` and `(u, v)` have two-sided derivatives
 at every `t ≥ 0` solving there `x' = α x - β x y` and `y' = δ x y - γ y` and the same equations for
-`(u, v)`. If `x 0 > 0`, `y 0 > 0`, `u 0 = x 0` and `v 0 = y 0`, then `x t = u t` and `y t = v t` for
-every `t ≥ 0`. -/
-public theorem eq_of_initial {α β γ δ : ℝ} (_hα : 0 < α) (_hβ : 0 < β)
-    (_hγ : 0 < γ) (_hδ : 0 < δ) {x y u v : ℝ → ℝ}
+`(u, v)`. If `x 0 = u 0` and `y 0 = v 0`, then `x t = u t` and `y t = v t` for every `t ≥ 0`. -/
+public theorem eq_of_initial {α β γ δ : ℝ} {x y u v : ℝ → ℝ}
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (α * x t - β * x t * y t) t)
     (hy : ∀ t, 0 ≤ t → HasDerivAt y (δ * x t * y t - γ * y t) t)
     (hu : ∀ t, 0 ≤ t → HasDerivAt u (α * u t - β * u t * v t) t)
     (hv : ∀ t, 0 ≤ t → HasDerivAt v (δ * u t * v t - γ * v t) t)
-    (_hx0 : 0 < x 0) (_hy0 : 0 < y 0) (hxu : x 0 = u 0) (hyv : y 0 = v 0) :
+    (hxu : x 0 = u 0) (hyv : y 0 = v 0) :
     ∀ t, 0 ≤ t → x t = u t ∧ y t = v t := by
   let f := fun t => (x t, y t)
   let g := fun t => (u t, v t)
@@ -398,14 +395,13 @@ private theorem non_equilibrium_along {α β γ δ : ℝ}
   linarith
 
 private theorem periodic_of_return {α β γ δ : ℝ}
-    (hα : 0 < α) (hβ : 0 < β) (hγ : 0 < γ) (hδ : 0 < δ) {x y : ℝ → ℝ}
+    {x y : ℝ → ℝ}
     (hx : ∀ t, 0 ≤ t → HasDerivAt x (α * x t - β * x t * y t) t)
     (hy : ∀ t, 0 ≤ t → HasDerivAt y (δ * x t * y t - γ * y t) t)
-    (hx0 : 0 < x 0) (hy0 : 0 < y 0) {T : ℝ} (hT : 0 ≤ T)
+    {T : ℝ} (hT : 0 ≤ T)
     (hr : (x T, y T) = (x 0, y 0)) :
     ∀ t, 0 ≤ t → x (t + T) = x t ∧ y (t + T) = y t := by
-  have hp := pos_of_pos hx hy hx0 hy0
-  apply eq_of_initial hα hβ hγ hδ
+  apply eq_of_initial (α := α) (β := β) (γ := γ) (δ := δ)
     (x := fun t => x (t + T)) (y := fun t => y (t + T)) (u := x) (v := y)
   · intro t ht
     convert (hx (t + T) (add_nonneg ht hT)).comp t ((hasDerivAt_id t).add_const T) using 1
@@ -417,8 +413,6 @@ private theorem periodic_of_return {α β γ δ : ℝ}
     · simp
   · exact hx
   · exact hy
-  · simpa using (hp T hT).1
-  · simpa using (hp T hT).2
   · simpa using congrArg Prod.fst hr
   · simpa using congrArg Prod.snd hr
 
@@ -748,6 +742,6 @@ public theorem exists_minimal_period {α β γ δ : ℝ}
     ((hx 0 le_rfl).prodMk (hy 0 le_rfl))
     (initial_velocity_ne_zero hβ hδ hx0 hy0 hne)
     (fun t ht => ((hx t ht).prodMk (hy t ht)).continuousAt.continuousWithinAt) hreturn
-  exact ⟨T, hT, periodic_of_return hα hβ hγ hδ hx hy hx0 hy0 hT.le hret, hmin⟩
+  exact ⟨T, hT, periodic_of_return hx hy hT.le hret, hmin⟩
 
 end Domains.Biology.Dynamics.LotkaVolterra

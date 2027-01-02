@@ -17,11 +17,49 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # PIPE LINK: definitions
 
+Pipe Link (Nikoli) is played on a rectangular grid `B` of `m × n` squares, some of which carry
+pre-given lines, the clue pieces. There are seven pipes: the straight ones `I₁` and `I₂`, the
+corners `L₁` to `L₄`, and the cross `X`; each clue piece is one of them. The player fills all other
+squares with pipes, so that all lines together are one closed loop and these rules hold (Uejima,
+Suzuki and Okada 2017):
+1. no square without a clue piece, called blank, stays empty;
+2. a square with a clue piece keeps the lines it came with and gets no others;
+3. in an `X`, one straight line runs over the other, as in space, and they do not meet;
+4. each step of the loop is a horizontal or vertical segment that joins the centers of two squares
+   with a common side.
+
+INSTANCE: a rectangular grid `B` of size `m × n`, with some squares having clue pieces.
+QUESTION: is there an arrangement of pipes on the blank squares in `B` satisfying rules 1-4,
+with all the lines forming a single closed loop?
+
 Each grid entry is a blank (`0`), a straight or corner pipe (`1` through `6`), or a crossing
 (`7`). The loop is a circuit of the grid graph: it covers every square, uses each segment at
 most once, and follows the given pieces exactly. At repeated squares both passages must be
 straight, including a passage across the end of the circuit's dart list. The decision problem
 rejects malformed grids and bitstrings that fail to decode.
+
+The grid is given row by row, with row `0` on top. The codes of the clue pieces are: `1` horizontal
+straight pipe (left and right), `2` vertical straight pipe (up and down), `3` corner up-right, `4`
+corner right-down, `5` corner down-left, `6` corner left-up, `7` cross pipe `X` (all four sides).
+`WellFormed` requires `m, n ≥ 1`, rows of equal length, codes at most `7`, and no clue piece with a
+line leaving the grid (by rule 4 such a line cannot be part of the loop).
+
+Squares are `Fin m × Fin n`, orthogonally adjacent when adjacent in Mathlib's grid graph
+`pathGraph m □ pathGraph n`. The loop is a closed walk `c` of the grid graph with no repeated
+segment (`SimpleGraph.Walk.IsCircuit`); the pipe of a square consists of the segments of `c` at
+that square, so every line lies on the loop. Rule 1 (with the clue pieces lying on the loop) says
+every square is on the loop. Rule 2 says that at a clue square the segments of the loop are exactly
+the sides of its piece. Rule 3: a square the loop passes twice holds an `X` pipe, so both passes go
+straight through it; a square passed once holds a straight or a corner pipe.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`.
+
+`pipeLink_npComplete` in `CSLibExt.Complexity.NPComplete.PipeLinkNPComplete` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 A. Uejima, H. Suzuki and A. Okada, "The Complexity of Generalized Pipe Link Puzzles",

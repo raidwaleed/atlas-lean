@@ -18,6 +18,10 @@ $$
 
 - [Validity of sequential composition in quantitative Hoare logic](validity-of-sequential-composition.md)
 
+## Proof sketch
+
+Soundness follows by induction on the Hoare derivation; the loop case additionally uses induction on the finite value of the invariant potential (Haslbeck and Nipkow, TACAS 2018, Section 3.2, Theorem 5) (not read; unverified).
+
 ## Sources
 
 - M. P. L. Haslbeck and T. Nipkow, "Hoare logics for time bounds: a study in meta theory", *Tools and Algorithms for the Construction and Analysis of Systems (TACAS 2018)*, LNCS 10805, Springer, 2018, [Nipkow's copy](https://www21.in.tum.de/~nipkow/pubs/tacas18.pdf), Section 3.2, p. 8, Fig. 3 and Theorem 5.

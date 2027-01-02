@@ -10,21 +10,19 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChainsCompletionTimeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.Chain
-import Mathlib.Tactic.Ring
 
 /-!
 # NP membership for two-processor unit no-wait job-shop completion time with chains
 
-A certificate records one start per job, job lengths, and running completion-time totals.
-Task starts are the job start plus the task position. A list of indices supports bounded
-checks of all tasks and arcs. The verifier uses polynomial-time operations on binary payloads.
+`twoProcessorUnitNoWaitJobShopChainsCompletionTime_mem_NP` takes as certificate the list of the
+start times of the jobs. The task at position `k` of a job starts `k` time units after the job,
+and the job finishes after as many time units as it has tasks.
 -/
 
 @[expose] public section
@@ -32,358 +30,196 @@ checks of all tasks and arcs. The verifier uses polynomial-time operations on bi
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChainsCompletionTime
 
 open BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open JobShopScheduling (Task taskLength taskProcessor)
 
 private abbrev Input := TwoProcessorUnitNoWaitJobShopChainsCompletionTimeInstance
-private abbrev Cert := List ℕ × List ℕ × List ℕ × List ℕ
+private abbrev Job (i : Input) := Fin i.1.2.1.length
 
-private def jobAt (i : Input) (j : ℕ) := i.1.2.1.getD j []
-private def opAt (i : Input) (j k : ℕ) := (jobAt i j).getD k (0, 0)
-private def count (w : Cert) (j : ℕ) := w.2.2.1.getD j 0
-private def total (w : Cert) (j : ℕ) := w.2.2.2.getD j 0
+private abbrev row (i : Input) (j : ℕ) := i.1.2.1.getD j []
+private abbrev start (w : List ℕ) (j : ℕ) := w.getD j 0
 
-private def Valid (i : Input) (w : Cert) : Prop :=
-  i.1.1 = 2 ∧ 0 < i.1.2.2 ∧ (∃ z ∈ w.1, z = 0) ∧
-  (∀ j ∈ w.1, j < i.1.2.1.length →
-    0 < count w j ∧ (jobAt i j).length = count w j ∧
-    (∃ u ∈ w.1, j + 1 = u ∧
-      total w j + (w.2.1.getD j 0 + count w j) = total w u ∧ total w u ≤ i.1.2.2) ∧
-    ∀ k ∈ w.1, k < count w j →
-      (∃ v ∈ w.1, k + 1 = v) ∧ (opAt i j k).1 = 1 ∧
-      1 ≤ (opAt i j k).2 ∧ (opAt i j k).2 ≤ 2 ∧
-      (∀ v ∈ w.1, v < count w j → k + 1 = v → (opAt i j k).2 ≠ (opAt i j v).2) ∧
-      ∀ j' ∈ w.1, j' < i.1.2.1.length → ∀ k' ∈ w.1, k' < count w j' →
-        (opAt i j k).2 = (opAt i j' k').2 →
-        w.2.1.getD j 0 + k = w.2.1.getD j' 0 + k' → j = j' ∧ k = k') ∧
-  (∀ a ∈ i.2, a.1 < i.1.2.1.length ∧ a.2 < i.1.2.1.length ∧
-    w.2.1.getD a.1 0 + count w a.1 ≤ w.2.1.getD a.2 0) ∧
-  ∀ a ∈ i.2, ∀ b ∈ i.2,
-    (a.1 = b.1 → a.2 = b.2) ∧ (a.2 = b.2 → a.1 = b.1)
+-- A job has a task, its tasks have length `1` and a processor in `{1, 2}`, and consecutive tasks
+-- have different processors.
+private def jobOK (l : List (ℕ × ℕ)) : Bool :=
+  decide (0 < l.length) &&
+    (l.all fun t => decide (t.1 = 1) && (decide (1 ≤ t.2) && decide (t.2 ≤ 2))) &&
+    (List.range l.length).all fun k => !decide (k + 1 < l.length) ||
+      !decide ((l.getD k (0, 0)).2 = (l.getD (k + 1) (0, 0)).2)
 
-private theorem validTester : Tests (fun q : Input × Cert => Valid q.1 q.2) := by
-  unfold Valid opAt jobAt count total
-  repeat' first
-    | apply Tests.both
-    | apply Reads.all
-    | apply Reads.ex
-    | apply Tests.neg
-    | apply Tests.imp
-    | apply Reads.ltLen
-    | apply Reads.lenEq
-    | apply Reads.lt
-    | apply Reads.le
-    | apply Reads.eq
-    | exact source
-    | apply Reads.left
-    | apply Reads.right
-    | apply Reads.getD
-    | apply Reads.add
-    | exact fixed _
+-- The arc `a` names two jobs, the second starts no earlier than the first finishes, and no other
+-- arc has the same tail or the same head.
+private def arcOK (i : Input) (w : List ℕ) (a : ℕ × ℕ) : Bool :=
+  decide (a.1 < i.1.2.1.length) && decide (a.2 < i.1.2.1.length) &&
+    decide (start w a.1 + (row i a.1).length ≤ start w a.2) &&
+    i.2.all fun b => (!decide (a.1 = b.1) || decide (a = b)) &&
+      (!decide (a.2 = b.2) || decide (a = b))
 
-/-- Successor closure supplies every index up to the requested boundary. -/
-private theorem covers {I : List ℕ} {n : ℕ} (hz : 0 ∈ I)
-    (hs : ∀ j ∈ I, j < n → ∃ u ∈ I, j + 1 = u) : ∀ j ≤ n, j ∈ I := by
-  intro j hj
-  induction j with
-  | zero => exact hz
-  | succ j ih =>
-    obtain ⟨u, hu, he⟩ := hs j (ih (by omega)) (by omega)
-    simpa only [← he] using hu
+-- No task of the job `j` has the processor and the start time of a task of another job.
+private def apart (i : Input) (w : List ℕ) (j : ℕ) : Bool :=
+  (List.range i.1.2.1.length).all fun u => decide (j = u) ||
+    (List.range (row i j).length).all fun k => (List.range (row i u).length).all fun v =>
+      !decide (((row i j).getD k (0, 0)).2 = ((row i u).getD v (0, 0)).2) ||
+        !decide (start w j + k = start w u + v)
 
-private theorem jobAt_fin (i : Input) (j : Fin i.1.2.1.length) :
-    jobAt i j = i.1.2.1.get j := by
-  exact List.getD_eq_getElem _ _ j.isLt
+-- The check on an instance and a list of start times of the jobs. The first conjunct tests
+-- the numbers of the instance and the total completion time.
+private def check (z : Input × List ℕ) : Bool :=
+  (decide (z.1.1.1 = 2) && decide (0 < z.1.1.2.2) && decide (((List.range z.1.1.2.1.length).map
+      fun j => start z.2 j + (row z.1 j).length).sum ≤ z.1.1.2.2)) &&
+    z.1.1.2.1.all jobOK && z.1.2.all (arcOK z.1 z.2) &&
+    (List.range z.1.1.2.1.length).all (apart z.1 z.2)
 
-private theorem opAt_fin (i : Input) (t : Task i.1) :
-    opAt i t.1 t.2 = (i.1.2.1.get t.1).get t.2 := by
-  unfold opAt
-  rw [jobAt_fin]
-  exact List.getD_eq_getElem _ _ t.2.isLt
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check jobOK arcOK apart
+  fun_prop
 
-private theorem valid_sound {i : Input} {w : Cert} (h : Valid i w) :
+private theorem row_eq (i : Input) (j : Job i) : row i j = i.1.2.1.get j :=
+  List.getD_eq_getElem _ _ j.isLt
+
+private theorem jobOK_iff {l : List (ℕ × ℕ)} : jobOK l = true ↔
+    0 < l.length ∧ (∀ t ∈ l, t.1 = 1 ∧ 1 ≤ t.2 ∧ t.2 ≤ 2) ∧
+      l.IsChain fun t t' => t.2 ≠ t'.2 := by
+  simp only [jobOK, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, ← imp_iff_not_or, and_assoc,
+    List.isChain_iff_getElem]
+  refine and_congr_right' (and_congr_right' ⟨fun h k hk => ?_, fun h k _ hk => ?_⟩)
+  · simpa [List.getElem?_eq_getElem hk, List.getElem?_eq_getElem (Nat.lt_of_succ_lt hk)]
+      using h k (by omega) hk
+  · simpa [List.getElem?_eq_getElem hk, List.getElem?_eq_getElem (Nat.lt_of_succ_lt hk)]
+      using h k hk
+
+-- The conditions that `check` tests, with the jobs and tasks of the instance as indices.
+private theorem check_iff {i : Input} {w : List ℕ} : check (i, w) = true ↔
+    (i.1.1 = 2 ∧ 0 < i.1.2.2 ∧ ∑ j : Job i, (start w j + (i.1.2.1.get j).length) ≤ i.1.2.2) ∧
+    (∀ l ∈ i.1.2.1, 0 < l.length ∧ (∀ t ∈ l, t.1 = 1 ∧ 1 ≤ t.2 ∧ t.2 ≤ 2) ∧
+      l.IsChain fun t t' => t.2 ≠ t'.2) ∧
+    (∀ a ∈ i.2, (a.1 < i.1.2.1.length ∧ a.2 < i.1.2.1.length) ∧
+      start w a.1 + (row i a.1).length ≤ start w a.2 ∧
+      ∀ b ∈ i.2, (a.1 = b.1 → a = b) ∧ (a.2 = b.2 → a = b)) ∧
+    ∀ t u : Task i.1, taskProcessor i.1 t = taskProcessor i.1 u →
+      start w t.1 + t.2 = start w u.1 + u.2 → t.1 = u.1 := by
+  have hs : ((List.range i.1.2.1.length).map fun j => start w j + (row i j).length).sum =
+      ∑ j : Job i, (start w j + (i.1.2.1.get j).length) := by
+    simp only [← row_eq, Fin.sum_univ_eq_sum_range fun j => start w j + (row i j).length]
+    rfl
+  have ha : (∀ j < i.1.2.1.length, apart i w j = true) ↔
+      ∀ t u : Task i.1, taskProcessor i.1 t = taskProcessor i.1 u →
+        start w t.1 + t.2 = start w u.1 + u.2 → t.1 = u.1 := by
+    have hp (t : Task i.1) : ((row i t.1).getD t.2 (0, 0)).2 = taskProcessor i.1 t := by
+      simp [row, taskProcessor]
+    simp only [apart, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',
+      decide_eq_true_eq, decide_eq_false_iff_not]
+    constructor
+    · intro h t u he hq
+      by_contra hn
+      have := ((h _ t.1.isLt _ u.1.isLt).resolve_left fun e => hn (Fin.ext e)) t.2
+        (by rw [row_eq]; exact t.2.isLt) u.2 (by rw [row_eq]; exact u.2.isLt)
+      rw [hp, hp] at this
+      exact this.elim (· he) (· hq)
+    · intro h j hj u hu
+      refine or_iff_not_imp_left.2 fun hn k hk v hv => not_and_or.1 fun ⟨he, hq⟩ => hn ?_
+      let t : Task i.1 := ⟨⟨j, hj⟩, k, by rwa [← row_eq]⟩
+      let t' : Task i.1 := ⟨⟨u, hu⟩, v, by rwa [← row_eq]⟩
+      exact congrArg Fin.val (h t t' (by rw [← hp, ← hp]; exact he) hq)
+  simp only [check, Bool.and_eq_true, List.all_eq_true, List.mem_range, ha, hs, jobOK_iff, arcOK,
+    Bool.or_eq_true, Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not,
+    ← imp_iff_not_or, and_assoc]
+
+private theorem sound {i : Input} {w : List ℕ} (h : check (i, w) = true) :
     WellFormed i ∧ TwoProcessorUnitNoWaitJobShopChainsCompletionTimeFeasible i := by
-  obtain ⟨hm, hK, ⟨z, hz, rfl⟩, hj, ha, hu⟩ := h
-  have jobs := covers hz (fun j hI hn => by
-    obtain ⟨u, h, he, -⟩ := (hj j hI hn).2.2.1
-    exact ⟨u, h, he⟩)
-  have job (j : Fin i.1.2.1.length) := hj j (jobs j j.isLt.le) j.isLt
-  have len (j : Fin i.1.2.1.length) : (i.1.2.1.get j).length = count w j := by
-    simpa only [jobAt_fin] using (job j).2.1
-  have tasks (j : Fin i.1.2.1.length) := covers hz
-    (fun k hI hn => ((job j).2.2.2 k hI hn).1)
-  have op (t : Task i.1) := (job t.1).2.2.2 t.2
-    (tasks t.1 t.2 (by rw [← len]; exact t.2.isLt.le)) (by rw [← len]; exact t.2.isLt)
-  have unit (t : Task i.1) : taskLength i.1 t = 1 := by
-    simpa only [opAt_fin, taskLength] using (op t).2.1
-  have positive (j : Fin i.1.2.1.length) : 0 < (i.1.2.1.get j).length := by
-    rw [len]; exact (job j).1
-  let σ (t : Task i.1) := w.2.1.getD t.1 0 + t.2.val
-  let C (j : Fin i.1.2.1.length) := w.2.1.getD j 0 + count w j
-  have arc (j j' : Fin i.1.2.1.length) (he : Arc i j j') : C j ≤ w.2.1.getD j' 0 :=
-    (ha _ he).2.2
-  have strict (j j' : Fin i.1.2.1.length) (he : Arc i j j') :
-      w.2.1.getD j 0 < w.2.1.getD j' 0 := by
-    have := arc j j' he
-    have := (job j).1
-    dsimp [C] at *
-    omega
-  have path (j j' : Fin i.1.2.1.length) (he : Relation.TransGen (Arc i) j j') :
-      w.2.1.getD j 0 < w.2.1.getD j' 0 := by
-    induction he with
-    | single he => exact strict _ _ he
-    | tail _ he ih => exact ih.trans (strict _ _ he)
-  have budget : ∑ j, C j ≤ i.1.2.2 := by
-    have step (r : ℕ) (hr : r ≤ i.1.2.1.length) :
-        (∑ j ∈ Finset.range r, (w.2.1.getD j 0 + count w j)) ≤ total w r ∧
-        (∑ j ∈ Finset.range r, (w.2.1.getD j 0 + count w j)) ≤ i.1.2.2 := by
-      induction r with
-      | zero => simp
-      | succ r ih =>
-        obtain ⟨hb, -⟩ := ih (by omega)
-        obtain ⟨u, _, he, ht, hk⟩ := (job ⟨r, by omega⟩).2.2.1
-        rw [Finset.sum_range_succ]
-        have e := (Nat.add_le_add_right hb (w.2.1.getD r 0 + count w r)).trans_eq ht
-        exact ⟨by simpa only [← he] using e, e.trans hk⟩
-    have hb := (step _ le_rfl).2
-    rw [← Fin.sum_univ_eq_sum_range] at hb
-    exact hb
-  constructor
-  · refine ⟨⟨by omega, ?_, ?_, ?_, hK⟩, hm, ?_,
-      fun a h => ⟨(ha a h).1, (ha a h).2.1⟩,
-      fun a h b h' he => Prod.ext he ((hu a h b h').1 he),
-      fun a h b h' he => Prod.ext ((hu a h b h').2 he) he,
-      fun j he => (lt_irrefl _ (path j j he))⟩
-    · intro row hr
-      obtain ⟨j, rfl⟩ := List.get_of_mem hr
-      exact List.ne_nil_of_length_pos (positive j)
-    · intro row hr t ht
-      obtain ⟨j, rfl⟩ := List.get_of_mem hr
-      obtain ⟨k, rfl⟩ := List.get_of_mem ht
-      have hp := (op ⟨j, k⟩).2.2
-      rw [opAt_fin] at hp
-      exact ⟨hp.1, by rw [hm]; exact hp.2.1⟩
-    · intro row hr
-      obtain ⟨j, rfl⟩ := List.get_of_mem hr
-      rw [List.isChain_iff_getElem]
-      intro k hk
-      have h := (op ⟨j, ⟨k, by omega⟩⟩).2.2.2.2.1 (k + 1)
-        (tasks j _ (by rw [← len]; omega)) (by rw [← len]; omega) rfl
-      change (opAt i j k).2 ≠ (opAt i j (k + 1)).2 at h
-      simpa only [opAt_fin i ⟨j, ⟨k, by omega⟩⟩,
-        opAt_fin i ⟨j, ⟨k + 1, hk⟩⟩, List.get_eq_getElem] using h
-    · intro row hr t ht
-      obtain ⟨j, rfl⟩ := List.get_of_mem hr
-      obtain ⟨k, rfl⟩ := List.get_of_mem ht
-      exact unit ⟨j, k⟩
-  · refine ⟨σ, ?_, ?_, ?_, ?_, C, ?_, budget⟩
-    · intro t t' hp hs
-      have he := (op t).2.2.2.2.2 t'.1 (jobs _ t'.1.isLt.le) t'.1.isLt
-        t'.2 (tasks t'.1 _ (by rw [← len]; exact t'.2.isLt.le))
-        (by rw [← len]; exact t'.2.isLt)
-        (by simpa only [opAt_fin, taskProcessor] using hp) hs
-      rcases t with ⟨j, k⟩
-      rcases t' with ⟨j', k'⟩
-      have hje : j = j' := Fin.ext he.1
-      subst j'
-      exact congrArg (Sigma.mk j) (Fin.ext he.2)
-    · intro t t' _ ht
-      rw [unit]
-      exact ht
-    · intro j k k' he
-      rw [unit]
-      dsimp [σ]
-      omega
-    · intro j j' he k k' hk hk'
-      rw [unit]
-      have := arc j j' he
-      have := len j
-      dsimp [σ, C] at *
-      omega
-    · intro j k hk
-      rw [unit]
-      have := len j
-      dsimp [C, σ]
-      omega
-
-private theorem ofFn_entry {A : Type} {n : ℕ} (f : Fin n → A) (d : A)
-    (j : ℕ) (hj : j < n) : (List.ofFn f).getD j d = f ⟨j, hj⟩ := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_ofFn]
-
-private theorem valid_complete {x : List Bool} {i : Input} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : TwoProcessorUnitNoWaitJobShopChainsCompletionTimeFeasible i) :
-    ∃ w : Cert, (bitEncode w).length ≤ 40 * (x.length + 1) ^ 2 ∧ Valid i w := by
-  obtain ⟨⟨_, hne, hp, hchain, hK⟩, hm, hl, ha, htail, hhead, _⟩ := hw
-  obtain ⟨σ, hinj, _, hstep, harc, C, hC, hsum⟩ := hf
-  obtain ⟨p, a, he, hp', _⟩ := decoded_pair_parts hx
-  obtain ⟨m, r, rfl, _, hr⟩ := decoded_pair_parts hp'
-  obtain ⟨js, k, rfl, hjs, hk⟩ := decoded_pair_parts hr
-  replace he := congrArg List.length he
-  simp only [List.length_append, length_delimit] at he
-  have hn : i.1.2.1.length ≤ x.length := (decoded_list_length_le hjs).trans (by omega)
-  have hlen (j : Fin i.1.2.1.length) : (i.1.2.1.get j).length ≤ x.length := by
-    have hs := sum_le_of_decode List.length (fun _ _ => decoded_list_length_le) hjs
-    exact (List.le_sum_of_mem (List.mem_map_of_mem (f := List.length) (List.get_mem _ j))).trans
-      (hs.trans (by omega))
-  have hbits : i.1.2.2.size ≤ x.length + 1 := by
-    have hb := Cslib.Complexity.FramedCNF.length_normalizeNat_le k
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat, Option.some.inj hk] at hb
-    exact hb.trans (by omega)
+  obtain ⟨⟨hm, hK, hs⟩, hj, ha, ht⟩ := check_iff.1 h
   have unit (t : Task i.1) : taskLength i.1 t = 1 :=
-    hl _ (List.get_mem _ _) _ (List.get_mem _ _)
-  have pos (j : Fin i.1.2.1.length) : 0 < (i.1.2.1.get j).length :=
+    ((hj _ (List.get_mem _ t.1)).2.1 _ (List.get_mem _ t.2)).1
+  have arc (j u : Job i) (e : Arc i j u) :
+      start w j + (i.1.2.1.get j).length ≤ start w u := row_eq i j ▸ (ha _ e).2.1
+  have path (j u : Job i) (e : Relation.TransGen (Arc i) j u) : start w j < start w u := by
+    have step (j u : Job i) (e : Arc i j u) : start w j < start w u :=
+      (Nat.lt_add_of_pos_right (hj _ (List.get_mem _ j)).1).trans_le (arc j u e)
+    induction e with
+    | single e => exact step _ _ e
+    | tail _ e ih => exact ih.trans (step _ _ e)
+  refine ⟨⟨⟨by omega, fun l hl => List.ne_nil_of_length_pos (hj l hl).1,
+      fun l hl t ht => hm ▸ ((hj l hl).2.1 t ht).2, fun l hl => (hj l hl).2.2, hK⟩, hm,
+      fun l hl t ht => ((hj l hl).2.1 t ht).1, fun a e => (ha a e).1,
+      fun a e b f => ((ha a e).2.2 b f).1, fun a e b f => ((ha a e).2.2 b f).2,
+      fun j e => lt_irrefl _ (path j j e)⟩,
+    fun t => start w t.1 + t.2, ?_, fun t u _ hlt => by rwa [unit], ?_, ?_,
+    fun j => start w j + (i.1.2.1.get j).length, ?_, hs⟩
+  · rintro ⟨j, k⟩ ⟨u, v⟩ hp hq
+    obtain rfl : j = u := ht _ _ hp hq
+    exact congrArg (Sigma.mk j) (Fin.ext (Nat.add_left_cancel hq))
+  · intro j k r e
+    simp only [unit, e, Nat.add_assoc]
+  · intro j u e k r hk hr
+    simp only [unit, hr, Nat.add_assoc, hk]
+    exact arc j u e
+  · intro j k e
+    simp only [unit, ← e, Nat.add_assoc]
+
+-- A well-formed instance with a feasible schedule has an accepted list of start times, with one
+-- entry per job, each at most the bound `K` of the instance.
+private theorem complete {i : Input} (hw : WellFormed i)
+    (hf : TwoProcessorUnitNoWaitJobShopChainsCompletionTimeFeasible i) :
+    ∃ w : List ℕ, check (i, w) = true ∧ w.length = i.1.2.1.length ∧ ∀ x ∈ w, x ≤ i.1.2.2 := by
+  obtain ⟨⟨-, hne, hp, hc, hK⟩, hm, hl, ha, htail, hhead, -⟩ := hw
+  obtain ⟨σ, hinj, -, hnext, harc, C, hend, hsum⟩ := hf
+  have unit (t : Task i.1) : taskLength i.1 t = 1 :=
+    hl _ (List.get_mem _ t.1) _ (List.get_mem _ t.2)
+  have pos (j : Job i) : 0 < (i.1.2.1.get j).length :=
     List.length_pos_of_ne_nil (hne _ (List.get_mem _ j))
-  let s (j : Fin i.1.2.1.length) := σ ⟨j, ⟨0, pos j⟩⟩
-  have times (j : Fin i.1.2.1.length) (k : Fin (i.1.2.1.get j).length) :
-      σ ⟨j, k⟩ = s j + k.val := by
-    obtain ⟨k, hk⟩ := k
+  let w := List.ofFn fun j : Job i => σ ⟨j, 0, pos j⟩
+  have st (j : Job i) : start w j = σ ⟨j, 0, pos j⟩ := by simp [start, w]
+  have time (j : Job i) (k : ℕ) (hk : k < (i.1.2.1.get j).length) :
+      σ ⟨j, k, hk⟩ = start w j + k := by
     induction k with
-    | zero => simp [s]
-    | succ k ih =>
-      rw [hstep j ⟨k, by omega⟩ ⟨k + 1, hk⟩ rfl, unit, ih (by omega)]
-      change s j + k + 1 = s j + (k + 1)
-      omega
-  have completion (j : Fin i.1.2.1.length) : C j = s j + (i.1.2.1.get j).length := by
-    let last : Fin (i.1.2.1.get j).length := ⟨(i.1.2.1.get j).length - 1, by
-      have := pos j
-      omega⟩
-    have he : last.val + 1 = (i.1.2.1.get j).length := by
-      change (i.1.2.1.get j).length - 1 + 1 = (i.1.2.1.get j).length
-      exact Nat.sub_add_cancel (pos j)
-    rw [hC j last he, unit, times]
-    omega
-  have cb (j) : C j ≤ i.1.2.2 :=
-    (Finset.single_le_sum (f := C) (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans hsum
-  let costs (j : ℕ) := (List.ofFn C).getD j 0
-  let b (u : Fin (i.1.2.1.length + 1)) := ∑ j ∈ Finset.range u.val, costs j
-  have bb (u : Fin (i.1.2.1.length + 1)) : b u ≤ i.1.2.2 := by
-    apply le_trans (Finset.sum_le_sum_of_subset (f := costs)
-      (Finset.range_mono (show u.val ≤ i.1.2.1.length by omega)))
-    rw [← Fin.sum_univ_eq_sum_range]
-    refine le_trans (Finset.sum_le_sum (fun j _ => ?_)) hsum
-    exact (ofFn_entry C 0 j j.isLt).le
-  let w : Cert := (List.range (x.length + 1), List.ofFn s,
-    List.ofFn (fun j : Fin i.1.2.1.length => (i.1.2.1.get j).length), List.ofFn b)
-  have starts (j : Fin i.1.2.1.length) : w.2.1.getD j 0 = s j := ofFn_entry s 0 j j.isLt
-  have counts (j : Fin i.1.2.1.length) : count w j = (i.1.2.1.get j).length :=
-    ofFn_entry _ 0 j j.isLt
-  have sums (u : Fin (i.1.2.1.length + 1)) : total w u = b u :=
-    ofFn_entry _ 0 u u.isLt
-  refine ⟨w, ?_, hm, hK, ⟨0, by simp [w], rfl⟩, ?_, ?_, ?_⟩
-  · let d := (x.length + 1) * (2 * (x.length + 1) + 1)
-    have bound {n : ℕ} (f : Fin n → ℕ) (hn' : n ≤ x.length + 1)
-        (hf' : ∀ j, (f j).size ≤ x.length + 1) : (bitEncode (List.ofFn f)).length ≤ d := by
-      apply (list_nat_encode_length_le _ (x.length + 1) ?_).trans
-        (Nat.mul_le_mul_right _ (by simpa using hn'))
-      intro a ha'
-      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha'
-      exact hf' j
-    have hI := bounded_nat_list_encode_length_le (List.range (x.length + 1))
-      (x.length + 1) (by simp) (fun _ h => List.mem_range.mp h)
-    have hS := bound s (by omega) (fun j => (Nat.size_le_size
-      (show s j ≤ i.1.2.2 by have := completion j; have := cb j; omega)).trans hbits)
-    have hN := bounded_nat_list_encode_length_le
-      (List.ofFn (fun j : Fin i.1.2.1.length => (i.1.2.1.get j).length))
-      (x.length + 1) (by simp; omega) (by
-        intro a ha'
-        obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha'
-        have := hlen j
-        omega)
-    have hB := bound b (by omega) (fun j => (Nat.size_le_size (bb j)).trans hbits)
-    change _ ≤ d at hI hN
-    calc
-      _ ≤ 7 * d + 3 := by simp only [w, length_bitEncode_prod]; omega
-      _ ≤ 40 * (x.length + 1) ^ 2 := by dsimp [d]; ring_nf; omega
-  · intro j hj hjn
-    let J : Fin i.1.2.1.length := ⟨j, hjn⟩
-    change 0 < count w J ∧ _
-    refine ⟨by rw [counts]; exact pos J, by rw [jobAt_fin i J, counts J],
-      ⟨j + 1, ?_, rfl, ?_, ?_⟩, ?_⟩
-    · simp only [w, List.mem_range]
-      omega
-    · rw [show total w j = b ⟨j, by omega⟩ from sums ⟨j, by omega⟩,
-        show total w (j + 1) = b ⟨j + 1, by omega⟩ from sums ⟨j + 1, by omega⟩,
-        starts J, counts J]
-      simp only [b, Finset.sum_range_succ, costs, ofFn_entry C 0 j hjn, completion]
-      rfl
-    · exact (sums ⟨j + 1, by omega⟩).le.trans (bb _)
-    intro k hk hkn
-    rw [counts J] at hkn
-    let t : Task i.1 := ⟨J, ⟨k, hkn⟩⟩
-    have hproc := hp _ (List.get_mem _ J) _ (List.get_mem _ t.2)
-    refine ⟨⟨k + 1, ?_, rfl⟩, ?_, ?_, ?_, ?_, ?_⟩
-    · simp only [w, List.mem_range]
-      have := hlen J
-      omega
-    · change (opAt i t.1 t.2).1 = 1
-      rw [opAt_fin]
-      exact unit t
-    · rw [opAt_fin i t]
-      exact hproc.1
-    · rw [opAt_fin i t, ← hm]
-      exact hproc.2
-    · intro v hv hvn he
-      rw [counts J] at hvn
-      have hc := (List.isChain_iff_getElem.mp (hchain _ (List.get_mem _ J))) k (by omega)
-      subst v
-      rw [opAt_fin i ⟨J, ⟨k, hkn⟩⟩, opAt_fin i ⟨J, ⟨k + 1, hvn⟩⟩]
-      exact hc
-    · intro j' hj' hjn' k' hk' hkn' he ht
-      let J' : Fin i.1.2.1.length := ⟨j', hjn'⟩
-      rw [counts J'] at hkn'
-      let t' : Task i.1 := ⟨J', ⟨k', hkn'⟩⟩
-      have ep : taskProcessor i.1 t = taskProcessor i.1 t' := by
-        rw [opAt_fin i t, opAt_fin i t'] at he
-        exact he
-      have et : σ t = σ t' := by
-        rw [times, times]
-        rw [starts J, starts J'] at ht
-        exact ht
-      have e := hinj t t' ep et
-      exact ⟨congrArg (fun t : Task i.1 => t.1.val) e,
-        congrArg (fun t : Task i.1 => t.2.val) e⟩
-  · intro a he
-    obtain ⟨ha₀, ha₁⟩ := ha a he
-    let u : Fin i.1.2.1.length := ⟨a.1, ha₀⟩
-    let v : Fin i.1.2.1.length := ⟨a.2, ha₁⟩
-    refine ⟨ha₀, ha₁, ?_⟩
-    let k : Fin (i.1.2.1.get u).length := ⟨(i.1.2.1.get u).length - 1, by
-      have := pos u
-      omega⟩
-    have heq : k.val + 1 = (i.1.2.1.get u).length := by
-      change (i.1.2.1.get u).length - 1 + 1 = (i.1.2.1.get u).length
-      exact Nat.sub_add_cancel (pos u)
-    have h := harc u v he k ⟨0, pos v⟩ heq rfl
-    rw [unit, times, times] at h
-    simp only [Nat.add_zero] at h
-    change w.2.1.getD u 0 + count w u ≤ w.2.1.getD v 0
-    rw [starts, counts, starts]
-    omega
-  · intro a ha' b hb'
-    exact ⟨fun he => congrArg Prod.snd (htail a ha' b hb' he),
-      fun he => congrArg Prod.fst (hhead a ha' b hb' he)⟩
+    | zero => exact (st j).symm
+    | succ k ih => rw [hnext j ⟨k, by omega⟩ ⟨k + 1, hk⟩ rfl, unit, ih, Nat.add_assoc]
+  have last (j : Job i) : (i.1.2.1.get j).length - 1 + 1 = (i.1.2.1.get j).length :=
+    Nat.sub_add_cancel (pos j)
+  have fin (j : Job i) : C j = start w j + (i.1.2.1.get j).length := by
+    rw [hend j ⟨_, (last j).le⟩ (last j), unit, time, Nat.add_assoc, last]
+  refine ⟨w, check_iff.2 ⟨⟨hm, hK, by simpa only [fin] using hsum⟩, fun l h =>
+    ⟨List.length_pos_of_ne_nil (hne l h), fun t ht => ⟨hl l h t ht, hm ▸ hp l h t ht⟩, hc l h⟩,
+    fun a e => ⟨ha a e, ?_, fun b f => ⟨htail a e b f, hhead a e b f⟩⟩, fun t u he hq =>
+      congrArg Sigma.fst (hinj t u he (by rw [time, time]; exact hq))⟩, by simp [w], ?_⟩
+  · obtain ⟨hu, hv⟩ := ha a e
+    have := harc ⟨a.1, hu⟩ ⟨a.2, hv⟩ e ⟨_, (last _).le⟩ ⟨0, pos _⟩ (last _) rfl
+    rw [← hend _ _ (last _), fin, ← st, ← row_eq] at this
+    exact this
+  · intro x hx
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.1 hx
+    rw [← st]
+    exact ((Nat.le_add_right _ _).trans_eq (fin j).symm).trans
+      ((Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)).trans hsum)
 
 /-- **TWO-PROCESSOR UNIT-TIME NO-WAIT JOB-SHOP TOTAL COMPLETION TIME WITH CHAINS belongs to NP.**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem twoProcessorUnitNoWaitJobShopChainsCompletionTime_mem_NP :
     twoProcessorUnitNoWaitJobShopChainsCompletionTimeDec ∈ Cslib.Complexity.NP
     := by
-  have hn := polyDecodable_nat
-  have hl := polyDecodable_list hn
-  have hp := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable Input := polyDecodable_prod
-    (polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hp) hn)) hp
-  have hc : PolyDecodable Cert := polyDecodable_prod hl
-    (polyDecodable_prod hl (polyDecodable_prod hl hl))
-  refine DecodedInputTests.mem_NP_of_checks (check := Valid)
-    (good := fun i => WellFormed i ∧ TwoProcessorUnitNoWaitJobShopChainsCompletionTimeFeasible i)
-    hi hc (Polynomial.C 40 * (Polynomial.X + 1) ^ 2) (fun x => ?_) validTester
-    (fun _ _ => valid_sound) (fun x i hx hg => ?_)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_list (polyCanonical_prod cn cn)
+  have dp := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ TwoProcessorUnitNoWaitJobShopChainsCompletionTimeFeasible i)
+    (polyCanonical_prod (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn)) cp)
+    (polyDecodable_prod (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn)) dp)
+    (polyCanonical_list cn) (polyDecodable_list dn) (fun x => ?_) polyRaw_check
+    (fun _ _ => sound) (Polynomial.X * (2 * Polynomial.X + 1)) ?_
   · cases hx : bitDecode (α := Input) x <;>
       simp [twoProcessorUnitNoWaitJobShopChainsCompletionTimeDec, hx]
-  · obtain ⟨w, hb, hw⟩ := valid_complete hx hg.1 hg.2
-    exact ⟨w, hw, by simpa using hb⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨w, hc, hl, hK⟩ := complete hw hf
+    have hr := (PolyRaw.length_encode_snd_le i.1).trans (PolyRaw.length_encode_fst_le i)
+    have hn := (PolyRaw.length_le_encode_list _).trans
+      ((PolyRaw.length_encode_fst_le i.1.2).trans hr)
+    refine ⟨w, hc, (PolyRaw.length_encode_list_le w _ fun x hx =>
+      (PolyRaw.length_encode_nat_mono (hK x hx)).trans
+        ((PolyRaw.length_encode_snd_le i.1.2).trans hr)).trans ?_⟩
+    simpa only [hl, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_X,
+      Polynomial.eval_ofNat, Polynomial.eval_one] using Nat.mul_le_mul_right _ hn
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitNoWaitJobShopChainsCompletionTime

@@ -4,7 +4,6 @@
 - [Time](time.md)
 - [Run](run.md)
 - [Bitwise Reduction Run](bitwise-reduction-run.md)
-- [Bit-by-bit encryption of words is IND-CPA secure](bitwise-encryption-hybrid.md)
 - [Acyclic chains of encrypted secret keys](encrypted-key-chains.md)
 - [Gentry's refresh (recryption) algorithm](refresh-algorithm.md)
 - [Security of an acyclic encrypted-key chain](key-chain-security.md)

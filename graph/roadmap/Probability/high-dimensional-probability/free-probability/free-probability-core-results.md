@@ -15,16 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page:
 
-1. Free semicircular systems on the full Fock space (Voiculescu)
-2. Superconvergence in the free central limit theorem and free infinite divisibility
-3. Bercovici–Pata bijection between classical and free limit theorems
-4. Subordination for free additive convolution
-5. Microstates free entropy and free entropy dimension
-6. Absence of Cartan subalgebras in free group factors (Voiculescu)
-7. Haagerup–Thorbjørnsen strong convergence of Gaussian random matrices
-8. Operator-valued free independence with amalgamation
+- [Free semicircular families on the full Fock space](free-semicircular-families-on-the-full-fock-space.md) (Voiculescu)
+- [Bercovici-Pata bijection and free infinite divisibility](../../random-matrix-theory/free-probability-and-strong-convergence/bercovici-pata-bijection.md), with the equivalence of the classical and the free limit theorem for sums of $k_n \to \infty$ identically distributed variables, independent on one side and free on the other, and with the freely infinitely divisible probability measures on $\mathbb R$ described by the Voiculescu transform
+- [Analytic subordination for free additive convolution](../../random-matrix-theory/free-probability-and-strong-convergence/analytic-subordination-for-free-additive-convolution.md), for Borel probability measures on $\mathbb R$
+- [Haagerup-Thorbjørnsen strong asymptotic freeness of GUE matrices](../../random-matrix-theory/free-probability-and-strong-convergence/haagerup-thorbjornsen-strong-asymptotic-freeness.md), for polynomials with matrix coefficients
+- [Free independence with amalgamation over a subalgebra](free-independence-with-amalgamation.md), the definition for a conditional expectation of algebras
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Superconvergence in the free central limit theorem; [The free central limit theorem](free-central-limit.md) states convergence of moments
+2. Microstates free entropy and free entropy dimension; [Finite microstates and nonmicrostates free entropies separated by one half, as a statement](../../../Analysis/operator-algebras/von-neumann-algebras/generation-and-invariants-of-finite-von-neumann/finite-free-entropy-separation.md) contains a definition of the microstates free entropy $\chi(X)$ of a tuple $X$ of at least two self-adjoint elements
+3. Absence of Cartan subalgebras in free group factors (Voiculescu)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

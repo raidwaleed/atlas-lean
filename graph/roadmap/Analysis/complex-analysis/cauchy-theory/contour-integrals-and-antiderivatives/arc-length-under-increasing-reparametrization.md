@@ -22,11 +22,9 @@ where each integral is summed over the smooth pieces.
 
 ## Proof depends on
 
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): applied to the real coordinate functions.
-
-## Expansion
-
-Attach the interval substitution rule used with the chain rule for the speed on each smooth piece.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): applied to the real coordinate functions, it shows that $\gamma\circ\tau$ is again continuously differentiable on each piece of a common partition.
+- [Scalar line integrals under a change of parameter](../../../real-functions/multivariable-calculus/integration-in-several-variables/scalar-line-integral-under-a-change-of-parameter.md): with weight $1$ it gives the equality of the two integrals of the speed. The map $\tau$ is strictly increasing, because its derivative is not zero inside its smooth pieces, so it maps $(c,d)$ bijectively onto $(a,b)$. The derivatives that are needed exist outside a finite set.
+- [Path Length trans](../../../../ComputerScience/heuristic-search-and-planning/robot-motion-planning/robust-feasibility/path-length-trans.md): the length of a path is the sum of the lengths of its smooth pieces.
 
 ## Related topics
 

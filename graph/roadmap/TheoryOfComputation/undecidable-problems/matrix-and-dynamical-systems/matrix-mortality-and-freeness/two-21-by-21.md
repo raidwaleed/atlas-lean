@@ -10,7 +10,7 @@
 ## Proof depends on
 
 - [Mortality is undecidable for seven 3 × 3 integer matrices](seven-3-by-3.md)
-- [Matrix mortality reduces to two generators](mortality-reduces-to-two-generators.md)
+- [A zero-word criterion with two distinct integral generators](a-zero-word-criterion-with-two-distinct-integral-generators.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## See also

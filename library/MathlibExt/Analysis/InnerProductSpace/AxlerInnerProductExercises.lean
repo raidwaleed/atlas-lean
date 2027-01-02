@@ -17,7 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Elementary inequalities and identities in inner product spaces
 
 The Pythagorean identity does not force orthogonality over the complex numbers. Cauchy–Schwarz
-bounds $\sqrt{1-\|f\|^2}\sqrt{1-\|g\|^2}$ in the unit ball, and equal norms are characterized
+bounds $\sqrt{1-\|f\|^2}\sqrt{1-\|g\|^2}$ whenever $|\langle f,g\rangle|\le1$ (in particular in
+the unit ball), and equal norms are characterized
 by symmetry of $\|sf+tg\|$ in the real coefficients.
 -/
 
@@ -42,13 +43,24 @@ theorem exists_complex_pythagorean_not_orthogonal :
 
 variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 
-/-- **An inequality for vectors in the unit ball.** If $f,g$ lie in an inner product space with
-$\|f\|\le1$ and $\|g\|\le1$, then
-$\sqrt{1-\|f\|^2}\,\sqrt{1-\|g\|^2}\le1-|\langle f,g\rangle|$.
+/-- **An inequality for vectors with $|\langle f,g\rangle|\le1$.** If $f,g$ lie in an inner product
+space with $|\langle f,g\rangle|\le1$, then
+$\sqrt{1-\|f\|^2}\,\sqrt{1-\|g\|^2}\le1-|\langle f,g\rangle|$. The hypothesis is exactly the
+condition for the conclusion, since the left side is nonnegative. The unit-ball case
+$\|f\|\le1$, $\|g\|\le1$ (Axler) is the special case given by Cauchy–Schwarz; outside the unit
+ball one of the square roots is $0$ by the convention $\sqrt{t}=0$ for $t<0$ (`Real.sqrt`).
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
-theorem sqrt_one_sub_sq_mul_le {f g : E} (hf : ‖f‖ ≤ 1) (hg : ‖g‖ ≤ 1) :
+theorem sqrt_one_sub_sq_mul_le {f g : E} (hfg : ‖⟪f, g⟫_𝕜‖ ≤ 1) :
     √(1 - ‖f‖ ^ 2) * √(1 - ‖g‖ ^ 2) ≤ 1 - ‖⟪f, g⟫_𝕜‖ := by
+  by_cases hf : ‖f‖ ≤ 1
+  swap
+  · have : √(1 - ‖f‖ ^ 2) = 0 := Real.sqrt_eq_zero'.2 (by nlinarith)
+    rw [this, zero_mul]; linarith
+  by_cases hg : ‖g‖ ≤ 1
+  swap
+  · have : √(1 - ‖g‖ ^ 2) = 0 := Real.sqrt_eq_zero'.2 (by nlinarith)
+    rw [this, mul_zero]; linarith
   have hcs : ‖⟪f, g⟫_𝕜‖ ≤ ‖f‖ * ‖g‖ := norm_inner_le_norm f g
   have ha := norm_nonneg f
   have hb := norm_nonneg g

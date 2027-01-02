@@ -4880,7 +4880,8 @@ private theorem tr_memLp {β : E 3 → F →L[ℝ] F'} (hβ : Continuous β) (h�
         (hg : MemLp g 2 (volume.restrict Ω)) :
     MemLp (fun y => β y (g (e.symm y))) 2 (volume.restrict (Hs i)) := by
   obtain ⟨C, hC⟩ := h.tr_bound (F := F) hβ hβc hβT hΩ
-  exact (hC g hg).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hg)
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    ((hC g hg).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hg.eLpNorm_lt_top))
 
 private theorem tr_congr {β : E 3 → F →L[ℝ] F'} (hβc : HasCompactSupport β)
     (hβT : tsupport β ⊆ e.target) (hΩ : MeasurableSet Ω) {g g' : E 3 → F}
@@ -4919,7 +4920,8 @@ private noncomputable def tr {β : E 3 → F →L[ℝ] F'} (hβ : Continuous β)
         rw [a, d, Pi.smul_apply, b, e', Pi.smul_apply, map_smul] }
     (h.tr_bound (F := F) hβ hβc hβT hΩ).choose fun g => by
       have h1 := (h.tr_bound (F := F) hβ hβc hβT hΩ).choose_spec g (Lp.memLp g)
-      have h2 := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp g).ne) h1
+      have h2 := ENNReal.toReal_mono
+        (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp g).eLpNorm_ne_top) h1
       rw [ENNReal.toReal_mul, ENNReal.coe_toReal] at h2
       change ‖(h.tr_memLp hβ hβc hβT hΩ (Lp.memLp g)).toLp _‖ ≤ _
       rw [Lp.norm_toLp]
@@ -5844,7 +5846,8 @@ private theorem sup_bound (i : Fin 3) : ∃ C, 0 ≤ C ∧ ∀ v ∈ Tst 3, ∀ 
       exact this
     rw [h2, Real.rpow_neg hQ0.le, inv_mul_eq_div, one_le_div (Real.rpow_pos_of_pos hQ0 _)]
     exact h3
-  have hF := fun {u : E 3 → ℝ} (hu : u ∈ Tst 3) => (𝓕 (sw hu)).memLp 2 (volume : Measure (E 3))
+  have hF :=
+    fun {u : E 3 → ℝ} (hu : u ∈ Tst 3) => (𝓕 (sw hu)).memLp 2 two_ne_zero (volume : Measure (E 3))
       |>.integrable_norm_pow two_ne_zero
   have hpi : (1 : ℝ) ≤ (2 * Real.pi) ^ 2 := by nlinarith [Real.pi_gt_three]
   have hd : ∀ {u : E 3 → ℝ} (hu : u ∈ Tst 3) (j : Fin 3) (ξ : E 3),
@@ -5976,7 +5979,8 @@ private theorem sq_tendsto {f : ℕ → E 3 → ℝ} {u : E 3 → ℝ}
     (∀ᶠ n in atTop, MemLp (f n - u) 2 volume) ∧ Tendsto (fun n => ∫ x, (f n x - u x) ^ 2) atTop
         (𝓝 0) := by
   have h0 : ∀ᶠ n in atTop, MemLp (f n - u) 2 volume :=
-    (h.eventually (gt_mem_nhds ENNReal.zero_lt_top)).mono fun n hn => hn
+    (h.eventually (gt_mem_nhds ENNReal.zero_lt_top)).mono fun n hn =>
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
   refine ⟨h0, ?_⟩
   have h1 : Tendsto (fun n => (eLpNorm (f n - u) 2 volume).toReal ^ 2) atTop (𝓝 0) := by
     have := ((ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp h).pow 2

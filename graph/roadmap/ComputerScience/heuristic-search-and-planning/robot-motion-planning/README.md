@@ -2,6 +2,9 @@
 
 Planning collision-free motions of a robot among obstacles: bounded polygonal workspaces and configuration spaces, the C-obstacle of a translating robot as a Minkowski sum, trapezoidal decompositions of planar free space and the connectivity of their incidence graphs, visibility-graph shortest paths, path shortening, completeness notions for planners, combinatorial and sampling-based planners, feedback plans and navigation functions, time scaling of trajectories, topological complexity, kinodynamic and flatness planning, and trajectory optimization.
 
+Mathematics Subject Classification (MSC2020): 68T40.
+
+- [Robotics and motion planning: core results](robotics-and-motion-planning-core-results.md)
 - [Bounded polygonal workspaces](bounded-polygonal-workspaces/README.md)
 - [C-obstacle of a translating robot as a Minkowski sum](c-obstacle-of-a-translating-robot-as-a-minkowski/README.md)
 - [Configuration spaces for motion planning](configuration-spaces-for-motion-planning/README.md)
@@ -11,6 +14,7 @@ Planning collision-free motions of a robot among obstacles: bounded polygonal wo
 - [Trapezoidal decompositions of planar free space](trapezoidal-decompositions-of-planar-free-space/README.md)
 - [Planner completeness notions](planner-completeness-notions/README.md)
 - [Visibility-graph shortest paths around two squares](visibility-graph-shortest-paths-around-two-squar/README.md)
+- [Visibility and guarding](visibility-and-guarding/README.md)
 - [Combinatorial motion planning](motion-planning/README.md)
 - [Sampling-based motion planning](sampling-based-motion-planning/README.md)
 - [Trajectory generation and time scaling](trajectory-generation-and-time-scaling/README.md)

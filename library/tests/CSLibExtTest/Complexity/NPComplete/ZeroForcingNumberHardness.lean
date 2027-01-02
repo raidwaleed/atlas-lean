@@ -36,4 +36,19 @@ example : zeroForcingNumberDec (convertGraph target (encodeKG 0 2 [true])) = fal
   have h := hC (v := 0) (w := 1) ⟨by decide, rfl⟩
   simp [Finset.card_eq_zero.mp hc] at h
 
+-- A missing unary separator leaves no suffix, while two adjacent separators encode a zero.
+example : front [true, true] = [true, true] ∧ rest [true, true] = [] := by decide
+
+example : front (rest [true, false, false, true]) = [] ∧
+    rest (rest [true, false, false, true]) = [true] := by decide
+
+-- Ordered lookup and undirected adjacency differ on reversed pairs and loops.
+example :
+    let es := BitstringEncoding.bitEncode ([(0, 1), (2, 2)] : List (ℕ × ℕ))
+    hit es 1 0 = false ∧ linked es 1 0 = true ∧ hit es 2 2 = true ∧ linked es 2 2 = false := by
+  decide
+
+-- An incomplete frame cannot witness an edge.
+example : linked [true] 0 1 = false := by decide
+
 end MetaMathlibExt.Complexity.NPComplete.ZeroForcingNumber

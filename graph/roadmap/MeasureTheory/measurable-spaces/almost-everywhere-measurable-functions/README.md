@@ -12,6 +12,6 @@ For the zero measure even a function with a nonmeasurable fibre can have a measu
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/Measure/AEMeasurable`: equivalence with measurability for a complete measure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/AEMeasurable.lean#L245 "aemeasurable_iff_measurable")
-- [`Mathlib/MeasureTheory/Function/AEMeasurableOrder`: an order criterion using measurable supersets of level sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AEMeasurableOrder.lean#L38 "MeasureTheory.aemeasurable_of_exist_almost_disjoint_supersets")
-- [`Mathlib/MeasureTheory/Function/AEMeasurableSequence`: representatives for an indexed family](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/AEMeasurableSequence.lean#L41 "aeSeq")
+- [`Mathlib/MeasureTheory/Measure/AEMeasurable`: equivalence with measurability for a complete measure](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/AEMeasurable.lean#L249 "aemeasurable_iff_measurable")
+- [`Mathlib/MeasureTheory/Function/AEMeasurableOrder`: an order criterion using measurable supersets of level sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/AEMeasurableOrder.lean#L37 "MeasureTheory.aemeasurable_of_exist_almost_disjoint_supersets")
+- [`Mathlib/MeasureTheory/Function/AEMeasurableSequence`: representatives for an indexed family](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/AEMeasurableSequence.lean#L44 "aeSeq")

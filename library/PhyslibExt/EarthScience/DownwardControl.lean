@@ -158,11 +158,10 @@ J. Atmos. Sci. 48 (1991), §2, pp. 654–655, (2.1)–(2.7), in particular the f
 
 Source: P. Haynes, Stratospheric Dynamics, Annu. Rev. Fluid Mech. 37 (2005), §3.1, pp. 274–276,
 (3.1)–(3.4) and the steady limit discussed before (3.6) (not read; unverified). -/
-theorem diagnosis (op : IsOpen I) (_lat : I.OrdConnected)
+theorem diagnosis (op : IsOpen I)
     (hemi : I ⊆ Ioo 0 (π / 2) ∨ I ⊆ Ioo (-(π / 2)) 0)
-    (a Ω : ℝ) (ha : 0 < a) (hΩ : 0 < Ω) (_hH : 0 < H) (V W : ℝ → ℝ → ℝ)
+    (a Ω : ℝ) (ha : 0 < a) (hΩ : 0 < Ω) (V W : ℝ → ℝ → ℝ)
     (cg : ContDiffOn ℝ 1 (Function.uncurry G) (I ×ˢ Ioi z₀))
-    (_cv : ContDiffOn ℝ 1 (Function.uncurry V) (I ×ˢ Ioi z₀))
     (cw : ContDiffOn ℝ 1 (Function.uncurry W) (I ×ˢ Ioi z₀))
     (mom : ∀ x ∈ I, ∀ s > z₀, -coriolis Ω x * V x s = G x s)
     (mass : ∀ x ∈ I, ∀ s > z₀, deriv (fun y => V y s * cos y) x / (a * cos x) +

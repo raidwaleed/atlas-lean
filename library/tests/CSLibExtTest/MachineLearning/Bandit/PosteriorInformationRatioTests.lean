@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.MachineLearning.Bandit.PosteriorInformationRatio
+public import CSLibExt.MachineLearning.Bandit.PosteriorInformationRatio
 import Mathlib.Tactic
 
 /-!
@@ -101,18 +101,21 @@ example {Ω 𝒜 𝒴 : Type*} [MeasurableSpace Ω] [MeasurableSpace 𝒜] [Meas
       ENNReal.ofReal (posteriorGap P Astar A Y R t ω ^ 2 / posteriorInfoGain P Astar A Y t ω) := by
   simp [posteriorInfoRatio, hg]
 
--- A fair coin decides which of two actions is optimal.
-private noncomputable def P2 : Measure Bool :=
+-- The fair coin is public, for the tests of the regret bound through the information ratio.
+@[expose] public section
+
+/-- The law of a fair coin, which decides which of two actions is optimal. -/
+noncomputable def P2 : Measure Bool :=
   (2⁻¹ : ℝ≥0∞) • (Measure.dirac true + Measure.dirac false)
 
--- The optimal action pays 1 and the other 0.
-private def Y2 : ℕ → Bool → Bool → ℝ := fun _ ω a => if a = ω then 1 else 0
+/-- The optimal action pays 1 and the other 0. -/
+def Y2 : ℕ → Bool → Bool → ℝ := fun _ ω a => if a = ω then 1 else 0
 
--- The first action is always played, and its outcome reveals the coin.
-private def A2 : ℕ → Bool → Bool := fun _ _ => false
+/-- The first action is always played, and its outcome reveals the coin. -/
+def A2 : ℕ → Bool → Bool := fun _ _ => false
 
--- The mean under the coin.
-private lemma integral_P2 (f : Bool → ℝ) : ∫ ω, f ω ∂P2 = (f true + f false) / 2 := by
+/-- The mean under the coin. -/
+lemma integral_P2 (f : Bool → ℝ) : ∫ ω, f ω ∂P2 = (f true + f false) / 2 := by
   rw [P2, integral_smul_measure, integral_add_measure (Integrable.of_finite)
     (Integrable.of_finite), integral_dirac, integral_dirac]
   simp only [ENNReal.toReal_inv, ENNReal.toReal_ofNat, smul_eq_mul]
@@ -162,13 +165,13 @@ private lemma pastSigma_one :
     rw [this]
     exact @MeasurableSet.empty Bool (pastSigma (fun s ω => (A2 s ω, Y2 s ω (A2 s ω))) 1)
 
-private instance : IsProbabilityMeasure P2 := by
+instance isProbabilityMeasure_P2 : IsProbabilityMeasure P2 := by
   constructor
   simp only [P2, smul_apply, add_apply, measure_univ, smul_eq_mul]
   rw [← two_mul, mul_one, ENNReal.inv_mul_cancel two_ne_zero ENNReal.ofNat_ne_top]
 
--- The gain of round 0 is log 2.
-private lemma infoGain_P2 (ω : Bool) : posteriorInfoGain P2 id A2 Y2 0 ω = log 2 := by
+/-- The gain of round 0 is $\log 2$. -/
+lemma infoGain_P2 (ω : Bool) : posteriorInfoGain P2 id A2 Y2 0 ω = log 2 := by
   unfold posteriorInfoGain posteriorOptimal
   rw [pastSigma_zero, zero_add, pastSigma_one]
   -- after round 0 the posterior is the indicator of the coin
@@ -184,15 +187,15 @@ private lemma infoGain_P2 (ω : Bool) : posteriorInfoGain P2 id A2 Y2 0 ω = log
   simp [Set.indicator, negMulLog]
   ring
 
--- The gap of round 0 is 1/2.
-private lemma gap_P2 (ω : Bool) : posteriorGap P2 id A2 Y2 id 0 ω = 1 / 2 := by
+/-- The gap of round 0 is $1/2$. -/
+lemma gap_P2 (ω : Bool) : posteriorGap P2 id A2 Y2 id 0 ω = 1 / 2 := by
   unfold posteriorGap
   rw [pastSigma_zero, condExp_bot, integral_P2]
   norm_num [Y2, A2]
 
 /-- A fair coin decides the optimal action and the outcome of the action played reveals it:
 $\Gamma_0 = (1/2)^2 / \log 2 = 1/(4 \log 2)$. -/
-example (ω : Bool) :
+theorem infoRatio_P2 (ω : Bool) :
     posteriorInfoRatio P2 id A2 Y2 id 0 ω = ENNReal.ofReal (1 / (4 * log 2)) := by
   have hg := infoGain_P2 ω
   have hδ := gap_P2 ω
@@ -201,5 +204,7 @@ example (ω : Bool) :
   congr 1
   field_simp
   ring
+
+end
 
 end CSLibExtTest.PosteriorInformationRatio

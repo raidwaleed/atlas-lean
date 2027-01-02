@@ -137,16 +137,16 @@ private theorem homogeneousComponent_two_eq (p : MvPolynomial (Fin n) F) :
     · simp [hab]
     · intro j _ hj
       split_ifs with h₁ h₂
-      · exact absurd (key a j h₁ h₂).2 hj
+      · exact absurd (key a j h₁ h₂.symm).2 hj
       all_goals simp
     · simp
     · refine fun i _ hi => Finset.sum_eq_zero fun j _ => ?_
       split_ifs with h₁ h₂
-      · exact absurd (key i j h₁ h₂).1 hi
+      · exact absurd (key i j h₁ h₂.symm).1 hi
       all_goals simp
     · simp
   · refine (Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ => ?_).symm
-    rw [ite_eq_right (c := Finsupp.single i 1 + Finsupp.single j 1 = d), mul_zero]
+    rw [ite_eq_right (c := d = Finsupp.single i 1 + Finsupp.single j 1), mul_zero]
     rintro rfl
     exact hd (by simp)
 
@@ -420,7 +420,8 @@ private theorem even_rank_of_isAlt {M : Matrix (Fin n) (Fin n) F} (hM : M.toBili
       exact fun hx => (Submodule.Quotient.mk_eq_zero _).mpr
         (LinearMap.ext fun y => hx (Submodule.Quotient.mk y))
   have h := hQ.even_finrank hN
-  rwa [← hker, LinearEquiv.finrank_eq M.mulVecLin.quotKerEquivRange] at h
+  rwa [← hker, LinearEquiv.finrank_eq M.mulVecLin.quotKerEquivRange,
+    Matrix.finrank_range_mulVecLin] at h
 
 section CharTwo
 

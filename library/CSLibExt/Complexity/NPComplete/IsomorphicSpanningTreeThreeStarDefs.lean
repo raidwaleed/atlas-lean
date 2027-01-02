@@ -16,9 +16,8 @@ public import CSLibExt.Complexity.NPComplete.IsomorphicSpanningTreeDefs
 /-!
 # ISOMORPHIC SPANNING TREE for 3-stars: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.IsomorphicSpanningTreeThreeStarWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+This module defines the instances and the decision problem of ISOMORPHIC SPANNING TREE for
+3-stars.
 
 INSTANCE: a graph `G = (V, E)` and a 3-star `T = (V_T, E_T)`, that is,
 `V_T = {v₀} ∪ {uᵢ, vᵢ, wᵢ : 1 ≤ i ≤ n}` and

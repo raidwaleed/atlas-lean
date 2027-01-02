@@ -144,6 +144,44 @@ private theorem existsUnique_mem_irreducibleComponents_unit_mem_of_field {k : Ty
 variable {k : Type u} [Field k] {G : Scheme.{u}} (f : G ⟶ Spec (CommRingCat.of k))
   [GrpObj (Over.mk f)]
 
+-- Let `g₀` be a point of `G` and `u` the morphism from the spectrum of its residue field to that of
+-- `k`. The identity of the base change of `G` along `u` lies over the identity of `G`, and there is
+-- an automorphism `T` of this base change, a right translation, which sends its identity to a point
+-- over `g₀`.
+theorem Internal.exists_iso_pullback_residueField (g₀ : G) :
+    letI u : Spec (CommRingCat.of (G.residueField g₀)) ⟶ Spec (CommRingCat.of k) :=
+      G.fromSpecResidueField g₀ ≫ f
+    letI := Over.grpObjMkPullbackSnd (f := f) (g := u)
+    letI eK := η[Over.mk (pullback.snd f u)].left (IsLocalRing.closedPoint (G.residueField g₀))
+    pullback.fst f u eK = η[Over.mk f].left (IsLocalRing.closedPoint k) ∧
+      ∃ T : pullback f u ≅ pullback f u, pullback.fst f u (T.hom eK) = g₀ := by
+  let κ := G.residueField g₀
+  let u : Spec (CommRingCat.of κ) ⟶ Spec (CommRingCat.of k) := G.fromSpecResidueField g₀ ≫ f
+  let _ := Over.grpObjMkPullbackSnd (f := f) (g := u)
+  let x' : 𝟙_ (Over (Spec (CommRingCat.of κ))) ⟶ Over.mk (pullback.snd f u) :=
+    Over.homMk (pullback.lift (G.fromSpecResidueField g₀) (𝟙 _) (by simp [u])) (by simp)
+  let T := GrpObj.mulRight x'
+  set eK := η[Over.mk (pullback.snd f u)].left (IsLocalRing.closedPoint κ)
+  have hT : T.hom.left eK = x'.left (IsLocalRing.closedPoint κ) := by
+    have h := congrArg Over.Hom.left (unit_comp_mulRight_hom x')
+    rw [Over.comp_left] at h
+    rw [← h]
+    rfl
+  refine ⟨?_, (Over.forget _).mapIso T, ?_⟩
+  · have h : η[Over.mk (pullback.snd f u)].left ≫ pullback.fst f u = u ≫ η[Over.mk f].left :=
+      unit_left_comp_pullback_fst f u
+    change (η[Over.mk (pullback.snd f u)].left ≫ pullback.fst f u) (IsLocalRing.closedPoint κ) = _
+    rw [h]
+    exact congrArg η[Over.mk f].left.base
+      (Subsingleton.elim (α := ↥(Spec (CommRingCat.of k))) _ _)
+  · change pullback.fst f u (T.hom.left eK) = g₀
+    rw [hT]
+    have h : x'.left ≫ pullback.fst f u = G.fromSpecResidueField g₀ := by
+      simp [x']
+    change (x'.left ≫ pullback.fst f u) (IsLocalRing.closedPoint κ) = g₀
+    rw [h]
+    exact Scheme.fromSpecResidueField_apply g₀ _
+
 /-- **Irreducible component through the identity.** Let `G` be a group scheme over a field `k`,
 with structure morphism `f` and identity point `e`. Then every local ring `𝒪_{G,g}` of `G` has a
 unique minimal prime ideal, exactly one irreducible component `Z` of `G` passes through `e`, and
@@ -158,31 +196,15 @@ theorem existsUnique_minimalPrimes_stalk_and_irreducibleComponent_unit :
       GeometricallyIrreducible ((Scheme.IdealSheafData.vanishingIdeal
         ⟨Z, isClosed_of_mem_irreducibleComponents Z hZ⟩).subschemeι ≫ f) := by
   refine ⟨fun g₀ => ?_, existsUnique_mem_irreducibleComponents_unit_mem_of_field f⟩
-  -- base change to the residue field at `g₀`, which has a rational point `g'` over `g₀`
-  let κ := G.residueField g₀
-  let u : Spec (CommRingCat.of κ) ⟶ Spec (CommRingCat.of k) := G.fromSpecResidueField g₀ ≫ f
+  -- base change to the residue field at `g₀`, and translation by a rational point over `g₀`
+  let u : Spec (CommRingCat.of (G.residueField g₀)) ⟶ Spec (CommRingCat.of k) :=
+    G.fromSpecResidueField g₀ ≫ f
   let _ := Over.grpObjMkPullbackSnd (f := f) (g := u)
-  let x' : 𝟙_ (Over (Spec (CommRingCat.of κ))) ⟶ Over.mk (pullback.snd f u) :=
-    Over.homMk (pullback.lift (G.fromSpecResidueField g₀) (𝟙 _) (by simp [u])) (by simp)
-  let T := GrpObj.mulRight x'
-  set eK := η[Over.mk (pullback.snd f u)].left (IsLocalRing.closedPoint κ)
-  have hT : T.hom.left eK = x'.left (IsLocalRing.closedPoint κ) := by
-    have h := congrArg Over.Hom.left (unit_comp_mulRight_hom x')
-    rw [Over.comp_left] at h
-    rw [← h]
-    rfl
-  have hg' : pullback.fst f u (x'.left (IsLocalRing.closedPoint κ)) = g₀ := by
-    have h : x'.left ≫ pullback.fst f u = G.fromSpecResidueField g₀ := by
-      simp [x']
-    change (x'.left ≫ pullback.fst f u) (IsLocalRing.closedPoint κ) = g₀
-    rw [h]
-    exact Scheme.fromSpecResidueField_apply g₀ _
-  have h₁ := ((Scheme.exists_equiv_minimalPrimes_stalk_and_existsUnique_iff _ eK).2).1
+  obtain ⟨-, T, hT⟩ := Internal.exists_iso_pullback_residueField f g₀
+  have h₁ := ((Scheme.exists_equiv_minimalPrimes_stalk_and_existsUnique_iff _ _).2).1
     (existsUnique_mem_irreducibleComponents_unit_mem_of_field (pullback.snd f u)).1
-  have : IsIso T.hom.left := inferInstance
-  have h₂ := existsUnique_minimalPrimes_stalk_of_flat T.hom.left eK (Flat.stalkMap _ _) h₁
-  rw [hT] at h₂
+  have h₂ := existsUnique_minimalPrimes_stalk_of_flat T.hom _ (Flat.stalkMap _ _) h₁
   have h₃ := existsUnique_minimalPrimes_stalk_of_flat (pullback.fst f u) _ (Flat.stalkMap _ _) h₂
-  rwa [hg'] at h₃
+  rwa [hT] at h₃
 
 end AlgebraicGeometry

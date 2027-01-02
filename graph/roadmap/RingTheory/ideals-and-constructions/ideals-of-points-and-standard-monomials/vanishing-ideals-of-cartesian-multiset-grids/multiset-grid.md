@@ -16,10 +16,6 @@ The number $d_i$ counts multiplicities, whereas $S_i$ indexes distinct field ele
 
 None; this is a definition.
 
-## Expansion
-
-Separate the finite support sets from their positive weights. The degree count uses a product of monic factors in just one variable.
-
 ## Related results
 
 - [Combinatorial Nullstellensatz, Theorem 1.1](../../../../Combinatorics/additive-combinatorics/combinatorial-nullstellensatz/exists-eq-sum-mul-of-vanishing.md), for the distinct-point grid with every weight equal to one.

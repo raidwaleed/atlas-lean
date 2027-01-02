@@ -36,7 +36,7 @@ $$
 
 - [Concept](../../../alc-description-logic/concept.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
-- [Frame consequence for ALC concepts](alc-frame-consequence.md)
+- [Frame validity for ALC concepts](alc-frame-validity.md)
 
 ## Proof depends on
 

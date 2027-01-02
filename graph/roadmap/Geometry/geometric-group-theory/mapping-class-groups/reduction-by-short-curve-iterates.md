@@ -19,12 +19,13 @@ are distinct and admit pairwise disjoint representatives. Here curves are unorie
 ## Proof depends on
 
 - [Short curves along a minimizing sequence for an unattained displacement](short-curves-along-minimizing-sequences.md)
-- [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
+- [Lengths of closed geodesics change by at most the dilatation](lengths-of-geodesics-and-the-teichmuller-distance.md)
+- [Closed geodesics that cross are not both short](short-closed-geodesics-do-not-cross.md)
+- [Harvey's curve complex of a surface](curve-complex-of-a-surface.md), for the largest number of disjoint classes
 
 ## Expansion
 
-- Choose a sufficiently short essential geodesic along a minimizing sequence. Bound the lengths of its first $3g-3+n$ inverse iterates in the same marked metric using Wolpert’s length estimate.
-- Apply the short-geodesic disjointness bound to distinct classes. Compare the orbit segment, including the initial class, with the maximum number of disjoint nonisotopic essential curves. In complexity one use disjointness, not adjacency in the modified curve graph.
+The steps of the proof have pages, listed above: a sufficiently short essential geodesic along a minimizing sequence, the length estimate for its first $3g-3+n$ inverse iterates in the same marked metric, and the disjointness of short geodesics. The orbit segment, including the initial class, is then compared with the maximum number of disjoint nonisotopic essential curves; in complexity one this uses disjointness, not adjacency in the modified curve graph. For the sphere with three punctures the proof uses that its Teichmüller space consists of one point, which has no page yet. What is left: a page for this fact, the expansion of the pages on the minimizing sequence and on the length estimate, and the comparison of the proof with the cited one.
 
 ## Sources
 

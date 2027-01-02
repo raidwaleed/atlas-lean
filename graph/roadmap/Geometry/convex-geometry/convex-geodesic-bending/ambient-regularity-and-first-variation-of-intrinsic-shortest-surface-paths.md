@@ -35,7 +35,7 @@ $$
 
 - [The length distance dominates the distance](../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/edist-le-induced-length-edist.md): the ambient curve is $1$-Lipschitz.
 - [The length distance is at most the length of any path](../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/induced-length-edist-le-e-variation-on.md)
-- [Lipschitz maps are differentiable almost everywhere](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/rademacher-s-theorem/lipschitz-maps-are-differentiable-almost-everywh.md)
+- [Lipschitz maps between finite-dimensional real normed spaces are differentiable almost everywhere](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/rademacher-s-theorem/lipschitz-maps-are-differentiable-almost-everywh.md)
 - [Lipschitz functions and absolute continuity](../../../MeasureTheory/real-functions/absolutely-continuous-functions/lipschitz-functions/lipschitz-with-iff-absolutely-continuous.md): apply to each coordinate after extending it constantly beyond the endpoints.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Norm of an integral bounded by the integral of the norm](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)

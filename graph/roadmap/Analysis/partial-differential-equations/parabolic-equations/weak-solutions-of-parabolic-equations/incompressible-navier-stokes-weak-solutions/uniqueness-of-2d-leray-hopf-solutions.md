@@ -21,7 +21,8 @@ The dimensional dichotomy between $n = 2$ and $n = 3$ arises from Ladyzhenskaya'
 - [Global existence of Leray–Hopf weak solutions of the Navier–Stokes equations](existence-of-leray-hopf-weak-solutions-3d.md)
 - [The no-slip Navier–Stokes trilinear form in two dimensions](no-slip-trilinear-form.md)
 - [Solenoidal Lions–Magenes continuity and energy identity](solenoidal-lions-magenes.md)
-- [Stability of planar Leray–Hopf solutions under changes of data](stability-of-2d-leray-hopf-solutions.md)
+- [Time integrability of convection and a two-solution energy identity](time-integrability-of-convection-and-a-two-solution-energy-identity.md), for the time derivative, continuity and energy equality.
+- [Integrated planar stability at the asymmetric exponent](integrated-planar-stability-at-the-asymmetric-exponent.md), for uniqueness with identical data.
 
 ## Expansion
 

@@ -10,7 +10,8 @@ Effective population sizes under changing population size and their limits as su
 - [Under fast migration the effective size is at most the census size](effective-size-under-fast-migration-is-at-most-the-census-size.md)
 - [When Kimura's formula determines a fixation effective size](fixation-effective-size.md)
 - [Harmonic-mean effective size of a sinusoidally varying population](harmonic-mean-size-of-a-sinusoidal-population.md)
-- [Harmonic-mean clock for a periodic population](periodic-size-harmonic-mean-clock.md)
+- [Clock of a periodic population after whole cycles](periodic-population-clock-after-whole-cycles.md)
+- [Long-run rate of the clock of a periodic population](long-run-rate-of-a-periodic-population-clock.md)
 - [Neutral Wright–Fisher laws at cycle ends](neutral-diffusion-at-cycle-ends.md)
 
 For the sinusoidal relative size $1+\varepsilon\sin(\omega t)$ with
@@ -38,7 +39,7 @@ the coalescent time scale can preclude a constant coalescent effective size.
 The coalescent effective size $N_e=1/c_N$ of a Cannings model is read off from two lineages. It is defined for $c_N>0$, and then it is the mean time to their coalescence, which is finite; for $c_N=0$ they never coalesce. The genealogy of a larger sample, on the clock of $1/c_N$ generations, needs more.
 
 - Under the [Möhle–Sagitov conditions](../../../coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/mohle-sagitov.md) it [converges to Kingman's coalescent](../../../coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/tendsto-chain-fdd.md) in finite dimensions.
-- With highly skewed offspring numbers the limit can be [a coalescent with multiple mergers](../../../coalescent-theory/multiple-merger-coalescents/coalescent-limits-of-cannings-models/explicit-skew-offspring-models.md). Then $1/c_N$ is still a time scale, but there is no effective size in the sense of a [linear change of the Kingman clock](linear-clock-criterion-for-coalescent-effective-size.md).
+- With highly skewed offspring numbers the limit can be [a coalescent with multiple mergers](../../../coalescent-theory/multiple-merger-coalescents/coalescent-limits-of-cannings-models/coalescent-limits-for-skewed-offspring.md). Then $1/c_N$ is still a time scale, but there is no effective size in the sense of a [linear change of the Kingman clock](linear-clock-criterion-for-coalescent-effective-size.md).
 - With migration on the coalescent time scale the limit is the [structured coalescent](../../../coalescent-theory/structured-coalescent/structured-coalescent-for-n-lineages-with-a-gene.md), which keeps the demes of the lineages. It need not admit a single Kingman clock, that is, an effective size in this sense. With [fast migration](../../../coalescent-theory/multiple-merger-coalescents/kingman-limit-of-cannings-models/separation-of-time-scales-fast-migration-gives-k.md) the genealogy without the deme labels tends to Kingman's coalescent again.
 
 ## Sources

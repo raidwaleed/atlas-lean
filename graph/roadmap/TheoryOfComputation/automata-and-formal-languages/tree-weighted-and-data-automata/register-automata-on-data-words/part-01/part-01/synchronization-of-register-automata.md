@@ -8,6 +8,10 @@ The automata are the [register automata with total register valuations](register
 
 The number of registers is part of the input.
 
+## Proof sketch
+
+The proof reduces from the non-universality problem for nondeterministic register automata with initial and accepting locations (does some data word lie outside the language?), which is undecidable (Demri and Lazić, as cited by the source). Given such an automaton $\mathcal{R}$ with initial location $\ell_{in}$ (whose outgoing transitions ignore the old register values and update all registers, and made complete with a non-accepting sink), add two locations $\mathit{reset}$ and $\mathit{synch}$ and two letters $\star$ and $\#$, all new transitions updating every register: $\star$ leads from every location of $\mathcal{R}$, and from $\mathit{reset}$, to $\ell_{in}$; $\#$ leads from non-accepting locations to $\mathit{synch}$ and from accepting locations to $\mathit{reset}$; $\mathit{synch}$ loops on every letter and $\mathit{reset}$ loops on every letter except $\star$. If $w$ is not in $L(\mathcal{R})$, then $(\star, d)\,w\,(\#, d)$ synchronizes the new automaton in $\mathit{synch}$. Conversely, any shortest synchronizing word must end in $\mathit{synch}$, and the factor between its last $\star$ and the first subsequent $\#$ is a word rejected by $\mathcal{R}$. For one register the converse reduction from synchronization to non-universality gives the Ackermann upper bound.
+
 ## Depends on
 
 - [Register automata with total register valuations](register-automata-with-total-valuations.md)
@@ -24,6 +28,8 @@ The number of registers is part of the input.
 The source's claims beyond the statement above.
 
 - With one register the problem is decidable and Ackermann-complete, and for deterministic register automata it is PSPACE-complete in general and NLOGSPACE-complete with one register (Theorems 3, 5 and 11).
+
+- For one register the converse reduction from synchronization to non-universality gives the Ackermann upper bound.
 
 ## Sources
 

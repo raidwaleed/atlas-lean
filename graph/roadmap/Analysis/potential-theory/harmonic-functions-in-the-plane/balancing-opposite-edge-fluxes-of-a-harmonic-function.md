@@ -6,15 +6,11 @@ $$X=\int_0^b(\psi-\phi)\,dy,\qquad Y=\int_0^a(h-g)\,dx,\qquad X+Y=0.$$
 
 The pairs need not balance separately. Subtracting a multiple of $x^2-y^2$ gives a harmonic function for which both pair fluxes vanish. In terms of the edge data, compatible traces can be reduced to separately balanced data by subtracting the coordinate-derivative traces of this harmonic correction. This reduction is not an existence theorem for the Neumann problem.
 
-## Depends on
+## Proof sketch
 
-- [Is Harmonic On](../uniqueness-and-growth-of-harmonic-functions/amr22-problem3027/is-harmonic-on.md)
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+For the classical rectangle considered here, [Green’s theorem](../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md) gives the total-flux identity (6.2.37).
 
-## Proof depends on
-
-- [Green's theorem](../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md): for the classical rectangle considered here, Green’s theorem gives the total-flux identity (6.2.37).
-- [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md): subtracting a scalar multiple of Ivrii’s harmonic polynomial preserves harmonicity. Its two opposite-side flux imbalances are nonzero and cancel, so one scalar can remove both imbalances of compatible data.
+Subtracting a scalar multiple of Ivrii’s harmonic polynomial [preserves harmonicity](laplacian-linear-combination-eq-zero.md). Its two opposite-side flux imbalances are nonzero and cancel, so one scalar can remove both imbalances of compatible data.
 
 ## Sources
 

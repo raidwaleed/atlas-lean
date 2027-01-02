@@ -91,7 +91,7 @@ theorem cnt_esatC_eq {a b : ℕ} (hab : a + 6 ≤ b) (k : ℕ) :
   have s2 : ∀ D, D ⊆ box a b → FamA2 a b D →
       degree D a = 2 ∧ degree D (b - 1) = 1 ∧ ((a, b - 1) ∈ D ↔ True) := by
     intro D hD h
-    obtain ⟨h1, h2, h3⟩ := famA2_sig hab h
+    obtain ⟨h1, h2, h3⟩ := famA2_sig h
     exact ⟨h1, h2, ⟨fun _ => trivial, fun _ => h3⟩⟩
   have s3 : ∀ D, D ⊆ box a b → FamA3 a b D →
       degree D a = 2 ∧ degree D (b - 1) = 1 ∧ ((a, b - 1) ∈ D ↔ False) := by
@@ -101,12 +101,12 @@ theorem cnt_esatC_eq {a b : ℕ} (hab : a + 6 ≤ b) (k : ℕ) :
   have s4 : ∀ D, D ⊆ box a b → FamA4 a b D →
       degree D a = 1 ∧ degree D (b - 1) = 1 ∧ ((a, b - 1) ∈ D ↔ True) := by
     intro D hD h
-    obtain ⟨h1, h2, h3⟩ := famA4_sig hab h
+    obtain ⟨h1, h2, h3⟩ := famA4_sig h
     exact ⟨h1, h2, ⟨fun _ => trivial, fun _ => h3⟩⟩
   have s5 : ∀ D, D ⊆ box a b → FamA5 a b D →
       degree D a = 2 ∧ degree D (b - 1) = 2 ∧ ((a, b - 1) ∈ D ↔ True) := by
     intro D hD h
-    obtain ⟨h1, h2, h3⟩ := famA5_sig hab h
+    obtain ⟨h1, h2, h3⟩ := famA5_sig h
     exact ⟨h1, h2, ⟨fun _ => trivial, fun _ => h3⟩⟩
   have s6 : ∀ D, D ⊆ box a b → FamA6 a b D →
       degree D a = 2 ∧ degree D (b - 1) = 2 ∧ ((a, b - 1) ∈ D ↔ False) := by
@@ -123,7 +123,7 @@ theorem cnt_esatC_eq {a b : ℕ} (hab : a + 6 ≤ b) (k : ℕ) :
       degree D a = 1 ∧ degree D (b - 1) = 2 ∧ ((a, b - 1) ∈ D ↔ True) := by
     intro D hD h
     refine sig_refl (by omega) hD h fun E hE => ?_
-    obtain ⟨h1, h2, h3⟩ := famA2_sig hab hE
+    obtain ⟨h1, h2, h3⟩ := famA2_sig hE
     exact ⟨h1, h2, ⟨fun _ => trivial, fun _ => h3⟩⟩
   have r3 : ∀ D, D ⊆ box a b → Refl FamA3 a b D →
       degree D a = 1 ∧ degree D (b - 1) = 2 ∧ ((a, b - 1) ∈ D ↔ False) := by

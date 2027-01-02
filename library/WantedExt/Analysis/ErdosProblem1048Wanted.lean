@@ -36,6 +36,7 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Basic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.ErdosProblem1048
+public import MathlibExt.Analysis.ErdosProblem1048.Conjecture
 public import MathlibExt.Analysis.ErdosProblem1048.PositiveLeOne
 public import MathlibExt.Analysis.ErdosProblem1048.SmallDiameter
 
@@ -51,22 +52,14 @@ and checked against erdosproblems.com/1048. `levelSet` (cf. Erdos1043,
 same repository) is inlined. Erdős Problems, Problem #1048, records that
 "Pommerenke [Po61] proved the answer is no for $r>1$" and, for $0<r\leq 1$,
 that "the answer is yes, as also shown by Pommerenke [Po61]". The historical
-positive large-diameter claim is preserved as `conjecture`; its negation is
-the unregistered companion `disprovedConjecture`. The examples and bounds that
+positive large-diameter claim is preserved as `conjecture` and its negation
+as the companion `disprovedConjecture`, both in
+`MathlibExt.Analysis.ErdosProblem1048.Conjecture`. The examples and bounds that
 source attributes to Pommerenke include the targets below. This module imports the proofs of
+`conjecture_refuted` in `MathlibExt.Analysis.ErdosProblem1048.Conjecture`,
 `positiveLeOne_holds` in `MathlibExt.Analysis.ErdosProblem1048.PositiveLeOne`,
 `smallDiameter_holds` in `MathlibExt.Analysis.ErdosProblem1048.SmallDiameter` and
 `componentCount_holds` in `MathlibExt.Analysis.ErdosProblem1048`. -/
-
-/-- The historical large-diameter component claim. -/
-def conjecture : Prop :=
-  ∀ (r : ℝ) (f : ℂ[X]), 0 < r → r < 2 → f.Monic → f.degree ≥ 1 →
-    (∀ z ∈ f.roots, ‖z‖ ≤ r) →
-    ∃ z ∈ openLevelSet f, ENNReal.ofReal (2 - r) <
-      Metric.ediam (connectedComponentIn (openLevelSet f) z)
-
-/-- Its disproof (companion). -/
-def disprovedConjecture : Prop := ¬ conjecture
 
 /-- The statement that for `0 ≤ r ≤ 1 / 2`, every monic polynomial of positive degree whose roots
 `z` all satisfy `‖z‖ ≤ r` has the component containing `0` of its closed unit sublevel set of
@@ -93,16 +86,6 @@ def positiveMidUpper : Prop :=
     (_hr₁ : r ≤ 1) (f : ℂ[X]) (_hmonic : f.Monic) (_hdeg : f.degree ≥ 1)
     (_hroots : ∀ z ∈ f.roots, ‖z‖ ≤ r),
     ENNReal.ofReal (2 - r ^ 2) < Metric.ediam (connectedComponentIn (levelSet f) 0)
-
-/--
-**Negative form of Erdős problem #1048.** This is the statement that for some real `r` with
-`0 < r < 2` some monic polynomial `f` of positive degree whose roots `z` all satisfy `‖z‖ ≤ r` has
-every connected component of its strict unit sublevel set `{z : ‖f z‖ < 1}` of diameter at most
-`2 - r`. Erdős Problems, Problem #1048, records the problem as disproved. Source: Pommerenke [Po61],
-per erdosproblems.com/1048, https://www.erdosproblems.com/1048. Moved from
-`OpenConjectures/Analysis/ErdosProblem1048`.
--/
-public theorem_wanted conjecture_refuted : ¬ conjecture
 
 /--
 **The diameter-`2` bound for `0 ≤ r ≤ 1 / 2`.** This is the statement that for `0 ≤ r ≤ 1 / 2`,

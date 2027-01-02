@@ -2,6 +2,9 @@
 
 Tensor powers and their coordinates, symmetric powers, tensor and symmetric algebras and graded tensor algebras, tensor-algebra maps, and finite tensor families with last-factor splittings and directed limits.
 
+Mathematics Subject Classification (MSC2020): 15A78.
+
+- [Tensor, symmetric and divided power algebras: core results](tensor-symmetric-and-divided-power-core-results.md)
 - [Finite tensor families and simultaneous directed limits](finite-tensor-families-and-simultaneous-directed/README.md)
 - [Graded tensor algebras](graded-tensor-algebras/README.md)
 - [Last-factor splitting of a finite dependent tensor family](last-factor-splitting-of-a-finite-dependent-tens/README.md)
@@ -18,3 +21,5 @@ Tensor powers and their coordinates, symmetric powers, tensor and symmetric alge
 - [Universal property of indexed tensor products](universal-property-of-indexed-tensor-products/README.md)
 - [Symmetric powers](symmetric-powers/README.md)
 - [Interchanging homogeneous tensor factors](interchanging-homogeneous-tensor-factors/README.md)
+- [Tensor, symmetric and divided power algebras: core results](tensor-symmetric-and-divided-power-core-results.md)
+- [The shuffle product and deconcatenation make the direct sum of the tensor powers of a module a commutative Hopf algebra](shuffle-hopf-algebra-of-a-module.md)

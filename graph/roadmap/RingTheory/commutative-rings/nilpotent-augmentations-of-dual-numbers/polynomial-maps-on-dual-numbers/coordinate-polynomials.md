@@ -8,16 +8,9 @@ $$
 
 This is equality in the polynomial ring, before evaluation at any element of $D$.
 
-## Depends on
+## Proof sketch
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Quotient ring of a commutative ring by an ideal](../../ideals-and-ideal-operations/quotient-ring.md)
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- [Basis Along](../basis-along.md), for the two coordinates of an element of $D$ over $R$, using the one-element basis of $R$ over itself.
-- Coefficientwise equality and finite support of the coefficient sequences.
+The proof uses [Basis Along](../basis-along.md), for the two coordinates of an element of $D$ over $R$, using the one-element basis of $R$ over itself. It also uses coefficientwise equality and finite support of the coefficient sequences.
 
 ## Sources
 

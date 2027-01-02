@@ -24,10 +24,10 @@ example (p q : MvPolynomial (Fin n) ℚ) :
   tauto
 
 -- The equality case works even when the polynomial vanishes on the whole region.
-example (P : Finpartition (Set.univ : Set (Fin n → ℝ))) (hc : ∀ R ∈ P.parts, IsConnected R)
+example (P : Finpartition (Set.univ : Set (Fin n → ℝ)))
     {R : Set (Fin n → ℝ)} (hR : R ∈ P.parts) {s : Fin n → ℝ} (hs : s ∈ R) :
     ∀ x ∈ R, eval x (atom 0 .eq) ↔ eval s (atom 0 .eq) := by
-  apply eval_iff_of_signInvariant _ P hc _ hR hs
+  apply eval_iff_of_signInvariant _ P _ hR hs
   simp [Internal.atomPolynomials]
 
 end CSLibExtTest.Planning.MotionPlanning

@@ -17,10 +17,10 @@ For a nonzero spatial mode regular at the center, $P(r)$ is a nonzero constant m
 
 - [Separation of the ball wave without nodal division](separation-of-the-ball-wave-without-nodal-division.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): rescale the independent variable by $s=r\sqrt\lambda$.
-
-## Expansion
-
-Attach the spherical Laplacian (6.3.7), (8.1.1) and the center-regular branch selection used after (8.1.20) (pp. 222, 269, 274); the last passage selects the first kind without deriving second-kind behavior at zero.
+- [Radial and unit-sphere parts of the Euclidean Laplacian](../../../potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md): the radial equation, on a ray along which $Y\ne0$.
+- [An entire solution pair for the free radial equation](../energy-normalized-free-radial-solutions/an-entire-solution-pair-for-the-free-radial-equation.md): at energy $1$, the spherical Bessel functions $j_\ell$ and $y_\ell$ solve the equation in $s$.
+- [Rayleigh's formula for the regular spherical Bessel function](rayleigh-formula-for-the-regular-spherical-bessel-function.md): the function $j_\ell$ of that pair is the regular profile used here.
+- [Spherical Bessel functions near the origin](spherical-bessel-functions-near-the-origin.md): $j_\ell$ is bounded near the center and $y_\ell$ is not.
 
 ## Sources
 

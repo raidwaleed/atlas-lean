@@ -29,7 +29,7 @@ where $\Gamma$ is the [gamma function](../../../../../Analysis/special-functions
 ## Proof depends on
 
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
-- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficient-expansion.md)
 
 ## Proof outline
 

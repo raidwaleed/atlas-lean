@@ -6,19 +6,11 @@ $$\operatorname{disc}(F)\equiv n(-1)^{n(n-1)/2}\pmod8.$$
 
 Its residue is $1$ if $n\equiv1$ or $7\pmod8$, and $5$ if $n\equiv3$ or $5\pmod8$. The formula here concerns the specified integer lift.
 
-## Depends on
+## Proof sketch
 
-- [The allowed exponents and the zero–one lift](allowed-exponents.md)
-- [The signed resultant identity for the zero–one lift](signed-resultant.md)
+The statement and its proof use:
 
-## Proof depends on
-
-- [The signed resultant identity for the zero–one lift](signed-resultant.md)
-- [The auxiliary resultant is one modulo eight](unit-resultant.md)
-
-## Expansion
-
-Combine the signed identity with the resultant congruence, use $n^2\equiv1\pmod8$ for odd $n$, and keep the sign when separating the four odd residue classes.
+- [The discriminant of a polynomial with any nonzero leading coefficient](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/discriminant.md), for $\operatorname{disc}(F)$.
 
 ## Sources
 

@@ -12,4 +12,4 @@ The ordinary functor laws control one operation on arrows, composition. Additivi
 
 ## In Mathlib
 
-- [Passing additivity from a left adjoint to its right adjoint (`right_adjoint_additive`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Additive.lean#L37 "CategoryTheory.Adjunction.right_adjoint_additive")
+- [Passing additivity from a left adjoint to its right adjoint (`right_adjoint_additive`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Adjunction/Additive.lean#L41 "CategoryTheory.Adjunction.right_adjoint_additive")

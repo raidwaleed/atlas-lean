@@ -24,10 +24,6 @@ namespace MetaMathlibExt
 /-- Explicit 2D determinant used to turn collinearity into polynomial equations. -/
 private def D2 {k : Type*} [CommRing k] (x y : Fin 2 → k) : k := x 0 * y 1 - x 1 * y 0
 
-private theorem D2_self {k : Type*} [CommRing k] (x : Fin 2 → k) : D2 x x = 0 := by
-  unfold D2
-  ring
-
 /-- Points collinear with `a, b` lie on the parametrized line through them. -/
 private theorem line_param {k V P : Type*} [Field k] [AddCommGroup V] [Module k V] [AddTorsor V P]
     {a b q : P} (h : Collinear k ({a, b, q} : Set P)) (hne : b ≠ a) :

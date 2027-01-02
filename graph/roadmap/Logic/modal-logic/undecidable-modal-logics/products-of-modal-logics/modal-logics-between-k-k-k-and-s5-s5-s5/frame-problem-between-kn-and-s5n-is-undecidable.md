@@ -2,7 +2,7 @@
 
 Let $n \ge 3$ and let $L$ be a set of $n$-modal formulas with $\mathbf{K}^n \subseteq L \subseteq \mathbf{S5}^n$. Then no algorithm decides which finite $n$-frames are frames for $L$: there is no function $f : \mathbb{N} \to \mathbb{N}$ computed by a multi-stack machine, in the sense of [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), such that, for every $n$-frame $\mathcal{F} = (F, R_0, \dots, R_{n-1})$ with $F = \{0, \dots, m - 1\}$ for some $m \ge 1$, $f(\ulcorner \mathcal{F} \urcorner) = 1$ if and only if $\mathcal{F}$ is a frame for $L$.
 
-Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source; $n$-frames, validity in an $n$-frame and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md), and an $n$-frame is a *frame* for $L$ when every formula of $L$ is valid in it. The page assumes that such a frame is given by $m$ and the tables of its $n$ relations, coded by a natural number $\ulcorner \mathcal{F} \urcorner$ through a fixed coding computable in both directions: the code is computable from $m$ and the tables, and from a number one can compute whether it codes a frame and, if it does, the frame.
+Here $n$-modal formulas have the boxes $\Box_0, \dots, \Box_{n-1}$, indexed from $0$ as in the source; $n$-frames, validity in an $n$-frame and the product logics $\mathbf{K}^n$ and $\mathbf{S5}^n$ are as on [Products of modal logics](../README.md), and an $n$-frame is a *frame* for $L$ when every formula of $L$ is valid in it. The page assumes that such a frame is given by $m$ and the tables of its $n$ relations, coded by a natural number $\ulcorner \mathcal{F} \urcorner$ through a fixed coding computable in both directions: the code is computable from $m$ and the tables, and from a number one can compute whether it codes a frame and, if it does, the frame.
 
 ## Remarks
 
@@ -14,7 +14,9 @@ The source fixes no coding of frames; the page adds the assumption on the coding
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Kripke frames for normal polymodal logics](../../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
+- [Product Logic](../../product-logic.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

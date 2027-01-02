@@ -476,6 +476,17 @@ open scoped BigOperators ENNReal NNReal
 
 variable {Y Z : Type*} [Fintype Y] [Fintype Z] [DecidableEq Z]
 
+/-- The point masses `p x = P (X = x)` of a measurable random variable `X` with values in a finite
+type with measurable singletons are nonnegative and sum to `1`, for a probability measure `P`. -/
+private lemma law_prob {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    [MeasurableSpace Y] [MeasurableSingletonClass Y] {X : Ω → Y} (hX : Measurable X) {p : Y → ℝ}
+    (hlaw : ∀ x, P.real {ω | X ω = x} = p x) : (∀ x, 0 ≤ p x) ∧ ∑ x, p x = 1 := by
+  refine ⟨fun x => by rw [← hlaw x]; exact measureReal_nonneg, ?_⟩
+  have h := sum_measureReal_preimage_singleton (μ := P) (Finset.univ : Finset Y)
+    (f := X) fun y _ => hX (measurableSet_singleton y)
+  rw [Finset.coe_univ, Set.preimage_univ, probReal_univ] at h
+  exact (Finset.sum_congr rfl fun x _ => (hlaw x).symm).trans h
+
 /-- **Concentration of the empirical frequencies of a function of iid samples.** -/
 private theorem conc_prob {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     [MeasurableSpace Y] [MeasurableSingletonClass Y] (X : ℕ → Ω → Y)
@@ -484,15 +495,7 @@ private theorem conc_prob {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [Is
     {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
     P.real {ω | (1 + √(Real.log (1 / δ))) / √N ≤ fdev p φ (fun i : Fin N => X i ω)} ≤ δ := by
   classical
-  have hp0 : ∀ a, 0 ≤ p a := fun a => by rw [← hlaw 0 a]; exact measureReal_nonneg
-  have hp1 : ∑ a, p a = 1 := by
-    have := sum_measureReal_preimage_singleton (μ := P) (Finset.univ : Finset Y)
-      (f := X 0) (fun y _ => hX 0 (measurableSet_singleton y))
-    rw [Finset.coe_univ, Set.preimage_univ] at this
-    have h2 : ∑ a, p a = ∑ b ∈ (Finset.univ : Finset Y), P.real (X 0 ⁻¹' {b}) :=
-      Finset.sum_congr rfl fun a _ => (hlaw 0 a).symm
-    rw [h2, this]
-    simp
+  obtain ⟨hp0, hp1⟩ := law_prob (hX 0) (hlaw 0)
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   set L := Real.log (1 / δ) with hL
   have hL0 : 0 ≤ L := Real.log_nonneg (by rw [le_div_iff₀ hδ]; linarith)
@@ -609,6 +612,11 @@ private lemma opn_neg {A : Matrix ι κ ℝ} {a : ℝ} (hA : IsOpNormLE A a) : I
   rw [Matrix.neg_mulVec, l2n_neg]; exact hA.2 x
 
 omit [DecidableEq ι] [DecidableEq κ] in
+private lemma opn_sub_comm {A B : Matrix ι κ ℝ} {a : ℝ} (h : IsOpNormLE (A - B) a) :
+    IsOpNormLE (B - A) a := by
+  rw [← neg_sub]; exact opn_neg h
+
+omit [DecidableEq ι] [DecidableEq κ] in
 private lemma opn_sub {A B : Matrix ι κ ℝ} {a b : ℝ} (hA : IsOpNormLE A a) (hB : IsOpNormLE B b) :
     IsOpNormLE (A - B) (a + b) := by
   classical
@@ -629,6 +637,10 @@ private lemma opn_zero : IsOpNormLE (0 : Matrix ι κ ℝ) 0 := by
   classical
   rw [isOpNormLE_iff]; refine ⟨le_rfl, fun x => ?_⟩
   simp [l2n]
+
+omit [DecidableEq ι] [DecidableEq κ] in
+private lemma opn_sub_self (A : Matrix ι κ ℝ) : IsOpNormLE (A - A) 0 := by
+  rw [sub_self]; exact opn_zero
 
 private lemma opn_one : IsOpNormLE (1 : Matrix ι ι ℝ) 1 := by
   classical
@@ -686,6 +698,53 @@ omit [DecidableEq ι] in
 private lemma opn_orth {U : Matrix ι κ ℝ} (hU : Uᵀ * U = 1) : IsOpNormLE U 1 := by
   classical
   rw [isOpNormLE_iff]; exact ⟨zero_le_one, fun x => by rw [l2n_orth hU, one_mul]⟩
+
+private lemma l2n_single (i : ι) : l2n (Pi.single i (1 : ℝ) : ι → ℝ) = 1 := by
+  have h1 : (Pi.single i (1 : ℝ) : ι → ℝ) ⬝ᵥ (Pi.single i (1 : ℝ) : ι → ℝ) = 1 := by simp
+  have h2 := l2n_sq_dot (Pi.single i (1 : ℝ) : ι → ℝ)
+  rw [h1] at h2
+  nlinarith [l2n_nonneg (Pi.single i (1 : ℝ) : ι → ℝ)]
+
+omit [DecidableEq κ] in
+/-- The columns of a matrix `U` with `Uᵀ U = 1` are unit vectors. -/
+private lemma orth_col_unit {U : Matrix κ ι ℝ} (hU : Uᵀ * U = 1) (i : ι) :
+    (U *ᵥ Pi.single i 1) ⬝ᵥ (U *ᵥ Pi.single i 1) = 1 := by
+  rw [← l2n_sq_dot, l2n_orth hU, l2n_single, one_pow]
+
+omit [DecidableEq κ] in
+/-- For `G = U diag(g) Uᵀ` with `Uᵀ U = 1`, the quadratic form of `G` at column `i` of `U` is the
+eigenvalue `g i`. -/
+private lemma eigen_quad {G : Matrix κ κ ℝ} {U : Matrix κ ι ℝ} {g : ι → ℝ} (hU : Uᵀ * U = 1)
+    (hG : G = U * diagonal g * Uᵀ) (i : ι) :
+    (U *ᵥ Pi.single i 1) ⬝ᵥ (G *ᵥ (U *ᵥ Pi.single i 1)) = g i := by
+  have hD : diagonal g *ᵥ (Pi.single i 1 : ι → ℝ) = g i • (Pi.single i 1 : ι → ℝ) := by
+    rw [diagonal_mulVec_single, ← Pi.single_smul', smul_eq_mul]
+  rw [hG, Matrix.mulVec_mulVec, Matrix.mul_assoc, Matrix.mul_assoc, hU, Matrix.mul_one,
+    ← Matrix.mulVec_mulVec, hD, Matrix.mulVec_smul, dotProduct_smul, orth_col_unit hU,
+    smul_eq_mul, mul_one]
+
+omit [DecidableEq ι] in
+private lemma abs_dot_le_l2n (x y : ι → ℝ) : |x ⬝ᵥ y| ≤ l2n x * l2n y := by
+  refine abs_le.2 ⟨?_, dot_le_l2n x y⟩
+  have := dot_le_l2n (-x) y
+  rw [neg_dotProduct, l2n_neg] at this
+  linarith
+
+omit [DecidableEq ι] in
+/-- If `‖A‖ ≤ a`, then the quadratic form of `A` satisfies `|xᵀ A x| ≤ a (xᵀ x)`. -/
+private lemma abs_quad_le {A : Matrix ι ι ℝ} {a : ℝ} (hA : IsOpNormLE A a) (x : ι → ℝ) :
+    |x ⬝ᵥ (A *ᵥ x)| ≤ a * (x ⬝ᵥ x) := by
+  rw [← l2n_sq_dot]
+  exact (abs_dot_le_l2n _ _).trans ((mul_le_mul_of_nonneg_left (opn_mulVec hA x)
+    (l2n_nonneg x)).trans_eq (by ring))
+
+omit [DecidableEq ι] in
+private lemma sum_abs_mul_le (β β' : ι → ℝ) : ∑ i, |β i| * |β' i| ≤ l2n β * l2n β' := by
+  have := dot_le_l2n (fun i => |β i|) (fun i => |β' i|)
+  have e1 : l2n (fun i => |β i|) = l2n β := by unfold l2n; simp [sq_abs]
+  have e2 : l2n (fun i => |β' i|) = l2n β' := by unfold l2n; simp [sq_abs]
+  rw [e1, e2] at this
+  simpa [dotProduct] using this
 
 end Norm
 
@@ -792,22 +851,18 @@ variable {α β γ ι₁ ι₂ ι₃ : Type*} [Fintype α] [Fintype β] [Fintype
   [Fintype ι₃] [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq ι₁] [DecidableEq ι₂]
   [DecidableEq ι₃]
 
+private lemma sum_comm_four' {α β γ κ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype κ]
+    (f : α → β → γ → κ → ℝ) :
+    ∑ a, ∑ b, ∑ c, ∑ h, f a b c h = ∑ h, ∑ a, ∑ b, ∑ c, f a b c h :=
+  (Finset.sum_congr rfl fun _ _ => Finset.sum_comm_cycle).trans Finset.sum_comm
+
 omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq ι₁] [DecidableEq ι₂] [DecidableEq
     ι₃] in
 private lemma sum_six (F : ι₁ → ι₂ → ι₃ → α → β → γ → ℝ) :
     ∑ i, ∑ j, ∑ k, ∑ a, ∑ b, ∑ c, F i j k a b c =
-      ∑ a, ∑ b, ∑ c, ∑ i, ∑ j, ∑ k, F i j k a b c := by
-  have h1 : ∑ i, ∑ j, ∑ k, ∑ a, ∑ b, ∑ c, F i j k a b c =
-      ∑ p : ι₁ × ι₂ × ι₃ × α × β × γ, F p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2 := by
-    simp only [Fintype.sum_prod_type]
-  have h2 : ∑ a, ∑ b, ∑ c, ∑ i, ∑ j, ∑ k, F i j k a b c =
-      ∑ q : α × β × γ × ι₁ × ι₂ × ι₃, F q.2.2.2.1 q.2.2.2.2.1 q.2.2.2.2.2 q.1 q.2.1 q.2.2.1 := by
-    simp only [Fintype.sum_prod_type]
-  rw [h1, h2]
-  exact Fintype.sum_equiv
-    ⟨fun p => (p.2.2.2.1, p.2.2.2.2.1, p.2.2.2.2.2, p.1, p.2.1, p.2.2.1),
-     fun q => (q.2.2.2.1, q.2.2.2.2.1, q.2.2.2.2.2, q.1, q.2.1, q.2.2.1),
-     fun _ => rfl, fun _ => rfl⟩ _ _ fun _ => rfl
+      ∑ a, ∑ b, ∑ c, ∑ i, ∑ j, ∑ k, F i j k a b c :=
+  (sum_comm_four' _).trans (Finset.sum_congr rfl fun _ _ =>
+    (sum_comm_four' _).trans (Finset.sum_congr rfl fun _ _ => sum_comm_four' _))
 
 omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq ι₁] [DecidableEq ι₂]
   [DecidableEq ι₃] in
@@ -879,14 +934,6 @@ variable {α β γ κ : Type*} [Fintype α] [Fintype β] [Fintype γ] [Fintype �
   [DecidableEq β] [DecidableEq γ] [DecidableEq κ]
 
 omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq κ] in
-private lemma sum_comm_four' (f : α → β → γ → κ → ℝ) :
-    ∑ a, ∑ b, ∑ c, ∑ h, f a b c h = ∑ h, ∑ a, ∑ b, ∑ c, f a b c h := by
-  calc ∑ a, ∑ b, ∑ c, ∑ h, f a b c h = ∑ a, ∑ b, ∑ h, ∑ c, f a b c h :=
-        Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => Finset.sum_comm
-    _ = ∑ a, ∑ h, ∑ b, ∑ c, f a b c h := Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    _ = ∑ h, ∑ a, ∑ b, ∑ c, f a b c h := Finset.sum_comm
-
-omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq κ] in
 private lemma tripleProduct_eval (X : Matrix α κ ℝ) (Y : Matrix β κ ℝ) (Z : Matrix γ κ ℝ)
     (x : α → ℝ) (y : β → ℝ) (z : γ → ℝ) :
     ∑ a, ∑ b, ∑ c, tripleProduct X Y Z a b c * x a * y b * z c =
@@ -917,12 +964,7 @@ private lemma abs_sum_three_le (p q r : κ → ℝ) : |∑ h, p h * q h * r h| �
         exact mul_le_mul_of_nonneg_right (abs_le_l2n p h) (mul_nonneg (abs_nonneg _) (abs_nonneg _))
     _ = l2n p * ∑ h, |q h| * |r h| := by rw [Finset.mul_sum]
     _ ≤ l2n p * (l2n q * l2n r) := by
-        refine mul_le_mul_of_nonneg_left ?_ (l2n_nonneg _)
-        have := dot_le_l2n (fun h => |q h|) (fun h => |r h|)
-        have e1 : l2n (fun h => |q h|) = l2n q := by unfold l2n; simp [sq_abs]
-        have e2 : l2n (fun h => |r h|) = l2n r := by unfold l2n; simp [sq_abs]
-        rw [e1, e2] at this
-        simpa [dotProduct] using this
+        exact mul_le_mul_of_nonneg_left (sum_abs_mul_le q r) (l2n_nonneg _)
     _ = l2n p * l2n q * l2n r := by ring
 
 omit [DecidableEq α] [DecidableEq β] [DecidableEq γ] [DecidableEq κ] in
@@ -993,6 +1035,16 @@ private lemma lowB_perturb {B Δ : Matrix ι κ ℝ} {c d : ℝ} (h : LowB B c) 
       _ = _ := by rw [e2]
   nlinarith
 
+omit [DecidableEq ι] [DecidableEq κ] in
+/-- A matrix within `ε ≤ c / 2` in operator norm of a matrix that expands every vector by at least
+`c` expands every vector by at least `c / 2`. -/
+private lemma lowB_half {B Bh : Matrix ι κ ℝ} {c ε : ℝ} (h : LowB B c)
+    (hd : IsOpNormLE (Bh - B) ε) (hε : ε ≤ c / 2) : LowB Bh (c / 2) := by
+  have hc := h.1
+  have h1 := lowB_perturb h hd (by linarith)
+  rw [add_sub_cancel] at h1
+  exact lowB_mono h1 (by linarith) (by linarith)
+
 omit [DecidableEq ι] [DecidableEq κ] [DecidableEq μ] in
 private lemma lowB_mul {A : Matrix ι κ ℝ} {B : Matrix κ μ ℝ} {a b : ℝ} (hA : LowB A a) (hB : LowB B
     b) :
@@ -1003,23 +1055,19 @@ private lemma lowB_mul {A : Matrix ι κ ℝ} {B : Matrix κ μ ℝ} {a b : ℝ}
     _ ≤ a * l2n (B *ᵥ x) := mul_le_mul_of_nonneg_left (hB.2 x) hA.1
     _ ≤ l2n (A *ᵥ (B *ᵥ x)) := hA.2 _
 
+omit [DecidableEq ι] [DecidableEq κ] in
+/-- A matrix that expands every vector by at least `c > 0` acts injectively. -/
+private lemma lowB_injective {B : Matrix ι κ ℝ} {c : ℝ} (h : LowB B c) (hc : 0 < c) :
+    Function.Injective fun x => B *ᵥ x := by
+  intro x y hxy
+  have h1 := h.2 (x - y)
+  rw [Matrix.mulVec_sub, sub_eq_zero.2 (show B *ᵥ x = B *ᵥ y from hxy), l2n_eq_norm, l2n_eq_norm,
+    WithLp.toLp_zero, norm_zero] at h1
+  simpa [sub_eq_zero] using norm_le_zero_iff.1 (nonpos_of_mul_nonpos_right h1 hc)
+
 private lemma lowB_det {B : Matrix κ κ ℝ} {c : ℝ} (h : LowB B c) (hc : 0 < c) : IsUnit B.det := by
   rw [← Matrix.isUnit_iff_isUnit_det, ← Matrix.mulVec_injective_iff_isUnit]
-  intro x y hxy
-  have h1 : B *ᵥ (x - y) = 0 := by rw [Matrix.mulVec_sub]; exact sub_eq_zero.2 hxy
-  have h2 := h.2 (x - y)
-  rw [h1] at h2
-  have : l2n (0 : κ → ℝ) = 0 := by unfold l2n; simp
-  rw [this] at h2
-  have h3 : l2n (x - y) ≤ 0 := by nlinarith [l2n_nonneg (x - y)]
-  have h4 : l2n (x - y) = 0 := le_antisymm h3 (l2n_nonneg _)
-  have h5 : ∑ z, (x - y) z ^ 2 = 0 := by
-    have := l2n_sq (x - y)
-    rw [h4] at this; simpa using this.symm
-  have := (Finset.sum_eq_zero_iff_of_nonneg (fun z _ => sq_nonneg _)).1 h5
-  funext z
-  have := this z (Finset.mem_univ z)
-  simpa [sub_eq_zero] using this
+  exact lowB_injective h hc
 
 private lemma lowB_inv {B : Matrix κ κ ℝ} {c : ℝ} (h : LowB B c) (hc : 0 < c) :
     IsOpNormLE B⁻¹ (1 / c) := by
@@ -1258,30 +1306,7 @@ private lemma spec' (G : Matrix κ κ ℝ) (hG : Gᵀ = G) :
     ∃ (U : Matrix κ κ ℝ) (g : κ → ℝ), Uᵀ * U = 1 ∧ G = U * diagonal g * Uᵀ ∧
       ∀ i, ∃ u : κ → ℝ, u ⬝ᵥ u = 1 ∧ g i = u ⬝ᵥ (G *ᵥ u) := by
   obtain ⟨U, g, hU, hGU⟩ := spec G hG
-  refine ⟨U, g, hU, hGU, fun i => ?_⟩
-  refine ⟨U *ᵥ Pi.single i 1, ?_, ?_⟩
-  · have h : (U *ᵥ Pi.single i 1) ⬝ᵥ (U *ᵥ Pi.single i 1) =
-        (Pi.single i 1 : κ → ℝ) ⬝ᵥ (Pi.single i 1 : κ → ℝ) := by
-      rw [Matrix.dotProduct_mulVec (U *ᵥ Pi.single i 1) U _, ← Matrix.mulVec_transpose,
-        Matrix.mulVec_mulVec, hU, Matrix.one_mulVec]
-    rw [h]; simp
-  · have hGU' : G * U = U * diagonal g := by
-      rw [hGU, Matrix.mul_assoc, Matrix.mul_assoc, hU, Matrix.mul_one]
-    have hD : (diagonal g) *ᵥ (Pi.single i 1 : κ → ℝ) = g i • (Pi.single i 1 : κ → ℝ) := by
-      funext j
-      rw [Matrix.mulVec_diagonal]
-      by_cases hj : j = i
-      · subst hj; simp
-      · simp [hj]
-    have h1 : G *ᵥ (U *ᵥ Pi.single i 1) = g i • (U *ᵥ Pi.single i 1) := by
-      rw [Matrix.mulVec_mulVec, hGU', ← Matrix.mulVec_mulVec, hD, Matrix.mulVec_smul]
-    have h2 : (U *ᵥ Pi.single i 1) ⬝ᵥ (U *ᵥ Pi.single i 1) = 1 := by
-      have h : (U *ᵥ Pi.single i 1) ⬝ᵥ (U *ᵥ Pi.single i 1) =
-          (Pi.single i 1 : κ → ℝ) ⬝ᵥ (Pi.single i 1 : κ → ℝ) := by
-        rw [Matrix.dotProduct_mulVec (U *ᵥ Pi.single i 1) U _, ← Matrix.mulVec_transpose,
-          Matrix.mulVec_mulVec, hU, Matrix.one_mulVec]
-      rw [h]; simp
-    rw [h1, dotProduct_smul, h2]; simp
+  exact ⟨U, g, hU, hGU, fun i => ⟨_, orth_col_unit hU i, (eigen_quad hU hGU i).symm⟩⟩
 
 end Spectral
 
@@ -1362,24 +1387,8 @@ private lemma exists_polar {Γ : Matrix κ κ ℝ} (hΓ : Γᵀ = Γ) {γ : ℝ}
   have hdev : ∀ i, |g i - 1| ≤ γ := by
     intro i
     obtain ⟨u, hu1, hu2⟩ := hg i
-    have e : g i - 1 = u ⬝ᵥ ((Γ - 1) *ᵥ u) := by
-      rw [hu2, Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, hu1]
-    rw [e]
-    have hn : l2n u = 1 := by
-      have := l2n_sq_dot u
-      rw [hu1] at this
-      nlinarith [l2n_nonneg u]
-    refine abs_le.2 ⟨?_, ?_⟩
-    · have := dot_le_l2n (-u) ((Γ - 1) *ᵥ u)
-      rw [neg_dotProduct, l2n_neg, hn, one_mul] at this
-      have hb := opn_mulVec hΓ1 u
-      rw [hn, mul_one] at hb
-      linarith
-    · have := dot_le_l2n u ((Γ - 1) *ᵥ u)
-      rw [hn, one_mul] at this
-      have hb := opn_mulVec hΓ1 u
-      rw [hn, mul_one] at hb
-      linarith
+    have h := abs_quad_le hΓ1 u
+    rwa [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub, hu1, ← hu2, mul_one] at h
   have hpos : ∀ i, 0 < g i := fun i => by linarith [abs_le.1 (hdev i)]
   obtain ⟨h1, h2⟩ := halfInv_of_eig hU hGU hpos
   refine ⟨_, h1, h2, ?_⟩
@@ -1688,24 +1697,9 @@ private lemma lowB_of_frame {k : ℕ} (hk : Fintype.card κ =
     k) {K : Matrix κ κ ℝ} {F : Matrix κ (Fin k) ℝ}
     {c : ℝ} (hc : 0 < c) (hF : IsOpNormLE F 1) (h : LowB (K * F) c) : LowB K c := by
   classical
-  have hinj : Function.Injective (Matrix.mulVecLin F) := by
-    intro x y hxy
-    have hxy' : F *ᵥ x = F *ᵥ y := hxy
-    have h1 := h.2 (x - y)
-    have e : (K * F) *ᵥ (x - y) = 0 := by
-      rw [← Matrix.mulVec_mulVec, Matrix.mulVec_sub, hxy', sub_self, Matrix.mulVec_zero]
-    rw [e] at h1
-    have h0 : l2n (0 : κ → ℝ) = 0 := by unfold l2n; simp
-    rw [h0] at h1
-    have h2 : l2n (x - y) ≤ 0 := by nlinarith [l2n_nonneg (x - y)]
-    have h3 : l2n (x - y) = 0 := le_antisymm h2 (l2n_nonneg _)
-    have h5 : ∑ z, (x - y) z ^ 2 = 0 := by
-      have := l2n_sq (x - y)
-      rw [h3] at this; simpa using this.symm
-    have := (Finset.sum_eq_zero_iff_of_nonneg (fun z _ => sq_nonneg _)).1 h5
-    funext z
-    have := this z (Finset.mem_univ z)
-    simpa [sub_eq_zero] using this
+  have hinj : Function.Injective (Matrix.mulVecLin F) := fun x y hxy => by
+    refine lowB_injective h hc ?_
+    simp only [← Matrix.mulVec_mulVec, show F *ᵥ x = F *ᵥ y from hxy]
   have hsurj : Function.Surjective (Matrix.mulVecLin F) := by
     have hd : Module.finrank ℝ (Fin k → ℝ) = Module.finrank ℝ (κ → ℝ) := by
       simp [Module.finrank_fintype_fun_eq_card, hk]
@@ -1803,6 +1797,27 @@ private lemma opn_mul3 {A : Matrix ν ι ℝ} {B : Matrix ι κ ℝ} {C : Matrix
     (hA : IsOpNormLE A a) (hB : IsOpNormLE B b) (hC : IsOpNormLE C c) :
     IsOpNormLE (A * B * C) (a * b * c) := opn_mul (opn_mul hA hB) hC
 
+omit [DecidableEq ι] [DecidableEq κ] [DecidableEq μ] [DecidableEq ν] in
+/-- If `‖U‖ ≤ 1`, `‖V‖ ≤ 1` and `‖P' - P‖ ≤ ε`, then `‖Uᵀ P' V - Uᵀ P V‖ ≤ ε`. -/
+private lemma opn_sandwich_sub {U : Matrix ν μ ℝ} {V : Matrix ι κ ℝ} {P P' : Matrix ν ι ℝ} {ε : ℝ}
+    (hU : IsOpNormLE U 1) (hV : IsOpNormLE V 1) (h : IsOpNormLE (P' - P) ε) :
+    IsOpNormLE (Uᵀ * P' * V - Uᵀ * P * V) ε := by
+  rw [← Matrix.sub_mul, ← Matrix.mul_sub]
+  simpa using opn_mul3 (opn_transpose hU) h hV
+
+omit [DecidableEq ι] [DecidableEq κ] [DecidableEq μ] in
+/-- If `‖U‖ ≤ 1` and `‖S' - S‖ ≤ δ`, then `‖U S'ᵀ - U Sᵀ‖ ≤ δ`. -/
+private lemma opn_mul_transpose_sub {U : Matrix ι κ ℝ} {S S' : Matrix μ κ ℝ} {δ : ℝ}
+    (hU : IsOpNormLE U 1) (h : IsOpNormLE (S' - S) δ) :
+    IsOpNormLE (U * S'ᵀ - U * Sᵀ) (1 * δ) := by
+  rw [← Matrix.mul_sub, ← Matrix.transpose_sub]; exact opn_mul hU (opn_transpose h)
+
+omit [DecidableEq ι] [DecidableEq κ] in
+/-- For `s > 0`, a lower bound `s` for `Vᵀ P V` is one for `Vᵀ Pᵀ V`. -/
+private lemma lowB_transpose_sandwich {V : Matrix ι κ ℝ} {P : Matrix ι ι ℝ} {s : ℝ} (hs : 0 < s)
+    (h : LowB (Vᵀ * P * V) s) : LowB (Vᵀ * Pᵀ * V) s := by
+  simpa [Matrix.transpose_mul, Matrix.mul_assoc] using lowB_transpose h hs
+
 omit [DecidableEq ι] [DecidableEq μ] [DecidableEq ν] in
 private lemma sym_pert (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (hU : IsOpNormLE U 1)
     (hUH : IsOpNormLE UH 1) {P13 P13h : Matrix ι ι ℝ} {P23 P23h : Matrix ν ι ℝ} {s ε : ℝ}
@@ -1817,40 +1832,18 @@ private lemma sym_pert (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (hU : IsOp
   set ah := UHᵀ * P13h * UH with hah
   set b := Uᵀ * P23 * UH with hb
   set bh := Uᵀ * P23h * UH with hbh
-  have hUt := opn_transpose hU
-  have hUHt := opn_transpose hUH
-  have hda : IsOpNormLE (a - ah) ε := by
-    have : a - ah = UHᵀ * (-(P13h - P13)) * UH := by
-      simp only [ha, hah, Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_neg, Matrix.neg_mul]; abel
-    rw [this]
-    have := opn_mul3 hUHt (opn_neg h13) hUH
-    simpa using this
-  have hdb : IsOpNormLE (bh - b) ε := by
-    have : bh - b = Uᵀ * (P23h - P23) * UH := by
-      simp only [hb, hbh, Matrix.mul_sub, Matrix.sub_mul]
-    rw [this]
-    have := opn_mul3 hUt h23 hUH
-    simpa using this
-  have hbn : IsOpNormLE b 1 := by
-    have := opn_mul3 hUt hP23 hUH
-    simpa using this
-  have hlowh : LowB ah (s - ε) := by
-    have e : ah = a + (ah - a) := by abel
-    rw [e]
-    refine lowB_perturb hlow ?_ (by linarith)
-    have : ah - a = -(a - ah) := by abel
-    rw [this]; exact opn_neg hda
-  have hs2 : 0 < s - ε := by linarith
+  have hda : IsOpNormLE (ah - a) ε := opn_sandwich_sub hUH hUH h13
+  have hdb : IsOpNormLE (bh - b) ε := opn_sandwich_sub hU hUH h23
+  have hbn : IsOpNormLE b 1 := by simpa using opn_mul3 (opn_transpose hU) hP23 hUH
+  have hlowh := lowB_half hlow hda hε
   have hdeta := lowB_det hlow hs
-  have hdetah := lowB_det hlowh hs2
+  have hdetah := lowB_det hlowh (half_pos hs)
   have hainv := lowB_inv hlow hs
-  have hahinv := lowB_inv hlowh hs2
   have hahinv' : IsOpNormLE ah⁻¹ (2 / s) := by
-    refine opn_mono hahinv ?_
-    rw [div_le_div_iff₀ hs2 hs]; linarith
+    simpa only [one_div_div] using lowB_inv hlowh (half_pos hs)
   have hdiff : ah⁻¹ - a⁻¹ = ah⁻¹ * (a - ah) * a⁻¹ := inv_sub_inv hdeta hdetah
   have hdiffn : IsOpNormLE (ah⁻¹ - a⁻¹) (2 / s * ε * (1 / s)) := by
-    rw [hdiff]; exact opn_mul3 hahinv' hda hainv
+    rw [hdiff]; exact opn_mul3 hahinv' (opn_sub_comm hda) hainv
   have hS : symmetrizer1 U UH P23h P13h - symmetrizer1 U UH P23 P13 =
       (bh - b) * ah⁻¹ + b * (ah⁻¹ - a⁻¹) := by
     simp only [symmetrizer1, ← ha, ← hah, ← hb, ← hbh]
@@ -1892,6 +1885,22 @@ section SymPert2
 variable {ν ι μ κ : Type*} [Fintype ν] [Fintype ι] [Fintype μ] [Fintype κ] [DecidableEq ν]
   [DecidableEq ι] [DecidableEq μ] [DecidableEq κ]
 
+omit [Fintype μ] [DecidableEq ι] [DecidableEq κ] [DecidableEq μ] [DecidableEq ν] in
+/-- A difference of symmetrized second moments is the symmetric part of `S' Vᵀ P' U - S Vᵀ P U`. -/
+private lemma symmetrizedPair_sub (U : Matrix ν μ ℝ) (V : Matrix ι κ ℝ) (S S' : Matrix μ κ ℝ)
+    (P P' : Matrix ι ν ℝ) :
+    symmetrizedPair U V S' P' - symmetrizedPair U V S P = (1 / 2 : ℝ) •
+      ((S' * Vᵀ * P' * U - S * Vᵀ * P * U) + (S' * Vᵀ * P' * U - S * Vᵀ * P * U)ᵀ) := by
+  simp only [symmetrizedPair, Matrix.transpose_mul V, Matrix.transpose_transpose, ← smul_sub,
+    Matrix.transpose_sub, add_sub_add_comm]
+
+omit [DecidableEq μ] in
+/-- If `‖Z‖ ≤ a`, then the symmetric part of `Z` has norm at most `a`. -/
+private lemma opn_symm_part {Z : Matrix μ μ ℝ} {a : ℝ} (hZ : IsOpNormLE Z a) :
+    IsOpNormLE ((1 / 2 : ℝ) • (Z + Zᵀ)) a := by
+  refine opn_mono (opn_smul (1 / 2 : ℝ) (opn_add hZ (opn_transpose hZ))) (le_of_eq ?_)
+  rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; ring
+
 omit [DecidableEq ι] [DecidableEq κ] [DecidableEq μ] [DecidableEq ν] in
 private lemma pair_pert (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (hU : IsOpNormLE U 1)
     (hUH : IsOpNormLE UH 1) {S S' : Matrix μ κ ℝ} {P12 P12h : Matrix ι ν ℝ} {ξ ζ ρ ε : ℝ}
@@ -1900,29 +1909,15 @@ private lemma pair_pert (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (hU : IsO
     IsOpNormLE (symmetrizedPair U UH S' P12h - symmetrizedPair U UH S P12) (ξ * ρ + ζ * ε) := by
   classical
   have hUHt := opn_transpose hUH
-  have hX : ∀ (T : Matrix μ κ ℝ) (P : Matrix ι ν ℝ), (UH * Tᵀ)ᵀ * P * U = T * UHᵀ * P * U := by
-    intro T P; simp [Matrix.transpose_mul]
-  have hZ : IsOpNormLE ((S' * UHᵀ * P12h * U) - (S * UHᵀ * P12 * U)) (ξ * ρ + ζ * ε) := by
-    have e : (S' * UHᵀ * P12h * U) - (S * UHᵀ * P12 * U) =
-        (S' - S) * UHᵀ * P12h * U + S * UHᵀ * (P12h - P12) * U := by
-      simp only [Matrix.sub_mul, Matrix.mul_sub]; abel
-    rw [e]
-    have h1 := opn_mul (opn_mul (opn_mul hS hUHt) hPh) hU
-    have h2 := opn_mul (opn_mul (opn_mul hS0 hUHt) hP) hU
-    have := opn_add h1 h2
-    simpa using this
-  have e : symmetrizedPair U UH S' P12h - symmetrizedPair U UH S P12 =
-      (1 / 2 : ℝ) • ((S' * UHᵀ * P12h * U) - (S * UHᵀ * P12 * U) +
-        ((S' * UHᵀ * P12h * U) - (S * UHᵀ * P12 * U))ᵀ) := by
-    unfold symmetrizedPair
-    rw [hX, hX, Matrix.transpose_sub, ← smul_sub]
-    congr 1
-    abel
+  rw [symmetrizedPair_sub]
+  refine opn_symm_part ?_
+  have e : (S' * UHᵀ * P12h * U) - (S * UHᵀ * P12 * U) =
+      (S' - S) * UHᵀ * P12h * U + S * UHᵀ * (P12h - P12) * U := by
+    simp only [Matrix.sub_mul, Matrix.mul_sub]; abel
   rw [e]
-  have h3 := opn_smul (1 / 2 : ℝ) (opn_add hZ (opn_transpose hZ))
-  refine opn_mono h3 ?_
-  have : |(1 / 2 : ℝ)| = 1 / 2 := abs_of_pos (by norm_num)
-  rw [this]; linarith
+  have h1 := opn_mul (opn_mul (opn_mul hS hUHt) hPh) hU
+  have h2 := opn_mul (opn_mul (opn_mul hS0 hUHt) hP) hU
+  simpa using opn_add h1 h2
 
 private lemma tensorApply_sub_P {α β γ ι₁ ι₂ ι₃ : Type*} [Fintype α] [Fintype β] [Fintype γ]
     (P P' : α → β → γ → ℝ) (A : Matrix α ι₁ ℝ) (B : Matrix β ι₂ ℝ) (C : Matrix γ ι₃ ℝ) :
@@ -1957,14 +1952,8 @@ private lemma triple_pert (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (hU : I
   classical
   have hA' : IsOpNormLE (UH * S1'ᵀ) (1 * ζ1') := opn_mul hUH (opn_transpose hS1')
   have hC' : IsOpNormLE (UH * S3'ᵀ) (1 * ζ3') := opn_mul hUH (opn_transpose hS3')
-  have hdA : IsOpNormLE (UH * S1'ᵀ - UH * S1ᵀ) (1 * ξ1) := by
-    have : UH * S1'ᵀ - UH * S1ᵀ = UH * (S1' - S1)ᵀ := by
-      rw [Matrix.transpose_sub, Matrix.mul_sub]
-    rw [this]; exact opn_mul hUH (opn_transpose h1)
-  have hdC : IsOpNormLE (UH * S3'ᵀ - UH * S3ᵀ) (1 * ξ3) := by
-    have : UH * S3'ᵀ - UH * S3ᵀ = UH * (S3' - S3)ᵀ := by
-      rw [Matrix.transpose_sub, Matrix.mul_sub]
-    rw [this]; exact opn_mul hUH (opn_transpose h3)
+  have hdA := opn_mul_transpose_sub hUH h1
+  have hdC := opn_mul_transpose_sub hUH h3
   have hA : IsOpNormLE (UH * S1ᵀ) (1 * ζ1) := opn_mul hUH (opn_transpose hS1)
   have e : (fun i j k => symmetrizedTriple U UH S1' S3' P' i j k -
         symmetrizedTriple U UH S1 S3 P i j k) =
@@ -2008,32 +1997,11 @@ private lemma whiten_facts {M2 W : Matrix μ μ ℝ} (hW : IsWhitening M2 W) {�
   -- eigenvalue bounds
   have hdbd : ∀ i, ℓ ≤ d i ∧ d i ≤ ω ^ 2 := by
     intro i
-    set e : μ → ℝ := E *ᵥ Pi.single i 1 with he
-    have hee : e ⬝ᵥ e = 1 := by
-      have h : e ⬝ᵥ e = (Pi.single i 1 : μ → ℝ) ⬝ᵥ (Pi.single i 1 : μ → ℝ) := by
-        rw [he, Matrix.dotProduct_mulVec (E *ᵥ Pi.single i 1) E _, ← Matrix.mulVec_transpose,
-          Matrix.mulVec_mulVec, hE, Matrix.one_mulVec]
-      rw [h]; simp
-    have hMe : M2 *ᵥ e = d i • e := by
-      have hD : (diagonal d) *ᵥ (Pi.single i 1 : μ → ℝ) = d i • (Pi.single i 1 : μ → ℝ) := by
-        funext j
-        rw [Matrix.mulVec_diagonal]
-        by_cases hj : j = i
-        · subst hj; simp
-        · simp [hj]
-      have hME : M2 * E = E * diagonal d := by
-        rw [hM, Matrix.mul_assoc, Matrix.mul_assoc, hE, Matrix.mul_one]
-      rw [he, Matrix.mulVec_mulVec, hME, ← Matrix.mulVec_mulVec, hD, Matrix.mulVec_smul]
-    have hq : e ⬝ᵥ (M2 *ᵥ e) = d i := by rw [hMe, dotProduct_smul, hee]; simp
-    constructor
-    · have := hlow e; rw [hee, mul_one, hq] at this; exact this
-    · have h1 := dot_le_l2n e (M2 *ᵥ e)
-      have h2 := opn_mulVec hup e
-      have hn : l2n e = 1 := by
-        have := l2n_sq_dot e; rw [hee] at this; nlinarith [l2n_nonneg e]
-      rw [hq, hn, one_mul] at h1
-      rw [hn, mul_one] at h2
-      linarith
+    have hee := orth_col_unit hE i
+    have h1 := hlow (E *ᵥ Pi.single i 1)
+    have h2 := (abs_le.1 (abs_quad_le hup (E *ᵥ Pi.single i 1))).2
+    rw [hee, eigen_quad hE hM, mul_one] at h1 h2
+    exact ⟨h1, h2⟩
   have hpos : ∀ i, 0 < d i := fun i => lt_of_lt_of_le hℓ (hdbd i).1
   have hs0 : ∀ i, 0 < √(d i) := fun i => Real.sqrt_pos.2 (hpos i)
   have hss : ∀ i, √(d i) * √(d i) = d i := fun i => Real.mul_self_sqrt (hpos i).le
@@ -2115,15 +2083,10 @@ private lemma orth_approx (Y : Matrix μ μ ℝ) {γ : ℝ} (hγ : γ ≤ 1 / 2)
           ← Matrix.mulVec_transpose]
     have h2 : x ⬝ᵥ ((Y * Yᵀ) *ᵥ x) = x ⬝ᵥ x + x ⬝ᵥ ((Y * Yᵀ - 1) *ᵥ x) := by
       rw [Matrix.sub_mulVec, Matrix.one_mulVec, dotProduct_sub]; ring
-    have h3 : x ⬝ᵥ ((Y * Yᵀ - 1) *ᵥ x) ≤ γ * l2n x ^ 2 := by
-      have := dot_le_l2n x ((Y * Yᵀ - 1) *ᵥ x)
-      have h4 := opn_mulVec hΓ x
-      calc _ ≤ l2n x * l2n ((Y * Yᵀ - 1) *ᵥ x) := this
-        _ ≤ l2n x * (γ * l2n x) := mul_le_mul_of_nonneg_left h4 (l2n_nonneg _)
-        _ = γ * l2n x ^ 2 := by ring
+    have h3 := (abs_le.1 (abs_quad_le hΓ x)).2
     have h5 : l2n (Yᵀ *ᵥ x) ^ 2 ≤ (2 * l2n x) ^ 2 := by
-      rw [h1, h2, ← l2n_sq_dot]
-      nlinarith [sq_nonneg (l2n x)]
+      rw [h1, h2, mul_pow, l2n_sq_dot]
+      nlinarith [dot_self_nonneg' x]
     exact (pow_le_pow_iff_left₀ (l2n_nonneg _) (by positivity [l2n_nonneg x]) two_ne_zero).1 h5
   have hY2 : IsOpNormLE Y 2 := by simpa using opn_transpose hYt
   refine ⟨S * Y, ?_, ?_, hY2⟩
@@ -2382,12 +2345,6 @@ section ColBound
 
 variable {μ : Type*} [Fintype μ] [DecidableEq μ]
 
-private lemma l2n_single (i : μ) : l2n (Pi.single i (1 : ℝ) : μ → ℝ) = 1 := by
-  have h1 : (Pi.single i (1 : ℝ) : μ → ℝ) ⬝ᵥ (Pi.single i (1 : ℝ) : μ → ℝ) = 1 := by simp
-  have h2 := l2n_sq_dot (Pi.single i (1 : ℝ) : μ → ℝ)
-  rw [h1] at h2
-  nlinarith [l2n_nonneg (Pi.single i (1 : ℝ) : μ → ℝ)]
-
 private lemma col_bound {G : μ → μ → μ → ℝ} {V Y Wi : Matrix μ μ ℝ} {lam : μ → ℝ}
     {Λ EG C₀ ρ ω : ℝ} (i : μ) (v : μ → ℝ) (hVV : Vᵀ * V = 1)
     (hG1 : IsTensorOpNormLE (fun a b c => G a b c - tripleProduct (V * diagonal lam) V V a b c) EG)
@@ -2402,12 +2359,8 @@ private lemma col_bound {G : μ → μ → μ → ℝ} {V Y Wi : Matrix μ μ �
   have hΛ1 : 1 ≤ Λ := (hlam1 i).trans (hlamΛ i)
   have hlam0 : 0 < lam i := lt_of_lt_of_le one_pos (hlam1 i)
   have hvt1 : l2n vt = 1 := by
-    have h1 : vt ⬝ᵥ vt = 1 := by
-      have := congrFun (congrFun hVV i) i
-      simpa [Matrix.mul_apply, dotProduct, hvt, Matrix.one_apply_eq] using this
-    have := l2n_sq_dot vt
-    rw [h1] at this
-    nlinarith [l2n_nonneg vt]
+    have h := l2n_orth hVV (Pi.single i 1)
+    rwa [l2n_single, Matrix.mulVec_single_one] at h
   have hVtv : Vᵀ *ᵥ vt = Pi.single i 1 := by
     funext h
     have := congrFun (congrFun hVV h) i
@@ -2537,11 +2490,20 @@ private lemma emit_marg_zero (hn : 0 < n) (z : V → Fin m) : ∑ x : V → Fin 
   have := emit_marg M z ∅ (fun _ => ⟨0, by omega⟩)
   simpa using this
 
+private lemma emit_marg_one (z : V → Fin m) (u : V) (b : Fin n) :
+    ∑ x : V → Fin n, M.emitWeight z x * (if x u = b then (1 : ℝ) else 0) = M.O u b (z u) := by
+  simpa using emit_marg M z {u} fun _ => b
+
 private lemma trans_row_sum (z : V → Fin m) : ∑ z', M.transWeight z z' = 1 := by
   have := sum_filter_prod_kernel M.depth (fun v a y => M.T v (z v) ((M.parent v).map y) a)
     (fun v y => M.sum_T _ _ _) univ
     (fun v _ w hvw a b y => by simp only [M.map_parent_update hvw]) z
   simpa [TreeHMM.transWeight] using this
+
+/-- Summing `a T(z, z') x` over the next state `z'` gives `a x`, where `T` is `transWeight`. -/
+private lemma sum_mul_transWeight (z : V → Fin m) (a x : ℝ) :
+    ∑ z', a * M.transWeight z z' * x = a * x := by
+  rw [← Finset.sum_mul, ← Finset.mul_sum, trans_row_sum, mul_one]
 
 private lemma init_sum (hm : 0 < m) : ∑ z, M.initWeight z = 1 := by
   have := sum_filter_prod_kernel M.depth (fun v a y => M.W v ((M.parent v).map y) a)
@@ -2551,16 +2513,8 @@ private lemma init_sum (hm : 0 < m) : ∑ z, M.initWeight z = 1 := by
 
 private lemma sum_four_swap {A B C D : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype D]
     (F : A → B → C → D → ℝ) :
-    ∑ a, ∑ b, ∑ c, ∑ d, F a b c d = ∑ c, ∑ d, ∑ a, ∑ b, F a b c d := by
-  have h1 : ∑ a, ∑ b, ∑ c, ∑ d, F a b c d = ∑ p : A × B × C × D, F p.1 p.2.1 p.2.2.1 p.2.2.2 := by
-    simp only [Fintype.sum_prod_type]
-  have h2 : ∑ c, ∑ d, ∑ a, ∑ b, F a b c d =
-      ∑ q : C × D × A × B, F q.2.2.1 q.2.2.2 q.1 q.2.1 := by
-    simp only [Fintype.sum_prod_type]
-  rw [h1, h2]
-  exact Fintype.sum_equiv
-    ⟨fun p => (p.2.2.1, p.2.2.2, p.1, p.2.1), fun q => (q.2.2.1, q.2.2.2, q.1, q.2.1),
-     fun _ => rfl, fun _ => rfl⟩ _ _ fun _ => rfl
+    ∑ a, ∑ b, ∑ c, ∑ d, F a b c d = ∑ c, ∑ d, ∑ a, ∑ b, F a b c d :=
+  Finset.sum_comm_cycle.trans (Finset.sum_congr rfl fun _ _ => Finset.sum_comm_cycle)
 
 /-- Expansion of `rootPairLaw`. -/
 private lemma sum_rootPair (u : V) (f : Fin m → Fin m → ℝ) :
@@ -2611,25 +2565,7 @@ private lemma nodeMoment12_obsLaw (hn : 0 < n) (u : V) :
     simp [nodeMoment12]
   rw [h1, moment_obsLaw_eq M (fun y : V → Fin n => if y u = b then (1 : ℝ) else 0)
     (fun y : V → Fin n => if y u = b' then (1 : ℝ) else 0) (fun _ : V → Fin n => (1 : ℝ))]
-  have hA : ∀ (z : V → Fin m) (c : Fin n), ∑ x, M.emitWeight z x * (fun y : V → Fin n =>
-      if y u = c then (1 : ℝ) else 0) x = M.O u c (z u) := by
-    intro z c
-    have := emit_marg M z {u} (fun _ => c)
-    simpa using this
-  have hB : ∀ z : V → Fin m, ∑ x, M.emitWeight z x * (fun _ : V → Fin n => (1 : ℝ)) x = 1 := by
-    intro z; simpa using emit_marg_zero M hn z
-  simp only [hA, emit_marg_zero M hn, mul_one]
-  have hC : ∀ z₁ z₂ : V → Fin m, ∑ z₃, M.initWeight z₁ * M.transWeight z₁ z₂ *
-      M.transWeight z₂ z₃ * (M.O u b (z₁ u) * M.O u b' (z₂ u)) =
-      M.initWeight z₁ * M.transWeight z₁ z₂ * (M.O u b (z₁ u) * M.O u b' (z₂ u)) := by
-    intro z₁ z₂
-    have := trans_row_sum M z₂
-    calc _ = M.initWeight z₁ * M.transWeight z₁ z₂ * (M.O u b (z₁ u) * M.O u b' (z₂ u)) *
-          ∑ z₃, M.transWeight z₂ z₃ := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun z₃ _ => by ring
-      _ = _ := by rw [this, mul_one]
-  simp only [hC]
+  simp only [emit_marg_one, emit_marg_zero M hn, mul_one, sum_mul_transWeight]
   have hD := sum_rootPair M u (fun i k => M.O u b' i * M.O u b k)
   have hR : (M.O u * (M.rootPairLaw u)ᵀ * (M.O u)ᵀ) b b' =
       ∑ i, ∑ k, M.rootPairLaw u i k * (M.O u b' i * M.O u b k) := by
@@ -2647,27 +2583,10 @@ private lemma sum_initLaw (r : V) (f : Fin m → ℝ) :
   refine Finset.sum_congr rfl fun z _ => ?_
   simp [mul_ite, ite_mul, Finset.sum_ite_eq]
 
-private lemma sum_three_swap {A B C : Type*} [Fintype A] [Fintype B] [Fintype C] (F : A → B → C →
-    ℝ) :
-    ∑ a, ∑ b, ∑ c, F a b c = ∑ c, ∑ a, ∑ b, F a b c := by
-  calc ∑ a, ∑ b, ∑ c, F a b c = ∑ a, ∑ c, ∑ b, F a b c :=
-        Finset.sum_congr rfl fun a _ => Finset.sum_comm
-    _ = _ := Finset.sum_comm
-
 private lemma sum_five_swap {A B C D E : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype D]
     [Fintype E] (F : A → B → C → D → E → ℝ) :
-    ∑ a, ∑ b, ∑ c, ∑ d, ∑ e, F a b c d e = ∑ d, ∑ e, ∑ a, ∑ b, ∑ c, F a b c d e := by
-  have h1 : ∑ a, ∑ b, ∑ c, ∑ d, ∑ e, F a b c d e =
-      ∑ p : A × B × C × D × E, F p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2 := by
-    simp only [Fintype.sum_prod_type]
-  have h2 : ∑ d, ∑ e, ∑ a, ∑ b, ∑ c, F a b c d e =
-      ∑ q : D × E × A × B × C, F q.2.2.1 q.2.2.2.1 q.2.2.2.2 q.1 q.2.1 := by
-    simp only [Fintype.sum_prod_type]
-  rw [h1, h2]
-  exact Fintype.sum_equiv
-    ⟨fun p => (p.2.2.2.1, p.2.2.2.2, p.1, p.2.1, p.2.2.1),
-     fun q => (q.2.2.1, q.2.2.2.1, q.2.2.2.2, q.1, q.2.1), fun _ => rfl, fun _ => rfl⟩ _ _
-    fun _ => rfl
+    ∑ a, ∑ b, ∑ c, ∑ d, ∑ e, F a b c d e = ∑ d, ∑ e, ∑ a, ∑ b, ∑ c, F a b c d e :=
+  (sum_comm_four' _).trans (Finset.sum_congr rfl fun _ _ => sum_comm_four' _)
 
 private lemma sum_initPair (u w : V) (f : Fin m → Fin m → ℝ) :
     ∑ z, M.initWeight z * f (z u) (z w) = ∑ i, ∑ j, M.initPairLaw u w i j * f i j := by
@@ -2677,7 +2596,7 @@ private lemma sum_initPair (u w : V) (f : Fin m → Fin m → ℝ) :
     simp only [TreeHMM.initPairLaw, Matrix.of_apply, Finset.sum_mul]
     exact Finset.sum_congr rfl fun z _ => by ring
   simp only [e]
-  rw [sum_three_swap]
+  rw [Finset.sum_comm_cycle]
   refine Finset.sum_congr rfl fun z _ => ?_
   simp [ite_mul, mul_ite, Finset.sum_ite_eq]
 
@@ -2713,30 +2632,7 @@ private lemma rootInit_pop (hn : 0 < n) (_hm : 0 < m) (r : V) :
     simp [moment]
   rw [h1, moment_obsLaw_eq M (fun y : V → Fin n => if y r = b then (1 : ℝ) else 0)
     (fun _ : V → Fin n => (1 : ℝ)) (fun _ : V → Fin n => (1 : ℝ))]
-  have hA : ∀ z : V → Fin m, ∑ x, M.emitWeight z x * (fun y : V → Fin n =>
-      if y r = b then (1 : ℝ) else 0) x = M.O r b (z r) := by
-    intro z
-    have := emit_marg M z {r} (fun _ => b)
-    simpa using this
-  simp only [hA, emit_marg_zero M hn, mul_one]
-  have hC : ∀ z₁ z₂ : V → Fin m, ∑ z₃, M.initWeight z₁ * M.transWeight z₁ z₂ *
-      M.transWeight z₂ z₃ * M.O r b (z₁ r) = M.initWeight z₁ * M.transWeight z₁ z₂ *
-        M.O r b (z₁ r) := by
-    intro z₁ z₂
-    calc _ = M.initWeight z₁ * M.transWeight z₁ z₂ * M.O r b (z₁ r) *
-          ∑ z₃, M.transWeight z₂ z₃ := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun z₃ _ => by ring
-      _ = _ := by rw [trans_row_sum M z₂, mul_one]
-  simp only [hC]
-  have hD : ∀ z₁ : V → Fin m, ∑ z₂, M.initWeight z₁ * M.transWeight z₁ z₂ * M.O r b (z₁ r) =
-      M.initWeight z₁ * M.O r b (z₁ r) := by
-    intro z₁
-    calc _ = M.initWeight z₁ * M.O r b (z₁ r) * ∑ z₂, M.transWeight z₁ z₂ := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun z₂ _ => by ring
-      _ = _ := by rw [trans_row_sum M z₁, mul_one]
-  simp only [hD]
+  simp only [emit_marg_one, emit_marg_zero M hn, mul_one, sum_mul_transWeight]
   have := sum_initLaw M r (fun i => M.O r b i)
   rw [this]
   simp only [Matrix.mulVec, dotProduct]
@@ -2757,21 +2653,7 @@ private lemma initPair_pop (hn : 0 < n) {u w : V} (huw : u ≠ w) :
   rw [h1, moment_obsLaw_eq M (fun y : V → Fin n => (if y u = b then (1 : ℝ) else 0) *
         (if y w = b' then (1 : ℝ) else 0)) (fun _ : V → Fin n => (1 : ℝ))
         (fun _ : V → Fin n => (1 : ℝ))]
-  simp only [emit_marg_pair M huw, emit_marg_zero M hn, mul_one]
-  have hC : ∀ z₁ : V → Fin m, ∑ z₂, ∑ z₃, M.initWeight z₁ * M.transWeight z₁ z₂ *
-      M.transWeight z₂ z₃ * (M.O u b (z₁ u) * M.O w b' (z₁ w)) =
-      M.initWeight z₁ * (M.O u b (z₁ u) * M.O w b' (z₁ w)) := by
-    intro z₁
-    calc _ = ∑ z₂, M.initWeight z₁ * (M.O u b (z₁ u) * M.O w b' (z₁ w)) * M.transWeight z₁ z₂ *
-          ∑ z₃, M.transWeight z₂ z₃ := by
-          refine Finset.sum_congr rfl fun z₂ _ => ?_
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun z₃ _ => by ring
-      _ = ∑ z₂, M.initWeight z₁ * (M.O u b (z₁ u) * M.O w b' (z₁ w)) * M.transWeight z₁ z₂ := by
-          simp only [trans_row_sum M, mul_one]
-      _ = _ := by
-          rw [← Finset.mul_sum, trans_row_sum M z₁, mul_one]
-  simp only [hC]
+  simp only [emit_marg_pair M huw, emit_marg_zero M hn, mul_one, sum_mul_transWeight]
   have hD := sum_initPair M u w (fun i j => M.O u b i * M.O w b' j)
   have hR : (M.O u * M.initPairLaw u w * (M.O w)ᵀ) b b' =
       ∑ i, ∑ j, M.initPairLaw u w i j * (M.O u b i * M.O w b' j) := by
@@ -2798,23 +2680,8 @@ private lemma transTriple_pop (hn : 0 < n) {u w : V} (huw : u ≠ w) :
   rw [h1, moment_obsLaw_eq M (fun y : V → Fin n => if y u = a then (1 : ℝ) else 0)
     (fun y : V → Fin n => (if y u = b then (1 : ℝ) else 0) * (if y w = b' then (1 : ℝ) else 0))
     (fun _ : V → Fin n => (1 : ℝ))]
-  have hA : ∀ z : V → Fin m, ∑ x, M.emitWeight z x * (fun y : V → Fin n =>
-      if y u = a then (1 : ℝ) else 0) x = M.O u a (z u) := by
-    intro z
-    have := emit_marg M z {u} (fun _ => a)
-    simpa using this
-  simp only [hA, emit_marg_pair M huw, emit_marg_zero M hn, mul_one]
-  have hC : ∀ z₁ z₂ : V → Fin m, ∑ z₃, M.initWeight z₁ * M.transWeight z₁ z₂ *
-      M.transWeight z₂ z₃ * (M.O u a (z₁ u) * (M.O u b (z₂ u) * M.O w b' (z₂ w))) =
-      M.initWeight z₁ * M.transWeight z₁ z₂ *
-        (M.O u a (z₁ u) * (M.O u b (z₂ u) * M.O w b' (z₂ w))) := by
-    intro z₁ z₂
-    calc _ = M.initWeight z₁ * M.transWeight z₁ z₂ *
-          (M.O u a (z₁ u) * (M.O u b (z₂ u) * M.O w b' (z₂ w))) * ∑ z₃, M.transWeight z₂ z₃ := by
-          rw [Finset.mul_sum]
-          exact Finset.sum_congr rfl fun z₃ _ => by ring
-      _ = _ := by rw [trans_row_sum M z₂, mul_one]
-  simp only [hC]
+  simp only [emit_marg_one, emit_marg_pair M huw, emit_marg_zero M hn, mul_one,
+    sum_mul_transWeight]
   have hD := sum_transTriple M u w (fun i j k => M.O u b i * M.O w b' j * M.O u a k)
   have hR : tensorApply (M.transTripleLaw u w) (M.O u)ᵀ (M.O w)ᵀ (M.O u)ᵀ b b' a =
       ∑ i, ∑ j, ∑ k, M.transTripleLaw u w i j k * (M.O u b i * M.O w b' j * M.O u a k) := by
@@ -2887,74 +2754,6 @@ private lemma nodeStateLaw_le_one (hm : 0 < m) (u : V) {πmin : ℝ} (hπmin : 0
   rw [← sum_nodeStateLaw M hm u]
   exact Finset.single_le_sum (f := fun i => M.nodeStateLaw u i)
     (fun j _ => hπmin.le.trans (hπ j)) (Finset.mem_univ i)
-
-omit [DecidableEq V] in
-private lemma nodeEmitPath_left' (u : V) (X : Matrix (Fin m) (Fin n) ℝ) (i : Fin m)
-    (h : M.path u → Fin m) :
-    (X * M.nodeEmitPath u) i h = (X * M.O u) i (h ⟨u, M.mem_path_self u⟩) := by
-  simp only [Matrix.mul_apply, TreeHMM.nodeEmitPath, Matrix.of_apply]
-
-private lemma sum_node_fiber' (u : V) (F : Fin m → ℝ) :
-    ∑ h : M.path u → Fin m, F (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h =
-      ∑ s, F s * M.nodeStateLaw u s := by
-  rw [← Finset.sum_fiberwise univ (fun h : M.path u → Fin m => h ⟨u, M.mem_path_self u⟩)]
-  refine Finset.sum_congr rfl fun s _ => ?_
-  rw [TreeHMM.nodeStateLaw, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun h hh => ?_
-  rw [(mem_filter.mp hh).2]
-
-private theorem symPair_pop (u : V) (U : V → Matrix (Fin n) (Fin m) ℝ)
-    (hA : IsUnit ((finsetKron (M.path u) U)ᵀ * M.forwardMatrix u).det)
-    (hC : IsUnit ((finsetKron (M.path u) U)ᵀ * M.backwardMatrix u).det) :
-    symmetrizedPair (U u) (finsetKron (M.path u) U)
-        (symmetrizer1 (U u) (finsetKron (M.path u) U) (moment23 M.obsLaw u (M.path u))
-          (pathMoment13 M.obsLaw (M.path u))) (moment12 M.obsLaw (M.path u) u) =
-      (U u)ᵀ * M.O u * diagonal (M.nodeStateLaw u) * ((U u)ᵀ * M.O u)ᵀ := by
-  rw [M.moment23_obsLaw, M.pathMoment13_obsLaw, M.moment12_obsLaw,
-    symmetrizedPair_eq _ _ _ _ _ _ hA hC]
-  ext i j
-  rw [Matrix.mul_apply, Matrix.mul_apply]
-  simp only [mul_diagonal, transpose_apply, nodeEmitPath_left']
-  have e : ∀ h : M.path u → Fin m,
-      ((U u)ᵀ * M.O u) i (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h *
-        ((U u)ᵀ * M.O u) j (h ⟨u, M.mem_path_self u⟩) =
-      (fun s => ((U u)ᵀ * M.O u) i s * ((U u)ᵀ * M.O u) j s) (h ⟨u, M.mem_path_self u⟩) *
-        M.pathStateLaw u h := fun h => by
-    beta_reduce
-    ring
-  rw [Finset.sum_congr rfl fun h _ => e h]
-  refine (sum_node_fiber' M u fun s => ((U u)ᵀ * M.O u) i s * ((U u)ᵀ * M.O u) j s).trans ?_
-  refine Finset.sum_congr rfl fun s _ => ?_
-  ring
-
-private theorem symTriple_pop (u : V) (U : V → Matrix (Fin n) (Fin m) ℝ)
-    (hA : IsUnit ((finsetKron (M.path u) U)ᵀ * M.forwardMatrix u).det)
-    (hC : IsUnit ((finsetKron (M.path u) U)ᵀ * M.backwardMatrix u).det) :
-    symmetrizedTriple (U u) (finsetKron (M.path u) U)
-        (symmetrizer1 (U u) (finsetKron (M.path u) U) (moment23 M.obsLaw u (M.path u))
-          (pathMoment13 M.obsLaw (M.path u)))
-        (symmetrizer3 (U u) (finsetKron (M.path u) U) (moment21 M.obsLaw u (M.path u))
-          (pathMoment13 M.obsLaw (M.path u))ᵀ)
-        (moment123 M.obsLaw (M.path u) u) =
-      tripleProduct ((U u)ᵀ * M.O u * diagonal (M.nodeStateLaw u)) ((U u)ᵀ * M.O u)
-        ((U u)ᵀ * M.O u) := by
-  rw [M.moment23_obsLaw, M.moment21_obsLaw, M.pathMoment13_obsLaw, M.moment123_obsLaw,
-    transpose_mul, transpose_transpose, symmetrizedTriple_eq _ _ _ _ _ _ hA hC]
-  funext a b c
-  simp only [tripleProduct, mul_diagonal, nodeEmitPath_left']
-  have e : ∀ h : M.path u → Fin m,
-      ((U u)ᵀ * M.O u) a (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h *
-        ((U u)ᵀ * M.O u) b (h ⟨u, M.mem_path_self u⟩) *
-          ((U u)ᵀ * M.O u) c (h ⟨u, M.mem_path_self u⟩) =
-      (fun s => ((U u)ᵀ * M.O u) a s * ((U u)ᵀ * M.O u) b s * ((U u)ᵀ * M.O u) c s)
-        (h ⟨u, M.mem_path_self u⟩) * M.pathStateLaw u h := fun h => by
-    beta_reduce
-    ring
-  rw [Finset.sum_congr rfl fun h _ => e h]
-  refine (sum_node_fiber' M u fun s => ((U u)ᵀ * M.O u) a s * ((U u)ᵀ * M.O u) b s *
-    ((U u)ᵀ * M.O u) c s).trans ?_
-  refine Finset.sum_congr rfl fun s _ => ?_
-  ring
 
 end Model2
 
@@ -3492,14 +3291,12 @@ private lemma path_stuff (u : V) (Û Q : V → Matrix (Fin n) (Fin m) ℝ) (Z : 
     (hUU : ∀ v, (Û v)ᵀ * Û v = 1) (hQ : ∀ v, (Q v)ᵀ * Q v = 1)
     (hOQ : ∀ v, M.O v = Q v * Z v) {s σ₃ : ℝ} (hs0 : 0 ≤ s) (hs1 : s ≤ 1)
     (hΓ : ∀ v, LowB ((Û v)ᵀ * Q v) (1 - s ^ 2))
-    (hHs : ((M.path u).card : ℝ) * s ^ 2 ≤ 1 / 2) (hΘ : ∀ v, IsUnit ((Û v)ᵀ * M.O v).det)
-    (hσ₃ : 0 < σ₃)
+    (hHs : ((M.path u).card : ℝ) * s ^ 2 ≤ 1 / 2) (hσ₃ : 0 < σ₃)
     (hP3 : IsSingularLowerBound (pathMoment13 M.obsLaw (M.path u))
       (Fintype.card (M.path u → Fin m)) σ₃) :
     LowB ((finsetKron (M.path u) Û)ᵀ * pathMoment13 M.obsLaw (M.path u) *
         finsetKron (M.path u) Û) (σ₃ / 4) ∧
-      IsUnit ((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u).det ∧
-      IsUnit ((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u).det := by
+      (pathMoment12 M.obsLaw (M.path u)).rank = Fintype.card (M.path u → Fin m) := by
   set H := M.path u with hH
   set OH : Matrix (H → Fin n) (H → Fin m) ℝ := M.pathEmit H with hOH
   have hOHQ : OH = finsetKron H Q * finsetKron H Z := by
@@ -3520,24 +3317,22 @@ private lemma path_stuff (u : V) (Û Q : V → Matrix (Fin n) (Fin m) ℝ) (Z : 
   have hQH : (finsetKron H Q)ᵀ * finsetKron H Q = 1 := finsetKron_orth H Q hQ
   have hK : LowB (finsetKron H Z * (ρ * Tm * Tm) * (finsetKron H Z)ᵀ) σ₃ :=
     lowB_K_of_singular rfl hσ₃ hP13Q hQH hP3
-  refine ⟨path_lowB H Û Q hUU hs0 hs1 hΓ hHs hσ₃ hK hP13Q, ?_, ?_⟩
-  all_goals
-    have hKd := lowB_det hK hσ₃
-    rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose] at hKd
-    obtain ⟨hKd1, hKdZ⟩ := IsUnit.mul_iff.1 hKd
-    obtain ⟨_, hX⟩ := IsUnit.mul_iff.1 hKd1
-    obtain ⟨hX1, hT⟩ := IsUnit.mul_iff.1 hX
-    obtain ⟨hρd, hT'⟩ := IsUnit.mul_iff.1 hX1
-    have hU1 : (finsetKron H Û)ᵀ * OH = finsetKron H (fun v => (Û v)ᵀ * M.O v) := by
-      rw [hOH, TreeHMM.pathEmit, finsetKron_transpose, finsetKron_mul_finsetKron]
-    have hU2 : IsUnit ((finsetKron H Û)ᵀ * OH).det := by
-      rw [hU1]; exact isUnit_det_finsetKron H _ hΘ
-  · rw [TreeHMM.forwardMatrix, ← hOH, ← hρ, ← hTm, ← Matrix.mul_assoc, Matrix.det_mul,
-      Matrix.det_mul]
-    exact hU2.mul (hρd.mul hT')
-  · rw [TreeHMM.backwardMatrix, ← hOH, ← hTm, ← Matrix.mul_assoc, Matrix.det_mul,
-      Matrix.det_transpose]
-    exact hU2.mul hT'
+  refine ⟨path_lowB H Û Q hUU hs0 hs1 hΓ hHs hσ₃ hK hP13Q, le_antisymm ?_ ?_⟩
+  · rw [M.pathMoment12_obsLaw]
+    exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_le_card_width _)
+  · have hP12 : (finsetKron H Q)ᵀ * pathMoment12 M.obsLaw H * finsetKron H Q =
+        finsetKron H Z * (ρ * Tm) * (finsetKron H Z)ᵀ := by
+      have key : ∀ X : Matrix (H → Fin m) (H → Fin m) ℝ,
+          (finsetKron H Q)ᵀ * (finsetKron H Q * X) = X := fun X => by
+        rw [← Matrix.mul_assoc, hQH, Matrix.one_mul]
+      rw [M.pathMoment12_obsLaw, TreeHMM.forwardMatrix, ← hOH, ← hρ, ← hTm, hOHQ]
+      simp only [Matrix.transpose_mul, Matrix.mul_assoc, hQH, Matrix.mul_one, key]
+    have hdet : IsUnit (finsetKron H Z * (ρ * Tm) * (finsetKron H Z)ᵀ).det := by
+      have hKd := lowB_det hK hσ₃
+      simp only [Matrix.det_mul, IsUnit.mul_iff] at hKd ⊢
+      tauto
+    rw [← Matrix.rank_of_isUnit _ ((Matrix.isUnit_iff_isUnit_det _).2 hdet), ← hP12]
+    exact (Matrix.rank_mul_le_left _ _).trans (Matrix.rank_mul_le_right _ _)
 
 end PathStuff
 
@@ -3557,8 +3352,8 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {m n : ℕ} (M : TreeHMM V m n)
 
 private lemma sym_chain (u : V) (p : ObsTriple V n → ℝ) (Û : V → Matrix (Fin n) (Fin m) ℝ)
     (hUU : ∀ v, (Û v)ᵀ * Û v = 1)
-    (hA : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u).det)
-    (hC : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u).det)
+    (hrank : (pathMoment12 M.obsLaw (M.path u)).rank = Fintype.card (M.path u → Fin m))
+    (hΘ : ∀ v, IsUnit ((Û v)ᵀ * M.O v).det)
     {s ε₀ : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) (hε : ε₀ ≤ s / 2)
     (hlow : LowB ((finsetKron (M.path u) Û)ᵀ * pathMoment13 M.obsLaw (M.path u) *
       finsetKron (M.path u) Û) s)
@@ -3589,26 +3384,16 @@ private lemma sym_chain (u : V) (p : ObsTriple V n → ℝ) (Û : V → Matrix (
   have hUo : IsOpNormLE (Û u) 1 := opn_orth (hUU u)
   have hε0 : 0 ≤ ε₀ := h13.1
   -- population symmetrizers
-  have hzero13 : IsOpNormLE (pathMoment13 M.obsLaw H - pathMoment13 M.obsLaw H) 0 := by
-    rw [sub_self]; exact opn_zero
-  have hzero23 : IsOpNormLE (moment23 M.obsLaw u H - moment23 M.obsLaw u H) 0 := by
-    rw [sub_self]; exact opn_zero
-  have hzero21 : IsOpNormLE (moment21 M.obsLaw u H - moment21 M.obsLaw u H) 0 := by
-    rw [sub_self]; exact opn_zero
-  have hlowT : LowB (UHᵀ * (pathMoment13 M.obsLaw H)ᵀ * UH) s := by
-    have := lowB_transpose hlow hs
-    have e : (UHᵀ * pathMoment13 M.obsLaw H * UH)ᵀ = UHᵀ * (pathMoment13 M.obsLaw H)ᵀ * UH := by
-      simp [Matrix.transpose_mul, Matrix.mul_assoc]
-    rwa [e] at this
+  have hlowT := lowB_transpose_sandwich hs hlow
   obtain ⟨hD1, hS1h⟩ := sym_pert (Û u) UH hUo hUHo hs hs1 hε hlow h13 h23 hP23
-  obtain ⟨_, hS1⟩ := sym_pert (Û u) UH hUo hUHo hs hs1 (by linarith) hlow hzero13 hzero23 hP23
+  obtain ⟨_, hS1⟩ := sym_pert (Û u) UH hUo hUHo hs hs1 (by linarith) hlow
+    (opn_sub_self (pathMoment13 M.obsLaw H)) (opn_sub_self (moment23 M.obsLaw u H)) hP23
   have h13T : IsOpNormLE ((pathMoment13 p H)ᵀ - (pathMoment13 M.obsLaw H)ᵀ) ε₀ := by
     rw [← Matrix.transpose_sub]; exact opn_transpose h13
-  have hzero13T : IsOpNormLE ((pathMoment13 M.obsLaw H)ᵀ - (pathMoment13 M.obsLaw H)ᵀ) 0 := by
-    rw [sub_self]; exact opn_zero
   obtain ⟨hD3, hS3h⟩ := sym_pert (Û u) UH hUo hUHo hs hs1 hε hlowT h13T h21 hP21
-  obtain ⟨_, hS3⟩ := sym_pert (Û u) UH hUo hUHo hs hs1 (by linarith) hlowT hzero13T hzero21 hP21
-  rw [← symPair_pop M u Û hA hC, ← symTriple_pop M u Û hA hC]
+  obtain ⟨_, hS3⟩ := sym_pert (Û u) UH hUo hUHo hs hs1 (by linarith) hlowT
+    (opn_sub_self (pathMoment13 M.obsLaw H)ᵀ) (opn_sub_self (moment21 M.obsLaw u H)) hP21
+  rw [← M.symmetrizedPair_population u Û hrank hΘ, ← M.symmetrizedTriple_population u Û hrank hΘ]
   constructor
   · have := pair_pert (Û u) UH hUo hUHo hD1 hS1 h12 hp12
     refine opn_mono this ?_
@@ -3710,25 +3495,13 @@ private lemma est_setup {O B : Matrix (Fin n) (Fin m) ℝ} {σ₁ ρ : ℝ} (hσ
     (hB : IsOpNormLE (O - B) ρ) (hρ : ρ ≤ σ₁ / 2) :
     leftPinv B * B = 1 ∧ IsOpNormLE (leftPinv B) (2 / σ₁) ∧
       IsOpNormLE (leftPinv B * O - 1) (2 * ρ / σ₁) := by
-  have hB' : IsOpNormLE (B - O) ρ := by
-    have : B - O = -(O - B) := by abel
-    rw [this]; exact opn_neg hB
-  have hlow : LowB B (σ₁ - ρ) := by
-    have e : B = O + (B - O) := by abel
-    rw [e]; exact lowB_perturb hO hB' (by linarith)
-  have hpos : 0 < σ₁ - ρ := by linarith
-  obtain ⟨h1, h2⟩ := pinv_facts hpos hlow
-  refine ⟨h1, ?_, ?_⟩
-  · refine opn_mono h2 ?_
-    rw [div_le_div_iff₀ hpos hσ₁]; linarith
-  · have e : leftPinv B * O - 1 = leftPinv B * (O - B) := by
-      rw [Matrix.mul_sub, h1]
-    rw [e]
-    have := opn_mul (opn_mono h2 (show 1 / (σ₁ - ρ) ≤ 2 / σ₁ by
-      rw [div_le_div_iff₀ hpos hσ₁]; linarith)) hB
-    refine opn_mono this ?_
-    have e2 : 2 / σ₁ * ρ = 2 * ρ / σ₁ := by ring
-    rw [e2]
+  obtain ⟨h1, h2⟩ := pinv_facts (half_pos hσ₁) (lowB_half hO (opn_sub_comm hB) hρ)
+  rw [one_div_div] at h2
+  refine ⟨h1, h2, ?_⟩
+  have e : leftPinv B * O - 1 = leftPinv B * (O - B) := by
+    rw [Matrix.mul_sub, h1]
+  rw [e]
+  exact opn_mono (opn_mul h2 hB) (le_of_eq (by ring))
 
 private lemma Q_norm_mat {O O' : Matrix (Fin n) (Fin m) ℝ} {P : Matrix (Fin n) (Fin n) ℝ}
     {Q : Matrix (Fin m) (Fin m) ℝ} {σ₁ : ℝ} (hσ₁ : 0 < σ₁) (hO : LowB O σ₁) (hO' : LowB O' σ₁)
@@ -4175,6 +3948,17 @@ private lemma M2_upper {Θ : Matrix μ μ ℝ} {π : μ → ℝ} {T : ℝ} (hπ0
   opn_mul3 hΘn (opn_diagonal zero_le_one fun i => by rw [abs_of_nonneg (hπ0 i)]; exact hπ1 i)
     (opn_transpose hΘn)
 
+private lemma diagonal_sqrt_mul_self {π : μ → ℝ} (hπ : ∀ i, 0 ≤ π i) :
+    (diagonal fun i => √(π i)) * (diagonal fun i => √(π i)) = diagonal π := by
+  simp only [diagonal_mul_diagonal, Real.mul_self_sqrt (hπ _)]
+
+/-- For weights `π i ≥ 0`, the matrix `Y = Wᵀ Θ diag(√π)` satisfies `Y Yᵀ = Wᵀ (Θ diag(π) Θᵀ) W`. -/
+private lemma whitened_gram (Θ W : Matrix μ μ ℝ) {π : μ → ℝ} (hπ : ∀ i, 0 ≤ π i) :
+    (Wᵀ * Θ * diagonal fun i => √(π i)) * (Wᵀ * Θ * diagonal fun i => √(π i))ᵀ =
+      Wᵀ * (Θ * diagonal π * Θᵀ) * W := by
+  simp only [← diagonal_sqrt_mul_self hπ, Matrix.transpose_mul, diagonal_transpose,
+    Matrix.transpose_transpose, Matrix.mul_assoc]
+
 /-- A priori whitening facts. -/
 private theorem whiten_prelim (Θ : Matrix μ μ ℝ) (π : μ → ℝ) {πmin σΘ T η₂ w ω : ℝ}
     (M2h W : Matrix μ μ ℝ)
@@ -4192,14 +3976,7 @@ private theorem whiten_prelim (Θ : Matrix μ μ ℝ) (π : μ → ℝ) {πmin �
   have hlow2 : ∀ x : μ → ℝ, (πmin * σΘ ^ 2 / 2) * (x ⬝ᵥ x) ≤ x ⬝ᵥ (M2h *ᵥ x) := by
     intro x
     have h1 := M2_lower hπmin hπ hσΘ hΘlow x
-    have h2 : x ⬝ᵥ ((M2h - Θ * diagonal π * Θᵀ) *ᵥ x) ≥ -(η₂ * (x ⬝ᵥ x)) := by
-      have := dot_le_l2n (-x) ((M2h - Θ * diagonal π * Θᵀ) *ᵥ x)
-      have h3 := opn_mulVec hM2 x
-      rw [neg_dotProduct, l2n_neg] at this
-      have h4 : l2n x * l2n ((M2h - Θ * diagonal π * Θᵀ) *ᵥ x) ≤ l2n x * (η₂ * l2n x) :=
-        mul_le_mul_of_nonneg_left h3 (l2n_nonneg _)
-      rw [← l2n_sq_dot]
-      nlinarith
+    have h2 := (abs_le.1 (abs_quad_le hM2 x)).1
     have e : x ⬝ᵥ (M2h *ᵥ x) = x ⬝ᵥ ((Θ * diagonal π * Θᵀ) *ᵥ x) +
         x ⬝ᵥ ((M2h - Θ * diagonal π * Θᵀ) *ᵥ x) := by
       rw [Matrix.sub_mulVec, dotProduct_sub]; ring
@@ -4214,19 +3991,9 @@ private theorem whiten_prelim (Θ : Matrix μ μ ℝ) (π : μ → ℝ) {πmin �
     linarith
   obtain ⟨hWM, hdet, hWn, hWinv⟩ := whiten_facts hW (by positivity : 0 < πmin * σΘ ^ 2 / 2)
     hlow2 hup hw0 hω0 (by nlinarith)
-  have hg0 : ∀ i, 0 < √(π i) := fun i => Real.sqrt_pos.2 (hπmin.trans_le (hπ i))
-  have hgg : ∀ i, √(π i) * √(π i) = π i := fun i => Real.mul_self_sqrt (hπmin.trans_le (hπ i)).le
-  set Dg : Matrix μ μ ℝ := diagonal fun i => √(π i) with hDg
-  set Y : Matrix μ μ ℝ := Wᵀ * Θ * Dg with hY
-  have hDgD : Dg * Dg = diagonal π := by
-    rw [hDg, diagonal_mul_diagonal]
-    congr 1; funext i; exact hgg i
-  have hYY : Y * Yᵀ = Wᵀ * (Θ * diagonal π * Θᵀ) * W := by
-    have hDt : Dgᵀ = Dg := by rw [hDg, diagonal_transpose]
-    rw [hY, Matrix.transpose_mul, Matrix.transpose_mul, hDt, Matrix.transpose_transpose]
-    calc Wᵀ * Θ * Dg * (Dg * (Θᵀ * W)) = Wᵀ * Θ * (Dg * Dg) * Θᵀ * W := by
-          simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hDgD]; simp only [Matrix.mul_assoc]
+  set Y : Matrix μ μ ℝ := Wᵀ * Θ * diagonal fun i => √(π i) with hY
+  have hYY : Y * Yᵀ = Wᵀ * (Θ * diagonal π * Θᵀ) * W :=
+    whitened_gram Θ W fun i => (hπmin.trans_le (hπ i)).le
   have hΓ : IsOpNormLE (Y * Yᵀ - 1) (η₂ * w ^ 2) := by
     have e : Y * Yᵀ - 1 = Wᵀ * (-(M2h - Θ * diagonal π * Θᵀ)) * W := by
       rw [hYY, ← hWM]
@@ -4258,22 +4025,15 @@ private theorem recover2 (Θ : Matrix μ μ ℝ) (π : μ → ℝ) {πmin γ η 
     ∃ σ : Equiv.Perm μ, ∀ i, l2n (fun a => decompose td W M3h a (σ i) - Θ a i) ≤
       ω * ((η + 7 * Λ * (4 * γ)) * (C₀ + 2 + 28 * Λ * C₀) + Λ * (4 * γ)) := by
   have hg0 : ∀ i, 0 < √(π i) := fun i => Real.sqrt_pos.2 (hπmin.trans_le (hπ i))
-  have hgg : ∀ i, √(π i) * √(π i) = π i := fun i => Real.mul_self_sqrt (hπmin.trans_le (hπ i)).le
   set Dg : Matrix μ μ ℝ := diagonal fun i => √(π i) with hDg
   set Dgi : Matrix μ μ ℝ := diagonal fun i => (√(π i))⁻¹ with hDgi
   set Y : Matrix μ μ ℝ := Wᵀ * Θ * Dg with hY
   have hDDi : Dg * Dgi = 1 := by
     rw [hDg, hDgi, diagonal_mul_diagonal, ← diagonal_one]
     congr 1; funext i; exact mul_inv_cancel₀ (hg0 i).ne'
-  have hDgD : Dg * Dg = diagonal π := by
-    rw [hDg, diagonal_mul_diagonal]
-    congr 1; funext i; exact hgg i
-  have hYY : Y * Yᵀ = Wᵀ * (Θ * diagonal π * Θᵀ) * W := by
-    have hDt : Dgᵀ = Dg := by rw [hDg, diagonal_transpose]
-    rw [hY, Matrix.transpose_mul, Matrix.transpose_mul, hDt, Matrix.transpose_transpose]
-    calc Wᵀ * Θ * Dg * (Dg * (Θᵀ * W)) = Wᵀ * Θ * (Dg * Dg) * Θᵀ * W := by
-          simp only [Matrix.mul_assoc]
-      _ = _ := by rw [hDgD]; simp only [Matrix.mul_assoc]
+  have hπ0 : ∀ i, 0 ≤ π i := fun i => (hπmin.trans_le (hπ i)).le
+  have hDgD : Dg * Dg = diagonal π := diagonal_sqrt_mul_self hπ0
+  have hYY : Y * Yᵀ = Wᵀ * (Θ * diagonal π * Θᵀ) * W := whitened_gram Θ W hπ0
   have hΓ : IsOpNormLE (Y * Yᵀ - 1) γ := by
     have e : Y * Yᵀ - 1 = -(Wᵀ * (M2h - Θ * diagonal π * Θᵀ) * W) := by
       rw [hYY, ← hWM]
@@ -4312,9 +4072,7 @@ private theorem recover2 (Θ : Matrix μ μ ℝ) (π : μ → ℝ) {πmin γ η 
     simp only [hlam]
     have := (hg0 h).ne'
     field_simp
-  have hYV : IsOpNormLE (Y - V) (4 * γ) := by
-    have : Y - V = -(V - Y) := by abel
-    rw [this]; exact opn_neg hVY
+  have hYV := opn_sub_comm hVY
   have hlamΛ : ∀ i, |lam i| ≤ Λ := fun i => by
     rw [abs_of_pos (hlam0 i)]; exact hΛ i
   have hΛ0 : 0 ≤ Λ := by obtain ⟨i₀⟩ := hne; exact zero_le_one.trans (hΛ1 i₀)
@@ -4406,15 +4164,6 @@ private lemma fiber_sum (k : K → μ) (q : K → ℝ) (f : μ → ℝ) :
   rw [Finset.sum_mul]
   refine Finset.sum_congr rfl fun h hh => ?_
   rw [(Finset.mem_filter.1 hh).2]
-
-omit [DecidableEq μ] in
-private lemma sum_abs_mul_le (β β' : μ → ℝ) : ∑ i, |β i| * |β' i| ≤ l2n β * l2n β' := by
-  classical
-  have := dot_le_l2n (fun i => |β i|) (fun i => |β' i|)
-  have e1 : l2n (fun i => |β i|) = l2n β := by unfold l2n; simp [sq_abs]
-  have e2 : l2n (fun i => |β' i|) = l2n β' := by unfold l2n; simp [sq_abs]
-  rw [e1, e2] at this
-  simpa [dotProduct] using this
 
 omit [DecidableEq μ] in
 private lemma sum_sqrt_mul_le (π β : μ → ℝ) (hπ0 : ∀ i, 0 ≤ π i) (hsum : ∑ i, π i = 1) :
@@ -4599,14 +4348,7 @@ private lemma pathTrans_rowsum (h : M.path u → Fin m) : ∑ h', M.pathTrans (M
     funext ⟨v, hv⟩
     simp [z, Finset.restrict, hv]
   have h1 := M.sum_transWeight_mul u z fun _ => 1
-  rw [hz] at h1
-  have h2 := sum_filter_prod_kernel M.depth (fun v a y => M.T v (z v) ((M.parent v).map y) a)
-    (fun v y => M.sum_T _ _ _) univ
-    (fun v _ w hvw a b y => by simp only [M.map_parent_update hvw]) z
-  have h3 : ∑ z', M.transWeight z z' * 1 = 1 := by
-    simpa [TreeHMM.transWeight] using h2
-  rw [h3] at h1
-  simp only [Matrix.mulVec, dotProduct, mul_one] at h1
+  simp only [hz, mul_one, trans_row_sum, Matrix.mulVec, dotProduct] at h1
   exact h1.symm
 
 private lemma forward_apply (a : M.path u → Fin n) (h : M.path u → Fin m) :
@@ -4673,14 +4415,6 @@ open Domains.Biology.Omics.TreeHMMSpectral MathlibExt.LinearAlgebra.TensorContra
 section Legs
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {m n : ℕ} (M : TreeHMM V m n) (u : V)
-
-private lemma abs_dot_le_l2n {ι : Type*} [Fintype ι] (x y : ι → ℝ) :
-    |x ⬝ᵥ y| ≤ l2n x * l2n y := by
-  classical
-  refine abs_le.2 ⟨?_, dot_le_l2n x y⟩
-  have := dot_le_l2n (-x) y
-  rw [neg_dotProduct, l2n_neg] at this
-  linarith
 
 private lemma colT_le {ι K : Type*} [Fintype ι] (A : Matrix ι K ℝ) (c : K → ℝ)
     (hc : ∀ h, l2n (fun a => A a h) ≤ c h) (v : ι → ℝ) (h : K) :
@@ -4796,64 +4530,43 @@ private lemma UHt_le (hUU : ∀ v, (Û v)ᵀ * Û v = 1) (z : (M.path u → Fin 
 variable (hm : 0 < m) (hπ : ∀ i, 0 < M.nodeStateLaw u i) (hUU : ∀ v, (Û v)ᵀ * Û v = 1)
   (hY : IsOpNormLE (Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i)) 2)
 
+include hπ hUU hY in
+/-- **Gain of a whitened leg.** Let `X = F O₂ᵀ` with `O₂ = nodeEmitPath u`, where `F` maps the
+weighted vector of every `β` to a vector of norm at most `‖β‖`. If the law `π` of the state at `u`
+is positive, every `Ûᵛ` satisfies `(Ûᵛ)ᵀ Ûᵛ = 1` and `‖Wᵀ (Ûᵘ)ᵀ Oᵘ diag(√π)‖ ≤ 2`, then
+`‖(⊗ᵥ Ûᵛ)ᵀ X Ûᵘ W‖ ≤ 2`. -/
+private lemma leg_gain {X : Matrix (M.path u → Fin n) (Fin n) ℝ}
+    (F : Matrix (M.path u → Fin n) (M.path u → Fin m) ℝ) (hX : X = F * (M.nodeEmitPath u)ᵀ)
+    (hF : ∀ β, l2n (F *ᵥ wvec M u β) ≤ l2n β) :
+    IsOpNormLE ((finsetKron (M.path u) Û)ᵀ * X * Û u * W) 2 := by
+  rw [isOpNormLE_iff]
+  refine ⟨by norm_num, fun x => ?_⟩
+  rw [hX]
+  simp only [← Matrix.mulVec_mulVec]
+  rw [O2T_vec M u (Û u) W hπ x]
+  exact (UHt_le M u Û hUU _).trans ((hF _).trans (opn_mulVec (opn_transpose hY) x))
+
 include hm hπ hUU hY in
 private lemma legA :
     IsOpNormLE ((finsetKron (M.path u) Û)ᵀ * (moment23 M.obsLaw u (M.path u))ᵀ * Û u * W) 2 := by
-  rw [isOpNormLE_iff]
-  refine ⟨by norm_num, fun x => ?_⟩
-  have hP : (moment23 M.obsLaw u (M.path u))ᵀ = M.backwardMatrix u *
-      diagonal (M.pathStateLaw u) * (M.nodeEmitPath u)ᵀ := by
-    rw [M.moment23_obsLaw]
+  refine leg_gain M u Û W hπ hUU hY (M.backwardMatrix u * diagonal (M.pathStateLaw u)) ?_
+    fun β => ?_
+  · rw [M.moment23_obsLaw]
     simp only [Matrix.transpose_mul, diagonal_transpose, transpose_transpose, Matrix.mul_assoc]
-  have e : ((finsetKron (M.path u) Û)ᵀ * (moment23 M.obsLaw u (M.path u))ᵀ * Û u * W) *ᵥ x =
-      (finsetKron (M.path u) Û)ᵀ *ᵥ (M.backwardMatrix u *ᵥ (fun h => M.pathStateLaw u h *
-        wvec M u (((Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i))ᵀ) *ᵥ x) h)) :=
-            by
-    rw [hP]
-    simp only [← Matrix.mulVec_mulVec]
-    rw [O2T_vec M u (Û u) W hπ x]
-    congr 2
-    funext h
-    rw [Matrix.mulVec_diagonal]
-  rw [e]
-  refine (UHt_le M u Û hUU _).trans ((backward_wvec M u hm hπ _).trans ?_)
-  have := opn_mulVec (opn_transpose hY) x
-  exact this
+  · rw [← Matrix.mulVec_mulVec, show diagonal (M.pathStateLaw u) *ᵥ wvec M u β = _ from
+      funext fun h => Matrix.mulVec_diagonal _ _ h]
+    exact backward_wvec M u hm hπ β
 
 include hm hπ hUU hY in
 private lemma legB :
-    IsOpNormLE ((finsetKron (M.path u) Û)ᵀ * (moment21 M.obsLaw u (M.path u))ᵀ * Û u * W) 2 := by
-  rw [isOpNormLE_iff]
-  refine ⟨by norm_num, fun x => ?_⟩
-  have hP : (moment21 M.obsLaw u (M.path u))ᵀ = M.forwardMatrix u * (M.nodeEmitPath u)ᵀ := by
-    rw [M.moment21_obsLaw]
-    simp only [Matrix.transpose_mul, transpose_transpose]
-  have e : ((finsetKron (M.path u) Û)ᵀ * (moment21 M.obsLaw u (M.path u))ᵀ * Û u * W) *ᵥ x =
-      (finsetKron (M.path u) Û)ᵀ *ᵥ (M.forwardMatrix u *ᵥ
-        wvec M u (((Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i))ᵀ) *ᵥ x)) := by
-    rw [hP]
-    simp only [← Matrix.mulVec_mulVec]
-    rw [O2T_vec M u (Û u) W hπ x]
-  rw [e]
-  refine (UHt_le M u Û hUU _).trans ((forward_wvec M u hm hπ _).trans ?_)
-  exact opn_mulVec (opn_transpose hY) x
+    IsOpNormLE ((finsetKron (M.path u) Û)ᵀ * (moment21 M.obsLaw u (M.path u))ᵀ * Û u * W) 2 :=
+  leg_gain M u Û W hπ hUU hY (M.forwardMatrix u)
+    (by rw [M.moment21_obsLaw, Matrix.transpose_mul, transpose_transpose]) (forward_wvec M u hm hπ)
 
 include hm hπ hUU hY in
 private lemma legC :
-    IsOpNormLE ((finsetKron (M.path u) Û)ᵀ * (moment12 M.obsLaw (M.path u) u) * Û u * W) 2 := by
-  rw [isOpNormLE_iff]
-  refine ⟨by norm_num, fun x => ?_⟩
-  have hP : moment12 M.obsLaw (M.path u) u = M.forwardMatrix u * (M.nodeEmitPath u)ᵀ :=
-    M.moment12_obsLaw u
-  have e : ((finsetKron (M.path u) Û)ᵀ * (moment12 M.obsLaw (M.path u) u) * Û u * W) *ᵥ x =
-      (finsetKron (M.path u) Û)ᵀ *ᵥ (M.forwardMatrix u *ᵥ
-        wvec M u (((Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i))ᵀ) *ᵥ x)) := by
-    rw [hP]
-    simp only [← Matrix.mulVec_mulVec]
-    rw [O2T_vec M u (Û u) W hπ x]
-  rw [e]
-  refine (UHt_le M u Û hUU _).trans ((forward_wvec M u hm hπ _).trans ?_)
-  exact opn_mulVec (opn_transpose hY) x
+    IsOpNormLE ((finsetKron (M.path u) Û)ᵀ * (moment12 M.obsLaw (M.path u) u) * Û u * W) 2 :=
+  leg_gain M u Û W hπ hUU hY (M.forwardMatrix u) (M.moment12_obsLaw u) (forward_wvec M u hm hπ)
 
 end Legs3
 
@@ -4882,14 +4595,8 @@ private lemma pair_white (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (S S' : 
     IsOpNormLE (Wᵀ * (symmetrizedPair U UH S' P' - symmetrizedPair U UH S P) * W)
       (w * δ * a + b * c) := by
   classical
-  have hX : ∀ (T : Matrix μ κ ℝ) (Q : Matrix ι ν ℝ), (UH * Tᵀ)ᵀ * Q * U = T * UHᵀ * Q * U := by
-    intro T Q; simp [Matrix.transpose_mul]
+  rw [symmetrizedPair_sub]
   set Z : Matrix μ μ ℝ := S' * UHᵀ * P' * U - S * UHᵀ * P * U with hZ
-  have e : symmetrizedPair U UH S' P' - symmetrizedPair U UH S P = (1 / 2 : ℝ) • (Z + Zᵀ) := by
-    unfold symmetrizedPair
-    rw [hX, hX, ← smul_sub, hZ, Matrix.transpose_sub]
-    congr 1
-    abel
   have hZW : IsOpNormLE (Wᵀ * Z * W) (w * δ * a + b * c) := by
     have e2 : Wᵀ * Z * W = (Wᵀ * (S' - S)) * (UHᵀ * P' * U * W) + (Wᵀ * S) * (UHᵀ * (P' - P) * U *
         W) := by
@@ -4901,11 +4608,8 @@ private lemma pair_white (U : Matrix ν μ ℝ) (UH : Matrix ι κ ℝ) (S S' : 
   have e3 : Wᵀ * ((1 / 2 : ℝ) • (Z + Zᵀ)) * W = (1 / 2 : ℝ) • (Wᵀ * Z * W + (Wᵀ * Z * W)ᵀ) := by
     simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_add, Matrix.add_mul,
       Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
-  rw [e, e3]
-  have h3 := opn_smul (1 / 2 : ℝ) (opn_add hZW (opn_transpose hZW))
-  refine opn_mono h3 ?_
-  have : |(1 / 2 : ℝ)| = 1 / 2 := abs_of_pos (by norm_num)
-  rw [this]; linarith
+  rw [e3]
+  exact opn_symm_part hZW
 
 end PairWhite
 
@@ -4934,6 +4638,15 @@ private noncomputable def S3pop : Matrix (Fin m) (M.path u → Fin m) ℝ :=
   symmetrizer3 (Û u) (finsetKron (M.path u) Û) (moment21 M.obsLaw u (M.path u))
     (pathMoment13 M.obsLaw (M.path u))ᵀ
 
+/-- If `Vᵀ F` is invertible, then `Fᵀ V ((Vᵀ F)⁻¹)ᵀ X = X`. -/
+private lemma transpose_mul_inv_cancel {ι κ μ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
+    {V F : Matrix ι κ ℝ} (h : IsUnit (Vᵀ * F).det) (X : Matrix κ μ ℝ) :
+    Fᵀ * (V * (((Vᵀ * F)⁻¹)ᵀ * X)) = X := by
+  have e : Fᵀ * V * ((Vᵀ * F)⁻¹)ᵀ = 1 := by
+    rw [show Fᵀ * V = (Vᵀ * F)ᵀ by simp [Matrix.transpose_mul], ← Matrix.transpose_mul,
+      Matrix.nonsing_inv_mul _ h, Matrix.transpose_one]
+  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, e, Matrix.one_mul]
+
 private lemma S1pop_eq (hC : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u).det) :
     S1pop M u Û = (Û u)ᵀ * M.nodeEmitPath u * diagonal (M.pathStateLaw u) *
       ((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u)⁻¹ := by
@@ -4953,53 +4666,17 @@ private lemma popS1_id (hA : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.forwardMa
     (M.forwardMatrix u)ᵀ * ((finsetKron (M.path u) Û) * (S1pop M u Û)ᵀ) =
       diagonal (M.pathStateLaw u) * (M.nodeEmitPath u)ᵀ * Û u := by
   rw [S1pop_eq M u Û hC]
-  have hdet : IsUnit ((M.forwardMatrix u)ᵀ * finsetKron (M.path u) Û).det := by
-    have : (M.forwardMatrix u)ᵀ * finsetKron (M.path u) Û =
-        ((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u)ᵀ := by
-      simp [Matrix.transpose_mul]
-    rw [this, Matrix.det_transpose]; exact hA
-  have h1 : (((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u)⁻¹)ᵀ =
-      ((M.forwardMatrix u)ᵀ * finsetKron (M.path u) Û)⁻¹ := by
-    rw [Matrix.transpose_nonsing_inv]
-    simp [Matrix.transpose_mul]
-  simp only [Matrix.transpose_mul, Matrix.transpose_transpose, diagonal_transpose]
-  rw [h1]
-  calc (M.forwardMatrix u)ᵀ * (finsetKron (M.path u) Û *
-        (((M.forwardMatrix u)ᵀ * finsetKron (M.path u) Û)⁻¹ *
-          (diagonal (M.pathStateLaw u) * ((M.nodeEmitPath u)ᵀ * Û u))))
-      = ((M.forwardMatrix u)ᵀ * finsetKron (M.path u) Û) *
-        (((M.forwardMatrix u)ᵀ * finsetKron (M.path u) Û)⁻¹ *
-          (diagonal (M.pathStateLaw u) * ((M.nodeEmitPath u)ᵀ * Û u))) := by
-        simp only [Matrix.mul_assoc]
-    _ = _ := by
-        rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mul]
-        simp only [Matrix.mul_assoc]
+  simp only [Matrix.transpose_mul, Matrix.transpose_transpose, diagonal_transpose,
+    Matrix.mul_assoc]
+  exact transpose_mul_inv_cancel hA _
 
 private lemma popS3_id (hA : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u).det)
     (hC : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u).det) :
     (M.backwardMatrix u)ᵀ * ((finsetKron (M.path u) Û) * (S3pop M u Û)ᵀ) =
       (M.nodeEmitPath u)ᵀ * Û u := by
   rw [S3pop_eq M u Û hA]
-  have hdet : IsUnit ((M.backwardMatrix u)ᵀ * finsetKron (M.path u) Û).det := by
-    have : (M.backwardMatrix u)ᵀ * finsetKron (M.path u) Û =
-        ((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u)ᵀ := by
-      simp [Matrix.transpose_mul]
-    rw [this, Matrix.det_transpose]; exact hC
-  have h1 : (((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u)⁻¹)ᵀ =
-      ((M.backwardMatrix u)ᵀ * finsetKron (M.path u) Û)⁻¹ := by
-    rw [Matrix.transpose_nonsing_inv]
-    simp [Matrix.transpose_mul]
-  simp only [Matrix.transpose_mul, Matrix.transpose_transpose]
-  rw [h1]
-  calc (M.backwardMatrix u)ᵀ * (finsetKron (M.path u) Û *
-        (((M.backwardMatrix u)ᵀ * finsetKron (M.path u) Û)⁻¹ *
-          ((M.nodeEmitPath u)ᵀ * Û u)))
-      = ((M.backwardMatrix u)ᵀ * finsetKron (M.path u) Û) *
-        (((M.backwardMatrix u)ᵀ * finsetKron (M.path u) Û)⁻¹ *
-          ((M.nodeEmitPath u)ᵀ * Û u)) := by
-        simp only [Matrix.mul_assoc]
-    _ = _ := by
-        rw [← Matrix.mul_assoc, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mul]
+  simp only [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.mul_assoc]
+  exact transpose_mul_inv_cancel hC _
 
 end PopId
 
@@ -5203,24 +4880,10 @@ private theorem struct_tensor (hm : 0 < m) (hY2 : IsOpNormLE Y 2) (hUU : ∀ v, 
   set UH := finsetKron (M.path u) Û with hUHdef
   have hB : IsOpNormLE (Û u * W) (1 * w) := opn_mul (opn_orth (hUU u)) hW
   have hΔA : IsOpNormLE (UH * S1hᵀ * W - UH * (S1pop M u Û)ᵀ * W) (1 * δ * w) := by
-    have e : UH * S1hᵀ * W - UH * (S1pop M u Û)ᵀ * W = UH * (S1h - S1pop M u Û)ᵀ * W := by
-      rw [Matrix.transpose_sub, Matrix.mul_sub, Matrix.sub_mul]
-    rw [e]; exact opn_mul3 hUH (opn_transpose hδ1) hW
+    rw [← Matrix.sub_mul]; exact opn_mul (opn_mul_transpose_sub hUH hδ1) hW
   have hΔC : IsOpNormLE (UH * S3hᵀ * W - UH * (S3pop M u Û)ᵀ * W) (1 * δ * w) := by
-    have e : UH * S3hᵀ * W - UH * (S3pop M u Û)ᵀ * W = UH * (S3h - S3pop M u Û)ᵀ * W := by
-      rw [Matrix.transpose_sub, Matrix.mul_sub, Matrix.sub_mul]
-    rw [e]; exact opn_mul3 hUH (opn_transpose hδ3) hW
-  unfold symmetrizedTriple
-  rw [show ∀ (P : (M.path u → Fin n) → Fin n → (M.path u → Fin n) →
-      ℝ) (S1 S3 : Matrix (Fin m) (M.path u → Fin m) ℝ),
-      tensorApply (tensorApply P (UH * S1ᵀ) (Û u) (UH * S3ᵀ)) W W W =
-        tensorApply P (UH * S1ᵀ * W) (Û u * W) (UH * S3ᵀ * W) from
-      fun P S1 S3 => tensorApply_comp _ _ _ _ _ _ _]
-  rw [show ∀ (P : (M.path u → Fin n) → Fin n → (M.path u → Fin n) →
-      ℝ) (S1 S3 : Matrix (Fin m) (M.path u → Fin m) ℝ),
-      tensorApply (tensorApply P (UH * S1ᵀ) (Û u) (UH * S3ᵀ)) W W W =
-        tensorApply P (UH * S1ᵀ * W) (Û u * W) (UH * S3ᵀ * W) from
-      fun P S1 S3 => tensorApply_comp _ _ _ _ _ _ _]
+    rw [← Matrix.sub_mul]; exact opn_mul (opn_mul_transpose_sub hUH hδ3) hW
+  simp only [symmetrizedTriple, tensorApply_comp]
   have key : (fun a b c =>
       tensorApply (moment123 p (M.path u) u) (UH * S1hᵀ * W) (Û u * W) (UH * S3hᵀ * W) a b c -
       tensorApply (moment123 M.obsLaw (M.path u) u) (UH * (S1pop M u Û)ᵀ * W) (Û u * W)
@@ -5262,13 +4925,24 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 private lemma Bhat_inv {B Bh : Matrix κ κ ℝ} {s ε : ℝ} (hs : 0 < s) (hlow : LowB B s)
     (hd : IsOpNormLE (Bh - B) ε) (hε : ε ≤ s / 2) : IsOpNormLE Bh⁻¹ (2 / s) := by
-  have hlowh : LowB Bh (s - ε) := by
-    have e : Bh = B + (Bh - B) := by abel
-    rw [e]; exact lowB_perturb hlow hd (by linarith)
-  have hpos : 0 < s - ε := by linarith
-  have h := lowB_inv hlowh hpos
-  refine opn_mono h ?_
-  rw [div_le_div_iff₀ hpos hs]; linarith
+  simpa only [one_div_div] using lowB_inv (lowB_half hlow hd hε) (half_pos hs)
+
+omit [DecidableEq κ] in
+/-- **An empirical leg.** If `‖U‖ ≤ 1`, `‖V‖ ≤ 1`, `‖W‖ ≤ w`, `‖G‖ ≤ a`, `‖R - R₀‖ ≤ ε` and
+`‖Vᵀ R₀ᵀ U W‖ ≤ 2`, then `‖V (Uᵀ R V G)ᵀ W‖ ≤ a (2 + ε w)`. -/
+private lemma hat_leg {ν ι μ : Type*} [Fintype ν] [Fintype ι] [Fintype μ] {U : Matrix ν μ ℝ}
+    {V : Matrix ι κ ℝ} {R R₀ : Matrix ν ι ℝ} {G : Matrix κ κ ℝ} {W : Matrix μ μ ℝ} {a ε w : ℝ}
+    (hU : IsOpNormLE U 1) (hV : IsOpNormLE V 1) (hW : IsOpNormLE W w) (hG : IsOpNormLE G a)
+    (hR : IsOpNormLE (R - R₀) ε) (h0 : IsOpNormLE (Vᵀ * R₀ᵀ * U * W) 2) :
+    IsOpNormLE (V * (Uᵀ * R * V * G)ᵀ * W) (a * (2 + ε * w)) := by
+  have e : V * (Uᵀ * R * V * G)ᵀ * W =
+      V * Gᵀ * (Vᵀ * R₀ᵀ * U * W + Vᵀ * (R - R₀)ᵀ * U * W) := by
+    simp only [Matrix.transpose_mul, Matrix.transpose_sub, Matrix.mul_sub, Matrix.sub_mul,
+      Matrix.mul_assoc, Matrix.transpose_transpose]
+    rw [add_sub_cancel]
+  rw [e]
+  have hΔ := opn_mul (opn_mul (opn_mul (opn_transpose hV) (opn_transpose hR)) hU) hW
+  exact opn_mono (opn_mul (opn_mul hV (opn_transpose hG)) (opn_add h0 hΔ)) (le_of_eq (by ring))
 
 end HatLegs
 
@@ -5286,28 +4960,9 @@ private lemma hat_legA (p : ObsTriple V n → ℝ) {a₁ ε₀ w : ℝ} (hW : Is
       finsetKron (M.path u) Û)⁻¹ a₁)
     (h23 : IsOpNormLE (moment23 p u (M.path u) - moment23 M.obsLaw u (M.path u)) ε₀) :
     IsOpNormLE (finsetKron (M.path u) Û * (symmetrizer1 (Û u) (finsetKron (M.path u) Û)
-      (moment23 p u (M.path u)) (pathMoment13 p (M.path u)))ᵀ * W) (a₁ * (2 + ε₀ * w)) := by
-  have hUH := opn_orth (finsetKron_orth (M.path u) Û hUU)
-  set UH := finsetKron (M.path u) Û with hUHdef
-  have hY' : IsOpNormLE (Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i)) 2 := by
-    rw [← hYdef]; exact hY2
-  have hA := legA M u Û W hm hπ hUU hY'
-  have e : UH * (symmetrizer1 (Û u) UH (moment23 p u (M.path u)) (pathMoment13 p (M.path u)))ᵀ * W =
-      UH * ((UHᵀ * pathMoment13 p (M.path u) * UH)⁻¹)ᵀ *
-        (UHᵀ * (moment23 M.obsLaw u (M.path u))ᵀ * Û u * W +
-          UHᵀ * (moment23 p u (M.path u) - moment23 M.obsLaw u (M.path u))ᵀ * Û u * W) := by
-    unfold symmetrizer1
-    simp only [Matrix.transpose_mul, Matrix.transpose_sub, Matrix.mul_sub, Matrix.sub_mul,
-      Matrix.mul_assoc, Matrix.transpose_transpose]
-    rw [add_sub_cancel]
-  rw [e]
-  have hΔ : IsOpNormLE (UHᵀ * (moment23 p u (M.path u) - moment23 M.obsLaw u (M.path u))ᵀ *
-      Û u * W) (1 * ε₀ * 1 * w) :=
-    opn_mul (opn_mul (opn_mul (opn_transpose hUH) (opn_transpose h23))
-      (opn_orth (hUU u))) hW
-  have := opn_mul (opn_mul hUH (opn_transpose hinv)) (opn_add hA hΔ)
-  refine opn_mono this ?_
-  nlinarith [hinv.1, h23.1, hW.1]
+      (moment23 p u (M.path u)) (pathMoment13 p (M.path u)))ᵀ * W) (a₁ * (2 + ε₀ * w)) :=
+  hat_leg (opn_orth (hUU u)) (opn_orth (finsetKron_orth (M.path u) Û hUU)) hW hinv h23
+    (legA M u Û W hm hπ hUU (hYdef ▸ hY2))
 
 include hYdef hπ hm hY2 hUU in
 private lemma hat_legC (p : ObsTriple V n → ℝ) {a₁ ε₀ w : ℝ} (hW : IsOpNormLE W w)
@@ -5315,29 +4970,9 @@ private lemma hat_legC (p : ObsTriple V n → ℝ) {a₁ ε₀ w : ℝ} (hW : Is
       finsetKron (M.path u) Û)⁻¹ a₁)
     (h21 : IsOpNormLE (moment21 p u (M.path u) - moment21 M.obsLaw u (M.path u)) ε₀) :
     IsOpNormLE (finsetKron (M.path u) Û * (symmetrizer3 (Û u) (finsetKron (M.path u) Û)
-      (moment21 p u (M.path u)) (pathMoment13 p (M.path u))ᵀ)ᵀ * W) (a₁ * (2 + ε₀ * w)) := by
-  have hUH := opn_orth (finsetKron_orth (M.path u) Û hUU)
-  set UH := finsetKron (M.path u) Û with hUHdef
-  have hY' : IsOpNormLE (Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i)) 2 := by
-    rw [← hYdef]; exact hY2
-  have hB := legB M u Û W hm hπ hUU hY'
-  have e : UH * (symmetrizer3 (Û u) UH (moment21 p u (M.path u)) (pathMoment13 p (M.path u))ᵀ)ᵀ *
-      W =
-      UH * ((UHᵀ * (pathMoment13 p (M.path u))ᵀ * UH)⁻¹)ᵀ *
-        (UHᵀ * (moment21 M.obsLaw u (M.path u))ᵀ * Û u * W +
-          UHᵀ * (moment21 p u (M.path u) - moment21 M.obsLaw u (M.path u))ᵀ * Û u * W) := by
-    unfold symmetrizer3
-    simp only [Matrix.transpose_mul, Matrix.transpose_sub, Matrix.mul_sub, Matrix.sub_mul,
-      Matrix.mul_assoc, Matrix.transpose_transpose]
-    rw [add_sub_cancel]
-  rw [e]
-  have hΔ : IsOpNormLE (UHᵀ * (moment21 p u (M.path u) - moment21 M.obsLaw u (M.path u))ᵀ *
-      Û u * W) (1 * ε₀ * 1 * w) :=
-    opn_mul (opn_mul (opn_mul (opn_transpose hUH) (opn_transpose h21))
-      (opn_orth (hUU u))) hW
-  have := opn_mul (opn_mul hUH (opn_transpose hinv)) (opn_add hB hΔ)
-  refine opn_mono this ?_
-  nlinarith [hinv.1, h21.1, hW.1]
+      (moment21 p u (M.path u)) (pathMoment13 p (M.path u))ᵀ)ᵀ * W) (a₁ * (2 + ε₀ * w)) :=
+  hat_leg (opn_orth (hUU u)) (opn_orth (finsetKron_orth (M.path u) Û hUU)) hW hinv h21
+    (legB M u Û W hm hπ hUU (hYdef ▸ hY2))
 
 include hYdef hπ hm hY2 hUU in
 private lemma struct_pair (p : ObsTriple V n → ℝ) {s ε₀ w δ : ℝ} (hW : IsOpNormLE W w)
@@ -5398,8 +5033,8 @@ private theorem sym_chain2 (u : V) (p : ObsTriple V n → ℝ) (Û : V → Matri
     (W : Matrix (Fin m) (Fin m) ℝ) (hm : 0 < m) (hπ : ∀ i, 0 < M.nodeStateLaw u i)
     (hUU : ∀ v, (Û v)ᵀ * Û v = 1)
     (hY2 : IsOpNormLE (Wᵀ * ((Û u)ᵀ * M.O u) * diagonal fun i => √(M.nodeStateLaw u i)) 2)
-    (hA : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.forwardMatrix u).det)
-    (hC : IsUnit ((finsetKron (M.path u) Û)ᵀ * M.backwardMatrix u).det)
+    (hrank : (pathMoment12 M.obsLaw (M.path u)).rank = Fintype.card (M.path u → Fin m))
+    (hΘ : ∀ v, IsUnit ((Û v)ᵀ * M.O v).det)
     {s ε₀ w : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) (hε : ε₀ ≤ s / 2) (hW : IsOpNormLE W w)
     (hlow : LowB ((finsetKron (M.path u) Û)ᵀ * pathMoment13 M.obsLaw (M.path u) *
       finsetKron (M.path u) Û) s)
@@ -5427,30 +5062,20 @@ private theorem sym_chain2 (u : V) (p : ObsTriple V n → ℝ) (Û : V → Matri
       (ε₀ * (2 / s * (2 + ε₀ * w)) * w * (2 / s * (2 + ε₀ * w)) +
         (1 * (4 * ε₀ / s ^ 2) * w) * (4 + 2 * (1 * (4 * ε₀ / s ^ 2) * w)) +
         4 * (1 * (4 * ε₀ / s ^ 2) * w)) := by
+  obtain ⟨hA, hC⟩ := M.isUnit_det_projected u Û hrank hΘ
   have hε0 : 0 ≤ ε₀ := h13.1
   set H := M.path u with hH
   set UH := finsetKron H Û with hUHdef
   have hUH : IsOpNormLE UH 1 := opn_orth (finsetKron_orth H Û hUU)
-  have hUHt := opn_transpose hUH
   have hUo : IsOpNormLE (Û u) 1 := opn_orth (hUU u)
   -- symmetrizer perturbations
   obtain ⟨hD1, _⟩ := sym_pert (Û u) UH hUo hUH hs hs1 hε hlow h13 h23 hP23
-  have hlowT : LowB (UHᵀ * (pathMoment13 M.obsLaw H)ᵀ * UH) s := by
-    have := lowB_transpose hlow hs
-    have e : (UHᵀ * pathMoment13 M.obsLaw H * UH)ᵀ = UHᵀ * (pathMoment13 M.obsLaw H)ᵀ * UH := by
-      simp [Matrix.transpose_mul, Matrix.mul_assoc]
-    rwa [e] at this
+  have hlowT := lowB_transpose_sandwich hs hlow
   have h13T : IsOpNormLE ((pathMoment13 p H)ᵀ - (pathMoment13 M.obsLaw H)ᵀ) ε₀ := by
     rw [← Matrix.transpose_sub]; exact opn_transpose h13
   obtain ⟨hD3, _⟩ := sym_pert (Û u) UH hUo hUH hs hs1 hε hlowT h13T h21 hP21
   -- inverses
-  have hd13 : IsOpNormLE (UHᵀ * pathMoment13 p H * UH - UHᵀ * pathMoment13 M.obsLaw H * UH) ε₀ := by
-    have e : UHᵀ * pathMoment13 p H * UH - UHᵀ * pathMoment13 M.obsLaw H * UH =
-        UHᵀ * (pathMoment13 p H - pathMoment13 M.obsLaw H) * UH := by
-      simp only [Matrix.mul_sub, Matrix.sub_mul]
-    rw [e]
-    have := opn_mul3 hUHt h13 hUH
-    simpa using this
+  have hd13 := opn_sandwich_sub hUH hUH h13
   have hinv1 := Bhat_inv hs hlow hd13 hε
   have hinv3 : IsOpNormLE ((UHᵀ * (pathMoment13 p H)ᵀ * UH)⁻¹) (2 / s) := by
     have e : UHᵀ * (pathMoment13 p H)ᵀ * UH = (UHᵀ * pathMoment13 p H * UH)ᵀ := by
@@ -5461,7 +5086,7 @@ private theorem sym_chain2 (u : V) (p : ObsTriple V n → ℝ) (Û : V → Matri
   -- legs
   have hÂ := hat_legA M u Û W _ rfl hπ hm hY2 hUU p hW hinv1 h23
   have hĈ := hat_legC M u Û W _ rfl hπ hm hY2 hUU p hW hinv3 h21
-  rw [← symPair_pop M u Û hA hC, ← symTriple_pop M u Û hA hC]
+  rw [← M.symmetrizedPair_population u Û hrank hΘ, ← M.symmetrizedTriple_population u Û hrank hΘ]
   constructor
   · have := struct_pair M u Û W _ rfl hπ hm hY2 hUU p hW
       (symmetrizer1 (Û u) UH (moment23 p u H) (pathMoment13 p H)) hinvpop hD1 h12
@@ -5539,10 +5164,10 @@ private theorem alg1_node2 (hm : 0 < m) (hn : 0 < n) (u : V)
     refine lowB_mono h (by positivity) ?_
     nlinarith
   have hΘu : ∀ v, IsUnit ((Û v)ᵀ * M.O v).det := fun v => lowB_det (hΘl v) (by positivity)
-  obtain ⟨hlow, hA, hC⟩ := path_stuff M u Û Q Z hUU hQ hOQ hs₂0 hs₂1 hΓ hs₂ hΘu hσ₃ hP3
+  obtain ⟨hlow, hrank⟩ := path_stuff M u Û Q Z hUU hQ hOQ hs₂0 hs₂1 hΓ hs₂ hσ₃ hP3
   have hs3 : 0 < σ₃ / 4 := by positivity
-  obtain ⟨hM2, _⟩ := sym_chain M u p Û hUU hA hC hs3 (by linarith) (by linarith) hlow h13 h23 h21
-    h12 h123 hP23 hP21 hp12 hP123
+  obtain ⟨hM2, _⟩ := sym_chain M u p Û hUU hrank hΘu hs3 (by linarith) (by linarith) hlow h13 h23
+    h21 h12 h123 hP23 hP21 hp12 hP123
   obtain ⟨W, hWhit, hOhat⟩ := hW u
   have hπ1 : ∀ i, M.nodeStateLaw u i ≤ 1 := fun i => nodeStateLaw_le_one M hm u hπmin hπ i
   have hΘn : IsOpNormLE ((Û u)ᵀ * M.O u) (√(m : ℝ)) := by
@@ -5572,8 +5197,8 @@ private theorem alg1_node2 (hm : 0 < m) (hn : 0 < n) (u : V)
   obtain ⟨hWM, hdet, hWn, hWinv, hY2⟩ := hprel
   have hπpos : ∀ i, 0 < M.nodeStateLaw u i := fun i => hπmin.trans_le (hπ i)
   have hwσ : 0 ≤ qW πmin σ₁ := Real.sqrt_nonneg _
-  obtain ⟨hΓs, hGs⟩ := sym_chain2 M u p Û W hm hπpos hUU hY2 hA hC hs3 (by linarith) (by linarith)
-    hWn hlow h13 h23 h21 h12 h123 hP23 hP21
+  obtain ⟨hΓs, hGs⟩ := sym_chain2 M u p Û W hm hπpos hUU hY2 hrank hΘu hs3 (by linarith)
+    (by linarith) hWn hlow h13 h23 h21 h12 h123 hP23 hP21
   have hQ' : ε₀ * qW πmin σ₁ / (σ₃ / 4) ^ 2 ≤ 1 / 28 := hQsmall
   obtain ⟨hγb, hηb⟩ := gam_eta_le hs3 (by linarith) hε0 hwσ hQ'
   have hΓw := opn_mono hΓs (show _ ≤ qGam ε₀ σ₃ σ₁ πmin by unfold qGam qQ; exact hγb)
@@ -5940,14 +5565,9 @@ private lemma c3_lem {m : ℕ} (hm : 1 ≤ m) {a σ₁ σ₃ s ε₀ : ℝ} (ha0
     (T3 : ε₀ ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * s ^ 3 / m) :
     7 * ε₀ / (σ₃ / 4) ^ 2 ≤ s ^ 2 * σ₁ ^ 2 / 16 := by
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hm0 : (0 : ℝ) < m := by linarith
   have e : 7 * ε₀ / (σ₃ / 4) ^ 2 = 112 * ε₀ / σ₃ ^ 2 := by field_simp; ring
   rw [e, div_le_iff₀ (by positivity)]
-  have h1 : ε₀ ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * s ^ 3 := by
-    refine T3.trans ?_
-    rw [div_le_iff₀ hm0]
-    have : 0 ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * s ^ 3 := by positivity
-    nlinarith
+  have h1 : ε₀ ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * s ^ 3 := T3.trans (div_le_self (by positivity) hm')
   have h2 : 112 * ε₀ ≤ 112 * (a * σ₁ ^ 3 * σ₃ ^ 3 * s ^ 3) := by linarith
   have h3 : a * σ₁ ^ 3 * σ₃ ^ 3 * s ^ 3 ≤ a * σ₁ ^ 2 * σ₃ ^ 2 * s ^ 2 := by
     have a1 : σ₁ ^ 3 ≤ σ₁ ^ 2 := pow_le_pow_of_le_one hσ₁.le hσ₁1 (by norm_num)
@@ -6048,13 +5668,8 @@ private lemma Qterm {m : ℕ} (hm : 1 ≤ m) {a σ₁ σ₃ p ε₀ : ℝ} (ha0 
     (T3 : ε₀ ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * p ^ 3 / m) :
     48 * ε₀ / (σ₃ ^ 2 * σ₁ * p) ≤ 48 * a := by
   have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hm0 : (0 : ℝ) < m := by linarith
   rw [div_le_iff₀ (by positivity)]
-  have h1 : ε₀ ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * p ^ 3 := by
-    refine T3.trans ?_
-    rw [div_le_iff₀ hm0]
-    have : 0 ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * p ^ 3 := by positivity
-    nlinarith
+  have h1 : ε₀ ≤ a * σ₁ ^ 3 * σ₃ ^ 3 * p ^ 3 := T3.trans (div_le_self (by positivity) hm')
   have h2 : a * σ₁ ^ 3 * σ₃ ^ 3 * p ^ 3 = a * (σ₃ ^ 2 * σ₁ * p) * (σ₁ ^ 2 * σ₃ * p ^ 2) := by ring
   have h3 : σ₁ ^ 2 * σ₃ * p ^ 2 ≤ 1 := by
     have a1 : σ₁ ^ 2 ≤ 1 := pow_le_one₀ hσ₁.le hσ₁1
@@ -6517,15 +6132,7 @@ private lemma obsLaw_prob {V : Type} [Fintype V] [DecidableEq V] {m n : ℕ} (M 
     Type}
     [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] (X : ℕ → Ω → ObsTriple V n)
     (hX : ∀ i, Measurable (X i)) (hlaw : ∀ i x, P.real {ω | X i ω = x} = M.obsLaw x) :
-    (∀ x, 0 ≤ M.obsLaw x) ∧ ∑ x, M.obsLaw x = 1 := by
-  refine ⟨fun x => by rw [← hlaw 0 x]; exact measureReal_nonneg, ?_⟩
-  have := sum_measureReal_preimage_singleton (μ := P) (Finset.univ : Finset (ObsTriple V n))
-    (f := X 0) (fun y _ => hX 0 (measurableSet_singleton y))
-  rw [Finset.coe_univ, Set.preimage_univ] at this
-  have h2 : ∑ a, M.obsLaw a = ∑ b ∈ (Finset.univ : Finset (ObsTriple V n)), P.real (X 0 ⁻¹' {b}) :=
-    Finset.sum_congr rfl fun a _ => (hlaw 0 a).symm
-  rw [h2, this]
-  simp
+    (∀ x, 0 ≤ M.obsLaw x) ∧ ∑ x, M.obsLaw x = 1 := law_prob (hX 0) (hlaw 0)
 
 private lemma empLaw_prob {V : Type} [Fintype V] [DecidableEq V] {n : ℕ} (X : ℕ →
     ObsTriple V n) {N : ℕ}
@@ -6542,15 +6149,12 @@ private lemma empLaw_prob {V : Type} [Fintype V] [DecidableEq V] {n : ℕ} (X : 
     exact_mod_cast h.symm
   rw [this, div_self hN'.ne']
 
-private lemma l2n_single' {ι : Type*} [Fintype ι] [DecidableEq ι] (i : ι) :
-    l2n (Pi.single i (1 : ℝ) : ι → ℝ) = 1 := l2n_single i
-
 private lemma sigma1_le_one {V : Type} {m n : ℕ} (M : TreeHMM V m n) (hm : 0 < m)
     (v : V) {σ₁ : ℝ} (hσ₁ : 0 ≤ σ₁) (h : IsSingularLowerBound (M.O v) m σ₁) : σ₁ ≤ 1 := by
   classical
   have hl := lowB_of_singular hσ₁ h
   have h1 := hl.2 (Pi.single ⟨0, hm⟩ 1)
-  rw [l2n_single'] at h1
+  rw [l2n_single] at h1
   have h2 : l2n (M.O v *ᵥ (Pi.single (⟨0, hm⟩ : Fin m) (1 : ℝ) : Fin m → ℝ)) ≤ 1 := by
     have e : (M.O v *ᵥ (Pi.single (⟨0, hm⟩ : Fin m) (1 : ℝ) : Fin m → ℝ)) = fun b => M.O v b ⟨0,
         hm⟩ := by
@@ -6569,9 +6173,9 @@ private lemma sigma_le_one_of_opn {κ ι : Type*} [Fintype κ] [Fintype ι]
   classical
   obtain ⟨E, hE, hlow⟩ := h
   have h1 := hlow (Pi.single ⟨0, hk⟩ 1)
-  rw [sqrt_dot_eq, sqrt_dot_eq, l2n_single'] at h1
+  rw [sqrt_dot_eq, sqrt_dot_eq, l2n_single] at h1
   have h2 := opn_mulVec hP (E *ᵥ (Pi.single (⟨0, hk⟩ : Fin k) (1 : ℝ) : Fin k → ℝ))
-  rw [l2n_orth hE, l2n_single'] at h2
+  rw [l2n_orth hE, l2n_single] at h2
   linarith
 
 private lemma log_bound {D δ : ℝ} (hD : 1 ≤ D) (hδ : 0 < δ) (hδ1 : δ ≤ 1 / 2) :
@@ -6635,6 +6239,14 @@ open Finset Matrix MeasureTheory ProbabilityTheory
 open scoped BigOperators
 open Domains.Biology.Omics.TreeHMMSpectral MathlibExt.LinearAlgebra.TensorContraction
 
+/-- For a probability measure `P` and `δ ≥ 0`, an event that contains every sample point has
+probability at least `1 - δ`. -/
+private lemma one_sub_le_of_forall {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {S : Set Ω} {δ : ℝ} (hδ : 0 ≤ δ) (h : ∀ ω, ω ∈ S) :
+    1 - δ ≤ P.real S := by
+  rw [Set.eq_univ_of_forall h, probReal_univ]
+  linarith
+
 private theorem finiteSample_full (c₀ C₀ : ℝ) (hc₀ : 0 < c₀) :
     ∃ C : ℝ, 0 < C ∧ ∀ {V : Type} [Fintype V] [DecidableEq V] {m n : ℕ} (M : TreeHMM V m n)
       (td : (Fin m → Fin m → Fin m → ℝ) → Fin m → Fin m → ℝ), IsRobustDecomposer td c₀ C₀ →
@@ -6675,54 +6287,12 @@ private theorem finiteSample_full (c₀ C₀ : ℝ) (hc₀ : 0 < c₀) :
     hind hlaw N hN
   classical
   rcases isEmpty_or_nonempty V with hV | hV
-  · have hset : {ω | ∀ Ohat : V → Matrix (Fin n) (Fin m) ℝ,
-          M.IsAlgorithmOneOutput td (empiricalLaw (fun i => X i ω) N) Ohat →
-          ∃ σ : V → Equiv.Perm (Fin m), ∀ u,
-            IsOpNormLE (M.O u - (Ohat u).submatrix id (σ u)) ε ∧
-            (u = M.root →
-              IsVecNormLE (fun i => rootInitEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) u
-                (σ u i) - M.initLaw u i) ε ∧
-              IsOpNormLE ((rootPairEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) u).submatrix
-                (σ u) (σ u) - M.rootPairLaw u) ε) ∧
-            ∀ w, M.parent u = some w →
-              IsOpNormLE ((initEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) (Ohat w) u
-                w).submatrix (σ u) (σ w) - M.initPairLaw u w) ε ∧
-              IsTensorOpNormLE (fun i j k =>
-                transEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) (Ohat w) u w (σ u i)
-                  (σ w j) (σ u k) - M.transTripleLaw u w i j k) ε} = Set.univ := by
-      ext ω
-      simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-      intro Ohat _
-      exact ⟨fun _ => 1, fun u => isEmptyElim u⟩
-    rw [hset]
-    simp
-    linarith
+  · exact one_sub_le_of_forall hδ.le fun ω Ohat _ => ⟨fun _ => 1, fun u => isEmptyElim u⟩
   · have u₀ : V := hV.some
     have hDpos : 0 < Fintype.card V := Fintype.card_pos
     rcases Nat.eq_zero_or_pos m with hm | hm0
     · subst hm
-      have hset : {ω | ∀ Ohat : V → Matrix (Fin n) (Fin 0) ℝ,
-          M.IsAlgorithmOneOutput td (empiricalLaw (fun i => X i ω) N) Ohat →
-          ∃ σ : V → Equiv.Perm (Fin 0), ∀ u,
-            IsOpNormLE (M.O u - (Ohat u).submatrix id (σ u)) ε ∧
-            (u = M.root →
-              IsVecNormLE (fun i => rootInitEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) u
-                (σ u i) - M.initLaw u i) ε ∧
-              IsOpNormLE ((rootPairEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) u).submatrix
-                (σ u) (σ u) - M.rootPairLaw u) ε) ∧
-            ∀ w, M.parent u = some w →
-              IsOpNormLE ((initEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) (Ohat w) u
-                w).submatrix (σ u) (σ w) - M.initPairLaw u w) ε ∧
-              IsTensorOpNormLE (fun i j k =>
-                transEstimate (empiricalLaw (fun i => X i ω) N) (Ohat u) (Ohat w) u w (σ u i)
-                  (σ w j) (σ u k) - M.transTripleLaw u w i j k) ε} = Set.univ := by
-        ext ω
-        simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-        intro Ohat _
-        exact concl_m0 M _ Ohat hε
-      rw [hset]
-      simp
-      linarith
+      exact one_sub_le_of_forall hδ.le fun ω Ohat _ => concl_m0 M _ Ohat hε
     · have hC₀ : 0 ≤ C₀ := C0_nonneg hm0 hc₀ td hdec
       have hmax : max C₀ 0 = C₀ := max_eq_left hC₀
       have hD1 : (1 : ℝ) ≤ Fintype.card V := by exact_mod_cast hDpos
@@ -6747,7 +6317,7 @@ private theorem finiteSample_full (c₀ C₀ : ℝ) (hc₀ : 0 < c₀) :
           subst hn0
           have hl := lowB_of_singular hσ₁.le (hO u₀)
           have h1 := hl.2 (Pi.single ⟨0, hm0⟩ 1)
-          rw [l2n_single'] at h1
+          rw [l2n_single] at h1
           have h0 : l2n (M.O u₀ *ᵥ (Pi.single (⟨0, hm0⟩ : Fin m) (1 : ℝ) : Fin m → ℝ)) = 0 := by
             unfold l2n; simp
           rw [h0] at h1

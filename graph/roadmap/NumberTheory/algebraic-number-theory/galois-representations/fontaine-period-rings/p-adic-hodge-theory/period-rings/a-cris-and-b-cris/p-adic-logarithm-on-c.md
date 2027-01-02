@@ -16,7 +16,7 @@ For finite extensions of $\mathbb{Q}_p$, see [The p-adic exponential on a neighb
 ## Proof depends on
 
 - [The logarithm series $\ln(1 + T)$](../../../../../../zeta-l-functions/multiple-zeta-values/q-analogues-of-multiple-zeta-values/part-05/log-one-add-series.md), for the formal series over $\mathbb{Q}$ in the truncated logarithm identity.
-- [Legendre's formula](../../../../../../distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the valuations of the factorials in the exponential series.
+- [Legendre's formula](../../../../../../primes-primality/divisibility-factorization/prime-powers-multiplicities-and-radicals/legendre-s-formula-for-factorials.md), for the valuations of the factorials in the exponential series.
 - [Power series identities over complete non-archimedean fields](../../../../../../p-adic-numbers/power-series-identities-over-complete-nonarchimedean-fields.md), for convergence, substitution and the inverse identities for $\log$ and $\exp$ on the open balls of radius $p^{-1/(p-1)}$ about $1$ and $0$, respectively.
 - [Density and completeness in an ultrametric field](../../../../../../../Analysis/normed-groups-and-fields/algebraic-closure-from-a-dense-algebraically-clo/density-and-completeness-in-an-ultrametric-field.md), for algebraic closedness of $C$.
 - [Existence of roots of arbitrary positive order](../../../../../../../FieldTheory/extensions-and-closure/algebraic-closures/every-element-of-an-algebraically-closed-field-h/existence-of-roots-of-arbitrary-positive-order.md), for $p^m$-th roots in $C$.

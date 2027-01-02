@@ -51,7 +51,7 @@ example : profit menu false < model.output 0 ∧
 example : (∫ θ, profit menu θ ∂Measure.dirac false) <
     (∫ θ, profit (free model (fun _ => ()) (fun _ _ => le_rfl)) θ ∂Measure.dirac false) ∧
     ¬optimal (Measure.dirac false) menu := by
-  have h := result model (Measure.dirac false) continuous_const (fun _ => continuous_const)
+  have h := result model (Measure.dirac false)
     (1 / 2) (by norm_num) (fun _ _ _ => le_rfl)
   exact (h.2 (fun _ => ()) (fun _ _ => le_rfl) (fun _ => measurable_const)).2.1
     menu (integrable_dirac eNorm_lt_top) true 1 high

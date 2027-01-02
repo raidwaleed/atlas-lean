@@ -60,20 +60,8 @@ def boolean (ρ : Nat → String) : Cslib.IMP.BExp → BExp
 theorem eval_boolean (ρ : Nat → String) (b : Cslib.IMP.BExp) (s : State) :
     beval (boolean ρ b) s ↔ b.eval (project ρ s) = true := by
   induction b with
-  | truth v => cases v <;> simp [boolean, beval, Cslib.IMP.BExp.eval]
-  | eq a b =>
-      simp only [boolean, beval, eval_arith,
-        Cslib.IMP.BExp.eval_eq_eq_true]
-      constructor
-      · exact fun ⟨hl, hr⟩ => Nat.le_antisymm hl hr
-      · intro h
-        rw [h]
-        exact ⟨Nat.le_refl _, Nat.le_refl _⟩
-  | le a b => simp [boolean, beval, eval_arith]
-  | not b ih =>
-      simp only [boolean, beval, ih, Cslib.IMP.BExp.eval_not_eq_true]
-      cases b.eval (project ρ s) <;> simp
-  | and a b iha ihb => simp [boolean, beval, iha, ihb]
+  | truth v => cases v <;> simp [boolean, beval]
+  | _ => simp [boolean, beval, eval_arith, ← Nat.le_antisymm_iff, *]
 
 /-- Translate the full command language; loop annotations are unused ghost
 data. -/
@@ -90,18 +78,13 @@ theorem project_update {ρ : Nat → String} (hρ : Function.Injective ρ)
     (s : State) (n v : Nat) :
     project ρ (s.update (ρ n) v) = Function.update (project ρ s) n v := by
   funext m
-  by_cases h : m = n
-  · subst m
-    simp [project, State.update]
-  · have hn : ρ m ≠ ρ n := fun heq => h (hρ heq)
-    simp [project, State.update, h, hn]
+  simp [project, State.update, Function.update_apply, hρ.eq_iff]
 
 /-- False canonical guards correspond to negated MiniImp guards. -/
 theorem eval_boolean_false (ρ : Nat → String) (b : Cslib.IMP.BExp)
     (s : State) :
     ¬ beval (boolean ρ b) s ↔ b.eval (project ρ s) = false := by
-  rw [eval_boolean]
-  cases b.eval (project ρ s) <;> simp
+  simp [eval_boolean]
 
 /-- Under an injective renaming, every canonical execution lifts from any target state
 with the right projection. Only the projected final state is prescribed. -/
@@ -110,43 +93,24 @@ theorem lift_execution {ρ : Nat → String} (hρ : Function.Injective ρ)
     (h : Cslib.IMP.BigStep c i f) :
     ∀ s, project ρ s = i →
       ∃ t, BigStep (command ρ c) s t ∧ project ρ t = f := by
-  induction h with
-  | skip i =>
-      intro s hs
-      exact ⟨s, .skip, hs⟩
-  | assign i n a =>
-      intro s hs
-      refine ⟨s.update (ρ n) (evalA (arith ρ a) s), .assign, ?_⟩
-      rw [project_update hρ, eval_arith, hs]
-  | seq _ _ ih₁ ih₂ =>
-      intro s hs
-      obtain ⟨u, hu, hp⟩ := ih₁ s hs
-      obtain ⟨t, ht, hq⟩ := ih₂ u hp
-      exact ⟨t, .seq hu ht, hq⟩
-  | iteTrue hb _ ih =>
-      intro s hs
-      obtain ⟨t, ht, hp⟩ := ih s hs
-      refine ⟨t, .ifTrue ?_ ht, hp⟩
-      apply (eval_boolean ρ _ s).mpr
-      simpa only [hs] using hb
-  | iteFalse hb _ ih =>
-      intro s hs
-      obtain ⟨t, ht, hp⟩ := ih s hs
-      refine ⟨t, .ifFalse ?_ ht, hp⟩
-      apply (eval_boolean_false ρ _ s).mpr
-      simpa only [hs] using hb
-  | whileFalse hb =>
-      intro s hs
-      refine ⟨s, .whileFalse ?_, hs⟩
-      apply (eval_boolean_false ρ _ s).mpr
-      simpa only [hs] using hb
-  | whileTrue hb _ _ ih₁ ih₂ =>
-      intro s hs
-      obtain ⟨u, hu, hp⟩ := ih₁ s hs
-      obtain ⟨t, ht, hq⟩ := ih₂ u hp
-      refine ⟨t, .whileTrue ?_ hu ht, hq⟩
-      apply (eval_boolean ρ _ s).mpr
-      simpa only [hs] using hb
+  induction h <;> intro s hs
+  case skip => exact ⟨s, .skip, hs⟩
+  case assign => exact ⟨_, .assign, by rw [project_update hρ, eval_arith, hs]⟩
+  case seq ih₁ ih₂ =>
+    obtain ⟨u, hu, hp⟩ := ih₁ s hs
+    obtain ⟨t, ht, hq⟩ := ih₂ u hp
+    exact ⟨t, .seq hu ht, hq⟩
+  case iteTrue ih =>
+    obtain ⟨t, ht, hp⟩ := ih s hs
+    exact ⟨t, .ifTrue (by rwa [eval_boolean, hs]) ht, hp⟩
+  case iteFalse ih =>
+    obtain ⟨t, ht, hp⟩ := ih s hs
+    exact ⟨t, .ifFalse (by rwa [eval_boolean_false, hs]) ht, hp⟩
+  case whileFalse => exact ⟨s, .whileFalse (by rwa [eval_boolean_false, hs]), hs⟩
+  case whileTrue ih₁ ih₂ =>
+    obtain ⟨u, hu, hp⟩ := ih₁ s hs
+    obtain ⟨t, ht, hq⟩ := ih₂ u hp
+    exact ⟨t, .whileTrue (by rwa [eval_boolean, hs]) hu ht, hq⟩
 
 private theorem reflect_and_frame {ρ : Nat → String}
     (hρ : Function.Injective ρ) {d : Stmt} {s t : State}
@@ -154,52 +118,28 @@ private theorem reflect_and_frame {ρ : Nat → String}
     ∀ c, d = command ρ c →
       Cslib.IMP.BigStep c (project ρ s) (project ρ t) ∧
         ∀ x, (∀ n, x ≠ ρ n) → t x = s x := by
-  induction h with
-  | skip =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      exact ⟨.skip _, fun _ _ => rfl⟩
-  | assign =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      rename_i n a
-      constructor
-      · simpa only [project_update hρ, eval_arith] using
-          Cslib.IMP.BigStep.assign (project ρ _) n a
-      · intro x hx
-        simp [State.update, hx n]
-  | read _ =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-  | seq _ _ ih₁ ih₂ =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      obtain ⟨h₁, hf₁⟩ := ih₁ _ rfl
-      obtain ⟨h₂, hf₂⟩ := ih₂ _ rfl
-      exact ⟨.seq h₁ h₂, fun x hx => (hf₂ x hx).trans (hf₁ x hx)⟩
-  | ifTrue hb _ ih =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      obtain ⟨hc, hf⟩ := ih _ rfl
-      exact ⟨.iteTrue ((eval_boolean ρ _ _).mp hb) hc, hf⟩
-  | ifFalse hb _ ih =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      obtain ⟨hc, hf⟩ := ih _ rfl
-      exact ⟨.iteFalse ((eval_boolean_false ρ _ _).mp hb) hc, hf⟩
-  | whileFalse hb =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      rename_i b c
-      exact ⟨.whileFalse ((eval_boolean_false ρ b _).mp hb),
-        fun _ _ => rfl⟩
-  | whileTrue hb _ _ ih₁ ih₂ =>
-      intro c heq
-      cases c <;> simp only [command] at heq <;> cases heq
-      obtain ⟨h₁, hf₁⟩ := ih₁ _ rfl
-      obtain ⟨h₂, hf₂⟩ := ih₂ (.while _ _) rfl
-      exact ⟨.whileTrue ((eval_boolean ρ _ _).mp hb) h₁ h₂,
-        fun x hx => (hf₂ x hx).trans (hf₁ x hx)⟩
+  induction h <;> intro c heq <;> cases c <;> simp only [command] at heq <;> cases heq
+  case skip => exact ⟨.skip _, fun _ _ => rfl⟩
+  case assign s n a =>
+    exact ⟨by simpa only [project_update hρ, eval_arith] using .assign (project ρ s) n a,
+      fun x hx => by simp [State.update, hx n]⟩
+  case seq ih₁ _ ih₂ =>
+    obtain ⟨h₁, hf₁⟩ := ih₁ _ rfl
+    obtain ⟨h₂, hf₂⟩ := ih₂ _ rfl
+    exact ⟨.seq h₁ h₂, fun x hx => (hf₂ x hx).trans (hf₁ x hx)⟩
+  case ifTrue hb _ ih =>
+    obtain ⟨hc, hf⟩ := ih _ rfl
+    exact ⟨.iteTrue ((eval_boolean ρ _ _).mp hb) hc, hf⟩
+  case ifFalse hb _ ih =>
+    obtain ⟨hc, hf⟩ := ih _ rfl
+    exact ⟨.iteFalse ((eval_boolean_false ρ _ _).mp hb) hc, hf⟩
+  case whileFalse hb =>
+    exact ⟨.whileFalse ((eval_boolean_false ρ _ _).mp hb), fun _ _ => rfl⟩
+  case whileTrue hb _ ih₁ _ ih₂ =>
+    obtain ⟨h₁, hf₁⟩ := ih₁ _ rfl
+    obtain ⟨h₂, hf₂⟩ := ih₂ (.while _ _) rfl
+    exact ⟨.whileTrue ((eval_boolean ρ _ _).mp hb) h₁ h₂,
+      fun x hx => (hf₂ x hx).trans (hf₁ x hx)⟩
 
 /-- Under an injective renaming, every execution of a translated command projects to
 canonical IMP. -/

@@ -25,16 +25,28 @@ higher than on $T_2$.
 
 ## Depends on
 
-- [Rational pruning bounds for Jukes–Cantor site likelihoods](rational-jukes-cantor-pruning-bounds.md)
+- [Strict rational site likelihood bounds for positive Jukes–Cantor lengths](strict-rational-site-likelihood-bounds-for-positive-jukescantor-lengths.md)
 - [Rounded log-likelihood enclosure from site intervals](rounded-log-likelihood-from-site-intervals.md)
 - [Likelihood comparison by disjoint log-likelihood intervals](disjoint-log-likelihood-intervals.md)
+- [Rooted binary trees with branch lengths](branch-length-tree.md)
+- [Jukes–Cantor transition probability](../../substitution-models/jukes-cantor-model/jc-prob.md)
+- [Site likelihood of a phylogenetic tree](likelihood.md)
+- [Felsenstein's pruning recursion](prune.md)
+- [Likelihood of an alignment of independent columns](../phylocsf-coding-classifier/align-lik.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Sequential rounded summation](../../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/rounding-error-analysis/rounded-summation-error-bound/rsum.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
 - [The site likelihood by pruning](likelihood-eq-sum-prune.md)
 - [Round to nearest, ties to even](../../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/fl.md)
+- [Rounded site terms for four equality patterns](rounded-site-terms-for-four-equality-patterns.md)
+- [Ties to even for the nearest integer](../../../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/even-rne-of-abs-sub-eq-half.md)
 
 ## Expansion
+
+The site patterns in alignment order are $(P,P,E,U)$ and $(Q,Q,E,U)$ in the notation of the site bounds. Accumulate the rounded sums from the last site back to the first, checking halfway cases at each precision step.
 
 - Source check: compare the pruning and rounding conventions with Felsenstein (1981), pp. 368–376, and Higham (2002), ch. 2, respectively.
 

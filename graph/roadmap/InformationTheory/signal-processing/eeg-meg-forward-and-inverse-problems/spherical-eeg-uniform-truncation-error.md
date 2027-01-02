@@ -34,11 +34,14 @@ For fixed $t$ and $Q\ge0$, the series converges absolutely and uniformly over al
 - [Inward transfer of a spherical harmonic across conducting shells](spherical-harmonic-shell-transfer.md): the bound $0<f_n\le C$.
 - [Tail of a geometric series](../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): the geometric tail sum.
 - [The Weierstrass bound for an indexed family](../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md): uniform summation under a common majorant.
+- Absolute tail bound: the majorant $M_n=\frac{C|q|}{4\pi\sigma_MR^2}(2n+1)t^{n-1}$ is summable and $|T_n|\le M_n$, so $\sum|T_n|$ converges and its tail over $n>N$ is at most the tail of $\sum M_n$, by termwise comparison of nonnegative summable series ([comparison test for summable families](../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/comparison-test-for-summable-families.md); Mathlib, `Summable.of_norm_bounded`, `Summable.tsum_le_tsum`).
+- Evaluating the shifted tail: reindex $n=N+1+j$, $j\ge0$, so that $t^{n-1}=t^N t^j$ by [adding exponents](../../../GroupTheory/semigroups-and-monoids/monoid-structure-and-transport/monoids/adding-exponents-in-a-monoid.md) and $2n+1=(2N+3)+2j$; split the sum and pull out constants by [addition of sums](../../../Topology/infinite-sums/addition-along-a-summation-filter.md) and [left multiplication of sums](../../../Topology/infinite-sums/left-multiplication-preserves-sums/multiplying-a-sum-by-a-fixed-left-factor.md), with $\sum_{j\ge0}t^j=1/(1-t)$ and $\sum_{j\ge0}jt^j=t/(1-t)^2$ for $0\le t<1$ (Mathlib, `Summable.sum_add_tsum_nat_add`, `hasSum_coe_mul_geometric_of_norm_lt_one`); this gives $\sum_{m\ge N}(2m+3)t^m=t^N\bigl((2N+3)-(2N+1)t\bigr)/(1-t)^2$.
+- Truncation error: the error of the partial sum up to $N$ is the shifted tail $\sum_{n>N}T_n$, whose absolute value is at most $\sum_{n>N}|T_n|$ (Mathlib, `norm_tsum_le_tsum_norm`). For $0\le t<\eta<1$, the bound is a constant times $t^N\bigl((2N+3)-(2N+1)t\bigr)\le(2N+3)t^N=\eta^N(2N+3)(t/\eta)^N$, and $(2N+3)(t/\eta)^N=2N(t/\eta)^N+3(t/\eta)^N\to0$, combining the limits of $N^k r^N$ for $k=1$ and $k=0$ with $|r|<1$ (Mathlib, `tendsto_pow_const_mul_const_pow_of_abs_lt_one`); so the error is at most a constant times $\eta^N$, uniformly in the positions and in $|q|\le Q$.
+- The bound $(a/R)^{n-1}\le t^{n-1}$ for $0<a/R\le t$, by monotonicity of powers of nonnegative numbers (Mathlib, `pow_le_pow_left₀`).
 
 ## Expansion
 
-- The tail sum of an arithmetico-geometric series.
-- Geometric decay of polynomially weighted powers with ratio below one.
+- Formalize the truncation bound.
 
 ## Sources
 

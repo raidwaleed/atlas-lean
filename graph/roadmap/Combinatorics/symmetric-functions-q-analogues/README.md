@@ -2,6 +2,9 @@
 
 Algebraic combinatorics of symmetric functions and Young tableaux, Gaussian binomial coefficients and other q-analogues, alternating sign matrices and plane partitions (q-TSPP, Robbins numbers), Coxeter–Catalan positivity, chromatic symmetric functions, minuscule polynomials, and positivity or real-rootedness of permanents and gamma vectors.
 
+Mathematics Subject Classification (MSC2020): 05E05.
+
+- [Symmetric functions: core results](symmetric-functions-core-results.md)
 - [Semistandard Young tableaux](semistandard-young-tableaux/README.md)
 - [Alternating sign matrices and Robbins numbers](alternating-sign-matrices-and-robbins-numbers/README.md)
 - [Gaussian binomial coefficients](gaussian-binomial-coefficients/README.md)
@@ -18,4 +21,8 @@ Algebraic combinatorics of symmetric functions and Young tableaux, Gaussian bino
 - [Elementary expansion for natural unit interval graph colorings](chromatic-quasisymmetric-elementary-expansion.md)
 - [Gaussian binomials at roots of unity](gaussian-binomial-root-of-unity/README.md)
 - [Finite $q$-binomial theorem](prod-one-add-mul-pow-eq-sum-gauss-binom.md)
+- [Inequalities in combinatorics](combinatorial-inequalities/README.md)
+- [The $q$-calculus and $q$-enumeration](q-calculus/README.md)
+- [Combinatorics of representations](tableaux-and-representations/README.md)
+- [Combinatorics of groups and algebras](combinatorics-of-groups-and-hopf-algebras/README.md)
 - [Inversions of words and q-multinomial coefficients](word-inversions/README.md)

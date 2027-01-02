@@ -157,52 +157,35 @@ private lemma isKilling (hn : n ≠ ⊤)
     LieAlgebra.IsKilling ℝ L := by
   constructor
   set J := LieIdeal.killingCompl ℝ L ⊤
-  have hJ : ∀ x ∈ J, T x ∈ J := by
+  let f : L →ₗ⁅ℝ⁆ L := { T with map_lie' := fun {x y} => hT x y }
+  have hJ : J ≤ J.comap f := by
     intro x hx
-    rw [LieIdeal.mem_killingCompl] at hx ⊢
+    rw [LieIdeal.mem_comap, LieIdeal.mem_killingCompl]
     intro y _
-    have h1 := hx (T.symm y) (LieSubmodule.mem_top _)
+    have h1 := (LieIdeal.mem_killingCompl ℝ L ⊤).mp hx (T.symm y) (LieSubmodule.mem_top _)
     rwa [← killingForm_map hT, LinearEquiv.apply_symm_apply] at h1
-  have hJs : LieAlgebra.IsSolvable J := by
-    refine LieIdeal.isSolvable_of_killingForm_apply_lie_eq_zero _ fun x hx y _ => ?_
-    rw [LieModule.traceForm_comm]
-    exact (LieIdeal.mem_killingCompl ℝ L ⊤).mp hx y (LieSubmodule.mem_top y)
-  have hD : ∀ k : ℕ, ∀ x ∈ LieAlgebra.derivedSeriesOfIdeal ℝ L k J,
-      T x ∈ LieAlgebra.derivedSeriesOfIdeal ℝ L k J := by
-    intro k
+  have hJs : LieAlgebra.IsSolvable J :=
+    (LieAlgebra.LieIdeal.solvable_iff_le_radical ℝ L J).mpr
+      (LieAlgebra.killingCompl_top_le_radical ℝ L)
+  have hD (k : ℕ) : LieAlgebra.derivedSeriesOfIdeal ℝ L k J ≤
+      (LieAlgebra.derivedSeriesOfIdeal ℝ L k J).comap f := by
     induction k with
     | zero => exact hJ
     | succ k ih =>
-      intro x hx
-      rw [LieAlgebra.derivedSeriesOfIdeal_succ] at hx ⊢
-      rw [← LieSubmodule.mem_toSubmodule, LieSubmodule.lieIdeal_oper_eq_linear_span'] at hx
-      induction hx using Submodule.span_induction with
-      | mem x hx =>
-        obtain ⟨a, ha, b, hb, rfl⟩ := hx
-        rw [hT]
-        exact LieSubmodule.lie_mem_lie (ih a ha) (ih b hb)
-      | zero => rw [map_zero]; exact LieSubmodule.zero_mem _
-      | add a b _ _ ha hb => rw [map_add]; exact add_mem ha hb
-      | smul c a _ ha => rw [map_smul]; exact SMulMemClass.smul_mem c ha
+      rw [LieAlgebra.derivedSeriesOfIdeal_succ]
+      exact (LieSubmodule.mono_lie ih ih).trans (LieIdeal.comap_bracket_le f)
   -- the last nonzero term of the derived series is commutative and stable
   rw [← LieAlgebra.abelian_of_solvable_ideal_eq_bot_iff]
-  set I := LieAlgebra.derivedAbelianOfIdeal J with hIdef
-  have hIT : ∀ x ∈ I, T x ∈ I := by
-    rw [hIdef]
-    unfold LieAlgebra.derivedAbelianOfIdeal
+  set I := LieAlgebra.derivedAbelianOfIdeal J
+  have hIT : I ≤ I.comap f := by
+    unfold I LieAlgebra.derivedAbelianOfIdeal
     split
-    · intro x hx
-      rw [LieSubmodule.mem_bot] at hx ⊢
-      rw [hx, map_zero]
-    · exact hD _
+    exacts [bot_le, hD _]
   have hI : IsLieAbelian I := LieAlgebra.abelian_derivedAbelianOfIdeal J
   have habel : ∀ x ∈ I, ∀ y ∈ I, ⁅x, y⁆ = 0 := fun x hx y hy => by
     simpa using congrArg Subtype.val (hI.trivial (⟨x, hx⟩ : I) (⟨y, hy⟩ : I))
   by_cases hS : (I : Submodule ℝ L) ⊓ n = ⊥
-  · have h0 := hstab (I : Submodule ℝ L) hIT fun x hx hx' => by
-      have : x ∈ (I : Submodule ℝ L) ⊓ n := ⟨hx, hx'⟩
-      rwa [hS, Submodule.mem_bot] at this
-    simpa using h0
+  · simpa using hstab I hIT (Submodule.disjoint_def.mp (disjoint_iff.mpr hS))
   · have hIn : (I : Submodule ℝ L) ≤ n := fun x hx => hnorm _ inf_le_right hS x fun s hs => by
       rw [habel x hx s hs.1]; exact Submodule.zero_mem _
     refine (hn (Submodule.eq_top_iff'.mpr fun x => ?_)).elim
@@ -230,17 +213,12 @@ private lemma isNilpotent_of_imaginary (B : L →ₗ[ℝ] L) (h : ∀ l : ℂ, C
       (Multiset.mem_map_of_mem _ hzr)
     rw [pow_two, Complex.mul_re, hr z hzr] at h0
     exact Complex.ext (hr z hzr) (show z.im = 0 by nlinarith)
-  have hX : p = Polynomial.X ^ Multiset.card p.roots := by
-    have he : p.roots.map (fun a => Polynomial.X - Polynomial.C a) =
-        p.roots.map fun _ => Polynomial.X :=
-      Multiset.map_congr rfl fun z hz' => by rw [hz z hz', Polynomial.C_0, sub_zero]
-    conv_lhs => rw [(IsAlgClosed.splits p).eq_prod_roots]
-    rw [he, Multiset.map_const', Multiset.prod_replicate,
-      ((LinearMap.charpoly_monic B).map _).leadingCoeff, Polynomial.C_1, one_mul]
-  have hX' : B.charpoly = Polynomial.X ^ Multiset.card p.roots :=
-    Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective
-      (by rw [Polynomial.map_pow, Polynomial.map_X]; exact hX)
-  exact ⟨Multiset.card p.roots, by simpa [hX'] using LinearMap.aeval_self_charpoly B⟩
+  have hX : B.charpoly = Polynomial.X ^ Multiset.card p.roots := by
+    apply Polynomial.map_injective (algebraMap ℝ ℂ) (algebraMap ℝ ℂ).injective
+    rw [(IsAlgClosed.splits _).eq_prod_roots_of_monic (B.charpoly_monic.map _),
+      Multiset.eq_replicate_card.mpr hz]
+    simp
+  exact ⟨Multiset.card p.roots, by simpa [hX] using LinearMap.aeval_self_charpoly B⟩
 
 private lemma false_of_isKilling [LieAlgebra.IsKilling ℝ L]
     (hnorm : ∀ S : Submodule ℝ L, S ≤ n → S ≠ ⊥ → ∀ x, (∀ s ∈ S, ⁅x, s⁆ ∈ S) → x ∈ n)
@@ -252,9 +230,8 @@ private lemma false_of_isKilling [LieAlgebra.IsKilling ℝ L]
     by_contra hnot
     obtain ⟨f, hf, hf0⟩ := Submodule.exists_le_ker_of_notMem hnot
     have hnd := LieAlgebra.IsKilling.killingForm_nondegenerate ℝ L
-    obtain ⟨z, rfl⟩ : ∃ z, killingForm ℝ L z = f := by
-      obtain ⟨z, hz⟩ := (LinearMap.BilinForm.toDual _ hnd).surjective f
-      exact ⟨z, by rw [← hz]; ext w; simp [LinearMap.BilinForm.toDual_def]⟩
+    obtain ⟨z, rfl⟩ : ∃ z, killingForm ℝ L z = f :=
+      (LinearMap.BilinForm.toDual _ hnd).surjective f
     have hzu : ⁅z, u⁆ = 0 := hnd.1 _ fun w => by
       rw [LieModule.traceForm_apply_lie_apply]
       exact hf0 ⟨w, rfl⟩

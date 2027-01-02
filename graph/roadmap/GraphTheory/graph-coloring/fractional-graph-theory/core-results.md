@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Duality of fractional matching and fractional vertex cover, with half-integral extreme points on the vertex cover side
-2. The fractional Tutte theorem on fractional perfect matchings
-3. Fractional chromatic number as the least ratio of multiple colourings
-4. Fractional chromatic number of a vertex-transitive graph by its independence number
-5. Fractional chromatic number of Kneser graphs
-6. Lovász's logarithmic bound of the chromatic by the fractional chromatic number
-7. The fractional chromatic number of Mycielski's graphs
-8. Fractional arboricity and the maximum density of subgraphs
-9. Fuzzy graphs and preservation of maximum bottleneck connectivity by a maximum-weight spanning tree
+- The fractional Tutte theorem on fractional perfect matchings: [The fractional Tutte theorem](fractional-tutte-theorem.md)
+- Fractional chromatic number of a vertex-transitive graph by its independence number: [The fractional chromatic number of a finite vertex-transitive graph](vertex-transitive-graphs.md)
+- Lovász's logarithmic bound of the chromatic by the fractional chromatic number: [Lovász's bound of the chromatic number by the fractional chromatic number](lovasz-logarithmic-bound.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Duality of fractional matching and fractional vertex cover, with half-integral extreme points on the vertex cover side; a part, a special case or a related result is on [LP rounding for weighted vertex cover](../../../ComputerScience/approximation-algorithms/lp-based-approximation/lp-rounding-for-weighted-vertex-cover.md) and on [Fractional matching polytope and Balinski's half-integrality theorem](../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/fractional-matching-polytope-and-half-integrality.md)
+2. Fractional chromatic number as the least ratio of multiple colourings
+3. Fractional chromatic number of Kneser graphs; a part, a special case or a related result is on [The fractional chromatic number of a finite vertex-transitive graph](vertex-transitive-graphs.md)
+4. The fractional chromatic number of Mycielski's graphs; a part, a special case or a related result is on [Mycielski's theorem](../chromatic-number-girth-and-cycle-lengths/mycielski-theorem.md)
+5. Fractional arboricity and the maximum density of subgraphs; a part, a special case or a related result is on [Nash–Williams arboricity theorem](../../graph-invariants-and-labelings/nash-williams-arboricity-theorem/nash-williams-arboricity.md)
+6. Fuzzy graphs and preservation of maximum bottleneck connectivity by a maximum-weight spanning tree; a part, a special case or a related result is on [Minimum spanning trees contain bottleneck paths](../../../ComputerScience/computational-geometry/curve-similarity/minimum-spanning-trees-contain-bottleneck-paths.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

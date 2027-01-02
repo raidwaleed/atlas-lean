@@ -1,4 +1,4 @@
-# Sums of Gram matrices orthogonalize
+# The sum of two Gram matrices with complementary null spaces orthogonalizes these null spaces
 
 For complementary real subspaces `V₁` and `V₂` of
 `ι → ℝ` and real matrices `A` and `B` with `ι` columns whose null spaces are `V₂` and `V₁`, the

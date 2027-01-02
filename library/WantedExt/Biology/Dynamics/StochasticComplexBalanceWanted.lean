@@ -40,13 +40,16 @@ network with finitely many species and reactions.
    reversible.
 2. Under mass action with positive rate constants `κ` (intensities `N.propensity κ`,
    `κ r ∏_s x_s! / (x_s - src_s)!`, zero unless `N.src r ≤ x`), let `Γ` be an irreducible
-   component. Then `Γ` carries a complex balanced stationary distribution if and only if the
-   deterministic `Γ`-system (the `Γ`-network with the rate constants `κ r` of its reactions) is
-   complex balanced: some `c : S → ℝ`, positive at every species of `gammaSpecies N Γ`,
-   satisfies `IsComplexBalanced` for it. In that case, for every complex balanced stationary
+   component. If the deterministic `Γ`-system (the `Γ`-network with the rate constants `κ r` of
+   its reactions) is complex balanced, that is, some `c : S → ℝ`, positive at every species of
+   `gammaSpecies N Γ`, satisfies `IsComplexBalanced` for it, then `Γ` carries a complex balanced
+   stationary distribution. In that case, for every complex balanced stationary
    distribution `π` on `Γ` and every such `c`, there is `M > 0` with
    `π x = M * ∏_{s ∈ gammaSpecies N Γ} c_s ^ x_s / x_s!` for all `x ∈ Γ`; since `π` sums to
    `1` and vanishes off `Γ`, `M` is the normalizing constant.
+
+The converse of the implication in part 2 fails in general: `Γ` can carry a complex balanced
+stationary distribution while the deterministic `Γ`-system is not complex balanced.
 
 Source: D. Cappelletti and C. Wiuf, "Product-form Poisson-like distributions and complex
 balanced reaction systems", SIAM J. Appl. Math. 76 (2016) 411–432, arXiv:1507.02195,
@@ -58,9 +61,9 @@ theorem_wanted complexBalancedDistribution_on_component (N : ReactionNetwork S �
       (gammaNetwork N Γ).IsWeaklyReversible) ∧
     ∀ κ : ρ → ℝ, (∀ r, 0 < κ r) → ∀ Γ : Set (S → ℕ),
       IsIrreducibleStateSpace N (N.propensity κ) Set.univ Γ →
-      ((∃ π, IsComplexBalancedStationaryOn N (N.propensity κ) Γ π) ↔
-          ∃ c : S → ℝ, (∀ s ∈ gammaSpecies N Γ, 0 < c s) ∧
-            (gammaNetwork N Γ).IsComplexBalanced (fun r => κ r.1) c) ∧
+      ((∃ c : S → ℝ, (∀ s ∈ gammaSpecies N Γ, 0 < c s) ∧
+            (gammaNetwork N Γ).IsComplexBalanced (fun r => κ r.1) c) →
+          ∃ π, IsComplexBalancedStationaryOn N (N.propensity κ) Γ π) ∧
         ∀ π, IsComplexBalancedStationaryOn N (N.propensity κ) Γ π →
           ∀ c : S → ℝ, (∀ s ∈ gammaSpecies N Γ, 0 < c s) →
             (gammaNetwork N Γ).IsComplexBalanced (fun r => κ r.1) c →

@@ -22,14 +22,6 @@ where in any $CCC$ path ($RLR$ or $LRL$) the middle circular arc sweeps an angle
 
 Existence of a length-minimizing curve follows from compactness of bounded-curvature $C^1$ curves in the $C^1$ topology (Arzelà–Ascoli). By the Pontryagin maximum principle on $\mathrm{SE}(2)$ with costate $\lambda = (\lambda_x, \lambda_y, \lambda_\theta)$ satisfying $\dot\lambda_x = 0$, $\dot\lambda_y = 0$, and $\dot\lambda_\theta = \lambda_x \sin\theta - \lambda_y \cos\theta$, the Hamiltonian is affine in $u \in [-1/\rho, 1/\rho]$ with switching function $\lambda_\theta$. Along any singular arc ($\lambda_\theta \equiv 0$) one has $\dot\lambda_\theta = 0$, forcing constant heading ($S$); along nonsingular arcs $u = \pm 1/\rho$ ($L$ or $R$). Geometric optimality eliminates $CSCS$, $CCCS$, and $CCC$ paths whose middle arc has angle $\le \pi$, leaving the six families (Dubins 1957; LaValle 2006, Chapter 15).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - L. E. Dubins, *On Curves of Minimal Length with a Constraint on Average Curvature, and with Prescribed Initial and Terminal Positions and Tangents*, American Journal of Mathematics 79(3) (1957), 497–516, [doi:10.2307/2372560](https://doi.org/10.2307/2372560), characterization of minimal-length bounded-curvature curves.

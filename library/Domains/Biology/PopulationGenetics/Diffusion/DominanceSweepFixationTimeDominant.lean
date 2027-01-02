@@ -47,8 +47,14 @@ namespace WantedExt.Biology.PopulationGenetics.Diffusion.DominanceSweepWanted
 
 open Domains.Biology.PopulationGenetics.Diffusion.DominanceSweep
 open MathlibExt.Biology.PopulationGenetics.Diffusion (diffusionGenerator fixationProb)
+open MathlibExt.Biology.PopulationGenetics.Diffusion.KimuraFixationProcess
+  (ae_stay_zero_of_supermartingale)
 
 section Helpers
+
+/-- A real number in `[0, C]` has norm at most `C`. -/
+private theorem norm_le_of_mem_Icc {x C : ℝ} (hx : x ∈ Icc 0 C) : ‖x‖ ≤ C :=
+  (Real.norm_of_nonneg hx.1).trans_le hx.2
 
 /-- The primitive of the reflected scale density, with the constant factor removed. -/
 private noncomputable def reflectedScale (z : ℝ) : ℝ :=
@@ -64,6 +70,9 @@ private theorem continuous_exp_sq : Continuous (fun z : ℝ => exp (z ^ 2)) := b
 private theorem hasDerivAt_reflectedScale (z : ℝ) :
     HasDerivAt reflectedScale (exp (z ^ 2)) z :=
   (continuous_exp_sq.integral_hasStrictDerivAt 0 z).hasDerivAt
+
+private theorem continuous_reflectedScale : Continuous reflectedScale :=
+  continuous_iff_continuousAt.mpr fun z => (hasDerivAt_reflectedScale z).continuousAt
 
 private theorem reflectedScale_zero : reflectedScale 0 = 0 :=
   intervalIntegral.integral_same
@@ -198,16 +207,14 @@ private theorem mul_dawson_le_one {z : ℝ} (hz : 0 < z) : z * dawson z ≤ 1 :=
     _ ≤ ∫ t in Ioc 0 (z ^ 2), exp (-t) := by
       refine setIntegral_mono_on ?_ ?_ measurableSet_Ioc ?_
       · exact (Continuous.integrableOn_Icc (by fun_prop)).mono_set Ioc_subset_Icc_self
-      · have h : IntegrableOn (fun t : ℝ => exp (-t)) (Ioi 0) := by
-          simpa using integrableOn_exp_mul_Ioi (a := -1) (by norm_num) 0
-        exact h.mono_set Ioc_subset_Ioi_self
+      · exact (integrableOn_exp_neg_Ioi 0).mono_set Ioc_subset_Ioi_self
       · exact fun t ht => exp_le_exp.mpr (dawson_exponent_le ⟨ht.1.le, ht.2⟩)
     _ ≤ ∫ t in Ioi (0 : ℝ), exp (-t) := by
       apply setIntegral_mono_set
-      · simpa using integrableOn_exp_mul_Ioi (a := -1) (by norm_num) 0
+      · exact integrableOn_exp_neg_Ioi 0
       · exact ae_of_all _ fun t => (exp_pos (-t)).le
       · exact ae_of_all _ fun _ ht => ht.1
-    _ = 1 := by simpa using integral_exp_mul_Ioi (a := -1) (by norm_num) 0
+    _ = 1 := integral_exp_neg_Ioi_zero
 
 private theorem tendsto_mul_dawson : Tendsto (fun z => z * dawson z) atTop (𝓝 (1 / 2)) := by
   let f : ℝ → ℝ → ℝ := fun z t => (Ioc 0 (z ^ 2)).indicator
@@ -224,8 +231,7 @@ private theorem tendsto_mul_dawson : Tendsto (fun z => z * dawson z) atTop (𝓝
       · simp only [f, indicator_of_mem ht, Real.norm_of_nonneg (exp_pos _).le]
         exact exp_le_exp.mpr (dawson_exponent_le ⟨ht.1.le, ht.2⟩)
       · simp [f, ht, (exp_pos _).le]
-    · change IntegrableOn (fun t : ℝ => exp (-t)) (Ioi 0) volume
-      simpa using integrableOn_exp_mul_Ioi (a := -1) (by norm_num) 0
+    · exact integrableOn_exp_neg_Ioi 0
     · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
       have hsq : Tendsto (fun z : ℝ => z ^ 2) atTop atTop := tendsto_pow_atTop (by decide)
       have hdiv : Tendsto (fun z : ℝ => t ^ 2 / z ^ 2) atTop (𝓝 0) :=
@@ -333,8 +339,7 @@ private theorem sweepMeanTime_dominant {a : ℝ} (ha : 0 < a) :
     (sweepGreen (a ^ 2) 1 0) (a := 0) (b := a) ha.ne' 1
   simp only [div_self ha.ne', zero_div, sub_zero, sub_self, smul_eq_mul] at h
   rw [sweepMeanTime, ← h]
-  simp only [intervalIntegral.integral_of_le ha.le, integral_Ioc_eq_integral_Ioo]
-  exact setIntegral_congr_fun measurableSet_Ioo fun _ hz => sweepGreen_dominant_zero hz
+  exact intervalIntegral.integral_congr_Ioo_of_le ha.le fun _ hz => sweepGreen_dominant_zero hz
 
 private theorem dawson_le_inv {z : ℝ} (hz : 0 < z) : dawson z ≤ z⁻¹ := by
   rw [← one_div]
@@ -352,9 +357,7 @@ private theorem monotoneOn_reflectedScale_mul_exp :
     convert h.exp using 1
     ring
   apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
-  · have hc : Continuous reflectedScale :=
-      continuous_iff_continuousAt.mpr fun z => (hasDerivAt_reflectedScale z).continuousAt
-    exact (hc.mul (by fun_prop)).continuousOn
+  · exact (continuous_reflectedScale.mul (by fun_prop)).continuousOn
   · exact fun z _ =>
       ((hasDerivAt_reflectedScale z).mul (hd z)).differentiableAt.differentiableWithinAt
   · intro z hz
@@ -412,9 +415,6 @@ private theorem reflectedScale_div_nonneg_and_le_one {a z : ℝ} (ha : 0 < a) (h
   exact ⟨div_nonneg
     (by rw [← reflectedScale_zero]; exact strictMono_reflectedScale.monotone hz.1) hFa.le,
     (div_le_one hFa).mpr (strictMono_reflectedScale.monotone hz.2)⟩
-
-private theorem continuous_reflectedScale : Continuous reflectedScale :=
-  continuous_iff_continuousAt.mpr fun z => (hasDerivAt_reflectedScale z).continuousAt
 
 private theorem continuous_dawson : Continuous dawson :=
   continuous_reflectedScale.div continuous_exp_sq (fun z => (exp_pos (z ^ 2)).ne')
@@ -583,6 +583,12 @@ private theorem tendsto_scaled_gap_atTop {z : ℝ → ℝ}
   filter_upwards [hz, eventually_gt_atTop (0 : ℝ)] with a hza ha
   nlinarith [mul_le_mul_of_nonneg_left hza ha.le]
 
+private theorem tendsto_scaleRatio_const {z : ℝ} (hz : 0 ≤ z) :
+    Tendsto (fun a => reflectedScale z / reflectedScale a) atTop (𝓝 0) :=
+  tendsto_reflectedScale_div_of_gap (z := fun _ => z)
+    ((eventually_ge_atTop z).mono fun _ ha => ⟨hz, ha⟩)
+    (tendsto_scaled_gap_atTop (tendsto_half_atTop.eventually (eventually_ge_atTop z)))
+
 private theorem tendsto_left_log_kernel {t : ℝ} (ht : t ∈ Ioo 0 1) :
     Tendsto (fun a : ℝ => meanCorrection a (a ^ t) * a ^ t) atTop (𝓝 1) := by
   have hz := tendsto_rpow_atTop ht.1
@@ -647,21 +653,20 @@ private theorem measurable_meanCorrection (a : ℝ) : Measurable (meanCorrection
   unfold meanCorrection
   fun_prop
 
-private theorem meanCorrection_mul_le_four {a z : ℝ} (hz : 0 < z) (ha : 0 < a)
-    (hh : z ≤ a / 2) : meanCorrection a z * z ≤ 4 := by
+/-- For `0 < a` and `0 < z ≤ a / 2`, the correction kernel is at most `4 * dawson z`. -/
+private theorem meanCorrection_le_four_mul_dawson {a z : ℝ} (hz : 0 < z) (ha : 0 < a)
+    (hh : z ≤ a / 2) : meanCorrection a z ≤ 4 * dawson z := by
   have hza : z < a := hh.trans_lt (by linarith)
   have hr := reflectedScale_div_nonneg_and_le_one ha ⟨hz.le, hza.le⟩
-  have hd : 0 < 1 - z / a := sub_pos.mpr ((div_lt_one ha).mpr hza)
   have hhalf : z / a ≤ 1 / 2 := (div_le_iff₀ ha).2 (by linarith)
-  unfold meanCorrection
-  rw [div_mul_eq_mul_div, div_le_iff₀ hd]
-  calc
-    _ ≤ 2 * dawson z * 1 * z :=
-      mul_le_mul_of_nonneg_right
-        (mul_le_mul_of_nonneg_left (sub_le_self 1 hr.1)
-          (mul_nonneg zero_le_two (dawson_nonneg hz.le))) hz.le
-    _ ≤ 2 := by nlinarith [mul_dawson_le_one hz]
-    _ ≤ _ := by linarith
+  have hD := dawson_nonneg hz.le
+  rw [meanCorrection, div_le_iff₀ (sub_pos.mpr ((div_lt_one ha).mpr hza))]
+  nlinarith only [mul_nonneg hD hr.1, mul_nonneg hD (sub_nonneg.mpr hhalf)]
+
+private theorem meanCorrection_mul_le_four {a z : ℝ} (hz : 0 < z) (ha : 0 < a)
+    (hh : z ≤ a / 2) : meanCorrection a z * z ≤ 4 := by
+  nlinarith only [mul_le_mul_of_nonneg_right (meanCorrection_le_four_mul_dawson hz ha hh) hz.le,
+    mul_dawson_le_one hz]
 
 private theorem meanCorrection_reflect_mul_eq {a d : ℝ} (ha : 0 < a) (hd : 0 < d) :
     meanCorrection a (a - d) * d =
@@ -687,79 +692,61 @@ private theorem meanCorrection_reflect_mul_le_four {a d : ℝ} (hd : 0 < d) (ha 
       rw [← div_eq_mul_inv, div_le_iff₀ hz]
       linarith
 
+/-- The substitution `z = a ^ t` for a family of kernels. Let `l ≤ 0` and let every `g a` be
+measurable. Suppose that, for `a > 2`, `g a` is continuous on `[a ^ l, a / 2]` and
+`0 ≤ g a z * z ≤ 4` there, and that `g a (a ^ t) * a ^ t` tends to `1` as `a → ∞` for every
+`t ∈ (l, 1)`. Then the integral of `g a` over that interval, divided by `log a`, tends to
+`1 - l`. -/
+private theorem tendsto_integral_rpow_div_log {l : ℝ} (hl : l ≤ 0) {g : ℝ → ℝ → ℝ}
+    (hm : ∀ a, Measurable (g a))
+    (hc : ∀ a, 2 < a → ContinuousOn (g a) (Icc (a ^ l) (a / 2)))
+    (hB : ∀ a, 2 < a → ∀ z ∈ Icc (a ^ l) (a / 2), g a z * z ∈ Icc 0 4)
+    (hg : ∀ t ∈ Ioo l 1, Tendsto (fun a => g a (a ^ t) * a ^ t) atTop (𝓝 1)) :
+    Tendsto (fun a => (∫ z in a ^ l..a / 2, g a z) / log a) atTop (𝓝 (1 - l)) := by
+  refine (tendsto_integral_moving_endpoint (B := 4) (f := fun a t => g a (a ^ t) * a ^ t)
+    (hl.trans_lt one_pos) tendsto_log_half_div_log eventually_log_half_div_log_lt_one
+    ?_ ?_ (by norm_num) hg).congr' ?_
+  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
+    have hp : Measurable (fun t : ℝ => a ^ t) := by fun_prop
+    exact (((hm a).comp hp).mul hp).aestronglyMeasurable
+  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha t ht
+    exact norm_le_of_mem_Icc (hB a ha _ (rpow_mem_Icc_half ha ⟨ht.1.le, ht.2⟩))
+  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
+    have ha1 : 1 < a := by linarith
+    have hb0 : 0 ≤ log (a / 2) / log a :=
+      div_nonneg (log_nonneg (by linarith)) (log_pos ha1).le
+    rw [← integral_rpow_substitution ha1 (hl.trans hb0)
+      (by simpa only [rpow_log_half ha] using hc a ha), rpow_log_half ha]
+
 private theorem tendsto_meanCorrection_left :
     Tendsto (fun a : ℝ => (∫ z in (1 : ℝ)..a / 2, meanCorrection a z) / log a)
       atTop (𝓝 1) := by
-  let b : ℝ → ℝ := fun a => log (a / 2) / log a
-  have hm (a : ℝ) (ha : 2 < a) : Continuous (fun t : ℝ => a ^ t) := by
-    simp_rw [rpow_def_of_pos (by linarith : 0 < a)]
-    fun_prop
-  have h := tendsto_integral_moving_endpoint (l := 0) (r := 1) (B := 4) (b := b)
-    (f := fun a t => meanCorrection a (a ^ t) * a ^ t) zero_lt_one
-    tendsto_log_half_div_log eventually_log_half_div_log_lt_one ?_ ?_ (by norm_num)
-    (fun _ ht => tendsto_left_log_kernel ht)
-  · rw [sub_zero] at h
-    refine h.congr' ?_
-    filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
-    have ha1 : 1 < a := by linarith
-    have hb0 : 0 ≤ b a := div_nonneg (log_nonneg (by linarith)) (log_pos ha1).le
-    have htop : a ^ b a = a / 2 := rpow_log_half ha
-    have hc : ContinuousOn (meanCorrection a) (Icc (a ^ (0 : ℝ)) (a ^ b a)) := by
-      apply (continuousOn_meanCorrection a).mono
-      rw [rpow_zero, htop]
-      intro z hz
-      exact ⟨zero_lt_one.trans_le hz.1, hz.2.trans_lt (by linarith)⟩
-    rw [← integral_rpow_substitution ha1 hb0 hc, rpow_zero, htop]
-  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
-    exact (((measurable_meanCorrection a).comp (hm a ha).measurable).mul
-      (hm a ha).measurable).aestronglyMeasurable
-  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
-    intro t ht
-    have ha0 : 0 < a := by linarith
-    have h := rpow_mem_Icc_half ha (show t ∈ Icc 0 (b a) from ⟨ht.1.le, ht.2⟩)
-    have hz : 0 < a ^ t := rpow_pos_of_pos ha0 _
-    rw [Real.norm_of_nonneg (mul_nonneg (meanCorrection_nonneg
-      ⟨hz, h.2.trans_lt (by linarith)⟩) hz.le)]
-    exact meanCorrection_mul_le_four hz ha0 h.2
+  have hI (a : ℝ) (ha : 2 < a) (z : ℝ) (hz : z ∈ Icc (a ^ (0 : ℝ)) (a / 2)) : z ∈ Ioo 0 a := by
+    rw [rpow_zero] at hz
+    exact ⟨one_pos.trans_le hz.1, hz.2.trans_lt (by linarith)⟩
+  simpa only [rpow_zero, sub_zero] using tendsto_integral_rpow_div_log le_rfl
+    measurable_meanCorrection (fun a ha => (continuousOn_meanCorrection a).mono (hI a ha))
+    (fun a ha z hz => have h := hI a ha z hz
+      ⟨mul_nonneg (meanCorrection_nonneg h) h.1.le,
+        meanCorrection_mul_le_four h.1 (h.1.trans h.2) hz.2⟩)
+    (fun _ => tendsto_left_log_kernel)
 
 private theorem tendsto_meanCorrection_right :
     Tendsto (fun a : ℝ => (∫ z in a / 2..a - a⁻¹, meanCorrection a z) / log a)
       atTop (𝓝 2) := by
-  let b : ℝ → ℝ := fun a => log (a / 2) / log a
-  have hm (a : ℝ) (ha : 2 < a) : Continuous (fun t : ℝ => a ^ t) := by
-    simp_rw [rpow_def_of_pos (by linarith : 0 < a)]
-    fun_prop
-  have h := tendsto_integral_moving_endpoint (l := -1) (r := 1) (B := 4) (b := b)
-    (f := fun a t => meanCorrection a (a - a ^ t) * a ^ t) (by norm_num)
-    tendsto_log_half_div_log eventually_log_half_div_log_lt_one ?_ ?_ (by norm_num)
-    (fun _ ht => tendsto_right_log_kernel ht)
-  · norm_num at h
-    refine h.congr' ?_
-    filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
-    have ha1 : 1 < a := by linarith
-    have hb0 : 0 ≤ b a := div_nonneg (log_nonneg (by linarith)) (log_pos ha1).le
-    have htop : a ^ b a = a / 2 := rpow_log_half ha
-    have hc : ContinuousOn (fun z => meanCorrection a (a - z)) (Icc (a ^ (-1 : ℝ)) (a ^ b a)) := by
-      apply (continuousOn_meanCorrection a).comp (continuous_const.sub continuous_id).continuousOn
-      rw [rpow_neg_one, htop]
-      intro z hz
-      have hpos := (inv_pos.mpr (zero_lt_one.trans ha1)).trans_le hz.1
-      change a - z ∈ Ioo 0 a
-      exact ⟨by linarith [hz.2], sub_lt_self _ hpos⟩
-    rw [← integral_rpow_substitution ha1 (by linarith) hc, rpow_neg_one, htop,
-      intervalIntegral.integral_comp_sub_left (f := meanCorrection a)]
-    rw [show a - a / 2 = a / 2 by ring]
-  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
-    exact (((measurable_meanCorrection a).comp
-      (measurable_const.sub (hm a ha).measurable)).mul (hm a ha).measurable).aestronglyMeasurable
-  · filter_upwards [eventually_gt_atTop (2 : ℝ)] with a ha
-    intro t ht
-    have ha0 : 0 < a := by linarith
-    have h := rpow_mem_Icc_half ha (show t ∈ Icc (-1) (b a) from ⟨ht.1.le, ht.2⟩)
-    have hd : 0 < a ^ t := rpow_pos_of_pos ha0 _
-    rw [Real.norm_of_nonneg (mul_nonneg (meanCorrection_nonneg
-      ⟨by linarith [h.2], sub_lt_self _ hd⟩) hd.le)]
-    exact meanCorrection_reflect_mul_le_four hd ha0 h.2
+  have hI (a : ℝ) (ha : 2 < a) (z : ℝ) (hz : z ∈ Icc (a ^ (-1 : ℝ)) (a / 2)) :
+      0 < z ∧ a - z ∈ Ioo 0 a := by
+    have hz0 := (rpow_pos_of_pos (by linarith : 0 < a) _).trans_le hz.1
+    exact ⟨hz0, by linarith [hz.2], sub_lt_self _ hz0⟩
+  have h := tendsto_integral_rpow_div_log (l := -1) (g := fun a z => meanCorrection a (a - z))
+    (by norm_num) (fun a => (measurable_meanCorrection a).comp (measurable_const.sub measurable_id))
+    (fun a ha => (continuousOn_meanCorrection a).comp (by fun_prop) fun z hz => (hI a ha z hz).2)
+    (fun a ha z hz => have h := hI a ha z hz
+      ⟨mul_nonneg (meanCorrection_nonneg h.2) h.1.le,
+        meanCorrection_reflect_mul_le_four h.1 (by linarith) hz.2⟩)
+    (fun _ => tendsto_right_log_kernel)
+  simpa only [intervalIntegral.integral_comp_sub_left (f := meanCorrection _), rpow_neg_one,
+    sub_half, sub_neg_eq_add, one_add_one_eq_two] using h
 
 private theorem tendsto_bounded_div_log {f : ℝ → ℝ} {B : ℝ}
     (hb : ∀ᶠ a in atTop, 0 ≤ f a ∧ f a ≤ B) :
@@ -784,16 +771,8 @@ private theorem meanCorrection_left_end_le {a : ℝ} (ha : 2 < a)
     _ ≤ ∫ z in (0 : ℝ)..1, (4 : ℝ) := by
       refine intervalIntegral.integral_mono_on_of_le_Ioo zero_le_one hi
         intervalIntegrable_const fun z hz => ?_
-      have hza : z < a := hz.2.trans (by linarith)
-      have hr := reflectedScale_div_nonneg_and_le_one ha0 ⟨hz.1.le, hza.le⟩
-      have hd : 0 < 1 - z / a := sub_pos.mpr ((div_lt_one ha0).mpr hza)
-      have hhalf : z / a ≤ 1 / 2 := (div_le_iff₀ ha0).2 (by linarith [hz.2])
-      rw [meanCorrection, div_le_iff₀ hd]
-      calc
-        _ ≤ 2 * dawson z * 1 := mul_le_mul_of_nonneg_left (sub_le_self 1 hr.1)
-          (mul_nonneg zero_le_two (dawson_nonneg hz.1.le))
-        _ ≤ 2 := by linarith [(dawson_le_self hz.1.le).trans hz.2.le]
-        _ ≤ _ := by linarith
+      linarith [meanCorrection_le_four_mul_dawson hz.1 ha0 (by linarith [hz.2]),
+        dawson_le_self hz.1.le, hz.2]
     _ = 4 := by simp
 
 private theorem inv_le_half {a : ℝ} (ha : 2 < a) : a⁻¹ ≤ a / 2 := by
@@ -899,6 +878,17 @@ private theorem limitingMeanKernel_le_inv_sq {z : ℝ} (hz : 0 < z) :
       (mul_le_mul_of_nonneg_left (dawson_le_inv hz) zero_le_two) hz.le
     _ = _ := by field_simp
 
+private theorem meanKernel_eq {a z : ℝ} (hz : z ∈ Ioo 0 a) :
+    meanKernel a z =
+      limitingMeanKernel z + meanCorrection a z / a - scaleRatioCorrection a z := by
+  have ha := hz.1.trans hz.2
+  have hd : 0 < 1 - z / a := sub_pos.mpr ((div_lt_one ha).mpr hz.2)
+  have hz0 := hz.1.ne'
+  have hq := (reflectedScale_pos ha).ne'
+  unfold meanKernel scaleRatioCorrection meanCorrection limitingMeanKernel
+  field_simp [sub_ne_zero.mpr hz.2.ne']
+  ring
+
 private theorem integral_meanKernel_split {a : ℝ} (ha : 0 < a)
     (hc : IntervalIntegrable (meanCorrection a) volume 0 a)
     (hr : IntervalIntegrable (scaleRatioCorrection a) volume 0 a) :
@@ -912,15 +902,7 @@ private theorem integral_meanKernel_split {a : ℝ} (ha : 0 < a)
   rw [sweepMeanTime_dominant ha, ← intervalIntegral.integral_div,
     ← intervalIntegral.integral_add hb (hc.div_const _),
     ← intervalIntegral.integral_sub (hb.add (hc.div_const _)) hr]
-  simp only [intervalIntegral.integral_of_le ha.le, integral_Ioc_eq_integral_Ioo]
-  apply setIntegral_congr_fun measurableSet_Ioo
-  intro z hz
-  have hd : 0 < 1 - z / a := sub_pos.mpr ((div_lt_one ha).mpr hz.2)
-  have h := hz.1.ne'
-  have hq := (reflectedScale_pos ha).ne'
-  unfold scaleRatioCorrection meanCorrection limitingMeanKernel
-  field_simp [sub_ne_zero.mpr hz.2.ne']
-  ring
+  exact intervalIntegral.integral_congr_Ioo_of_le ha.le fun _ hz => meanKernel_eq hz
 
 private theorem integral_limitingMeanKernel_tail {a : ℝ} (ha : 0 < a) :
     0 ≤ a * (∫ z in Ioi a, limitingMeanKernel z) ∧
@@ -1027,11 +1009,8 @@ private theorem tendsto_scaled_mean_sub :
 private theorem sweepMeanTime_dominant_isEquivalent :
     (fun α => sweepMeanTime α 1 - π ^ ((3 : ℝ) / 2) / (2 * √α)) ~[atTop]
       fun α => 3 * log α / (2 * α) := by
-  have hs : Tendsto (√·) atTop atTop := by
-    refine tendsto_atTop_atTop.2 fun b => ⟨b ^ 2, fun x hx => ?_⟩
-    exact (le_abs_self b).trans (by rw [← sqrt_sq_eq_abs]; exact sqrt_le_sqrt hx)
   apply isEquivalent_of_tendsto_one
-  have h := (tendsto_scaled_mean_sub.comp hs).div_const 3
+  have h := (tendsto_scaled_mean_sub.comp tendsto_sqrt_atTop).div_const 3
   norm_num at h
   refine h.congr' ?_
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with α hα
@@ -1048,17 +1027,6 @@ private noncomputable def truncatedMeanKernel (a : ℝ) : ℝ → ℝ :=
 
 private noncomputable def positiveMeanKernel : ℝ → ℝ :=
   (Ioi 0).indicator limitingMeanKernel
-
-private theorem meanKernel_eq {a z : ℝ} (hz : z ∈ Ioo 0 a) :
-    meanKernel a z =
-      limitingMeanKernel z + meanCorrection a z / a - scaleRatioCorrection a z := by
-  have ha := hz.1.trans hz.2
-  have hd : 0 < 1 - z / a := sub_pos.mpr ((div_lt_one ha).mpr hz.2)
-  have hz0 := hz.1.ne'
-  have hq := (reflectedScale_pos ha).ne'
-  unfold meanKernel scaleRatioCorrection meanCorrection limitingMeanKernel
-  field_simp [sub_ne_zero.mpr hz.2.ne']
-  ring
 
 private theorem integrable_positiveMeanKernel : Integrable positiveMeanKernel :=
   integral_dawson_div.1.integrable_indicator measurableSet_Ioi
@@ -1123,9 +1091,7 @@ private theorem tendsto_integral_truncatedMeanKernel :
 private theorem tendsto_truncatedMeanKernel (z : ℝ) :
     Tendsto (fun a => truncatedMeanKernel a z) atTop (𝓝 (positiveMeanKernel z)) := by
   by_cases hz : 0 < z
-  · have hr := tendsto_reflectedScale_div_of_gap (z := fun _ => z)
-      ((eventually_ge_atTop z).mono fun _ ha => ⟨hz.le, ha⟩)
-      (tendsto_scaled_gap_atTop (tendsto_half_atTop.eventually (eventually_ge_atTop z)))
+  · have hr := tendsto_scaleRatio_const hz.le
     have hq : Tendsto (fun a : ℝ => z / a) atTop (𝓝 0) :=
       tendsto_const_nhds.div_atTop tendsto_id
     have ht := ((tendsto_const_nhds (x := 2 * dawson z)).div
@@ -1265,12 +1231,6 @@ private theorem limitingVarianceFactor_mem_Icc (p : ℝ × ℝ) :
     exact reflectedScale_div_nonneg_and_le_one (h.1.trans h.2) ⟨h.1.le, h.2.le⟩
   · rw [limitingVarianceFactor, indicator_of_notMem h]
     exact ⟨le_rfl, zero_le_one⟩
-
-private theorem tendsto_scaleRatio_const {z : ℝ} (hz : 0 ≤ z) :
-    Tendsto (fun a => reflectedScale z / reflectedScale a) atTop (𝓝 0) :=
-  tendsto_reflectedScale_div_of_gap (z := fun _ => z)
-    ((eventually_ge_atTop z).mono fun _ ha => ⟨hz, ha⟩)
-    (tendsto_scaled_gap_atTop (tendsto_half_atTop.eventually (eventually_ge_atTop z)))
 
 private theorem tendsto_varianceFactor (p : ℝ × ℝ) :
     Tendsto (fun a => varianceFactor a p) atTop (𝓝 (limitingVarianceFactor p)) := by
@@ -1454,10 +1414,7 @@ private theorem sweepTimeVariance_dominant_isEquivalent :
   let c : ℝ := 2 * ∫ p, limitingVarianceIntegrand p ∂(volume.prod volume)
   have hc : 0 < c := mul_pos zero_lt_two integral_limitingVarianceIntegrand_pos
   refine ⟨c, hc, isEquivalent_of_tendsto_one ?_⟩
-  have hs : Tendsto (√·) atTop atTop := by
-    refine tendsto_atTop_atTop.2 fun b => ⟨b ^ 2, fun x hx => ?_⟩
-    exact (le_abs_self b).trans (by rw [← sqrt_sq_eq_abs]; exact sqrt_le_sqrt hx)
-  have h := (tendsto_scaled_sweepTimeVariance.comp hs).div_const c
+  have h := (tendsto_scaled_sweepTimeVariance.comp tendsto_sqrt_atTop).div_const c
   change Tendsto _ _ (𝓝 (c / c)) at h
   rw [div_self hc.ne'] at h
   refine h.congr' ?_
@@ -1986,115 +1943,6 @@ private theorem poissonPotential_pos (α : ℝ) {x : ℝ} (hx : x < 1) :
 
 /-! ### Absorption at one -/
 
-/-- The finite observation argument for absorption in `KimuraFixationProcess` also applies
-when conditional expectations are decreasing. -/
-private theorem integral_finite_crossing [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ}
-    (hY : StronglyAdapted ℱ Y) (hi : ∀ t, Integrable (Y t) μ)
-    (hdec : ∀ ⦃s t⦄, s ≤ t → ∀ ⦃E : Set Ω⦄, MeasurableSet[ℱ s] E →
-      (∫ ω in E, Y t ω ∂μ) ≤ ∫ ω in E, Y s ω ∂μ)
-    (t : ℝ≥0) (δ : ℝ) (S : Finset ℝ≥0) (ht : ∀ r ∈ S, r ≤ t) :
-    (∫ ω in {ω | ∃ r ∈ S, Y r ω ≤ δ}, Y t ω ∂μ) ≤
-      ∫ _ in {ω | ∃ r ∈ S, Y r ω ≤ δ}, δ ∂μ := by
-  classical
-  revert ht
-  induction S using Finset.induction_on_max with
-  | empty => simp
-  | @insert a S hmax ih =>
-    intro ht
-    let E : Set Ω := {ω | ∃ r ∈ S, Y r ω ≤ δ}
-    let A : Set Ω := {ω | Y a ω ≤ δ} \ E
-    have hE : MeasurableSet[ℱ a] E := by
-      have he : E = ⋃ r ∈ S, {ω | Y r ω ≤ δ} := by ext; simp [E]
-      rw [he]
-      exact Finset.measurableSet_biUnion S fun r hr =>
-        measurableSet_le ((hY r).mono (ℱ.mono (hmax r hr).le)).measurable measurable_const
-    have hA : MeasurableSet[ℱ a] A :=
-      (measurableSet_le (hY a).measurable measurable_const).diff hE
-    have hd : Disjoint E A := disjoint_sdiff_right
-    have he : {ω | ∃ r ∈ insert a S, Y r ω ≤ δ} = E ∪ A := by
-      ext ω
-      simp only [Finset.mem_insert, or_and_right, exists_or, exists_eq_left]
-      change (Y a ω ≤ δ ∨ ω ∈ E) ↔ ω ∈ E ∨ (Y a ω ≤ δ ∧ ω ∉ E)
-      tauto
-    have ha := ℱ.le a A hA
-    rw [he, setIntegral_union hd ha (hi t).integrableOn (hi t).integrableOn,
-      setIntegral_union hd ha (integrable_const δ).integrableOn (integrable_const δ).integrableOn]
-    refine add_le_add (ih (fun r hr => ht r (Finset.mem_insert_of_mem hr))) ?_
-    exact (hdec (ht a (Finset.mem_insert_self a S)) hA).trans
-      (setIntegral_mono_on (hi a).integrableOn (integrable_const δ).integrableOn ha
-        fun _ hω => hω.1)
-
-private theorem ae_absorption_of_setIntegral_le [IsProbabilityMeasure μ] {Y : ℝ≥0 → Ω → ℝ}
-    (hY : StronglyAdapted ℱ Y) (hi : ∀ t, Integrable (Y t) μ)
-    (hdec : ∀ ⦃s t⦄, s ≤ t → ∀ ⦃E : Set Ω⦄, MeasurableSet[ℱ s] E →
-      (∫ ω in E, Y t ω ∂μ) ≤ ∫ ω in E, Y s ω ∂μ)
-    (hY0 : ∀ t ω, 0 ≤ Y t ω) (hc : ∀ ω, Continuous fun t => Y t ω) :
-    ∀ᵐ ω ∂μ, ∀ s t, s ≤ t → Y s ω = 0 → Y t ω = 0 := by
-  classical
-  obtain ⟨u, hu⟩ := TopologicalSpace.exists_dense_seq ℝ≥0
-  have hfixed (t : ℝ≥0) : ∀ᵐ ω ∂μ, ∀ s, s < t → Y s ω = 0 → Y t ω = 0 := by
-    let E (δ : ℝ) : Set Ω := ⋃ k, {ω | Y (min (u k) t) ω ≤ δ}
-    have hm (δ : ℝ) : MeasurableSet (E δ) :=
-      MeasurableSet.iUnion fun k => measurableSet_le
-        ((hY (min (u k) t)).mono (ℱ.le _)).measurable measurable_const
-    have hb (δ : ℝ) (hδ : 0 ≤ δ) : (∫ ω in E δ, Y t ω ∂μ) ≤ δ := by
-      let S (n : ℕ) : Finset ℝ≥0 := (Finset.range n).image (fun k => min (u k) t)
-      let A (n : ℕ) : Set Ω := {ω | ∃ r ∈ S n, Y r ω ≤ δ}
-      have ha (n : ℕ) : MeasurableSet (A n) := by
-        have he : A n = ⋃ r ∈ S n, {ω | Y r ω ≤ δ} := by ext; simp [A]
-        rw [he]
-        exact Finset.measurableSet_biUnion _ fun r _ =>
-          measurableSet_le ((hY r).mono (ℱ.le _)).measurable measurable_const
-      have hmA : Monotone A := by
-        intro n m hnm ω hω
-        obtain ⟨r, hr, hval⟩ := hω
-        exact ⟨r, Finset.image_subset_image (Finset.range_mono hnm) hr, hval⟩
-      have he : E δ = ⋃ n, A n := by
-        ext ω
-        simp only [E, A, S, mem_iUnion, mem_ofPred_eq, Finset.mem_image, Finset.mem_range]
-        constructor
-        · rintro ⟨k, hk⟩
-          exact ⟨k + 1, _, ⟨k, Nat.lt_succ_self _, rfl⟩, hk⟩
-        · rintro ⟨_, _, ⟨k, _, rfl⟩, hk⟩
-          exact ⟨k, hk⟩
-      rw [he]
-      apply le_of_tendsto (tendsto_setIntegral_of_monotone ha hmA (hi t).integrableOn)
-      refine Eventually.of_forall fun n => (integral_finite_crossing hY hi hdec t δ (S n)
-        (fun r hr => ?_)).trans ?_
-      · obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hr
-        exact min_le_right _ _
-      · exact (setIntegral_le_integral (integrable_const δ) (ae_of_all _ fun _ => hδ)).trans_eq
-          (by simp)
-    let D := ⋂ m : ℕ, E (1 / ((m : ℝ) + 1))
-    have hD : MeasurableSet D := MeasurableSet.iInter fun _ => hm _
-    have hzero : (∫ ω in D, Y t ω ∂μ) = 0 := by
-      refine le_antisymm (ge_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat ?_)
-        (integral_nonneg (hY0 t))
-      exact Eventually.of_forall fun m => (setIntegral_mono_set (hi t).integrableOn
-        (ae_of_all _ (hY0 t)) (ae_of_all _ fun _ hω => mem_iInter.mp hω m)).trans
-          (hb _ (by positivity))
-    have hz := (ae_restrict_iff' hD).mp
-      ((setIntegral_eq_zero_iff_of_nonneg_ae (ae_of_all _ (hY0 t)) (hi t).integrableOn).mp hzero)
-    filter_upwards [hz] with ω hω
-    intro s hst hs
-    apply hω
-    refine mem_iInter.mpr fun m => ?_
-    obtain ⟨k, hk⟩ := hu.exists_mem_open ((isOpen_lt (hc ω) continuous_const).inter isOpen_Iio)
-      (show ({r | Y r ω < 1 / ((m : ℝ) + 1)} ∩ Iio t).Nonempty from
-        ⟨s, by simp only [mem_ofPred_eq, hs]; positivity, hst⟩)
-    refine mem_iUnion.mpr ⟨k, ?_⟩
-    change Y (min (u k) t) ω ≤ _
-    rw [min_eq_left (show u k ≤ t from hk.2.le)]
-    exact hk.1.le
-  filter_upwards [ae_all_iff.mpr fun k => hfixed (u k)] with ω hω
-  intro s t hst hs
-  rcases hst.eq_or_lt with rfl | hst
-  · exact hs
-  · by_contra ht
-    obtain ⟨k, hk⟩ := hu.exists_mem_open ((isOpen_ne_fun (hc ω) continuous_const).inter isOpen_Ioi)
-      (show ({r | Y r ω ≠ 0} ∩ Ioi s).Nonempty from ⟨t, ht, hst⟩)
-    exact hk.1 (hω k s hk.2 hs)
-
 private theorem ae_absorption_atOne [IsProbabilityMeasure μ]
     (h : IsWrightFisherDriftSolution (conditionedSweepDrift α 1) ℱ μ X) :
     ∀ᵐ ω ∂μ, ∀ s t, s ≤ t → X s ω = 1 → X t ω = 1 := by
@@ -2122,7 +1970,11 @@ private theorem ae_absorption_atOne [IsProbabilityMeasure μ]
       (integrable_occupation h hf t).integrableOn (ℱ.le s E hE)
       (fun ω _ => occupation_mono_time h hgc hg0 hst ω)
     linarith
-  filter_upwards [ae_absorption_of_setIntegral_le hY hi hdec hY0
+  have hsuper := (submartingale_of_setIntegral_le hY.neg (fun t => (hi t).neg)
+    fun s t hst E hE => by
+      simpa only [Pi.neg_apply, integral_neg, neg_le_neg_iff] using hdec hst hE).neg
+  rw [neg_neg] at hsuper
+  filter_upwards [ae_stay_zero_of_supermartingale hsuper hY0
     (fun ω => hcont.comp (h.2.1 ω))] with ω hω
   intro s t hst hs
   have he : Y s ω = 0 := by
@@ -2179,10 +2031,8 @@ private theorem occupationCost_tendsto_at_fixed_time
         (𝓝 (∫ _, (1 : ℝ) ∂ν)) := by
     refine tendsto_integral_filter_of_dominated_convergence (fun _ => 1)
       (Eventually.of_forall fun n => (hc n).aestronglyMeasurable) ?_ hi ?_
-    · exact Eventually.of_forall fun n => ae_of_all _ fun s => by
-        have hs := occupationCost_bounds n (h.1 (Real.toNNReal s) ω)
-        rw [Real.norm_of_nonneg hs.1]
-        exact hs.2
+    · exact Eventually.of_forall fun n => ae_of_all _ fun s =>
+        norm_le_of_mem_Icc (occupationCost_bounds n (h.1 (Real.toNNReal s) ω))
     · filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
       apply occupationCost_tendsto_one
       refine ⟨(h.1 _ _).1, ht _ ?_⟩
@@ -2370,7 +2220,7 @@ private theorem integral_occupation_sq [IsProbabilityMeasure μ]
     occupation_le_time h hg (fun x hx => (hg01 x hx).2) s ω
   have hAc (ω : Ω) : Continuous (fun s => A s ω) :=
     (continuous_primitive (hg.comp ((h.2.1 ω).comp continuous_real_toNNReal))).comp
-      continuous_subtype_val
+      NNReal.continuous_coe
   have hUc (ω : Ω) : Continuous (fun s => U (X s ω)) := hU.continuous.comp (h.2.1 ω)
   have hMjoint : Measurable (Function.uncurry M) :=
     measurable_uncurry_of_continuous_of_measurable (fun ω => (hUc ω).add (hAc ω))
@@ -2416,9 +2266,8 @@ private theorem integral_occupation_sq [IsProbabilityMeasure μ]
           rw [Real.coe_toNNReal s hs.1.le]
           exact hs.2)
       have hms := hg.comp_stronglyMeasurable (h.2.2.1 s.toNNReal)
-      have hb : ∀ᵐ ω ∂μ, ‖g (X s.toNNReal ω)‖ ≤ (1 : ℝ) := ae_of_all _ fun ω => by
-        rw [Real.norm_of_nonneg (hg01 _ (h.1 _ _)).1]
-        exact (hg01 _ (h.1 _ _)).2
+      have hb : ∀ᵐ ω ∂μ, ‖g (X s.toNNReal ω)‖ ≤ (1 : ℝ) :=
+        ae_of_all _ fun ω => norm_le_of_mem_Icc (hg01 _ (h.1 _ _))
       change (∫ ω, g (X s.toNNReal ω) * (M t ω - M s.toNNReal ω) ∂μ) = 0
       simp_rw [mul_sub]
       rw [integral_sub ((hM.integrable t).bdd_mul (hms.mono (ℱ.le _)).aestronglyMeasurable hb)
@@ -2461,14 +2310,12 @@ private theorem integral_occupation_sq [IsProbabilityMeasure μ]
     nlinarith only [hSq]
   have hiA : Integrable (A t) μ := integrable_occupation h hf t
   have hiAU : Integrable (fun ω => A t ω * U (X t ω)) μ :=
-    hiA.mul_bdd (integrable_state h hU.continuous t).aestronglyMeasurable (ae_of_all _ fun ω => by
-      rw [Real.norm_of_nonneg (hU0C _ (h.1 _ _)).1]
-      exact (hU0C _ (h.1 _ _)).2)
+    hiA.mul_bdd (integrable_state h hU.continuous t).aestronglyMeasurable
+      (ae_of_all _ fun ω => norm_le_of_mem_Icc (hU0C _ (h.1 _ _)))
   have hiA2 : Integrable (fun ω => A t ω ^ 2) μ := by
     simp only [pow_two]
-    exact hiA.mul_bdd hiA.aestronglyMeasurable (ae_of_all _ fun ω => by
-      rw [Real.norm_of_nonneg (hA0 t ω)]
-      exact hAt t ω)
+    exact hiA.mul_bdd hiA.aestronglyMeasurable
+      (ae_of_all _ fun ω => norm_le_of_mem_Icc ⟨hA0 t ω, hAt t ω⟩)
   have hiAUint : Integrable (occupation (fun x => g x * U x) X t) μ := by
     simpa only [g, mul_assoc] using integrable_occupation h (hf.mul hU) t
   simp_rw [hpath] at hzero
@@ -2525,10 +2372,7 @@ private theorem tendsto_poissonPotential_occupationPolynomial {α x : ℝ}
   simpa only [mul_one, greenMeanFrom, occupationCost] using
     tendsto_integral_sweepGreen_mul (α := α) (C := 1) (g := occupationCost) (l := fun _ => 1) hx
       (fun n => (continuous_occupationCost n).measurable)
-      (fun n y hy => by
-        have h := occupationCost_bounds n ⟨hy.1.le, hy.2.le⟩
-        rw [Real.norm_of_nonneg h.1]
-        exact h.2)
+      (fun n y hy => norm_le_of_mem_Icc (occupationCost_bounds n ⟨hy.1.le, hy.2.le⟩))
       (fun _ hy => occupationCost_tendsto_one ⟨hy.1.le, hy.2⟩)
 
 private theorem tendsto_poissonPotential_product (α : ℝ) :
@@ -2563,7 +2407,7 @@ private theorem tendsto_integral_after_absorption [IsProbabilityMeasure μ]
     (h : IsWrightFisherDriftSolution (conditionedSweepDrift α 1) ℱ μ X)
     (habs : ∀ᵐ ω ∂μ, ∀ t ≥ fixationTime X ω, X t ω = 1)
     {V : ℕ → ℝ → ℝ} (hV : ∀ n, Continuous (V n)) (hVone : ∀ n, V n 1 = 0)
-    {C : ℝ} (hVC : ∀ n, ∀ x ∈ Icc (0 : ℝ) 1, ‖V n x‖ ≤ C) (hC : 0 ≤ C)
+    {C : ℝ} (hVC : ∀ n, ∀ x ∈ Icc (0 : ℝ) 1, V n x ∈ Icc 0 C)
     {q : ℕ → Ω → ℝ} (hq : ∀ n, AEStronglyMeasurable (q n) μ) {Q : Ω → ℝ}
     (hiQ : Integrable Q μ) (hb : ∀ᵐ ω ∂μ, ∀ n, ‖q n ω‖ ≤ Q ω) :
     Tendsto (fun n => ∫ ω, q n ω * V n (X n ω) ∂μ) atTop (𝓝 0) := by
@@ -2575,8 +2419,8 @@ private theorem tendsto_integral_after_absorption [IsProbabilityMeasure μ]
   · refine Eventually.of_forall fun n => ?_
     filter_upwards [hb] with ω hω
     rw [norm_mul]
-    exact (mul_le_mul_of_nonneg_left (hVC n _ (h.1 _ _)) (norm_nonneg _)).trans
-      (mul_le_mul_of_nonneg_right (hω n) hC)
+    have hv := hVC n _ (h.1 n ω)
+    exact mul_le_mul (hω n) (norm_le_of_mem_Icc hv) (norm_nonneg _) ((norm_nonneg _).trans (hω n))
   · filter_upwards [habs] with ω hω
     apply tendsto_const_nhds.congr'
     filter_upwards [(tendsto_atTop.1 (tendsto_natCast_atTop_atTop (R := ℝ≥0))) (fixationTime X ω)]
@@ -2644,22 +2488,19 @@ private theorem fixationTime_raw_moments [IsProbabilityMeasure μ]
     exact ge_of_tendsto hω ((eventually_ge_atTop n).mono fun _ hj => hAm ω hj)
   have hU_zero : Tendsto (fun n => ∫ ω, U n (X n ω) ∂μ) atTop (𝓝 0) := by
     simpa only [one_mul] using tendsto_integral_after_absorption h habs
-      (fun n => (hcU n).continuous) (fun n => poissonPotential_one α (P n))
-      (fun n x hx => by rw [Real.norm_of_nonneg (hU n x hx).1]; exact (hU n x hx).2)
-      hm0 (q := fun _ _ => 1) (fun _ => aestronglyMeasurable_const)
+      (fun n => (hcU n).continuous) (fun n => poissonPotential_one α (P n)) hU
+      (q := fun _ _ => 1) (fun _ => aestronglyMeasurable_const)
       (integrable_const (1 : ℝ)) (ae_of_all _ fun _ _ => by simp)
   have hV_zero : Tendsto (fun n => ∫ ω, V n (X n ω) ∂μ) atTop (𝓝 0) := by
     simpa only [one_mul] using tendsto_integral_after_absorption h habs
       (fun n => (contDiff_poissonPotential (hcQ n)).continuous)
-      (fun n => poissonPotential_one α (Q n))
-      (fun n x hx => by rw [Real.norm_of_nonneg (hV n x hx).1]; exact (hV n x hx).2)
-      (mul_nonneg hm0 hm0) (q := fun _ _ => 1) (fun _ => aestronglyMeasurable_const)
+      (fun n => poissonPotential_one α (Q n)) hV
+      (q := fun _ _ => 1) (fun _ => aestronglyMeasurable_const)
       (integrable_const (1 : ℝ)) (ae_of_all _ fun _ _ => by simp)
   have hAU_zero : Tendsto (fun n => ∫ ω, A n ω * U n (X n ω) ∂μ) atTop (𝓝 0) :=
     tendsto_integral_after_absorption h habs
-      (fun n => (hcU n).continuous) (fun n => poissonPotential_one α (P n))
-      (fun n x hx => by rw [Real.norm_of_nonneg (hU n x hx).1]; exact (hU n x hx).2)
-      hm0 (fun n => (hA n).1) hiT hT_bound
+      (fun n => (hcU n).continuous) (fun n => poissonPotential_one α (P n)) hU
+      (fun n => (hA n).1) hiT hT_bound
   have hEA : Tendsto (fun n => ∫ ω, A n ω ∂μ) atTop (𝓝 m) := by
     simp_rw [hAE]
     simpa only [greenMeanFrom_zero, sub_zero] using
@@ -2677,10 +2518,9 @@ private theorem fixationTime_raw_moments [IsProbabilityMeasure μ]
         rfl (fun _ hx => occupationCost_bounds n hx) (hU n) n
   have hA2 (n : ℕ) : Integrable (fun ω => A n ω ^ 2) μ := by
     simp only [pow_two]
-    exact (hA n).mul_bdd (hA n).1 (ae_of_all _ fun ω => by
-      rw [Real.norm_of_nonneg (hA0 n ω)]
-      exact occupation_le_time h (continuous_occupationCost n)
-        (fun _ hx => (occupationCost_bounds n hx).2) n ω)
+    exact (hA n).mul_bdd (hA n).1 (ae_of_all _ fun ω => norm_le_of_mem_Icc ⟨hA0 n ω,
+      occupation_le_time h (continuous_occupationCost n)
+        (fun _ hx => (occupationCost_bounds n hx).2) n ω⟩)
   have hA2m : ∀ᵐ ω ∂μ, Monotone (fun n => A n ω ^ 2) := ae_of_all _ fun ω i j hij =>
     pow_le_pow_left₀ (hA0 i ω) (hAm ω hij) _
   have hA2lim : ∀ᵐ ω ∂μ, Tendsto (fun n => A n ω ^ 2) atTop (𝓝 (T ω ^ 2)) :=
@@ -2708,10 +2548,8 @@ private theorem variance_green_identity (α : ℝ) :
   obtain ⟨K, hK, he⟩ := exists_continuous_sweepGreen_atZero α
   let L (x : ℝ) := ∫ y in x..1, K y
   let m := sweepMeanTime α 1
-  have hm : ∫ y in (0 : ℝ)..1, K y = m := by
-    simp only [m, sweepMeanTime, intervalIntegral.integral_of_le zero_le_one,
-      integral_Ioc_eq_integral_Ioo]
-    exact setIntegral_congr_fun measurableSet_Ioo (fun _ hy => he hy)
+  have hm : ∫ y in (0 : ℝ)..1, K y = m :=
+    intervalIntegral.integral_congr_Ioo_of_le zero_le_one he
   have hL (x : ℝ) : L x = m - ∫ y in (0 : ℝ)..x, K y := by
     rw [← hm, ← intervalIntegral.integral_add_adjacent_intervals
       (hK.intervalIntegrable 0 x) (hK.intervalIntegrable x 1)]
@@ -2747,9 +2585,7 @@ private theorem variance_green_identity (α : ℝ) :
   have hiMain : Integrable (fun x => sweepGreen α 1 0 x * greenMeanFrom α x) ν := by
     refine hiG.mul_bdd (c := m) (measurable_greenMeanFrom α).aestronglyMeasurable ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
-    have hx' := greenMeanFrom_bounds (α := α) ⟨hx.1.le, hx.2.le⟩
-    rw [Real.norm_of_nonneg hx'.1]
-    exact hx'.2
+    exact norm_le_of_mem_Icc (greenMeanFrom_bounds ⟨hx.1.le, hx.2.le⟩)
   have hiTail : Integrable (fun x => sweepGreen α 1 0 x * L x) ν := by
     have hi : Integrable (fun x => K x * L x) ν :=
       ((hK.mul hcL).integrableOn_Icc (a := 0) (b := 1)).mono_set Ioo_subset_Icc_self
@@ -2760,12 +2596,9 @@ private theorem variance_green_identity (α : ℝ) :
       2 * (∫ x in Ioo (0 : ℝ) 1, sweepGreen α 1 0 x * L x) = m ^ 2 := by
     rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le zero_le_one]
     have hEq : (∫ x in (0 : ℝ)..1, sweepGreen α 1 0 x * L x) =
-        ∫ x in (0 : ℝ)..1, K x * L x := by
-      simp only [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
-      apply setIntegral_congr_fun measurableSet_Ioo
-      intro x hx
-      change sweepGreen α 1 0 x * L x = K x * L x
-      rw [he hx]
+        ∫ x in (0 : ℝ)..1, K x * L x :=
+      intervalIntegral.integral_congr_Ioo_of_le zero_le_one
+        fun x hx => congrArg (· * L x) (he hx).symm
     rw [hEq]
     simp_rw [hL, mul_sub]
     have hi₁ : IntervalIntegrable (fun x => K x * m) volume 0 1 :=

@@ -21,4 +21,4 @@ Let $f:U\to\mathbb C$ be holomorphic on an open connected set $U\subseteq\mathbb
 
 ## Related topics
 
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../finite-zeros-in-ball-of-not-identically.md)
+- [A function holomorphic near a closed disc and not identically zero in the disc has finitely many zeros there](../finite-zeros-in-ball-of-not-identically.md)

@@ -15,9 +15,9 @@ public import CSLibExt.Complexity.NPComplete.NoWaitFlowShopSchedulingDefs
 /-!
 # NO-WAIT FLOW-SHOP SCHEDULING with a fixed number `m ≥ 4` of processors: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.NoWaitFlowShopFixedProcessorsWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These are the definitions shared by the proof of NP membership
+(`NoWaitFlowShopFixedProcessorsNoWaitFlowShopFixedProcessorsMemNP`) and the reduction from SAT
+(`NoWaitFlowShopFixedProcessorsHardness`).
 
 For a fixed constant `m ≥ 4`: INSTANCE: a set `J` of jobs, each job `j ∈ J` consisting of `m`
 tasks `t₁[j], …, tₘ[j]` (with `tᵢ[j]` to be executed by processor `i`), a length `l(t) ∈ ℤ₀⁺`

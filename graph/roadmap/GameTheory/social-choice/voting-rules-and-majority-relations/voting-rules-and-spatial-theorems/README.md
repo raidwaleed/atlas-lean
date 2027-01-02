@@ -23,3 +23,4 @@ Flagship mathematical results and companion definitions in voting rules, condorc
 - [Bipartisan set of a tournament game](bipartisan-set-tournament-game.md)
 - [Young's Condorcet maximum likelihood theorem](young-kemeny-maximum-likelihood.md)
 - [Gans-Smart single-crossing majority theorem](gans-smart-single-crossing-majority.md)
+- [Every Slater winner of a finite tournament belongs to its uncovered set](slater-winners-belong-to-the-uncovered-set.md)

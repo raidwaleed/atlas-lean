@@ -12,7 +12,7 @@ public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import Mathlib.Topology.Separation.Regular
 
 import Mathlib.Topology.TietzeExtension
-import Mathlib.Topology.MetricSpace.ProperSpace.Real
+import MathlibExt.Topology.CWComplex.CellularCompactHomotopies
 
 /-!
 # CW complexes in Hausdorff spaces are normal
@@ -42,225 +42,89 @@ open Set Metric
 
 namespace Topology
 
-variable {X : Type*} [TopologicalSpace X] {C D : Set X}
-
-namespace RelCWComplex
-
-/-- A function is continuous on a relative CW complex once it is continuous on the base and on
-every closed cell. -/
-private lemma continuousOn_of_continuousOn_closedCell [T2Space X] [RelCWComplex C D]
-    {Y : Type*} [TopologicalSpace Y] {f : X → Y} (hD : ContinuousOn f D)
-    (hf : ∀ n (j : cell C n), ContinuousOn f (closedCell n j)) : ContinuousOn f C := by
-  refine continuousOn_iff_isClosed.2 fun t ht ↦ ⟨C ∩ f ⁻¹' t, ?_, ?_⟩
-  · refine (RelCWComplex.closed C _ inter_subset_left).2 ⟨fun n j ↦ ?_, ?_⟩
-    · rw [inter_right_comm, inter_eq_right.2 (closedCell_subset_complex n j)]
-      exact (hf n j).preimage_isClosed_of_isClosed isClosed_closedCell ht
-    · rw [inter_right_comm, inter_eq_right.2 (base_subset_complex (C := C) (D := D))]
-      exact hD.preimage_isClosed_of_isClosed (isClosedBase C) ht
-  · ext x
-    simp only [mem_inter_iff, mem_preimage]
-    tauto
-
-end RelCWComplex
-
-/-- A function is continuous on the image of a compact set once its composite with a map
-continuous on that set is. -/
-private lemma continuousOn_image_of_isCompact [T2Space X] {Z Y : Type*} [TopologicalSpace Z]
-    [TopologicalSpace Y] {φ : Z → X} {s : Set Z} {g : X → Y} (hs : IsCompact s)
-    (hφ : ContinuousOn φ s) (hg : ContinuousOn (g ∘ φ) s) : ContinuousOn g (φ '' s) := by
-  refine continuousOn_iff_isClosed.2 fun t ht ↦ ?_
-  obtain ⟨u, hu, hsu⟩ := continuousOn_iff_isClosed.1 hg t ht
-  refine ⟨φ '' (u ∩ s),
-    ((hs.inter_left hu).image_of_continuousOn (hφ.mono inter_subset_right)).isClosed, ?_⟩
-  ext x
-  constructor
-  · rintro ⟨hx, z, hz, rfl⟩
-    have h : z ∈ (g ∘ φ) ⁻¹' t ∩ s := ⟨hx, hz⟩
-    rw [hsu] at h
-    exact ⟨⟨z, h, rfl⟩, z, hz, rfl⟩
-  · rintro ⟨⟨z, hz, rfl⟩, -⟩
-    have h : z ∈ (g ∘ φ) ⁻¹' t ∩ s := hsu ▸ hz
-    exact ⟨h.1, z, h.2, rfl⟩
+variable {X : Type*} [TopologicalSpace X] {C : Set X}
 
 namespace CWComplex
 
-open RelCWComplex
+open RelCWComplex CWContraction
 
-/-- Skeleta increase with their index. -/
-private lemma skeletonLT_subset [T2Space X] [CWComplex C] {a b : ℕ∞} (h : a ≤ b) :
-    (skeletonLT C a : Set X) ⊆ skeletonLT C b :=
-  SetLike.coe_subset_coe.2 (skeletonLT_mono h)
+variable {K : Set C} {h : C → ℝ}
 
-/-- A real function on `S` that is continuous there, vanishes on `A ∩ S` and equals one on
-`B ∩ S`. -/
-private def SepOn (A B S : Set X) (g : X → ℝ) : Prop :=
-  ContinuousOn g S ∧ (∀ x ∈ A ∩ S, g x = 0) ∧ (∀ x ∈ B ∩ S, g x = 1)
+/-- For a set `K` in a CW complex `C` in a Hausdorff space and a real function `h` on `C`, the
+continuous real functions on the `n`-skeleton of `C` that agree with `h` on `K`. -/
+private def SkeletonExt [T2Space X] [CWComplex C] (K : Set C) (h : C → ℝ) (n : ℕ) :=
+  {g : C(skeleton C n, ℝ) // ∀ x, inclusion (skeleton C n).subset_complex x ∈ K →
+    g x = h (inclusion (skeleton C n).subset_complex x)}
 
-/-- A separating function on the cells of dimension less than `n` extends to the cells of
-dimension less than `n + 1`. -/
-private lemma exists_sepOn_succ [T2Space X] [CWComplex C] {A B : Set X} (hA : IsClosed A)
-    (hB : IsClosed B) (hAB : Disjoint A B) (n : ℕ) (g : X → ℝ)
-    (hg : SepOn A B (skeletonLT C n) g) :
-    ∃ g' : X → ℝ, SepOn A B (skeletonLT C (n + 1 : ℕ)) g' ∧ EqOn g' g (skeletonLT C n) := by
+/-- Let `K` be closed in a CW complex in a Hausdorff space and let `h` be a real function on the
+complex that is continuous on `K`. A continuous function on the `n`-skeleton that agrees with `h`
+on `K` extends to such a function on the `(n + 1)`-skeleton. -/
+private lemma exists_skeletonExt_succ [T2Space X] [CWComplex C] (hK : IsClosed K)
+    (hh : ContinuousOn h K) (n : ℕ) (g : SkeletonExt K h n) :
+    ∃ g' : SkeletonExt K h (n + 1), ∀ x, g'.1 (skeletonInclusion n.le_succ x) = g.1 x := by
   classical
-  obtain ⟨hgc, hgA, hgB⟩ := hg
-  -- On each `n`-cell, extend the data on the boundary sphere and on `A`, `B` over the disk.
-  have key (j : cell C n) : ∃ F : (Fin n → ℝ) → ℝ, Continuous F ∧
-      (∀ y ∈ sphere (0 : Fin n → ℝ) 1, F y = g (map n j y)) ∧
-      (∀ y ∈ closedBall (0 : Fin n → ℝ) 1, map n j y ∈ A → F y = 0) ∧
-      (∀ y ∈ closedBall (0 : Fin n → ℝ) 1, map n j y ∈ B → F y = 1) := by
-    set φ : (Fin n → ℝ) → X := ⇑(map n j)
-    have hφ : ContinuousOn φ (closedBall 0 1) := continuousOn n j
-    set SA := closedBall (0 : Fin n → ℝ) 1 ∩ φ ⁻¹' A
-    set SB := closedBall (0 : Fin n → ℝ) 1 ∩ φ ⁻¹' B
-    have hSA : IsClosed SA := hφ.preimage_isClosed_of_isClosed isClosed_closedBall hA
-    have hSB : IsClosed SB := hφ.preimage_isClosed_of_isClosed isClosed_closedBall hB
-    have hmaps : MapsTo φ (sphere 0 1) (skeletonLT C n) := fun y hy ↦
-      cellFrontier_subset_skeletonLT n j ⟨y, hy, rfl⟩
-    let k : (Fin n → ℝ) → ℝ := fun y ↦ if φ y ∈ A then 0 else if φ y ∈ B then 1 else g (φ y)
-    have hkS : ∀ y ∈ sphere (0 : Fin n → ℝ) 1, k y = g (φ y) := by
-      intro y hy
-      simp only [k]
-      split_ifs with h1 h2
-      · exact (hgA _ ⟨h1, hmaps hy⟩).symm
-      · exact (hgB _ ⟨h2, hmaps hy⟩).symm
-      · rfl
-    have hkA : ∀ y, φ y ∈ A → k y = 0 := fun y hy ↦ by simp [k, hy]
-    have hkB : ∀ y, φ y ∈ B → k y = 1 := fun y hy ↦ by
-      simp [k, hy, hAB.notMem_of_mem_right hy]
-    have hk : ContinuousOn k (sphere 0 1 ∪ SA ∪ SB) := by
-      refine ContinuousOn.union_of_isClosed (ContinuousOn.union_of_isClosed ?_ ?_
-        isClosed_sphere hSA) ?_ (isClosed_sphere.union hSA) hSB
-      · exact (hgc.comp (hφ.mono sphere_subset_closedBall) hmaps).congr hkS
-      · exact continuousOn_const.congr fun y hy ↦ hkA y hy.2
-      · exact continuousOn_const.congr fun y hy ↦ hkB y hy.2
-    obtain ⟨G, hG⟩ := ContinuousMap.exists_restrict_eq
-      ((isClosed_sphere.union hSA).union hSB) ⟨_, hk.domRestrict⟩
-    have hGk : ∀ y ∈ sphere 0 1 ∪ SA ∪ SB, G y = k y := fun y hy ↦
-      congrArg (fun f : C(↥(sphere 0 1 ∪ SA ∪ SB), ℝ) ↦ f ⟨y, hy⟩) hG
-    refine ⟨G, G.continuous, fun y hy ↦ ?_, fun y hy hyA ↦ ?_, fun y hy hyB ↦ ?_⟩
-    · rw [hGk y (.inl (.inl hy)), hkS y hy]
-    · rw [hGk y (.inl (.inr ⟨hy, hyA⟩)), hkA y hyA]
-    · rw [hGk y (.inr ⟨hy, hyB⟩), hkB y hyB]
-  choose F hFc hFs hFA hFB using key
-  let g' : X → ℝ := fun x ↦
-    if h : ∃ j : cell C n, x ∈ openCell n j then F h.choose ((map n h.choose).symm x) else g x
-  have hg'_skel : ∀ x ∈ (skeletonLT C n : Set X), g' x = g x := fun x hx ↦
-    dite_eq_right_of_eq_false (eq_false fun ⟨_, hj⟩ ↦
-      (disjoint_skeletonLT_openCell le_rfl).notMem_of_mem_left hx hj)
-  have hg'_ball (j : cell C n) : ∀ y ∈ ball (0 : Fin n → ℝ) 1, g' (map n j y) = F j y := by
-    intro y hy
-    have hx : map n j y ∈ openCell n j := mem_image_of_mem _ hy
-    have h : ∃ j' : cell C n, map n j y ∈ openCell n j' := ⟨j, hx⟩
-    have hj : h.choose = j := by
-      by_contra hne
-      exact (disjoint_openCell_of_ne fun h' ↦ hne (sigma_mk_injective h')).notMem_of_mem_left
-        h.choose_spec hx
-    simp only [g', dite_eq_left_of_eq_true (eq_true h), hj]
-    rw [(map n j).left_inv (by rwa [source_eq])]
-  have hg'_closedBall (j : cell C n) :
-      ∀ y ∈ closedBall (0 : Fin n → ℝ) 1, g' (map n j y) = F j y := by
-    intro y hy
-    rw [← ball_union_sphere] at hy
-    rcases hy with hy | hy
-    · exact hg'_ball j y hy
-    · rw [hg'_skel _ (cellFrontier_subset_skeletonLT n j ⟨y, hy, rfl⟩), hFs j y hy]
-  -- A point of the next skeleton outside the current one lies in an `n`-cell.
-  have hcell : ∀ x ∈ (skeletonLT C (n + 1 : ℕ) : Set X), x ∉ (skeletonLT C n : Set X) →
-      ∃ j : cell C n, x ∈ openCell n j := by
-    intro x hx hxn
-    rw [← CWComplex.iUnion_openCell_eq_skeletonLT] at hx
-    simp only [mem_iUnion] at hx
-    obtain ⟨m, hm, j, hxj⟩ := hx
-    have hm' : m < n + 1 := by exact_mod_cast hm
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hm' with hlt | rfl
-    · refine absurd ?_ hxn
-      have hle : ((m + 1 : ℕ) : ℕ∞) ≤ n := by exact_mod_cast hlt
-      exact skeletonLT_subset hle (by simpa using openCell_subset_skeletonLT m j hxj)
-    · exact ⟨j, hxj⟩
-  refine ⟨g', ⟨?_, ?_, ?_⟩, hg'_skel⟩
-  · refine continuousOn_of_continuousOn_closedCell (C := (skeletonLT C (n + 1 : ℕ) : Set X))
-      (D := ∅) (continuousOn_empty _) fun m j ↦ ?_
-    rw [Subcomplex.closedCell_eq]
-    obtain ⟨j, hj⟩ := j
-    have hm : m < n + 1 := by
-      have : (m : ℕ∞) < ((n + 1 : ℕ) : ℕ∞) := by simpa [skeletonLT_I] using hj
-      exact_mod_cast this
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hm with hlt | rfl
-    · have hsub : closedCell m j ⊆ (skeletonLT C n : Set X) := by
-        have hle : ((m + 1 : ℕ) : ℕ∞) ≤ n := by exact_mod_cast hlt
-        intro x hx
-        exact skeletonLT_subset hle (by simpa using closedCell_subset_skeletonLT m j hx)
-      exact (hgc.mono hsub).congr fun x hx ↦ hg'_skel x (hsub hx)
-    · exact continuousOn_image_of_isCompact (isCompact_closedBall 0 1) (continuousOn _ j)
-        ((hFc j).continuousOn.congr fun y hy ↦ hg'_closedBall j y hy)
-  · rintro x ⟨hxA, hx⟩
-    by_cases hxn : x ∈ (skeletonLT C n : Set X)
-    · rw [hg'_skel x hxn]
-      exact hgA x ⟨hxA, hxn⟩
-    · obtain ⟨j, y, hy, rfl⟩ := hcell x hx hxn
-      rw [hg'_ball j y hy]
-      exact hFA j y (ball_subset_closedBall hy) hxA
-  · rintro x ⟨hxB, hx⟩
-    by_cases hxn : x ∈ (skeletonLT C n : Set X)
-    · rw [hg'_skel x hxn]
-      exact hgB x ⟨hxB, hxn⟩
-    · obtain ⟨j, y, hy, rfl⟩ := hcell x hx hxn
-      rw [hg'_ball j y hy]
-      exact hFB j y (ball_subset_closedBall hy) hxB
+  -- On each `(n + 1)`-cell, extend the data on the boundary sphere and on `K` over the disk.
+  have key (i : cell C (n + 1)) : ∃ F : C(closedBall (0 : Fin (n + 1) → ℝ) 1, ℝ),
+      (∀ y : sphere (0 : Fin (n + 1) → ℝ) 1,
+        F ⟨y.1, sphere_subset_closedBall y.2⟩ = g.1 (skeletonPointOfSphere n i y)) ∧
+      ∀ y, characteristicDiskMap i y ∈ K → F y = h (characteristicDiskMap i y) := by
+    set φ := characteristicDiskMap i
+    let S : Set (closedBall (0 : Fin (n + 1) → ℝ) 1) := Subtype.val ⁻¹' sphere 0 1
+    have hS : IsClosed S := isClosed_sphere.preimage continuous_subtype_val
+    let k (y : closedBall (0 : Fin (n + 1) → ℝ) 1) : ℝ :=
+      if hy : y ∈ S then g.1 (skeletonPointOfSphere n i ⟨y.1, hy⟩) else h (φ y)
+    have hkS (y) (hy : y ∈ S) : k y = g.1 (skeletonPointOfSphere n i ⟨y.1, hy⟩) := dite_eq_left hy
+    have hkK : EqOn k (h ∘ φ) (φ ⁻¹' K) := fun y hy ↦ by
+      by_cases hs : y ∈ S
+      · exact (hkS y hs).trans (g.2 (skeletonPointOfSphere n i ⟨y.1, hs⟩) hy)
+      · exact dite_eq_right hs
+    have hk : ContinuousOn k (S ∪ φ ⁻¹' K) := by
+      refine .union_of_isClosed (continuousOn_iff_continuous_domRestrict.2 ?_)
+        ((hh.comp φ.continuous.continuousOn fun _ hy ↦ hy).congr hkK) hS (hK.preimage φ.continuous)
+      exact (g.1.continuous.comp ((continuous_subtype_val.comp
+        (φ.continuous.comp continuous_subtype_val)).subtype_mk _)).congr fun y ↦ (hkS y y.2).symm
+    obtain ⟨F, hF⟩ := ContinuousMap.exists_restrict_eq (hS.union (hK.preimage φ.continuous))
+      ⟨_, hk.domRestrict⟩
+    have hFk (y) (hy) : F y = k y := DFunLike.congr_fun hF ⟨y, hy⟩
+    refine ⟨F, fun y ↦ ?_, fun y hy ↦ (hFk y (.inr hy)).trans (hkK hy)⟩
+    have hy : ⟨y.1, sphere_subset_closedBall y.2⟩ ∈ S := y.2
+    exact (hFk _ (.inl hy)).trans (hkS _ hy)
+  choose F hFs hFK using key
+  obtain ⟨g', hg', hg'F⟩ := exists_extension_skeleton_succ n g.1 F hFs
+  refine ⟨⟨g', fun x hx ↦ ?_⟩, hg'⟩
+  rcases (skeleton_union_iUnion_closedCell_eq_skeleton_succ (C := C) n).ge x.2 with hx' | hx'
+  · exact (hg' ⟨x, hx'⟩).trans (g.2 ⟨x, hx'⟩ hx)
+  · obtain ⟨i, y, hy, he⟩ := mem_iUnion.1 hx'
+    obtain rfl : skeletonPointOfDisk i ⟨y, hy⟩ = x := Subtype.ext he
+    exact (hg'F i ⟨y, hy⟩).trans (hFK i ⟨y, hy⟩ hx)
 
-/-- The separating functions on the successive skeleta. -/
-private noncomputable def sepSeq (C : Set X) [T2Space X] [CWComplex C] {A B : Set X}
-    (hA : IsClosed A) (hB : IsClosed B) (hAB : Disjoint A B) :
-    (n : ℕ) → {g : X → ℝ // SepOn A B (skeletonLT C n) g}
-  | 0 => ⟨0, by simp [SepOn, CWComplex.skeletonLT_zero_eq_empty]⟩
-  | n + 1 => ⟨(exists_sepOn_succ hA hB hAB n _ (sepSeq C hA hB hAB n).2).choose,
-      (exists_sepOn_succ hA hB hAB n _ (sepSeq C hA hB hAB n).2).choose_spec.1⟩
-
-/-- Two disjoint closed sets are separated by a real function continuous on the complex. -/
-private lemma exists_continuousOn_sep [T2Space X] [CWComplex C] {A B : Set X}
-    (hA : IsClosed A) (hB : IsClosed B) (hAB : Disjoint A B) :
-    ∃ f : X → ℝ, ContinuousOn f C ∧ (∀ x ∈ A ∩ C, f x = 0) ∧ (∀ x ∈ B ∩ C, f x = 1) := by
-  classical
-  set g : ℕ → X → ℝ := fun n ↦ (sepSeq C hA hB hAB n).1
-  have hg (n : ℕ) : SepOn A B (skeletonLT C n) (g n) := (sepSeq C hA hB hAB n).2
-  have hstep (k : ℕ) : EqOn (g (k + 1)) (g k) (skeletonLT C k) :=
-    (exists_sepOn_succ hA hB hAB k _ (sepSeq C hA hB hAB k).2).choose_spec.2
-  have hmono (n k : ℕ) (hnk : n ≤ k) : EqOn (g k) (g n) (skeletonLT C n) := by
-    induction k, hnk using Nat.le_induction with
-    | base => exact fun _ _ ↦ rfl
-    | succ k hnk ih =>
-      intro x hx
-      have hx' : x ∈ (skeletonLT C k : Set X) :=
-        skeletonLT_subset (C := C) (by exact_mod_cast hnk) hx
-      rw [hstep k hx', ih hx]
-  have hmem : ∀ x ∈ C, ∃ n : ℕ, x ∈ (skeletonLT C n : Set X) := by
-    intro x hx
-    rw [← CWComplex.iUnion_openCell_eq_complex (C := C)] at hx
-    simp only [mem_iUnion] at hx
-    obtain ⟨m, j, hxj⟩ := hx
-    exact ⟨m + 1, by simpa using openCell_subset_skeletonLT m j hxj⟩
-  let f : X → ℝ := fun x ↦
-    if h : ∃ n : ℕ, x ∈ (skeletonLT C n : Set X) then g (Nat.find h) x else 0
-  have hf (n : ℕ) : EqOn f (g n) (skeletonLT C n) := by
-    intro x hx
-    have h : ∃ n : ℕ, x ∈ (skeletonLT C n : Set X) := ⟨n, hx⟩
-    simp only [f, dite_eq_left_of_eq_true (eq_true h)]
-    exact (hmono _ _ (Nat.find_min' h hx) (Nat.find_spec h)).symm
-  refine ⟨f, ?_, ?_, ?_⟩
-  · refine continuousOn_of_continuousOn_closedCell (D := ∅) (continuousOn_empty _)
-      fun m j ↦ ?_
-    have hsub : closedCell m j ⊆ (skeletonLT C (m + 1 : ℕ) : Set X) := by
-      simpa using closedCell_subset_skeletonLT m j
-    exact ((hg (m + 1)).1.mono hsub).congr fun x hx ↦ hf (m + 1) (hsub hx)
-  · rintro x ⟨hxA, hxC⟩
-    obtain ⟨n, hn⟩ := hmem x hxC
-    rw [hf n hn]
-    exact (hg n).2.1 x ⟨hxA, hn⟩
-  · rintro x ⟨hxB, hxC⟩
-    obtain ⟨n, hn⟩ := hmem x hxC
-    rw [hf n hn]
-    exact (hg n).2.2 x ⟨hxB, hn⟩
+/-- A real function on a CW complex in a Hausdorff space that is continuous on a closed subset `K`
+agrees on `K` with a continuous function on the whole complex. -/
+private lemma exists_continuousMap_eqOn [T2Space X] [CWComplex C] (hK : IsClosed K)
+    (hh : ContinuousOn h K) : ∃ f : C(C, ℝ), EqOn f h K := by
+  have h0 : Continuous fun x ↦ h (inclusion (skeleton C (0 : ℕ)).subset_complex x) := by
+    refine continuous_of_comp_characteristicDiskMap (C := (skeleton C (0 : ℕ) : Set X)) _
+      continuous_of_discreteTopology fun n i ↦ ?_
+    obtain rfl : n = 0 := by simpa [skeletonLT_I] using i.2
+    exact continuous_of_discreteTopology
+  choose next hnext using exists_skeletonExt_succ hK hh
+  let s (n : ℕ) : SkeletonExt K h n := Nat.rec ⟨⟨_, h0⟩, fun _ _ ↦ rfl⟩ next n
+  have agree {m n : ℕ} (hmn : m ≤ n) (x : skeleton C m) :
+      (s n).1 (skeletonInclusion hmn x) = (s m).1 x := by
+    induction n, hmn using Nat.le_induction with
+    | base => rfl
+    | succ n hmn ih => exact (hnext n (s n) (skeletonInclusion hmn x)).trans ih
+  have covers (x : C) : ∃ n : ℕ, x.1 ∈ skeleton C n :=
+    mem_iUnion.1 ((iUnion_skeleton_eq_complex (C := C)).ge x.2)
+  let f (x : C) : ℝ := (s (covers x).choose).1 ⟨x.1, (covers x).choose_spec⟩
+  have eqn (n : ℕ) (x : skeleton C n) :
+      f (inclusion (skeleton C n).subset_complex x) = (s n).1 x :=
+    (agree (le_max_left _ n) _).symm.trans (agree (le_max_right _ n) x)
+  refine ⟨⟨f, continuous_of_comp_characteristicDiskMap f continuous_of_discreteTopology
+    fun n i ↦ ?_⟩, fun x hx ↦ (s _).2 _ hx⟩
+  exact ((s n).1.continuous.comp ((continuous_subtype_val.comp
+    (characteristicDiskMap i).continuous).subtype_mk _)).congr fun y ↦
+      (eqn n (skeletonPointOfDisk i y)).symm
 
 /-- **CW complexes in Hausdorff spaces are normal.**
 A CW complex $C$ in a Hausdorff space $X$, with the topology
@@ -273,20 +137,15 @@ proposition also shows that a CW complex is Hausdorff, which is assumed here of 
 $X$. -/
 instance normalSpace [T2Space X] [CWComplex C] : NormalSpace C := by
   refine ⟨fun s t hs ht hst ↦ ?_⟩
-  have hC : IsClosed C := RelCWComplex.isClosed
-  obtain ⟨f, hf, hfs, hft⟩ := exists_continuousOn_sep (C := C)
-    (hC.isClosedMap_subtype_val s hs) (hC.isClosedMap_subtype_val t ht)
-    ((disjoint_image_iff Subtype.val_injective).2 hst)
-  have hφ : Continuous (C.domRestrict f) := hf.domRestrict
-  refine ⟨C.domRestrict f ⁻¹' Iio (1 / 2), C.domRestrict f ⁻¹' Ioi (1 / 2),
-    isOpen_Iio.preimage hφ, isOpen_Ioi.preimage hφ, fun x hx ↦ ?_, fun x hx ↦ ?_, ?_⟩
-  · have h0 : f x = 0 := hfs x ⟨⟨x, hx, rfl⟩, x.2⟩
-    simp only [mem_preimage, domRestrict_apply, mem_Iio, h0]
-    norm_num
-  · have h1 : f x = 1 := hft x ⟨⟨x, hx, rfl⟩, x.2⟩
-    simp only [mem_preimage, domRestrict_apply, mem_Ioi, h1]
-    norm_num
-  · exact (disjoint_left.2 fun _ h₁ h₂ ↦ lt_asymm h₁ h₂).preimage _
+  obtain ⟨f, hf⟩ := exists_continuousMap_eqOn (h := t.indicator 1) (hs.union ht)
+    (ContinuousOn.union_of_isClosed
+      (continuousOn_const.congr fun x hx ↦ indicator_of_notMem (hst.notMem_of_mem_left hx) 1)
+      (continuousOn_const.congr fun x hx ↦ indicator_of_mem hx 1) hs ht)
+  refine ((normal_separation isClosed_singleton isClosed_singleton
+    (disjoint_singleton.2 (zero_ne_one' ℝ))).preimage f.continuous).mono (fun x hx ↦ ?_)
+      fun x hx ↦ ?_
+  · exact (hf (.inl hx)).trans (indicator_of_notMem (hst.notMem_of_mem_left hx) 1)
+  · exact (hf (.inr hx)).trans (indicator_of_mem hx 1)
 
 /-- **Hausdorff spaces with a CW structure are normal.**
 A Hausdorff space $X$ that is a CW complex (the cells cover

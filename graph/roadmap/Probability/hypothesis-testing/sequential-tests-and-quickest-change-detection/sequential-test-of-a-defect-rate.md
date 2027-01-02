@@ -20,6 +20,13 @@ $\alpha$. This is a family of tests indexed by the specified null parameter, not
 For a production application, independent defects with a constant rate and a classification rule fixed in advance are modelling
 assumptions, not conclusions about observed production data.
 
+## Remarks
+
+Run lengths conditional on an alarm, or after a restart, need their own assumptions. If an alarm has positive probability, the
+conditional law of the [unconditional run length](../alarm-run-length/bernoulli-alarm-run-length.md) given an alarm is another law: it gives
+no mass to $\infty$, whereas the unconditional law gives $\infty$ at least the mass $1-\alpha$. The law of a run length after a restart
+depends on how the test is restarted.
+
 ## Depends on
 
 - [Product σ-algebra of a family of measurable spaces](../../../MeasureTheory/measurable-spaces/constructions-of-measurable-spaces/measurable-space-pi.md)
@@ -73,5 +80,6 @@ The [test-martingale threshold rule](anytime-valid-confidence-sequences/sequenti
 
 ## Sources
 
+- NIST/SEMATECH *e-Handbook of Statistical Methods*, Section 6.3.2, Shewhart control limits $\mu_w \pm k\sigma_w$ and the average run length, <https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc32.htm>.
 - A. Ramdas, P. Grünwald, V. Vovk and G. Shafer, Game-theoretic statistics and safe anytime-valid inference, *Statistical Science* 38 (2023) 576–601, <https://doi.org/10.1214/23-STS894>: Section 2.2, equations (3)–(4), p. 580; Section 2.5, Ville's inequality, equation (8), p. 581; Section 2.6, the sequential test that rejects the first time a test martingale reaches $1/\alpha$, p. 581; preprint <https://arxiv.org/abs/2210.01948>.
 - H. Robbins, Statistical methods related to the law of the iterated logarithm, *Annals of Mathematical Statistics* 41 (1970) 1397–1409, <https://doi.org/10.1214/aoms/1177696786>, Section 1, inequality (1) and its proof (2), p. 1397.

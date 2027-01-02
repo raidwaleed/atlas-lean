@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/physiology/respiration/mathematical-respiratory-physiology/acinar-gas-transport/branch-transport-model.md"}], "id": "af_69278b8494641fc5e185660f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Physiology.PerBranchGasTransport.BranchTransportModel"}}]}

@@ -1,6 +1,6 @@
 # Synthesis for six-player Petri games with local safety is undecidable
 
-The synthesis problem for $6$-player [Petri games](petri-games-and-winning-strategies.md) is [undecidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md), already for games with a local safety condition in which every reachable marking has at most three system players: no algorithm decides, given such a Petri game, whether it has a winning strategy.
+The [synthesis problem](synthesis-problem-for-petri-games.md) for [$6$-player](k-player-petri-games.md) [Petri games](petri-games-and-winning-strategies.md) is [undecidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md), already for games with a local safety condition in which every reachable marking has at most three system players: no algorithm decides, given such a Petri game, whether it has a winning strategy.
 
 ## Remarks
 
@@ -8,7 +8,9 @@ The source's claims beyond the statement above. Undecidability already holds wit
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Synthesis problem for Petri games](synthesis-problem-for-petri-games.md)
+- [K-player Petri games](k-player-petri-games.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

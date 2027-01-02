@@ -56,7 +56,11 @@ def WitnessTree.IsProper {F : Type*} (τ : WitnessTree F) : Prop :=
     τ.label (p ++ [k₁]) = τ.label (p ++ [k₂]) → k₁ = k₂
 
 /-- **Sorted children.** `τ` satisfies `IsTree`, and children appear in strictly increasing
-label order. -/
+label order. With a linear order on labels, each isomorphism class of proper trees has exactly one
+representative satisfying `IsSorted` (not formalized here). To get it, sort the children of every
+vertex by their labels, which are distinct, and number them `0, 1, …`. It is the only one: a
+label-preserving isomorphism between two sorted trees fixes every path, by induction on the depth,
+and `IsTree` makes all other labels `none`. -/
 def WitnessTree.IsSorted {F : Type*} [LT F] (τ : WitnessTree F) : Prop :=
   τ.IsTree ∧ ∀ p ∈ τ.verts, ∀ k₁ k₂ : ℕ, p ++ [k₁] ∈ τ.verts → p ++ [k₂] ∈ τ.verts →
     ∀ e₁ e₂ : F, τ.label (p ++ [k₁]) = some e₁ → τ.label (p ++ [k₂]) = some e₂ →
@@ -153,8 +157,9 @@ that some `τ(t)` is isomorphic to `τ` as a labelled rooted tree is at most the
 covering all dependency neighbours satisfy the general local-lemma inequalities, then for each
 root label `i : E` the sum of the weights of all proper witness trees rooted at `i` with sorted
 children is at most `x i / (1 - x i)`. Probabilities are in `ENNReal`; the occurrence event uses
-the outer measure since the rule may be non-measurable. Labels are `none` off vertices.
-The linear order on `E` is without loss for finite labels `{1, …, m}`.
+the outer measure since the rule may be non-measurable. Labels are `none` off vertices, so sorted
+children count each unordered proper tree exactly once (see `WitnessTree.IsSorted`; not formalized
+here). The linear order on `E` is without loss for finite labels `{1, …, m}`.
 
 Source: Robin A. Moser and Gábor Tardos, “A Constructive Proof of the General Lovász Local
 Lemma,” *Journal of the ACM* 57(2), Article 11 (2010), Lemma 2.1 and §3,

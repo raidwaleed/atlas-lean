@@ -17,6 +17,7 @@ public import Mathlib.Topology.Basic
 
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.TestFunction
+import Mathlib.Analysis.Normed.Module.Ray
 import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.MeasureTheory.Function.LpSpace.Complete
@@ -79,7 +80,8 @@ variable {n k : ℕ} {U : Set (E n)} {p : ℝ≥0∞} {a : Fin n → ℕ}
 private theorem zero_mem : (0 : Fin n → ℕ) ∈ multiIndices n k := by
   simp [multiIndices, Fintype.mem_piFinset]
 
-private theorem finite_weak_rep (hf : MemSobolevOn k p U f) (ha : a ∈ multiIndices n k) :
+private theorem finite_weak_rep [hp : Fact (1 ≤ p)] (hf : MemSobolevOn k p U f)
+    (ha : a ∈ multiIndices n k) :
     ∃ g, MemLp g p (volume.restrict U) ∧ IsWeakDerivOn U a f g := by
   have hs : weakDerivNorm U p a f < ⊤ :=
     (Finset.single_le_sum (f := fun i => weakDerivNorm U p i f) (fun _ _ =>
@@ -87,7 +89,7 @@ private theorem finite_weak_rep (hf : MemSobolevOn k p U f) (ha : a ∈ multiInd
   unfold weakDerivNorm at hs
   obtain ⟨g, hg⟩ := iInf_lt_iff.mp hs
   obtain ⟨hg, hfin⟩ := iInf_lt_iff.mp hg
-  exact ⟨g, hfin, hg.2⟩
+  exact ⟨g, (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp.out).ne').2 hfin, hg.2⟩
 
 private theorem mem_of_reps (hf : MemLp f p (volume.restrict U))
     (hw : ∀ a ∈ multiIndices n k, ∃ g, MemLp g p (volume.restrict U) ∧ IsWeakDerivOn U a f g) :
@@ -235,7 +237,8 @@ private abbrev Jet (k : ℕ) (p : ℝ≥0∞) (U : Set (E n)) := PiLp p (fun _ :
 private abbrev Represents (z : Jet k p U) (f : E n → ℝ) :=
   ∀ i : Idx n k, IsWeakDerivOn U i.1 f (z i)
 
-private theorem exists_jet (hf : MemSobolevOn k p U f) : ∃ z : Jet k p U, Represents z f := by
+private theorem exists_jet [Fact (1 ≤ p)] (hf : MemSobolevOn k p U f) :
+    ∃ z : Jet k p U, Represents z f := by
   choose G hG hw using fun i : Idx n k => finite_weak_rep hf i.2
   exact ⟨WithLp.toLp p (fun i => (hG i).toLp (G i)), fun i =>
       weak_congr .rfl (hG i).coeFn_toLp.symm (hw i)⟩

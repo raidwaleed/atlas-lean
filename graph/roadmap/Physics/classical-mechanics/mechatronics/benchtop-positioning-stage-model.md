@@ -77,15 +77,6 @@ This page does not fix the quantization map from $\theta_m$ to $n$: floor, round
 
 At a jump in either input the differential balances are read on the adjacent open intervals, with current, shaft angle and speed continuous across the jump.
 
-## Depends on
-
-- [Armature voltage equation](../../electromagnetism-and-circuits/circuit-theory/energy-balance-of-a-dc-motor/motor-inductor-law-iff.md)
-- [No-slip gear kinematics](../rigid-bodies-and-mechanisms/gear-trains-and-the-four-bar-linkage/is-no-slip.md)
-
-## Proof depends on
-
-None. This page defines the model.
-
 ## Sources
 
 - Lynch and Park, *Modern Robotics* (2017), [§8.9, Actuation, Gearing, and Friction](https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-9-actuation-gearing-and-friction/).

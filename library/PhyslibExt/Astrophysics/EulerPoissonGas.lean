@@ -245,7 +245,7 @@ positive densities.
 
 Source: derived here from `GravityGas.solution`, `GravityGas.cowling`, the coordinate product
 rule `MathlibExt.Probability.FokkerPlanck.pderiv_mul` and `ContDiffOn.rpow`. -/
-theorem laws {I : Set ℝ} {V : Set X} (hI : IsOpen I) (_hi : I.OrdConnected) (hV : IsOpen V)
+theorem laws {I : Set ℝ} {V : Set X} (hI : IsOpen I) (hV : IsOpen V)
     (G : ℝ) (ρ p φ : F) (u : U) (B : X → ℝ) :
     let D := I ×ˢ V
     (solution D G ρ p φ u ↔ 0 < G ∧ Regular D ρ p φ u ∧

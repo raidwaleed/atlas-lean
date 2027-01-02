@@ -47,6 +47,12 @@ public theorem cluster_replicate_budget (b w h c : ℝ) (hb : 0 < b) (hw : 0 < w
       F y-F x=c*b*(y-x)*(x*y-R)/(x*y) := by
     dsimp only [F]; field_simp [xp.ne',yp.ne']; linear_combination (y-x)*e
   refine ⟨?_,?_,?_⟩
+  -- This first claim does not use that `b`, `w`, `h` and `c` are positive, and neither does the
+  -- identity in the description for the variance of the grand mean times the actual spend. Take
+  -- `n ≥ 1` independent clusters of equal size `m ≥ 1` with these covariances. Within a cluster
+  -- they add up to `m*(b+w)+m*(m-1)*b`, so the grand mean has variance `(b+w/m)/n`; times the
+  -- spend `n*(h+c*m)`, this is `F m`. So `b = 0`, with uncorrelated observations, is allowed.
+  -- Positivity serves only the other two claims, on the optimal size.
   · intro n N; have pt (i j : Fin N) : (if i=j then b+w else b)=b+(if j=i then w else 0) := by
       split_ifs <;> simp_all
     have nz : (N:ℝ) ≠ 0 := by dsimp [N]; positivity

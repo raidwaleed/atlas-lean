@@ -42,8 +42,10 @@ namespace StatMech
 
 namespace Lattice
 
-theorem jvp_not_isAcyclic_of_even_nonempty {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+/-- A finite, locally finite graph with at least one edge in which every vertex has even degree
+contains a cycle, so it is not acyclic. -/
+theorem jvp_not_isAcyclic_of_even_nonempty {V : Type*} [Finite V]
+    (G : SimpleGraph V) [G.LocallyFinite]
     (heven : ∀ v, Even (G.degree v)) (hne : G.edgeSet.Nonempty) : ¬ G.IsAcyclic := by
   classical
   intro hacyc
@@ -69,8 +71,10 @@ theorem jvp_not_isAcyclic_of_even_nonempty {V : Type*} [Fintype V]
   have hone : G.degree ↑v = 1 := hdeg ▸ hv
   exact (Nat.not_odd_iff_even.mpr (heven ↑v)) (hone ▸ ⟨0, rfl⟩)
 
-theorem jvp_exists_nonbridge_edge_of_even_nonempty {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+/-- A finite, locally finite graph with at least one edge in which every vertex has even degree
+has an edge that is not a bridge: its endpoints stay reachable after the edge is deleted. -/
+theorem jvp_exists_nonbridge_edge_of_even_nonempty {V : Type*} [Finite V]
+    (G : SimpleGraph V) [G.LocallyFinite]
     (heven : ∀ v, Even (G.degree v)) (hne : G.edgeSet.Nonempty) :
     ∃ a b : V, G.Adj a b ∧ (G.deleteEdges {s(a, b)}).Reachable a b := by
   classical
@@ -98,8 +102,10 @@ theorem jvp_faceCount_deleteEdges_nonbridge {V : Type*} [Finite V]
     rw [hGeq]; exact faceCount_sup_edge_of_reachable G' hne_ab hadj' hr
   omega
 
-theorem jvp_one_le_nullity_of_even_nonempty {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj]
+/-- A finite, locally finite graph with at least one edge in which every vertex has even degree
+has cycle rank (nullity) at least one. -/
+theorem jvp_one_le_nullity_of_even_nonempty {V : Type*} [Finite V]
+    (G : SimpleGraph V) [G.LocallyFinite]
     (heven : ∀ v, Even (G.degree v)) (hne : G.edgeSet.Nonempty) : 1 ≤ nullity G := by
   classical
   obtain ⟨a, b, hadj, hr⟩ := jvp_exists_nonbridge_edge_of_even_nonempty G heven hne
@@ -107,17 +113,19 @@ theorem jvp_one_le_nullity_of_even_nonempty {V : Type*} [Fintype V]
   unfold faceCount at hface
   omega
 
+/-- If the image of `K` in `ℤ²` uses only lattice edges and has even degree at every site, then
+every vertex of `K` has even degree. The case `K ≤ P.G` is a special case, via
+`jfc_pushGraph_le_lattice`. -/
 theorem jvp_abstract_even_of_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
-    (hKle : K ≤ P.G)
+    (hsub : jei_pushGraph P K ≤ hypercubicLattice 2)
     (hcc : jce_ClosedContour (jei_pushGraph P K).edgeSet) :
     ∀ v : P.V, Even (Nat.card (K.neighborSet v)) := by
   classical
   have : Fintype P.V := Fintype.ofFinite _
   have : ∀ v : P.V, Fintype (K.neighborSet v) := fun v => Fintype.ofFinite _
-  have hlf : SimpleGraph.LocallyFinite (jei_pushGraph P K) :=
-    jfc_pushGraph_locallyFinite P K hKle
-  have hsub : jei_pushGraph P K ≤ hypercubicLattice 2 :=
-    jfc_pushGraph_le_lattice P K hKle
+  have hlf : SimpleGraph.LocallyFinite (jei_pushGraph P K) := fun a =>
+    Set.Finite.fintype (Set.Finite.subset (Set.finite_range P.emb) (by
+      rintro b ⟨x, y, _, _, rfl⟩; exact ⟨y, rfl⟩))
   intro v
   have hncard : Nat.card (K.neighborSet v) = K.degree v :=
     (Nat.card_eq_fintype_card).trans (SimpleGraph.card_neighborSet_eq_degree K v)
@@ -136,13 +144,14 @@ def jvp_VeblenStep (P : PlanarZ2Subgraph) : Prop :=
     ∃ K' : SimpleGraph P.V, K' ≤ K ∧ jce_ClosedContour (jei_pushGraph P K').edgeSet ∧
       K'.edgeSet.ncard < K.edgeSet.ncard ∧ faceCount K' + 1 = faceCount K
 
-/-- Whenever `K' ≤ K` are even-degree subgraphs of `P` with fewer edges and face count one less,
-the face-region graph of `K` has one more component than that of `K'`. -/
+/-- Whenever `K' ≤ K` are even-degree subgraphs of `P` and `K'` has face count one less, the
+face-region graph of `K` has one more component than that of `K'`. (`K'` then has fewer edges
+than `K`, as `P` is finite.) -/
 def jvp_RegionStep (P : PlanarZ2Subgraph) : Prop :=
   ∀ (K K' : SimpleGraph P.V), K ≤ P.G → K' ≤ K →
     jce_ClosedContour (jei_pushGraph P K).edgeSet →
     jce_ClosedContour (jei_pushGraph P K').edgeSet →
-    K'.edgeSet.ncard < K.edgeSet.ncard → faceCount K' + 1 = faceCount K →
+    faceCount K' + 1 = faceCount K →
     Nat.card (whb_faceRegion (jei_pushGraph P K)).ConnectedComponent
       = Nat.card (whb_faceRegion (jei_pushGraph P K')).ConnectedComponent + 1
 
@@ -150,14 +159,14 @@ theorem jvp_evenPeel_of_steps (P : PlanarZ2Subgraph)
     (hveb : jvp_VeblenStep P) (hreg : jvp_RegionStep P) : jcx_EvenPeel P := by
   intro K hKle hcc hKne
   obtain ⟨K', hK'leK, hcc', hlt, hface⟩ := hveb K hKle hcc hKne
-  exact ⟨K', hK'leK.trans hKle, hcc', hlt, hface, hreg K K' hKle hK'leK hcc hcc' hlt hface⟩
+  exact ⟨K', hK'leK.trans hKle, hcc', hlt, hface, hreg K K' hKle hK'leK hcc hcc' hface⟩
 
 theorem jvp_veblenStep_unitSquare : jvp_VeblenStep jbc_Pce := by
   classical
   intro K hKle hcc hKne
   have hdec : DecidableRel K.Adj := Classical.decRel _
   have heven : ∀ i : Fin 4, Even (Nat.card (K.neighborSet i)) :=
-    jvp_abstract_even_of_closedContour jbc_Pce K hKle hcc
+    jvp_abstract_even_of_closedContour jbc_Pce K (jfc_pushGraph_le_lattice jbc_Pce K hKle) hcc
   rcases jcx_square_even_subgraph K hKle heven with hbot | hfull
   · exact absurd hbot hKne
   · subst hfull
@@ -169,16 +178,16 @@ theorem jvp_veblenStep_unitSquare : jvp_VeblenStep jbc_Pce := by
 
 theorem jvp_regionStep_unitSquare : jvp_RegionStep jbc_Pce := by
   classical
-  intro K K' hKle hK'leK hcc hcc' hlt hface
+  intro K K' hKle hK'leK hcc hcc' hface
   have hdecK : DecidableRel K.Adj := Classical.decRel _
   have hdecK' : DecidableRel K'.Adj := Classical.decRel _
   have hK'le : K' ≤ jbc_Pce.G := hK'leK.trans hKle
   have hKne : K ≠ ⊥ := by
-    intro hb; rw [hb, SimpleGraph.edgeSet_bot, Set.ncard_empty] at hlt; omega
+    rintro rfl; rw [le_bot_iff.mp hK'leK] at hface; omega
   have hevenK : ∀ i : Fin 4, Even (Nat.card (K.neighborSet i)) :=
-    jvp_abstract_even_of_closedContour jbc_Pce K hKle hcc
+    jvp_abstract_even_of_closedContour jbc_Pce K (jfc_pushGraph_le_lattice jbc_Pce K hKle) hcc
   have hevenK' : ∀ i : Fin 4, Even (Nat.card (K'.neighborSet i)) :=
-    jvp_abstract_even_of_closedContour jbc_Pce K' hK'le hcc'
+    jvp_abstract_even_of_closedContour jbc_Pce K' (jfc_pushGraph_le_lattice jbc_Pce K' hK'le) hcc'
   rcases jcx_square_even_subgraph K hKle hevenK with hKbot | hKfull
   · exact absurd hKbot hKne
   · subst hKfull
@@ -186,7 +195,7 @@ theorem jvp_regionStep_unitSquare : jvp_RegionStep jbc_Pce := by
     · subst hK'bot
       obtain ⟨_, _, _, _, hdual⟩ := jcx_square_peel_witness
       exact hdual
-    · exfalso; rw [hK'full] at hlt; omega
+    · exfalso; rw [hK'full] at hface; omega
 
 theorem jvp_summary :
     (∀ (P : PlanarZ2Subgraph), jvp_VeblenStep P → jvp_RegionStep P → jcx_EvenPeel P) ∧

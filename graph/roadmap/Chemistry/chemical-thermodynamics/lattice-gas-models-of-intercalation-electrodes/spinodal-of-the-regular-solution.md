@@ -20,14 +20,6 @@ equilibrium voltage of the phase-separated electrode is not given by this branch
 
 Graduate electrochemistry. Inside the spinodal an intercalation particle cannot fill uniformly and decomposes spontaneously; between the spinodal and the coexistence (binodal) compositions it is metastable.
 
-## Depends on
-
-- [Regular-solution model of an intercalation host](regular-solution-model-of-an-intercalation-host.md)
-
-## Proof depends on
-
-- [Critical interaction for convexity of the regular solution](critical-interaction-for-phase-separation.md)
-
 ## Expansion
 
 From $g''=-2\Omega+k_BT/(x(1-x))$ and $\Omega>0$: $g''<0\iff k_BT/(x(1-x))<2\Omega\iff x(1-x)>k_BT/(2\Omega)$. The quadratic $x^2-x+k_BT/(2\Omega)=0$ has the real roots $x_\pm$ exactly when $1-2k_BT/\Omega\ge0$, and $x(1-x)$ exceeds its value at the roots exactly between them; with $x(1-x)=(1-y^2)/4$ this is Lecture 11, Eq. (8), $\tilde h_0^{-1}=1-y^2$.

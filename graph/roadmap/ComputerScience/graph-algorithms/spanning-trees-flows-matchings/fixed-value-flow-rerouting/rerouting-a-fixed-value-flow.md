@@ -9,6 +9,16 @@ Let $G=(V,A)$ be a finite directed multigraph with decidable equality on vertice
 1. If $f(a)=0$, there is an $s$–$t$ flow $g$ of value $\varphi$ with $g(a)=1$ iff $u$ is reachable from $v$ in $G_f$, equivalently iff $u$ and $v$ lie in the same strongly connected component of $G_f$.
 2. If $f(a)=1$, there is an $s$–$t$ flow $g$ of value $\varphi$ with $g(a)=0$ iff $v$ is reachable from $u$ in $G_f$, equivalently iff $u$ and $v$ lie in the same strongly connected component of $G_f$.
 
+## Proof sketch
+
+*Item 1.* Since $f(a)=0=d(a)$, the arc $a$ has the forward copy $a^+$ (from $u$ to $v$) and no backward copy. ($\Leftarrow$) A simple path from $v$ to $u$ (empty if $u=v$) in $G_f$ closes a directed cycle with $a^+$, and that path does not use a copy of $a$. Change $f$ by one unit along the cycle, adding 1 on arcs traversed forward and subtracting 1 on arcs traversed backward. Residual arcs have integer residual capacity at least 1, so the bounds hold; every vertex keeps its net inflow, so conservation and the value are unchanged; and $g(a)=1$. ($\Rightarrow$) Let $S$ be the set of vertices reachable from $v$ in $G_f$ and suppose $u\notin S$. No residual arc leaves $S$, so every arc from $S$ to $V\setminus S$ has $f=c$ and every arc from $V\setminus S$ to $S$ has $f=d$. A flow $g$ of the same value has the same net inflow as $f$ at every vertex ($\varphi$ out of $s$, $\varphi$ into $t$, zero elsewhere), hence the same net outflow from $S$, which $f$ already maximizes; so $g$ also has $g=d$ on every arc entering $S$. The arc $a$ enters $S$, so $g(a)=d(a)=0$. Finally, $a^+$ makes $v$ reachable from $u$, so reachability of $u$ from $v$ is the same as strong connectivity.
+
+*Item 2* is symmetric: now $f(a)=1=c(a)$, only $a^-$ (from $v$ to $u$) exists, a simple path from $u$ to $v$ closes a cycle with it, and the cut argument uses the set of vertices reachable from $u$, which $a$ leaves if $v$ is not reachable from $u$.
+
+## Remarks
+
+Van Hoeve and Katriel state the rerouting theorem for an unused arc of a minimum-weight flow of fixed value (their Theorem 2): a cheapest directed circuit of $G_f$ through the arc gives the best flow of the same value using it, and if no such circuit exists no such flow exists; with all weights zero this is item 1. Maher, Narodytska, Quimper and Walsh state the unweighted test: with all costs zero, an extra unit can be pushed through an unused unit arc iff both ends of its residual copy are in the same strongly connected component of the residual graph, and removing a unit is checked similarly; they apply it to the unit arcs of their SEQUENCE network.
+
 ## Sources
 
 - W.-J. van Hoeve and I. Katriel, "Global constraints", in F. Rossi, P. van Beek and T. Walsh (eds.), *Handbook of Constraint Programming*, Elsevier (2006), chapter 6, 169–208, doi:10.1016/S1574-6526(06)80010-6; author copy [https://www.andrew.cmu.edu/user/vanhoeve/papers/chapter.pdf](https://www.andrew.cmu.edu/user/vanhoeve/papers/chapter.pdf). Flows with demands, the residual graph and Theorem 2 (an arc $a$ with $f(a)=0$) in §7.1.2; Theorem 9 and its use in §7.3.2 (section and theorem numbers of the author copy).

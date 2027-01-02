@@ -18,17 +18,6 @@ Zero padding contributes zero columns to $X$; no inverse is taken on those coord
 
 For a fixed $\theta^*\in\mathbb R^p$ the observations are $y=X\theta^*+\varepsilon$. The noise vector $\varepsilon\in\mathbb R^n$ is independent of $X$ and has independent, identically distributed centered entries of finite variance $v_\varepsilon^2$.
 
-## Depends on
-
-- [Independent random variables](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
-- [Covariance matrix of a random vector](../../../../../Probability/moments/variances-and-covariances/covariance-matrices/cov-matrix.md)
-- [Eigenvalues of a symmetric matrix in decreasing order](../../../../../Probability/linear-models-multivariate/principal-component-analysis/ordered-eigenvalues.md)
-- [`ν`-sub-Gaussian random vector](../../../../../Biology/bioinformatics/statistical-models-of-genomic-data/confounded-exponential-family-glms/is-sub-gaussian-vector.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Tsigler and P. L. Bartlett, [*Benign overfitting in ridge regression*](https://jmlr.org/papers/volume24/22-1398/22-1398.pdf), Journal of Machine Learning Research 24(123) (2023), 1–76, §§2.1–2.2, pp. 3–4, (1); §3.3, p. 9 (zero padding and coordinate dependence); Appendix A.1–A.3, p. 32 (norm and whitening); Appendix G.1–G.2, p. 54 (independence of noise and design).

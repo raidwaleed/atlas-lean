@@ -161,14 +161,14 @@ def Hom.ordinaryHomologyShortComplexMap (F : D ⟶ D')
 theorem Hom.cyclicHomologyShortComplexMap_τ₂ (F : D ⟶ D')
     (hD : D.Exact) (hD' : D'.Exact) (n : ℕ) :
     (F.cyclicHomologyShortComplexMap hD hD' n).τ₂ = F.hcMap (n + 2) :=
-  rfl
+  rfl.symm
 
 /-- The ordinary middle component of the short-complex map is the original homology map. -/
 @[simp]
 theorem Hom.ordinaryHomologyShortComplexMap_τ₂ (F : D ⟶ D')
     (hD : D.Exact) (hD' : D'.Exact) (n : ℕ) :
     (F.ordinaryHomologyShortComplexMap hD hD' n).τ₂ = F.hMap (n + 2) :=
-  rfl
+  rfl.symm
 
 /-- The left component of the cyclic window map descends the ordinary homology map. -/
 @[reassoc]

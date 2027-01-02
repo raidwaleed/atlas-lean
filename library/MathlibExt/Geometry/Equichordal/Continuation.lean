@@ -12,6 +12,7 @@ public import MathlibExt.Geometry.Equichordal.HalfPlane
 public import MathlibExt.Geometry.Equichordal.Recovery
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Analytic
 import Mathlib.Tactic
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Continuation of chord heights across the real interval

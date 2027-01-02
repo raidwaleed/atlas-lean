@@ -10,6 +10,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Moments.Variance
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
@@ -92,7 +93,8 @@ theorem setBernoulli_univ_real_nonempty {α : Type*} [Fintype α] (p : unitInter
     (setBer((Set.univ : Set α), p)).real {S | S.Nonempty} =
       1 - (1 - (p : ℝ)) ^ Fintype.card α := by
   have he : {S : Set α | S.Nonempty} = ({∅} : Set (Set α))ᶜ := by
-    ext; simp [Set.nonempty_iff_ne_empty]
+    ext S
+    exact Set.nonempty_iff_ne_empty
   rw [he, measureReal_compl (measurableSet_singleton _)]
   simp [Set.ncard_univ, Nat.card_eq_fintype_card]
 
@@ -540,7 +542,7 @@ theorem variance_ratio {α : Type*} [Fintype α]
   classical
   dsimp only
   have hm : MemLp (ratio B) 2 (setBer(Set.univ, p)) :=
-    eLpNorm_lt_top_of_finite Integrable.of_finite.aestronglyMeasurable
+    MemLp.of_discrete
   rw [variance_eq_sub hm, integral_ratio p B hN]
   simp only [Pi.pow_apply, integral_ratio_sq p B hN]
   ring

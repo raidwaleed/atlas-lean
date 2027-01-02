@@ -20,3 +20,4 @@ Flagship mathematical results and companion definitions in axiomatic and economi
 - [Feenstra exact CES index with new goods](feenstra-new-variety-index.md)
 - [Balk-Diewert axiomatic characterization of Tornqvist](balk-diewert-tornqvist-axioms.md)
 - [Hulten Divisia path independence](hulten-divisia-path-independence.md)
+- [Path independence of the Divisia price integral at fixed utility](divisia-price-integral-at-fixed-utility.md)

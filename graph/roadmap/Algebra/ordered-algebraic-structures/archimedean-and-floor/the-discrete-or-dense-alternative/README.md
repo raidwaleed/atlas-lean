@@ -12,4 +12,4 @@ A least positive step forces a discrete scale. Without one, an interval can alwa
 
 ## In Mathlib
 
-- [Generating a subgroup by its least element above the identity — `Subgroup.zpowers_eq_of_isLeast_mem_and_one_lt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Archimedean.lean#L49 "Subgroup.zpowers_eq_of_isLeast_mem_and_one_lt")
+- [Generating a subgroup by its least element above the identity — `Subgroup.zpowers_eq_of_isLeast_mem_and_one_lt`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Archimedean.lean#L49 "Subgroup.zpowers_eq_of_isLeast_mem_and_one_lt")

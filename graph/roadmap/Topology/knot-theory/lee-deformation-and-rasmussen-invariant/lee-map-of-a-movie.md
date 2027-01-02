@@ -19,7 +19,7 @@ with the empty composite interpreted as the identity.
 ## Depends on
 
 - [Smooth link cobordisms and elementary Morse pieces](../bar-natan-cobordisms/smooth-link-cobordism.md)
-- [Movie representations and the Carter-Saito movie-move theorem](../bar-natan-cobordisms/movie-representation-and-carter-saito-movie-moves.md)
+- [A movie presenting a link cobordism](../bar-natan-cobordisms/movie-presentation.md)
 - [Movie-induced cobordism chain maps on the formal bracket and Khovanov homology](../bar-natan-cobordisms/cobordism-induced-chain-maps-from-movies.md)
 - [Khovanov's universal rank-two Frobenius extension](../bar-natan-cobordisms/universal-frobenius-extension-and-bar-natan-deformation.md)
 - [Lee's filtered Frobenius algebra deformation](lee-filtered-frobenius-algebra.md)

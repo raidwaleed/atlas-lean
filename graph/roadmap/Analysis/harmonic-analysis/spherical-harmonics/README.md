@@ -1,5 +1,8 @@
 # Spherical harmonics on the round sphere
 
+Mathematics Subject Classification (MSC2020): 33C55.
+
+- [Spherical harmonics: core results](spherical-harmonics-core-results.md)
 - [Low-degree polar factors of spherical harmonics](low-degree-polar-factors-of-spherical-harmonics.md)
 
 On the unit circle the frequencies $k$ and $-k$ have the same Laplace eigenvalue. On the unit sphere $S^n\subset\mathbb R^{n+1}$, $n\ge1$, the analogue of this pair is a whole space: the restrictions of the harmonic homogeneous polynomials of degree $k$. Why do these particular polynomials account for *every* mode, rather than just provide examples of eigenfunctions?
@@ -7,6 +10,8 @@ On the unit circle the frequencies $k$ and $-k$ have the same Laplace eigenvalue
 ## Separated angular modes
 
 - [Square norm of an associated Legendre angular mode](square-norm-of-an-associated-legendre-mode.md)
+- [Circle integral for solid zonal harmonics](circle-integral-for-solid-zonal-harmonics.md)
+- [Generating function of the Legendre polynomials and the Newton kernel](generating-function-of-the-legendre-polynomials.md)
 
 ## Decomposition by degree
 

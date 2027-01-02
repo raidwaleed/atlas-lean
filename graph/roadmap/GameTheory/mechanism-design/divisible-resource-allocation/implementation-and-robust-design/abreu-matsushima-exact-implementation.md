@@ -10,7 +10,7 @@ $$
 
 Assume no agent is indifferent among all decisions at any state, and that for all $\theta\ne\phi$ there are an agent $i$ and decisions $d,d'$ with $u_i(d,\theta)>u_i(d',\theta)$ and $u_i(d',\phi)>u_i(d,\phi)$.
 
-**Theorem (Abreu and Matsushima 1994).** Under these assumptions, for every social choice function $f:\Theta\to D$ and every $\delta>0$ there is a finite mechanism with all fines in $[0,\delta]$ such that, at each state $\theta$, iterated deletion of weakly dominated messages leaves message profiles that all yield the decision $f(\theta)$ at every instant and no fines.
+**Theorem (Abreu and Matsushima 1994).** Under these assumptions, for every social choice function $f:\Theta\to D$ and every $\delta>0$ there is a finite mechanism with all fines in $[0,\delta]$ such that, at each state $\theta$, iterated deletion of weakly dominated messages leaves message profiles that all yield the decision $f(\theta)$ at every instant and no fines. This remains true if all measurable paths $[0,1]\to D$ are admitted as outcomes, since the mechanism can still use paths as above only, and a finite mechanism uses only finitely many.
 
 ## Depends on
 

@@ -9,7 +9,11 @@ The likelihood depends on the structural parameter only through the reduced-form
 ## Statements
 
 - [Posterior lower and upper probabilities as containment and hitting probabilities](posterior-lower-and-upper-probabilities.md)
-- [Set-identified models and the multiple-prior class of a reduced-form prior](multiple-prior-class.md): identified sets, the multiple-prior class and the posterior lower and upper probabilities
+- [Set-identified model with a reduced-form map](set-identified-model.md)
+- [Identified sets and point identification](identified-sets-and-point-identification.md)
+- [Multiple-prior class of a reduced-form prior](multiple-prior-class.md)
+- [Posterior class of the parameter of interest](posterior-class-of-the-parameter-of-interest.md)
+- [Conjugacy of posterior lower and upper probabilities](conjugacy-of-posterior-lower-and-upper-probabilities.md)
 
 ## Sources
 

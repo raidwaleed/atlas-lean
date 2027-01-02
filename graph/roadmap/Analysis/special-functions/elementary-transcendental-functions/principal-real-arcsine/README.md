@@ -13,4 +13,4 @@ Restricting the angle makes the inverse single-valued. Extending by constants ke
 
 ## In Mathlib
 
-- [Differentiating the extended arcsine away from the two endpoints](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/InverseDeriv.lean#L54 "Real.hasDerivAt_arcsin") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/InverseDeriv`, `Real.hasDerivAt_arcsin`)
+- [Differentiating the extended arcsine away from the two endpoints](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Trigonometric/InverseDeriv.lean#L54 "Real.hasDerivAt_arcsin") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/InverseDeriv`, `Real.hasDerivAt_arcsin`)

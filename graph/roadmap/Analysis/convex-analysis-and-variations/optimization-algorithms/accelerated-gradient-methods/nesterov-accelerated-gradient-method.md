@@ -8,6 +8,13 @@ Let $E$ be a real Hilbert space, let $\beta > 0$, and let $f : E \to \mathbb{R}$
 - [Sublinear rate of gradient descent for smooth convex functions](../gradient-descent/gradient-descent-convex-sublinear-rate.md): the $O(1/t)$ rate without acceleration.
 - [Expected error of robust stochastic approximation (mirror descent SA)](../mirror-descent/integral-robust-sa-average-sub-le.md): the stochastic projected method with an i.i.d. oracle.
 
+## Proof sketch
+
+One proof uses:
+
+- [The Lyapunov function of the accelerated gradient method is bounded by its initial value](accelerated-lyapunov-le.md): the Lyapunov function of the general accelerated scheme is bounded by its initial value.
+- [Descent lemma](../gradient-descent/gradient-descent-descent-lemma.md): the case $t = 1$.
+
 ## Sources
 
 - S. Bubeck, "Convex optimization: algorithms and complexity", *Foundations and Trends in Machine Learning* 8(3–4):231–357, 2015, arXiv:1405.4980, §3.7.2, Theorem 3.19

@@ -18,7 +18,7 @@ $$\mathcal D^{db}(j\mapsto i) \text{ under } P_{\theta^*} \ \xrightarrow{d}\ \ch
 
 the central and non-central chi-square distributions, with $\nu_{j\mapsto i} = \delta^{\mathsf T}\bar I_{11}\,\delta \ge 0$ and $\bar I_{11} = I_{11} - I_{10} I_{00}^{-1} I_{01}$ for the blocks of $I$.
 
-## Expansion
+## Proof sketch
 
 Without regularization, Wilks' theorem gives the chi-square limits through asymptotic normality of the maximum-likelihood estimator; the $\ell_1$ penalty biases the estimates so that normality fails. The correction $\mathcal B$ is the one-step Newton (de-sparsifying) adjustment: a quadratic expansion of $\ell$ around each penalized estimate shows that adding $-\dot\ell^{\mathsf T}\ddot\ell^{-1}\dot\ell$ recovers the log-likelihood at the unpenalized optimum to first order, after which the classical nested-model argument applies with $M_d$ degrees of freedom. The non-centrality estimator uses that a $\chi^2(q,\nu)$ variable has mean $q + \nu$.
 

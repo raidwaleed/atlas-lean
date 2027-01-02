@@ -9,7 +9,7 @@ Let $\mathcal{U}_m \subset \mathbb{R}^{\binom{m}{2}}/\mathbb{R}\mathbf{1}$ be th
 
 So, unlike Euclidean triangles (dimension at most $2$), BHV geodesic triangles have no dimension bound.
 
-## Expansion
+## Proof sketch
 
 For part 1, take the flag complex $\Omega$ on vertices $\{1,\dots,4d\}$ whose $2d+1$ facets are the windows $\{i+1,\dots,i+2d\}$, $i = 0,\dots,2d$. Place $a = \sum_{i \le 2d} v_i e_i$ (with $v_i = i/2$ for even $i$ and $v_i = 7(i+1)/2$ for odd $i$) and $b = \sum_{i \le 2d} e_i$ in the first orthant, and $c = \sum_{i \le 2d} e_{2d+i}$ in the last. The Owen–Provan description shows that $G(a,c)$ breaks at points $u^1,\dots,u^d$, each in the relative interior of a $(2d-2)$-dimensional orthant. For each $i$, the geodesic $G(b,u^i)$ leaves the first orthant at a unique boundary point $\widetilde u^i$ (with $\widetilde u^1 = u^1$). The $d+1$ points $a, \widetilde u^1, \dots, \widetilde u^d$ lie in $\mathrm{gconv}(a,b,c)$ and in the first orthant, and they are affinely independent. The convex hull of those points is the simplex. Part 2 embeds this construction in tree space: the $4d$ clades $\{1,2\},\{1,2,3\},\dots,\{1,\dots,2d+1\}$ and $\{1,3\},\{1,3,4\},\dots,\{1,3,\dots,2d+2\}$ on $[2d+2]$ realize the same window complex as a subcomplex of the clade fan of $\mathcal{U}_{2d+2}$.
 

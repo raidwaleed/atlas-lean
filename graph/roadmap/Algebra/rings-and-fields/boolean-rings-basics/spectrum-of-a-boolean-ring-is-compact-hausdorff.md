@@ -21,10 +21,7 @@ form a basis of subsets that are both open and closed, and the complement of $D(
 
 - [Doubling an element of a Boolean ring gives zero](adding-an-element-to-itself.md), for $b(1+b)=0$ and $b+(1+b)=1$
 - [Reading route: core graduate commutative algebra](../../../RingTheory/ideals-and-constructions/core-commutative-algebra-reading-route.md), §1 for the quasi-compactness of the spectrum of a commutative ring (`PrimeSpectrum.compactSpace`) and its basis of basic opens
-
-## Expansion
-
-First compare the statement with Exercise (13.24) of the cited book. In Lean the parts exist: `MathlibExt/RingTheory/Spectrum/Prime/BooleanRing.lean` proves as private steps that the spectrum is Hausdorff (`boolean_spectrum_t2`), that every basic open is clopen (`boolean_basicOpen_isClopen`) and that its complement is the basic open of $1+b$ (`boolean_basicOpen_compl`), and compactness is Mathlib's `PrimeSpectrum.compactSpace`. A declaration for this page reuses or exposes these steps and does not prove them again.
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md), for the finite subcover of a cover by basic opens
 
 ## Sources
 

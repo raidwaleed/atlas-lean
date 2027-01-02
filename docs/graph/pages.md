@@ -39,10 +39,21 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   it. Put extra source claims under `## Remarks`, opening with "The source's
   claims beyond the statement above.": credited paraphrases with locators, plus
   a note (e.g. "The source is an unrefereed preprint.") when unsettled
-  ([Sources](../contributing/sources.md)). Link an existing page that states
-  a claim instead of restating it. Anything else, including a derivation or
+  ([Sources](../contributing/sources.md)). If a planned page claims more than the
+  statement still to prove that you link it to, move the source's extra claim
+  unchanged under `## Remarks`; the page keeps its `id`. Link an existing page
+  that states a claim instead of restating it. Anything else, including a derivation or
   counterexample, goes in the issue or pull-request body. Synced docstrings
   follow this rule ([Changed declarations](../contributing/working.md#changed-declarations)).
+- **Keep correct derivations and examples that a page already has.** The rule on
+  new ones is no reason to delete them, or to ask an author to; nor is linking
+  the page to its Lean. If one was lost, bring it back as it stood, after
+  comparing it with the page as it is now: what is wrong, said twice or only
+  about planning stays out. An argument goes under `## Proof sketch`. If it is
+  not the source's, it opens with "Argument given here; not taken from the
+  source."; never add a source credit that it did not have. A new
+  argument of your own still goes in the pull-request body
+  ([Own results with no Lean](../contributing/sources.md#own-results-with-no-lean)).
 - **Be unambiguous.** A planned page states its result precisely and cites the
   source it follows, against which it is reviewed. For settlement and its
   exceptions, see [What settles a claim](../contributing/sources.md#what-settles-a-claim).
@@ -51,7 +62,25 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   when the declaration states the result and records its prerequisites
   ([Expanding a node](#expanding-a-node)). A definition or a proved result
   records all it uses; a statement still to prove can't record what its proof
-  will need.
+  will need. A page linked to one is the exception: it keeps its
+  `## Proof depends on` whole, at the end of the section on its proof, after the
+  line `The proof uses:`. Once the proof has landed, a list there that only links
+  pages may go. Keep a planned page's two sections to links, each with a few
+  words on its use. A proof that the source gives goes, paraphrased and credited,
+  under `## Proof sketch`; one you work out yourself goes in the pull-request
+  body ([Own results with no Lean](../contributing/sources.md#own-results-with-no-lean)).
+- **Lose no text when you link a page.** Drop one of its two dependency sections
+  only when it is empty, says just that it lists nothing, or only links pages.
+  Move any other whole, word for word: `## Depends on` to the end of
+  `## Remarks`, after the line `The statement uses:`, and `## Proof depends on` to
+  the end of the section on the proof, after `One proof uses:`. That section is
+  the page's `## Proof sketch`, `## Proof`, `## Proof outline`, `## Proof idea`,
+  `## Proof route` or `## Proof strategy`, or else a new `## Proof sketch`. The
+  graph-sync batch follows this rule and leaves `## Expansion` as it is. When you
+  link a page by hand, move the mathematics in its `## Expansion` too: an argument
+  to the section on the proof, an explanation to `## Remarks`. The rest of
+  `## Expansion`, such as lists of prerequisites and instructions for splitting
+  the page, goes. Everything else on the page stays.
 - **Count what is not yet in Lean.** A planned page stating a result sets in its row
   `"extensions": {"org.atlas-wiki": {"kind": "theorem"}}` (or `lemma`, `def`,
   `abbrev`, `instance`, `structure`, `class`, `inductive`, `opaque`;
@@ -67,7 +96,13 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
 - **One page per result.** Search the [wiki](#searching-the-wiki) and pinned
   Mathlib first; link existing pages instead of restating. Let
   `sync_wiki.py declarations` create pages for documented declarations; record
-  repeated declarations in [`duplicates`](maintaining.md#duplicates).
+  repeated declarations in [`duplicates`](maintaining.md#duplicates). A
+  declaration in a namespace `Internal`, as `Foo.Internal.bar`, gets no page of
+  its own; pages that such declarations have already stay. Nor does an
+  intermediate step of a proof ([Steps](maintaining.md#steps)): the pull request
+  that adds it says `No page: <full Lean name> (intermediate step of af_…)`.
+  Leave that line out only when you say why others can use the step and the
+  reviewer agrees.
 - **Write maths the website renders.** Put display `$$…$$` in its own block
   with blank lines around it (indented four spaces in a list item), or it
   renders inline. Where a literal dollar needs escaping, use `&#36;` or
@@ -75,7 +110,7 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
   on unpaired delimiters or `$` attached to TeX-shaped text. Put an inline
   formula wider than its paragraph in a scrolling display, and use
   only supported commands
-  ([MathJax](../../autoform/autoform_cli/reference/site.md#mathjax)).
+  ([MathJax](../autoform/validation-and-audit.md#validation)).
 - **Prose is timeless.** Don't describe library state ("not formalized yet");
   dated status lines are fine.
 - **`## Informally uses`** lists existing pages (never itself) used by the
@@ -87,7 +122,7 @@ require a sweep of untouched pages on `main`. A page you add by hand also needs
 Run `autoform search graph '<words>'` with distinctive statement words, and
 again by Lean name if known. Matching is literal AND across title, Lean name,
 path, statement and ancestor titles, with no synonyms or prefixes
-([search contract](../../autoform/autoform_cli/reference/search.md#search-contract)).
+([search contract](../autoform/outputs.md#search)).
 Each search reads the whole graph and takes minutes. To try other words,
 `git grep -l -i -F --all-match -e '<word>' -e '<word>' -- graph/roadmap` lists
 in seconds, unranked, the pages whose Markdown holds every word as typed.
@@ -98,6 +133,9 @@ ancestor titles: read the pages it lists, narrow a long list with more words
 `autoform search` with its words finds none.
 Treat a result as new only if retries with fewer words and the usual alternate
 names of its objects find no page stating it. Bound output with `--limit` (never `head`) and narrow truncated queries.
+`autoform ranked-search graph --draft PAGE --lean-root . --exclude library/tests`
+also ranks possible prerequisites without needing every word. Add `--duplicates`
+to put close matches first ([ranked search](../autoform/outputs.md#ranked-search)).
 Don't substitute a more general, special-case or similar page; link it where
 used.
 

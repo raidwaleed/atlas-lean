@@ -21,6 +21,6 @@ The fixed-temperature Gibbs law, zero-temperature concentration and Hajek's cool
 - [Gibbs law concentrates on global minima](tendsto-gibbs-global-min-set.md)
 - [Global minima have infinite depth](depth-eq-top-of-global-min.md)
 - [Non-global local minima have positive depth](depth-pos-of-local-min.md)
-- [Local minima have finite depth under strong irreducibility](depth-lt-top-of-local-min.md)
+- [In a finite strongly irreducible chain, states that are not global minima have finite depth](depth-lt-top-of-local-min.md)
 - [The critical depth is finite under strong irreducibility](d-star-lt-top.md)
 - [Logarithmic cooling schedule](log-schedule-specs.md)

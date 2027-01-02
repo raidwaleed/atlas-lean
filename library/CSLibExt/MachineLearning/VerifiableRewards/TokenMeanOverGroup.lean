@@ -180,12 +180,6 @@ theorem tokenMean_expected_groupMean (n : ℕ) (π ℓ r : Y → ℝ) (g : Y →
   field_simp
   ring
 
--- The weight of a group of other answers, its total length and the weight as a sum.
-private lemma weight_eq (n : ℕ) (π ℓ : Y → ℝ) (l : ℝ) :
-    groupTokenWeight n π ℓ l =
-      (n + 1) * ∑ zs : Fin n → Y, (∏ j, π (zs j)) * (1 / (l + ∑ j, ℓ (zs j))) :=
-  rfl
-
 -- Facts on the weight for one group size: positivity, strict decrease and the ratio bound.
 private lemma weight_facts {π ℓ : Y → ℝ} (hπ0 : ∀ y, 0 ≤ π y) (hπ1 : ∑ y, π y = 1)
     {m : ℝ} (hm : 0 < m) (hℓ : ∀ y, m ≤ ℓ y) {l₁ l₂ : ℝ} (hl₁ : 0 < l₁) (hl : l₁ < l₂) (n : ℕ) :
@@ -194,14 +188,10 @@ private lemma weight_facts {π ℓ : Y → ℝ} (hπ0 : ∀ y, 0 ≤ π y) (hπ1
   set p : (Fin n → Y) → ℝ := fun zs => ∏ j, π (zs j) with hp
   have hp0 : ∀ zs, 0 ≤ p zs := fun zs => Finset.prod_nonneg fun j _ => hπ0 _
   have hp1 : ∑ zs, p zs = 1 := MathlibExt.Probability.FiniteProbability.sum_pi_prod_eq_one hπ1
-  obtain ⟨z₀, hz₀⟩ : ∃ zs, 0 < p zs := by
-    by_contra h
-    push Not at h
-    have : ∑ zs, p zs = 0 := Finset.sum_eq_zero fun zs _ => le_antisymm (h zs) (hp0 zs)
-    linarith
-  have hS : ∀ zs : Fin n → Y, n * m ≤ ∑ j, ℓ (zs j) := fun zs => by
-    calc (n : ℝ) * m = ∑ _j : Fin n, m := by simp
-      _ ≤ _ := Finset.sum_le_sum fun j _ => hℓ _
+  obtain ⟨z₀, _, hz⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hp1.trans_ne one_ne_zero)
+  have hz₀ := (hp0 z₀).lt_of_ne hz.symm
+  have hS (zs : Fin n → Y) : n * m ≤ ∑ j, ℓ (zs j) := by
+    simpa using (Finset.sum_le_sum (s := univ) fun j _ => hℓ (zs j))
   have hnm : 0 ≤ (n : ℝ) * m := by positivity
   have hX₂ : ∀ zs : Fin n → Y, 0 < 1 / (l₂ + ∑ j, ℓ (zs j)) := fun zs => by
     have := hS zs; exact one_div_pos.2 (by linarith)
@@ -223,16 +213,12 @@ private lemma weight_facts {π ℓ : Y → ℝ} (hπ0 : ∀ y, 0 ≤ π y) (hπ1
       ∑ zs : Fin n → Y, p zs * (1 / (l₁ + ∑ j, ℓ (zs j))) :=
     Finset.sum_lt_sum (fun zs _ => mul_le_mul_of_nonneg_left (hX zs).le (hp0 zs))
       ⟨z₀, mem_univ _, mul_lt_mul_of_pos_left (hX z₀) hz₀⟩
-  have hle : ∑ zs : Fin n → Y, p zs * (1 / (l₁ + ∑ j, ℓ (zs j))) ≤
-      (l₂ + n * m) / (l₁ + n * m) * ∑ zs : Fin n → Y, p zs * (1 / (l₂ + ∑ j, ℓ (zs j))) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun zs _ => by
-      have := mul_le_mul_of_nonneg_left (hc zs) (hp0 zs)
-      linarith
-  rw [weight_eq, weight_eq]
+  unfold groupTokenWeight expectation
   refine ⟨mul_pos hn1 hpos, mul_lt_mul_of_pos_left hlt hn1, ?_⟩
-  rw [mul_div_mul_left _ _ hn1.ne', div_le_iff₀ hpos]
-  exact hle
+  rw [mul_div_mul_left _ _ hn1.ne', div_le_iff₀ hpos, Finset.mul_sum]
+  exact Finset.sum_le_sum fun zs _ => by
+    rw [mul_left_comm]
+    exact mul_le_mul_of_nonneg_left (hc zs) (hp0 zs)
 
 /-- **For a law $\pi$, group sizes $G \ge 1$, lengths at least $m > 0$ and $0 < l_1 < l_2$, the
 token weight decreases strictly from $l_1$ to $l_2$, by a ratio $w_G(l_1)/w_G(l_2)$ at most
@@ -254,8 +240,8 @@ theorem groupTokenWeight_spec {π ℓ : Y → ℝ} (hπ0 : ∀ y, 0 ≤ π y) (h
     (∀ n, 1 ≤ n → groupTokenWeight n π ℓ l₁ / groupTokenWeight n π ℓ l₂ < l₂ / l₁) ∧
     Tendsto (fun n => groupTokenWeight n π ℓ l₁ / groupTokenWeight n π ℓ l₂) atTop (𝓝 1) := by
   have hF := weight_facts hπ0 hπ1 hm hℓ hl₁ hl
-  refine ⟨fun l => by simp [weight_eq], fun n => ⟨(hF n).1, (hF n).2.1⟩, fun n => (hF n).2.2,
-    fun n hn => ?_, ?_⟩
+  refine ⟨fun l => by simp [groupTokenWeight, expectation], fun n => ⟨(hF n).1, (hF n).2.1⟩,
+    fun n => (hF n).2.2, fun n hn => ?_, ?_⟩
   · refine lt_of_le_of_lt (hF n).2.2 ?_
     have hnm : 0 < (n : ℝ) * m := mul_pos (by exact_mod_cast hn) hm
     rw [div_lt_div_iff₀ (by positivity) hl₁]
@@ -298,37 +284,15 @@ theorem microBatch_expected {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty
     fun bb => ∑ t, ((r (bb t) - b) / ∑ j, ℓ (bb j)) • g (bb t) with hT
   have hP : ∑ bb : Fin (n + 1) → Y, ∏ t, π (bb t) = 1 :=
     MathlibExt.Probability.FiniteProbability.sum_pi_prod_eq_one hπ1
-  -- the marginal weights of one micro-batch are the product weights of one group
-  have hmarg : ∀ k : ι, ∑ bs : ι → Fin (n + 1) → Y, (∏ k', ∏ t, π (bs k' t)) • T (bs k) =
-      ∑ bb : Fin (n + 1) → Y, (∏ t, π (bb t)) • T bb := by
-    intro k
-    rw [← (Equiv.funSplitAt k (Fin (n + 1) → Y)).symm.sum_comp, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl fun bb _ => ?_
-    have hprod : ∀ rest : {j // j ≠ k} → Fin (n + 1) → Y,
-        ∏ k', ∏ t, π ((Equiv.funSplitAt k (Fin (n + 1) → Y)).symm (bb, rest) k' t) =
-          (∏ t, π (bb t)) * ∏ j : {j // j ≠ k}, ∏ t, π (rest j t) := by
-      intro rest
-      rw [Fintype.prod_eq_mul_prod_subtype_ne _ k]
-      congr 1
-      · simp [Equiv.funSplitAt, Equiv.piSplitAt]
-      · refine Finset.prod_congr rfl fun j _ => ?_
-        simp [Equiv.funSplitAt, Equiv.piSplitAt, j.2]
-    have hval : ∀ rest : {j // j ≠ k} → Fin (n + 1) → Y,
-        (Equiv.funSplitAt k (Fin (n + 1) → Y)).symm (bb, rest) k = bb := by
-      intro rest; simp [Equiv.funSplitAt, Equiv.piSplitAt]
-    simp only [hprod, hval, mul_comm (∏ t, π (bb t)), ← smul_smul, ← Finset.sum_smul]
-    rw [MathlibExt.Probability.FiniteProbability.sum_pi_prod_eq_one hP, one_smul]
-  have hK : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  calc ∑ bs : ι → Fin (n + 1) → Y, (∏ k, ∏ t, π (bs k t)) •
-        ((1 / (Fintype.card ι : ℝ)) • ∑ k, T (bs k))
-      = (1 / (Fintype.card ι : ℝ)) • ∑ k, ∑ bs : ι → Fin (n + 1) → Y,
-          (∏ k', ∏ t, π (bs k' t)) • T (bs k) := by
-        rw [Finset.sum_comm, Finset.smul_sum]
-        refine Finset.sum_congr rfl fun bs _ => ?_
-        rw [smul_comm, Finset.smul_sum]
-    _ = ∑ bb : Fin (n + 1) → Y, (∏ t, π (bb t)) • T bb := by
-        rw [Finset.sum_congr rfl fun k _ => hmarg k, Finset.sum_const, Finset.card_univ,
-          ← Nat.cast_smul_eq_nsmul ℝ, smul_smul, one_div, inv_mul_cancel₀ hK, one_smul]
-    _ = _ := tokenMean_expected n π ℓ r b g
+  -- Apply the scalar sample-mean identity to every linear functional on the update space.
+  refine Eq.trans ?_ (tokenMean_expected n π ℓ r b g)
+  rw [← sub_eq_zero, ← Module.forall_dual_apply_eq_zero_iff ℝ]
+  intro φ
+  rw [map_sub, sub_eq_zero]
+  have h := MathlibExt.Probability.FiniteProbability.expectation_sampleMean
+    (ι := ι) hP (fun bb => φ (T bb))
+  simp only [expectation, MathlibExt.Probability.FiniteProbability.sampleMean_eq_sum_div,
+    div_eq_inv_mul, mul_one, T, map_sum, map_smul, smul_eq_mul] at h ⊢
+  exact h
 
 end Cslib.MachineLearning.VerifiableRewards

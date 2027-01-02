@@ -2,6 +2,9 @@
 
 Anisotropic Fourier heat conduction and entropy production, local bilinear entropy balance, positive semidefiniteness of linear phenomenological transport matrices, Onsager–Casimir reciprocity, Soret–Dufour coupling, Kelvin thermoelectric relations, Prigogine minimum entropy production, and Maxwell–Stefan multicomponent diffusion.
 
+Mathematics Subject Classification (MSC2020): 82B35.
+
+- [Irreversible thermodynamics and Onsager–Machlup theory near equilibrium: core results](irreversible-thermodynamics-core-results.md)
 - [Anisotropic Fourier law of heat conduction and positive entropy production](anisotropic-fourier-heat-conduction-and-entropy-production.md)
 - [Entropy Material Deriv](entropy-material-deriv.md)
 - [Entropy Divergence](entropy-divergence.md)

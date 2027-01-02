@@ -15,10 +15,12 @@ The process $X_k = N_k - \sum_{t<k} p_t$, where $N_k$ counts successes among the
 ## Depends on
 
 - [Finite-horizon adaptive discrete process and its supermartingales](finite-horizon-adaptive-discrete-process.md)
+- [Law of an adaptive history](../adaptive-event-count/history-law.md)
 
 ## Proof depends on
 
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](azuma-hoeffding-bounded-conditional-ranges.md)
+- [Submartingales of a finite-horizon adaptive discrete process](adaptive-discrete-submartingale.md)
 
 ## Sources
 

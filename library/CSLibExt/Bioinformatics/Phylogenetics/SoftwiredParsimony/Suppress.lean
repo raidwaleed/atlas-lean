@@ -107,75 +107,69 @@ theorem jump_ranked (hp : ∀ v, v ≠ r → h (p v) < h v) (B : Finset V) (hr :
   exact ⟨hc.1, hc.2.trans_lt (hp v (fun he => hr (he ▸ hv)))⟩
 
 omit [Fintype V] in
+/-- Let `h` decrease from each vertex other than `r` to its parent, and let `r ∉ B`. If `y` is the
+only child of `x` in the table on `B`, then a vertex is in `B` with parent `x` exactly when it is
+`y`, and `y ≠ x`. -/
+private theorem only_child (hp : ∀ v, v ≠ r → h (p v) < h v) {B : Finset V} (hr : r ∉ B)
+    {x y : V} (hy : children B (jump r p h B) x = {y}) :
+    (∀ u, u ∈ B ∧ jump r p h B u = x ↔ u = y) ∧ y ≠ x := by
+  have hh (u) : u ∈ B ∧ jump r p h B u = x ↔ u = y := by
+    rw [← mem_singleton (a := y), ← hy, children, mem_filter]
+  obtain ⟨hm, hx⟩ := (hh y).mpr rfl
+  refine ⟨hh, fun e => ((jump_ranked r p h hp B hr).2 y hm).2.ne ?_⟩
+  rw [hx, e]
+
+omit [Fintype V] in
+/-- Let `h` decrease from each vertex other than `r` to its parent, and let `r ∉ B`. Deleting an
+`x ∈ B` whose only child is `y` keeps the number of children of every `z ≠ x`, since `y` takes the
+place of `x`. -/
 private theorem count_step (hp : ∀ v, v ≠ r → h (p v) < h v) {B : Finset V}
     (hr : r ∉ B) {x y : V} (hx : x ∈ B) (hy : children B (jump r p h B) x = {y})
     {z : V} (hz : z ≠ x) :
     (children (B.erase x) (jump r p h (B.erase x)) z).card =
       (children B (jump r p h B) z).card := by
-  have hh (u) : u ∈ B ∧ jump r p h B u = x ↔ u = y := by
-    simpa only [children, mem_filter, mem_singleton] using
-      (show u ∈ children B (jump r p h B) x ↔ u ∈ ({y} : Finset V) by rw [hy])
-  have hm := (hh y).mpr rfl
-  have hyx : y ≠ x := by
-    have := ((jump_ranked r p h hp B hr).2 _ hm.1).2
-    rw [hm.2] at this
-    exact fun e => this.ne (congrArg h e.symm)
-  by_cases he : jump r p h B x = z
-  · have eq : children (B.erase x) (jump r p h (B.erase x)) z =
-        insert y ((children B (jump r p h B) z).erase x) := by
-      ext u
-      simp only [children, mem_filter, mem_insert, mem_erase, reroute r p h hp hr hx]
-      specialize hh u
-      grind
-    have h₁ : x ∈ children B (jump r p h B) z := mem_filter.mpr ⟨hx, he⟩
-    have h₂ : y ∉ children B (jump r p h B) z := by simp [children, hm.2, Ne.symm hz]
-    rw [eq, card_insert_of_notMem (fun hy => h₂ (mem_of_mem_erase hy)), card_erase_add_one h₁]
-  · congr 1
-    ext u
-    simp only [children, mem_filter, mem_erase, reroute r p h hp hr hx]
-    grind
+  obtain ⟨hh, hne⟩ := only_child r p h hp hr hy
+  refine card_equiv (Equiv.swap x y) fun u => ?_
+  simp only [children, mem_filter, mem_erase, reroute r p h hp hr hx, Equiv.swap_apply_def]
+  have := hh u
+  have := hh y
+  grind
 
 /-- Before any nonroot has been removed the parent map is unchanged. -/
 theorem jump_all : jump r p h (univ.erase r) = p := by
   funext v
   exact climb_fixed r p h (by simp)
 
-private theorem preserved_aux (hp : ∀ v, v ≠ r → h (p v) < h v) (R : Finset V)
-    (hR : ∀ v ∈ R, v ≠ r ∧ (children (univ.erase r) p v).card = 1) :
-    let B := univ.erase r \ R
-    ∀ z ∈ insert r B, (children B (jump r p h B) z).card = (children (univ.erase r) p z).card := by
-  induction R using Finset.induction_on with
-  | empty => simp [jump_all]
-  | @insert x R hx ih =>
-    let B := univ.erase r \ R
-    have ht := hR x (mem_insert_self ..)
-    have he : x ∈ B := mem_sdiff.mpr ⟨mem_erase.mpr ⟨ht.1, mem_univ _⟩, hx⟩
-    have hr : r ∉ B := by simp [B]
-    specialize ih (fun v hv => hR v (mem_insert_of_mem hv))
-    obtain ⟨y, hy⟩ := card_eq_one.mp ((ih x (mem_insert_of_mem he)).trans ht.2)
-    rw [sdiff_insert]
-    dsimp only
-    intro z hz
-    have hz' : z ∈ insert r B ∧ z ≠ x := by
-      change z ∈ insert r (B.erase x) at hz
-      simp only [mem_insert, mem_erase] at hz ⊢
-      grind
-    exact (count_step r p h hp hr he hy hz'.2).trans (ih _ hz'.1)
+/-- Let `P` hold for the set of all nonroots, and pass from `B` to `B.erase x` whenever `B` contains
+`retained` but not `r`, and `x ∈ B` is outside `retained`. Then `P` holds for every set containing
+`retained` but not `r`. -/
+private theorem erase_induction {P : Finset V → Prop} (h₀ : P (univ.erase r))
+    (hs : ∀ B, retained r p ⊆ B → r ∉ B → ∀ x ∈ B, x ∉ retained r p → P B → P (B.erase x))
+    {B : Finset V} (hb : retained r p ⊆ B) (hr : r ∉ B) : P B := by
+  refine B.strongDownwardInductionOn (p := fun B => retained r p ⊆ B → r ∉ B → P B)
+    (fun B ih _ hb hr => ?_) (card_le_univ B) hb hr
+  obtain rfl | ht := (subset_erase.mpr ⟨subset_univ B, hr⟩).eq_or_ssubset
+  · exact h₀
+  obtain ⟨x, hx, hn⟩ := exists_of_ssubset ht
+  have hb' := hb.trans (subset_insert x B)
+  have hr' : r ∉ insert x B := by simp [hr, (ne_of_mem_erase hx).symm]
+  rw [← erase_eq_of_notMem hn, ← erase_insert_eq_erase]
+  exact hs _ hb' hr' x (mem_insert_self ..) (fun h => hn (hb h))
+    (ih (card_le_univ _) (ssubset_insert hn) hb' hr')
 
 /-- For a decreasing parent table and any intermediate set between `retained` and all
 nonroots, every surviving vertex has its original number of children. -/
 theorem children_preserved (hp : ∀ v, v ≠ r → h (p v) < h v) {B : Finset V}
     (hb : retained r p ⊆ B) (hr : r ∉ B) {x : V} (hx : x ∈ insert r B) :
     (children B (jump r p h B) x).card = (children (univ.erase r) p x).card := by
-  have h₁ (v) (hv : v ∈ univ.erase r \ B) :
-      v ≠ r ∧ (children (univ.erase r) p v).card = 1 := by
-    obtain ⟨hv, hn⟩ := mem_sdiff.mp hv
-    exact ⟨(mem_erase.mp hv).1, of_not_not (fun h => hn (hb (mem_filter.mpr ⟨hv, h⟩)))⟩
-  have he : univ.erase r \ (univ.erase r \ B) = B :=
-    Finset.sdiff_sdiff_eq_self (subset_erase.mpr ⟨subset_univ _, hr⟩)
-  have hh := preserved_aux r p h hp _ h₁
-  rw [he] at hh
-  exact hh _ hx
+  refine erase_induction r p (P := fun B => ∀ x ∈ insert r B, (children B (jump r p h B) x).card =
+    (children (univ.erase r) p x).card) (by simp [jump_all]) ?_ hb hr x hx
+  intro B _ hr x hx hn ih z hz
+  rw [← erase_insert_of_ne (ne_of_mem_of_not_mem hx hr).symm, mem_erase] at hz
+  have h₁ : (children (univ.erase r) p x).card = 1 := by
+    simpa [retained, ne_of_mem_of_not_mem hx hr] using hn
+  obtain ⟨y, hy⟩ := card_eq_one.mp ((ih x (mem_insert_of_mem hx)).trans h₁)
+  exact (count_step r p h hp hr hx hy hz.1).trans (ih z hz.2)
 
 omit [Fintype V] in
 /-- For a parent map decreasing off the root, removing a nonroot with exactly one current
@@ -185,14 +179,7 @@ theorem splice (hp : ∀ v, v ≠ r → h (p v) < h v) {B : Finset V} (hr : r �
     arcs (B.erase x) (jump r p h (B.erase x)) =
       insert (jump r p h B x, y) ((arcs B (jump r p h B)).filter
         fun e => e.1 ≠ x ∧ e.2 ≠ x) := by
-  have hh (z) : z ∈ B ∧ jump r p h B z = x ↔ z = y := by
-    simpa only [children, mem_filter, mem_singleton] using
-      (show z ∈ children B (jump r p h B) x ↔ z ∈ ({y} : Finset V) by rw [hy])
-  have ht := (hh y).mpr rfl
-  have hne : y ≠ x := by
-    have := ((jump_ranked r p h hp B hr).2 _ ht.1).2
-    rw [ht.2] at this
-    exact fun e => this.ne (congrArg h e.symm)
+  obtain ⟨hh, hne⟩ := only_child r p h hp hr hy
   ext ⟨a, b⟩
   simp only [mem_arcs, mem_erase, mem_insert, Prod.mk.injEq, mem_filter, reroute r p h hp hr hx]
   specialize hh b
@@ -243,36 +230,27 @@ private theorem step_iff (hp : ∀ v, v ≠ r → h (p v) < h v) {B : Finset V}
     Bypass r (intermediate r p h B) U ↔
       ∃ x ∈ B, x ∉ retained r p ∧ U = intermediate r p h (B.erase x) := by
   have hc (x) (hx : x ∈ B) : x ∉ retained r p ↔ (children B (jump r p h B) x).card = 1 := by
-    have hxr : x ≠ r := by rintro rfl; contradiction
     rw [children_preserved r p h hp hb hr (mem_insert_of_mem hx)]
-    simp [retained, hxr]
+    simp [retained, ne_of_mem_of_not_mem hx hr]
   have he (x y) (hx : x ∈ B) (hy : children B (jump r p h B) x = {y}) :
       intermediate r p h (B.erase x) = ((insert r B).erase x,
         insert (jump r p h B x, y) ((arcs B (jump r p h B)).filter
           fun e => e.1 ≠ x ∧ e.2 ≠ x)) := by
-    have hxr : x ≠ r := by rintro rfl; contradiction
-    rw [intermediate, splice r p h hp hr hx hy]
-    congr 1
-    ext v
-    simp only [mem_insert, mem_erase]
-    grind
+    rw [intermediate, splice r p h hp hr hx hy,
+      erase_insert_of_ne (ne_of_mem_of_not_mem hx hr).symm]
+  have hs (x y) : (∀ v, (x, v) ∈ arcs B (jump r p h B) ↔ v = y) ↔
+      children B (jump r p h B) x = {y} := by
+    simp only [Finset.ext_iff, mem_arcs, children, mem_filter, mem_singleton]
   constructor
-  · rintro ⟨x, hx, hxr, a, y, ha, hy, rfl⟩
+  · rintro ⟨x, hx, hxr, a, y, ha, hv, rfl⟩
     have hm := (mem_insert.mp hx).resolve_left hxr
-    have heq := (ha (jump r p h B x)).mp (mem_arcs.mpr ⟨hm, rfl⟩)
-    have hh : children B (jump r p h B) x = {y} := by
-      ext v
-      simpa only [intermediate, mem_arcs, children, mem_filter, mem_singleton] using hy v
-    exact ⟨x, hm, (hc x hm).mpr (card_eq_one.mpr ⟨y, hh⟩), heq ▸ (he x y hm hh).symm⟩
+    obtain rfl := (ha _).mp (mem_arcs.mpr ⟨hm, rfl⟩)
+    have hh := (hs x y).mp hv
+    exact ⟨x, hm, (hc x hm).mpr (card_eq_one.mpr ⟨y, hh⟩), (he x y hm hh).symm⟩
   · rintro ⟨x, hx, hn, rfl⟩
-    obtain ⟨y, hy⟩ := card_eq_one.mp ((hc _ hx).mp hn)
-    refine ⟨x, mem_insert_of_mem hx, by rintro rfl; contradiction, jump r p h B x, y,
-      fun u => ?_, fun v => ?_, he x y hx hy⟩
-    · simp [intermediate, mem_arcs, hx, eq_comm]
-    · change (x, v) ∈ arcs B (jump r p h B) ↔ _
-      rw [mem_arcs]
-      have h : v ∈ children B (jump r p h B) x ↔ v = y := by rw [hy, mem_singleton]
-      exact mem_filter.symm.trans h
+    obtain ⟨y, hh⟩ := card_eq_one.mp ((hc x hx).mp hn)
+    exact ⟨x, mem_insert_of_mem hx, ne_of_mem_of_not_mem hx hr, jump r p h B x, y,
+      fun u => by simp [intermediate, mem_arcs, hx, eq_comm], (hs x y).mpr hh, he x y hx hh⟩
 
 /-- With rank strictly decreasing to each parent away from `r`, successive legal bypasses
 from the original parent table give exactly the tables whose nonroot set excludes `r` and
@@ -292,24 +270,9 @@ theorem reductions (hp : ∀ v, v ≠ r → h (p v) < h v) (T : Display V) :
       exact ⟨B.erase x, fun e => hr (mem_of_mem_erase e), fun v hv => mem_erase.mpr
         ⟨fun e => hn (e ▸ hv), hb hv⟩, rfl⟩
   · rintro ⟨B, hr, hb, rfl⟩
-    have aux (R : Finset V) (hR : ∀ x ∈ R, x ≠ r ∧ x ∉ retained r p) :
-        ReflTransGen (Bypass r) (univ, arcs (univ.erase r) p)
-          (intermediate r p h (univ.erase r \ R)) := by
-      induction R using Finset.induction_on with
-      | empty => rw [sdiff_empty, ← start]
-      | @insert x R hx ih =>
-        have h₁ := hR x (mem_insert_self ..)
-        have h₂ : retained r p ⊆ univ.erase r \ R := fun v hv =>
-          mem_sdiff.mpr ⟨(mem_filter.mp hv).1, fun h => (hR v (mem_insert_of_mem h)).2 hv⟩
-        rw [sdiff_insert]
-        refine (ih (fun v hv => hR v (mem_insert_of_mem hv))).tail
-          ((step_iff r p h hp h₂ (by simp) _).mpr ?_)
-        exact ⟨x, mem_sdiff.mpr ⟨mem_erase.mpr ⟨h₁.1, mem_univ _⟩, hx⟩, h₁.2, rfl⟩
-    have he : univ.erase r \ (univ.erase r \ B) = B :=
-      Finset.sdiff_sdiff_eq_self (subset_erase.mpr ⟨subset_univ _, hr⟩)
-    have ht := aux (univ.erase r \ B) (fun x hx =>
-      ⟨(mem_erase.mp (mem_sdiff.mp hx).1).1, fun h => (mem_sdiff.mp hx).2 (hb h)⟩)
-    rwa [he] at ht
+    refine erase_induction r p (P := fun B => ReflTransGen _ _ (intermediate r p h B))
+      (by rw [start]) (fun B hb hr x hx hn ih => ?_) hb hr
+    exact ih.tail ((step_iff r p h hp hb hr _).mpr ⟨x, hx, hn, rfl⟩)
 
 /-- If rank decreases to the parent of every nonroot, a display is reachable by unary
 bypasses and admits no further bypass exactly when its vertices and arcs are those of the

@@ -16,7 +16,8 @@ denotes smooth circle-valued functions, not the constant circle sheaf.
 ## Depends on
 
 - [Third integral Stiefel–Whitney class](third-integral-stiefel-whitney-class.md)
-- [Lifting a principal bundle through a central circle extension](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/circle-central-extension-lifting-obstruction.md)
+- [Lift defects and gauge changes for a central circle extension](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/lift-defects-and-gauge-changes-for-a-central-circle-extension.md)
+- [Smooth circle cocycles in degree two and integral degree three](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/smooth-circle-cocycles-in-degree-two-and-integral-degree-three.md)
 - [The central extension and unitary lift](../pin-spin-and-spin-c-groups/spinc-group-and-exact-sequences.md)
 
 ## Proof depends on

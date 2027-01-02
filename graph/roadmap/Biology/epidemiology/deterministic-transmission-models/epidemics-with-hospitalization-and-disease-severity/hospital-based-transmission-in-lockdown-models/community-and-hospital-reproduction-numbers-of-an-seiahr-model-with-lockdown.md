@@ -28,7 +28,7 @@ Because the lockdown class does not mix, $\mathcal R_0$ is the same with and wit
 3. The disease-free equilibrium is locally asymptotically stable if $\mathcal R_0<1$ and unstable if $\mathcal R_0>1$. It is globally asymptotically stable in $\Omega$ whenever $\mathcal R_0<1$.
 4. There is a unique endemic equilibrium when $\mathcal R_0>1$ and none when $\mathcal R_0\le1$, so no backward bifurcation occurs.
 
-## Expansion
+## Proof sketch
 
 In the next-generation construction the infected compartments are $(E,I_S,I_A,H)$ and new infections enter only $E$. Then $FV^{-1}$ has rank one, and $\mathcal R_0$ is the sum, over the three infectious routes, of (probability of reaching the stage) $\times$ (transmission rate) $\times$ (mean time in the stage). The factor $\sigma/(\mu+\sigma)$ is the probability of leaving $E$ alive. The fraction $\kappa$ of these become symptomatic, and $\tau/(\tau+\mu+\gamma_1)$ of symptomatic cases reach hospital, where they stay for mean time $1/(\delta+\gamma_3+\mu)$ and transmit at rate $\beta_2\rho$. Global stability for $\mathcal R_0<1$ uses the Castillo-Chavez decomposition. Split the system into uninfected states $X=(S,R)$ and infected states $I=(E,I_S,I_A,H)$, with $\dot X=T(X,I)$, $\dot I=G(X,I)$ and $G(X,0)=0$. Then check that $X^*$ is globally stable for $\dot X=T(X,0)$, and that $G(X,I)=BI-\hat G(X,I)$ with $\hat G\ge0$ on $\Omega$, because $S/N\le1$. Fitting the model to state-level notified cases separates $\mathcal R_H$ from $\mathcal R_C$, which identifies the hospital transmission rate $\beta_2$ and the hospital contact fraction $\rho$ as controllable drivers of outbreak risk.
 

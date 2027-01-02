@@ -38,8 +38,8 @@ example : (⊥ : RunTime Var Val) = 0 :=
   rfl
 
 /-- At each state, an ω-chain of run-times has as supremum the supremum of its values there. -/
-example (c : Chain (RunTime Var Val)) (σ : Var → Val) : ωSup c σ = ⨆ n, c n σ := by
-  simp [ωSup]
+example (c : Chain (RunTime Var Val)) (σ : Var → Val) : ωSup c σ = ⨆ n, c n σ :=
+  rfl
 
 /-- Constants, sums, scalar multiples and pointwise maxima are evaluated at each state. -/
 example (f g : RunTime Var Val) (r : ENNReal) (σ : Var → Val) :

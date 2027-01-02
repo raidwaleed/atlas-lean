@@ -211,6 +211,10 @@ theorem bddAbove_personalizedReserveRevenue :
     rintro _ ⟨r, rfl⟩
     exact eagerReserveRevenue_le r.2 hnn hint⟩
 
+private instance : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
+
+private instance : Nonempty {r : Fin n → ℝ // 0 ≤ r} := ⟨⟨0, le_rfl⟩⟩
+
 /-- **AR is the least upper bound** of the anonymous-reserve revenues, if `μ`-almost every bid
 profile is nonnegative and every coordinate `t ↦ t i` is `μ`-integrable. -/
 theorem isLUB_anonymousReserveBenchmark :

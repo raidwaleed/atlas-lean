@@ -112,7 +112,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [When should a two-phase control estimate buy unpaired cheap readings?](part-02/two-phase-control-precision.md)
 - [Two gap moments can leave two different total scales for a race of exponential clocks](part-02/unlabelled-clock-gap-moment-alias.md)
 - [Distinguishability of zero-error block codes](part-02/zero-error-confusability.md)
-- [Delsarte's linear programming bound](part-02/delsarte-linear-programming-bound.md)
 - [The minimum case-mix imbalance that can erase a positive adjusted contrast](part-02/case-mix-reversal-energy.md)
 - [Two imperfect proxy labels recover true rank concordance at known prevalence](part-02/double-proxy-rank-recovery.md)
 - [Classifying lifetimes by later exposure creates a spurious survival gap with a unique peak](part-02/future-exposure-survival-gap.md)

@@ -6,7 +6,6 @@
 
 - [Finite-capacity and finite-source single-server queue models](finite-birth-death-queue.md)
 - [Blocking and throughput of finite-capacity and finite-source queues](stationary-law-of-finite-birth-death-queue.md)
-- [Arrival theorem for the finite-source queue](finite-source-arrival-theorem.md)
 
 - [The finite-source matrix is a rate matrix](is-rate-matrix-finite-source-rate-matrix.md)
 

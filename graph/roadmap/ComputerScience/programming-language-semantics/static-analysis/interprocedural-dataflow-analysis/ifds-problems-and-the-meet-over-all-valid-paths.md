@@ -1,23 +1,19 @@
-# IFDS problems and the meet-over-all-valid-paths solution
+# IFDS problems
 
-An instance of an *interprocedural, finite, distributive, subset problem* (IFDS problem) is a tuple $(G^*, D, F, M, \sqcap)$ where
-- $G^*$ is a [supergraph](supergraphs-and-valid-paths.md);
-- $D$ is a finite set of dataflow facts;
-- $F \subseteq 2^D \to 2^D$ is a set of distributive functions;
-- $M : E^* \to F$ assigns a dataflow function to each edge;
-- the meet operator $\sqcap$ is union or intersection.
+An *interprocedural, finite, distributive, subset problem* (IFDS problem) is a tuple $(G^*, D, F, M, \sqcap)$, where
 
-The *path function* of a nonempty path $q = [e_1, \dots, e_j]$ is $\mathrm{pf}_q = f_j \circ \dots \circ f_1$ with $f_i = M(e_i)$, and that of the empty path is the identity. The *meet-over-all-valid-paths solution* assigns to each node $n$
+- $G^*$ is a [supergraph](supergraphs-and-valid-paths.md) with edge set $E^*$;
+- $D$ is a finite, possibly empty set, whose elements are called dataflow facts;
+- $\sqcap$ is union or intersection, called the *meet*;
+- $F$ is a set of functions $2^D \to 2^D$, each of which distributes over the meet: $f(X \sqcap Y) = f(X) \sqcap f(Y)$ for all $f \in F$ and $X, Y \subseteq D$;
+- $M : E^* \to F$ assigns a function of $F$ to each edge.
 
-$$\mathrm{MVP}_n = \bigsqcap_{q \in \mathrm{IVP}(s_{\mathrm{main}}, n)} \mathrm{pf}_q(\top),$$
+## Remarks
 
-where $\top$ is the top element of $(2^D, \sqcap)$, which is $\emptyset$ when the meet is union. Restricting the meet to valid paths, instead of all paths of the supergraph, rules out paths that return to a call site other than the one they called from. A problem with intersection as meet is handled by dualizing it to the complementary union problem: a must-be-$X$ problem becomes a may-not-be-$X$ problem. The IFDS problems include the gen/kill problems such as reaching definitions, available expressions and live variables, and non-separable problems such as truly-live variables, copy-constant propagation and possibly-uninitialized variables.
+See [Meet-over-all-valid-paths solution of an IFDS problem](meet-over-all-valid-paths-solution.md) for the solution of such a problem, and [Complementary union problem of an intersection IFDS problem](complementary-union-problem.md) for the passage from intersection to union.
 
-## Depends on
-
-- [Supergraphs](supergraphs-and-valid-paths.md)
-- [Valid paths and IVP](valid-paths-and-ivp.md)
+The source's claims beyond the statement above. The IFDS problems include the [gen/kill problems](../classical-dataflow-analyses/gen-kill-transfer-functions-are-distributive.md) such as reaching definitions, available expressions and live variables, and non-separable problems such as truly-live variables, copy-constant propagation and possibly-uninitialized variables.
 
 ## Sources
 
-- T. Reps, S. Horwitz and M. Sagiv, "Precise interprocedural dataflow analysis via graph reachability", *Conference Record of the 22nd ACM Symposium on Principles of Programming Languages (POPL 1995)*, <https://research.cs.wisc.edu/wpis/papers/popl95.pdf>: Section 2, Definition 2.4 (IFDS problem instances, and the restriction to union as meet with intersection handled by complementing), Definition 2.5 (path functions) and Definition 2.6 (the meet-over-all-valid-paths solution), with the examples of IFDS problems in the abstract and the introduction.
+- T. Reps, S. Horwitz and M. Sagiv, "Precise interprocedural dataflow analysis via graph reachability", *Conference Record of the 22nd ACM Symposium on Principles of Programming Languages (POPL 1995)*, <https://research.cs.wisc.edu/wpis/papers/popl95.pdf>: Section 2, Definition 2.4 (IFDS problem instances, and the restriction to union as meet with intersection handled by complementing), with the examples of IFDS problems in the abstract and the introduction.

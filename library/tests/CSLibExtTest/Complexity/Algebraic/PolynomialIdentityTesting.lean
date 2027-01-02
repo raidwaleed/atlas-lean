@@ -65,15 +65,15 @@ example : rationalBits (-3 / 4) = 5 := by
 /-! ### Polynomials -/
 
 private theorem polynomial_formula : polynomial formula = 0 := by
-  change MvPolynomial.X 0 - MvPolynomial.X 0 = _
+  change (MvPolynomial.X 0 - MvPolynomial.X 0 : MvPolynomial (Fin 1) ℤ) = 0
   simp
 
 private theorem polynomial_shared : polynomial shared = 0 := by
-  change MvPolynomial.X 0 - MvPolynomial.X 0 = _
+  change (MvPolynomial.X 0 - MvPolynomial.X 0 : MvPolynomial (Fin 1) ℤ) = 0
   simp
 
 private theorem polynomial_constants : polynomial constants = MvPolynomial.C (-15) := by
-  change MvPolynomial.C (-5) * MvPolynomial.C 3 = _
+  change (MvPolynomial.C (-5) * MvPolynomial.C 3 : MvPolynomial (Fin 1) ℤ) = _
   rw [← map_mul]
   norm_num
 
@@ -156,7 +156,14 @@ private theorem variableFunction_ne_zero : variableFunction (0 : Fin 1) ≠ 0 :=
 example : ComputesIntegerPolynomial quotient 1 := by
   rw [computesIntegerPolynomial_iff, quotient_iff]
   refine ⟨variableFunction_ne_zero, ?_⟩
-  change variableFunction 0 / variableFunction 0 = _
+  have h₀ : quotient.program.eval
+      (divisionInterpretation (fun r : ℚ => (r : RationalFunction (Fin 1))) variableFunction)
+      Fin.elim0 (0 : Fin 2) = variableFunction 0 :=
+    (Program.eval_gate_castSucc _ _ _ _ (0 : Fin 1)).trans (Program.eval_gate_last _ _ _ _)
+  have hvalue : symbolicValue quotient = variableFunction 0 / variableFunction 0 := by
+    refine (Program.eval_gate_last _ _ _ _).trans ?_
+    exact congrArg₂ (· / ·) h₀ h₀
+  rw [hvalue]
   rw [div_self variableFunction_ne_zero, map_one]
 
 /-- It is defined exactly at the nonzero integers. -/

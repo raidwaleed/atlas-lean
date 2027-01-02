@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GroupTheory.WiegoldNormalRank.VertexSplits
+import Batteries.Data.List.Pairwise
 
 /-!
 # Opening every matched pair at once

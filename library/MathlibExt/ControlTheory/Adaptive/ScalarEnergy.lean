@@ -29,8 +29,9 @@ identity.
 namespace ControlTheory
 
 /-- Derivative of the scalar model-reference adaptive control
-energy, for input gain `b ≠ 0` and `gamma > 0`. With tracking error `e = x - xm`, parameter error
-`a - ahat`, adaptation gain `gamma`, and energy
+energy, for input gain `b ≠ 0` and nonzero adaptation gain `gamma ≠ 0`. The usual MRAC
+setting of a positive adaptation gain `gamma > 0` is a special case. With tracking error
+`e = x - xm`, parameter error `a - ahat`, adaptation gain `gamma`, and energy
 `V = (e ^ 2 + (a - ahat) ^ 2 / gamma) / 2`, the plant law
 `x' = a * x + b * u` with feedback
 `u = (-ahat * x - lam * x + r) / b`, the reference law
@@ -38,7 +39,7 @@ energy, for input gain `b ≠ 0` and `gamma > 0`. With tracking error `e = x - x
 `ahat' = gamma * (x - xm) * x` give `V' = -lam * e ^ 2` at
 the point `t`. -/
 theorem scalarMRACEnergy_hasDerivAt
-    {a b lam gamma r : ℝ} (hb : b ≠ 0) (hγ : 0 < gamma)
+    {a b lam gamma r : ℝ} (hb : b ≠ 0) (hγ : gamma ≠ 0)
     {x xm ahat : ℝ → ℝ} {t : ℝ}
     (hx : HasDerivAt x
       (a * x t + b * ((-ahat t * x t - lam * x t + r) / b)) t)
@@ -47,7 +48,6 @@ theorem scalarMRACEnergy_hasDerivAt
     HasDerivAt
       (fun s => ((x s - xm s) ^ 2 + (a - ahat s) ^ 2 / gamma) / 2)
       (-lam * (x t - xm t) ^ 2) t := by
-  have hγne : gamma ≠ 0 := ne_of_gt hγ
   have hx_eq : a * x t + b * ((-ahat t * x t - lam * x t + r) / b)
       = (a - ahat t) * x t - lam * x t + r := by
     field_simp

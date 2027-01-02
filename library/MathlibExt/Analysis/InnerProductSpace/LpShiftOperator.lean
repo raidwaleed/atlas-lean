@@ -118,17 +118,21 @@ noncomputable def shiftLinMap : ℓ²(ℕ, 𝕜) →ₗ[𝕜] ℓ²(ℕ, 𝕜) w
     funext i
     cases i with
     | zero =>
-        simp only [lp.coeFn_add, shiftFun_zero, Pi.add_apply, add_zero]
-    | succ n => simp only [lp.coeFn_add, shiftFun_succ, Pi.add_apply]
+        change shiftFun (⇑(x + y)) 0 = shiftFun (⇑x) 0 + shiftFun (⇑y) 0
+        simp only [shiftFun_zero, add_zero]
+    | succ n =>
+        change shiftFun (⇑(x + y)) (n + 1) = shiftFun (⇑x) (n + 1) + shiftFun (⇑y) (n + 1)
+        simp only [lp.coeFn_add, shiftFun_succ, Pi.add_apply]
   map_smul' c x := by
     apply lp.ext
     funext i
     cases i with
     | zero =>
-        simp only [lp.coeFn_smul, shiftFun_zero, Pi.smul_apply, smul_zero]
+        change shiftFun (⇑(c • x)) 0 = c • shiftFun (⇑x) 0
+        simp only [shiftFun_zero, smul_zero]
     | succ n =>
-        simp only [lp.coeFn_smul, shiftFun_succ, Pi.smul_apply, smul_eq_mul,
-          RingHom.id_apply]
+        change shiftFun (⇑(c • x)) (n + 1) = c • shiftFun (⇑x) (n + 1)
+        simp only [lp.coeFn_smul, shiftFun_succ, Pi.smul_apply]
 
 /-- **Backward shift as a linear map.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$. The
 backward-shift linear map is the $\mathbb{K}$-linear map $B$ from $\ell^2(\mathbb{N}, \mathbb{K})$
@@ -139,11 +143,13 @@ noncomputable def backwardLinMap : ℓ²(ℕ, 𝕜) →ₗ[𝕜] ℓ²(ℕ, 𝕜
     apply lp.ext
     funext i
     simp only [lp.coeFn_add, backwardFun_apply, Pi.add_apply]
+    rfl
   map_smul' c x := by
     apply lp.ext
     funext i
     simp only [lp.coeFn_smul, backwardFun_apply, Pi.smul_apply, smul_eq_mul,
       RingHom.id_apply]
+    rfl
 
 /-- **Coordinates of the forward-shift linear map.** Let $\mathbb{K}$ be $\mathbb{R}$ or
 $\mathbb{C}$. For every $x \in \ell^2(\mathbb{N}, \mathbb{K})$ and every $i \in \mathbb{N}$,

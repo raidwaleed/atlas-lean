@@ -41,6 +41,10 @@ source below. For a process whose stages all have the same reward and the same k
 and 3 of `Cslib.Algorithms.Lean.MarkovDecision.bellman_closure_forces_linear_transitions` prove
 both comparisons.
 
+## Proof sketch
+
+Fix $x_0 \in \mathcal{S}$ and actions $a_0, \bar a_0$ with $\phi(x_0,a_0) \ne \phi(x_0, \bar a_0)$, and choose $w_0$ with $w_0^{\mathsf T}(\phi(x_0,a_0) - \phi(x_0,\bar a_0)) = 1$. Let $Q_0 = \phi^{\mathsf T} w_0$ and let $\pi_1, \pi_2$ agree off $x_0$ with $\pi_1(x_0) = a_0$, $\pi_2(x_0) = \bar a_0$. Then $\mathbb{T}^{\pi_1}_h Q_0 - \mathbb{T}^{\pi_2}_h Q_0 = \mathbb{P}_h(x_0 \mid \cdot, \cdot)$, a difference of two members of the linear space $\mathcal{Q}$, so $\mathbb{P}_h(x_0 \mid \cdot,\cdot) = \phi^{\mathsf T} \mu_h(x_0)$ for some vector $\mu_h(x_0)$. Doing this for each $x_0$ gives the claim.
+
 ## Sources
 
 - C. Jin, Z. Yang, Z. Wang and M. I. Jordan, *Provably Efficient Reinforcement Learning with Linear Function Approximation*, arXiv:1907.05388v2, Proposition 5.1 with Eq. (8), proved in Appendix A (not read; unverified); Conference on Learning Theory (COLT 2020), PMLR 125 (not read; unverified); Mathematics of Operations Research 48(3) (2023), 1496–1521, doi:10.1287/moor.2022.1309 (not read; unverified).

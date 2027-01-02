@@ -11,6 +11,7 @@ uniqueness, the maps of the flow on the phase space of positions and directions,
 - [Inward reflection at a straight side](inward-reflection-at-a-straight-side.md)
 - [First exit from a triangle and reflection at a side](first-exit-and-reflection.md)
 - [A phase point has at most one regular billiard chain](uniqueness-of-regular-chains.md)
+- [Reversibility of the collision map in a triangle](reversibility-of-the-collision-map.md)
 - [Unfolding a billiard chain into a straight line](unfolding-a-billiard-chain.md)
 - [Angular span of rays met in order by a line](angular-span-of-rays-met-in-order-by-a-line.md)
 - [Bound for the consecutive reflections near a vertex](reflections-near-a-vertex.md)
@@ -20,6 +21,8 @@ uniqueness, the maps of the flow on the phase space of positions and directions,
 ## The flow
 
 - [Billiard maps and phase measure of a triangle](billiard-maps-of-a-triangle.md)
+- [Shifting a regular billiard chain by a time between collisions](shift-of-a-regular-chain-by-a-time.md)
+- [Phase points of a triangle with a collision at a given time are a null set](collisions-at-a-given-time-are-a-null-set.md)
 - [Flow law for the billiard maps of a triangle](flow-law-of-the-billiard-maps.md)
 - [Phase points of a triangle with a given sequence of collisions up to a time](phase-points-with-a-given-sequence-of-collisions.md)
 - [The billiard maps of a triangle preserve phase measure](billiard-maps-preserve-phase-measure.md)

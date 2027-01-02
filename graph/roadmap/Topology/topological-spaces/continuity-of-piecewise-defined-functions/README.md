@@ -12,4 +12,4 @@ Only boundary points can be approached from both pieces. Agreement there lets th
 
 ## In Mathlib
 
-- [If $f$ is continuous on the closure of $S$ and equals $1$ on the boundary of $S$, its multiplicative indicator is continuous.](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Indicator.lean#L28 "continuous_mulIndicator")
+- [If $f$ is continuous on the closure of $S$ and equals $1$ on the boundary of $S$, its multiplicative indicator is continuous.](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Indicator.lean#L28 "continuous_mulIndicator")

@@ -8,7 +8,7 @@ This is Allender, Buhrman, Koucký, van Melkebeek and Ronneburger's Theorem 45, 
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../circuit-complexity/minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [BPP](../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
 

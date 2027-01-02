@@ -8,6 +8,10 @@ The fixed-origin depth laws converge weakly to $P^{(\infty)}_n$.
 
 $$x\longmapsto \frac{p}{(1+px)^2}\,\mathbf 1_{(0,\infty)}(x).$$
 
+## Proof sketch
+
+Take the limit of the fixed-origin joint distribution at fixed $n$ and $p$. The independent coordinates of the limiting law have distribution function $px/(1+px)$ for $x\ge0$.
+
 ## Sources
 
 - G. Achaz, C. Delaporte and A. Lambert, *Sample genealogy and mutational patterns for critical branching populations*, arXiv:1407.7720v1, <https://arxiv.org/abs/1407.7720v1>. The numbering used here is that of this preprint. The source introduces $P^{(\infty)}_n$ as the law with infinite time of origin and recalls it, just before Proposition 2.4, as the limit of $P^t_n$ as $t\to\infty$, without naming a mode of convergence; the statement reads that limit as weak convergence. Proposition 2.4 states the independence and the density of the depths.

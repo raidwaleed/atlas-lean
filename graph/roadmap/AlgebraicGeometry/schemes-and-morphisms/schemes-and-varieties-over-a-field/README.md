@@ -7,5 +7,6 @@ Rigidity of maps out of fibre products over an algebraically closed field, and f
 - [An affine scheme geometrically reduced over a field has a geometrically reduced ring](is-geometrically-reduced-of-geometricall.md)
 - [Morphisms to the spectrum of a field are universally open](morphisms-to-the-spectrum-of-a-field-are-universally-open.md)
 - [Tangent spaces and differentials of schemes over a field at rational points](scheme-tangent-space/README.md)
+- [Dimension of schemes locally of finite type over a field](dimension-of-schemes-locally-of-finite-type-over/README.md)
 - [Geometric properties of schemes over a field](geometric-properties-of-schemes-over-a-field/README.md)
 - [Varieties over a field](varieties-over-a-field/README.md)

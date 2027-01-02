@@ -5872,7 +5872,7 @@ private theorem adm_sphere : Adm sφ sp sP := by
   · have h1 : ContinuousOn (fun ξ : ℂ ↦ (Real.sqrt (1 - ‖ξ‖ ^ 2 / 10000))⁻¹) {ξ | ‖ξ‖ < 4} :=
       hrc.continuousOn.inv₀ fun ξ hξ ↦ (Real.sqrt_pos.2 (hw hξ)).ne'
     have h2 : Continuous fun ξ : ℂ ↦ (innerSL ℝ ξ).smulRight ξ :=
-      ((ContinuousLinearMap.smulRightL ℝ ℂ ℂ).continuous₂).comp
+      ((StrongDual.smulRightL ℝ ℂ ℂ).continuous₂).comp
         ((innerSL ℝ).continuous.prodMk continuous_id)
     exact (h1.smul continuousOn_const).add (((h1.pow 3).div_const _).smul h2.continuousOn)
   · have h1 := ((hrd hξ).const_sub 1).const_mul 10000

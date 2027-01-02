@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76Z10.
 
 ## Depends on
 
-- [Stokes flow past a sphere](../../../Physics/fluid-mechanics/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
-- [General Kutta–Joukowski circulation lift theorem](../../../Physics/fluid-mechanics/thin-airfoil-theory/kutta-joukowski-lift-theorem.md)
+- [Stokes flow past a sphere](../../../Physics/fluid-mechanics/viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [General Kutta–Joukowski circulation lift theorem](../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/kutta-joukowski-lift-theorem.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Stokes settling velocity](../../../Physics/fluid-mechanics/stokes-settling-velocity/README.md)
+- [Stokes settling velocity](../../../Physics/fluid-mechanics/viscous-flow/stokes-settling-velocity/README.md)
 - [Active soft matter and nematodynamics](../active-soft-matter/README.md)
 - [Unsteady aerodynamics and flutter](../../../Physics/elasticity-and-structures/unsteady-aerodynamics-and-flutter/README.md)
 

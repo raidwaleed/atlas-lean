@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/hilbert-spaces/kirszbraun-theorem/finite-kirszbraun-minimax-lemma.md"}], "id": "af_b44d61436fe33e9d1c3045b8", "object": [{"location": {"declaration": "MathlibExt.Analysis.InnerProductSpace.KirszbraunWanted.finite_minimax"}}]}

@@ -11,15 +11,11 @@ A & -I_c & 0 \\
 =2c+\operatorname{rank}(BAC-I_c).
 $$
 
-Thus the span of the three block columns has dimension $2c$ exactly when $BAC=I_c$. This is how a rank-two line in the triangle construction records a matrix product: if the first, second and third sides carry the labels $y,x,z$, respectively, the product tested is $T_xT_yT_z$, not $T_yT_xT_z$.
+Thus the span of the three block columns has dimension $2c$ exactly when $BAC=I_c$.
 
-## Depends on
+## Remarks
 
-- [Field](../../../Algebra/rings-and-fields/field.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. The criterion $BAC=I_c$ is how a rank-two line in the triangle construction records a matrix product: if the first, second and third sides carry the labels $y,x,z$, respectively, the product tested is $T_xT_yT_z$, not $T_yT_xT_z$.
 
 ## Sources
 

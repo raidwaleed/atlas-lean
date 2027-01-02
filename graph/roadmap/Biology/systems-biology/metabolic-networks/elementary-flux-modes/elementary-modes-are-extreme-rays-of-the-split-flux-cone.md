@@ -1,4 +1,4 @@
-# Elementary modes are the extreme rays of the split flux cone
+# Elementary modes and the extreme rays of the split flux cone
 
 **Setting.** A metabolic network has $m$ internal metabolites and $q$ reactions, with stoichiometric
 matrix $N \in \mathbb{R}^{m \times q}$ (negative entries for educts, positive for products). The
@@ -10,7 +10,7 @@ $$P = \{ v \in \mathbb{R}^q : N v = 0,\ v_i \ge 0 \ (i \in \mathrm{Irrev}) \},$$
 a convex polyhedral cone. For $v \in \mathbb{R}^q$ write $R(v) = \{ i : v_i \neq 0 \}$ for its support
 and $v \simeq v'$ when $v = \alpha v'$ for some $\alpha > 0$. A vector $e \in P \setminus \{0\}$ is an
 **elementary mode** (EM) if no $e' \in P \setminus \{0\}$ has $R(e') \subsetneq R(e)$ (strict support
-minimality). In particular, when $e$ and $-e$ both lie in $P$, both are EMs: Gagneur and Klamt
+minimality). In particular, when $e$ is an EM and $-e$ lies in $P$, $-e$ is an EM too: Gagneur and Klamt
 consider "reversible modes ... as two vectors of opposite directions".
 
 **Pointed cones and extreme rays.** A cone $P(A) = \{ x \in \mathbb{R}^d : A x \ge 0 \}$ with
@@ -36,7 +36,7 @@ Hence the EMs of any network are obtained, after discarding the two-cycles and m
 the extreme rays of the pointed cone
 $\{ v' \in \mathbb{R}^{q + |\mathrm{Rev}|} : N' v' = 0,\ v' \ge 0 \}$.
 
-## Expansion
+## Proof sketch
 
 For the lemma, write $P$ as $\{ v : A v \ge 0 \}$ with $A = [\, N^{T}\ \ -N^{T}\ \ I \,]^{T}$; the
 identity block makes $A$ full rank, so $P$ is pointed. The $2m$ rows coming from $\pm N$ are active

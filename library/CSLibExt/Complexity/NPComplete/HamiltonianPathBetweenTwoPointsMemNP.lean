@@ -150,8 +150,9 @@ private theorem scan_of_walk {n : ℕ} {es : List (ℕ × ℕ)} {u v : Fin n}
     rw [List.cons_append, List.zip_cons_cons, List.all_cons, Bool.and_eq_true]
     exact ⟨(follows_iff b.isLt).mpr h.2, hs⟩
 
-/-- A spanning walk bounds the binary vertex count by the size of the explicit edge list. -/
-private theorem vertex_bound {n : ℕ} {es : List (ℕ × ℕ)} {u v : Fin n}
+/-- If the undirected graph on `n` vertices given by the edge list `es` has a Hamiltonian path
+(a walk visiting every vertex exactly once), then `n ≤ 2 * es.length + 1`. -/
+public theorem vertex_bound {n : ℕ} {es : List (ℕ × ℕ)} {u v : Fin n}
     {p : (edgeGraph n es).Walk u v} (hp : p.IsHamiltonian) : n ≤ 2 * es.length + 1 := by
   let endpoints := u.val :: (es.map Prod.fst ++ es.map Prod.snd)
   have h : ∀ w ∈ p.support, w.val ∈ endpoints := by

@@ -6,6 +6,12 @@ A robust constraint $\max_{u \in U} f(x, u) \le t$ is equivalent to $f(x, u_s) \
 
 - [Robust linear programming](README.md): the ellipsoidal robust counterpart, a separate result.
 
+## Proof sketch
+
+One proof uses:
+
+- [Strong linear programming duality](../linear-programming/duality-and-certificates/strong-linear-programming-duality.md): strong duality for the inner linear program, after writing free variables as differences of nonnegative ones and equalities as pairs of inequalities.
+
 ## Sources
 
 - A. Ben-Tal, L. El Ghaoui and A. Nemirovski, *Robust Optimization*, Princeton University Press, 2009, <https://www2.isye.gatech.edu/~nemirovs/FullBookDec11.pdf>, §1.3, Theorem 1.3.4 (polyhedral case, $K$ the nonnegative orthant)

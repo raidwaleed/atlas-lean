@@ -17,4 +17,4 @@ private def names : Fin 2 → Fin 2 → Nat := fun i j => if i = 0 then 9 else i
 #guard (compact names 1 1).1 == (compact names 0 0).1
 #guard (compact names 1 0).1 == 4
 #guard (active (fun (_ : Fin 2) (j : Fin 0) => j.elim0 : Fin 2 → Fin 0 → Nat)).card == 0
-example : (active names).card ≤ 2*2 := (preserves names (fun _ _ => true) false).1
+example : (active names).card ≤ 2*2 := (preserves names (A := Bool) (fun _ _ => true)).1

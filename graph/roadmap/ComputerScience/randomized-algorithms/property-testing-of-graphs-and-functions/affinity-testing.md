@@ -36,6 +36,10 @@ $\mathbb{F}_2$. In this form, item 1 is the source's Exercise 1.29(a), and items
 which asks for a four-query test, all of whose queries are uniformly distributed, such that acceptance probability
 $1 - \varepsilon$ implies $\varepsilon$-closeness to an affine function.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Expand $2\mathrm{Acc}(f)-1=\mathbb{E}[f(x)f(y)f(z)f((xy)z)]$ in the Fourier basis; orthogonality leaves $\sum_S \hat f(S)^4 \le \max_S \hat f(S)^2$ by Parseval, and $\min_{s=\pm1}\mathrm{dist}(f,s\chi_S)=(1-|\hat f(S)|)/2\le(1-\hat f(S)^2)/2$.
+
 ## Remarks
 
 The source's claims beyond the statement above. For every $f : \mathbb{F}_2^n \to \mathbb{R}$ and independent uniform

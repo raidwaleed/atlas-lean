@@ -10,14 +10,6 @@ $$
 
 where $g : D \times D \to \mathbb{R}$ is continuous and bounded on compact subsets.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Rhodes and V. Vargas, *Gaussian multiplicative chaos and applications: a review*, Probab. Surv. 11 (2014), 315–392, [Project Euclid](https://doi.org/10.1214/13-PS218), Section 2.

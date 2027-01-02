@@ -18,6 +18,7 @@ import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import MathlibExt.Analysis.Complex.ZeroFreeEntireLinearIndependence
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 /-!
 # Holomorphic maps of ℂⁿ omitting n + 2 hyperplanes of ℙⁿ (Chern, Problem IX; Wu's conjecture)

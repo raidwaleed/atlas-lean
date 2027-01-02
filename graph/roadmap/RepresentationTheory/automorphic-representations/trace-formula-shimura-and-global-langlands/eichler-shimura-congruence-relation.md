@@ -22,7 +22,7 @@ Let $N \ge 1$ be an integer, let $X_1(N)$ and $X_0(N)$ be the canonical smooth p
 
     $$\mathrm{Tr}\bigl(\rho_{f,\ell}(\mathrm{Frob}_p^{\mathrm{geom}})\bigr) = a_p, \qquad \det\bigl(\rho_{f,\ell}(\mathrm{Frob}_p^{\mathrm{geom}})\bigr) = \chi(p)\,p.$$
 
-Boundary conditions: good reduction requires $p \nmid N$, and the $\ell$-adic étale comparison requires $\ell \ne p$; for higher weights $k \ge 2$, Deligne's theorem generalizes the isomorphism and relation to the cohomology of the symmetric-power local system $\mathrm{Sym}^{k-2} R^1 \pi_* \mathbb{Q}_\ell$ on the universal elliptic curve over $Y_1(N)$.
+Boundary conditions: $p \nmid N$ suffices for good reduction, and the $\ell$-adic étale comparison requires $\ell \ne p$; for higher weights $k \ge 2$, Deligne's theorem generalizes the isomorphism and relation to the parabolic cohomology of the symmetric-power local system $\mathrm{Sym}^{k-2} R^1 \pi_* \mathbb{Q}_\ell$ on the base $Y_1(N)$ of the universal elliptic curve $\pi$, for a level $N$ at which the moduli problem is fine, or on the moduli stack.
 
 ## Depends on
 

@@ -105,57 +105,22 @@ variable {n : ℕ} (e : ProdCell X Y n)
 private abbrev join : (Fin e.val.1.1 → ℝ) × (Fin e.val.2.1 → ℝ) ≃ᵢ (Fin n → ℝ) :=
   Fin.appendIsometryOfEq e.2
 
-private theorem norm_join (p : (Fin e.val.1.1 → ℝ) × (Fin e.val.2.1 → ℝ)) :
-    ‖join e p‖ = max ‖p.1‖ ‖p.2‖ := by
+private theorem norm_join_symm (z : Fin n → ℝ) : ‖(join e).symm z‖ = ‖z‖ := by
   have h0 : (join e).symm 0 = 0 := by
     obtain ⟨⟨⟨_, _⟩, ⟨_, _⟩⟩, rfl⟩ := e
     ext <;> rfl
-  rw [← dist_zero_right, ← (join e).apply_symm_apply 0, (join e).dist_eq, h0, dist_zero_right,
-    Prod.norm_def]
+  rw [← dist_zero_right, ← h0, (join e).symm.dist_eq, dist_zero_right]
 
-private theorem norm_eq (z : Fin n → ℝ) :
-    ‖z‖ = max ‖((join e).symm z).1‖ ‖((join e).symm z).2‖ := by
-  rw [← norm_join, IsometryEquiv.apply_symm_apply]
+-- Splitting the coordinates identifies a source disk, and its interior, with a product.
+private def splitDisk : Disk n ≃ₜ Disk e.val.1.1 × Disk e.val.2.1 :=
+  ((join e).symm.toHomeomorph.subtype (q := (· ∈ closedBall 0 1 ×ˢ closedBall 0 1)) fun z ↦ by
+    rw [closedBall_prod_same, mem_closedBall_zero_iff, ← norm_join_symm e]
+    exact mem_closedBall_zero_iff.symm).trans (Homeomorph.Set.prod _ _)
 
-private def splitDisk (z : Disk n) : Disk e.val.1.1 × Disk e.val.2.1 :=
-  have h := (norm_eq e z).ge.trans (mem_closedBall_zero_iff.mp z.2)
-  (⟨((join e).symm z).1, mem_closedBall_zero_iff.mpr ((le_max_left _ _).trans h)⟩,
-    ⟨((join e).symm z).2, mem_closedBall_zero_iff.mpr ((le_max_right _ _).trans h)⟩)
-
-private def joinDisk (p : Disk e.val.1.1 × Disk e.val.2.1) : Disk n :=
-  ⟨join e (p.1, p.2), mem_closedBall_zero_iff.mpr ((norm_join e _).trans_le (max_le
-    (mem_closedBall_zero_iff.mp p.1.2) (mem_closedBall_zero_iff.mp p.2.2)))⟩
-
-private theorem splitDisk_joinDisk (p : Disk e.val.1.1 × Disk e.val.2.1) :
-    splitDisk e (joinDisk e p) = p := by
-  have h := (join e).symm_apply_apply (p.1.val, p.2.val)
-  exact Prod.ext (Subtype.ext (congrArg Prod.fst h)) (Subtype.ext (congrArg Prod.snd h))
-
-private theorem continuous_splitDisk : Continuous (splitDisk e) := by
-  have h := (join e).symm.continuous.comp (continuous_subtype_val (p := (· ∈ closedBall 0 1)))
-  exact (h.fst.subtype_mk _).prodMk (h.snd.subtype_mk _)
-
-private theorem continuous_joinDisk : Continuous (joinDisk e) :=
-  ((join e).continuous.comp ((continuous_subtype_val.comp continuous_fst).prodMk
-    (continuous_subtype_val.comp continuous_snd))).subtype_mk _
-
-private def splitInterior (z : Interior n) : Interior e.val.1.1 × Interior e.val.2.1 :=
-  have h := (norm_eq e z).ge.trans_lt (mem_ball_zero_iff.mp z.2)
-  (⟨((join e).symm z).1, mem_ball_zero_iff.mpr ((le_max_left _ _).trans_lt h)⟩,
-    ⟨((join e).symm z).2, mem_ball_zero_iff.mpr ((le_max_right _ _).trans_lt h)⟩)
-
-private theorem isEmbedding_splitInterior : IsEmbedding (splitInterior e) := by
-  have h := (join e).symm.continuous.comp (continuous_subtype_val (p := (· ∈ ball 0 1)))
-  exact .of_comp ((h.fst.subtype_mk _).prodMk (h.snd.subtype_mk _))
-    (continuous_subtype_val.prodMap continuous_subtype_val)
-    ((join e).symm.isometry.isEmbedding.comp IsEmbedding.subtypeVal)
-
-private theorem surjective_splitInterior : Function.Surjective (splitInterior e) := by
-  intro p
-  refine ⟨⟨join e (p.1, p.2), mem_ball_zero_iff.mpr ((norm_join e _).trans_lt (max_lt
-    (mem_ball_zero_iff.mp p.1.2) (mem_ball_zero_iff.mp p.2.2)))⟩, ?_⟩
-  have h := (join e).symm_apply_apply (p.1.val, p.2.val)
-  exact Prod.ext (Subtype.ext (congrArg Prod.fst h)) (Subtype.ext (congrArg Prod.snd h))
+private def splitInterior : Interior n ≃ₜ Interior e.val.1.1 × Interior e.val.2.1 :=
+  ((join e).symm.toHomeomorph.subtype (q := (· ∈ ball 0 1 ×ˢ ball 0 1)) fun z ↦ by
+    rw [ball_prod_same, mem_ball_zero_iff, ← norm_join_symm e]
+    exact mem_ball_zero_iff.symm).trans (Homeomorph.Set.prod _ _)
 
 end Disks
 
@@ -172,12 +137,11 @@ private theorem range_interiorMap_charMap (n : ℕ) (i : RelCWComplex.cell (univ
 private theorem isEmbedding_interiorMap_charMap (n : ℕ)
     (i : RelCWComplex.cell (univ : Set X) n) : IsEmbedding (interiorMap (charMap X n i)) := by
   have hs := RelCWComplex.source_eq (C := (univ : Set X)) n i
-  let h : (RelCWComplex.map n i).source ≃ₜ (RelCWComplex.map n i).target :=
-    { toEquiv := (RelCWComplex.map n i).toEquiv
-      continuous_toFun := ((RelCWComplex.continuousOn n i).mono
-        (hs.trans_subset ball_subset_closedBall)).domRestrict.subtype_mk _
-      continuous_invFun := (RelCWComplex.continuousOn_symm n i).domRestrict.subtype_mk _ }
-  exact IsEmbedding.subtypeVal.comp (h.isEmbedding.comp (Homeomorph.setCongr hs.symm).isEmbedding)
+  let g : PartialHomeomorph (Fin n → ℝ) X := ⟨RelCWComplex.map n i,
+    (RelCWComplex.continuousOn n i).mono (hs.trans_subset ball_subset_closedBall),
+    RelCWComplex.continuousOn_symm n i⟩
+  exact IsEmbedding.subtypeVal.comp (g.toHomeomorphSourceTarget.isEmbedding.comp
+    (Homeomorph.setCongr hs.symm).isEmbedding)
 
 -- A closed cell lies in finitely many open cells, those met by its boundary being of lower
 -- dimension.
@@ -191,29 +155,27 @@ private theorem exists_finite_faces (p : ℕ) (i : RelCWComplex.cell (univ : Set
   · have h := hS (mem_image_of_mem _ (mem_sphere_zero_iff_norm.mpr hz))
     simp only [mem_iUnion, exists_prop] at h
     obtain ⟨m, hm, j, hj, h⟩ := h
-    exact ⟨⟨m, j⟩, Finset.mem_insert_of_mem (Finset.mem_sigma.mpr ⟨Finset.mem_range.mpr hm, hj⟩),
-      h, hm.le, fun _ ↦ hm⟩
+    exact ⟨⟨m, j⟩, by simp [hm, hj], h, hm.le, fun _ ↦ hm⟩
   · have h := lt_of_le_of_ne (mem_closedBall_zero_iff.mp z.2) hz
-    exact ⟨⟨p, i⟩, Finset.mem_insert_self _ _, mem_image_of_mem _ (mem_ball_zero_iff.mpr h), le_rfl,
-      fun h' ↦ (hz h').elim⟩
+    exact ⟨⟨p, i⟩, by simp, mem_image_of_mem _ (mem_ball_zero_iff.mpr h), le_rfl, (absurd · hz)⟩
 
 private def prodMap (n : ℕ) (e : ProdCell X Y n) : C(Disk n, KProd X Y) where
   toFun z := Prod.map (charMap X _ e.val.1.2) (charMap Y _ e.val.2.2) (splitDisk e z)
   continuous_toFun := continuous_toKProd
     (((charMap X _ e.val.1.2).continuous.prodMap (charMap Y _ e.val.2.2).continuous).comp
-      (continuous_splitDisk e))
+      (splitDisk e).continuous)
 
 private theorem range_interiorMap_prodMap {n : ℕ} (e : ProdCell X Y n) :
     range (interiorMap (prodMap n e)) = openCell _ e.val.1.2 ×ˢ openCell _ e.val.2.2 := by
   rw [← range_interiorMap_charMap, ← range_interiorMap_charMap, ← range_prodMap]
-  exact (surjective_splitInterior e).range_comp
+  exact (splitInterior e).surjective.range_comp
     (Prod.map (interiorMap (charMap X _ e.val.1.2)) (interiorMap (charMap Y _ e.val.2.2)))
 
 private theorem cellConditions_prodMap : CellConditions (prodMap (X := X) (Y := Y)) where
   embedding n e := .of_comp ((prodMap n e).continuous.comp
       (continuous_subtype_val.subtype_mk _)) continuous_forget
     (((isEmbedding_interiorMap_charMap _ e.val.1.2).prodMap
-      (isEmbedding_interiorMap_charMap _ e.val.2.2)).comp (isEmbedding_splitInterior e))
+      (isEmbedding_interiorMap_charMap _ e.val.2.2)).comp (splitInterior e).isEmbedding)
   disjoint := by
     rintro ⟨_, ⟨c, rfl⟩⟩ - ⟨_, ⟨d, rfl⟩⟩ - hcd
     change Disjoint (range (interiorMap (prodMap _ _))) (range (interiorMap (prodMap _ _)))
@@ -226,15 +188,9 @@ private theorem cellConditions_prodMap : CellConditions (prodMap (X := X) (Y := 
     · exact .inl (disjoint_openCell_of_ne h)
   cover := by
     rintro ⟨x, y⟩
-    have hx : x ∈ ⋃ n, ⋃ i, openCell (C := (univ : Set X)) n i := by
-      rw [iUnion_openCell_eq_complex]; trivial
-    have hy : y ∈ ⋃ n, ⋃ i, openCell (C := (univ : Set Y)) n i := by
-      rw [iUnion_openCell_eq_complex]; trivial
-    obtain ⟨p, i, hx⟩ := mem_iUnion₂.mp hx
-    obtain ⟨q, j, hy⟩ := mem_iUnion₂.mp hy
-    refine ⟨p + q, ⟨(⟨p, i⟩, ⟨q, j⟩), rfl⟩, ?_⟩
-    rw [range_interiorMap_prodMap]
-    exact ⟨hx, hy⟩
+    obtain ⟨p, i, hx⟩ := mem_iUnion₂.mp (iUnion_openCell_eq_complex.ge (mem_univ x))
+    obtain ⟨q, j, hy⟩ := mem_iUnion₂.mp (iUnion_openCell_eq_complex.ge (mem_univ y))
+    exact ⟨p + q, ⟨(⟨p, i⟩, ⟨q, j⟩), rfl⟩, (range_interiorMap_prodMap _).ge ⟨hx, hy⟩⟩
   boundary := by
     classical
     rintro _ ⟨⟨⟨p, i⟩, ⟨q, j⟩⟩, rfl⟩
@@ -246,15 +202,11 @@ private theorem cellConditions_prodMap : CellConditions (prodMap (X := X) (Y := 
     obtain ⟨c, hcS, hc, hcp, hcp'⟩ := hS (splitDisk e z).1
     obtain ⟨d, hdT, hd, hdq, hdq'⟩ := hT (splitDisk e z).2
     have hlt : c.1 + d.1 < p + q := by
-      have h : max ‖(splitDisk e z).1.val‖ ‖(splitDisk e z).2.val‖ = 1 :=
-        (norm_eq e z).symm.trans (mem_sphere_zero_iff_norm.mp hz)
-      rcases max_choice ‖(splitDisk e z).1.val‖ ‖(splitDisk e z).2.val‖ with h' | h'
-      · exact Nat.add_lt_add_of_lt_of_le (hcp' (h'.symm.trans h)) hdq
-      · exact Nat.add_lt_add_of_le_of_lt hcp (hdq' (h'.symm.trans h))
-    refine ⟨c.1 + d.1, hlt, ⟨(c, d), rfl⟩,
-      Finset.mem_preimage.mpr (Finset.mem_product.mpr ⟨hcS, hdT⟩), ?_⟩
-    rw [range_interiorMap_prodMap]
-    exact ⟨hc, hd⟩
+      rcases max_eq_iff.mp ((norm_join_symm e z).trans (mem_sphere_zero_iff_norm.mp hz)) with h | h
+      · exact Nat.add_lt_add_of_lt_of_le (hcp' h.1) hdq
+      · exact Nat.add_lt_add_of_le_of_lt hcp (hdq' h.1)
+    exact ⟨c.1 + d.1, hlt, ⟨(c, d), rfl⟩, Finset.mem_preimage.mpr
+      (Finset.mem_product.mpr ⟨hcS, hdT⟩), (range_interiorMap_prodMap _).ge ⟨hc, hd⟩⟩
 
 /-! ### The weak topology -/
 
@@ -293,16 +245,14 @@ private theorem isClosed_of_forall_prodMap (c : TopCat.CWComplex (TopCat.of X))
   obtain ⟨i, a, ha⟩ := hc γ
   obtain ⟨j, b, hb⟩ := hd δ
   let e : ProdCell X Y (γ.j + δ.j) := ⟨(⟨γ.j, i⟩, ⟨δ.j, j⟩), rfl⟩
-  have hjoin : Continuous fun p : (𝔻 γ.j) × (𝔻 δ.j) ↦ joinDisk e (a.symm p.1, b.symm p.2) :=
-    (continuous_joinDisk e).comp ((a.symm.continuous.comp continuous_fst).prodMk
-      (b.symm.continuous.comp continuous_snd))
   have hmap (p : (𝔻 γ.j) × (𝔻 δ.j)) :
-      prodMap _ e (joinDisk e (a.symm p.1, b.symm p.2)) = (γ.ι p.1, δ.ι p.2) := by
-    change Prod.map _ _ (splitDisk e (joinDisk e _)) = _
-    rw [splitDisk_joinDisk]
+      prodMap _ e ((splitDisk e).symm (a.symm p.1, b.symm p.2)) = (γ.ι p.1, δ.ι p.2) := by
+    change Prod.map _ _ (splitDisk e ((splitDisk e).symm _)) = _
+    rw [Homeomorph.apply_symm_apply]
     exact Prod.ext ((ha _).symm.trans (congrArg γ.ι (a.apply_symm_apply _)))
       ((hb _).symm.trans (congrArg δ.ι (b.apply_symm_apply _)))
-  convert (hF _ e).preimage hjoin using 1
+  convert (hF _ e).preimage ((splitDisk e).symm.continuous.comp
+    (a.symm.continuous.prodMap b.symm.continuous)) using 1
   ext p
   exact iff_of_eq (congrArg (· ∈ F) (hmap p).symm)
 
@@ -354,15 +304,12 @@ theorem exists_cwComplex_compactlyGenerated_prod (X Y : Type u)
     let P := ofConditions _ h
     refine ⟨P, indexEquiv _ h, fun n e ↦ ⟨?_, fun x hx y hy ↦ ?_⟩⟩
     · ext z
-      constructor
-      · rintro ⟨p, hp, rfl⟩
-        exact (joinDisk e (⟨p.1, hp.1⟩, ⟨p.2, hp.2⟩)).2
-      · intro hz
-        exact ⟨(join e).symm z, ⟨(splitDisk e ⟨z, hz⟩).1.2, (splitDisk e ⟨z, hz⟩).2.2⟩,
-          (join e).apply_symm_apply z⟩
-    · refine (ofConditions_map _ h n e (joinDisk e (⟨x, hx⟩, ⟨y, hy⟩))).trans ?_
-      change Prod.map _ _ (splitDisk e (joinDisk e _)) = _
-      rw [splitDisk_joinDisk]
+      rw [closedBall_prod_same, ← IsometryEquiv.preimage_symm, mem_closedBall_zero_iff,
+        ← norm_join_symm e]
+      exact mem_closedBall_zero_iff
+    · refine (ofConditions_map _ h n e ((splitDisk e).symm (⟨x, hx⟩, ⟨y, hy⟩))).trans ?_
+      change Prod.map _ _ (splitDisk e ((splitDisk e).symm _)) = _
+      rw [Homeomorph.apply_symm_apply]
       rfl
   · have hX := uCompactlyGeneratedSpace_of_classicalCW X
     have hY := uCompactlyGeneratedSpace_of_classicalCW Y

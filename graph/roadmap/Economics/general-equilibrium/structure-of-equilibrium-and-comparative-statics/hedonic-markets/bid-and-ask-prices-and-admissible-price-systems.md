@@ -9,7 +9,7 @@ If $X$ and $Y$ are nonempty, the maximum and the minimum exist, since $X$ and $Y
 ## Depends on
 
 - [Hedonic market](hedonic-market.md)
-- [Price system, demand and supply in a hedonic market](price-system-demand-and-supply.md)
+- [Price system of a hedonic market](price-system-demand-and-supply.md)
 
 ## Proof depends on
 

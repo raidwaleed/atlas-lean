@@ -8,6 +8,7 @@
 - [A stationary distribution with summable exit rates prevents explosion](non-explosivity-of-complex-balanced-stochastic-reaction-networks-further-results.md)
 - [Strong error of Euler tau-leaping under the classical scaling](strong-error-of-euler-tau-leaping.md)
 - [Euler tau-leaping for a reaction network under the classical scaling](euler-tau-leaping-under-classical-scaling.md)
+- [Shifted falling-factorial products have coefficients bounded uniformly in the step](shifted-falling-factorials-have-uniformly-bounded-coefficients.md)
 - [The scaled truncated mass-action intensities have bounded derivatives uniformly in the system size](scaled-intensities-have-uniformly-bounded-derivatives.md)
 - [Coupled Poisson time changes have the expected absolute difference of their clocks](coupled-poisson-time-changes-expected-difference.md)
 - [Coupled time changes for Euler tau-leaping](coupled-time-changes-for-euler-tau-leaping/README.md)

@@ -28,4 +28,4 @@ For $0<\sigma<(\lambda-2)/\max\{a,\lambda\}$, the probability that the image dia
 
 ## Sources
 
-- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, [published text](https://annals.math.princeton.edu/wp-content/uploads/annals-v161-n2-p07.pdf), §§2.1 and 3, Theorem 3.2 (p. 890), Corollary 3.5 (pp. 894–895), and Theorem 3.6, especially (3.19)–(3.24) (pp. 895–898).
+- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, https://doi.org/10.4007/annals.2005.161.883, §§2.1 and 3, Theorem 3.2 (p. 890), Corollary 3.5 (pp. 894–895), and Theorem 3.6, especially (3.19)–(3.24) (pp. 895–898).

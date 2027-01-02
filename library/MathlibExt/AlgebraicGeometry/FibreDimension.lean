@@ -15,15 +15,11 @@ public import Mathlib.Topology.KrullDimension
 public import MathlibExt.AlgebraicGeometry.Variety
 import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation
 import Mathlib.AlgebraicGeometry.Noetherian
-import Mathlib.RingTheory.IntegralClosure.GoingDown
+import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
+import Mathlib.RingTheory.Jacobson.Ring
 import Mathlib.RingTheory.KrullDimension.Field
-import Mathlib.RingTheory.KrullDimension.Polynomial
-import Mathlib.RingTheory.NoetherNormalization
-import Mathlib.RingTheory.Nullstellensatz
-import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import MathlibExt.RingTheory.Flat.GenericFlatness
-import MathlibExt.RingTheory.Ideal.IntegralKrullDim
+import MathlibExt.RingTheory.KrullDimension.DimensionFormula
 
 /-! # Dimension of fibres of a dominant map of varieties -/
 
@@ -32,62 +28,6 @@ namespace WantedExt.AlgebraicGeometry.FibreDimension
 open _root_.AlgebraicGeometry CategoryTheory
 
 universe u
-
-section Dimension
-
-variable (k : Type u) [Field k]
-
--- Dropping one variable from a rational point leaves a rational point. The polynomial
--- height formula then adds one both to its codimension and to the ambient dimension.
-private lemma height_of_rational_point (σ : Type) [Finite σ] (f : MvPolynomial σ k →ₐ[k] k) :
-    ((RingHom.ker f).height : WithBot ℕ∞) = ringKrullDim (MvPolynomial σ k) := by
-  induction σ using Finite.induction_empty_option with
-  | of_equiv e ih =>
-    let g := (MvPolynomial.renameEquiv k e).symm
-    rw [ringKrullDim_eq_of_ringEquiv g.toRingEquiv,
-      ← g.symm.toRingEquiv.height_comap (RingHom.ker f)]
-    exact ih (f.comp g.symm.toAlgHom)
-  | h_empty =>
-    have h := Ideal.height_le_ringKrullDim_of_ne_top (RingHom.ker_isPrime f).ne_top
-    refine le_antisymm h ?_
-    rw [MvPolynomial.ringKrullDim_of_isNoetherianRing_of_finite,
-      ringKrullDim_eq_zero_of_field, Nat.card_of_isEmpty, Nat.cast_zero, add_zero]
-    exact WithBot.coe_le_coe.mpr (show (0 : ℕ∞) ≤ (RingHom.ker f).height from bot_le)
-  | @h_option σ _ ih =>
-    let g := MvPolynomial.optionEquivLeft k σ
-    let p := f.comp g.symm.toAlgHom
-    have hm : (RingHom.ker p).IsMaximal :=
-      RingHom.ker_isMaximal_of_surjective p fun a => ⟨algebraMap k _ a, p.commutes a⟩
-    rw [ringKrullDim_eq_of_ringEquiv g.toRingEquiv,
-      ← g.symm.toRingEquiv.height_comap (RingHom.ker f),
-      Polynomial.ringKrullDim_of_isNoetherianRing]
-    change ((RingHom.ker p).height : WithBot ℕ∞) = _
-    rw [Polynomial.height_eq_height_add_one ((RingHom.ker p).under (MvPolynomial σ k)),
-      WithBot.coe_add, WithBot.coe_one, ← ih (p.comp Polynomial.CAlgHom)]
-    rfl
-
--- Noether normalization allows us to lift the full height at the contracted point
--- by going down, since the polynomial ring is integrally closed.
-private lemma height_of_maximal [IsAlgClosed k] {B : Type u} [CommRing B] [IsDomain B]
-    [Algebra k B] [Algebra.FiniteType k B] (m : Ideal B) [m.IsMaximal] :
-    (m.height : WithBot ℕ∞) = ringKrullDim B := by
-  obtain ⟨n, g, hinj, hint⟩ := exists_integral_inj_algHom_of_fg k B
-  let A := MvPolynomial (Fin n) k
-  let : Algebra A B := g.toRingHom.toAlgebra
-  have : Algebra.IsIntegral A B := ⟨hint⟩
-  have : FaithfulSMul A B := (faithfulSMul_iff_algebraMap_injective A B).mpr hinj
-  have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing k B
-  have hmax := Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := A) m
-  obtain ⟨x, hx⟩ := MvPolynomial.eq_vanishingIdeal_singleton_of_isMaximal k hmax
-  have hx' : m.under A = RingHom.ker (MvPolynomial.aeval (R := k) x) := by
-    rw [hx]; ext; simp
-  refine le_antisymm (Ideal.height_le_ringKrullDim_of_ne_top Ideal.IsPrime.ne_top') ?_
-  rw [ringKrullDim_eq_of_integral_of_injective (A := A) (B := B) hinj,
-    ← height_of_rational_point k (Fin n) (MvPolynomial.aeval x), ← hx',
-    Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown (m.under A) m]
-  exact WithBot.coe_le_coe.mpr le_self_add
-
-end Dimension
 
 open Order Topology Filter
 
@@ -109,8 +49,14 @@ private lemma coheight_in_chart {B : CommRingCat.{u}} (i : Spec B ⟶ X) [IsOpen
   have hft : g.hom.FiniteType := HasRingHomProperty.Spec_iff.mp h
   let : Algebra k B := g.hom.toAlgebra
   have : Algebra.FiniteType k B := hft
-  rw [coheight_eq_of_isOpenImmersion i, ← idealHeight_eq_coheight B]
-  exact height_of_maximal k x.asIdeal
+  -- The closed point has residue field k, so the quotient term in the dimension formula vanishes.
+  let := Ideal.Quotient.field x.asIdeal
+  have := finite_of_finite_type_of_isJacobsonRing k (B ⧸ x.asIdeal)
+  let e := RingEquiv.ofBijective (algebraMap k (B ⧸ x.asIdeal))
+    IsAlgClosed.algebraMap_bijective_of_isIntegral
+  rw [coheight_eq_of_isOpenImmersion i, ← idealHeight_eq_coheight B,
+    ← Algebra.height_add_ringKrullDim_quotient (K := k) x.asIdeal,
+    ← ringKrullDim_eq_of_ringEquiv e, ringKrullDim_eq_zero_of_field, add_zero]
 
 -- The intersection of any two nonempty affine charts contains a closed point. Its
 -- coheight computes both dimensions, so we can measure the whole scheme in either chart.
@@ -147,7 +93,8 @@ section Charts
 
 variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 
-private lemma affine_charts [LocallyOfFiniteType f] (x : X) :
+-- Affine neighbourhoods of a point and its image with the finite type ring map between them.
+public lemma Internal.affine_charts [LocallyOfFiniteType f] (x : X) :
     ∃ (A B : CommRingCat.{u}) (i : Spec B ⟶ X) (j : Spec A ⟶ Y) (g : A ⟶ B),
       IsOpenImmersion i ∧ IsOpenImmersion j ∧ x ∈ Set.range i ∧
         i ≫ f = Spec.map g ≫ j ∧ g.hom.FiniteType := by
@@ -199,7 +146,7 @@ private lemma quotient_dim_le [IsOpenImmersion i] (h : i ≫ f = Spec.map g ≫ 
 private lemma coheight_le_add_fiber [IsLocallyNoetherian Y] [LocallyOfFiniteType f]
     (x : X) (hx : IsClosed {f x}) :
     (coheight x : WithBot ℕ∞) ≤ coheight (f x) + topologicalKrullDim (f.fiber (f x)) := by
-  obtain ⟨A, B, i, j, g, hi, hj, ⟨b, rfl⟩, h, hft⟩ := affine_charts f x
+  obtain ⟨A, B, i, j, g, hi, hj, ⟨b, rfl⟩, h, hft⟩ := Internal.affine_charts f x
   let p := Spec.map g b
   have he : f (i b) = j p := chart_apply f i j g h b
   rw [he] at hx ⊢
@@ -272,7 +219,7 @@ variable (f : X ⟶ Y) [LocallyOfFiniteType f] [IsLocallyNoetherian Y]
 private lemma local_coheight_bound [IsIntegral Y] (x : X) :
     ∃ U : Set X, IsOpen U ∧ x ∈ U ∧ ∀ᶠ y in 𝓝 (genericPoint Y),
       ∀ t ∈ U, f t = y → coheight y ≤ coheight t := by
-  obtain ⟨A, B, i, j, g, hi, hj, hx, he, hft⟩ := affine_charts f x
+  obtain ⟨A, B, i, j, g, hi, hj, hx, he, hft⟩ := Internal.affine_charts f x
   have : Nonempty (Spec A) := ⟨Spec.map g hx.choose⟩
   have : IsDomain A := (affine_isIntegral_iff A).mp (isIntegral_of_isOpenImmersion j)
   have : IsNoetherianRing A := isLocallyNoetherian_Spec.mp

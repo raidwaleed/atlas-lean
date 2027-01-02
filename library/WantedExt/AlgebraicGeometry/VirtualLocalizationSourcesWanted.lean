@@ -66,12 +66,6 @@ def_wanted actual_fixed_components (X : SchemeData) [ModObj Gm X.scheme]
     (F : FixedSchemeModel Gm X.scheme) : FixedComponents Gm X.scheme F
 
 
-/-- The native inclusion is fixed in both original nonzero cochain degrees. -/
-def_wanted actual_fixed_source_inclusion (X : Over base) [ModObj Gm X]
-    (E : EquivariantPOT X) (F : SchemeData) (i : F.scheme ⟶ X)
-    (hi : FixedPoint Gm X i) (W : FixedTerms E.terms i hi)
-    (B : FixedBundleData E.terms i hi W) : FixedSourceData E.terms i hi W B
-
 /-- The fixed map uses the same chosen original model in the compatible full diagram: its fixed
 cotangent model and square map are the diagram's own (`Diagram.fixed j`, `Diagram.square j`, after
 transport along `_original`). -/

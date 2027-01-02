@@ -35,6 +35,10 @@ $$W_r(z,u)=\frac{u z^{2r}\,(S_r(z)-1)}{(1-zu)^2(1-z^2+z^{2r})-(1-zu)\,u^2z^{2r}\
 
 which reduces to $W$ for $r=1$.
 
+## Proof sketch
+
+Secondary structures correspond bijectively to sequences of $1$-tableaux (lattice walks recording open arcs), and the 5'–3' distance is read off from the outermost level: a shortest path walks along the backbone between exterior arcs and jumps over each exterior arc. Decomposing a structure into a sequence of exterior blocks (isolated exterior vertices, or an exterior arc enclosing an arbitrary nonempty structure) gives a geometric series in $zu$ and $S(z)$, which yields $W(z,u)$. The dominant singularity $\rho=(3-\sqrt5)/2$ of $S$ is a square-root singularity not affected by $u$ near $1$, so a singular expansion of $W(z,u)$ at $\rho$ and the transfer theorem give $\sum_d w(n,d)u^d/w(n)$ converging pointwise in $u$ to the rational function $Q(u)$; a continuity theorem for probability generating functions converts this into convergence of $w(n,d)/w(n)$ to each $q(d)$. The tail comes from the double pole of $Q$ at $u=\delta$.
+
 ## Sources
 
 - Hillary S. W. Han, Christian M. Reidys, "The 5'-3' distance of RNA secondary structures", arXiv:1104.3316 (2011): Section 2 (diagrams, distance, tableaux bijection), Section 3 (exact bivariate generating function theorem), Section 4 (singular expansion and transfer theorem), Section 5 (continuity theorem, limit theorem with $m_1,m_2$, Gamma-tail corollary), Section 6 (the $r$-canonical generating function) (not read; unverified). <https://doi.org/10.48550/arXiv.1104.3316> Published version: Journal of Computational Biology 19 (2012) 867–878 (not read; unverified), <https://doi.org/10.1089/cmb.2011.0301>.

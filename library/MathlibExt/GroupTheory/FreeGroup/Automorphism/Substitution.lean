@@ -504,8 +504,9 @@ private def substLists {X : Type} (f : X → List (X × Bool)) (n : ℕ) (i : X)
 private def substHom {X : Type} (f : X → List (X × Bool)) : FreeGroup X →* FreeGroup X :=
   FreeGroup.lift fun i => FreeGroup.mk (f i)
 
-/- The number of occurrences of the letter `k`, with either sign, in the word of the letter `i`. -/
-private def incidence {X : Type} [DecidableEq X] (f : X → List (X × Bool)) (i k : X) : ℕ :=
+-- The number of occurrences of the letter `k`, with either sign, in the word of the letter `i`.
+@[expose, nolint docBlame]
+public def incidence {X : Type} [DecidableEq X] (f : X → List (X × Bool)) (i k : X) : ℕ :=
   ((f i).map Prod.fst).count k
 
 /- The word of a signed letter represents the image of the letter. -/

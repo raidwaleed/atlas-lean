@@ -1,14 +1,16 @@
 # Correctness of BDD variable renaming
 
-Let $t$ be a [binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/bdd.md) with [evaluation](reduced-ordered-binary-decision-diagrams-canonic/eval.md) $t.\mathrm{eval} : (\mathbb{N} \to \mathrm{Bool}) \to \mathrm{Bool}$, and let $t_{\bar v \to \bar w}$ and $\mathrm{rename}(\bar v, \bar w, t)$ be its [simultaneous variable renaming](variable-renaming-of-a-bdd.md).
+Let $t$ be a [binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/bdd.md) with [evaluation](reduced-ordered-binary-decision-diagrams-canonic/eval.md) $t.\mathrm{eval} : (\mathbb{N} \to \mathrm{Bool}) \to \mathrm{Bool}$.
 
-**Simultaneous renaming to disjoint distinct variables.** Let $\bar v = (v_1, \dots, v_k)$ and $\bar w = (w_1, \dots, w_k)$ be two disjoint lists of variables of equal length $k \ge 0$ whose $2k$ entries are pairwise distinct, and suppose $t$ is a [reduced ordered binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md) (ROBDD) whose evaluation depends only on $\{v_1, \dots, v_k\}$ (that is, $t.\mathrm{eval}\,\sigma_1 = t.\mathrm{eval}\,\sigma_2$ whenever $\sigma_1$ and $\sigma_2$ agree on $\{v_1, \dots, v_k\}$). Then there exists a unique ROBDD $r = \mathrm{rename}(\bar v, \bar w, t)$ representing the simultaneously renamed switching function $t_{\bar v \to \bar w}$:
+**Simultaneous renaming to disjoint distinct variables.** Let $\bar v = (v_1, \dots, v_k)$ and $\bar w = (w_1, \dots, w_k)$ be two disjoint lists of variables of equal length $k \ge 0$ whose $2k$ entries are pairwise distinct, and suppose $t$ is a [reduced ordered binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md) (ROBDD) whose evaluation depends only on $\{v_1, \dots, v_k\}$ (that is, $t.\mathrm{eval}\,\sigma_1 = t.\mathrm{eval}\,\sigma_2$ whenever $\sigma_1$ and $\sigma_2$ agree on $\{v_1, \dots, v_k\}$). Then there exists a unique ROBDD $r$ that represents the [simultaneously renamed switching function](renamed-switching-function-of-a-bdd.md) $t_{\bar v \to \bar w}$; it is the [simultaneous variable renaming](variable-renaming-of-a-bdd.md) $\mathrm{rename}(\bar v, \bar w, t)$ of $t$:
 
 1. For every assignment $\sigma : \mathbb{N} \to \mathrm{Bool}$,
 
     $$
-    r.\mathrm{eval}\,\sigma = t.\mathrm{eval}\bigl(\sigma_{\bar v \leftarrow \bar w}\bigr).
+    r.\mathrm{eval}\,\sigma = t.\mathrm{eval}\bigl(\sigma_{\bar v \leftarrow \bar w}\bigr),
     $$
+
+    where $\sigma_{\bar v \leftarrow \bar w}$ is the [renamed assignment](renamed-assignment.md).
 
 2. The evaluation $r.\mathrm{eval}$ depends only on $\{w_1, \dots, w_k\}$.
 
@@ -17,6 +19,8 @@ Let $t$ be a [binary decision diagram](reduced-ordered-binary-decision-diagrams-
 - [Binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/bdd.md)
 - [Evaluation of a binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/eval.md)
 - [Reduced ordered binary decision diagram](reduced-ordered-binary-decision-diagrams-canonic/is-robdd.md)
+- [Renamed assignment for two lists of variables](renamed-assignment.md)
+- [Simultaneously renamed switching function of a binary decision diagram](renamed-switching-function-of-a-bdd.md)
 - [Variable renaming of a binary decision diagram](variable-renaming-of-a-bdd.md)
 
 ## Proof depends on

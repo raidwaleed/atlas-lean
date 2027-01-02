@@ -4,7 +4,7 @@ No [decision procedure](../../../computability/decidable-and-recognizable-predic
 
 ## Expansion
 
-The main result is derived here; its proof is in the description of the change that added this page. A good expansion adds a page for the mapping reduction from quadrant tiling to the $\omega$ bipartite coloring problem.
+- Formalize the statement, derived here.
 
 ## Remarks
 
@@ -17,8 +17,9 @@ The source's claims beyond the statement above. Hannibal states this result with
 
 ## Proof depends on
 
-- [Quadrant tiling is undecidable](../../../undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Quadrant tiling reduces to the ω bipartite coloring problem](quadrant-tiling-reduces-to-omega-bipartite-coloring.md): a primitive recursive mapping reduction from quadrant tiling.
+- [Quadrant tiling is undecidable](../../../undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md): no multi-stack machine decides quadrant tiling.
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md): a decision procedure for the coloring problem would give one for quadrant tiling.
 
 ## Sources
 

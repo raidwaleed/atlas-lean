@@ -1,6 +1,6 @@
 # Frölicher $E_1$-degeneration and the $\partial\bar\partial$-lemma
 
-On any compact Kähler manifold $X$, the Hodge-to-de Rham (Frölicher) spectral sequence degenerates at $E_1$, and any $d$-closed form that is $d$-, $\partial$-, or $\bar\partial$-exact lies in $\operatorname{im}(\partial\bar\partial)$.
+On any compact Kähler manifold $X$, the Hodge-to-de Rham (Frölicher) spectral sequence degenerates at $E_1$, and any $d$-closed form that is $\partial$- or $\bar\partial$-exact, or that is $d$-exact and of pure bidegree, lies in $\operatorname{im}(\partial\bar\partial)$.
 
 Let $X$ be a compact connected Kähler manifold of complex dimension $n \ge 0$.
 

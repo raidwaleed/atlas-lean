@@ -1,5 +1,8 @@
 # Factorial designs
 
+Mathematics Subject Classification (MSC2020): 62K15.
+
+- [Factorial designs: core results](factorial-designs-core-results.md)
 - [Assignments of a 2×2 factorial design with fixed cell sizes](cell-assign-space.md)
 - [Observed cell mean in a factorial design](factorial-cell-mean.md)
 - [Main effect of the first factor in a 2×2 design](main-effect-a.md)

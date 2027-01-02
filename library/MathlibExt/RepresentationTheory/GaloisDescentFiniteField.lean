@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.RingTheory.SimpleModule.GaloisDescentEmbedding
+public import Mathlib.RingTheory.TensorProduct.Finite
 import Mathlib.LinearAlgebra.Charpoly.BaseChange
 
 /-!

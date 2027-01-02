@@ -12,5 +12,5 @@ How far one must go along the filter may depend on the requested scale. Unlike a
 
 ## In Mathlib
 
-- [`Asymptotics.IsLittleO.isBigO`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Asymptotics/Basic.lean#L66 "Asymptotics.IsLittleO.isBigO") — a little-o estimate gives a big-O estimate (`Analysis/Asymptotics/Basic`).
-- [`Asymptotics.isLittleO_principal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Asymptotics/Lemmas.lean#L51 "Asymptotics.isLittleO_principal") — the little-o condition on a principal filter (`Analysis/Asymptotics/Lemmas`).
+- [`Asymptotics.IsLittleO.isBigO`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Asymptotics/Basic.lean#L70 "Asymptotics.IsLittleO.isBigO") — a little-o estimate gives a big-O estimate (`Analysis/Asymptotics/Basic`).
+- [`Asymptotics.isLittleO_principal`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Asymptotics/Lemmas.lean#L53 "Asymptotics.isLittleO_principal") — the little-o condition on a principal filter (`Analysis/Asymptotics/Lemmas`).

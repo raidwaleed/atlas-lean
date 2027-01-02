@@ -45,8 +45,6 @@ def Separated (T : Finset V) (S : Set (Sym2 V)) : Prop :=
 private lemma sep_mono {T : Finset V} {I J : Set (Sym2 V)} (h : Separated T J) (sub : I ⊆ J) :
     Separated T I := fun a ha b hb reach => h a ha b hb (reach.mono (fromEdgeSet_mono sub))
 
-private lemma sep_empty (T : Finset V) : Separated T ∅ := by simp [Separated,reachable_bot]
-
 private def cliqueT (T : Finset V) : SimpleGraph V := fromRel (fun a b => a ∈ T ∧ b ∈ T)
 private def joined (T : Finset V) (S : Set (Sym2 V)) := fromEdgeSet S ⊔ cliqueT T
 private def marked (H : SimpleGraph V) (T : Finset V) (x : V) := ∃ a ∈ T, H.Reachable x a

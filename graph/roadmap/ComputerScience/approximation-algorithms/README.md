@@ -2,6 +2,9 @@
 
 Polynomial-time algorithms with proved approximation ratios for NP-hard optimization: vertex cover, set cover, metric TSP, list scheduling, maximum coverage, MAX-CUT by semidefinite programming and random-hyperplane rounding, MAX-SAT by randomized rounding, and the primal–dual method for constrained forest problems.
 
+Mathematics Subject Classification (MSC2020): 68W25.
+
+- [Approximation algorithms: core results](approximation-algorithms-core-results.md)
 - [Double-tree approximation for metric TSP](double-tree-approximation-for-metric-tsp/README.md)
 - [Goemans–Williamson MAX-CUT algorithm](goemans-williamson-max-cut-algorithm/README.md)
 - [Greedy set cover](greedy-set-cover/README.md)

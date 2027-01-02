@@ -14,15 +14,15 @@ with $p, s \ge 0$ and $p + s > 0$. Here $x, z : \mathbb{R} \to \mathbb{R}$, both
 2. $z$ has no bounce;
 3. on $[0, \infty)$, $z$ is nondecreasing or nonincreasing; or for some $c \ge 0$ it is strictly decreasing on $[0, c]$ and strictly increasing on $[c, \infty)$; or for some $c \ge 0$ it is strictly increasing on $[0, c]$ and strictly decreasing on $[c, \infty)$; or for some $0 \le c_1 \le c_2$ it is strictly increasing on $[0, c_1]$, strictly decreasing on $[c_1, c_2]$ and strictly increasing on $[c_2, \infty)$.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Argument given here; not taken from the source. Write $h(t) = (p + s e^{-\lambda t}) x(t)$ for the marker input, so $z' = h - u z$. Then $\log h = \log(p e^{0 \cdot t} + s e^{-\lambda t}) + \log x$ is a sum of a log-sum-of-exponentials (convex) and the strictly convex $\log x$, hence strictly convex; so $h'$ is negative before a time $\tau^\ast$ and positive after it (with $\tau^\ast = 0$ or $\infty$ allowed). Put $w = z'$, which satisfies $w' = h' - u w$. At a strict local maximum $a>0$ of $z$, $w(a)=0$ and $w'(a)=z''(a)\le0$, so $h'(a) \le 0$ and $a \le \tau^\ast$. Symmetrically, at a strict local minimum $b>0$, $h'(b) \ge 0$ and $b \ge \tau^\ast$. Hence $a \le \tau^\ast \le b$ for every such pair, and no strict local minimum precedes a strict local maximum in $(0,\infty)$.
 
-- [Tumour burden under exponentially decaying radiation kill](tumour-burden-under-exponentially-decaying-radiation-kill.md)
+The proof uses [Convexity of log-sum-exp with nonnegative nonzero weights](../../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/ivp2-kcgf-convex-on.md).
 
-Proof prerequisites:
+## Remarks
 
-- [Convexity of log-sum-exp with nonnegative nonzero weights](../../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/ivp2-kcgf-convex-on.md)
+The statement uses [Tumour burden under exponentially decaying radiation kill](tumour-burden-under-exponentially-decaying-radiation-kill.md).
 
 ## Sources
 

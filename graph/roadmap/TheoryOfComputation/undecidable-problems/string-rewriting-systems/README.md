@@ -1,5 +1,8 @@
 # String rewriting systems
 
+Mathematics Subject Classification (MSC2020): 03D03.
+
+- [String rewriting: semi-Thue, Post and tag systems and their decision problems: core results](string-rewriting-semi-thue-post-core-results.md)
 - [Rewriting rules](rule.md)
 - [One-step rewriting](step.md)
 - [Derivations in a string rewriting system](derives.md)
@@ -43,5 +46,8 @@
 ## Thue systems
 
 - [The word problem of a Thue system](thue-wp.md)
+- [Word problem of a monoid with a finite convergent rewriting system](word-problem-from-a-convergent-system.md)
+- [Confluence of length-reducing string rewriting systems](confluence-of-length-reducing-systems.md)
+- [Descendants of regular languages under monadic string rewriting systems](monadic-systems-descendants-of-regular-languages.md)
 - [A three-rule semi-Thue system has an undecidable individual word problem](a-three-rule-semi-thue-system-has-undecidable.md)
 - [A three-rule semi-Thue system has an undecidable termination problem](three-rule-semi-thue-undecidable-termination.md)

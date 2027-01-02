@@ -14,11 +14,6 @@ By the previous theorem the collision probability of any law is at least that of
 
 The following two clauses are derived here and are not stated in the cited source. By the union bound, $\Pr[\exists i<j:\ x_i = x_j] \le \binom{k}{2}\sum_a \mu(a)^2$ for every law, since $\Pr[x_i = x_j] = \sum_a \mu(a)^2$ for each pair. The uniform upper bound needs only $k - 1 \le n/2$, that is, $2k \le n + 2$, since the inequality $1 - x \ge e^{-2x}$ is used only on $[0, 1/2]$.
 
-## Proof depends on
-
-- [The uniform law minimizes the probability of a repeat among i.i.d. samples](uniform-law-minimizes-collisions.md)
-- [Birthday lower bound, exponential form](../../../../ComputerScience/cryptography/hash-functions/birthday-bound/one-sub-exp-le-collision-prob.md)
-
 ## Sources
 
 - Dan Boneh and Victor Shoup, "A Graduate Course in Applied Cryptography", version 0.6, 2023, Appendix B, Theorem B.1 and Corollary B.2.

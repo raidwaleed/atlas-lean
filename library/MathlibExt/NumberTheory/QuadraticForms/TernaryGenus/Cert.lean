@@ -365,7 +365,7 @@ theorem GenusCert.covers_of_check {C : GenusCert} {T : Sym3} {d : ℤ} (hC : C.c
     rw [hf22def, show a * H 2 2 - H 0 2 ^ 2 + H 0 2 ^ 2 = a * H 2 2 by ring]
     exact Int.mul_ediv_cancel_left _ hpos.ne'
   have hred' : reducedOf d a (H 0 1) (H 0 2) f₁₁ f₁₂ = some (Sym3.ofMatrix H) := by
-    rw [reducedOf, hf22eq, hq11, hq22]
+    rw [reducedOf, hf22eq, hq11]; dsimp only; rw [hq22]
     have hcond : 0 < a ∧ |2 * H 0 1| ≤ a ∧ |2 * H 0 2| ≤ a ∧ 0 < f₁₁ ∧ |2 * f₁₂| ≤ f₁₁ ∧
         f₁₁ ∣ a * d + f₁₂ ^ 2 ∧ f₁₁ ≤ schur H 1 1 ∧ a ∣ f₁₁ + H 0 1 ^ 2 ∧
         a ∣ f₁₂ + H 0 1 * H 0 2 ∧ a ∣ schur H 1 1 + H 0 2 ^ 2 ∧ a ≤ H 1 1 ∧ a ≤ H 2 2 :=

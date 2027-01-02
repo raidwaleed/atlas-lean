@@ -5,7 +5,7 @@ For all $g, n \ge 0$ with $2g - 2 + n > 0$, the Deligne–Mumford stack $\overli
 More precisely:
 
 1. by the Keel–Mori theorem (and Knudsen's construction), there exists a uniform categorical and geometric coarse moduli space morphism $c \colon \overline{\mathcal{M}}_{g,n} \to \overline{M}_{g,n}$ where $\overline{M}_{g,n}$ is a proper algebraic space over $\operatorname{Spec} \mathbb{Z}$ whose geometric points are in bijection with isomorphism classes of stable $n$-marked curves of genus $g$;
-2. the determinant line bundles $\det \pi_*(\omega_{\pi,\log}^{\otimes k})$ for sufficiently large $k$ (and, for $n = 0$ and $g \ge 3$, the $\mathbb{Q}$-line bundles $a\lambda_1 - \delta$ for $a > 11$ by Cornalba–Harris 1988, or the Arbarello–Cornalba $\kappa_1$ class on $\overline{M}_{g,n}$ for all $2g - 2 + n > 0$ by Cornalba 1993) descend to ample line bundles on $\overline{M}_{g,n}$, establishing projectivity of $\overline{M}_{g,n}$ over $\operatorname{Spec} \mathbb{Z}$.
+2. sufficiently divisible positive tensor powers of the determinant line bundles $\det \pi_*(\omega_{\pi,\log}^{\otimes k})$ for sufficiently large $k$ (or of the Arbarello–Cornalba $\kappa_1$ class on $\overline{M}_{g,n}$ for all $2g - 2 + n > 0$ by Cornalba 1993) descend to ample line bundles on $\overline{M}_{g,n}$, establishing projectivity of $\overline{M}_{g,n}$ over $\operatorname{Spec} \mathbb{Z}$. Over $\mathbb{C}$, for $n = 0$ and $g \ge 3$, the same descent and ampleness hold for the $\mathbb{Q}$-line bundles $a\lambda_1 - \delta$ for $a > 11$ by Cornalba–Harris 1988.
 
 ## Depends on
 

@@ -8,19 +8,11 @@ $$
 H(S) = \max \{ h(Y, X) : |Y| \le S,\ |X| \le S \}.
 $$
 
-**Theorem (Hong–Kung, Lemma 6.1).** For matrix-matrix multiplication, with outputs the entries $C_{ij} = \sum_{k} A_{ik} B_{kj}$ of $C = AB$ and indeterminates the entries of $A$ and $B$, $H(S) = O(S^{3/2})$.
+**Theorem (Hong–Kung, Lemma 6.1).** For matrix-matrix multiplication, with outputs the entries $C_{ij} = \sum_{k} A_{ik} B_{kj}$ of $C = AB$ and indeterminates the entries of $A$ and $B$, $H(S) = O(S^{3/2})$, with a constant that does not depend on the dimensions of $A$ and $B$.
 
 ## Proof sketch
 
 In the proof of Lemma 6.1, Hong and Kung fix a set $W$ of at most $S$ entries of $A$ and $B$ and split the rows of $A$ into two classes, then count, for each class, the products $A_{ik} B_{kj}$ that $W$ allows.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

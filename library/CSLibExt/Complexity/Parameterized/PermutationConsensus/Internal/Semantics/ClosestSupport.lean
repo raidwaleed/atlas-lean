@@ -39,7 +39,9 @@ lemma support_card_le_twice_moveCount (p : Perm α) : p.support.card ≤ 2 * mov
       simp only [Multiset.card_cons, Multiset.sum_cons]
       omega
   have h := hsum p.cycleType (fun j hj => two_le_of_mem_cycleType hj)
-  rw [moveCount_eq_cycleType, ← sum_cycleType]
+  rw [moveCount_eq_cycleType]
+  change p.supportFinset.card ≤ _
+  rw [← sum_cycleType]
   omega
 
 end Cslib.Complexity.PermutationConsensus.ClosestSearch

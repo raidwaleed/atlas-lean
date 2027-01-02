@@ -124,6 +124,8 @@ theorem decode_correct [Fintype ι] (C₁ C₂ : Set (ι → A)) {d₁ d₂ : �
   have h₁ := (lt_min_iff.mp h).1
   have h₂ := (lt_min_iff.mp h).2
   have hdiff : V (y₂ - y₁) = v := hV _ hv _ (by omega)
-  rw [decode, hdiff, hU _ hu _ (by omega)]
+  rw [decode, hdiff]
+  dsimp only
+  rw [hU _ hu _ (by omega)]
 
 end Cslib.CodingTheory.PlotkinDecoder

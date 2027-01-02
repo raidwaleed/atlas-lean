@@ -10,15 +10,6 @@ $$
 
 For a fixed test matrix $X$ the objective $2\operatorname{Re}\operatorname{Tr}(X^*\rho) - \operatorname{Tr}(X^*\sigma X) - t\operatorname{Tr}(X^*X\rho)$ is linear in the pair $(\rho,\sigma)$. Evaluating the mixture at its maximizer and bounding each component's objective by its supremum gives the inequality.
 
-## Depends on
-
-- [Resolvent Kernel](resolvent-kernel.md)
-
-## Proof depends on
-
-- [Resolvent Objective](resolvent-objective.md)
-- [Resolvent Kernel variational](relative-entropy-resolvent-kernel.md)
-
 ## Sources
 
 - M. B. Ruskai, "Another short and elementary proof of strong subadditivity of quantum entropy", Reports on Mathematical Physics 60(1):1-12, 2007.

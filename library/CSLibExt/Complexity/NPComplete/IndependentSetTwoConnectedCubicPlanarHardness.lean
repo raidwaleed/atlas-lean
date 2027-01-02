@@ -10,12 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.IndependentSetTwoConnectedCubicPlanarDefs
 public import CSLibExt.Computability.CookLevin
+public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 import CSLibExt.Complexity.NPComplete.CubicTile.HamiltonianHardness
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.CookLevin.Hardness
 import CSLibExt.Computability.Complexity.SatVerifierTM
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
 
 /-!
 # SAT reduces to INDEPENDENT SET on 2-connected cubic planar graphs
@@ -31,7 +31,10 @@ open MetaMathlibExt.BitstringEncoding
 -- A Hamiltonian cycle started at `v` and with its first vertex dropped runs through every other
 -- vertex once and ends at `v`; dropping that last `v` leaves a walk whose vertices are exactly
 -- those different from `v`, so the graph stays connected when `v` is deleted.
-private theorem isVertexConnected_two_of_isHamiltonian {V : Type} [Fintype V] [DecidableEq V]
+/-- **A Hamiltonian graph with more than two vertices is 2-connected.** Let `G` be a finite simple
+graph with more than two vertices. If `G` has a Hamiltonian cycle (`SimpleGraph.IsHamiltonian`),
+then `G` is 2-connected (`SimpleGraph.IsVertexConnected`). -/
+public theorem isVertexConnected_two_of_isHamiltonian {V : Type} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} (hG : G.IsHamiltonian) (hcard : 2 < Fintype.card V) :
     G.IsVertexConnected 2 := by
   obtain ⟨a, c, hc⟩ := hG (by omega)

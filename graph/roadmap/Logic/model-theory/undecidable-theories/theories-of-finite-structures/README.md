@@ -3,6 +3,7 @@
 First-order theories of graphs and of classes of finite structures, and their quantifier fragments, that are hereditarily undecidable.
 
 - [Hereditarily undecidable theories of classes of structures](interpretability-and-hereditary-undecidability.md)
+- [Trakhtenbrot's theorem on finite satisfiability](trakhtenbrot-s-theorem-on-finite-satisfiability.md)
 - [The ∀∃∀-theory of finite distributive lattices is hereditarily undecidable](pi-3-theory-of-finite-distributive-lattices.md)
 - [The ∃∀-theory of finite bipartite graphs is hereditarily undecidable](sigma-2-theory-of-finite-bipartite-graphs-is.md)
 - [The ∃∀-theory of finite nice bipartite graphs is hereditarily undecidable](sigma-2-theory-of-restricted-finite-bipartite.md)

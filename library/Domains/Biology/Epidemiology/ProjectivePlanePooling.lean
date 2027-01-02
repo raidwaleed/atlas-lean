@@ -97,7 +97,15 @@ noiseless model `y = H x` over the Boolean algebra. -/
 def noiselessOutcome [Fintype α] (H : Matrix ι α Bool) (x : α → Bool) (i : ι) : Bool :=
   decide (∃ j, H i j = true ∧ x j = true)
 
--- The verdicts of the definite-defectives decoder on a sample.
+/-- **Verdicts of the definite-defectives decoder.** The verdict of the definite-defectives (DD)
+decoder on a sample: `negative`, `positive` or `undecoded`.
+
+Source: as defined on the repository page `dd-decode.md` in the folder
+`projective-plane-pooling-matrices/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/nested-pool-group-testing/`,
+which credits [Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of
+pooling matrices for pooled testing of COVID-19*][lin2021constructions] (Section II-B: the DD
+algorithm) (not read; unverified). -/
 inductive DDVerdict where
   -- The sample is declared negative.
   | negative
@@ -107,12 +115,30 @@ inductive DDVerdict where
   | undecoded
   deriving DecidableEq, Repr
 
--- Step (i) of the DD decoder: sample `j` lies in a pool whose outcome is negative.
+/-- **Step (i) of the DD decoder.** For a binary pooling matrix `H : Matrix ι α Bool`
+(`H i j = true` when sample `j` goes into pool `i`) and test outcomes `y : ι → Bool`
+(`y i = true` when pool `i` tests positive), the condition of step (i): sample `j` lies in a pool
+`i` with `y i = false`, so the decoder declares it `negative`.
+
+Source: as defined on the repository page `dd-decode.md` in the folder
+`projective-plane-pooling-matrices/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/nested-pool-group-testing/`,
+which credits [Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of
+pooling matrices for pooled testing of COVID-19*][lin2021constructions] (Section II-B: the DD
+algorithm) (not read; unverified). -/
 def ddCleared (H : Matrix ι α Bool) (y : ι → Bool) (j : α) : Prop :=
   ∃ i, H i j = true ∧ y i = false
 
--- Step (ii) of the DD decoder: sample `j` lies in a positive pool all of whose other samples
--- satisfy step (i).
+/-- **Step (ii) of the DD decoder.** For a binary pooling matrix `H` and test outcomes `y`, the
+condition of step (ii): sample `j` lies in a pool `i` with `y i = true` all of whose other samples
+satisfy the condition of step (i), that is, are declared negative by step (i).
+
+Source: as defined on the repository page `dd-decode.md` in the folder
+`projective-plane-pooling-matrices/` of
+`graph/roadmap/Biology/epidemiology/epidemic-inference-and-testing/nested-pool-group-testing/`,
+which credits [Y.-J. Lin, C.-H. Yu, T.-H. Liu and C.-S. Chang, *Constructions and comparisons of
+pooling matrices for pooled testing of COVID-19*][lin2021constructions] (Section II-B: the DD
+algorithm) (not read; unverified). -/
 def ddFlagged (H : Matrix ι α Bool) (y : ι → Bool) (j : α) : Prop :=
   ∃ i, H i j = true ∧ y i = true ∧ ∀ k, H i k = true → k ≠ j → ddCleared H y k
 

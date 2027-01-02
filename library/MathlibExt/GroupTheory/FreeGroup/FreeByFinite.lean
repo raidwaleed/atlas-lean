@@ -431,18 +431,26 @@ open Filter
 
 variable {ι : Type} [Finite ι]
 
-/- Below a subgroup of finite index there is a normal subgroup of finite index that every
-automorphism preserves. -/
-private theorem exists_core (N : Subgroup (FreeGroup ι)) [N.FiniteIndex] :
-    ∃ K : Subgroup (FreeGroup ι), K.Normal ∧ K.FiniteIndex ∧ K ≤ N ∧
-      ∀ (α : MulAut (FreeGroup ι)), ∀ w ∈ K, α w ∈ K := by
-  let Q := FreeGroup ι ⧸ N.normalCore
-  have : Finite (FreeGroup ι →* Q) := Finite.of_equiv (ι → Q) FreeGroup.lift
-  refine ⟨⨅ f : FreeGroup ι →* Q, f.ker, Subgroup.normal_iInf_normal fun f => inferInstance,
+namespace MathlibExt.GroupTheory.FreeByFinite.Internal
+
+-- In a finitely generated group every finite-index subgroup contains a characteristic
+-- subgroup of finite index.
+public theorem exists_core {G : Type*} [Group G] [Group.FG G] (N : Subgroup G) [N.FiniteIndex] :
+    ∃ K : Subgroup G, K.Normal ∧ K.FiniteIndex ∧ K ≤ N ∧
+      ∀ (α : MulAut G), ∀ w ∈ K, α w ∈ K := by
+  let Q := G ⧸ N.normalCore
+  obtain ⟨S, hS⟩ := Group.exists_of_isMulFG G
+  have : Finite (G →* Q) := Finite.of_injective (fun f : G →* Q => fun x : S => f x) fun f g h =>
+    MonoidHom.eq_of_eqOn_dense hS fun x hx => congrFun h ⟨x, hx⟩
+  refine ⟨⨅ f : G →* Q, f.ker, Subgroup.normal_iInf_normal fun f => inferInstance,
     Subgroup.finiteIndex_iInf fun f => inferInstance, fun w hw => ?_, fun α w hw => ?_⟩
   · exact N.normalCore_le ((QuotientGroup.eq_one_iff _).mp
       (Subgroup.mem_iInf.mp hw (QuotientGroup.mk' N.normalCore)))
   · exact Subgroup.mem_iInf.mpr fun f => Subgroup.mem_iInf.mp hw (f.comp α.toMonoidHom)
+
+end MathlibExt.GroupTheory.FreeByFinite.Internal
+
+open MathlibExt.GroupTheory.FreeByFinite.Internal
 
 /- Finitely many elements are separated by a normal subgroup of finite index, inside a given one,
 that every automorphism preserves. -/
@@ -635,10 +643,14 @@ private theorem exists_lift_of_prime {α : MulAut (FreeGroup ι)} {p : ℕ} (hp 
 
 end PrimeOrder
 
+open MathlibExt.GroupTheory.FreeByFinite.Internal
+
 section FiniteOrder
 
-/- A finitely generated free group has a finite basis. -/
-private theorem exists_basis (H : Type*) [Group H] [IsFreeGroup H] [Group.FG H] :
+namespace MathlibExt.GroupTheory.FreeByFinite.Internal
+
+-- A finitely generated free group has a finite basis.
+public theorem exists_basis (H : Type*) [Group H] [IsFreeGroup H] [Group.FG H] :
     ∃ r : ℕ, Nonempty (FreeGroup (Fin r) ≃* H) := by
   classical
   let C := Multiplicative (ZMod 2)
@@ -656,17 +668,17 @@ private theorem exists_basis (H : Type*) [Group H] [IsFreeGroup H] [Group.FG H] 
   let := Fintype.ofFinite (IsFreeGroup.Generators H)
   exact ⟨_, ⟨(FreeGroup.freeGroupCongr (Fintype.equivFin _)).symm.trans (IsFreeGroup.mulEquiv H)⟩⟩
 
-/- A subgroup of finite index of a finitely generated subgroup `H` contains the trace on `H` of a
-subgroup of finite index of the free group. -/
-private theorem exists_trace_le {n : ℕ} (H : Subgroup (FreeGroup (Fin n))) [Group.FG H]
-    (N : Subgroup H) [N.FiniteIndex] : ∃ J : Subgroup (FreeGroup (Fin n)), J.FiniteIndex ∧
+-- If `H` is a finitely generated subgroup of a free group, each finite-index subgroup of `H`
+-- contains the intersection of `H` with a finite-index subgroup of the free group.
+public theorem exists_trace_le {ι : Type} (H : Subgroup (FreeGroup ι)) [Group.FG H]
+    (N : Subgroup H) [N.FiniteIndex] : ∃ J : Subgroup (FreeGroup ι), J.FiniteIndex ∧
       ∀ x : H, x.val ∈ J → x ∈ N := by
   classical
   have : Fintype (H ⧸ N) := Fintype.ofFinite _
   have hN : (N.map H.subtype).FG := (Group.fg_iff_subgroup_fg _).mp
     (Group.fg_of_surjective (H.subtype.subgroupMap_surjective N))
-  let B : Finset (FreeGroup (Fin n)) :=
-    (Finset.univ.filter fun c : H ⧸ N => c.out ∉ N).image fun c => (c.out : FreeGroup (Fin n))
+  let B : Finset (FreeGroup ι) :=
+    (Finset.univ.filter fun c : H ⧸ N => c.out ∉ N).image fun c => (c.out : FreeGroup ι)
   obtain ⟨Q, _, _, q, _, h⟩ := FreeGroup.RoseSeparation.common_quotient (N.map H.subtype) hN B (by
     intro b hb ⟨n, hn, he⟩
     obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hb
@@ -677,6 +689,8 @@ private theorem exists_trace_le {n : ℕ} (H : Subgroup (FreeGroup (Fin n))) [Gr
   have ho : (x : H ⧸ N).out ∉ N := fun ho => hxN (by simpa using N.mul_mem ho (N.inv_mem hn))
   exact h _ (Finset.mem_image.mpr ⟨_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ho⟩, rfl⟩)
     ⟨_, ⟨_, hn, rfl⟩, by simp [MonoidHom.mem_ker.mp hx]⟩
+
+end MathlibExt.GroupTheory.FreeByFinite.Internal
 
 variable {G : Type*} [Group G]
 

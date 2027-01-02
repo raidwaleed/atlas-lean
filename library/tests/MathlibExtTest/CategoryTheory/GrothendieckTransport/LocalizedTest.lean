@@ -19,8 +19,8 @@ example {S : Type} [Category.{0} S] {F : LocallyDiscrete S ⥤ᵖ Cat.{1, 2}}
       ∀ ⦃b : S⦄ (g : Y.base ⟶ b), W (vertical (comparison h g)))
     {X Y : Pseudofunctor.Grothendieck F} (h : W.Q.obj X ⟶ W.Q.obj Y) [Epi h]
     (T : F.obj ⟨Y.base⟩ ⥤ Type 2) (hT : W.IsInvertedBy (fibreTest T))
-    (e : ∃ l : W.Q.obj Y ⟶ W.Q.obj (X.transport ((lift _ hw).map h)),
-      (lift _ hw).map l = 𝟙 Y.base ∧ h ≫ l = W.Q.map (X.transportHom ((lift _ hw).map h))) :
-    Nonempty (T.obj (X.transport ((lift _ hw).map h)).fiber ≅ T.obj Y.fiber) := by
+    (e : ∃ l : W.Q.obj Y ⟶ W.Q.obj (X.transport (localizedBase hw h)),
+      localizedBase hw l = 𝟙 Y.base ∧ h ≫ l = W.Q.map (X.transportHom (localizedBase hw h))) :
+    Nonempty (T.obj (X.transport (localizedBase hw h)).fiber ≅ T.obj Y.fiber) := by
   exact localized_test_iso hw h hv e (fun u _ hu ↦ (cancel_epi h).mp
     (hu.trans (Category.comp_id h).symm)) T hT

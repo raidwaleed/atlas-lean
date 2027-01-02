@@ -25,4 +25,8 @@ PDE existence, regularity and qualitative results: Cauchy–Kovalevskaya, heat a
 - [Optimality system for linear-quadratic elliptic optimal control](optimality-system-for-linear-quadratic-elliptic-optimal-control.md)
 
 
+- [Abstract Cauchy problems, semigroups and multivalued evolution](evolution-equations-in-banach-spaces/README.md)
+- [Existence, solution methods and qualitative behaviour of PDEs](general-theory/README.md)
+- [Hyperbolic equations](hyperbolic-equations/README.md)
+- [Equations from physics and other sciences](equations-of-mathematical-physics/README.md)
 - [Viscous, dispersive and kinetic evolution](viscous-dispersive-and-kinetic-evolution/README.md)

@@ -15,6 +15,7 @@ public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.Data.Set.Finite.Basic
 public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Algebra.Order.Interval.Finset.SuccPred
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.FieldSimp

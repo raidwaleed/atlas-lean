@@ -115,7 +115,7 @@ example : diagonalLaw ({2} ×ˢ {2}) ≠
   simp only [mem_prod, mem_singleton_iff, h12, and_self, ite_false, ite_true, zero_add]
   have h : (1 / 2 : ℝ) ≠ (1 / 2) * (1 / 2) := by norm_num
   exact_mod_cast (show (1 / 2 : ℝ≥0) ≠ (1 / 2) * (1 / 2) from
-    fun he => h (congrArg Subtype.val he))
+    fun he => h (congrArg NNReal.toReal he))
 
 /-- The adjusted scalar payment can be negative even when the original rule never subsidizes. -/
 example : (firstGoodSlice (separatePrices 1 1) 2).payment 0 = -1 := by

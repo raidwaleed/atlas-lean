@@ -56,20 +56,31 @@ theorem optimum (a b e h x y C : ℝ) (early : 0 < a) (late : 0 < b) (eff : e �
   have strict z (zz : z ∈ Set.Icc 0 C) (ne : q ≠ z) : P q < P z := by
     have E : 2 * (P z - P q)=(z - q) * (k * (z + q) - 2 * m) := by linarith only [id z, id q]
     rcases lt_or_gt_of_ne ne with s|s
-    · have qq : m / k ≤ q := by dsimp [q] at *; rcases zz with ⟨_, zc⟩; grind
+    · have qq : m / k ≤ q := by
+        have eq : q=max 0 (m / k) := (min_choice C (max 0 (m / k))).resolve_left
+          (s.trans_le zz.2).ne
+        exact (le_max_right 0 (m / k)).trans eq.ge
       have h := (div_le_iff₀ kp).mp qq
       nlinarith only [E, mul_pos (sub_pos.mpr s) (show 0 < k * (z + q) - 2 * m by
         nlinarith only [h, mul_pos kp (sub_pos.mpr s)])]
-    · have qq : q ≤ m / k := by dsimp [q] at *; rcases zz with ⟨zn, _⟩; grind
+    · have qq : q ≤ m / k := by
+        have pos : 0 < max 0 (m / k) := (zz.1.trans_lt s).trans_le (min_le_right ..)
+        exact (min_le_right ..).trans
+          (max_eq_right ((lt_max_iff.mp pos).resolve_left (lt_irrefl 0)).le).le
       have h := (le_div_iff₀ kp).mp qq
       nlinarith only [E, mul_pos_of_neg_of_neg (sub_neg.mpr s) (show k * (z + q) - 2 * m < 0 by
         nlinarith only [h, mul_pos kp (sub_pos.mpr s)])]
   have left : q=0 ↔ m ≤ 0 := by
     have h : m / k ≤ 0 ↔ m ≤ 0 := by rw [div_le_iff₀ kp, zero_mul]
-    dsimp [q]; grind
+    rw [← h]; constructor
+    · intro e; rcases min_choice C (max 0 (m / k)) with c|c
+      · exact absurd (c.symm.trans e) cap.ne'
+      · exact (le_max_right 0 (m / k)).trans (c.symm.trans e).le
+    · intro l; dsimp only [q]; rw [max_eq_left l, min_eq_right cap.le]
   have right : q=C ↔ k * C ≤ m := by
     have h : C ≤ m / k ↔ k * C ≤ m := by rw [le_div_iff₀ kp, mul_comm]
-    dsimp [q]; grind
+    rw [← h]; exact min_eq_left_iff.trans
+      ⟨fun l => (le_max_iff.mp l).resolve_left cap.not_ge, fun l => l.trans (le_max_right ..)⟩
   have w : wedge q=m - k * q := by dsimp [wedge, m, k]; ring
   refine ⟨⟨lo, hi⟩, add_nonneg req lo, by linarith [mul_le_mul_of_nonneg_left hi eff.1.le], ?_, ?_,
     left, right, ?_, w, ?_⟩

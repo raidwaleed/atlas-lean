@@ -134,8 +134,46 @@ private lemma natNext_natSwap_cases (n i j k l a : ℕ) (h : i < j ∧ j ≤ k �
     (a ≠ i ∧ a ≠ j ∧ a ≠ k ∧ a ≠ l ∧ a = n ∧ natNext n (natSwap i k (natSwap j l a)) = 0) ∨
     (a ≠ i ∧ a ≠ j ∧ a ≠ k ∧ a ≠ l ∧ a ≠ n ∧
       natNext n (natSwap i k (natSwap j l a)) = a + 1) := by
-  unfold natNext natSwap
-  split_ifs <;> omega
+  obtain ⟨hij, hjk, hkl, hln⟩ := h
+  have next (t : ℕ) : t = n ∧ natNext n t = 0 ∨ t ≠ n ∧ natNext n t = t + 1 := by
+    unfold natNext
+    split_ifs with ht
+    exacts [Or.inl ⟨ht, rfl⟩, Or.inr ⟨ht, rfl⟩]
+  have at_left (x y : ℕ) : natSwap x y x = y := ite_eq_left rfl
+  have at_right (x y : ℕ) (h : x ≠ y) : natSwap x y y = x := by
+    rw [natSwap, ite_eq_right h.symm, ite_eq_left rfl]
+  have away (x y z : ℕ) (hx : z ≠ x) (hy : z ≠ y) : natSwap x y z = z := by
+    rw [natSwap, ite_eq_right hx, ite_eq_right hy]
+  by_cases haj : a = j
+  · subst haj
+    rw [at_left, away i k l (by omega) (by omega)]
+    rcases next l with h | h
+    exacts [Or.inl ⟨rfl, h⟩, Or.inr (Or.inl ⟨rfl, h⟩)]
+  by_cases hal : a = l
+  · subst hal
+    rw [at_right j a (by omega)]
+    by_cases hjk' : j = k
+    · subst hjk'
+      rw [at_right i j (by omega)]
+      exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl, ((next i).resolve_left (by omega)).2⟩))
+    · rw [away i k j (by omega) hjk']
+      exact Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, hjk', ((next j).resolve_left (by omega)).2⟩)))
+  rw [away j l a haj hal]
+  by_cases hai : a = i
+  · subst hai
+    rw [at_left]
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, ((next k).resolve_left (by omega)).2⟩))))
+  by_cases hak : a = k
+  · subst hak
+    rw [at_right i a (by omega)]
+    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨rfl, haj, ((next i).resolve_left (by omega)).2⟩)))))
+  rw [away i k a hai hak]
+  rcases next a with h | h
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨hai, haj, hak, hal, h⟩))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      ⟨hai, haj, hak, hal, h⟩))))))
 
 private lemma blockSource_zero_step {n i j k l : ℕ} (h : i < j ∧ j ≤ k ∧ k < l ∧ l ≤ n) :
     blockSource i j k l 0 + 1 = natNext n (natSwap i k (natSwap j l 0)) := by

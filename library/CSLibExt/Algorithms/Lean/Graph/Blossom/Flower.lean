@@ -46,17 +46,9 @@ private theorem getD_eq_getD_iff {l : List ℕ} (h : l.Nodup) {i j : ℕ} (hi : 
 -- Flipping along `S` does not change the matching status of a pair of vertices outside `S`.
 private theorem inM_flipPath_iff {S : List ℕ} {M : List (ℕ × ℕ)} {u v : ℕ} (hu : u ∉ S)
     (hv : v ∉ S) : InM (flipPath S M) u v ↔ InM M u v := by
-  unfold InM
-  simp only [mem_flipPath]
-  constructor
-  · rintro ((⟨h, -⟩ | h) | (⟨h, -⟩ | h))
-    · exact Or.inl h
-    · exact absurd (mem_of_mem_pairsOf h).1 hu
-    · exact Or.inr h
-    · exact absurd (mem_of_mem_pairsOf h).1 hv
-  · rintro (h | h)
-    · exact Or.inl (Or.inl ⟨h, hu, hv⟩)
-    · exact Or.inr (Or.inl ⟨h, hv, hu⟩)
+  have hp {a b : ℕ} (h : (a, b) ∈ pairsOf S) : a ∈ S ∧ b ∈ S := mem_of_mem_pairsOf h
+  simp only [InM, mem_flipPath]
+  grind
 
 -- The entries of the stem `(acc.drop d).reverse`, oldest vertex of `acc` first.
 private theorem getD_stem {acc : List ℕ} {d k : ℕ} (hk : k < acc.length - d) :
@@ -92,9 +84,13 @@ theorem flower_flip (hM : IsMatching E M) (hF : FlowerRev E M acc d) :
   obtain ⟨⟨hnd, hR⟩, hd2, hd, hdL, hadj0, -, hpar⟩ := hF
   have hp : (acc.length + 1) % 2 = 0 := by omega
   rw [hp] at hR
-  have halt : ∀ j, j + 1 < acc.length →
-      (InM M (acc.getD j 0) (acc.getD (j + 1) 0) ↔ j % 2 = 0) := by
-    intro j hj; rw [hR.alt j hj, Nat.add_zero]
+  -- Both walks run through `acc` backwards: adjacency and matching from position `j + 1` to `j`.
+  have adj (i j) (hij : j + 1 = i) (hi : i < acc.length) : Adj E (acc.getD i 0) (acc.getD j 0) :=
+    hij ▸ (hR.adj j (by omega)).symm
+  have alt (i j) (hij : j + 1 = i) (hi : i < acc.length) :
+      InM M (acc.getD i 0) (acc.getD j 0) ↔ j % 2 = 0 := by
+    subst hij
+    exact ⟨fun h => (hR.alt j hi).mp h.symm, fun h => ((hR.alt j hi).mpr h).symm⟩
   set S := (acc.drop d).reverse with hSdef
   set C := (acc.take (d + 1)).reverse with hCdef
   have hSlen : S.length = acc.length - d := by simp [hSdef]
@@ -108,8 +104,7 @@ theorem flower_flip (hM : IsMatching E M) (hF : FlowerRev E M acc d) :
     constructor
     · intro h
       obtain ⟨k, hk, hkj⟩ := exists_getD_eq_of_mem h
-      rw [hSget k (by omega)] at hkj
-      have := (getD_eq_getD_iff hnd (by omega) hj).mp hkj
+      rw [hSget k (by omega), getD_eq_getD_iff hnd (by omega) hj] at hkj
       omega
     · intro hdj
       have h := hSget (acc.length - 1 - j) (by omega)
@@ -119,19 +114,12 @@ theorem flower_flip (hM : IsMatching E M) (hF : FlowerRev E M acc d) :
   -- the stem is an alternating path from an uncovered vertex, with an even number of edges
   have hS : IsAltPath E M S := by
     refine ⟨List.nodup_reverse.mpr (hnd.sublist (List.drop_sublist _ _)), by omega,
-      fun k hk => ?_, fun k hk => ?_, ?_, fun h => ?_⟩
+      fun k hk => ?_, fun k hk => ?_, ?_, fun h => by omega⟩
     · rw [hSget k (by omega), hSget (k + 1) (by omega)]
-      have := hR.adj (acc.length - 1 - (k + 1)) (by omega)
-      rw [show acc.length - 1 - (k + 1) + 1 = acc.length - 1 - k by omega] at this
-      exact this.symm
-    · rw [hSget k (by omega), hSget (k + 1) (by omega)]
-      have := halt (acc.length - 1 - (k + 1)) (by omega)
-      rw [show acc.length - 1 - (k + 1) + 1 = acc.length - 1 - k by omega] at this
-      constructor
-      · intro h; have := this.mp h.symm; omega
-      · intro h; exact (this.mpr (by omega)).symm
+      exact adj _ _ (by omega) (by omega)
+    · rw [hSget k (by omega), hSget (k + 1) (by omega), alt _ _ (by omega) (by omega)]
+      omega
     · rw [hSget 0 (by omega), Nat.sub_zero]; exact hR.start
-    · omega
   have hlen : (flipPath S M).length = M.length := by
     rw [hS.length_flipPath hM]
     split_ifs <;> omega
@@ -140,24 +128,19 @@ theorem flower_flip (hM : IsMatching E M) (hF : FlowerRev E M acc d) :
     rintro ⟨e, he, hex⟩
     rcases mem_flipPath.mp he with ⟨-, h1, h2⟩ | hpe
     · have hdS : acc.getD d 0 ∈ S := (hmemS d hdL).mpr (Nat.le_refl _)
-      rcases hex with h | h
-      · exact h1 (h ▸ hdS)
-      · exact h2 (h ▸ hdS)
+      exact hex.elim (fun h => h1 (h ▸ hdS)) fun h => h2 (h ▸ hdS)
     · obtain ⟨j, hj, rfl⟩ := mem_pairsOf.mp hpe
       rw [hSlen] at hj
-      rw [hSget _ (by omega), hSget _ (by omega)] at hex
-      rcases hex with h | h
-      · have := (getD_eq_getD_iff hnd (by omega) hdL).mp h; omega
-      · have := (getD_eq_getD_iff hnd (by omega) hdL).mp h; omega
+      rw [hSget _ (by omega), hSget _ (by omega), getD_eq_getD_iff hnd (by omega) hdL,
+        getD_eq_getD_iff hnd (by omega) hdL] at hex
+      omega
   refine ⟨hS.isMatching_flipPath hM, hlen,
     ⟨List.nodup_reverse.mpr (hnd.sublist (List.take_sublist _ _)), by omega, by omega,
       fun j hj => ?_, fun j hj => ?_, ?_⟩⟩
   · rw [hClen] at hj ⊢
     by_cases hjd : j < d
     · rw [Nat.mod_eq_of_lt (by omega), hCget j (by omega), hCget (j + 1) (by omega)]
-      have := hR.adj (d - (j + 1)) (by omega)
-      rw [show d - (j + 1) + 1 = d - j by omega] at this
-      exact this.symm
+      exact adj _ _ (by omega) (by omega)
     · obtain rfl : j = d := by omega
       rw [Nat.mod_self, hCget _ (Nat.le_refl _), hCget 0 (Nat.zero_le _), Nat.sub_self,
         Nat.sub_zero]
@@ -165,19 +148,11 @@ theorem flower_flip (hM : IsMatching E M) (hF : FlowerRev E M acc d) :
   · rw [hClen] at hj
     rcases Nat.eq_zero_or_pos j with rfl | hj0
     · refine ⟨fun h => absurd ?_ hbase, fun h => absurd h (by omega)⟩
-      have := h.covered
-      rwa [hCget 0 (Nat.zero_le _), Nat.sub_zero] at this
-    · rw [hCget j (by omega), hCget (j + 1) (by omega)]
-      have hu : acc.getD (d - j) 0 ∉ S := fun h => by
-        have := (hmemS _ (by omega)).mp h; omega
-      have hv : acc.getD (d - (j + 1)) 0 ∉ S := fun h => by
-        have := (hmemS _ (by omega)).mp h; omega
-      rw [inM_flipPath_iff hu hv]
-      have := halt (d - (j + 1)) (by omega)
-      rw [show d - (j + 1) + 1 = d - j by omega] at this
-      constructor
-      · intro h; have := this.mp h.symm; omega
-      · intro h; exact (this.mpr (by omega)).symm
+      simpa only [hCget 0 (Nat.zero_le _), Nat.sub_zero] using h.covered
+    · rw [hCget j (by omega), hCget (j + 1) (by omega), inM_flipPath_iff, alt _ _ (by omega)
+        (by omega)]
+      · omega
+      all_goals rw [hmemS _ (by omega)]; omega
   · rw [hCget 0 (Nat.zero_le _), Nat.sub_zero]; exact hbase
 
 /-- **Vertices of a flower are bounded.** Let every pair $(u, v)$ of the edge list $E$ have
@@ -191,14 +166,10 @@ theorem flower_lt {n : ℕ} (hlt : ∀ e ∈ E, e.1 < n ∧ e.2 < n) (hF : Flowe
   obtain ⟨⟨-, hR⟩, -, hd, hdL, -⟩ := hF
   have hadj : ∀ u v, Adj E u v → u < n ∧ v < n := by
     rintro u v ⟨-, h | h⟩
-    · exact hlt _ h
-    · exact (hlt _ h).symm
+    exacts [hlt _ h, (hlt _ h).symm]
   intro x hx
   obtain ⟨j, hj, rfl⟩ := exists_getD_eq_of_mem (List.mem_of_mem_take (List.mem_reverse.mp hx))
-  by_cases h : j + 1 < acc.length
-  · exact (hadj _ _ (hR.adj j h)).1
-  · have := hR.adj (j - 1) (by omega)
-    rw [show j - 1 + 1 = j by omega] at this
-    exact (hadj _ _ this).2
+  rcases j with _ | j
+  exacts [(hadj _ _ (hR.adj 0 (by omega))).1, (hadj _ _ (hR.adj j hj)).2]
 
 end Cslib.Algorithms.Lean.Blossom

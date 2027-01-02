@@ -79,56 +79,34 @@ private lemma dilogSin_term_eq (rho angle : ℝ) (j : ℕ) :
       rho ^ (j + 1) * Real.sin ((((j + 1 : ℕ)) : ℝ) * angle) /
         ((((j + 1 : ℕ)) : ℝ) ^ 2) := rfl
 
+private lemma hasSum_real_succ_sq :
+    HasSum (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2))
+      (Real.pi ^ 2 / 6) :=
+  (hasSum_nat_add_iff (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2) 1).mpr
+    (by simpa using hasSum_zeta_two)
+
 private lemma summable_inv_succ_sq :
-    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-  have hz : Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) :=
-    hasSum_zeta_two.summable
-  have h := (summable_nat_add_iff 1).mpr hz
-  simpa using h
+    Summable (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) :=
+  hasSum_real_succ_sq.summable
+
+/-- For real `rho` and `t` with `0 ≤ rho ≤ 1` and `|t| ≤ 1`, and every natural number `k`, the
+norm of `rho ^ k * t / k ^ 2` is at most `1 / k ^ 2` (both sides are `0` when `k = 0`). -/
+private lemma norm_pow_mul_div_sq_le {rho t : ℝ} (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1)
+    (ht : |t| ≤ 1) (k : ℕ) : ‖rho ^ k * t / (k : ℝ) ^ 2‖ ≤ 1 / (k : ℝ) ^ 2 := by
+  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg (pow_nonneg hrho0 k),
+    abs_of_nonneg (sq_nonneg (k : ℝ))]
+  exact div_le_div_of_nonneg_right
+    ((mul_le_of_le_one_left (abs_nonneg t) (pow_le_one₀ hrho0 hrho1)).trans ht) (sq_nonneg _)
 
 private lemma summable_dilogCosTerm (rho angle : ℝ) (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1) :
-    Summable (chapter9DilogCosTerm rho angle) := by
-  apply Summable.of_norm
-  refine Summable.of_nonneg_of_le (fun j => norm_nonneg _) (fun j => ?_) summable_inv_succ_sq
-  rw [dilogCos_term_eq]
-  have hD : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by positivity
-  have habs : |rho| ≤ 1 := abs_le.mpr ⟨by linarith, hrho1⟩
-  have hpow : |rho ^ (j + 1)| ≤ 1 := by
-    rw [abs_pow]
-    exact pow_le_one₀ (abs_nonneg _) habs
-  have hcos : |Real.cos ((((j + 1 : ℕ)) : ℝ) * angle)| ≤ 1 :=
-    Real.abs_cos_le_one _
-  have hnum : |rho ^ (j + 1) * Real.cos ((((j + 1 : ℕ)) : ℝ) * angle)| ≤ 1 := by
-    calc |rho ^ (j + 1) * Real.cos ((((j + 1 : ℕ)) : ℝ) * angle)|
-          = |rho ^ (j + 1)| * |Real.cos ((((j + 1 : ℕ)) : ℝ) * angle)| :=
-            abs_mul _ _
-      _ ≤ 1 * 1 :=
-          mul_le_mul hpow hcos (abs_nonneg _) (by norm_num)
-      _ = 1 := mul_one 1
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos hD]
-  exact div_le_div_of_nonneg_right hnum (le_of_lt hD)
+    Summable (chapter9DilogCosTerm rho angle) :=
+  Summable.of_norm_bounded summable_inv_succ_sq fun j =>
+    norm_pow_mul_div_sq_le hrho0 hrho1 (Real.abs_cos_le_one _) (j + 1)
 
 private lemma summable_dilogSinTerm (rho angle : ℝ) (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1) :
-    Summable (chapter9DilogSinTerm rho angle) := by
-  apply Summable.of_norm
-  refine Summable.of_nonneg_of_le (fun j => norm_nonneg _) (fun j => ?_) summable_inv_succ_sq
-  rw [dilogSin_term_eq]
-  have hD : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by positivity
-  have habs : |rho| ≤ 1 := abs_le.mpr ⟨by linarith, hrho1⟩
-  have hpow : |rho ^ (j + 1)| ≤ 1 := by
-    rw [abs_pow]
-    exact pow_le_one₀ (abs_nonneg _) habs
-  have hsin : |Real.sin ((((j + 1 : ℕ)) : ℝ) * angle)| ≤ 1 :=
-    Real.abs_sin_le_one _
-  have hnum : |rho ^ (j + 1) * Real.sin ((((j + 1 : ℕ)) : ℝ) * angle)| ≤ 1 := by
-    calc |rho ^ (j + 1) * Real.sin ((((j + 1 : ℕ)) : ℝ) * angle)|
-          = |rho ^ (j + 1)| * |Real.sin ((((j + 1 : ℕ)) : ℝ) * angle)| :=
-            abs_mul _ _
-      _ ≤ 1 * 1 :=
-          mul_le_mul hpow hsin (abs_nonneg _) (by norm_num)
-      _ = 1 := mul_one 1
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos hD]
-  exact div_le_div_of_nonneg_right hnum (le_of_lt hD)
+    Summable (chapter9DilogSinTerm rho angle) :=
+  Summable.of_norm_bounded summable_inv_succ_sq fun j =>
+    norm_pow_mul_div_sq_le hrho0 hrho1 (Real.abs_sin_le_one _) (j + 1)
 
 private lemma boundaryLog_zero : chapter9BoundaryLog 0 = 0 := by simp [chapter9BoundaryLog]
 
@@ -136,49 +114,19 @@ private lemma boundaryLog_one : chapter9BoundaryLog 1 = 0 := by simp [chapter9Bo
 
 private lemma tsum_dilogCos_zero (angle : ℝ) :
     ∑' j : ℕ, chapter9DilogCosTerm 0 angle j = 0 := by
-  have hfun : chapter9DilogCosTerm 0 angle = fun _ => 0 := by
-    funext j
-    rw [dilogCos_term_eq]
-    simp only [zero_pow (Nat.succ_ne_zero j), zero_mul, zero_div]
-  rw [hfun]
-  exact tsum_zero
+  simp [dilogCos_term_eq]
 
 private lemma tsum_dilogSin_zero (angle : ℝ) :
     ∑' j : ℕ, chapter9DilogSinTerm 0 angle j = 0 := by
-  have hfun : chapter9DilogSinTerm 0 angle = fun _ => 0 := by
-    funext j
-    rw [dilogSin_term_eq]
-    simp only [zero_pow (Nat.succ_ne_zero j), zero_mul, zero_div]
-  rw [hfun]
-  exact tsum_zero
+  simp [dilogSin_term_eq]
 
 private lemma hasSum_dilogCos_one_zero :
     HasSum (chapter9DilogCosTerm 1 0) (Real.pi ^ 2 / 6) := by
-  have hcorr : ∑ i ∈ Finset.range 1, (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) i = 0 := by
-    simp
-  have h2 : HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2))
-      (Real.pi ^ 2 / 6 +
-        ∑ i ∈ Finset.range 1, (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) i) := by
-    rw [hcorr, add_zero]
-    exact hasSum_zeta_two
-  have hbase : HasSum (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2))
-      (Real.pi ^ 2 / 6) :=
-    (hasSum_nat_add_iff 1).mpr h2
-  have hfun : chapter9DilogCosTerm 1 0 =
-      (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2)) := by
-    funext j
-    rw [dilogCos_term_eq]
-    simp
-  rw [hfun]
-  exact hbase
+  convert hasSum_real_succ_sq using 2 with j
+  simp [dilogCos_term_eq]
 
 private lemma tsum_dilogSin_one_zero : ∑' j : ℕ, chapter9DilogSinTerm 1 0 j = 0 := by
-  have hfun : chapter9DilogSinTerm 1 0 = fun _ => 0 := by
-    funext j
-    rw [dilogSin_term_eq]
-    simp
-  rw [hfun]
-  exact tsum_zero
+  simp [dilogSin_term_eq]
 
 private lemma exp_I_mul_ofReal (t : ℝ) :
     Complex.exp (Complex.I * (t : ℂ)) =
@@ -222,17 +170,6 @@ private lemma edge_of_rho_zero {y phi : ℝ} (hy : 0 ≤ y ∧ y ≤ 1)
     have hcon := Real.injOn_cos hmem1 hmem0 heq
     rwa [abs_eq_zero] at hcon
   exact ⟨rfl, hphi0⟩
-
-private lemma summable_cLi2 (z : ℂ) (hz : ‖z‖ ≤ 1) :
-    Summable (fun j : ℕ => z ^ (j + 1) / ((((j + 1 : ℕ)) : ℂ) ^ 2)) := by
-  apply Summable.of_norm
-  refine Summable.of_nonneg_of_le (fun j => norm_nonneg _) (fun j => ?_) summable_inv_succ_sq
-  have hnum : ‖z‖ ^ (j + 1) ≤ 1 := pow_le_one₀ (norm_nonneg _) hz
-  have hDpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by positivity
-  have hD' : ‖((((j + 1 : ℕ)) : ℂ) ^ 2)‖ = ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-    rw [norm_pow, Complex.norm_natCast]
-  rw [norm_div, norm_pow, hD']
-  exact div_le_div_of_nonneg_right hnum (le_of_lt hDpos)
 
 private lemma cpow_add (rho angle : ℝ) (j : ℕ) :
     (((rho : ℝ) : ℂ) * Complex.exp (Complex.I * (angle : ℂ))) ^ (j + 1)
@@ -327,56 +264,22 @@ private def cLi2Deriv (z : ℂ) : ℂ :=
 private def spenceFun (z : ℂ) : ℂ :=
   cLi2 z + cLi2 (1 - z) + Complex.log z * Complex.log (1 - z)
 
-private lemma continuousOn_cLi2 : ContinuousOn cLi2 (Metric.closedBall 0 1) := by
-  have hf : ∀ j : ℕ, ContinuousOn (fun z : ℂ => cLi2Term z j)
-      (Metric.closedBall 0 1) := by
-    intro j
-    have hc : Continuous (fun z : ℂ => z ^ (j + 1) / ((((j + 1 : ℕ)) : ℂ) ^ 2)) :=
-      (continuous_id.pow (j + 1)).div_const _
-    have heq : (fun z : ℂ => cLi2Term z j)
-        = (fun z : ℂ => z ^ (j + 1) / ((((j + 1 : ℕ)) : ℂ) ^ 2)) := rfl
-    rw [heq]
-    exact hc.continuousOn
-  have hbound : ∀ (j : ℕ) (z : ℂ), z ∈ Metric.closedBall (0 : ℂ) 1 →
-      ‖cLi2Term z j‖ ≤ (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-    intro j z hz
-    have hnorm : ‖z‖ ≤ 1 := by
-      have hdist : dist z (0 : ℂ) ≤ 1 := Metric.mem_closedBall.mp hz
-      rwa [dist_eq_norm, sub_zero] at hdist
-    have hnum : ‖z‖ ^ (j + 1) ≤ 1 := pow_le_one₀ (norm_nonneg _) hnorm
-    have hDpos : (0 : ℝ) < ((((j + 1 : ℕ)) : ℝ) ^ 2) := by positivity
-    have hD' : ‖((((j + 1 : ℕ)) : ℂ) ^ 2)‖ = ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-      rw [norm_pow, Complex.norm_natCast]
-    have hterm : ‖cLi2Term z j‖ = ‖z‖ ^ (j + 1) / ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
-      unfold cLi2Term
-      rw [norm_div, norm_pow, hD']
-    rw [hterm]
-    exact div_le_div_of_nonneg_right hnum (le_of_lt hDpos)
-  have hcont := continuousOn_tsum hf summable_inv_succ_sq hbound
-  have heq : (fun x : ℂ => ∑' n, cLi2Term x n) = cLi2 := rfl
-  rw [heq] at hcont
-  exact hcont
+/-- For complex `z` with `‖z‖ ≤ 1` and every natural number `j`, the norm of `cLi2Term z j` is at
+most `1 / (j + 1) ^ 2`. -/
+private lemma norm_cLi2Term_le {z : ℂ} (hz : ‖z‖ ≤ 1) (j : ℕ) :
+    ‖cLi2Term z j‖ ≤ (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2) := by
+  rw [cLi2Term, norm_div, norm_pow, norm_pow, Complex.norm_natCast]
+  exact div_le_div_of_nonneg_right (pow_le_one₀ (norm_nonneg _) hz) (sq_nonneg _)
+
+private lemma summable_cLi2 {z : ℂ} (hz : ‖z‖ ≤ 1) : Summable (cLi2Term z) :=
+  Summable.of_norm_bounded summable_inv_succ_sq (norm_cLi2Term_le hz)
+
+private lemma continuousOn_cLi2 : ContinuousOn cLi2 (Metric.closedBall 0 1) :=
+  continuousOn_tsum (fun j => ((continuous_id.pow (j + 1)).div_const _).continuousOn)
+    summable_inv_succ_sq fun j _ hz => norm_cLi2Term_le (mem_closedBall_zero_iff.mp hz) j
 
 private lemma cLi2_zero : cLi2 0 = 0 := by
-  have hfun : (fun j : ℕ => cLi2Term (0 : ℂ) j) = fun _ => 0 := by
-    funext j
-    unfold cLi2Term
-    simp only [zero_pow (Nat.succ_ne_zero j), zero_div]
-  unfold cLi2
-  rw [hfun]
-  exact tsum_zero
-
-private lemma hasSum_real_succ_sq :
-    HasSum (fun j : ℕ => (1 : ℝ) / ((((j + 1 : ℕ)) : ℝ) ^ 2))
-      (Real.pi ^ 2 / 6) := by
-  have hcorr : ∑ i ∈ Finset.range 1, (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) i = 0 := by
-    simp
-  have h2 : HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2))
-      (Real.pi ^ 2 / 6 +
-        ∑ i ∈ Finset.range 1, (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2)) i) := by
-    rw [hcorr, add_zero]
-    exact hasSum_zeta_two
-  exact (hasSum_nat_add_iff 1).mpr h2
+  simp [cLi2, cLi2Term]
 
 private lemma cLi2_one : cLi2 1 = (((Real.pi ^ 2 / 6 : ℝ)) : ℂ) := by
   have hbase := hasSum_real_succ_sq
@@ -463,13 +366,7 @@ private lemma hasDerivAt_cLi2 {z : ℂ} (hz : ‖z‖ < 1) :
   have hy0 : (0 : ℂ) ∈ Metric.ball (0 : ℂ) r := by
     rw [Metric.mem_ball, dist_self]
     exact hr0
-  have hg0 : Summable (fun j : ℕ => cLi2Term (0 : ℂ) j) := by
-    have hfun : (fun j : ℕ => cLi2Term (0 : ℂ) j) = fun _ => 0 := by
-      funext j
-      unfold cLi2Term
-      simp only [zero_pow (Nat.succ_ne_zero j), zero_div]
-    rw [hfun]
-    exact summable_zero
+  have hg0 : Summable (cLi2Term 0) := summable_cLi2 (by simp)
   have hy : z ∈ Metric.ball (0 : ℂ) r := by
     rw [Metric.mem_ball, dist_eq_norm, sub_zero]
     exact hzr
@@ -1297,34 +1194,10 @@ theorem ramanujan_part1_ch9_entry24_dougall (x y theta phi : ℝ)
           rw [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, Complex.norm_real,
             Real.norm_eq_abs, abs_of_nonneg hy.1]
           exact hy.2
-        have hXsumm := summable_cLi2
-          (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ))) hznorm
-        have hYsumm := summable_cLi2
-          (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) hwnorm
-        have hXre : (∑' j : ℕ, (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ))) ^ (j + 1) /
-            ((((j + 1 : ℕ)) : ℂ) ^ 2)).re
-            = ∑' j : ℕ, chapter9DilogCosTerm x theta j := by
-          rw [Complex.re_tsum hXsumm]
-          refine tsum_congr fun j => ?_
-          exact cLi2_cos x theta j
-        have hYre : (∑' j : ℕ, (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) ^ (j + 1) /
-            ((((j + 1 : ℕ)) : ℂ) ^ 2)).re
-            = ∑' j : ℕ, chapter9DilogCosTerm y phi j := by
-          rw [Complex.re_tsum hYsumm]
-          refine tsum_congr fun j => ?_
-          exact cLi2_cos y phi j
-        have hXim : (∑' j : ℕ, (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ))) ^ (j + 1) /
-            ((((j + 1 : ℕ)) : ℂ) ^ 2)).im
-            = ∑' j : ℕ, chapter9DilogSinTerm x theta j := by
-          rw [Complex.im_tsum hXsumm]
-          refine tsum_congr fun j => ?_
-          exact cLi2_sin x theta j
-        have hYim : (∑' j : ℕ, (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) ^ (j + 1) /
-            ((((j + 1 : ℕ)) : ℂ) ^ 2)).im
-            = ∑' j : ℕ, chapter9DilogSinTerm y phi j := by
-          rw [Complex.im_tsum hYsumm]
-          refine tsum_congr fun j => ?_
-          exact cLi2_sin y phi j
+        have hXre := (Complex.re_tsum (summable_cLi2 hznorm)).trans (tsum_congr (cLi2_cos x theta))
+        have hYre := (Complex.re_tsum (summable_cLi2 hwnorm)).trans (tsum_congr (cLi2_cos y phi))
+        have hXim := (Complex.im_tsum (summable_cLi2 hznorm)).trans (tsum_congr (cLi2_sin x theta))
+        have hYim := (Complex.im_tsum (summable_cLi2 hwnorm)).trans (tsum_congr (cLi2_sin y phi))
         have hlogx : Complex.log (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ)))
             = (((Real.log x : ℝ)) : ℂ) + ((theta : ℝ) : ℂ) * Complex.I :=
           log_ofReal_mul_exp_I x theta hxpos ⟨htheta.1, htheta.2⟩
@@ -1335,37 +1208,10 @@ theorem ramanujan_part1_ch9_entry24_dougall (x y theta phi : ℝ)
           simp [chapter9BoundaryLog, hx0]
         have hBlogy : chapter9BoundaryLog y = Real.log y := by
           simp [chapter9BoundaryLog, hy0]
-        have hz0 : (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ))) ≠ 0 := by
-          have hnorm_eq : ‖(((x : ℝ) : ℂ)
-              * Complex.exp (Complex.I * (theta : ℂ)))‖ = x := by
-            rw [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, Complex.norm_real,
-              Real.norm_eq_abs, abs_of_nonneg hx.1]
-          have hpos : (0 : ℝ) < ‖(((x : ℝ) : ℂ)
-              * Complex.exp (Complex.I * (theta : ℂ)))‖ := by
-            rw [hnorm_eq]
-            exact hxpos
-          exact norm_ne_zero_iff.mp (ne_of_gt hpos)
-        have hw0 : (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) ≠ 0 := by
-          have hnorm_eq : ‖(((y : ℝ) : ℂ)
-              * Complex.exp (Complex.I * (phi : ℂ)))‖ = y := by
-            rw [norm_mul, Complex.norm_exp_I_mul_ofReal, mul_one, Complex.norm_real,
-              Real.norm_eq_abs, abs_of_nonneg hy.1]
-          have hpos : (0 : ℝ) < ‖(((y : ℝ) : ℂ)
-              * Complex.exp (Complex.I * (phi : ℂ)))‖ := by
-            rw [hnorm_eq]
-            exact hypos
-          exact norm_ne_zero_iff.mp (ne_of_gt hpos)
-        have hzw : (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ)))
-            + (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) = 1 := hxy
-        have hsp := spence_identity hzw hznorm hwnorm hz0 hw0
-        have spence : (∑' j : ℕ, (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ))) ^ (j + 1) /
-              ((((j + 1 : ℕ)) : ℂ) ^ 2)) +
-            (∑' j : ℕ, (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) ^ (j + 1) /
-              ((((j + 1 : ℕ)) : ℂ) ^ 2))
-            = ((Real.pi ^ 2 / 6 : ℝ) : ℂ) -
-              Complex.log (((x : ℝ) : ℂ) * Complex.exp (Complex.I * (theta : ℂ))) *
-              Complex.log (((y : ℝ) : ℂ) * Complex.exp (Complex.I * (phi : ℂ))) :=
-          hsp
+        have spence := spence_identity hxy hznorm hwnorm
+          (mul_ne_zero (Complex.ofReal_ne_zero.mpr hx0) (Complex.exp_ne_zero _))
+          (mul_ne_zero (Complex.ofReal_ne_zero.mpr hy0) (Complex.exp_ne_zero _))
+        unfold cLi2 at spence
         have hre := congrArg Complex.re spence
         have him := congrArg Complex.im spence
         rw [Complex.add_re, hXre, hYre, hlogx, hlogy] at hre

@@ -21,6 +21,12 @@ import MathlibExt.Probability.FiniteMarkovChainConstruction
 * With one adult and equal viabilities, that row is `(1/4, 1/2, 1/4)`, the row of the neutral
   Wright–Fisher chain on two genes (`wrightFisher 2`).
 * The canonical chain of the matrix started at `i` fixes `A` with probability `u_i`.
+* `fixationProb_characterization` with two adults (`N = 2`) and any viabilities `w_AA > 0`,
+  `w_Aa ≥ 0`, `w_aa > 0`: a real vector `x` on `{0, …, 4}` with `x_0 = 0` and `x_4 = 1` that
+  satisfies the equations at `1`, `2` and `3` has `x_2 = u_2`.
+* Without the condition `x_{2N} = 1` the solution is not unique: for `N ≥ 1` and any viabilities
+  `w_AA > 0`, `w_Aa ≥ 0`, `w_aa > 0`, the zero vector satisfies the equations at every state and has
+  value `0` at the state `0`, but it is not `u`, since `u_{2N} = 1`.
 -/
 
 open MeasureTheory ProbabilityTheory
@@ -104,5 +110,22 @@ example (N : ℕ) (w : Viabilities) (i : Fin (2 * N + 1)) :
         {ω | ∃ t, ω t = Fin.last (2 * N)} = fixationProb N w i :=
   measureReal_exists_eq_last (isFiniteMarkovChain_markovChainMeasure (viabilityWF N w) i)
     (ae_eval_zero_markovChainMeasure (viabilityWF N w) i)
+
+/-- Two adults: a solution of the equations at `1`, `2` and `3` with `x_0 = 0` and `x_4 = 1` agrees
+with the fixation probabilities at `2`. -/
+example (w : Viabilities) (x : Fin (2 * 2 + 1) → ℝ) (h0 : x 0 = 0) (h4 : x (Fin.last (2 * 2)) = 1)
+    (hx : ∀ i : Fin (2 * 2 + 1), 0 < (i : ℕ) → (i : ℕ) < 2 * 2 →
+      x i = ∑ j, (viabilityWF 2 w).prob i j * x j) : x 2 = fixationProb 2 w 2 :=
+  congrFun (((fixationProb_characterization.{0} two_pos w).2.2.2 x).1 ⟨h0, h4, hx⟩) 2
+
+/-- The boundary value `x_{2N} = 1` cannot be dropped: the zero vector satisfies the equations at
+every state and `x_0 = 0`, but for `N ≥ 1` it is not the vector of fixation probabilities. -/
+example {N : ℕ} (hN : 0 < N) (w : Viabilities) :
+    (∀ i : Fin (2 * N + 1), (0 : Fin (2 * N + 1) → ℝ) i =
+      ∑ j, (viabilityWF N w).prob i j * (0 : Fin (2 * N + 1) → ℝ) j) ∧
+      (0 : Fin (2 * N + 1) → ℝ) ≠ fixationProb N w := by
+  refine ⟨fun i => by simp, fun h => ?_⟩
+  have h1 := (((fixationProb_characterization.{0} hN w).2.2.2 _).2 h).2.1
+  simp at h1
 
 end DomainsTest.Biology.PopulationGenetics.WrightFisherViabilitySelection

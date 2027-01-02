@@ -17,9 +17,10 @@ namespace MathlibExt.Probability
 /-- **Three discovery readings and repeat odds recover an urn's hidden alphabet and burn-in.**
 Each of $K$ labels starts with mass $a>0$. Draw proportionally to mass and add one
 to the drawn label. Condition on all-distinct histories of lengths $n,n+1,n+2$, with
-$n$ unreported and $n+2<K$. Report a new label with conditional probability $d$, $0<d\le 1$,
+$n$ unreported and $n+2\le K$. Report a new label with conditional probability $d$, $0<d\le 1$,
 the same for each history and new label, and never report an old one as new. Record the resulting
-exact probabilities. The algebraic identity holds for all $d>0$ as a scaling factor.
+exact probabilities. At $n+2=K$ the last history exhausts the alphabet and its reading is zero.
+The algebraic identity holds for all $d>0$ as a scaling factor.
 A further history contains a doubleton and a singleton;
 read the ratio of their predictive probabilities. These four numbers determine the
 alphabet size, initial history length, pseudo-count and reporting efficiency.
@@ -28,7 +29,7 @@ Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/21
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, asks about a Bernoulli panel with a uniformly
 mixed bias. The hidden alphabet and history-size inverse for a symmetric reinforced urn is
 proved here. -/
-theorem burn_in_discovery_urn (K n : ℕ) (room : n + 2 < K) (a d : ℝ) (pa : 0 < a) (pd : 0 < d) :
+theorem burn_in_discovery_urn (K n : ℕ) (room : n + 2 ≤ K) (a d : ℝ) (pa : 0 < a) (pd : 0 < d) :
     let Y := fun (k n : ℕ) (a d : ℝ) (j : ℕ) =>
       d*((k:ℝ)-((n:ℝ)+j))*a/((k:ℝ)*a+n+j)
     let y := Y K n a d; let r := (a+2)/(a+1); let A := (2-r)/(r-1)

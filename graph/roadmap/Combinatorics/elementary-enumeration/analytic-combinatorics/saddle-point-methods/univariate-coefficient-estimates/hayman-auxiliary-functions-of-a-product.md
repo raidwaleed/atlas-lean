@@ -10,14 +10,13 @@ $$
 
 Consequently, if all four functions $a_G,b_G,a_H,b_H$ tend to $+\infty$ as $r\to+\infty$, then $a_K$ and $b_K$ also tend to $+\infty$.
 
-## Depends on
+## Remarks
 
-- [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md): the first logarithmic-derivative auxiliary function
-- [Hayman auxiliary function $B$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-b.md): $r$ times the derivative of the first auxiliary function
+Here $a$ is the first, [logarithmic-derivative auxiliary function](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md), and $b$ is [$r$ times the derivative](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-b.md) of the first auxiliary function.
 
-## Proof depends on
+## Proof sketch
 
-- [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md): the first identity, at $z=r$
+The first identity follows from the [logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md) at $z=r$: multiply by $r$ and take real parts.
 
 ## Sources
 

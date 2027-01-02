@@ -271,9 +271,6 @@ private lemma singularCount [∀ n, Finite (L O n)] (n : ℕ) :
   simp_rw [one]; simp [Nat.card_eq_fintype_card]
 
 private def Fib {R : Type*} [CommRing R] (a b c d : ℤ) (v : R × R) := cubic a b c d v.1 v.2=0
-private lemma cubicMap {A B : Type*} [CommRing A] [CommRing B] (f : A →+* B)
-    (a b c d : ℤ) (x y : A) :
-    f (cubic a b c d x y)=cubic a b c d (f x) (f y) := by simp [cubic]
 omit [IsDomain O] [CharZero O] in
 private lemma countSubset [∀ n, Fintype (L O n)] (lift : SmoothLifts O) (a b c d : ℤ)
     (S : L O 1 × L O 1 → Prop) (smooth : ∀ t, S t → Fib a b c d t ∧

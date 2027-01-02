@@ -1,4 +1,4 @@
-# Conjecture holds
+# Cohn and Kumar's conjecture for the hexagonal lattice, as a statement
 
 `conjecture` in full, as a statement: for every `α > 0` there is `f : ℝ² → ℝ` with
 `IsSharpAuxiliary α f`: `f` is continuous, `|f x|` and `‖f̂ x‖` are at most
@@ -29,6 +29,13 @@ universal optimality" (OpenAI Math Release, 26 September 2026; unrefereed) claim
 optimality of the triangular lattice; its abstract states that "The proof constructs sharp Gaussian
 Fourier minorants using an atomic interpolation certificate."
 
+**Status.** Conjectured; open as of Cohn, Kumar, Miller, Radchenko and Viazovska (2022),
+§§1.2–1.3, quoted above, who prove Conjecture 9.4 of Cohn and Kumar in dimensions 8 and 24 and
+leave the two-dimensional case open. OpenAI's two preprints of September 2026 claim universal
+optimality of the hexagonal lattice and sharp auxiliary functions for every Gaussian
+(not read; unverified).
+
 ## Sources
 
 - H. Cohn, Universally optimal configurations of points on spheres (joint work with A. Kumar), in Discrete Geometry, Oberwolfach Rep. 2(2) (2005), report 17/2005, 939–942, https://doi.org/10.4171/OWR/2005/17; H. Cohn and A. Kumar, Universally optimal distribution of points on spheres, J. Amer. Math. Soc. 20(1) (2007), 99–148, §9, Conjecture 9.4 (quoted from arXiv:math/0607446v1), https://doi.org/10.1090/S0894-0347-06-00546-7; H. Cohn, A. Kumar, S. D. Miller, D. Radchenko and M. Viazovska, Universal optimality of the E₈ and Leech lattices and interpolation formulas, Ann. of Math. (2) 196(3) (2022), 983–1082, §§1.2–1.3, https://doi.org/10.4007/annals.2022.196.3.3; H. L. Montgomery, Minimal theta functions, Glasgow Math. J. 30(1) (1988), 75–85, https://doi.org/10.1017/S0017089500007047.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 231fff3d), whose proofs we have not checked.

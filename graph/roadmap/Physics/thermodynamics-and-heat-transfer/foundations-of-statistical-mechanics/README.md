@@ -2,6 +2,9 @@
 
 Time-averaged macroscopic observables in quantum systems, the variational characterization of Gibbs states, and estimates of equilibrium averages from independent samples.
 
+Mathematics Subject Classification (MSC2020): 82B03.
+
+- [Equilibrium ensembles and the foundations of statistical mechanics: core results](equilibrium-ensembles-core-results.md)
 - [Time-averaged macroscopic deviation for a Hamiltonian without resonances](time-averaged-macroscopic-deviation-without-resonances.md)
 - [ε-δ′-normal system](epsilon-delta-normal-system.md)
 - [Schwarz bound for the deviation of a macroscopic observable](macroscopic-deviation-schwarz-bound.md)

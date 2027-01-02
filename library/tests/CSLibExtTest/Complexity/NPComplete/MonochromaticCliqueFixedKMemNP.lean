@@ -9,20 +9,24 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.MonochromaticCliqueFixedKMemNP
-meta import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-meta import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 meta import MathlibExt.Computability.BinaryNatEncoding
 
 /-! # Tests of the two-color clique verifier -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MonochromaticCliqueFixedKMemNP
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode delimit)
 open MetaMathlibExt.Complexity.NPComplete.MonochromaticCliqueFixedK
 open MetaMathlibExt.Complexity.NPComplete.MonochromaticTriangle (MonochromaticTriangleInstance)
 
 example : monochromaticCliqueFixedKDec 4 ∈ Cslib.Complexity.NP :=
   monochromaticCliqueFixedK_mem_NP 4 le_rfl
+
+-- Decode the instance and the certificate together, as in `mem_NP_of_polyRaw`, and run the check.
+-- A failed decode rejects.
+private def verify (k : ℕ) (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := MonochromaticTriangleInstance × List (ℕ × ℕ)) (delimit q.1 ++ q.2)).elim false
+    (check k)
 
 -- Both solid colorings of K₄ fail. One red edge, even listed in reverse, breaks the blue K₄.
 private def completeFour : MonochromaticTriangleInstance :=

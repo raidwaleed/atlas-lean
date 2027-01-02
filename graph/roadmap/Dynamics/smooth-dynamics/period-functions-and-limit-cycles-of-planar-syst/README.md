@@ -1,5 +1,9 @@
 # Period functions and limit cycles of planar systems
 
+Mathematics Subject Classification (MSC2020): 34C07, 37G15.
+
+- [Limit cycles in planar polynomial and analytic vector fields: core results](limit-cycles-in-planar-polynomial-core-results.md)
+- [Limit cycle bifurcations: core results](limit-cycle-bifurcations-core-results.md)
 - [The Van der Pol oscillator and its attracting cycle](van-der-pol-oscillator/README.md)
 
 - [A curve turning at angular speed bounded away from zero returns to its initial ray](exists-pos-mul-eq-of-le-abs-im-div.md)

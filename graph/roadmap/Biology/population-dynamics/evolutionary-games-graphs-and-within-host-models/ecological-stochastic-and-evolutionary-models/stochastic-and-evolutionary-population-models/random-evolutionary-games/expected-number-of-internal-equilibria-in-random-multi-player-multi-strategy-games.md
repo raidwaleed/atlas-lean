@@ -17,13 +17,16 @@ where $\beta^i$ are differences between the payoffs of strategy $i$ and strategy
 
     $$E(2,d)\le\frac1\pi\sqrt{d-1}\sqrt{1+\frac\pi2\sqrt{d-1}};$$
 
-    hence the probability that a random $d$-player two-strategy game has the maximal number $d-1$ of internal equilibria is at most $\frac1\pi\sqrt{1+\frac\pi2\sqrt{d-1}}/\sqrt{d-1}\to0$. The expected number of stable internal equilibria is $E(2,d)/2$. (The lower bound $E(2,d)\ge\frac{d-1}{\pi\sqrt{2d-3}}$, so that $E(2,d)\to\infty$, is the case $\alpha=0$, $n=d-1$ of [Expected number of real roots of random polynomials from multiplayer games](expected-number-of-real-roots-of-random-polynomials-from-multiplayer-games.md).)
+    hence the probability that a random $d$-player two-strategy game has the maximal number $d-1$ of internal equilibria is at most $\frac1\pi\sqrt{1+\frac\pi2\sqrt{d-1}}/\sqrt{d-1}\to0$. The expected number of stable internal equilibria is $E(2,d)/2$. (The lower bound $E(2,d)\ge\frac{d-1}{\pi\sqrt{2d-3}}$, so that $E(2,d)\to\infty$, is the case $\alpha=0$, $n=d-1$ of [Explicit bounds on ultraspherical root counts](explicit-bounds-on-ultraspherical-root-counts.md).)
 
 3. *Two players.* $E(n,2)=2^{1-n}$, so the probability of the maximal number of internal equilibria tends to $0$ as $n\to\infty$.
 
 ## Depends on
 
-- [Expected number of real roots of random polynomials from multiplayer games](expected-number-of-real-roots-of-random-polynomials-from-multiplayer-games.md)
+- [Asymptotic real-root count for binomial powers](asymptotic-real-root-count-for-binomial-powers.md)
+- [Asymptotic real-root count, Jacobi-type weights](asymptotic-real-root-count-jacobi-type-weights.md)
+- [Explicit bounds on ultraspherical root counts](explicit-bounds-on-ultraspherical-root-counts.md)
+- [Jacobi largest-zero bounds on the root count](jacobi-largest-zero-bounds-on-the-root-count.md)
 
 ## Expansion
 

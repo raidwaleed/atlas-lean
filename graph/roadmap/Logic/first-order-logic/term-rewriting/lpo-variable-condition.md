@@ -16,14 +16,6 @@ The lexicographic comparison in 2(c) is not needed for this conclusion.
 
 Inclusion concerns sets of variables, not their multiplicities.
 
-## Depends on
-
-- [Lexicographic path ordering](lexicographic-path-ordering.md)
-
-## Proof depends on
-
-- [Well-founded induction, here on the sum of the two term sizes](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/well-founded-induction.md)
-
 ## Sources
 
 - U. Waldmann, [*Automated Reasoning*](https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf), winter semester 2019/20, §4.5, Lemma 4.28, p. 119, and the induction on the sum of term sizes; §3.1, pp. 45–47, the term grammar and variable sets.

@@ -36,6 +36,10 @@ For $n=3$, a reactive strategy has $p_{C,j}=p_{D,j}=p_j$. In the order $(p_2,p_1
 
 More generally, for $n\ge 2$ and arbitrary real $r,c$, the necessary identities for ZD parameters, the common-slope description, the dimension counts and the baseline implications still hold. The system has a unique solution with the stated parameter test whenever $c\ne 0$ and $r\ne 1$. The characterization excluding repeat holds for $c\ne 0$ and $1 < r < n$, including the reactive characterization when $n=3$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. In the linear public goods game $a_j = rc(j+1)/n - c$ and $b_j = rcj/n$ are affine in $j$ with slope $rc/n$, while $b_{j+1} - a_j = c$ and $b_j - a_{j-1} = c$ are constant. Substituting in the ZD formulas, $p_{C,j}$ and $p_{D,j}$ are affine in $j$ with the common slope $\phi c\,[\tfrac{1}{n-1} - (1-s)\tfrac rn]$, which gives both families of equalities. Conversely, a vector satisfying them is fixed by three numbers: the common slope, $p_{D,0}$ and $p_{C,0}-p_{D,0}$. In the system for a possible representation, $p_{C,0}-p_{D,0}-1$ and the slope are linear in $(u,v)$ with determinant $c^2(r-1)/(n-1) \ne 0$, so they determine $u,v$; if $u\ne0$ take $\phi=u$ and $s=1-v/u$, with $l=p_{D,0}/v$ when $v\ne0$. In the probability cube with $1<r<n$, $u=0$ forces $cv\le0$ at $j=0$, while $p_{C,n-1}=1+p_{D,0}+cv(1-r)\le1$ forces $cv\ge0$. Thus $u=0$ gives repeat. Whenever $v=0$, the same endpoint identity forces $p_{D,0}=0$, so $l$ is arbitrary.
+
 ## Sources
 
 C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, [*Evolutionary performance of zero-determinant strategies in multiplayer games*](https://doi.org/10.1016/j.jtbi.2015.03.032), Journal of Theoretical Biology 374 (2015), 115–124, PMC4425415, §2.2, Eq. (5) and Fig. 2, and Appendix A.3, Proposition 1 and Eqs. (19)–(25) (not read; unverified). The treatment of the exceptional parameters and the general baseline implications are derived here.

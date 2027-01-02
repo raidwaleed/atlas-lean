@@ -14,4 +14,4 @@ These polynomials behave under differentiation like monomials: the index becomes
 
 ## In Mathlib
 
-- [`Polynomial.bernoulli`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/BernoulliPolynomials.lean#L47 "Polynomial.bernoulli") — the defining sum for the polynomials.
+- [`Polynomial.bernoulli`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/BernoulliPolynomials.lean#L46 "Polynomial.bernoulli") — the defining sum for the polynomials.

@@ -2,6 +2,9 @@
 
 Convexity and smoothness of norms (uniform convexity, Kadec–Klee, Birkhoff–James), extreme points of balls, Auerbach and Schauder bases, approximation property, isometries (Banach–Stone, Mazur–Ulam), Banach–Mazur, Dvoretzky–Rogers, Grothendieck, Rademacher type, Daugavet, Bishop–Phelps.
 
+Mathematics Subject Classification (MSC2020): 46B20.
+
+- [Geometry of normed spaces and their unit balls: core results](geometry-of-normed-spaces-core-results.md)
 - [Strictly convex normed spaces](strictly-convex-normed-spaces/README.md)
 - [The norm is not differentiable at the origin](the-norm-is-not-differentiable-at-the-origin/README.md)
 - [Approximation property](approximation-property/README.md)

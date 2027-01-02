@@ -2,6 +2,10 @@
 
 Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplication operators on C(X) and L², diagonal operators, Schur tests, L^p bounds for integral operators.
 
+Mathematics Subject Classification (MSC2020): 45P05, 47G10.
+
+- [Integral operators: core results](integral-operators-core-results.md)
+- [Compactness of integral operators and the index of Cauchy singular integrals: core results](compactness-of-integral-operators-core-results.md)
 - [Spectral supports from the Borel transform](spectral-supports-from-the-borel-transform/README.md)
 - [Cesàro operator](ces-ro-operator/README.md)
 - [Diagonal operators](diagonal-operators/README.md)

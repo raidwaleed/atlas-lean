@@ -17,13 +17,13 @@ Let $F = (1-\delta) I + B$, and let $\rho(F)$ be its spectral radius. An equilib
 
 Hota, Sneh and Gupta take the classes to be the degrees of the nodes, $\mathcal{D} \subset \{1, 2, \dots, d_{\max}\}$, with $\sum_{d \in \mathcal{D}} m_d = 1$ and $d_{\text{avg}} := \sum_{d \in \mathcal{D}} d m_d$ (Section 2, p. 4), so every $m_d$ is positive, and $d \le n - 1$ by Definition 2.2, which the source leaves implicit. Their Proposition 4.4 takes $\delta, \beta \in (0, 1]$ and time-invariant $\pi_{d,S}, \pi_{d,X} \in (0, 1]$, and assumes $\beta(d_{avg} + d_{max}) \le 1$ throughout.
 
-The source (Proposition 4.4) does not define asymptotic stability, which the page reads as local asymptotic stability relative to the box. Its $x_d$ are proportions of nodes (Definition 4.3), and the theorem on the discrete-time networked SIS epidemic that its proof applies takes the initial state in $[0,1]^N$ (Appendix A.1, from its references [42, 43]; proof of Proposition 4.4, Appendix A.2.2), so it leaves the restriction of the equilibria to $[0,1]^{|\mathcal{D}|}$ implicit; read in $\mathbb{R}^{|\mathcal{D}|}$ the uniqueness fails, see the Expansion.
+The source (Proposition 4.4) does not define asymptotic stability, which the page reads as local asymptotic stability relative to the box. Its $x_d$ are proportions of nodes (Definition 4.3), and the theorem on the discrete-time networked SIS epidemic that its proof applies takes the initial state in $[0,1]^N$ (Appendix A.1, from its references [42, 43]; proof of Proposition 4.4, Appendix A.2.2), so it leaves the restriction of the equilibria to $[0,1]^{|\mathcal{D}|}$ implicit; read in $\mathbb{R}^{|\mathcal{D}|}$ the uniqueness fails, see the Proof sketch.
 
-Their proof bounds each row sum of $F - (1-\delta) I$ by $\beta(d + d_{avg})$ and applies the theorem of Appendix A.1, whose hypotheses make the box invariant (Appendix A.2.2); it uses the invariance of the box, which fails, see the Expansion.
+Their proof bounds each row sum of $F - (1-\delta) I$ by $\beta(d + d_{avg})$ and applies the theorem of Appendix A.1, whose hypotheses make the box invariant (Appendix A.2.2); it uses the invariance of the box, which fails, see the Proof sketch.
 
-The source's proof of the asymptotic stability of $0$ and of $x^*$ relies on the same invariance; the Expansion gives a proof of the local statements without it.
+The source's proof of the asymptotic stability of $0$ and of $x^*$ relies on the same invariance; the Proof sketch gives a proof of the local statements without it.
 
-## Expansion
+## Proof sketch
 
 The individual-based mean-field equations come from the exact Markov chain: assume the states of distinct nodes are independent, and linearize the probability of escaping infection with the Weierstrass product inequality. Aggregating identical nodes by degree gives the DBMF map, which has the same form as the discrete-time networked SIS model $x(k+1) = x + h[(I-X)Bx - Dx]$ with an effective infection matrix. The source then applies the threshold theorem for that model (Paré et al.; Liu et al.; Appendix A.1), whose hypotheses need not hold under its conditions, see below; $F$ is the Jacobian of $f$ at the disease-free state.
 

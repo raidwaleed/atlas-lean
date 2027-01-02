@@ -115,12 +115,6 @@ private lemma ADisc : A0.discr=148 := by
   have h := Polynomial.resultant_deriv pos
   rw [A0Deg,ADer,show 3-1=2 by decide,AR0,Polynomial.leadingCoeff,A0Deg,A0Lead] at h
   norm_num at h ⊢; linarith
-private lemma ASep : A0.Separable := by
-  change IsCoprime A0 A0.derivative
-  by_contra h; have z := Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl (fun e => by
-      have h := A0Deg; rw [e] at h; simp at h),h⟩
-  change A0.resultant A0.derivative A0.natDegree A0.derivative.natDegree=0 at z
-  rw [A0Deg,ADer,A1Deg,AR0] at z; norm_num at z
 private lemma discrA : (f ℚ false).discr=148 := by
   rw [show f ℚ false=A0 by unfold f A0; ring]; exact ADisc
 private def B0 : Poly :=

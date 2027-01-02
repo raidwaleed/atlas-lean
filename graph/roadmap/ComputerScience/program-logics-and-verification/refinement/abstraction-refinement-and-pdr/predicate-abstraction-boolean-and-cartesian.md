@@ -33,7 +33,7 @@ Together, $(\alpha_{\mathcal{C}}, \gamma_{\mathcal{C}})$ define the Cartesian Ga
 ## Depends on
 
 - [Sound, optimal and complete abstractions](../../../programming-language-semantics/static-analysis/sound-optimal-and-complete-abstractions/sound-optimal-and-complete-abstractions.md)
-- [Existential abstraction preserves ACTL*](../../safety-verification/existential-abstraction-preserves-actl.md)
+- [ACTL* preservation under existential abstraction](../../safety-verification/existential-abstraction-preserves-actl.md)
 
 ## Proof depends on
 

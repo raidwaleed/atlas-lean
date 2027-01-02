@@ -15,4 +15,4 @@ with positive varieties.
 
 ## Sources
 
-- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746, author's copy <https://www.irif.fr/~jep/PDF/HandBook.pdf>: Section 4.2, Propositions 4.4 and 4.5, Theorems 4.6, 4.7 and 4.9, and Corollaries 4.8 and 4.10, with the attribution of the variety theorem to Eilenberg.
+- J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, vol. 1, Springer, 1997, pp. 679–746: Section 4.2, Propositions 4.4 and 4.5, Theorems 4.6, 4.7 and 4.9, and Corollaries 4.8 and 4.10, with the attribution of the variety theorem to Eilenberg.

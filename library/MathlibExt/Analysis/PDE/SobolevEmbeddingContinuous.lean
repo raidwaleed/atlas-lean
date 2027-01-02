@@ -111,22 +111,22 @@ private lemma weak_norm_lt {d s : ℕ} {p : ℝ≥0∞} {D : Set (E d)} {u : E d
     weakDerivNorm D p m u < ⊤ := (Finset.single_le_sum (f := fun m => weakDerivNorm D p m u)
       (fun _ _ => zero_le) (multiIndex_mem hm)).trans_lt hu.2
 
-private lemma exists_weak_memLp {d s : ℕ} {p : ℝ≥0∞} {D : Set (E d)} {u : E d → ℝ}
+private lemma exists_weak_memLp {d s : ℕ} {p : ℝ≥0∞} (hp : p ≠ 0) {D : Set (E d)} {u : E d → ℝ}
     (hu : MemSobolevOn s p D u) {m : Fin d → ℕ} (hm : ∑ i, m i ≤ s) :
     ∃ g, IsWeakDerivOn D m u g ∧ MemLp g p (volume.restrict D) := by
   have h := weak_norm_lt hu hm
   simp only [weakDerivNorm, iInf_lt_iff] at h
   obtain ⟨g, ⟨_, hw⟩, hfin⟩ := h
-  exact ⟨g, hw, hfin⟩
+  exact ⟨g, hw, (memLp_iff_eLpNorm_of_ne_zero hp).mpr hfin⟩
 
 private lemma norm_sobolev_eq_sum {d s : ℕ} {D : Set (E d)} (hD : IsOpen D)
-    {u : E d → ℝ} {p : ℝ≥0∞} (hu : MemSobolevOn s p D u) :
+    {u : E d → ℝ} {p : ℝ≥0∞} (hp : p ≠ 0) (hu : MemSobolevOn s p D u) :
     ∃ g : (Fin d → ℕ) → E d → ℝ,
       (∀ m ∈ multiIndices d s, IsWeakDerivOn D m u (g m) ∧ MemLp (g m) p (volume.restrict D)) ∧
       sobolevNorm s p D u = ∑ m ∈ multiIndices d s, eLpNorm (g m) p (volume.restrict D) := by
   classical
   have h (m : Fin d → ℕ) (hm : m ∈ multiIndices d s) :=
-    exists_weak_memLp hu (Finset.mem_filter.mp hm).2
+    exists_weak_memLp hp hu (Finset.mem_filter.mp hm).2
   choose G hG using h
   let g m := if hm : m ∈ multiIndices d s then G m hm else 0
   have hg (m) (hm : m ∈ multiIndices d s) :
@@ -348,14 +348,15 @@ private lemma finite_exponent_of_top {d s : ℕ} {D : Set (E d)} (hD : IsBounded
       eLpNorm f q (volume.restrict D) ≤ eLpNorm f ⊤ (volume.restrict D) * M := by
     simpa [M, Measure.restrict_apply_univ] using
       (eLpNorm_le_eLpNorm_mul_rpow_measure_univ (p := q) (q := ⊤) le_top hf)
-  obtain ⟨g, hg, hsum⟩ := norm_sobolev_eq_sum hD.1 hu
+  obtain ⟨g, hg, hsum⟩ := norm_sobolev_eq_sum hD.1 ENNReal.top_ne_zero hu
   have hnorm : sobolevNorm s q D u ≤ sobolevNorm s ⊤ D u * M := by
     rw [hsum, Finset.sum_mul]
     apply Finset.sum_le_sum
     intro m hm
     rw [norm_of_weak_deriv hD.1 (hg m hm).1 (hg m hm).2.aestronglyMeasurable]
     exact hcmp _ (hg m hm).2.aestronglyMeasurable
-  exact ⟨⟨(hcmp u hu.1.aestronglyMeasurable).trans_lt (ENNReal.mul_lt_top hu.1 hM.lt_top),
+  have : IsFiniteMeasure (volume.restrict D) := ⟨by simpa using hvol.lt_top⟩
+  exact ⟨⟨hu.1.mono_exponent le_top,
     hnorm.trans_lt (ENNReal.mul_lt_top hu.2 hM.lt_top)⟩, hnorm⟩
 
 private lemma diagonal_majorant {d : ℕ} (f : E d → ℝ) (j : ℕ) (y w : E d) :
@@ -534,8 +535,8 @@ private lemma uniform_smooth_cone_bound {d k : ℕ} (hd : 0 < d) {R : ℝ} (hR :
     change |‖z‖ ^ j| ≤ R ^ j
     rw [abs_of_nonneg (by positivity)]
     exact pow_le_pow_left₀ (norm_nonneg _) (mem_ball_zero_iff.mp hz).le j
-  have hS : S ≠ ⊤ := ENNReal.sum_ne_top.mpr fun j _ => (hw j).ne
-  have hT : T ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hweight.ne
+  have hS : S ≠ ⊤ := ENNReal.sum_ne_top.mpr fun j _ => (hw j).eLpNorm_ne_top
+  have hT : T ≠ ⊤ := ENNReal.mul_ne_top ENNReal.ofReal_ne_top hweight.eLpNorm_ne_top
   refine ⟨(volume B)⁻¹ * (S + T), ENNReal.mul_lt_top (ENNReal.inv_ne_top.mpr hBpos.ne').lt_top
     (ENNReal.add_lt_top.mpr ⟨hS.lt_top, hT.lt_top⟩), ?_⟩
   intro f hf x g hg hj hr
@@ -884,7 +885,7 @@ private lemma chart_estimate {d k : ℕ} {D U : Set (E d)} (hD : IsOpen D) (hd :
   have hL : L ≠ ⊤ := ENNReal.sum_ne_top.mpr fun _ _ => ENNReal.natCast_ne_top _
   refine ⟨C * L, ENNReal.mul_lt_top hC hL.lt_top, ?_⟩
   intro u hu
-  obtain ⟨g, hg, hsum⟩ := norm_sobolev_eq_sum hD hu
+  obtain ⟨g, hg, hsum⟩ := norm_sobolev_eq_sum hD (zero_lt_one.trans_le hp).ne' hu
   let M := multiIndices d (k + 1)
   let F (m : Fin d → ℕ) := if m ∈ M then D.indicator (g m) else 0
   have hF m : MemLp (F m) p volume := by

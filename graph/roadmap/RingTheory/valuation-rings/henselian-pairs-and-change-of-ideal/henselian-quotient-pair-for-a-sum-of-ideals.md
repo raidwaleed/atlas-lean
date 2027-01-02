@@ -23,4 +23,4 @@ Apply integral ascent to $(A,J)$ along $\pi$, as in the application of Lemma 15.
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, Lemma 15.11.10 (Tag 0G1R), proof, application of Lemma 15.11.8.
+- The Stacks Project, *More on Algebra*, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Lemma 15.11.10, Tag 0G1R](https://stacks.math.columbia.edu/tag/0G1R), proof, application of Lemma 15.11.8.

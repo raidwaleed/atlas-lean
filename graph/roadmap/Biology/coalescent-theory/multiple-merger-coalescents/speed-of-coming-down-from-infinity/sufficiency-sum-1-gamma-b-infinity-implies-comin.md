@@ -18,6 +18,23 @@ For unit-rate [Kingman's coalescent](../block-count-drift-of-coalescents/block-d
 $\gamma_b=\binom b2$ and every decrement is one, giving equality
 $\mathbb E T_n=2(1-1/n)$ for $n\ge1$.
 
+## Proof sketch
+
+Enumerate the at most $n-1$ mergers before absorption. Just before merger
+$i$, let the block count be $N_{i-1}>1$, and let $J_i=N_{i-1}-N_i$ be its
+positive decrement. Its waiting time has conditional mean
+$\lambda_{N_{i-1}}^{-1}$, and
+$\mathbb E[J_i\mid N_{i-1}=b]=\gamma_b/\lambda_b$. Thus
+
+$$\mathbb E T_n=\mathbb E\sum_i J_i/\gamma_{N_{i-1}}
+ \le\mathbb E\sum_i\sum_{j=N_i+1}^{N_{i-1}}\gamma_j^{-1}
+ =\sum_{j=2}^n\gamma_j^{-1}.$$
+
+The inequality uses nondecreasing drift; the integer ranges partition
+$\{2,\ldots,n\}$. No reciprocal at the absorbing state $b=1$ is taken.
+The finite-sample inequality itself also holds with an atom at one, but
+finite expected absorption alone would not imply coming down then.
+
 ## Depends on
 
 - [Pitman's merger rate](../../coalescents/merger-rate.md)

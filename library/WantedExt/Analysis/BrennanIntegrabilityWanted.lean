@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.BrennanIntegrabilityConjectureHolds
+public import MathlibExt.Analysis.BrennanIntegrabilityBertilssonHistoricalRangeHolds
 public import MathlibExt.Analysis.BrennanIntegrabilityDefs
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -43,14 +44,6 @@ def brennanHistoricalRange : Prop :=
 /-- The source-reported historical Brennan lower bound `B_Bre > 3` (not read; unverified). -/
 def brennanHistoricalLowerBound : Prop :=
   B_Bre > (3 : EReal)
-
-/-- A range of universal integrability `4 / 3 < p < p0` for some `p0 > 1711 / 500`.
-
-Bertilsson's thesis states the range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
-def bertilssonHistoricalRange : Prop :=
-  ∃ p0 : ℝ, 1711 / 500 < p0 ∧
-    ∀ p : ℝ, 4 / 3 < p → p < p0 → UniversalIntegrability p
-
 
 /-- The endpoint equality `B_Bre = 4`. -/
 def conjecturalEndpointEquality : Prop :=
@@ -87,18 +80,6 @@ integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 1
 261–272, https://doi.org/10.1112/jlms/s2-18.2.261.
 -/
 public theorem_wanted brennanHistoricalLowerBound_holds : brennanHistoricalLowerBound
-
-/--
-The statement that, for some `p0 > 1711 / 500`, every `p` with `4 / 3 < p < p0` satisfies
-`UniversalIntegrability p` (`bertilssonHistoricalRange`).
-
-Bertilsson's thesis states the range `4 / 3 < q < 3.421`.
-
-Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
-Institute of Technology (KTH), Stockholm, 1999, §7.3, p. 101.
--/
-public theorem_wanted bertilssonHistoricalRange_holds : bertilssonHistoricalRange
-
 
 /--
 **The Brennan constant equals 4 (claim).** The statement that `B_Bre = 4`, the endpoint equality

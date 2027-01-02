@@ -98,7 +98,7 @@ theorem det_map_im_smul {γ : Matrix (Fin g ⊕ Fin g) (Fin g ⊕ Fin g) ℤ} (h
       Complex.normSq (γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ +
         γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ)).det := by
   have hM := isUnit_det_smul_denom hγ hτ
-  have h := congrArg Matrix.det (map_im_smul hγ hτ)
+  have h := congrArg Matrix.det (map_im_smul hγ hτ.1)
   set M := γ.toBlocks₂₁.map (Int.cast : ℤ → ℂ) * τ + γ.toBlocks₂₂.map (Int.cast : ℤ → ℂ)
   have hd : M.det ≠ 0 := hM.ne_zero
   have hdc : (starRingEnd ℂ) M.det ≠ 0 := (map_ne_zero _).mpr hd

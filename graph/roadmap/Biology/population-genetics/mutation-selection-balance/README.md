@@ -44,6 +44,7 @@
 - [Select](select.md)
 - [Generation](generation.md)
 - [Poisson equilibrium of multiplicative mutation–selection balance in an asexual population](poisson-equilibrium-of-asexual-mutation-selection-balance.md)
+- [A Poisson mutation load stays Poisson in an asexual population](a-poisson-mutation-load-stays-poisson.md)
 
 - [Background selection reduces the effective size to the mutation-free class](background-selection-deterministic-reduction-fac.md)
 

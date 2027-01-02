@@ -24,4 +24,7 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Periodic Hilbert transform](periodic-hilbert-transform/README.md)
 - [The sine series solution of y'' + 2y = g](cont-diff-and-solves-sine-series.md)
 - [Averages of periodic functions along an irrational rotation](irrational-rotation-averages/README.md)
+- [Topics in one-variable Fourier analysis](one-variable-fourier-analysis/README.md)
+- [Multiple Fourier series](multiple-fourier-series/README.md)
+- [Summability of multiple Fourier series and integrals](summability-of-multiple-fourier-series/README.md)
 - [Littlewood's L¹ conjecture on exponential sums](littlewood-l1-conjecture/README.md)

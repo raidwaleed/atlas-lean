@@ -35,7 +35,7 @@ namespace MathlibExt.Analysis.CStarAlgebra.LandmarkWanted
 GNS spaces of all positive linear functionals. -/
 private noncomputable abbrev UH (A : Type u) [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] : Type u :=
-  ↥(lp (fun f : A →ₚ[ℂ] ℂ => f.GNS) 2)
+  (lp (fun f : A →ₚ[ℂ] ℂ => f.GNS) 2)
 
 /-- Key analytic input: for `c ≠ 0` there is a positive linear functional attaining the
 norm at `star c * c`. -/
@@ -78,7 +78,7 @@ private theorem exists_posMap_norm (A : Type u) [CStarAlgebra A] [PartialOrder A
     ext x
     rfl
   have hle : ‖WeakDual.toStrongDual (↑χ : WeakDual ℂ ↥S)‖ ≤ ‖(1 : ↥S)‖ :=
-    WeakDual.CharacterSpace.norm_le_norm_one χ
+    (by simpa using (WeakDual.CharacterSpace.norm_le_norm_one χ))
   have h1 : (‖(1 : ↥S)‖) = 1 := norm_one
   have hle2 : ‖WeakDual.CharacterSpace.toCLM χ‖ ≤ 1 := by
     rw [hEq]

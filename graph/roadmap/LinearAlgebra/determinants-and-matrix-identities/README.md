@@ -2,8 +2,13 @@
 
 Determinant expansions and identities, determinants of special products and exponentials, derivatives of determinants, and algebraic identities between matrices.
 
+Mathematics Subject Classification (MSC2020): 15A15.
+
+- [Minors, Pfaffians, immanants and inequalities for permanents: core results](minors-pfaffians-immanants-core-results.md)
 - [Determinants of matrices](determinants-of-matrices/README.md)
 - [Cramer's rule](cramer-s-rule.md)
+- [Jacobi's identity for complementary minors of the inverse matrix](jacobi-complementary-minors.md)
+- [The Pfaffian of an alternating matrix and Cayley's theorem](pfaffian-and-cayley-theorem.md)
 - [Determinants of linear maps](determinants-of-linear-maps/README.md)
 - [Decomposition of the bit-swap permutation matrix](decomposition-of-the-bit-swap-permutation-matrix/README.md)
 - [Derivatives and first-order expansions of determinants](derivatives-of-determinants/README.md)

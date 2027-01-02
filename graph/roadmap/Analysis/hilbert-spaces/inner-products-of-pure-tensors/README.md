@@ -12,4 +12,4 @@ In particular, orthogonality in either factor makes the pure tensors orthogonal.
 
 ## In Mathlib
 
-- [`InnerProductSpace.canonicalCovariantTensor_eq_sum`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/CanonicalTensor.lean#L45 "InnerProductSpace.canonicalCovariantTensor_eq_sum") — the canonical tensor expressed in an orthonormal basis (`Mathlib/Analysis/InnerProductSpace/CanonicalTensor`).
+- [`InnerProductSpace.canonicalCovariantTensor_eq_sum`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/InnerProductSpace/CanonicalTensor.lean#L47 "InnerProductSpace.canonicalCovariantTensor_eq_sum") — the canonical tensor expressed in an orthonormal basis (`Mathlib/Analysis/InnerProductSpace/CanonicalTensor`).

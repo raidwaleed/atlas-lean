@@ -40,7 +40,7 @@ theorem lr_false : lr false = 1 / 2 := by norm_num [lr, altPmf, nullPmf]
 
 instance : IsProbabilityMeasure coin := by
   constructor
-  simp only [coin, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+  simp only [coin, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     measure_univ, smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_add (by norm_num) (by norm_num)]
   norm_num
@@ -210,7 +210,7 @@ theorem markov_fails_bad :
     ext b
     cases b <;> norm_num [bad]
   rw [hset]
-  simp only [coin, Measure.coe_add, Measure.coe_smul, Pi.add_apply, Pi.smul_apply,
+  simp only [coin, FunLike.coe_add, FunLike.coe_smul, Pi.add_apply, Pi.smul_apply,
     smul_eq_mul, Measure.dirac_apply, Set.indicator, Set.mem_singleton_iff]
   simp only [ite_true, Bool.false_eq_true, ite_false, Pi.one_apply, mul_one, mul_zero, add_zero]
   exact (ENNReal.ofReal_lt_ofReal_iff (by norm_num)).2 (by norm_num)
@@ -291,7 +291,7 @@ likelihood ratio, whose null expectation is `1`. -/
 theorem isTestSupermartingale_lrDecay :
     IsTestSupermartingale coin constFiltration (fun n b => lr b / (n + 1)) where
   supermartingale := by
-    refine ⟨fun n => sm_const n _, fun i j hij => ?_, fun _ => Integrable.of_finite⟩
+    refine ⟨fun n => sm_const n _, fun {i j} hij => ?_, fun _ => Integrable.of_finite⟩
     rw [condExp_constFiltration]
     refine Filter.Eventually.of_forall fun b => ?_
     exact div_le_div_of_nonneg_left (lr_nonneg b) (by positivity)
@@ -332,7 +332,7 @@ So Ville's inequality for e-processes covers processes outside `Supermartingale.
 -/
 theorem not_supermartingale_risingProc : ¬ Supermartingale risingProc constFiltration coin := by
   intro h
-  have h01 := h.2.1 0 1 zero_le_one
+  have h01 := h.condExp_ae_le zero_le_one
   rw [condExp_constFiltration] at h01
   have : (ae coin).NeBot := ae_neBot.2 (IsProbabilityMeasure.ne_zero coin)
   obtain ⟨b, hb⟩ := h01.exists

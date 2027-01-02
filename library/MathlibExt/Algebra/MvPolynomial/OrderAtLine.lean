@@ -61,7 +61,7 @@ Source: as stated on the repository page *Multiplicity under restriction to an a
 (not read; unverified) and [Z. Dvir, S. Kopparty, S. Saraf and M. Sudan, *Extensions to the Method
 of Multiplicities, with Applications to Kakeya Sets and Mergers* (Proposition 6 and Corollary 7
 with their proofs, p. 8)][dvirEtAl2009multiplicitiesv1] (not read; unverified). -/
-theorem orderAt_le_orderAt_aeval_line {F : Type*} [Field F] {n : ℕ} (_hn : 1 ≤ n)
+theorem orderAt_le_orderAt_aeval_line {F : Type*} [Field F] {n : ℕ}
     (P : MvPolynomial (Fin n) F) (a b : Fin n → F) (t : F) :
     P.orderAt (a + t • b) ≤
       (aeval (fun i => C (a i) + C (b i) * X ()) P : MvPolynomial Unit F).orderAt fun _ => t := by

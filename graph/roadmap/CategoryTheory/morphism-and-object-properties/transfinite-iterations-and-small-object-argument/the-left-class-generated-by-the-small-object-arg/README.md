@@ -12,4 +12,4 @@ Cell attachment supplies one part of a factorisation. A lift against its other p
 
 ## In Mathlib
 
-- [The regular-cardinal hypotheses that permit the iteration](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/SmallObject/IsCardinalForSmallObjectArgument.lean#L74 "CategoryTheory.MorphismProperty.IsCardinalForSmallObjectArgument")
+- [The regular-cardinal hypotheses that permit the iteration](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/SmallObject/IsCardinalForSmallObjectArgument.lean#L78 "CategoryTheory.MorphismProperty.IsCardinalForSmallObjectArgument")

@@ -79,7 +79,9 @@ private lemma phase {ι : Type*} [Fintype ι] [DecidableEq ι] (T : M ι)
     rw [Module.End.eigenspace_zero, charpoly_toLin', simple] at h
     have a := T.mulVecLin.finrank_range_add_finrank_ker
     have b := Tᴴ.mulVecLin.finrank_range_add_finrank_ker
+    simp only [Matrix.finrank_range_mulVecLin] at a
     change T.rank + Module.finrank ℂ (LinearMap.ker T.toLin') = _ at a
+    simp only [Matrix.finrank_range_mulVecLin] at b
     change Tᴴ.rank + Module.finrank ℂ K = _ at b
     rw [rank_conjTranspose] at b
     have pos : 0 < Module.finrank ℂ K := Module.finrank_pos_iff.mpr (nontrivial_of_ne x 0 hx)

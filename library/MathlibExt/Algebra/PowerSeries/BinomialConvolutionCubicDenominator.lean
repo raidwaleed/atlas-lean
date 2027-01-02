@@ -63,27 +63,22 @@ private theorem natDegree_numerator (a w : Fin 3 → K) : (numerator a w).natDeg
   exact Polynomial.natDegree_add_le_of_le
     (Polynomial.natDegree_add_le_of_le (h ..) (h ..)) (h ..)
 
+/-- Over a field, if $d = (1 - aX)bc$ for power series $b,c,d$ and a scalar $a$, multiplying
+$w/(1 - aX)$ by $d$ gives $wbc$ for any scalar $w$. -/
+private theorem weighted_geom_mul {a w : K} {b c d : K⟦X⟧} (hd : d = factor a * b * c) :
+    C w * (factor a)⁻¹ * d = C w * b * c := by
+  rw [hd, ← mul_assoc, ← mul_assoc, mul_assoc (C w) _ (factor a),
+    PowerSeries.inv_mul_cancel _ (by simp [constantCoeff_factor]), mul_one]
+
 private theorem geomSum_mul (a w : Fin 3 → K) :
     geomSum a w * (∏ i, factor (a i)) = (numerator a w : K⟦X⟧) := by
-  have hi (x : K) : (factor x)⁻¹ * factor x = 1 :=
-    PowerSeries.inv_mul_cancel _ (by simp [constantCoeff_factor])
   rw [geomSum, Fin.sum_univ_three, Fin.prod_univ_three]
   simp only [numerator, Polynomial.coe_add, Polynomial.coe_mul, Polynomial.coe_C, coe_polyFactor,
     add_mul]
-  congr 1
-  · congr 1
-    · calc
-        _ = (C (w 0) * ((factor (a 0))⁻¹ * factor (a 0))) * factor (a 1) * factor (a 2) := by
-          ac_rfl
-        _ = _ := by rw [hi, mul_one]
-    · calc
-        _ = (C (w 1) * ((factor (a 1))⁻¹ * factor (a 1))) * factor (a 0) * factor (a 2) := by
-          ac_rfl
-        _ = _ := by rw [hi, mul_one]
-  · calc
-      _ = (C (w 2) * ((factor (a 2))⁻¹ * factor (a 2))) * factor (a 0) * factor (a 1) := by
-        ac_rfl
-      _ = _ := by rw [hi, mul_one]
+  refine congrArg₂ (· + ·) (congrArg₂ (· + ·) ?_ ?_) ?_
+  all_goals
+    apply weighted_geom_mul
+    ac_rfl
 
 private theorem geomSum_eq_mul_inv (a w : Fin 3 → K) :
     geomSum a w = (numerator a w : K⟦X⟧) * (∏ i, factor (a i))⁻¹ := by
@@ -99,51 +94,22 @@ private theorem exists_geomSum (a : Fin 3 → K)
   have h10 : a 1 - a 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
   have h20 : a 2 - a 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
   have h21 : a 2 - a 1 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  obtain ⟨c0, hc0⟩ : ∃ c, p.coeff 0 = c := ⟨_, rfl⟩
-  obtain ⟨c1, hc1⟩ : ∃ c, p.coeff 1 = c := ⟨_, rfl⟩
-  obtain ⟨c2, hc2⟩ : ∃ c, p.coeff 2 = c := ⟨_, rfl⟩
-  have hpexp : p = Polynomial.C c0 + Polynomial.C c1 * Polynomial.X +
-      Polynomial.C c2 * Polynomial.X ^ 2 := by
-    ext n
-    simp only [Polynomial.coeff_add, Polynomial.coeff_C, Polynomial.coeff_C_mul_X,
-      Polynomial.coeff_C_mul_X_pow]
-    rcases n with _ | _ | _ | n
-    · simp [hc0]
-    · simp [hc1]
-    · simp [hc2]
-    · have h3 : p.coeff (n + 3) = 0 := Polynomial.coeff_eq_zero_of_degree_lt
-        (hp.trans_le (by exact_mod_cast (show 3 ≤ n + 3 by omega)))
-      simpa using h3
   -- Lagrange weights; a zero root is allowed (its factor is then `1`).
-  let r (t : K) := c0 * t ^ 2 + c1 * t + c2
-  let w0 := r (a 0) / ((a 0 - a 1) * (a 0 - a 2))
-  let w1 := r (a 1) / ((a 1 - a 0) * (a 1 - a 2))
-  let w2 := r (a 2) / ((a 2 - a 0) * (a 2 - a 1))
-  let w : Fin 3 → K := ![w0, w1, w2]
-  have hw0 : w 0 = w0 := rfl
-  have hw1 : w 1 = w1 := rfl
-  have hw2 : w 2 = w2 := rfl
-  have hnum : numerator a w = Polynomial.C (w 0 + w 1 + w 2) -
-      Polynomial.C (w 0 * (a 1 + a 2) + w 1 * (a 0 + a 2) + w 2 * (a 0 + a 1)) * Polynomial.X +
-      Polynomial.C (w 0 * (a 1 * a 2) + w 1 * (a 0 * a 2) + w 2 * (a 0 * a 1)) *
-        Polynomial.X ^ 2 := by
-    simp only [numerator, polyFactor, map_add, map_mul]
-    ring
-  have e0 : w0 + w1 + w2 = c0 := by
-    simp only [w0, w1, w2, r]
-    field_simp
-    ring
-  have e1 : w0 * (a 1 + a 2) + w1 * (a 0 + a 2) + w2 * (a 0 + a 1) = -c1 := by
-    simp only [w0, w1, w2, r]
-    field_simp
-    ring
-  have e2 : w0 * (a 1 * a 2) + w1 * (a 0 * a 2) + w2 * (a 0 * a 1) = c2 := by
-    simp only [w0, w1, w2, r]
-    field_simp
-    ring
+  let r (t : K) := p.coeff 0 * t ^ 2 + p.coeff 1 * t + p.coeff 2
+  let weight (i j k : Fin 3) := r (a i) / ((a i - a j) * (a i - a k))
+  let w := ![weight 0 1 2, weight 1 0 2, weight 2 0 1]
   have hn : numerator a w = p := by
-    rw [hnum, hw0, hw1, hw2, e0, e1, e2, map_neg, hpexp]
-    ring
+    have hdeg : p.natDegree ≤ 2 := by
+      by_cases h : p = 0
+      · simp [h]
+      exact Nat.le_of_lt_succ ((Polynomial.natDegree_lt_iff_degree_lt h).2 hp)
+    apply (Polynomial.ext_iff_natDegree_le (natDegree_numerator a w) hdeg).2
+    intro i hi
+    obtain rfl | rfl | rfl : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+    all_goals
+      simp [numerator, polyFactor, w, weight, r, mul_sub, ← mul_assoc, Polynomial.coeff_mul_C]
+      field_simp
+      ring
   refine ⟨w, ?_⟩
   apply mul_right_cancel₀ (b := ∏ i, factor (a i))
   · exact fun h ↦ by

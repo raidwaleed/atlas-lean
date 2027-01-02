@@ -46,7 +46,7 @@ section Helpers
 -- `long_iff_orbits` of `AssociatedStirlingEulerianRAssociatedPermEGFQEqPow`.
 private theorem long_orbits {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
     IsRAssociatedCyclePerm r n σ ↔ ∀ i, r < (orbitFinset σ i).card := by
-  have moved (i : Fin n) (hi : σ i ≠ i) : orbitFinset σ i = (σ.cycleOf i).support := by
+  have moved (i : Fin n) (hi : σ i ≠ i) : orbitFinset σ i = (σ.cycleOf i).supportFinset := by
     ext j
     rw [mem_orbitFinset, Equiv.Perm.mem_support_cycleOf_iff' hi]
   have fixed (i : Fin n) (hi : σ i = i) : orbitFinset σ i = {i} := by
@@ -64,7 +64,8 @@ private theorem long_orbits {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
   · refine fun h => ⟨fun i hi => by simpa [fixed i hi] using h i, ?_⟩
     rintro _ ⟨c, hc, rfl⟩
     obtain ⟨i, hi⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).1.nonempty_support
-    have hm := Equiv.Perm.mem_support.mp (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hi)
+    have hm := Equiv.Perm.mem_supportFinset_iff.mp
+        (Equiv.Perm.mem_cycleFactorsFinset_support_le hc hi)
     simpa only [Equiv.Perm.cycle_is_cycleOf hi hc, ← moved i hm] using h i
 
 -- If the `b` points of `S` include every point below the mark `d`, their increasing enumeration

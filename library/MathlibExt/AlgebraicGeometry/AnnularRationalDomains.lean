@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.AffineAdicSpectra
 public import MathlibExt.RingTheory.AdicRationalLifts
 public import Mathlib.Topology.Algebra.Nonarchimedean.AdicTopology
+import MathlibExt.AlgebraicGeometry.PerfectoidVDescent.RealPoints
 import Mathlib.RingTheory.Valuation.LocalSubring
 import Mathlib.RingTheory.Finiteness.Ideal
 
@@ -57,37 +58,15 @@ private theorem unit_of_valuations (d : A) (hd : d ∈ Ring.jacobson A) (x : B)
   rw [Valuation.comap_apply, Ideal.Quotient.eq_zero_iff_mem.mpr (hxM (Ideal.subset_span rfl)),
     map_zero]
 
-open Polynomial in
 private theorem integral_of_valuations (x : B)
     (h : ∀ {Γ : Type} [LinearOrderedCommGroupWithZero Γ] (w : Valuation B Γ),
       (∀ a : A, w (algebraMap A B a) ≤ 1) → w x ≤ 1) : IsIntegral A x := by
   by_contra hx
-  let S : Submonoid B :=
-    { carrier := {y | ∃ p : A[X], p.Monic ∧ aeval x p = y}
-      one_mem' := ⟨1, monic_one, map_one _⟩
-      mul_mem' := by
-        rintro _ _ ⟨p, hp, rfl⟩ ⟨q, hq, rfl⟩
-        exact ⟨p * q, hp.mul hq, map_mul _ _ _⟩ }
-  have hS : Disjoint ((⊥ : Ideal B) : Set B) (S : Set B) := by
-    apply Set.disjoint_left.mpr
-    rintro y hy ⟨p, hp, he⟩
-    exact hx ⟨p, hp, he.trans (Ideal.mem_bot.mp hy)⟩
-  obtain ⟨M, hM, _, hdis⟩ := Ideal.exists_le_prime_disjoint _ _ hS
-  let K := FractionRing (B ⧸ M)
-  let f := (algebraMap (B ⧸ M) K).comp (Ideal.Quotient.mk M)
-  let _ := (f.comp (algebraMap A B)).toAlgebra
-  have hn : f x ∉ (integralClosure A K).toSubring := by
-    rintro ⟨p, hp, he⟩
-    apply Set.disjoint_left.mp hdis _ ⟨p, hp, rfl⟩
-    apply Ideal.Quotient.eq_zero_iff_mem.mp
-    apply IsFractionRing.injective (B ⧸ M) K
-    rw [map_zero]
-    change f (aeval x p) = 0
-    rw [aeval_def, hom_eval₂]
-    exact he
-  obtain ⟨V, hv, hxV⟩ := Subring.exists_le_valuationSubring_of_isIntegrallyClosedIn hn
+  obtain ⟨_, _, f, V, hv, hxV⟩ :=
+    AlgebraicGeometry.PerfectoidVDescent.exists_valuationSubring_of_not_isIntegral
+      (integralClosure A B).toSubring x (mt (isIntegral_trans (A := integralClosure A B) x) hx)
   exact hxV ((V.valuation_le_one_iff _).mp (h (V.valuation.comap f) (fun a ↦
-    (V.valuation_le_one_iff _).mpr (hv ((integralClosure A K).algebraMap_mem a)))))
+    (V.valuation_le_one_iff _).mpr (hv _ ((integralClosure A B).algebraMap_mem a)))))
 
 end Valuations
 
@@ -109,30 +88,19 @@ private theorem cut_le (δ a : Γ) : cut δ a ≤ a := by
 private theorem cut_mono (δ : Γ) : Monotone (cut δ) := by
   intro a b hab
   by_cases h : ∃ n : ℕ, δ ^ n ≤ a
-  · have hb : ∃ n : ℕ, δ ^ n ≤ b := by
-      obtain ⟨n, hn⟩ := h
-      exact ⟨n, hn.trans hab⟩
-    simpa only [cut, ite_eq_left h, ite_eq_left hb] using hab
+  · simpa only [cut, ite_eq_left h, ite_eq_left (h.imp fun _ hn ↦ hn.trans hab)] using hab
   · rw [cut, ite_eq_right h]
     exact zero_le
 
 private theorem cut_mul (δ a b : Γ) (ha : a ≤ 1) (hb : b ≤ 1) :
     cut δ (a * b) = cut δ a * cut δ b := by
-  by_cases h : ∃ n : ℕ, δ ^ n ≤ a * b
-  · obtain ⟨n, hn⟩ := h
-    unfold cut
-    rw [ite_eq_left ⟨n, hn⟩, ite_eq_left ⟨n, hn.trans (mul_le_of_le_one_right' hb)⟩,
-      ite_eq_left ⟨n, hn.trans (mul_le_of_le_one_left' ha)⟩]
-  · unfold cut
-    rw [ite_eq_right h]
-    split
-    · next h₁ =>
-      obtain ⟨m, hm⟩ := h₁
-      have h₂ : ¬ ∃ n : ℕ, δ ^ n ≤ b := by
-        rintro ⟨n, hn⟩
-        exact h ⟨m + n, by rw [pow_add]; exact mul_le_mul' hm hn⟩
-      rw [ite_eq_right h₂, mul_zero]
-    · rw [zero_mul]
+  classical
+  have h : (∃ n : ℕ, δ ^ n ≤ a * b) ↔ (∃ n : ℕ, δ ^ n ≤ a) ∧ ∃ n : ℕ, δ ^ n ≤ b :=
+    ⟨fun ⟨n, hn⟩ ↦ ⟨⟨n, hn.trans (mul_le_of_le_one_right' hb)⟩,
+      n, hn.trans (mul_le_of_le_one_left' ha)⟩,
+      fun ⟨⟨m, hm⟩, n, hn⟩ ↦ ⟨m + n, (pow_add δ m n).trans_le (mul_le_mul' hm hn)⟩⟩
+  rw [cut, cut, cut, ite_zero_mul_ite_zero]
+  exact if_congr h rfl rfl
 
 private def truncate (v : Valuation R Γ) (hv : ∀ x, v x ≤ 1) (δ : Γ) : Valuation R Γ where
   toFun x := cut δ (v x)
@@ -271,11 +239,18 @@ open ValuativeRel
 omit [TopologicalSpace R] in
 private theorem factors (v : Spectrum R) {a b : R} (h : ¬ v.relation.vle (a * b) 0) :
     (¬ v.relation.vle a 0) ∧ ¬ v.relation.vle b 0 := by
-  constructor
-  · intro ha
-    exact h (by simpa only [zero_mul] using v.relation.mul_vle_mul_left ha b)
-  · intro hb
-    exact h (by simpa only [zero_mul, mul_comm b a] using v.relation.mul_vle_mul_left hb a)
+  let _ := v.relation
+  exact ⟨fun ha ↦ h ((supp R).mul_mem_right b ha), fun hb ↦ h ((supp R).mul_mem_left a hb)⟩
+
+omit [TopologicalSpace R] in
+/-- For a point $v$ of the valuation spectrum of a commutative ring $R$, a finite set
+$T \subseteq R$ and $a, b \in R$ with $v(b) \ne 0$, one has $v(x) \le v(ab)$ for every
+$x \in \{tb : t \in T\}$ if and only if $v(t) \le v(a)$ for every $t \in T$. -/
+private theorem scaled [DecidableEq R] (v : Spectrum R) (T : Finset R) {a b : R}
+    (hb : ¬ v.relation.vle b 0) :
+    (∀ x ∈ T.image (· * b), v.relation.vle x (a * b)) ↔ ∀ t ∈ T, v.relation.vle t a :=
+  Finset.forall_mem_image.trans (forall₂_congr fun _ _ ↦
+    ⟨v.relation.vle_mul_cancel hb, fun h ↦ v.relation.mul_vle_mul_left h b⟩)
 
 omit [TopologicalSpace R] in
 /-- A valuation in an annular chart is nonzero on every factor of the denominator. -/
@@ -300,21 +275,13 @@ private theorem comparisons {U : Set (Spectrum R)} (hU : IsOpen U) (v : Spectrum
   | inter U V _ _ hU hV =>
     obtain ⟨a, T, ha, ht, hT⟩ := hU hv.1
     obtain ⟨b, S, hb, hs, hS⟩ := hV hv.2
-    refine ⟨a * b, T.image (· * b) ∪ S.image (· * a), zero_vlt_mul ha hb, ?_, ?_⟩
-    · intro t ht'
-      rcases Finset.mem_union.mp ht' with h | h
-      · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp h
-        exact v.relation.mul_vle_mul_left (ht x hx) b
-      · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp h
-        rw [mul_comm a b]
-        exact v.relation.mul_vle_mul_left (hs x hx) a
-    · intro w hw he
-      obtain ⟨ha', hb'⟩ := factors w hw
-      refine ⟨hT w ha' (fun t ht' ↦ w.relation.vle_mul_cancel hb' ?_),
-        hS w hb' (fun t ht' ↦ w.relation.vle_mul_cancel ha' ?_)⟩
-      · exact he _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ ht'))
-      · rw [mul_comm b a]
-        exact he _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ ht'))
+    refine ⟨a * b, T.image (· * b) ∪ S.image (· * a), zero_vlt_mul ha hb,
+      Finset.forall_mem_union.mpr ⟨(scaled v T hb).mpr ht, mul_comm b a ▸ (scaled v S ha).mpr hs⟩,
+      fun w hw he ↦ ?_⟩
+    obtain ⟨ha', hb'⟩ := factors w hw
+    obtain ⟨h₁, h₂⟩ := Finset.forall_mem_union.mp he
+    exact ⟨hT w ha' ((scaled w T hb').mp h₁),
+      hS w hb' ((scaled w S ha').mp (mul_comm a b ▸ h₂))⟩
   | sUnion S _ ih =>
     obtain ⟨U, hU, hv⟩ := hv
     obtain ⟨a, T, ha, ht, hT⟩ := ih U hU hv
@@ -355,17 +322,12 @@ public theorem exists_domain (hi : IsAdic I) (hfg : I.FG) {e : R} (he : e ∈ I)
       isOpen := ⟨m, by
         rw [← hS]
         exact Ideal.span_mono (Finset.coe_subset.mpr (Finset.subset_union_right))⟩ }
-  refine ⟨P, dvd_mul_left _ _, ⟨hd, ?_⟩, P.open_domain, ?_⟩
-  · intro t h
-    rcases Finset.mem_union.mp h with h | h
-    · obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp h
-      exact v.relation.mul_vle_mul_left (ht x hx) e
-    · have h' : t ∈ I ^ m := hS ▸ Ideal.subset_span (show t ∈ (S : Set R) from h)
-      exact (show v.relation.vlt t (a * e) from hm h').vle
-  · intro w hw
-    obtain ⟨ha', he'⟩ := factors w (a := a) (b := e) hw.1
-    exact hT w ha' (fun t h ↦ w.relation.vle_mul_cancel he'
-      (hw.2 _ (Finset.mem_union_left _ (Finset.mem_image_of_mem _ h))))
+  refine ⟨P, dvd_mul_left _ _, ⟨hd, Finset.forall_mem_union.mpr
+    ⟨(scaled v T hne).mpr ht, fun t h ↦ ?_⟩⟩, P.open_domain, fun w hw ↦ ?_⟩
+  · have h' : t ∈ I ^ m := hS ▸ Ideal.subset_span h
+    exact (show v.relation.vlt t (a * e) from hm h').vle
+  · obtain ⟨ha', he'⟩ := factors w (a := a) (b := e) hw.1
+    exact hT w ha' ((scaled w T he').mp (Finset.forall_mem_union.mp hw.2).1)
 
 end Basis
 

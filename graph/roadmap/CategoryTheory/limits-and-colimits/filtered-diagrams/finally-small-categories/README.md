@@ -12,4 +12,4 @@ A category with a terminal object has a final functor from the one-object, one-a
 
 ## In Mathlib
 
-- [A small filtered final model — `CategoryTheory.FinallySmall.FilteredFinalModel`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Filtered/FinallySmall.lean#L88 "CategoryTheory.FinallySmall.FilteredFinalModel")
+- [A small filtered final model — `CategoryTheory.FinallySmall.FilteredFinalModel`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Filtered/FinallySmall.lean#L91 "CategoryTheory.FinallySmall.FilteredFinalModel")

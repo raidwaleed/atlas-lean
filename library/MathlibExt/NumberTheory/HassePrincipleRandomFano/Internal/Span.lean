@@ -71,7 +71,7 @@ lemma cvec_formOf (u : Sp d n) : cvec (d := d) (formOf u) = u := by
   simp only [cvec, formOf, coeff_sum, coeff_monomial]
   rw [Finset.sum_eq_single m]
   · simp
-  · intro m' _ h; rw [ite_eq_right (fun e => h (Subtype.ext e))]
+  · intro m' _ h; rw [ite_eq_right (Ne.symm (fun e => h (Subtype.ext e)))]
   · simp
 
 /-- Evaluating `formOf u` at an integer point cast to `ℝ` pairs `u` with its monomial vector. -/
@@ -91,10 +91,10 @@ lemma inner_cvec_eq_eval {P : MvPolynomial (Fin (n + 1)) ℝ} (hP : P.IsHomogene
     · rw [Finset.sum_eq_single ⟨μ, hμ⟩]
       · simp
       · intro m' _ h
-        rw [ite_eq_right]; intro e; exact h (Subtype.ext e)
+        rw [ite_eq_right]; intro e; exact h (Subtype.ext e.symm)
       · simp
     · rw [Finset.sum_eq_zero fun (m' : Mon d n) _ =>
-        ite_eq_right fun (e : m'.1 = μ) => hμ (e ▸ m'.2)]
+        ite_eq_right fun (e : μ = m'.1) => hμ (e ▸ m'.2)]
       by_contra h
       exact hμ (by
         have := hP h

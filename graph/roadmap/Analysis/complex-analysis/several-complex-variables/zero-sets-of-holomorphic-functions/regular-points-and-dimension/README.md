@@ -10,4 +10,5 @@ These pages describe the local holomorphic graphs of an analytic set, its dimens
 - [Local parametrization of an irreducible analytic germ](local-parametrization-of-an-irreducible-germ.md)
 - [Irreducibility of a subvariety and connectedness of its regular locus](irreducibility-and-connected-regular-locus.md)
 - [A single holomorphic equation has pure codimension one unless its zero set is empty or the domain](zero-set-of-one-holomorphic-function.md)
+- [Regular points are dense in a hypersurface piece of an analytic set](regular-points-are-dense-in-a-hypersurface-piece.md)
 - [The singular locus of a pure analytic hypersurface is analytic of codimension at least two in the ambient space](singular-locus-of-a-hypersurface.md)

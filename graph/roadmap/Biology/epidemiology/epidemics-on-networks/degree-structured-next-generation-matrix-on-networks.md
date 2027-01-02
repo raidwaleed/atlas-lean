@@ -18,7 +18,7 @@ with invasion threshold $R_0 = 1$.
 
 $$R_0 = p\,\frac{\langle k^2\rangle - \langle k\rangle}{\langle k \rangle}.$$
 
-## Expansion
+## Proof sketch
 
 A node of degree $m$ that was infected through one of its edges has $m - 1$ further edges; a fraction $[km]/(m[m])$ of the edge ends at degree-$m$ nodes lead to degree-$k$ neighbors, and each transmits with probability $p$ before recovery. In the uncorrelated case $K_{km} = a_k b_m$ with $a_k = kP(k)p/\langle k\rangle$ and $b_m = m - 1$, so $\rho(K) = \sum_k a_k b_k$. Clustering breaks the derivation because neighbors of a node share contacts; for household or triangle-based networks the source describes alternative threshold quantities such as the clique reproduction number $R_*$, which need not match the verbal definition of $R_0$. Pairwise moment-closure models without triangles reproduce the same early growth rate.
 

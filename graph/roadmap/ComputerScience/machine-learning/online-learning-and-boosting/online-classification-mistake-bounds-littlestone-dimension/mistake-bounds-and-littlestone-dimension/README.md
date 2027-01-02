@@ -1,6 +1,9 @@
 # Mistake bounds and the Littlestone dimension
 
-- [Littlestone's theorem for arbitrary label sets: optimal mistake bound equals the multiclass Littlestone dimension](multiclass-littlestone-theorem.md)
+- [Multiclass Littlestone dimension](multiclass-littlestone-dimension.md)
+- [Littlestone's theorem for multiclass online learning](multiclass-littlestone-theorem.md)
+- [Standard optimal algorithm for multiclass online learning](multiclass-standard-optimal-algorithm.md)
+- [Adaptive adversaries against deterministic online learners](adaptive-adversaries-against-deterministic-learners.md)
 - [Monotone disjunction](monotone-disjunction.md)
 - [Active weight sum](active-sum.md)
 - [WINNOW1 system](system.md)

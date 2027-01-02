@@ -13,6 +13,13 @@ $$
 (more precisely, in Theorem 5.3, $n(\eta \varepsilon, \delta / 2) + O(\log(\Pi_{\mathcal{H}}(n)/\delta)/\varepsilon^2)$ via running the realizable learner over empirical relabelings of an unlabeled sample to build a data-dependent hypothesis cover).
 2. **Infinite label spaces (Proposition 6.1 and Theorem 1.3).** Proposition 6.1 proves that for every loss $\ell$ on $\mathbb{R}$ that is continuous in its first argument and satisfies the identity of indiscernibles, there exists a hypothesis class over $Y = [0, 2]$ that is realizably learnable yet not agnostically learnable; Theorem 1.3 proves that for losses that are (probably) upper bounded and either bounded below or satisfy a $c$-approximate triangle inequality, agnostic learnability is equivalent (up to polynomial factors) to discrete learnability (existence of learnable $\varepsilon$-discretizations).
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. **Learning-to-cover on an unlabeled sample.** Draw an unlabeled sample $S_U$ of size $n(\eta\varepsilon,\delta/2)$ and run the realizable learner on all realizable labelings of $S_U$ to construct a finite cover $C(S_U)$ containing with high probability a hypothesis within $O(\varepsilon)$ in risk of a fixed $\varepsilon$-optimal hypothesis $h_{\mathrm{OPT}}$.
+2. **Empirical risk minimization over the finite cover.** Use a fresh labeled validation sample of size $O(\log(4|C(S_U)|/\delta)/\varepsilon^2)$ to select the empirically best predictor in $C(S_U)$ with the sample bound justified by Hoeffding's inequality and a union bound.
+
 ## Depends on
 
 
@@ -39,4 +46,3 @@ The infinite-label characterization still requires the discrete-learnability con
 
 - M. Hopkins, D. Kane, S. Lovett, and G. Mahajan, *Realizable learning is all you need*, TheoretiCS 3 (2024), Article 2 (conference version: COLT 2022, PMLR 178, 3015–3069), Theorem 1.2, Theorem 1.3, Theorem 5.3, and Proposition 6.1. <https://doi.org/10.46298/theoretics.24.2>
 - M. Hopkins, D. M. Kane, S. Lovett, and G. Mahajan, "Realizable learning is all you need", TheoretiCS 3 (2024), Article 2, doi:10.46298/theoretics.24.2, Algorithm 1, proof of Theorem 2.2, and Definition 6.2.
-

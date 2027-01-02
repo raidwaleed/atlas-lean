@@ -93,15 +93,8 @@ private theorem mem_iff_one_sub_not_mem {e : T} (he : IsIdempotentElem e) {Q : I
     e ∈ Q ↔ 1 - e ∉ Q := by
   constructor
   · intro h h'
-    apply hQ.ne_top
-    rw [Ideal.eq_top_iff_one]
-    have := Q.add_mem h h'
-    rwa [add_sub_cancel] at this
-  · intro h
-    have h0 : e * (1 - e) ∈ Q := by
-      rw [mul_sub, mul_one, he.eq, sub_self]
-      exact Q.zero_mem
-    exact (hQ.mem_or_mem h0).resolve_right h
+    exact hQ.one_notMem (by simpa only [add_sub_cancel] using Q.add_mem h h')
+  · exact (hQ.mem_or_mem_of_mul_eq_zero he.mul_one_sub_self).resolve_right
 
 private theorem idemJoin_mem_iff {e f : T} (he : IsIdempotentElem e)
   (hf : IsIdempotentElem f) {Q : Ideal T}
@@ -109,13 +102,13 @@ private theorem idemJoin_mem_iff {e f : T} (he : IsIdempotentElem e)
   have hj : IsIdempotentElem (idemJoin e f) := IsIdempotentElem.idemJoin' he hf
   rw [mem_iff_one_sub_not_mem hj hQ, mem_iff_one_sub_not_mem he hQ, mem_iff_one_sub_not_mem hf hQ]
   have : (1 : T) - idemJoin e f = (1 - e) * (1 - f) := by rw [idemJoin_def]; ring
-  rw [this]
-  constructor
-  · intro h
-    exact ⟨fun h1 => h (Q.mul_mem_right _ h1), fun h2 => h (Q.mul_mem_left _ h2)⟩
-  · rintro ⟨h1, h2⟩ h
-    rcases hQ.mem_or_mem h with h' | h'
-    exacts [h1 h', h2 h']
+  rw [this, hQ.mul_mem_iff_mem_or_mem, not_or]
+
+/-- For an idempotent $e$ in a commutative ring $T$, multiplication by $e$ induces a
+$T$-linear map from $T/(1-e)$ to $T$. -/
+private noncomputable def idemLift (e : T) (he : IsIdempotentElem e) :
+    (T ⧸ Ideal.span {idemCompl e}) →ₗ[T] T :=
+  Submodule.liftQSpanSingleton (idemCompl e) (LinearMap.mulRight T e) he.one_sub_mul_self
 
 private theorem finite_quot_idemJoin (A : Type*) [CommRing A] [Algebra A T] {e f : T}
     (he : IsIdempotentElem e) (hf : IsIdempotentElem f)
@@ -123,47 +116,15 @@ private theorem finite_quot_idemJoin (A : Type*) [CommRing A] [Algebra A T] {e f
       (T ⧸ Ideal.span {idemCompl f})) :
     Module.Finite A (T ⧸ Ideal.span {idemCompl (idemJoin e f)}) := by
   let J : Ideal T := Ideal.span {idemCompl (idemJoin e f)}
-
-  have hwd1 : ∀ x : T, x ∈ Ideal.span {idemCompl e} → Ideal.Quotient.mk J (x * e) = 0 := by
-    intro x hx
-    obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hx
-    rw [mul_assoc, show idemCompl e * e = 0 by rw [idemCompl_def, sub_mul, one_mul, he.eq,
-      sub_self], mul_zero,
-      map_zero]
-  have hwd2 : ∀ y : T, y ∈ Ideal.span {idemCompl f} →
-      Ideal.Quotient.mk J (y * (f * (1 - e))) = 0 := by
-    intro y hy
-    obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hy
-    rw [mul_assoc, ← mul_assoc (idemCompl f), show idemCompl f * f = 0 by
-      rw [idemCompl_def, sub_mul, one_mul, hf.eq, sub_self], zero_mul, mul_zero, map_zero]
-  let φ₁ : (T ⧸ Ideal.span {idemCompl e}) →ₗ[A] (T ⧸ J) :=
-    Submodule.liftQ ((Ideal.span {idemCompl e}).restrictScalars A)
-      (((Ideal.Quotient.mkₐ A J).toLinearMap).comp (LinearMap.mulRight A e))
-      (fun x hx => by
-        simp only [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.mulRight_apply,
-          AlgHom.toLinearMap_apply,
-          Ideal.Quotient.mkₐ_eq_mk]
-        exact hwd1 x hx)
-  let φ₂ : (T ⧸ Ideal.span {idemCompl f}) →ₗ[A] (T ⧸ J) :=
-    Submodule.liftQ ((Ideal.span {idemCompl f}).restrictScalars A)
-      (((Ideal.Quotient.mkₐ A J).toLinearMap).comp (LinearMap.mulRight A (f * (1 - e))))
-      (fun y hy => by
-        simp only [LinearMap.mem_ker, LinearMap.comp_apply, LinearMap.mulRight_apply,
-          AlgHom.toLinearMap_apply,
-          Ideal.Quotient.mkₐ_eq_mk]
-        exact hwd2 y hy)
-  let φ : (T ⧸ Ideal.span {idemCompl e}) × (T ⧸ Ideal.span {idemCompl f}) →ₗ[A]
-    (T ⧸ J) := φ₁.coprod φ₂
-  have hφ₁ : ∀ x : T, φ₁ (Ideal.Quotient.mk _ x) = Ideal.Quotient.mk J (x * e) := fun x => rfl
-  have hφ₂ : ∀ y : T, φ₂ (Ideal.Quotient.mk _ y) = Ideal.Quotient.mk J (y * (f *
-    (1 - e))) := fun y => rfl
-  refine Module.Finite.of_surjective φ ?_
+  let φ := (idemLift e he).coprod ((LinearMap.mulRight T (1 - e)).comp (idemLift f hf))
+  refine Module.Finite.of_surjective
+    ((Ideal.Quotient.mkₐ A J).toLinearMap.comp (φ.restrictScalars A)) ?_
   intro z
   obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
   refine ⟨(Ideal.Quotient.mk _ z, Ideal.Quotient.mk _ z), ?_⟩
-  show φ₁ (Ideal.Quotient.mk _ z) + φ₂ (Ideal.Quotient.mk _ z) = _
-  rw [hφ₁, hφ₂, ← map_add, Ideal.Quotient.eq]
-  have : z * e + z * (f * (1 - e)) - z = -(z * idemCompl (idemJoin e f)) := by
+  change Ideal.Quotient.mk J (z * e + z * f * (1 - e)) = Ideal.Quotient.mk J z
+  rw [Ideal.Quotient.eq]
+  have : z * e + z * f * (1 - e) - z = -(z * idemCompl (idemJoin e f)) := by
     rw [idemCompl_def, idemJoin_def]; ring
   rw [this]
   exact J.neg_mem (Ideal.mul_mem_left _ _ (Ideal.subset_span rfl))
@@ -182,48 +143,14 @@ private theorem finite_quot_baseChange (e : T)
     (h : Module.Finite A (T ⧸ Ideal.span {idemCompl e})) :
     Module.Finite A'
       ((A' ⊗[A] T) ⧸ Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)}) := by
-  set I : Ideal T := Ideal.span {idemCompl e}
-
-  have hIJ : ∀ x ∈ I, (Ideal.Quotient.mkₐ A (Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)}))
-      (Algebra.TensorProduct.includeRight (R := A) (A := A') x) = 0 := by
-    intro x hx
-    obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.mp hx
-    rw [Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem]
-    have h1 : (Algebra.TensorProduct.includeRight (R := A) (A := A') (c *
-      idemCompl e) : A' ⊗[A] T) =
-        Algebra.TensorProduct.includeRight (R := A) (A := A') c * idemCompl ((1 : A') ⊗ₜ[A] e) := by
-      rw [idemCompl_def, idemCompl_def, map_mul, map_sub, map_one]
-      rfl
-    rw [h1]
-    exact Ideal.mul_mem_left _ _ (Ideal.subset_span rfl)
-  let ψ₂ : (T ⧸ I) →ₐ[A] (A' ⊗[A] T) ⧸ Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)} :=
-    Ideal.Quotient.liftₐ I
-      ((Ideal.Quotient.mkₐ A (Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)})).comp
-        Algebra.TensorProduct.includeRight)
-      (fun x hx => hIJ x hx)
-  let Q := (A' ⊗[A] T) ⧸ Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)}
-  let f : A' →ₗ[A'] ((T ⧸ I) →ₗ[A] Q) := (LinearMap.id : A' →ₗ[A'] A').smulRight ψ₂.toLinearMap
-  let ψ : A' ⊗[A] (T ⧸ I) →ₗ[A'] Q := TensorProduct.AlgebraTensorModule.lift f
-  have hψ : ∀ (a : A') (t : T), ψ (a ⊗ₜ[A] Ideal.Quotient.mk I t) =
-      a • Ideal.Quotient.mk (Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)}) ((1 : A') ⊗ₜ[A] t) := by
-    intro a t
-    show f a (Ideal.Quotient.mk I t) = _
+  have hmap : (Ideal.span {idemCompl e}).map (RingHomClass.toRingHom
+      (Algebra.TensorProduct.includeRight (R := A) (A := A'))) =
+        Ideal.span {idemCompl ((1 : A') ⊗ₜ[A] e)} := by
+    rw [Ideal.map_span, Set.image_singleton, idemCompl_def, map_sub, map_one]
     rfl
-  haveI : Module.Finite A' (A' ⊗[A] (T ⧸ I)) := inferInstance
-  refine Module.Finite.of_surjective ψ ?_
-
-  intro z
-  obtain ⟨z, rfl⟩ := Ideal.Quotient.mk_surjective z
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨0, by simp⟩
-  | tmul a t =>
-      refine ⟨a ⊗ₜ[A] Ideal.Quotient.mk I t, ?_⟩
-      rw [hψ, ← Ideal.Quotient.mkₐ_eq_mk A', ← map_smul, TensorProduct.smul_tmul', smul_eq_mul,
-        mul_one]
-  | add x y hx hy =>
-      obtain ⟨x', hx'⟩ := hx
-      obtain ⟨y', hy'⟩ := hy
-      exact ⟨x' + y', by rw [map_add, hx', hy', map_add]⟩
+  rw [← hmap]
+  exact Module.Finite.equiv (Algebra.TensorProduct.tensorQuotientEquiv (R := A) A' T A'
+    (Ideal.span {idemCompl e})).toLinearEquiv
 
 end BaseChange
 
@@ -247,7 +174,7 @@ private theorem liesOver_comap_ringEquiv (ε : T₁ ≃+* T₂) (hε : ∀ a : A
   algebraMap A T₂ a)
     (Q : Ideal T₂) (P : Ideal A) [Q.LiesOver P] :
     (Q.comap ε.toRingHom).LiesOver P :=
-  Ideal.comap_liesOver Q P (AlgEquiv.ofRingEquiv (f := ε) hε)
+  Ideal.comap_liesOver Q P (AlgEquiv.ofCommutes ε hε).toAlgHom
 
 end Transport
 
@@ -371,7 +298,7 @@ private theorem claim (n : ℕ) :
     have hcount₁ : {Q₁ : Ideal (R'' ⊗[R'] (R' ⊗[R] S)) | Q₁.IsPrime ∧ Q₁.LiesOver P'' ∧
         idemJoin a₁ e₁ ∈ Q₁}.ncard = n := by
       have hsub : (bad (S := S) R' P e \ {Q}).ncard = n := by
-        rw [Set.ncard_diff_singleton_of_mem (show Q ∈ bad (S := S) R' P e from ⟨hQ, hQP, heQ⟩), hn]
+        rw [Set.ncard_sdiff_singleton_of_mem (show Q ∈ bad (S := S) R' P e from ⟨hQ, hQP, heQ⟩), hn]
         rfl
       rw [← hsub]
       apply Set.ncard_congr (fun Q₁ _ => F Q₁)
@@ -421,14 +348,14 @@ private theorem claim (n : ℕ) :
       · rintro Q₂ ⟨hQ₂, hQ₂P, hgQ₂⟩
         haveI := hQ₂
         haveI := hQ₂P
-        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε, hgQ₂⟩
+        exact ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₂ P'' ε.toAlgHom, hgQ₂⟩
       · rintro Q₂ Q₃ - - h
         exact Ideal.comap_injective_of_surjective _ εr.surjective h
       · rintro Q₁ ⟨hQ₁, hQ₁P, hgQ₁⟩
         haveI := hQ₁
         haveI := hQ₁P
         refine ⟨Q₁.comap εr.symm.toRingHom,
-          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm, ?_⟩, ?_⟩
+          ⟨Ideal.comap_isPrime _ _, Ideal.comap_liesOver Q₁ P'' ε.symm.toAlgHom, ?_⟩, ?_⟩
         · show εr.symm (εr (idemJoin a₁ e₁)) ∈ Q₁
           rw [RingEquiv.symm_apply_apply]
           exact hgQ₁

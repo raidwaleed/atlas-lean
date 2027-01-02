@@ -21,6 +21,7 @@ import Mathlib.Algebra.Polynomial.Eval.Irreducible
 import Mathlib.Algebra.Polynomial.SpecificDegree
 import Mathlib.RingTheory.Polynomial.GaussLemma
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.LegendreSymbol.QuadraticPolynomialSum
 
 namespace MetaMathlibExt
 namespace CubicSeven
@@ -136,8 +137,6 @@ private lemma tally {H : Subgroup GroupAt} {n : ℕ} (e : Fin n ≃ H) (f : Fin 
   rw [←Nat.card_congr q,Nat.card_eq_fintype_card,Fintype.card_subtype]
 private lemma APts (v : Vec) : MulAction.orbit A v=(Finset.univ.image (fun i =>
     (AT i).val.mulVec v):Set Vec) := tabulate AE _ _ (fun _ => rfl)
-private lemma ALines (l : Option F) : lines A l=(Finset.univ.image (fun i => line
-    (AT i) l):Set (Option F)) := tabulate AE _ _ (fun _ => rfl)
 private lemma ASig : Set.range (fun g : A => sig g.val)=(Finset.univ.image (fun i => sig
     (AT i)):Set (F×F×ℕ)) := tabulate AE _ _ (fun _ => rfl)
 private lemma AFreq (P : GroupAt → Prop) [DecidablePred P] : Nat.card {g : A // P
@@ -158,30 +157,8 @@ private def ffast {p : ℕ} [NeZero p] (l r : ZMod p) : ℤ :=
   if d=0 then 1 else if d^(p/2)=1 then 2 else 0
 private lemma fiberEq {p : ℕ} [hp : Fact p.Prime] (odd : p ≠ 2) (l r : ZMod p) :
     (fiber l r:ℤ)=ffast l r := by
-  let d := l^2+4*r
-  have hn : (2:ZMod p)≠0 := by
-    intro h; have v := (ZMod.natCast_eq_zero_iff 2 p).mp h
-    exact odd ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp v)
-  let e : {y : ZMod p // y^2+l*y=r} ≃ {v : ZMod p // v^2=d} := {
-    toFun := fun y => ⟨2*y.val+l,by dsimp [d]; linear_combination 4*y.prop⟩
-    invFun := fun v => ⟨(v.val-l)/2,by
-      have h := v.prop; dsimp [d] at h; field_simp [hn]; linear_combination h⟩
-    left_inv := fun y => Subtype.ext (by dsimp; field_simp [hn]; ring)
-    right_inv := fun v => Subtype.ext (by dsimp; field_simp [hn]; ring) }
-  have eq := Fintype.card_congr e; simp only [Fintype.card_subtype] at eq
-  have cr := legendreSym.card_sqrts p odd (d.val:ℤ)
-  have cv : ((d.val:ℤ):ZMod p)=d := by simp
-  rw [cv,Set.toFinset_ofPred] at cr; rw [fiber,eq,cr]
-  change _=(if d=0 then 1 else if d^(p/2)=1 then 2 else 0)
-  by_cases h : d=0
-  · rw [ite_eq_left h,(legendreSym.eq_zero_iff p _).mpr (cv.trans h)]; norm_num
-  · rw [ite_eq_right h]; split
-    · rename_i hy; have sq : IsSquare ((d.val:ℤ):ZMod p) := by
-        rw [cv]; exact (ZMod.euler_criterion p h).mpr hy
-      rw [(legendreSym.eq_one_iff p (by rwa [cv])).mpr sq]; norm_num
-    · rename_i hy
-      rw [(legendreSym.eq_neg_one_iff p).mpr (by rw [cv,ZMod.euler_criterion p h]; exact hy)]
-      norm_num
+  have h := FiniteField.card_filter_sq_add_mul_eq (by rwa [ZMod.ringChar_zmod_n]) l r
+  rw [ZMod.card] at h; exact h
 /-- The Weierstrass equation at a residue parameter, over the selected coefficient ring. -/
 public def model (R : Type*) [CommRing R] (a : R) (dual : Bool) : WeierstrassCurve R :=
   if dual then ⟨1,4*a^2+2*a+4,0,56*a^2-114*a-120,-316*a^2+224*a+512⟩ else ⟨1,-a^2+a,a^2+a,

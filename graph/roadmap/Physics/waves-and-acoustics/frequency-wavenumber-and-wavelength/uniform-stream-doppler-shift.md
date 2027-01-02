@@ -17,14 +17,6 @@ $$
 
 where $\omega$ is the signed angular frequency at a fixed laboratory position.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - G. I. Ogilvie, [*Astrophysical fluid dynamics*](https://arxiv.org/pdf/1604.03835v1#page=10), lecture notes, 13 April 2016, §3.1.1, (3.1)–(3.3), p. 10. Use the coordinate and derivative transformations with boost velocity $\mathbf U$.

@@ -26,4 +26,6 @@ Linear representations of monoids and groups over commutative rings: subrepresen
 - [Schur's lemma for intertwining maps](schur-s-lemma-for-intertwining-maps/README.md)
 - [Representations as modules over monoid algebras](representations-as-modules-over-monoid-algebras/README.md)
 - [Stabilizers of vectors in representations](stabilizers-of-vectors-in-representations/README.md)
+- [Representations of particular families and Hecke algebras](families-of-groups-and-hecke-algebras/README.md)
+- [Integral and p-adic representations](integral-and-p-adic-representations/README.md)
 - [Subrepresentations and invariant submodules](subrepresentations-and-invariant-submodules/README.md)

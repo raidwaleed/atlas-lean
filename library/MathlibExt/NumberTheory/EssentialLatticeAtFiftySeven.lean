@@ -101,7 +101,6 @@ private def recover : Matrix (Fin 17) (Fin 18) ℤ :=
     ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1],
     ![0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1],
     ![0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]]
-private lemma leftInverse : (recover : Matrix _ _ ℤ)*U=1 := by decide +kernel
 private lemma rightInverse : (U : Matrix _ _ ℤ)*recover=1-(Matrix.vecMulVec (Pi.single
     (5:Fin 18) (1:ℤ)) delta) := by decide +kernel
 private lemma allCoordinates (x : V) : valid x ↔ ∃ y : B,(U : Matrix _ _ ℤ).mulVec y=x := by

@@ -53,7 +53,7 @@ private theorem coeff_coord (b : Module.Basis ι F K) (j : ι) (g : MvPolynomial
   unfold coord
   rw [coeff_sum]
   simp_rw [coeff_monomial]
-  rw [Finset.sum_ite_eq']
+  rw [Finset.sum_ite_eq]
   split_ifs with hm
   · rfl
   · have h0 : g.coeff m = 0 := by simpa [mem_support_iff] using hm
@@ -88,7 +88,7 @@ private theorem coord_C_mul_map (b : Module.Basis ι F K) (j : ι) (c : K)
     (w : MvPolynomial σ F) :
     coord b j (C c * map (algebraMap F K) w) = (b.repr c j) • w := by
   ext m
-  rw [coeff_coord, coeff_C_mul, coeff_map, coeff_smul, mul_comm c,
+  rw [coeff_coord, coeff_C_mul, coeff_map, AddMonoidAlgebra.coeff_smul_apply, mul_comm c,
     ← Algebra.smul_def, map_smul, Finsupp.smul_apply, smul_eq_mul, smul_eq_mul,
     mul_comm]
 
@@ -121,7 +121,7 @@ private theorem coord_sum_C_mul_map (b : Module.Basis ι F K)
   rw [coord_sum]
   simp_rw [coord_C_mul_map, Module.Basis.repr_self, Finsupp.single_apply, ite_smul,
     one_smul, zero_smul]
-  rw [Finset.sum_ite_eq' J j]
+  rw [Finset.sum_ite_eq J j]
   simp only [hj, ↓reduceIte]
 
 private theorem aeval_X_pow_map {p : ℕ} [Fact p.Prime] {L : Type*} [CommRing L]

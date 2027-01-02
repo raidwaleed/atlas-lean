@@ -14,10 +14,47 @@ public import MathlibExt.Computability.Complexity
 /-!
 # PROTEIN THREADING: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.ProteinThreadingWanted` use,
-moved here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.ProteinThreadingWanted` states the problem and the encoding
-conventions that these definitions follow.
+Lathrop's PRO-THREAD. INSTANCE: a labeled directed graph `G` on vertices `V` with edges `E`, a map
+`s` from vertices to vertex labels and from edges to edge labels, a partition
+`C = (C₁, …, Cₘ)` of `V` into core segments (`C_{i,j}` is the `j`th element of `Cᵢ`,
+`cᵢ = |Cᵢ|`), a sequence `a = (a₁, …, aₙ)` over an alphabet `AA` of 20 characters (amino acids),
+score functions `σ_v(a, d)` (character, vertex label), `σ_e(a, b, d)` (two characters, edge
+label) and `σ_l(ã)` (a contiguous subsequence `ã` of `a`, a loop region), and a number `K`.
+A threading is an `m`-tuple `t = (t₁, …, tₘ)` with `1 ≤ t₁`, `tᵢ + cᵢ ≤ tᵢ₊₁` for
+`1 ≤ i < m`, and `tₘ + cₘ ≤ n + 1`; it threads `π(C_{i,j}, t) = a_{tᵢ + j - 1}` into vertex
+`C_{i,j}`. Its score is
+`f(t) = Σ_{v ∈ V} σ_v(π(v, t), s(v)) + Σ_{e ∈ E} σ_e(π(head e, t), π(tail e, t), s(e)) +
+Σ_{i = 0}^{m} f_l(i, t)`, where `f_l(i, t)` is `σ_l` of the loop region before the first
+segment (`i = 0`), between segments `i` and `i + 1`, or after the last segment (`i = m`).
+QUESTION: does there exist a threading `t` with `f(t) ≤ K`?
+
+Representation choices:
+- Vertices are named by their core coordinates: the vertex `C_{i,j}` is the pair `(i, j)` (0-based
+  `i < m`, `j < cᵢ`), the second of the two ways in which Lathrop numbers `V`. The instance lists,
+  for each core segment in order, the vertex labels `s(C_{i,1}), …, s(C_{i,cᵢ})`; this fixes `V`,
+  the partition `C`, the order inside each segment, and `s` on vertices. A partition has nonempty
+  blocks, and the threading needs `m ≥ 1`.
+- Edges are triples `(tail, head, label)`: directed, no loops, at most one edge per ordered pair.
+- Amino acids are the characters `0, …, 19`. Vertex and edge labels are natural numbers.
+- Scores and `K` are integers, written as pairs `(positive part, negative part)`. A score
+  function is a table of `(argument, value)` entries with distinct arguments; an argument not
+  listed scores `0`. The arguments of `σ_l` are contiguous subsequences of `a` (the empty one
+  included, since loop regions may be empty).
+- Positions are 0-based: `tᵢ` here is Lathrop's `tᵢ - 1`, so the conditions read `0 ≤ t₁`,
+  `tᵢ + cᵢ ≤ tᵢ₊₁` and `tₘ + cₘ ≤ n`, the threaded character of `(i, j)` is `a[tᵢ + j]`, and the
+  loop regions are `a[0, t₁)`, `a[tᵢ + cᵢ, tᵢ₊₁)` and `a[tₘ + cₘ, n)`.
+
+Lathrop proves NP-completeness in the strong sense, by a reduction from ONE-IN-THREE 3SAT.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`proteinThreading_npComplete` in `CSLibExt.Complexity.NPComplete.ProteinThreading` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 R. H. Lathrop, "The protein threading problem with sequence amino acid interaction preferences

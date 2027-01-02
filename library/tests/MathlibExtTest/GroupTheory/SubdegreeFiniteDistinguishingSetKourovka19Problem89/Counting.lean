@@ -25,9 +25,9 @@ example {Y : Type} [Fintype Y] [DecidableEq Y] {P : Subgroup (Perm Y)}
   apply many_regular (l := 10) (B := {x}) (by decide) (by omega) (by omega)
     (by simpa using hf x) (by rw [card_singleton]; omega)
   intro g hg
-  have hs : g.val.support = univ := by
+  have hs : g.val.supportFinset = univ := by
     ext y
-    simp only [Perm.mem_support, mem_univ, iff_true]
+    simp only [Perm.mem_supportFinset_iff, mem_univ, iff_true]
     intro he
     have hm : g ∈ fixingSubgroup P {y} := by
       rw [mem_fixingSubgroup_iff]

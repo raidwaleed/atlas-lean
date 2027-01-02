@@ -26,6 +26,10 @@ Here $A$ is additively torsion-free and $\binom{x}{n}$ is the unique element of 
 - [The free binomial ring on a set is its integer-valued polynomial ring](free-binomial-ring-on-a-set.md)
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
 
+## Proof
+
+Interpret $u$ and $v$ as integer-valued rational polynomials $P_u$ and $P_v$ in the variables $X_s$, $s\in S$. Their agreement on every integer assignment gives $P_u=P_v$ as polynomials. The ring of these integer-valued polynomials is the free binomial ring on $S$, so for any $b:S\to A$ there is a unital evaluation homomorphism sending $X_s$ to $b(s)$ for each $s\in S$. It preserves the binomial operations, so by induction on the construction of a term it sends $P_u$ and $P_v$ to $u_A(b)$ and $v_A(b)$, respectively. Their equality follows.
+
 ## Sources
 
 - Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, Theorem 4 and the characterization following it, p. 17; §§8–9, Theorems 7 and 8 and their proofs, pp. 18–19. The thesis calls these rings numerical rings.

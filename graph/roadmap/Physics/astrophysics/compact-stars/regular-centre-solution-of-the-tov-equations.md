@@ -12,13 +12,9 @@ $$
 
 with $m(r) \to 0$ and $P(r) \to p_c$ as $r \to 0$.
 
-## Depends on
+## Proof sketch
 
-None.
-
-## Proof depends on
-
-- [Fixed points of maps contracting on a complete invariant set](../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
+The proof uses [Fixed points of maps contracting on a complete invariant set](../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md).
 
 ## Sources
 

@@ -518,9 +518,10 @@ private lemma strong_log {v : ℕ → Lp ℝ 2 (cylinder Ω T)} {M : ℝ} (hv : 
     have hn (n) : eLpNorm (v n) 2 (cylinder Ω T) ≤ ENNReal.ofReal M := by
       rw [← Lp.eNorm_def, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (hv n)
-    exact (hlim.trans ((liminf_le_limsup_of_frequently_le (v := fun _ => ENNReal.ofReal M)
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((hlim.trans ((liminf_le_limsup_of_frequently_le (v := fun _ => ENNReal.ofReal M)
       (Eventually.of_forall hn).frequently).trans_eq (limsup_const _))).trans_lt
-        ENNReal.ofReal_lt_top
+        ENNReal.ofReal_lt_top)
   refine ⟨hmem, (Lp.tendsto_Lp_iff_tendsto_eLpNorm _ _ hmem).mpr ?_⟩
   refine tendsto_Lp_finite_of_tendsto_ae one_le_two (by norm_num)
     (fun n => Lp.aestronglyMeasurable (v n)) hmem ?_ ht

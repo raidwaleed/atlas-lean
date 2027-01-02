@@ -48,14 +48,6 @@ This substitution demonstrates dependence on the response factor. Neither choice
 
 Parameter estimation, stage-resolved response identification and spatially coupled soil-water/yield models are graduate continuations.
 
-## Depends on
-
-- [Standard-crop evapotranspiration](standard-crop-evapotranspiration.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Allen, R. G., Pereira, L. S., Raes, D. and Smith, M. (1998), [*Crop Evapotranspiration*, FAO Irrigation and Drainage Paper 56, Chapter 8](https://www.fao.org/4/x0490e/x0490e0e.htm): “Yield-moisture stress relationship”, equation (90), printed p. 176, and Table 24, “Seasonal yield response functions”. The chapter attributes the relationship and crop/period factors to FAO Irrigation and Drainage Paper 33. The source's discussion, not the daily units printed beside the rates, determines the response period.

@@ -13,7 +13,7 @@ $$
 2. (**General horizontal prime divisor**) For an irreducible horizontal divisor $D \subset \mathcal{X}$ whose normalization is $\operatorname{Spec}\mathcal{O}_L$ for a finite extension $L/K$,
 
 $$
-\bigl(\overline{\omega}_{\mathcal{X}/\mathcal{O}_K} \cdot D\bigr)_{\mathrm{Ar}} + (D \cdot D)_{\mathrm{Ar}} = \log N_{K/\mathbb{Q}}(\mathfrak{d}_{L/K}) + \sum_{x \in D} \operatorname{length}_{\mathcal{O}_{D, x}}(\widetilde{\mathcal{O}}_{D, x} / \mathcal{O}_{D, x}) \cdot 2 \log \#\kappa(x) \;\ge\; 0,
+\bigl(\overline{\omega}_{\mathcal{X}/\mathcal{O}_K} \cdot D\bigr)_{\mathrm{Ar}} + (D \cdot D)_{\mathrm{Ar}} + \sum_{\sigma:K\hookrightarrow\mathbb C}\ \sum_{\substack{P,Q\in D_\sigma(\mathbb C)\\ P\ne Q}} \mathrm{gr}_{X_\sigma}(P,Q) = \log N_{K/\mathbb{Q}}(\mathfrak{d}_{L/K}) + \sum_{x \in D} \operatorname{length}_{\mathcal{O}_{D, x}}(\widetilde{\mathcal{O}}_{D, x} / \mathcal{O}_{D, x}) \cdot 2 \log \#\kappa(x) \;\ge\; 0,
 $$
 
 where $\mathfrak{d}_{L/K}$ is the relative discriminant ideal of $L/K$. Using instead the absolute dualizing sheaf $\overline{\omega}_{\mathcal{X}/\mathbb{Z}} = \overline{\omega}_{\mathcal{X}/\mathcal{O}_K} \otimes \pi^*\omega_{\mathcal{O}_K/\mathbb{Z}}$ adds $\log |D_{K/\mathbb{Q}}|$ to the right-hand side of the section formula.

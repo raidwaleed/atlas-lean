@@ -141,24 +141,6 @@ theorem IsRightMaximal.two_le_length_occurrences {S ω : List σ} (h : IsRightMa
 
 end Maximal
 
--- A word of length `k` starts `x` exactly when `x` has at least `k` letters and its first `k`
--- letters are that word.
-private theorem prefix_iff_take_eq {τ : Type*} {u x : List τ} {k : ℕ} (hu : u.length = k) :
-    u <+: x ↔ k ≤ x.length ∧ x.take k = u := by
-  subst hu
-  constructor
-  · intro h
-    exact ⟨h.length_le, (List.prefix_iff_eq_take.mp h).symm⟩
-  · rintro ⟨-, h⟩
-    rw [← h]
-    exact List.take_prefix _ _
-
-private theorem ne_nil_of_length {τ : Type*} {k : ℕ} (hk : 1 ≤ k) {u : List τ}
-    (hu : u.length = k) : u ≠ [] := by
-  rintro rfl
-  simp at hu
-  omega
-
 -- Over `WithBot`, a pattern starts a text followed by the sentinel `⊥` exactly when it starts the
 -- text.
 private theorem map_coe_prefix_append_bot_iff {α : Type*} (P u : List α) :
@@ -397,8 +379,25 @@ private theorem length_rowKmer {k : ℕ} {S : List σ} {r : ℕ}
     (h : k ≤ (rowSuffix S r).length) : (rowKmer k S r).length = k := by
   simp [rowKmer, h]
 
-private theorem rowKmer_prefix (k : ℕ) (S : List σ) (r : ℕ) : rowKmer k S r <+: rowSuffix S r :=
-  List.take_prefix _ _
+/-- For a word `u` of length `k`, the suffix of row `r` starts with `u` exactly when it has at least
+`k` letters and the `k`-mer of row `r` is `u`. -/
+private theorem prefix_rowSuffix_iff {k : ℕ} {S u : List σ} {r : ℕ} (hu : u.length = k) :
+    u <+: rowSuffix S r ↔ k ≤ (rowSuffix S r).length ∧ rowKmer k S r = u := by
+  subst hu
+  exact ⟨fun h => ⟨h.length_le, (List.prefix_iff_eq_take.mp h).symm⟩,
+    fun h => h.2 ▸ List.take_prefix _ _⟩
+
+/-- A row `r < |S|` lies in the suffix-array interval of its own `k`-mer. -/
+private theorem mem_interval_rowKmer (k : ℕ) {S : List σ} {r : ℕ} (hr : r < S.length) :
+    (saSearch S (rowKmer k S r)).1 ≤ r ∧ r < (saSearch S (rowKmer k S r)).2 :=
+  (saSearch_spec S _ r hr).mpr (List.take_prefix _ _)
+
+/-- The bit `B_r[r]` is set exactly when the suffix of row `r` has at least `k` letters, the `k`-mer
+of row `r` is a right-maximal repeat, and `r` is the first or the last row of its interval. -/
+private theorem rightMaxBit_iff {k : ℕ} {S : List σ} {r : ℕ} :
+    rightMaxBit k S r = true ↔ k ≤ (rowSuffix S r).length ∧ IsRightMaximal S (rowKmer k S r) ∧
+      (r = (saSearch S (rowKmer k S r)).1 ∨ r + 1 = (saSearch S (rowKmer k S r)).2) :=
+  decide_eq_true_iff
 
 -- The interval of a nonempty right-maximal repeat has at least two rows.
 private theorem add_two_le_of_isRightMaximal {S u : List σ} (hu : u ≠ [])
@@ -438,86 +437,51 @@ private def InInterior (k : ℕ) (S : List σ) (r : ℕ) : Prop :=
   k ≤ (rowSuffix S r).length ∧ IsRightMaximal S (rowKmer k S r) ∧
     r + 1 ≠ (saSearch S (rowKmer k S r)).2
 
--- If row `r` lies in the interval of the right-maximal `k`-mer of row `r` and is not its last
--- row, the next row has the same `k`-mer.
-private theorem rowKmer_succ_eq {k : ℕ} {S : List σ} {r : ℕ} (hr : r + 1 < S.length)
-    (hA : k ≤ (rowSuffix S r).length) (hne : r + 1 ≠ (saSearch S (rowKmer k S r)).2) :
-    k ≤ (rowSuffix S (r + 1)).length ∧ rowKmer k S (r + 1) = rowKmer k S r := by
-  have hin := (saSearch_spec S (rowKmer k S r) r (by omega)).mpr (rowKmer_prefix k S r)
-  have hrow : rowKmer k S r <+: rowSuffix S (r + 1) :=
-    (saSearch_spec S _ (r + 1) hr).mp ⟨by omega, by omega⟩
-  exact (prefix_iff_take_eq (length_rowKmer hA)).mp hrow
+/-- For a row `r` with `r + 1 < |S|`, row `r` lies in the interval of a right-maximal `k`-mer and is
+not its last row exactly when the suffix of row `r + 1` has at least `k` letters, the `k`-mer of row
+`r + 1` is a right-maximal repeat, and the interval of that `k`-mer starts at row `r` or before. -/
+private theorem inInterior_iff_succ {k : ℕ} {S : List σ} {r : ℕ} (hr : r + 1 < S.length) :
+    InInterior k S r ↔ k ≤ (rowSuffix S (r + 1)).length ∧
+      IsRightMaximal S (rowKmer k S (r + 1)) ∧ (saSearch S (rowKmer k S (r + 1))).1 ≤ r := by
+  have hin := mem_interval_rowKmer k (Nat.lt_of_succ_lt hr)
+  have hin' := mem_interval_rowKmer k hr
+  constructor
+  · rintro ⟨hA, hR, hne⟩
+    obtain ⟨hA', heq⟩ := (prefix_rowSuffix_iff (length_rowKmer hA)).mp
+      ((saSearch_spec S _ (r + 1) hr).mp ⟨by omega, by omega⟩)
+    exact ⟨hA', heq ▸ hR, heq ▸ hin.1⟩
+  · rintro ⟨hA, hR, hsp⟩
+    obtain ⟨hA', heq⟩ := (prefix_rowSuffix_iff (length_rowKmer hA)).mp
+      ((saSearch_spec S _ r (by omega)).mp ⟨hsp, by omega⟩)
+    exact ⟨hA', heq ▸ hR, by rw [heq]; omega⟩
 
 -- The parity of `rank_1(B_r, r)` records whether row `r` is an interior row of a right-maximal
 -- `k`-mer interval.
 private theorem odd_rank1_iff {k : ℕ} (hk : 1 ≤ k) (S : List σ) :
     ∀ r, r < S.length → (Odd (rank1 (rightMaxBits k S) r) ↔ InInterior k S r) := by
   intro r
+  have hodd : ∀ b : Bool, Odd b.toNat ↔ b = true := by decide
+  have hsize {r : ℕ} (hA : k ≤ (rowSuffix S r).length) :=
+    add_two_le_of_isRightMaximal (S := S) (List.ne_nil_of_length_pos
+      (hk.trans_eq (length_rowKmer hA).symm))
   induction r with
   | zero =>
     intro hr
-    rw [rank1_zero, getD_rightMaxBits hr]
-    by_cases hA : k ≤ (rowSuffix S 0).length ∧ IsRightMaximal S (rowKmer k S 0)
-    · obtain ⟨hA, hR⟩ := hA
-      have hin := (saSearch_spec S (rowKmer k S 0) 0 hr).mpr (rowKmer_prefix k S 0)
-      have h2 := add_two_le_of_isRightMaximal (ne_nil_of_length hk (length_rowKmer hA)) hR
-      have hbit : rightMaxBit k S 0 = true := by
-        simp only [rightMaxBit, decide_eq_true_eq]
-        exact ⟨hA, hR, Or.inl (by omega)⟩
-      rw [hbit, Bool.toNat_true]
-      exact iff_of_true odd_one ⟨hA, hR, by omega⟩
-    · have hbit : rightMaxBit k S 0 = false := by
-        simp only [rightMaxBit, decide_eq_false_iff_not]
-        exact fun h => hA ⟨h.1, h.2.1⟩
-      rw [hbit, Bool.toNat_false]
-      exact iff_of_false Nat.not_odd_zero fun h => hA ⟨h.1, h.2.1⟩
+    rw [rank1_zero, getD_rightMaxBits hr, hodd, rightMaxBit_iff]
+    refine and_congr_right fun hA => and_congr_right fun hR => ?_
+    have hin := mem_interval_rowKmer k hr
+    have h2 := hsize hA hR
+    omega
   | succ r ih =>
     intro hr
-    have ih := ih (by omega)
-    rw [rank1_succ, getD_rightMaxBits hr]
+    rw [rank1_succ, getD_rightMaxBits hr, Nat.odd_add, ih (by omega), ← Nat.not_odd_iff_even, hodd,
+      rightMaxBit_iff, inInterior_iff_succ hr, InInterior]
     by_cases hA : k ≤ (rowSuffix S (r + 1)).length ∧ IsRightMaximal S (rowKmer k S (r + 1))
-    · obtain ⟨hA, hR⟩ := hA
-      have hin := (saSearch_spec S (rowKmer k S (r + 1)) (r + 1) hr).mpr
-        (rowKmer_prefix k S (r + 1))
-      have h2 := add_two_le_of_isRightMaximal (ne_nil_of_length hk (length_rowKmer hA)) hR
-      by_cases hsp : (saSearch S (rowKmer k S (r + 1))).1 ≤ r
-      · have hrow : rowKmer k S (r + 1) <+: rowSuffix S r :=
-          (saSearch_spec S _ r (by omega)).mp ⟨hsp, by omega⟩
-        obtain ⟨hAr, hkr⟩ := (prefix_iff_take_eq (length_rowKmer hA)).mp hrow
-        change rowKmer k S r = rowKmer k S (r + 1) at hkr
-        have hodd : Odd (rank1 (rightMaxBits k S) r) :=
-          ih.mpr ⟨hAr, hkr ▸ hR, by rw [hkr]; omega⟩
-        by_cases hend : r + 1 + 1 = (saSearch S (rowKmer k S (r + 1))).2
-        · have hbit : rightMaxBit k S (r + 1) = true := by
-            simp only [rightMaxBit, decide_eq_true_eq]
-            exact ⟨hA, hR, Or.inr hend⟩
-          rw [hbit, Bool.toNat_true, Nat.odd_add_one]
-          exact iff_of_false (not_not.mpr hodd) fun h => h.2.2 hend
-        · have hbit : rightMaxBit k S (r + 1) = false := by
-            simp only [rightMaxBit, decide_eq_false_iff_not, not_and, not_or]
-            exact fun _ _ => ⟨by omega, hend⟩
-          rw [hbit, Bool.toNat_false, Nat.add_zero]
-          exact iff_of_true hodd ⟨hA, hR, hend⟩
-      · have hnot : ¬Odd (rank1 (rightMaxBits k S) r) := by
-          rw [ih]
-          rintro ⟨hAr, -, hne⟩
-          obtain ⟨-, heq⟩ := rowKmer_succ_eq hr hAr hne
-          have hin' := (saSearch_spec S (rowKmer k S r) r (by omega)).mpr (rowKmer_prefix k S r)
-          rw [← heq] at hin'
-          omega
-        have hbit : rightMaxBit k S (r + 1) = true := by
-          simp only [rightMaxBit, decide_eq_true_eq]
-          exact ⟨hA, hR, Or.inl (by omega)⟩
-        rw [hbit, Bool.toNat_true, Nat.odd_add_one]
-        exact iff_of_true hnot ⟨hA, hR, by omega⟩
-    · have hbit : rightMaxBit k S (r + 1) = false := by
-        simp only [rightMaxBit, decide_eq_false_iff_not]
-        exact fun h => hA ⟨h.1, h.2.1⟩
-      rw [hbit, Bool.toNat_false, Nat.add_zero, ih]
-      refine iff_of_false ?_ fun h => hA ⟨h.1, h.2.1⟩
-      rintro ⟨hAr, hRr, hne⟩
-      obtain ⟨hA', heq⟩ := rowKmer_succ_eq hr hAr hne
-      exact hA ⟨hA', heq ▸ hRr⟩
+    · have hin := mem_interval_rowKmer k hr
+      have h2 := hsize hA.1 hA.2
+      simp only [hA, true_and]
+      omega
+    · simp [← and_assoc, hA]
 
 -- A word of length at least `k ≥ 1` that occurs in `S` starts the suffix of the first row of
 -- its interval, and that row is a row of the suffix array.
@@ -525,11 +489,7 @@ private theorem first_row {k : ℕ} {S x : List σ} (hk : 1 ≤ k) (hx : k ≤ x
     (hocc : x <:+: S) :
     (saSearch S x).1 < S.length ∧ x <+: rowSuffix S (saSearch S x).1 := by
   obtain ⟨p, hp⟩ := (exists_matchAt_iff_isInfix x S).mpr hocc
-  have hne : x ≠ [] := by
-    rintro rfl
-    simp at hx
-    omega
-  obtain ⟨r, hr, -, hrow⟩ := exists_row_of_matchAt hne hp
+  obtain ⟨r, hr, -, hrow⟩ := exists_row_of_matchAt (List.ne_nil_of_length_pos (by omega)) hp
   have hin := (saSearch_spec S x r hr).mpr hrow
   have hb := saSearch_bounds S x
   exact ⟨by omega, (saSearch_spec S x _ (by omega)).mp ⟨le_rfl, by omega⟩⟩
@@ -546,32 +506,20 @@ pan-genome analysis that enables search*, Algorithms Mol. Biol. 11 (2016), 20, s
 theorem rightMaxBit_eq_true_iff {k : ℕ} {S : List σ} {r : ℕ} (hr : r < S.length) :
     rightMaxBit k S r = true ↔ ∃ u, u.length = k ∧ IsRightMaximal S u ∧ u <+: rowSuffix S r ∧
       ((∀ r' < r, ¬u <+: rowSuffix S r') ∨ ∀ r' < S.length, r < r' → ¬u <+: rowSuffix S r') := by
+  rw [rightMaxBit_iff]
   constructor
-  · intro h
-    simp only [rightMaxBit, decide_eq_true_eq] at h
-    obtain ⟨hA, hR, hb⟩ := h
-    refine ⟨rowKmer k S r, length_rowKmer hA, hR, rowKmer_prefix k S r, ?_⟩
-    rcases hb with hb | hb
-    · refine Or.inl fun r' hr' hp => ?_
-      have := (saSearch_spec S _ r' (by omega)).mpr hp
-      omega
-    · refine Or.inr fun r' hr' hlt hp => ?_
-      have := (saSearch_spec S _ r' hr').mpr hp
+  · rintro ⟨hA, hR, hb⟩
+    refine ⟨rowKmer k S r, length_rowKmer hA, hR, List.take_prefix _ _,
+      hb.imp (fun hb r' hr' hp => ?_) fun hb r' hr' hlt hp => ?_⟩ <;>
+    · have := (saSearch_spec S _ r' (by omega)).mpr hp
       omega
   · rintro ⟨u, hlen, hR, hp, hb⟩
-    obtain ⟨hA, hku⟩ := (prefix_iff_take_eq hlen).mp hp
-    change rowKmer k S r = u at hku
-    simp only [rightMaxBit, decide_eq_true_eq, hku]
-    refine ⟨hA, hR, ?_⟩
     have hin := (saSearch_spec S u r hr).mpr hp
     have hbd := saSearch_bounds S u
-    rcases hb with hb | hb
-    · refine Or.inl (le_antisymm ?_ hin.1)
-      by_contra hlt
-      exact hb _ (by omega) ((saSearch_spec S u _ (by omega)).mp ⟨le_rfl, by omega⟩)
-    · refine Or.inr (le_antisymm (by omega) ?_)
-      by_contra hlt
-      exact hb (r + 1) (by omega) (by omega) ((saSearch_spec S u _ (by omega)).mp
+    obtain ⟨hA, rfl⟩ := (prefix_rowSuffix_iff hlen).mp hp
+    refine ⟨hA, hR, hb.imp (fun hb => by_contra fun hlt => ?_) fun hb => by_contra fun hlt => ?_⟩
+    · exact hb _ (by omega) ((saSearch_spec S _ _ (by omega)).mp ⟨le_rfl, by omega⟩)
+    · exact hb (r + 1) (by omega) (by omega) ((saSearch_spec S _ _ (by omega)).mp
         ⟨by omega, by omega⟩)
 
 /-- **Inside a right-maximal `k`-mer interval.** For an order `k ≥ 1`, a finite string `S` over a
@@ -618,22 +566,12 @@ theorem not_exists_subinterval_iff {k : ℕ} {S x : List σ} (hk : 1 ≤ k) (hx 
         (rightMaxBits k S).getD (saSearch S x).1 false = false := by
   rw [exists_subinterval_iff hk hx hocc]
   obtain ⟨hi, hxi⟩ := first_row hk hx hocc
-  have hlk : (x.take k).length = k := by simp [hx]
-  obtain ⟨hA, hkm⟩ := (prefix_iff_take_eq hlk).mp ((List.take_prefix k x).trans hxi)
-  change rowKmer k S (saSearch S x).1 = x.take k at hkm
-  rw [getD_rightMaxBits hi, ← Nat.not_odd_iff_even, odd_rank1_iff hk S _ hi]
-  unfold InInterior
-  rw [hkm]
-  by_cases hR : IsRightMaximal S (x.take k)
-  · refine iff_of_false (not_not.mpr hR) ?_
-    rintro ⟨hint, hbit⟩
-    by_cases hend : (saSearch S x).1 + 1 = (saSearch S (x.take k)).2
-    · simp only [rightMaxBit, hkm, decide_eq_false_iff_not] at hbit
-      exact hbit ⟨hA, hR, Or.inr hend⟩
-    · exact hint ⟨hA, hR, hend⟩
-  · refine iff_of_true hR ⟨fun h => hR h.2.1, ?_⟩
-    simp only [rightMaxBit, hkm, decide_eq_false_iff_not]
-    exact fun h => hR h.2.1
+  obtain ⟨hA, hkm⟩ := (prefix_rowSuffix_iff (k := k) (by simp [hx])).mp
+    ((List.take_prefix k x).trans hxi)
+  rw [getD_rightMaxBits hi, ← Nat.not_odd_iff_even, odd_rank1_iff hk S _ hi, ← Bool.not_eq_true,
+    rightMaxBit_iff, InInterior, hkm]
+  exact ⟨fun hR => ⟨fun h => hR h.2.1, fun h => hR h.2.1⟩,
+    fun h hR => h.1 ⟨hA, hR, fun hend => h.2 ⟨hA, hR, Or.inr hend⟩⟩⟩
 
 end Index
 

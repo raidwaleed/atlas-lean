@@ -1,32 +1,26 @@
 # PCF with the parallel conditional
 
-Plotkin's PCF has ground types $o$ (truth values) and $\iota$ (natural numbers) and function types $\sigma \to \tau$; its constants are $\mathit{tt}$, $\mathit{ff}$, the numerals
-$k_n$, successor $(+1)$, predecessor $(-1)$, the zero test $Z$, the sequential conditionals $\supset_\sigma$ at ground types $\sigma$, and fixed-point combinators $Y_\sigma$
-at every type. A *program* is a closed term of ground type, evaluated by a deterministic call-by-name reduction $\to$; $\mathrm{Eval}(M) = c$ if $M \to^* c$ for a constant $c$.
+The types of Plotkin's PCF are built from two ground types, $o$ (truth values) and $\iota$ (natural numbers), by forming function types $\sigma \to \tau$. PCF with the parallel conditional, $\mathcal{L}_{PA}$, is the simply typed λ-calculus over these types with the following constants:
 
-**The parallel conditional.** PCF with parallel facilities, $\mathcal{L}_{PA}$, adds constants $:\supset_\sigma\ : o \to \sigma \to \sigma \to \sigma$ for ground $\sigma$, with reductions
-$:\supset\, \mathit{tt}\, M\, N \to M$, $:\supset\, \mathit{ff}\, M\, N \to N$, and $:\supset\, L\, c\, c \to c$ for every constant $c$, together with reduction inside any
-of the three arguments. Reduction is no longer deterministic, but it is Church–Rosser, so $\mathrm{Eval}_{PA}$ is well defined. The
-sequential conditional and parallel or ($V = \lambda p q.\, :\supset\, p\, \mathit{tt}\, q$) are definable.
+- the truth values $\mathit{tt}$ and $\mathit{ff}$, of type $o$;
+- a numeral $k_n$ for every natural number $n$, of type $\iota$;
+- the successor $(+1)$ and the predecessor $(-1)$, of type $\iota \to \iota$;
+- the zero test $Z$, of type $\iota \to o$;
+- for each ground type $\sigma$, the sequential conditional $\supset_\sigma$ and the parallel conditional $:\supset_\sigma$, both of type $o \to \sigma \to \sigma \to \sigma$;
+- for each type $\sigma$, the fixed-point combinator $Y_\sigma$, of type $(\sigma \to \sigma) \to \sigma$.
 
-**The standard model.** Types denote the domains $D_o = \{\bot, \mathit{tt}, \mathit{ff}\}$ and $D_\iota = \{\bot, 0, 1, \dots\}$, flat, and $D_{\sigma \to \tau} = [D_\sigma \to D_\tau]$, the
-continuous functions ordered pointwise. $Y_\sigma$ denotes the least-fixed-point operator, and $:\supset$ denotes the function with
-$:\supset(p)(x)(y) = x$ if $p = \mathit{tt}$, $= y$ if $p = \mathit{ff}$, $= x$ if $p = \bot$ and $x = y$, and $= \bot$ if $p = \bot$ and $x \ne y$. Write $\mathcal{A}_{PA}[\![M]\!]$ for the
-denotation of a term in this model.
+Terms are typed in a context $\Gamma$, a finite list of variables with their types. The terms in the context $\Gamma$ are the variables of $\Gamma$, the constants above, the abstractions $\lambda x.\,M$ of type $\sigma \to \tau$, where $M$ is a term of type $\tau$ in the context $\Gamma$ extended by a variable $x$ of type $\sigma$, and the applications $M\,N$ of type $\tau$, where $M$ of type $\sigma \to \tau$ and $N$ of type $\sigma$ are terms in the context $\Gamma$. Terms that differ only in the names of their bound variables are the same term. A term is closed if its context is empty.
 
-**Operational preorder.** For terms $M$, $N$ of the same type, $M \sqsubseteq_{PA} N$ if for every context $C$ such that $C[M]$ and $C[N]$ are programs,
-$\mathrm{Eval}_{PA}(C[M]) = c$ implies $\mathrm{Eval}_{PA}(C[N]) = c$; and $M \simeq_{PA} N$ if both hold. This is the same kind of preorder as
-[contextual approximation](../pcf-and-computational-adequacy/ctx-approx.md) for the sequential PCF of that page, but that language differs: it has the single
-ground type of natural numbers, and its predecessor of zero is zero, whereas here $(-1)\, k_0$ has no value.
+## Related results
 
-## Depends on
-
-- [Least fixed point of a Scott-continuous map](../../../Order/fixed-points-domain-theory/scott-continuous-maps-and-least-fixed-points/lfp.md)
+- [Immediate reduction of PCF with the parallel conditional](parallel-pcf/immediate-reduction.md)
+- [The standard interpretation of PCF with the parallel conditional](parallel-pcf/standard-interpretation.md)
+- [The operational preorder of PCF with the parallel conditional](parallel-pcf/operational-preorder.md)
 
 ## Background
 
-- [Contextual approximation in PCF](../pcf-and-computational-adequacy/ctx-approx.md)
+- [PCF terms](../pcf-and-computational-adequacy/tm.md): a PCF with natural numbers as its only ground type, without the parallel conditional
 
 ## Sources
 
-- G. D. Plotkin, "LCF considered as a programming language", *Theoretical Computer Science* 5(3):223–255, 1977, <https://homepages.inf.ed.ac.uk/gdp/publications/LCF.pdf>: Section 2 (the language and the standard model), Section 3 (operational semantics, Theorem 3.1), Section 4 (operational preorder and equivalence) and the definition of $\mathcal{L}_{PA}$, its reduction rules and $\mathcal{A}_{PA}$ on pages 236–237.
+- G. D. Plotkin, "LCF considered as a programming language", *Theoretical Computer Science* 5(3):223–255, 1977: Section 2 (the types, constants and terms of PCF) and Section 4, pages 236–237 (the definition of $\mathcal{L}_{PA}$).

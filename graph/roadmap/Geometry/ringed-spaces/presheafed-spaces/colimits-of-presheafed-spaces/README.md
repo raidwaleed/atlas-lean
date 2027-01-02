@@ -19,4 +19,4 @@ Source: Mathlib, the module documentation of [`Mathlib/Geometry/RingedSpace/Pres
 
 ## In Mathlib
 
-- [Sections on an open of the colimit as a limit of section objects](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/PresheafedSpace/HasColimits.lean#L302 "AlgebraicGeometry.PresheafedSpace.colimitPresheafObjIsoComponentwiseLimit").
+- [Sections on an open of the colimit as a limit of section objects](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/PresheafedSpace/HasColimits.lean#L304 "AlgebraicGeometry.PresheafedSpace.colimitPresheafObjIsoComponentwiseLimit").

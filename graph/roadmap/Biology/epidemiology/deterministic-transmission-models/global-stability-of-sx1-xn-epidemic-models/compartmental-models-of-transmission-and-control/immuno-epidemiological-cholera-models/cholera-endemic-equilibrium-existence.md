@@ -20,7 +20,7 @@ $$ \mathcal{R}_0 = \frac{r\beta_h}{\mu_1}\int_0^{\omega_0}\frac{P(\omega)}{g(\om
 
 (the direct and environmental routes). An endemic equilibrium is a steady state $\mathcal{E}^* = (S^*, I^*(\omega), V^*, B^*)$ of the system with all components positive.
 
-**Proposition.** The endemic equilibrium exists for $\mathcal{R}_0 > 1$: the system then has a unique positive endemic equilibrium $\mathcal{E}^* = (S^*, I^*(\omega), V^*, B^*)$.
+**Proposition.** Assume the shedding is nondegenerate, $\int_0^{\omega_0}\xi(\omega)P(\omega)\,d\omega > 0$ (assumed here; not stated in the source). This page also assumes that $P$ and all rates are continuous and nonnegative, that $g$, $r$, $\mu_1$, $\sigma$ and $\rho + \mu_3$ are positive, and that $\rho\,\pi(\omega_0) < \rho + \mu_3$. The endemic equilibrium exists for $\mathcal{R}_0 > 1$: the system then has a unique positive endemic equilibrium $\mathcal{E}^* = (S^*, I^*(\omega), V^*, B^*)$.
 
 ## Sources
 

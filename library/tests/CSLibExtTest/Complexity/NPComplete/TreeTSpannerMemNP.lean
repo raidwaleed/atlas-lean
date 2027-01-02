@@ -28,21 +28,21 @@ example : within 3 pathEdges 0 4 = false := by decide
 example : within 0 [] 0 0 = true := by decide
 example : within 4 [] 0 1 = false := by decide
 
--- Check both bounds on framed data, including the orientation opposite to the search order.
-example : search 4 (bitEncode pathEdges) (bitEncode ([(4, 0)] : Edges)) = true := by
-  rw [search_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- The extra edge in the opposite orientation needs four steps along the proposed tree.
+example : verify 4 ((5, (4, 0) :: pathEdges), pathEdges, [0, 1, 2, 3, 4]) = true := by decide
+example : verify 3 ((5, (4, 0) :: pathEdges), pathEdges, [0, 1, 2, 3, 4]) = false := by decide
 
-example : search 3 (bitEncode pathEdges) (bitEncode ([(4, 0)] : Edges)) = false := by
-  rw [search_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
-
--- Even an always-accepting inner verifier cannot bypass the input decoder or its length bound.
-example (p : Polynomial ℕ) (w : List Bool) : verify 4 p (fun _ => true) ([true], w) = false := by
+-- A truncated frame decodes neither as an instance nor as a certificate.
+example : treeTSpannerDec 4 [true] = false := by
   have hx : bitDecode (α := TreeTSpannerInstance) [true] = none := rfl
-  simp [verify, hx]
+  simp [treeTSpannerDec, hx]
 
-example : bounded 0 (fun _ => true) [] [true] = false := by simp [bounded]
+example : bitDecode (α := Edges × List ℕ) [true] = none := rfl
+
+-- Check the rank count and require a strictly lower-ranked neighbor away from vertex zero.
+example : verify 4 ((1, []), [], [0]) = true := by decide
+example : verify 4 ((1, []), [], [0, 1]) = false := by decide
+example : verify 4 ((5, pathEdges), pathEdges, [0, 1, 2, 3, 3]) = false := by decide
 
 example : treeTSpannerDec 4 ∈ Cslib.Complexity.NP := treeTSpanner_mem_NP 4 le_rfl
 

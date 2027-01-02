@@ -14,7 +14,7 @@ $$
 s_\theta(f,T)=\sum_{k=1}^K\Bigg(\int_0^T\frac{\partial\lambda_k(X_\theta(t),\theta)}{\partial\theta}\,\Delta_{\zeta_k}f(X_\theta(t))\,dt+\sum_{i\ge0:\,\sigma_i<T}\frac{\partial\lambda_k(X_\theta(\sigma_i),\theta)}{\partial\theta}\,R_\theta\big(X_\theta(\sigma_i),f,T-\sigma_i,k\big)\Bigg).
 $$
 
-## Expansion
+## Proof sketch
 
 Using Kurtz's random time-change representation, the processes at $\theta$ and $\theta+h$ are coupled through shared unit-rate Poisson processes; to first order in $h$ they differ only when an extra firing of some reaction $k$ occurs, at rate $h\,\partial_\theta\lambda_k$. The first term accounts for the immediate effect $\Delta_{\zeta_k}f$ of such an extra firing, and $R_\theta$ accounts for the subsequent divergence of the perturbed trajectory, discounted by the probability that the unperturbed chain has not yet jumped from state $x$. Each $R_\theta$ is estimated by short auxiliary simulations, giving an unbiased estimator. Unlike the likelihood-ratio (Girsanov) estimator, its variance does not blow up when the sensitive rate constant is small, and it can even give the sensitivity to a reaction whose rate is set to zero.
 

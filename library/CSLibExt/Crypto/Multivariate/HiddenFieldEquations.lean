@@ -409,7 +409,7 @@ The running time of the inversion is not formalized: the last item concerns its 
 Source: J. Patarin, *Hidden Fields Equations (HFE) and Isomorphisms of Polynomials (IP): Two New
 Families of Asymmetric Algorithms*, EUROCRYPT 1996, LNCS 1070, Sections 3–4
 (not read; unverified). -/
-theorem trapdoor_spec (φ : (Fin n → K) ≃ₗ[K] L) (_hn : 1 ≤ n) (_hD : 2 ≤ D)
+theorem trapdoor_spec (φ : (Fin n → K) ≃ₗ[K] L)
     (sk : SecretKey K L n D) :
     sk.F.natDegree ≤ D ∧
       (∃ P : MultivariateQuadratic.QuadraticMap K n n,

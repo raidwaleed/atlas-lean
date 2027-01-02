@@ -2,6 +2,10 @@
 
 Order ideals and order filters, closure operators and Galois connections, formal concepts, atoms and coatoms, irreducible elements, modular lattices, partitions and the Jordan–Hölder theorem for lattices.
 
+Mathematics Subject Classification (MSC2020): 06A15, 06C05.
+
+- [Order adjunctions, concept lattices and bases of closure systems: core results](order-adjunctions-concept-lattices-core-results.md)
+- [Interval transposition, direct decompositions and the Arguesian lattice law: core results](interval-transposition-direct-core-results.md)
 - [An atom remains an atom in every closed lower ray containing it](an-atom-remains-an-atom-in-every-closed-lower-ra/README.md)
 - [Inclusion of principal order filters reverses comparison of their generators](inclusion-of-principal-order-filters-reverses-co/README.md)
 - [Rasiowa–Sikorski lemma](rasiowa-sikorski-lemma.md)

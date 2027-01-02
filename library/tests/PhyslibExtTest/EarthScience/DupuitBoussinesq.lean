@@ -41,10 +41,8 @@ example (t : ℝ) (ht : 0 < t) (x : Plane) (hx : 0 < x 0) :
     divergence (column (fun y ↦ t + y 0)) x = 1 := by
   let U := {y : Plane | 0 < y 0}
   have hu : IsOpen U := isOpen_lt continuous_const (continuous_apply 0)
-  have eq := law hu (isOpen_Ioi (a := (0 : ℝ))) ordConnected_Ioi (fun s y ↦ s + y 0)
-    (fun _ hs _ hy ↦ add_pos hs hy)
-    (fun _ _ ↦ (contDiff_const.add (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0)).contDiffOn)
-    (fun _ _ ↦ (contDiff_id.add contDiff_const).contDiffOn) 1 1 zero_lt_one zero_lt_one
+  have eq := law (I := Set.Ioi (0 : ℝ)) hu (fun s y ↦ s + y 0)
+    (fun _ _ ↦ (contDiff_const.add (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0)).contDiffOn) 1 1
     discharge
   have dh (s : ℝ) (y : Plane) : fderiv ℝ (fun v : Plane ↦ s + v 0) y =
       ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0 := by

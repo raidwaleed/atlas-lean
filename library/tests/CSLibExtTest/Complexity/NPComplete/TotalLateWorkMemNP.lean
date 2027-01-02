@@ -23,9 +23,7 @@ private def jobs (K : ℕ) : TotalLateWorkInstance := ([(2, 0), (3, 2)], K)
 
 private def schedule : List Row := [((3, 5), (2, 2), (2, 3)), ((0, 3), (1, 3), (1, 1))]
 
-example : verify (bitEncode (jobs 3), bitEncode schedule) = true := by
-  simp only [verify, bitDecode_bitEncode]
-  decide
+example : check (jobs 3) schedule = true := by decide
 
 example : check (jobs 2) schedule = false := by decide
 
@@ -40,8 +38,11 @@ example : check ([(0, 0), (0, 0)], 0)
 example : check ([(0, 0), (0, 0)], 0)
     [((0, 0), (0, 0), (2, 0)), ((1, 1), (0, 0), (1, 0))] = true := by decide
 
-example : verify (bitEncode (([], 0) : TotalLateWorkInstance), []) = true := by decide
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode (([], 0) : TotalLateWorkInstance), [true]) = false := by decide
+example : check ([], 0) [] = true := by decide
+
+-- Malformed instance and certificate encodings.
+example : totalLateWorkDec [true] = false := by rfl
+example : bitDecode (α := TotalLateWorkInstance × List Row)
+    (delimit (bitEncode (([], 0) : TotalLateWorkInstance)) ++ [true]) = none := by rfl
 
 end MetaMathlibExt.Complexity.NPComplete.TotalLateWork

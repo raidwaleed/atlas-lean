@@ -22,7 +22,7 @@ the edges in `T` does not exceed `B` and such that for each edge `e` in `T`, if 
 set of vertices whose path to `v₀` in `T` contains `e`, then `∑_{u ∈ U(e)} r(u) ≤ c(e)`?
 
 This is the restriction of CAPACITATED SPANNING TREE
-(`WantedExt.Complexity.NPComplete.CapacitatedSpanningTreeWanted`, GJ [ND5]) stated in the comment
+(`CSLibExt.Complexity.NPComplete.CapacitatedSpanningTreeDefs`, GJ [ND5]) stated in the comment
 of [ND5], where it is NP-complete in the strong sense. With all requirements `1` the capacity
 condition says that every subtree of `T` hanging below an edge (away from `v₀`) has at most `3`
 vertices. The instance type, `CapacitatedSpanningTree.WellFormed` (simple edge list, `v₀` a

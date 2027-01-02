@@ -12,6 +12,7 @@ Spatial and spatio-temporal modal logics with undecidable satisfiability problem
 - [Modal logics of RCC8 relations over full region structures are Π¹₁-hard](modal-logics-of-rcc8-relations-are-pi-1-1-hard.md)
 - [Undecidability of modal logics of RCC8 relations](undecidability-of-rcc8-modal-logics/README.md)
 - [Multi-lane spatial logic](multi-lane-spatial-logic.md)
+- [Halting of two-counter machines reduces to satisfiability of spatial MLSL](two-counter-halting-reduces-to-spatial-mlsl-satisfiability.md)
 - [Satisfiability of spatial multi-lane spatial logic is undecidable](spatial-mlsl-satisfiability-is-undecidable.md)
 - [Dynamic topological logic](dynamic-topological-logic/README.md)
 - [Satisfiability of LTL × S4u is Σ¹₁-complete](satisfiability-of-ltl-x-s4u-is-sigma-1-1.md)

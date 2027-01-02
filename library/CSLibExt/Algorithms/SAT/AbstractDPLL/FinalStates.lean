@@ -246,7 +246,7 @@ state with a conflicting clause), Lemma 2.9 (final states), and Theorem 2.12 (Fa
 only if $F$ is unsatisfiable; otherwise $M$ is a model of $F$), with the remark on confluence)
 (not read; unverified). -/
 theorem reachable_basicFinal {rules : RuleSet} {F : Finset CNFClause} {S : State}
-    (_hrules : rules = .basic ∨ rules = .learning) (h : Reachable rules F S)
+    (h : Reachable rules F S)
     (hfinal : BasicFinal S) :
     (S = .fail ↔ ¬∃ σ : Nat → Option Bool, ∀ c ∈ F, SatisfiesClause σ c) ∧
       ∀ (M : Trail) (formula : Finset CNFClause), S = .active M formula →

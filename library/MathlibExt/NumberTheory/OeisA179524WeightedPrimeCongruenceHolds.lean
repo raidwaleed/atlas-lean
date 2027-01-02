@@ -39,6 +39,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.Data.Nat.Choose.Central
+import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -162,34 +163,29 @@ private lemma weighted_col [Fact p.Prime] {n : ℕ} (hn : 2 * n + 1 < p) :
   push_cast
   ring
 
+-- Only the final row contributes to the column with lower index `p - 1`.
+private lemma sum_last_col (hp : p = 2 * h + 1) (w : ℕ → R p) :
+    ∑ j ∈ range p, w j * (j.choose (2 * h) : R p) ^ 2 = w (2 * h) := by
+  subst hp
+  rw [sum_range_succ, sum_eq_zero fun j hj => by
+    simp [Nat.choose_eq_zero_of_lt (mem_range.mp hj)]]
+  simp
+
 private lemma col_last (hp : p = 2 * h + 1) : col p (2 * h) = 1 := by
-  unfold col
-  rw [sum_eq_single (2 * h)]
-  · simp
-  · intro j hj hne
-    simp [Nat.choose_eq_zero_of_lt (show j < 2 * h by
-      have := mem_range.mp hj
-      omega)]
-  · simp [hp]
+  simpa [col] using sum_last_col hp 1
 
 private lemma expand_a (hp : p = 2 * h + 1) {j : ℕ} (hj : j < p) :
     (a j : R p) = ∑ n ∈ range (h + 1), coeff p n * (j.choose (2 * n) : R p) ^ 2 := by
   unfold a
   push_cast
-  let f (n : ℕ) := coeff p n * (j.choose (2 * n) : R p) ^ 2
-  have trunc (r : ℕ) (hr : r ≤ p) (hl : j < 2 * r) :
-      ∑ n ∈ range r, f n = ∑ n ∈ range p, f n := by
-    refine sum_subset (range_mono hr) fun n _ hn => ?_
-    simp only [mem_range] at hn
-    simp [f, Nat.choose_eq_zero_of_lt (show j < 2 * n by omega)]
-  refine (sum_congr (s₁ := range (j + 1)) (f := _) (g := f) rfl ?_).trans
-    ((trunc (j + 1) hj (by omega)).trans (trunc (h + 1) (by omega) (by omega)).symm)
-  intro n _
+  refine sum_congr_of_eq_on_inter (fun n _ hn => ?_) (fun n _ hn => ?_) fun n _ _ => ?_
+  · simp [Nat.choose_eq_zero_of_lt (show j - n < n by simp at hn; omega)]
+  · simp [Nat.choose_eq_zero_of_lt (show j < 2 * n by simp at hn; omega)]
   have e := Nat.choose_mul (n := j) (k := 2 * n) (s := n) (by omega)
   rw [show 2 * n - n = n by omega] at e
   have e' := congrArg (Nat.cast : ℕ → R p) e
   simp only [Nat.cast_mul] at e'
-  unfold f coeff
+  unfold coeff
   rw [Nat.centralBinom_eq_two_mul_choose, mul_assoc, ← mul_pow, ← e']
   ring
 
@@ -198,14 +194,6 @@ private lemma rearrange [Fact p.Prime] (hp : p = 2 * h + 1) :
       (∑ n ∈ range (h + 1), (20 * (n : R p) + 7) * (coeff p n * col p (2 * n))) +
         10 * p * coeff p h := by
   let w (n : ℕ) := ∑ j ∈ range p, (20 * (j : R p) + 17) * (j.choose (2 * n) : R p) ^ 2
-  have hw : w h = 20 * (2 * (h : R p)) + 17 := by
-    unfold w
-    rw [sum_eq_single (2 * h)]
-    · simp
-    · intro j hj hne
-      have := mem_range.mp hj
-      simp [Nat.choose_eq_zero_of_lt (show j < 2 * h by omega)]
-    · simp [hp]
   trans ∑ n ∈ range (h + 1), coeff p n * w n
   · unfold w
     simp only [mul_sum]
@@ -220,7 +208,8 @@ private lemma rearrange [Fact p.Prime] (hp : p = 2 * h + 1) :
     unfold w
     rw [weighted_col (by omega : 2 * n + 1 < p)]
     ring
-  · rw [hw, col_last hp, cast_prime hp]
+  · rw [show w h = _ from sum_last_col hp _, col_last hp, cast_prime hp]
+    push_cast
     ring
 
 private lemma coeff_step (p n : ℕ) :
@@ -360,17 +349,18 @@ private lemma first_term (hp : p = 2 * h + 1) :
 private def reduce (p : ℕ) : R p →+* ZMod p :=
   ZMod.castHom (dvd_pow_self p (by decide : 2 ≠ 0)) (ZMod p)
 
-private lemma multiple [Fact p.Prime] {x : R p} (hx : reduce p x = 0) : (p : R p) ∣ x := by
-  have he : (x.val : ZMod p) = 0 := by
-    rw [← map_natCast (reduce p), ZMod.natCast_zmod_val, hx]
-  obtain ⟨a, ha⟩ := (ZMod.natCast_eq_zero_iff _ _).mp he
-  exact ⟨a, by rw [← Nat.cast_mul, ← ha, ZMod.natCast_zmod_val]⟩
+private lemma mul_eq_zero_of_reduce [Fact p.Prime] {x y : R p}
+    (hx : reduce p x = 0) (hy : reduce p y = 0) : x * y = 0 := by
+  obtain ⟨m, rfl⟩ := ZMod.natCast_zmod_surjective x
+  obtain ⟨n, rfl⟩ := ZMod.natCast_zmod_surjective y
+  rw [map_natCast, ZMod.natCast_eq_zero_iff] at hx hy
+  rw [← Nat.cast_mul, ZMod.natCast_eq_zero_iff, sq]
+  exact mul_dvd_mul hx hy
 
 private lemma lift_eq [Fact p.Prime] {x y : R p} (he : reduce p x = reduce p y) :
     (p : R p) * x = p * y := by
-  obtain ⟨a, ha⟩ := multiple (x := x - y) (by rw [map_sub, he, sub_self])
-  apply sub_eq_zero.mp
-  rw [← mul_sub, ha, ← mul_assoc, ← sq, square_zero, zero_mul]
+  rw [← sub_eq_zero, ← mul_sub]
+  exact mul_eq_zero_of_reduce (by simp) (by rw [map_sub, he, sub_self])
 
 private lemma col_small [Fact p.Prime] (hp : p = 2 * h + 1) {m : ℕ} (hm : m < h) :
     reduce p (col p m) = 0 := by
@@ -412,11 +402,8 @@ private lemma interior [Fact p.Prime] (hp : p = 2 * h + 1) {n : ℕ}
         Nat.cast_sub (le_of_not_gt hn'), Nat.cast_mul, Nat.cast_ofNat]
       linear_combination -prime_relation hp
     rw [hf, mul_zero]
-  obtain ⟨a, ha⟩ := multiple hr
-  have he := lift_eq (x := col p (2 * n) * falling p n h) (y := 0) (by rw [hz, map_zero])
   unfold weight term
-  rw [ha]
-  linear_combination (20 * (n : R p) + 2 * h + 7) * coeff p n * a * he
+  linear_combination (20 * (n : R p) + 2 * h + 7) * coeff p n * mul_eq_zero_of_reduce hr hz
 
 private lemma central_sign [Fact p.Prime] (hp : p = 2 * h + 1) :
     (h.centralBinom : ZMod p) = (-1) ^ h := by
@@ -426,14 +413,10 @@ private lemma central_sign [Fact p.Prime] (hp : p = 2 * h + 1) :
   induction m with
   | zero => simp
   | succ m ih =>
-    have hu : IsUnit ((m : ZMod p) + 1) := by
-      simpa using (small_unit (Nat.succ_pos m) (by omega : m + 1 < p)).map (reduce p)
-    apply hu.mul_left_cancel
-    have he := congrArg (reduce p) (choose_step p (2 * h) m)
-    simp only [map_mul, map_sub, map_add, map_natCast, map_one, Nat.cast_mul, Nat.cast_ofNat,
-      map_ofNat, ih (by omega)] at he
-    rw [← he, pow_succ (-1 : ZMod p)]
-    linear_combination (-1 : ZMod p) ^ m * prime_relation hp
+    have hz := (ZMod.natCast_eq_zero_iff _ p).mpr
+      ((Fact.out : p.Prime).dvd_choose_self m.succ_ne_zero (by omega))
+    rw [congrArg (Nat.choose · _) hp, Nat.choose_succ_succ, Nat.cast_add, ih (by omega)] at hz
+    linear_combination hz
 
 private lemma coeff_sign [Fact p.Prime] (hp : p = 2 * h + 1) (hh : 0 < h) :
     reduce p (coeff p h) = (-1) ^ h := by
@@ -447,67 +430,48 @@ private lemma coeff_sign [Fact p.Prime] (hp : p = 2 * h + 1) (hh : 0 < h) :
     ← pow_mul, Nat.mul_comm h 2, pow_mul]
   simp
 
-private def odds (p h : ℕ) : ZMod p := ∏ i ∈ range h, (2 * (i : ZMod p) + 1)
-
-private lemma falling_last (hp : p = 2 * h + 1) :
-    reduce p (falling p h h) = odds p h := by
-  unfold falling odds
-  rw [map_prod]
+private lemma falling_last_sq (hp : p = 2 * h + 1) :
+    reduce p (falling p h h) ^ 2 = reduce p (scale p h) := by
+  unfold falling scale
+  rw [map_pow, map_prod, map_prod]
+  congr 1
   refine prod_congr rfl fun i _ => ?_
-  simp only [map_sub, map_mul, map_natCast, map_ofNat, map_one]
+  simp only [map_sub, map_add, map_mul, map_natCast, map_ofNat, map_one]
   linear_combination -2 * prime_relation hp
 
-private def tail (p s : ℕ) : R p :=
-  ∏ i ∈ range s, (2 * ((s + 1 : ℕ) : R p) + 2 * ((i + 1 : ℕ) : R p) + 1)
-
-private lemma rising_last {s : ℕ} (hp : p = 2 * (s + 1) + 1) :
-    rising p (s + 1) (s + 1) = p * tail p s := by
-  unfold rising
-  rw [prod_range_succ', cast_prime hp]
-  rw [Nat.cast_zero, mul_zero, add_zero, mul_comm]
-  rfl
-
--- Reverse the even factors left after extracting p. Modulo p they are the
--- negatives of the odd factors from 3 through p - 2.
-private lemma tail_sign {s : ℕ} (hp : p = 2 * (s + 1) + 1) :
-    reduce p (tail p s) = (-1) ^ s * odds p (s + 1) := by
-  unfold tail odds
-  rw [map_prod, prod_range_succ' (fun i => 2 * (i : ZMod p) + 1)]
-  simp only [Nat.cast_zero, mul_zero, zero_add, mul_one]
-  have hc : (-1 : ZMod p) ^ s = ∏ _i ∈ range s, (-1 : ZMod p) := by simp
-  rw [← prod_range_reflect (fun i => 2 * ((i + 1 : ℕ) : ZMod p) + 1) s,
-    hc, ← prod_mul_distrib]
-  refine prod_congr rfl fun i hi => ?_
-  have := mem_range.mp hi
-  rw [show s - 1 - i + 1 = s - i by omega, Nat.cast_sub (by omega : i ≤ s)]
-  simp only [map_add, map_mul, map_natCast, map_ofNat, map_one, Nat.cast_add, Nat.cast_one]
-  have he := prime_relation hp
-  push_cast at he
-  linear_combination 2 * he
+-- Reversed and negated, the first product is the second with its index shifted by one.
+-- Comparing the end factors relates the two modulo p².
+private lemma rising_last (hp : p = 2 * h + 1) :
+    rising p h h = -(-1) ^ h * p * falling p h h := by
+  let P := ∏ i ∈ range h, (2 * ((i + 1 : ℕ) : R p) - 4 * h - 1)
+  have hr : rising p h h = (-1) ^ h * P := by
+    have hc : (-1 : R p) ^ h = ∏ _i ∈ range h, (-1 : R p) := by simp
+    unfold rising P
+    rw [hc, ← prod_mul_distrib, ← prod_range_reflect]
+    refine prod_congr rfl fun i hi => ?_
+    have := mem_range.mp hi
+    rw [Nat.sub_sub, Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_add]
+    ring
+  have hs : falling p h h * (2 * h - 4 * h - 1) = P * (2 * (0 : ℕ) - 4 * h - 1) :=
+    (prod_range_succ _ h).symm.trans (prod_range_succ' (fun i => 2 * (i : R p) - 4 * h - 1) h)
+  have hq := square_zero p
+  rw [cast_prime hp] at hq ⊢
+  rw [Nat.cast_zero] at hs
+  rw [hr]
+  linear_combination (-1) ^ h * ((4 * P - 2 * falling p h h) * hq - (4 * h + 3) * hs)
 
 private lemma last_term [Fact p.Prime] (hp : p = 2 * h + 1) (hh : 0 < h) :
     weight p h h = 4 * p * scale p h := by
-  obtain ⟨s, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hh.ne'
   unfold weight term
-  rw [col_last hp, rising_last hp, mul_one]
-  let a := 20 * ((s + 1 : ℕ) : R p) + 2 * ((s + 1 : ℕ) : R p) + 7
-  trans (p : R p) * (a * coeff p (s + 1) * tail p s * falling p (s + 1) (s + 1))
-  · unfold a
-    ring
+  rw [col_last hp, rising_last hp]
+  trans (p : R p) * (-(20 * h + 2 * h + 7) * coeff p h * (-1) ^ h * falling p h h ^ 2)
+  · ring
   rw [mul_comm (4 : R p), mul_assoc (p : R p) 4]
   apply lift_eq
-  have ha : reduce p a = -4 := by
-    unfold a
-    simp only [map_add, map_mul, map_natCast, map_ofNat]
-    linear_combination 11 * prime_relation hp
-  have hs : reduce p (scale p (s + 1)) = odds p (s + 1) ^ 2 := by
-    simp only [scale, odds, map_pow, map_prod, map_add, map_mul, map_natCast, map_ofNat, map_one]
-  rw [map_mul, map_mul, map_mul, ha, coeff_sign hp hh, tail_sign hp, falling_last hp,
-    map_mul, map_ofNat, hs, pow_succ (-1 : ZMod p) s]
-  have he : ((-1 : ZMod p) ^ s) ^ 2 = 1 := by
-    rw [← pow_mul, Nat.mul_comm s 2, pow_mul]
-    simp
-  linear_combination 4 * odds p (s + 1) ^ 2 * he
+  simp only [map_mul, map_neg, map_add, map_pow, map_natCast, map_ofNat, map_one,
+    coeff_sign hp hh, falling_last_sq hp]
+  have he : ((-1 : ZMod p) ^ h) ^ 2 = 1 := by rw [pow_right_comm, neg_one_sq, one_pow]
+  linear_combination reduce p (scale p h) * (4 * he - 11 * ((-1) ^ h) ^ 2 * prime_relation hp)
 
 private lemma sum_weight [Fact p.Prime] (hp : p = 2 * h + 1) (hh : 0 < h) :
     ∑ n ∈ range (h + 1), (20 * (n : R p) + 7) * (coeff p n * col p (2 * n)) = 7 * p := by

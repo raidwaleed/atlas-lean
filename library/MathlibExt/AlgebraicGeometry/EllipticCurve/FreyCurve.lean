@@ -108,43 +108,14 @@ def freyCurve (P : FreyPackage) : WeierstrassCurve ℚ where
   a₄ := -(P.a ^ P.p) * (P.b ^ P.p) / 16
   a₆ := 0
 
-private theorem hppos (P : FreyPackage) : 0 < P.p := lt_of_lt_of_le (by omega) P.hp5
-
-private theorem hp0 (P : FreyPackage) : P.p ≠ 0 := P.hppos.ne'
-
-private theorem gcdab_eq_gcdac {a b c : ℤ} {p : ℕ} (hp : 0 < p)
-    (h : a ^ p + b ^ p = c ^ p) : gcd a b = gcd a c := by
-  have foo : gcd a b ∣ gcd a c := by
-    apply dvd_gcd (gcd_dvd_left a b)
-    rw [← Int.pow_dvd_pow_iff hp.ne', ← h]
-    apply dvd_add <;> rw [Int.pow_dvd_pow_iff hp.ne']
-    · exact gcd_dvd_left a b
-    · exact gcd_dvd_right a b
-  have bar : gcd a c ∣ gcd a b := by
-    apply dvd_gcd (gcd_dvd_left a c)
-    have h2 : b ^ p = c ^ p - a ^ p := eq_sub_of_add_eq' h
-    rw [← Int.pow_dvd_pow_iff hp.ne', h2]
-    apply dvd_add
-    · rw [Int.pow_dvd_pow_iff hp.ne']; exact gcd_dvd_right a c
-    · rw [dvd_neg, Int.pow_dvd_pow_iff hp.ne']; exact gcd_dvd_left a c
-  change _ ∣ (Int.gcd a c : ℤ) at foo
-  apply Int.ofNat_dvd.1 at bar
-  apply Int.ofNat_dvd.1 at foo
-  exact congr_arg ((↑) : ℕ → ℤ) <| Nat.dvd_antisymm foo bar
-
-private theorem hgcdac (P : FreyPackage) : gcd P.a P.c = 1 := by
-  rw [← gcdab_eq_gcdac P.hppos P.hFLT, P.hgcdab]
-
-private theorem hgcdbc (P : FreyPackage) : gcd P.b P.c = 1 := by
-  rw [← gcdab_eq_gcdac P.hppos, gcd_comm, P.hgcdab]
-  rw [add_comm]; exact P.hFLT
-
 private theorem habc0 (P : FreyPackage) : P.a * P.b * P.c ≠ 0 :=
   mul_ne_zero (mul_ne_zero P.ha0 P.hb0) P.hc0
 
 private theorem freyCurveInt_map (P : FreyPackage) :
     (freyCurveInt P).map (algebraMap ℤ ℚ) = freyCurve P := by
   have two_dvd_b : 2 ∣ P.b := (ZMod.intCast_zmod_eq_zero_iff_dvd P.b 2).1 P.hb2
+  have h16 : 16 ∣ P.b ^ P.p :=
+    (pow_dvd_pow_of_dvd two_dvd_b 4).trans (pow_dvd_pow P.b (by linarith [P.hp5]))
   ext
   · rfl
   · change (((P.b ^ P.p - 1 - P.a ^ P.p) / 4 : ℤ) : ℚ) = (P.b ^ P.p - 1 - P.a ^ P.p) / 4
@@ -152,10 +123,7 @@ private theorem freyCurveInt_map (P : FreyPackage) :
     · norm_cast
     · rw [sub_sub]
       apply Int.dvd_sub
-      · calc
-          (4 : ℤ) = 2 ^ 2 := by norm_num
-          _ ∣ P.b ^ 2 := pow_dvd_pow_of_dvd two_dvd_b 2
-          _ ∣ P.b ^ P.p := pow_dvd_pow P.b (by linarith [P.hp5])
+      · exact dvd_trans (by norm_num : (4 : ℤ) ∣ 16) h16
       · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).1
         push_cast
         rw [P.ha4, show (3 : ZMod 4) = -1 from rfl, neg_one_pow_eq_ite, ite_eq_right]
@@ -166,11 +134,7 @@ private theorem freyCurveInt_map (P : FreyPackage) :
   · change ((-(P.a ^ P.p) * (P.b ^ P.p) / 16 : ℤ) : ℚ) = -(P.a ^ P.p) * (P.b ^ P.p) / 16
     rw [Rat.intCast_div]
     · norm_cast
-    · calc
-        (16 : ℤ) = 2 ^ 4 := by norm_num
-        _ ∣ P.b ^ 4 := pow_dvd_pow_of_dvd two_dvd_b 4
-        _ ∣ P.b ^ P.p := pow_dvd_pow P.b (by linarith [P.hp5])
-        _ ∣ _ := Int.dvd_mul_left _ _
+    · exact dvd_mul_of_dvd_right h16 _
   · rfl
 
 private theorem freyCurve_Δ (P : FreyPackage) :
@@ -197,30 +161,26 @@ private theorem c₄Int_eq_sub (P : FreyPackage) :
   rw [c₄Int, ← P.hFLT, mul_pow]
   ring
 
+/-- For a Frey package `(a, b, c, p)`, the powers `(ab)ᵖ` and `cᵖ` are coprime. -/
+private theorem coprime_pow_mul_pow (P : FreyPackage) :
+    IsCoprime ((P.a * P.b) ^ P.p) (P.c ^ P.p) := by
+  have hab : IsCoprime P.a P.b := Int.isCoprime_iff_gcd_eq_one.mpr (Int.ofNat_inj.mp P.hgcdab)
+  have h : IsCoprime (P.a ^ P.p) (P.b ^ P.p) := hab.pow
+  rw [mul_pow, ← P.hFLT]
+  apply IsCoprime.mul_left
+  · simpa only [mul_one] using h.mul_add_left_right 1
+  · simpa only [mul_one] using h.symm.add_mul_left_right 1
+
 private theorem not_dvd_c₄Int (P : FreyPackage) {q : ℤ} (hq : Prime q)
     (hqbad : q ∣ P.a * P.b * P.c) : ¬q ∣ c₄Int P := by
+  rw [c₄Int_eq_sub]
   intro hdvd
-  rcases hq.dvd_mul.mp hqbad with hab | hc
-  · rcases hq.dvd_mul.mp hab with ha | hb
-    · have hqb : ¬q ∣ P.b := fun hb =>
-        hq.not_isUnit (isUnit_of_dvd_one (P.hgcdab ▸ dvd_gcd ha hb))
-      have hqap : q ∣ P.a ^ P.p := dvd_pow ha P.hp0
-      rw [c₄Int, dvd_add_right (dvd_add (dvd_pow hqap two_ne_zero)
-        (dvd_mul_of_dvd_left hqap _))] at hdvd
-      exact hqb (hq.dvd_of_dvd_pow (hq.dvd_of_dvd_pow hdvd))
-    · have hqa : ¬q ∣ P.a := fun ha =>
-        hq.not_isUnit (isUnit_of_dvd_one (P.hgcdab ▸ dvd_gcd ha hb))
-      have hqbp : q ∣ P.b ^ P.p := dvd_pow hb P.hp0
-      rw [c₄Int, add_assoc, dvd_add_left (dvd_add (dvd_mul_of_dvd_right hqbp _)
-        (dvd_pow hqbp two_ne_zero))] at hdvd
-      exact hqa (hq.dvd_of_dvd_pow (hq.dvd_of_dvd_pow hdvd))
-  · have hqa : ¬q ∣ P.a := fun ha =>
-      hq.not_isUnit (isUnit_of_dvd_one (P.hgcdac ▸ dvd_gcd ha hc))
-    have hqb : ¬q ∣ P.b := fun hb =>
-      hq.not_isUnit (isUnit_of_dvd_one (P.hgcdbc ▸ dvd_gcd hb hc))
-    rw [c₄Int_eq_sub, dvd_sub_right (dvd_pow (dvd_pow hc P.hp0) two_ne_zero)] at hdvd
-    rcases hq.dvd_mul.mp (hq.dvd_of_dvd_pow hdvd) with h | h
-    exacts [hqa h, hqb h]
+  have h := dvd_iff_dvd_of_dvd_sub hdvd
+  have hab : q ∣ (P.a * P.b) ^ P.p := by
+    rcases hq.dvd_mul.mp hqbad with hab | hc
+    · exact dvd_pow hab P.pp.ne_zero
+    · exact h.mp (dvd_pow (dvd_pow hc P.pp.ne_zero) two_ne_zero)
+  exact hq.not_isUnit (P.coprime_pow_mul_pow.pow_right.isUnit_of_dvd' hab (h.mpr hab))
 
 private theorem freyCurveInt_c₄ (P : FreyPackage) : (freyCurveInt P).c₄ = c₄Int P := by
   have h : (algebraMap ℤ ℚ) (freyCurveInt P).c₄ = ((c₄Int P : ℤ) : ℚ) := by
@@ -259,20 +219,12 @@ private theorem padicValInt_freyCurveInt_Δ (P : FreyPackage) {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) :
     padicValInt q (freyCurveInt P).Δ =
       2 * P.p * padicValInt q (P.a * P.b * P.c) := by
-  haveI : Fact q.Prime := ⟨hq⟩
-  have hqZ : Prime (q : ℤ) := Nat.prime_iff_prime_int.mp hq
-  have hq28 : ¬ (q : ℤ) ∣ 2 ^ 8 := by
-    intro h
-    have h2 : (q : ℤ) ∣ 2 := hqZ.dvd_of_dvd_pow h
-    have h2' : q ∣ 2 := by exact_mod_cast h2
-    exact hq2 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h2')
-  have hmul : padicValInt q ((freyCurveInt P).Δ * 2 ^ 8) =
-      padicValInt q (freyCurveInt P).Δ := by
-    rw [padicValInt.mul (freyCurveInt_Δ_ne_zero P) (by norm_num),
-      padicValInt.eq_zero_of_not_dvd hq28, add_zero]
-  rw [← hmul, freyCurveInt_Δ_mul]
-  simp only [padicValInt, Int.natAbs_pow]
-  exact padicValNat.pow _ _
+  have : Fact q.Prime := ⟨hq⟩
+  have h := congrArg (padicValInt q) P.freyCurveInt_Δ_mul
+  rw [padicValInt.mul P.freyCurveInt_Δ_ne_zero (by norm_num)] at h
+  have h₂ : padicValInt q (2 ^ 8) = 0 := multiplicity_prime_prime_pow 8 hq2
+  rw [h₂, add_zero] at h
+  simpa only [padicValInt, Int.natAbs_pow, Nat.multiplicity_pow] using h
 
 private theorem p_dvd_padicValInt_freyCurveInt_discr (P : FreyPackage) {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) :

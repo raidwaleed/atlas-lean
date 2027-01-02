@@ -41,6 +41,14 @@ Stationarity, weak convergence, the decay of the Jacobi modes and the
 moment expansion with its coefficients are derived here, as are the criteria
 for when $\lambda_1$ occurs and which rate is slowest.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Convergence of all moments gives weak convergence on $[0,1]$, since [compactly supported measures are determined by their moments](../../../../Analysis/harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/ext-of-forall-integral-pow-eq-of-compl-i.md). The Beta law is stationary by [the zero probability flux of the Beta density](flux-beta-pdfreal.md).
+
+For example, $\mathbb{E}_x[X_t] = \theta_1/\theta + (x - \theta_1/\theta)\, e^{-\theta t/2}$. For $\theta_1 = \theta_2 = 1$ and $x = 0$, $\mathbb{E}[X_t^2] - 1/3 = -\frac{1}{2} e^{-t} + \frac{1}{6} e^{-3t}$. The limit does not depend on $x$.
+
 ## Depends on
 
 - [Wright–Fisher generator with two-way mutation](mutation-generator.md)

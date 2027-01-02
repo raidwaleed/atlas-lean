@@ -21,7 +21,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Global continuation for a globally Lipschitz source in the natural inhomogeneous energy space for a strictly hyperbolic constant principal part
 4. Reduction of $u_{ttt}-c^2\Delta u_t=F(u_t)$ to a semilinear wave equation followed by time integration
 5. Finite propagation of support for the third-order model with smooth locally Lipschitz source satisfying $F(0)=0$ by the wave cone energy estimate
-6. Finite-time blow-up of spatially constant periodic solutions for a positive superlinear power of the velocity and positive initial velocity and acceleration
+6. Finite-time blow-up of spatially constant solutions on a torus for a positive superlinear power of the velocity and positive initial velocity and acceleration
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

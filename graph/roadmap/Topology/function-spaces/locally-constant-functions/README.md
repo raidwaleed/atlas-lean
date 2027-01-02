@@ -12,4 +12,4 @@ Equivalently every point has a neighbourhood on which $f$ is constant. Locally c
 
 ## In Mathlib
 
-- [Locally constant functions into a topological algebra form a subalgebra of the continuous functions, via an algebra map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/LocallyConstant.lean#L52 "LocallyConstant.toContinuousMapAlgHom")
+- [Locally constant functions into a topological algebra form a subalgebra of the continuous functions, via an algebra map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/LocallyConstant.lean#L54 "LocallyConstant.toContinuousMapAlgHom")

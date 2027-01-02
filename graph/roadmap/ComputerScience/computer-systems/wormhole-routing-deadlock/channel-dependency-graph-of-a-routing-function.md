@@ -8,7 +8,7 @@ The channel dependency graph of a deterministic routing function has the network
 
 **Channel dependency graph.** The *channel dependency graph* of $I$ and $R$ is the directed graph $D = G(C, E)$ in which $(c_i, c_j) \in E$ if and only if $c_j$ immediately follows $c_i$ on the route of some message; equivalently, $c_j = R(c_i, n)$ for some destination $n$ such that $c_i$ lies on a route to $n$ and does not end at $n$. Since $R(c, n) \neq c$, $D$ has no loops (1-cycles).
 
-This restricts Dally and Seitz's Definition 3, $E = \{(c_i, c_j) : R(c_i, n) = c_j \text{ for some } n \in N\}$, to the pairs $(c_i, n)$ that occur on routes. Read over all destinations, that definition gives every channel an outgoing edge, because $R$ is total and never routes a channel to itself, so on a finite network the graph would always contain a cycle; the restricted graph is the one their acyclicity arguments and examples use.
+This restricts Dally and Seitz's Definition 3, $E = \{(c_i, c_j) : R(c_i, n) = c_j \text{ for some } n \in N\}$, to the pairs $(c_i, n)$ that occur on routes. Read over all destinations, that definition gives every channel an outgoing edge, because $R$ is total and never routes a channel to itself, so on a finite network with at least one channel (assumed here; source not consulted) the graph would always contain a cycle; the restricted graph is the one their acyclicity arguments and examples use. The channel is needed because a network without channels has an empty dependency graph.
 
 **Virtual channels.** A physical channel may be split into a group of *virtual channels* that share its wires but each have their own queue; in this definition each virtual channel is a separate element of $C$, so splitting channels changes $D$.
 

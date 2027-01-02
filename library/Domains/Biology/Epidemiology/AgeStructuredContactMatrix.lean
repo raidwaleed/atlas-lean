@@ -111,7 +111,7 @@ private theorem spectralRadius_smul_map (c : ℝ) (A : Matrix κ κ ℝ) :
     refine iSup_congr fun μ => ?_
     rw [ENNReal.mul_iSup]
     refine iSup_congr fun _ => ?_
-    rw [smul_eq_mul, nnNorm_mul, ENNReal.coe_mul]
+    rw [smul_eq_mul, eNorm_mul, eNorm_eq_nnNorm (c : ℂ)]
 
 /-- Similarity preserves the spectral radius: `ρ(P A P⁻¹) = ρ(A)` for invertible `P`. -/
 private theorem spectralRadius_conj {P : Matrix κ κ ℝ} (hP : IsUnit P) (A : Matrix κ κ ℝ) :

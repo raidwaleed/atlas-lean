@@ -20,6 +20,9 @@ from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
+
 if __package__:
     from . import fragments
     from . import graph_batch as batch
@@ -42,6 +45,88 @@ def rendered(text: str) -> str:
     return "\n".join('<p dir="auto">' + "<br>\n".join(html.escape(line.strip(), quote=False)
                                                        for line in part.strip("\n").split("\n")) + "</p>"
                      for part in paragraphs)
+
+
+class AuthorLines(unittest.TestCase):
+    """What a `Graph:` line and a `No page:` line of a pull request's description say."""
+    A, B, C = ("af_" + digit * 24 for digit in "abc")
+
+    def test_a_graph_line_gives_a_page_the_declaration_right_after_its_id(self) -> None:
+        a, b, c = self.A, self.B, self.C
+        for line, names in (
+                (f"{a}, {b} {c} new", {a: "", b: "", c: ""}), (f"new; {a} (new).", {a: ""}),
+                (f"{a} (Ext.one), {b} (one'_₂) new", {a: "Ext.one", b: "one'_₂"}),
+                (f"{a} -> Ext.one; {b}→Ext.«a, (b)».x.", {a: "Ext.one", b: "Ext.«a, (b)».x"}),
+                (f"{a} {b} Ext.one", {a: "", b: "Ext.one"}), (f"{a} one, {a}", {a: "one"}),
+                # Anything more: the batch follows none of it.
+                (f"{a} (fixed) new", {a: "fixed"}), (f"{a} (retired, now {b})", None), (f"{a} retired into {b}", None),
+                (f"intermediate step of {a}, {b}", None), (f"{a} (Ext.one) for the case p odd", None),
+                (f"{a} and {b}", {a: "and", b: ""}), (f"none, {a}", None), (f"{a} af_ABC", None),
+                (f"{a} -> af_ABC", None),
+                # A name that does not stand right after an id may be any declaration.
+                (f"{a}, Ext.one", None), (f"Ext.one -> {a}", None), (f"{a}: Ext.one", None),
+                (f"{a} (Ext.one, Ext.two)", None), (f"{a} Ext.one Ext.two", None),
+                # Nor is a name one that is not whole; and a name may hold what looks like an id.
+                (f"{a} (Ext..one)", None), (f"{a} Ext..one", None), (f"{a} Ext«one»", None), (f"{a} (.Ext.one)", None),
+                (f"{a} (Ext.one.)", None), (f"{a} (Ext.«»)", None), (f"{a} («_root_».Ext.one)", None),
+                (f"{a} (Ext.{b})", {a: f"Ext.{b}"}), (f"{a} ({b})", {a: "", b: ""}), (f"{a} Ext..{b}", None),
+                # Full names after `new`, which ask pages for their declarations, count for nothing here.
+                ("new Cslib.Complexity.PolyTimeCore.exists_fst_time", {}), (f"{a} new Ext.one", {a: ""}),
+                (f"{a} (Ext.one), {b} New Ext.two, `Ext.«x y»`,ext_three.", {a: "Ext.one", b: ""}),
+                (f"new one'_₂, {a}; new `Group`, OreExtension {b} Ext.one", {a: "", b: "Ext.one"}),
+                (f"new Ext.{a}, {b}", {b: ""}),
+                # But nothing else may follow it: an ordinary word, a name that is not whole, or another sign.
+                (f"{a} new theorem", None), (f"{a}, new Theorem.", None), (f"new lemma, {a}", None),
+                (f"new theorem. {a}", None), (f"new Ext., {a}", None), (f"new Ext.one, Ext., {a}", None),
+                (f"new Ext.one. {a}", None), (f"{a} new Ext.one..", None), (f"{a} new `Ext.one`)", None),
+                (f"new Ext.one ({a})", None), (f"{a} (new Ext.one, {b})", None), (f"new Ext.one ( {a}", None),
+                (f"{a} new Ext.one Ext.two", None), (f"{a} new Ext.one and Ext.two", None), (f"new Ext..one {a}", None),
+                (f"{a} new Ext.one (Ext.two)", None), (f"{a} (new Ext.one)", None), (f"{a} new (Ext.one)", None),
+                (f"{a} new: Ext.one", None), (f"{a} new, Ext.one", None), (f"{a} new `Ext.one", None),
+                (f"{a} new `see Ext.one`", None), (f"new `{a}`", None), (f"{a} new 3", None),
+                (f"{a} new af_ABC", None)):
+            with self.subTest(line=line):
+                given = names and {article: {name} - {""} for article, name in names.items()}
+                self.assertEqual(batch.graph_names(line), given)
+
+    def test_the_lines_of_a_description_count_as_the_rendering_shows_them(self) -> None:
+        a = self.A
+        line = f"No page: Ext.step (intermediate step of {a})"
+        shown = {1: line, 2: f"Graph: {a} (Ext.one)\n{line}\nno page: Ext.«a b»  (intermediate step of {a}) ",
+                 3: "Graph: none\nGraph: update 5 pages", 7: f"Graph: {a} (Ext.one)\nGraph: {a} fixed it",
+                 14: f"Graph: {a}\nGraph: none\nGraph: see Ext.one"}
+        bodies = {number: batch.body(text, False, rendered(text)) for number, text in shown.items()}
+        bodies[4] = batch.body(f"- {line}", False, f"<ul><li>{line}</li></ul>")
+        bodies[5], bodies[6] = batch.body(line, True, rendered(line)), batch.body(line)
+        bodies[8] = batch.body("", False, None, True)
+        # One line it reads, and one it does not: of its own label in code, and labelled in another case.
+        bodies[15] = batch.body(f"Graph: {a}\n\nGraph: `{self.B}` (Ext.one)", False,
+                                f'<p dir="auto">Graph: {a}</p>\n<p dir="auto">Graph: <code>{self.B}</code> '
+                                '(Ext.one)</p>')
+        bodies[16] = batch.body(f"Graph: {a}\ngraph: {self.B}", False, rendered(f"Graph: {a}\ngraph: {self.B}"))
+        # Names after `new`, on lines of their own or beside a page's id, in code or not.
+        asked = f"Graph: {a} (Ext.one), New `Ext.two`, Ext.three\nGraph: new Ext.four\nGraph: new `Ext.five`"
+        for number, text in ((17, asked), (18, f"{asked} and `Ext.six`"), (19, f"{asked}\nGraph: {a} `Ext.six` new")):
+            bodies[number] = batch.body(text, False, re.sub("`([^`]*)`", r"<code>\1</code>", rendered(text)))
+        for number, value in enumerate(("Ext.step", f"Ext.step (step of {a})",
+                                        f"Ext.step (its page {a} is named by the merged row that stated it)",
+                                        "Ext.step (intermediate step of af_abc)"), 9):
+            bodies[number] = batch.body(f"No page: {value}", False, rendered(f"No page: {value}"))
+        with patch.object(batch, "merged_pull_requests", return_value=[(number, "m" * 40) for number in range(1, 20)]):
+            found, notes = batch.author_lines("b" * 40, "c" * 40, bodies)
+        self.assertEqual([found[number].steps for number in (9, 10, 11)], [[("Ext.step", "")]] * 3)
+        self.assertEqual({number: (lines.names, lines.steps) for number, lines in found.items() if not lines.unclear},
+                         {1: ({}, [("Ext.step", a)]), 2: ({a: {"Ext.one"}}, [("Ext.step", a), ("Ext.«a b»", a)]),
+                          17: ({a: {"Ext.one"}}, [])})
+        self.assertEqual({number: lines.unclear for number, lines in found.items() if lines.unclear}, {
+            **dict.fromkeys((4, 15, 16, 19), "one of its `Graph:` or `No page:` lines is labelled another way, or "
+                                             "GitHub does not show it as a line of plain text"),
+            **dict.fromkeys((7, 14, 18), "its `Graph:` line says more than its pages, the declaration that states each "
+                                         "and `new`"),
+            **dict.fromkeys(range(9, 13), "one of its `No page:` lines is not `No page: <Lean name> (intermediate step "
+                                          "of af_…)`")})
+        self.assertEqual(notes, ["#5: its `No page:` lines are left out: its description was edited after the merge",
+                                 "#6: its `No page:` lines are left out: its rendering is not known"])
 
 
 class RunSync(unittest.TestCase):
@@ -109,6 +194,26 @@ class Releases(unittest.TestCase):
                                                 "batch does not withhold for it: it withholds nothing for it")
         with self.assertRaisesRegex(batch.BatchError, "^its Graph-sync-release trailer releases `Ext.gone`"):
             batch.release_plan(plan, [release], "b" * 40, "c" * 40, "its Graph-sync-release trailer")
+
+    def test_a_declaration_in_a_namespace_internal_is_not_released(self) -> None:
+        article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/two.md"
+        plan = batch.LinkPlan(left=[(article, page, "#1 names it", ["Ext.Internal.step", "Ext.kept"])])
+        release = batch.Release(article, 2, "Ext.kept", ("Ext.Internal.step",))
+        with self.assertRaises(batch.BatchError) as raised:
+            batch.release_plan(plan, [release], "b" * 40, "c" * 40)
+        self.assertEqual(str(raised.exception), f"--release releases `Ext.Internal.step` for {article} (`{page}`): a "
+                                                "declaration in a namespace `Internal` gets no page of its own")
+
+    def test_a_declaration_its_author_gives_no_page_is_not_released(self) -> None:
+        article, page = "af_" + "a" * 24, "Algebra/groups/sylow-theorems/two.md"
+        # On a line of its pull request, or in a page's row.
+        for word in ({"steps": [batch.Step("Ext.step", "af_" + "b" * 24, 1)]}, {"listed": ["Ext.step"]}):
+            plan = batch.LinkPlan(left=[(article, page, "#1 names it", ["Ext.kept", "Ext.step"])], **word)
+            with self.subTest(word=word), self.assertRaises(batch.BatchError) as raised:
+                batch.release_plan(plan, [batch.Release(article, 2, "Ext.kept", ("Ext.step",))], "b" * 40, "c" * 40)
+            self.assertEqual(str(raised.exception), f"--release releases `Ext.step` for {article} (`{page}`), which a "
+                                                    "`No page:` line of the pull request that adds it, or a row that "
+                                                    "lists it as a step, gives no page")
 
 
 class ReleaseBase(unittest.TestCase):
@@ -326,6 +431,10 @@ class PlaceLines(unittest.TestCase):
             with self.subTest(hidden=hidden):
                 self.assertEqual(batch.visible_lines(hidden + '\n<p dir="auto">Place: MathlibExt/A/G -&gt; '
                                                      'Algebra/rings</p>'), ["MathlibExt/A/G -> Algebra/rings"])
+        # Code after `new` on a `Graph:` line counts as text in backticks, but not within another element.
+        self.assertEqual(batch.visible_lines('<p dir="auto">Graph: new <code>Ext.one</code><br>\n<em>Graph: new '
+                                             '<code>Ext.two</code><br>\nGraph: new</em></p>', batch.GRAPH),
+                         ["new `Ext.one`"])
 
     def test_a_module_a_field_and_maybe_a_topic(self) -> None:
         self.assertEqual(batch.parse_place("MathlibExt/Algebra/Rings -> Algebra/groups"),
@@ -835,6 +944,15 @@ class Describe(unittest.TestCase):
                                          "state it, is gone or deprecated on `main` now: compare what replaced it, if "
                                          "anything, with the page", []),
                          "- `A/b.md`, #26: a candidate is gone or deprecated")
+        self.assertEqual(batch.left_line("A/b.md", "`Ext.a`, the one declaration in its topic that #26 adds and that "
+                                         "could state it, is a Lean `def` on `main` now, and the page records the kind "
+                                         "`theorem`: linking it is an editor's call", ["Ext.a"]),
+                         "- `A/b.md`, #26: its one candidate is of another sort now; 1 given no page")
+        self.assertEqual(batch.left_line("A/b.md", "#4 names it; the batch cannot safely move its own dependency "
+                                         "sections (text after \"None\", a section the page has twice, notes it holds "
+                                         "already, or text that the site would then show otherwise): linking it is an "
+                                         "editor's call", ["Ext.a"]),
+                         "- `A/b.md`, #4: its own dependency sections are for an editor to move; 1 given no page")
         # A clause ends at a "; " outside code only.
         self.assertEqual(batch.left_line("A/c.md", "#6 names it; it holds `Ext.«a; b»` back: relinking it is an "
                                          "editor's call", []), "- `A/c.md`, #6: it holds a declaration back")
@@ -1641,6 +1759,173 @@ class LinkedRows(unittest.TestCase):
         text = ("# A\n\n## DEPENDS ON\n\n- [C][c]\n- [D](d.md \"D\")\n\n```\n[E](e.md)\n```\n\n[c]: c.md\n")
         self.assertEqual(batch.own_prerequisites(text), (["c.md", "d.md"], []))
         self.assertIsNone(batch.own_prerequisites("No title.\n\n## Depends on\n\n- [C](c.md)\n"))
+
+    # The pages of a graph, and what a page's two dependency sections become in it: each with whether the page is linked
+    # to a proved statement, the section it goes to the end of, and the line it stands under there.
+    FILES = {"x/a.md", "x/b.md", "x/c.md", "x/d.md", "x/s.md", "x/b.png", "codes/five-qubit-code.md", "codes/README.md"}
+    PLACES = (("Depends on", False, "Remarks", "The statement uses:"),
+              ("Depends on", True, "Remarks", "The statement uses:"),
+              ("Proof depends on", False, "Proof sketch", "The proof uses:"),
+              ("Proof depends on", True, "Proof sketch", "One proof uses:"))
+
+    def notes(self, text: str, proved: bool = False) -> dict[str, str] | None:
+        """What a page keeps of its own dependency sections, by the section it goes to the end of, when the batch links
+        it to a statement still to prove, or to a *proved* one; None for an editor's page."""
+        return batch.own_notes("x/a.md", text, self.FILES, proved) if batch.cut_exactly("x/a.md", text) else None
+
+    def moves(self, said: str, kept: bool | None, open_proof: bool | None = None) -> None:
+        """Checks that a dependency section that says *said* moves whole when a page is linked (*kept*), goes, or keeps
+        the page an editor's (None); for the proof of a statement still to prove, *open_proof* when it is given."""
+        for section, proved, title, lead in self.PLACES:
+            with self.subTest(said=said, section=section, proved=proved):
+                moves = kept if open_proof is None or proved or section == "Depends on" else open_proof
+                text = f"# A\n\nA holds.\n\n## {section}\n\n{said}\n\n## Sources\n\n- A book.\n"
+                notes = {title: f"{lead}\n\n{said}"} if moves else {}
+                self.assertEqual(self.notes(text, proved), notes if moves is not None else None)
+                new = f"## {title}\n\n{lead}\n\n{said}\n\n" if moves else ""
+                self.assertEqual(batch.linked_text(text, notes), f"# A\n\nA holds.\n\n{new}## Sources\n\n- A book.\n")
+
+    def test_a_dependency_section_that_only_links_pages_goes(self) -> None:
+        # The build writes its links from the Lean, which does not record what a proof still to come needs.
+        code = "[The $[[5, 1, 3]]$\n  `a[0] <b>` code (part 2)](../codes/five-qubit-code.md#distance)"
+        for said in ("- [B](b.md)", f"- [B](b.md), {code}, and\n  [D<:](d.md).\n* [Codes](../codes/README.md) and {code}",
+                     "1. [The arc $[0, 1)$ of $p<q$](b.md)\n\n2. [C \\[x\\] [y]](c.md),", "[B](b.md) and\n[C](c.md)."):
+            self.moves(said, False, open_proof=True)
+        # A section that says anything else is no list of links: a word, another sign, a comment, a link in another form,
+        # to another site or to no page, one whose text holds a link, an image or HTML, and what the site shows as code
+        # or as no link.
+        for said in ("[B](b.md) or [C](c.md)", "See [B](b.md)", "[B](b.md); [C](c.md)", "[B](b.md): [C](c.md)",
+                     "**[B](b.md)**", "[B](b.md) <!-- for p = 2 -->", "[B](b.md \"for p = 2\")", "[B](<b.md>)", "[B][b]",
+                     "[B](https://example.org/b.md)", "[B](//example.org/b.md)", "[B](/x/b.md)", "[B](gone.md)", "[B](b.png)",
+                     "[B](#b)", "[![B](b.png)](b.md)", "[![B][b]](b.md)", "![B](b.md)", "[B <i>x</i>](b.md)",
+                     "[B, by [E](https://example.org)](b.md)", "[B\n\n  for $p = 2$](b.md)",
+                     "[B <!-- old -->](b.md)", "`[B](b.md)`", "$[B](b.md)$", "[B](b.md)\n    - [C](c.md)",
+                     "[B](b.md)\n\n    [C](c.md)"):
+            self.moves(f"- [D](d.md)\n- {said}", True)
+        self.moves("    [B](b.md)", True)
+
+    def test_a_dependency_section_that_says_more_moves_whole(self) -> None:
+        for said in (
+                # Words speak of the links beside them: the real proof of a page on permutations, and a list's last item.
+                "- [Permutations as labelled sets of cycles](b.md)\n- [Cycles of atoms marked by their length](c.md)\n"
+                "- The left side is the marked series of permutations. By the first page above this class is the set\n"
+                "  construction on the class of cycles.\n- The second page gives the series of the cycles, $\\sum_j$.",
+                "- [B](b.md)\n- [C](c.md)\n- The last lemma is optional.", "1. [B](b.md)\n2. [C](c.md)\n\nBy the second.",
+                "- [B](b.md), for $p = 2$\n- [C](c.md)", "Zorn's lemma", "The source's proof (p. 3):\n\n- [B](b.md)",
+                # A question keeps its answer.
+                "Does the proof need the axiom of choice?\n\nNone.", "- [B](b.md)\n- None.",
+                # Blank lines, formulas, code, tables, quotes, headings and comments stay as they are.
+                "- [B](b.md)\n\n- [C](c.md): let\n\n    $$\n    x = 1\n    $$\n\n    - It is $1$.\n- [D](d.md)",
+                "```\na\n\nb\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n> - [B](b.md)\n\n### C  \n\n<!-- See p. 3. -->\n\nEnd"):
+            self.moves(said, True)
+
+    def test_a_dependency_section_that_lists_nothing(self) -> None:
+        for said in batch.EMPTY:
+            self.moves(said, False)
+            # Nothing else may stand in its section: an editor reads what does.
+            for more in (f"- {said}", f"    {said}", f"{said} It is short.", f"{said}\n\n- [B](b.md)", f"{said} <!-- ? -->"):
+                self.moves(more, None if batch.UNSURE.match(said) else True)
+        for said in ("None. At $x=0$ the extension is defined by continuity.", "None; f and F denote different functions.",
+                     "None beyond the statement\nprerequisites.", "*None.* It is short.", "No page of this wiki.",
+                     "Nothing: it is open.", "1. None beyond Lemma 3.", "No pages are needed."):
+            self.moves(said, None)
+        for said in ("This relation is not definable.", "Proof.", "No, by parity.", "Nonempty finite sets.",
+                     "- [Nothing below the least length](b.md), for $p = 2$"):
+            self.moves(said, True)
+
+    def test_where_a_linked_page_keeps_what_its_dependency_sections_say(self) -> None:
+        statement, proof = "## Depends on\n\n- [S](s.md), here\n\n", "## Proof depends on\n\n- [B](b.md)\n\n"
+        remarks, sources = "## Remarks\n\nOne.\n\n", "## Sources\n\n- A book.\n"
+        sketch, uses = "## Proof sketch\n\n1. A step.\n2. The end.\n", "The proof uses:\n\n- [B](b.md)"
+        states = "The statement uses:\n\n- [S](s.md), here"
+        new, noted = f"## Proof sketch\n\n{uses}\n\n", f"## Remarks\n\n{states}\n\n"
+        for before, after in (
+                # New sections where the lists began, but before the sources; else at the end of the page.
+                (statement + proof + sources, new + noted + sources), (statement + proof, new + noted),
+                ("## Context\n\nOne.\n\n" + statement + proof + "## Expansion\n\nTwo.\n\n" + sources,
+                 "## Context\n\nOne.\n\n" + new + noted + "## Expansion\n\nTwo.\n\n" + sources),
+                (sources + "\n" + statement + proof, new + noted + sources),
+                (statement + "## Expansion\n\nTwo.\n\n" + proof + sources,
+                 new + noted + "## Expansion\n\nTwo.\n\n" + sources),
+                # At the end of the page's own, wherever those are.
+                (statement + proof + remarks + sources, new + remarks + states + "\n\n" + sources),
+                (remarks + sources + "\n" + statement + proof, remarks + states + "\n\n" + new + sources),
+                (f"{sketch}\n{statement}{proof}{sources}", f"{sketch}\n{uses}\n\n{noted}{sources}"),
+                (f"{statement}{proof}{sketch}\n{sources}", f"{noted}{sketch}\n{uses}\n\n{sources}"),
+                (statement + proof + sketch, f"{noted}{sketch}\n{uses}\n"),
+                # In the section the page gives its proof in, whatever its title.
+                *((f"{statement}{proof}## {title}\n\nClear.\n\n{sources}",
+                   f"{noted}## {title}\n\nClear.\n\n{uses}\n\n{sources}")
+                  for title in ("Proof", "Proof outline", "Proof idea", "Proof route", "Proof strategy")),
+                (f"## Proof\n\nClear.\n\n{statement}{proof}{sketch}",
+                 f"## Proof\n\nClear.\n\n{noted}{sketch}\n{uses}\n")):
+            with self.subTest(before=before):
+                text = f"# A\n\nA holds.\n\n{before}"
+                self.assertEqual(batch.linked_text(text, self.notes(text)),
+                                 f"# A\n\nA holds.\n\n{after}".rstrip("\n") + "\n")
+
+    def test_a_page_whose_dependency_sections_an_editor_moves(self) -> None:
+        # A sketch with a heading in a code block or an HTML block, or with one the sync does not read, one that the
+        # section would stand inside, one whose own heading the sync does not read, a section whose heading it does not,
+        # and a heading, elsewhere or in the section, whose address on the page a new sketch would take.
+        proof, sketch = "## Proof depends on\n\n- [B](b.md)\n\n", "## Proof sketch\n\n1. A step.\n2. The end.\n"
+        statement, uses = "## Depends on\n\n- [B](b.md), here\n\n", "- [C](c.md), here\n"
+        for before in (f"{proof}{sketch}\n```\n## Step\n```\n", f"{proof}{sketch}\n<div>\n## Step\n</div>\n",
+                       f"{proof}{sketch}\n##\tStep\n", f"{proof}{sketch}\n<div>\nA step.\n",
+                       f"{proof}## **Proof sketch**\n\n1. A step.\n", f"{proof}## Proof Sketch\n\n1. A step.\n",
+                       f"## Depends on\n\nNone.\n\n {proof}", f"{proof}## Remarks\n\n### Proof sketch\n\nOne.\n",
+                       f"{proof}### Proof sketch\n\nOne.\n",
+                       # One of its dependency sections twice, whatever they say, or the section one goes to; and one
+                       # that holds such a line already.
+                       f"{proof}{proof}", f"{statement}{sketch}\n{statement}", "## Depends on\n\nNone.\n\n" * 2,
+                       f"{proof}{sketch}\n{sketch}", f"{statement}## Remarks\n\nOne.\n\n## Remarks\n\nTwo.\n",
+                       f"{proof}{sketch}\nThe proof uses:\n\n{uses}", f"{proof}## Proof\n\nOne proof uses:  \n\n{uses}",
+                       f"{statement}## Remarks\n\nThe statement uses:\n\n{uses}"):
+            with self.subTest(before=before):
+                self.assertIsNone(self.notes(f"# A\n\nA holds.\n\n{before}"))
+
+    def test_a_link_defined_in_a_dependency_section_keeps_its_page_an_editors(self) -> None:
+        # The definition would go with the section, and a link elsewhere on the page with it, whatever the page is
+        # linked to, or the link's title, were it to differ in a space from another definition's; one that nothing
+        # else uses may go.
+        rings = "[r]: ../../rings/README.md \"All  rings\""
+        for title in ("Depends on", "Proof depends on"):
+            for use, exact in (("Reduce to [rings][r].", False), ("Reduce to rings.", True),
+                               (f"Reduce to [rings][r].\n\n{rings}", True),
+                               (f"Reduce to [rings][r].\n\n{rings.replace('  ', ' ')}", False)):
+                with self.subTest(title=title, use=use):
+                    text = (f"# A\n\nA holds.\n\n## Proof sketch\n\n{use}\n\n## {title}\n\n- [B](b.md)\n\n"
+                            f"{rings}\n\n## Sources\n\n- A book.\n")
+                    self.assertIs(batch.cut_exactly("a.md", text), exact)
+
+    def test_what_the_site_shows_of_a_page(self) -> None:
+        # The blocks of the page after its header's: space for space, and with the text that stands in none.
+        page = "# A\n\nTwo  `a  b`\u00a0c.</p> By  [B](b.md \"The  B\").\n\n## Proof *sketch*\n\n- C\n"
+        link = '<a href="b.md" title="The  B">B</a>'
+        self.assertEqual([block[:3] for block in batch.shown(page)[-6:]], [
+            ("{}", '<h1 id="a">A</h1>', ""), ("{}", "<p>Two  <code>a  b</code>\u00a0c.</p>", " By  "),
+            ("{}", link, "."), ("{}", "<p />", ""),
+            ("proof sketch", '<h2 id="proof-sketch">Proof <em>sketch</em></h2>', ""),
+            ("proof sketch", "<ul>\n<li>C</li>\n</ul>", "")])
+        self.assertEqual([block[3] for block in batch.shown(page) if block[3]], [[("b.md", link)]])
+        # Such text in a dependency section stands in no block the batch moves, so the page is an editor's.
+        for proof, moves in (("- [B](b.md)\n\nA step.", True), ("- [B](b.md)\n\nA</p> step.", None),
+                             ("- [B](b.md)</li></ul> A step.", None)):
+            self.moves(proof, moves)
+
+    def test_a_page_the_batch_cannot_compare_is_an_editors(self) -> None:
+        # Markup nested too deep to render, or to write as HTML, and a tag with an attribute that cannot be written so,
+        # whether or not the page has notes: a link of its list may be one Autoform does not read.
+        for sketch in ("\n".join("    " * depth + "- x" for depth in range(400)),
+                       f"{'<span>' * 1100}x{'</span>' * 1100}", "<span {x>x</span>"):
+            for proof in ("- [B](b.md)", "None.", "### [B](b.md \"for this step\")"):
+                with self.subTest(sketch=sketch[:9], proof=proof):
+                    self.assertIsNone(self.notes(f"# A\n\nA holds.\n\n## Proof depends on\n\n{proof}\n\n"
+                                                 f"## Proof sketch\n\n{sketch}\n"))
+        # Nor one it can compare until it holds the notes.
+        shown = batch.shown
+        with patch.object(batch, "shown", side_effect=lambda text: None if "The proof uses" in text else shown(text)):
+            self.assertIsNone(self.notes("# A\n\nA holds.\n\n## Proof depends on\n\n- [B](b.md)\n"))
 
     def test_a_kind_that_is_no_kind(self) -> None:
         for kind in (["theorem"], {"a": 1}, 3, None, "Theorem", "theorem_wanted"):
@@ -3283,7 +3568,7 @@ class Batches(unittest.TestCase):
         # Two candidates as the merge added them, though later Lean takes one away: not linked.
         self.merge(23, lambda: (self.add(wanted, "ren_a"), self.add(wanted, "ren_b")), f"Graph: {a['renamed']}\n")
         self.merge(24, lambda: self.remove(wanted, "ren_b"))
-        # A wanted statement for a page whose own `## Proof depends on` links a page: not linked.
+        # A wanted statement for a page whose own `## Proof depends on` links a page: linked, and the page keeps that.
         self.merge(25, lambda: self.add_text(wanted, "/-- wgap_stmt holds. -/\ntheorem_wanted wgap_stmt : True"),
                    f"Graph: {a['wgap']}\n")
         # The one candidate, renamed by a later pull request: not linked, and what it became gets no page.
@@ -3328,8 +3613,8 @@ class Batches(unittest.TestCase):
             "object": [{"location": {"declaration": "Ext.count_one"}}],
             "extensions": {"org.atlas-wiki": {"seed": seed}}})[1])
         linked = {a["one"]: "Ext.count_one", a["part"]: "Ext.part_thm", a["twice"]: "Ext.twice_b",
-                  a["mixed"]: "Ext.mixed_near", a["gapped"]: "Ext.gap_thm", a["dep"]: "Ext.dep_thm",
-                  a["proofdep"]: "Ext.proofdep_thm", a["defdep"]: "Ext.defdep_def"}
+                  a["gapped"]: "Ext.gap_thm", a["dep"]: "Ext.dep_thm",
+                  a["proofdep"]: "Ext.proofdep_thm", a["defdep"]: "Ext.defdep_def", a["wgap"]: "Ext.wgap_stmt"}
         for article, name in linked.items():
             self.assertEqual(rows[article]["object"], [{"location": {"declaration": name}}])
         self.assertEqual({article: row for article, row in rows.items() if article in before and article not in linked},
@@ -3337,33 +3622,47 @@ class Batches(unittest.TestCase):
         roadmap = self.root / "graph/roadmap"
         page = (roadmap / sylow / "sylow-counting.md").read_text()
         self.assertEqual(page, "# Sylow counting\n\nSylow counting holds.\n\n## Sources\n\n- A book.\n")
-        # A linked page loses its own dependency sections: the build writes those its Lean records.
+        # A linked page loses its own dependency sections: the build writes those its Lean records, as the description
+        # says.
         for name in ("gapped", "dep", "proof-dep", "def-dep"):
             self.assertNotIn("epends on", (roadmap / sylow / f"{name}.md").read_text())
+        self.assertEqual((roadmap / sylow / "wanted-gap.md").read_text(), "# Wanted gap\n\nWanted gap holds.\n\n"
+                         "## Proof sketch\n\nThe proof uses:\n\n- [Proof prerequisite](pre-wanted.md)\n\n"
+                         "## Sources\n\n- A book.\n")
+        self.assertIn("The page keeps its article id and its text; its recorded kind and counterparts go, and so do "
+                      "its own `## Depends on` and `## Proof depends on`, which `sync_wiki.py lean-facts` writes for a "
+                      "linked page from the Lean. One of these that says more than which pages it links stays whole, "
+                      "as notes at the end of `## Remarks` or of the page's section on its proof. A page whose own "
+                      "sections link other pages is linked only to a definition or a proved result, whose Lean records "
+                      "all it uses, or to a statement still to prove, and then keeps the pages its proof needs too. "
+                      "Compare each page with its declaration:\n",
+                      text)
         pages = {path.name for path in roadmap.rglob("*.md")}
         withheld = ["far_thm", "held_fix", "several_a", "several_b", "shared_thm", "two_a", "two_b", "kindless_thm",
-                    "unlisted_thm", "extra_thm", "field_thm", "node_thm", "ren_a", "wgap_stmt", "van_b",
-                    "shouty_thm", "fenced_thm", "inst_helper", "sorried_thm", "mv_b"]
-        for name in ["count_one", "part_thm", "twice_b", "mixed_near", "gap_thm", "dep_thm", "proofdep_thm", "defdep_def",
-                     *withheld]:
+                    "unlisted_thm", "extra_thm", "field_thm", "node_thm", "ren_a", "van_b",
+                    "shouty_thm", "fenced_thm", "inst_helper", "sorried_thm", "mv_b", "mixed_near"]
+        for name in ["count_one", "part_thm", "twice_b", "gap_thm", "dep_thm", "proofdep_thm", "defdep_def",
+                     "wgap_stmt", *withheld]:
             self.assertNotIn(name.replace("_", "-") + ".md", pages)
         for name in ("rings-thm.md", "edited-thm.md", "hidden-thm.md", "mismatch-thm.md", "twice-a.md", "mixed-far.md",
                      "listed-thm.md", "nobody-thm.md", "bold-thm.md", "odd-thm.md", "cased-thm.md"):
             self.assertIn(name, pages)
         self.assertNotIn("van-a.md", pages)
         self.assertNotIn("mv-a.md", pages)
-        self.assertIn("- 8 planned pages that merged pull requests' `Graph:` lines name linked to a declaration; 19 "
-                      "left for an editor, and 20 declarations that may state them given no page.", text)
+        self.assertIn("- 8 planned pages that merged pull requests' `Graph:` lines name linked to a declaration, 1 of "
+                      "them with notes that their own dependency sections held; 19 left for an editor, and 20 "
+                      "declarations that may state them given no page.", text)
         self.assertEqual((roadmap / sylow / "fenced.md").read_text(), "# Fenced\n\nFenced holds.\n\n```\n## Depends on\n"
                          "```\n\nMore prose.\n\n## Sources\n\n- A book.\n")
         for line in (f"- linked `{a['one']}` (kind `theorem`) to `Ext.count_one` (a Lean `theorem`), from #1's `Graph:` "
-                     f"line: `{sylow}/sylow-counting.md`\n",
+                     f"line, inferred: `{sylow}/sylow-counting.md`\n",
                      f"- linked `{a['part']}` (kind `theorem`) to `Ext.part_thm` (a Lean `theorem`), from #16's `Graph:` "
-                     f"line: `{sylow}/part-01/in-part.md`\n",
+                     f"line, inferred: `{sylow}/part-01/in-part.md`\n",
                      f"- linked `{a['twice']}` (kind `theorem`) to `Ext.twice_b` (a Lean `theorem`), from #18's `Graph:` "
-                     f"line: `{sylow}/twice.md`\n",
-                     f"- linked `{a['mixed']}` (kind `theorem`) to `Ext.mixed_near` (a Lean `theorem`), from #20's "
-                     f"`Graph:` line: `{sylow}/mixed.md`\n",
+                     f"line, inferred: `{sylow}/twice.md`\n",
+                     f"`{a['mixed']}` (`{sylow}/mixed.md`): #20 adds 2 documented declarations that could state it, "
+                     "only `Ext.mixed_near` in its topic, and its line names none: choosing one is an editor's call; "
+                     "given no page: `Ext.mixed_near`\n",
                      f"`{a['node']}` (`{basics}/node.md`): #19 names it; it is a node still to expand: expanding or "
                      "linking it is an editor's call; given no page: `Ext.node_thm`",
                      f"`{a['several']}` (`{sylow}/sylow-several.md`): #2 adds 2 documented declarations in its topic "
@@ -3383,13 +3682,14 @@ class Batches(unittest.TestCase):
                      f"`{a['unlisted']}` (`{sylow}/unlisted.md`): #13 names it; its folder page does not list it: listing "
                      "and linking it are an editor's call; given no page: `Ext.unlisted_thm`",
                      f"`{a['extra']}` (`{sylow}/extra.md`): #14 names it; its row holds more than its kind, its "
-                     "counterparts and its seed: linking it is an editor's call; given no page: `Ext.extra_thm`",
+                     "counterparts, its seed and its steps: linking it is an editor's call; given no page: "
+                     "`Ext.extra_thm`",
                      f"`{a['field']}` (`Algebra/groups/in-field.md`): #15 adds documented declarations that could state "
                      "it, but the page sits right in a field's folder, in no topic; given no page: `Ext.field_thm`",
                      f"- linked `{a['dep']}` (kind `theorem`) to `Ext.dep_thm` (a Lean `theorem`), from #34's `Graph:` "
-                     f"line: `{sylow}/dep.md`\n",
+                     f"line, inferred: `{sylow}/dep.md`\n",
                      f"- linked `{a['defdep']}` (kind `def`) to `Ext.defdep_def` (a Lean `def`), from #40's `Graph:` "
-                     f"line: `{sylow}/def-dep.md`\n",
+                     f"line, inferred: `{sylow}/def-dep.md`\n",
                      f"`{a['sorried']}` (`{sylow}/sorried.md`): #41 names it; its own dependency sections link 1 page(s), "
                      "such as `../sylow-theorems/sylow.md`, and `Ext.sorried_thm`, its one candidate, is not complete, so "
                      "its Lean may not record all of them: linking it is an editor's call; given no page: "
@@ -3399,9 +3699,8 @@ class Batches(unittest.TestCase):
                      "#37: 1 line(s) labelled as a `Graph:` line in another case left out: only `Graph:` counts",
                      f"`{a['renamed']}` (`{sylow}/renamed.md`): #23 adds 2 documented declarations in its topic that "
                      "could state it; given no page: `Ext.ren_a`",
-                     f"`{a['wgap']}` (`{sylow}/wanted-gap.md`): #25 names it; its own dependency sections link 1 "
-                     "page(s), such as `pre-wanted.md`, and `Ext.wgap_stmt`, its one candidate, is not complete, so its "
-                     "Lean may not record all of them: linking it is an editor's call; given no page: `Ext.wgap_stmt`",
+                     f"- linked `{a['wgap']}` (kind `theorem`) to `Ext.wgap_stmt` (a Lean `theorem_wanted`), from "
+                     f"#25's `Graph:` line, inferred: `{sylow}/wanted-gap.md`; notes under `## Proof sketch`\n",
                      f"`{a['shouty']}` (`{sylow}/shouty.md`): #30 names it; the batch cannot drop its own dependency "
                      "sections exactly as Autoform reads them: linking it is an editor's call; given no page: "
                      "`Ext.shouty_thm`",
@@ -3444,6 +3743,108 @@ class Batches(unittest.TestCase):
                       result.stdout)
         self.assertIn("The declarations it withholds, so with no page: Ext.extra_thm, Ext.far_thm, ", result.stdout)
         self.assertEqual(written.read_text(), text)
+
+    def test_a_candidate_a_later_merge_makes_a_definition_is_not_linked(self) -> None:
+        # Two pages of a theorem whose own dependency sections link a page, each with one candidate, a proved theorem. A
+        # later pull request replaces the second by a definition of the same name: complete, but it states no result.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        kept, replaced = ("af_" + digits * 12 for digits in ("f1", "f2"))
+        self.planned(f"{sylow}/kept.md", kept, depends=True)
+        self.planned(f"{sylow}/replaced.md", replaced, depends=True)
+        page = self.root / f"graph/roadmap/{sylow}/replaced.md"
+        self.base = self.commit("planned pages")
+        before = self.rows()[replaced], page.read_text()
+        self.merge(1, lambda: self.add(wanted, "kept_thm"), f"Graph: {kept}\n")
+        self.merge(2, lambda: self.add(wanted, "replaced_thm"), f"Graph: {replaced}\n")
+        self.merge(3, lambda: (self.remove(wanted, "replaced_thm"), self.declare(wanted, "def", "replaced_thm")))
+        text = self.description("--base", self.base)
+        self.assertIn(f"- linked `{kept}` (kind `theorem`) to `Ext.kept_thm` (a Lean `theorem`)", text)
+        self.assertIn(f"- `{replaced}` (`{sylow}/replaced.md`): `Ext.replaced_thm`, the one declaration in its topic "
+                      "that #2 adds and that could state it, is a Lean `def` on `main` now, and the page records the "
+                      "kind `theorem`: linking it is an editor's call; given no page: `Ext.replaced_thm`\n", text)
+        self.assertEqual((self.rows()[replaced], page.read_text()), before)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_page_linked_to_a_statement_still_to_prove_keeps_the_pages_its_proof_needs(self) -> None:
+        # Pages whose one candidate is a wanted declaration. Three are linked: one keeps the list of its proof at the
+        # end of its sketch, one in a new sketch, and one has none. A page whose own sections may say more than that
+        # they list nothing, and one that a wanted definition states, are an editor's.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        ids = {name: "af_" + f"d{number}" * 12 for number, name in enumerate(
+            ("sketched", "step", "stated", "unsure", "definition"), 1)}
+        for name, article in ids.items():
+            kind = {"org.atlas-wiki": {"kind": "def" if name == "definition" else "theorem"}}
+            self.planned(f"{sylow}/{name}.md", article, kind, depends=True,
+                         proof=None if name in ("stated", "definition") else "sylow.md")
+        page = {name: self.root / f"graph/roadmap/{sylow}/{name}.md" for name in ids}
+        both, step = "- [Sylow](sylow.md)\n- [Rings](../../rings/README.md)", "- [Sylow](sylow.md): a step of the proof"
+        for name, old, new in (
+                ("sketched", "- [Proof prerequisite](sylow.md)", both),
+                ("sketched", "## Sources", "## Proof sketch\n\nCount the subgroups.\n\n## Sources"),
+                ("step", "- [Proof prerequisite](sylow.md)", step),
+                ("unsure", "- [Proof prerequisite](sylow.md)", "None; $n$ and $N$ differ.")):
+            page[name].write_text(page[name].read_text().replace(old, new))
+        self.base = self.commit("planned pages")
+        before = {name: (self.rows()[ids[name]], page[name].read_text()) for name in ids}
+        for number, name in enumerate(ids, 1):
+            lean = f"def_wanted wanted_{name} : Nat" if name == "definition" else f"theorem_wanted wanted_{name} : True"
+            self.merge(number, lambda: self.add_text(wanted, f"/-- It holds. -/\n{lean}"), f"Graph: {ids[name]}\n")
+        text = self.description("--base", self.base)
+        rows = self.rows()
+        for number, name, kept in (
+                (1, "sketched", f"## Proof sketch\n\nCount the subgroups.\n\nThe proof uses:\n\n{both}\n\n"),
+                (2, "step", f"## Proof sketch\n\nThe proof uses:\n\n{step}\n\n"), (3, "stated", "")):
+            title = name.capitalize()
+            self.assertEqual(page[name].read_text(), f"# {title}\n\n{title} holds.\n\n{kept}## Sources\n\n- A book.\n")
+            self.assertEqual(rows[ids[name]]["object"], [{"location": {"declaration": f"Ext.wanted_{name}"}}])
+            self.assertIn(f"- linked `{ids[name]}` (kind `theorem`) to `Ext.wanted_{name}` (a Lean `theorem_wanted`), "
+                          f"from #{number}'s `Graph:` line, inferred: `{sylow}/{name}.md`"
+                          + "; notes under `## Proof sketch`" * bool(kept) + "\n", text)
+        self.assertIn("- 3 planned pages that merged pull requests' `Graph:` lines name linked to a declaration, 2 of "
+                      "them with notes that their own dependency sections held; 2 left for an editor, and 2 "
+                      "declarations that may state them given no page.", text)
+        for number, name, why in (
+                (4, "unsure", "the batch cannot safely move its own dependency sections (text after \"None\", a section "
+                 "the page has twice, notes it holds already, or text that the site would then show otherwise): "
+                 "linking it is an editor's call; "),
+                (5, "definition", "its own dependency sections link 1 page(s), such as `../sylow-theorems/sylow.md`, "
+                 "and `Ext.wanted_definition`, its one candidate, is not complete, so its Lean may not record all of "
+                 "them: linking it is an editor's call; ")):
+            self.assertIn(f"`{ids[name]}` (`{sylow}/{name}.md`): #{number} names it; {why}", text)
+            self.assertEqual((rows[ids[name]], page[name].read_text()), before[name])
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_linked_page_keeps_a_dependency_section_that_says_more_than_its_links(self) -> None:
+        # Two pages, each with one candidate, a proved theorem and a definition. The first one's sections say more than
+        # which pages they link, and move whole; the second one's only link a page, and go.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        noted, plain = ("af_" + digits * 12 for digits in ("e1", "e2"))
+        for name, article, kind in (("noted", noted, "theorem"), ("plain", plain, "def")):
+            self.planned(f"{sylow}/{name}.md", article, {"org.atlas-wiki": {"kind": kind}}, depends="sylow.md",
+                         proof="sylow.md")
+        page = {name: self.root / f"graph/roadmap/{sylow}/{name}.md" for name in ("noted", "plain")}
+        page["noted"].write_text(page["noted"].read_text().replace(
+            "- [Prerequisite](sylow.md)\n", "- [Prerequisite](sylow.md), for the count\n").replace(
+            "- [Proof prerequisite](sylow.md)\n", "- [Proof prerequisite](sylow.md)\n- Cauchy's theorem\n\nA Sylow "
+            "$p$-subgroup acts on all of them by conjugation and fixes only itself, so there are $1$ modulo $p$.\n"))
+        self.base = self.commit("planned pages")
+        self.merge(1, lambda: self.add(wanted, "noted_thm"), f"Graph: {noted}\n")
+        self.merge(2, lambda: self.declare(wanted, "def", "plain_def"), f"Graph: {plain}\n")
+        text = self.description("--base", self.base)
+        self.assertEqual(page["noted"].read_text(), "# Noted\n\nNoted holds.\n\n## Proof sketch\n\nOne proof uses:\n\n"
+                         "- [Proof prerequisite](sylow.md)\n- Cauchy's theorem\n\nA Sylow $p$-subgroup acts on all of "
+                         "them by conjugation and fixes only itself, so there are $1$ modulo $p$.\n\n## Remarks\n\n"
+                         "The statement uses:\n\n- [Prerequisite](sylow.md), for the count\n\n"
+                         "## Sources\n\n- A book.\n")
+        self.assertEqual(page["plain"].read_text(), "# Plain\n\nPlain holds.\n\n## Sources\n\n- A book.\n")
+        self.assertIn(f"- linked `{noted}` (kind `theorem`) to `Ext.noted_thm` (a Lean `theorem`), from #1's `Graph:` "
+                      f"line, inferred: `{sylow}/noted.md`; notes under `## Proof sketch` and `## Remarks`\n",
+                      text)
+        self.assertIn(f"from #2's `Graph:` line, inferred: `{sylow}/plain.md`\n", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_what_replaced_a_candidate_is_withheld_for_any_page_left_unlinked(self) -> None:
         sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
@@ -3611,7 +4012,7 @@ class Batches(unittest.TestCase):
         article = "af_" + "e1" * 12
         self.planned(f"{sylow}/with-math.md", article)
         (self.root / "graph/roadmap" / sylow / "with-math.md").write_text(
-            "# With math\n\nHere $H = $ `z` holds.\n\n## Depends on\n\nNothing yet.\n")
+            "# With math\n\nHere $H = $ `z` holds.\n\n## Depends on\n\nNone.\n")
         self.base = self.commit("pages with math")
         self.merge(1, lambda: self.add("library/WantedExt/Algebra/SylowWanted.lean", "with_math"), f"Graph: {article}\n")
         self.merge(2, lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "clean_fact"))
@@ -3808,7 +4209,7 @@ class Batches(unittest.TestCase):
         self.planned("Algebra/groups/sylow-theorems/sylow-counting.md", article)
         # A `## Depends on` that links nothing, which a linked page loses.
         page = self.root / "graph/roadmap/Algebra/groups/sylow-theorems/sylow-counting.md"
-        page.write_text(page.read_text().replace("\n## Sources", "\n## Depends on\n\nNothing named yet.\n\n## Sources"))
+        page.write_text(page.read_text().replace("\n## Sources", "\n## Depends on\n\nNone.\n\n## Sources"))
         self.base = self.commit("a planned page")
         self.merge(1, lambda: self.add("library/WantedExt/Algebra/SylowWanted.lean", "count_one"), f"Graph: {article}\n")
         self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
@@ -4374,12 +4775,711 @@ class Batches(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("the scoped check does not find the batch's wiki exactly the sync's, in step", result.stderr)
 
+    def test_a_declaration_in_a_namespace_internal_gets_no_page_of_its_own(self) -> None:
+        # It may still state a planned page, as any declaration: the batch links the page to the one candidate it is,
+        # leaves a page with another candidate beside it to an editor, and follows a candidate renamed into the
+        # namespace, or out of it. It counts the others.
+        sylow, path = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        ids = {name: "af_" + f"d{number}" * 12 for number, name in enumerate(
+            ("alone", "beside", "through", "out"), 1)}
+        for name, article in ids.items():
+            self.planned(f"{sylow}/{name}.md", article)
+        self.base = self.commit("planned pages")
+
+        def inner(name: str) -> str:
+            return f"namespace Internal\n\n/-- {name} holds. -/\ntheorem {name} : True := trivial\n\nend Internal"
+
+        def drop(name: str) -> None:
+            text = (self.root / path).read_text()
+            (self.root / path).write_text(text.replace(f"{inner(name)}\n\n", ""))
+
+        self.merge(1, lambda: self.add_text(path, inner("alone")), f"Graph: {ids['alone']}\n")
+        self.merge(2, lambda: (self.add_text(path, inner("beside_step")), self.add(path, "beside_thm")),
+                   f"Graph: {ids['beside']}\n")
+        self.merge(3, lambda: self.add(path, "through_old"), f"Graph: {ids['through']}\n")
+        self.merge(4, lambda: (self.remove(path, "through_old"), self.add_text(path, inner("middle"))))
+        self.merge(5, lambda: (drop("middle"), self.add(path, "through_new")))
+        self.merge(6, lambda: self.add_text(path, inner("out_old")), f"Graph: {ids['out']}\n")
+        self.merge(7, lambda: (drop("out_old"), self.add(path, "out_new")))
+        self.merge(8, lambda: (self.add_text(path, f"{inner('free')}\n\n{inner('other')}"), self.add(path, "result")))
+        text = self.description("--base", self.base)
+        self.assertEqual(self.rows()[ids["alone"]]["object"], [{"location": {"declaration": "Ext.Internal.alone"}}])
+        credited = self.credited()
+        self.assertEqual({name for name in credited if "Internal" in name}, {"Ext.Internal.alone"})
+        self.assertIn("Ext.result", credited)
+        gone = ("`{}`, the one declaration in its topic that #{} adds and that could state it, is gone or deprecated "
+                "on `main` now, and the pull requests that took it away add these in its topic")
+        for name, why, withheld in (("beside", "#2 adds 2 documented declarations in its topic that could state it",
+                                     "`Ext.Internal.beside_step`, `Ext.beside_thm`"),
+                                    ("through", gone.format("Ext.through_old", 3), "`Ext.through_new`"),
+                                    ("out", gone.format("Ext.Internal.out_old", 6), "`Ext.out_new`")):
+            self.assertIn(f"- `{ids[name]}` (`{sylow}/{name}.md`): {why}; given no page: {withheld}\n", text)
+        self.assertFalse({"Ext.beside_thm", "Ext.through_new", "Ext.out_new"} & credited)
+        self.assertIn("- 2 new declarations in a namespace `Internal`, which get no page of their own.\n", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_graph_line_that_names_the_declaration_of_a_page(self) -> None:
+        # One pull request proves a reduction and a completeness result, each with a page: its line says which is which.
+        # A name also chooses a declaration outside the page's topic, and leaves the page without it to the others.
+        sylow, wanted = "Algebra/groups/sylow-theorems", "library/WantedExt/Algebra/SylowWanted.lean"
+        ids = {name: "af_" + f"c{number}" * 12 for number, name in enumerate(
+            ("reduction", "complete", "rest", "far", "several", "stray", "unread", "same-a", "same-b"), 1)}
+        ids |= {"text": "af_" + "e1" * 12, "renamed": "af_" + "e2" * 12}
+        for name, article in ids.items():
+            self.planned(f"{sylow}/{name}.md", article)
+        page = self.root / f"graph/roadmap/{sylow}/text.md"
+        page.write_text(f"{page.read_text()}\n## DEPENDS ON\n\nNone.\n")
+        self.base = self.commit("planned pages")
+
+        def adds(*names: str):
+            return lambda: [self.add(wanted, name) for name in names]
+
+        self.merge(1, adds("red", "npc"), f"Graph: {ids['reduction']} (Ext.red), {ids['complete']} -> Ext.npc new\n")
+        self.merge(2, adds("rest_a", "far_no"), f"Graph: {ids['rest']} new\n")
+        self.merge(3, lambda: (adds("far_near")(), self.add("library/MathlibExt/Algebra/Groups.lean", "far_thm")),
+                   f"Graph: {ids['far']} Ext.far_thm\n")
+        self.merge(4, adds("sev_a", "sev_b"), f"Graph: {ids['several']} (Ext.sev_a) (Ext.sev_b)\n")
+        self.merge(5, adds("stray_a"), f"Graph: {ids['stray']} (Ext.stray_typo)\n")
+        self.merge(6, adds("unread_a"), f"Graph: intermediate step of {ids['unread']}\n")
+        self.merge(7, adds("same"), f"Graph: {ids['same-a']} (Ext.same), {ids['same-b']} (Ext.same)\n")
+        self.merge(8, adds("text_a", "text_b"), f"Graph: {ids['text']} (Ext.text_a)\n")
+        self.merge(9, adds("ren_old", "ren_b"), f"Graph: {ids['renamed']} (Ext.ren_old)\n")
+        self.merge(10, lambda: (self.remove(wanted, "ren_old"), self.add(wanted, "ren_new")))
+        self.merge(11, lambda: (self.remove(wanted, "text_b"), self.add(wanted, "text_c")))
+        text = self.description("--base", self.base)
+        rows = self.rows()
+        for name, stated in (("reduction", "red"), ("complete", "npc"), ("far", "far_thm")):
+            self.assertEqual(rows[ids[name]].get("object"), [{"location": {"declaration": f"Ext.{stated}"}}], name)
+        editor = ": linking the page is an editor's call; given no page: "
+        for name, why in (("rest", "#2 adds 2 documented declarations in its topic that could state it; given no page: "
+                                   "`Ext.far_no`, `Ext.rest_a`"),
+                          ("several", "#4's lines are not clear, as its `Graph:` line says more than its pages, the "
+                                      f"declaration that states each and `new`{editor}`Ext.sev_a`, `Ext.sev_b`"),
+                          ("stray", "#5's lines are not clear, as its `Graph:` line gives a page a declaration that it "
+                                    f"does not add with a docstring{editor}`Ext.stray_a`"),
+                          ("unread", "#6's lines are not clear, as its `Graph:` line says more than its pages, the "
+                                     f"declaration that states each and `new`{editor}`Ext.unread_a`"),
+                          ("same-a", "#7's lines are not clear, as its `Graph:` line gives a page two declarations, or "
+                                     f"two pages one{editor}`Ext.same`"),
+                          ("text", "#8 names it; the batch cannot drop its own dependency sections exactly as Autoform "
+                                   "reads them: linking it is an editor's call; given no page: `Ext.text_a`"),
+                          ("renamed", "`Ext.ren_old`, the declaration #9's `Graph:` line gives it, is gone or "
+                                      "deprecated on `main` now, and the pull requests that took it away add these in "
+                                      "its topic; given no page: `Ext.ren_new`")):
+            self.assertIn(f"- `{ids[name]}` (`{sylow}/{name}.md`): {why}\n", text)
+            self.assertNotIn("object", rows[ids[name]])
+        # A candidate in the page's topic, beside the one the line names, gets a page of its own, renamed or not.
+        self.assertEqual({"Ext.far_near", "Ext.text_c", "Ext.ren_b"} - self.credited(), set())
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def pages(self, *names: str, **kinds: str) -> dict[str, str]:
+        """Planned pages in the topic of Sylow's theorems, committed as the batch's base: the article id of each by its
+        name, a theorem's but for those of *kinds*."""
+        ids = {name: f"af_{number:024x}" for number, name in enumerate((*names, *kinds), 0xabc00)}
+        for name, article in ids.items():
+            self.planned(f"Algebra/groups/sylow-theorems/{name}.md", article,
+                         {"org.atlas-wiki": {"kind": kinds.get(name, "theorem")}})
+        self.base = self.commit("planned pages")
+        return ids
+
+    def adds(self, number: int, names: str, lines: str) -> None:
+        """Merge a pull request that adds a documented theorem Ext.<name> for each of *names*, with *lines*."""
+        self.merge(number, lambda: [self.add("library/WantedExt/Algebra/SylowWanted.lean", name)
+                                    for name in names.split()], lines)
+
+    def retire(self, page: str, article: str) -> None:
+        """Take a planned page away, its row and its item on its folder page with it."""
+        roadmap, (folder, name) = self.root / "graph/roadmap", page.rsplit("/", 1)
+        (roadmap / page).unlink()
+        (self.root / f"graph/links/{article[3:5]}/{article}.json").unlink()
+        readme = roadmap / folder / "README.md"
+        readme.write_text("".join(line for line in readme.read_text().splitlines(True) if f"]({name})" not in line))
+
+    def drops(self, number: int, name: str) -> None:
+        self.merge(number, lambda: self.remove("library/WantedExt/Algebra/SylowWanted.lean", name))
+
+    def stated(self, article: str) -> str | None:
+        """The declaration the row of *article* credits, or None for a planned page's."""
+        ends = self.rows()[article].get("object")
+        return ends and ends[0]["location"]["declaration"]
+
+    def test_a_name_leaves_the_other_pages_of_the_line_their_candidates(self) -> None:
+        # And another pull request's pages all of theirs: a line speaks only for what its own adds. A name is one by
+        # its parts, however it is written. A page linked to the declaration named already, or retired since, is no
+        # reason to doubt the line.
+        # An id within a name names no page.
+        ids = self.pages("named", "other", "earlier", "later", "root", "quoted", "odd", "beside", "retired", "holding",
+                         "held")
+        linked, held = self.fixture_row("Algebra/groups/sylow-theorems/sylow.md")["id"], ids["held"]
+        self.adds(8, f"{held} spare", f"Graph: {ids['holding']} (Ext.{held})\n")
+        self.adds(1, "one two", f"Graph: {ids['named']} (Ext.one), {ids['other']}\n")
+        self.adds(2, "three", f"Graph: {ids['earlier']}\n")
+        self.adds(3, "four", f"Graph: {ids['later']} (Ext.three)\n")
+        self.adds(4, "five six", f"Graph: {ids['root']} (_root_.Ext.five), {ids['quoted']} -> Ext.«six»\n")
+        self.merge(5, lambda: self.add_text("library/WantedExt/Algebra/SylowWanted.lean",
+                                            "/-- Odd. -/\ntheorem «a.b c» : True := trivial"),
+                   f"Graph: {ids['odd']} (Ext.«a.b c»)\n")
+        retired = ids.pop("retired")
+        self.adds(6, "seven", f"Graph: {linked} (Ext.sylow), {retired}, {ids['beside']}\n")
+        self.merge(7, lambda: self.retire("Algebra/groups/sylow-theorems/retired.md", retired))
+        text = self.description("--base", self.base)
+        self.assertNotIn(f"{held} (#8)", text)
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()},
+                         {"named": "Ext.one", "other": "Ext.two", "earlier": "Ext.three", "later": None,
+                          "root": "Ext.five", "quoted": "Ext.six", "odd": "Ext.«a.b c»", "beside": "Ext.seven",
+                          "holding": f"Ext.{held}", "held": None})
+        self.assertIn(f"- `{ids['later']}` (`Algebra/groups/sylow-theorems/later.md`): #3's lines are not clear, as "
+                      "its `Graph:` line gives a page a declaration that it does not add with a docstring: linking the "
+                      "page is an editor's call; given no page: `Ext.four`\n", text)
+        self.assertIn("- #3: its lines are not clear, so an editor links the planned pages it names, if any: its "
+                      "`Graph:` line gives a page a declaration that it does not add with a docstring\n", text)
+
+    def test_lines_that_do_not_hold_leave_every_page_they_name_to_an_editor(self) -> None:
+        # None takes a declaration away from another page, which would leave that page one candidate.
+        nowhere = "af_" + "0" * 24
+        ids = self.pages("fixed", "typo", "unknown", "beside", "unfit", "twin", "twin-too", "typed", "both", "odd",
+                         "two", "nowhere", "older", "split", "joined", "prior", "torn", definition="def")
+        cases = ((1, "a1", f"Graph: {ids['fixed']} (fixed) new\n"), (2, "a2", f"Graph: {ids['typo']} -> af_typo\n"),
+                 (3, "a3", f"Graph: {ids['unknown']}, {nowhere}\n"),
+                 (4, "a4 b4", f"Graph: {nowhere} (Ext.a4), {ids['beside']}\n"),
+                 (5, "a5 b5", f"Graph: {ids['definition']} (Ext.a5), {ids['unfit']}\n"),
+                 (6, "a6", f"Graph: {ids['twin']} (Ext.a6), {ids['twin-too']} (Ext.a6)\n"),
+                 (7, "a7", f"Graph: {ids['twin-too']}\n"),
+                 (8, "a8", f"Graph: {ids['typed']}\nNo page: Ext.a_8 (intermediate step of {ids['typed']})\n"),
+                 (9, "a9", f"Graph: {ids['both']} (Ext.a9)\nNo page: Ext.a9 (intermediate step of {ids['both']})\n"),
+                 (10, "a10", f"Graph: {ids['odd']}\nNo page: Ext.a10 (a step of {ids['odd']})\n"),
+                 (11, "a11 b11", f"Graph: {ids['two']} (Ext.a11)\nGraph: {ids['two']} (Ext.b11)\n"),
+                 (12, "a12", f"Graph: {ids['nowhere']}\nNo page: Ext.a12 (intermediate step of {nowhere})\n"),
+                 (13, "a13", f"Graph: {ids['older']}\nNo page: Ext.sylow (intermediate step of {ids['older']})\n"),
+                 (16, "a16 b16", f"Graph: {ids['split']} (Ext..a16)\n"),
+                 (17, "a17", f"Graph: {ids['joined']}\nNo page: Ext«b17» (intermediate step of {ids['joined']})\n"),
+                 (18, "a18", f"Graph: {ids['prior']}\nNo page: Ext.prior (intermediate step of {ids['prior']})\n"))
+        for number, names, lines in cases:
+            self.adds(number, names, lines)
+        self.adds(20, "a20", "")
+        self.bodies["20"] = {"body": f"Graph: {ids['torn']}\n\nGraph: `{ids['fixed']}` (Ext.a20)\n",
+                             "html": f'<p dir="auto">Graph: {ids["torn"]}</p>\n<p dir="auto">Graph: '
+                                     f'<code>{ids["fixed"]}</code> (Ext.a20)</p>'}
+        self.adds(14, "free", "Graph: none\n")
+        # What another pull request adds later makes no line hold.
+        self.merge(19, lambda: self.add_text("library/WantedExt/Algebra/SylowWanted.lean",
+                                             "theorem prior : True := trivial"), "Graph: none\n")
+        # With no page named, what the lines say of the declaration counts for nothing.
+        self.adds(15, "own", f"No page: Ext.own (its page {ids['odd']} is named by the merged row that stated it)\n")
+        text = self.description("--base", self.base)
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()}, dict.fromkeys(ids))
+        # All that they add waits, but what a definition's page cannot be stated by.
+        self.assertEqual({name for name in self.credited() if re.fullmatch(r"Ext\.[ab]\d+", name)}, set())
+        self.assertLess({"Ext.free", "Ext.own"}, self.credited())
+        for number in (1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 15, 16, 17, 18, 20):
+            self.assertIn(f"- #{number}: its lines are not clear, so an editor links the planned pages it names, if "
+                          "any: ", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_statement_proved_under_its_own_name_counts_as_added(self) -> None:
+        # As the library asks, what proves or defines a wanted declaration keeps its name. The page two pull requests
+        # name for it is linked when a line says so, else left for an editor, and gets no second page either way.
+        wanted, proved = "library/WantedExt/Algebra/SylowWanted.lean", "library/MathlibExt/Algebra/Groups.lean"
+        ids = self.pages("told", "untold", "renamed", "crowded", "theorem", "helped", "remote", "shaded", told="def",
+                         untold="def", renamed="def", crowded="def")
+        theorems, elsewhere = ("theorem", "helped", "remote", "shaded"), ("the_remote", "the_shaded")
+
+        def wants(name: str) -> str:
+            kind = "theorem_wanted {} : True" if name in theorems else "def_wanted {} : Nat"
+            return f"/-- {name} is wanted. -/\n{kind.format(f'the_{name}')}\n\n"
+
+        def settles(name: str, to: str, *others: str) -> None:
+            (self.root / wanted).write_text((self.root / wanted).read_text().replace(wants(name), ""))
+            for other in (to, *others):
+                self.declare(proved if name in ("told", "theorem") or other in elsewhere else wanted,
+                             "theorem" if name in theorems else "def", other)
+
+        lines = {name: f"Graph: {article}\n" for name, article in ids.items()}
+        self.merge(1, lambda: self.add_text(wanted, "".join(map(wants, theorems))), "Graph: none\n")
+        for number, name in enumerate(("told", "untold", "renamed", "crowded"), 2):
+            self.merge(number, lambda: self.add_text(wanted, wants(name)), lines[name])
+        self.merge(6, lambda: settles("told", "the_told"), f"Graph: {ids['told']} (Ext.the_told)\n")
+        self.merge(7, lambda: settles("untold", "the_untold"), lines["untold"])
+        self.merge(8, lambda: settles("renamed", "new_name"), f"Graph: {ids['renamed']} (Ext.new_name)\n")
+        self.merge(9, lambda: settles("crowded", "the_crowded", "crowd"), f"Graph: {ids['crowded']}\n")
+        self.merge(10, lambda: settles("theorem", "the_theorem"), f"Graph: {ids['theorem']} (Ext.the_theorem)\n")
+        self.merge(11, lambda: settles("helped", "the_helped", "helper"), lines["helped"])
+        self.merge(12, lambda: settles("remote", "the_remote", "near_helper"), lines["remote"])
+        # A name that looks like `sorry` in the module makes the proof none the less one.
+        self.merge(13, lambda: (settles("shaded", "the_shaded", "near_shade"),
+                                self.add_text(proved, "def sorry' : Nat := 0")), lines["shaded"])
+        text = self.description("--base", self.base)
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()},
+                         {"told": "Ext.the_told", "untold": None, "renamed": None, "crowded": None,
+                          "theorem": "Ext.the_theorem", "helped": None, "remote": None, "shaded": None})
+        self.assertEqual({name for name in self.credited() if re.match(r"Ext\.(the_|new_|crowd|helper|near_)", name)},
+                         {"Ext.the_told", "Ext.the_theorem", "Ext.the_remote", "Ext.the_shaded"})
+        self.assertIn(f"- linked `{ids['told']}` (kind `def`) to `Ext.the_told` (a Lean `def`), from #6's `Graph:` "
+                      "line, which names it: `Algebra/groups/sylow-theorems/told.md`\n", text)
+        for name, why, withheld in (
+                ("untold", "#3, #7 name it, and the batch does not choose between them", "`Ext.the_untold`"),
+                ("renamed", "#4, #8 name it, and the batch does not choose between them", "`Ext.new_name`"),
+                ("crowded", "#5, #9 name it, and the batch does not choose between them",
+                 "`Ext.crowd`, `Ext.the_crowded`"),
+                ("helped", "#11 adds 2 documented declarations in its topic that could state it",
+                 "`Ext.helper`, `Ext.the_helped`"),
+                ("remote", "#12 adds 2 documented declarations that could state it, only `Ext.near_helper` in its "
+                           "topic, and its line names none", "`Ext.near_helper`"),
+                ("shaded", "#13 adds 2 documented declarations that could state it, only `Ext.near_shade` in its "
+                           "topic, and its line names none", "`Ext.near_shade`")):
+            self.assertIn(f"- `{ids[name]}` (`Algebra/groups/sylow-theorems/{name}.md`): {why}", text)
+            self.assertRegex(text, rf"`{ids[name]}` .*given no page: {re.escape(withheld)}\n")
+        self.assertNotIn("lines are not clear", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_page_two_pull_requests_name_waits_unless_a_line_that_holds_settles_it(self) -> None:
+        # The first or the second line has more to say than its pages; one gives the page a definition that is gone,
+        # though another has its name now; and one only words a wanted definition anew, which adds nothing.
+        path = "library/WantedExt/Algebra/SylowWanted.lean"
+        ids = self.pages(doubted="def", unsure="def", ended="def", reworded="def")
+
+        def swaps(old: str, new: str):
+            return lambda: (self.root / path).write_text((self.root / path).read_text().replace(old, new))
+
+        texts = {name: f"/-- {name} is wanted. -/\ndef_wanted the_{name} : Nat\n\n" for name in ids}
+        lines = {name: f"Graph: {article}\n" for name, article in ids.items()}
+        self.merge(1, lambda: self.add_text(path, texts["doubted"]), lines["doubted"])
+        self.merge(2, swaps("def_wanted the_doubted : Nat", "def the_doubted : Nat := 0"),
+                   f"Graph: {ids['doubted']} (Ext.the_doubted) fixed\n")
+        self.merge(3, lambda: self.add_text(path, texts["ended"]), f"Graph: {ids['ended']} (Ext.the_ended)\n")
+        self.merge(4, swaps(texts["ended"], ""), "Graph: none\n")
+        self.merge(5, lambda: self.add_text(path, "/-- Another. -/\ndef the_ended : Nat := 1"), lines["ended"])
+        self.merge(6, lambda: self.add_text(path, texts["reworded"]), "Graph: none\n")
+        self.merge(7, swaps("reworded is wanted", "reworded is still wanted"), lines["reworded"])
+        self.merge(8, lambda: self.add_text(path, texts["unsure"]), f"Graph: {ids['unsure']} fixed\n")
+        self.merge(9, swaps("def_wanted the_unsure : Nat", "def the_unsure : Nat := 0"),
+                   f"Graph: {ids['unsure']} (Ext.the_unsure)\n")
+        text = self.description("--base", self.base)
+        self.assertEqual({self.stated(article) for article in ids.values()}, {None})
+        for name, numbers in (("doubted", "#1, #2"), ("ended", "#3, #5"), ("unsure", "#8, #9")):
+            self.assertRegex(text, rf"`{ids[name]}` .*: {numbers} name it, and the batch does not choose between them; "
+                                   rf"given no page: `Ext\.the_{name}`\n")
+        self.assertIn(f"{ids['reworded']} (#7): #7 adds no documented declaration that could state it", text)
+        self.assertEqual({f"Ext.the_{name}" for name in ids} & self.credited(), {"Ext.the_reworded"})
+
+    def test_a_line_ends_with_the_declaration_it_names(self) -> None:
+        # Another declaration takes the name later: no page is linked to it on the old line, and it gets its own page;
+        # what the first was renamed to waits for the page's editor.
+        ids = self.pages("named", "alone", "kept", "main", "pair", "again")
+        article = ids["kept"]
+        self.adds(1, "one", f"Graph: {ids['named']} (Ext.one)\n")
+        self.adds(2, "two", f"Graph: {ids['alone']}\n")
+        self.adds(3, "step", f"No page: Ext.step (intermediate step of {article})\n")
+        self.adds(4, "main helper", f"Graph: {ids['main']}\nNo page: Ext.helper (intermediate step of {ids['main']})\n")
+        for number, name in enumerate(("one", "two", "step", "helper"), 5):
+            self.drops(number, name)
+        self.adds(9, "first second", f"Graph: {ids['pair']}\n")
+        wanted = "library/WantedExt/Algebra/SylowWanted.lean"
+        self.merge(10, lambda: (self.remove(wanted, "first"), self.add(wanted, "renamed")))
+        self.adds(11, "one two helper first", "Graph: none\n")
+        self.adds(12, "step", f"Graph: {ids['again']}\n")
+        text = self.description("--base", self.base)
+        # The step was one when its page's declaration was chosen.
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()},
+                         {"named": None, "alone": None, "kept": None, "main": "Ext.main", "pair": None,
+                          "again": "Ext.step"})
+        self.assertLess({"Ext.one", "Ext.two", "Ext.step", "Ext.helper", "Ext.first"}, self.credited())
+        self.assertIn("; given no page: `Ext.renamed`, `Ext.second`\n", text)
+        self.assertIn("`Ext.one`, the declaration #1's `Graph:` line gives it, is gone or deprecated on `main` now, "
+                      "and another has its name", text)
+        self.assertIn("- #3: its `No page:` line for `Ext.step` is left out: the declaration gets no new page anyway\n",
+                      text)
+
+    def test_a_declaration_gets_no_page_by_its_authors_word(self) -> None:
+        # Steps of a page the pull request proves, whose one other declaration states it; one that is a step of two
+        # pages, and one of a folder page's result; one that would be another page's one candidate; and lines that
+        # change nothing, each with a note.
+        ids = self.pages("main", "alone", "taken", "moved")
+        main, alone, taken, moved = ids.values()
+
+        def line(name: str, article: str) -> str:
+            return f"No page: Ext.{name} (intermediate step of {article})\n"
+
+        nowhere = "af_" + "0" * 24
+        self.adds(1, "main_thm main_a main_b", f"Graph: {main} new\n{line('main_a', main)}{line('«main_b»', main)}")
+        # A pull request that adds steps of a page alone leaves the page as it is.
+        self.adds(2, "alone_a", f"Graph: {alone}\n{line('alone_a', main)}{line('alone_a', alone)}")
+        self.adds(3, "taken_a", f"Graph: {taken}\n{line('taken_a', main)}")
+        folder = self.fixture_row("Algebra/groups/sylow-theorems/README.md")["id"]
+        self.adds(8, "part", line("part", folder))
+        self.adds(4, "free_a free_b",
+                  f"{line('free_a', main)}{line('«free_a»', main)}{line('free_b', nowhere)}{line('gone', main)}")
+        self.adds(5, "dropped", line("dropped", main))
+        self.drops(6, "dropped")
+        odd = "theorem bare : True := trivial\n\n/-- Odd. -/\ntheorem «a`b» : True := trivial"
+        self.merge(7, lambda: self.add_text("library/WantedExt/Algebra/SylowWanted.lean", odd),
+                   f"{line('bare', main)}{line('«a`b»', main)}")
+        # Nor does one it proves or only moves to another module, as what comes along with the page's own theorem.
+        wanted = self.root / "library/WantedExt/Algebra/SylowWanted.lean"
+        silent, helper = "theorem_wanted silent : True\n\n", "theorem helper : True := trivial\n\n"
+        self.merge(9, lambda: self.add_text(wanted, silent + helper), "Graph: none\n")
+        self.merge(10, lambda: (
+            wanted.write_text(wanted.read_text().replace(silent + helper, "")),
+            self.add_text("library/MathlibExt/Algebra/Groups.lean", f"theorem silent : True := trivial\n\n{helper}"),
+            self.add(wanted, "moved_main")), f"Graph: {moved}\n{line('silent', moved)}{line('helper', moved)}")
+        text = self.description("--base", self.base)
+        self.assertEqual([self.stated(article) for article in ids.values()],
+                         ["Ext.main_thm", None, None, "Ext.moved_main"])
+        # The row of each page lists its steps, beside what a planned page's row holds.
+        rows, steps = self.rows(), ["Ext.alone_a", "Ext.free_a", "Ext.main_a", "Ext.main_b", "Ext.taken_a", "Ext.«a`b»"]
+        self.assertEqual([rows[article].get("extensions") for article in (*ids.values(), folder)],
+                         [{"org.atlas-wiki": {"steps": steps}},
+                          {"org.atlas-wiki": {"kind": "theorem", "steps": ["Ext.alone_a"]}},
+                          {"org.atlas-wiki": {"kind": "theorem"}}, None,
+                          {"org.atlas-wiki": {"steps": ["Ext.part"]}}])
+        self.assertEqual({*steps, "Ext.part", "Ext.free_b"} & self.credited(), {"Ext.free_b"})
+        self.assertIn("- 7 declarations given no page by their authors' word, as `No page:` lines of merged pull "
+                      "requests say.\n", text)
+        self.assertIn("## No page, by the author's word\n\nA merged pull request that adds each of these declarations "
+                      "calls it, on a `No page:` line, a step of the proof of the page named here, whose row now lists "
+                      "it under `steps`:\n\n"
+                      f"- `Ext.alone_a`, a step of `{main}` (#2)\n- `Ext.alone_a`, a step of `{alone}` (#2)\n"
+                      f"- `Ext.free_a`, a step of `{main}` (#4)\n"
+                      f"- `Ext.main_a`, a step of `{main}` (#1)\n- `Ext.main_b`, a step of `{main}` (#1)\n"
+                      f"- `Ext.part`, a step of `{folder}` (#8)\n- `Ext.taken_a`, a step of `{main}` (#3)\n"
+                      f"- ``Ext.«a`b»``, a step of `{main}` (#7)\n", text)
+        for article, number in ((alone, 2), (taken, 3)):
+            self.assertIn(f"{article} (#{number}): #{number} adds no documented declaration that could state it, but "
+                          "for steps of a proof", text)
+        no_page = "its `No page:` line for `Ext.{}` is left out: "
+        bare = "it had no docstring, or was private or deprecated, when the pull request merged"
+        for note in ("#4: its lines are not clear, so an editor links the planned pages it names, if any: one of its "
+                     "`No page:` lines names a declaration that it does not add",
+                     f"#5: {no_page.format('dropped')}the declaration gets no new page anyway",
+                     f"#7: {no_page.format('bare')}{bare}", f"#10: {no_page.format('silent')}{bare}",
+                     f"#10: {no_page.format('helper')}{bare}"):
+            self.assertIn(f"- {note}\n", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(", giving 7 declarations no page by their authors' word.", result.stdout)
+        # The report names them once.
+        self.assertNotIn("Listed as steps of a proof", text)
+        # The rows keep it: a batch made again over the same merges has nothing to write, and no run of the whole sync
+        # gives a step a page.
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Nothing to sync", result.stdout)
+        self.assertIn("Of them, those a page's row lists as steps of its proof, so with no page: 7\n", result.stdout)
+        self.assertNotIn("#1: its `No page:` line", result.stdout)
+        subprocess.run([sys.executable, "scripts/graph/sync_wiki.py", "declarations"], cwd=self.root, check=True,
+                       capture_output=True)
+        self.assertEqual({*steps, "Ext.part", "Ext.free_b"} & self.credited(), {"Ext.free_b"})
+
+    def test_no_page_is_linked_to_a_declaration_a_no_page_line_names(self) -> None:
+        # Whichever pull request says so, in whichever order: the one that states it, the one that proves or defines it,
+        # or one that does not add it, or says it in other words, whose line the batch cannot follow.
+        path = "library/WantedExt/Algebra/SylowWanted.lean"
+        ids = self.pages("stated", "proved", "beside", "other", "worded", "both", "respelled", "silenced",
+                         defined="def")
+
+        def wants(name: str, keyword: str = "theorem_wanted", kind: str = "True") -> str:
+            return f"/-- {name} is wanted. -/\n{keyword} the_{name} : {kind}\n\n"
+
+        def settles(name: str, keyword: str = "theorem", kind: str = "True", value: str = "trivial") -> None:
+            old = wants(name, f"{keyword.replace('theorem', 'theorem_wanted').replace('def', 'def_wanted')}", kind)
+            text = (self.root / path).read_text()
+            self.assertIn(old, text)
+            (self.root / path).write_text(text.replace(
+                old, f"/-- Done. -/\n{keyword} the_{name} : {kind} := {value}\n\n"))
+
+        def step(name: str) -> str:
+            return f"No page: Ext.the_{name} (intermediate step of {ids[name]})\n"
+
+        line = {name: f"Graph: {article}\n" for name, article in ids.items()}
+        self.merge(1, lambda: self.add_text(path, wants("stated")), step("stated"))
+        self.merge(2, lambda: settles("stated"), line["stated"])
+        self.merge(3, lambda: self.add_text(path, wants("proved")), line["proved"])
+        self.merge(4, lambda: settles("proved"), step("proved"))
+        self.merge(5, lambda: self.add_text(path, wants("defined", "def_wanted", "Nat")), step("defined"))
+        self.merge(6, lambda: settles("defined", "def", "Nat", "0"), f"Graph: {ids['defined']} (Ext.the_defined)\n")
+        # The step that #7 states is none of #8's two candidates, so the other one is linked.
+        self.merge(7, lambda: self.add_text(path, wants("beside")), step("beside"))
+        self.merge(8, lambda: (settles("beside"), self.add(path, "beside_main")), line["beside"])
+        self.adds(9, "the_other", line["other"])
+        self.adds(10, "ten", step("other"))
+        self.adds(11, "the_worded", line["worded"])
+        self.adds(12, "twelve", f"No page: Ext.the_worded (its page {ids['worded']} is named already)\n")
+        self.adds(13, "both_first", line["both"])
+        self.merge(14, lambda: self.add_text(path, wants("both")), step("both"))
+        self.merge(15, lambda: settles("both"), f"Graph: {ids['both']} (Ext.the_both)\n")
+
+        def swaps(old: str, new: str) -> None:
+            text = (self.root / path).read_text()
+            self.assertIn(old, text)
+            (self.root / path).write_text(text.replace(old, new))
+
+        # Under another spelling, or with no docstring for a while, it is the same declaration.
+        self.merge(16, lambda: self.add_text(path, wants("respelled")), step("respelled"))
+        self.merge(17, lambda: swaps("theorem_wanted the_respelled : True",
+                                     "theorem «the_respelled» : True := trivial"), line["respelled"])
+        self.merge(18, lambda: self.add_text(path, wants("silenced")), step("silenced"))
+        self.merge(19, lambda: swaps("/-- silenced is wanted. -/\n", ""), "Graph: none\n")
+        self.merge(20, lambda: swaps("theorem_wanted the_silenced : True",
+                                     "/-- Done. -/\ntheorem the_silenced : True := trivial"), line["silenced"])
+        text = self.description("--base", self.base)
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()},
+                         {name: "Ext.beside_main" if name == "beside" else None for name in ids})
+        self.assertEqual({"Ext.both_first", "Ext.«the_respelled»", *(f"Ext.the_{name}" for name in ids)}
+                         & self.credited(), set())
+        for name, number in (("other", 10), ("worded", 12)):
+            self.assertIn(f"`Ext.the_{name}`, the one declaration in its topic that #{number - 1} adds and that could "
+                          f"state it, is named on a `No page:` line of #{number} that the batch cannot follow", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def lists(self, page: str, article: str, *steps: str) -> None:
+        """Write the row of the planned page *page* in the topic of Sylow's theorems, listing *steps*."""
+        self.row({"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/groups/sylow-theorems/{page}.md"}],
+                  "id": article, "extensions": {"org.atlas-wiki": {"kind": "theorem", "steps": [*steps]}}})
+
+    def test_a_linked_page_keeps_the_steps_its_row_lists(self) -> None:
+        # A step the row lists, which main has had since the base, is no candidate for the page either once it is
+        # proved, nor linked to another, and the report names it; a line that gives the page such a step does not hold.
+        # It stays one when its name is written another way.
+        path, steps = "library/WantedExt/Algebra/SylowWanted.lean", ["Ext.by_hand", "Ext.listed", "Ext.sylow_conj"]
+        article, other, another, spelled = self.pages("stepped", "doubted", "another", "spelled").values()
+        self.lists("stepped", article, *steps)
+        self.lists("doubted", other, "Ext.doubted_a")
+        self.lists("spelled", spelled, "Ext.second", "Ext.«first»")
+        wanted = {name: f"/-- {name} holds. -/\ntheorem_wanted {name} : True"
+                  for name in ("by_hand", "doubted_a", "listed", "first", "second")}
+        for text in wanted.values():
+            self.add_text(path, text)
+        self.base = self.commit("steps an earlier batch listed")
+
+        def proves(*names: str) -> None:
+            text = (self.root / path).read_text()
+            for name in names:
+                plain = name.strip("«»")
+                self.assertIn(wanted[plain], text)
+                text = text.replace(wanted[plain], f"/-- {plain} holds. -/\ntheorem {name} : True := trivial")
+            (self.root / path).write_text(text)
+
+        self.merge(1, lambda: (proves("by_hand"), self.add(path, "stepped")), f"Graph: {article}\n")
+        self.merge(2, lambda: proves("doubted_a"), f"Graph: {other} (Ext.doubted_a)\n")
+        self.merge(3, lambda: proves("listed"), f"Graph: {another}\n")
+        self.merge(4, lambda: proves("first", "«second»"), f"Graph: {spelled}\n")
+        text = self.description("--base", self.base)
+        rows = self.rows()
+        self.assertNotIn("object", rows[spelled])
+        self.assertEqual(rows[spelled]["extensions"],
+                         {"org.atlas-wiki": {"kind": "theorem", "steps": ["Ext.second", "Ext.«first»"]}})
+        self.assertEqual((rows[article]["object"], rows[article]["extensions"]),
+                         ([{"location": {"declaration": "Ext.stepped"}}], {"org.atlas-wiki": {"steps": steps}}))
+        self.assertNotIn("has no more", text)
+        self.assertEqual({"Ext.by_hand", "Ext.listed", "Ext.first", "Ext.«second»"} & self.credited(), set())
+        for page, number in ((another, 3), (spelled, 4)):
+            self.assertIn(f"{page} (#{number}): #{number} adds no documented declaration that could state it, but for "
+                          "steps of a proof", text)
+        self.assertIn(f"{other} (#2): #2's lines are not clear, as its Graph: line gives a page a declaration that the "
+                      "batch cannot link it to", text)
+
+    def test_a_step_listed_by_hand_since_the_base_decides_no_link(self) -> None:
+        # Its row may list the name for an older declaration, as when a list goes to the page that takes the place of
+        # its own, or for the new one, as when a pull request forgot its line: no page is linked to it, and none past
+        # it. It gets no page while the list names it, by a release neither. What a pull request's own lines call steps
+        # is no candidate all the same, so that its page is linked.
+        path = "library/WantedExt/Algebra/SylowWanted.lean"
+        ids = self.pages("told", "forgot", "reused", "named", "old", "heir", "target", "gone")
+        self.lists("old", ids["old"], "Ext.carried")
+        self.add(path, "carried")
+        self.add_text(path, "theorem again : True := trivial")
+        self.base = self.commit("a step an earlier batch listed, and a declaration with no docstring")
+        step = f"No page: Ext.told_step (intermediate step of {ids['told']})\n"
+        self.merge(1, lambda: (self.add(path, "told_main"), self.add(path, "told_step"),
+                               self.lists("told", ids["told"], "Ext.told_step")), f"Graph: {ids['told']} new\n{step}")
+        self.merge(2, lambda: (self.add(path, "forgot_main"), self.add(path, "forgot_step"),
+                               self.lists("forgot", ids["forgot"], "Ext.forgot_step")), f"Graph: {ids['forgot']}\n")
+        bare = "theorem again : True := trivial\n\n"
+        self.merge(3, lambda: (self.remove(path, "carried"), (self.root / path).write_text(
+            (self.root / path).read_text().replace(bare, ""))), "Graph: none\n")
+        self.merge(4, lambda: (self.add(path, "again"), self.add_text(path, "theorem main : True := trivial")),
+                   f"Graph: {ids['reused']}\n")
+        self.adds(5, "named_step", f"Graph: {ids['named']} (Ext.named_step)\n")
+        self.adds(6, "carried helper", f"Graph: {ids['target']}\n")
+        self.adds(9, "twice", f"Graph: {ids['gone']}\n")
+        self.drops(10, "twice")
+        self.adds(11, "twice", "Graph: none\n")
+        self.merge(7, lambda: self.lists("reused", ids["reused"], "Ext.again", "Ext.twice", "Ext.«named_step»"),
+                   "Graph: none\n")
+        self.merge(8, lambda: (self.retire("Algebra/groups/sylow-theorems/old.md", ids["old"]),
+                               self.lists("heir", ids["heir"], "Ext.carried")), "Graph: none\n")
+        result = self.tool("make", "--base", self.base, "--release",
+                           f"{ids['forgot']}@99:Ext.forgot_main=Ext.forgot_step")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("or a row that lists it as a step, gives no page", result.stderr)
+        text = self.description("--base", self.base)
+        del ids["old"]
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()},
+                         {**dict.fromkeys(ids), "told": "Ext.told_main"})
+        rows = self.rows()
+        self.assertEqual({name: rows[ids[name]]["extensions"]["org.atlas-wiki"].get("steps") for name in ids},
+                         {"told": ["Ext.told_step"], "forgot": ["Ext.forgot_step"],
+                          "reused": ["Ext.again", "Ext.twice", "Ext.«named_step»"], "named": None,
+                          "heir": ["Ext.carried"], "target": None, "gone": None})
+        self.assertEqual({"Ext.told_step", "Ext.forgot_main", "Ext.forgot_step", "Ext.again", "Ext.named_step",
+                          "Ext.carried", "Ext.helper", "Ext.twice"} & self.credited(), set())
+        self.assertIn("## Listed as steps of a proof, so with no page\n\n```text\nExt.again\nExt.forgot_step\n"
+                      "Ext.named_step\nExt.twice\n```\n", text)
+        name_listed = "has a name that a row lists as a step: linking it is an editor's call"
+        for name, why in (("forgot", "#2 adds 2 documented declarations in its topic that could state it; given no "
+                                     "page: `Ext.forgot_main`, `Ext.forgot_step`"),
+                          ("reused", "`Ext.again`, the one declaration in its topic that #4 adds and that could state "
+                                     f"it, {name_listed}; given no page: `Ext.again`"),
+                          ("named", f"`Ext.named_step`, the declaration #5's `Graph:` line gives it, {name_listed}; "
+                                    "given no page: `Ext.named_step`"),
+                          ("target", "#6 adds 2 documented declarations in its topic that could state it; given no "
+                                     "page: `Ext.helper`"),
+                          ("gone", "`Ext.twice`, the one declaration in its topic that #9 adds and that could state "
+                                   "it, is gone or deprecated on `main` now, and another has its name: compare what "
+                                   "replaced it, if anything, with the page")):
+            self.assertIn(f"- `{ids[name]}` (`Algebra/groups/sylow-theorems/{name}.md`): {why}\n", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_step_main_has_no_more_leaves_its_list(self) -> None:
+        # Whether the batch has anything else to do or not. Under its new name it is a new declaration, which gets its
+        # page, and so is another that has its name later. One that two modules declare stays, though the Lean index
+        # selects neither.
+        linked, page = self.fixture_row("Algebra/groups/sylow-theorems/sylow.md"), "af_" + "b5" * 12
+        self.row(linked | {"extensions": {"org.atlas-wiki": {"steps": ["Ext.lost"]}}})
+        self.planned("Algebra/groups/sylow-theorems/stepped.md", page,
+                     {"org.atlas-wiki": {"kind": "theorem", "steps": ["Ext.again", "Ext.kept", "Ext.lost"]}})
+        path, proved = "library/WantedExt/Algebra/SylowWanted.lean", "library/MathlibExt/Algebra/Groups.lean"
+        for name in ("again", "kept", "lost"):
+            self.add(path, name)
+        self.base = self.commit("three steps")
+        self.merge(1, lambda: (self.remove(path, "lost"), self.remove(path, "again"), self.add(path, "renamed")),
+                   "Graph: none\n")
+        self.merge(2, lambda: (self.add(proved, "kept"), self.add(proved, "again")), "Graph: none\n")
+        text = self.description("--base", self.base)
+        rows = self.rows()
+        self.assertNotIn("extensions", rows[linked["id"]])
+        self.assertEqual(rows[page]["extensions"], {"org.atlas-wiki": {"kind": "theorem", "steps": ["Ext.kept"]}})
+        self.assertIn("## Steps `main` has no more\n\nThese pages' rows list them no more: a step under a new name is "
+                      f"a new declaration.\n\n- `Ext.lost`, of `{linked['id']}`\n- `Ext.again`, of `{page}`; another "
+                      "declaration has its name now, and this batch or the next full sync gives it a page if it needs "
+                      f"one\n- `Ext.lost`, of `{page}`\n", text)
+        self.assertEqual({"Ext.kept", "Ext.lost", "Ext.renamed"} & self.credited(), {"Ext.renamed"})
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        subprocess.run([sys.executable, "scripts/graph/sync_wiki.py", "declarations"], cwd=self.root, check=True,
+                       capture_output=True)
+        self.assertLess({"Ext.again", "Ext.renamed"}, self.credited())
+
+    def test_a_listed_step_ends_with_its_declaration(self) -> None:
+        # Another declaration of its name is none, and counts beside what the same pull request adds, in whichever
+        # module, unless a line says it is a step too. One that moves, is proved or loses its docstring for a while
+        # stays the same. A line that calls a listed step one of another page's proof adds it to that page's list, but
+        # not one with a page. What has the name now gets its page, by a release too.
+        path, proved = "library/WantedExt/Algebra/SylowWanted.lean", "library/MathlibExt/Algebra/Groups.lean"
+        ids, folder = self.pages("other", "third", "fourth"), "Algebra/groups/sylow-theorems"
+        page, second, owned = ("af_" + digits * 12 for digits in ("b5", "b6", "b7"))
+        steps = ["Ext.again", "Ext.moved", "Ext.silenced", "Ext.wanted", "Ext.«back»"]
+        self.planned(f"{folder}/first.md", page, {"org.atlas-wiki": {"kind": "theorem", "steps": steps}})
+        self.planned(f"{folder}/second.md", second)
+        self.planned(f"{folder}/owned.md", owned)
+        self.row({"subject": [{"type": "generic", "uri": f"../roadmap/{folder}/owned.md"}], "id": owned,
+                  "object": [{"location": {"declaration": "Ext.owned"}}]})
+        for name in ("again", "back", "moved", "silenced"):
+            self.add(path, name)
+        for name in ("wanted", "owned"):
+            self.add_text(path, f"/-- It is wanted. -/\ntheorem_wanted {name} : True")
+        self.base = self.commit("steps an earlier batch listed")
+
+        def swaps(old: str, new: str) -> None:
+            text = (self.root / path).read_text()
+            self.assertIn(old, text)
+            (self.root / path).write_text(text.replace(old, new))
+
+        def line(name: str, article: str) -> str:
+            return f"No page: Ext.{name} (intermediate step of {article})\n"
+
+        silenced = "/-- silenced holds. -/\n"
+        self.merge(1, lambda: (self.remove(path, "again"), self.remove(path, "back")), "Graph: none\n")
+        self.merge(2, lambda: (self.add(path, "again"), self.add(path, "helper")), f"Graph: {ids['other']}\n")
+        self.merge(3, lambda: self.add(path, "back"), line("back", page))
+        self.merge(4, lambda: (self.remove(path, "moved"), self.add(proved, "moved"), swaps(silenced, "")),
+                   "Graph: none\n")
+        self.merge(5, lambda: (swaps("theorem silenced", f"{silenced}theorem silenced"), self.add(path, "main")),
+                   f"Graph: {ids['third']}\n")
+        # So does one listed by hand since, with its declaration.
+        self.merge(8, lambda: (self.add(proved, "later"), self.lists("first", page, *steps, "Ext.«later»")),
+                   "Graph: none\n")
+        self.merge(9, lambda: self.remove(proved, "later"), "Graph: none\n")
+        self.merge(10, lambda: (self.add(path, "later"), self.add(path, "beside"),
+                                self.lists("first", page, "Ext.later", *steps)), f"Graph: {ids['fourth']}\n")
+        for number, name in ((6, "wanted"), (7, "owned")):
+            self.merge(number, lambda: swaps(f"theorem_wanted {name} : True", f"theorem {name} : True := trivial"),
+                       line(name, second))
+        text = self.description("--base", self.base, "--release", f"{ids['fourth']}@99:Ext.beside=Ext.later")
+        rows = self.rows()
+        self.assertEqual([rows[article]["extensions"]["org.atlas-wiki"]["steps"] for article in (page, second)],
+                         [steps[1:], ["Ext.wanted"]])
+        self.assertEqual({name: self.stated(article) for name, article in ids.items()},
+                         {"other": None, "third": "Ext.main", "fourth": None})
+        self.assertIn("Ext.later", self.credited())
+        for name, number, withheld in (("other", 2, r"`Ext\.helper`"), ("fourth", 10, r"`Ext\.beside`")):
+            self.assertRegex(text, rf"`{ids[name]}` .*: #{number} adds 2 documented declarations in its topic that "
+                                   rf"could state it; given no page: {withheld}\n")
+        for name in ("again", "later"):
+            self.assertIn(f"\n- `Ext.{name}`, of `{page}`; another declaration has its name now, and this batch or "
+                          "the next full sync gives it a page if it needs one\n", text)
+        self.assertNotIn(f"back»`, of `{page}`", text)
+        self.assertIn("- #7: its `No page:` line for `Ext.owned` is left out: the declaration gets no new page "
+                      "anyway\n", text)
+        self.assertIn(f"- `Ext.back`, a step of `{page}` (#3)\n- `Ext.wanted`, a step of `{second}` (#6)\n", text)
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_any_page_may_list_a_step(self) -> None:
+        # A linked page, and a planned one that no folder page lists; not a row whose list is none.
+        article = self.fixture_row("Algebra/groups/sylow-theorems/sylow.md")["id"]
+        broken, unlisted = "af_" + "b6" * 12, "af_" + "b7" * 12
+        self.planned("Algebra/groups/sylow-theorems/broken.md", broken,
+                     {"org.atlas-wiki": {"kind": "theorem", "steps": "Ext.one"}})
+        self.planned("Algebra/groups/sylow-theorems/unlisted.md", unlisted, listed=False)
+        self.base = self.commit("a planned page whose list of steps is none, and one no folder page lists")
+        self.adds(1, "one two three", f"No page: Ext.one (intermediate step of {article})\n"
+                                      f"No page: Ext.two (intermediate step of {broken})\n"
+                                      f"No page: Ext.three (intermediate step of {unlisted})\n")
+        text = self.description("--base", self.base)
+        self.assertEqual([self.rows()[page]["extensions"]["org.atlas-wiki"] for page in (article, unlisted)],
+                         [{"steps": ["Ext.one"]}, {"kind": "theorem", "steps": ["Ext.three"]}])
+        self.assertIn("- #1: its `No page:` line for `Ext.two` is left out: the row of its page cannot list it\n", text)
+        self.assertEqual({"Ext.one", "Ext.two", "Ext.three"} & self.credited(), {"Ext.two"})
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_lines_are_followed_when_the_batch_writes_nothing(self) -> None:
+        ids = self.pages("bare")
+        self.merge(2, lambda: self.add_text("library/WantedExt/Algebra/SylowWanted.lean",
+                                            "theorem bare : True := trivial"), f"Graph: {ids['bare']} (Ext.bear)\n")
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Nothing to sync", result.stdout)
+        self.assertIn("note: #2: its lines are not clear, so an editor links the planned pages it names, if any: its "
+                      "`Graph:` line gives a page a declaration that it does not add with a docstring\n",
+                      result.stdout)
+        self.assertIn(f"note: {ids['bare']} (#2) stays as it is: #2's lines are not clear, as ", result.stdout)
+
     def test_a_withhold_list_names_only_declarations_the_batch_would_give_a_new_page(self) -> None:
-        # make refuses a name that is no declaration, one withheld for a planned page already, one the batch would
-        # give no new page anyway (it has one, or is not documented), and a name given twice.
+        # make refuses a name that is no declaration, one withheld for a planned page already, or by its author's word,
+        # one the batch would give no new page anyway (it has one, or is not documented), and a name given twice.
         held, _, _ = self.held_pages()
         wanted = "library/WantedExt/Algebra/SylowWanted.lean"
         self.merge(53, lambda: self.add_text(wanted, "theorem undocumented_one : True := trivial"), "Graph: none\n")
+        article = self.fixture_row("Algebra/groups/sylow-theorems/sylow.md")["id"]
+        self.merge(54, lambda: self.add(wanted, "a_step"), f"No page: Ext.a_step (intermediate step of {article})\n")
         head = self.git("rev-parse", "HEAD")
         twice = self.root.parent / f"{self.root.name}-twice.txt"
         self.addCleanup(twice.unlink, True)
@@ -4391,6 +5491,8 @@ class Batches(unittest.TestCase):
              "cannot be applied: Ext.nowhere is no declaration where the batch is made; nothing is written"),
             ("withheld for a planned page", [self.withhold_list("Ext.hd_a"), "--held", self.hold_list(held)],
              "cannot be applied: Ext.hd_a is withheld for a planned page left for an editor already"),
+            ("a step", [self.withhold_list("Ext.a_step")],
+             "cannot be applied: Ext.a_step has no page by a `No page:` line already"),
             ("a page already", [self.withhold_list("Ext.lagrange")], stale.format("Ext.lagrange")),
             ("not documented", [self.withhold_list("Ext.undocumented_one")], stale.format("Ext.undocumented_one")),
             ("twice", [str(twice)], f"the withhold list {twice}, line 2, names Ext.ot_a again, as line 1 does"),
@@ -6593,7 +7695,8 @@ class Batches(unittest.TestCase):
         merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..HEAD").split()
         squashed = self.squash(5, lambda: (self.module("library/MathlibExt/Algebra/Squashed.lean", ["squashed_one"]),
                                            self.add("library/MathlibExt/Algebra/Groups.lean", "squashed_claim")),
-                               f"Graph: {claimed}\nPlace: MathlibExt/Algebra/Squashed -> Algebra/rings\n")
+                               f"Graph: {claimed} (Ext.squashed_claim)\n"
+                               "Place: MathlibExt/Algebra/Squashed -> Algebra/rings\n")
         tree, inner = self.trees([(6, lambda: self.module("library/MathlibExt/Algebra/InTree.lean", ["in_tree"]),
                                    "Place: MathlibExt/Algebra/InTree -> Algebra/groups\n"),
                                   (7, lambda: self.write("notes.txt", "Notes.\n"), "Graph: none\n")])
@@ -7214,7 +8317,7 @@ class Batches(unittest.TestCase):
         self.lean_only_merges()
         fixed = self.fix_merge(5, lambda: self.module("library/MathlibExt/Algebra/Reviewed.lean", ["reviewed_one"]),
                                lambda: self.add("library/MathlibExt/Algebra/Groups.lean", "fixed_claim"),
-                               f"Graph: {claimed}\n")
+                               f"Graph: {claimed} (Ext.fixed_claim)\n")
         fix, pull = self.git("rev-parse", f"{fixed}^2", f"{fixed}^2^1").split()
         self.assertEqual(self.git("rev-list", "--parents", "-n", "1", fix).split()[1:], [pull])
         _, inner = self.trees([(6, lambda: self.write("notes.txt", "Notes.\n"),

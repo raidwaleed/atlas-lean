@@ -13,11 +13,13 @@ Suppose $j$ slots are occupied, where $0\le j\le k$. List their pairs in slot or
 
 ## Proof depends on
 
+- [Equal tuple colors at the next round are given by a bijection of replacement vertices](../../../complexity-classes/weisfeiler-leman-complexity/tuple-colors-and-bijections-of-replacement-vertices.md)
+- [Stability of tuple colors passes to a second graph that shares a color k + 1 rounds later](../../../complexity-classes/weisfeiler-leman-complexity/stability-of-tuple-colors-passes-to-a-second-graph.md)
 - [Tuple histogram](../../../complexity-classes/weisfeiler-leman-complexity/tuple-histogram.md)
 
 ## Expansion
 
-The remaining ingredients are the bijection criterion for equality of finite multisets of replacement vectors and the stability criterion for the color partition on the two sets of tuples together.
+The two ingredients of the proof have pages, listed above: the bijection criterion for equality of finite multisets of replacement vectors, and the stability criterion for the color partition on the two sets of tuples together. No further steps need pages.
 
 ## Sources
 

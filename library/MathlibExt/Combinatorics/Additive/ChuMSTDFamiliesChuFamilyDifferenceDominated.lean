@@ -23,50 +23,38 @@ private theorem mem_grid (m r z : ℤ) :
     z ∈ grid m r ↔ ∃ i : ℤ, 0 ≤ i ∧ i ≤ m ∧ 4 * i + r = z := by
   simp [grid, Finset.mem_image, Finset.mem_Icc, and_assoc]
 
+private theorem mem_grid_bounds (m r z : ℤ) :
+    z ∈ grid m r ↔ r ≤ z ∧ z ≤ 4 * m + r ∧ (z - r) % 4 = 0 := by
+  rw [mem_grid]
+  constructor
+  · rintro ⟨i, hi, him, rfl⟩; omega
+  · intro h
+    exact ⟨(z - r) / 4, by omega⟩
+
 private theorem mem_replicate (n : ℕ) (a z : ℤ) (l : List ℕ) :
     z ∈ setOfConsecutiveDifferences a (List.replicate n 4 ++ l) ↔
-      (∃ i : ℤ, 0 ≤ i ∧ i < n ∧ a + 4 * i = z) ∨
+      (a ≤ z ∧ z < a + 4 * n ∧ (z - a) % 4 = 0) ∨
         z ∈ setOfConsecutiveDifferences (a + 4 * n) l := by
   induction n generalizing a with
   | zero => simp; omega
   | succ n ih =>
     simp only [List.replicate_succ, List.cons_append, setOfConsecutiveDifferences_cons,
-      Finset.mem_insert, ih, Nat.cast_add, Nat.cast_one]
-    constructor
-    · rintro (rfl | ⟨i, hi, hin, he⟩ | hz)
-      · exact Or.inl ⟨0, by omega, by omega, by omega⟩
-      · exact Or.inl ⟨i + 1, by omega, by omega, by omega⟩
-      · right
-        convert hz using 1; congr 1; omega
-    · rintro (⟨i, hi, hin, he⟩ | hz)
-      · by_cases h : i = 0
-        · left; omega
-        · right; left
-          exact ⟨i - 1, by omega, by omega, by omega⟩
-      · right; right
-        convert hz using 1; congr 1; omega
+      Finset.mem_insert, ih, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+    rw [show a + 4 + 4 * (n : ℤ) = a + 4 * (n + 1) by omega, ← or_assoc]
+    apply or_congr_left
+    omega
 
 private theorem mem_block (n : ℕ) (a z : ℤ) (l : List ℕ) :
     z ∈ setOfConsecutiveDifferences a (chuBlock n ++ l) ↔
-      z = a ∨ (∃ i : ℤ, 0 ≤ i ∧ i ≤ n ∧ a + 4 * i + 1 = z) ∨
+      z = a ∨ (a + 1 ≤ z ∧ z ≤ a + 4 * n + 1 ∧ (z - (a + 1)) % 4 = 0) ∨
         z ∈ setOfConsecutiveDifferences (a + 4 * (n + 1)) l := by
   simp only [chuBlock, List.cons_append, List.append_assoc,
     setOfConsecutiveDifferences_cons, Finset.mem_insert, mem_replicate]
-  constructor
-  · rintro (h | ⟨i, hi, hin, he⟩ | h | h)
-    · exact Or.inl h
-    · exact Or.inr (Or.inl ⟨i, hi, by omega, by omega⟩)
-    · exact Or.inr (Or.inl ⟨n, by omega, by omega, by omega⟩)
-    · right; right
-      convert h using 1; congr 1; omega
-  · rintro (h | ⟨i, hi, hin, he⟩ | h)
-    · exact Or.inl h
-    · right
-      by_cases h' : i < n
-      · exact Or.inl ⟨i, hi, h', by omega⟩
-      · right; left; omega
-    · right; right; right
-      convert h using 1; congr 1; omega
+  rw [Nat.cast_one, Nat.cast_ofNat, show a + 1 + 4 * (n : ℤ) + 3 = a + 4 * (n + 1) by omega]
+  apply or_congr_right
+  rw [← or_assoc]
+  apply or_congr_left
+  omega
 
 private def exceptional (a : ℤ) : Finset ℤ :=
   {0, 2, 4, 4 * a, 8 * a, 12 * a, 12 * a + 2}
@@ -79,36 +67,8 @@ private theorem family_eq (k : ℕ) :
   simp only [List.append_assoc, List.cons_append, List.nil_append,
     setOfConsecutiveDifferences_cons, Finset.mem_insert, mem_block,
     setOfConsecutiveDifferences, Finset.mem_singleton, Finset.mem_union,
-    exceptional, mem_grid, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
-  constructor
-  · rintro (h | h | h | h | ⟨i, hi, hin, he⟩ | h | ⟨i, hi, hin, he⟩ |
-      h | ⟨i, hi, hin, he⟩ | h | h | h)
-    · right; omega
-    · left; exact ⟨0, by omega, by omega, by omega⟩
-    · right; omega
-    · right; omega
-    · left; exact ⟨i + 1, by omega, by omega, by omega⟩
-    · right; omega
-    · left; exact ⟨i + k + 2, by omega, by omega, by omega⟩
-    · right; omega
-    · left; exact ⟨i + 2 * k + 4, by omega, by omega, by omega⟩
-    · right; omega
-    · left; exact ⟨3 * (k + 2), by omega, by omega, by omega⟩
-    · right; omega
-  · rintro (⟨i, hi, him, he⟩ | h)
-    · by_cases h0 : i = 0
-      · omega
-      by_cases h1 : i ≤ k + 1
-      · right; right; right; right; left
-        exact ⟨i - 1, by omega, by omega, by omega⟩
-      by_cases h2 : i ≤ 2 * k + 3
-      · right; right; right; right; right; right; left
-        exact ⟨i - k - 2, by omega, by omega, by omega⟩
-      by_cases h3 : i ≤ 3 * k + 5
-      · right; right; right; right; right; right; right; right; left
-        exact ⟨i - 2 * k - 4, by omega, by omega, by omega⟩
-      · omega
-    · omega
+    exceptional, mem_grid_bounds, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
+  omega
 
 private theorem grid_add (m r s : ℤ) (hm : 0 ≤ m) :
     grid m r + grid m s = grid (2 * m) (r + s) := by
@@ -126,15 +86,16 @@ private theorem grid_add (m r s : ℤ) (hm : 0 ≤ m) :
 
 private theorem mixed_add (m : ℤ) (E : Finset ℤ)
     (hends : ({0, 2, 4 * m, 4 * m + 2} : Finset ℤ) ⊆ E)
-    (hE : ∀ e ∈ E, ∃ d : ℤ, 0 ≤ d ∧ d ≤ m ∧ (e = 4 * d ∨ e = 4 * d + 2)) :
+    (hE : ∀ e ∈ E, 0 ≤ e ∧ e ≤ 4 * m + 2 ∧ e % 2 = 0) :
     E + grid m 1 = grid (2 * m) 1 ∪ grid (2 * m) 3 := by
   ext z
   simp only [Finset.mem_add, Finset.mem_union, mem_grid]
   constructor
   · rintro ⟨e, he, x, ⟨i, hi, him, rfl⟩, rfl⟩
-    obtain ⟨d, hd, hdm, hde | hde⟩ := hE e he
-    · left; exact ⟨d + i, by omega, by omega, by omega⟩
-    · right; exact ⟨d + i, by omega, by omega, by omega⟩
+    have he' := hE e he
+    by_cases h : e % 4 = 0
+    · left; exact ⟨e / 4 + i, by omega⟩
+    · right; exact ⟨e / 4 + i, by omega⟩
   · rintro (⟨i, hi, him, rfl⟩ | ⟨i, hi, him, rfl⟩)
     · by_cases h : i ≤ m
       · exact ⟨0, hends (by simp), 4 * i + 1, ⟨i, hi, h, rfl⟩, by omega⟩
@@ -151,40 +112,14 @@ private def reflected (a : ℤ) : Finset ℤ :=
 private theorem exceptional_mixed (a : ℤ) (ha : 3 ≤ a) :
     exceptional a + grid (3 * a) 1 = grid (6 * a) 1 ∪ grid (6 * a) 3 := by
   rw [show 6 * a = 2 * (3 * a) by omega]
-  apply mixed_add
-  · intro e he
-    simp only [Finset.mem_insert, Finset.mem_singleton] at he
-    simp only [exceptional, Finset.mem_insert, Finset.mem_singleton]
-    omega
-  · intro e he
-    simp only [exceptional, Finset.mem_insert, Finset.mem_singleton] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨0, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨0, by omega, by omega, Or.inr (by omega)⟩
-    · exact ⟨1, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨a, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨2 * a, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨3 * a, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨3 * a, by omega, by omega, Or.inr (by omega)⟩
+  apply mixed_add <;> intro e he <;>
+    simp only [exceptional, Finset.mem_insert, Finset.mem_singleton] at he ⊢ <;> omega
 
 private theorem reflected_mixed (a : ℤ) (ha : 3 ≤ a) :
     reflected a + grid (3 * a) 1 = grid (6 * a) 1 ∪ grid (6 * a) 3 := by
   rw [show 6 * a = 2 * (3 * a) by omega]
-  apply mixed_add
-  · intro e he
-    simp only [Finset.mem_insert, Finset.mem_singleton] at he
-    simp only [reflected, Finset.mem_insert, Finset.mem_singleton]
-    omega
-  · intro e he
-    simp only [reflected, Finset.mem_insert, Finset.mem_singleton] at he
-    rcases he with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨0, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨0, by omega, by omega, Or.inr (by omega)⟩
-    · exact ⟨3 * a, by omega, by omega, Or.inl (by omega)⟩
-    · exact ⟨3 * a, by omega, by omega, Or.inr (by omega)⟩
-    · exact ⟨3 * a - 1, by omega, by omega, Or.inr (by omega)⟩
-    · exact ⟨2 * a, by omega, by omega, Or.inr (by omega)⟩
-    · exact ⟨a, by omega, by omega, Or.inr (by omega)⟩
+  apply mixed_add <;> intro e he <;>
+    simp only [reflected, Finset.mem_insert, Finset.mem_singleton] at he ⊢ <;> omega
 
 private def sumExceptions (a : ℤ) : Finset ℤ :=
   {0, 4, 8, 4 * a, 4 * a + 4, 8 * a, 8 * a + 4, 12 * a, 12 * a + 4,
@@ -211,8 +146,7 @@ private theorem grid_union_add_eq (a : ℤ) (X Y E : Finset ℤ)
   obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_add.mp hz
   rcases hcover x hx y hy with h | ⟨h0, h1, h2⟩
   · exact Finset.mem_union_right _ h
-  · exact Finset.mem_union_left _
-      ((mem_grid _ _ _).mpr ⟨(x + y - 2) / 4, by omega, by omega, by omega⟩)
+  · exact Finset.mem_union_left _ ((mem_grid_bounds _ _ _).mpr (by omega))
 
 private theorem exceptional_add (a : ℤ) (ha : 3 ≤ a) :
     grid (6 * a) 2 ∪ (exceptional a + exceptional a) =
@@ -319,8 +253,8 @@ private theorem common_disjoint (a : ℤ) (E : Finset ℤ)
   apply Finset.disjoint_left.mpr
   intro z hz he
   have h := hE z he
-  simp only [commonSums, Finset.mem_union, mem_grid] at hz
-  rcases hz with (⟨i, hi, him, heq⟩ | ⟨i, hi, him, heq⟩) | ⟨i, hi, him, heq⟩ <;> omega
+  simp only [commonSums, Finset.mem_union, mem_grid_bounds] at hz
+  omega
 
 @[expose] public section
 

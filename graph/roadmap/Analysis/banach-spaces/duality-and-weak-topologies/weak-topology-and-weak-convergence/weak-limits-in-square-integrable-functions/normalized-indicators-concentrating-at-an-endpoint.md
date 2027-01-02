@@ -19,7 +19,7 @@ For each positive integer $n$ let $f_n=\sqrt n\,\mathbf1_{[0,1/n]}$ in $L^2([0,1
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 8](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=21), §8.6, Example 8.43, the sequence supported near zero, printed p. 207; Theorem 8.40, pp. 205–206.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 8, §8.6, Example 8.43, the sequence supported near zero, printed p. 207; Theorem 8.40, pp. 205–206.
 
 ## Related topics
 

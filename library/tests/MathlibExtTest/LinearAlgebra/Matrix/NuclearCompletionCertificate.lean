@@ -252,7 +252,7 @@ example : let A : M 2 2 := !![1, 2; 2, 4]; let B : M 2 2 := !![1, 2; 2, 1];
       ext i j; fin_cases i <;> fin_cases j <;> norm_num [vecMulVec_apply]
     have hl : (!![(1 : ℝ), 2; 2, 4] : M 2 2).rank ≠ 0 := by
       intro hz
-      rw [Matrix.rank, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at hz
+      rw [← Matrix.finrank_range_mulVecLin, Submodule.finrank_eq_zero, LinearMap.range_eq_bot] at hz
       have h := congrArg (fun f : (Fin 2 → ℝ) →ₗ[ℝ] (Fin 2 → ℝ) => f (Pi.single 0 1) 0) hz
       norm_num [mulVecLin_apply, mulVec_single] at h
     have hu := rank_vecMulVec_le (![1, 2] : Fin 2 → ℝ) (![1, 2] : Fin 2 → ℝ)

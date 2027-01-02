@@ -21,10 +21,6 @@ This subgroup is called the kernel of $\chi$ and is denoted by $\ker\chi$.
 - [Strict triangle inequality for unit complex numbers](../burnside-s-p-a-q-b-theorem/abs-sum-roots-of-unity-lt.md)
 - [Elements with a single eigenvalue act as scalars](../burnside-s-p-a-q-b-theorem/eq-smul-one-of-all-roots-eq.md)
 
-## Expansion
-
-Attach the identity $\chi(1)=\dim_{\mathbb C}V$ for arbitrary finite-dimensional complex representations, not just irreducible ones.
-
 ## Sources
 
 - D. Chua, [*Part II — Representation Theory*](https://dec41.user.srcf.net/notes/II_L/representation_theory.pdf), notes on lectures by S. Martin, Cambridge, Lent 2016, §5, theorem (i), pp. 21–22, for the value at the identity; final assertion of the lemma on p. 22 and its proof on p. 23 for the criterion.

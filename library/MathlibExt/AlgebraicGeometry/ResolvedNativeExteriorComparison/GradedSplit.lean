@@ -115,6 +115,16 @@ private lemma evaluateSum_comm (h : i + p = j) (a : DGHom k p (vertex S) (vertex
   classical
   exact DirectSum.lof k _ (U.Slot i) m
 
+/-- For a graded action over a DG algebra over a commutative ring, two linear maps from a
+fixed degree of the free cover to the same module agree on every element if they agree
+on every coefficient included at every label. -/
+private lemma slot_ext {N : Type u} [instAdd : AddCommMonoid N] [instModule : Module k N]
+    (f g : U.free.V i →ₗ[k] N) (x : U.free.V i)
+    (h : ∀ m a, f (U.includeSlot i m a) = g (U.includeSlot i m a)) : f x = g x := by
+  classical
+  exact LinearMap.congr_fun (DirectSum.linearMap_ext k (M := U.Slot i)
+    (ψ := f) (ψ' := g) fun m => LinearMap.ext (h m)) x
+
 /-- The action map from the graded free cover of `U` to `U`. -/
 @[no_expose] def cover : Hom U.free U where
   f := U.evaluateSum
@@ -197,55 +207,34 @@ private lemma collect_slot (U : GradedAction S) (h : p + q = t) (x : X.X p)
     collect R U h x (U.includeSlot q m a) =
       put U X t m (R.f _ (tensorElement X S.X (show p + (q - m.1) = t - m.1 by omega) x a)) := by
   classical
-  unfold collect GradedAction.includeSlot
-  rw [LinearMap.flip_apply]
-  exact LinearMap.congr_fun (DirectSum.toModule_lof k (M := U.Slot q)
-    (φ := fun m => ((tensorBilin X S.X (show p + (q - m.1) = t - m.1 by omega)).flip.compr₂
-      ((put U X t m).comp (R.f _).hom))) m a) x
+  rw [collect, GradedAction.includeSlot, LinearMap.flip_apply]
+  erw [DirectSum.toModule_lof]
+  rfl
 
 private lemma collect_balance (hR : RightAssociative S R) (U : GradedAction S)
     (h : p + q = i) (e : q + r = j) (w : i + r = t) (x : X.X p)
     (a : DGHom k q (vertex S) (vertex S)) (y : U.free.V r) :
     collect R U w (R.f i (tensorElement X S.X h x a)) y =
       collect R U (show p + j = t by omega) x (U.free.act (show r + q = j by omega) a y) := by
-  classical
-  change (⨁ m, U.Slot r m) at y
-  induction y using DirectSum.induction_on with
-  | zero => simp
-  | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
-  | of m b =>
-    change collect R U w _ (U.includeSlot r m b) =
-      collect R U _ x (U.free.act _ a (U.includeSlot r m b))
-    rw [GradedAction.act_slot, collect_slot, collect_slot]
-    exact congrArg (put U X t m) (hR h (show q + (r - m.1) = j - m.1 by omega)
-      (show i + (r - m.1) = t - m.1 by omega) x a b)
-
-private lemma native_act (e : q + r = j) (a : DGHom k q (vertex S) (vertex S))
-    (y : (graded M).V r) :
-    L.map.f j (tensorElement S.X (value (algebraCategory S) (vertex S) M) e a y) =
-      (graded M).act (show r + q = j by omega) a y :=
-  L.normalized q r j e a y
+  refine U.slot_ext _ ((collect R U (show p + j = t by omega) x).comp
+    (U.free.act (show r + q = j by omega) a)) y fun m b => ?_
+  rw [LinearMap.comp_apply, GradedAction.act_slot, collect_slot, collect_slot]
+  exact congrArg (put U X t m) (hR h (show q + (r - m.1) = j - m.1 by omega)
+    (show i + (r - m.1) = t - m.1 by omega) x a b)
 
 private lemma embed_balanced (hR : RightAssociative S R) (t : ℤ) :
     IsBalanced R L.map t (P := ModuleCat.of k (Copies X (graded M) t))
       (fun _ q h => (collect R (graded M) h).compl₂ (s.f q)) := by
   intro p q r i j h e w x a y
-  change collect R (graded M) w (R.f i (tensorElement X S.X h x a)) (s.f r y) =
-    collect R (graded M) (show p + j = t by omega) x
-      (s.f j (L.map.f j (tensorElement S.X (value (algebraCategory S) (vertex S) M) e a y)))
-  rw [native_act L e a y, s.comm]
-  exact collect_balance hR _ h e w x a _
+  refine (collect_balance hR (graded M) h e w x a (s.f r y)).trans ?_
+  rw [← s.comm]
+  exact congrArg (fun z => collect R (graded M) (show p + j = t by omega) x (s.f j z))
+    (L.normalized q r j e a y).symm
 
 private def embed (hR : RightAssociative S R) (t : ℤ) :
     (obj R L.map).X t ⟶ ModuleCat.of k (Copies X (graded M) t) :=
   desc R L.map (fun _ q h => (collect R (graded M) h).compl₂ (s.f q))
     (embed_balanced L s hR t)
-
-private lemma embed_pair (hR : RightAssociative S R) (h : p + q = t)
-    (x : X.X p) (y : (graded M).V q) :
-    embed L s hR t (pair R L.map h x y) = collect R (graded M) h x (s.f q y) := by
-  unfold embed
-  exact desc_pair R L.map _ (embed_balanced L s hR t) h x y
 
 private def project (R : X ⊗ S.X ⟶ X) (t : ℤ) :
     ModuleCat.of k (Copies X (graded M) t) ⟶ (obj R L.map).X t := by
@@ -254,27 +243,16 @@ private def project (R : X ⊗ S.X ⟶ X) (t : ℤ) :
     (M := fun m => X.X (t - m.1))
     (fun m => (pair R L.map (show t - m.1 + m.1 = t by omega)).flip m.2)
 
-private lemma project_put (m : (graded M).Label) (x : X.X (t - m.1)) :
-    project L R t (put (graded M) X t m x) =
-      pair R L.map (show t - m.1 + m.1 = t by omega) x m.2 := by
-  classical
-  exact DirectSum.toModule_lof k (M := fun m : (graded M).Label => X.X (t - m.1))
-    (φ := fun m => (pair R L.map (show t - m.1 + m.1 = t by omega)).flip m.2) m x
-
 private lemma project_collect (h : p + q = t) (x : X.X p) (y : (graded M).free.V q) :
     project L R t (collect R (graded M) h x y) =
       pair R L.map h x ((graded M).cover.f q y) := by
-  classical
-  change (⨁ m, (graded M).Slot q m) at y
-  induction y using DirectSum.induction_on with
-  | zero => simp
-  | add a b ha hb => rw [map_add, map_add, map_add, map_add, ha, hb]
-  | of m a =>
-    change project L R t (collect R (graded M) h x ((graded M).includeSlot q m a)) =
-      pair R L.map h x ((graded M).cover.f q ((graded M).includeSlot q m a))
-    rw [collect_slot, project_put, GradedAction.cover_slot,
-      pair_balance R L.map _ (show q - m.1 + m.1 = q by omega)]
-    exact congrArg (pair R L.map h x) (native_act L (by omega) a m.2)
+  refine (graded M).slot_ext ((project L R t).hom.comp (collect R (graded M) h x))
+    ((pair R L.map h x).comp ((graded M).cover.f q)) y fun m a => ?_
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, collect_slot, project, put,
+    ModuleCat.hom_ofHom, DirectSum.toModule_lof, LinearMap.flip_apply,
+    pair_balance R L.map _ (sub_add_cancel q m.1)]
+  erw [GradedAction.cover_slot]
+  exact congrArg (pair R L.map h x) (L.normalized _ _ q (sub_add_cancel q m.1) a m.2)
 
 private lemma retract (hR : RightAssociative S R)
     (hs : ∀ i x, (graded M).cover.f i (s.f i x) = x)
@@ -282,18 +260,14 @@ private lemma retract (hR : RightAssociative S R)
   have he : embed L s hR t ≫ project L R t = 𝟙 _ := by
     apply hom_ext R L.map
     intro p q h x y
-    rw [ModuleCat.comp_apply, embed_pair, project_collect, hs]
-    rfl
+    rw [ModuleCat.comp_apply, embed, desc_pair _ _ _ (embed_balanced L s hR t),
+      LinearMap.compl₂_apply, project_collect]
+    exact congrArg (pair R L.map h x) (hs q y)
   exact ConcreteCategory.congr_hom he x
 
 private def onCopies (U : GradedAction S) (f : X ⟶ Y) (t : ℤ) :
     Copies X U t →ₗ[k] Copies Y U t :=
   DirectSum.lmap (fun m : U.Label => (f.f (t - m.1)).hom)
-
-private lemma onCopies_put (U : GradedAction S) (f : X ⟶ Y) (m : U.Label) (x : X.X (t - m.1)) :
-    onCopies U f t (put U X t m x) = put U Y t m (f.f _ x) := by
-  classical
-  exact DirectSum.lmap_lof (fun m : U.Label => (f.f (t - m.1)).hom) m x
 
 private lemma project_natural (f : X ⟶ Y) (hf : RightLinear R R' f) (x : Copies X (graded M) t) :
     (mapLeft (S := S.X) L.map f hf).f t (project L R t x) =
@@ -303,22 +277,16 @@ private lemma project_natural (f : X ⟶ Y) (hf : RightLinear R R' f) (x : Copie
   | zero => simp
   | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
   | of m x =>
-    change (mapLeft (S := S.X) L.map f hf).f t (project L R t (put (graded M) X t m x)) =
-      project L R' t (onCopies (graded M) f t (put (graded M) X t m x))
-    rw [project_put, onCopies_put, project_put, mapLeft_pair]
+    rw [← DirectSum.lof_eq_of k, onCopies, DirectSum.lmap_lof, project, project,
+      ModuleCat.ofHom_apply, ModuleCat.ofHom_apply]
+    simp only [DirectSum.toModule_lof, LinearMap.flip_apply, mapLeft_pair]
 
 private lemma collect_natural (U : GradedAction S) (f : X ⟶ Y) (hf : RightLinear R R' f)
     (h : p + q = t) (x : X.X p) (y : U.free.V q) :
     collect R' U h (f.f p x) y = onCopies U f t (collect R U h x y) := by
-  classical
-  change (⨁ m, U.Slot q m) at y
-  induction y using DirectSum.induction_on with
-  | zero => simp
-  | add a b ha hb => rw [map_add, map_add, map_add, ha, hb]
-  | of m a =>
-    change collect R' U h (f.f p x) (U.includeSlot q m a) =
-      onCopies U f t (collect R U h x (U.includeSlot q m a))
-    rw [collect_slot, collect_slot, onCopies_put, hf]
+  refine U.slot_ext _ ((onCopies U f t).comp (collect R U h x)) y fun m a => ?_
+  simp only [LinearMap.comp_apply, collect_slot, onCopies, put, DirectSum.lmap_lof]
+  rw [hf]
 
 private lemma embed_natural (hR : RightAssociative S R) (hR' : RightAssociative S R')
     (f : X ⟶ Y) (hf : RightLinear R R' f) (x : (obj R L.map).X t) :
@@ -328,7 +296,8 @@ private lemma embed_natural (hR : RightAssociative S R) (hR' : RightAssociative 
       embed L s hR t ≫ ModuleCat.ofHom (onCopies (graded M) f t) := by
     apply hom_ext R L.map
     intro p q h x y
-    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, mapLeft_pair, embed_pair, embed_pair]
+    rw [ModuleCat.comp_apply, ModuleCat.comp_apply, mapLeft_pair, embed, embed,
+      desc_pair _ _ _ (embed_balanced L s hR' t), desc_pair _ _ _ (embed_balanced L s hR t)]
     exact collect_natural _ f hf h x _
   exact ConcreteCategory.congr_hom he x
 

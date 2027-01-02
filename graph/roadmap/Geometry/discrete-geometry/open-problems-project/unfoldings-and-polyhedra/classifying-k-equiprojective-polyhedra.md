@@ -10,6 +10,8 @@ Known results are of two kinds, constructions and recognition; an answer also ne
 
 Exhaustiveness is what remains. Status (TOPP 76, entry revised 11 February 2011, read 12 December 2026): the problem is open, and the partial results listed there are the characterization of Hasan and Lubiw together with three claims of the preprint *Some New Equiprojective Polyhedra* (Hasan, Hossain, López-Ortiz, Nusrat, Quader and Rahman, [arXiv:1009.2252v1](https://arxiv.org/abs/1009.2252v1) of 12 September 2010) — that every equiprojective polyhedron has a pair of parallel faces (its Lemma 1), and that there is no $3$- or $4$-equiprojective polyhedron and every $5$-equiprojective one is of triangular-prism type (its Theorem 2; a statement about the combinatorial type, not up to congruence). The question asks, for a given $k$, for a family of $k$-equiprojective polyhedra together with a proof that it leaves none out.
 
+**Geometric form of the case $k=5$ (derived here).** A convex polyhedron of triangular-prism type is equiprojective exactly when it is a prism over a triangle, that is, the convex hull of a nondegenerate triangle and a translate of it in another parallel plane. It is then $5$-equiprojective. So if every $5$-equiprojective polyhedron is of triangular-prism type, as Theorem 2 of the preprint claims, then these prisms are precisely the $5$-equiprojective polyhedra. That they are $5$-equiprojective is the [side count of prisms](prism-shadow-side-count.md) for $n=3$. The converse uses the [criterion by compensating pairs](equiprojectivity-criterion-proof/equiprojectivity-by-compensating-pairs-theorem.md), which forces each quadrilateral facet to be a parallelogram. The prism may be oblique, and neither the triangle nor the translation is determined up to congruence.
+
 ## Depends on
 
 - [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md), including which projection directions are admissible.
@@ -20,7 +22,7 @@ Exhaustiveness is what remains. Status (TOPP 76, entry revised 11 February 2011,
 
 ## Expansion
 
-Break the partial results out, each once a settling source for it has been read: that every equiprojective polyhedron has a pair of parallel faces, that there is no $3$- or $4$-equiprojective polyhedron, and that every $5$-equiprojective one is of triangular-prism type. The conference paper the prism page cites — M. Hasan, M. M. Hossain, S. Nusrat and A. López-Ortiz, *Smallest and some new equiprojective polyhedra*, 11th International Conference on Computer and Information Technology (ICCIT 2008), 459–464, <https://doi.org/10.1109/ICCITECHN.2008.4803063> — is the likely source, if it covers the claims.
+Break the partial results out, each once a settling source for it has been read: that every equiprojective polyhedron has a pair of parallel faces, that there is no $3$- or $4$-equiprojective polyhedron, and that every $5$-equiprojective one is of triangular-prism type. The last of these also gives the geometric form of the case $k=5$ above, that the $5$-equiprojective polyhedra are precisely the prisms over triangles. The conference paper the prism page cites — M. Hasan, M. M. Hossain, S. Nusrat and A. López-Ortiz, *Smallest and some new equiprojective polyhedra*, 11th International Conference on Computer and Information Technology (ICCIT 2008), 459–464, <https://doi.org/10.1109/ICCITECHN.2008.4803063> — is the likely source, if it covers the claims.
 
 ## Sources
 

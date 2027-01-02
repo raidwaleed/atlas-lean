@@ -1,7 +1,7 @@
 # NIMFA equations and their steady states
 
 For a finite simple undirected graph with
-adjacency matrix `A`, infection rate `β > 0` and recovery rate
+adjacency matrix `A`, infection rate `β ∈ ℝ` (dropping `β > 0` is derived here) and recovery rate
 `δ > 0`, put `τ = β / δ`. The NIMFA system is `LevinsNetwork.IsSolution (β • A) (fun _ => δ)`
 (the network Levins model with colonization matrix `β • A` and extinction rates `δ`): a
 function `v` solves it if and only if, for every `t ≥ 0` and every node `i`,

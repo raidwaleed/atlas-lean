@@ -10,8 +10,8 @@ module
 
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Algebra.Order.Ring.IsNonarchimedean
 import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.Tactic.Abel
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Module
@@ -56,29 +56,16 @@ private lemma hs (a : R) (v : V) : height (a • v) = (a.degree + a.degree) + he
 
 private lemma hneg (v : V) : height (-v) = height v := by simp [height]
 
-private lemma hle (v w : V) : height (v + w) ≤ max (height v) (height w) := by
-  dsimp only [height, Prod.fst_add, Prod.snd_add]; apply max_le
-  · calc (v.1 + w.1).degree + (v.1 + w.1).degree ≤
-          max v.1.degree w.1.degree + max v.1.degree w.1.degree :=
-            add_le_add (degree_add_le ..) (degree_add_le ..)
-         _ ≤ _ := by rcases le_total v.1.degree w.1.degree with h | h
-                     · rw [max_eq_right h]; exact (le_max_left ..).trans (le_max_right ..)
-                     · rw [max_eq_left h]; exact (le_max_left ..).trans (le_max_left ..)
-  · calc (v.2 + w.2).degree + (v.2 + w.2).degree + 1 ≤
-          max v.2.degree w.2.degree + max v.2.degree w.2.degree + 1 :=
-            add_le_add (add_le_add (degree_add_le ..) (degree_add_le ..)) le_rfl
-         _ ≤ _ := by rcases le_total v.2.degree w.2.degree with h | h
-                     · rw [max_eq_right h]; exact (le_max_right ..).trans (le_max_right ..)
-                     · rw [max_eq_left h]; exact (le_max_right ..).trans (le_max_left ..)
-
-private lemma hadd {v w : V} (h : height v ≠ height w) :
-    height (v + w) = max (height v) (height w) := by
-  have one (v w : V) (lt : height w < height v) : height v ≤ height (v + w) := by
-    have e := hle (v + w) (-w); rw [add_neg_cancel_right, hneg] at e
-    exact (le_max_iff.mp e).resolve_right lt.not_ge
-  apply le_antisymm (hle ..); rcases lt_or_gt_of_ne h with lt | lt
-  · rw [max_eq_right lt.le, add_comm]; exact one _ _ lt
-  · rw [max_eq_left lt.le]; exact one _ _ lt
+/-- The height of a sum of two polynomial pairs is at most the larger of their heights. -/
+private lemma hle : IsNonarchimedean height := by
+  intro v w
+  have double (p q : R) : (p + q).degree + (p + q).degree ≤
+      max (p.degree + p.degree) (q.degree + q.degree) := by
+    rcases le_max_iff.mp (degree_add_le p q) with h | h
+    · exact le_max_of_le_left (add_le_add h h)
+    · exact le_max_of_le_right (add_le_add h h)
+  refine (max_le_max (double ..) (add_le_add_left (double ..) 1)).trans ?_
+  rw [max_add, max_max_max_comm]; rfl
 
 private lemma coeff_height (a : R) (v : V) (k : ℕ) (ha : a ≠ 0) (hv : height v = k) :
     height (a • v) = ↑(2 * a.natDegree + k) := by
@@ -169,14 +156,8 @@ private lemma pivot {z a b : Fin n → ℂ} {t i r s k l} (hg : gen z a b t r s)
       obtain ⟨p, hp⟩ := (dvd_iff_isRoot.mpr root : g ∣ A + B * C c)
       exact ⟨p, B, by rw [e]; dsimp only [s']; rw [← mul_smul, mul_comm p g, ← hp]; module⟩
     · rintro ⟨A, B, rfl⟩; intro j hj; rcases mem_insert.mp hj with rfl | ht
-      · change D (A • (g • r) + B • s') = 0
-        have dg : D (g • r) = 0 := by dsimp only [D]; rw [ds]; simp [g]
-        calc _ = A.eval (z j) * D (g • r) + B.eval (z j) * D s' := by
-               rw [show D _ = _ from da (z j) (a j) (b j) (A • (g • r)) (B • s'),
-                 ds (z j) (a j) (b j) A (g • r), ds (z j) (a j) (b j) B s']
-             _ = 0 := by rw [dg, dt]; ring
-      · have old := (hg (A • (g • r) + B • s')).mpr ⟨A * g - B * C c, B, by dsimp only [s']; module⟩
-        exact old j ht
+      · rw [da, ds, ds, ds, show disc _ _ _ s' = 0 from dt]; simp [g]
+      · exact (hg _).mpr ⟨A * g - B * C c, B, by dsimp only [s']; module⟩ j ht
   · rw [coeff_height g r k (X_sub_C_ne_zero _) hr]
     congr 1; rw [show g.natDegree = 1 from natDegree_X_sub_C _]; omega
   · by_cases c0 : c = 0
@@ -185,7 +166,7 @@ private lemma pivot {z a b : Fin n → ℂ} {t i r s k l} (hg : gen z a b t r s)
     have small : height (-(C c • r)) < height s := by
       rw [hneg, coeff_height _ _ _ (C_ne_zero.mpr c0) hr, hs', natDegree_C]
       exact_mod_cast (by omega : 2 * 0 + k < l)
-    rw [show s' = s+ -(C c • r) from sub_eq_add_neg .., hadd small.ne', max_eq_left small.le, hs']
+    rw [show s' = s + -(C c • r) from sub_eq_add_neg .., hle.add_eq_left_of_lt hneg small, hs']
 
 private lemma reduced (z a b : Fin n → ℂ) (hz : Function.Injective z)
     (hn : ∀ j, a j ≠ 0 ∨ b j ≠ 0) (t : Finset (Fin n)) :
@@ -205,24 +186,17 @@ private lemma reduced (z a b : Fin n → ℂ) (hz : Function.Injective z)
     have someD : D r ≠ 0 ∨ D s ≠ 0 := by
       by_contra! both
       obtain ⟨u, hu⟩ := onto z a b hz hn (Pi.single i 1)
-      have fit : fits z a b t u := by
-        intro j hj; rw [hu]; apply Pi.single_eq_of_ne
-        intro e; subst j; exact hi hj
-      obtain ⟨A, B, e⟩ := (hg u).mp fit
-      have v := hu i; rw [e, da, ds (z i) (a i) (b i) A r, ds (z i) (a i) (b i) B s] at v
-      change A.eval (z i) * D r + B.eval (z i) * D s = (Pi.single i 1 : Fin n → ℂ) i at v
-      simp [both.1, both.2] at v
+      obtain ⟨A, B, e⟩ := (hg u).mp fun j hj ↦
+        (hu j).trans (Pi.single_eq_of_ne (ne_of_mem_of_not_mem hj hi) _)
+      have v := hu i
+      rw [e, da, ds, ds, show disc _ _ _ r = 0 from both.1, show disc _ _ _ s = 0 from both.2] at v
+      simp at v
     -- Pivot on a nonzero discrepancy of least height.
-    by_cases cond : D r ≠ 0 ∧ (k < l ∨ D s = 0)
-    · obtain ⟨r', s', gg, e, f⟩ := pivot hg hr hs' cond.1 cond.2
-      exact ⟨r', s', k + 2, l, gg, e, f, by omega, by rw [card_insert_of_notMem hi]; omega⟩
-    · have dr : D s ≠ 0 := fun e ↦ cond ⟨someD.resolve_right (not_not.mpr e), Or.inr e⟩
-      have ord : l < k ∨ D r = 0 := by
-        by_cases h : D r = 0
-        · exact Or.inr h
-        · exact Or.inl (by by_contra! e; exact cond ⟨h, Or.inl (by omega)⟩)
-      obtain ⟨s', r', gg, e, f⟩ := pivot (swap hg) hs' hr dr ord
-      exact ⟨s', r', l + 2, k, gg, e, f, by omega, by rw [card_insert_of_notMem hi]; omega⟩
+    wlog cond : D r ≠ 0 ∧ (k < l ∨ D s = 0) generalizing r s k l
+    · have order : k < l ∨ l < k := by omega
+      exact this s r l k (swap hg) hs' hr par.symm (by omega) someD.symm (by tauto)
+    obtain ⟨r', s', gg, e, f⟩ := pivot hg hr hs' cond.1 cond.2
+    exact ⟨r', s', k + 2, l, gg, e, f, by omega, by rw [card_insert_of_notMem hi]; omega⟩
 
 private lemma predict {r s : V} {k l : ℕ} (er : height r = k) (es : height s = l)
     (par : k % 2 ≠ l % 2) (A B : R) :
@@ -234,41 +208,30 @@ private lemma predict {r s : V} {k l : ℕ} (er : height r = k) (es : height s =
   have ne : height (A • r) ≠ height (B • s) := by
     rw [coeff_height A r k a er, coeff_height B s l b es]
     exact_mod_cast (by omega : 2 * A.natDegree + k ≠ 2 * B.natDegree + l)
-  rw [hadd ne, hs, hs, er, es]
+  rw [hle.add_eq_max_of_ne hneg ne, hs, hs, er, es]
 
 private lemma coordinates {r s : V} {k l : ℕ} (er : height r = k) (es : height s = l)
     (par : k % 2 ≠ l % 2) :
     Function.Injective (fun c : V ↦ c.1 • r + c.2 • s) := by
   have ker (A B : R) (eq : A • r + B • s = 0) : A = 0 ∧ B = 0 := by
     have h := predict er es par A B; rw [eq, hzero] at h
-    constructor
-    · by_contra ha
-      have ll := (le_max_left (A.degree + A.degree + k) (B.degree + B.degree + l)).trans h.ge
-      rw [degree_eq_natDegree ha] at ll; norm_cast at ll
-    · by_contra hb
-      have ll := (le_max_right (A.degree + A.degree + k) (B.degree + B.degree + l)).trans h.ge
-      rw [degree_eq_natDegree hb] at ll; norm_cast at ll
+    simpa using h.symm
   rintro ⟨A, B⟩ ⟨C, D⟩ e
   change A • r + B • s = C • r + D • s at e
-  have zero : (A - C) • r + (B - D) • s = 0 := by
-    rw [sub_smul, sub_smul]; abel_nf at e ⊢; linear_combination e
-  obtain ⟨h, g⟩ := ker _ _ zero; exact Prod.ext (sub_eq_zero.mp h) (sub_eq_zero.mp g)
+  obtain ⟨h, g⟩ := ker (A - C) (B - D) (by linear_combination (norm := module) e)
+  exact Prod.ext (sub_eq_zero.mp h) (sub_eq_zero.mp g)
 
 private lemma extremal {r s : V} {k l : ℕ} (er : height r = k) (es : height s = l)
     (kl : k < l) (par : k % 2 ≠ l % 2)
     (A B : R) : (A • r + B • s ≠ 0 → ↑k ≤ height (A • r + B • s)) ∧
       (B ≠ 0 → ↑l ≤ height (A • r + B • s)) := by
-  have eq := predict er es par A B
-  have right (b : B ≠ 0) : ↑l ≤ height (A • r + B • s) := by
-    rw [eq]; apply le_trans _ (le_max_right ..); rw [degree_eq_natDegree b]
-    exact_mod_cast (by omega : l ≤ B.natDegree + B.natDegree + l)
-  refine ⟨fun nz ↦ ?_, right⟩
+  have grow {C : R} (hC : C ≠ 0) (m : ℕ) : (m : WithBot ℕ) ≤ C.degree + C.degree + m :=
+    le_add_of_nonneg_left (add_nonneg (zero_le_degree_iff.mpr hC) (zero_le_degree_iff.mpr hC))
+  rw [predict er es par A B]
+  refine ⟨fun nz ↦ ?_, fun b ↦ le_max_of_le_right (grow b l)⟩
   by_cases b : B = 0
-  · have a : A ≠ 0 := by intro a; simp [a, b] at nz
-    rw [eq]; apply le_trans _ (le_max_left ..); rw [degree_eq_natDegree a]
-    exact_mod_cast (by omega : k ≤ A.natDegree + A.natDegree + k)
-  · exact le_trans (by exact_mod_cast kl.le) (right b)
-
+  · exact le_max_of_le_left (grow (fun a ↦ nz (by simp [a, b])) k)
+  · exact le_max_of_le_right ((WithBot.coe_le_coe.mpr kl.le).trans (grow b l))
 
 private abbrev multiple (r v : V) := ∃ A : R, v = A • r
 
@@ -295,48 +258,41 @@ private lemma lowBasis {K : Submodule R V} {r s : V} {k l : ℕ}
     apply (extremal er es kl par A B).2
     rintro rfl; exact notM ⟨A, by simp⟩
 
+/-- A nonzero complex polynomial $A$ is a unit if $\deg A+\deg A+m\le m$ for some natural
+number $m$. -/
+private lemma isUnit_of_height_le {A : R} {m : ℕ} (hA : A ≠ 0)
+    (h : A.degree + A.degree + m ≤ m) : IsUnit A := by
+  rw [isUnit_iff_degree_eq_zero]; rw [degree_eq_natDegree hA] at h ⊢
+  norm_cast at h ⊢; omega
+
 private lemma replaceBasis {K : Submodule R V} {r s r' s' : V} {k l : ℕ}
     (gen : ∀ v, v ∈ K ↔ ∃ A B : R, v = A • r + B • s) (er : height r = k) (es : height s = l)
     (kl : k < l) (par : k % 2 ≠ l % 2) (hr' : low K r') (hs' : nextGen K r' s') :
     height r' = ↑k ∧ height s' = ↑l ∧ ∀ v, v ∈ K ↔ ∃ A B : R, v = A • r' + B • s' := by
-  obtain ⟨hr, hs⟩ := lowBasis gen er es kl par
+  obtain ⟨hr, hsK⟩ := lowBasis gen er es kl par
   have e1 : height r' = k := (le_antisymm (hr'.2.2 _ hr.1 hr.2.1) (hr.2.2 _ hr'.1 hr'.2.1)).trans er
-  obtain ⟨A, B, e⟩ := (gen _).mp hr'.1
-  have bz : B = 0 := by
-    by_contra b; have h := (extremal er es kl par A B).2 b; rw [← e, e1] at h
+  obtain ⟨A, B, rfl⟩ := (gen _).mp hr'.1
+  obtain rfl : B = 0 := by
+    by_contra b; have h := (extremal er es kl par A B).2 b; rw [e1] at h
     exact kl.not_ge (WithBot.coe_le_coe.mp h)
-  rw [bz, zero_smul, add_zero] at e
-  have an : A ≠ 0 := fun a ↦ hr'.2.1 (by simp [e, a])
-  have degA := coeff_height A r k an er; rw [← e, e1] at degA
-  have degA0 : k = 2 * A.natDegree + k := by exact_mod_cast degA
-  have ac := eq_C_of_natDegree_eq_zero (show A.natDegree = 0 by omega)
-  let c := A.coeff 0
-  have cn : c ≠ 0 := fun h ↦ an (ac.trans (by change C c = 0; rw [h, map_zero]))
-  have convertR : r' = C c • r := e.trans (congrArg (fun f : R ↦ f • r) ac)
-  have back : (C c⁻¹ : R) • r' = r := by
-    rw [convertR, smul_smul, ← map_mul, inv_mul_cancel₀ cn, map_one, one_smul]
-  have same (v) : multiple r' v ↔ multiple r v := by
-    constructor
-    · rintro ⟨f, rfl⟩; exact ⟨_, by rw [convertR, smul_smul]⟩
-    · rintro ⟨f, rfl⟩; exact ⟨f * C c⁻¹, by rw [mul_smul, back]⟩
+  simp only [zero_smul, add_zero] at hr' hs' e1 ⊢
+  obtain ⟨c, rfl⟩ := isUnit_of_height_le (A := A) (fun h ↦ hr'.2.1 (by simp [h]))
+    (by rw [← er, ← hs, e1, er])
   -- All minimal choices span the same cyclic submodule, so their second heights agree.
-  have e2 : height s' = l := (le_antisymm (hs'.2.2 _ hs.1 (fun h ↦ hs.2.1 ((same _).mp h)))
-    (hs.2.2 _ hs'.1 (fun h ↦ hs'.2.1 ((same _).mpr h)))).trans es
-  obtain ⟨T, U, f⟩ := (gen _).mp hs'.1
-  have un : U ≠ 0 := fun h ↦ hs'.2.1 ((same _).mpr ⟨T, by simpa [h] using f⟩)
-  have degU := (le_max_right (T.degree + T.degree + k) (U.degree + U.degree + l)).trans
-    (predict er es par T U).ge
-  rw [← f, e2, degree_eq_natDegree un] at degU
-  have uc := eq_C_of_natDegree_eq_zero (show U.natDegree = 0 by norm_cast at degU; omega)
-  let d := U.coeff 0
-  have dn : d ≠ 0 := fun h ↦ un (uc.trans (by change C d = 0; rw [h, map_zero]))
-  have solveS : (C d⁻¹ : R) • (s' - T • r) = s := by
-    rw [f, add_sub_cancel_left, smul_smul, uc, ← map_mul, inv_mul_cancel₀ dn, map_one, one_smul]
+  have same (v) : multiple ((c : R) • r) v ↔ multiple r v := by
+    constructor
+    · rintro ⟨f, rfl⟩; exact ⟨_, smul_smul ..⟩
+    · rintro ⟨f, rfl⟩; exact ⟨f * ↑c⁻¹, by simp [smul_smul]⟩
+  have e2 : height s' = l := (le_antisymm (hs'.2.2 _ hsK.1 (fun h ↦ hsK.2.1 ((same _).mp h)))
+    (hsK.2.2 _ hs'.1 (fun h ↦ hs'.2.1 ((same _).mpr h)))).trans es
+  obtain ⟨T, U, rfl⟩ := (gen _).mp hs'.1
+  obtain ⟨d, rfl⟩ := isUnit_of_height_le (A := U) (m := l)
+    (fun h ↦ hs'.2.1 ((same _).mpr ⟨T, by simp [h]⟩))
+    ((le_max_right ..).trans ((predict er es par T U).ge.trans e2.le))
   refine ⟨e1, e2, fun v ↦ ⟨?_, ?_⟩⟩
   · intro hv; obtain ⟨E, F, rfl⟩ := (gen _).mp hv
-    refine ⟨(E - F * C d⁻¹ * T) * C c⁻¹, F * C d⁻¹, ?_⟩
-    calc E • r + F • s = E • r + F • (C d⁻¹ • (s' - T • r)) := by rw [solveS]
-         _ = _ := by rw [mul_smul _ (C c⁻¹), back]; module
+    refine ⟨(E - F * ↑d⁻¹ * T) * ↑c⁻¹, F * ↑d⁻¹, ?_⟩
+    simp only [smul_add, smul_smul, Units.inv_mul_cancel_right]; module
   · rintro ⟨E, F, rfl⟩; exact K.add_mem (K.smul_mem _ hr'.1) (K.smul_mem _ hs'.1)
 
 /-- **Two generators of complementary heights describe all homogeneous interpolants.**
@@ -381,20 +337,16 @@ public theorem complementary_generator_heights {n : ℕ} (z a b : Fin n → ℂ)
           max (A.degree + A.degree + k) (B.degree + B.degree + l) := by
   dsimp only
   obtain ⟨r, s, k, l, g, er, es, par, num⟩ := reduced z a b hz hn univ
-  have fin : k + l = 2 * n + 1 := by simpa using num
-  have sorted : ∃ (r s : V) (k l : ℕ), (∀ v, v ∈ solutions z a b ↔ ∃ A B : R, v = A • r + B • s) ∧
-      height r = k ∧ height s = l ∧ k < l ∧ k % 2 ≠ l % 2 ∧ k + l = 2 * n + 1 := by
-    have e (v) : v ∈ solutions z a b ↔ fits z a b univ v := by simp [solutions, fits]
-    rcases lt_or_gt_of_ne (show k ≠ l by omega) with lt | lt
-    · exact ⟨r, s, k, l, fun v ↦ (e v).trans (g v), er, es, lt, par, fin⟩
-    · exact ⟨s, r, l, k, fun v ↦ (e v).trans ((swap g) v), es, er, lt, Ne.symm par, by omega⟩
-  obtain ⟨v, w, h, j, gen, ev, ew, lt, opp, sum⟩ := sorted
-  refine ⟨codim z a b hz hn, ⟨v, w, lowBasis gen ev ew lt opp⟩, ?_⟩
+  wlog lt : k < l generalizing r s k l
+  · exact this s r l k (swap g) es er par.symm (by omega) (by omega)
+  have gen (v) : v ∈ solutions z a b ↔ ∃ A B : R, v = A • r + B • s := by
+    rw [← g]; simp [solutions, fits]
+  refine ⟨codim z a b hz hn, ⟨r, s, lowBasis gen er es lt par⟩, ?_⟩
   intro y y' hy hy'
-  obtain ⟨ey, ey', gg⟩ := replaceBasis gen ev ew lt opp hy hy'
-  refine ⟨h, j, lt, sum, ey, ey', fun p ↦ ⟨?_, ?_⟩, predict ey ey' opp⟩
+  obtain ⟨ey, ey', gg⟩ := replaceBasis gen er es lt par hy hy'
+  refine ⟨k, l, lt, by simpa using num, ey, ey', fun p ↦ ⟨?_, ?_⟩, predict ey ey' par⟩
   · intro hp; obtain ⟨A, B, e⟩ := (gg p).mp hp
-    exact ⟨(A, B), e, fun c hc ↦ coordinates ey ey' opp (hc.symm.trans e)⟩
+    exact ⟨(A, B), e, fun c hc ↦ coordinates ey ey' par (hc.symm.trans e)⟩
   · rintro ⟨c, ec, _⟩; exact (gg p).mpr ⟨c.1, c.2, ec⟩
 
 end Polynomial.PairInterpolation

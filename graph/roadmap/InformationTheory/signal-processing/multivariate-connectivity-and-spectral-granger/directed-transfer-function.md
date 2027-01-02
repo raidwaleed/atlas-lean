@@ -20,6 +20,7 @@ with squared normalized magnitude $|\gamma_{ij}(\omega)|^2 \in [0, 1]$.
 
 ## Related topics
 
+- [Information directed transfer function](../../../Biology/mathematical-neuroscience/part-01/learning-connectivity-and-behaviour/frequency-domain-connectivity-measures/information-directed-transfer-function.md)
 - [Information partial directed coherence and mutual information rate](../../../Biology/mathematical-neuroscience/part-01/learning-connectivity-and-behaviour/frequency-domain-connectivity-measures/information-partial-directed-coherence-and-mutual-information-rate.md)
 
 ## Sources

@@ -11,6 +11,7 @@ module
 public import Domains.Biology.Ecology.ZeroDeterminantStrategyEqualizerScore
 public import MathlibExt.Probability.FiniteMarkovChainConvergence
 public import Mathlib.LinearAlgebra.Matrix.Notation
+public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Convex.Basic
 import Mathlib.Tactic.FieldSimp
@@ -19,6 +20,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Order.Compact
+import MathlibExt.Probability.MarkovChain.CesaroLimit
 
 /-!
 # The alternating donation game between memory-one players
@@ -51,6 +53,10 @@ stage payoffs `R = b - c`, `S = -c`, `T = b`, `P = 0` averaged over `v`.
   best response to `q` is found among ALLD, ALLC, TFT and ATFT, and `q` is a Nash equilibrium if
   and only if no one of these four earns more against it, comparing the payoffs of every
   stationary distribution.
+* `alternatingMatrix_opening`: the game from an opening law, the joint law of the two moves of the
+  opening round. If `M_A` has only one stationary distribution, the average expected payoffs of the
+  first `n` rounds tend to its payoffs from every opening law; a stationary distribution taken as
+  the opening law is the law of every round.
 
 ## Implementation notes
 
@@ -72,7 +78,7 @@ pages that build on this one.
 
 namespace Domains.Biology.Ecology.AlternatingDonationGame
 
-open Matrix Set WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
+open Filter Matrix Set Topology WantedExt.Biology.Ecology.ZeroDeterminantStrategyWanted
 open MathlibExt.Probability.FiniteMarkovChainConvergence
 
 /-- **Transition matrix of the alternating donation game.** For real vectors `p` (player 1)
@@ -942,5 +948,166 @@ theorem alternatingMatrix_reactive_reduction {b c : ℝ} (hc : 0 < c) (hcb : c <
   · intro q hq
     exact ⟨exists_deterministic_reactive_best_response hc.le hq,
       fun w _ => forall_payoff_le_iff hc.le hq _⟩
+
+/-! ### The opening round -/
+
+/- A stationary distribution is unchanged by every power of the matrix. -/
+private theorem vecMul_pow_eq {M : Matrix (Fin 4) (Fin 4) ℝ} {v : Fin 4 → ℝ} (h : v ᵥ* M = v)
+    (n : ℕ) : v ᵥ* M ^ n = v := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, ← vecMul_vecMul, ih, h]
+
+/- The reactive strategy `(1, 0, 1, 0)` against `(1, 0, 0, 0)`: mutual cooperation and mutual
+defection are both absorbing. -/
+private theorem tft_grim_isStationary :
+    IsStationary (alternatingMatrix ![1, 0, 1, 0] ![1, 0, 0, 0]) ![1, 0, 0, 0] ∧
+      IsStationary (alternatingMatrix ![1, 0, 1, 0] ![1, 0, 0, 0]) ![0, 0, 0, 1] := by
+  refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩⟩
+  · rw [vecMul_alternatingMatrix]; ext j; fin_cases j <;> norm_num
+  · intro i; fin_cases i <;> norm_num
+  · simp [Fin.sum_univ_four]
+  · rw [vecMul_alternatingMatrix]; ext j; fin_cases j <;> norm_num
+  · intro i; fin_cases i <;> norm_num
+  · simp [Fin.sum_univ_four]
+
+/- `(0, 0, 1, 0)` against `(1, 0, 0, 0)`: only mutual defection is stationary. -/
+private theorem isStationary_grim_iff (v : Fin 4 → ℝ) :
+    IsStationary (alternatingMatrix ![0, 0, 1, 0] ![1, 0, 0, 0]) v ↔ v = ![0, 0, 0, 1] := by
+  constructor
+  · rintro ⟨hM, -, h1⟩
+    obtain ⟨h0, h1', h2, -⟩ := stationary_eqs hM
+    simp only [cons_val_zero, cons_val_one, cons_val] at h0 h1' h2
+    rw [Fin.sum_univ_four] at h1
+    ext i
+    fin_cases i <;> simp <;> linarith
+  · rintro rfl
+    refine ⟨?_, ?_, ?_⟩
+    · rw [vecMul_alternatingMatrix]; ext j; fin_cases j <;> norm_num
+    · intro i; fin_cases i <;> norm_num
+    · simp [Fin.sum_univ_four]
+
+/-- **The alternating donation game from an opening law.** Let `0 < c < b`. Strategies are real
+vectors `p = (p_CC, p_CD, p_DC, p_DD)`, indexed `0 = CC`, `1 = CD`, `2 = DC`, `3 = DD` with the
+player's own last move first; memory-one strategies have every entry in `[0, 1]` (`IsStrategy`),
+and reactive ones have `p_CC = p_DC` and `p_CD = p_DD`. Write `M(p, q) = alternatingMatrix p q`,
+`π₁(v) = v ⬝ᵥ payoffX (b - c) (-c) b 0` and `π₂(v) = v ⬝ᵥ payoffY (b - c) (-c) b 0`. An *opening
+law* is a probability vector `w` on the pairs of moves `(a₁, a₂)`, the joint law of the moves of
+the opening round. Then `w M(p, q)^m` is the law of the pair of moves `m` rounds later, and
+`π₁(w M(p, q)^m)` and `π₂(w M(p, q)^m)` are the expected payoffs of that round. A stationary
+distribution of `M(p, q)` is a probability vector `v` with `v M(p, q) = v` (`IsStationary`).
+
+1. With `0` for `C` and `1` for `D`, the entry of `M(p, q)` from `(i, j)` to `(k, l)` is the
+   probability that player 1 plays `k`, which is `C` with probability `p_ij`, times the
+   probability that player 2 then plays `l`, which is `C` with probability `q_jk`. This holds for
+   all real vectors `p` and `q`.
+2. `π₁(v) = (v_CC + v_DC) b - (v_CC + v_CD) c` and `π₂(v) = (v_CC + v_CD) b - (v_CC + v_DC) c`
+   for every real vector `v`.
+3. If every entry of `p` and `q` lies in `(0, 1)`, then `M(p, q)` has exactly one stationary
+   distribution.
+4. For `0 < ε < 1/2` and memory-one `p`, every entry of `(1 - ε) p + ε (1 - p)` lies in `(0, 1)`.
+5. If `p` and `q` are memory-one and `v` is the only stationary distribution of `M(p, q)`, then
+   for every opening law `w` the averages over the first `n` rounds of the expected payoffs of
+   players 1 and 2 tend to `π₁(v)` and `π₂(v)` as `n → ∞`.
+6. If `v` is a stationary distribution of `M(p, q)` and the opening law, then `v` is the law of
+   the pair of moves in every round.
+7. For `p = q = (1, 0, 1, 0)` the opening laws `(1, 0, 0, 0)` and `(0, 0, 0, 1)` are each the law
+   of every round, and their payoffs `π₁` differ.
+8. For memory-one `p`, `q` and every stationary distribution `v` of `M(p, q)` there is a reactive
+   memory-one `p̃` such that `v` is a stationary distribution of `M(p̃, q)`; from the opening law
+   `v`, the pair of moves has the same law in every round under `p̃` as under `p`.
+9. For `p = (0, 0, 1, 0)` and `q = (1, 0, 0, 0)`, `(0, 0, 0, 1)` is the only stationary
+   distribution of `M(p, q)`. For the reactive `p̃ = (1, 0, 1, 0)`, both `(0, 0, 0, 1)` and
+   `(1, 0, 0, 0)` are stationary distributions of `M(p̃, q)`.
+10. Let `q` be memory-one such that `M(d, q)` has exactly one stationary distribution for each `d`
+    among `(0, 0, 0, 0)`, `(1, 1, 1, 1)`, `(1, 0, 1, 0)` and `(0, 1, 0, 1)`. Then for one of these
+    four `d`, with stationary distribution `v'`, `π₁(v) ≤ π₁(v')` for every reactive memory-one
+    `p` and every stationary distribution `v` of `M(p, q)`. If moreover `w` is the only stationary
+    distribution of `M(q, q)`, then `π₁(v) ≤ π₁(w)` for every memory-one `p` and every stationary
+    distribution `v` of `M(p, q)` if and only if this holds for the four strategies `d`.
+
+`alternatingMatrix_reactive_reduction` compares best responses without assuming that stationary
+distributions are unique.
+
+Source: P. S. Park, M. A. Nowak and C. Hilbe, "Cooperation in alternating interactions with
+memory constraints", Nature Communications 13 (2022), 737: Methods, Eqs. 8–9 and "Calculation of
+payoffs" (items 1–4), Supplementary Note 2, Proposition 1 and remark (c) after it (items 8 and 9),
+Proposition 3 and Theorem 1 (item 10) (not read; unverified). The statements on opening laws in
+items 5–8 are derived here. -/
+theorem alternatingMatrix_opening {b c : ℝ} (hc : 0 < c) (hcb : c < b) :
+    (∀ (p q : Fin 4 → ℝ) (i j k l : Fin 2),
+        alternatingMatrix p q (finProdFinEquiv (i, j)) (finProdFinEquiv (k, l)) =
+          ![p (finProdFinEquiv (i, j)), 1 - p (finProdFinEquiv (i, j))] k *
+            ![q (finProdFinEquiv (j, k)), 1 - q (finProdFinEquiv (j, k))] l) ∧
+      (∀ v : Fin 4 → ℝ,
+        v ⬝ᵥ payoffX (b - c) (-c) b 0 = (v 0 + v 2) * b - (v 0 + v 1) * c ∧
+          v ⬝ᵥ payoffY (b - c) (-c) b 0 = (v 0 + v 1) * b - (v 0 + v 2) * c) ∧
+      (∀ p q : Fin 4 → ℝ, (∀ i, p i ∈ Ioo (0 : ℝ) 1) → (∀ i, q i ∈ Ioo (0 : ℝ) 1) →
+        ∃! v, IsStationary (alternatingMatrix p q) v) ∧
+      (∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∀ p : Fin 4 → ℝ, IsStrategy p →
+        ∀ i, withErrors ε p i ∈ Ioo (0 : ℝ) 1) ∧
+      (∀ p q v : Fin 4 → ℝ, IsStrategy p → IsStrategy q →
+        (∀ u, IsStationary (alternatingMatrix p q) u ↔ u = v) →
+        ∀ w : Fin 4 → ℝ, (∀ i, 0 ≤ w i) → ∑ i, w i = 1 →
+          Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ m ∈ Finset.range n,
+              (w ᵥ* alternatingMatrix p q ^ m) ⬝ᵥ payoffX (b - c) (-c) b 0) atTop
+            (𝓝 (v ⬝ᵥ payoffX (b - c) (-c) b 0)) ∧
+          Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ m ∈ Finset.range n,
+              (w ᵥ* alternatingMatrix p q ^ m) ⬝ᵥ payoffY (b - c) (-c) b 0) atTop
+            (𝓝 (v ⬝ᵥ payoffY (b - c) (-c) b 0))) ∧
+      (∀ p q v : Fin 4 → ℝ, IsStationary (alternatingMatrix p q) v →
+        ∀ m : ℕ, v ᵥ* alternatingMatrix p q ^ m = v) ∧
+      ((∀ m : ℕ, ![1, 0, 0, 0] ᵥ* alternatingMatrix ![1, 0, 1, 0] ![1, 0, 1, 0] ^ m =
+          ![1, 0, 0, 0]) ∧
+        (∀ m : ℕ, ![0, 0, 0, 1] ᵥ* alternatingMatrix ![1, 0, 1, 0] ![1, 0, 1, 0] ^ m =
+          ![0, 0, 0, 1]) ∧
+        (![1, 0, 0, 0] : Fin 4 → ℝ) ⬝ᵥ payoffX (b - c) (-c) b 0 ≠
+          (![0, 0, 0, 1] : Fin 4 → ℝ) ⬝ᵥ payoffX (b - c) (-c) b 0) ∧
+      (∀ p q v : Fin 4 → ℝ, IsStrategy p → IsStrategy q →
+        IsStationary (alternatingMatrix p q) v →
+        ∃ p', IsStrategy p' ∧ IsReactive p' ∧ IsStationary (alternatingMatrix p' q) v ∧
+          ∀ m : ℕ, v ᵥ* alternatingMatrix p' q ^ m = v ᵥ* alternatingMatrix p q ^ m) ∧
+      ((∀ v, IsStationary (alternatingMatrix ![0, 0, 1, 0] ![1, 0, 0, 0]) v ↔
+          v = ![0, 0, 0, 1]) ∧
+        IsStationary (alternatingMatrix ![1, 0, 1, 0] ![1, 0, 0, 0]) ![0, 0, 0, 1] ∧
+        IsStationary (alternatingMatrix ![1, 0, 1, 0] ![1, 0, 0, 0]) ![1, 0, 0, 0]) ∧
+      (∀ q : Fin 4 → ℝ, IsStrategy q →
+        (∀ d ∈ ({![0, 0, 0, 0], ![1, 1, 1, 1], ![1, 0, 1, 0], ![0, 1, 0, 1]} :
+            Set (Fin 4 → ℝ)), ∃! v, IsStationary (alternatingMatrix d q) v) →
+        (∃ d ∈ ({![0, 0, 0, 0], ![1, 1, 1, 1], ![1, 0, 1, 0], ![0, 1, 0, 1]} :
+            Set (Fin 4 → ℝ)), ∀ v', IsStationary (alternatingMatrix d q) v' →
+          ∀ p, IsStrategy p → IsReactive p → ∀ v, IsStationary (alternatingMatrix p q) v →
+            v ⬝ᵥ payoffX (b - c) (-c) b 0 ≤ v' ⬝ᵥ payoffX (b - c) (-c) b 0) ∧
+        ∀ w, (∀ u, IsStationary (alternatingMatrix q q) u ↔ u = w) →
+          ((∀ p, IsStrategy p → ∀ v, IsStationary (alternatingMatrix p q) v →
+              v ⬝ᵥ payoffX (b - c) (-c) b 0 ≤ w ⬝ᵥ payoffX (b - c) (-c) b 0) ↔
+            ∀ d ∈ ({![0, 0, 0, 0], ![1, 1, 1, 1], ![1, 0, 1, 0], ![0, 1, 0, 1]} :
+                Set (Fin 4 → ℝ)), ∀ v, IsStationary (alternatingMatrix d q) v →
+              v ⬝ᵥ payoffX (b - c) (-c) b 0 ≤ w ⬝ᵥ payoffX (b - c) (-c) b 0)) := by
+  refine ⟨fun p q i j k l => ?_,
+    fun v => ⟨dotProduct_payoffX_donation b c v, dotProduct_payoffY_donation b c v⟩,
+    fun p q hp hq => existsUnique_isStationary_of_mem_Ioo hp hq,
+    fun ε hε₀ hε₁ p hp => withErrors_mem_Ioo hε₀ (by linarith) hp, ?_,
+    fun p q v hv m => vecMul_pow_eq hv.1 m, ⟨vecMul_pow_eq tft_isStationary.1.1,
+      vecMul_pow_eq tft_isStationary.2.1, ?_⟩, ?_,
+    ⟨isStationary_grim_iff, tft_grim_isStationary.2, tft_grim_isStationary.1⟩, ?_⟩
+  · fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> rfl
+  · intro p q v hp hq huniq w _ hw
+    have h := MathlibExt.Probability.CesaroLimit.tendsto_inv_mul_sum_range_dotProduct_vecMul_pow
+      (alternatingMatrix_mem_rowStochastic hp hq) (π := v)
+      (fun u hu0 hu1 huM => (huniq u).1 ⟨huM, hu0, hu1⟩) hw
+    exact ⟨by simpa only [dotProduct_comm] using h (payoffX (b - c) (-c) b 0),
+      by simpa only [dotProduct_comm] using h (payoffY (b - c) (-c) b 0)⟩
+  · rw [dotProduct_payoffX_donation, dotProduct_payoffX_donation]
+    simpa using (sub_pos.2 hcb).ne'
+  · intro p q v hp _ hv
+    obtain ⟨p', hp', hr', hv', -⟩ := exists_reactive_isStationary hp hv
+    exact ⟨p', hp', hr', hv', fun m => by rw [vecMul_pow_eq hv'.1, vecMul_pow_eq hv.1]⟩
+  · intro q hq hF
+    refine ⟨?_, fun w _ => forall_payoff_le_iff hc.le hq _⟩
+    obtain ⟨d, hd, v', hv', hle⟩ := exists_deterministic_reactive_best_response hc.le hq (b := b)
+    refine ⟨d, hd, fun u hu p hp _ v hv => ?_⟩
+    rw [(hF d hd).unique hu hv']
+    exact hle p hp v hv
 
 end Domains.Biology.Ecology.AlternatingDonationGame

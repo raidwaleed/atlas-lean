@@ -8,6 +8,7 @@ Erdős primitive-set sums, Behrend's logarithmic-density bound, Lichtman's odd-p
 - [Mean bound for squarefree divisors with small prime factors](mean-bound-for-squarefree-divisors-with-small-prime-factors.md)
 - [Primitive-set reciprocal sums on multiplicative intervals](primitive-set-reciprocal-sums-on-multiplicative-intervals.md)
 - [Behrend's logarithmic-density bound for primitive sets](behrend-reciprocal-sum-bound-and-density-consequences.md)
+- [Besicovitch's primitive sets of upper density near one half](besicovitch-primitive-sets-of-upper-density-near-one-half.md)
 - [Sharpness of Behrend's bound on a prime-factor layer](sharpness-of-behrends-bound-on-a-prime-factor-layer.md)
 - [Lichtman's theorem that every odd prime is Erdős strong](lichtman-erdos-strong-odd-primes.md)
 - [Lichtman's upper bound for tail sums of primitive sets](lichtman-primitive-set-tail-bound.md)

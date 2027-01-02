@@ -13,6 +13,8 @@ $$
 
 **Theorem (Moore and Repullo 1990).** If $n\ge 3$, $F$ is Nash implementable if and only if it satisfies condition $\mu$. If $n=2$, $F$ is Nash implementable if and only if it satisfies condition $\mu 2$.
 
+**One agent.** For $n=1$ the question is elementary: $F$ is implementable if and only if there is a set $B\subseteq A$ with $F(\theta)=M_1(B,\theta)$ for every $\theta$, that is, if $F(\theta)$ always consists of the best outcomes in one fixed set. Given a mechanism, take its set of outcomes for $B$. Conversely let the agent choose an outcome in $B$.
+
 ## Depends on
 
 None.

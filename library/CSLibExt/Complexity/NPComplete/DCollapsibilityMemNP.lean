@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import Mathlib.Data.List.Flatten
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!

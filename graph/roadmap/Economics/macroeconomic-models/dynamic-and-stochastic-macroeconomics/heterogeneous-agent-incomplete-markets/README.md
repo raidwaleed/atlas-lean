@@ -3,6 +3,7 @@
 Bewley–Huggett–Aiyagari models with uninsurable idiosyncratic labor-income risk and borrowing limits: optimal savings policies, precautionary asset divergence at $\beta(1 + r) \ge 1$ under i.i.d. income, stationary cross-sectional wealth distributions, and incomplete-markets general equilibria.
 
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
+- [A shift of saving at one income history does not improve an optimal plan](saving-shift-at-one-income-history.md)
 - [Optimal savings policy and borrowing-constrained Euler inequality](borrowing-constrained-euler-inequality-and-policy.md)
 - [The Euler inequality for saving with i.i.d. earnings and no asset ceiling](iid-earnings-euler-inequality.md)
 - [Discounted utility tails of the household decay uniformly](uniform-decay-of-discounted-utility-tails.md)

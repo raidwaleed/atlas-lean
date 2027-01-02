@@ -346,7 +346,7 @@ projections. -/
 def map (f : X ⟶ Y) : obj X ⟶ obj Y :=
   cokernel.map (DoldKan.QInfty (X := X)) (DoldKan.QInfty (X := Y))
     ((alternatingFaceMapComplex C).map f) ((alternatingFaceMapComplex C).map f)
-    (Q_naturality f)
+    (Q_naturality f).symm
 
 /-- In an abelian category C, let f : X ⟶ Y be a simplicial map and K(f) : K_X ⟶ K_Y its
 alternating-face chain map. Let Q_X and Q_Y be the degenerate projectors and L_X and L_Y their

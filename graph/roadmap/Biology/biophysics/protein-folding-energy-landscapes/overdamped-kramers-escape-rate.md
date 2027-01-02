@@ -12,6 +12,12 @@ $$k_{\mathrm{flux}}(\beta) \sim \frac{\sqrt{U''(x_a)\,|U''(x_b)|}}{2\pi \gamma} 
 
 meaning the ratio of the left-hand side to the right-hand side converges to $1$ as $\beta \to +\infty$.
 
+## Proof sketch
+
+Two-variable Laplace asymptotics of the nested integral over $\{(x, y) : x \le y,\ x_a \le y \le x_c\}$ around the unique global maximizer $(x_a, x_b)$ of $U(y) - U(x)$: because $x_a$ is the unique global minimizer of $U$ on $(-\infty, x_c]$, $x_b$ is the unique global maximizer of $U$ on $[x_a, x_c]$, and $U(x) \to +\infty$ as $x \to -\infty$, one has $U(y) - U(x) \le \Delta U$ with equality uniquely at $(x_a, x_b)$ and a uniform gap away from $(x_a, x_b)$, yielding, by Laplace’s method under the stated integrability hypothesis, the leading term $e^{\beta\Delta U} \cdot 2\pi / (\beta \sqrt{U''(x_a)|U''(x_b)|})$.
+
+Cancellation of $\beta$ via the Einstein relation $D = (\beta\gamma)^{-1}$ to obtain the Kramers prefactor $\sqrt{U''(x_a)|U''(x_b)|} / (2\pi\gamma)$.
+
 ## Depends on
 
 - [Overdamped Smoluchowski equation in a periodic potential](../brownian-ratchets-and-molecular-motors/overdamped-smoluchowski-equation-in-periodic-potential.md)

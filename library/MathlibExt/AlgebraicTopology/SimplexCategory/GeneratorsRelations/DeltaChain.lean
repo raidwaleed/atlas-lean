@@ -124,49 +124,26 @@ theorem evalOrderHom_snoc {m : ℕ} (c : DeltaChain n m) (i : Fin (m + 2)) :
     evalOrderHom (c.snoc i) =
       (Fin.succAboveOrderEmb i).toOrderHom.comp (evalOrderHom c) := by
   unfold evalOrderHom
-  rw [eval_snoc, Functor.map_comp, SimplexCategory.comp_toOrderHom]
-  have h : (toSimplexCategory.map (δ i)).toOrderHom =
-      (Fin.succAboveOrderEmb i).toOrderHom := by
-    rw [toSimplexCategory_map_δ]
-    rfl
-  rw [h]
+  rw [eval_snoc, Functor.map_comp, toSimplexCategory_map_δ]
   rfl
 
 theorem evalOrderHom_snoc_apply {m : ℕ} (c : DeltaChain n m) (i : Fin (m + 2))
     (a : Fin (n + 1)) :
     evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) := by
-  have h : evalOrderHom (c.snoc i) =
-      (Fin.succAboveOrderEmb i).toOrderHom.comp (evalOrderHom c) := evalOrderHom_snoc c i
-  calc evalOrderHom (c.snoc i) a
-      = ((Fin.succAboveOrderEmb i).toOrderHom.comp (evalOrderHom c)) a := by rw [← h]
-    _ = (Fin.succAboveOrderEmb i) (evalOrderHom c a) := rfl
-    _ = i.succAbove (evalOrderHom c a) := rfl
+  rw [evalOrderHom_snoc]
+  rfl
 
 theorem mem_range_evalOrderHom_snoc_iff {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) (y : Fin (m + 2)) :
     y ∈ Set.range (evalOrderHom (c.snoc i)) ↔
       ∃ x ∈ Set.range (evalOrderHom c), i.succAbove x = y := by
-  constructor
-  · rintro ⟨a, ha⟩
-    refine ⟨evalOrderHom c a, ⟨a, rfl⟩, ?_⟩
-    have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-      evalOrderHom_snoc_apply c i a
-    rw [h_eq] at ha
-    exact ha
-  · rintro ⟨x, ⟨a, rfl⟩, hx⟩
-    refine ⟨a, ?_⟩
-    have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-      evalOrderHom_snoc_apply c i a
-    rw [h_eq, hx]
+  simp only [Set.mem_range, evalOrderHom_snoc_apply, exists_exists_eq_and]
 
 theorem not_mem_range_evalOrderHom_snoc {m : ℕ} (c : DeltaChain n m)
     (i : Fin (m + 2)) : i ∉ Set.range (evalOrderHom (c.snoc i)) := by
-  intro h
-  obtain ⟨a, ha⟩ := h
-  have h_eq : evalOrderHom (c.snoc i) a = i.succAbove (evalOrderHom c a) :=
-    evalOrderHom_snoc_apply c i a
-  rw [h_eq] at ha
-  exact Fin.succAbove_ne i (evalOrderHom c a) ha
+  rintro ⟨a, ha⟩
+  rw [evalOrderHom_snoc_apply] at ha
+  exact Fin.succAbove_ne i _ ha
 
 /-- If `i.succAbove x = j`, then `j` lies in the range of `evalOrderHom (c.snoc i)` iff `x` lies
 in the range of `evalOrderHom c`. -/
@@ -223,42 +200,6 @@ theorem toNatList_length_eq {m : ℕ} (c : DeltaChain n m) :
   have h := toNatList_length c
   omega
 
-private theorem append_singleton_inj {α : Type*} {l₁ l₂ : List α} {a b : α}
-    (h : l₁ ++ [a] = l₂ ++ [b]) : l₁ = l₂ ∧ a = b := by
-  induction l₁ generalizing l₂ with
-  | nil =>
-    simp only [List.nil_append] at h
-    cases l₂ with
-    | nil =>
-      simpa using h
-    | cons y ys =>
-      have hlen : (y :: ys ++ [b]).length = 1 := by
-        rw [← h]
-        rfl
-      simp [List.length_append] at hlen
-  | cons x xs ih =>
-    cases l₂ with
-    | nil =>
-      simp only [List.nil_append] at h
-      have hlen : (x :: xs ++ [a]).length = 1 := by
-        rw [h]
-        rfl
-      simp [List.length_append] at hlen
-    | cons y ys =>
-      have eq1 : (x :: xs) ++ [a] = x :: (xs ++ [a]) := rfl
-      have eq2 : (y :: ys) ++ [b] = y :: (ys ++ [b]) := rfl
-      have h' : x :: (xs ++ [a]) = y :: (ys ++ [b]) := by
-        rw [← eq1, ← eq2]
-        exact h
-      have hx : x = y := by
-        injection h'
-      have htail : xs ++ [a] = ys ++ [b] := by
-        injection h'
-      have ih_res := ih htail
-      constructor
-      · rw [hx, ih_res.1]
-      · exact ih_res.2
-
 /--
 Fixed-endpoint injectivity of `toNatList`: equality of the stored natural-number lists
 implies equality of the chains.
@@ -269,26 +210,14 @@ theorem eq_of_toNatList_eq {m : ℕ} {c d : DeltaChain n m}
   | nil =>
     cases d with
     | nil => rfl
-    | snoc d' j =>
-      simp only [toNatList] at h
-      have hlen : (d'.toNatList ++ [j.val]).length = 0 := by
-        rw [← h]
-        rfl
-      simp [List.length_append] at hlen
+    | snoc d' j => simpa using congrArg List.length h
   | snoc c' i ih =>
     cases d with
-    | nil =>
-      simp only [toNatList] at h
-      have hlen : (c'.toNatList ++ [i.val]).length = 0 := by
-        rw [h]
-        rfl
-      simp [List.length_append] at hlen
+    | nil => simpa using congrArg List.length h
     | snoc d' j =>
-      simp only [toNatList] at h
-      have h_inj := append_singleton_inj h
-      have hc_eq : c' = d' := ih h_inj.1
-      have hi_eq : i = j := Fin.ext h_inj.2
-      rw [hc_eq, hi_eq]
+      obtain ⟨h1, h2⟩ := List.append_inj' h rfl
+      obtain rfl : i = j := Fin.ext (by simpa using h2)
+      rw [ih h1]
 
 /--
 Source-general existence: a `P_δ` morphism from an arbitrary source
@@ -377,29 +306,23 @@ def AllValsLe {n : ℕ} : {m : ℕ} → DeltaChain n m → ℕ → Prop
 /-- Monotonicity of `AllValsLt` in the bound. -/
 theorem AllValsLt_mono {n : ℕ} {m : ℕ} (c : DeltaChain n m) {b b' : ℕ}
     (h : AllValsLt c b) (hle : b ≤ b') : AllValsLt c b' := by
-  induction c generalizing b b' with
+  induction c with
   | nil => trivial
-  | snoc c₀ j ih =>
-    obtain ⟨h₁, h₂⟩ := h
-    exact ⟨ih h₁ hle, Nat.lt_of_lt_of_le h₂ hle⟩
+  | snoc c₀ j ih => exact ⟨ih h.1, h.2.trans_le hle⟩
 
 /-- Monotonicity of `AllValsLe` in the bound. -/
 theorem AllValsLe_mono {n : ℕ} {m : ℕ} (c : DeltaChain n m) {b b' : ℕ}
     (h : AllValsLe c b) (hle : b ≤ b') : AllValsLe c b' := by
-  induction c generalizing b b' with
+  induction c with
   | nil => trivial
-  | snoc c₀ j ih =>
-    obtain ⟨h₁, h₂⟩ := h
-    exact ⟨ih h₁ hle, Nat.le_trans h₂ hle⟩
+  | snoc c₀ j ih => exact ⟨ih h.1, h.2.trans hle⟩
 
 /-- `AllValsLt` implies `AllValsLe`. -/
 theorem AllValsLt_le {n : ℕ} {m : ℕ} (c : DeltaChain n m) {b : ℕ}
     (h : AllValsLt c b) : AllValsLe c b := by
   induction c with
   | nil => trivial
-  | snoc c₀ j ih =>
-    obtain ⟨h₁, h₂⟩ := h
-    exact ⟨ih h₁, Nat.le_of_lt h₂⟩
+  | snoc c₀ j ih => exact ⟨ih h.1, h.2.le⟩
 
 /-- `AllValsLt` iff every member of `toNatList` is `< b`. -/
 theorem AllValsLt_iff_forall_mem_lt {n : ℕ} {m : ℕ} {c : DeltaChain n m} {b : ℕ} :
@@ -451,9 +374,7 @@ theorem Admissible.allValsLt_of_snoc {n : ℕ} {m : ℕ} {c : DeltaChain n m}
   | nil => trivial
   | @snoc k c₀ k' ih =>
     cases h with
-    | cons h₀ hlt =>
-      have ih' : AllValsLt c₀ k'.val := ih h₀
-      exact ⟨AllValsLt_mono c₀ ih' (Nat.le_of_lt hlt), hlt⟩
+    | cons h₀ hlt => exact ⟨AllValsLt_mono c₀ (ih h₀) hlt.le, hlt⟩
 
 /-- Extend an admissible chain by an index larger than a `≤` bound on its values. -/
 theorem Admissible.snoc_of_le_lt {n : ℕ} {m : ℕ} {c : DeltaChain n m}
@@ -461,10 +382,7 @@ theorem Admissible.snoc_of_le_lt {n : ℕ} {m : ℕ} {c : DeltaChain n m}
     (hi : B < i.val) : Admissible (c.snoc i) := by
   cases c with
   | nil => exact .singleton
-  | @snoc k c' j =>
-    have hj_le : j.val ≤ B := hB.2
-    have hj_lt : j.val < i.val := Nat.lt_of_le_of_lt hj_le hi
-    exact .cons hc hj_lt
+  | snoc c' j => exact .cons hc (hB.2.trans_lt hi)
 
 /-- Insert a face index into a chain, preserving semantics via the simplicial `δ` commutation. -/
 def insert {n : ℕ} : {m : ℕ} → DeltaChain n m → Fin (m + 2) → DeltaChain n (m + 1)
@@ -484,28 +402,12 @@ theorem insert_eval {n m : ℕ} (c : DeltaChain n m) (i : Fin (m + 2)) :
   induction c with
   | nil => rfl
   | @snoc k c₀ j ih =>
-    dsimp only [insert]
-    by_cases hlt : j.val < i.val
-    · simp [hlt]
-    · simp only [hlt]
-      have hi_lt : i.val < k + 2 := by
-        have := j.is_lt
-        omega
-      let i' : Fin (k + 2) := Fin.mk i.val hi_lt
-      have hi_eq : i'.castSucc = i := by
-        apply Fin.ext
-        simp [i']
-      have hj_le : i' ≤ j := by
-        simp [Fin.le_def, i']
-        omega
-      calc
-        (DeltaChain.snoc (insert c₀ i') (Fin.succ j)).eval
-            = (insert c₀ i').eval ≫ δ (Fin.succ j) := rfl
-        _ = (c₀.eval ≫ δ i') ≫ δ (Fin.succ j) := by rw [ih]
-        _ = c₀.eval ≫ (δ i' ≫ δ (Fin.succ j)) := by rw [Category.assoc]
-        _ = c₀.eval ≫ (δ j ≫ δ i) := by rw [δ_comp_δ hj_le, hi_eq]
-        _ = (c₀.eval ≫ δ j) ≫ δ i := by rw [← Category.assoc]
-        _ = (DeltaChain.snoc c₀ j).eval ≫ δ i := rfl
+    rw [insert]
+    split_ifs with hlt
+    · rfl
+    · rw [eval_snoc, ih, eval_snoc, Category.assoc, Category.assoc,
+        δ_comp_δ (Fin.le_def.2 (not_lt.1 hlt))]
+      rfl
 
 /--
 `insert` preserves a `≤` bound when the inserted index
@@ -516,70 +418,26 @@ theorem insert_allValsLe {n : ℕ} {m : ℕ} {c : DeltaChain n m}
     (i : Fin (m + 2)) (hi : i.val ≤ B) :
     AllValsLe (insert c i) B := by
   induction c generalizing B with
-  | nil =>
-    simp only [insert]
-    exact ⟨trivial, hi⟩
+  | nil => exact ⟨trivial, hi⟩
   | @snoc k c₀ j ih =>
-    have hc_snoc : Admissible (c₀.snoc j) := hc
-    have hc₀ : Admissible c₀ := hc_snoc.of_snoc
-    have hB₀ : AllValsLt c₀ B := hB.1
-    have hj_lt_B : j.val < B := hB.2
-    have hB₀_j : AllValsLt c₀ j.val := hc_snoc.allValsLt_of_snoc
-    dsimp only [insert]
-    by_cases hlt : j.val < i.val
-    · simp only [hlt]
-      constructor
-      · constructor
-        · exact AllValsLt_le _ hB₀
-        · exact Nat.le_of_lt hj_lt_B
-      · exact hi
-    · simp only [hlt]
-      have hi_lt_k : i.val < k + 2 := by
-        have := j.is_lt
-        omega
-      let i' : Fin (k + 2) := Fin.mk i.val hi_lt_k
-      have hi'_le_j : i'.val ≤ j.val := by
-        simp [i']
-        omega
-      have ih_le : AllValsLe (insert c₀ i') j.val :=
-        ih hc₀ hB₀_j i' hi'_le_j
-      have hj_succ_le : (Fin.succ j).val ≤ B := by
-        simp [Fin.val_succ]
-        omega
-      constructor
-      · exact AllValsLe_mono _ ih_le (Nat.le_of_lt hj_lt_B)
-      · exact hj_succ_le
+    rw [insert]
+    split_ifs with hlt
+    · exact ⟨AllValsLt_le _ hB, hi⟩
+    · exact ⟨AllValsLe_mono _ (ih hc.of_snoc hc.allValsLt_of_snoc _ (not_lt.1 hlt)) hB.2.le,
+        by simpa using Nat.succ_le_of_lt hB.2⟩
 
 /-- Insertion preserves admissibility. -/
 theorem insert_admissible {n : ℕ} {m : ℕ} {c : DeltaChain n m}
     (hc : Admissible c) (i : Fin (m + 2)) :
     Admissible (insert c i) := by
   induction c with
-  | nil =>
-    simp only [insert]
-    exact .singleton
+  | nil => exact .singleton
   | @snoc k c₀ j ih =>
-    have hc_snoc : Admissible (c₀.snoc j) := hc
-    have hc₀ : Admissible c₀ := hc_snoc.of_snoc
-    have hB₀_j : AllValsLt c₀ j.val := hc_snoc.allValsLt_of_snoc
-    dsimp only [insert]
-    by_cases hlt : j.val < i.val
-    · simp only [hlt]
-      exact .cons hc_snoc hlt
-    · simp only [hlt]
-      have hi_lt_k : i.val < k + 2 := by
-        have := j.is_lt
-        omega
-      let i' : Fin (k + 2) := Fin.mk i.val hi_lt_k
-      have hi'_le_j : i'.val ≤ j.val := by
-        simp [i']
-        omega
-      have ih_adm : Admissible (insert c₀ i') := ih hc₀ i'
-      have ih_le : AllValsLe (insert c₀ i') j.val :=
-        insert_allValsLe hc₀ hB₀_j i' hi'_le_j
-      have hj_lt_succ : j.val < (Fin.succ j).val := by
-        simp [Fin.val_succ]
-      exact ih_adm.snoc_of_le_lt ih_le hj_lt_succ
+    rw [insert]
+    split_ifs with hlt
+    · exact .cons hc hlt
+    · exact (ih hc.of_snoc _).snoc_of_le_lt
+        (insert_allValsLe hc.of_snoc hc.allValsLt_of_snoc _ (not_lt.1 hlt)) (by simp)
 
 /-- Normalize a face chain to strictly increasing order via iterated insertion sort. -/
 def normalize {n : ℕ} : {m : ℕ} → DeltaChain n m → DeltaChain n m
@@ -598,62 +456,17 @@ theorem normalize_eval {n m : ℕ} (c : DeltaChain n m) :
 theorem normalize_admissible {n m : ℕ} (c : DeltaChain n m) :
     Admissible (normalize c) := by
   induction c with
-  | nil =>
-    simp only [normalize]
-    exact .nil
-  | snoc c₀ j ih =>
-    simp only [normalize]
-    exact insert_admissible ih _
-
-/-- Appending a strictly larger element preserves `Pairwise (<)`. -/
-private theorem pairwise_append_singleton {l : List ℕ} {a : ℕ}
-    (hl : l.Pairwise (· < ·)) (ha : ∀ x ∈ l, x < a) :
-    (l ++ [a]).Pairwise (· < ·) := by
-  induction l with
-  | nil =>
-    simp only [List.nil_append]
-    exact List.Pairwise.cons (by simp) List.Pairwise.nil
-  | cons b l' ih =>
-    have hb_lt_a : b < a := ha b (List.mem_cons.mpr (Or.inl rfl))
-    have hl_pair : l'.Pairwise (· < ·) :=
-      (List.pairwise_cons.mp hl).2
-    have hb_l' : ∀ y ∈ l', b < y :=
-      (List.pairwise_cons.mp hl).1
-    have ha' : ∀ x ∈ l', x < a := by
-      intro x hx
-      exact ha x (List.mem_cons.mpr (Or.inr hx))
-    have ih' : (l' ++ [a]).Pairwise (· < ·) := ih hl_pair ha'
-    have h_forall : ∀ y ∈ l' ++ [a], b < y := by
-      intro y hy
-      rcases List.mem_append.mp hy with hy' | hy'
-      · exact hb_l' y hy'
-      · rw [List.mem_singleton.mp hy']
-        exact hb_lt_a
-    exact (List.pairwise_cons.mpr ⟨h_forall, ih'⟩)
+  | nil => exact .nil
+  | snoc c₀ j ih => exact insert_admissible ih _
 
 /-- Admissible chains have strictly increasing `toNatList` (pairwise `<`). -/
 theorem Admissible.toNatList_pairwise_lt {n : ℕ} {m : ℕ} {c : DeltaChain n m}
     (h : Admissible c) : c.toNatList.Pairwise (· < ·) := by
-  induction h with
-  | nil =>
-    simp only [toNatList]
-    exact List.Pairwise.nil
-  | singleton =>
-    simp only [toNatList]
-    exact List.Pairwise.cons (by simp) List.Pairwise.nil
-  | @cons k c₂ j i hAdm hlt ih =>
-    simp only [toNatList]
-    have h_all : AllValsLt c₂ j.val := allValsLt_of_snoc hAdm
-    have h_forall_c₂ : ∀ y ∈ c₂.toNatList, y < j.val :=
-      AllValsLt_iff_forall_mem_lt.mp h_all
-    have h_forall : ∀ y ∈ (c₂.toNatList ++ [j.val]), y < i.val := by
-      intro y hy
-      rcases List.mem_append.mp hy with hy1 | hy1
-      · have hy1_lt_j : y < j.val := h_forall_c₂ y hy1
-        exact Nat.lt_trans hy1_lt_j hlt
-      · rw [List.mem_singleton.mp hy1]
-        exact hlt
-    exact pairwise_append_singleton ih h_forall
+  induction c with
+  | nil => exact .nil
+  | snoc c i ih =>
+    simpa [List.pairwise_append, ih h.of_snoc] using
+      AllValsLt_iff_forall_mem_lt.1 h.allValsLt_of_snoc
 
 /--
 Admissible chains: their stored indices are exactly the missing values of
@@ -662,110 +475,20 @@ the evaluated order embedding.
 theorem Admissible.mem_toNatList_iff_not_mem_range_evalOrderHom
     {n m : ℕ} {c : DeltaChain n m} (hc : Admissible c) (j : Fin (m + 1)) :
     j.val ∈ c.toNatList ↔ j ∉ Set.range (evalOrderHom c) := by
-  induction hc with
-  | nil =>
-    constructor
-    · intro h
-      simp [toNatList] at h
-    · intro h_not
-      have h_mem : j ∈ Set.range (evalOrderHom (DeltaChain.nil (n := n))) :=
-        ⟨j, by simp [evalOrderHom_nil]⟩
-      exact absurd h_mem h_not
-  | @singleton i =>
-    have h_nil_range : ∀ (k : ℕ) (x : Fin (k + 1)),
-        x ∈ Set.range (evalOrderHom (DeltaChain.nil (n := k))) := by
-      intro k x
-      exact ⟨x, by simp [evalOrderHom_nil]⟩
-    constructor
-    · intro h_mem
-      have h_eq_val : j.val = i.val := by
-        have : j.val ∈ [i.val] := by
-          simpa [toNatList] using h_mem
-        exact List.mem_singleton.mp this
-      have h_eq : j = i := Fin.ext h_eq_val
-      rw [h_eq]
-      exact not_mem_range_evalOrderHom_snoc (DeltaChain.nil (n := n)) i
-    · intro h_not
-      rcases lt_trichotomy j i with h_lt | rfl | h_gt
-      · exfalso
-        apply h_not
-        let hNe := Fin.ne_last_of_lt (Fin.lt_of_lt_of_le h_lt i.le_last)
-        have h_cast : (j.castPred hNe) ∈
-            Set.range (evalOrderHom (DeltaChain.nil (n := n))) :=
-          h_nil_range _ _
-        rw [← mem_range_evalOrderHom_snoc_of_lt _ i j h_lt] at h_cast
-        exact h_cast
-      · simp [toNatList]
-      · exfalso
-        apply h_not
-        let hNe := Fin.ne_zero_of_lt h_gt
-        have h_pred : (j.pred hNe) ∈
-            Set.range (evalOrderHom (DeltaChain.nil (n := n))) :=
-          h_nil_range _ _
-        rw [← mem_range_evalOrderHom_snoc_of_gt _ i j h_gt] at h_pred
-        exact h_pred
-  | @cons m c jPrev i h_adm h_lt_ij ih =>
-    have h_all : AllValsLt (c.snoc jPrev) i.val :=
-      Admissible.allValsLt_of_snoc (Admissible.cons h_adm h_lt_ij)
-    have h_forall : ∀ x ∈ (c.snoc jPrev).toNatList, x < i.val :=
-      AllValsLt_iff_forall_mem_lt.mp h_all
-    constructor
-    · intro h_mem_list
-      rw [toNatList_snoc] at h_mem_list
-      rcases List.mem_append.mp h_mem_list with h_old | h_eq
-      · have h_lt : j < i := by
-          have : j.val < i.val := h_forall _ h_old
-          rwa [Fin.lt_def]
-        let hNe := Fin.ne_last_of_lt (Fin.lt_of_lt_of_le h_lt i.le_last)
-        have h_cast_val : (j.castPred hNe).val ∈ (c.snoc jPrev).toNatList := by
-          have : (j.castPred hNe : ℕ) = j.val := Fin.coe_castPred _ _
-          rw [this]
-          exact h_old
-        have h_cast_not : (j.castPred hNe) ∉
-            Set.range (evalOrderHom (c.snoc jPrev)) := (ih _).mp h_cast_val
-        intro h_in
-        rw [mem_range_evalOrderHom_snoc_of_lt _ i j h_lt] at h_in
-        exact h_cast_not h_in
-      · have h_eq_val : j.val = i.val := List.mem_singleton.mp h_eq
-        have h_eq_fin : j = i := Fin.ext h_eq_val
-        rw [h_eq_fin]
-        exact not_mem_range_evalOrderHom_snoc _ i
-    · intro h_not_range
-      rw [toNatList_snoc]
-      rcases lt_trichotomy j i with h_lt | rfl | h_gt
-      · let hNe := Fin.ne_last_of_lt (Fin.lt_of_lt_of_le h_lt i.le_last)
-        have h_cast_not : (j.castPred hNe) ∉
-            Set.range (evalOrderHom (c.snoc jPrev)) := by
-          intro h_in
-          apply h_not_range
-          rw [mem_range_evalOrderHom_snoc_of_lt _ i j h_lt]
-          exact h_in
-        have h_cast_mem : (j.castPred hNe).val ∈ (c.snoc jPrev).toNatList :=
-          (ih _).mpr h_cast_not
-        have : (j.castPred hNe : ℕ) = j.val := Fin.coe_castPred _ _
-        rw [this] at h_cast_mem
-        exact List.mem_append.mpr (Or.inl h_cast_mem)
-      · exact List.mem_append.mpr (Or.inr (List.mem_singleton.mpr rfl))
-      · exfalso
-        let hNeZero := Fin.ne_zero_of_lt h_gt
-        have h_not_mem : (j.pred hNeZero).val ∉ (c.snoc jPrev).toNatList := by
-          intro h_mem
-          have h_lt_mem : (j.pred hNeZero).val < i.val := h_forall _ h_mem
-          have h_pred_val : (j.pred hNeZero : ℕ) = j.val - 1 := by
-            simp [Fin.val_pred]
-          have h_i_lt_j : i.val < j.val := by
-            rwa [← Fin.lt_def]
-          omega
-        have h_pred_range : (j.pred hNeZero) ∈
-            Set.range (evalOrderHom (c.snoc jPrev)) := by
-          have h_iff : (j.pred hNeZero) ∉ Set.range (evalOrderHom (c.snoc jPrev)) ↔
-              (j.pred hNeZero).val ∈ (c.snoc jPrev).toNatList := (ih _).symm
-          by_contra h_contra
-          exact h_not_mem (h_iff.mp h_contra)
-        have h_j_range : j ∈ Set.range (evalOrderHom ((c.snoc jPrev).snoc i)) := by
-          rw [mem_range_evalOrderHom_snoc_of_gt (c.snoc jPrev) i j h_gt]
-          exact h_pred_range
-        exact h_not_range h_j_range
+  induction c with
+  | nil => simp
+  | snoc c i ih =>
+    have hlt := AllValsLt_iff_forall_mem_lt.1 hc.allValsLt_of_snoc
+    rcases Fin.eq_self_or_eq_succAbove i j with rfl | ⟨k, rfl⟩
+    · simp
+    · rw [mem_range_evalOrderHom_snoc_iff_of_succAbove_eq c i _ rfl, ← ih hc.of_snoc]
+      have hne : (i.succAbove k).val ≠ i.val := Fin.val_ne_of_ne (Fin.succAbove_ne i k)
+      simp only [toNatList_snoc, List.mem_append, List.mem_singleton, hne, or_false]
+      rcases lt_or_ge k.castSucc i with h | h
+      · rw [Fin.succAbove_of_castSucc_lt _ _ h, Fin.val_castSucc]
+      · have h' : i.val ≤ k.val := h
+        rw [Fin.succAbove_of_le_castSucc _ _ h, Fin.val_succ]
+        exact ⟨fun hk => absurd (hlt _ hk) (by omega), fun hk => absurd (hlt _ hk) (by omega)⟩
 
 /-- Every `P_δ` morphism is represented by an admissible (strictly increasing) chain. -/
 theorem exists_admissible_chain_of_P_delta {n m : ℕ}
@@ -783,36 +506,12 @@ argument occurs only here and is reused by the weaker corollaries below.
 theorem Admissible.eq_of_evalOrderHom_eq {n m : ℕ} {c d : DeltaChain n m}
     (hc : Admissible c) (hd : Admissible d)
     (h : evalOrderHom c = evalOrderHom d) : c = d := by
-  have h_range : Set.range (evalOrderHom c) = Set.range (evalOrderHom d) := by
-    rw [h]
-  have h_mem_iff : ∀ a : ℕ, a ∈ c.toNatList ↔ a ∈ d.toNatList := by
-    intro a
-    by_cases ha : a < m + 1
-    · let j : Fin (m + 1) := ⟨a, ha⟩
-      have hj : j.val = a := rfl
-      have hc_iff : a ∈ c.toNatList ↔ j ∉ Set.range (evalOrderHom c) := by
-        rw [← hj]
-        exact Admissible.mem_toNatList_iff_not_mem_range_evalOrderHom hc j
-      have hd_iff : a ∈ d.toNatList ↔ j ∉ Set.range (evalOrderHom d) := by
-        rw [← hj]
-        exact Admissible.mem_toNatList_iff_not_mem_range_evalOrderHom hd j
-      have h_not_range : j ∉ Set.range (evalOrderHom c) ↔ j ∉ Set.range (evalOrderHom d) := by
-        rw [h_range]
-      exact hc_iff.trans (h_not_range.trans hd_iff.symm)
-    · have hc_not : a ∉ c.toNatList := by
-        intro hmem
-        have := mem_toNatList_lt hmem
-        omega
-      have hd_not : a ∉ d.toNatList := by
-        intro hmem
-        have := mem_toNatList_lt hmem
-        omega
-      exact ⟨fun hmem => absurd hmem hc_not, fun hmem => absurd hmem hd_not⟩
-  have hc_pair : c.toNatList.Pairwise (· < ·) := hc.toNatList_pairwise_lt
-  have hd_pair : d.toNatList.Pairwise (· < ·) := hd.toNatList_pairwise_lt
-  have h_list_eq : c.toNatList = d.toNatList :=
-    List.Pairwise.eq_of_mem_iff hc_pair hd_pair h_mem_iff
-  exact eq_of_toNatList_eq h_list_eq
+  refine eq_of_toNatList_eq (List.Pairwise.eq_of_mem_iff hc.toNatList_pairwise_lt
+    hd.toNatList_pairwise_lt fun a => ?_)
+  by_cases ha : a < m + 1
+  · rw [hc.mem_toNatList_iff_not_mem_range_evalOrderHom ⟨a, ha⟩, h,
+      ← hd.mem_toNatList_iff_not_mem_range_evalOrderHom ⟨a, ha⟩]
+  · exact iff_of_false (fun hm => ha (mem_toNatList_lt hm)) fun hm => ha (mem_toNatList_lt hm)
 
 /--
 Fixed-endpoint uniqueness from equality of the images under
@@ -821,18 +520,13 @@ for faithfulness.
 -/
 theorem Admissible.eq_of_toSimplexCategory_map_eq {n m : ℕ} {c d : DeltaChain n m}
     (hc : Admissible c) (hd : Admissible d)
-    (h : toSimplexCategory.map c.eval = toSimplexCategory.map d.eval) : c = d := by
-  have h_ord : evalOrderHom c = evalOrderHom d := by
-    unfold evalOrderHom
-    rw [h]
-  exact Admissible.eq_of_evalOrderHom_eq hc hd h_ord
+    (h : toSimplexCategory.map c.eval = toSimplexCategory.map d.eval) : c = d :=
+  hc.eq_of_evalOrderHom_eq hd (congrArg (·.toOrderHom) h)
 
 /-- Fixed-endpoint uniqueness of admissible chains from equality of evaluations. -/
 theorem Admissible.eq_of_eval_eq {n m : ℕ} {c d : DeltaChain n m}
-    (hc : Admissible c) (hd : Admissible d) (h : c.eval = d.eval) : c = d := by
-  have h_map : toSimplexCategory.map c.eval = toSimplexCategory.map d.eval := by
-    rw [h]
-  exact Admissible.eq_of_toSimplexCategory_map_eq hc hd h_map
+    (hc : Admissible c) (hd : Admissible d) (h : c.eval = d.eval) : c = d :=
+  hc.eq_of_toSimplexCategory_map_eq hd (by rw [h])
 
 end DeltaChain
 

@@ -1,7 +1,7 @@
 
 # Intra-firm bargaining and Shapley values
 
-Brügemann, Gautier and Menzio revisit the bargaining game Stole and Zwiebel proposed for a firm that negotiates wages with many workers. Its equilibrium payoffs are not the Shapley values: the $i$-th worker in the bargaining order captures half as much of the gains from trade as the one before. A modified game, the Rolodex game, in which a worker who rejects the firm's counteroffer moves to the end of the queue, implements the Shapley values.
+Brügemann, Gautier and Menzio revisit the bargaining game Stole and Zwiebel proposed for a firm that negotiates wages with many workers. With at least two workers and positive gains from trade, its equilibrium payoffs in the limit of a vanishing breakdown probability are not the Shapley values: the $i$-th worker in the bargaining order captures half as much of the gains from trade as the one before. A modified game, the Rolodex game, in which a worker who rejects the firm's counteroffer moves to the end of the queue, implements the Shapley values.
 
 ## Idea
 
@@ -13,7 +13,7 @@ When a breakdown erases earlier agreements, the firm's marginal cost of paying a
 
 ## Statements
 
-- [Stole–Zwiebel game payoffs favor early workers](stole-zwiebel-game-payoffs-favor-early-workers.md)
+- [Stole–Zwiebel payoffs compared with Shapley values](stole-zwiebel-game-payoffs-favor-early-workers.md)
 - [Shapley values of the firm and its workers](shapley-values-of-the-firm-and-its-workers.md)
 - [Firm bargaining with several workers](firm-bargaining-with-several-workers.md): the definitions
 

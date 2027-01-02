@@ -13,4 +13,4 @@ For the identity functor this is the category of objects under the fixed source;
 
 ## In Mathlib
 
-- [For a functor to a discrete subsingleton type with chosen element, structured arrows from that element form a category equivalent to the source](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Discrete/StructuredArrow.lean#L32 "CategoryTheory.Discrete.structuredArrowEquivalenceOfUnique")
+- [For a functor to a discrete subsingleton type with chosen element, structured arrows from that element form a category equivalent to the source](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Discrete/StructuredArrow.lean#L35 "CategoryTheory.Discrete.structuredArrowEquivalenceOfUnique")

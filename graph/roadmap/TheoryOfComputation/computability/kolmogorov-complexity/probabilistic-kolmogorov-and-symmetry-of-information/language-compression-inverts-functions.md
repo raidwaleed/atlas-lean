@@ -13,7 +13,7 @@ Given $f$, take $D_n$ to output $(x,f(x))$ for uniform $x$ and $L=\{(x,y):f(x)=y
 
 ## Proof depends on
 
-- [The universal time-bounded sampler hits every x with probability about 2^{−pK^t(x|y)}](universal-time-bounded-sampler-and-pkt.md)
+- [Probability bounds for the universal time-bounded sampler and pK^t](universal-time-bounded-sampler-and-pkt.md)
 
 ## Sources
 

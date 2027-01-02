@@ -16,7 +16,11 @@ with the $5\times 2$ matrices (rows indexed by the index patterns four-of-a-kind
 
 $$A = \begin{pmatrix} 0 & 1\\ 0 & -\frac{1}{n-1}\\ \frac{n}{n-1} & -\frac{1}{n-1}\\ -\frac{n}{(n-1)(n-2)} & \frac{2}{(n-1)(n-2)}\\ \frac{3n}{(n-1)(n-2)(n-3)} & -\frac{6}{(n-1)(n-2)(n-3)}\end{pmatrix},\qquad B = \begin{pmatrix}0&1\\0&-4\\1&-3\\-2&12\\1&-6\end{pmatrix}.$$
 
-## Expansion
+## Proof sketch
+
+Under a uniform permutation $\mathbb{E}[\tilde Y_i\tilde Y_{i'}] = \mu_2$ if $i = i'$ and $-\mu_2/(n-1)$ otherwise, because $\sum_i Y_i = 0$; summing against $X_{gi}X_{hi'}$ and using $\sum_i X_{gi} = 0$ leaves $\frac{n}{n-1}\mu_2\sum_i X_{gi}X_{hi}$. For fourth moments, the five permutation moments $\mathbb{E}\tilde Y_i^4,\ \mathbb{E}\tilde Y_i^3\tilde Y_j,\ \mathbb{E}\tilde Y_i^2\tilde Y_j^2,\ \mathbb{E}\tilde Y_i^2\tilde Y_j\tilde Y_k,\ \mathbb{E}\tilde Y_i\tilde Y_j\tilde Y_k\tilde Y_\ell$ over distinct indices are linear in $(\mu_2^2,\mu_4)$ (matrix $A$), obtained by rewriting sums over distinct indices as unrestricted sums, most of which vanish by centering. The matching sums of products of $X$'s divided by $n^4$ are linear in $(\bar X^{*}/n^2, \bar X/n^3)$ (matrix $B$). For a fixed quartet of genes only $O(1)$ moments of $Y$ and pairwise and fourfold cross-moments of $X$ are needed, and the formulas were checked against full enumeration on a small data set.
+
+## Remarks
 
 The entries of $A(\mu_2^2,\mu_4)^\top$ are the expectations of the five products
 

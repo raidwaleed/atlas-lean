@@ -75,6 +75,7 @@ example : Nat.card {G : Matrix (Fin 3) (Fin 2) F // rect * G * rect = rect ∧ G
     ⟨fun _ => a, rfl⟩
   have hv : v ≠ 0 := by intro hz; have hh := congrFun hz 0; simp [v] at hh
   have hr : rect.rank = 1 := by
+    simp only [← Matrix.finrank_range_mulVecLin]
     change Module.finrank F (LinearMap.range rect.mulVecLin) = 1
     rw [h, LinearMap.range_smulRight_apply_of_surjective hs, finrank_span_singleton hv]
   rw [rect.natCard_reflexiveInverse, hr]; decide

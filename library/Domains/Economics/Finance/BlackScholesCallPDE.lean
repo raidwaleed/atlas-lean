@@ -138,7 +138,7 @@ Journal of Political Economy 81(3), 1973, pp. 637–654, for the equation and it
 
 Source: S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*, Springer,
 2004, Section 4.5, for the Black–Scholes–Merton equation (not read; unverified). -/
-theorem pde (K r σ T : ℝ) (hk : 0 < K) (_hr : 0 < r) (hv : 0 < σ) (_hT : 0 < T) :
+theorem pde (K r σ T : ℝ) (hk : 0 < K) (hv : 0 < σ) :
     let D := Ico 0 T ×ˢ Ioi (0 : ℝ)
     ContinuousOn (fun z ↦ C K r σ T z.1 z.2) D ∧
     ContinuousOn (fun z ↦ delta K r σ T z.1 z.2) D ∧

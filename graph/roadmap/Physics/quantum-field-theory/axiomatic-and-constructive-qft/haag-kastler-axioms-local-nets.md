@@ -19,7 +19,7 @@ A net may in addition satisfy the **time-slice axiom** (primitive causality), wh
 
 - [C*-algebra, not necessarily with an identity element](../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)
 - [Von Neumann's double commutant theorem](../../../Analysis/operator-algebras/von-neumann-algebras/von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
-- [GNS cyclic vector of a state](../../../Analysis/operator-algebras/representations-and-states/gns-construction/c-star-algebra-gns-cyclic-vector.md)
+- [Existence of a unit cyclic vector in the GNS space](../../../Analysis/operator-algebras/representations-and-states/gns-construction/exists-gns-cyclic-vector.md)
 - [Spacetime](../../relativity-and-mathematical-physics/lorentzian-geometry-and-causal-structure/spacetime.md)
 
 ## Proof depends on

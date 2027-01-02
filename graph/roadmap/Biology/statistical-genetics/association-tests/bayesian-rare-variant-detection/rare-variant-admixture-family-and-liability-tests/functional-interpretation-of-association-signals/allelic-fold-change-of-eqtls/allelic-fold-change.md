@@ -10,7 +10,7 @@ $$\mathrm{aFC} = \log_2 k = \log_2 \frac{e(2)}{e(0)}.$$
 
 In a heterozygote the ratio of expected alternative-allele to reference-allele expression is $kc/c = k$, so the same parameter can be estimated from allele-specific expression.
 
-## Expansion
+## Remarks
 
 The model is additive on the linear scale of transcript abundance, not on the log scale: $\log e(g)$ is not linear in $g$ unless $k = 1$, so regressing log expression on genotype gives an effect that only approximates $\mathrm{aFC}$ and saturates for large fold changes. Fitting $c$ and $k$ by nonlinear least squares on expression (after covariate adjustment) yields an effect size with a direct biological reading, a symmetric scale ($\mathrm{aFC} \mapsto -\mathrm{aFC}$ when the allele labels are swapped) and comparability between genes with different baseline expression. The GTEx Consortium used aFC for the primary eVariant of each eGene and found that 17.4% of eGenes had median effect sizes of at least twofold across tissues; aFC estimated from allele-specific expression agreed closely with aFC from total expression (mean Spearman $\rho = 0.82$, mean ratio $0.937$).
 

@@ -2,6 +2,9 @@
 
 Bayesian networks and their Markov properties, structure scores and Markov equivalence, causal networks, adjustment and the do-calculus, structural causal models and counterfactuals, belief propagation and variable elimination, conditional random fields, hidden Markov models (forward-backward, Viterbi, Baum-Welch) and the Kalman filter.
 
+Mathematics Subject Classification (MSC2020): 62H22.
+
+- [Probabilistic graphical models and conditional independence: core results](probabilistic-graphical-models-core-results.md)
 - [Hidden Markov models](hidden-markov-models/README.md)
 - [Baum–Welch algorithm](baum-welch-algorithm/README.md)
 - [Conditional random fields](conditional-random-fields/README.md)

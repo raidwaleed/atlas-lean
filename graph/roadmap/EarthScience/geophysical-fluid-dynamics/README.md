@@ -2,6 +2,9 @@
 
 Rotating and stratified flows of the ocean and atmosphere: geostrophic and thermal wind balance, Ekman layers, Sverdrup balance, Rossby waves, potential vorticity and quasigeostrophic conservation, shallow-water and surface gravity waves, buoyancy frequency and box models of the ocean circulation.
 
+Mathematics Subject Classification (MSC2020): 76U60.
+
+- [Geophysical fluid dynamics: core results](geophysical-fluid-dynamics-core-results.md)
 - [Angular momentum in the general circulation](angular-momentum-in-the-general-circulation/README.md)
 - [Buoyancy frequency of a stratified ocean](buoyancy-frequency-of-a-stratified-ocean/README.md)
 - [Buoyancy-driven and double-diffusive convection](buoyancy-driven-and-double-diffusive-convection/README.md)

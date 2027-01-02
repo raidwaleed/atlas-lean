@@ -54,8 +54,11 @@ open FourierTransform
 
 @[expose] public section
 
-/-- Dimension `24`, radius `2`: a Cohn-Elkies function proving the optimality of the Leech lattice
-packing exists. -/
+/-- The proposition that a Cohn-Elkies auxiliary function for the radius `2` exists on `ℝ²⁴`: a
+radial real Schwartz function `f` with `f(0) = f̂(0) = 1`, `f(x) ≤ 0` for every `x` with `‖x‖ ≥ 2`,
+and `f̂` real and nonnegative everywhere, where `f̂(ξ) = ∫ f(x) e^{-2πi⟨x, ξ⟩} dx`. It says nothing
+about sphere packings; this module proves neither the Cohn-Elkies linear programming bound, nor the
+density of the Leech lattice packing, nor its optimality. -/
 def cohnElkiesFunctionDimTwentyFour : Prop :=
   ∃ f : SchwartzMap (EuclideanSpace ℝ (Fin 24)) ℝ, IsCohnElkiesFunction 2 f
 
@@ -122,9 +125,14 @@ private lemma nonneg_of_forall_one_lt {g : V → ℝ} (hg : Continuous g) {x : V
 end RealPart
 
 /--
-Resolved true: Cohn, Kumar, Miller, Radchenko and Viazovska constructed the analogous radial
-Schwartz function on `ℝ²⁴` with `f(0) = f̂(0) = 1`, `f(x) ≤ 0` for `|x| ≥ 2` and `f̂ ≥ 0`, proving
-that the Leech lattice gives the densest sphere packing in dimension 24. Source: A. Kumar (with H.
+There is a radial real Schwartz function `f` on `ℝ²⁴` with `f(0) = f̂(0) = 1`, `f(x) ≤ 0` for every
+`x` with `‖x‖ ≥ 2`, and `f̂` real and nonnegative everywhere, where
+`f̂(ξ) = ∫ f(x) e^{-2πi⟨x, ξ⟩} dx`. Cohn, Kumar, Miller, Radchenko and Viazovska constructed such a
+function, the auxiliary function that the Cohn-Elkies linear programming bound needs in dimension 24
+for the radius `2`. Only its existence is proved here: this module proves neither that bound, nor
+the density of the Leech lattice packing, nor its optimality.
+
+Source: A. Kumar (with H.
 Cohn), in Gitter und Anwendungen, Oberwolfach Reports 2 (2005), no. 1, p. 36, DOI
 10.4171/OWR/2005/01; resolution: H. Cohn, A. Kumar, S. D. Miller, D. Radchenko and M. Viazovska, The
 sphere packing problem in dimension 24, Ann. of Math. (2) 185 (2017), arXiv:1603.06518, Section 4

@@ -47,7 +47,7 @@ def trivialScalar : AugmentedWeilAlgebra.{u} 𝕜 where
   order := 0
   augmentationKernel_pow_succ := by
     rw [zero_add, pow_one]
-    exact (RingHom.injective_iff_ker_eq_bot _).mp ULift.algEquiv.injective
+    exact (RingHom.injective_iff_ker_eq_bot _).mp (ULift.algEquiv (R := 𝕜) (A := 𝕜)).injective
 
 /-- `(trivialScalar 𝕜).augmentation x = x.down`. -/
 @[simp]
@@ -66,11 +66,13 @@ def finiteSquareZero (r : ℕ) : AugmentedWeilAlgebra.{u} 𝕜 where
     infer_instance
   order := 1
   augmentationKernel_pow_succ := by
-    have hsq : RingHom.ker (TrivSqZeroExt.fstHom 𝕜 𝕜 (Fin r → 𝕜)) ^ 2 = ⊥ :=
+    have hsq : RingHom.ker
+        (RingHomClass.toRingHom (TrivSqZeroExt.fstHom 𝕜 𝕜 (Fin r → 𝕜))) ^ 2 = ⊥ :=
       TrivSqZeroExt.kerIdeal_sq 𝕜 (Fin r → 𝕜)
-    have hinj : RingHom.ker (ULift.algEquiv.toAlgHom :
-        ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜)) →ₐ[𝕜] TrivSqZeroExt 𝕜 (Fin r → 𝕜)) = ⊥ :=
-      (RingHom.injective_iff_ker_eq_bot _).mp ULift.algEquiv.injective
+    have hinj : RingHom.ker (RingHomClass.toRingHom (ULift.algEquiv.toAlgHom :
+        ULift.{u} (TrivSqZeroExt 𝕜 (Fin r → 𝕜)) →ₐ[𝕜] TrivSqZeroExt 𝕜 (Fin r → 𝕜))) = ⊥ :=
+      (RingHom.injective_iff_ker_eq_bot _).mp
+        (ULift.algEquiv (R := 𝕜) (A := TrivSqZeroExt 𝕜 (Fin r → 𝕜))).injective
     rw [← AlgHom.comap_ker]
     refine le_bot_iff.mp ((Ideal.le_comap_pow _ 2).trans ?_)
     rw [hsq, ← RingHom.ker_eq_comap_bot, hinj]

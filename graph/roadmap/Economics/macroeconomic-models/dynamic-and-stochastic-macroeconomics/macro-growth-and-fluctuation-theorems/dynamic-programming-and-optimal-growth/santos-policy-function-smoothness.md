@@ -27,7 +27,7 @@ $$
 
 ## Expansion
 
-- Use $\alpha$-concavity to show $V$ is concave and $g$ is locally Lipschitz, and the envelope theorem to obtain $DV(x)=D_1u(x,g(x))$.
+- Use $\alpha$-concavity to show $V$ is concave and $g$ is locally Lipschitz, and the envelope theorem to obtain $DV(x)=D_1u(x,g(x))$. The policy is even globally Lipschitz, with the constant $L/\alpha$, if for example $\Gamma(x)=Y$ does not depend on $x$ and $\|D_1D_2u\|\le L$ throughout the interior of $\Omega$. For $y_i=g(x_i)$, strong concavity at both optima gives $\alpha\|y_1-y_2\|^2\le u(x_1,y_1)-u(x_1,y_2)-u(x_2,y_1)+u(x_2,y_2)\le L\,\|x_1-x_2\|\,\|y_1-y_2\|$, because the continuation values cancel. Smoothness in the interior alone does not control the slopes of $g$ near the boundary of $X$.
 - Show $V$ has bounded negative curvature: $V(x)+\frac{\eta}{2}\|x\|^2$ is convex near each interior point for some $\eta$, so $DV$ is Lipschitz and $V$ is twice differentiable almost everywhere.
 - Apply the Euler equations along the whole optimal path to difference quotients of $g$, with a second-order quadratic form that is uniformly negative definite in the $y$ direction, to obtain a $C^1$ policy; the implicit function theorem does not apply directly to a value function that is only $C^1$. Hence $DV=D_1u(\cdot,g(\cdot))$ is $C^1$.
 

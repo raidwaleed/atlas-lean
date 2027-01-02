@@ -12,4 +12,4 @@ The correspondence changes which side of a square carries the adjoints. A mate i
 
 ## In Mathlib
 
-- [The comparison for a composite of left adjoints — `CategoryTheory.Adjunction.leftAdjointCompIso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/CompositionIso.lean#L71 "CategoryTheory.Adjunction.leftAdjointCompIso")
+- [The comparison for a composite of left adjoints — `CategoryTheory.Adjunction.leftAdjointCompIso`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Adjunction/CompositionIso.lean#L74 "CategoryTheory.Adjunction.leftAdjointCompIso")

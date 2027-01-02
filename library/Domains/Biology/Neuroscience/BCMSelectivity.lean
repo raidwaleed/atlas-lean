@@ -35,11 +35,39 @@ namespace WantedExt.Biology.BCMSelectivityWanted
 open MeasureTheory Matrix Filter Topology
 open WantedExt.Biology.BCMRuleWanted
 
+/-- **Forward solution.** For a vector field $F$ on $\mathbb{R}^2$ and an initial state $a$, a
+forward solution from $a$: a curve $x : \mathbb{R} \to \mathbb{R}^2$ with $x(0) = a$ satisfying
+$\dot x(t) = F(x(t))$ on $[0, \infty)$, using a derivative within this interval at zero.
+
+Allowing any vector field $F$ on $\mathbb{R}^2$ is introduced here; the page's response field of the
+adiabatic two-input BCM rule is the intended one.
+
+Source: as defined on the repository page `bcm-selectivity-fixed-points-two-inputs.md` in the folder
+`rate-based-plasticity-rules/` of `graph/roadmap/Biology/mathematical-neuroscience/part-01/`
+`learning-connectivity-and-behaviour/synaptic-dynamics-and-plasticity/`, which credits
+[E. L. Bienenstock, L. N. Cooper, and P. W. Munro, *Theory for the development of neuron
+selectivity: orientation specificity and binocular interaction in visual
+cortex*][bienenstock1982theory] (§3) (not read; unverified). -/
 def IsForwardResponseSolution (F : (Fin 2 → ℝ) → Fin 2 → ℝ)
     (a : Fin 2 → ℝ) (x : ℝ → Fin 2 → ℝ) : Prop :=
   x 0 = a ∧ ∀ t ∈ Set.Ici 0,
     HasDerivWithinAt x (F (x t)) (Set.Ici 0) t
 
+/-- **Local asymptotic stability.** For a vector field $F$ on $\mathbb{R}^2$ with the maximum norm
+and an equilibrium $e$: there is $r > 0$ such that every initial state within distance $r$ of $e$
+has a forward solution and every such solution converges to $e$; furthermore, for every
+$\varepsilon > 0$ there is $\delta > 0$ such that every forward solution starting within distance
+$\delta$ of $e$ stays within distance $\varepsilon$ of $e$ for all $t \ge 0$.
+
+Allowing any vector field $F$ on $\mathbb{R}^2$ and any point $e$ is introduced here; the page's
+response field and its equilibria are the intended ones.
+
+Source: as defined on the repository page `bcm-selectivity-fixed-points-two-inputs.md` in the folder
+`rate-based-plasticity-rules/` of `graph/roadmap/Biology/mathematical-neuroscience/part-01/`
+`learning-connectivity-and-behaviour/synaptic-dynamics-and-plasticity/`, which credits
+[E. L. Bienenstock, L. N. Cooper, and P. W. Munro, *Theory for the development of neuron
+selectivity: orientation specificity and binocular interaction in visual
+cortex*][bienenstock1982theory] (§3) (not read; unverified). -/
 def IsLocallyAsymptoticallyStable (F : (Fin 2 → ℝ) → Fin 2 → ℝ)
     (e : Fin 2 → ℝ) : Prop :=
   (∃ r : ℝ, 0 < r ∧ ∀ a : Fin 2 → ℝ, ‖a - e‖ < r →

@@ -12,8 +12,8 @@ public import CSLibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThreeDefs
 public import CSLibExt.Computability.Complexity.Defs
 import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Data.Finset.Max
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
@@ -31,7 +31,7 @@ input and certificate lists, including a search over triples of edges for each b
 namespace MetaMathlibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThree
 
 open SimpleGraph
-open MetaMathlibExt BitstringEncoding Computability
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 
 private abbrev Row := ℕ × List ℕ
@@ -314,17 +314,12 @@ private theorem guard_complete {i : GeneralizedHypertreeWidthThreeInstance} {b :
   obtain ⟨j, k, l, rfl⟩ := triple
   refine Or.inr ⟨_, List.get_mem _ j, _, List.get_mem _ k, _, List.get_mem _ l, ?_⟩
   intro v hv
-  obtain ⟨e, he, hv'⟩ := sub v hv
-  simp only [Finset.mem_insert, Finset.mem_singleton] at he
-  rcases he with rfl | rfl | rfl
-  · exact Or.inl hv'
-  · exact Or.inr (Or.inl hv')
-  · exact Or.inr (Or.inr hv')
+  simpa only [Finset.exists_mem_insert, Finset.mem_singleton, exists_eq_left] using sub v hv
 
 private theorem complete {i : GeneralizedHypertreeWidthThreeInstance} (wf : WellFormed i)
     (yes : GeneralizedHypertreeWidthThreeFeasible i) :
     ∃ C, Accept i C ∧ C.length ≤ i.2.flatten.length + 1 ∧
-      ∀ x ∈ C, x.1 < C.length ∧ x.2.length ≤ i.2.flatten.length ∧ ∀ v ∈ x.2, v < i.1 := by
+      ∀ x ∈ C, x.1 < C.length ∧ x.2.Subperm i.2.flatten := by
   classical
   obtain ⟨N, T, B, L, tree, cover, run, guard, width⟩ := yes
   let D (j) := (B j).toList.map Fin.val
@@ -367,86 +362,58 @@ private theorem complete {i : GeneralizedHypertreeWidthThreeInstance} (wf : Well
     obtain ⟨lt, j, eq⟩ := src x hx
     rw [eq]
     have nd : (D j).Nodup := (B j).nodup_toList.map Fin.val_injective
-    refine ⟨lt, (List.subperm_of_subset nd (inc j)).length_le, ?_⟩
-    intro v hv
-    obtain ⟨e, -, he⟩ := sub j v hv
-    exact wf _ (List.get_mem ..) _ he
+    exact ⟨lt, List.subperm_of_subset nd (inc j)⟩
 
-/-! ### Compiling the bounded checks to frame loops
+/-! ### Checking ranked bags and bounding the witness from pruning -/
 
-`Reads` and `Checks` require correctness on every successful decode, not just on canonical
-encodings. Each quantifier pairs its current environment with one more frame.
--/
+private def verify (q : GeneralizedHypertreeWidthThreeInstance × Cert) : Bool :=
+  @decide (Accept q.1 q.2) (by unfold Accept WellFormed Guarded OrderedBags; infer_instance)
 
-open DecodedInputTests
+private theorem tests_accept : PolyRaw verify := by
+  unfold verify Accept WellFormed Guarded OrderedBags
+  simp only [↓List.decide_forall_mem, ↓List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_not, decide_implies, dite_eq_ite]
+  fun_prop
 
-private theorem tests_accept : Checks (fun q : GeneralizedHypertreeWidthThreeInstance × Cert =>
-    Accept q.1 q.2) := by
-  unfold Accept WellFormed Guarded OrderedBags
-  simp only [← List.length_eq_zero_iff]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.mem
-    | apply Checks.lengthEq
-    | apply Checks.eq
-    | apply Checks.lt
-    | exact Reads.self
-    | exact Reads.const 0
-    | apply Reads.fst
-    | apply Reads.snd
-
-/-! ### Bounding the encoded certificate -/
-
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
-
-private theorem short {x : List Bool} {i : GeneralizedHypertreeWidthThreeInstance}
-    (hx : bitDecode x = some i) (wf : WellFormed i)
-    (yes : GeneralizedHypertreeWidthThreeFeasible i) :
-    ∃ C, Accept i C ∧ (bitEncode C).length ≤ 13 * (x.length + 1) ^ 3 := by
-  obtain ⟨C, h, len, bounds⟩ := complete wf yes
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts hx
-  have hn : decodeNat p = i.1 := Option.some.inj hp
-  have size : i.1.size ≤ p.length + 1 := by
-    rw [← hn, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-  have total : i.2.flatten.length ≤ r.length := by
-    rw [List.length_flatten]
-    exact sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hr
-  refine ⟨C, h, ?_⟩
-  rw [List.length_append, length_delimit]
-  set m := 2 * p.length + 1 + r.length + 1
-  have count : C.length ≤ m := by omega
-  have bound (y) (hy : y ∈ C) : (bitEncode y).length ≤ 2 * m + 1 + m * (2 * m + 1) := by
-    obtain ⟨lt, ly, range⟩ := bounds y hy
-    have hs : y.1.size ≤ m := (size_le_self _).trans (lt.le.trans count)
-    have hb := list_nat_encode_length_le y.2 m fun v hv =>
-      (Nat.size_le_size (range v hv).le).trans (by omega)
-    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-    exact Nat.add_le_add (by omega) (hb.trans (Nat.mul_le_mul_right _ (by omega)))
-  apply (length_bitEncode_list_le bound).trans
-  have hm : 1 ≤ m := by omega
-  have per : 2 * (2 * m + 1 + m * (2 * m + 1)) + 1 ≤ 13 * m ^ 2 := by nlinarith
-  exact (Nat.mul_le_mul count per).trans (by apply le_of_eq; ring)
+open Cslib.Complexity.PolyTimeKit
 
 /-- **GENERALIZED HYPERTREE WIDTH AT MOST 3 belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem generalizedHypertreeWidthThree_mem_NP :
     generalizedHypertreeWidthThreeDec ∈ Cslib.Complexity.NP := by
-  have hl := polyDecodable_list polyDecodable_nat
-  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_list hl)
-  have hc := polyDecodable_list (polyDecodable_prod polyDecodable_nat hl)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ GeneralizedHypertreeWidthThreeFeasible i)
-    (check := Accept) hi hc (Polynomial.C 13 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    tests_accept (fun _ _ h => sound h) (fun x i hx h => ?_)
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ GeneralizedHypertreeWidthThreeFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list hc))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list hd))
+    (polyCanonical_list (polyCanonical_prod polyCanonical_nat hc))
+    (polyDecodable_list (polyDecodable_prod polyDecodable_nat hd)) (fun x => ?_) tests_accept
+    (fun _ C h => sound (C := C) (by simpa [verify] using h))
+    (Polynomial.X * (6 * Polynomial.X + 1)) (fun i h => ?_)
   · cases hx : bitDecode (α := GeneralizedHypertreeWidthThreeInstance) x <;>
       simp [generalizedHypertreeWidthThreeDec, hx]
-  · obtain ⟨C, ok, len⟩ := short hx h.1 h.2
-    exact ⟨C, ok, by simpa using len⟩
+  · obtain ⟨C, ok, len, bounds⟩ := complete h.1 h.2
+    refine ⟨C, by simpa [verify] using ok, ?_⟩
+    have flat : (bitEncode i.2.flatten).length ≤ (bitEncode i.2).length := by
+      induction i.2 with
+      | nil => exact le_rfl
+      | cons e es ih =>
+        rw [List.flatten_cons, PolyRaw.encode_append, List.length_append, length_bitEncode_cons]
+        omega
+    have := PolyRaw.length_le_encode_list i.2.flatten
+    have input := length_bitEncode_prod i
+    have count : C.length ≤ (bitEncode i).length := by omega
+    simp only [Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_add, Polynomial.eval_ofNat,
+      Polynomial.eval_one]
+    refine (length_bitEncode_list_le (m := 3 * (bitEncode i).length) ?_).trans
+      (Nat.mul_le_mul count (by omega))
+    intro x hx
+    -- Reordering the framed labels of a bag does not change its encoded length.
+    obtain ⟨lt, s, hp, hs⟩ := bounds x hx
+    have bag : (bitEncode x.2).length ≤ (bitEncode i.2.flatten).length :=
+      ((hp.symm.map bitEncode).map delimit).flatten.length_eq.le.trans (length_bitEncode_sublist hs)
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    have := size_le_self x.1
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.GeneralizedHypertreeWidthThree

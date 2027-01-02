@@ -208,8 +208,8 @@ omit [IsProbabilityMeasure μ] in
 /-- The increments have conditional mean `0` given the past. -/
 private theorem condExp_increment (hM : Martingale M ℱ μ) (k : ℕ) :
     μ[fun ω ↦ M (k + 1) ω - M k ω | ℱ k] =ᵐ[μ] 0 := by
-  have h1 := hM.2 k (k + 1) k.le_succ
-  have h2 := hM.2 k k le_rfl
+  have h1 := hM.condExp_ae_eq k.le_succ
+  have h2 := hM.condExp_ae_eq (le_refl k)
   have h := condExp_sub (hM.integrable (k + 1)) (hM.integrable k) (ℱ k)
   filter_upwards [h, h1, h2] with ω h h1 h2
   change μ[M (k + 1) - M k | ℱ k] ω = 0

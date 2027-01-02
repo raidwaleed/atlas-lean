@@ -15,7 +15,7 @@ The lower-bound argument in §3 uses the correspondence of this fragment with th
 
 ## Proof depends on
 
-- [Products and commutators of modal logics](../../undecidable-modal-logics/products-of-modal-logics/products-and-commutators-of-modal-logics.md)
+- [Product Logic](../../undecidable-modal-logics/product-logic.md)
 
 ## Sources
 

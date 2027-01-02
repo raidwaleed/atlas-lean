@@ -20,12 +20,14 @@ $(B,m)$, no such positive periodic solution exists for any $T > 0$.
 
 ## Proof depends on
 
-- [Generic competitive exclusion at fixed densities](competitive-exclusion-at-fixed-densities.md)
+- [A consumer that returns to its density has mean per capita growth rate zero](mean-growth-rate-of-a-returning-consumer.md), for the equation $B\overline R=m$
+- [Generic competitive exclusion at fixed densities](competitive-exclusion-at-fixed-densities.md), for the parameters for which this equation has no solution
 
 ## Expansion
 
-Separate the zero mean of each surviving consumer's per capita growth rate over
-a period from the exclusion statement for affine growth.
+The zero mean of each surviving consumer's per capita growth rate over a period
+has a page, listed above. The exclusion statement for affine growth then follows
+from the page on fixed densities, which is still to expand.
 
 ## Sources
 

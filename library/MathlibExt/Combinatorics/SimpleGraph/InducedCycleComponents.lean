@@ -11,6 +11,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Copy
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # Induced cycles and the components outside a closed neighborhood
@@ -25,73 +26,6 @@ namespace SimpleGraph
 
 variable {V : Type*} {G : SimpleGraph V}
 
--- `f` visits `a = f 0, f 1, …, f n = c` along edges of `G`, and every inner vertex is neither
--- `b` nor a neighbor of `b`.
-private structure Route (G : SimpleGraph V) (b a c : V) (n : ℕ) (f : ℕ → V) : Prop where
-  first : f 0 = a
-  last : f n = c
-  adj : ∀ i < n, G.Adj (f i) (f (i + 1))
-  away : ∀ i, 0 < i → i < n → f i ≠ b ∧ ¬ G.Adj b (f i)
-
--- Jumping from position `i` straight to position `j` along an edge shortens a route.
-private theorem Route.jump {b a c : V} {m : ℕ} {w : ℕ → V} (hw : Route G b a c m w) {i j : ℕ}
-    (hij : i < j) (hjm : j ≤ m) (hadj : G.Adj (w i) (w j)) :
-    Route G b a c (m - (j - i) + 1) fun t => if t ≤ i then w t else w (t + (j - i - 1)) := by
-  obtain ⟨h0, hm, hstep, hin⟩ := hw
-  refine ⟨by simpa using h0, ?_, ?_, ?_⟩
-  · rw [ite_eq_right (show ¬ (m - (j - i) + 1 ≤ i) by omega),
-      show m - (j - i) + 1 + (j - i - 1) = m by omega]
-    exact hm
-  · intro t ht
-    by_cases hti : t < i
-    · rw [ite_eq_left (show t ≤ i by omega), ite_eq_left (show t + 1 ≤ i by omega)]
-      exact hstep t (by omega)
-    · by_cases hte : t = i
-      · subst hte
-        rw [ite_eq_left (show t ≤ t from le_rfl), ite_eq_right (show ¬ (t + 1 ≤ t) by omega),
-          show t + 1 + (j - t - 1) = j by omega]
-        exact hadj
-      · rw [ite_eq_right (show ¬ (t ≤ i) by omega), ite_eq_right (show ¬ (t + 1 ≤ i) by omega),
-          show t + 1 + (j - i - 1) = t + (j - i - 1) + 1 by omega]
-        exact hstep _ (by omega)
-  · intro t ht0 htm
-    by_cases hti : t ≤ i
-    · rw [ite_eq_left hti]
-      exact hin t ht0 (by omega)
-    · rw [ite_eq_right hti]
-      exact hin _ (by omega) (by omega)
-
--- Cutting out the loop between two equal positions shortens a route.
-private theorem Route.cut {b a c : V} {m : ℕ} {w : ℕ → V} (hw : Route G b a c m w) {i j : ℕ}
-    (hij : i < j) (hjm : j ≤ m) (heq : w i = w j) :
-    Route G b a c (m - (j - i)) fun t => if t ≤ i then w t else w (t + (j - i)) := by
-  obtain ⟨h0, hm, hstep, hin⟩ := hw
-  refine ⟨by simpa using h0, ?_, ?_, ?_⟩
-  · by_cases hmj : m = j
-    · subst hmj
-      rw [ite_eq_left (show m - (m - i) ≤ i by omega), show m - (m - i) = i by omega, heq]
-      exact hm
-    · rw [ite_eq_right (show ¬ (m - (j - i) ≤ i) by omega), show m - (j - i) + (j - i) = m by omega]
-      exact hm
-  · intro t ht
-    by_cases hti : t < i
-    · rw [ite_eq_left (show t ≤ i by omega), ite_eq_left (show t + 1 ≤ i by omega)]
-      exact hstep t (by omega)
-    · by_cases hte : t = i
-      · subst hte
-        rw [ite_eq_left (show t ≤ t from le_rfl), ite_eq_right (show ¬ (t + 1 ≤ t) by omega),
-          show t + 1 + (j - t) = j + 1 by omega, heq]
-        exact hstep j (by omega)
-      · rw [ite_eq_right (show ¬ (t ≤ i) by omega), ite_eq_right (show ¬ (t + 1 ≤ i) by omega),
-          show t + 1 + (j - i) = t + (j - i) + 1 by omega]
-        exact hstep _ (by omega)
-  · intro t ht0 htm
-    by_cases hti : t ≤ i
-    · rw [ite_eq_left hti]
-      exact hin t ht0 (by omega)
-    · rw [ite_eq_right hti]
-      exact hin _ (by omega) (by omega)
-
 -- In `Fin (n + 2)`, `u - v = 1` when `u` follows `v`, or `u = 0` and `v` is last.
 private theorem sub_eq_one_iff {n : ℕ} (u v : Fin (n + 2)) :
     u - v = 1 ↔ u.val = v.val + 1 ∨ (u.val = 0 ∧ v.val = n + 1) := by
@@ -105,128 +39,85 @@ private theorem sub_eq_one_iff {n : ℕ} (u v : Fin (n + 2)) :
   · rw [Nat.mod_eq_of_lt (by omega)]
     omega
 
--- Shortest routes close induced cycles: if `a` and `c` are distinct non-adjacent
--- neighbors of `b` joined by a route whose inner vertices avoid `b` and its neighbors, then `G`
--- contains an induced cycle with at least four vertices.
-private theorem exists_cycleGraph_isIndContained_of_route {b a c : V} (hba : G.Adj b a)
-    (hbc : G.Adj b c) (hac : ¬ G.Adj a c) (hne : a ≠ c) {L : ℕ} {w₀ : ℕ → V}
-    (hw₀ : Route G b a c L w₀) :
-    ∃ k, 4 ≤ k ∧ (cycleGraph k).IsIndContained G := by
-  classical
-  have hex : ∃ m, ∃ w, Route G b a c m w := ⟨L, w₀, hw₀⟩
-  obtain ⟨w, hw⟩ := Nat.find_spec hex
-  set m := Nat.find hex with hm_def
-  have hmin : ∀ m' < m, ∀ w', ¬ Route G b a c m' w' := fun m' hm' w' hr =>
-    Nat.find_min hex hm' ⟨w', hr⟩
-  -- Distinct positions carry distinct vertices, and only consecutive ones are adjacent.
-  have hinj : ∀ i j, i < j → j ≤ m → w i ≠ w j := fun i j hij hjm heq =>
-    hmin _ (by omega) _ (hw.cut hij hjm heq)
-  have hfar : ∀ i j, i + 2 ≤ j → j ≤ m → ¬ G.Adj (w i) (w j) := fun i j hij hjm hadj =>
-    hmin _ (by omega) _ (hw.jump (by omega) hjm hadj)
-  obtain ⟨h0, hm, hstep, hin⟩ := hw
-  have hm2 : 2 ≤ m := by
-    by_contra hlt
-    rcases (by omega : m = 0 ∨ m = 1) with h | h
-    · exact hne (by rw [← h0, ← hm, h])
-    · exact hac (by simpa [h0, ← h, hm] using hstep 0 (by omega))
-  -- The vertices of the route are not `b`, and only its ends are adjacent to `b`.
-  have hnb : ∀ t ≤ m, w t ≠ b := by
-    intro t ht
-    rcases Nat.eq_zero_or_pos t with rfl | h
-    · rw [h0]
-      exact hba.ne.symm
-    · rcases Nat.lt_or_ge t m with h' | h'
-      · exact (hin t h h').1
-      · rw [show t = m by omega, hm]
-        exact hbc.ne.symm
-  have hadjb : ∀ t ≤ m, (G.Adj (w t) b ↔ t = 0 ∨ t = m) := by
-    intro t ht
-    constructor
-    · intro h
-      by_contra hne'
-      exact (hin t (by omega) (by omega)).2 h.symm
-    · rintro (rfl | rfl)
-      · rw [h0]
-        exact hba.symm
-      · rw [hm]
-        exact hbc.symm
-  have hadjw : ∀ i ≤ m, ∀ j ≤ m, (G.Adj (w i) (w j) ↔ i = j + 1 ∨ j = i + 1) := by
-    intro i hi j hj
-    constructor
-    · intro h
-      rcases lt_trichotomy i j with hij | rfl | hij
-      · by_contra hc
-        exact hfar i j (by omega) hj h
-      · exact absurd h G.irrefl
-      · by_contra hc
-        exact hfar j i (by omega) hi h.symm
-    · rintro (rfl | rfl)
-      · exact (hstep j (by omega)).symm
-      · exact hstep i (by omega)
-  -- The cycle `w 0, …, w m, b`.
-  let f : Fin (m + 2) → V := fun i => if (i : ℕ) ≤ m then w i else b
-  have hf_inj : Function.Injective f := by
-    intro i j hij
-    have hi := i.isLt
-    have hj := j.isLt
-    simp only [f] at hij
-    split_ifs at hij with h1 h2 h2
-    · apply Fin.ext
-      by_contra hne'
-      rcases Nat.lt_or_gt_of_ne hne' with h | h
-      · exact hinj _ _ h h2 hij
-      · exact hinj _ _ h h1 hij.symm
-    · exact absurd hij (hnb _ h1)
-    · exact absurd hij.symm (hnb _ h2)
-    · exact Fin.ext (by omega)
-  have hf_adj : ∀ i j : Fin (m + 2), G.Adj (f i) (f j) ↔ (cycleGraph (m + 2)).Adj i j := by
-    intro i j
-    have hi := i.isLt
-    have hj := j.isLt
-    rw [cycleGraph_adj, sub_eq_one_iff, sub_eq_one_iff]
-    simp only [f]
-    split_ifs with h1 h2 h2
-    · rw [hadjw _ h1 _ h2]
-      omega
-    · rw [hadjb _ h1]
-      omega
-    · rw [G.adj_comm, hadjb _ h2]
-      omega
-    · simp only [SimpleGraph.irrefl, false_iff]
-      omega
-  exact ⟨m + 2, by omega, ⟨⟨⟨f, hf_inj⟩, fun {i j} => hf_adj i j⟩⟩⟩
-
 -- Components of `G - N[b]` meeting two non-adjacent neighbors: if `a` and `c` are distinct
 -- non-adjacent neighbors of `b`, and some vertices `x` and `y` outside `b` and its neighbors,
 -- adjacent to `a` and to `c` respectively, lie in one component of the graph induced on the
 -- vertices outside `b` and its neighbors, then `G` contains an induced cycle with at least four
--- vertices.
+-- vertices: `b` closes a shortest walk from `a` to `c` in the graph induced on `a`, `c` and the
+-- vertices outside `b` and its neighbors.
 private theorem exists_cycleGraph_isIndContained_of_reachable {b a c : V} (hba : G.Adj b a)
     (hbc : G.Adj b c) (hac : ¬ G.Adj a c) (hne : a ≠ c)
     {x y : {v | v ≠ b ∧ ¬ G.Adj b v}} (hax : G.Adj a x) (hcy : G.Adj c y)
     (hxy : (G.induce {v | v ≠ b ∧ ¬ G.Adj b v}).Reachable x y) :
     ∃ k, 4 ≤ k ∧ (cycleGraph k).IsIndContained G := by
-  obtain ⟨q⟩ := hxy
-  let n := q.length
-  let w : ℕ → V := fun t => if t = 0 then a else if t ≤ n + 1 then (q.getVert (t - 1) : V) else c
-  refine exists_cycleGraph_isIndContained_of_route hba hbc hac hne (L := n + 2) (w₀ := w)
-    ⟨by simp [w], by simp [w], ?_, ?_⟩
-  · intro t ht
-    rcases Nat.eq_zero_or_pos t with rfl | h0
-    · simpa [w] using hax
-    · by_cases htn : t = n + 1
-      · subst htn
-        simp only [w, show n + 1 ≠ 0 by omega, show n + 1 + 1 ≠ 0 by omega, le_refl,
-          show ¬ n + 1 + 1 ≤ n + 1 by omega, Nat.add_sub_cancel, ↓reduceIte]
-        rw [show n = q.length from rfl, SimpleGraph.Walk.getVert_length]
-        exact hcy.symm
-      · simp only [w, show t ≠ 0 by omega, show t + 1 ≠ 0 by omega,
-          show t ≤ n + 1 by omega, show t + 1 ≤ n + 1 by omega, ↓reduceIte,
-          show t + 1 - 1 = (t - 1) + 1 by omega]
-        exact q.adj_getVert_succ (by omega)
-  · intro t ht0 htn
-    simp only [w, show t ≠ 0 by omega, show t ≤ n + 1 by omega, ↓reduceIte]
-    exact (q.getVert (t - 1)).2
+  let S : Set V := {v | v ≠ b ∧ ¬ G.Adj b v} ∪ {a, c}
+  have hS : {v | v ≠ b ∧ ¬ G.Adj b v} ⊆ S := Set.subset_union_left
+  let a' : S := ⟨a, by simp [S]⟩
+  let c' : S := ⟨c, by simp [S]⟩
+  have hreach : (G.induce S).Reachable a' c' :=
+    (show (G.induce S).Adj a' (Set.inclusion hS x) from hax).reachable.trans <|
+      (hxy.map (G.induceHomOfLE hS).toHom).trans
+        (show (G.induce S).Adj c' (Set.inclusion hS y) from hcy).symm.reachable
+  obtain ⟨p, hp⟩ := hreach.exists_walk_length_eq_dist
+  have hm2 : 1 < p.length := hp ▸ hreach.one_lt_dist_of_ne_of_not_adj
+    (fun h => hne (congrArg Subtype.val h)) hac
+  -- The vertex at position `i` is at distance `i` from `a`, so distinct positions carry distinct
+  -- vertices, and only consecutive ones are adjacent.
+  have hd {i : ℕ} (hi : i ≤ p.length) : (G.induce S).dist a' (p.getVert i) = i := by
+    rw [← length_eq_dist_of_subwalk hp (p.isSubwalk_take i), Walk.take_length, min_eq_left hi]
+  have hinj {i j : ℕ} (hi : i ≤ p.length) (hj : j ≤ p.length)
+      (h : (p.getVert i : V) = p.getVert j) : i = j := by
+    rw [← hd hi, ← hd hj, Subtype.ext h]
+  have hadjw {i j : ℕ} (hi : i ≤ p.length) (hj : j ≤ p.length) :
+      G.Adj (p.getVert i) (p.getVert j) ↔ i = j + 1 ∨ j = i + 1 := by
+    constructor
+    · intro h
+      have hij : i ≠ j := fun e => h.ne (by rw [e])
+      have := Adj.diff_dist_adj (G := G.induce S) (u := a') h
+      rw [hd hi, hd hj] at this
+      omega
+    · rintro (rfl | rfl)
+      · exact (p.adj_getVert_succ hi).symm
+      · exact p.adj_getVert_succ hj
+  -- The vertices of the walk are not `b`, and only its ends are adjacent to `b`.
+  have hnb (i : ℕ) : (p.getVert i : V) ≠ b := fun h =>
+    absurd (h ▸ (p.getVert i).2) (by simp [S, hba.ne, hbc.ne])
+  have hadjb {i : ℕ} (hi : i ≤ p.length) : G.Adj (p.getVert i) b ↔ i = 0 ∨ i = p.length := by
+    constructor
+    · intro h
+      rcases (p.getVert i).2 with h' | h' | h'
+      · exact absurd h.symm h'.2
+      · exact .inl (hinj hi (Nat.zero_le _) (by rw [h', p.getVert_zero]))
+      · exact .inr (hinj hi le_rfl (by rw [h', p.getVert_length]))
+    · rintro (rfl | rfl)
+      · rw [p.getVert_zero]
+        exact hba.symm
+      · rw [p.getVert_length]
+        exact hbc.symm
+  -- The cycle formed by the walk and `b`.
+  let f : Fin (p.length + 2) → V := fun i => if (i : ℕ) ≤ p.length then p.getVert i else b
+  have hf_inj : Function.Injective f := by
+    intro i j hij
+    simp only [f] at hij
+    split_ifs at hij with h1 h2 h2
+    · exact Fin.ext (hinj h1 h2 hij)
+    · exact absurd hij (hnb _)
+    · exact absurd hij.symm (hnb _)
+    · exact Fin.ext (by omega)
+  have hf_adj (i j : Fin (p.length + 2)) :
+      G.Adj (f i) (f j) ↔ (cycleGraph (p.length + 2)).Adj i j := by
+    rw [cycleGraph_adj, sub_eq_one_iff, sub_eq_one_iff]
+    simp only [f]
+    split_ifs with h1 h2 h2
+    · rw [hadjw h1 h2]
+      omega
+    · rw [hadjb h1]
+      omega
+    · rw [G.adj_comm, hadjb h2]
+      omega
+    · simp only [SimpleGraph.irrefl, false_iff]
+      omega
+  exact ⟨p.length + 2, by omega, ⟨⟨⟨f, hf_inj⟩, fun {i j} => hf_adj i j⟩⟩⟩
 
 -- An induced cycle with at least four vertices gives a vertex `b`, two distinct non-adjacent
 -- neighbors `a` and `c` of `b`, and neighbors of `a` and of `c` joined around the cycle outside

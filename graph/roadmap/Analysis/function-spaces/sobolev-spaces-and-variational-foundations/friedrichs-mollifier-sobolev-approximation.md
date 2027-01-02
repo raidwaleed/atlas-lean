@@ -26,6 +26,7 @@ $$
 
 ## Proof depends on
 
+- [Derivatives of a mollification from weak derivatives](derivatives-of-a-mollification-from-weak-derivatives.md): item 2, with the kernel $\eta_\varepsilon$, whose translate to a point of $U_\varepsilon$ has its support in $U$.
 - [Standard Friedrichs mollifier on Euclidean space](standard-mollifier-on-euclidean-space.md)
 - [Sobolev class `W^{k,p}(U)`](../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../sobolev-classes-on-space-time-cylinders/sobolev-norm.md)

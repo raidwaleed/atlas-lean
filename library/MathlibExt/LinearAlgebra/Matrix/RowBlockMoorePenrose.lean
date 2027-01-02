@@ -25,85 +25,49 @@ open Matrix
 namespace Matrix.RowBlock
 
 variable {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-private abbrev stack (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) := Matrix.fromRows A B
-private noncomputable def split (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) :=
-  Matrix.fromCols A.moorePenrose B.moorePenrose
-private noncomputable def rem [DecidableEq ν] (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) :=
-  B * (1 - A.moorePenrose * A)
+
+omit [Fintype ι] in
+/- If the rows of `A` are orthogonal to the rows of `B`, then `A` annihilates the columns of
+the Moore–Penrose inverse of `B`. -/
+private theorem cross_vanish {A : Matrix ι ν ℝ} {B : Matrix κ ν ℝ} (h : A * Bᵀ = 0) :
+    A * B.moorePenrose = 0 := by
+  have hB := isMoorePenroseInverse_moorePenrose B
+  rw [← hB.2.1, ← hB.2.2.2, transpose_mul, ← Matrix.mul_assoc, ← Matrix.mul_assoc, h,
+    Matrix.zero_mul, Matrix.zero_mul]
 
 /- If the split pseudoinverses form an inner inverse of the stack, every row of `A`
 is orthogonal to every row of `B`. -/
-private theorem cross_zero_of_inner {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-    {A : Matrix ι ν ℝ} {B : Matrix κ ν ℝ}
-    (h : stack A B * split A B * stack A B = stack A B) : A * Bᵀ = 0 := by
-  rw [Matrix.mul_assoc] at h
-  simp only [stack, split, fromCols_mul_fromRows, fromRows_mul] at h
-  have htop := (fromRows_inj h).1
-  rw [Matrix.mul_add, ← Matrix.mul_assoc A, (isMoorePenroseInverse_moorePenrose A).1] at htop
-  have hzero : A * (B.moorePenrose * B) = 0 := add_eq_left.mp htop
+private theorem cross_zero_of_inner {A : Matrix ι ν ℝ} {B : Matrix κ ν ℝ}
+    (h : fromRows A B * fromCols A.moorePenrose B.moorePenrose * fromRows A B = fromRows A B) :
+    A * Bᵀ = 0 := by
   have hB := isMoorePenroseInverse_moorePenrose B
-  have hfix : (B.moorePenrose * B) * Bᵀ = Bᵀ := by
-    rw [← hB.2.2.2, ← Matrix.transpose_mul, ← Matrix.mul_assoc, hB.1]
-  calc
-    A * Bᵀ = A * ((B.moorePenrose * B) * Bᵀ) := congrArg (A * ·) hfix.symm
-    _ = 0 := by rw [← Matrix.mul_assoc, hzero, Matrix.zero_mul]
+  rw [Matrix.mul_assoc, fromCols_mul_fromRows, fromRows_mul] at h
+  have htop := (fromRows_inj h).1
+  rw [Matrix.mul_add, ← Matrix.mul_assoc A, (isMoorePenroseInverse_moorePenrose A).1,
+    add_eq_left] at htop
+  rw [← hB.1, Matrix.mul_assoc, transpose_mul, hB.2.2.2, ← Matrix.mul_assoc, htop,
+    Matrix.zero_mul]
 
 /- If the rows of `A` are orthogonal to the rows of `B`, the Moore–Penrose inverse of
 their vertical stack is the horizontal concatenation of their Moore–Penrose inverses. -/
-private theorem split_of_cross_zero {ι κ ν : Type*} [Fintype ι] [Fintype κ] [Fintype ν]
-    (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) (h : A * Bᵀ = 0) :
-    (stack A B).moorePenrose = split A B := by
+private theorem split_of_cross_zero (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) (h : A * Bᵀ = 0) :
+    (fromRows A B).moorePenrose = fromCols A.moorePenrose B.moorePenrose := by
   have hA := isMoorePenroseInverse_moorePenrose A
   have hB := isMoorePenroseInverse_moorePenrose B
   have ht : B * Aᵀ = 0 := by
     simpa only [transpose_mul, transpose_transpose, transpose_zero] using congrArg transpose h
-  have pA : Aᵀ * A.moorePenroseᵀ = A.moorePenrose * A := by
-    simpa only [transpose_mul] using hA.2.2.2
-  have pB : Bᵀ * B.moorePenroseᵀ = B.moorePenrose * B := by
-    simpa only [transpose_mul] using hB.2.2.2
-  have hAB : A * B.moorePenrose = 0 := calc
-    _ = A * ((B.moorePenrose * B) * B.moorePenrose) := by rw [hB.2.1]
-    _ = 0 := by
-      rw [← pB]
-      simp only [← Matrix.mul_assoc, h, Matrix.zero_mul]
-  have hBA : B * A.moorePenrose = 0 := calc
-    _ = B * ((A.moorePenrose * A) * A.moorePenrose) := by rw [hA.2.1]
-    _ = 0 := by
-      rw [← pA]
-      simp only [← Matrix.mul_assoc, ht, Matrix.zero_mul]
-  have hdiag : stack A B * split A B =
+  have hdiag : fromRows A B * fromCols A.moorePenrose B.moorePenrose =
       fromBlocks (A * A.moorePenrose) 0 0 (B * B.moorePenrose) := by
-    rw [stack, split, fromRows_mul_fromCols, hAB, hBA]
+    rw [fromRows_mul_fromCols, cross_vanish h, cross_vanish ht]
   symm
   apply IsMoorePenroseInverse.eq_moorePenrose
   refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [hdiag, stack, fromBlocks_mul_fromRows]
+  · rw [hdiag, fromBlocks_mul_fromRows]
     simp only [hA.1, hB.1, Matrix.zero_mul, add_zero, zero_add]
-  · rw [Matrix.mul_assoc, hdiag, split, fromCols_mul_fromBlocks]
+  · rw [Matrix.mul_assoc, hdiag, fromCols_mul_fromBlocks]
     simp only [← Matrix.mul_assoc, hA.2.1, hB.2.1, Matrix.mul_zero, add_zero, zero_add]
   · rw [hdiag, fromBlocks_transpose, hA.2.2.1, hB.2.2.1, transpose_zero, transpose_zero]
-  · rw [split, stack, fromCols_mul_fromRows, transpose_add, hA.2.2.2, hB.2.2.2]
-
-omit [Fintype κ] in
-private theorem residual_cross [DecidableEq ν] (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) :
-    A * (rem A B)ᵀ = 0 := by
-  have h := Matrix.isMoorePenroseInverse_moorePenrose A
-  have hab : A * (1 - A.moorePenrose * A) = 0 := by
-    rw [Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, h.1, sub_self]
-  rw [rem, Matrix.transpose_mul, Matrix.transpose_sub, Matrix.transpose_one, h.2.2.2,
-    ← Matrix.mul_assoc, hab, Matrix.zero_mul]
-
-omit [Fintype ι] in
-private theorem cross_iff_range (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) :
-    A * Bᵀ = 0 ↔ LinearMap.range Bᵀ.mulVecLin ≤ LinearMap.ker A.mulVecLin := by
-  rw [LinearMap.range_le_ker_iff, ← Matrix.mulVecLin_mul]
-  constructor
-  · rintro he
-    rw [he, Matrix.mulVecLin_zero]
-  · intro he
-    classical
-    apply Matrix.toLin'.injective
-    simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_zero] using he
+  · rw [fromCols_mul_fromRows, transpose_add, hA.2.2.2, hB.2.2.2]
 
 /-- **When the Moore–Penrose inverse of a vertical stack splits into block inverses.**
 
@@ -125,13 +89,14 @@ public theorem split_iff (A : Matrix ι ν ℝ) (B : Matrix κ ν ℝ) :
     (R.moorePenrose = S ↔ R * S * R = R) ∧
       (R * S * R = R ↔ A * Bᵀ = 0) ∧
       (A * Bᵀ = 0 ↔ LinearMap.range Bᵀ.mulVecLin ≤ LinearMap.ker A.mulVecLin) := by
-  let R := stack A B
-  let S := split A B
+  intro R S
   have inner (h : R.moorePenrose = S) : R * S * R = R := by
     rw [← h]
     exact (isMoorePenroseInverse_moorePenrose R).1
   refine ⟨⟨inner, fun h ↦ split_of_cross_zero A B (cross_zero_of_inner h)⟩,
-    ⟨cross_zero_of_inner, fun h ↦ inner (split_of_cross_zero A B h)⟩, cross_iff_range A B⟩
+    ⟨cross_zero_of_inner, fun h ↦ inner (split_of_cross_zero A B h)⟩, ?_⟩
+  classical
+  rw [LinearMap.range_le_ker_iff, ← mulVecLin_mul, ← toLin'_apply', LinearEquiv.map_eq_zero_iff]
 
 /-- **Orthogonalizing the second row block makes the inverse split.**
 
@@ -149,8 +114,11 @@ public theorem orthogonalized_split [DecidableEq ν] (A : Matrix ι ν ℝ) (B :
     let B' := B * (1 - A.moorePenrose * A)
     B' = B - (B * A.moorePenrose) * A ∧ A * B'ᵀ = 0 ∧
       (fromRows A B').moorePenrose = fromCols A.moorePenrose B'.moorePenrose := by
-  have h := residual_cross A B
-  refine ⟨?_, h, split_of_cross_zero A (rem A B) h⟩
+  have hA := isMoorePenroseInverse_moorePenrose A
+  have h : A * (B * (1 - A.moorePenrose * A))ᵀ = 0 := by
+    rw [transpose_mul, transpose_sub, transpose_one, hA.2.2.2, ← Matrix.mul_assoc,
+      Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, hA.1, sub_self, Matrix.zero_mul]
+  refine ⟨?_, h, split_of_cross_zero A _ h⟩
   rw [Matrix.mul_sub, Matrix.mul_one, Matrix.mul_assoc]
 
 end Matrix.RowBlock

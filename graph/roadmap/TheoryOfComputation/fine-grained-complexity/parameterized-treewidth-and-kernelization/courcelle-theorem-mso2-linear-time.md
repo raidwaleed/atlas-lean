@@ -39,7 +39,8 @@ The remaining prerequisites are:
 - [Bodlaender's linear-time FPT algorithm for treewidth](bodlaender-linear-time-treewidth.md): a decomposition of width at most $k$ under the treewidth promise.
 - [Nice tree decompositions](../../../ComputerScience/dynamic-programming/tree-decomposition-dynamic-programming/nice-tree-decomposition.md): leaf, introduce-vertex, forget and join nodes, with empty root and leaf bags.
 - [Bottom-up finite tree automata](../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md): ranked trees, runs and acceptance.
-- [Weak monadic second-order logic of $k$ successors](../../omega-automata-and-games/logic-and-tree-automata/weak-monadic-second-order-logic-of-k-successors.md): the two-successor language and its finite-set semantics.
+- [Formulas of WS$k$S](../../omega-automata-and-games/logic-and-tree-automata/wsks-syntax-and-semantics/formula.md): the two-successor language.
+- [Satisfaction in WS$k$S](../../omega-automata-and-games/logic-and-tree-automata/wsks-syntax-and-semantics/realize.md): its finite-set semantics.
 - [The WS$k$S-definable tree languages are the recognizable ones](../../omega-automata-and-games/logic-and-tree-automata/wsks-definable-tree-languages-are-the-recognizable-ones.md): effective recognition of $\mathrm{WS}2\mathrm{S}$-definable tree languages (Thatcher–Wright and Doner).
 - [Determinization, closure and decision properties of regular tree languages](../../omega-automata-and-games/logic-and-tree-automata/determinization-closure-and-decision-properties.md): determinization and linear-time membership for deterministic automata.
 

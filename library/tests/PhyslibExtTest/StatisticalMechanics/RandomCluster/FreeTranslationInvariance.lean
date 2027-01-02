@@ -53,7 +53,7 @@ example (N : ℕ) : ubd_FreeUniformBulkDeviation (d := 0) N := by
   exfalso
   rw [SimpleGraph.mem_edgeFinset] at he
   induction e with
-  | h u v =>
+  | mk u v =>
     rw [SimpleGraph.mem_edgeSet] at he
     exact he.ne (Subtype.ext (funext fun i => Fin.elim0 i))
 

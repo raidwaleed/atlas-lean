@@ -457,6 +457,36 @@ theorem sh_mem_plus_iff {a : A} : M.sh a ∈ M.untilt.plus ↔ a ∈ M.plus := b
   · intro h
     exact M.inc_mk_mem_plus (by rwa [teichmuller_coeff_zero])
 
+/-- The Witt quotient maps bijectively to the power-bounded subring of the untilt. -/
+theorem inc_bijective : Function.Bijective (M.inc.codRestrict M.untilt.powerbounded M.inc_mem) := by
+  refine ⟨fun _ _ h ↦ M.inc_injective (congrArg Subtype.val h), fun x ↦ ?_⟩
+  choose b hb using M.mem_powerbounded_iff.mp x.2
+  obtain ⟨w, hw⟩ := Untilt.mk_surjective M.ξ (b 0)
+  have ht : M.ϖ ∣ w.coeff 0 := by
+    apply M.saturated
+    intro n
+    have hs : M.root 0 ∣ Untilt.mk M.ξ (teichmuller p (rt p M.ϖ n) * w) := by
+      refine ⟨b n, M.inc_injective ?_⟩
+      rw [map_mul, hw, map_mul, map_mul, ← hb, ← hb]
+      exact mul_left_comm _ _ _
+    rw [root, rt_zero_right, M.mk_ϖ_dvd_iff, teichmuller_mul_coeff, pow_zero, pow_one] at hs
+    exact hs
+  obtain ⟨c, hc⟩ := (M.mk_ϖ_dvd_iff w).mpr ht
+  refine ⟨c, Subtype.ext ((M.isUnit_inc_root 0).mul_left_cancel ?_)⟩
+  change M.inc (M.root 0) * M.inc c = _
+  rw [← map_mul, root, rt_zero_right, ← hc, hw]
+  exact (hb 0).symm
+
+/-- The range of the inclusion of the distinguished Witt quotient is the power-bounded subring. -/
+theorem powerbounded_eq_range : (M.untilt.powerbounded : Set M.untilt.ring) = Set.range M.inc := by
+  ext x
+  constructor
+  · intro hx
+    obtain ⟨b, hb⟩ := M.inc_bijective.surjective ⟨x, hx⟩
+    exact ⟨b, congrArg Subtype.val hb⟩
+  · rintro ⟨b, rfl⟩
+    exact M.inc_mem b
+
 end PerfectModel
 
 end MathlibExt.AlgebraicGeometry.PerfectoidUntiltModel.Internal

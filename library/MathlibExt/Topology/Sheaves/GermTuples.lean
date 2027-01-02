@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import Mathlib.Algebra.Category.Grp.Colimits
 
 /-!
 # Finite tuples of germs

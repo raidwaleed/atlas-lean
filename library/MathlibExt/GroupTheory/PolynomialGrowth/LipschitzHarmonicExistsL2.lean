@@ -133,32 +133,16 @@ theorem avgOp_apply (u : L2 G) (x : G) :
 
 /-- The averaging operator is a contraction: `‖M u‖ ≤ ‖u‖`. -/
 theorem norm_avgOp_apply_le (u : L2 G) : ‖avgOp P u‖ ≤ ‖u‖ := by
-  rw [avgOp_apply', norm_smul]
-  have h : ‖∑ s : ι × Bool, rightTranslate (letter P s) u‖ ≤ Fintype.card (ι × Bool) * ‖u‖ := by
-    refine (norm_sum_le _ _).trans ?_
-    simp
-  rcases Nat.eq_zero_or_pos (Fintype.card (ι × Bool)) with hk | hk
-  · simp [hk]
-  · have hk' : (0 : ℝ) < Fintype.card (ι × Bool) := by exact_mod_cast hk
-    rw [norm_inv, Real.norm_natCast]
-    calc (Fintype.card (ι × Bool) : ℝ)⁻¹ * ‖∑ s : ι × Bool, rightTranslate (letter P s) u‖
-        ≤ (Fintype.card (ι × Bool) : ℝ)⁻¹ * (Fintype.card (ι × Bool) * ‖u‖) := by gcongr
-      _ = ‖u‖ := by field_simp
-
-/-- The involution `(i, b) ↦ (i, !b)` of the signed letters. -/
-private def letterInvEquiv : ι × Bool ≃ ι × Bool where
-  toFun s := (s.1, !s.2)
-  invFun s := (s.1, !s.2)
-  left_inv s := by simp
-  right_inv s := by simp
+  rw [avgOp_apply', norm_smul, norm_inv, Real.norm_natCast]
+  refine inv_mul_le_of_le_mul₀ (Nat.cast_nonneg _) (norm_nonneg u) ((norm_sum_le _ _).trans ?_)
+  simp
 
 /-- The averaging operator is self-adjoint: `⟪M u, v⟫ = ⟪u, M v⟫`. -/
 theorem inner_avgOp_left (u v : L2 G) : ⟪avgOp P u, v⟫ = ⟪u, avgOp P v⟫ := by
   rw [avgOp_apply', avgOp_apply', real_inner_smul_left, real_inner_smul_right, sum_inner,
     inner_sum]
   congr 1
-  refine Fintype.sum_equiv letterInvEquiv _ _ fun s => ?_
-  obtain ⟨i, b⟩ := s
+  refine Fintype.sum_equiv ((Equiv.refl ι).prodCongr Bool.involutive_not.toPerm) _ _ fun s => ?_
   rw [inner_rightTranslate_left, letter_inv]
   rfl
 
@@ -178,58 +162,25 @@ private theorem eq_of_forall_le_of_eq_avg (hk : 0 < Fintype.card (ι × Bool)) {
 /-- On an infinite group, the only square-summable function fixed by the averaging operator is
 zero. -/
 theorem eq_zero_of_avgOp_eq [Infinite G] {w : L2 G} (hw : avgOp P w = w) : w = 0 := by
-  by_contra hne
-  have hk : 0 < Fintype.card (ι × Bool) := by
-    rcases Nat.eq_zero_or_pos (Fintype.card (ι × Bool)) with hk | hk
-    · exfalso
-      apply hne
-      rw [← hw]
-      ext x
-      simp [avgOp_apply, hk]
-    · exact hk
-  obtain ⟨x₀, hx₀⟩ : ∃ x₀, w x₀ ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hne (lp.ext (funext h))
-  have hpos : 0 < |w x₀| := abs_pos.mpr hx₀
-  -- the set where `|w|` is at least `|w x₀|` is finite
-  have hfin : {x | |w x₀| ≤ |w x|}.Finite := by
-    have hsum : Summable fun x => ‖w x‖ ^ (2 : ℝ≥0∞).toReal :=
-      (lp.memℓp w).summable two_toReal_pos
-    have ht := hsum.tendsto_cofinite_zero
-    have hev := ht.eventually (gt_mem_nhds (pow_pos hpos 2))
-    refine (Filter.eventually_cofinite.mp hev).subset fun x hx => ?_
-    simp only [Set.mem_ofPred_eq, not_lt] at hx ⊢
-    have : (2 : ℝ≥0∞).toReal = (2 : ℕ) := by norm_num
-    rw [this, Real.rpow_natCast, Real.norm_eq_abs]
-    exact pow_le_pow_left₀ hpos.le hx 2
-  obtain ⟨x₁, hx₁S, hx₁⟩ :=
-    Set.exists_max_image _ (fun x => |w x|) hfin ⟨x₀, show |w x₀| ≤ |w x₀| from le_rfl⟩
-  have hmax : ∀ y, |w y| ≤ |w x₁| := by
-    intro y
-    by_cases hy : |w x₀| ≤ |w y|
-    · exact hx₁ y hy
-    · exact (lt_of_not_ge hy).le.trans hx₁S
-  have hwx : ∀ x,
-      w x = (Fintype.card (ι × Bool) : ℝ)⁻¹ * ∑ s : ι × Bool, w (x * letter P s) := by
-    intro x
-    conv_lhs => rw [← hw]
-    exact avgOp_apply P w x
-  have hconst : ∀ y, |w y| = |w x₁| := by
-    intro y
-    rcases le_total 0 (w x₁) with h0 | h0
-    · have := eq_of_forall_le_of_eq_avg P hk hwx (x₁ := x₁)
-        (fun y => (le_abs_self _).trans ((hmax y).trans (abs_of_nonneg h0).le)) y
-      rw [this]
-    · have := eq_of_forall_le_of_eq_avg P hk (v := fun x => -w x)
-        (fun x => by rw [hwx x]; simp [Finset.sum_neg_distrib]) (x₁ := x₁)
-        (fun y => (neg_le_abs _).trans ((hmax y).trans (abs_of_nonpos h0).le)) y
-      simp only [neg_inj] at this
-      rw [this]
-  apply Set.infinite_univ (α := G)
-  refine hfin.subset fun y _ => ?_
-  simp only [Set.mem_ofPred_eq, hconst y]
-  exact hx₁S
+  -- a square-summable function fixed by `M` is nowhere positive; apply this to `w` and `-w`
+  have key {u : L2 G} (hu : avgOp P u = u) (x₀ : G) : u x₀ ≤ 0 := by
+    by_contra! hpos
+    have hk : 0 < Fintype.card (ι × Bool) := Nat.pos_of_ne_zero fun hk => hpos.ne' (by
+      rw [← hu]
+      simp [avgOp_apply, hk])
+    -- the set where `u` is at least `u x₀` is finite, so `u` has a maximum
+    have hfin : {x | u x₀ ≤ u x}.Finite := by
+      have hev := (lp.summable_inner (𝕜 := ℝ) u u).tendsto_cofinite_zero.eventually
+        (gt_mem_nhds (mul_pos hpos hpos))
+      exact (Filter.eventually_cofinite.mp hev).subset fun x hx =>
+        not_lt.mpr (mul_le_mul hx hx hpos.le (hpos.le.trans hx))
+    obtain ⟨x₁, hx₁, hmax⟩ := Set.exists_max_image _ u hfin ⟨x₀, le_refl (u x₀)⟩
+    have hconst := eq_of_forall_le_of_eq_avg P hk (v := u) (x₁ := x₁)
+      (fun x => by conv_lhs => rw [← hu, avgOp_apply])
+      fun y => (le_total (u x₀) (u y)).elim (hmax y) fun h => h.trans hx₁
+    exact Set.infinite_univ (hfin.subset fun y _ => hx₁.trans_eq (hconst y).symm)
+  ext x
+  exact le_antisymm (key hw x) (by simpa using key (u := -w) (by rw [map_neg, hw]) x)
 
 
 /-- The lazy random walk operator `T = (1 + M) / 2` on `ℓ²(G)`. -/
@@ -277,12 +228,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The powers of a symmetric operator are symmetric. -/
 theorem inner_pow_apply_left {A : E →L[ℝ] E} (hA : ∀ u v, ⟪A u, v⟫ = ⟪u, A v⟫) (n : ℕ)
     (u v : E) : ⟪(A ^ n) u, v⟫ = ⟪u, (A ^ n) v⟫ := by
-  induction n generalizing u v with
-  | zero => simp
-  | succ n ih =>
-    have h1 : (A ^ (n + 1)) u = (A ^ n) (A u) := by rw [pow_succ]; rfl
-    have h2 : (A ^ (n + 1)) v = A ((A ^ n) v) := by rw [pow_succ']; rfl
-    rw [h1, h2, ih, hA]
+  have h := LinearMap.IsSymmetric.pow (T := A.toLinearMap) hA n u v
+  rwa [← ContinuousLinearMap.toLinearMap_pow] at h
 
 /-- The powers of a contraction are contractions. -/
 theorem norm_pow_apply_le {A : E →L[ℝ] E} (hA : ∀ u, ‖A u‖ ≤ ‖u‖) (n : ℕ) (u : E) :
@@ -290,17 +237,15 @@ theorem norm_pow_apply_le {A : E →L[ℝ] E} (hA : ∀ u, ‖A u‖ ≤ ‖u‖
   induction n generalizing u with
   | zero => simp
   | succ n ih =>
-    have h1 : (A ^ (n + 1)) u = (A ^ n) (A u) := by rw [pow_succ]; rfl
-    rw [h1]
-    exact (ih _).trans (hA u)
+    rw [pow_succ]
+    exact (ih (A u)).trans (hA u)
 
 
 /-- For a contraction `A`, the norms `‖Aⁿ u‖` are antitone in `n`. -/
 theorem norm_pow_apply_le_of_le {A : E →L[ℝ] E} (hA : ∀ u, ‖A u‖ ≤ ‖u‖) {m n : ℕ} (hmn : m ≤ n)
     (u : E) : ‖(A ^ n) u‖ ≤ ‖(A ^ m) u‖ := by
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hmn
-  have h : (A ^ (m + d)) u = (A ^ d) ((A ^ m) u) := by rw [add_comm, pow_add]; rfl
-  rw [h]
+  rw [add_comm, pow_add]
   exact norm_pow_apply_le hA d _
 
 end Operator

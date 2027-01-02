@@ -12,4 +12,4 @@ Fullness says that an arbitrary linear map between two objects of the image alre
 
 ## In Mathlib
 
-- [The auxiliary module embedding from the opposite of a Grothendieck abelian category (`embedding`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/ModuleEmbedding/Opposite.lean#L85 "CategoryTheory.Abelian.IsGrothendieckAbelian.OppositeModuleEmbedding.embedding")
+- [The auxiliary module embedding from the opposite of a Grothendieck abelian category (`embedding`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Abelian/GrothendieckCategory/ModuleEmbedding/Opposite.lean#L85 "CategoryTheory.Abelian.IsGrothendieckAbelian.OppositeModuleEmbedding.embedding")

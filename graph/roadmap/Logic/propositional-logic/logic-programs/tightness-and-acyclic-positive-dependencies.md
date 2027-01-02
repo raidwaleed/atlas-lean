@@ -2,14 +2,9 @@
 
 Let $P$ be a finite ground normal program over a finite atom set $A$. Draw an edge from the head of each rule to each atom in its positive body. No edge is contributed by a negative body occurrence. Then $P$ admits a level map into the natural numbers strictly decreasing along these edges if and only if this directed graph has no directed cycle.
 
-## Depends on
+## Proof sketch
 
-- [Tight normal programs](tight-normal-program.md)
-- [Absence of a directed cycle](../../../ComputerScience/graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
-
-## Proof depends on
-
-- A strictly descending sequence of natural numbers cannot return to its starting value. In a finite acyclic graph, give each vertex the maximum length of a path starting there; every edge strictly decreases this value.
+A strictly descending sequence of natural numbers cannot return to its starting value. In a finite acyclic graph, give each vertex the maximum length of a path starting there; every edge strictly decreases this value.
 
 ## Sources
 

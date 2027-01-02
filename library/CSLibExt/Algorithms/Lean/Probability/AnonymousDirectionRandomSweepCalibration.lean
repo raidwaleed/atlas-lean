@@ -181,7 +181,7 @@ theorem calibration (L : List ℚ) :
       induction p with
       | nil => rfl
       | cons a A ih =>
-        have t := ih h.tail; rw [spans,t,head]; cases A with
+        have t := ih h.tail; rw [spans,t]; dsimp only; rw [head]; cases A with
         | nil => simp
         | cons b B => rcases (List.isChain_cons_cons.mp h).1 with eq|eq <;> simp [eq]
     have calibrated := (recover L (rates L) (ratioOk L ok)).2 ⟨ok,rfl⟩

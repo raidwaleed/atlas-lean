@@ -17,10 +17,6 @@ Equivalently it is the sum over nonzero $\xi$ of the product $P_e(\xi+\xi^{-1})L
 - [Detecting power freeness by multiplicative characters](multiplicative-indicator.md)
 - [An additive-character test for both prescribed traces](two-trace-indicator.md)
 
-## Expansion
-
-Multiply the two indicators pointwise and sum over $K^\times$. In the multiplicative factor the argument is $\xi+\xi^{-1}$ for every divisor; replacing it by $\xi$ changes which witnesses are counted. Expanding the additive indicator then gives the inner double sum.
-
 ## Sources
 
 - A. R. Booker, S. D. Cohen, N. Leong and T. Trudgian, [*Primitive elements with prescribed traces*](https://arxiv.org/pdf/2112.10268v2), arXiv:2112.10268v2 (27 March 2022), §3, p. 3, definition of $N_e$; proof of Theorem 3.1, p. 4, equation (2) at full order and the general-divisor display immediately before equation (3). Published in *Finite Fields and Their Applications* 84 (2022), 102094.

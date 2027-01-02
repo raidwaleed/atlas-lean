@@ -2,6 +2,9 @@
 
 Expressivity and training of neural networks: piece counts and depth separation for ReLU networks, the iterated tent map as a ReLU network, universal approximation and Barron theory, formal-language and circuit expressivity of transformers, equivariance of circular convolution, and backpropagation as a finite-horizon adjoint.
 
+Mathematics Subject Classification (MSC2020): 68T07.
+
+- [Expressive power, training and generalisation of deep networks: core results](expressive-power-training-core-results.md)
 - [Circular convolution equivariance](circular-convolution-equivariance/README.md)
 - [Finite-horizon adjoint via augmented-state backpropagation](finite-horizon-adjoint-via-augmented-state-backp/README.md)
 - [Iterated tent map as a feedforward ReLU network](iterated-tent-map-as-a-feedforward-relu-network/README.md)
@@ -18,3 +21,6 @@ Expressivity and training of neural networks: piece counts and depth separation 
 - [Expressivity of graph and set networks](graph-and-set-network-expressivity/README.md)
 - [Implicit bias of gradient methods](implicit-bias-of-gradient-methods/README.md)
 - [Training dynamics of wide networks](wide-network-training-dynamics/README.md)
+- [Expressive power, training and generalisation of deep networks: core results](expressive-power-training-core-results.md)
+- [Batch normalisation of a neuron's pre-activations by the mean and the positive variance of the current batch, with no constant added, is invariant under positive scaling of the weights](batch-normalisation-scale-invariance.md)
+- [Gradient descent on a differentiable scale-invariant loss does not decrease the Euclidean weight norm](weight-norm-growth-for-scale-invariant-losses.md)

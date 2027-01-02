@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/approximation-algorithms/moser-tardos-algorithmic-local-lemma/not-lopsidependent-of-disjoint.md"}], "id": "af_1219ef9f3c69f4de6146fcf4", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MoserTardos.VariableModel.not_lopsidependent_of_disjoint"}}]}

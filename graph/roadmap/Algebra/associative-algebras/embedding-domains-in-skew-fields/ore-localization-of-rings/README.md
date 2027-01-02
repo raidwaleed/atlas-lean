@@ -2,6 +2,10 @@
 
 A left fraction has its denominator on the left. Common left multiples let fractions share a denominator; reversibility controls when multiplication by a denominator identifies numerators. The fraction notation does not presuppose an embedding of the original ring. See Škoda, §§4.2–4.3, 4.11 and 5.6.
 
+Mathematics Subject Classification (MSC2020): 16U20.
+
+- [One-sided fractions and Ore conditions for noncommutative domains and rings: core results](one-sided-fractions-and-ore-core-results.md)
+
 ## Choosing denominators
 
 - [The left Ore test in a ring without zero divisors](criterion-without-zero-divisors.md)
@@ -9,6 +13,9 @@ A left fraction has its denominator on the left. Common left multiples let fract
 ## Arithmetic and the original ring
 
 - [The numerator homomorphism into a left Ore localization](numerator-map.md)
+- [Skew polynomial rings over left Ore domains](skew-polynomial-rings-over-left-ore-domains.md)
+- [Skew polynomial rings over right Ore domains](skew-polynomial-rings-over-right-ore-domains.md)
+- [Exactness of the Ore localisation of modules](exactness-of-ore-localisation-of-modules.md)
 - [Left regular denominators make the numerator map injective](injective-numerator-map.md)
 
 ## Related results

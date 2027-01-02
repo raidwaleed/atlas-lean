@@ -12,5 +12,5 @@ For a real spectral value $t$, the difference between the positive parts of $t$ 
 
 ## In Mathlib
 
-- [Monotonicity of the positive part in a commutative algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/Commutative/PosPart.lean#L58 "CStarAlgebra.posPart_mono") (`Analysis/CStarAlgebra/Commutative/PosPart`)
-- [Writing arbitrary elements with four nonnegative components](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/SpecialFunctions/PosPart.lean#L60 "CStarAlgebra.exists_sum_four_nonneg") (`Analysis/CStarAlgebra/SpecialFunctions/PosPart`)
+- [Monotonicity of the positive part in a commutative algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/Commutative/PosPart.lean#L61 "CStarAlgebra.posPart_mono") (`Analysis/CStarAlgebra/Commutative/PosPart`)
+- [Writing arbitrary elements with four nonnegative components](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/SpecialFunctions/PosPart.lean#L63 "CStarAlgebra.exists_sum_four_nonneg") (`Analysis/CStarAlgebra/SpecialFunctions/PosPart`)

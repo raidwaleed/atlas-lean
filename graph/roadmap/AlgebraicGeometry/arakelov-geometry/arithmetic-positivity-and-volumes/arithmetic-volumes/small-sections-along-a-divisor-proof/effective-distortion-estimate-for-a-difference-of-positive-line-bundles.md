@@ -22,10 +22,10 @@ enlarging the constants, $\dim H^0(aA)(1 - C_1/a) \le \operatorname{dist}(a\bar
 A, \Omega(\bar A)) \le \dim H^0(aA)(1 + C_1/a)$ for all $a \ge 1$, and the same for $b\bar B$ with
 $\Omega(\bar B)$ and $C_2$. Fix $x$ and take the member $s(b)$ of an orthonormal basis of
 $H^0(bB)$ that is the only one nonzero at $x$; then $h_{b\bar B}(s(b), s(b))(x) / \lVert s(b)
-\rVert_{\sup}^2 \ge (1 - C_2/b)/(1 + C_2/b)$. Take an orthonormal basis $t_1, \dots, t_r$ of
-$H^0(aA - bB)$ with the $s(b) t_i$ orthogonal in $H^0(aA)$. The normalized $s(b) t_i$ are part of an
-orthonormal basis of $H^0(aA)$, which bounds $\sum_i h_{a\bar A}(s(b)t_i, s(b)t_i)(x) / \lVert s(b)
-t_i \rVert^2$ by $\dim H^0(aA)(1 + C_1/a)$, and $\lVert s(b) t_i \rVert^2 \le \lVert s(b)
+\rVert_{\sup}^2 \ge (1 - C_2/b)/(1 + C_2/b)$. Choose an orthonormal basis $t_i$ of $H^0(aA-bB)$
+with $s(b)t_i$ orthogonal. Omit zero products, since then $t_i(x)=0$. Normalizing the rest gives an
+orthonormal family in $H^0(aA)$, so $\sum_i h_{a\bar A}(s(b)t_i,s(b)t_i)(x)/\lVert s(b)t_i\rVert^2
+\le \dim H^0(aA)(1+C_1/a)$, and $\lVert s(b)t_i\rVert^2 \le \lVert s(b)
 \rVert_{\sup}^2$. Together, for $b \ge 3C_2$, $\operatorname{dist}(a\bar A - b\bar B, \Omega(\bar
 A))(x) \le \dim H^0(aA)(1 + C_1/a)(1 + C_2/b)/(1 - C_2/b)$, and for $b \ge 3C_2$ the quotient
 $(1 + C_1/a)(1 + C_2/b)/(1 - C_2/b)$ is at most $1 + 2C_1/a + 3C_2/b$.

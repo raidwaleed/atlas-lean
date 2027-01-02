@@ -8,8 +8,8 @@ The summability bound follows from the standard extragradient energy inequality 
 
 ## Depends on
 
-- [Gap function and tangent residual for monotone variational inequalities](gap-function-and-tangent-residual.md)
-- [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
+- [Tangent residual of an operator](tangent-residual-of-an-operator.md)
+- [Extragradient method](extragradient-and-optimistic-gradient.md)
 - [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
 
 ## Proof depends on

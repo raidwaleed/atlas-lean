@@ -1,6 +1,5 @@
 # Products and powers of ideals
 
-
 - [Generators of a product of left ideals](generators-of-an-ideal-product.md)
 - [Equality with the product of a principal ideal and an ideal](equality-with-a-principal-ideal-times-an-ideal.md)
 - [Ratliff–Rush closure and powers of an ideal](ratliff-rush-closure-and-ideal-powers/README.md)
@@ -15,6 +14,7 @@
 - [Prescribing the depths of ordinary ideal powers](prescribing-the-depths-of-ordinary-ideal-powers/README.md)
 - [Fitting test for symbolic squares](fitting-test-for-symbolic-squares/README.md)
 - [Frobenius powers and roots of ideals](frobenius-powers-and-roots-of-ideals/README.md)
+- [Absorption indices in content algebras](absorption-indices-in-content-algebras/README.md)
 - [Reducibility indices of ordinary powers](reducibility-indices-of-ordinary-powers/README.md)
 - [Fiber cones and analytic spread of ideals](fiber-cones-and-analytic-spread/README.md)
 - [Bounding the number of residue classes modulo an ideal power](finite-indices-of-ideal-products-and-powers/README.md)

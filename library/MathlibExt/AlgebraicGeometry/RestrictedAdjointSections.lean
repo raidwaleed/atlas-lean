@@ -42,6 +42,8 @@ open MathlibExt.AlgebraicGeometry.LogPairs
 open MathlibExt.AlgebraicGeometry.BirationalSectionCoordinates
 open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 
+section LogPairDecls
+
 variable {k : Type} [Field k] {n d : ℕ}
 
 /-- A literal Cartier log-adjoint power, allowing coefficient-one boundaries. -/
@@ -122,6 +124,10 @@ def pulledFixedCoefficient {P : LogPair k n} {m : ℕ} {A : AdjointPower P m}
     (R.fieldIso (F.cartier.functions
       (Classical.choose (F.cartier.covers (R.map.left p.val))))) p.val
 
+end LogPairDecls
+
+variable {k : Type} [CommRing k]
+
 /-- Native local powers of a section, using the actual presheaf tensor/sheafification maps. -/
 def localPowerSection {X : Scheme.{0}} (L : X.Modules) (U : X.Opens) (s : Γ(L,U)) :
     (m : ℕ) → Γ(LineBundleTaskContracts.power L m,U)
@@ -143,7 +149,8 @@ structure SectionProduct {X : Scheme.{0}} (L : X.Modules) where
       localPowerSection L U s (a+b)
 
 /-- Complete section multiplication computed from the native unit/tensor maps
-and fixed local product. -/
+and fixed local product, over any commutative base ring $k$; the field case is a
+special case. -/
 def sectionProduct {X : _root_.CategoryTheory.Over (Spec (.of k))} {L : X.left.Modules}
     (P : SectionProduct L) (a b : ℕ)
     (s : GenericSectionMaps.Sections X (LineBundleTaskContracts.power L a))
@@ -153,7 +160,8 @@ def sectionProduct {X : _root_.CategoryTheory.Over (Spec (.of k))} {L : X.left.M
     (LineBundleTaskContracts.tensorSection
       (GenericSectionMaps.sectionHom X _ s) (GenericSectionMaps.sectionHom X _ t) ≫ P.map a b)
 
-/-- Local normalization of the fixed native power/pullback comparison on every section. -/
+/-- Local normalization of the fixed native power/pullback comparison on every section,
+for schemes over any commutative base ring $k$; the field case is a special case. -/
 structure LocalPowerPullback {X Y : _root_.CategoryTheory.Over (Spec (.of k))}
     (f : Y ⟶ X) (L : X.left.Modules) (P : LineBundleTaskContracts.PullbackPowers f.left) where
   normalized : ∀ (U : X.left.Opens) (W : Y.left.Opens) (h : W ≤ f.left ⁻¹ᵁ U)
@@ -164,7 +172,8 @@ structure LocalPowerPullback {X Y : _root_.CategoryTheory.Over (Spec (.of k))}
     localPowerSection ((Scheme.Modules.pullback f.left).obj L) W
       (GenericSectionMaps.localPullbackSection f.left L U W h s) m
 
-/-- Actual degreewise restriction map on the same native line powers. -/
+/-- Actual degreewise restriction map on the same native line powers, for schemes over any
+commutative base ring $k$; the field case is a special case. -/
 structure PowerRestriction {X Y : _root_.CategoryTheory.Over (Spec (.of k))}
     (f : Y ⟶ X) (L : X.left.Modules) (P : LineBundleTaskContracts.PullbackPowers f.left) where
   linear : ∀ m, GenericSectionMaps.PullbackLinear f (LineBundleTaskContracts.power L m)
@@ -172,8 +181,9 @@ structure PowerRestriction {X Y : _root_.CategoryTheory.Over (Spec (.of k))}
       ((P.comparison m).hom.app L)
 
 /-- The proposition that restriction of sections of tensor powers is multiplicative: for a morphism
-$f : Y \to X$ of $k$-schemes, a line bundle $L$ on $X$ with section products `A` (`SectionProduct`:
-maps $L^{\otimes a} \otimes L^{\otimes b} \to L^{\otimes (a + b)}$ normalized on local powers),
+$f : Y \to X$ of $k$-schemes, where $k$ is any commutative ring (the field case is a special case),
+a line bundle $L$ on $X$ with section products `A` (`SectionProduct`: maps
+$L^{\otimes a} \otimes L^{\otimes b} \to L^{\otimes (a + b)}$ normalized on local powers),
 section products `B` on $f^*L$, comparisons $f^*(L^{\otimes m}) \cong (f^*L)^{\otimes m}$ (`P`) and
 the restriction maps $R_m : H^0(X, L^{\otimes m}) \to H^0(Y, (f^*L)^{\otimes m})$ given by pullback
 followed by the comparison (`PowerRestriction`), $R_{a+b}(s \cdot t) = R_a(s) \cdot R_b(t)$ for all

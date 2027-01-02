@@ -4,6 +4,9 @@ Tropical geometry over non-Archimedean valued fields: Newton subdivisions, Gröb
 
 Builds on [Kapranov's theorem](../../varieties-and-projective-geometry/tropical-varieties/tropical-hypersurface-eq-closure-valuati.md) and the [Fundamental Theorem of Tropical Algebraic Geometry](../../varieties-and-projective-geometry/tropical-varieties/tropical-variety-eq-closure-valuations-o.md).
 
+Mathematics Subject Classification (MSC2020): 14T25.
+
+- [Berkovich curve skeletons, tropical Jacobians and rational point bounds: core results](berkovich-curve-skeletons-tropical-core-results.md)
 - [Tropical polynomial and regular Newton subdivision](tropical-polynomial-and-regular-newton-subdivision.md)
 - [Duality between tropical hypersurfaces and regular Newton subdivisions](duality-of-tropical-hypersurfaces-and-newton-subdivisions.md)
 - [Initial forms and initial ideals over a valued field](initial-form-and-initial-ideal-over-valued-field.md)

@@ -77,6 +77,7 @@ theorem rank_of_comparable_paths [Nonempty ι] (hQ : IsRateMatrix Q)
       exact hQ.mulVec_one
   have hn := LinearMap.finrank_range_add_finrank_ker Q.mulVecLin
   rw [hk, finrank_span_singleton (one_ne_zero : (1 : ι → ℝ) ≠ 0), finrank_pi] at hn
+  simp only [Matrix.finrank_range_mulVecLin] at hn
   change Q.rank + 1 = Fintype.card ι at hn
   omega
 
@@ -129,6 +130,7 @@ theorem existsUnique_stationary_of_comparable_paths [Nonempty ι] (hQ : IsRateMa
   let L := Q.transpose.mulVecLin
   have dim : finrank ℝ (LinearMap.ker L) = 1 := by
     have hn := LinearMap.finrank_range_add_finrank_ker L
+    rw [Matrix.finrank_range_mulVecLin] at hn
     change Q.transpose.rank + finrank ℝ (LinearMap.ker L) = finrank ℝ (ι → ℝ) at hn
     rw [rank_transpose, hQ.rank_of_comparable_paths hc, finrank_pi] at hn
     have hi := Fintype.card_pos (α := ι)

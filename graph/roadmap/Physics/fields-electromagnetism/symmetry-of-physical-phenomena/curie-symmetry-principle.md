@@ -14,14 +14,6 @@ In parts 2 to 5, $O(3)$ acts on polar vectors by $g \cdot E = gE$ and on axial v
 
 Part 4 is about an isotropic medium, whose symmetry group is all of $O(3)$; a crystal has a smaller group and part 1 then allows such cross responses for suitable groups. Part 5 is the symmetry reason why a centrosymmetric crystal cannot carry a spontaneous electric polarization.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Part 1: if $g \cdot x = x$ then $g \cdot \Phi(x) = \Phi(g \cdot x) = \Phi(x)$; for strictness take $\Phi$ constant. Part 2: $g$ fixes the unit vector $e = E/|E|$, so it preserves $e^\perp$ and acts there as an element of $O(2)$. Part 3: $(\det g)\, gB = B$ means $gB = B$ with $\det g = 1$, or $gB = -B$ with $\det g = -1$, that is $g = -R$ with $R \in SO(3)$ and $RB = B$. Part 4: with $g = -I$, $(\det g)\, gB = B$, so $P(B) = -P(B)$; for $M$, a reflection $\sigma$ in a plane containing $E$ gives $M(E) = -\sigma M(E)$, so $M(E)$ is normal to every plane containing $E$, hence $0$. Part 5: $-I \cdot E = -E$ for polar and $+B$ for axial vectors.

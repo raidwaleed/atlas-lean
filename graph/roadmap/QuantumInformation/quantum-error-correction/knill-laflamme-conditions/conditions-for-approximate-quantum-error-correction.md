@@ -8,6 +8,12 @@ Let $P$ be the orthogonal projector onto a code in a finite-dimensional complex 
 2. For $\varepsilon = 0$ the condition of item 1 is $P E_i^{*}E_jP = \lambda_{ij}P$ for all $i, j$, the [Knill–Laflamme conditions](is-correctable-iff-knill-laflamme.md).
 3. For every state $\sigma$ on $L$, the coefficients $\lambda_{ij} = \operatorname{Tr}(V\sigma V^{*}E_i^{*}E_j)$, with $B_{ij} = PE_i^{*}E_jP - \lambda_{ij}P$, give a value of $d(\Lambda+\mathcal B,\Lambda)$ at most twice the least $\varepsilon$ for which the code is $\varepsilon$-correctable.
 
+## Remarks
+
+Two warnings, derived here. First, the order $|j\rangle\langle i|$ of the outer products in item 1 matters. On $L$, $\Lambda+\mathcal B$ is the complementary channel $\tau \mapsto \sum_{i,j} \operatorname{Tr}(E_i V\tau V^{*} E_j^{*})\,|i\rangle\langle j|$ of the noise, since $\operatorname{Tr}(E_i \rho E_j^{*}) = \operatorname{Tr}(\rho E_j^{*} E_i)$; with $|i\rangle\langle j|$ in both sums the map need not be a channel.
+
+Second, the support condition on the state in item 3 is needed: for the noise with Kraus operators $P$ and $I - P$, which is the identity on the code, a state supported on the orthogonal complement, in place of $V\sigma V^{*}$, gives distance $1$, not $0$.
+
 ## Depends on
 
 - [Quantum channel](../../quantum-operations/quantum-channel.md)

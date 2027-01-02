@@ -1,4 +1,4 @@
-# Compression lowers a proportional default threshold
+# A proportional default threshold under portfolio compression
 
 Consider a payment system $(L, b)$ and its $\mu$-compressed version $(L^{\mathcal{C}, \mu}, b^{\mathcal{C}, \mu, \gamma})$, with a valuation function $\mathbb{V}$ with parameter $k \ge 0$, so that a node $i$ defaults when its greatest re-evaluated equity is below $k \bar L_i$, respectively $k \bar L^{\mathcal{C}, \mu}_i$, as in [portfolio compression in a payment network](portfolio-compression-in-a-payment-network.md).
 
@@ -16,7 +16,7 @@ With $k = 0$ the threshold is $0$ in both systems, so compression does not chang
 
 ## Proof depends on
 
-- [Compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md): the compressed total obligations (part 3).
+- [Obligations, claims and net positions under compression](compression-reduces-obligations-and-gross-positions.md): the compressed total obligations.
 
 ## Sources
 

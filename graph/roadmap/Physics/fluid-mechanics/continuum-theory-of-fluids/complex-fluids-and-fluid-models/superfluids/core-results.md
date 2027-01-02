@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76A25.
 ## Depends on
 
 - [Madelung hydrodynamic form of the Schrödinger equation](../../../../quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/schrodinger-wave-mechanics/madelung-hydrodynamic-form-of-the-schrodinger-equation.md)
-- [Hamiltonian form of point-vortex motion](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
+- [Hamiltonian form of point-vortex motion](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
 
 ## Proof depends on
 
@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Point vortices, vortex patches and vortex rings](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 
 ## Sources
 

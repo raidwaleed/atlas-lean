@@ -54,7 +54,7 @@ provide the deck transformations.
   Mathlib's charted space on orbit spaces.
 
 Additive versions are generated with `to_additive`. Along the way we record that a group acts
-freely on itself by right multiplication (`MulOpposite.instIsCancelSMul`) and that a discrete
+freely on itself by right multiplication (`MulOpposite.instIsCancelSMulSelf`) and that a discrete
 subgroup of a `T₁` topological group acts properly discontinuously by right multiplication
 (`Subgroup.properlyDiscontinuousSMul_opposite_of_discreteTopology`).
 
@@ -345,7 +345,9 @@ Hausdorff, locally compact `C^n` manifold `M` by continuous maps, with every tra
 (`AddAction.instChartedSpaceAddQuotient`), is a `C^n` manifold. -/]
 theorem isManifold_quotient [IsManifold I n M] (hG : ∀ g : G, ContMDiff I I n (g • · : M → M)) :
     IsManifold I n (orbitRel.Quotient G M) :=
-  isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul.isManifold_chartedSpace hG
+  isLocalHomeomorph_quotientMk_of_properlyDiscontinuousSMul.isManifold_chartedSpaceOfRightInverse
+    Quotient.out_eq
+    (isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul.exists_deck hG)
 
 /-- Let a group `G` act freely and properly discontinuously on a Hausdorff, locally compact `C^n`
 manifold `M` by continuous maps, with every translation `x ↦ g • x` of class `C^n`. Then the
@@ -358,14 +360,16 @@ Mathlib's charted space structure, is a `C^n` local diffeomorphism. -/]
 theorem isLocalDiffeomorph_quotientMk [IsManifold I n M]
     (hG : ∀ g : G, ContMDiff I I n (g • · : M → M)) :
     IsLocalDiffeomorph I I n (Quotient.mk (orbitRel G M)) :=
-  isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul.isLocalDiffeomorph hG
+  isLocalHomeomorph_quotientMk_of_properlyDiscontinuousSMul
+    |>.isLocalDiffeomorph_chartedSpaceOfRightInverse Quotient.out_eq
+      (isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul.exists_deck hG)
 
 end MulAction
 
 /-- A cancellative monoid acts freely on itself by right multiplication: `x * a = y * a` implies
 `x = y`, and `x * a = x * b` implies `a = b`. -/
 @[to_additive /-- An additive cancellative monoid acts freely on itself by right addition. -/]
-instance MulOpposite.instIsCancelSMul {G : Type*} [CancelMonoid G] : IsCancelSMul Gᵐᵒᵖ G where
+instance MulOpposite.instIsCancelSMulSelf {G : Type*} [CancelMonoid G] : IsCancelSMul Gᵐᵒᵖ G where
   left_cancel' a x y h := by
     simp only [MulOpposite.smul_eq_mul_unop] at h
     exact mul_right_cancel h

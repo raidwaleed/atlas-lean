@@ -21,7 +21,7 @@ Standard examples are trivial bundles $B\times F$, the tangent bundle of a manif
 
 ## In Mathlib
 
-- [The tangent bundle of a $C^{n+1}$ manifold is a $C^n$ vector bundle](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/VectorBundle/Tangent.lean#L322 "TangentBundle.contMDiffVectorBundle"), with the smooth and analytic cases as instances.
+- [The tangent bundle of a $C^{n+1}$ manifold is a $C^n$ vector bundle](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/VectorBundle/Tangent.lean#L331 "TangentBundle.contMDiffVectorBundle"), with the smooth and analytic cases as instances.
 
 ## Sources
 

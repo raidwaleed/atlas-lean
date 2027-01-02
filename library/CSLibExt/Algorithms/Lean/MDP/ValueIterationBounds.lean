@@ -84,8 +84,16 @@ private theorem bellman_add_const (hM : M.Stochastic) (f : S → ℝ) (c : ℝ) 
     rw [ha, ← hq]
     exact Finset.le_sup' _ (Finset.mem_univ a)
 
--- A function that the Bellman operator maps below itself lies above the optimal value.
-private theorem optimalValue_le_of_bellman_le (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+/-- **A function that the Bellman operator maps below itself lies above the optimal value: let $M$
+be a Markov decision process with finitely many states, a nonempty finite set of actions, real
+rewards $r(s, a)$ and transition probabilities $P(s, a, s')$ that are nonnegative and sum to $1$
+over $s'$, let $0 \le \gamma < 1$, and let $T$ be the Bellman optimality operator,
+$(TU)(s) = \max_a \bigl(r(s, a) + \gamma \sum_{s'} P(s, a, s') U(s')\bigr)$. If a real function $U$
+on the states satisfies $(TU)(s) \le U(s)$ for every state $s$, then the optimal value $V^*$
+satisfies $V^*(s) \le U(s)$ for every state $s$.**
+
+Source: derived here. -/
+theorem optimalValue_le_of_bellman_le (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
     {U : S → ℝ} (hU : bellman M γ U ≤ U) : optimalValue M γ hM hγ0 hγ1 ≤ U := by
   have hle : ∀ n, valueIteration M γ n U ≤ U := by
     intro n

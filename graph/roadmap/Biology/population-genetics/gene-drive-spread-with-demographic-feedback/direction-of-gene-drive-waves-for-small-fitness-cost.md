@@ -19,7 +19,7 @@ $$c \le -2\sqrt{1 - 2s}.$$
 
 ## Expansion
 
-For $s \le 1/2$ the frequency threshold $(2s-1)/s$ is nonpositive, so the drive is favoured at every frequency; at the leading edge, where $n_D$ is small and $n \approx 1$, linearizing the $n_D$ equation gives growth rate $2(1-s) - 1 = 1 - 2s$ and diffusion $1$, which yields the Fisher–KPP-type bound $|c| \ge 2\sqrt{1 - 2s}$ for a wave moving into the wild-type region. The sign of $c$ in the other regimes is determined through a formula of Nadin, Strugarek and Vauchelet expressing $\operatorname{sign}(c)$ as the sign of an integral along the wave profile.
+For $s \le 1/2$ the frequency threshold $(2s-1)/s$ is nonpositive, so the drive is favoured at every frequency; at the leading edge, where $n_D$ is small and $n \approx 1$, linearizing the $n_D$ equation gives growth rate $2(1-s) - 1 = 1 - 2s$ and diffusion $1$, which yields the Fisher–KPP-type bound $|c| \ge 2\sqrt{1 - 2s}$ for a wave moving into the wild-type region. This sketch assumes that the wave moves into the wild-type region: it does not show that $c < 0$ or that $P(+\infty) = 1$, and at $s = 1/2$, where the linearized growth rate vanishes, it gives only $c \le 0$. These parts of the theorem are reported from the cited source, not derived here. The sign of $c$ in the other regimes is determined through a formula of Nadin, Strugarek and Vauchelet expressing $\operatorname{sign}(c)$ as the sign of an integral along the wave profile.
 
 ## Sources
 

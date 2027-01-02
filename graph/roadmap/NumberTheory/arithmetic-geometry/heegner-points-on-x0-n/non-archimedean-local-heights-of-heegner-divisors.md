@@ -2,7 +2,7 @@
 
 Let $N>1$, let $K$ be an imaginary quadratic field whose discriminant $D$ is odd, prime to $N$ and a square modulo
 $4N$, and let $H$ be its Hilbert class field. Write $h$ for the class number of $K$ and
-$u=\#(\mathcal O_K^\times/\{\pm1\})$. For a [Heegner point](galois-and-atkin-lehner-action-on-heegner-points.md)
+$u=\#(\mathcal O_K^\times/\{\pm1\})$. For a [Heegner point](simple-transitivity-on-heegner-points.md)
 $x\in X_0(N)(H)$ of discriminant $D$, put $c=(x)-(\infty)$ and $d=(x)-(0)$. Let $\sigma\in\operatorname{Gal}(H/K)$
 be the Artin image of the ideal class $\mathcal A$. For $m\ge1$ prime to $N$, use the Hecke correspondence $T_m$.
 
@@ -48,7 +48,7 @@ ideal $\mathfrak b$ in $\mathcal A$, in that calculation. The local inputs below
 
 ## Depends on
 
-- [Galois and Atkin–Lehner action on Heegner points](galois-and-atkin-lehner-action-on-heegner-points.md), for $x$ and $x^\sigma$
+- [Galois and Atkin–Lehner action on Heegner points](simple-transitivity-on-heegner-points.md), for $x$ and $x^\sigma$
 - [Hecke endomorphisms of the modular Jacobian](../../modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), for $T_m$
 - [Theta series of an ideal class](../../modular-forms-q-series/rankin-method-and-holomorphic-projection/theta-series-of-an-ideal-class.md), for $r_{\mathcal A}$ and $u$
 - [Quadratic Dirichlet character of a fundamental discriminant](../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/quadratic-dirichlet-character.md), for the characters in the weight

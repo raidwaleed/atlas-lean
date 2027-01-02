@@ -18,6 +18,7 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanPow
 public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMeanSquare
 public import MathlibExt.NumberTheory.ArithmeticFunction.GcdSumMoments
 public import MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq
+public import MathlibExt.NumberTheory.GcdSumMomentsRiemannZetaEighthMomentFiveEighthsLe
 
 /-!
 # Moments of the mean gcd-sum function
@@ -26,8 +27,10 @@ Statements from M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptot
 the Gcd-Sum Function*, INTEGERS 26 (2026), Article A70: asymptotic formulas for
 `∑_{n ≤ x} A(n)^k`, where `A(n) = P(n)/n` and `P(n) = ∑_{j=1}^n gcd(j, n)` is Pillai's gcd-sum
 function, the structure of the Dirichlet series `F_k(s) = ∑ A(n)^k n^{-s}`, and the quoted
-moment and pointwise bounds for `ζ` the proofs use. Lemmas 1, 4 and 6 of the paper are stated in
-`WantedExt/NumberTheory/ZetaSubconvexityBoundsWanted.lean`.
+moment and pointwise bounds for `ζ` the proofs use. Lemmas 1 and 6 of the paper are stated in
+`WantedExt/NumberTheory/ZetaSubconvexityBoundsWanted.lean`, and the logarithmic twelfth-moment
+bound (Lemma 4) is proved in
+`MathlibExt/NumberTheory/ZetaSubconvexityBoundsTwelfthMomentLog.lean`.
 
 The paper's main term `M_k(x)` is the residue of `F_k(s) x^s / s` at the pole of order `2^k`
 at `s = 1`, so it has the form `x P(log x)` for a real polynomial `P`; the asymptotic theorems
@@ -36,6 +39,9 @@ polynomial is unique, so the existential form loses nothing.
 
 Proved and moved to `MathlibExt.NumberTheory.GcdSumMomentsExistsRiemannZetaNormLeExpLoglogSq`:
 `exists_riemannZeta_norm_le_exp_loglog_sq`.
+
+Proved and moved to `MathlibExt.NumberTheory.GcdSumMomentsRiemannZetaEighthMomentFiveEighthsLe`:
+`riemannZeta_eighth_moment_five_eighths_le`.
 
 The higher-moment theorem `sum_gcdSumMean_pow_asymptotic` for integers `k ≥ 5` is proved in
 `MathlibExt.NumberTheory.GcdSumMoments.High.PowerAsymptotic`. Its real polynomial exists
@@ -61,16 +67,6 @@ public theorem_wanted sum_gcdSumMean_cube_asymptotic :
     ∃ (P : ℝ[X]) (C : ℝ),
       (fun x : ℝ => ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, gcdSumMean n ^ 3 - x * P.eval (Real.log x))
         =O[atTop] fun x => x ^ (5 / 8 : ℝ) * Real.exp (C * Real.log (Real.log x) ^ 2)
-
-/-- **Ivić's eighth-moment bound on the line $\operatorname{Re} s = 5/8$.** There are real
-constants $C$ and $T_0$ such that for every real $T \ge T_0$,
-$$\int_{T/2}^{T} |\zeta(5/8 + it)|^8 \, dt \le C T (\log T)^{38}.$$
-
-Source: M. S. Datt, Ekta Soni, and A. Sankaranarayanan, *On the Asymptotic Formula for the
-Gcd-Sum Function*, INTEGERS 26 (2026), Article A70, Lemma 2 (`integers-2026-A70-lem-2`). -/
-public theorem_wanted riemannZeta_eighth_moment_five_eighths_le :
-    ∃ C T₀ : ℝ, ∀ T : ℝ, T₀ ≤ T →
-      ∫ t in T / 2..T, ‖riemannZeta (5 / 8 + t * I)‖ ^ 8 ≤ C * T * Real.log T ^ 38
 
 /-- **Lemma 3** (quoted twelfth-moment asymptotic). For fixed `5/7 < σ < 1` and every `ε > 0`,
 `∫_1^T |ζ(σ + i t)|^{12} dt = T ∑_{n ≥ 1} d_6(n)^2 n^{-2σ} + O(T^{(9 - 7σ)/4 + ε})`, where

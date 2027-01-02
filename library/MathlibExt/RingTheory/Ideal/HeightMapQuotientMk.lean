@@ -72,7 +72,7 @@ public theorem height_map_quotientMk_span_singleton_add_one
         Ideal.comap_mono (f := algebraMap R Rp) hle
     have hqmin : q ∈ minimalPrimes R := by
       rw [minimalPrimes_eq_minimals]
-      refine ⟨Ideal.comap_isPrime _ Q, fun q' hq' hq'q => ?_⟩
+      refine ⟨Ideal.comap_isPrime Q _, fun q' hq' hq'q => ?_⟩
       haveI : q'.IsPrime := hq'
       have hdisj : Disjoint (p.primeCompl : Set R) q' := by
         rw [Set.disjoint_left]

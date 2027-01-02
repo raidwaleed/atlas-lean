@@ -106,7 +106,7 @@ private def cubeHomeo (n : ℕ) : (I^ Fin n) ≃ₜ StdSimplex ℝ (Fin (n + 1))
 /-- The singular simplex of a generalized loop, for a fixed homeomorphism from the cube to the
 simplex which identifies the boundaries. -/
 def loopSimplex (p : GenLoop (Fin n) Y y) : (TopCat.toSSet.obj Y) _⦋n⦌ :=
-  (Y.toSSetObjEquiv _).symm (p.1.comp (cubeHomeo n).symm)
+  (Y.toSSetObjEquiv _).symm (p.1.comp ((cubeHomeo n).symm).toContinuousMap)
 
 /-- The constant singular simplex. -/
 def constSimplex (y : Y) (n : ℕ) : (TopCat.toSSet.obj Y) _⦋n⦌ :=
@@ -155,7 +155,7 @@ theorem sameFaces_loopSimplex (p : GenLoop (Fin n) Y y) :
 theorem exists_loopSimplex_eq (s : (TopCat.toSSet.obj Y) _⦋n⦌)
     (h : SameFaces s (constSimplex y n)) : ∃ p : GenLoop (Fin n) Y y, loopSimplex p = s := by
   let f := Y.toSSetObjEquiv _ s
-  refine ⟨⟨f.comp (cubeHomeo n), fun u hu => ?_⟩, ?_⟩
+  refine ⟨⟨f.comp (cubeHomeo n).toContinuousMap, fun u hu => ?_⟩, ?_⟩
   · obtain ⟨j, hj⟩ := ((Cube.exists_homeomorph_stdSimplex n).choose_spec u).1 hu
     change f (cubeHomeo n u) = y
     replace hj : (cubeHomeo n u).weights j = 0 := hj

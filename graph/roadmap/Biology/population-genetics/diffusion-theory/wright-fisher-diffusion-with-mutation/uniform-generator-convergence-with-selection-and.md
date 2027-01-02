@@ -6,6 +6,13 @@ $$\sup_{x \in [0, 1]} \Bigl\lvert M\bigl(\mathbb{E}_x f(X^{(M)}_1) - f(x)\bigr) 
 
 with $\mathcal{L}_{\alpha, \theta} f = \frac{1}{2} x(1 - x) f'' + \bigl(\alpha x(1 - x) + \frac{1}{2}(\theta_1(1 - x) - \theta_2 x)\bigr) f'$. The convergence is uniform on $[0, 1]$, which is the hypothesis Trotter–Kato-type theorems need; it is not yet convergence of the processes.
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. Use Taylor's formula for $f$ with a third-order remainder, the first two moments of one generation of the chain and a bound on its third absolute moment, uniformly in $x$.
+2. For $\alpha=\theta_1=\theta_2=0$ this is a uniform $C^3$ version of [the generator form of the diffusion limit](../construction-and-markov-properties-of-wright-fisher/diffusion-limit-of-the-wright-fisher-model/tendsto-wf-generator.md).
+
 ## Depends on
 
 - [Allele frequency after one generation of two-way mutation](mutated-freq.md)

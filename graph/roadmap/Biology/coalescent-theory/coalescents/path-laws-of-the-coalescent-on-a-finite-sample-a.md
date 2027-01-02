@@ -8,6 +8,13 @@ distributions are products of the matrices $\exp((t_{i+1} - t_i) Q^\Lambda_n)$, 
 obtained by restricting $X^{n+1}$ to $\{1, \dots, n\}$ has the same finite-dimensional distributions as
 $X^n$.
 
+## Proof sketch
+
+With $R$ the restriction matrix, pass the intertwining $Q^\Lambda_{n+1} R = R\, Q^\Lambda_n$ to the matrix exponentials,
+$\exp(t Q^\Lambda_{n+1}) R = R \exp(t Q^\Lambda_n)$, and apply it factor by factor in the product formula
+for the finite-dimensional distributions (Dynkin's lumpability criterion for a deterministic
+function of a Markov chain).
+
 ## Depends on
 
 - [Set partitions of a labeled sample](../partition-valued-kingman-coalescent/sample-partition.md)

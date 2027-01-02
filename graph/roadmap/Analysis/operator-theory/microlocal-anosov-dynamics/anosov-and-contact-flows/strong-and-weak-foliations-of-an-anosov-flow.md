@@ -14,14 +14,16 @@ The first pair are the strong stable and strong unstable foliations. The second 
 ## Depends on
 
 - [Anosov flow and hyperbolic cotangent splitting](anosov-flow-and-hyperbolic-splitting.md)
+- [Continuous foliation with smooth leaves](continuous-foliation-with-smooth-leaves.md)
 
 ## Proof depends on
 
-None.
+- [The strong stable foliation of an Anosov flow](strong-stable-foliation-of-an-anosov-flow.md), also for the reversed flow
+- [The weak stable foliation of an Anosov flow](weak-stable-foliation-of-an-anosov-flow.md), also for the reversed flow
 
 ## Expansion
 
-Separate the construction of local strong leaves from their continuation by the flow. Establish continuous dependence of the local plaques and construct the weak leaves by adjoining the flow direction.
+The steps have pages, listed above and on the pages linked there: the local strong stable leaves and their continuous dependence on the base point, their continuation by the flow, and the weak leaves, which adjoin the flow direction. The unstable foliations are the stable ones of the reversed flow. It remains to compare the statement with the cited one.
 
 ## Sources
 

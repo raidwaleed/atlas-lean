@@ -26,10 +26,11 @@ open ContinuousAdicRingModules AdicRingedSiteOperations AdicDerivedCompactSuppor
 
 /-- The global-sections comparison for direct image, obtained by whiskering
 `AdicDerivedContracts.sectionsPushforward E p` by the forgetful functor `underlying E X`.
-On each module its forward map is restriction along `(baseChangeTerminalIso p).inv`. -/
+On each module its forward map is restriction along `(baseChangeTerminalIso p).inv`.
+No enough-injectives assumption (`ModuleInjectives E`) is needed. -/
 @[instance_reducible]
 def sectionsPushforwardNormalization (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E] :
+    [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) :
     SectionsPushforwardNormalization E p := by
   let e := ((_root_.CategoryTheory.Functor.whiskeringLeft _ _ _).obj (underlying E X)).mapIso
     (AdicDerivedContracts.sectionsPushforward E p)

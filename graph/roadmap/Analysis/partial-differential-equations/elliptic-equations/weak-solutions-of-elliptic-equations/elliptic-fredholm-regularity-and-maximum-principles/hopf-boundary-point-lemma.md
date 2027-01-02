@@ -30,6 +30,10 @@ Proof prerequisites:
 
 - [Weak maximum principle for nondivergence-form uniformly elliptic operators](weak-maximum-principle-for-nondivergence-elliptic.md)
 
+## Proof sketch
+
+The proof of Hopf's Lemma in the first source below, Section 6.4.2, pp. 347–349 (not read; unverified), constructs the radial barrier $v(x) = e^{-\alpha |x - y|^2} - e^{-\alpha r^2}$ on the annulus $B(y, r) \setminus \overline{B}(y, r/2)$ with $\alpha > 0$ large enough that $Lv \le 0$, then compares $u + \varepsilon v$ against $u(x^0)$ via the weak maximum principle.
+
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Section 6.4.2, Hopf's Lemma, pp. 347–349.

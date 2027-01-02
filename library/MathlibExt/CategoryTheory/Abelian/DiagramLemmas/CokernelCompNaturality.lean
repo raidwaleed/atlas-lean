@@ -58,9 +58,9 @@ variable {X Y Z X' Y' Z' : C}
 def cokernelCompShortComplexMap (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     (hf : f ≫ b = a ≫ f') (hg : g ≫ c = b ≫ g') :
     cokernelCompShortComplex f g ⟶ cokernelCompShortComplex f' g' where
-  τ₁ := cokernel.map f f' a b hf
-  τ₂ := cokernel.map (f ≫ g) (f' ≫ g') a c (kernelCompCompositeSquare a b c hf hg)
-  τ₃ := cokernel.map g g' b c hg
+  τ₁ := cokernel.map f f' a b hf.symm
+  τ₂ := cokernel.map (f ≫ g) (f' ≫ g') a c (kernelCompCompositeSquare a b c hf hg).symm
+  τ₃ := cokernel.map g g' b c hg.symm
   comm₁₂ := by
     apply (cancel_epi (cokernel.π f)).mp
     calc
@@ -72,7 +72,7 @@ def cokernelCompShortComplexMap (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
       _ = (g ≫ c) ≫ cokernel.π (f' ≫ g') := by rw [hg]
       _ = g ≫ (c ≫ cokernel.π (f' ≫ g')) := Category.assoc _ _ _
       _ = g ≫ (cokernel.π (f ≫ g) ≫
-          cokernel.map (f ≫ g) (f' ≫ g') a c (kernelCompCompositeSquare a b c hf hg)) := by
+          cokernel.map (f ≫ g) (f' ≫ g') a c (by exact (kernelCompCompositeSquare a b c hf hg).symm)) := by
         simp [cokernel.map]
       _ = _ := by
         symm
@@ -85,20 +85,20 @@ def cokernelCompShortComplexMap (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
 @[simp]
 lemma cokernelCompShortComplexMap_τ₁ (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     (hf : f ≫ b = a ≫ f') (hg : g ≫ c = b ≫ g') :
-    (cokernelCompShortComplexMap a b c hf hg).τ₁ = cokernel.map f f' a b hf := rfl
+    (cokernelCompShortComplexMap a b c hf hg).τ₁ = cokernel.map f f' a b hf.symm := rfl
 
 /-- Middle component of the row morphism retains the original composite square. -/
 @[simp]
 lemma cokernelCompShortComplexMap_τ₂ (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     (hf : f ≫ b = a ≫ f') (hg : g ≫ c = b ≫ g') :
     (cokernelCompShortComplexMap a b c hf hg).τ₂ =
-      cokernel.map (f ≫ g) (f' ≫ g') a c (kernelCompCompositeSquare a b c hf hg) := rfl
+      cokernel.map (f ≫ g) (f' ≫ g') a c (kernelCompCompositeSquare a b c hf hg).symm := rfl
 
 /-- Third component of the row morphism is the original native cokernel map. -/
 @[simp]
 lemma cokernelCompShortComplexMap_τ₃ (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     (hf : f ≫ b = a ≫ f') (hg : g ≫ c = b ≫ g') :
-    (cokernelCompShortComplexMap a b c hf hg).τ₃ = cokernel.map g g' b c hg := rfl
+    (cokernelCompShortComplexMap a b c hf hg).τ₃ = cokernel.map g g' b c hg.symm := rfl
 
 /-- The first quotient characteristic retains the original middle component map. -/
 @[reassoc]

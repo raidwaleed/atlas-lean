@@ -2,16 +2,17 @@
 
 Let $K$ be a field complete for a discrete valuation, with valuation ring $\mathcal{O}_K$ and residue field $k$, $K^s$ a separable closure of $K$, and $K^{\mathrm{ur}}$ the maximal unramified subextension of $K^s/K$ relative to $\mathcal{O}_K$, with the valuation of [The valuation of the maximal unramified extension](valuation-of-the-maximal-unramified-extension.md), valuation ring $\mathcal{O}_{K^{\mathrm{ur}}}$ and maximal ideal $\mathfrak{m}_{K^{\mathrm{ur}}}$. Then the residue field $\mathcal{O}_{K^{\mathrm{ur}}}/\mathfrak{m}_{K^{\mathrm{ur}}}$ is a separable closure of $k$. In particular, if $k$ is perfect, it is an algebraic closure $\bar k$ of $k$.
 
-## Depends on
-
-- [The valuation of the maximal unramified extension](valuation-of-the-maximal-unramified-extension.md), for the valuation of $K^{\mathrm{ur}}$
-- [Maximal unramified subextension](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $K^{\mathrm{ur}}$
-
-## Proof depends on
-
-- [Finite unramified intermediate fields](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/is-finite-unramified.md), for the separable residue field extension of a finite unramified extension
+## Proof sketch
 
 The residue field of $K^{\mathrm{ur}}$ is the union of the residue fields of the finite unramified extensions $L$ of $K$ in $K^s$, each of which is finite and separable over $k$, as $L/K$ is unramified. Conversely, every finite separable extension $k'$ of $k$ is the residue field of a finite unramified extension of $K$ in $K^s$: write $k' = k[a]$, lift the minimal polynomial of $a$ to a monic polynomial over $\mathcal{O}_K$, and take the root $\alpha$ with $\alpha \equiv a$ that Hensel's lemma gives, so that $K[\alpha]$ has residue field $k'$ (Milne, proof of Proposition 7.50). So the residue field of $K^{\mathrm{ur}}$ is separable over $k$ and contains every finite separable extension of $k$ in an algebraic closure, that is, it is a separable closure of $k$.
+
+The proof uses [Finite unramified intermediate fields](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/is-finite-unramified.md), for the separable residue field extension of a finite unramified extension.
+
+## Remarks
+
+The statement uses:
+
+- [Maximal unramified subextension](../../../../../../../../discriminants-ramification/maximal-unramified-subextension/maximal-unramified-subextension.md), for $K^{\mathrm{ur}}$
 
 ## Sources
 

@@ -6,7 +6,6 @@ Mathematics Subject Classification (MSC2020): 37L05, 47H20, 58D07.
 
 ## Depends on
 
-- [Strong convergence of the scaled resolvent and Yosida approximations](../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/strong-convergence-of-yosida-approximations.md)
 - [Monotone and maximally monotone operators](../../../convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/monotone-and-maximally-monotone-operators.md)
 - [Resolvent and Cayley operator of a maximally monotone operator](../../../convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/function-and-operator-interpolation/resolvent-and-cayley-operator.md)
 
@@ -25,14 +24,15 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Brezis–Pazy convergence theorem and nonlinear Chernoff formula
 6. Generation of contraction semigroups on the domain closure by proper lower semicontinuous convex energies on complete CAT(0) spaces
 7. Porous medium equation as a contraction semigroup on $L^1$
-8. Local semiflow of a semilinear parabolic equation on fractional power spaces
+8. Fractional power spaces as phase spaces for semilinear parabolic equations
 9. Bounded absorbing sets of dissipative semigroups
 10. Asymptotic compactness of a semigroup and its criterion by the Kuratowski measure
 11. Uniform Grönwall lemma and absorbing sets in a stronger norm
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Accretive operators in a Banach space through the duality map, and nonexpansiveness of their resolvents (47H06)
+- Semilinear parabolic equations in domains of fractional powers of a sectorial operator (47J35)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

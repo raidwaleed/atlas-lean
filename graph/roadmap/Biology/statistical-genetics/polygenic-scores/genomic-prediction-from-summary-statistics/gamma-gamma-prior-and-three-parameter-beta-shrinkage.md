@@ -18,7 +18,7 @@ For $\phi = 1$ this is $\mathrm{Beta}(b, a)$. The parameter $a$ governs the mass
 
 Ge et al. write $G(\alpha, \beta)$ for the gamma law with scale $\beta$ (Methods, after Eq. (9)); under that reading their Eq. (10) fails. The TPB law holds for the rate reading used here, the shape–rate convention of Armagan–Dunson–Clyde (Proposition 1: $\tau_j \sim G(a, \lambda_j)$, $\lambda_j \sim G(b, \phi)$, with $\tau_j = \phi\psi_j$ and $\lambda_j = \delta_j/\phi$).
 
-## Expansion
+## Proof sketch
 
 Integrating $\delta_j$ out of the gamma–gamma hierarchy gives the beta-prime law $p(\psi) = \psi^{a-1}(1+\psi)^{-(a+b)}/B(a,b)$. With $\psi = (1-x)/(\phi x)$ one has $|d\psi/dx| = 1/(\phi x^2)$ and $1 + \psi = \{1 + (\phi - 1)x\}/(\phi x)$; substituting, the powers of $\phi$ collect to $\phi^{b}$ and the powers of $x$ to $x^{b-1}$, which is the displayed density. The posterior mean formula follows from conjugate Gaussian algebra with $Z^\top Z = ND$ and $Z^\top y = N\hat\beta$; for $D = I$ it reads $\hat\beta_j/(1 + \phi^{-1}\psi_j^{-1})$. The rate parameterization of the gamma hierarchy is the one under which this change of variables holds.
 

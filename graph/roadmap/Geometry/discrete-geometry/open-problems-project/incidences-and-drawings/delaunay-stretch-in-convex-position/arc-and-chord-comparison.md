@@ -4,13 +4,9 @@ On a circle of radius one, fix an arc with distinct endpoints $q$ and $r$. Take 
 
 If $\beta < \theta/2 + \sin(\theta/2)$, then the subarc from $p$ to $q$ is shorter than the route from $p$ along the arc to $r$ and then along the chord from $r$ to $q$.
 
-## Depends on
+## Proof sketch
 
-- Central angles, subarcs and chords of a Euclidean unit circle.
-
-## Proof depends on
-
-- The unit-circle arc and chord length formulas used in Observation 1.
+The proof rests on the unit-circle arc and chord length formulas used in Observation 1.
 
 ## Sources
 

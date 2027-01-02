@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Distributions.BinomialTail
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Guessers on one test

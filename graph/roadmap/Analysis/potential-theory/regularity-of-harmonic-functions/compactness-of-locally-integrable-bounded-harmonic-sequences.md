@@ -29,4 +29,4 @@ $\partial^\alpha v_j \to \partial^\alpha u$ uniformly on every compact subset of
 
 ## Sources
 
-- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California, San Diego (2003), Corollary 43.18 (compactness of harmonic functions), §43.1, p. 910, [author's copy, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf).
+- B. K. Driver, *Analysis Tools with Applications*, lecture notes, University of California, San Diego (2003), Corollary 43.18 (compactness of harmonic functions), §43.1, p. 910 (in part 2 of the notes).

@@ -2,6 +2,9 @@
 
 The articles in this folder describe fundamental polygons and signatures of Fuchsian groups, and limit sets of Kleinian groups. The related articles cover paradoxical decompositions of group actions and their connection with amenability.
 
+Mathematics Subject Classification (MSC2020): 20H10.
+
+- [Polygon presentations and arithmeticity of Fuchsian groups: core results](polygon-presentations-core-results.md)
 - [Fuchsian groups and Dirichlet fundamental polygons](fuchsian-groups-and-dirichlet-polygons.md)
 - [A subgroup of PSL_2(R) is Fuchsian if and only if it acts properly discontinuously](fuchsian-groups-act-properly-discontinuously.md)
 - [The Dirichlet polygon of a Fuchsian group is a fundamental domain](dirichlet-polygon-is-a-fundamental-domain.md)

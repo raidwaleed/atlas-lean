@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Affine.AddTorsorBases
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Geometry.Convex.Cone.Pointed
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
@@ -372,7 +373,7 @@ private theorem planeDistances_scaledSample {k : ℕ} (s : PolygonSample k) (a :
 
 private theorem samples_of_mem {k : ℕ} {D : Distances k} (hD : D ∈ torusCone k) :
     ∃ l : List (PolygonSample k), (l.map fun s => planeDistances (samplePoint s)).sum = D := by
-  change D ∈ Submodule.span {a : ℝ // 0 ≤ a}
+  change D ∈ Submodule.span (Nonneg ℝ)
     (Set.range fun s : PolygonSample k => planeDistances (samplePoint s)) at hD
   induction hD using Submodule.span_induction with
   | mem x hx =>
@@ -385,7 +386,7 @@ private theorem samples_of_mem {k : ℕ} {D : Distances k} (hD : D ∈ torusCone
     exact ⟨l ++ m, by simp [hl, hm]⟩
   | smul a x hx ih =>
     obtain ⟨l, hl⟩ := ih
-    rcases eq_or_lt_of_le a.property with ha | ha
+    rcases eq_or_lt_of_le a.val_nonneg with ha | ha
     · refine ⟨[], ?_⟩
       change (0 : Distances k) = (a : ℝ) • x
       rw [← ha, zero_smul]

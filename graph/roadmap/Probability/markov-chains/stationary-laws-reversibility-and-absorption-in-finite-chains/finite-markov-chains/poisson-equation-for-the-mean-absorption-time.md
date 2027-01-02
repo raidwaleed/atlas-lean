@@ -35,6 +35,13 @@ Equivalently, this step is the [finite-matrix uniqueness principle](https://gith
 applied to $u-k$ and $0$: a positive path from $x$ to $a\in A$ in $j$
 steps gives $P^j(x,a)>0$, as that principle requires.
 
+## Remarks
+
+Accessibility matters. If $A=\{a\}$ and both $a$ and a second state
+$b$ stay put, then $T=\infty$ from $b$. The mean-time equation at $b$
+would be $k(b)=1+k(b)$, and the homogeneous equation would leave its
+value at $b$ arbitrary.
+
 ## Sources
 
 - R. Durrett, *Probability: Theory and Examples*, 5th ed. (2019), [Exercise 5.2.11(i)–(iii), p. 281](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=289), is the source of the statement: it asks for the equation for the finite mean first-entry time and for uniqueness with zero boundary data. Its hypothesis of positive entry probability outside $A$ holds here by almost-sure entry. [Theorem 5.2.3, pp. 275–276](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=283), proves the Markov property for bounded measurable functions of the future path; the proof above applies it to truncated times.

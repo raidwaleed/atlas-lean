@@ -14,4 +14,4 @@ Beyond $k$, a prime cannot divide $a$. Only the reduced residue classes modulo $
 
 ## In Mathlib
 
-- [`Nat.primeCounting`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/PrimeCounting.lean#L57 "Nat.primeCounting") — the counting function including its upper endpoint.
+- [`Nat.primeCounting`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/PrimeCounting.lean#L59 "Nat.primeCounting") — the counting function including its upper endpoint.

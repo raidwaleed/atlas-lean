@@ -125,7 +125,8 @@ private lemma gram_range {γ κ : Type*} [Fintype γ] [Fintype κ] (W : Matrix �
     LinearMap.range (W * Wᴴ).mulVecLin = LinearMap.range W.mulVecLin := by
   apply Submodule.eq_of_le_of_finrank_eq
   · rw [mulVecLin_mul]; exact LinearMap.range_comp_le_range ..
-  · exact rank_self_mul_conjTranspose W
+  · rw [finrank_range_mulVecLin, finrank_range_mulVecLin]
+    exact rank_self_mul_conjTranspose W
 
 private lemma choi_gram {α κ : Type*} [Fintype α] [DecidableEq α] [Fintype κ]
     (K : κ → M α) : (MatrixMap.of_kraus K K).choi_matrix = V K * (V K)ᴴ := by
@@ -212,7 +213,7 @@ private lemma bound {κ σ α : Type*} [Fintype α] [DecidableEq α] [Fintype κ
 
 private lemma rank_eq {κ α : Type*} [Fintype α] [DecidableEq α] [Fintype κ] (K : κ → M α)
     (li : LinearIndependent ℂ K) : (MatrixMap.of_kraus K K).choi_matrix.rank = Fintype.card κ := by
-  rw [choi_gram, rank_self_mul_conjTranspose, rank_eq_finrank_span_cols]; apply finrank_span_eq_card
+  rw [choi_gram, rank_self_mul_conjTranspose, ← finrank_span_range_col]; apply finrank_span_eq_card
   apply Fintype.linearIndependent_iff.mpr; intro c h; apply Fintype.linearIndependent_iff.mp li
   ext i j; simpa [Matrix.sum_apply, V, flat, col_apply] using congrFun h (i, j)
 

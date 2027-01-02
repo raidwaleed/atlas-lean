@@ -39,7 +39,8 @@ nontrivial if some element has nonidentity image.
 - [Group homomorphism](../../semigroups-and-monoids/group-homomorphism.md)
 - [Projective linear group](../../../Geometry/affine-and-projective-geometry/projective-transformations-and-cross-ratio/projectivity-and-projective-linear-group.md)
 - [Fixed points of an action](../../permutation-groups/group-actions/fixed-points-of-an-action.md)
-- [Dimension of a finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
+- [The common fixed submodule](../../../RepresentationTheory/representations-of-groups/invariant-vectors-of-a-representation/the-common-fixed-submodule.md)
+- [Natural number rank of a module](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/module-finrank.md), for the dimensions $f$ and $z$.
 
 ## Proof depends on
 
@@ -47,15 +48,10 @@ nontrivial if some element has nonidentity image.
 - [Restriction to a subgroup](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/restriction-to-a-subgroup.md)
 - [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md)
 - [One-dimensionality of simple representations of commutative monoids](../../../RepresentationTheory/finite-group-representations/representations-of-finite-abelian-groups/finrank-eq-one-of-is-mul-commutative.md)
-- [Duality for finite abelian groups](../../abelian-groups/dual-groups-of-finite-abelian-groups/finite-abelian-dual-iso.md)
 - [Conjugate representation](../../../RepresentationTheory/representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/conjugate-representation.md)
-- [Cyclicity of the multiplicative group of a finite field](../../group-basics/cyclic-groups/finite-subgroup-of-units-of-domain-is-cyclic.md)
-- [Center of the general linear group](../../linear-groups/general-linear-groups/centers-and-orders/general-linear-center.md)
-
-## Expansion
-
-Remaining inputs: the character orbits of the line stabilizer on the dual of its unipotent radical,
-and the faithful conjugation action of the projective linear group on the matrix algebra.
+- [Character orbits of the line stabilizer](../../linear-groups/general-linear-groups/projective-simplicity/line-stabilizer-character-orbits.md), for the size of each orbit of nontrivial characters.
+- [Faithful conjugation on the full matrix algebra](../../linear-groups/general-linear-groups/centers-and-orders/projective-conjugation-on-matrices.md), for the linear representation with fixed space of dimension $z$.
+- [The matrix unit basis](../../../LinearAlgebra/matrix-algebra/matrix-units-as-a-basis/one-coordinate-for-every-row-column-pair.md), for the ambient dimension $d^2$.
 
 ## Sources
 

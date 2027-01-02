@@ -16,6 +16,25 @@ $$
 
 and the error operator of one V-cycle iteration satisfies $\|E_J\|_A \le \delta$, where $\|E_J\|_A$ is the operator norm for $\|\cdot\|_A$. The rate $\delta$ depends only on $c_a$, $c_s$ and $m$, not on $J$ or on the dimensions of the spaces $V_k$. For $J = 0$ the cycle is the exact solve and $E_0 = 0$, and on a level with $V_k = \{0\}$ the operator $E_k$ is the zero map.
 
+**The same bound with a separate inner product on each level.** Under nested variational spaces, full elliptic regularity-and-approximation, and a properly scaled symmetric smoother, the symmetric multigrid V-cycle with $m \ge 1$ pre- and post-smoothing steps contracts in the energy norm uniformly in the number of levels.
+
+Let $V_0 \subset V_1 \subset \dots \subset V_J$ be nested finite-dimensional spaces equipped with a symmetric positive-definite bilinear form $a(\cdot, \cdot)$ and level inner products $(\cdot, \cdot)_k$ defining SPD operators $A_k : V_k \to V_k$ by $(A_k u, v)_k = a(u, v)$, with $a$-orthogonal projections $P_{k-1} : V_k \to V_{k-1}$ and symmetric smoothers $R_k : V_k \to V_k$. Assume:
+
+1. (**Smoother scaling**) there exists $\omega > 0$ independent of $k$ and $J$ such that $K_k = I - R_k A_k$ is nonnegative in the $a$-inner product and $(R_k v, v)_k \ge \omega \, \lambda_{\max}(A_k)^{-1} (v, v)_k$ for all $v \in V_k$;
+2. (**Regularity-and-approximation property**) there exists $C_0 > 0$ independent of $k$ and $J$ such that for all $1 \le k \le J$ and all $v \in V_k$,
+
+$$
+a\bigl((I - P_{k-1}) v, v\bigr) \le \frac{C_0}{\lambda_{\max}(A_k)} \|A_k v\|_k^2.
+$$
+
+Then the symmetric V-cycle error-propagation operator $E_J$ with $m \ge 1$ pre- and post-smoothing steps, given by $E_0 = 0$ and $E_k = K_k^m (I - P_{k-1} + P_{k-1} E_{k-1} P_{k-1}) K_k^m$ for $1 \le k \le J$, satisfies $0 \le a(E_J v, v) \le \delta \, a(v, v)$ for all $v \in V_J$, where
+
+$$
+\delta = \frac{C}{C + 2 m} < 1,
+$$
+
+with $C > 0$ depending only on $C_0$ and $\omega$ (independent of the number of levels $J$ and mesh size $h_J$). The contraction is not a complexity bound: if in addition $\dim V_k$ grows geometrically in $k$, every level operation costs $O(\dim V_k)$ and $m$ is fixed, then each V-cycle costs $O(N)$ operations, $N = \dim V_J$, and reducing the energy error by a factor $\varepsilon$ takes $O(N \log(1/\varepsilon))$ operations.
+
 ## Depends on
 
 - [Symmetric variational V-cycle](symmetric-variational-v-cycle.md)

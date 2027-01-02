@@ -21,14 +21,18 @@ The statements 2 and 4 do not follow from an arbitrary mixing condition. All blo
 
 ## Proof depends on
 
-- [Unbiased f2 estimator under binomial sampling](integral-f2-hat.md)
-- [Unbiased f3 estimator under binomial sampling](integral-f3-hat.md)
-- [Unbiased f4 estimator under binomial sampling](integral-f4-hat.md)
-- [Averages with summable autocovariances converge in mean square](tendsto-integral-sq-mean-sub.md)
-- [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md), for the block means
-- [Strong consistency of the scaled block jackknife covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/ae-tendsto-card-smul-jack-cov.md)
-- [Covariance of averages of a stationary M-dependent sequence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/covariance-of-averages-of-m-dependent-stationary-sequences.md)
-- [Limits of the block jackknife for M-dependent sequences](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/limits-of-the-block-jackknife-for-m-dependent-sequences.md)
+- [Unbiased f2 estimator under binomial sampling](integral-f2-hat.md), given the frequencies $p_i$, for $\mathbb E[\hat f_2\mid p_i]=f_2(p_i)$.
+- [Unbiased f3 estimator under binomial sampling](integral-f3-hat.md), given $p_i$, for $\mathbb E[\hat f_3\mid p_i]=f_3(p_i)$.
+- [Unbiased f4 estimator under binomial sampling](integral-f4-hat.md), given $p_i$, for $\mathbb E[\hat f_4\mid p_i]=f_4(p_i)$.
+- [Averages with summable autocovariances converge in mean square](tendsto-integral-sq-mean-sub.md), applied to each coordinate of $\hat F_i$, for item 2.
+- [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md), applied to each coordinate of the block means $z_b$, for $\bar F_{B\ell}=\frac1B\sum_{b\le B}z_b\to\mathbb Ez_1$ almost surely in item 3.
+- [Strong consistency of the scaled block jackknife covariance](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/ae-tendsto-card-smul-jack-cov.md), for $BV\to\operatorname{Cov}(z_1)$ almost surely, so $LV=\ell BV\to\ell\operatorname{Cov}(z_1)$ in item 3.
+- [Covariance of averages of a stationary M-dependent sequence](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/covariance-of-averages-of-m-dependent-stationary-sequences.md), for $L\operatorname{Cov}(\bar F_L)=\Gamma_L=\sum_{|h|<L}(1-|h|/L)\Gamma(h)$, which equals $\sum_{|h|\le M}(1-|h|/L)\Gamma(h)$ for $L>M$ and tends to $\Gamma$, in item 4.
+- [Limits of the block jackknife for M-dependent sequences](../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/jackknife-covariance-estimation/limits-of-the-block-jackknife-for-m-dependent-sequences.md), for the two limits of $LV$ in item 4, with the fourth-moment bound below.
+- Bounds on the estimators: for $m\ge2$ and $0\le x\le m$, $0\le x/m\le1$ and $0\le\hat h(m,x)=x(m-x)/(m(m-1))\le m/(4(m-1))\le\tfrac12$, so $|\hat f_2|\le2$, $|\hat f_3|\le\tfrac32$ and $|\hat f_4|\le1$. Every coordinate of $\hat F_i$ lies in $[-2,2]$, so it is square integrable and its fourth central moments are at most $K=4^4$ (plain text).
+- The conditional expectation of a function of the counts given $p_i$ is almost surely the integral of that function against the conditional law of the counts, here the product of the binomial laws $\operatorname{Bin}(m_X,p_{X,i})$, so it equals the integral computed on the unbiased-estimator pages; then the tower property and linearity of expectation give $\mathbb E\bar F_L=\frac1L\sum_{i<L}\mathbb EF(p_i)$ (plain text; Mathlib, `ProbabilityTheory.condExp_ae_eq_integral_condDistrib`, `MeasureTheory.integral_condExp`, `MeasureTheory.integral_finsetSum`).
+- Applied entrywise to the coordinates $r,s$, covariance is bilinear, so $\operatorname{Cov}\bigl(\frac1B\sum_bz_b^{(r)},\frac1B\sum_{b'}z_{b'}^{(s)}\bigr)=\frac1{B^2}\sum_{b,b'}\operatorname{Cov}(z_b^{(r)},z_{b'}^{(s)})$, and for $b\ne b'$ the coordinates $z_b^{(r)}$ and $z_{b'}^{(s)}$ are independent as functions of independent blocks, so their covariance vanishes; this gives $\operatorname{Cov}(\bar F_L)=\operatorname{Cov}(z_1)/B$ (plain text; Mathlib, `ProbabilityTheory.covariance_sum_left`, `ProbabilityTheory.covariance_sum_right`, `ProbabilityTheory.covariance_smul_left`, `ProbabilityTheory.covariance_smul_right`, `ProbabilityTheory.IndepFun.comp`, `ProbabilityTheory.IndepFun.covariance_eq_zero`).
+- Mean-square convergence of $L\,V_{rr}$ to a deterministic limit $a\ge0$ implies convergence in probability; as $\sqrt{\cdot}$ is continuous at $a$, for every $\eta>0$ there is $\delta>0$ with $\{|\sqrt{L\,V_{rr}}-\sqrt a|\ge\eta\}\subseteq\{|L\,V_{rr}-a|\ge\delta\}$, so $\sqrt{L\,V_{rr}}\to\sqrt a$ in probability (plain text; Mathlib, `MeasureTheory.tendstoInMeasure_of_tendsto_eLpNorm`, `Real.continuous_sqrt`, `MeasureTheory.measure_mono`).
 
 ## Expansion
 

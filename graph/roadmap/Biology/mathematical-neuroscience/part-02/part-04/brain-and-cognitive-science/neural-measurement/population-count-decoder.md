@@ -7,6 +7,12 @@ $$
 =\log\frac{p_A}{p_B}+\sum_i\left[n_i\log\frac{a_i}{b_i}-(a_i-b_i)\right].
 $$
 
+The left side is the natural logarithm of the posterior odds $P(A\mid n)/P(B\mid n)$, the *score* of the observed counts. A decoder compares candidate stimuli after observing a population response. A silent neuron can change the comparison: silence is more likely under a stimulus that predicts fewer spikes.
+
+**Derivation.** Multiply the prior odds by the ratio of the two joint count probabilities. Each factorial cancels. Under equal misclassification costs a positive score selects $A$, a negative score selects $B$, and at zero either decision minimizes posterior error.
+
+**Example.** For equal priors, one channel with means $4$ and $1$ gives a score $n\log 4-3$. Zero, one or two spikes favor $B$; three or more favor $A$. Dropping the expected-count term would erase this threshold.
+
 ## Expansion
 
 Statement prerequisites:

@@ -14,7 +14,6 @@ public import Mathlib.Analysis.RCLike.Sqrt
 public import MathlibExt.Algebra.Polynomial.RouthHurwitzCubic
 import Mathlib.Algebra.Polynomial.Degree.Domain
 import Mathlib.Algebra.QuadraticDiscriminant
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -56,36 +55,14 @@ theorem negativeFeedbackCharacteristic_degree {nP dP nC dC : Polynomial ℝ}
     let a := negativeFeedbackCharacteristic nP dP nC dC
     a ≠ 0 ∧ a.degree = (dP * dC).degree ∧
       a.leadingCoeff = (dP * dC).leadingCoeff := by
-  have hdP : dP ≠ 0 := by
-    intro h
-    simp [h] at hP
-  have hd := mul_ne_zero hdP hdC
   have hdeg : (nP * nC).degree < (dP * dC).degree := by
-    by_cases hnP : nP = 0
-    · simpa only [hnP, zero_mul, degree_zero] using bot_lt_iff_ne_bot.mpr (degree_ne_bot.mpr hd)
-    by_cases hnC : nC = 0
-    · simpa only [hnC, mul_zero, degree_zero] using bot_lt_iff_ne_bot.mpr (degree_ne_bot.mpr hd)
-    have hn := mul_ne_zero hnP hnC
-    rw [degree_eq_natDegree hn, degree_eq_natDegree hd, natDegree_mul hnP hnC,
-      natDegree_mul hdP hdC]
-    rw [degree_eq_natDegree hnP, degree_eq_natDegree hdP] at hP
-    rw [degree_eq_natDegree hnC, degree_eq_natDegree hdC] at hC
-    have hp : nP.natDegree < dP.natDegree := WithBot.coe_lt_coe.mp hP
-    have hc : nC.natDegree ≤ dC.natDegree := WithBot.coe_le_coe.mp hC
-    exact WithBot.coe_lt_coe.mpr (Nat.add_lt_add_of_lt_of_le hp hc)
-  change dP * dC + nP * nC ≠ 0 ∧
-    (dP * dC + nP * nC).degree = (dP * dC).degree ∧
-    (dP * dC + nP * nC).leadingCoeff = (dP * dC).leadingCoeff
+    rw [degree_mul, degree_mul]
+    exact (add_le_add_right hC _).trans_lt (WithBot.add_lt_add_right (degree_ne_bot.mpr hdC) hP)
   have he := degree_add_eq_left_of_degree_lt hdeg
-  refine ⟨?_, he, leadingCoeff_add_of_degree_lt' hdeg⟩
-  exact degree_ne_bot.mp (he ▸ degree_ne_bot.mpr hd)
+  exact ⟨ne_zero_of_degree_gt (hdeg.trans_eq he.symm), he, leadingCoeff_add_of_degree_lt' hdeg⟩
 
 /-- **Monic feedback quadratic.** The linear coefficient is `a` and the constant term is `c`. -/
 noncomputable def feedbackQuadratic (a c : ℝ) : Polynomial ℝ := X ^ 2 + C a * X + C c
-
-private theorem aeval_feedbackQuadratic (a c : ℝ) (z : ℂ) :
-    aeval z (feedbackQuadratic a c) = z ^ 2 + (a : ℂ) * z + c := by
-  simp [feedbackQuadratic]
 
 open scoped ComplexOrder in
 private theorem sqrt_ofReal_of_nonneg {d : ℝ} (hd : 0 ≤ d) :
@@ -106,13 +83,10 @@ theorem feedbackQuadratic_root_iff (a c : ℝ) (z : ℂ) :
       z = (-(a : ℂ) + Complex.sqrt ((a ^ 2 - 4 * c : ℝ) : ℂ)) / 2 ∨
       z = (-(a : ℂ) - Complex.sqrt ((a ^ 2 - 4 * c : ℝ) : ℂ)) / 2 := by
   let s := Complex.sqrt ((a ^ 2 - 4 * c : ℝ) : ℂ)
-  have hsq : s ^ 2 = ((a ^ 2 - 4 * c : ℝ) : ℂ) := by simp [s, Complex.sqrt]
   have hs : discrim (1 : ℂ) (a : ℂ) (c : ℂ) = s * s := by
-    rw [← sq, hsq]
-    simp [discrim]
-  rw [aeval_feedbackQuadratic]
-  simpa only [s, one_mul, mul_one, sq] using
-    (quadratic_eq_zero_iff (a := (1 : ℂ)) one_ne_zero hs z)
+    rw [← sq]
+    simp [discrim, s, Complex.sqrt]
+  simpa [feedbackQuadratic, s, sq] using quadratic_eq_zero_iff one_ne_zero hs z
 
 private theorem feedbackQuadratic_hurwitz_iff (a c : ℝ) :
     (feedbackQuadratic a c).IsHurwitz ↔ 0 < a ∧ 0 < c := by
@@ -141,13 +115,8 @@ marginal case `k = 0`. -/
 theorem integrating_proportional_characteristic (a b k : ℝ) (ha : 0 < a) (hb : 0 < b) :
     let p := negativeFeedbackCharacteristic (C b) (X * (X + C a)) (C k) 1
     p = feedbackQuadratic a (b * k) ∧ (p.IsHurwitz ↔ 0 < k) := by
-  dsimp only
-  have h : negativeFeedbackCharacteristic (C b) (X * (X + C a)) (C k) 1 =
-      feedbackQuadratic a (b * k) := by
-    simp only [negativeFeedbackCharacteristic, feedbackQuadratic, C_mul]
-    ring
-  rw [h, feedbackQuadratic_hurwitz_iff, mul_pos_iff_of_pos_left hb]
-  simp [ha]
+  simpa [negativeFeedbackCharacteristic, mul_comm (X + C a) X, ha] using
+    firstOrder_pi_characteristic a b 0 k hb
 
 /-- **Roots of the cleared polynomial for the proportional integrating loop.** With `b > 0`,
 the roots before cancellation are the quadratic-formula roots for discriminant
@@ -170,9 +139,7 @@ theorem integrating_proportional_root_locus (a b k : ℝ) (hb : 0 < b) :
   refine ⟨fun z ↦ ?_, ?_, ?_, ?_⟩
   · simpa only [mul_assoc] using feedbackQuadratic_root_iff a (b * k) z
   · intro hk
-    have hd : 0 < a ^ 2 - 4 * b * k := by
-      have h := (lt_div_iff₀ hb4).mp hk
-      linarith only [show k * (4 * b) = 4 * b * k by ring, h]
+    have hd : 0 < a ^ 2 - 4 * b * k := sub_pos.mpr ((lt_div_iff₀' hb4).mp hk)
     have hs := Real.sqrt_pos.2 hd
     rw [sqrt_ofReal_of_nonneg hd.le]
     simp only [← Complex.ofReal_neg, ← Complex.ofReal_add, ← Complex.ofReal_sub,
@@ -183,23 +150,15 @@ theorem integrating_proportional_root_locus (a b k : ℝ) (hb : 0 < b) :
     simp only [Complex.ofReal_re] at h'
     linarith
   · intro hk
-    have h := (eq_div_iff hb4.ne').mp hk
-    have hk' : a ^ 2 = 4 * b * k := by linear_combination -h
-    have hd : a ^ 2 - 4 * b * k = 0 := sub_eq_zero.mpr hk'
-    rw [hd, Complex.ofReal_zero, Complex.sqrt_zero, add_zero, sub_zero]
-    refine ⟨by push_cast; ring, by push_cast; ring, ?_⟩
+    have hk' : a ^ 2 = 4 * b * k := by rw [mul_comm, (eq_div_iff hb4.ne').mp hk]
     have he : b * k = (-a / 2) ^ 2 := by nlinarith only [hk']
-    rw [feedbackQuadratic, he, C_pow]
-    have hlin : C a + C (-a / 2) + C (-a / 2) = (0 : Polynomial ℝ) := by
-      rw [← C_add, ← C_add, show a + (-a / 2) + (-a / 2) = 0 by ring, C_0]
-    calc
-      X ^ 2 + C a * X + C (-a / 2) ^ 2 =
-          (X - C (-a / 2)) ^ 2 + (C a + C (-a / 2) + C (-a / 2)) * X := by ring
-      _ = _ := by rw [hlin, zero_mul, add_zero]
+    have hsq : feedbackQuadratic a (b * k) = (X - C (-a / 2)) ^ 2 := by
+      rw [feedbackQuadratic, he, C_pow, sub_sq, mul_right_comm (2 : Polynomial ℝ),
+        two_mul, ← C_add, add_halves, C_neg, neg_mul, sub_neg_eq_add]
+    rw [sub_eq_zero.mpr hk', hsq]
+    simp
   · intro hk
-    have hd : a ^ 2 - 4 * b * k < 0 := by
-      have h := (div_lt_iff₀ hb4).mp hk
-      linarith only [show k * (4 * b) = 4 * b * k by ring, h]
+    have hd : a ^ 2 - 4 * b * k < 0 := sub_neg.mpr ((div_lt_iff₀' hb4).mp hk)
     have hs := Real.sqrt_pos.2 (neg_pos.mpr hd)
     rw [sqrt_ofReal_of_neg hd]
     rw [show (2 : ℂ) = (↑(2 : ℝ) : ℂ) by norm_num]

@@ -24,10 +24,10 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Welschinger invariants of real rational surfaces
 7. Ahlfors's theorem that dividing real curves are those with a totally real map to the projective line
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Sullivan's theorem that links of points in a real-analytic set have even Euler characteristic (32B25)
-- Khovanskii's fewnomial bound for positive solutions of sparse polynomial systems (34C08)
+- Khovanskii’s fewnomial bound for nondegenerate positive solutions of square sparse polynomial systems (34C08)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

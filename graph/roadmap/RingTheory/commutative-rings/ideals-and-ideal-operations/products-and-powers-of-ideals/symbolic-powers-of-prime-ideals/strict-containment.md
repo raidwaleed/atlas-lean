@@ -9,17 +9,12 @@ $$
 where bars denote residue classes. The ideal $P$ is prime. The class $\bar x$ lies
 in $P^{(n)}$ but not in $P^n$, so the inclusion $P^n\subseteq P^{(n)}$ is strict.
 
-## Depends on
+The same holds when $k$ is any integral domain. This extension is derived here.
 
-- [The symbolic power of a prime ideal](symbolic-power.md)
-- [Ideal of a ring](../../ideal.md)
+## Informally uses
+
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
-- [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
-
-## Proof depends on
-
 - [Membership in the saturation](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/mem-localized-at.md)
-- [Positive symbolic powers are primary and localize to ordinary powers](primary-and-localized.md)
 
 ## Sources
 

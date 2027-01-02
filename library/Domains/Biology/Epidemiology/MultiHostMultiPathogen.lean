@@ -346,7 +346,7 @@ private theorem R0_blockDiagonal {m o : Type*} [Fintype m] [DecidableEq m] [Fint
     intro M
     let _ : NormedRing (Matrix m m ℂ) := Matrix.linftyOpNormedRing
     let _ : NormedAlgebra ℂ (Matrix m m ℂ) := Matrix.linftyOpNormedAlgebra
-    exact ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnNorm M)
+    exact ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_eNorm ℂ M)
   simp only [R0]
   rw [hinv, ← blockDiagonal_mul, blockDiagonal_map _ _ (map_zero _),
     spectralRadius_eq_of_unital, hspec, iSup_iUnion, ← ENNReal.toReal_iSup]

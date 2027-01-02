@@ -1,4 +1,4 @@
-# Spill-capped storage is capacity minus the storage deficit
+# Spill-capped storage from a full start is capacity minus the storage deficit
 
 Let a reservoir of capacity `C` start full, `S 0 = C`, and follow
 `S (t + 1) = min C (S t + Q_t - R_t)` for `t < n`, with inflows `Q` and required releases `R` over

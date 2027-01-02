@@ -2,6 +2,9 @@
 
 Hermite–Lindemann, Lindemann–Weierstrass, Gelfond–Schneider, Mahler functions, irrationality and linear independence of constants.
 
+Mathematics Subject Classification (MSC2020): 11J81.
+
+- [Transcendental numbers: core results](transcendental-numbers-core-results.md)
 - [Gelfond–Schneider theorem](gelfond-schneider-theorem/README.md)
 - [Irrationality of arithmetic series](irrationality-of-arithmetic-series/README.md)
 - [Irrationality criteria and denominator control](irrationality-criteria-and-denominators/README.md)

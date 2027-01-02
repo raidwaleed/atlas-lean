@@ -24,7 +24,7 @@ disjoint union of copies of the base. The family may be empty if $X$ is empty.
 
 - [Étale morphisms are the flat, formally unramified morphisms locally of finite presentation](../../../../schemes-and-morphisms/etale-smooth-and-unramified-morphisms/etale-morphisms/etale-iff-flat-and-formally-unramified.md),
   for $f$ being unramified
-- [Étale-local decomposition of finite unramified morphisms](finite-unramified-morphisms-as-closed-immersions.md), for closed immersions all meeting the marked fibre
+- [Closed immersion factors of a finite map with split reduced fiber](closed-immersion-factors-of-a-finite-map-with-split-reduced-fiber.md), for closed immersions all meeting the marked fibre
 - [Openness of closed immersions flat over the base of an étale map](../../../../schemes-and-morphisms/immersions-proper-and-quasi-finite-morphisms/closed-and-open-immersions/of-is-closed-immersion-of-flat-comp-of-e.md), with the identity of the base as that map: each étale closed immersion is an open immersion
 - [Finite coproducts of finite étale coverings](finite-coproducts-of-finite-etale-coverings.md), for disjoint unions of copies of the base, including the empty union
 

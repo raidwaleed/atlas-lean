@@ -349,7 +349,7 @@ private theorem symm_pow_frobenius_pow {p : ℕ} [Fact p.Prime] {C : Type*} [Com
   | zero => rfl
   | succ n ih =>
     rw [pow_succ, RingHom.coe_mul, Function.comp_apply, pow_succ', RingHom.coe_mul,
-      Function.comp_apply, RingEquiv.coe_toRingHom]
+      Function.comp_apply, RingHom.coe_coe]
     have e : (RingEquiv.ofBijective _ hC).symm
         (DeltaRing.frobenius p C ((DeltaRing.frobenius p C ^ n) c)) =
         (DeltaRing.frobenius p C ^ n) c :=

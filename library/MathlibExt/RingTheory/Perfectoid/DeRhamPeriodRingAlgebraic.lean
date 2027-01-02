@@ -48,7 +48,8 @@ local notation "𝔹⁺" => BDeRhamPlus 𝓞_ℂ_[p] p
 
 /-- `B_dR^+` is henselian along the kernel of `θ`. -/
 instance henselianRing_ker_fontaineThetaBDeRhamPlus :
-    HenselianRing 𝔹⁺ (RingHom.ker (fontaineThetaBDeRhamPlus p)) := by
+    HenselianRing 𝔹⁺ (RingHom.ker (RingHomClass.toRingHom (fontaineThetaBDeRhamPlus p))) := by
+  change HenselianRing 𝔹⁺ (RingHom.ker (fontaineThetaBDeRhamPlus p).toRingHom)
   rw [ker_fontaineThetaBDeRhamPlus]
   infer_instance
 

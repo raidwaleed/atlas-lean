@@ -32,6 +32,10 @@ $$
 \frac{\tilde b^\top L^+\tilde b}{1+\varepsilon}\le b^\top L_H^+ b\le\frac{\tilde b^\top L^+\tilde b}{1-\varepsilon}.
 $$
 
+## Proof sketch
+
+Ignore loops and sum parallel weights, writing $w_{av}$ for the total weight between distinct vertices and $\deg_w(v)=\sum_{a\ne v}w_{av}$. Eliminating one non-terminal vertex $v$ by Gaussian elimination replaces its star by a weighted clique on its neighbours (edge $\{a, b\}$ of weight $w_{av}w_{bv}/\deg_w(v)$), which is again a Laplacian of a connected graph; iterating over $N$ gives $\mathrm{SC}(L, T)$. The variational identity follows by minimizing the quadratic form over $y$, whose minimizer is $y = -L_{NN}^{-1}L_{NT}x$, i.e. harmonic extension. Connectivity follows by grounding: deleting the row and column of one terminal $t_0$ from $L$ leaves a positive-definite matrix, since $G$ is connected, and its Schur complement onto $T \setminus \{t_0\}$, which is $\mathrm{SC}(L, T)$ with the row and column of $t_0$ deleted, is positive definite by the block-matrix lemma, so the kernel of $\mathrm{SC}(L, T)$ is spanned by the all-ones vector. Effective resistance between distinct terminals is the inverse of the minimal energy of a unit potential difference, so it is determined by the quadratic form on $T$. Finally, $(1-\varepsilon)\mathrm{SC}(L, T) \preceq L_H \preceq (1+\varepsilon)\mathrm{SC}(L, T)$ with $\varepsilon < 1$ forces both matrices to have the same kernel, and inverting on its complement reverses the bounds (here $\dagger$ denotes the Moore–Penrose inverse), $\frac{1}{1+\varepsilon}\mathrm{SC}(L, T)^{\dagger} \preceq L_H^{\dagger} \preceq \frac{1}{1-\varepsilon}\mathrm{SC}(L, T)^{\dagger}$, which gives the bounds: for a zero-sum demand $b$, harmonic extension of a solution of $Sx=b$ solves $L(x,y)=\tilde b$, so $b^\top S^+b=\tilde b^\top L^+\tilde b$. Coincident terminals have resistance zero by convention.
+
 ## Remarks
 
 The source's claims beyond the statement above.

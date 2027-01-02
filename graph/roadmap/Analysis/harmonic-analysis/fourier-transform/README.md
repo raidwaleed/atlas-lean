@@ -2,6 +2,9 @@
 
 The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausdorff–Young, Heisenberg and fractal uncertainty, band-limited functions and Bernstein inequalities, sampling and Fourier interpolation, Kakeya sets, Beurling–Ahlfors and other singular integrals.
 
+Mathematics Subject Classification (MSC2020): 42A38.
+
+- [Fourier transforms on the real line: core results](fourier-transforms-on-the-real-line-core-results.md)
 - [Fourier integral for a bilinear pairing](fourier-integral-for-a-bilinear-pairing/README.md)
 - [Fourier multipliers on tempered distributions](fourier-multipliers-on-tempered-distributions/README.md)
 - [Approximate identities](approximate-identities/README.md)
@@ -20,6 +23,7 @@ The Fourier transform on R^n and Schwartz functions: convolution, Bochner, Hausd
 - [Convolution theorem](convolution-theorem.md)
 - [Hausdorff–Young inequality for Schwartz functions](exists-norm-fourier-to-lp-le-norm-to-lp.md)
 - [Fourier inversion formula](fourier-inv-fourier-eq.md)
+- [Logarithmic growth of a radial cosine integral in the plane](logarithmic-growth-of-a-radial-cosine-integral.md)
 - [Fourier transform on the Schwartz space](fourier-transform-clm.md)
 - [Paley–Wiener theorem on a real vector space](paley-wiener-theorem-on-a-real-vector-space.md)
 - [Angular Dtft](angular-dtft.md)

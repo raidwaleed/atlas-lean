@@ -12,7 +12,7 @@ Mathematics Subject Classification (MSC2020): class 43A.
 - [Multipliers and homomorphisms on function spaces over groups](multipliers-and-homomorphisms-of-group-algebras/README.md)
 - [Pontryagin duality, Plancherel's theorem and the Fourier transform on groups](fourier-transforms-on-abelian-groups/README.md)
 - [Fourier and Fourier–Stieltjes analysis on nonabelian groups and semigroups](fourier-transforms-on-nonabelian-groups/README.md)
-- [Time-frequency analysis on groups](time-frequency-analysis-on-groups/README.md)
+- [Wavelet, Zak and Weil transforms on groups](time-frequency-analysis-on-groups/README.md)
 - [Positive definiteness on groups and Bochner-type representations](positive-definite-functions-on-groups/README.md)
 - [Dual groups and duality beyond local compactness](dual-groups-and-duality-beyond-local-compactness/README.md)
 - [Spectral synthesis](spectral-synthesis/README.md)

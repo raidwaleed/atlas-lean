@@ -137,9 +137,6 @@ private lemma force2 (z : K) (U : AddSubgroup M) (c : Nat.card U = 4)
 private def tors : Fin 2 → A :=
   ![((0, 0, 1, 1), (1, 0, 0, 0)), ((0, 1, 0, 0), (1, 0, 1, 1))]
 
-private lemma torsD : ∀ i : Fin 2, (dyad (tors i).1, dyad (tors i).2) = dyT i.castSucc :=
-  by decide +kernel
-
 private lemma torsO :
     ∀ t p : Bool,
       ∀ i : Fin 2, (odd t p (tors i).1, odd t p (tors i).2) = odT (localN t p) i :=

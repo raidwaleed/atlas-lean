@@ -587,160 +587,84 @@ private theorem volume_room_right_le {H : Set ℝ} (hH : BddBelow H) (R : ℝ≥
 measure at most `R`. -/
 private theorem volume_room_left_le {H : Set ℝ} (hH : BddAbove H) (R : ℝ≥0∞) :
     volume {a | a ∈ H ∧ volume (H ∩ Iio a) ≤ R} ≤ R := by
-  set E := {a | a ∈ H ∧ volume (H ∩ Iio a) ≤ R}
-  rcases E.eq_empty_or_nonempty with hE | hE
-  · simp [hE]
-  have hEb : BddAbove E := hH.mono fun a ha => ha.1
-  refine ENNReal.le_of_forall_pos_le_add fun ε hε _ => ?_
-  obtain ⟨a, haE, has⟩ :=
-    exists_lt_of_lt_csSup hE (sub_lt_self (sSup E) (NNReal.coe_pos.2 hε))
-  calc volume E ≤ volume (Ioc a (sSup E) ∪ (H ∩ Iio a ∪ {a})) := by
-        refine measure_mono fun x hx => ?_
-        rcases lt_trichotomy x a with hxa | rfl | hxa
-        · exact Or.inr (Or.inl ⟨hx.1, hxa⟩)
-        · exact Or.inr (Or.inr rfl)
-        · exact Or.inl ⟨hxa, le_csSup hEb hx⟩
-    _ ≤ volume (Ioc a (sSup E)) + (volume (H ∩ Iio a) + volume ({a} : Set ℝ)) :=
-        (measure_union_le _ _).trans (add_le_add le_rfl (measure_union_le _ _))
-    _ ≤ ε + (R + 0) := by
-        gcongr
-        · rw [Real.volume_Ioc, ← ENNReal.ofReal_coe_nnreal]
-          exact ENNReal.ofReal_le_ofReal (by linarith)
-        · exact haE.2
-        · simp
-    _ = R + ε := by rw [add_zero, add_comm]
+  obtain ⟨u, hu⟩ := hH
+  have h (a : ℝ) : volume (H ∩ Iio (-a)) = volume (Neg.neg ⁻¹' H ∩ Ioi a) := by
+    rw [← Measure.measure_preimage_neg, preimage_inter]
+    simp
+  rw [← Measure.measure_preimage_neg]
+  simpa only [preimage_ofPred_eq, h, mem_preimage] using
+    volume_room_right_le (H := Neg.neg ⁻¹' H) ⟨-u, fun a ha => neg_le.1 (hu ha)⟩ R
 
-/-- A compact set `K ⊆ (a, ∞)` of measure at least `r` receives a map `g` with `g 0 = a` that
-expands distances on `[0, r]` and sends `(0, r]` into `K`. -/
-private theorem exists_arm_right {K : Set ℝ} (hK : IsCompact K) {a r : ℝ}
-    (hKa : K ⊆ Ioi a) (hKr : ENNReal.ofReal r ≤ volume K) :
-    ∃ g : ℝ → ℝ, g 0 = a ∧ (∀ x ∈ Ioc 0 r, g x ∈ K) ∧
-      ∀ x ∈ Icc 0 r, ∀ x' ∈ Icc 0 r, x' < x → x - x' ≤ g x - g x' := by
-  rcases K.eq_empty_or_nonempty with rfl | hne
-  · have hr : r ≤ 0 := by simpa using hKr
-    refine ⟨fun _ => a, rfl, fun x hx => absurd hx.2 (by linarith [hx.1]), ?_⟩
-    intro x hx x' hx' hlt
-    linarith [hx.2, hx'.1]
-  set F : ℝ → ℝ := fun s => (volume (K ∩ Iic s)).toReal with hF
-  have hKfin : volume K ≠ ∞ := hK.measure_ne_top
-  have hfin : ∀ s, volume (K ∩ Iic s) ≠ ∞ := fun s =>
-    measure_ne_top_of_subset inter_subset_left hKfin
-  have hFle : ∀ s' s, s' ≤ s → F s ≤ F s' + (s - s') := by
-    intro s' s hss
-    have h1 : K ∩ Iic s ⊆ (K ∩ Iic s') ∪ Ioc s' s := fun y hy => by
-      by_cases hy' : y ≤ s'
-      · exact Or.inl ⟨hy.1, hy'⟩
-      · exact Or.inr ⟨not_le.1 hy', hy.2⟩
-    have h2 := (measure_mono (μ := volume) h1).trans (measure_union_le _ _)
-    rw [Real.volume_Ioc] at h2
-    have h3 := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hfin s', ENNReal.ofReal_ne_top⟩) h2
-    rwa [ENNReal.toReal_add (hfin s') ENNReal.ofReal_ne_top,
-      ENNReal.toReal_ofReal (by linarith)] at h3
-  have hFmono : Monotone F := fun s' s hss =>
-    ENNReal.toReal_mono (hfin s)
-      (measure_mono (μ := volume) (inter_subset_inter_right _ (Iic_subset_Iic.2 hss)))
-  have hFcont : Continuous F := by
-    refine (LipschitzWith.of_le_add fun s s' => ?_).continuous
-    rcases le_total s' s with h | h
-    · have := hFle s' s h
-      rw [Real.dist_eq, abs_of_nonneg (by linarith)]
+/-- For a set `K ⊆ ℝ` of finite measure, the measure of `K ∩ (-∞, s]` is monotone and continuous
+in `s`, and grows by at most `s - s'` from `s'` to `s` when `s' ≤ s`. -/
+private theorem volumeReal_inter_Iic {K : Set ℝ} (hK : volume K ≠ ∞) :
+    Monotone (fun s => volume.real (K ∩ Iic s)) ∧ Continuous (fun s => volume.real (K ∩ Iic s)) ∧
+      ∀ s' s, s' ≤ s → volume.real (K ∩ Iic s) ≤ volume.real (K ∩ Iic s') + (s - s') := by
+  have hfin (s : ℝ) : volume (K ∩ Iic s) ≠ ∞ := measure_ne_top_of_subset inter_subset_left hK
+  have hmono : Monotone fun s => volume.real (K ∩ Iic s) := fun s' s h =>
+    measureReal_mono (inter_subset_inter_right _ (Iic_subset_Iic.2 h)) (hfin s)
+  have hle (s' s : ℝ) (h : s' ≤ s) :
+      volume.real (K ∩ Iic s) ≤ volume.real (K ∩ Iic s') + (s - s') := by
+    rw [← Real.volume_real_Ioc_of_le h]
+    exact (measureReal_mono (fun y hy => (le_or_gt y s').imp (⟨hy.1, ·⟩) (⟨·, hy.2⟩))
+      (measure_union_ne_top (hfin s') measure_Ioc_lt_top.ne)).trans (measureReal_union_le _ _)
+  refine ⟨hmono, (LipschitzWith.of_le_add fun s s' => ?_).continuous, hle⟩
+  rcases le_total s' s with h | h
+  · exact (hle s' s h).trans (by gcongr; exact le_abs_self _)
+  · exact (hmono h).trans (le_add_of_nonneg_right dist_nonneg)
+
+/-- If `l` is a lower bound of `K ⊆ ℝ`, then `K ∩ (-∞, l]` has measure zero. -/
+private theorem volumeReal_inter_Iic_eq_zero {K : Set ℝ} {l : ℝ} (hl : l ∈ lowerBounds K) :
+    volume.real (K ∩ Iic l) = 0 := by
+  have h : K ∩ Iic l ⊆ {l} := fun x hx => le_antisymm hx.2 (hl hx.1)
+  simp [Measure.real, measure_mono_null h]
+
+/-- Let `K ⊆ ℝ` be compact, let `a : ℝ` and `I ⊆ ℝ`, and suppose that for every nonzero `x ∈ I`
+the measure of `K ∩ (-∞, a]` exceeds `-x` and the measure of `K ∩ (a, ∞)` is at least `x`. Then
+some map `g` with `g 0 = a` expands distances on `I` and sends the nonzero points of `I` into
+`K`. -/
+private theorem exists_arm_of_isCompact {K : Set ℝ} (hK : IsCompact K) {a : ℝ} {I : Set ℝ}
+    (hleft : ∀ x ∈ I, x ≠ 0 → -x < volume.real (K ∩ Iic a))
+    (hright : ∀ x ∈ I, x ≠ 0 → x ≤ volume.real (K ∩ Ioi a)) :
+    ∃ g : ℝ → ℝ, g 0 = a ∧ (∀ x ∈ I, x ≠ 0 → g x ∈ K) ∧
+      ∀ x ∈ I, ∀ x' ∈ I, x' < x → x - x' ≤ g x - g x' := by
+  obtain ⟨hmono, hcont, hle⟩ := volumeReal_inter_Iic hK.measure_ne_top
+  -- Send `x` to a point of `K` at which the measure to the left has grown by `x` since `a`.
+  have hsurj : ∀ x ∈ I, x ≠ 0 →
+      ∃ z ∈ K, volume.real (K ∩ Iic z) = volume.real (K ∩ Iic a) + x := by
+    intro x hx h0
+    obtain ⟨l, hl⟩ := hK.bddBelow
+    obtain ⟨u, hu⟩ := hK.bddAbove
+    have hneg := hleft x hx h0
+    have hu' : volume.real (K ∩ Iic u) = volume.real (K ∩ Iic a) + volume.real (K ∩ Ioi a) := by
+      rw [inter_eq_left.2 hu, ← compl_Iic, ← Set.sdiff_eq,
+        measureReal_inter_add_sdiff measurableSet_Iic hK.measure_ne_top]
+    have hy : volume.real (K ∩ Iic a) + x ∈ range fun s => volume.real (K ∩ Iic s) :=
+      mem_range_of_exists_le_of_exists_ge hcont
+        ⟨l, by linarith [volumeReal_inter_Iic_eq_zero hl]⟩ ⟨u, by linarith [hright x hx h0]⟩
+    obtain ⟨y, hy⟩ := hy
+    have hne : (K ∩ Iic y).Nonempty := by
+      by_contra h
+      simp only [not_nonempty_iff_eq_empty.1 h, measureReal_empty] at hy
       linarith
-    · have := hFmono h
-      linarith [dist_nonneg (x := s) (y := s')]
-  classical
-  let A : ℝ → Set ℝ := fun x => K ∩ F ⁻¹' Ici x
-  let g : ℝ → ℝ := fun x => if 0 < x then sInf (A x) else a
-  have hsup : sSup K ∈ K := hK.sSup_mem hne
-  have hFsup : r ≤ F (sSup K) := by
-    have : K ∩ Iic (sSup K) = K := inter_eq_left.2 fun y hy => le_csSup hK.bddAbove hy
-    simp only [F, this]
-    exact (ENNReal.ofReal_le_iff_le_toReal hKfin).1 hKr
-  have hAne : ∀ x ≤ r, (A x).Nonempty := fun x hx => ⟨sSup K, hsup, hx.trans hFsup⟩
-  have hAcl : ∀ x, IsClosed (A x) := fun x => hK.isClosed.inter (isClosed_Ici.preimage hFcont)
-  have hAbdd : ∀ x, BddBelow (A x) := fun x => hK.bddBelow.mono inter_subset_left
-  have hgx : ∀ x, 0 < x → g x = sInf (A x) := fun x hx => by simp [g, hx]
-  have hgA : ∀ x ∈ Ioc 0 r, g x ∈ A x := fun x hx => by
-    rw [hgx x hx.1]
-    exact (hAcl x).csInf_mem (hAne x hx.2) (hAbdd x)
-  have hFg : ∀ x ∈ Ioc 0 r, F (g x) ≤ x := by
+    have hc := hK.inter_right (isClosed_Iic (a := y))
+    have hz := hc.sSup_mem hne
+    exact ⟨_, hz.1, hy ▸ congrArg volume.real (Subset.antisymm
+      (fun w hw => ⟨hw.1, hw.2.trans hz.2⟩) (fun w hw => ⟨hw.1, le_csSup hc.bddAbove hw⟩))⟩
+  choose! g hgK hg using hsurj
+  have hg' : ∀ x ∈ I, volume.real (K ∩ Iic (Function.update g 0 a x)) =
+      volume.real (K ∩ Iic a) + x := by
     intro x hx
-    by_contra hlt
-    rw [not_le] at hlt
-    set s := g x - (F (g x) - x) / 2 with hs
-    have hFs : x < F s := by
-      have := hFle s (g x) (by linarith)
-      linarith
-    have hne' : (K ∩ Iic s).Nonempty := by
-      by_contra h
-      rw [not_nonempty_iff_eq_empty] at h
-      simp only [F, h, measure_empty, ENNReal.toReal_zero] at hFs
-      linarith [hx.1]
-    have hc' : IsCompact (K ∩ Iic s) := hK.inter_right isClosed_Iic
-    have hs'mem : sSup (K ∩ Iic s) ∈ K ∩ Iic s := hc'.sSup_mem hne'
-    have hFs' : F (sSup (K ∩ Iic s)) = F s := by
-      have : K ∩ Iic (sSup (K ∩ Iic s)) = K ∩ Iic s := by
-        ext y
-        constructor
-        · rintro ⟨hyK, hy⟩
-          exact ⟨hyK, le_trans (mem_Iic.1 hy) (mem_Iic.1 hs'mem.2)⟩
-        · rintro hy
-          exact ⟨hy.1, le_csSup hc'.bddAbove hy⟩
-      simp only [F, this]
-    have hmem : sSup (K ∩ Iic s) ∈ A x := ⟨hs'mem.1, by
-      change x ≤ F (sSup (K ∩ Iic s))
-      linarith⟩
-    have h1 := csInf_le (hAbdd x) hmem
-    rw [← hgx x hx.1] at h1
-    linarith [mem_Iic.1 hs'mem.2]
-  have hFa : F a = 0 := by
-    have : K ∩ Iic a = ∅ := by
-      ext y
-      simp only [mem_inter_iff, mem_Iic, mem_empty_iff_false, iff_false, not_and, not_le]
-      exact fun hy => hKa hy
-    simp [F, this]
-  refine ⟨g, by simp [g], fun x hx => (hgA x hx).1, ?_⟩
-  intro x hx x' hx' hlt
-  have hx0 : 0 < x := hx'.1.trans_lt hlt
-  have hgx' := hgA x ⟨hx0, hx.2⟩
-  have hxF : x ≤ F (g x) := hgx'.2
-  rcases hx'.1.eq_or_lt with h0 | hpos
-  · subst h0
-    have hga : g 0 = a := by simp [g]
-    rw [hga]
-    have hax : a ≤ g x := (hKa hgx'.1).le
-    have := hFle a (g x) hax
-    linarith
-  · have h1 := hFg x' ⟨hpos, hx'.2⟩
-    have hle : g x' ≤ g x := by
-      by_contra h
-      rw [not_le] at h
-      have := hFmono h.le
-      linarith
-    have := hFle (g x') (g x) hle
-    linarith
-
-/-- Mirror image of `exists_arm_right`: a compact set `K ⊆ (-∞, a)` of measure at least `r`
-receives a map `g` with `g 0 = a` that expands distances on `[-r, 0]` and sends `[-r, 0)`
-into `K`. -/
-private theorem exists_arm_left {K : Set ℝ} (hK : IsCompact K) {a r : ℝ}
-    (hKa : K ⊆ Iio a) (hKr : ENNReal.ofReal r ≤ volume K) :
-    ∃ g : ℝ → ℝ, g 0 = a ∧ (∀ x ∈ Ico (-r) 0, g x ∈ K) ∧
-      ∀ x ∈ Icc (-r) 0, ∀ x' ∈ Icc (-r) 0, x' < x → x - x' ≤ g x - g x' := by
-  have hK' : IsCompact (Neg.neg ⁻¹' K) := (Homeomorph.neg ℝ).isCompact_preimage.2 hK
-  have hKa' : Neg.neg ⁻¹' K ⊆ Ioi (-a) := fun y hy => by
-    have := hKa hy
-    simp only [mem_Iio] at this
-    simp only [mem_Ioi]
-    linarith
-  have hvol : volume (Neg.neg ⁻¹' K) = volume K :=
-    (Measure.measurePreserving_neg volume).measure_preimage hK.measurableSet.nullMeasurableSet
-  obtain ⟨g, hg0, hgK, hge⟩ := exists_arm_right hK' hKa' (hvol ▸ hKr)
-  refine ⟨fun x => -g (-x), by simp [hg0], fun x hx => ?_, fun x hx x' hx' hlt => ?_⟩
-  · have := hgK (-x) ⟨by linarith [hx.2], by linarith [hx.1]⟩
-    simpa using this
-  · have := hge (-x') ⟨by linarith [hx'.2], by linarith [hx'.1]⟩ (-x)
-      ⟨by linarith [hx.2], by linarith [hx.1]⟩ (by linarith)
-    linarith
+    rcases eq_or_ne x 0 with rfl | h0
+    · simp
+    · rw [Function.update_of_ne h0, hg x hx h0]
+  refine ⟨Function.update g 0 a, Function.update_self .., fun x hx h0 => ?_,
+    fun x hx x' hx' hlt => ?_⟩
+  · rw [Function.update_of_ne h0]
+    exact hgK x hx h0
+  · have h := hle _ _ (hmono.reflect_lt (a := Function.update g 0 a x')
+      (b := Function.update g 0 a x) (by simpa only [hg' x hx, hg' x' hx'] using by gcongr)).le
+    linarith [hg' x hx, hg' x' hx']
 
 /-- A measurable set `H ⊆ ℝ` of finite measure with more than `r` of `H` on each side of a point
 `a ∈ H` receives a map `g` with `g 0 = a` that expands distances on `[-r, r]` and sends `[-r, r]`
@@ -754,36 +678,56 @@ private theorem exists_arm {H : Set ℝ} (hH : MeasurableSet H) (hHf : volume H 
     (measure_ne_top_of_subset inter_subset_left hHf) hright
   obtain ⟨K₂, hK₂H, hK₂c, hK₂r⟩ := (hH.inter measurableSet_Iio).exists_lt_isCompact_of_ne_top
     (measure_ne_top_of_subset inter_subset_left hHf) hleft
-  obtain ⟨g₁, hg₁0, hg₁K, hg₁e⟩ := exists_arm_right hK₁c (hK₁H.trans inter_subset_right) hK₁r.le
-  obtain ⟨g₂, hg₂0, hg₂K, hg₂e⟩ := exists_arm_left hK₂c (hK₂H.trans inter_subset_right) hK₂r.le
-  classical
-  refine ⟨fun x => if 0 ≤ x then g₁ x else g₂ x, by simp [hg₁0], fun x hx => ?_,
-    fun x hx x' hx' hlt => ?_⟩
-  · by_cases h0 : 0 ≤ x
-    · rcases h0.eq_or_lt with rfl | hpos
-      · simp [hg₁0, haH]
-      · simp only [h0, ite_true]
-        exact (hK₁H (hg₁K x ⟨hpos, hx.2⟩)).1
-    · simp only [h0, ite_false]
-      exact (hK₂H (hg₂K x ⟨hx.1, not_le.1 h0⟩)).1
-  · by_cases h0 : 0 ≤ x'
-    · have h0x : 0 ≤ x := h0.trans hlt.le
-      simp only [h0, h0x, ite_true]
-      exact hg₁e x ⟨h0x, hx.2⟩ x' ⟨h0, hx'.2⟩ hlt
-    · by_cases h1 : 0 ≤ x
-      · simp only [h0, h1, ite_true, ite_false]
-        have e1 : x - 0 ≤ g₁ x - g₁ 0 := by
-          rcases h1.eq_or_lt with rfl | hpos
-          · simp
-          · exact hg₁e x ⟨h1, hx.2⟩ 0 ⟨le_rfl, h1.trans hx.2⟩ hpos
-        have e2 : 0 - x' ≤ g₂ 0 - g₂ x' :=
-          hg₂e 0 ⟨by linarith [hx'.1, not_le.1 h0], le_rfl⟩ x' ⟨hx'.1, (not_le.1 h0).le⟩
-            (not_le.1 h0)
-        rw [hg₁0] at e1
-        rw [hg₂0] at e2
-        linarith
-      · simp only [h0, h1, ite_false]
-        exact hg₂e x ⟨hx.1, (not_le.1 h1).le⟩ x' ⟨hx'.1, (not_le.1 h0).le⟩ hlt
+  have hK := hK₁c.union hK₂c
+  have hlt {L M : Set ℝ} (hL : ENNReal.ofReal r < volume L) (hLM : L ⊆ (K₁ ∪ K₂) ∩ M) :
+      r < volume.real ((K₁ ∪ K₂) ∩ M) := by
+    refine (ENNReal.ofReal_lt_ofReal_iff'.1 ?_).1
+    rw [Measure.real, ENNReal.ofReal_toReal
+      (measure_ne_top_of_subset inter_subset_left hK.measure_ne_top)]
+    exact hL.trans_le (measure_mono hLM)
+  obtain ⟨g, hg0, hgK, hge⟩ := exists_arm_of_isCompact hK (a := a) (I := Icc (-r) r)
+    (fun x hx _ => (neg_le.1 hx.1).trans_lt (hlt hK₂r fun y hy => ⟨.inr hy, (hK₂H hy).2.le⟩))
+    (fun x hx _ => hx.2.trans (hlt hK₁r fun y hy => ⟨.inl hy, (hK₁H hy).2⟩).le)
+  refine ⟨g, hg0, fun x hx => ?_, hge⟩
+  rcases eq_or_ne x 0 with rfl | h0
+  · rwa [hg0]
+  · exact (hgK x hx h0).elim (fun h => (hK₁H h).1) (fun h => (hK₂H h).1)
+
+/-- A measurable set `S ⊆ [0, n]²` whose horizontal sections all have measure at most `B` has
+measure at most `B n`. -/
+private theorem volume_le_of_row_le {S : Set (ℝ × ℝ)} (hS : MeasurableSet S) {n : ℝ}
+    (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n) {B : ℝ≥0∞} (hB : ∀ y, volume {x | (x, y) ∈ S} ≤ B) :
+    volume S ≤ B * ENNReal.ofReal n := by
+  have hsupp : (Function.support fun y => volume {x | (x, y) ∈ S}) ⊆ Icc 0 n := fun y hy => by
+    obtain ⟨x, hx⟩ := nonempty_of_measure_ne_zero hy
+    exact (hSn hx).2
+  calc volume S = ∫⁻ y in Icc 0 n, volume {x | (x, y) ∈ S} := by
+        rw [setLIntegral_eq_of_support_subset hsupp, Measure.volume_eq_prod,
+          Measure.prod_apply_symm hS]
+        rfl
+    _ ≤ ∫⁻ _ in Icc 0 n, B := lintegral_mono hB
+    _ = B * ENNReal.ofReal n := by rw [setLIntegral_const, Real.volume_Icc, sub_zero]
+
+/-- The points of a measurable set `T ⊆ [0, n]²` with at most `R` of `T` on one of their two sides
+along their row form a set of measure at most `2 R n`. -/
+private theorem volume_row_room_le {T : Set (ℝ × ℝ)} (hT : MeasurableSet T) {n : ℝ}
+    (hTn : T ⊆ Icc 0 n ×ˢ Icc 0 n) (R : ℝ≥0∞) :
+    volume {p | p ∈ T ∧ (volume {x | (x, p.2) ∈ T ∧ p.1 < x} ≤ R ∨
+      volume {x | (x, p.2) ∈ T ∧ x < p.1} ≤ R)} ≤ 2 * R * ENNReal.ofReal n := by
+  have hm {f g : (ℝ × ℝ) × ℝ → ℝ} (hf : Measurable f) (hg : Measurable g) :
+      MeasurableSet {p : ℝ × ℝ | volume {x | (x, p.2) ∈ T ∧ f (p, x) < g (p, x)} ≤ R} :=
+    measurableSet_le (measurable_measure_prodMk_left (s := {q | (q.2, q.1.2) ∈ T ∧ f q < g q})
+      ((hT.preimage (by fun_prop)).inter (measurableSet_lt hf hg))) measurable_const
+  refine volume_le_of_row_le (hT.inter ((hm (f := fun q => q.1.1) (g := fun q => q.2)
+    (by fun_prop) (by fun_prop)).union (hm (f := fun q => q.2) (g := fun q => q.1.1)
+      (by fun_prop) (by fun_prop)))) (fun p hp => hTn hp.1) fun y => ?_
+  set H := {x | (x, y) ∈ T}
+  calc _ ≤ volume ({a | a ∈ H ∧ volume (H ∩ Ioi a) ≤ R} ∪ {a | a ∈ H ∧ volume (H ∩ Iio a) ≤ R}) :=
+        measure_mono fun x hx => by exact hx.2.imp (⟨hx.1, ·⟩) (⟨hx.1, ·⟩)
+    _ ≤ R + R := (measure_union_le _ _).trans (add_le_add
+        (volume_room_right_le ⟨0, fun x hx => (hTn hx).1.1⟩ R)
+        (volume_room_left_le ⟨n, fun x hx => (hTn hx).1.2⟩ R))
+    _ = 2 * R := (two_mul R).symm
 
 /-- A measurable set `T ⊆ [0, n]²` in which every point has at most `R` of `T` on one of its four
 sides, along its row or along its column, has measure at most `4 R n`. -/
@@ -793,95 +737,14 @@ private theorem volume_le_of_room {T : Set (ℝ × ℝ)} (hT : MeasurableSet T) 
       volume {x | (x, p.2) ∈ T ∧ x < p.1} ≤ R ∨ volume {y | (p.1, y) ∈ T ∧ p.2 < y} ≤ R ∨
       volume {y | (p.1, y) ∈ T ∧ y < p.2} ≤ R) :
     volume T ≤ 4 * R * ENNReal.ofReal n := by
-  have hmR : Measurable fun p : ℝ × ℝ => volume {x | (x, p.2) ∈ T ∧ p.1 < x} :=
-    measurable_measure_prodMk_left (s := {q : (ℝ × ℝ) × ℝ | (q.2, q.1.2) ∈ T ∧ q.1.1 < q.2})
-      ((hT.preimage (by fun_prop)).inter (measurableSet_lt (f := fun q : (ℝ × ℝ) × ℝ => q.1.1)
-        (g := fun q => q.2) (by fun_prop) (by fun_prop)))
-  have hmL : Measurable fun p : ℝ × ℝ => volume {x | (x, p.2) ∈ T ∧ x < p.1} :=
-    measurable_measure_prodMk_left (s := {q : (ℝ × ℝ) × ℝ | (q.2, q.1.2) ∈ T ∧ q.2 < q.1.1})
-      ((hT.preimage (by fun_prop)).inter (measurableSet_lt (f := fun q : (ℝ × ℝ) × ℝ => q.2)
-        (g := fun q => q.1.1) (by fun_prop) (by fun_prop)))
-  have hmU : Measurable fun p : ℝ × ℝ => volume {y | (p.1, y) ∈ T ∧ p.2 < y} :=
-    measurable_measure_prodMk_left (s := {q : (ℝ × ℝ) × ℝ | (q.1.1, q.2) ∈ T ∧ q.1.2 < q.2})
-      ((hT.preimage (by fun_prop)).inter (measurableSet_lt (f := fun q : (ℝ × ℝ) × ℝ => q.1.2)
-        (g := fun q => q.2) (by fun_prop) (by fun_prop)))
-  have hmD : Measurable fun p : ℝ × ℝ => volume {y | (p.1, y) ∈ T ∧ y < p.2} :=
-    measurable_measure_prodMk_left (s := {q : (ℝ × ℝ) × ℝ | (q.1.1, q.2) ∈ T ∧ q.2 < q.1.2})
-      ((hT.preimage (by fun_prop)).inter (measurableSet_lt (f := fun q : (ℝ × ℝ) × ℝ => q.2)
-        (g := fun q => q.1.2) (by fun_prop) (by fun_prop)))
-  set Bh := {p : ℝ × ℝ | p ∈ T ∧ (volume {x | (x, p.2) ∈ T ∧ p.1 < x} ≤ R ∨
-    volume {x | (x, p.2) ∈ T ∧ x < p.1} ≤ R)} with hBh_def
-  set Bv := {p : ℝ × ℝ | p ∈ T ∧ (volume {y | (p.1, y) ∈ T ∧ p.2 < y} ≤ R ∨
-    volume {y | (p.1, y) ∈ T ∧ y < p.2} ≤ R)} with hBv_def
-  have hBh : MeasurableSet Bh :=
-    hT.inter ((measurableSet_le hmR measurable_const).union (measurableSet_le hmL measurable_const))
-  have hBv : MeasurableSet Bv :=
-    hT.inter ((measurableSet_le hmU measurable_const).union (measurableSet_le hmD measurable_const))
-  have hTB : T ⊆ Bh ∪ Bv := fun p hp => by
-    rcases hroom p hp with h | h | h | h
-    · exact Or.inl ⟨hp, Or.inl h⟩
-    · exact Or.inl ⟨hp, Or.inr h⟩
-    · exact Or.inr ⟨hp, Or.inl h⟩
-    · exact Or.inr ⟨hp, Or.inr h⟩
-  have hsec_h : ∀ y,
-      volume ((fun x => (x, y)) ⁻¹' Bh) ≤ (Icc 0 n).indicator (fun _ => 2 * R) y := by
-    intro y
-    by_cases hy : y ∈ Icc 0 n
-    · rw [indicator_of_mem hy]
-      set H := {x | (x, y) ∈ T}
-      have hHb : BddBelow H := ⟨0, fun x hx => (hTn hx).1.1⟩
-      have hHa : BddAbove H := ⟨n, fun x hx => (hTn hx).1.2⟩
-      calc volume ((fun x => (x, y)) ⁻¹' Bh)
-          ≤ volume ({a | a ∈ H ∧ volume (H ∩ Ioi a) ≤ R} ∪
-              {a | a ∈ H ∧ volume (H ∩ Iio a) ≤ R}) := by
-            refine measure_mono fun x hx => ?_
-            rcases hx with ⟨hxT, h | h⟩
-            · exact Or.inl ⟨hxT, h⟩
-            · exact Or.inr ⟨hxT, h⟩
-        _ ≤ R + R := (measure_union_le _ _).trans
-            (add_le_add (volume_room_right_le hHb R) (volume_room_left_le hHa R))
-        _ = 2 * R := (two_mul R).symm
-    · rw [indicator_of_notMem hy]
-      have : (fun x => (x, y)) ⁻¹' Bh = ∅ :=
-        eq_empty_of_forall_notMem fun x hx => hy (hTn hx.1).2
-      simp [this]
-  have hsec_v : ∀ x, volume (Prod.mk x ⁻¹' Bv) ≤ (Icc 0 n).indicator (fun _ => 2 * R) x := by
-    intro x
-    by_cases hx : x ∈ Icc 0 n
-    · rw [indicator_of_mem hx]
-      set V := {y | (x, y) ∈ T}
-      have hVb : BddBelow V := ⟨0, fun y hy => (hTn hy).2.1⟩
-      have hVa : BddAbove V := ⟨n, fun y hy => (hTn hy).2.2⟩
-      calc volume (Prod.mk x ⁻¹' Bv)
-          ≤ volume ({a | a ∈ V ∧ volume (V ∩ Ioi a) ≤ R} ∪
-              {a | a ∈ V ∧ volume (V ∩ Iio a) ≤ R}) := by
-            refine measure_mono fun y hy => ?_
-            rcases hy with ⟨hyT, h | h⟩
-            · exact Or.inl ⟨hyT, h⟩
-            · exact Or.inr ⟨hyT, h⟩
-        _ ≤ R + R := (measure_union_le _ _).trans
-            (add_le_add (volume_room_right_le hVb R) (volume_room_left_le hVa R))
-        _ = 2 * R := (two_mul R).symm
-    · rw [indicator_of_notMem hx]
-      have : Prod.mk x ⁻¹' Bv = ∅ :=
-        eq_empty_of_forall_notMem fun y hy => hx (hTn hy.1).1
-      simp [this]
-  have hvol_h : volume Bh ≤ 2 * R * ENNReal.ofReal n := by
-    rw [Measure.volume_eq_prod, Measure.prod_apply_symm hBh]
-    calc ∫⁻ y, volume ((fun x => (x, y)) ⁻¹' Bh)
-        ≤ ∫⁻ y, (Icc 0 n).indicator (fun _ => 2 * R) y := lintegral_mono hsec_h
-      _ = 2 * R * volume (Icc 0 n) := lintegral_indicator_const measurableSet_Icc _
-      _ = 2 * R * ENNReal.ofReal n := by rw [Real.volume_Icc, sub_zero]
-  have hvol_v : volume Bv ≤ 2 * R * ENNReal.ofReal n := by
-    rw [Measure.volume_eq_prod, Measure.prod_apply hBv]
-    calc ∫⁻ x, volume (Prod.mk x ⁻¹' Bv)
-        ≤ ∫⁻ x, (Icc 0 n).indicator (fun _ => 2 * R) x := lintegral_mono hsec_v
-      _ = 2 * R * volume (Icc 0 n) := lintegral_indicator_const measurableSet_Icc _
-      _ = 2 * R * ENNReal.ofReal n := by rw [Real.volume_Icc, sub_zero]
-  calc volume T ≤ volume (Bh ∪ Bv) := measure_mono hTB
-    _ ≤ volume Bh + volume Bv := measure_union_le _ _
-    _ ≤ 2 * R * ENNReal.ofReal n + 2 * R * ENNReal.ofReal n := add_le_add hvol_h hvol_v
-    _ = 4 * R * ENNReal.ofReal n := by ring
+  have hswap : MeasurePreserving (MeasurableEquiv.prodComm : ℝ × ℝ ≃ᵐ ℝ × ℝ) volume volume :=
+    Measure.measurePreserving_swap
+  have hcol := volume_row_room_le (hT.preimage measurable_swap)
+    (fun p hp => ⟨(hTn hp).2, (hTn hp).1⟩) R
+  rw [← hswap.measure_preimage_equiv] at hcol
+  refine ((measure_mono fun p hp => ?_).trans (measure_union_le _ _)).trans
+    ((add_le_add (volume_row_room_le hT hTn R) hcol).trans_eq (by ring))
+  exact (or_assoc.2 (hroom p hp)).imp (⟨hp, ·⟩) (⟨hp, ·⟩)
 
 /-- Consecutive gaps of at least `c` give gaps of at least `(j - i) c`. -/
 private theorem gap_chain {t : ℕ} (z : Fin t → ℝ) (c : ℝ)
@@ -924,71 +787,32 @@ private theorem volume_gaps_ge {U : Set ℝ} {n : ℝ} (hUn : U ⊆ Icc 0 n)
     simp [m, this] at hpos
     have : (0 : ℝ) < t := by exact_mod_cast ht
     linarith
-  set F : ℝ → ℝ := fun a => (volume (U ∩ Iio a)).toReal with hF
-  have hfin : ∀ a, volume (U ∩ Iio a) ≠ ∞ := fun a =>
-    measure_ne_top_of_subset inter_subset_left hUfin
-  have hFle : ∀ a' a, a' ≤ a → F a ≤ F a' + (a - a') := by
-    intro a' a haa
-    have h1 : U ∩ Iio a ⊆ (U ∩ Iio a') ∪ Ico a' a := fun y hy => by
-      by_cases hy' : y < a'
-      · exact Or.inl ⟨hy.1, hy'⟩
-      · exact Or.inr ⟨not_lt.1 hy', hy.2⟩
-    have h2 := (measure_mono (μ := volume) h1).trans (measure_union_le _ _)
-    rw [Real.volume_Ico] at h2
-    have h3 := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hfin a', ENNReal.ofReal_ne_top⟩) h2
-    rwa [ENNReal.toReal_add (hfin a') ENNReal.ofReal_ne_top,
-      ENNReal.toReal_ofReal (by linarith)] at h3
-  have hFmono : Monotone F := fun a' a haa => ENNReal.toReal_mono (hfin a)
-    (measure_mono (μ := volume) (inter_subset_inter_right _ (Iio_subset_Iio haa)))
-  have hFcont : Continuous F := by
-    refine (LipschitzWith.of_le_add fun s s' => ?_).continuous
-    rcases le_total s' s with h | h
-    · have := hFle s' s h
-      rw [Real.dist_eq, abs_of_nonneg (by linarith)]
-      linarith
-    · have := hFmono h
-      linarith [dist_nonneg (x := s) (y := s')]
-  have hF0 : F 0 = 0 := by
-    have : U ∩ Iio 0 = ∅ := eq_empty_of_forall_notMem fun x hx =>
-      absurd (hUn hx.1).1 (not_le.2 hx.2)
-    simp [F, this]
-  have hFn : F (n + 1) = m := by
-    have : U ∩ Iio (n + 1) = U := inter_eq_left.2 fun x hx => by
-      simp only [mem_Iio]
-      linarith [(hUn hx).2]
-    simp [F, this, m]
+  obtain ⟨-, hFcont, hFle⟩ := volumeReal_inter_Iic hUfin
+  have hF0 : volume.real (U ∩ Iic 0) = 0 := volumeReal_inter_Iic_eq_zero fun x hx => (hUn hx).1
+  have hFn : volume.real (U ∩ Iic n) = m := by
+    rw [inter_eq_left.2 fun x hx => (hUn hx).2, hm, Measure.real]
   have htpos : (0 : ℝ) < t := by exact_mod_cast ht
   have hm0 : 0 ≤ m := ENNReal.toReal_nonneg
-  have hsplit : ∀ k : ℕ, k ≤ t → ∃ a ∈ Icc 0 (n + 1), F a = k * m / t := fun k hk => by
-    refine intermediate_value_Icc (by linarith) hFcont.continuousOn ⟨?_, ?_⟩
+  have hsplit : ∀ k : ℕ, k ≤ t → ∃ a, volume.real (U ∩ Iic a) = k * m / t := fun k hk => by
+    refine mem_range_of_exists_le_of_exists_ge hFcont ⟨0, ?_⟩ ⟨n, ?_⟩
     · rw [hF0]
       positivity
-    · rw [hFn, div_le_iff₀ htpos]
-      have : (k : ℝ) ≤ t := by exact_mod_cast hk
-      nlinarith
+    · rw [hFn, div_le_iff₀ htpos, mul_comm m]
+      gcongr
   choose! α hα using hsplit
-  set Ui : Fin t → Set ℝ := fun k => U ∩ Ico (α k) (α ((k : ℕ) + 1) - c) with hUi_def
+  set Ui : Fin t → Set ℝ := fun k => U ∩ Ioc (α k) (α ((k : ℕ) + 1) - c) with hUi_def
   have hUi : ∀ k : Fin t, ENNReal.ofReal (m / t - c) ≤ volume (Ui k) := by
     intro k
-    have hk1 : (k : ℕ) + 1 ≤ t := k.2
-    have hk0 : (k : ℕ) ≤ t := k.2.le
-    have hFa1 := (hα _ hk1).2
-    have hFa0 := (hα _ hk0).2
-    have h1 : U ∩ Iio (α ((k : ℕ) + 1) - c) ⊆ Ui k ∪ (U ∩ Iio (α k)) := fun y hy => by
-      by_cases hy' : y < α k
-      · exact Or.inr ⟨hy.1, hy'⟩
-      · exact Or.inl ⟨hy.1, not_lt.1 hy', hy.2⟩
-    have hUifin : volume (Ui k) ≠ ∞ := measure_ne_top_of_subset inter_subset_left hUfin
-    have h2 := (measure_mono (μ := volume) h1).trans (measure_union_le _ _)
-    have h3 := ENNReal.toReal_mono (ENNReal.add_ne_top.2 ⟨hUifin, hfin _⟩) h2
-    rw [ENNReal.toReal_add hUifin (hfin _)] at h3
-    have h4 := hFle (α ((k : ℕ) + 1) - c) (α ((k : ℕ) + 1)) (by linarith)
-    change F (α ((k : ℕ) + 1) - c) ≤ (volume (Ui k)).toReal + F (α k) at h3
-    rw [← ENNReal.ofReal_toReal hUifin]
-    refine ENNReal.ofReal_le_ofReal ?_
-    rw [hFa1] at h4
-    rw [hFa0] at h3
-    push_cast at h4
+    have h1 : U ∩ Iic (α ((k : ℕ) + 1) - c) ⊆ Ui k ∪ (U ∩ Iic (α k)) := fun y hy =>
+      (lt_or_ge (α k) y).imp (⟨hy.1, ·, hy.2⟩) (⟨hy.1, ·⟩)
+    have h2 := (measureReal_mono h1 (measure_ne_top_of_subset (union_subset inter_subset_left
+      inter_subset_left) hUfin)).trans (measureReal_union_le _ _)
+    have h3 := hFle (α ((k : ℕ) + 1) - c) (α ((k : ℕ) + 1)) (by linarith)
+    rw [hα _ k.2] at h3
+    rw [hα _ k.2.le] at h2
+    push_cast at h3
+    refine ENNReal.ofReal_le_of_le_toReal ?_
+    change m / t - c ≤ volume.real (Ui k)
     have : ((k : ℝ) + 1) * m / t = k * m / t + m / t := by ring
     linarith
   have hbox : univ.pi Ui ⊆ {z : Fin t → ℝ | (∀ i, z i ∈ U) ∧
@@ -1407,45 +1231,22 @@ public theorem _root_.MetaMathlibExt.exists_cells_of_relation_no_grid {V : Type*
   · intro I J hI hJ hIJ
     rcases Nat.eq_zero_or_pos t with rfl | ht
     · exact hR ∅ ∅ rfl rfl (by simp)
-    have hrange : ∀ {I J : Finset ℕ}, J.card = t → (∀ i ∈ I, ∀ j ∈ J, (i, j) ∈ (Finset.univ.filter
-        fun ab : V × V => R ab.1 ab.2).image encp) → (Finset.univ.filter fun a => enc a ∈ I).image
-        enc = I := by
-      intro I J hJ hIJ
-      ext i
-      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨a, ha, rfl⟩
-        exact ha
-      · intro hi
-        obtain ⟨j, hj⟩ : J.Nonempty := by rw [← Finset.card_pos, hJ]; exact ht
-        obtain ⟨ab, -, hab⟩ := Finset.mem_image.1 (hIJ i hi j hj)
-        have hab1 : enc ab.1 = i := congrArg Prod.fst hab
-        exact ⟨ab.1, by rw [hab1]; exact hi, hab1⟩
-    have hIJ' : ∀ i ∈ I, ∀ j ∈ J, (i, j) ∈ (Finset.univ.filter
-        fun ab : V × V => R ab.1 ab.2).image encp := fun i hi j hj =>
-      hIJ (Finset.mem_product.2 ⟨hi, hj⟩)
-    have hJI' : ∀ j ∈ J, ∀ i ∈ I, (i, j) ∈ (Finset.univ.filter
-        fun ab : V × V => R ab.1 ab.2).image encp := fun j hj i hi => hIJ' i hi j hj
-    have hA := hrange hJ hIJ'
-    have hB : (Finset.univ.filter fun b => enc b ∈ J).image enc = J := by
-      ext j
-      simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨b, hb, rfl⟩
-        exact hb
-      · intro hj
-        obtain ⟨i, hi⟩ : I.Nonempty := by rw [← Finset.card_pos, hI]; exact ht
-        obtain ⟨ab, -, hab⟩ := Finset.mem_image.1 (hJI' j hj i hi)
-        have hab2 : enc ab.2 = j := congrArg Prod.snd hab
-        exact ⟨ab.2, by rw [hab2]; exact hj, hab2⟩
-    refine hR (Finset.univ.filter fun a => enc a ∈ I) (Finset.univ.filter fun b => enc b ∈ J)
-      (by rw [← Finset.card_image_of_injective _ henc, hA, hI])
-      (by rw [← Finset.card_image_of_injective _ henc, hB, hJ]) ?_
-    intro a ha b hb
-    obtain ⟨ab, hab, heq⟩ := Finset.mem_image.1
-      (hIJ' _ (Finset.mem_filter.1 ha).2 _ (Finset.mem_filter.1 hb).2)
-    have : ab = (a, b) := hencp heq
-    subst this
+    have himg : (Finset.univ.filter fun ab : V × V => R ab.1 ab.2).image encp ⊆
+        Finset.univ.image enc ×ˢ Finset.univ.image enc := by
+      intro e he
+      obtain ⟨ab, -, rfl⟩ := Finset.mem_image.1 he
+      simp [encp]
+    obtain ⟨i, hi⟩ := Finset.card_pos.1 (hI ▸ ht)
+    obtain ⟨j, hj⟩ := Finset.card_pos.1 (hJ ▸ ht)
+    obtain ⟨A, -, rfl⟩ := Finset.subset_image_iff.1 fun a ha =>
+      (Finset.mem_product.1 (himg (hIJ (Finset.mk_mem_product ha hj)))).1
+    obtain ⟨B, -, rfl⟩ := Finset.subset_image_iff.1 fun b hb =>
+      (Finset.mem_product.1 (himg (hIJ (Finset.mk_mem_product hi hb)))).2
+    rw [Finset.card_image_of_injective _ henc] at hI hJ
+    refine hR A B hI hJ fun a ha b hb => ?_
+    obtain ⟨ab, hab, heq⟩ := Finset.mem_image.1 (hIJ (Finset.mk_mem_product
+      (Finset.mem_image_of_mem enc ha) (Finset.mem_image_of_mem enc hb)))
+    obtain rfl : ab = (a, b) := hencp heq
     exact (Finset.mem_filter.1 hab).2
 
 /-- Points and non-vertical lines of `𝔽_p²`: two points lie on at most one common line. -/
@@ -1571,34 +1372,9 @@ private theorem brown_collinear {r : F} (hr : ¬ IsSquare r) {v A : Fin 3 → F}
 /-- If `X × Y = 0` with `X ≠ 0`, then `Y` is a multiple of `X`. -/
 private theorem exists_smul_of_cross_eq_zero {X Y : Fin 3 → F} (hX : X ≠ 0)
     (h : crossProduct X Y = 0) : ∃ l : F, Y = l • X := by
-  rw [cross_apply] at h
-  have h0 : X 1 * Y 2 - X 2 * Y 1 = 0 := by simpa using congrFun h 0
-  have h1 : X 2 * Y 0 - X 0 * Y 2 = 0 := by simpa using congrFun h 1
-  have h2 : X 0 * Y 1 - X 1 * Y 0 = 0 := by simpa using congrFun h 2
-  by_cases hx0 : X 0 = 0
-  · by_cases hx1 : X 1 = 0
-    · have hx2 : X 2 ≠ 0 := fun hx2 => hX (by ext i; fin_cases i <;> simp [hx0, hx1, hx2])
-      refine ⟨Y 2 / X 2, ?_⟩
-      ext i
-      fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-        Pi.smul_apply, smul_eq_mul] <;> field_simp
-      · simp only [hx0, zero_mul, sub_zero, mul_eq_zero, hx2, false_or] at h1
-        simp [h1, hx0]
-      · simp only [hx1, zero_mul, zero_sub, neg_eq_zero, mul_eq_zero, hx2, false_or] at h0
-        simp [h0, hx1]
-    · refine ⟨Y 1 / X 1, ?_⟩
-      ext i
-      fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-        Pi.smul_apply, smul_eq_mul] <;> field_simp
-      · simp only [hx0, zero_mul, zero_sub, neg_eq_zero, mul_eq_zero, hx1, false_or] at h2
-        simp [h2, hx0]
-      · linear_combination h0
-  · refine ⟨Y 0 / X 0, ?_⟩
-    ext i
-    fin_cases i <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
-      Pi.smul_apply, smul_eq_mul] <;> field_simp
-    · linear_combination h2
-    · linear_combination -h1
+  have h' := crossProduct_ne_zero_iff_linearIndependent.not.1 (not_not.2 h)
+  rw [LinearIndependent.pair_iff' hX, not_forall_not] at h'
+  exact h'.imp fun _ => Eq.symm
 
 /-- **No three-by-three grid on a sphere.** Let $F$ be a field with $2 \ne 0$, let $r \in F$ be
 a nonsquare, and let $Q(w) = w_0 w_1 + w_2^2$ for $w \in F^3$. Then there are no sets
@@ -1753,6 +1529,53 @@ public theorem opxD_le {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc :
   rintro _ ⟨S, ⟨hS, hSn, hfree⟩, rfl⟩
   exact volume_le_of_free ht hr hc hn hS hSn hfree
 
+/-- For `t ≥ 2` and `r, c > 0`, the continuous Turán number of `t` stacked plus signs with arm
+length `r` at heights `c, 2c, …, tc` is `O(n^{3 - 1/t})` as `n → ∞`. -/
+private theorem opxD_isBigO {t : ℕ} (ht : 2 ≤ t) {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
+    (fun n : ℝ => opxD 3 n {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧ (v 0 = 0 ∨ v 1 = 0) ∧
+      ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c}) =O[Filter.atTop]
+        (fun n : ℝ => n ^ (3 - 1 / t : ℝ)) := by
+  refine .of_bound (t * c + t * (4 * r) ^ (1 / t : ℝ)) ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  have hn0 : 0 < n := by linarith
+  rw [Real.norm_of_nonneg (opxD_nonneg _ _ _), Real.norm_of_nonneg (by positivity), add_mul]
+  refine (opxD_le ht hr hc hn0).trans ?_
+  gcongr
+  rw [← Real.rpow_natCast]
+  have ht1 : 1 / (t : ℝ) ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast (by omega : 1 ≤ t)) (by simp)
+  exact Real.rpow_le_rpow_of_exponent_le hn (by push_cast; linarith)
+
+/-- For every real `s ≥ 1` there is a prime `p` with `s < p ≤ 4 s`. -/
+private theorem exists_prime_lt_le_four_mul {s : ℝ} (hs : 1 ≤ s) :
+    ∃ p : ℕ, p.Prime ∧ s < p ∧ (p : ℝ) ≤ 4 * s := by
+  obtain ⟨p, hp, hmp, hp2m⟩ := Nat.exists_prime_lt_and_le_two_mul ⌈s⌉₊
+    (Nat.ceil_pos.2 (by linarith)).ne'
+  have h1 : (p : ℝ) ≤ 2 * ⌈s⌉₊ := by exact_mod_cast hp2m
+  refine ⟨p, hp, (Nat.le_ceil s).trans_lt (by exact_mod_cast hmp), ?_⟩
+  linarith [Nat.ceil_lt_add_one (by linarith : 0 ≤ s)]
+
+/-- Let `t ≤ 3`, `r, c, n > 0`, `s ≥ 0`, `s ^ d = n / min r c` and `s < p`. If a relation on a set
+of `p ^ d` elements has at least `m` related pairs and contains no product of two `t`-element
+sets, then the continuous Turán number at side length `n` of `t` stacked plus signs with arm
+length `r` at heights `c, 2c, …, tc` is at least `m (n / p ^ d)² n`. -/
+private theorem le_opxD_of_relation {t d p : ℕ} (ht : t ≤ 3) {r c n s m : ℝ} (hr : 0 < r)
+    (hc : 0 < c) (hn : 0 < n) (hs0 : 0 ≤ s) (hs : s ^ d = n / min r c) (hsp : s < p)
+    {V : Type*} [Fintype V] (hV : Fintype.card V = p ^ d) (R : V → V → Prop) [DecidableRel R]
+    (hR : ∀ A B : Finset V, A.card = t → B.card = t → ¬ ∀ a ∈ A, ∀ b ∈ B, R a b)
+    (hm : m ≤ (Finset.univ.filter fun ab : V × V => R ab.1 ab.2).card) :
+    m * (n / (p : ℝ) ^ d) ^ 2 * n ≤ opxD 3 n {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧
+      (v 0 = 0 ∨ v 1 = 0) ∧ ∃ i : ℕ, 1 ≤ i ∧ i ≤ t ∧ v 2 = i * c} := by
+  have hp : (0 : ℝ) < p := hs0.trans_lt hsp
+  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid R hR
+  rw [hV] at hE
+  have hu : n / (p : ℝ) ^ d ≤ min r c := by
+    rw [div_le_comm₀ (by positivity) (lt_min hr hc), ← hs]
+    gcongr
+  have key := le_opxD_of_cells ht hr hc (by positivity) (hu.trans (min_le_left _ _))
+    (hu.trans (min_le_right _ _)) hE hEfree
+  rw [Nat.cast_pow, mul_div_cancel₀ _ (by positivity : (p : ℝ) ^ d ≠ 0), hEcard] at key
+  exact le_trans (by gcongr) key
+
 /-- The lower bound on `opx(n, Q_{P,2,c}, 3)`, from the point-line incidence graph of `𝔽_p²`. -/
 private theorem opxD_two_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : min r c ≤ n) :
     Real.sqrt (min r c) / 4 * n ^ (5 / 2 : ℝ) ≤ opxD 3 n {v | |v 0| ≤ r ∧ |v 1| ≤ r ∧
@@ -1765,37 +1588,12 @@ private theorem opxD_two_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : min r 
     rw [hs_def, Real.one_le_sqrt]
     exact (one_le_div hκ).2 hn
   have hs2 : s ^ 2 = n / κ := Real.sq_sqrt (by positivity)
-  obtain ⟨p, hp, hmp, hp2m⟩ := Nat.exists_prime_lt_and_le_two_mul ⌈s⌉₊
-    (Nat.ceil_pos.2 (by linarith)).ne'
+  obtain ⟨p, hp, hps, hp4⟩ := exists_prime_lt_le_four_mul hs1
   have := Fact.mk hp
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hps : s < p := (Nat.le_ceil s).trans_lt (by exact_mod_cast hmp)
-  have hp4 : (p : ℝ) ≤ 4 * s := by
-    have h1 : (p : ℝ) ≤ 2 * ⌈s⌉₊ := by exact_mod_cast hp2m
-    have h2 := Nat.ceil_lt_add_one (by linarith : 0 ≤ s)
-    linarith
-  set u := n / (p : ℝ) ^ 2 with hu_def
-  have hu : 0 < u := by positivity
-  have huκ : u ≤ κ := by
-    rw [hu_def, div_le_iff₀ (by positivity)]
-    have h1 : s ^ 2 ≤ (p : ℝ) ^ 2 := by gcongr
-    rw [hs2, div_le_iff₀ hκ] at h1
-    linarith
-  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid (V := ZMod p × ZMod p)
-    (fun a b => a.2 = b.1 * a.1 + b.2) lines_free
-  have hcardV : Fintype.card (ZMod p × ZMod p) = p ^ 2 := by simp [ZMod.card, sq]
-  rw [hcardV] at hE
-  have key := le_opxD_of_cells (t := 2) (by norm_num) hr hc hu (huκ.trans (min_le_left _ _))
-    (huκ.trans (min_le_right _ _)) hE hEfree
-  have hMu : ((p ^ 2 : ℕ) : ℝ) * u = n := by
-    rw [hu_def]
-    push_cast
-    field_simp
-  rw [hMu] at key
-  have hE3 : (p : ℝ) ^ 3 ≤ E.card := by
-    rw [hEcard]
-    exact_mod_cast card_lines p
-  refine le_trans ?_ key
+  refine le_trans ?_ (le_opxD_of_relation (d := 2) (by norm_num) hr hc hn0 (by positivity) hs2 hps
+    (by simp [ZMod.card, sq]) (fun a b : ZMod p × ZMod p => a.2 = b.1 * a.1 + b.2) lines_free
+    (m := (p : ℝ) ^ 3) (by exact_mod_cast card_lines p))
   have hsn : s = Real.sqrt n / Real.sqrt κ := by rw [hs_def, Real.sqrt_div' _ hκ.le]
   have h52 : n ^ (5 / 2 : ℝ) = n ^ 2 * Real.sqrt n := by
     rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_add hn0]
@@ -1807,10 +1605,7 @@ private theorem opxD_two_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : min r 
         field_simp
         rw [Real.sq_sqrt hn0.le]
     _ ≤ n ^ 3 / p := by gcongr
-    _ = p ^ 3 * u ^ 2 * n := by
-        rw [hu_def]
-        field_simp
-    _ ≤ E.card * u ^ 2 * n := by gcongr
+    _ = p ^ 3 * (n / (p : ℝ) ^ 2) ^ 2 * n := by field_simp
 
 /-- The lower bound on `opx(n, Q_{P,3,c}, 3)`, from Brown's unit-sphere graph of `𝔽_p³`. -/
 private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * min r c ≤ n) :
@@ -1828,18 +1623,12 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
     have h8 : (8 : ℝ) ≤ n / κ := by rw [le_div_iff₀ hκ]; linarith
     have : (2 : ℝ) ^ 3 ≤ s ^ 3 := by rw [hs3]; norm_num; exact h8
     exact le_of_pow_le_pow_left₀ (by norm_num) hs0 this
-  obtain ⟨p, hp, hmp, hp2m⟩ := Nat.exists_prime_lt_and_le_two_mul ⌈s⌉₊
-    (Nat.ceil_pos.2 (by linarith)).ne'
+  obtain ⟨p, hp, hps, hp4⟩ := exists_prime_lt_le_four_mul (one_le_two.trans hs2)
   have := Fact.mk hp
   have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
-  have hps : s < p := (Nat.le_ceil s).trans_lt (by exact_mod_cast hmp)
   have hp3 : 3 ≤ p := by
     have : (2 : ℝ) < p := by linarith
     exact_mod_cast this
-  have hp4 : (p : ℝ) ≤ 4 * s := by
-    have h1 : (p : ℝ) ≤ 2 * ⌈s⌉₊ := by exact_mod_cast hp2m
-    have h2 := Nat.ceil_lt_add_one hs0
-    linarith
   have h2 : (2 : ZMod p) ≠ 0 := by
     intro h
     have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
@@ -1848,34 +1637,17 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
     omega
   obtain ⟨ρ, hρ⟩ := FiniteField.exists_nonsquare (F := ZMod p)
     (by rw [ZMod.ringChar_zmod_n]; omega)
-  classical
-  obtain ⟨E, hE, hEcard, hEfree⟩ := exists_cells_of_relation_no_grid (V := Fin 3 → ZMod p)
-    (fun a b => brownQuadratic (b - a) = ρ) (brownQuadratic_sub_eq_no_three_by_three h2 hρ)
-  have hcardV : Fintype.card (Fin 3 → ZMod p) = p ^ 3 := by simp [ZMod.card]
-  rw [hcardV] at hE
-  set u := n / (p : ℝ) ^ 3 with hu_def
-  have hu : 0 < u := by positivity
-  have huκ : u ≤ κ := by
-    rw [hu_def, div_le_iff₀ (by positivity)]
-    have h1 : s ^ 3 ≤ (p : ℝ) ^ 3 := by gcongr
-    rw [hs3, div_le_iff₀ hκ] at h1
-    linarith
-  have key := le_opxD_of_cells (t := 3) le_rfl hr hc hu (huκ.trans (min_le_left _ _))
-    (huκ.trans (min_le_right _ _)) hE hEfree
-  have hMu : ((p ^ 3 : ℕ) : ℝ) * u = n := by
-    rw [hu_def]
-    push_cast
-    field_simp
-  rw [hMu] at key
-  have hEc : (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) ≤ E.card := by
-    rw [hEcard]
+  have hcard : (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) ≤ (Finset.univ.filter
+      fun ab : (Fin 3 → ZMod p) × (Fin 3 → ZMod p) => brownQuadratic (ab.2 - ab.1) = ρ).card := by
     have h := le_card_brownQuadratic_sub_eq (F := ZMod p) ρ
     rw [ZMod.card] at h
     calc (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) = ((p ^ 3 * ((p - 1) * p) : ℕ) : ℝ) := by
           push_cast [Nat.cast_sub hp.one_le]
           ring
       _ ≤ _ := by exact_mod_cast h
-  refine le_trans ?_ key
+  refine le_trans ?_ (le_opxD_of_relation (d := 3) le_rfl hr hc hn0 hs0 hs3 hps
+    (by simp [ZMod.card]) (fun a b => brownQuadratic (b - a) = ρ)
+    (brownQuadratic_sub_eq_no_three_by_three h2 hρ) hcard)
   have hsn : s = n ^ (1 / 3 : ℝ) / κ ^ (1 / 3 : ℝ) := by
     rw [hs_def, Real.div_rpow hn0.le hκ.le]
   have h83 : n ^ (8 / 3 : ℝ) * n ^ (1 / 3 : ℝ) = n ^ 3 := by
@@ -1893,10 +1665,7 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
         have h3 : (3 : ℝ) ≤ p := by exact_mod_cast hp3
         have h := mul_nonneg (mul_nonneg (pow_pos hn0 3).le hp0.le) (by linarith : (0 : ℝ) ≤ p - 2)
         nlinarith [h]
-    _ = p ^ 3 * (((p : ℝ) - 1) * p) * u ^ 2 * n := by
-        rw [hu_def]
-        field_simp
-    _ ≤ E.card * u ^ 2 * n := by gcongr
+    _ = p ^ 3 * (((p : ℝ) - 1) * p) * (n / (p : ℝ) ^ 3) ^ 2 * n := by field_simp
 
 end opxD_plus_stack_isTheta
 
@@ -1920,50 +1689,28 @@ public theorem opxD_plus_stack_isTheta {r c : ℝ} (hr : 0 < r) (hc : 0 < c) :
         ∃ i : ℕ, 1 ≤ i ∧ i ≤ 3 ∧ v 2 = i * c}) =Θ[Filter.atTop] (fun n : ℝ => n ^ (8 / 3 : ℝ)) := by
   have hκ : 0 < min r c := lt_min hr hc
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · refine Asymptotics.IsBigO.of_bound (2 * c + 2 * (4 * r) ^ (1 / 2 : ℝ)) ?_
-    filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    have hn0 : 0 < n := by linarith
-    rw [Real.norm_of_nonneg (opxD_nonneg _ _ _), Real.norm_of_nonneg (by positivity)]
-    have h := opxD_le (t := 2) le_rfl hr hc hn0
-    simp only [Nat.cast_ofNat] at h
-    rw [show (3 : ℝ) - 1 / 2 = 5 / 2 by norm_num] at h
-    have h2 : n ^ 2 ≤ n ^ (5 / 2 : ℝ) := by
-      rw [← Real.rpow_natCast]
-      exact Real.rpow_le_rpow_of_exponent_le hn (by norm_num)
-    nlinarith [mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 2 * c)]
-  · refine Asymptotics.IsBigO.of_bound (4 / Real.sqrt (min r c)) ?_
+  · simpa only [show (3 : ℝ) - 1 / (2 : ℕ) = 5 / 2 by norm_num] using
+      opxD_isBigO (t := 2) le_rfl hr hc
+  · refine (Asymptotics.isBigO_const_mul_left_iff (c := Real.sqrt (min r c) / 4)
+      (by positivity)).1 (.of_norm_eventuallyLE ?_)
     filter_upwards [Filter.eventually_ge_atTop (min r c)] with n hn
     have hn0 : 0 < n := hκ.trans_le hn
-    have h := opxD_two_ge hr hc hn
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (opxD_nonneg _ _ _)]
-    have hsq : 0 < Real.sqrt (min r c) := Real.sqrt_pos.2 hκ
-    rw [div_mul_eq_mul_div, le_div_iff₀ hsq]
-    nlinarith
-  · refine Asymptotics.IsBigO.of_bound (3 * c + 3 * (4 * r) ^ (1 / 3 : ℝ)) ?_
-    filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    have hn0 : 0 < n := by linarith
-    rw [Real.norm_of_nonneg (opxD_nonneg _ _ _), Real.norm_of_nonneg (by positivity)]
-    have h := opxD_le (t := 3) (by norm_num) hr hc hn0
-    simp only [Nat.cast_ofNat] at h
-    rw [show (3 : ℝ) - 1 / 3 = 8 / 3 by norm_num] at h
-    have h2 : n ^ 2 ≤ n ^ (8 / 3 : ℝ) := by
-      rw [← Real.rpow_natCast]
-      exact Real.rpow_le_rpow_of_exponent_le hn (by norm_num)
-    nlinarith [mul_le_mul_of_nonneg_left h2 (by positivity : (0 : ℝ) ≤ 3 * c)]
-  · refine Asymptotics.IsBigO.of_bound (16 / min r c ^ (1 / 3 : ℝ)) ?_
+    rw [Real.norm_of_nonneg (by positivity)]
+    exact opxD_two_ge hr hc hn
+  · simpa only [show (3 : ℝ) - 1 / (3 : ℕ) = 8 / 3 by norm_num] using
+      opxD_isBigO (t := 3) (by norm_num) hr hc
+  · refine (Asymptotics.isBigO_const_mul_left_iff (c := min r c ^ (1 / 3 : ℝ) / 16)
+      (by positivity)).1 (.of_norm_eventuallyLE ?_)
     filter_upwards [Filter.eventually_ge_atTop (8 * min r c)] with n hn
     have hn0 : 0 < n := by linarith
-    have h := opxD_three_ge hr hc hn
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (opxD_nonneg _ _ _)]
-    have hκ3 : 0 < min r c ^ (1 / 3 : ℝ) := by positivity
-    rw [div_mul_eq_mul_div, le_div_iff₀ hκ3]
-    nlinarith
+    rw [Real.norm_of_nonneg (by positivity)]
+    exact opxD_three_ge hr hc hn
 
 end
 
 open Set MeasureTheory in
 -- An open subset of a bounded interval with measure greater than `c` receives an expanding
--- copy of `[0, c]`. Choose a compact core and a point slightly to the left of its minimum.
+-- copy of `[0, c]`. Choose a compact core and send `0` to its minimum.
 private theorem exists_expanding_map_of_lt_volume {U : Set ℝ} {n c : ℝ} (hU : IsOpen U)
     (hUsub : U ⊆ Icc 0 n) (hvol : ENNReal.ofReal c < volume U) :
     ∃ g : ℝ → ℝ, MapsTo g (Icc 0 c) U ∧
@@ -1974,21 +1721,17 @@ private theorem exists_expanding_map_of_lt_volume {U : Set ℝ} {n c : ℝ} (hU 
     rw [nonempty_iff_ne_empty]
     rintro rfl
     simp at hKV
-  obtain ⟨m, hmK, hmin⟩ := hK.exists_isMinOn hKne continuous_id.continuousOn
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp hU m (hKU hmK)
-  let z := m - ε / 2
-  have hzm : z < m := by dsimp [z]; linarith
-  have hz : z ∈ U := hball (by
-    rw [Metric.mem_ball, Real.dist_eq, abs_of_neg (sub_neg.mpr hzm)]
-    dsimp [z]
-    linarith)
-  have hKz : K ⊆ Ioi z := fun x hx => hzm.trans_le (hmin hx)
-  obtain ⟨g, hg0, hgK, hg⟩ := opxD_plus_stack_isTheta.exists_arm_right hK hKz hKV.le
-  refine ⟨g, ?_, hg⟩
-  intro x hx
-  rcases hx.1.eq_or_lt with h | h
-  · simpa only [← h, hg0] using hz
-  · exact hKU (hgK x ⟨h, hx.2⟩)
+  obtain ⟨m, hm⟩ := hK.exists_isLeast hKne
+  have hKm : c ≤ volume.real (K ∩ Ioi m) := by
+    rw [measureReal_congr (ae_eq_set_inter .rfl Ioi_ae_eq_Ici), inter_eq_left.2 hm.2]
+    exact (ENNReal.ofReal_le_iff_le_toReal hK.measure_ne_top).1 hKV.le
+  obtain ⟨g, hg0, hgK, hg⟩ := opxD_plus_stack_isTheta.exists_arm_of_isCompact hK (I := Icc 0 c)
+    (fun x hx h0 => (neg_neg_of_pos (hx.1.lt_of_ne' h0)).trans_le measureReal_nonneg)
+    (fun x hx _ => hx.2.trans hKm)
+  refine ⟨g, fun x hx => hKU ?_, hg⟩
+  rcases eq_or_ne x 0 with rfl | h0
+  · exact hg0 ▸ hm.1
+  · exact hgK x hx h0
 
 open Set MeasureTheory in
 /-- **Sections of open sets avoiding a horizontal segment.** Let $a, b, c, n$ be real numbers with
@@ -2059,20 +1802,8 @@ public theorem opx_horizontal_segment {a b c n : ℝ} (hc : 0 ≤ c) (hcn : c �
   apply le_antisymm
   · apply (opx_le_iff (mul_nonneg hc hn)).2
     intro S hS hSn hfree
-    have hsec (y : ℝ) : volume ((fun x : ℝ => (x, y)) ⁻¹' S) ≤
-        (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := by
-      by_cases hy : y ∈ Icc 0 n
-      · rw [indicator_of_mem hy]
-        exact volume_section_le_of_segment_free hc hS hSn hfree y
-      · rw [indicator_of_notMem hy]
-        have he : (fun x : ℝ => (x, y)) ⁻¹' S = ∅ :=
-          eq_empty_of_forall_notMem fun _ hx => hy (hSn hx).2
-        simp [he]
-    have hvol : volume S ≤ ENNReal.ofReal c * ENNReal.ofReal n := by
-      rw [Measure.volume_eq_prod, Measure.prod_apply_symm hS.measurableSet]
-      calc
-        _ ≤ ∫⁻ y, (Icc 0 n).indicator (fun _ => ENNReal.ofReal c) y := lintegral_mono hsec
-        _ = _ := by rw [lintegral_indicator_const measurableSet_Icc, Real.volume_Icc, sub_zero]
+    have hvol := opxD_plus_stack_isTheta.volume_le_of_row_le hS.measurableSet hSn
+      (volume_section_le_of_segment_free hc hS hSn hfree)
     rw [← ENNReal.ofReal_mul hc] at hvol
     simpa only [measureReal_def, ENNReal.toReal_ofReal (mul_nonneg hc hn)] using
       ENNReal.toReal_mono ENNReal.ofReal_ne_top hvol

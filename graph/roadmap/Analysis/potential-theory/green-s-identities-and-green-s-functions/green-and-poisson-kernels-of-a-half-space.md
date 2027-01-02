@@ -42,4 +42,4 @@ where $s_{n-1}$ is the area of the unit sphere and $\nu$ points out of $H$.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, Proposition 43.2 and Notation 43.3, pp. 897–898; §43.3, Theorem 43.31 (kernel formulas and their calculation), p. 918.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego, June 9, 2003, Chapter 43, Proposition 43.2 and Notation 43.3, pp. 897–898; §43.3, Theorem 43.31 (kernel formulas and their calculation), p. 918.

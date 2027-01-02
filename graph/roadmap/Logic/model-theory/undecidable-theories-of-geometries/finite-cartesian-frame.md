@@ -4,7 +4,6 @@ Let $T\subseteq\mathbb R^n$ for an integer $n\ge 1$, with Euclidean betweenness 
 
 ## Depends on
 
-- [Affine betweenness structures](affine-betweenness-structures.md)
 - [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 
 ## Proof depends on

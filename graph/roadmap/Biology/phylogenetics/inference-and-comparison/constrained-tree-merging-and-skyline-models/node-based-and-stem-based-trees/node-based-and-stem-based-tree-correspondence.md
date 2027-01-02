@@ -10,7 +10,7 @@ The algorithms work unchanged in the presence of polytomies. Under this bijectio
 
 **Consequence for monophyly.** A monophyletic group (an ancestor with all its descendants) is a subtree (clade below a vertex) of a node-based tree and a planted subtree (clade below a stem edge) of a stem-based tree. Applying a vertex-based clade definition to a stem-based tree can produce a non-monophyletic group, so the "node-based" and "stem-based" clade definitions describe the same groups once each is applied to its own tree type.
 
-## Expansion
+## Proof sketch
 
 Algorithm A creates exactly one edge per original vertex, each labelled by its child endpoint, so $U$ has $n$ labelled edges and $n+1$ vertices, and the new root has the single child $\mathrm{root}(T)$, so $U$ is planted. Algorithm B undoes each step: labels return from parent edges to child vertices and the added root is removed. Because a vertex $v$ of $T$ becomes the edge entering the image of $v$, a vertex set closed under taking descendants of its top vertex corresponds to that edge together with everything below it, which is a planted subtree. Character data attached to edges of a stem-based tree likewise transfer to vertex labels of the node-based tree.
 

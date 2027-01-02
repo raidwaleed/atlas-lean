@@ -222,28 +222,18 @@ theorem val_hash_insert (T : Table U) (x y : U) : ((T.insert x).hash y : ℕ) = 
 theorem mem_insert_iff (T : Table U) (x y : U) : (T.insert x).Mem y ↔ y = x ∨ T.Mem y := by
   by_cases hx : T.Mem x
   · rw [insert_of_mem hx]
-    constructor
-    · exact Or.inr
-    · rintro (rfl | h)
-      · exact hx
-      · exact h
-  · by_cases hroom : (T.frontYard (T.hash x)).card < T.binCapacity
-    · rw [Table.insert]
-      simp only [hx, hroom, ↓reduceDIte]
-      simp only [Mem]
-      by_cases hh : T.hash y = T.hash x
-      · rw [hh, Function.update_self, Finset.mem_insert]
-        exact or_assoc
-      · rw [Function.update_of_ne hh]
-        constructor
-        · exact Or.inr
-        · rintro (rfl | h)
-          · exact absurd rfl hh
-          · exact h
-    · rw [Table.insert]
-      simp only [hx, hroom, ↓reduceDIte]
-      simp only [Mem, Finset.mem_insert]
-      exact or_left_comm
+    exact (or_iff_right_of_imp fun h => h ▸ hx).symm
+  rw [Table.insert, dite_eq_right hx]
+  by_cases hroom : (T.frontYard (T.hash x)).card < T.binCapacity
+  · rw [dite_eq_left hroom]
+    change y ∈ Function.update T.frontYard (T.hash x) _ (T.hash y) ∨ y ∈ T.backYard ↔ _
+    rw [Function.update_apply, mem_iff]
+    split_ifs with hh
+    · rw [Finset.mem_insert, or_assoc, hh]
+    · exact (or_iff_right_of_imp fun h => (hh (congrArg T.hash h)).elim).symm
+  · simp only [hroom, ↓reduceDIte]
+    simp only [Mem, Finset.mem_insert]
+    exact or_left_comm
 
 /-- After inserting a key `x`, the back yard is unchanged when `x` was already stored or its bin
 had room, and otherwise it gains `x`. So a new key goes to the back yard exactly when its bin is
@@ -253,11 +243,8 @@ theorem backYard_insert (T : Table U) (x : U) :
       if T.Mem x ∨ (T.frontYard (T.hash x)).card < T.binCapacity then T.backYard
       else Insert.insert x T.backYard := by
   rw [Table.insert]
-  by_cases hx : T.Mem x
-  · simp only [hx, ↓reduceDIte, true_or, ↓reduceIte]
-  · by_cases hroom : (T.frontYard (T.hash x)).card < T.binCapacity
-    · simp only [hx, hroom, ↓reduceDIte, or_true, ↓reduceIte]
-    · simp only [hx, hroom, ↓reduceDIte, or_self, ↓reduceIte]
+  by_cases hx : T.Mem x <;> by_cases hroom : (T.frontYard (T.hash x)).card < T.binCapacity <;>
+    simp only [hx, hroom, ↓reduceDIte, or_true, or_self, or_false, ↓reduceIte]
 
 /-- After inserting a key `x`, a key `y` is in its bin exactly when it was in its bin before, or
 `y` is `x`, `x` was not stored and the bin of `x` had room. -/
@@ -266,21 +253,18 @@ theorem mem_frontYard_insert_iff (T : Table U) (x y : U) :
       y ∈ T.frontYard (T.hash y) ∨
         (y = x ∧ ¬ T.Mem x ∧ (T.frontYard (T.hash x)).card < T.binCapacity) := by
   by_cases hx : T.Mem x
-  · rw [Table.insert, dite_eq_left hx]
+  · rw [insert_of_mem hx]
     simp only [hx, not_true_eq_false, false_and, and_false, or_false]
-  · by_cases hroom : (T.frontYard (T.hash x)).card < T.binCapacity
-    · rw [Table.insert, dite_eq_right hx, dite_eq_left hroom]
-      simp only [hx, hroom, not_false_eq_true, and_self, and_true]
-      by_cases hh : T.hash y = T.hash x
-      · rw [hh, Function.update_self, Finset.mem_insert, or_comm]
-      · rw [Function.update_of_ne hh]
-        constructor
-        · exact Or.inl
-        · rintro (h | rfl)
-          · exact h
-          · exact absurd rfl hh
-    · rw [Table.insert, dite_eq_right hx, dite_eq_right hroom]
-      simp only [hroom, and_false, or_false]
+  rw [Table.insert, dite_eq_right hx]
+  by_cases hroom : (T.frontYard (T.hash x)).card < T.binCapacity
+  · rw [dite_eq_left hroom]
+    change y ∈ Function.update T.frontYard (T.hash x) _ (T.hash y) ↔ _
+    rw [Function.update_apply, and_iff_left (And.intro hx hroom)]
+    split_ifs with hh
+    · rw [Finset.mem_insert, or_comm, hh]
+    · exact (or_iff_left_of_imp fun h => (hh (congrArg T.hash h)).elim).symm
+  · rw [dite_eq_right hroom]
+    simp only [hroom, and_false, or_false]
 
 /-- Deletion keeps the number of bins. -/
 theorem numBins_erase (T : Table U) (x : U) : (T.erase x).numBins = T.numBins := by

@@ -4,13 +4,7 @@ For a locally finite graph and $q \le 1$, there is a finite set contagious under
 
 ## Proof sketch
 
-A progressive contagious set yields, after finitely many steps, a finite set (discarding isolated vertices) that is closed under $h_q$ and keeps growing; conversely nonprogressive contagion implies progressive contagion since $h_q(S) \subseteq \bar h_q(S)$ and the progressive dynamics are monotone.
-
-## Depends on
-
-- [Best-response step of the networked coordination game](best-response-step.md)
-- [Progressive best-response step](progressive-best-response-step.md)
-- [Contagious sets under progressive updates](contagious-sets.md)
+For $0 < q \le 1$, a finite progressive contagious set yields, once all its neighbours are active after finitely many steps, a finite set $S$ (discarding isolated vertices) with $S \subseteq h_q(S)$, so that from $S$ on the two dynamics agree and the set keeps growing. For $q \le 0$ all vertices become active at once. Conversely nonprogressive contagion implies progressive contagion since $h_q(S) \subseteq \bar h_q(S)$ and the progressive dynamics are monotone.
 
 ## Sources
 

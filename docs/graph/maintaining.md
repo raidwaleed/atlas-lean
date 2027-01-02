@@ -10,7 +10,9 @@ Mathlib, and how to check or repair merges of the graph's data files.
 `scripts/graph/sync_wiki.py declarations` adds docstring-based pages,
 annotation rows and folder-page items for documented declarations lacking pages,
 keeping existing prose and never placing pages in a
-[card](cards.md#identity-and-membership).
+[card](cards.md#identity-and-membership). From a docstring that holds only text, formulas
+and lists, it sets the display formulas apart and indents what list items hold, as
+[Writing pages](pages.md#writing-pages) asks; any other it takes as written.
 
 In a Lean PR, run it only with `--check`, which writes nothing
 ([Handing it in](../contributing/working.md#handing-it-in)), and fix only the errors it
@@ -65,6 +67,24 @@ page's declaration, the extraction warns and `declarations` and `lean-facts`
 list the stale entry: drop it, or relink the page, keeping the row's article
 id.
 
+## Steps
+
+The row of a page, planned, linked or a folder's, lists the intermediate steps
+of its proof under `org.atlas-wiki` as `"steps": ["<Lean name>", ...]`. A step
+gets no page of its own, in a batch or in a full sync; a use of it counts as a
+use of what it uses. The graph-sync batch lists each declaration that a merged
+PR's [`No page:` line](../contributing/working.md#no-page-lines) calls a step.
+If that line was forgotten, list the step by hand once `main` has it. The next
+batch may then leave a planned page that the same PR names to an editor. Take a
+step off every list to have the next full sync write its page. Several rows may
+list the same step, but none may credit it, hold it back or list it as a
+duplicate.
+
+The batch takes an entry off a list when a merge has removed its declaration
+from the Lean, or when it is older than the declaration. So a renamed step is a
+new declaration, and so is one that gets its name later. A PR that retires a
+page moves its list to the page that takes its place.
+
 ## Mathlib-credited pages
 
 A page may credit a Mathlib-only result or concept needed for a card or as a
@@ -117,9 +137,12 @@ entries are [nodes still to expand](pages.md#nodes-still-to-expand): mark them
 `not_ready` and name the prerequisites a good expansion links in `## Expansion`.
 Complete them in place: when linking a prerequisite under
 `## Depends on` or `## Proof depends on`, remove its `pending` entry in the same
-change—and `## Expansion` and `not_ready` with the last one (unchecked by
-tools). Mathlib-credited pages carry no `pending`, `not_ready` or
-`## Expansion`.
+change. With the last one, remove the heading `## Expansion`, and `not_ready`
+unless another rule requires it (unchecked by tools). Keep the mathematical text
+under that heading, with its links and credits: arguments go under
+`## Proof sketch`, explanations under `## Remarks`. Only its lists of
+prerequisites and its instructions for splitting the page go. Mathlib-credited
+pages carry no `pending`, `not_ready` or `## Expansion`.
 
 ### The map
 

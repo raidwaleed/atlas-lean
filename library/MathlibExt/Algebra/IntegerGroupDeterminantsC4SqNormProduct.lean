@@ -95,6 +95,12 @@ public theorem c4Sq_norm_beta_gamma_eq_sq_sub (a : Fin 4 × Fin 4 → ℤ) :
 private def pairedSquareSums (u v s t : ℤ) : ℤ :=
   ((u + s) ^ 2 + (v + t) ^ 2) * ((u - s) ^ 2 + (v - t) ^ 2)
 
+/-- If $x \equiv a$ modulo $m$ and $y \equiv b$ modulo $n$, then $xy \equiv ab$ modulo any
+common divisor of $xn$ and $mb$. -/
+private theorem mul_modEq_of_dvd {x y a b m n k : ℤ} (hx : x ≡ a [ZMOD m])
+    (hy : y ≡ b [ZMOD n]) (hxk : k ∣ x * n) (hbk : k ∣ m * b) : x * y ≡ a * b [ZMOD k] :=
+  (hy.mul_left'.of_dvd hxk).trans (hx.mul_right'.of_dvd hbk)
+
 private theorem pairedSquareSums_mod_eight (u v s t : ℤ)
     (h : u + v ≡ s + t [ZMOD 2]) (hodd : u + s ≡ 1 [ZMOD 2]) :
     pairedSquareSums u v s t ≡ 4 [ZMOD 8] := by
@@ -104,15 +110,10 @@ private theorem pairedSquareSums_mod_eight (u v s t : ℤ)
     rw [Int.add_emod, Int.sq_emod_four, Int.sq_emod_four, hx, hy]
     rfl
   have hv : v + t ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at *; omega
-  obtain ⟨k, hk⟩ := (oddSquares (u + s) (v + t) hodd hv).symm.dvd
-  obtain ⟨l, hl⟩ := (oddSquares (u - s) (v - t) (by simp only [Int.ModEq] at *; omega)
-    (by simp only [Int.ModEq] at *; omega)).symm.dvd
-  have ha : (u + s) ^ 2 + (v + t) ^ 2 = 4 * k + 2 := by omega
-  have hb : (u - s) ^ 2 + (v - t) ^ 2 = 4 * l + 2 := by omega
-  apply Int.modEq_iff_dvd.mpr
-  refine ⟨-(2 * k * l + k + l), ?_⟩
-  rw [pairedSquareSums, ha, hb]
-  ring
+  have ha := oddSquares (u + s) (v + t) hodd hv
+  have hb := oddSquares (u - s) (v - t) (by simp only [Int.ModEq] at hodd ⊢; omega)
+    (by simp only [Int.ModEq] at hv ⊢; omega)
+  exact mul_modEq_of_dvd ha hb (by unfold Int.ModEq at ha; omega) (dvd_refl 8)
 
 private theorem pairedSquareSums_eq_sixteen_mul (u v s t : ℤ)
     (h : u + v ≡ s + t [ZMOD 2]) (he : u + s ≡ 0 [ZMOD 2]) :
@@ -176,36 +177,20 @@ private theorem cross_mod_two (u v s t : ℤ)
     exact res u v s t (by exact_mod_cast (castEq _ _ 2).mpr hu)
       (by exact_mod_cast (castEq _ _ 2).mpr hs))
 
-private theorem product_mod_256_of_odd_left (x y c : ℤ)
-    (hx : x ≡ 4 [ZMOD 8]) (hy : y ≡ 16 * c [ZMOD 64]) (hc : c ≡ 0 [ZMOD 2]) :
-    x * y ≡ 64 * c [ZMOD 256] := by
-  obtain ⟨k, hk⟩ := hx.symm.dvd
-  obtain ⟨l, hl⟩ := hy.symm.dvd
-  obtain ⟨n, hn⟩ := Int.modEq_zero_iff_dvd.mp hc
-  have hx' : x = 8 * k + 4 := by omega
-  have hy' : y = 64 * l + 16 * c := by omega
-  refine Int.modEq_iff_dvd.mpr ⟨-(2 * k * l + k * n + l), ?_⟩
-  rw [hx', hy', hn]
-  ring
-
-private theorem product_mod_256_of_odd_cross (x y z : ℤ)
-    (hx : x ≡ 64 * y [ZMOD 256]) (hy : y ≡ 0 [ZMOD 2]) (hz : z ≡ 1 [ZMOD 2]) :
-    x ≡ 64 * (y * z) [ZMOD 256] := by
-  obtain ⟨m, hm⟩ := Int.modEq_zero_iff_dvd.mp hy
-  obtain ⟨n, hn⟩ := hz.symm.dvd
-  have hz' : z = 2 * n + 1 := by omega
-  refine hx.trans (Int.modEq_iff_dvd.mpr ⟨m * n, ?_⟩)
-  rw [hm, hz']
-  ring
-
 private theorem exists_odd_mul_of_modEq (n p : ℤ) (h : n ≡ p [ZMOD 2 * p]) :
     ∃ k : ℤ, n = p * (2 * k + 1) := by
-  obtain ⟨k, hk⟩ := h.symm.dvd
-  refine ⟨k, ?_⟩
-  calc
-    n = (n - p) + p := (sub_add_cancel n p).symm
-    _ = (2 * p) * k + p := by rw [hk]
-    _ = p * (2 * k + 1) := by ring
+  obtain ⟨k, hk⟩ := Int.modEq_iff_add_fac.mp h.symm
+  exact ⟨k, by rw [hk]; ring⟩
+
+/-- For odd $c$ and even $d$, if $x \equiv 4$ modulo $8$ and $y \equiv 16d$ modulo $64$,
+then $xy \equiv 64cd$ modulo $256$. -/
+private theorem product_mod_256_of_odd_left {x y c d : ℤ} (hx : x ≡ 4 [ZMOD 8])
+    (hy : y ≡ 16 * d [ZMOD 64]) (hc : c ≡ 1 [ZMOD 2]) (hd : d ≡ 0 [ZMOD 2]) :
+    x * y ≡ 64 * (c * d) [ZMOD 256] := by
+  rw [show 64 * (c * d) = 4 * c * (16 * d) by ring]
+  have hx' : x ≡ 4 * c [ZMOD 8] := by unfold Int.ModEq at hx hc ⊢; omega
+  exact mul_modEq_of_dvd hx' hy (by unfold Int.ModEq at hx; omega)
+    (by unfold Int.ModEq at hd; omega)
 
 private theorem pairedSquareSums_mul_mod_256 (u v s t x y z w : ℤ)
     (hu : u + v ≡ 1 [ZMOD 2]) (hs : s + t ≡ 1 [ZMOD 2])
@@ -214,37 +199,25 @@ private theorem pairedSquareSums_mul_mod_256 (u v s t x y z w : ℤ)
     pairedSquareSums u v s t * pairedSquareSums x y z w ≡
       64 * ((u * t + v * s) * (x * w - y * z)) [ZMOD 256] := by
   have hcross₁ := cross_mod_two u v s t hu hs
-  have hcross₂ := cross_mod_two x y z w hx hz
-  have hsign : x * w - y * z ≡ x * w + y * z [ZMOD 2] := by
-    simp only [Int.ModEq]
+  have hcross₂ : x * w - y * z ≡ x + z [ZMOD 2] := by
+    refine Int.ModEq.trans ?_ (cross_mod_two x y z w hx hz)
+    unfold Int.ModEq
     omega
   by_cases he : u + s ≡ 0 [ZMOD 2]
-  · have ho : x + z ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at he ⊢; omega
-    have hc₁ := hcross₁.trans he
-    have hc₂ := hsign.trans (hcross₂.trans ho)
-    have h₁ := pairedSquareSums_mod_sixtyFour u v s t hu hs he
-    have h₂ := pairedSquareSums_mod_eight x y z w (hx.trans hz.symm) ho
-    rw [mul_comm (pairedSquareSums u v s t)]
-    exact product_mod_256_of_odd_cross _ _ _ (product_mod_256_of_odd_left _ _ _ h₂ h₁ hc₁) hc₁ hc₂
-  · have ho : u + s ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at he ⊢; omega
-    have he' : x + z ≡ 0 [ZMOD 2] := by simp only [Int.ModEq] at ho ⊢; omega
-    have hyz : y * z ≡ 0 [ZMOD 2] := by
-      have h : y ≡ 0 [ZMOD 2] ∨ z ≡ 0 [ZMOD 2] := by
-        simp only [Int.ModEq] at hx he' ⊢
-        omega
-      rcases h with h | h
-      · simpa only [zero_mul] using h.mul_right z
-      · simpa only [mul_zero] using h.mul_left y
-    have hsign₄ : x * w + y * z ≡ x * w - y * z [ZMOD 4] := by
-      simp only [Int.ModEq] at hyz ⊢
-      omega
-    have hc₁ := hcross₁.trans ho
-    have hc₂ := hsign.trans (hcross₂.trans he')
-    have h₁ := pairedSquareSums_mod_eight u v s t (hu.trans hs.symm) ho
-    have h₂ := (pairedSquareSums_mod_sixtyFour x y z w hx hz he').trans
-      (hsign₄.mul_left' (c := 16))
-    rw [mul_comm (u * t + v * s)]
-    exact product_mod_256_of_odd_cross _ _ _ (product_mod_256_of_odd_left _ _ _ h₁ h₂ hc₂) hc₂ hc₁
+  · have ho : x + z ≡ 1 [ZMOD 2] := by unfold Int.ModEq at he ⊢; omega
+    rw [mul_comm (pairedSquareSums u v s t), mul_comm (u * t + v * s)]
+    exact product_mod_256_of_odd_left (pairedSquareSums_mod_eight _ _ _ _ (hx.trans hz.symm) ho)
+      (pairedSquareSums_mod_sixtyFour _ _ _ _ hu hs he) (hcross₂.trans ho) (hcross₁.trans he)
+  · have ho : u + s ≡ 1 [ZMOD 2] := by unfold Int.ModEq at he ⊢; omega
+    have he' : x + z ≡ 0 [ZMOD 2] := by unfold Int.ModEq at ho ⊢; omega
+    have hyz : (y * z) % 2 = 0 := by
+      rw [Int.mul_emod]
+      have h : y % 2 = 0 ∨ z % 2 = 0 := by unfold Int.ModEq at hx he'; omega
+      rcases h with h | h <;> simp [h]
+    have hsign : x * w + y * z ≡ x * w - y * z [ZMOD 4] := by unfold Int.ModEq; omega
+    exact product_mod_256_of_odd_left (pairedSquareSums_mod_eight _ _ _ _ (hu.trans hs.symm) ho)
+      ((pairedSquareSums_mod_sixtyFour _ _ _ _ hx hz he').trans (hsign.mul_left' (c := 16)))
+      (hcross₁.trans ho) (hcross₂.trans he')
 
 /-- **The power of $2$ in $\beta\bar\beta\gamma\bar\gamma$.** Let
 $a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$ have sums $b_i$, alternating sums
@@ -292,10 +265,9 @@ public theorem c4Sq_norm_beta_gamma_two_power (a : Fin 4 × Fin 4 → ℤ) :
       v + t ≡ 0 [ZMOD 2] := by
     simp [b, c, v, t, e, c4SqB_apply, c4SqC_apply, c4SqD_eq, Int.ModEq]
     omega
-  have huu : u' ≡ u [ZMOD 2] := by simp only [u', u, Int.ModEq]; omega
-  have hvv : v' ≡ v [ZMOD 2] := by simp only [v', v, Int.ModEq]; omega
-  have hst : s' ≡ t [ZMOD 2] := by simp only [s', t, Int.ModEq]; omega
-  have hts : t' ≡ s [ZMOD 2] := by simp only [t', s, Int.ModEq]; omega
+  have hrow₁ : u' + v' ≡ u + v [ZMOD 2] := by unfold u' v' u v Int.ModEq; omega
+  have hrow₂ : s' + t' ≡ s + t [ZMOD 2] := by unfold s' t' s t Int.ModEq; omega
+  have hswap : (u' + s') % 2 = (u + t) % 2 := by unfold u' s' u t; omega
   have hN : N = pairedSquareSums u v s t * pairedSquareSums u' v' s' t' := by
     obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq a
     simp only [N, hβ, hγ, pairedSquareSums, u, v, s, t, u', v', s', t', e,
@@ -303,49 +275,29 @@ public theorem c4Sq_norm_beta_gamma_two_power (a : Fin 4 × Fin 4 → ℤ) :
   have hd : d = (u * t + v * s) * (u' * t' - v' * s') := by
     dsimp only [d, u, v, s, t, u', v', s', t']
     ring
-  constructor
-  · intro h₂ h₃
+  simp only [hsum]
+  constructor <;> intro h₂ h₃
+  all_goals
     have he := hb₂.symm.trans h₂
     have hf := hb₃.symm.trans h₃
-    have he' := (huu.add hvv).trans he
-    have hf' : s' + t' ≡ 0 [ZMOD 2] :=
-      (hst.add hts).trans (by simpa only [add_comm t s] using hf)
-    have hβγ : u' + s' ≡ u + s [ZMOD 2] := by
-      have h := huu.add hst
-      simp only [Int.ModEq] at he hf h ⊢
-      omega
+    have he' := hrow₁.trans he
+    have hf' := hrow₂.trans hf
+  · have hβγ : u' + s' ≡ u + s [ZMOD 2] := by unfold Int.ModEq at hf ⊢; omega
     constructor
     · intro hc
-      have hp : u + s ≡ 1 [ZMOD 2] := by
-        have hn := mt hsum.mpr hc
-        simp only [Int.ModEq] at he hf hn ⊢
-        omega
+      have hp : u + s ≡ 1 [ZMOD 2] := by unfold Int.ModEq at he hf hc ⊢; omega
       have hβ := pairedSquareSums_mod_eight u v s t (he.trans hf.symm) hp
       have hγ := pairedSquareSums_mod_eight u' v' s' t' (he'.trans hf'.symm) (hβγ.trans hp)
-      obtain ⟨k, hk⟩ := hβ.symm.dvd
-      obtain ⟨l, hl⟩ := hγ.symm.dvd
-      rw [hN, show pairedSquareSums u v s t = 8 * k + 4 by omega,
-        show pairedSquareSums u' v' s' t' = 8 * l + 4 by omega]
-      exact ⟨2 * k * l + k + l, by ring⟩
+      rw [hN]
+      exact exists_odd_mul_of_modEq _ 16
+        (mul_modEq_of_dvd hβ hγ (by unfold Int.ModEq at hβ; omega) (dvd_refl 32))
     · intro hc
-      have hp : u + s ≡ 0 [ZMOD 2] := by
-        have hn := hsum.mp hc
-        simp only [Int.ModEq] at he hf hn ⊢
-        omega
+      have hp : u + s ≡ 0 [ZMOD 2] := by unfold Int.ModEq at he hf hc ⊢; omega
       rw [hN, show (2 : ℤ) ^ 8 = 16 * 16 by decide]
       exact mul_dvd_mul
         ⟨_, pairedSquareSums_eq_sixteen_mul _ _ _ _ (he.trans hf.symm) hp⟩
         ⟨_, pairedSquareSums_eq_sixteen_mul _ _ _ _ (he'.trans hf'.symm) (hβγ.trans hp)⟩
-  · intro h₂ h₃
-    have he := hb₂.symm.trans h₂
-    have hf := hb₃.symm.trans h₃
-    have he' := (huu.add hvv).trans he
-    have hf' : s' + t' ≡ 1 [ZMOD 2] :=
-      (hst.add hts).trans (by simpa only [add_comm t s] using hf)
-    have hpar : (u + s) % 2 ≠ (u' + s') % 2 := by
-      have hh := huu.add hst
-      simp only [Int.ModEq] at hf hh
-      omega
+  · have hpar : (u + s) % 2 ≠ (u' + s') % 2 := by unfold Int.ModEq at hf; omega
     have hres : N ≡ 64 * d [ZMOD 256] := by
       rw [hN, hd]
       exact pairedSquareSums_mul_mod_256 _ _ _ _ _ _ _ _ he hf he' hf' hpar

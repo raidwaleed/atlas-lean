@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [BBGKY hierarchy, Lanford's theorem, and hydrodynamic limits](../../../../../StatisticalMechanics/kinetic-theory-and-hydrodynamic-limits/bbgky-hierarchy-and-lanford-limit/README.md)
-- [Point vortices, vortex patches and vortex rings](../../../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 - [Self-propelled particles among tethered obstacles](../../../../../Biology/pattern-formation/hyperbolic-leader-follower-swarm-models/self-propelled-particles-among-tethered-obstacles/README.md)
 
 ## Sources

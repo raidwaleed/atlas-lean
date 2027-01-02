@@ -4,6 +4,10 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 
 For right exactness of tensoring with an abelian group (Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002 (online edition), §3.A, Lemma 3A.1, p. 262), see [Right exactness of tensoring: equality of image and kernel](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/right-exactness.md) and [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md), both in the case $R=\mathbb Z$.
 
+Mathematics Subject Classification (MSC2020): 55M05, 57N65.
+
+- [Duality for manifolds and complexes: core results](duality-for-manifolds-and-complexes-core-results.md)
+- [Homology and duality of topological manifolds: core results](homology-and-duality-of-topological-core-results.md)
 - [R-orientation of a topological manifold](homological-orientation.md)
 - [Local orientation of a manifold at a point](local-orientation.md)
 - [The orientation cover of a manifold](orientation-cover/README.md)
@@ -37,5 +41,6 @@ For right exactness of tensoring with an abelian group (Allen Hatcher, Algebraic
 - [Integral local homology vanishes outside the manifold dimension](integral-local-homology-vanishes.md)
 - [Top-degree local homology is obtained by extending integral coefficients](local-homology-coefficient-isomorphism.md)
 - [The boundary of a compact topological manifold has a collar](compact-manifold-boundary-collar.md)
+- [Degree of maps and winding numbers](degree-of-maps-and-winding-numbers/README.md)
 - [Relative cohomology of a compact manifold as compactly supported cohomology of its interior](collar-compact-support-cohomology.md)
 - [Boundary of a singular chain capped with a cochain](../homology-cohomology/part-01/cap-product-boundary-formula.md)

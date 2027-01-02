@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76T15.
 
 ## Depends on
 
-- [Stokes force balance gives the terminal settling velocity](../../../stokes-settling-velocity/terminal-velocity.md)
+- [Stokes force balance gives the terminal settling velocity](../../../viscous-flow/stokes-settling-velocity/terminal-velocity.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Stokes settling velocity](../../../stokes-settling-velocity/README.md)
+- [Stokes settling velocity](../../../viscous-flow/stokes-settling-velocity/README.md)
 - [Protoplanetary disk migration and evolution](../../../../../EarthScience/planetary-orbital-and-disk-dynamics/protoplanetary-disk-stability-and-migration/README.md)
 
 ## Sources

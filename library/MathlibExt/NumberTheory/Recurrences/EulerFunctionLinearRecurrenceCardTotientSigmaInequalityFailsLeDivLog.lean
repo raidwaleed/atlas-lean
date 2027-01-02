@@ -55,28 +55,24 @@ private def reduceSeq : List K → (ℕ → K) → ℕ → K
   | [], u => u
   | a :: l, u => reduceSeq l (diff a u)
 
+/-- The linear factors of the characteristic polynomial commute as operators on sequences. -/
+private lemma diff_comm (a b : K) (u : ℕ → K) : diff b (diff a u) = diff a (diff b u) := by
+  funext n
+  simp only [diff]
+  ring
+
 private lemma reduce_comm (l : List K) (a : K) (u : ℕ → K) :
     reduceSeq l (diff a u) = diff a (reduceSeq l u) := by
   induction l generalizing u with
   | nil => rfl
-  | cons b l ih =>
-    have e : diff b (diff a u) = diff a (diff b u) := by
-      funext n
-      simp only [diff]
-      ring
-    rw [reduceSeq, e, ih, reduceSeq]
+  | cons b l ih => rw [reduceSeq, diff_comm, ih, reduceSeq]
 
 private lemma reduce_perm {l m : List K} (h : l.Perm m) (u : ℕ → K) :
     reduceSeq l u = reduceSeq m u := by
   induction h generalizing u with
   | nil => rfl
   | cons _ _ ih => exact ih _
-  | swap a b l =>
-    simp only [reduceSeq]
-    congr 1
-    funext n
-    simp only [diff]
-    ring
+  | swap a b l => simp only [reduceSeq, diff_comm a b]
   | trans _ _ ih jk => exact (ih u).trans (jk u)
 
 /-- Shift a sequence forward by one index. -/
@@ -108,10 +104,7 @@ private lemma start_list [CharZero K] (E : LinearRecurrence ℤ)
   have hpow (k : ℕ) (u : ℕ → K) (n : ℕ) : (shiftOp ^ k) u n = u (n + k) := by
     induction k generalizing n with
     | zero => simp
-    | succ k ih =>
-      rw [pow_succ', mul_apply_eq_comp]
-      change (shiftOp ^ k) u (n + 1) = _
-      rw [ih, Nat.add_right_comm, Nat.add_assoc]
+    | succ k ih => simpa [pow_succ', shiftOp, Nat.add_right_comm, Nat.add_assoc] using ih (n + 1)
   rw [← red_prod, hp]
   funext n
   simp only [p, LinearRecurrence.charPoly, ← C_mul_X_pow_eq_monomial, Polynomial.map_sub,
@@ -121,6 +114,15 @@ private lemma start_list [CharZero K] (E : LinearRecurrence ℤ)
     LinearMap.sum_apply, LinearMap.smul_apply, one_apply_eq_self, Pi.sub_apply,
     Pi.smul_apply, Finset.sum_apply, hpow, smul_eq_mul, Int.coe_castRingHom, Pi.zero_apply]
   simpa [sub_eq_zero] using congrArg (Int.cast : ℤ → K) (hU n)
+
+/-- A rational polynomial with nonnegative leading coefficient is eventually nonnegative on `ℕ`. -/
+private lemma eventually_eval_nonneg (P : ℚ[X]) (hP : 0 ≤ P.leadingCoeff) :
+    ∀ᶠ n : ℕ in atTop, 0 ≤ P.eval (n : ℚ) := by
+  rcases le_or_gt P.degree 0 with h | h
+  · rw [eq_C_of_degree_le_zero h] at hP ⊢
+    exact Eventually.of_forall fun _ => by simpa using hP
+  · exact ((P.tendsto_atTop_of_leadingCoeff_nonneg h hP).comp
+      tendsto_natCast_atTop_atTop).eventually_ge_atTop 0
 
 private lemma polynomial_of_differences (v : ℕ → ℚ) (d : ℕ)
     (hd : (fwdDiff 1)^[d] v = 0) :
@@ -145,21 +147,10 @@ private lemma polynomial_of_differences (v : ℕ → ℚ) (d : ℕ)
         Nat.choose_eq_zero_of_lt hk0]
       simp
     · intros; ring
-  have hs : (∀ᶠ n in atTop, 0 ≤ v n) ∨ (∀ᶠ n in atTop, v n ≤ 0) := by
-    simp_rw [he]
-    rcases le_or_gt P.degree 0 with h | h
-    · rw [eq_C_of_degree_le_zero h]
-      simp only [eval_C]
-      exact (le_total 0 _).imp (fun e => Eventually.of_forall fun _ => e)
-        (fun e => Eventually.of_forall fun _ => e)
-    rcases le_total 0 P.leadingCoeff with hp | hp
-    · exact Or.inl ((P.tendsto_atTop_of_leadingCoeff_nonneg h hp).comp
-        tendsto_natCast_atTop_atTop |>.eventually (eventually_ge_atTop 0))
-    · exact Or.inr ((P.tendsto_atBot_of_leadingCoeff_nonpos h hp).comp
-        tendsto_natCast_atTop_atTop |>.eventually (eventually_le_atBot 0))
-  rcases hs with hs | hs
-  · exact ⟨P, hs.mono fun n hn => (abs_of_nonneg hn).trans (he n)⟩
-  · exact ⟨-P, hs.mono fun n hn => by rw [abs_of_nonpos hn, he, eval_neg]⟩
+  rcases le_total 0 P.leadingCoeff with hp | hp
+  · exact ⟨P, (eventually_eval_nonneg P hp).mono fun n hn => by rw [he, abs_of_nonneg hn]⟩
+  · refine ⟨-P, (eventually_eval_nonneg (-P) (by simpa using hp)).mono fun n hn => ?_⟩
+    rw [he, ← abs_neg, ← eval_neg, abs_of_nonneg hn]
 
 /- When every root in the list equals the same sign, twisting by its powers converts the
 recurrence into vanishing ordinary differences without changing the absolute values. -/
@@ -537,9 +528,7 @@ private lemma gaps (n : ℕ) (hn : n ≠ 1) (hn0 : n ≠ 0) :
   have hp := Nat.minFac_prime hn
   have he := Nat.mul_div_cancel' (Nat.minFac_dvd n)
   let m := n / n.minFac
-  have hm : 0 < m := Nat.pos_of_ne_zero (by
-    intro hz
-    exact hn0 (by rw [← he, show n / n.minFac = 0 from hz, mul_zero]))
+  have hm : 0 < m := Nat.div_pos (Nat.minFac_le (Nat.pos_of_ne_zero hn0)) hp.pos
   constructor
   · have hi : m ≤ ((range n).filter (fun a => ¬n.Coprime a)).card := by
       rw [← card_range m]
@@ -554,11 +543,7 @@ private lemma gaps (n : ℕ) (hn : n ≠ 1) (hn0 : n ≠ 0) :
     exact (Nat.add_le_add_left hi _).trans (by rw [card_filter_add_card_filter_not, card_range])
   · have hmn : m < n := (lt_mul_of_one_lt_left hm hp.one_lt).trans_eq he
     have hsub : ({n, m} : Finset ℕ) ⊆ n.divisors := by
-      intro i hi
-      rcases mem_insert.mp hi with rfl | h
-      · exact Nat.mem_divisors.mpr ⟨dvd_rfl, hn0⟩
-      rw [mem_singleton.mp h]
-      exact Nat.mem_divisors.mpr ⟨⟨n.minFac, (mul_comm _ _ |>.trans he).symm⟩, hn0⟩
+      simp [insert_subset_iff, hn0, m, Nat.div_dvd_of_dvd (Nat.minFac_dvd n)]
     rw [sigma_one_apply]
     simpa [hmn.ne'] using sum_le_sum_of_subset hsub (f := id)
 
@@ -613,13 +598,8 @@ private lemma fibre_cover (m k : ℕ) (hm : m ≠ 0) :
 
 private lemma rate (a : ℝ) (ha : 0 < a) (k : ℕ) (B : ℝ) :
     ∀ᶠ t : ℝ in atTop, B * t ^ k ≤ exp (a * t) := by
-  have hB : 0 < |B| + 1 := by positivity
-  filter_upwards [(isLittleO_pow_exp_pos_mul_atTop k ha).bound (inv_pos.mpr hB),
-    eventually_ge_atTop (0 : ℝ)] with t ht ht0
-  rw [Real.norm_of_nonneg (by positivity : 0 ≤ t ^ k), Real.norm_of_nonneg (exp_pos _).le,
-    ← div_eq_inv_mul, le_div_iff₀ hB] at ht
-  exact (mul_le_mul_of_nonneg_right (by linarith [le_abs_self B] : B ≤ |B| + 1)
-    (by positivity)).trans (by rw [mul_comm]; exact ht)
+  filter_upwards [((isLittleO_pow_exp_pos_mul_atTop k ha).const_mul_left B).bound one_pos] with t ht
+  exact (le_abs_self _).trans (by simpa using ht)
 
 private lemma fibre_rate {δ : ℝ} (hδ : 0 < δ) (hd : δ ≤ 1) :
     ∀ᶠ t : ℝ in atTop, (1 + (⌊10 * log t⌋₊ : ℝ) * exp (√t)) ^ ⌊10 * log t⌋₊ ≤
@@ -779,12 +759,9 @@ private lemma recurrence_profile (E : LinearRecurrence ℤ) (U : ℕ → ℤ)
   let L := q.SplittingField
   let instL : NumberField L := ⟨⟩
   have hsplit : (E.charPoly.map (Int.castRingHom L)).Splits := by
-    have h := SplittingField.splits q
-    unfold q at h
-    rw [Polynomial.map_map] at h
-    convert h using 2
-    ext
-    simp
+    rw [← RingHom.ext_int ((algebraMap ℚ L).comp (Int.castRingHom ℚ)) (Int.castRingHom L),
+      ← Polynomial.map_map]
+    exact SplittingField.splits q
   obtain ⟨σ, b, c, l, hb, hbig, hc, hl, he⟩ :=
     active_root hr E.charPoly_monic U hpoly (start_list E hsplit U hU)
   let r := log ‖σ b‖
@@ -876,17 +853,14 @@ private lemma sieve_bound :
     rw [log_exp] at h
     convert h using 1
     ring
-  have weaken (d : ℝ) : d * exp t / t ^ 2 ≤ |d| * exp t / t := by
+  have weaken {N : ℕ} {d : ℝ} (h : (N : ℝ) ≤ d * exp t / log (exp t) ^ 2) :
+      (N : ℝ) ≤ |d| * exp t / t := by
+    rw [log_exp] at h
+    refine h.trans ?_
     exact div_le_div₀ (by positivity) (mul_le_mul_of_nonneg_right (le_abs_self d) (exp_pos _).le)
       ht0 (by nlinarith)
-  have hF : (F.card : ℝ) ≤ |b| * exp t / t := by
-    have h := hb _ hx
-    rw [log_exp] at h
-    exact h.trans (weaken b)
-  have hG : (G.card : ℝ) ≤ |c| * exp t / t := by
-    have h := hc _ hx
-    rw [log_exp] at h
-    exact h.trans (weaken c)
+  have hF : (F.card : ℝ) ≤ |b| * exp t / t := weaken (by simpa [F, I] using hb _ hx)
+  have hG : (G.card : ℝ) ≤ |c| * exp t / t := weaken (by simpa [G, I] using hc _ hx)
   refine ⟨A ∪ B ∪ F ∪ G, (union_bound (union_bound (union_bound hA hB) hF) hG).trans
     (by apply le_of_eq; ring), ?_⟩
   intro n hn h
@@ -1049,19 +1023,13 @@ public theorem card_totient_sigma_inequality_fails_le_div_log (E : LinearRecurre
   refine ⟨x₀, C, fun x hx => ?_⟩
   obtain ⟨⟨T, hT, h⟩, hx0⟩ := hx₀ x hx
   rw [exp_log hx0] at hT h
-  constructor
-  · refine le_trans (Nat.cast_le.mpr (card_le_card ?_)) hT
-    intro n hn
-    obtain ⟨hi, he⟩ := mem_filter.mp hn
-    by_contra hnT
-    rw [← Int.natCast_natAbs] at he
-    exact he.not_ge (by exact_mod_cast (h n hi hnT).1)
-  · refine le_trans (Nat.cast_le.mpr (card_le_card ?_)) hT
-    intro n hn
-    obtain ⟨hi, he⟩ := mem_filter.mp hn
-    by_contra hnT
-    rw [← Int.natCast_natAbs] at he
-    exact he.not_ge (by exact_mod_cast (h n hi hnT).2)
+  have card_le (p : ℕ → Prop) [DecidablePred p] (hp : ∀ n ∈ Icc 1 ⌊x⌋₊, n ∉ T → ¬ p n) :
+      (((Icc 1 ⌊x⌋₊).filter p).card : ℝ) ≤ C * x / log x :=
+    (Nat.cast_le.mpr (card_le_card fun n hn => by_contra fun hnT =>
+      hp n (mem_filter.mp hn).1 hnT (mem_filter.mp hn).2)).trans hT
+  simp only [← Int.natCast_natAbs, Nat.cast_lt]
+  exact ⟨card_le _ fun n hi hnT => (h n hi hnT).1.not_gt,
+    card_le _ fun n hi hnT => (h n hi hnT).2.not_gt⟩
 
 end
 

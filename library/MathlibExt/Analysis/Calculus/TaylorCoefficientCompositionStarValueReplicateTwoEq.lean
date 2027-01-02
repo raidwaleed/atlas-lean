@@ -220,80 +220,23 @@ private lemma w_two_mul (n : ℕ) : w (2 * n + 2) = w (n + 1) / 4 := by
   field_simp
   ring
 
-private lemma tsum_alternating_aux {f : ℕ → ℝ} {c : ℝ}
+private lemma tsum_alternating_aux {f : ℕ → ℝ} {c : ℝ} (hf : Summable f)
     (hodd : ∀ n, f (2 * n + 1) = f n / c) :
     ∑' n : ℕ, 2 * (-1) ^ n * f n = 2 * (1 - 2 / c) * ∑' n : ℕ, f n := by
-  by_cases hf : Summable f
-  swap
-  · have hg : ¬ Summable (fun n => 2 * (-1 : ℝ) ^ n * f n) := by
-      intro hs
-      apply hf
-      have habs : Summable fun n => |2 * (-1 : ℝ) ^ n * f n| := hs.abs
-      have h2 : Summable fun n => |f n| := by
-        refine (habs.div_const 2).congr fun n => ?_
-        rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, abs_two]
-        ring
-      exact summable_abs_iff.mp h2
-    rw [tsum_eq_zero_of_not_summable hg, tsum_eq_zero_of_not_summable hf, mul_zero]
-  rcases eq_or_ne c 0 with hc | hc
-  · subst hc
-    have hodd0 : ∀ n, f (2 * n + 1) = 0 := fun n => by rw [hodd, div_zero]
-    have hfe : Summable fun n => f (2 * n) :=
-      hf.comp_injective (mul_right_injective₀ two_ne_zero)
-    have hfo : Summable fun n => f (2 * n + 1) := by
-      simp only [hodd0]
-      exact summable_zero
-    have hF := tsum_even_add_odd hfe hfo
-    have e1 : ∀ k, 2 * (-1 : ℝ) ^ (2 * k) * f (2 * k) = 2 * f (2 * k) := by
-      intro k
-      rw [pow_mul]
-      norm_num
-    have h1 : Summable fun k => 2 * (-1 : ℝ) ^ (2 * k) * f (2 * k) := by
-      simp only [e1]
-      exact hfe.mul_left 2
-    have h2 : Summable fun k => 2 * (-1 : ℝ) ^ (2 * k + 1) * f (2 * k + 1) := by
-      simp only [hodd0, mul_zero]
-      exact summable_zero
-    have hg := tsum_even_add_odd (f := fun n => 2 * (-1 : ℝ) ^ n * f n) h1 h2
-    rw [← hg, ← hF]
-    simp only [e1, hodd0, mul_zero, tsum_zero, add_zero, tsum_mul_left, div_zero, sub_zero,
-      mul_one]
-  have hfe : Summable fun n => f (2 * n) :=
-    hf.comp_injective (mul_right_injective₀ two_ne_zero)
-  have hfo : Summable fun n => f (2 * n + 1) := by
-    simp only [hodd]
-    exact hf.div_const _
-  have hsplit := tsum_even_add_odd hfe hfo
-  have e1 : ∀ k, 2 * (-1 : ℝ) ^ (2 * k) * f (2 * k) = 2 * f (2 * k) := by
-    intro k
-    rw [pow_mul]
-    norm_num
-  have e2 : ∀ k, 2 * (-1 : ℝ) ^ (2 * k + 1) * f (2 * k + 1) = -(2 * f (2 * k + 1)) := by
-    intro k
-    rw [pow_succ, pow_mul]
-    norm_num
-  have h1 : Summable fun k => 2 * (-1 : ℝ) ^ (2 * k) * f (2 * k) := by
-    simp only [e1]
-    exact hfe.mul_left 2
-  have h2 : Summable fun k => 2 * (-1 : ℝ) ^ (2 * k + 1) * f (2 * k + 1) := by
-    simp only [e2]
-    exact (hfo.mul_left 2).neg
-  have hg := tsum_even_add_odd (f := fun n => 2 * (-1 : ℝ) ^ n * f n) h1 h2
-  simp only [e1, e2] at hg
-  have ho : ∑' n, f (2 * n + 1) = (∑' n, f n) / c := by
-    simp only [hodd]
-    exact tsum_div_const
-  have he : ∑' n, f (2 * n) = ∑' n, f n - (∑' n, f n) / c := by
-    rw [← ho]
-    linarith
-  rw [← hg, tsum_neg, tsum_mul_left, tsum_mul_left, ho, he]
-  field_simp
-  ring
+  have he : HasSum (fun n => f (2 * n)) (∑' n, f (2 * n)) :=
+    (hf.comp_injective (mul_right_injective₀ two_ne_zero)).hasSum
+  have ho : HasSum (fun n => f (2 * n + 1)) ((∑' n, f n) / c) := by
+    simpa only [hodd] using hf.hasSum.div_const c
+  have hg := HasSum.even_add_odd (f := fun n => 2 * (-1 : ℝ) ^ n * f n)
+    (by simpa [pow_mul] using he.mul_left 2)
+    (by simpa [pow_succ, pow_mul] using (ho.mul_left 2).neg)
+  rw [hg.tsum_eq]
+  linear_combination -2 * (he.even_add_odd ho).tsum_eq
 
-private lemma tsum_alternating_eq {j : ℕ} :
+private lemma tsum_alternating_eq {j : ℕ} (hj : j ≠ 0) :
     ∑' n : ℕ, 2 * (-1) ^ n * w (n + 1) ^ j =
       2 * (1 - 2 / 4 ^ j) * ∑' n : ℕ, w (n + 1) ^ j :=
-  tsum_alternating_aux fun n => by
+  tsum_alternating_aux (summable_w_pow hj) fun n => by
     rw [show 2 * n + 1 + 1 = 2 * n + 2 by ring, w_two_mul, div_pow]
 
 private lemma riemannZeta_eq_tsum_w {j : ℕ} (hj : j ≠ 0) :
@@ -382,10 +325,7 @@ private lemma boundedSum_succ (k N : ℕ) :
     intro m
     have hiff : (∀ i, (m.1 i : ℕ) ≤ N) ↔ (m.1 0 : ℕ) ≤ N :=
       ⟨fun h => h 0, fun h i => le_trans (PNat.coe_le_coe _ _ |>.2 (m.2 (Fin.zero_le i))) h⟩
-    rw [Fin.prod_univ_succ]
-    by_cases h0 : (m.1 0 : ℕ) ≤ N
-    · rw [ite_eq_left (hiff.2 h0), ite_eq_left h0]
-    · rw [ite_eq_right (mt hiff.1 h0), ite_eq_right h0, zero_mul]
+    simp only [hiff, Fin.prod_univ_succ, ite_mul, zero_mul]
   rw [boundedSum, tsum_congr h, tsum_succ_eq k (fun a => if (a : ℕ) ≤ N then wE a else 0)]
   simp only [ite_mul, zero_mul]
   exact tsum_pnat_eq_sum_range N (fun n => wE n * boundedSum k n)
@@ -483,7 +423,7 @@ public theorem starValue_replicate_two_eq (k : ℕ) :
   set z : ℝ := ∑' n : ℕ, w (n + 1) ^ (j + 1) with hz_def
   have hS : S = 2 * (1 - 2 / 4 ^ (j + 1)) * z := by
     rw [hS_def, starValue_replicate_eq, tsum_tuple_eq, (hasSum_trunc j).tsum_eq,
-      tsum_alternating_eq]
+      tsum_alternating_eq (Nat.succ_ne_zero j)]
   have hZ : riemannZeta (2 * ((j + 1 : ℕ) : ℂ)) = (z : ℂ) :=
     riemannZeta_eq_tsum_w (Nat.succ_ne_zero j)
   have hzB : z = (-1) ^ (j + 1 + 1) * 2 ^ (2 * (j + 1) - 1) * Real.pi ^ (2 * (j + 1)) *

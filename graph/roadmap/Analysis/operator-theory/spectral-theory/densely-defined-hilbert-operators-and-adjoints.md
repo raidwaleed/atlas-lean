@@ -8,20 +8,17 @@ $$\langle Tx,y\rangle_K=\langle x,z\rangle_H\quad\text{for every }x\in D(T).$$
 
 Density makes $z$ unique; define $T^*y=z$ on this domain. The adjoint need not have dense domain for an arbitrary densely defined $T$. An operator $A$ on $H$ is self-adjoint when $D(A)=D(A^*)$ and the two operators have the same value on that domain. For composable operators, the domain of the composition contains exactly the vectors whose image lies in the next domain.
 
-## Depends on
-
-- [Hilbert-space Riesz representation](../../hilbert-spaces/riesz-representation-hilbert.md)
-
-## Proof depends on
-
-- [Cauchy–Schwarz](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
-
 ## Definitions
 
 - [The adjoint of a partial linear map](partial-hilbert-operators/adjoint-of-a-partial-linear-map.md) gives its full domain and its values for dense and non-dense domains.
 - [Closedness of a partial linear map](partial-hilbert-operators/closed-partial-linear-map.md) is closedness of the graph in the product topology.
 
 The natural composition of $A$ and $B$ has domain $\{x\in D(B):Bx\in D(A)\}$.
+
+## Related topics
+
+- [Hilbert-space Riesz representation](../../hilbert-spaces/riesz-representation-hilbert.md)
+- [Cauchy–Schwarz](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources
 

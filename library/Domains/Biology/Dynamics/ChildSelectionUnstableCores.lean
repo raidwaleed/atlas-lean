@@ -267,8 +267,10 @@ private theorem differentiableAt_mul_prod [Fintype M] (F : M → ℝ → ℝ) (x
     (hF : ∀ m, DifferentiableAt ℝ (F m) (x m)) (a : ℝ) :
     DifferentiableAt ℝ (fun y : M → ℝ => a * ∏ m, F m (y m)) x := by
   classical
+  have hd (m : M) : DifferentiableAt ℝ (fun y : M → ℝ => F m (y m)) x :=
+    (hF m).comp x (differentiable_apply m x)
   have h := HasFDerivAt.finsetProd (u := univ) (g := fun m (y : M → ℝ) => F m (y m))
-    (fun m _ => ((hF m).comp x (differentiable_apply m x)).hasFDerivAt)
+    (fun m _ => (hd m).hasFDerivAt)
   exact h.differentiableAt.const_mul a
 
 /-- The derivative of `t ↦ (t / (1 + b t)) ^ s` at a positive point. -/

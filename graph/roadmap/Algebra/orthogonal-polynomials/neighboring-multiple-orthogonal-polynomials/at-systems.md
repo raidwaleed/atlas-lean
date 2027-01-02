@@ -1,6 +1,6 @@
 # Interlacing for an AT system of measures
 
-Let $r\ge 1$ and let $\mu_1,\ldots,\mu_r$ be distinct positive Borel measures on $[a,b]$. Write $d\mu_j=w_j\,d\mu$, where $\mu$ is a common positive Borel measure on $[a,b]$ whose support contains infinitely many points, and each density $w_j$ is continuous on $[a,b]$. Assume that the measures form an AT system on $[a,b]$: at every multi-index $\boldsymbol m=(m_1,\ldots,m_r)$ of nonnegative integers, the weighted monomials form a Chebyshev system on $[a,b]$. The list consists of $x^\ell w_j(x)$ for $1\le j\le r$ and $0\le\ell<m_j$: its evaluation matrix at any $|\boldsymbol m|=\sum_j m_j$ distinct points of $[a,b]$ is nonsingular.
+Let $r\ge 1$ and let $\mu_1,\ldots,\mu_r$ be distinct positive Borel measures on $[a,b]$. Write $d\mu_j=w_j\,d\mu$, where $\mu$ is a common finite positive Borel measure on $[a,b]$ whose support contains infinitely many points, and each density $w_j$ is continuous on $[a,b]$. Assume that the measures form an AT system on $[a,b]$: at every multi-index $\boldsymbol m=(m_1,\ldots,m_r)$ of nonnegative integers, the weighted monomials form a Chebyshev system on $[a,b]$. The list consists of $x^\ell w_j(x)$ for $1\le j\le r$ and $0\le\ell<m_j$: its evaluation matrix at any $|\boldsymbol m|=\sum_j m_j$ distinct points of $[a,b]$ is nonsingular.
 
 For $\boldsymbol n=(n_1,\ldots,n_r)$ with nonnegative integer components, let $P_{\boldsymbol n}$ be the monic type II multiple orthogonal polynomial of degree $N=\sum_j n_j$. Its defining conditions are
 

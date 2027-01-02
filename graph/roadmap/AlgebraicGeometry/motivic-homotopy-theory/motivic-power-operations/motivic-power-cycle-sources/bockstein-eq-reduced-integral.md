@@ -1,6 +1,7 @@
 # Bockstein eq reduced integral
 
-The mod-ℓ Bockstein is the reduction of the integral Bockstein: for a prime ℓ, the given
+The mod-ℓ Bockstein is the reduction of the integral Bockstein: for every natural number ℓ
+(the prime case of Voevodsky §§6, 8 is a special case), the given
 coefficient complex system `B` (over a field $k$, with Nisnevich sheafification and the
 correspondence laws and additivity), the reduced free Nisnevich system `F`, a pointed space $X$,
 integers $p, q$, and cone data `I` and `M` in weight $q$ for the sequences

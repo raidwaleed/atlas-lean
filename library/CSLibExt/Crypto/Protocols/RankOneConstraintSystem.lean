@@ -355,54 +355,6 @@ private noncomputable abbrev circuitR1CS (c : ArithmeticCircuit F (Fin k) ι) {m
   C := Matrix.of fun t => Pi.single (witnessVar k m t) 1
   ℓ_lt_n := by omega
 
-/-- In the variables of `circuitR1CS`, the forms of the gates of a multiplication gate's
-operands give their values, provided the earlier gates' forms do. -/
-private theorem leftForm_rightForm_dotProduct (c : ArithmeticCircuit F (Fin k) ι) {m : ℕ}
-    (e : {i : Fin c.size // ∃ x y, c.gate i = .mul x y} ≃ Fin m) {a : Fin k → F}
-    {v : Fin (k + m + 1) → F} (hone : v (oneVar k m) = 1)
-    (hinput : ∀ j, v (inputVar k m j) = a j) (i : Fin c.size)
-    (x y : ArithmeticOperand F (Fin k) i) (hg : c.gate i = .mul x y)
-    (hprev : ∀ j : Fin c.size, j < i → circuitForm c e j ⬝ᵥ v = c.evaluateNode a j) :
-    leftForm c e i ⬝ᵥ v * rightForm c e i ⬝ᵥ v = c.evaluateNode a i := by
-  have hprev' : ∀ j : Fin i.val, circuitForm c e ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ ⬝ᵥ v =
-      c.evaluateNode a ⟨j.val, Nat.lt_trans j.isLt i.isLt⟩ :=
-    fun j => hprev _ (Fin.mk_lt_of_lt_val j.isLt)
-  rw [leftForm, rightForm, hg, ArithmeticCircuit.evaluateNode.eq_1, hg]
-  simp only [gateLeft, gateRight, operandForm_dotProduct hone hinput hprev',
-    ArithmeticGate.evaluate]
-
-/-- The form of a multiplication gate is its variable. -/
-private theorem circuitForm_of_mul (c : ArithmeticCircuit F (Fin k) ι) {m : ℕ}
-    (e : {i : Fin c.size // ∃ x y, c.gate i = .mul x y} ≃ Fin m) (i : Fin c.size)
-    (x y : ArithmeticOperand F (Fin k) i) (hg : c.gate i = .mul x y) :
-    circuitForm c e i = Pi.single (witnessVar k m (e ⟨i, x, y, hg⟩)) 1 := by
-  have hgate : ∀ prev : Fin i.val → Fin (k + m + 1) → F,
-      gateForm (oneVar k m) (inputVar k m) (mulSlot c e i) prev (c.gate i) =
-        Pi.single (mulSlot c e i) 1 := by
-    intro prev
-    rw [hg]
-    rfl
-  rw [circuitForm, nodeForm.eq_1, hgate, mulSlot, dite_eq_left ⟨x, y, hg⟩]
-
-private theorem circuitR1CS_A_mulVec (c : ArithmeticCircuit F (Fin k) ι) {m : ℕ}
-    (e : {i : Fin c.size // ∃ x y, c.gate i = .mul x y} ≃ Fin m)
-    (v : Fin (circuitR1CS c e).n → F) (t : Fin m) :
-    ((circuitR1CS c e).A *ᵥ v) t = leftForm c e (e.symm t) ⬝ᵥ v :=
-  rfl
-
-private theorem circuitR1CS_B_mulVec (c : ArithmeticCircuit F (Fin k) ι) {m : ℕ}
-    (e : {i : Fin c.size // ∃ x y, c.gate i = .mul x y} ≃ Fin m)
-    (v : Fin (circuitR1CS c e).n → F) (t : Fin m) :
-    ((circuitR1CS c e).B *ᵥ v) t = rightForm c e (e.symm t) ⬝ᵥ v :=
-  rfl
-
-private theorem circuitR1CS_C_mulVec (c : ArithmeticCircuit F (Fin k) ι) {m : ℕ}
-    (e : {i : Fin c.size // ∃ x y, c.gate i = .mul x y} ≃ Fin m)
-    (v : Fin (circuitR1CS c e).n → F) (t : Fin m) :
-    ((circuitR1CS c e).C *ᵥ v) t = v (witnessVar k m t) := by
-  change Pi.single (witnessVar k m t) (1 : F) ⬝ᵥ v = v (witnessVar k m t)
-  rw [single_dotProduct, one_mul]
-
 /-- **Arithmetic circuits are expressed by R1CS.** Let $F$ be a ring and let $c$ be an arithmetic
 circuit over $F$ with inputs $a = (a_0, \dots, a_{k-1}) \in F^k$, outputs indexed by a type $\iota$
 and $m$ multiplication gates (gates that multiply two operands, also when an operand is a constant).
@@ -430,58 +382,62 @@ theorem exists_of_arithmeticCircuit (c : ArithmeticCircuit F (Fin k) ι) {m : �
         (∀ W : S.Witness, S.IsSatisfying (a ∘ Fin.cast h) W ↔
           W = fun t => c.evaluateNode a (σ t)) ∧
         c.evaluate a = O *ᵥ S.z (a ∘ Fin.cast h) (fun t => c.evaluateNode a (σ t)) := by
-  let e := Finite.equivFinOfCardEq hm
-  have hlen : (circuitR1CS c e).n - (circuitR1CS c e).ℓ - 1 = m := by
+  let G := {i : Fin c.size // ∃ x y, c.gate i = .mul x y}
+  let e : G ≃ Fin m := Finite.equivFinOfCardEq hm
+  let S := circuitR1CS c e
+  have hlen : S.n - S.ℓ - 1 = m := by
     change k + m + 1 - k - 1 = m
     omega
-  refine ⟨circuitR1CS c e, rfl, (finCongr hlen).trans e.symm,
+  let σ := (finCongr hlen).trans e.symm
+  refine ⟨S, rfl, σ,
     Matrix.of fun b => operandForm (oneVar k m) (inputVar k m) (circuitForm c e) (c.output b),
     rfl, rfl, fun a => ?_⟩
   -- The entries of `z` at the variables of the constant, the inputs and the gates.
-  have hone : ∀ W : (circuitR1CS c e).Witness,
-      (circuitR1CS c e).z (a ∘ Fin.cast rfl) W (oneVar k m) = 1 := fun W =>
-    z_apply_eq_one _ _ W _ (by change m = k + m + 1 - k - 1; omega)
-  have hinput : ∀ (W : (circuitR1CS c e).Witness) (j : Fin k),
-      (circuitR1CS c e).z (a ∘ Fin.cast rfl) W (inputVar k m j) = a j := fun W j =>
-    z_apply_eq_instance _ _ W j _ (by change m + 1 + j = k + m + 1 - k + j; omega)
-  have hwit : ∀ (W : (circuitR1CS c e).Witness) (t : Fin m),
-      (circuitR1CS c e).z (a ∘ Fin.cast rfl) W (witnessVar k m t) =
-        W (finCongr hlen.symm t) := fun W t =>
-    z_apply_of_lt _ _ W _ (by change (t : ℕ) < k + m + 1 - k - 1; omega)
-  -- The gate values, numbered by `σ`, make every gate's form give its value.
-  have hforms₀ : ∀ i, circuitForm c e i ⬝ᵥ (circuitR1CS c e).z (a ∘ Fin.cast rfl)
-      (fun t => c.evaluateNode a ((finCongr hlen).trans e.symm t)) = c.evaluateNode a i := by
-    refine nodeForm_dotProduct c (hone _) (hinput _) (fun i x y hg _ => ?_)
+  let v := S.z (a ∘ Fin.cast rfl)
+  have hone (W : S.Witness) : v W (oneVar k m) = 1 :=
+    z_apply_eq_one S _ W _ hlen.symm
+  have hinput (W : S.Witness) (j : Fin k) : v W (inputVar k m j) = a j :=
+    z_apply_eq_instance S _ W j _ (by change m + 1 + j = k + m + 1 - k + j; omega)
+  have hwit (W : S.Witness) (i : G) : v W (witnessVar k m (e i)) = W (σ.symm i) :=
+    z_apply_of_lt S _ W _ (σ.symm i).isLt
+  -- Once the earlier forms are correct, the row fixes exactly this gate's witness entry.
+  let earlier (W : S.Witness) (i : G) := ∀ j : Fin c.size, j < i.val →
+    circuitForm c e j ⬝ᵥ v W = c.evaluateNode a j
+  have row (W : S.Witness) (i : G) (hprev : earlier W i) :
+      (S.A *ᵥ v W) (e i) * (S.B *ᵥ v W) (e i) = (S.C *ᵥ v W) (e i) ↔
+        W (σ.symm i) = c.evaluateNode a i := by
+    change leftForm c e (e.symm (e i)) ⬝ᵥ v W * rightForm c e (e.symm (e i)) ⬝ᵥ v W =
+      Pi.single (witnessVar k m (e i)) 1 ⬝ᵥ v W ↔ _
+    rw [Equiv.symm_apply_apply, single_one_dotProduct, hwit, eq_comm]
+    obtain ⟨x, y, hg⟩ := i.property
+    have hprev' : ∀ j : Fin i.val, circuitForm c e ⟨j.val, Nat.lt_trans j.isLt i.val.isLt⟩ ⬝ᵥ v W =
+        c.evaluateNode a ⟨j.val, Nat.lt_trans j.isLt i.val.isLt⟩ :=
+      fun j => hprev _ (Fin.mk_lt_of_lt_val j.isLt)
+    rw [leftForm, rightForm, hg, ArithmeticCircuit.evaluateNode.eq_1, hg]
+    simp only [gateLeft, gateRight, operandForm_dotProduct (hone W) (hinput W) hprev',
+      ArithmeticGate.evaluate]
+  have forms (W : S.Witness) (h : ∀ i : G, earlier W i → W (σ.symm i) = c.evaluateNode a i) :
+      ∀ i, circuitForm c e i ⬝ᵥ v W = c.evaluateNode a i := by
+    refine nodeForm_dotProduct c (hone W) (hinput W) (fun i x y hg hprev => ?_)
     rw [mulSlot, dite_eq_left ⟨x, y, hg⟩, hwit]
-    simp
+    exact h _ hprev
+  let values : S.Witness := fun t => c.evaluateNode a (σ t)
+  have hvalues (i : G) : values (σ.symm i) = c.evaluateNode a i := by
+    simp only [values, Equiv.apply_symm_apply]
+  have hforms₀ := forms values (fun i _ => hvalues i)
   refine ⟨fun W => ⟨fun hW => ?_, fun hW => ?_⟩, ?_⟩
   · -- A satisfying witness holds the gate values.
     have hsat := (isSatisfying_iff _ _ W).1 hW
-    have hforms : ∀ i,
-        circuitForm c e i ⬝ᵥ (circuitR1CS c e).z (a ∘ Fin.cast rfl) W = c.evaluateNode a i := by
-      refine nodeForm_dotProduct c (hone W) (hinput W) (fun i x y hg hprev => ?_)
-      have ht := hsat (e ⟨i, x, y, hg⟩)
-      rw [circuitR1CS_A_mulVec, circuitR1CS_B_mulVec, circuitR1CS_C_mulVec,
-        Equiv.symm_apply_apply] at ht
-      rw [mulSlot, dite_eq_left ⟨x, y, hg⟩, ← ht]
-      exact leftForm_rightForm_dotProduct c e (hone W) (hinput W) i x y hg hprev
+    have hgate := fun i hprev => (row W i hprev).mp (hsat (e i))
+    have hforms := forms W hgate
     funext t
-    obtain ⟨x, y, hg⟩ := ((finCongr hlen).trans e.symm t).2
-    have hval := hforms ((finCongr hlen).trans e.symm t)
-    rw [circuitForm_of_mul c e _ x y hg, single_dotProduct, one_mul, hwit] at hval
-    rw [← hval]
-    congr 1
-    ext
-    simp
+    simpa only [Equiv.symm_apply_apply] using hgate (σ t) (fun j _ => hforms j)
   · -- The gate values satisfy every constraint.
     subst hW
     rw [isSatisfying_iff]
     intro t
-    obtain ⟨x, y, hg⟩ := (e.symm t).2
-    rw [circuitR1CS_A_mulVec, circuitR1CS_B_mulVec, circuitR1CS_C_mulVec,
-      leftForm_rightForm_dotProduct c e (hone _) (hinput _) _ x y hg (fun j _ => hforms₀ j),
-      hwit]
-    simp
+    obtain ⟨i, rfl⟩ := e.surjective t
+    exact (row values i (fun j _ => hforms₀ j)).mpr (hvalues i)
   · -- The outputs are linear in `z`.
     funext b
     exact (operandForm_dotProduct (hone _) (hinput _) hforms₀ (c.output b)).symm

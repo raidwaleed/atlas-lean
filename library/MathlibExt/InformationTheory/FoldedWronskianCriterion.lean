@@ -12,6 +12,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import MathlibExt.Algebra.Polynomial.FoldedWronskian
 
 import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.RingTheory.Polynomial.Pochhammer
 
 /-!
 # Folded and classical Wronskian criteria

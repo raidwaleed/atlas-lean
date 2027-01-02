@@ -38,7 +38,7 @@ initial histogram and shock positions are not prescribed.
 - [Euler circuit criterion for directed multigraphs](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/hierholzer-s-algorithm-for-euler-circuits/exists-is-euler-circuit-iff.md)
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
-- [Admissibility of decreasing Burgers jumps](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-decreasing-jump-admissible.md)
+- [Admissibility of decreasing Burgers jumps](../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/burgers-decreasing-jump-admissible.md)
 
 ## Expansion
 

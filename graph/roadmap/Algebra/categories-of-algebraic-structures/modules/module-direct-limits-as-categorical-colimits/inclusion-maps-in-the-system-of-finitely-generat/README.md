@@ -15,4 +15,4 @@ Source: Mathlib, [`Module.fgSystem`](https://github.com/leanprover-community/mat
 
 ## In Mathlib
 
-- [`Submodule.FG.exists_rTensor_fg_inclusion_eq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Colimit/TensorProduct.lean#L29 "Submodule.FG.exists_rTensor_fg_inclusion_eq") — The one-stage form of equality after enlarging the stage: both tensors start in the same finitely generated submodule.
+- [`Submodule.FG.exists_rTensor_fg_inclusion_eq`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Colimit/TensorProduct.lean#L32 "Submodule.FG.exists_rTensor_fg_inclusion_eq") — The one-stage form of equality after enlarging the stage: both tensors start in the same finitely generated submodule.

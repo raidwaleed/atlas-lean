@@ -314,8 +314,6 @@ private theorem polyPut {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTi
     IsPolyTime (fun s => put (f s) (g s)) :=
   polyAppend (hf.comp polyDelimit) hg
 
-private theorem polyId : IsPolyTime (fun s : Bits => s) := polyDecode polyEncode
-
 private theorem polyLe {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun s => decide ((f s).length ≤ (g s).length)) :=
   (polyPair hg hf).comp polyLengthLe

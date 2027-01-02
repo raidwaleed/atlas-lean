@@ -9,7 +9,7 @@ The empty product is $1$, and $1/k$ is taken in $\mathbb F_q$.
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md)
+- [Summing the Frobenius iterates of a field element](../../../structure-of-finite-fields/trace-as-a-sum-of-frobenius-powers/summing-the-frobenius-iterates-of-a-field-elemen.md), for the trace to $\mathbb F_q$
 
 ## Proof depends on
 

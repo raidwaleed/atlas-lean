@@ -114,27 +114,10 @@ theorem godementPresheaf_isSheaf
     (godementPresheaf F).IsSheaf := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι U sf hcomp
-  classical
-  have hcomp_apply : ∀ (i j : ι) (x : X) (hi : x ∈ U i) (hj : x ∈ U j),
-      sf i ⟨x, hi⟩ = sf j ⟨x, hj⟩ := by
-    intro i j x hi hj
-    have h := hcomp i j
-    have h2 := congrFun h ⟨x, ⟨hi, hj⟩⟩
-    exact h2
-  have hex : ∀ x : ↥(iSup U), ∃ i, (x : X) ∈ U i :=
-    fun x => TopologicalSpace.Opens.mem_iSup.mp x.2
-  choose idx hidx using hex
-  refine ⟨fun x => sf (idx x) ⟨(x : X), hidx x⟩, ?_, ?_⟩
-  · intro i
-    funext y
-    change sf (idx ⟨(y : X), le_iSup U i y.2⟩) ⟨(y : X), hidx _⟩ = sf i y
-    exact hcomp_apply _ _ _ _ _
-  · intro s' hs'
-    funext x
-    have h := hs' (idx x)
-    have h2 := congrFun h ⟨(x : X), hidx x⟩
-    change s' x = sf (idx x) ⟨(x : X), hidx x⟩
-    exact h2
+  choose idx hidx using fun x : ↥(iSup U) => Opens.mem_iSup.mp x.2
+  exact ⟨fun x => sf (idx x) ⟨x, hidx x⟩,
+    fun i => funext fun y => congrFun (hcomp _ i) ⟨y, hidx ⟨y, le_iSup U i y.2⟩, y.2⟩,
+    fun s' hs' => funext fun x => congrFun (hs' (idx x)) ⟨x, hidx x⟩⟩
 
 /-- The Godement sheaf of `F`, the sheaf of discontinuous sections of its stalk space. -/
 noncomputable def godementSheaf
@@ -152,31 +135,18 @@ noncomputable def godementUnit
 theorem godementUnit_mono
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     Mono (godementUnit F) := by
-  rw [CategoryTheory.Sheaf.Hom.mono_iff_presheaf_mono]
-  apply (NatTrans.mono_iff_mono_app _).mpr
-  intro U
-  rw [AddCommGrpCat.mono_iff_injective]
-  intro s t hst
-  have hpt : ∀ x : ↥U.unop, TopCat.Presheaf.germ F.obj U.unop (x : X) x.2 s =
-      TopCat.Presheaf.germ F.obj U.unop (x : X) x.2 t := by
-    intro x
-    have h2 := congrFun hst x
-    exact h2
-  exact TopCat.Presheaf.section_ext F U.unop s t (fun x hx => hpt ⟨x, hx⟩)
+  rw [CategoryTheory.Sheaf.Hom.mono_iff_presheaf_mono, NatTrans.mono_iff_mono_app]
+  exact fun U => (AddCommGrpCat.mono_iff_injective _).mpr fun s t hst =>
+    TopCat.Presheaf.section_ext F U.unop s t fun x hx => congrFun hst ⟨x, hx⟩
 
 /-- **The Godement sheaf is flasque**: a family of stalk elements on an open set extends by zero. -/
 theorem godementSheaf_isFlasque
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) :
     TopCat.Sheaf.IsFlasque (godementSheaf F) where
   epi {U V} i := by
-    rw [AddCommGrpCat.epi_iff_surjective]
-    intro b
     classical
-    refine ⟨fun x => if hx : (x : X) ∈ V.unop then b ⟨(x : X), hx⟩ else 0, ?_⟩
-    funext y
-    change (if hx : ((⟨(y : X), i.unop.le y.2⟩ : ↥U.unop) : X) ∈ V.unop
-      then b ⟨_, hx⟩ else 0) = b y
-    rw [dite_eq_left y.2]
+    exact (AddCommGrpCat.epi_iff_surjective _).mpr fun b =>
+      ⟨fun x => if hx : (x : X) ∈ V.unop then b ⟨x, hx⟩ else 0, funext fun y => dite_eq_left y.2⟩
 
 end GodementSheaf
 
@@ -201,16 +171,6 @@ noncomputable def godementComplex
   ShortComplex.mk (godementUnit (godementStage F n))
     (cokernel.π (godementUnit (godementStage F n))) (cokernel.condition _)
 
-private theorem godementComplex_X₁
-    (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
-    (godementComplex F n).X₁ = godementStage F n :=
-  rfl
-
-private theorem godementComplex_X₃
-    (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
-    (godementComplex F n).X₃ = godementStage F (n + 1) :=
-  rfl
-
 /-- The `n`-th Godement short complex `godementComplex F n` is short exact. -/
 theorem godementComplex_shortExact
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}) (n : ℕ) :
@@ -234,11 +194,8 @@ theorem godementGammaSurjective_of_isFlasque_stage
     Function.Surjective ((godementComplex F n).g.hom.app
       (Opposite.op (⊤ : TopologicalSpace.Opens X))) := by
   have : TopCat.Sheaf.IsFlasque (godementComplex F n).X₁ := hK
-  have hepi : Epi ((godementComplex F n).g.hom.app
-      (Opposite.op (⊤ : TopologicalSpace.Opens X))) :=
-    TopCat.Sheaf.IsFlasque.epi_of_shortExact (U := (⊤ : TopologicalSpace.Opens X))
-      (godementComplex_shortExact F n)
-  exact (AddCommGrpCat.epi_iff_surjective _).mp hepi
+  exact (AddCommGrpCat.epi_iff_surjective _).mp
+    (TopCat.Sheaf.IsFlasque.epi_of_shortExact (godementComplex_shortExact F n))
 
 /-- The Godement complexes form a flasque shift resolution of `F` when every `godementComplex F n`
 is surjective on global sections. -/
@@ -248,7 +205,7 @@ theorem flasqueShiftResolution_of_godementGammaSurjective
       (Opposite.op (⊤ : TopologicalSpace.Opens X)))) :
     FlasqueShiftResolution (X := X) F :=
   ⟨godementComplex F, godementComplex_shortExact F, rfl,
-    fun n => godementComplex_X₃ F n, godementComplex_isFlasque_middle F, hΓ⟩
+    fun _ => rfl, godementComplex_isFlasque_middle F, hΓ⟩
 
 /-- The Godement complexes form a flasque shift resolution of `F` when `godementComplex F 0` is
 surjective on global sections and every later stage `godementStage F (n + 1)` is flasque. -/
@@ -257,12 +214,10 @@ theorem flasqueShiftResolution_of_godementStageZero_and_flasqueStages
     (h₀ : Function.Surjective ((godementComplex F 0).g.hom.app
       (Opposite.op (⊤ : TopologicalSpace.Opens X))))
     (hK : ∀ n, TopCat.Sheaf.IsFlasque (godementStage F (n + 1))) :
-    FlasqueShiftResolution (X := X) F := by
-  apply flasqueShiftResolution_of_godementGammaSurjective
-  intro n
-  cases n with
-  | zero => exact h₀
-  | succ n => exact godementGammaSurjective_of_isFlasque_stage F (n + 1) (hK n)
+    FlasqueShiftResolution (X := X) F :=
+  flasqueShiftResolution_of_godementGammaSurjective F fun
+    | 0 => h₀
+    | n + 1 => godementGammaSurjective_of_isFlasque_stage F (n + 1) (hK n)
 
 /-- Every Godement stage of a flasque sheaf is flasque: stage `0` is `F` itself, and each later
 stage is the cokernel of a monomorphism between flasque sheaves. -/
@@ -270,12 +225,10 @@ theorem isFlasque_godementStage
     (F : CategoryTheory.Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u})
     [TopCat.Sheaf.IsFlasque F] (n : ℕ) : TopCat.Sheaf.IsFlasque (godementStage F n) := by
   induction n with
-  | zero => simpa [godementStage] using (inferInstance : TopCat.Sheaf.IsFlasque F)
+  | zero => assumption
   | succ n ih =>
-    have h := godementComplex_shortExact F n
-    have h₃ := @TopCat.Sheaf.IsFlasque.of_shortExact_of_isFlasque₁₂ X _ h
-      (by simpa [godementComplex_X₁] using ih) (godementComplex_isFlasque_middle F n)
-    simpa [godementComplex_X₃] using h₃
+    exact @TopCat.Sheaf.IsFlasque.of_shortExact_of_isFlasque₁₂ X _
+      (godementComplex_shortExact F n) ih (godementComplex_isFlasque_middle F n)
 
 /-- **A flasque sheaf admits a flasque shift resolution**, given by its Godement tower. -/
 theorem flasqueShiftResolution_of_isFlasque

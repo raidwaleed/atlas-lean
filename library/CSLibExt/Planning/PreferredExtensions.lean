@@ -71,9 +71,7 @@ variable {G}
 
 -- Attacking is monotone in the attacking set.
 private theorem attacks_mono {S T : Set A} (h : S ⊆ T) {b : A} (hb : Attacks G S b) :
-    Attacks G T b := by
-  obtain ⟨a, ha, hab⟩ := hb
-  exact ⟨a, h ha, hab⟩
+    Attacks G T b := hb.imp fun _ => And.imp_left (@h _)
 
 /-- **In an argumentation framework, an argument acceptable with respect to $S$ is acceptable with
 respect to every superset of $S$.**
@@ -96,19 +94,12 @@ theorem admissible_insert_and_acceptable {S : Set A} {a a' : A} (hS : Admissible
   -- no member of `S` attacks `a`
   have hnot : ¬ Attacks G S a := by
     rintro ⟨z, hz, hza⟩
-    obtain ⟨y, hy, hyz⟩ := ha z hza
-    exact hS.1 z hz ⟨y, hy, hyz⟩
+    exact hS.1 z hz (ha z hza)
   refine ⟨⟨?_, ?_⟩, acceptable_mono hsub ha'⟩
-  · rintro x hx ⟨y, hy, hyx⟩
-    rcases hx with rfl | hx <;> rcases hy with rfl | hy
-    · exact hnot (ha _ hyx)
-    · exact hnot ⟨y, hy, hyx⟩
-    · exact hnot (hS.2 x hx _ hyx)
-    · exact hS.1 x hx ⟨y, hy, hyx⟩
-  · rintro x hx
-    rcases hx with rfl | hx
-    · exact acceptable_mono hsub ha
-    · exact acceptable_mono hsub (hS.2 x hx)
+  · rintro x (rfl | hx) ⟨y, rfl | hy, hyx⟩
+    exacts [hnot (ha _ hyx), hnot ⟨y, hy, hyx⟩, hnot (hS.2 x hx _ hyx), hS.1 x hx ⟨y, hy, hyx⟩]
+  · rintro x (rfl | hx)
+    exacts [acceptable_mono hsub ha, acceptable_mono hsub (hS.2 x hx)]
 
 /-- **In an argumentation framework, the union of a family of admissible sets that is directed under
 inclusion is admissible.** The empty family has the empty union.
@@ -149,20 +140,17 @@ Source: P. M. Dung, *On the acceptability of arguments and its fundamental role 
 reasoning, logic programming and n-person games*, Artificial Intelligence 77 (1995), Section 2.1,
 Theorem 11 (2), in substance. Derived here: this statement. -/
 theorem exists_preferredExtension_superset {S : Set A} (hS : Admissible G S) :
-    ∃ P, S ⊆ P ∧ PreferredExtension G P := by
-  obtain ⟨P, hSP, hP⟩ := zorn_subset_nonempty {T | Admissible G T}
-    (fun c hc hchain _ => ⟨⋃₀ c, admissible_sUnion hchain.directedOn hc,
-      fun s hs => Set.subset_sUnion_of_mem hs⟩) S hS
-  exact ⟨P, hSP, hP⟩
+    ∃ P, S ⊆ P ∧ PreferredExtension G P :=
+  zorn_subset_nonempty {T | Admissible G T} (fun c hc hchain _ => ⟨⋃₀ c,
+    admissible_sUnion hchain.directedOn hc, fun _ => Set.subset_sUnion_of_mem⟩) S hS
 
 /-- **Every argumentation framework has a preferred extension.**
 
 Source: P. M. Dung, *On the acceptability of arguments and its fundamental role in nonmonotonic
 reasoning, logic programming and n-person games*, Artificial Intelligence 77 (1995), Section 2.1,
 Corollary 12, in substance. Derived here: this statement. -/
-theorem exists_preferredExtension (G : Digraph A) : ∃ P, PreferredExtension G P := by
-  obtain ⟨P, -, hP⟩ := exists_preferredExtension_superset (admissible_empty G)
-  exact ⟨P, hP⟩
+theorem exists_preferredExtension (G : Digraph A) : ∃ P, PreferredExtension G P :=
+  (exists_preferredExtension_superset (admissible_empty G)).imp fun _ => And.right
 
 /-- **In an argumentation framework, a set $S$ is a stable extension exactly when $S$ is the set of
 arguments not attacked by $S$.**
@@ -172,17 +160,8 @@ reasoning, logic programming and n-person games*, Artificial Intelligence 77 (19
 Definition 13, in substance. Derived here: this statement. -/
 theorem stableExtension_iff {S : Set A} :
     StableExtension G S ↔ S = {a | ¬ Attacks G S a} := by
-  constructor
-  · rintro ⟨hcf, hatt⟩
-    ext a
-    exact ⟨fun ha => hcf a ha, fun ha => by_contra fun hna => ha (hatt a hna)⟩
-  · intro h
-    refine ⟨fun a ha => ?_, fun a ha => ?_⟩
-    · rw [h] at ha
-      exact ha
-    · by_contra hna
-      rw [h] at ha
-      exact ha hna
+  rw [Set.Subset.antisymm_iff]
+  exact and_congr Iff.rfl (forall_congr' fun _ => not_imp_comm)
 
 /-- **In an argumentation framework, every stable extension is a preferred extension.**
 
@@ -191,9 +170,7 @@ reasoning, logic programming and n-person games*, Artificial Intelligence 77 (19
 Lemma 14, in substance. Derived here: this statement. -/
 theorem StableExtension.preferredExtension {S : Set A} (h : StableExtension G S) :
     PreferredExtension G S := by
-  have hadm : Admissible G S := by
-    refine ⟨h.1, fun a ha b hba => h.2 b fun hb => h.1 a ha ⟨b, hb, hba⟩⟩
-  refine ⟨hadm, fun T hT hST x hx => ?_⟩
+  refine ⟨⟨h.1, fun a ha b hba => h.2 b fun hb => h.1 a ha ⟨b, hb, hba⟩⟩, fun T hT hST x hx => ?_⟩
   by_contra hxS
   exact hT.1 x hx (attacks_mono hST (h.2 x hxS))
 
@@ -226,41 +203,13 @@ private def nixonDiamond : Digraph Bool := ⟨(· ≠ ·)⟩
 -- A set of booleans is determined by its two memberships.
 private theorem set_bool_cases (S : Set Bool) :
     S = ∅ ∨ S = {true} ∨ S = {false} ∨ S = Set.univ := by
-  by_cases ht : true ∈ S <;> by_cases hf : false ∈ S
-  · right; right; right; ext b; cases b <;> simp [ht, hf]
-  · right; left; ext b; cases b <;> simp [ht, hf]
-  · right; right; left; ext b; cases b <;> simp [ht, hf]
-  · left; ext b; cases b <;> simp [ht, hf]
+  by_cases ht : true ∈ S <;> by_cases hf : false ∈ S <;> simp [Set.ext_iff, ht, hf]
 
 -- The stable extensions of the Nixon diamond are the two singletons.
 private theorem stableExtension_nixonDiamond (S : Set Bool) :
     StableExtension nixonDiamond S ↔ S = {true} ∨ S = {false} := by
-  rcases set_bool_cases S with rfl | rfl | rfl | rfl
-  · constructor
-    · rintro ⟨-, h⟩
-      obtain ⟨y, hy, -⟩ := h true (Set.notMem_empty _)
-      exact hy.elim
-    · rintro (h | h) <;> exact absurd h (Set.singleton_ne_empty _).symm
-  · simp only [true_or, iff_true]
-    refine ⟨?_, fun a ha => ⟨true, rfl, ?_⟩⟩
-    · rintro x rfl ⟨y, rfl, hy⟩
-      exact hy rfl
-    · cases a
-      · exact (by decide : true ≠ false)
-      · exact absurd rfl ha
-  · simp only [or_true, iff_true]
-    refine ⟨?_, fun a ha => ⟨false, rfl, ?_⟩⟩
-    · rintro x rfl ⟨y, rfl, hy⟩
-      exact hy rfl
-    · cases a
-      · exact absurd rfl ha
-      · exact (by decide : false ≠ true)
-  · constructor
-    · intro h
-      exact (h.1 true (Set.mem_univ _) ⟨false, Set.mem_univ _, (by decide : false ≠ true)⟩).elim
-    · rintro (h | h)
-      · exact absurd (h ▸ Set.mem_univ false : false ∈ ({true} : Set Bool)) (by simp)
-      · exact absurd (h ▸ Set.mem_univ true : true ∈ ({false} : Set Bool)) (by simp)
+  rcases set_bool_cases S with rfl | rfl | rfl | rfl <;>
+    simp [stableExtension_iff, Set.ext_iff, Attacks, nixonDiamond]
 
 /-- **In the Nixon diamond, two arguments that attack each other, the preferred extensions and the
 stable extensions are the two singletons.**
@@ -272,18 +221,13 @@ theorem nixonDiamond_extensions :
     ∃ G : Digraph Bool, (∀ a b, G.Adj a b ↔ a ≠ b) ∧
       ∀ S, (PreferredExtension G S ↔ S = {true} ∨ S = {false}) ∧
         (StableExtension G S ↔ S = {true} ∨ S = {false}) := by
-  refine ⟨nixonDiamond, fun a b => Iff.rfl, fun S => ⟨?_, stableExtension_nixonDiamond S⟩⟩
-  constructor
-  · intro h
-    have htrue : Admissible nixonDiamond {true} :=
-      ((stableExtension_nixonDiamond _).2 (Or.inl rfl)).preferredExtension.1
-    rcases set_bool_cases S with rfl | rfl | rfl | rfl
-    · exact absurd ((h.2 htrue (Set.empty_subset _)) (Set.mem_singleton true))
-        (Set.notMem_empty _)
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-    · exact (h.1.1 true (Set.mem_univ _) ⟨false, Set.mem_univ _, (by decide : false ≠ true)⟩).elim
-  · intro h
-    exact ((stableExtension_nixonDiamond S).2 h).preferredExtension
+  refine ⟨nixonDiamond, fun a b => Iff.rfl, fun S => ⟨⟨fun h => ?_, fun h =>
+    ((stableExtension_nixonDiamond S).2 h).preferredExtension⟩, stableExtension_nixonDiamond S⟩⟩
+  rcases set_bool_cases S with rfl | hS | hS | rfl
+  · have htrue := ((stableExtension_nixonDiamond {true}).2 (Or.inl rfl)).preferredExtension.1
+    exact (h.2 htrue (Set.empty_subset _) rfl).elim
+  · exact Or.inl hS
+  · exact Or.inr hS
+  · exact (h.1.1 true trivial ⟨false, trivial, Bool.false_ne_true⟩).elim
 
 end Cslib.Planning.Argumentation

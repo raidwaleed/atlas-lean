@@ -1,4 +1,4 @@
-# Banach lattices of signed measures and weak compactness: core results
+# Banach spaces and lattices of measures: core results
 
 Banach spaces and lattices of signed, complex and finitely additive measures: norm, order, weak compactness, and duality with spaces of continuous and bounded measurable functions.
 

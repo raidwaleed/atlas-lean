@@ -212,7 +212,7 @@ theorem isTimeLottery_sure (x : Set.Icc w b) (t : T) : IsTimeLottery x (sure x t
   classical
   simp only [sure, StdSimplex.weights_single, Finsupp.mem_support_iff, Finsupp.single_apply,
     ne_eq, ite_eq_right_iff, one_ne_zero, imp_false, not_not] at ho
-  rw [← ho]
+  rw [ho]
 
 /- The mean date of a degenerate lottery is its date.
 

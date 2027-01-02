@@ -2,6 +2,9 @@
 
 Divisibility, factorization and individual primes: divisors, greatest common divisors, Bézout's identity, coprimality and prime factorization; special prime families, primality criteria, pseudoprimes, Carmichael numbers, Fermat and Mersenne numbers.
 
+Mathematics Subject Classification (MSC2020): 11A41.
+
+- [Prime numbers: core results](prime-numbers-core-results.md)
 - [Divisibility and factorization of integers](divisibility-factorization/README.md)
 - [Primality tests and pseudoprimes](primality-tests-pseudoprimes/README.md)
 - [Special classes of primes](special-primes/README.md)

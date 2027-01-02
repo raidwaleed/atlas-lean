@@ -175,7 +175,7 @@ private lemma orbit_add (p : Ideal (DualPoly m)) (g h : Point m) :
   ext q; simp only [mem_orbit, tr_zero]
 
 private lemma x_avoid (p : Ideal (DualPoly m)) (hp : X none ∉ p) (g : Point m) :
-    X none ∉ p.comap (τ g) := by
+    X none ∉ p.comap (RingHomClass.toRingHom (τ g)) := by
   change tr g (X none) ∉ p
   rwa [tr_x, p.unit_mul_mem_iff_mem (g.2.toMul.isUnit.map C)]
 
@@ -1255,6 +1255,7 @@ public theorem independent {ι β : Type} {S T J : ℕ} (hm : m ≤ 2) (hs : 0 <
   let Q : DualPoly m := ∑ l, monomial (b l) (c l)
   have hc (d : Index m) : Q.coeff d = ∑ l, if b l = d then c l else 0 := by
     simp [Q,coeff_monomial]
+    simp [eq_comm]
   have hbox : box T S Q := by
     intro d hd
     obtain ⟨l,_,hl⟩ := exists_ne_zero_of_sum_ne_zero (hc d ▸ mem_support_iff.mp hd)

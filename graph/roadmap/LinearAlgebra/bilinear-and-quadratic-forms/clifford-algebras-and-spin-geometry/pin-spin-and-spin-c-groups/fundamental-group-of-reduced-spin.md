@@ -30,7 +30,7 @@ fundamental group is trivial.
 - [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md)
 - [Cartan retraction of the reduced spin group](cartan-retraction-of-reduced-spin.md)
 - [A maximal compact subgroup of the reduced spin group](maximal-compact-of-reduced-spin.md)
-- [Homotopy invariance of homotopy groups](../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [Homotopy invariance of homotopy groups](../../../../Topology/not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [Spin in dimension one](spin-in-dimension-one.md)
 - [The spin circle and the squaring map](spin-circle-and-squaring.md)
 - [The universal spin cover of the rotation group](universal-spin-cover-of-rotations.md)

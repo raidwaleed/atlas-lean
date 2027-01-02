@@ -2,6 +2,9 @@
 
 Almost-sure behaviour of sums of independent variables: strong and weak laws of large numbers, Kolmogorov's three-series theorem and maximal inequality, truncation techniques, the law of the iterated logarithm, and the Monte Carlo variance rate of sample means.
 
+Mathematics Subject Classification (MSC2020): 60F15.
+
+- [Laws of large numbers and other almost sure limits: core results](laws-of-large-numbers-and-other-core-results.md)
 - [Kolmogorov's three-series theorem](kolmogorov-s-three-series-theorem/README.md)
 - [Exponentially fast almost sure decay](exponentially-fast-almost-sure-decay.md)
 - [A logarithmic moment and exponentially weighted random series](log-moment-and-exponentially-weighted-random-series.md)
@@ -20,6 +23,7 @@ Almost-sure behaviour of sums of independent variables: strong and weak laws of 
 - [Iterated logarithm laws and strong approximation](iterated-logarithm-and-strong-approximation/README.md)
 - [Limit theorems for dependent sequences](limit-theorems-for-dependent-sequences/README.md)
 - [Moment inequalities for sums](moment-inequalities-for-sums/README.md)
+- [Convergence in mean and moment inequalities for sums](convergence-in-mean/README.md)
 - [Strong laws, weak laws and complete convergence](strong-laws-and-complete-convergence/README.md)
 
 ## Related topics

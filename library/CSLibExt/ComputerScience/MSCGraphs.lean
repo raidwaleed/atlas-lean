@@ -198,12 +198,6 @@ private def pasteLE : M.Event ⊕ N.Event → M.Event ⊕ N.Event → Prop
   | .inl x, .inr y => M.process x = N.process y
   | .inr _, .inl _ => False
 
-/-- One step of the causal relation of `M.paste N`, read on the events of `M` and `N`: a step of the
-process order, or a matching edge of `M` or of `N`. -/
-private def pasteStep (u v : M.Event ⊕ N.Event) : Prop :=
-  pasteLE M N u v ∨ (∃ s : M.Send, u = .inl (.inl s) ∧ v = .inl (.inr (M.matching s))) ∨
-    ∃ s : N.Send, u = .inr (.inl s) ∧ v = .inr (.inr (N.matching s))
-
 /-- The process order of `M.paste N` is `pasteLE` on the events of `M` and `N`. -/
 private theorem paste_processLE_iff (e e' : (M.paste N).Event) :
     (M.paste N).processLE e e' ↔ pasteLE M N (pasteSide M N e) (pasteSide M N e') := by
@@ -213,97 +207,6 @@ private theorem paste_processLE_iff (e e' : (M.paste N).Event) :
 private theorem paste_process (e : (M.paste N).Event) :
     (M.paste N).process e = Sum.elim M.process N.process (pasteSide M N e) := by
   rcases e with (s | s) | (r | r) <;> rfl
-
-/-- The steps of the causal relation of `M.paste N` are the steps `pasteStep` on the events of `M`
-and `N`. -/
-private theorem paste_step_iff (e e' : (M.paste N).Event) :
-    ((M.paste N).processLE e e' ∨
-      ∃ s : (M.paste N).Send, e = Sum.inl s ∧ e' = Sum.inr ((M.paste N).matching s)) ↔
-      pasteStep M N (pasteSide M N e) (pasteSide M N e') := by
-  rw [paste_processLE_iff]
-  unfold pasteStep
-  refine or_congr Iff.rfl ?_
-  constructor
-  · rintro ⟨s, rfl, rfl⟩
-    rcases s with s | s
-    · exact Or.inl ⟨s, rfl, rfl⟩
-    · exact Or.inr ⟨s, rfl, rfl⟩
-  · rintro (⟨s, hs, hs'⟩ | ⟨s, hs, hs'⟩)
-    · refine ⟨.inl s, (pasteSide M N).injective ?_, (pasteSide M N).injective ?_⟩
-      · rw [hs]; rfl
-      · rw [hs']; rfl
-    · refine ⟨.inr s, (pasteSide M N).injective ?_, (pasteSide M N).injective ?_⟩
-      · rw [hs]; rfl
-      · rw [hs']; rfl
-
-/-- Steps never lead from an event of `N` back to an event of `M`. -/
-private theorem pasteStep_inr {x : N.Event} {v : M.Event ⊕ N.Event}
-    (h : pasteStep M N (.inr x) v) : ∃ y, v = .inr y := by
-  rcases h with h | ⟨s, hs, -⟩ | ⟨s, -, rfl⟩
-  · rcases v with y | y
-    · exact h.elim
-    · exact ⟨y, rfl⟩
-  · cases hs
-  · exact ⟨_, rfl⟩
-
-/-- Causal chains of `M.paste N` never lead from an event of `N` back to an event of `M`. -/
-private theorem transGen_pasteStep_inr {x : N.Event} {v : M.Event ⊕ N.Event}
-    (h : Relation.TransGen (pasteStep M N) (.inr x) v) : ∃ y, v = .inr y := by
-  induction h with
-  | single h => exact pasteStep_inr M N h
-  | tail _ h ih =>
-    obtain ⟨y, rfl⟩ := ih
-    exact pasteStep_inr M N h
-
-/-- A causal chain of `M.paste N` from an event of `M` either ends in `N`, or stays in `M` and is a
-causal chain of `M`. -/
-private theorem transGen_pasteStep_inl {x : M.Event} {v : M.Event ⊕ N.Event}
-    (h : Relation.TransGen (pasteStep M N) (.inl x) v) :
-    (∃ y, v = .inl y ∧ M.Causal x y) ∨ ∃ y, v = .inr y := by
-  have step : ∀ y : M.Event, ∀ w, pasteStep M N (.inl y) w →
-      (∃ z, w = .inl z ∧ Relation.TransGen (fun e e' => M.processLE e e' ∨
-        ∃ s : M.Send, e = Sum.inl s ∧ e' = Sum.inr (M.matching s)) y z) ∨ ∃ z, w = .inr z := by
-    intro y w hw
-    rcases hw with hw | ⟨s, hs, rfl⟩ | ⟨s, hs, -⟩
-    · rcases w with z | z
-      · exact Or.inl ⟨z, rfl, .single (Or.inl hw)⟩
-      · exact Or.inr ⟨z, rfl⟩
-    · cases hs
-      exact Or.inl ⟨_, rfl, .single (Or.inr ⟨s, rfl, rfl⟩)⟩
-    · cases hs
-  induction h with
-  | single h => exact step x _ h
-  | tail _ h ih =>
-    rcases ih with ⟨y, rfl, hy⟩ | ⟨y, rfl⟩
-    · rcases step y _ h with ⟨z, rfl, hz⟩ | hz
-      · exact Or.inl ⟨z, rfl, hy.trans hz⟩
-      · exact Or.inr hz
-    · exact Or.inr (pasteStep_inr M N h)
-
-/-- A causal chain of `M.paste N` between events of `N` is a causal chain of `N`. -/
-private theorem transGen_pasteStep_inr_inr {x y : N.Event}
-    (h : Relation.TransGen (pasteStep M N) (.inr x) (.inr y)) : N.Causal x y := by
-  have step : ∀ y z : N.Event, pasteStep M N (.inr y) (.inr z) →
-      Relation.TransGen (fun e e' => N.processLE e e' ∨
-        ∃ s : N.Send, e = Sum.inl s ∧ e' = Sum.inr (N.matching s)) y z := by
-    intro y z hw
-    rcases hw with hw | ⟨s, hs, -⟩ | ⟨s, hs, hs'⟩
-    · exact .single (Or.inl hw)
-    · cases hs
-    · cases hs
-      cases hs'
-      exact .single (Or.inr ⟨s, rfl, rfl⟩)
-  have key : ∀ v, Relation.TransGen (pasteStep M N) (.inr x) v →
-      ∀ z, v = .inr z → N.Causal x z := by
-    intro v hv
-    induction hv with
-    | single h => intro z hz; subst hz; exact step x z h
-    | @tail b c hb h ih =>
-      intro z hz
-      subst hz
-      obtain ⟨b', rfl⟩ := transGen_pasteStep_inr M N hb
-      exact (ih b' rfl).trans (step b' z h)
-  exact key _ h y rfl
 
 /-- Pasting two valid charts process by process gives a valid chart. -/
 private theorem ChartData.paste_valid {M N : ChartData P A} (hM : M.Valid) (hN : N.Valid) :
@@ -365,51 +268,31 @@ private theorem ChartData.paste_valid {M N : ChartData P A} (hM : M.Valid) (hN :
     · exact Or.inl h
     · exact Or.inr h.symm
     · exact hN.total x y h
-  · -- The causal relation of `M.paste N` is antisymmetric: chains never return from `N` to `M`.
-    have hcausal : ∀ e e', (M.paste N).Causal e e' ↔
-        Relation.TransGen (pasteStep M N) (pasteSide M N e) (pasteSide M N e') := by
-      intro e e'
-      constructor
-      · intro h
-        exact Relation.TransGen.lift (p := pasteStep M N) (pasteSide M N)
-          (fun a b hab => (paste_step_iff M N a b).1 hab) e e' h
-      · intro h
-        have h' := Relation.TransGen.lift
-          (p := fun e e' => (M.paste N).processLE e e' ∨
-            ∃ s : (M.paste N).Send, e = Sum.inl s ∧ e' = Sum.inr ((M.paste N).matching s))
-          (pasteSide M N).symm
-          (fun a b hab => (paste_step_iff M N _ _).2 (by simpa using hab)) _ _ h
-        simp only [Function.onFun, Equiv.symm_apply_apply] at h'
-        exact h'
-    obtain ⟨oM, hoM⟩ := hM.partialOrder
+  · obtain ⟨oM, hoM⟩ := hM.partialOrder
     obtain ⟨oN, hoN⟩ := hN.partialOrder
-    have antiM : ∀ x y, M.Causal x y → M.Causal y x → x = y := fun x y h h' =>
-      @le_antisymm _ oM x y ((hoM x y).2 h) ((hoM y x).2 h')
-    have antiN : ∀ x y, N.Causal x y → N.Causal y x → x = y := fun x y h h' =>
-      @le_antisymm _ oN x y ((hoN x y).2 h) ((hoN y x).2 h')
-    have anti : ∀ u v, Relation.TransGen (pasteStep M N) u v →
-        Relation.TransGen (pasteStep M N) v u → u = v := by
-      rintro (x | x) (y | y) h h'
-      · rcases transGen_pasteStep_inl M N h with ⟨y', hy', hxy⟩ | ⟨_, hy'⟩
-        · have hyy : y = y' := Sum.inl.inj hy'
-          subst hyy
-          rcases transGen_pasteStep_inl M N h' with ⟨x', hx', hyx⟩ | ⟨_, hx'⟩
-          · have hxx : x = x' := Sum.inl.inj hx'
-            subst hxx
-            exact congrArg Sum.inl (antiM x y hxy hyx)
-          · cases hx'
-        · cases hy'
-      · obtain ⟨_, hx⟩ := transGen_pasteStep_inr M N h'
-        cases hx
-      · obtain ⟨_, hy⟩ := transGen_pasteStep_inr M N h
-        cases hy
-      · exact congrArg Sum.inr
-          (antiN x y (transGen_pasteStep_inr_inr M N h) (transGen_pasteStep_inr_inr M N h'))
+    -- Every causal step respects the lexicographic sum of the two causal orders:
+    -- matching stays within a chart, and a process step can cross only from M to N.
+    have chain : (M.paste N).Causal ≤ Function.onFun (Sum.Lex oM.le oN.le) (pasteSide M N) := by
+      unfold ChartData.Causal
+      apply Relation.transGen_minimal
+      rintro e e' (h | ⟨s, rfl, rfl⟩)
+      · rw [paste_processLE_iff] at h
+        unfold Function.onFun
+        generalize pasteSide M N e = u at h ⊢
+        generalize pasteSide M N e' = v at h ⊢
+        rcases u with x | x <;> rcases v with y | y
+        · exact .inl ((hoM x y).2 (.single (.inl h)))
+        · exact .sep x y
+        · exact h.elim
+        · exact .inr ((hoN x y).2 (.single (.inl h)))
+      · rcases s with s | s
+        · exact Sum.Lex.inl ((hoM _ _).2 (.single (.inr ⟨s, rfl, rfl⟩)))
+        · exact Sum.Lex.inr ((hoN _ _).2 (.single (.inr ⟨s, rfl, rfl⟩)))
     refine ⟨{ le := (M.paste N).Causal
-              le_refl := fun e => (hcausal e e).2 (.single (Or.inl (hrefl _)))
+              le_refl := fun e => .single (.inl ((paste_processLE_iff M N e e).2 (hrefl _)))
               le_trans := fun _ _ _ h h' => h.trans h'
-              le_antisymm := fun e e' h h' =>
-                (pasteSide M N).injective (anti _ _ ((hcausal e e').1 h) ((hcausal e' e).1 h')) },
+              le_antisymm := fun e e' h h' => (pasteSide M N).injective
+                (antisymm_of (Sum.Lex oM.le oN.le) (chain e e' h) (chain e' e h')) },
       fun _ _ => Iff.rfl⟩
   · rintro (s | s) (t | t) h h' hst
     · exact hM.fifo s t h h' hst

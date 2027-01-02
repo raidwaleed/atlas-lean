@@ -2,6 +2,9 @@
 
 Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice theorem) and the Hausdorff, Stieltjes and compactly supported moment problems.
 
+Mathematics Subject Classification (MSC2020): 44A05.
+
+- [Transforms given by integral kernels: ranges and inversion: core results](transforms-given-by-integral-core-results.md)
 - [Bilateral z-transform](bilateral-z-transform/README.md)
 - [Hausdorff moment problem](hausdorff-moment-problem/README.md)
 - [Laplace transform](laplace-transform/README.md)
@@ -22,4 +25,9 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [Mellin transform of a positive scaled Gaussian](has-mellin-exp-neg-mul-sq.md)
 - [Power series for a tilted Gaussian Mellin transform](has-sum-gaussian-laplace-mellin.md)
 - [Lipschitz Radon](exists-set-lipschitz-radon.md)
+- [Special integral transforms in one variable](classical-one-variable-transforms/README.md)
+- [Special functions under the Laplace, Mellin, Hankel and Fourier transforms](special-functions-under-the-laplace-mellin/README.md)
+- [Integral transforms of functions of several variables](transforms-in-several-variables/README.md)
+- [Operational calculus](operational-calculus/README.md)
+- [Moment problems](moment-problems/README.md)
 - [Inversion of the Abel transform](inversion-of-the-abel-transform.md)

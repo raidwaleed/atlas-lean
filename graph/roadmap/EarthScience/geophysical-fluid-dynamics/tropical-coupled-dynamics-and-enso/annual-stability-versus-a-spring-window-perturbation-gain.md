@@ -33,7 +33,8 @@ skill.
 ## Depends on
 
 - [Annual return matrix of the zero-anomaly recharge oscillator](annual-return-matrix-of-the-zero-anomaly-recharge-oscillator.md)
-- [Monodromy matrix and Floquet multipliers](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-multipliers-of-a-periodic-linear-system.md)
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)
 - [Characteristic polynomial of an operator](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md)
 - [The operator norm as the infimum of uniform bounds](../../../Analysis/operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/operator-norm-of-a-bounded-linear-map/the-operator-norm-as-the-infimum-of-uniform-boun.md)

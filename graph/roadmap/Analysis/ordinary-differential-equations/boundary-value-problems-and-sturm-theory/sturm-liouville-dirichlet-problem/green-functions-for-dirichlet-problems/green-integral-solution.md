@@ -22,4 +22,4 @@ Attach the differentiation formula for an integral with a parameter in both its 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf), World Scientific, 2001, §10.3, (10.9)–(10.11), p. 253, and Proposition 10.12, including (10.17)–(10.18), pp. 255–256.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 10, World Scientific, 2001, §10.3, (10.9)–(10.11), p. 253, and Proposition 10.12, including (10.17)–(10.18), pp. 255–256.

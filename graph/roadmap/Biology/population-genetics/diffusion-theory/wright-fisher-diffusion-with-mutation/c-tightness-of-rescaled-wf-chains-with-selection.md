@@ -12,6 +12,13 @@ $$\mathbb{P}\Bigl(\max_{k \le MT} \lvert \Delta X^M_k \rvert > \varepsilon\Bigr)
 
 Hence the step processes $t \mapsto X^M_{\lfloor tM \rfloor}$ are C-tight in $D([0, T], [0, 1])$, and their linear interpolations are tight in $C([0, T])$.
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. The fourth-moment bound, from the binomial sampling and the drift of the chain.
+2. The jump bound, by a union bound over the $\lfloor MT \rfloor$ generations with a one-generation fourth-moment bound $C/M^2$.
+
 ## Depends on
 
 - [Allele frequency after one generation of two-way mutation](mutated-freq.md)

@@ -23,7 +23,8 @@ There (p. 3) each point $p$ of $\mathcal{F}$ gets its own propositional variable
 ## Depends on
 
 - [Simple relation algebras](simple-relation-algebras.md)
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Kripke frames for normal polymodal logics](../../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 
 ## Proof depends on
 

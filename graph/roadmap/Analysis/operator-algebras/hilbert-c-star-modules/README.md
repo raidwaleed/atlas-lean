@@ -2,6 +2,9 @@
 
 Right Hilbert modules over C⋆-algebras: adjointable and compact module operators, standard and finite matrix modules, unitary equivalences, support ideals, countable generation and regular operators. Internal tensor products are in their own subfield; graded modules under graded C⋆-algebras.
 
+Mathematics Subject Classification (MSC2020): 46L08.
+
+- [Hilbert C⋆-modules: core results](hilbert-c-modules-core-results.md)
 - [Adjointable operators between Hilbert C⋆-modules](adjointable/README.md)
 - [Bounded Hilbert-space operators as adjointable module maps](adjointable-equiv/README.md)
 - [Isometric correspondence between bounded and adjointable operators](adjointable-isometry/README.md)

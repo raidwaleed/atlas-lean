@@ -40,8 +40,6 @@
 - [A unique top corner forces fewer than eight left turns](part-02/cc-lt-eight-of-unique-top-corner.md)
 - [Vertical lattice direction](part-02/is-vert-edge.md)
 - [Horizontal lattice direction](part-02/is-horiz-edge.md)
-- [Recursion for the y-coordinate of a walk step](part-02/snd-step.md)
-- [Recursion for the x-coordinate of a walk step](part-02/fst-step.md)
 - [Number of crossings of a horizontal line](part-02/full-line-cross.md)
 - [A closed walk crosses a horizontal line equally often up and down](part-02/up-down-card-eq.md)
 - [A closed walk crosses each horizontal line an even number of times](part-02/full-line-cross-even.md)

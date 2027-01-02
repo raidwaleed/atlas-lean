@@ -63,28 +63,10 @@ example : instanceOK ([0, 1, 2], [[(0, 1), (1, 2)]], 0) = false := by decide
 
 example : instanceOK ([0, 1, 2], [[(0, 1), (1, 2), (0, 2)]], 0) = true := by decide
 
--- The verifier on bit strings accepts the certificate above and rejects the tie, a certificate
--- that does not decode and an instance that does not decode.
-example : verify (bitEncode two, bitEncode [[0, 1, 2], [0, 1, 2]]) = true :=
-  verify_iff.mpr ⟨_, _, bitDecode_bitEncode _, bitDecode_bitEncode _, by decide⟩
-
-example : verify (bitEncode two, bitEncode [[0, 1, 2], [1, 0, 2]]) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff]
-  rintro ⟨i, P, hi, hP, h⟩
-  rw [bitDecode_bitEncode, Option.some.injEq] at hi hP
-  subst hi hP
-  exact absurd h (by decide)
-
-example : verify (bitEncode two, [true]) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff]
-  rintro ⟨_, P, -, hP, -⟩
-  exact absurd hP (by rw [show bitDecode (α := List (List ℕ)) [true] = none from rfl]; simp)
-
-example (w : List Bool) : verify ([true], w) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verify_iff]
-  rintro ⟨i, _, hi, -⟩
-  exact absurd hi (by
-    rw [show bitDecode (α := PossibleWinnerBordaInstance) [true] = none from rfl]; simp)
+-- A bit string that does not decode to an instance is rejected.
+example : possibleWinnerBordaDec [true] = false := by
+  simp [possibleWinnerBordaDec,
+    show bitDecode (α := PossibleWinnerBordaInstance) [true] = none from rfl]
 
 -- An accepted certificate settles the instance.
 example : possibleWinnerBordaDec (bitEncode two) = true := by

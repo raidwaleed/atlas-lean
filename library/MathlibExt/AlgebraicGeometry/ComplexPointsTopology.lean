@@ -80,19 +80,21 @@ private theorem locallyCompactSpace_complexPts (A : Type) [CommRing A] [Algebra 
   have : LocallyCompactSpace (ComplexPts (MvPolynomial (Fin n) ℂ)) :=
     (mvPolynomialPts n).isClosedEmbedding.locallyCompactSpace
   have hrange : range (ComplexPts.comap φ) =
-      ⋂ F ∈ RingHom.ker φ, {x : ComplexPts (MvPolynomial (Fin n) ℂ) | x.ev F = 0} := by
+      ⋂ F ∈ RingHom.ker (φ : MvPolynomial (Fin n) ℂ →+* A),
+          {x : ComplexPts (MvPolynomial (Fin n) ℂ) | x.ev F = 0} := by
     ext x
     simp only [mem_iInter, mem_ofPred_eq]
     constructor
     · rintro ⟨y, rfl⟩ F hF
       rw [ComplexPts.comap_ev, show φ F = 0 from hF, map_zero]
     · intro hx
-      let ψ₀ := Ideal.Quotient.liftₐ (RingHom.ker φ) x.ev fun F hF ↦ hx F hF
+      let ψ₀ := Ideal.Quotient.liftₐ
+          (RingHom.ker (φ : MvPolynomial (Fin n) ℂ →+* A)) x.ev fun F hF ↦ hx F hF
       refine ⟨⟨ψ₀.comp (Ideal.quotientKerAlgEquivOfSurjective hφ).symm.toAlgHom⟩,
         ComplexPts.ext' fun F ↦ ?_⟩
       change ψ₀ ((Ideal.quotientKerAlgEquivOfSurjective hφ).symm (φ F)) = x.ev F
       have : (Ideal.quotientKerAlgEquivOfSurjective hφ).symm (φ F) =
-          Ideal.Quotient.mk (RingHom.ker φ) F := by
+          Ideal.Quotient.mk (RingHom.ker (φ : MvPolynomial (Fin n) ℂ →+* A)) F := by
         rw [AlgEquiv.symm_apply_eq]
         rfl
       rw [this]

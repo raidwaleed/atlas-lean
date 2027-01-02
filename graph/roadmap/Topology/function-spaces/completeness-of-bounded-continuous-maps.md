@@ -8,19 +8,17 @@ $$
 
 with the supremum taken in the nonnegative extended reals (it is finite for bounded maps). Then $C_b(X,F)$ is complete: every $d_\infty$-Cauchy sequence converges uniformly to a bounded continuous map from $X$ to $F$. The difference in the formula is taken in $\mathbb R^n$; $F$ need not be a vector subspace.
 
-## Depends on
+## Remarks
 
-- [Real $n$-space with the Euclidean norm](../../Analysis/function-spaces/radial-sobolev-embedding/rn.md): the target inherits its distance from this space.
-- [Closed set](../topological-spaces/open-and-closed-sets/closed-set.md): closedness refers to the Euclidean topology on the ambient space.
-- [Continuous map between topological spaces](../topological-spaces/continuous-map.md): use the metric topology on $X$ and the subspace topology on $F$.
-- [Extended supremum norm on a set](../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): apply the supremum norm to the ambient difference $f-g$ on all of $X$.
-- [Complete uniform space](../uniform-spaces/complete-space.md): in this metric the completeness criterion is convergence of every Cauchy sequence.
+The target inherits its distance from [real $n$-space with the Euclidean norm](../../Analysis/function-spaces/radial-sobolev-embedding/rn.md). [Closedness](../topological-spaces/open-and-closed-sets/closed-set.md) refers to the Euclidean topology on the ambient space. For [continuous maps](../topological-spaces/continuous-map.md), use the metric topology on $X$ and the subspace topology on $F$. Apply the [supremum norm](../../Analysis/sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/sup-norm-on.md) to the ambient difference $f-g$ on all of $X$. In this metric the [completeness](../uniform-spaces/complete-space.md) criterion is convergence of every Cauchy sequence.
 
-## Proof depends on
+## Proof sketch
 
-- [Finite-dimensional subspaces are complete](../topological-modules/complete-of-finite-dimensional.md): apply this to the whole of $\mathbb R^n$. Since $\|f_j(x)-f_k(x)\|_2\le d_\infty(f_j,f_k)$, each pointwise sequence has a limit $f(x)$. Passing $k$ to infinity in the uniform Cauchy bound gives a bound independent of $x$ on $\|f_j(x)-f(x)\|_2$. Thus the convergence is uniform, and one bounded $f_j$ bounds $f$ up to a fixed additive constant.
-- [Uniform limits of continuous functions are continuous](../uniform-spaces/uniform-limit-theorem.md): the ambient limit $f:X\to\mathbb R^n$ is continuous.
-- [A point lies in the closure of a subset of a topological space iff every open set containing the point meets the subset](../topological-spaces/closure-neighbourhood-characterization.md): the pointwise limit of values in $F$ lies in its closure, which equals $F$.
+[Finite-dimensional subspaces are complete](../topological-modules/complete-of-finite-dimensional.md): apply this to the whole of $\mathbb R^n$. Since $\|f_j(x)-f_k(x)\|_2\le d_\infty(f_j,f_k)$, each pointwise sequence has a limit $f(x)$. Passing $k$ to infinity in the uniform Cauchy bound gives a bound independent of $x$ on $\|f_j(x)-f(x)\|_2$. Thus the convergence is uniform, and one bounded $f_j$ bounds $f$ up to a fixed additive constant.
+
+As a [uniform limit of continuous functions](../uniform-spaces/uniform-limit-theorem.md), the ambient limit $f:X\to\mathbb R^n$ is continuous.
+
+The pointwise limit of values in $F$ [lies in its closure](../topological-spaces/closure-neighbourhood-characterization.md), which equals $F$.
 
 ## Sources
 

@@ -8,7 +8,7 @@ $$c_1 = 2q_1^{11}+q_1^{12}, \qquad c_2 = 2q_2^{11}+q_2^{12}.$$
 
 $$\mathbb{E}[N_1(n)] = \frac{c_2\,n}{2-c_1+c_2} - \frac{\bigl(2c_2-(2-c_1+c_2)\nu_1(2)\bigr)\,\Gamma(n-1+c_1-c_2)}{(2-c_1+c_2)\,\Gamma(c_1-c_2+1)\,\Gamma(n)},$$
 
-with $\nu_1(2)=c_1$ if the initial leaf has type $1$ and $\nu_1(2)=c_2$ otherwise. (Lemma 2.1 of the source prints $\Gamma(c_1-c_2+2)$; with that factor the formula neither gives $\nu_1(2)$ at $n=2$ nor solves the recursion in the Expansion.)
+with $\nu_1(2)=c_1$ if the initial leaf has type $1$ and $\nu_1(2)=c_2$ otherwise. Here $1/\Gamma$ is the entire reciprocal gamma function, in particular $1/\Gamma(0)=0$. (Lemma 2.1 of the source prints $\Gamma(c_1-c_2+2)$; with that factor the formula still solves the recursion in the Proof sketch for $n\ge 3$, but it generally fails to match the initial value $\nu_1(2)$.)
 
 **Theorem (strong law, Theorem 2.6).** Assume every cherry type can eventually be attached to every other (irreducibility of the cherry state space). Then, almost surely as $n\to\infty$,
 
@@ -24,7 +24,7 @@ $$\frac{C_i^{j_1j_2}(n)}{C_i^{11}(n)+C_i^{12}(n)+C_i^{22}(n)}\to q_i^{j_1j_2},$$
 
 that is, the proportion of type-$ij_1j_2$ cherries among the cherries with a type-$i$ branch point recovers $q_i^{j_1j_2}$ in the limit.
 
-## Expansion
+## Proof sketch
 
 Cherries and pendants of each type are the ball colours of an extended Pólya urn with $10$ colours: a cherry is picked with weight $2$ and a pendant with weight $1$, since a cherry holds two leaves. The urn's generating matrix has eigenvalues $\lambda_1=1$, $\lambda_2=c_1-c_2-1$, $-1$ (twice) and $-2$ (six times). Janson's limit theorems for irreducible urns give almost-sure convergence of the counts divided by $n$ to the normalized right Perron eigenvector, and a Gaussian limit at scale $\sqrt n$ when $\operatorname{Re}\lambda_2<\lambda_1/2$, i.e. $c_1-c_2<3/2$. The inference rule is the law of large numbers read backwards: among cherries rooted at a type-$i$ node, the fraction of type $ij_1j_2$ converges to $q_i^{j_1j_2}$. The mean formula comes from the recursion $\nu_1(n+1)=c_2+\frac{1}{n}(n+c_1-c_2-1)\nu_1(n)$.
 

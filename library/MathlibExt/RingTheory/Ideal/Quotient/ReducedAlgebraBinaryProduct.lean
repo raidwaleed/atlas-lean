@@ -71,17 +71,17 @@ def reductionProdEquiv : Red[ProdAlg[A,B]] ≃ₐ[R] Red[A] × Red[B] := by
   have h (x : Red[ProdAlg[A,B]]) : e x = reductionProdMap A B x := by
     obtain ⟨⟨a, b⟩, rfl⟩ := Ideal.Quotient.mk_surjective x
     rfl
-  exact
+  exact AlgEquiv.ofCommutes
     { e with
       map_mul' := fun x y ↦ by
         change e (x * y) = e x * e y
         rw [h, h, h, map_mul]
       map_add' := fun x y ↦ by
         change e (x + y) = e x + e y
-        rw [h, h, h, map_add]
-      commutes' := fun r ↦ by
-        change e (algebraMap R _ r) = algebraMap R _ r
-        rw [h, AlgHom.commutes] }
+        rw [h, h, h, map_add] }
+    (fun r ↦ by
+      change e (algebraMap R _ r) = algebraMap R _ r
+      rw [h, AlgHom.commutes])
 
 /-- The algebra equivalence has the actual map induced by reduction of the two projections
 as its underlying algebra homomorphism. -/

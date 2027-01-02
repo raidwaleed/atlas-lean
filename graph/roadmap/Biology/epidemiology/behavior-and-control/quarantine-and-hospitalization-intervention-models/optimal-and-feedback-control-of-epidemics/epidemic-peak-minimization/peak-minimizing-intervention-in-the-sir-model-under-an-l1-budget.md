@@ -31,7 +31,7 @@ the budget being exactly exhausted in the first case.
 
 When $Q<(I_h-I_0)/(\beta S_hI_0)$, the optimal policy spends the whole budget on a single holding phase that keeps prevalence flat at the lowest level the budget allows, starting as late as possible and ending exactly at herd immunity; no intervention outside that arc is useful. When $Q\ge(I_h-I_0)/(\beta S_hI_0)$, the optimum instead holds $I\equiv I_0$ from $t=0$ and costs $(I_h-I_0)/(\beta S_hI_0)$, which is less than $Q$ when the inequality is strict.
 
-## Expansion
+## Proof sketch
 
 On the arc $I\equiv\bar I$ one needs $\beta S(1-u)=\gamma$, i.e. $u=1-S_h/S$, and $\dot S=-\gamma\bar I$, so $S$ decreases linearly from $\bar S$ to $S_h$; integrating $u\,dt=(1-S_h/S)\,dS/(-\gamma\bar I)$ and using the first integral $S+I-S_h\log S=\text{const}$ of the uncontrolled phase gives $\mathcal L(\bar I)$ in closed form. Since $\mathcal L$ is decreasing in $\bar I$, the budget constraint $\mathcal L(\bar I)\le Q$ gives the smallest admissible target $I_h/(Q\beta S_h+1)$. Optimality follows by comparing any admissible control with the NSN control along the invariant $S+I-S_h\log S$: lowering the peak below $\bar I$ requires keeping $I\le\bar I$ until $S\le S_h$, and the NSN arc reaches $S_h$ with the least $L^1$ effort among such controls.
 

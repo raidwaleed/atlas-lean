@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/boolean-dynamic-lower-bounds-and-multiphase/multiphase-disjointness-and-intersection.md"}], "id": "af_dbba40d65306561448170905", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CellProbe.multiphase_disjointness_iff_intersection"}}]}

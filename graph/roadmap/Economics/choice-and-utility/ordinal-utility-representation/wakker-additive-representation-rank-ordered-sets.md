@@ -1,6 +1,6 @@
 # Additive representation on rank-ordered sets
 
-On a sign-comonotonic set that contains both gains and losses, a continuous, strongly monotone weak order satisfying coordinate independence has a continuous additive representation, unique up to a common positive affine transformation.
+On the whole sign-comonotonic set $C_{\rho, k}$ defined below, with at least three states and with both gains and losses, a continuous, strongly monotone weak order satisfying coordinate independence has a continuous additive representation, unique up to a common positive affine transformation.
 
 Let $n \ge 3$, let $S = \{1, \dots, n\}$, fix a permutation $\rho$ of $S$ and a sign index $k$ with $0 < k < n$, and let
 

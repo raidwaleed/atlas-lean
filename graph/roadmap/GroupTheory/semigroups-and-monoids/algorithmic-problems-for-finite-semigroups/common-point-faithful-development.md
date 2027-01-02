@@ -4,7 +4,7 @@ Let $X$ be a finite set and let $S$ be a rigid pseudogroup on $X$: an inverse su
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](../decision-problems-in-semigroups/inverse-monoid-and-semigroup-presentations.md)
+- [Mutual Inverse](../decision-problems-in-semigroups/mutual-inverse.md). An inverse monoid is a monoid in which every element has exactly one mutual inverse.
 - [Group](../../group-basics/group.md)
 
 ## Proof depends on

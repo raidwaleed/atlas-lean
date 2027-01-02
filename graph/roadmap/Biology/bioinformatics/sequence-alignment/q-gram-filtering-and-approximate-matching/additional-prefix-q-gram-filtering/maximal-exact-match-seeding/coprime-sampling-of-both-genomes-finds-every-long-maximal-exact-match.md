@@ -14,7 +14,7 @@ $$k_1 k_2 \le L - K + 1,$$
 
 then every MEM of length at least $L$ contains a pair of aligned $K$-mer occurrences, one starting at a sampled position of $R$ (a multiple of $k_1$) and the other at the corresponding sampled position of $Q$ (a multiple of $k_2$). Hence extending all seed hits reports every MEM of length $\ge L$, while only $n_1/k_1$ reference and $n_2/k_2$ query $K$-mers are processed. The single-genome scheme (step $L - K + 1$ in $R$, step $1$ in $Q$) is the case $k_2 = 1$.
 
-## Expansion
+## Proof sketch
 
 The residues $(i k_1 + r_1) \bmod k_2$, $i = 0, \dots, k_2 - 1$, are pairwise distinct: equality of two of them would give $k_2 \mid (v - u)k_1$ with $0 < v - u < k_2$, impossible when $\gcd(k_1, k_2) = 1$. So they exhaust all $k_2$ residues. For the corollary, a MEM of length $\ell \ge L$ has $\ell - K + 1 \ge k_1 k_2$ aligned $K$-mer start offsets $t = 0, \dots, \ell - K$, i.e. aligned pairs $(a + t, b + t)$. Among the $k_2$ consecutive reference-sampled offsets inside the first $k_1 k_2$ positions, the proposition (with $r_1 \equiv -a \bmod k_1$ and $r \equiv -b \bmod k_2$) provides one whose query partner is also sampled. Coprimality is essential: with a common factor some residue classes are never paired and MEMs can be missed.
 

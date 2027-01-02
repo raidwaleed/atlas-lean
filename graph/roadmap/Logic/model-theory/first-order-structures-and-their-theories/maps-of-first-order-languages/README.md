@@ -12,4 +12,4 @@ One can read a target-language structure in the source language by interpreting 
 
 ## In Mathlib
 
-- [Pulling an interpretation back along the map of languages](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/LanguageMap.lean#L69 "FirstOrder.Language.LHom.reduct").
+- [Pulling an interpretation back along the map of languages](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/LanguageMap.lean#L73 "FirstOrder.Language.LHom.reduct").

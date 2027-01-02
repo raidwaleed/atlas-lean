@@ -389,6 +389,10 @@ private lemma quadF_pop (m : Measure (ℝ × ℝ)) [IsProbabilityMeasure m] (hm 
     rw [hevol τ, quadF_evolve m hm ν (hsym τ), massF_evolve, ih (t + 1), sum_range_shift]
     ring
 
+/-- The selection coefficient is positive when the first coordinate is positive. -/
+private lemma selectionCoefficient_pos {p : ℝ × ℝ} (hp : 0 < p.1) : 0 < selectionCoefficient p :=
+  sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hp))
+
 private lemma tsum_quadF (m : Measure (ℝ × ℝ)) (hpos : ∀ᵐ p ∂m, 0 < p.1) :
     ∑' s : ℕ, quadF m s = weightedSecondMoment m := by
   simp only [quadF]
@@ -396,17 +400,14 @@ private lemma tsum_quadF (m : Measure (ℝ × ℝ)) (hpos : ∀ᵐ p ∂m, 0 < p
   refine lintegral_congr_ae ?_
   filter_upwards [hpos] with p hp
   rw [ENNReal.tsum_mul_left]
-  have hS : 0 < 1 - Real.exp (-p.1) := by
-    have := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hp)
-    linarith
   have hwt : ∀ s : ℕ, wt s p = ENNReal.ofReal (Real.exp (-p.1)) ^ s := by
     intro s
     rw [wt, ← ENNReal.ofReal_pow (Real.exp_pos _).le, ← Real.exp_nat_mul]
     ring_nf
   have hgeom : ∑' s : ℕ, wt s p = ENNReal.ofReal (1 / selectionCoefficient p) := by
     simp_rw [hwt]
-    rw [ENNReal.tsum_geometric, selectionCoefficient, one_div, ENNReal.ofReal_inv_of_pos hS,
-      ENNReal.ofReal_sub _ (Real.exp_pos _).le, ENNReal.ofReal_one]
+    rw [ENNReal.tsum_geometric, one_div, ENNReal.ofReal_inv_of_pos (selectionCoefficient_pos hp),
+      selectionCoefficient, ENNReal.ofReal_sub _ (Real.exp_pos _).le, ENNReal.ofReal_one]
   rw [hgeom, ← ENNReal.ofReal_mul (sq_nonneg _), mul_one_div]
 
 private lemma integral_odd {α : Type*} [MeasurableSpace α] {μ : Measure α} {φ : α → α}
@@ -458,13 +459,9 @@ private lemma lintegral_fst_eq {η : Measure ((ℝ × ℝ) × ℝ)} {m : Measure
 private lemma selection_pos_of_fst {η : Measure ((ℝ × ℝ) × ℝ)} {m : Measure (ℝ × ℝ)}
     (hηm : η.map Prod.fst = m) (hpos : ∀ᵐ p ∂m, 0 < p.1) :
     ∀ᵐ q ∂η, 0 < selectionCoefficient q.1 := by
-  have h : ∀ᵐ p ∂(η.map Prod.fst), 0 < p.1 := by
-    rw [hηm]
-    exact hpos
-  filter_upwards [ae_of_ae_map measurable_fst.aemeasurable h] with q hq
-  have := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hq)
-  simp only [selectionCoefficient]
-  linarith
+  rw [← hηm] at hpos
+  filter_upwards [ae_of_ae_map measurable_fst.aemeasurable hpos] with q hq
+  exact selectionCoefficient_pos hq
 
 private lemma measurable_weight_integrand :
     Measurable (fun p : ℝ × ℝ => ENNReal.ofReal (p.2 ^ 2 / selectionCoefficient p)) := by
@@ -537,31 +534,46 @@ private lemma limit_symm {f : ℕ → Measure (ℝ × ℝ)} {L : Measure (ℝ ×
   simp_rw [this]
   exact hconv g
 
+/-- A uniform integral bound for a nonnegative continuous function passes to a finite limit
+measure when integrals of all bounded continuous test functions converge to its integrals. -/
+private lemma lintegral_limit_le {f : ℕ → Measure (ℝ × ℝ)} {L : Measure (ℝ × ℝ)} [IsFiniteMeasure L]
+    (hconv : ∀ g : (ℝ × ℝ) →ᵇ ℝ,
+      Tendsto (fun τ => ∫ p, g p ∂f τ) atTop (𝓝 (∫ p, g p ∂L)))
+    {g : ℝ × ℝ → ℝ} (hg : Continuous g) (hnn : ∀ p, 0 ≤ g p) {B : ℝ≥0∞}
+    (hB : ∀ τ, ∫⁻ p, ENNReal.ofReal (g p) ∂f τ ≤ B) : ∫⁻ p, ENNReal.ofReal (g p) ∂L ≤ B := by
+  have hsup (p) : ENNReal.ofReal (g p) = ⨆ K : ℕ, ENNReal.ofReal (min (g p) K) := by
+    obtain ⟨K, hK⟩ := exists_nat_ge (g p)
+    exact le_antisymm (le_iSup_of_le K (by rw [min_eq_left hK]))
+      (iSup_le fun _ => ENNReal.ofReal_le_ofReal (min_le_left _ _))
+  have hmono : Monotone (fun (K : ℕ) p => ENNReal.ofReal (min (g p) K)) :=
+    fun _ _ h p => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.2 h))
+  simp_rw [hsup]
+  rw [lintegral_iSup (fun K => by fun_prop) hmono]
+  refine iSup_le fun K => ?_
+  have hpos (p) : 0 ≤ min (g p) (K : ℝ) := le_min (hnn p) (Nat.cast_nonneg _)
+  let u : (ℝ × ℝ) →ᵇ ℝ := BoundedContinuousFunction.ofNormedAddCommGroup
+    (fun p => min (g p) K) (by fun_prop) K fun p => by
+      rw [Real.norm_eq_abs, abs_of_nonneg (hpos p)]
+      exact min_le_right _ _
+  refine (ofReal_integral_eq_lintegral_ofReal (u.integrable L) (ae_of_all _ hpos)).symm.le.trans ?_
+  refine le_of_tendsto' (ENNReal.continuous_ofReal.continuousAt.tendsto.comp (hconv u)) fun τ => ?_
+  rw [Function.comp_apply, integral_eq_lintegral_of_nonneg_ae (f := ⇑u) (ae_of_all _ hpos)
+    u.continuous.aestronglyMeasurable]
+  refine ENNReal.ofReal_toReal_le.trans ((lintegral_mono fun p => ?_).trans (hB τ))
+  exact ENNReal.ofReal_le_ofReal (min_le_left _ _)
+
 private lemma limit_nonneg {f : ℕ → Measure (ℝ × ℝ)} {L : Measure (ℝ × ℝ)} [IsFiniteMeasure L]
     (hnn : ∀ τ, ∀ᵐ p ∂f τ, 0 ≤ p.1)
     (hconv : ∀ g : (ℝ × ℝ) →ᵇ ℝ,
       Tendsto (fun τ => ∫ p, g p ∂f τ) atTop (𝓝 (∫ p, g p ∂L))) :
     ∀ᵐ p ∂L, 0 ≤ p.1 := by
-  have hnonneg : ∀ p : ℝ × ℝ, 0 ≤ min (max (-p.1) 0) 1 := fun p =>
-    le_min (le_max_right _ _) zero_le_one
-  let g : (ℝ × ℝ) →ᵇ ℝ := BoundedContinuousFunction.ofNormedAddCommGroup
-    (fun p => min (max (-p.1) 0) 1) (by fun_prop) 1 fun p => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hnonneg p)]
-      exact min_le_right _ _
-  have hzero : ∀ τ, ∫ p, g p ∂f τ = 0 := fun τ => by
-    refine integral_eq_zero_of_ae ?_
+  have hzero : ∫⁻ p, ENNReal.ofReal (max (-p.1) 0) ∂L ≤ 0 := by
+    refine lintegral_limit_le hconv (by fun_prop) (fun _ => le_max_right _ _) fun τ => ?_
+    refine le_of_eq ((lintegral_eq_zero_iff (by fun_prop)).2 ?_)
     filter_upwards [hnn τ] with p hp
-    simp [g, hp]
-  have hL : ∫ p, g p ∂L = 0 := by
-    refine tendsto_nhds_unique (hconv g) ?_
-    simp_rw [hzero]
-    exact tendsto_const_nhds
-  have hae := (integral_eq_zero_iff_of_nonneg (fun p => hnonneg p) (g.integrable L)).1 hL
-  filter_upwards [hae] with p hp
-  have hp' : min (max (-p.1) 0) 1 = 0 := hp
-  by_contra h
-  have : 0 < min (max (-p.1) 0) 1 := lt_min (lt_max_of_lt_left (by linarith)) one_pos
-  linarith
+    simp [hp]
+  filter_upwards [(lintegral_eq_zero_iff (by fun_prop)).1 (nonpos_iff_eq_zero.mp hzero)] with p hp
+  simpa [ENNReal.ofReal_eq_zero] using hp
 
 private lemma limit_fixed (m : Measure (ℝ × ℝ)) [IsProbabilityMeasure m] (ν : ℝ≥0)
     {f : ℕ → Measure (ℝ × ℝ)} (hprob : ∀ τ, IsProbabilityMeasure (f τ))
@@ -609,50 +621,10 @@ private lemma quadF_fixed_lower (m : Measure (ℝ × ℝ)) [IsProbabilityMeasure
           ν * quadF m t * massF L (t + 1)) * massF (compoundMutation m ν) t := by ring
       _ ≤ _ := by gcongr
 
-private lemma secondMoment_limit_le {f : ℕ → Measure (ℝ × ℝ)}
-    (hprob : ∀ τ, IsProbabilityMeasure (f τ)) {L : Measure (ℝ × ℝ)} [IsProbabilityMeasure L]
-    (hconv : ∀ g : (ℝ × ℝ) →ᵇ ℝ,
-      Tendsto (fun τ => ∫ p, g p ∂f τ) atTop (𝓝 (∫ p, g p ∂L)))
-    {B : ℝ≥0∞} (hB : ∀ τ, secondMoment (f τ) (fun p => p.2) ≤ B) :
-    secondMoment L (fun p => p.2) ≤ B := by
-  rcases eq_or_ne B ⊤ with rfl | hBtop
-  · exact le_top
-  have hnonneg : ∀ (K : ℕ) (p : ℝ × ℝ), 0 ≤ min (p.2 ^ 2) (K : ℝ) := fun K p =>
-    le_min (sq_nonneg _) (Nat.cast_nonneg _)
-  let gK : ℕ → (ℝ × ℝ) →ᵇ ℝ := fun K => BoundedContinuousFunction.ofNormedAddCommGroup
-    (fun p => min (p.2 ^ 2) (K : ℝ)) (by fun_prop) K fun p => by
-      rw [Real.norm_eq_abs, abs_of_nonneg (hnonneg K p)]
-      exact min_le_right _ _
-  have hK : ∀ K : ℕ, ∫⁻ p, ENNReal.ofReal (min (p.2 ^ 2) (K : ℝ)) ∂L ≤ B := by
-    intro K
-    have hle : ∀ τ, ∫ p, gK K p ∂f τ ≤ B.toReal := by
-      intro τ
-      have := hprob τ
-      change ∫ p, min (p.2 ^ 2) (K : ℝ) ∂f τ ≤ B.toReal
-      rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ (hnonneg K))
-        (gK K).continuous.aestronglyMeasurable]
-      refine ENNReal.toReal_mono hBtop ((lintegral_mono fun p => ?_).trans (hB τ))
-      exact ENNReal.ofReal_le_ofReal (min_le_left _ _)
-    have hlim := le_of_tendsto' (hconv (gK K)) hle
-    have heq := ofReal_integral_eq_lintegral_ofReal ((gK K).integrable L)
-      (ae_of_all _ (hnonneg K))
-    calc ∫⁻ p, ENNReal.ofReal (min (p.2 ^ 2) (K : ℝ)) ∂L = ENNReal.ofReal (∫ p, gK K p ∂L) :=
-          heq.symm
-      _ ≤ ENNReal.ofReal B.toReal := ENNReal.ofReal_le_ofReal hlim
-      _ = B := ENNReal.ofReal_toReal hBtop
-  have hsup : secondMoment L (fun p => p.2) =
-      ⨆ K : ℕ, ∫⁻ p, ENNReal.ofReal (min (p.2 ^ 2) (K : ℝ)) ∂L := by
-    have hmono : Monotone (fun (K : ℕ) (p : ℝ × ℝ) => ENNReal.ofReal (min (p.2 ^ 2) (K : ℝ))) :=
-      fun K K' hKK' p => ENNReal.ofReal_le_ofReal (min_le_min_left _ (Nat.cast_le.2 hKK'))
-    calc secondMoment L (fun p => p.2)
-        = ∫⁻ p, ⨆ K : ℕ, ENNReal.ofReal (min (p.2 ^ 2) (K : ℝ)) ∂L := by
-          refine lintegral_congr fun p => le_antisymm ?_ ?_
-          · obtain ⟨K, hK⟩ := exists_nat_ge (p.2 ^ 2)
-            exact le_iSup_of_le K (ENNReal.ofReal_le_ofReal (le_min le_rfl hK))
-          · exact iSup_le fun K => ENNReal.ofReal_le_ofReal (min_le_left _ _)
-      _ = _ := lintegral_iSup (fun K => by fun_prop) hmono
-  rw [hsup]
-  exact iSup_le hK
+/-- Multiplication by a nonzero finite factor preserves and reflects finiteness. -/
+private lemma finite_mul_iff {a b : ℝ≥0∞} (ha : a ≠ 0) (ha' : a ≠ ⊤) :
+    a * b < ⊤ ↔ b < ⊤ := by
+  simpa only [ENNReal.mul_top ha] using ENNReal.mul_lt_mul_iff_right (b := b) (c := ⊤) ha ha'
 
 /-- **Under pure pleiotropy the limiting genetic variance is 2 * ν * E_m[Z²/S].**
 Mutation effects `(X, Z)` have probability law `m`, with `X > 0` and symmetry
@@ -812,15 +784,7 @@ public theorem genetic_variance_pure_pleiotropy
       funext hdip
     rw [this, geneticVariance]
     exact tendsto_atTop_iSup fun a b hab => mul_le_mul_right (hmono hab) 2
-  · rw [hGV]
-    constructor
-    · intro h
-      by_contra hW
-      rw [not_lt, top_le_iff] at hW
-      rw [hW, ENNReal.mul_top h2ν0] at h
-      exact lt_irrefl _ h
-    · intro h
-      exact ENNReal.mul_lt_top (lt_top_iff_ne_top.2 h2νtop) h
+  · rw [hGV, finite_mul_iff h2ν0 h2νtop]
   · intro hind
     have hW : weightedSecondMoment m = secondMoment m (fun p => p.2) *
         ∫⁻ p, ENNReal.ofReal (1 / selectionCoefficient p) ∂m := by
@@ -843,13 +807,7 @@ public theorem genetic_variance_pure_pleiotropy
     have hatop : 2 * (ν : ℝ≥0∞) * secondMoment m (fun p => p.2) ≠ ⊤ :=
       ENNReal.mul_ne_top h2νtop hfin.ne
     refine ⟨?_, fun h0 => ?_⟩
-    · rw [hGVE, harmonicSelection, ENNReal.inv_pos]
-      constructor
-      · intro h hE
-        rw [hE, ENNReal.mul_top ha0] at h
-        exact lt_irrefl _ h
-      · intro hE
-        exact ENNReal.mul_lt_top (lt_top_iff_ne_top.2 hatop) (lt_top_iff_ne_top.2 hE)
+    · rw [hGVE, finite_mul_iff ha0 hatop, harmonicSelection, ENNReal.inv_pos, lt_top_iff_ne_top]
     · rw [harmonicSelection, ENNReal.inv_eq_zero] at h0
       rw [hGVE, h0, ENNReal.mul_top ha0]
   · intro η k _ hηm _ _ hU hdom
@@ -906,7 +864,9 @@ public theorem genetic_variance_pure_pleiotropy
     have hLnn := limit_nonneg hpopulation_nonneg hconv
     have hfix := limit_fixed m ν hprob hpopulation_nonneg hevol hconv hLnn
     have hupper : secondMoment L (fun p => p.2) ≤ ν * weightedSecondMoment m := by
-      refine secondMoment_limit_le hprob hconv fun τ => ?_
+      refine lintegral_limit_le hconv (g := fun p => p.2 ^ 2) (by fun_prop)
+        (fun _ => sq_nonneg _) fun τ => ?_
+      change secondMoment (f τ) (fun p => p.2) ≤ _
       rw [← evariance_snd (hsym τ), ← hsupvar]
       exact le_iSup (fun τ => evariance (fun p => p.2) (f τ)) τ
     have hlower : (ν : ℝ≥0∞) * weightedSecondMoment m ≤ secondMoment L (fun p => p.2) := by
@@ -944,8 +904,7 @@ public theorem genetic_variance_pure_pleiotropy
           (weightedSecondMoment m).toReal := by
         rw [integral_eq_lintegral_of_nonneg_ae, weightedSecondMoment]
         · filter_upwards [hmutation_pos] with p hp
-          have := Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr hp)
-          exact div_nonneg (sq_nonneg _) (by simp only [selectionCoefficient]; linarith)
+          exact div_nonneg (sq_nonneg _) (selectionCoefficient_pos hp).le
         · exact (by fun_prop : Measurable fun p : ℝ × ℝ =>
             p.2 ^ 2 / selectionCoefficient p).aestronglyMeasurable
       refine ⟨hmix.trans hderiv, ?_, ?_⟩

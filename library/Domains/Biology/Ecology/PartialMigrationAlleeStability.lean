@@ -670,7 +670,7 @@ partial migration with Allee effects", Journal of Difference Equations and Appli
 arXiv:2203.00321: Theorems 2.10, 3.1, 3.3 and 4.2. (not read; unverified) -/
 public theorem evolutionarily_stable_fraction_of_migrants_under_a_migrant_allee_effect
     (h : M.Assumptions C A N K) (hf : ContDiffOn ℝ ∞ M.fM (Ici 0))
-    (_habove : ∃ z > A, 1 < M.fM z) (hg : ContDiffOn ℝ ∞ M.fN (Ici 0))
+    (hg : ContDiffOn ℝ ∞ M.fN (Ici 0))
     (hq : M.q * M.sM < M.sN) (hp : M.p * M.sN < M.sM)
     (hroot : ∀ φ ∈ Ioo (0 : ℝ) 1, ∀ x ∈ Ioo 0 (C / M.d₁ φ), ∀ y ∈ Ioo 0 (C / M.d₁ φ),
       M.Q φ x = 1 → M.Q φ y = 1 → x = y) :

@@ -1,31 +1,24 @@
 # Chinese postman problem via minimum-weight T-joins
 
-In a connected undirected graph with nonnegative edge lengths, the minimum length of a closed walk traversing every edge at least once equals the total edge weight plus the minimum weight of an $\operatorname{Odd}(G)$-join, which reduces to a minimum-weight perfect matching on the odd-degree vertices.
+In a connected undirected graph with nonnegative edge lengths, the minimum length of a closed walk traversing every edge at least once equals the total edge weight plus the minimum weight of an $\operatorname{Odd}(G)$-join.
 
-Let $G = (V, E)$ be a finite connected undirected graph with nonnegative edge lengths $w : E \to \mathbb{R}_{\ge 0}$, and let $T = \operatorname{Odd}(G) = \{ v \in V : \deg_G(v) \text{ is odd} \}$.
+Let $G = (V, E)$ be a finite connected undirected graph without loops, parallel edges allowed, with nonnegative edge lengths $w : E \to \mathbb{R}_{\ge 0}$, and let $T = \operatorname{Odd}(G) = \{ v \in V : \deg_G(v) \text{ is odd} \}$. A [$T$-join](../../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md) is a multiset of edges whose odd-degree vertices are exactly $T$.
 
-1. (**Reduction to minimum-weight $T$-join**) A closed walk traversing every edge $e \in E$ at least once with multiplicity $1 + m_e$ ($m_e \in \mathbb{Z}_{\ge 0}$) exists if and only if the multiset of extra copies makes every vertex degree even; when $w \ge 0$, an optimal multiplicity vector can be chosen to satisfy $m_e \in \{0, 1\}$ and corresponds to a $T$-join $J \subseteq E$. Consequently,
+(**Reduction to minimum-weight $T$-join**) For given $m_e \in \mathbb{Z}_{\ge 0}$, a closed walk traversing every edge $e \in E$ exactly $1 + m_e$ times exists if and only if the multiset of extra copies, $m_e$ of each edge $e$, makes every vertex degree even, that is, if and only if it is a $T$-join. An optimal multiplicity vector can be chosen to satisfy $m_e \in \{0, 1\}$ and corresponds to a $T$-join $J \subseteq E$, which has the minimum weight among all $T$-joins, multisets included. Consequently,
 
 $$
 \min \{ w(W) : W \text{ a closed walk covering } E \} = w(E) + \min \{ w(J) : J \text{ a } T\text{-join in } G \}.
 $$
 
-2. (**Reduction of minimum-weight $T$-join to perfect matching**) For any $T \subseteq V$ with $|T|$ even (and $w \ge 0$), every inclusion-minimal $T$-join decomposes into $|T|/2$ edge-disjoint paths pairing the vertices of $T$. Letting $K_T$ be the complete graph on $T$ with edge weights $d_w(u, v)$ equal to the shortest-path distance in $(G, w)$, the minimum weight of a $T$-join in $(G, w)$ equals the minimum weight of a perfect matching in $(K_T, d_w)$, and taking the symmetric difference of the corresponding shortest paths recovers an optimal $T$-join in polynomial time.
+## Remarks
+
+The source's claims beyond the statement above. Finding a minimum-weight $T$-join [reduces to a minimum-weight perfect matching](../minimum-weight-t-joins-via-perfect-matchings.md) on the odd-degree vertices, with shortest-path distances as weights. Inclusion-minimal $T$-joins are [unions of edge-disjoint paths pairing the vertices of $T$](../minimal-t-joins-as-edge-disjoint-paths.md).
 
 ## Proof idea
 
-By Euler's theorem for connected multigraphs, doubling each edge in a $T$-join $J$ yields a connected multigraph whose vertices all have even degree, hence an Eulerian circuit of length $w(E) + w(J)$. Conversely, in any shortest closed covering walk, deleting any pair of extra copies of the same edge preserves parity and connectedness without increasing length (since $w \ge 0$), leaving a $T$-join $J$ of extra edges. For (2), the symmetric difference of shortest paths for any perfect matching on $K_T$ is a $T$-join of weight at most the matching weight (since $w \ge 0$ and dropping repeated edges only lowers weight); conversely, any $T$-join decomposes into $|T|/2$ paths between paired vertices of $T$ plus cycles of nonnegative weight, giving a perfect matching of weight at most $w(J)$.
+A closed walk enters and leaves each vertex equally often, so the multiset of its edges has even degree at every vertex. Conversely, [Euler's theorem for connected multigraphs](../../../paths-cycles-connectivity/eulerian-circuits/exists-indexed-eulerian.md) gives a closed walk that uses each copy of each edge exactly once, if all degrees are even; the multigraph is connected, since it contains every edge of $G$. The degrees with the extra copies are all even exactly when the extra copies form a $T$-join.
 
-## Depends on
-
-- [T-joins and the T-join dominant polyhedron](../../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
-- [Euler circuits in connected even graphs](../../../paths-cycles-connectivity/eulerian-circuits/exists-is-eulerian.md)
-
-## Proof depends on
-
-- [T-joins and the T-join dominant polyhedron](../../../../ComputerScience/approximation-algorithms/metric-k-center-steiner-tree-and-tsp/max-entropy-metric-tsp/t-join-dominant.md)
-- [Euler circuits in connected even graphs](../../../paths-cycles-connectivity/eulerian-circuits/exists-is-eulerian.md)
-- [Cunningham–Marsh total dual integrality of the matching system](../../tutte-berge-blossom-and-b-matchings/cunningham-marsh-tdi-matching-system.md)
+In particular, adding a second copy of each edge in a $T$-join $J \subseteq E$ gives a closed walk of length $w(E) + w(J)$. The set $E$ itself is a $T$-join, so there are $T$-joins. From any $T$-join, deleting pairs of copies of the same edge preserves the parity of all degrees and does not increase the weight (since $w \ge 0$), and leaves a $T$-join $J \subseteq E$. So the minimum over all closed covering walks is attained with $m_e \in \{0, 1\}$.
 
 ## Sources
 

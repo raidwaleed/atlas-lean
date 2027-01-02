@@ -10,6 +10,8 @@ module
 
 public import CSLibExt.Foundations.Semantics.PlaceTransitionNet
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Order.SetNotation
 
 /-!
 # State machines, marked graphs and free-choice nets

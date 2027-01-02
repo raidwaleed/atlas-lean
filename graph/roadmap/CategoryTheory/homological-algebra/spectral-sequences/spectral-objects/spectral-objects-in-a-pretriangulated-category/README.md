@@ -12,4 +12,4 @@ An arrow in a filtration can be represented by its cone. For two successive arro
 
 ## In Mathlib
 
-- [Use a t-structure and an object to produce an extended-integer-indexed spectral object (`CategoryTheory.Triangulated.TStructure.spectralObject`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/TStructure/SpectralObject.lean#L131 "CategoryTheory.Triangulated.TStructure.spectralObject")
+- [Use a t-structure and an object to produce an extended-integer-indexed spectral object (`CategoryTheory.Triangulated.TStructure.spectralObject`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Triangulated/TStructure/SpectralObject.lean#L131 "CategoryTheory.Triangulated.TStructure.spectralObject")

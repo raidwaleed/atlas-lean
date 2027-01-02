@@ -39,6 +39,16 @@ unused constructor indices and trailing bits.
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
+## Remarks
+
+The source's claims beyond the statement above. The reduction cannot start
+from subtyping in $D_{<:}$ itself and ask whether the tag $\{A=S\}$ has the
+type $\{A:\bot..U\}$. In a context with [bad bounds](subtyping-in-d-sub.md)
+the tag can have this type although $S<:U$ is not derivable, for instance when
+a variable of the context has the type $\{A:\{A:S..S\}..\{A:\bot..U\}\}$
+(§4.7). This is why the reduction starts from arrow-free $F_{<:}$ subtyping,
+which obeys inversion.
+
 ## Expansion
 
 Two prerequisites of the reduction have no page yet:

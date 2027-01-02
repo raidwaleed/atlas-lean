@@ -18,6 +18,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
 import MathlibExt.Geometry.ExcircleTangentLengths
 import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 /-!
 # The diameter of the incircle through a touch point

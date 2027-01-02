@@ -1,15 +1,17 @@
-# Convergence and absolute convergence of a complex product
+# Absolute convergence of a complex product to a given limit
 
-For a complex sequence $(a_n)_{n\ge1}$, put
+Let $(a_n)_{n\ge1}$ be a sequence of complex numbers and let $L\in\mathbb C$. The infinite product of the factors $1+a_n$ **converges absolutely to $L$** when the following two conditions both hold:
 
-$$P_N=\prod_{n=1}^N(1+a_n),\qquad A_N=\prod_{n=1}^N(1+|a_n|).$$
+- the partial products $\prod_{n=1}^N(1+a_n)$ tend to $L$ in $\mathbb C$ as $N\to\infty$;
+- the real products $\prod_{n=1}^N(1+|a_n|)$ have a finite limit as $N\to\infty$.
 
-The infinite product of the $1+a_n$ **converges to $L$** when $P_N\to L$ in $\mathbb C$. The value $L=0$ is allowed. The product **converges absolutely** when $A_N$ has a finite limit. To say that the product converges absolutely *to* $L$ means that both conditions hold, not that $A_N\to L$.
+The value $L=0$ is allowed. The limit in the second condition need not be equal to $L$.
 
-## Depends on
+See [Convergence of a complex product](convergence-of-a-complex-product.md) for the first condition alone, and [Absolute convergence of a complex product](absolute-convergence-of-a-complex-product.md) for the second condition alone.
 
-- [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): the positive comparison factors use the modulus of the deviation from one.
-- [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md): convergence is that of the sequence of partial products in the usual metric.
+## Remarks
+
+For $a_1=-1$ and $a_n=0$ for $n\ge2$ the product converges absolutely to $0$: for every $N\ge1$ the partial product is $0$, and the product of the factors $1+|a_n|$ is $2$. This is not part of the definition.
 
 ## Sources
 

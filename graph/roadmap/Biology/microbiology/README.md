@@ -6,7 +6,11 @@ Quantitative microbiology of growing cell populations. Populations of prokaryote
 exponentially under balanced-growth conditions, and closed batch cultures are commonly described using lag, exponential,
 stationary and death phases. Single-species chemostat dynamics is treated in [Chemostat dynamics](../population-dynamics/chemostat/README.md).
 
+Mathematics Subject Classification (MSC2020): 92C70.
+
+- [Microbiology: core results](microbiology-core-results.md)
 - [Bacterial growth and continuous culture](bacterial-growth-and-continuous-culture/README.md)
+- [Biotechnology](biotechnology/README.md)
 - [Microbial genomics: observing another sample](microbial-genomics/README.md)
 
 ## Further mathematical reading

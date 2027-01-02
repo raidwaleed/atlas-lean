@@ -10,11 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ChainGraphCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCost
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Prod
 
@@ -26,20 +24,19 @@ certificate's length in edges with the budget, then looks for a cross edge for e
 in the concatenated list. Repeated or out-of-range certificate entries cannot help: they cost a
 slot, and crossing two in-range edges gives only in-range pairs.
 
-The binary side sizes need not be polynomial in the input length. Restricting a completion to the
-product of the two sets of original endpoints preserves all required cross edges and leaves at
-most the square of the original number of edges. This gives a cubic bound in bits.
+For a well-formed, feasible instance, `short_completion` restricts a completion to the rows and
+columns of the original edges. This preserves the cross-edge condition and adds at most the
+square of the original edge count. If the canonical instance encoding has $n$ bits, the list
+constructed this way takes at most $n^2(2n+1)$ bits.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainGraphCompletion
 
-open MetaMathlibExt BitstringEncoding Computability
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
-open MinimumEquivalentDigraph (exists_polyNodupPairs size_decodeNat_le)
-open DecodedInputTests
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
 
 /-- A bipartite graph has comparable left neighborhoods exactly when for every two edges
 `(u, a)` and `(v, b)` at least one of `(u, b)` and `(v, a)` is an edge. -/
@@ -141,72 +138,44 @@ private theorem short_completion {i : ChainGraphCompletionInstance} (hw : WellFo
     obtain ⟨e, _, rfl⟩ := (hC z).mp hz
     exact ⟨e.1.isLt, e.2.isLt⟩
 
-/-- The bound uses the lengths of the raw fields, not a canonical-encoding assumption. -/
-private theorem certificate_length {x : List Bool} {i : ChainGraphCompletionInstance}
-    (hx : bitDecode x = some i) {C : List (ℕ × ℕ)} (hlen : C.length ≤ i.2.2.1.length ^ 2)
-    (he : ∀ e ∈ C, e.1 < i.1 ∧ e.2 < i.2.1) :
-    (bitEncode C).length ≤ x.length ^ 2 * (6 * x.length + 3) := by
-  obtain ⟨p, q, E, K⟩ := i
-  dsimp only at hlen he
-  obtain ⟨u, r, rfl, hu, hr⟩ := decoded_pair_parts hx
-  have hE := decoded_middle_list_length_le hr
-  obtain ⟨v, s, rfl, hv, _⟩ := decoded_pair_parts hr
-  have hp : p.size ≤ u.length + 1 := (Option.some.inj hu : decodeNat u = p) ▸ size_decodeNat_le u
-  have hq : q.size ≤ v.length + 1 := (Option.some.inj hv : decodeNat v = q) ▸ size_decodeNat_le v
-  simp only [List.length_append, length_delimit] at hE ⊢
-  set n := 2 * u.length + 1 + (2 * v.length + 1 + s.length)
-  have hpair (e) (h : e ∈ C) : (bitEncode e).length ≤ 3 * n + 1 := by
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    have := Nat.size_le_size (he e h).1.le
-    have := Nat.size_le_size (he e h).2.le
-    omega
-  exact (length_bitEncode_list_le hpair).trans
-    (Nat.mul_le_mul (hlen.trans (Nat.pow_le_pow_left (by omega) 2)) (by omega))
-
-/-! ### Polynomial-time checks on decoded edges -/
-
 private def check (i : ChainGraphCompletionInstance) (C : List (ℕ × ℕ)) : Prop :=
   WellFormed i ∧ C.length ≤ i.2.2.2 ∧ crosses (i.2.2.1 ++ C) = true
 
-private theorem checkPoly : Checks (fun z : ChainGraphCompletionInstance × List (ℕ × ℕ) =>
-    check z.1 z.2) := by
-  have h : Reads (fun z : ChainGraphCompletionInstance × List (ℕ × ℕ) => z) := Reads.self
-  have he := h.fst.snd.snd.fst
-  unfold check WellFormed
-  apply Checks.and
-  · apply Checks.and
-    · obtain ⟨E, hE, hdec⟩ := he
-      obtain ⟨P, hP, hp⟩ := exists_polyNodupPairs
-      exact ⟨_, hE.comp hP, fun hx => hp _ _ (hdec hx)⟩
-    · apply Checks.all he
-      exact (Checks.lt Reads.self.snd.fst h.fst.fst.lift).and
-        (Checks.lt Reads.self.snd.snd h.fst.snd.fst.lift)
-  apply Checks.and (Checks.lengthLe h.snd h.fst.snd.snd.snd)
-  have hl : Reads (fun z : ChainGraphCompletionInstance × List (ℕ × ℕ) => z.1.2.2.1 ++ z.2) := by
-    obtain ⟨E, hE, h₁⟩ := he
-    obtain ⟨C, hC, h₂⟩ := h.snd
-    exact ⟨_, StreamScan.polyAppend hE hC, fun hx =>
-      InternalMacroDataCompressionFixedPointerCost.decoded_append (h₁ hx) (h₂ hx)⟩
-  simp only [crosses_iff]
-  apply Checks.all hl
-  apply Checks.all hl.lift
-  exact (Checks.edge hl.lift.lift Reads.self.fst.snd.fst Reads.self.snd.snd).or
-    (Checks.edge hl.lift.lift Reads.self.snd.fst Reads.self.fst.snd.snd)
+attribute [local fun_prop] PolyRaw.le
 
 /-- **CHAIN GRAPH COMPLETION belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem chainGraphCompletion_mem_NP :
     chainGraphCompletionDec ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have hc := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi := polyDecodable_prod hn (polyDecodable_prod hn (polyDecodable_prod hc hn))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ ChainGraphCompletionFeasible i)
-    hi hc (Polynomial.X ^ 2 * (Polynomial.C 6 * Polynomial.X + Polynomial.C 3))
-    (fun x => ?_) checkPoly (fun _ _ h => ⟨h.1, feasible_of_crosses h.2.1 h.2.2⟩)
-    (fun x i hx hg => ?_)
+  classical
+  have hn := polyCanonical_nat
+  have hd := polyDecodable_nat
+  have hc := polyCanonical_list (polyCanonical_prod hn hn)
+  have hcd := polyDecodable_list (polyDecodable_prod hd hd)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ ChainGraphCompletionFeasible i)
+    (polyCanonical_prod hn (polyCanonical_prod hn (polyCanonical_prod hc hn)))
+    (polyDecodable_prod hd (polyDecodable_prod hd (polyDecodable_prod hcd hd))) hc hcd
+    (fun x => ?_) (V := fun z => decide (check z.1 z.2)) ?_ (fun i C h => ?_)
+    (Polynomial.X ^ 2 * (Polynomial.C 2 * Polynomial.X + 1)) (fun i hg => ?_)
   · cases hx : bitDecode (α := ChainGraphCompletionInstance) x <;>
       simp [chainGraphCompletionDec, hx]
+  · simp only [check, WellFormed, ← List.dedup_eq_self, Bool.decide_and, List.decide_forall_mem,
+      Bool.decide_eq_true, crosses]
+    fun_prop
+  · obtain ⟨hw, hk, hcross⟩ := of_decide_eq_true h
+    exact ⟨hw, feasible_of_crosses hk hcross⟩
   · obtain ⟨C, hk, hcross, hlen, he⟩ := short_completion hg.1 hg.2
-    exact ⟨C, ⟨hg.1, hk, hcross⟩, by simpa using certificate_length hx hlen he⟩
+    refine ⟨C, decide_eq_true ⟨hg.1, hk, hcross⟩, ?_⟩
+    have hE : i.2.2.1.length ≤ (bitEncode i).length := by
+      have := PolyRaw.length_le_encode_list i.2.2.1
+      simp only [length_bitEncode_prod]
+      omega
+    have hpair (e) (h : e ∈ C) : (bitEncode e).length ≤ (bitEncode i).length := by
+      have := Nat.size_le_size (he e h).1.le
+      have := Nat.size_le_size (he e h).2.le
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    simpa using (length_bitEncode_list_le hpair).trans
+      (Nat.mul_le_mul_right _ (hlen.trans (Nat.pow_le_pow_left hE 2)))
 
 end MetaMathlibExt.Complexity.NPComplete.ChainGraphCompletion

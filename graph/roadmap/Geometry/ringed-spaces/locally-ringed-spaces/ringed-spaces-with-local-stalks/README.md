@@ -14,4 +14,4 @@ The local condition concerns germs at a single point. It does not ask for the ri
 
 ## In Mathlib
 
-- [The structure sheaf](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/LocallyRingedSpace.lean#L75 "AlgebraicGeometry.LocallyRingedSpace.𝒪")
+- [The structure sheaf](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/LocallyRingedSpace.lean#L75 "AlgebraicGeometry.LocallyRingedSpace.𝒪")

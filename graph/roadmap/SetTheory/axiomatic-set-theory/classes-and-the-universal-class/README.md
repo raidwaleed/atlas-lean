@@ -12,5 +12,5 @@ A property of sets picks out a class: its members are the sets satisfying that p
 
 ## In Mathlib
 
-- [Class membership requires the prospective member to be represented by a set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/Class.lean#L37 "ZFClass.CMem").
-- [The universal class is not a class member of itself](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/ZFC/Class.lean#L71 "ZFClass.univ_notCMem_univ").
+- [Class membership requires the prospective member to be represented by a set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/ZFC/Class.lean#L43 "ZFClass.CMem").
+- [The universal class is not a class member of itself](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/ZFC/Class.lean#L77 "ZFClass.univ_notCMem_univ").

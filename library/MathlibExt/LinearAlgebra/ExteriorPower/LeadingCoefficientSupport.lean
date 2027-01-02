@@ -52,13 +52,13 @@ theorem leadingCoefficient_wedge_basis_zero_of_missing_index {n : ℕ}
   induction k using Fin.cases with
   | zero =>
     simp only [Matrix.of_apply, Fin.cons_zero, Fin.cons_succ, Function.comp_apply]
-    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hrj]
+    rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right hrj.symm]
   | succ k =>
     simp only [Matrix.of_apply, Fin.cons_succ, Function.comp_apply]
     rw [Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply]
     apply ite_eq_right
     intro he
     apply hr
-    exact (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem s _).mp ⟨k, he.symm⟩
+    exact (Set.powersetCard.mem_range_ofFinEmbEquiv_symm_iff_mem s _).mp ⟨k, he⟩
 
 end exteriorPower

@@ -13,6 +13,7 @@ Original formalization by Zeina Migeed (@migeed-z); ported with permission.
 module
 
 public import Cslib.Computability.Languages.RegularLanguage
+import Cslib.Computability.Languages.Language
 
 /-!
 # The pumping lemma for regular languages

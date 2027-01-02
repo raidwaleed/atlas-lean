@@ -2,6 +2,9 @@
 
 Search and decision procedures from artificial intelligence: A* search, game-tree search with alpha-beta pruning, arc consistency and global constraint propagation for finite-domain constraint satisfaction, and dynamic programming for Markov decision processes (value and policy iteration, optimality of stationary policies, stochastic shortest path problems).
 
+Mathematics Subject Classification (MSC2020): 68T20.
+
+- [Heuristic search and problem solving: core results](heuristic-search-and-problem-core-results.md)
 - [A* search algorithm](a-search-algorithm/README.md)
 - [AC-3 algorithm](ac-3-algorithm/README.md)
 - [Global constraint propagation](global-constraint-propagation/README.md)

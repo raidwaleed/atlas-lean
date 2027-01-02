@@ -24,4 +24,4 @@ defines a tempered distribution $T_f$. Tempered distributions of this form are c
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Example 11.6, (11.7) and the paragraph after the example, p. 292](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=6).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, Example 11.6, (11.7) and the paragraph after the example, p. 292.

@@ -12,4 +12,4 @@ There is a single scale shared by all directions. After removing it, lengths agr
 
 ## In Mathlib
 
-- [The inner product criterion for a real conformal linear map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/InnerProductSpace/ConformalLinearMap.lean#L34 "isConformalMap_iff") (`Analysis/InnerProductSpace/ConformalLinearMap`)
+- [The inner product criterion for a real conformal linear map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/InnerProductSpace/ConformalLinearMap.lean#L33 "isConformalMap_iff") (`Analysis/InnerProductSpace/ConformalLinearMap`)

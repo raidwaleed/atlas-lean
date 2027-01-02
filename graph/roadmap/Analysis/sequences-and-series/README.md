@@ -11,4 +11,8 @@ Convergence of numerical sequences and series and of series of functions, summab
 - [Multisection of series by index factorization](multisection-of-series-by-index-factorization/README.md)
 - [Ramanujan's extension of partial sums](ramanujan-s-extension-of-partial-sums/README.md)
 - [Series of the form Σ rᵏ/(1 − a xᵏ)](series-of-the-form-r-1-a-x/README.md)
+- [Limit tests and tail approximations for continued fractions](convergence-of-continued-fractions/README.md)
+- [Sequence limits along filters and subsequences of density one](statistical-convergence-and-convergence-along/README.md)
+- [Pringsheim limits and orders of summation for double arrays](double-sequences-and-multiple-series/README.md)
+- [Acceleration of convergence](convergence-acceleration/README.md)
 - [Limits of real sequences](limits-of-real-sequences/README.md)

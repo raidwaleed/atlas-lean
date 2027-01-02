@@ -21,7 +21,7 @@ None.
 ## Expansion
 
 - Perturb $f$ to $f_\varepsilon(\theta)=(1-\eta)f(\theta)+\eta\,p_\theta$ with $0<\eta<\min(1,\varepsilon)$, where the lotteries $p_\theta$ are chosen so that each value $f_\varepsilon(\theta)$ lies in the interior of $\Delta(A)$ and the reversals between distinct states occur in a neighborhood of $f_\varepsilon(\theta)$.
-- Restrict the mechanism to lotteries in the relative interior of $\Delta(A)$. In this range no lottery is best for an agent who is not indifferent among all outcomes, so no veto power relative to it holds vacuously for $f_\varepsilon$. Over all of $\Delta(A)$ it can fail, since $n-1$ agents may rank the same pure alternative first.
+- Restrict the mechanism to lotteries in the relative interior of $\Delta(A)$. In this range no lottery is best for an agent who is not indifferent among all outcomes, so no veto power relative to it holds vacuously for $f_\varepsilon$. Over all of $\Delta(A)$ it can fail, since $n-1$ agents may rank the same pure alternative first. If this happens at no state, the restriction is not needed: an agent with a strict ranking has only one best lottery in $\Delta(A)$, the pure alternative that she ranks first, so no lottery is best for $n-1$ agents. That not all $n$ agents rank the same alternative first is not enough for this.
 - The reversal lotteries, shrunk toward $f_\varepsilon(\theta)$, show that $f_\varepsilon$ is Maskin monotone over this range.
 - Maskin's theorem for $n\ge 3$, applied with this range as the set of outcomes, then yields a mechanism that Nash-implements $f_\varepsilon$, which lies within $\varepsilon$ of $f$.
 

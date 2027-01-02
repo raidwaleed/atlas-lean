@@ -2,6 +2,10 @@
 
 **Conjecture (Damian and O’Rourke).** No finite convex partition $\mathcal P$ of the unit square satisfies $\Gamma(\mathcal P)=\gamma_*$, where $\Gamma(\mathcal P)$ is the [circularity](circularity-of-a-convex-partition.md) of $\mathcal P$, the largest ratio of its pieces, and $\gamma_*$ is the [optimal circularity of the unit square](optimal-circularity-of-the-unit-square.md). Equivalently, $\Gamma(\mathcal P)>\gamma_*$ for every finite convex partition $\mathcal P$ of the unit square.
 
+## Remarks
+
+The source's claims beyond the statement above. The second half of Conjecture 1 in Damian and O’Rourke (CCCG 2003, §4.3) says that finite partitions nevertheless come arbitrarily close to the optimal ratio, there written $\gamma^*$, as their number of pieces grows without bound. The sentence before the conjecture gives its ground: partial results, which the paper does not report, make a finite optimal partition look unlikely to the authors.
+
 ## Depends on
 
 - [Optimal circularity of the unit square](optimal-circularity-of-the-unit-square.md)

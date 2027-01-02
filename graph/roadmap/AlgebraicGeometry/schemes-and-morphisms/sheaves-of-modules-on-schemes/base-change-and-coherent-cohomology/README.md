@@ -7,3 +7,4 @@ Base-change morphisms for sheaves of modules, pullback of tilde sheaves along af
 - [Mumford's complex for cohomology and base change and the Euler characteristic](coherent-base-change/README.md)
 - [Finite dimensionality of coherent cohomology on proper schemes](coherent-cohomology-finite/README.md)
 - [Open base change for pushforward along a finite cover](finite-cover-local-comparison/README.md)
+- [Base change of the direct image of a quasi-coherent sheaf along an affine morphism](affine-base-change-of-direct-images.md)

@@ -145,9 +145,9 @@ theorem exists_equiv (B : Type u) [CommRing B] [Algebra R B] [Algebra.Etale R B]
     ∃ (E : EtaleNbhd R Ω) (e : E.ring ≃ₐ[R] B), E.point = φ.comp e.toAlgHom := by
   obtain ⟨n, f, hf⟩ := Algebra.FiniteType.iff_quotient_mvPolynomial''.1
     (inferInstance : Algebra.FiniteType R B)
-  let e : (MvPolynomial (Fin n) R ⧸ RingHom.ker f) ≃ₐ[R] B :=
+  let e : (MvPolynomial (Fin n) R ⧸ RingHom.ker (RingHomClass.toRingHom f)) ≃ₐ[R] B :=
     Ideal.quotientKerAlgEquivOfSurjective hf
-  exact ⟨⟨n, RingHom.ker f, Algebra.Etale.of_equiv e.symm, φ.comp e.toAlgHom⟩, e, rfl⟩
+  exact ⟨⟨n, RingHom.ker (RingHomClass.toRingHom f), Algebra.Etale.of_equiv e.symm, φ.comp e.toAlgHom⟩, e, rfl⟩
 
 noncomputable instance instCategoryEtaleNbhd : Category.{u} (EtaleNbhd R Ω) where
   Hom E E' := {a : E.ring →ₐ[R] E'.ring // E'.point.comp a = E.point}

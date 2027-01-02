@@ -2,7 +2,7 @@
 
 For a symmetric random walk with a continuous jump density, the renewal function of the strict ascending ladder heights has a Laplace–Stieltjes transform given by the Pollaczek–Spitzer factor at generating parameter one.
 
-Let $S_0=0$ and $S_n=\sum_{j=1}^n X_j$, with i.i.d. real increments of continuous symmetric density $f$. Write $\widehat f(k)=\mathbb E[e^{ikX_1}]$. Let $H_j$ be the $j$-th [strict ascending ladder height](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md), with $H_0=0$. The renewal function is
+Let $S_0=0$ and $S_n=\sum_{j=1}^n X_j$, with i.i.d. real increments of continuous symmetric density $f$. Write $\widehat f(k)=\mathbb E[e^{ikX_1}]$. Let $H_j$ be the $j$-th [strict ascending ladder height](../../random-walk-ladder-epochs/strict-ladder-height.md), with $H_0=0$. The renewal function is
 
 $$
 U(y)=\sum_{j=0}^\infty\mathbb P(H_j\le y),\qquad y\ge0.
@@ -20,7 +20,8 @@ The ordinary Laplace transform of $U$ as a function is this same factor divided 
 
 ## Depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Strict ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-time.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
 - [Characteristic function of a finite measure](../../../../characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/char-fun.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [The one-sided Laplace transform](../../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace.md)

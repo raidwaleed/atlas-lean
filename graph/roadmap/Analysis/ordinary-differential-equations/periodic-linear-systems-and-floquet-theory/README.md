@@ -5,7 +5,9 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Existence of matrix logarithms](matrix-logarithm-existence.md)
 - [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md)
 - [Bounded energy and periodic response for a periodically forced Dirichlet string](bounded-energy-for-a-periodically-forced-string.md)
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](floquet-multipliers-of-a-periodic-linear-system.md)
+- [Floquet exponents for a periodic scaled logarithm of the monodromy matrix](floquet-exponents-for-a-periodic-scaled-logarithm-of-the-monodromy-matrix.md)
 - [Short-time heat traces determine the cell length and the boundary phase up to conjugation](heat-trace-recovery-of-a-quasiperiodic-boundary-phase.md)
 - [Floquet's theorem](floquet-s-theorem.md)
 - [Peak spatial attenuation in a two-layer periodic string](peak-attenuation-in-a-two-layer-periodic-string.md)
@@ -20,7 +22,8 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Floquet normal form and exact amplification for transport around a circle](floquet-normal-form-for-periodic-transport.md)
 - [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
 - [Monodromy matrix of a block triangular periodic system](monodromy-matrix-of-a-block-triangular-system.md)
-- [Quartic dispersion of the lowest periodic string band](quartic-dispersion-of-the-lowest-periodic-string-band.md)
+- [Variational string reduction and a cyclic-gap trace estimate](variational-string-reduction-and-a-cyclic-gap-trace-estimate.md)
+- [Uniform quartic error and the matched impedance test on the first band](uniform-quartic-error-and-the-matched-impedance-test-on-the-first-band.md)
 - [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
 - [Splitting of the lowest antiperiodic level in a weak periodic potential](splitting-of-a-double-antiperiodic-cell-level.md)
 - [Stationary Floquet band edges](stationary-floquet-band-edges/README.md)
@@ -28,7 +31,9 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Exponential decay under vanishing perturbations of a Hurwitz matrix](decaying-perturbations-of-a-hurwitz-matrix.md)
 - [Periodic potentials from a double eigenspace density](periodic-potentials-from-a-double-eigenspace-density.md)
 - [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
+- [Uniform exponential decay of a periodic linear system with all multipliers inside the unit disc](uniform-exponential-decay-from-multipliers-inside-the-unit-disc.md)
 - [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
+- [All Floquet spectra from one unmarked cell spectrum](all-floquet-spectra-from-one-unmarked-cell-spectrum.md)
 
 ## Related topics
 
@@ -38,6 +43,5 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Uniform bound for a stable matrix exponential](uniform-bound-for-stable-matrix-exponential.md)
 - [Boundedness of linear systems under integrable perturbations](boundedness-under-integrable-perturbations.md)
 - [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
-- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
 - [Eigenspaces of the matrix exponential](matrix-exponential-eigenvalues-and-jordan-structure.md)
 - [Stability criteria for autonomous linear systems](autonomous-linear-stability-criteria.md)

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.PerfectoidGlobalTiltingGlobaltiltingunitisiso
 public import MathlibExt.AlgebraicGeometry.PerfectoidUntiltingSites
 
 /-!
@@ -46,47 +47,5 @@ public def_wanted rationalTiltComparison (p : ℕ) [Fact p.Prime]
     (hT : (D.numerators : Set P.pair.ring) =
       sharp p P.pair '' (T : Set (IntegralRing p P.pair)))
     (hs : D.denominator = sharp p P.pair s) : RationalTiltComparison p P D T s
-
-/-- The tilting equivalence over a perfectoid field: let $p$ be a prime and $K$ an affine perfectoid
-untilt whose ring is a field. Then there is an equivalence of categories, from affine perfectoid
-untilts over $K$ to affine perfectoid pairs of characteristic $p$ over the tilt of $K$, whose
-functor is relative tilting (`relativeTilting`). -/
-public def_wanted relativeTiltingEquivalence (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
-    {e : RelativeAffine p K ≌ Over K.tilt.pair // e.functor = relativeTilting p K}
-
-/-- Relative tilting is continuous for the v-topologies: let $p$ be a prime and $K$ an affine
-perfectoid untilt whose ring is a field. Then the relative tilting functor, from affine perfectoid
-untilts over $K$, with the v-topology of covers of their original spaces, to affine perfectoid pairs
-of characteristic $p$ over the tilt of $K$, with the v-topology, is continuous. -/
-public theorem_wanted relativeTiltingContinuous (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring) :
-    (relativeTilting p K).IsContinuous (relativeVTopology p K)
-      ((topology p).over K.tilt.pair)
-
-/-- The tilting unit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt whose
-ring is a field, and assume the relative tilting functor continuous for the v-topologies and
-restriction of sheaves along it (`untiltSheaves`) a right adjoint, with left adjoint `tiltSheaves`.
-Then for every v-sheaf of sets $F$ on affine perfectoid untilts over $K$, the unit
-$F \to \mathrm{untilt}(\mathrm{tilt}\,F)$ of this adjunction is an isomorphism. -/
-public theorem_wanted globalTiltingUnitIsIso (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring)
-    [(relativeTilting p K).IsContinuous (relativeVTopology p K)
-      ((topology p).over K.tilt.pair)]
-    [(untiltSheaves p K).IsRightAdjoint]
-    (F : Sheaf (relativeVTopology p K) (Type 1)) : IsIso ((tiltingUnit p K).app F)
-
-/-- The tilting counit is an isomorphism: let $p$ be a prime and $K$ an affine perfectoid untilt
-whose ring is a field, and assume the relative tilting functor continuous for the v-topologies and
-restriction of sheaves along it (`untiltSheaves`) a right adjoint, with left adjoint `tiltSheaves`.
-Then for every v-sheaf of sets $F$ on affine perfectoid pairs of characteristic $p$ over the tilt of
-$K$, the counit $\mathrm{tilt}(\mathrm{untilt}\,F) \to F$ of this adjunction is an isomorphism. -/
-public theorem_wanted globalTiltingCounitIsIso (p : ℕ) [Fact p.Prime]
-    (K : AffineUntilting p) (_hK : IsField K.pair.ring)
-    [(relativeTilting p K).IsContinuous (relativeVTopology p K)
-      ((topology p).over K.tilt.pair)]
-    [(untiltSheaves p K).IsRightAdjoint]
-    (F : Sheaf ((topology p).over K.tilt.pair) (Type 1)) :
-    IsIso ((tiltingCounit p K).app F)
 
 end WantedExt.AlgebraicGeometry.PerfectoidGlobalTilting

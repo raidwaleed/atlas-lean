@@ -22,6 +22,6 @@ then $\operatorname{Fit}_n(M)=R$.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 07Z9](https://stacks.math.columbia.edu/tag/07Z9), chain of ideals following the definition; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1420-L1429).
-- The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), part (1), applied to a generating family; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1431-L1437).
-- The Stacks Project Authors, [Tag 07Z7](https://stacks.math.columbia.edu/tag/07Z7), part (1), nesting of minor ideals; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1325-L1333).
+- The Stacks Project Authors, [Tag 07Z9](https://stacks.math.columbia.edu/tag/07Z9), chain of ideals following the definition; source at 58aa52616ac4 (more-algebra.tex, lines 1420–1429).
+- The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), part (1), applied to a generating family; source at 58aa52616ac4 (more-algebra.tex, lines 1431–1437).
+- The Stacks Project Authors, [Tag 07Z7](https://stacks.math.columbia.edu/tag/07Z7), part (1), nesting of minor ideals; source at 58aa52616ac4 (more-algebra.tex, lines 1325–1333).

@@ -4,7 +4,7 @@ Let $T\in(0,\infty]$, $g\in C^1(\mathbb R)$, and $u\in C^1([0,T)\times\mathbb R)
 
 ## Depends on
 
-- [Burgers flux](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
+- [Burgers flux](../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md)
 - [Space-time point](spacetime-point.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
@@ -14,7 +14,7 @@ Let $T\in(0,\infty]$, $g\in C^1(\mathbb R)$, and $u\in C^1([0,T)\times\mathbb R)
 
 - [Vanishing solutions of scalar linear equations](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-zero-of-has-deriv-at-eq-mul.md)
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 
 ## Sources
 

@@ -18,6 +18,8 @@ $$
 
 then no Bayesian incentive-compatible mechanism is efficient. For coefficient choices admitting such a switching boundary, the displayed proportionality is an exceptional restriction. The result does not rule out efficient implementation on domains where one alternative always maximizes welfare.
 
+**Several alternatives.** For a fixed agent $i$ join two alternatives $k$ and $l$ by an edge if they have a switching boundary as in the theorem. If an efficient Bayesian incentive-compatible mechanism exists, the two sides of the display are equal for every edge. So if the social weights $\sum_ja^k_{ij}$ are not zero on a set of alternatives that is connected by such edges, the ratio $a^k_{ii}\big/\sum_ja^k_{ij}$ is the same for all $k$ in this set. Alternatives that are never efficient have no edges and need not satisfy anything.
+
 ## Depends on
 
 None.

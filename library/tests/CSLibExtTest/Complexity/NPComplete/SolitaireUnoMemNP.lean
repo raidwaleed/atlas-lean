@@ -14,7 +14,7 @@ import all CSLibExt.Complexity.NPComplete.SolitaireUnoMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.SolitaireUnoMemNP
 
-open MetaMathlibExt.BitstringEncoding Computability
+open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.SolitaireUno
 
 example : solitaireUnoDec ∈ Cslib.Complexity.NP := solitaireUno_mem_NP
@@ -28,30 +28,31 @@ example : solitaireUnoDec (bitEncode three) = true := by
     decide
   · exact (solitaireUnoFeasible_iff _).mpr ⟨[(1, 1), (1, 2), (2, 2)], by decide, by decide⟩
 
--- The positions `0, 2, 1` give that order; the positions `0, 1, 2` play `(2, 2)` after `(1, 1)`.
-example : verify (bitEncode three, bitEncode ([0, 2, 1] : List ℕ)) = true := by decide +kernel
+-- That order is accepted; the order that plays `(2, 2)` right after `(1, 1)` is rejected.
+example : check three [(1, 1), (1, 2), (2, 2)] = true := by decide
 
-example : verify (bitEncode three, bitEncode ([0, 1, 2] : List ℕ)) = false := by decide +kernel
+example : check three [(1, 1), (2, 2), (1, 2)] = false := by decide
 
--- A repeated or a missing position is rejected.
-example : verify (bitEncode three, bitEncode ([0, 2, 0] : List ℕ)) = false := by decide +kernel
+-- An order that repeats a card, misses one or plays a card not in the instance is rejected.
+example : check three [(1, 1), (1, 2), (1, 1)] = false := by decide
 
-example : verify (bitEncode three, bitEncode ([0, 2] : List ℕ)) = false := by decide +kernel
+example : check three [(1, 1), (1, 2)] = false := by decide
 
--- The position `2` spelled `[false]`, which decodes to `2` but is not canonical, is rejected.
-example : verify (bitEncode three,
-    bitEncode ([0] : List ℕ) ++ delimit [false] ++ bitEncode ([1] : List ℕ)) = false := by
-  decide +kernel
+example : check three [(1, 1), (2, 1), (2, 2)] = false := by decide
+
+-- A card that occurs twice in the instance is played twice.
+example : check (1, 1, [(1, 1), (1, 1)]) [(1, 1), (1, 1)] = true := by decide
 
 -- No cards at all: the empty order plays them.
-example : verify (bitEncode ((0, 0, []) : SolitaireUnoInstance), []) = true := by decide +kernel
+example : check (0, 0, []) [] = true := by decide
 
 -- A card whose color exceeds the number of colors makes the instance malformed.
-example : verify (bitEncode ((1, 2, [(2, 1)]) : SolitaireUnoInstance),
-    bitEncode ([0] : List ℕ)) = false := by decide +kernel
+example : check (1, 2, [(2, 1)]) [(2, 1)] = false := by decide
 
 -- An undecodable instance is rejected.
-example : verify ([true], []) = false := by decide +kernel
+example : solitaireUnoDec [true] = false := by
+  have h : bitDecode (α := SolitaireUnoInstance) [true] = none := by decide
+  simp [← Bool.not_eq_true, solitaireUnoDec_eq_true_iff, h]
 
 -- Two cards sharing neither their color nor their number cannot both be played.
 example : ¬ SolitaireUnoFeasible (2, 2, [(1, 1), (2, 2)]) := by

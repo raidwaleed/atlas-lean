@@ -129,56 +129,34 @@ private theorem pow_tensor {M N : Type*} [AddCommGroup M] [Module ℂ M] [AddCom
     (hA : (A ^ (p + 1)) a = 0) (hB : (B ^ (q + 1)) c = 0) :
     ((A.rTensor N + B.lTensor M) ^ (p + q)) (a ⊗ₜ[ℂ] c) =
       ((p + q).choose p : ℂ) • ((A ^ p) a ⊗ₜ[ℂ] (B ^ q) c) := by
-  have hc : Commute (A.rTensor N) (B.lTensor M) := by
-    change _ * _ = _ * _
-    refine TensorProduct.ext' fun x y => ?_
-    simp
-  have hAz : ∀ k, p < k → (A ^ k) a = 0 := fun k hk => by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hk
-    rw [show p + j + 1 = j + (p + 1) by ring, pow_add, mul_apply_eq_comp, hA, map_zero]
-  have hBz : ∀ k, q < k → (B ^ k) c = 0 := fun k hk => by
-    obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_lt hk
-    rw [show q + j + 1 = j + (q + 1) by ring, pow_add, mul_apply_eq_comp, hB, map_zero]
-  have hAp : ∀ k (x : M) (y : N), ((A.rTensor N) ^ k) (x ⊗ₜ[ℂ] y) = (A ^ k) x ⊗ₜ y := by
-    intro k x y
-    rw [LinearMap.rTensor_pow, LinearMap.rTensor_tmul]
-  have hBp : ∀ k (x : M) (y : N), ((B.lTensor M) ^ k) (x ⊗ₜ[ℂ] y) = x ⊗ₜ (B ^ k) y := by
-    intro k x y
-    rw [LinearMap.lTensor_pow, LinearMap.lTensor_tmul]
+  have hc : Commute (A.rTensor N) (B.lTensor M) := TensorProduct.ext' fun x y => by simp
   rw [hc.add_pow, LinearMap.sum_apply, Finset.sum_eq_single p]
-  · rw [Nat.add_sub_cancel_left, mul_apply_eq_comp, mul_apply_eq_comp]
-    rw [show (((p + q).choose p : ℕ) : Module.End ℂ (M ⊗[ℂ] N)) (a ⊗ₜ[ℂ] c) =
-      ((p + q).choose p : ℂ) • (a ⊗ₜ[ℂ] c) by
-        rw [natCast_apply_eq_smul, Nat.cast_smul_eq_nsmul], map_smul, map_smul, hBp, hAp]
+  · simp [LinearMap.rTensor_pow, LinearMap.lTensor_pow, natCast_apply_eq_smul,
+      Nat.cast_smul_eq_nsmul]
   · intro k hk hkp
-    rw [Finset.mem_range] at hk
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, natCast_apply_eq_smul, map_nsmul, map_nsmul,
-      hBp, hAp]
     rcases lt_or_gt_of_ne hkp with h | h
-    · rw [hBz _ (by omega)]; simp
-    · rw [hAz _ h]; simp
+    · simp [LinearMap.lTensor_pow, natCast_apply_eq_smul,
+        Module.End.pow_map_zero_of_le (show q + 1 ≤ p + q - k by omega) hB]
+    · simp [LinearMap.rTensor_pow, LinearMap.lTensor_pow, natCast_apply_eq_smul,
+        Module.End.pow_map_zero_of_le h hA]
   · intro h; exact absurd (Finset.mem_range.2 (by omega)) h
 
-private theorem rvec_pow {b a : Q} (hb : IsRoot b) (ha : IsRoot a) {q : ℕ} (hq : ip b a = -q) :
-    ∃ c : ℂ, c ≠ 0 ∧ (X b ^ q) (rvec a) = c • rvec (a + (q : ℤ) • b) ∧
-      (X b ^ (q + 1)) (rvec a) = 0 := by
-  have h2 := ip_ge hb ha
-  have : q = 0 ∨ q = 1 ∨ q = 2 := by omega
-  rcases this with rfl | rfl | rfl
-  · refine ⟨1, one_ne_zero, by simp, ?_⟩
-    rw [zero_add, pow_one, X_rvec_nonneg hb ha (by rw [hq]; norm_num)]
-  · have h1 := X_rvec_neg_one hb ha (by simpa using hq)
-    refine ⟨eps b a, eps_ne_zero _ _, by simpa using h1, ?_⟩
-    have h3 : IsRoot (a + b) := by rw [add_comm]; exact (isRoot_add hb ha).2 (by simpa using hq)
-    rw [pow_succ, mul_apply_eq_comp, h1, map_smul, pow_one, X_rvec_nonneg hb h3 (by
-      rw [ip_add_right, hq, hb.ip_self]; norm_num), smul_zero]
-  · have h1 : a = -b := eq_neg_of_ip hb ha (by simpa using hq)
-    subst h1
-    refine ⟨2, two_ne_zero, ?_, ?_⟩
-    · rw [pow_two, mul_apply_eq_comp, X_X_rvec_neg hb,
-        show -b + ((2 : ℕ) : ℤ) • b = b by push_cast; module]
-    · rw [pow_succ', mul_apply_eq_comp, pow_two, mul_apply_eq_comp, X_X_rvec_neg hb, map_smul,
-        X_rvec_nonneg hb hb (by rw [hb.ip_self]; norm_num), smul_zero]
+/-- Let `A` be an endomorphism of a complex vector space, `u` a family of its vectors indexed by the
+lattice, and `b`, `x` lattice vectors with `-2 ≤ ip b x ≤ 0`. Suppose `A` kills `u (srefl b x)`,
+sends `u x` to `eps b x • u (x + b)` when `ip b x = -1`, and has square sending `u x` to
+`2 • u (x + 2 • b)` when `ip b x = -2`. Then some power of `A` sends `u x` to a nonzero multiple of
+`u (srefl b x)`, and the next power kills `u x`. -/
+private theorem exists_pow_srefl {M : Type*} [AddCommGroup M] [Module ℂ M] (A : Module.End ℂ M)
+    (u : Q → M) {b x : Q} (hl : -2 ≤ ip b x) (hx : ip b x ≤ 0) (h0 : A (u (srefl b x)) = 0)
+    (h1 : ip b x = -1 → A (u x) = eps b x • u (x + b))
+    (h2 : ip b x = -2 → A (A (u x)) = (2 : ℂ) • u (x + (2 : ℤ) • b)) :
+    ∃ (p : ℕ) (c : ℂ), c ≠ 0 ∧ (A ^ p) (u x) = c • u (srefl b x) ∧ (A ^ (p + 1)) (u x) = 0 := by
+  obtain ⟨p, c, hc, h⟩ : ∃ (p : ℕ) (c : ℂ), c ≠ 0 ∧ (A ^ p) (u x) = c • u (srefl b x) := by
+    obtain h | h | h : ip b x = -2 ∨ ip b x = -1 ∨ ip b x = 0 := by omega
+    · exact ⟨2, 2, two_ne_zero, by simpa [pow_two, srefl, h] using h2 h⟩
+    · exact ⟨1, eps b x, eps_ne_zero _ _, by simpa [srefl, h] using h1 h⟩
+    · exact ⟨0, 1, one_ne_zero, by simp [srefl, h]⟩
+  exact ⟨p, c, hc, h, by rw [pow_succ', mul_apply_eq_comp, h, map_smul, h0, smul_zero]⟩
 
 -- The pairing of a root with a vector of norm `4`.
 private theorem ip_root_norm4 {b m : Q} (hb : IsRoot b) (hm : ip m m = 4) :
@@ -187,48 +165,30 @@ private theorem ip_root_norm4 {b m : Q} (hb : IsRoot b) (hm : ip m m = 4) :
   rw [hb.ip_self, hm] at h
   constructor <;> nlinarith
 
-private theorem qv_pow {b m : Q} (hb : IsRoot b) (hm : ip m m = 4) {p : ℕ} (hp : ip b m = -p) :
-    ∃ c : ℂ, c ≠ 0 ∧ (X2 b ^ p) (qv m) = c • qv (m + (p : ℤ) • b) ∧
-      (X2 b ^ (p + 1)) (qv m) = 0 := by
-  have h2 := (ip_root_norm4 hb hm).1
-  have hn : ip (m + (p : ℤ) • b) (m + (p : ℤ) • b) = 4 := by
-    rw [ip_add_self, hm, ip_zsmul_left, ip_zsmul_right, ip_zsmul_right, hb.ip_self, ip_comm m b, hp]
-    ring
-  have h0 : 0 ≤ ip b (m + (p : ℤ) • b) := by
-    rw [ip_add_right, ip_zsmul_right, hb.ip_self, hp]; omega
-  have hz := X2_qv_nonneg hb hn h0
-  have : p = 0 ∨ p = 1 ∨ p = 2 := by omega
-  rcases this with rfl | rfl | rfl
-  · refine ⟨1, one_ne_zero, by simp, ?_⟩
-    rw [zero_add, pow_one, X2_qv_nonneg hb hm (by rw [hp]; norm_num)]
-  · have h1 := X2_qv_neg_one hb hm (by simpa using hp)
-    refine ⟨eps b m, eps_ne_zero _ _, by simpa using h1, ?_⟩
-    rw [pow_succ, mul_apply_eq_comp, h1, map_smul, pow_one]
-    rw [show m + ((1 : ℕ) : ℤ) • b = m + b by push_cast; module] at hz
-    rw [hz, smul_zero]
-  · have h1 := X2_X2_qv_neg_two hb (m := m) (by simpa using hp)
-    refine ⟨2, two_ne_zero, ?_, ?_⟩
-    · rw [pow_two, mul_apply_eq_comp, h1]; rfl
-    · rw [pow_succ', mul_apply_eq_comp, pow_two, mul_apply_eq_comp, h1, map_smul]
-      exact (congrArg _ hz).trans (smul_zero _)
-
 private theorem VU_X {b : Q} (hb : IsRoot b) {m : M3} (hm : m ∈ VU) (n : ℕ) :
     (rho3 (X b) ^ n) m ∈ VU :=
   Module.End.pow_apply_mem_of_forall_mem (p := VU.restrictScalars ℂ) n
     (fun _ h => factors_M3.X_stable VU hb h) m hm
 
-private theorem ext_step {b m a : Q} (hb : IsRoot b) (hm : ip m m = 4) (ha : IsRoot a) {p q : ℕ}
-    (hp : ip b m = -p) (hq : ip b a = -q) (h : qv m ⊗ₜ[ℂ] rvec a ∈ VU) :
-    qv (m + (p : ℤ) • b) ⊗ₜ[ℂ] rvec (a + (q : ℤ) • b) ∈ VU := by
-  obtain ⟨c, hc, h1, h2⟩ := qv_pow hb hm hp
-  obtain ⟨d, hd, h3, h4⟩ := rvec_pow hb ha hq
+/-- Let `b` be a root, `m` a lattice vector of norm `4` and `a` a root, with `ip b m ≤ 0` and
+`ip b a ≤ 0`. If `qv m ⊗ rvec a` lies in `VU`, so does `qv (srefl b m) ⊗ rvec (srefl b a)`. -/
+private theorem ext_step {b m a : Q} (hb : IsRoot b) (hm : ip m m = 4) (ha : IsRoot a)
+    (hp : ip b m ≤ 0) (hq : ip b a ≤ 0) (h : qv m ⊗ₜ[ℂ] rvec a ∈ VU) :
+    qv (srefl b m) ⊗ₜ[ℂ] rvec (srefl b a) ∈ VU := by
+  have hs : ∀ x, ip b x ≤ 0 → 0 ≤ ip b (srefl b x) := fun x hx => by
+    rw [srefl, ip_sub_right, ip_zsmul_right, hb.ip_self]; omega
+  obtain ⟨p, c, hc, h1, h2⟩ := exists_pow_srefl (X2 b) qv (ip_root_norm4 hb hm).1 hp
+    (X2_qv_nonneg hb (by rw [ip_srefl hb, hm]) (hs m hp)) (X2_qv_neg_one hb hm)
+    (X2_X2_qv_neg_two hb)
+  obtain ⟨q, d, hd, h3, h4⟩ := exists_pow_srefl (X b) rvec (ip_ge hb ha) hq
+    (X_rvec_nonneg hb (isRoot_iff.2 (by rw [ip_srefl hb, ha.ip_self])) (hs a hq))
+    (X_rvec_neg_one hb ha) fun h => by
+      rw [eq_neg_of_ip hb ha h, X_X_rvec_neg hb, show -b + (2 : ℤ) • b = b by module]
   have h5 := VU_X hb h (p + q)
   rw [rho3_X, pow_tensor _ _ h2 h4, h1, h3, ← TensorProduct.smul_tmul', TensorProduct.tmul_smul,
     smul_smul, smul_smul] at h5
-  have h6 : (((p + q).choose p : ℂ) * c * d) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero (by exact_mod_cast (Nat.choose_pos (by omega)).ne') hc) hd
-  have h7 := (VU.restrictScalars ℂ).smul_mem (((p + q).choose p : ℂ) * c * d)⁻¹ h5
-  rwa [smul_smul, inv_mul_cancel₀ h6, one_smul] at h7
+  exact ((VU.restrictScalars ℂ).smul_mem_iff (mul_ne_zero (mul_ne_zero
+    (by exact_mod_cast (Nat.choose_pos (by omega)).ne') hc) hd)).1 h5
 
 /-- For `m` of norm `4` and a root `a` pairing to `2` with it, `qv m ⊗ rvec a` lies in `VU`. -/
 theorem ext_mem (x : Q) : ∀ m a : Q, m + a = x → ip m m = 4 → IsRoot a → ip m a = 2 →
@@ -240,13 +200,8 @@ theorem ext_mem (x : Q) : ∀ m a : Q, m + a = x → ip m m = 4 → IsRoot a →
       rw [← hma, ip_add_self, hm, ha.ip_self, h]; norm_num
     have hx' : x = lam := by
       rcases dominant_small hx hn.le with h' | h' | h' | h' | h' | h' | h'
-      · rw [h'] at hn; exact absurd hn (by decide)
-      · rw [h'] at hn; exact absurd hn (by decide)
-      · rw [h'] at hn; exact absurd hn (by decide)
-      · rw [h'] at hn; exact absurd hn (by decide)
-      · rw [h'] at hn; exact absurd hn (by decide)
-      · rw [h'] at hn; exact absurd hn (by decide)
-      · exact h'
+      on_goal 7 => exact h'
+      all_goals rw [h'] at hn; exact absurd hn (by decide)
     have h1 : ip a lam = 4 := by
       rw [← hx', ← hma, ip_add_right, ha.ip_self, ip_comm, h]; norm_num
     rw [lam, ip_add_right] at h1
@@ -275,8 +230,6 @@ theorem ext_mem (x : Q) : ∀ m a : Q, m + a = x → ip m m = 4 → IsRoot a →
       have h2 := (ip_root_norm4 h1 hm).2
       rw [ip_add_left, ip_neg_left, ip_comm a m, h] at h2
       omega
-    obtain ⟨p, hp⟩ : ∃ p : ℕ, ip (al i) m = -p := ⟨(-ip (al i) m).toNat, by omega⟩
-    obtain ⟨q, hq⟩ : ∃ q : ℕ, ip (al i) a = -q := ⟨(-ip (al i) a).toNat, by omega⟩
     have hr := isRoot_al i
     have h1 := ih (srefl (al i) m) (srefl (al i) a)
       (by rw [← hma]; simp only [srefl, ip_add_right]; module)
@@ -284,9 +237,11 @@ theorem ext_mem (x : Q) : ∀ m a : Q, m + a = x → ip m m = 4 → IsRoot a →
       (by rw [ip_srefl_srefl hr, h])
     have h2 : ∀ z : Q, ip (-al i) (srefl (al i) z) = ip (al i) z := fun z => by
       rw [ip_neg_left, srefl, ip_sub_right, ip_zsmul_right, (isRoot_al i).ip_self]; ring
-    have h3 := ext_step hr.neg (by rw [ip_srefl hr, hm])
-      (isRoot_iff.2 (by rw [ip_srefl hr, ha.ip_self])) ((h2 m).trans hp) ((h2 a).trans hq) h1
-    rwa [show srefl (al i) m + (p : ℤ) • -al i = m by rw [srefl, hp]; module,
-      show srefl (al i) a + (q : ℤ) • -al i = a by rw [srefl, hq]; module] at h3
+    have h3 : ∀ z : Q, srefl (-al i) (srefl (al i) z) = z := fun z => by
+      rw [srefl, h2, srefl]; module
+    have h4 := ext_step hr.neg (by rw [ip_srefl hr, hm])
+      (isRoot_iff.2 (by rw [ip_srefl hr, ha.ip_self])) ((h2 m).trans_le hm0)
+      ((h2 a).trans_le ha0) h1
+    rwa [h3, h3] at h4
 
 end MathlibExt.Algebra.Lie.E8TensorSquare

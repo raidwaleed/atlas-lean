@@ -10,390 +10,207 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTimeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Finset.Max
 
 /-!
 # NP membership for two-processor tree precedence scheduling
 
-The certificate supplies start and finish times, prefix sums of finish times and a short
-binary multiplication trace for the common weight. The capacity test looks for three
-intervals with a common point, never enumerating all times up to the binary bound.
+The certificate is the list of the start times of the tasks. The check `check` asks that the
+instance is well formed (`shape`) and that the start times form a schedule of weighted completion
+time at most `K` that obeys the precedence constraints (`timing`). It counts the running tasks only
+at the start times: when some task runs at a time `u`, every task running at `u` still runs at the
+latest start time among them.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime
 
-open SchedulingToMinimizeWeightedCompletionTime (taskLength running weight weightedCompletionTime)
-open BitstringEncoding Computability
-open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_le_self)
-open Cslib.Complexity.FramedCNF
-open DecodedInputTests
+open SchedulingToMinimizeWeightedCompletionTime (taskLength running weightedCompletionTime)
+open BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
+  (PolyDecodable polyDecodable_list polyDecodable_nat polyDecodable_prod)
+
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
 private abbrev Inst := TwoProcessorTreePrecedenceCompletionTimeInstance
-private abbrev Trace := List (ℕ × ℕ)
-private abbrev Cert := ℕ × List ℕ × List ℕ × List ℕ × List ℕ × Trace
+private abbrev Cert := List ℕ
 
-private abbrev idx (w : Cert) := w.2.1
-private abbrev start (w : Cert) (j : ℕ) := w.2.2.1.getD j 0
-private abbrev finish (w : Cert) (j : ℕ) := w.2.2.2.1.getD j 0
-private abbrev subtotal (w : Cert) (j : ℕ) := w.2.2.2.2.1.getD j 0
-private abbrev traceOf (w : Cert) := w.2.2.2.2.2
-private abbrev job (i : Inst) (j : ℕ) := i.2.1.getD j (0, 0)
-private abbrev rate (i : Inst) := (job i 0).2
+/-! ### The check on decoded instances -/
 
--- A trace contains the partial products along the binary expansion of the total.
-private def Steps (d : ℕ) (m : Trace) : Prop :=
-  ∀ p ∈ m, (p.1 = 0 ∧ p.2 = 0) ∨ ∃ q ∈ m, q.1 < p.1 ∧
-    ((q.1 + q.1 + 0 = p.1 ∧ q.2 + q.2 + 0 = p.2) ∨
-     (q.1 + q.1 + 1 = p.1 ∧ q.2 + q.2 + d = p.2))
+-- The listed pairs `(a, b)` for which no `c` has both `(a, c)` and `(c, b)` listed.
+private def covers (E : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  E.filter fun p => E.all fun q => !decide (q.1 = p.1) || !decide ((q.2, p.2) ∈ E)
 
--- The predecessor check forces every index from 0 through n to occur, even if the
--- certificate is out of order. The last index is used for the final prefix sum only.
-private def Ledger (i : Inst) (w : Cert) : Prop :=
-  i.2.1.length = w.1 ∧ (∃ j ∈ idx w, j = w.1) ∧ subtotal w 0 = 0 ∧
-  (∀ j ∈ idx w, j = 0 ∨ ∃ k ∈ idx w, k + 1 + 0 = j ∧
-    subtotal w k + finish w k + 0 = subtotal w j ∧
-    start w k + (job i k).1 + 0 = finish w k) ∧
-  Steps (rate i) (traceOf w) ∧
-  ∃ p ∈ traceOf w, p.1 = subtotal w w.1 ∧ p.2 ≤ i.2.2.1
+-- The test that the instance is well formed.
+private def shape (i : Inst) : Bool :=
+  decide (i.1 = 2) && decide (0 < i.2.2.1) &&
+    i.2.1.all (fun p => decide (0 < p.1) && decide (0 < p.2) &&
+      i.2.1.all fun q => decide (p.2 = q.2)) &&
+    i.2.2.2.all (fun p => decide (p.1 < i.2.1.length) && decide (p.2 < i.2.1.length)) &&
+    i.2.2.2.all (fun p => !decide (p.1 = p.2) &&
+      i.2.2.2.all fun q => !decide (p.2 = q.1) || decide ((p.1, q.2) ∈ i.2.2.2)) &&
+    ((covers i.2.2.2).all (fun p => (covers i.2.2.2).all fun q =>
+        !decide (p.1 = q.1) || decide (p.2 = q.2)) ||
+      (covers i.2.2.2).all (fun p => (covers i.2.2.2).all fun q =>
+        !decide (p.2 = q.2) || decide (p.1 = q.1)))
 
-private def Each (w : Cert) (P : ℕ → Prop) := ∀ j ∈ idx w, j < w.1 → P j
+-- The number of tasks running at time `u`, for start times `s` and tasks `(length, weight)`.
+private def load (s : Cert) (l : List (ℕ × ℕ)) (u : ℕ) : ℕ :=
+  ((s.zip l).map fun p => if p.1 ≤ u ∧ u < p.1 + p.2.1 then 1 else 0).sum
 
-private def Edge (i : Inst) (a b : ℕ) := ∃ p ∈ i.2.2.2, p.1 = a ∧ p.2 = b
+-- The test that the start times obey the capacity, the precedence constraints and the bound `K`.
+private def timing (i : Inst) (s : Cert) : Bool :=
+  s.all (fun u => decide (load s i.2.1 u ≤ i.1)) &&
+    i.2.2.2.all (fun p =>
+      decide (s.getD p.1 0 + (i.2.1.getD p.1 (0, 0)).1 ≤ s.getD p.2 0)) &&
+    decide (((s.zip i.2.1).map fun p => (p.1 + p.2.1) * p.2.2).sum ≤ i.2.2.1)
 
-private def Cover (i : Inst) (w : Cert) (a b : ℕ) :=
-  Edge i a b ∧ Each w fun c => ¬ (Edge i a c ∧ Edge i c b)
+-- The check of start times `s`: the instance is well formed, and `s` has one entry per task and
+-- passes `timing`.
+private def check (i : Inst) (s : Cert) : Bool :=
+  shape i && decide (s.length = i.2.1.length) && timing i s
 
-private def Shape (i : Inst) (w : Cert) :=
-  i.1 = 2 ∧ 0 < i.2.2.1 ∧
-  (∀ p ∈ i.2.1, 0 < p.1 ∧ 0 < p.2 ∧ p.2 = rate i) ∧
-  (∀ p ∈ i.2.2.2, p.1 < w.1 ∧ p.2 < w.1) ∧
-  (Each w fun a => ¬ Edge i a a) ∧
-  (Each w fun a => Each w fun b => Each w fun c => Edge i a b → Edge i b c → Edge i a c) ∧
-  ((Each w fun a => Each w fun b => Each w fun c => Cover i w a b → Cover i w a c → b = c) ∨
-   (Each w fun a => Each w fun b => Each w fun c => Cover i w b a → Cover i w c a → b = c))
+-- The zip of two raw polynomial-time maps to lists is raw polynomial-time.
+@[local fun_prop]
+private theorem polyZip {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
+    [BitstringEncoding γ] {f : α → List β} {g : α → List γ} (hf : PolyRaw f) (hg : PolyRaw g) :
+    PolyRaw fun a => (f a).zip (g a) :=
+  PolyRaw.comp (hf.pair hg) PolyRaw.zip
 
-private def Active (w : Cert) (u a : ℕ) := start w a ≤ u ∧ u < finish w a
+private theorem polyCheck : PolyRaw fun z : Inst × Cert => check z.1 z.2 := by
+  simp only [check, shape, timing, covers, load]
+  fun_prop
 
-private def Timing (i : Inst) (w : Cert) :=
-  (Each w fun a => Each w fun b => Edge i a b → finish w a ≤ start w b) ∧
-  Each w fun j => Each w fun a => Each w fun b => Each w fun c =>
-    Active w (start w j) a → Active w (start w j) b → Active w (start w j) c →
-    a = b ∨ a = c ∨ b = c
+/-! ### Correctness of the check -/
 
-private def Accept (z : Inst × Cert) :=
-  Ledger z.1 z.2 ∧ Shape z.1 z.2 ∧ Timing z.1 z.2
+variable {i : Inst}
 
--- Check each field on its actual encoding, extending the context at each list quantifier.
-local macro "checkFields" : tactic => `(tactic|
-  repeat' first
-    | apply Checks.and | apply Checks.or | apply Checks.all | apply Checks.any
-    | apply Checks.not | apply Checks.imp | apply Checks.lengthEq
-    | apply Checks.eq | apply Checks.lt | apply Decoded.Reads.le
-    | apply Reads.self | apply Reads.const | apply Decoded.Reads.add
-    | apply Decoded.Reads.getD | apply Reads.fst | apply Reads.snd)
+-- When every listed pair names two tasks, `covers` lists the immediate predecessor pairs.
+private theorem mem_covers (hr : ∀ p ∈ i.2.2.2, p.1 < i.2.1.length ∧ p.2 < i.2.1.length)
+    (a b : Task i) : ((a : ℕ), (b : ℕ)) ∈ covers i.2.2.2 ↔ ImmediatePredecessor i a b := by
+  simp only [covers, List.mem_filter, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not]
+  refine and_congr Iff.rfl ⟨fun h c hc => ?_, fun h q hq => ?_⟩
+  · exact (h _ hc.1).elim (· rfl) (· hc.2)
+  · by_contra! hn
+    exact h ⟨q.2, (hr q hq).2⟩ ⟨show ((a : ℕ), q.2) ∈ _ from hn.1 ▸ hq, hn.2⟩
 
-private theorem ledgerTest : Checks (fun z : Inst × Cert => Ledger z.1 z.2) := by
-  unfold Ledger Steps rate job idx start finish traceOf subtotal
-  checkFields
-
-private theorem shapeTest : Checks (fun z : Inst × Cert => Shape z.1 z.2) := by
-  unfold Shape Cover Edge Each idx rate job
-  checkFields
-
-private theorem timingTest : Checks (fun z : Inst × Cert => Timing z.1 z.2) := by
-  unfold Timing Each Edge Active idx start finish
-  checkFields
-
-/-! ### Correctness of the tests -/
-
-variable {i : Inst} {w : Cert}
-
-private theorem Steps.product {d : ℕ} {m : Trace} (h : Steps d m) (p : ℕ × ℕ) (hp : p ∈ m) :
-    p.1 * d = p.2 := by
-  induction p using WellFounded.induction (measure (fun q : ℕ × ℕ => q.1)).wf with
-  | h p ih =>
-    rcases h p hp with ⟨hx, hy⟩ | ⟨q, hq, hlt, he | ho⟩
-    · rw [hx, hy, zero_mul]
-    · rw [← he.1, Nat.add_zero, Nat.add_mul, ih q hlt hq, he.2.symm, Nat.add_zero]
-    · rw [← ho.1, Nat.add_mul, Nat.add_mul, ih q hlt hq, one_mul, ho.2]
-
-private theorem Ledger.prev (h : Ledger i w) {k : ℕ} (hk : k + 1 ∈ idx w) :
-    k ∈ idx w ∧ subtotal w k + finish w k = subtotal w (k + 1) ∧
-      start w k + (job i k).1 = finish w k := by
-  rcases h.2.2.2.1 _ hk with hn | ⟨j, hj, he, hc, hf⟩
-  · omega
-  · have : j = k := by omega
-    subst j
-    exact ⟨hj, hc, hf⟩
-
-private theorem Ledger.contains (h : Ledger i w) (k : ℕ) (hk : k ≤ w.1) : k ∈ idx w := by
-  induction hk using Nat.decreasingInduction with
-  | self => obtain ⟨j, hj, he⟩ := h.2.1; exact he ▸ hj
-  | of_succ k _ ih => exact (h.prev ih).1
-
-private theorem Ledger.each (h : Ledger i w) (P : ℕ → Prop) :
-    Each w P ↔ ∀ t : Task i, P t.val := by
+private theorem shape_iff : shape i = true ↔ WellFormed i := by
+  simp only [shape, Bool.and_eq_true, Bool.or_eq_true, List.all_eq_true, Bool.not_eq_true',
+    decide_eq_true_eq, decide_eq_false_iff_not, ← imp_iff_not_or]
   constructor
-  · intro hall t
-    have ht : t.val < w.1 := by rw [← h.1]; exact t.isLt
-    exact hall _ (h.contains _ ht.le) ht
-  · intro hall j _ hj
-    exact hall ⟨j, h.1.symm ▸ hj⟩
+  · rintro ⟨⟨⟨⟨⟨hm, hk⟩, hp⟩, hr⟩, ho⟩, ht⟩
+    exact ⟨⟨hm.symm ▸ Nat.two_pos, fun p h => (hp p h).1, hk⟩, hm, fun p h => (hp p h).2, hr,
+      { irrefl := fun a h => (ho _ h).1 rfl, trans := fun a b c h h' => (ho _ h).2 _ h' rfl },
+      ht.imp (fun h t a b ha hb => Fin.ext
+        (h _ ((mem_covers hr _ _).2 ha) _ ((mem_covers hr _ _).2 hb) rfl))
+        fun h t a b ha hb => Fin.ext
+          (h _ ((mem_covers hr _ _).2 ha) _ ((mem_covers hr _ _).2 hb) rfl)⟩
+  · rintro ⟨⟨-, hp, hk⟩, hm, he, hr, ho, ht⟩
+    have hc (p) (h : p ∈ covers i.2.2.2) : ∃ a b : Task i, (↑a, ↑b) = p ∧
+        ImmediatePredecessor i a b :=
+      have hb := hr p (List.mem_of_mem_filter h)
+      ⟨⟨p.1, hb.1⟩, ⟨p.2, hb.2⟩, rfl, (mem_covers hr ⟨p.1, hb.1⟩ ⟨p.2, hb.2⟩).1 h⟩
+    refine ⟨⟨⟨⟨⟨hm, hk⟩, fun p h => ⟨hp p h, he p h⟩⟩, hr⟩, ?_⟩, ht.imp (fun h p hp q hq e => ?_)
+      fun h p hp q hq e => ?_⟩
+    · rintro ⟨a, b⟩ h
+      refine ⟨?_, ?_⟩
+      · rintro (rfl : a = b)
+        exact ho.irrefl ⟨a, (hr _ h).1⟩ h
+      · rintro ⟨_, c⟩ h' (rfl : b = _)
+        exact ho.trans ⟨a, (hr _ h).1⟩ ⟨b, (hr _ h).2⟩ ⟨c, (hr _ h').2⟩ h h'
+    all_goals
+      obtain ⟨a, b, rfl, ha⟩ := hc p hp
+      obtain ⟨c, d, rfl, hb⟩ := hc q hq
+      obtain rfl := Fin.ext e
+      exact congrArg Fin.val (h _ _ _ ha hb)
 
-private theorem edge_iff (a b : Task i) : Edge i a b ↔ Prec i a b := by
-  constructor
-  · rintro ⟨⟨x, y⟩, h, rfl, rfl⟩
-    exact h
-  · exact fun h => ⟨_, h, rfl, rfl⟩
+-- For a schedule `σ`, the zip of the start times with the tasks lists both per task.
+private theorem zip_ofFn (σ : Task i → ℕ) :
+    (List.ofFn σ).zip i.2.1 = List.ofFn fun t => (σ t, i.2.1.get t) :=
+  List.ext_getElem (by simp) (by simp)
 
-private theorem Ledger.cover (h : Ledger i w) (a b : Task i) :
-    Cover i w a b ↔ ImmediatePredecessor i a b := by
-  simp only [Cover, h.each, edge_iff, ImmediatePredecessor]
-
-private theorem job_get (t : Task i) : job i t = i.2.1.get t :=
-  List.getD_eq_getElem _ _ t.isLt
-
-private theorem rate_eq {p : ℕ × ℕ} (hp : p ∈ i.2.1)
-    (he : ∀ a ∈ i.2.1, ∀ b ∈ i.2.1, a.2 = b.2) : p.2 = rate i := by
-  have h0 : 0 < i.2.1.length := List.length_pos_of_mem hp
-  unfold rate job
-  rw [List.getD_eq_getElem _ _ h0]
-  exact he p hp _ (List.getElem_mem h0)
-
-private theorem Ledger.shape (h : Ledger i w) : Shape i w ↔ WellFormed i := by
-  simp only [Shape, h.each, h.cover, edge_iff, Fin.val_inj, ← h.1]
-  constructor
-  · rintro ⟨hm, hk, hp, hr, hir, htr, ht⟩
-    exact ⟨⟨hm.symm ▸ (by decide : 0 < 2), fun p a => ⟨(hp p a).1, (hp p a).2.1⟩, hk⟩,
-      hm, fun p a q b => (hp p a).2.2.trans (hp q b).2.2.symm, hr,
-      { irrefl := hir, trans := htr }, ht⟩
-  · rintro ⟨⟨_, hp, hk⟩, hm, he, hr, ho, ht⟩
-    exact ⟨hm, hk, fun p a => ⟨(hp p a).1, (hp p a).2, rate_eq a he⟩, hr,
-      ho.irrefl, ho.trans, ht⟩
-
-private abbrev schedule (i : Inst) (w : Cert) (t : Task i) := start w t
-
-private theorem Ledger.finish_eq (h : Ledger i w) (t : Task i) :
-    finish w t = schedule i w t + taskLength (toParent i) t := by
-  have ht : t.val + 1 ≤ w.1 := by rw [← h.1]; exact t.isLt
-  rw [← (h.prev (h.contains _ ht)).2.2, job_get t]
+private theorem load_ofFn (σ : Task i → ℕ) (u : ℕ) :
+    load (List.ofFn σ) i.2.1 u = (running (toParent i) σ u).card := by
+  rw [load, zip_ofFn, List.map_ofFn, List.sum_ofFn, running, Finset.card_filter]
   rfl
 
-private theorem Ledger.active (h : Ledger i w) (u : ℕ) (a : Task i) :
-    Active w u a ↔ a ∈ running (toParent i) (schedule i w) u := by
-  simp only [Active, h.finish_eq, running, Finset.mem_filter, Finset.mem_univ, true_and]
+-- The tasks running at `u` all run at the latest start time among them.
+private theorem capacity_iff (σ : Task i → ℕ) (m : ℕ) :
+    (∀ t, (running (toParent i) σ (σ t)).card ≤ m) ↔ ∀ u, (running (toParent i) σ u).card ≤ m := by
+  refine ⟨fun h u => ?_, fun h t => h _⟩
+  rcases (running (toParent i) σ u).eq_empty_or_nonempty with he | hne
+  · simp [he]
+  obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image _ σ hne
+  refine (Finset.card_le_card fun k hk => ?_).trans (h j)
+  exact Finset.mem_filter.2 ⟨Finset.mem_univ _, hmax k hk,
+    (Finset.mem_filter.1 hj).2.1.trans_lt (Finset.mem_filter.1 hk).2.2⟩
 
--- If three tasks overlap, they still overlap at the latest start among the running tasks.
-private theorem Ledger.timing (h : Ledger i w) (hm : i.1 = 2) :
-    Timing i w ↔ (∀ u, (running (toParent i) (schedule i w) u).card ≤ i.1) ∧
-      ∀ a b : Task i, Prec i a b → schedule i w a + taskLength (toParent i) a ≤ schedule i w b := by
-  simp only [Timing, h.each, edge_iff, h.finish_eq, h.active, Fin.val_inj, hm]
-  rw [and_comm]
-  apply and_congr_left'
-  constructor
-  · intro hc u
-    by_contra! hbig
-    obtain ⟨a, b, c, ha, hb, hc', hab, hac, hbc⟩ := Finset.two_lt_card_iff.mp hbig
-    obtain ⟨j, hj, hmax⟩ := Finset.exists_max_image _ (schedule i w) ⟨a, ha⟩
-    have hju := (Finset.mem_filter.mp hj).2.1
-    have keep (k : Task i) (hk : k ∈ running (toParent i) (schedule i w) u) :
-        k ∈ running (toParent i) (schedule i w) (start w j) :=
-      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmax k hk,
-        lt_of_le_of_lt hju (Finset.mem_filter.mp hk).2.2⟩
-    exact (hc j a b c (keep a ha) (keep b hb) (keep c hc')).elim hab (fun e => e.elim hac hbc)
-  · intro hc j a b c ha hb hd
-    by_contra! hn
-    exact (not_lt.mpr (hc (start w j)))
-      (Finset.two_lt_card_iff.mpr ⟨a, b, c, ha, hb, hd, hn.1, hn.2.1, hn.2.2⟩)
+-- When every listed pair names two tasks, `timing` accepts the start times of `σ` exactly when `σ`
+-- is a feasible schedule.
+private theorem timing_iff (hr : ∀ p ∈ i.2.2.2, p.1 < i.2.1.length ∧ p.2 < i.2.1.length)
+    (σ : Task i → ℕ) : timing i (List.ofFn σ) = true ↔
+      (∀ u, (running (toParent i) σ u).card ≤ i.1) ∧
+        (∀ a b, Prec i a b → σ a + taskLength (toParent i) a ≤ σ b) ∧
+        weightedCompletionTime (toParent i) σ ≤ i.2.2.1 := by
+  simp only [timing, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, and_assoc,
+    List.forall_mem_ofFn_iff, load_ofFn, capacity_iff, zip_ofFn, List.map_ofFn, List.sum_ofFn]
+  refine and_congr Iff.rfl (and_congr ⟨fun h a b hab => ?_, fun h p hp => ?_⟩ Iff.rfl)
+  · simpa [taskLength] using h _ hab
+  · simpa [taskLength, hr p hp] using h ⟨p.1, (hr p hp).1⟩ ⟨p.2, (hr p hp).2⟩ hp
 
-private abbrev total (f : ℕ → ℕ) (n : ℕ) := ∑ j ∈ Finset.range n, f j
-
-private theorem weighted_eq (hw : WellFormed i) (σ : Task i → ℕ) (f : ℕ → ℕ)
-    (hf : ∀ t : Task i, f t = σ t + taskLength (toParent i) t) :
-    weightedCompletionTime (toParent i) σ = total f i.2.1.length * rate i := by
-  unfold total
-  rw [← Fin.sum_univ_eq_sum_range, Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro t _
-  have he : weight (toParent i) t = rate i := rate_eq (List.get_mem _ t) hw.2.2.1
-  rw [hf, he]
-
-private theorem sound (ha : Accept (i, w)) :
+private theorem check_sound {s : Cert} (h : check i s = true) :
     WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i := by
-  obtain ⟨hl, hs, ht⟩ := ha
-  have hw := hl.shape.mp hs
-  obtain ⟨hc, hp⟩ := (hl.timing hw.2.1).mp ht
-  refine ⟨hw, schedule i w, hc, hp, ?_⟩
-  have sums (k : ℕ) (hk : k ≤ w.1) : total (finish w) k = subtotal w k := by
-    induction k with
-    | zero => rw [hl.2.2.1]; simp [total]
-    | succ k ih =>
-      rw [total, Finset.sum_range_succ, ← (hl.prev (hl.contains _ hk)).2.1, ← ih (by omega)]
-  obtain ⟨hsteps, p, hm, he, hb⟩ := hl.2.2.2.2
-  rw [weighted_eq hw _ _ hl.finish_eq, hl.1, sums _ le_rfl, ← he, hsteps.product p hm]
-  exact hb
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hs, hl⟩, ht⟩ := h
+  have hw := shape_iff.1 hs
+  have he : s = List.ofFn fun t : Task i => s.get (t.cast hl.symm) :=
+    List.ext_getElem (by simpa using hl) (by simp)
+  rw [he] at ht
+  exact ⟨hw, _, (timing_iff hw.2.2.2.1 _).1 ht⟩
 
-/-! ### Short certificates -/
-
--- Each descent removes one binary digit. Both columns stay within the same bit bound.
-private theorem shortTrace (d n L : ℕ) (hn : n.size ≤ L) (hd : (n * d).size ≤ L) :
-    ∃ m : Trace, Steps d m ∧ (n, n * d) ∈ m ∧
-      (bitEncode m).length ≤ (n.size + 1) * (6 * L + 3) := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hz : n = 0
-    · subst n
-      refine ⟨[(0, 0)], by simp [Steps], by simp, ?_⟩
-      change 3 ≤ (0 + 1) * (6 * L + 3)
-      omega
-    obtain ⟨b, k, rfl⟩ : ∃ b k, Nat.bit b k = n :=
-      ⟨_, _, Nat.bit_decide_mod_two_eq_one_shiftRight_one n⟩
-    have hk : k < Nat.bit b k := by rw [Nat.bit_val] at *; omega
-    have hsize := Nat.size_bit hz
-    obtain ⟨m, hm, hp, hl⟩ := ih k hk ((Nat.size_le_size hk.le).trans hn)
-      ((Nat.size_le_size (Nat.mul_le_mul_right d hk.le)).trans hd)
-    let p := (Nat.bit b k, Nat.bit b k * d)
-    refine ⟨p :: m, ?_, List.mem_cons_self, ?_⟩
-    · intro q hq
-      rcases List.mem_cons.mp hq with rfl | hq
-      · refine Or.inr ⟨(k, k * d), List.mem_cons_of_mem _ hp, hk, ?_⟩
-        cases b
-        · left; simp [p, two_mul, Nat.add_mul]
-        · right; simp [p, two_mul, Nat.add_mul]
-      · rcases hm q hq with z | ⟨r, hr, hs⟩
-        · exact Or.inl z
-        · exact Or.inr ⟨r, List.mem_cons_of_mem _ hr, hs⟩
-    · change (delimit (bitEncode p) ++ bitEncode m).length ≤ _
-      rw [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-        hsize, Nat.succ_mul (k.size + 1) (6 * L + 3)]
-      dsimp only [p]
-      omega
-
-private def table (f : ℕ → ℕ) (n : ℕ) := (List.range n).map f
-
-private theorem table_at {n j : ℕ} (f : ℕ → ℕ) (hj : j < n) : (table f n).getD j 0 = f j := by
-  unfold table
-  rw [List.getD_eq_getElem _ _ (by simpa), List.getElem_map, List.getElem_range]
-
-private def record (n : ℕ) (s f : ℕ → ℕ) (m : Trace) : Cert :=
-  (n, List.range (n + 1), table s n, table f n, table (total f) (n + 1), m)
-
-private theorem record_ledger {s f : ℕ → ℕ} {m : Trace}
-    (hf : ∀ j < i.2.1.length, s j + (job i j).1 = f j) (hm : Steps (rate i) m)
-    (hp : (total f i.2.1.length, total f i.2.1.length * rate i) ∈ m)
-    (hb : total f i.2.1.length * rate i ≤ i.2.2.1) :
-    Ledger i (record i.2.1.length s f m) := by
-  refine ⟨rfl, ⟨_, List.mem_range.mpr (Nat.lt_succ_self _), rfl⟩, ?_, ?_, hm, ⟨_, hp, ?_, hb⟩⟩
-  · change (table (total f) (i.2.1.length + 1)).getD 0 0 = 0
-    rw [table_at _ (Nat.succ_pos _)]
-    simp [total]
-  · intro j hj
-    cases j with
-    | zero => exact Or.inl rfl
-    | succ j =>
-      have hj' : j < i.2.1.length := Nat.lt_of_succ_lt_succ (List.mem_range.mp hj)
-      have hj'' := Nat.lt_succ_of_lt hj'
-      refine Or.inr ⟨j, List.mem_range.mpr hj'', rfl, ?_, ?_⟩
-      · simp only [record, subtotal, finish, table_at _ hj', table_at _ hj'',
-          table_at _ (Nat.succ_lt_succ hj'), total, Finset.sum_range_succ, Nat.add_zero]
-      · simp only [record, start, finish, table_at _ hj', hf _ hj', Nat.add_zero]
-  · exact (table_at (total f) (Nat.lt_succ_self i.2.1.length)).symm
-
-private theorem record_size {n L : ℕ} {s f : ℕ → ℕ} {m : Trace}
-    (hn : n ≤ L) (hs : ∀ j < n, s j ≤ f j) (hf : (total f n).size ≤ L)
-    (hm : (bitEncode m).length ≤ (L + 1) * (6 * L + 3)) :
-    (bitEncode (record n s f m)).length ≤ 16 * ((L + 1) * (6 * L + 3)) := by
-  have size (j : ℕ) (hj : j ≤ n) : j.size ≤ L :=
-    (size_le_self j).trans (hj.trans hn)
-  have ht (j : ℕ) (hj : j < n) : f j ≤ total f n :=
-    Finset.single_le_sum (f := f) (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hj)
-  have col (l : List ℕ) (hl : l.length ≤ L + 1) (h : ∀ a ∈ l, a.size ≤ L) :
-      (bitEncode l).length ≤ (L + 1) * (6 * L + 3) :=
-    (list_nat_encode_length_le l L h).trans (Nat.mul_le_mul hl (by omega))
-  have indices := col (List.range (n + 1)) (by simpa) (fun a ha =>
-    size a (Nat.le_of_lt_succ (List.mem_range.mp ha)))
-  have entries (g : ℕ → ℕ) (k : ℕ) (hk : k ≤ n + 1) (hg : ∀ j < k, g j ≤ total f n) :
-      (bitEncode (table g k)).length ≤ (L + 1) * (6 * L + 3) := by
-    apply col _ (by simp [table]; omega)
-    intro a ha
-    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp ha
-    exact (Nat.size_le_size (hg _ (List.mem_range.mp hj))).trans hf
-  have ss := entries s n (Nat.le_succ _) fun j hj => (hs j hj).trans (ht j hj)
-  have ff := entries f n (Nat.le_succ _) ht
-  have tt := entries (total f) (n + 1) le_rfl fun _ hj =>
-    Finset.sum_le_sum_of_subset (Finset.range_mono (Nat.le_of_lt_succ hj))
-  have lo : 6 * L + 3 ≤ (L + 1) * (6 * L + 3) := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-  have := size n le_rfl
-  simp only [record, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  omega
-
-private theorem complete {L : ℕ} (hn : i.2.1.length ≤ L) (hk : i.2.2.1.size ≤ L)
-    (hw : WellFormed i) (hy : TwoProcessorTreePrecedenceCompletionTimeFeasible i) :
-    ∃ w : Cert, (bitEncode w).length ≤ 16 * ((L + 1) * (6 * L + 3)) ∧ Accept (i, w) := by
-  obtain ⟨σ, hc, hp, hb⟩ := hy
-  let s (j : ℕ) := if h : j < i.2.1.length then σ ⟨j, h⟩ else 0
-  let f (j : ℕ) := s j + (job i j).1
-  have hs (t : Task i) : s t = σ t := dite_eq_left t.isLt
-  have hf (t : Task i) : f t = σ t + taskLength (toParent i) t := by
-    unfold f
-    rw [hs t, job_get t]
-    rfl
-  have hu : total f i.2.1.length ≤ weightedCompletionTime (toParent i) σ := by
-    unfold total weightedCompletionTime
-    rw [← Fin.sum_univ_eq_sum_range]
-    apply Finset.sum_le_sum
-    intro t _
-    rw [hf t]
-    exact Nat.le_mul_of_pos_right _ (hw.1.2.1 _ (List.get_mem _ t)).2
-  have hl := (Nat.size_le_size (hu.trans hb)).trans hk
-  rw [weighted_eq hw σ f hf] at hb
-  obtain ⟨m, hm, ht, hlen⟩ := shortTrace (rate i) _ L hl ((Nat.size_le_size hb).trans hk)
-  have h := record_ledger (s := s) (f := f) (fun _ _ => rfl) hm ht hb
-  refine ⟨_, record_size hn (fun _ _ => Nat.le_add_right _ _) hl
-    (hlen.trans (Nat.mul_le_mul_right _ (Nat.succ_le_succ hl))), h, h.shape.mpr hw, ?_⟩
-  apply (h.timing hw.2.1).mpr
-  have he : schedule i (record i.2.1.length s f m) = σ :=
-    funext fun t => (table_at s t.isLt).trans (hs t)
-  rw [he]
-  exact ⟨hc, hp⟩
-
-/-! ### From decoded tests to the bit-string language -/
-
-private theorem budget_size {x : List Bool} (hx : bitDecode x = some i) :
-    i.2.2.1.size ≤ x.length + 1 := by
-  obtain ⟨a, y, rfl, _, hy⟩ := decoded_pair_parts hx
-  obtain ⟨b, z, rfl, _, hz⟩ := decoded_pair_parts hy
-  obtain ⟨c, r, rfl, hc, _⟩ := decoded_pair_parts hz
-  have he : decodeNat c = i.2.2.1 := Option.some.inj hc
-  have h := length_normalizeNat_le c
-  rw [normalizeNat_eq_encode_decode, he, BinaryNatEncoding.length_encodeNat] at h
-  simp only [List.length_append, length_delimit]
-  omega
+-- The certificate of a well-formed yes-instance: the start times of a feasible schedule.
+private theorem check_complete (hw : WellFormed i)
+    (hy : TwoProcessorTreePrecedenceCompletionTimeFeasible i) :
+    ∃ s : Cert, check i s = true ∧
+      (bitEncode s).length ≤ (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
+  obtain ⟨σ, hσ⟩ := hy
+  refine ⟨List.ofFn σ, ?_, (list_nat_encode_length_le _ i.2.2.1.size fun a ha => ?_).trans ?_⟩
+  · simp [check, shape_iff.2 hw, (timing_iff hw.2.2.2.1 σ).2 hσ]
+  · obtain ⟨t, rfl⟩ := List.mem_ofFn.1 ha
+    refine Nat.size_le_size (le_trans ?_ ((Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+      (Finset.mem_univ t)).trans hσ.2.2))
+    exact (Nat.le_add_right _ _).trans
+      (Nat.le_mul_of_pos_right _ (hw.1.2.1 _ (List.get_mem _ t)).2)
+  · have hn := PolyRaw.length_le_encode_list i.2.1
+    have hi : (bitEncode i).length = 2 * i.1.size + 1 + (2 * (bitEncode i.2.1).length + 1 +
+        (2 * i.2.2.1.size + 1 + (bitEncode i.2.2.2).length)) := by simp [PolyRaw.encode_prod]
+    exact Nat.mul_le_mul (by simp; omega) (by omega)
 
 /-- **TWO-PROCESSOR TREE-PRECEDENCE SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME belongs to NP.**
 A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem twoProcessorTreePrecedenceCompletionTime_mem_NP :
     twoProcessorTreePrecedenceCompletionTimeDec ∈ Cslib.Complexity.NP := by
   classical
-  have hi : PolyDecodable Inst := by
-    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  have hc : PolyDecodable Cert := by
-    repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  let L : Polynomial ℕ := Polynomial.X + 1
-  refine mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i)
-    (check := fun i w => Accept (i, w)) hi hc (16 * ((L + 1) * (6 * L + 3))) (fun x => ?_)
-    (ledgerTest.and (shapeTest.and timingTest)) (fun _ _ h => sound h) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := Inst) x <;> simp [twoProcessorTreePrecedenceCompletionTimeDec, hx]
-  · obtain ⟨w, hlen, ha⟩ := complete (Nat.le_succ_of_le (decoded_middle_list_length_le hx))
-      (budget_size hx) hg.1 hg.2
-    exact ⟨w, ha, by simpa [L] using hlen⟩
+  have hp : PolyCanonical (List (ℕ × ℕ)) :=
+    polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hp' : PolyDecodable (List (ℕ × ℕ)) :=
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hp
+      (polyCanonical_prod polyCanonical_nat hp)))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hp'
+      (polyDecodable_prod polyDecodable_nat hp')))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    (P := fun i => WellFormed i ∧ TwoProcessorTreePrecedenceCompletionTimeFeasible i) (fun x => ?_)
+    polyCheck (fun _ _ => check_sound) (Polynomial.X * (2 * Polynomial.X + 1))
+    fun i h => by simpa using check_complete h.1 h.2
+  unfold twoProcessorTreePrecedenceCompletionTimeDec
+  cases bitDecode (α := Inst) x <;> simp
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime

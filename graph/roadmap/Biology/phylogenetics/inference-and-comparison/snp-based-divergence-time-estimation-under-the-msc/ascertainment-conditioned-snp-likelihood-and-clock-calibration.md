@@ -25,7 +25,7 @@ For a strict-clock rate $\kappa > 0$, the [absolute age](absolute-age.md) of a v
 5. If an internal vertex $v_0$, one with at least two species below it, has exact absolute age $A > 0$, then $\kappa$ is its height divided by $A$, and $\kappa$ is the only positive rate that gives $v_0$ the age $A$.
 6. $\mu_g = \kappa/g > 0$, and at every vertex $N_e = \theta/(4\mu_g) = \theta g/(4\kappa) > 0$.
 
-## Expansion
+## Remarks
 
 Removing constant sites is a selection event, and conditioning on it divides each pattern probability by the probability of being selected; ignoring it treats an excess of variable sites as evidence of high mutation rates or large populations. The prior $1/\kappa$ is invariant under rescaling of time units, because $\log \kappa$ is uniform, but being improper it cannot be used for marginal-likelihood model comparison. In simulations of 20-species trees with SNPs only, the conditioned likelihood recovered population sizes correctly (95% of 95% HPD intervals contained the truth) although the clock rate and $\theta$ were each underestimated by a factor of about three, whereas omitting the correction overestimated both by more than an order of magnitude and underestimated population sizes. Compared with concatenation, which ignores incomplete lineage sorting, the multispecies coalescent estimates were equally good for old nodes but avoided the overestimation of young node ages that concatenation showed, an overestimation that grew with population size. Applied to sea catfishes, the method supported a Miocene closure of the Isthmus of Panama.
 

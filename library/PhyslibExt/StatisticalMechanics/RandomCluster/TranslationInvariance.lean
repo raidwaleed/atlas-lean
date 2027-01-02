@@ -320,7 +320,7 @@ lemma BoxSym.lift_innerEdgeLE (S : BoxSym d) {N m : ℕ} (h : N ≤ m) (eb : Sym
     Sym2.map (S.lift m) (innerEdgeLE d h eb) = innerEdgeLE d h (Sym2.map (S.lift N) eb) := by
   unfold innerEdgeLE
   rw [Sym2.map_map, Sym2.map_map]
-  apply Sym2.map_congr
+  apply Sym2.map_congr rfl
   intro z _
   exact S.lift_boxVertInclLE h z
 

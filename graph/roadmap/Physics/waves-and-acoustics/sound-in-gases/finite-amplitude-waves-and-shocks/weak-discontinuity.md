@@ -14,19 +14,6 @@ $$
 
 where all gas quantities are evaluated at $(b(t),t)$. The speed relative to the gas is the local sound speed.
 
-## Depends on
-
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Real power of a real number](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
-- [Ideal-gas sound speed](../speed-of-sound-in-an-ideal-gas.md)
-- [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-- [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
-## Proof depends on
-
-- [Chain rule for Jacobian matrices](../../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-
 ## Sources
 
 - M. Zdanowicz and Z. Peradzyński, [*Propagation of weak discontinuities for quasilinear hyperbolic systems with coefficients functionally dependent on solutions*](https://www.impan.pl/shop/publication/transaction/download/product/84953?download.pdf), *Annales Polonici Mathematici* 109 (2013), §2, (2.1), Theorem 2.1 and proof, pp. 178–180. Here the local state $(\rho,u)$ alone determines the coefficients and the source term vanishes. The one-sided $C^1$ extensions are this page’s formulation of sufficient regularity for the derivative traces in (ii)–(iii); the jump is required everywhere, without the isolated exceptions allowed in (v).

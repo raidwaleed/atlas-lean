@@ -19,7 +19,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 ## Depends on
 
 - [Promise-SZK and HVSZK: statistical zero-knowledge proofs for promise problems](../../../randomized-and-quantum-complexity/interactive-proofs-and-arthur-merlin-protocols/interactive-proofs/statistical-zero-knowledge-structure/promise-szk-and-hvszk.md)
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 
 ## Proof depends on

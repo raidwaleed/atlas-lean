@@ -1,8 +1,6 @@
 # Soundness and closed-form dual-norm bounds of CROWN
 
-CROWN linear propagation produces sound global affine bounds over any $\ell_p$-ball $\mathcal{B}_p(x_0, \varepsilon)$ and admits closed-form dual-norm extremization.
-
-Let $f : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$ be an $L$-layer feedforward network, let $p \in [1, \infty]$ with Hölder conjugate $q \in [1, \infty]$ ($1/p + 1/q = 1$), let $\mathcal{B}_p(x_0, \varepsilon) = \{x \in \mathbb{R}^{d_0} : \|x - x_0\|_p \le \varepsilon\}$ ($\varepsilon \ge 0$), and let $(\underline{A}^{(0)}, \underline{d}^{(0)})$ and $(\overline{A}^{(0)}, \overline{d}^{(0)})$ be the global linear lower and upper bounds produced by CROWN for an output vector $c \in \mathbb{R}^{d_L}$ using sound intermediate pre-activation bounds $[l^{(\ell)}, u^{(\ell)}]$.
+Let $f : \mathbb{R}^{n_0} \to \mathbb{R}^{n_L}$ be an $L$-layer feedforward network, let $p \in [1, \infty]$ with Hölder conjugate $q \in [1, \infty]$ ($1/p + 1/q = 1$), let $\mathcal{B}_p(x_0, \varepsilon) = \{x \in \mathbb{R}^{n_0} : \|x - x_0\|_p \le \varepsilon\}$ ($\varepsilon \ge 0$), and let $(\underline{A}^{(0)}, \underline{d}^{(0)})$ and $(\overline{A}^{(0)}, \overline{d}^{(0)})$ be the global linear lower and upper bounds produced by CROWN for an output vector $c \in \mathbb{R}^{n_L}$, using pre-activation bounds $l^{(\ell)}_i \le z^{(\ell)}_i(x) \le u^{(\ell)}_i$ that hold for every $x \in \mathcal{B}_p(x_0, \varepsilon)$, every hidden layer $1 \le \ell \le L - 1$ and every neuron $i$ of that layer, where $z^{(\ell)}(x)$ are the pre-activations of layer $\ell$ on the input $x$.
 
 Then (Zhang et al., NeurIPS 2018, Theorem 3.2 and Corollary 3.3):
 
@@ -17,11 +15,13 @@ $$
 
 ## Depends on
 
-- [CROWN linear relaxation and backward bound propagation](crown-linear-bounding-propagation.md)
+- [CROWN backward propagation of a linear lower bound](crown-linear-bounding-propagation.md)
+- [CROWN backward propagation of a linear upper bound](crown-linear-upper-bound-propagation.md)
 
 ## Proof depends on
 
-- [CROWN linear relaxation and backward bound propagation](crown-linear-bounding-propagation.md)
+- [CROWN backward propagation of a linear lower bound](crown-linear-bounding-propagation.md)
+- [CROWN backward propagation of a linear upper bound](crown-linear-upper-bound-propagation.md)
 
 ## Sources
 

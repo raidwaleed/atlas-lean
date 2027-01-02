@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Asymptotics.Theta
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.Data.Nat.Factorial.BigOperators
 
 /-!
@@ -50,15 +51,12 @@ private lemma grid_weight (a h : ℝ) (hh : 0 < h) {n j : ℕ} (hj : j ≤ n) :
   have hj' : j ∈ range (n + 1) := mem_range.mpr (by omega)
   have hd := prod_differences j (n - j)
   rw [Nat.add_sub_of_le hj] at hd
-  have hf : (n.choose j : ℝ) * j.factorial * (n - j).factorial = n.factorial := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hj
   rw [nodalWeight, prod_inv_distrib]
   simp_rw [show ∀ i : ℕ, a + j * h - (a + i * h) = ((j : ℝ) - i) * h by intro i; ring]
   rw [prod_mul_distrib, prod_const, card_erase_of_mem hj', card_range, Nat.add_sub_cancel, hd]
-  rw [← hf, mul_inv_rev, mul_inv_rev, mul_inv_rev]
+  rw [Nat.cast_choose ℝ hj, mul_inv_rev, mul_inv_rev, mul_inv_rev]
   simp only [← inv_pow, inv_neg, inv_one]
-  have hc : (n.choose j : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.choose_ne_zero hj)
-  field_simp [hc]
+  field_simp
   rw [← mul_pow, div_mul_cancel₀ _ hh.ne', one_pow]
 
 private lemma even_middle_theta :
@@ -70,10 +68,7 @@ private lemma even_middle_theta :
   -- Compare the factorial ratio (2m)!/(m!)² with the same ratio of Stirling approximants.
   have he := (hs.comp_tendsto hd).isTheta.div (hs.isTheta.pow 2)
   have hf (m : ℕ) : ((2 * m).choose m : ℝ) = ((2 * m).factorial : ℝ) / (m.factorial : ℝ) ^ 2 := by
-    apply (eq_div_iff (by positivity)).2
-    rw [sq, ← mul_assoc]
-    exact_mod_cast (by simpa only [two_mul, Nat.add_sub_cancel_left] using
-      Nat.choose_mul_factorial_mul_factorial (n := 2 * m) (k := m) (by omega))
+    rw [two_mul, Nat.cast_add_choose, sq]
   simp_rw [hf]
   refine he.trans <| (EventuallyEq.trans_isTheta ?_
     (isTheta_rfl.const_mul_left (c := Real.sqrt 2 / Real.sqrt Real.pi) (by positivity)))
@@ -93,68 +88,35 @@ private lemma even_middle_theta :
     Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
 private lemma theta_of_bounds {f g : ℕ → ℝ}
-    (h : ∀ᶠ n in atTop, 0 ≤ f n ∧ 0 ≤ g n ∧ f n ≤ 2 * g n ∧ g n ≤ 2 * f n) :
-    f =Θ[atTop] g := by
-  constructor
-  · apply IsBigO.of_bound 2
-    filter_upwards [h] with n hn
-    simpa only [Real.norm_eq_abs, abs_of_nonneg hn.1, abs_of_nonneg hn.2.1] using hn.2.2.1
-  · apply IsBigO.of_bound 2
-    filter_upwards [h] with n hn
-    simpa only [Real.norm_eq_abs, abs_of_nonneg hn.1, abs_of_nonneg hn.2.1] using hn.2.2.2
-
-private lemma middle_round_down (n : ℕ) :
-    (2 * (n / 2)).choose (n / 2) ≤ n.choose (n / 2) ∧
-    n.choose (n / 2) ≤ 2 * (2 * (n / 2)).choose (n / 2) := by
-  set m := n / 2 with hm
-  have hpar : n = 2 * m ∨ n = 2 * m + 1 := by omega
-  refine ⟨Nat.choose_le_choose m (by omega), ?_⟩
-  rcases hpar with he | ho
-  · rw [he]
-    omega
-  · rw [ho]
-    have h := Nat.choose_mul_succ_eq (2 * m) m
-    rw [show 2 * m + 1 - m = m + 1 by omega] at h
-    apply Nat.le_of_mul_le_mul_right (c := m + 1) _ (by omega)
-    rw [← h]
-    calc
-      _ ≤ (2 * m).choose m * (2 * (m + 1)) := Nat.mul_le_mul_left _ (by omega)
-      _ = _ := by ring
+    (h : ∀ᶠ n in atTop, ‖f n‖ ≤ ‖g n‖ ∧ ‖g n‖ ≤ 2 * ‖f n‖) :
+    f =Θ[atTop] g :=
+  ⟨.of_bound' (eventually_and.mp h).1, .of_bound 2 (eventually_and.mp h).2⟩
 
 private lemma middle_theta :
     (fun n : ℕ => (n.choose (n / 2) : ℝ)) =Θ[atTop] fun n => (2 : ℝ) ^ n / Real.sqrt n := by
-  let C (n : ℕ) : ℝ := (2 * n).choose n
-  let G (n : ℕ) := (2 : ℝ) ^ n / Real.sqrt n
-  have hh := Nat.tendsto_div_const_atTop (by decide : 2 ≠ 0)
-  have he : (fun n => C (n / 2)) =Θ[atTop] fun n => G (2 * (n / 2)) :=
-    ⟨by simpa [C, G, Function.comp_def] using even_middle_theta.1.comp_tendsto hh,
-     by simpa [C, G, Function.comp_def] using even_middle_theta.2.comp_tendsto hh⟩
-  refine IsTheta.trans (g := fun n => C (n / 2)) (theta_of_bounds ?_) (he.trans ?_)
-  · filter_upwards with n
-    obtain ⟨hl, hu⟩ := middle_round_down n
-    dsimp [C]
-    exact ⟨by positivity, by positivity, by exact_mod_cast hu, by exact_mod_cast (by omega :
-      (2 * (n / 2)).choose (n / 2) ≤ 2 * n.choose (n / 2))⟩
-  · apply theta_of_bounds
+  have he : (fun n : ℕ => ((2 * (n / 2)).choose (n / 2) : ℝ)) =Θ[atTop]
+      fun n => (2 : ℝ) ^ (2 * (n / 2)) / Real.sqrt ↑(2 * (n / 2)) := by
+    simpa [Function.comp_def] using even_middle_theta.comp_tendsto
+      (Nat.tendsto_div_const_atTop (by decide : 2 ≠ 0))
+  refine (theta_of_bounds ?_).symm.trans
+    (he.trans ((theta_of_bounds ?_).div (theta_of_bounds ?_)))
+  -- At n, each quantity lies between its value at the even index k and twice that value.
+  all_goals
     filter_upwards [eventually_ge_atTop 2] with n hn
-    set k := 2 * (n / 2) with hk
-    have hk' : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-    have hpar : n = k ∨ n = k + 1 := by omega
-    rcases hpar with heq | heq <;> rw [heq] <;> dsimp [G]
-    · exact ⟨by positivity, by positivity, by linarith [show 0 ≤ (2 : ℝ) ^ k / √k by positivity],
-        by linarith [show 0 ≤ (2 : ℝ) ^ k / √k by positivity]⟩
-    · rw [pow_succ, Nat.cast_add_one]
-      have hlo : √(k : ℝ) ≤ √(k + 1 : ℝ) := Real.sqrt_le_sqrt (by linarith)
-      have hhi : √(k + 1 : ℝ) ≤ 2 * √(k : ℝ) := by
-        rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2), ← Real.sqrt_mul (by positivity)]
-        apply Real.sqrt_le_sqrt
-        have : (1 : ℝ) ≤ k := by exact_mod_cast (by omega : 1 ≤ k)
-        linarith
-      refine ⟨by positivity, by positivity, ?_, ?_⟩ <;>
-        rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by positivity)]
-      · nlinarith [mul_le_mul_of_nonneg_left hhi (by positivity : 0 ≤ (2 : ℝ) ^ k),
-          mul_pos (by positivity : 0 < (2 : ℝ) ^ k) (Real.sqrt_pos.2 hk')]
-      · nlinarith [mul_le_mul_of_nonneg_left hlo (by positivity : 0 ≤ (2 : ℝ) ^ k)]
+    set k := 2 * (n / 2)
+    have hlo : k ≤ n := by omega
+    have hhi : n ≤ k + 1 := by omega
+  · simp only [Real.norm_natCast]
+    norm_cast
+    refine ⟨Nat.choose_le_choose _ hlo, (Nat.choose_le_choose _ hhi).trans ?_⟩
+    rw [Nat.choose_succ_left _ _ (by omega), two_mul]
+    exact Nat.add_le_add_right (by simpa [k] using Nat.choose_le_middle (n / 2 - 1) k) _
+  · simp only [norm_pow, Real.norm_ofNat, mul_comm (2 : ℝ), ← pow_succ]
+    exact ⟨pow_le_pow_right₀ (by norm_num) hlo, pow_le_pow_right₀ (by norm_num) hhi⟩
+  · simp only [Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+    refine ⟨Real.sqrt_le_sqrt (by exact_mod_cast hlo), ?_⟩
+    rw [Real.sqrt_le_left (by positivity), mul_pow, Real.sq_sqrt (by positivity)]
+    exact_mod_cast (show n ≤ 2 ^ 2 * k by omega)
 
 private lemma magnitude_ratio (a h : ℝ) (hh : 0 < h) (n : ℕ) :
     let s := range (n + 1)

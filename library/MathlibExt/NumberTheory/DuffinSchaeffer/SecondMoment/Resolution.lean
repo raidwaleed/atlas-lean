@@ -101,7 +101,7 @@ theorem sum_sideWeight_le {N : ℕ} (hN : 0 < N) {G : Finset ℕ} (hG : ∀ v �
 /-- **Side sum with a condition on $v^-$** (anatomy lemma (A1) with $\lambda = 12t$). If every
 $v \in G$ is close to $N$ and has $v^+ \le K$, then for $t \ge 1$ and every real $c$,
 $\sum_{v \in G,\ \mathrm{recipSum}(t, T(v^-)) \ge c} \varphi(v)/(v\,v^-) \le K e^{-12tc} Q$,
-where $T(n)$ is the set of prime factors of $n$ and $Q = $ `rankinConst`. -/
+where $T(n)$ is the set of prime factors of $n$ and $Q$ is `rankinConst`. -/
 theorem sum_sideWeight_down_le {N : ℕ} (hN : 0 < N) {G : Finset ℕ} (hG : ∀ v ∈ G, NearN N v)
     {K : ℕ} (hK : ∀ v ∈ G, upPart N v ≤ K) {t : ℝ} (ht : 1 ≤ t) (c : ℝ) :
     ∑ v ∈ G, (if c ≤ recipSum t (downPart N v).primeFactors then (1 : ℝ) else 0) *
@@ -120,7 +120,7 @@ theorem sum_sideWeight_down_le {N : ℕ} (hN : 0 < N) {G : Finset ℕ} (hG : ∀
 /-- **Side sum with a condition on $v^+$** (anatomy lemma (A2) with $\lambda = 12t$). If every
 $v \in G$ is close to $N$ and has $v^+ \le K$, then for $t \ge 1$ and every real $c$,
 $\sum_{v \in G,\ \mathrm{recipSum}(t, T(v^+)) \ge c} \varphi(v)/(v\,v^-) \le K e^{-12tc} Q$,
-where $T(n)$ is the set of prime factors of $n$ and $Q = $ `rankinConst`. -/
+where $T(n)$ is the set of prime factors of $n$ and $Q$ is `rankinConst`. -/
 theorem sum_sideWeight_up_le {N : ℕ} (hN : 0 < N) {G : Finset ℕ} (hG : ∀ v ∈ G, NearN N v)
     {K : ℕ} (hK : ∀ v ∈ G, upPart N v ≤ K) {t : ℝ} (ht : 1 ≤ t) (c : ℝ) :
     ∑ v ∈ G, (if c ≤ recipSum t (upPart N v).primeFactors then (1 : ℝ) else 0) *
@@ -250,7 +250,8 @@ theorem measE_le_mul {ψ θ : ℕ → ℝ} (hψ : ∀ n, 0 ≤ ψ n) (hθ : ∀ 
 
 /-- **The key estimate.** For an admissible instance and $\mathcal{E}' \subseteq \mathcal{E}$
 with properties (2) and (3) of Proposition 2.1,
-$\mu(\mathcal{E}')^2 \le \frac{64}{9} Q\, \mu(V')\mu(W')\, e^{-3Ct}$ with $Q = $ `rankinConst`. -/
+$\mu(\mathcal{E}')^2 \le \frac{64}{9} Q\, \mu(V')\mu(W')\, e^{-3Ct}$ with $Q$ equal to
+`rankinConst`. -/
 theorem measE_sq_le {ψ θ : ℕ → ℝ} {V W : Finset ℕ} {t C : ℝ} {E E' : Finset (ℕ × ℕ)}
     (hA : Admissible ψ θ V W t C E) (hE' : E' ⊆ E) (h2 : IsCombinatoriallyStructured ψ θ E')
     {N : ℕ} (hN : 0 < N)

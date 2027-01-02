@@ -12,7 +12,7 @@ Being constant as a sheaf is not the same as taking a single value on every test
 
 ## In Mathlib
 
-- [The discrete condensed object functor (`discrete`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Discrete/Basic.lean#L44 "Condensed.discrete")
-- [Locally constant functions and finite representables (`locallyConstantIsoFinYoneda`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Discrete/Colimit.lean#L195 "Condensed.locallyConstantIsoFinYoneda")
-- [Locally constant maps and condensed sets (`adjunction`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Discrete/LocallyConstant.lean#L332 "CompHausLike.LocallyConstant.adjunction")
-- [Discrete condensed modules (`functorToPresheaves`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Discrete/Module.lean#L41 "CompHausLike.LocallyConstantModule.functorToPresheaves")
+- [The discrete condensed object functor (`discrete`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Discrete/Basic.lean#L47 "Condensed.discrete")
+- [Locally constant functions and finite representables (`locallyConstantIsoFinYoneda`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Discrete/Colimit.lean#L198 "Condensed.locallyConstantIsoFinYoneda")
+- [Locally constant maps and condensed sets (`adjunction`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Discrete/LocallyConstant.lean#L334 "CompHausLike.LocallyConstant.adjunction")
+- [Discrete condensed modules (`functorToPresheaves`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Discrete/Module.lean#L44 "CompHausLike.LocallyConstantModule.functorToPresheaves")

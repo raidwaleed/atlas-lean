@@ -37,79 +37,32 @@ This is the full ATLAS N134 ball-comparison target, but not the stronger
 simplicial-order or equality-case characterization.
 -/
 
-private theorem hammingDist_eq_filter_card {ι F : Type*} [Fintype ι] [DecidableEq F]
-    (x y : ι → F) :
-    hammingDist x y = (Finset.univ.filter fun i => x i ≠ y i).card := by
-  rw [hammingDist]
-
 private theorem expansion_ball_subset {ι F : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype F] [DecidableEq F] (c : ι → F) (e t : ℕ) :
     Hamming.expansion (Hamming.ball c e) t ⊆ Hamming.ball c (e + t) := by
   intro x hx
-  rw [Hamming.mem_expansion] at hx
-  rw [Hamming.mem_ball]
-  obtain ⟨a, ha, hxa⟩ := hx
-  rw [Hamming.mem_ball] at ha
-  calc hammingDist c x ≤ hammingDist c a + hammingDist a x :=
-        hammingDist_triangle _ _ _
-    _ = hammingDist c a + hammingDist x a := by rw [hammingDist_comm a x]
-    _ ≤ e + t := Nat.add_le_add ha hxa
+  obtain ⟨a, ha, hxa⟩ := Hamming.mem_expansion.mp hx
+  exact Hamming.mem_ball.mpr ((hammingDist_triangle_right c x a).trans
+    (Nat.add_le_add (Hamming.mem_ball.mp ha) hxa))
 
 private theorem ball_subset_expansion_ball {ι F : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype F] [DecidableEq F] (c : ι → F) (e t : ℕ) :
     Hamming.ball c (e + t) ⊆ Hamming.expansion (Hamming.ball c e) t := by
   intro x hx
-  rw [Hamming.mem_ball] at hx
-  have hle : (Finset.univ.filter (fun i => x i ≠ c i)).card ≤ e + t := by
-    have h := hammingDist_eq_filter_card x c
-    rw [hammingDist_comm] at h
-    omega
-  by_cases hcase : (Finset.univ.filter (fun i => x i ≠ c i)).card ≤ e
-  · refine Hamming.mem_expansion.mpr ⟨x, ?_, by simp [hammingDist_self]⟩
-    rw [Hamming.mem_ball]
-    have h2 : hammingDist c x = (Finset.univ.filter (fun i => x i ≠ c i)).card := by
-      rw [hammingDist_comm]; exact hammingDist_eq_filter_card x c
-    omega
-  · have hlt : e < (Finset.univ.filter (fun i => x i ≠ c i)).card :=
-      Nat.lt_of_not_ge hcase
-    obtain ⟨S, hSsub, hScard⟩ := Finset.exists_subset_card_eq (le_of_lt hlt)
-    set a : ι → F := (fun i => if i ∈ S then x i else c i) with ha
-    refine Hamming.mem_expansion.mpr ⟨a, ?_, ?_⟩
-    · rw [Hamming.mem_ball]
-      have hfilter : (Finset.univ.filter fun i => a i ≠ c i) = S := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, ha]
-        by_cases hi : i ∈ S
-        · rw [ite_eq_left hi]
-          constructor
-          · intro _
-            exact hi
-          · intro _
-            have hmem := hSsub hi
-            simpa using hmem
-        · rw [ite_eq_right hi]
-          simp [hi]
-      have hdist : hammingDist c a = S.card := by
-        rw [hammingDist_comm, hammingDist_eq_filter_card, hfilter]
-      omega
-    · have hfilter : (Finset.univ.filter fun i => x i ≠ a i) =
-        (Finset.univ.filter (fun j => x j ≠ c j)) \ S := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff, ha]
-        by_cases hi : i ∈ S
-        · rw [ite_eq_left hi]
-          simp [hi]
-        · rw [ite_eq_right hi]
-          constructor
-          · intro h
-            exact ⟨h, hi⟩
-          · rintro ⟨h, -⟩
-            exact h
-      have hdist : hammingDist x a =
-          ((Finset.univ.filter (fun j => x j ≠ c j)) \ S).card := by
-        rw [hammingDist_eq_filter_card, hfilter]
-      rw [hdist, Finset.card_sdiff_of_subset hSsub, hScard]
-      omega
+  rw [Hamming.mem_ball, hammingDist_comm] at hx
+  -- Change `c` to `x` on `min e (hammingDist x c)` of the coordinates where they differ.
+  obtain ⟨S, hS, hcard⟩ := Finset.exists_subset_card_eq (min_le_right e (hammingDist x c))
+  have hc : hammingDist (S.piecewise x c) c ≤ S.card := by
+    refine Finset.card_le_card fun i hi => ?_
+    by_contra hiS
+    simp [hiS] at hi
+  have hx' : hammingDist x (S.piecewise x c) ≤ hammingDist x c - S.card := by
+    rw [hammingDist, hammingDist, ← Finset.card_sdiff_of_subset hS]
+    refine Finset.card_le_card fun i hi => ?_
+    by_cases hiS : i ∈ S <;> simp_all
+  refine Hamming.mem_expansion_of_mem (a := S.piecewise x c) ?_ (by omega)
+  rw [Hamming.mem_ball, hammingDist_comm]
+  omega
 
 private theorem expansion_ball_eq {ι F : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype F] [DecidableEq F] (c : ι → F) (e t : ℕ) :
@@ -231,34 +184,17 @@ private theorem chordIdx_spec {n m : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n) :
   omega
 
 private theorem chordSlope_mul (n j : ℕ) (h : j + 1 ≤ n) :
-    chordSlope n j * (n.choose (j + 1) : ℚ) = (n.choose (j + 2) : ℚ) := by
-  unfold chordSlope
-  have hC : (n.choose (j + 1) : ℚ) ≠ 0 := by
-    have hpos : 0 < n.choose (j + 1) := Nat.choose_pos h
-    exact_mod_cast ne_of_gt hpos
-  field_simp
+    chordSlope n j * (n.choose (j + 1) : ℚ) = (n.choose (j + 2) : ℚ) :=
+  div_mul_cancel₀ _ (by exact_mod_cast (Nat.choose_pos h).ne')
 
 private theorem chordSlope_cont {n j : ℕ} (hj : j + 1 ≤ n) :
     (ballVol n (j + 1) : ℚ) + chordSlope n j * ((ballVol n (j + 1) : ℚ) - ballVol n j)
       = (ballVol n (j + 2) : ℚ) := by
-  have hmul := chordSlope_mul n j hj
-  have hV : ballVol n (j + 2) = ballVol n (j + 1) + n.choose (j + 2) := by
-    have h := ballVol_succ n (j + 1)
-    rwa [show j + 1 + 1 = j + 2 from rfl] at h
-  have hV' : ballVol n (j + 1) = ballVol n j + n.choose (j + 1) :=
-    ballVol_succ n j
-  have hcast : ((ballVol n (j + 1) : ℕ) : ℚ) - (ballVol n j : ℕ)
-      = (n.choose (j + 1) : ℚ) := by
-    have hq : ((ballVol n (j + 1) : ℕ) : ℚ)
-        = ((ballVol n j : ℕ) : ℚ) + (n.choose (j + 1) : ℚ) := by
-      exact_mod_cast hV'
-    linarith
-  rw [hcast]
-  have hq2 : ((ballVol n (j + 2) : ℕ) : ℚ)
-      = ((ballVol n (j + 1) : ℕ) : ℚ) + (n.choose (j + 2) : ℚ) := by
-    exact_mod_cast hV
-  rw [hq2]
-  linarith [hmul]
+  have h1 : (ballVol n (j + 1) : ℚ) = ballVol n j + n.choose (j + 1) := by
+    exact_mod_cast ballVol_succ n j
+  have h2 : (ballVol n (j + 2) : ℚ) = ballVol n (j + 1) + n.choose (j + 2) := by
+    exact_mod_cast ballVol_succ n (j + 1)
+  linear_combination chordSlope_mul n j hj + chordSlope n j * h1 - h2
 
 private theorem chord_eq_of_mem {n m j : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n)
     (hj : j < n) (hlo : ballVol n j ≤ m) (hhi : m ≤ ballVol n (j + 1)) :
@@ -269,27 +205,16 @@ private theorem chord_eq_of_mem {n m j : ℕ} (hm0 : m ≠ 0) (hlt : m < 2 ^ n)
     Nat.le_findGreatest (P := fun j => ballVol n j ≤ m) (by omega) hlo
   unfold chord
   rw [ite_eq_right hm0]
-  by_cases heq : j = chordIdx n m
-  · rw [heq]
-  · have hlt_j : j < chordIdx n m := by omega
-    have hV1 : ballVol n (j + 1) ≤ ballVol n (chordIdx n m) :=
-      ballVol_mono (by omega)
-    have hmeq1 : m = ballVol n (j + 1) := by omega
-    have hmeq2 : m = ballVol n (chordIdx n m) := by omega
-    have hidx_eq : chordIdx n m = j + 1 := by
-      by_contra hc
-      have hVeq : ballVol n (chordIdx n m) = ballVol n (j + 1) := by omega
-      rcases lt_trichotomy (chordIdx n m) (j + 1) with hlt' | heq' | hgt'
-      · have hlt'' := ballVol_strictMono (n := n) hlt' (by omega)
-        omega
-      · exact absurd heq' hc
-      · have hlt'' := ballVol_strictMono (n := n) hgt' (chordIdx_le n m)
-        omega
-    rw [hidx_eq, hmeq1]
-    have hnorm : j + 1 + 1 = j + 2 := rfl
-    rw [hnorm]
-    simp only [sub_self, mul_zero, add_zero]
-    exact (chordSlope_cont (n := n) (j := j) (by omega)).symm
+  obtain rfl | hlt_j := hle_j.eq_or_lt
+  · rfl
+  have hV := ballVol_mono (n := n) hlt_j
+  have hidx_eq : chordIdx n m = j + 1 := by
+    by_contra hc
+    have := ballVol_strictMono (n := n) (a := j + 1) (by omega) hidx.le
+    omega
+  rw [hidx_eq] at hlo' ⊢
+  rw [hhi.antisymm hlo', sub_self, mul_zero, add_zero]
+  exact (chordSlope_cont hj).symm
 
 private theorem chord_ballVol {n j : ℕ} (hj : j < n) :
     chord n (ballVol n j) = (ballVol n (j + 1) : ℚ) := by
@@ -329,26 +254,10 @@ private theorem chord_nonneg (n m : ℕ) : 0 ≤ chord n m := by
 
 private theorem chord_eq_pow {n m : ℕ} (h : 2 ^ n ≤ m) :
     chord n m = (((2 ^ n : ℕ)) : ℚ) := by
-  have hpos : 0 < 2 ^ n := by positivity
-  have hm0 : m ≠ 0 := by omega
-  have hidx : chordIdx n m = n := by
-    unfold chordIdx
-    apply Nat.findGreatest_eq
-    show ballVol n n ≤ m
-    rw [ballVol_eq_pow le_rfl]
-    exact h
-  unfold chord
-  rw [ite_eq_right hm0, hidx]
-  have hV1 : ballVol n (n + 1) = 2 ^ n := ballVol_eq_pow (by omega)
-  have hVn : ballVol n n = 2 ^ n := ballVol_eq_pow le_rfl
-  have hs : chordSlope n n = 0 := by
-    unfold chordSlope
-    have c1 : n.choose (n + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    have c2 : n.choose (n + 2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [c1, c2]
-    simp
-  rw [hV1, hVn, hs]
-  simp
+  have hm0 : m ≠ 0 := ((Nat.two_pow_pos n).trans_le h).ne'
+  have hidx : chordIdx n m = n := Nat.findGreatest_eq ((ballVol_eq_pow le_rfl).trans_le h)
+  have hs : chordSlope n n = 0 := by simp [chordSlope]
+  rw [chord, ite_eq_right hm0, hidx, ballVol_eq_pow n.le_succ, hs, zero_mul, add_zero]
 
 private theorem harperChordBallVolAll (n j : ℕ) :
     chord n (ballVol n j) = (ballVol n (j + 1) : ℚ) := by
@@ -360,28 +269,9 @@ private theorem harperChordBallVolAll (n j : ℕ) :
 
 private theorem chordSlope_eq (n j : ℕ) (h : j + 1 ≤ n) :
     chordSlope n j = (((n - (j + 1) : ℕ)) : ℚ) / ((j + 2 : ℕ) : ℚ) := by
-  by_cases h2 : j + 2 ≤ n
-  · have hC : (n.choose (j + 1) : ℚ) ≠ 0 := by
-      have hpos : 0 < n.choose (j + 1) := Nat.choose_pos (by omega)
-      exact_mod_cast ne_of_gt hpos
-    have hD : (((j + 2 : ℕ)) : ℚ) ≠ 0 := by
-      have hpos : (0 : ℚ) < (((j + 2 : ℕ)) : ℚ) := by
-        exact_mod_cast (by omega : 0 < j + 2)
-      exact ne_of_gt hpos
-    have hkey := Nat.choose_succ_right_eq n (j + 1)
-    rw [show j + 1 + 1 = j + 2 from rfl] at hkey
-    have hkey' : n.choose (j + 2) * (j + 2)
-        = (n - (j + 1)) * n.choose (j + 1) := by
-      rw [mul_comm (n - (j + 1)) _]
-      exact hkey
-    unfold chordSlope
-    rw [div_eq_div_iff hC hD]
-    exact_mod_cast hkey'
-  · have c2 : n.choose (j + 2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    have e0 : n - (j + 1) = 0 := by omega
-    unfold chordSlope
-    rw [c2, e0]
-    simp only [Nat.cast_zero, zero_div]
+  have hC : (n.choose (j + 1) : ℚ) ≠ 0 := by exact_mod_cast (Nat.choose_pos h).ne'
+  rw [chordSlope, div_eq_div_iff hC (by positivity)]
+  exact_mod_cast (Nat.choose_succ_right_eq n (j + 1)).trans (Nat.mul_comm _ _)
 
 /-- If `j + 1 ≤ n`, passing from `n` to `n + 1` raises the slope on interval `j` by
 `1 / (j + 2)`. -/
@@ -542,28 +432,7 @@ private theorem harperHammingDistCons {β : Type*} [DecidableEq β] (n : ℕ) (a
     (x y : Fin n → β) :
     hammingDist (Fin.cons (α := fun _ => β) a x) (Fin.cons (α := fun _ => β) b y)
       = hammingDist x y + (if a = b then 0 else 1) := by
-  have e1 : (Finset.univ.filter fun i => Fin.cons (α := fun _ => β) a x i
-      ≠ Fin.cons (α := fun _ => β) b y i).card
-      = ∑ i : Fin (n + 1), (if Fin.cons (α := fun _ => β) a x i
-        ≠ Fin.cons (α := fun _ => β) b y i then (1 : ℕ) else 0) := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-  have e2 : (Finset.univ.filter fun i => x i ≠ y i).card
-      = ∑ i : Fin n, (if x i ≠ y i then (1 : ℕ) else 0) := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-  simp only [hammingDist_eq_filter_card]
-  rw [e1, e2, Fin.sum_univ_succ]
-  have htail : (∑ i : Fin n, (if Fin.cons (α := fun _ => β) a x i.succ
-      ≠ Fin.cons (α := fun _ => β) b y i.succ then 1 else 0))
-      = ∑ i : Fin n, (if x i ≠ y i then 1 else 0) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [Fin.cons_succ]
-  have hhead : (if Fin.cons (α := fun _ => β) a x 0
-      ≠ Fin.cons (α := fun _ => β) b y 0 then (1 : ℕ) else 0)
-      = (if a = b then 0 else 1) := by
-    simp only [Fin.cons_zero]
-    by_cases hab : a = b <;> simp [hab]
-  rw [htail, hhead, add_comm]
+  simp [hammingDist, Finset.card_filter, Fin.sum_univ_succ, add_comm]
 
 private theorem harperHammingDistConsEq {β : Type*} [DecidableEq β] (n : ℕ) (a : β)
     (x y : Fin n → β) :
@@ -717,14 +586,10 @@ private theorem harperExpansionAddOne {ι F : Type*} [Fintype ι] [DecidableEq �
     Hamming.expansion (Hamming.expansion A t) 1
       ⊆ Hamming.expansion A (t + 1) := by
   intro x hx
-  rw [Hamming.mem_expansion] at hx
-  obtain ⟨b, hb, hxb⟩ := hx
+  obtain ⟨b, hb, hxb⟩ := Hamming.mem_expansion.mp hx
   obtain ⟨a, ha, hab⟩ := Hamming.mem_expansion.mp hb
-  refine Hamming.mem_expansion.mpr ⟨a, ha, ?_⟩
-  calc hammingDist x a ≤ hammingDist x b + hammingDist b a :=
-        hammingDist_triangle _ _ _
-    _ ≤ 1 + t := Nat.add_le_add hxb hab
-    _ = t + 1 := by omega
+  exact Hamming.mem_expansion_of_mem ha
+    ((hammingDist_triangle x b a).trans ((Nat.add_le_add hxb hab).trans_eq (Nat.add_comm 1 t)))
 
 private theorem harperBallVolLeCardExpansion (n : ℕ)
     (A : Finset (Fin n → Bool)) (e : ℕ) (hle : ballVol n e ≤ A.card) (t : ℕ) :

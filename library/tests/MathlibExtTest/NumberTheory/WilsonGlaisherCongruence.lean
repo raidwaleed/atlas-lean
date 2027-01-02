@@ -42,7 +42,7 @@ example : padicNorm 5 ((Nat.factorial (5 - 1) : ℚ) - (5 * bernoulli (5 - 1) - 
     (5 : ℚ) ^ (-2 : ℤ) := by
   let : Fact (Nat.Prime 5) := ⟨by decide⟩
   have h4 : bernoulli 4 = -1 / 30 :=
-    (bernoulli_eq_bernoulli'_of_ne_one (by decide)).trans bernoulli'_four
+    (bernoulli_eq_bernoulli'_of_ne_one (by decide)).trans (by convert bernoulli'_four using 2 <;> grind)
   have h6 : padicNorm 5 (6 : ℚ) = 1 := (padicNorm.nat_eq_one_iff 6).mpr (by decide)
   have h7 : padicNorm 5 (7 : ℚ) = 1 := (padicNorm.nat_eq_one_iff 7).mpr (by decide)
   rw [show (Nat.factorial (5 - 1) : ℚ) - (5 * bernoulli (5 - 1) - 5) = (5 : ℚ) ^ 2 * 7 / 6 by

@@ -328,7 +328,7 @@ theorem _root_.MeasureTheory.TendstoInDistribution.tendstoInDistributionOuter
     (hL : (L : Measure E) = μ'.map G) : TendstoInDistributionOuter X μ L := by
   intro f
   have key := ProbabilityMeasure.tendsto_iff_forall_lintegral_tendsto.1 h.tendsto f
-  simp only [ProbabilityMeasure.coe_mk] at key
+  simp only [MeasureTheory.Measure.coe_toProbabilityMeasure] at key
   rw [hL]
   refine key.congr fun n ↦ ?_
   have hfm : Measurable fun x : E ↦ (f x : ℝ≥0∞) :=
@@ -361,7 +361,7 @@ theorem limsup_outerLIntegral_le [IsProbabilityMeasure μ] {X : ℕ → Ω → E
     (f : E →ᵇ ℝ≥0) :
     limsup (fun n ↦ outerLIntegral μ fun ω ↦ (f (X n ω) : ℝ≥0∞)) atTop ≤
       ∫⁻ x, f x ∂(L : Measure E) := by
-  set M : ℝ≥0 := nndist f 0 + 1 with hM_def
+  set M : ℝ≥0 := nnDist f 0 + 1 with hM_def
   have hM : 0 < M := by positivity
   have hfM : ∀ x, f x ≤ M := fun x ↦
     (BoundedContinuousFunction.NNReal.upper_bound f x).trans (le_add_of_nonneg_right zero_le_one)
@@ -427,12 +427,12 @@ theorem TendstoInDistributionOuter.of_forall_isClosed_limsup_le [IsProbabilityMe
     (h : ∀ F : Set E, IsClosed F → limsup (fun n ↦ μ (X n ⁻¹' F)) atTop ≤ (L : Measure E) F) :
     TendstoInDistributionOuter X μ L := by
   intro f
-  set M : ℝ≥0 := nndist f 0 with hM_def
+  set M : ℝ≥0 := nnDist f 0 with hM_def
   have hfM : ∀ x, f x ≤ M := BoundedContinuousFunction.NNReal.upper_bound f
   set g : E →ᵇ ℝ≥0 := BoundedContinuousFunction.const E M - f with hg_def
   have hfg : ∀ x, (f x : ℝ≥0∞) + g x = M := by
     intro x
-    simp only [g, BoundedContinuousFunction.coe_sub, Pi.sub_apply,
+    simp only [g, FunLike.coe_sub, Pi.sub_apply,
       BoundedContinuousFunction.const_apply]
     rw [← ENNReal.coe_add, add_tsub_cancel_of_le (hfM x)]
   have hfin : ∫⁻ x, f x ∂(L : Measure E) ≠ ∞ :=
@@ -679,7 +679,7 @@ theorem tendstoInDistributionOuter_kmSurvival_lInfty {τ : ℝ} [MeasurableSpace
     have hA : ∀ t, (-Λhat n ω) t = ∑ j with (Dn n ω).time j ≤ (t : ℝ),
         -(((Dn n ω).deaths j : ℝ) / (Dn n ω).atRisk j) := by
       intro t
-      rw [lp.coeFn_neg, Pi.neg_apply, hΛhat, CensoredData.nelsonAalen, ← sum_neg_distrib]
+      rw [FunLike.coe_neg, Pi.neg_apply, hΛhat, CensoredData.nelsonAalen, ← sum_neg_distrib]
     refine lp.ext (funext fun t ↦ ?_)
     rw [hP.pureJump _ _ (Dn n ω).strictMono_time (htime n ω) _ hA t, hKMhat]
     simp only [CensoredData.kmSurvival, CensoredData.kmFactor, sub_eq_add_neg]

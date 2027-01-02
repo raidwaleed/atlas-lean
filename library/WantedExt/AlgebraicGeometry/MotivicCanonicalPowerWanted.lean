@@ -193,7 +193,8 @@ def_wanted geometricCanonicalPower [PerfectField k] (hn : 0 < n)
       IsGeometricPowerNormalization A N B I Q F J Msec V Rep K₀ F₀ D S M₁ hF U₀ T₀ r i R G
         hn hSmash (canonical.weak i _) (fun X => hRep X _ _ _) f}
 
-variable {ell : ℕ} [Fact ell.Prime]
+section
+variable {ell : ℕ}
   [Gprime : ConstantGroupGeometry (k := k) (H := Equiv.Perm (Fin ell))]
   {G : GeometricApproximation (k := k) (H := Equiv.Perm (Fin ell))}
   (Eprime : PrimeThomDiagram G) (point : BasedApproximation P G)
@@ -206,7 +207,7 @@ and the permutation bundle diagram `Eprime` of a geometric approximation of $BS_
 integral class of bidegree $(2(ℓ-1), ℓ-1)$ on the colimit of the Thom spaces of the cokernel bundles
 $ξ_ℓ/\mathcal O$ that restricts at every stage to a Thom class of $ξ_ℓ/\mathcal O$
 (`GlobalPrimeThomClass`). -/
-def_wanted universalPrimeThomClass [PerfectField k]
+def_wanted universalPrimeThomClass [Fact ell.Prime] [PerfectField k]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0) :
     GlobalPrimeThomClass N B I Q F J V T₀ Eprime
@@ -223,7 +224,7 @@ permutation bundle diagram and the given integral Bockstein data `delta`, there 
 $c ∈ \tilde H^{2ℓ-3, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$ whose integral Bockstein is the integral Euler class
 (the pullback of `t` along the zero section, whose reduction mod $ℓ$ is $d$) and whose pullback to
 the base point vanishes (`BasedIntegralLift`). -/
-def_wanted basedPrimeBoundaryClass [PerfectField k]
+def_wanted basedPrimeBoundaryClass [Fact ell.Prime] [PerfectField k]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0) :
     BasedIntegralLift N B I Q F J V T₀ Eprime point t delta
@@ -237,10 +238,19 @@ bundle diagram and the given integral Bockstein data `delta`, any two classes in
 $\tilde H^{2ℓ-3, ℓ-1}(BS_ℓ, \mathbb Z/ℓ)$ whose integral Bockstein is the integral Euler class (the
 pullback of `t` along the zero section, whose reduction mod $ℓ$ is $d$) and whose pullback to the
 base point vanishes (`BasedIntegralLift`) are equal. -/
-theorem_wanted basedPrimeBoundaryUnique [PerfectField k]
+theorem_wanted basedPrimeBoundaryUnique [Fact ell.Prime] [PerfectField k]
     (independentCanonicalAffineSource : CanonicalAffineSource N B I Q F J V T₀ K₀ F₀ D S M₁ hF
       Kt Et O Raff Caff Lt Zi) (hchar : (ell : k) ≠ 0)
     (c c' : BasedIntegralLift N B I Q F J V T₀ Eprime point t delta) : c.value = c'.value
+
+end
+
+variable {ell : ℕ} [Fact ell.Prime]
+  [Gprime : ConstantGroupGeometry (k := k) (H := Equiv.Perm (Fin ell))]
+  {G : GeometricApproximation (k := k) (H := Equiv.Perm (Fin ell))}
+  (Eprime : PrimeThomDiagram G) (point : BasedApproximation P G)
+  (t : GlobalPrimeThomClass N B I Q F J V T₀ Eprime)
+  (delta : CoefficientConeSource B (integralSequence ell) (primeWeight ell))
 
 /-- Roots of unity as weight-one classes: over a perfect field $k$, for a prime $ℓ$ invertible in
 $k$, the given motivic interface data and integral Bockstein data `deltaOne` in weight one, there is

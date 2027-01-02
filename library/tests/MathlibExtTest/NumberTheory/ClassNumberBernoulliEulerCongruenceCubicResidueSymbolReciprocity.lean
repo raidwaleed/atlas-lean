@@ -61,8 +61,8 @@ private lemma norm_primary_pair (t : ℤ) (n : ℕ) (hn : 1 - t + t ^ 2 = (n : �
   have hσ : σ (η : E) = (η : E) ^ 2 := by
     have h := (IsCyclotomicExtension.zeta_spec 3 ℚ E).pow_eq_one
     change σ (IsCyclotomicExtension.zeta 3 ℚ E) = _
-    rw [IsCyclotomicExtension.autEquivPow_apply_of_pow_eq_one E
-      (Polynomial.cyclotomic.irreducible_rat (by decide)) _ h]
+    refine (IsCyclotomicExtension.autEquivPow_apply_of_pow_eq_one E
+      (Polynomial.cyclotomic.irreducible_rat (by decide)) σ h).trans ?_
     dsimp only [σ]
     rw [MulEquiv.apply_symm_apply]
     rfl
@@ -72,7 +72,8 @@ private lemma norm_primary_pair (t : ℤ) (n : ℕ) (hn : 1 - t + t ^ 2 = (n : �
     simp only [a, b, map_add, map_one, map_mul, map_intCast, map_pow, hσ]
   have hnorm : Algebra.norm ℤ b = Algebra.norm ℤ a := by
     apply (Int.cast_injective (α := ℚ))
-    rw [Algebra.coe_norm_int, Algebra.coe_norm_int, ← hab, Algebra.norm_eq_of_algEquiv]
+    rw [Algebra.coe_norm_int, Algebra.coe_norm_int, ← hab]
+    exact Algebra.norm_eq_of_algEquiv σ (a : E)
   have hprod : a * b = (n : 𝓞 E) := by
     have hc := congrArg (fun x : ℤ ↦ (x : 𝓞 E)) hn
     push_cast at hc

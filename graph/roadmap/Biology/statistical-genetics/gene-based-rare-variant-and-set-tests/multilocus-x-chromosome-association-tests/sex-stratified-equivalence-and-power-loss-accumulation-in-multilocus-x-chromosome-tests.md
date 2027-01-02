@@ -28,6 +28,10 @@ The multi-variant power-loss claim (Theorem 3 of arXiv:2511.18948 (not read; unv
 - [Rao's score test, known information](../../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-score-statistic.md)
 - [Wilks' theorem (simple null)](../../../../Probability/hypothesis-testing/score-wald-and-likelihood-ratio-tests/tendsto-in-distribution-two-mul-log-like.md)
 
+## Proof sketch
+
+Theorem 1 holds because $\mathcal{M}$ is a reparametrisation of fitting the two sexes separately: the columns $(\mathbf 1, S, X, XS)$ span the same space as $(\mathbf 1_f, \mathbf 1_m, X_f \oplus 0, 0 \oplus X_m)$, the likelihood factorises over sexes, and the null hypotheses correspond under an invertible linear change of coefficients. Scores and information transform by the chain rule and congruence; a common within-sex rescaling multiplies each quadratic score by a positive constant. Theorem 2 compares noncentral $\chi^2_1$ tails: the threshold $a\beta_A^2$ with fixed $c_2<a<c_1$ makes one test reject with probability tending to one and the other with probability tending to zero, since the square-root threshold separates the two normal means by gaps growing linearly in $|\beta_A|$.
+
 ## Sources
 
 - Ruilin Bai and Bo Chen, *X-chromosome multilocus association studies for common and rare variants*, J. Comput. Biol. (2026, published online 12 November 2026). <https://doi.org/10.1177/15578666261502459> Section 3 (Theorem 1, proof in Appendix A), Section 4 (Lemma 1 and Theorem 2), numbering of the preprint arXiv:2511.18948 (not read; unverified). The general rescalings, tail-set formulation and conventions at singular fits are formal details derived here.

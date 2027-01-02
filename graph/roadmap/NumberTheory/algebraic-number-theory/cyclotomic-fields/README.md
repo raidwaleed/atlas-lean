@@ -2,6 +2,9 @@
 
 Cyclotomic fields and polynomials, real cyclotomic polynomials, 2cos(2πk/n), cyclotomic units, ramification and inertness in cyclotomic fields.
 
+Mathematics Subject Classification (MSC2020): 11R18.
+
+- [Cyclotomic fields: core results](cyclotomic-fields-core-results.md)
 - [Arithmetic of cyclotomic integers](arithmetic-of-cyclotomic-integers/README.md)
 - [Galois action on units modulo p-th powers](galois-action-on-units-modulo-p-th-powers/README.md)
 - [Homogenized cyclotomic polynomials](homogenized-cyclotomic-polynomials/README.md)

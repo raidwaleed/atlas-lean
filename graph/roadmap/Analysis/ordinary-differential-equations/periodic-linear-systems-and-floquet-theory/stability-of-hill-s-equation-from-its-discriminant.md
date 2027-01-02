@@ -20,7 +20,7 @@ Here stability means that every solution is bounded. The discriminant gives the 
 ## Depends on
 
 - [Fundamental matrix of a linear system](../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): the solutions $c(\cdot, t_0)$ and $s(\cdot, t_0)$ are the first row of the principal matrix solution of the first-order system.
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the monodromy matrix.
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the monodromy matrix.
 
 ## Proof depends on
 

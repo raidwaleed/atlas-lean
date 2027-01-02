@@ -1,14 +1,12 @@
 # The leading term of a Laurent series
 
-Let $k$ be a field, let $k[[t]]$ be the formal power series ring in one variable, and let $k((t))$ be its fraction field. A nonzero element $f$ of $k((t))$ has a unique expansion
+Let $k$ be a field of any characteristic and let $k[[t]]$ be the formal power series ring in one variable. Write $k((t))$ for its fraction field, the Laurent series field. A series has no leading term exactly when it is zero. For a nonzero $f\in k((t))$, there is a unique least exponent $N\in\mathbb Z$ with nonzero coefficient $a_N$. There is a unique sequence $(b_j)_{j\ge 0}$ with $b_0\ne 0$ such that
 
-$$f=\sum_{j=N}^{\infty}a_jt^j,\qquad N\in\mathbb Z,\quad a_j\in k,\quad a_N\ne 0.$$
+$$
+f=t^N\sum_{j\ge 0}b_j t^j.
+$$
 
-The integer $v_t(f)=N$ is the **$t$-adic order** of $f$, the element $a_N\in k$ is its **leading coefficient**, and $a_Nt^N$ is its **leading term**. Thus $t^{-N}f$ is a unit of $k[[t]]$ whose constant term is $a_N$. The zero series has no leading term. This definition does not require any restriction on the characteristic of $k$.
-
-## Depends on
-
-- [Field](../field.md)
+The **$t$-adic order** $v_t(f)$, **leading coefficient** and **leading term** are $N$, $a_N$ and $a_Nt^N$, respectively. The normalized series $t^{-N}f$ is a unit of $k[[t]]$. Its coefficient $b_j$ is the coefficient of $t^{N+j}$ in $f$, so its constant coefficient is $a_N$.
 
 ## Sources
 

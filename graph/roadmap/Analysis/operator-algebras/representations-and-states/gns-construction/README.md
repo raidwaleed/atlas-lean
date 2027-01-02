@@ -11,7 +11,6 @@
 
 ## The GNS construction
 
-- [GNS cyclic vector of a state](c-star-algebra-gns-cyclic-vector.md)
 - [Irreducible representation of a C*-algebra](cstar-irreducible-representation.md)
 - [Central decomposition of a state](central-decomposition.md)
 

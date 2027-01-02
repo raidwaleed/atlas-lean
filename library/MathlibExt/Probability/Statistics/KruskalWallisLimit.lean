@@ -214,7 +214,7 @@ private lemma grouped_sum {C N : ℕ} (g : Fin N → Fin C) (w : GSpace C) (i : 
   rw [slot_enum, (mem_filter.mp (enumerate g i j).property).2]
   rfl
 
-private abbrev normal : ProbabilityMeasure ℝ := ⟨gaussianReal 0 1, inferInstance⟩
+private abbrev normal : ProbabilityMeasure ℝ := (gaussianReal 0 1).toProbabilityMeasure
 
 private abbrev normals (C : ℕ) := Measure.pi (fun _ : Fin C ↦ gaussianReal 0 1)
 
@@ -227,7 +227,8 @@ private lemma group_clt {C : ℕ} {N : ℕ → ℕ} (g : (m : ℕ) → Fin (N m)
   have sc : Tendsto scoreLaw atTop (𝓝 normal) := by
     have h := scalar_clt.tendsto
     change Tendsto (fun n ↦ scoreLaw n) _ _
-    simpa only [Measure.map_id, scoreLaw, normal] using h
+    simp only [Measure.map_id] at h
+    exact h
   have hlim := ProbabilityMeasure.continuous_pi.continuousAt.tendsto.comp
     (tendsto_pi_nhds.mpr (fun i : Fin C ↦ sc.comp (hsize i)))
   have block (m : ℕ) : μ.map (groupSum (g m)) = (ProbabilityMeasure.pi (fun i ↦

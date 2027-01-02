@@ -39,8 +39,8 @@ private lemma satisfies_pair (i : Fin 2) (t : ℕ) :
 
 private lemma existsUnique_sequence :
     ∃! i : Fin 2 → Fin 2, ∀ j : Fin 2, model.satisfies (.everywhere (.atom (some (i j)))) j := by
-  refine (existsUnique_pairIndexSequence model rfl (by omega) none some
-    (Option.some_injective _) (by simp) ?_ ?_ 2 (by omega) ((satisfies_range 2).2 le_rfl)).2
+  refine (existsUnique_pairIndexSequence model rfl none some
+    ?_ ?_ 2 (by omega) ((satisfies_range 2).2 le_rfl)).2
   · refine ⟨(satisfies_range 0).2 (by omega), ⟨3, by change 0 < 3; omega, ?_⟩, ?_⟩
     · exact fun h => absurd ((satisfies_range 3).1 h) (by omega)
     · rintro s - ⟨hs, h⟩

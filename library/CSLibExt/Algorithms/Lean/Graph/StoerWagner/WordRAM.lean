@@ -39,36 +39,23 @@ Source: M. Stoer and F. Wagner, *A Simple Min-Cut Algorithm*, JACM 44(4), 1997, 
 Derived here by orienting each crossing pair into the upper triangle. -/
 theorem cutWeight_le_totalWeight {n : ℕ} (G : WeightedGraph (Fin n)) (S : Finset (Fin n)) :
     cutWeight G S ≤ totalWeight G := by
-  let T : Finset (Fin n × Fin n) := S ×ˢ (univ \ S)
   let F (p : Fin n × Fin n) := if p.1 ≤ p.2 then p else p.swap
-  have hon (p : Fin n × Fin n) : G.weight (F p).1 (F p).2 = G.weight p.1 p.2 := by
+  rw [cutWeight, ← sum_product']
+  refine sum_le_sum_of_injOn F ?_ ?_ (fun p _ => ?_) fun _ _ _ => Nat.zero_le _
+  · intro p hp q hq he
+    have hp' := mem_product.mp hp
+    have hq' := mem_product.mp hq
+    by_cases hpp : p.1 ≤ p.2 <;> by_cases hqq : q.1 ≤ q.2 <;>
+      simp only [F, hpp, hqq, ↓reduceIte] at he
+    · exact he
+    · exact ((mem_sdiff.mp hq'.2).2 ((show p.1 = q.2 from congrArg Prod.fst he) ▸ hp'.1)).elim
+    · exact ((mem_sdiff.mp hp'.2).2 ((show q.1 = p.2 from congrArg Prod.fst he.symm) ▸ hq'.1)).elim
+    · exact Prod.swap_injective he
+  · refine image_subset_iff.mpr fun p _ => mem_filter.mpr ⟨mem_univ _, ?_⟩
     by_cases h : p.1 ≤ p.2
     · simp [F, h]
-    · simpa [F, h] using G.symmetric p.2 p.1
-  have hinj : Set.InjOn F ↑T := by
-    intro p hp q hq he
-    have hp' := Finset.mem_product.mp (show p ∈ T from hp)
-    have hq' := Finset.mem_product.mp (show q ∈ T from hq)
-    by_cases hpp : p.1 ≤ p.2 <;> by_cases hqq : q.1 ≤ q.2
-    · simpa [F, hpp, hqq] using he
-    · have h : p.1 = q.2 := congrArg Prod.fst (show p = q.swap by simpa [F, hpp, hqq] using he)
-      exact ((Finset.mem_sdiff.mp hq'.2).2 (h ▸ hp'.1)).elim
-    · have h : p.2 = q.1 := congrArg Prod.fst (show p.swap = q by simpa [F, hpp, hqq] using he)
-      exact ((Finset.mem_sdiff.mp hp'.2).2 (h.symm ▸ hq'.1)).elim
-    · have h : p.swap = q.swap := by simpa [F, hpp, hqq] using he
-      exact Prod.swap_injective h
-  have hsub : T.image F ⊆ (univ : Finset (Fin n × Fin n)).filter (fun p => p.1 ≤ p.2) := by
-    intro p hp
-    obtain ⟨q, _, rfl⟩ := mem_image.mp hp
-    by_cases h : q.1 ≤ q.2
-    · simp [F, h]
     · simpa [F, h] using le_of_not_ge h
-  calc
-    cutWeight G S = ∑ p ∈ T, G.weight p.1 p.2 := by rw [Finset.sum_product]; rfl
-    _ = ∑ p ∈ T.image F, G.weight p.1 p.2 := by
-      rw [Finset.sum_image hinj]
-      exact sum_congr rfl (fun p _ => (hon p).symm)
-    _ ≤ totalWeight G := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
+  · by_cases h : p.1 ≤ p.2 <;> simp [F, h, G.symmetric p.1 p.2]
 
 /-- At a word size storing the total, no lifted cut weight wraps modulo the word range. In
 particular this applies to the singleton phase cut in any graph of super-vertices.
@@ -114,13 +101,10 @@ theorem quotient_prefixKey_mod {n bits : ℕ} {U : Type*} [Finite U] [DecidableE
     (h : totalWeight G < 2 ^ bits) :
     prefixKey (quotientWeights G π) S v % 2 ^ bits = prefixKey (quotientWeights G π) S v := by
   let _ := Fintype.ofFinite U
-  have hsub : S ⊆ univ \ ({v} : Finset U) := by
-    intro x hx
-    simp only [mem_sdiff, mem_univ, mem_singleton, true_and]
-    exact fun he => hv (he ▸ hx)
   have hk : prefixKey (quotientWeights G π) S v ≤ cutWeight (quotientWeights G π) {v} := by
     simp only [prefixKey, cutWeight, sum_singleton]
-    exact sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
+    exact sum_le_sum_of_subset fun x hx =>
+      mem_sdiff.mpr ⟨mem_univ x, fun he => hv (mem_singleton.mp he ▸ hx)⟩
   rw [cutWeight_quotientWeights] at hk
   exact Nat.mod_eq_of_lt ((hk.trans (cutWeight_le_totalWeight G _)).trans_lt h)
 

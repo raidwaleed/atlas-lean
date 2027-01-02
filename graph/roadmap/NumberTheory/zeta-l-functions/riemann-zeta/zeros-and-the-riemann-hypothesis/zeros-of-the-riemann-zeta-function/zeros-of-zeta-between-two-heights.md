@@ -6,7 +6,7 @@ $$
 \theta(T)=\operatorname{Im}\log\Gamma\Bigl(\frac14+\frac{iT}2\Bigr)-\frac T2\log\pi ,
 $$
 
-with the logarithm of the gamma function that is holomorphic on $\mathbb C\setminus(-\infty,0]$ and real on the positive real axis, and let $\alpha(T)$ be the [change of the argument of $\zeta$](argument-of-zeta-on-a-horizontal-segment.md) from $2$ through $2+iT$ to $\frac12+iT$. Then
+with the logarithm of the gamma function that is holomorphic on $\mathbb C\setminus(-\infty,0]$ and real on the positive real axis. For $T\in\{T_1,T_2\}$ let $\alpha(T)$ be the [change of the argument of $\zeta$](argument-of-zeta-on-a-horizontal-segment.md) from $2$ through $2+iT$ to $\frac12+iT$. Then
 
 $$
 N(T_1,T_2)=\frac1\pi\bigl(\theta(T_2)-\theta(T_1)+\alpha(T_2)-\alpha(T_1)\bigr).
@@ -24,7 +24,7 @@ Moreover $\bigl|\theta(T)-\frac T2\log\frac T{2\pi}+\frac T2\bigr|\le1$ for all 
 
 ## Proof depends on
 
-- [Argument principle on a piecewise-smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Functional equation of the Riemann xi function](../../riemann-xi-function/riemann-xi-one-sub.md)
 - [The xi function in terms of the completed zeta function](../../riemann-xi-function/riemann-xi-eq-mul-completed-riemann-zeta.md)
 - [Effective Stirling estimate for the zero-counting phase](../../../dirichlet-l-functions/zeros-and-the-generalized-riemann-hypothesis/zeros-of-dirichlet-l-functions/zero-counting-log-gamma-estimate.md), for the last assertion

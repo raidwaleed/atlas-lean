@@ -70,7 +70,7 @@ public theorem punctured_parameter_unit
     rw [hmap]
     exact hsub_empty
   have hker : RingHom.ker (gL.c.app (op V0)).hom = ⊤ :=
-    @RingHom.ker_eq_top_of_subsingleton _ _ _ _ _ _ _ hsub_mid _
+    @RingHom.ker_eq_top_of_subsingleton _ _ _ _ hsub_mid _
   have hideal := Q.ideal V0
   have hspan :
       Ideal.span

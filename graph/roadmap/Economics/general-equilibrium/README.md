@@ -1,6 +1,10 @@
 # General equilibrium and input–output analysis
 
 Economies with many interacting markets: exchange economies, Walras' law, existence of competitive equilibrium, the first and second fundamental theorems of welfare economics, and Leontief's input–output model of interindustry production.
+
+Mathematics Subject Classification (MSC2020): 91B50.
+
+- [General equilibrium: core results](general-equilibrium-core-results.md)
 - [Bracketed price adjustment](bracketed-price-adjustment/README.md)
 - [Equal-share exchange](equal-share-exchange/README.md)
 
@@ -19,4 +23,6 @@ Economies with many interacting markets: exchange economies, Walras' law, existe
 - [Incomplete markets and collateral](incomplete-markets-and-collateral/README.md)
 - [Structure of equilibrium and comparative statics](structure-of-equilibrium-and-comparative-statics/README.md)
 - [Dynamic stochastic economies](dynamic-stochastic-economies/README.md)
+- [Special kinds of economic equilibrium](special-kinds-of-equilibrium/README.md)
+- [Multisector economic models](multisectoral-models/README.md)
 - [Research papers 2001–2026: a bibliography](bibliography-2001-2026-general-equilibrium.md)

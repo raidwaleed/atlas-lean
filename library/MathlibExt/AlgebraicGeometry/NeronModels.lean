@@ -167,9 +167,10 @@ def genericBaseChangeIso (M : Over (trait R)) :
 
 variable {A : Over (Spec (.of K))}
 
-instance baseChangeSmooth (M : NeronModel R K A) :
-    Smooth ((Over.pullback φ).obj M.model).hom :=
-  inferInstanceAs (Smooth (pullback.snd M.model.hom φ))
+/-- Pulling a smooth scheme over Spec R back along φ gives a smooth scheme over Spec R′. -/
+instance baseChangeSmooth (M : Over (trait R)) [Smooth M.hom] :
+    Smooth ((Over.pullback φ).obj M).hom :=
+  inferInstanceAs (Smooth (pullback.snd M.hom φ))
 
 /-- The actual base-change morphism between models is the unique extension
 of the normalized generic comparison. It need not be an isomorphism under

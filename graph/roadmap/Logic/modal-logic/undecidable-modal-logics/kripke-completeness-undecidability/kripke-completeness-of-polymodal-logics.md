@@ -8,7 +8,7 @@ The page assumes that $S$ is finite.
 
 The source's claims beyond the statement above. The source first defines completeness for any normal modal logic: every formula that is not a thesis of the logic fails to be valid on some Kripke frame for the logic (Thomason, p. 341). For $\mathbf K_S \oplus \{\beta\}$ it then takes the characterization of [general frames determine a finitely axiomatized normal polymodal logic](general-frames-determine-the-logic.md) with general frames replaced by Kripke frames (p. 342).
 
-The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
+The page adds the assumption that $S$ is finite.
 
 ## Depends on
 

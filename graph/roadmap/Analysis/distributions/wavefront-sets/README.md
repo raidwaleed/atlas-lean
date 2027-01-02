@@ -2,6 +2,9 @@
 
 Singular support, Hörmander's wavefront set in the punctured cotangent bundle, the Hörmander topology on distributions with prescribed wavefront cone, and the functorial calculus of pullback, tensor product, multiplication, pushforward, and kernel composition.
 
+Mathematics Subject Classification (MSC2020): 35A18.
+
+- [Wave front sets: core results](wave-front-sets-core-results.md)
 - [Singular support of a distribution](singular-support-of-a-distribution.md)
 - [Hörmander's wavefront set](hormander-wavefront-set.md)
 - [Projection, conic closedness, and microlocal localization of wavefront sets](wavefront-set-projection-and-localization.md)

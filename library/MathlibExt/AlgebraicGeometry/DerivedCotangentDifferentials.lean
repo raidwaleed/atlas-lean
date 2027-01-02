@@ -84,19 +84,20 @@ def initialFrameIndex (n : SimplexCategoryᵒᵖ) :
 def laterFrameIndex (n : SimplexCategoryᵒᵖ) (i : Fin (n.unop.len + 1)) :
     SimplicialThickening (ULift.{u + 1} (Fin (n.unop.len + 2))) := .mk (ULift.up i.succ)
 
-/-- Transport the fixed closed arrow to the literally equal initial frame object. -/
-def initialArrow {V W : G.category} (d : DGHom (LargeScalar k) 0 V W)
-    (hd : d ∈ dgCycles (LargeScalar k) V W) {n : SimplexCategoryᵒᵖ}
+/-- Transport the fixed degree-zero arrow to the literally equal initial frame object. Closedness
+of the arrow is not needed; the closed arrow used by `SlicePrecomposition` is a special case, where
+this is the transport of the closed arrow `dgClosedHomOf d hd`. -/
+def initialArrow {V W : G.category} (d : DGHom (LargeScalar k) 0 V W) {n : SimplexCategoryᵒᵖ}
     (a : (leftSlice (dgNerve (k := LargeScalar k) G.category) (objectVertex W)).obj n)
     (ha : frameObject a.val (initialFrameIndex n) = W) :
     DGHom (LargeScalar k) 0 V (frameObject a.val (initialFrameIndex n)) :=
-  dgClosedHom (LargeScalar k)
-    (dgClosedHomOf (C := G.category) (LargeScalar k) d hd ≫
-      eqToHom (congrArg (ForgetEnrichment.of (Cochains (LargeScalar k))) ha.symm))
+  cast (congrArg (DGHom (LargeScalar k) 0 V) ha.symm) d
 
-/-- Precomposition fixes every native Hom simplex of every source-fixed frame. -/
+/-- Precomposition fixes every native Hom simplex of every source-fixed frame. The closedness
+`_hd` of `d` is not used by any field; it is kept so that existing callers (`CotangentDifferential`,
+`MappingPartialDifferential`, `native_initial_slice_precomposition`) keep their signatures. -/
 structure SlicePrecomposition {V W : G.category} (d : DGHom (LargeScalar k) 0 V W)
-    (hd : d ∈ dgCycles (LargeScalar k) V W) where
+    (_hd : d ∈ dgCycles (LargeScalar k) V W) where
   map : leftSlice (dgNerve (k := LargeScalar k) G.category) (objectVertex W) ⟶
     leftSlice (dgNerve (k := LargeScalar k) G.category) (objectVertex V)
   over : map ≫ targetProjection _ (objectVertex V) = targetProjection _ (objectVertex W)
@@ -115,7 +116,7 @@ structure SlicePrecomposition {V W : G.category} (d : DGHom (LargeScalar k) 0 V 
     (j : Fin (n.unop.len + 1)) (m : ℕ)
     (s : (initialFrameIndex n ⟶[SSet.{u + 1}] laterFrameIndex n j) _⦋m⦌),
     HEq (frameCoefficient (map.app n a).val (initialFrameIndex n) (laterFrameIndex n j) m s)
-      (dgComp (LargeScalar k) (initialArrow d hd a (source_value n a))
+      (dgComp (LargeScalar k) (initialArrow d a (source_value n a))
         (frameCoefficient a.val (initialFrameIndex n) (laterFrameIndex n j) m s) (zero_add _))
   later_coefficient : ∀ (n : SimplexCategoryᵒᵖ)
     (a : (leftSlice (dgNerve (k := LargeScalar k) G.category) (objectVertex W)).obj n)

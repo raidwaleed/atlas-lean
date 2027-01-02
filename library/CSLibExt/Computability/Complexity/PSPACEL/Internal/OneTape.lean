@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Relabel
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
@@ -19,6 +20,7 @@ import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.DeriveFintype
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public section
 

@@ -21,6 +21,7 @@ $$
 ## Depends on
 
 - [One-dimensional run-and-tumble (telegrapher) process](one-dimensional-run-and-tumble-process.md)
+- [Orientation of a one-dimensional run-and-tumble motion](run-and-tumble-orientation.md)
 
 ## Proof depends on
 

@@ -2,10 +2,16 @@
 
 Categories of semigroups, monoids, groups, groups with zero and abelian groups: limits and colimits, free–forgetful adjunctions, monomorphisms and epimorphisms, and the abelian category of abelian groups.
 
+Mathematics Subject Classification (MSC2020): 20J15.
+
+- [Groups as a category: limits, epimorphisms and free objects: core results](groups-as-a-category-limits-core-results.md)
 - [Additive universal property of Grothendieck group completion](additive-universal-property-of-grothendieck-grou/README.md)
 - [Calculations in Grothendieck additive groups](calculations-in-grothendieck-additive-groups/README.md)
 - [Monomorphisms of groups are injections](monomorphisms-of-groups-are-injections/README.md)
 - [The category of groups](the-category-of-groups/README.md)
+- [Injective objects in the category of groups](injective-objects-in-the-category-of-groups.md)
+- [Projective objects in the category of groups](projective-objects-in-the-category-of-groups.md)
+- [Localisation of groups at the abelianisation of a free group on two generators](localisation-at-the-abelianisation-of-a-free-group.md)
 - [Corepresentability of the underlying set of a group](corepresentability-of-the-underlying-set-of-a-gr/README.md)
 - [Large colimits of abelian groups](large-colimits-of-abelian-groups/README.md)
 - [The category of monoids](the-category-of-monoids/README.md)

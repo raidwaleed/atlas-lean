@@ -18,9 +18,8 @@ public import Mathlib.Data.Set.Card
 /-!
 # MATCHING WITH CONFLICT PAIRS: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MatchingWithConflictPairsWanted` use, moved here unchanged so that
-their proofs can import them.
+The instance format and decision problem shared by `MatchingWithConflictPairsMemNP` and
+`MatchingWithConflictPairsHardness`.
 
 Source:
 A. Darmann, U. Pferschy, J. Schauer and G. J. Woeginger, "Paths, trees and matchings under

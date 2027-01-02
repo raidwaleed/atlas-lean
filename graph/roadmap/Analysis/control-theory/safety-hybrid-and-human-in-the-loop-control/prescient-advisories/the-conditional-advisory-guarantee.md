@@ -21,11 +21,11 @@ and an advisory controller setting $\mathit{auto}$ to false exactly on a violati
 
 ## Proof depends on
 
-None.
+- [A minimum cut using only original arcs](a-minimum-cut-using-only-original-arcs.md), for feasibility of the mining step on the graph remaining after deletion of $B_T$. This requires a check on the remaining vertices, not just on the initial vertices.
 
 ## Expansion
 
-- Conditions for the existence of a minimum cut consisting only of original edges.
+- Check whether the safety construction rules out isolated vertices after deleting $B_T$, or state the additional hypothesis needed for the mining step.
 - Observability of the mined transition predicates.
 - Realizability of the strengthened specification $(\phi\wedge\psi^{\rm env})\to\psi^{\rm sys}$.
 - Monitoring, $T$-prescience, minimal intervention and conditional correctness of the composition.

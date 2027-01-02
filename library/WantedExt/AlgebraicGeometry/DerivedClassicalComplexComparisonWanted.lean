@@ -32,6 +32,9 @@ The normalized scalar interval `classical_scalar_frame_interval` is constructed 
 `MathlibExt.AlgebraicGeometry.ClassicalScalarFrameInterval`.
 The ordinary coefficient source identifies degree zero by the Moore projection
 and gives vanishing in every other degree.
+The weak equivalence `classical_native_identity_ordinary_space_comparison`
+from the ordinary source locus to the nerve of its native groupoid is proved in
+`MathlibExt.AlgebraicGeometry.DerivedOrdinarySourceComparison`.
 No equivalence is asserted for unrestricted ordinary-coefficient M_k or
 for a general T-action after forgetting that action.
 
@@ -62,22 +65,11 @@ open scoped Simplicial
 
 universe u
 
-/-- Assemble actual ringed inverse images and their native total left derivations. -/
-def_wanted classical_etale_pullback_system
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) : EtalePullbackSystem O
-
 /-- Construct the actual Zar-to-étale module source with all test restrictions normalized. -/
 def_wanted classical_affine_etale_module_source
     (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (A : CommRingCat.{u}) :
   AffineEtaleModuleSource O A
 
-
-/-- Transport only the native endpoint equalities of every edge's actual interval image. -/
-def_wanted classical_scalar_frame_edge_maps (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (I : ScalarFrameInterval r) (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} k) :
-  ScalarFrameEdgeMaps I P A
 
 /-- Assemble the prescribed ordinary/sheaf realizations and preservation of the actual field-Ext locus. -/
 def_wanted classical_ordinary_complex_source_system (k : Type u) [CommRing k]
@@ -85,15 +77,6 @@ def_wanted classical_ordinary_complex_source_system (k : Type u) [CommRing k]
     (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
     (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (L : EtalePullbackSystem O) : OrdinaryComplexSourceSystem r P O L
-
-/-- Construct the coefficient maps with their actual module unit and all-test étale adjunction mates. -/
-def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
-    (L : EtalePullbackSystem O) (Z : OrdinaryComplexSourceSystem r P O L) :
-  CoefficientMapSystem Z
-
 
 /-- Equivalence is a theorem about the actual constructed functor on the correct restricted locus. -/
 theorem_wanted classical_complex_groupoid_comparison_equivalence (k : Type u) [CommRing k]
@@ -128,14 +111,3 @@ theorem_wanted classical_native_identity_moduli_comparison_equivalence (k : Type
     (J : AffineEtaleModuleSource O (ordinaryRing A)) (G : ClassicalComplexComparison F V L J)
     (H : IdentityComplexesTransportSource L A J) :
   (nativeIdentityModuliComparison G H).IsEquivalence
-
-/-- The ordinary source locus has no higher automorphism homotopy, for this literal nerve comparison. -/
-theorem_wanted classical_native_identity_ordinary_space_comparison (k : Type u) [CommRing k]
-    (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
-    (I : ScalarFrameInterval r) (P : StrictPerfectSystem N S) (A : CommAlgCat.{u} k)
-    (F : ScalarFrameEdgeMaps I P A) (C : OrdinaryCoefficientSource N A) (V : OrdinaryModuleSource C)
-    (O : ∀ X : Scheme.{u}, EtaleStructureSource X) (L : EtalePullbackSystem O)
-    (J : AffineEtaleModuleSource O (ordinaryRing A)) (G : ClassicalComplexComparison F V L J)
-    (H : IdentityComplexesTransportSource L A J) :
-  WeakEquivalence (nativeOrdinaryComplexComparison G H)

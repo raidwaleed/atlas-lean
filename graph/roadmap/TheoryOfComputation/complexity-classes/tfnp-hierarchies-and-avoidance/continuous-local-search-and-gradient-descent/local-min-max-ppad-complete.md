@@ -8,7 +8,7 @@ Membership: projected gradient descent-ascent with the joint Euclidean projectio
 
 ## Depends on
 
-- [Approximate local min-max equilibria of constrained smooth objectives and the trivial, local and global regimes](approximate-local-min-max-equilibrium.md)
+- [Approximate local min-max equilibria over a polytope](approximate-local-min-max-equilibrium.md)
 
 ## Sources
 

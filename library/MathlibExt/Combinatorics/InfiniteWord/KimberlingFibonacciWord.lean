@@ -317,8 +317,6 @@ private theorem kBit_cons_false_of_ne {a : List Bool} (ha : a ≠ []) :
 
 private def kParLev (m : ℕ) : List Bool := (kCodes m).map fun w => decide (kVal w % 2 = 1)
 
-private theorem kParLev_zero : kParLev 0 = [true] := rfl
-
 private theorem kParLev_one : kParLev 1 = [false] := rfl
 
 private theorem kParLev_add_two (n : ℕ) :

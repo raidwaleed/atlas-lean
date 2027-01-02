@@ -9,11 +9,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.LevinsNetwork
+public import Domains.Biology.Epidemiology.GraphSISExtinctionTimeComplete
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import WantedExt.Biology.Epidemiology.GraphSISExtinctionTimeWanted
 
 /-!
 # Convergence-time bounds for NIMFA SIS dynamics

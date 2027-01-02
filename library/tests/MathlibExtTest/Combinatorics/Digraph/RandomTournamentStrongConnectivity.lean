@@ -16,7 +16,6 @@ import Mathlib.Tactic.NormNum
 noncomputable section
 open Finset
 open MathlibExt.Combinatorics.RandomTournamentStrongConnectivity
-open MathlibExt.Probability.RandomTournamentTwoStepObstructions (Tournament probability)
 namespace MathlibExtTest.RandomTournamentStrongConnectivity
 
 private abbrev S (n : ℕ) := probability n (fun T : Tournament (Fin n) ↦ ¬ fails T)
@@ -74,5 +73,10 @@ example : fails joined ∧ ¬ endpoint joined := by
     refine ⟨{0, 1, 2}, by decide, by decide, ?_⟩
     decide +kernel
   · rw [endpoint_iff]; decide +kernel
+
+-- Tournaments with the same arcs are equal: the exported rule of the shared structure.
+example {A B : Tournament (Fin 6)} (h : ∀ i j, A.edge i j = B.edge i j) : A = B := by
+  ext i j
+  exact h i j
 
 end MathlibExtTest.RandomTournamentStrongConnectivity

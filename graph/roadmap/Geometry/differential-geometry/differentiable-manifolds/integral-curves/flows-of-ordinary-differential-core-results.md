@@ -23,7 +23,10 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Flows of two complete fields commute exactly when the Lie bracket of the fields vanishes
 5. Second-order vector fields on the tangent bundle and the geodesic spray
 6. Suspension of a diffeomorphism as a flow on its mapping torus
-7. Frobenius theorem: an involutive distribution of planes is tangent to a foliation
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Global Frobenius theorem: maximal integral manifolds of an involutive subbundle (53C12)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

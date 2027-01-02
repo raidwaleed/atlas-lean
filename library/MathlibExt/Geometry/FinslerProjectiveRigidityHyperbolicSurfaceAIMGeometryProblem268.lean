@@ -221,11 +221,11 @@ private instance fuchs_discrete : DiscreteTopology fuchs := by
   have hU : IsOpen {g : SL(2, ℝ) | |g.1 0 0 - 1| < 1 ∧ |g.1 1 1 - 1| < 1 ∧ |g.1 0 1| < 1 ∧
       |g.1 1 0| < 1} := by
     have h (i j : Fin 2) : Continuous fun g : SL(2, ℝ) => g.1 i j :=
-      (continuous_subtype_val.matrix_elem i j)
+      (continuous_subtypeVal.matrix_elem i j)
     exact ((isOpen_lt ((h 0 0).sub continuous_const).abs continuous_const).inter
       ((isOpen_lt ((h 1 1).sub continuous_const).abs continuous_const).inter
       ((isOpen_lt (h 0 1).abs continuous_const).inter (isOpen_lt (h 1 0).abs continuous_const))))
-  convert hU.preimage (continuous_subtype_val : Continuous ((↑) : fuchs → SL(2, ℝ))) using 1
+  convert hU.preimage (continuous_subtypeVal : Continuous ((↑) : fuchs → SL(2, ℝ))) using 1
   ext g
   constructor
   · rintro rfl
@@ -1010,8 +1010,7 @@ private theorem prj_eq {τ σ : ℍ} (h : prj τ = prj σ) : ∃ γ : fuchs, γ 
 private theorem chart_spec (q : Surf) : ∃ s : OpenPartialHomeomorph Surf ℍ,
     (∀ τ, s.symm τ = prj τ) ∧ chartAt E2 q = s ≫ₕ chartAt E2 UpperHalfPlane.I := by
   refine ⟨(isQuotientCoveringMap_quotientMk_of_properlyDiscontinuousSMul (G := fuchs)
-    (E := ℍ)).isCoveringMap.isLocalHomeomorph.localInverseAt
-      (Quotient.mk_surjective.hasRightInverse.choose q), fun τ => ?_, rfl⟩
+    (E := ℍ)).isCoveringMap.isLocalHomeomorph.localInverseAt q.out, fun τ => ?_, rfl⟩
   rw [IsLocalHomeomorph.localInverseAt_symm]
   rfl
 
@@ -2507,7 +2506,7 @@ private theorem local_to_global {R : ℝ → ℝ → Prop}
   choose ε hε hR using hloc
   obtain ⟨t, ht0, htm, ⟨m, htb⟩, ht⟩ := exists_monotone_Icc_subset_open_cover_Icc hab
     (c := fun s : ℝ => Subtype.val ⁻¹' Metric.ball s (ε s))
-    (fun s => Metric.isOpen_ball.preimage continuous_subtype_val)
+    (fun s => Metric.isOpen_ball.preimage continuous_subtypeVal)
     (fun x _ => mem_iUnion.mpr ⟨x.1, by simpa using hε x.1⟩)
   have key : ∀ n, R a (t n) := by
     intro n
@@ -3420,7 +3419,7 @@ private theorem local_add (p : Surf) : ∃ V ∈ 𝓝 p, ∃ ε : ℝ≥0∞, 0 
       have h3 := d2_le y z
       rw [h1.1, mul_zero] at h2
       rw [h1.2, mul_zero] at h3
-      rw [hzx, le_zero_iff.mp h2, le_zero_iff.mp h3, add_zero]
+      rw [hzx, nonpos_iff_eq_zero.mp h2, nonpos_iff_eq_zero.mp h3, add_zero]
       exact bot_le
     set d := psi e z - psi e x with hd
     have hxzc : psi e z - psi e x = (1 : ℝ) • d := by rw [one_smul]
@@ -3470,8 +3469,8 @@ private theorem geod : GeodesicsAreGeodesics F1 F2 := by
     have h2 := d2_le (γ t₁) (γ t₂)
     rw [h1, ENNReal.coe_zero, zero_mul, mul_zero] at h2
     rw [ENNReal.coe_zero, zero_mul]
-    exact le_zero_iff.mp h2
-  have hcpos : (0 : ℝ) < c := lt_of_le_of_ne c.2 (fun h => hc0 (Subtype.ext h.symm))
+    exact nonpos_iff_eq_zero.mp h2
+  have hcpos : (0 : ℝ) < c := lt_of_le_of_ne c.val_nonneg (fun h => hc0 (NNReal.eq h.symm))
   have hcof : ∀ s : ℝ, (c : ℝ≥0∞) * ENNReal.ofReal s = ENNReal.ofReal (c * s) := fun s => by
     rw [ENNReal.ofReal_mul (NNReal.coe_nonneg c), ENNReal.ofReal_coe_nnreal]
   let instF2 : PseudoEMetricSpace Surf := finSpace F2 F2_rev

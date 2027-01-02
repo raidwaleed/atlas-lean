@@ -92,9 +92,9 @@ theorem fst_eq_zero_of_mem (φ : R →ₐ[k] DualNumber k) {m : R} (hm : m ∈ m
   -- The constant term of `φ` is a surjection `R → k`, so its kernel is a maximal ideal,
   -- hence `𝔪`.
   have hsurj : Function.Surjective ψ := fun c => ⟨algebraMap k R c, by simp [ψ]⟩
-  have hker : RingHom.ker ψ = maximalIdeal R :=
-    IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective ψ hsurj)
-  have hmem : m ∈ RingHom.ker ψ := hker ▸ hm
+  have hker : RingHom.ker (RingHomClass.toRingHom ψ) = maximalIdeal R :=
+    IsLocalRing.eq_maximalIdeal (RingHom.ker_isMaximal_of_surjective (RingHomClass.toRingHom ψ) hsurj)
+  have hmem : m ∈ RingHom.ker (RingHomClass.toRingHom ψ) := hker ▸ hm
   exact (RingHom.mem_ker).1 hmem
 
 /-- Let `R` be a local `k`-algebra whose residue field is `k`. Every `k`-algebra map

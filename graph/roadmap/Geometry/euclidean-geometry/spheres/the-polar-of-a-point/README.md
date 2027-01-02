@@ -12,4 +12,4 @@ Inversion first locates the foot of the perpendicular. If this foot is the centr
 
 ## In Mathlib
 
-- [The pole obtained by inverting the projection of the centre onto a nonempty affine subspace admitting orthogonal projection](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/PolePolar.lean#L44 "EuclideanGeometry.Sphere.pole")
+- [The pole obtained by inverting the projection of the centre onto a nonempty affine subspace admitting orthogonal projection](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/PolePolar.lean#L46 "EuclideanGeometry.Sphere.pole")

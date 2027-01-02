@@ -6,17 +6,13 @@ A direct mechanism $\varphi$ is *group strategy-proof* if no set $I'$ of agents 
 
 An agent $i$ compares two outcomes by its own contract in them: the contract of $i$ in the outcome, if there is one, and the null contract $\emptyset_i$ otherwise. An outcome has at most one contract per agent.
 
-In full: there are no profile $P$ of true preferences, nonempty set $I'$ of agents and joint report $\bar P_{I'}=(\bar P_i)_{i\in I'}$, different from $P_{I'}=(P_i)_{i\in I'}$ for at least one member, such that every $i\in I'$ strictly prefers, under its true order $P_i$, its contract in $\varphi(\bar P_{I'},P_{-I'})$ to its contract in $\varphi(P)$. In the profile $(\bar P_{I'},P_{-I'})$ every member $i$ of $I'$ reports $\bar P_i$, and every agent $j$ outside $I'$ reports $P_j$.
+In full: there are no profile $P$ of true preferences, nonempty set $I'$ of agents and joint report $\bar P_{I'}=(\bar P_i)_{i\in I'}$, different from $P_{I'}=(P_i)_{i\in I'}$ for at least one member, such that every $i\in I'$ strictly prefers, under its true order $P_i$, its contract in $\varphi(\bar P_{I'},P_{-I'})$ to its contract in $\varphi(P)$. In the profile $(\bar P_{I'},P_{-I'})$ every member $i$ of $I'$ reports $\bar P_i$, and every agent $j$ outside $I'$ reports $P_j$. All members have to gain strictly.
 
-All members have to gain strictly. The condition that excludes joint reports from which no member loses and at least one gains is a different one.
+The formal definition does not ask that the set $X$ of contracts is finite, and it allows any finite sets of contracts as the values of $\varphi$. If such a set has several contracts of $i$, agent $i$ compares it by one of them, which depends only on the set and on $i$. The formal definition takes finite sets $I'$. This excludes nothing: the two values of $\varphi$ that are compared are finite sets of contracts, so an infinite set of agents has a member without a contract in either of them, and this member is not strictly better off.
 
-## Depends on
+## Remarks
 
-- [Matching with slot-specific priorities](../slot-specific-priorities/matching-with-slot-specific-priorities.md)
-
-## Proof depends on
-
-None: a definition has no proof.
+Derived here: the condition that excludes joint reports from which no member loses and at least one gains is in general a different one.
 
 ## Sources
 

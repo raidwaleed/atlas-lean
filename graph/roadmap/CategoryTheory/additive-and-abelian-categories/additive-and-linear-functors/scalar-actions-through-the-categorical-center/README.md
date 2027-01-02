@@ -12,5 +12,5 @@ Naturality expresses that scaling commutes with every arrow. A collection of unr
 
 ## In Mathlib
 
-- [Evaluating a central integer power of minus one (`app_neg_one_zpow`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Center/NegOnePow.lean#L25 "CategoryTheory.CatCenter.app_neg_one_zpow")
-- [Evaluating a sum of central endomorphisms (`app_add`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Center/Preadditive.lean#L30 "CategoryTheory.CatCenter.app_add")
+- [Evaluating a central integer power of minus one (`app_neg_one_zpow`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Center/NegOnePow.lean#L28 "CategoryTheory.CatCenter.app_neg_one_zpow")
+- [Evaluating a sum of central endomorphisms (`app_add`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Center/Preadditive.lean#L33 "CategoryTheory.CatCenter.app_add")

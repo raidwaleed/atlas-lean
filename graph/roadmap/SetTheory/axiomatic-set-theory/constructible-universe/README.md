@@ -7,6 +7,9 @@ and of the generalized continuum hypothesis. Together with the forcing results u
 pages expand the
 [independence of the continuum hypothesis](../../cardinal-arithmetic/continuum-hypothesis/independence-of-the-continuum-hypothesis.md).
 
+Mathematics Subject Classification (MSC2020): 03E45.
+
+- [Fine structure of the constructible universe and covering theorems: core results](fine-structure-of-the-constructible-core-results.md)
 - [Definable power set](definable-power-set.md)
 - [The constructible hierarchy and the constructible universe L](constructible-hierarchy.md)
 - [Every ordinal is constructible](every-ordinal-is-constructible.md)

@@ -13,6 +13,6 @@ An orbit starting in this set is constant at every subsequent iterate. A periodi
 
 ## In Mathlib
 
-- [Persistence of a fixed point under iteration (`Function.IsFixedPt.iterate`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Basic.lean#L47 "Function.IsFixedPt.iterate").
-- [Closing the set of nonfixed points to obtain the fixed support (`Function.fixedSupport`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Support.lean#L29 "Function.fixedSupport").
-- [Closedness of the fixed-point set for a continuous self-map of a Hausdorff space (`isClosed_fixedPoints`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/FixedPoints/Topology.lean#L42 "isClosed_fixedPoints").
+- [Persistence of a fixed point under iteration (`Function.IsFixedPt.iterate`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Dynamics/FixedPoints/Basic.lean#L47 "Function.IsFixedPt.iterate").
+- [Closing the set of nonfixed points to obtain the fixed support (`Function.fixedSupport`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Dynamics/FixedPoints/Support.lean#L29 "Function.fixedSupport").
+- [Closedness of the fixed-point set for a continuous self-map of a Hausdorff space (`isClosed_fixedPoints`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Dynamics/FixedPoints/Topology.lean#L44 "isClosed_fixedPoints").

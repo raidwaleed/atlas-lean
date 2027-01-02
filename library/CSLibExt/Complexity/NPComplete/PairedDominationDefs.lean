@@ -18,8 +18,26 @@ public import Mathlib.Combinatorics.SimpleGraph.Matching
 /-!
 # PAIRED DOMINATION: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.PairedDominationWanted` use,
-moved here unchanged so that their proofs can import them.
+INSTANCE: a graph `G = (V, E)` without isolated vertices and a positive even integer `K`.
+QUESTION: is there a paired-dominating set `V' ⊆ V` with `|V'| ≤ K`, that is, a dominating set
+of `G` whose induced subgraph `G[V']` has a perfect matching?
+
+The threshold is even as in Haynes and Slater's decision problem ("`γp(G) ≤ c`", `c` a positive
+even integer); a paired-dominating set has even size, so an odd bound would be equivalent to the
+next smaller even one. The graph is simple and given by an edge list on `Fin n`. Domination is
+MathlibExt's `SimpleGraph.IsDominating`. A perfect matching of `G[V']` is a matching of `G`
+(Mathlib's `SimpleGraph.Subgraph.IsMatching`) whose vertex set is exactly `V'`: its edges are edges
+of `G` between vertices of `V'`, and every vertex of `V'` lies on exactly one of them.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`pairedDomination_npComplete` in `CSLibExt.Complexity.NPComplete.PairedDomination` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 T. W. Haynes and P. J. Slater, "Paired-domination in graphs", Networks 32(3) (1998), 199-206,

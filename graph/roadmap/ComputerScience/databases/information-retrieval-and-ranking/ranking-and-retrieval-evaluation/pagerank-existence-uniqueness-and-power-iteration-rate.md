@@ -14,10 +14,6 @@ for a column-stochastic $P$; apply this to $z = x - y$. $G$ maps the probability
 for $l \ge k$ and $(x_k)$ is a Cauchy sequence in $\mathbb{R}^n$. Its limit $\pi$ lies in the closed set $\Delta$, and $G\pi = \pi$ by continuity of $G$.
 *Rate:* $\lVert G^k x_0 - \pi \rVert_1 = \lVert G^k x_0 - G^k \pi \rVert_1 \le \alpha^k \lVert x_0 - \pi \rVert_1$ by $k$ applications of the contraction bound.
 
-## Depends on
-
-- [Google matrix](google-matrix.md)
-
 ## Sources
 
 - D. F. Gleich, *PageRank beyond the Web*, SIAM Review 57(3) (2015), 321–363; arXiv:1407.5107, pp. 2–3: existence and uniqueness of the solution of $(I - \alpha P)x = (1-\alpha)v$ (the paragraph after Definition 2.1), the error recursion $x - x^{(k+1)} = \alpha P (x - x^{(k)})$, and Theorem 2.2 ($\lVert x - x^{(k)} \rVert_1 \le \alpha^k \lVert x - v \rVert_1$ from $x^{(0)} = v$); a general probability vector $x_0$ follows from the same recursion. <https://arxiv.org/abs/1407.5107>

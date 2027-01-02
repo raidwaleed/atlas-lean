@@ -10,7 +10,7 @@ When students share the same ordinal preferences, schools have no priorities and
 
 - Under common ordinal preferences and random tie-breaking, deferred acceptance assigns each student to each school with probability $q_j/n$, independent of cardinal utilities.
 - In a symmetric equilibrium of Boston, any type can mimic the strategy distribution of the population, which yields exactly the deferred acceptance lottery; hence equilibrium utility is at least the deferred acceptance utility.
-- Conclude interim weak dominance for every type; strict gains require an additional strict-improvement argument, since a symmetric equilibrium can reproduce the deferred acceptance lottery even when intensities differ.
+- Conclude interim weak dominance for every type; strict gains require an additional strict-improvement argument, since a symmetric equilibrium can reproduce the deferred acceptance lottery even when intensities differ. The gain of a type is strict exactly when some ranking that the population submits with positive probability is not a best response for this type. For the deferred acceptance lottery gives her the average, with the population's probabilities, of what the rankings give her in equilibrium, and the average is below the maximum exactly in this case. For example, if two types have positive probability and each has a unique best ranking, different from that of the other, both gain strictly.
 
 ## Depends on
 

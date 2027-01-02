@@ -26,13 +26,13 @@ As $\operatorname{depth}(T) \le \log_2 n$ for all $T$, the depth of a Yule–Har
 ## Proof depends on
 
 - [Depth and short quartets of a binary tree](depth-and-short-quartets-of-a-binary-tree.md)
-- [The number of unrooted binary phylogenetic trees](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/nat-card-unrooted-binary-tree.md)
-- [Lagrange–Bürmann formula from the fixed-point equation alone](../../../../RingTheory/formal-power-series/lagrange-inversion-theorem/fps-lagrange-burmann-coeff.md)
-- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md), for item 2
+- [Edge sides of uniform binary trees with only distant leaves](edges-of-uniform-binary-trees-with-distant-leaves-on-one-side.md), for item 1
+- [The nearest leaf to the root of a growing Yule–Harding tree](the-nearest-leaf-to-the-root-of-a-yule-harding-tree.md), for item 2
+- [Markov's inequality](../../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md), for item 1
 
 ## Expansion
 
-A good expansion counts the pairs of a tree and an edge with a deep subtree on one side by generating functions for item 1, and for item 2 follows the sum of $4^{- |x|}$ over the leaves $x$ of the growing tree, where $|x|$ is the distance from the root.
+The two counts have pages, listed above: the expected number of edge sides with only distant leaves, counted as pairs of an edge and an endpoint, for item 1, and the sum of $4^{-|x|}$ over the leaves $x$ of the growing tree for item 2. No further steps need pages. It remains to compare item 1 with Theorem 10 of the source.
 
 ## Sources
 

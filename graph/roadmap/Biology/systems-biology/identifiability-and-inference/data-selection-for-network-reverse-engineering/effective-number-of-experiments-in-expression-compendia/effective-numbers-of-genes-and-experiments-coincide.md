@@ -14,7 +14,7 @@ $$\hat\alpha^2 = \frac{p \big[ 1 + \hat c^2 (n - 1) \big] - n}{n (p - 1)}, \qqua
 
 Under the matrix-normal model $X \sim N_{p,n}(0, \Sigma \otimes \Delta)$, the population versions satisfy $\operatorname{Var}(\hat\Delta_{jj'}) \propto p_{\mathrm{eff}}^{-1}$ and, by the symmetric argument, $\operatorname{Var}(\hat\Sigma_{ii'}) \propto n_{\mathrm{eff}}^{-1}$, so $n_{\mathrm{eff}}$ plays the role of the sample size for gene-gene correlations in place of the nominal number of experiments $n$.
 
-## Expansion
+## Proof sketch
 
 The identity follows from $\operatorname{tr}\big((XX^\top)^2\big) = \operatorname{tr}\big((X^\top X)^2\big)$, that is $n^2 \|\hat\Sigma\|_F^2 = p^2 \|\hat\Delta\|_F^2$. With unit diagonals, $\|\hat\Sigma\|_F^2 = p + p(p-1)\hat\alpha^2$ and $\|\hat\Delta\|_F^2 = n + n(n-1)\hat c^2$; solving for $\hat\alpha^2$ gives the formula, and substituting it gives $1 + (p-1)\hat\alpha^2 = p\big(1 + (n-1)\hat c^2\big)/n$, so $\hat p_{\mathrm{eff}} = \hat n_{\mathrm{eff}}$. Dependence between experiments, from shared laboratory protocols and from gene-gene correlation itself, can shrink the effective sample size dramatically: for an *Escherichia coli* compendium of $n = 376$ experiments the source finds $n_{\mathrm{eff}} \approx 14.7$, and well-chosen subsets of experiments can have a larger $n_{\mathrm{eff}}$ than the full compendium.
 

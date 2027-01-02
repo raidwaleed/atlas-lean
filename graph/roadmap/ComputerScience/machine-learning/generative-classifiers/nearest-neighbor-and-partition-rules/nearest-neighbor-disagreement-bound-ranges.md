@@ -2,6 +2,10 @@
 
 In the separable metric setting of nearest neighbor voting, $D_{n,k}$ compares the vote to the Bayes decision, while $R_{n,k}$ compares it to the test label. The remaining questions concern consistency and the finite-sample bounds for disagreement.
 
+In this separable metric setting, measuring smoothness of the regression function relative to the data distribution yields k-NN rates, and consistency holds wherever Lebesgue differentiation does.
+
+**Theorem (Chaudhuri–Dasgupta).** Let the $k$-NN rule break distance ties uniformly at random, or by the smaller sample index as in the setting above, and vote ties by a fixed rule. For every binary law in this setting whose regression function has the Lebesgue differentiation property for $\mu$ (averages of $\eta$ over closed balls centered at $x$ converge to $\eta(x)$ for $\mu$-a.e. $x$ as the radius decreases to zero), $R_{n,k}$ tends to the Bayes risk $R^*$ in probability whenever $k\to\infty$ and $k/n\to0$.
+
 ## Expansion
 
 - State Theorem 1 assuming that for each bounded measurable real function its closed-ball averages tend to its value almost everywhere as the radius decreases to zero: for $k_n\to\infty$ and $k_n/n\to0$, require $\Pr_n(R_{n,k_n}-R^*>\varepsilon)\to0$ for every $\varepsilon>0$, and with $k_n/\log n\to\infty$ also $R_{n,k_n}\to R^*$ almost surely.
@@ -13,7 +17,7 @@ In the separable metric setting of nearest neighbor voting, $D_{n,k}$ compares t
 - State the finite-sample bound from §C.3 for $k\ge16\ln(2/\delta)$ and check when the prescription in Theorem 4(a) meets this condition and gives a valid count.
 - Separate the pointwise and integrated estimates of Lemmas 20 and 21 and check their probability levels, including $2k/n>1$, as well as the out-of-range levels in Theorems 5 and 6.
 - Reconcile the nonnegative parameters in Theorem 4 with the positive $\alpha,L,C$ in the definitions.
-- Identify a separate source and precise distribution class for the Euclidean minimax comparison after Theorem 4(b).
+- Identify a separate source and precise distribution class for the Euclidean minimax comparison after Theorem 4(b). The question is whether the exponent can be improved in general: are there explicit families of distributions on Euclidean space, satisfying the smoothness and margin conditions, on which every classifier has expected excess risk at least of order $n^{-\alpha(\beta+1)/(2\alpha+1)}$, and which further hypotheses does this need? Can it be proved by a hypercube construction on Euclidean space with posteriors perturbed near $1/2$? It would be a statement about those rich families, not about every metric measure space (on a one-point space, for instance, the majority vote of the full sample has exponentially small excess risk in $n$ for each fixed law).
 
 ## Remarks
 

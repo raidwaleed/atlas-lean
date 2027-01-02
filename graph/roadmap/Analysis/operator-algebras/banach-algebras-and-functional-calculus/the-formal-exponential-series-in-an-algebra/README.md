@@ -12,6 +12,6 @@ On the diagonal, the coefficient becomes a scalar multiple of $x^n$. The word fo
 
 ## In Mathlib
 
-- [Exponential of the nilpotent generator in the dual numbers](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Algebra/DualNumber.lean#L34 "DualNumber.exp_eps") (`Analysis/Normed/Algebra/DualNumber`)
-- [First component of a term in a square-zero extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Algebra/TrivSqZeroExt.lean#L71 "TrivSqZeroExt.fst_expSeries") (`Analysis/Normed/Algebra/TrivSqZeroExt`)
-- [Strict derivative at zero when the exponential series has positive radius](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Exponential.lean#L71 "hasStrictFDerivAt_exp_zero_of_radius_pos") (`Analysis/SpecialFunctions/Exponential`)
+- [Exponential of the nilpotent generator in the dual numbers](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Algebra/DualNumber.lean#L37 "DualNumber.exp_eps") (`Analysis/Normed/Algebra/DualNumber`)
+- [First component of a term in a square-zero extension](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Algebra/TrivSqZeroExt.lean#L70 "TrivSqZeroExt.fst_expSeries") (`Analysis/Normed/Algebra/TrivSqZeroExt`)
+- [Strict derivative at zero when the exponential series has positive radius](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Exponential.lean#L71 "hasStrictFDerivAt_exp_zero_of_radius_pos") (`Analysis/SpecialFunctions/Exponential`)

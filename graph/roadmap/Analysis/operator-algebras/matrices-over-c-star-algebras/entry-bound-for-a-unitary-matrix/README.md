@@ -12,4 +12,4 @@ A column of a unitary matrix has squared norm one. The squared norm of any one o
 
 ## In Mathlib
 
-- [The matrix type used for C⋆ norms on rectangular and square matrices](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/CStarMatrix.lean#L45 "CStarMatrix") (`Analysis/CStarAlgebra/CStarMatrix`)
+- [The matrix type used for C⋆ norms on rectangular and square matrices](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/CStarMatrix.lean#L48 "CStarMatrix") (`Analysis/CStarAlgebra/CStarMatrix`)

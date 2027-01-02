@@ -37,3 +37,4 @@
 - [Flasque Shift Resolution of godement Stage Zero and flasque Stages](flasque-shift-resolution-of-godement-sta.md)
 - [Is Flasque godement Stage](is-flasque-godement-stage.md)
 - [A flasque sheaf admits a flasque shift resolution](flasque-shift-resolution-of-is-flasque.md)
+- [Godement resolution of a sheaf of abelian groups](godement-resolution.md)

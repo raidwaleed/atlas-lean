@@ -10,6 +10,10 @@ The elementary theory of Beklemishev's notation system for ε₀, built from wor
 
 The source defines $\sim$, $\prec$ combinatorially and proves the agreement with $\mathsf{GLP}$. In terms of ordinals, the theories are undecidable for the fragments for $\omega_4$ and above and decidable, with $\Lambda, a_0, a_1, a_2$, for the fragments for $\omega_3$ and above. The elementary theory of every ordinal $(\alpha, <)$ is decidable (Mostowski and Tarski), and with the meet operation $\wedge$ on words the theories of $(W^\alpha/{\sim}, \wedge)$ are undecidable for $2 \le \alpha \le \omega$ (earlier work cited by the source).
 
+## Proof sketch
+
+For part 2, the proof uses Lavrov’s hereditary undecidability theorem for the elementary theory of finite sets with two strict linear orders. It then uses a one-parameter relative interpretation in the fragment with letters at most $3$: the domain consists of the nonempty slices of the parameter word, the first order is the word order, and the second compares the images under $a_3$. The slice definability and the realization of every finite pair of orders are the steps in Section 3, Lemmas 6–8; the transfer of undecidability uses Fact 2. Lemma 5 defines the four-letter fragment inside each larger fragment, including the full word domain.
+
 ## Depends on
 
 - [Worm](../../modal-logic/reflection-calculus-and-worms/worm.md)

@@ -2,6 +2,9 @@
 
 Valuation subrings under field extensions and isomorphisms: Galois conjugacy, values on algebraic extensions, extensions of Henselian valuation rings, simple extensions and residue roots, and additivity of dimension.
 
+Mathematics Subject Classification (MSC2020): 12J20.
+
+- [Krull valuations of fields, their ranks and extensions: core results](krull-valuations-of-fields-core-results.md)
 - [Residue valuation subrings and additivity of dimension](residue-valuation-subrings-and-additivity-of-dim/README.md)
 - [Normalized discrete valuations determined by their rings](eq-comap-of-valuation-subring-le-comap.md)
 - [Simple residue roots over a valuation subring](exists-unique-is-root-residue-eq-of-root.md)
@@ -22,6 +25,9 @@ Valuation subrings under field extensions and isomorphisms: Galois conjugacy, va
 ## Overrings, localization and changes of rings
 
 - [Intermediate rings above a valuation subring are valuation subrings](valuation-overrings.md)
+- [Chevalley's extension theorem for places of a field](chevalley-extension-theorem-for-places.md)
+- [The integral closure of a valuation ring in an algebraic field extension](integral-closure-of-a-valuation-ring.md)
+- [The finest common coarsening of two valuations of a field](finest-common-coarsening-of-two-valuations.md)
 - [Localizing a valuation subring at a prime inside its field](prime-localization-as-a-valuation-subring.md)
 - [Pulling back a valuation subring along a field homomorphism](restrict-a-valuation-subring.md)
 - [Domain images of semirings with comparable right multiples](domain-images-of-valuation-type-semirings.md)

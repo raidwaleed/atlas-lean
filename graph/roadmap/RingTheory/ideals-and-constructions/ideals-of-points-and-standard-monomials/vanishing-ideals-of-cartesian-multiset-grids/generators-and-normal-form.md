@@ -6,6 +6,10 @@ $$I(S)=(g_1,\ldots,g_n).$$
 
 For every polynomial $f$ its remainder modulo this ideal with exponents $u_i<d_i$ for all $i$ is unique. It is zero exactly when $f\in I(S)$. Uniqueness concerns the remainder, not the multipliers of the $g_i$.
 
+## Proof sketch
+
+Each coordinate polynomial lies in every point ideal. Bounded monomials span the quotient by the generated ideal, with at most the product of the $d_i$ elements. Compare the surjection onto the grid quotient of that same dimension. Equality of the ideals and independence of the bounded classes give the uniqueness and membership assertions.
+
 ## Depends on
 
 - [The ideal and coordinate polynomials of a Cartesian multiset grid](multiset-grid.md)
@@ -21,10 +25,6 @@ For every polynomial $f$ its remainder modulo this ideal with exponents $u_i<d_i
 - [The quotient of the multiset-grid ideal and its dimension](grid-quotient.md)
 - [A linearly independent family is no larger than a finite spanning set](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/linear-independent-le-span.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
-
-## Expansion
-
-Each coordinate polynomial lies in every point ideal. Bounded monomials span the quotient by the generated ideal, with at most the product of the $d_i$ elements. Compare the surjection onto the grid quotient of that same dimension. Equality of the ideals and independence of the bounded classes give the uniqueness and membership assertions.
 
 ## Sources
 

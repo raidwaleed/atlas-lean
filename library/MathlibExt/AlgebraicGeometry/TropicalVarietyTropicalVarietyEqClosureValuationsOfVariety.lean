@@ -89,7 +89,7 @@ private lemma positive_terms_sum (v : AddValuation K (WithTop ℝ)) (w : Fin n �
     ∀ u, 0 < tropTerm v (∑ j ∈ s, f j) w u := by
   intro u
   change 0 < v ((∑ j ∈ s, f j).coeff u) + (weightDot w u : WithTop ℝ)
-  rw [AddMonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply]
+  rw [AddMonoidAlgebra.coeff_sum, sum_apply]
   have he : ((-weightDot w u : ℝ) : WithTop ℝ) + (weightDot w u : WithTop ℝ) = 0 := by
     rw [← WithTop.coe_add, neg_add_cancel, WithTop.coe_zero]
   rw [← he]
@@ -453,7 +453,7 @@ private lemma approximate_valuation [IsAlgClosed K] (v : AddValuation K (WithTop
     change sK (↑(algebraMap V B r) : A) = (r : K)
     rw [hs, s.commutes, Algebra.algebraMap_self_apply]
   let η : LaurentPoly K n →ₐ[K] K :=
-    ⟨sK.comp (Ideal.Quotient.mk I), fun d ↦ DFunLike.congr_fun hsK d⟩
+    { toRingHom := sK.comp (Ideal.Quotient.mk I), commutes' := fun d ↦ DFunLike.congr_fun hsK d }
   let y (i : Fin n) : Kˣ := (coordinateMonomial (K := K) i).map η.toMonoidHom
   have hyinv (i : Fin n) :
       (y i : K)⁻¹ = η (AddMonoidAlgebra.single (-coordinateExponent i) 1) := by

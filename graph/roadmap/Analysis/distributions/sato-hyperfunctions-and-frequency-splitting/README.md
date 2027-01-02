@@ -2,6 +2,9 @@
 
 Hyperfunctions of one real variable are classes of holomorphic functions on a complex neighborhood with the real set removed, modulo those holomorphic across it; they form a flabby sheaf containing the distributions. Splitting a function on the circle or the line into positive and negative frequencies corresponds to boundary values of holomorphic functions on the two sides.
 
+Mathematics Subject Classification (MSC2020): 32A45, 46F15.
+
+- [Sato hyperfunctions via relative cohomology and holomorphic boundary values: core results](sato-hyperfunctions-via-relative-core-results.md)
 - [Sato hyperfunctions on an open subset of the real line](sato-hyperfunction-on-interval.md)
 - [Neighborhood independence of hyperfunctions](hyperfunction-neighborhood-independence.md)
 - [Restriction and the derivative sequence for real-line hyperfunctions](restriction-and-the-derivative-sequence-for-real-line-hyperfunctions.md)

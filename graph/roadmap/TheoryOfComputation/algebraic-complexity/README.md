@@ -21,4 +21,5 @@ An [arithmetic circuit](arithmetic-circuits/README.md) can represent a polynomia
 - [Exact algebraic complexity](exact-algebraic-complexity/README.md)
 - [Rational identity testing](rational-identity-testing/README.md)
 - [Open conjectures](open-conjectures/README.md)
+- [Computational cost and efficiency in numerical analysis](complexity-of-numerical-problems/README.md)
 - [Arithmetic cost of the Walsh butterfly transform](walsh-butterfly-cost/README.md)

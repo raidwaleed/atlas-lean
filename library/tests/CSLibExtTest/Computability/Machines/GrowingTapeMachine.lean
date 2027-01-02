@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Machines.GrowingTapeMachine
+import Mathlib.Order.Filter.Cofinite
 
 /-! Tests of the head boundary, maximality and visits on an infinite run. -/
 

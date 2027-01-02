@@ -14,15 +14,6 @@ Here $m + n$ and $m n$ are the sum and the product of $m$ and $n$ in $\mathbb N$
 
 The source's claims beyond the statement above. Kurahashi and Visser give the axioms as R1–R5 of their Definition 2.1, for $m, n \in \omega$, in the signature $\{0, \mathsf s, +, \times, \leqslant\}$ with $\leqslant$ primitive (pp. 289–290), and note that the signature of Tarski, Mostowski and Robinson, *Undecidable Theories*, has no symbol $\leqslant$, the formula $x \leqslant y$ being an abbreviation of $\exists z\, z + x = y$ there (p. 290). Visser says the same in his Remark 1: the original R has no $<$ in its language, and Tarski, Mostowski and Robinson define $u \leq t$ as $\exists w\, w + u = t$ (p. 532). The page states this original version, with $\leqslant$ read as the abbreviation; Kurahashi and Visser note that the original theory is strictly stronger than their own $\mathsf R$, with $\leqslant$ primitive (p. 290).
 
-## Depends on
-
-- [Language of arithmetic](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md)
-- [Numerals](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - T. Kurahashi and A. Visser, "Certified $\Sigma_1$-sentences", *The Journal of Symbolic Logic* 91(1):288–316, 2026, doi:10.1017/jsl.2024.84; read in the publisher's open-access PDF, with its page numbers: Section 2, Definition 2.1 and the remarks after it, pp. 289–290.

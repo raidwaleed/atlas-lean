@@ -15,7 +15,7 @@ For every $\alpha \in \mathbb C$, every vector $u$ in the [eigenspace](../../../
 ## Proof depends on
 
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §2, item 4: the characteristic polynomial splits over $\mathbb C$.
+- [Fundamental theorem of algebra](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/singularity-analysis/algebraic-singularities/fundamental-theorem-of-algebra.md): the characteristic polynomial splits over $\mathbb C$, as in §2, item 4, of the field theory reading route.
 - [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
 - [Intertwining passes to the exponential](../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/exp-mul-eq-mul-exp-of-mul-eq.md): apply this to the inclusion of each Jordan block in the original space.
 - [Exponential of a time-scaled Jordan block](../one-parameter-groups-of-matrices/exponential-of-a-jordan-block.md): take $t=1$.

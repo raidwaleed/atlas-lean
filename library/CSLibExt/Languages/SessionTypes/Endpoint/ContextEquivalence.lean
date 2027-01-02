@@ -42,22 +42,18 @@ theorem lookup {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) {e : Key} {c : Ca
     (hc : Δ.lookup e = some c) : ∃ d, Ξ.lookup e = some d ∧ c.Equivalent d := by
   have he := h e
   rw [hc] at he
-  cases hd : Ξ.lookup e with
-  | none => rw [hd] at he; cases he
-  | some d =>
-    rw [hd] at he
-    cases he with
-    | some hr => exact ⟨d, rfl, hr⟩
+  generalize Ξ.lookup e = b at he ⊢
+  cases he with
+  | some hr => exact ⟨_, rfl, hr⟩
 
 /-- Symmetry includes both absent and present endpoints. -/
 theorem symm {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) : ContextEquivalent Ξ Δ := by
   intro e
   have he := h e
-  generalize ha : Δ.lookup e = a at he ⊢
-  generalize hb : Ξ.lookup e = b at he ⊢
+  generalize Δ.lookup e = a, Ξ.lookup e = b at he ⊢
   cases he with
-  | none => exact Option.Rel.none
-  | some hr => exact Option.Rel.some hr.symm
+  | none => exact .none
+  | some hr => exact .some hr.symm
 
 /-- Transitivity requires the same intermediate lookup, not a chosen representative. -/
 theorem trans {Δ Ξ Ω : Context} (h : ContextEquivalent Δ Ξ) (h' : ContextEquivalent Ξ Ω) :
@@ -65,9 +61,7 @@ theorem trans {Δ Ξ Ω : Context} (h : ContextEquivalent Δ Ξ) (h' : ContextEq
   intro e
   have he := h e
   have he' := h' e
-  generalize ha : Δ.lookup e = a at he ⊢
-  generalize hb : Ξ.lookup e = b at he he'
-  generalize hc : Ω.lookup e = c at he' ⊢
+  generalize Δ.lookup e = a, Ξ.lookup e = b, Ω.lookup e = c at he he' ⊢
   cases he with
   | none => exact he'
   | some hr =>
@@ -76,15 +70,11 @@ theorem trans {Δ Ξ Ω : Context} (h : ContextEquivalent Δ Ξ) (h' : ContextEq
 
 /-- Exact key-domain invariance. -/
 theorem mem_iff {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (e : Key) : e ∈ Δ ↔ e ∈ Ξ := by
-  constructor
-  · intro he
-    obtain ⟨c, hc⟩ := Finmap.mem_iff.mp he
-    obtain ⟨d, hd, hr⟩ := h.lookup hc
+  have half {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (he : e ∈ Δ) : e ∈ Ξ := by
+    obtain ⟨_, hc⟩ := Finmap.mem_iff.mp he
+    obtain ⟨_, hd, _⟩ := h.lookup hc
     exact Finmap.mem_of_lookup_eq_some hd
-  · intro he
-    obtain ⟨c, hc⟩ := Finmap.mem_iff.mp he
-    obtain ⟨d, hd, hr⟩ := h.symm.lookup hc
-    exact Finmap.mem_of_lookup_eq_some hd
+  exact ⟨half h, half h.symm⟩
 
 /-- Completion invariance uses actual unfolded done, not just empty ownership. -/
 theorem completed {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (hc : Δ.Completed) : Ξ.Completed := by
@@ -94,9 +84,8 @@ theorem completed {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (hc : Δ.Compl
 
 /-- Scope of every actual owned key is unchanged with the exact domain. -/
 theorem scope {Δ Ξ : Context} {n : Nat} (h : ContextEquivalent Δ Ξ)
-    (hs : ∀ e ∈ Δ, e.name.ClosedAt n) : ∀ e ∈ Ξ, e.name.ClosedAt n := by
-  intro e he
-  exact hs e ((h.mem_iff e).mpr he)
+    (hs : ∀ e ∈ Δ, e.name.ClosedAt n) : ∀ e ∈ Ξ, e.name.ClosedAt n :=
+  fun e he => hs e ((h.mem_iff e).mpr he)
 
 /-- Corresponding insertions preserve literal rank and semantic type equivalence. -/
 theorem insert {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (e : Key) {c d : Capability}
@@ -104,10 +93,8 @@ theorem insert {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (e : Key) {c d : 
   intro x
   by_cases he : x = e
   · subst x
-    simp only [Finmap.lookup_insert]
-    exact Option.Rel.some hr
-  · simp only [Finmap.lookup_insert_of_ne _ he]
-    exact h x
+    simpa only [Finmap.lookup_insert] using Option.Rel.some hr
+  · simpa only [Finmap.lookup_insert_of_ne _ he] using h x
 
 /-- Both sides erase precisely the same key. -/
 theorem erase {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (e : Key) :
@@ -115,10 +102,8 @@ theorem erase {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (e : Key) :
   intro x
   by_cases he : x = e
   · subst x
-    simp only [Finmap.lookup_erase]
-    exact Option.Rel.none
-  · simp only [Finmap.lookup_erase_ne he]
-    exact h x
+    simpa only [Finmap.lookup_erase] using Option.Rel.none
+  · simpa only [Finmap.lookup_erase_ne he] using h x
 
 /-- Bidirectional actual lookup correspondence suffices for Option.Rel. -/
 theorem of_lookups {Δ Ξ : Context}
@@ -127,17 +112,15 @@ theorem of_lookups {Δ Ξ : Context}
     ContextEquivalent Δ Ξ := by
   intro e
   cases hc : Δ.lookup e with
-  | none =>
-    cases hd : Ξ.lookup e with
-    | none => exact Option.Rel.none
-    | some d =>
-      obtain ⟨c, he, hr⟩ := hb e d hd
-      rw [hc] at he
-      cases he
   | some c =>
     obtain ⟨d, hd, hr⟩ := hf e c hc
-    rw [hd]
-    exact Option.Rel.some hr
+    exact hd ▸ .some hr
+  | none =>
+    cases hd : Ξ.lookup e with
+    | none => exact .none
+    | some d =>
+      obtain ⟨c, he, -⟩ := hb e d hd
+      cases hc.symm.trans he
 
 /-- Left-biased unions respect equivalent key domains on BOTH sides. -/
 theorem union {Γ Γ' Θ Θ' : Context} (hΓ : ContextEquivalent Γ Γ')
@@ -153,15 +136,15 @@ theorem union {Γ Γ' Θ Θ' : Context} (hΓ : ContextEquivalent Γ Γ')
 /-- Canonical binder lift preserves corresponding values and exact domains. -/
 theorem lift {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (k : Nat) :
     ContextEquivalent (Context.lift k Δ) (Context.lift k Ξ) := by
-  apply of_lookups
-  · intro e c hc
+  have half {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) (e c)
+      (hc : (Context.lift k Δ).lookup e = some c) :
+      ∃ d, (Context.lift k Ξ).lookup e = some d ∧ c.Equivalent d := by
     obtain ⟨a, ha, rfl⟩ := Context.lookup_rekey.mp hc
     obtain ⟨d, hd, hr⟩ := h.lookup ha
     exact ⟨d, Context.lookup_lift.mpr hd, hr⟩
-  · intro e d hd
-    obtain ⟨a, ha, rfl⟩ := Context.lookup_rekey.mp hd
-    obtain ⟨c, hc, hr⟩ := h.symm.lookup ha
-    exact ⟨c, Context.lookup_lift.mpr hc, hr.symm⟩
+  refine of_lookups (half h) fun e d hd => ?_
+  obtain ⟨c, hc, hr⟩ := half h.symm e d hd
+  exact ⟨c, hc, hr.symm⟩
 
 /-- A chosen exact dual private pair can be preserved or equivalently changed. -/
 theorem bind {Δ Ξ : Context} (h : ContextEquivalent Δ Ξ) {c d : Capability}
@@ -195,12 +178,7 @@ theorem Context.lookup_projectKeys {Γ Ξ : Context} {e : Key} {c : Capability} 
 /-- The projected domain is the exact intersection of actual owned domains. -/
 theorem Context.mem_projectKeys {Γ Ξ : Context} {e : Key} :
     e ∈ Γ.projectKeys Ξ ↔ e ∈ Ξ ∧ e ∈ Γ := by
-  simp only [Finmap.mem_iff, Context.lookup_projectKeys]
-  constructor
-  · rintro ⟨c, hc, he⟩
-    exact ⟨⟨c, hc⟩, he⟩
-  · rintro ⟨⟨c, hc⟩, he⟩
-    exact ⟨c, hc, he⟩
+  simp only [Finmap.mem_iff, Context.lookup_projectKeys, exists_and_right]
 
 /-- Outside a source domain the projection is literally absent. -/
 theorem Context.projectKeys_none {Γ Ξ : Context} {e : Key} (he : e ∉ Γ) :
@@ -209,30 +187,18 @@ theorem Context.projectKeys_none {Γ Ξ : Context} {e : Key} (he : e ∉ Γ) :
 
 /-- Inside a source domain the actual target value is retained verbatim. -/
 theorem Context.projectKeys_lookup {Γ Ξ : Context} {e : Key} (he : e ∈ Γ) :
-    (Γ.projectKeys Ξ).lookup e = Ξ.lookup e := by
-  cases hc : Ξ.lookup e with
-  | none =>
-    apply Finmap.lookup_eq_none.mpr
-    intro hm
-    exact (Finmap.lookup_eq_none.mp hc) (Context.mem_projectKeys.mp hm).1
-  | some c => exact Context.lookup_projectKeys.mpr ⟨hc, he⟩
+    (Γ.projectKeys Ξ).lookup e = Ξ.lookup e :=
+  Option.ext fun _ => Context.lookup_projectKeys.trans (and_iff_left he)
 
 /-- An equivalent whole map induces an equivalent child with the exact source
 key domain; no matching target split is supplied by a caller. -/
 theorem ContextEquivalent.project_left {Γ Θ Ξ : Context}
     (h : ContextEquivalent (Γ ∪ Θ) Ξ) : ContextEquivalent Γ (Γ.projectKeys Ξ) := by
-  apply ContextEquivalent.of_lookups
-  · intro e c hc
-    obtain ⟨d, hd, hr⟩ := h.lookup
-      ((Finmap.lookup_union_left (Finmap.mem_of_lookup_eq_some hc)).trans hc)
-    exact ⟨d, Context.lookup_projectKeys.mpr ⟨hd, Finmap.mem_of_lookup_eq_some hc⟩, hr⟩
-  · intro e d hd
-    obtain ⟨he, hm⟩ := Context.lookup_projectKeys.mp hd
-    obtain ⟨c, hc⟩ := Finmap.mem_iff.mp hm
-    obtain ⟨v, hv, hr⟩ := h.lookup ((Finmap.lookup_union_left hm).trans hc)
-    have hdv : v = d := Context.unique hv he
-    subst v
-    exact ⟨c, hc, hr⟩
+  intro e
+  by_cases he : e ∈ Γ
+  · simpa only [Context.projectKeys_lookup he, Finmap.lookup_union_left he] using h e
+  · rw [Context.projectKeys_none he, Finmap.lookup_eq_none.mpr he]
+    exact .none
 
 /-- GENERAL split derivation from source disjointness and whole-map equivalence.
 It preserves each child domain and the exact target finite-map union. -/
@@ -240,45 +206,22 @@ theorem ContextEquivalent.split {Γ Θ Ξ : Context} (h : ContextEquivalent (Γ 
     (hd : Finmap.Disjoint Γ Θ) :
     ∃ Γ' Θ', Ξ = Γ' ∪ Θ' ∧ Finmap.Disjoint Γ' Θ' ∧
       ContextEquivalent Γ Γ' ∧ ContextEquivalent Θ Θ' := by
-  refine ⟨Γ.projectKeys Ξ, Θ.projectKeys Ξ, ?_, ?_, h.project_left, ?_⟩
-  · apply Finmap.ext_lookup
-    intro e
+  have hΓ := h.project_left
+  have hΘ := (Finmap.union_comm_of_disjoint hd ▸ h).project_left
+  refine ⟨Γ.projectKeys Ξ, Θ.projectKeys Ξ, ?_, ?_, hΓ, hΘ⟩
+  · refine Finmap.ext_lookup fun e => ?_
     by_cases hg : e ∈ Γ
-    · have hi : e ∈ Ξ := (h.mem_iff e).mp (Finmap.mem_union.mpr (Or.inl hg))
-      have hp : e ∈ Γ.projectKeys Ξ := Context.mem_projectKeys.mpr ⟨hi, hg⟩
-      rw [Finmap.lookup_union_left hp, Context.projectKeys_lookup hg]
-    · have hp : e ∉ Γ.projectKeys Ξ := fun hm => hg (Context.mem_projectKeys.mp hm).2
-      rw [Finmap.lookup_union_right hp]
-      by_cases ht : e ∈ Θ
-      · rw [Context.projectKeys_lookup ht]
-      · have hi : e ∉ Ξ := fun hm => by
-          have he := (h.mem_iff e).mpr hm
-          rcases Finmap.mem_union.mp he with he | he
-          · exact hg he
-          · exact ht he
-        rw [Finmap.lookup_eq_none.mpr hi, Context.projectKeys_none ht]
-  · intro e hg ht
-    exact hd e (Context.mem_projectKeys.mp hg).2 (Context.mem_projectKeys.mp ht).2
-  · have hc : ContextEquivalent (Θ ∪ Γ) Ξ := by
-      rw [Finmap.union_comm_of_disjoint (hd.symm _ _)]
-      exact h
-    exact hc.project_left
+    · rw [Finmap.lookup_union_left ((hΓ.mem_iff e).mp hg), Context.projectKeys_lookup hg]
+    rw [Finmap.lookup_union_right (mt (hΓ.mem_iff e).mpr hg)]
+    by_cases ht : e ∈ Θ
+    · rw [Context.projectKeys_lookup ht]
+    rw [Context.projectKeys_none ht, Finmap.lookup_eq_none, ← h.mem_iff e, Finmap.mem_union]
+    exact fun he => he.elim hg ht
+  · exact fun e hg ht => hd e ((hΓ.mem_iff e).mpr hg) ((hΘ.mem_iff e).mpr ht)
 
 /-- Equivalent singleton capabilities preserve their exact polarized key. -/
 theorem ContextEquivalent.singleton (e : Key) {c d : Capability} (hr : c.Equivalent d) :
-    ContextEquivalent (Finmap.singleton e c) (Finmap.singleton e d) := by
-  apply ContextEquivalent.of_lookups
-  · intro x v hv
-    have hx := (Finmap.mem_singleton _ _ _).mp (Finmap.mem_of_lookup_eq_some hv)
-    subst x
-    have hc : v = c := Context.unique hv Finmap.lookup_singleton_eq
-    subst v
-    exact ⟨d, Finmap.lookup_singleton_eq, hr⟩
-  · intro x v hv
-    have hx := (Finmap.mem_singleton _ _ _).mp (Finmap.mem_of_lookup_eq_some hv)
-    subst x
-    have hd : v = d := Context.unique hv Finmap.lookup_singleton_eq
-    subst v
-    exact ⟨c, Finmap.lookup_singleton_eq, hr⟩
+    ContextEquivalent (Finmap.singleton e c) (Finmap.singleton e d) :=
+  (ContextEquivalent.refl ∅).insert e hr
 
 end Cslib.SessionTypes.Endpoint

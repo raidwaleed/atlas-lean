@@ -29,7 +29,8 @@ is an equivalence of stacks in groupoids over $\mathcal{C}$.
 
 - [Stackification of categories fibered in groupoids](stackification-of-categories-fibered-in-groupoids.md)
 - [Two-fiber products of stacks in groupoids](two-fiber-products-of-stacks-in-groupoids.md)
-- [Equivalence criteria for categories fibered in groupoids and stacks](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Fiberwise criterion for equivalences of categories fibered in groupoids](equivalence-criteria-for-stacks-in-groupoids.md)
+- [Stack condition under an equivalence of categories fibered in groupoids](stack-condition-under-an-equivalence-of-categories-fibered-in-groupoids.md)
 
 ## Sources
 

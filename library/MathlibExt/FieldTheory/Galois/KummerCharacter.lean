@@ -34,8 +34,8 @@ public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 /-!
 # Kummer exponents and the Kummer character of an intermediate field
 
-For a prime `p`, a chosen `p`-th root `kummerRoot` of a unit of an
-intermediate field `F` of `AlgebraicClosure ℚ`, and an element `σ` of
+For a positive integer `p`, a chosen `p`-th root `kummerRoot` of a unit
+of an intermediate field `F` of `AlgebraicClosure ℚ`, and an element `σ` of
 the fixing subgroup of `F`, the ratio `σ(kummerRoot x) / kummerRoot x`
 is a `p`-th root of unity. With a primitive `p`-th root of unity `ζ`
 in `AlgebraicClosure ℚ`, the Kummer exponent `kummerExp` records its
@@ -46,42 +46,46 @@ In general the exponent is only a twisted cocycle: if `σ ζ = ζ ^ k`, then
 When `ζ ∈ F`, every element of the fixing subgroup fixes `ζ`, and the
 Kummer character `kummerChar` is the resulting homomorphism from the
 fixing subgroup of `F` to `Multiplicative (ZMod p)`.
+
+The source states these results for a prime `p`; they are the special
+case of prime `p` of the statements here. Only `p ≠ 0` is assumed here (`[NeZero p]`): for
+`p = 0` there is no `0`-th root of a unit other than `1`.
 -/
 
 @[expose] public noncomputable section
 
 namespace NumberField.LevelArith
 
-variable (p : ℕ) [Fact p.Prime] (ζ : AlgebraicClosure ℚ)
+variable (p : ℕ) [NeZero p] (ζ : AlgebraicClosure ℚ)
   (hζ : IsPrimitiveRoot ζ p)
   (F : IntermediateField ℚ (AlgebraicClosure ℚ))
 
-/-- **Kummer root.** For a prime `p` and a unit `x` of an intermediate
-field `F` of `AlgebraicClosure ℚ / ℚ`, a chosen `p`-th root of `x` in
+/-- **Kummer root.** For a positive integer `p` and a unit `x` of an
+intermediate field `F` of `AlgebraicClosure ℚ / ℚ`, a chosen `p`-th root of `x` in
 `AlgebraicClosure ℚ`. -/
 public def kummerRoot (x : (↥F)ˣ) : AlgebraicClosure ℚ :=
   Classical.choose (IsAlgClosed.exists_pow_nat_eq
-    ((x : ↥F) : AlgebraicClosure ℚ) (Fact.out : p.Prime).pos)
+    ((x : ↥F) : AlgebraicClosure ℚ) (Nat.pos_of_neZero p))
 
-/-- **The Kummer root is a `p`-th root.** For a prime `p` and a unit `x`
-of an intermediate field `F` of `AlgebraicClosure ℚ / ℚ`,
+/-- **The Kummer root is a `p`-th root.** For a positive integer `p` and
+a unit `x` of an intermediate field `F` of `AlgebraicClosure ℚ / ℚ`,
 `kummerRoot p F x ^ p = x`. -/
 public theorem kummerRoot_pow (x : (↥F)ˣ) :
     kummerRoot p F x ^ p = ((x : ↥F) : AlgebraicClosure ℚ) :=
   Classical.choose_spec (IsAlgClosed.exists_pow_nat_eq
-    ((x : ↥F) : AlgebraicClosure ℚ) (Fact.out : p.Prime).pos)
+    ((x : ↥F) : AlgebraicClosure ℚ) (Nat.pos_of_neZero p))
 
-/-- **The Kummer root is nonzero.** For a prime `p` and a unit `x` of an
-intermediate field `F` of `AlgebraicClosure ℚ / ℚ`,
+/-- **The Kummer root is nonzero.** For a positive integer `p` and a unit
+`x` of an intermediate field `F` of `AlgebraicClosure ℚ / ℚ`,
 `kummerRoot p F x ≠ 0`. -/
 public theorem kummerRoot_ne_zero (x : (↥F)ˣ) : kummerRoot p F x ≠ 0 :=
   fun h => by
     have hpow := kummerRoot_pow p F x
-    rw [h, zero_pow (Fact.out : p.Prime).ne_zero] at hpow
+    rw [h, zero_pow (NeZero.ne p)] at hpow
     exact (Units.ne_zero x) (Subtype.ext (by exact_mod_cast hpow.symm))
 
 /-- **The Galois ratio of a Kummer root is a `p`-th root of unity.** For a
-prime `p`, a unit `x` of an intermediate field `F` of
+positive integer `p`, a unit `x` of an intermediate field `F` of
 `AlgebraicClosure ℚ / ℚ` and `σ` in the fixing subgroup of `F`,
 `(σ (kummerRoot p F x) / kummerRoot p F x) ^ p = 1`. -/
 public theorem div_kummerRoot_pow_eq_one (x : (↥F)ˣ)
@@ -93,8 +97,8 @@ public theorem div_kummerRoot_pow_eq_one (x : (↥F)ˣ)
   · exact_mod_cast (Units.ne_zero x : (x : ↥F) ≠ 0)
 
 include hζ in
-/-- **The Galois ratio is a power of `ζ`.** Let `p` be a prime and `ζ` a
-primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For a unit `x` of
+/-- **The Galois ratio is a power of `ζ`.** Let `p` be a positive integer and
+`ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For a unit `x` of
 an intermediate field `F` of `AlgebraicClosure ℚ / ℚ` and `σ` in the
 fixing subgroup of `F`, some `i < p` has
 `ζ ^ i = σ (kummerRoot p F x) / kummerRoot p F x`. -/
@@ -104,8 +108,8 @@ public theorem exists_kummerExp (x : (↥F)ˣ) (σ : ↥F.fixingSubgroup) :
   hζ.eq_pow_of_pow_eq_one (div_kummerRoot_pow_eq_one p F x σ)
 
 include hζ in
-/-- **Kummer exponent.** Let `p` be a prime and `ζ` a primitive `p`-th
-root of unity in `AlgebraicClosure ℚ`. For every intermediate field `F`
+/-- **Kummer exponent.** Let `p` be a positive integer and `ζ` a
+primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For every intermediate field `F`
 of `AlgebraicClosure ℚ / ℚ`, a unit `x` of `F` and `σ` in the fixing
 subgroup of `F`, the Kummer exponent is the element `i` of `ZMod p` with
 `σ (kummerRoot p F x) = ζ ^ i * kummerRoot p F x`. It is additive in `σ`
@@ -115,8 +119,8 @@ public def kummerExp (x : (↥F)ˣ) (σ : ↥F.fixingSubgroup) : ZMod p :=
   (Classical.choose (exists_kummerExp p ζ hζ F x σ) : ℕ)
 
 include hζ in
-/-- **The Galois action on a Kummer root.** Let `p` be a prime and `ζ` a
-primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For every
+/-- **The Galois action on a Kummer root.** Let `p` be a positive integer and
+`ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For every
 intermediate field `F` of `AlgebraicClosure ℚ / ℚ`, a unit `x` of `F` and
 `σ` in the fixing subgroup of `F`, `σ (kummerRoot p F x)` is
 `kummerRoot p F x` times `ζ` raised to the Kummer exponent. -/
@@ -128,8 +132,8 @@ public theorem kummerExp_spec (x : (↥F)ˣ) (σ : ↥F.fixingSubgroup) :
     div_mul_cancel₀ _ (kummerRoot_ne_zero p F x)]
 
 include hζ in
-/-- **Twisted composition law of the Kummer exponent.** Let `p` be a prime
-and `ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For
+/-- **Twisted composition law of the Kummer exponent.** Let `p` be a positive
+integer and `ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`. For
 every intermediate field `F` of `AlgebraicClosure ℚ / ℚ`, a unit `x` of
 `F` and `σ`, `τ` in the fixing subgroup of `F`, if `σ ζ = ζ ^ k`, then
 `kummerExp (σ * τ) = kummerExp σ + k * kummerExp τ` in `ZMod p`.
@@ -142,7 +146,7 @@ public theorem kummerExp_mul (x : (↥F)ˣ) (σ τ : ↥F.fixingSubgroup) {k : �
   rw [Subgroup.coe_mul, AlgEquiv.mul_apply, kummerExp_spec p ζ hζ F x τ,
     map_mul, map_pow, hk, kummerExp_spec p ζ hζ F x σ, ← pow_mul,
     ← mul_assoc, ← pow_add] at h
-  have hfin := hζ.isOfFinOrder (Fact.out : p.Prime).ne_zero
+  have hfin := hζ.isOfFinOrder (NeZero.ne p)
   have h' := hfin.pow_eq_pow_iff_modEq.mp
     (mul_right_cancel₀ (kummerRoot_ne_zero p F x) h)
   rw [← hζ.eq_orderOf, ← ZMod.natCast_eq_natCast_iff] at h'
@@ -150,8 +154,8 @@ public theorem kummerExp_mul (x : (↥F)ˣ) (σ τ : ↥F.fixingSubgroup) {k : �
   rw [← h', add_comm]
 
 include hζ in
-/-- **Kummer character.** Let `p` be a prime, `ζ` a primitive `p`-th root
-of unity in `AlgebraicClosure ℚ`, and `F` an intermediate field of
+/-- **Kummer character.** Let `p` be a positive integer, `ζ` a primitive
+`p`-th root of unity in `AlgebraicClosure ℚ`, and `F` an intermediate field of
 `AlgebraicClosure ℚ / ℚ` that also contains `ζ`. For a unit `x` of `F`,
 the Kummer character of `x` is the homomorphism from the fixing subgroup
 of `F` to `Multiplicative (ZMod p)` sending `σ` to its Kummer exponent.
@@ -166,8 +170,8 @@ public def kummerChar (hζF : ζ ∈ F) (x : (↥F)ˣ) :
         exact (IntermediateField.mem_fixingSubgroup_iff _ _).1 σ.2 ζ hζF
       rw [kummerExp_mul p ζ hζ F x σ τ hσζ, Nat.cast_one, one_mul, ofAdd_add]
 
-/-- **The Kummer character is the Kummer exponent.** Let `p` be a prime,
-`ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`, and `F` an
+/-- **The Kummer character is the Kummer exponent.** Let `p` be a positive
+integer, `ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`, and `F` an
 intermediate field of `AlgebraicClosure ℚ / ℚ` with `ζ ∈ F`. For a unit
 `x` of `F` and `σ` in the fixing subgroup of `F`, the Kummer character of
 `x` at `σ` is the Kummer exponent, read in `Multiplicative (ZMod p)`. -/
@@ -179,7 +183,7 @@ public theorem kummerChar_apply (hζF : ζ ∈ F) (x : (↥F)ˣ)
   rfl
 
 /-- **The Galois action through the Kummer character.** Let `p` be a
-prime, `ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`, and
+positive integer, `ζ` a primitive `p`-th root of unity in `AlgebraicClosure ℚ`, and
 `F` an intermediate field of `AlgebraicClosure ℚ / ℚ` with `ζ ∈ F`. For a
 unit `x` of `F` and `σ` in the fixing subgroup of `F`,
 `σ (kummerRoot p F x)` is `kummerRoot p F x` times the power of `ζ` that

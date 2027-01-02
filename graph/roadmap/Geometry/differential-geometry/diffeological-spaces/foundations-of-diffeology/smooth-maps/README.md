@@ -18,5 +18,5 @@ Instead of differentiating a map between two abstract sets, follow a plot into t
 
 ## In Mathlib
 
-- [The identity is smooth](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L250 "Diffeology.dSmooth_id")
-- [Constant maps are smooth](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Diffeology/Basic.lean#L264 "Diffeology.dSmooth_const")
+- [The identity is smooth](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L258 "Diffeology.dSmooth_id")
+- [Constant maps are smooth](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Diffeology/Basic.lean#L272 "Diffeology.dSmooth_const")

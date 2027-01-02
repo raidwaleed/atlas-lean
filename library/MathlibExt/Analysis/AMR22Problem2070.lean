@@ -29,6 +29,7 @@ import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.Real.Pi.Bounds
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 @[expose] public section
 

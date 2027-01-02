@@ -92,17 +92,50 @@ namespace KelsoCrawfordMarket
 
 variable {F W : Type*} (M : KelsoCrawfordMarket F W)
 
--- The workers whom the assignment `μ` gives to firm `f`.
+/-- **Workers assigned to a firm.** In a Kelso–Crawford market with a finite set $W$ of workers and
+a set $F$ of firms, an allocation $(\mu,s)$ assigns each worker $w$ to at most one firm $\mu(w)$ and
+gives a salary vector $s\in\mathbb{R}^W$. The workers assigned to a firm $f$ form the set
+$A_f=\{w\in W:\mu(w)=f\}$.
+
+Here $\mu(w)$ is either a firm or $\mathrm{none}$, for an unemployed worker, and $A_f$ depends only
+on $\mu$.
+
+Source: as defined on the repository page `kelso-crawford-strict-core.md` in the folder
+`matching-with-contracts-and-trading-networks/` of
+`graph/roadmap/Economics/imperfect-competition/structural-io-and-market-design/`, which introduces
+its definition as a variant of the strict core in Alexander S. Kelso Jr. and Vincent P. Crawford,
+*Job Matching, Coalition Formation, and Gross Substitutes*, Econometrica 50(6) (1982) 1483–1504
+(doi:10.2307/1913392) (Sections 2–3 (pp. 1484–1488)) (not read; unverified). -/
 def hired [Fintype W] [DecidableEq F] (μ : W → Option F) (f : F) : Finset W :=
   univ.filter fun w => μ w = some f
 
--- Firm `f`'s profit under the allocation `(μ, s)`: its gross product of the workers `μ` gives it,
--- minus their salaries.
+/-- **Profit of a firm under an allocation.** In a Kelso–Crawford market with a finite set $W$ of
+workers, where each firm $f$ has a gross product $y_f(A)$ for each set $A\subseteq W$, firm $f$'s
+profit under an allocation $(\mu,s)$ is $p_f=y_f(A_f)-\sum_{w\in A_f}s_w$, where $A_f$ is the set of
+workers that $\mu$ assigns to $f$: its gross product of those workers minus their salaries.
+
+Source: as defined on the repository page `kelso-crawford-strict-core.md` in the folder
+`matching-with-contracts-and-trading-networks/` of
+`graph/roadmap/Economics/imperfect-competition/structural-io-and-market-design/`, which introduces
+its definition as a variant of the strict core in Alexander S. Kelso Jr. and Vincent P. Crawford,
+*Job Matching, Coalition Formation, and Gross Substitutes*, Econometrica 50(6) (1982) 1483–1504
+(doi:10.2307/1913392) (Sections 2–3 (pp. 1484–1488)) (not read; unverified). -/
 def profit [Fintype W] [DecidableEq F] (μ : W → Option F) (s : W → ℝ) (f : F) : ℝ :=
   M.product f (hired μ f) - ∑ w ∈ hired μ f, s w
 
--- Worker `w`'s utility under the allocation `(μ, s)`: `u_w(f, s w)` if `μ` assigns her to the
--- firm `f`, and her utility of unemployment if it assigns her to no firm.
+/-- **Utility of a worker under an allocation.** In a Kelso–Crawford market, where each worker $w$
+has a utility $u_w(g,t)$ of working for a firm $g$ at the salary $t$ and a reservation utility
+$b_w$ when unemployed, worker $w$'s utility under an allocation $(\mu,s)$ is $v_w=u_w(g,s_w)$ if
+$\mu$ assigns her to the firm $g$, and $v_w=b_w$ otherwise.
+
+Allowing infinitely many workers is introduced here; finite sets of workers are the intended ones.
+
+Source: as defined on the repository page `kelso-crawford-strict-core.md` in the folder
+`matching-with-contracts-and-trading-networks/` of
+`graph/roadmap/Economics/imperfect-competition/structural-io-and-market-design/`, which introduces
+its definition as a variant of the strict core in Alexander S. Kelso Jr. and Vincent P. Crawford,
+*Job Matching, Coalition Formation, and Gross Substitutes*, Econometrica 50(6) (1982) 1483–1504
+(doi:10.2307/1913392) (Sections 2–3 (pp. 1484–1488)) (not read; unverified). -/
 def payoff (μ : W → Option F) (s : W → ℝ) (w : W) : ℝ :=
   (μ w).elim (M.reservation w) fun f => M.utility w f (s w)
 

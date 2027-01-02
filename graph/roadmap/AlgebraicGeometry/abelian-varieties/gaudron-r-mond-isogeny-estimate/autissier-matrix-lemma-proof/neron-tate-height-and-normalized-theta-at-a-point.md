@@ -29,6 +29,31 @@ $\sigma$. Then
 $$a \le \hat h_L(x) + \frac{1}{[K : \mathbb Q]}
   \sum_{\sigma \colon K \hookrightarrow \mathbb C} \log |F_\sigma(z_\sigma)|.$$
 
+## Proof sketch
+
+One argument goes as follows:
+
+- In Gaudron and Rémond's proof, take a Moret-Bailly model $(\mathcal{A}, \overline{\mathcal{L}}, \epsilon_x)$ of $(A, L, x)$ over a
+  finite extension $K'$ of $K$: a smooth group scheme $\mathcal{A} \to \operatorname{Spec}
+  \mathcal{O}_{K'}$ with generic fibre $A_{K'}$, a cubist hermitian invertible sheaf
+  $\overline{\mathcal{L}}$ on $\mathcal{A}$ with generic fibre $L_{K'}$, and a section $\epsilon_x$
+  lifting $x$;
+- the adelic hermitian bundle $\overline{H}$ on $H = H^0(A_{K'}, L_{K'})$ that the model gives: the
+  integral structure $H^0(\mathcal{A}, \mathcal{L})$ at the finite places (§6.1 (1)) and the $L^2$
+  norms of the cubist metrics for the normalized Haar measures at the complex places;
+- since $h^0(A, L) = 1$ and a nonzero $s \in H$ does not vanish at $x$, the formula
+  $\hat\mu(\overline{H}) = \hat\mu(\epsilon_x^* \overline{\mathcal{L}}) + \frac{1}{[K' : \mathbb{Q}]}
+  \sum_v [K'_v : \mathbb{Q}_v] \log \bigl( \lVert s(x) \rVert_{\epsilon_x^* \mathcal{L}, v} /
+  \lVert s \rVert_{\overline{H}, v} \bigr)$, with $\hat\mu(\epsilon_x^* \overline{\mathcal{L}}) =
+  \hat h_L(x)$ and $\hat\mu(\overline{H}) = a$ (§6.1 (2));
+- the bound $\lVert s_v(\epsilon_x) \rVert_{\epsilon_x^* \mathcal{L}, v} \le 1$ at a finite place
+  $v$, for $s_v$ a basis of $H^0(\mathcal{A}, \mathcal{L}) \otimes \mathcal{O}_v$;
+- at an archimedean place $v$ corresponding to $\sigma$, take $s_\sigma$ represented by the theta function $\vartheta_\sigma$ of Lemme 8.2 (2), which under the
+  identification above is a theta function associated with $L_\sigma$ (p. 35); the relation
+  (§6.1 (3)) between the cubist norm and $\vartheta_\sigma$, with Lemme 8.2 (3), gives
+  $\lVert s_\sigma(x) \rVert_{\epsilon_x^* \mathcal{L}, v} = \lvert F_\sigma(z_\sigma) \rvert$, and
+  with Lemme 8.2 (1) gives $\lVert s_\sigma \rVert_{\overline{H}, v} = 1$.
+
 ## Depends on
 
 - [Abelian varieties](../../abelian-schemes/abelian-scheme.md)

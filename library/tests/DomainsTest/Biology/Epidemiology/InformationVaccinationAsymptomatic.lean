@@ -23,7 +23,15 @@ the definitions:
   and `V`, `R₀ = 1625/1344`, `R_V = 325/672`, `p = 3/4`, `φ₀ᶜ = 562/1019` and `p_c = 281/1300`;
 * `R_V = ρ(F V⁻¹) < 1` and the Hurwitz property of `F - V` for `P`, `R₀ = ρ(F V⁻¹)` for `P0`
   (`φ₀ = 0`), `R_V > 1` for `Q` (`σ = 19/20 ≥ 1 / R₀`) and for `P1` (`φ₀ = 1/10 < φ₀ᶜ`);
-* a state with `I_s = 0` that is not an equilibrium.
+* a state with `I_s = 0` that is not an equilibrium;
+* `reproductionNumbers_and_criticalVaccination` for `A`, which is `P` with `φ₀ = 3/5` and
+  `φ₁(M) = M / (10 (1 + M))` and meets all of its conditions: it gives `R_V < 1` once from the
+  critical rate and once from the critical fraction;
+* the same theorem for `A` with `σ = 19/20`, which gives `R_V > 1` with the vaccination rate `1/2`
+  in place of `φ₀`;
+* that theorem needs `σ < 1`: for `A` with `β = 2` and `σ = 2`, `1 / R₀ ≤ σ` but `R₀ < 1`;
+* that theorem needs `φ₁(0) = 0`: for `A` with `φ₁(M) = 1/10`, the state `dfe` is not an
+  equilibrium.
 -/
 
 @[expose] public section
@@ -246,6 +254,78 @@ example : SISVaccination.criticalCoverage (basicReproductionNumber P) 1 (1 - P.�
       vaccinatedFraction_eq (by norm_num [P]) (by norm_num [P]) (by norm_num [P]),
       SISVaccination.criticalCoverage]
     norm_num [P]
+
+/-! ### The critical vaccination theorem -/
+
+-- `P` with `φ₀ = 3/5` and the information-dependent rate `φ₁(M) = M / (10 (1 + M))`.
+private noncomputable abbrev A : Params :=
+  { P with φ₀ := 3 / 5, φ₁ := fun M => M / (10 * (1 + M)) }
+
+private theorem continuousOn_A : ContinuousOn A.φ₁ (Set.Ici 0) := by
+  refine continuousOn_id.div (by fun_prop) fun M hM => ?_
+  have hM' : (0 : ℝ) ≤ M := hM
+  positivity
+
+private theorem monotoneOn_A : MonotoneOn A.φ₁ (Set.Ici 0) := fun x hx y hy hxy => by
+  have hx' : (0 : ℝ) ≤ x := hx
+  have hy' : (0 : ℝ) ≤ y := hy
+  change x / (10 * (1 + x)) ≤ y / (10 * (1 + y))
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith
+
+-- `φ₁ ≤ 1/10` on `[0, ∞)`, and `φ₀ + 1/10 = 7/10 < 1`.
+private theorem bound_A : ∃ b, (∀ M, 0 ≤ M → A.φ₁ M ≤ b) ∧ A.φ₀ + b < 1 := by
+  refine ⟨1 / 10, fun M hM => ?_, by norm_num⟩
+  change M / (10 * (1 + M)) ≤ 1 / 10
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
+  linarith
+
+private theorem basicReproductionNumber_A : basicReproductionNumber A = 1625 / 1344 := by
+  norm_num [basicReproductionNumber, P]
+
+/-- For `A`, the vaccination rate exceeds the critical rate and the vaccinated fraction exceeds the
+critical fraction. Each of the two inequalities gives `R_V < 1`. -/
+example : (criticalVaccinationRate A < A.φ₀ ∧ controlReproductionNumber A < 1) ∧
+    1 / (1 - A.σ) * (1 - 1 / basicReproductionNumber A) < vaccinatedFraction A ∧
+      controlReproductionNumber A < 1 := by
+  obtain ⟨-, -, -, -, ⟨h₅, -, -⟩, h₆, -⟩ := reproductionNumbers_and_criticalVaccination (p := A)
+    (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P])
+    (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P])
+    (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P])
+    (by norm_num [P])
+    continuousOn_A monotoneOn_A bound_A
+  have hσ : A.σ < 1 / basicReproductionNumber A := by
+    rw [basicReproductionNumber_A]
+    norm_num [P]
+  have hc : criticalVaccinationRate A < A.φ₀ := by
+    rw [criticalVaccinationRate, basicReproductionNumber_A]
+    norm_num [P]
+  have hp : 1 / (1 - A.σ) * (1 - 1 / basicReproductionNumber A) < vaccinatedFraction A := by
+    rw [basicReproductionNumber_A, vaccinatedFraction, dfeSusceptible, dfeVaccinated]
+    norm_num [P]
+  exact ⟨⟨hc, h₅ hσ hc⟩, hp, (h₆ hσ).2.2 hp⟩
+
+/-- For `A` with `σ = 19/20`, `R_V > 1` at the vaccination rate `1/2`. -/
+example : 1 < controlReproductionNumber { A with σ := 19 / 20, φ₀ := 1 / 2 } := by
+  obtain ⟨-, -, -, -, ⟨-, h₅, -⟩, -, -⟩ :=
+    reproductionNumbers_and_criticalVaccination (p := { A with σ := 19 / 20 })
+    (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P])
+    (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P])
+    (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P]) (by norm_num [P])
+    (by norm_num [P])
+    continuousOn_A monotoneOn_A bound_A
+  exact (h₅ (by norm_num [basicReproductionNumber, P])).2 (1 / 2) (by norm_num)
+
+/-- With `β = 2` and `σ = 2`, `1 / R₀ ≤ σ` although `R₀ < 1`. -/
+example : 1 / basicReproductionNumber { A with β := 2, σ := 2 } ≤ 2 ∧
+    basicReproductionNumber { A with β := 2, σ := 2 } < 1 := by
+  constructor <;> norm_num [basicReproductionNumber, P]
+
+/-- With `φ₁(M) = 1/10`, the state `dfe` is not an equilibrium. -/
+example : field { A with φ₁ := fun _ => 1 / 10 } (dfe { A with φ₁ := fun _ => 1 / 10 }) ≠ 0 := by
+  intro h
+  have := congrFun h 0
+  norm_num [field, forceOfInfection, dfe, dfeSusceptible, dfeVaccinated, P] at this
 
 /-! ### Linearized threshold -/
 

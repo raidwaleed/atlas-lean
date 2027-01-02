@@ -1,20 +1,12 @@
-# The equivalence fails with a weaker condition than (P0)
+# An evidence game equilibrium with conditional values at unused messages
 
-The game below satisfies all assumptions in [Evidence game](evidence-game.md), and the conclusion of [Commitment does not help in evidence games](commitment-does-not-help-in-evidence-games.md) fails for an equilibrium that satisfies (A0) and only the weaker condition below in place of (P0). Unless stated otherwise, $h_t(x) = -(x - t)^2$ and the prior is uniform; reward vectors and strategies list types in increasing order. An *equilibrium* is defined by (A) and (P) as in [Equilibrium of an evidence game](equilibrium-of-an-evidence-game.md), with each type maximizing its own payoff where types differ; a reward scheme gives type $t$ its preferred reward among $\{\rho(s) : s \in L(t)\}$.
+Consider an [evidence game](evidence-game.md) with types $T = \{0, 3, 10, 11\}$, the uniform prior on $T$, the message sets $L(0) = T$, $L(3) = \{3\}$, $L(10) = \{3, 10\}$ and $L(11) = \{3, 11\}$, and the principal's payoffs $h_t(x) = -(x - t)^2$ for $t \in T$ and $x \in \mathbb R$. Reward schemes and outcomes list the types in increasing order. For a nonempty set $R \subseteq T$, write $v(R)$ for the peak of the principal's payoff under the prior conditioned on $R$.
 
-*With a weaker condition than (P0).* $T = \{0, 3, 10, 11\}$, $L(0) = T$, $L(3) = \{3\}$, $L(10) = \{3, 10\}$, $L(11) = \{3, 11\}$. The unique equilibrium satisfying (A0) and (P0) has $\sigma(\cdot \mid 0) = (0, 0, \tfrac37, \tfrac47)$, every other type revealing itself, and $\rho = (0, 3, 7, 7)$, with outcome $(7, 3, 7, 7)$, the unique optimal mechanism outcome; the profile in which every type sends $3$ with $\rho = (0, 6, 5, 5.5)$ is an equilibrium satisfying (A0) and, at each unused message $t$, $\rho(t) = v(p \mid \{r : t \in L(r)\})$, with outcome $(6, 6, 6, 6)$.
+1. There is a unique [equilibrium](equilibrium-of-an-evidence-game.md) that satisfies both [(A0)](condition-a0-in-an-evidence-game.md) and [(P0)](condition-p0-in-an-evidence-game.md): type $0$ sends $10$ with probability $\tfrac37$ and $11$ with probability $\tfrac47$, every other type sends its own message with probability $1$, and $\rho = (0, 3, 7, 7)$.
+2. The outcome of this equilibrium is $(7, 3, 7, 7)$, and it is the unique [optimal mechanism outcome](optimal-mechanism-outcome-of-an-evidence-game.md).
+3. The pair in which every type sends $3$ with probability $1$ and $\rho = (0, 6, 5, \tfrac{11}2)$ is an equilibrium that satisfies (A0). For every message $s$ that no type sends, it has $\rho(s) = v(\{r \in T : s \in L(r)\})$. Its outcome is $(6, 6, 6, 6)$.
 
-## Depends on
-
-- [Evidence game](evidence-game.md)
-- [Equilibrium of an evidence game](equilibrium-of-an-evidence-game.md)
-- [Condition (A0) in an evidence game](condition-a0-in-an-evidence-game.md)
-- [Condition (P0) in an evidence game](condition-p0-in-an-evidence-game.md)
-- [Optimal mechanism outcome of an evidence game](optimal-mechanism-outcome-of-an-evidence-game.md)
-
-## Proof depends on
-
-- The theorem `Domains.Economics.MechanismDesign.EvidenceGames.outcome_ne_of_conditionalValue` of the library, which proves the example for every evidence game with these types, messages, prior and payoffs
+See [Truth-leaning equilibria give the optimal mechanism outcome in evidence games](commitment-does-not-help-in-evidence-games.md) for equilibria that satisfy both (A0) and (P0).
 
 ## Sources
 

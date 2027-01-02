@@ -4,14 +4,6 @@ Let $T$ be a finite nonempty task set executed on an integer number $m\ge 1$ of 
 
 $$mC=\sum_{u\in T}p(u)+I.$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. L. Graham, “Bounds on Multiprocessing Timing Anomalies”, SIAM Journal on Applied Mathematics 17(2), March 1969 journal version, pp. 416–429, §3, proof of Theorem 1, p. 420, equality in (5).

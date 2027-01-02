@@ -9,6 +9,10 @@
 3. If the network computes $f$ exactly, then $T \ge \deg(f)/2$.
 4. If the network computes $f$ with bounded error, then $T \ge \widetilde{\deg}(f)/2$.
 
+## Remarks
+
+The source's claims beyond the statement above. More generally, if the network computes $f$ with error at most $\varepsilon$, that is, if its output equals $f(X)$ with probability at least $1-\varepsilon$ for every $X$, then $T \ge \widetilde{\deg}_\varepsilon(f)/2$, where $\widetilde{\deg}_\varepsilon(f)$ is the $\varepsilon$-approximate degree of $f$, the least degree of a multilinear polynomial $p$ with $|p(X) - f(X)| \le \varepsilon$ for all $X \in \{0,1\}^N$ (de Wolf, §11.2).
+
 ## Depends on
 
 - [Query algorithm](query-algorithm.md)
@@ -20,3 +24,4 @@
 ## Sources
 
 - R. Beals, H. Buhrman, R. Cleve, M. Mosca and R. de Wolf, "Quantum lower bounds by polynomials", *Journal of the ACM* 48(4):778–797, 2001, <https://doi.org/10.1145/502090.502097>, arXiv:quant-ph/9802049, numbered as in arXiv version 3: Section 3.1 (represents, approximates, $\deg(f)$, $\widetilde{\deg}(f)$), Section 3.2 (quantum networks and their output), Lemma 4.1, Lemma 4.2, Theorem 4.3 and Theorem 4.8.
+- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §11.2. <https://arxiv.org/pdf/1907.09415v6>

@@ -10,11 +10,8 @@ Take a surjective ring homomorphism $R \to S$ whose source and target are Noethe
 
 ## Proof depends on
 
-Dependencies not recorded.
-
-## Expansion
-
-A good expansion breaks down the proof, which the Stacks Project omits (Lemma 10.103.6), and which no text read gives.
+- [Depth is the length of a maximal regular sequence](../depth-via-regular-sequences.md), for comparing the depths over the two rings through regular sequences.
+- [Dimension measured by prime chains in the support](../../krull-dimension/krull-dimension-of-the-support-of-a-module/prime-chains-in-the-support.md), for comparing the support dimensions over the two rings.
 
 ## Sources
 

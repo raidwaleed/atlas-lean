@@ -11,6 +11,7 @@ public import CSLibExt.Complexity.TQBF.StepCircuitCorrect
 public import CSLibExt.Complexity.TQBF.Reachability
 public import CSLibExt.Computability.Machines.Turing.MultiTape.CodeCompleteness
 public import CSLibExt.Computability.Machines.Turing.MultiTape.TimeSpace
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # The reduction from a polynomial-space decider to TQBF

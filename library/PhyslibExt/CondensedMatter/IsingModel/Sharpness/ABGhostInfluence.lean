@@ -84,24 +84,7 @@ lemma abgi_probV_closedPivotal (p : E → ℝ) (A : Set (ConfigSpace E)) (e : E)
   have hsame : ∀ j, j ≠ e → omegaT j = omegaF j := by
     intro j hj
     simp [omegaT, omegaF, Equiv.funSplitAt, Equiv.piSplitAt, hj]
-  have hpiv : IsPivotal e A omegaT ↔ IsPivotal e A omegaF := by
-    apply isPivotal_congr
-    exact hsame
-  have hoff : weightOffV p e omegaT = weightOffV p e omegaF :=
-    weightOffV_congr p e hsame
-  have hwT : configWeightV p omegaT = p e * weightOffV p e omegaT := by
-    calc
-      configWeightV p omegaT = edgeWeightV p omegaT e * weightOffV p e omegaT :=
-        configWeightV_eq p e omegaT
-      _ = p e * weightOffV p e omegaT := by simp [edgeWeightV, ht]
-  have hwF : configWeightV p omegaF = (1 - p e) * weightOffV p e omegaF := by
-    calc
-      configWeightV p omegaF = edgeWeightV p omegaF e * weightOffV p e omegaF :=
-        configWeightV_eq p e omegaF
-      _ = (1 - p e) * weightOffV p e omegaF := by simp [edgeWeightV, hf]
-  have hTnot : omegaT ∉ abgiClosedPivotal e A := by
-    intro h
-    exact Bool.noConfusion (ht.symm.trans h.2)
+  have hpiv : IsPivotal e A omegaT ↔ IsPivotal e A omegaF := isPivotal_congr hsame
   change
     (abgiClosedPivotal e A).indicator (fun _ => (1 : ℝ)) omegaT * configWeightV p omegaT +
         (abgiClosedPivotal e A).indicator (fun _ => (1 : ℝ)) omegaF * configWeightV p omegaF =
@@ -110,40 +93,23 @@ lemma abgi_probV_closedPivotal (p : E → ℝ) (A : Set (ConfigSpace E)) (e : E)
             configWeightV p omegaT +
           {omega | IsPivotal e A omega}.indicator (fun _ => (1 : ℝ)) omegaF *
             configWeightV p omegaF)
-  by_cases hpt : IsPivotal e A omegaT
-  · have hpf : IsPivotal e A omegaF := hpiv.mp hpt
-    have hFmem : omegaF ∈ abgiClosedPivotal e A := ⟨hpf, hf⟩
-    simp only [Set.indicator_of_notMem hTnot, Set.indicator_of_mem hFmem,
-      Set.indicator_of_mem (show omegaT ∈ {omega | IsPivotal e A omega} from hpt),
-      Set.indicator_of_mem (show omegaF ∈ {omega | IsPivotal e A omega} from hpf),
-      zero_mul, zero_add, one_mul]
-    rw [hwT, hwF, hoff]
+  rw [configWeightV_eq p e omegaT, configWeightV_eq p e omegaF, weightOffV_congr p e hsame]
+  by_cases hpf : IsPivotal e A omegaF
+  · simp only [abgiClosedPivotal, edgeWeightV, Set.indicator, Set.mem_ofPred_eq, hpiv, hpf, ht, hf,
+      true_and, reduceCtorEq, ite_true, ite_false]
     ring
-  · have hpf : ¬ IsPivotal e A omegaF := hpiv.not.mp hpt
-    have hFnot : omegaF ∉ abgiClosedPivotal e A := fun h => hpf h.1
-    simp only [Set.indicator_of_notMem hTnot, Set.indicator_of_notMem hFnot,
-      Set.indicator_of_notMem (show omegaT ∉ {omega | IsPivotal e A omega} from hpt),
-      Set.indicator_of_notMem (show omegaF ∉ {omega | IsPivotal e A omega} from hpf),
-      zero_mul, zero_add, mul_zero]
+  · simp [abgiClosedPivotal, hpiv, hpf]
 
 lemma abgi_probV_mono (p : E → ℝ) (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1)
     {A B : Set (ConfigSpace E)} (hAB : A ⊆ B) : probV p A ≤ probV p B := by
-  unfold probV
-  apply Finset.sum_le_sum
-  intro omega _
-  apply mul_le_mul_of_nonneg_right _ (configWeightV_nonneg p hp omega)
-  by_cases hA : omega ∈ A
-  · rw [Set.indicator_of_mem hA, Set.indicator_of_mem (hAB hA)]
-  · rw [Set.indicator_of_notMem hA]
-    exact Set.indicator_nonneg (fun _ _ => zero_le_one) omega
+  exact Finset.sum_le_sum fun omega _ => mul_le_mul_of_nonneg_right
+    (Set.indicator_le_indicator_of_subset hAB (fun _ => zero_le_one) omega)
+    (configWeightV_nonneg p hp omega)
 
 lemma abgi_probV_nonneg (p : E → ℝ) (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1)
     (A : Set (ConfigSpace E)) : 0 ≤ probV p A := by
-  unfold probV
-  apply Finset.sum_nonneg
-  intro omega _
-  exact mul_nonneg (Set.indicator_nonneg (fun _ _ => zero_le_one) omega)
-    (configWeightV_nonneg p hp omega)
+  exact Finset.sum_nonneg fun omega _ => mul_nonneg
+    (Set.indicator_nonneg (fun _ _ => zero_le_one) omega) (configWeightV_nonneg p hp omega)
 
 lemma abgi_probV_union_le (p : E → ℝ) (hp : ∀ e, 0 ≤ p e ∧ p e ≤ 1)
     (A B : Set (ConfigSpace E)) : probV p (A ∪ B) ≤ probV p A + probV p B := by
@@ -167,23 +133,12 @@ lemma abgi_closedPivotal_conn_subset_oriented
       ((connEvent H D u {x} ∩ (connEvent H D u B)ᶜ) ∩ connEvent H D y B) ∪
       ((connEvent H D u {y} ∩ (connEvent H D u B)ᶜ) ∩ connEvent H D x B) := by
   intro omega homega
-  let e : Sym2 W := s(x, y)
-  let A : Set (ConfigSpace (Sym2 W)) := connEvent H D u B
-  have hpiv : IsPivotal e A omega := homega.1
-  have hclosed : omega e = false := homega.2
-  have hclosedCfg : setClosed e omega = omega := by
-    funext j
-    by_cases hje : j = e
-    · subst j
-      simp [hclosed]
-    · exact setClosed_of_ne hje omega
-  have hnotA : omega ∉ A := by
-    have hpair := (isPivotal_iff_of_isIncreasing
-      (isIncreasing_connEvent H D u B) omega).mp hpiv
-    have hnot := hpair.1
-    rwa [hclosedCfg] at hnot
-  have horient := sab_pivotal_subset_firstExit H D u B x y hu hx hy hpiv
-  rcases horient with hxy | hyx
+  have hnotA : omega ∉ connEvent H D u B := by
+    have hnot := ((isPivotal_iff_of_isIncreasing
+      (isIncreasing_connEvent H D u B) omega).mp homega.1).1
+    rwa [show setClosed s(x, y) omega = omega from
+      Function.update_eq_self_iff.mpr homega.2.symm] at hnot
+  rcases sab_pivotal_subset_firstExit H D u B x y hu hx hy homega.1 with hxy | hyx
   · have hinter := disjointOccurrence_subset_inter _ _ hxy
     exact Or.inl ⟨⟨hinter.1, hnotA⟩, hinter.2⟩
   · have hinter := disjointOccurrence_subset_inter _ _ hyx
@@ -196,14 +151,8 @@ lemma abgi_probV_closedPivotal_conn_le_oriented
     probV p (abgiClosedPivotal s(x, y) (connEvent H D u B)) ≤
       probV p ((connEvent H D u {x} ∩ (connEvent H D u B)ᶜ) ∩ connEvent H D y B) +
       probV p ((connEvent H D u {y} ∩ (connEvent H D u B)ᶜ) ∩ connEvent H D x B) := by
-  calc
-    probV p (abgiClosedPivotal s(x, y) (connEvent H D u B)) ≤
-        probV p
-          (((connEvent H D u {x} ∩ (connEvent H D u B)ᶜ) ∩ connEvent H D y B) ∪
-            ((connEvent H D u {y} ∩ (connEvent H D u B)ᶜ) ∩ connEvent H D x B)) :=
-      abgi_probV_mono p hp
-        (abgi_closedPivotal_conn_subset_oriented H D u B x y hu hx hy)
-    _ ≤ _ := abgi_probV_union_le p hp _ _
+  exact (abgi_probV_mono p hp (abgi_closedPivotal_conn_subset_oriented H D u B x y hu hx hy)).trans
+    (abgi_probV_union_le p hp _ _)
 
 omit [Fintype W] in
 private lemma abgi_closedPivotal_conn_eq_of_open
@@ -252,15 +201,6 @@ private lemma abgi_conn_target_of_conn_x_open (o x : V)
   exact ⟨ho, none, Set.mem_univ _, hghost, hconn.trans hadj.reachable⟩
 
 omit [Fintype V] [DecidableRel G.Adj] in
-lemma abgi_closedPivotal_ghost_eq (o x : V) :
-    abgiClosedPivotal s(some x, none)
-        (connEvent (withGhost G) Set.univ (some o) {none}) =
-      connEvent (withGhost G) Set.univ (some o) {some x} ∩
-        (connEvent (withGhost G) Set.univ (some o) {none})ᶜ := by
-  exact abgi_closedPivotal_conn_eq_of_open (Set.mem_singleton _)
-    (abgi_conn_target_of_conn_x_open G o x _ (Set.mem_singleton _))
-
-omit [Fintype V] [DecidableRel G.Adj] in
 lemma abgi_closedPivotal_ghost_eq_target (o x : V)
     (T : Set (Option V)) (hghost : none ∈ T) :
     abgiClosedPivotal s(some x, none)
@@ -268,6 +208,26 @@ lemma abgi_closedPivotal_ghost_eq_target (o x : V)
       connEvent (withGhost G) Set.univ (some o) {some x} ∩
         (connEvent (withGhost G) Set.univ (some o) T)ᶜ := by
   exact abgi_closedPivotal_conn_eq_of_open hghost (abgi_conn_target_of_conn_x_open G o x T hghost)
+
+omit [Fintype V] [DecidableRel G.Adj] in
+lemma abgi_closedPivotal_ghost_eq (o x : V) :
+    abgiClosedPivotal s(some x, none)
+        (connEvent (withGhost G) Set.univ (some o) {none}) =
+      connEvent (withGhost G) Set.univ (some o) {some x} ∩
+        (connEvent (withGhost G) Set.univ (some o) {none})ᶜ :=
+  abgi_closedPivotal_ghost_eq_target G o x _ (Set.mem_singleton _)
+
+omit [DecidableRel G.Adj] in
+private lemma abgi_ghostInfluence_eq_restricted_target (p : Sym2 (Option V) → ℝ) (q : ℝ)
+    (o x : V) (T : Set (Option V)) (hghost : none ∈ T) :
+    (1 - q) * pivotalProbV
+        (paramOn (FieldGhostDict.ghostEdges V) q p)
+        (connEvent (withGhost G) Set.univ (some o) T) s(some x, none) =
+      probV (paramOn (FieldGhostDict.ghostEdges V) q p)
+        (connEvent (withGhost G) Set.univ (some o) {some x} ∩
+          (connEvent (withGhost G) Set.univ (some o) T)ᶜ) := by
+  rw [← abgi_closedPivotal_ghost_eq_target G o x T hghost, abgi_probV_closedPivotal]
+  simp [paramOn, FieldGhostDict.ghostEdges]
 
 omit [DecidableRel G.Adj] in
 lemma abgi_ghostInfluence_eq_restricted (p : Sym2 (Option V) → ℝ) (q : ℝ)
@@ -277,58 +237,8 @@ lemma abgi_ghostInfluence_eq_restricted (p : Sym2 (Option V) → ℝ) (q : ℝ)
         (connEvent (withGhost G) Set.univ (some o) {none}) s(some x, none) =
       probV (paramOn (FieldGhostDict.ghostEdges V) q p)
         (connEvent (withGhost G) Set.univ (some o) {some x} ∩
-          (connEvent (withGhost G) Set.univ (some o) {none})ᶜ) := by
-  have hmem : s(some x, none) ∈ FieldGhostDict.ghostEdges V := by
-    simp [FieldGhostDict.ghostEdges]
-  calc
-    (1 - q) * pivotalProbV
-        (paramOn (FieldGhostDict.ghostEdges V) q p)
-        (connEvent (withGhost G) Set.univ (some o) {none}) s(some x, none) =
-      (1 - paramOn (FieldGhostDict.ghostEdges V) q p s(some x, none)) *
-        pivotalProbV (paramOn (FieldGhostDict.ghostEdges V) q p)
-          (connEvent (withGhost G) Set.univ (some o) {none}) s(some x, none) := by
-            simp [paramOn, hmem]
-    _ = probV (paramOn (FieldGhostDict.ghostEdges V) q p)
-        (abgiClosedPivotal s(some x, none)
-          (connEvent (withGhost G) Set.univ (some o) {none})) :=
-      (abgi_probV_closedPivotal _ _ _).symm
-    _ = _ := by rw [abgi_closedPivotal_ghost_eq G]
-
-omit [DecidableRel G.Adj] in
-lemma abgi_ghostInfluence_exp_eq_restricted (p : Sym2 (Option V) → ℝ)
-    (h : ℝ) (o x : V) :
-    pivotalProbV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
-        (connEvent (withGhost G) Set.univ (some o) {none}) s(some x, none) *
-        Real.exp (-h) =
-      probV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
-        (connEvent (withGhost G) Set.univ (some o) {some x} ∩
-          (connEvent (withGhost G) Set.univ (some o) {none})ᶜ) := by
-  rw [mul_comm, ← show (1 - qField h) = Real.exp (-h) by simp [qField]]
-  exact abgi_ghostInfluence_eq_restricted G p (qField h) o x
-
-omit [Fintype V] [DecidableEq V] in
-private lemma abgi_ghostEdge_injective :
-    Function.Injective (fun x : V => s(some x, none)) := by
-  intro x y hxy
-  simpa using hxy
-
-omit [DecidableRel G.Adj] in
-lemma abgi_deriv_field_eq_sum_restricted (p : Sym2 (Option V) → ℝ)
-    (h : ℝ) (o : V) :
-    deriv (fun t => probV
-        (paramOn (FieldGhostDict.ghostEdges V) (qField t) p)
-        (connEvent (withGhost G) Set.univ (some o) {none})) h =
-      ∑ x : V, probV
-        (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
-        (connEvent (withGhost G) Set.univ (some o) {some x} ∩
-          (connEvent (withGhost G) Set.univ (some o) {none})ᶜ) := by
-  rw [deriv_field_profile _ _ _
-    (isIncreasing_connEvent (withGhost G) Set.univ (some o) {none}) h]
-  unfold FieldGhostDict.ghostEdges
-  rw [Finset.sum_image (fun _ _ _ _ hxy => abgi_ghostEdge_injective hxy)]
-  apply Finset.sum_congr rfl
-  intro x _
-  exact abgi_ghostInfluence_exp_eq_restricted G p h o x
+          (connEvent (withGhost G) Set.univ (some o) {none})ᶜ) :=
+  abgi_ghostInfluence_eq_restricted_target G p q o x _ (Set.mem_singleton _)
 
 omit [DecidableRel G.Adj] in
 lemma abgi_ghostInfluence_exp_eq_restricted_target
@@ -340,23 +250,25 @@ lemma abgi_ghostInfluence_exp_eq_restricted_target
       probV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
         (connEvent (withGhost G) Set.univ (some o) {some x} ∩
           (connEvent (withGhost G) Set.univ (some o) T)ᶜ) := by
-  have hmem : s(some x, none) ∈ FieldGhostDict.ghostEdges V := by
-    simp [FieldGhostDict.ghostEdges]
   rw [mul_comm, ← show (1 - qField h) = Real.exp (-h) by simp [qField]]
-  calc
-    (1 - qField h) * pivotalProbV
-        (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
-        (connEvent (withGhost G) Set.univ (some o) T) s(some x, none) =
-      (1 - paramOn (FieldGhostDict.ghostEdges V) (qField h) p
-          s(some x, none)) *
-        pivotalProbV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
-          (connEvent (withGhost G) Set.univ (some o) T) s(some x, none) := by
-            simp [paramOn, hmem]
-    _ = probV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
-        (abgiClosedPivotal s(some x, none)
-          (connEvent (withGhost G) Set.univ (some o) T)) :=
-      (abgi_probV_closedPivotal _ _ _).symm
-    _ = _ := by rw [abgi_closedPivotal_ghost_eq_target G o x T hghost]
+  exact abgi_ghostInfluence_eq_restricted_target G p (qField h) o x T hghost
+
+omit [DecidableRel G.Adj] in
+lemma abgi_ghostInfluence_exp_eq_restricted (p : Sym2 (Option V) → ℝ)
+    (h : ℝ) (o x : V) :
+    pivotalProbV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
+        (connEvent (withGhost G) Set.univ (some o) {none}) s(some x, none) *
+        Real.exp (-h) =
+      probV (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
+        (connEvent (withGhost G) Set.univ (some o) {some x} ∩
+          (connEvent (withGhost G) Set.univ (some o) {none})ᶜ) :=
+  abgi_ghostInfluence_exp_eq_restricted_target G p h o x _ (Set.mem_singleton _)
+
+omit [Fintype V] [DecidableEq V] in
+private lemma abgi_ghostEdge_injective :
+    Function.Injective (fun x : V => s(some x, none)) := by
+  intro x y hxy
+  simpa using hxy
 
 omit [DecidableRel G.Adj] in
 lemma abgi_deriv_field_eq_sum_restricted_target
@@ -376,6 +288,18 @@ lemma abgi_deriv_field_eq_sum_restricted_target
   apply Finset.sum_congr rfl
   intro x _
   exact abgi_ghostInfluence_exp_eq_restricted_target G p h o x T hghost
+
+omit [DecidableRel G.Adj] in
+lemma abgi_deriv_field_eq_sum_restricted (p : Sym2 (Option V) → ℝ)
+    (h : ℝ) (o : V) :
+    deriv (fun t => probV
+        (paramOn (FieldGhostDict.ghostEdges V) (qField t) p)
+        (connEvent (withGhost G) Set.univ (some o) {none})) h =
+      ∑ x : V, probV
+        (paramOn (FieldGhostDict.ghostEdges V) (qField h) p)
+        (connEvent (withGhost G) Set.univ (some o) {some x} ∩
+          (connEvent (withGhost G) Set.univ (some o) {none})ᶜ) :=
+  abgi_deriv_field_eq_sum_restricted_target G p h o _ (Set.mem_singleton _)
 
 end Sharpness
 end StatMech

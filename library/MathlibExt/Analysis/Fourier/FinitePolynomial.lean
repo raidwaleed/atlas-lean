@@ -166,18 +166,18 @@ def physicalLift (p : Polynomial) (x : Fin 2 → ℝ) : ℂ :=
 circle characters. -/
 theorem physicalLift_single (k : Frequency) (c : ℂ) (x : Fin 2 → ℝ) :
     physicalLift (AddMonoidAlgebra.single k c) x =
-      c * ∏ j : Fin 2, fourier (k j) (x j : AddCircle (2 * Real.pi)) := by
+      c * ∏ j : Fin 2, AddCircle.fourier (k j) (x j : AddCircle (2 * Real.pi)) := by
   have hreal : realize (AddMonoidAlgebra.single k c) = c • UnitAddTorus.mFourier k :=
     AddMonoidAlgebra.lift_single _ k c
   simp only [physicalLift, physical, ContinuousMap.comp_apply, hreal,
-    ContinuousMap.smul_apply, smul_eq_mul, UnitAddTorus.mFourier, ContinuousMap.coe_mk]
+    smul_apply, smul_eq_mul, UnitAddTorus.mFourier, ContinuousMap.coe_mk]
   apply congrArg (c * ·)
   apply Finset.prod_congr rfl
   intro j _
-  change fourier (k j) (AddCircle.homeomorphAddCircle (2 * Real.pi) 1 _ _
+  change AddCircle.fourier (k j) (AddCircle.homeomorphAddCircle (2 * Real.pi) 1 _ _
     (x j : AddCircle (2 * Real.pi))) = _
   rw [AddCircle.homeomorphAddCircle_apply_mk]
-  simp only [fourier_coe_apply, Complex.ofReal_mul, Complex.ofReal_inv,
+  simp only [AddCircle.fourier_coe_apply, Complex.ofReal_mul, Complex.ofReal_inv,
     Complex.ofReal_one, mul_one, div_one]
   congr 1
   ring
@@ -214,21 +214,21 @@ private theorem physical_single_deriv (j : Fin 2) (k : Frequency) (c : ℂ)
       Complex.I * n := by field_simp
   simp only [physicalLift_single, derivative, multiplier_single, Fin.prod_univ_two]
   fin_cases j
-  · change HasDerivAt (fun t ↦ c * (fourier (k 0) (Function.update x 0 t 0 : AddCircle _) *
-        fourier (k 1) (Function.update x 0 t 1 : AddCircle _)))
-      (Complex.I * (k 0 : ℂ) * c * (fourier (k 0) (x 0 : AddCircle _) *
-        fourier (k 1) (x 1 : AddCircle _))) (x 0)
-    convert (((hasDerivAt_fourier (2 * Real.pi) (k 0) (x 0)).mul_const
-      (fourier (k 1) (x 1 : AddCircle (2 * Real.pi)))).const_mul c) using 1
+  · change HasDerivAt (fun t ↦ c * (AddCircle.fourier (k 0) (Function.update x 0 t 0 : AddCircle _) *
+        AddCircle.fourier (k 1) (Function.update x 0 t 1 : AddCircle _)))
+      (Complex.I * (k 0 : ℂ) * c * (AddCircle.fourier (k 0) (x 0 : AddCircle _) *
+        AddCircle.fourier (k 1) (x 1 : AddCircle _))) (x 0)
+    convert (((AddCircle.hasDerivAt_fourier (2 * Real.pi) (k 0) (x 0)).mul_const
+      (AddCircle.fourier (k 1) (x 1 : AddCircle (2 * Real.pi)))).const_mul c) using 1
     · ext t; simp
     · simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, hs]
       ring
-  · change HasDerivAt (fun t ↦ c * (fourier (k 0) (Function.update x 1 t 0 : AddCircle _) *
-        fourier (k 1) (Function.update x 1 t 1 : AddCircle _)))
-      (Complex.I * (k 1 : ℂ) * c * (fourier (k 0) (x 0 : AddCircle _) *
-        fourier (k 1) (x 1 : AddCircle _))) (x 1)
-    convert (((hasDerivAt_fourier (2 * Real.pi) (k 1) (x 1)).const_mul
-      (fourier (k 0) (x 0 : AddCircle (2 * Real.pi)))).const_mul c) using 1
+  · change HasDerivAt (fun t ↦ c * (AddCircle.fourier (k 0) (Function.update x 1 t 0 : AddCircle _) *
+        AddCircle.fourier (k 1) (Function.update x 1 t 1 : AddCircle _)))
+      (Complex.I * (k 1 : ℂ) * c * (AddCircle.fourier (k 0) (x 0 : AddCircle _) *
+        AddCircle.fourier (k 1) (x 1 : AddCircle _))) (x 1)
+    convert (((AddCircle.hasDerivAt_fourier (2 * Real.pi) (k 1) (x 1)).const_mul
+      (AddCircle.fourier (k 0) (x 0 : AddCircle (2 * Real.pi)))).const_mul c) using 1
     · ext t; simp
     · simp only [Complex.ofReal_mul, Complex.ofReal_ofNat, hs]
       ring
@@ -269,8 +269,8 @@ theorem realize_conjugate (p : Polynomial) (x : UnitAddTorus (Fin 2)) :
     have h2 : realize (AddMonoidAlgebra.single k 1) = (1 : ℂ) • UnitAddTorus.mFourier k :=
       AddMonoidAlgebra.lift_single _ k 1
     simp [h1, h2, UnitAddTorus.mFourier_neg]
-  | add p q hp hq => simp only [map_add, ContinuousMap.add_apply, hp, hq]
-  | smul c p hp => simp only [conjugate_smul, map_smul, ContinuousMap.smul_apply,
+  | add p q hp hq => simp only [map_add, add_apply, hp, hq]
+  | smul c p hp => simp only [conjugate_smul, map_smul, smul_apply,
       smul_eq_mul, hp, map_mul]
 
 /-- Hermitian symmetry of finite Fourier coefficients: the coefficient at -k is the complex
@@ -335,7 +335,7 @@ zero-frequency coefficient. -/
 theorem integral_realize (p : Polynomial) : ∫ x, realize p x = p.coeff 0 := by
   have h := coefficient_realize p 0
   simpa only [UnitAddTorus.mFourierCoeff, neg_zero, UnitAddTorus.mFourier_zero,
-    ContinuousMap.one_apply, one_smul] using h
+    one_apply, one_smul] using h
 
 /-- The zero-frequency coefficient of each physical derivative is zero. -/
 @[simp] theorem derivative_coeff_zero (j : Fin 2) (p : Polynomial) :
@@ -346,7 +346,7 @@ of p*D_j(q). The zero coefficient is the normalized integral of the realized pro
 theorem integration_by_parts (j : Fin 2) (p q : Polynomial) :
     (derivative j p * q).coeff 0 = -(p * derivative j q).coeff 0 := by
   have h := derivative_coeff_zero j (p * q)
-  rw [derivative_mul, AddMonoidAlgebra.coeff_add, Finsupp.add_apply] at h
+  rw [derivative_mul, AddMonoidAlgebra.coeff_add, add_apply] at h
   exact eq_neg_of_add_eq_zero_left h
 
 

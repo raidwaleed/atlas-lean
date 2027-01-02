@@ -81,93 +81,40 @@ theorem no_new_unoriented {Q Q' : V → V → Prop} {o o' X : V → Prop} {v : V
   classical
   by_contra hall
   push Not at hall
-  -- `v` itself is isolated after the reversal
-  have hiso : ∀ s, ¬ Q' v s := by
-    intro s hs
-    have hsv : v ≠ s := fun e => hirr' v (e ▸ hs)
-    have hXv : X v := (hX v).mpr (Or.inl rfl)
-    have := (hQ' v s hsv).mp hs
-    by_cases hXs : X s
-    · rcases (hX s).mp hXs with e | e
-      · exact hsv e.symm
-      · exact (this.mp e) ⟨hXv, hXs⟩
-    · have : Q v s := this.mpr (fun h => hXs h.2)
-      exact hXs ((hX s).mpr (Or.inr this))
-  have hwv : w ≠ v := by
-    rintro rfl
-    obtain ⟨s, hs⟩ := hnb
-    exact hiso s hs
+  obtain ⟨s, hs⟩ := hnb
+  have hws : w ≠ s := fun e => hirr' w (e ▸ hs)
+  have hq := (hQ' w s hws).mp hs
+  have hXs := hX s
+  -- Since `v` is isolated after the reversal, the edge to `s` rules out `w = v`.
+  have hwv : w ≠ v := by grind only
   have hvw : Q v w := ((hX w).mp hw).resolve_left hwv
-  have hnow : ¬ o' w := hall w Relation.ReflTransGen.refl
-  have hoW : o w := by
-    by_contra hc
-    exact hnow ((ho' w).mpr ⟨fun h => absurd h hc, fun h => absurd hw h⟩)
-  -- unoriented neighbours of `v` are unoriented neighbours of `w`
+  have hoW : o w := by grind only [ho' w, hall w Relation.ReflTransGen.refl]
+  have hnbr (t : V) (ht : Q' w t) : ¬ o' t := hall t (Relation.ReflTransGen.single ht)
+  -- Every unoriented neighbour of `v` must already be adjacent to `w`.
   have hUsub : uNbrs Q o v ⊆ uNbrs Q o w := by
     intro t ht
-    obtain ⟨hvt, hot⟩ := mem_uNbrs.mp ht
-    rw [mem_uNbrs]
-    refine ⟨?_, hot⟩
-    by_contra hwt
-    have htw : w ≠ t := fun e => hot (e ▸ hoW)
-    have hXt : X t := (hX t).mpr (Or.inr hvt)
-    have hq : Q' w t := (hQ' w t htw).mpr ⟨fun h => absurd h hwt, fun h => absurd ⟨hw, hXt⟩ h⟩
-    have := hall t (Relation.ReflTransGen.single hq)
-    exact this ((ho' t).mpr ⟨fun h => absurd h hot, fun h => absurd hXt h⟩)
-  -- oriented neighbours of `w` are `v` or oriented neighbours of `v`
-  have hOsub : oNbrs Q o w ⊆ insert v ((oNbrs Q o v).erase w) := by
+    rw [mem_uNbrs] at ht ⊢
+    grind only [hX t, hQ' w t, ho' t, hnbr t]
+  -- Compare oriented neighbours after removing the endpoints of the edge `vw`.
+  have hOsub : (oNbrs Q o w).erase v ⊆ (oNbrs Q o v).erase w := by
     intro t ht
-    obtain ⟨hwt, hot⟩ := mem_oNbrs.mp ht
-    have htw : t ≠ w := fun e => hirr w (e ▸ hwt)
-    by_cases htv : t = v
-    · exact Finset.mem_insert.mpr (Or.inl htv)
-    refine Finset.mem_insert.mpr (Or.inr (Finset.mem_erase.mpr ⟨htw, mem_oNbrs.mpr ⟨?_, hot⟩⟩))
-    by_contra hvt
-    have hXt : ¬ X t := fun h => ((hX t).mp h).elim htv hvt
-    have hq : Q' w t := (hQ' w t (Ne.symm htw)).mpr ⟨fun _ => fun h => hXt h.2, fun _ => hwt⟩
-    have := hall t (Relation.ReflTransGen.single hq)
-    exact this ((ho' t).mpr ⟨fun _ => hXt, fun _ => hot⟩)
+    rw [Finset.mem_erase, mem_oNbrs] at ht ⊢
+    grind only [hirr w, hX t, hQ' w t, ho' t, hnbr t]
   have hwO : w ∈ oNbrs Q o v := mem_oNbrs.mpr ⟨hvw, hoW⟩
-  have hvnot : v ∉ (oNbrs Q o v).erase w := fun h =>
-    hirr v (mem_oNbrs.mp (Finset.mem_of_mem_erase h)).1
+  have hvO : v ∈ oNbrs Q o w := mem_oNbrs.mpr ⟨hsymm _ _ hvw, hv⟩
+  -- Maximality of the score forces equality in both inclusions.
   have c1 := Finset.card_le_card hUsub
   have c2 := Finset.card_le_card hOsub
-  have c3 : (insert v ((oNbrs Q o v).erase w)).card = (oNbrs Q o v).card := by
-    rw [Finset.card_insert_of_notMem hvnot, Finset.card_erase_of_mem hwO]
-    have := Finset.card_pos.mpr ⟨w, hwO⟩
-    omega
+  have cv := Finset.card_erase_add_one hvO
+  have cw := Finset.card_erase_add_one hwO
   have hmw := hmax w hoW
   unfold score at hmw
-  have hUeq : uNbrs Q o w = uNbrs Q o v :=
-    (Finset.eq_of_subset_of_card_le hUsub (by omega)).symm
-  have hOeq : oNbrs Q o w = insert v ((oNbrs Q o v).erase w) :=
-    Finset.eq_of_subset_of_card_le hOsub (by omega)
-  -- hence `w` is isolated after the reversal
-  obtain ⟨s, hs⟩ := hnb
-  have hsw : w ≠ s := fun e => hirr' w (e ▸ hs)
-  have hq := (hQ' w s hsw).mp hs
-  by_cases hXs : X s
-  · have hnq : ¬ Q w s := fun h => (hq.mp h) ⟨hw, hXs⟩
-    rcases (hX s).mp hXs with e | e
-    · exact hnq (e ▸ hsymm _ _ hvw)
-    · by_cases hos : o s
-      · have : s ∈ oNbrs Q o w := by
-          rw [hOeq]
-          exact Finset.mem_insert.mpr (Or.inr (Finset.mem_erase.mpr
-            ⟨fun h => hsw h.symm |>.elim, mem_oNbrs.mpr ⟨e, hos⟩⟩))
-        exact hnq (mem_oNbrs.mp this).1
-      · have : s ∈ uNbrs Q o w := by
-          rw [hUeq]; exact mem_uNbrs.mpr ⟨e, hos⟩
-        exact hnq (mem_uNbrs.mp this).1
-  · have hQws : Q w s := hq.mpr (fun h => hXs h.2)
-    by_cases hos : o s
-    · have : s ∈ oNbrs Q o w := mem_oNbrs.mpr ⟨hQws, hos⟩
-      rw [hOeq] at this
-      rcases Finset.mem_insert.mp this with e | e
-      · exact hXs ((hX s).mpr (Or.inl e))
-      · exact hXs ((hX s).mpr (Or.inr (mem_oNbrs.mp (Finset.mem_of_mem_erase e)).1))
-    · have : s ∈ uNbrs Q o w := mem_uNbrs.mpr ⟨hQws, hos⟩
-      rw [hUeq] at this
-      exact hXs ((hX s).mpr (Or.inr (mem_uNbrs.mp this).1))
+  have hUeq := Finset.eq_of_subset_of_card_le hUsub (by omega)
+  have hOeq := Finset.eq_of_subset_of_card_le hOsub (by omega)
+  -- At `s` these equalities give `Q w s ↔ X s`, contradicting the switched edge.
+  have hU : s ∈ uNbrs Q o v ↔ s ∈ uNbrs Q o w := by rw [hUeq]
+  have hO : s ∈ (oNbrs Q o w).erase v ↔ s ∈ (oNbrs Q o v).erase w := by rw [hOeq]
+  simp only [Finset.mem_erase, mem_uNbrs, mem_oNbrs] at hU hO hvO
+  grind only
 
 end Cslib.Bioinformatics.Rearrangement.HannenhalliPevzner

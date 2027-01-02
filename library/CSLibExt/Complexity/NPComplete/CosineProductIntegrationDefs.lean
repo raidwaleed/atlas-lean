@@ -16,9 +16,9 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # COSINE PRODUCT INTEGRATION (nonzero form): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.CosineProductIntegrationWanted` use, moved here from that module so
-that their proofs can import them from `CSLibExt`.
+This module defines the instances, the integer of an encoded pair, the well-formedness of an
+instance, the question and the decision problem, which the membership in NP and the
+polynomial-time many-one reduction from PARTITION use.
 
 INSTANCE: a sequence `(a₁, ..., aₙ)` of integers. QUESTION: is
 `∫₀^{2π} ∏ᵢ cos(aᵢ θ) dθ ≠ 0`?

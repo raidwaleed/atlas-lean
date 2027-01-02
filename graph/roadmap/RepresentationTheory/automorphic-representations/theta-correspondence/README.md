@@ -2,6 +2,9 @@
 
 The Weil representation and the theta correspondence for unitary dual pairs, local and global: the Stone–von Neumann theorem and the metaplectic group, splitting characters, Howe duality over p-adic and real fields and for compact dual pairs, the unramified correspondence, global theta lifts and their constant terms, Weil's convergence criterion, Siegel Eisenstein series, the Siegel–Weil formula and the Rallis inner product formula in Weil's convergent range, and the doubling method with the L-function form of the Rallis inner product formula. The regularized Siegel–Weil formula and the second-term range are not targets, except for the first-term identities used in the proof of the Siegel–Weil formula. Local statements are made over local fields of characteristic 0 where they rely on local class field theory; the Stone–von Neumann theorem and the metaplectic group are stated in characteristic different from 2, and the theorems of Gan–Takeda (characteristic different from 2) and Mínguez (any characteristic) in positive characteristic are left to pages to be added with local class field theory in positive characteristic.
 
+Mathematics Subject Classification (MSC2020): 11F27.
+
+- [Modularity of theta functions and lifts between dual pairs: core results](modularity-of-theta-functions-core-results.md)
 - [Stone–von Neumann theorem for Heisenberg groups over local fields](stone-von-neumann-theorem.md)
 - [Induction and Mackey theory for Heisenberg groups](induction-and-mackey-theory-for-heisenberg-groups.md)
 - [Metaplectic group and the local Weil representation](metaplectic-group-and-local-weil-representation.md)
@@ -25,6 +28,8 @@ The Weil representation and the theta correspondence for unitary dual pairs, loc
 - [Doubling method and standard L-functions of unitary groups](doubling-method.md)
 - [Conservation relations for the local theta correspondence](conservation-relations/README.md)
 - [Poles of L-functions and nonvanishing of global theta lifts](poles-of-doubling-l-functions-and-nonvanishing-of-theta-lifts.md)
+- [Persistence of nonzero global theta lifts in a unitary Witt tower](persistence-of-global-theta-lifts.md)
+- [Holomorphy of the unitary doubling L-function at the Rallis point](holomorphy-of-unitary-doubling-l-function.md)
 - [Unipotent action in the mixed Weil model for unitary groups](mixed-weil-model-unipotent-action.md)
 - [Unnormalized smooth induction from a closed subgroup](smooth-induction-from-closed-subgroups.md)
 - [Normalized global Siegel intertwining operator for quasi-split unitary groups](normalized-global-siegel-intertwiner.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/minimum-weight-t-joins-via-perfect-matchings.md"}], "id": "af_c93d66cc134393d446e94cfe", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.TJoin.min_tJoin_metric_perfect_matching"}}]}

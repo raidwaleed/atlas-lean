@@ -30,14 +30,14 @@ statement, a test for four points to lie on one circle.
 
 ## In Mathlib
 
-- [The power is zero exactly on the sphere](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L229 "EuclideanGeometry.Sphere.power_eq_zero_iff_mem_sphere"),
-  [positive exactly outside it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L234 "EuclideanGeometry.Sphere.power_pos_iff_radius_lt_dist_center")
-  and [negative exactly inside it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L239 "EuclideanGeometry.Sphere.power_neg_iff_dist_center_lt_radius"),
+- [The power is zero exactly on the sphere](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L229 "EuclideanGeometry.Sphere.power_eq_zero_iff_mem_sphere"),
+  [positive exactly outside it](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L234 "EuclideanGeometry.Sphere.power_pos_iff_radius_lt_dist_center")
+  and [negative exactly inside it](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L239 "EuclideanGeometry.Sphere.power_neg_iff_dist_center_lt_radius"),
   for a sphere of nonnegative radius.
 - The signed forms of the product of distances: it equals
-  [the power for a point outside or on the sphere](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L278 "EuclideanGeometry.Sphere.mul_dist_eq_power_of_radius_le_dist_center")
-  and [minus the power for a point inside or on it](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L289 "EuclideanGeometry.Sphere.mul_dist_eq_neg_power_of_dist_center_le_radius").
-- [Chords and secants through a common point of two lines](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L109 "EuclideanGeometry.mul_dist_eq_mul_dist_of_cospherical"):
+  [the power for a point outside or on the sphere](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L278 "EuclideanGeometry.Sphere.mul_dist_eq_power_of_radius_le_dist_center")
+  and [minus the power for a point inside or on it](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L289 "EuclideanGeometry.Sphere.mul_dist_eq_neg_power_of_dist_center_le_radius").
+- [Chords and secants through a common point of two lines](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/Power.lean#L109 "EuclideanGeometry.mul_dist_eq_mul_dist_of_cospherical"):
   for cospherical $a, b, c, d$ and $p$ on both lines $ab$ and $cd$, $|ap| \cdot |bp| = |cp| \cdot |dp|$.
 
 ## Sources

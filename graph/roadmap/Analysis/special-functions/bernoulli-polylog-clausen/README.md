@@ -2,6 +2,9 @@
 
 Bernoulli and Euler polynomials and their generating-function identities, Berndt's φ_r and power-difference series, Clausen functions, the inverse tangent integral and dilogarithm identities; results whose content is values of ζ, Dirichlet L or β functions belong to NumberTheory.
 
+Mathematics Subject Classification (MSC2020): 33B30.
+
+- [Polylogarithms: core results](polylogarithms-core-results.md)
 - [Berndt's power-difference function φᵣ](berndt-s-power-difference-function/README.md)
 - [Clausen functions](clausen-functions/README.md)
 - [Dilogarithm identities](dilogarithm-identities/README.md)

@@ -168,7 +168,7 @@ private theorem classKInf_inverse {a : ℝ → ℝ} (ha : IsClassKInf a) :
       (ha.1.1.mono Icc_subset_Ici_self)
       (show (y : ℝ) ∈ Icc (a 0) (a (max 0 R)) from
         ⟨ha.1.2.2.1.le.trans y.coe_nonneg, hR _ (le_max_right _ _)⟩)
-    exact ⟨⟨x, hx.1⟩, Subtype.ext hax⟩
+    exact ⟨⟨x, hx.1⟩, NNReal.eq hax⟩
   let e := hm.orderIsoOfSurjective A hs
   let b (y : ℝ) : ℝ := e.symm y.toNNReal
   have hb {y : ℝ} (hy : 0 ≤ y) : a (b y) = y := by

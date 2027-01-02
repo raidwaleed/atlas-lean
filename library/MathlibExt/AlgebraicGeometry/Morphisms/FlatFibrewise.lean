@@ -76,6 +76,7 @@ private theorem flat_quotient_smul_of_flat {A B A' B' : Type u} [CommRing A] [Co
       this, eB, ψ, eA]
     rw [← Ideal.Quotient.mk_algebraMap, Ideal.quotEquivOfEq_mk,
       RingHom.quotientKerEquivOfSurjective_apply_mk]
+    aesop
   have hψflat : ψ.Flat := by
     rw [hψ]
     exact ((RingHom.Flat.of_bijective eA.bijective).comp hflat).comp

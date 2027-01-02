@@ -8,6 +8,10 @@ $$
 
 where $L(\Sigma)$ is the [lower bound](one-step-lower-bound.md) and $\mathcal A(\Sigma)$ the [cluster algebra](cluster-algebra-from-lower-bounds.md).
 
+## Proof sketch
+
+The proof evaluates Laurent polynomials at the points $x_i=\tau^{\alpha_i}$ with suitable positive integers $\alpha_i$ and lets $\tau>0$ tend to $0$: the elements of the lower bound stay bounded, and $y$ does not.
+
 ## Depends on
 
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
@@ -18,11 +22,13 @@ where $L(\Sigma)$ is the [lower bound](one-step-lower-bound.md) and $\mathcal A(
 
 ## Proof depends on
 
+- [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [The cluster algebras lie between the bounds of each seed](bounds-sandwich-the-cluster-algebras.md), for the Laurent phenomenon
+- [A Laurent weight test for exclusion from the lower bound](lower-bound-weight-test.md)
 
 ## Expansion
 
-First compare the cluster variable with the one of the cited proposition. The proof evaluates Laurent polynomials at the points $x_i=\tau^{\alpha_i}$ with suitable positive integers $\alpha_i$ and lets $\tau>0$ tend to $0$: the elements of the lower bound stay bounded, and $y$ does not.
+Compare the choice of $y$ with the variable in Proposition 7.1 below. The cycle-specific prerequisite is the existence of weights satisfying the test's initial inequalities and giving $y$ negative weight for every allowed choice of coefficient pairs.
 
 ## Sources
 

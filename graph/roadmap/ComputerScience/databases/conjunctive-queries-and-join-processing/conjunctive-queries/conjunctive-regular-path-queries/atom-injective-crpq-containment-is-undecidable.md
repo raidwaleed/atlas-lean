@@ -4,6 +4,10 @@ Deciding whether one conjunctive regular path query is contained in another when
 
 **Theorem.** Under atom-injective semantics, the $\mathrm{CRPQ}/\mathrm{CRPQ}$ containment problem and the $\mathrm{CRPQ}/\mathrm{CRPQ}^{\mathrm{fin}}$ containment problem for [conjunctive regular path queries](crpqs-under-injective-semantics.md) are undecidable. That is, no algorithm decides, given CRPQs $Q_1$ and $Q_2$ over the same finite alphabet with free-variable tuples of the same length, their regular expressions written out (with $Q_2$ star-free in the second case), whether $Q_1(G)^{a\text{-}inj} \subseteq Q_2(G)^{a\text{-}inj}$ for every graph database $G$. The proof (Theorem 5.2 of the source) reduces from the Post correspondence problem.
 
+## Proof sketch
+
+The proof reduces from the Post correspondence problem. From an instance $(u_1, v_1), \dots, (u_\ell, v_\ell)$ it builds Boolean CRPQs $Q_1$ and $Q_2$ of very simple shape, with no infinite language on the right-hand side, such that the instance has a solution if and only if $Q_1 \not\subseteq_{a\text{-}inj} Q_2$. Containment under atom-injective semantics is characterized by atom-injective expansions of $Q_1$: conjunctive queries obtained from an ordinary expansion by identifying variables while preserving injectivity within each original atom. An intricate encoding makes every counterexample, that is an atom-injective expansion of $Q_1$ admitting no homomorphism from an expansion of $Q_2$ that is injective on each atom, spell out a solution of the instance, with the simple-path requirement doing the work that standard semantics cannot.
+
 ## Depends on
 
 - [Conjunctive regular path queries under injective semantics](crpqs-under-injective-semantics.md)

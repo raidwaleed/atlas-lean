@@ -702,7 +702,7 @@ def homUctPresentationCokernelMap {P P' : ChainComplex C ℤ} (f : P' ⟶ P)
     cokernel (homUctProductPresentation P Y).f ⟶
       cokernel (homUctProductPresentation P' Y').f :=
   cokernel.map _ _ (homUctProductPresentationMap f b).τ₁
-    (homUctProductPresentationMap f b).τ₂ (homUctProductPresentationMap f b).comm₁₂.symm
+    (homUctProductPresentationMap f b).τ₂ (homUctProductPresentationMap f b).comm₁₂
 
 /-- Let C be an abelian category with object universe u and morphism universe v. Assume Ext_C is
 available in an independent universe w. Let f : P′ → P be an integer chain map, Y,Y′ : ℤ → C
@@ -1096,7 +1096,7 @@ lemma homCyclesCohomologyClipMap_τ₂ {P P' : ChainComplex C ℤ} {Q Q' : Cocha
     (hI' : ∀ p, Projective (Abelian.image (P'.d p (p - 1)))) :
     (homCyclesCohomologyClipMap.{u, v, w} f g n hI hI').τ₂ =
       AddCommGrpCat.uliftFunctor.{w, v}.map
-        (HomologicalComplex.homologyMap (homCochainComplexMap f g) n) := rfl
+        (HomologicalComplex.homologyMap (homCochainComplexMap f g) n) := rfl.symm
 
 end LiftedCohomology
 

@@ -39,6 +39,7 @@
 - [The first four steps of Landin's knot](knot-prefix.md)
 - [The cycle of Landin's knot](knot-cycle.md)
 - [Configurations on the evaluation path of Landin's knot](reachable.md)
+- [Reachability and list membership for Landin's knot](mem-reachable-of-steps.md)
 - [Landin's knot is well typed](knot-has-type.md)
 - [Landin's knot never evaluates to a value](knot-diverges.md)
 - [Landin's knot never gets stuck](knot-runs-forever.md)

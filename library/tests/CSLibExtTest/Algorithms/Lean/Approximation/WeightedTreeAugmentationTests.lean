@@ -34,7 +34,7 @@ private theorem adj01 : (pathGraph 2).Adj 0 1 := by
 private theorem pathGraph_two_edge {e : Sym2 (Fin 2)} (he : e ∈ (pathGraph 2).edgeSet) :
     e = s(0, 1) := by
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     rw [mem_edgeSet, pathGraph_adj] at he
     fin_cases u <;> fin_cases v <;> first | rfl | exact Sym2.eq_swap | simp at he
 
@@ -136,7 +136,7 @@ private def path₃ : TreeWithLinks (Fin 3) where
 private theorem path₃_edge {e : Sym2 (Fin 3)} (he : e ∈ (pathGraph 3).edgeSet) :
     e = s(0, 1) ∨ e = s(1, 2) := by
   induction e using Sym2.ind with
-  | h u v =>
+  | mk u v =>
     rw [mem_edgeSet, pathGraph_adj] at he
     fin_cases u <;> fin_cases v <;>
       first

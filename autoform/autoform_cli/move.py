@@ -197,7 +197,8 @@ def plan_move(
             paths = (writer.annotation_paths(blueprint, page), writer.annotation_paths(blueprint, to))
             pairs = [(paths[0].own, paths[1].own), (paths[0].mathlib, paths[1].mathlib)]
             pairs = [(old_file, new_file) for old_file, new_file in pairs if os.path.lexists(old_file)]
-            issues.extend(_link_issue(blueprint, file) for pair in pairs for file in pair if _linked(blueprint, file))
+            issues.extend(_link_issue(blueprint, file) for pair in pairs for file in pair
+                          if through_symlink(blueprint, file))
             carried.update(pairs)
     # And the implementation note named by the article's node ID, which names it by its path.
     named, named_folders = _named_by_id(blueprint, top.id, ids[top.id], folder is not None, issues)
@@ -646,7 +647,7 @@ def _carried(
         mirrored, destination = top / old_relative, top / new_relative
         if not os.path.lexists(mirrored):
             continue
-        if linked := [path for path in (mirrored, destination) if _linked(blueprint, path)]:
+        if linked := [path for path in (mirrored, destination) if through_symlink(blueprint, path)]:
             issues.extend(_link_issue(blueprint, path) for path in linked)
             continue
         if not mirrored.is_dir():
@@ -677,7 +678,7 @@ def _named_by_id(
     for here, there, kind in places:
         if not os.path.lexists(here):
             continue
-        if linked := [path for path in (here, there) if _linked(blueprint, path)]:
+        if linked := [path for path in (here, there) if through_symlink(blueprint, path)]:
             issues.extend(_link_issue(blueprint, path) for path in linked)
             continue
         if kind == "note":
@@ -706,7 +707,7 @@ def _folders(top: Path, file: Path) -> list[Path]:
     return [top.joinpath(*parts[:end]) for end in range(len(parts) + 1)]
 
 
-def _linked(blueprint: Path, path: Path) -> bool:
+def through_symlink(blueprint: Path, path: Path) -> bool:
     """Whether *path*, below *blueprint*, is a symbolic link or is reached through one, which the loader never
     follows below ``links/``."""
 
@@ -1166,4 +1167,4 @@ def _name(blueprint: Path, path: Path) -> str:
     return path.relative_to(blueprint).as_posix()
 
 
-__all__ = ["MOVE_PLAN_SCHEMA", "MoveError", "MovePlan", "MoveResult", "apply_move", "plan_move"]
+__all__ = ["MOVE_PLAN_SCHEMA", "MoveError", "MovePlan", "MoveResult", "apply_move", "plan_move", "through_symlink"]

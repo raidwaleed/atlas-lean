@@ -6,15 +6,9 @@ $$\det(D)=\prod_i D_{ii}.$$
 
 No restriction on the individual diagonal entries is required.
 
-## Depends on
+The same holds over every commutative ring in which $8=0$, where an entry is even if it is twice an element of the ring; this extension is derived here.
 
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-
-## Proof depends on
-
-- [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
-
-## Expansion
+## Proof sketch
 
 In a nonidentity permutation term a two-cycle gives a vanishing opposite-entry product. If the term has a longer cycle, at least three even factors occur, giving zero modulo eight.
 

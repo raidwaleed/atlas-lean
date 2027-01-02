@@ -23,8 +23,16 @@ middle conjunction enforces one prescribed word of block parities; the output di
 uses exactly the positive-parity words. With positive block count and width, the three
 layer sizes are $d2^w,2^{d-1},1$. Bottom gates are shared across all middle gates.
 
+There are only three layers because the parity of the blocks is written as a disjunction of
+conjunctions and the parity inside each block as a conjunction of disjunctions: two neighbouring
+layers of conjunctions merge into one. In the square case there are $m$ blocks of $m$ inputs. For
+$n\ge1$ inputs, take $m=\lceil\sqrt n\rceil$ and fill up with inputs that do not change the parity:
+the circuit then has $m2^m+2^{m-1}+1=O(\sqrt n\,2^{\sqrt n})$ gates. This estimate is not part of
+the Lean statement.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 4.12(a),(c), p. 108. -/
+May 2021 arXiv edition, Exercise 4.12(a),(c), p. 108.
+Part (c) asks for this scale; the exact layer counts are not attributed to the exercise. -/
 theorem shared_block_parity_circuit (d w : ℕ) (hd : 0 < d) (hw : 0 < w) :
     let parity := fun (j : ℕ) (z : BoolCube j) => cubeChi j univ z
     let code := fun (u : BoolCube w) => decide (parity w u=1)

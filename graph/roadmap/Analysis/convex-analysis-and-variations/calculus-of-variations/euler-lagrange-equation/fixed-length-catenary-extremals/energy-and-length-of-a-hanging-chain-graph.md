@@ -1,17 +1,19 @@
-# Energy and length of a hanging chain graph
+# Energy of a hanging chain graph
 
-Let the fixed anchors of a uniform chain have horizontal coordinates $0$ and $b>0$. A $C^1$ height graph $y$ on $[0,b]$ has the prescribed anchor heights at the endpoints. With unit mass per unit length and constant downward gravitational acceleration of magnitude $g>0$, the energy and the length are
+Let $g$ and $b$ be real numbers and let $y:\mathbb R\to\mathbb R$ be a function. The energy of the graph of $y$ over the interval from $0$ to $b$ is
 
-$$E[y]=g\int_0^b y(x)\sqrt{1+y'(x)^2}\,dx,\qquad \ell[y]=\int_0^b\sqrt{1+y'(x)^2}\,dx.$$
+$$
+E[y]=g\int_0^b y(x)\sqrt{1+y'(x)^2}\,dx.
+$$
 
-The fixed-length problem minimizes $E$ among admissible graphs with $\ell[y]=L$ for the prescribed chain length $L$. This specifies the problem, not a proof that a minimizing graph exists.
+Here $y'(x)$ is the derivative of $y$ at $x$, taken to be $0$ at a point where $y$ is not differentiable. The integral is oriented from $0$ to $b$, and it is taken to be $0$ when the integrand is not integrable between $0$ and $b$.
 
-## Depends on
+See [Length of a hanging chain graph](length-of-a-hanging-chain-graph.md) for the length of the same graph, and [Fixed-length problem for a hanging chain graph](fixed-length-problem-for-a-hanging-chain-graph.md) for the minimization of the energy at a prescribed length.
 
-- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Length of a $C^1$ curve](../../../../real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): for the plane curve $x\mapsto(x,y(x))$, the Euclidean norm of the velocity gives the length element in both integrals.
+## Remarks
+
+Let $b>0$ and $g>0$, and let $y$ be continuously differentiable on $[0,b]$, with one-sided derivatives at the endpoints. Then the integrand is bounded and is continuous on $(0,b)$, so the integral exists, and $E[y]$ depends only on the values of $y$ on $[0,b]$. It is the potential energy of a uniform chain of unit mass per unit length that hangs along the graph of $y$ between two anchors with horizontal coordinates $0$ and $b$, when the gravitational acceleration is constant, is directed downwards and has magnitude $g$, and the potential energy is counted from height $0$. This is not part of the definition.
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=314), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.2.3, Example 10.2.2, the energy and length functionals on p. 304.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=314), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.2.3, Example 10.2.2, the energy functional on p. 304.

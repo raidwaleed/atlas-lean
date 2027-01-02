@@ -625,7 +625,7 @@ private noncomputable def block (R : Type*) [CommRing R] (p h : ℕ) : R[X] :=
 private lemma block_coeff (R : Type*) [CommRing R] (p h i : ℕ) :
     (block R p h).coeff i = if i ≤ h then (column p i : R) else 0 := by
   classical
-  simp only [block, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, sum_ite_eq',
+  simp only [block, finsetSum_coeff, coeff_monomial, Finsupp.single_apply, sum_ite_eq,
     mem_range_succ_iff]
 
 private lemma block_eval {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) :
@@ -776,7 +776,7 @@ private lemma invariant_zero {p h : ℕ} [Fact p.Prime] (hp : p = 2 * h + 1) (h�
     have hz := half_square hp
     dsimp [G]
     rw [show 2 * h = h + h by omega, mul_assoc, ← C_ofNat (R := R) 8,
-      ← C_ofNat (R := R) 4, coeff_C_mul, coeff_C_mul, pow_two (E f),
+      ← C_ofNat (R := R) 4, Finsupp.sub_apply, coeff_C_mul, coeff_C_mul, pow_two (E f),
       coeff_mul_add_eq_of_natDegree_le hd hd₂, coeff_mul_add_eq_of_natDegree_le hd₁ hd₁,
       coeff_E, coeff_E]
     linear_combination 4 * f.coeff h ^ 2 * hz

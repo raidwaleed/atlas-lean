@@ -134,7 +134,8 @@ theorem completionResidueFieldEquiv_naturality :
   simp only [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hmid,
     completionResidueFieldEquiv_completionResidueMap]
   unfold ringOfIntegersResidueQuotientMap
-  rw [Ideal.quotientMap_mk]
+  erw [completionResidueFieldEquiv_completionResidueMap, completionResidueFieldEquiv_completionResidueMap]
+  exact Ideal.quotientMap_mk
 
 end IsDedekindDomain.HeightOneSpectrum
 

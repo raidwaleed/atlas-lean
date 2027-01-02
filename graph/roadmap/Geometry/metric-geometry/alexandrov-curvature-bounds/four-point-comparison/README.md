@@ -9,6 +9,7 @@
 - [Model angle](model-angle.md)
 - [Admissible comparison angles](model-angle-defined.md)
 - [Comparison Angle](comparison-angle.md)
+- [Independence of the hinge angle from the comparison curvature](independence-of-the-hinge-angle-from-the-comparison-curvature.md)
 - [Four Point Comparison](four-point-comparison.md)
 - [Is Alex](is-alex.md)
 - [Diameter, sine and cosine in the constant-curvature models](constant-curvature-formulas/README.md)

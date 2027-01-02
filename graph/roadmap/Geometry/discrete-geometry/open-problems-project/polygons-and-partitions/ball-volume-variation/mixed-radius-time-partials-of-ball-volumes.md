@@ -16,7 +16,8 @@ where $\operatorname{Vol}_{m-1}$ is the Euclidean volume in the equal-power hype
 
 ## Depends on
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Intersection volume of balls with a common squared-radius increment](intersection-volume-of-balls-with-a-common-squared-radius-increment.md), for $I_m$.
 - [Truncated walls of power cells](truncated-walls-of-power-cells.md).
 - [Mixed partials of moving-ball volumes agree](mixed-partials-of-moving-ball-volumes-agree.md), for the pairs $(t,s)$.
 

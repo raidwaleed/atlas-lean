@@ -35,6 +35,12 @@ The surface energy is positive for $\kappa_{\mathrm{GL}}<1/\sqrt{2}$ (Type I),
 zero at the Bogomolny self-dual point $\kappa_{\mathrm{GL}}=1/\sqrt{2}$ and
 negative for $\kappa_{\mathrm{GL}}>1/\sqrt{2}$ (Type II).
 
+In the Type II case $B_{c2} > B_c$ and Abrikosov flux vortices become
+energetically favorable, where $B_{c2}=\sqrt{2}\,\kappa_{\mathrm{GL}}\,B_c$ is the
+[upper critical field](ginzburg-landau-upper-critical-field.md). So the single
+dimensionless ratio $\kappa_{\mathrm{GL}}$ classifies Type-I and Type-II
+superconductors.
+
 ## Depends on
 
 - [Ginzburg–Landau free-energy functional and characteristic lengths of a superconductor](ginzburg-landau-superconducting-free-energy.md)

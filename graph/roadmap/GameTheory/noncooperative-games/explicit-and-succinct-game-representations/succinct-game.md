@@ -8,14 +8,6 @@ The page assumes that membership in $I$ is decidable in polynomial time, that is
 
 Papadimitriou and Roughgarden build the game from two polynomial algorithms $T$ and $U$ on a set $I$ of efficiently recognizable inputs, with integer utilities (§2, pp. 14:6–14:7). The page adds the assumptions that efficiently recognizable means decidable in polynomial time and that the polynomial algorithms compute polynomial-time computable functions with respect to canonical bitstring encodings.
 
-## Depends on
-
-- [Decision problems](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/decision-problem.md)
-- [The complexity class P](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/p.md)
-- [Bitstring encodings](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/bitstring-encoding.md)
-- [Polynomial-time computable functions](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
-- [Strategic Game](../../not-yet-classified/part-02/strategic-game/strategic-game.md)
-
 ## Sources
 
 - C. H. Papadimitriou and T. Roughgarden, "Computing correlated equilibria in multi-player games", *Journal of the ACM* 55(3), Article 14 (2008), 29 pp., doi:10.1145/1379759.1379762, §2, pp. 14:6–14:7. Read in the journal's typeset copy, <https://ranger.uta.edu/~weems/NOTES6319/PAPERSONE/papadimitriou.pdf>.

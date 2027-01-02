@@ -40,5 +40,5 @@ A good expansion links:
 
 ## Sources
 
-The main result is derived here. The definition of $\mathcal{W}(U)$ and its credits are on the page of the
+The main result is classical (see R. Howe, Remarks on classical invariant theory (1989)) (not read; unverified). The definition of $\mathcal{W}(U)$ and its credits are on the page of the
 [Weyl algebra](../../../../Algebra/associative-algebras/weyl-algebra.md).

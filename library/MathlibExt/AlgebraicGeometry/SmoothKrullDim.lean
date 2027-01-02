@@ -42,17 +42,21 @@ public import Mathlib.Topology.Maps.Basic
 public import Mathlib.Topology.Defs.Induced
 public import Mathlib.RingTheory.KrullDimension.Polynomial
 public import Mathlib.RingTheory.KrullDimension.Field
+import Mathlib.RingTheory.QuasiFinite.Basic
+import Mathlib.RingTheory.Smooth.Local
 
 /-!
 # Krull dimension bounds for smooth morphisms
 
 A scheme smooth of relative dimension `n` over a field has topological
 Krull dimension at most `n`; if it is nonempty, its dimension equals `n`.
-The upper bound bounds the Krull dimension of a standard smooth algebra by
-the rank of its Kähler differentials, transfers along faithfully flat maps
-by going-down, and globalizes over an affine open cover. The lower bound
-exhibits a maximal ideal of height `n` in a polynomial ring in `n`
-variables and transports it through standard smooth presentations.
+A standard smooth algebra of relative dimension `n` over a field is étale
+over a polynomial ring in `n` variables. The upper bound uses that distinct
+comparable primes of an étale algebra have distinct contractions, and
+globalizes over an affine open cover. The lower bound contracts a maximal
+ideal to the polynomial ring, where every maximal ideal has height `n`,
+and uses going-down. Going-down also gives that a ring has Krull dimension
+at most that of any faithfully flat algebra over it.
 -/
 
 @[expose] public section
@@ -60,98 +64,6 @@ variables and transports it through standard smooth presentations.
 universe u
 
 open CategoryTheory AlgebraicGeometry
-open scoped TensorProduct
-
-namespace SmoothKrullDimAux
-
-open TensorProduct IsLocalRing TopologicalSpace Topology
-
-private theorem spanFinrank_maximalIdeal_le_finrank_kaehler
-    (L P : Type*) [CommRing L] [CommRing P] [Algebra L P] [IsLocalRing P]
-    [IsNoetherianRing P] [Algebra.FormallySmooth L P] [Module.Free P Ω[P⁄L]]
-    [Module.Finite P Ω[P⁄L]] [Algebra.FormallySmooth L (ResidueField P)] :
-    (maximalIdeal P).spanFinrank ≤ Module.finrank P Ω[P⁄L] := by
-  have hker : RingHom.ker (algebraMap P (ResidueField P)) = maximalIdeal P := ker_residue
-  have hfg : (RingHom.ker (algebraMap P (ResidueField P))).FG :=
-    (isNoetherianRing_iff_ideal_fg P).mp ‹_› _
-  have hbot : maximalIdeal (ResidueField P) ≤
-      RingHom.ker (algebraMap (ResidueField P) (ResidueField P)) := by
-    rw [maximalIdeal_eq_bot]
-    exact bot_le
-  have hinj : Function.Injective (KaehlerDifferential.cotangentComplexBaseChange L
-      (ResidueField P) P (ResidueField P)) :=
-    (Algebra.FormallySmooth.iff_injective_cotangentComplexBaseChange (R := L)
-      (S := ResidueField P) P (ResidueField P) residue_surjective hfg hbot).mp ‹_›
-  have : Module.Free (ResidueField P)
-      (ResidueField P ⊗[P] (RingHom.ker (algebraMap P (ResidueField P)))) :=
-    Module.Free.of_divisionRing _ _
-  have h1 : Module.finrank (ResidueField P)
-        (ResidueField P ⊗[P] (RingHom.ker (algebraMap P (ResidueField P)))) ≤
-      Module.finrank (ResidueField P) (ResidueField P ⊗[P] Ω[P⁄L]) :=
-    LinearMap.finrank_le_finrank_of_injective hinj
-  have h2 : Module.finrank (ResidueField P) (ResidueField P ⊗[P] Ω[P⁄L]) =
-      Module.finrank P Ω[P⁄L] := by
-    let b := Module.Free.chooseBasis P Ω[P⁄L]
-    rw [Module.finrank_eq_card_basis (Algebra.TensorProduct.basis (ResidueField P) b),
-      Module.finrank_eq_card_basis b]
-  have h3 : (maximalIdeal P).spanFinrank = Module.finrank (ResidueField P)
-        (ResidueField P ⊗[P] (RingHom.ker (algebraMap P (ResidueField P)))) := by
-    rw [Module.finrank_eq_spanFinrank_of_free,
-      TensorProduct.spanFinrank_top_eq_of_residueField _ hfg, hker]
-  rw [h3, ← h2]
-  exact h1
-
-private theorem ringKrullDim_le_finrank_kaehler
-    (L P : Type*) [CommRing L] [CommRing P] [Algebra L P] [IsLocalRing P]
-    [IsNoetherianRing P] [Algebra.FormallySmooth L P] [Module.Free P Ω[P⁄L]]
-    [Module.Finite P Ω[P⁄L]] [Algebra.FormallySmooth L (ResidueField P)] :
-    ringKrullDim P ≤ Module.finrank P Ω[P⁄L] :=
-  (ringKrullDim_le_spanFinrank_maximalIdeal P).trans
-    (by exact_mod_cast spanFinrank_maximalIdeal_le_finrank_kaehler L P)
-
-private theorem ringKrullDim_localization_le {L : Type*} [Field L] {B : Type*} [CommRing B]
-    [Algebra L B] [PerfectField L] (n : ℕ)
-    [Algebra.IsStandardSmoothOfRelativeDimension n L B] (m : Ideal B) [m.IsPrime] :
-    ringKrullDim (Localization.AtPrime m) ≤ n := by
-  classical
-  have : Algebra.IsStandardSmooth L B :=
-    Algebra.IsStandardSmoothOfRelativeDimension.isStandardSmooth n
-  have : Algebra.FiniteType L B := inferInstance
-  have : IsNoetherianRing B := Algebra.FiniteType.isNoetherianRing L B
-  have : Nontrivial B := ⟨⟨0, 1, fun h => Ideal.IsPrime.ne_top' (I := m)
-    (Ideal.eq_top_of_isUnit_mem _ m.zero_mem (by rw [h]; exact isUnit_one))⟩⟩
-  have : IsNoetherianRing (Localization.AtPrime m) :=
-    IsLocalization.isNoetherianRing m.primeCompl _ ‹_›
-  have : Algebra.FormallySmooth B (Localization.AtPrime m) := .of_isLocalization m.primeCompl
-  have : Algebra.FormallySmooth L (Localization.AtPrime m) := .comp L B _
-  let b := Module.Free.chooseBasis B Ω[B⁄L]
-  let bm : Module.Basis _ (Localization.AtPrime m) Ω[Localization.AtPrime m⁄L] :=
-    b.ofIsLocalizedModule (Localization.AtPrime m) m.primeCompl
-      (KaehlerDifferential.map L L B (Localization.AtPrime m))
-  have : Module.Free (Localization.AtPrime m) Ω[Localization.AtPrime m⁄L] := .of_basis bm
-  have : Module.Finite (Localization.AtPrime m) Ω[Localization.AtPrime m⁄L] := .of_basis bm
-  have hrank : Module.finrank (Localization.AtPrime m) Ω[Localization.AtPrime m⁄L] = n := by
-    have h := Algebra.IsStandardSmoothOfRelativeDimension.rank_kaehlerDifferential (R := L)
-      (S := B) n
-    rw [Module.Free.rank_eq_card_chooseBasisIndex, Cardinal.mk_fintype] at h
-    rw [Module.finrank_eq_card_basis bm]
-    exact_mod_cast h
-  have : Algebra.EssFiniteType L (ResidueField (Localization.AtPrime m)) :=
-    .comp L (Localization.AtPrime m) _
-  have : Algebra.FormallySmooth L (ResidueField (Localization.AtPrime m)) :=
-    Algebra.FormallySmooth.of_perfectField
-  rw [← hrank]
-  exact ringKrullDim_le_finrank_kaehler L _
-
-private theorem ringKrullDim_le_of_perfectField {L : Type*} [Field L] {B : Type*} [CommRing B]
-    [Algebra L B] [PerfectField L] (n : ℕ)
-    [Algebra.IsStandardSmoothOfRelativeDimension n L B] : ringKrullDim B ≤ n := by
-  rw [ringKrullDim_le_iff_isMaximal_height_le]
-  intro m hm
-  rw [← IsLocalization.AtPrime.ringKrullDim_eq_height m (Localization.AtPrime m)]
-  exact ringKrullDim_localization_le (L := L) n m
-
-end SmoothKrullDimAux
 
 /-- Krull dimension does not increase along faithfully flat ring maps. -/
 theorem ringKrullDim_le_of_faithfullyFlat (R S : Type*) [CommRing R] [CommRing S]
@@ -169,14 +81,16 @@ at most `n`. -/
 theorem ringKrullDim_le_of_isStandardSmoothOfRelativeDimension
     {K : Type*} [Field K] {B : Type*} [CommRing B] [Algebra K B] (n : ℕ)
     [Algebra.IsStandardSmoothOfRelativeDimension n K B] : ringKrullDim B ≤ n := by
-  let L := AlgebraicClosure K
-  have h1 : ringKrullDim (L ⊗[K] B) ≤ n :=
-    SmoothKrullDimAux.ringKrullDim_le_of_perfectField (L := L) n
-  have h2 : ringKrullDim B ≤ ringKrullDim (B ⊗[K] L) :=
-    ringKrullDim_le_of_faithfullyFlat B _
-  have h3 : ringKrullDim (B ⊗[K] L) = ringKrullDim (L ⊗[K] B) :=
-    ringKrullDim_eq_of_ringEquiv (Algebra.TensorProduct.comm K B L).toRingEquiv
-  exact h2.trans (h3 ▸ h1)
+  obtain ⟨g, hg⟩ := Algebra.IsStandardSmoothOfRelativeDimension.exists_etale_mvPolynomial n K B
+  algebraize [g.toRingHom]
+  have : Algebra.QuasiFinite (MvPolynomial (Fin n) K) B :=
+    ⟨fun _ _ ↦ Algebra.FormallyUnramified.finite_of_free _ _⟩
+  have hdim : ringKrullDim (MvPolynomial (Fin n) K) = n := by simp
+  rw [← hdim]
+  exact Order.krullDim_le_of_strictMono (PrimeSpectrum.comap (algebraMap _ B)) fun P Q h ↦
+    lt_of_le_of_ne (Ideal.comap_mono h.le) fun e ↦ h.ne <| PrimeSpectrum.ext <|
+      Algebra.QuasiFinite.eq_of_le_of_under_eq (R := MvPolynomial (Fin n) K) _ _ h.le
+        congr(($e).asIdeal)
 
 namespace SmoothKrullDimAux
 
@@ -191,7 +105,6 @@ theorem ringKrullDim_le_of_ringHom {R S : Type*} [CommRing R] [CommRing S] (hR :
   exact ringKrullDim_le_of_isStandardSmoothOfRelativeDimension (K := R) n
 
 open CategoryTheory AlgebraicGeometry Topology
-open scoped TensorProduct
 
 attribute [local instance] specializationOrder
 
@@ -265,71 +178,43 @@ private theorem height_eq_of_isMaximal_mvPolynomial (L : Type u) [Field L] :
   induction n with
   | zero =>
     intro 𝔭 h𝔭
-    haveI := h𝔭
-    have hle : (𝔭.height : WithBot ℕ∞) ≤ ringKrullDim (MvPolynomial (Fin 0) L) :=
-      Ideal.height_le_ringKrullDim_of_ne_top h𝔭.ne_top
-    have hkr : ringKrullDim (MvPolynomial (Fin 0) L) = 0 := by
-      simp [MvPolynomial.ringKrullDim_of_isNoetherianRing,
-        ringKrullDim_eq_zero_of_field]
-    rw [hkr] at hle
-    have : 𝔭.height ≤ 0 := by exact_mod_cast hle
-    simpa using this
+    simpa using Ideal.height_le_ringKrullDim_of_ne_top h𝔭.ne_top
   | succ n ih =>
     intro 𝔭 h𝔭
-    haveI := h𝔭
     let e : MvPolynomial (Fin (n + 1)) L ≃+* Polynomial (MvPolynomial (Fin n) L) :=
       (MvPolynomial.finSuccEquiv L n).toRingEquiv
-    let 𝔭' : Ideal (Polynomial (MvPolynomial (Fin n) L)) := 𝔭.map e
-    haveI : 𝔭'.IsMaximal := Ideal.map_isMaximal_of_equiv e
-    let p : Ideal (MvPolynomial (Fin n) L) := 𝔭'.under (MvPolynomial (Fin n) L)
-    haveI : 𝔭'.LiesOver p := ⟨rfl⟩
-    have hp : p.IsMaximal := by
-      have hpp : p = 𝔭'.comap (Polynomial.C : MvPolynomial (Fin n) L →+*
-          Polynomial (MvPolynomial (Fin n) L)) := by
-        simp only [p, Ideal.under_def, Polynomial.algebraMap_eq]
-      rw [hpp]
-      exact Polynomial.isMaximal_comap_C_of_isJacobsonRing 𝔭'
-    have h1 : 𝔭'.height = p.height + 1 := Polynomial.height_eq_height_add_one p 𝔭'
-    have h2 : p.height = n := ih p hp
-    have h3 : 𝔭'.height = 𝔭.height := RingEquiv.height_map e 𝔭
-    rw [← h3, h1, h2]
+    let 𝔮 : Ideal (Polynomial (MvPolynomial (Fin n) L)) :=
+      𝔭.map (e : MvPolynomial (Fin (n + 1)) L →+* Polynomial (MvPolynomial (Fin n) L))
+    have : 𝔮.IsMaximal := Ideal.map_isMaximal_of_equiv e
+    let p : Ideal (MvPolynomial (Fin n) L) := 𝔮.under (MvPolynomial (Fin n) L)
+    have hp : p.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing 𝔮
+    rw [← RingEquiv.height_map e 𝔭]
+    change 𝔮.height = _
+    rw [Polynomial.height_eq_height_add_one p, ih p hp]
     norm_cast
 
 private theorem le_ringKrullDim_of_isStandardSmoothOfRelativeDimension {L R : Type u}
     [CommRing L] (hL : IsField L) [CommRing R] [Nontrivial R] (φ : L →+* R) (n : ℕ)
     (hφ : φ.IsStandardSmoothOfRelativeDimension n) :
     (n : WithBot ℕ∞) ≤ ringKrullDim R := by
-  letI : Field L := hL.toField
+  let _ : Field L := hL.toField
   obtain ⟨g, -, hg⟩ := hφ.exists_etale_mvPolynomial
   algebraize [g]
   obtain ⟨𝔪, h𝔪⟩ := Ideal.exists_maximal R
-  let 𝔭 : Ideal (MvPolynomial (Fin n) L) := 𝔪.comap g
-  haveI : 𝔭.IsMaximal := by
-    letI : Field (R ⧸ 𝔪) := Ideal.Quotient.field 𝔪
-    haveI : Algebra.FiniteType (MvPolynomial (Fin n) L) (R ⧸ 𝔪) :=
+  have h𝔭 : (𝔪.under (MvPolynomial (Fin n) L)).IsMaximal := by
+    let _ : Field (R ⧸ 𝔪) := Ideal.Quotient.field 𝔪
+    have : Algebra.FiniteType (MvPolynomial (Fin n) L) (R ⧸ 𝔪) :=
       Algebra.FiniteType.trans (S := R) inferInstance inferInstance
-    haveI : Module.Finite (MvPolynomial (Fin n) L) (R ⧸ 𝔪) :=
-      finite_of_finite_type_of_isJacobsonRing (MvPolynomial (Fin n) L) (R ⧸ 𝔪)
-    haveI : Algebra.IsIntegral (MvPolynomial (Fin n) L) (R ⧸ 𝔪) := inferInstance
-    have hbot : (⊥ : Ideal (R ⧸ 𝔪)).IsMaximal := Ideal.bot_isMaximal
-    have hcomap : ((⊥ : Ideal (R ⧸ 𝔪)).under
-        (MvPolynomial (Fin n) L)).IsMaximal :=
-      Ideal.isMaximal_under_of_isIntegral_of_isMaximal (⊥ : Ideal (R ⧸ 𝔪))
-    have heq : (⊥ : Ideal (R ⧸ 𝔪)).under (MvPolynomial (Fin n) L) = 𝔭 := by
-      rw [Ideal.under_def,
-        show algebraMap (MvPolynomial (Fin n) L) (R ⧸ 𝔪) =
-          (Ideal.Quotient.mk 𝔪).comp g from rfl,
-        ← Ideal.comap_comap, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]
-    rwa [heq] at hcomap
-  have hht : 𝔭.height = n := height_eq_of_isMaximal_mvPolynomial L n 𝔭 ‹𝔭.IsMaximal›
-  have hle : (n : ℕ∞) ≤ Order.height (⟨𝔭, inferInstance⟩ : PrimeSpectrum
-      (MvPolynomial (Fin n) L)) := by
-    rw [← PrimeSpectrum.height_eq_orderHeight, hht]
-  obtain ⟨l, hlast, hlen⟩ := Order.exists_series_of_le_height _ hle
-  haveI : 𝔪.LiesOver l.last.asIdeal := ⟨by rw [hlast]; rfl⟩
-  obtain ⟨l', hl'len, -, -⟩ := Ideal.exists_ltSeries_of_hasGoingDown l 𝔪
-  calc (n : WithBot ℕ∞) = (l'.length : WithBot ℕ∞) := by rw [hl'len, hlen]
-    _ ≤ ringKrullDim R := Order.LTSeries.length_le_krullDim l'
+    have := finite_of_finite_type_of_isJacobsonRing (MvPolynomial (Fin n) L) (R ⧸ 𝔪)
+    have : (⊥ : Ideal (R ⧸ 𝔪)).LiesOver 𝔪 := ⟨by
+      rw [Ideal.under_def, Ideal.Quotient.algebraMap_eq, ← RingHom.ker_eq_comap_bot, Ideal.mk_ker]⟩
+    rw [Ideal.LiesOver.over (P := (⊥ : Ideal (R ⧸ 𝔪))) (p := 𝔪), Ideal.under_under]
+    exact Ideal.isMaximal_under_of_isIntegral_of_isMaximal _
+  have : IsNoetherianRing R := Algebra.FiniteType.isNoetherianRing (MvPolynomial (Fin n) L) R
+  refine le_trans ?_ (Ideal.height_le_ringKrullDim_of_ne_top h𝔪.ne_top)
+  rw [Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown (𝔪.under (MvPolynomial (Fin n) L)) 𝔪,
+    height_eq_of_isMaximal_mvPolynomial L n _ h𝔭]
+  exact_mod_cast le_self_add
 
 end SmoothKrullDimLowerAux
 

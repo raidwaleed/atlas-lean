@@ -1,14 +1,14 @@
 # Precession of the Foucault pendulum's plane of oscillation
 
-In the small-amplitude Foucault model the swing plane turns at the constant rate $-\Omega\sin\lambda$: clockwise seen from above in the northern hemisphere, counter-clockwise in the southern, not at all on the equator, and once per sidereal day at the poles.
+In the small-amplitude Foucault model a pendulum released from rest away from its equilibrium moves on an ellipse whose axes turn at the constant rate $-\Omega\sin\lambda$: clockwise seen from above in the northern hemisphere, counter-clockwise in the southern, not at all on the equator, and through one full turn per sidereal day at the poles.
 
 Let $\omega_0, \Omega > 0$, $\lambda \in [-\pi/2, \pi/2]$ and $\Omega_z = \Omega\sin\lambda$, and let $\zeta : \mathbb R \to \mathbb C$ solve the [small-amplitude Foucault equation](foucault-pendulum-small-amplitude-equations.md) $\ddot\zeta + 2i\Omega_z\dot\zeta + \omega_0^2\zeta = 0$, with $\zeta = x + iy$ ($x$ east, $y$ north).
 
 **Statement.**
 
-1. (Exact solution of the linear model.) Every solution has the form $\zeta(t) = e^{-i\Omega_zt}\big(Ae^{i\omega t} + Be^{-i\omega t}\big)$ with $A, B \in \mathbb C$ and $\omega = \sqrt{\omega_0^2 + \Omega_z^2}$. Hence $\eta(t) = e^{i\Omega_zt}\zeta(t)$, the position in axes turning at angular velocity $-\Omega_z$ about the vertical, moves on a fixed ellipse (degenerate when $|A| = |B|$), and the axes of that ellipse turn relative to the ground at the rate $-\Omega_z$.
-2. (Release from rest.) For $\zeta(0) = a > 0$, $\dot\zeta(0) = 0$, the ellipse has semi-axes $a$ and $a\,|\Omega_z|/\omega$: the motion in the turning axes is a straight swing only to first order in $\Omega_z/\omega$.
-3. (Threshold cases.) The precession period is $2\pi/(\Omega|\sin\lambda|)$ for $\lambda \ne 0$, equal to one sidereal day $2\pi/\Omega$ at the poles; at $\lambda = 0$ there is no precession and $\omega = \omega_0$.
+1. (Exact solution of the linear model.) Every solution has the form $\zeta(t) = e^{-i\Omega_zt}\big(Ae^{i\omega t} + Be^{-i\omega t}\big)$ with $A, B \in \mathbb C$ and $\omega = \sqrt{\omega_0^2 + \Omega_z^2}$. Hence $\eta(t) = e^{i\Omega_zt}\zeta(t)$, the position in axes turning at angular velocity $-\Omega_z$ about the vertical, moves on a fixed ellipse (degenerate when $|A| = |B|$), and for $AB \ne 0$ the axes of that ellipse turn relative to the ground at the rate $-\Omega_z$.
+2. (Release from rest.) For $\zeta(0) = a > 0$, $\dot\zeta(0) = 0$, the motion in the turning axes is $\eta(t) = a\cos\omega t + i\,a\,(\Omega_z/\omega)\sin\omega t$, and the ellipse has semi-axes $a$ and $a\,|\Omega_z|/\omega$. For $\Omega_z = 0$ this is a straight swing; for $\Omega_z \ne 0$ it has the transverse amplitude $a\,|\Omega_z|/\omega > 0$.
+3. (Threshold cases.) For $AB \ne 0$ and $\lambda \ne 0$ the precession period, in which the axes turn through the angle $2\pi$, is $2\pi/(\Omega|\sin\lambda|)$, equal to one sidereal day $2\pi/\Omega$ at the poles; at $\lambda = 0$ there is no precession and $\omega = \omega_0$.
 4. (First-order model.) Neglecting $\Omega_z^2$ against $\omega_0^2$ gives $\omega = \omega_0$; the precession rate $-\Omega_z$ is unchanged, and the frequency error is $O(\Omega_z^2/\omega_0)$.
 
 The statement concerns the linear model only; the amplitude-dependent precession of the full spherical pendulum, damping and support effects are outside it.
@@ -19,7 +19,7 @@ The statement concerns the linear model only; the amplitude-dependent precession
 
 ## Proof depends on
 
-- [Small-amplitude equations of the Foucault pendulum](foucault-pendulum-small-amplitude-equations.md)
+None.
 
 ## Expansion
 

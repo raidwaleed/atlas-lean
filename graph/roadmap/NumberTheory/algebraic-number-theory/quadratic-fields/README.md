@@ -2,6 +2,9 @@
 
 Gaussian, Eisenstein and ℤ[√d] integers, prime factorization there, imaginary quadratic discriminants, class numbers, Stark–Heegner.
 
+Mathematics Subject Classification (MSC2020): 11R11.
+
+- [Quadratic fields and quadratic extensions of number fields: core results](quadratic-fields-and-quadratic-core-results.md)
 - [Class groups of quadratic fields](class-groups-of-quadratic-fields/README.md)
 - [Coset representatives for the modular polynomial](coset-representatives-for-the-modular-polynomial/README.md)
 - [Imaginary quadratic discriminants](imaginary-quadratic-discriminants/README.md)

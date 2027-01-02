@@ -27,7 +27,7 @@ For independent observations the left side is $0$. Here it need not vanish, sinc
 
 ## Expansion
 
-A good expansion first finds the place of this bound in the paper of Bhandari, Russo and Singal, and then replaces $\theta_t$ by the iterate $\tau$ steps earlier, which determines the law of $O_t$ up to the distance $d(\tau)$.
+For $t\ge\tau$ the proof replaces $\theta_t$ by the iterate $\theta_{t-\tau}$, and compares the law of $O_t$ conditional on the history up to time $t-\tau$, which fixes $\theta_{t-\tau}$, with the stationary law; the two differ by at most $d(\tau)$ in total variation. For $t<\tau$ it uses the fixed initial iterate $\theta_0$ instead, and the stationary start of the chain. It pays for the replacement with the Lipschitz bound of the direction and the length of the steps. These are short computations and need no pages. It remains to find the place of this bound in the paper of Bhandari, Russo and Singal.
 
 ## Sources
 

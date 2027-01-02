@@ -9,6 +9,10 @@ Let $N(p, q)$ be the free nilpotent group of step (class) $p \ge 2$ and rank $q 
 
 By contrast, there is an algorithm deciding any single equation in $H(\mathbb{Z})$, and more generally in every finitely generated two-step nilpotent group whose commutator subgroup has rank one, that is, is virtually $\mathbb{Z}$ (Theorem 3). Earlier results recalled in the source: Roman'kov exhibited a four-step nilpotent group with undecidable $\mathcal{EP}$, and $\mathcal{EP}$ is undecidable in $N(2, q)$ for $q$ large (Durnev) and in $N(3, 2)$ (Truss).
 
+## Proof sketch
+
+A system of quadratic Diophantine equations $\alpha_i + \sum_j \beta_{ij} x_j + \sum_{j,k} \gamma_{ijk} x_j x_k = 0$ in $n$ integer unknowns $x_1, \dots, x_n$ is encoded in $N(2, q)$ by a system with twice as many variables and $3n$ extra equations, the three equations $[a, y_j] = 1$, $[b, y'_j] = 1$ and $[b, y_j] = [y'_j, a]$ for each unknown (the source writes $3q$ and $1 \le j \le q$, a slip for the number of unknowns), that force each variable into a cyclic subgroup modulo the commutator subgroup, so that commutators multiply exponents. In step $p \ge 3$ the source uses iterated commutators $[R, b, y_j]$ and $[R, y_j, y_k]$ with $R = [a, b, \dots, b]$. Solvability of systems of quadratic Diophantine equations is undecidable by Matiyasevich's theorem, since every Diophantine equation reduces to such a system by introducing auxiliary variables.
+
 ## Depends on
 
 - [Group](../../group-basics/group.md)

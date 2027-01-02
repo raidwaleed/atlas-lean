@@ -28,6 +28,10 @@ $$
 - The expected length of the emitted sequence is $\sum_{i=1}^{L} h(M_i) + \sum_{i=1}^{L-1} \dfrac{h(I_i)}{1 - A(I_i, I_i)}$.
 - For every background distribution, the widths of the stacks of the [HMM logo](logo.md) sum to the expected length, and the part of each stack shaded for the hitting probability is no wider than the stack.
 
+## Proof sketch
+
+For $1\le i<L$ there are three possible ways into $M_{i+1}$ (from $M_i$, from $D_i$, and from $I_i$, which a path leaves for $M_{i+1}$ with probability $\mu_{i+1}$, always in Plan7), and two possible ways of first entering $I_i$ (from $M_i$ and, in the SAM-type topology, from $D_i$), which gives the recursion; self-loops change how long a path stays in $I_i$ but, as $A_{I_i,I_i} < 1$, not whether it leaves. Widths make positions that are often deleted visibly narrow and long insertions visibly wide, information that an ordinary sequence logo of the match emissions discards. Comparing logos of homologous subfamilies (Rab versus Ras GTPases) highlights positions where conservation or insertion behaviour differs.
+
 ## Remarks
 
 The source states its Propositions 1–3 for transition probabilities with $A_{s,t} \ge 0$ and $\sum_t A_{s,t} = 1$ (Background), without the bound $A_{I_i,I_i} < 1$, although its $\mu_i$ (Proposition 1) and its $c(I_i)$ (Proposition 2) divide by $1 - A_{I_{i-1},I_{i-1}}$ and $1 - A_{I_i,I_i}$. Without the bound they fail when an insert state is absorbing. For $L = 2$ in the Plan7 topology, with $A_{B,M_1} = 1$, $A_{M_1,M_2} = A_{M_1,I_1} = 1/2$ and $A_{I_1,I_1} = 1$, a path that enters $I_1$ never reaches $E$, so the only path $B \to \cdots \to E$ of positive probability is $B, M_1, M_2, E$, of probability $1/2$. Taking $h(s)$, as the source computes it, as the sum of the probabilities of the paths $B \to \cdots \to E$ that visit $s$, this gives $h(M_1) = 1/2 \ne A_{B,M_1}$ and $h(D_2) = 0 \ne 1 - h(M_2)$, and $\mu_2$ and $c(I_1)$ are $0/0$.

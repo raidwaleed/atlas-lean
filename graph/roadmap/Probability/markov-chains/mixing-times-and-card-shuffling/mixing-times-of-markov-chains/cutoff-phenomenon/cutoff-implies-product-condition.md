@@ -1,22 +1,24 @@
-# Total-variation cutoff implies the product condition
+# Total-variation cutoff and the Peres product condition
 
-For reversible chains, the spectral lower bound on mixing times shows that total-variation cutoff forces $t_{\mathrm{rel}} = o(t_{\mathrm{mix}})$.
+For finite irreducible aperiodic reversible chains, the spectral lower bound on mixing times shows that total-variation cutoff with centres that tend to infinity forces $t_{\mathrm{rel}} = o(t_{\mathrm{mix}})$.
 
-Let $(P_n)$ be a sequence of finite irreducible aperiodic reversible Markov chains with relaxation times $t_{\mathrm{rel}}^{(n)}$ and mixing times $t_{\mathrm{mix}}^{(n)}(\varepsilon)$. Because every reversible chain obeys the spectral lower bound
+Let $(P_n)$ be a sequence of finite irreducible aperiodic reversible Markov chains. Let $t_{\mathrm{rel}}^{(n)}$ be the relaxation time, the reciprocal of the absolute spectral gap, and for $\varepsilon>0$ let $t_{\mathrm{mix}}^{(n)}(\varepsilon)$ be the first time $k\ge0$ at which the largest total-variation distance to stationarity is at most $\varepsilon$; write $t_{\mathrm{mix}}^{(n)}=t_{\mathrm{mix}}^{(n)}(1/4)$. Each of these chains obeys, for every $\varepsilon>0$, the spectral lower bound
 
 $$
-t_{\mathrm{mix}}^{(n)}(\varepsilon) \ge \bigl(t_{\mathrm{rel}}^{(n)} - 1\bigr) \log\left(\frac{1}{2\varepsilon}\right),
+t_{\mathrm{mix}}^{(n)}(\varepsilon) \ge \bigl(t_{\mathrm{rel}}^{(n)} - 1\bigr) \log\left(\frac{1}{2\varepsilon}\right).
 $$
 
-total-variation cutoff necessarily implies the product condition.
+If the largest total-variation distances to stationarity of the chains exhibit cutoff, with centres that tend to infinity, then the sequence satisfies the Peres product condition.
 
 ## Depends on
 
-- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Cutoff for a family of distance profiles](../has-cutoff.md)
+- [Peres product condition for reversible finite Markov chains](peres-product-condition.md)
 
 ## Proof depends on
 
-- [Cutoff window and the product condition](aldous-diaconis-cutoff-window-and-product-condition.md)
+- [Peres product condition in terms of relaxation times](peres-product-condition-and-relaxation-times.md)
+- [Relaxation time controls mixing: upper and lower bounds](../../mixing-time-bounds/spectral-bounds-on-mixing-times/relaxation-time-mixing-bounds.md)
 
 ## Sources
 

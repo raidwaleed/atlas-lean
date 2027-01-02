@@ -102,7 +102,11 @@ private theorem shift_to_prime {a b c d : ℤ} (hdet : a * d - b * c = 1) (hc : 
   obtain ⟨r, hr⟩ := Int.natAbs_dvd.mp (Int.modEq_iff_dvd.mp hcon.symm)
   exact ⟨p, r, hp, hp', by linear_combination hr⟩
 
-private theorem product_transform {N L m : ℕ} (hN : 16 * L ∣ N)
+namespace Internal
+
+/- The transformation of the theta product under a matrix of `Γ₀(N)`, for `16L ∣ N` and an
+even integer character giving the quadratic symbol of `L` at odd primes coprime to `N`. -/
+public theorem product_transform {N L m : ℕ} (hN : 16 * L ∣ N)
     (hL : 0 < L) (hm : 0 < m) (ε : DirichletCharacter ℤ N) (heven : ε (-1) = 1)
     (hε : ∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → p.Coprime N →
       ε p = quadraticChar (ZMod p) L)
@@ -168,6 +172,10 @@ private theorem product_transform {N L m : ℕ} (hN : 16 * L ∣ N)
   have hp2 : p ≠ 2 := by omega
   rw [product_at_prime hp2 hz0 hz' (a * r + b) c hbc (hden ▸ hn) he' L m hm hL hpL hc',
     hden, per, ← hε p hp2 hcp, hdp]
+
+end Internal
+
+open Internal
 
 /-- For `L = 3 * 2^α` with positive `α`, `16L ∣ N`, and positive `m`, the product with
 `4m` factors transforms in weight `2m` on `Γ₀(N)` with an integer character. -/
@@ -331,7 +339,10 @@ private theorem product_bound {L m : ℕ} (hL : 0 < L) (hm : 0 < m)
     (pow_le_pow_left₀ (sq_nonneg _) h _) (by positivity) (by positivity)) ?_
   rw [← pow_succ', Nat.sub_add_cancel (by omega), show 2 * m * 2 = 4 * m by omega]
 
-private theorem bounded_slash {N L m : ℕ} [NeZero N] (hL : 0 < L) (hm : 0 < m)
+namespace Internal
+
+/- The slash of the theta product by any matrix is bounded at infinity, given a period. -/
+public theorem bounded_slash {N L m : ℕ} [NeZero N] (hL : 0 < L) (hm : 0 < m)
     (γ : SL(2, ℤ)) (f : ℍ → ℂ) (hf : ∀ z : ℍ, f z = thetaProduct L m z)
     (hp : Function.Periodic ((f ∣[(↑(2 * m : ℕ) : ℤ)] γ) ∘ ofComplex) (N : ℂ)) :
     IsBoundedAtImInfty (f ∣[(↑(2 * m : ℕ) : ℤ)] γ) := by
@@ -350,7 +361,8 @@ private theorem bounded_slash {N L m : ℕ} [NeZero N] (hL : 0 < L) (hm : 0 < m)
     ← div_eq_mul_inv, div_le_iff₀ (by positivity), ← mul_pow, mul_assoc]
   exact hb
 
-private theorem product_holo {L : ℕ} (hL : 0 < L) (m : ℕ) :
+/- The theta product is holomorphic on the upper half-plane. -/
+public theorem product_holo {L : ℕ} (hL : 0 < L) (m : ℕ) :
     MDiff (fun z : ℍ => thetaProduct L m z) := by
   rw [UpperHalfPlane.mdifferentiable_iff]
   suffices DifferentiableOn ℂ (thetaProduct L m) {z | 0 < z.im} from
@@ -364,6 +376,8 @@ private theorem product_holo {L : ℕ} (hL : 0 < L) (m : ℕ) :
   have hs (a : ℕ) (ha : 0 < a) : DifferentiableAt ℂ (signedTheta a) z :=
     ((ht (4 * a) (by positivity)).const_mul 2).sub (ht a ha)
   exact ((hs L hL).mul ((hs 1 one_pos).pow _)).differentiableWithinAt
+
+end Internal
 
 /-- For positive `α,m` and nonzero `N` divisible by `16 * (3 * 2^α)`, the product
 with index `3 * 2^α` and `4m` factors defines a modular form of weight `2m` on `Γ₁(N)`
@@ -424,7 +438,10 @@ private theorem sum_squares (z : ℍ) (a : ℕ) (ha : 0 < a) :
   congr 2
   ring
 
-private theorem sum_signed (z : ℍ) (a : ℕ) (ha : 0 < a) :
+namespace Internal
+
+/- The expansion of the signed theta factor of index `a` in powers of `𝕢 1 z ^ a`. -/
+public theorem sum_signed (z : ℍ) (a : ℕ) (ha : 0 < a) :
     HasSum (fun n : ℕ => ((coeff n S : ℤ) : ℂ) * (𝕢 1 z ^ a) ^ n) (signedTheta a z) := by
   let f (n : ℕ) := (if n = 0 then (1 : ℂ) else 2) * (𝕢 1 z ^ a) ^ (n ^ 2)
   have hE : HasSum (fun n => if Even n then f n else 0) (jacobiTheta (2 * ↑(4 * a : ℕ) * z)) := by
@@ -461,6 +478,8 @@ private theorem sum_signed (z : ℍ) (a : ℕ) (ha : 0 < a) :
   · rw [ite_eq_right (Nat.not_even_iff_odd.mpr ho), (ho.pow (n := 2)).neg_one_pow]
     push_cast
     ring
+
+end Internal
 
 /-- If a complex power series sums at `q^a`, for positive `a`, its expansion
 by `a` sums to the same value at `q`. -/

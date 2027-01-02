@@ -3,8 +3,10 @@
 Let $C$ be a class of functions $X \to \{0,1\}$ on a countable domain $X$ with measurable singletons, and let every finite set shattered by $C$ have at most $d$ points. For every distribution $D$ on $X \times \{0,1\}$, every empirical risk minimizer $A$ for $C$ (0-1 loss) on $m$ i.i.d. examples satisfies
 
 $$
-D^m\big(\mathrm{err}_D(A(S)) > \inf_{c \in C} \mathrm{err}_D(c) + \varepsilon\big) \le 4\,\Pi_C(2m)\, e^{-m\varepsilon^2/32}.
+D^m\big(\mathrm{err}_D(A(S)) > \inf_{c \in C} \mathrm{err}_D(c) + \varepsilon\big) \le 4\,\Pi_C(\min\{2m,|X|\})\, e^{-m\varepsilon^2/32}.
 $$
+
+The minimum is $2m$ unless $X$ has fewer than $2m$ points, where the growth function at $2m$ is $0$.
 
 Hence for $\varepsilon, \delta \in (0,1)$ every ERM is an agnostic $(\varepsilon, \delta)$-PAC learner from
 
@@ -16,7 +18,7 @@ examples, and $C$ has the uniform convergence property with threshold $\lceil (1
 
 ## Proof sketch
 
-Apply the Vapnik-Chervonenkis inequality at accuracy $\varepsilon/2$: on an $\varepsilon/2$-representative sample every empirical risk minimizer is within $\varepsilon$ of the best error in the class. Sauer's lemma and elementary estimates give the sample size.
+Apply the Vapnik-Chervonenkis inequality for labelled examples, with the factor $\Pi_C(\min\{2m,|X|\})$, at accuracy $\varepsilon/2$: on an $\varepsilon/2$-representative sample every empirical risk minimizer is within $\varepsilon$ of the best error in the class. Sauer's lemma and elementary estimates give the sample size.
 
 ## Depends on
 

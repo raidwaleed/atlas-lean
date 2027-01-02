@@ -54,52 +54,37 @@ private lemma vertex_view (R : Reserve G (Block l k)) (x : Config G) (h : G) :
 private noncomputable def flips (R : Reserve G (Block l k)) (M : Finset G) : Config G :=
   ∑ g ∈ M, R.mask g lastBit
 
-open Classical in
-private lemma flips_spec (R : Reserve G (Block l k)) {x : Config G} {M : Finset G}
-    (hm : ∀ g ∈ M, view g x ∈ R.event) :
+/-- For a reserve on a group and an allocation for its supply, if every site of the finite
+set `M` is marked in `x`, flipping its last bits preserves all marks and allocated edges
+and toggles the vertex labels exactly on `M`. -/
+private lemma flip_data {M : Finset G} {x : Config G} (hm : ∀ g ∈ M, view g x ∈ R.event) :
     (∀ g, view g (x + flips R M) ∈ R.event ↔ view g x ∈ R.event) ∧
-      ∀ g, view g x ∈ R.event →
-        R.bits (x + flips R M) g = R.bits x g + if g ∈ M then lastBit else 0 := by
+      A.edge (x + flips R M) = A.edge x ∧
+      vertex R (x + flips R M) = vertex R x + changeBits M := by
   classical
-  constructor
-  · induction M using Finset.induction_on with
+  have he : ∀ g, view g (x + flips R M) ∈ R.event ↔ view g x ∈ R.event := by
+    induction M using Finset.induction_on with
     | empty => simp [flips]
     | @insert g M hg ih =>
       have hh := ih (fun i hi => hm i (mem_insert_of_mem hi))
       intro i
       rw [flips, sum_insert hg, add_comm (R.mask g _), ← add_assoc]
       exact (R.mask_marks g lastBit ((hh g).mpr (hm _ (mem_insert_self _ _))) i).trans (hh i)
-  · intro g hg
-    rw [R.bits_add]
-    congr 1
-    funext j
-    change (∑ a ∈ M, R.mask a lastBit) (g * R.pos j) = _
-    refine (Finset.sum_apply (g * R.pos j) M (fun a => (R.mask a lastBit : G → Fin 2))).trans ?_
-    have hz (a) (ha : a ∈ M) (hne : a ≠ g) : R.mask a lastBit (g * R.pos j) = 0 :=
-      congrFun (R.bits_other (hm _ ha) hg hne lastBit) j
-    by_cases h : g ∈ M
-    · rw [sum_eq_single_of_mem g h hz]
-      simp only [h, ↓reduceIte]
-      exact congrFun (R.bits_mask g lastBit) j
-    · rw [sum_eq_zero (fun a ha => hz a ha (ne_of_mem_of_not_mem ha h))]
-      simp [h]
-
-private lemma flip_data {M : Finset G} {x : Config G} (hm : ∀ g ∈ M, view g x ∈ R.event) :
-    A.edge (x + flips R M) = A.edge x ∧
-      vertex R (x + flips R M) = vertex R x + changeBits M := by
-  classical
-  obtain ⟨he, hb⟩ := flips_spec R hm
+  have hb (g) (hg : view g x ∈ R.event) :
+      R.bits (x + flips R M) g = R.bits x g + if g ∈ M then lastBit else 0 := by
+    have hs : R.bits (flips R M) g = ∑ a ∈ M, R.bits (R.mask a lastBit) g := by
+      funext j
+      simp only [flips, Reserve.bits, Finset.sum_apply]
+    rw [R.bits_add, hs, sum_eq_ite g (fun a ha hne => R.bits_other (hm a ha) hg hne lastBit),
+      R.bits_mask]
   have hf : available R w (x + flips R M) = available R w x := by
     ext e
     simp only [available, Set.mem_ofPred_eq, he]
-    apply and_congr_right
-    intro h
-    have h0 : test e.2 (lastBit (k := k)) = 0 := by funext; simp [test, lastBit]
-    have hz : test e.2 (0 : Block l k → Fin 2) = 0 := by funext; simp [test]
-    unfold passes
-    rw [hb _ h, test_add]
-    split <;> simp [h0, hz]
-  constructor
+    refine and_congr_right fun h => ?_
+    have ht : test e.2 (if e.1 ∈ M then lastBit (k := k) else 0) = 0 := by
+      funext t; simp [test, ite_apply, lastBit]
+    simp only [passes, hb _ h, test_add, ht, add_zero]
+  refine ⟨he, ?_, ?_⟩
   · apply A.fixed _ _ he
     intro g i; rw [supply_view, supply_view, hf]
   · funext g
@@ -123,13 +108,6 @@ private lemma request_injective (R : Reserve G (Block l k)) (x : Config G) :
   simp only [request, Prod.mk.injEq, Nat.pair_eq_pair] at he
   rw [he.2.1] at he
   exact Prod.ext (mul_right_cancel he.1) he.2.2
-
-private lemma request_mark (R : Reserve G (Block l k)) (hu : Function.Surjective u)
-    {x : Config G} (hx : ∃ g, view g x ∈ R.event) (a : G × ℕ) :
-    view (request u R x a).1 x ∈ R.event := by
-  obtain ⟨g, hg⟩ := hx
-  obtain ⟨n, hn⟩ := hu (a.1⁻¹ * g)
-  exact first_spec (p := fun i => view (a.1 * u i) x ∈ R.event) ⟨n, by simpa [hn]⟩
 
 private noncomputable def readout (x z : Config G) (a : G × ℕ) : Fin 2 :=
   let p := request u R x a
@@ -155,20 +133,6 @@ private lemma stream_view (x : Config G) (h g : G) (n : ℕ) :
   simp only [stream, readout, request, hl, vertex_view, saved_view]
   simp [view, mul_assoc]
 
-private lemma readout_fixed {M : Finset G} {x : Config G} (hm : ∀ g ∈ M, view g x ∈ R.event)
-    (z : Config G) : readout A u (x + flips R M) z = readout A u x z := by
-  have hloc (g) : locate u R (x + flips R M) g = locate u R x g := by
-    unfold locate
-    exact congrArg first (funext fun _ => propext ((flips_spec R hm).1 _))
-  funext a
-  simp only [readout, request, hloc, saved_fixed A (flip_data A hm).1]
-
-private lemma stream_flip {M : Finset G} {x : Config G} (hm : ∀ g ∈ M, view g x ∈ R.event) :
-    stream A u (x + flips R M) = stream A u x + readout A u x (changeBits M) := by
-  unfold stream
-  rw [readout_fixed A u hm, (flip_data A hm).2]
-  funext a; simp [readout, saved_add]
-
 private lemma realize (hu : Function.Surjective u) {x : Config G} (hx : Sound A x)
     (hx' : ∃ g, view g x ∈ R.event) (F : Finset (G × ℕ)) (v : F → Fin 2) :
     ∃ M : Finset G, (∀ g ∈ M, view g x ∈ R.event) ∧
@@ -179,9 +143,10 @@ private lemma realize (hu : Function.Surjective u) {x : Config G} (hx : Sound A 
   let q := Function.extend r v (0 : G × ℕ → Fin 2)
   let S := univ.image fun i : F => (r i).1
   have hs : ∀ g ∈ S, view g x ∈ R.event := by
-    intro g hg
-    obtain ⟨i, _, rfl⟩ := mem_image.mp hg
-    exact request_mark u R hu hx' _
+    refine forall_mem_image.mpr fun i _ => ?_
+    obtain ⟨g, hg⟩ := hx'
+    obtain ⟨n, hn⟩ := hu (i.val.1⁻¹ * g)
+    exact first_spec (p := fun j => view (i.val.1 * u j) x ∈ R.event) ⟨n, by simpa [hn]⟩
   let N := univ.sup fun i : F => (r i).2
   obtain ⟨M, hm, he⟩ := lift_pattern A hx S hs (N + 1) (fun g n => q (g, n))
   refine ⟨M, hm, funext fun i => ?_⟩
@@ -189,38 +154,35 @@ private lemma realize (hu : Function.Surjective u) {x : Config G} (hx : Sound A 
   exact (he _ (mem_image_of_mem _ (mem_univ i)) _ hi).trans (hr.extend_apply v _ i)
 
 omit [Group G] in
+/-- Let the measurable sets `H n` cover almost every binary configuration. If on each `H n`
+adding the mask `m n` preserves membership in every `H j` and takes membership in `P` to
+membership in `Q` and conversely, the measurable sets `P` and `Q` have equal fair product mass. -/
 private lemma equal_by_masks (H : ℕ → Set (Config G)) (m : ℕ → Config G)
     (hH : ∀ n, MeasurableSet (H n)) (hc : ∀ᵐ x ∂twoShiftMeasure G, ∃ n, x ∈ H n)
-    (hfix : ∀ n x, x ∈ H n → ∀ j, x + m n ∈ H j ↔ x ∈ H j)
     {P Q : Set (Config G)} (hP : MeasurableSet P) (hQ : MeasurableSet Q)
-    (he : ∀ n x, x ∈ H n → (x ∈ P ↔ x + m n ∈ Q)) : twoShiftMeasure G P = twoShiftMeasure G Q := by
-  let pick := fun x => first (fun n => x ∈ H n)
-  let T (n : ℕ) := H n ∩ {x | pick x = n}
-  have hm : Measurable pick := measurable_first _ hH
-  have ht (n) : MeasurableSet (T n) := (hH n).inter (hm (measurableSet_singleton n))
-  have hcover : twoShiftMeasure G (⋃ n, T n)ᶜ = 0 := by
-    apply (ae_iff (p := fun x => x ∈ ⋃ n, T n)).mp
-    filter_upwards [hc] with x hx
-    exact Set.mem_iUnion.mpr ⟨pick x, first_spec hx, rfl⟩
+    (he : ∀ n x, x ∈ H n → (∀ j, x + m n ∈ H j ↔ x ∈ H j) ∧ (x ∈ P ↔ x + m n ∈ Q)) :
+    twoShiftMeasure G P = twoShiftMeasure G Q := by
+  have ht := MeasurableSet.disjointed hH
+  have hcover : twoShiftMeasure G (⋃ n, H n)ᶜ = 0 :=
+    ae_iff.mp (hc.mono fun _ hx => Set.mem_iUnion.mpr hx)
   have hpart (B : Set (Config G)) (hB : MeasurableSet B) :
-      twoShiftMeasure G B = ∑' n, twoShiftMeasure G (B ∩ T n) := by
-    rw [← measure_inter_conull hcover, Set.inter_iUnion]
-    exact measure_iUnion (fun i j h => Set.disjoint_left.mpr fun _ hx hy =>
-      h (hx.2.2.symm.trans hy.2.2)) (fun n => hB.inter (ht n))
+      twoShiftMeasure G B = ∑' n, twoShiftMeasure G (B ∩ disjointed H n) := by
+    rw [← measure_inter_conull hcover, ← iUnion_disjointed, Set.inter_iUnion]
+    exact measure_iUnion (fun i j h => (disjoint_disjointed H h).mono
+      Set.inter_subset_right Set.inter_subset_right) (fun n => hB.inter (ht n))
   rw [hpart P hP, hpart Q hQ]
   refine tsum_congr fun n => ?_
-  have hshift (x : Config G) (hx : x ∈ T n) : x + m n ∈ T n := by
-    have hp : pick (x + m n) = pick x := congrArg first
-      (funext fun j => propext (hfix n x hx.1 j))
-    exact ⟨(hfix n x hx.1 n).mpr hx.1, hp.trans hx.2⟩
+  have hshift (x : Config G) (hx : x ∈ disjointed H n) : x + m n ∈ disjointed H n := by
+    simpa only [disjointed_eq_inter_compl, Set.mem_inter_iff, Set.mem_iInter, Set.mem_compl_iff,
+      (he n x hx.1).1] using hx
   rw [← (preserving_add (m n)).measure_preimage (hQ.inter (ht n)).nullMeasurableSet]
   congr 1
   ext x
-  have h₂ : x + m n ∈ T n → x ∈ T n := fun hx => by
+  have hmem : x + m n ∈ disjointed H n ↔ x ∈ disjointed H n := by
     have h0 : m n + m n = 0 := funext fun _ => bit_twice _
-    simpa [add_assoc, h0] using hshift _ hx
-  exact ⟨fun h => ⟨(he n x h.2.1).mp h.1, hshift _ h.2⟩,
-    fun h => ⟨(he n x (h₂ h.2).1).mpr h.1, h₂ h.2⟩⟩
+    exact ⟨fun hx => by simpa [add_assoc, h0] using hshift _ hx, hshift x⟩
+  simp only [Set.mem_preimage, Set.mem_inter_iff, hmem]
+  exact and_congr_left fun hx => (he n x hx.1).2
 
 private lemma equal_patterns [Countable G] [Infinite G] (hu : Function.Surjective u)
     (hR : 0 < (twoShiftMeasure G).real R.event) (F : Finset (G × ℕ)) (v z : F → Fin 2) :
@@ -230,28 +192,34 @@ private lemma equal_patterns [Countable G] [Infinite G] (hu : Function.Surjectiv
   obtain ⟨m, hm⟩ := exists_surjective_nat (Finset G)
   let H (n : ℕ) := {x | (∀ g ∈ m n, view g x ∈ R.event) ∧
     F.restrict (readout A u x (changeBits (m n))) = z - v}
-  have hmeas : Measurable fun x => F.restrict (stream A u x) :=
-    Measurable.of_eval fun _ => (measurable_readout A u (measurable_vertex R)).eval
+  have hfiber {b : Config G → Config G} (hb : Measurable b) (a : F → Fin 2) :
+      MeasurableSet {x | F.restrict (readout A u x (b x)) = a} :=
+    (F.measurable_restrict.comp (measurable_readout A u hb)) (measurableSet_singleton a)
   have hH (n : ℕ) : MeasurableSet (H n) := by
     have h : MeasurableSet {x | ∀ g ∈ m n, view g x ∈ R.event} := by
       simp only [← Set.iInter_ofPred]
       exact MeasurableSet.iInter fun g => MeasurableSet.iInter fun _ =>
         R.measurable_event.preimage (measurable_view g)
-    have h' : Measurable fun x => F.restrict (readout A u x (changeBits (m n))) :=
-      Measurable.of_eval fun _ => (measurable_readout A u measurable_const).eval
-    exact h.inter (measurableSet_eq_fun h' measurable_const)
-  refine equal_by_masks H (fun n => flips R (m n)) hH ?_ ?_
-    (measurableSet_eq_fun hmeas measurable_const) (measurableSet_eq_fun hmeas measurable_const) ?_
+    exact h.inter (hfiber (measurable_const (a := changeBits (m n))) (z - v))
+  refine equal_by_masks H (fun n => flips R (m n)) hH ?_
+    (hfiber (measurable_vertex R) v) (hfiber (measurable_vertex R) z) ?_
   · have hr : twoShiftMeasure G R.event ≠ 0 := fun h => by simp [Measure.real, h] at hR
     filter_upwards [sound_ae A, hit R.measurable_event hr] with x hx hx'
     obtain ⟨M, hM⟩ := realize A u hu hx hx' F (z - v)
     obtain ⟨n, rfl⟩ := hm M
     exact ⟨n, hM⟩
-  · intro n x hx j
-    have hf := (flips_spec R hx.1).1
-    simp only [H, Set.mem_ofPred_eq, hf, readout_fixed A u hx.1]
   · intro n x hx
-    simp only [Set.mem_ofPred_eq, stream_flip A u hx.1]
+    obtain ⟨hf, hedge, hv⟩ := flip_data A hx.1
+    have hread (b) : readout A u (x + flips R (m n)) b = readout A u x b := by
+      funext a
+      simp only [readout, request, locate, hf, saved_fixed A hedge]
+    constructor
+    · intro j; simp only [H, Set.mem_ofPred_eq, hf, hread]
+    have hs : stream A u (x + flips R (m n)) = stream A u x + readout A u x (changeBits (m n)) := by
+      unfold stream
+      rw [hread, hv]
+      funext a; simp [readout, saved_add]
+    simp only [Set.mem_ofPred_eq, hs]
     change F.restrict (stream A u x) = v ↔ F.restrict (stream A u x) +
       F.restrict (readout A u x (changeBits (m n))) = z
     rw [hx.2, ← eq_sub_iff_add_eq, sub_sub_cancel]
@@ -272,7 +240,7 @@ public theorem exists_streams [Countable G] (hna : ¬ IsAmenable G) :
   let ν := uniformOn (Set.univ : Set (Fin 2))
   refine ((Measure.isProjectiveLimit_infinitePi (fun _ : G × ℕ => ν)).unique ?_).symm
   intro F
-  have hm : Measurable (F.restrict ∘ stream A u) := Measurable.of_eval fun _ => hy.eval
+  have hm : Measurable (F.restrict ∘ stream A u) := F.measurable_restrict.comp hy
   rw [Measure.map_map (measurable_restrict _) hy]
   refine Measure.ext_of_singleton fun z => ?_
   rw [Measure.map_apply hm (measurableSet_singleton _), Measure.pi_singleton]

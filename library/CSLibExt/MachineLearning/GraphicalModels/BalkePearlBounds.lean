@@ -1456,7 +1456,7 @@ private theorem bp_aux_map_fiber {U : Type*} [Fintype U] (v : U →₀ ℝ) (g :
       Finsupp.sum_fintype v (fun a m => (Finsupp.single (g a) m) t) (fun u => by simp)]
     apply Finset.sum_congr rfl
     intro u _
-    simp only [Finsupp.single_apply]
+    simp only [Finsupp.single_apply, eq_comm]
   have hpush : ∀ t : RespType,
       (if P t then (∑ u : U, if g u = t then v u else 0) else 0)
         = ∑ u : U, (if P t then (if g u = t then v u else 0) else 0) := by

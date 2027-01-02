@@ -2,6 +2,9 @@
 
 Sheaves of differential operators on complex manifolds and charts, their opposite and conjugate rings, right D-modules and their coordinate operators, holomorphic coefficient restriction, top forms and volume frames, ring sheaves as monoids, and products with the projective line.
 
+Mathematics Subject Classification (MSC2020): 32C38.
+
+- [Analytic D-modules: core results](analytic-d-modules-core-results.md)
 - [Analytic differential operators on complex charts and their formal transpose](analytic-chart-differential-operators/README.md)
 - [Canonical identification of the opposite ring of differential operators](canonical-opposite-rings/README.md)
 - [Antiholomorphic coefficient sheaves and their rings of differential operators](conjugate-holomorphic-coefficients/README.md)

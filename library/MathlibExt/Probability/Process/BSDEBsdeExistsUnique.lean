@@ -116,7 +116,7 @@ private lemma energy_add_increment {M : ℝ≥0 → Ω → ℝ} (hM : Martingale
     apply integral_congr_ae
     filter_upwards [condExp_mul_of_stronglyMeasurable_left hm.stronglyMeasurable hmul
       (hD.integrable one_le_two), condExp_sub (hM.integrable b) (hM.integrable a) (F a),
-      hM.2 a b hab] with ω e f h
+      hM.condExp_ae_eq hab] with ω e f h
     rw [condExp_of_stronglyMeasurable (F.le a) (hM.1 a) (hM.integrable a)] at f
     change P[D | F a] ω = _ at f
     rw [e, Pi.mul_apply, f, Pi.sub_apply, h, sub_self, mul_zero]
@@ -260,8 +260,8 @@ private lemma energy_transfer {M : ℝ≥0 → Ω → ℝ} (hM : Martingale M F 
   have hsm := ((hY.adapted a).mono (F.le a) le_rfl).aestronglyMeasurable.add
     (hb.sub ha).aestronglyMeasurable
   have hmem : MemLp (Y a + D) 2 P := by
-    apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
-      (by norm_num) (by norm_num) hsm).mpr
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).mpr
+      ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num) hsm).mpr ?_)
     simpa only [energy, ENNReal.toReal_ofNat, ENNReal.rpow_two] using
       bound.trans_lt hf.lt_top
   have hy : MemLp (Y a) 2 P := by simpa [D] using hmem.sub (hb.sub ha)
@@ -510,8 +510,9 @@ private lemma progressive_modification (hF : IsAugmentedBrownianFiltration P F B
 omit [IsProbabilityMeasure P] in
 private lemma mem_two {X : Ω → ℝ} (hm : Measurable X) (hf : energy P X ≠ ∞) :
     MemLp X 2 P := by
-  apply (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
-    hm.aestronglyMeasurable).mpr
+  refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).mpr
+    ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
+      hm.aestronglyMeasurable).mpr ?_)
   simpa only [energy, ENNReal.toReal_ofNat, ENNReal.rpow_two] using hf.lt_top
 
 omit [IsProbabilityMeasure P] in
@@ -1510,7 +1511,7 @@ private lemma representation (hB : IsBrownianReal B P)
         (independent_augmented hB hF) (K := 0) (by simp)]
       exact (itoIntegral_ae_eq ..).symm.trans (zero_gain hB hF 0)
     rw [← integral_condExp (F.le 0)]
-    exact integral_eq_zero_of_ae ((hM.2 0 T zero_le).trans e)
+    exact integral_eq_zero_of_ae ((hM.condExp_ae_eq zero_le).trans e)
   have hm0 : ∫ ω, X ω ∂P = 0 := by
     unfold X
     rw [integral_sub (hv.integrable one_le_two) (hM.integrable T),

@@ -6,11 +6,11 @@ $$
 |P| \le \left(\frac{8}{\varepsilon}\right)^{2d},
 $$
 
-a bound independent of $m$. More precisely (subsampling step), if $2 \ln |P| < \varepsilon k$ for an integer $k$, then some $k$ positions, possibly repeated, already distinguish all members of $P$, so $|P| \le \Pi_C(k)$, where $\Pi_C$ is the growth function. Consequently every finite set of realized labelings contains an $\varepsilon$-separated subset whose Hamming balls of radius $\varepsilon m$ cover it, and this covering net has at most $(8/\varepsilon)^{2d}$ points.
+a bound independent of $m$. More precisely (subsampling step), if $P$ is nonempty and $2 \ln |P| < \varepsilon k$ for an integer $k$, then some $k$ positions, possibly repeated, already distinguish all members of $P$, so $|P| \le \Pi_C(\min\{k,|X|\})$, where $\Pi_C$ is the growth function. The minimum is $k$ unless $X$ has fewer than $k$ points, where the growth function at $k$ is $0$. Consequently every finite set of realized labelings contains an $\varepsilon$-separated subset whose Hamming balls of radius $\varepsilon m$ cover it, and this covering net has at most $(8/\varepsilon)^{2d}$ points.
 
 ## Proof sketch
 
-A uniformly random $k$-tuple of positions fails to separate a fixed pair of $\varepsilon$-separated labelings with probability at most $(1-\varepsilon)^k \le e^{-\varepsilon k}$, so when $|P|^2 e^{-\varepsilon k} < 1$ a union bound over pairs yields a tuple separating all pairs; the restricted labelings are then distinct, giving $|P| \le \Pi_C(k)$. Choosing $k = \lfloor 2\ln|P|/\varepsilon \rfloor + 1$ and the Sauer bound $\Pi_C(k) \le e^{k/T} T^d$ with $T = 4/\varepsilon$ and solving for $|P|$ gives $(8/\varepsilon)^{2d}$.
+Let $P$ be nonempty. A uniformly random $k$-tuple of positions fails to separate a fixed pair of $\varepsilon$-separated labelings with probability at most $(1-\varepsilon)^k \le e^{-\varepsilon k}$, so when $|P|^2 e^{-\varepsilon k} < 1$ a union bound over pairs yields a tuple separating all pairs; the restricted labelings are then distinct, and the tuple has at most $\min\{k,|X|\}$ distinct points, giving $|P| \le \Pi_C(\min\{k,|X|\})$. Choosing $k = \lfloor 2\ln|P|/\varepsilon \rfloor + 1$ and the Sauer bound $\Pi_C(\min\{k,|X|\}) \le e^{k/T} T^d$ with $T = 4/\varepsilon$ and solving for $|P|$ gives $(8/\varepsilon)^{2d}$.
 
 ## Depends on
 

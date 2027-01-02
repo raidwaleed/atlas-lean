@@ -1,6 +1,6 @@
 # Fluctuation scaling exponent of semipushed waves
 
-**Setting.** For a stochastic expansion front with carrying capacity $N$ governed by the reaction–diffusion model of the [classification of expansion waves by the velocity ratio](classification-of-expansion-waves-by-the-velocity-ratio.md), with demographic (number) fluctuations, let $\Lambda$ be the rate at which neutral genetic diversity (average heterozygosity $H$) at the front decays, $H(t) \propto e^{-\Lambda t}$, and let $D_f$ be the diffusion constant of the front position. Write $\Lambda \propto N^{\alpha_H}$ and $D_f \propto N^{\alpha_D}$ for large $N$.
+**Setting.** For a stochastic expansion front with carrying capacity $N$ governed by the reaction–diffusion model of the [classification of expansion waves by the velocity ratio](classification-of-expansion-waves.md), with demographic (number) fluctuations, let $\Lambda$ be the rate at which neutral genetic diversity (average heterozygosity $H$) at the front decays, $H(t) \propto e^{-\Lambda t}$, and let $D_f$ be the diffusion constant of the front position. Write $\Lambda \propto N^{\alpha_H}$ and $D_f \propto N^{\alpha_D}$ for large $N$.
 
 **Result.** Both quantities scale with the same exponent, which depends only on $v/v_F$:
 
@@ -17,7 +17,7 @@ For pulled waves the power-law exponent is $0$ and the decay is logarithmic, $\L
 
 ## Depends on
 
-- [Classification of expansion waves by the velocity ratio](classification-of-expansion-waves-by-the-velocity-ratio.md)
+- [Classification of expansion waves by the velocity ratio](classification-of-expansion-waves.md)
 
 ## Expansion
 

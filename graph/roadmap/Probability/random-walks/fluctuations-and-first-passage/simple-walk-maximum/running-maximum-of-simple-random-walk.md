@@ -1,80 +1,48 @@
-# Running maximum of a fair simple random walk
+# First passage times and the running maximum of a simple random walk
 
-The fair simple random walk moves one unit up or down with equal probability at each step. This page defines the walk, its running maximum $M_n$, and its first passage time $T_a$ to a positive level $a$. It also records that every path of fixed length $n$ is equally likely. That uniformity lets later pages compute laws of $M_n$ by counting lattice paths.
+A walk on the integers that starts at zero and has steps $\pm1$ cannot jump over an integer level. So, for every positive integer level, it has reached the level by time $n$ exactly when its running maximum at time $n$ is at least the level.
 
-## Definition
+## Statement
 
-Let $(\Omega,\mathcal{F},\mathbb{P})$ be a probability space carrying an infinite sequence $\xi_1,\xi_2,\dots$ of independent random variables taking values in $\{-1,+1\}$, with
-
-$$
-\mathbb{P}(\xi_i = +1) = \mathbb{P}(\xi_i = -1) = \tfrac12, \qquad i \ge 1.
-$$
-
-**Fair simple random walk.** Set $S_0 = 0$ and, for every integer $n \ge 1$,
+Let $(S_k)_{k\ge0}$ be a sequence of integers with $S_0=0$ and $|S_k-S_{k-1}|=1$ for every integer $k\ge1$, for instance a path of the fair simple random walk. For an integer $n\ge0$ let
 
 $$
-S_n = \xi_1 + \xi_2 + \dots + \xi_n .
+M_n=\max_{0\le k\le n}S_k
 $$
 
-**Running maximum.** For every integer $n \ge 0$,
+be its [running maximum](running-maximum.md), which includes time zero, and for an integer $a\ge1$ let
 
 $$
-M_n = \max_{0 \le k \le n} S_k .
+T_a=\min\{k\ge0 : S_k=a\},\qquad \min\emptyset=\infty,
 $$
 
-The index range includes $k = 0$, so $M_0 = 0$.
-
-**First passage time.** For an integer level $a \ge 1$,
+be its [first passage time](first-passage-time.md) to $a$. Then, for all integers $n\ge0$ and $a\ge1$,
 
 $$
-T_a = \min\{k \ge 0 : S_k = a\},
+T_a\le n\quad\Longleftrightarrow\quad M_n\ge a.
 $$
 
-with the convention $\min \emptyset = +\infty$. Then $T_a$ takes values in $\{1,2,\dots\} \cup \{+\infty\}$. Since $S_0 = 0 < a$, the value $T_a = 0$ never occurs. This page does not claim that $T_a < \infty$ almost surely; that recurrence statement is a separate result.
+For a random walk whose [positions](walk-position.md) are $S_0=0$ and $S_k=\xi_1+\cdots+\xi_k$, with random steps $\xi_i\in\{-1,+1\}$, this says that the events $\{T_a\le n\}$ and $\{M_n\ge a\}$ are equal. No independence or fairness of the steps is needed.
+
+## Proof sketch
+
+If $T_a\le n$, then $M_n\ge S_{T_a}=a$. Conversely, let $M_n\ge a$, and let $k\le n$ be the least index with $S_k\ge a$. Since $S_0=0 < a$, we have $k\ge1$ and $S_{k-1}\le a-1$, so $S_k\le a$. Hence $S_k=a$ and $T_a\le k\le n$.
 
 ## Remarks
 
-These facts follow directly from the definitions, for each integer $n \ge 0$ and each integer $a \ge 1$.
-
-**Range and parity.** $|S_k - S_{k-1}| = 1$ for $k \ge 1$, so $S_k \equiv k \pmod 2$ and $|S_k| \le k$. The maximum $M_n$ is an integer with
-
-$$
-\max(0, S_n) \le M_n \le n .
-$$
-
-It is nondecreasing in $n$ and increases by at most one per step: $M_{n+1} - M_n \in \{0,1\}$.
-
-**Passage time and maximum.** Steps have size one, so the walk cannot jump over level $a$. Hence
-
-$$
-\{T_a \le n\} = \{M_n \ge a\}.
-$$
-
-In particular, $\{T_a \le n\}$ depends only on $\xi_1,\dots,\xi_n$, so $T_a$ is a stopping time for the natural filtration $\mathcal{F}_n = \sigma(\xi_1,\dots,\xi_n)$. A finite value of $T_a$ satisfies $T_a \ge a$ and $T_a \equiv a \pmod 2$.
-
-**Uniform law on paths.** Fix $n \ge 1$. Each step pattern $\varepsilon = (\varepsilon_1,\dots,\varepsilon_n) \in \{-1,+1\}^n$ satisfies
-
-$$
-\mathbb{P}(\xi_1 = \varepsilon_1,\dots,\xi_n = \varepsilon_n) = \prod_{i=1}^{n} \tfrac12 = 2^{-n}.
-$$
-
-The map from $\varepsilon$ to the lattice path $(0, \varepsilon_1, \varepsilon_1+\varepsilon_2, \dots, \varepsilon_1+\dots+\varepsilon_n)$ is a bijection onto the paths of length $n$ with steps $\pm 1$ that start at $0$. So $(S_k)_{0 \le k \le n}$ is uniformly distributed on these $2^n$ paths. Every event $A$ that depends only on $(S_0,\dots,S_n)$, such as $\{M_n \ge a\}$ or $\{M_n \ge a,\ S_n = b\}$, has probability
-
-$$
-\mathbb{P}(A) = \frac{\#\{\text{paths of length } n \text{ in } A\}}{2^n}.
-$$
-
-The denominator $2^n$ is never zero. For $n = 0$ there is one path, and $\mathbb{P}(M_0 = 0) = 1$.
-
-The uniform law on paths explains the reflection argument. Reflecting a path after $T_a$ is a bijection between path sets, so it preserves probabilities exactly. The distribution of $M_n$ that comes out of this argument belongs on a separate theorem page. The walk is fair; with unequal step probabilities, paths that have different endpoints no longer have equal weight, and the counting identity fails.
+- **Range and parity.** For every $k\ge0$, $S_k\equiv k\pmod 2$ and $|S_k|\le k$. For every $n\ge0$, $\max(0,S_n)\le M_n\le n$ and $M_{n+1}-M_n\in\{0,1\}$. A finite value of $T_a$ satisfies $T_a\ge a$ and $T_a\equiv a\pmod 2$; in particular $T_a=0$ never occurs.
+- **Stopping time.** For a random walk, the event $\{T_a\le n\}=\{M_n\ge a\}$ depends only on $\xi_1,\dots,\xi_n$, so $T_a$ is a stopping time for the natural filtration $\mathcal F_n=\sigma(\xi_1,\dots,\xi_n)$. The statement does not say that $T_a < \infty$ almost surely.
+- **Counting paths.** When the steps are independent and take the values $\pm1$ with probability $\tfrac12$ each, every path of length $n$ has probability $2^{-n}$, so events such as $\{M_n\ge a,\ S_n=b\}$ are measured by counting paths; see [Finite path counting](finite-path-counting.md). The [reflection principle](discrete-reflection-principle.md) rests on this: reflecting a path after time $T_a$ is a bijection between sets of paths, so it preserves probabilities. It leads to the [distribution of the maximum](maximum-distribution-of-fair-simple-walk.md). When the steps are independent and each takes the value $+1$ with the same probability $p\ne\tfrac12$, the paths of a given length $n\ge1$ do not all have the same probability, and the counting rule fails.
 
 ## Depends on
 
-None.
+- [Walk Position](walk-position.md)
+- [Running Maximum](running-maximum.md)
+- [First Passage Time](first-passage-time.md)
 
 ## Proof depends on
 
-- [Joint law of a finite independent family](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+None.
 
 ## Sources
 

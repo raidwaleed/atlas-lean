@@ -23,12 +23,19 @@ $$
 ## Proof depends on
 
 - [Leaking complete graph processes](leaking-complete-graph-processes.md)
-- [Realizability, gap and leakage of leaking complete graph processes](realizability-and-gap-of-leaking-complete-graph-processes.md)
+- [Backward values of a leaking complete-graph process](backward-values-of-a-leaking-complete-graph-process.md), for the linear representation and norm bounds.
+- [Uniform suboptimality gaps and geometric leakage](uniform-suboptimality-gaps-and-geometric-leakage.md), for the minimum gap, the initial gap and the probability of reaching stage $H$ outside $f$.
 - [Exponential superposition capacity of almost-orthogonal frames](../../../../transformers-and-language-models/mechanistic-interpretability/exponential-superposition-capacity-via-jl.md), for exponentially many vectors with small inner products
 
 ## Expansion
 
 A good expansion compares the runs of the algorithm on the processes $M_{a^\ast}$ with its run on one process without a special action, which agree until the special action is played or an episode reaches the last stage outside of the terminal state.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+The source contrasts this lower bound with the generative-model setting, where realizability plus a gap admits polynomial sample complexity (Abstract, p. 1; §1, p. 2, Table 1 and the paragraph below it). Gap assumptions that make generative-model planning easy do not rescue online learning.
 
 ## Sources
 

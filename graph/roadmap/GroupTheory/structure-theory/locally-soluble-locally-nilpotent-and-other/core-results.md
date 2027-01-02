@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Local theorem for orderability and right-orderability of groups: [Local theorem for orderable and right-orderable groups](local-theorem-for-orderable-groups.md)
+- An extension with soluble normal subgroup and locally soluble quotient is locally soluble: [Locally soluble groups and extensions of soluble groups](locally-soluble-extensions.md)
+- Maximal subgroups of locally nilpotent groups are normal: [Maximal subgroups of locally nilpotent groups](maximal-subgroups-of-locally-nilpotent-groups.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Local systems of subgroups and preservation of universal sentences under directed unions
-2. A group is locally nilpotent exactly when each finite subset is contained in a nilpotent subgroup
-3. Local theorem for orderability and right-orderability of groups
-4. Local criterion for faithful linear representations of bounded degree over some field of a fixed characteristic via ultraproducts
-5. An extension with soluble normal subgroup and locally soluble quotient is locally soluble
-6. Maximal subgroups of locally nilpotent groups are normal
-7. McLain's characteristically simple locally finite p-groups
+2. A group is locally nilpotent exactly when each finite subset is contained in a nilpotent subgroup; a part, a special case or a related result is on [Locally nilpotent group (Kourovka 13.16)](../../commutators-and-engel-conditions/locally-nilpotent-groups/is-locally-nilpotent-2.md)
+3. Local criterion for faithful linear representations of bounded degree over some field of a fixed characteristic via ultraproducts
+4. McLain's characteristically simple locally finite p-groups
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

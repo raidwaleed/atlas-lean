@@ -134,7 +134,7 @@ variable [TopologicalSpace E] [TopologicalSpace X]
 private lemma quotient_map : IsQuotientMap (@quotient X E p n) := isQuotientMap_quotient_mk'
 
 private lemma proj_cont : Continuous (@proj X E p n) :=
-  quotient_map.continuous_iff.mpr (continuous_fst.comp continuous_subtype_val)
+  quotient_map.continuous_iff.mpr (continuous_fst.comp continuous_subtypeVal)
 
 private def chartEquiv {I : Type*} [TopologicalSpace I] {U : Set X}
     (H : p ⁻¹' U ≃ₜ U × I) (hH : ∀ a, ((H a).1 : X) = p a.val) (v : U) : (p ⁻¹' {v.val}) ≃ I where
@@ -160,9 +160,9 @@ private lemma local_chart {I : Type*} [TopologicalSpace I] [DiscreteTopology I] 
   let enc (z : U × ℤˣ) : B := ⟨tag (L z.1) z.2, z.1.2⟩
   have ce : Continuous enc := by
     apply Continuous.subtype_mk; apply quotient_map.continuous.comp; apply Continuous.subtype_mk
-    refine (continuous_subtype_val.comp continuous_fst).prodMk
+    refine (continuous_subtypeVal.comp continuous_fst).prodMk
       ((continuous_pi fun i ↦ ?_).prodMk continuous_snd)
-    exact continuous_subtype_val.comp
+    exact continuous_subtypeVal.comp
       (H.symm.continuous.comp (continuous_fst.prodMk (continuous_const (y := a i))))
   have hi : Injective enc := by
     rintro ⟨v, s⟩ ⟨w, t⟩ h; obtain rfl : v = w := Subtype.ext (congrArg (fun b : B ↦ proj b.val) h)
@@ -175,7 +175,7 @@ private lemma local_chart {I : Type*} [TopologicalSpace I] [DiscreteTopology I] 
   let v (z : quotient ⁻¹' B) : U := ⟨z.val.val.1, z.2⟩
   let τ (z : quotient ⁻¹' B) := (order z.val).trans (L (v z)).symm
   have fv : Continuous v :=
-    ((continuous_fst.comp continuous_subtype_val).comp continuous_subtype_val).subtype_mk _
+    ((continuous_fst.comp continuous_subtypeVal).comp continuous_subtypeVal).subtype_mk _
   -- A change of charts is a locally constant permutation: the original sheet indices are
   -- continuous and there are only finitely many slots in this ordering.
   have fτ : Continuous (fun z : quotient ⁻¹' B ↦ ((τ z : Perm (Fin n)) : Fin n → Fin n)) := by
@@ -186,8 +186,8 @@ private lemma local_chart {I : Type*} [TopologicalSpace I] [DiscreteTopology I] 
     have fc : Continuous pt := by
       apply Continuous.subtype_mk
       exact (((continuous_apply i).comp
-        ((continuous_fst.comp continuous_snd).comp continuous_subtype_val)).comp
-        continuous_subtype_val).congr fun z ↦ (order_spec z.val i).symm
+        ((continuous_fst.comp continuous_snd).comp continuous_subtypeVal)).comp
+        continuous_subtypeVal).congr fun z ↦ (order_spec z.val i).symm
     exact (continuous_of_discreteTopology (f := a.symm)).comp ((H.continuous.comp fc).snd)
   let sign (g : Fin n → Fin n) : ℤˣ :=
     if h : Bijective g then Perm.sign (Equiv.ofBijective g h) else 1
@@ -196,8 +196,8 @@ private lemma local_chart {I : Type*} [TopologicalSpace I] [DiscreteTopology I] 
     exact congrArg Perm.sign (Equiv.ext fun _ ↦ rfl)
   let dec (z : quotient ⁻¹' B) : U × ℤˣ := (v z, sign (τ z) * z.val.val.2.2)
   have cd : Continuous dec := fv.prodMk (((continuous_of_discreteTopology (f := sign)).comp fτ).mul
-    (((continuous_snd.comp continuous_snd).comp continuous_subtype_val).comp
-        continuous_subtype_val))
+    (((continuous_snd.comp continuous_snd).comp continuous_subtypeVal).comp
+        continuous_subtypeVal))
   have ci : Continuous e.symm := by
     apply res.continuous_iff.mpr; apply cd.congr; intro z
     apply e.eq_symm_apply.mpr; apply Subtype.ext
@@ -260,7 +260,7 @@ The pointwise lifting description in the signed quotient is derived here. -/
 theorem transport {y : X} (γ : Path.Homotopic.Quotient x y) (a : Numbering p n x) (s : ℤˣ) :
     ((covering hp hc).monodromy γ (labels a s)).val = tag (a.trans (along hp γ)) s := by
   obtain ⟨c⟩ := γ
-  let l (i : Fin n) := hp.liftPath c (a i).val (c.source.trans (a i).property.symm)
+  let l (i : Fin n) := hp.liftPath c.toContinuousMap (a i).val (c.source.trans (a i).property.symm)
   have proj_l (i : Fin n) (t : unitInterval) : p (l i t) = c t := congrFun (hp.liftPath_lifts ..) t
   have start (i : Fin n) : l i 0 = (a i).val := hp.liftPath_zero ..
   have one (i : Fin n) : l i 1 = (along hp (.mk c) (a i)).val := by rfl
@@ -448,7 +448,7 @@ private def diagonal : Set.diagonal X ≃ₜ X where
   invFun x := ⟨(x, x), rfl⟩
   left_inv z := Subtype.ext (Prod.ext rfl z.property)
   right_inv _ := by rfl
-  continuous_toFun := continuous_fst.comp continuous_subtype_val
+  continuous_toFun := continuous_fst.comp continuous_subtypeVal
   continuous_invFun := (continuous_id.prodMk continuous_id).subtype_mk _
 
 include hp hq in
@@ -465,8 +465,8 @@ private lemma pair_transport {y : X} (γ : Path.Homotopic.Quotient x y)
     (u : (p ⁻¹' {x})) (v : (q ⁻¹' {x})) :
     (common_cov hp hq).monodromy γ (pair (u, v)) = pair (hp.monodromy γ u, hq.monodromy γ v) := by
   obtain ⟨c⟩ := γ
-  let l := hp.liftPath c u.val (c.source.trans u.2.symm)
-  let r := hq.liftPath c v.val (c.source.trans v.2.symm)
+  let l := hp.liftPath c.toContinuousMap u.val (c.source.trans u.2.symm)
+  let r := hq.liftPath c.toContinuousMap v.val (c.source.trans v.2.symm)
   let f : C(unitInterval, Function.Pullback p q) := ⟨fun t ↦ ⟨(l t, r t),
     (congrFun (hp.liftPath_lifts ..) t).trans (congrFun (hq.liftPath_lifts ..) t).symm⟩,
     (l.continuous.prodMk r.continuous).subtype_mk _⟩

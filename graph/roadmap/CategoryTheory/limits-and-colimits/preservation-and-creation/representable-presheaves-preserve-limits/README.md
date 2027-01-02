@@ -12,4 +12,4 @@ A limiting cone in $C^{\mathrm{op}}$ becomes a colimit cocone in $C$, with its o
 
 ## In Mathlib
 
-- [Sections after applying a representable — `CategoryTheory.Limits.compYonedaSectionsEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Types/Yoneda.lean#L60 "CategoryTheory.Limits.compYonedaSectionsEquiv")
+- [Sections after applying a representable — `CategoryTheory.Limits.compYonedaSectionsEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Types/Yoneda.lean#L63 "CategoryTheory.Limits.compYonedaSectionsEquiv")

@@ -7,6 +7,10 @@ the functorial resolution of schemes of finite type with its embedding and desce
 Explicit resolutions of particular singularities over any commutative ring, such as that of the
 crossing $xy = t^e$, are here too.
 
+Mathematics Subject Classification (MSC2020): 14E15, 32S45.
+
+- [Resolution of singularities: core results](resolution-of-singularities-core-results.md)
+- [Modifications and resolution of complex spaces: core results](modifications-and-resolution-core-results.md)
 - [Blow-ups along smooth centres and total transforms](blow-ups-along-smooth-centres.md)
 - [Blowing up an effective Cartier divisor is an isomorphism](blow-up-of-an-effective-cartier-divisor.md)
 - [Blowing up commutes with flat base change](blow-up-and-flat-base-change.md)

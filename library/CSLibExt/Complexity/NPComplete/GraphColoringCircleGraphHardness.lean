@@ -215,18 +215,18 @@ private theorem rods_nodup (b : Board) : (rods b).Nodup := by
   refine ⟨⟨⟨List.nodup_range.map (by intro j k h; simpa using h), ?_, ?_⟩, ?_, ?_⟩, ?_, ?_⟩
   · apply nodup_blocks
     · intro k; exact List.nodup_range.map (by intro j l h; simpa using h)
-    · simp; grind
-  · simp; grind
+    · simp
+  · simp
   · apply nodup_blocks
     · intro k; exact (List.nodup_range.filter _).map (by intro j l h; simpa using h)
-    · simp; grind
+    · simp
   · simp; grind
   · apply nodup_blocks
     · intro t
       apply nodup_blocks
       · intro j; exact List.nodup_range.map (by intro i l h; simpa using h)
-      · simp; grind
-    · simp; grind
+      · simp
+    · simp
   · simp; grind
 
 private theorem digit_lt {x y j k d : ℕ} (hj : j < d) (hk : k < d) :

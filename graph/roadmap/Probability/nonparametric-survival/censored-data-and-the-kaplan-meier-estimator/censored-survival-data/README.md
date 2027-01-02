@@ -1,5 +1,8 @@
 # Censored survival data
 
+Mathematics Subject Classification (MSC2020): 62N01.
+
+- [Likelihoods for partially observed lifetimes under censoring and truncation: core results](likelihoods-for-partially-observed-core-results.md)
 - [Observed event mass](obs-event-mass.md)
 - [Observed at-risk mass](obs-at-risk-mass.md)
 - [Survival mass on a grid](survival-mass.md)

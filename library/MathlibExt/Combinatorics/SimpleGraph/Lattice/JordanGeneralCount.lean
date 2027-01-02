@@ -101,19 +101,13 @@ theorem jgc_tc_eq_faceCount (P : PlanarZ2Subgraph) :
   induction hcac with
   | bot =>
     intro _
+    have : Subsingleton (hypercubicLattice 2).ConnectedComponent :=
+      Preconnected.subsingleton_connectedComponent hypercubicLattice_two_reachable
+    have : Nonempty (hypercubicLattice 2).ConnectedComponent :=
+      ⟨(hypercubicLattice 2).connectedComponentMk 0⟩
     unfold jic_tc
-    rw [jei_pushGraph_bot, jfc_whb_bot]
-    have hlat : Nat.card (hypercubicLattice 2).ConnectedComponent = 1 := by
-      have hreach : ∀ a b : Site 2, (hypercubicLattice 2).Reachable a b :=
-        fun a b => hypercubicLattice_two_reachable a b
-      have hsub : Subsingleton (hypercubicLattice 2).ConnectedComponent :=
-        ⟨ConnectedComponent.ind₂ (fun a b => ConnectedComponent.sound (hreach a b))⟩
-      have : Nonempty (hypercubicLattice 2).ConnectedComponent :=
-        ⟨(hypercubicLattice 2).connectedComponentMk ![0, 0]⟩
-      rw [Nat.card_eq_one_iff_unique]; exact ⟨hsub, inferInstance⟩
-    rw [hlat]
-    unfold faceCount nullity
-    rw [SimpleGraph.edgeSet_bot, Set.ncard_empty, card_components_bot]; simp
+    rw [jei_pushGraph_bot, jfc_whb_bot, Nat.card_unique]
+    simp [faceCount, nullity, card_components_bot]
   | @leaf K x z hadj huniq hrec ih =>
     intro hKle
     have hK'le : K.deleteEdges {s(x, z)} ≤ P.G := (deleteEdges_le _).trans hKle
@@ -191,40 +185,21 @@ theorem jgc_isCactus_of_isAcyclic {V : Type*} [Finite V]
   classical
   have : Fintype V := Fintype.ofFinite _
   refine jgc_isCactus_of_edge_step IsAcyclic (fun K hacyc a b he => ?_) K hacyc
-  have hdec : DecidableRel K.Adj := Classical.decRel _
-  set C := K.connectedComponentMk a with hC
-  set s : Set V := (C.supp : Set V) with hs
-  have : Fintype ↥s := Fintype.ofFinite _
-  have : DecidableRel (K.induce s).Adj := Classical.decRel _
-  have has : a ∈ s := by rw [hs, SimpleGraph.ConnectedComponent.mem_supp_iff, hC]
-  have hbs : b ∈ s := by
-    rw [hs, SimpleGraph.ConnectedComponent.mem_supp_iff, hC, SimpleGraph.ConnectedComponent.eq]
-    exact he.symm.reachable
-  have hGs_conn : (K.induce s).Connected := C.connected_toSimpleGraph
-  have hGs_acyc : (K.induce s).IsAcyclic := hacyc.induce _
-  have hGs_tree : (K.induce s).IsTree := ⟨hGs_conn, hGs_acyc⟩
-  have : Nontrivial ↥s :=
-    ⟨⟨⟨a, has⟩, ⟨b, hbs⟩, fun h => K.ne_of_adj he (Subtype.ext_iff.mp h)⟩⟩
-  obtain ⟨u, hu⟩ := hGs_tree.exists_vert_degree_one_of_nontrivial
-  have hsub : K.neighborSet ↑u ⊆ s := jeb_neighborSet_subset_component K C u
-  have hdeg : (K.induce s).degree u = K.degree ↑u := jeb_degree_induce_eq' K s u hsub
-  have hone : K.degree ↑u = 1 := hdeg ▸ hu
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_one] at hone
-  obtain ⟨z, hz⟩ := hone
-  have hadjuz : K.Adj ↑u z := by
-    have : z ∈ K.neighborFinset ↑u := by rw [hz]; exact Finset.mem_singleton_self z
-    rwa [SimpleGraph.mem_neighborFinset] at this
-  have huniq : ∀ w, K.Adj ↑u w → w = z := by
-    intro w hw
-    have : w ∈ K.neighborFinset ↑u := by rw [SimpleGraph.mem_neighborFinset]; exact hw
-    rw [hz, Finset.mem_singleton] at this; exact this
-  have hmem : s(↑u, z) ∈ K.edgeSet := by rwa [SimpleGraph.mem_edgeSet]
-  refine ⟨K.deleteEdges {s(↑u, z)}, hacyc.anti (deleteEdges_le _), ?_,
+  set C := K.connectedComponentMk a
+  have : Nontrivial C := ⟨⟨a, rfl⟩, ⟨b, C.mem_supp_of_adj_mem_supp rfl he⟩,
+    fun h => he.ne (Subtype.ext_iff.mp h)⟩
+  obtain ⟨u, hu⟩ := (hacyc.isTree_connectedComponent C).exists_vert_degree_one_of_nontrivial
+  rw [← card_neighborFinset_eq_degree, Finset.card_eq_one] at hu
+  obtain ⟨z, hz⟩ := hu
+  have hadj_iff : ∀ w, C.toSimpleGraph.Adj u w ↔ w = z := fun w => by
+    rw [← mem_neighborFinset, hz, Finset.mem_singleton]
+  have hadjuz : K.Adj ↑u ↑z := (hadj_iff z).mpr rfl
+  have huniq : ∀ w, K.Adj ↑u w → w = ↑z := fun w hw =>
+    Subtype.ext_iff.mp ((hadj_iff ⟨w, C.mem_supp_of_adj_mem_supp u.2 hw⟩).mp hw)
+  refine ⟨K.deleteEdges {s(↑u, ↑z)}, hacyc.anti (deleteEdges_le _), ?_,
     jgc_IsCactus.leaf hadjuz huniq⟩
   rw [edgeSet_deleteEdges]
-  have hssub : K.edgeSet \ {s(↑u, z)} ⊂ K.edgeSet :=
-    ⟨Set.sdiff_subset, fun hcontra => (hcontra hmem).2 rfl⟩
-  exact Set.ncard_lt_ncard hssub (Set.toFinite _)
+  exact Set.ncard_sdiff_singleton_lt_of_mem hadjuz (Set.toFinite _)
 
 /-- The corners of the unit square together with the site `(-1, 0)`. -/
 def jgc_pend_emb (i : Fin 5) : Site 2 :=
@@ -289,21 +264,12 @@ theorem jgc_pend_delete_eq_core :
   revert i j; decide
 
 theorem jgc_pend_core_isCycles : jgc_pend_core.IsCycles := by
-  intro v hv
-  rw [Set.ncard_eq_two]
-  fin_cases v
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet]⟩
-  · exact ⟨1, 3, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet]⟩
-  · exact ⟨0, 2, by decide,
-      by ext j; fin_cases j <;> simp [SimpleGraph.mem_neighborSet]⟩
-  · exfalso
-    obtain ⟨w, hw⟩ := hv
-    rw [SimpleGraph.mem_neighborSet, jgc_pend_core_adj] at hw
-    revert hw; fin_cases w <;> decide
+  have key : ∀ v w, jgc_pend_core.Adj v w →
+      ∃ x y, x ≠ y ∧ ∀ j, jgc_pend_core.Adj v j ↔ j = x ∨ j = y := by
+    simp only [jgc_pend_core_adj]; decide
+  rintro v ⟨w, hw⟩
+  obtain ⟨x, y, hxy, h⟩ := key v w hw
+  exact Set.ncard_eq_two.mpr ⟨x, y, hxy, Set.ext h⟩
 
 theorem jgc_pend_isCactus : jgc_IsCactus jgc_pend_G := by
   refine jgc_IsCactus.leaf jgc_pend_leaf_adj jgc_pend_leaf_uniq ?_
@@ -312,16 +278,9 @@ theorem jgc_pend_isCactus : jgc_IsCactus jgc_pend_G := by
 
 theorem jgc_pend_not_isCycles : ¬ jgc_pend_G.IsCycles := by
   intro hcyc
-  have hv : (jgc_pend_G.neighborSet 0).Nonempty :=
-    ⟨1, by rw [SimpleGraph.mem_neighborSet, jgc_pend_G_adj]; decide⟩
-  have h2 := hcyc hv
-  have h3 : jgc_pend_G.neighborSet 0 = {1, 3, 4} := by
-    ext w; rw [SimpleGraph.mem_neighborSet, jgc_pend_G_adj]
-    fin_cases w <;> simp [jgc_pend_rel]
-  rw [h3] at h2
-  rw [show ({1, 3, 4} : Set (Fin 5)).ncard = 3 by
-    rw [Set.ncard_eq_toFinset_card']; decide] at h2
-  exact absurd h2 (by decide)
+  have key : ∀ x y : Fin 5, ¬ ∀ j, jgc_pend_rel 0 j ↔ j = x ∨ j = y := by decide
+  obtain ⟨x, y, -, h⟩ := Set.ncard_eq_two.mp (hcyc (v := 0) ⟨1, rfl⟩)
+  exact key x y (Set.ext_iff.mp h)
 
 theorem jgc_faithfulDiscreteJordan_pendantSquare : whc_FaithfulDiscreteJordan jgc_pend_P :=
   jgc_faithfulDiscreteJordan jgc_pend_P jgc_pend_isCactus

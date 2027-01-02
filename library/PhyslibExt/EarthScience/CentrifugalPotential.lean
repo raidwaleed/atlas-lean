@@ -95,8 +95,8 @@ the momentum law becomes, on `V × I`,
 
 Both laws are assumed, not derived. The fields are functions on `ℝ³ × ℝ`, of which only the values
 on `V × I` matter. The proof does not use that `p` and `ρ` are of class `C¹` or that `ρ` is
-positive; these hypotheses belong to the setting, and with them `∇p` and `ρ⁻¹` have their usual
-meaning.
+positive; in the physical setting `p, ρ` are $C^1$ with `ρ > 0` so `∇p` and `ρ⁻¹` have their usual
+meaning, though the algebraic rewrite holds without those hypotheses.
 
 Source: [G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics* (§§2.1.1–2.1.4, pp. 12–14,
 (2.5)–(2.16) and the text below (2.18), and §2.2.1, p. 15, (2.23)–(2.24), in the numbering of the
@@ -107,9 +107,8 @@ theorem rotating_euler_centrifugal_potential {V : Set (EuclideanSpace ℝ (Fin 3
     (hV : IsOpen V) (hI : IsOpen I) (Ω : EuclideanSpace ℝ (Fin 3))
     {u aI : EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3)}
     {p ρ Ψ : EuclideanSpace ℝ (Fin 3) → ℝ → ℝ}
-    (hu : ContDiffOn ℝ 1 (uncurry u) (V ×ˢ I)) (_hp : ContDiffOn ℝ 1 (uncurry p) (V ×ˢ I))
-    (_hρ : ContDiffOn ℝ 1 (uncurry ρ) (V ×ˢ I)) (hΨ : ContDiffOn ℝ 1 (uncurry Ψ) (V ×ˢ I))
-    (_hρ_pos : ∀ x ∈ V, ∀ t ∈ I, 0 < ρ x t)
+    (hu : ContDiffOn ℝ 1 (uncurry u) (V ×ˢ I))
+    (hΨ : ContDiffOn ℝ 1 (uncurry Ψ) (V ×ˢ I))
     (hEuler : ∀ x ∈ V, ∀ t ∈ I,
       aI x t = -(ρ x t)⁻¹ • ∇ (fun y => p y t) x - ∇ (fun y => Ψ y t) x)
     (htransport : ∀ x ∈ V, ∀ t ∈ I,

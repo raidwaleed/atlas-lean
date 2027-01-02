@@ -16,6 +16,26 @@ $$d_{\mathrm{TV}}(\pi^\sigma,\delta_1)=1-\pi_1^\sigma=1-\frac{2\sigma}{e^{2\sigm
 
 This is convergence of the stationary laws, distinct from the long-time convergence at a fixed positive selection coefficient. The zero-line extension remains at zero even in the neutral case.
 
+## Proof sketch
+
+With generator $Q$ and transition matrices $P_t=(p_t(n,m))$, the [normalization](has-sum-asg-stationary.md) and [global balance identity](asg-stationary-global-balance.md) give $\sum_n\pi_n^\sigma=1$ and $\pi^\sigma Q=0$. To justify that the latter is invariance for the realized semigroup, also check summability of the exit rates. With $\lambda=2\sigma$, the Poisson factorial moments give
+
+$$\sum_{n\ge1}\pi_n^\sigma n=\frac{\lambda e^\lambda}{e^\lambda-1},\qquad \sum_{n\ge1}\pi_n^\sigma n(n-1)=\frac{\lambda^2e^\lambda}{e^\lambda-1},$$
+
+and hence
+
+$$\sum_{n\ge1}\pi_n^\sigma q_n=\frac{\lambda^2e^\lambda}{e^\lambda-1}<\infty,\qquad q_n=\sigma n+\binom n2.$$
+
+The backward equation gives $|\partial_t p_t(n,m)|\le\sum_j|Q_{nj}|\le2q_n$. Thus differentiation under the $\pi^\sigma$ sum and interchange of the two countable sums are justified by the displayed integrability bound. For each $m\ge1$,
+
+$$\frac{d}{dt}\sum_n\pi_n^\sigma p_t(n,m)=\sum_j\left(\sum_n\pi_n^\sigma Q_{nj}\right)p_t(j,m)=0.$$
+
+At time zero the sum is $\pi_m^\sigma$, so $\pi^\sigma P_t=\pi^\sigma$. This checks the passage from algebraic balance to a stationary process law rather than silently substituting a finite-state result.
+
+Every upward rate is positive and every downward rate from $n\ge2$ is positive. Any two positive states are therefore connected by a finite path of positive-rate jumps. For any fixed $\delta>0$, that path can be followed within time $\delta$ and then held at its destination with positive probability. Consequently the skeleton $P_\delta$ is irreducible, and $p_\delta(n,n)\ge e^{-q_n\delta}>0$ makes it aperiodic. It has the invariant probability $\pi^\sigma$ just verified. For $k=\lfloor t/\delta\rfloor$, by total-variation contraction and skeleton convergence, we obtain the estimate below. The standard countable-state discrete-chain theorem says that an irreducible chain with an invariant probability is positive recurrent and has that unique stationary law; with aperiodicity its transition laws converge to it in total variation. The corresponding continuous-time chain is positive recurrent as well. For $t=k\delta+s$, $0\le s<\delta$, contraction of total variation under the Markov kernel $P_s$ gives
+
+$$d_{\mathrm{TV}}\bigl(P_t(n,\cdot),\pi^\sigma\bigr)\le d_{\mathrm{TV}}\bigl(P_{k\delta}(n,\cdot),\pi^\sigma\bigr)\longrightarrow0.$$
+
 ## Depends on
 
 - [The ancestral selection graph line count as a non-explosive chain](realized-asg-line-counting-process-countable-ctm.md)

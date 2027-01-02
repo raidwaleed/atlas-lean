@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/dihedral-group-representations/conjugacy-classes-odd-rotation-order.md"}], "id": "af_7a15ca32974722352fd9c4bc", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/characters-of-finite-groups/dihedral-group-representations/conjugacy-classes-odd-rotation-order.md"}], "id": "af_7a15ca32974722352fd9c4bc", "object": [{"location": {"declaration": "DihedralGroup.range_conjClass_two_mul_add_one_of_one_le"}}]}

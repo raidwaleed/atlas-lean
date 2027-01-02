@@ -12,4 +12,4 @@ The additive axioms control differences, and the product bound controls the size
 
 ## In Mathlib
 
-- [The ring seminorm laws for a family of functions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Hom/RingNorm.lean#L50 "RingSeminormClass") (`Algebra/Order/Hom/RingNorm`)
+- [The ring seminorm laws for a family of functions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Hom/RingNorm.lean#L53 "RingSeminormClass") (`Algebra/Order/Hom/RingNorm`)

@@ -5,3 +5,6 @@ Games with a graph as board or as an outcome of play. Pursuit, switching, pebbli
 Mathematics Subject Classification (MSC2020): 05C57, 91A43.
 
 - [Cops and robbers, graph pebbling and network creation games: core results](core-results.md)
+- [Cop number and minimum degree in graphs of girth at least five](cop-number-and-girth.md)
+- [The pebbling number of a finite connected graph](pebbling-number.md)
+- [Undirected vertex geography and maximum matchings](undirected-vertex-geography.md)

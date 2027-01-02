@@ -18,7 +18,7 @@ Hence enumerating all integer decompositions over $a_1', \dots, a_n'$ of every i
 
 Compared with decomposing the $(u - l)b$ integers of the naive rounded interval, the correction adds only about $\Delta u$ integers, independent of the interval width. For the elements CHNOPS and $b = 10^5$, $\Delta = \Delta_{\mathrm{H}} \approx 0.4929$, so at $M_0 = 1000$ Da about $492$ extra integers are decomposed.
 
-## Expansion
+## Proof sketch
 
 Lower bound: $a_j' \ge b a_j$ gives $\sum a_j' c_j \ge b \sum a_j c_j \ge b l$, and the left side is an integer. Upper bound: $a_j' = b a_j + \Delta_j a_j \le (b + \Delta) a_j$, so $\sum a_j' c_j \le (b + \Delta) \sum a_j c_j \le bu + \Delta u$, and again the left side is an integer.
 

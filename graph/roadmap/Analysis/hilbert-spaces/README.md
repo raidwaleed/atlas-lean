@@ -2,6 +2,9 @@
 
 Geometry of inner product spaces: nearest-point projections, orthonormal and Hilbert bases, separability and ℓ², frames and Riesz bases, weak convergence (Opial, Radon–Riesz), Kirszbraun extension, derivatives of the norm, representer theorems; operators on Hilbert spaces go to Operator theory, analytic RKHS to Complex analysis.
 
+Mathematics Subject Classification (MSC2020): 46C05.
+
+- [Geometry and topology of inner product and Hilbert spaces: core results](geometry-and-topology-of-inner-core-results.md)
 - [Inner products of pure tensors](inner-products-of-pure-tensors/README.md)
 - [Oriented area as a volume form](oriented-area-as-a-volume-form/README.md)
 - [Derivatives of the norm](derivatives-of-the-norm/README.md)
@@ -26,10 +29,12 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Dimension of the orthogonal complement in a finite-dimensional real or complex inner product space](orthogonal-complement-dimension.md)
 - [Every finite-dimensional real or complex inner product space has an orthonormal basis](orthonormal-basis-existence-finite-dimensional.md)
 - [Inner product on a finite ℓ² product of inner product spaces](hilbert-direct-sum-finite.md)
+- [Hilbert direct sum of a family of inner product spaces](hilbert-direct-sum-of-a-family.md)
 - [Riesz representation theorem for Hilbert spaces](riesz-representation-hilbert.md)
 - [Largest value of an inner product on the unit ball of a subspace](largest-value-of-an-inner-product-on-the-unit-ball-of-a-subspace.md)
 - [Gaussian-process posterior mean is the kernel ridge fit](gaussian-process-posterior-mean-is-the-kernel-ridge-fit.md)
 
 - [Hilbert tensor products](hilbert-tensor-products/README.md)
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
+- [Generalised and indefinite inner products](generalised-and-indefinite-inner-products/README.md)
 - [Gaussian-process posterior mean with independent observation noise](gaussian-process-noisy-posterior-mean.md)

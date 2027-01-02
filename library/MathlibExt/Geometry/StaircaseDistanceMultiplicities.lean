@@ -92,27 +92,16 @@ private abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 private noncomputable def polar (t : ℝ) : Plane := !₂[Real.cos t, Real.sin t]
 
-private lemma dist_sq_coords (x y : Plane) :
-    dist x y ^ 2 = (x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.sq_sqrt (by positivity)]
-  simp [Real.dist_eq, sq_abs]
-
 private lemma dist_polar_zero (t : ℝ) : dist (polar t) 0 = 1 := by
-  have h := dist_sq_coords (polar t) 0
-  change dist (polar t) 0 ^ 2 = (Real.cos t - 0) ^ 2 + (Real.sin t - 0) ^ 2 at h
-  nlinarith [Real.sin_sq_add_cos_sq t, dist_nonneg (x := polar t) (y := 0)]
+  simp [EuclideanSpace.norm_eq, polar]
 
 private noncomputable def chord (t : ℝ) := Real.sqrt (2 - 2 * Real.cos t)
 
 private lemma dist_polar (s t : ℝ) : dist (polar s) (polar t) = chord (t - s) := by
-  have h := dist_sq_coords (polar s) (polar t)
-  change dist (polar s) (polar t) ^ 2 =
-    (Real.cos s - Real.cos t) ^ 2 + (Real.sin s - Real.sin t) ^ 2 at h
-  unfold chord
-  rw [← Real.sqrt_sq (dist_nonneg (x := polar s) (y := polar t))]
+  simp only [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, sq_abs, chord, Real.cos_sub]
   congr 1
-  rw [Real.cos_sub]
-  linarith only [h, Real.sin_sq_add_cos_sq s, Real.sin_sq_add_cos_sq t]
+  change (Real.cos s - Real.cos t) ^ 2 + (Real.sin s - Real.sin t) ^ 2 = _
+  linarith only [Real.sin_sq_add_cos_sq s, Real.sin_sq_add_cos_sq t]
 
 private lemma chord_lt {s t : ℝ} (hs : 0 ≤ s) (ht : t ≤ Real.pi) (hst : s < t) :
     chord s < chord t := by
@@ -134,36 +123,13 @@ private lemma gap_lt {m : ℕ} {i j : Fin (m + 1)} (h : i < j) : gap i j < m := 
 private lemma gap_count (m k : ℕ) :
     ((univ : Finset (Fin (m + 1) × Fin (m + 1))).filter
       (fun ij => ij.1 < ij.2 ∧ gap ij.1 ij.2 = k)).card = m - k := by
-  classical
   rw [← card_range (m - k)]
   apply card_bij (fun ij _ => ij.1.val)
-  · rintro ⟨i, j⟩ h
-    obtain ⟨hij, he⟩ := (mem_filter.mp h).2
-    change i.val < j.val at hij
-    change (if j.val = m then 0 else j.val - i.val) = k at he
-    have := j.isLt
-    apply mem_range.mpr
-    change i.val < m - k
-    split at he <;> omega
-  · rintro ⟨i, j⟩ h ⟨i', j'⟩ h' he
-    obtain rfl : i = i' := Fin.ext he
-    congr 1
-    apply Fin.ext
-    obtain ⟨hij, e⟩ := (mem_filter.mp h).2
-    obtain ⟨hij', e'⟩ := (mem_filter.mp h').2
-    change i.val < j.val at hij
-    change i.val < j'.val at hij'
-    change (if j.val = m then 0 else j.val - i.val) = k at e
-    change (if j'.val = m then 0 else j'.val - i.val) = k at e'
-    split at e <;> split at e' <;> omega
+  · grind [gap]
+  · grind [gap]
   · intro a ha
-    replace ha := mem_range.mp ha
-    let i : Fin (m + 1) := ⟨a, by omega⟩
-    let j : Fin (m + 1) := ⟨if k = 0 then m else a + k, by split <;> omega⟩
-    refine ⟨(i, j), mem_filter.mpr ⟨mem_univ _, ?_⟩, rfl⟩
-    change a < (if k = 0 then m else a + k) ∧
-      (if (if k = 0 then m else a + k) = m then 0 else (if k = 0 then m else a + k) - a) = k
-    split <;> split <;> omega
+    rw [mem_range] at ha
+    exact ⟨(⟨a, by omega⟩, ⟨if k = 0 then m else a + k, by grind⟩), by grind [gap], rfl⟩
 
 -- Once the distances distinguish the colors, their multiplicities depend only on the labels.
 private lemma staircase {m : ℕ} (p : Fin (m + 1) ↪ Plane) (length : ℕ → ℝ)
@@ -203,14 +169,7 @@ private lemma staircase {m : ℕ} (p : Fin (m + 1) ↪ Plane) (length : ℕ → 
     rw [lengths, image_image]
     ext k
     simp only [mem_image, mem_range, Function.comp_apply, mem_Icc]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      rw [mult i hi]
-      omega
-    · rintro ⟨hk, hk'⟩
-      refine ⟨m - k, by omega, ?_⟩
-      rw [mult _ (by omega)]
-      omega
+    exact ⟨by grind, fun hk => ⟨m - k, by grind⟩⟩
 
 private lemma not_line {A : Finset Plane} {α : ℝ} (hs : 0 < Real.sin α)
     (hO : 0 ∈ A) (hE : polar 0 ∈ A) (hP : polar α ∈ A) : ¬ IsEquallySpacedOnLine A := by
@@ -298,9 +257,9 @@ public theorem staircaseMultiplicitiesForceEquallySpaced_refuted :
     exact (mul_lt_mul_of_pos_right h hα).trans_eq htotal
   have step_lt : α < Real.pi / 3 := by simpa using small 1 (by omega)
   let length (k : ℕ) := if k = 0 then 1 else chord (k * α)
-  have mono {i j : ℕ} (hij : i < j) (hj : j < m) :
-      chord (i * α) < chord (j * α) := by
-    apply chord_lt (by positivity) (by linarith [small j hj.le, Real.pi_pos])
+  have mono : StrictMonoOn (fun k : ℕ => chord (k * α)) (Set.Iio m) := by
+    intro i _ j hj hij
+    apply chord_lt (by positivity) (by linarith [small j (Set.mem_Iio.mp hj).le, Real.pi_pos])
     exact mul_lt_mul_of_pos_right (by exact_mod_cast hij) hα
   have below (k : ℕ) (hk : k < m) : chord (k * α) < 1 := by
     have h := chord_lt (by positivity : 0 ≤ (k : ℝ) * α)
@@ -315,11 +274,7 @@ public theorem staircaseMultiplicitiesForceEquallySpaced_refuted :
     · exact iz.trans jz.symm
     · exact False.elim ((below j hj).ne' (by simpa [length, iz, jz] using e))
     · exact False.elim ((below i hi).ne (by simpa [length, iz, jz] using e))
-    · have eq : chord (i * α) = chord (j * α) := by simpa [length, iz, jz] using e
-      rcases lt_trichotomy i j with h | h | h
-      · exact False.elim ((mono h hj).ne eq)
-      · exact h
-      · exact False.elim ((mono h hi).ne' eq)
+    · exact mono.injOn hi hj (by simpa [length, iz, jz] using e)
   have hd (i j : Fin (m + 1)) (hij : i < j) :
       dist (vertex m α i) (vertex m α j) = length (gap i j) := by
     change i.val < j.val at hij
@@ -337,13 +292,10 @@ public theorem staircaseMultiplicitiesForceEquallySpaced_refuted :
     rw [hd i j h]
     by_cases hz : gap i j = 0
     · simp [length, hz]
-    · have lt := mono (Nat.pos_of_ne_zero hz) (gap_lt h)
+    · have lt := mono ((Nat.zero_le _).trans_lt (gap_lt h)) (gap_lt h) (Nat.pos_of_ne_zero hz)
       simpa [length, hz, chord] using lt
-  let p : Fin (m + 1) ↪ Plane := ⟨vertex m α, fun i j he => by
-    rcases lt_trichotomy i j with h | h | h
-    · exact False.elim (sep h he)
-    · exact h
-    · exact False.elim (sep h he.symm)⟩
+  let p : Fin (m + 1) ↪ Plane := ⟨vertex m α, fun i j he => by_contra fun h =>
+    (lt_or_gt_of_ne h).elim (sep · he) (sep · he.symm)⟩
   let A := univ.map p
   have hcard : A.card = m + 1 := by simp [A]
   obtain ⟨hdcard, hmult⟩ := staircase p length inj hd

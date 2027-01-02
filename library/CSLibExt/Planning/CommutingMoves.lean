@@ -203,14 +203,9 @@ private theorem card_positions_le_card_sym [Fintype ι] [DecidableEq α]
     (positions f s H).card ≤ (H + Fintype.card ι - 1).choose H := by
   classical
   obtain ⟨g, hg⟩ := exists_eq_comp_seqType hf s H
-  have hsub : positions f s H ⊆ (univ : Finset (Sym ι H)).image g := by
-    intro x hx
-    obtain ⟨w, -, rfl⟩ := mem_image.1 hx
-    exact mem_image.2 ⟨_, mem_univ _, (hg w).symm⟩
-  calc (positions f s H).card ≤ ((univ : Finset (Sym ι H)).image g).card := card_le_card hsub
-    _ ≤ (univ : Finset (Sym ι H)).card := card_image_le
-    _ = (H + Fintype.card ι - 1).choose H := by
-        rw [card_univ, Sym.card_sym_eq_choose, add_comm (Fintype.card ι)]
+  rw [positions, funext hg, ← Function.comp_def, ← image_image]
+  rw [add_comm H, ← Sym.card_sym_eq_choose]
+  exact card_image_le.trans (card_le_univ _)
 
 -- The sum of the bounds over the levels `0, …, H`: `∑_{h ≤ H} C(h + K - 1, h) = C(H + K, K)`.
 private theorem sum_range_succ_choose (K H : ℕ) :
@@ -257,19 +252,11 @@ theorem card_positions_le [Fintype ι] [DecidableEq α] {f : ι → α → α}
 private theorem positionAfter_counts [DecidableEq ι] (s : ι → ℕ) {H : ℕ} (w : Fin H → ι) :
     positionAfter (fun a x => x + Pi.single a 1) s w = s + fun a => #{i | w i = a} := by
   induction H generalizing s with
-  | zero =>
-    rw [positionAfter_zero]
-    funext a
-    simp
+  | zero => funext a; simp [positionAfter_zero]
   | succ H ih =>
     rw [positionAfter_cons, ih]
     funext a
-    simp only [Pi.add_apply, Fin.card_filter_univ_succ]
-    by_cases h : w 0 = a
-    · subst h
-      simp
-      ring
-    · simp [h, Ne.symm h]
+    simp [Fin.card_filter_univ_succ', Pi.single_apply, add_assoc, eq_comm]
 
 open MathlibExt.InformationTheory.MethodOfTypes in
 -- The positions after exactly `H` moves that add one to a coordinate, as counts of types.
@@ -277,13 +264,9 @@ private theorem positions_counts_eq [Fintype ι] [DecidableEq ι] (H : ℕ) :
     positions (fun a (x : ι → ℕ) => x + Pi.single a 1) 0 H =
       (univ : Finset (Sym ι H)).image fun (m : Sym ι H) a => (m : Multiset ι).count a := by
   ext x
-  simp only [positions, mem_image, mem_univ, true_and, positionAfter_counts, zero_add]
-  constructor
-  · rintro ⟨w, rfl⟩
-    exact ⟨seqType w, funext fun a => (card_filter_eq_count_seqType w a).symm⟩
-  · rintro ⟨m, rfl⟩
-    obtain ⟨w, rfl⟩ := exists_seqType_eq m
-    exact ⟨w, funext fun a => card_filter_eq_count_seqType w a⟩
+  have hs : Function.Surjective (seqType : (Fin H → ι) → Sym ι H) := exists_seqType_eq
+  simp only [positions, mem_image, mem_univ, true_and, positionAfter_counts, zero_add,
+    card_filter_eq_count_seqType, hs.exists]
 
 -- The counts determine the type.
 private theorem count_injective (H : ℕ) [DecidableEq ι] :
@@ -333,25 +316,14 @@ theorem card_positions_counts [Fintype ι] [DecidableEq ι] (H : ℕ) :
 private theorem level_eq_positions [Fintype ι] [DecidableEq α] (f : ι → α → α) (s : α) (h : ℕ) :
     level f s h = positions f s h := by
   induction h with
-  | zero =>
-    ext x
-    simp only [level, mem_singleton, positions, mem_image, mem_univ, true_and]
-    constructor
-    · intro hx
-      rw [hx]
-      exact ⟨Fin.elim0, positionAfter_zero f s _⟩
-    · rintro ⟨w, rfl⟩
-      exact (positionAfter_zero f s w).symm
+  | zero => ext x; simp [level, positions, positionAfter_zero, eq_comm]
   | succ h ih =>
     ext x
     simp only [level, ih, positions, mem_biUnion, mem_image, mem_univ, true_and]
-    constructor
-    · rintro ⟨y, ⟨w, rfl⟩, a, rfl⟩
-      refine ⟨Fin.snoc (α := fun _ => ι) w a, ?_⟩
-      rw [positionAfter_succ]
-      simp
-    · rintro ⟨w, rfl⟩
-      exact ⟨_, ⟨fun i => w i.castSucc, rfl⟩, w (Fin.last h), (positionAfter_succ f s w).symm⟩
+    have hs : Function.Surjective (fun p : ι × (Fin h → ι) => Fin.snoc (α := fun _ => ι) p.2 p.1) :=
+      (Fin.snocEquiv (n := h) fun _ => ι).surjective
+    rw [hs.exists, Prod.exists, exists_comm]
+    simp [positionAfter_succ]
 
 -- The end states of the plans with `h` actions from `t` are the positions after `h` moves.
 private theorem exists_plan_iff (f : ι → α → α) (s : α) (h : ℕ) (t x : α) :
@@ -359,33 +331,22 @@ private theorem exists_plan_iff (f : ι → α → α) (s : α) (h : ℕ) (t x :
       ∃ w : Fin h → ι, positionAfter f t w = x := by
   induction h generalizing t with
   | zero =>
+    rw [Fin.exists_fin_zero_pi, positionAfter_zero]
     constructor
-    · rintro ⟨p, hp, rfl⟩
+    · rintro ⟨p, hp, hx⟩
       cases p with
-      | nil => exact ⟨Fin.elim0, positionAfter_zero f t _⟩
-      | cons a tail => simp [Problem.Plan.length] at hp
-    · rintro ⟨w, rfl⟩
-      exact ⟨.nil t, rfl, (positionAfter_zero f t w).symm⟩
+      | nil => exact hx
+      | cons => simp [Problem.Plan.length] at hp
+    · exact fun hx => ⟨.nil t, rfl, hx⟩
   | succ h ih =>
+    simp only [Fin.exists_fin_succ_pi, positionAfter_cons, Fin.cons_zero, Fin.cons_succ, ← ih]
     constructor
-    · rintro ⟨p, hp, rfl⟩
+    · rintro ⟨p, hp, hx⟩
       cases p with
       | nil => simp [Problem.Plan.length] at hp
-      | cons a tail =>
-        simp only [Problem.Plan.length, Nat.add_right_cancel_iff] at hp
-        obtain ⟨w, hw⟩ := (ih (f a t)).1 ⟨tail, hp, rfl⟩
-        refine ⟨Fin.cons (α := fun _ => ι) a w, ?_⟩
-        have h0 : Fin.cons (α := fun _ => ι) a w 0 = a := Fin.cons_zero _ _
-        have h1 : (fun i => Fin.cons (α := fun _ => ι) a w i.succ) = w :=
-          funext fun i => Fin.cons_succ _ _ _
-        rw [positionAfter_cons, h0, h1]
-        exact hw
-    · rintro ⟨w, rfl⟩
-      obtain ⟨p, hp, hpx⟩ := (ih (f (w 0) t)).2 ⟨fun i => w i.succ, (positionAfter_cons f t w).symm⟩
-      refine ⟨Problem.Plan.cons (P := movesProblem f s)
-        (show (movesProblem f s).Action t from w 0) p, ?_, hpx⟩
-      change p.length + 1 = h + 1
-      rw [hp]
+      | cons a tail => exact ⟨a, tail, Nat.succ.inj hp, hx⟩
+    · rintro ⟨a, p, hp, hx⟩
+      exact ⟨.cons a p, congrArg Nat.succ hp, hx⟩
 
 /-- **For a set $I$ of $K$ moves acting by maps $f_a$ on positions with start $s$, let $L_0 = \{s\}$
 and $L_{h+1} = \{f_a(x) : x \in L_h,\ a \in I\}$. Each $L_h$ is the set of positions after exactly

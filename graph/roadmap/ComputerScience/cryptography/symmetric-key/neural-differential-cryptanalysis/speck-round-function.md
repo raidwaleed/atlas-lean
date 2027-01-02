@@ -16,14 +16,6 @@ where $\boxplus$ is addition modulo $2^k$, $\oplus$ is bitwise exclusive or, and
 
 Each round is invertible: from $(x',y')=R_K(x,y)$ one gets $y=(x'\oplus y')\ggg\beta$ and then $x=((x'\oplus K)\boxminus y)\lll\alpha$, so $R_K^{-1}(x,y)=\bigl(((x\oplus K)\boxminus((x\oplus y)\ggg\beta))\lll\alpha,\ (x\oplus y)\ggg\beta\bigr)$, with $\boxminus$ subtraction modulo $2^k$. The designers note that Speck gets its nonlinearity from the modular addition.
 
-## Depends on
-
-- [Block cipher (uniform family)](../block-ciphers-and-strong-prps/block-cipher.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Ray Beaulieu, Douglas Shors, Jason Smith, Stefan Treatman-Clark, Bryan Weeks, Louis Wingers, "Simon and Speck: Block Ciphers for the Internet of Things", NIST Lightweight Cryptography Workshop 2015, [https://csrc.nist.gov/csrc/media/events/lightweight-cryptography-workshop-2015/documents/papers/session1-shors-paper.pdf](https://csrc.nist.gov/csrc/media/events/lightweight-cryptography-workshop-2015/documents/papers/session1-shors-paper.pdf), Section 3 (round function, rotation amounts, key schedule) and Table 1 (round counts).

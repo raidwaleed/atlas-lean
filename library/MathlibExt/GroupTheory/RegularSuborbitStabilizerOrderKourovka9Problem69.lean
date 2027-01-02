@@ -523,7 +523,7 @@ private lemma apart (i j : J) (hij : i ≠ j) :
     apply idx_eq
     intro x hx
     have h : swap b c x ∈ j.val := by simp only [swap_apply_def]; split_ifs <;> assumption
-    change swap a d _ ∈ _
+    change swap a d (swap b c x) ∈ _
     rw [swap_apply_of_ne_of_ne (by grind) (by grind)]
     exact h
   refine ⟨p, fix, a, ha, c, hc, Or.inr ⟨ca.symm, ?_, ?_⟩⟩

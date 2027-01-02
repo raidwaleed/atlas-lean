@@ -1,5 +1,8 @@
 # Hartogs extension theorem
 
+Mathematics Subject Classification (MSC2020): 32D15.
+
+- [Analytic continuation of functions, sets and sheaves in several variables: core results](analytic-continuation-of-functions-core-results.md)
 - [Compactly supported solutions of the inhomogeneous Cauchy–Riemann equations](compactly-supported-dbar-primitives/README.md)
 - [Holomorphic extension from a Hartogs figure](hartogs-figure/README.md)
 - [Extension of CR boundary data to Levi sides](extension-of-cr-data-to-levi-sides/README.md)

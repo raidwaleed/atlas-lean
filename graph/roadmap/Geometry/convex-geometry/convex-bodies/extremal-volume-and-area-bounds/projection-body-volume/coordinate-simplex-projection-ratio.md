@@ -22,7 +22,7 @@ $$
 
 - [Facets of the coordinate simplex](coordinate-simplex-facets.md), including the inequalities used to check compactness and nonempty interior.
 - [Outward area vectors of the coordinate simplex](coordinate-simplex-area-vectors.md)
-- [Projection-body volume from facet vectors](projection-body-volume-from-facet-vectors.md), for the sum over all choices of $n$ facets.
+- [Volume of a projection body by indexed facet determinants](volume-of-a-projection-body-by-indexed-facet-determinants.md), for the sum over all choices of $n$ facets.
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinants of the selected columns.
 - [Volume of a simplex as a determinant](../../../../euclidean-geometry/area-and-volume/simplex-volumes-and-cayley-menger/simplex-volume-determinant.md), for $|\Delta_n|$.
 

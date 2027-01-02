@@ -25,13 +25,15 @@ loss measured against their own norm. It does not give one rational lift control
 
 ## Proof depends on
 
+- [Real descent of a section lift without increasing its seminorm](real-descent-of-a-section-lift.md), for $K_0=\mathbb R$ with $F=L^{\otimes k}\otimes M$ once a complex algebraic lift with the required bound is available.
 - [Lifting products of sections in positive curvature](lifting-products-in-positive-curvature.md)
 
 ## Expansion
 
 Define the bounded metrics on coherent sheaves using the projectivization in (a.3). Separate the reductions
-(A)–(D) from the projective-space case (3.4). Link the archimedean approximation and descent and the finite-place
-model, restriction and descent arguments.
+(A)–(D) from the projective-space case (3.4). Link the archimedean approximation and the passage to a complex algebraic lift. Check the metric
+hypotheses for real descent and the finite-place model, restriction and descent arguments against
+the cited proof.
 
 ## Sources
 

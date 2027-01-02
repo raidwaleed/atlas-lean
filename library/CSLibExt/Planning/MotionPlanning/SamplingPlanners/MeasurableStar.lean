@@ -159,11 +159,10 @@ private theorem measurable_ccAdd :
     Measurable (fun p : (Int × Nat) × ℚ => ccAdd p.1 p.2) :=
   measurable_of_countable _
 
-/-- Cost-pair comparison is measurable on discrete types. -/
-private theorem measurable_ccLt_decide :
-    Measurable
-      (fun p : (Int × Nat) × (Int × Nat) => decide (ccLt p.1 p.2)) :=
-  measurable_of_countable _
+/-- The strict cost comparison defines a measurable set of pairs of costs. -/
+private theorem measurableSet_ccLt :
+    MeasurableSet {p : (Int × Nat) × (Int × Nat) | ccLt p.1 p.2} :=
+  (Set.to_countable _).measurableSet
 
 /-- One step of the parent-selection fold. -/
 private def parentStep {S : Type} [DecidableEq S] (O : Oracles S)
@@ -179,24 +178,16 @@ private def parentStep {S : Type} [DecidableEq S] (O : Oracles S)
 private theorem measurable_parentStep {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
     (hO : OraclesMeasurable O) : Measurable (parentStep O) := by
-  have hcosts : Measurable (fun q : (List (S × (Int × Nat)) × S) × S × S => q.1.1) :=
-    measurable_fst.fst
-  have hs : Measurable (fun q : (List (S × (Int × Nat)) × S) × S × S => q.1.2) :=
-    measurable_fst.snd
-  have hb : Measurable (fun q : (List (S × (Int × Nat)) × S) × S × S => q.2.1) :=
-    measurable_snd.fst
-  have hv : Measurable (fun q : (List (S × (Int × Nat)) × S) × S × S => q.2.2) :=
-    measurable_snd.snd
-  have hctcV := measurable_costToCome.comp (hcosts.prodMk hv)
-  have hctcB := measurable_costToCome.comp (hcosts.prodMk hb)
-  have haddV := measurable_ccAdd.comp (hctcV.prodMk (hO.cost.comp (hv.prodMk hs)))
-  have haddB := measurable_ccAdd.comp (hctcB.prodMk (hO.cost.comp (hb.prodMk hs)))
-  have hdec : Measurable
-      (fun q : (List (S × (Int × Nat)) × S) × S × S => decide (ccLt
-        (ccAdd (costToCome q.1.1 q.2.2) (O.cost q.2.2 q.1.2))
-        (ccAdd (costToCome q.1.1 q.2.1) (O.cost q.2.1 q.1.2)))) :=
-    measurable_ccLt_decide.comp (haddV.prodMk haddB)
-  exact Measurable.ite (measurableSet_of_measurable_decide hdec) hv hb
+  let Q := (List (S × (Int × Nat)) × S) × S × S
+  have hq : Measurable (@id Q) := measurable_id
+  have hcost {v : Q → S} (hv : Measurable v) :
+      Measurable (fun q => ccAdd (costToCome q.1.1 (v q)) (O.cost (v q) q.1.2)) := by
+    have hctc := measurable_costToCome.fun_comp (hq.fst.fst.prodMk hv)
+    exact measurable_ccAdd.fun_comp (hctc.prodMk (hO.cost.fun_comp (hv.prodMk hq.fst.snd)))
+  have hb := hq.snd.fst
+  have hv := hq.snd.snd
+  have hlt := measurableSet_ccLt.preimage ((hcost hv).prodMk (hcost hb))
+  exact Measurable.ite hlt hv hb
 
 /-- Parent value with default for empty candidates. -/
 private def parentVal {S : Type} [DecidableEq S] (O : Oracles S)
@@ -235,23 +226,16 @@ private theorem measurable_parentCons {S : Type} [DecidableEq S]
         (fun b v => parentStep O ((costs, s), b, v))
         (if near ∈ h :: t then near else h)) := by
   have hfold := measurable_list_foldl (measurable_parentStep hO)
-  have hnear : Measurable (fun p :
-      (List (S × (Int × Nat)) × S × S) × S × List S × S => p.1.2.1) := by fun_prop
-  have hh : Measurable (fun p :
-      (List (S × (Int × Nat)) × S × S) × S × List S × S => p.2.1) := measurable_snd.fst
-  have hlist := measurable_list_cons.comp (hh.prodMk measurable_snd.snd.fst)
-  have hmemDec : Measurable (fun p :
-      (List (S × (Int × Nat)) × S × S) × S × List S × S =>
-      decide (p.1.2.1 ∈ p.2.1 :: p.2.2.1)) :=
-    measurable_list_mem.comp (hnear.prodMk hlist)
-  have hinit : Measurable (fun p :
-      (List (S × (Int × Nat)) × S × S) × S × List S × S =>
-      if p.1.2.1 ∈ p.2.1 :: p.2.2.1 then p.1.2.1 else p.2.1) :=
-    Measurable.ite (measurableSet_of_measurable_decide hmemDec) hnear hh
-  have hparams : Measurable (fun p :
-      (List (S × (Int × Nat)) × S × S) × S × List S × S => (p.1.1, p.1.2.2)) := by fun_prop
-  simpa only [Function.comp_def, Function.comp_apply] using
-    hfold.comp (hparams.prodMk (hinit.prodMk hlist))
+  let P := (List (S × (Int × Nat)) × S × S) × S × List S × S
+  have hp : Measurable (@id P) := measurable_id
+  have hnear := hp.fst.snd.fst
+  have hh := hp.snd.fst
+  have hlist := measurable_list_cons.fun_comp (hh.prodMk hp.snd.snd.fst)
+  have hmem := measurable_list_mem.fun_comp (hnear.prodMk hlist)
+  have hinit : Measurable (fun p : P => if p.1.2.1 ∈ p.2.1 :: p.2.2.1 then p.1.2.1 else p.2.1) :=
+    Measurable.ite (measurableSet_of_measurable_decide hmem) hnear hh
+  have hparams := hp.fst.fst.prodMk hp.fst.snd.snd
+  simpa only [id_eq] using hfold.fun_comp (hparams.prodMk (hinit.prodMk hlist))
 
 /-- Parent value is measurable in vertices, costs, near and sample. -/
 private theorem measurable_parentVal {S : Type} [DecidableEq S]
@@ -290,12 +274,6 @@ private theorem measurable_shift_varying {S : Type} [DecidableEq S]
   apply measurable_from_prod_countable_left
   intro k
   exact measurable_shiftCostsPair k
-
-/-- Cost-pair addition is measurable on discrete types. -/
-private theorem measurable_ccAddPair :
-    Measurable
-      (fun p : (Int × Nat) × (Int × Nat) => ccAddPair p.1 p.2) :=
-  measurable_of_countable _
 
 /-- Cost-pair delta is measurable on discrete types. -/
 private theorem measurable_pairDelta :
@@ -364,17 +342,6 @@ private theorem measurable_rewireCostPair {S : Type} [dec : DecidableEq S]
   have hctcW := measurable_costToCome.comp (hcosts.prodMk hedge.snd)
   exact (measurable_ccAdd.comp (hctcS.prodMk hcostSW)).prodMk hctcW
 
-/-- Rewiring improvement test is measurable. -/
-private theorem measurable_rewireLt {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
-    (hO : OraclesMeasurable O) :
-    Measurable (fun q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S => decide (ccLt
-        (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-          (O.cost q.1.2.2.2.1 q.2.2))
-        (costToCome q.2.1.1 q.2.2))) := by
-  exact measurable_ccLt_decide.comp (measurable_rewireCostPair hO)
-
 /-- Rewiring shifted costs are measurable. -/
 private theorem measurable_rewireShifted {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
@@ -419,14 +386,8 @@ private theorem measurable_rewireStep {S : Type} [DecidableEq S]
   have hallowed := measurableSet_failsTest measurable_list_mem (hw.prodMk hparams.fst)
   have hle := measurableSet_of_measurable_decide (measurable_rewireLe hO radiusOf)
   have hlink := measurableSet_eq_true (hO.link.comp hedge)
-  have hlt := measurableSet_of_measurable_decide (measurable_rewireLt hO)
-  have hcondSet : MeasurableSet {q : (ℕ × List S × S × S × S) ×
-      (List (S × (Int × Nat)) × List (S × S)) × S |
-      q.2.2 ≠ q.1.2.2.1 ∧ q.2.2 ≠ q.1.2.2.2.1 ∧ q.2.2 ≠ q.1.2.2.2.2 ∧
-        q.2.2 ∉ q.1.2.1 ∧ O.cost q.1.2.2.2.1 q.2.2 ≤ radiusOf q.1.1 ∧
-        O.link q.1.2.2.2.1 q.2.2 = true ∧
-        ccLt (ccAdd (costToCome q.2.1.1 q.1.2.2.2.1)
-          (O.cost q.1.2.2.2.1 q.2.2)) (costToCome q.2.1.1 q.2.2)} :=
+  have hlt := measurableSet_ccLt.preimage (measurable_rewireCostPair hO)
+  have hcondSet :=
     hneStart.inter (hneSample.inter (hneParent.inter (hallowed.inter
       (hle.inter (hlink.inter hlt)))))
   have hupdate := (measurable_rewireShifted hO).prodMk measurable_rewireReplaced
@@ -544,39 +505,6 @@ private theorem measurable_extendVerts' {S : Type}
       O.steer (nearest O p.1 start p.2.2.2) p.2.2.2 :: p.1) := by
   exact measurable_list_cons.comp ((measurable_extendX hO start).prodMk measurable_fst)
 
-/-- Extended initial edges are measurable. -/
-private theorem measurable_extendEdges0 {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
-    (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : S) :
-    Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
-      (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-        O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1) := by
-  have hparent := measurable_extendParent hO radiusOf start
-  have hx := measurable_extendX hO start
-  exact measurable_list_cons.comp ((hparent.prodMk hx).prodMk measurable_snd.fst)
-
-/-- Forbid list for rewiring is measurable. -/
-private theorem measurable_extendForbid {S : Type} [DecidableEq S]
-    [MeasurableSpace S] [MeasurableEq S] {O : Oracles S}
-    (hO : OraclesMeasurable O) (radiusOf : ℕ → ℚ) (start : S) :
-    Measurable (fun p : List S × List (S × S) × List (S × (Int × Nat)) × S =>
-      parentChain
-        ((parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2),
-          O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) :: p.2.1)
-        start
-        (parentVal O p.1 p.2.2.1 radiusOf (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2))
-        p.1.length) := by
-  have hedges := measurable_extendEdges0 hO radiusOf start
-  have hparent := measurable_extendParent hO radiusOf start
-  have hstart : Measurable (fun _ : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S => start) := measurable_const
-  have hchain := hedges.prodMk (hstart.prodMk hparent)
-  exact measurable_parentChain_varying.comp
-    (hchain.prodMk (measurable_list_length.comp measurable_fst))
-
 /-- Costs on the extended vertices are measurable for any measurable choice of edges,
 both before and after rewiring. -/
 private theorem measurable_extendCosts {S : Type} [dec : DecidableEq S]
@@ -608,13 +536,16 @@ private theorem measurable_extendEdges' {S : Type} [DecidableEq S]
     Measurable (extendRewiredEdges O radiusOf start) := by
   have hx := measurable_extendX hO start
   have hparent := measurable_extendParent hO radiusOf start
-  have hedges0 := measurable_extendEdges0 hO radiusOf start
-  have hforbid := measurable_extendForbid hO radiusOf start
+  let P := List S × List (S × S) × List (S × (Int × Nat)) × S
+  have hp : Measurable (@id P) := measurable_id
+  have hstart : Measurable (fun _ : P => start) := measurable_const
+  have hlen := measurable_list_length.fun_comp hp.fst
+  have hedges0 := measurable_list_cons.fun_comp ((hparent.prodMk hx).prodMk hp.snd.fst)
+  have hchain := hedges0.prodMk (hstart.prodMk hparent)
+  have hforbid := measurable_parentChain_varying.fun_comp (hchain.prodMk hlen)
   have hcosts0 := measurable_extendCosts hO start hedges0
-  have hstart : Measurable (fun _ : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S => start) := measurable_const
   have hverts := hstart.prodMk (hx.prodMk hparent)
-  have hparams := (measurable_list_length.comp measurable_fst).prodMk (hforbid.prodMk hverts)
+  have hparams := hlen.prodMk (hforbid.prodMk hverts)
   have hstate := hcosts0.prodMk hedges0
   exact (measurable_rewireAuxFun hO radiusOf).comp (hparams.prodMk (hstate.prodMk measurable_fst))
 
@@ -645,30 +576,21 @@ private theorem measurable_extendStarFun {S : Type} [DecidableEq S]
       List (S × (Int × Nat)) × S => (p.1, p.2.1, p.2.2.1)) := by fun_prop
   have houter := measurableSet_extendOuter (S := S) hO start
   have hnonempty := measurableSet_extendNonempty (S := S) hO radiusOf start
-  have heqFun : (fun p : List S × List (S × S) ×
-      List (S × (Int × Nat)) × S =>
-      extendStar O p.1 p.2.1 p.2.2.1 radiusOf start p.2.2.2) =
-      (fun p : List S × List (S × S) ×
-        List (S × (Int × Nat)) × S =>
-        let u := nearest O p.1 start p.2.2.2
-        let x := O.steer u p.2.2.2
-        if (O.free p.2.2.2 = true ∧ O.free x = true ∧ O.link u x = true ∧ x ∉ p.1) ∧
-            candidates O p.1 radiusOf u x ≠ []
-        then extendStarUpdate O radiusOf start p
-        else (p.1, p.2.1, p.2.2.1)) := by
-    funext p
-    simp only [extendStar, extendStarUpdate, extendRewiredEdges]
-    cases hc : candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
-      (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) with
-    | nil =>
-        simp [hc, chooseParent]
-    | cons h t =>
-        have hcp := chooseParent_eq_parentVal O p.1 p.2.2.1 radiusOf
-          (nearest O p.1 start p.2.2.2)
-          (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) h t hc
-        simp [hcp]
-  rw [heqFun]
-  exact Measurable.ite (houter.inter hnonempty) (measurable_extendStarUpdate hO radiusOf start) hid
+  have hupdate := measurable_extendStarUpdate hO radiusOf start
+  convert Measurable.ite houter (Measurable.ite hnonempty hupdate hid) hid using 1
+  rotate_left
+  · exact fun _ => inferInstance
+  · exact fun _ => inferInstance
+  funext p
+  simp only [extendStar, extendStarUpdate, extendRewiredEdges]
+  cases hc : candidates O p.1 radiusOf (nearest O p.1 start p.2.2.2)
+    (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) with
+  | nil => simp [hc, chooseParent]
+  | cons h t =>
+      have hcp := chooseParent_eq_parentVal O p.1 p.2.2.1 radiusOf
+        (nearest O p.1 start p.2.2.2)
+        (O.steer (nearest O p.1 start p.2.2.2) p.2.2.2) h t hc
+      simp [hcp]
 
 /-- RRT* auxiliary run equals a fold. -/
 private theorem rrtStarAux_eq_foldl {S : Type} [DecidableEq S] (O : Oracles S)

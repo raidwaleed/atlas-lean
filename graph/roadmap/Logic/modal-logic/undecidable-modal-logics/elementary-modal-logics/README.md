@@ -18,6 +18,7 @@ Michaliszyn, Otop and Witkowski give a universal first-order frame sentence with
 - [Ramified completion of a rooted unravelling](ramified-unravelling-completion.md)
 - [Ramified unravelling completion preserves the Γ₂ frame condition](ramified-completion-preserves-gamma-two.md)
 - [Ramified unravelling completion preserves global modal truth over Γ₂](ramified-completion-preserves-global-truth.md)
+- [The ramified completion of a rooted unravelling is a quasi-tree](ramified-completion-is-a-quasi-tree.md)
 
 ## Sources
 

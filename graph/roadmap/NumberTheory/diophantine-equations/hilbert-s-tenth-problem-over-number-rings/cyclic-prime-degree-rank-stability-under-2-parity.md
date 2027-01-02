@@ -1,9 +1,8 @@
-# Over a cyclic extension of number fields of prime degree some elliptic curve keeps its rank, of rank one under the 2-parity conjecture
+# Over a cyclic extension of number fields of prime degree some elliptic curve of rank one keeps its rank under the 2-parity conjecture
 
 Let $L/K$ be a cyclic extension of number fields of [prime](../../primes-primality/prime-number.md) degree, that is, a finite [Galois extension](../../../FieldTheory/galois-theory/finite-galois-extensions/galois-extension-characterization.md) of number fields whose Galois group is [cyclic](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) of prime order. For a number field $F$, Conjecture $\mathrm{ST}_2(F)$, which the source writes $Ш\mathrm{T}_2(F)$, is the statement that $\dim_{\mathbb{F}_2} Ш(E/F)[2]$ is even for every [elliptic curve](../../../AlgebraicGeometry/algebraic-curves/elliptic-curve-weierstrass.md) $E$ over $F$, where $Ш(E/F)$ is the [Shafarevich–Tate group](../../arithmetic-geometry/cassels-tate-pairing/elliptic-tate-shafarevich.md) of $E$ over $F$.
 
-1. There is an elliptic curve $E$ over $K$ such that $\operatorname{rk} E(L) = \operatorname{rk} E(K)$, where $\operatorname{rk}$ is the [Mordell–Weil rank](../../arithmetic-geometry/mordell-weil-rank-of-an-elliptic-curve.md).
-2. If Conjecture $\mathrm{ST}_2(K)$ holds, there is an elliptic curve $E$ over $K$ such that $\operatorname{rk} E(L) = \operatorname{rk} E(K) = 1$.
+If Conjecture $\mathrm{ST}_2(K)$ holds, there is an elliptic curve $E$ over $K$ such that $\operatorname{rk} E(L) = \operatorname{rk} E(K) = 1$, where $\operatorname{rk}$ is the [Mordell–Weil rank](../../arithmetic-geometry/mordell-weil-rank-of-an-elliptic-curve.md).
 
 ## Depends on
 

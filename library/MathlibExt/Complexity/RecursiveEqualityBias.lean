@@ -20,6 +20,13 @@ open scoped Topology BigOperators
 For a real number $p$ with $1/3 < p < 2/3$, let $x_j$ be the result of applying $f$ to $p$
 exactly $2j$ times. Then $x_j$ decreases strictly to $1/3$, and $j(3x_j-1)^2$ tends to $1/4$.
 
+Motivation: in a complete ternary tree with independent Bernoulli($p$) leaves, let each gate
+output true exactly when its three inputs agree. Disjoint subtrees are independent, so if each
+input of a gate is true with probability $z$, its output is true with probability $z^3+(1-z)^3$.
+Thus $x_j$ is the probability that the root of the tree of depth $2j$ is true. Its distance from
+the neutral fixed point $1/3$ (where $f'=-1$) decays like $1/(6\sqrt j)$, so for these $p$ the
+attraction is polynomial, not geometric. The tree model is not formalized.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.27(d), p. 88, asks about iterating the three-input equality
 gate. The bias dynamics and convergence rate are proved here. -/

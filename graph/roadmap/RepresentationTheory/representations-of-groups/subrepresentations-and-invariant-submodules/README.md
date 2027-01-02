@@ -12,4 +12,4 @@ This closure lets the original action be restricted to a smaller space without p
 
 ## In Mathlib
 
-- [The sublattice of all submodules invariant under the operators of a representation (`Representation.invtSubmodule`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Submodule.lean#L25 "Representation.invtSubmodule").
+- [The sublattice of all submodules invariant under the operators of a representation (`Representation.invtSubmodule`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/Submodule.lean#L28 "Representation.invtSubmodule").

@@ -50,16 +50,12 @@ namespace Matrix.GeneralLinearGroup
 
 variable {k K G n : Type*} [Field k] [Field K] [Algebra k K] [Group G] [Fintype n] [DecidableEq n]
 
-/- `G` acting on `n → K` through `φ`, as a monoid homomorphism to the `k`-linear endomorphisms. -/
-private noncomputable def actMonoidHom (φ : G →* GL n K) : G →* Module.End k (n → K) where
-  toFun s := (Matrix.toLin' (φ s : Matrix n n K)).restrictScalars k
-  map_one' := by ext; simp
-  map_mul' s t := by ext; simp
-
-/- The algebra `k[G]` acting on `n → K` through `φ`. -/
+/-- The algebra `k[G]` acting `K`-linearly on `n → K` through `φ : G →* GL n K`, for a field `K`
+over a field `k` and a group `G`. -/
 private noncomputable def actAlgHom (φ : G →* GL n K) :
-    MonoidAlgebra k G →ₐ[k] Module.End k (n → K) :=
-  MonoidAlgebra.lift k (Module.End k (n → K)) G (actMonoidHom φ)
+    MonoidAlgebra k G →ₐ[k] Module.End K (n → K) :=
+  ((Representation.asAlgebraHom ((stdRep n K).comp φ)).restrictScalars k).comp
+    (MonoidAlgebra.mapAlgHom G (Algebra.ofId k K))
 
 /- `n → K`, with `k[G]` acting through `φ`. -/
 @[nolint unusedArguments]
@@ -76,10 +72,12 @@ private theorem smul_def (a : MonoidAlgebra k G) (v : Carrier k φ) :
     a • v = (actAlgHom (k := k) φ a : (n → K) → (n → K)) v :=
   rfl
 
-private theorem single_smul (s : G) (r : k) (v : Carrier k φ) :
-    MonoidAlgebra.single s r • v = r • (φ s : Matrix n n K).mulVec v := by
-  rw [smul_def, actAlgHom, MonoidAlgebra.lift_single]
-  rfl
+/-- For a field `K` over a field `k`, a group `G` and `φ : G →* GL n K`, the element `s` of `G` in
+`k[G]` acts on `n → K` by the matrix `φ s`. -/
+private theorem actAlgHom_single (s : G) :
+    actAlgHom (k := k) φ (MonoidAlgebra.single s 1) = Matrix.toLin' (φ s : Matrix n n K) := by
+  rw [actAlgHom, AlgHom.comp_apply, MonoidAlgebra.mapAlgHom_single, map_one]
+  exact Representation.asAlgebraHom_single_one _ s
 
 private instance : IsScalarTower k (MonoidAlgebra k G) (Carrier k φ) where
   smul_assoc r a v := by
@@ -87,136 +85,48 @@ private instance : IsScalarTower k (MonoidAlgebra k G) (Carrier k φ) where
     rfl
 
 private instance : SMulCommClass K (MonoidAlgebra k G) (Carrier k φ) where
-  smul_comm c a v := by
-    induction a using MonoidAlgebra.induction_linear with
-    | zero => rw [zero_smul, zero_smul, smul_zero]
-    | add a b ha hb => rw [add_smul, add_smul, smul_add, ha, hb]
-    | single s r =>
-      rw [single_smul, single_smul]
-      change c • r • (φ s : Matrix n n K).mulVec (@id (n → K) v) =
-        r • (φ s : Matrix n n K).mulVec (c • @id (n → K) v)
-      rw [Matrix.mulVec_smul, smul_comm]
+  smul_comm c a v := (map_smul (actAlgHom (k := k) φ a) c v).symm
 
 attribute [local instance] TensorProduct.Algebra.module TensorProduct.Algebra.isScalarTower_left
 
-private theorem mulVec_mem (P : Submodule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ)) (s : G)
-    {x : Carrier k φ} (hx : x ∈ P) :
-    ((φ s : Matrix n n K).mulVec (@id (n → K) x) : Carrier k φ) ∈ P := by
-  have := P.smul_mem ((1 : K) ⊗ₜ[k] MonoidAlgebra.single s (1 : k)) hx
-  rw [TensorProduct.Algebra.smul_def, single_smul, one_smul, one_smul] at this
-  exact this
-
-/- A `K ⊗[k] k[G]`-submodule of `Carrier k φ`, as a `K[G]`-submodule of the module of
-`(stdRep n K).comp φ`. -/
-private noncomputable def toAsModule (P : Submodule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ)) :
-    Submodule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ)) :=
-  { carrier := {m | ((Representation.asModuleEquiv ((stdRep n K).comp φ)) m : Carrier k φ) ∈ P}
-    add_mem' := fun {a b} hx hy => by
-      change Representation.asModuleEquiv ((stdRep n K).comp φ) (a + b) ∈ P
-      rw [map_add]
-      exact P.add_mem hx hy
-    zero_mem' := by simp only [Set.mem_ofPred_eq, map_zero]; exact P.zero_mem
-    smul_mem' := fun r m hm => by
-      simp only [Set.mem_ofPred_eq, Representation.asModuleEquiv_map_smul] at hm ⊢
-      induction r using MonoidAlgebra.induction_linear with
-      | zero => simpa only [map_zero, LinearMap.zero_apply] using P.zero_mem
-      | add r r' hr hr' => simpa only [map_add, LinearMap.add_apply] using P.add_mem hr hr'
-      | single s c =>
-        rw [Representation.asAlgebraHom_single, LinearMap.smul_apply]
-        exact P.smul_of_tower_mem c (mulVec_mem φ P s hm) }
-
-/- A `K[G]`-submodule of the module of `(stdRep n K).comp φ`, as a `K ⊗[k] k[G]`-submodule of
-`Carrier k φ`. -/
-private noncomputable def ofAsModule
-    (Q : Submodule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ))) :
-    Submodule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ) :=
-  { carrier := {x | (Representation.asModuleEquiv ((stdRep n K).comp φ)).symm (@id (n → K) x) ∈ Q}
-    add_mem' := fun {a b} hx hy => by
-      change (Representation.asModuleEquiv ((stdRep n K).comp φ)).symm (a + b) ∈ Q
-      rw [map_add]
-      exact Q.add_mem hx hy
-    zero_mem' := by simp only [Set.mem_ofPred_eq, id, map_zero]; exact Q.zero_mem
-    smul_mem' := fun u x hx => by
-      set e := Representation.asModuleEquiv ((stdRep n K).comp φ)
-      change e.symm (@id (n → K) (u • x)) ∈ Q
-      change e.symm (@id (n → K) x) ∈ Q at hx
-      induction u using TensorProduct.inductionOn with
-      | add u v hu hv => rw [add_smul, id, map_add]; exact Q.add_mem hu hv
-      | tmul c a =>
-        rw [TensorProduct.Algebra.smul_def]
-        change e.symm (c • @id (n → K) (a • x)) ∈ Q
-        rw [map_smul]
-        refine Q.smul_of_tower_mem c ?_
-        induction a using MonoidAlgebra.induction_linear with
-        | zero => rw [zero_smul, id, map_zero]; exact Q.zero_mem
-        | add a b ha hb => rw [add_smul, id, map_add]; exact Q.add_mem ha hb
-        | single s r =>
-          have h1 : e.symm (@id (n → K) (MonoidAlgebra.single s r • x)) =
-              MonoidAlgebra.single s (algebraMap k K r) • e.symm (@id (n → K) x) := by
-            apply e.injective
-            rw [e.apply_symm_apply, Representation.asModuleEquiv_map_smul, e.apply_symm_apply,
-              Representation.asAlgebraHom_single, single_smul, LinearMap.smul_apply,
-              algebraMap_smul]
-            rfl
-          rw [h1]
-          exact Q.smul_mem _ hx }
-
-private theorem mem_toAsModule (P : Submodule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ))
-    (m : Representation.asModule ((stdRep n K).comp φ)) :
-    m ∈ toAsModule φ P ↔
-      (Representation.asModuleEquiv ((stdRep n K).comp φ) m : Carrier k φ) ∈ P :=
-  Iff.rfl
-
-private theorem mem_ofAsModule
-    (Q : Submodule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ)))
-    (x : Carrier k φ) :
-    x ∈ ofAsModule φ Q ↔ (Representation.asModuleEquiv ((stdRep n K).comp φ)).symm x ∈ Q :=
-  Iff.rfl
-
-/- The `K ⊗[k] k[G]`-submodules of `Carrier k φ` are the `K[G]`-submodules of the module of
-`(stdRep n K).comp φ`. -/
-private noncomputable def submoduleOrderIso :
-    Submodule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ) ≃o
-      Submodule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ)) where
-  toFun := toAsModule φ
-  invFun := ofAsModule φ
-  left_inv P := by
-    ext x
-    rw [mem_ofAsModule, mem_toAsModule, LinearEquiv.apply_symm_apply]
-  right_inv Q := by
-    ext m
-    rw [mem_toAsModule, mem_ofAsModule, LinearEquiv.symm_apply_apply]
-  map_rel_iff' := by
-    intro P P'
-    constructor
-    · intro h x hx
-      have hm := h ((mem_toAsModule φ P _).2 (by rwa [LinearEquiv.apply_symm_apply] :
-        (Representation.asModuleEquiv ((stdRep n K).comp φ)
-          ((Representation.asModuleEquiv ((stdRep n K).comp φ)).symm x) : Carrier k φ) ∈ P))
-      have hm' := (mem_toAsModule φ P' _).1 hm
-      rwa [LinearEquiv.apply_symm_apply] at hm'
-    · intro h m hm
-      exact h hm
+/-- For a field `K` over a field `k`, a group `G` and `φ : G →* GL n K` such that the `K[G]`-module
+of `(stdRep n K).comp φ` is semisimple, the `K ⊗[k] k[G]`-module `Carrier k φ` is semisimple: it is
+the same module through the surjection `K ⊗[k] k[G] → K[G]`. -/
+private theorem isSemisimpleModule
+    [IsSemisimpleModule (MonoidAlgebra K G) (Representation.asModule ((stdRep n K).comp φ))] :
+    IsSemisimpleModule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ) := by
+  let f : K ⊗[k] MonoidAlgebra k G →ₐ[K] MonoidAlgebra K G :=
+    Algebra.TensorProduct.lift (Algebra.ofId K _) (MonoidAlgebra.mapAlgHom G (Algebra.ofId k K))
+      fun c a => Algebra.commutes c _
+  have hf (c : K) (a : MonoidAlgebra k G) :
+      f (c ⊗ₜ a) = c • MonoidAlgebra.mapAlgHom G (Algebra.ofId k K) a :=
+    (Algebra.TensorProduct.lift_tmul ..).trans (Algebra.smul_def ..).symm
+  have : RingHomSurjective f.toRingHom := ⟨fun a => by
+    induction a using MonoidAlgebra.induction_linear with
+    | zero => exact ⟨0, map_zero _⟩
+    | add a b ha hb =>
+      obtain ⟨⟨x, rfl⟩, y, rfl⟩ := And.intro ha hb
+      exact ⟨x + y, map_add _ _ _⟩
+    | single s c => exact ⟨c ⊗ₜ MonoidAlgebra.single s 1, (hf _ _).trans (by simp)⟩⟩
+  let e : Carrier k φ →ₛₗ[f.toRingHom] Representation.asModule ((stdRep n K).comp φ) :=
+    { (Representation.asModuleEquiv ((stdRep n K).comp φ)).symm.toAddMonoidHom with
+      map_smul' := fun u x => by
+        change _ = Representation.asAlgebraHom ((stdRep n K).comp φ) (f u) x
+        induction u using TensorProduct.inductionOn with
+        | add u v hu hv => rw [map_add, map_add, LinearMap.add_apply, ← hu, ← hv, add_smul]; rfl
+        | tmul c a => rw [TensorProduct.Algebra.smul_def, hf, map_smul]; rfl }
+  exact (e.isSemisimpleModule_iff_of_bijective (LinearEquiv.bijective _)).2 ‹_›
 
 /- The matrices of the elements of `k[G]`. -/
 private noncomputable def matAlgHom : MonoidAlgebra k G →ₐ[k] Matrix n n K :=
-  MonoidAlgebra.lift k (Matrix n n K) G ((Units.coeHom (Matrix n n K)).comp φ)
-
-private theorem matAlgHom_single (s : G) (r : k) :
-    matAlgHom (k := k) φ (MonoidAlgebra.single s r) = r • (φ s : Matrix n n K) := by
-  rw [matAlgHom, MonoidAlgebra.lift_single]
-  rfl
+  (LinearMap.toMatrixAlgEquiv'.toAlgHom.restrictScalars k).comp (actAlgHom φ)
 
 private theorem toLinearMap_one_tmul (a : MonoidAlgebra k G) :
     DistribSMul.toLinearMap K (Carrier k φ) ((1 : K) ⊗ₜ[k] a) =
       Matrix.toLin' (matAlgHom (k := k) φ a) := by
   refine LinearMap.ext fun v => ?_
-  rw [DistribSMul.toLinearMap_apply, TensorProduct.Algebra.smul_def, one_smul, Matrix.toLin'_apply]
-  induction a using MonoidAlgebra.induction_linear with
-  | zero => rw [zero_smul, map_zero, Matrix.zero_mulVec]
-  | add a b ha hb => rw [add_smul, ha, hb, map_add, Matrix.add_mulVec]
-  | single s r =>
-    rw [single_smul, matAlgHom_single, Matrix.smul_mulVec]
+  rw [DistribSMul.toLinearMap_apply, TensorProduct.Algebra.smul_def, one_smul]
+  exact congr($((Matrix.toLin'_toMatrix' (actAlgHom (k := k) φ a)).symm) v)
 
 /- The characteristic polynomials of the matrices of `k[G]` have coefficients in `k` when `φ` is
 isomorphic to its Galois conjugates. -/
@@ -224,33 +134,23 @@ private theorem charpoly_matAlgHom_mem [FiniteDimensional k K] [IsGalois k K]
     (h : ∀ σ : K ≃ₐ[k] K, ∃ g : GL n K, ∀ s : G, map (σ : K →+* K) (φ s) = g * φ s * g⁻¹)
     (a : MonoidAlgebra k G) :
     (matAlgHom (k := k) φ a).charpoly ∈ Set.range (Polynomial.map (algebraMap k K)) := by
-  have hfix : ∀ σ : K ≃ₐ[k] K,
-      (matAlgHom (k := k) φ a).charpoly.map (σ : K →+* K) = (matAlgHom (k := k) φ a).charpoly :=
-    fun σ => by
-      obtain ⟨g, hg⟩ := h σ
-      have hM : (σ : K →+* K).mapMatrix (matAlgHom (k := k) φ a) =
-          (g : Matrix n n K) * matAlgHom (k := k) φ a * ((g⁻¹ : GL n K) : Matrix n n K) := by
-        induction a using MonoidAlgebra.induction_linear with
-        | zero => simp
-        | add a b ha hb => rw [map_add, map_add, ha, hb, mul_add, add_mul]
-        | single s r =>
-          have hs : (σ : K →+* K).mapMatrix (φ s : Matrix n n K) =
-              ((map (σ : K →+* K) (φ s) : GL n K) : Matrix n n K) := by
-            ext i j
-            simp [Matrix.GeneralLinearGroup.map_apply]
-          have hsm : (σ : K →+* K).mapMatrix (r • (φ s : Matrix n n K)) =
-              r • (σ : K →+* K).mapMatrix (φ s : Matrix n n K) := by
-            ext i j
-            simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply]
-            exact map_smul σ r _
-          rw [matAlgHom_single, hsm, hs, hg s, Units.val_mul, Units.val_mul, mul_smul_comm,
-            smul_mul_assoc]
-      rw [← Matrix.charpoly_map, ← RingHom.mapMatrix_apply, hM, Matrix.coe_units_inv,
-        Matrix.charpoly_units_conj]
   refine (Polynomial.mem_lifts _).1 ((Polynomial.lifts_iff_coeff_lifts _).2 fun i => ?_)
   refine (IsGalois.mem_range_algebraMap_iff_fixed _).2 fun σ => ?_
-  have := congrArg (fun p => p.coeff i) (hfix σ)
-  simpa [Polynomial.coeff_map] using this
+  obtain ⟨g, hg⟩ := h σ
+  have hM : (σ : K →+* K).mapMatrix (matAlgHom (k := k) φ a) =
+      (g : Matrix n n K) * matAlgHom (k := k) φ a * ((g⁻¹ : GL n K) : Matrix n n K) := by
+    change (σ : K →ₐ[k] K).mapMatrix _ = _
+    induction a using MonoidAlgebra.induction_on with
+    | of s =>
+      have hs : matAlgHom (k := k) φ (MonoidAlgebra.of k G s) = φ s :=
+        (congrArg LinearMap.toMatrix' (actAlgHom_single φ s)).trans (LinearMap.toMatrix'_toLin' _)
+      rw [hs]
+      simpa using congrArg Units.val (hg s)
+    | add a b ha hb => rw [map_add, map_add, ha, hb, mul_add, add_mul]
+    | smul r a ha => rw [map_smul, map_smul, ha, mul_smul_comm, smul_mul_assoc]
+  have := congrArg (fun M => M.charpoly.coeff i) hM
+  rwa [Matrix.coe_units_inv, Matrix.charpoly_units_conj, RingHom.mapMatrix_apply,
+    Matrix.charpoly_map, Polynomial.coeff_map] at this
 
 end Carrier
 
@@ -274,8 +174,7 @@ theorem exists_conj_map_of_galoisStable [Finite k] [Finite K] (φ : G →* GL n 
     ∃ (ρ : G →* GL n k) (g : GL n K), ∀ s : G, φ s = g * map (algebraMap k K) (ρ s) * g⁻¹ := by
   classical
   have : FiniteDimensional k K := inferInstance
-  have : IsSemisimpleModule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ) :=
-    (isSemisimpleModule_iff _ _).2 (submoduleOrderIso φ).symm.complementedLattice
+  have : IsSemisimpleModule (K ⊗[k] MonoidAlgebra k G) (Carrier k φ) := isSemisimpleModule φ
   obtain ⟨V₀, _, _, _, _, _, ⟨e⟩⟩ :=
     IsSemisimpleModule.exists_baseChange_linearEquiv_of_charpoly_mem (k := k) (K := K)
       (A := MonoidAlgebra k G) (V := Carrier k φ) ⊤
@@ -291,56 +190,31 @@ theorem exists_conj_map_of_galoisStable [Finite k] [Finite K] (φ : G →* GL n 
     (Module.finBasisOfFinrankEq k V₀ hdim).reindex (Fintype.equivFin n).symm
   let B : Module.Basis n K (n → K) := (Algebra.TensorProduct.basis K b₀).map E
   -- the representation `ρ` on `k^n`
-  let act : G →* Module.End k V₀ :=
-    { toFun := fun s => DistribSMul.toLinearMap k V₀ (MonoidAlgebra.single s (1 : k))
-      map_one' := by
-        ext v
-        change MonoidAlgebra.single (1 : G) (1 : k) • v = v
-        rw [← MonoidAlgebra.one_def, one_smul]
-      map_mul' := fun s t => by
-        ext v
-        change MonoidAlgebra.single (s * t) (1 : k) • v =
-          MonoidAlgebra.single s (1 : k) • MonoidAlgebra.single t (1 : k) • v
-        rw [← mul_smul, MonoidAlgebra.single_mul_single, mul_one] }
+  let act := Representation.ofModule' (k := k) (G := G) V₀
   let ρ : G →* GL n k := ((LinearMap.toMatrixAlgEquiv b₀).toMonoidHom.comp act).toHomUnits
   let g : GL n K := ⟨(Pi.basisFun K n).toMatrix B, B.toMatrix (Pi.basisFun K n),
     Module.Basis.toMatrix_mul_toMatrix_flip _ _, Module.Basis.toMatrix_mul_toMatrix_flip _ _⟩
-  refine ⟨ρ, g, fun s => ?_⟩
-  -- `φ s` acts on the basis `B` through the matrix `ρ s`
-  have hE : ∀ y : K ⊗[k] V₀, (φ s : Matrix n n K) *ᵥ E y =
-      E (((1 : K) ⊗ₜ[k] MonoidAlgebra.single s (1 : k)) • y) := fun y => by
+  refine ⟨ρ, g, fun s => Units.ext ?_⟩
+  -- `E` carries the action of `s` on `K ⊗[k] V₀` to `φ s`
+  have hE : E.symm.toLinearMap ∘ₗ Matrix.toLin' (φ s : Matrix n n K) ∘ₗ E.toLinearMap =
+      (act s).baseChange K := by
+    refine LinearMap.ext fun y => E.symm_apply_eq.2 ?_
+    have hy : (act s).baseChange K y = ((1 : K) ⊗ₜ[k] MonoidAlgebra.single s (1 : k)) • y := by
+      induction y using TensorProduct.inductionOn with
+      | tmul c v => simp [act, Representation.ofModule', TensorProduct.BaseChange.tmul_smul_tmul]
+      | add x y hx hy => rw [map_add, smul_add, hx, hy]
+    rw [hy]
     change _ = ((e (((1 : K) ⊗ₜ[k] MonoidAlgebra.single s (1 : k)) • y) : Carrier k φ) : n → K)
-    rw [map_smul, Submodule.coe_smul, TensorProduct.Algebra.smul_def, single_smul, one_smul,
-      one_smul]
+    rw [map_smul, Submodule.coe_smul, TensorProduct.Algebra.smul_def, one_smul, Carrier.smul_def,
+      actAlgHom_single]
     rfl
-  have hρ : ∀ j, MonoidAlgebra.single s (1 : k) • b₀ j =
-      ∑ l, (ρ s : Matrix n n k) l j • b₀ l := fun j => by
-    conv_lhs => rw [← b₀.sum_repr (MonoidAlgebra.single s (1 : k) • b₀ j)]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    change _ = (LinearMap.toMatrixAlgEquiv b₀ (act s)) l j • b₀ l
-    rw [LinearMap.toMatrixAlgEquiv_apply]
+  have hB : LinearMap.toMatrix B B (Matrix.toLin' (φ s : Matrix n n K)) =
+      (LinearMap.toMatrix b₀ b₀ (act s)).map (algebraMap k K) := by
+    rw [← LinearMap.toMatrix_baseChange, ← hE]
     rfl
-  have hB : ∀ j, B j = E ((1 : K) ⊗ₜ[k] b₀ j) := fun j => by
-    rw [Module.Basis.map_apply, Algebra.TensorProduct.basis_apply]
-  have key : ∀ j, (φ s : Matrix n n K) *ᵥ B j =
-      ∑ l, algebraMap k K ((ρ s : Matrix n n k) l j) • B l := fun j => by
-    rw [hB, hE, TensorProduct.BaseChange.tmul_smul_tmul, one_mul, hρ, TensorProduct.tmul_sum,
-      map_sum]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    rw [hB, TensorProduct.tmul_smul, ← algebraMap_smul K, map_smul]
-  -- compare the matrices column by column
-  rw [eq_mul_inv_iff_mul_eq]
-  refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul]
-  ext i j
-  have h1 := congrFun (key j) i
-  rw [Matrix.mulVec, dotProduct, Finset.sum_apply] at h1
-  rw [Matrix.mul_apply, Matrix.mul_apply]
-  change ∑ l, (φ s : Matrix n n K) i l * (Pi.basisFun K n).toMatrix B l j =
-    ∑ l, (Pi.basisFun K n).toMatrix B i l * (map (algebraMap k K) (ρ s) : Matrix n n K) l j
-  simp only [Module.Basis.toMatrix_apply, Pi.basisFun_repr, Matrix.GeneralLinearGroup.map_apply]
-  rw [h1]
-  refine Finset.sum_congr rfl fun l _ => ?_
-  rw [Pi.smul_apply, smul_eq_mul, mul_comm]
+  have := basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix (Pi.basisFun K n) B
+    (Pi.basisFun K n) B (Matrix.toLin' (φ s : Matrix n n K))
+  rw [hB, LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin'] at this
+  exact this.symm
 
 end Matrix.GeneralLinearGroup

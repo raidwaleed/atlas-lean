@@ -5,6 +5,7 @@ For $N = 2^n$, a rate $R$ and a BMS channel $W$, the *polar code* with informati
 ## Depends on
 
 - [Synthesized polar subchannels](synthesized-polar-subchannels.md)
+- [Bhattacharyya parameter of a binary-input channel](bhattacharyya-parameter.md)
 
 ## Sources
 

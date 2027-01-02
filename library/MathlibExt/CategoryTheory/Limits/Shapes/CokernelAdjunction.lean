@@ -68,7 +68,7 @@ noncomputable def cokerUnit : 𝟭 (Arrow C) ⟶ coker (C := C) ⋙ Arrow.zeroTo
 
 /-- Counit for `coker ⊣ zeroToFunctor` via `cokernelZeroIsoTarget.hom`. -/
 noncomputable def cokerCounit : Arrow.zeroToFunctor ⋙ coker (C := C) ⟶ 𝟭 C where
-  app X := (cokernelZeroIsoTarget (X := (0 : C)) (Y := X)).hom
+  app X := (cokernelZeroIsoTarget (X := X) (Y := (0 : C))).hom
   naturality X Y f := by
     let πX := cokernel.π (0 : (0 : C) ⟶ X)
     let πY := cokernel.π (0 : (0 : C) ⟶ Y)

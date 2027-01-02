@@ -2,6 +2,9 @@
 
 The articles introduce surface charts, tangent planes and orientation before treating curvature, geodesics and parallel transport. Examples include surfaces of revolution, developable surfaces and surfaces rolling on one another.
 
+Mathematics Subject Classification (MSC2020): 53A05.
+
+- [Classical surface theory: fundamental forms and special surfaces: core results](classical-surface-theory-core-results.md)
 - [Smooth embedded surface patches](smooth-embedded-surface-patches/README.md)
 - [Tangent plane defined by velocities of curves on a surface](tangent-plane-of-an-embedded-surface.md)
 - [Orienting a smooth surface in three-space](orientation-of-an-embedded-surface.md)

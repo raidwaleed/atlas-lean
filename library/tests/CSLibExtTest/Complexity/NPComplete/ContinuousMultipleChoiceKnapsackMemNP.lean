@@ -12,24 +12,20 @@ import all CSLibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsackMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsack
 
-open MetaMathlibExt.BitstringEncoding
-
 example : continuousMultipleChoiceKnapsackDec ∈ Cslib.Complexity.NP :=
   continuousMultipleChoiceKnapsack_mem_NP
 
 -- One whole item and one third of an item larger than the capacity.
-example : valid ([[(1, 4)], [(3, 6), (1, 1)]], 2, 6) (3, [(3, 12), (3, 6)]) := by
-  simp [valid, validBlock, compatible]
+example : valid ([[(1, 4)], [(3, 6), (1, 1)]], 2, 6) (3, [(3, 12), (3, 6)]) := by decide
 
--- Overstating the value at the same weight fails the raw block check.
-example : blockOK (bitEncode (3 : ℕ)) (bitEncode ((3, 7) : Pair))
-    (bitEncode ([(3, 6), (1, 1)] : List Pair)) = false := by
-  rw [Bool.eq_false_iff, ne_eq, block_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  change ¬validBlock 3 (3, 7) [(3, 6), (1, 1)]
-  simp [validBlock, compatible]
+-- Overstating the value at the same weight fails the block check.
+example : ¬validBlock 3 (3, 7) [(3, 6), (1, 1)] := by decide
 
 -- Zero weight still requires a choice, and an unchosen malformed item invalidates its block.
-example : ¬validBlock 1 (0, 0) [] ∧ ¬validBlock 1 (1, 1) [(1, 1), (0, 1)] := by
-  simp [validBlock]
+example : ¬validBlock 1 (0, 0) [] ∧ ¬validBlock 1 (1, 1) [(1, 1), (0, 1)] := by decide
+
+-- Zipping alone would miss an unmatched block or an extra certificate entry.
+example : ¬valid ([[(1, 1)], [(1, 1)]], 1, 1) (1, [(1, 1)]) := by decide
+example : ¬valid ([[(1, 1)]], 1, 1) (1, [(1, 1), (0, 0)]) := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.ContinuousMultipleChoiceKnapsack

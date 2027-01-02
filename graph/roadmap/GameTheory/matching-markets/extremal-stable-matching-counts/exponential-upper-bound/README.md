@@ -26,10 +26,10 @@ counts both sides, not just one.
 
 ## In Mathlib
 
-- [IsChain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Preorder/Chain.lean#L51 "IsChain")
-- [IsLowerSet](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Defs/Unbundled.lean#L272 "IsLowerSet")
-- [Finset.exists_mem_eq_sup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finset/Lattice/Fold.lean#L769 "Finset.exists_mem_eq_sup")
-- [pow_mul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Monoid.lean#L454 "pow_mul")
+- [IsChain](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/Preorder/Chain.lean#L53 "IsChain")
+- [IsLowerSet](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/Defs/Unbundled.lean#L274 "IsLowerSet")
+- [Finset.exists_mem_eq_sup](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finset/Lattice/Fold.lean#L752 "Finset.exists_mem_eq_sup")
+- [pow_mul](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Monoid.lean#L477 "pow_mul")
 
 ## Sources
 

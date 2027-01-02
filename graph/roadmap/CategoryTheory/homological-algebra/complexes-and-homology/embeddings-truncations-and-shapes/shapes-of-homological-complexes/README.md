@@ -12,4 +12,4 @@ On the natural numbers the downward chain shape has no successor for degree zero
 
 ## In Mathlib
 
-- [Exclude a differential from an index to itself (`ComplexShape.HasNoLoop`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HasNoLoop.lean#L26 "ComplexShape.HasNoLoop")
+- [Exclude a differential from an index to itself (`ComplexShape.HasNoLoop`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HasNoLoop.lean#L29 "ComplexShape.HasNoLoop")

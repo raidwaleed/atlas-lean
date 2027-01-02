@@ -154,22 +154,14 @@ theorem greedyMatchingSize_failure_eq_zero {V : Type u} [Fintype V]
   have hs : ∀ f ∈ pairs, G.Adj f.1 f.2 := by
     intro f hf
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp hf
-    apply G.mem_edgeSet.mp
-    rw [Sym2.mk_fst_out_snd_out]
+    rw [← G.mem_edgeSet, Sym2.mk_fst_out_snd_out]
     exact (hl.2 e).mp he
   obtain ⟨M, hsub, hpair, hdom, _, hcard⟩ := approxVertexCover_matching G pairs hs
   have hok : IsMaximalMatchingSize G (((approxVertexCover pairs).ret.card : ℝ) / 2) := by
-    refine ⟨M, fun f hf => hs f (hsub.subset hf), hpair, ?_, ?_⟩
-    · intro e he
-      let a : Edge V := ⟨e, G.not_isDiag_of_mem_edgeSet he⟩
-      have ha : a ∈ l := (hl.2 a).mpr he
-      obtain ⟨f, hf, h⟩ := hdom e.out (List.mem_map.mpr ⟨a, ha, rfl⟩)
-      refine ⟨f, hf, ?_⟩
-      rcases h with h | h | h | h
-      · exact Or.inl (h ▸ e.out_fst_mem)
-      · exact Or.inr (h ▸ e.out_fst_mem)
-      · exact Or.inl (h ▸ e.out_snd_mem)
-      · exact Or.inr (h ▸ e.out_snd_mem)
+    refine ⟨M, fun f hf => hs f (hsub.subset hf), hpair, fun e he => ?_, ?_⟩
+    · obtain ⟨f, hf, h⟩ := hdom e.out (List.mem_map.mpr
+        ⟨⟨e, G.not_isDiag_of_mem_edgeSet he⟩, (hl.2 _).mpr he, rfl⟩)
+      exact ⟨f, hf, by rcases h with h | h | h | h <;> simp [← h, e.out_fst_mem, e.out_snd_mem]⟩
     · rw [hcard, Nat.cast_mul, Nat.cast_ofNat]
       ring
   simpa [failureProbability, StreamingAlgorithm.failProb, greedyMatchingSizeMachine_output,
@@ -184,29 +176,18 @@ theorem greedyMatchingSize_randomOrderFailure_eq_zero {V : Type u} [Fintype V]
     (G : SimpleGraph V) :
     randomOrderFailure (greedyMatchingSizeMachine V) G (IsMaximalMatchingSize G) = 0 := by
   classical
-  have hen : IsInsertionOnly G (edgeEnumeration G) := by
-    constructor
-    · apply List.Nodup.map _ (Finset.nodup_toList _)
-      intro x y h
-      exact Subtype.ext (congrArg (fun a : Edge V => a.val) h)
-    · intro e
-      constructor
-      · intro he
-        obtain ⟨x, _, hx⟩ := List.mem_map.mp he
-        exact G.mem_edgeFinset.mp (show e.val ∈ G.edgeFinset from
-          (congrArg Subtype.val hx) ▸ x.property)
-      · intro he
-        exact List.mem_map.mpr
-          ⟨⟨e.val, G.mem_edgeFinset.mpr he⟩, by simp, Subtype.ext rfl⟩
+  have hen : IsInsertionOnly G (edgeEnumeration G) :=
+    ⟨(Finset.nodup_toList _).map fun x y h =>
+      Subtype.ext (congrArg (fun a : Edge V => a.val) h), fun e => by
+        simp [edgeEnumeration, Subtype.ext_iff]⟩
   have hz (l : List (Edge V)) (hl : l ∈ (edgeEnumeration G).permutations) :
       failureProbability (greedyMatchingSizeMachine V) (l.map fun e => (e, true))
-          (IsMaximalMatchingSize G) = 0 := by
+          (IsMaximalMatchingSize G) = 0 :=
     have hp := List.mem_permutations.mp hl
-    exact greedyMatchingSize_failure_eq_zero G l
+    greedyMatchingSize_failure_eq_zero G l
       ⟨hp.nodup_iff.mpr hen.1, fun e => hp.mem_iff.trans (hen.2 e)⟩
   unfold randomOrderFailure
-  have hm := List.map_congr_left (l := (edgeEnumeration G).permutations) hz
-  rw [hm]
+  rw [List.map_congr_left hz]
   simp
 
 /-- **A semi-streaming solution for greedy matching size.** With one pass in adversarial

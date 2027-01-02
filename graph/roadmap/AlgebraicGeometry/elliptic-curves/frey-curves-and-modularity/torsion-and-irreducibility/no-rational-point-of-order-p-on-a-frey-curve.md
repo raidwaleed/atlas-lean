@@ -19,6 +19,9 @@ So of the two possible arrangements for a Galois-stable line of the $p$-torsion 
 - [Frey package](../frey-curves/frey-package.md)
 - [Rational Frey curve](../frey-curves/frey-curve.md)
 - [Galois action on elliptic-curve torsion](../../torsion-and-galois-representations/galois-action-on-torsion-points/gal-rep.md)
+- A Weierstrass equation over a field is elliptic when its discriminant is nonzero (Mathlib, `WeierstrassCurve.IsElliptic`).
+- [Order of an element](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), in additive notation.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 
 ## Proof depends on
 
@@ -26,10 +29,14 @@ So of the two possible arrangements for a Galois-stable line of the $p$-torsion 
 - [The coordinates of the negative point](../../weierstrass-equations-and-coordinates/negation-of-an-affine-weierstrass-point/the-coordinates-of-the-negative-point.md)
 - [Nonsingular of Δ ne zero](../../weierstrass-equations-and-coordinates/weierstrass-curves/singular-points-of-weierstrass-cubics/nonsingular-of-ne-zero.md)
 - [Rational points of a Weierstrass curve as Galois invariants](../../torsion-and-galois-representations/range-base-change-eq-fixed-points.md)
+- [Involutions of the two-parameter Frey equation](involutions-of-the-two-parameter-frey-equation.md)
+- [Stable lines when four rational points are killed by two](stable-lines-when-four-rational-points-are-killed-by-two.md)
 
 ## Expansion
 
 First compare the statement with the argument for the irreducibility of the Frey representation in J.-P. Serre, *Sur les représentations modulaires de degré 2 de Gal(Q̄/Q)* (Duke Mathematical Journal 54, 1987) (not read; unverified); the place is to be found. A good expansion separates the computation of the points of order $2$ from the count of a subgroup of order $4p$.
+
+Apply the two-parameter calculation with $u=a^p$ and $v=b^p$. Only the check $u+v=c^p\ne0$ needs the Fermat relation. Include the point at infinity to get the four rational points killed by two, and apply the stable-line criterion. This argument uses neither irreducibility nor surjectivity of the residual representation.
 
 ## Sources
 

@@ -17,14 +17,6 @@ Put $\kappa=(r_A+3r_B)/(r_B+3r_A)$. The response falls into four scenarios (Theo
 
 If $r_A=r_B$, $H$ is negative and strictly decreasing on $(0,\infty)$ with $H'(0^+)=0$.
 
-## Depends on
-
-This node has no prerequisites.
-
-## Proof depends on
-
-Its proof consists of the steps listed under Expansion.
-
 ## Expansion
 
 At $\delta=0$ the equilibrium is $(K_A,K_B)$ and the logistic slopes there are $-r_A$ and $-r_B$. Implicit differentiation gives $N_A'(0)=(K_B-K_A)/r_A$ and $N_B'(0)=(K_A-K_B)/r_B$, whose sum is $H'(0^+)$. As $\delta\to\infty$ the patches equalize at the common value $N$ solving $r_AN(1-N/K_A)+r_BN(1-N/K_B)=0$, that is $N=(r_A+r_B)K_AK_B/(r_AK_B+r_BK_A)$, and $2N-K_A-K_B$ simplifies to $H(\infty)$. The scenario boundaries come from the signs of $H'(0^+)$, $H(\infty)$ and the large-$\delta$ derivative criterion. The four scenarios mirror the discrete-time ones; the discrete-time threshold $\kappa=(r_B+r_Ar_B-2)/(r_A+r_Ar_B-2)$ for $\delta\in[0,1/2]$ plays the role of $\kappa$ (Proposition 2). The discrete-time counterpart is the [two-patch Beverton–Holt response](dispersal-response-of-total-size-in-the-beverton-holt-two-patch-model.md), which is not used here.

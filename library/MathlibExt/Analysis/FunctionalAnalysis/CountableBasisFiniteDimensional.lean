@@ -43,10 +43,13 @@ them into finite-dimensionality of a space with a countable basis.
 -/
 
 /-- **A Banach space with a countable Hamel basis is finite-dimensional.**
-If `E` is a complete normed space over `𝕜 = ℝ, ℂ` admitting a Hamel basis
-indexed by a countable type, then `E` is finite-dimensional. Completeness
-is essential: it is what the Baire category argument uses. -/
-theorem finiteDimensional_of_countable_basis {𝕜 : Type*} [RCLike 𝕜]
+If `E` is a complete normed space over a complete nontrivially normed field
+`𝕜` (for example `𝕜 = ℝ, ℂ`, the classical case) admitting a Hamel basis
+indexed by a countable type, then `E` is finite-dimensional. Completeness of
+`E` is essential: it is what the Baire category argument uses. Completeness
+of `𝕜` makes the finite-dimensional spans closed. -/
+theorem finiteDimensional_of_countable_basis {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     {ι : Type*} [Countable ι] (b : Module.Basis ι 𝕜 E) : FiniteDimensional 𝕜 E := by
   have hcover : ⋃ s : Finset ι, (Submodule.span 𝕜 (b '' (s : Set ι)) : Set E) =
@@ -83,9 +86,11 @@ theorem finiteDimensional_of_countable_basis {𝕜 : Type*} [RCLike 𝕜]
     (fun x => ⟨⟨x, Submodule.mem_top⟩, rfl⟩)
 
 /-- **An infinite-dimensional Banach space has no countable Hamel basis.** Let $E$ be a complete
-normed space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$. If $E$ is not finite-dimensional,
+normed space over a complete nontrivially normed field $\mathbb{K}$ (for example
+$\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, the classical case). If $E$ is not finite-dimensional,
 then no Hamel basis of $E$ is indexed by a countable set. -/
-theorem not_countable_basis_of_not_finiteDimensional {𝕜 : Type*} [RCLike 𝕜]
+theorem not_countable_basis_of_not_finiteDimensional {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [CompleteSpace 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] [CompleteSpace E]
     (hE : ¬ FiniteDimensional 𝕜 E) {ι : Type*} (b : Module.Basis ι 𝕜 E) :
     ¬ Countable ι := by

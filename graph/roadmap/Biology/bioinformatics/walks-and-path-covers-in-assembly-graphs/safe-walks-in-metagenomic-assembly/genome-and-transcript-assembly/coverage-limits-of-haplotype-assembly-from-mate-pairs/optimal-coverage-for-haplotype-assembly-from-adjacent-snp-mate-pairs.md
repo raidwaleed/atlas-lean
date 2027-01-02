@@ -10,9 +10,9 @@ is the optimal coverage. In the noiseless case $p=0$, reconstruction is the coup
 
 ## Remarks
 
-The source defines $c(p)$ as the optimal coverage for every $\epsilon > 0$ (Section III, p. 3); this fails, see the Expansion. The source proves its theorem in a relaxation of this model, where the number of reads $M$ is not fixed at $c(p)(n-1) \ln n$ but is random, with distribution Poiss$(c(p)(n-1) \ln n)$, a relaxation that, it states, makes the analysis simpler without changing the result (Section III, p. 3). Its Theorem 3.1 states no condition on $p$; its proof assumes $\theta<\tfrac12$ (Section III, p. 4, before (5)), that is $p\ne\tfrac12$.
+The source defines $c(p)$ as the optimal coverage for every $\epsilon > 0$ (Section III, p. 3); this fails, see the Proof sketch. The source proves its theorem in a relaxation of this model, where the number of reads $M$ is not fixed at $c(p)(n-1) \ln n$ but is random, with distribution Poiss$(c(p)(n-1) \ln n)$, a relaxation that, it states, makes the analysis simpler without changing the result (Section III, p. 3). Its Theorem 3.1 states no condition on $p$; its proof assumes $\theta<\tfrac12$ (Section III, p. 4, before (5)), that is $p\ne\tfrac12$.
 
-## Expansion
+## Proof sketch
 
 In the source's Poisson relaxation (see Remarks), the observed parities of pair $i$ are $N_i\sim\mathrm{Poisson}(c\ln n)$ independent copies of $L_i$ sent through a binary symmetric channel with crossover $\theta$, a repetition code, and the ML rule is a majority vote. Chernoff and method-of-types bounds give $\frac{1}{2(N_i+1)^2}e^{-N_iD(\theta)}\le\mathbb P(\text{wrong }L_i\mid N_i)\le e^{-N_iD(\theta)}$, and averaging over the Poisson $N_i$ gives $\mathbb P(\text{wrong }L_i)\approx n^{-c(1-e^{-D(\theta)})}$. A union bound over the $n-1$ pairs succeeds when $c(1-e^{-D(\theta)})>1$, and independence of the pairs under Poisson splitting makes some pair fail with high probability when $c(1-e^{-D(\theta)})<1$.
 

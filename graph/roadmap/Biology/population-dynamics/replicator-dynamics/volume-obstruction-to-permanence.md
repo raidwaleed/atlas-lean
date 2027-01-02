@@ -18,15 +18,16 @@ In particular, if all $a_{jj}$ are $0$, then a permanent replicator equation has
 
 - [Present strategies stay present](pos-of-pos.md)
 - [Invariance of the simplex (Hofbauer–Sigmund 1998, §7.1)](mem-simplex.md)
-- [Continuous dependence on initial data for a `C¹` field](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/continuous-on-solutions-of-cont-diff-on.md)
 - [Global existence of solutions under a linear growth bound](../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/picard-iteration/global-existence-under-linear-growth.md), for the bounded field in the coordinates $\log(x_i/x_n)$
-- [The derivative solves the variational equation](../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md)
-- [Liouville's formula for the principal matrix solution](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
-- [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
+- [A flow that does not decrease an infinite measure has no compact set that absorbs every orbit](../../../Analysis/ordinary-differential-equations/absorbing-sets-of-flows-that-do-not-decrease-a-measure.md)
+
+## Related results
+
+- [Volume conservation of replicator dynamics in cumulative-payoff space and zero-sum games](evolutionary-game-and-replicator-dynamics/volume-conservation-and-recurrence-of-replicator-dynamics/volume-conservation-of-replicator-dynamics-characterizes-zero-sum-games.md), which uses the same coordinates and the volume itself
 
 ## Expansion
 
-A good expansion uses the coordinates $\log(x_i / x_n)$, $i < n$, in the interior of $S_n$, and a measure with density $\prod_i x_i^{-p_i}$ in these coordinates, which the flow does not decrease.
+The proof uses the coordinates $\log(x_i / x_n)$, $i < n$, in the interior of $S_n$, and a measure with density $\prod_i x_i^{-p_i}$ in these coordinates, which the flow does not decrease. The conclusion from such a measure has the page listed last under Proof depends on. It remains to compare the definition of permanence with the cited section.
 
 ## Sources
 

@@ -51,11 +51,8 @@ private def column (g : SL(2, ℝ)) : Plane := g.val.col 1
 
 private lemma column_mul (g h : SL(2, ℝ)) : column (g * h) = g • column h := rfl
 
-private lemma continuous_column : Continuous column := by
-  apply continuous_pi
-  intro i
-  change Continuous fun g : SL(2, ℝ) => g i 1
-  fun_prop
+private lemma continuous_column : Continuous column :=
+  continuous_pi fun i => continuous_subtype_val.matrix_elem i 1
 
 private lemma integral_smul (γ : SL(2, ℤ)) (p b : ℝ) :
     γ • ![p, b] = ![(γ 0 0 : ℝ) * p + (γ 0 1 : ℝ) * b, (γ 1 0 : ℝ) * p + (γ 1 1 : ℝ) * b] := by
@@ -73,14 +70,9 @@ private lemma column_eq_iff (g h : SL(2, ℝ)) :
     have hb : k 0 1 = 0 := congrFun hk 0
     have hd : k 1 1 = 1 := congrFun hk 1
     have ha : k 0 0 = 1 := by
-      have hdet := k.property
-      rw [Matrix.det_fin_two] at hdet
-      simpa [hb, hd] using hdet
-    have hform : k = horocycle (k 1 0) := by
-      apply SpecialLinearGroup.ext
-      intro i j
-      fin_cases i <;> fin_cases j <;> simp [horocycle, ha, hb, hd]
-    exact ⟨k 1 0, by rw [← hform]; simp [k]⟩
+      simpa [hb, hd] using (Matrix.det_fin_two k.val).symm.trans k.property
+    refine ⟨k 1 0, inv_mul_eq_iff_eq_mul.mp (SpecialLinearGroup.ext k _ ?_)⟩
+    simp [Fin.forall_fin_two, horocycle, ha, hb, hd]
   · rintro ⟨t, rfl⟩
     funext i
     change g i 1 = (g.val * !![1, 0; t, 1]) i 1
@@ -119,14 +111,9 @@ private lemma shear_approx {v : Plane} {p b : ℝ} (hw : ![p, b] ∈ vectorOrbit
   refine ⟨p + k * b, ?_, ?_⟩
   · simpa [integral_smul, ModularGroup.coe_T_zpow] using
       MulAction.mem_orbit_of_mem_orbit (ModularGroup.T ^ k) hw
-  calc
-    |a - (p + k * b)| = |((a - p) / b - k) * b| := by
-      congr 1
-      field_simp
-      ring
-    _ = |(a - p) / b - k| * |b| := abs_mul _ _
-    _ ≤ (1 / 2) * |b| := mul_le_mul_of_nonneg_right (abs_sub_round _) (abs_nonneg _)
-    _ = |b| / 2 := by ring
+  rw [← sub_sub, ← div_mul_cancel₀ (a - p) hb, ← sub_mul, abs_mul]
+  simpa only [div_mul_eq_mul_div, one_mul] using
+    mul_le_mul_of_nonneg_right (abs_sub_round ((a - p) / b)) (abs_nonneg b)
 
 private lemma rotate_mem {v : Plane} {p b : ℝ} (hw : ![p, b] ∈ vectorOrbit v) :
     ![-b, p] ∈ vectorOrbit v := by
@@ -137,7 +124,7 @@ private lemma horizontal_mem_closure {v : Plane} (h : ∀ a : ℝ, ![a, 0] ∉ v
     (a : ℝ) : ![a, 0] ∈ closure (vectorOrbit v) := by
   have ne {p b : ℝ} (hw : ![p, b] ∈ vectorOrbit v) : b ≠ 0 := fun hb => h p (hb ▸ hw)
   have hself : ![v 0, v 1] ∈ vectorOrbit v := by
-    rw [show ![v 0, v 1] = v by ext i; fin_cases i <;> rfl]
+    rw [show ![v 0, v 1] = v from FinVec.etaExpand_eq v]
     exact MulAction.mem_orbit_self v
   have small (n : ℕ) : ∃ p b : ℝ, ![p, b] ∈ vectorOrbit v ∧
       |b| ≤ (1 / 2 : ℝ) ^ n * |v 1| := by
@@ -166,10 +153,8 @@ private lemma horizontal_mem_closure {v : Plane} (h : ∀ a : ℝ, ![a, 0] ∉ v
 private lemma dense_of_horizontal {v : Plane} (h : ∀ a : ℝ, ![a, 0] ∈ closure (vectorOrbit v)) :
     Dense (vectorOrbit v) := by
   intro w
-  let a := w 0
-  let b := w 1
-  have hw : w = ![a, b] := by ext i; fin_cases i <;> rfl
-  rw [hw]
+  rw [show w = ![w 0, w 1] from (FinVec.etaExpand_eq w).symm]
+  generalize w 0 = a, w 1 = b
   by_cases ha : a = 0
   · rw [ha]
     simpa [integral_smul] using smul_mem_closure ModularGroup.S (h b)
@@ -195,37 +180,24 @@ private lemma dense_column_preimage {s : Set Plane} (hs : Dense s) :
   let d (w : Plane) := g 0 0 * w 1 - w 0 * g 1 0
   have hd : d (column g) = 1 := (Matrix.det_fin_two g.val).symm.trans g.property
   let U : Set Plane := {w | d w ≠ 0}
-  have hU : IsOpen U := isOpen_ne_fun (by unfold d; fun_prop) continuous_const
+  have hc : Continuous d := by unfold d; fun_prop
+  have hU : IsOpen U := isOpen_ne_fun hc continuous_const
   let lift (w : U) : SL(2, ℝ) :=
-    ⟨!![g 0 0 / d w, w.val 0; g 1 0 / d w, w.val 1], by
+    ⟨Matrix.of fun i => ![g i 0 / d w, w.val i], by
       have hw : d w ≠ 0 := w.property
-      rw [Matrix.det_fin_two_of]
+      simp only [Matrix.det_fin_two, Matrix.of_apply, cons_val_zero, cons_val_one]
       field_simp
       rfl⟩
   have hcont : Continuous lift := by
     apply Continuous.subtype_mk
-    apply continuous_matrix
-    intro i j
-    have hcoord (i : Fin 2) : Continuous fun w : U => w.val i :=
-      (continuous_apply i).comp continuous_subtype_val
-    have hne (w : U) : d w ≠ 0 := w.property
-    have hc : Continuous fun w : U => d w :=
-      (continuous_const.mul (hcoord 1)).sub ((hcoord 0).mul continuous_const)
-    fin_cases i <;> fin_cases j
-    · exact continuous_const.div hc hne
-    · exact hcoord 0
-    · exact continuous_const.div hc hne
-    · exact hcoord 1
-  have hmap : MapsTo lift (Subtype.val ⁻¹' s) (column ⁻¹' s) := by
-    intro w hw
-    have heq : column (lift w) = w.val := by ext i; fin_cases i <;> rfl
-    change column (lift w) ∈ s
-    rwa [heq]
+    refine continuous_matrix fun i => Fin.forall_fin_two.mpr ⟨?_, ?_⟩
+    · exact continuous_const.div (hc.comp continuous_subtype_val) (fun w => w.property)
+    · exact (continuous_apply i).comp continuous_subtype_val
+  have hmap : MapsTo lift (Subtype.val ⁻¹' s) (column ⁻¹' s) := fun _ hw => hw
   let w : U := ⟨column g, hd.trans_ne one_ne_zero⟩
   have hgw : lift w = g := by
-    apply SpecialLinearGroup.ext
-    intro i j
-    fin_cases i <;> fin_cases j <;> simp [lift, w, hd] <;> rfl
+    refine SpecialLinearGroup.ext _ _ fun i => Fin.forall_fin_two.mpr ⟨?_, rfl⟩
+    simp [lift, w, hd]
   rw [← hgw]
   exact hmap.closure hcont (hs.preimage hU.isOpenMap_subtype_val w)
 
@@ -238,18 +210,10 @@ private lemma preimage_flowOrbit (x : SL(2, ℝ)) :
   ext g
   change (∃ t, project (x * horocycle t) = project g) ↔
     ∃ γ : SL(2, ℤ), inclusion γ • column x = column g
-  constructor
-  · rintro ⟨t, ht⟩
-    obtain ⟨γ, hγ⟩ := QuotientGroup.rightRel_apply.mp (Quotient.exact ht)
-    have hg := mul_inv_eq_iff_eq_mul.mp hγ.symm
-    refine ⟨γ, ?_⟩
-    rw [hg, ← mul_assoc, ← column_mul]
-    exact (column_eq_iff _ _).2 ⟨t, rfl⟩
-  · rintro ⟨γ, hγ⟩
-    rw [← column_mul] at hγ
-    obtain ⟨t, rfl⟩ := (column_eq_iff _ _).1 hγ
-    refine ⟨t, Quotient.sound (QuotientGroup.rightRel_apply.mpr ⟨γ, ?_⟩)⟩
-    simp [mul_assoc]
+  simp only [project, Quotient.eq, QuotientGroup.rightRel_apply, MonoidHom.mem_range,
+    eq_mul_inv_iff_mul_eq, ← column_mul, column_eq_iff, mul_assoc]
+  rw [exists_comm]
+  simp only [eq_comm (b := g)]
 
 /-- **Orbits of the horocycle flow on `SL(2, ℤ) \ SL(2, ℝ)` are closed or dense.** For every
 `x ∈ SL(2, ℝ)`, the orbit `{Γ x u_t : t ∈ ℝ}` of the horocycle flow `η_t(Γ x) = Γ x u_t` on the

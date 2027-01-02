@@ -2,6 +2,9 @@
 
 Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkovich spectra and the Berkovich analytification of schemes, formal schemes and their generic fibres, skeletons of semistable models, Huber's adic spectra and analytic adic spaces with the pro-étale site of an analytic adic space, perfectoid spaces and diamonds, and Fargues–Fontaine curves. p-adic comparison theorems for the cohomology of varieties are under p-adic cohomology.
 
+Mathematics Subject Classification (MSC2020): 14G22, 32P05.
+
+- [Affinoid domains, coherent sheaves and formal models of rigid spaces: core results](affinoid-domains-coherent-sheaves-core-results.md)
 - [Analytic adic spaces, pro-étale sites and torsors](analytic-adic-spaces-and-their-torsors/README.md)
 - [Affinoid algebras and Berkovich spaces](affinoid-algebras-and-berkovich-spaces/README.md)
 - [Formal models and semistable skeletons](formal-models-and-semistable-skeletons/README.md)

@@ -1,5 +1,8 @@
 # Immersions
 
+Mathematics Subject Classification (MSC2020): 57R42.
+
+- [Immersions of smooth manifolds: core results](immersions-of-smooth-manifolds-core-results.md)
 - [Immersion](immersion/README.md)
 - [Composition of immersions at a point with fixed complements](comp.md)
 - [Composition of immersions at a point over boundaryless models](comp-2.md)
@@ -13,6 +16,9 @@
 - [Immersions in Euclidean space and normal bundles (Hirsch–Smale)](hirsch-smale-immersion-criterion.md)
 - [The incidence manifold of real lines](incidence-manifold-of-real-lines.md)
 - [Lifting an embedded curve through a real projective blow-up](lifting-a-curve-through-the-real-blow-up.md)
+- [Smoothness test for an embedded submanifold](embedded-submanifold-smoothness-test.md)
+- [A proper injective immersion is a closed embedding](proper-injective-immersion-closed-embedding.md)
+- [Smooth embeddings and embedded images](embedding-image-criterion.md)
 
 - [Smooth isometric immersion of a closed surface into Euclidean four-space](closed-surface-isometric-immersion-in-four-space.md)
 

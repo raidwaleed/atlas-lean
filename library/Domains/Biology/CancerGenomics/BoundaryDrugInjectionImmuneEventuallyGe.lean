@@ -92,7 +92,8 @@ public theorem immune_eventually_ge {n : ℕ} (M : Model n) {δ₀ r₀ R₀ k�
       fun_prop (disch := assumption)
     have := isFiniteMeasure_cylMeasure hM.domain (t + 1)
     have hs' : MemLp (Function.uncurry M.s) ⊤ (cylMeasure (t + 1) M.Ω) :=
-      (le_add_self.trans (hv _ hτ).2.2.2.2).trans_lt ENNReal.ofReal_lt_top
+      (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2
+        ((le_add_self.trans (hv _ hτ).2.2.2.2).trans_lt ENNReal.ofReal_lt_top)
     refine ((memLp_reaction hM hXt hC 2 hq hqc).add (hs'.mono_exponent le_top)).ae_eq
       (ae_of_all _ fun z => ?_)
     change immuneRate _ _ 0 _ _ _ + M.s z.1 z.2 = immuneRate _ _ (M.s z.1 z.2) _ _ _

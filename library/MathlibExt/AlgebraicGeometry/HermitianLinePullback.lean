@@ -7,11 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
 public import MathlibExt.AlgebraicGeometry.HermitianModelRestrictions
 public import MathlibExt.AlgebraicGeometry.Modules.IsFrameOn
 import MathlibExt.AlgebraicGeometry.CompletedFibreIsomorphism
 import MathlibExt.AlgebraicGeometry.ComplexPointResidueEvaluation
 import MathlibExt.AlgebraicGeometry.LineBundlePullback
+import MathlibExt.AlgebraicGeometry.LinePullbackMetric
 import MathlibExt.AlgebraicGeometry.Modules.FrameGerm
 import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 import Mathlib.LinearAlgebra.TensorProduct.Tower
@@ -311,11 +313,15 @@ private theorem continuous_of_frames {M : X.left.Modules} (n : ∀ p : Point K X
   rw [hval, (n p).homogeneous, hc]
 
 -- The native section-pullback sends a trivializing section to a trivializing section.
-private abbrev sectionOnOpen {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :
+/-- A section of a module sheaf on an open defines a map from the structure module
+of that open to the pullback of the sheaf along the inclusion. -/
+public abbrev sectionOnOpen {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U)) :
     structureModule U.toScheme ⟶ (Scheme.Modules.pullback U.ι).obj M :=
   topSectionHom U.toScheme _ ((openSectionsIso (Over.mk X.toSpecΓ) M U).inv s)
 
-private theorem sectionOnOpen_pullback_iso {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules)
+/-- If a section on a target open induces an isomorphism from the structure module,
+so does its local pullback along a scheme morphism to any open mapping into that domain. -/
+public theorem sectionOnOpen_pullback_iso {X Y : Scheme.{0}} (f : Y ⟶ X) (M : X.Modules)
     (U : X.Opens) (W : Y.Opens) (h : W ≤ f ⁻¹ᵁ U) (s : Γ(M, U))
     (hs : IsIso (sectionOnOpen M U s)) :
     IsIso (sectionOnOpen ((Scheme.Modules.pullback f).obj M) W
@@ -337,7 +343,9 @@ private theorem sectionOnOpen_pullback_iso {X Y : Scheme.{0}} (f : Y ⟶ X) (M :
   have : IsIso c := by dsimp [c]; infer_instance
   infer_instance
 
-private theorem frame_of_iso {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U))
+/-- A section of a module sheaf on an open is a frame there if the induced map from
+the structure module of the open to the pullback of the sheaf is an isomorphism. -/
+public theorem frame_of_iso {X : Scheme.{0}} (M : X.Modules) (U : X.Opens) (s : Γ(M, U))
     (h : IsIso (sectionOnOpen M U s)) : Scheme.Modules.IsFrameOn s U := by
   let e := (Scheme.Modules.restrictFunctorIsoPullback U.ι).app M
   let A := Over.mk U.toScheme.toSpecΓ
@@ -1007,3 +1015,34 @@ public noncomputable def hermitianPullback {Y Z : Scheme.{0}} (f : Y ⟶ Z) {L :
   normalized := transport_norm _ _ _
 
 end WantedExt.AlgebraicGeometry.HermitianModels
+
+namespace WantedExt.AlgebraicGeometry.RationalAdelicModelOperations
+
+open MathlibExt.AlgebraicGeometry.AdelicArithmeticModelFrames
+open MathlibExt.AlgebraicGeometry.CompactificationMetricExtensions
+open MathlibExt.AlgebraicGeometry.PlacewiseMetrizedLineModels
+open WantedExt.AlgebraicGeometry.HermitianModels
+open WantedExt.AlgebraicGeometry.MetrizedLineOperations (linePullbackMetric)
+
+/-- A supplied full compactification metric restricts by the actual native open and fibre maps. -/
+public noncomputable def compactificationRestriction {K : Type} [Field K] (A : AdelicField K)
+    (X : Over (Spec (.of K))) (L : X.left.Modules) (M : ArithmeticModel A X L)
+    (P : PlacewiseMetrizedLineModels.MetrizedLine A M.compactification (compactLine M)) :
+    Σ N : PlacewiseMetrizedLineModels.MetrizedLine A X L,
+      {E : Extension M N // E.metric = P} := by
+  let F (v : A.places) := fibreOfUnit (placeOpen M v) _ (P.metric v).line (pb_eq_unit _ _)
+  let H (v : A.places) := linePullbackMetric (A.completion v)
+    (placeScheme A M.compactification v) _ (placeOpen M v) (F v) (P.metric v)
+  let I (v : A.places) := lineFibreIso (A.completion v) (placeScheme A X v) _ _ (placeOpenLine M v)
+  let N : PlacewiseMetrizedLineModels.MetrizedLine A X L := {
+    line := line_iso M.genericLine (M.isLine.pullback (M.openMap.left ≫ M.genericMap))
+    metric v := transportMetric (placeOpenLine M v) (I v) (H v).metric }
+  let E : Extension M N := {
+    metric := P
+    fibre := F
+    pullback := H
+    lineFibre := I
+    norm_normalized v := transport_norm (placeOpenLine M v) (I v) (H v).metric }
+  exact ⟨N, E, rfl⟩
+
+end WantedExt.AlgebraicGeometry.RationalAdelicModelOperations

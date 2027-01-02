@@ -40,6 +40,7 @@ def relativeBoundaryDetector :
 theorem relativeBoundary_detection : relativeBoundaryDetector relativeBoundaryTensor = 1 := by
   simp [relativeBoundaryDetector, relativeBoundaryTensor, baseZeroUnit,
     relativeOneCoordinate, relativeCoordinate, relativeOne]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 theorem relativeBoundary_ne_zero : relativeBoundaryTensor ≠ 0 := by
   intro h

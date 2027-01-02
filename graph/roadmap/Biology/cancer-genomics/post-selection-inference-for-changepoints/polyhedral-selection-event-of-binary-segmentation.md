@@ -18,7 +18,7 @@ $$\{ y : \Gamma y > 0 \} \subseteq \{ y \in \mathbb{R}^n : M^{\mathrm{BS}}_{1:k}
 
 (componentwise inequalities), whatever the tie-breaking rule. In particular the selection event equals the convex polyhedral cone $\{ y : \Gamma y \ge 0 \}$ up to a Lebesgue-null set (a subset of finitely many hyperplanes $\{\gamma^{\top} y = 0\}$, one for each row $\gamma$ of $\Gamma$). Analogous statements hold, with other row counts, for circular binary segmentation and the fused lasso path. For **wild binary segmentation** the single-cone statement needs a larger selection record: §3.1.2, Proposition 2, conditions on the set of sampled intervals and records the winning interval at each step in addition to the changepoints and directions; conditioning on changepoints and directions alone can give a union of such cones.
 
-## Expansion
+## Proof sketch
 
 Write $g_\ell = g_{(s_{j_\ell}, b_\ell, e_{j_\ell})}$ for the winning contrast at step $\ell$, computed from the partition induced by $b_{1:\ell-1}$. Step $\ell$ contributes the sign row and, for every competitor $(s_j, b, e_j)$, two comparison rows:
 

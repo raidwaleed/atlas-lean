@@ -88,12 +88,9 @@ variable {n : ℕ} [Nonempty (Fin n)]
 /-- Every bid other than the winner's is at most the Vickrey price. -/
 theorem le_vickreyPrice (b : Fin n → ℝ) {j : Fin n} (hj : j ≠ vickreyWinner b) :
     b j ≤ vickreyPrice b := by
-  have hne : ((Finset.univ.erase (vickreyWinner b)).image b).Nonempty :=
-    ⟨b j, Finset.mem_image.mpr ⟨j, Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩, rfl⟩⟩
-  unfold vickreyPrice
-  rw [dite_eq_left hne]
-  exact Finset.le_max' _ _ (Finset.mem_image.mpr
-    ⟨j, Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩, rfl⟩)
+  have h := Finset.mem_image_of_mem b (Finset.mem_erase.mpr ⟨hj, Finset.mem_univ j⟩)
+  rw [vickreyPrice, dite_eq_left ⟨_, h⟩]
+  exact Finset.le_max' _ _ h
 
 /-- The Vickrey price is at most any nonnegative bound on the other bids. -/
 theorem vickreyPrice_le_of_forall {b : Fin n → ℝ} {x : ℝ} (hx0 : 0 ≤ x)
@@ -117,12 +114,8 @@ agree off `i` have the same Vickrey price. -/
 theorem vickreyPrice_congr {b c : Fin n → ℝ} {i : Fin n} (hb : vickreyWinner b = i)
     (hc : vickreyWinner c = i) (h : ∀ j, j ≠ i → b j = c j) :
     vickreyPrice b = vickreyPrice c := by
-  have himg : (Finset.univ.erase (vickreyWinner b)).image b =
-      (Finset.univ.erase (vickreyWinner c)).image c := by
-    rw [hb, hc]
-    exact Finset.image_congr (fun j hj => h j (Finset.mem_erase.mp hj).1)
   unfold vickreyPrice
-  simp only [himg]
+  simp only [hb, hc, Finset.image_congr fun j hj => h j (Finset.mem_erase.mp hj).1]
 
 end Vickrey
 
@@ -181,22 +174,11 @@ noncomputable def eagerReserve (n : ℕ) [Nonempty (Fin n)] (r : Fin n → ℝ) 
 
 theorem eagerReserve_alloc (r b : Fin n → ℝ) (i : Fin n) :
     (eagerReserve n r).alloc b i = if Wins r b i then 1 else 0 := by
-  change (if HasSurvivor r b then (Pi.single (eagerWinner r b) (1 : ℝ) : Fin n → ℝ) else 0) i = _
-  by_cases h : HasSurvivor r b
-  · by_cases hw : eagerWinner r b = i
-    · rw [ite_eq_left h, ite_eq_left ⟨h, hw⟩, hw, Pi.single_eq_same]
-    · rw [ite_eq_left h, ite_eq_right (fun hh => hw hh.2), Pi.single_eq_of_ne (Ne.symm hw)]
-  · rw [ite_eq_right h, ite_eq_right (fun hh => h hh.1), Pi.zero_apply]
+  by_cases h : HasSurvivor r b <;> simp [eagerReserve, h, Wins, Pi.single_apply, eq_comm]
 
 theorem eagerReserve_pay (r b : Fin n → ℝ) (i : Fin n) :
     (eagerReserve n r).pay b i = if Wins r b i then eagerPrice r b else 0 := by
-  change (if HasSurvivor r b then (Pi.single (eagerWinner r b) (eagerPrice r b) : Fin n → ℝ)
-    else 0) i = _
-  by_cases h : HasSurvivor r b
-  · by_cases hw : eagerWinner r b = i
-    · rw [ite_eq_left h, ite_eq_left ⟨h, hw⟩, hw, Pi.single_eq_same]
-    · rw [ite_eq_left h, ite_eq_right (fun hh => hw hh.2), Pi.single_eq_of_ne (Ne.symm hw)]
-  · rw [ite_eq_right h, ite_eq_right (fun hh => h hh.1), Pi.zero_apply]
+  by_cases h : HasSurvivor r b <;> simp [eagerReserve, h, Wins, Pi.single_apply, eq_comm]
 
 theorem eagerReserve_utility (r b : Fin n → ℝ) (i : Fin n) (v : ℝ) :
     (eagerReserve n r).utility i v b = if Wins r b i then v - eagerPrice r b else 0 := by
@@ -209,16 +191,10 @@ its reserve then so does the eager winner. -/
 theorem eagerWinner_survives {r b : Fin n → ℝ} (hr : 0 ≤ r) (h : HasSurvivor r b) :
     r (eagerWinner r b) ≤ b (eagerWinner r b) := by
   obtain ⟨j, hj⟩ := h
-  have hmax := vickreyWinner_max (filteredBid r b) j
-  change filteredBid r b j ≤ filteredBid r b (eagerWinner r b) at hmax
-  have hcj : filteredBid r b j = b j := ite_eq_left hj
+  have hmax : filteredBid r b j ≤ filteredBid r b (eagerWinner r b) := vickreyWinner_max _ j
   by_contra hw
-  have hcw : filteredBid r b (eagerWinner r b) = -1 := ite_eq_right hw
-  rw [hcj, hcw] at hmax
-  have := hr j
-  have : r j ≤ b j := hj
-  simp only [Pi.zero_apply] at *
-  linarith
+  simp only [filteredBid, ite_eq_left hj, ite_eq_right hw] at hmax
+  exact (neg_one_lt_zero.trans_le ((hr j).trans hj)).not_ge hmax
 
 /-- With nonnegative reserves, a bidder who wins clears its own reserve. -/
 theorem Wins.reserve_le_bid {r b : Fin n → ℝ} {i : Fin n} (hr : 0 ≤ r) (h : Wins r b i) :
@@ -237,24 +213,17 @@ theorem reserve_le_price {r b : Fin n → ℝ} {i : Fin n} (h : Wins r b i) :
 theorem price_le_bid {r b : Fin n → ℝ} {i : Fin n} (hr : 0 ≤ r) (h : Wins r b i) :
     eagerPrice r b ≤ b i := by
   have hri := h.reserve_le_bid hr
-  have hci : filteredBid r b i = b i := ite_eq_left hri
-  have hb0 : 0 ≤ b i := (hr i).trans hri
-  unfold eagerPrice
-  rw [h.2]
-  refine max_le hri ?_
-  have := vickreyPrice_le_max_winner (filteredBid r b)
-  change vickreyPrice (filteredBid r b) ≤ max (filteredBid r b (eagerWinner r b)) 0 at this
-  rw [h.2, hci, max_eq_left hb0] at this
-  exact this
+  have hp : vickreyPrice (filteredBid r b) ≤ max (filteredBid r b (eagerWinner r b)) 0 :=
+    vickreyPrice_le_max_winner _
+  have hb : 0 ≤ b i := (hr i).trans hri
+  rw [h.2, show filteredBid r b i = b i from ite_eq_left hri, max_eq_left hb] at hp
+  exact max_le (h.2 ▸ hri) hp
 
 /-- Every surviving rival bid is at most the winner's price. -/
 theorem bid_le_price {r b : Fin n → ℝ} {i j : Fin n} (h : Wins r b i) (hji : j ≠ i)
     (hj : r j ≤ b j) : b j ≤ eagerPrice r b := by
-  have hcj : filteredBid r b j = b j := ite_eq_left hj
-  have hle := le_vickreyPrice (filteredBid r b) (j := j) (by
-    change j ≠ eagerWinner r b
-    rw [h.2]; exact hji)
-  rw [hcj] at hle
+  have hle := le_vickreyPrice (filteredBid r b) (h.2.symm ▸ hji : j ≠ eagerWinner r b)
+  rw [show filteredBid r b j = b j from ite_eq_left hj] at hle
   exact hle.trans (le_max_right _ _)
 
 omit [Nonempty (Fin n)] in
@@ -269,10 +238,8 @@ same rival bids, it pays the same price. -/
 theorem price_eq_of_wins {r b : Fin n → ℝ} {i : Fin n} {z z' : ℝ}
     (hz : Wins r (Function.update b i z) i) (hz' : Wins r (Function.update b i z') i) :
     eagerPrice r (Function.update b i z) = eagerPrice r (Function.update b i z') := by
-  unfold eagerPrice
-  rw [hz.2, hz'.2]
-  congr 1
-  exact vickreyPrice_congr hz.2 hz'.2 (fun j hj => filteredBid_update_of_ne r b hj z z')
+  rw [eagerPrice, eagerPrice, hz.2, hz'.2,
+    vickreyPrice_congr hz.2 hz'.2 (fun j hj => filteredBid_update_of_ne r b hj z z')]
 
 /-- **Threshold property.** If bidder `i` wins with some bid `z` and `v` exceeds the price it
 then pays, bidder `i` also wins with bid `v`, at the same price. -/
@@ -280,21 +247,15 @@ theorem wins_of_price_lt {r b : Fin n → ℝ} {i : Fin n} {z v : ℝ}
     (hz : Wins r (Function.update b i z) i) (hv : eagerPrice r (Function.update b i z) < v) :
     Wins r (Function.update b i v) i ∧
       eagerPrice r (Function.update b i v) = eagerPrice r (Function.update b i z) := by
-  have hri : r i ≤ v := (reserve_le_price hz).trans hv.le
-  have hsurv : r i ≤ Function.update b i v i := by rw [Function.update_self]; exact hri
-  have hwin : eagerWinner r (Function.update b i v) = i := by
-    apply vickreyWinner_eq_of_forall_lt
-    intro j hj
-    have hci : filteredBid r (Function.update b i v) i = v := by
-      unfold filteredBid; rw [ite_eq_left hsurv, Function.update_self]
-    rw [hci, filteredBid_update_of_ne r b hj v z]
-    have hle := le_vickreyPrice (filteredBid r (Function.update b i z)) (j := j) (by
-      change j ≠ eagerWinner r (Function.update b i z)
-      rw [hz.2]; exact hj)
-    have hp : vickreyPrice (filteredBid r (Function.update b i z)) ≤
-        eagerPrice r (Function.update b i z) := le_max_right _ _
-    linarith
-  have hw : Wins r (Function.update b i v) i := ⟨⟨i, hsurv⟩, hwin⟩
+  have hsurv : r i ≤ Function.update b i v i := by
+    rw [Function.update_self]
+    exact (reserve_le_price hz).trans hv.le
+  have hw : Wins r (Function.update b i v) i := by
+    refine ⟨⟨i, hsurv⟩, vickreyWinner_eq_of_forall_lt fun j hj => ?_⟩
+    rw [show filteredBid r (Function.update b i v) i = _ from ite_eq_left hsurv,
+      Function.update_self, filteredBid_update_of_ne r b hj v z]
+    exact ((le_vickreyPrice _ (hz.2.symm ▸ hj : j ≠ eagerWinner r _)).trans
+      (le_max_right _ _)).trans_lt hv
   exact ⟨hw, price_eq_of_wins hw hz⟩
 
 /-- **Truthful utility is nonnegative**, at every profile of rival bids (nonnegative reserves). -/
@@ -302,10 +263,7 @@ theorem utility_update_self_nonneg {r : Fin n → ℝ} (hr : 0 ≤ r) (i : Fin n
     (b : Fin n → ℝ) : 0 ≤ (eagerReserve n r).utility i v (Function.update b i v) := by
   rw [eagerReserve_utility]
   split
-  · next h =>
-    have := price_le_bid hr h
-    rw [Function.update_self] at this
-    linarith
+  · next h => simpa using price_le_bid hr h
   · exact le_rfl
 
 /-- **Truthful bidding is dominant**, at every profile of rival bids and for all real values and
@@ -320,8 +278,7 @@ theorem utility_update_le {r : Fin n → ℝ} (hr : 0 ≤ r) (i : Fin n) (v b' :
     by_cases hlt : eagerPrice r (Function.update b i b') < v
     · obtain ⟨hw, hp⟩ := wins_of_price_lt h hlt
       rw [eagerReserve_utility, ite_eq_left hw, hp]
-    · push Not at hlt
-      linarith
+    · exact (sub_nonpos.mpr (le_of_not_gt hlt)).trans hIR
   · exact hIR
 
 /-- **The eager auction is individually rational** for nonnegative reserves. -/
@@ -342,11 +299,8 @@ theorem eagerReserve_isNormalized {r : Fin n → ℝ} (hr : 0 ≤ r) :
   split
   · next h =>
     have h1 := price_le_bid hr h
-    have h2 := reserve_le_price h
     rw [Function.update_self] at h1
-    have := hr i
-    simp only [Pi.zero_apply] at this
-    linarith
+    exact h1.antisymm ((hr i).trans (reserve_le_price h))
   · rfl
 
 /-- **Revenue of the eager auction.** The payments sum to the eager price when some bidder clears
@@ -385,25 +339,16 @@ noncomputable abbrev anonymousReserve (n : ℕ) [Nonempty (Fin n)] (ρ : ℝ) :
 clears it. -/
 theorem eagerWinner_const {ρ : ℝ} (hρ : 0 ≤ ρ) {b : Fin n → ℝ} (h : HasSurvivor (fun _ => ρ) b) :
     eagerWinner (fun _ => ρ) b = vickreyWinner b := by
-  set w := vickreyWinner b with hw
-  have hwmax : ∀ j, b j ≤ b w := vickreyWinner_max b
   obtain ⟨j0, hj0⟩ := h
-  have hρw : ρ ≤ b w := hj0.trans (hwmax j0)
-  have hfw : filteredBid (fun _ => ρ) b w = b w := ite_eq_left hρw
-  rw [eagerWinner, vickreyWinner_eq_iff]
-  have hfle : ∀ j, filteredBid (fun _ => ρ) b j ≤ b w := by
-    intro j
-    unfold filteredBid
-    split
-    · exact hwmax j
-    · linarith
-  refine ⟨fun j => by rw [hfw]; exact hfle j, fun j hj => ?_⟩
-  rw [hfw]
-  have hlt := ((vickreyWinner_eq_iff b w).mp hw.symm).2 j hj
-  unfold filteredBid
-  split
-  · exact hlt
-  · linarith
+  have hρw : ρ ≤ b (vickreyWinner b) := hj0.trans (vickreyWinner_max b j0)
+  have hfw : filteredBid (fun _ => ρ) b (vickreyWinner b) = b (vickreyWinner b) := ite_eq_left hρw
+  have hneg : -1 < b (vickreyWinner b) := neg_one_lt_zero.trans_le (hρ.trans hρw)
+  rw [eagerWinner, vickreyWinner_eq_iff, hfw]
+  refine ⟨fun j => ?_, fun j hj => ?_⟩ <;> unfold filteredBid <;> split
+  · exact vickreyWinner_max b j
+  · exact hneg.le
+  · exact ((vickreyWinner_eq_iff b _).mp rfl).2 j hj
+  · exact hneg
 
 /-- With a common reserve, some bid clears it iff the Vickrey winner's bid does. -/
 theorem hasSurvivor_const_iff (ρ : ℝ) (b : Fin n → ℝ) :
@@ -415,82 +360,56 @@ the Vickrey price, once the winner is the same. -/
 theorem max_vickreyPrice_filteredBid_const {ρ : ℝ} (hρ : 0 ≤ ρ) {b : Fin n → ℝ}
     (hwin : vickreyWinner (filteredBid (fun _ => ρ) b) = vickreyWinner b) :
     max ρ (vickreyPrice (filteredBid (fun _ => ρ) b)) = max ρ (vickreyPrice b) := by
-  apply le_antisymm
-  · refine max_le (le_max_left _ _) (vickreyPrice_le_of_forall (hρ.trans (le_max_left _ _)) ?_)
+  apply le_antisymm <;>
+    refine max_le (le_max_left _ _) (vickreyPrice_le_of_forall (hρ.trans (le_max_left _ _)) ?_) <;>
     intro j hj
-    rw [hwin] at hj
-    unfold filteredBid
+  · unfold filteredBid
     split
-    · exact (le_vickreyPrice b hj).trans (le_max_right _ _)
-    · linarith [le_max_left ρ (vickreyPrice b)]
-  · refine max_le (le_max_left _ _) (vickreyPrice_le_of_forall (hρ.trans (le_max_left _ _)) ?_)
-    intro j hj
-    rw [← hwin] at hj
-    by_cases hjρ : ρ ≤ b j
-    · have h1 := le_vickreyPrice (filteredBid (fun _ => ρ) b) hj
-      have h2 : filteredBid (fun _ => ρ) b j = b j := ite_eq_left hjρ
-      rw [h2] at h1
+    · exact (le_vickreyPrice b (hwin ▸ hj)).trans (le_max_right _ _)
+    · exact neg_one_lt_zero.le.trans (hρ.trans (le_max_left _ _))
+  · by_cases hjρ : ρ ≤ b j
+    · have h1 := le_vickreyPrice (filteredBid (fun _ => ρ) b) (hwin.symm ▸ hj)
+      rw [show filteredBid (fun _ => ρ) b j = b j from ite_eq_left hjρ] at h1
       exact h1.trans (le_max_right _ _)
-    · push Not at hjρ
-      linarith [le_max_left ρ (vickreyPrice (filteredBid (fun _ => ρ) b))]
+    · exact (le_of_not_ge hjρ).trans (le_max_left _ _)
 
 /-- **Allocation at a common nonnegative reserve.** With a common nonnegative reserve, eager and
 lazy second-price auctions give the same allocation at every bid profile (Dhangwatnotai,
 Roughgarden and Yan, proof of Corollary 3.4). -/
 theorem eagerReserve_const_alloc_eq_lazy {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     (eagerReserve n (fun _ => ρ)).alloc b = (lazyReserve n (fun _ => ρ)).alloc b := by
-  change (if HasSurvivor (fun _ => ρ) b then
-      (Pi.single (eagerWinner (fun _ => ρ) b) (1 : ℝ) : Fin n → ℝ) else 0) =
-    if ρ ≤ b (vickreyWinner b) then (Pi.single (vickreyWinner b) (1 : ℝ) : Fin n → ℝ) else 0
-  by_cases h : HasSurvivor (fun _ => ρ) b
-  · rw [ite_eq_left h, ite_eq_left ((hasSurvivor_const_iff ρ b).mp h), eagerWinner_const hρ h]
-  · rw [ite_eq_right h, ite_eq_right (fun h' => h ((hasSurvivor_const_iff ρ b).mpr h'))]
+  refine ite_congr (propext (hasSurvivor_const_iff ρ b)) (fun h => ?_) fun _ => rfl
+  rw [eagerWinner_const hρ ((hasSurvivor_const_iff ρ b).mpr h)]
 
 /-- **Payments at a common nonnegative reserve.** With a common nonnegative reserve, eager and
 lazy second-price auctions charge the same payment to each bidder at every bid profile
 (Dhangwatnotai, Roughgarden and Yan, proof of Corollary 3.4). -/
 theorem eagerReserve_const_pay_eq_lazy {ρ : ℝ} (hρ : 0 ≤ ρ) (b : Fin n → ℝ) :
     (eagerReserve n (fun _ => ρ)).pay b = (lazyReserve n (fun _ => ρ)).pay b := by
-  change (if HasSurvivor (fun _ => ρ) b then
-      (Pi.single (eagerWinner (fun _ => ρ) b) (eagerPrice (fun _ => ρ) b) : Fin n → ℝ) else 0) =
-    if ρ ≤ b (vickreyWinner b) then
-      (Pi.single (vickreyWinner b) (max ρ (vickreyPrice b)) : Fin n → ℝ) else 0
-  by_cases h : HasSurvivor (fun _ => ρ) b
-  · rw [ite_eq_left h, ite_eq_left ((hasSurvivor_const_iff ρ b).mp h), eagerWinner_const hρ h]
-    congr 1
-    exact max_vickreyPrice_filteredBid_const hρ (eagerWinner_const hρ h)
-  · rw [ite_eq_right h, ite_eq_right (fun h' => h ((hasSurvivor_const_iff ρ b).mpr h'))]
+  refine ite_congr (propext (hasSurvivor_const_iff ρ b)) (fun h => ?_) fun _ => rfl
+  have hw := eagerWinner_const hρ ((hasSurvivor_const_iff ρ b).mpr h)
+  rw [eagerPrice, hw, max_vickreyPrice_filteredBid_const hρ hw]
 
 /-- **The lazy auction with a common nonnegative reserve is DSIC**, being the eager one. -/
 theorem lazyReserve_const_isDSIC {ρ : ℝ} (hρ : 0 ≤ ρ) :
     (lazyReserve n (fun _ => ρ)).IsDSIC := by
-  have h := eagerReserve_isDSIC (n := n) (r := fun _ => ρ) (fun _ => hρ)
   intro i v b' b hv hb' hb
-  have e : ∀ c, (lazyReserve n (fun _ => ρ)).utility i v c =
-      (eagerReserve n (fun _ => ρ)).utility i v c := by
-    intro c
-    unfold QuasilinearMechanism.utility
-    rw [eagerReserve_const_alloc_eq_lazy hρ, eagerReserve_const_pay_eq_lazy hρ]
-  rw [e, e]
-  exact h i v b' b hv hb' hb
+  have h := eagerReserve_isDSIC (n := n) (r := fun _ => ρ) (fun _ => hρ) i v b' b hv hb' hb
+  simpa only [QuasilinearMechanism.utility, eagerReserve_const_alloc_eq_lazy hρ,
+    eagerReserve_const_pay_eq_lazy hρ] using h
 
 /-- **Eager and lazy winning prices.** With nonnegative reserves, if the same bidder wins the
 eager auction and is the Vickrey winner on the unfiltered profile, its eager price is at most the
 larger of its reserve and the unfiltered Vickrey price. -/
 theorem eagerPrice_le_lazyPrice {r b : Fin n → ℝ} (hr : 0 ≤ r) {i : Fin n} (h : Wins r b i)
     (hlazy : vickreyWinner b = i) : eagerPrice r b ≤ max (r i) (vickreyPrice b) := by
-  unfold eagerPrice
-  rw [h.2]
-  refine max_le (le_max_left _ _) (vickreyPrice_le_of_forall ((hr i).trans (le_max_left _ _)) ?_)
-  intro j hj
-  change j ≠ eagerWinner r b at hj
-  rw [h.2] at hj
+  rw [eagerPrice, h.2]
+  have hri := (hr i).trans (le_max_left (r i) (vickreyPrice b))
+  refine max_le (le_max_left _ _) (vickreyPrice_le_of_forall hri fun j hj => ?_)
   unfold filteredBid
   split
-  · exact (le_vickreyPrice b (by rw [hlazy]; exact hj)).trans (le_max_right _ _)
-  · have := hr i
-    simp only [Pi.zero_apply] at this
-    linarith [le_max_left (r i) (vickreyPrice b)]
+  · exact (le_vickreyPrice b ((hlazy.trans h.2.symm) ▸ hj)).trans (le_max_right _ _)
+  · exact neg_one_lt_zero.le.trans hri
 
 /-- **Anonymous reserve versus anonymous price, profile by profile.** For every common price
 `ρ`, the second-price auction with anonymous reserve `ρ` collects at least `ρ` whenever some bid
@@ -499,14 +418,10 @@ have the same winner or payments. -/
 theorem anonymousReserve_revenue_ge {ρ : ℝ} (b : Fin n → ℝ) :
     (if ∃ i, ρ ≤ b i then ρ else 0) ≤ ∑ i, (anonymousReserve n ρ).pay b i := by
   rw [revenue_eq]
-  change (if ∃ i, ρ ≤ b i then ρ else 0) ≤
-    if HasSurvivor (fun _ => ρ) b then eagerPrice (fun _ => ρ) b else 0
-  by_cases h : ∃ i, ρ ≤ b i
-  · have h' : HasSurvivor (fun _ => ρ) b := h
-    rw [ite_eq_left h, ite_eq_left h']
-    exact reserve_le_price (i := eagerWinner (fun _ => ρ) b) ⟨h', rfl⟩
-  · have h' : ¬ HasSurvivor (fun _ => ρ) b := h
-    rw [ite_eq_right h, ite_eq_right h']
+  unfold HasSurvivor
+  split
+  · exact le_max_left _ _
+  · exact le_rfl
 
 /-- **Eager revenue is nonnegative** when all reserves are nonnegative. -/
 theorem revenue_nonneg {r : Fin n → ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) :

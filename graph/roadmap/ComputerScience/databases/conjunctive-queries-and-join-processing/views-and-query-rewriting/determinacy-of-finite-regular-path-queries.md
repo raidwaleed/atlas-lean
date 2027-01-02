@@ -14,6 +14,8 @@ Let $\mathcal A$ be the grid-shading instances admitting a proper shading of som
 
 A walk in an acyclic directed graph cannot repeat a vertex. Thus the all-path and simple-path interpretations agree on the acyclic graphs used in the construction. The finite-language theorem strengthens [undecidability for arbitrary regular path queries](determinacy-of-regular-path-queries-is-undecidable.md). It does not contradict the decidability result discussed in Section 1.1 for the case where every view language and the target language consist of a single word.
 
+The source of undecidability is recursive inseparability. The sets of Turing machines that, started on the empty tape, return 1 and return 0 are recursively inseparable, and a standard encoding transfers this to a grid tiling problem: an instance is a set of shades containing gray and black and a set of forbidden pairs of shaded edges; let $\mathcal{A}$ be the instances admitting a proper shading of some finite square grid and $\mathcal{B}$ those admitting no proper shading of any square grid, finite or the infinite quarter plane. A computable map sends each instance $I$ to $(\mathcal{Q}, Q_0)$ such that $I \in \mathcal{A}$ implies that $\mathcal{Q}$ does not finitely determine $Q_0$, and $I \in \mathcal{B}$ implies that $\mathcal{Q}$ determines $Q_0$. Since unrestricted determinacy implies finite determinacy, an algorithm for either version would separate $\mathcal{A}$ from $\mathcal{B}$. The correctness of the map rests on a red-green signature and a two-player game, Escape, which characterizes unrestricted nondeterminacy for the finite languages of nonempty words used here.
+
 ## Depends on
 
 - [Determinacy of a query by views](determinacy-of-a-query-by-views.md)

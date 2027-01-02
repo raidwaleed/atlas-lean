@@ -10,7 +10,7 @@ $$R_{A^*}(\overline z)=R_A(z)^*.$$
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set $\rho$ of a closed densely defined operator.
+- [Resolvent set of an operator with a domain](../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md): the resolvent set $\rho$ of a closed densely defined operator.
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): $A^*$ is the Hilbert adjoint with its own domain.
 - [Closedness of a partial linear map](../spectral-theory/partial-hilbert-operators/closed-partial-linear-map.md): the graph of the given operator is closed in the product Hilbert space.
 - [Adjoint of a bounded operator between Hilbert spaces](../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the adjoint on the right is the everywhere-defined adjoint of a bounded operator.

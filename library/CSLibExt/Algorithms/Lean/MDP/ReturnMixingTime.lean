@@ -543,8 +543,14 @@ private theorem sum_law_ofStationary_mul (hM : M.Stochastic) (σ : S → A) :
     simp_rw [hpure]
     rw [sum_law_ofStationary_mul hM σ t (transitionMatrix M σ *ᵥ f) s, mulVec_mulVec, ← pow_succ]
 
--- The expected reward at step `t` of the policy that plays `σ` from `s` is `(P_σ^t r_σ)(s)`.
-private theorem expectedReward_ofStationary (hM : M.Stochastic) (σ : S → A) (s : S) (t : ℕ) :
+/-- **Expected reward of a stationary policy: for a stochastic MDP with finitely many states and
+actions, decidable equality of states, a deterministic stationary policy $\sigma$, a start state $s$
+and every $t$, the expected reward at step $t$ of the policy that plays $\sigma$ from $s$ is
+$(P_\sigma^t r_\sigma)(s)$, with $P_\sigma$ the transition matrix of $\sigma$ and
+$r_\sigma(s') = r(s', \sigma(s'))$.**
+
+Source: derived here. -/
+theorem expectedReward_ofStationary (hM : M.Stochastic) (σ : S → A) (s : S) (t : ℕ) :
     expectedReward M hM (ofStationary σ) s t =
       (transitionMatrix M σ ^ t *ᵥ fun s' => M.reward s' (σ s')) s := by
   rw [← sum_law_ofStationary_mul hM σ t, expectedReward,

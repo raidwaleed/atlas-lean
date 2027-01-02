@@ -173,10 +173,10 @@ theorem isIso_middle_of_isIso_outer
     (h₁' : (ShortComplex.mk i' j' hij').Exact)
     (h₂' : (ShortComplex.mk j' k' hjk').Exact)
     (h₃' : (ShortComplex.mk k' i' hki').Exact)
-    [IsIso (cokernel.map i i' α α hi)] [IsIso (kernel.map i i' α α hi)] : IsIso β := by
+    [IsIso (cokernel.map i i' α α hi.symm)] [IsIso (kernel.map i i' α α hi)] : IsIso β := by
   let φ := map i j k hij hjk hki i' j' k' hij' hjk' hki' α β hi hj hk
   have : IsIso φ.τ₁ := by
-    change IsIso (cokernel.map i i' α α hi)
+    change IsIso (cokernel.map i i' α α hi.symm)
     infer_instance
   have : IsIso φ.τ₃ := by
     change IsIso (kernel.map i i' α α hi)
@@ -195,7 +195,7 @@ theorem isIso_middle_of_isIso_left
     (h₁' : (ShortComplex.mk i' j' hij').Exact)
     (h₂' : (ShortComplex.mk j' k' hjk').Exact)
     (h₃' : (ShortComplex.mk k' i' hki').Exact) [IsIso α] : IsIso β := by
-  have : IsIso (cokernel.map i i' α α hi) := inferInstance
+  have : IsIso (cokernel.map i i' α α hi.symm) := inferInstance
   have : IsIso (kernel.map i i' α α hi) := inferInstance
   exact isIso_middle_of_isIso_outer i j k hij hjk hki i' j' k' hij' hjk' hki'
     α β hi hj hk h₁ h₂ h₃ h₁' h₂' h₃'

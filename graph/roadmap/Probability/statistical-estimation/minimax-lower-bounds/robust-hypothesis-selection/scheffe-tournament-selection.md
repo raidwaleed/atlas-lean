@@ -1,6 +1,6 @@
-# Scheffé tournament selects a 3-approximate hypothesis in total variation
+# Scheffé tournament for hypothesis selection in total variation
 
-Let $q_1, \dots, q_M$ be distributions on a finite set, and let the sample $x_1, \dots, x_n$ be i.i.d. from an arbitrary $p$ (not necessarily in the family). For each candidate $i$ let its score be $\max_j |\hat\mu_n(A_{j,i}) - q_i(A_{j,i})|$, where $A_{j,i} = \{x : q_i(x) < q_j(x)\}$ and $\hat\mu_n$ is the empirical distribution, and let $\hat q$ be a candidate of minimal score. Then for every $\gamma \ge 0$, with probability at least $1 - 2M(M-1)e^{-2n\gamma^2}$,
+Let $M\ge1$ and $n\ge1$, let $q_1, \dots, q_M$ be distributions on a finite set, and let the sample $x_1, \dots, x_n$ be i.i.d. from an arbitrary $p$ (not necessarily in the family). For each candidate $i$ let its score be $\max_j |\hat\mu_n(A_{j,i}) - q_i(A_{j,i})|$, where $A_{j,i} = \{x : q_i(x) < q_j(x)\}$ and $\hat\mu_n$ is the empirical distribution, and let $\hat q$ be a candidate of minimal score. Then for every $\gamma \ge 0$, with probability at least $1 - 2M(M-1)e^{-2n\gamma^2}$,
 
 $$
 d_{TV}(p, \hat q) \le 3\, d_{TV}(p, q_i) + 2\gamma \quad \text{simultaneously for all } i.
@@ -16,7 +16,7 @@ By Hoeffding and a union bound over the at most $M(M-1)$ Scheffé sets (two tail
 
 ## Proof depends on
 
-- [Robust Scheffé test between two distributions](robust-scheffe-test.md)
+- [Scheffé's identity for total variation on a finite set](scheffe-identity-for-total-variation.md)
 - [Hoeffding's inequality for averages of bounded variables](../../../concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
 
 ## Sources

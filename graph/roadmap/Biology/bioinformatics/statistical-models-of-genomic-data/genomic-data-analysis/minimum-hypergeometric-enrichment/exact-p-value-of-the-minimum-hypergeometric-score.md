@@ -18,7 +18,7 @@ and $\Pi_R$ satisfies the recursion $\Pi_R(0,0) = 1$, $\Pi_R(n, b) = 0$ if $b < 
 
 $$\Pi_R(n, b) = \Pi_R(n - 1, b) + \Pi_R(n - 1, b - 1).$$
 
-## Expansion
+## Proof sketch
 
 Map $\lambda$ to the path whose $i$-th step is $(1, \lambda_i)$; this is a bijection between $\Lambda$ and the $\binom{N}{B}$ paths from $(0,0)$ to $(N,B)$, and the path visits $(n, b_n(\lambda))$ after $n$ steps. By definition $\mathrm{mHG}(\lambda) \le p$ exactly when some visited point with $n < N$ is rejecting, so the complementary event is that the path avoids $R$. Counting avoiding paths by the last step gives the recursion, since a path reaching a non-rejecting $(n,b)$ arrives from $(n-1,b)$ or $(n-1,b-1)$ and every prefix of an avoiding path is avoiding. Because the cutoff is chosen to maximize enrichment, $\mathrm{mHG}(\lambda)$ itself is not a p-value; the recursion calibrates it exactly under the null that all label configurations with $B$ ones are equally likely. The source extends the score to occurrence counts (several motif copies per sequence) with a multidimensional hypergeometric model and uses the exact p-value to filter motif seeds.
 

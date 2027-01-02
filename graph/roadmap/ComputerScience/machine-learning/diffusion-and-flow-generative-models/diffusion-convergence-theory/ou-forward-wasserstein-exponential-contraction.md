@@ -28,6 +28,19 @@ W_2(pP_t,\gamma^d) \le e^{-t} W_2(p,\gamma^d)
 \le e^{-t}\sqrt{\int_{\mathbb R^d} \|x\|_2^2\,dp(x)+d}.
 $$
 
+## Remarks
+
+**Why the contraction holds.** Synchronous coupling of the forward process proves it. The proof
+couples $(X_0, Y_0) \sim \pi$ optimally for $W_2(p, q)$ and drives both trajectories with the same
+independent standard Gaussian $Z$, so that $X_t = e^{-t}X_0 + \sqrt{1-e^{-2t}}\,Z$ and
+$Y_t = e^{-t}Y_0 + \sqrt{1-e^{-2t}}\,Z$. Then
+
+$$
+X_t - Y_t = e^{-t} (X_0 - Y_0),
+$$
+
+so $W_2(p P_t, q P_t)^2$ is at most $\mathbb{E}[\|X_t - Y_t\|_2^2] = e^{-2t} W_2(p, q)^2$.
+
 ## Sources
 
 - [P. Monmarché, *Wasserstein contraction and Poincaré inequalities for elliptic diffusions with high diffusivity* (Ann. Henri Lebesgue 6, 2023, §1, (1.1), (1.2) and the discussion of (1.5), pp. 942–943)](<https://ahl.centre-mersenne.org/item/10.5802/ahl.182.pdf>), for the $W_2$ contraction factor $e^{-t}$ in the OU case ($b(x)=-x$, $T=1$, $k(x)=1$ everywhere).

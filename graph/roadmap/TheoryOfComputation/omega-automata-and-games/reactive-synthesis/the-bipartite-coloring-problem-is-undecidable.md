@@ -28,4 +28,4 @@ Gimbert characterizes a solution of an instance of the binary Post correspondenc
 
 ## Sources
 
-- H. Gimbert, "Distributed Asynchronous Games With Causal Memory are Undecidable", *Logical Methods in Computer Science* 18(3), 2022, article 30, doi:10.46298/lmcs-18(3:30)2022; read as arXiv:2110.14768v6, <https://arxiv.org/abs/2110.14768v6>: in the numbering of that version, Section 2, with Definitions 2.1, 2.2 and 2.3, Theorem 2.4 with its proof, and Lemma 2.5.
+- H. Gimbert, "Distributed Asynchronous Games With Causal Memory are Undecidable", *Logical Methods in Computer Science* 18(3), 2022, article 30, doi:10.46298/lmcs-18(3:30)2022; read as arXiv:2110.14768v6, <https://arxiv.org/abs/2110.14768v6>: in the numbering of that version, Section 2, with Definitions 2.1, 2.2 and 2.3, Theorem 2.4 with its proof, Lemma 2.5, and the sentence after the proof, which deduces the undecidability of this problem from Theorem 2.4.

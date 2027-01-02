@@ -7,6 +7,9 @@ from sphere cells. Spectra also
 represent generalized cohomology theories. Complex $K$-theory gives a basic
 example in which a class on the two-sphere makes the theory periodic.
 
+Mathematics Subject Classification (MSC2020): 55P42.
+
+- [Stable homotopy category and spectra: core results](stable-homotopy-category-core-results.md)
 - [Based Space](based-space.md)
 - [Coordinate wedge of based spaces](wedge.md)
 - [Is Based At Vertex](is-based-at-vertex.md)
@@ -43,5 +46,7 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Real $K$-theory of spheres in a Bott period](real-sphere-k-theory-generators.md)
 - [Unstable-to-stable homotopy and Serre finiteness](unstable-to-stable-and-serre-finiteness/README.md)
 - [Spectra, stability, and framed bordism](spectra-and-framed-bordism/README.md)
+- [Moore spectra and p-adic completion](moore-spectra-and-p-adic-completion/README.md)
 - [Steenrod algebra and Adams spectral sequence](steenrod-algebra-and-adams-spectral-sequence/README.md)
+- [Infinite loop spaces, ring spectra and stable stems](infinite-loop-spaces-ring-spectra-and-stems/README.md)
 - [Hopf invariant one, image of J, and Kervaire invariant](hopf-and-kervaire-invariants/README.md)

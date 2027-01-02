@@ -1,6 +1,6 @@
 # A Q¹K formula with no uniform interpolant in the signature of a, p₁ and p₂
 
-Let the formulas, $\mathsf{Q^1K}$ and uniform interpolants be as on the page on [one-variable first-order modal logics](../one-variable-first-order-modal-logics-q1k-and.md). Let $a$, $p_1$, $p_2$ and $b$ be pairwise distinct predicate symbols, let $\sigma = \{a, p_1, p_2\}$, and let
+Let the formulas, $\mathsf{Q^1K}$ and uniform interpolants be as on the pages on [formulas of the one-variable fragment](../formulas-of-the-one-variable-modal-fragment.md), [$\mathsf{Q^1K}$](../one-variable-first-order-modal-logics-q1k-and.md) and [uniform interpolants](uniform-interpolant.md). Let $a$, $p_1$, $p_2$ and $b$ be pairwise distinct predicate symbols, let $\sigma = \{a, p_1, p_2\}$, and let
 
 $$\varphi_0 = \forall x\,\bigl(\Diamond a(x) \to \Diamond(p_1(x) \wedge b(x))\bigr) \wedge \Box\forall x\,\bigl(p_1(x) \wedge b(x) \to \exists x\,(p_2(x) \wedge b(x))\bigr) \wedge \forall x\,\bigl(\Diamond(p_2(x) \wedge b(x)) \to \Diamond(p_1(x) \wedge b(x))\bigr).$$
 
@@ -12,7 +12,11 @@ The source's claims beyond the statement above. The source states this result as
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md)
+- [Signature of a one-variable modal formula](../signature-of-a-one-variable-modal-formula.md)
+- [One-variable first-order modal logic Q¹K](../one-variable-first-order-modal-logics-q1k-and.md)
+- [Strong conservative extensions of one-variable modal formulas](strong-conservative-extension.md)
+- [Uniform interpolants of one-variable modal formulas](uniform-interpolant.md)
 
 ## Proof depends on
 

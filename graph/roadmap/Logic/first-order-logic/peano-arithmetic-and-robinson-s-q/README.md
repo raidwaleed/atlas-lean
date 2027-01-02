@@ -1,5 +1,8 @@
 # Peano arithmetic and Robinson's Q
 
+Mathematics Subject Classification (MSC2020): 03F30.
+
+- [Peano arithmetic, its fragments and weak theories of numbers: core results](peano-arithmetic-its-fragments-core-results.md)
 - [Function symbols of arithmetic](arithmetic-functions.md)
 - [Language of arithmetic](arithmetic-language.md)
 - [The zero term](zero-term.md)

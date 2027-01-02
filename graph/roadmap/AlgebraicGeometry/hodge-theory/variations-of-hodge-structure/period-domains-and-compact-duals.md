@@ -8,8 +8,8 @@ Fix a weight $k \in \mathbb{Z}$, a finite-rank free abelian group $H_{\mathbb{Z}
 
 $$\check{D} = \bigl\{F^\bullet \in \mathrm{Flag}(f^\bullet, H_{\mathbb{C}}) : Q(F^p, F^{k-p+1}) = 0 \text{ for all } p \in \mathbb{Z}\bigr\}.$$
 
-The complex Lie group $G_{\mathbb{C}} = \operatorname{Aut}(H_{\mathbb{C}}, Q)$ acts transitively on $\check{D}$, so $\check{D} \cong G_{\mathbb{C}} / P$ for a parabolic subgroup $P \subset G_{\mathbb{C}}$.
-2. **Period domain $D$.** The **period domain** (Griffiths classifying space) $D \subset \check{D}$ is the open complex submanifold parameterizing filtrations $F^\bullet \in \check{D}$ that satisfy the second Hodge–Riemann relation ($Q(C_{F} u, \bar u) > 0$ for all $u \ne 0$, where $C_F$ is the Weil operator of the opposed decomposition $H^{p,q} = F^p \cap \overline{F^q}$). The real Lie group $G_{\mathbb{R}} = \operatorname{Aut}(H_{\mathbb{R}}, Q)$ acts transitively on $D$ with compact isotropy subgroup $V = G_{\mathbb{R}} \cap P$, giving
+The complex Lie group $G_{\mathbb{C}} = \operatorname{Aut}(H_{\mathbb{C}}, Q)$ acts transitively on $\check{D}$, so $\check{D} \cong G_{\mathbb{C}} / P$ for a parabolic subgroup $P \subset G_{\mathbb{C}}$. The compact dual and complex transitivity require no real polarised point. Choose any complex isotropic flag for $P$; require a polarised reference flag only for the real orbit and its stabiliser.
+2. **Period domain $D$.** The **period domain** (Griffiths classifying space) $D \subset \check{D}$ is the open complex submanifold parameterizing filtrations $F^\bullet \in \check{D}$ that satisfy the second Hodge–Riemann relation ($Q(C_{F} u, \bar u) > 0$ for all $u \ne 0$, where $C_F$ is the Weil operator of the opposed decomposition $H^{p,q} = F^p \cap \overline{F^q}$). Fix a reference Hodge filtration with these Hodge numbers polarized by $Q$, and take $P$ below to be its stabilizer in $G_{\mathbb{C}}$. The real Lie group $G_{\mathbb{R}} = \operatorname{Aut}(H_{\mathbb{R}}, Q)$ acts transitively on $D$ with compact isotropy subgroup $V = G_{\mathbb{R}} \cap P$, giving
 
 $$D \cong G_{\mathbb{R}} / V.$$
 

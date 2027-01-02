@@ -66,13 +66,11 @@ example : ∃ δ > (0 : ℝ), ∃ φ : ℝ → ℝ,
   have hs3 : Real.sqrt 3 < 2 := by
     rw [Real.sqrt_lt' (by norm_num)]
     norm_num
-  have hs3' : 0 < Real.sqrt 3 := Real.sqrt_pos.2 (by norm_num)
   have hsq : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
   obtain ⟨δ, hδ, φ, -, -, -, hφc, hφ'c, hφ''c, -⟩ :=
     smooth_ebm_saddle_node_bifurcation (C := 1) (A := 5 - Real.sqrt 3 * Real.pi / 6)
       (B := Real.sqrt 3) (α := fun T : ℝ => 1 / 2 - Real.sin T / 4) (Tc := Real.pi / 6)
-      (Qc := 8) one_pos
-      (by nlinarith [Real.pi_le_four, Real.pi_pos]) hs3' (by fun_prop)
+      (Qc := 8) one_pos (by fun_prop)
       (fun T => ⟨by linarith [Real.sin_le_one T], by linarith [Real.neg_one_le_sin T]⟩)
       (by norm_num)
       (by rw [Real.sin_pi_div_six]; ring)

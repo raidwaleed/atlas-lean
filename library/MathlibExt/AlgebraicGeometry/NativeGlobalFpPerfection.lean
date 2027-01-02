@@ -31,7 +31,8 @@ We construct perfection on the quasi-compact, quasi-separated $\mathbb{F}_p$-sch
 A map into the perfection is a sequence of maps compatible with Frobenius.
 This presheaf is represented on affine schemes by the spectrum of the direct
 colimit. Its restriction to an open chart is the pullback along the zeroth
-projection, because absolute Frobenius fixes points.
+projection, because absolute Frobenius sends no point outside the chart into it
+(it fixes points, a special case of this).
 -/
 
 set_option autoImplicit false
@@ -98,7 +99,8 @@ private theorem point_eq_zero {X W : Scheme.{0}} {e : X ⟶ X}
     exact ((he _).symm.trans (congrArg (fun f : W ⟶ X ↦ f w) (a.2 n))).trans ih
 
 private theorem open_thread_square {X U : Scheme.{0}} {d : U ⟶ U} {e : X ⟶ X}
-    (j : U ⟶ X) [IsOpenImmersion j] (h : d ≫ j = j ≫ e) (he : ∀ x : X, e x = x) :
+    (j : U ⟶ X) [IsOpenImmersion j] (h : d ≫ j = j ≫ e)
+    (he : ∀ x : X, e x ∈ Set.range j → x ∈ Set.range j) :
     IsPullback (mapThreads j h) (evalThread d 0) (evalThread e 0) (yoneda.map j) := by
   apply IsPullback.of_forall_isPullback_app
   rintro ⟨W⟩
@@ -109,8 +111,15 @@ private theorem open_thread_square {X U : Scheme.{0}} {d : U ⟶ U} {e : X ⟶ X
     change W ⟶ U at b
     change a.1 0 = b ≫ j at h₀
     have im (n : ℕ) : Set.range (a.1 n) ⊆ Set.range j := by
-      rintro _ ⟨w, rfl⟩
-      exact ⟨b w, (congrArg (fun f : W ⟶ X ↦ f w) h₀.symm).trans (point_eq_zero he a n w).symm⟩
+      induction n with
+      | zero =>
+        rintro _ ⟨w, rfl⟩
+        exact ⟨b w, congrArg (fun f : W ⟶ X ↦ f w) h₀.symm⟩
+      | succ n ih =>
+        rintro _ ⟨w, rfl⟩
+        apply he
+        rw [show e (a.1 (n + 1) w) = a.1 n w from congrArg (fun f : W ⟶ X ↦ f w) (a.2 n)]
+        exact ih ⟨w, rfl⟩
     let u (n : ℕ) := IsOpenImmersion.lift j (a.1 n) (im n)
     have fac (n : ℕ) : u n ≫ j = a.1 n := IsOpenImmersion.lift_fac ..
     refine ⟨⟨u, fun n ↦ (cancel_mono j).mp ?_⟩, Subtype.ext (funext fac), (cancel_mono j).mp ?_⟩
@@ -166,8 +175,8 @@ private theorem global_rep {X : Scheme.{0}} (e : X ⟶ X) (he : ∀ x : X, e x =
   let g (i : U.I₀) := (R i).reprW.hom ≫ mapThreads (j i) (h i)
   let q (i : U.I₀) := (R i).reprW.hom ≫ evalThread (d i) 0
   have sq (i : U.I₀) : IsPullback (g i) (q i) (evalThread e 0) (yoneda.map (j i)) :=
-    (open_thread_square _ (h i) he).of_iso' (R i).reprW (.refl _) (.refl _) (.refl _)
-      (by simp [g]) (by simp [q]) (by simp) (by simp)
+    (open_thread_square _ (h i) fun x hx ↦ by rwa [he x] at hx).of_iso' (R i).reprW (.refl _)
+      (.refl _) (.refl _) (by simp [g]) (by simp [q]) (by simp) (by simp)
   have hop (i : U.I₀) : IsOpenImmersion.presheaf (g i) := by
     let := MorphismProperty.relative_isStableUnderBaseChange (@IsOpenImmersion) (F := yoneda)
     exact MorphismProperty.of_isPullback (sq i).flip (MorphismProperty.relative_map (U.map_prop i))
@@ -202,18 +211,13 @@ private def representedLimit {X Y : Scheme.{0}} {e : X ⟶ X}
     rw [Equiv.apply_symm_apply, r.homEquiv_eq]
     exact Subtype.ext (funext fun n ↦ hf (op n))
 
--- Every transition fixes points, so the inverse image of an affine open is that same open.
--- The affine-transition limit theorem now makes the projection affine as well.
+-- Every transition is affine, so the affine-transition limit theorem makes the projection
+-- affine as well. (A transition that fixes points, such as absolute Frobenius, is a special
+-- case: the inverse image of an affine open is that same open.)
 private theorem affine_projection_of_rep {X Y : Scheme.{0}} {e : X ⟶ X}
-    (he : ∀ x : X, e x = x) (r : (threads e).RepresentableBy Y) :
+    [IsAffineHom e] (r : (threads e).RepresentableBy Y) :
     IsAffineHom ((r.homEquiv (𝟙 Y)).1 0) := by
   let D := seqDiagram e
-  have ha : IsAffineHom e := ⟨fun U hU ↦ by
-    have h : e ⁻¹ᵁ U = U := by
-      ext x
-      change e x ∈ U ↔ x ∈ U
-      rw [he]
-    exact h.symm ▸ hU⟩
   have hf (i k : ℕ) : IsAffineHom (D.map (homOfLE (Nat.le_add_right i k)).op) := by
     induction k with
     | zero =>
@@ -268,7 +272,8 @@ private theorem map_proj {X Y : FpSchemes p} (f : X ⟶ Y) (n : ℕ) :
     pointMap f ≫ proj Y n = proj X n ≫ f.left := lift_proj _ _
 
 private def perfObj (X : FpSchemes p) : FpSchemes p := by
-  letI : IsAffineHom (proj X 0) := affine_projection_of_rep (fun _ ↦ rfl) (rep X)
+  haveI : IsAffineHom (Fr X) := ⟨fun _ hU ↦ hU⟩
+  letI : IsAffineHom (proj X 0) := affine_projection_of_rep (rep X)
   let Y : QcqsScheme :=
     { scheme := point X
       compact := QuasiCompact.compactSpace_of_compactSpace (proj X 0)
@@ -394,7 +399,7 @@ private theorem cartesian_perf {Y X : FpSchemes p} (j : Y ⟶ X) (hj : IsOpenImm
   apply IsPullback.of_map_of_faithful forgetScheme
   change IsPullback (pointMap j) (proj Y 0) (proj X 0) j.left
   apply IsPullback.of_map_of_faithful yoneda
-  apply (open_thread_square j.left (fr_nat (X := Y) (Y := X) j.left) (fun _ ↦ rfl)).of_iso'
+  apply (open_thread_square j.left (fr_nat (X := Y) (Y := X) j.left) (fun _ hx ↦ hx)).of_iso'
     (rep Y).toIso (rep X).toIso (.refl _) (.refl _)
   · apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map]

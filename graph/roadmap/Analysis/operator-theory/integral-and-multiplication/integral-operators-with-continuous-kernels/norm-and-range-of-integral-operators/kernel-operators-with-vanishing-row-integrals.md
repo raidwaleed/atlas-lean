@@ -23,4 +23,4 @@ then $K_n$ tends to zero in operator norm. In particular this holds for $k_n(x,y
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=20), §5.5, Definition 5.39 and Example 5.40, (5.14)–(5.15), printed p. 109.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 5, §5.5, Definition 5.39 and Example 5.40, (5.14)–(5.15), printed p. 109.

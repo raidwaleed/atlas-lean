@@ -36,4 +36,6 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Nonarchimedean analytic geometry](nonarchimedean-geometry/README.md)
 - [Enumerative geometry and virtual classes](enumerative-geometry/README.md)
 - [Intersection theory](intersection-theory/README.md)
+- [Singularities, deformations and families](singularities-and-deformations/README.md)
+- [Computational algebraic geometry](computational-algebraic-geometry/README.md)
 - [Unsorted yet](not-yet-classified/README.md)

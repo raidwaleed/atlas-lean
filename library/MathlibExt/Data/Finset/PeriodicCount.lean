@@ -13,14 +13,14 @@ Portions of this file are adapted from:
 Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib and its respective authors, under the same license.
-Adapted portion: `ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic`.
+Adapted portion: `ModularCurve.CupPairing.OrbitSum.sum_range_mul_of_periodic`, with its helper
+`Finset.sum_range_mul_of_add_left_eq`.
 -/
 
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Finset.Prod
-import Mathlib.Tactic.Ring
 
 /-!
 # Counting multiples and periodic predicates in finite ranges
@@ -32,7 +32,7 @@ number of periods times its sum over one period.
 
 ## References
 
-The proofs of `Finset.card_filter_multiples` and `Finset.card_filter_periodic` were moved from
+The lemmas `Finset.card_filter_multiples` and `Finset.card_filter_periodic` were moved from
 `MathlibExt.NumberTheory.DivisorsShortIntervalCardUnsolvableSqAddPrimePow`, which used them to count
 residues for Lemma 4 of Patrick Letendre, *Divisors of an Integer in a Short Interval*,
 INTEGERS 26 (2026), Article A115.
@@ -60,46 +60,27 @@ public theorem card_filter_multiples (p n : ℕ) (hp : 0 < p) (P : ℕ → Prop)
     refine ⟨z, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, hxP⟩, rfl⟩
     exact (Nat.mul_lt_mul_left hp).mp (Finset.mem_range.mp hxlt)
 
+/-- **Sum over blocks.** If a sequence `F` in an additive commutative monoid satisfies
+`F (w + k) = F k` for every `k`, the sum of its first `w * m` terms is `m` copies of the sum of its
+first `w` terms. -/
+private theorem sum_range_mul_of_add_left_eq {M : Type*} [AddCommMonoid M] {F : ℕ → M} {w : ℕ}
+    (hF : ∀ k, F (w + k) = F k) (m : ℕ) :
+    ∑ k ∈ Finset.range (w * m), F k = m • ∑ k ∈ Finset.range w, F k := by
+  induction m with
+  | zero => simp
+  | succ m ih => simp only [Nat.mul_succ, add_comm (w * m), sum_range_add, hF, ih, succ_nsmul']
+
 /-- **Counting full periods.** If `P` depends only on the residue modulo positive `n`, its count
 below `k * n` is `k` times its count below `n`. -/
 public theorem card_filter_periodic (n k : ℕ) (hn : 0 < n) (P : ℕ → Prop) [DecidablePred P]
     (hP : ∀ x, P (x % n) ↔ P x) :
     ((Finset.range (k * n)).filter P).card = k * ((Finset.range n).filter P).card := by
-  calc
-    _ = ((Finset.range k).product ((Finset.range n).filter P)).card := by
-      symm
-      apply Finset.card_bij (fun a _ => a.1 * n + a.2)
-      · intro a ha
-        obtain ⟨ha, hb⟩ := Finset.mem_product.mp ha
-        obtain ⟨hb, hPb⟩ := Finset.mem_filter.mp hb
-        have hal := Finset.mem_range.mp ha
-        have hbl := Finset.mem_range.mp hb
-        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, ?_⟩
-        · calc
-            a.1 * n + a.2 < a.1 * n + n := Nat.add_lt_add_left hbl _
-            _ = (a.1 + 1) * n := by ring
-            _ ≤ k * n := Nat.mul_le_mul_right n hal
-        · apply (hP _).mp
-          simpa [Nat.add_mod, Nat.mod_eq_of_lt hbl] using hPb
-      · intro a ha b hb he
-        have ha2 := Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp ha).2).1
-        have hb2 := Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_product.mp hb).2).1
-        have hfirst := congrArg (fun x => x / n) he
-        have hsecond := congrArg (fun x => x % n) he
-        apply Prod.ext
-        · simpa [Nat.add_div, Nat.div_eq_of_lt ha2, Nat.div_eq_of_lt hb2,
-            Nat.mod_eq_of_lt ha2, Nat.mod_eq_of_lt hb2, hn, hn.ne',
-            not_le.mpr ha2, not_le.mpr hb2] using hfirst
-        · simpa [Nat.add_mod, Nat.mod_eq_of_lt ha2, Nat.mod_eq_of_lt hb2] using hsecond
-      · intro x hx
-        obtain ⟨hxl, hPx⟩ := Finset.mem_filter.mp hx
-        have hxm : x % n < n := Nat.mod_lt _ hn
-        refine ⟨(x / n, x % n), Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
-        · exact Finset.mem_range.mpr ((Nat.div_lt_iff_lt_mul hn).mpr
-            (by simpa [mul_comm] using Finset.mem_range.mp hxl))
-        · exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hxm, (hP x).mpr hPx⟩
-        · simpa [mul_comm] using Nat.div_add_mod x n
-    _ = _ := by simp
+  have hadd x : P (n + x) ↔ P x := by
+    rw [← hP (n + x), ← hP x, Nat.add_mod, Nat.mod_self, zero_add,
+      Nat.mod_eq_of_lt (Nat.mod_lt x hn)]
+  simp only [mul_comm k n, card_eq_sum_ones, sum_filter]
+  exact sum_range_mul_of_add_left_eq (F := fun x => if P x then 1 else 0)
+    (fun x => if_congr (hadd x) rfl rfl) k
 
 end Finset
 
@@ -110,19 +91,7 @@ variable {M : Type*} [AddCommGroup M]
 /-- **Sum over whole periods.** For a sequence in an additive commutative group with period `w`,
 the sum of its first `w * m` terms is `m` copies of the sum of its first `w` terms. -/
 public theorem sum_range_mul_of_periodic (F : ℕ → M) (w : ℕ) (hF : ∀ k, F (k + w) = F k) (m : ℕ) :
-    ∑ k ∈ Finset.range (w * m), F k = m • ∑ k ∈ Finset.range w, F k := by
-  have hper : ∀ m k, F (w * m + k) = F k := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      intro k
-      rw [Nat.mul_succ, show w * m + w + k = w * m + (k + w) by ring, ih, hF]
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Nat.mul_succ, Finset.sum_range_add, ih, succ_nsmul]
-    congr 1
-    exact Finset.sum_congr rfl fun k _ => hper m k
+    ∑ k ∈ Finset.range (w * m), F k = m • ∑ k ∈ Finset.range w, F k :=
+  Finset.sum_range_mul_of_add_left_eq (fun k => by rw [add_comm, hF]) m
 
 end ModularCurve.CupPairing.OrbitSum

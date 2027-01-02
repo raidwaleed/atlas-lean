@@ -38,7 +38,7 @@ None: the page defines the model, its priors and the plug-in estimators; the clo
 
 ## Expansion
 
-- With a single Gaussian term, $\Omega$ and $R_0$ fixed and $t=1$, the model is the Gaussian mixed model and the posterior mean of the random effects is BLUP.
+- With a single Gaussian term, $\Omega$ and $R_0$ fixed and $t=1$, the model is the Gaussian mixed model. The posterior mean of the random effects tends to their BLUP as the intercept prior becomes flat ($m\to\infty$); for finite $m$ it need not be the BLUP, since the prior also shrinks $\mu$ towards $0$.
 - Conditional on the covariances, the Gaussian priors are conjugate to the Gaussian likelihood, giving normal full conditionals for $\mu$, each row of $B_*$ and each $U_*$; the indicators $d_{*jk}$ have Bernoulli full conditionals obtained by comparing the likelihood with $b_{*jk}=\alpha_{*jk}$ and with $b_{*jk}=0$; inverse-Wishart priors give inverse-Wishart full conditionals for unstructured covariances; Beta priors give Beta full conditionals for the $\pi_{*k}$.
 - In the paper's simulations, estimator (2) had the smallest bias for genetic (co)variances under the spike–slab prior.
 

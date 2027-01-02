@@ -1,7 +1,7 @@
 # Mutational hazard hypothesis
 
 Added genomic sequence can increase the target for deleterious mutation.
-The [explicit target and diffusion-fixation comparison](fixation-of-a-feature-that-enlarges-the-target-f.md)
+The [explicit target and diffusion-fixation comparison](finite-scale-bounds-and-the-saturated-regime-of-the-specified-diffusion-quotient.md)
 states an independent lethal-hit model, its fitness deficit, its exact
 relative fixation expression in a diffusion approximation, and the joint
 weak-effect scaling limit. The finite expression has an additional
@@ -10,7 +10,7 @@ population size.
 
 ## Depends on
 
-- [Mutational target size and fixation in a specified diffusion approximation](fixation-of-a-feature-that-enlarges-the-target-f.md)
+- [Finite-scale bounds and the saturated regime of the specified diffusion quotient](finite-scale-bounds-and-the-saturated-regime-of-the-specified-diffusion-quotient.md)
 
 ## Expansion
 

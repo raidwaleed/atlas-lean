@@ -43,6 +43,18 @@ is, if and only if $\delta > \frac{T - R}{T - P}$. Tit-for-Tat $= (1, 0, 1, 0; 1
 if and only if $\delta > \frac{T - R}{T - P}$ and $\delta > \frac{T - R}{R - S}$; win-stay lose-shift
 $= (1, 0, 0, 1; 1)$ if and only if $\delta > \frac{T - R}{R - P}$ and $\delta > \frac{T - R}{T - S}$.
 
+## Proof sketch
+
+The lemma telescopes the probability $q_I(t)$ that player I cooperates in round $t$: $\delta q_I(t+1) - q_I(t) =
+(\delta \tilde{p} - g_0) \cdot v(t)$, and the normalized discounted sum of the left side is $-(1 - \delta) p_0$. If $\delta(1-p_{CD})=0$ and $p$ is nice, AllD earns $T$ and both $B_i$ are nonnegative. Otherwise, for a
+nice $p$, this identity and $\mathbf{1} \cdot v = 1$ express $v_{CD}$ through $v_{DC}$ and $v_{DD}$, and
+then $\pi_{II} \ge R$ becomes $B_2 v_{DC} + B_1 v_{DD} \ge 0$. Negative $B_1, B_2$ force
+$v_{DC} = v_{DD} = v_{CD} = 0$, so $\pi_I = \pi_{II} = R$. The two test strategies realize the extreme
+directions $v_{DD}>0,v_{DC}=0$ and $v_{DC}>0,v_{DD}=0$, respectively. Both start with $CD$, so the total payoff is strictly below $2R$ and a partner must give each test opponent less than $R$. Both $B_i$ are minimized by
+$p_{CD} = p_{DC} = p_{DD} = 0$, so Grim is a partner whenever any
+memory-one strategy is. The same identity underlies the Press-Dyson
+zero-determinant strategies.
+
 ## Sources
 
 - C. Hilbe, A. Traulsen, K. Sigmund, "Partners or rivals? Strategies for the iterated prisoner's

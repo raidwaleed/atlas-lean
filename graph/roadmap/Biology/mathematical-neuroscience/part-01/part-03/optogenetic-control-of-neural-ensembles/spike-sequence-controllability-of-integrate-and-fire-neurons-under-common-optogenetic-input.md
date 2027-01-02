@@ -36,7 +36,7 @@ rate $v^*(\alpha_1\beta_2 - \alpha_2\beta_1)/(\beta_1 - \beta_2)$, so it rises e
 sufficient condition holds; then, for every shared voltage $v^*$ with $0 < v^* < v_T$, applying $g_C(t) = g^*(v(t))$ along the common trajectory keeps
 $v_1 = v_2$ and carries both neurons together to threshold.
 
-## Expansion
+## Proof sketch
 
 For the necessary condition: if $\beta_1 < \beta_2$ while $\alpha_1 > \alpha_2$, then at any common
 voltage $v^* > 0$ one has $\dot v_1 < \dot v_2$ for every $g_C \ge 0$, so neuron 1 can never overtake

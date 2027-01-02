@@ -637,7 +637,7 @@ inclusion in the subdifferential; these are proved here, with
 `ArzelaAscoli.isCompact_of_equicontinuous` for attainment and
 `ae_eq_zero_of_integral_contDiff_smul_eq_zero` for definiteness. -/
 theorem kantorovichRubinstein_misfit (Ω : Set (Fin d → ℝ)) (hΩ : IsCompact Ω)
-    (_hne : Ω.Nonempty) (M : ℝ) (hM : 0 < M) :
+    (M : ℝ) (hM : 0 < M) :
     ((∀ f g : Lp ℝ 1 (lebesgueOn Ω), krMisfit Ω M f g = krNorm Ω M (f - g)) ∧
       (∀ h : Lp ℝ 1 (lebesgueOn Ω), 0 ≤ krNorm Ω M h ∧ krNorm Ω M h ≤ M * ‖h‖) ∧
       (∀ h : Lp ℝ 1 (lebesgueOn Ω), krNorm Ω M h = 0 ↔ h = 0) ∧

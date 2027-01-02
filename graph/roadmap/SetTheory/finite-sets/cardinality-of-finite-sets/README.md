@@ -9,6 +9,7 @@
 - [Natural cardinality under an injection](natural-cardinality-under-an-injection.md)
 - [When natural cardinality is positive](when-natural-cardinality-is-positive.md)
 - [Cardinality of a union of two finite sets](card-union-le.md)
+- [Inclusion-exclusion for two finite sets](card-union-add-card-inter.md)
 - [When the size of a union equals the sum of the sizes](when-union-size-is-additive.md)
 - [Cardinality after inserting a new element](card-insert-of-not-mem.md)
 - [Bijections between finite sets preserve cardinality](card-nbij.md)

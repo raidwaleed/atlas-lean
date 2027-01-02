@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The Lubotzky–Phillips–Sarnak Ramanujan graphs
-2. Expander families from finite quotients of a group with Kazhdan's property (T)
-3. Kahale's bound on vertex expansion of small sets by the second eigenvalue
-4. Tanner's inequality for the neighbourhood of a vertex set
-5. Uniform random regular graphs of fixed degree at least three form expanders with high probability
-6. The Bilu–Linial polylogarithmic-loss bound on new eigenvalues in a suitable two-lift of a regular graph
-7. Superconcentrators of linear size from expanders
+- The Lubotzky–Phillips–Sarnak Ramanujan graphs: [Lubotzky–Phillips–Sarnak theorem: explicit Ramanujan graphs of large girth](explicit-and-random-expander-constructions/lps-explicit-ramanujan-graphs.md)
+- Expander families from finite quotients of a group with Kazhdan's property (T): [Vertex expansion of the finite quotients of a group with property (T)](explicit-and-random-expander-constructions/finite-quotients-of-property-t-groups.md)
+- Tanner's inequality for the neighbourhood of a vertex set: [Tanner's inequality for neighbourhoods in a biregular bipartite graph](tanner-inequality.md)
+- Uniform random regular graphs of fixed degree at least three form expanders with high probability: [Friedman: random regular graphs are nearly Ramanujan](../../algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/random-regular-graphs-are-nearly-ramanujan.md), in the form of a bound on the eigenvalues
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Kahale's bound on vertex expansion of small sets by the second eigenvalue
+2. The Bilu–Linial polylogarithmic-loss bound on new eigenvalues in a suitable two-lift of a regular graph; a part, a special case or a related result is on [The Bilu-Linial conjecture on Ramanujan two-lifts](../../algebraic-graph-theory/graph-spectra/interlacing-families-and-ramanujan-lifts/bilu-linial-conjecture.md)
+3. Superconcentrators of linear size from expanders
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

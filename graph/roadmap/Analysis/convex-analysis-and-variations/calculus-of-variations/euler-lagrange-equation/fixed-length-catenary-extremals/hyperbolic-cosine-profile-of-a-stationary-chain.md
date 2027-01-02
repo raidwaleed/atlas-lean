@@ -1,6 +1,6 @@
 # Hyperbolic cosine profile of a stationary chain
 
-Let $y$ be a regular $C^2$ constrained extremum for the uniform hanging-chain energy with two fixed anchors and prescribed graph length on $[0,b]$, $b>0$. Regular means that some fixed-end variation has nonzero length derivative. With the normalized length multiplier $\lambda$, the stationary profile has the form
+Let $b>0$ and $g>0$, and let $y$ be a regular $C^2$ constrained extremum of the [energy](energy-and-length-of-a-hanging-chain-graph.md) $E$ of a hanging chain graph with these constants. A constrained extremum is a local minimum or maximum among the graphs on $[0,b]$ with the same endpoint heights and the same length, and regular means that some fixed-end variation has nonzero length derivative. With the normalized length multiplier $\lambda$, the stationary profile has the form
 
 $$y(x)=\lambda+a\cosh\!\left(\frac{x-c}{a}\right),\qquad 0\le x\le b,$$
 
@@ -8,7 +8,8 @@ for real $c$ and nonzero real $a$. Here $\cosh t=(e^t+e^{-t})/2$. The constants 
 
 ## Depends on
 
-- [Energy and length of a hanging chain graph](energy-and-length-of-a-hanging-chain-graph.md)
+- [Energy of a hanging chain graph](energy-and-length-of-a-hanging-chain-graph.md)
+- [Length of a hanging chain graph](length-of-a-hanging-chain-graph.md)
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md): the real exponential in the definition of $\cosh$.
 
 ## Proof depends on

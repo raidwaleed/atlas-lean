@@ -12,4 +12,4 @@ For a translation $f(x)=x+c$, the displacement after $m$ steps is $mc$. Every qu
 
 ## In Mathlib
 
-- [`CircleDeg1Lift.tendsto_translationNumber_aux`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Dynamics/Circle/RotationNumber/TranslationNumber.lean#L589 "CircleDeg1Lift.tendsto_translationNumber_aux") — the dyadic displacement sequence converges to the translation number.
+- [`CircleDeg1Lift.tendsto_translationNumber_aux`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Dynamics/Circle/RotationNumber/TranslationNumber.lean#L584 "CircleDeg1Lift.tendsto_translationNumber_aux") — the dyadic displacement sequence converges to the translation number.

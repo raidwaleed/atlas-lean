@@ -2,12 +2,16 @@
 
 Equivalence of the Kelvin–Planck and Clausius statements, the general Clausius cycle theorem, Carathéodory's and Lieb–Yngvason's axiomatic routes to entropy, Legendre-transform thermodynamic potentials (Helmholtz, enthalpy, Gibbs), convexity stability inequalities and the Le Chatelier–Braun principle, Maxwell relations, and Mayer's heat-capacity identity.
 
+Mathematics Subject Classification (MSC2020): 80A05.
+
+- [Foundations of thermodynamics: core results](foundations-of-thermodynamics-core-results.md)
 - [Kelvin Planck Statement](kelvin-planck-statement.md)
 - [Clausius Statement](clausius-statement.md)
 - [Is Reversible Carnot Cycle](is-reversible-carnot-cycle.md)
 - [Equivalence of the Kelvin–Planck and Clausius statements of the second law](kelvin-planck-and-clausius-statements-equivalence.md)
 - [Clausius inequality for arbitrary thermodynamic cycles and existence of entropy](clausius-theorem-for-general-thermodynamic-cycles.md)
 - [Carathéodory's adiabatic inaccessibility theorem for the existence of entropy](caratheodory-adiabatic-inaccessibility-theorem.md)
+- [Adiabatic curves and level sets of a local entropy function](adiabatic-curves-and-level-sets-of-entropy.md)
 - [Lieb–Yngvason axiomatic entropy theorem](lieb-yngvason-axiomatic-entropy-theorem.md)
 - [Helmholtz Energy](helmholtz-energy.md)
 - [Enthalpy Energy](enthalpy-energy.md)

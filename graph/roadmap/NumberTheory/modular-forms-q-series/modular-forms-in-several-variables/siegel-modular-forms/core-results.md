@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Siegel's fundamental domain for the integral symplectic group on the Siegel upper half-space
-2. Siegel's operator $\Phi$ and its kernel of cusp forms for the full Siegel modular group
-3. Siegel Eisenstein series and their convergence
-4. Igusa's structure theorem for the ring of Siegel modular forms of degree two and even weight
-5. Schottky's form of degree four and weight eight vanishes on Jacobians
-6. Saito–Kurokawa lift from elliptic modular forms to degree two
-7. Spaces of Siegel modular forms of given weight are finite-dimensional
-8. Satake compactification of the quotient by the integral symplectic group
+- Siegel's fundamental domain for the integral symplectic group on the Siegel upper half-space: [Siegel's reduction theorem](../../../../AlgebraicGeometry/abelian-varieties/theta-height/siegel-reduction-theorem.md), which defines the domain and states that every orbit meets it
+- Siegel's operator $\Phi$ and its kernel of cusp forms for the full Siegel modular group: [Siegel's operator and cusp forms for the full Siegel modular group](siegel-phi-operator.md)
+- Siegel Eisenstein series and their convergence: [Siegel Eisenstein series for the full Siegel modular group](siegel-eisenstein-series.md), for the full Siegel modular group
+- Spaces of Siegel modular forms of given weight are finite-dimensional: [Dimension of the spaces of Siegel modular forms for the full Siegel modular group](finite-dimension-of-spaces-of-siegel-modular-forms.md), for the full Siegel modular group
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Igusa's structure theorem for the ring of Siegel modular forms of degree two and even weight
+2. Schottky's form of degree four and weight eight vanishes on Jacobians
+3. Saito–Kurokawa lift from elliptic modular forms to degree two
+4. Satake compactification of the quotient by the integral symplectic group
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

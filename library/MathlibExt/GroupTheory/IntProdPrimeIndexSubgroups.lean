@@ -11,7 +11,6 @@ module
 public import Mathlib.GroupTheory.Index
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
-import Mathlib.Tactic.Linarith
 
 /-!
 # The subgroups of prime index of `ℤ × ℤ`
@@ -20,10 +19,11 @@ For a prime `p`, the subgroups of index `p` of `ℤ × ℤ` are exactly the `p +
 `{(m, n) | p ∣ n}` and `{(m, n) | p ∣ m - k n}`, `0 ≤ k < p`
 (`AddSubgroup.primeIndexOfIntProd`, `AddSubgroup.bijective_primeIndexOfIntProd`).
 
-A subgroup `H` of index `p` contains `p (ℤ × ℤ)`. If `(1, 0) ∈ H`, then `H` contains
-`{(m, n) | p ∣ n}`; otherwise `(1, 0)` generates the quotient, of prime order, so
-`(0, 1) ≡ m (1, 0)` and `H` contains `(k, 1)` for `k = -m mod p`, hence `{(m, n) | p ∣ m - k n}`.
-Two subgroups of index `p`, one inside the other, are equal.
+Let `p` be prime and `H` a subgroup of index `p`. The quotient `(ℤ × ℤ) ⧸ H` has order `p`, so its
+nonzero elements have order `p`. If `(1, 0) ∈ H`, then `(0, 1) ∉ H`, as `H` is proper, and
+`(m, n) ∈ H` exactly when `p ∣ n`. Otherwise `(1, 0)` generates the quotient, so
+`(0, 1) ≡ c (1, 0)` modulo `H` for some integer `c`, and `(m, n) ∈ H` exactly when `p ∣ m - k n`,
+where `0 ≤ k < p` and `k ≡ -c` modulo `p`.
 
 ## References
 
@@ -57,25 +57,9 @@ theorem mem_primeIndexOfIntProd_some {p : ℕ} (k : Fin p) (x : ℤ × ℤ) :
 /-- For `p ≠ 0`, each `AddSubgroup.primeIndexOfIntProd p i` has index `p`. -/
 theorem index_primeIndexOfIntProd (p : ℕ) [NeZero p] (i : Option (Fin p)) :
     (primeIndexOfIntProd p i).index = p := by
-  cases i with
-  | none =>
-    rw [primeIndexOfIntProd, index_ker, AddMonoidHom.range_eq_top.mpr, AddSubgroup.card_top,
-      Nat.card_zmod]
-    · exact fun z => ⟨(0, z.val), by simp⟩
-  | some k =>
-    rw [primeIndexOfIntProd, index_ker, AddMonoidHom.range_eq_top.mpr, AddSubgroup.card_top,
-      Nat.card_zmod]
-    · exact fun z => ⟨(z.val, 0), by simp⟩
-
-/-- Two subgroups of the same finite index, one inside the other, are equal. -/
-private theorem eq_of_le_of_index {S H : AddSubgroup (ℤ × ℤ)} (hSH : S ≤ H) {p : ℕ} (hp : p ≠ 0)
-    (hS : S.index = p) (hH : H.index = p) : S = H := by
-  have h := relIndex_mul_index hSH
-  rw [hS, hH] at h
-  have h1 : S.relIndex H = 1 := by
-    have := Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hp) (h.trans (one_mul p).symm)
-    exact this
-  exact le_antisymm hSH (relIndex_eq_one.mp h1)
+  cases i <;> rw [primeIndexOfIntProd, index_ker, AddMonoidHom.range_eq_top.mpr,
+    AddSubgroup.card_top, Nat.card_zmod]
+  exacts [fun z => ⟨(0, z.val), by simp⟩, fun z => ⟨(z.val, 0), by simp⟩]
 
 /-- **The subgroups of prime index of `ℤ × ℤ`.** Let `p` be a prime. The `p + 1` subgroups
 `{(m, n) | p ∣ n}` and `{(m, n) | p ∣ m - k n}`, `0 ≤ k < p`, of `ℤ × ℤ`
@@ -89,90 +73,39 @@ theorem bijective_primeIndexOfIntProd (p : ℕ) [hp : Fact p.Prime] :
     Function.Bijective (fun i : Option (Fin p) =>
       (⟨primeIndexOfIntProd p i, index_primeIndexOfIntProd p i⟩ :
         {H : AddSubgroup (ℤ × ℤ) // H.index = p})) := by
-  have hp1 : (1 : ℤ) < p := by exact_mod_cast hp.out.one_lt
-  have hp0 : p ≠ 0 := hp.out.ne_zero
   refine ⟨fun i j hij => ?_, fun ⟨H, hH⟩ => ?_⟩
-  · have hij : primeIndexOfIntProd p i = primeIndexOfIntProd p j := congrArg Subtype.val hij
-    have key : ∀ x, x ∈ primeIndexOfIntProd p i ↔ x ∈ primeIndexOfIntProd p j := fun x => by
-      rw [hij]
-    have hndvd : ¬ (p : ℤ) ∣ 1 := fun h => by
-      have := Int.le_of_dvd one_pos h; omega
+  · have key (x) : x ∈ primeIndexOfIntProd p i ↔ x ∈ primeIndexOfIntProd p j := by
+      rw [show primeIndexOfIntProd p i = primeIndexOfIntProd p j from congrArg Subtype.val hij]
+    have hp1 : ¬ (p : ℤ) ∣ 1 := by exact_mod_cast hp.out.one_lt.ne' ∘ Nat.dvd_one.mp
     rcases i with _ | k <;> rcases j with _ | k'
     · rfl
-    · have := (key (1, 0)).mp (by simp [mem_primeIndexOfIntProd_none])
-      rw [mem_primeIndexOfIntProd_some, mul_zero, sub_zero] at this
-      exact absurd this hndvd
-    · have := (key (1, 0)).mpr (by simp [mem_primeIndexOfIntProd_none])
-      rw [mem_primeIndexOfIntProd_some, mul_zero, sub_zero] at this
-      exact absurd this hndvd
-    · have := (key ((k : ℤ), 1)).mp (by simp [mem_primeIndexOfIntProd_some])
-      simp only [mem_primeIndexOfIntProd_some, mul_one] at this
-      have hk := k.isLt
-      have hk' := k'.isLt
-      have : (k : ℤ) - k' = 0 := by
-        obtain ⟨c, hc⟩ := this
-        rcases lt_trichotomy c 0 with h | h | h
-        · nlinarith
-        · rw [h, mul_zero] at hc; exact hc
-        · nlinarith
-      congr 1
-      exact Fin.ext (by omega)
-  · have hpH : ∀ x : ℤ × ℤ, (p : ℤ) • x ∈ H := fun x => by
-      have := nsmul_index_mem H x
-      rw [hH] at this
-      simpa [natCast_zsmul] using this
-    have hcard : Nat.card ((ℤ × ℤ) ⧸ H) = p := by rw [← index_eq_card, hH]
-    have : Fact (Nat.card ((ℤ × ℤ) ⧸ H)).Prime := ⟨hcard ▸ hp.out⟩
-    by_cases h10 : ((1, 0) : ℤ × ℤ) ∈ H
-    · refine ⟨none, Subtype.ext (eq_of_le_of_index (fun x hx => ?_) hp0
-        (index_primeIndexOfIntProd p none) hH)⟩
-      rw [mem_primeIndexOfIntProd_none] at hx
-      obtain ⟨c, hc⟩ := hx
-      have : x = x.1 • ((1, 0) : ℤ × ℤ) + c • ((p : ℤ) • ((0, 1) : ℤ × ℤ)) := by
-        ext <;> simp [hc, mul_comm]
-      rw [this]
-      exact add_mem (zsmul_mem h10 _) (zsmul_mem (hpH _) _)
-    · have hv : (((1, 0) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) ≠ 0 := by
-        rwa [Ne, QuotientAddGroup.eq_zero_iff]
-      have htop : AddSubgroup.zmultiples (((1, 0) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) = ⊤ := by
-        rcases eq_bot_or_eq_top_of_prime_card
-            (AddSubgroup.zmultiples (((1, 0) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H)) with h | h
-        · exact absurd ((AddSubgroup.zmultiples_eq_bot).mp h) hv
-        · exact h
-      obtain ⟨m, hm⟩ : (((0, 1) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) ∈
-          AddSubgroup.zmultiples (((1, 0) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) := htop ▸ AddSubgroup.mem_top _
-      have hm' : ((-m, 1) : ℤ × ℤ) ∈ H := by
-        rw [← QuotientAddGroup.eq_zero_iff]
-        have : ((-m, 1) : ℤ × ℤ) = ((0, 1) : ℤ × ℤ) - m • ((1, 0) : ℤ × ℤ) := by ext <;> simp
-        rw [this, QuotientAddGroup.mk_sub, QuotientAddGroup.mk_zsmul, ← hm, sub_self]
-      have hppos : (0 : ℤ) < p := by omega
-      set k : Fin p := ⟨(-m % (p : ℤ)).toNat, by
-        have := Int.emod_lt_of_pos (-m) hppos
-        have := Int.emod_nonneg (-m) hppos.ne'
-        omega⟩ with hk
-      have hkval : ((k : ℕ) : ℤ) = -m % (p : ℤ) := by
-        simp only [hk]
-        exact Int.toNat_of_nonneg (Int.emod_nonneg _ hppos.ne')
-      have hk1 : (((k : ℕ) : ℤ), (1 : ℤ)) ∈ H := by
-        have : ((((k : ℕ) : ℤ), (1 : ℤ)) : ℤ × ℤ) =
-            ((-m, 1) : ℤ × ℤ) + (-(-m / (p : ℤ))) • ((p : ℤ) • ((1, 0) : ℤ × ℤ)) := by
-          ext
-          · simp only [hkval, Prod.fst_add, Prod.smul_fst, smul_eq_mul, mul_one]
-            have := Int.emod_add_mul_ediv (-m) p
-            linarith
-          · simp
-        rw [this]
-        exact add_mem hm' (zsmul_mem (hpH _) _)
-      refine ⟨some k, Subtype.ext (eq_of_le_of_index (fun x hx => ?_) hp0
-        (index_primeIndexOfIntProd p (some k)) hH)⟩
-      rw [mem_primeIndexOfIntProd_some] at hx
-      obtain ⟨c, hc⟩ := hx
-      have : x = x.2 • ((((k : ℕ) : ℤ), (1 : ℤ)) : ℤ × ℤ) + c • ((p : ℤ) • ((1, 0) : ℤ × ℤ)) := by
-        ext
-        · simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul, mul_one]
-          linarith
-        · simp
-      rw [this]
-      exact add_mem (zsmul_mem hk1 _) (zsmul_mem (hpH _) _)
+    · simpa [mem_primeIndexOfIntProd_none, mem_primeIndexOfIntProd_some, hp1] using key (1, 0)
+    · simpa [mem_primeIndexOfIntProd_none, mem_primeIndexOfIntProd_some, hp1] using key (1, 0)
+    · have h := key (k, 1)
+      simp only [mem_primeIndexOfIntProd_some, mul_one, sub_self, dvd_zero, true_iff] at h
+      rw [Fin.ext (Nat.ModEq.eq_of_lt_of_lt (Int.natCast_modEq_iff.mp (Int.modEq_iff_dvd.mpr h))
+        k'.isLt k.isLt)]
+  · have hcard : Nat.card ((ℤ × ℤ) ⧸ H) = p := by rw [← index_eq_card, hH]
+    have hord {u : (ℤ × ℤ) ⧸ H} (hu : u ≠ 0) (c : ℤ) : c • u = 0 ↔ (p : ℤ) ∣ c := by
+      rw [← addOrderOf_dvd_iff_zsmul_eq_zero,
+        addOrderOf_eq_prime (hcard ▸ card_nsmul_eq_zero') hu]
+    have hx (x : ℤ × ℤ) : x ∈ H ↔
+        x.1 • (((1, 0) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) + x.2 • (((0, 1) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) = 0 := by
+      rw [← QuotientAddGroup.eq_zero_iff, ← QuotientAddGroup.mk_zsmul, ← QuotientAddGroup.mk_zsmul,
+        ← QuotientAddGroup.mk_add]
+      simp
+    by_cases hu : (((1, 0) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) = 0
+    · have hv : (((0, 1) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H) ≠ 0 := fun hv => hp.out.ne_one <| by
+        rw [← hH, index_eq_one, eq_top_iff']
+        exact fun x => (hx x).mpr (by simp [hu, hv])
+      refine ⟨none, Subtype.ext (AddSubgroup.ext fun x => ?_)⟩
+      rw [mem_primeIndexOfIntProd_none, hx, hu, smul_zero, zero_add, hord hv]
+    · obtain ⟨m, hm⟩ := mem_zmultiples_of_prime_card hcard hu
+        (g' := (((0, 1) : ℤ × ℤ) : (ℤ × ℤ) ⧸ H))
+      refine ⟨some ⟨((-m : ℤ) : ZMod p).val, ZMod.val_lt _⟩,
+        Subtype.ext (AddSubgroup.ext fun x => ?_)⟩
+      rw [mem_primeIndexOfIntProd_some, hx, ← hm, ← mul_zsmul, ← add_zsmul, hord hu,
+        ← ZMod.intCast_zmod_eq_zero_iff_dvd, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+      simp [mul_comm]
 
 end AddSubgroup

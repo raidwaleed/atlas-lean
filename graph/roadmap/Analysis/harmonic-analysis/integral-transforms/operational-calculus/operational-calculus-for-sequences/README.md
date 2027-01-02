@@ -5,3 +5,6 @@ The algebra of sequences under discrete convolution, with the shift and differen
 Mathematics Subject Classification (MSC2020): 44A55.
 
 - [Operational calculus for sequences: core results](core-results.md)
+- [Shift and difference of a sequence in the field of formal Laurent series](shift-and-difference-in-the-laurent-series-field.md)
+- [Linear recurrences with constant coefficients in the field of formal Laurent series](linear-recurrences-in-the-laurent-series-field.md)
+- [Initial and final value rules for the one-sided z-transform](initial-and-final-value-rules-for-the-one-sided-z-transform.md)

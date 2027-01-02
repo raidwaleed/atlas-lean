@@ -107,20 +107,17 @@ example (a : Fin 4 × Fin 4 → ℤ) (hd : c4SqD a = ![0, 0, 1, 1, 0, 1, 1, 1]) 
   refine ⟨hQ.symm.trans (by decide), hβ.trans (by decide), hγ.trans (by decide),
     five_thirteen_mem_primesFiveModEight.2, five_thirteen_mem_primesFiveModEight.1, by decide⟩
 
--- For the second sample the row sums are (0, 1, 2, 2), so their pair sums have opposite parity.
-example (a : Fin 4 × Fin 4 → ℤ) (hd : c4SqD a = ![0, 0, 1, 1, 0, 1, 1, 1])
-    (hb : c4SqB a = ![0, 1, 2, 2]) :
+-- For the second sample the norm of β is 13 ≡ -3 (mod 8) and the cross-term sum is 2 mod 4.
+example (a : Fin 4 × Fin 4 → ℤ) (hd : c4SqD a = ![0, 0, 1, 1, 0, 1, 1, 1]) :
     ∃ j m n : ℤ, 8 * m - 3 ∈ primesFiveModEight ∧ 8 * n - 3 ∈ primesFiveModEight ∧
       ¬ j ≡ m + n [ZMOD 2] ∧
       (c4SqBeta a).norm * (c4SqGamma a).norm = (8 * j + 1) * (8 * m - 3) * (8 * n - 3) := by
-  have hpar : ¬ c4SqB a 0 + c4SqB a 2 ≡ c4SqB a 1 + c4SqB a 3 [ZMOD 2] := by
-    rw [hb]; decide
   have hβ := (c4Sq_norm_beta_gamma_eq a).1
   rw [hd] at hβ
   have hn : (c4SqBeta a).norm ≡ -3 [ZMOD 8] := hβ ▸ (by decide +revert)
   have hQ := (c4SqD_cross_terms_mod_four a).1
   rw [hd] at hQ
-  exact (c4Sq_norm_beta_gamma_prime_factors a hpar hn).2 (hQ.symm.trans (by decide))
+  exact (c4Sq_norm_beta_gamma_prime_factors a hn).2 (hQ.symm.trans (by decide))
 
 private def primeInB (p : Fin 4 × Fin 4) : ℤ :=
   ![![1, 1, 0, 0], ![1, 0, 0, 0], ![0, 0, 0, 0], ![0, 0, 0, 0]] p.1 p.2
@@ -191,16 +188,16 @@ example :
     ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ ¬ k ≡ l [ZMOD 2] ∧
       circulantDetFour (c4SqB primeInB) * circulantDetFour (c4SqC primeInB) =
         (8 * k - 3) * (8 * l - 3) := by
-  obtain ⟨h, hβ, hQ, _, _⟩ := prime_in_b_computation
-  exact (c4Sq_circulantDetFour_product_prime_factor primeInB h (hβ ▸ (by decide +revert))).1
+  obtain ⟨_, hβ, hQ, _, _⟩ := prime_in_b_computation
+  exact (c4Sq_circulantDetFour_product_prime_factor primeInB (hβ ▸ (by decide +revert))).1
     (show crossSum primeInB ≡ 0 [ZMOD 4] by rw [hQ])
 
 example :
     ∃ k l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ k ≡ l [ZMOD 2] ∧
       circulantDetFour (c4SqB primeInC) * circulantDetFour (c4SqC primeInC) =
         (8 * k - 3) * (8 * l - 3) := by
-  obtain ⟨h, hβ, hQ, _, _⟩ := prime_in_c_computation
-  exact (c4Sq_circulantDetFour_product_prime_factor primeInC h (hβ ▸ (by decide +revert))).2
+  obtain ⟨_, hβ, hQ, _, _⟩ := prime_in_c_computation
+  exact (c4Sq_circulantDetFour_product_prime_factor primeInC (hβ ▸ (by decide +revert))).2
     (show crossSum primeInC ≡ 2 [ZMOD 4] by rw [hQ])
 
 end MetaMathlibExt

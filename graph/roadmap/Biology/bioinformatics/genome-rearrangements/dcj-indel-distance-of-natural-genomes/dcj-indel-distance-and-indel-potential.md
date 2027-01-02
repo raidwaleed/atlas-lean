@@ -20,6 +20,10 @@ $$\lambda(C) = \begin{cases} 0, & \Lambda(C) = 0,\\ \big\lceil (\Lambda(C)+1)/2 
 
 For a cycle, $\Lambda(C) \in \{0, 1\} \cup 2\mathbb{N}$, so $\lambda(C) = \Lambda(C)$ if $\Lambda(C) \le 1$ and $\lambda(C) = \Lambda(C)/2 + 1$ if $\Lambda(C) \ge 2$.
 
+## Proof sketch
+
+Sorting each component separately with optimal DCJs closes cycles while merging runs (two runs become one) and accumulating them (a run that alternates only with adjacency edges is removed by one indel); the minimum number of indels left from $C$ is $\lambda(C)$, which gives the upper bound. Neutral or counter-optimal DCJs on one component never lower the combined cost (one operation plus the change in the upper-bound expression). For circular tightness one must also check that joining two cycles cannot lower this cost. On linear genomes a recombination cuts two different paths; paths are classified by endpoint genomes, whether they have runs, the parity of their number of runs and the genome of the first run, and an exhaustive table of such types yields the chained groups whose sources are original paths, so the greedy count $\delta$ is optimal.
+
 ## Sources
 
 - L. Bohnenkämper, M. D. V. Braga, D. Doerr, J. Stoye, "Computing the rearrangement distance of natural genomes", Journal of Computational Biology 28 (2021), Section 3 (indel-potential, Lemma 1, the circular formula and Theorem 1) and Section 6 (indel-potential of cycles), <https://doi.org/10.1089/cmb.2020.0434>, PMCID PMC8082732.

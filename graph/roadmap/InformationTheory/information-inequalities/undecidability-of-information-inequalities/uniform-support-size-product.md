@@ -8,7 +8,7 @@ Let $\ell\ge 1$ be an integer, and let $Y_1,\ldots,Y_\ell,G$ be jointly distribu
 
 ## Proof depends on
 
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md)
 
 ## Sources
 

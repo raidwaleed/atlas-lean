@@ -8,8 +8,10 @@ As of 7 December 2026, the question that this negation answers is posed in Erdő
 1141 (erdosproblems.com/1141), which reports (as of 28 November 2026) that “[a]n internal OpenAI
 model … has resolved this, proving that for any integer $a\geq 1$ there are only finitely many $n$
 such that $n-ak^2$ is prime for all $k$ with $(k,n)=1$ and $ak^2\lt n$” (B. Alexeev, M. Putterman, M.
-Sawhney, M. Sellke, and G. Valiant, arXiv:2604.06609v1, unrefereed). This Lean statement is not
-settled by the sources quoted here.
+Sawhney, M. Sellke, and G. Valiant, arXiv:2604.06609v1, unrefereed). This is the case
+$a=1$ of the result claimed by Alexeev, Putterman, Sawhney, Sellke and Valiant
+(arXiv:2604.06609v1; not refereed); erdosproblems.com records the argument as found by an internal
+OpenAI model.
 
 ## Sources
 

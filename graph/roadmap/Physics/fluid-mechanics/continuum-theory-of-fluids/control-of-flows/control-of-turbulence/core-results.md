@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76F70.
 
 ## Depends on
 
-- [Exact ensemble-averaged momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md)
-- [Plane Poiseuille flow solves Navier-Stokes](../../../laminar-flow-ports/plane-poiseuille-flow-navier-stokes.md)
+- [Exact ensemble-averaged momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/mean-momentum.md)
+- [Plane Poiseuille flow solves Navier-Stokes](../../../viscous-flow/laminar-flow-ports/plane-poiseuille-flow-navier-stokes.md)
 
 ## Proof depends on
 
@@ -29,9 +29,9 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 - [Control theory](../../../../../Analysis/control-theory/README.md)
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../laminar-flow-ports/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../viscous-flow/laminar-flow-ports/README.md)
 
 ## Sources
 

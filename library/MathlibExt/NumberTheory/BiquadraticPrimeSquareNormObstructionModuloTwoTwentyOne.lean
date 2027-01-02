@@ -54,10 +54,6 @@ private noncomputable def masked (x : ℚˣ) (p : Nat.Primes) : ℤ := by
 private noncomputable abbrev obs (x : ℚˣ) : ℤ :=
   ∏ᶠ p, masked x p
 
-private lemma oneOr (x : ℚˣ) (d p : Nat.Primes) : symbol x d p = 1 ∨ symbol x d p = -1 := by
-  let _obstructionChoice : Fact p.val.Prime := ⟨p.prop⟩
-  exact hilbertSymbol.eq_one_or_neg_one ..
-
 private lemma global (x : ℚˣ) (d : Nat.Primes) :
     Function.HasFiniteMulSupport (symbol x d) ∧ (∏ᶠ p, symbol x d p) = 1 := by
   obtain ⟨fin, prod⟩ := Rat.hilbertSymbol_product_formula x (rat d)

@@ -109,11 +109,8 @@ private theorem ne_C_mul_of_isCoprime_of_pos {u v : k[X]} (huv : IsCoprime u v)
 
 private theorem eval_ne_zero_of_isCoprime {u v : k[X]} (huv : IsCoprime u v) {x : k}
     (hv : v.eval x = 0) :
-    u.eval x ≠ 0 := by
-  intro hu
-  obtain ⟨a, b, hab⟩ := huv
-  have := congr_arg (eval x) hab
-  simp [hu, hv] at this
+    u.eval x ≠ 0 :=
+  ((huv.map (evalRingHom x)).ne_zero_or_ne_zero).resolve_right (not_not.mpr hv)
 
 /-- For polynomials `u` and `v` over a field, if `u` and `v` are coprime and
 `u.eval x = c * v.eval x`, then `v.eval x ≠ 0` and `u.eval x / v.eval x = c`. -/
@@ -124,11 +121,16 @@ private theorem ne_zero_and_div_eq_of_eval_eq {u v : k[X]} (huv : IsCoprime u v)
   exact ⟨hv, by rw [hx, mul_div_cancel_right₀ _ hv]⟩
 
 private theorem eq_of_eval_eq_off_finite [Infinite k] {f g : k[X]} {S : Set k} (hS : S.Finite)
-    (h : ∀ x, x ∉ S → f.eval x = g.eval x) : f = g := by
-  apply eq_of_infinite_eval_eq
-  apply Set.Infinite.mono (s := Sᶜ)
-  · intro x hx; exact h x hx
-  · exact hS.infinite_compl
+    (h : ∀ x, x ∉ S → f.eval x = g.eval x) : f = g :=
+  eq_of_infinite_eval_eq _ _ (hS.infinite_compl.mono fun x hx => h x hx)
+
+/-- Over an infinite field, if `v` is nonzero and `s` has degree at most `m`, a polynomial
+agreeing with `v(x)^m * s(u(x) / v(x))` wherever `v(x) ≠ 0` equals `hom m u v s`. -/
+private theorem eq_hom_of_eval [inst : Infinite k] {m : ℕ} {u v s U : k[X]} (hv : v ≠ 0)
+    (hs : s.natDegree ≤ m) (h : ∀ x, v.eval x ≠ 0 →
+      U.eval x = v.eval x ^ m * s.eval (u.eval x / v.eval x)) : U = hom m u v s :=
+  eq_of_eval_eq_off_finite (finite_setOfPred_isRoot hv) fun x hx =>
+    (h x hx).trans (eval_hom_div hs hx).symm
 
 section Fibre
 
@@ -199,23 +201,9 @@ private theorem exists_card_fib_eq {f g : k[X]} (hfg : IsCoprime f g)
 
 private theorem card_fib_expand_le (p : ℕ) [Fact p.Prime] [CharP k p] (f g : k[X]) (c : k) :
     (fib (expand k p f) (expand k p g) c).card ≤ (f - C c * g).natDegree := by
-  have he : expand k p f - C c * expand k p g = expand k p (f - C c * g) := by
-    rw [map_sub, map_mul, expand_C]
-  by_cases h0 : f - C c * g = 0
-  · rw [fib, he, h0, map_zero, roots_zero]; simp
-  have hne : expand k p (f - C c * g) ≠ 0 := by
-    rwa [Ne, ← map_zero (expand k p), (expand_injective (Fact.out : p.Prime).pos).eq_iff]
-  calc (fib (expand k p f) (expand k p g) c).card
-      ≤ (f - C c * g).roots.toFinset.card := by
-        refine Finset.card_le_card_of_injOn (fun x => x ^ p) ?_ ?_
-        · intro x hx
-          rw [Finset.mem_coe, fib, he, Multiset.mem_toFinset, mem_roots hne, IsRoot.def,
-            expand_eval] at hx
-          rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots h0]
-          exact hx
-        · intro x _ y _ hxy
-          exact frobenius_inj k p hxy
-    _ ≤ (f - C c * g).natDegree := (Multiset.toFinset_card_le _).trans (card_roots' _)
+  conv_lhs => rw [fib, ← expand_C p c, ← map_mul, ← map_sub]
+  exact (Finset.card_le_card_of_injective (rootsExpandToRoots p (f - C c * g)).injective).trans
+    (card_fib_le f g c)
 
 end Fibre
 
@@ -232,18 +220,12 @@ variable {u v s t U V : k[X]} (huv : IsCoprime u v) (hu : 0 < max u.natDegree v.
     V.eval x = v.eval x ^ max s.natDegree t.natDegree * t.eval (u.eval x / v.eval x))
 
 include huv hu hU in
-private theorem U_eq : U = hom (max s.natDegree t.natDegree) u v s := by
-  refine eq_of_eval_eq_off_finite (finite_setOf_isRoot (ne_zero_of_isCoprime_of_pos huv hu).2)
-    fun x hx => ?_
-  simp only [Set.mem_ofPred_eq, IsRoot.def] at hx
-  rw [hU x hx, eval_hom_div (le_max_left _ _) hx]
+private theorem U_eq : U = hom (max s.natDegree t.natDegree) u v s :=
+  eq_hom_of_eval (ne_zero_of_isCoprime_of_pos huv hu).2 (le_max_left _ _) hU
 
 include huv hu hV in
-private theorem V_eq : V = hom (max s.natDegree t.natDegree) u v t := by
-  refine eq_of_eval_eq_off_finite (finite_setOf_isRoot (ne_zero_of_isCoprime_of_pos huv hu).2)
-    fun x hx => ?_
-  simp only [Set.mem_ofPred_eq, IsRoot.def] at hx
-  rw [hV x hx, eval_hom_div (le_max_right _ _) hx]
+private theorem V_eq : V = hom (max s.natDegree t.natDegree) u v t :=
+  eq_hom_of_eval (ne_zero_of_isCoprime_of_pos huv hu).2 (le_max_right _ _) hV
 
 include huv hu hst hs hU hV in
 
@@ -337,38 +319,21 @@ private theorem main : IsCoprime U V ∧ 0 < max U.natDegree V.natDegree ∧ wro
       max s.natDegree t.natDegree * max u.natDegree v.natDegree := by
     rw [U_eq huv hu hU, V_eq huv hu hV]
     exact max_le (natDegree_hom_le _ _ _ _) (natDegree_hom_le _ _ _ _)
-  refine ⟨hcop, ?_, ?_⟩
-  · by_contra h0
-    push Not at h0
-    have h1 : (fib U V c₀).card ≤ 0 := by
-      refine (card_fib_le U V c₀).trans ((natDegree_sub_C_mul_le U V c₀).trans h0)
-    omega
-  · intro hW
-    obtain ⟨hdU, hdV⟩ := hcop.wronskian_eq_zero_iff.mp hW
-
-    obtain ⟨q, hq⟩ := ExpChar.exists k
-    rcases hq with _ | ⟨hprime, _⟩
-    · have hU0 : U.natDegree = 0 := derivative_eq_zero.mp hdU
-      have hV0 : V.natDegree = 0 := derivative_eq_zero.mp hdV
-      have h1 : (fib U V c₀).card ≤ 0 := by
-        refine (card_fib_le U V c₀).trans ((natDegree_sub_C_mul_le U V c₀).trans ?_)
-        rw [hU0, hV0, max_self]
-      omega
-    · haveI := Fact.mk hprime
-      have hq0 : q ≠ 0 := hprime.ne_zero
-      have eU : U = expand k q (contract q U) := (expand_contract q hdU hq0).symm
-      have eV : V = expand k q (contract q V) := (expand_contract q hdV hq0).symm
-      have h1 : (fib U V c₀).card ≤ max (contract q U).natDegree (contract q V).natDegree := by
-        conv_lhs => rw [eU, eV]
-        exact (card_fib_expand_le q _ _ c₀).trans (natDegree_sub_C_mul_le _ _ _)
-      have h2 : max (contract q U).natDegree (contract q V).natDegree * q =
-          max U.natDegree V.natDegree := by
-        conv_rhs => rw [eU, eV]
-        rw [natDegree_expand, natDegree_expand, Nat.mul_max_mul_right]
-      have h3 : max (contract q U).natDegree (contract q V).natDegree * q ≤
-          max s.natDegree t.natDegree * max u.natDegree v.natDegree := h2 ▸ hdegUV
-      have hq2 : 2 ≤ q := hprime.two_le
-      nlinarith
+  have hpos := (hmd.trans_le hc₀).trans_le
+    ((card_fib_le U V c₀).trans (natDegree_sub_C_mul_le U V c₀))
+  refine ⟨hcop, hpos, fun hW => ?_⟩
+  obtain ⟨hdU, hdV⟩ := hcop.wronskian_eq_zero_iff.mp hW
+  obtain ⟨q, hq⟩ := ExpChar.exists k
+  rcases hq with _ | ⟨hprime, _⟩
+  · simp [derivative_eq_zero.mp hdU, derivative_eq_zero.mp hdV] at hpos
+  · have := Fact.mk hprime
+    have hle := hdegUV.trans hc₀
+    rw [← expand_contract q hdU hprime.ne_zero, ← expand_contract q hdV hprime.ne_zero,
+      natDegree_expand, natDegree_expand, Nat.mul_max_mul_right] at hle hpos
+    have hbound := (card_fib_expand_le q (contract q U) (contract q V) c₀).trans
+      (natDegree_sub_C_mul_le _ _ _)
+    exact (lt_mul_of_one_lt_right (Nat.pos_of_mul_pos_right hpos) hprime.one_lt).not_ge
+      (hle.trans hbound)
 
 end Main
 

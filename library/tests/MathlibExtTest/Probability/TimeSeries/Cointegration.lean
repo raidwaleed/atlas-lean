@@ -121,9 +121,9 @@ private lemma wrapNoise_memLp (t : ℤ) : MemLp (wrapNoise t) 2 whiteNoiseMeasur
   have hmeas : Measurable (wrapNoise t) :=
     measurable_pi_iff.mpr fun _ => whiteNoise_measurable t
   have hnormeq : ∀ ω, ‖wrapNoise t ω‖ = ‖whiteNoise t ω‖ := fun ω => pi_norm_const _
-  rw [MemLp, eLpNorm_congr_norm_ae hmeas.aestronglyMeasurable
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_congr_norm_ae hmeas.aestronglyMeasurable
     (whiteNoise_measurable t).aestronglyMeasurable (Filter.Eventually.of_forall hnormeq)]
-  exact whiteNoise_memLp t
+  exact (whiteNoise_memLp t).eLpNorm_lt_top
 
 private lemma wrapNoise_integral_eq_zero : (∫ ω, wrapNoise 0 ω ∂whiteNoiseMeasure) = 0 := by
   have heq : wrapNoise 0 = fun ω => embNoise (whiteNoise 0 ω) := rfl

@@ -12,6 +12,7 @@ public import MathlibExt.Geometry.VarifoldCurveDistance
 public import MathlibExt.Analysis.Calculus.CurveLength
 public import Mathlib.Topology.Connected.HausdorffMeasure
 public import Mathlib.Topology.EMetricSpace.VariationOnFromTo
+import Mathlib.Analysis.ConstantSpeed
 
 /-!
 # Parametrized and intrinsic length on an embedded arc
@@ -39,25 +40,19 @@ private theorem hausdorff_le_variation {c : ℝ → V} {a b : ℝ} (hab : a ≤ 
   let S := Icc a b
   let L := variationOnFromTo c S a
   have ha : a ∈ S := left_mem_Icc.mpr hab
-  have hL : MonotoneOn L S := variationOnFromTo.monotoneOn hv.locallyBoundedVariationOn ha
-  have hd (x) (hx : x ∈ S) (y) (hy : y ∈ S) : dist (c x) (c y) ≤ dist (L x) (L y) := by
-    wlog hxy : x ≤ y generalizing x y
-    · simpa only [dist_comm (c x), dist_comm (L x)] using this y hy x hx (le_of_not_ge hxy)
-    rw [Real.dist_eq, abs_of_nonpos (sub_nonpos.mpr (hL hx hy hxy)), neg_sub]
-    change _ ≤ variationOnFromTo c S a y - variationOnFromTo c S a x
-    rw [variationOnFromTo.sub_right hv.locallyBoundedVariationOn ha hy hx,
-      variationOnFromTo.eq_of_le c S hxy]
-    exact (hv.mono inter_subset_left).dist_le ⟨hx, le_rfl, hxy⟩ ⟨hy, hxy, le_rfl⟩
-  let g := c ∘ Function.invFunOn L S
-  have hg (x) (hx : x ∈ S) : g (L x) = c x := by
-    apply dist_le_zero.mp
-    have h := hd _ (Function.invFunOn_apply_mem (f := L) hx) x hx
-    rw [Function.invFunOn_apply_eq (f := L) hx, dist_self] at h
-    exact h
+  let g := naturalParameterization c S a
+  have hg (x) (hx : x ∈ S) : g (L x) = c x :=
+    edist_eq_zero.mp (edist_naturalParameterization_eq_zero hv.locallyBoundedVariationOn ha hx)
   have hLip : LipschitzOnWith 1 g (L '' S) := by
-    apply LipschitzOnWith.mk_one
-    rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    simpa only [hg _ hx, hg _ hy] using hd x hx y hy
+    refine LipschitzOnWith.mk_one fun x hx y hy => ?_
+    wlog hxy : x ≤ y generalizing x y
+    · simpa only [dist_comm] using this y hy x hx (le_of_not_ge hxy)
+    have hs := has_unit_speed_naturalParameterization c hv.locallyBoundedVariationOn ha hx hy
+    rw [NNReal.coe_one, one_mul] at hs
+    have h := eVariationOn.edist_le g (s := L '' S ∩ Icc x y) ⟨hx, le_rfl, hxy⟩ ⟨hy, hxy, le_rfl⟩
+    rw [hs, edist_dist] at h
+    rw [dist_comm x y, Real.dist_eq, abs_of_nonneg (sub_nonneg.mpr hxy)]
+    exact (ENNReal.ofReal_le_ofReal_iff (sub_nonneg.mpr hxy)).mp h
   have hsub : L '' S ⊆ Icc 0 (eVariationOn c S).toReal := by
     rintro _ ⟨t, ht, rfl⟩
     exact ⟨variationOnFromTo.nonneg_of_le c S ht.1,
@@ -75,35 +70,27 @@ private theorem hausdorff_le_variation {c : ℝ → V} {a b : ℝ} (hab : a ≤ 
 private theorem variation_le_hausdorff {c : ℝ → V} {a b : ℝ} (hc : ContinuousOn c (Icc a b))
     (hinj : InjOn c (Icc a b)) : eVariationOn c (Icc a b) ≤ μH[1] (c '' Icc a b) := by
   let := Measure.nullSingletonClass_hausdorff V (zero_lt_one : (0 : ℝ) < 1)
-  rw [eVariationOn]
-  apply iSup_le
-  rintro ⟨n, u, hu, hmem⟩
-  have sub (i j : ℕ) : Icc (u i) (u j) ⊆ Icc a b := Icc_subset_Icc (hmem i).1 (hmem j).2
-  let A (i j : ℕ) := c '' Icc (u i) (u j)
-  have hpart (k : ℕ) : ∑ i ∈ Finset.range k, edist (c (u (i + 1))) (c (u i)) ≤ μH[1] (A 0 k) := by
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have hk := hu (Nat.le_succ k)
-      have hc' := hc.mono (sub k (k + 1))
-      have hlen := (isPreconnected_Icc.image _ hc').edist_le_hausdorffMeasure
-        (mem_image_of_mem c (right_mem_Icc.mpr hk)) (mem_image_of_mem c (left_mem_Icc.mpr hk))
-      have hmeet : A 0 k ∩ A k (k + 1) ⊆ {c (u k)} := by
-        rintro z ⟨⟨x, hx, rfl⟩, ⟨y, hy, h⟩⟩
-        have he := hinj (sub k _ hy) (sub 0 k hx) h
-        exact congrArg c (le_antisymm hx.2 (he ▸ hy.1))
-      have hzero : μH[1] (A 0 k ∩ A k (k + 1)) = 0 :=
-        measure_mono_null hmeet (measure_singleton _)
-      have hm : MeasurableSet (A k (k + 1)) :=
-        (isCompact_Icc.image_of_continuousOn hc').measurableSet
-      rw [Finset.sum_range_succ]
-      calc
-        _ ≤ μH[1] (A 0 k) + μH[1] (A k (k + 1)) := add_le_add ih hlen
-        _ = μH[1] (A 0 k ∪ A k (k + 1)) := (measure_union₀ hm.nullMeasurableSet hzero).symm
-        _ ≤ μH[1] (A 0 (k + 1)) := measure_mono (union_subset
-          (image_mono (Icc_subset_Icc_right hk))
-          (image_mono (Icc_subset_Icc_left (hu (Nat.zero_le k)))))
-  exact (hpart n).trans (measure_mono (image_mono (sub 0 n)))
+  refine iSup_le fun ⟨n, u, hu, hmem⟩ => ?_
+  have sub (i : ℕ) : Icc (u i) (u (i + 1)) ⊆ Icc a b := Icc_subset_Icc (hmem i).1 (hmem _).2
+  let A (i : ℕ) := c '' Icc (u i) (u (i + 1))
+  have : Std.Symm (AEDisjoint (μH[1] : Measure V)) := ⟨fun _ _ h => h.symm⟩
+  have hdisj : Pairwise (Function.onFun (AEDisjoint μH[1]) A) := by
+    refine (Std.Symm.pairwise_on A).mpr fun i j hij => ?_
+    refine measure_mono_null (t := {c (u j)}) ?_ (measure_singleton _)
+    rintro _ ⟨⟨x, hx, rfl⟩, y, hy, h⟩
+    have he := hinj (sub j hy) (sub i hx) h
+    exact congrArg c (le_antisymm (hx.2.trans (hu hij)) (he ▸ hy.1))
+  calc
+    _ ≤ ∑ i ∈ Finset.range n, μH[1] (A i) :=
+      Finset.sum_le_sum fun i _ =>
+        (isPreconnected_Icc.image _ (hc.mono (sub i))).edist_le_hausdorffMeasure
+          (mem_image_of_mem c (right_mem_Icc.mpr (hu i.le_succ)))
+          (mem_image_of_mem c (left_mem_Icc.mpr (hu i.le_succ)))
+    _ = μH[1] (⋃ i ∈ Finset.range n, A i) :=
+      (measure_biUnion_finset₀ (hdisj.set_pairwise _) fun i _ =>
+        (isCompact_Icc.image_of_continuousOn
+          (hc.mono (sub i))).measurableSet.nullMeasurableSet).symm
+    _ ≤ _ := measure_mono (iUnion₂_subset fun i _ => image_mono (sub i))
 
 variable [NormedSpace ℝ V] [CompleteSpace V]
 
@@ -133,6 +120,12 @@ private theorem continuousOn_velocity {c : ℝ → V} {a b : ℝ} (hab : a < b)
   (hc.continuousOn_derivWithin (uniqueDiffOn_Icc hab) (by norm_num)).congr fun t ht =>
     ((differentiableAt_of_deriv_ne_zero (hr t ht)).derivWithin (uniqueDiffOn_Icc hab t ht)).symm
 
+omit [MeasurableSpace V] [BorelSpace V] [NormedSpace ℝ V] [CompleteSpace V] in
+private theorem embedded_param {c : ℝ → V} {a b : ℝ} (hc : ContinuousOn c (Icc a b))
+    (hi : InjOn c (Icc a b)) : Topology.IsClosedEmbedding (fun t : Icc a b => c t) :=
+  (continuousOn_iff_continuous_domRestrict.mp hc).isClosedEmbedding
+    (fun s t h => Subtype.ext (hi s.2 t.2 h))
+
 /-- For a regular injective `C¹` arc on `[a,b]`, `a < b`, in a real Banach space with its Borel
 σ-algebra and a nonzero velocity throughout the interval,
 pushing forward speed times Lebesgue measure gives precisely one-dimensional Hausdorff measure
@@ -146,19 +139,12 @@ theorem map_speed_eq_hausdorff {c : ℝ → V} {a b : ℝ} (hab : a < b)
         (fun t : Icc a b => c t) =
       μH[1].restrict (c '' Icc a b) := by
   let f (t : Icc a b) := c t
-  have hf : MeasurableEmbedding f :=
-    ((continuousOn_iff_continuous_domRestrict.mp hc.continuousOn).isClosedEmbedding
-      (fun s t h => Subtype.ext (hinj s.2 t.2 h))).measurableEmbedding
+  have hf : MeasurableEmbedding f := (embedded_param hc.continuousOn hinj).measurableEmbedding
   have hpiece (u v : Icc a b) (huv : u ≤ v) :
       speedMeasure c a b (Icc u v) = ENNReal.ofReal (∫ t in (u : ℝ)..v, ‖deriv c t‖) := by
-    have hs : Subtype.val '' Icc u v = Icc (u : ℝ) v := by
-      ext t
-      constructor
-      · rintro ⟨s, h, rfl⟩; exact h
-      · intro h; exact ⟨⟨t, ⟨u.2.1.trans h.1, h.2.trans v.2.2⟩⟩, h, rfl⟩
     rw [speedMeasure, withDensity_apply _ measurableSet_Icc,
-      setLIntegral_subtype measurableSet_Icc _ (fun t => ‖deriv c t‖ₑ), hs,
-      intervalIntegral.integral_of_le huv, ← integral_Icc_eq_integral_Ioc]
+      setLIntegral_subtype measurableSet_Icc _ (fun t => ‖deriv c t‖ₑ),
+      image_subtype_val_Icc, intervalIntegral.integral_of_le huv, ← integral_Icc_eq_integral_Ioc]
     have hInt : IntegrableOn (deriv c) (Icc (u : ℝ) v) :=
       ((continuousOn_velocity hab hc hr).mono (Icc_subset_Icc u.2.1 v.2.2)).integrableOn_Icc
     exact (ofReal_integral_norm_eq_lintegral_eNorm hInt).symm
@@ -168,19 +154,9 @@ theorem map_speed_eq_hausdorff {c : ℝ → V} {a b : ℝ} (hab : a < b)
     · intro u v huv
       rw [hpiece u v huv, hf.comap_apply, ← hausdorffLength_image_Icc huv
         (hc.mono (Icc_subset_Icc u.2.1 v.2.2)) (hinj.mono (Icc_subset_Icc u.2.1 v.2.2))]
-      congr 1
-      ext z
-      constructor
-      · rintro ⟨t, ht, rfl⟩
-        exact ⟨⟨t, ⟨u.2.1.trans ht.1, ht.2.trans v.2.2⟩⟩, ht, rfl⟩
-      · rintro ⟨t, ht, rfl⟩; exact ⟨t, ht, rfl⟩
+      rw [← image_subtype_val_Icc, image_image]
   change (speedMeasure c a b).map f = _
-  rw [hp, hf.map_comap]
-  congr 1
-  ext z
-  constructor
-  · rintro ⟨t, rfl⟩; exact ⟨t, t.2, rfl⟩
-  · rintro ⟨t, ht, rfl⟩; exact ⟨⟨t, ht⟩, rfl⟩
+  rw [hp, hf.map_comap, image_eq_range]
 
 /-- The position and oriented unit tangent of a regular parametrized arc, sampled at a point
 of its closed parameter interval. Its velocity is nonzero everywhere on that interval.
@@ -196,12 +172,6 @@ private theorem continuous_sample {c : ℝ → V} {a b : ℝ} (hab : a < b)
   have ht : Continuous (fun s : Icc a b => direction (deriv c s) (hr s s.property)) :=
     ((hv.norm.inv₀ (fun s => norm_ne_zero_iff.mpr (hr s s.property))).smul hv).subtype_mk _
   exact (continuousOn_iff_continuous_domRestrict.mp hc.continuousOn).prodMk ht
-
-omit [MeasurableSpace V] [BorelSpace V] [NormedSpace ℝ V] [CompleteSpace V] in
-private theorem embedded_param {c : ℝ → V} {a b : ℝ} (hc : ContinuousOn c (Icc a b))
-    (hi : InjOn c (Icc a b)) : Topology.IsClosedEmbedding (fun t : Icc a b => c t) :=
-  (continuousOn_iff_continuous_domRestrict.mp hc).isClosedEmbedding
-    (fun s t h => Subtype.ext (hi s.2 t.2 h))
 
 /-- For a regular injective `C¹` curve on `[a,b]`, `a < b`, the pushforward of speed-weighted
 Lebesgue measure by the position/unit-tangent lift is the lifted Hausdorff length of the image.
@@ -260,27 +230,15 @@ private theorem exists_image_field {c : ℝ → V} {a b : ℝ} (hab : a < b)
     (hc : ContDiffOn ℝ 1 c (Icc a b)) (hi : InjOn c (Icc a b)) (hr : ∀ t ∈ Icc a b, deriv c t ≠ 0) :
     ∃ T : V → sphere (0 : V) 1, Measurable T ∧ ContinuousOn T (c '' Icc a b) ∧
       ∀ s : Icc a b, T (c s) = (orientedSample c a b hr s).2 := by
-  let f (s : Icc a b) := c s
   have he := embedded_param hc.continuousOn hi
   have ht := (continuous_sample hab hc hr).snd
   obtain ⟨T, hm, hTf⟩ := he.measurableEmbedding.exists_measurable_extend ht.measurable
     (fun _ => ⟨(orientedSample c a b hr ⟨a, left_mem_Icc.mpr hab.le⟩).2⟩)
   have hmatch (s : Icc a b) : T (c s) = (orientedSample c a b hr s).2 := congrFun hTf s
   refine ⟨T, hm, ?_, hmatch⟩
-  have hset : range f = c '' Icc a b := by
-    ext z
-    constructor
-    · rintro ⟨t, rfl⟩; exact ⟨t, t.2, rfl⟩
-    · rintro ⟨t, ht, rfl⟩; exact ⟨⟨t, ht⟩, rfl⟩
-  rw [← hset, continuousOn_iff_continuous_domRestrict]
-  let e := he.isEmbedding.toHomeomorph
-  have h : (range f).domRestrict T = (fun t => (orientedSample c a b hr t).2) ∘ e.symm := by
-    funext z
-    obtain ⟨s, rfl⟩ := e.surjective z
-    change T (c s) = (orientedSample c a b hr (e.symm (e s))).2
-    simpa using hmatch s
-  rw [h]
-  exact ht.comp e.symm.continuous
+  rw [image_eq_range, continuousOn_iff_continuous_domRestrict,
+    ← he.isEmbedding.toHomeomorph.comp_continuous_iff']
+  exact ht.congr fun s => (hmatch s).symm
 
 universe u
 
@@ -291,43 +249,32 @@ private theorem gaussian_realization (W : Type u) [NormedAddCommGroup W] [InnerP
       (_ : CompleteSpace K) (_ : RKHS ℝ K (W × sphere (0 : W) 1) ℝ),
       ∀ p q, kernelValue K p q = gaussianKernel σx σt p q := by
   let X := W × sphere (0 : W) 1
-  let k : X → X → ℝ := gaussianKernel σx σt
-  have hps := posSemidef_of_isPosDefKernel (gaussianKernel_posDef (V := W) σx σt)
-  have hsym (x y : X) : k x y = k y x := by
-    simpa [Matrix.conjTranspose_apply, k] using congrFun (congrFun hps.1 y) x
-  let A : Matrix X X (ℝ →L[ℝ] ℝ) := Matrix.of fun x y => k x y • ContinuousLinearMap.id ℝ ℝ
-  -- Scalar specialization of Moore–Aronszajn, as in `exists_featureMap_of_isPosDefKernel`.
-  have hA : A.PosSemidef := by
-    rw [RKHS.posSemidef_iff_re_sum_kernel']
-    refine ⟨?_, fun w => ?_⟩
-    · ext x y
-      simp [A, Matrix.conjTranspose_apply, hsym x y, ContinuousLinearMap.star_eq_adjoint,
-        ContinuousLinearMap.adjoint_id]
-    · have h := hps.2 w
-      change 0 ≤ w.sum (fun x a => w.sum fun y b => star a * k x y * b) at h
-      simp only [star_trivial] at h
-      simp only [A, Matrix.of_apply, FunLike.coe_smul, Pi.smul_apply, ContinuousLinearMap.id_apply,
-        smul_eq_mul, RCLike.re_to_real]
-      rw [Finsupp.sum_comm] at h
-      refine le_of_le_of_eq h (Finsupp.sum_congr fun x _ => Finsupp.sum_congr fun y _ => ?_)
-      simp only [RCLike.inner_apply, conj_trivial]
-      ring
-  let : Fact A.PosSemidef := ⟨hA⟩
-  refine ⟨RKHS.OfKernel A, inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
-  intro p q
-  rw [← featureMap_apply, featureMap, RKHS.kerFun_apply, RKHS.OfKernel.kernel_ofKernel]
-  simp [A, k]
+  obtain ⟨H, _, _, _, φ, hφ⟩ :=
+    exists_featureMap_of_isPosDefKernel (gaussianKernel_posDef (V := W) σx σt)
+  -- The closed span of the features consists of functions on `X`, by pairing with `φ`.
+  let S := (Submodule.span ℝ (range φ)).topologicalClosure
+  let : RKHS ℝ S X ℝ :=
+    { coeCLM := .pi fun x => (innerSL ℝ (φ x)).comp S.subtypeL
+      coeCLM_injective := (injective_iff_map_eq_zero _).mpr fun f hf => by
+        have hS : S ≤ (ℝ ∙ (f : H))ᗮ := Submodule.topologicalClosure_minimal _
+          (Submodule.span_le.mpr (range_subset_iff.mpr fun x =>
+            Submodule.mem_orthogonal_singleton_iff_inner_left.mpr (congrFun hf x)))
+          (Submodule.isClosed_orthogonal _)
+        exact Subtype.ext (inner_self_eq_zero.mp
+          (Submodule.mem_orthogonal_singleton_iff_inner_left.mp (hS f.2))) }
+  have hf (x : X) : (featureMap S x : H) = φ x := congrArg Subtype.val
+    (ext_inner_left ℝ fun f => (inner_featureMap f x).trans (real_inner_comm _ _) :
+      featureMap S x = ⟨φ x, Submodule.le_topologicalClosure _
+        (Submodule.subset_span (mem_range_self x))⟩)
+  refine ⟨S, inferInstance, inferInstance, inferInstance, this, fun p q => ?_⟩
+  rw [hφ, kernelValue, Submodule.coe_inner, hf, hf]
 
 omit [MeasurableSpace V] [BorelSpace V] [CompleteSpace V] in
 private theorem sample_range {c : ℝ → V} {a b : ℝ} (hr : ∀ t ∈ Icc a b, deriv c t ≠ 0)
     (T : V → sphere (0 : V) 1) (h : ∀ t : Icc a b, T (c t) = (orientedSample c a b hr t).2) :
     range (orientedSample c a b hr) = (fun x => (x, T x)) '' (c '' Icc a b) := by
-  ext z
-  constructor
-  · rintro ⟨s, rfl⟩
-    exact ⟨c s, ⟨s, s.property, rfl⟩, Prod.ext rfl (h s)⟩
-  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-    exact ⟨⟨t, ht⟩, Prod.ext rfl (h ⟨t, ht⟩).symm⟩
+  rw [image_image, image_eq_range]
+  exact congrArg range (funext fun s => Prod.ext rfl (h s).symm)
 
 omit [NormedAddCommGroup V] [MeasurableSpace V] [BorelSpace V]
   [NormedSpace ℝ V] [CompleteSpace V] in

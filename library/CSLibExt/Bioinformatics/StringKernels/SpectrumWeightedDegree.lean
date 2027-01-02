@@ -167,53 +167,42 @@ noncomputable def spectrumInput [Fintype α] (e : α ≃ Fin (Fintype.card α)) 
 
 section Helpers
 
+-- A window of positive width has its full length exactly when its right endpoint fits.
+private theorem length_window_eq_iff {d l : ℕ} (hd : 1 ≤ d) {x : List α} :
+    ((x.drop l).take d).length = d ↔ l + d ≤ x.length := by
+  rw [List.length_take, List.length_drop]
+  omega
+
 variable [DecidableEq α]
 
--- A word of length `d` is spelled by exactly one map `Fin d → α`.
-private theorem sum_ite_ofFn_mul (d : ℕ) [Fintype α] (u u' : List α) (hu : u.length = d) :
+-- Exactly one word matches both lists if they agree and have length `d`, and none otherwise.
+private theorem sum_ite_ofFn_mul (d : ℕ) [inst : Fintype α] (u u' : List α) :
     ∑ s : Fin d → α, (if u = List.ofFn s then (1 : ℕ) else 0) *
-        (if u' = List.ofFn s then 1 else 0) = if u = u' then 1 else 0 := by
-  subst hu
-  set s₀ : Fin u.length → α := fun j => u[(j : ℕ)] with hs₀
-  have h₀ : List.ofFn s₀ = u := List.ofFn_getElem
-  have hiff : ∀ s : Fin u.length → α, u = List.ofFn s → s = s₀ := fun s h =>
-    List.ofFn_injective (h.symm.trans h₀.symm)
-  rw [Finset.sum_eq_single s₀]
-  · rw [h₀]
-    rcases eq_or_ne u u' with h | h
-    · simp [h]
-    · simp [h, Ne.symm h]
-  · intro s _ hs
-    have : ¬u = List.ofFn s := fun h => hs (hiff s h)
-    simp [this]
-  · intro h
-    exact absurd (mem_univ s₀) h
+        (if u' = List.ofFn s then 1 else 0) = if u.length = d ∧ u = u' then 1 else 0 := by
+  by_cases hu : u.length = d
+  · subst d
+    have he : ∀ s : Fin u.length → α, u = List.ofFn s ↔ s = u.get := by
+      intro s
+      rw [← List.ofFn_inj, List.ofFn_get, eq_comm]
+    simp only [he, ite_mul, one_mul, zero_mul, sum_ite_eq']
+    simp [eq_comm]
+  · have hne : ∀ s : Fin d → α, u ≠ List.ofFn s := fun s h => hu (by rw [h, List.length_ofFn])
+    simp [hne, hu]
 
--- A sequence shorter than `d` has no occurrence of a word of length `d`.
-private theorem spectrum_of_length_lt {d : ℕ} {u : List α}
-    (hu : u.length < d) (s : Fin d → α) : kmerSpectrum d u s = 0 := by
-  rw [kmerSpectrum, Nat.cast_eq_zero, Multiset.count_eq_zero, Multiset.mem_coe]
-  intro hs
-  unfold kmers at hs
-  obtain ⟨i, hi, -⟩ := List.mem_map.1 hs
-  rw [List.mem_range] at hi
-  omega
+-- In a list of length at most `d`, a word of length `d` can only occur as the whole list.
+private theorem spectrum_of_length_le {d : ℕ} {u : List α} (hu : u.length ≤ d) (s : Fin d → α) :
+    kmerSpectrum d u s = if u = List.ofFn s then 1 else 0 := by
+  rcases hu.lt_or_eq with h | h
+  · have hne : u ≠ List.ofFn s := fun he => h.ne (by rw [he, List.length_ofFn])
+    simp [kmerSpectrum, kmers, Nat.sub_eq_zero_of_le h, hne]
+  · simp [kmerSpectrum, kmers_exact d u h, Multiset.count_singleton, eq_comm]
 
 -- The spectrum kernel of two sequences of length at most `d` compares them: it is `1` when they
 -- are equal of length `d`, and `0` otherwise.
 private theorem spectrumKernel_short [Fintype α] {d : ℕ} {u u' : List α} (hu : u.length ≤ d)
     (hu' : u'.length ≤ d) : spectrumKernel d u u' = if u.length = d ∧ u = u' then 1 else 0 := by
-  rcases hu.lt_or_eq with hu | hu
-  · simp [spectrumKernel, spectrum_of_length_lt hu, hu.ne]
-  rcases hu'.lt_or_eq with hu' | hu'
-  · have hne : u ≠ u' := fun h => by rw [h] at hu; omega
-    simp [spectrumKernel, spectrum_of_length_lt hu', hne]
-  simp only [spectrumKernel, kmerSpectrum, kmers_exact d u hu, kmers_exact d u' hu',
-    Multiset.coe_singleton, Multiset.count_singleton, @eq_comm _ (List.ofFn _)]
-  have h := congrArg (Nat.cast : ℕ → ℤ) (sum_ite_ofFn_mul d u u' hu)
-  push_cast at h ⊢
-  rw [h]
-  simp [hu]
+  simp only [spectrumKernel, spectrum_of_length_le hu, spectrum_of_length_le hu']
+  exact_mod_cast sum_ite_ofFn_mul d u u'
 
 -- The positions with equal windows of length `d`, read in a longer range.
 private theorem filter_window_eq {d N : ℕ} (hd : 1 ≤ d) {x x' : List α}
@@ -225,8 +214,8 @@ private theorem filter_window_eq {d N : ℕ} (hd : 1 ≤ d) {x x' : List α}
   simp only [mem_filter, mem_range]
   constructor
   · rintro ⟨-, hl, heq⟩
-    have hlen := congrArg List.length heq
-    simp only [List.length_take, List.length_drop] at hlen
+    have hl' : l + d ≤ x'.length := by
+      rwa [← length_window_eq_iff hd, ← heq, length_window_eq_iff hd]
     exact ⟨by omega, heq⟩
   · rintro ⟨hl, heq⟩
     exact ⟨by omega, by omega, heq⟩
@@ -239,21 +228,7 @@ private theorem card_window_eq_sum [Fintype α] {L d : ℕ} (hd : 1 ≤ d) {x x'
         (if (x.drop p.1).take d = List.ofFn p.2 then 1 else 0) *
           (if (x'.drop p.1).take d = List.ofFn p.2 then 1 else 0) := by
   rw [Fintype.sum_prod_type]
-  have hinner : ∀ l : ℕ, ∑ s : Fin d → α,
-      (if (x.drop l).take d = List.ofFn s then (1 : ℕ) else 0) *
-        (if (x'.drop l).take d = List.ofFn s then 1 else 0) =
-      if l + d ≤ x.length ∧ (x.drop l).take d = (x'.drop l).take d then 1 else 0 := by
-    intro l
-    by_cases hl : l + d ≤ x.length
-    · rw [sum_ite_ofFn_mul d _ _ (by simp only [List.length_take, List.length_drop]; omega)]
-      simp [hl]
-    · have hne : ∀ s : Fin d → α, (x.drop l).take d ≠ List.ofFn s := by
-        intro s h
-        have hlen := congrArg List.length h
-        simp only [List.length_ofFn, List.length_take, List.length_drop] at hlen
-        omega
-      simp [hne, hl]
-  simp only [hinner]
+  simp only [sum_ite_ofFn_mul, length_window_eq_iff hd]
   rw [Fin.sum_univ_eq_sum_range (fun l => if l + d ≤ x.length ∧
     (x.drop l).take d = (x'.drop l).take d then 1 else 0), sum_boole, Nat.cast_id,
     filter_window_eq hd (by omega)]
@@ -283,6 +258,15 @@ private theorem spectrumKernel_eq_inner [Fintype α] [DecidableEq α] (ℓ : ℕ
   simp only [spectrumKernel, dotProduct, star_trivial, Int.cast_sum, Int.cast_mul]
   exact sum_congr rfl fun s _ => mul_comm _ _
 
+-- For nonnegative weights `w`, scaling both vectors by `√w` gives the weighted dot product.
+private theorem inner_sqrt_mul {ι : Type*} [inst : Fintype ι] (w a b : ι → ℝ) (hw : ∀ i, 0 ≤ w i) :
+    ⟪(WithLp.toLp 2 fun i => √(w i) * a i : EuclideanSpace ℝ ι),
+      WithLp.toLp 2 fun i => √(w i) * b i⟫ = ∑ i, w i * (a i * b i) := by
+  rw [EuclideanSpace.inner_toLp_toLp]
+  simp only [dotProduct, star_trivial]
+  refine sum_congr rfl fun i _ => ?_
+  rw [mul_mul_mul_comm, Real.mul_self_sqrt (hw i), mul_comm (b i)]
+
 -- The weighted degree kernel of sequences of length at most `L` is the inner product of the
 -- features `√β_d 1{x[l : l + d] = s}`.
 private theorem weightedDegreeKernel_eq_inner [Fintype α] [DecidableEq α] (ℓ L : ℕ) {β : ℕ → ℝ}
@@ -293,18 +277,14 @@ private theorem weightedDegreeKernel_eq_inner [Fintype α] [DecidableEq α] (ℓ
           EuclideanSpace ℝ (Σ d : Icc 1 ℓ, Fin (L + 1 - d) × (Fin d → α))),
         WithLp.toLp 2 fun i : (Σ d : Icc 1 ℓ, Fin (L + 1 - d) × (Fin d → α)) =>
           √(β i.1) * if (x'.drop i.2.1).take i.1 = List.ofFn i.2.2 then 1 else 0⟫ := by
-  rw [EuclideanSpace.inner_toLp_toLp]
-  simp only [dotProduct, star_trivial]
+  rw [inner_sqrt_mul]
+  case hw => exact fun i => hβ i.1 i.1.2
   rw [Fintype.sum_sigma, weightedDegreeKernel, ← sum_coe_sort (Icc 1 ℓ) (fun d => β d *
     (#{l ∈ range (min x.length x'.length + 1 - d) | (x.drop l).take d = (x'.drop l).take d} : ℝ))]
   refine sum_congr rfl fun d _ => ?_
-  have hd := mem_Icc.1 d.2
-  rw [card_window_eq_sum (L := L) hd.1 hx]
+  rw [card_window_eq_sum (L := L) (mem_Icc.1 d.2).1 hx]
   push_cast
   rw [mul_sum]
-  refine sum_congr rfl fun p _ => ?_
-  have hsq : √(β d) * √(β d) = β d := Real.mul_self_sqrt (hβ d d.2)
-  split_ifs <;> simp [hsq]
 
 /-- **Positive definiteness of the spectrum, mixed spectrum and weighted degree kernels.** Let
 $\Sigma$ be a finite alphabet and $\ell$ a length. For a sequence $x$ over $\Sigma$ and a word
@@ -390,20 +370,14 @@ theorem weightedDegreeWeight_sum (ℓ : ℕ) :
   refine ⟨fun hℓ => ?_, fun d hd => ?_, fun d => ?_⟩
   · have hD : (ℓ : ℝ) * (ℓ + 1) ≠ 0 := by positivity
     -- Gauss's sum `0 + 1 + ⋯ + (ℓ - 1) = ℓ (ℓ - 1) / 2`, from Mathlib.
-    have hgauss : (∑ k ∈ range ℓ, (k : ℝ)) * 2 = ℓ * (ℓ - 1) := by
-      have h : ((∑ k ∈ range ℓ, k : ℕ) : ℝ) * 2 = ((ℓ * (ℓ - 1) : ℕ) : ℝ) := by
-        exact_mod_cast sum_range_id_mul_two ℓ
-      push_cast [Nat.cast_sub hℓ] at h
-      exact h
-    have hsum : ∑ d ∈ Icc 1 ℓ, ((ℓ : ℝ) - d + 1) = ℓ * (ℓ + 1) / 2 := by
-      rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range, Nat.add_sub_cancel]
-      have hk : ∑ k ∈ range ℓ, ((ℓ : ℝ) - ((1 + k : ℕ) : ℝ) + 1) =
-          ∑ k ∈ range ℓ, ((ℓ : ℝ) - k) := sum_congr rfl fun k _ => by push_cast; ring
-      rw [hk, sum_sub_distrib, sum_const, card_range, nsmul_eq_mul]
-      linarith
-    simp only [weightedDegreeWeight]
-    rw [← sum_div, ← mul_sum, hsum]
-    field_simp
+    have hgauss := congrArg (Nat.cast : ℕ → ℝ) (sum_range_id_mul_two ℓ)
+    push_cast [Nat.cast_sub hℓ] at hgauss
+    unfold weightedDegreeWeight
+    rw [← sum_div, ← mul_sum, div_eq_one_iff_eq hD, ← Ico_add_one_right_eq_Icc,
+      sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+    simp only [Nat.cast_add, Nat.cast_one, sum_add_distrib, sum_sub_distrib, sum_const,
+      card_range, nsmul_eq_mul]
+    linarith
   · have hd' := mem_Icc.1 hd
     have hℓ : (1 : ℝ) ≤ ℓ := by exact_mod_cast hd'.1.trans hd'.2
     have hdℓ : (d : ℝ) ≤ ℓ := by exact_mod_cast hd'.2
@@ -457,19 +431,8 @@ theorem weightedDegreeKernel_eq_sum_spectrumKernel [Fintype α] [DecidableEq α]
     have hd1 := (mem_Icc.1 hd).1
     rw [← mul_sum]
     congr 1
-    have hshort : ∀ l, spectrumKernel d ((x.drop l).take d) ((x'.drop l).take d) =
-        if l + d ≤ x.length ∧ (x.drop l).take d = (x'.drop l).take d then 1 else 0 := by
-      intro l
-      rw [spectrumKernel_short (by simp) (by simp)]
-      simp only [List.length_take, List.length_drop]
-      congr 1
-      apply propext
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨by omega, h2⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨by omega, h2⟩
-    simp only [hshort]
+    simp only [spectrumKernel_short (List.length_take_le d _) (List.length_take_le d _),
+      length_window_eq_iff hd1]
     push_cast
     rw [sum_boole, filter_window_eq hd1 (by omega)]
   · have hf : kmerSpectrum d x = kmerSpectrum d y := by
@@ -510,13 +473,9 @@ theorem spectrumKernel_eq_sum_occurring [Fintype α] [DecidableEq α] (ℓ : ℕ
     intro s _ hs
     exact (hne x s).1 (left_ne_zero_of_mul hs)
   · calc #(univ.filter fun s : Fin ℓ → α => List.ofFn s ∈ kmers ℓ x)
-        ≤ (kmers ℓ x).toFinset.card := by
-          refine card_le_card_of_injOn (fun s => List.ofFn s) (fun s hs => ?_) ?_
-          · rw [coe_filter] at hs
-            simp only [mem_univ, true_and] at hs
-            exact List.mem_toFinset.2 hs
-          · intro s _ t _ hst
-            exact List.ofFn_injective hst
+        ≤ (kmers ℓ x).toFinset.card :=
+          card_le_card_of_injOn List.ofFn (fun _ hs => List.mem_toFinset.2 (mem_filter.1 hs).2)
+            List.ofFn_injective.injOn
       _ ≤ (kmers ℓ x).length := List.toFinset_card_le _
       _ = x.length + 1 - ℓ := by simp [kmers]
 
@@ -554,35 +513,17 @@ theorem spectrumKernel_add_pow_eq_inner [Fintype α] [DecidableEq α] (ℓ p : �
         WithLp.toLp 2 fun i : (Σ q : Fin (p + 1), Fin q → Fin ℓ → α) =>
           √((p.choose i.1 : ℝ) * κ ^ (p - i.1)) * ∏ j, (kmerSpectrum ℓ x' (i.2 j) : ℝ)⟫) ∧
     IsPosDefKernel fun x x' : List α => ((spectrumKernel ℓ x x' : ℝ) + κ) ^ p := by
-  have key : ∀ x x' : List α, ((spectrumKernel ℓ x x' : ℝ) + κ) ^ p =
-      ⟪(WithLp.toLp 2 fun i : (Σ q : Fin (p + 1), Fin q → Fin ℓ → α) =>
-          √((p.choose i.1 : ℝ) * κ ^ (p - i.1)) * ∏ j, (kmerSpectrum ℓ x (i.2 j) : ℝ) :
-          EuclideanSpace ℝ (Σ q : Fin (p + 1), Fin q → Fin ℓ → α)),
-        WithLp.toLp 2 fun i : (Σ q : Fin (p + 1), Fin q → Fin ℓ → α) =>
-          √((p.choose i.1 : ℝ) * κ ^ (p - i.1)) * ∏ j, (kmerSpectrum ℓ x' (i.2 j) : ℝ)⟫ := by
-    intro x x'
-    rw [EuclideanSpace.inner_toLp_toLp]
-    simp only [dotProduct, star_trivial]
-    rw [Fintype.sum_sigma, add_pow]
-    rw [← Fin.sum_univ_eq_sum_range (fun m => (spectrumKernel ℓ x x' : ℝ) ^ m * κ ^ (p - m) *
-      (p.choose m : ℝ))]
-    refine sum_congr rfl fun q _ => ?_
-    have hc : (0 : ℝ) ≤ (p.choose q : ℝ) * κ ^ (p - q) := by positivity
-    have hsq : √((p.choose q : ℝ) * κ ^ (p - q)) * √((p.choose q : ℝ) * κ ^ (p - q)) =
-        (p.choose q : ℝ) * κ ^ (p - q) := Real.mul_self_sqrt hc
-    have hpow : (spectrumKernel ℓ x x' : ℝ) ^ (q : ℕ) = ∑ f : Fin q → Fin ℓ → α,
-        (∏ j, (kmerSpectrum ℓ x (f j) : ℝ)) * ∏ j, (kmerSpectrum ℓ x' (f j) : ℝ) := by
-      rw [spectrumKernel, Int.cast_sum]
-      simp only [Int.cast_mul]
-      rw [sum_pow', Fintype.piFinset_univ]
-      exact sum_congr rfl fun f _ => prod_mul_distrib
-    rw [hpow, sum_mul, sum_mul]
-    refine sum_congr rfl fun f _ => ?_
-    calc _ = (√((p.choose q : ℝ) * κ ^ (p - q)) * √((p.choose q : ℝ) * κ ^ (p - q))) *
-          ((∏ j, (kmerSpectrum ℓ x (f j) : ℝ)) * ∏ j, (kmerSpectrum ℓ x' (f j) : ℝ)) := by
-          rw [hsq]
-          ring
-      _ = _ := by ring
-  exact ⟨key, isPosDefKernel_of_eq_inner _ key⟩
+  refine (fun h => ⟨h, isPosDefKernel_of_eq_inner _ h⟩) ?_
+  intro x x'
+  rw [inner_sqrt_mul]
+  case hw => intro i; positivity
+  rw [Fintype.sum_sigma, add_pow]
+  rw [← Fin.sum_univ_eq_sum_range (fun m => (spectrumKernel ℓ x x' : ℝ) ^ m * κ ^ (p - m) *
+    (p.choose m : ℝ))]
+  refine sum_congr rfl fun q _ => ?_
+  dsimp only
+  rw [← mul_sum, spectrumKernel, Int.cast_sum]
+  simp only [Int.cast_mul, sum_pow', Fintype.piFinset_univ, prod_mul_distrib]
+  ac_rfl
 
 end Cslib.Bioinformatics.StringKernels

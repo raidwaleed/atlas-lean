@@ -33,7 +33,7 @@ Here the first condition says that $g$ is the weak derivative of $f$; the primes
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=19), World Scientific, 2001, §10.4, (10.29)–(10.30), pp. 261–262, for the classical and test identities; Definition 10.17 and Proposition 10.18, p. 262, for the weak derivative and its closed graph; the paragraph spanning pp. 262–263 for the smooth-sequence equivalence, with Theorem 10.19, p. 263, for approximation.
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, ch. 10, World Scientific, 2001, §10.4, (10.29)–(10.30), pp. 261–262, for the classical and test identities; Definition 10.17 and Proposition 10.18, p. 262, for the weak derivative and its closed graph; the paragraph spanning pp. 262–263 for the smooth-sequence equivalence, with Theorem 10.19, p. 263, for approximation.
 
 ## Related topics
 

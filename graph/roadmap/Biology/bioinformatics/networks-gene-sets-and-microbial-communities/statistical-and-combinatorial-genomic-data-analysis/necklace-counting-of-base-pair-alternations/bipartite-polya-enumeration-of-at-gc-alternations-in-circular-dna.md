@@ -30,6 +30,14 @@ $$\mathrm{chainCount}(m, a, b) = \frac{R(m, a, b)}{2m} + \frac{A_2(m, a)\,A_0(m,
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
+**Closed form of the coefficients** (§2.5). Colouring each block by its length gives the series $f(x) = x + x^2 + \dots = x/(1-x)$, and for $k \ge 1$, $P_{n,k}(t)$ is the part of $f(t^k)$ up to the power $t^{nk}$. For integers $k \ge 1$, $j \ge 0$ and $0 \le r \le n$,
+
+$$[t^r]\,P_{n,k}(t)^j = [t^r]\,f(t^k)^j = \begin{cases} 1, & j = r = 0,\\ \binom{r/k - 1}{j - 1}, & j \ge 1,\ k \mid r,\ r \ge jk,\\ 0, & \text{otherwise.}\end{cases}$$
+
+So $R$, the $A_s$ (each a finite convolution of two such powers) and the number of chains are computable in closed form. The case $j = 0$ occurs in the reflection terms, for instance in $A_1(1, n)$ and $A_2(2, n)$; its value $1$ at $r = 0$ is the form the paper's Appendix code implements. For fixed positive $a, b$, normalizing these counts over $m$ gives the law of $2m$ under uniform sampling of dihedral classes. This probability distribution of the number of alternations is a measure of sequence heterogeneity which, the source notes, could affect the chain's dynamics.
+
 **The source's version.** Lemma 5, eq. (2.17), prints the case $b = 0$ as "$1$ if $b = 0$ and $a = 0$" and "$0$ if $b = 0$ and $a > 0$". As printed, it fails: when $b = 0$, the constant term of $f(x^a)^0 = 1$ is $1$ even for $a > 0$.
 
 ## Sources

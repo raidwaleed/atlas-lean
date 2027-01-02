@@ -158,98 +158,18 @@ theorem monadPowHom_etaAtPos_app (h : T ⟶ S) (n : ℕ) (i : Fin (n + 1)) (X : 
   | succ n ih =>
     match i with
     | ⟨0, hi0⟩ =>
-      have hetaT : etaAtPos T (n + 1) ⟨0, hi0⟩ X =
-          (monadPow T (n + 1)).map (T.η.app X) := rfl
-      have hetaS : etaAtPos S (n + 1) ⟨0, hi0⟩ X =
-          (monadPow S (n + 1)).map (S.η.app X) := rfl
-      have hpow : (monadPowHom h (n + 2)).app X =
-          (monadPowHom h (n + 1)).app (T.obj X) ≫
-            (monadPow S (n + 1)).map (h.app X) :=
-        monadPowHom_succ_app h (n + 1) X
-      have natPow : (monadPow T (n + 1)).map (T.η.app X) ≫
-          (monadPowHom h (n + 1)).app (T.obj X) =
-          (monadPowHom h (n + 1)).app X ≫
-            (monadPow S (n + 1)).map (T.η.app X) :=
-        (monadPowHom h (n + 1)).naturality (T.η.app X)
-      calc
-        etaAtPos T (n + 1) ⟨0, hi0⟩ X ≫ (monadPowHom h (n + 2)).app X
-            = (monadPow T (n + 1)).map (T.η.app X) ≫
-                (monadPowHom h (n + 2)).app X := by rw [hetaT]
-        _ = (monadPow T (n + 1)).map (T.η.app X) ≫
-                ((monadPowHom h (n + 1)).app (T.obj X) ≫
-                  (monadPow S (n + 1)).map (h.app X)) := by rw [hpow]
-        _ = ((monadPow T (n + 1)).map (T.η.app X) ≫
-                (monadPowHom h (n + 1)).app (T.obj X)) ≫
-                  (monadPow S (n + 1)).map (h.app X) := by
-              rw [← Category.assoc]
-        _ = ((monadPowHom h (n + 1)).app X ≫
-                (monadPow S (n + 1)).map (T.η.app X)) ≫
-                  (monadPow S (n + 1)).map (h.app X) := by rw [natPow]
-        _ = (monadPowHom h (n + 1)).app X ≫
-                ((monadPow S (n + 1)).map (T.η.app X) ≫
-                  (monadPow S (n + 1)).map (h.app X)) := by
-              rw [Category.assoc]
-        _ = (monadPowHom h (n + 1)).app X ≫
-                (monadPow S (n + 1)).map (T.η.app X ≫ h.app X) := by
-              rw [← (monadPow S (n + 1)).map_comp]
-        _ = (monadPowHom h (n + 1)).app X ≫
-                (monadPow S (n + 1)).map (S.η.app X) := by rw [h.app_η X]
-        _ = (monadPowHom h (n + 1)).app X ≫
-                etaAtPos S (n + 1) ⟨0, hi0⟩ X := by rw [hetaS]
+      change (monadPow T (n + 1)).map (T.η.app X) ≫ (monadPowHom h (n + 2)).app X =
+        (monadPowHom h (n + 1)).app X ≫ (monadPow S (n + 1)).map (S.η.app X)
+      rw [monadPowHom_succ_app h (n + 1), ← Category.assoc,
+        (monadPowHom h (n + 1)).naturality, Category.assoc, ← Functor.map_comp, h.app_η]
+      rfl
     | ⟨k + 1, hk⟩ =>
       let i0 : Fin (n + 1) := ⟨k, by omega⟩
-      have hetaT_succ : etaAtPos T (n + 1) ⟨k + 1, hk⟩ X =
-          etaAtPos T n i0 (T.obj X) := rfl
-      have hetaS_succ : etaAtPos S (n + 1) ⟨k + 1, hk⟩ X =
-          etaAtPos S n i0 (S.obj X) := rfl
-      have hpow2 : (monadPowHom h (n + 2)).app X =
-          (monadPow T (n + 1)).map (h.app X) ≫
-            (monadPowHom h (n + 1)).app (S.obj X) :=
-        monadPowHom_succ_app' h (n + 1) X
-      have hpow1 : (monadPowHom h (n + 1)).app X =
-          (monadPow T n).map (h.app X) ≫
-            (monadPowHom h n).app (S.obj X) :=
-        monadPowHom_succ_app' h n X
-      have etaNat : etaAtPos T n i0 (T.obj X) ≫
-          (monadPow T (n + 1)).map (h.app X) =
-          (monadPow T n).map (h.app X) ≫
-            etaAtPos T n i0 (S.obj X) := by
-        have := etaAtPos_naturality T n i0 (f := h.app X)
-        exact this.symm
-      calc
-        etaAtPos T (n + 1) ⟨k + 1, hk⟩ X ≫ (monadPowHom h (n + 2)).app X
-            = etaAtPos T n i0 (T.obj X) ≫ (monadPowHom h (n + 2)).app X := by
-              rw [hetaT_succ]
-        _ = etaAtPos T n i0 (T.obj X) ≫
-                ((monadPow T (n + 1)).map (h.app X) ≫
-                  (monadPowHom h (n + 1)).app (S.obj X)) := by
-              rw [hpow2]
-        _ = (etaAtPos T n i0 (T.obj X) ≫
-                (monadPow T (n + 1)).map (h.app X)) ≫
-                  (monadPowHom h (n + 1)).app (S.obj X) := by
-              rw [Category.assoc]
-        _ = ((monadPow T n).map (h.app X) ≫
-                etaAtPos T n i0 (S.obj X)) ≫
-                  (monadPowHom h (n + 1)).app (S.obj X) := by
-              rw [etaNat]
-        _ = (monadPow T n).map (h.app X) ≫
-                (etaAtPos T n i0 (S.obj X) ≫
-                  (monadPowHom h (n + 1)).app (S.obj X)) := by
-              rw [← Category.assoc]
-        _ = (monadPow T n).map (h.app X) ≫
-                ((monadPowHom h n).app (S.obj X) ≫
-                  etaAtPos S n i0 (S.obj X)) := by
-              rw [ih i0 (S.obj X)]
-        _ = ((monadPow T n).map (h.app X) ≫
-                (monadPowHom h n).app (S.obj X)) ≫
-                  etaAtPos S n i0 (S.obj X) := by
-              rw [Category.assoc]
-        _ = (monadPowHom h (n + 1)).app X ≫
-                etaAtPos S n i0 (S.obj X) := by
-              rw [hpow1]
-        _ = (monadPowHom h (n + 1)).app X ≫
-                etaAtPos S (n + 1) ⟨k + 1, hk⟩ X := by
-              rw [hetaS_succ]
+      change etaAtPos T n i0 (T.obj X) ≫ (monadPowHom h (n + 2)).app X =
+        (monadPowHom h (n + 1)).app X ≫ etaAtPos S n i0 (S.obj X)
+      rw [monadPowHom_succ_app' h (n + 1), ← Category.assoc,
+        ← etaAtPos_naturality T n i0 (f := h.app X), Category.assoc, ih i0,
+        ← Category.assoc, ← monadPowHom_succ_app']
 
 theorem monadPowHom_barEtaAtPos_app (h : T ⟶ S) (n : ℕ) (i : Fin (n + 1)) (X : C) :
     barEtaAtPos T n i X ≫ (monadPowHom h (n + 1)).app X =
@@ -272,145 +192,22 @@ theorem monadPowHom_muAtPos_app (h : T ⟶ S) (n : ℕ) (i : Fin n) (X : C) :
   | succ n ih =>
     match i with
     | ⟨0, hi0⟩ =>
-      have hmuT : muAtPos T (n + 1) ⟨0, hi0⟩ X =
-          (monadPow T n).map (T.μ.app X) := rfl
-      have hmuS : muAtPos S (n + 1) ⟨0, hi0⟩ X =
-          (monadPow S n).map (S.μ.app X) := rfl
-      have hpow1 : (monadPowHom h (n + 1)).app X =
-          (monadPowHom h n).app (T.obj X) ≫
-            (monadPow S n).map (h.app X) :=
-        monadPowHom_succ_app h n X
-      have hpow2' : (monadPowHom h (n + 2)).app X =
-          (monadPow T (n + 1)).map (h.app X) ≫
-            (monadPowHom h (n + 1)).app (S.obj X) :=
-        monadPowHom_succ_app' h (n + 1) X
-      have natPowMu : (monadPow T n).map (T.μ.app X) ≫
-          (monadPowHom h n).app (T.obj X) =
-          (monadPowHom h n).app (T.obj (T.obj X)) ≫
-            (monadPow S n).map (T.μ.app X) :=
-        (monadPowHom h n).naturality (T.μ.app X)
-      have natPowTmap : (monadPow T n).map (T.map (h.app X)) ≫
-          (monadPowHom h n).app (T.obj (S.obj X)) =
-          (monadPowHom h n).app (T.obj (T.obj X)) ≫
-            (monadPow S n).map (T.map (h.app X)) :=
-        (monadPowHom h n).naturality (T.map (h.app X))
+      change (monadPow T n).map (T.μ.app X) ≫ (monadPowHom h (n + 1)).app X =
+        (monadPowHom h (n + 2)).app X ≫ (monadPow S n).map (S.μ.app X)
+      rw [monadPowHom_succ_app h n, monadPowHom_succ_app' h (n + 1),
+        monadPowHom_succ_app h n (S.obj X)]
       have hComp : (monadPow T (n + 1)).map (h.app X) =
           (monadPow T n).map (T.map (h.app X)) := rfl
-      calc
-        muAtPos T (n + 1) ⟨0, hi0⟩ X ≫ (monadPowHom h (n + 1)).app X
-            = (monadPow T n).map (T.μ.app X) ≫ (monadPowHom h (n + 1)).app X := by
-              rw [hmuT]
-        _ = (monadPow T n).map (T.μ.app X) ≫
-                ((monadPowHom h n).app (T.obj X) ≫
-                  (monadPow S n).map (h.app X)) := by
-              rw [hpow1]
-        _ = ((monadPow T n).map (T.μ.app X) ≫
-                (monadPowHom h n).app (T.obj X)) ≫
-                  (monadPow S n).map (h.app X) := by
-              rw [Category.assoc]
-        _ = ((monadPowHom h n).app (T.obj (T.obj X)) ≫
-                (monadPow S n).map (T.μ.app X)) ≫
-                  (monadPow S n).map (h.app X) := by
-              rw [natPowMu]
-        _ = (monadPowHom h n).app (T.obj (T.obj X)) ≫
-                ((monadPow S n).map (T.μ.app X) ≫
-                  (monadPow S n).map (h.app X)) := by
-              rw [← Category.assoc]
-        _ = (monadPowHom h n).app (T.obj (T.obj X)) ≫
-                (monadPow S n).map (T.μ.app X ≫ h.app X) := by
-              rw [← (monadPow S n).map_comp]
-        _ = (monadPowHom h n).app (T.obj (T.obj X)) ≫
-                (monadPow S n).map ((T.map (h.app X) ≫ h.app (S.obj X)) ≫ S.μ.app X) := by
-              rw [h.app_μ X]
-        _ = (monadPowHom h n).app (T.obj (T.obj X)) ≫
-                ((monadPow S n).map (T.map (h.app X) ≫ h.app (S.obj X)) ≫
-                  (monadPow S n).map (S.μ.app X)) := by
-              rw [(monadPow S n).map_comp]
-        _ = (monadPowHom h n).app (T.obj (T.obj X)) ≫
-                (((monadPow S n).map (T.map (h.app X)) ≫
-                  (monadPow S n).map (h.app (S.obj X))) ≫
-                    (monadPow S n).map (S.μ.app X)) := by
-              rw [(monadPow S n).map_comp, Category.assoc]
-        _ = ((monadPowHom h n).app (T.obj (T.obj X)) ≫
-                (monadPow S n).map (T.map (h.app X))) ≫
-                (monadPow S n).map (h.app (S.obj X)) ≫
-                  (monadPow S n).map (S.μ.app X) := by
-              rw [Category.assoc, Category.assoc]
-        _ = ((monadPow T n).map (T.map (h.app X)) ≫
-                (monadPowHom h n).app (T.obj (S.obj X))) ≫
-                (monadPow S n).map (h.app (S.obj X)) ≫
-                  (monadPow S n).map (S.μ.app X) := by
-              rw [← natPowTmap]
-        _ = (monadPow T n).map (T.map (h.app X)) ≫
-                ((monadPowHom h n).app (T.obj (S.obj X)) ≫
-                  (monadPow S n).map (h.app (S.obj X))) ≫
-                  (monadPow S n).map (S.μ.app X) := by
-              simp only [Category.assoc]
-        _ = (monadPow T n).map (T.map (h.app X)) ≫
-                (monadPowHom h (n + 1)).app (S.obj X) ≫
-                  (monadPow S n).map (S.μ.app X) := by
-              rw [← monadPowHom_succ_app]
-        _ = (monadPow T (n + 1)).map (h.app X) ≫
-                (monadPowHom h (n + 1)).app (S.obj X) ≫
-                  (monadPow S n).map (S.μ.app X) := by
-              rw [← hComp]
-        _ = ((monadPow T (n + 1)).map (h.app X) ≫
-                (monadPowHom h (n + 1)).app (S.obj X)) ≫
-                  (monadPow S n).map (S.μ.app X) := by
-              rw [Category.assoc]
-        _ = (monadPowHom h (n + 2)).app X ≫ (monadPow S n).map (S.μ.app X) := by
-              rw [← hpow2']
-        _ = (monadPowHom h (n + 2)).app X ≫ muAtPos S (n + 1) ⟨0, hi0⟩ X := by
-              rw [hmuS]
+      rw [hComp, ← Category.assoc, (monadPowHom h n).naturality, Category.assoc,
+        ← Functor.map_comp, h.app_μ, Functor.map_comp, Functor.map_comp]
+      simp only [Category.assoc, NatTrans.naturality_assoc, Functor.comp_obj]
     | ⟨k + 1, hk⟩ =>
       let i0 : Fin n := ⟨k, by omega⟩
-      have hmuT_succ : muAtPos T (n + 1) ⟨k + 1, hk⟩ X =
-          muAtPos T n i0 (T.obj X) := rfl
-      have hmuS_succ : muAtPos S (n + 1) ⟨k + 1, hk⟩ X =
-          muAtPos S n i0 (S.obj X) := rfl
-      have hpow1 : (monadPowHom h (n + 1)).app X =
-          (monadPowHom h n).app (T.obj X) ≫
-            (monadPow S n).map (h.app X) :=
-        monadPowHom_succ_app h n X
-      have hpow2 : (monadPowHom h (n + 2)).app X =
-          (monadPowHom h (n + 1)).app (T.obj X) ≫
-            (monadPow S (n + 1)).map (h.app X) :=
-        monadPowHom_succ_app h (n + 1) X
-      have muNatS : (monadPow S (n + 1)).map (h.app X) ≫ muAtPos S n i0 (S.obj X) =
-          muAtPos S n i0 (T.obj X) ≫ (monadPow S n).map (h.app X) :=
-        muAtPos_naturality S n i0 (f := h.app X)
-      calc
-        muAtPos T (n + 1) ⟨k + 1, hk⟩ X ≫ (monadPowHom h (n + 1)).app X
-            = muAtPos T n i0 (T.obj X) ≫ (monadPowHom h (n + 1)).app X := by
-              rw [hmuT_succ]
-        _ = muAtPos T n i0 (T.obj X) ≫
-                ((monadPowHom h n).app (T.obj X) ≫
-                  (monadPow S n).map (h.app X)) := by
-              rw [hpow1]
-        _ = (muAtPos T n i0 (T.obj X) ≫
-                (monadPowHom h n).app (T.obj X)) ≫
-                  (monadPow S n).map (h.app X) := by
-              rw [Category.assoc]
-        _ = ((monadPowHom h (n + 1)).app (T.obj X) ≫
-                muAtPos S n i0 (T.obj X)) ≫
-                  (monadPow S n).map (h.app X) := by
-              rw [ih i0 (T.obj X)]
-        _ = (monadPowHom h (n + 1)).app (T.obj X) ≫
-                (muAtPos S n i0 (T.obj X) ≫
-                  (monadPow S n).map (h.app X)) := by
-              rw [← Category.assoc]
-        _ = (monadPowHom h (n + 1)).app (T.obj X) ≫
-                ((monadPow S (n + 1)).map (h.app X) ≫
-                  muAtPos S n i0 (S.obj X)) := by
-              rw [muNatS]
-        _ = ((monadPowHom h (n + 1)).app (T.obj X) ≫
-                (monadPow S (n + 1)).map (h.app X)) ≫
-                  muAtPos S n i0 (S.obj X) := by
-              rw [Category.assoc]
-        _ = (monadPowHom h (n + 2)).app X ≫ muAtPos S n i0 (S.obj X) := by
-              rw [hpow2]
-        _ = (monadPowHom h (n + 2)).app X ≫ muAtPos S (n + 1) ⟨k + 1, hk⟩ X := by
-              rw [hmuS_succ]
+      change muAtPos T n i0 (T.obj X) ≫ (monadPowHom h (n + 1)).app X =
+        (monadPowHom h (n + 2)).app X ≫ muAtPos S n i0 (S.obj X)
+      rw [monadPowHom_succ_app h n, monadPowHom_succ_app h (n + 1),
+        ← Category.assoc, ih i0, Category.assoc, Category.assoc,
+        muAtPos_naturality S n i0 (f := h.app X)]
 
 theorem monadPowHom_barMuAtPos_app (h : T ⟶ S) (n : ℕ) (i : Fin n) (X : C) :
     barMuAtPos T n i X ≫ (monadPowHom h n).app X =

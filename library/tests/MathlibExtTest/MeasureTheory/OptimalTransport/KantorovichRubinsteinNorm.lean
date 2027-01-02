@@ -96,28 +96,26 @@ private theorem nonempty_unitInterval1 : unitInterval1.Nonempty :=
 -- The main theorem on `[0, 1]` with `M = 1`: the norm vanishes only at zero.
 example (h : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     krNorm unitInterval1 1 h = 0 ↔ h = 0 :=
-  (kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 nonempty_unitInterval1 1
+  (kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 1
     one_pos).1.2.2.1 h
 
 -- The triangle inequality for two signals.
 example (h k : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     krNorm unitInterval1 1 (h + k) ≤ krNorm unitInterval1 1 h + krNorm unitInterval1 1 k :=
-  (kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 nonempty_unitInterval1 1
+  (kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 1
     one_pos).1.2.2.2.2 h k
 
 -- The misfit is at most `M` times the `L¹` distance of the signals.
 example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     krMisfit unitInterval1 1 f g ≤ 1 * ‖f - g‖ := by
-  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1
-    nonempty_unitInterval1 1 one_pos
+  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 1 one_pos
   rw [h.1.1 f g]
   exact (h.1.2.1 (f - g)).2
 
 -- Replacing both signals by their negatives does not change the misfit.
 example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     krMisfit unitInterval1 1 (-f) (-g) = krMisfit unitInterval1 1 f g := by
-  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1
-    nonempty_unitInterval1 1 one_pos
+  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 1 one_pos
   rw [h.1.1, h.1.1]
   have := h.1.2.2.2.1 (-1) (f - g)
   rw [show (-f) - (-g) = (-1 : ℝ) • (f - g) by simp [sub_eq_add_neg, add_comm]]
@@ -129,8 +127,7 @@ example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     ∃ g' ∈ MetaMathlibExt.convexSubdifferential
       (fun f' : Lp ℝ 1 (lebesgueOn unitInterval1) =>
         (krMisfit unitInterval1 1 f' g : EReal)) f, True := by
-  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1
-    nonempty_unitInterval1 1 one_pos
+  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 1 one_pos
   obtain ⟨φ, hφ⟩ := h.2.1 f g
   exact ⟨blPairing unitInterval1 1 φ, h.2.2 f g φ hφ, trivial⟩
 
@@ -138,8 +135,7 @@ example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
 example (f g : Lp ℝ 1 (lebesgueOn unitInterval1)) :
     ∃ φ : boundedLipschitzBall unitInterval1 1,
       blPairing unitInterval1 1 φ (f - g) = krMisfit unitInterval1 1 f g := by
-  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1
-    nonempty_unitInterval1 1 one_pos
+  have h := kantorovichRubinstein_misfit unitInterval1 isCompact_unitInterval1 1 one_pos
   obtain ⟨φ, hφ⟩ := h.2.1 f g
   refine ⟨φ, ?_⟩
   rw [blPairing_apply, ← hφ]
@@ -156,7 +152,7 @@ example (h : Lp ℝ 1 (lebesgueOn unitInterval1))
 -- Dimension `0`: `Fin 0 → ℝ` is a point, `Ω = univ` is compact and nonempty.
 example (h : Lp ℝ 1 (lebesgueOn (Set.univ : Set (Fin 0 → ℝ)))) :
     krNorm (Set.univ : Set (Fin 0 → ℝ)) 1 h ≤ 1 * ‖h‖ :=
-  ((kantorovichRubinstein_misfit (Set.univ : Set (Fin 0 → ℝ)) isCompact_univ Set.univ_nonempty 1
+  ((kantorovichRubinstein_misfit (Set.univ : Set (Fin 0 → ℝ)) isCompact_univ 1
     one_pos).1.2.1 h).2
 
 end MathlibExtTest.MeasureTheory.OptimalTransport.KantorovichRubinsteinNorm

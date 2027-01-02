@@ -1,5 +1,8 @@
 # Os resource management
 
+Mathematics Subject Classification (MSC2020): 68N25.
+
+- [Scheduling, paging and synchronisation in operating systems: core results](scheduling-paging-core-results.md)
 - [Paged address translation](paged-address-translation.md)
 - [The inclusion property of LRU](the-inclusion-property-of-lru.md)
 - [Consistency of translation lookaside buffers under shootdown](consistency-of-translation-lookaside-buffers.md)

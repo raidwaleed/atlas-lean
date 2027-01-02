@@ -23,7 +23,9 @@ For an exact sequence A₀ → A₁ → A₂ → A₃ → A₄ in an abelian cat
 a short exact sequence coker(A₀ → A₁) → A₂ → ker(A₃ → A₄).
 
 The first map is the cokernel descent of A₁ → A₂, and the second is the kernel lift of A₂ →
-A₃. Their composites with the canonical quotient and inclusion recover the middle arrows.
+A₃. Their composites with the canonical quotient and inclusion recover the middle arrows. The
+short complex and these identities need only zero morphisms, kernels and cokernels; short
+exactness uses that the category is abelian.
 -/
 
 @[expose] public section
@@ -39,12 +41,17 @@ namespace CategoryTheory.ComposableArrows
 
 universe v u
 
-variable {C : Type u} [Category.{v} C] [Abelian C]
+variable {C : Type u} [Category.{v} C]
+
+section ZeroMorphisms
+
+variable [HasZeroMorphisms C] [HasKernels C] [HasCokernels C]
 
 /-- The short complex from an exact four-arrow sequence.
 
-For five exact objects, take the cokernel of the first arrow, the middle object and the kernel
-of the last arrow, with maps induced by the two middle arrows. -/
+In a category with zero morphisms, kernels and cokernels (an abelian category is the special
+case), for five exact objects, take the cokernel of the first arrow, the middle object and the
+kernel of the last arrow, with maps induced by the two middle arrows. -/
 noncomputable def exactSequenceFourShortComplex
     (S : ComposableArrows C 4) (hS : S.Exact) : ShortComplex C :=
   ShortComplex.mk
@@ -133,6 +140,10 @@ theorem exactSequenceFourShortComplex_g_ι
       S.map' 2 3 := by
   unfold exactSequenceFourShortComplex
   apply kernel.lift_ι
+
+end ZeroMorphisms
+
+variable [Abelian C]
 
 /-- The extracted middle sequence is short exact.
 

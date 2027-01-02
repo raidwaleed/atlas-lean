@@ -17,11 +17,21 @@ uniform-convergence sample complexity.
 
 ## Expansion
 
-- Define, for $H\subseteq[k]^X$, a set $C\subseteq X$ to be shattered by $H$ if there are $f_0,f_1:C\to[k]$ with $f_0(x)\ne f_1(x)$ for all $x\in C$ such that for every $B\subseteq C$ some $h\in H$ equals $f_0$ on $B$ and $f_1$ on $C\setminus B$, and the Natarajan dimension $\operatorname{Ndim}(H)$ as the maximal size of a shattered set (Shalev-Shwartz and Ben-David, 2014, §29.1, Definitions 29.1–29.2, p. 403).
-- Prove that for a finite domain $X$, $|H|\le|X|^{\operatorname{Ndim}(H)}\,k^{2\operatorname{Ndim}(H)}$ (stated without proof in Shalev-Shwartz and Ben-David, 2014, §29.2.1, Lemma 29.4 (Natarajan), p. 404).
+The definitions and the counting results have pages, listed under Depends on and Proof depends on: N-shattering and the bound on the Natarajan dimension, which give the definition of shattering and of the Natarajan dimension in Shalev-Shwartz and Ben-David (2014, §29.1, Definitions 29.1–29.2, p. 403), and Natarajan's cardinality bound $|H|\le|X|^{\operatorname{Ndim}(H)}k^{2\operatorname{Ndim}(H)}$ for a finite domain (stated without proof in Shalev-Shwartz and Ben-David, 2014, §29.2.1, Lemma 29.4 (Natarajan), p. 404). What remains:
+
+- for item 1, the VC dimension of the binary loss class $\{(x,y)\mapsto\mathbf 1[h(x)\ne y]:h\in H\}$ is $O(d\log k)$, from the full sum $\sum_{i\le d}\binom mi\binom k2^i$ of Natarajan's lemma; the uniform convergence of VC classes at the rate $(\text{VC dimension}+\log(2/\delta))/\varepsilon^2$ then gives the bound. The bound $m^dk^{2d}$ on the growth function together with one uniform deviation estimate is not enough, as it leaves an additional logarithmic factor;
+- the realizable rate of item 2, separately, by an argument for hypotheses that agree with the sample;
+- the lower bounds of item 3 by reduction to the binary case, with the conditions on $d$, $\varepsilon$ and $\delta$ of the statement.
+
+## Depends on
+
+- [N-shattering](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/natarajan-dimension-and-the-natarajan-lemma/nshatters.md)
+- [Natarajan dimension at most d](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/natarajan-dimension-and-the-natarajan-lemma/ndim-le.md), for the Natarajan dimension
 
 ## Proof depends on
 
+- [Natarajan's cardinality bound for multiclass classes on finite domains](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajan-cardinality-bound.md)
+- [Natarajan's lemma](../../pac-learning/sample-complexity-dimensions-compression-and-occam-bounds/sample-complexity-and-combinatorial-dimensions/multiclass-learning-dimensions/natarajans-lemma.md), for the VC dimension of the loss class
 - [VC classes have uniform convergence (upper half of the quantitative fundamental theorem)](vc-classes-have-uniform-convergence.md)
 
 ## Sources

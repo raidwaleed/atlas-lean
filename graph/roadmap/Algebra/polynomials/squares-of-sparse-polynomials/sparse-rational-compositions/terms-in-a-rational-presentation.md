@@ -8,16 +8,11 @@ $$
 
 where $[x^i]$ extracts the coefficient of the nonnegative integer power $x^i$. Count a nonzero constant coefficient in each polynomial where it occurs. An exponent occurring in both polynomials contributes twice. The zero polynomial contributes no terms. The count uses the displayed pair, without cancelling common factors.
 
-## Depends on
+## Remarks
 
-- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
-- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Cardinality of a finite set](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
+The statement uses:
+
 - [Every element of the fraction field is a quotient of embedded elements](../../../rings-and-fields/integral-domains-and-fields-of-fractions/quotients-of-embedded-domain-elements.md), with $k[x]$ as the domain.
-
-## Proof depends on
-
-None; this is a definition.
 
 ## Sources
 

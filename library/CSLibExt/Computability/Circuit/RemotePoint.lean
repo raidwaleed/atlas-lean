@@ -93,9 +93,9 @@ private theorem exists_forall_le_hammingDist {n m : ℕ} (f : (Fin n → Bool) �
       _ ≤ 2 ^ n * Real.exp (m * Real.binEntropy δ) :=
           mul_le_mul_of_nonneg_right hcardS (Real.exp_pos _).le
       _ = Real.exp (n * Real.log 2 + m * Real.binEntropy δ) := by
-          rw [Real.exp_add, Real.exp_nat_mul (Real.log 2) n, Real.exp_log (by norm_num)]
+          rw [Real.exp_add, Real.exp_natCast_mul n (Real.log 2), Real.exp_log (by norm_num)]
       _ < Real.exp (m * Real.log 2) := Real.exp_lt_exp.mpr hcount
-      _ = 2 ^ m := by rw [Real.exp_nat_mul (Real.log 2) m, Real.exp_log (by norm_num)]
+      _ = 2 ^ m := by rw [Real.exp_natCast_mul m (Real.log 2), Real.exp_log (by norm_num)]
   have hlt : B.card < (Finset.univ : Finset (Fin m → Bool)).card := by
     have : (Finset.univ : Finset (Fin m → Bool)).card = 2 ^ m := by simp
     rw [this]

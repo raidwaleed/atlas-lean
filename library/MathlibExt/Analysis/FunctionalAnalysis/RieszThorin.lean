@@ -445,25 +445,12 @@ private lemma fam_bound {α : Type*} [Finite α]
       exact differentiable_const _
     · exact ⟨fun i => ‖h i‖, fun z _ i => le_rfl⟩
   · have hrT : r ≠ ⊤ := by
-      by_cases h0T : r₀ = ⊤
-      · have h1T : r₁ ≠ ⊤ := fun h => hinf ⟨h0T, h⟩
-        have h1 : r₁⁻¹ ≠ 0 := ENNReal.inv_ne_zero.mpr h1T
-        have h2 : ENNReal.ofReal θ ≠ 0 := (ENNReal.ofReal_pos.mpr hθ₀).ne'
-        have h3 : ENNReal.ofReal θ * r₁⁻¹ ≠ 0 := mul_ne_zero h2 h1
-        intro hTT
-        have h4 : ENNReal.ofReal θ * r₁⁻¹ ≤ r⁻¹ := by
-          rw [hr_eq]; exact le_add_left le_rfl
-        rw [hTT, show (⊤ : ENNReal)⁻¹ = 0 from by simp] at h4
-        exact h3 (le_antisymm h4 zero_le)
-      · have h1 : r₀⁻¹ ≠ 0 := ENNReal.inv_ne_zero.mpr h0T
-        have h2 : ENNReal.ofReal (1 - θ) ≠ 0 :=
-          (ENNReal.ofReal_pos.mpr (sub_pos.mpr hθ₁)).ne'
-        have h3 : ENNReal.ofReal (1 - θ) * r₀⁻¹ ≠ 0 := mul_ne_zero h2 h1
-        intro hTT
-        have h4 : ENNReal.ofReal (1 - θ) * r₀⁻¹ ≤ r⁻¹ := by
-          rw [hr_eq]; exact le_add_right le_rfl
-        rw [hTT, show (⊤ : ENNReal)⁻¹ = 0 from by simp] at h4
-        exact h3 (le_antisymm h4 zero_le)
+      intro htop
+      have hzero := hr_eq.symm.trans (ENNReal.inv_eq_zero.mpr htop)
+      have h0 := (ENNReal.ofReal_pos.mpr (sub_pos.mpr hθ₁)).ne'
+      have h1 := (ENNReal.ofReal_pos.mpr hθ₀).ne'
+      apply hinf
+      simpa only [add_eq_zero, mul_eq_zero, h0, h1, false_or, ENNReal.inv_eq_zero] using hzero
     have hP : 0 < r.toReal := ENNReal.toReal_pos hr_ne0 hrT
     set A : ℂ → ℂ := fun z =>
       (r.toReal : ℂ) * ((1 - z) * ((r₀⁻¹).toReal : ℂ) +
@@ -552,11 +539,7 @@ private lemma fam_bound {α : Type*} [Finite α]
         eLpNorm (H z) s Measure.count = 1 := by
       intro s hs hsT z hre
       have hs0 : s ≠ 0 := ne_of_gt (one_pos.trans_le hs)
-      have hRle : 1 ≤ s.toReal := by
-        have h := (ENNReal.toReal_le_toReal (by simp : (1 : ENNReal) ≠ ⊤)
-          hsT).mpr hs
-        rwa [ENNReal.toReal_one] at h
-      have hR : 0 < s.toReal := zero_lt_one.trans_le hRle
+      have hR : 0 < s.toReal := ENNReal.toReal_pos hs0 hsT
       have hreP : (A z).re * s.toReal = r.toReal := by
         rw [hre, mul_assoc, ENNReal.toReal_inv, inv_mul_cancel₀ hR.ne', mul_one]
       have hpt : ∀ i, ‖H z i‖ ^ s.toReal = ‖h i‖ ^ r.toReal := by
@@ -579,18 +562,10 @@ private lemma fam_bound {α : Type*} [Finite α]
       rcases eq_or_ne s ⊤ with rfl | hsT
       · exact bnd_top z (by rw [hre]; simp)
       · exact bnd_fin s hs hsT z hre
-    have hre_z0 : ∀ z : ℂ, z.re = 0 → (A z).re =
-        r.toReal * (r₀⁻¹).toReal := by
-      intro z hz
-      rw [hAre z, hz, sub_zero, one_mul, zero_mul, add_zero]
-    have hre_z1 : ∀ z : ℂ, z.re = 1 → (A z).re =
-        r.toReal * (r₁⁻¹).toReal := by
-      intro z hz
-      rw [hAre z, hz, sub_self, zero_mul, one_mul, zero_add]
     have bnd0 : ∀ z : ℂ, z.re = 0 → eLpNorm (H z) r₀ Measure.count = 1 :=
-      fun z hz => bnd_end r₀ hr0 z (hre_z0 z hz)
+      fun z hz => bnd_end r₀ hr0 z (by simp [hAre, hz])
     have bnd1 : ∀ z : ℂ, z.re = 1 → eLpNorm (H z) r₁ Measure.count = 1 :=
-      fun z hz => bnd_end r₁ hr1 z (hre_z1 z hz)
+      fun z hz => bnd_end r₁ hr1 z (by simp [hAre, hz])
     have hA_diff : Differentiable ℂ A := by
       rw [hA]
       show Differentiable ℂ (fun z : ℂ =>
@@ -601,76 +576,29 @@ private lemma fam_bound {α : Type*} [Finite α]
     have hHdiff : ∀ i, Differentiable ℂ (fun z => H z i) := by
       intro i
       by_cases hh : h i = 0
-      · have e0 : (fun z => H z i) = fun _ => 0 := by
-          funext z
-          rw [hH]
-          change (if h i = 0 then (0 : ℂ) else _) = 0
-          rw [ite_eq_left hh]
-        rw [e0]
+      · simp only [hH, hh, ite_true]
         exact differentiable_const _
-      · have e1 : (fun z => H z i) = (fun z =>
-          ph h i * Complex.exp (A z * Real.log ‖h i‖)) := by
-          funext z
-          rw [hH]
-          change (if h i = 0 then (0 : ℂ) else _) = _
-          rw [ite_eq_right hh]
-        rw [e1]
+      · simp only [hH, ite_eq_right hh]
         exact (differentiable_const _).mul
           (Complex.differentiable_exp.comp (hA_diff.mul_const _))
     have hHbdd : ∃ B : α → ℝ, ∀ z ∈
         Complex.HadamardThreeLines.verticalClosedStrip 0 1,
         ∀ i, ‖H z i‖ ≤ B i := by
-      refine ⟨fun i => ‖h i‖ ^ (r.toReal * min (r₀⁻¹).toReal (r₁⁻¹).toReal)
-        + ‖h i‖ ^ (r.toReal * max (r₀⁻¹).toReal (r₁⁻¹).toReal),
-        fun z hz i => ?_⟩
+      refine ⟨fun _ => 1, fun z hz i => ?_⟩
       have hx : z.re ∈ Set.Icc (0 : ℝ) 1 := hz
-      obtain ⟨hx0, hx1⟩ := Set.mem_Icc.mp hx
-      have hmem0 : (1 - z.re) * (r₀⁻¹).toReal + z.re * (r₁⁻¹).toReal ≤
-          max (r₀⁻¹).toReal (r₁⁻¹).toReal := by
-        calc (1 - z.re) * (r₀⁻¹).toReal + z.re * (r₁⁻¹).toReal
-            ≤ (1 - z.re) * max (r₀⁻¹).toReal (r₁⁻¹).toReal +
-              z.re * max (r₀⁻¹).toReal (r₁⁻¹).toReal := by
-              apply add_le_add
-              · exact mul_le_mul_of_nonneg_left (le_max_left _ _)
-                  (sub_nonneg.mpr hx1)
-              · exact mul_le_mul_of_nonneg_left (le_max_right _ _) hx0
-          _ = _ := by rw [← add_mul, sub_add_cancel, one_mul]
-      have hmem1 : min (r₀⁻¹).toReal (r₁⁻¹).toReal ≤
-          (1 - z.re) * (r₀⁻¹).toReal + z.re * (r₁⁻¹).toReal := by
-        calc min (r₀⁻¹).toReal (r₁⁻¹).toReal
-            = (1 - z.re) * min (r₀⁻¹).toReal (r₁⁻¹).toReal +
-              z.re * min (r₀⁻¹).toReal (r₁⁻¹).toReal := by
-                rw [← add_mul, sub_add_cancel, one_mul]
-          _ ≤ _ := by
-              apply add_le_add
-              · exact mul_le_mul_of_nonneg_left (min_le_left _ _)
-                  (sub_nonneg.mpr hx1)
-              · exact mul_le_mul_of_nonneg_left (min_le_right _ _) hx0
-      have hlo : r.toReal * min (r₀⁻¹).toReal (r₁⁻¹).toReal ≤ (A z).re := by
-        rw [hAre z]
-        exact mul_le_mul_of_nonneg_left hmem1 hP.le
-      have hhi : (A z).re ≤ r.toReal *
-          max (r₀⁻¹).toReal (r₁⁻¹).toReal := by
-        rw [hAre z]
-        exact mul_le_mul_of_nonneg_left hmem0 hP.le
-      rw [hHnorm z i]
-      by_cases hh : h i = 0
-      · rw [ite_eq_left hh]
-        exact add_nonneg (Real.rpow_nonneg (Complex.norm_nonneg _) _)
-          (Real.rpow_nonneg (Complex.norm_nonneg _) _)
-      · rw [ite_eq_right hh]
-        have hpos : 0 < ‖h i‖ := norm_pos_iff.mpr hh
-        rcases le_total ‖h i‖ 1 with hle | hle
-        · calc ‖h i‖ ^ (A z).re
-              ≤ ‖h i‖ ^ (r.toReal * min (r₀⁻¹).toReal (r₁⁻¹).toReal) :=
-                Real.rpow_le_rpow_of_exponent_ge hpos hle hlo
-            _ ≤ _ + _ := le_add_of_nonneg_right
-                (Real.rpow_nonneg (Complex.norm_nonneg _) _)
-        · calc ‖h i‖ ^ (A z).re
-              ≤ ‖h i‖ ^ (r.toReal * max (r₀⁻¹).toReal (r₁⁻¹).toReal) :=
-                Real.rpow_le_rpow_of_exponent_le hle hhi
-            _ ≤ _ + _ := le_add_of_nonneg_left
-                (Real.rpow_nonneg (Complex.norm_nonneg _) _)
+      have ha : 0 ≤ (A z).re := by
+        rw [hAre]
+        exact mul_nonneg hP.le (add_nonneg
+          (mul_nonneg (sub_nonneg.mpr hx.2) ENNReal.toReal_nonneg)
+          (mul_nonneg hx.1 ENNReal.toReal_nonneg))
+      have hi : ‖h i‖ ≤ 1 := by
+        rw [← Real.rpow_le_rpow_iff (norm_nonneg _) zero_le_one hP, Real.one_rpow, ← hSh]
+        exact Finset.single_le_sum (f := fun j => ‖h j‖ ^ r.toReal)
+          (fun j _ => Real.rpow_nonneg (norm_nonneg _) _) (Finset.mem_univ i)
+      rw [hHnorm]
+      split
+      · exact zero_le_one
+      · exact Real.rpow_le_one (norm_nonneg _) hi ha
     exact ⟨H, hHθ, bnd0, bnd1, hHdiff, hHbdd⟩
 
 /-- Boundary estimate for the pairing of complex-valued functions `f` on a measurable type `ι`
@@ -703,7 +631,6 @@ private lemma unit_bound {ι κ : Type*} [Finite ι] [Fintype κ]
     {p₀ p₁ q₀ q₁ p q : ENNReal} {θ : ℝ}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
     (hp₀ : 1 ≤ p₀) (hp₁ : 1 ≤ p₁)
-    (hq₀ : 1 ≤ q₀) (hq₁ : 1 ≤ q₁)
     (hp_eq : p⁻¹ = ENNReal.ofReal (1 - θ) * p₀⁻¹ + ENNReal.ofReal θ * p₁⁻¹)
     (hq_eq : q⁻¹ = ENNReal.ofReal (1 - θ) * q₀⁻¹ + ENNReal.ofReal θ * q₁⁻¹)
     {M₀ M₁ : ENNReal} (hM₀ : M₀ ≠ ⊤) (hM₁ : M₁ ≠ ⊤)
@@ -724,54 +651,12 @@ private lemma unit_bound {ι κ : Type*} [Finite ι] [Fintype κ]
     ‖∑ k, (T f) k * g k‖ ≤ M₀.toReal ^ (1 - θ) * M₁.toReal ^ θ := by
   have := Fintype.ofFinite ι
   classical
-  have hq1 : 1 ≤ q := q_ge_one_of_conj hqc
-  have hq0n : q₀ ≠ 0 := ne_of_gt (one_pos.trans_le hq₀)
-  have hq1n : q₁ ≠ 0 := ne_of_gt (one_pos.trans_le hq₁)
-  have hqn : q ≠ 0 := ne_of_gt (one_pos.trans_le hq1)
-  have f0 : q₀⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hq0n
-  have f1 : q₁⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.mpr hq1n
-  have f0' : q₀'⁻¹ ≠ ⊤ :=
-    ENNReal.inv_ne_top.mpr (q'_ne_zero_of_conj hq₀c)
-  have f1' : q₁'⁻¹ ≠ ⊤ :=
-    ENNReal.inv_ne_top.mpr (q'_ne_zero_of_conj hq₁c)
-  have f'' : q'⁻¹ ≠ ⊤ :=
-    ENNReal.inv_ne_top.mpr (q'_ne_zero_of_conj hqc)
-  have e0 : (q₀⁻¹).toReal + (q₀'⁻¹).toReal = 1 := by
-    have h := congrArg ENNReal.toReal hq₀c
-    rwa [ENNReal.toReal_add f0 f0', ENNReal.toReal_one] at h
-  have e1 : (q₁⁻¹).toReal + (q₁'⁻¹).toReal = 1 := by
-    have h := congrArg ENNReal.toReal hq₁c
-    rwa [ENNReal.toReal_add f1 f1', ENNReal.toReal_one] at h
-  have eq' : (q⁻¹).toReal =
-      (1 - θ) * (q₀⁻¹).toReal + θ * (q₁⁻¹).toReal := by
-    have h := congrArg ENNReal.toReal hq_eq
-    rw [ENNReal.toReal_add
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top f0)
-      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top f1),
-      ENNReal.toReal_mul, ENNReal.toReal_mul,
-      ENNReal.toReal_ofReal (sub_nonneg.mpr hθ₁.le),
-      ENNReal.toReal_ofReal hθ₀.le] at h
-    exact h
-  have ereal : (q'⁻¹).toReal =
-      (1 - θ) * (q₀'⁻¹).toReal + θ * (q₁'⁻¹).toReal := by
-    have e0' : (q₀'⁻¹).toReal = 1 - (q₀⁻¹).toReal := by linarith [e0]
-    have e1' : (q₁'⁻¹).toReal = 1 - (q₁⁻¹).toReal := by linarith [e1]
-    have h := congrArg ENNReal.toReal hqc
-    rw [ENNReal.toReal_add (ENNReal.inv_ne_top.mpr hqn) f'',
-      ENNReal.toReal_one] at h
-    have ee' : (q'⁻¹).toReal = 1 - (q⁻¹).toReal := by linarith [h]
-    rw [e0', e1', ee', eq']
-    ring
   have hq'_eq : q'⁻¹ = ENNReal.ofReal (1 - θ) * q₀'⁻¹ +
       ENNReal.ofReal θ * q₁'⁻¹ := by
-    have h1 : q'⁻¹ = ENNReal.ofReal (q'⁻¹).toReal :=
-      (ENNReal.ofReal_toReal f'').symm
-    rw [h1, ereal, ENNReal.ofReal_add
-      (mul_nonneg (sub_nonneg.mpr hθ₁.le) ENNReal.toReal_nonneg)
-      (mul_nonneg hθ₀.le ENNReal.toReal_nonneg),
-      ENNReal.ofReal_mul (sub_nonneg.mpr hθ₁.le),
-      ENNReal.ofReal_mul hθ₀.le,
-      ENNReal.ofReal_toReal f0', ENNReal.ofReal_toReal f1']
+    have hfin := ENNReal.inv_ne_top.mpr (one_pos.trans_le (q_ge_one_of_conj hqc)).ne'
+    apply (ENNReal.add_right_inj hfin).mp
+    rw [hqc, hq_eq, add_add_add_comm, ← mul_add, ← mul_add, hq₀c, hq₁c, mul_one, mul_one,
+      ← ENNReal.ofReal_add (sub_nonneg.mpr hθ₁.le) hθ₀.le, sub_add_cancel, ENNReal.ofReal_one]
   have hq₀'1 : 1 ≤ q₀' := q_ge_one_of_conj (by rw [add_comm]; exact hq₀c)
   have hq₁'1 : 1 ≤ q₁' := q_ge_one_of_conj (by rw [add_comm]; exact hq₁c)
   obtain ⟨F, hFθ, hF0, hF1, hFdiff, hFbdd⟩ :=
@@ -873,7 +758,7 @@ private lemma riesz_thorin_unit {ι κ : Type*} [Finite ι] [Finite κ]
     {p₀ p₁ q₀ q₁ p q : ENNReal} {θ : ℝ}
     (hθ₀ : 0 < θ) (hθ₁ : θ < 1)
     (hp₀ : 1 ≤ p₀) (hp₁ : 1 ≤ p₁)
-    (hq₀ : 1 ≤ q₀) (hq₁ : 1 ≤ q₁) (hq : 1 ≤ q)
+    (hq : 1 ≤ q)
     (hp_eq : p⁻¹ = ENNReal.ofReal (1 - θ) * p₀⁻¹ + ENNReal.ofReal θ * p₁⁻¹)
     (hq_eq : q⁻¹ = ENNReal.ofReal (1 - θ) * q₀⁻¹ + ENNReal.ofReal θ * q₁⁻¹)
     {M₀ M₁ : ENNReal} (hM₀ : M₀ ≠ ⊤) (hM₁ : M₁ ≠ ⊤)
@@ -899,7 +784,7 @@ private lemma riesz_thorin_unit {ι κ : Type*} [Finite ι] [Finite κ]
   · rw [hTf0, eLpNorm_zero]
     exact zero_le
   · obtain ⟨g, hg1, hgp⟩ := dual_attain (T f) hTf hq hqc
-    have hb := unit_bound hθ₀ hθ₁ hp₀ hp₁ hq₀ hq₁ hp_eq hq_eq hM₀ hM₁ T h₀ h₁
+    have hb := unit_bound hθ₀ hθ₁ hp₀ hp₁ hp_eq hq_eq hM₀ hM₁ T h₀ h₁
       hq₀c hq₁c hqc hf hg1
     have hA : (eLpNorm (T f) q (Measure.count : Measure κ)).toReal =
         ‖∑ k, (T f) k * g k‖ := by
@@ -1014,7 +899,7 @@ private lemma riesz_thorin_scale {ι κ : Type*} [Finite ι] [Finite κ]
           T f₁ := by
       conv_lhs => rw [hff]
       exact map_smul T _ _
-    have hunit := riesz_thorin_unit hθ₀ hθ₁ hp₀ hp₁ hq₀ hq₁ hq hp_eq hq_eq
+    have hunit := riesz_thorin_unit hθ₀ hθ₁ hp₀ hp₁ hq hp_eq hq_eq
       hM₀ hM₁ T h₀ h₁ hq₀c hq₁c hqc hf₁1
     have hCval : ENNReal.ofReal (M₀.toReal ^ (1 - θ) * M₁.toReal ^ θ) =
         M₀ ^ (1 - θ) * M₁ ^ θ := by

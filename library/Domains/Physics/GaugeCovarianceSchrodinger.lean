@@ -142,7 +142,6 @@ private lemma strict_time_slice {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 private lemma spatial_comm {χ : Point → ℝ} {S : Set Point} (hS : IsOpen S)
     (hχ : ∀ i p, p ∈ S → HasDerivAt (fun s => χ (axis p i s)) (spatialPartial χ i p) 0)
-    (hc : ∀ i, ContinuousOn (spatialPartial χ i) S)
     (hχχ : ∀ j i p, p ∈ S → HasDerivAt (fun s => spatialPartial χ i (axis p j s))
       (spatialPartial (spatialPartial χ i) j p) 0)
     (hcc : ∀ j i, ContinuousOn (spatialPartial (spatialPartial χ i) j) S)
@@ -159,10 +158,7 @@ private lemma spatial_comm {χ : Point → ℝ} {S : Set Point} (hS : IsOpen S)
     (fun z hz => deriv_on_slice (hχ j (c z) hz) (hy z))
     (fun z hz => deriv_on_slice (hχχ j i (c z) hz) (hy z))
     (fun z hz => deriv_on_slice (hχχ i j (c z) hz) (hx z))
-    ((hc i).comp hc'.continuousOn (Set.mapsTo_preimage ..))
-    ((hc j).comp hc'.continuousOn (Set.mapsTo_preimage ..))
     ((hcc j i).comp hc'.continuousOn (Set.mapsTo_preimage ..))
-    ((hcc i j).comp hc'.continuousOn (Set.mapsTo_preimage ..))
   have h0 : c (0, 0) = p := by simp [c]
   simpa only [Function.comp_apply, h0] using comm (show c (0, 0) ∈ S by rwa [h0])
 
@@ -425,7 +421,7 @@ public theorem gauge_covariance_schrodinger {d : ℕ}
     have hcurl (i j : Fin d) : spatialPartial (fun r => A' r j) i p -
         spatialPartial (fun r => A' r i) j p = spatialPartial (fun r => A r j) i p -
           spatialPartial (fun r => A r i) j p := by
-      rw [hcomp, hcomp, spatial_comm hS hχSpace hχSpaceCont hχSpaceSpace hχSpaceSpaceCont hp i j]
+      rw [hcomp, hcomp, spatial_comm hS hχSpace hχSpaceSpace hχSpaceSpaceCont hp i j]
       abel
     simp only [curl, hcurl]
   · intro hφSpace hφSpaceCont hATime hATimeCont hχC2 p hp j

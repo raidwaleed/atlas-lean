@@ -14,6 +14,7 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Topology.Metrizable.Basic
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -90,15 +91,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E
 
 -- Estimate one Picard step in the exponentially weighted uniform norm.
 omit [CompleteSpace E] in
-private lemma weighted_step_dist {T : ℝ} (hT : 0 ≤ T) {k : ℝ → ℝ}
+private lemma weighted_step_dist {T : ℝ} {k : ℝ → ℝ}
     (hk : IntervalIntegrable k volume 0 T) {u v : ℝ → E}
     (hu : IntervalIntegrable u volume 0 T) (hv : IntervalIntegrable v volume 0 T)
     {d : ℝ} (hd : 0 ≤ d)
     (hb : ∀ᵐ t ∂volume.restrict (Icc 0 T), dist (u t) (v t) ≤ k t * weight k t * d)
     {t : ℝ} (ht : t ∈ Icc 0 T) :
     dist (∫ s in (0 : ℝ)..t, u s) (∫ s in (0 : ℝ)..t, v s) ≤ weight k t * (d / 2) := by
-  have hsub : uIcc 0 t ⊆ uIcc 0 T := by
-    rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact Icc_subset_Icc_right ht.2
+  have hsub : uIcc 0 t ⊆ uIcc 0 T := uIcc_subset_uIcc_left (Icc_subset_uIcc ht)
   have hsub' : Icc 0 t ⊆ Icc 0 T := Icc_subset_Icc_right ht.2
   have hi := hu.mono_set hsub
   have hj := hv.mono_set hsub
@@ -155,7 +155,7 @@ private lemma integral_solution {T : ℝ} (hT : 0 ≤ T) {k : ℝ → ℝ}
     change dist ((weight k t)⁻¹ • (x₀ + ∫ s in (0 : ℝ)..(t : ℝ), rhs z s))
       ((weight k t)⁻¹ • (x₀ + ∫ s in (0 : ℝ)..(t : ℝ), rhs y s)) ≤ _
     rw [dist_smul₀, Real.norm_of_nonneg (inv_pos.mpr (weight_pos k t)).le, dist_add_left]
-    have hb' := weighted_step_dist hT hk (hint z) (hint y) dist_nonneg hb t.2
+    have hb' := weighted_step_dist hk (hint z) (hint y) dist_nonneg hb t.2
     calc _ ≤ (weight k t)⁻¹ * (weight k t * (dist z y / 2)) :=
           mul_le_mul_of_nonneg_left hb' (inv_pos.mpr (weight_pos k t)).le
       _ = _ := by rw [inv_mul_cancel_left₀ (weight_pos k t).ne']; norm_num; ring
@@ -188,31 +188,76 @@ private lemma integral_solution {T : ℝ} (hT : 0 ≤ T) {k : ℝ → ℝ}
     have hs' := uIcc_subset_Icc (show (0 : ℝ) ∈ I by exact ⟨le_rfl, hT⟩) t.2 hs
     exact congrArg (F s) (hz s hs')
 
+-- For Lipschitz `A` and `B`, `0 ≤ T` and `D` integrable on `[0, T]`, the control-affine integral
+-- equation has a solution continuous on `[0, T]`, unique there among continuous solutions.
+private lemma affine_solution {A B : E → E} {a b : NNReal}
+    (ha : LipschitzWith a A) (hb : LipschitzWith b B)
+    {T : ℝ} (hT : 0 ≤ T) (x₀ : E) {D : ℝ → ℝ} (hD : IntervalIntegrable D volume 0 T) :
+    ∃ X : ℝ → E, ContinuousOn X (Icc 0 T) ∧
+      (∀ t ∈ Icc 0 T, X t = x₀ + ∫ s in (0 : ℝ)..t, A (X s) + D s • B (X s)) ∧
+      ∀ Y : ℝ → E, ContinuousOn Y (Icc 0 T) →
+        (∀ t ∈ Icc 0 T, Y t = x₀ + ∫ s in (0 : ℝ)..t, A (Y s) + D s • B (Y s)) →
+          EqOn Y X (Icc 0 T) :=
+  integral_solution hT (F := fun t x => A x + D t • B x)
+    (k := fun t => (a : ℝ) + |D t| * b) (intervalIntegrable_const.add (hD.abs.mul_const (b : ℝ))) x₀
+    (fun X hX => by
+      rw [← uIcc_of_le hT] at hX
+      exact (ha.continuous.comp_continuousOn hX).intervalIntegrable.add
+        (hD.smul_continuousOn (hb.continuous.comp_continuousOn hX)))
+    (Eventually.of_forall (fun s => ⟨by positivity, fun x y => by
+      apply (dist_add_add_le _ _ _ _).trans
+      rw [dist_smul₀, Real.norm_eq_abs, add_mul, mul_assoc]
+      exact add_le_add (ha.dist_le_mul _ _)
+        (mul_le_mul_of_nonneg_left (hb.dist_le_mul _ _) (abs_nonneg _))⟩))
+
+-- A square-integrable function on `[0, T]` is interval integrable there when `0 ≤ T`.
+private lemma dose_integrable {T : ℝ} (hT : 0 ≤ T) {D : ℝ → ℝ}
+    (hD : MemLp D 2 (volume.restrict (Icc 0 T))) : IntervalIntegrable D volume 0 T :=
+  (intervalIntegrable_iff_integrableOn_Icc_of_le hT).mpr (hD.integrable (by norm_num))
+
 variable {n : ℕ}
 
 /-! ### Existence at an admissible dose -/
 
+-- Put the dependence on the tissue parameters into the coefficients of two quadratic maps.
+private abbrev V (n : ℕ) := Fin n → ℝ
+private abbrev Q (n : ℕ) := V n × V n × (Fin n → V n)
+
+private noncomputable def poly (c : Q n) (x : V n) : V n := fun i =>
+  c.1 i * x i + c.2.1 i * total x * x i + ∑ j, c.2.2 i j * x j
+
+private noncomputable def coeff₀ (p : Params n) : Q n :=
+  (fun i => p.r i - p.dT i, fun i => -p.r i / p.K, fun i j => p.A i j)
+
+private noncomputable def coeff₁ (Dmax : ℝ) (p : Params n) : Q n :=
+  (fun i => -(p.r i * (2 * p.dI i / Dmax)), fun i => p.r i * (2 * p.dI i / Dmax) / p.K,
+    fun i j => p.AI i j / Dmax)
+
+private lemma drift_eq_poly (p : Params n) : drift p = poly (coeff₀ p) := by
+  funext x i
+  dsimp [drift, poly, coeff₀]; ring
+
+private lemma control_eq_poly (Dmax : ℝ) (p : Params n) :
+    controlField Dmax p = poly (coeff₁ Dmax p) := by
+  funext x i
+  dsimp [controlField, poly, coeff₁]; ring
+
+private lemma poly_smooth : ContDiff ℝ 1 (fun z : Q n × V n => poly z.1 z.2) := by
+  apply contDiff_pi.mpr
+  intro i
+  unfold poly total
+  fun_prop
+
 private lemma affine_smooth (Dmax : ℝ) (p : Params n) :
     ContDiff ℝ 1 (drift p) ∧ ContDiff ℝ 1 (controlField Dmax p) := by
-  constructor <;> apply contDiff_pi.mpr <;> intro i
-  · simp only [drift, total]
-    fun_prop
-  · simp only [controlField, total]
-    fun_prop
+  rw [drift_eq_poly, control_eq_poly]
+  exact ⟨poly_smooth.comp (contDiff_prodMk_right _), poly_smooth.comp (contDiff_prodMk_right _)⟩
 
 private def truncate (R : ℝ) (x : Fin n → ℝ) (i : Fin n) : ℝ := max (-R) (min R (x i))
 
-private lemma truncate_dist (R : ℝ) : LipschitzWith 1 (truncate (n := n) R) := by
-  apply LipschitzWith.of_dist_le_mul
-  intro x y
-  rw [NNReal.coe_one, one_mul, dist_pi_le_iff dist_nonneg]
-  intro i
-  refine le_trans ?_ (dist_le_pi_dist x y i)
-  simp only [Real.dist_eq, truncate]
-  rw [max_comm (-R), max_comm (-R)]
-  apply (abs_max_sub_max_le_abs _ _ _).trans
-  simpa only [sub_self, abs_zero, max_eq_right (abs_nonneg (x i - y i))] using
-    abs_min_sub_min_le_max R (x i) R (y i)
+private lemma truncate_dist (R : ℝ) : LipschitzWith 1 (truncate (n := n) R) :=
+  LipschitzWith.of_edist_le fun x y => edist_pi_le_iff.mpr fun i => by
+    simpa [truncate] using ((LipschitzWith.eval i).const_min R).const_max (-R) x y
 
 private lemma norm_truncate {R : ℝ} (hR : 0 ≤ R) (x : Fin n → ℝ) : ‖truncate R x‖ ≤ R := by
   refine (pi_norm_le_iff_of_nonneg hR).mpr fun i => abs_le.mpr ⟨le_max_left _ _, ?_⟩
@@ -222,6 +267,18 @@ private lemma truncate_eq {R : ℝ} {x : Fin n → ℝ} (h : ‖x‖ ≤ R) : tr
   funext i
   have hi := abs_le.mp ((norm_le_pi_norm x i).trans h)
   simp [truncate, min_eq_right hi.2, max_eq_right hi.1]
+
+-- For `0 ≤ R`, one Lipschitz constant works for every map `x ↦ poly c (truncate R x)` with
+-- `‖c‖ ≤ M`.
+private lemma poly_truncate_lip (M : ℝ) {R : ℝ} (hR : 0 ≤ R) :
+    ∃ K, ∀ c : Q n, ‖c‖ ≤ M → LipschitzWith K (fun x => poly c (truncate R x)) := by
+  obtain ⟨K, hK⟩ := (poly_smooth (n := n)).contDiffOn.exists_lipschitzOnWith
+    (s := closedBall 0 (max M R)) one_ne_zero (convex_closedBall _ _) (isCompact_closedBall _ _)
+  refine ⟨K, fun c hc => LipschitzWith.of_dist_le_mul fun x y => ?_⟩
+  have hm (z : V n) : (c, truncate R z) ∈ closedBall (0 : Q n × V n) (max M R) :=
+    mem_closedBall_zero_iff.mpr (max_le_max hc (norm_truncate hR z))
+  apply (hK.dist_le_mul _ (hm x) _ (hm y)).trans (mul_le_mul_of_nonneg_left _ K.2)
+  simpa [Prod.dist_eq] using (truncate_dist R).dist_le_mul x y
 
 private lemma field_path_integrable {T Dmax : ℝ} (p : Params n) {D : ℝ → ℝ}
     (hD : IntervalIntegrable D volume 0 T) {X : ℝ → Fin n → ℝ} (hc : ContinuousOn X (uIcc 0 T)) :
@@ -237,31 +294,10 @@ private lemma clipped_solution {T Dmax R : ℝ} (p : Params n) (hR : 0 ≤ R) (h
       ∀ Y : ℝ → Fin n → ℝ, ContinuousOn Y (Icc 0 T) →
         (∀ t ∈ Icc 0 T, Y t = initialState p + ∫ s in (0 : ℝ)..t,
           field Dmax p (truncate R (Y s)) (D s)) → EqOn Y X (Icc 0 T) := by
-  let B := closedBall (0 : Fin n → ℝ) R
-  obtain ⟨K₀, h₀⟩ := (affine_smooth Dmax p).1.contDiffOn.exists_lipschitzOnWith
-    (s := B) one_ne_zero (convex_closedBall _ _) (isCompact_closedBall _ _)
-  obtain ⟨K₁, h₁⟩ := (affine_smooth Dmax p).2.contDiffOn.exists_lipschitzOnWith
-    (s := B) one_ne_zero (convex_closedBall _ _) (isCompact_closedBall _ _)
-  have hb (x : Fin n → ℝ) : truncate R x ∈ B := mem_closedBall_zero_iff.mpr (norm_truncate hR x)
-  have hl (x y : Fin n → ℝ) : dist (truncate R x) (truncate R y) ≤ dist x y := by
-    simpa using (truncate_dist R).dist_le_mul x y
-  apply integral_solution hT (k := fun s => (K₀ : ℝ) + |D s| * K₁)
-    (F := fun s x => field Dmax p (truncate R x) (D s))
-    (intervalIntegrable_const.add (hD.abs.mul_const (K₁ : ℝ))) (initialState p)
-  · intro X hX
-    apply field_path_integrable p hD
-    rw [uIcc_of_le hT]
-    exact (truncate_dist R).continuous.comp_continuousOn hX
-  · apply Eventually.of_forall
-    intro s
-    refine ⟨by positivity, fun x y => ?_⟩
-    simp only [field]
-    apply (dist_add_add_le _ _ _ _).trans
-    rw [dist_smul₀, Real.norm_eq_abs, add_mul, mul_assoc]
-    exact add_le_add ((h₀.dist_le_mul _ (hb x) _ (hb y)).trans
-      (mul_le_mul_of_nonneg_left (hl x y) K₀.2)) (mul_le_mul_of_nonneg_left
-      ((h₁.dist_le_mul _ (hb x) _ (hb y)).trans (mul_le_mul_of_nonneg_left (hl x y) K₁.2))
-      (abs_nonneg _))
+  obtain ⟨_, h₀⟩ := poly_truncate_lip ‖coeff₀ p‖ hR
+  obtain ⟨_, h₁⟩ := poly_truncate_lip ‖coeff₁ Dmax p‖ hR
+  simpa only [field, drift_eq_poly, control_eq_poly] using
+    affine_solution (h₀ _ le_rfl) (h₁ _ le_rfl) hT (initialState p) hD
 
 private lemma unclip_solution_on {T τ Dmax R : ℝ} {p : Params n} {D : ℝ → ℝ}
     {X : ℝ → Fin n → ℝ} (ht : τ ∈ Icc 0 T) (hD : IntervalIntegrable D volume 0 T)
@@ -301,8 +337,7 @@ private lemma trajectory_solution {T Dmax Kmin Kmax : ℝ} {p : Params n} (hT : 
   obtain ⟨_, _, hdt, hA, hAI, _, _, hKB, _⟩ := hp
   have hK' := hK.trans_le hKB.1
   have hR : 0 ≤ p.K + 1 := by linarith
-  have hd : IntervalIntegrable D volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hT).mpr (hD.1.integrable (by norm_num))
+  have hd := dose_integrable hT hD.1
   obtain ⟨X, hc, he, _⟩ := clipped_solution (Dmax := Dmax) p hR hT hd
   apply Classical.epsilon_spec (p := IsSolution Dmax p T D (initialState p))
   refine ⟨X, unclip_solution_on ⟨hT, le_rfl⟩ hd hc he ?_⟩
@@ -414,85 +449,31 @@ private lemma adjoint_increment {T Dmax : ℝ} {p : Params n} {D ℓ : ℝ → �
 private noncomputable abbrev qcoeff (Dmax : ℝ) (p : Params n) (d : ℝ) (i : Fin n) : ℝ :=
   -(p.r i / p.K * (1 - 2 * p.dI i / Dmax * d))
 
-private lemma total_add_smul (x z : Fin n → ℝ) (u : ℝ) :
-    total (x + u • z) = total x + u * total z := by
-  simp only [total, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
-    Finset.sum_add_distrib, Finset.mul_sum]
-
-private lemma quadratic_line (Dmax : ℝ) (p : Params n) (d : ℝ) (x z : Fin n → ℝ)
-    (i : Fin n) (u : ℝ) :
-    field Dmax p (x + u • z) d i = field Dmax p x d i +
-      u * (field Dmax p (x + z) d i - field Dmax p x d i - qcoeff Dmax p d i * total z * z i) +
-      u ^ 2 * (qcoeff Dmax p d i * total z * z i) := by
-  have hadd : total (x + z) = total x + total z := by simpa using total_add_smul x z 1
-  let M j := p.A i j + p.AI i j / Dmax * d
-  have hsum (u : ℝ) : ∑ j, M j * (x j + u * z j) = (∑ j, M j * x j) + u * ∑ j, M j * z j := by
-    simp only [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
-    congr 1
-    exact Finset.sum_congr rfl fun j _ => by ring
-  have hsum₁ : ∑ j, M j * (x j + z j) = (∑ j, M j * x j) + ∑ j, M j * z j := by simpa using hsum 1
-  simp only [field_apply, total_add_smul, hadd, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  unfold M at hsum hsum₁
-  rw [hsum, hsum₁]
-  unfold qcoeff
-  ring
-
 private lemma field_remainder (Dmax : ℝ) (p : Params n) (d : ℝ) (x z : Fin n → ℝ) (i : Fin n) :
     field Dmax p (x + z) d i - field Dmax p x d i - fderiv ℝ (fun y => field Dmax p y d) x z i =
       qcoeff Dmax p d i * total z * z i := by
   let F := fun y => field Dmax p y d
-  let q := qcoeff Dmax p d i * total z * z i
-  let b := F (x + z) i - F x i - q
-  obtain ⟨h₀, h₁⟩ := affine_smooth Dmax p
-  have hF : DifferentiableAt ℝ F x :=
-    ((h₀.add ((contDiff_const (c := d)).smul h₁)).differentiable one_ne_zero).differentiableAt
-  have hid : HasDerivAt (fun u : ℝ => x + u • z) z 0 := by
+  have hF : DifferentiableAt ℝ F x := ((((affine_smooth Dmax p).1.add
+    ((contDiff_const (c := d)).smul (affine_smooth Dmax p).2)).differentiable one_ne_zero) x)
+  have hline : HasDerivAt (fun u : ℝ => x + u • z) z 0 := by
     simpa using (((hasDerivAt_id (0 : ℝ)).smul_const z).const_add x)
-  let L : (Fin n → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
-  have hf : HasDerivAt (fun u : ℝ => F (x + u • z) i) (fderiv ℝ F x z i) 0 := by
-    have h := (by simpa using hF : DifferentiableAt ℝ F (x + (0 : ℝ) • z))
-    simpa [L, Function.comp_def] using L.hasFDerivAt.comp_hasDerivAt 0
-      (h.hasFDerivAt.comp_hasDerivAt 0 hid)
-  have hp : HasDerivAt (fun u : ℝ => F x i + u * b + u ^ 2 * q) b 0 := by
-    simpa [sq, Pi.add_def] using ((((hasDerivAt_id (0 : ℝ)).mul_const b).const_add (F x i)).add
-      (((hasDerivAt_id (0 : ℝ)).mul (hasDerivAt_id 0)).mul_const q))
-  have h := hf.unique (hp.congr_of_eventuallyEq
-    (Eventually.of_forall (fun u => quadratic_line Dmax p d x z i u)))
-  change F (x + z) i - F x i - fderiv ℝ F x z i = q
-  rw [h]
-  dsimp only [b]
+  have hf := hasDerivAt_pi.mp (hF.hasFDerivAt.comp_hasDerivAt_of_eq 0 hline (by simp)) i
+  have lin (a : Fin n → ℝ) : HasDerivAt (fun u : ℝ => ∑ j, a j * (x + u • z) j)
+      (∑ j, a j * z j) 0 :=
+    HasDerivAt.fun_sum fun j _ => (hasDerivAt_pi.mp hline j).const_mul (a j)
+  have hp := (((((lin 1).div_const p.K).const_sub 1).const_mul (p.r i)).mul_const
+    (1 - 2 * p.dI i / Dmax * d)).mul (hasDerivAt_pi.mp hline i) |>.sub
+      ((hasDerivAt_pi.mp hline i).const_mul (p.dT i)) |>.add
+        (lin fun j => p.A i j + p.AI i j / Dmax * d)
+  have h := hf.unique (hp.congr_of_eventuallyEq (Eventually.of_forall fun u => by
+    simp [F, field_apply, total]))
+  change F (x + z) i - F x i - fderiv ℝ F x z i = _
+  rw [h, zero_smul, add_zero]
+  simp only [F, field_apply, total, Pi.add_apply, Pi.one_apply, one_mul, mul_add,
+    Finset.sum_add_distrib]
   ring
 
 /-! ### Uniform dependence over the parameter space -/
-
--- Put the dependence on the tissue parameters into the coefficients of two quadratic maps.
-private abbrev V (n : ℕ) := Fin n → ℝ
-private abbrev Q (n : ℕ) := V n × V n × (Fin n → V n)
-
-private noncomputable def poly (c : Q n) (x : V n) : V n := fun i =>
-  c.1 i * x i + c.2.1 i * total x * x i + ∑ j, c.2.2 i j * x j
-
-private noncomputable def coeff₀ (p : Params n) : Q n :=
-  (fun i => p.r i - p.dT i, fun i => -p.r i / p.K, fun i j => p.A i j)
-
-private noncomputable def coeff₁ (Dmax : ℝ) (p : Params n) : Q n :=
-  (fun i => -(p.r i * (2 * p.dI i / Dmax)), fun i => p.r i * (2 * p.dI i / Dmax) / p.K,
-    fun i j => p.AI i j / Dmax)
-
-private lemma drift_eq_poly (p : Params n) : drift p = poly (coeff₀ p) := by
-  funext x i
-  dsimp [drift, poly, coeff₀]; ring
-
-private lemma control_eq_poly (Dmax : ℝ) (p : Params n) :
-    controlField Dmax p = poly (coeff₁ Dmax p) := by
-  funext x i
-  dsimp [controlField, poly, coeff₁]; ring
-
-private lemma poly_smooth : ContDiff ℝ 1 (fun z : Q n × V n => poly z.1 z.2) := by
-  apply contDiff_pi.mpr
-  intro i
-  unfold poly total
-  fun_prop
 
 variable {Θ : Type*} [TopologicalSpace Θ] [CompactSpace Θ]
 
@@ -521,19 +502,16 @@ private noncomputable def familyPoly (a : C(Θ, Q n)) (R : ℝ) (X : C(Θ, V n))
 
 private lemma familyPoly_lip (a : C(Θ, Q n)) {R : ℝ} (hR : 0 ≤ R) :
     ∃ K, LipschitzWith K (familyPoly a R) := by
-  obtain ⟨K, hK⟩ := (poly_smooth (n := n)).contDiffOn.exists_lipschitzOnWith
-    (s := closedBall 0 (max ‖a‖ R)) one_ne_zero (convex_closedBall _ _) (isCompact_closedBall _ _)
-  have hmem (θ) (X : C(Θ, V n)) : (a θ, truncate R (X θ)) ∈
-      closedBall (0 : Q n × V n) (max ‖a‖ R) := by
-    rw [mem_closedBall_zero_iff, Prod.norm_def]
-    exact max_le_max (a.norm_coe_le_norm θ) (norm_truncate hR _)
-  refine ⟨K, LipschitzWith.of_dist_le_mul fun X Y =>
-    (ContinuousMap.dist_le (by positivity)).mpr fun θ => ?_⟩
-  apply (hK.dist_le_mul _ (hmem θ X) _ (hmem θ Y)).trans
-  apply mul_le_mul_of_nonneg_left _ K.2
-  rw [Prod.dist_eq, dist_self, max_eq_right dist_nonneg]
-  exact (by simpa using (truncate_dist R).dist_le_mul (X θ) (Y θ) : _ ≤ dist (X θ) (Y θ)).trans
-    (ContinuousMap.dist_apply_le_dist θ)
+  obtain ⟨K, hK⟩ := poly_truncate_lip ‖a‖ hR
+  exact ⟨K, LipschitzWith.of_dist_le_mul fun X Y => (ContinuousMap.dist_le (by positivity)).mpr
+    fun θ => ((hK _ (a.norm_coe_le_norm θ)).dist_le_mul _ _).trans
+      (mul_le_mul_of_nonneg_left (ContinuousMap.dist_apply_le_dist θ) K.2)⟩
+
+-- Coordinates commute with the interval integral of an integrable vector-valued function.
+private lemma integral_coord {a b : ℝ} {f : ℝ → V n} (hf : IntervalIntegrable f volume a b)
+    (i : Fin n) : (∫ t in a..b, f t) i = ∫ t in a..b, f t i :=
+  ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).intervalIntegral_comp_comm
+    hf).symm
 
 private lemma solution_clipped {T Dmax R : ℝ} {p : Params n} {D : ℝ → ℝ} {X : ℝ → V n}
     (hT : 0 ≤ T) (hD : IntervalIntegrable D volume 0 T)
@@ -547,9 +525,7 @@ private lemma solution_clipped {T Dmax R : ℝ} {p : Params n} {D : ℝ → ℝ}
   rw [intervalIntegral.integral_congr (g := fun s => field Dmax p (X s) (D s))
     (fun s hs => by rw [truncate_eq (hR s (hsub hs))])]
   funext i
-  let L : V n →L[ℝ] ℝ := ContinuousLinearMap.proj i
-  change X t i = initialState p i + L (∫ s in (0 : ℝ)..t, field Dmax p (X s) (D s))
-  rw [← L.intervalIntegral_comp_comm hI]; exact (hX i).2 t ht
+  rw [Pi.add_apply, integral_coord hI]; exact (hX i).2 t ht
 
 private lemma trajectory_eq {T Dmax : ℝ} {p : Params n} {D : ℝ → ℝ} {X : ℝ → V n}
     (hT : 0 ≤ T) (hD : IntervalIntegrable D volume 0 T)
@@ -568,24 +544,6 @@ private lemma trajectory_eq {T Dmax : ℝ} {p : Params n} {D : ℝ → ℝ} {X :
     (hu X hxc (solution_clipped hT hD hX (fun t ht => (hA t ht).trans (le_max_left _ _)))).symm
 
 private abbrev EC (Θ : Type*) [TopologicalSpace Θ] (n : ℕ) := C(Θ, V n)
-
-private lemma affine_solution {A B : E → E} {a b : NNReal}
-    (ha : LipschitzWith a A) (hb : LipschitzWith b B)
-    {T : ℝ} (hT : 0 ≤ T) (x₀ : E) {D : ℝ → ℝ} (hD : IntervalIntegrable D volume 0 T) :
-    ∃ X : ℝ → E, ContinuousOn X (Icc 0 T) ∧ ∀ t ∈ Icc 0 T, X t = x₀ +
-      ∫ s in (0 : ℝ)..t, A (X s) + D s • B (X s) := by
-  obtain ⟨X, hc, he, _⟩ := integral_solution hT (F := fun t x => A x + D t • B x)
-    (k := fun t => (a : ℝ) + |D t| * b) (intervalIntegrable_const.add (hD.abs.mul_const (b : ℝ))) x₀
-    (fun X hX => by
-      rw [← uIcc_of_le hT] at hX
-      exact (ha.continuous.comp_continuousOn hX).intervalIntegrable.add
-        (hD.smul_continuousOn (hb.continuous.comp_continuousOn hX)))
-    (Eventually.of_forall (fun s => ⟨by positivity, fun x y => by
-      apply (dist_add_add_le _ _ _ _).trans
-      rw [dist_smul₀, Real.norm_eq_abs, add_mul, mul_assoc]
-      exact add_le_add (ha.dist_le_mul _ _)
-        (mul_le_mul_of_nonneg_left (hb.dist_le_mul _ _) (abs_nonneg _))⟩))
-  exact ⟨X, hc, he⟩
 
 private lemma familyPoly_bound (a : C(Θ, Q n)) {R : ℝ} (hR : 0 ≤ R) :
     ∃ C ≥ 0, ∀ X, ‖familyPoly a R X‖ ≤ C := by
@@ -659,6 +617,12 @@ private lemma affine_stability {A B : E → E} {a b : NNReal}
       exact intervalIntegral.integral_mono_interval le_rfl ht.1 ht.2
         (Eventually.of_forall fun _ => abs_nonneg _) hδ.abs
 
+-- Point evaluation commutes with the interval integral of an integrable `C(Θ, E)`-valued function.
+private lemma integral_eval {a b : ℝ} {f : ℝ → C(Θ, E)}
+    (hf : IntervalIntegrable f volume a b) (θ : Θ) :
+    (∫ t in a..b, f t) θ = ∫ t in a..b, f t θ :=
+  ((ContinuousMap.evalCLM ℝ θ).intervalIntegral_comp_comm hf).symm
+
 private lemma slice_equation {T Dmax R : ℝ} {P : Θ → Params n} {D : ℝ → ℝ}
     {a b : C(Θ, Q n)} (ha : ∀ θ, a θ = coeff₀ (P θ)) (hb : ∀ θ, b θ = coeff₁ Dmax (P θ))
     {x₀ : EC Θ n} (hx₀ : ∀ θ, x₀ θ = initialState (P θ)) (hT : 0 ≤ T) (hR : 0 ≤ R)
@@ -675,10 +639,8 @@ private lemma slice_equation {T Dmax R : ℝ} {P : Θ → Params n} {D : ℝ →
       ((familyPoly_lip b hR).choose_spec.continuous.comp_continuousOn hu))
   rw [he t ht, ContinuousMap.add_apply, hx₀]
   congr 1
-  let L : EC Θ n →L[ℝ] V n := ContinuousMap.evalCLM ℝ θ
-  change L (∫ s in (0 : ℝ)..t, _) = _
   simp only [Function.comp_apply] at hi
-  rw [← L.intervalIntegral_comp_comm hi]
+  rw [integral_eval hi]
   apply intervalIntegral.integral_congr
   intro s _
   change poly (a θ) _ + D s • poly (b θ) _ = _
@@ -706,11 +668,9 @@ private lemma family_states {T Dmax Kmin Kmax : ℝ} {P : Θ → Params n} (hP :
   obtain ⟨k₀, h₀⟩ := familyPoly_lip a hR
   obtain ⟨k₁, h₁⟩ := familyPoly_lip b hR
   obtain ⟨L, hL, hb⟩ := familyPoly_bound b hR
-  have hdi : IntervalIntegrable D volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).mpr (hd.1.integrable (by norm_num))
-  have hδi : IntervalIntegrable δ volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).mpr (hδ.integrable (by norm_num))
-  obtain ⟨X, hc, he⟩ := affine_solution h₀ h₁ hT.le ini hdi
+  have hdi := dose_integrable hT.le hd.1
+  have hδi := dose_integrable hT.le hδ
+  obtain ⟨X, hc, he, _⟩ := affine_solution h₀ h₁ hT.le ini hdi
   have slice (θ : Θ) := slice_equation (a := a) (b := b) (P := P) (Dmax := Dmax) (fun _ => rfl)
     (fun _ => rfl) (x₀ := ini) (fun _ => rfl) hT.le hR hdi hc he θ
   have evalc (θ : Θ) : Continuous (fun f : EC Θ n => f θ) := (ContinuousMap.evalCLM ℝ θ).continuous
@@ -737,7 +697,7 @@ private lemma family_states {T Dmax Kmin Kmax : ℝ} {P : Θ → Params n} (hP :
     exact h.eventually (gt_mem_nhds (by simp))
   filter_upwards [hev] with ε hε
   have hdi' : IntervalIntegrable (D + ε • δ) volume 0 T := hdi.add (hδi.const_mul ε)
-  obtain ⟨Y, hc', he'⟩ := affine_solution h₀ h₁ hT.le ini hdi'
+  obtain ⟨Y, hc', he', _⟩ := affine_solution h₀ h₁ hT.le ini hdi'
   have hdM : ∀ᵐ s ∂volume.restrict (Icc 0 T), |D s| ≤ Dmax := hd.2.mono fun s hs => by
     rw [abs_of_nonneg hs.1]; exact hs.2
   have hdist (t : ℝ) (ht : t ∈ Icc 0 T) : dist (Y t) (X t) ≤ |ε| * C := by
@@ -955,21 +915,17 @@ private lemma family_adjoints {T M : ℝ} (hT : 0 ≤ T) {D ℓ : ℝ → ℝ}
     funext j
     let L : (Fin n → C(Θ, ℝ)) →L[ℝ] ℝ :=
       (ContinuousMap.evalCLM ℝ θ).comp (ContinuousLinearMap.proj j)
-    let l : V n →L[ℝ] ℝ := ContinuousLinearMap.proj j
-    change L (G s) = l (∫ u in s..T, _)
+    change L (G s) = _
     rw [hGe s hs, ← L.intervalIntegral_comp_comm
-      (lin_int hT hd hcc.continuousOn hJ.continuousOn hH.continuousOn hGc hs),
-      ← l.intervalIntegral_comp_comm
+      (lin_int hT hd hcc.continuousOn hJ.continuousOn hH.continuousOn hGc hs), integral_coord
         (lin_int hT hd hcθ.continuousOn hjθ.continuousOn hhθ.continuousOn hGθ hs)]
     apply intervalIntegral.integral_congr
     intro u _
-    simp [L, l, cθ, Jθ, Hθ, Gθ, act])
+    simp [L, cθ, Jθ, Hθ, Gθ, act])
   have hgsol := huniq (g θ) hgθ (by
     intro s hs
     funext j
-    let l : V n →L[ℝ] ℝ := ContinuousLinearMap.proj j
-    change g θ s j = l (∫ u in s..T, _)
-    rw [(hg θ j).2 s hs, ← l.intervalIntegral_comp_comm
+    rw [(hg θ j).2 s hs, integral_coord
       (lin_int hT hd hcθ.continuousOn hjθ.continuousOn hhθ.continuousOn hgθ hs)]
     apply intervalIntegral.integral_congr
     intro u hu
@@ -1146,17 +1102,13 @@ private lemma derivative_of_quadratic {f : ℝ → ℝ} {d K : ℝ}
     hε.trans (by nlinarith [mul_le_mul_of_nonneg_right hcε.le (abs_nonneg ε)] :
       |ε| ^ 2 * K ≤ c * |ε|)
 
-private lemma integral_eval {a b : ℝ} {f : ℝ → C(Θ, ℝ)}
-    (hf : IntervalIntegrable f volume a b) (θ : Θ) :
-    (∫ t in a..b, f t) θ = ∫ t in a..b, f t θ :=
-      ((ContinuousMap.evalCLM ℝ θ).intervalIntegral_comp_comm hf).symm
-
 private noncomputable def costCurve (ℓ : ℝ → ℝ) (h : Continuous ℓ)
     (x : C(ℝ × Θ, V n)) : C(ℝ, C(Θ, ℝ)) :=
   (⟨fun q => ℓ (total (x q)), h.comp
     (continuous_finsetSum _ fun i _ => (continuous_apply i).comp x.continuous)⟩ :
     C(ℝ × Θ, ℝ)).curry
 
+omit [LocallyCompactSpace Θ] in
 private lemma cost_eq_average [MeasurableSpace Θ] [BorelSpace Θ] (μ : ProbabilityMeasure Θ)
     {T M : ℝ}
     (hT : 0 ≤ T) {P : Θ → Params n} {D ℓ : ℝ → ℝ} (h : Continuous ℓ) {x : C(ℝ × Θ, V n)}
@@ -1225,12 +1177,8 @@ theorem hasDerivAt_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
     (hg : ∀ θ, IsAdjoint Dmax (P θ) T ℓ D (trajectory Dmax (P θ) T D) (g θ)) :
     HasDerivAt (fun ε : ℝ => ensembleCost (μ : Measure Θ) P Dmax T ℓ (D + ε • δ))
       (∫ t in (0 : ℝ)..T, switchingFunction (μ : Measure Θ) P Dmax T D g t * δ t) 0 := by
-  have hD' : IntervalIntegrable D volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).mpr
-    (hD.1.integrable (by norm_num))
-  have hδ' : IntervalIntegrable δ volume 0 T :=
-    (intervalIntegrable_iff_integrableOn_Icc_of_le hT.le).mpr
-    (hδ.integrable (by norm_num))
+  have hD' := dose_integrable hT.le hD.1
+  have hδ' := dose_integrable hT.le hδ
   have hk' θ : (P θ).K ≠ 0 := (hKmin.trans_le (hadm θ).2.2.2.2.2.2.2.1.1).ne'
   obtain ⟨C, hC, X, hXc, hX, hnear⟩ := family_states hP hT hDmax hKmin hadm hD hδ
   let x := extendPath hT.le hXc

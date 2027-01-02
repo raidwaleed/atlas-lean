@@ -776,7 +776,7 @@ instance : EquivLike (Equiv γA γB) A B where
         subst f
         rfl
 
-instance : NonUnitalAlgEquivClass (Equiv γA γB) ℂ A B where
+instance : AlgEquivClass (Equiv γA γB) ℂ A B where
   map_mul e := map_mul e.toStarAlgEquiv
   map_add e := map_add e.toStarAlgEquiv
   map_smulₛₗ e := map_smul e.toStarAlgEquiv

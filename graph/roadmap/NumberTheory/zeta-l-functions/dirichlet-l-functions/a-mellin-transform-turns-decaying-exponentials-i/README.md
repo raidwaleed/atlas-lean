@@ -12,4 +12,4 @@ For one active term, rescaling the integration variable by $\pi q_i$ leaves a ga
 
 ## In Mathlib
 
-- [`WeakFEPair.functional_equation`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean#L427 "WeakFEPair.functional_equation") — The functional equation for the completed Mellin transforms of a paired kernel.
+- [`WeakFEPair.functional_equation`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/LSeries/AbstractFuncEq.lean#L431 "WeakFEPair.functional_equation") — The functional equation for the completed Mellin transforms of a paired kernel.

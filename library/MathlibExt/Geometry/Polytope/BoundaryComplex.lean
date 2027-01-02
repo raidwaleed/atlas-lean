@@ -41,28 +41,17 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 
 private abbrev hull (s : Finset E) := convexHull ℝ (s : Set E)
 
-private theorem span_full (hfull : (interior (hull s)).Nonempty) :
-    affineSpan ℝ (s : Set E) = ⊤ := by
-  simpa only [hull, affineSpan_convexHull] using
-    (convex_convexHull ℝ (s : Set E)).interior_nonempty_iff_affineSpan_eq_top.mp hfull
-
 /-- Interpolate a functional constant on the prescribed set and larger at a given point. -/
 private theorem separator {T : Set E} {a z : E} (ha : a ∈ T) (hz : z ∉ affineSpan ℝ T) :
     ∃ g : StrongDual ℝ E, (∀ v ∈ T, g v = g a) ∧ g a < g z := by
-  have hza : z - a ∉ (affineSpan ℝ T).direction := fun h =>
-    hz ((AffineSubspace.vsub_right_mem_direction_iff_mem (mem_affineSpan ℝ ha) z).1 h)
+  have hdir := AffineSubspace.vsub_right_mem_direction_iff_mem (mem_affineSpan ℝ ha)
   obtain ⟨f, hf, hfz⟩ := LinearMap.exists_extend_of_notMem
-    (0 : (affineSpan ℝ T).direction →ₗ[ℝ] ℝ) hza 1
-  refine ⟨f.toContinuousLinearMap, ?_, ?_⟩
-  · intro v hv
-    have hm := vsub_mem_vectorSpan ℝ hv ha
-    rw [← direction_affineSpan] at hm
-    have he := DFunLike.congr_fun hf ⟨v - a, hm⟩
-    change f (v - a) = 0 at he
-    exact sub_eq_zero.mp ((map_sub f v a).symm.trans he)
-  · change f a < f z
-    rw [map_sub] at hfz
-    linarith
+    (0 : (affineSpan ℝ T).direction →ₗ[ℝ] ℝ) (mt (hdir z).mp hz) 1
+  refine ⟨f.toContinuousLinearMap, fun v hv => sub_eq_zero.mp ?_, sub_pos.mp ?_⟩
+  · rw [← map_sub]
+    exact DFunLike.congr_fun hf ⟨_, (hdir v).mpr (mem_affineSpan ℝ hv)⟩
+  · rw [← map_sub]
+    exact hfz.symm ▸ zero_lt_one
 
 /-- A face of codimension at least two can be enlarged while remaining proper.
 Tilt its exposing functional until a further generator first reaches the supporting hyperplane.
@@ -75,29 +64,26 @@ private theorem enlarge_face (hfull : (interior (hull s)).Nonempty)
   obtain ⟨a, ha⟩ := hne
   obtain ⟨f, hfeq⟩ := hF ⟨a, ha⟩
   change F = f.toExposed (hull s) at hfeq
-  have hmax : ∀ v ∈ hull s, f v ≤ f a := ((hfeq ▸ ha : a ∈ f.toExposed (hull s))).2
-  have hmem {v : E} (hv : v ∈ hull s) : v ∈ F ↔ f v = f a := by
-    rw [hfeq]
-    exact ⟨fun h => (hmax v hv).antisymm (h.2 a (hF.subset ha)),
-      fun h => ⟨hv, fun w hw => h ▸ hmax w hw⟩⟩
+  have mem_iff {l : StrongDual ℝ E} (hm : ∀ w ∈ hull s, l w ≤ l a) {v : E} (hv : v ∈ hull s) :
+      v ∈ l.toExposed (hull s) ↔ l v = l a :=
+    ⟨fun h => (hm v hv).antisymm (h.2 a (hF.subset ha)), fun h => ⟨hv, h.symm ▸ hm⟩⟩
+  have hmax : ∀ v ∈ hull s, f v ≤ f a := (hfeq ▸ ha : a ∈ f.toExposed (hull s)).2
+  have hmem {v : E} (hv : v ∈ hull s) : v ∈ F ↔ f v = f a := hfeq.symm ▸ mem_iff hmax hv
   obtain ⟨y, hys, hy⟩ : ∃ y ∈ s, y ∉ F := by
     by_contra! h
     exact hproper (hF.subset.antisymm (convexHull_min h (hF.convex (convex_convexHull ℝ _))))
   let T := insert y F
-  have hT : affineSpan ℝ T ≠ ⊤ := by
-    intro e
-    have h := finrank_vectorSpan_insert_le_set ℝ F y
-    change Module.finrank ℝ (vectorSpan ℝ T) ≤ _ at h
-    rw [← direction_affineSpan, e, AffineSubspace.direction_top, finrank_top] at h
-    omega
   obtain ⟨z, hzs, hz⟩ : ∃ z ∈ s, z ∉ affineSpan ℝ T := by
     by_contra! h
-    exact hT (top_unique (span_full hfull ▸ (affineSpan_le.2 h)))
+    have hT : affineSpan ℝ T = ⊤ :=
+      top_unique (affineSpan_eq_top_of_nonempty_interior hfull ▸ affineSpan_le.2 h)
+    exact (Submodule.lt_top_of_finrank_lt_finrank
+      ((finrank_vectorSpan_insert_le_set ℝ F y).trans_lt hd)).ne
+        (AffineSubspace.vectorSpan_eq_top_of_affineSpan_eq_top ℝ E E hT)
   obtain ⟨g, hg, hgz⟩ := separator (mem_insert_of_mem y ha) hz
-  let above := s.filter fun v => g a < g v
-  have habove : z ∈ above := Finset.mem_filter.2 ⟨hzs, hgz⟩
   let ratio := fun v => (f a - f v) / (g v - g a)
-  obtain ⟨b, hb, hmin⟩ := above.exists_min_image ratio ⟨z, habove⟩
+  obtain ⟨b, hb, hmin⟩ := (s.filter fun v => g a < g v).exists_min_image ratio
+    ⟨z, Finset.mem_filter.2 ⟨hzs, hgz⟩⟩
   obtain ⟨hbs, hgb⟩ := Finset.mem_filter.1 hb
   have hbf : b ∉ F := fun h => hgb.ne' (hg b (mem_insert_of_mem _ h))
   have hsP : (s : Set E) ⊆ hull s := subset_convexHull ℝ _
@@ -117,64 +103,47 @@ private theorem enlarge_face (hfull : (interior (hull s)).Nonempty)
   have hleP : ∀ v ∈ hull s, l v ≤ l a :=
     fun _ hv => convexHull_min (t := {w | l w ≤ l a}) hle
       (convex_halfSpace_le l.toLinearMap.isLinear _) hv
-  let G := l.toExposed (hull s)
-  have hG {v : E} (hv : v ∈ hull s) : v ∈ G ↔ l v = l a :=
-    ⟨fun h => (hleP v hv).antisymm (h.2 a (hF.subset ha)),
-      fun h => ⟨hv, fun w hw => h ▸ hleP w hw⟩⟩
-  have hbG : b ∈ G := by
-    apply (hG (hsP hbs)).2
-    have h : c * (g b - g a) = f a - f b := div_mul_cancel₀ _ (sub_ne_zero.mpr hgb.ne')
-    simp only [hl]
-    linarith
-  refine ⟨G, ContinuousLinearMap.toExposed.isExposed,
-    ⟨fun v hv => (hG (hF.subset hv)).2 ?_, fun h => hbf (h hbG)⟩, ?_⟩
+  refine ⟨l.toExposed (hull s), ContinuousLinearMap.toExposed.isExposed,
+    ⟨fun v hv => (mem_iff hleP (hF.subset hv)).2 ?_,
+      fun h => hbf (h ((mem_iff hleP (hsP hbs)).2 ?_))⟩, ?_⟩
   · rw [hl, hl, (hmem (hF.subset hv)).1 hv, hg v (mem_insert_of_mem _ hv)]
+  · have h : c * (g b - g a) = f a - f b := div_mul_cancel₀ _ (sub_ne_zero.mpr hgb.ne')
+    simp only [hl]
+    linarith only [h]
   · intro e
-    have hyG := (hG (hsP hys)).1 (e.symm ▸ hsP hys)
+    have hyG := (mem_iff hleP (hsP hys)).1 (e.symm ▸ hsP hys)
     rw [hl, hl, hg y (mem_insert _ _)] at hyG
-    exact hy ((hmem (hsP hys)).2 (by linarith))
+    exact hy ((hmem (hsP hys)).2 (add_right_cancel hyG))
 
+omit [FiniteDimensional ℝ E] in
+/-- A continuous linear functional on a real normed space vanishes if it attains its maximum
+on a set at an interior point of that set. -/
+private theorem eq_zero_of_interior_max {l : StrongDual ℝ E} {x : E}
+    (hi : x ∈ interior F) (hx : x ∈ l.toExposed F) : l = 0 := by
+  have hm : IsMaxOn l F x := isMaxOn_iff.2 hx.2
+  exact (hm.isLocalMax (mem_interior_iff_mem_nhds.mp hi)).hasFDerivAt_eq_zero l.hasFDerivAt
 
 omit [FiniteDimensional ℝ E] in
 private theorem proper_face_subset_frontier (hF : F ∈ faces s) (hp : F ≠ hull s) :
     F ⊆ frontier (hull s) := by
   intro x hx
-  refine ⟨subset_closure (hF.subset hx), fun hi => ?_⟩
+  refine ⟨subset_closure (hF.subset hx), fun hi => hp ?_⟩
   obtain ⟨l, hl⟩ := hF ⟨x, hx⟩
-  have hm : IsMaxOn l (hull s) x := isMaxOn_iff.2 ((hl ▸ hx).2)
-  have hz := (hm.isLocalMax (mem_interior_iff_mem_nhds.mp hi)).hasFDerivAt_eq_zero l.hasFDerivAt
-  apply hp
-  simpa [hz] using hl
-
-omit [FiniteDimensional ℝ E] in
-private theorem exists_proper_face_of_mem_frontier (hfull : (interior (hull s)).Nonempty)
-    {x : E} (hx : x ∈ frontier (hull s)) : ∃ F ∈ faces s, F ≠ hull s ∧ x ∈ F := by
-  obtain ⟨f, hf, hmax⟩ := geometric_hahn_banach_of_nonempty_interior_point
-    (convex_convexHull ℝ _) hx.2 hfull
-  refine ⟨f.toExposed (hull s), ContinuousLinearMap.toExposed.isExposed, ?_,
-    (s.finite_toSet.isClosed_convexHull ℝ).frontier_subset hx, hmax⟩
-  obtain ⟨a, ha⟩ := hfull
-  intro e
-  have hm : IsMaxOn f (hull s) a := isMaxOn_iff.2
-    (show a ∈ f.toExposed (hull s) from e.symm ▸ interior_subset ha).2
-  exact hf ((hm.isLocalMax (mem_interior_iff_mem_nhds.mp ha)).hasFDerivAt_eq_zero f.hasFDerivAt)
+  simpa [eq_zero_of_interior_max (l := l) hi (hl.le hx)] using hl
 
 private theorem exists_facet (hfull : (interior (hull s)).Nonempty)
     (hF : F ∈ faces s) (hne : F.Nonempty) (hp : F ≠ hull s) :
     ∃ G ∈ faces s, F ⊆ G ∧ Module.finrank ℝ (vectorSpan ℝ G) + 1 = Module.finrank ℝ E := by
-  let A := {G ∈ faces s | G ≠ hull s}
-  have hfin : A.Finite := (faces_finite s).subset (fun _ h => h.1)
-  obtain ⟨G, hFG, hG⟩ := hfin.exists_le_maximal (show F ∈ A from ⟨hF, hp⟩)
+  have hfin := (faces_finite s).sep (fun G => G ≠ hull s)
+  obtain ⟨G, hFG, hG⟩ := hfin.exists_le_maximal (a := F) ⟨hF, hp⟩
   have hneG := hne.mono hFG
   obtain ⟨hface, hprop⟩ := hG.prop
   refine ⟨G, hface, hFG, le_antisymm ?_ ?_⟩
-  · by_contra! h
-    have he : (affineSpan ℝ G).direction = ⊤ := Submodule.eq_top_of_finrank_eq (by
-      rw [direction_affineSpan]
-      exact le_antisymm (Submodule.finrank_le _) (by omega))
-    have hi := (hface.convex (convex_convexHull ℝ _)).interior_nonempty_iff_affineSpan_eq_top.mpr
-      ((AffineSubspace.direction_eq_top_iff_of_nonempty (hneG.mono (subset_affineSpan ℝ _))).mp he)
-    obtain ⟨x, hx⟩ := hi
+  · apply Submodule.finrank_lt
+    intro he
+    have hconv := hface.convex (convex_convexHull ℝ _)
+    obtain ⟨x, hx⟩ := hconv.interior_nonempty_iff_affineSpan_eq_top.mpr
+      ((AffineSubspace.affineSpan_eq_top_iff_vectorSpan_eq_top_of_nonempty ℝ E E hneG).mpr he)
     exact (proper_face_subset_frontier hface hprop (interior_subset hx)).2
       (interior_mono hface.subset hx)
   · by_contra! h
@@ -196,21 +165,27 @@ private theorem hull_faceVerts (hF : F ∈ faces s) : hull (faceVerts s F) = F :
   have hf := (extremePoints_finite s).subset hF.isExtreme.extremePoints_subset_extremePoints
   rwa [(hf.isClosed_convexHull ℝ).closure_eq] at h
 
+omit [FiniteDimensional ℝ E] in
+/-- For a face of the convex hull of a finite set in a real normed space, the differences
+of its vertices span the direction of its affine hull. -/
+private theorem vectorSpan_faceVerts (hF : F ∈ faces s) :
+    vectorSpan ℝ (range ((↑) : faceVerts s F → E)) = (affineSpan ℝ F).direction := by
+  rw [Subtype.range_coe, ← direction_affineSpan, ← affineSpan_convexHull]
+  exact congrArg (fun G : Set E => (affineSpan ℝ G).direction) (hull_faceVerts hF)
+
 private theorem indep_faceVerts (hfull : (interior (hull s)).Nonempty) (hsimp : IsSimplicial s)
     (hF : F ∈ faces s) (hne : F.Nonempty) (hp : F ≠ hull s) :
     AffineIndependent ℝ ((↑) : faceVerts s F → E) := by
   obtain ⟨G, hG, hFG, hdim⟩ := exists_facet hfull hF hne hp
   have hds : dim s = Module.finrank ℝ E := by
-    rw [dim, affineSpan_convexHull, span_full hfull, AffineSubspace.direction_top, finrank_top]
-  have hc := hsimp G hG (hne.mono hFG) (by rw [direction_affineSpan, hds]; exact hdim)
-  have hcard : Fintype.card (faceVerts s G) = Module.finrank ℝ (vectorSpan ℝ G) + 1 := by
-    rw [Fintype.card_coe, ← Set.ncard_coe_finset, coe_faceVerts, hc, hds, hdim]
+    rw [dim, affineSpan_convexHull, affineSpan_eq_top_of_nonempty_interior hfull,
+      AffineSubspace.direction_top, finrank_top]
+  rw [← direction_affineSpan, ← hds] at hdim
+  have hc := hsimp G hG (hne.mono hFG) hdim
+  have hcard : Fintype.card (faceVerts s G) = Module.finrank ℝ (affineSpan ℝ G).direction + 1 := by
+    rw [Fintype.card_coe, ← Set.ncard_coe_finset, coe_faceVerts, hc, hdim]
   have hi : AffineIndependent ℝ ((↑) : faceVerts s G → E) := by
-    apply (affineIndependent_iff_finrank_vectorSpan_eq ℝ _ hcard).mpr
-    apply congrArg (fun V : Submodule ℝ E => Module.finrank ℝ V)
-    rw [Subtype.range_coe, ← direction_affineSpan, ← affineSpan_convexHull]
-    change (affineSpan ℝ (hull (faceVerts s G))).direction = _
-    rw [hull_faceVerts hG, direction_affineSpan]
+    rw [affineIndependent_iff_finrank_vectorSpan_eq ℝ _ hcard, vectorSpan_faceVerts hG]
   apply hi.mono
   rw [coe_faceVerts, coe_faceVerts]
   exact inter_subset_inter_left _ hFG
@@ -223,25 +198,19 @@ private theorem exposed_subsimplex {u t : Finset E} (hi : AffineIndependent ℝ 
   obtain ⟨B, huB, hBi, hBtop⟩ := exists_subset_affineIndependent_affineSpan_eq_top hi
   let b : AffineBasis B ℝ E := ⟨Subtype.val, hBi, by simpa using hBtop⟩
   let J := t.subtype (· ∈ B)
-  let A (v : E) := ∑ i ∈ J, b.coord i v
-  have hA (v : E) (hv : v ∈ u) : A v = if v ∈ t then 1 else 0 := by
-    change (∑ i ∈ J, b.coord i (b ⟨v, huB hv⟩)) = _
-    simp [AffineBasis.coord_apply, J]
-  let l : StrongDual ℝ E := ∑ i ∈ J, (b.coord i).linear.toContinuousLinearMap
-  have hl (v : E) : l v = A v - A 0 := by
-    simp only [l, sum_apply, A, ← Finset.sum_sub_distrib]
-    exact Finset.sum_congr rfl fun i _ => congrFun (b.coord i).decomp' v
+  let A := ∑ i ∈ J, b.coord i
+  let l := A.linear.toContinuousLinearMap
+  have hl (v : E) (hv : v ∈ u) : l v = (if v ∈ t then 1 else 0) - A 0 := by
+    refine (congrFun A.decomp' v).trans (congrArg (· - A 0) ?_)
+    change A (b ⟨v, huB hv⟩) = _
+    simp [A, sum_apply, AffineBasis.coord_apply, J]
   refine isExposed_convexHull_of_forall_le u t l (1 - A 0) ?_ ?_ ?_
   · intro v hv
-    simp only [hl, hA v hv]
-    split <;> linarith
+    rw [hl v hv, sub_le_sub_iff_right]
+    split <;> simp
+  · exact fun v hv => ⟨htu hv, by simp [hl v (htu hv), (show v ∈ t from hv)]⟩
   · intro v hv
-    exact ⟨htu hv, by simp [hl, hA v (htu hv), (show v ∈ t from hv)]⟩
-  · intro v hv he
-    by_contra hn
-    change v ∉ t at hn
-    simp only [hl, hA v hv, hn, ite_false] at he
-    linarith
+    simp [hl v hv]
 
 /-- **Boundary complex of a simplicial polytope.** For a full-dimensional simplicial polytope
 generated by a finite set of points, the simplices are the vertex sets of its nonempty proper faces.
@@ -292,25 +261,23 @@ theorem boundary_space (hfull : (interior (convexHull ℝ (s : Set E))).Nonempty
   · rintro ⟨_, ⟨F, hF, -, hp, rfl⟩, hx⟩
     exact proper_face_subset_frontier hF hp (hull_faceVerts hF ▸ hx)
   · intro hx
-    obtain ⟨F, hF, hp, hxF⟩ := exists_proper_face_of_mem_frontier hfull hx
-    refine ⟨faceVerts s F, ⟨F, hF, ⟨x, hxF⟩, hp, rfl⟩, ?_⟩
-    change x ∈ hull (faceVerts s F)
-    rwa [hull_faceVerts hF]
+    obtain ⟨f, hf, hmax⟩ := geometric_hahn_banach_of_nonempty_interior_point
+      (convex_convexHull ℝ _) hx.2 hfull
+    let F := f.toExposed (hull s)
+    have hF : F ∈ faces s := ContinuousLinearMap.toExposed.isExposed
+    have hxF : x ∈ F := ⟨(s.finite_toSet.isClosed_convexHull ℝ).frontier_subset hx, hmax⟩
+    refine ⟨faceVerts s F, ⟨F, hF, ⟨x, hxF⟩, ?_, rfl⟩, (hull_faceVerts hF).ge hxF⟩
+    obtain ⟨a, ha⟩ := hfull
+    exact fun e => hf (eq_zero_of_interior_max ha (show a ∈ F from e.symm ▸ interior_subset ha))
 
 
 private theorem faceVerts_card (hfull : (interior (hull s)).Nonempty) (hsimp : IsSimplicial s)
     (hF : F ∈ faces s) (hne : F.Nonempty) (hp : F ≠ hull s) :
     (faceVerts s F).card = Module.finrank ℝ (affineSpan ℝ F).direction + 1 := by
   have hi := indep_faceVerts hfull hsimp hF hne hp
-  have hn : (faceVerts s F).Nonempty :=
-    Finset.coe_nonempty.mp (convexHull_nonempty_iff.mp ((hull_faceVerts hF).symm ▸ hne))
-  have := hn.to_subtype
-  have he : vectorSpan ℝ (range ((↑) : faceVerts s F → E)) = (affineSpan ℝ F).direction := by
-    rw [Subtype.range_coe, ← direction_affineSpan, ← affineSpan_convexHull]
-    exact congrArg (fun G : Set E => (affineSpan ℝ G).direction) (hull_faceVerts hF)
-  rw [← Fintype.card_coe]
-  exact hi.finrank_vectorSpan_add_one.symm.trans
-    (congrArg (fun V : Submodule ℝ E => Module.finrank ℝ V + 1) he)
+  have : Nonempty (faceVerts s F) :=
+    (convexHull_nonempty_iff.mp ((hull_faceVerts hF).symm ▸ hne)).to_subtype
+  rw [← Fintype.card_coe, ← hi.finrank_vectorSpan_add_one, vectorSpan_faceVerts hF]
 
 open MathlibExt.Combinatorics.SimplicialSphereShared
 
@@ -346,8 +313,8 @@ theorem exists_simplicialSphere_faceCount_eq {d : ℕ}
   · rintro F ⟨hF, hne, hdim⟩
     have hp : F ≠ hull s := by
       rintro rfl
-      rw [hull, affineSpan_convexHull, span_full hfull, AffineSubspace.direction_top,
-        finrank_top, finrank_euclideanSpace_fin] at hdim
+      rw [hull, affineSpan_convexHull, affineSpan_eq_top_of_nonempty_interior hfull,
+        AffineSubspace.direction_top, finrank_top, finrank_euclideanSpace_fin] at hdim
       omega
     exact ⟨faceVerts s F, ⟨⟨F, hF, hne, hp, rfl⟩, by
       rw [faceVerts_card hfull hsimp hF hne hp, hdim]⟩, hull_faceVerts hF⟩

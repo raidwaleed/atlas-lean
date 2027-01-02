@@ -2,6 +2,7 @@
 
 Same-cube and doubled-cube estimates for oscillation about the mean, and an estimate without mean subtraction for functions that vanish on a positive fraction of a cube.
 
+- [Averaging a single coordinate segment in a cube](averaging-a-single-coordinate-segment-in-a-cube.md)
 - [Poincaré estimate using the gradient on the same cube](same-cube-poincare-estimate.md)
 - [Weak cutoff extension with scale control on nested cubes](weak-cutoff-extension-with-scale-control-on-nested-cubes.md)
 - [Critical mean oscillation on a cube from its doubled gradient average](critical-mean-oscillation-on-a-cube-from-its-doubled-gradient-average.md)

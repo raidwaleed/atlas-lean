@@ -26,9 +26,10 @@ Section 11.1).
 ## Main definitions
 
 * `Policy k`: for each round and each history of the earlier arms and observed rewards, a
-  probability mass function on the arms.
+  probability mass function on the arms. `Policy k F` observes feedback of type `F` instead of a
+  real reward, as in partial monitoring, where the feedback is a signal; `Policy k = Policy k ℝ`.
 * `history x a`: the history `(a_1, x_{1,a_1}, …, a_n, x_{n,a_n})` of playing the arms `a` on
-  the table `x`.
+  the table `x`, a table of rewards or, in general, of feedback.
 * `actionLaw π x`: the law of the arms `(A_1, …, A_n)` chosen when `π` plays on `x`, a
   probability mass function on `Fin n → Fin k`, built by drawing one arm after the other.
 * `regret π x`: the regret `R_n(π, x)`, with the expectation `PMF.expect` under `actionLaw π x`.
@@ -85,20 +86,23 @@ mass function `π t h` on the arms: the law of the arm chosen next. The sequence
 rounds, so the same policy serves every horizon. No measurability is required: on a fixed reward
 table only finitely many histories occur. Rounds and arms are counted from `0`, the arm
 `i ∈ {1, …, k}` being stored as `i - 1`: `π t h` is the source's `π_{t+1}(· | h)`, which reads a
-history of `t` rounds. -/
-abbrev Policy (k : ℕ) : Type := (t : ℕ) → (Fin t → Fin k × ℝ) → PMF (Fin k)
+history of `t` rounds. With a type `F` of feedback, `Policy k F` reads histories of pairs
+`(a_s, y_s)` of the arm chosen and the feedback observed, for instance a signal in a
+partial-monitoring game; the default `F = ℝ` is the bandit's reward. -/
+abbrev Policy (k : ℕ) (F : Type := ℝ) : Type := (t : ℕ) → (Fin t → Fin k × F) → PMF (Fin k)
 
-variable {k n : ℕ}
+variable {k n : ℕ} {F : Type}
 
 /-- **History of play on a reward table.** The history of playing the arms `a = (a_1, …, a_n)` on
 the reward table `x = (x_{t,i})` is the sequence of pairs `(a_s, x_{s,a_s})` of the arm chosen and
 the reward observed in each round `s`: a policy that chooses these arms on `x` observes exactly
-this history. Rounds and arms are counted from `0`: the coordinate `s` holds round `s + 1`. -/
-def history (x : Fin n → Fin k → ℝ) (a : Fin n → Fin k) : Fin n → Fin k × ℝ :=
+this history. Rounds and arms are counted from `0`: the coordinate `s` holds round `s + 1`. The
+table may hold feedback of any type `F` instead of rewards. -/
+def history (x : Fin n → Fin k → F) (a : Fin n → Fin k) : Fin n → Fin k × F :=
   fun s ↦ (a s, x s (a s))
 
 @[simp]
-theorem history_apply (x : Fin n → Fin k → ℝ) (a : Fin n → Fin k) (s : Fin n) :
+theorem history_apply (x : Fin n → Fin k → F) (a : Fin n → Fin k) (s : Fin n) :
     history x a s = (a s, x s (a s)) := rfl
 
 /-- **Action law of a policy on a reward table.** Fix `k` arms, a horizon `n`, a real reward table
@@ -108,18 +112,19 @@ chooses when it plays on `x`: `A_1` has law `π_1(· | ∅)`, and given `A_1, �
 on `n`: the action law of `n + 1` rounds draws the first `n` arms from the action law of `n`
 rounds, then an arm from `π_{n+1}` at the history they produce, and appends it. For `n = 0` it is
 the point mass at the empty sequence. Rounds and arms are counted from `0`: the coordinate `t` of
-the arm sequence is `A_{t+1} - 1`. -/
-noncomputable def actionLaw (π : Policy k) :
-    {n : ℕ} → (Fin n → Fin k → ℝ) → PMF (Fin n → Fin k)
+the arm sequence is `A_{t+1} - 1`. The table may hold feedback of any type `F` instead of
+rewards; the policy then reads the feedback of the arms it chose. -/
+noncomputable def actionLaw (π : Policy k F) :
+    {n : ℕ} → (Fin n → Fin k → F) → PMF (Fin n → Fin k)
   | 0, _ => PMF.pure default
   | n + 1, x => (actionLaw π (Fin.init x)).bind fun a ↦
       (π n (history (Fin.init x) a)).map fun i ↦ (Fin.snoc a i : Fin (n + 1) → Fin k)
 
 @[simp]
-theorem actionLaw_zero (π : Policy k) (x : Fin 0 → Fin k → ℝ) :
+theorem actionLaw_zero (π : Policy k F) (x : Fin 0 → Fin k → F) :
     actionLaw π x = PMF.pure default := rfl
 
-theorem actionLaw_succ (π : Policy k) (x : Fin (n + 1) → Fin k → ℝ) :
+theorem actionLaw_succ (π : Policy k F) (x : Fin (n + 1) → Fin k → F) :
     actionLaw π x = (actionLaw π (Fin.init x)).bind fun a ↦
       (π n (history (Fin.init x) a)).map fun i ↦ (Fin.snoc a i : Fin (n + 1) → Fin k) := rfl
 
@@ -141,7 +146,7 @@ private theorem expect_bind {α β : Type*} [Finite α] [Finite β] [MeasurableS
 /- For a real-valued function `f` of the arms of `n + 1` rounds, its expectation under the action
 law is the expectation, under the action law of the first `n` rounds, of its expectation over the
 arm of the last round. -/
-theorem expect_actionLaw_succ (π : Policy k) (x : Fin (n + 1) → Fin k → ℝ)
+theorem expect_actionLaw_succ (π : Policy k F) (x : Fin (n + 1) → Fin k → F)
     (f : (Fin (n + 1) → Fin k) → ℝ) :
     (actionLaw π x).expect f = (actionLaw π (Fin.init x)).expect fun a ↦
       (π n (history (Fin.init x) a)).expect fun i ↦ f (Fin.snoc a i) := by
@@ -179,8 +184,8 @@ private theorem map_snoc_apply (p : PMF (Fin k)) (b : Fin n → Fin k) (a : Fin 
 
 /- The mass of an arm sequence under the action law is the product, over the rounds, of the
 probability that the policy gives its arm at the history of the earlier rounds. -/
-theorem actionLaw_apply (π : Policy k) :
-    ∀ {n : ℕ} (x : Fin n → Fin k → ℝ) (a : Fin n → Fin k),
+theorem actionLaw_apply (π : Policy k F) :
+    ∀ {n : ℕ} (x : Fin n → Fin k → F) (a : Fin n → Fin k),
       actionLaw π x a = ∏ t : Fin n, π t (Fin.take t t.isLt.le (history x a)) (a t)
   | 0, x, a => by
     rw [actionLaw_zero, Fin.prod_univ_zero, Subsingleton.elim a default, PMF.pure_apply_self]
@@ -193,7 +198,7 @@ theorem actionLaw_apply (π : Policy k) :
 
 /- Forgetting the last arm maps the action law of `n + 1` rounds to the action law of the first `n`
 rounds. -/
-private theorem map_init_actionLaw (π : Policy k) (x : Fin (n + 1) → Fin k → ℝ) :
+private theorem map_init_actionLaw (π : Policy k F) (x : Fin (n + 1) → Fin k → F) :
     (actionLaw π x).map Fin.init = actionLaw π (Fin.init x) := by
   rw [actionLaw_succ, PMF.map_bind]
   simp_rw [PMF.map_comp]
@@ -206,8 +211,8 @@ private theorem map_init_actionLaw (π : Policy k) (x : Fin (n + 1) → Fin k �
 
 /- The marginal of the action law on the first `m` arms is the action law of the first `m` rounds
 of the table. -/
-theorem map_take_actionLaw (π : Policy k) :
-    ∀ {n : ℕ} (x : Fin n → Fin k → ℝ) (m : ℕ) (hm : m ≤ n),
+theorem map_take_actionLaw (π : Policy k F) :
+    ∀ {n : ℕ} (x : Fin n → Fin k → F) (m : ℕ) (hm : m ≤ n),
       (actionLaw π x).map (Fin.take m hm) = actionLaw π (Fin.take m hm x)
   | 0, x, m, hm => by
     obtain rfl : m = 0 := Nat.le_zero.1 hm
@@ -237,7 +242,7 @@ Then:
 
 Rounds and arms are counted from `0`: the factor of round `t + 1` is `π t` at the history of the
 first `t` rounds, `Fin.take t _ (history x a)`, evaluated at the arm `a t`. -/
-theorem actionLaw_eq_prod (π : Policy k) (x : Fin n → Fin k → ℝ) :
+theorem actionLaw_eq_prod (π : Policy k F) (x : Fin n → Fin k → F) :
     (⇑(actionLaw π x) = fun a ↦ ∏ t : Fin n, π t (Fin.take t t.isLt.le (history x a)) (a t)) ∧
     ∑ a : Fin n → Fin k, ∏ t : Fin n, π t (Fin.take t t.isLt.le (history x a)) (a t) = 1 ∧
     ∀ (m : ℕ) (hm : m ≤ n),

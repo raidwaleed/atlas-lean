@@ -101,13 +101,14 @@ private noncomputable def unitAtom (τ : ℝ) : StieltjesFunction ℝ where
 private theorem unitAtom_dirac (τ : ℝ) : (unitAtom τ).measure = Measure.dirac τ := by
   apply Measure.ext_of_Ioc
   intro a b hab
+  have hU (s : ℝ) : unitAtom τ s = if s < τ then 0 else 1 := rfl
   rw [StieltjesFunction.measure_Ioc, Measure.dirac_apply' _ measurableSet_Ioc]
   by_cases ha : a < τ
   · by_cases hb : b < τ
-    · simp [unitAtom, mem_Ioc, ha, hb, not_le_of_gt hb]
-    · simp [unitAtom, mem_Ioc, ha, hb, le_of_not_gt hb]
+    · simp [hU, mem_Ioc, ha, hb, not_le_of_gt hb]
+    · simp [hU, mem_Ioc, ha, hb, le_of_not_gt hb]
   · have hb : ¬ b < τ := not_lt_of_ge ((le_of_not_gt ha).trans hab.le)
-    simp [unitAtom, mem_Ioc, ha, hb]
+    simp [hU, mem_Ioc, ha, hb]
 
 example : controlJump (fun (_ : Unit) (_ : Species 1) => unitAtom 0) 0 () 0 = 1 := by
   simp [controlJump, unitAtom_dirac]

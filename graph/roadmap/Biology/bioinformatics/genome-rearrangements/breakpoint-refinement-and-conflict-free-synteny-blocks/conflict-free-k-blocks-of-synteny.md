@@ -23,6 +23,8 @@ The source's claims beyond the statement above.
 2. See [marker order within a block](block-order.md), [uniqueness of the end anchors](exists-unique-end.md) and [orthologous ends](end-other.md).
 3. For $n$ anchors and fixed $k$, Lemaitre, Tannier, Gautier and Sagot (2008, Methods: building the synteny blocks, complexity paragraph) give a running time of $O(nk^2 + n\log n)$ for finding the $k$-blocks. Sorting determines the ranks. The graph $G_k$ has at most $kn$ arcs, and the conflict test for each arc examines at most $k$ other arcs or vertices.
 
+A single parameter $k$ serves both as the maximal rank difference for chaining and as a strict lower bound on block size; using the same value prevents a block from lying inside another and keeps components of fewer than $k$ anchors from causing type II conflicts. Conflicting arcs are discarded rather than resolved, which may shorten blocks; the shortened ends may be recovered by the subsequent alignment-based refinement of the region between consecutive blocks. Non-overlap and orthologous extremities are exactly what that refinement requires, since it aligns the sequence between two consecutive blocks with the sequences flanking their orthologues.
+
 ## Sources
 
 - C. Lemaitre, E. Tannier, C. Gautier, M.-F. Sagot, "Precise detection of rearrangement breakpoints in mammalian chromosomes", BMC Bioinformatics (2008), Methods: building the synteny blocks (description, conflicts of types I and II, Figs. 2–3, complexity), <https://doi.org/10.1186/1471-2105-9-286>, PMCID PMC2443379.

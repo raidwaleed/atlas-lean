@@ -24,5 +24,5 @@ At $k=0$ the sum consists of the single product of the two zeroth Fitting ideals
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), part (2); [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1437-L1443).
-- The Stacks Project Authors, [Tag 07Z7](https://stacks.math.columbia.edu/tag/07Z7), part (4), minor ideals of a block diagonal matrix; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1336-L1345).
+- The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), part (2); source at 58aa52616ac4 (more-algebra.tex, lines 1437–1443).
+- The Stacks Project Authors, [Tag 07Z7](https://stacks.math.columbia.edu/tag/07Z7), part (4), minor ideals of a block diagonal matrix; source at 58aa52616ac4 (more-algebra.tex, lines 1336–1345).

@@ -45,7 +45,7 @@ $$
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, Part I](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=704), UC San Diego lecture notes, June 9, 2003, §32.3, Corollary 32.13(1)–(2), equations (32.14)–(32.15) and proof of item 2, printed p. 690; Notation 32.1, p. 683, and §32.1, Definition 32.2, equations (32.2)–(32.3), p. 684. For Schwartz functions see §32.2, Definitions 32.5–32.6, p. 687.
+- Bruce K. Driver, *Analysis Tools with Applications*, Part I, UC San Diego lecture notes, June 9, 2003, §32.3, Corollary 32.13(1)–(2), equations (32.14)–(32.15) and proof of item 2, printed p. 690; Notation 32.1, p. 683, and §32.1, Definition 32.2, equations (32.2)–(32.3), p. 684. For Schwartz functions see §32.2, Definitions 32.5–32.6, p. 687.
 
 ## Related topics
 

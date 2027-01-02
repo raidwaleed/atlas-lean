@@ -29,6 +29,9 @@ import Mathlib.Tactic
 namespace NumberField
 open Module
 private abbrev L := CyclotomicField 23 ℚ
+-- `CyclotomicField` has its own scalar action of `ℚ`. It equals the one of the `ℚ`-algebra `L`,
+-- but not by unfolding instances alone, and Lean then misses the action of `L ≃ₐ[ℚ] L` on `L`.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
 private abbrev twoZ := Ideal.span {(2:ℤ)}
 private lemma no_norm_two {K : Type*} [Field K] [NumberField K] (hk : finrank ℚ K = 2)
     {θ : K} (ht : θ ^ 2 = -23) (x : 𝓞 K) : ((Algebra.norm ℤ x).natAbs)≠2 := by
@@ -99,7 +102,7 @@ private lemma dyadic_tower (K : IntermediateField ℚ L) (hk : finrank ℚ K = 2
   intro q; let : twoZ.IsMaximal := Int.ideal_span_isMaximal_of_prime 2
   let : P.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal P twoZ
   let : P.LiesOver q := ⟨rfl⟩
-  let : q.IsPrime := Ideal.comap_isPrime _ P
+  let : q.IsPrime := Ideal.comap_isPrime P _
   let : q.LiesOver twoZ := Ideal.under_liesOver_of_liesOver _ _ _
   let : q.IsMaximal := Ideal.IsMaximal.of_liesOver_isMaximal q twoZ
   have hq : q ∈ nonZeroDivisors (Ideal (𝓞 K)) := mem_nonZeroDivisors_of_ne_zero

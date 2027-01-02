@@ -339,14 +339,24 @@ private noncomputable def thetaHat (n₁ n₂ : ℕ) (ω : (ℕ → Fin 3) × (�
 private noncomputable def theta (π : Fin 3 → ℝ) (pY : ℝ) : W :=
   WithLp.toLp 2 (WithLp.toLp 2 π, pY)
 
-private theorem measurable_thetaHat (n₁ n₂ : ℕ) : Measurable (thetaHat n₁ n₂) := by
-  have h : thetaHat n₁ n₂ = (fun c : (Fin 3 → ℕ) × ℕ => (WithLp.toLp 2
-      (WithLp.toLp 2 (freqHat n₁ c.1), freqYHat n₂ c.2) : W)) ∘
-      fun ω => (fcount n₁ ω.1, mcount n₂ ω.2) := rfl
-  rw [h]
-  exact (measurable_of_countable _).comp
-    (((measurable_fcount n₁).comp measurable_fst).prodMk
-      ((measurable_mcount n₂).comp measurable_snd))
+private theorem measurable_counts (n₁ n₂ : ℕ) :
+    Measurable fun ω : (ℕ → Fin 3) × (ℕ → Bool) => (fcount n₁ ω.1, mcount n₂ ω.2) :=
+  ((measurable_fcount n₁).comp measurable_fst).prodMk ((measurable_mcount n₂).comp measurable_snd)
+
+private theorem measurable_comp_thetaHat {β : Type*} [MeasurableSpace β] (G : W → β)
+    (n₁ n₂ : ℕ) : Measurable fun ω => G (thetaHat n₁ n₂ ω) :=
+  (measurable_of_countable fun c : (Fin 3 → ℕ) × ℕ => G (WithLp.toLp 2
+    (WithLp.toLp 2 (freqHat n₁ c.1), freqYHat n₂ c.2))).comp (measurable_counts n₁ n₂)
+
+private theorem measurable_thetaHat (n₁ n₂ : ℕ) : Measurable (thetaHat n₁ n₂) :=
+  measurable_comp_thetaHat id n₁ n₂
+
+/-- If the total sample sizes `n₁ k + n₂ k` tend to infinity, then so do these totals as real
+numbers. -/
+private theorem tendsto_totalSize {n₁ n₂ : ℕ → ℕ}
+    (hN : Tendsto (fun k => n₁ k + n₂ k) atTop atTop) :
+    Tendsto (fun k => (n₁ k : ℝ) + n₂ k) atTop atTop :=
+  mod_cast tendsto_natCast_atTop_iff (R := ℝ).2 hN
 
 /-- Facts about sample sizes whose female proportion tends to `lam ∈ (0, 1)`. -/
 private theorem sampleSizes {n₁ n₂ : ℕ → ℕ} {lam : ℝ} (hl₀ : 0 < lam) (hl₁ : lam < 1)
@@ -356,38 +366,27 @@ private theorem sampleSizes {n₁ n₂ : ℕ → ℕ} {lam : ℝ} (hl₀ : 0 < l
       (∀ᶠ k in atTop, 0 < n₁ k ∧ 0 < n₂ k) ∧
       Tendsto (fun k => √((n₁ k : ℝ) + n₂ k) / √(n₁ k : ℝ)) atTop (𝓝 (√lam)⁻¹) ∧
       Tendsto (fun k => √((n₁ k : ℝ) + n₂ k) / √(n₂ k : ℝ)) atTop (𝓝 (√(1 - lam))⁻¹) := by
-  have hNr : Tendsto (fun k => ((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-    have := (tendsto_natCast_atTop_atTop (R := ℝ)).comp hN
-    refine this.congr fun k => ?_
-    simp
+  have hNr := tendsto_totalSize hN
   have hNpos : ∀ᶠ k in atTop, 0 < (n₁ k : ℝ) + n₂ k := hNr.eventually_gt_atTop 0
   have hlam₂ : Tendsto (fun k => (n₂ k : ℝ) / (n₁ k + n₂ k)) atTop (𝓝 (1 - lam)) := by
     refine (tendsto_const_nhds.sub hlam).congr' ?_
     filter_upwards [hNpos] with k hk
     field_simp
     ring
-  have hn₁r : Tendsto (fun k => (n₁ k : ℝ)) atTop atTop := by
-    refine (hlam.pos_mul_atTop hl₀ hNr).congr' ?_
-    filter_upwards [hNpos] with k hk
-    field_simp
-  have hn₂r : Tendsto (fun k => (n₂ k : ℝ)) atTop atTop := by
-    refine (hlam₂.pos_mul_atTop (by linarith) hNr).congr' ?_
-    filter_upwards [hNpos] with k hk
-    field_simp
-  have hn₁ : Tendsto n₁ atTop atTop := tendsto_natCast_atTop_iff.1 hn₁r
-  have hn₂ : Tendsto n₂ atTop atTop := tendsto_natCast_atTop_iff.1 hn₂r
-  have hpos : ∀ᶠ k in atTop, 0 < n₁ k ∧ 0 < n₂ k :=
-    (hn₁.eventually_gt_atTop 0).and (hn₂.eventually_gt_atTop 0)
   have hratio : ∀ {m : ℕ → ℕ} {c : ℝ}, 0 < c →
-      Tendsto (fun k => (m k : ℝ) / (n₁ k + n₂ k)) atTop (𝓝 c) →
+      Tendsto (fun k => (m k : ℝ) / (n₁ k + n₂ k)) atTop (𝓝 c) → Tendsto m atTop atTop ∧
       Tendsto (fun k => √((n₁ k : ℝ) + n₂ k) / √(m k : ℝ)) atTop (𝓝 (√c)⁻¹) := by
     intro m c hc hm
-    have h := ((Real.continuous_sqrt.tendsto c).comp hm).inv₀ (Real.sqrt_pos.2 hc).ne'
-    refine h.congr' ?_
-    filter_upwards [hNpos] with k hk
-    simp only [Function.comp_apply]
-    rw [Real.sqrt_div' _ hk.le, inv_div]
-  exact ⟨hn₁, hn₂, hpos, hratio hl₀ hlam, hratio (by linarith) hlam₂⟩
+    refine ⟨tendsto_natCast_atTop_iff.1 ((hm.pos_mul_atTop hc hNr).congr' ?_),
+      (((Real.continuous_sqrt.tendsto c).comp hm).inv₀ (Real.sqrt_pos.2 hc).ne').congr' ?_⟩
+    · filter_upwards [hNpos] with k hk
+      field_simp
+    · filter_upwards [hNpos] with k hk
+      simp only [Function.comp_apply]
+      rw [Real.sqrt_div' _ hk.le, inv_div]
+  obtain ⟨hn₁, hr₁⟩ := hratio hl₀ hlam
+  obtain ⟨hn₂, hr₂⟩ := hratio (sub_pos.2 hl₁) hlam₂
+  exact ⟨hn₁, hn₂, (hn₁.eventually_gt_atTop 0).and (hn₂.eventually_gt_atTop 0), hr₁, hr₂⟩
 
 /-- The rescaling of the joint limit to the total sample size. -/
 private noncomputable def rescale (lam : ℝ) (w : W) : W :=
@@ -404,22 +403,13 @@ private theorem tendstoInDistribution_thetaHat (h0 : ∀ j, 0 ≤ π j) (h1 : �
       (((multivariateGaussian 0 (femaleCov π)).prod
         (gaussianReal 0 ((pY : ℝ) * (1 - pY)).toNNReal)).map (WithLp.toLp 2)) := by
   obtain ⟨hn₁, hn₂, hpos, ha, hb⟩ := sampleSizes hl₀ hl₁ hN hlam
-  set F : ℕ → (ℕ → Fin 3) → EuclideanSpace ℝ (Fin 3) := fun n ω => √(n : ℝ) •
-    (WithLp.toLp 2 (freqHat n (fcount n ω)) - WithLp.toLp 2 π) with hF_def
-  set M : ℕ → (ℕ → Bool) → ℝ := fun n ω => √(n : ℝ) * (freqYHat n (mcount n ω) - pY)
-    with hM_def
-  have hFm : ∀ n, Measurable (F n) := fun n =>
-    (measurable_of_countable (fun x : Fin 3 → ℕ => √(n : ℝ) •
-      (WithLp.toLp 2 (freqHat n x) - WithLp.toLp 2 π))).comp (measurable_fcount n)
-  have hMm : ∀ n, Measurable (M n) := fun n =>
-    (measurable_of_countable (fun y : ℕ => √(n : ℝ) * (freqYHat n y - pY))).comp
-      (measurable_mcount n)
   have hF := ((tendstoInDistribution_female h0 h1).2.comp_tendsto hn₁).comp_fst (maleDraws pY)
   have hM := ((tendstoInDistribution_male pY).comp_tendsto hn₂).comp_snd (femaleDraws h0 h1)
-  have hind : ∀ k, IndepFun (fun ω : (ℕ → Fin 3) × (ℕ → Bool) => F (n₁ k) ω.1)
-      (fun ω => M (n₂ k) ω.2) (jointDraws h0 h1 pY) := fun k =>
-    indepFun_prod (hFm (n₁ k)) (hMm (n₂ k))
-  have hJ := tendstoInDistribution_toLp_of_indepFun hF hM hind
+  have hJ := tendstoInDistribution_toLp_of_indepFun hF hM fun k =>
+    (indepFun_prod (measurable_fcount (n₁ k)) (measurable_mcount (n₂ k))).comp
+      (φ := fun x => √(n₁ k : ℝ) • (WithLp.toLp 2 (freqHat (n₁ k) x) - WithLp.toLp 2 π))
+      (ψ := fun y => √(n₂ k : ℝ) * (freqYHat (n₂ k) y - pY))
+      (measurable_of_countable _) (measurable_of_countable _)
   have hS := hJ.continuous_comp_prodMk_of_tendstoInMeasure_const
     (g := fun q : W × (ℝ × ℝ) => (WithLp.toLp 2 (q.2.1 • (WithLp.ofLp q.1).1,
       q.2.2 * (WithLp.ofLp q.1).2) : W)) (by fun_prop)
@@ -467,65 +457,38 @@ private noncomputable def diseqDeriv (π : Fin 3 → ℝ) (pY : ℝ) : W →L[�
     (((femaleAlleleFreq π)⁻¹ + (1 - femaleAlleleFreq π)⁻¹) • (cL 0 + (2 : ℝ)⁻¹ • cL 1) -
       (pY⁻¹ + (1 - pY)⁻¹) • yL)
 
+/-- For positive genotype probabilities `π` with sum `1`, the frequency of `A` in females lies in
+`(0, 1)`. -/
+private theorem femaleAlleleFreq_pos_lt_one (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1) :
+    0 < femaleAlleleFreq π ∧ femaleAlleleFreq π < 1 := by
+  rw [Fin.sum_univ_three] at h1
+  constructor <;> rw [femaleAlleleFreq] <;> linarith [hπ 0, hπ 1, hπ 2]
+
+/-- The derivative of the log odds `log (L w) - log (1 - L w)` of a continuous linear functional `L`
+at a point `x` with `L x = c` and `0 < c < 1`. -/
+private theorem hasFDerivAt_logOdds (L : W →L[ℝ] ℝ) {x : W} {c : ℝ} (hc : L x = c)
+    (hc₀ : 0 < c) (hc₁ : c < 1) :
+    HasFDerivAt (fun w => Real.log (L w) - Real.log (1 - L w)) ((c⁻¹ + (1 - c)⁻¹) • L) x := by
+  subst hc
+  convert (L.hasFDerivAt.log hc₀.ne').sub
+    ((L.hasFDerivAt.const_sub 1).log (sub_pos.2 hc₁).ne') using 1
+  module
+
 private theorem hasFDerivAt_diseqMap {pY : ℝ} (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
     (hY₀ : 0 < pY) (hY₁ : pY < 1) :
     HasFDerivAt diseqMap (diseqDeriv π pY) (theta π pY) := by
-  have hp₀ : 0 < femaleAlleleFreq π := by
-    rw [femaleAlleleFreq]
-    linarith [hπ 0, hπ 1]
-  have hp₁ : femaleAlleleFreq π < 1 := by
-    rw [femaleAlleleFreq]
-    rw [Fin.sum_univ_three] at h1
-    linarith [hπ 1, hπ 2]
-  have hc : ∀ j, cL j (theta π pY) = π j := fun j => rfl
-  have hy : yL (theta π pY) = pY := rfl
+  obtain ⟨hp₀, hp₁⟩ := femaleAlleleFreq_pos_lt_one hπ h1
   have hlog : ∀ j, HasFDerivAt (fun w => Real.log (cL j w)) ((π j)⁻¹ • cL j) (theta π pY) :=
-    fun j => by
-      have := (cL j).hasFDerivAt.log (x := theta π pY) (by rw [hc]; exact (hπ j).ne')
-      rwa [hc] at this
-  have hf : HasFDerivAt (fun w => Real.log (cL 1 w) - (2 : ℝ)⁻¹ * (Real.log (cL 0 w) +
-      Real.log (cL 2 w)) - Real.log 2)
-      ((π 1)⁻¹ • cL 1 - (2 : ℝ)⁻¹ • ((π 0)⁻¹ • cL 0 + (π 2)⁻¹ • cL 2)) (theta π pY) :=
-    ((hlog 1).sub (((hlog 0).add (hlog 2)).const_mul _)).sub_const _
-  set pL : W →L[ℝ] ℝ := cL 0 + (2 : ℝ)⁻¹ • cL 1 with hpL
-  have hpθ : pL (theta π pY) = femaleAlleleFreq π := by
-    simp only [hpL, _root_.add_apply, _root_.smul_apply, hc,
-      smul_eq_mul, femaleAlleleFreq]
+    fun j => (cL j).hasFDerivAt.log (x := theta π pY) (hπ j).ne'
+  have hf := ((hlog 1).sub (((hlog 0).add (hlog 2)).const_mul (2 : ℝ)⁻¹)).sub_const (Real.log 2)
+  have hpθ : (cL 0 + (2 : ℝ)⁻¹ • cL 1) (theta π pY) = femaleAlleleFreq π := by
+    simp only [_root_.add_apply, _root_.smul_apply, cL_apply, theta, smul_eq_mul, femaleAlleleFreq]
     ring
-  have hlp : HasFDerivAt (fun w => Real.log (pL w)) ((femaleAlleleFreq π)⁻¹ • pL)
-      (theta π pY) := by
-    have := pL.hasFDerivAt.log (x := theta π pY) (by rw [hpθ]; exact hp₀.ne')
-    rwa [hpθ] at this
-  have hlq : HasFDerivAt (fun w => Real.log (1 - pL w)) ((1 - femaleAlleleFreq π)⁻¹ • -pL)
-      (theta π pY) := by
-    have := (pL.hasFDerivAt.const_sub 1).log (x := theta π pY)
-      (by rw [hpθ]; exact (sub_pos.2 hp₁).ne')
-    rwa [hpθ] at this
-  have hly : HasFDerivAt (fun w => Real.log (yL w)) (pY⁻¹ • yL) (theta π pY) := by
-    have := yL.hasFDerivAt.log (x := theta π pY) (by rw [hy]; exact hY₀.ne')
-    rwa [hy] at this
-  have hlz : HasFDerivAt (fun w => Real.log (1 - yL w)) ((1 - pY)⁻¹ • -yL) (theta π pY) := by
-    have := (yL.hasFDerivAt.const_sub 1).log (x := theta π pY)
-      (by rw [hy]; exact (sub_pos.2 hY₁).ne')
-    rwa [hy] at this
-  have hm := ((hlp.sub hlq).sub hly).add hlz
-  have hfun : diseqMap = fun w => (Real.log (cL 1 w) - (2 : ℝ)⁻¹ * (Real.log (cL 0 w) +
-      Real.log (cL 2 w)) - Real.log 2, Real.log (pL w) - Real.log (1 - pL w) -
-      Real.log (yL w) + Real.log (1 - yL w)) := by
-    funext w
-    simp only [diseqMap, femaleDiseq, sexDiseq, femaleAlleleFreq, cL_apply, yL_apply, hpL,
-      _root_.add_apply, _root_.smul_apply, smul_eq_mul]
-    congr 1
-    · ring
-    · ring_nf
-  rw [hfun]
-  convert hf.prodMk hm using 1
-  ext w
-  · simp [diseqDeriv]
-  · simp only [diseqDeriv, ContinuousLinearMap.prod_apply, _root_.sub_apply,
-      _root_.add_apply, _root_.smul_apply,
-      _root_.neg_apply, smul_eq_mul, hpL]
-    ring
+  have hm := (hasFDerivAt_logOdds _ hpθ hp₀ hp₁).sub (hasFDerivAt_logOdds yL rfl hY₀ hY₁)
+  refine (hf.prodMk hm).congr_of_eventuallyEq (.of_forall fun w => ?_)
+  simp only [diseqMap, femaleDiseq, sexDiseq, femaleAlleleFreq, cL_apply, yL_apply,
+    _root_.add_apply, _root_.smul_apply, smul_eq_mul, Pi.sub_apply, Pi.add_apply]
+  congr 1 <;> ring_nf
 
 private theorem quadForm_femaleCov (v : Fin 3 → ℝ) :
     v ⬝ᵥ (femaleCov π) *ᵥ v = ∑ j, π j * v j ^ 2 - (∑ j, π j * v j) ^ 2 := by
@@ -548,21 +511,16 @@ private theorem limitVar_identity {π : Fin 3 → ℝ} {pY lam t1 t2 : ℝ} (hπ
     (∑ j, π j * u j ^ 2 - (∑ j, π j * u j) ^ 2) + pY * (1 - pY) * v ^ 2 =
       femaleVar π lam * t1 ^ 2 + sexVar π pY lam * t2 ^ 2 := by
   intro p κ κY a b u v
+  obtain ⟨hp₀, hp₁⟩ : 0 < p ∧ p < 1 := femaleAlleleFreq_pos_lt_one hπ h1
   have h0 := hπ 0
   have h1' := hπ 1
   have h2 := hπ 2
   rw [Fin.sum_univ_three] at h1
   have hp : p = π 0 + π 1 / 2 := rfl
-  have hp₀ : 0 < p := by rw [hp]; linarith
-  have hp₁ : p < 1 := by rw [hp]; linarith
   have hκ : κ = 1 / (p * (1 - p)) := by
-    simp only [κ]
-    field_simp [(sub_pos.2 hp₁).ne']
-    ring
+    simp only [κ, inv_add_inv hp₀.ne' (sub_pos.2 hp₁).ne', add_sub_cancel]
   have hκY : κY = 1 / (pY * (1 - pY)) := by
-    simp only [κY]
-    field_simp [(sub_pos.2 hY₁).ne']
-    ring
+    simp only [κY, inv_add_inv hY₀.ne' (sub_pos.2 hY₁).ne', add_sub_cancel]
   have ha : a ^ 2 = 1 / lam := by
     simp only [a, inv_pow, Real.sq_sqrt hl₀.le, one_div]
   have hb : b ^ 2 = 1 / (1 - lam) := by
@@ -688,16 +646,6 @@ private theorem map_diseqDeriv_rescale (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j
   push_cast at hc ⊢
   linear_combination (-(1 : ℂ) / 2) * hc
 
-private theorem measurable_comp_thetaHat {β : Type*} [MeasurableSpace β] (G : W → β)
-    (n₁ n₂ : ℕ) : Measurable fun ω => G (thetaHat n₁ n₂ ω) := by
-  have h : (fun ω => G (thetaHat n₁ n₂ ω)) = (fun c : (Fin 3 → ℕ) × ℕ => G (WithLp.toLp 2
-      (WithLp.toLp 2 (freqHat n₁ c.1), freqYHat n₂ c.2))) ∘
-      fun ω => (fcount n₁ ω.1, mcount n₂ ω.2) := rfl
-  rw [h]
-  exact (measurable_of_countable _).comp
-    (((measurable_fcount n₁).comp measurable_fst).prodMk
-      ((measurable_mcount n₂).comp measurable_snd))
-
 -- Proposition 1 on the sampling space.
 private theorem tendstoInDistribution_diseqMap (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
     {pY : I} (hY₀ : 0 < (pY : ℝ)) (hY₁ : (pY : ℝ) < 1) {n₁ n₂ : ℕ → ℕ} {lam : ℝ}
@@ -710,13 +658,8 @@ private theorem tendstoInDistribution_diseqMap (hπ : ∀ j, 0 < π j) (h1 : ∑
         (gaussianReal 0 (sexVar π pY lam).toNNReal)) := by
   have h0 : ∀ j, 0 ≤ π j := fun j => (hπ j).le
   have hR := tendstoInDistribution_thetaHat h0 h1 pY hl₀ hl₁ hN hlam
-  have hr : Tendsto (fun k => √((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-    have hNr : Tendsto (fun k => ((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-      have := (tendsto_natCast_atTop_atTop (R := ℝ)).comp hN
-      refine this.congr fun k => ?_
-      simp
-    exact Real.tendsto_sqrt_atTop.comp hNr
-  have hd := hR.delta_method hr (hasFDerivAt_diseqMap hπ h1 hY₀ hY₁)
+  have hd := hR.delta_method (Real.tendsto_sqrt_atTop.comp (tendsto_totalSize hN))
+    (hasFDerivAt_diseqMap hπ h1 hY₀ hY₁)
     (fun k => (measurable_thetaHat _ _).aemeasurable)
     (fun k => (measurable_comp_thetaHat diseqMap _ _).aemeasurable)
   refine hd.congr_hasLaw ⟨hd.aemeasurable_limit, rfl⟩ ⟨aemeasurable_id, ?_⟩
@@ -734,10 +677,7 @@ private noncomputable def euclNormDeriv (q : ℝ × ℝ) : ℝ × ℝ →L[ℝ] 
 
 private theorem hasFDerivAt_euclNorm {q : ℝ × ℝ} (hq : 0 < euclNorm q) :
     HasFDerivAt euclNorm (euclNormDeriv q) q := by
-  have hpos : q.1 ^ 2 + q.2 ^ 2 ≠ 0 := by
-    intro h
-    rw [euclNorm, h, Real.sqrt_zero] at hq
-    exact lt_irrefl 0 hq
+  have hpos : q.1 ^ 2 + q.2 ^ 2 ≠ 0 := (Real.sqrt_pos.1 hq).ne'
   have hf : HasFDerivAt (fun x : ℝ × ℝ => x.1 ^ 2 + x.2 ^ 2)
       ((2 * q.1) • ContinuousLinearMap.fst ℝ ℝ ℝ + (2 * q.2) • ContinuousLinearMap.snd ℝ ℝ ℝ)
       q := by
@@ -745,9 +685,7 @@ private theorem hasFDerivAt_euclNorm {q : ℝ × ℝ} (hq : 0 < euclNorm q) :
     have h2 := (hasFDerivAt_snd (𝕜 := ℝ) (p := q)).pow 2
     refine (h1.add h2).congr_fderiv (ContinuousLinearMap.ext fun x => ?_)
     simp
-  have hs : √(q.1 ^ 2 + q.2 ^ 2) ≠ 0 := by
-    rw [euclNorm] at hq
-    exact hq.ne'
+  have hs : √(q.1 ^ 2 + q.2 ^ 2) ≠ 0 := hq.ne'
   refine (hf.sqrt hpos).congr_fderiv (ContinuousLinearMap.ext fun x => ?_)
   simp only [euclNormDeriv, euclNorm, _root_.add_apply, _root_.smul_apply,
     ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd', smul_eq_mul]
@@ -759,34 +697,17 @@ private theorem map_linear_prod_gaussianReal {σ1 σ2 : ℝ} (hσ1 : 0 ≤ σ1) 
     ((gaussianReal 0 σ1.toNNReal).prod (gaussianReal 0 σ2.toNNReal)).map
         (a • ContinuousLinearMap.fst ℝ ℝ ℝ + b • ContinuousLinearMap.snd ℝ ℝ ℝ) =
       gaussianReal 0 (a ^ 2 * σ1 + b ^ 2 * σ2).toNNReal := by
-  set γ := (gaussianReal 0 σ1.toNNReal).prod (gaussianReal 0 σ2.toNNReal)
-  set L : ℝ × ℝ →L[ℝ] ℝ := a • ContinuousLinearMap.fst ℝ ℝ ℝ + b • ContinuousLinearMap.snd ℝ ℝ ℝ
-  refine Measure.ext_of_charFun (funext fun t => ?_)
-  have hto : Measurable (WithLp.toLp 2 : ℝ × ℝ → WithLp 2 (ℝ × ℝ)) :=
-    (MeasurableEquiv.toLp 2 (ℝ × ℝ)).measurable
-  have hinner : ∀ z : ℝ × ℝ, inner ℝ (L z) t =
-      inner ℝ (WithLp.toLp 2 z) (WithLp.toLp 2 (t * a, t * b) : WithLp 2 (ℝ × ℝ)) := by
-    intro z
-    simp only [L, WithLp.prod_inner_apply, RCLike.inner_apply, conj_trivial, _root_.add_apply,
-      _root_.smul_apply, ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      smul_eq_mul]
-    ring
-  have h1 : charFun (γ.map L) t =
-      charFun (γ.map (WithLp.toLp 2)) (WithLp.toLp 2 (t * a, t * b)) := by
-    rw [charFun_apply, charFun_apply, integral_map L.continuous.aemeasurable (by fun_prop),
-      integral_map hto.aemeasurable (by fun_prop)]
-    exact integral_congr_ae (ae_of_all _ fun z => by
-      simp only
-      rw [hinner z])
-  have hab : 0 ≤ a ^ 2 * σ1 + b ^ 2 * σ2 := by positivity
-  rw [h1, charFun_prod, WithLp.ofLp_toLp, charFun_gaussianReal, charFun_gaussianReal,
-    charFun_gaussianReal]
-  simp only [Complex.ofReal_zero, mul_zero, zero_mul, zero_sub, Real.coe_toNNReal _ hσ1,
-    Real.coe_toNNReal _ hσ2, Real.coe_toNNReal _ hab]
-  rw [← Complex.exp_add]
+  have hX := gaussianReal_const_mul (measurePreserving_fst (μ := gaussianReal 0 σ1.toNNReal)
+    (ν := gaussianReal 0 σ2.toNNReal)).hasLaw a
+  have hY := gaussianReal_const_mul (measurePreserving_snd (μ := gaussianReal 0 σ1.toNNReal)
+    (ν := gaussianReal 0 σ2.toNNReal)).hasLaw b
+  refine (gaussianReal_add_gaussianReal_of_indepFun
+    (indepFun_prod (measurable_const_mul a) (measurable_const_mul b)) hX hY).trans ?_
   congr 1
-  push_cast
-  ring
+  · simp
+  · ext
+    have hab : 0 ≤ a ^ 2 * σ1 + b ^ 2 * σ2 := by positivity
+    simp [hσ1, hσ2, hab]
 
 -- Proposition 2 on the sampling space.
 private theorem tendstoInDistribution_euclNorm (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
@@ -799,13 +720,8 @@ private theorem tendstoInDistribution_euclNorm (hπ : ∀ j, 0 < π j) (h1 : ∑
       atTop id (fun _ => jointDraws (fun j => (hπ j).le) h1 pY)
       (gaussianReal 0 (distVar π pY lam).toNNReal) := by
   have hP1 := tendstoInDistribution_diseqMap hπ h1 hY₀ hY₁ hl₀ hl₁ hN hlam
-  have hr : Tendsto (fun k => √((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-    have hNr : Tendsto (fun k => ((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-      have := (tendsto_natCast_atTop_atTop (R := ℝ)).comp hN
-      refine this.congr fun k => ?_
-      simp
-    exact Real.tendsto_sqrt_atTop.comp hNr
-  have hd := hP1.delta_method hr (hasFDerivAt_euclNorm (q := diseqMap (theta π pY)) hΔ)
+  have hd := hP1.delta_method (Real.tendsto_sqrt_atTop.comp (tendsto_totalSize hN))
+    (hasFDerivAt_euclNorm (q := diseqMap (theta π pY)) hΔ)
     (fun k => (measurable_comp_thetaHat diseqMap _ _).aemeasurable)
     (fun k => (measurable_comp_thetaHat (fun w => euclNorm (diseqMap w)) _ _).aemeasurable)
   refine hd.congr_hasLaw ⟨hd.aemeasurable_limit, rfl⟩ ⟨aemeasurable_id, ?_⟩
@@ -823,12 +739,9 @@ private theorem tendstoInDistribution_euclNorm (hπ : ∀ j, 0 < π j) (h1 : ∑
   congr 2
   have hD : euclNorm (diseqMap (theta π pY)) = diseqDist π pY := rfl
   rw [hD, distVar]
-  have hsq : diseqDist π pY ^ 2 = femaleDiseq π ^ 2 + sexDiseq π pY ^ 2 := by
-    rw [diseqDist, Real.sq_sqrt (by positivity)]
+  have hsq : diseqDist π pY ^ 2 = femaleDiseq π ^ 2 + sexDiseq π pY ^ 2 :=
+    Real.sq_sqrt (Real.sqrt_pos.1 hΔ).le
   have hne : diseqDist π pY ≠ 0 := hΔ.ne'
-  have hne2 : femaleDiseq π ^ 2 + sexDiseq π pY ^ 2 ≠ 0 := by
-    rw [← hsq]
-    positivity
   simp only [diseqMap, theta, WithLp.ofLp_toLp, div_pow, ← hsq]
   field_simp
 
@@ -854,38 +767,17 @@ private theorem continuousAt_femaleVar {lam : ℝ} (hπ : ∀ j, 0 < π j) (hl�
   have h1 := (hπ 1).ne'
   have h2 := (hπ 2).ne'
   unfold femaleVar
-  have hc : ∀ j : Fin 3, ContinuousAt (fun q : (Fin 3 → ℝ) × ℝ => q.1 j) (π, lam) :=
-    fun j => ((continuous_apply j).comp continuous_fst).continuousAt
-  refine ContinuousAt.div (((continuousAt_const.sub (hc 1)).div
-    ((continuousAt_const.mul (hc 0)).mul (hc 2)) ?_).add (continuousAt_const.div (hc 1) h1))
-    continuousAt_snd hl₀.ne'
+  refine ContinuousAt.div (.add (.div (by fun_prop) (by fun_prop) ?_)
+    (.div (by fun_prop) (by fun_prop) h1)) (by fun_prop) hl₀.ne'
   change 4 * π 0 * π 2 ≠ 0
   exact mul_ne_zero (mul_ne_zero (by norm_num) h0) h2
 
 private theorem continuousAt_sexVar {pY lam : ℝ} (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
     (hY₀ : 0 < pY) (hY₁ : pY < 1) (hl₀ : 0 < lam) (hl₁ : lam < 1) :
     ContinuousAt (fun q : ((Fin 3 → ℝ) × ℝ) × ℝ => sexVar q.1.1 q.1.2 q.2) ((π, pY), lam) := by
-  have hp₀ : 0 < femaleAlleleFreq π := by
-    rw [femaleAlleleFreq]
-    linarith [hπ 0, hπ 1]
-  have hp₁ : femaleAlleleFreq π < 1 := by
-    rw [femaleAlleleFreq]
-    rw [Fin.sum_univ_three] at h1
-    linarith [hπ 1, hπ 2]
+  obtain ⟨hp₀, hp₁⟩ := femaleAlleleFreq_pos_lt_one hπ h1
   unfold sexVar femaleAlleleFreq
-  have hc : ∀ j : Fin 3, ContinuousAt (fun q : ((Fin 3 → ℝ) × ℝ) × ℝ => q.1.1 j)
-      ((π, pY), lam) :=
-    fun j => ((continuous_apply j).comp (continuous_fst.comp continuous_fst)).continuousAt
-  have hy : ContinuousAt (fun q : ((Fin 3 → ℝ) × ℝ) × ℝ => q.1.2) ((π, pY), lam) :=
-    (continuous_snd.comp continuous_fst).continuousAt
-  have hl : ContinuousAt (fun q : ((Fin 3 → ℝ) × ℝ) × ℝ => q.2) ((π, pY), lam) :=
-    continuous_snd.continuousAt
-  have hp : ContinuousAt (fun q : ((Fin 3 → ℝ) × ℝ) × ℝ => q.1.1 0 + q.1.1 1 / 2)
-      ((π, pY), lam) := (hc 0).add ((hc 1).div_const 2)
-  refine ContinuousAt.add (ContinuousAt.div ((((hc 0).add ((hc 1).div_const 4)).sub
-    (hp.pow 2))) ((hl.mul (hp.pow 2)).mul ((continuousAt_const.sub hp).pow 2)) ?_)
-    (continuousAt_const.div ((((continuousAt_const.sub hl).mul hy).mul
-      (continuousAt_const.sub hy))) ?_)
+  refine .add (.div (by fun_prop) (by fun_prop) ?_) (.div (by fun_prop) (by fun_prop) ?_)
   · rw [femaleAlleleFreq] at hp₀ hp₁
     change lam * (π 0 + π 1 / 2) ^ 2 * (1 - (π 0 + π 1 / 2)) ^ 2 ≠ 0
     exact mul_ne_zero (mul_ne_zero hl₀.ne' (pow_ne_zero _ hp₀.ne'))
@@ -913,22 +805,14 @@ private theorem continuousAt_tauMap {pY lam : ℝ} (hπ : ∀ j, 0 < π j) (h1 :
     (continuousAt_sexVar hπ h1 hY₀ hY₁ hl₀ hl₁).comp_of_eq
       (by fun_prop : Continuous fun q : W × ℝ =>
         ((WithLp.ofLp (WithLp.ofLp q.1).1, (WithLp.ofLp q.1).2), q.2)).continuousAt rfl
-  have hden : (diseqMap (theta π pY)).1 ^ 2 + (diseqMap (theta π pY)).2 ^ 2 ≠ 0 := by
-    have hsq : diseqDist π pY ^ 2 = (diseqMap (theta π pY)).1 ^ 2 +
-        (diseqMap (theta π pY)).2 ^ 2 := by
-      rw [diseqDist, Real.sq_sqrt (by positivity)]
-      rfl
-    rw [← hsq]
-    positivity
-  have h1' : ContinuousAt (fun q : W × ℝ => (diseqMap q.1).1) (theta π pY, lam) :=
-    continuous_fst.continuousAt.comp_of_eq hD rfl
-  have h2' : ContinuousAt (fun q : W × ℝ => (diseqMap q.1).2) (theta π pY, lam) :=
-    continuous_snd.continuousAt.comp_of_eq hD rfl
+  have hden : (diseqMap (theta π pY)).1 ^ 2 + (diseqMap (theta π pY)).2 ^ 2 ≠ 0 :=
+    (Real.sqrt_pos.1 hΔ).ne'
   have hin : ContinuousAt (fun q : W × ℝ => ((diseqMap q.1).1 ^ 2 *
       femaleVar (WithLp.ofLp (WithLp.ofLp q.1).1) q.2 + (diseqMap q.1).2 ^ 2 *
       sexVar (WithLp.ofLp (WithLp.ofLp q.1).1) (WithLp.ofLp q.1).2 q.2) /
       ((diseqMap q.1).1 ^ 2 + (diseqMap q.1).2 ^ 2)) (theta π pY, lam) :=
-    (((h1'.pow 2).mul hF).add ((h2'.pow 2).mul hS)).div ((h1'.pow 2).add (h2'.pow 2)) hden
+    (((hD.fst.pow 2).mul hF).add ((hD.snd.pow 2).mul hS)).div
+      ((hD.fst.pow 2).add (hD.snd.pow 2)) hden
   exact Real.continuous_sqrt.continuousAt.comp_of_eq hin rfl
 
 private theorem distVar_pos {pY lam : ℝ} (hπ : ∀ j, 0 < π j) (h1 : ∑ j, π j = 1)
@@ -936,16 +820,11 @@ private theorem distVar_pos {pY lam : ℝ} (hπ : ∀ j, 0 < π j) (h1 : ∑ j, 
     (hΔ : 0 < diseqDist π pY) : 0 < distVar π pY lam := by
   have hF := femaleVar_pos hπ h1 hl₀
   have hS := sexVar_pos hπ h1 hY₀ hY₁ hl₀ hl₁
-  have hsq : diseqDist π pY ^ 2 = femaleDiseq π ^ 2 + sexDiseq π pY ^ 2 := by
-    rw [diseqDist, Real.sq_sqrt (by positivity)]
-  have hden : 0 < femaleDiseq π ^ 2 + sexDiseq π pY ^ 2 := by
-    rw [← hsq]
-    positivity
   rw [distVar]
-  refine div_pos ?_ hden
+  refine div_pos ?_ (Real.sqrt_pos.1 hΔ)
   rcases (sq_nonneg (femaleDiseq π)).lt_or_eq with hf | hf
   · nlinarith [sq_nonneg (sexDiseq π pY)]
-  · have hm : 0 < sexDiseq π pY ^ 2 := by linarith
+  · have hm : 0 < sexDiseq π pY ^ 2 := by linarith [Real.sqrt_pos.1 hΔ]
     nlinarith [sq_nonneg (femaleDiseq π)]
 
 -- The lower tail of the limit law of the centred upper confidence bound.
@@ -981,12 +860,8 @@ private structure Setting (π : Fin 3 → ℝ) (pY : I) (n₁ n₂ : ℕ → ℕ
   ratio : Tendsto (fun k => (n₁ k : ℝ) / (n₁ k + n₂ k)) atTop (𝓝 lam)
 
 private theorem Setting.sqrt_size {pY : I} {n₁ n₂ : ℕ → ℕ} {lam : ℝ}
-    (hS : Setting π pY n₁ n₂ lam) : Tendsto (fun k => √((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-  have hNr : Tendsto (fun k => ((n₁ k : ℝ) + n₂ k)) atTop atTop := by
-    have := (tendsto_natCast_atTop_atTop (R := ℝ)).comp hS.size
-    refine this.congr fun k => ?_
-    simp
-  exact Real.tendsto_sqrt_atTop.comp hNr
+    (hS : Setting π pY n₁ n₂ lam) : Tendsto (fun k => √((n₁ k : ℝ) + n₂ k)) atTop atTop :=
+  Real.tendsto_sqrt_atTop.comp (tendsto_totalSize hS.size)
 
 /-- The consistency of the upper confidence bound. -/
 private theorem tendstoInMeasure_ucb {pY : I} {n₁ n₂ : ℕ → ℕ} {lam : ℝ}
@@ -1044,12 +919,8 @@ private theorem tendsto_reject_of_ne {pY : I} {n₁ n₂ : ℕ → ℕ} {lam : �
       simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, not_lt] at hω ⊢
       rw [Real.dist_eq, abs_of_nonneg (by linarith)]
       linarith
-    have heq : ∀ k, P.real {ω | ucb z (n₁ k) (n₂ k) ω < ε} =
-        1 - P.real {ω | ucb z (n₁ k) (n₂ k) ω < ε}ᶜ := fun k => by
-      rw [measureReal_compl (measurableSet_lt (measurable_ucb z _ _) measurable_const)]
-      simp
-    simp_rw [heq]
-    simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hc
+    simpa only [probReal_compl_eq_one_sub (measurableSet_lt (measurable_ucb z _ _)
+      measurable_const), sub_sub_cancel, sub_zero] using hc.const_sub 1
 
 /-- At the margin, the rejection probability tends to the nominal level. -/
 private theorem tendsto_reject_of_eq {pY : I} {n₁ n₂ : ℕ → ℕ} {lam : ℝ}
@@ -1106,19 +977,10 @@ private theorem tendsto_reject_of_eq {pY : I} {n₁ n₂ : ℕ → ℕ} {lam : �
     rw [show euclNorm (diseqMap (theta π pY)) = ε from hΔ]
     set D := euclNorm (diseqMap (thetaHat (n₁ k) (n₂ k) ω))
     set T := tauMap (thetaHat (n₁ k) (n₂ k) ω, l)
-    have e : c * (D + z * T / c - ε) = c * (D - ε) + z * T := by
-      field_simp
-      ring
-    constructor
-    · intro h
-      have := mul_lt_mul_of_pos_left (sub_neg.2 h) hk
-      rw [mul_zero, e] at this
-      exact this
-    · intro h
-      by_contra hc'
-      push Not at hc'
-      have := mul_nonneg hk.le (sub_nonneg.2 hc')
-      linarith
+    rw [← hc_def, ← sub_neg, ← smul_neg_iff_of_pos_left hk, smul_eq_mul]
+    congr! 1
+    field_simp
+    ring
   simp only [Function.comp_apply]
   rw [hset, Measure.map_apply hWm measurableSet_Iio, measureReal_def]
 
@@ -1183,10 +1045,6 @@ instance (n₁ n₂ : ℕ) (π : Fin 3 → ℝ) (h0 : ∀ j, 0 ≤ π j) (h1 : �
 section Public
 
 variable {π : Fin 3 → ℝ}
-
-private theorem measurable_counts (n₁ n₂ : ℕ) :
-    Measurable fun ω : (ℕ → Fin 3) × (ℕ → Bool) => (fcount n₁ ω.1, mcount n₂ ω.2) :=
-  ((measurable_fcount n₁).comp measurable_fst).prodMk ((measurable_mcount n₂).comp measurable_snd)
 
 private theorem map_counts (h0 : ∀ j, 0 ≤ π j) (h1 : ∑ j, π j = 1) (pY : I) (n₁ n₂ : ℕ) :
     (jointDraws h0 h1 pY).map (fun ω => (fcount n₁ ω.1, mcount n₂ ω.2)) =

@@ -13,24 +13,11 @@ Then every listed arc has its reverse listed, and $P$ fails
 [$2$-consistency](kconsistent.md) and hence [strong $2$-consistency](strongly-kconsistent.md).
 The assignment $x=0$ has no extension to $y$ satisfying both arcs.
 
-## Depends on
+## Proof sketch
 
-- [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
-- [Symmetric binary CSP](../ac-3-algorithm/symmetric.md)
-- [Node consistency](node-consistent.md)
-- [Arc consistency](../ac-3-algorithm/arc-consistent.md)
-- [k-consistency](kconsistent.md)
-- [Strong k-consistency of a binary CSP](strongly-kconsistent.md)
-
-## Proof depends on
-
-- [Partial solution](is-partial-solution.md)
-
-## Expansion
-
-Check that the two constraints violate symmetry and that each value has support on its
-outgoing arc. Verify that $x=0$ alone is a partial solution and that neither value of $y$
-extends it to a solution of both constraints.
+Argument given here; not taken from the source. Check that the two constraints violate symmetry and that each value has support on its
+outgoing arc (the same value from $x$, the opposite value from $y$). Verify that $x=0$ alone is a partial solution and that neither value of $y$
+extends it to a solution of both constraints: one requires $y=0$ and the other requires $y=1$.
 
 ## Sources
 

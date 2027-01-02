@@ -9,14 +9,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.SnakeCubeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # SNAKE CUBE belongs to NP
@@ -27,13 +22,8 @@ This module proves `snakeCube_mem_NP`: the decision problem `snakeCubeDec` of
 
 namespace MetaMathlibExt.Complexity.NPComplete.SnakeCube
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open ListChecks (distinctBy distinctBy_iff polyDistinctBy)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-
-private abbrev Word := List Bool
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 -- The certificate lists one entry per position of the chain: the coordinates of its cell, then
 -- the axis and sign of its entry face and of its exit face.
@@ -194,346 +184,80 @@ private theorem feasible_iff {N : ℕ} {syms : List Bool} (hlen : syms.length = 
       rw [List.getD_eq_getElem _ _ (by omega)]
       exact (symOk_iff _ _ _ _).mp hs
 
-/-! ### Reading entries from raw frames -/
+/-! ### The verifier on decoded entries -/
 
-/-- The cell triple read from the raw frames of a cell. -/
-private def readCell (c : Word) : ℕ × ℕ × ℕ :=
-  (decodeNat (firstFrame c), decodeNat (firstFrame (afterFrame c)),
-    decodeNat (afterFrame (afterFrame c)))
+/-- Accept exactly when the instance is well formed and the entries describe a folding of its
+chain. -/
+private def check (z : SnakeCubeInstance × List Entry) : Bool :=
+  @decide (WellFormed z.1 ∧ Fold z.1.1 z.1.2 z.2) (by unfold WellFormed Fold; infer_instance)
 
-/-- The axis and sign read from the raw frames of a face. -/
-private def readFace (f : Word) : ℕ × Bool :=
-  (decodeNat (firstFrame f), (afterFrame f).headD false)
-
-/-- The entry read from the raw frames of an entry. -/
-private def readEntry (r : Word) : Entry :=
-  (readCell (firstFrame r), readFace (firstFrame (afterFrame r)),
-    readFace (afterFrame (afterFrame r)))
-
-private theorem nat_of_decode {p : Word} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
-    decodeNat p = n :=
-  Option.some.inj h
-
-private theorem readFace_of_decode {f : Word} {a : ℕ × Bool} (h : bitDecode f = some a) :
-    readFace f = a := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  simp [readFace, nat_of_decode h₁, bool_eq_of_decode h₂]
-
-private theorem readEntry_of_decode {r : Word} {t : Entry} (h : bitDecode r = some t) :
-    readEntry r = t := by
-  obtain ⟨⟨x₀, x₁, x₂⟩, a, b⟩ := t
-  obtain ⟨hc, hf⟩ := decode_pair_fields h
-  obtain ⟨hx₀, hx⟩ := decode_pair_fields hc
-  obtain ⟨hx₁, hx₂⟩ := decode_pair_fields hx
-  obtain ⟨ha, hb⟩ := decode_pair_fields hf
-  simp [readEntry, readCell, nat_of_decode hx₀, nat_of_decode hx₁, nat_of_decode hx₂,
-    readFace_of_decode ha, readFace_of_decode hb]
-
--- A raw frame decoding to an entry is the self-delimiting frame of its cell, so it is nonempty.
-private theorem frames_of_decode {w : Word} {L : List Entry} (h : bitDecode w = some L) :
-    ∃ ps, undelimitBlocks w = some ps ∧ ps.map readEntry = L ∧ ∀ b ∈ ps, b ≠ [] := by
-  change (undelimitBlocks w).bind (List.mapM bitDecode) = some L at h
-  obtain ⟨ps, hp, hm⟩ := Option.bind_eq_some_iff.mp h
-  refine ⟨ps, hp, ?_⟩
-  clear h hp
-  replace hm := List.mapM_eq_some_iff_forall₂.mp hm
-  induction hm with
+private theorem chain_iff (L : List Entry) :
+    L.IsChain (fun t u => stepOk t u = true) ↔
+      (L.zip L.tail).all (fun p => stepOk p.1 p.2) = true := by
+  induction L with
   | nil => simp
-  | cons he _ ih =>
-    refine ⟨by simp [readEntry_of_decode he, ih.1], ?_⟩
-    simp only [List.forall_mem_cons]
-    refine ⟨?_, ih.2⟩
-    rintro rfl
-    have hnone : bitDecode (α := Entry) [] = none := rfl
-    simp [hnone] at he
+  | cons t L ih =>
+    cases L with
+    | nil => simp
+    | cons u L =>
+      simp only [List.isChain_cons_cons, List.tail_cons, List.zip_cons_cons, List.all_cons,
+        Bool.and_eq_true] at ih ⊢
+      rw [ih]
 
-/-! ### The verifier on raw bit strings -/
-
-/-- `symOk` holds for the first bit of `b` and the entry read from `r`. When `b` decodes to a
-symbol and `r` to an entry whose axes are below `3`, this says that the faces of that entry fit
-that symbol. -/
-private def symRaw (_ b r : Word) : Bool := symOk (b.headD false) (readEntry r)
-
-/-- `inRange` holds for the value of `n` and the entry read from `r`. When `n` decodes to `N` and
-`r` to an entry, this says that the coordinates of that entry are below `N` and its axes below
-`3`. -/
-private def rangeRaw (n r : Word) : Bool := inRange (decodeNat n) (readEntry r)
-
-/-- `b` is empty (the end marker), or `stepOk` holds for the entries read from `a` and `b`. When
-`a` and `b` decode to entries and the exit axis of the first is below `3`, this says that the
-second follows the first. -/
-private def stepRaw (_ a b : Word) : Bool := b.isEmpty || stepOk (readEntry a) (readEntry b)
-
-/-- The binary encoding of the cube of the value of `n`. -/
-private def cube (n : Word) : Word := encodeNat (decodeNat n * decodeNat n * decodeNat n)
-
--- The instance `x` is `delimit N ++ syms` and the certificate `w` lists the entries. Lockstep
--- with the symbols checks the number of entries; lockstep with the entries shifted by one, and
--- an empty end marker, checks consecutive entries.
-/-- The checks on an instance `x` and a certificate `w`. -/
-private def check (x w : Word) : Bool :=
-  decide (0 < decodeNat (firstFrame x)) &&
-    frameCountEq (cube (firstFrame x)) (afterFrame x) &&
-    all2 symRaw [] (afterFrame x) w &&
-    allF rangeRaw (firstFrame x) w &&
-    all2 stepRaw [] w (afterFrame w ++ delimit []) &&
-    distinctBy (fun r => readCell (firstFrame r)) w
-
-private theorem chain_iff (ps : List Word) (hne : ∀ b ∈ ps, b ≠ []) :
-    ((ps.zip (ps.tail ++ [[]])).all fun q => stepRaw [] q.1 q.2) = true ↔
-      (ps.map readEntry).IsChain (fun t u => stepOk t u = true) := by
-  induction ps with
-  | nil => simp
-  | cons a ps ih =>
-    cases ps with
-    | nil => simp [stepRaw]
-    | cons b ps =>
-      have hb : b ≠ [] := hne b (by simp)
-      specialize ih (fun z hz => hne z (List.mem_cons_of_mem _ hz))
-      simp only [List.tail_cons, List.cons_append, List.zip_cons_cons, List.all_cons,
-        Bool.and_eq_true, List.map_cons, List.isChain_cons_cons] at ih ⊢
-      rw [← ih]
-      simp [stepRaw, hb]
-
-private theorem check_iff {x w : Word} {N : ℕ} {syms : List Bool} {L : List Entry}
-    (hx : bitDecode x = some (N, syms)) (hw : bitDecode w = some L) :
-    check x w = true ↔ WellFormed (N, syms) ∧ Fold N syms L := by
-  obtain ⟨hn, hs⟩ := decode_pair_fields hx
-  have hN := nat_of_decode hn
-  obtain ⟨ps, hps, rfl, hne⟩ := frames_of_decode hw
-  have hshift : undelimitBlocks (afterFrame w ++ delimit []) = some (ps.tail ++ [[]]) := by
-    rw [blocks_decode_sound hps]
-    convert undelimitBlocks_flatten_delimit (ps.tail ++ [[]]) using 2
-    cases ps <;> simp
-  have hsym := all2_decode (P := symRaw) (Q := symOk) (c := []) hs hw fun _ _ _ _ ha hb => by
-    rw [symRaw, bool_eq_of_decode ha, readEntry_of_decode hb]
-    rfl
-  have hrange := allF_decode (P := rangeRaw) (Q := inRange N) (c := firstFrame x) hw
-    fun _ _ hb => by rw [rangeRaw, hN, readEntry_of_decode hb]
-  rw [check, frameCountEq_decode hs, hsym, hrange]
-  simp only [all2, hps, hshift, Bool.and_eq_true, decide_eq_true_eq, cube, decode_encodeNat, hN,
-    distinctBy_iff _ hps, List.length_append, List.length_tail, List.length_singleton,
-    List.length_map, chain_iff ps hne, WellFormed, Fold, List.map_map]
-  have hfst : (Prod.fst ∘ readEntry) = fun r => readCell (firstFrame r) := rfl
-  rw [hfst]
-  constructor
-  · rintro ⟨⟨⟨⟨⟨hpos, hcube⟩, hlen, hz⟩, hr⟩, _, hc⟩, hd⟩
-    exact ⟨⟨hpos, by rw [hcube]; ring⟩, hlen.symm, hr, hz, hc, hd⟩
-  · rintro ⟨⟨hpos, hcube⟩, hlen, hr, hz, hc, hd⟩
-    have hpos' : 0 < ps.length := by
-      rw [hlen, hcube]
-      exact pow_pos hpos 3
-    refine ⟨⟨⟨⟨⟨hpos, by rw [hcube]; ring⟩, hlen.symm, hz⟩, hr⟩, by omega, hc⟩, hd⟩
-
-/-! ### Polynomial time -/
-
-private theorem polyNatLtConst (j : ℕ) {a : Word → Word} (ha : IsPolyTime a) :
-    IsPolyTime fun s => decide (decodeNat (a s) < j) := by
-  simpa using polyNatLt ha (polyConst (encodeNat j))
-
-private theorem polyNatEqConst (j : ℕ) {a : Word → Word} (ha : IsPolyTime a) :
-    IsPolyTime fun s => decide (decodeNat (a s) = j) := by
-  simpa using polyNatEq ha (polyConst (encodeNat j))
-
-private theorem polyNatSucc {a b : Word → Word} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (decodeNat (b s) = decodeNat (a s) + 1) := by
-  have h := polyNatEq hb (polyEncodeAdd ha (polyConst (encodeNat 1)))
-  simpa using h
-
-private theorem polyAxisStep (j : ℕ) {A S X Y : Word → Word} (hA : IsPolyTime A)
-    (hS : IsPolyTime S) (hX : IsPolyTime X) (hY : IsPolyTime Y) :
-    IsPolyTime fun s => axisStep j (decodeNat (A s)) (decodeNat (X s)) (decodeNat (Y s))
-      ((S s).headD false) := by
-  have hj := polyNatEqConst j hA
-  have hs := polyHead hS
-  have h := combine Bool.or (combine Bool.and hj (combine Bool.or
-      (combine Bool.and hs (polyNatSucc hX hY))
-      (combine Bool.and (polyNotB hs) (polyNatSucc hY hX))))
-    (combine Bool.and (polyNotB hj) (polyNatEq hY hX))
-  exact h
-
-private theorem polyAcross {C D F : Word → Word} (hC : IsPolyTime C) (hD : IsPolyTime D)
-    (hF : IsPolyTime F) :
-    IsPolyTime fun s => across (readCell (C s)) (readFace (F s)) (readCell (D s)) := by
-  have F₁ := polyFirstFrame
-  have A₁ := polyAfterFrame
-  have ha := hF.comp F₁
-  have hs := hF.comp A₁
-  have h := combine Bool.and (combine Bool.and
-    (polyAxisStep 0 ha hs (hC.comp F₁) (hD.comp F₁))
-    (polyAxisStep 1 ha hs ((hC.comp A₁).comp F₁) ((hD.comp A₁).comp F₁)))
-    (polyAxisStep 2 ha hs ((hC.comp A₁).comp A₁) ((hD.comp A₁).comp A₁))
-  exact h
-
-private theorem polyStepOk {R R' : Word → Word} (hR : IsPolyTime R) (hR' : IsPolyTime R') :
-    IsPolyTime fun s => stepOk (readEntry (R s)) (readEntry (R' s)) := by
-  have F₁ := polyFirstFrame
-  have A₁ := polyAfterFrame
-  have exitR := (hR.comp A₁).comp A₁
-  have entryR' := (hR'.comp A₁).comp F₁
-  have h := combine Bool.and (combine Bool.and
-    (polyAcross (hR.comp F₁) (hR'.comp F₁) exitR)
-    (polyNatEq (entryR'.comp F₁) (exitR.comp F₁)))
-    (combine (fun u v => u == !v) (polyHead (entryR'.comp A₁)) (polyHead (exitR.comp A₁)))
-  exact h
-
-private theorem polySymOk {B R : Word → Word} (hB : IsPolyTime B) (hR : IsPolyTime R) :
-    IsPolyTime fun s => symOk ((B s).headD false) (readEntry (R s)) := by
-  have F₁ := polyFirstFrame
-  have A₁ := polyAfterFrame
-  have entry := (hR.comp A₁).comp F₁
-  have exit := (hR.comp A₁).comp A₁
-  have hb := polyHead hB
-  have same := polyNatEq (entry.comp F₁) (exit.comp F₁)
-  have h := combine Bool.or (combine Bool.and hb (polyNotB same))
-    (combine Bool.and (combine Bool.and (polyNotB hb) same)
-      (combine (fun u v => u == !v) (polyHead (entry.comp A₁)) (polyHead (exit.comp A₁))))
-  exact h
-
-private theorem polyInRange {M R : Word → Word} (hM : IsPolyTime M) (hR : IsPolyTime R) :
-    IsPolyTime fun s => inRange (decodeNat (M s)) (readEntry (R s)) := by
-  have F₁ := polyFirstFrame
-  have A₁ := polyAfterFrame
-  have cell := hR.comp F₁
-  have entry := (hR.comp A₁).comp F₁
-  have exit := (hR.comp A₁).comp A₁
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (polyNatLt (cell.comp F₁) hM) (polyNatLt ((cell.comp A₁).comp F₁) hM))
-    (polyNatLt ((cell.comp A₁).comp A₁) hM))
-    (polyNatLtConst 3 (entry.comp F₁))) (polyNatLtConst 3 (exit.comp F₁))
-  exact h
-
-private theorem polyCellEq :
-    IsPolyTime fun s => decide (readCell (firstFrame (firstFrame s)) =
-      readCell (firstFrame (afterFrame s))) := by
-  have F₁ := polyFirstFrame
-  have A₁ := polyAfterFrame
-  have c := F₁.comp F₁
-  have d := A₁.comp F₁
-  have h := combine Bool.and (combine Bool.and
-    (polyNatEq (c.comp F₁) (d.comp F₁)) (polyNatEq ((c.comp A₁).comp F₁) ((d.comp A₁).comp F₁)))
-    (polyNatEq ((c.comp A₁).comp A₁) ((d.comp A₁).comp A₁))
-  convert h using 2 with s
-  rw [Bool.eq_iff_iff]
-  simp only [readCell, Function.comp_apply, decide_eq_true_eq, Bool.and_eq_true, Prod.mk.injEq,
-    and_assoc]
-
-private theorem polyCheck {X W : Word → Word} (hX : IsPolyTime X) (hW : IsPolyTime W) :
-    IsPolyTime fun s => check (X s) (W s) := by
-  have F₁ := polyFirstFrame
-  have A₁ := polyAfterFrame
-  have hN := hX.comp F₁
-  have hcube : IsPolyTime fun s => cube (firstFrame (X s)) := by
-    have h := polyEncodeMul (polyEncodeMul hN hN) hN
-    simpa [cube, Function.comp_def] using h
-  have hpos : IsPolyTime fun s => decide (0 < decodeNat (firstFrame (X s))) := by
-    have h := polyNatLt (polyConst []) hN
-    have h0 : decodeNat ([] : Word) = 0 := rfl
-    simp only [h0, Function.comp_def] at h
-    exact h
-  have hsym : IsPolyTime fun s => symRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) := polySymOk (A₁.comp F₁) (A₁.comp A₁)
-  have hrange : IsPolyTime fun s => rangeRaw (firstFrame s) (afterFrame s) := polyInRange F₁ A₁
-  have hstep : IsPolyTime fun s => stepRaw (firstFrame s) (firstFrame (afterFrame s))
-      (afterFrame (afterFrame s)) :=
-    combine Bool.or ((A₁.comp A₁).comp polyIsEmpty) (polyStepOk (A₁.comp F₁) (A₁.comp A₁))
-  have h := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and hpos (polyFrameCountEq hcube (hX.comp A₁)))
-    (polyAll2 hsym (polyConst []) (hX.comp A₁) hW))
-    (polyAllF hrange hN hW))
-    (polyAll2 hstep (polyConst []) hW (polyAppend (hW.comp A₁) (polyConst (delimit [])))))
-    (polyDistinctBy (f := fun r => readCell (firstFrame r)) polyCellEq hW)
-  exact h
-
-/-- Reject undecodable instances and certificates before the checks. -/
-private def verify (q : Word × Word) : Bool :=
-  (bitDecode (α := SnakeCubeInstance) q.1).isSome &&
-    (bitDecode (α := List Entry) q.2).isSome && check q.1 q.2
-
-private theorem polyVerify : IsPolyTime verify := by
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have left := polyFirstFrame.comp unframe
-  have right := polyAfterFrame.comp unframe
-  have inst := polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_bool)
-  have face := polyDecodable_prod polyDecodable_nat polyDecodable_bool
-  have entry := polyDecodable_prod
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-    (polyDecodable_prod face face)
-  have decoded := combine Bool.and (inst _ left) (polyDecodable_list entry _ right)
-  refine polyFromRaw (combine Bool.and decoded (polyCheck left right)) ?_
-  rintro ⟨x, w⟩
-  have pair : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+attribute [local fun_prop] PolyRaw.zip PolyRaw.tail in
+private theorem polyCheck : PolyRaw check := by
+  unfold check WellFormed Fold
+  simp only [chain_iff, ← List.dedup_eq_self, Bool.decide_and, Bool.decide_coe]
+  unfold inRange symOk stepOk across axisStep
+  simp only [Bool.beq_eq_decide_eq, pow_succ, pow_zero, one_mul]
+  fun_prop
 
 /-! ### Certificate size -/
 
-private theorem size_le_of_lt {a m : ℕ} (h : a < m) : a.size ≤ m :=
-  Nat.size_le.mpr (h.trans (Nat.lt_two_pow_self))
-
-private theorem entry_length (t : Entry) :
-    (bitEncode t).length = 4 * t.1.1.size + 4 * t.1.2.1.size + 2 * t.1.2.2.size +
-      4 * t.2.1.1.size + 2 * t.2.2.1.size + 12 := by
-  obtain ⟨⟨a, b, c⟩, ⟨d, s⟩, ⟨e, u⟩⟩ := t
-  change (delimit (delimit (bitEncode a) ++ (delimit (bitEncode b) ++ bitEncode c)) ++
-    (delimit (delimit (bitEncode d) ++ bitEncode s) ++
-      (delimit (bitEncode e) ++ bitEncode u))).length = _
-  have hs : (bitEncode s).length = 1 := rfl
-  have hu : (bitEncode u).length = 1 := rfl
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode, hs, hu]
-  omega
-
-private theorem list_length_le (L : List Entry) (B : ℕ) (h : ∀ t ∈ L, (bitEncode t).length ≤ B) :
-    (bitEncode L).length ≤ L.length * (2 * B + 1) := by
-  induction L with
-  | nil => simp only [List.length_nil, Nat.zero_mul]; rfl
-  | cons t L ih =>
-    have ht := h t (by simp)
-    have hL := ih (fun u hu => h u (by simp [hu]))
-    change (delimit (bitEncode t) ++ bitEncode L).length ≤ _
-    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
-    omega
-
--- Every coordinate is below `N ≤ N³`, the number of symbols, and there are as many entries.
-private theorem cert_length_le {x : Word} {N : ℕ} {syms : List Bool} {L : List Entry}
-    (hx : bitDecode x = some (N, syms)) (hlen : syms.length = N ^ 3) (hF : Fold N syms L) :
-    (bitEncode L).length ≤ x.length * (2 * (10 * x.length + 24) + 1) := by
-  have hs := decoded_snd_list_length_le hx
-  have hN : N ≤ x.length := (Nat.le_self_pow (by norm_num) N).trans (hlen ▸ hs)
-  refine (list_length_le L _ fun t ht => ?_).trans
-    (Nat.mul_le_mul_right _ (hF.1 ▸ hs))
+-- In a folding, each coordinate uses at most `N.size` bits. The instance uses at least
+-- `2 * N.size` bits for its framed side length and at least one bit per symbol.
+private theorem cert_length_le {N : ℕ} {syms : List Bool} {L : List Entry} (hF : Fold N syms L) :
+    let n := (bitEncode (N, syms)).length
+    (bitEncode L).length ≤ n * (2 * (5 * n + 24) + 1) := by
+  dsimp only
+  have hlen : L.length ≤ (bitEncode (N, syms)).length :=
+    hF.1.le.trans ((PolyRaw.length_le_encode_list syms).trans
+      (PolyRaw.length_encode_snd_le (N, syms)))
+  refine (PolyRaw.length_encode_list_le L _ fun t ht => ?_).trans (Nat.mul_le_mul_right _ hlen)
   obtain ⟨⟨h₀, h₁, h₂⟩, ha, hb⟩ := inRange_iff.mp (List.all_eq_true.mp hF.2.1 t ht)
-  have s₀ := size_le_of_lt (h₀.trans_le hN)
-  have s₁ := size_le_of_lt (h₁.trans_le hN)
-  have s₂ := size_le_of_lt (h₂.trans_le hN)
+  have s₀ := Nat.size_le_size h₀.le
+  have s₁ := Nat.size_le_size h₁.le
+  have s₂ := Nat.size_le_size h₂.le
   have sa : t.2.1.1.size ≤ 2 := Nat.size_le.mpr (ha.trans_le (by norm_num))
   have sb : t.2.2.1.size ≤ 2 := Nat.size_le.mpr (hb.trans_le (by norm_num))
-  rw [entry_length]
+  simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode, PolyRaw.encode_bool,
+    List.length_singleton]
   omega
 
 /-- **SNAKE CUBE belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem snakeCube_mem_NP :
     snakeCubeDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.X * (2 * (10 * Polynomial.X + 24) + 1), verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := SnakeCubeInstance) x with
-  | none => simp [snakeCubeDec, verify, hx]
-  | some i =>
-    obtain ⟨N, syms⟩ := i
-    simp only [snakeCubeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hfeas⟩
-      obtain ⟨L, hL⟩ := (feasible_iff hwf.2).mp hfeas
-      refine ⟨bitEncode L, by simpa using cert_length_le hx hwf.2 hL, ?_⟩
-      have hc := (check_iff hx (bitDecode_bitEncode L)).mpr ⟨hwf, hL⟩
-      simp [verify, hx, hc]
-    · rintro ⟨w, _, hv⟩
-      cases hw : bitDecode (α := List Entry) w with
-      | none => simp [verify, hw] at hv
-      | some L =>
-        have hc : check x w = true := by simpa [verify, hx, hw] using hv
-        obtain ⟨hwf, hL⟩ := (check_iff hx hw).mp hc
-        exact ⟨hwf, (feasible_iff hwf.2).mpr ⟨L, hL⟩⟩
+  have face := polyCanonical_prod polyCanonical_nat polyCanonical_bool
+  have face' := polyDecodable_prod polyDecodable_nat polyDecodable_bool
+  have cell := polyCanonical_prod polyCanonical_nat
+    (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have cell' := polyDecodable_prod polyDecodable_nat
+    (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i : SnakeCubeInstance => WellFormed i ∧ SnakeCubeFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_list polyCanonical_bool))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_list polyDecodable_bool))
+    (polyCanonical_list (polyCanonical_prod cell (polyCanonical_prod face face)))
+    (polyDecodable_list (polyDecodable_prod cell' (polyDecodable_prod face' face')))
+    ?_ polyCheck ?_ (Polynomial.X * (2 * (5 * Polynomial.X + 24) + 1)) ?_
+  · intro x
+    cases h : bitDecode (α := SnakeCubeInstance) x <;> simp [snakeCubeDec, h]
+  · rintro ⟨N, syms⟩ L h
+    simp only [check, decide_eq_true_eq] at h
+    exact ⟨h.1, (feasible_iff h.1.2).mpr ⟨L, h.2⟩⟩
+  · rintro ⟨N, syms⟩ ⟨hwf, hfeas⟩
+    obtain ⟨L, hL⟩ := (feasible_iff hwf.2).mp hfeas
+    refine ⟨L, ?_, by simpa using cert_length_le hL⟩
+    simp [check, hwf, hL]
 
 end MetaMathlibExt.Complexity.NPComplete.SnakeCube

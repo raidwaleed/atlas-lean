@@ -44,24 +44,9 @@ theorem classSum_central (g h : G) :
     classSum (conjClass g) * MonoidAlgebra.of ℂ G h =
       MonoidAlgebra.of ℂ G h * classSum (conjClass g) := by
   simp only [classSum, Finset.sum_mul, Finset.mul_sum, ← map_mul]
-  refine Finset.sum_bij (fun x _ => h⁻¹ * x * h) ?_ ?_ ?_ ?_
-  · intro x hx
-    simpa using conj_mem_conjClass g h⁻¹ x hx
-  · intro a₁ _ a₂ _ heq
-    have h2 : h * (h⁻¹ * a₁ * h) * h⁻¹ = h * (h⁻¹ * a₂ * h) * h⁻¹ :=
-      congrArg (fun y => h * y * h⁻¹) heq
-    have e1 : h * (h⁻¹ * a₁ * h) * h⁻¹ = a₁ := by group
-    have e2 : h * (h⁻¹ * a₂ * h) * h⁻¹ = a₂ := by group
-    rw [e1, e2] at h2
-    exact h2
-  · intro y hy
-    refine ⟨h * y * h⁻¹, conj_mem_conjClass g h y hy, ?_⟩
-    show h⁻¹ * (h * y * h⁻¹) * h = y
-    group
-  · intro x hx
-    show MonoidAlgebra.of ℂ G (x * h) = MonoidAlgebra.of ℂ G (h * (h⁻¹ * x * h))
-    congr 1
-    group
+  refine Finset.sum_nbij' (fun x => h⁻¹ * x * h) (fun x => h * x * h⁻¹)
+    (fun x hx => by simpa using conj_mem_conjClass g h⁻¹ x hx)
+    (conj_mem_conjClass g h) ?_ ?_ ?_ <;> simp [mul_assoc]
 
 /-- **The class sum of the conjugacy class of an element is central.** Let $G$ be a finite group,
 let $g \in G$, and let $\widehat{C_g} = \sum_{x \in C_g} x$ be the sum, in the complex group
@@ -69,18 +54,10 @@ algebra $\mathbb{C}[G]$, of the elements of the conjugacy class $C_g$ of $g$. Th
 $w \widehat{C_g} = \widehat{C_g} w$ for every $w \in \mathbb{C}[G]$. -/
 theorem classSum_central' (g : G) (w : MonoidAlgebra ℂ G) :
     w * classSum (conjClass g) = classSum (conjClass g) * w := by
-  have hsingle : ∀ m r, MonoidAlgebra.single m r = r • MonoidAlgebra.of ℂ G m := by
-    intro m r
-    rw [MonoidAlgebra.of_apply, MonoidAlgebra.smul_single', mul_one]
-  induction w using MonoidAlgebra.induction with
-  | zero => simp
-  | single_add m r x _ _ ih =>
-    rw [add_mul, mul_add, ih]
-    have h1 : MonoidAlgebra.single m r * classSum (conjClass g)
-        = classSum (conjClass g) * MonoidAlgebra.single m r := by
-      rw [hsingle m r, smul_mul_assoc, (classSum_central g m).symm,
-        ← mul_smul_comm, ← hsingle m r]
-    rw [h1]
+  induction w using MonoidAlgebra.induction_on with
+  | of m => exact (classSum_central g m).symm
+  | add x y hx hy => rw [add_mul, mul_add, hx, hy]
+  | smul r x hx => rw [smul_mul_assoc, mul_smul_comm, hx]
 
 /-- **Chosen representative of a conjugacy class.** For each conjugacy class $K$ of a group $G$,
 the representative of $K$ is an element $g_K \in G$, fixed once and for all by choice, whose
@@ -116,50 +93,16 @@ theorem structConst_conj (gi gj u z : G) (h : IsConj u z) :
     structConst (conjClass gi) (conjClass gj) u =
       structConst (conjClass gi) (conjClass gj) z := by
   classical
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  have hc' : c⁻¹ * z * c = u := by
-    have h2 : c⁻¹ * (c * u * c⁻¹) * c = c⁻¹ * z * c :=
-      congrArg (fun w => c⁻¹ * w * c) hc
-    have e : c⁻¹ * (c * u * c⁻¹) * c = u := by group
-    rw [e] at h2
-    exact h2.symm
-  unfold structConst
-  refine Finset.card_bij' (fun p _ => (c * p.1 * c⁻¹, c * p.2 * c⁻¹))
-    (fun p _ => (c⁻¹ * p.1 * c, c⁻¹ * p.2 * c)) ?_ ?_ ?_ ?_
-  · intro p hp
-    obtain ⟨hpmem, hpeq⟩ := Finset.mem_filter.mp hp
-    obtain ⟨hx, hy⟩ := Finset.mem_product.mp hpmem
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
-    · simpa using conj_mem_conjClass gi c p.1 hx
-    · simpa using conj_mem_conjClass gj c p.2 hy
-    · change (c * p.1 * c⁻¹) * (c * p.2 * c⁻¹) = z
-      have e : (c * p.1 * c⁻¹) * (c * p.2 * c⁻¹) = c * (p.1 * p.2) * c⁻¹ := by group
-      rw [e, hpeq, hc]
-  · intro p hp
-    obtain ⟨hpmem, hpeq⟩ := Finset.mem_filter.mp hp
-    obtain ⟨hx, hy⟩ := Finset.mem_product.mp hpmem
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_product.mpr ⟨?_, ?_⟩, ?_⟩
-    · simpa using conj_mem_conjClass gi c⁻¹ p.1 hx
-    · simpa using conj_mem_conjClass gj c⁻¹ p.2 hy
-    · change (c⁻¹ * p.1 * c) * (c⁻¹ * p.2 * c) = u
-      have e : (c⁻¹ * p.1 * c) * (c⁻¹ * p.2 * c) = c⁻¹ * (p.1 * p.2) * c := by group
-      rw [e, hpeq, hc']
-  · intro p hp
-    change (c⁻¹ * (c * p.1 * c⁻¹) * c, c⁻¹ * (c * p.2 * c⁻¹) * c) = p
-    refine Prod.ext_iff.mpr ⟨?_, ?_⟩
-    · change c⁻¹ * (c * p.1 * c⁻¹) * c = p.1
-      group
-    · change c⁻¹ * (c * p.2 * c⁻¹) * c = p.2
-      group
-  · intro p hp
-    change (c * (c⁻¹ * p.1 * c) * c⁻¹, c * (c⁻¹ * p.2 * c) * c⁻¹) = p
-    refine Prod.ext_iff.mpr ⟨?_, ?_⟩
-    · change c * (c⁻¹ * p.1 * c) * c⁻¹ = p.1
-      group
-    · change c * (c⁻¹ * p.2 * c) * c⁻¹ = p.2
-      group
+  obtain ⟨c, rfl⟩ := isConj_iff.mp h
+  let e := MulAut.conj c
+  have hC (g x : G) : e x ∈ conjClass g ↔ x ∈ conjClass g :=
+    ⟨fun hx => by simpa [e, mul_assoc] using conj_mem_conjClass g c⁻¹ _ hx,
+      conj_mem_conjClass g c x⟩
+  refine Finset.card_equiv (e.toEquiv.prodCongr e.toEquiv) fun p => ?_
+  rw [Finset.mem_filter, Finset.mem_filter]
+  change p ∈ conjClass gi ×ˢ conjClass gj ∧ _ ↔
+    (e p.1, e p.2) ∈ conjClass gi ×ˢ conjClass gj ∧ e p.1 * e p.2 = e u
+  rw [Finset.mem_product, Finset.mem_product, hC, hC, ← map_mul, e.injective.eq_iff]
 
 omit [Fintype G] in
 /-- **Coefficients of a product of class sums.** Let $G$ be a group, let $C_i$ and $C_j$ be
@@ -169,19 +112,9 @@ the number of pairs $(x, y) \in C_i \times C_j$ with $x y = u$. -/
 theorem coeff_classSum_mul (Ci Cj : Finset G) (u : G) :
     (classSum Ci * classSum Cj).coeff u = (structConst Ci Cj u : ℂ) := by
   classical
-  have hmul : classSum Ci * classSum Cj
-      = ∑ x ∈ Ci, ∑ y ∈ Cj, MonoidAlgebra.single (x * y) 1 := by
-    simp only [classSum]
-    rw [Finset.sum_mul]
-    simp only [Finset.mul_sum]
-    simp only [MonoidAlgebra.of_apply, MonoidAlgebra.single_mul_single, mul_one]
-  rw [hmul]
-  simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply]
-  have hprod : (∑ p ∈ Ci ×ˢ Cj, (if p.1 * p.2 = u then (1 : ℂ) else 0))
-      = ∑ x ∈ Ci, ∑ y ∈ Cj, (if x * y = u then (1 : ℂ) else 0) :=
-    Finset.sum_product Ci Cj _
-  rw [← hprod, Finset.sum_boole]
+  simp only [classSum, Finset.sum_mul_sum, ← Finset.sum_product', MonoidAlgebra.of_apply,
+    MonoidAlgebra.single_mul_single, mul_one, MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm (a := u), Finset.sum_boole]
   rfl
 
 open Classical in
@@ -202,7 +135,7 @@ theorem classSum_mul (gi gj : G) :
   rw [coeff_classSum_mul]
   simp only [MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply,
     MonoidAlgebra.coeff_smul_apply, classSum, MonoidAlgebra.of_apply,
-    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq']
+    MonoidAlgebra.coeff_single, Finsupp.single_apply, Finset.sum_ite_eq]
   simp only [smul_eq_mul, mul_ite, mul_one, mul_zero, Set.mem_toFinset,
     ConjClasses.mem_carrier_iff_mk_eq]
   rw [Finset.sum_ite_eq]
@@ -219,7 +152,7 @@ theorem conjClass_eq_of_isConj {g1 g2 : G} (h : IsConj g1 g2) :
     conjClass g1 = conjClass g2 := by
   ext x
   rw [mem_conjClass_iff, mem_conjClass_iff]
-  exact ⟨fun hx => hx.trans h, fun hx => hx.trans (isConj_comm.mp h)⟩
+  exact ⟨fun hx => hx.trans h, fun hx => hx.trans h.symm⟩
 
 open Classical in
 /-- **Class sums of conjugacy classes are central.** Let $G$ be a finite group. For every

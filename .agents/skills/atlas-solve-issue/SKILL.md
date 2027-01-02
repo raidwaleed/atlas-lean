@@ -1,6 +1,6 @@
 ---
 name: atlas-solve-issue
-description: Use when you take an ATLAS task or GitHub issue as its author, from the pick to the merge, whether it states a result, proves one or changes the graph.
+description: Use when you take an ATLAS task or GitHub issue as its author, from the pick to the merge, whether you expand a page, formalize a result or take on assigned work.
 ---
 
 # Work on an ATLAS task or issue
@@ -17,7 +17,8 @@ orders the steps; each step's rules are on the page it links.
 
 1. Use the task or issue you were assigned or have already picked. With none, take what the
    [picker](../../../docs/contributing/picking-work.md#picking-a-task) offers; if you were
-   asked for graph work only, run `autoform task next --kind graph --json`.
+   asked for one kind only, run `autoform task next --kind expand --json` or
+   `autoform task next --kind formalize --json`.
    A review goes to [atlas-review-pr](../atlas-review-pr/SKILL.md).
 2. For a graph task (`phase: graph`), read the node's page and its annotation
    first ([Graph tasks](../../../docs/contributing/picking-work.md#graph-tasks)).
@@ -38,18 +39,18 @@ These rules hold for every change, graph work included:
   scan before every push.
 - Before you copy any words from a source, check
   [Sources and credits](../../../docs/contributing/sources.md).
-- Write Lean, scripts and Markdown to
+- Before writing Lean, scripts or Markdown, read and follow
   [Code style](../../../docs/contributing/code-style.md).
 - Follow [Working on a pull request](../../../docs/contributing/working.md);
   [Reviewing](../../../docs/contributing/reviewing.md) is the bar to meet.
 
 Then do the task:
 
-- **A statement or a proof:** follow
+- **A result to formalize:** state it if needed, then prove it, following
   [Statement and proof tasks](../../../docs/contributing/formalising.md#statement-and-proof-tasks).
   The result must pass
   [Mathematical faithfulness](../../../docs/contributing/formalising.md#mathematical-faithfulness).
-- **A graph task, or any change that makes the pull request a
+- **A page to expand, or any change that makes the pull request a
   [graph PR](../../../docs/contributing/working.md#graph-prs):** use
   [atlas-graph-pr](../atlas-graph-pr/SKILL.md).
 

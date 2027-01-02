@@ -11,7 +11,7 @@ for the [extension](moment-curve-extension-operator.md) along the
 [moment curve](../../../Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/moment-curve.md)
 over $J$. Fix $1\le t<\infty$ and a weight exponent $E\ge 100n$. For a ball
 $B^r\subset\mathbb R^n$ with center $c$ and radius $\delta^{-r}$, use the
-[weighted norm normalization](moment-curve-extension-operator.md) with exponent
+[normalized weighted norm](moment-curve-normalized-weighted-norm.md) with exponent
 $E$ in place of $100n$. Thus for $F=E_J^{(n)}g$,
 
 $$
@@ -45,6 +45,7 @@ Both the interval families and $E$ are implicit. Use the same $E$ on both sides 
 
 - [The moment curve](../../../Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/moment-curve.md)
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Normalized weighted norm for moment-curve decoupling](moment-curve-normalized-weighted-norm.md)
 - [Interval families for multiscale moment-curve decoupling](moment-curve-interval-families.md)
 
 ## Sources

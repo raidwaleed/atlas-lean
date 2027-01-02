@@ -18,14 +18,6 @@ $$
 
 **Properties:** $\mathcal{B}$ is jointly convex, positively $1$-homogeneous, and weakly-$*$ lower semicontinuous on $\mathcal{M}(Q) \times \mathcal{M}(Q; \mathbb{R}^d)$. Moreover, $\mathcal{B}(\rho, m) < \infty$ implies $\rho \ge 0$ and $m \ll \rho$ with Radon–Nikodym velocity $v = dm / d\rho$, in which case $\mathcal{B}(\rho, m) = \int_Q |v|^2\, d\rho$; in particular, when $\rho = dt \otimes \rho_t$ is a time-disintegrated curve of measures, $\mathcal{B}(\rho, m) = \int_0^1 \int_\Omega |v_t(x)|^2\, d\rho_t(x)\, dt$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J.-D. Benamou and Y. Brenier, [*A computational fluid mechanics solution to the Monge–Kantorovich mass transfer problem*](https://doi.org/10.1007/s002110050002), Numer. Math. 84(3) (2000), 375–393: Section 2.

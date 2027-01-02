@@ -1,7 +1,7 @@
 """Write the graph's published data from the Markdown vault: the whole-project map and the dependency catalog.
 
-The vault stays the source of truth. ``autoform render`` writes a derived, data-only folder, which the website
-(``web/``) reads as it is:
+The vault stays the source of truth. ``autoform render`` writes a derived, data-only folder, which a website
+reads as it is:
 
 - ``dependencies/map/data/``: the whole-project map, a level at a time (``autoform-project-map/v1``,
   :mod:`~autoform_cli.ui.project_map`), with the old addresses the move ledger keeps (:mod:`~autoform_cli.moved`);
@@ -13,7 +13,7 @@ The vault stays the source of truth. ``autoform render`` writes a derived, data-
 The book of MkDocs pages render once wrote is gone. Each article keeps the address the book gave it, its route,
 which the catalog, the map and the move ledger name, and the book's reading order still orders the catalog and the
 map's search (:mod:`~autoform_cli.ui.vault_pages`, :mod:`~autoform_cli.ui.book_order`). The user-facing rules are in
-``autoform_cli/reference/runtime-and-publication.md``.
+``docs/autoform/outputs.md``.
 """
 
 from __future__ import annotations

@@ -32,7 +32,7 @@ Source: ATLAS, *Conditional duality between channel identification and time deco
 crediting [A. A. Lazar and Y. B. Slutskiy, *Channel identification machines*
 (Definitions 1, 5, 6 and Eqs. (1)–(8)) (not read; unverified)][lazarSlutskiy2012channel]. -/
 @[expose] public def mode (T : ℝ) (l : ℤ) (t : ℝ) : ℂ :=
-  fourier l (t : AddCircle T) / (Real.sqrt T : ℂ)
+  AddCircle.fourier l (t : AddCircle T) / (Real.sqrt T : ℂ)
 
 /-- **Trigonometric input to a channel.** For real $T$, natural order $L$ and complex
 coefficients $c_l$ indexed by the integers, the value at real time $t$ is
@@ -60,7 +60,7 @@ crediting [A. A. Lazar and Y. B. Slutskiy, *Channel identification machines*
 variable {T : ℝ} {L : ℕ}
 
 private lemma continuous_mode (T : ℝ) (l : ℤ) : Continuous (mode T l) :=
-  ((fourier l).continuous.comp (AddCircle.continuous_mk' T)).div_const _
+  ((AddCircle.fourier l).continuous.comp (AddCircle.continuous_mk' T)).div_const _
 
 private lemma continuous_signal (T : ℝ) (L : ℕ) (c : ℤ → ℂ) : Continuous (signal T L c) :=
   continuous_finsetSum _ fun l _ ↦ continuous_const.mul (continuous_mode T l)
@@ -72,13 +72,13 @@ private def coeff (T : ℝ) (h : ℝ → ℂ) (l : ℤ) : ℂ :=
 private lemma coeff_mode (hT : 0 < T) (i j : ℤ) :
     coeff T (mode T i) j = if j = i then 1 else 0 := by
   let : Fact (0 < T) := ⟨hT⟩
-  have h := congrFun (fourierCoeff_fourier (T := T) i) j
-  rw [fourierCoeff_eq_intervalIntegral _ _ 0, zero_add, Pi.single_apply,
+  have h := congrFun (AddCircle.fourierCoeff_fourier (T := T) i) j
+  rw [AddCircle.fourierCoeff_eq_intervalIntegral _ _ 0, zero_add, Pi.single_apply,
     Complex.real_smul, Complex.ofReal_div, Complex.ofReal_one] at h
   rw [← h, ← intervalIntegral.integral_const_mul]
   apply intervalIntegral.integral_congr
   intro s _
-  simp only [mode, fourier_neg, smul_eq_mul, map_div₀, Complex.conj_ofReal]
+  simp only [mode, AddCircle.fourier_neg, smul_eq_mul, map_div₀, Complex.conj_ofReal]
   rw [div_mul_div_comm, ← Complex.ofReal_mul, Real.mul_self_sqrt hT.le]
   ring
 
@@ -116,7 +116,7 @@ private lemma filter_signal (hT : 0 < T) {h : ℝ → ℂ} (hh : IntervalIntegra
   intro s _
   apply congrArg (h s * ·)
   refine Finset.sum_congr rfl fun l _ ↦ ?_
-  rw [mode, AddCircle.coe_sub, AddCircle.fourier_sub_eq, fourier_neg, mode, mode,
+  rw [mode, AddCircle.coe_sub, AddCircle.fourier_sub_eq, AddCircle.fourier_neg, mode, mode,
     map_div₀, Complex.conj_ofReal]
   have hs : (Real.sqrt T : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hT).ne'
   field_simp

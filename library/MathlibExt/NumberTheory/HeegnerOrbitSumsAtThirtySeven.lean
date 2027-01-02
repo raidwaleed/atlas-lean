@@ -71,15 +71,57 @@ private lemma degField (f : Poly) (hf : Irreducible f) : Module.finrank ℚ
     (AdjoinRoot f)=f.natDegree :=
   (AdjoinRoot.powerBasis hf.ne_zero).finrank.trans (AdjoinRoot.powerBasis_dim hf.ne_zero)
 private local instance primeThree : Fact (Nat.Prime 3) := ⟨by decide⟩
+/-- For `f` over `ZMod 3` of prime degree `p`, if the adjoined root `a` satisfies `a^(3^p) = a`
+and `f` is coprime to `X^3 - X`, then `f` is irreducible. -/
+private lemma irreducible_of_root_pow_eq {p : ℕ} (hp : p.Prime) {f : (ZMod 3)[X]}
+    (hd : f.natDegree = p) (hf : AdjoinRoot.root f ^ (3 ^ p) = AdjoinRoot.root f)
+    (hc : IsCoprime f (X ^ 3 - X)) : Irreducible f := by
+  apply irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+  rw [hd, Nat.card_zmod]; refine ⟨hp.pos, ?_, ?_⟩
+  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub, map_pow, AdjoinRoot.mk_X, sub_eq_zero]; exact hf
+  · intro m dm ne
+    obtain rfl : m = 1 := ((Nat.dvd_prime hp).mp dm).resolve_right ne
+    rwa [pow_one]
+/-- The number 3 vanishes in every commutative algebra over `ZMod 3`. -/
+private lemma three_eq_zero (A : Type*) [CommRing A] [Algebra (ZMod 3) A] : (3 : A) = 0 := by
+  simpa only [map_ofNat, map_zero] using congrArg (algebraMap (ZMod 3) A) (by decide +kernel :
+    (3 : ZMod 3) = 0)
+/-- A monic integer polynomial that is irreducible modulo 3 is irreducible over `ℚ`. -/
+private lemma irreducible_rat_of_mod_three {f : ℤ[X]} (mo : f.Monic)
+    (h : Irreducible (f.map (Int.castRingHom (ZMod 3)))) :
+    Irreducible (f.map (Int.castRingHom ℚ)) :=
+  (IsPrimitive.Int.irreducible_iff_irreducible_map_cast mo.isPrimitive).mp
+    (Monic.irreducible_of_irreducible_map _ _ mo h)
+/-- One Euclidean step for resultants over `ℚ`: if `f = c r + g (a + b X)`, `g` has degree
+`n + 1` with leading coefficient `l`, `r` has degree `n` and `Res(g, r) = R`, then
+`Res(f, g) = c^(n+1) l^2 R`, with `f` taken in formal degree `n + 2`. -/
+private lemma resultant_euclid_step {f g r : Poly} {n : ℕ} {l R : ℚ} (c a b : ℚ)
+    (hg : g.natDegree = n + 1) (hr : r.natDegree = n) (hl : g.coeff (n + 1) = l)
+    (hR : g.resultant r (n + 1) n = R) (h : f = C c * r + g * (C a + C b * X)) :
+    f.resultant g (n + 2) (n + 1) = c ^ (n + 1) * l ^ 2 * R := by
+  have qd : (C a + C b * X).natDegree + (n + 1) ≤ n + 2 := by
+    have : (C a + C b * X).natDegree ≤ 1 := by compute_degree
+    omega
+  rw [h, Polynomial.resultant_add_mul_left _ _ _ _ _ qd hg.le, Polynomial.resultant_C_mul_left,
+    Polynomial.resultant_add_left_deg _ _ _ _ _ hr.le, hl, Polynomial.resultant_comm r g, hR,
+    (Nat.even_mul_succ_self n).neg_one_pow, (even_two.mul_left (n + 1)).neg_one_pow]
+  ring
+/-- If `f` over `ℚ` has degree `n + 1`, leading coefficient 1 and derivative `g`, and
+`Res(f, g) = R`, then the discriminant of `f` is `(-1)^((n+1)n/2) R`. -/
+private lemma discr_of_resultant_derivative {f g : Poly} {n : ℕ} {R : ℚ}
+    (hd : f.natDegree = n + 1) (hl : f.coeff (n + 1) = 1) (hg : f.derivative = g)
+    (hR : f.resultant g (n + 1) n = R) : f.discr = (-1) ^ ((n + 1) * n / 2) * R := by
+  have h := Polynomial.resultant_deriv (Polynomial.natDegree_pos_iff_degree_pos.mp
+    (by rw [hd]; exact n.succ_pos))
+  rw [hd, hg, Nat.add_sub_cancel, hR, Polynomial.leadingCoeff, hd, hl, mul_one] at h
+  rw [h, ← mul_assoc, ← mul_pow]; norm_num
 /-- The abscissa polynomial, of degree 3 over a nontrivial ring. -/
 public def d83F (R : Type*) [CommRing R] : R[X] := 4 + 10*X + 5*X^2 + X^3
 private lemma d83Deg (R : Type*) [CommRing R] [Nontrivial R] : (d83F R).natDegree=3 := by
   unfold d83F; compute_degree!
 private lemma d83Mod : Irreducible (d83F (ZMod 3)) := by
   let f := d83F (ZMod 3); let a := AdjoinRoot.root f
-  have p0 : (3:AdjoinRoot f)=0 := by
-    simpa only [map_ofNat,map_zero] using congrArg (AdjoinRoot.of f) (by decide +kernel :
-      (3:ZMod 3)=0)
+  have p0 := three_eq_zero (AdjoinRoot f)
   have rel : 4 + 10*a + 5*a^2 + a^3=0 := by
     have hm : (AdjoinRoot.mk f) f=0 := AdjoinRoot.mk_self
     change (AdjoinRoot.mk f) (4 + 10*X + 5*X^2 + X^3)=0 at hm
@@ -94,23 +136,14 @@ private lemma d83Mod : Irreducible (d83F (ZMod 3)) := by
     rw [show 3^3=(3^2)*3 by decide,pow_mul,h2]
     linear_combination (2 + 2*a^2 + 2*a^3)*rel+((-7)*a + 2*a^2 + (-10)*a^3 + (-2)*a^4 +
       (-4)*a^5 + 2*a^6)*p0
-  apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [d83Deg]; decide)).mpr
-  rw [d83Deg,Nat.card_zmod]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub,map_pow,AdjoinRoot.mk_X,sub_eq_zero]; exact h3
-  · intro m dm ne
-    obtain rfl : m=1 := ((Nat.dvd_prime (by decide : Nat.Prime 3)).mp dm).resolve_right ne
-    rw [pow_one]; have z : (3:(ZMod 3)[X])=0 := by
-      simpa only [map_ofNat,map_zero] using congrArg (C (R:=ZMod 3)) (by decide +kernel :
-        (3:ZMod 3)=0)
-    refine ⟨1 + 2*X + 2*X^2,X^2,?_⟩; unfold d83F
-    linear_combination (1 + 6*X + 11*X^2 + 10*X^3 + 4*X^4 + X^5)*z
+  refine irreducible_of_root_pow_eq (by decide) (d83Deg _) h3 ?_
+  have z := three_eq_zero (ZMod 3)[X]
+  refine ⟨1 + 2*X + 2*X^2,X^2,?_⟩; unfold d83F
+  linear_combination (1 + 6*X + 11*X^2 + 10*X^3 + 4*X^4 + X^5)*z
 private lemma d83Irr : Irreducible (d83F ℚ) := by
   have mo : (d83F ℤ).Monic := by unfold d83F; monicity!
-  have z : Irreducible (d83F ℤ) := by
-    apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 3)) _ mo
-    simpa [d83F,map_ofNat] using d83Mod
-  simpa [d83F,map_ofNat] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast
-    mo.isPrimitive).mp z
+  simpa [d83F,map_ofNat] using irreducible_rat_of_mod_three mo
+    (by simpa [d83F,map_ofNat] using d83Mod)
 /-- The chosen ordinate as a polynomial in the abscissa. -/
 public def d83Y : Poly := (-1) + (-3)*X + (-1)*X^2
 private def d83r0 : Poly :=
@@ -139,39 +172,18 @@ private lemma d83r3Lead : d83r3.coeff 0=1 := by
     coeff_one]
 private lemma d83rR2 : d83r2.resultant d83r3 1 0=1 := by
   rw [Polynomial.resultant_zero_right_deg,d83r3Lead]; norm_num
-private def d83rQ1 : Poly := C (71/25:ℚ) + C (3/5:ℚ)*X
-private lemma d83rR1 : d83r1.resultant d83r2 2 1=747 := by
-  have h : d83r1=C (747/25:ℚ)*d83r3+d83r2*d83rQ1 := by
-    apply Polynomial.funext; intro x; norm_num [d83r1,d83r2,d83rQ1,d83r3,eval_ofNat]; ring
-  have qd0 : d83rQ1.natDegree≤1 := by unfold d83rQ1; compute_degree
-  have qd : d83rQ1.natDegree+1≤2 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d83r2Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 2=0+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d83r3Deg),
-    d83r2Lead,Polynomial.resultant_comm d83r3 d83r2 0 1,d83rR2]; norm_num
-private def d83rQ0 : Poly := C (5/9:ℚ) + C (1/3:ℚ)*X
-private lemma d83rR0 : d83r0.resultant d83r1 3 2=332 := by
-  have h : d83r0=C (2/9:ℚ)*d83r2+d83r1*d83rQ0 := by
-    apply Polynomial.funext; intro x; norm_num [d83r0,d83r1,d83rQ0,d83r2,eval_ofNat]; ring
-  have qd0 : d83rQ0.natDegree≤1 := by unfold d83rQ0; compute_degree
-  have qd : d83rQ0.natDegree+2≤3 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d83r1Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 3=1+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d83r2Deg),
-    d83r1Lead,Polynomial.resultant_comm d83r2 d83r1 1 2,d83rR1]; norm_num
+private lemma d83rR1 : d83r1.resultant d83r2 2 1=747 :=
+  (resultant_euclid_step (747/25) (71/25) (3/5) d83r2Deg d83r3Deg d83r2Lead d83rR2 (by
+    apply Polynomial.funext; intro x
+    norm_num [d83r1,d83r2,d83r3,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d83rR0 : d83r0.resultant d83r1 3 2=332 :=
+  (resultant_euclid_step (2/9) (5/9) (1/3) d83r1Deg d83r2Deg d83r1Lead d83rR1 (by
+    apply Polynomial.funext; intro x
+    norm_num [d83r0,d83r1,d83r2,eval_ofNat]; ring)).trans (by norm_num)
 private lemma d83rDer : d83r0.derivative=d83r1 := by
   simp [d83r0,d83r1,derivative_add,derivative_mul,derivative_pow,derivative_ofNat,map_ofNat]; ring
-private lemma d83rDisc : d83r0.discr=(-332:ℚ) := by
-  have pos : 0<d83r0.degree := Polynomial.natDegree_pos_iff_degree_pos.mp (by rw [d83r0Deg]; decide)
-  have h := Polynomial.resultant_deriv pos
-  rw [d83r0Deg,d83rDer,show 3-1=2 by decide,d83rR0,Polynomial.leadingCoeff,d83r0Deg,
-    d83r0Lead] at h; norm_num at h ⊢; linarith
-private lemma d83rSep : d83r0.Separable := by
-  change IsCoprime d83r0 d83r0.derivative
-  by_contra h; have z := Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl (fun e => by
-      have h := d83r0Deg; rw [e] at h; simp at h),h⟩
-  change d83r0.resultant d83r0.derivative d83r0.natDegree d83r0.derivative.natDegree=0 at z
-  rw [d83r0Deg,d83rDer,d83r1Deg,d83rR0] at z; norm_num at z
+private lemma d83rDisc : d83r0.discr=(-332:ℚ) :=
+  (discr_of_resultant_derivative d83r0Deg d83r0Lead d83rDer d83rR0).trans (by norm_num)
 private lemma d83Discriminant : (d83F ℚ).discr=-332 := by
   rw [show d83F ℚ=d83r0 by unfold d83F d83r0; ring]; exact d83rDisc
 private lemma d83eq0 : inter d83Y=C (1:ℚ)*((d83F ℚ)*X) := by
@@ -190,9 +202,7 @@ private lemma d47Deg (R : Type*) [CommRing R] [Nontrivial R] : (d47F R).natDegre
   unfold d47F; compute_degree!
 private lemma d47Mod : Irreducible (d47F (ZMod 3)) := by
   let f := d47F (ZMod 3); let a := AdjoinRoot.root f
-  have p0 : (3:AdjoinRoot f)=0 := by
-    simpa only [map_ofNat,map_zero] using congrArg (AdjoinRoot.of f) (by decide +kernel :
-      (3:ZMod 3)=0)
+  have p0 := three_eq_zero (AdjoinRoot f)
   have rel : 1 + (-2)*a + a^2 + a^3 + (-1)*a^4 + a^5=0 := by
     have hm : (AdjoinRoot.mk f) f=0 := AdjoinRoot.mk_self
     change (AdjoinRoot.mk f) (1 + (-2)*X + X^2 + X^3 + (-1)*X^4 + X^5)=0 at hm
@@ -214,22 +224,13 @@ private lemma d47Mod : Irreducible (d47F (ZMod 3)) := by
     rw [show 3^5=(3^4)*3 by decide,pow_mul,h4]
     linear_combination (1 + a + a^2 + 2*a^3 + 2*a^6 + 2*a^7)*rel+(2*a + 5*a^2 + 7*a^3 +
       12*a^4 + 15*a^5 + 16*a^6 + 16*a^7 + 15*a^8 + 11*a^9 + 6*a^10 + 4*a^11 + 2*a^12)*p0
-  apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [d47Deg]; decide)).mpr
-  rw [d47Deg,Nat.card_zmod]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub,map_pow,AdjoinRoot.mk_X,sub_eq_zero]; exact h5
-  · intro m dm ne
-    obtain rfl : m=1 := ((Nat.dvd_prime (by decide : Nat.Prime 5)).mp dm).resolve_right ne
-    rw [pow_one]; have z : (3:(ZMod 3)[X])=0 := by
-      simpa only [map_ofNat,map_zero] using congrArg (C (R:=ZMod 3)) (by decide +kernel :
-        (3:ZMod 3)=0)
-    refine ⟨1,1 + X + 2*X^2,?_⟩; unfold d47F; linear_combination ((-1)*X + X^5)*z
+  refine irreducible_of_root_pow_eq (by decide) (d47Deg _) h5 ?_
+  have z := three_eq_zero (ZMod 3)[X]
+  refine ⟨1,1 + X + 2*X^2,?_⟩; unfold d47F; linear_combination ((-1)*X + X^5)*z
 private lemma d47Irr : Irreducible (d47F ℚ) := by
   have mo : (d47F ℤ).Monic := by unfold d47F; monicity!
-  have z : Irreducible (d47F ℤ) := by
-    apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 3)) _ mo
-    simpa [d47F,map_ofNat] using d47Mod
-  simpa [d47F,map_ofNat] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast
-    mo.isPrimitive).mp z
+  simpa [d47F,map_ofNat] using irreducible_rat_of_mod_three mo
+    (by simpa [d47F,map_ofNat] using d47Mod)
 /-- The chosen ordinate as a polynomial in the abscissa. -/
 public def d47Y : Poly := (-1) + X + X^4
 private def d47r0 : Poly :=
@@ -270,59 +271,26 @@ private lemma d47r5Lead : d47r5.coeff 0=1 := by
     coeff_one]
 private lemma d47rR4 : d47r4.resultant d47r5 1 0=1 := by
   rw [Polynomial.resultant_zero_right_deg,d47r5Lead]; norm_num
-private def d47rQ3 : Poly := 11 + (-22)*X
-private lemma d47rR3 : d47r3.resultant d47r4 2 1=6 := by
-  have h : d47r3=C 6*d47r5+d47r4*d47rQ3 := by
-    apply Polynomial.funext; intro x; norm_num [d47r3,d47r4,d47rQ3,d47r5,eval_ofNat]; ring
-  have qd0 : d47rQ3.natDegree≤1 := by unfold d47rQ3; compute_degree
-  have qd : d47rQ3.natDegree+1≤2 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d47r4Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 2=0+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d47r5Deg),
-    d47r4Lead,Polynomial.resultant_comm d47r5 d47r4 0 1,d47rR4]; norm_num
-private def d47rQ2 : Poly := C (27/22:ℚ) + C (3/11:ℚ)*X
-private lemma d47rR2 : d47r2.resultant d47r3 3 2=13254 := by
-  have h : d47r2=C (47/22:ℚ)*d47r4+d47r3*d47rQ2 := by
-    apply Polynomial.funext; intro x; norm_num [d47r2,d47r3,d47rQ2,d47r4,eval_ofNat]; ring
-  have qd0 : d47rQ2.natDegree≤1 := by unfold d47rQ2; compute_degree
-  have qd : d47rQ2.natDegree+2≤3 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d47r3Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 3=1+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d47r4Deg),
-    d47r3Lead,Polynomial.resultant_comm d47r4 d47r3 1 2,d47rR3]; norm_num
-private def d47rQ1 : Poly := C (-19/6:ℚ) + C (5/6:ℚ)*X
-private lemma d47rR1 : d47r1.resultant d47r2 4 3=34515625 := by
-  have h : d47r1=C (25/6:ℚ)*d47r3+d47r2*d47rQ1 := by
-    apply Polynomial.funext; intro x; norm_num [d47r1,d47r2,d47rQ1,d47r3,eval_ofNat]; ring
-  have qd0 : d47rQ1.natDegree≤1 := by unfold d47rQ1; compute_degree
-  have qd : d47rQ1.natDegree+3≤4 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d47r2Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 4=2+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d47r3Deg),
-    d47r2Lead,Polynomial.resultant_comm d47r3 d47r2 2 3,d47rR2]; norm_num
-private def d47rQ0 : Poly := C (-1/25:ℚ) + C (1/5:ℚ)*X
-private lemma d47rR0 : d47r0.resultant d47r1 5 4=2209 := by
-  have h : d47r0=C (1/25:ℚ)*d47r2+d47r1*d47rQ0 := by
-    apply Polynomial.funext; intro x; norm_num [d47r0,d47r1,d47rQ0,d47r2,eval_ofNat]; ring
-  have qd0 : d47rQ0.natDegree≤1 := by unfold d47rQ0; compute_degree
-  have qd : d47rQ0.natDegree+4≤5 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d47r1Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 5=3+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d47r2Deg),
-    d47r1Lead,Polynomial.resultant_comm d47r2 d47r1 3 4,d47rR1]; norm_num
+private lemma d47rR3 : d47r3.resultant d47r4 2 1=6 :=
+  (resultant_euclid_step 6 11 (-22) d47r4Deg d47r5Deg d47r4Lead d47rR4 (by
+    apply Polynomial.funext; intro x
+    norm_num [d47r3,d47r4,d47r5,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d47rR2 : d47r2.resultant d47r3 3 2=13254 :=
+  (resultant_euclid_step (47/22) (27/22) (3/11) d47r3Deg d47r4Deg d47r3Lead d47rR3 (by
+    apply Polynomial.funext; intro x
+    norm_num [d47r2,d47r3,d47r4,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d47rR1 : d47r1.resultant d47r2 4 3=34515625 :=
+  (resultant_euclid_step (25/6) (-19/6) (5/6) d47r2Deg d47r3Deg d47r2Lead d47rR2 (by
+    apply Polynomial.funext; intro x
+    norm_num [d47r1,d47r2,d47r3,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d47rR0 : d47r0.resultant d47r1 5 4=2209 :=
+  (resultant_euclid_step (1/25) (-1/25) (1/5) d47r1Deg d47r2Deg d47r1Lead d47rR1 (by
+    apply Polynomial.funext; intro x
+    norm_num [d47r0,d47r1,d47r2,eval_ofNat]; ring)).trans (by norm_num)
 private lemma d47rDer : d47r0.derivative=d47r1 := by
   simp [d47r0,d47r1,derivative_add,derivative_mul,derivative_pow,derivative_ofNat,map_ofNat]
-private lemma d47rDisc : d47r0.discr=2209 := by
-  have pos : 0<d47r0.degree := Polynomial.natDegree_pos_iff_degree_pos.mp (by rw [d47r0Deg]; decide)
-  have h := Polynomial.resultant_deriv pos
-  rw [d47r0Deg,d47rDer,show 5-1=4 by decide,d47rR0,Polynomial.leadingCoeff,d47r0Deg,
-    d47r0Lead] at h; norm_num at h ⊢; linarith
-private lemma d47rSep : d47r0.Separable := by
-  change IsCoprime d47r0 d47r0.derivative
-  by_contra h; have z := Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl (fun e => by
-      have h := d47r0Deg; rw [e] at h; simp at h),h⟩
-  change d47r0.resultant d47r0.derivative d47r0.natDegree d47r0.derivative.natDegree=0 at z
-  rw [d47r0Deg,d47rDer,d47r1Deg,d47rR0] at z; norm_num at z
+private lemma d47rDisc : d47r0.discr=2209 :=
+  (discr_of_resultant_derivative d47r0Deg d47r0Lead d47rDer d47rR0).trans (by norm_num)
 private lemma d47Discriminant : (d47F ℚ).discr=2209 := by
   rw [show d47F ℚ=d47r0 by unfold d47F d47r0; ring]; exact d47rDisc
 private def d47f1 : Poly := X^2 + X^3
@@ -353,9 +321,7 @@ private lemma d71Deg (R : Type*) [CommRing R] [Nontrivial R] : (d71F R).natDegre
   unfold d71F; compute_degree!
 private lemma d71Mod : Irreducible (d71F (ZMod 3)) := by
   let f := d71F (ZMod 3); let a := AdjoinRoot.root f
-  have p0 : (3:AdjoinRoot f)=0 := by
-    simpa only [map_ofNat,map_zero] using congrArg (AdjoinRoot.of f) (by decide +kernel :
-      (3:ZMod 3)=0)
+  have p0 := three_eq_zero (AdjoinRoot f)
   have rel : 1 + (-5)*a + 8*a^2 + (-1)*a^3 + (-10)*a^4 + 9*a^5 + (-2)*a^6 + a^7=0 := by
     have hm : (AdjoinRoot.mk f) f=0 := AdjoinRoot.mk_self
     change (AdjoinRoot.mk f) (1 + (-5)*X + 8*X^2 + (-1)*X^3 + (-10)*X^4 + 9*X^5 +
@@ -390,24 +356,15 @@ private lemma d71Mod : Irreducible (d71F (ZMod 3)) := by
     linear_combination (2 + 2*a^2 + 2*a^3 + 2*a^4 + 2*a^5 + a^6 + a^9 + 2*a^10 + a^11)*rel+(2
       + 11*a + 10*a^2 + 30*a^3 + 40*a^4 + 32*a^5 + 49*a^6 + 37*a^7 + 34*a^8 + 30*a^9 +
         21*a^10 + 12*a^11 + 7*a^12 + 7*a^13 + 7*a^14 + (-1)*a^16)*p0
-  apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [d71Deg]; decide)).mpr
-  rw [d71Deg,Nat.card_zmod]; constructor
-  · apply AdjoinRoot.mk_eq_zero.mp; rw [map_sub,map_pow,AdjoinRoot.mk_X,sub_eq_zero]; exact h7
-  · intro m dm ne
-    obtain rfl : m=1 := ((Nat.dvd_prime (by decide : Nat.Prime 7)).mp dm).resolve_right ne
-    rw [pow_one]; have z : (3:(ZMod 3)[X])=0 := by
-      simpa only [map_ofNat,map_zero] using congrArg (C (R:=ZMod 3)) (by decide +kernel :
-        (3:ZMod 3)=0)
-    refine ⟨1 + X + 2*X^2,2 + 2*X + 2*X^2 + X^3 + 2*X^4 + X^6,?_⟩; unfold d71F
-    linear_combination ((-2)*X + X^2 + (-1)*X^3 + 2*X^4 + (-1)*X^5 + (-4)*X^6 + 6*X^7 +
-      (-1)*X^8 + X^9)*z
+  refine irreducible_of_root_pow_eq (by decide) (d71Deg _) h7 ?_
+  have z := three_eq_zero (ZMod 3)[X]
+  refine ⟨1 + X + 2*X^2,2 + 2*X + 2*X^2 + X^3 + 2*X^4 + X^6,?_⟩; unfold d71F
+  linear_combination ((-2)*X + X^2 + (-1)*X^3 + 2*X^4 + (-1)*X^5 + (-4)*X^6 + 6*X^7 +
+    (-1)*X^8 + X^9)*z
 private lemma d71Irr : Irreducible (d71F ℚ) := by
   have mo : (d71F ℤ).Monic := by unfold d71F; monicity!
-  have z : Irreducible (d71F ℤ) := by
-    apply Monic.irreducible_of_irreducible_map (Int.castRingHom (ZMod 3)) _ mo
-    simpa [d71F,map_ofNat] using d71Mod
-  simpa [d71F,map_ofNat] using (IsPrimitive.Int.irreducible_iff_irreducible_map_cast
-    mo.isPrimitive).mp z
+  simpa [d71F,map_ofNat] using irreducible_rat_of_mod_three mo
+    (by simpa [d71F,map_ofNat] using d71Mod)
 /-- The chosen ordinate as a polynomial in the abscissa. -/
 public def d71Y : Poly := (-17) + 52*X + (-35)*X^2 + (-49)*X^3 + 74*X^4 + (-13)*X^5 + 9*X^6
 private def d71r0 : Poly :=
@@ -460,79 +417,37 @@ private lemma d71r7Lead : d71r7.coeff 0=1 := by
     coeff_one]
 private lemma d71rR6 : d71r6.resultant d71r7 1 0=1 := by
   rw [Polynomial.resultant_zero_right_deg,d71r7Lead]; norm_num
-private def d71rQ5 : Poly := C (1589254883/173738761:ℚ) + C (-178985/13181:ℚ)*X
-private lemma d71rR5 : d71r5.resultant d71r6 2 1=32035630225 := by
-  have h : d71r5=C (32035630225/173738761:ℚ)*d71r7+d71r6*d71rQ5 := by
-    apply Polynomial.funext; intro x; norm_num [d71r5,d71r6,d71rQ5,d71r7,eval_ofNat]; ring
-  have qd0 : d71rQ5.natDegree≤1 := by unfold d71rQ5; compute_degree
-  have qd : d71rQ5.natDegree+1≤2 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d71r6Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 2=0+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d71r7Deg),
-    d71r6Lead,Polynomial.resultant_comm d71r7 d71r6 0 1,d71rR6]; norm_num
-private def d71rQ4 : Poly := C (13488529877/32035630225:ℚ) + C (-109286/178985:ℚ)*X
-private lemma d71rR4 : d71r4.resultant d71r5 3 2=320952409406956353636 := by
-  have h : d71r4=C (17915144694/32035630225:ℚ)*d71r6+d71r5*d71rQ4 := by
-    apply Polynomial.funext; intro x; norm_num [d71r4,d71r5,d71rQ4,d71r6,eval_ofNat]; ring
-  have qd0 : d71rQ4.natDegree≤1 := by unfold d71rQ4; compute_degree
-  have qd : d71rQ4.natDegree+2≤3 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d71r5Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 3=1+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d71r6Deg),
-    d71r5Lead,Polynomial.resultant_comm d71r6 d71r5 1 2,d71rR5]; norm_num
-private def d71rQ3 : Poly := C (-58016857/5971714898:ℚ) + C (-849/54643:ℚ)*X
-private lemma d71rR3 : d71r3.resultant d71r4 4 3=89357277532510389482874 := by
-  have h : d71r3=C (17058957/5971714898:ℚ)*d71r5+d71r4*d71rQ3 := by
-    apply Polynomial.funext; intro x; norm_num [d71r3,d71r4,d71rQ3,d71r5,eval_ofNat]; ring
-  have qd0 : d71rQ3.natDegree≤1 := by unfold d71rQ3; compute_degree
-  have qd : d71rQ3.natDegree+3≤4 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d71r4Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 4=2+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d71r5Deg),
-    d71r4Lead,Polynomial.resultant_comm d71r5 d71r4 2 3,d71rR4]; norm_num
-private def d71rQ2 : Poly := C (1907/240267:ℚ) + C (17/283:ℚ)*X
-private lemma d71rR2 : d71r2.resultant d71r3 5 4=539287269436602216 := by
-  have h : d71r2=C (289/240267:ℚ)*d71r4+d71r3*d71rQ2 := by
-    apply Polynomial.funext; intro x; norm_num [d71r2,d71r3,d71rQ2,d71r4,eval_ofNat]; ring
-  have qd0 : d71rQ2.natDegree≤1 := by unfold d71rQ2; compute_degree
-  have qd : d71rQ2.natDegree+4≤5 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d71r3Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 5=3+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d71r4Deg),
-    d71r3Lead,Polynomial.resultant_comm d71r4 d71r3 3 4,d71rR3]; norm_num
-private def d71rQ1 : Poly := C (-32/867:ℚ) + C (7/102:ℚ)*X
-private lemma d71rR1 : d71r1.resultant d71r2 6 5=101100998844839 := by
-  have h : d71r1=C (49/1734:ℚ)*d71r3+d71r2*d71rQ1 := by
-    apply Polynomial.funext; intro x; norm_num [d71r1,d71r2,d71rQ1,d71r3,eval_ofNat]; ring
-  have qd0 : d71rQ1.natDegree≤1 := by unfold d71rQ1; compute_degree
-  have qd : d71rQ1.natDegree+5≤6 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d71r2Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 6=4+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d71r3Deg),
-    d71r2Lead,Polynomial.resultant_comm d71r3 d71r2 4 5,d71rR2]; norm_num
-private def d71rQ0 : Poly := C (-2/49:ℚ) + C (1/7:ℚ)*X
-private lemma d71rR0 : d71r0.resultant d71r1 7 6=357911 := by
-  have h : d71r0=C (1/49:ℚ)*d71r2+d71r1*d71rQ0 := by
-    apply Polynomial.funext; intro x; norm_num [d71r0,d71r1,d71rQ0,d71r2,eval_ofNat]; ring
-  have qd0 : d71rQ0.natDegree≤1 := by unfold d71rQ0; compute_degree
-  have qd : d71rQ0.natDegree+6≤7 := by omega
-  rw [h,Polynomial.resultant_add_mul_left _ _ _ _ _ qd (le_of_eq d71r1Deg),
-    Polynomial.resultant_C_mul_left]
-  rw [show 7=5+2 by decide,Polynomial.resultant_add_left_deg _ _ _ _ _ (le_of_eq d71r2Deg),
-    d71r1Lead,Polynomial.resultant_comm d71r2 d71r1 5 6,d71rR1]; norm_num
+private lemma d71rR5 : d71r5.resultant d71r6 2 1=32035630225 :=
+  (resultant_euclid_step (32035630225/173738761) (1589254883/173738761) (-178985/13181)
+    d71r6Deg d71r7Deg d71r6Lead d71rR6 (by
+    apply Polynomial.funext; intro x
+    norm_num [d71r5,d71r6,d71r7,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d71rR4 : d71r4.resultant d71r5 3 2=320952409406956353636 :=
+  (resultant_euclid_step (17915144694/32035630225) (13488529877/32035630225) (-109286/178985)
+    d71r5Deg d71r6Deg d71r5Lead d71rR5 (by
+    apply Polynomial.funext; intro x
+    norm_num [d71r4,d71r5,d71r6,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d71rR3 : d71r3.resultant d71r4 4 3=89357277532510389482874 :=
+  (resultant_euclid_step (17058957/5971714898) (-58016857/5971714898) (-849/54643)
+    d71r4Deg d71r5Deg d71r4Lead d71rR4 (by
+    apply Polynomial.funext; intro x
+    norm_num [d71r3,d71r4,d71r5,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d71rR2 : d71r2.resultant d71r3 5 4=539287269436602216 :=
+  (resultant_euclid_step (289/240267) (1907/240267) (17/283) d71r3Deg d71r4Deg d71r3Lead d71rR3 (by
+    apply Polynomial.funext; intro x
+    norm_num [d71r2,d71r3,d71r4,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d71rR1 : d71r1.resultant d71r2 6 5=101100998844839 :=
+  (resultant_euclid_step (49/1734) (-32/867) (7/102) d71r2Deg d71r3Deg d71r2Lead d71rR2 (by
+    apply Polynomial.funext; intro x
+    norm_num [d71r1,d71r2,d71r3,eval_ofNat]; ring)).trans (by norm_num)
+private lemma d71rR0 : d71r0.resultant d71r1 7 6=357911 :=
+  (resultant_euclid_step (1/49) (-2/49) (1/7) d71r1Deg d71r2Deg d71r1Lead d71rR1 (by
+    apply Polynomial.funext; intro x
+    norm_num [d71r0,d71r1,d71r2,eval_ofNat]; ring)).trans (by norm_num)
 private lemma d71rDer : d71r0.derivative=d71r1 := by
   simp [d71r0,d71r1,derivative_add,derivative_mul,derivative_pow,derivative_ofNat,map_ofNat]; ring
-private lemma d71rDisc : d71r0.discr=(-357911:ℚ) := by
-  have pos : 0<d71r0.degree := Polynomial.natDegree_pos_iff_degree_pos.mp (by rw [d71r0Deg]; decide)
-  have h := Polynomial.resultant_deriv pos
-  rw [d71r0Deg,d71rDer,show 7-1=6 by decide,d71rR0,Polynomial.leadingCoeff,d71r0Deg,
-    d71r0Lead] at h; norm_num at h ⊢; linarith
-private lemma d71rSep : d71r0.Separable := by
-  change IsCoprime d71r0 d71r0.derivative
-  by_contra h; have z := Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl (fun e => by
-      have h := d71r0Deg; rw [e] at h; simp at h),h⟩
-  change d71r0.resultant d71r0.derivative d71r0.natDegree d71r0.derivative.natDegree=0 at z
-  rw [d71r0Deg,d71rDer,d71r1Deg,d71rR0] at z; norm_num at z
+private lemma d71rDisc : d71r0.discr=(-357911:ℚ) :=
+  (discr_of_resultant_derivative d71r0Deg d71r0Lead d71rDer d71rR0).trans (by norm_num)
 private lemma d71Discriminant : (d71F ℚ).discr=-357911 := by
   rw [show d71F ℚ=d71r0 by unfold d71F d71r0; ring]; exact d71rDisc
 private def d71f1 : Poly := C (272/81:ℚ) + C (-355/81:ℚ)*X + C (-92/81:ℚ)*X^2 + C

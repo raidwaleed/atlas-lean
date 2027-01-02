@@ -21,13 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 1. A coercive sequentially weakly lower semicontinuous function on a reflexive Banach space attains its infimum
 2. Weak lower semicontinuity of lower semicontinuous convex functions on a Banach space by Mazur's lemma
 3. Takahashi's minimisation theorem in complete metric spaces
-4. Existence of efficient points in vector optimisation for a set compact relative to an ordering cone
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Stegall's variational principle on sets with the Radon–Nikodým property (58E30)
 - Borwein–Preiss smooth variational principle (58E30)
 - Deville–Godefroy–Zizler variational principle (58E30)
+- Existence of efficient points in nonempty compact or cone-compact sets for an order induced by a closed convex pointed cone (58E17)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -243,6 +243,7 @@ private noncomputable def mixer (k : ℕ) : unitaryGroup (I k) ℂ := ⟨mix, by
     by_cases jb : j = B₀ <;> by_cases jc : j = C₀ <;>
     simp_all [mix, B₀, C₀, eq_comm] <;> simpa [half] using twice_half.symm⟩
 
+set_option maxHeartbeats 800000 in
 private lemma canon_row {k : ℕ} (s t : ℝ) (i j : I k) : witness (canon s t : I k → ℂ) i j =
     if i = A₀ then (if j = A₀ then (s ^ 2 : ℝ) else 0 : ℂ)
     else if i = D₀ then (if j = D₀ then (t ^ 2 : ℝ) else 0 : ℂ)

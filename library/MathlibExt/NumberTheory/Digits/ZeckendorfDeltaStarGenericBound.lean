@@ -265,7 +265,7 @@ public theorem zeckendorfDeltaStar_lt_genericBound {L L' : List ℕ}
           (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' / Real.logb (Q' 0) (Q 0) := by
   obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
   obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
-  have hba := first_weight_lt hp hQ hQ'
+  have hba := hp.first_weight_lt hQ hQ'
   have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
   have hg' : Real.logb (Q' 0) (Q 0) < 1 :=
     (Real.logb_lt_iff_lt_rpow_of_base_lt_one hb hb' ha).mpr (by rwa [Real.rpow_one])

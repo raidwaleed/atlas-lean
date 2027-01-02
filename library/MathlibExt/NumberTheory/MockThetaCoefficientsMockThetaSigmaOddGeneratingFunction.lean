@@ -28,7 +28,8 @@ Let `P_σ(n)` be the coefficient of `q^n` in the sixth-order mock theta function
 generating function of the coefficients `P_σ(2n+1)` is `f_2^2 f_6^2 / (f_1^2 f_3)`, as an identity
 of integer power series with the denominator cleared.
 
-The proof is derived here. The source of the statement is credited in its docstring.
+The result is due to Biswas and Saikia (2025), credited in the docstring of the theorem; it is
+formalized here.
 -/
 
 open Finset PowerSeries

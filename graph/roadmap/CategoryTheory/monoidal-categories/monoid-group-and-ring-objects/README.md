@@ -2,6 +2,9 @@
 
 Monoid, comonoid, bimonoid and Hopf monoid objects and their commutative versions, group and normal subgroup objects, ring objects, convolution monoids, limits of internal algebraic objects, and their Yoneda embeddings.
 
+Mathematics Subject Classification (MSC2020): 18C40.
+
+- [Groups, monoids and other structured objects in a category: core results](groups-monoids-and-other-structured-core-results.md)
 - [Ring object in a cartesian monoidal category](ring-object.md)
 - [Commutative ring object in a cartesian monoidal category](commutative-ring-object.md)
 - [Ring objects](ring-objects/README.md)
@@ -24,3 +27,7 @@ Monoid, comonoid, bimonoid and Hopf monoid objects and their commutative version
 - [Normal morphisms of group objects](normal-morphisms-of-group-objects/README.md)
 - [The convolution product of morphisms](the-convolution-product-of-morphisms/README.md)
 - [Yoneda for internal rings](yoneda-for-internal-rings/README.md)
+- [Groups, monoids and other structured objects in a category: core results](groups-monoids-and-other-structured-core-results.md)
+- [Group objects in the category of groups](group-objects-in-the-category-of-groups.md)
+- [Cogroup objects in the category of groups](cogroup-objects-in-the-category-of-groups.md)
+- [Free monoid objects from countable coproducts of tensor powers](free-monoid-objects-from-countable-coproducts.md)

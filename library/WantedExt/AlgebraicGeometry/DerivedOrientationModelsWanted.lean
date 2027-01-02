@@ -44,9 +44,6 @@ universe u v
 def_wanted nativeScalarUnitSelector (R : Type u) [CommRing R]
     (C : Type v) [DGCategory R C] (o : C) : UnitFunctorModel (R := R) C o
 
-def_wanted nativeScalarUnitEvaluation (R : Type u) [CommRing R]
-    (C : Cochains R) : UnitEvaluationModel C
-
 def_wanted sourceScalarGlobalModels (k : Type u) [CommRing k] [Algebra ℚ k]
     (N : ShuffleAlgebraFunctor k) (S : AffineScalarSystem N)
     (M : AffineModuleFibration N S) (U : RegularUnitSystem M)

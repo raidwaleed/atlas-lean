@@ -2,6 +2,11 @@
 
 The pages here define analytic initial-value problems, regular singular points of second-order equations and simple singularities of linear systems, relate solutions to their Taylor and Frobenius recursions, and give existence discs, global solutions of linear systems on simply connected domains, Fuchs’s fundamental pair and fundamental matrices at isolated singularities.
 
+Mathematics Subject Classification (MSC2020): 34M03.
+
+- [Linear differential equations of a complex variable: core results](linear-differential-equations-core-results.md)
+- [Analytic theory of differential equations](analytic-theory-of-differential-equations/README.md)
+
 ## Analytic initial-value problems
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/approximate-maximin-share-allocations/maximin-share-allocations-few-goods.md"}], "id": "af_b59765d1114028c5d78b6b64", "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.exists_maximinShare_allocation_of_card_le_add_five"}}]}

@@ -61,6 +61,13 @@ Change requests on the PR you review follow these rules:
 
 ## Principles
 
+- **Review the whole change.** Size alone isn't a reason to ask for a split.
+  For a large proof, independent readers can examine different parts in
+  parallel. You keep the review claim and give the verdict. Compare notes
+  against the exact head to make sure every changed line was read. Resolve
+  disagreements and check how the parts fit: do the lemmas apply under the
+  theorem's assumptions? Does the theorem state the intended result? Say
+  which parts you read yourself and which others covered.
 - **Review what CI cannot.** A green check only covers what ran. A successful
   Lean build does not show that the statement or page matches its source.
   Don't re-report a failure that a

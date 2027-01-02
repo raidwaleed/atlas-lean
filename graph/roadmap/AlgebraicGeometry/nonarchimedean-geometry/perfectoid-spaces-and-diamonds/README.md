@@ -2,6 +2,9 @@
 
 Perfectoid Tate rings and affinoid perfectoid spaces, tilting and the tilting equivalence for étale and pro-étale sites, the v-topology and v-sheaves, diamonds and the diamond of an analytic adic space, small v-stacks and v-hypercovers, and the mod p Riemann–Hilbert correspondence for étale sheaves on perfectoid spaces.
 
+Mathematics Subject Classification (MSC2020): 14G45.
+
+- [Tilting, almost purity and the Hodge–Tate map in perfectoid geometry: core results](tilting-almost-purity-and-the-hodge-core-results.md)
 - [The v-site of affinoid perfectoid spaces in characteristic p](affine-perfectoid-vsite/README.md)
 - [Affine untilts and relative tilting of perfectoid rings](affine-untilting-geometry/README.md)
 - [The diamond of an analytic adic space](analytic-adic-diamondification/README.md)

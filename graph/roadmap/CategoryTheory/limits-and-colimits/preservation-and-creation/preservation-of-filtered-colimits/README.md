@@ -12,4 +12,4 @@ A directed union of sets is a filtered colimit. The power-set functor illustrate
 
 ## In Mathlib
 
-- [The subset-to-type functor preserves colimits of filtered or empty shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Set.lean#L30 "Set.instPreservesColimitsOfShapeFunctorToTypesOfIsFilteredOrEmpty")
+- [The subset-to-type functor preserves colimits of filtered or empty shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Set.lean#L31 "Set.instPreservesColimitsOfShapeFunctorToTypesOfIsFilteredOrEmpty")

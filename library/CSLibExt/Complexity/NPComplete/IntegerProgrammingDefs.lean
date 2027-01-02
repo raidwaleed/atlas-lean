@@ -14,9 +14,9 @@ public import MathlibExt.Computability.Complexity
 /-!
 # INTEGER PROGRAMMING: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.IntegerProgrammingWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`. `CostParametricLinearProgrammingDefs`,
+These definitions are shared by
+`CSLibExt.Complexity.NPComplete.IntegerProgrammingIntegerProgrammingMemNP` and
+`CSLibExt.Complexity.NPComplete.IntegerProgrammingHardness`. `CostParametricLinearProgrammingDefs`,
 `KRelevancyDefs` and `NonnegativeIntegerSolutionLinearEquationsDefs` build on them.
 
 INSTANCE: a finite set `X` of pairs `(x, b)`, where `x` is an `m`-tuple of integers and `b` is an

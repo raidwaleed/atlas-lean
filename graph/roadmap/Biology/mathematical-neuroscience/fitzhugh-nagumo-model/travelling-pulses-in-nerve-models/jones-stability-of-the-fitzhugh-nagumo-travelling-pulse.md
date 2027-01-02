@@ -15,7 +15,7 @@ The stability of the fast pulse for all sufficiently small $\epsilon > 0$ (Jones
 ## Proof depends on
 
 
-- [Argument principle on a piecewise-smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Moving-frame linearization at a FitzHugh–Nagumo pulse](fitzhugh-nagumo-pulse-linearization.md)
 - [Imaginary-part bound for FitzHugh–Nagumo pulse eigenvalues](fhn-pulse-imaginary-part-bound.md)
 - [Evans function of the homoclinic FitzHugh–Nagumo pulse](fhn-homoclinic-pulse-evans-function.md)

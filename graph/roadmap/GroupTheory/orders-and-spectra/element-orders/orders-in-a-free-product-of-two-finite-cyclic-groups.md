@@ -2,6 +2,10 @@
 
 For integers $m,n>1$, consider the presentation $\langle x,y\mid x^m=1,\ y^n=1\rangle$. In the group it presents, $x$ and $y$ have orders $m$ and $n$, respectively, and $xy$ has infinite order.
 
+## Proof sketch
+
+For a [group homomorphism](../../semigroups-and-monoids/group-homomorphism.md) $\alpha$ and an element $x$ of finite order, the order of $\alpha(x)$ divides the order of $x$, since $\alpha(x)^{\operatorname{ord}(x)}=\alpha(1)=1$.
+
 ## Depends on
 
 - [Group given by generators and relations](../../presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md)

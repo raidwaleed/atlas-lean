@@ -11,7 +11,7 @@ dI&=\Big[-b_2I+I\!\int_0^1\! f(x,S,I)\,\Pi_t(dx)+I\!\int_0^1\! x\,h(x,S,I)\,\Pi_
 
 Here $f,h:[0,1]\times\mathbb{R}_+^2\to\mathbb{R}_+$ are Lipschitz continuous in all arguments and vanish at $S=0$, that is, $f(x,0,i)=h(x,0,i)=0$ for all $x\in[0,1]$ and $i\ge0$. Also, $s\mapsto f(x,s,0)$ and $s\mapsto h(x,s,0)$ are non-decreasing for each $x$. These cover bilinear, Beddington-DeAngelis and Holling II forms, and $h$ is the extra transmission by hidden infecteds.
 
-**Theorem.** For the system above, $(S,I,\Pi)$ is a strong Markov Feller process with $S,I>0$ for all time when $I(0)>0$.
+**Theorem.** For the system above, $(S,I,\Pi)$ is a strong Markov Feller process, and when $I(0)>0$, almost surely $S(t)>0$ and $I(t)>0$ for every $t>0$.
 
 ## Sources
 

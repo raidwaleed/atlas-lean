@@ -4,7 +4,7 @@
 
 $$\mathcal R_0 = \frac{\beta \mu}{(\mu + \nu_0)(\sigma + \delta + \mu)} \Bigl(\epsilon + \frac{\sigma}{\rho + \mu + d}\Bigr),$$
 
-as defined in [Reproduction number of the carrier model with information-dependent vaccination](reproduction-number-of-the-carrier-model-with-information-dependent-vaccination.md).
+as defined in [Invariant region, disease-free equilibrium and basic reproduction number of the carrier model with information-dependent vaccination](reproduction-number.md).
 
 **Results.**
 
@@ -25,7 +25,7 @@ At equilibrium every compartment is proportional to $I^*$ ($C^* = \frac{\rho + \
 
 ## Depends on
 
-- [Reproduction number of the carrier model with information-dependent vaccination](reproduction-number-of-the-carrier-model-with-information-dependent-vaccination.md)
+- [Invariant region, disease-free equilibrium and basic reproduction number of the carrier model with information-dependent vaccination](reproduction-number.md)
 
 ## Proof depends on
 

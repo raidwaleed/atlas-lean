@@ -101,13 +101,7 @@ private theorem discrepancies_cons {d : ℕ} (x : Bool) (t : Fin d → Bool) :
 private theorem idxOf_map_cons {d : ℕ} {f : (Fin d → Bool) → Fin (d + 1) → Bool}
     (hf : Function.Injective f) (L : List (Fin d → Bool)) (a : Fin d → Bool) :
     (L.map f).idxOf (f a) = L.idxOf a := by
-  induction L with
-  | nil => simp
-  | cons b L ih =>
-    by_cases h : b = a
-    · subst h
-      simp
-    · rw [List.map_cons, List.idxOf_cons_ne _ (hf.ne h), List.idxOf_cons_ne _ h, ih]
+  simp [List.idxOf, List.findIdx_map, Function.comp_def, hf.beq_eq]
 
 -- The place of a leaf in the depth-first order is its binary number.
 private theorem idxOf_dfsOrder_eq : ∀ {d : ℕ} (w : Fin d → Bool),
@@ -130,10 +124,7 @@ private theorem idxOf_dfsOrder_eq : ∀ {d : ℕ} (w : Fin d → Bool),
       simp
     | true =>
       have hnot : (Fin.cons true t : Fin (d + 1) → Bool) ∉ (dfsOrder d).map (Fin.cons false) := by
-        intro h
-        obtain ⟨v, -, hv⟩ := List.mem_map.1 h
-        have := congrFun hv 0
-        simp at this
+        simp [Fin.cons_inj]
       rw [List.idxOf_append_of_notMem hnot, List.length_map,
         (Complexity.SeededDecisionSimulation.seeds_spec d).2.2,
         idxOf_map_cons (Fin.cons_right_injective (α := fun _ => Bool) true)]
@@ -185,14 +176,11 @@ private theorem length_group (d k : ℕ) :
   exact MathlibExt.Probability.IndianBuffet.card_filter_onesCount_eq k
 
 -- The groups of the leaves with fewer than `k` discrepancies have `∑_{j<k} C(d, j)` entries.
-private theorem length_flatMap_groups (d : ℕ) : ∀ k : ℕ,
-    ((List.range k).flatMap fun j =>
-      (dfsOrder d).filter fun b => decide (discrepancies b = j)).length = ∑ j ∈ range k, d.choose j
-  | 0 => by simp
-  | k + 1 => by
-    rw [List.range_succ, List.flatMap_append, List.length_append, length_flatMap_groups d k,
-      sum_range_succ]
-    simp [length_group]
+private theorem length_flatMap_groups (d k : ℕ) :
+    ((List.range k).flatMap fun j => (dfsOrder d).filter fun b =>
+      decide (discrepancies b = j)).length = ∑ j ∈ range k, d.choose j := by
+  simp only [List.length_flatMap, length_group]
+  rfl
 
 -- The place of a leaf in improved limited discrepancy search: the leaves with fewer discrepancies,
 -- then those with as many and a smaller binary number.
@@ -282,24 +270,29 @@ private theorem two_pow_le_ofBitsBE_ofFn : ∀ {d : ℕ} (v : Fin d → Bool),
     rw [discrepancies_cons, ofBitsBE_ofFn_cons]
     cases x <;> simp [pow_add] <;> omega
 
--- A leaf with `k` discrepancies has a binary number at most `2 ^ d - 2 ^ (d - k)`.
-private theorem ofBitsBE_ofFn_add_two_pow_le : ∀ {d : ℕ} (v : Fin d → Bool),
-    Nat.ofBitsBE (List.ofFn v) + 2 ^ (d - discrepancies v) ≤ 2 ^ d
-  | 0, v => by simp [ofBitsBE_nil]
+/-- **The opposite leaf.** For every depth `d` and every leaf `v`, with no further hypothesis, the
+discrepancies of `v` and those of the leaf that takes the other child at every level add up to `d`,
+and the binary numbers of the two leaves add up to `2 ^ d - 1`. -/
+private theorem oppositeLeaf_spec : ∀ {d : ℕ} (v : Fin d → Bool),
+    discrepancies (fun j => !v j) + discrepancies v = d ∧
+      Nat.ofBitsBE (List.ofFn fun j => !v j) + Nat.ofBitsBE (List.ofFn v) + 1 = 2 ^ d
+  | 0, v => by simp [ofBitsBE_nil, discrepancies, BooleanCube.hammingWeight]
   | d + 1, v => by
-    obtain ⟨x, t, rfl⟩ : ∃ x t, v = (Fin.cons x t : Fin (d + 1) → Bool) :=
-      ⟨v 0, Fin.tail v, (Fin.cons_self_tail v).symm⟩
-    have ih := ofBitsBE_ofFn_add_two_pow_le t
-    have hm : discrepancies t ≤ d := (card_filter_le _ _).trans (by simp)
-    have hle : 2 ^ (d - discrepancies t) ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [discrepancies_cons, ofBitsBE_ofFn_cons]
-    cases x
-    · simp only [Bool.false_eq_true, ↓reduceIte, zero_add]
-      rw [show d + 1 - discrepancies t = d - discrepancies t + 1 by omega, pow_succ, pow_succ]
-      omega
-    · simp only [↓reduceIte]
-      rw [show d + 1 - (1 + discrepancies t) = d - discrepancies t by omega, pow_succ]
-      omega
+    have h : (fun j => !v j) = Fin.cons (!v 0) fun j => !Fin.tail v j := by
+      funext j
+      cases j using Fin.cases <;> rfl
+    obtain ⟨h1, h2⟩ := oppositeLeaf_spec (Fin.tail v)
+    rw [h, ← Fin.cons_self_tail v]
+    simp only [discrepancies_cons, ofBitsBE_ofFn_cons, Fin.cons_zero, Fin.tail_cons, pow_succ]
+    cases v 0 <;> simp <;> omega
+
+-- A leaf with `k` discrepancies has a binary number at most `2 ^ d - 2 ^ (d - k)`.
+private theorem ofBitsBE_ofFn_add_two_pow_le {d : ℕ} (v : Fin d → Bool) :
+    Nat.ofBitsBE (List.ofFn v) + 2 ^ (d - discrepancies v) ≤ 2 ^ d := by
+  obtain ⟨h1, h2⟩ := oppositeLeaf_spec v
+  have h := two_pow_le_ofBitsBE_ofFn fun j => !v j
+  rw [Nat.eq_sub_of_add_eq h1] at h
+  omega
 
 -- The leaf that goes against the heuristic at the last `k` levels: `k` discrepancies and the
 -- binary number `2 ^ k - 1`.
@@ -310,65 +303,28 @@ private theorem lastLevels_spec : ∀ {d k : ℕ}, k ≤ d →
     obtain rfl : k = 0 := by omega
     simp [ofBitsBE_nil, discrepancies, BooleanCube.hammingWeight]
   | d + 1, k, hk => by
-    rcases Nat.lt_or_ge k (d + 1) with hkd | hkd
-    · have h : (fun j : Fin (d + 1) => decide (d + 1 - k ≤ (j : ℕ))) =
-          Fin.cons false (fun j : Fin d => decide (d - k ≤ (j : ℕ))) := by
-        funext j
-        refine Fin.cases ?_ (fun j => ?_) j
-        · simp
-          omega
-        · simp only [Fin.cons_succ, Fin.val_succ, decide_eq_decide]
-          omega
-      obtain ⟨h1, h2⟩ := lastLevels_spec (d := d) (k := k) (by omega)
-      rw [h, discrepancies_cons, ofBitsBE_ofFn_cons]
-      simp only [Bool.false_eq_true, ↓reduceIte, zero_add]
-      exact ⟨h1, h2⟩
-    · obtain rfl : k = d + 1 := by omega
-      have h : (fun j : Fin (d + 1) => decide (d + 1 - (d + 1) ≤ (j : ℕ))) =
-          Fin.cons true (fun j : Fin d => decide (d - d ≤ (j : ℕ))) := by
-        funext j
-        refine Fin.cases ?_ (fun j => ?_) j <;> simp
-      obtain ⟨h1, h2⟩ := lastLevels_spec (d := d) (k := d) le_rfl
-      rw [h, discrepancies_cons, ofBitsBE_ofFn_cons]
-      simp only [↓reduceIte, h1]
-      refine ⟨by omega, ?_⟩
-      rw [pow_succ]
+    have h : (fun j : Fin (d + 1) => decide (d + 1 - k ≤ (j : ℕ))) =
+        Fin.cons (decide (k = d + 1)) fun j : Fin d => decide (d - min k d ≤ (j : ℕ)) := by
+      funext j
+      cases j using Fin.cases <;> simp <;> omega
+    obtain ⟨h1, h2⟩ := lastLevels_spec (Nat.min_le_right k d)
+    rw [h, discrepancies_cons, ofBitsBE_ofFn_cons, h1]
+    obtain hk | rfl := hk.lt_or_eq
+    · rw [Nat.min_eq_left (by omega)] at h2 ⊢
+      simpa [hk.ne] using h2
+    · simp at h2 ⊢
       omega
 
 -- The leaf that goes against the heuristic at the first `k` levels: `k` discrepancies and the
 -- binary number `2 ^ d - 2 ^ (d - k)`.
-private theorem firstLevels_spec : ∀ {d k : ℕ}, k ≤ d →
+private theorem firstLevels_spec {d k : ℕ} (hk : k ≤ d) :
     discrepancies (fun j : Fin d => decide ((j : ℕ) < k)) = k ∧
-      Nat.ofBitsBE (List.ofFn fun j : Fin d => decide ((j : ℕ) < k)) + 2 ^ (d - k) = 2 ^ d
-  | 0, k, hk => by
-    obtain rfl : k = 0 := by omega
-    simp [ofBitsBE_nil, discrepancies, BooleanCube.hammingWeight]
-  | d + 1, 0, _ => by
-    have h : (fun j : Fin (d + 1) => decide ((j : ℕ) < 0)) =
-        Fin.cons false (fun j : Fin d => decide ((j : ℕ) < 0)) := by
-      funext j
-      refine Fin.cases ?_ (fun j => ?_) j <;> simp
-    obtain ⟨h1, h2⟩ := firstLevels_spec (d := d) (k := 0) (Nat.zero_le _)
-    rw [h, discrepancies_cons, ofBitsBE_ofFn_cons]
-    simp only [Bool.false_eq_true, ↓reduceIte, zero_add]
-    refine ⟨h1, ?_⟩
-    rw [Nat.sub_zero] at h2 ⊢
-    rw [pow_succ]
-    omega
-  | d + 1, k + 1, hk => by
-    have h : (fun j : Fin (d + 1) => decide ((j : ℕ) < k + 1)) =
-        Fin.cons true (fun j : Fin d => decide ((j : ℕ) < k)) := by
-      funext j
-      refine Fin.cases ?_ (fun j => ?_) j
-      · simp
-      · simp only [Fin.cons_succ, Fin.val_succ, decide_eq_decide]
-        omega
-    obtain ⟨h1, h2⟩ := firstLevels_spec (d := d) (k := k) (by omega)
-    rw [h, discrepancies_cons, ofBitsBE_ofFn_cons]
-    simp only [↓reduceIte, h1]
-    refine ⟨by omega, ?_⟩
-    rw [show d + 1 - (k + 1) = d - k by omega, pow_succ]
-    omega
+      Nat.ofBitsBE (List.ofFn fun j : Fin d => decide ((j : ℕ) < k)) + 2 ^ (d - k) = 2 ^ d := by
+  have h := oppositeLeaf_spec fun j : Fin d => decide (d - (d - k) ≤ (j : ℕ))
+  obtain ⟨h1, h2⟩ := lastLevels_spec (Nat.sub_le d k)
+  rw [h1] at h
+  simp only [Nat.sub_sub_self hk, ← decide_not, not_le] at h h2
+  omega
 
 /-- **For $k \le d$, improved limited discrepancy search, each group in depth-first order with the
 preferred child first, visits exactly $\sum_{j \le k} \binom{d}{j}$ leaves up to and including the
@@ -404,27 +360,15 @@ theorem idxOf_ildsOrder_attained {d k : ℕ} (hk : k ≤ d) :
         ({v | discrepancies v = k} : Finset _).erase t := by
       ext v
       simp only [mem_filter, mem_univ, true_and, mem_erase]
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨fun h => by rw [h] at h2; exact lt_irrefl _ h2, h1⟩
-      · rintro ⟨hne, h1⟩
-        refine ⟨h1, lt_of_le_of_ne ?_ fun h => hne (ofBitsBE_ofFn_injective h)⟩
-        have := ofBitsBE_ofFn_add_two_pow_le v
-        rw [h1] at this
-        omega
+      refine ⟨fun h => ⟨fun e => h.2.ne (by rw [e]), h.1⟩, fun h => ⟨h.2, ?_⟩⟩
+      have := ofBitsBE_ofFn_add_two_pow_le v
+      rw [h.2] at this
+      exact lt_of_le_of_ne (by omega) (ofBitsBE_ofFn_injective.ne h.1)
     rw [heq, card_erase_of_mem (by simp [hf1]), hC]
     omega
-  · rw [idxOf_ildsOrder_eq, hl1]
-    set b : Fin d → Bool := fun j => decide (d - k ≤ (j : ℕ))
-    have hempty : ({v | discrepancies v = k ∧
-        Nat.ofBitsBE (List.ofFn v) < Nat.ofBitsBE (List.ofFn b)} : Finset (Fin d → Bool)) =
-        ∅ := by
-      ext v
-      simp only [mem_filter, mem_univ, true_and, Finset.notMem_empty, iff_false, not_and, not_lt]
-      intro h1
-      have := two_pow_le_ofBitsBE_ofFn v
-      rw [h1] at this
-      omega
-    rw [hempty, card_empty]
+  · rw [idxOf_ildsOrder_eq, hl1, card_eq_zero.2 (filter_eq_empty_iff.2 fun v _ h => ?_)]
+    have := two_pow_le_ofBitsBE_ofFn v
+    rw [h.1] at this
+    omega
 
 end Cslib.Planning.LimitedDiscrepancy

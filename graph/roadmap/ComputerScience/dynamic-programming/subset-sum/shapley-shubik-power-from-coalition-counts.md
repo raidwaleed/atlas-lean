@@ -15,43 +15,33 @@ $$
 
 where $\eta_i(c)$ is the number of
 [coalitions of size $c$ for which $i$ is critical](pivotal-coalitions-of-each-size-from-coalition-counts.md) and $H_i$ are the
-[coalition counts of the players other than $i$](coalition-counts-by-size-and-weight-excluding-a-player.md); hence
+[coalition counts of the players other than $i$](coalition-counts-by-size-and-weight-excluding-a-player.md), and
 
 $$
-\varphi_i = \frac{P_i}{n!} = \sum_{c=1}^{n} \frac{\eta_i(c)}{c \binom{n}{c}},
+\varphi_i = \frac{P_i}{n!} = \sum_{c=1}^{n} \frac{\eta_i(c)}{c \binom{n}{c}}.
 $$
 
-an exact rational number whose denominator divides $n!$, and $\varphi_i$ is the payoff of player $i$
+## Remarks
+
+The power $\varphi_i$ is an exact rational number whose denominator divides $n!$, and $\varphi_i$ is the payoff of player $i$
 under [Shapley's formula](../../../GameTheory/cooperative-games/shapley-value/shapley-formula.md) for $v$. The term $s = 0$ of the second sum, from
 the orders in which $i$ comes first, is $(n - 1)!$ when $w_i \ge q$ and $0$ otherwise. Since
 $P_1 + \dots + P_n = n!$ (every order has exactly one pivot, as $w(\emptyset) < q \le w(N)$), the
-powers sum to $1$.
+powers sum to $1$. This is not part of the formal statement.
 
 **Examples.** In $[3; 2, 1, 1]$: $(P_1, P_2, P_3) = (4, 1, 1)$ out of $3! = 6$ orders, so
 $\varphi = (2/3, 1/6, 1/6)$. In $[2; 1, 1, 1]$: $P_j = 2$ and $\varphi_j = 1/3$ for every $j$, as the
 binomial form of the counts gives ($H_j(1, 1) = 2$, so $P_j = 1! \cdot 1! \cdot 2$). In
 $[6; 4, 3, 1, 1, 1]$: $(P_1, \dots, P_5) = (54, 24, 14, 14, 14)$ out of $5! = 120$, so
-$\varphi = (9/20, 1/5, 7/60, 7/60, 7/60)$.
+$\varphi = (9/20, 1/5, 7/60, 7/60, 7/60)$. This is not part of the formal statement.
 
-## Computing the answer
-
-Fill the [prefix recurrence](include-exclude-recurrence-for-coalition-counts.md) for the other players, retaining weights strictly below the quota. Substituting its final entries for $H_i$ in the displayed sum returns the exact power. This is an arithmetic correctness statement, not a bit-time bound.
+**Computing the answer.** Fill the [prefix recurrence](include-exclude-recurrence-for-coalition-counts.md) for the other players, retaining weights strictly below the quota. Substituting its final entries for $H_i$ in the second sum for $P_i$ and dividing by $n!$ returns the exact power. This is an arithmetic correctness statement, not a bit-time bound. This is not part of the formal statement.
 
 ## Proof sketch
 
-Fix player $i$ and a predecessor coalition $T$ of size $s$. Exactly $s!(n-1-s)!$ orders put the members of $T$ before $i$ and all other players after $i$. These orders contribute precisely when $T$ loses but adding $i$ wins. Group the predecessors by size and weight, then use the recurrence invariant to replace their counts by the final table entries. Divide by $n!$ because orders are uniform.
+Fix player $i$ and a coalition $T$ of $s$ other players. Exactly $s!\,(n-1-s)!$ orders put the members of $T$ before $i$ and all other players after $i$. In these orders $i$ is the pivot precisely when $w(T) < q \le w(T) + w_i$, that is, when $i$ is critical for $T \cup \{i\}$. Summing over $T$ by the size $c = s + 1$ of $T \cup \{i\}$ gives the first sum, and summing by the size and the weight of $T$ gives the second. The last formula follows from $(c-1)!\,(n-c)!/n! = 1/\bigl(c\binom{n}{c}\bigr)$.
 
-## Depends on
-
-- [Coalition counts by size and weight excluding a player](coalition-counts-by-size-and-weight-excluding-a-player.md)
-- [Pivotal coalitions of each size from the coalition counts](pivotal-coalitions-of-each-size-from-coalition-counts.md)
-- [Cooperative game with transferable utility](../../../GameTheory/cooperative-games/shapley-value/coop-game.md)
-- [Shapley's formula](../../../GameTheory/cooperative-games/shapley-value/shapley-formula.md)
-
-## Proof depends on
-
-- [Include–exclude recurrence for coalition counts by size and weight](include-exclude-recurrence-for-coalition-counts.md)
-- [Shapley weight](../../../GameTheory/cooperative-games/shapley-value/shapley-weight.md)
+The proof uses [Shapley weight](../../../GameTheory/cooperative-games/shapley-value/shapley-weight.md). The counts $H_i$ can be computed by the [Include–exclude recurrence for coalition counts by size and weight](include-exclude-recurrence-for-coalition-counts.md).
 
 ## Sources
 

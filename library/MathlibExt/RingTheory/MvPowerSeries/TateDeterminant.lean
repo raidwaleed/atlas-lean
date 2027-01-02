@@ -312,9 +312,9 @@ public theorem annihilator_ker_eq_span_det
     (π : (MvPowerSeries (Fin n) 𝒪 ⧸ Ideal.span (Set.range f)) →ₐ[𝒪] 𝒪)
     (hπ : (π : _ →+* 𝒪).comp (Ideal.Quotient.mk (Ideal.span (Set.range f))) =
       constantCoeff) :
-    (RingHom.ker π).annihilator =
+    (RingHom.ker (RingHomClass.toRingHom π)).annihilator =
         Ideal.span {Ideal.Quotient.mk (Ideal.span (Set.range f)) g.det} ∧
-      (RingHom.ker π).annihilator.map π =
+      (RingHom.ker (RingHomClass.toRingHom π)).annihilator.map (RingHomClass.toRingHom π) =
         Ideal.span {(g.map constantCoeff).det} := by
   classical
   have hπ' : ∀ q, π (Ideal.Quotient.mk _ q) = constantCoeff q := fun q => by
@@ -326,12 +326,13 @@ public theorem annihilator_ker_eq_span_det
     rintro _ ⟨i, rfl⟩
     rw [hf i]
     exact Ideal.sum_mem _ fun j _ => Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨j, rfl⟩)
-  have hker : RingHom.ker π =
+  have hker : RingHom.ker (RingHomClass.toRingHom π) =
       (Ideal.span (Set.range (X : Fin n → MvPowerSeries (Fin n) 𝒪))).map
       (Ideal.Quotient.mk (Ideal.span (Set.range f))) := by
     ext t
     obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective t
-    rw [RingHom.mem_ker, hπ', ← RingHom.mem_ker, ← span_range_X_eq_ker_constantCoeff,
+    rw [RingHom.mem_ker, RingHom.coe_coe, hπ', ← RingHom.mem_ker,
+      ← span_range_X_eq_ker_constantCoeff,
       Ideal.mem_quotient_iff_mem_sup, sup_eq_left.mpr hJI]
   let p : Fin n → Polynomial 𝒪 := fun i =>
     (Algebra.lmul 𝒪 _ (Ideal.Quotient.mk (Ideal.span (Set.range f)) (X i))).charpoly
@@ -342,12 +343,13 @@ public theorem annihilator_ker_eq_span_det
       TateDetAnnihilator.isWeaklyRegular_mvPowerSeries n p fun i => LinearMap.charpoly_monic _,
       fun i => TateDetAnnihilator.aeval_X_charpoly_mem _ i⟩
   obtain ⟨hcolon, -⟩ := Ideal.colon_span_eq_sup_span_det_of_isWeaklyRegular X f g hf hy
-  have hann : (RingHom.ker π).annihilator =
+  have hann : (RingHom.ker (RingHomClass.toRingHom π)).annihilator =
       Ideal.span {Ideal.Quotient.mk (Ideal.span (Set.range f)) g.det} := by
     rw [hker, TateDetAnnihilator.annihilator_map_mk_eq, hcolon, Ideal.map_sup,
       Ideal.map_quotient_self, bot_sup_eq, Ideal.map_span, Set.image_singleton]
   refine ⟨hann, ?_⟩
-  rw [hann, Ideal.map_span, Set.image_singleton, hπ', RingHom.map_det, RingHom.mapMatrix_apply]
+  rw [hann, Ideal.map_span, Set.image_singleton, RingHom.coe_coe, hπ', RingHom.map_det,
+    RingHom.mapMatrix_apply]
 
 /-- **The determinant lies in every nonzero ideal.** Let `k` be a field, let `f₁, …, fₙ` be `n`
 relations in the `n`-variable power series ring `k⟦X₁, …, Xₙ⟧`, and let `g` be an `n × n` matrix

@@ -14,6 +14,20 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic
 
+/-!
+# Age and residual life at the inspection of bounded renewal intervals
+
+The theorem below takes a finitely supported law of the interval containing a stationary
+inspection, already weighted by length. The bound, its equality case and the threshold hold for
+every law of that length $L$ with support between $l$ and $h$, $0<l<h$. Put $M=E[L]$. The uniform
+split gives the ratio $2E[L^2]/(3M^2)$. Integrating $(L-l)(h-L)\ge0$ gives $E[L^2]\le(l+h)M-lh$,
+with equality only if $L$ is almost surely $l$ or $h$. Then
+$(l+h)^2/(6lh)-2((l+h)M-lh)/(3M^2)=((l+h)M-2lh)^2/(6lhM^2)\ge0$, with equality only at
+$M=2lh/(l+h)$. The law with probability $l/(l+h)$ at $h$ and the rest at $l$ has this mean, so it
+attains the bound, and the threshold is the same as below.
+This extension is derived here in words; Lean proves the finitely supported case.
+-/
+
 namespace InformationTheory
 open Real MeasureTheory Finset
 

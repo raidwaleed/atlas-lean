@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Data.Fintype.CardEmbedding
 public import Mathlib.Logic.Equiv.Fintype
 public import Mathlib.Topology.Order.Compact
+import Mathlib.Analysis.SpecialFunctions.Choose
 
 /-!
 # Gibbs' conditioning principle for finite alphabets
@@ -122,51 +123,30 @@ private theorem descFactorial_mul_le_and_le {n k : ℕ} (hkn : k ≤ n)
     simp only [hS]
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun x _ => ?_
-    rw [← Finset.mul_sum, Finset.sum_boole, card_filter_forall_comp_eq]
-    push_cast
-    rfl
-  have hinj : ∀ ι, Function.Injective ι → S ι = S (Fin.castLE hkn) := fun ι hι =>
-    sum_mul_ite_eq_of_injective F hF y hι (Fin.castLE_injective hkn)
-  have hS0 : ∀ ι, 0 ≤ S ι := fun ι =>
-    Finset.sum_nonneg fun x _ => mul_nonneg (hF0 x) (by split_ifs <;> norm_num)
-  have hS1 : ∀ ι, S ι ≤ ∑ x, F x := fun ι =>
-    Finset.sum_le_sum fun x _ => by
-      split_ifs
-      · rw [mul_one]
-      · rw [mul_zero]; exact hF0 x
+    rw [← Finset.mul_sum, Finset.sum_boole, card_filter_forall_comp_eq, Nat.cast_prod]
   have hcard_inj : #(univ.filter fun ι : Fin k → Fin n => Function.Injective ι) =
       n.descFactorial k := by
     rw [← Fintype.card_subtype, Fintype.card_congr (Equiv.subtypeInjectiveEquivEmbedding _ _),
       Fintype.card_embedding_eq, Fintype.card_fin, Fintype.card_fin]
-  have hcard_all : #(univ.filter fun ι : Fin k → Fin n => Function.Injective ι) +
-      #(univ.filter fun ι : Fin k → Fin n => ¬ Function.Injective ι) = n ^ k := by
-    rw [Finset.card_filter_add_card_filter_not, Finset.card_univ, Fintype.card_fun,
-      Fintype.card_fin, Fintype.card_fin]
   have hcard_not : (#(univ.filter fun ι : Fin k → Fin n => ¬ Function.Injective ι) : ℝ) =
       (n : ℝ) ^ k - n.descFactorial k := by
-    rw [← hcard_inj]
-    have := congrArg (fun m : ℕ => (m : ℝ)) hcard_all
-    push_cast at this
-    linarith
+    rw [eq_sub_iff_add_eq', ← hcard_inj]
+    exact_mod_cast (Finset.card_filter_add_card_filter_not _).trans (by simp)
   have h1 : ∑ ι ∈ univ.filter (fun ι : Fin k → Fin n => Function.Injective ι), S ι =
       n.descFactorial k * S (Fin.castLE hkn) := by
-    rw [Finset.sum_congr rfl fun ι hι => hinj ι (Finset.mem_filter.mp hι).2, Finset.sum_const,
-      hcard_inj, nsmul_eq_mul]
+    rw [Finset.sum_congr rfl fun ι hι => sum_mul_ite_eq_of_injective F hF y
+      (Finset.mem_filter.mp hι).2 (Fin.castLE_injective hkn), Finset.sum_const, hcard_inj,
+      nsmul_eq_mul]
   have h2 : 0 ≤ ∑ ι ∈ univ.filter (fun ι : Fin k → Fin n => ¬ Function.Injective ι), S ι :=
-    Finset.sum_nonneg fun ι _ => hS0 ι
-  have h3 : ∑ ι ∈ univ.filter (fun ι : Fin k → Fin n => ¬ Function.Injective ι), S ι ≤
-      ((n : ℝ) ^ k - n.descFactorial k) * ∑ x, F x := by
-    calc ∑ ι ∈ univ.filter (fun ι : Fin k → Fin n => ¬ Function.Injective ι), S ι
-        ≤ ∑ _ι ∈ univ.filter (fun ι : Fin k → Fin n => ¬ Function.Injective ι), ∑ x, F x :=
-          Finset.sum_le_sum fun ι _ => hS1 ι
-      _ = ((n : ℝ) ^ k - n.descFactorial k) * ∑ x, F x := by
-          rw [Finset.sum_const, nsmul_eq_mul, hcard_not]
-  have hsplit := Finset.sum_filter_add_sum_filter_not univ
-    (fun ι : Fin k → Fin n => Function.Injective ι) S
-  have hN : S (Fin.castLE hkn) =
-      ∑ x, F x * (if ∀ i, x (Fin.castLE hkn i) = y i then 1 else 0) := rfl
-  rw [← htot, ← hN, ← hsplit, h1]
-  exact ⟨by linarith, by linarith⟩
+    Finset.sum_nonneg fun ι _ => Finset.sum_nonneg fun x _ =>
+      mul_nonneg (hF0 x) (by split_ifs <;> norm_num)
+  have h3 := Finset.sum_le_card_nsmul
+    (univ.filter fun ι : Fin k → Fin n => ¬ Function.Injective ι) S (∑ x, F x) fun ι _ =>
+      Finset.sum_le_sum fun x _ => mul_le_of_le_one_right (hF0 x) (by split_ifs <;> norm_num)
+  rw [nsmul_eq_mul, hcard_not] at h3
+  rw [← htot, ← Finset.sum_filter_add_sum_filter_not univ
+    (fun ι : Fin k → Fin n => Function.Injective ι) S, h1]
+  exact ⟨le_add_of_nonneg_right h2, add_le_add_right h3 _⟩
 
 /-! ### Concentration of the empirical distribution near `P*` -/
 
@@ -423,25 +403,8 @@ theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableE
   have hv : Tendsto (fun n => E n / den n) atTop (𝓝 L) :=
     tendsto_sum_mul_prod_empirical_div hQ hΓ hr s hs hlim huniq y
   have hρlim : Tendsto ρ atTop (𝓝 1) := by
-    have hlow : Tendsto (fun n : ℕ => (1 + (1 - (k : ℝ)) / n) ^ k) atTop (𝓝 1) := by
-      have := ((tendsto_const_nhds (x := (1 : ℝ))).add
-        (tendsto_const_div_atTop_nhds_zero_nat (1 - (k : ℝ)))).pow k
-      simpa using this
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
-    · filter_upwards [eventually_ge_atTop k, eventually_gt_atTop 0] with n hkn hn
-      have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-      have h1 : 1 + (1 - (k : ℝ)) / n = ((n + 1 - k : ℕ) : ℝ) / n := by
-        rw [Nat.cast_sub (by omega), Nat.cast_add, Nat.cast_one]
-        field_simp
-        ring
-      rw [h1, div_pow]
-      exact div_le_div_of_nonneg_right (by exact_mod_cast Nat.pow_sub_le_descFactorial n k)
-        (by positivity)
-    · filter_upwards [eventually_gt_atTop 0] with n hn
-      have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-      change (n.descFactorial k : ℝ) / (n : ℝ) ^ k ≤ 1
-      rw [div_le_one (by positivity)]
-      exact_mod_cast Nat.descFactorial_le_pow n k
+    refine (Asymptotics.isEquivalent_iff_tendsto_one ?_).mp (isEquivalent_descFactorial k)
+    exact (eventually_gt_atTop 0).mono fun n hn => by positivity
   have hpos : ∀ᶠ n in atTop, 0 < den n := by
     filter_upwards [eventually_exp_le_iidProb_empirical_mem hQ0 s hs
       (Eventually.of_forall fun n a _ => hQ a) hlim one_pos] with n hn
@@ -451,16 +414,10 @@ theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableE
     filter_upwards [eventually_ge_atTop k, eventually_gt_atTop 0, hpos] with n hkn hn hden0
     set F : (Fin n → α) → ℝ := fun x =>
       if empirical (seqType x) ∈ Γ then ∏ i, Q (x i) else 0 with hF
-    have hF0 : ∀ x, 0 ≤ F x := fun x => by
-      simp only [hF]
-      split_ifs
-      · exact Finset.prod_nonneg fun i _ => hQ0 _
-      · exact le_rfl
-    have hFσ : ∀ (x : Fin n → α) (σ : Equiv.Perm (Fin n)), F (x ∘ σ) = F x := by
-      intro x σ
-      simp only [hF, seqType_comp_perm, Function.comp_apply]
-      rw [Equiv.prod_comp σ (fun i => Q (x i))]
-    obtain ⟨h1, h2⟩ := descFactorial_mul_le_and_le hkn F hF0 hFσ y
+    obtain ⟨h1, h2⟩ := descFactorial_mul_le_and_le hkn F
+      (fun x => ite_nonneg (Finset.prod_nonneg fun i _ => hQ0 _) le_rfl) (fun x σ => by
+        simp only [hF, seqType_comp_perm, Function.comp_apply]
+        rw [Equiv.prod_comp σ (fun i => Q (x i))]) y
     have hT : ∑ x, F x = den n := by
       simp only [hF, hden, iidProb, Finset.sum_filter]
     have hN : ∑ x, F x * (if ∀ i, x (Fin.castLE hkn i) = y i then 1 else 0) = num n := by
@@ -468,17 +425,11 @@ theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableE
           ∀ i : Fin k, ∀ h : (i : ℕ) < n, x ⟨i, h⟩ = y i :=
         fun x => ⟨fun h i _ => h i, fun h i => h i (lt_of_lt_of_le i.2 hkn)⟩
       simp only [hnum, iidProb_filter_and, Finset.sum_filter, hF, hiff, ite_mul, zero_mul]
-    have hcount : ∀ x : Fin n → α, ∏ i, ((seqType x : Multiset α).count (y i) : ℝ) =
+    have hcount (x : Fin n → α) : ∏ i, ((seqType x : Multiset α).count (y i) : ℝ) =
         (n : ℝ) ^ k * ∏ i, empirical (seqType x) (y i) := by
-      intro x
-      have hnR : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
-      have : ∀ i, ((seqType x : Multiset α).count (y i) : ℝ) =
-          (n : ℝ) * empirical (seqType x) (y i) := by
-        intro i
-        unfold empirical
-        field_simp
-      simp only [this, Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ,
+      simp only [empirical, Finset.prod_div_distrib, Finset.prod_const, Finset.card_univ,
         Fintype.card_fin]
+      field_simp
     have hC : ∑ x, F x * ∏ i, ((seqType x : Multiset α).count (y i) : ℝ) =
         (n : ℝ) ^ k * E n := by
       simp only [hE, Finset.mul_sum, Finset.sum_filter, hF, hcount]
@@ -486,37 +437,18 @@ theorem tendsto_iidProb_prefix_div_iidProb {α : Type*} [Fintype α] [DecidableE
       split_ifs <;> ring
     rw [hN, hC] at h1
     rw [hN, hC, hT] at h2
-    have hNpos : (0 : ℝ) < (n : ℝ) ^ k := by positivity
-    have hden' : 0 < (n : ℝ) ^ k * den n := mul_pos hNpos hden0
-    have e1 : ρ n * (num n / den n) = (n.descFactorial k * num n) / ((n : ℝ) ^ k * den n) := by
-      simp only [hρ]
-      field_simp
-    have e2 : E n / den n = ((n : ℝ) ^ k * E n) / ((n : ℝ) ^ k * den n) := by
-      field_simp
-    have e3 : ρ n * (num n / den n) + (1 - ρ n) =
-        (n.descFactorial k * num n + ((n : ℝ) ^ k - n.descFactorial k) * den n) /
-          ((n : ℝ) ^ k * den n) := by
-      simp only [hρ]
-      field_simp
-    rw [e3, e1, e2]
-    exact ⟨div_le_div_of_nonneg_right h1 hden'.le, div_le_div_of_nonneg_right h2 hden'.le⟩
-  have hρpos : ∀ᶠ n in atTop, 0 < ρ n := hρlim.eventually (lt_mem_nhds one_pos)
-  change Tendsto (fun n => num n / den n) atTop (𝓝 L)
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le'
-    (g := fun n => (E n / den n - (1 - ρ n)) / ρ n) (h := fun n => (E n / den n) / ρ n)
-    ?_ ?_ ?_ ?_
-  · have h := (hv.sub ((tendsto_const_nhds (x := (1 : ℝ))).sub hρlim)).div hρlim one_ne_zero
-    rw [sub_self, sub_zero, div_one] at h
-    exact h
-  · have h := hv.div hρlim one_ne_zero
-    rw [div_one] at h
-    exact h
-  · filter_upwards [hkey, hρpos] with n h hρn
-    rw [div_le_iff₀ hρn]
-    linarith [h.2]
-  · filter_upwards [hkey, hρpos] with n h hρn
-    rw [le_div_iff₀ hρn]
-    linarith [h.1]
+    rw [hρ]
+    constructor <;> field_simp
+    · exact h1
+    · simpa only [mul_comm] using h2
+  -- Squeeze the prefix ratio multiplied by `ρ`, then divide by `ρ`.
+  have hsq : Tendsto (fun n => ρ n * (num n / den n)) atTop (𝓝 L) :=
+    tendsto_of_tendsto_of_tendsto_of_le_of_le'
+      (by simpa using hv.sub ((tendsto_const_nhds (x := (1 : ℝ))).sub hρlim)) hv
+      (hkey.mono fun _ h => sub_le_iff_le_add.mpr h.2) (hkey.mono fun _ h => h.1)
+  refine Tendsto.congr' ?_ (by simpa using hsq.div hρlim one_ne_zero)
+  filter_upwards [hρlim.eventually (lt_mem_nhds one_pos)] with n hn
+  exact mul_div_cancel_left₀ _ hn.ne'
 
 end
 

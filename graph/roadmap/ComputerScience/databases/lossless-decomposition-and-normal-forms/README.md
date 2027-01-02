@@ -34,6 +34,7 @@
 - [Synthesis](synthesize.md)
 - [Synthesis is dependency-preserving](synthesize-dependency-preserving.md)
 - [Synthesis is lossless](synthesize-lossless.md)
+- [Fagin: domain-key normal form is free of insertion and deletion anomalies](fagin-domain-key-normal-form.md)
 
 ## Minimal covers and third normal form
 

@@ -11,6 +11,8 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.Homology.DGCategoryHochschildTrace
 public import MathlibExt.CategoryTheory.DGCoproductFunctor
 public import MathlibExt.CategoryTheory.DGProjectiveDiagramReplacement
+public import MathlibExt.CategoryTheory.DGModuleLeftDual
+public import MathlibExt.CategoryTheory.DGCospanResolution
 public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 public import MathlibExt.CategoryTheory.DGScalarTensorModule
 
@@ -56,9 +58,6 @@ def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceM
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
 
-/-- Every actual path word is a scalar free module on its enveloping representable. -/
-def_wanted dg_free_diagonal_system (k : Type u) [Field k] (C : DGCat k) : FreeDiagonalSystem C
-
 /-- The inverse dualizing module is the actual bar-to-representable Hom with its fixed action. -/
 def_wanted dg_inverse_dualizing_module (k : Type u) [Field k] (C : DGCat k)
     (D : EnvelopingModuleModel (diagonal C)) (F : FreeDiagonalSystem C) (P : BarDiagonalModel D F) :
@@ -83,11 +82,6 @@ theorem_wanted smooth_dg_trace_duality (k : Type u) [Field k] (C : DGCat k)
 def_wanted dg_module_cone (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k C) (f : M.obj ⟶ N.obj) : CofibrantConeModel M N f
 
-/-- A projective enveloping module's actual left dual retains all representable values and actions. -/
-def_wanted dg_module_left_dual (k : Type u) [Field k] (C : DGCat k)
-    (M : DGDerivedModules k (enveloping C C)) : ModuleLeftDualModel C M
-
-
 /-- Source Lemma4.2 supplies the actual unit-normalized left-duality base-change mate. -/
 def_wanted smooth_dg_duality_base_change (k : Type u) [Field k] (A B : DGCat k) (f : A ⟶ B)
     (T : EnvelopingMap f) (R : RestrictionModel T.functor) (L : ExtensionModel T.functor R)
@@ -101,11 +95,6 @@ def_wanted dg_cy_category_data (k : Type u) [Field k] (S : NegativeTraceSystem k
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
-
-
-/-- Rectify the general cospan through all three actual augmented source objects and maps. -/
-def_wanted dg_cospan_resolution (k : Type u) [Field k] (B X Y : DGCat k)
-    (f : B ⟶ X) (g : B ⟶ Y) : CospanResolution f g
 
 /-- The resolved cospan has the full actual Morita homotopy pushout comparison. -/
 def_wanted dg_morita_cospan_pushout (k : Type u) [Field k] (R : DGFrameSystem k)

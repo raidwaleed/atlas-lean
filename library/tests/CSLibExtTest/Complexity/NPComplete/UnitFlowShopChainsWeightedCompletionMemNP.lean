@@ -16,35 +16,32 @@ import all CSLibExt.Complexity.NPComplete.UnitFlowShopChainsWeightedCompletionMe
 
 namespace CSLibExtTest.Complexity.NPComplete.UnitFlowShopChainsWeightedCompletion
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.UnitFlowShopChainsWeightedCompletion
 
 example : unitFlowShopChainsWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   unitFlowShopChainsWeightedCompletion_mem_NP
 
-private def checkRows (i : Instance) (rs : List Bits) := verify (bitEncode i, packRows rs)
-
-example : checkRows ([], [], 0) [] = true := by decide
+example : check (([], [], 0), []) = true := by decide
 
 -- Costs are 2 * 2 and 3 * 4. The second job starts just as the first finishes.
-private def serial := [row 2 0 1 4 16, row 1 2 3 12 12]
+example : check (([2, 3], [(0, 1)], 16), [0, 2]) = true := by decide
+example : check (([2, 3], [(0, 1)], 15), [0, 2]) = false := by decide
+example : check (([2, 3], [(1, 0)], 16), [0, 2]) = false := by decide
+example : check (([2, 3], [(0, 2)], 16), [0, 2]) = false := by decide
+example : check (([2, 3], [], 15), [0, 2]) = false := by decide
 
-example : checkRows ([2, 3], [(0, 1)], 16) serial = true := by decide
-example : checkRows ([2, 3], [(0, 1)], 15) serial = false := by decide
-example : checkRows ([2, 3], [(1, 0)], 16) serial = false := by decide
-example : checkRows ([2, 3], [(0, 2)], 16) serial = false := by decide
+-- An arc keeps its second job waiting until both operations of the first are done.
+example : check (([2, 3], [(0, 1)], 16), [0, 1]) = false := by decide
+example : check (([2, 3], [], 16), [0, 1]) = true := by decide
 
--- Underreporting the suffix sum or the individual charge cannot create a cheap schedule.
-example : checkRows ([2, 3], [], 15) [row 2 0 1 4 15, row 1 2 3 12 12] = false := by decide
-example : checkRows ([2, 3], [], 15) [row 2 0 1 3 15, row 1 2 3 12 12] = false := by decide
+-- Zero-weight jobs still need distinct slots, and every job needs a start time.
+example : check (([0, 0], [], 0), [0, 1]) = true := by decide
+example : check (([0, 0], [], 0), [0, 0]) = false := by decide
+example : check (([0, 0], [], 0), [0]) = false := by decide
 
--- Zero-weight jobs still need distinct slots and distinct countdowns.
-example : checkRows ([0, 0], [], 0) [row 2 0 1 0 0, row 1 1 2 0 0] = true := by decide
-example : checkRows ([0, 0], [], 0) [row 2 0 1 0 0, row 1 0 2 0 0] = false := by decide
-example : checkRows ([0, 0], [], 0) [row 1 0 1 0 0, row 1 0 1 0 0] = false := by decide
-
-example (w : List Bool) : verify ([true], w) = false := by
-  have h : bitDecode (α := Instance) [true] = none := rfl
-  simp [verify, h]
+-- A job has at most one immediate successor and at most one immediate predecessor.
+example : check (([0, 0, 0], [(0, 1), (1, 2)], 0), [0, 2, 4]) = true := by decide
+example : check (([0, 0, 0], [(0, 1), (0, 2)], 0), [0, 2, 4]) = false := by decide
+example : check (([0, 0, 0], [(0, 2), (1, 2)], 0), [0, 2, 4]) = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.UnitFlowShopChainsWeightedCompletion

@@ -9,7 +9,7 @@ This node collects barrier certificates for discrete systems and the conditions 
 
 ## Proof depends on
 
-- [A discrete barrier for arbitrary disturbances](discrete-barrier-for-arbitrary-disturbances.md)
+- [A forward-invariant nonpositive sublevel excludes unsafe states](a-forward-invariant-nonpositive-sublevel-excludes-unsafe-states.md)
 
 ## Expansion
 

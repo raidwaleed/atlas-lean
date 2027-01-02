@@ -171,6 +171,7 @@ private theorem τ_naturality {M N : ModuleCat.{0} ℤ} (f : M ⟶ N) :
 
 private def factorMap {M N : ModuleCat.{0} ℤ} (f : M ⟶ N) : factor M ⟶ factor N :=
   CochainComplex.ofHom (fun _ => pairMap f) (fun n => by
+    symm
     let dM : pair M ⟶ pair M := (factor M).d n (n + 1)
     let dN : pair N ⟶ pair N := (factor N).d n (n + 1)
     have hM : dM = (3 : ℤ) • τ M := factor_d M n (n + 1) rfl
@@ -189,6 +190,7 @@ private def fullMap {M N : ModuleCat.{0} ℤ} (f : M ⟶ N) : (model M).complex 
   CochainComplex.ofHom
     (fun n => GradedMixedCochainModels.termMap (mixedMap f) 0 n) (fun n => by
       simp only [model, fullComplex, CochainComplex.of_d]
+      symm
       apply ModuleCat.hom_ext
       refine DFunLike.ext _ _ fun x => ?_
       let y : ℕ → pair N := (GradedMixedCochainModels.termMap (mixedMap f) 0 n).hom x

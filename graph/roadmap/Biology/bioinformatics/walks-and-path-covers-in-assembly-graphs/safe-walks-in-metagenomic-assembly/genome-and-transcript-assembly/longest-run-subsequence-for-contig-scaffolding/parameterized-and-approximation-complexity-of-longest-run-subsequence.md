@@ -9,7 +9,8 @@
 
 ## Depends on
 
-- [Longest run subsequence problem](longest-run-subsequence-problem.md)
+- [Longest Run Subsequence, decision form](../../has-run-subseq-of-length.md)
+- [Longest run subsequences](../../is-longest-run-subseq.md)
 
 ## Expansion
 

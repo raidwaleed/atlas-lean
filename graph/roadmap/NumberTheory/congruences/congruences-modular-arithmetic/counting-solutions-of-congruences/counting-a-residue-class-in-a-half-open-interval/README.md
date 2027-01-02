@@ -14,5 +14,5 @@ Write a candidate as $v+rj$. The endpoints now bound the single integer $j$, and
 
 ## In Mathlib
 
-- [`Nat.filter_Ico_card_eq_of_periodic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Periodic.lean#L62 "Nat.filter_Ico_card_eq_of_periodic") — counting a periodic predicate over a complete block.
-- [`Nat.frequently_modEq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Filter/AtTopBot/ModEq.lean#L34 "Nat.frequently_modEq") — one residue class contains arbitrarily large naturals.
+- [`Nat.filter_Ico_card_eq_of_periodic`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Periodic.lean#L65 "Nat.filter_Ico_card_eq_of_periodic") — counting a periodic predicate over a complete block.
+- [`Nat.frequently_modEq`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Order/Filter/AtTopBot/ModEq.lean#L33 "Nat.frequently_modEq") — one residue class contains arbitrarily large naturals.

@@ -15,9 +15,10 @@ import MathlibExt.GroupTheory.TreeActionFixedPoint
 /-!
 # Finite subgroups of amalgamated products
 
-An amalgamated product of two groups acts on the tree of cosets of its two factors. The stabilizers
-of the vertices are the conjugates of the factors. A finite subgroup fixes a vertex or an edge, and
-then also the two ends of the edge, because the action does not exchange the two kinds of vertices.
+The product of two groups amalgamated along injective maps from a common group acts on the tree of
+cosets of its two factors. The stabilizers of the vertices are the conjugates of the factors. A
+finite subgroup fixes a vertex or an edge. In the second case it also fixes both ends of the edge,
+because the action does not exchange the two kinds of vertices.
 -/
 
 open Monoid MathlibExt.GroupTheory.CentralizerBlocks

@@ -18,7 +18,8 @@ For every $\xi\in\overline\Delta$, the values of $t e^{-f(\xi)}$ for $|t|<1$ fil
 
 ## Depends on
 
-- [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
+- [Closed analytic disc](closed-analytic-discs.md)
+- [Disc compactness condition](disc-compactness-condition.md)
 - [Directional disc radius](directional-disc-radius.md)
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 

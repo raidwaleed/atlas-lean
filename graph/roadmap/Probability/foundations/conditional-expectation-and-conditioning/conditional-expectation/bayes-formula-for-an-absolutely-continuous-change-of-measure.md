@@ -10,21 +10,17 @@ $$
 
 where the right side is evaluated with an $\mathcal{F}_t$-measurable version of $E_Q[H \mid \mathcal{Q}_t]$.
 
-*Proof.* Let $\Phi = E_Q[H \mid \mathcal{F}_t]$ and $C = L_t \Phi$. Since $\mathcal{Q}_t$ and $\mathcal{F}_t$ differ by $Q$-null sets, $\Phi$ is a version of $E_Q[H \mid \mathcal{Q}_t]$. $C$ is $\mathcal{F}_t$-measurable and integrable, as $E[L_t |\Phi|] = E[L_\infty |\Phi|] = E_Q[|\Phi|] \le E_Q[|H|]$. For $A \in \mathcal{F}_t$, the definition of $L_t$, the tower property and the definition of $Q$ give
+## Proof sketch
 
-$$
-E[\mathbf{1}_A C] = E\big[ \mathbf{1}_A E[L_\infty \mid \mathcal{F}_t] \, E_Q[H \mid \mathcal{F}_t] \big] = E\big[ \mathbf{1}_A L_\infty E_Q[H \mid \mathcal{F}_t] \big] = E_Q\big[ \mathbf{1}_A E_Q[H \mid \mathcal{F}_t] \big] = E_Q[\mathbf{1}_A H] = E[\mathbf{1}_A L_\infty H] ,
-$$
+One proof uses:
 
-so $C = E[L_\infty H \mid \mathcal{F}_t]$. The second equality conditions $L_\infty$ on $\mathcal{F}_t$, the factor $\mathbf{1}_A \Phi$ being $\mathcal{F}_t$-measurable and $L_\infty \Phi$ integrable; the third and the last use $E_Q[W] = E[L_\infty W]$ for $Q$-integrable $W$; the fourth is the tower property under $Q$. $\square$
+- [Tower property of conditional expectation](tower-property/tower-property.md): for $A\in\mathcal F_t$, bring $\mathbf1_A$ inside the conditional expectations and take expectations under $P$ and $Q$, respectively. Since $L_t$ is the density of $Q$ relative to $P$ on $\mathcal F_t$, both sides integrate over $A$ under $P$ to $E_Q[\mathbf1_A H]$.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Conditional expectation given a σ-field](conditional-expectation-given-a-sigma-field/conditional-expectation.md): conditional expectations under $P$ and $Q$.
-
-## Proof depends on
-
-- [Tower property of conditional expectation](tower-property/tower-property.md): the second and fourth equalities.
 
 ## Sources
 

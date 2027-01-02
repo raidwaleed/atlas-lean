@@ -152,7 +152,7 @@ theorem unitMap_isIso : IsIso unitMap := by
     U.toRightDerivedZero.naturality two
   have : IsIso unitMap.τ₁ := by
     change IsIso (cokernel.map (U.map two) (R0.map two)
-      (U.toRightDerivedZero.app M) (U.toRightDerivedZero.app M) hs)
+      (U.toRightDerivedZero.app M) (U.toRightDerivedZero.app M) hs.symm)
     infer_instance
   have : IsIso unitMap.τ₂ := by
     change IsIso (U.toRightDerivedZero.app M)

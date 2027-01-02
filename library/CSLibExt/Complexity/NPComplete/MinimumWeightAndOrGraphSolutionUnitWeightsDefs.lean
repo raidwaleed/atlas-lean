@@ -15,9 +15,10 @@ public import CSLibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionDefs
 /-!
 # MINIMUM WEIGHT AND/OR GRAPH SOLUTION with unit weights: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionUnitWeightsWanted` use, moved here
-unchanged so that their proofs can import them.
+The definitions that the NP-completeness results for this problem use (membership in NP in
+`CSLibExt.Complexity.NPComplete.MinimumWeightAndOrGraphSolutionUnitWeightsMemNP` and the
+reduction from SAT in its `SatDecPolyManyOneRed` module), kept here so that their proofs can
+import them.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the

@@ -70,7 +70,7 @@ theorem cyclic_regret_le {n : ℕ} [NeZero n] (l : ℕ → Fin n → Set.Icc (0 
   dsimp only; rw [externalRegret_decisions]; obtain ⟨i, hi⟩ := leaders_nonempty l T
   change cumulativeLoss (fun (t : Fin T) x => (l t.val x : ℝ)) i = bestLoss l T at hi
   rw [← hi]; simp only [decision, ofDeterministic, Convexity.StdSimplex.single,
-    Finsupp.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq, mem_univ, ↓reduceIte]
+    Finsupp.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ, ↓reduceIte]
   unfold cumulativeLoss; linarith [cyclic_upper l T i]
 
 end Cslib.MachineLearning.OnlineExperts

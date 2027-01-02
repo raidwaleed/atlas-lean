@@ -1,16 +1,37 @@
-# Approximation-estimation (bias-complexity) decomposition
+# Approximation error of a hypothesis class
 
-Fix a nonempty hypothesis class $H$, a loss and a distribution $D$, and let $L_D$ be the true risk. The
-approximation error of $H$ is $\varepsilon_{\mathrm{app}} = \inf_{h \in H} L_D(h)$, which does not depend on
-the sample. For a learner's output $h_S \in H$, the estimation error is
-$\varepsilon_{\mathrm{est}} = L_D(h_S) - \varepsilon_{\mathrm{app}} \ge 0$, so that
-$L_D(h_S) = \varepsilon_{\mathrm{app}} + \varepsilon_{\mathrm{est}}$. The infimum need not be attained; when it
-is, it is a minimum. Enlarging $H$ can only decrease $\varepsilon_{\mathrm{app}}$ (a separate remark); the
-no-free-lunch theorem is a separate result and is not part of this definition.
+Let $F$ be a set of hypotheses, $Z$ a measurable space of examples, $D$ a probability measure on $Z$ and
+$\ell : F \times Z \to \mathbb{R}$ a loss. The [expected risk](../../generalization-bounds-and-concentration/risk.md)
+of $h \in F$ is $L_D(h) = \int_Z \ell(h, z)\, dD(z)$, a real number; the integral is taken to be $0$ when
+$\ell(h, \cdot)$ is not integrable under $D$.
 
-## Depends on
+Let $H \subseteq F$ be a nonempty hypothesis class whose risks $L_D(h)$, $h \in H$, are bounded below. The
+*approximation error* of $H$ is
 
-- [Expected risk](../../generalization-bounds-and-concentration/risk.md)
+$$
+\varepsilon_{\mathrm{app}}(H) = \inf_{h \in H} L_D(h).
+$$
+
+By convention, $\varepsilon_{\mathrm{app}}(H) = 0$ when $H$ is empty or its risks are not bounded below.
+
+See [Mem lower Bounds risk image](mem-lower-bounds-risk-image.md) for a condition on the losses under which the
+risks of a class are bounded below, [Estimation error of a hypothesis in a class](estimation-error.md) for the
+other term in the risk of a learner's output in $H$, and
+[Risk approximation estimation decomposition](risk-approximation-estimation-decomposit.md) for the sum of the two.
+
+## Remarks
+
+The approximation error depends on $H$, $\ell$ and $D$, not on a sample. It is the infimum of the risks
+themselves, not the difference between this infimum and the infimum of the risks over a larger set of hypotheses.
+
+For a nonempty class $H$ whose risks are bounded below, the infimum need not be attained by a hypothesis in $H$.
+When it is attained, it is the minimum of the risks of $H$; see [Approximation Error eq risk iff](approximation-error-eq-risk-iff.md).
+
+If $H \subseteq K \subseteq F$, where $H$ is nonempty and the risks of $K$ are bounded below, then
+$\varepsilon_{\mathrm{app}}(K) \le \varepsilon_{\mathrm{app}}(H)$; see
+[Approximation Error le of subset](approximation-error-le-of-subset.md).
+
+These remarks are not part of the definition.
 
 ## Sources
 

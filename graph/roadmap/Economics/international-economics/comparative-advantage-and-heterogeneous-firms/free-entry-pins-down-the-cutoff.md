@@ -1,4 +1,4 @@
-# Free entry pins down the cutoff in the Bernard–Redding–Schott model
+# The free-entry equation for an active industry in the Bernard–Redding–Schott model
 
 In the [Bernard–Redding–Schott model](brs-model.md), consider a steady state with positive production in industry $i$, under autarky or under costless free trade, and assume $\int_0^\infty \varphi^{\sigma-1}g(\varphi)\,d\varphi < \infty$.
 
@@ -15,6 +15,8 @@ and this equation has exactly one solution. So the cutoff depends only on $f_i$,
 
 ## Proof depends on
 
+- [Uniqueness of the cutoff in the Bernard–Redding–Schott free-entry equation](uniqueness-of-the-free-entry-cutoff.md)
+- [Existence of a cutoff in the Bernard–Redding–Schott free-entry equation](existence-of-the-free-entry-cutoff.md)
 - [Unique survival cutoff in the Melitz model](../heterogeneous-firms-and-selection/unique-survival-cutoff.md)
 
 ## Sources

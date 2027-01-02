@@ -20,7 +20,7 @@ The *resource model* is the instance $a = m$, $b = h$: if the data with $a = m$ 
 
 The source's claims beyond the statement above.
 
-- Section 2.1, Equation (2.3), lists the [top-hat](top-hat-kernel.md), [Gaussian](gaussian-kernel.md) and [exponential](exponential-kernel.md) kernels, which an earlier paper used on the whole line $\Omega = \mathbb{R}$.
+- Section 2.1, Equation (2.3), lists the [top-hat](top-hat-kernel.md), [Gaussian](gaussian-kernel.md) and [exponential](exponential-kernel.md) kernels, which the discussion after (2.2) attributes to its reference [16] for the case $\Omega = \mathbb{R}$.
 - Section 2.1 asks of a perceptual kernel, in its conditions i)–iv), symmetry about the origin, unit integral over $\Omega$, concentration at the origin as the range tends to $0$, and that it does not increase away from the origin. It notes that the kernels of (2.3) satisfy them.
 
 ## Sources

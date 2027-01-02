@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/likelihood-and-parsimony/hardwired-and-softwired-parsimony-complexity/hardwired-parsimony-score-of-a-rooted-binary-tree.md"}], "id": "af_e8ea1f44f0685033ba453dac", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.HardwiredParsimony.hardwiredScore_treeNetwork"}}]}

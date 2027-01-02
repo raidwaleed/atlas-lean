@@ -2,6 +2,9 @@
 
 A discrete switch can select between continuous feasible regions. Begin with the variable domains, then check each branch of a proposed linear formulation.
 
+Mathematics Subject Classification (MSC2020): 90C11.
+
+- [Mixed-integer programming: core results](mixed-integer-programming-core-results.md)
 - [Mixed-integer linear programs](mixed-integer-linear-program.md)
 - [The LP relaxation bounds a mixed-integer maximum](lp-relaxation-upper-bound.md)
 - [A binary formulation for a semicontinuous variable](semicontinuous-variable.md)

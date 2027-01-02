@@ -29,10 +29,20 @@ There is no truncation at zero before squaring. No independence between rows is 
 - [Lindeberg–Feller theorem](../../../central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md)
 - [Continuous mapping theorem](../../../convergence-of-measures/continuous-mapping-theorem/continuous-mapping.md)
 - [Square of a standard normal variable](../../../distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/gaussian-real-map-sq.md)
+- [Normal limit of the standardized exposed-case count](normal-limit-of-the-standardized-exposed-case-count.md): under the conditional null law, $S_n/\sqrt{V_n}$ has a standard normal limit.
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): for $V_n>0$ the normalized correction is $1/(2\sqrt{V_n})$.
+- [Multiplicativity of absolute value](../../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/multiplicativity-of-absolute-value/statement.md): move the positive scale through the absolute value.
+- [Convergence to a real limit](../../../../Analysis/sequences-and-series/limits-of-real-sequences/limit.md): the normalized correction tends to zero.
+- [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): absolute value is distance to $\{0\}$ on the real line.
+- [Triangle inequality for pseudometric distance](../../../../Topology/metric-spaces/triangle-inequality-for-pseudometric-distance.md): bound $|x+y|$ by $|x-y|+2|y|$ when checking continuity of squaring.
+- [Continuous maps are Borel measurable](../../../../MeasureTheory/measurable-spaces/borel-algebras-and-continuous-maps/continuous-maps-are-borel-measurable/borel-measurable.md): the absolute value and square maps are Borel measurable.
+- [A convergent deterministic sequence converges in probability](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/tendsto-in-measure-const-of-tendsto.md): the deterministic shift converges to zero in probability.
+- [Slutsky's theorem (sum form)](../../../statistical-estimation/likelihood-fisher-information-and-efficiency/asymptotic-normality-of-maximum-likelihood/add-of-tendsto-in-measure-const.md): apply the shift after taking absolute values and before squaring.
 
 ## Expansion
 
-Separate the array central limit theorem for the standardized contrast from the effect of the continuity correction.
+Formalize the two continuous mappings with the vanishing shift between
+them. Keep the square even when the corrected absolute count is negative.
 
 ## Sources
 

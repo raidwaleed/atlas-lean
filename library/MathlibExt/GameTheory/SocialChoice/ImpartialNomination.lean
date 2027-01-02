@@ -271,10 +271,10 @@ private theorem exists_perm_ne (hN : 2 ≤ Fintype.card N) : ∃ σ : Equiv.Perm
     have := congrArg e h
     simp only [Equiv.trans_apply, Equiv.apply_symm_apply] at this
     exact this
-  have hmem : e j ∈ (finRotate (n + 2)).support := by
-    rw [support_finRotate]
+  have hmem : e j ∈ (finRotate (n + 2)).supportFinset := by
+    rw [supportFinset_finRotate]
     exact Finset.mem_univ _
-  exact (Equiv.Perm.mem_support.mp hmem) h2
+  exact (Equiv.Perm.mem_supportFinset_iff.mp hmem) h2
 
 /-- **Impartial rules with anonymous ballots are constant.** For every finite set $N$ of agents
 with $|N| \ge 2$, a nomination rule $\phi : N^N_- \to N$ satisfies impartiality and anonymous

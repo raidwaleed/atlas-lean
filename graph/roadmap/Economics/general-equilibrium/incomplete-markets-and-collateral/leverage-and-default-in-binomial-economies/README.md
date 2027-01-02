@@ -4,7 +4,7 @@ In a two-period economy with two terminal states where investors borrow by selli
 
 ## Idea
 
-In binomial economies the Arrow U security, obtained by buying the asset and selling the max min debt contract against it, and the max min debt contract positively span every portfolio payoff, so that the asset, the debt and every equilibrium portfolio are priced by two state prices; the card's main statement uses this to replace any defaulting loan by holding less of the asset and selling only the default-free contract. The same state prices price every contract, which gives the shape of the credit surface and an explicit formula for equilibrium leverage: the worst-case return of the asset divided by the riskless rate. The argument extends to binomial trees with many goods, assets, periods and contingent promises. The source's two refinements with default or collateral costs are not stated here, because it specifies those cost models only in one sentence each.
+In binomial economies in which the asset pays more in the state U than in the state D, and a positive amount in both, the Arrow U security, obtained by buying the asset and selling the max min debt contract against it, and the max min debt contract positively span the payoff of every collateralized portfolio. In an equilibrium the asset, the debt and every equilibrium portfolio are priced by two state prices; the card's main statement uses this to replace any defaulting loan by holding less of the asset and selling only the default-free contract. The same state prices price every traded contract, and under the hypotheses of [Binomial state pricing](binomial-state-pricing.md) the prices that they give can replace the quotes of the other contracts without changing the equilibrium consumptions. This gives the shape of the credit surface at these prices. In the equilibrium in which only the max min debt contract is traded, if it is sold, it also gives an explicit formula for leverage, measured by the loan to value: the worst-case gross return of the asset divided by the riskless gross interest rate. The argument extends to binomial trees with many goods, assets, periods and contingent promises. The source's two refinements with default or collateral costs are not stated here, because it specifies those cost models only in one sentence each.
 
 ## Statements
 
@@ -12,6 +12,11 @@ In binomial economies the Arrow U security, obtained by buying the asset and sel
 - [Two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md): the model, the budget set and collateral equilibrium.
 - [Loan to value and leverage of debt contracts](loan-to-value-and-leverage-of-debt-contracts.md)
 - [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Payoff cone of a binomial collateral economy](payoff-cone-of-a-binomial-collateral-economy.md)
+- [Prices of traded contracts in a binomial collateral equilibrium](prices-of-traded-contracts-in-a-binomial-collateral-equilibrium.md)
+- [Portfolio costs in a binomial collateral equilibrium](portfolio-costs-in-a-binomial-collateral-equilibrium.md)
+- [Sign of the up-state price in a binomial collateral equilibrium](up-state-price-of-a-binomial-collateral-equilibrium.md)
+- [Sign of the down-state price in a binomial collateral equilibrium](down-state-price-of-a-binomial-collateral-equilibrium.md)
 - [Binomial state pricing](binomial-state-pricing.md)
 - [Binomial leverage theorem](binomial-leverage-theorem.md)
 - [Credit surface of a binomial collateral equilibrium](credit-surface-of-a-binomial-collateral-equilibrium.md)

@@ -21,6 +21,7 @@ import Mathlib.Tactic
 import Mathlib.Topology.Separation.Connected
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Complex.NormalFamilies
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Holomorphic continuation of the inverse coordinate

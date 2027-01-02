@@ -2,6 +2,9 @@
 
 Formal multilinear series and their radius of convergence, analytic maps between normed spaces, change of origin, composition and inversion of power series, continuously polynomial maps, the binomial series, and the principle of isolated zeros and uniqueness of analytic continuation.
 
+Mathematics Subject Classification (MSC2020): 26E05.
+
+- [Real-analytic functions: core results](real-analytic-functions-core-results.md)
 - [Analytic maps on normed spaces](analytic-maps-on-normed-spaces/README.md)
 - [Continuously polynomial maps](continuously-polynomial-maps/README.md)
 - [Analytic inverse functions](analytic-inverse-functions/README.md)

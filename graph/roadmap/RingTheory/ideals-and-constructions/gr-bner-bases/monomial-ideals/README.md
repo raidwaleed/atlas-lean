@@ -25,6 +25,7 @@ $A$ is a nonzero commutative ring with identity, and put $I=(U)$ and $J=(V)$.
 ## Operations
 
 - [Pairwise least common multiples generate the intersection](intersection.md)
+- [Coefficient shift under multiplication by a monomial](coefficient-after-multiplication-by-a-monomial.md)
 - [Colon ideals of monomial ideals are monomial](colon.md)
 - [Ordinary powers of forest edge ideals](ordinary-powers-of-forest-edge-ideals/README.md)
 - [Splitting a monomial generator into coprime factors](coprime-splitting.md)

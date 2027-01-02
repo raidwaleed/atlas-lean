@@ -2,6 +2,9 @@
 
 Smooth vector bundles: sections, local frames, operators on sections, connections and metrics.
 
+Mathematics Subject Classification (MSC2020): 57R22.
+
+- [Classifying vector bundles by Grassmannians and projective modules: core results](classifying-vector-bundles-core-results.md)
 - [Smooth vector bundles](smooth-vector-bundles/README.md)
 - [Tangent bundles](tangent-bundles/README.md)
 - [Local coordinates of smooth bundle sections](local-coordinates-of-smooth-bundle-sections/README.md)

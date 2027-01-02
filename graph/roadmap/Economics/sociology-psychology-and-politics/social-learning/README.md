@@ -5,3 +5,5 @@ Forming beliefs by watching others: when a crowd settles on the truth, when it f
 Mathematics Subject Classification (MSC2020): 91D15.
 
 - [Social learning: core results](core-results.md)
+- [Informational cascades with binary signals and a fair coin at ties](informational-cascades-with-binary-signals.md)
+- [Convergence of public beliefs in social learning with two states](convergence-of-public-beliefs.md)

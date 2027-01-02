@@ -206,33 +206,6 @@ private theorem exists_delta_rpow_neg {α : ℝ} (hα : 0 < α) {ε : ℝ} (hε 
         Real.rpow_lt_rpow_of_neg (by linarith) (by linarith) (by linarith)
     _ = 1 + ε := h1.symm
 
-/-- For `0 < α`, the quantity `(1 + δ) ^ (-α)` can be made arbitrarily close to `1`
-from below by taking `δ > 0` small. -/
-private theorem exists_delta_rpow_pos {α : ℝ} (hα : 0 < α) {ε : ℝ} (hε : 0 < ε) :
-    ∃ δ, 0 < δ ∧ 1 - ε < (1 + δ) ^ (-α) := by
-  by_cases hε1 : ε < 1
-  · have h1me : (0:ℝ) < 1 - ε := by linarith
-    have h1me1 : (1:ℝ) - ε < 1 := by linarith
-    have hcpos : (0:ℝ) < (1 - ε) ^ (-1 / α) := Real.rpow_pos_of_pos h1me _
-    have hcgt : (1:ℝ) < (1 - ε) ^ (-1 / α) := by
-      have h2 : (1 - ε) ^ (1 / α) < 1 :=
-        Real.rpow_lt_one (by linarith) h1me1 (one_div_pos.mpr hα)
-      have h3 : (1 - ε) ^ (-1 / α) = ((1 - ε) ^ (1 / α))⁻¹ := by
-        rw [show (-1 / α) = -(1 / α) by ring, Real.rpow_neg (by linarith)]
-      rw [h3]
-      exact (one_lt_inv₀ (Real.rpow_pos_of_pos h1me _)).mpr h2
-    use ((1 - ε) ^ (-1 / α) - 1) / 2
-    refine ⟨by linarith, ?_⟩
-    have h1 : ((1 - ε) ^ (-1 / α)) ^ (-α) = 1 - ε := by
-      rw [← Real.rpow_mul (by linarith : (0:ℝ) ≤ 1 - ε)]
-      rw [show (-1 / α) * (-α) = 1 by field_simp, Real.rpow_one]
-    calc 1 - ε = ((1 - ε) ^ (-1 / α)) ^ (-α) := h1.symm
-      _ < (1 + ((1 - ε) ^ (-1 / α) - 1) / 2) ^ (-α) :=
-          Real.rpow_lt_rpow_of_neg (by linarith) (by linarith) (by linarith)
-  · refine ⟨1, by norm_num, ?_⟩
-    have hpos : (0:ℝ) < (1 + (1:ℝ)) ^ (-α) := Real.rpow_pos_of_pos (by norm_num) _
-    linarith [hpos]
-
 /-- If `W / T → 1` and `T` is eventually positive, then `W` is eventually positive. -/
 private theorem eventually_pos_of_ratio_tendsto {W T : ℝ → ℝ}
     (hW : Tendsto (fun x => W x / T x) atTop (𝓝 1))

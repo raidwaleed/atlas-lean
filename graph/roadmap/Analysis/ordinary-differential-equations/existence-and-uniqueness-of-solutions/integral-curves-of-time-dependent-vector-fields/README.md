@@ -12,4 +12,4 @@ At an endpoint the condition tests the curve from times in the specified set, no
 
 ## In Mathlib
 
-- [`IsIntegralCurveOn.comp_add`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/ODE/Transform.lean#L38 "IsIntegralCurveOn.comp_add") — Shifting the time parameter of an integral curve.
+- [`IsIntegralCurveOn.comp_add`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/ODE/Transform.lean#L41 "IsIntegralCurveOn.comp_add") — Shifting the time parameter of an integral curve.

@@ -20,9 +20,19 @@ $$
 
 and in fact $E_\gamma^{\mathrm{TF}}(R, Z)$ is strictly greater than $\sum_j E_\gamma^{\mathrm{atom}}(Z_j)$ whenever $K \ge 2$ and all $R_j$ are finite.
 
-By strict convexity of $\mathcal{E}_\gamma^{\mathrm{TF}}$, a unique neutral minimizer $\rho^{\mathrm{TF}}$ with $\int \rho^{\mathrm{TF}} = \sum_j Z_j$ exists, and subharmonicity of the Thomas–Fermi potential $\phi(x) = \sum_j Z_j/|x - R_j| - \rho^{\mathrm{TF}} * |\cdot|^{-1}$ shows that nuclear repulsion strictly dominates any electronic energy gain upon bringing nuclei together.
+By strict convexity and weak lower semicontinuity of $\mathcal{E}_\gamma^{\mathrm{TF}}$, a unique neutral minimizer $\rho^{\mathrm{TF}}$ with $\int \rho^{\mathrm{TF}} = \sum_j Z_j$ exists, and subharmonicity of the Thomas–Fermi potential $\phi(x) = \sum_j Z_j/|x - R_j| - \rho^{\mathrm{TF}} * |\cdot|^{-1}$ shows that nuclear repulsion strictly dominates any electronic energy gain upon bringing nuclei together.
 
-One proof of the strict inequality uses the derivative $\partial E_\gamma^{\mathrm{TF}}/\partial Z_K = \lim_{x \to R_K} \big(\phi(x) - Z_K/|x - R_K|\big)$: by a comparison principle for the Thomas–Fermi equation $\phi$ is strictly increasing in each nuclear charge, so integrating over the last charge from $0$ to $Z_K$ gives an energy difference larger than $E_\gamma^{\mathrm{atom}}(Z_K)$, and induction on $K$ finishes the proof.
+One proof of the strict inequality uses the derivative $\partial E_\gamma^{\mathrm{TF}}/\partial Z_K = \lim_{x \to R_K} \big(\phi(x) - Z_K/|x - R_K|\big)$, which a Feynman–Hellmann argument gives: by a comparison principle for the Thomas–Fermi equation $\phi$ is strictly increasing in each nuclear charge, so integrating over the last charge from $0$ to $Z_K$ gives an energy difference larger than $E_\gamma^{\mathrm{atom}}(Z_K)$, and induction on $K$ finishes the proof.
+
+The comparison uses the maximum principle. At neutrality the Euler equation of the functional is $\phi = \frac{5\gamma}{3}(\rho^{\mathrm{TF}})^{2/3} \ge 0$, so
+
+$$
+-\Delta\phi + 4\pi\Big(\frac{3}{5\gamma}\Big)^{3/2}\phi^{3/2} = 4\pi\sum_{j=1}^{K} Z_j\,\delta_{R_j}.
+$$
+
+For $K \ge 2$ and $0 < z \le Z_K$, let $\phi$ now be the potential for the charges $Z_1, \dots, Z_{K-1}, z$ and $\phi_z$ that of a single nucleus of charge $z$ at $R_K$. Their difference $w = \phi - \phi_z$ has no singularity at $R_K$, tends to $+\infty$ at the other nuclei and to $0$ at infinity, and is superharmonic wherever it is negative, because $\phi^{3/2} < \phi_z^{3/2}$ there. The maximum principle gives $w \ge 0$, and its strong form gives $w > 0$. At $R_K$ this compares the regular parts $\lim_{x \to R_K}\big(\phi(x) - z/|x - R_K|\big)$ of the two potentials, that is, the two derivatives with respect to the last charge.
+
+The proof rests on three results: existence and uniqueness of the neutral minimizer, which Lieb and Simon proved, the Thomas–Fermi equation, and a comparison principle for the semilinear equation above.
 
 ## Depends on
 

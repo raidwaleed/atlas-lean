@@ -311,8 +311,14 @@ theorem occurrenceReach_eq_occurrenceOtherReach_mul (i : ι) (σ : ∀ i, Behavi
     · simp only [ownMove_of_ne hj, ownReach_nil, hj, ↓reduceIte, one_mul]
       ring
 
--- Under perfect recall, the own past at every occurrence of an information set is its prefix.
-private theorem ownPast_eq_ownPrefix [∀ i h, Nonempty (A i h)] {t : ExtensiveFormGame ι I A}
+/-- **In a finite extensive-form game with nonempty action sets in which a player $i$ has
+perfect recall, the own moves of $i$ on the path to any history of an information set $I$ of $i$
+are the own prefix of $I$.** The own prefix of $I$ is the sequence of the own moves of $i$, each
+an information set of $i$ with an action there, recorded before $I$; perfect recall says that it
+is the same for every history of $I$.
+
+Source: derived here. -/
+theorem ownPast_eq_ownPrefix [∀ i h, Nonempty (A i h)] {t : ExtensiveFormGame ι I A}
     {i : ι} (hr : t.PerfectRecall i) {h : I i} {o : t.Occurrence} (ho : t.InCell ⟨i, h⟩ o) :
     t.ownPast i o = t.ownPrefix i h := by
   obtain ⟨l, q, a, hl⟩ := exists_trace_eq_of_occursAfter (occursAfter_ownPast t o ho)
@@ -341,8 +347,14 @@ theorem occurrenceReach_eq_infoSetOwnReach_mul [∀ i h, Nonempty (A i h)]
 
 /-! ### Perfect recall and repeated visits -/
 
--- The own past of an extended history extends the own past of the history.
-private theorem ownPast_graft (i : ι) : ∀ (t : ExtensiveFormGame ι I A) (r : t.Occurrence)
+/-- **In a finite extensive-form game, for a player $i$, a history $h$ and a history $s$ of the
+subtree at $h$, the own moves of $i$ on the path to the extension of $h$ by $s$ are those on the
+path to $h$ followed by those on the path to $s$ in the subtree.** The own moves of $i$ on a
+path are the pairs of an information set of $i$ and the action taken there, in the order of the
+path.
+
+Source: derived here. -/
+theorem ownPast_graft (i : ι) : ∀ (t : ExtensiveFormGame ι I A) (r : t.Occurrence)
     (s : (t.subtreeAt r).Occurrence),
       t.ownPast i (t.graft r s) = t.ownPast i r ++ (t.subtreeAt r).ownPast i s
   | .terminal _, _, _ => rfl
@@ -352,17 +364,23 @@ private theorem ownPast_graft (i : ι) : ∀ (t : ExtensiveFormGame ι I A) (r :
   | .decision _ _ next, some r, s => by
     simp only [graft, ownPast, subtreeAt, ownPast_graft i (next r.1) r.2 s, List.append_assoc]
 
--- Below a decision of `i`, every history other than the root records a move of `i`.
-private theorem one_le_length_ownPast {i : ι} {h : I i} :
-    ∀ (x : ExtensiveFormGame ι I A) (s : x.Occurrence), x.rootLabel = some ⟨i, h⟩ →
-      s ≠ x.root → 1 ≤ (x.ownPast i s).length
+/-- **In a finite extensive-form game whose root is a decision of a player $i$ at an information set
+$I$, the own moves of $i$ on the path to any history other than the root begin with a move at
+$I$.** The own moves of $i$ on a path are the pairs of an information set of $i$ and the action
+taken there, in the order of the path.
+
+Source: derived here. -/
+theorem exists_ownPast_eq_cons {i : ι} {I₀ : I i} :
+    ∀ (x : ExtensiveFormGame ι I A) (s : x.Occurrence), x.rootLabel = some ⟨i, I₀⟩ →
+      s ≠ x.root → ∃ (a : A i I₀) (X : List (OwnMove A i)), x.ownPast i s = ⟨I₀, a⟩ :: X
   | .terminal _, _, hx, _ => by simp [rootLabel] at hx
   | .chance _ _, _, hx, _ => by simp [rootLabel] at hx
   | .decision _ _ _, none, _, hs => absurd rfl hs
-  | .decision j h' next, some ⟨a, r⟩, hx, _ => by
+  | .decision j h next, some ⟨a, r⟩, hx, _ => by
     simp only [rootLabel, Option.some.injEq, Sigma.mk.injEq] at hx
-    obtain ⟨rfl, -⟩ := hx
-    simp [ownPast, ownMove_self]
+    obtain ⟨rfl, hh⟩ := hx
+    obtain rfl := eq_of_heq hh
+    exact ⟨a, (next a).ownPast j r, by simp [ownPast, ownMove_self]⟩
 
 /-- **In a finite extensive-form game in which player $i$ has perfect recall and every action set
 is nonempty, no two distinct histories of an information set of $i$ lie on one path.** If $h$ and
@@ -377,11 +395,11 @@ theorem noAbsentmindedness_of_perfectRecall [∀ i h, Nonempty (A i h)]
   have hroot : s ≠ (t.subtreeAt o).root := by
     rintro rfl
     exact hne (by rw [← hs, graft_root])
-  have hlen := one_le_length_ownPast (t.subtreeAt o) s ho hroot
+  obtain ⟨a, X, hX⟩ := exists_ownPast_eq_cons (t.subtreeAt o) s ho hroot
   have he := ownPast_graft i t o s
   rw [hs, ownPast_eq_ownPrefix hr ho', ownPast_eq_ownPrefix hr ho] at he
   have := congrArg List.length he
-  simp only [List.length_append] at this
+  simp only [hX, List.length_append, List.length_cons] at this
   omega
 
 /-! ### Counterfactual value, utility and payoff through an information set -/
@@ -493,11 +511,8 @@ theorem counterfactualUtility_eq_sum_cellPosterior [∀ i h, Nonempty (A i h)]
     (σ : ∀ i, BehaviorStrategy A i) {h : I i} (hown : t.infoSetOwnReach i σ h ≠ 0) :
     t.counterfactualUtility i σ h = ∑ o ∈ t.cellOccurrences ⟨i, h⟩,
       t.cellPosterior σ ⟨i, h⟩ o * ∑ l, (t.pathReach σ o l).toReal * t.leafPayoff l i := by
-  have hle : ∀ T : List (OwnMove A i), ownReach (σ i) T ≤ 1 := fun T => by
-    induction T with
-    | nil => simp
-    | cons x T ih => rw [ownReach_cons]; exact mul_le_one' (PMF.coe_le_one _ _) ih
-  have hown' : t.infoSetOwnReach i σ h ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (hle _)
+  have hown' : t.infoSetOwnReach i σ h ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.one_ne_top (ownReach_le_one (σ i) _)
   have hpos : (t.infoSetOwnReach i σ h).toReal ≠ 0 := ENNReal.toReal_ne_zero.2 ⟨hown, hown'⟩
   have hreal : ∀ o ∈ t.cellOccurrences ⟨i, h⟩, t.occurrenceReachReal σ o =
       (t.infoSetOwnReach i σ h).toReal * (t.occurrenceOtherReach i σ o).toReal := fun o ho => by

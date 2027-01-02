@@ -24,6 +24,16 @@ $$
 
 where $\mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{IP}}$ are the infima of $c^\top z$ over the vectors $z\in\mathbb R^n_{\ge0}$, respectively $z\in\mathbb Z^n_{\ge0}$, with $Az\ge b$. The dimensions $m$ and $n$ may be zero.
 
+## Proof sketch
+
+Using $x \ge 0$, $y \ge 0$, and the two relaxed complementary slackness bounds directly yields
+
+$$
+c^\top x = \sum_{j : x_j > 0} c_j x_j \le \alpha \sum_{j=1}^n (A^\top y)_j x_j = \alpha \sum_{i : y_i > 0} y_i (A x)_i \le \alpha \beta \sum_{i=1}^m y_i b_i = \alpha \beta \, b^\top y.
+$$
+
+Weak linear programming duality gives $b^\top y \le \mathrm{OPT}_{\mathrm{LP}}$ and inclusion of the integer feasible set in the LP feasible set gives $\mathrm{OPT}_{\mathrm{LP}} \le \mathrm{OPT}_{\mathrm{IP}}$, completing the proof.
+
 ## Sources
 
 - M. X. Goemans and D. P. Williamson, "A general approximation technique for constrained forest problems", *SIAM Journal on Computing* 24(2) (1995), 296–317, <https://doi.org/10.1137/S0097539793242618>

@@ -18,13 +18,17 @@ For each pair, start with the first page and use the second to explore what the 
 
 - [Transmission-preserving bins for a Malkmus band](malkmus-band-transmission-bins.md)
 - [Correlated-k quadrature and longwave flux ordering](correlated-k-longwave-flux-ordering.md)
+- [Ordering of longwave fluxes by layer optical depths](longwave-flux-ordering-by-layer-optical-depths.md)
+- [Path transmission does not order longwave fluxes](path-transmission-does-not-order-longwave-fluxes.md)
 - [Manabe–Strickler heat budget for a convective layer](convective-layer-heat-budget.md)
-- [Fixed points of a discretised radiative–convective column](adjusted-column-fixed-points.md)
+- [Weighted pooling with a prescribed lapse bound on a pressure grid](weighted-pooling-with-a-prescribed-lapse-bound-on-a-pressure-grid.md)
+- [Convergence of pressure-weighted adjustment after affine cooling](convergence-of-pressure-weighted-adjustment-after-affine-cooling.md)
 - [Ingersoll’s grey tropopause matching relation](ingersoll-tropopause-matching.md)
 - [An interior maximum test for grey tropopause matching](an-interior-maximum-test-for-grey-tropopause-matching.md)
 - [A saturated grey column limit and an independent equilibrium test](a-saturated-grey-column-limit-and-an-independent-equilibrium-test.md)
 - [Green’s-function flux response to an ocean warming pattern](ocean-warming-pattern-response.md)
-- [Warming patterns, cloud phase and state-dependent feedback](pattern-and-cloud-phase-feedback.md)
+- [Effective global feedback without division by ocean warming](effective-global-feedback-without-division-by-ocean-warming.md)
+- [Matched control contrasts and the missing cloud phase intervention](matched-control-contrasts-and-the-missing-cloud-phase-intervention.md)
 
 ## Related topics
 

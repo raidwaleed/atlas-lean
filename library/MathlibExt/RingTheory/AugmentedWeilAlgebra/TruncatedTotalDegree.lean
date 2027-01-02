@@ -102,21 +102,21 @@ theorem truncatedTotalDegreeTruncate_comp {k l m : ℕ} (hkl : k ≤ l) (hlm : l
 theorem exists_surjective_hom_of_truncatedTotalDegree (W : AugmentedWeilAlgebra.{u} 𝕜) :
     ∃ (n : ℕ) (f : truncatedTotalDegree 𝕜 (ULift.{u} (Fin n)) W.order ⟶ W),
       Function.Surjective (forgetToCommAlgCat.map f).hom := by
-  have hfg : ((RingHom.ker W.augmentation).restrictScalars 𝕜).FG :=
+  have hfg : ((RingHom.ker (RingHomClass.toRingHom W.augmentation)).restrictScalars 𝕜).FG :=
     Module.Finite.iff_fg.mp inferInstance
   obtain ⟨n, s, hs⟩ := Submodule.fg_iff_exists_fin_generating_family.mp hfg
   let a : ULift.{u} (Fin n) → W.carrier := fun i ↦ s i.down
   have hrange : Set.range a = Set.range s := by
     ext x
     exact ⟨fun ⟨i, hi⟩ ↦ ⟨i.down, hi⟩, fun ⟨i, hi⟩ ↦ ⟨ULift.up i, hi⟩⟩
-  have hmem (i : Fin n) : s i ∈ RingHom.ker W.augmentation := by
-    have : s i ∈ (RingHom.ker W.augmentation).restrictScalars 𝕜 :=
+  have hmem (i : Fin n) : s i ∈ RingHom.ker (RingHomClass.toRingHom W.augmentation) := by
+    have : s i ∈ (RingHom.ker (RingHomClass.toRingHom W.augmentation)).restrictScalars 𝕜 :=
       hs ▸ Submodule.subset_span ⟨i, rfl⟩
     exact this
-  have ha : Ideal.span (Set.range a) = RingHom.ker W.augmentation := by
+  have ha : Ideal.span (Set.range a) = RingHom.ker (RingHomClass.toRingHom W.augmentation) := by
     rw [hrange]
     refine le_antisymm (Ideal.span_le.mpr (Set.range_subset_iff.mpr hmem)) fun x hx ↦ ?_
-    have hx' : x ∈ (RingHom.ker W.augmentation).restrictScalars 𝕜 := hx
+    have hx' : x ∈ (RingHom.ker (RingHomClass.toRingHom W.augmentation)).restrictScalars 𝕜 := hx
     rw [← hs] at hx'
     exact Submodule.span_le_restrictScalars 𝕜 W.carrier _ hx'
   have hsurj := TruncatedTotalDegree.lift_surjective_of_span_eq_ker (k := W.order)

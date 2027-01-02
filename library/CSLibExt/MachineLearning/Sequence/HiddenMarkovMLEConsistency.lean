@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Sequence.HiddenMarkov
+public import CSLibExt.MachineLearning.Sequence.HiddenMarkovLaw
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import CSLibExt.MachineLearning.Sequence.HiddenMarkovLaw
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Analysis.Real.Sqrt
@@ -29,11 +30,26 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 Finite observation probabilities separate identifiable parameters. The proof uses a uniform
 bound on the affinity of two finite observation distributions, by inserting unobserved gaps
-before a distinguishing observation block. Compactness makes the comparison uniform over
-parameters outside any fixed neighborhood of the true parameter.
+before a distinguishing observation block. The affinity therefore decays exponentially in the
+number of observations, and the Markov inequality and the Borel–Cantelli lemma show that almost
+surely all parameters near one that is not equivalent to the true parameter eventually have a
+smaller likelihood than the true parameter. Compactness makes the comparison uniform over
+parameters at a fixed positive distance from the parameters equivalent to the true one. Under
+the regularity and true-law assumptions, every maximum likelihood estimator therefore almost surely
+approaches that equivalence class, and almost surely converges to the true parameter if it is
+identifiable. The equivalence matters: relabelling the hidden states, for example, can give a
+different parameter with the same observation law in families admitting such relabellings.
+
+`sum_sqrt_likelihood_mul_le_pow` is an explicit block estimate for the affinity. If all `m`-step
+transition probabilities of two models are at most `1 + ε` times their stationary probabilities, the
+Cauchy–Schwarz inequality over the `m` missing symbols of each gap bounds the affinity of `N`
+observations by `((1 + ε) * a) ^ (N / (m + L))`, where `a` is the affinity of one block of `L ≥ 1`
+observations and the quotient is rounded down.
 
 ## References
 
+* [L. E. Baum and T. Petrie, *Statistical inference for probabilistic functions of finite state
+  Markov chains*][baumpetrie1966hmm], consistency up to the equivalence of parameters.
 * [R. Douc, É. Moulines and T. Rydén, *Asymptotic properties of the maximum likelihood estimator
   in autoregressive models with Markov regime* (§4, stationary likelihood; §5, (A5) and
   Theorem 1)][doucmoulinesryden2004hmm]. The finite-block likelihood argument for the stationary
@@ -202,32 +218,40 @@ private theorem wordState_snoc (h : HMM S O ℝ) {n : ℕ} (x : Word O n) (y : O
   rw [List.ofFn_succ', List.concat_eq_append, walk_append]
   simp only [Fin.snoc_castSucc, Fin.snoc_last, walk, LinearMap.comp_apply, LinearMap.id_apply]
 
-private theorem predict_mono (h : HMM S O ℝ) (hN : Normalized h) {a b : Weights S}
+omit [Fintype O] in
+private theorem predict_mono (h : HMM S O ℝ) (hP : ∀ i j, 0 ≤ h.trans i j) {a b : Weights S}
     (hab : a ≤ b) : predict h a ≤ predict h b := by
   intro j
-  exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hab i) (hN.trans_nonneg i j)
+  exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hab i) (hP i j)
 
-private theorem predict_nonneg (h : HMM S O ℝ) (hN : Normalized h) {a : Weights S}
+omit [Fintype O] in
+private theorem predict_nonneg (h : HMM S O ℝ) (hP : ∀ i j, 0 ≤ h.trans i j) {a : Weights S}
     (ha : 0 ≤ a) : 0 ≤ predict h a := by
-  simpa only [map_zero] using predict_mono h hN ha
+  simpa only [map_zero] using predict_mono h hP ha
 
-private theorem emitStep_mono (h : HMM S O ℝ) (hN : Normalized h) (y : O) {a b : Weights S}
+omit [Fintype O] in
+private theorem emitStep_mono (h : HMM S O ℝ) (hP : ∀ i j, 0 ≤ h.trans i j)
+    (he : ∀ j y, 0 ≤ h.emit j y) (y : O) {a b : Weights S}
     (hab : a ≤ b) : emitStep h y a ≤ emitStep h y b :=
-  fun j => mul_le_mul_of_nonneg_right (predict_mono h hN hab j) (hN.emit_nonneg j y)
+  fun j => mul_le_mul_of_nonneg_right (predict_mono h hP hab j) (he j y)
 
-private theorem walk_mono (h : HMM S O ℝ) (hN : Normalized h) {a b : Weights S}
+omit [Fintype O] in
+private theorem walk_mono (h : HMM S O ℝ) (hP : ∀ i j, 0 ≤ h.trans i j)
+    (he : ∀ j y, 0 ≤ h.emit j y) {a b : Weights S}
     (hab : a ≤ b) (ys : List O) : walk h ys a ≤ walk h ys b := by
   induction ys generalizing a b with
   | nil => exact hab
-  | cons y ys ih => exact ih (emitStep_mono h hN y hab)
+  | cons y ys ih => exact ih (emitStep_mono h hP he y hab)
 
-private theorem wordState_nonneg (h : HMM S O ℝ) (hN : Normalized h) {a : Weights S}
+omit [Fintype O] in
+private theorem wordState_nonneg (h : HMM S O ℝ) (hP : ∀ i j, 0 ≤ h.trans i j)
+    (he : ∀ j y, 0 ≤ h.emit j y) {a : Weights S}
     (ha : 0 ≤ a) {n : ℕ} (w : Word O n) : 0 ≤ wordState h w a := by
-  simpa only [wordState, map_zero] using walk_mono h hN ha (List.ofFn w)
+  simpa only [wordState, map_zero] using walk_mono h hP he ha (List.ofFn w)
 
 private theorem likelihoodWord_nonneg (h : HMM S O ℝ) (hN : Normalized h)
     {a : Weights S} (ha : 0 ≤ a) {n : ℕ} (w : Word O n) : 0 ≤ likelihoodWord h a w :=
-  Finset.sum_nonneg fun j _ => wordState_nonneg h hN ha w j
+  Finset.sum_nonneg fun j _ => wordState_nonneg h hN.trans_nonneg hN.emit_nonneg ha w j
 
 omit [Fintype O] in
 private theorem likelihoodWord_scale (h : HMM S O ℝ) (c : ℝ) (a : Weights S)
@@ -236,15 +260,25 @@ private theorem likelihoodWord_scale (h : HMM S O ℝ) (c : ℝ) (a : Weights S)
   rw [map_smul, Finset.mul_sum]
   rfl
 
-private theorem predict_sum (h : HMM S O ℝ) (hN : Normalized h) (a : Weights S) :
+omit [Fintype O] in
+private theorem predict_sum (h : HMM S O ℝ) (hP : ∀ i, ∑ j, h.trans i j = 1) (a : Weights S) :
     ∑ j, predict h a j = ∑ j, a j := by
   change (∑ j, ∑ i, a i * h.trans i j) = _
   rw [Finset.sum_comm]
-  simp only [← Finset.mul_sum, hN.trans_sum, mul_one]
+  simp only [← Finset.mul_sum, hP, mul_one]
+
+omit [Fintype O] in
+/-- Every power of the transition matrix preserves the sum of the weights as soon as its rows sum
+to one. The transition weights may be negative. -/
+private theorem predict_iterate_sum (h : HMM S O ℝ) (hP : ∀ i, ∑ j, h.trans i j = 1)
+    (a : Weights S) (n : ℕ) : ∑ j, (predict h)^[n] a j = ∑ j, a j := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply', predict_sum h hP, ih]
 
 private theorem predict_prob (h : HMM S O ℝ) (hN : Normalized h) {a : Weights S}
     (ha : ProbVec a) : ProbVec (predict h a) :=
-  ⟨predict_nonneg h hN ha.1, (predict_sum h hN a).trans ha.2⟩
+  ⟨predict_nonneg h hN.trans_nonneg ha.1, (predict_sum h hN.trans_sum a).trans ha.2⟩
 
 private theorem sum_append {m n : ℕ} {E : Type*} [AddCommMonoid E]
     (f : Word O (m + n) → E) :
@@ -257,8 +291,8 @@ private theorem sum_snoc_word {n : ℕ} {E : Type*} [AddCommMonoid E] (f : Word 
   rw [← (Fin.snocEquiv fun _ : Fin (n + 1) => O).sum_comp, Fintype.sum_prod_type_right]
   rfl
 
-private theorem pred_iter_sum_state (h : HMM S O ℝ) (hN : Normalized h) (a : Weights S)
-    (n : ℕ) : (∑ w : Word O n, wordState h w a) = (predict h)^[n] a := by
+private theorem pred_iter_sum_state (h : HMM S O ℝ) (he : ∀ j, ∑ y, h.emit j y = 1)
+    (a : Weights S) (n : ℕ) : (∑ w : Word O n, wordState h w a) = (predict h)^[n] a := by
   induction n with
   | zero =>
     let : Unique (Word O 0) := ⟨⟨fun i => Fin.elim0 i⟩, fun f => funext fun i => Fin.elim0 i⟩
@@ -270,7 +304,7 @@ private theorem pred_iter_sum_state (h : HMM S O ℝ) (hN : Normalized h) (a : W
     funext j
     simp only [wordState_snoc, Finset.sum_apply]
     change (∑ y, predict h (wordState h w a) j * h.emit j y) = _
-    rw [← Finset.mul_sum, hN.emit_sum j, mul_one]
+    rw [← Finset.mul_sum, he j, mul_one]
 
 private theorem pred_iter_prob (h : HMM S O ℝ) (hN : Normalized h) {a : Weights S}
     (ha : ProbVec a) (n : ℕ) : ProbVec ((predict h)^[n] a) := by
@@ -288,7 +322,7 @@ private theorem sum_likelihoodWord (h : HMM S O ℝ) (hN : Normalized h) {a : We
       intro j _
       rw [Finset.sum_apply]
     _ = 1 := by
-      rw [pred_iter_sum_state h hN]
+      rw [pred_iter_sum_state h hN.emit_sum]
       exact (pred_iter_prob h hN ha n).2
 
 private theorem sum_prefix_likelihood (h : HMM S O ℝ) (hN : Normalized h) (a : Weights S)
@@ -298,7 +332,7 @@ private theorem sum_prefix_likelihood (h : HMM S O ℝ) (hN : Normalized h) (a :
   unfold likelihoodWord
   simp_rw [wordState_append]
   rw [Finset.sum_comm]
-  simp_rw [← Finset.sum_apply, ← map_sum, pred_iter_sum_state h hN]
+  simp_rw [← Finset.sum_apply, ← map_sum, pred_iter_sum_state h hN.emit_sum]
 
 omit [Fintype O] in
 private theorem wordState_stream (h : HMM S O ℝ) (x : ℕ → O) (hπ : predict h h.init = h.init)
@@ -590,8 +624,8 @@ private theorem affinity_append_le (h g : HMM S O ℝ) (hh : Normalized h) (hg :
   have hq : 0 < q := likelihoodWord_pos g hg gP ge hb u
   let au := p⁻¹ • wordState h u a
   let bu := q⁻¹ • wordState g u b
-  have hau : ProbVec au := probVec_div (wordState_nonneg h hh ha.1 u) hp
-  have hbu : ProbVec bu := probVec_div (wordState_nonneg g hg hb.1 u) hq
+  have hau : ProbVec au := probVec_div (wordState_nonneg h hh.trans_nonneg hh.emit_nonneg ha.1 u) hp
+  have hbu : ProbVec bu := probVec_div (wordState_nonneg g hg.trans_nonneg hg.emit_nonneg hb.1 u) hq
   have hfact (v : Word O n) :
       Real.sqrt (likelihoodWord h a (Fin.append u v) * likelihoodWord g b (Fin.append u v)) =
         Real.sqrt (p * q) * Real.sqrt (likelihoodWord h au v * likelihoodWord g bu v) := by
@@ -693,6 +727,235 @@ private theorem stationary_affinity_decay (h g : HMM S O ℝ) (hh : Normalized h
 
 end Exponential
 
+section BlockEstimate
+
+open HiddenMarkovLaw (Normalized extend)
+open scoped Matrix
+variable {S O : Type*} [Fintype S] [Fintype O]
+
+/-- The affinity of the laws of `n` consecutive symbols, one step after the state weights are `a`
+for `h` and `b` for `g`. -/
+private noncomputable def wordAffinity (h g : HMM S O ℝ) (a b : Weights S) (n : ℕ) : ℝ :=
+  affinity (fun w : Word O n => likelihoodWord h a w) (likelihoodWord g b)
+
+private theorem wordAffinity_nonneg (h g : HMM S O ℝ) (a b : Weights S) (n : ℕ) :
+    0 ≤ wordAffinity h g a b n :=
+  Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _
+
+private theorem wordAffinity_add (h g : HMM S O ℝ) (a b : Weights S) (m n : ℕ) :
+    wordAffinity h g a b (m + n) =
+      ∑ u : Word O m, wordAffinity h g (wordState h u a) (wordState g u b) n := by
+  simp only [wordAffinity, affinity, sum_append, likelihoodWord, wordState_append]
+
+private theorem sum_likelihoodWord_mass (h : HMM S O ℝ) (hN : Normalized h) (a : Weights S)
+    (n : ℕ) : ∑ w : Word O n, likelihoodWord h a w = ∑ j, a j := by
+  unfold likelihoodWord
+  rw [Finset.sum_comm]
+  calc
+    _ = ∑ j, (∑ w : Word O n, wordState h w a) j :=
+      Finset.sum_congr rfl fun j _ => (Finset.sum_apply j _ _).symm
+    _ = _ := by rw [pred_iter_sum_state h hN.emit_sum, predict_iterate_sum h hN.trans_sum]
+
+omit [Fintype O] in
+private theorem predict_iterate_apply [DecidableEq S] (h : HMM S O ℝ) (m : ℕ) (a : Weights S)
+    (j : S) : (predict h)^[m] a j = ∑ i, a i * (Matrix.of h.trans ^ m) i j := by
+  induction m generalizing j with
+  | zero => simp [Matrix.one_apply]
+  | succ m ih =>
+    rw [Function.iterate_succ_apply']
+    change (∑ i, (predict h)^[m] a i * h.trans i j) = _
+    simp only [ih, pow_succ, Matrix.mul_apply, Matrix.of_apply, Finset.sum_mul, Finset.mul_sum,
+      mul_assoc]
+    exact Finset.sum_comm
+
+/-- Let `T` be a linear map that takes nonnegative weights to nonnegative weights, for example
+`Matrix.vecMulLinear W` for any matrix `W` with nonnegative entries, and let `A i j ≤ c * π j` for
+all `i` and `j`. Then the mass of `T (a A)` is at most `c` times the mass of `a` times the mass of
+`T π`, for nonnegative `a`. The matrix `A` need not be a power of a transition matrix, `π` need not
+be a probability vector, and `T` need not come from a word. -/
+private theorem sum_map_vecMul_le {T : Weights S →ₗ[ℝ] Weights S} (hT : ∀ v, 0 ≤ v → 0 ≤ T v)
+    {A : Matrix S S ℝ} {c : ℝ} {π : Weights S} (hA : ∀ i j, A i j ≤ c * π j) {a : Weights S}
+    (ha : 0 ≤ a) : ∑ j, T (a ᵥ* A) j ≤ (c * ∑ i, a i) * ∑ j, T π j := by
+  have h : 0 ≤ (c * ∑ i, a i) • π - a ᵥ* A := sub_nonneg.mpr fun j => by
+    refine (Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hA i j) (ha i)).trans_eq ?_
+    rw [← Finset.sum_mul, Pi.smul_apply, smul_eq_mul]
+    ring
+  have hsum := Finset.sum_nonneg fun j (_ : j ∈ Finset.univ) => hT _ h j
+  simpa only [map_sub, map_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_sub_distrib,
+    ← Finset.mul_sum, sub_nonneg] using hsum
+
+/-- If all `m`-step transition probabilities are at most `c` times the initial law, then after
+`m` steps from nonnegative weights a word is at most `c` times the mass of the weights as likely
+as from the initial law. -/
+private theorem likelihoodWord_iterate_le [DecidableEq S] (h : HMM S O ℝ) (hN : Normalized h)
+    {c : ℝ} {m : ℕ} (hm : ∀ i j, (Matrix.of h.trans ^ m) i j ≤ c * h.init j) {a : Weights S}
+    (ha : 0 ≤ a) {n : ℕ} (w : Word O n) :
+    likelihoodWord h ((predict h)^[m] a) w ≤ (c * ∑ i, a i) * likelihoodWord h h.init w := by
+  rw [show (predict h)^[m] a = a ᵥ* Matrix.of h.trans ^ m from
+    funext (predict_iterate_apply h m a)]
+  exact sum_map_vecMul_le (T := wordState h w)
+    (fun _ hv => wordState_nonneg h hN.trans_nonneg hN.emit_nonneg hv w) hm ha
+
+/-- **Cauchy–Schwarz over a gap.** Let `T` and `T'` be linear maps that take nonnegative weights to
+nonnegative weights, for example `Matrix.vecMulLinear W` and `Matrix.vecMulLinear W'` for any
+matrices `W` and `W'` with nonnegative entries. They need not come from words. Summing the root of
+the product of the masses of `T` and `T'` over the `m` missing symbols before them gives at most the
+root of the product of their masses after `m` unobserved steps. -/
+private theorem sum_sqrt_map_wordState_le (h g : HMM S O ℝ) (hh : Normalized h) (hg : Normalized g)
+    {T T' : Weights S →ₗ[ℝ] Weights S} (hT : ∀ v, 0 ≤ v → 0 ≤ T v) (hT' : ∀ v, 0 ≤ v → 0 ≤ T' v)
+    {a b : Weights S} (ha : 0 ≤ a) (hb : 0 ≤ b) (m : ℕ) :
+    ∑ u : Word O m, Real.sqrt ((∑ j, T (wordState h u a) j) * ∑ j, T' (wordState g u b) j) ≤
+      Real.sqrt ((∑ j, T ((predict h)^[m] a) j) * ∑ j, T' ((predict g)^[m] b) j) := by
+  have hsum (q : HMM S O ℝ) (hq : ∀ j, ∑ y, q.emit j y = 1) (L : Weights S →ₗ[ℝ] Weights S)
+      (v : Weights S) :
+      ∑ j, L ((predict q)^[m] v) j = ∑ u : Word O m, ∑ j, L (wordState q u v) j := by
+    rw [← pred_iter_sum_state q hq, map_sum, Finset.sum_comm]
+    simp only [Finset.sum_apply]
+  rw [hsum h hh.emit_sum, hsum g hg.emit_sum]
+  exact sqrt_sum_bound Finset.univ _ _
+    (fun u _ => Finset.sum_nonneg fun j _ =>
+      hT _ (wordState_nonneg h hh.trans_nonneg hh.emit_nonneg ha u) j)
+    (fun u _ => Finset.sum_nonneg fun j _ =>
+      hT' _ (wordState_nonneg g hg.trans_nonneg hg.emit_nonneg hb u) j)
+
+/-- **Cauchy–Schwarz over a gap before a word.** Summing the root of the product of two likelihoods
+over the `m` missing symbols before a word gives at most the root of the product of the likelihoods
+of the word after `m` unobserved steps. -/
+private theorem gap_le (h g : HMM S O ℝ) (hh : Normalized h) (hg : Normalized g) {a b : Weights S}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (m : ℕ) {n : ℕ} (w : Word O n) :
+    ∑ u : Word O m, Real.sqrt (likelihoodWord h a (Fin.append u w) *
+        likelihoodWord g b (Fin.append u w)) ≤
+      Real.sqrt (likelihoodWord h ((predict h)^[m] a) w *
+        likelihoodWord g ((predict g)^[m] b) w) := by
+  simpa only [likelihoodWord, wordState_append] using sum_sqrt_map_wordState_le h g hh hg
+    (fun _ hv => wordState_nonneg h hh.trans_nonneg hh.emit_nonneg hv w)
+    (fun _ hv => wordState_nonneg g hg.trans_nonneg hg.emit_nonneg hv w) ha hb m
+
+/-- One gap of `m` missing symbols followed by a block of `n` symbols. -/
+private theorem gap_block_le [DecidableEq S] (h g : HMM S O ℝ) (hh : Normalized h)
+    (hg : Normalized g) {c : ℝ} (hc : 0 ≤ c) {m : ℕ}
+    (hm : ∀ i j, (Matrix.of h.trans ^ m) i j ≤ c * h.init j)
+    (gm : ∀ i j, (Matrix.of g.trans ^ m) i j ≤ c * g.init j) {a b : Weights S}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
+    wordAffinity h g a b (m + n) ≤
+      c * wordAffinity h g h.init g.init n * Real.sqrt ((∑ i, a i) * ∑ i, b i) := by
+  have hA : 0 ≤ ∑ i, a i := Finset.sum_nonneg fun i _ => ha i
+  have hB : 0 ≤ ∑ i, b i := Finset.sum_nonneg fun i _ => hb i
+  have hblock (w : Word O n) :
+      Real.sqrt (likelihoodWord h ((predict h)^[m] a) w *
+        likelihoodWord g ((predict g)^[m] b) w) ≤
+      c * Real.sqrt ((∑ i, a i) * ∑ i, b i) *
+        Real.sqrt (likelihoodWord h h.init w * likelihoodWord g g.init w) := by
+    have hpb : 0 ≤ (predict g)^[m] b := fun j => by
+      rw [Pi.zero_apply, predict_iterate_apply]
+      refine Finset.sum_nonneg fun i _ => mul_nonneg (hb i) ?_
+      exact Matrix.pow_apply_nonneg (fun i j => hg.trans_nonneg i j) m i j
+    refine (Real.sqrt_le_sqrt (mul_le_mul (likelihoodWord_iterate_le h hh hm ha w)
+      (likelihoodWord_iterate_le g hg gm hb w) (likelihoodWord_nonneg g hg hpb w)
+      (mul_nonneg (mul_nonneg hc hA) (likelihoodWord_nonneg h hh hh.init_nonneg w)))).trans_eq ?_
+    rw [show (c * ∑ i, a i) * likelihoodWord h h.init w *
+        ((c * ∑ i, b i) * likelihoodWord g g.init w) = c ^ 2 * (((∑ i, a i) * ∑ i, b i) *
+          (likelihoodWord h h.init w * likelihoodWord g g.init w)) by ring,
+      Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc, Real.sqrt_mul (mul_nonneg hA hB), mul_assoc]
+  calc
+    _ = ∑ w : Word O n, ∑ u : Word O m, Real.sqrt (likelihoodWord h a (Fin.append u w) *
+          likelihoodWord g b (Fin.append u w)) := by
+      rw [wordAffinity, affinity, sum_append, Finset.sum_comm]
+    _ ≤ ∑ w : Word O n, c * Real.sqrt ((∑ i, a i) * ∑ i, b i) *
+          Real.sqrt (likelihoodWord h h.init w * likelihoodWord g g.init w) :=
+      Finset.sum_le_sum fun w _ => (gap_le h g hh hg ha hb m w).trans (hblock w)
+    _ = _ := by rw [← Finset.mul_sum, wordAffinity, affinity]; ring
+
+private theorem wordAffinity_le_mass (h g : HMM S O ℝ) (hh : Normalized h) (hg : Normalized g)
+    {a b : Weights S} (ha : 0 ≤ a) (hb : 0 ≤ b) (n : ℕ) :
+    wordAffinity h g a b n ≤ Real.sqrt ((∑ i, a i) * ∑ i, b i) := by
+  rw [← sum_likelihoodWord_mass h hh a n, ← sum_likelihoodWord_mass g hg b n]
+  exact sqrt_sum_bound Finset.univ _ _ (fun _ _ => likelihoodWord_nonneg h hh ha _)
+    (fun _ _ => likelihoodWord_nonneg g hg hb _)
+
+/-- `k` blocks of `n` symbols, each after a gap of `m` missing symbols. -/
+private theorem blocks_le [DecidableEq S] (h g : HMM S O ℝ) (hh : Normalized h)
+    (hg : Normalized g) {c : ℝ} (hc : 0 ≤ c) {m : ℕ}
+    (hm : ∀ i j, (Matrix.of h.trans ^ m) i j ≤ c * h.init j)
+    (gm : ∀ i j, (Matrix.of g.trans ^ m) i j ≤ c * g.init j) {a b : Weights S}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (n k : ℕ) :
+    wordAffinity h g a b ((m + n) * k) ≤
+      (c * wordAffinity h g h.init g.init n) ^ k * Real.sqrt ((∑ i, a i) * ∑ i, b i) := by
+  have hr : 0 ≤ c * wordAffinity h g h.init g.init n :=
+    mul_nonneg hc (wordAffinity_nonneg _ _ _ _ n)
+  induction k with
+  | zero => simpa using wordAffinity_le_mass h g hh hg ha hb 0
+  | succ k ih =>
+    calc
+      _ = ∑ u : Word O ((m + n) * k), wordAffinity h g (wordState h u a) (wordState g u b)
+            (m + n) := wordAffinity_add h g a b _ _
+      _ ≤ ∑ u : Word O ((m + n) * k), c * wordAffinity h g h.init g.init n *
+            Real.sqrt (likelihoodWord h a u * likelihoodWord g b u) :=
+        Finset.sum_le_sum fun u _ => gap_block_le h g hh hg hc hm gm
+          (wordState_nonneg h hh.trans_nonneg hh.emit_nonneg ha u)
+          (wordState_nonneg g hg.trans_nonneg hg.emit_nonneg hb u) n
+      _ = c * wordAffinity h g h.init g.init n * wordAffinity h g a b ((m + n) * k) := by
+        rw [← Finset.mul_sum]; rfl
+      _ ≤ _ := (mul_le_mul_of_nonneg_left ih hr).trans_eq (by ring)
+
+/-- The block estimate for words and blocks of any lengths. -/
+private theorem wordAffinity_le_pow [DecidableEq S] (h g : HMM S O ℝ) (hh : Normalized h)
+    (hg : Normalized g) {c : ℝ} (hc : 0 ≤ c) {m : ℕ}
+    (hm : ∀ i j, (Matrix.of h.trans ^ m) i j ≤ c * h.init j)
+    (gm : ∀ i j, (Matrix.of g.trans ^ m) i j ≤ c * g.init j) (n N : ℕ) :
+    wordAffinity h g h.init g.init N ≤
+      (c * wordAffinity h g h.init g.init n) ^ (N / (m + n)) := by
+  calc
+    _ = wordAffinity h g h.init g.init ((m + n) * (N / (m + n)) + N % (m + n)) := by
+      rw [Nat.div_add_mod]
+    _ = ∑ u : Word O ((m + n) * (N / (m + n))), wordAffinity h g (wordState h u h.init)
+          (wordState g u g.init) (N % (m + n)) := wordAffinity_add h g _ _ _ _
+    _ ≤ wordAffinity h g h.init g.init ((m + n) * (N / (m + n))) :=
+      Finset.sum_le_sum fun u _ => wordAffinity_le_mass h g hh hg
+        (wordState_nonneg h hh.trans_nonneg hh.emit_nonneg hh.init_nonneg u)
+        (wordState_nonneg g hg.trans_nonneg hg.emit_nonneg hg.init_nonneg u) _
+    _ ≤ _ := blocks_le h g hh hg hc hm gm hh.init_nonneg hg.init_nonneg n _
+    _ = _ := by rw [hh.init_sum, hg.init_sum, mul_one, Real.sqrt_one, mul_one]
+
+omit [Fintype O] in
+private theorem likelihoodWord_extend (h : HMM S O ℝ)
+    (hπ : ∀ j, ∑ i, h.init i * h.trans i j = h.init j) (n : ℕ) (w : Word O (n + 1)) :
+    likelihoodWord h h.init w = likelihood h (extend n w) n := by
+  rw [← likelihoodWord_stream h (extend n w) (funext hπ) n]
+  congr 1
+  funext i
+  simp [HiddenMarkovLaw.extend, Nat.le_of_lt_succ i.isLt]
+
+/-- **Block estimate for the affinity of two stationary observation laws.** Let `h` and `g` be
+normalized hidden Markov models with finitely many states and symbols whose initial laws are
+stationary, and let `ε ≥ 0`. Suppose that every `m`-step transition probability of `h` and of `g`
+is at most `1 + ε` times the stationary probability of the state it ends in. Write `a n` for the
+affinity `∑ √(p(w) q(w))` of the two laws of `n` consecutive observations, the sum running over
+the words `w` of length `n`, of probability `p(w)` under `h` and `q(w)` under `g`. Then
+
+  `a (N + 1) ≤ ((1 + ε) * a (L + 1)) ^ ((N + 1) / (m + (L + 1)))`
+
+for all `L` and `N`, with the quotient rounded down. The word is cut into blocks of `L + 1`
+symbols, each after a gap of `m` symbols, which the Cauchy–Schwarz inequality sums out.
+
+For positive transition probabilities the hypothesis holds for every `ε > 0` and all large `m`,
+since the `m`-step probabilities converge to the stationary ones
+(`MathlibExt.Probability.FiniteMarkovChainConvergence.tendsto_pow_apply`). The estimate then
+bounds `a` exponentially as soon as `(1 + ε) * a (L + 1) < 1`. -/
+theorem sum_sqrt_likelihood_mul_le_pow [DecidableEq S] (h g : HMM S O ℝ) (hh : Normalized h)
+    (hg : Normalized g) (hπ : ∀ j, ∑ i, h.init i * h.trans i j = h.init j)
+    (gπ : ∀ j, ∑ i, g.init i * g.trans i j = g.init j) {ε : ℝ} (hε : 0 ≤ ε) {m : ℕ}
+    (hm : ∀ i j, (Matrix.of h.trans ^ m) i j ≤ (1 + ε) * h.init j)
+    (gm : ∀ i j, (Matrix.of g.trans ^ m) i j ≤ (1 + ε) * g.init j) (L N : ℕ) :
+    ∑ w : Fin (N + 1) → O, √(likelihood h (extend N w) N * likelihood g (extend N w) N) ≤
+      ((1 + ε) * ∑ w : Fin (L + 1) → O,
+        √(likelihood h (extend L w) L * likelihood g (extend L w) L)) ^
+          ((N + 1) / (m + (L + 1))) := by
+  simp only [← likelihoodWord_extend h hπ, ← likelihoodWord_extend g gπ]
+  exact wordAffinity_le_pow h g hh hg (by positivity) hm gm (L + 1) (N + 1)
+
+end BlockEstimate
+
 section LikelihoodGeometry
 
 open HiddenMarkovLaw (Normalized extend)
@@ -750,26 +1013,40 @@ private theorem local_weights (hM : M.Regular) {θ : EuclideanSpace ℝ (Fin p)}
   obtain ⟨U, hUV, hU, hθU⟩ := mem_nhds_iff.mp hV
   exact ⟨U, hU, hθU, fun z hz => hsub ⟨hUV hz.1, hz.2⟩⟩
 
-private theorem likelihood_domination (hM : M.Regular) {θ z : EuclideanSpace ℝ (Fin p)}
-    (hθ : θ ∈ M.Θ) (hz : z ∈ M.Θ) {C : ℝ} (hC : 0 ≤ C)
-    (hp : ∀ i j, M.P z i j ≤ C * M.P θ i j) (he : ∀ i y, M.e z i y ≤ C * M.e θ i y)
-    (hπ : ∀ i, M.π z i ≤ C * M.π θ i) (x : ℕ → Fin K) (n : ℕ) :
-    likelihood (M.toHMM z) x n ≤ (C ^ 2) ^ (n + 1) * likelihood (M.toHMM θ) x n := by
-  let q := M.toHMM z
-  let h := M.toHMM θ
-  have hN : q.Nonneg := HiddenMarkovLaw.toNonneg _ _ _ (normalized_family M hM hz)
-  have hP : ∀ t (u : Fin (t + 1) → Fin r), pathProb q x t u ≤ (C ^ 2) ^ (t + 1) *
+omit M in
+/-- Strictly positive weights give every observation string positive likelihood. The weights need
+neither be normalized nor stationary. -/
+private theorem likelihood_pos {S O : Type*} [Fintype S] [Nonempty S] (h : HMM S O ℝ)
+    (hπ : ∀ i, 0 < h.init i) (hP : ∀ i j, 0 < h.trans i j) (he : ∀ i y, 0 < h.emit i y)
+    (x : ℕ → O) (n : ℕ) : 0 < likelihood h x n := by
+  unfold likelihood
+  refine Finset.sum_pos (fun u _ => ?_) Finset.univ_nonempty
+  rw [Cslib.MachineLearning.Sequence.HiddenMarkov.pathProb_eq_prod]
+  exact mul_pos (mul_pos (hπ _) (Finset.prod_pos fun t _ => hP _ _))
+    (Finset.prod_pos fun t _ => he _ _)
+
+omit M in
+/-- If the weights of `q` are at most `C` times those of `h`, then the likelihood of `n + 1`
+observations under `q` is at most `C ^ (2 * n + 2)` times the one under `h`: a path has one initial
+weight, `n` transitions and `n + 1` emissions. Neither `q` nor `h` need be normalized, and the
+initial weights of `q` may be negative. -/
+private theorem likelihood_le_pow_mul {S O : Type*} [Fintype S] {q h : HMM S O ℝ} (hh : h.Nonneg)
+    (hqP : ∀ i j, 0 ≤ q.trans i j) (hqe : ∀ i y, 0 ≤ q.emit i y) {C : ℝ} (hC : 0 ≤ C)
+    (hπ : ∀ i, q.init i ≤ C * h.init i) (hp : ∀ i j, q.trans i j ≤ C * h.trans i j)
+    (he : ∀ i y, q.emit i y ≤ C * h.emit i y) (x : ℕ → O) (n : ℕ) :
+    likelihood q x n ≤ C ^ (2 * n + 2) * likelihood h x n := by
+  have hP : ∀ t (u : Fin (t + 1) → S), pathProb q x t u ≤ C ^ (2 * t + 2) *
       pathProb h x t u := by
     intro t
     induction t with
     | zero =>
       intro u
-      change M.π z (u 0) * M.e z (u 0) (x 0) ≤ (C ^ 2) ^ (0 + 1 : ℕ) *
-        (M.π θ (u 0) * M.e θ (u 0) (x 0))
+      change q.init (u 0) * q.emit (u 0) (x 0) ≤ C ^ (2 * 0 + 2 : ℕ) *
+        (h.init (u 0) * h.emit (u 0) (x 0))
       calc
-        _ ≤ (C * M.π θ (u 0)) * (C * M.e θ (u 0) (x 0)) :=
-          mul_le_mul (hπ _) (he _ _) (hM.e_pos z hz _ _).le (mul_nonneg hC (hM.π_nonneg θ hθ _))
-        _ = _ := by simp only [zero_add, pow_one]; ring
+        _ ≤ (C * h.init (u 0)) * (C * h.emit (u 0) (x 0)) :=
+          mul_le_mul (hπ _) (he _ _) (hqe _ _) (mul_nonneg hC (hh.init _))
+        _ = _ := by ring
     | succ t ih =>
       intro u
       simp only [Cslib.MachineLearning.Sequence.HiddenMarkov.pathProb]
@@ -777,19 +1054,28 @@ private theorem likelihood_domination (hM : M.Regular) {θ z : EuclideanSpace �
       let i := u (Fin.last t).castSucc
       let j := u (Fin.last (t + 1))
       let o := x (t + 1)
-      have hnon := Cslib.MachineLearning.Sequence.HiddenMarkov.pathProb_nonneg x hN t (Fin.init u)
-      have hn : 0 ≤ (C ^ 2) ^ (t + 1) * pathProb h x t (Fin.init u) := hnon.trans hleft
-      change (pathProb q x t (Fin.init u) * M.P z i j) * M.e z j o ≤
-        (C ^ 2) ^ (t + 1 + 1) * ((pathProb h x t (Fin.init u) * M.P θ i j) * M.e θ j o)
+      have hn : 0 ≤ C ^ (2 * t + 2) * pathProb h x t (Fin.init u) := mul_nonneg (pow_nonneg hC _)
+        (Cslib.MachineLearning.Sequence.HiddenMarkov.pathProb_nonneg x hh t (Fin.init u))
+      change (pathProb q x t (Fin.init u) * q.trans i j) * q.emit j o ≤
+        C ^ (2 * (t + 1) + 2) * ((pathProb h x t (Fin.init u) * h.trans i j) * h.emit j o)
       calc
-        _ ≤ (((C ^ 2) ^ (t + 1) * pathProb h x t (Fin.init u)) * (C * M.P θ i j)) *
-              (C * M.e θ j o) :=
-          mul_le_mul (mul_le_mul hleft (hp i j) (hM.P_pos z hz i j).le hn)
-            (he j o) (hM.e_pos z hz j o).le (mul_nonneg hn (mul_nonneg hC (hM.P_pos θ hθ i j).le))
-        _ = _ := by rw [pow_succ]; ring
+        _ ≤ ((C ^ (2 * t + 2) * pathProb h x t (Fin.init u)) * (C * h.trans i j)) *
+              (C * h.emit j o) :=
+          mul_le_mul (mul_le_mul hleft (hp i j) (hqP i j) hn)
+            (he j o) (hqe j o) (mul_nonneg hn (mul_nonneg hC (hh.trans i j)))
+        _ = _ := by ring
   unfold likelihood
   rw [Finset.mul_sum]
   exact Finset.sum_le_sum fun u _ => hP n u
+
+private theorem likelihood_domination (hM : M.Regular) {θ z : EuclideanSpace ℝ (Fin p)}
+    (hθ : θ ∈ M.Θ) (hz : z ∈ M.Θ) {C : ℝ} (hC : 0 ≤ C)
+    (hp : ∀ i j, M.P z i j ≤ C * M.P θ i j) (he : ∀ i y, M.e z i y ≤ C * M.e θ i y)
+    (hπ : ∀ i, M.π z i ≤ C * M.π θ i) (x : ℕ → Fin K) (n : ℕ) :
+    likelihood (M.toHMM z) x n ≤ (C ^ 2) ^ (n + 1) * likelihood (M.toHMM θ) x n := by
+  rw [← pow_mul, mul_add_one]
+  exact likelihood_le_pow_mul (HiddenMarkovLaw.toNonneg _ _ _ (normalized_family M hM hθ))
+    (fun i j => (hM.P_pos z hz i j).le) (fun i y => (hM.e_pos z hz i y).le) hC hπ hp he x n
 
 private theorem pick_rate {σ : ℝ} (hs : 0 < σ) (hs1 : σ < 1) : ∃ C : ℝ, 1 < C ∧ C ^ 2 * σ < 1 := by
   let x := (1 + σ) / (2 * σ)
@@ -814,9 +1100,11 @@ private def obsPrefix (n : ℕ) (ω : ℕ → Fin K) : Word (Fin K) (n + 1) := f
 private theorem measurable_prefix (n : ℕ) : Measurable (obsPrefix (K := K) n) :=
   measurable_pi_iff.mpr fun i => measurable_pi_apply (i : ℕ)
 
-private theorem prefix_mass (hM : M.Regular) {θ : EuclideanSpace ℝ (Fin p)} (hθ : θ ∈ M.Θ)
-    (Q : Measure (ℕ → Fin K)) (hQ : M.IsObsLaw θ Q) (n : ℕ) (w : Word (Fin K) (n + 1)) :
-    Q.real {ω | obsPrefix n ω = w} = likelihoodWord (M.toHMM θ) (M.toHMM θ).init w := by
+private theorem prefix_mass (h : HMM (Fin r) (Fin K) ℝ) (hπ : predict h h.init = h.init)
+    (Q : Measure (ℕ → Fin K))
+    (hQ : ∀ (n : ℕ) (y : ℕ → Fin K), Q.real {ω | ∀ i : Fin (n + 1), ω i = y i} = likelihood h y n)
+    (n : ℕ) (w : Word (Fin K) (n + 1)) :
+    Q.real {ω | obsPrefix n ω = w} = likelihoodWord h h.init w := by
   have hcut : (fun i : Fin (n + 1) => extend n w i) = w := by
     funext i
     simp [HiddenMarkovLaw.extend, Nat.le_of_lt_succ i.isLt]
@@ -826,7 +1114,24 @@ private theorem prefix_mass (hM : M.Regular) {θ : EuclideanSpace ℝ (Fin p)} (
     refine ⟨fun h i => ?_, fun h => ?_⟩
     · exact (congrFun h i).trans (congrFun hcut i).symm
     · exact (funext h).trans hcut
-  rw [he, hQ n (extend n w), ← likelihoodWord_stream _ _ (family_stationary M hM hθ), hcut]
+  rw [he, hQ n (extend n w), ← likelihoodWord_stream _ _ hπ, hcut]
+
+/-- The measure of an event that depends on the first `n + 1` observations, as the sum of the
+likelihoods of the words in it. The initial weights are stationary, and `Q` is any finite measure
+with the stated cylinder masses. Neither the weights nor `Q` need be normalized. -/
+private theorem measureReal_setOf_obsPrefix (h : HMM (Fin r) (Fin K) ℝ)
+    (hπ : predict h h.init = h.init) (Q : Measure (ℕ → Fin K)) [IsFiniteMeasure Q]
+    (hQ : ∀ (n : ℕ) (y : ℕ → Fin K), Q.real {ω | ∀ i : Fin (n + 1), ω i = y i} = likelihood h y n)
+    (n : ℕ) (S : Word (Fin K) (n + 1) → Prop) [DecidablePred S] :
+    Q.real {ω | S (obsPrefix n ω)} = ∑ w with S w, likelihoodWord h h.init w := by
+  have hS : {ω | S (obsPrefix n ω)} = ⋃ w ∈ Finset.univ.filter S, {ω | obsPrefix n ω = w} := by
+    ext ω
+    simp [eq_comm]
+  rw [hS, measureReal_biUnion_finset (f := fun w => {ω | obsPrefix n ω = w})]
+  · exact Finset.sum_congr rfl fun w _ => prefix_mass h hπ Q hQ n w
+  · intro w _ v _ hwv
+    exact Set.disjoint_left.mpr fun ω h1 h2 => hwv (h1.symm.trans h2)
+  · exact fun w _ => measurable_prefix n (measurableSet_singleton w)
 
 open Classical in
 private theorem mass_geometric {X : Type*} [Fintype X] {a b : X → ℝ}
@@ -885,23 +1190,15 @@ private theorem eventually_no_rival (hM : M.Regular) {θstar θ : EuclideanSpace
   have hT (n : ℕ) : 1 ≤ T n := one_le_pow₀ (one_le_pow₀ hC.le)
   have hmass (n : ℕ) : Q.real (E n) ≤ B * (C ^ 2 * σ) ^ (n + 1) := by
     classical
-    let F := Finset.univ.filter (fun w : Word (Fin K) (n + 1) => a n w ≤ T n * b n w)
-    have hE : E n = ⋃ w ∈ F, {ω | obsPrefix n ω = w} := by
-      ext ω
-      simp [E, F, eq_comm]
-    rw [hE, measureReal_biUnion_finset (f := fun w => {ω | obsPrefix n ω = w})]
-    · simp_rw [prefix_mass M hM hstar Q hQ n]
-      change (∑ w ∈ F, a n w) ≤ _
-      calc
-        _ ≤ T n * affinity (a n) (b n) := mass_geometric
-          (fun w => likelihoodWord_nonneg h hh hh.init_nonneg w)
-          (fun w => likelihoodWord_nonneg g hg hg.init_nonneg w) (hT n)
-        _ ≤ T n * (B * σ ^ (n + 1)) :=
-          mul_le_mul_of_nonneg_left (hd (n + 1)) (zero_le_one.trans (hT n))
-        _ = _ := by dsimp [T]; rw [mul_pow]; ring
-    · intro w _ v _ hwv
-      exact Set.disjoint_left.mpr fun ω h1 h2 => hwv (h1.symm.trans h2)
-    · exact fun w _ => measurable_prefix n (measurableSet_singleton w)
+    calc
+      _ = ∑ w with a n w ≤ T n * b n w, a n w :=
+        measureReal_setOf_obsPrefix h hπ Q hQ n fun w => a n w ≤ T n * b n w
+      _ ≤ T n * affinity (a n) (b n) := mass_geometric
+        (fun w => likelihoodWord_nonneg h hh hh.init_nonneg w)
+        (fun w => likelihoodWord_nonneg g hg hg.init_nonneg w) (hT n)
+      _ ≤ T n * (B * σ ^ (n + 1)) :=
+        mul_le_mul_of_nonneg_left (hd (n + 1)) (zero_le_one.trans (hT n))
+      _ = _ := by dsimp [T]; rw [mul_pow]; ring
   have hseries : Summable (fun n : ℕ => B * (C ^ 2 * σ) ^ (n + 1)) := by
     have hs := summable_geometric_of_lt_one (show 0 ≤ C ^ 2 * σ by positivity) hCσ
     apply (hs.mul_left (B * (C ^ 2 * σ))).congr
@@ -924,28 +1221,27 @@ private theorem eventually_no_rival (hM : M.Regular) {θstar θ : EuclideanSpace
     exact lt_of_not_ge hn
   have hdom := likelihood_domination M hM hθ hz.2 hC0 (hweights z hz).1
     (hweights z hz).2.1 (hweights z hz).2.2 ω n
-  have hzπ : predict (M.toHMM z) (M.π z) = M.π z := family_stationary M hM hz.2
-  have hzpos : 0 < likelihood (M.toHMM z) ω n := by
-    rw [← likelihoodWord_stream _ _ hzπ]
-    exact likelihoodWord_pos _ (normalized_family M hM hz.2) (hM.P_pos z hz.2)
-      (hM.e_pos z hz.2) ⟨hM.π_nonneg z hz.2, hM.π_sum z hz.2⟩ _
+  have hzpos : 0 < likelihood (M.toHMM z) ω n :=
+    likelihood_pos _ (init_pos M hM hz.2) (hM.P_pos z hz.2) (hM.e_pos z hz.2) ω n
   exact Real.log_lt_log hzpos (hdom.trans_lt hw')
 
-private theorem eventually_dist_lt (hM : M.Regular) (θstar : EuclideanSpace ℝ (Fin p))
-    (hθ : θstar ∈ M.Θ) (hid : ∀ θ ∈ M.Θ, M.Equiv θ θstar → θ = θstar)
-    (Q : Measure (ℕ → Fin K)) [IsProbabilityMeasure Q] (hQ : M.IsObsLaw θstar Q)
-    (θhat : ℕ → (ℕ → Fin K) → EuclideanSpace ℝ (Fin p)) (hθhat : M.IsMLE θhat)
-    {ε : ℝ} (hε : 0 < ε) : ∀ᵐ ω ∂Q, ∀ᶠ n in atTop, dist (θhat n ω) θstar < ε := by
+private theorem eventually_infDist_lt (hM : M.Regular) (θstar : EuclideanSpace ℝ (Fin p))
+    (hθ : θstar ∈ M.Θ) (Q : Measure (ℕ → Fin K)) [IsProbabilityMeasure Q]
+    (hQ : M.IsObsLaw θstar Q) (θhat : ℕ → (ℕ → Fin K) → EuclideanSpace ℝ (Fin p))
+    (hθhat : M.IsMLE θhat) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᵐ ω ∂Q, ∀ᶠ n in atTop, Metric.infDist (θhat n ω) {θ ∈ M.Θ | M.Equiv θ θstar} < ε := by
   classical
-  let S := M.Θ \ Metric.ball θstar ε
-  have hS : IsCompact S := hM.compact.diff Metric.isOpen_ball
+  let S := M.Θ ∩ {θ | ε ≤ Metric.infDist θ {θ ∈ M.Θ | M.Equiv θ θstar}}
+  have hS : IsCompact S :=
+    hM.compact.inter_right (isClosed_le continuous_const (Metric.continuous_infDist_pt _))
   have hlocal (x : S) : ∃ U : Set (EuclideanSpace ℝ (Fin p)),
       IsOpen U ∧ (x : EuclideanSpace ℝ (Fin p)) ∈ U ∧
       ∀ᵐ ω ∂Q, ∀ᶠ n in atTop, ∀ z ∈ U ∩ M.Θ, M.logLik z n ω < M.logLik θstar n ω := by
     apply eventually_no_rival M hM hθ x.property.1 _ Q hQ
     intro he
-    have hx := hid x x.property.1 he
-    exact x.property.2 (hx.symm ▸ Metric.mem_ball_self hε)
+    have hx : Metric.infDist (x : EuclideanSpace ℝ (Fin p)) {θ ∈ M.Θ | M.Equiv θ θstar} = 0 :=
+      Metric.infDist_zero_of_mem ⟨x.property.1, he⟩
+    exact (hx ▸ x.property.2 : ε ≤ 0).not_gt hε
   choose U ho hmem hgood using hlocal
   have hcover : S ⊆ ⋃ i, U i := fun x hx => mem_iUnion.mpr ⟨⟨x, hx⟩, hmem _⟩
   obtain ⟨s, hs⟩ := hS.elim_finite_subcover U ho hcover
@@ -958,11 +1254,34 @@ private theorem eventually_dist_lt (hM : M.Regular) (θstar : EuclideanSpace ℝ
   filter_upwards [hc] with n hn
   by_contra! hnot
   have hz := (hθhat n).2.2 ω
-  have hzS : θhat n ω ∈ S := ⟨hz.1, not_lt.mpr hnot⟩
-  obtain ⟨i, hi, hUi⟩ := mem_iUnion₂.mp (hs hzS)
+  obtain ⟨i, hi, hUi⟩ := mem_iUnion₂.mp (hs (show θhat n ω ∈ S from ⟨hz.1, hnot⟩))
   exact (hn i hi (θhat n ω) ⟨hUi, hz.1⟩).not_ge (hz.2 θstar hθ)
 
 end Consistency
+
+/-- **Consistency up to equivalence** (Baum and Petrie 1966): for a regular finite hidden Markov
+family (nonempty compact `Θ`; continuous `P_θ`, `e_θ`, `π_θ` on `Θ`; positive transition and
+emission probabilities; `π_θ` a stationary probability vector), a true parameter `θ* ∈ Θ`, its
+stationary observation law `Q` (a probability measure) and any maximum likelihood estimator
+`θhat`, almost surely the distance from `θhat n` to the set of parameters in `Θ` equivalent to
+`θ*` tends to `0`.
+
+Source: [L. E. Baum and T. Petrie, *Statistical inference for probabilistic functions of finite
+state Markov chains*][baumpetrie1966hmm]; Douc, Moulines and Rydén (2004), Theorem 1. -/
+public theorem tendsto_infDist_equivClass {p r K : ℕ} (M : HMMFamily p r K)
+    (hM : M.Regular) (θstar : EuclideanSpace ℝ (Fin p)) (hθ : θstar ∈ M.Θ)
+    (Q : Measure (ℕ → Fin K)) [IsProbabilityMeasure Q] (hQ : M.IsObsLaw θstar Q)
+    (θhat : ℕ → (ℕ → Fin K) → EuclideanSpace ℝ (Fin p)) (hθhat : M.IsMLE θhat) :
+    ∀ᵐ ω ∂Q, Tendsto (fun n => Metric.infDist (θhat n ω) {θ ∈ M.Θ | M.Equiv θ θstar}) atTop
+      (𝓝 0) := by
+  have h (m : ℕ) := eventually_infDist_lt M hM θstar hθ Q hQ θhat hθhat
+    (Nat.one_div_pos_of_nat (α := ℝ) (n := m))
+  filter_upwards [ae_all_iff.mpr h] with ω hω
+  refine Metric.tendsto_nhds.mpr (fun ε hε => ?_)
+  obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
+  refine (hω m).mono (fun n hn => ?_)
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg Metric.infDist_nonneg]
+  exact hn.trans hm
 
 /-- **Strong consistency under identifiability** (Douc, Moulines and Rydén 2004, Theorem 1, in
 the finite positive model): for a regular finite hidden Markov family (nonempty compact `Θ`;
@@ -978,11 +1297,12 @@ public theorem tendsto_mle_of_identifiable {p r K : ℕ} (M : HMMFamily p r K)
     (Q : Measure (ℕ → Fin K)) [IsProbabilityMeasure Q] (hQ : M.IsObsLaw θstar Q)
     (θhat : ℕ → (ℕ → Fin K) → EuclideanSpace ℝ (Fin p)) (hθhat : M.IsMLE θhat) :
     ∀ᵐ ω ∂Q, Tendsto (fun n => θhat n ω) atTop (𝓝 θstar) := by
-  have h (m : ℕ) : ∀ᵐ ω ∂Q, ∀ᶠ n in atTop, dist (θhat n ω) θstar < 1 / (↑m + 1) :=
-    eventually_dist_lt M hM θstar hθ hid Q hQ θhat hθhat (by positivity)
-  filter_upwards [ae_all_iff.mpr h] with ω hω
-  refine Metric.tendsto_nhds.mpr (fun ε hε => ?_)
-  obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
-  exact (hω m).mono (fun n hn => hn.trans hm)
+  have hE : {θ ∈ M.Θ | M.Equiv θ θstar} = {θstar} :=
+    Set.Subset.antisymm (fun θ h => hid θ h.1 h.2)
+      (Set.singleton_subset_iff.mpr ⟨hθ, fun _ _ => rfl⟩)
+  filter_upwards [tendsto_infDist_equivClass M hM θstar hθ Q hQ θhat hθhat] with ω hω
+  rw [hE] at hω
+  simp only [Metric.infDist_singleton] at hω
+  exact tendsto_iff_dist_tendsto_zero.mpr hω
 
 end WantedExt.Biology.ComputationalBiology.HiddenMarkovMLEConsistencyWanted

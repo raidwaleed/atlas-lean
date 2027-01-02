@@ -60,7 +60,7 @@ example : hedonicCoreStablePartitionDec (bitEncode pairInst) = true := by
 
 -- The cyclic game is checked over all `8 ^ 3` choices of the players' parts, which exceeds the
 -- default instance size bound for `decide`.
-set_option synthInstance.maxSize 1024 in
+set_option synthInstance.maxSize 4096 in
 /-- Whatever parts the three players occupy, consistently with a partition, some nonempty
 coalition is strictly preferred by each of its members. -/
 private theorem cyclic_blocked : ∀ a b c : Finset (Fin 3), 0 ∈ a → 1 ∈ b → 2 ∈ c →

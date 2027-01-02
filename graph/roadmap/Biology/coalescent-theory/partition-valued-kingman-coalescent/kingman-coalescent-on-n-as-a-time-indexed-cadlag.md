@@ -7,6 +7,18 @@ $n$-coalescent started from singletons, that is, has the finite-dimensional dist
 [Kingman's partition rate matrix](partition-rate.md). It can be chosen so that every restriction has right-continuous
 paths with left limits, and its law is invariant under finite permutations of $\mathbb N$.
 
+## Proof sketch
+
+One proof indexes the coordinates by pairs $(m, t)$ with $m \in \mathbb N$ and $t$ nonnegative rational,
+uses the restriction consistency in $m$ and the marginalization consistency in $t$ to apply the
+Kolmogorov extension theorem, and then defines each restricted path at real times by right limits along
+rational times; the limits exist because each restricted path is monotone for refinement and takes
+values in a finite set. The right-limit path agrees almost surely with the coordinates at all rational
+times simultaneously (a countable family), and its finite-dimensional distributions at real times are
+the prescribed ones because the finite-state chain is stochastically continuous: the probability that it
+jumps in $(t, t + h]$ tends to $0$ as $h \downarrow 0$. Exchangeability follows from that of the rate
+matrices.
+
 ## Depends on
 
 - [Kingman's partition rate matrix](partition-rate.md)

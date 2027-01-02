@@ -12,5 +12,5 @@ A point becomes a deterministic distribution. The other operation of the monad a
 
 ## In Mathlib
 
-- [`MeasureTheory.Measure.join`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/GiryMonad.lean#L125 "MeasureTheory.Measure.join"): the multiplication of the Giry monad, which flattens a measure on measures.
-- [`MeasureTheory.Measure.measurable_join`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/GiryMonad.lean#L193 "MeasureTheory.Measure.measurable_join"): measurability of the multiplication for the evaluation σ-algebra.
+- [`MeasureTheory.Measure.join`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/GiryMonad.lean#L127 "MeasureTheory.Measure.join"): the multiplication of the Giry monad, which flattens a measure on measures.
+- [`MeasureTheory.Measure.measurable_join`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Measure/GiryMonad.lean#L195 "MeasureTheory.Measure.measurable_join"): measurability of the multiplication for the evaluation σ-algebra.

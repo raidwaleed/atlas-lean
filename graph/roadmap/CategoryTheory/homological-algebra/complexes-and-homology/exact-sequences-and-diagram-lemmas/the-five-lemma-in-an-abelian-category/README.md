@@ -12,4 +12,4 @@ The two ends are used in opposite directions: one can lift at the first end and 
 
 ## In Mathlib
 
-- [Use surjectivity and injectivity in the linear-map form of the five lemma (`LinearMap.bijective_of_surjective_of_bijective_of_bijective_of_injective`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/FiveLemma.lean#L232 "LinearMap.bijective_of_surjective_of_bijective_of_bijective_of_injective")
+- [Use surjectivity and injectivity in the linear-map form of the five lemma (`LinearMap.bijective_of_surjective_of_bijective_of_bijective_of_injective`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/FiveLemma.lean#L235 "LinearMap.bijective_of_surjective_of_bijective_of_bijective_of_injective")

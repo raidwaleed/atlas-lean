@@ -20,6 +20,12 @@ None.
 
 - [Expected jump of V under uniform replacement](expected-jump-of-v-under-uniform-replacement.md)
 
+## Proof sketch
+
+Between events $V$ changes along the dynamics, and at a replacement it moves by its jump $\Delta V$. So $dV = \omega(x)\,dt + \Delta V\,dN_t$, where $\omega(x)$ is the rate of change of $V$ between events, $N_t$ counts the replacements and $\mathbb{E}[dN_t] = \mu\,dt$. Here $\omega(x) = 0$, because $\dot x = 0$ between jumps. The expected jump is given by the page listed under *Proof depends on*, and the stated formula follows by taking expectations.
+
+For the four results on replacement together (expected jump, pure replacement, first moment and second moment), the earlier page that held them cited Propositions 1–4, Lemma 2 and Theorem 1 of the preprint version. That joint reference is repeated here as it stood. It was not checked again, and it does not say which step uses Lemma 2.
+
 ## Sources
 
 - Renato Vizuete, Paolo Frasca and Elena Panteley, "SIS Epidemics on Open Networks: A Replacement-Based Approximation", in *2024 European Control Conference (ECC)*, IEEE, 2024, 1602–1608, <https://doi.org/10.23919/ecc64448.2024.10591224>. Preprint version: arXiv:2403.16727 (2024), Section IV (replacement approximation), Proposition 3, <https://doi.org/10.48550/arXiv.2403.16727>.

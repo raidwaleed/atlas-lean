@@ -131,7 +131,7 @@ private theorem check_complete {i : HamiltonianCycleUndirectedInstance} (hw : We
       rintro _ h
       obtain ⟨e, he, rfl⟩ := List.mem_map.1 h
       clear h
-      induction e using Sym2.ind with | h u v => ?_
+      induction e using Sym2.ind with | mk u v => ?_
       rcases (adj_iff hw u v).1 (p.adj_of_mem_edges he) with h | h
       · exact List.mem_map.2 ⟨_, h, rfl⟩
       · exact List.mem_map.2 ⟨_, h, Sym2.eq_swap⟩

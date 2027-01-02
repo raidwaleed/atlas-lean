@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Savage's theorem: subjective expected utility from axioms on preferences over acts
-2. Anscombe–Aumann theorem
-3. Gilboa–Schmeidler maxmin expected utility
-4. Schmeidler's Choquet expected utility for nonadditive beliefs
-5. Ellsberg paradox: choices inconsistent with subjective expected utility
-6. De Finetti's coherence theorem for bets
-7. Aumann's theorem on expected utility without the completeness axiom
-8. Dynamic consistency, consequentialism and Bayesian updating
+- Savage's theorem: subjective expected utility from axioms on preferences over acts: [Savage's subjective expected utility theorem](savage-subjective-expected-utility/savage-subjective-expected-utility.md)
+- Anscombe–Aumann theorem: [Anscombe–Aumann subjective expected utility theorem](anscombe-aumann-expected-utility/anscombe-aumann-subjective-expected-utility.md)
+- Gilboa–Schmeidler maxmin expected utility: [Gilboa–Schmeidler maxmin expected utility theorem](maxmin-expected-utility/gilboa-schmeidler-maxmin-expected-utility.md)
+- Schmeidler's Choquet expected utility for nonadditive beliefs: [Schmeidler's Choquet expected utility theorem](choquet-expected-utility/schmeidler-choquet-expected-utility.md)
+- De Finetti's coherence theorem for bets: [Dutch book theorem: coherent betting quotients are probabilities](../../../Probability/bayesian-statistics/foundations-and-posterior-asymptotics/dutch-book-coherence-theorem.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Ellsberg paradox: choices inconsistent with subjective expected utility
+2. Aumann's theorem on expected utility without the completeness axiom; a part, a special case or a related result is on [Aumann: utility without completeness](../revealed-preference-tests/utility-and-revealed-preference-theorems/aumann-incomplete-expected-utility.md)
+3. Dynamic consistency, consequentialism and Bayesian updating; a part, a special case or a related result is on [Axiomatization of hypothesis-testing updating](hypothesis-testing-updating/hypothesis-testing-representation-theorem.md) and on [Characterization of dynamically consistent Bayesian update rules](dynamically-consistent-updating-of-multiple-priors/dynamically-consistent-bayesian-update-rules.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

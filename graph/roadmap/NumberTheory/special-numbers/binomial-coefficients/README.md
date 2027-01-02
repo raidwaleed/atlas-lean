@@ -2,6 +2,9 @@
 
 Divisibility and valuations of binomial coefficients, Lucas-type theorems, factorial ratios and Fibonomial coefficients; b-nomial, totienomial and other generalized binomial coefficients go to Combinatorics.
 
+Mathematics Subject Classification (MSC2020): 11B65.
+
+- [Arithmetic of binomial coefficients and factorials: core results](arithmetic-of-binomial-coefficients-core-results.md)
 - [Binomial coefficient sums modulo 2](binomial-coefficient-sums-modulo-2/README.md)
 - [Binomid indices and generalized binomial coefficients](binomid-indices-and-generalized-binomial-coeffic/README.md)
 - [Common divisors of binomial coefficients](common-divisors-of-binomial-coefficients/README.md)
@@ -20,6 +23,8 @@ Divisibility and valuations of binomial coefficients, Lucas-type theorems, facto
 - [Small prime factors of binomial coefficients](small-prime-factors-of-binomial-coefficients/README.md)
 - [Squarefree binomial coefficients](squarefree-binomial-coefficients/README.md)
 - [Lucas recursion for polynomial coefficients](coeff-pow-mod-eq-lucas.md)
+- [Fine's count of the entries in a row of Pascal's triangle that are prime to a given prime](fine-digit-product-formula.md)
+- [Singmaster's theorem on the divisibility of almost all binomial coefficients](singmaster-theorem.md)
 - [Large common prime divisors of two binomial coefficients (Erdős Problem 699)](erdos-problem699/README.md)
 - [Comparing prime-power parts of factorials](factorial-prime-power-comparison/README.md)
 - [Periodicity of binomial coefficients modulo m](periodic-mod/README.md)

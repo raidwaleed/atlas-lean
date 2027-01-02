@@ -33,6 +33,22 @@ reproduction rules**, not merely because males fail to transmit the
 element. Paternal fertility effects, mating effects or cytoplasmic
 incompatibility can change the recurrence and are outside this model.
 
+## Proof sketch
+
+Argument given here; not taken from the source. The denominator is a positive convex combination of $w_I,w_U$.
+The map is increasing, with derivative $Aw_U/(w_U+Bc)^2$, and
+$F(c)-c=c(A-w_U-Bc)/(w_U+Bc)$. These facts give the fixed points,
+direction of motion and absence of overshoot in the invasion case.
+When $\mu>0,A\le w_U$, the affine numerator factor is nonpositive at
+zero and strictly negative at one (where it is $-\mu w_I$), so it is
+strictly negative for $0<c\le1$. At $\mu=0$,
+$F(c)-c=Bc(1-c)/(w_U+Bc)$, proving the remaining cases.
+For $c_0>0$, the exact reciprocal recursion is
+$c_{t+1}^{-1}=(w_U/A)c_t^{-1}+B/A$.
+At the critical case $\mu>0,A=w_U$, this gives
+$c_t^{-1}=c_0^{-1}+tB/w_U$, showing algebraic rather than geometric
+loss. No stochastic finite-population persistence claim follows.
+
 ## Depends on
 
 - [Female infection frequency under maternal transmission](maternal-transmission-map.md)
@@ -43,8 +59,10 @@ incompatibility can change the recurrence and are outside this model.
 
 - [Successor criterion for monotone or antitone sequences](../../../../Order/ordered-sets/monotone-functions-maxima-and-minima/monotone-sequences/monotone-or-antitone-nat-iff.md)
 - [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
-- [Derivative and monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
+- [Derivative of the maternal-transmission map](maternal-transmission-derivative.md)
+- [Strict monotonicity of the maternal-transmission map](maternal-transmission-monotonicity.md)
 - [Fixed points and frequency change under maternal transmission](maternal-transmission-fixed-points.md)
+- [Direction of frequency change under maternal transmission](maternal-transmission-direction-of-change.md)
 - [Algebraic loss at the maternal-transmission threshold](maternal-transmission-critical-loss.md)
 - [Convergence criterion for monotone real sequences](../../../../Analysis/sequences-and-series/limits-of-real-sequences/monotone-convergence.md)
 - [A function with a derivative at a point is continuous there](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/a-function-with-a-derivative-at-a-point-is-continuous-there.md)

@@ -565,7 +565,7 @@ private theorem zeroPolynomial_trailing_bound {F : ℂ → ℂ} (hF : Differenti
   classical
   let D := MeromorphicOn.divisor F (Metric.closedBall 0 T)
   let hs := D.finiteSupport (isCompact_closedBall 0 T)
-  rw [zeroPolynomial_eval hF T,
+  rw [zeroPolynomial_eval hF T, ← Function.factorizedRational,
     Function.FactorizedRational.meromorphicTrailingCoeffAt_factorizedRational hs]
   rw [finprod_eq_prod_of_mulSupport_subset (s := hs.toFinset) _ (by
     intro c hc

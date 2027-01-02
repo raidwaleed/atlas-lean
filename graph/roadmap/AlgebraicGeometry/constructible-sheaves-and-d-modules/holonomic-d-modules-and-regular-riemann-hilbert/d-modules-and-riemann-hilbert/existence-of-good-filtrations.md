@@ -11,7 +11,7 @@ $$
 (F_p \mathcal{D}_X)(F_k \mathcal{M}) = F_{p+k} \mathcal{M} \qquad \text{for all } p \ge 0,\ k \ge k_0.
 $$
 
-Every coherent $\mathcal{D}_X$-module admits a good filtration on each affine open subset (in the algebraic setting) or relatively compact open subset (in the analytic setting), and every algebraic coherent $\mathcal{D}_X$-module on a smooth quasi-projective variety admits a global good filtration.
+Every coherent $\mathcal{D}_X$-module admits a good filtration on each affine open subset (in the algebraic setting) or on some open neighborhood of each point (in the analytic setting), and every algebraic coherent $\mathcal{D}_X$-module on a smooth quasi-projective variety admits a global good filtration.
 
 ## Depends on
 

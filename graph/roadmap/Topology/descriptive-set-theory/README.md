@@ -2,6 +2,10 @@
 
 The topology of Polish spaces and their definable subsets: classical characterizations of Cantor space, Baire space and the rationals, Borel complexity, Bernstein sets and topological games.
 
+Mathematics Subject Classification (MSC2020): 03E15, 54H05.
+
+- [Descriptive set theory: core results](descriptive-set-theory-core-results.md)
+- [Borel hierarchies, separation and continuous reducibility on Polish spaces: core results](borel-hierarchies-separation-core-results.md)
 - [Alexandrov–Urysohn characterization of Baire space](alexandrov-urysohn-characterization-of-baire-spa/README.md)
 - [Banach–Mazur game](banach-mazur-game/README.md)
 - [Borel complexity of differentiable functions](borel-complexity-of-differentiable-functions/README.md)
@@ -21,6 +25,7 @@ The topology of Polish spaces and their definable subsets: classical characteriz
 - [Perfect sets and the perfect set theorem](perfect-sets-and-the-perfect-set-theorem/README.md)
 - [Polish spaces](polish-spaces/README.md)
 - [Countable unions of analytic sets are analytic](countable-unions-of-analytic-sets.md)
+- [Baire's category theorem and generic points](baires-category-theorem-and-generic-points/README.md)
 - [Countable intersections of analytic sets are analytic](countable-intersections-of-analytic-sets.md)
 
 ## Related topics

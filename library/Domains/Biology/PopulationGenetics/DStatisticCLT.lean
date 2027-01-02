@@ -276,15 +276,6 @@ private theorem memLpDenY {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   MemLp.of_bound (measDenY models hmeas i).aestronglyMeasurable 1
     (ae_normDenY models hfreq i)
 
-/-- The numerator is integrable. -/
-private theorem intNumX {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
-    (hmeas : ∀ i p, Measurable ((models i).freq p))
-    (hfreq : ∀ i p, ∀ᵐ ω ∂μ, (models i).freq p ω ∈ Set.Icc (0 : ℝ) 1) (i : ℕ) :
-    Integrable (numX models i) μ :=
-  Integrable.of_bound (measNumX models hmeas i).aestronglyMeasurable 1
-    (ae_normNumX models hfreq i)
-
 /-- The denominator is integrable. -/
 private theorem intDenY {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (models : ℕ → DriftModel μ (Fin 6) (Fin 4))
@@ -517,7 +508,7 @@ private theorem num_tendstoInDistrib {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
       ∫ x, f x ∂(Measure.map (fun ω => ∑ i ∈ Finset.range M, arrayZ μ (numX models) M i ω) μ) :=
     fun M => (integral_map (hSmeas M) f.continuous.aestronglyMeasurable).symm
   have hgauss : gaussianReal 0 1 = gaussianReal 0 ⟨(1 : ℝ) ^ 2, sq_nonneg (1 : ℝ)⟩ := by
-    have h1 : (1 : NNReal) = ⟨(1 : ℝ) ^ 2, sq_nonneg (1 : ℝ)⟩ := Subtype.ext (one_pow 2).symm
+    have h1 : (1 : NNReal) = ⟨(1 : ℝ) ^ 2, sq_nonneg (1 : ℝ)⟩ := NNReal.eq (one_pow 2).symm
     rw [h1]
   have h := hCLT f
   simp only [← hmap] at h

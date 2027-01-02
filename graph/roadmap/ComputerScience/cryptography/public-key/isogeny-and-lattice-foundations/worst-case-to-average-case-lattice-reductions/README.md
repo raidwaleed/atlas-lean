@@ -25,6 +25,7 @@
 - [Gaussian combining step for Module-SIS](module-sis-combining-step.md)
 - [Statistical distance of the Module-SIS challenge from uniform](module-sis-challenge-distance.md)
 - [The Module-SIS combination escapes a prescribed hyperplane](module-sis-hyperplane-escape.md)
+- [Tail of a module combination of independent Gaussians on cosets](tail-of-a-module-combination-of-coset-gaussians.md)
 - [Membership and length of the Module-SIS combination](module-sis-combination-length.md)
 - [Reduction from module independent vectors to Module-SIS](module-givp-to-module-sis.md)
 

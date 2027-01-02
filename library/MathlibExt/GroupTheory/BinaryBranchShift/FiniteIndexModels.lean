@@ -70,21 +70,14 @@ private lemma pullback {f : A →* B} {g : C →* B} (hf : Embeds f) (hg : Embed
   let S := (f.comp p).eqLocus (g.comp q)
   obtain ⟨hi, hj⟩ := hf
   obtain ⟨hk, hl⟩ := hg
-  refine ⟨S, inferInstance, p.comp S.subtype, q.comp S.subtype, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
+  have hS (x : S) : f x.val.1 = g x.val.2 := x.property
+  refine ⟨S, inferInstance, p.domRestrict S, q.domRestrict S, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · intro x y he
-    have hx : f x.val.1 = g x.val.2 := x.property
-    have hy : f y.val.1 = g y.val.2 := y.property
-    exact Subtype.ext (Prod.ext he (hk (hx.symm.trans ((congrArg f he).trans hy))))
-  · apply finiteIndex_of_le (H := g.range.comap f)
-    rintro x ⟨y, hy⟩
-    exact ⟨⟨(x, y), hy.symm⟩, rfl⟩
+    exact Subtype.ext (Prod.ext he (hk (by rw [← hS, ← hS]; exact congrArg f he)))
+  · exact finiteIndex_of_le (H := g.range.comap f) fun x ⟨y, hy⟩ => ⟨⟨(x, y), hy.symm⟩, rfl⟩
   · intro x y he
-    have hx : f x.val.1 = g x.val.2 := x.property
-    have hy : f y.val.1 = g y.val.2 := y.property
-    exact Subtype.ext (Prod.ext (hi (hx.trans ((congrArg g he).trans hy.symm))) he)
-  · apply finiteIndex_of_le (H := f.range.comap g)
-    rintro y ⟨x, hx⟩
-    exact ⟨⟨(x, y), hx⟩, rfl⟩
+    exact Subtype.ext (Prod.ext (hi (by rw [hS, hS]; exact congrArg g he)) he)
+  · exact finiteIndex_of_le (H := f.range.comap g) fun y ⟨x, hx⟩ => ⟨⟨(x, y), hx⟩, rfl⟩
 
 /-- A finite-index embedding preserves and reflects existence of a model. -/
 theorem Embeds.model_iff {f : A →* B} (h : Embeds f) : Model A ↔ Model B := by
@@ -109,24 +102,16 @@ theorem model_square : Model (Γ × Γ) :=
 /-- The class of groups with a model is closed under binary direct products. -/
 theorem Model.prod (ha : Model A) (hb : Model B) : Model (A × B) := by
   rcases ha with ha | ⟨D, d, f, g, hf, hg⟩
-  · let j := MonoidHom.inr A B
-    have hj : Embeds j := by
-      refine ⟨fun _ _ h => congrArg Prod.snd h, ?_⟩
-      have : ((⊥ : Subgroup A).prod (⊤ : Subgroup B)).FiniteIndex := by
-        simp [finiteIndex_iff, Nat.card_pos.ne']
-      apply finiteIndex_of_le (H := (⊥ : Subgroup A).prod ⊤)
-      · rintro ⟨a, b⟩ ⟨he, _⟩
-        exact ⟨b, Prod.ext (show a = 1 from he).symm rfl⟩
+  · have hj : Embeds (MonoidHom.inr A B) :=
+      ⟨fun _ _ h => congrArg Prod.snd h,
+        finiteIndex_of_le (H := (MonoidHom.fst A B).ker) fun x hx =>
+          ⟨x.2, Prod.ext (mem_ker.mp hx).symm rfl⟩⟩
     exact hj.model_iff.mp hb
   rcases hb with hb | ⟨E, e, r, s, hr, hs⟩
-  · let j := MonoidHom.inl A B
-    have hj : Embeds j := by
-      refine ⟨fun _ _ h => congrArg Prod.fst h, ?_⟩
-      have : ((⊤ : Subgroup A).prod (⊥ : Subgroup B)).FiniteIndex := by
-        simp [finiteIndex_iff, Nat.card_pos.ne']
-      apply finiteIndex_of_le (H := (⊤ : Subgroup A).prod ⊥)
-      · rintro ⟨a, b⟩ ⟨_, he⟩
-        exact ⟨a, Prod.ext rfl (show b = 1 from he).symm⟩
+  · have hj : Embeds (MonoidHom.inl A B) :=
+      ⟨fun _ _ h => congrArg Prod.fst h,
+        finiteIndex_of_le (H := (MonoidHom.snd A B).ker) fun x hx =>
+          ⟨x.1, Prod.ext rfl (mem_ker.mp hx).symm⟩⟩
     exact hj.model_iff.mp (Or.inr ⟨D, d, f, g, hf, hg⟩)
   exact (hf.prod hr).model_iff.mp ((hg.prod hs).model_iff.mpr model_square)
 

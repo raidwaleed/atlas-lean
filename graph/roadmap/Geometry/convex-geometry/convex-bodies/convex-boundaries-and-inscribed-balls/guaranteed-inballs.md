@@ -11,7 +11,7 @@ Let $V\subset\mathbb R^3$ be a bounded solid including its nonempty connected sm
 ## Depends on
 
 - [Inradius and the counterexamples when no additional geometry is assumed](small-inballs.md)
-- [Convex sides of embedded boundaries](convex-side.md)
+- [A positively curved properly embedded surface bounds a strictly convex solid](positively-curved-proper-surface-bounds-a-strictly-convex-solid.md)
 
 ## Sources
 

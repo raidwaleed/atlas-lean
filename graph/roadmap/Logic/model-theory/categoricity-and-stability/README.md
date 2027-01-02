@@ -2,6 +2,10 @@
 
 Morley's categoricity theorem and its proof through ω-stability: types and isolation, elementary chains, ultrapowers and Łoś's theorem, prime and saturated models, indiscernibles, strongly minimal sets, Vaughtian pairs and two-cardinal theorems; Vaught's conjecture and abstract elementary classes.
 
+Mathematics Subject Classification (MSC2020): 03C35, 03C45.
+
+- [Complete theories and categoricity in power: core results](complete-theories-and-categoricity-core-results.md)
+- [Stability and classification theory: core results](stability-and-classification-theory-core-results.md)
 - [Morley's categoricity theorem](morley-categoricity-theorem.md)
 - [Vaught's conjecture](vaught-s-conjecture.md)
 - [A CH obstruction at the countable Hanf threshold](ch-hanf-categoricity-threshold-obstruction.md)
@@ -12,6 +16,7 @@ Morley's categoricity theorem and its proof through ω-stability: types and isol
 - [Order indiscernibles, Skolem hulls and Ehrenfeucht–Mostowski models](order-indiscernibles-skolem-hulls-and-ehrenfeuch/README.md)
 - [Uncountable categoricity excludes Vaughtian pairs](not-has-vaughtian-pair-of-categorical.md)
 - [A theory in a countable language with only infinite models that is categorical in an uncountable cardinal is $\omega$-stable](omega-stable-of-categorical.md)
+- [Dimension of models of uncountably categorical theories](dimension-of-models-of-uncountably-categorical-theories.md)
 - [The language of pairs of models](the-language-of-pairs-of-models/README.md)
 - [Prime and constructible models over sets](prime-and-constructible-models-over-sets/README.md)
 - [ℵ₁-saturated models](saturated-models/README.md)

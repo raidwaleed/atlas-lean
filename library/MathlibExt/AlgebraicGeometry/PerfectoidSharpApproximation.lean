@@ -187,6 +187,35 @@ theorem value_sharp_ϖ_lt_one (v : X.pair.toHuberPair.Space) :
   by_contra h
   exact absurd h1 (not_lt.mpr (one_le_pow₀ (not_lt.mp h)))
 
+/-- For a prime `p`, a frame of an affine untilt and a Witt vector `w` over its integral tilt,
+there is a correction `y` such that `[w₀] - y` and `w` have the same image under Fontaine's map.
+At any point where an integral tilt element `c` has nonzero value, for every natural `m`, if
+`[ϖ] ^ (m + 1) * w` is bounded by the value of `c`, then so is `[ϖ] ^ m * y`. -/
+private theorem exists_bounded_correction (w : WittVector p (IntegralRing p X.pair)) :
+    ∃ y : WittVector p (IntegralRing p X.pair),
+      fontaineTheta X.pair.powerbounded p (teichmuller p (w.coeff 0) - y) =
+        fontaineTheta X.pair.powerbounded p w ∧
+      ∀ (v : X.pair.toHuberPair.Space) (c : IntegralRing p X.pair) (m : ℕ), tiltValue v c ≠ 0 →
+        IsBoundedBy (tiltValue v) (tiltValue v c) (teichmuller p F.ϖ ^ (m + 1) * w) →
+        IsBoundedBy (tiltValue v) (tiltValue v c) (teichmuller p F.ϖ ^ m * y) := by
+  obtain ⟨u, hu⟩ := exists_eq_teichmuller_add w
+  refine ⟨teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ * u), ?_, fun v c m hc hb ↦ ?_⟩
+  · have he : teichmuller p (w.coeff 0) - teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ * u) =
+        w - F.ξ * u := by
+      nth_rewrite 2 [hu]
+      rw [F.ξ_eq]
+      ring
+    rw [he, map_sub, map_mul, F.theta_ξ, zero_mul, sub_zero]
+  · have he : teichmuller p F.ϖ ^ (m + 1) * w = teichmuller p (F.ϖ ^ (m + 1) * w.coeff 0) +
+        p * (teichmuller p F.ϖ ^ (m + 1) * u) := by
+      nth_rewrite 1 [hu]
+      rw [map_mul, map_pow]
+      ring
+    rw [he] at hb
+    rw [mul_left_comm, ← mul_assoc (teichmuller p F.ϖ ^ m), ← pow_succ]
+    exact (isBoundedBy_of_teichmuller_add hc hb).2.mul hc
+      (tiltValue_coeff_teichmuller_mul_le F v F.z)
+
 /-- Let `π` be the sharp of the uniformizer `ϖ`. For every power-bounded element `x` and every `k`
 there is a Witt vector `w` with image `x` under Fontaine's map such that, at every point and for
 every `m`, `[ϖ] ^ m * w` is bounded by the value of each element `c` of the integral tilt with
@@ -222,64 +251,24 @@ private theorem exists_presentation (x : X.pair.powerbounded) (k : ℕ) :
     rwa [← map_pow, mul_pow, rt_pow] at h4
   | succ k ih =>
     obtain ⟨w, hw, hb⟩ := ih
-    obtain ⟨w', hw'⟩ := exists_eq_teichmuller_add w
-    have hθ : (p : X.pair.powerbounded) = -fontaineTheta X.pair.powerbounded p
-        (teichmuller p F.ϖ * (teichmuller p F.ϖ * F.z)) := by
-      have := F.theta_ξ
-      rw [F.ξ_eq, map_add, map_natCast] at this
-      rw [eq_neg_iff_add_eq_zero, ← mul_assoc, ← sq]
-      exact this
-    refine ⟨teichmuller p (w.coeff 0) -
-      teichmuller p F.ϖ * (teichmuller p F.ϖ * F.z) * w', ?_, fun v c m hc h1 h2 ↦ ?_⟩
-    · have h1 := congrArg (fontaineTheta X.pair.powerbounded p) hw'
-      rw [map_add, map_mul, map_natCast, hθ] at h1
-      rw [← hw, h1, map_sub, map_mul]
-      ring
-    · have h3 : IsBoundedBy (tiltValue v) (tiltValue v c) (teichmuller p F.ϖ ^ (m + 1) * w) := by
-        refine hb v c (m + 1) hc ?_ (by rwa [add_right_comm, add_assoc])
-        rw [pow_succ', mul_assoc, map_mul]
-        exact (mul_le_of_le_one_left' (value_sharp_ϖ_lt_one F v).le).trans h1
-      have h4 : teichmuller p F.ϖ ^ (m + 1) * w = teichmuller p (F.ϖ ^ (m + 1) * w.coeff 0) +
-          p * (teichmuller p F.ϖ ^ (m + 1) * w') := by
-        nth_rewrite 1 [hw']
-        rw [map_mul, map_pow]
-        ring
-      rw [h4] at h3
-      have h5 := (isBoundedBy_of_teichmuller_add hc h3).2
-      have h6 := h5.mul hc (z := teichmuller p F.ϖ * F.z)
-        (tiltValue_coeff_teichmuller_mul_le F v F.z)
-      have h7 : tiltValue v (F.ϖ ^ m * w.coeff 0) ≤ tiltValue v c := by
-        rw [tiltValue_le_iff, sharp_mul, sharp_pow]
-        have h8 : (PreTilt.untilt (w.coeff 0) : X.pair.powerbounded) = x +
-            fontaineTheta X.pair.powerbounded p
-              (teichmuller p F.ϖ * (teichmuller p F.ϖ * F.z)) *
-              fontaineTheta X.pair.powerbounded p w' := by
-          rw [← hw]
-          nth_rewrite 2 [hw']
-          rw [map_add, map_mul, map_natCast, hθ, fontaineTheta_teichmuller]
-          ring
-        have h9 : sharp p X.pair F.ϖ ^ m * sharp p X.pair (w.coeff 0) =
-            sharp p X.pair F.ϖ ^ m * x + (fontaineTheta X.pair.powerbounded p
-              (teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ ^ (m + 1) * w')) :
-                X.pair.powerbounded) := by
-          have h10 : (PreTilt.untilt F.ϖ : X.pair.powerbounded) ^ m *
-              PreTilt.untilt (w.coeff 0) = PreTilt.untilt F.ϖ ^ m * x +
-                fontaineTheta X.pair.powerbounded p
-                  (teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ ^ (m + 1) * w')) := by
-            rw [h8]
-            simp only [map_mul, map_pow, fontaineTheta_teichmuller]
-            ring
-          exact congrArg Subtype.val h10
-        rw [h9]
-        exact (value v).map_add_le h1 (value_theta_le v hc h6)
-      have h11 : teichmuller p F.ϖ ^ m * (teichmuller p (w.coeff 0) -
-          teichmuller p F.ϖ * (teichmuller p F.ϖ * F.z) * w') =
-          teichmuller p (F.ϖ ^ m * w.coeff 0) -
-            teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ ^ (m + 1) * w') := by
-        rw [map_mul, map_pow]
-        ring
-      rw [h11]
-      exact (isBoundedBy_teichmuller h7).sub hc h6
+    obtain ⟨y, hy, hbound⟩ := exists_bounded_correction F w
+    refine ⟨_, hy.trans hw, fun v c m hc h1 h2 ↦ ?_⟩
+    have hscaled := hbound v c m hc (hb v c (m + 1) hc (by
+      rw [pow_succ', mul_assoc, map_mul]
+      exact (mul_le_of_le_one_left' (value_sharp_ϖ_lt_one F v).le).trans h1)
+      (by rwa [add_right_comm, add_assoc]))
+    rw [mul_sub]
+    refine IsBoundedBy.sub hc ?_ hscaled
+    rw [← map_pow, ← map_mul]
+    apply isBoundedBy_teichmuller
+    rw [tiltValue_le_iff, sharp_mul, sharp_pow]
+    rw [map_sub, fontaineTheta_teichmuller, hw, sub_eq_iff_eq_add] at hy
+    have he : (PreTilt.untilt F.ϖ : X.pair.powerbounded) ^ m * PreTilt.untilt (w.coeff 0) =
+        PreTilt.untilt F.ϖ ^ m * x + fontaineTheta X.pair.powerbounded p
+          (teichmuller p F.ϖ ^ m * y) := by
+      rw [hy, mul_add, map_mul, map_pow, fontaineTheta_teichmuller]
+    exact (congrArg (fun a : X.pair.powerbounded ↦ value v a) he).trans_le
+      ((value v).map_add_le h1 (value_theta_le v hc hscaled))
 
 /-- Some sharp differs from `x` at each point by less than `|x|`, or both are at most `|ϖ♯| ^ M`. -/
 theorem exists_sharp_approximation (x : X.pair.powerbounded) (M : ℕ) :
@@ -292,13 +281,10 @@ theorem exists_sharp_approximation (x : X.pair.powerbounded) (M : ℕ) :
   set π := sharp p X.pair F.ϖ with hπ
   have hπ0 : 0 < value v π := zero_lt_iff.mpr (value_sharp_ϖ_ne_zero F v)
   have hπ1 : value v π < 1 := value_sharp_ϖ_lt_one F v
-  obtain ⟨w', hw'⟩ := exists_eq_teichmuller_add w
-  have hθ : (p : X.pair.powerbounded) = -fontaineTheta X.pair.powerbounded p
-      (teichmuller p F.ϖ * (teichmuller p F.ϖ * F.z)) := by
-    have := F.theta_ξ
-    rw [F.ξ_eq, map_add, map_natCast] at this
-    rw [eq_neg_iff_add_eq_zero, ← mul_assoc, ← sq]
-    exact this
+  obtain ⟨y, hy, hbound⟩ := exists_bounded_correction F w
+  rw [map_sub, fontaineTheta_teichmuller, hw, sub_eq_iff_eq_add] at hy
+  have he : sharp p X.pair (w.coeff 0) = (x : X.pair.ring) +
+      (fontaineTheta X.pair.powerbounded p y : X.pair.powerbounded) := congrArg Subtype.val hy
   -- the error estimate for an upper bound which is a power of the uniformizer
   have key : ∀ j, j ≤ M + 1 → value v (π * x) ≤ value v π ^ j →
       value v (x - sharp p X.pair (w.coeff 0)) ≤ value v π ^ j := by
@@ -309,28 +295,10 @@ theorem exists_sharp_approximation (x : X.pair.powerbounded) (M : ℕ) :
     have h1 := hb v (F.ϖ ^ j) 1 hc (by rwa [pow_one, sharp_pow, map_pow]) (by
       rw [sharp_pow, map_pow, map_mul, map_pow, pow_add, pow_one]
       exact mul_le_mul' le_rfl (pow_le_pow_of_le_one zero_le hπ1.le hj))
-    have h2 : teichmuller p F.ϖ ^ 1 * w = teichmuller p (F.ϖ * w.coeff 0) +
-        p * (teichmuller p F.ϖ * w') := by
-      nth_rewrite 1 [hw']
-      rw [map_mul]
-      ring
-    rw [h2] at h1
-    have h3 := (isBoundedBy_of_teichmuller_add hc h1).2.mul hc (z := teichmuller p F.ϖ * F.z)
-      (tiltValue_coeff_teichmuller_mul_le F v F.z)
-    have h4 := value_theta_le v hc h3
-    have h5 : (x : X.pair.ring) - sharp p X.pair (w.coeff 0) =
-        -(fontaineTheta X.pair.powerbounded p
-          (teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ * w')) : X.pair.powerbounded) := by
-      have h6 : x - PreTilt.untilt (w.coeff 0) = -fontaineTheta X.pair.powerbounded p
-          (teichmuller p F.ϖ * F.z * (teichmuller p F.ϖ * w')) := by
-        rw [← hw]
-        nth_rewrite 1 [hw']
-        rw [map_add, map_mul, map_natCast, hθ, fontaineTheta_teichmuller]
-        simp only [map_mul]
-        ring
-      exact congrArg Subtype.val h6
-    rw [h5, Valuation.map_neg]
-    rwa [sharp_pow, map_pow] at h4
+    have hcorr := hbound v _ 0 hc h1
+    rw [pow_zero, one_mul] at hcorr
+    rw [he, sub_add_cancel_left, Valuation.map_neg]
+    simpa only [sharp_pow, map_pow] using value_theta_le v hc hcorr
   have h0 : value v (π * x) ≤ value v π ^ 0 := by
     rw [pow_zero]
     exact value_le_one_of_isTopologicallyNilpotent v

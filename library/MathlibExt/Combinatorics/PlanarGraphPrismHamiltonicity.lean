@@ -242,22 +242,12 @@ private theorem fin2_cases (t : Fin 2) : t = 0 ∨ t = 1 := by
 private def columns {n : ℕ} (xs : List (Fin n)) : Finset (Fin n × Fin 2) :=
   Finset.univ.filter fun u => u.1 ∈ xs
 
-private theorem weight_bound_of_mem {V : Type*} (w : V → ℕ) (xs : List V) (x : V) (hx : x ∈ xs) :
-    w x ≤ (xs.map w).sum := by
-  induction xs with
-  | nil => simp at hx
-  | cons y ys ih =>
-    simp only [List.mem_cons] at hx
-    rcases hx with rfl | hx
-    · simp
-    · simpa using Nat.le_trans (ih hx) (Nat.le_add_left _ _)
-
 /-- A listed edge that crosses a cut contributes its full weight to the exit sum. -/
 theorem edge_le_exitWeight {V : Type*} [DecidableEq V] (w : V × V → ℕ)
     (edges : List (V × V)) (s : Finset V) (e : V × V) (he : e ∈ edges)
     (hcross : (e.1 ∈ s) ≠ (e.2 ∈ s)) : w e ≤ exitWeight w edges s := by
-  simpa [exitWeight, hcross] using
-    weight_bound_of_mem (fun p : V × V => if (p.1 ∈ s) ≠ (p.2 ∈ s) then w p else 0) edges e he
+  unfold exitWeight
+  exact List.le_sum_of_mem (List.mem_map.mpr ⟨e, he, ite_eq_left hcross⟩)
 
 private theorem arm_cut_positive (w : ((Fin 9 × Fin 2) × (Fin 9 × Fin 2)) → ℕ)
     (hdeg : ∀ v, v.1 ≠ 0 → incidentWeight w armEdges v = 2)
@@ -323,25 +313,13 @@ theorem arm_impossible (w : ((Fin 9 × Fin 2) × (Fin 9 × Fin 2)) → ℕ)
   have h7₁ := hdeg (7, 1) (by decide)
   have h8₀ := hdeg (8, 0) (by decide)
   have h8₁ := hdeg (8, 1) (by decide)
-  simp only [incidentWeight, Fin.isValue, armEdges, prismEdges, List.flatMap_cons, List.flatMap_nil,
-    List.append_nil, List.cons_append, List.nil_append, List.map_cons, List.map_nil, Prod.mk.injEq,
-    one_ne_zero, and_true, or_true, ↓reduceIte, zero_ne_one, and_self, and_false, or_self,
-    Fin.reduceEq, or_false, List.sum_cons, List.sum_nil, add_zero, zero_add
-    ] at h1₀ h1₁ h2₀ h2₁ h3₀ h3₁ h4₀ h4₁
-  simp only [incidentWeight, Fin.isValue, armEdges, prismEdges, List.flatMap_cons, List.flatMap_nil,
-    List.append_nil, List.cons_append, List.nil_append, List.map_cons, List.map_nil, Prod.mk.injEq,
-    Fin.reduceEq, and_true, or_self, ↓reduceIte, zero_ne_one, and_self, or_true, and_false,
-    or_false, List.sum_cons, List.sum_nil, add_zero, zero_add, one_ne_zero
-    ] at h5₀ h5₁ h6₀ h6₁ h7₀ h7₁ h8₀ h8₁
+  simp +decide only [incidentWeight, armEdges, prismEdges, List.flatMap_cons, List.flatMap_nil,
+    List.append_nil, List.cons_append, List.nil_append, List.map_cons, List.map_nil, ↓reduceIte,
+    List.sum_cons, List.sum_nil, add_zero, zero_add]
+    at h1₀ h1₁ h2₀ h2₁ h3₀ h3₁ h4₀ h4₁ h5₀ h5₁ h6₀ h6₁ h7₀ h7₁ h8₀ h8₁
   let c₀ := w ((3, 0), (5, 0)) + w ((3, 0), (8, 0))
   let c₁ := w ((3, 1), (5, 1)) + w ((3, 1), (8, 1))
   let r := w ((3, 0), (3, 1))
-  have cPos := cut (columns [5, 6, 7, 8]) ⟨(5, 0), by decide⟩ (by simp [columns])
-  simp only [exitWeight, columns, Fin.isValue, List.mem_cons, List.not_mem_nil, or_false,
-    Finset.mem_filter, Finset.mem_univ, true_and, ne_eq, eq_iff_iff, ite_not, armEdges, prismEdges,
-    List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append, List.nil_append,
-    List.map_cons, List.map_nil, Fin.reduceEq, or_self, ↓reduceIte, iff_true, or_true,
-    List.sum_cons, List.sum_nil, add_zero, zero_add] at cPos
   have cEven : (c₀ + c₁) % 2 = 0 := by
     clear * - h5₀ h5₁ h6₀ h6₁ h7₀ h7₁ h8₀ h8₁
     omega
@@ -369,7 +347,9 @@ theorem arm_impossible (w : ((Fin 9 × Fin 2) × (Fin 9 × Fin 2)) → ℕ)
       omega
     · clear * - h3₁
       omega
-    · clear * - cPos
+    · have cPos := cut (columns [5, 6, 7, 8]) ⟨(5, 0), by decide⟩ (by simp [columns])
+      clear * - cPos
+      simp [exitWeight, armEdges, prismEdges, columns] at cPos
       omega
   obtain ⟨c₀one, c₁one, rZero⟩ := cBoth
   let a₀ := incidentWeight w armEdges (0, 0)
@@ -378,16 +358,8 @@ theorem arm_impossible (w : ((Fin 9 × Fin 2) × (Fin 9 × Fin 2)) → ℕ)
     simp [a₀, incidentWeight, armEdges, prismEdges]
   have ea₁ : a₁ = w ((0, 1), (1, 1)) + w ((0, 1), (4, 1)) := by
     simp [a₁, incidentWeight, armEdges, prismEdges]
-  have aMax₀ : a₀ ≤ 2 := by
-    have h1 := hsmall ((0, 0), (1, 0))
-    have h4 := hsmall ((0, 0), (4, 0))
-    rw [ea₀]
-    exact Nat.add_le_add h1 h4
-  have aMax₁ : a₁ ≤ 2 := by
-    have h1 := hsmall ((0, 1), (1, 1))
-    have h4 := hsmall ((0, 1), (4, 1))
-    rw [ea₁]
-    exact Nat.add_le_add h1 h4
+  have aMax₀ : a₀ ≤ 2 := ea₀.trans_le (Nat.add_le_add (hsmall _) (hsmall _))
+  have aMax₁ : a₁ ≤ 2 := ea₁.trans_le (Nat.add_le_add (hsmall _) (hsmall _))
   have aEven : (a₀ + a₁) % 2 = 0 := by
     clear * - ea₀ ea₁ c₀one c₁one rZero h1₀ h1₁ h2₀ h2₁ h3₀ h3₁ h4₀ h4₁
     omega
@@ -420,30 +392,24 @@ theorem arm_impossible (w : ((Fin 9 × Fin 2) × (Fin 9 × Fin 2)) → ℕ)
           · exact h
           · exact h')
       simp [exitWeight, armEdges, prismEdges, columns] at hc
-    have aPos := cut (columns [1, 2, 3, 4, 5, 6, 7, 8]) ⟨(1, 0), by decide⟩
-      (by simp [columns])
-    simp only [exitWeight, columns, Fin.isValue, List.mem_cons, List.not_mem_nil, or_false,
-      Finset.mem_filter, Finset.mem_univ, true_and, ne_eq, eq_iff_iff, ite_not, armEdges,
-      prismEdges, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append,
-      List.nil_append, List.map_cons, List.map_nil, zero_ne_one, Fin.reduceEq, or_self, iff_true,
-      ↓reduceIte, or_true, List.sum_cons, List.sum_nil, add_zero, zero_add] at aPos
     apply one_contact_per_port aMax₀ aMax₁ _ aEven
       (fun h ↦ ha₀ h.1 h.2) (fun h ↦ ha₁ h.1 h.2) (fun h ↦ ha₂ h.1 h.2)
+    have aPos := cut (columns [1, 2, 3, 4, 5, 6, 7, 8]) ⟨(1, 0), by decide⟩
+      (by simp [columns])
     clear * - aPos ea₀ ea₁
+    simp [exitWeight, armEdges, prismEdges, columns] at aPos
     omega
   obtain ⟨a₀one, a₁one⟩ := aBoth
   let longA := w ((0, 0), (1, 0)) + w ((0, 1), (1, 1))
   let longX := w ((2, 0), (3, 0)) + w ((2, 1), (3, 1))
   let shortA := w ((0, 0), (4, 0)) + w ((0, 1), (4, 1))
   let shortX := w ((3, 0), (4, 0)) + w ((3, 1), (4, 1))
-  have longPos := cut (columns [1, 2]) ⟨(1, 0), by decide⟩ (by simp [columns])
-  have shortPos := cut (columns [4]) ⟨(4, 0), by decide⟩ (by simp [columns])
-  simp only [exitWeight, columns, Fin.isValue, List.mem_cons, List.not_mem_nil, or_false,
-    Finset.mem_filter, Finset.mem_univ, true_and, ne_eq, eq_iff_iff, ite_not, armEdges, prismEdges,
-    List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append, List.nil_append,
-    List.map_cons, List.map_nil, zero_ne_one, Fin.reduceEq, or_self, iff_true, ↓reduceIte, or_true,
-    iff_false, not_true_eq_false, List.sum_cons, List.sum_nil, add_zero, zero_add
-    ] at longPos shortPos
+  have branchPos : 0 < longA + longX ∧ 0 < shortA + shortX := by
+    have longPos := cut (columns [1, 2]) ⟨(1, 0), by decide⟩ (by simp [columns])
+    have shortPos := cut (columns [4]) ⟨(4, 0), by decide⟩ (by simp [columns])
+    clear * - longPos shortPos
+    simp [exitWeight, armEdges, prismEdges, columns] at longPos shortPos
+    omega
   have longEven : (longA + longX) % 2 = 0 := by
     clear * - h1₀ h1₁ h2₀ h2₁
     omega
@@ -456,9 +422,7 @@ theorem arm_impossible (w : ((Fin 9 × Fin 2) × (Fin 9 × Fin 2)) → ℕ)
   have atX : longX + shortX = 2 := by
     clear * - h3₀ h3₁ c₀one c₁one rZero
     omega
-  obtain ⟨longTwo, shortTwo⟩ := two_branch_contacts
-    (a := longA + longX) (b := shortA + shortX)
-    (by clear * - longPos; omega) (by clear * - shortPos; omega)
+  obtain ⟨longTwo, shortTwo⟩ := two_branch_contacts branchPos.1 branchPos.2
     longEven shortEven (by clear * - atA atX; omega)
   have longAone : longA = 1 := by
     have ha₀ (h : longA = 0) : False := by
@@ -507,32 +471,26 @@ theorem right_cut (w : ((Fin 5 × Fin 2) × (Fin 5 × Fin 2)) → ℕ)
   have h2₁ := hdeg (2, 1) (by decide) (by decide)
   have h3₀ := hdeg (3, 0) (by decide) (by decide)
   have h3₁ := hdeg (3, 1) (by decide) (by decide)
-  have shortPos := cut (columns [1]) ⟨(1, 0), by decide⟩ (by simp [columns]) (by simp [columns])
-  have longPos := cut (columns [2, 3]) ⟨(2, 0), by decide⟩ (by simp [columns]) (by simp [columns])
-  simp only [incidentWeight, Fin.isValue, rightEdges, prismEdges, List.flatMap_cons,
-    List.flatMap_nil, List.append_nil, List.cons_append, List.nil_append, List.map_cons,
-    List.map_nil, Prod.mk.injEq, one_ne_zero, and_true, or_true, ↓reduceIte, zero_ne_one, and_self,
-    and_false, or_self, Fin.reduceEq, or_false, List.sum_cons, List.sum_nil, add_zero, zero_add
-    ] at h1₀ h1₁ h2₀ h2₁ h3₀ h3₁ hl hr
-  simp only [exitWeight, columns, Fin.isValue, List.mem_cons, List.not_mem_nil, or_false,
-    Finset.mem_filter, Finset.mem_univ, true_and, ne_eq, eq_iff_iff, ite_not, rightEdges,
-    prismEdges, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append,
-    List.nil_append, List.map_cons, List.map_nil, zero_ne_one, iff_true, ↓reduceIte, Fin.reduceEq,
-    iff_false, not_true_eq_false, List.sum_cons, List.sum_nil, add_zero, or_self, or_true, zero_add
-    ] at shortPos longPos
+  simp +decide only [incidentWeight, rightEdges, prismEdges, List.flatMap_cons, List.flatMap_nil,
+    List.append_nil, List.cons_append, List.nil_append, List.map_cons, List.map_nil, ↓reduceIte,
+    List.sum_cons, List.sum_nil, add_zero, zero_add] at h1₀ h1₁ h2₀ h2₁ h3₀ h3₁ hl hr
   let shortLeft := w ((0, 0), (1, 0)) + w ((0, 1), (1, 1))
   let shortRight := w ((1, 0), (4, 0)) + w ((1, 1), (4, 1))
   let longLeft := w ((0, 0), (2, 0)) + w ((0, 1), (2, 1))
   let longRight := w ((3, 0), (4, 0)) + w ((3, 1), (4, 1))
+  have branchPos : 0 < shortLeft + shortRight ∧ 0 < longLeft + longRight := by
+    have shortPos := cut (columns [1]) ⟨(1, 0), by decide⟩ (by simp [columns]) (by simp [columns])
+    have longPos := cut (columns [2, 3]) ⟨(2, 0), by decide⟩ (by simp [columns]) (by simp [columns])
+    clear * - shortPos longPos
+    simp [exitWeight, rightEdges, prismEdges, columns] at shortPos longPos
+    omega
   have shortEven : (shortLeft + shortRight) % 2 = 0 := by
     clear * - h1₀ h1₁
     omega
   have longEven : (longLeft + longRight) % 2 = 0 := by
     clear * - h2₀ h2₁ h3₀ h3₁
     omega
-  obtain ⟨shortTwo, longTwo⟩ := two_branch_contacts
-    (a := shortLeft + shortRight) (b := longLeft + longRight)
-    (by clear * - shortPos; omega) (by clear * - longPos; omega)
+  obtain ⟨shortTwo, longTwo⟩ := two_branch_contacts branchPos.1 branchPos.2
     shortEven longEven (by clear * - hl hr; omega)
   by_cases h0 : shortLeft = 0
   · refine ⟨columns [0, 2, 3], ?_, by simp [columns], by simp [columns]⟩
@@ -766,23 +724,11 @@ theorem exists_edge_across {X : Type*} {G : SimpleGraph X} (hc : G.Connected)
     · exact ih hw hv
     · exact ⟨u, hu, w, hw, huw⟩
 
-private theorem sum_pos_of_pos_mem {xs : List ℕ} {n : ℕ} (hn : 0 < n) (hm : n ∈ xs) :
-    0 < xs.sum := by
-  induction xs with
-  | nil => simp at hm
-  | cons x xs ih =>
-    rw [List.sum_cons]
-    rcases List.mem_cons.mp hm with rfl | h
-    · omega
-    · have := ih h
-      omega
-
 private theorem exitWeight_pos_of_adj_of_mem {edges : List (L × L)} {s : Finset L}
     {ab : L × L} (hab : ab ∈ edges) (hcut : (ab.1 ∈ s) ≠ (ab.2 ∈ s))
     (hadj : C.Adj (e ab.1) (e ab.2)) : 0 < exitWeight (cycleWeight C e) edges s := by
-  unfold exitWeight
-  apply sum_pos_of_pos_mem (n := 1) (by decide)
-  exact List.mem_map.mpr ⟨ab, hab, by simp [hcut, cycleWeight, hadj]⟩
+  apply lt_of_lt_of_le _ (edge_le_exitWeight (cycleWeight C e) edges s ab hab hcut)
+  simp [cycleWeight, hadj]
 
 /-- Restricting a connected 2-regular graph to the listed edges cannot create a trap. -/
 theorem noTrap_cycleWeight [Fintype P] (edges : List (L × L))
@@ -984,18 +930,6 @@ theorem exists_clean_window (C : SimpleGraph P) [DecidableRel C.Adj]
     ∃ k : Fin 9, ∀ u v, 989 ≤ u.1.val → v.1.val / 114 = k.val → ¬C.Adj u v := by
   obtain ⟨k, hk⟩ := exists_unused_label C hubs window hdeg (by decide +kernel)
   exact ⟨k, fun u v hu hv ↦ hk u v (mem_hubs.mpr hu) (Fin.ext hv)⟩
-
-/-- A nontrivial finite cut of a connected graph has a crossing edge. -/
-private theorem exists_edge_across {X : Type*} {C : SimpleGraph X} (hc : C.Connected)
-    {s : Set X} {u v : X} (hu : u ∈ s) (hv : v ∉ s) :
-    ∃ a ∈ s, ∃ b ∉ s, C.Adj a b := by
-  obtain ⟨p⟩ := hc.preconnected u v
-  induction p with
-  | nil => exact (hv hu).elim
-  | @cons u w v huw p ih =>
-    by_cases hw : w ∈ s
-    · exact ih hw hv
-    · exact ⟨u, hu, w, hw, huw⟩
 
 end Prism8339
 
@@ -1583,7 +1517,7 @@ private theorem clean_cut_absurd (C : SimpleGraph P) (k : Fin 9)
     (hclosed : ∀ u v, u ∈ s → v.1.val < 989 → C.Adj u v → v ∈ s) : False := by
   let hub : P := (989, 0)
   have hhub : hub ∉ s := fun hm ↦ (by decide : ¬ hub.1.val < 989) (hwindow hub hm).1
-  obtain ⟨u, hu, v, hv, hadj⟩ := exists_edge_across hc hw hhub
+  obtain ⟨u, hu, v, hv, hadj⟩ := PrismLocal.exists_edge_across hc hw hhub
   by_cases hchain : v.1.val < 989
   · exact hv (hclosed u v hu hchain hadj)
   · exact hclean v u (by omega) (hwindow u hu).2 hadj.symm

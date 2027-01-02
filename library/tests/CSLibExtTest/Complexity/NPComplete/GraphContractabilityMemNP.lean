@@ -21,6 +21,11 @@ example (n : ℕ) : check (n, [], n, []) (0, [], []) := by
 example (n : ℕ) : check (n + 2, [(1, 0)], n + 1, []) (1, [1], [(0, 0, 0), (1, 0, 1)]) := by
   simp [check, WellFormed, rowsOk, edgesOk, linked]
 
+-- A non-root list in descending order fails even when the rows describe a valid contraction.
+example : ¬check (3, [(0, 1), (1, 2)], 1, [])
+    (2, [2, 1], [(0, 0, 0), (1, 0, 1), (2, 0, 2)]) := by
+  simp [check]
+
 -- Equal depths cannot certify a parent, even for adjacent vertices with the same image.
 example : ¬check (2, [(1, 0)], 1, []) (1, [1], [(0, 0, 0), (1, 0, 0)]) := by
   simp [check, rowsOk]
@@ -28,6 +33,10 @@ example : ¬check (2, [(1, 0)], 1, []) (1, [1], [(0, 0, 0), (1, 0, 0)]) := by
 -- Distinct roots must not share an image.
 example : ¬check (2, [(0, 1)], 2, []) (0, [], [(0, 0, 0), (1, 0, 0)]) := by
   simp [check, rowsOk]
+
+-- The same undirected edge can be listed in opposite orientations.
+example : check (2, [(0, 1)], 2, [(1, 0)]) (0, [], [(0, 0, 0), (1, 1, 0)]) := by
+  simp [check, WellFormed, rowsOk, edgesOk, linked]
 
 -- An edge between different fibres must appear in the target, and conversely.
 example : ¬edgesOk [(0, 1)] [] [(0, 0, 0), (1, 1, 0)] := by simp [edgesOk, linked]

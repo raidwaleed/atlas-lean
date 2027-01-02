@@ -77,36 +77,6 @@ private lemma residue_eq (z x y : E) (hz : z ≠ 0) : residue z x = residue z y 
       linear_combination z.im*hc+(z.re-z.im)*hd
   · rintro ⟨t,ht⟩; dsimp only [u,v]; rw [ht]
     refine ⟨⟨t.re,?_⟩,⟨t.im,?_⟩⟩ <;> simp [n_eq] <;> ring
-private lemma fullImage (L : Finset E) (z : E) (hz : z ≠ 0) :
-    covers (↑L) z ↔ (L.image (residue z)).card=(n z).natAbs := by
-  classical
-  have pos : 0 < Nat.card (space z) := by
-    rw [quotientSize z hz]; exact Int.natAbs_pos.mpr (npos z hz).ne'
-  let _ : Finite (space z) := (Nat.card_pos_iff.mp pos).2
-  let _ := Fintype.ofFinite (space z)
-  have bij : (L.image (rep z)).card = (L.image (residue z)).card := by
-    let chooseRep (x : L.image (rep z)) := (mem_image.mp x.property).choose
-    have spec (x : L.image (rep z)) : chooseRep x ∈ L ∧ rep z (chooseRep x) = x.val :=
-      (mem_image.mp x.property).choose_spec
-    let g (x : L.image (rep z)) := residue z (chooseRep x)
-    have eq : (univ.image g) = L.image (residue z) := by
-      ext t; constructor
-      · intro h; obtain ⟨u,_,rfl⟩ := mem_image.mp h
-        exact mem_image.mpr ⟨_,(spec u).1,rfl⟩
-      · intro h; obtain ⟨u,hu,rfl⟩ := mem_image.mp h
-        let a : L.image (rep z) := ⟨_,mem_image_of_mem _ hu⟩
-        exact mem_image.mpr ⟨a,mem_univ _,(residue_eq _ _ _ hz).mpr ((same ..).mp (spec a).2)⟩
-    have gi : Function.Injective g := by
-      intro a b h; apply Subtype.ext
-      exact (spec a).2.symm.trans (((same ..).mpr ((residue_eq _ _ _ hz).mp h)).trans (spec b).2)
-    rw [←eq, card_image_of_injective _ gi]; simp
-  rw [←bij,←quotientSize z hz,Nat.card_eq_fintype_card,Finset.card_eq_iff_eq_univ]
-  constructor
-  · intro h; apply eq_univ_of_forall; intro a; obtain ⟨x,rfl⟩ := onto z a; obtain ⟨y,hy,e⟩ := h x
-    exact mem_image.mpr ⟨y,hy,((same ..).mpr e).symm⟩
-  · intro eq x
-    obtain ⟨y,hy,e⟩ := mem_image.mp (eq ▸ mem_univ (rep z x) : rep z x ∈ L.image (rep z))
-    exact ⟨y,hy,(same ..).mp e.symm⟩
 private structure Rect where
   d : ℕ
   g : ℕ
@@ -1314,6 +1284,13 @@ private def link (j : ℕ) :=
     (0 < n z → (n z).natAbs ≤ 1267 → okU u ∧ n w = n z ∧
       residue z w = residue z 0 ∧ residue w z = residue w 0)
 private instance linkDec (j : ℕ) : Decidable (link j) := by unfold link; infer_instance
+/-- If `P` holds on the block of `m` consecutive naturals starting at `a`, and at every `n` with
+`a + m ≤ n < b`, then `P` holds at every `n` with `a ≤ n < b`. -/
+private lemma blockThenRest {P : ℕ → Prop} {a m b : ℕ} (block : ∀ u : Fin m, P (a + u.val))
+    (rest : ∀ n, a + m ≤ n → n < b → P n) (n : ℕ) (lo : a ≤ n) (hi : n < b) : P n := by
+  by_cases h : n < a + m
+  · exact Nat.add_sub_of_le lo ▸ block ⟨n - a, by omega⟩
+  · exact rest n (Nat.le_of_not_lt h) hi
 private lemma allLinksAt0 : ∀ u : Fin 120, link (0 + u.val) := by decide +kernel
 private lemma allLinksAt120 : ∀ u : Fin 120, link (120 + u.val) := by decide +kernel
 private lemma allLinksAt240 : ∀ u : Fin 120, link (240 + u.val) := by decide +kernel
@@ -1375,140 +1352,68 @@ private lemma allLinksAt6840 : ∀ u : Fin 120, link (6840 + u.val) := by decide
 private lemma allLinksAt6960 : ∀ u : Fin 120, link (6960 + u.val) := by decide +kernel
 private lemma allLinksAt7080 : ∀ u : Fin 120, link (7080 + u.val) := by decide +kernel
 private lemma allLinksAt7200 : ∀ u : Fin 25, link (7200 + u.val) := by decide +kernel
-private lemma allLinksFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 1440) : link n := by
-  by_cases h0 : n < 120
-  · exact (show 0 + (n-0) = n by omega) ▸ allLinksAt0 ⟨n - 0, by omega⟩
-  by_cases h120 : n < 240
-  · exact (show 120 + (n-120) = n by omega) ▸ allLinksAt120 ⟨n - 120, by omega⟩
-  by_cases h240 : n < 360
-  · exact (show 240 + (n-240) = n by omega) ▸ allLinksAt240 ⟨n - 240, by omega⟩
-  by_cases h360 : n < 480
-  · exact (show 360 + (n-360) = n by omega) ▸ allLinksAt360 ⟨n - 360, by omega⟩
-  by_cases h480 : n < 600
-  · exact (show 480 + (n-480) = n by omega) ▸ allLinksAt480 ⟨n - 480, by omega⟩
-  by_cases h600 : n < 720
-  · exact (show 600 + (n-600) = n by omega) ▸ allLinksAt600 ⟨n - 600, by omega⟩
-  by_cases h720 : n < 840
-  · exact (show 720 + (n-720) = n by omega) ▸ allLinksAt720 ⟨n - 720, by omega⟩
-  by_cases h840 : n < 960
-  · exact (show 840 + (n-840) = n by omega) ▸ allLinksAt840 ⟨n - 840, by omega⟩
-  by_cases h960 : n < 1080
-  · exact (show 960 + (n-960) = n by omega) ▸ allLinksAt960 ⟨n - 960, by omega⟩
-  by_cases h1080 : n < 1200
-  · exact (show 1080 + (n-1080) = n by omega) ▸ allLinksAt1080 ⟨n - 1080, by omega⟩
-  by_cases h1200 : n < 1320
-  · exact (show 1200 + (n-1200) = n by omega) ▸ allLinksAt1200 ⟨n - 1200, by omega⟩
-  exact (show 1320 + (n-1320) = n by omega) ▸ allLinksAt1320 ⟨n - 1320, by omega⟩
-private lemma allLinksFrom1440 (n : ℕ) (lo : 1440 ≤ n) (hi : n < 2880) : link n := by
-  by_cases h1440 : n < 1560
-  · exact (show 1440 + (n-1440) = n by omega) ▸ allLinksAt1440 ⟨n - 1440, by omega⟩
-  by_cases h1560 : n < 1680
-  · exact (show 1560 + (n-1560) = n by omega) ▸ allLinksAt1560 ⟨n - 1560, by omega⟩
-  by_cases h1680 : n < 1800
-  · exact (show 1680 + (n-1680) = n by omega) ▸ allLinksAt1680 ⟨n - 1680, by omega⟩
-  by_cases h1800 : n < 1920
-  · exact (show 1800 + (n-1800) = n by omega) ▸ allLinksAt1800 ⟨n - 1800, by omega⟩
-  by_cases h1920 : n < 2040
-  · exact (show 1920 + (n-1920) = n by omega) ▸ allLinksAt1920 ⟨n - 1920, by omega⟩
-  by_cases h2040 : n < 2160
-  · exact (show 2040 + (n-2040) = n by omega) ▸ allLinksAt2040 ⟨n - 2040, by omega⟩
-  by_cases h2160 : n < 2280
-  · exact (show 2160 + (n-2160) = n by omega) ▸ allLinksAt2160 ⟨n - 2160, by omega⟩
-  by_cases h2280 : n < 2400
-  · exact (show 2280 + (n-2280) = n by omega) ▸ allLinksAt2280 ⟨n - 2280, by omega⟩
-  by_cases h2400 : n < 2520
-  · exact (show 2400 + (n-2400) = n by omega) ▸ allLinksAt2400 ⟨n - 2400, by omega⟩
-  by_cases h2520 : n < 2640
-  · exact (show 2520 + (n-2520) = n by omega) ▸ allLinksAt2520 ⟨n - 2520, by omega⟩
-  by_cases h2640 : n < 2760
-  · exact (show 2640 + (n-2640) = n by omega) ▸ allLinksAt2640 ⟨n - 2640, by omega⟩
-  exact (show 2760 + (n-2760) = n by omega) ▸ allLinksAt2760 ⟨n - 2760, by omega⟩
-private lemma allLinksFrom2880 (n : ℕ) (lo : 2880 ≤ n) (hi : n < 4320) : link n := by
-  by_cases h2880 : n < 3000
-  · exact (show 2880 + (n-2880) = n by omega) ▸ allLinksAt2880 ⟨n - 2880, by omega⟩
-  by_cases h3000 : n < 3120
-  · exact (show 3000 + (n-3000) = n by omega) ▸ allLinksAt3000 ⟨n - 3000, by omega⟩
-  by_cases h3120 : n < 3240
-  · exact (show 3120 + (n-3120) = n by omega) ▸ allLinksAt3120 ⟨n - 3120, by omega⟩
-  by_cases h3240 : n < 3360
-  · exact (show 3240 + (n-3240) = n by omega) ▸ allLinksAt3240 ⟨n - 3240, by omega⟩
-  by_cases h3360 : n < 3480
-  · exact (show 3360 + (n-3360) = n by omega) ▸ allLinksAt3360 ⟨n - 3360, by omega⟩
-  by_cases h3480 : n < 3600
-  · exact (show 3480 + (n-3480) = n by omega) ▸ allLinksAt3480 ⟨n - 3480, by omega⟩
-  by_cases h3600 : n < 3720
-  · exact (show 3600 + (n-3600) = n by omega) ▸ allLinksAt3600 ⟨n - 3600, by omega⟩
-  by_cases h3720 : n < 3840
-  · exact (show 3720 + (n-3720) = n by omega) ▸ allLinksAt3720 ⟨n - 3720, by omega⟩
-  by_cases h3840 : n < 3960
-  · exact (show 3840 + (n-3840) = n by omega) ▸ allLinksAt3840 ⟨n - 3840, by omega⟩
-  by_cases h3960 : n < 4080
-  · exact (show 3960 + (n-3960) = n by omega) ▸ allLinksAt3960 ⟨n - 3960, by omega⟩
-  by_cases h4080 : n < 4200
-  · exact (show 4080 + (n-4080) = n by omega) ▸ allLinksAt4080 ⟨n - 4080, by omega⟩
-  exact (show 4200 + (n-4200) = n by omega) ▸ allLinksAt4200 ⟨n - 4200, by omega⟩
-private lemma allLinksFrom4320 (n : ℕ) (lo : 4320 ≤ n) (hi : n < 5760) : link n := by
-  by_cases h4320 : n < 4440
-  · exact (show 4320 + (n-4320) = n by omega) ▸ allLinksAt4320 ⟨n - 4320, by omega⟩
-  by_cases h4440 : n < 4560
-  · exact (show 4440 + (n-4440) = n by omega) ▸ allLinksAt4440 ⟨n - 4440, by omega⟩
-  by_cases h4560 : n < 4680
-  · exact (show 4560 + (n-4560) = n by omega) ▸ allLinksAt4560 ⟨n - 4560, by omega⟩
-  by_cases h4680 : n < 4800
-  · exact (show 4680 + (n-4680) = n by omega) ▸ allLinksAt4680 ⟨n - 4680, by omega⟩
-  by_cases h4800 : n < 4920
-  · exact (show 4800 + (n-4800) = n by omega) ▸ allLinksAt4800 ⟨n - 4800, by omega⟩
-  by_cases h4920 : n < 5040
-  · exact (show 4920 + (n-4920) = n by omega) ▸ allLinksAt4920 ⟨n - 4920, by omega⟩
-  by_cases h5040 : n < 5160
-  · exact (show 5040 + (n-5040) = n by omega) ▸ allLinksAt5040 ⟨n - 5040, by omega⟩
-  by_cases h5160 : n < 5280
-  · exact (show 5160 + (n-5160) = n by omega) ▸ allLinksAt5160 ⟨n - 5160, by omega⟩
-  by_cases h5280 : n < 5400
-  · exact (show 5280 + (n-5280) = n by omega) ▸ allLinksAt5280 ⟨n - 5280, by omega⟩
-  by_cases h5400 : n < 5520
-  · exact (show 5400 + (n-5400) = n by omega) ▸ allLinksAt5400 ⟨n - 5400, by omega⟩
-  by_cases h5520 : n < 5640
-  · exact (show 5520 + (n-5520) = n by omega) ▸ allLinksAt5520 ⟨n - 5520, by omega⟩
-  exact (show 5640 + (n-5640) = n by omega) ▸ allLinksAt5640 ⟨n - 5640, by omega⟩
-private lemma allLinksFrom5760 (n : ℕ) (lo : 5760 ≤ n) (hi : n < 7200) : link n := by
-  by_cases h5760 : n < 5880
-  · exact (show 5760 + (n-5760) = n by omega) ▸ allLinksAt5760 ⟨n - 5760, by omega⟩
-  by_cases h5880 : n < 6000
-  · exact (show 5880 + (n-5880) = n by omega) ▸ allLinksAt5880 ⟨n - 5880, by omega⟩
-  by_cases h6000 : n < 6120
-  · exact (show 6000 + (n-6000) = n by omega) ▸ allLinksAt6000 ⟨n - 6000, by omega⟩
-  by_cases h6120 : n < 6240
-  · exact (show 6120 + (n-6120) = n by omega) ▸ allLinksAt6120 ⟨n - 6120, by omega⟩
-  by_cases h6240 : n < 6360
-  · exact (show 6240 + (n-6240) = n by omega) ▸ allLinksAt6240 ⟨n - 6240, by omega⟩
-  by_cases h6360 : n < 6480
-  · exact (show 6360 + (n-6360) = n by omega) ▸ allLinksAt6360 ⟨n - 6360, by omega⟩
-  by_cases h6480 : n < 6600
-  · exact (show 6480 + (n-6480) = n by omega) ▸ allLinksAt6480 ⟨n - 6480, by omega⟩
-  by_cases h6600 : n < 6720
-  · exact (show 6600 + (n-6600) = n by omega) ▸ allLinksAt6600 ⟨n - 6600, by omega⟩
-  by_cases h6720 : n < 6840
-  · exact (show 6720 + (n-6720) = n by omega) ▸ allLinksAt6720 ⟨n - 6720, by omega⟩
-  by_cases h6840 : n < 6960
-  · exact (show 6840 + (n-6840) = n by omega) ▸ allLinksAt6840 ⟨n - 6840, by omega⟩
-  by_cases h6960 : n < 7080
-  · exact (show 6960 + (n-6960) = n by omega) ▸ allLinksAt6960 ⟨n - 6960, by omega⟩
-  exact (show 7080 + (n-7080) = n by omega) ▸ allLinksAt7080 ⟨n - 7080, by omega⟩
-private lemma allLinksFrom7200 (n : ℕ) (lo : 7200 ≤ n) (hi : n < 7225) : link n := by
-  exact (show 7200 + (n-7200) = n by omega) ▸ allLinksAt7200 ⟨n - 7200, by omega⟩
-private lemma allLinks (n : ℕ) (lo : 0 ≤ n) (hi : n < 7225) : link n := by
-  by_cases h0 : n < 1440
-  · exact allLinksFrom0 n (by omega) (by omega)
-  by_cases h1440 : n < 2880
-  · exact allLinksFrom1440 n (by omega) (by omega)
-  by_cases h2880 : n < 4320
-  · exact allLinksFrom2880 n (by omega) (by omega)
-  by_cases h4320 : n < 5760
-  · exact allLinksFrom4320 n (by omega) (by omega)
-  by_cases h5760 : n < 7200
-  · exact allLinksFrom5760 n (by omega) (by omega)
-  exact allLinksFrom7200 n (by omega) (by omega)
+private lemma allLinks : ∀ n, 0 ≤ n → n < 7225 → link n := by
+  refine blockThenRest allLinksAt0 ?_
+  refine blockThenRest allLinksAt120 ?_
+  refine blockThenRest allLinksAt240 ?_
+  refine blockThenRest allLinksAt360 ?_
+  refine blockThenRest allLinksAt480 ?_
+  refine blockThenRest allLinksAt600 ?_
+  refine blockThenRest allLinksAt720 ?_
+  refine blockThenRest allLinksAt840 ?_
+  refine blockThenRest allLinksAt960 ?_
+  refine blockThenRest allLinksAt1080 ?_
+  refine blockThenRest allLinksAt1200 ?_
+  refine blockThenRest allLinksAt1320 ?_
+  refine blockThenRest allLinksAt1440 ?_
+  refine blockThenRest allLinksAt1560 ?_
+  refine blockThenRest allLinksAt1680 ?_
+  refine blockThenRest allLinksAt1800 ?_
+  refine blockThenRest allLinksAt1920 ?_
+  refine blockThenRest allLinksAt2040 ?_
+  refine blockThenRest allLinksAt2160 ?_
+  refine blockThenRest allLinksAt2280 ?_
+  refine blockThenRest allLinksAt2400 ?_
+  refine blockThenRest allLinksAt2520 ?_
+  refine blockThenRest allLinksAt2640 ?_
+  refine blockThenRest allLinksAt2760 ?_
+  refine blockThenRest allLinksAt2880 ?_
+  refine blockThenRest allLinksAt3000 ?_
+  refine blockThenRest allLinksAt3120 ?_
+  refine blockThenRest allLinksAt3240 ?_
+  refine blockThenRest allLinksAt3360 ?_
+  refine blockThenRest allLinksAt3480 ?_
+  refine blockThenRest allLinksAt3600 ?_
+  refine blockThenRest allLinksAt3720 ?_
+  refine blockThenRest allLinksAt3840 ?_
+  refine blockThenRest allLinksAt3960 ?_
+  refine blockThenRest allLinksAt4080 ?_
+  refine blockThenRest allLinksAt4200 ?_
+  refine blockThenRest allLinksAt4320 ?_
+  refine blockThenRest allLinksAt4440 ?_
+  refine blockThenRest allLinksAt4560 ?_
+  refine blockThenRest allLinksAt4680 ?_
+  refine blockThenRest allLinksAt4800 ?_
+  refine blockThenRest allLinksAt4920 ?_
+  refine blockThenRest allLinksAt5040 ?_
+  refine blockThenRest allLinksAt5160 ?_
+  refine blockThenRest allLinksAt5280 ?_
+  refine blockThenRest allLinksAt5400 ?_
+  refine blockThenRest allLinksAt5520 ?_
+  refine blockThenRest allLinksAt5640 ?_
+  refine blockThenRest allLinksAt5760 ?_
+  refine blockThenRest allLinksAt5880 ?_
+  refine blockThenRest allLinksAt6000 ?_
+  refine blockThenRest allLinksAt6120 ?_
+  refine blockThenRest allLinksAt6240 ?_
+  refine blockThenRest allLinksAt6360 ?_
+  refine blockThenRest allLinksAt6480 ?_
+  refine blockThenRest allLinksAt6600 ?_
+  refine blockThenRest allLinksAt6720 ?_
+  refine blockThenRest allLinksAt6840 ?_
+  refine blockThenRest allLinksAt6960 ?_
+  refine blockThenRest allLinksAt7080 ?_
+  exact blockThenRest allLinksAt7200 fun _ _ _ => by omega
 private def testU (j : ℕ) := let u := Fin.ofNat 1764 j
   okU u → valid (lead u) (box u) ∧ ∀ k : K, (n (lead u)).natAbs ≤ sizeBefore k →
     (complete (box u) (bands (down k)) ↔ leadMem (up k) u)
@@ -1576,144 +1481,70 @@ private lemma allRectAt1652 : ∀ u : Fin 28, testU (1652 + u.val) := by decide 
 private lemma allRectAt1680 : ∀ u : Fin 28, testU (1680 + u.val) := by decide +kernel
 private lemma allRectAt1708 : ∀ u : Fin 28, testU (1708 + u.val) := by decide +kernel
 private lemma allRectAt1736 : ∀ u : Fin 28, testU (1736 + u.val) := by decide +kernel
-private lemma allRectFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 336) : testU n := by
-  by_cases h0 : n < 28
-  · exact (show 0 + (n-0) = n by omega) ▸ allRectAt0 ⟨n - 0, by omega⟩
-  by_cases h28 : n < 56
-  · exact (show 28 + (n-28) = n by omega) ▸ allRectAt28 ⟨n - 28, by omega⟩
-  by_cases h56 : n < 84
-  · exact (show 56 + (n-56) = n by omega) ▸ allRectAt56 ⟨n - 56, by omega⟩
-  by_cases h84 : n < 112
-  · exact (show 84 + (n-84) = n by omega) ▸ allRectAt84 ⟨n - 84, by omega⟩
-  by_cases h112 : n < 140
-  · exact (show 112 + (n-112) = n by omega) ▸ allRectAt112 ⟨n - 112, by omega⟩
-  by_cases h140 : n < 168
-  · exact (show 140 + (n-140) = n by omega) ▸ allRectAt140 ⟨n - 140, by omega⟩
-  by_cases h168 : n < 196
-  · exact (show 168 + (n-168) = n by omega) ▸ allRectAt168 ⟨n - 168, by omega⟩
-  by_cases h196 : n < 224
-  · exact (show 196 + (n-196) = n by omega) ▸ allRectAt196 ⟨n - 196, by omega⟩
-  by_cases h224 : n < 252
-  · exact (show 224 + (n-224) = n by omega) ▸ allRectAt224 ⟨n - 224, by omega⟩
-  by_cases h252 : n < 280
-  · exact (show 252 + (n-252) = n by omega) ▸ allRectAt252 ⟨n - 252, by omega⟩
-  by_cases h280 : n < 308
-  · exact (show 280 + (n-280) = n by omega) ▸ allRectAt280 ⟨n - 280, by omega⟩
-  exact (show 308 + (n-308) = n by omega) ▸ allRectAt308 ⟨n - 308, by omega⟩
-private lemma allRectFrom336 (n : ℕ) (lo : 336 ≤ n) (hi : n < 672) : testU n := by
-  by_cases h336 : n < 364
-  · exact (show 336 + (n-336) = n by omega) ▸ allRectAt336 ⟨n - 336, by omega⟩
-  by_cases h364 : n < 392
-  · exact (show 364 + (n-364) = n by omega) ▸ allRectAt364 ⟨n - 364, by omega⟩
-  by_cases h392 : n < 420
-  · exact (show 392 + (n-392) = n by omega) ▸ allRectAt392 ⟨n - 392, by omega⟩
-  by_cases h420 : n < 448
-  · exact (show 420 + (n-420) = n by omega) ▸ allRectAt420 ⟨n - 420, by omega⟩
-  by_cases h448 : n < 476
-  · exact (show 448 + (n-448) = n by omega) ▸ allRectAt448 ⟨n - 448, by omega⟩
-  by_cases h476 : n < 504
-  · exact (show 476 + (n-476) = n by omega) ▸ allRectAt476 ⟨n - 476, by omega⟩
-  by_cases h504 : n < 532
-  · exact (show 504 + (n-504) = n by omega) ▸ allRectAt504 ⟨n - 504, by omega⟩
-  by_cases h532 : n < 560
-  · exact (show 532 + (n-532) = n by omega) ▸ allRectAt532 ⟨n - 532, by omega⟩
-  by_cases h560 : n < 588
-  · exact (show 560 + (n-560) = n by omega) ▸ allRectAt560 ⟨n - 560, by omega⟩
-  by_cases h588 : n < 616
-  · exact (show 588 + (n-588) = n by omega) ▸ allRectAt588 ⟨n - 588, by omega⟩
-  by_cases h616 : n < 644
-  · exact (show 616 + (n-616) = n by omega) ▸ allRectAt616 ⟨n - 616, by omega⟩
-  exact (show 644 + (n-644) = n by omega) ▸ allRectAt644 ⟨n - 644, by omega⟩
-private lemma allRectFrom672 (n : ℕ) (lo : 672 ≤ n) (hi : n < 1008) : testU n := by
-  by_cases h672 : n < 700
-  · exact (show 672 + (n-672) = n by omega) ▸ allRectAt672 ⟨n - 672, by omega⟩
-  by_cases h700 : n < 728
-  · exact (show 700 + (n-700) = n by omega) ▸ allRectAt700 ⟨n - 700, by omega⟩
-  by_cases h728 : n < 756
-  · exact (show 728 + (n-728) = n by omega) ▸ allRectAt728 ⟨n - 728, by omega⟩
-  by_cases h756 : n < 784
-  · exact (show 756 + (n-756) = n by omega) ▸ allRectAt756 ⟨n - 756, by omega⟩
-  by_cases h784 : n < 812
-  · exact (show 784 + (n-784) = n by omega) ▸ allRectAt784 ⟨n - 784, by omega⟩
-  by_cases h812 : n < 840
-  · exact (show 812 + (n-812) = n by omega) ▸ allRectAt812 ⟨n - 812, by omega⟩
-  by_cases h840 : n < 868
-  · exact (show 840 + (n-840) = n by omega) ▸ allRectAt840 ⟨n - 840, by omega⟩
-  by_cases h868 : n < 896
-  · exact (show 868 + (n-868) = n by omega) ▸ allRectAt868 ⟨n - 868, by omega⟩
-  by_cases h896 : n < 924
-  · exact (show 896 + (n-896) = n by omega) ▸ allRectAt896 ⟨n - 896, by omega⟩
-  by_cases h924 : n < 952
-  · exact (show 924 + (n-924) = n by omega) ▸ allRectAt924 ⟨n - 924, by omega⟩
-  by_cases h952 : n < 980
-  · exact (show 952 + (n-952) = n by omega) ▸ allRectAt952 ⟨n - 952, by omega⟩
-  exact (show 980 + (n-980) = n by omega) ▸ allRectAt980 ⟨n - 980, by omega⟩
-private lemma allRectFrom1008 (n : ℕ) (lo : 1008 ≤ n) (hi : n < 1344) : testU n := by
-  by_cases h1008 : n < 1036
-  · exact (show 1008 + (n-1008) = n by omega) ▸ allRectAt1008 ⟨n - 1008, by omega⟩
-  by_cases h1036 : n < 1064
-  · exact (show 1036 + (n-1036) = n by omega) ▸ allRectAt1036 ⟨n - 1036, by omega⟩
-  by_cases h1064 : n < 1092
-  · exact (show 1064 + (n-1064) = n by omega) ▸ allRectAt1064 ⟨n - 1064, by omega⟩
-  by_cases h1092 : n < 1120
-  · exact (show 1092 + (n-1092) = n by omega) ▸ allRectAt1092 ⟨n - 1092, by omega⟩
-  by_cases h1120 : n < 1148
-  · exact (show 1120 + (n-1120) = n by omega) ▸ allRectAt1120 ⟨n - 1120, by omega⟩
-  by_cases h1148 : n < 1176
-  · exact (show 1148 + (n-1148) = n by omega) ▸ allRectAt1148 ⟨n - 1148, by omega⟩
-  by_cases h1176 : n < 1204
-  · exact (show 1176 + (n-1176) = n by omega) ▸ allRectAt1176 ⟨n - 1176, by omega⟩
-  by_cases h1204 : n < 1232
-  · exact (show 1204 + (n-1204) = n by omega) ▸ allRectAt1204 ⟨n - 1204, by omega⟩
-  by_cases h1232 : n < 1260
-  · exact (show 1232 + (n-1232) = n by omega) ▸ allRectAt1232 ⟨n - 1232, by omega⟩
-  by_cases h1260 : n < 1288
-  · exact (show 1260 + (n-1260) = n by omega) ▸ allRectAt1260 ⟨n - 1260, by omega⟩
-  by_cases h1288 : n < 1316
-  · exact (show 1288 + (n-1288) = n by omega) ▸ allRectAt1288 ⟨n - 1288, by omega⟩
-  exact (show 1316 + (n-1316) = n by omega) ▸ allRectAt1316 ⟨n - 1316, by omega⟩
-private lemma allRectFrom1344 (n : ℕ) (lo : 1344 ≤ n) (hi : n < 1680) : testU n := by
-  by_cases h1344 : n < 1372
-  · exact (show 1344 + (n-1344) = n by omega) ▸ allRectAt1344 ⟨n - 1344, by omega⟩
-  by_cases h1372 : n < 1400
-  · exact (show 1372 + (n-1372) = n by omega) ▸ allRectAt1372 ⟨n - 1372, by omega⟩
-  by_cases h1400 : n < 1428
-  · exact (show 1400 + (n-1400) = n by omega) ▸ allRectAt1400 ⟨n - 1400, by omega⟩
-  by_cases h1428 : n < 1456
-  · exact (show 1428 + (n-1428) = n by omega) ▸ allRectAt1428 ⟨n - 1428, by omega⟩
-  by_cases h1456 : n < 1484
-  · exact (show 1456 + (n-1456) = n by omega) ▸ allRectAt1456 ⟨n - 1456, by omega⟩
-  by_cases h1484 : n < 1512
-  · exact (show 1484 + (n-1484) = n by omega) ▸ allRectAt1484 ⟨n - 1484, by omega⟩
-  by_cases h1512 : n < 1540
-  · exact (show 1512 + (n-1512) = n by omega) ▸ allRectAt1512 ⟨n - 1512, by omega⟩
-  by_cases h1540 : n < 1568
-  · exact (show 1540 + (n-1540) = n by omega) ▸ allRectAt1540 ⟨n - 1540, by omega⟩
-  by_cases h1568 : n < 1596
-  · exact (show 1568 + (n-1568) = n by omega) ▸ allRectAt1568 ⟨n - 1568, by omega⟩
-  by_cases h1596 : n < 1624
-  · exact (show 1596 + (n-1596) = n by omega) ▸ allRectAt1596 ⟨n - 1596, by omega⟩
-  by_cases h1624 : n < 1652
-  · exact (show 1624 + (n-1624) = n by omega) ▸ allRectAt1624 ⟨n - 1624, by omega⟩
-  exact (show 1652 + (n-1652) = n by omega) ▸ allRectAt1652 ⟨n - 1652, by omega⟩
-private lemma allRectFrom1680 (n : ℕ) (lo : 1680 ≤ n) (hi : n < 1764) : testU n := by
-  by_cases h1680 : n < 1708
-  · exact (show 1680 + (n-1680) = n by omega) ▸ allRectAt1680 ⟨n - 1680, by omega⟩
-  by_cases h1708 : n < 1736
-  · exact (show 1708 + (n-1708) = n by omega) ▸ allRectAt1708 ⟨n - 1708, by omega⟩
-  exact (show 1736 + (n-1736) = n by omega) ▸ allRectAt1736 ⟨n - 1736, by omega⟩
-private lemma allRect (n : ℕ) (lo : 0 ≤ n) (hi : n < 1764) : testU n := by
-  by_cases h0 : n < 336
-  · exact allRectFrom0 n (by omega) (by omega)
-  by_cases h336 : n < 672
-  · exact allRectFrom336 n (by omega) (by omega)
-  by_cases h672 : n < 1008
-  · exact allRectFrom672 n (by omega) (by omega)
-  by_cases h1008 : n < 1344
-  · exact allRectFrom1008 n (by omega) (by omega)
-  by_cases h1344 : n < 1680
-  · exact allRectFrom1344 n (by omega) (by omega)
-  exact allRectFrom1680 n (by omega) (by omega)
+private lemma allRect : ∀ n, 0 ≤ n → n < 1764 → testU n := by
+  refine blockThenRest allRectAt0 ?_
+  refine blockThenRest allRectAt28 ?_
+  refine blockThenRest allRectAt56 ?_
+  refine blockThenRest allRectAt84 ?_
+  refine blockThenRest allRectAt112 ?_
+  refine blockThenRest allRectAt140 ?_
+  refine blockThenRest allRectAt168 ?_
+  refine blockThenRest allRectAt196 ?_
+  refine blockThenRest allRectAt224 ?_
+  refine blockThenRest allRectAt252 ?_
+  refine blockThenRest allRectAt280 ?_
+  refine blockThenRest allRectAt308 ?_
+  refine blockThenRest allRectAt336 ?_
+  refine blockThenRest allRectAt364 ?_
+  refine blockThenRest allRectAt392 ?_
+  refine blockThenRest allRectAt420 ?_
+  refine blockThenRest allRectAt448 ?_
+  refine blockThenRest allRectAt476 ?_
+  refine blockThenRest allRectAt504 ?_
+  refine blockThenRest allRectAt532 ?_
+  refine blockThenRest allRectAt560 ?_
+  refine blockThenRest allRectAt588 ?_
+  refine blockThenRest allRectAt616 ?_
+  refine blockThenRest allRectAt644 ?_
+  refine blockThenRest allRectAt672 ?_
+  refine blockThenRest allRectAt700 ?_
+  refine blockThenRest allRectAt728 ?_
+  refine blockThenRest allRectAt756 ?_
+  refine blockThenRest allRectAt784 ?_
+  refine blockThenRest allRectAt812 ?_
+  refine blockThenRest allRectAt840 ?_
+  refine blockThenRest allRectAt868 ?_
+  refine blockThenRest allRectAt896 ?_
+  refine blockThenRest allRectAt924 ?_
+  refine blockThenRest allRectAt952 ?_
+  refine blockThenRest allRectAt980 ?_
+  refine blockThenRest allRectAt1008 ?_
+  refine blockThenRest allRectAt1036 ?_
+  refine blockThenRest allRectAt1064 ?_
+  refine blockThenRest allRectAt1092 ?_
+  refine blockThenRest allRectAt1120 ?_
+  refine blockThenRest allRectAt1148 ?_
+  refine blockThenRest allRectAt1176 ?_
+  refine blockThenRest allRectAt1204 ?_
+  refine blockThenRest allRectAt1232 ?_
+  refine blockThenRest allRectAt1260 ?_
+  refine blockThenRest allRectAt1288 ?_
+  refine blockThenRest allRectAt1316 ?_
+  refine blockThenRest allRectAt1344 ?_
+  refine blockThenRest allRectAt1372 ?_
+  refine blockThenRest allRectAt1400 ?_
+  refine blockThenRest allRectAt1428 ?_
+  refine blockThenRest allRectAt1456 ?_
+  refine blockThenRest allRectAt1484 ?_
+  refine blockThenRest allRectAt1512 ?_
+  refine blockThenRest allRectAt1540 ?_
+  refine blockThenRest allRectAt1568 ?_
+  refine blockThenRest allRectAt1596 ?_
+  refine blockThenRest allRectAt1624 ?_
+  refine blockThenRest allRectAt1652 ?_
+  refine blockThenRest allRectAt1680 ?_
+  refine blockThenRest allRectAt1708 ?_
+  exact blockThenRest allRectAt1736 fun _ _ _ => by omega
 private lemma step (k : K) (z : E) : z ∈ region (bands (up k)) ↔
     z ∈ region (bands (down k)) ∨ z≠0 ∧ covers (region (bands (down k))) z := by
   let L := region (bands (down k))
@@ -1825,106 +1656,53 @@ private lemma allBoundsAt6720 : ∀ u : Fin 160, boundedTest (6720 + u.val) := b
 private lemma allBoundsAt6880 : ∀ u : Fin 160, boundedTest (6880 + u.val) := by decide +kernel
 private lemma allBoundsAt7040 : ∀ u : Fin 160, boundedTest (7040 + u.val) := by decide +kernel
 private lemma allBoundsAt7200 : ∀ u : Fin 25, boundedTest (7200 + u.val) := by decide +kernel
-private lemma allBoundsFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 1920) : boundedTest n := by
-  by_cases h0 : n < 160
-  · exact (show 0 + (n-0) = n by omega) ▸ allBoundsAt0 ⟨n - 0, by omega⟩
-  by_cases h160 : n < 320
-  · exact (show 160 + (n-160) = n by omega) ▸ allBoundsAt160 ⟨n - 160, by omega⟩
-  by_cases h320 : n < 480
-  · exact (show 320 + (n-320) = n by omega) ▸ allBoundsAt320 ⟨n - 320, by omega⟩
-  by_cases h480 : n < 640
-  · exact (show 480 + (n-480) = n by omega) ▸ allBoundsAt480 ⟨n - 480, by omega⟩
-  by_cases h640 : n < 800
-  · exact (show 640 + (n-640) = n by omega) ▸ allBoundsAt640 ⟨n - 640, by omega⟩
-  by_cases h800 : n < 960
-  · exact (show 800 + (n-800) = n by omega) ▸ allBoundsAt800 ⟨n - 800, by omega⟩
-  by_cases h960 : n < 1120
-  · exact (show 960 + (n-960) = n by omega) ▸ allBoundsAt960 ⟨n - 960, by omega⟩
-  by_cases h1120 : n < 1280
-  · exact (show 1120 + (n-1120) = n by omega) ▸ allBoundsAt1120 ⟨n - 1120, by omega⟩
-  by_cases h1280 : n < 1440
-  · exact (show 1280 + (n-1280) = n by omega) ▸ allBoundsAt1280 ⟨n - 1280, by omega⟩
-  by_cases h1440 : n < 1600
-  · exact (show 1440 + (n-1440) = n by omega) ▸ allBoundsAt1440 ⟨n - 1440, by omega⟩
-  by_cases h1600 : n < 1760
-  · exact (show 1600 + (n-1600) = n by omega) ▸ allBoundsAt1600 ⟨n - 1600, by omega⟩
-  exact (show 1760 + (n-1760) = n by omega) ▸ allBoundsAt1760 ⟨n - 1760, by omega⟩
-private lemma allBoundsFrom1920 (n : ℕ) (lo : 1920 ≤ n) (hi : n < 3840) : boundedTest n := by
-  by_cases h1920 : n < 2080
-  · exact (show 1920 + (n-1920) = n by omega) ▸ allBoundsAt1920 ⟨n - 1920, by omega⟩
-  by_cases h2080 : n < 2240
-  · exact (show 2080 + (n-2080) = n by omega) ▸ allBoundsAt2080 ⟨n - 2080, by omega⟩
-  by_cases h2240 : n < 2400
-  · exact (show 2240 + (n-2240) = n by omega) ▸ allBoundsAt2240 ⟨n - 2240, by omega⟩
-  by_cases h2400 : n < 2560
-  · exact (show 2400 + (n-2400) = n by omega) ▸ allBoundsAt2400 ⟨n - 2400, by omega⟩
-  by_cases h2560 : n < 2720
-  · exact (show 2560 + (n-2560) = n by omega) ▸ allBoundsAt2560 ⟨n - 2560, by omega⟩
-  by_cases h2720 : n < 2880
-  · exact (show 2720 + (n-2720) = n by omega) ▸ allBoundsAt2720 ⟨n - 2720, by omega⟩
-  by_cases h2880 : n < 3040
-  · exact (show 2880 + (n-2880) = n by omega) ▸ allBoundsAt2880 ⟨n - 2880, by omega⟩
-  by_cases h3040 : n < 3200
-  · exact (show 3040 + (n-3040) = n by omega) ▸ allBoundsAt3040 ⟨n - 3040, by omega⟩
-  by_cases h3200 : n < 3360
-  · exact (show 3200 + (n-3200) = n by omega) ▸ allBoundsAt3200 ⟨n - 3200, by omega⟩
-  by_cases h3360 : n < 3520
-  · exact (show 3360 + (n-3360) = n by omega) ▸ allBoundsAt3360 ⟨n - 3360, by omega⟩
-  by_cases h3520 : n < 3680
-  · exact (show 3520 + (n-3520) = n by omega) ▸ allBoundsAt3520 ⟨n - 3520, by omega⟩
-  exact (show 3680 + (n-3680) = n by omega) ▸ allBoundsAt3680 ⟨n - 3680, by omega⟩
-private lemma allBoundsFrom3840 (n : ℕ) (lo : 3840 ≤ n) (hi : n < 5760) : boundedTest n := by
-  by_cases h3840 : n < 4000
-  · exact (show 3840 + (n-3840) = n by omega) ▸ allBoundsAt3840 ⟨n - 3840, by omega⟩
-  by_cases h4000 : n < 4160
-  · exact (show 4000 + (n-4000) = n by omega) ▸ allBoundsAt4000 ⟨n - 4000, by omega⟩
-  by_cases h4160 : n < 4320
-  · exact (show 4160 + (n-4160) = n by omega) ▸ allBoundsAt4160 ⟨n - 4160, by omega⟩
-  by_cases h4320 : n < 4480
-  · exact (show 4320 + (n-4320) = n by omega) ▸ allBoundsAt4320 ⟨n - 4320, by omega⟩
-  by_cases h4480 : n < 4640
-  · exact (show 4480 + (n-4480) = n by omega) ▸ allBoundsAt4480 ⟨n - 4480, by omega⟩
-  by_cases h4640 : n < 4800
-  · exact (show 4640 + (n-4640) = n by omega) ▸ allBoundsAt4640 ⟨n - 4640, by omega⟩
-  by_cases h4800 : n < 4960
-  · exact (show 4800 + (n-4800) = n by omega) ▸ allBoundsAt4800 ⟨n - 4800, by omega⟩
-  by_cases h4960 : n < 5120
-  · exact (show 4960 + (n-4960) = n by omega) ▸ allBoundsAt4960 ⟨n - 4960, by omega⟩
-  by_cases h5120 : n < 5280
-  · exact (show 5120 + (n-5120) = n by omega) ▸ allBoundsAt5120 ⟨n - 5120, by omega⟩
-  by_cases h5280 : n < 5440
-  · exact (show 5280 + (n-5280) = n by omega) ▸ allBoundsAt5280 ⟨n - 5280, by omega⟩
-  by_cases h5440 : n < 5600
-  · exact (show 5440 + (n-5440) = n by omega) ▸ allBoundsAt5440 ⟨n - 5440, by omega⟩
-  exact (show 5600 + (n-5600) = n by omega) ▸ allBoundsAt5600 ⟨n - 5600, by omega⟩
-private lemma allBoundsFrom5760 (n : ℕ) (lo : 5760 ≤ n) (hi : n < 7225) : boundedTest n := by
-  by_cases h5760 : n < 5920
-  · exact (show 5760 + (n-5760) = n by omega) ▸ allBoundsAt5760 ⟨n - 5760, by omega⟩
-  by_cases h5920 : n < 6080
-  · exact (show 5920 + (n-5920) = n by omega) ▸ allBoundsAt5920 ⟨n - 5920, by omega⟩
-  by_cases h6080 : n < 6240
-  · exact (show 6080 + (n-6080) = n by omega) ▸ allBoundsAt6080 ⟨n - 6080, by omega⟩
-  by_cases h6240 : n < 6400
-  · exact (show 6240 + (n-6240) = n by omega) ▸ allBoundsAt6240 ⟨n - 6240, by omega⟩
-  by_cases h6400 : n < 6560
-  · exact (show 6400 + (n-6400) = n by omega) ▸ allBoundsAt6400 ⟨n - 6400, by omega⟩
-  by_cases h6560 : n < 6720
-  · exact (show 6560 + (n-6560) = n by omega) ▸ allBoundsAt6560 ⟨n - 6560, by omega⟩
-  by_cases h6720 : n < 6880
-  · exact (show 6720 + (n-6720) = n by omega) ▸ allBoundsAt6720 ⟨n - 6720, by omega⟩
-  by_cases h6880 : n < 7040
-  · exact (show 6880 + (n-6880) = n by omega) ▸ allBoundsAt6880 ⟨n - 6880, by omega⟩
-  by_cases h7040 : n < 7200
-  · exact (show 7040 + (n-7040) = n by omega) ▸ allBoundsAt7040 ⟨n - 7040, by omega⟩
-  exact (show 7200 + (n-7200) = n by omega) ▸ allBoundsAt7200 ⟨n - 7200, by omega⟩
-private lemma allBounds (n : ℕ) (lo : 0 ≤ n) (hi : n < 7225) : boundedTest n := by
-  by_cases h0 : n < 1920
-  · exact allBoundsFrom0 n (by omega) (by omega)
-  by_cases h1920 : n < 3840
-  · exact allBoundsFrom1920 n (by omega) (by omega)
-  by_cases h3840 : n < 5760
-  · exact allBoundsFrom3840 n (by omega) (by omega)
-  exact allBoundsFrom5760 n (by omega) (by omega)
+private lemma allBounds : ∀ n, 0 ≤ n → n < 7225 → boundedTest n := by
+  refine blockThenRest allBoundsAt0 ?_
+  refine blockThenRest allBoundsAt160 ?_
+  refine blockThenRest allBoundsAt320 ?_
+  refine blockThenRest allBoundsAt480 ?_
+  refine blockThenRest allBoundsAt640 ?_
+  refine blockThenRest allBoundsAt800 ?_
+  refine blockThenRest allBoundsAt960 ?_
+  refine blockThenRest allBoundsAt1120 ?_
+  refine blockThenRest allBoundsAt1280 ?_
+  refine blockThenRest allBoundsAt1440 ?_
+  refine blockThenRest allBoundsAt1600 ?_
+  refine blockThenRest allBoundsAt1760 ?_
+  refine blockThenRest allBoundsAt1920 ?_
+  refine blockThenRest allBoundsAt2080 ?_
+  refine blockThenRest allBoundsAt2240 ?_
+  refine blockThenRest allBoundsAt2400 ?_
+  refine blockThenRest allBoundsAt2560 ?_
+  refine blockThenRest allBoundsAt2720 ?_
+  refine blockThenRest allBoundsAt2880 ?_
+  refine blockThenRest allBoundsAt3040 ?_
+  refine blockThenRest allBoundsAt3200 ?_
+  refine blockThenRest allBoundsAt3360 ?_
+  refine blockThenRest allBoundsAt3520 ?_
+  refine blockThenRest allBoundsAt3680 ?_
+  refine blockThenRest allBoundsAt3840 ?_
+  refine blockThenRest allBoundsAt4000 ?_
+  refine blockThenRest allBoundsAt4160 ?_
+  refine blockThenRest allBoundsAt4320 ?_
+  refine blockThenRest allBoundsAt4480 ?_
+  refine blockThenRest allBoundsAt4640 ?_
+  refine blockThenRest allBoundsAt4800 ?_
+  refine blockThenRest allBoundsAt4960 ?_
+  refine blockThenRest allBoundsAt5120 ?_
+  refine blockThenRest allBoundsAt5280 ?_
+  refine blockThenRest allBoundsAt5440 ?_
+  refine blockThenRest allBoundsAt5600 ?_
+  refine blockThenRest allBoundsAt5760 ?_
+  refine blockThenRest allBoundsAt5920 ?_
+  refine blockThenRest allBoundsAt6080 ?_
+  refine blockThenRest allBoundsAt6240 ?_
+  refine blockThenRest allBoundsAt6400 ?_
+  refine blockThenRest allBoundsAt6560 ?_
+  refine blockThenRest allBoundsAt6720 ?_
+  refine blockThenRest allBoundsAt6880 ?_
+  refine blockThenRest allBoundsAt7040 ?_
+  exact blockThenRest allBoundsAt7200 fun _ _ _ => by omega
 private lemma mathBounds (k : K) (z : layer k.val) : least k ≤ n z.val ∧ n z.val ≤ greatest k := by
   obtain ⟨i,rfl⟩ := (equivLayer k).surjective z
   change least k ≤ n (atGrid i.val) ∧ n (atGrid i.val) ≤ greatest k
@@ -2015,106 +1793,53 @@ private lemma sameNormAt6720 : ∀ u : Fin 160, at361 (6720 + u.val) := by decid
 private lemma sameNormAt6880 : ∀ u : Fin 160, at361 (6880 + u.val) := by decide +kernel
 private lemma sameNormAt7040 : ∀ u : Fin 160, at361 (7040 + u.val) := by decide +kernel
 private lemma sameNormAt7200 : ∀ u : Fin 25, at361 (7200 + u.val) := by decide +kernel
-private lemma sameNormFrom0 (n : ℕ) (lo : 0 ≤ n) (hi : n < 1920) : at361 n := by
-  by_cases h0 : n < 160
-  · exact (show 0 + (n-0) = n by omega) ▸ sameNormAt0 ⟨n - 0, by omega⟩
-  by_cases h160 : n < 320
-  · exact (show 160 + (n-160) = n by omega) ▸ sameNormAt160 ⟨n - 160, by omega⟩
-  by_cases h320 : n < 480
-  · exact (show 320 + (n-320) = n by omega) ▸ sameNormAt320 ⟨n - 320, by omega⟩
-  by_cases h480 : n < 640
-  · exact (show 480 + (n-480) = n by omega) ▸ sameNormAt480 ⟨n - 480, by omega⟩
-  by_cases h640 : n < 800
-  · exact (show 640 + (n-640) = n by omega) ▸ sameNormAt640 ⟨n - 640, by omega⟩
-  by_cases h800 : n < 960
-  · exact (show 800 + (n-800) = n by omega) ▸ sameNormAt800 ⟨n - 800, by omega⟩
-  by_cases h960 : n < 1120
-  · exact (show 960 + (n-960) = n by omega) ▸ sameNormAt960 ⟨n - 960, by omega⟩
-  by_cases h1120 : n < 1280
-  · exact (show 1120 + (n-1120) = n by omega) ▸ sameNormAt1120 ⟨n - 1120, by omega⟩
-  by_cases h1280 : n < 1440
-  · exact (show 1280 + (n-1280) = n by omega) ▸ sameNormAt1280 ⟨n - 1280, by omega⟩
-  by_cases h1440 : n < 1600
-  · exact (show 1440 + (n-1440) = n by omega) ▸ sameNormAt1440 ⟨n - 1440, by omega⟩
-  by_cases h1600 : n < 1760
-  · exact (show 1600 + (n-1600) = n by omega) ▸ sameNormAt1600 ⟨n - 1600, by omega⟩
-  exact (show 1760 + (n-1760) = n by omega) ▸ sameNormAt1760 ⟨n - 1760, by omega⟩
-private lemma sameNormFrom1920 (n : ℕ) (lo : 1920 ≤ n) (hi : n < 3840) : at361 n := by
-  by_cases h1920 : n < 2080
-  · exact (show 1920 + (n-1920) = n by omega) ▸ sameNormAt1920 ⟨n - 1920, by omega⟩
-  by_cases h2080 : n < 2240
-  · exact (show 2080 + (n-2080) = n by omega) ▸ sameNormAt2080 ⟨n - 2080, by omega⟩
-  by_cases h2240 : n < 2400
-  · exact (show 2240 + (n-2240) = n by omega) ▸ sameNormAt2240 ⟨n - 2240, by omega⟩
-  by_cases h2400 : n < 2560
-  · exact (show 2400 + (n-2400) = n by omega) ▸ sameNormAt2400 ⟨n - 2400, by omega⟩
-  by_cases h2560 : n < 2720
-  · exact (show 2560 + (n-2560) = n by omega) ▸ sameNormAt2560 ⟨n - 2560, by omega⟩
-  by_cases h2720 : n < 2880
-  · exact (show 2720 + (n-2720) = n by omega) ▸ sameNormAt2720 ⟨n - 2720, by omega⟩
-  by_cases h2880 : n < 3040
-  · exact (show 2880 + (n-2880) = n by omega) ▸ sameNormAt2880 ⟨n - 2880, by omega⟩
-  by_cases h3040 : n < 3200
-  · exact (show 3040 + (n-3040) = n by omega) ▸ sameNormAt3040 ⟨n - 3040, by omega⟩
-  by_cases h3200 : n < 3360
-  · exact (show 3200 + (n-3200) = n by omega) ▸ sameNormAt3200 ⟨n - 3200, by omega⟩
-  by_cases h3360 : n < 3520
-  · exact (show 3360 + (n-3360) = n by omega) ▸ sameNormAt3360 ⟨n - 3360, by omega⟩
-  by_cases h3520 : n < 3680
-  · exact (show 3520 + (n-3520) = n by omega) ▸ sameNormAt3520 ⟨n - 3520, by omega⟩
-  exact (show 3680 + (n-3680) = n by omega) ▸ sameNormAt3680 ⟨n - 3680, by omega⟩
-private lemma sameNormFrom3840 (n : ℕ) (lo : 3840 ≤ n) (hi : n < 5760) : at361 n := by
-  by_cases h3840 : n < 4000
-  · exact (show 3840 + (n-3840) = n by omega) ▸ sameNormAt3840 ⟨n - 3840, by omega⟩
-  by_cases h4000 : n < 4160
-  · exact (show 4000 + (n-4000) = n by omega) ▸ sameNormAt4000 ⟨n - 4000, by omega⟩
-  by_cases h4160 : n < 4320
-  · exact (show 4160 + (n-4160) = n by omega) ▸ sameNormAt4160 ⟨n - 4160, by omega⟩
-  by_cases h4320 : n < 4480
-  · exact (show 4320 + (n-4320) = n by omega) ▸ sameNormAt4320 ⟨n - 4320, by omega⟩
-  by_cases h4480 : n < 4640
-  · exact (show 4480 + (n-4480) = n by omega) ▸ sameNormAt4480 ⟨n - 4480, by omega⟩
-  by_cases h4640 : n < 4800
-  · exact (show 4640 + (n-4640) = n by omega) ▸ sameNormAt4640 ⟨n - 4640, by omega⟩
-  by_cases h4800 : n < 4960
-  · exact (show 4800 + (n-4800) = n by omega) ▸ sameNormAt4800 ⟨n - 4800, by omega⟩
-  by_cases h4960 : n < 5120
-  · exact (show 4960 + (n-4960) = n by omega) ▸ sameNormAt4960 ⟨n - 4960, by omega⟩
-  by_cases h5120 : n < 5280
-  · exact (show 5120 + (n-5120) = n by omega) ▸ sameNormAt5120 ⟨n - 5120, by omega⟩
-  by_cases h5280 : n < 5440
-  · exact (show 5280 + (n-5280) = n by omega) ▸ sameNormAt5280 ⟨n - 5280, by omega⟩
-  by_cases h5440 : n < 5600
-  · exact (show 5440 + (n-5440) = n by omega) ▸ sameNormAt5440 ⟨n - 5440, by omega⟩
-  exact (show 5600 + (n-5600) = n by omega) ▸ sameNormAt5600 ⟨n - 5600, by omega⟩
-private lemma sameNormFrom5760 (n : ℕ) (lo : 5760 ≤ n) (hi : n < 7225) : at361 n := by
-  by_cases h5760 : n < 5920
-  · exact (show 5760 + (n-5760) = n by omega) ▸ sameNormAt5760 ⟨n - 5760, by omega⟩
-  by_cases h5920 : n < 6080
-  · exact (show 5920 + (n-5920) = n by omega) ▸ sameNormAt5920 ⟨n - 5920, by omega⟩
-  by_cases h6080 : n < 6240
-  · exact (show 6080 + (n-6080) = n by omega) ▸ sameNormAt6080 ⟨n - 6080, by omega⟩
-  by_cases h6240 : n < 6400
-  · exact (show 6240 + (n-6240) = n by omega) ▸ sameNormAt6240 ⟨n - 6240, by omega⟩
-  by_cases h6400 : n < 6560
-  · exact (show 6400 + (n-6400) = n by omega) ▸ sameNormAt6400 ⟨n - 6400, by omega⟩
-  by_cases h6560 : n < 6720
-  · exact (show 6560 + (n-6560) = n by omega) ▸ sameNormAt6560 ⟨n - 6560, by omega⟩
-  by_cases h6720 : n < 6880
-  · exact (show 6720 + (n-6720) = n by omega) ▸ sameNormAt6720 ⟨n - 6720, by omega⟩
-  by_cases h6880 : n < 7040
-  · exact (show 6880 + (n-6880) = n by omega) ▸ sameNormAt6880 ⟨n - 6880, by omega⟩
-  by_cases h7040 : n < 7200
-  · exact (show 7040 + (n-7040) = n by omega) ▸ sameNormAt7040 ⟨n - 7040, by omega⟩
-  exact (show 7200 + (n-7200) = n by omega) ▸ sameNormAt7200 ⟨n - 7200, by omega⟩
-private lemma sameNorm (n : ℕ) (lo : 0 ≤ n) (hi : n < 7225) : at361 n := by
-  by_cases h0 : n < 1920
-  · exact sameNormFrom0 n (by omega) (by omega)
-  by_cases h1920 : n < 3840
-  · exact sameNormFrom1920 n (by omega) (by omega)
-  by_cases h3840 : n < 5760
-  · exact sameNormFrom3840 n (by omega) (by omega)
-  exact sameNormFrom5760 n (by omega) (by omega)
+private lemma sameNorm : ∀ n, 0 ≤ n → n < 7225 → at361 n := by
+  refine blockThenRest sameNormAt0 ?_
+  refine blockThenRest sameNormAt160 ?_
+  refine blockThenRest sameNormAt320 ?_
+  refine blockThenRest sameNormAt480 ?_
+  refine blockThenRest sameNormAt640 ?_
+  refine blockThenRest sameNormAt800 ?_
+  refine blockThenRest sameNormAt960 ?_
+  refine blockThenRest sameNormAt1120 ?_
+  refine blockThenRest sameNormAt1280 ?_
+  refine blockThenRest sameNormAt1440 ?_
+  refine blockThenRest sameNormAt1600 ?_
+  refine blockThenRest sameNormAt1760 ?_
+  refine blockThenRest sameNormAt1920 ?_
+  refine blockThenRest sameNormAt2080 ?_
+  refine blockThenRest sameNormAt2240 ?_
+  refine blockThenRest sameNormAt2400 ?_
+  refine blockThenRest sameNormAt2560 ?_
+  refine blockThenRest sameNormAt2720 ?_
+  refine blockThenRest sameNormAt2880 ?_
+  refine blockThenRest sameNormAt3040 ?_
+  refine blockThenRest sameNormAt3200 ?_
+  refine blockThenRest sameNormAt3360 ?_
+  refine blockThenRest sameNormAt3520 ?_
+  refine blockThenRest sameNormAt3680 ?_
+  refine blockThenRest sameNormAt3840 ?_
+  refine blockThenRest sameNormAt4000 ?_
+  refine blockThenRest sameNormAt4160 ?_
+  refine blockThenRest sameNormAt4320 ?_
+  refine blockThenRest sameNormAt4480 ?_
+  refine blockThenRest sameNormAt4640 ?_
+  refine blockThenRest sameNormAt4800 ?_
+  refine blockThenRest sameNormAt4960 ?_
+  refine blockThenRest sameNormAt5120 ?_
+  refine blockThenRest sameNormAt5280 ?_
+  refine blockThenRest sameNormAt5440 ?_
+  refine blockThenRest sameNormAt5600 ?_
+  refine blockThenRest sameNormAt5760 ?_
+  refine blockThenRest sameNormAt5920 ?_
+  refine blockThenRest sameNormAt6080 ?_
+  refine blockThenRest sameNormAt6240 ?_
+  refine blockThenRest sameNormAt6400 ?_
+  refine blockThenRest sameNormAt6560 ?_
+  refine blockThenRest sameNormAt6720 ?_
+  refine blockThenRest sameNormAt6880 ?_
+  refine blockThenRest sameNormAt7040 ?_
+  exact blockThenRest sameNormAt7200 fun _ _ _ => by omega
 private lemma split361 (z : E) (h : n z = 361) :
     (z ∈ layer 4 ↔ z ∈ others) ∧ (z ∈ layer 5 ↔ z ∈ nineteen) ∧ (z ∈ nineteen ∨ z ∈ others) := by
   have nz : z ≠ 0 := by rintro rfl; exact (by decide : n 0 ≠ 361) h

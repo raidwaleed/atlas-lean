@@ -12,4 +12,4 @@ The kernel tells which part of the source must disappear; the cokernel tells whi
 
 ## In Mathlib
 
-- [Comparison of the coimage-to-image arrow with its functorial image (`iso`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/AbelianImages.lean#L118 "CategoryTheory.Abelian.PreservesCoimageImageComparison.iso")
+- [Comparison of the coimage-to-image arrow with its functorial image (`iso`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/AbelianImages.lean#L90 "CategoryTheory.Abelian.PreservesCoimageImageComparison.iso")

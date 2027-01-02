@@ -178,7 +178,7 @@ private theorem rectangle_cut {n : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (s : �
   have hrank : B.rank ≤ Iᶜ.card + Jᶜ.card := calc
     B.rank ≤ R.rank + C.rank := by
       dsimp only [B]
-      rw [Matrix.rank, Matrix.rank, Matrix.rank, Matrix.mulVecLin_add]
+      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin, Matrix.mulVecLin_add]
       exact (Submodule.finrank_mono (LinearMap.range_add_le _ _)).trans
         (Submodule.finrank_add_le_finrank_add_finrank _ _)
     _ ≤ (D Iᶜ).rank + (D Jᶜ).rank :=

@@ -64,23 +64,15 @@ private theorem upper_mono (b : Frame G) (f t : fixedRing G) : b.upper t ≤ b.u
   rw [mul_smul]
   exact b.rows.smul_mem f.val hv.2
 
-private theorem lower_act (b : Frame G) (t : fixedRing G) :
-    SetLike.GradedSMul (fixedPiece G) (b.lower t) := by
-  constructor
-  intro i j f v hf hv
-  refine ⟨IsHomogeneous.mul (φ := f.val) (ψ := v) hf hv.1, ?_⟩
-  change t.val * (f.val * v) ∈ b.base
-  rw [mul_left_comm]
-  exact b.base.smul_mem f hv.2
-
-private theorem upper_act (b : Frame G) (t : fixedRing G) :
-    SetLike.GradedSMul (fixedPiece G) (b.upper t) := by
-  constructor
-  intro i j f v hf hv
-  refine ⟨⟨row_smul (a := f.val) hf hv.1.1, (columnSpan G).smul_mem f.val hv.1.2⟩, ?_⟩
-  change t.val • f.val • v ∈ b.rows
-  rw [smul_comm]
-  exact b.rows.smul_mem f.val hv.2
+omit [Fintype G] [DecidableEq G] in
+/-- For a matrix group over the prime field, let `P t` be families of subspaces of a module
+both over the field and over the fixed ring. If `P t ≤ P (f * t)` for all invariants and each
+homogeneous `f` sends the latter back with its degree shift, the fixed pieces act on `P t`. -/
+private theorem graded_of_kill {M : Type*} [add : AddCommGroup M] [base : Module K M]
+    [act : Module T M] {P : T → ℕ → Submodule K M} (mono : ∀ f t, P t ≤ P (f * t))
+    (kill : ∀ t {f : T} {r}, f ∈ fixedPiece G r → Sends f r (P (f * t)) (P t)) (t : T) :
+    SetLike.GradedSMul (fixedPiece G) (P t) :=
+  ⟨fun _ m f v hf hv => kill t hf m v (mono f t m hv)⟩
 
 private theorem lower_kill (b : Frame G) (t : fixedRing G) {f : fixedRing G} {r : ℕ}
     (hf : f ∈ fixedPiece G r) : Sends f r (b.lower (f * t)) (b.lower t) := by
@@ -98,23 +90,22 @@ private theorem upper_kill (b : Frame G) (t : fixedRing G) {f : fixedRing G} {r 
   rw [smul_comm, ← mul_smul]
   exact hv.2
 
+/-- For a frame of a finite matrix group with decidable equality over the prime field, suppose
+membership in each polynomial subspace is homogeneity of the given degree plus a fixed condition.
+Shifted membership then tests the comparison row's degree and that condition on each input. -/
+private theorem mem_shift_iff (c : Frame G) {P : ℕ → Submodule K S} {Q : S → Prop}
+    (h : ∀ i x, x ∈ P i ↔ x ∈ H i ∧ Q x) {m : ℕ} {v : G → S} :
+    v ∈ shiftedPi c.d P m ↔ c.compareMap v ∈ rowPiece G m ∧ ∀ j, Q (v j) := by
+  rw [c.compare_mem, mem_shiftedPi, mem_shiftedPi, ← forall_and]
+  refine forall_congr' fun j => ?_
+  split
+  · exact h _ _
+  · exact ⟨fun e => ⟨e, e.symm ▸ ((h 0 0).mp (P 0).zero_mem).2⟩, And.left⟩
+
 private theorem mem_shift_lower (b c : Frame G) (t : fixedRing G) {m : ℕ} {v : G → S} :
     v ∈ shiftedPi c.d (b.lower t) m ↔
-      c.compareMap v ∈ rowPiece G m ∧ ∀ j, t.val * v j ∈ b.base := by
-  rw [c.compare_mem]
-  constructor
-  · intro hv
-    refine ⟨shiftedPi_mono _ (show b.lower t ≤ H from fun _ => inf_le_left) m hv, fun j => ?_⟩
-    have he := mem_shiftedPi.mp hv j
-    split at he
-    · exact he.2
-    · rw [he, mul_zero]; exact b.base.zero_mem
-  · rintro ⟨hm, hb⟩
-    apply mem_shiftedPi.mpr
-    intro j
-    have he := mem_shiftedPi.mp hm j
-    split at he <;> simp only [*, ↓reduceIte]
-    exact ⟨he, hb j⟩
+      c.compareMap v ∈ rowPiece G m ∧ ∀ j, t.val * v j ∈ b.base :=
+  c.mem_shift_iff (Q := fun x => t.val * x ∈ b.base) fun _ _ => Iff.rfl
 
 private theorem image_le (b c : Frame G) (t : fixedRing G) : b.image c t ≤ b.upper t := by
   intro m v hv
@@ -132,24 +123,18 @@ private theorem image_mono (b c : Frame G) (f t : fixedRing G) :
     b.image c t ≤ b.image c (f * t) := by
   exact fun m => Submodule.map_mono (shiftedPi_mono _ (b.lower_mono f t) m)
 
-private theorem image_send (b c : Frame G) (s t : fixedRing G) {f : fixedRing G} {r : ℕ}
-    (hf : f ∈ fixedPiece G r) (he : ∀ v : S, s.val * v ∈ b.base → t.val * (f.val * v) ∈ b.base) :
-    Sends f r (b.image c s) (b.image c t) := by
-  intro m v hv
-  obtain ⟨u, hu, rfl⟩ := hv
-  obtain ⟨hm, hs⟩ := (b.mem_shift_lower c s).mp hu
-  refine ⟨f • u, (b.mem_shift_lower c t).mpr ⟨?_, fun j => he _ (hs j)⟩, c.compare_smul f u⟩
-  rw [c.compare_smul]
-  exact row_smul (a := f.val) hf hm
-
-private theorem image_act (b c : Frame G) (t : fixedRing G) :
-    SetLike.GradedSMul (fixedPiece G) (b.image c t) := by
-  constructor
-  intro r m f v hf hv
-  apply b.image_send c t t hf _ m v hv
-  intro u hu
-  rw [mul_left_comm]
-  exact b.base.smul_mem f hu
+/-- For two frames of a finite matrix group with decidable equality over the prime field and
+an invariant `t`, multiplication by a degree-`r` invariant `f` sends the comparison image at
+`f * t` into the image at `t`, raising the degree by `r`. -/
+private theorem image_kill (b c : Frame G) (t : fixedRing G) {f : fixedRing G} {r : ℕ}
+    (hf : f ∈ fixedPiece G r) : Sends f r (b.image c (f * t)) (b.image c t) := by
+  rintro m _ ⟨u, hu, rfl⟩
+  obtain ⟨hm, hs⟩ := (b.mem_shift_lower c (f * t)).mp hu
+  refine ⟨f • u, (b.mem_shift_lower c t).mpr ⟨?_, ?_⟩, c.compare_smul f u⟩
+  · rw [c.compare_smul]; exact row_smul (a := f.val) hf hm
+  · intro j
+    change t.val * (f.val * u j) ∈ b.base
+    rw [mul_left_comm, ← mul_assoc]; exact hs j
 
 private theorem upper_image (b c : Frame G) (t : fixedRing G) {γ : fixedRing G} {d : ℕ}
     (hγ : γ ∈ fixedPiece G d) (clear : c.Clears γ.val) :
@@ -183,7 +168,8 @@ private theorem layer {k : ℕ} (data : ScalarData (fixedPiece G) (k + 1))
   have fin (j : ℕ) : FiniteDimensional K (b.lower (f * t) j) := by
     have := poly_finite p n j
     exact Submodule.finiteDimensional_of_le (lo j)
-  obtain ⟨e, he⟩ := data.torsion ind fin (b.lower_mono f t) (b.lower_act _) (b.lower_act _)
+  have lowerAct := graded_of_kill b.lower_mono b.lower_kill
+  obtain ⟨e, he⟩ := data.torsion ind fin (b.lower_mono f t) (lowerAct _) (lowerAct _)
     hf fn' (b.lower_kill t hf)
   refine ⟨e, he, ?_⟩
   obtain ⟨c, a, d, ha, hd, hi, hr, hc⟩ := exists_clear_frame G hp
@@ -195,14 +181,12 @@ private theorem layer {k : ℕ} (data : ScalarData (fixedPiece G) (k + 1))
     have : FiniteDimensional K (rowPiece G j) :=
       finite_shiftedPi (0 : G → ℕ) (fun m => poly_finite p n m) j
     exact Submodule.finiteDimensional_of_le (up j)
-  have hkill : Sends f (Fintype.card G * u.totalDegree) (b.image c (f * t)) (b.image c t) := by
-    apply b.image_send c _ _ hf
-    intro v hv
-    rw [mul_left_comm, ← mul_assoc]; exact hv
+  have upperAct := graded_of_kill b.upper_mono b.upper_kill
+  have imageAct := graded_of_kill (b.image_mono c) (b.image_kill c)
   refine data.compare ((independent_pi G (poly_independent p n)).mono up) finR
     (b.upper_mono f t) (b.image_mono c f t) (b.image_le c t) (b.image_le c (f * t))
-    (b.upper_act _) (b.upper_act _) (b.image_act c _) (b.image_act c _)
-    hf fn' (b.upper_kill t hf) hkill hγ hγ' (b.upper_image c _ hγ hc)
+    (upperAct _) (upperAct _) (imageAct _) (imageAct _)
+    hf fn' (b.upper_kill t hf) (b.image_kill c t hf) hγ hγ' (b.upper_image c _ hγ hc)
     (b.upper_image c _ hγ hc) (fixed_regular fn hr) ?_
   unfold image
   rw [hilbert_map _ c.compare_injective, hilbert_map _ c.compare_injective]
@@ -260,35 +244,20 @@ private theorem lower_series (b : Frame G) :
       fun m => (shiftedPi b.d (invariantComponent G) m).map b.compareMap := by
     funext m
     ext v : 1
+    have mem (u : G → S) := b.mem_shift_iff (P := invariantComponent G)
+      (Q := fun x => x ∈ fixedRing G) (fun _ _ => mem_invariantComponent) (m := m) (v := u)
     constructor
     · rintro ⟨x, hx, rfl⟩
       have hm : x ∈ H m := hx.1
       have he : (1 : S) * x ∈ b.base := hx.2
       rw [one_mul] at he
       obtain ⟨w, rfl⟩ := (Submodule.mem_span_range_iff_exists_fun (fixedRing G)).mp he
-      refine ⟨fun j => (w j).val, ?_, hc w⟩
-      have ht : (fun j => (w j).val) ∈ shiftedPi b.d H m := by
-        rw [← b.compare_mem, hc]
-        exact mem_rowPiece.mpr fun _ => hm
-      apply mem_shiftedPi.mpr
-      intro j
-      have h := mem_shiftedPi.mp ht j
-      split at h
-      · rename_i hj
-        rw [ite_eq_left hj]
-        exact mem_invariantComponent.mpr ⟨h, (w j).property⟩
-      · rename_i hj
-        rw [ite_eq_right hj]; exact h
+      refine ⟨fun j => (w j).val, (mem _).mpr ⟨?_, fun j => (w j).property⟩, hc w⟩
+      rw [hc]
+      exact mem_rowPiece.mpr fun _ => hm
     · rintro ⟨u, hu, rfl⟩
-      have hf (j : G) : u j ∈ fixedRing G := by
-        have h := mem_shiftedPi.mp hu j
-        split at h
-        · exact (mem_invariantComponent.mp h).2
-        · rw [h]; exact Subalgebra.zero_mem _
+      obtain ⟨ht, hf⟩ := (mem u).mp hu
       let w (j : G) : fixedRing G := ⟨u j, hf j⟩
-      have h : u ∈ shiftedPi b.d H m := shiftedPi_mono _
-        (show invariantComponent G ≤ H from fun _ => inf_le_left) m hu
-      have ht := b.compare_mem.mpr h
       have he : b.compareMap u = ι (∑ j, w j • b.b j) := hc w
       rw [he] at ht
       refine ⟨_, ⟨mem_rowPiece.mp ht 1, ?_⟩, he.symm⟩

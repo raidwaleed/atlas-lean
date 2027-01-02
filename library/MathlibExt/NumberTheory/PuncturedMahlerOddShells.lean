@@ -44,6 +44,7 @@ private lemma ratio (r : ℕ)
   change _*((p:ℚ_[p])^(r/2)/(p:ℚ_[p])^r*Ring.choose (x:ℚ_[p]) n)=_
   rw [← N,P];field_simp
   apply mul_right_cancel₀ fac;linear_combination (norm:=ring_nf) -((p:ℚ_[p])^(r/2))*H
+  grind
 private lemma normP : ‖(p:ℚ_[p])‖=(p:ℝ)⁻¹ := by simpa only [one_div] using Padic.norm_p (p:=p)
 private lemma inverseBound (r : ℕ) (x : ℤ_[p]) (X : (x : ℚ_[p]) + 1 ≠ 0) :
     ‖t r x‖≤(p:ℝ)⁻¹^(r/2)/‖(x:ℚ_[p])+1‖ := by

@@ -2,6 +2,9 @@
 
 Kähler classes and Ricci forms of Kähler metrics, compact Calabi–Yau manifolds, Yau's solution of the Calabi conjecture giving Ricci-flat Kähler metrics, and the unobstructedness of their deformations.
 
+Mathematics Subject Classification (MSC2020): 32Q25.
+
+- [Calabi–Yau manifolds: core results](calabi-yau-manifolds-core-results.md)
 - [Kähler Ricci form and the first Chern class](kahler-manifold-and-ricci-form.md)
 - [Compact Calabi–Yau manifolds](calabi-yau-manifold.md)
 - [Yau's theorem (the Calabi conjecture)](yau-calabi-conjecture-theorem.md)

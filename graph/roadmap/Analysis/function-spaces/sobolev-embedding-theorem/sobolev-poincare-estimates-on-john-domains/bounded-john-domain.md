@@ -8,7 +8,9 @@ $$
 
 The left side is the infimum of the Euclidean distances to the boundary. The right side uses displacement from the starting point, not length traveled along the path.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Euclidean space $\mathbb{R}^n$](../e.md): the distance and displacement are Euclidean.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): a continuous path connects each starting point to the same center.

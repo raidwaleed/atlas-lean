@@ -94,58 +94,19 @@ variable {S N M : Type*} {r : N → Expr S N} {s : M → Expr S M}
 -- some expressions have no derivation. For reflection, invert the renamed syntax.
 private theorem evaluates_map_iff (hr : ∀ A, s (f A) = (r A).mapNonterminal f) :
     Evaluates s (e.mapNonterminal f) x n o ↔ Evaluates r e x n o := by
-  constructor
-  · intro h
+  constructor <;> intro h
+  case' mp =>
     generalize he : e.mapNonterminal f = e' at h
-    induction h generalizing e with
-    | epsilon => cases e <;> cases he; exact .epsilon _
-    | terminalSuccess => cases e <;> cases he; exact .terminalSuccess _ _
-    | terminalFailure h => cases e <;> cases he; exact .terminalFailure h
-    | nonterminal _ ih =>
-      cases e <;> cases he
-      exact .nonterminal (ih (hr _).symm)
-    | seqSuccess _ _ ih₁ ih₂ =>
-      cases e <;> cases he
-      exact .seqSuccess (ih₁ rfl) (ih₂ rfl)
-    | seqLeftFailure _ ih =>
-      cases e <;> cases he
-      exact .seqLeftFailure (ih rfl)
-    | seqRightFailure _ _ ih₁ ih₂ =>
-      cases e <;> cases he
-      exact .seqRightFailure (ih₁ rfl) (ih₂ rfl)
-    | choiceLeft _ ih =>
-      cases e <;> cases he
-      exact .choiceLeft (ih rfl)
-    | choiceRight _ _ ih₁ ih₂ =>
-      cases e <;> cases he
-      exact .choiceRight (ih₁ rfl) (ih₂ rfl)
-    | starContinue _ _ ih₁ ih₂ =>
-      cases e <;> cases he
-      exact .starContinue (ih₁ rfl) (ih₂ rfl)
-    | starStop _ ih =>
-      cases e <;> cases he
-      exact .starStop (ih rfl)
-    | notFailure _ ih =>
-      cases e <;> cases he
-      exact .notFailure (ih rfl)
-    | notSuccess _ ih =>
-      cases e <;> cases he
-      exact .notSuccess (ih rfl)
-  · intro h
-    induction h with
-    | epsilon => exact .epsilon _
-    | terminalSuccess => exact .terminalSuccess _ _
-    | terminalFailure h => exact .terminalFailure h
-    | nonterminal _ ih => exact .nonterminal (by rw [hr]; exact ih)
-    | seqSuccess _ _ ih₁ ih₂ => exact .seqSuccess ih₁ ih₂
-    | seqLeftFailure _ ih => exact .seqLeftFailure ih
-    | seqRightFailure _ _ ih₁ ih₂ => exact .seqRightFailure ih₁ ih₂
-    | choiceLeft _ ih => exact .choiceLeft ih
-    | choiceRight _ _ ih₁ ih₂ => exact .choiceRight ih₁ ih₂
-    | starContinue _ _ ih₁ ih₂ => exact .starContinue ih₁ ih₂
-    | starStop _ ih => exact .starStop ih
-    | notFailure _ ih => exact .notFailure ih
-    | notSuccess _ ih => exact .notSuccess ih
+    induction h generalizing e <;> cases e <;> cases he
+    case nonterminal.refl ih => exact .nonterminal (ih (hr _).symm)
+  case' mpr =>
+    induction h
+    case nonterminal ih => exact .nonterminal (by rw [hr]; exact ih)
+  all_goals
+    solve_by_elim [Evaluates.epsilon, Evaluates.terminalSuccess, Evaluates.terminalFailure,
+      Evaluates.seqSuccess, Evaluates.seqLeftFailure, Evaluates.seqRightFailure,
+      Evaluates.choiceLeft, Evaluates.choiceRight, Evaluates.starContinue, Evaluates.starStop,
+      Evaluates.notFailure, Evaluates.notSuccess]
 
 end Renaming
 

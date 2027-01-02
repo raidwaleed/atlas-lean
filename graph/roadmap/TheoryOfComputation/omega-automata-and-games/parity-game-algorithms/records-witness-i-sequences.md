@@ -14,10 +14,6 @@ $$\sum \{ 2^k : b_k \text{ is even and } b_k \ge c \}$$
 
 strictly increases between any two consecutive visits to $c$ provided the second visit is processed. It is bounded while Eve is not declared the winner.
 
-## Depends on
-
-- [i-sequences and records](i-sequences-and-records.md)
-
 ## Sources
 
 - C. S. Calude, S. Jain, B. Khoussainov, W. Li and F. Stephan, "Deciding parity games in quasipolynomial time", *Proceedings of the 49th ACM STOC*, 2017 (numbering of the authors' preprint, <http://www.cmap.polytechnique.fr/~gaubert/COURSM2/PARITYGAMES/paritygame.pdf>): Section 2, the invariants of the winning statistics and the paragraph "Verification of the algorithm" (preservation of the invariants), and Claim 4 with its proof. The proof of Claim 4 uses only that the largest priority seen infinitely often has the player's parity.

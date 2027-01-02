@@ -15,7 +15,7 @@ The support vectors are the examples with $\langle w,z_i\rangle=1$. The certific
 
 ## Depends on
 
-- [Hard-margin SVM programs](hard-margin-svm-programs.md)
+- [Homogeneous hard-margin SVM program](hard-margin-svm-programs.md)
 - [Signed Vec](../../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/signed-vec.md)
 - [Is Completely Separable](../../implicit-regularization-of-sgd-in-linear-models/max-margin-implicit-bias-and-capstone/is-completely-separable.md)
 

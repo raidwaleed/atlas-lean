@@ -133,8 +133,11 @@ theorem bellmanError_eq_sum [Fintype X] (M : ContextualDecisionProcess X A level
   rw [bellmanError, PMF.integral_eq_sum]
   exact sum_congr rfl fun x _ ↦ by rw [smul_eq_mul, contextBellmanError]
 
--- The Euclidean norm of a vector as the square root of the sum of the squares.
-private theorem sqrt_sum_sq_eq_norm {ι : Type*} [Fintype ι] (v : ι → ℝ) :
+/-- **For a real vector $v$ indexed by a finite type $I$, the square root of
+$\sum_{i \in I} v_i^2$ is the Euclidean norm of $v$.**
+
+Source: derived here. -/
+theorem sqrt_sum_sq_eq_norm {ι : Type*} [Fintype ι] (v : ι → ℝ) :
     Real.sqrt (∑ i, v i ^ 2) = ‖(WithLp.toLp 2 v : EuclideanSpace ℝ ι)‖ := by
   rw [EuclideanSpace.norm_eq]
   exact congrArg Real.sqrt (sum_congr rfl fun i _ ↦ by
@@ -182,9 +185,11 @@ theorem bellmanRank_le_card_of_sum {L : Type*} [Fintype L]
     rw [Equiv.sum_comp σ fun l ↦ w f'.1 h l ^ 2, Equiv.sum_comp σ fun l ↦ e f.1 h l ^ 2]
     exact hnorm h hh f'.1 f'.2 f.1 f.2
 
--- The square root of the sum of the squares of finitely many reals bounded by `b ≥ 0` is at most
--- `b` times the square root of the cardinality.
-private theorem sqrt_sum_sq_le {ι : Type*} [Fintype ι] {v : ι → ℝ} {b : ℝ} (hb : 0 ≤ b)
+/-- **For a real vector $v$ indexed by a finite type $I$ and a real $b \ge 0$ with $|v_i| \le b$ for
+every $i$, the square root of $\sum_{i \in I} v_i^2$ is at most $b \sqrt{|I|}$.**
+
+Source: derived here. -/
+theorem sqrt_sum_sq_le {ι : Type*} [Fintype ι] {v : ι → ℝ} {b : ℝ} (hb : 0 ≤ b)
     (hv : ∀ i, |v i| ≤ b) : Real.sqrt (∑ i, v i ^ 2) ≤ b * Real.sqrt (Fintype.card ι) := by
   have hsum : ∑ i, v i ^ 2 ≤ Fintype.card ι * b ^ 2 := by
     calc ∑ i, v i ^ 2 ≤ ∑ _i : ι, b ^ 2 :=
@@ -194,9 +199,11 @@ private theorem sqrt_sum_sq_le {ι : Type*} [Fintype ι] {v : ι → ℝ} {b : �
     _ = b * Real.sqrt (Fintype.card ι) := by
         rw [Real.sqrt_mul (by positivity), Real.sqrt_sq hb, mul_comm]
 
--- The square root of the sum of the squares of finitely many nonnegative reals summing to one is
--- at most one.
-private theorem sqrt_sum_sq_le_one {ι : Type*} [Fintype ι] {v : ι → ℝ} (hv : ∀ i, 0 ≤ v i)
+/-- **For a real vector $v$ indexed by a finite type $I$, with $v_i \ge 0$ for every $i$ and
+$\sum_{i \in I} v_i = 1$, the square root of $\sum_{i \in I} v_i^2$ is at most $1$.**
+
+Source: derived here. -/
+theorem sqrt_sum_sq_le_one {ι : Type*} [Fintype ι] {v : ι → ℝ} (hv : ∀ i, 0 ≤ v i)
     (hsum : ∑ i, v i = 1) : Real.sqrt (∑ i, v i ^ 2) ≤ 1 := by
   have hle : ∀ i, v i ≤ 1 := fun i ↦ by
     rw [← hsum]
@@ -217,8 +224,12 @@ private theorem nonempty_of_cdp (M : ContextualDecisionProcess X A level) : None
   rw [not_nonempty_iff] at hX
   simpa using M.init.tsum_coe
 
--- The Euclidean norm of a linear combination is at most the combination of the norms.
-private theorem sqrt_sum_sq_comb_le {ι κ : Type*} [Fintype ι] [Fintype κ] (c : κ → ℝ)
+/-- **For real vectors $v_k$ indexed by a finite type $I$, finitely many of them, indexed by a
+finite type $K$, and reals $c_k$, the square root of $\sum_{i \in I} (\sum_{k \in K} c_k v_{k,i})^2$
+is at most $\sum_{k \in K} |c_k| \sqrt{\sum_{i \in I} v_{k,i}^2}$.**
+
+Source: derived here. -/
+theorem sqrt_sum_sq_comb_le {ι κ : Type*} [Fintype ι] [Fintype κ] (c : κ → ℝ)
     (v : κ → ι → ℝ) : Real.sqrt (∑ i, (∑ k, c k * v k i) ^ 2) ≤
       ∑ k, |c k| * Real.sqrt (∑ i, v k i ^ 2) := by
   rw [sqrt_sum_sq_eq_norm]

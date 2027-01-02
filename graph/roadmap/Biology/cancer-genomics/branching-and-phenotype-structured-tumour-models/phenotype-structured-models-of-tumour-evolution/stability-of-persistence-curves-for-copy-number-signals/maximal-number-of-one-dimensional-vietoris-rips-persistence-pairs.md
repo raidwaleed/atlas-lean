@@ -16,7 +16,7 @@ $$N_1(n)=\Bigl\lfloor\frac n2\Bigr\rfloor\Bigl\lceil\frac n2\Bigr\rceil-(n-1)$$
 
 birth–death pairs.
 
-## Expansion
+## Proof sketch
 
 Deleting an edge that lies in a triangle never decreases $\beta_1$ of the clique complex: it removes one edge and at least one triangle. A maximizer can therefore be taken triangle-free. In that case $X(G)=G$ and $\beta_1=|E|-n+1$ for a connected graph, and Mantel's theorem caps triangle-free graphs at $\lfloor n/2\rfloor\lceil n/2\rceil$ edges, with $K_{\lfloor n/2\rfloor,\lceil n/2\rceil}$ attaining the cap. In the filtration, distinct distances mean edges enter one at a time. An edge that closes a triangle $123$ creates no new class, because any cycle through it is homologous, across that triangle, to a cycle that already existed. A filtration with the most pairs can thus be arranged so that all its $1$-cycles are alive at once, and the count reduces to the clique-complex bound. For $n<24$ this improves the general $5n$ bound on the first Betti number of a Vietoris–Rips complex at a fixed scale.
 

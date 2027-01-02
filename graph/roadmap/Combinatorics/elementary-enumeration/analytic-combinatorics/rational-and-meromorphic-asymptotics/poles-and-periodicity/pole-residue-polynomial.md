@@ -1,25 +1,20 @@
 # Residue polynomial for a pole under coefficient extraction
 
-Let $\alpha\ne 0$ and $m\ge 1$. Suppose $F(z)=(z-\alpha)^{-m}H(z)$ on a punctured neighbourhood of $\alpha$, where $H$ is holomorphic at $\alpha$ and $H(\alpha)\ne 0$. There is a polynomial $P\in\mathbb C[X]$ such that, for every $n\ge 0$,
+Let $\alpha\in\mathbb C\setminus\{0\}$ and let $m\ge1$ be an integer. Suppose $F(z)=(z-\alpha)^{-m}H(z)$ on a punctured neighbourhood of $\alpha$, where $H$ is holomorphic at $\alpha$ and $H(\alpha)\ne 0$. There is a polynomial $P\in\mathbb C[X]$ such that, for every integer $n\ge0$,
 
 $$\operatorname{Res}_{z=\alpha}\!\left(F(z)z^{-n-1}\right)=\alpha^{-n}P(n).$$
 
 It has degree $m-1$, and its leading coefficient is $(-1)^{m-1}H(\alpha)/(\alpha^m(m-1)!)$.
 
+The left side is the [residue at $\alpha$](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md) of the function $z\mapsto F(z)z^{-n-1}$.
 
+## Remarks
 
-## Expansion
+This is the residue itself, before the sign change when it is used as a contribution to $[z^n]F$.
 
-On a small circle about $\alpha$ avoiding $0$, the residue integral is the Cauchy coefficient of order $m-1$ of $H(z)z^{-n-1}$ at $\alpha$. In the product differentiation rule the term with all $m-1$ derivatives on $z^{-n-1}$ is the only one of top degree in $n$ after removing $\alpha^{-n}$. This is the residue itself, before the sign change when it is used as a contribution to $[z^n]F$.
+## Proof sketch
 
-## Depends on
-
-- [Residue of a function at a point](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue.md)
-
-## Proof depends on
-
-- [The residue as a circle integral](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/residue-theorem/residue-eq-circle-integral.md)
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+Take a small circle about $\alpha$ such that $H$ is holomorphic on its closed disc, $0$ is not in that disc, and the formula for $F$ holds on it away from $\alpha$. The residue integral over it is the Cauchy coefficient of order $m-1$ of $H(z)z^{-n-1}$ at $\alpha$. In the product differentiation rule the term with all $m-1$ derivatives on $z^{-n-1}$ is the only one of top degree in $n$ after removing $\alpha^{-n}$.
 
 ## Sources
 

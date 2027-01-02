@@ -11,7 +11,7 @@ module
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.List.Chain
 public import Mathlib.Logic.Function.Iterate
-import Mathlib.Data.Nat.Find
+import Mathlib.Data.Nat.Order.Lemmas
 import Mathlib.Tactic.Common
 import MathlibExt.Combinatorics.Graph.ConsistentSubgraphs
 
@@ -410,18 +410,6 @@ private theorem reaches_exists_path (h : Relation.ReflTransGen G.Adj u v) :
   obtain ⟨p, hp, -⟩ := IsWalkBetween.exists_isPathBetween_sublist hw
   exact ⟨p, hp⟩
 
-private theorem walk_pairwise_reaches (hw : G.IsWalkBetween u v w) :
-    w.Pairwise (Relation.ReflTransGen G.Adj) := by
-  apply pairwise_of_forall_append
-  intro l₁ a l₂ he b hb
-  obtain ⟨l₃, l₄, rfl⟩ := List.append_of_mem hb
-  refine reflTransGen_iff_exists_isWalkBetween.2
-    ⟨a :: l₃ ++ [b], hw.1.infix ⟨l₁, l₄, ?_⟩, by simp, ?_⟩
-  · rw [he]
-    simp
-  rw [List.getLast?_append]
-  simp
-
 end Walks
 
 /-! ### Dominators -/
@@ -613,13 +601,8 @@ private theorem rev_path : G.reverse.IsPathBetween u v p ↔ G.IsPathBetween v u
   simp only [IsPathBetween, rev_walk, List.nodup_reverse]
 
 private theorem rev_reaches :
-    Relation.ReflTransGen G.reverse.Adj u v ↔ Relation.ReflTransGen G.Adj v u := by
-  rw [reflTransGen_iff_exists_isWalkBetween, reflTransGen_iff_exists_isWalkBetween]
-  constructor
-  · rintro ⟨q, hq⟩
-    exact ⟨q.reverse, rev_walk.1 hq⟩
-  · rintro ⟨q, hq⟩
-    exact ⟨q.reverse, rev_walk.2 (by simpa using hq)⟩
+    Relation.ReflTransGen G.reverse.Adj u v ↔ Relation.ReflTransGen G.Adj v u :=
+  Relation.reflTransGen_swap
 
 private theorem rev_sDom : G.reverse.SDominates t u v ↔ G.TDominates t u v := by
   constructor
@@ -808,85 +791,41 @@ private theorem exists_path_not_sublist (hs : ∀ x, Relation.ReflTransGen G.Adj
     obtain ⟨hp, hyp⟩ := not_imp.1 hp
     exact ⟨p, hp, fun hYp => hyp (hYp.subset hyY)⟩
 
-private theorem exists_path_not_sublist_dropLast (hs : ∀ x, Relation.ReflTransGen G.Adj s x)
-    {L Y : List V}
-    (hL : G.IsSDomTreePath s v L) (hY : ¬ Y <+ L.dropLast) :
-    ∃ p, G.IsPathBetween s v p ∧ ¬ Y <+ p.dropLast := by
-  classical
-  by_cases hall : ∀ y ∈ Y, G.SDominates s y v
-  · obtain ⟨p, hp⟩ := reaches_exists_path (hs v)
-    refine ⟨p, hp, fun hYp => hY ?_⟩
-    have hL' := sTreePath_eq_filter hs hp hL
-    obtain ⟨p', rfl⟩ := List.getLast?_eq_some_iff.1 hp.1.2.2
-    rw [hL', List.filter_append, List.filter_cons_of_pos (by simpa using sDom_refl s v),
-      List.filter_nil, List.dropLast_concat]
-    rw [List.dropLast_concat] at hYp
-    have := hYp.filter fun x => decide (G.SDominates s x v)
-    rwa [List.filter_eq_self.2 (by simpa using hall)] at this
-  · obtain ⟨y, hy⟩ := not_forall.1 hall
-    obtain ⟨hyY, hny⟩ := not_imp.1 hy
-    unfold SDominates at hny
-    obtain ⟨p, hp⟩ := not_forall.1 hny
-    obtain ⟨hp, hyp⟩ := not_imp.1 hp
-    exact ⟨p, hp, fun hYp => hyp ((hYp.trans (List.dropLast_sublist p)).subset hyY)⟩
-
 private theorem exists_tpath_not_sublist_tail (ht : ∀ x, Relation.ReflTransGen G.Adj x t)
     {L Z : List V}
     (hL : G.IsTDomTreePath t v L) (hZ : ¬ Z <+ L.tail) :
     ∃ q, G.IsPathBetween v t q ∧ ¬ Z <+ q.tail := by
-  have hZ' : ¬ Z.reverse <+ L.reverse.dropLast := by
-    rw [List.dropLast_reverse, List.reverse_sublist]
-    exact hZ
-  obtain ⟨p, hp, hnp⟩ := exists_path_not_sublist_dropLast (G := G.reverse)
-    (fun x => rev_reaches.2 (ht x)) (rev_treePath.2 hL) hZ'
-  refine ⟨p.reverse, rev_path.1 hp, fun h => hnp ?_⟩
-  rw [List.tail_reverse] at h
-  simpa using List.reverse_sublist.2 h
+  obtain ⟨L, rfl⟩ := List.head?_eq_some_iff.1 hL.1
+  obtain ⟨p, hp, hnp⟩ := exists_path_not_sublist (G := G.reverse) (Y := (v :: Z).reverse)
+    (fun x => rev_reaches.2 (ht x)) (rev_treePath.2 hL)
+    fun h => hZ (List.cons_sublist_cons.1 (List.reverse_sublist.1 h))
+  have hq := rev_path.1 hp
+  obtain ⟨q, hq'⟩ := List.head?_eq_some_iff.1 hq.1.2.1
+  refine ⟨v :: q, hq' ▸ hq, fun h => hnp ?_⟩
+  rw [← List.reverse_reverse p, hq', List.reverse_sublist]
+  exact h.cons_cons v
 
 /- A list that is no subsequence of the extension of `v` is avoided by a walk through `v`. -/
 private theorem exists_walk_not_sublist (hG : G.IsSTGraph s t) {X : List V}
     (hX : ¬ X <+ G.extension s t v) :
     ∃ w, G.IsWalkBetween s t w ∧ v ∈ w ∧ ¬ X <+ w := by
-  classical
-  have hS := sDomTreePath_spec hG.reaches_from_source v
-  have hT := tDomTreePath_spec hG.reaches_to_sink v
-  have hext : G.extension s t v = G.sDomTreePath s v ++ (G.tDomTreePath t v).tail := rfl
-  have hex₁ : ∃ i, ¬ X.take i <+ G.sDomTreePath s v := ⟨X.length, by
-    rw [List.take_length]
-    exact fun h => hX (hext ▸ h.trans (List.sublist_append_left _ _))⟩
-  have hi₀ := Nat.find_spec hex₁
-  have hlt : ∀ i < Nat.find hex₁, X.take i <+ G.sDomTreePath s v :=
-    fun i hi => not_not.1 (Nat.find_min hex₁ hi)
-  have hex₂ : ∃ j, X.drop j <+ (G.tDomTreePath t v).tail := ⟨X.length, by simp⟩
-  have hj₀ := Nat.find_spec hex₂
-  have hpos : 0 < Nat.find hex₂ := by
-    rcases Nat.eq_zero_or_pos (Nat.find hex₂) with h | h
-    · rw [h, List.drop_zero] at hj₀
-      exact absurd (hext ▸ hj₀.trans (List.sublist_append_right _ _)) hX
-    · exact h
-  have hj₁ : ¬ X.drop (Nat.find hex₂ - 1) <+ (G.tDomTreePath t v).tail :=
-    Nat.find_min hex₂ (by omega)
-  obtain ⟨p, hp, hnp⟩ := exists_path_not_sublist hG.reaches_from_source hS hi₀
-  obtain ⟨q, hq, hnq⟩ := exists_tpath_not_sublist_tail hG.reaches_to_sink hT hj₁
-  refine ⟨p ++ q.tail, walk_append hp.1 hq.1, List.mem_append_left _ (walk_last_mem hp.1), ?_⟩
-  intro hXw
-  obtain ⟨X₁, X₂, hX12, h₁, h₂⟩ := List.sublist_append_iff.1 hXw
-  have htake : X.take X₁.length = X₁ := by rw [hX12]; exact List.take_left
-  have hdrop : X.drop X₁.length = X₂ := by rw [hX12]; exact List.drop_left
-  have ha₁ : X₁.length < Nat.find hex₁ := by
-    by_contra hge
-    refine hnp ((List.take_sublist_take_left (l := X)
-      (by omega : Nat.find hex₁ ≤ X₁.length)).trans ?_)
-    rw [htake]
-    exact h₁
-  have ha₂ : Nat.find hex₂ ≤ X₁.length := by
-    by_contra hlt'
-    refine hnq ((List.drop_sublist_drop_left X (by omega : X₁.length ≤ Nat.find hex₂ - 1)).trans ?_)
-    rw [hdrop]
-    exact h₂
-  apply hX
-  rw [hext, ← List.take_append_drop X₁.length X]
-  exact (hlt _ ha₁).append ((List.drop_sublist_drop_left X ha₂).trans hj₀)
+  obtain ⟨i, hi, hi'⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists
+    (p := fun i => ¬ X.take i <+ G.sDomTreePath s v) (by simp) ⟨X.length, by
+      rw [List.take_length]
+      exact fun h => hX (h.trans (List.sublist_append_left _ _))⟩
+  obtain ⟨p, hp, hnp⟩ := exists_path_not_sublist hG.reaches_from_source
+    (sDomTreePath_spec hG.reaches_from_source v) hi'
+  obtain ⟨q, hq, hnq⟩ := exists_tpath_not_sublist_tail (Z := X.drop i) hG.reaches_to_sink
+    (tDomTreePath_spec hG.reaches_to_sink v)
+    fun h => hX (List.take_append_drop i X ▸ (not_not.1 hi).append h)
+  refine ⟨p ++ q.tail, walk_append hp.1 hq.1, List.mem_append_left _ (walk_last_mem hp.1),
+    fun hXw => ?_⟩
+  obtain ⟨X₁, X₂, rfl, h₁, h₂⟩ := List.sublist_append_iff.1 hXw
+  rcases Nat.lt_or_ge i X₁.length with h | h
+  · rw [List.take_append_of_le_length h] at hnp
+    exact hnp ((List.take_sublist _ _).trans h₁)
+  · rw [List.drop_append, List.drop_eq_nil_of_le h, List.nil_append] at hnq
+    exact hnq ((List.drop_sublist _ _).trans h₂)
 
 /-- **Dominator characterization of safe sequences for walk covers.** Let `G` be an `s`-`t`
 graph (`G.IsSTGraph s t`: `s` is the unique source and `t` the unique sink of `G`, every vertex
@@ -913,8 +852,9 @@ theorem IsSTGraph.isSafe_iff (hG : G.IsSTGraph s t) (C : Set V) (X : List V) :
       obtain ⟨wt, hwt⟩ := reflTransGen_iff_exists_isWalkBetween.1 (hG.reaches_to_sink v)
       have hW := walk_append hws hwt
       have hvW : v ∈ ws ++ wt.tail := List.mem_append_left _ (walk_last_mem hws)
-      have hpw := (walk_pairwise_reaches hW).sublist (hX.trans (hG.extension_sublist hW hvW))
-      exact (hpw.imp fun h => reaches_exists_path h).isChain
+      have hc := (hW.1.imp Relation.ReflTransGen.le_reflTransGen).sublist
+        (hX.trans (hG.extension_sublist hW hvW))
+      exact hc.imp fun _ _ h => reaches_exists_path h
     · obtain ⟨w, hwP, hvw⟩ := hP.2 v hv
       exact ⟨w, hwP, hX.trans (hG.extension_sublist (hP.1 w hwP) hvw)⟩
 

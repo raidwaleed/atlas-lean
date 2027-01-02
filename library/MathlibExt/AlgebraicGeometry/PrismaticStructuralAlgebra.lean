@@ -61,14 +61,15 @@ public def structuralAlgebra
     ((η.app U).hom.comp (algebraMap P.ring (F.obj U))).toAlgebra
   let B : (Obj p P X)ᵒᵖ ⥤ CommAlgCat.{1} P.ring :=
     { obj U := CommAlgCat.of P.ring (S.obj U)
-      map {U V} f := CommAlgCat.ofHom ⟨(S.map f).hom, by
-        intro a
-        exact (NatTrans.naturality_apply η f (algebraMap P.ring (F.obj U) a)).symm.trans
-          (congrArg (η.app V).hom ((F.map f).hom.commutes a))⟩
+      map {U V} f := CommAlgCat.ofHom
+        { toRingHom := (S.map f).hom
+          commutes' a :=
+            (NatTrans.naturality_apply η f (algebraMap P.ring (F.obj U) a)).symm.trans
+              (congrArg (η.app V).hom ((F.map f).hom.commutes a)) }
       map_id U := by ext x; exact congrArg (fun g ↦ g.hom x) (S.map_id U)
       map_comp f g := by ext x; exact congrArg (fun k ↦ k.hom x) (S.map_comp f g) }
   let ι : F ⟶ B :=
-    { app U := CommAlgCat.ofHom ⟨(η.app U).hom, fun _ ↦ rfl⟩
+    { app U := CommAlgCat.ofHom { toRingHom := (η.app U).hom, commutes' := fun _ ↦ rfl }
       naturality _ _ f := by ext x; exact NatTrans.naturality_apply η f x }
   have hB : Presheaf.IsSheaf J (B ⋙ algebraModules P.ring) := by
     let : HasLimits (ModuleCat.{1} P.ring) := ModuleCat.hasLimitsOfSize.{1, 1, 1, 0}

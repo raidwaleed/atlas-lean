@@ -2,6 +2,9 @@
 
 The symmetric group of a set as a group: support, cycles and cycle decomposition, cycle types and conjugacy classes, the sign homomorphism, generation by transpositions and cycles, the alternating group, its simplicity and its maximal subgroups, and centralizers of permutations; enumerative statistics of permutations are under Combinatorics.
 
+Mathematics Subject Classification (MSC2020): 20B30.
+
+- [Cycle statistics, element orders and random generation by permutations: core results](cycle-statistics-element-orders-core-results.md)
 - [Cycles, transpositions and cycle decomposition](cycles-and-transpositions/README.md)
 - [Sign of a permutation](sign-of-a-permutation/README.md)
 - [Generating sets](generating-sets/README.md)

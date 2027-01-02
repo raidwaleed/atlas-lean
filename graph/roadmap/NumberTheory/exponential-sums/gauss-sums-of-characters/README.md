@@ -14,5 +14,5 @@ The two factors respond to different operations on the same variable. Multiplyin
 
 ## In Mathlib
 
-- [`gaussSum_mulShift`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/GaussSum.lean#L76 "gaussSum_mulShift") — effect of a unit shift of the additive character.
-- [`gaussSum_mulShift_of_isPrimitive`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/DirichletCharacter/GaussSum.lean#L59 "gaussSum_mulShift_of_isPrimitive") — the shift formula for primitive Dirichlet characters.
+- [`gaussSum_mulShift`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/GaussSum.lean#L78 "gaussSum_mulShift") — effect of a unit shift of the additive character.
+- [`gaussSum_mulShift_of_isPrimitive`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/DirichletCharacter/GaussSum.lean#L59 "gaussSum_mulShift_of_isPrimitive") — the shift formula for primitive Dirichlet characters.

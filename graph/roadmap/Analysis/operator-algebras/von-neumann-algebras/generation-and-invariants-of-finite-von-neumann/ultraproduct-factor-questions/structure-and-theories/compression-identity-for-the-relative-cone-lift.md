@@ -8,13 +8,13 @@ $$
 D(A,S_\tau)=\{f\in C([0,1],S_\tau):f(0)\in A\},\qquad \mathrm{ev}_1(f)=f(1).
 $$
 
-Let $\Theta:D(A,S_\tau)\to A^{\mathcal U}$ be a [relative-cone lift](relative-cone-lift-of-the-semicircular-free-product.md). With $p:A^{\mathcal U}\to M^{\mathcal U}$ and $\iota:S_\tau\to M^{\mathcal U}$ as defined there, this is a unital $*$-homomorphism that maps the constant copy of $A$ to the diagonal copy and satisfies $p\circ\Theta=\iota\circ\mathrm{ev}_1$ and $\tau^{\mathcal U}\circ\Theta=\tau_\Omega\circ\mathrm{ev}_1$. The trace identity alone would allow other maps: conjugation by a unitary of $A^{\mathcal U}$ keeps it, but can move the diagonal copy of $A$. Write $t$ for the scalar coordinate function $t(s)=s1_{S_\tau}$ on $[0,1]$. Define $B=\Theta(D(A,S_\tau))$ and $e=\Theta(1-t^2)$. There exists $r\in A^{\mathcal U}$ such that
+Let $\Theta:D(A,S_\tau)\to A^{\mathcal U}$ be any unital $*$-homomorphism satisfying $\tau^{\mathcal U}\circ\Theta=\tau_\Omega\circ\mathrm{ev}_1$. Every [relative-cone lift](relative-cone-lift-of-the-semicircular-free-product.md) is such a map. With $p:A^{\mathcal U}\to M^{\mathcal U}$ and $\iota:S_\tau\to M^{\mathcal U}$ as defined there, it also maps the constant copy of $A$ to the diagonal copy and satisfies $p\circ\Theta=\iota\circ\mathrm{ev}_1$, but the identity below needs neither property. The trace identity alone allows other maps: conjugation by a unitary of $A^{\mathcal U}$ keeps it, but can move the diagonal copy of $A$. Write $t$ for the scalar coordinate function $t(s)=s1_{S_\tau}$ on $[0,1]$. Define $B=\Theta(D(A,S_\tau))$ and $e=\Theta(1-t^2)$. There exists $r\in A^{\mathcal U}$ such that
 
 $$
 r^*br=\tau^{\mathcal U}(b)e\qquad\text{for every }b\in B.
 $$
 
-The same element $r$ works for all of $B$. In the proof of Lemma 4.2, strict comparison gives approximate compressions on finite subsets of $B$, and Kirchberg’s epsilon-test yields the exact identity.
+The same element $r$ works for all of $B$. In the proof of Lemma 4.2, strict comparison gives approximate compressions on finite subsets of $B$, and Kirchberg’s epsilon-test yields the exact identity. Of $\Theta$ this needs only that $B$ is separable and that $\tau^{\mathcal U}(e)=0$, which the trace identity gives.
 
 ## Depends on
 

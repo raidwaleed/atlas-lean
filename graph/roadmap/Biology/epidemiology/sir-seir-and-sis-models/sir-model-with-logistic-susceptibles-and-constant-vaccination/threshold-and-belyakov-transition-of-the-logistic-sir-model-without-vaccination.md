@@ -18,7 +18,7 @@ which lies in the open first quadrant exactly when $\mathcal{R}_0 > 1$.
 
 So without vaccination the transcritical bifurcation at $\mathcal{R}_0 = 1$ is the threshold for endemicity: for $\mathcal{R}_0 < 1$ the disease-free state $E_1$ is the only stable equilibrium, and for $\mathcal{R}_0 > 1$ the endemic equilibrium $E_2$ is the stable one.
 
-## Expansion
+## Proof sketch
 
 The Jacobian at a point $(S, I)$ is $\begin{pmatrix} A - 2S - \beta I & -\beta S \\ \beta I & \beta S - (\sigma+g) \end{pmatrix}$. At $E_0$ its eigenvalues are $A > 0$ and $-(\sigma+g) < 0$. At $E_1$ they are $-A$ and $A\beta - (\sigma+g)$, whose sign is that of $\mathcal{R}_0 - 1$. At $E_2$ the trace is $-(\sigma+g)/\beta < 0$ and the determinant is positive for $\mathcal{R}_0 > 1$, so $E_2$ is stable; the discriminant changes sign at the stated value of $\mathcal{R}_0$, which separates the node and focus regimes. This is the $p = 0$ slice of the two-parameter bifurcation diagram in which vaccination is added.
 

@@ -300,7 +300,7 @@ public theorem lip_sheaf_of_infinite_progression_intersections {U : Set ℤ}
       exact Set.mem_iUnion.mpr ⟨⟨a, ha⟩, hmem ⟨a, ha⟩⟩
     rw [← hcover]
     exact (lip_iUnion_iff V f fun i j a ha b hb hab ↦
-      hinter (hP i) (hP j) a (hsub i ha) b (hsub j hb) hab).mpr hf
+      hinter (hP i) (hP j) a (hsub i ha) b (hsub j hb) (fun e ↦ hab (e ▸ ha))).mpr hf
   · intro hf a ha
     exact ⟨U, Set.Subset.rfl, ha, hU, hf⟩
 

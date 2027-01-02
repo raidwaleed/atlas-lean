@@ -12,7 +12,7 @@ The sign is common to the whole map, not chosen separately on different orientat
 
 - [The Lee map of a movie](lee-map-of-a-movie.md)
 - [Smooth link cobordisms and elementary Morse pieces](../bar-natan-cobordisms/smooth-link-cobordism.md)
-- [Movie representations and the Carter-Saito movie-move theorem](../bar-natan-cobordisms/movie-representation-and-carter-saito-movie-moves.md)
+- [A movie presenting a link cobordism](../bar-natan-cobordisms/movie-presentation.md)
 
 ## Proof depends on
 

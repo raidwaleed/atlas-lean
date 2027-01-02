@@ -23,6 +23,10 @@ losses replace utilities, and the learner has a seed, with the bound for every s
 TreeSwap's construction takes it, the learner is measurable with an expected-regret guarantee, which
 the source does not assume.
 
+## Proof sketch
+
+Fix a swap function $\phi$. Decompose the rounds into the nested blocks of the tree; on a complete block of level $k$, the instance at level $k$ plays a fixed distribution on each of its $M$ sub-blocks and has external regret at most $\varepsilon M$ on the sub-block averages against every fixed comparator over those sub-blocks. Within a sub-block, the mixture $p_t$ changes only through the deeper levels, and a telescoping argument across levels shows that the swap deviation $\phi$ applied to the mixture can be charged to the external regret of each non-root level against $\phi$ applied to its parent's frozen distribution, up to boundary terms from the root and unfinished blocks, contributing at most $T/d$ and $\sum_{j=1}^{d-1}M^j/d\le 2T/d$, respectively.
+
 ## Remarks
 
 The source's claims beyond the statement above. Dagan, Daskalakis, Fishelson and Golowich state the result for a

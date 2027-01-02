@@ -10,6 +10,12 @@ $$\mathbb{P}_x(X_\tau = r) = \frac{s(x) - s(l)}{s(r) - s(l)}, \qquad x \in (l, r
 
 The hitting hypothesis holds, for instance, when both endpoints are accessible in the sense of the Feller boundary classification.
 
+## Proof sketch
+
+$s(X_t)$ is a local martingale up to $\tau$, by the martingale problem with $L s = 0$ and [optional stopping](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md) at exit times of compact subintervals. The ratio follows from bounded convergence.
+
+Write $T_i$ for the first hitting time of $i$, starting in $(0,1)$. For $dX = X(1 - X)\, dB$ on $(0, 1)$, $s(x) = x-c$ is finite at both ends but $0$ and $1$ are inaccessible and $\mathbb{P}(T_1 < T_0) = 0$, which the hitting hypothesis excludes. For $dX = \frac{1}{2} X\, dt + X\, dB$, $s(0) = -\infty$ and no ratio is claimed.
+
 ## Depends on
 
 - [Backward generator of a one-dimensional diffusion](diffusion-generator.md)

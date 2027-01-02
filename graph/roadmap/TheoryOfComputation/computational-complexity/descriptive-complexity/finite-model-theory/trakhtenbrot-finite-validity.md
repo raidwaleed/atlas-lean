@@ -1,8 +1,12 @@
 # Trakhtenbrot's theorem on finite satisfiability
 
-Over any vocabulary with at least one binary relation symbol, no algorithm decides which first-order sentences have a finite model; the finitely valid sentences are not recursively enumerable, so first-order logic has no complete proof system for finite structures.
+Over any finite relational vocabulary with at least one binary relation symbol, no algorithm decides which first-order sentences have a finite model; the finitely valid sentences are not recursively enumerable, so no proof system with effectively enumerable theorems is both sound and complete for finite validity.
 
 **Theorem (Trakhtenbrot, 1950).** Let $\sigma$ be a finite relational vocabulary containing at least one binary relation symbol. The set $\mathrm{FinSat}(\sigma)$ of first-order $\sigma$-sentences that have a finite model (a model whose universe is a nonempty finite set) is recursively enumerable but not decidable; it is $\Sigma^0_1$-complete. Consequently the set $\mathrm{FinVal}(\sigma)$ of sentences true in every finite $\sigma$-structure is $\Pi^0_1$-complete, hence not recursively enumerable. The same holds over vocabularies with a function symbol of arity at least two, and already over vocabularies with [two unary function symbols](../../../../Logic/first-order-logic/undecidable-prefix-classes/finite-satisfiability-with-one-universal-quantifier-and-two-unary-functions.md). It fails for purely relational vocabularies in which all relation symbols are unary, where finite satisfiability is decidable.
+
+## Remarks
+
+Over any vocabulary with at least one binary relation symbol, with the usual effective coding of symbols and their arities, finite satisfiability is undecidable and finite validity is not recursively enumerable. This includes infinite vocabularies and allows constants and function symbols. A sentence using just the binary symbol has the same finite satisfiability and validity in the larger vocabulary: every nonempty finite structure for that symbol admits an expansion, and forgetting the extra symbols preserves the sentence. Hence no proof system with effectively enumerable theorems is both sound and complete for finite validity in the larger vocabulary either.
 
 ## Expansion
 

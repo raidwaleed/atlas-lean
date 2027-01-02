@@ -21,19 +21,11 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.DominatingSetSplitGraphsWanted
-public import WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementWanted
+public import CSLibExt.Complexity.NPComplete.MinimumCutLinearArrangementSplitGraphsMemNP
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangementSplitGraphs
-
-open MetaMathlibExt.Complexity.NPComplete.MinimumCutLinearArrangement
-  (MinimumCutLinearArrangementInstance MinimumCutLinearArrangementFeasible)
 
 /-!
 # MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for split graphs is NP-complete
@@ -47,8 +39,9 @@ QUESTION: is the cutwidth of `G` at most `K`, i.e. is there a one-to-one functio
 This is the restriction of MINIMUM CUT LINEAR ARRANGEMENT ([GT44],
 `MinimumCutLinearArrangementWanted`) to split graphs. The instance type and the question are the
 parent's (`MinimumCutLinearArrangement.MinimumCutLinearArrangementInstance`,
-`MinimumCutLinearArrangement.MinimumCutLinearArrangementFeasible`), and `WellFormed` is the
-parent's (a simple edge list on `0, ..., n - 1` and `0 < K`) plus the restriction. Split graphs
+`MinimumCutLinearArrangement.MinimumCutLinearArrangementFeasible`), and `WellFormed`, defined in
+`MinimumCutLinearArrangementSplitGraphsMemNP`, is the parent's (a simple edge list on
+`0, ..., n - 1` and `0 < K`) plus the restriction. Split graphs
 are the repository's `DominatingSetSplitGraphs.IsSplitGraph` (a clique `C`, Mathlib's
 `SimpleGraph.IsClique`, whose complement is an independent set, `SimpleGraph.IsIndepSet`; either
 part may be empty), applied to the instance's graph `Cslib.Complexity.Karp.edgeGraph`.
@@ -57,30 +50,9 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+Membership in `Cslib.Complexity.NP` is proved in `MinimumCutLinearArrangementSplitGraphsMemNP`.
+This module asks for a polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: the parent's (the edge list describes a simple graph on
-`0, ..., n - 1`, and `0 < K`), and the graph is a split graph. -/
-def WellFormed (i : MinimumCutLinearArrangementInstance) : Prop :=
-  MinimumCutLinearArrangement.WellFormed i ∧
-    DominatingSetSplitGraphs.IsSplitGraph (Cslib.Complexity.Karp.edgeGraph i.1 i.2.1)
-
-open Classical in
-/-- MINIMUM CUT LINEAR ARRANGEMENT for split graphs as a decision problem over bitstrings. -/
-noncomputable def minimumCutLinearArrangementSplitGraphsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MinimumCutLinearArrangementInstance) x with
-  | some i => decide (WellFormed i ∧ MinimumCutLinearArrangementFeasible i)
-  | none => false
-
-/-- **MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for split graphs belongs to NP.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted minimumCutLinearArrangementSplitGraphs_mem_NP :
-    minimumCutLinearArrangementSplitGraphsDec ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to MINIMUM CUT LINEAR ARRANGEMENT (CUTWIDTH) for split graphs.** The reduction
 is polynomial-time and preserves the decision on every bit string.

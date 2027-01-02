@@ -11,6 +11,8 @@ A key probes one bucket of $\beta = O(\log\delta^{-1})$ slots in each of the $\a
 - [Funnel hashing layout](funnel-hashing-layout.md)
 - [Amortized, worst-case and high-probability probe complexity](amortized-and-worst-case-probe-complexity.md)
 - [Greedy open addressing and uniform probing](greedy-open-addressing-and-uniform-probing.md)
+- [Insertion time in open addressing without reordering](oa-insertion-time.md)
+- [Probe complexity in open addressing without reordering](oa-probe-complexity.md)
 
 ## Sources
 

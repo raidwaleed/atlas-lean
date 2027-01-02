@@ -42,6 +42,7 @@ example : HasDerivAt (fun t : ℝ ↦ (vecMulVec (![1, t] : Fin 2 → ℝ)
   have rank (t : ℝ) : (A t).rank = 1 := by
     have upper : (A t).rank ≤ 1 := rank_vecMulVec_le ..
     have lower : 0 < (A t).rank := by
+      simp only [← Matrix.finrank_range_mulVecLin]
       change 0 < Module.finrank ℝ (LinearMap.range (A t).mulVecLin)
       apply Module.finrank_pos_iff.mpr
       apply nontrivial_of_ne (⟨(A t).col 0, by

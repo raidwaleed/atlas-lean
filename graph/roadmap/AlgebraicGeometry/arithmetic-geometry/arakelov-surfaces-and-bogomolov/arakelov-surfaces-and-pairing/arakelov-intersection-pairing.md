@@ -1,6 +1,6 @@
 # Arakelov intersection pairing on an arithmetic surface
 
-For two Arakelov divisors on a regular arithmetic surface $\mathcal{X}/\mathcal{O}_K$ with no common finite component, the Arakelov intersection pairing sums finite local intersection lengths weighted by $\log N(\mathfrak{p})$ and archimedean Arakelov–Green function evaluations across all complex embeddings.
+For two Arakelov divisors on a regular arithmetic surface $\mathcal{X}/\mathcal{O}_K$ with no common finite component, the Arakelov intersection pairing sums local intersection lengths at closed points $x$ weighted by $\log \#\kappa(x)$ and archimedean Arakelov–Green function evaluations across all complex embeddings.
 
 **Definition (Arakelov intersection pairing).** Let $\pi \colon \mathcal{X} \to \operatorname{Spec}\mathcal{O}_K$ be a regular arithmetic surface of generic genus $g \ge 1$, and let $D_1 = D_{1,\mathrm{fin}} + \sum_\sigma \lambda_{1,\sigma} F_\sigma$ and $D_2 = D_{2,\mathrm{fin}} + \sum_\sigma \lambda_{2,\sigma} F_\sigma$ be Arakelov divisors whose finite parts share no irreducible component. The **Arakelov intersection number** $(D_1 \cdot D_2)_{\mathrm{Ar}} \in \mathbb{R}$ is defined by
 

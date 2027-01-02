@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/astral-weighted-quartet-species-tree-estimation/tripartitions-determine-the-internal-nodes-of-a-tree.md"}], "id": "af_c2ea7568d28f752fbd1d112f", "object": [{"location": {"declaration": "Cslib.Bioinformatics.Phylogenetics.Splits.nodeTripartition_injective"}}]}

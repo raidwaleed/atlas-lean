@@ -1,5 +1,9 @@
 # Process quality and monitoring
 
+Mathematics Subject Classification (MSC2020): 62P30.
+
+- [Run lengths, acceptance sampling and measurement error in manufacturing: core results](run-lengths-acceptance-sampling-core-results.md)
+
 ## Process capability
 
 - [Process Capability Indices](process-capability-indices-2.md): population definitions.

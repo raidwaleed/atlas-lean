@@ -13,6 +13,7 @@ Here $\lambda_{D,k}(\Omega)$ is the $k$-th eigenvalue of $-\Delta$ with zero tra
 - [Energy form for mixed Dirichlet and Robin data](energy-form-for-mixed-dirichlet-and-robin-data.md)
 - [Mixed Laplacian eigenvalues by trial spaces](mixed-laplacian-eigenvalues-by-trial-spaces.md)
 - [Eigenvalue comparison under a larger Robin parameter](eigenvalue-comparison-under-a-larger-robin-parameter.md)
+- [Uniform energy and trace bounds for the first Robin modes](uniform-energy-and-trace-bounds-for-the-first-robin-modes.md)
 - [Eigenvalue comparison under a larger Dirichlet part](eigenvalue-comparison-under-a-larger-dirichlet-part.md)
 - [Successive constrained minima for mixed Laplacian eigenvalues](successive-constrained-minima-for-mixed-laplacian-eigenvalues.md)
 - [Maximum energy on the first mixed Laplacian eigenfunction span](maximum-energy-on-the-first-mixed-laplacian-eigenfunction-span.md)

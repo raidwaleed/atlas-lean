@@ -30,7 +30,7 @@ The source's claims beyond the statement above.
 ## Proof depends on
 
 - [Polynomial equations over the integers reduce to equations in free abelian wreath products](integer-polynomial-equations-reduce-to-free-abelian-wreath-products.md), for clause 1.
-- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md), for clause 1.
+- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md), for clause 1.
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [The Diophantine problem stays undecidable in wreath products with abelian or finite base](diophantine-problem-in-wreath-products-with-abelian-or-finite-base.md), for clause 2.
 

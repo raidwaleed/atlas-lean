@@ -64,7 +64,7 @@ example :
       (fromRows (N * E) !![1, 1]).rank ≠ 2 := by
   intro N f E J
   have hN : N.rank = 1 := by
-    rw [Matrix.rank_eq_finrank_span_cols]
+    rw [← Matrix.finrank_span_range_col]
     exact (linearIndependent_iff_card_eq_finrank_span.mp poolExamplePresentation.1).symm
   have hd := (hasFDerivAt_apply (𝕜 := ℝ) 0 (0 : Fin 2 → ℝ)).add
     (hasFDerivAt_apply (𝕜 := ℝ) 1 (0 : Fin 2 → ℝ))

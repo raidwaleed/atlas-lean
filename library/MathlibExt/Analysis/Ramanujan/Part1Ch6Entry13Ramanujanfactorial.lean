@@ -464,15 +464,8 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
       Summable leftTerm ∧ Summable rightTerm ∧
       ∑' j, leftTerm j = ∑' j, rightTerm j := by
   intro leftTerm rightTerm
-  have hx0 : x ≠ 0 := by
-    intro h
-    rw [h, abs_zero] at hx
-    linarith
-  have q_gt : (1:ℝ) < |x| := hx
-  have q_pos : (0:ℝ) < |x| := by linarith [abs_nonneg x]
-  have q1 : (1:ℝ) ≤ |x| := by linarith
+  have hx0 := abs_pos.mp (zero_lt_one.trans hx)
   set t : ℝ := x⁻¹ with ht_def
-  have ht0 : t ≠ 0 := inv_ne_zero hx0
   have hx_norm : (1:ℝ) < ‖x‖ := by rw [Real.norm_eq_abs]; exact hx
   have ht_norm : ‖t‖ < 1 := by
     rw [ht_def, norm_inv]
@@ -480,118 +473,17 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
   have hx_pow_ne_one : ∀ n : ℕ, n ≠ 0 → x ^ n ≠ 1 := by
     intro n hn h
     have habs : |x ^ n| = 1 := by rw [h, abs_one]
-    exact (ne_of_gt q_gt) ((abs_pow_eq_one x hn).mp habs)
+    exact hx.ne' ((abs_pow_eq_one x hn).mp habs)
   have hleft_ne : ∀ j : ℕ, x ^ (j + 1) - 1 ≠ 0 := fun j =>
     sub_ne_zero.mpr (hx_pow_ne_one (j + 1) (by omega))
   have hright_ne : ∀ j : ℕ,
       x ^ ((j + 1) ^ 2) * (x ^ (2 * (j + 1)) - 1) ≠ 0 := fun j =>
     mul_ne_zero (pow_ne_zero _ hx0) (sub_ne_zero.mpr (hx_pow_ne_one (2 * (j + 1)) (by omega)))
-  have hleft_summ : Summable leftTerm := by
-    show Summable (fun j : ℕ => (-1 : ℝ) ^ (j + 2) / (x ^ (j + 1) - 1))
-    have q_sub_pos : (0:ℝ) < |x| - 1 := by linarith
-    have hpow_ge : ∀ j : ℕ, (1:ℝ) ≤ |x| ^ j := fun j => one_le_pow₀ q1
-    have hgeo : Summable (fun j : ℕ => (1 / (|x| - 1)) * ((1:ℝ)/|x|) ^ j) := by
-      apply Summable.mul_left
-      apply summable_geometric_of_norm_lt_one
-      rw [Real.norm_eq_abs, abs_of_pos (by positivity : (0:ℝ) < 1/|x|)]
-      exact (div_lt_one q_pos).mpr q_gt
-    apply Summable.of_norm_bounded hgeo
-    intro j
-    have hden_pos : (0:ℝ) < |x| ^ (j+1) - 1 := by
-      have := one_lt_pow₀ q_gt (show j + 1 ≠ 0 by omega)
-      linarith
-    have hden2_pos : (0:ℝ) < (|x| - 1) * |x| ^ j := mul_pos q_sub_pos (pow_pos q_pos j)
-    have hle : (|x| - 1) * |x| ^ j ≤ |x| ^ (j+1) - 1 := by
-      have hj : (1:ℝ) ≤ |x| ^ j := hpow_ge j
-      have hsplit : |x| ^ (j+1) = |x| ^ j * |x| := pow_succ |x| j
-      nlinarith
-    have h1 : ‖(-1 : ℝ) ^ (j + 2) / (x ^ (j + 1) - 1)‖ = 1 / |x ^ (j+1) - 1| := by
-      rw [norm_div, norm_pow]
-      simp [Real.norm_eq_abs]
-    rw [h1]
-    have hab : |x| ^ (j+1) - 1 ≤ |x ^ (j+1) - 1| := by
-      have h := abs_sub_abs_le_abs_sub (x ^ (j+1)) (1:ℝ)
-      rw [abs_one, abs_pow] at h
-      exact h
-    have h2 : (1:ℝ) / |x ^ (j+1) - 1| ≤ 1 / (|x| ^ (j+1) - 1) :=
-      one_div_le_one_div_of_le hden_pos hab
-    have h5 : (1:ℝ) / ((|x| - 1) * |x| ^ j) = (1 / (|x| - 1)) * ((1:ℝ)/|x|) ^ j := by
-      rw [div_pow, one_pow]
-      field_simp
-    have h4 : (1:ℝ) / (|x| ^ (j+1) - 1) ≤ 1 / ((|x| - 1) * |x| ^ j) :=
-      one_div_le_one_div_of_le hden2_pos hle
-    rw [← h5]
-    linarith
-  have hright_summ : Summable rightTerm := by
-    show Summable (fun j : ℕ =>
-      ((-1 : ℝ) ^ (j + 2) * (x ^ (2 * (j + 1)) + 1)) /
-        (x ^ ((j + 1) ^ 2) * (x ^ (2 * (j + 1)) - 1)))
-    have q2_gt : (1:ℝ) < |x| ^ 2 := one_lt_pow₀ q_gt (by norm_num)
-    have q2sub_pos : (0:ℝ) < |x|^2 - 1 := by linarith
-    have hgeo : Summable (fun j : ℕ => ((|x|^2 + 1) / (|x|^2 - 1)) * ((1:ℝ)/|x|) ^ j) := by
-      apply Summable.mul_left
-      apply summable_geometric_of_norm_lt_one
-      rw [Real.norm_eq_abs, abs_of_pos (by positivity : (0:ℝ) < 1/|x|)]
-      exact (div_lt_one q_pos).mpr q_gt
-    apply Summable.of_norm_bounded hgeo
-    intro j
-    have hpow2k_gt : (1:ℝ) < |x|^(2*(j+1)) := one_lt_pow₀ q_gt (by omega)
-    have hden1_pos : (0:ℝ) < |x|^(2*(j+1)) - 1 := by linarith
-    have hdenx_pos : (0:ℝ) < |x|^((j+1)^2) := pow_pos q_pos _
-    have hBA : |x|^2 ≤ |x|^(2*(j+1)) := pow_le_pow_right₀ q1 (by omega)
-    have hratio : (|x|^(2*(j+1)) + 1) / (|x|^(2*(j+1)) - 1)
-        ≤ (|x|^2 + 1) / (|x|^2 - 1) := by
-      rw [le_div_iff₀ q2sub_pos, div_mul_eq_mul_div, div_le_iff₀ hden1_pos]
-      nlinarith [hBA, hpow2k_gt, q2_gt]
-    have hnum : |x ^ (2*(j+1)) + 1| ≤ |x|^(2*(j+1)) + 1 := by
-      calc |x ^ (2*(j+1)) + 1| ≤ |x ^ (2*(j+1))| + |1| := abs_add_le _ _
-      _ = |x|^(2*(j+1)) + 1 := by rw [abs_one, abs_pow]
-    have hden1 : |x|^(2*(j+1)) - 1 ≤ |x ^ (2*(j+1)) - 1| := by
-      have h := abs_sub_abs_le_abs_sub (x ^ (2*(j+1))) (1:ℝ)
-      rw [abs_one, abs_pow] at h
-      exact h
-    have hden_abs_pos : (0:ℝ) < |x ^ (2*(j+1)) - 1| := lt_of_lt_of_le hden1_pos hden1
-    have h1 : ‖(-1 : ℝ) ^ (j + 2)‖ = 1 := by simp
-    have hnorm_eq : ‖(-1 : ℝ) ^ (j + 2) * (x ^ (2 * (j + 1)) + 1) /
-          (x ^ ((j + 1) ^ 2) * (x ^ (2 * (j + 1)) - 1))‖
-        = |x ^ (2*(j+1)) + 1| / (|x|^((j+1)^2) * |x ^ (2*(j+1)) - 1|) := by
-      rw [norm_div, norm_mul, h1, one_mul, norm_mul, norm_pow,
-        Real.norm_eq_abs, Real.norm_eq_abs, Real.norm_eq_abs]
-    rw [hnorm_eq]
-    have hbase0 : (0:ℝ) ≤ (1:ℝ)/|x| := by positivity
-    have hbase1 : (1:ℝ)/|x| ≤ 1 := le_of_lt ((div_lt_one q_pos).mpr q_gt)
-    have hj_le : j ≤ (j+1)^2 := by nlinarith
-    have hpow_le : ((1:ℝ)/|x|)^((j+1)^2) ≤ ((1:ℝ)/|x|)^j :=
-      pow_le_pow_of_le_one hbase0 hbase1 hj_le
-    have hpow_eq : (1:ℝ) / |x|^((j+1)^2) = ((1:ℝ)/|x|)^((j+1)^2) := by
-      rw [div_pow, one_pow]
-    have hNUM_nonneg : (0:ℝ) ≤ |x|^(2*(j+1)) + 1 := by positivity
-    have hle1 : |x ^ (2*(j+1)) + 1| / |x ^ (2*(j+1)) - 1|
-        ≤ (|x|^(2*(j+1)) + 1) / (|x|^(2*(j+1)) - 1) :=
-      calc |x ^ (2*(j+1)) + 1| / |x ^ (2*(j+1)) - 1|
-          ≤ (|x|^(2*(j+1)) + 1) / |x ^ (2*(j+1)) - 1| :=
-            div_le_div_of_nonneg_right hnum (le_of_lt hden_abs_pos)
-        _ ≤ (|x|^(2*(j+1)) + 1) / (|x|^(2*(j+1)) - 1) :=
-            div_le_div_of_nonneg_left hNUM_nonneg hden1_pos hden1
-    have hfrac : |x ^ (2*(j+1)) + 1| / (|x|^((j+1)^2) * |x ^ (2*(j+1)) - 1|)
-        = (|x ^ (2*(j+1)) + 1| / |x ^ (2*(j+1)) - 1|) * (1 / |x|^((j+1)^2)) := by
-      field_simp
-    rw [hfrac, hpow_eq]
-    calc (|x ^ (2*(j+1)) + 1| / |x ^ (2*(j+1)) - 1|) * ((1:ℝ)/|x|)^((j+1)^2)
-        ≤ ((|x|^(2*(j+1)) + 1) / (|x|^(2*(j+1)) - 1)) * ((1:ℝ)/|x|)^((j+1)^2) := by
-          apply mul_le_mul_of_nonneg_right hle1 (pow_nonneg hbase0 _)
-      _ ≤ ((|x|^2 + 1) / (|x|^2 - 1)) * ((1:ℝ)/|x|)^((j+1)^2) := by
-          apply mul_le_mul_of_nonneg_right hratio (pow_nonneg hbase0 _)
-      _ ≤ ((|x|^2 + 1) / (|x|^2 - 1)) * ((1:ℝ)/|x|)^j := by
-          apply mul_le_mul_of_nonneg_left hpow_le (le_of_lt (div_pos (by positivity) q2sub_pos))
-  -- t-powers nonzero and one-sub facts
   have hx_pow_ne : ∀ n : ℕ, x ^ n ≠ 0 := fun n => pow_ne_zero n hx0
-  have ht_pow_ne : ∀ n : ℕ, t ^ n ≠ 0 := fun n => pow_ne_zero n ht0
   have hleft_eq : ∀ j : ℕ, leftTerm j
       = (-1:ℝ)^(j+2) * (t^(j+1) / (1 - t^(j+1))) := by
     intro j
-    show (-1:ℝ)^(j+2) / (x^(j+1) - 1)
-      = (-1:ℝ)^(j+2) * (t^(j+1) / (1 - t^(j+1)))
+    unfold leftTerm
     have htp : t^(j+1) = (x^(j+1))⁻¹ := by rw [ht_def, inv_pow]
     rw [htp]
     have hxj : x^(j+1) ≠ 0 := hx_pow_ne _
@@ -601,8 +493,7 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
   have hright_eq : ∀ j : ℕ, rightTerm j
       = (-1:ℝ)^(j+2) * (t^((j+1)^2) * (1 + t^(2*(j+1))) / (1 - t^(2*(j+1)))) := by
     intro j
-    show ((-1:ℝ)^(j+2) * (x^(2*(j+1)) + 1)) / (x^((j+1)^2) * (x^(2*(j+1)) - 1))
-      = (-1:ℝ)^(j+2) * (t^((j+1)^2) * (1 + t^(2*(j+1))) / (1 - t^(2*(j+1))))
+    unfold rightTerm
     have htp1 : t^((j+1)^2) = (x^((j+1)^2))⁻¹ := by rw [ht_def, inv_pow]
     have htp2 : t^(2*(j+1)) = (x^(2*(j+1)))⁻¹ := by rw [ht_def, inv_pow]
     rw [htp1, htp2]
@@ -611,34 +502,16 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
     have h1 : (1:ℝ) - (x^(2*(j+1)))⁻¹ ≠ 0 :=
       sub_ne_zero.mpr (inv_ne_one.mpr (hx_pow_ne_one (2 * (j + 1)) (by omega))).symm
     field_simp
-  have hLre : (∑' j : ℕ, leftTerm j)
-      = ∑' k : ℕ+, signW k * (t ^ (k:ℕ) / (1 - t ^ (k:ℕ))) := by
-    have e1 : (∑' j : ℕ, leftTerm j)
-        = ∑' j : ℕ, ((-1:ℝ)^(j+1+1) * (t^(j+1) / (1 - t^(j+1)))) :=
-      tsum_congr hleft_eq
-    have e2 : (∑' j : ℕ, ((-1:ℝ)^(j+1+1) * (t^(j+1) / (1 - t^(j+1)))))
-        = ∑' k : ℕ+, ((-1:ℝ)^((k:ℕ)+1) * (t^((k:ℕ)) / (1 - t^((k:ℕ))))) := by
-      have hlem := tsum_pnat_eq_tsum_succ (M := ℝ)
-        (f := fun n : ℕ => (-1:ℝ)^(n+1) * (t^n / (1 - t^n)))
-      rw [← hlem]
-    rw [e1, e2]
-    rfl
-  have hRre : (∑' j : ℕ, rightTerm j) = ∑' k : ℕ+, singleR t k := by
-    have e1 : (∑' j : ℕ, rightTerm j)
-        = ∑' j : ℕ, ((-1:ℝ)^(j+1+1) * (t^((j+1)^2) * (1 + t^(2*(j+1))) / (1 - t^(2*(j+1))))) :=
-      tsum_congr hright_eq
-    have e2 : (∑' j : ℕ, ((-1:ℝ)^(j+1+1) * (t^((j+1)^2) * (1 + t^(2*(j+1))) / (1 - t^(2*(j+1))))))
-        = ∑' k : ℕ+, ((-1:ℝ)^((k:ℕ)+1) * (t^((k:ℕ)^2) * (1 + t^(2*(k:ℕ))) / (1 - t^(2*(k:ℕ))))) := by
-      have hlem := tsum_pnat_eq_tsum_succ (M := ℝ)
-        (f := fun n : ℕ => (-1:ℝ)^(n+1) * (t^(n^2) * (1 + t^(2*n)) / (1 - t^(2*n))))
-      rw [← hlem]
-    rw [e1, e2]
-    rfl
-  have hTeq := t_main_eq2 ht_norm
-  have heq : (∑' j : ℕ, leftTerm j) = ∑' j : ℕ, rightTerm j := by
-    rw [hLre, hRre]
-    exact hTeq
-  exact ⟨hleft_ne, hright_ne, hleft_summ, hright_summ, heq⟩
+  -- Both single series are row sums of the summable double series above.
+  let L := fun k : ℕ+ => signW k * (t ^ (k : ℕ) / (1 - t ^ (k : ℕ)))
+  have hL : Summable L := (dblL_summable ht_norm).prod.congr (inner_eq ht_norm)
+  have hR : Summable (singleR t) := (dblR_summable ht_norm).prod.congr (per_k_R ht_norm)
+  let e := Equiv.pnatEquivNat.symm
+  have hl : leftTerm = L ∘ e := funext hleft_eq
+  have hr : rightTerm = singleR t ∘ e := funext hright_eq
+  rw [hl, hr]
+  refine ⟨hleft_ne, hright_ne, hL.comp_injective e.injective, hR.comp_injective e.injective, ?_⟩
+  exact (e.tsum_eq L).trans ((t_main_eq2 ht_norm).trans (e.tsum_eq (singleR t)).symm)
 
 end
 

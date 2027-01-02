@@ -445,9 +445,9 @@ theorem exists_nonneg_weights_iff_mem_hull (B : Matrix V E ℝ) (x : E → ℝ) 
     have hmem : (fun v => signedIncidenceMatrix B x v e) ∈
         PointedCone.hull ℝ (Set.range fun e v => signedIncidenceMatrix B x v e) :=
       Submodule.subset_span ⟨e, rfl⟩
-    exact Submodule.smul_mem _ (⟨_, hc⟩ : {c : ℝ // 0 ≤ c}) hmem
+    exact Submodule.smul_mem _ (⟨_, hc⟩ : Nonneg ℝ) hmem
   · intro hw
-    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun {c : ℝ // 0 ≤ c}).1 hw
+    obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun (Nonneg ℝ)).1 hw
     refine ⟨fun e => (c e : ℝ) / |Real.sin (x e)|,
       fun e => div_nonneg (c e).2 (abs_nonneg _), ?_⟩
     have hcs : ∀ e, (c e) • (fun v => signedIncidenceMatrix B x v e) =

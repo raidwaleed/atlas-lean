@@ -20,7 +20,7 @@ $$
 
 the *standard realizability topos* on $A$. The *effective topos* is $\mathbf{Eff} = \mathbf{RT}(\mathcal K_1)$, for [Kleene's first model](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/kleene-first-model.md) $\mathcal K_1$.
 
-The name records that $\mathbf{RT}(A)$ is an [elementary topos](../elementary-toposes/is-topos.md), although $\mathbf{Ass}(A)$ is not even exact; the source calls this non-trivial and refers to Freyd and Scedrov for a proof given for $\mathcal K_1$ that adapts to a general partial combinatory algebra. The functor $I : \mathbf{Ass}(A) \to \mathbf{RT}(A)$ is full and faithful and preserves exponentials, finite sums and the natural number object. The global-sections functor $\mathbf{RT}(A)(1, -)$ has the right adjoint $I \nabla$.
+The name records that $\mathbf{RT}(A)$ is an [elementary topos](../elementary-toposes/is-topos.md); the source calls this non-trivial and refers to Freyd and Scedrov for a proof given for $\mathcal K_1$ that adapts to a general partial combinatory algebra. The functor $I : \mathbf{Ass}(A) \to \mathbf{RT}(A)$ is full and faithful and preserves exponentials, finite sums and the natural number object. The global-sections functor $\mathbf{RT}(A)(1, -)$ has the right adjoint $I \nabla$.
 
 **Background remarks (not part of the definition).**
 
@@ -41,8 +41,9 @@ None.
 
 ## Expansion
 
-- Construct the exact completion of assemblies and relate this presentation to the tripos-to-topos construction; separate the proof that it satisfies the elementary topos axioms from the description of its objects.
-- State as separate results the identification of the projectives of $\mathbf{RT}(A)$ with partitioned assemblies and the resulting equivalence $\mathrm{EC}(\mathbf{Ass}(A)) \simeq \mathbf{PAsm}(A)_{\mathrm{ex}}$, both with the axiom of choice as a hypothesis.
+- Define a category to be regular when it has finite limits and coequalizers of kernel pairs and the pullback of a regular epimorphism along any morphism is a regular epimorphism (Longley, 1994, Definition 1.2.9).
+- Define a functor between regular categories to be exact when it preserves finite limits and coequalizers of kernel pairs (Longley, 1994, Section 1.2.2, the paragraph after Proposition 1.2.12).
+- Prove that $\mathbf{RT}(A)$ is an elementary topos (used without proof in Longley, 1994, the paragraph after Definition 1.3.7, citing Freyd and Scedrov, *Categories, Allegories*, §2.4).
 
 ## Sources
 

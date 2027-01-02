@@ -16,7 +16,7 @@ The sampled genealogy uses `none` for no sampled leaves and `some H` for an orde
 
 The [infinite-origin law](node-depth-law-with-infinite-time-of-origin.md), [random-origin posterior law](posterior-law-of-critical-branching-origin.md), and coalescence-time moments have separate articles.
 
-## Expansion
+## Proof sketch
 
 Independent sampling produces geometric gaps between consecutive sampled labels in the planar population. The source computes the conditional joint distribution of the consecutive sampled depths and identifies it with the fully sampled rate-$p$ genealogy. This is the fixed-origin result stated here.
 

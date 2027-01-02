@@ -114,14 +114,14 @@ variable {X' Y' Z' : C} {f' : X' ⟶ Y'} {g' : Y' ⟶ Z'}
 lemma kernelCokernelCompObstruction_naturality (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     (hf : f ≫ b = a ≫ f') (hg : g ≫ c = b ≫ g') :
     kernel.map g g' b c hg ≫ kernelCokernelCompObstruction f' g' =
-      kernelCokernelCompObstruction f g ≫ cokernel.map f f' a b hf := by
+      kernelCokernelCompObstruction f g ≫ cokernel.map f f' a b hf.symm := by
   simp [kernelCokernelCompObstruction, kernel.map, cokernel.map, Category.assoc]
 
 /-- The native negative connecting maps commute with the original kernel and cokernel maps. -/
 lemma kernelCokernelCompSequence_delta_naturality (a : X ⟶ X') (b : Y ⟶ Y') (c : Z ⟶ Z')
     (hf : f ≫ b = a ≫ f') (hg : g ≫ c = b ≫ g') :
     kernel.map g g' b c hg ≫ kernelCokernelCompSequence.δ f' g' =
-      kernelCokernelCompSequence.δ f g ≫ cokernel.map f f' a b hf := by
+      kernelCokernelCompSequence.δ f g ≫ cokernel.map f f' a b hf.symm := by
   rw [kernelCokernelCompSequence_delta, kernelCokernelCompSequence_delta,
     Preadditive.comp_neg, Preadditive.neg_comp,
     kernelCokernelCompObstruction_naturality f g a b c hf hg]

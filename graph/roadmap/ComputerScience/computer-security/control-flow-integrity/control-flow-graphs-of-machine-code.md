@@ -13,10 +13,6 @@ Let $M_c$ be a code memory of the [machine under attack](machine-code-under-atta
 A *destination* is a successor of a computed jump. By condition 6 the destinations fall into equivalence classes, each named by an identifier (ID), and $\mathrm{dst}(w)$
 is the ID of the successors of the computed jump at $w$.
 
-## Depends on
-
-- [Machine code under a memory-corrupting attacker](machine-code-under-attack.md)
-
 ## Sources
 
 - M. Abadi, M. Budiu, Ú. Erlingsson and J. Ligatti, "Control-flow integrity: principles, implementations, and applications", *ACM Transactions on Information and System Security* 13(1), 2009; author version of February 2007 at <https://cseweb.ucsd.edu/~dstefan/cse127-winter19/papers/abadi:cfi.pdf>: Section 6.3, the properties (1)–(6) of a CFG, destinations and IDs.

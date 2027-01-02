@@ -108,40 +108,9 @@ respectively second, entry is present. -/
 theorem bandedFrom_final : ∀ (A : Alignment α) (i j : ℕ),
     bandedFrom w i j A = true →
     |(i + (A.filterMap Prod.fst).length : ℤ)
-      - (j + (A.filterMap Prod.snd).length)| ≤ (w : ℤ)
-  | [], i, j, h => by
-      simp only [bandedFrom] at h
-      have h' : |(i : ℤ) - (j : ℤ)| ≤ (w : ℤ) := of_decide_eq_true h
-      simpa using h'
-  | (some a, some b) :: A, i, j, h => by
-      simp only [bandedFrom] at h
-      rw [Bool.and_eq_true] at h
-      have ih := bandedFrom_final A (i + 1) (j + 1) h.2
-      simp only [List.filterMap_cons, List.length_cons] at ⊢
-      convert ih using 2
-      push_cast
-      ring
-  | (some a, none) :: A, i, j, h => by
-      simp only [bandedFrom] at h
-      rw [Bool.and_eq_true] at h
-      have ih := bandedFrom_final A (i + 1) j h.2
-      simp only [List.filterMap_cons, List.length_cons] at ⊢
-      convert ih using 2
-      push_cast
-      ring
-  | (none, some b) :: A, i, j, h => by
-      simp only [bandedFrom] at h
-      rw [Bool.and_eq_true] at h
-      have ih := bandedFrom_final A i (j + 1) h.2
-      simp only [List.filterMap_cons, List.length_cons] at ⊢
-      convert ih using 2
-      push_cast
-      ring
-  | (none, none) :: A, i, j, h => by
-      simp only [bandedFrom] at h
-      rw [Bool.and_eq_true] at h
-      have ih := bandedFrom_final A i j h.2
-      simpa only [List.filterMap_cons] using ih
+      - (j + (A.filterMap Prod.snd).length)| ≤ (w : ℤ) := by
+  intro A i j h
+  fun_induction bandedFrom w i j A <;> grind [abs_le]
 
 /-- **Banded alignments force close lengths.** Let $w \in \mathbb{N}$. If $A$ is a valid alignment
 of sequences $x$ and $y$ and $A$ is banded with width $w$, then the lengths of $x$ and $y$ differ
@@ -168,47 +137,10 @@ alignment of $x$ and $y$ is a valid alignment of $x$ and $y$: none of its column
 gaps, and deleting the gaps from its first and second rows gives $x$ and $y$ respectively. -/
 theorem isAlignment_diagAlign (xs ys : List α) :
     IsAlignment (diagAlign xs ys) xs ys := by
-  induction xs generalizing ys with
-  | nil =>
-      cases ys with
-      | nil => exact ⟨by simp [diagAlign], rfl, rfl⟩
-      | cons b ys =>
-          refine ⟨?_, ?_, ?_⟩
-          · intro c hc
-            simp only [diagAlign] at hc
-            rw [List.mem_map] at hc
-            obtain ⟨b', _, rfl⟩ := hc
-            simp
-          · simp only [diagAlign]
-            simp [List.filterMap_map]
-          · simp only [diagAlign]
-            simp [List.filterMap_map]
-  | cons a xs ih =>
-      cases ys with
-      | nil =>
-          refine ⟨?_, ?_, ?_⟩
-          · intro c hc
-            simp only [diagAlign] at hc
-            rw [List.mem_map] at hc
-            obtain ⟨a', _, rfl⟩ := hc
-            simp
-          · simp only [diagAlign]
-            simp [List.filterMap_map]
-          · simp only [diagAlign]
-            simp [List.filterMap_map]
-      | cons b ys =>
-          have ih' := ih ys
-          refine ⟨?_, ?_, ?_⟩
-          · intro c hc
-            simp only [diagAlign] at hc
-            rw [List.mem_cons] at hc
-            rcases hc with rfl | hc
-            · simp
-            · exact ih'.1 c hc
-          · simp only [diagAlign]
-            simp [ih'.2.1]
-          · simp only [diagAlign]
-            simp [ih'.2.2]
+  fun_induction diagAlign xs ys with
+  | case3 a xs b ys ih =>
+      exact ⟨by simpa using ih.1, by simp [ih.2.1], by simp [ih.2.2]⟩
+  | _ => simp [IsAlignment, List.filterMap_map]
 
 /-- **Second-sequence gap columns stay in the band if both endpoints do.** Let
 $w, i, j \in \mathbb{N}$, let $y$ be a list of length $n$, and let $A$ be the alignment with one
@@ -219,32 +151,12 @@ theorem bandedFrom_map_gapY : ∀ (ys : List α) (i j : ℕ),
     |(i : ℤ) - (j : ℤ)| ≤ (w : ℤ) →
     |(i : ℤ) - (j + ys.length)| ≤ (w : ℤ) →
     bandedFrom w i j (ys.map (fun b => (none, some b))) = true
-  | [], i, j, h0, _ => by
-      simp only [List.map_nil, bandedFrom]
-      exact decide_eq_true_eq.mpr h0
+  | [], i, j, h0, _ => by simpa [bandedFrom] using h0
   | b :: ys, i, j, h0, hend => by
-      change bandedFrom w i j
-        ((none, some b) :: ys.map (fun b => (none, some b))) = true
-      simp only [bandedFrom, Bool.and_eq_true]
-      refine ⟨decide_eq_true_eq.mpr h0, ?_⟩
-      apply bandedFrom_map_gapY ys i (j + 1)
-      · have hcast : ((i : ℤ) - ((j + 1 : ℕ) : ℤ))
-            = ((i : ℤ) - (j : ℤ)) - (1 : ℤ) := by
-          push_cast
-          ring
-        rw [hcast]
-        exact abs_le_of_between (a := (i : ℤ) - (j : ℤ))
-          (d := ((b :: ys).length : ℤ)) (t := (1 : ℤ)) (w := (w : ℤ)) h0 (by
-            have hcast2 : ((i : ℤ) - (j : ℤ)) - ((b :: ys).length : ℤ)
-                = (i : ℤ) - (j + (b :: ys).length) := by
-              ring
-            rw [hcast2]
-            exact hend) (by norm_num) (by simp)
-      · have hlen : (b :: ys).length = ys.length + 1 := rfl
-        rw [hlen] at hend
-        convert hend using 2
-        push_cast
-        ring
+      have h1 := abs_le_of_between (t := 1) h0 (by rwa [sub_sub]) one_pos.le (by simp)
+      have ih := bandedFrom_map_gapY ys i (j + 1) (by rwa [Nat.cast_succ, ← sub_sub])
+        (by grind)
+      simp [bandedFrom, h0, ih]
 
 /-- **First-sequence gap columns stay in the band if both endpoints do.** Let
 $w, i, j \in \mathbb{N}$, let $x$ be a list of length $n$, and let $A$ be the alignment with one
@@ -255,32 +167,13 @@ theorem bandedFrom_map_gapX : ∀ (xs : List α) (i j : ℕ),
     |(i : ℤ) - (j : ℤ)| ≤ (w : ℤ) →
     |(i + xs.length : ℤ) - (j : ℤ)| ≤ (w : ℤ) →
     bandedFrom w i j (xs.map (fun a => (some a, none))) = true
-  | [], i, j, h0, _ => by
-      simp only [List.map_nil, bandedFrom]
-      exact decide_eq_true_eq.mpr h0
+  | [], i, j, h0, _ => by simpa [bandedFrom] using h0
   | a :: xs, i, j, h0, hend => by
-      change bandedFrom w i j
-        ((some a, none) :: xs.map (fun a => (some a, none))) = true
-      simp only [bandedFrom, Bool.and_eq_true]
-      refine ⟨decide_eq_true_eq.mpr h0, ?_⟩
-      apply bandedFrom_map_gapX xs (i + 1) j
-      · have hcast : (((i + 1 : ℕ) : ℤ) - (j : ℤ))
-            = ((i : ℤ) - (j : ℤ)) + (1 : ℤ) := by
-          push_cast
-          ring
-        rw [hcast]
-        exact abs_le_of_between_add (a := (i : ℤ) - (j : ℤ))
-          (d := ((a :: xs).length : ℤ)) (t := (1 : ℤ)) (w := (w : ℤ)) h0 (by
-            have hcast2 : ((i : ℤ) - (j : ℤ)) + ((a :: xs).length : ℤ)
-                = (i + (a :: xs).length : ℤ) - (j : ℤ) := by
-              ring
-            rw [hcast2]
-            exact hend) (by norm_num) (by simp)
-      · have hlen : (a :: xs).length = xs.length + 1 := rfl
-        rw [hlen] at hend
-        convert hend using 2
-        push_cast
-        ring
+      have h1 := abs_le_of_between_add (t := 1) h0 (by rwa [sub_add_eq_add_sub]) one_pos.le
+        (by simp)
+      have ih := bandedFrom_map_gapX xs (i + 1) j
+        (by rwa [Nat.cast_succ, ← sub_add_eq_add_sub]) (by grind)
+      simp [bandedFrom, h0, ih]
 
 /-- **The diagonal alignment stays in the band if both endpoints do.** Let $w, i, j \in \mathbb{N}$
 and let $x$, $y$ be lists of lengths $m$ and $n$. If $|i - j| \le w$ and
@@ -292,31 +185,12 @@ theorem bandedFrom_diagAlign : ∀ (i j : ℕ) (xs ys : List α),
     |(i : ℤ) - (j : ℤ)| ≤ (w : ℤ) →
     |(i + xs.length : ℤ) - (j + ys.length)| ≤ (w : ℤ) →
     bandedFrom w i j (diagAlign xs ys) = true
-  | i, j, [], ys, h0, hend => by
-      simp only [diagAlign]
-      apply bandedFrom_map_gapY w ys i j h0
-      simpa using hend
-  | i, j, a :: xs, [], h0, hend => by
-      simp only [diagAlign]
-      exact bandedFrom_map_gapX w (a :: xs) i j h0 hend
+  | i, j, [], ys, h0, hend => bandedFrom_map_gapY w ys i j h0 (by simpa using hend)
+  | i, j, a :: xs, [], h0, hend => bandedFrom_map_gapX w (a :: xs) i j h0 (by simpa using hend)
   | i, j, a :: xs, b :: ys, h0, hend => by
-      simp only [diagAlign, bandedFrom, Bool.and_eq_true]
-      refine ⟨decide_eq_true_eq.mpr h0, ?_⟩
-      apply bandedFrom_diagAlign (i + 1) (j + 1) xs ys
-      · have hcast : (((i + 1 : ℕ) : ℤ) - ((j + 1 : ℕ) : ℤ)) = (i : ℤ) - (j : ℤ) := by
-          push_cast
-          ring
-        rw [hcast]
-        exact h0
-      · have hlen1 : (a :: xs).length = xs.length + 1 := rfl
-        have hlen2 : (b :: ys).length = ys.length + 1 := rfl
-        rw [hlen1, hlen2] at hend
-        have hcast : (((i + 1 : ℕ) : ℤ) + xs.length - (((j + 1 : ℕ) : ℤ) + ys.length))
-            = ((i : ℤ) + (xs.length + 1) - ((j : ℤ) + (ys.length + 1))) := by
-          push_cast
-          ring
-        rw [hcast]
-        exact hend
+      have ih := bandedFrom_diagAlign (i + 1) (j + 1) xs ys
+      simp only [abs_le, List.length_cons, diagAlign, bandedFrom] at *
+      simp [h0, ih (by omega) (by omega)]
 
 /-- **The diagonal alignment is $w$-banded if lengths differ by at most $w$.** Let
 $w \in \mathbb{N}$. If two sequences $x$ and $y$ have lengths differing by at most $w$, that is
@@ -339,37 +213,26 @@ def bandedScore (xs ys : List α) : Option ℤ :=
   List.argmax id (((alignments xs ys).filter (fun A => bandedFrom w 0 0 A)).map
     (alignmentScore σ gap))
 
-/-- A valid alignment of `xs` and `ys` that is banded with width `w` belongs to the
-filtered enumeration over which `bandedScore` maximizes. -/
-private theorem mem_filter_bandedFrom {xs ys : List α} {A : Alignment α}
-    (hA : IsAlignment A xs ys) (hb : IsBanded w A) :
-    A ∈ (alignments xs ys).filter (fun A => bandedFrom w 0 0 A) :=
-  List.mem_filter.mpr ⟨(mem_alignments _ _ _).mpr hA, hb⟩
+/-- The scores over which `bandedScore` maximizes are exactly the scores of the valid
+alignments of `xs` and `ys` that are banded with width `w`. -/
+private theorem mem_bandedScores {xs ys : List α} {s : ℤ} :
+    s ∈ ((alignments xs ys).filter (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap) ↔
+      ∃ A, IsAlignment A xs ys ∧ IsBanded w A ∧ alignmentScore σ gap A = s := by
+  simp [mem_alignments, IsBanded, and_assoc]
 
 /-- Every valid alignment within width `w` scores at most `s` when the banded
 score of its rows is `some s`. -/
 theorem alignmentScore_le_bandedScore {xs ys : List α} {A : Alignment α} {s : ℤ}
     (hA : IsAlignment A xs ys) (hb : IsBanded w A)
-    (h : bandedScore σ gap w xs ys = some s) : alignmentScore σ gap A ≤ s := by
-  have hmem := mem_filter_bandedFrom w hA hb
-  have hmem_argmax : s ∈ List.argmax id (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-    Option.mem_def.2 h
-  exact List.le_of_mem_argmax (f := id)
-    (List.mem_map_of_mem (f := alignmentScore σ gap) hmem) hmem_argmax
+    (h : bandedScore σ gap w xs ys = some s) : alignmentScore σ gap A ≤ s :=
+  List.le_of_mem_argmax (f := id) ((mem_bandedScores σ gap w).mpr ⟨A, hA, hb, rfl⟩) h
 
 /-- If the banded score of `xs` and `ys` is `some s`, a valid alignment of those
 rows stays within width `w` and has score `s`. -/
 theorem exists_banded_eq_bandedScore {xs ys : List α} {s : ℤ}
     (h : bandedScore σ gap w xs ys = some s) :
-    ∃ A, IsAlignment A xs ys ∧ IsBanded w A ∧ alignmentScore σ gap A = s := by
-  have hmem : s ∈ (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-    List.argmax_mem (Option.mem_def.2 h)
-  rw [List.mem_map] at hmem
-  obtain ⟨A, hA, hAscore⟩ := hmem
-  rw [List.mem_filter] at hA
-  exact ⟨A, (mem_alignments _ _ _).mp hA.1, hA.2, hAscore⟩
+    ∃ A, IsAlignment A xs ys ∧ IsBanded w A ∧ alignmentScore σ gap A = s :=
+  (mem_bandedScores σ gap w).mp (List.argmax_mem h)
 
 /-- **The banded score is at most the Needleman–Wunsch score.** Let $\sigma$ be an integer
 substitution score on an alphabet, $g$ an integer gap score and $w \in \mathbb{N}$ a band
@@ -378,8 +241,7 @@ $x$ and $y$ (under $\sigma$, $g$ and width $w$) is defined and equals $s$, then 
 the Needleman–Wunsch score of $x$ and $y$. -/
 theorem bandedScore_le_nwScore {xs ys : List α} {s : ℤ}
     (h : bandedScore σ gap w xs ys = some s) : s ≤ nwScore σ gap xs ys := by
-  obtain ⟨A, hA, -, hscore⟩ := exists_banded_eq_bandedScore σ gap w h
-  rw [← hscore]
+  obtain ⟨A, hA, -, rfl⟩ := exists_banded_eq_bandedScore σ gap w h
   exact alignmentScore_le_nwScore σ gap xs ys A hA
 
 /-- If some valid alignment of `xs` and `ys` is banded with width `w`, then the banded
@@ -388,14 +250,10 @@ private theorem exists_bandedScore_eq_some {xs ys : List α}
     (h : ∃ A, IsAlignment A xs ys ∧ IsBanded w A) :
     ∃ s, bandedScore σ gap w xs ys = some s := by
   obtain ⟨A, hA, hb⟩ := h
-  cases harg : List.argmax id (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) with
-  | none =>
-      have hmem := List.mem_map_of_mem (f := alignmentScore σ gap)
-        (mem_filter_bandedFrom w hA hb)
-      rw [List.argmax_eq_none.mp harg] at hmem
-      exact absurd hmem (by simp)
-  | some s => exact ⟨s, harg⟩
+  refine Option.ne_none_iff_exists'.mp fun hnone => ?_
+  have hmem := (mem_bandedScores σ gap w).mpr ⟨A, hA, hb, rfl⟩
+  rw [List.argmax_eq_none.mp hnone] at hmem
+  simp at hmem
 
 /-- **Banded alignment is exact when some optimal alignment is banded.** Let $\sigma$ be an
 integer substitution score on an alphabet, $g$ an integer gap score and $w \in \mathbb{N}$ a
@@ -409,13 +267,8 @@ theorem bandedScore_eq_nwScore_of_banded_optimal {xs ys : List α}
     bandedScore σ gap w xs ys = some (nwScore σ gap xs ys) := by
   obtain ⟨A, hA, hb, hscore⟩ := h
   obtain ⟨s, hs⟩ := exists_bandedScore_eq_some σ gap w ⟨A, hA, hb⟩
-  have hle : s ≤ nwScore σ gap xs ys := bandedScore_le_nwScore σ gap w hs
-  have hge : nwScore σ gap xs ys ≤ s := by
-    rw [← hscore]
-    exact alignmentScore_le_bandedScore σ gap w hA hb hs
-  have hseq : s = nwScore σ gap xs ys := le_antisymm hle hge
-  rw [hseq] at hs
-  exact hs
+  rw [hs, le_antisymm (bandedScore_le_nwScore σ gap w hs)
+    (hscore ▸ alignmentScore_le_bandedScore σ gap w hA hb hs)]
 
 /-- **No banded score when the lengths differ by more than the band width.** Let $\sigma$ be
 an integer substitution score on an alphabet, $g$ an integer gap score and $w \in \mathbb{N}$ a
@@ -425,13 +278,9 @@ no alignment of $x$ and $y$ is banded with width $w$. -/
 theorem bandedScore_none_of_length_diff_gt {xs ys : List α}
     (h : (w : ℤ) < |(xs.length : ℤ) - (ys.length : ℤ)|) :
     bandedScore σ gap w xs ys = none := by
-  cases hs : bandedScore σ gap w xs ys with
-  | none => rfl
-  | some s =>
-      exfalso
-      obtain ⟨A, hA, hb, -⟩ := exists_banded_eq_bandedScore σ gap w hs
-      have hdiff := isBanded_length_diff w hA hb
-      linarith
+  refine Option.eq_none_iff_forall_ne_some.mpr fun s hs => ?_
+  obtain ⟨A, hA, hb, -⟩ := exists_banded_eq_bandedScore σ gap w hs
+  exact absurd (isBanded_length_diff w hA hb) h.not_ge
 
 /-- **The banded score is defined when the lengths are close.** Fix a substitution score
 $\sigma$, assigning an integer $\sigma(a, b)$ to each pair of letters $a$, $b$, an integer gap

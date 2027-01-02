@@ -18,6 +18,10 @@ $$\frac{f(x + s\Delta x_\theta) - f(x)}{f(x+\Delta x_\theta) - f(x)} \to s \quad
 
 so the threshold-normalized psychometric function tends to $G(G^{-1}(p_\theta)\,s)$, that of a linear transducer. If moreover $f'$ exists near $x$ and is continuous at $x$, the transducer factor of the best-fitting Weibull slope, $\beta^{\mathrm{Transducer}} = f'(x+\Delta x_\theta)\,\Delta x_\theta/\big(f(x+\Delta x_\theta) - f(x)\big)$ (the source's Eq. (17)), tends to its linear-transducer value $1$ (Theorem 3). The conclusion can fail where $f'(x) \in \{0, \infty\}$, as for power-function transducers at zero pedestal (contrast detection).
 
+## Proof sketch
+
+Evaluating the model at threshold lets us choose the particular preimage $G^{-1}(p_\theta) = f(x + \Delta x_\theta) - f(x)$, so multiplying the argument of $G$ by $G^{-1}(p_\theta)/(f(x+\Delta x_\theta) - f(x)) = 1$ gives part (1). A gain $k$ cancels in the ratio, and rescaling the noise multiplies $G^{-1}$ by $k$ and divides the argument by $k$, which gives (2)–(3). This choice of preimage also works when $G$ has a plateau.
+
 ## Remarks
 
 The source's claims beyond the statement above.

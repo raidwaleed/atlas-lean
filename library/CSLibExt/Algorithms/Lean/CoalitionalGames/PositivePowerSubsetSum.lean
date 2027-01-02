@@ -89,10 +89,7 @@ theorem removeAt_ret (w : List ℕ) (k : ℕ) (hk : k < w.length) :
   | cons x xs ih =>
     cases k with
     | zero => rfl
-    | succ k =>
-      simp only [removeAt, TimeM.ret_bind, TimeM.ret_pure]
-      rw [ih k (by simpa using hk)]
-      simp
+    | succ k => simp [removeAt, ih k (by simpa using hk)]
 
 theorem removeAt_time (w : List ℕ) (k : ℕ) (hk : k < w.length) :
     (removeAt w k).time = k + 1 := by
@@ -101,10 +98,7 @@ theorem removeAt_time (w : List ℕ) (k : ℕ) (hk : k < w.length) :
   | cons x xs ih =>
     cases k with
     | zero => rfl
-    | succ k =>
-      simp only [removeAt, TimeM.time_bind, TimeM.time_tick, TimeM.time_pure]
-      rw [ih k (by simpa using hk)]
-      omega
+    | succ k => simp [removeAt, ih k (by simpa using hk), Nat.add_comm]
 
 /-- **Out of range, `removeAt` removes nothing.** For `w.length ≤ k` it returns `(0, w)` after
 `w.length` counted steps. -/
@@ -115,11 +109,7 @@ theorem removeAt_of_length_le (w : List ℕ) (k : ℕ) (hk : w.length ≤ k) :
   | cons x xs ih =>
     cases k with
     | zero => simp at hk
-    | succ k =>
-      obtain ⟨h1, h2⟩ := ih k (by simpa using hk)
-      simp only [removeAt, TimeM.ret_bind, TimeM.ret_pure, TimeM.time_bind, TimeM.time_tick,
-        TimeM.time_pure, h1, h2, List.length_cons]
-      refine ⟨trivial, by omega⟩
+    | succ k => simp [removeAt, ih k (by simpa using hk), Nat.add_comm]
 
 /-- **Positive power by subset sums, at a position.** For `k < w.length`: remove entry `k`, run the
 exact subset-sum procedure on the rest with target `q - 1`, then one counted addition `r + wₖ` and
@@ -204,10 +194,8 @@ theorem positivePower_time_le (w : List ℕ) (q : ℕ) (hq : 0 < q) (i : Fin w.l
   have h := exactSubsetSum_time_le_numeric (otherWeights w i) (q - 1)
   have hl := length_otherWeights_le w i
   have hs := sum_otherWeights_le w i
-  have hm : min (q - 1 + 1) ((otherWeights w i).sum + 1) ≤ min q (w.sum + 1) := by omega
   have hc : (7 * (otherWeights w i).length + 1) * min (q - 1 + 1) ((otherWeights w i).sum + 1)
-      ≤ (7 * w.length + 1) * min q (w.sum + 1) :=
-    Nat.mul_le_mul (by omega) hm
+      ≤ (7 * w.length + 1) * min q (w.sum + 1) := Nat.mul_le_mul (by omega) (by omega)
   omega
 
 /-- **`O(n q)` counted events.** For a positive quota `q`, `positivePower w q i` makes at most

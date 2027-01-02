@@ -34,6 +34,7 @@ namespace Algebra.Smooth
 variable {R B : Type*} [CommRing R] [IsDedekindDomain R] [CommRing B] [Algebra R B]
   [Algebra.Smooth R B]
 
+set_option maxHeartbeats 3200000 in
 /-- **Smooth algebras over a Dedekind domain at the generic points of a closed fibre.** Let `B` be
 a smooth algebra over a Dedekind domain `R`, `m` a nonzero prime of `R` and `q` a prime of `B`
 minimal over `m B`. Then the localization `B_q` is a discrete valuation ring. -/
@@ -62,7 +63,7 @@ theorem isDiscreteValuationRing_localization_of_isDedekindDomain {m : Ideal R} [
     Algebra.Smooth.of_equiv (Algebra.IsPushout.equiv R Rm B Bm (h := hpush.symm))
   -- `q` contracts to `m`, so it is disjoint from `M`
   have hcomap : q.comap (algebraMap R B) = m :=
-    ((Ideal.IsMaximal.eq_of_le inferInstance (Ideal.comap_isPrime _ q).ne_top
+    ((Ideal.IsMaximal.eq_of_le inferInstance (Ideal.comap_isPrime q _).ne_top
       (Ideal.map_le_iff_le_comap.mp hq.1.2))).symm
   have hdisj : Disjoint (M : Set B) q := by
     rw [Set.disjoint_left]

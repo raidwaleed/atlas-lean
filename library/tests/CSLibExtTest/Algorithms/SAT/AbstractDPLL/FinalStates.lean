@@ -35,18 +35,18 @@ theorem reachable_fail : Reachable .learning {[]} .fail :=
 
 -- The theorem then says that `{[]}` is unsatisfiable.
 example : ¬∃ σ : Nat → Option Bool, ∀ c ∈ ({[]} : Finset CNFClause), SatisfiesClause σ c :=
-  (reachable_basicFinal (Or.inr rfl) reachable_fail basicFinal_fail).1.mp rfl
+  (reachable_basicFinal reachable_fail basicFinal_fail).1.mp rfl
 
 -- A satisfiable clause set never ends in the failure state.
 example {F : Finset CNFClause} {S : State} (h : Reachable .basic F S)
     (hfinal : BasicFinal S) (σ : Nat → Option Bool) (hσ : ∀ c ∈ F, SatisfiesClause σ c) :
     S ≠ .fail :=
-  fun hS ↦ (reachable_basicFinal (Or.inl rfl) h hfinal).1.mp hS ⟨σ, hσ⟩
+  fun hS ↦ (reachable_basicFinal h hfinal).1.mp hS ⟨σ, hσ⟩
 
 -- In an active final state the trail contains a literal of every input clause.
 example {F : Finset CNFClause} {M : Trail} {formula : Finset CNFClause}
     (h : Reachable .learning F (.active M formula)) (hfinal : BasicFinal (.active M formula)) :
     ∀ c ∈ F, ∃ l ∈ c, l ∈ M.entries.map Prod.fst :=
-  ((reachable_basicFinal (Or.inr rfl) h hfinal).2 M formula rfl).2.2
+  ((reachable_basicFinal h hfinal).2 M formula rfl).2.2
 
 end CSLibExtTest.Algorithms.SAT.AbstractDPLL.FinalStates

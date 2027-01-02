@@ -211,7 +211,7 @@ MATH_SPAN = re.compile(
     r"(?s)(?<!\\)(?P<dollars>\${1,2}).*?(?<!\\)(?P=dollars)|\\\(.*?\\\)|\\\[.*?\\\]"
 )
 # Arithmatex renders $$...$$ as display math only when it is a paragraph of its own;
-# a formula on lines of its own gets one.
+# a formula on lines of its own gets one, and in a plain docstring any formula (plain_body).
 DISPLAY_MATH = re.compile(r"\s*^[ \t]*(\$\$(?:\\.|(?!\$\$)[^\\])+?\$\$)[ \t]*$\s*", re.M | re.S)
 
 
@@ -1054,48 +1054,73 @@ def topic_folders(placements: dict, subjects: dict | None = None) -> dict[tuple[
     `not-yet-classified/` field, whose topics the wiki makes for modules no placement covers, by their titles; and,
     with the taxonomy's *subjects*, on a name one of the field's subfields has, or a topic named as its field, whose
     pages go on the field's own page."""
-    where = PLACEMENTS.relative_to(ROOT) if PLACEMENTS.is_relative_to(ROOT) else PLACEMENTS
-    found: dict[tuple[str, str], str] = {}
+    for _, _, message in folder_faults(placements, subjects):
+        where = PLACEMENTS.relative_to(ROOT) if PLACEMENTS.is_relative_to(ROOT) else PLACEMENTS
+        raise SystemExit(f"{where}: {message}")
+    return {(spot["to"], spot["title"]): spot["folder"] for _, spot in sorted(placements.items())
+            if isinstance(spot, dict) and "folder" in spot}
+
+
+def folder_faults(placements: dict, subjects: dict | None = None):
+    """Yield all that topic_folders stops on, in its order, as (fault, claims, message). A fault is of one topic or of
+    one folder, however many placements or topics make it; its claims say who does, each a topic, by its field and
+    title, and a folder that it names, has by its title when it names none, or would be numbered to. The fault of a
+    topic that names more than two folders comes again with each further one."""
+    first: dict[tuple[str, str], str] = {}
+    named: set[tuple[tuple[str, str], str]] = set()
+    naming: set[tuple[str, str]] = set()  # the topics that name a folder, be it a bad one
     for key, spot in sorted(placements.items()):
         if not isinstance(spot, dict) or "folder" not in spot:
             continue
         folder = spot["folder"]
         topic = (spot["to"], spot["title"])
+        naming.add(topic)
         if (not isinstance(folder, str) or not FOLDER_NAME.fullmatch(folder) or re.fullmatch(r"part-\d+", folder)
                 or folder in RESERVED_SLUGS or len(folder.encode()) > 255):
-            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r}, which is no folder name a "
-                             "topic can take")
-        if found.setdefault(topic, folder) != folder:
-            raise SystemExit(f"{where}: the placements of topic {topic[1]!r} in {topic[0]} name the folders "
-                             f"{found[topic]!r} and {folder!r}")
+            yield ("name", topic, str(folder)), {(topic, str(folder))}, (
+                f"the placement of {key} names the folder {folder!r}, which is no folder name a topic can take")
+            continue
+        named.add((topic, folder))
+        if first.setdefault(topic, folder) != folder:
+            yield ("folders", topic), {(topic, first[topic]), (topic, folder)}, (
+                f"the placements of topic {topic[1]!r} in {topic[0]} name the folders {first[topic]!r} and {folder!r}")
         if topic[0].split("/")[1:] == [UNPLACED["slug"]]:
-            raise SystemExit(f"{where}: the placement of {key} names the folder {folder!r} in {topic[0]}, where the "
-                             "wiki makes a topic for each module no placement covers: name a folder only in a field "
-                             "of the taxonomy")
+            yield ("unplaced", topic, folder), {(topic, folder)}, (
+                f"the placement of {key} names the folder {folder!r} in {topic[0]}, where the wiki makes a topic for "
+                "each module no placement covers: name a folder only in a field of the taxonomy")
     topics = {(spot["to"], spot["title"]) for spot in placements.values() if isinstance(spot, dict) and "to" in spot}
     fields: dict[str, tuple[str, set[str]]] = {}
     for subject, entry in ((subjects or {}).items()):
         for path, spec in taxonomy_folders(entry.get("fields", []) if isinstance(entry, dict) else []):
             fields[f"{subject}/{path}"] = (spec["title"], {sub["slug"] for sub in spec.get("subfields", [])})
-    # Each field's topics, in order, and each title's slug, worked out once: a folder is checked only against the
-    # topics of its own field.
-    in_field: dict[str, list[tuple[str, str]]] = defaultdict(list)
-    for other in sorted(topics) if found else []:
-        in_field[other[0]].append(other)
-    slug = functools.cache(slugify)
-    for (to, title), folder in sorted(found.items()):
-        for other in in_field.get(to, []):
-            if other == (to, title):
-                continue
-            theirs = found.get(other) or slug(other[1])
-            if folder == theirs or re.fullmatch(re.escape(slug(other[1])) + r"-\d+", folder):
-                raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which topic "
-                                 f"{other[1]!r} of the field has or would be numbered to")
+    # Each field's topics by the folder they have, and by the slug of their title, which they would be numbered from: a
+    # folder is checked only against the topics of its own field.
+    having: dict[tuple[str, str], set[tuple[str, str]]] = defaultdict(set)
+    titled: dict[tuple[str, str], set[tuple[str, str]]] = defaultdict(set)
+    for topic, folder in named:
+        having[topic[0], folder].add(topic)
+    in_fields = {to for to, _ in first}
+    for topic in topics:
+        if topic[0] in in_fields:
+            slug = slugify(topic[1])
+            titled[topic[0], slug].add(topic)
+            if topic not in naming:
+                having[topic[0], slug].add(topic)
+    checked: set[tuple[str, str]] = set()
+    for (to, title), folder in sorted(named):
+        if (to, folder) not in checked:
+            checked.add((to, folder))
+            number = re.fullmatch(r"(.+)-\d+", folder)
+            sharing = having[to, folder] | (titled[to, number[1]] if number else set())
+            if others := sorted(sharing - {(to, title)}):
+                yield ("topics", to, folder), {(topic, folder) for topic in sharing}, (
+                    f"topic {title!r} in {to} names the folder {folder!r}, which topic {others[0][1]!r} of the field "
+                    "has or would be numbered to")
         if to in fields and (folder in fields[to][1] or same_title(title, fields[to][0])):
-            raise SystemExit(f"{where}: topic {title!r} in {to} names the folder {folder!r}, which "
-                             + ("a subfield of the field has" if folder in fields[to][1] else
-                                "it cannot have: a topic named as its field has its pages on the field's own page"))
-    return found
+            yield ("field", (to, title), folder), {((to, title), folder)}, (
+                f"topic {title!r} in {to} names the folder {folder!r}, which "
+                + ("a subfield of the field has" if folder in fields[to][1] else
+                   "it cannot have: a topic named as its field has its pages on the field's own page"))
 
 
 def missing_folders(folders: dict[tuple[str, str], str], has_folder_page, is_card=lambda folder: False) -> list[str]:
@@ -1211,11 +1236,11 @@ def docstring_parts(doc: str) -> DocstringParts:
             continue
         cite = re.search(r"(?m)^Sources?:\s*", paragraph)
         if cite:
-            statement.append(paragraph[: cite.start()].strip())
+            statement.append(paragraph[: cite.start()].rstrip())
             citations += [item for item in source_items(paragraph[cite.end() :]) if names_a_work(item)]
         else:
-            statement.append(paragraph.strip())
-    text = "\n\n".join(part for part in statement if part)
+            statement.append(paragraph.rstrip())  # its indentation may keep it in a list item (plain_body)
+    text = "\n\n".join(part for part in statement if part).strip()
     return DocstringParts(text, citations, remarks) if text else DocstringParts(doc, [], [])
 
 
@@ -1231,12 +1256,181 @@ def split_docstring(doc: str) -> tuple[str, list[str]]:
     return parts.statement, parts.citations
 
 
+# What plain_body reads in a docstring besides words and code: an escaped character, a display formula, one in its line.
+_FORMULAS = re.compile(r"\\.|(?P<display>\$\$(?:\\.|(?!\$\$)[^\\])+?\$\$)|\$(?!\s)(?:\\.|[^\\$])+?(?<!\s)\$", re.S)
+# What it leaves as it is. By lines, its display formulas masked: a quotation, a heading or a fence, after list markers
+# too; the line under a heading or a table's head, or a rule; code in a list item, or an item beside another's marker;
+# a marker alone on the first line of a paragraph. In its words: HTML, TeX outside dollars, a formula nothing closes, a
+# link's definition, a tab.
+_OTHER_BLOCK = re.compile(r"^(?:[ ]*(?:[-*+]|\d{1,9}[.)])[ ])*[ ]*(?:[>#]|`{3}|~{3})"
+                          r"|^[ ]*(?=[^\n]*[-=*_])[-=*_:| ]+$"
+                          r"|^[ ]*(?:[-*+]|\d{1,9}[.)])[ ](?:[ ]{4}|[ ]*(?:[-*+]|\d{1,9}[.)])(?:[ ]|$))"
+                          r"|(?:\A|\n[ ]*\n)[ ]*(?:[-*+]|\d{1,9}[.)])[ ]*$", re.M)
+_OTHER_MARKUP = re.compile(r"<[A-Za-z/!?]|\\[(\[]|\\begin\{|\$\$|(?:^|\0)[ ]*\[[^\]\n]+\]:|\t", re.M)
+# Where it cuts a paragraph as plain_marks gives it: a display formula, and the marker a list item starts with.
+_CUT = re.compile(r"\x01(?:[\x02\n]*\x02)?|^(?P<margin>[ ]*)(?P<mark>[-*+]|\d{1,9}\.)[ ]+(?=\S)", re.M)
+# What a part cut out so may not hold: after an item's first line, one that the site would take for an item, as a
+# formula, code or text may have; and a rule as its first line.
+_ITEM_LINE = re.compile(r"\n *(?:[-*+]|\d+\.) ")
+_RULE = re.compile(r"\s*(?:(?:[-*+]|\d+\.) +)?(?:[-*_] *){3,}(?:\n|\Z)")
+
+
+def masked(text: str, spans: list[tuple[int, int]], first: str = "\0", rest: str = "\0") -> str:
+    """*text* with the characters of each of *spans* but its line breaks as *rest*, the first one as *first*."""
+    out, at = [], 0
+    for start, end in spans:
+        out += [text[at:start], first, re.sub(r"[^\n]", rest, text[start + 1 : end])]
+        at = end
+    return "".join(out) + text[at:]
+
+
+def plain_marks(text: str) -> str | None:
+    """*text* with its code spans and the formulas in its lines masked by \0, a display formula by \1 and \2; None when
+    it may hold more than paragraphs and lists of words, code spans, formulas, emphasis and links."""
+    if re.search("[\0-\2]", text):
+        return None
+    words = masked(text, code_spans(text))
+    formulas = [found for found in _FORMULAS.finditer(words) if found[0][0] == "$"]
+    if any("\0" in found[0] or _BLANK_LINE.search(found[0]) for found in formulas):
+        return None
+    display = [found.span() for found in formulas if found["display"]]
+    words = masked(words, [found.span() for found in formulas if not found["display"]])
+    if _OTHER_BLOCK.search(masked(text, display)) or _OTHER_MARKUP.search(masked(words, display)):
+        return None
+    return masked(words, display, "\1", "\2")
+
+
+def unclosed(words: str) -> bool:
+    """Whether emphasis, a link's text or its destination may still be open at the end of *words* (plain_marks), where a
+    run of `*` or `_` opens and closes emphasis as in CommonMark; one that could do both closes what is open."""
+    words = re.sub(r"(?s)\\.", "\0", words)
+    depth = 0
+    for bracket in re.findall(r"[\[\]]", words):
+        depth = depth + 1 if bracket == "[" else max(depth - 1, 0)
+    emphasis = {"*": 0, "_": 0}
+    for run in re.finditer(r"\*+|_+", words):
+        before, after = words[: run.start()][-1:] or " ", words[run.end() : run.end() + 1] or "\1"
+        opens = not after.isspace() and (after.isalnum() or not before.isalnum())
+        closes = not before.isspace() and (before.isalnum() or not after.isalnum())
+        mark, length = run[0][0], run.end() - run.start()
+        if closes and emphasis[mark]:
+            emphasis[mark] = max(emphasis[mark] - length, 0)
+        elif opens and not (mark == "_" and before.isalnum()):
+            emphasis[mark] += length
+    return bool(depth or any(emphasis.values()) or re.search(r"\]\([^()]*\Z", words))
+
+
+def list_openers(markers: list[re.Match]) -> set[re.Match]:
+    """Those of *markers* (_CUT) that could open a list after a line of text: the markers from there on at the same
+    margin, up to one further left, are two at least, all the same bullet or the numbers 1, 2 and so on."""
+    found, runs = [], []  # each run its markers; those still open, the leftmost first
+    for marker in markers:
+        while runs and len(runs[-1][0]["margin"]) > len(marker["margin"]):
+            runs.pop()
+        if not runs or runs[-1][0]["margin"] != marker["margin"]:
+            runs.append([])
+            found.append(runs[-1])
+        runs[-1].append(marker)
+    openers = set()
+    for run in found:
+        marks = [marker["mark"] for marker in run]
+        alike = [f"{number}." for number in range(1, len(run) + 1)] if marks[0][-1] == "." else marks[:1] * len(run)
+        if len(run) > 1 and marks == alike:
+            openers.add(run[0])
+    return openers
+
+
+def plain_body(text: str) -> str | None:
+    """*text* in the site's Markdown, where it holds only paragraphs and lists of words, code spans, formulas, emphasis
+    and links (plain_marks); None elsewhere. Lean's documentation shows a display formula anywhere in the text, and
+    keeps in a list item what stands under the item's text; the site shows one only as a paragraph of its own, and keeps
+    in an item what is indented four spaces a level. So each display formula is set apart, and what an item holds is
+    indented.
+
+    A marker starts an item at the start of a paragraph and beside an open item of its kind. On any other line, numbers
+    open a list only where they count 1, 2 and so on, two at least (list_openers): the line may start with a year, or
+    with the number that ends a sentence. Bullets open one only after words of an item, two at least and all the same.
+    Any other marker is text after words outside a list, and right after a formula when no other follows but the next
+    item's: it may be an operator. Elsewhere it may open a list on the site or in Lean's documentation, and a list right
+    after one of the other kind joins it on the site: None for both."""
+    marks = plain_marks(text)
+    if marks is None:
+        return None
+    blocks: list[list[str]] = []  # each a paragraph, a formula, or list items with no blank line between
+    items: list[tuple[int, int, str]] = []  # the open items: where the marker and the text start, the bullet or "."
+    for raw, seen in zip(re.split(r"\n\s*\n", text), re.split(r"\n\s*\n", marks)):
+        margin = len(raw) - len(raw.lstrip(" "))
+        previous, items = items, [item for item in items if item[1] <= margin]
+        if margin >= (items[-1][1] if items else 0) + 4:
+            return None  # code
+        cuts = list(_CUT.finditer(seen))
+        markers = [cut for cut in cuts if cut["mark"]]
+        openers, following = list_openers(markers), dict(zip(markers, markers[1:]))
+        within = False  # whether the paragraph has opened an item
+        # The parts of the paragraph: where each starts, what it is, its level on the page and its margin here.
+        parts = [(0, "text", len(items), items[-1][1] if items else 0)]
+        for cut in cuts:
+            start, what, *_ = parts[-1]
+            before, outer, sure = seen[start : cut.start()], items, False
+            if cut["mark"]:
+                margin, kind = len(cut["margin"]), cut["mark"][-1]
+                outer = [item for item in items if item[1] <= margin]
+                listed = [(item[0], item[2]) for item in items]
+                sure = cut.start() == 0 or (margin, kind) in listed
+                beside = what == "text" and start > 0 and not before.strip()  # right after a formula
+                opens = sure or cut in openers and (kind == "." or within and not beside)
+                if not opens or margin >= (outer[-1][1] if outer else 0) + 4:
+                    after = following.get(cut)
+                    alone = after is None or (len(after["margin"]), after["mark"][-1]) in listed
+                    if len(outer) < len(items) or not (alone if beside else not within):
+                        return None
+                    continue  # text
+            if not sure and unclosed(before):
+                return None  # the cut may fall within emphasis or a link
+            if cut["mark"]:
+                ended = (items if cut.start() else previous)[len(outer) :]
+                if ended and (ended[0][2] == ".") != (kind == "."):
+                    return None  # the site would join the two lists
+                parts.append((cut.start(), "item", len(outer), margin))
+                items = [*outer, (margin, cut.end() - cut.start(), kind)]
+                within = True
+                continue
+            level, margin = len(items), items[-1][1] if items else 0
+            if what != "item" or not re.fullmatch(r" *\S+ +", before):  # else it stays beside the item's marker
+                parts.append((cut.start(), "formula", level, margin))
+            parts.append((cut.end(), "text", level, margin))
+        opening = None  # the level of the item that the last block opens with, None where it opens with none
+        for (start, what, level, margin), (end, follows, *_) in zip(parts, [*parts[1:], (len(raw), None)]):
+            part = raw[start:end]
+            if not part.strip():
+                continue
+            if _RULE.match(part) or what == "item" and _ITEM_LINE.search(part):
+                return None
+            if what == "text" and start:  # what follows a formula may not open a list or a quotation
+                part = re.sub(r"\A(\s*(?:\d+(?=\.(?:\s|\Z))|(?=[-*+](?:\s|\Z)|>)))", r"\1\\", part)
+            if follows == "formula":  # nor may a sign left alone on its line underline a heading
+                part = re.sub(r"\n *([-=*+]+)\s*\Z", r" \1", part)
+            joins = what == "item" and opening is not None and opening <= level
+            part = part.rstrip() if joins else part.strip()
+            if level:
+                part = re.sub(rf"(?m)^ {{0,{margin}}}", "    " * level, part)
+            if joins:
+                blocks[-1].append(part)
+                continue
+            if what == "formula" and blocks and blocks[-1][0].lstrip().startswith("$$"):
+                blocks.append([""])  # two blank lines between two formulas, as on the pages the wiki has
+            blocks.append([part])
+            opening = level if what == "item" else None
+    return "\n\n".join("\n".join(block) for block in blocks)
+
+
 def page_body(text: str) -> str:
-    """A statement as a page's body: display math as paragraphs of its own, and no line read as a heading."""
-    return "\n".join(
-        "\\" + row if row.lstrip().startswith("#") else row
-        for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", text).strip().splitlines()
-    )
+    """A statement as a page's body, no line of it read as a heading: as plain_body lays it out or, where the text may
+    hold more than that reads, as written, each display formula on lines of its own set apart."""
+    if (body := plain_body(text.strip())) is None:
+        paragraphs = "\n\n".join(paragraph.strip() for paragraph in re.split(r"\n\s*\n", text))
+        body = DISPLAY_MATH.sub(r"\n\n\1\n\n", paragraphs).strip()
+    return "\n".join("\\" + row if row.lstrip().startswith("#") else row for row in body.splitlines())
 
 
 def first_words(text: str, limit: int = 60) -> str:
@@ -2008,9 +2202,11 @@ def render_target(target: Target, previous: str | None) -> str:
     # The heading goes in last: whether its brackets are escaped depends on the body (title_heading).
     lines = ["", "", shown, ""]
     if target.remarks:
-        # What the source claims beyond the statement, as its docstring gives it (SOURCE_CLAIMS), with the opener.
+        # What the source claims beyond the statement, as its docstring gives it (SOURCE_CLAIMS), with the opener, which
+        # a display formula or a list may not share its paragraph with.
         first, *rest = target.remarks
-        lines += ["## Remarks", "", f"{REMARKS_OPENER} {first}", ""] + [line for remark in rest for line in (remark, "")]
+        opener = REMARKS_OPENER + ("\n\n" if re.match(r"\$\$|(?:[-*+]|\d+\.) ", first) else " ")
+        lines += ["## Remarks", "", opener + first, ""] + [line for remark in rest for line in (remark, "")]
     lines += ["## Depends on", ""]
     if target.depends:
         lines += [f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.depends]
@@ -2064,12 +2260,12 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
         "",
         "# ATLAS coverage",
         "",
-        "Each documented public declaration of the ATLAS v2 libraries, instances aside, gets one",
-        "roadmap article, which `scripts/graph/sync_wiki.py declarations` writes from its docstring; a",
-        "declaration the Lean index does not select waits for an editor. The counts below are of",
-        "documented non-instance declarations, so they include any whose article that sync has",
-        "yet to write. Progress percentages and target counts cover only the decomposed rows below;",
-        "they are not repository-wide coverage.",
+        "Each documented public declaration of the ATLAS v2 libraries, except instances, deprecated",
+        "ones and those in a namespace `Internal`, gets one roadmap article, which",
+        "`scripts/graph/sync_wiki.py declarations` writes from its docstring; a declaration the Lean",
+        "index does not select waits for an editor. The counts below are of documented non-instance",
+        "declarations, whether or not they have an article. Progress percentages and target counts",
+        "cover only the decomposed rows below; they are not repository-wide coverage.",
         "",
         "| Area | Coverage | Evidence |",
         "| --- | --- | --- |",

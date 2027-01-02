@@ -10,7 +10,7 @@ $$\dot A = \frac{\beta_{AC}AC - \beta_{RA}AR}{N} - (\mu + \delta)A, \qquad \dot 
 
 Solutions stay non-negative with $\dot N = -(1-\phi)\delta A \le 0$. In scaled fractions $(x,y,z,w) = (S,C,A,R)/N$:
 
-**Theorem (substance-free state).** The substance-free subsystem has the unique, globally asymptotically stable resistant fraction
+**Theorem (substance-free state).** The substance-free subsystem has the equilibrium resistant fraction $w_f$ below, unique and globally asymptotically stable if $\rho\mu > 0$ or $\beta_{RS} \le \mu$:
 
 $$w_f = \frac{(\beta_{RS} - \mu) + \sqrt{(\beta_{RS}-\mu)^2 + 4\rho\mu\beta_{RS}}}{2\beta_{RS}} .$$
 
@@ -18,9 +18,9 @@ $$w_f = \frac{(\beta_{RS} - \mu) + \sqrt{(\beta_{RS}-\mu)^2 + 4\rho\mu\beta_{RS}
 
 $$w_c^\pm = \frac{\mu(\beta_{CS}-\beta_{RS}) \pm \sqrt{\Delta}}{2\beta_{RS}\beta_{RC}}, \qquad y_c^\pm = \frac{\beta_{CS}-\mu-(\beta_{CS}+\beta_{RC})w_c^\pm}{\beta_{CS}},$$
 
-the roots of $\beta_{RS}\beta_{RC}w^2 - \mu(\beta_{CS}-\beta_{RS})w + \mu\rho\beta_{CS} = 0$ and the matching casual-use fractions, and $E_c^\pm = (y_c^\pm, w_c^\pm)$. The boundary equilibrium $E_f = (0,w_f)$ is locally asymptotically stable iff $w_f > w_{\mathrm{thr}}$; $E_c^-$ exists and is locally asymptotically stable when $0 < w_c^- < w_{\mathrm{thr}}$, and $E_c^+$ exists and is a saddle when $0 < w_c^+ < w_{\mathrm{thr}}$. There are no periodic orbits in the interior $\Omega^\circ$, and:
+the roots of $\beta_{RS}\beta_{RC}w^2 - \mu(\beta_{CS}-\beta_{RS})w + \mu\rho\beta_{CS} = 0$ and the matching casual-use fractions, and $E_c^\pm = (y_c^\pm, w_c^\pm)$. The boundary equilibrium $E_f = (0,w_f)$ is locally asymptotically stable if $w_f > w_{\mathrm{thr}}$ and only if $w_f \ge w_{\mathrm{thr}}$; $E_c^-$ exists and is locally asymptotically stable when $\Delta > 0$ and $0 < w_c^- < w_{\mathrm{thr}}$, and $E_c^+$ exists and is a saddle when $\Delta > 0$ and $0 < w_c^+ < w_{\mathrm{thr}}$ ($\Delta > 0$ assumed here; not stated in the source). There are no periodic orbits in the interior $\Omega^\circ$, and:
 
-1. if $0 < w_c^- \le w_c^+ < w_{\mathrm{thr}}$, both $E_c^\pm$ exist and the subsystem is bistable between $E_c^-$ and $E_f$;
+1. if $0 < w_c^- < w_c^+ < w_{\mathrm{thr}}$ (strict $w_c^- < w_c^+$ assumed here; not stated in the source), both $E_c^\pm$ exist and the subsystem is bistable between $E_c^-$ and $E_f$;
 2. if $0 < w_c^- < w_{\mathrm{thr}} < w_c^+$, $E_c^-$ is globally asymptotically stable in $\Omega^\circ$;
 3. if $w_{\mathrm{thr}} < w_c^-$, there is no interior equilibrium and $E_f$ is globally asymptotically stable.
 
@@ -28,9 +28,9 @@ the roots of $\beta_{RS}\beta_{RC}w^2 - \mu(\beta_{CS}-\beta_{RS})w + \mu\rho\be
 
 $$\mathcal{R}_y = \frac{\beta_{CS}(1-w_f)}{\mu + \beta_{RC}w_f}, \qquad \mathcal{R}_z^{(c)} = \frac{\beta_{AC}\,y_c^-}{\mu + \delta + \beta_{RA}w_c^-}.$$
 
-In the reduced $(y,z,w)$ system, $\mathcal{R}_y < 1$, equivalently $w_f > w_{\mathrm{thr}}$, makes the substance-free equilibrium $(0,0,w_f)$ locally asymptotically stable, and if $0 < w_c^- < w_{\mathrm{thr}}$ and $\mathcal{R}_z^{(c)} < 1$ the problematic-use-free equilibrium $(y_c^-,0,w_c^-)$ is locally asymptotically stable. If $0 < w_c^- < w_{\mathrm{thr}} < w_c^+$ and $\mathcal{R}_z^{(c)} > 1$, problematic use $z$ is uniformly persistent and the reduced system is permanent.
+In the reduced $(y,z,w)$ system, $\mathcal{R}_y < 1$, equivalently $w_f > w_{\mathrm{thr}}$, makes the substance-free equilibrium $(0,0,w_f)$ locally asymptotically stable, and if $\Delta > 0$ ($\Delta > 0$ assumed here; not stated in the source), $0 < w_c^- < w_{\mathrm{thr}}$ and $\mathcal{R}_z^{(c)} < 1$ the problematic-use-free equilibrium $(y_c^-,0,w_c^-)$ is locally asymptotically stable. If $0 < w_c^- < w_{\mathrm{thr}} < w_c^+$ and $\mathcal{R}_z^{(c)} > 1$, problematic use $z$ is uniformly persistent and the reduced system is permanent.
 
-**Corollary (elimination).** If $\beta_{AC} < \mu + \delta$ then $z(t) \to 0$; if moreover $w_{\mathrm{thr}} < w_c^-$, then also $y(t) \to 0$ and $w(t) \to w_f$.
+**Corollary (elimination).** If $\mu > 0$ ($\mu > 0$ assumed here; not stated in the source) and $\beta_{AC} < \mu + \delta$ then $z(t) \to 0$; if moreover $w_{\mathrm{thr}} < w_c^-$, then also $y(t) \to 0$ and $w(t) \to w_f$.
 
 ## Depends on
 
@@ -38,7 +38,7 @@ In the reduced $(y,z,w)$ system, $\mathcal{R}_y < 1$, equivalently $w_f > w_{\ma
 
 ## Expansion
 
-Resistance spreads socially ($\beta_{RS}$) and is seeded by entry ($\rho$), so $w_f$ solves the quadratic balance $\beta_{RS}w^2 - (\beta_{RS} - \mu)w - \rho\mu = 0$. Casual use invades a population at $w_f$ if the per-user recruitment of susceptibles exceeds exit by graduation plus conversion by resistant peers, which is $\mathcal{R}_y > 1$. Because resistant students convert casual users back ($\beta_{RC}RC$), the casual-use subsystem can have a backward-bifurcation-like pair of equilibria and hysteresis: lowering peer influence below the invasion threshold need not eliminate established use. The bound $\beta_{AC} < \mu+\delta$ works because $\dot z \le (\beta_{AC}y - \mu - \delta)z$ and $y \le 1$.
+Resistance spreads socially ($\beta_{RS}$) and is seeded by entry ($\rho$), so $w_f$ solves the quadratic balance $\beta_{RS}w^2 - (\beta_{RS} - \mu)w - \rho\mu = 0$. Casual use invades a population at $w_f$ if the per-user recruitment of susceptibles exceeds exit by graduation plus conversion by resistant peers, which is $\mathcal{R}_y > 1$. Because resistant students convert casual users back ($\beta_{RC}RC$), the casual-use subsystem can have a backward-bifurcation-like pair of equilibria and hysteresis: lowering peer influence below the invasion threshold need not eliminate established use. The bound $\beta_{AC} < \mu+\delta$ works because, in scaled fractions, $\dot z = (\beta_{AC}y - \beta_{RA}w - \mu - \delta + (1-\phi)\delta z)z$, the last term coming from $\dot N = -(1-\phi)\delta A$; with $y + z \le 1$ this gives $\dot z \le (\max(\beta_{AC}, (1-\phi)\delta) - \mu - \delta)z$, and $(1-\phi)\delta < \mu + \delta$ since $\mu > 0$ (derived here).
 
 ## Sources
 

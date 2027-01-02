@@ -15,3 +15,4 @@
 - [Embeddings out of a disjoint sum](embeddings-out-of-a-disjoint-sum/README.md)
 - [Semiconjugacy of self-maps](semiconjugacy-of-self-maps/README.md)
 - [Iteration of a self-map](iteration-of-a-self-map/README.md)
+- [Function: a relation F such that for each x in its domain there is exactly one y with (x, y) ∈ F](function.md)

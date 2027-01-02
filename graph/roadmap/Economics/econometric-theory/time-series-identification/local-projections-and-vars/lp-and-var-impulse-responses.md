@@ -19,6 +19,10 @@ Construct the following two sequences for all horizons $h ≥ 0$:
 * For $Σ_u = BB'$ with $B$ lower triangular with positive diagonal, the recursive shocks are
   $η_t = B^{-1}u_t$. The VAR response $θ_h$ is entry $(y,x)$ of $C_h B$.
 
+## Remarks
+
+The source's claims beyond the statement above. The source states the VAR($\infty$) form of the projection with its summable inverse, and the conditions on the forecast error and on the residual of $x_t$, as consequences of its Assumption 1; its footnote 9 obtains the VAR($\infty$) representation by inverting the Wold representation (not read; unverified). This page assumes them. The source assumes, in addition, that $\{w_t\}$ is jointly Gaussian (its Assumption 2) (not read; unverified), only so as to write conditional expectations in place of linear projections; this page writes linear projections and does not assume Gaussianity.
+
 ## Sources
 
 - [M. Plagborg-Møller and C. K. Wolf, *Local Projections and VARs Estimate the Same Impulse Responses* (§2.1, Assumptions 1–2, equations (1) and (3), Definitions 1–2 and footnotes 9 and 11)](<https://doi.org/10.3982/ECTA17813>) (not read; unverified).

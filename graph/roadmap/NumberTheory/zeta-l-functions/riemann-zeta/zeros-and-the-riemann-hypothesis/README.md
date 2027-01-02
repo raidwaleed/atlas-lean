@@ -2,6 +2,9 @@
 
 Zeros of the Riemann zeta function: the Riemann hypothesis and its elementary criteria (Robin, Lagarias), zero-free regions and their constants, the de Bruijn–Newman constant and contour lemmas avoiding zeros; moments and zeta values stay in the parent.
 
+Mathematics Subject Classification (MSC2020): 11M26.
+
+- [Zeros of zeta and L-functions and the Riemann hypothesis: core results](zeros-of-zeta-and-l-functions-core-results.md)
 - [De Bruijn–Newman constant](de-bruijn-newman-constant/README.md)
 - [Robin's inequality](robin-s-inequality/README.md)
 - [Zero-free regions for the Riemann zeta function](zero-free-regions-for-the-riemann-zeta-function/README.md)

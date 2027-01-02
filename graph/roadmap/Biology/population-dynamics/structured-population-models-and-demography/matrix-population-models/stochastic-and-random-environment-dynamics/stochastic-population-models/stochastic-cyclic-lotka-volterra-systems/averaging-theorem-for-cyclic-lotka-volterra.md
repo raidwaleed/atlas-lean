@@ -24,6 +24,10 @@ None.
 
 - [Boundary classification of the averaged SDE](boundary-classification-of-the-averaged-sde.md)
 
+## Proof sketch
+
+From the source's calculation of the generator (arXiv:2205.04370v1, Section 2.2, pp. 4–5, and Section 2.4, pp. 6–7, with Lemma 2.5 on p. 7) and the averaging step of its proof (Section 3, pp. 12–14, with Eq. (6) on p. 12 and Eq. (7) on p. 14). For a $C^3$ function $f$, $L_Nf$ is $N\mathcal{L}_{\mathrm{fast}}f + \mathcal{L}_{\mathrm{slow}}f$ up to an error of at most $K_f/N$, with a constant $K_f$ that depends on $f$. Here $\mathcal{L}_{\mathrm{fast}}$ is the Lotka–Volterra vector field, and $\mathcal{L}_{\mathrm{slow}}$ contains the spontaneous drift $a\sum_i x_i u_i$ and the demographic diffusion $\tfrac12\sum_i x_ix_{i+1}D^2(u_i,u_i)$, where $D^2$ is the second derivative. Since $z$ is invariant under the fast flow, only $\mathcal{L}_{\mathrm{slow}}(f\circ z)$ survives for functions of $z$, and averaging its coefficients over a period of the fast loop yields the one-dimensional operator $\mathcal{L}_{\mathrm{avg}}$.
+
 ## Sources
 
 - Julien Barré, Bastien Fernandez and Grégoire Panel, "Slow-fast dynamics in stochastic Lotka–Volterra systems", *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 61 (2025), 1878–1896, <https://doi.org/10.1214/24-aihp1467>. Preprint version: arXiv:2205.04370v1 (2022), Section 2.4 ($\mathcal{L}_{\mathrm{avg}}$), Section 2.5 (SDE (2)), Theorem 3.1 (Section 3), <https://doi.org/10.48550/arXiv.2205.04370>.

@@ -12,6 +12,10 @@ $$
 
 Consequently, for any regular asymptotically normal estimator with asymptotic covariance $V$, $V \succeq V^*$ in the Loewner positive-semidefinite order.
 
+## Proof sketch
+
+**Supremum over submodels:** given the finite-dimensional covariance bounds, take an increasing sequence of finite-dimensional score spans $\mathcal{T}_m \subseteq \mathcal{T}$ whose projections $\Pi(\tilde{\psi} \mid \mathcal{T}_m)$ converge in $L^2(P_0)$ to $\tilde{\psi}$, thereby recovering the full covariance bound $V^*$ in the limit.
+
 ## Depends on
 
 - [Parametric submodels, tangent space, and pathwise differentiability](parametric-submodels-and-semiparametric-tangent-space.md)

@@ -786,7 +786,7 @@ theorem bootstrap_consistent_mean (X : ℕ → Ω → E) (hint : MemLp (X 0) 2 P
       ∀ᵐ ω ∂P, TendstoInDistribution
         (fun (n : ℕ) ω' => √(n : ℝ) • (bootMeanVec n ω' - sampleMeanVec (fun i => X i ω) n))
         atTop Z (fun _ => world (fun i => X i ω)) μ' :=
-  ⟨tendstoInDistribution_inv_sqrt_smul_sum_sub hZ hZlaw hint hindep hident,
+  ⟨tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner hZ hZlaw hint hindep hident,
     ae_tendstoInDistribution_bootMeanVec X hint (fun _ _ hij => hindep.indepFun hij) hident hZ
       hZlaw⟩
 

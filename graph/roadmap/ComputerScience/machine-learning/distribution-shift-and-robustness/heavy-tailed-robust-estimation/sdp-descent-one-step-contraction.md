@@ -6,14 +6,6 @@ $$
 \|x^+-\mu\|_2^2\le\left(1-\frac{1}{500}\right)\|x-\mu\|_2^2.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Y. Cherapanamjeri, N. Flammarion, and P. L. Bartlett, "Fast Mean Estimation with Sub-Gaussian Rates", Proceedings of the 32nd Conference on Learning Theory (COLT 2019), PMLR 99, 786–806, Appendix G, proof of Theorem 1, Case 1. https://proceedings.mlr.press/v99/cherapanamjeri19b/cherapanamjeri19b.pdf

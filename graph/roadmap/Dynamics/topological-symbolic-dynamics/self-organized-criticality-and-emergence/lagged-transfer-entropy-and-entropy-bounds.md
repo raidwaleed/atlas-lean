@@ -24,16 +24,17 @@ summed over triples $(x, u, v)$ in $\mathcal{A} \times \mathcal{A}^k \times \mat
     \mathrm{TE}_{J \to I}^{(k, \ell)} \le H\bigl(I_{n+1} \mid I_n^{(k)}\bigr) \le \log_2 |\mathcal{A}|.
     $$
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Bayes's rule identifies $\mathrm{TE}_{J \to I}^{(k, \ell)}$ with $I(I_{n+1}; J_n^{(\ell)} \mid I_n^{(k)})$, equal to $H(I_{n+1}\mid I_n^{(k)})-H(I_{n+1}\mid I_n^{(k)},J_n^{(\ell)})$.
 
-- [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
-- [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
+Going from source length $j$ to $j+1$ for $1\le j<\ell$, conditioning on the additional variable $J_{n-j}$ cannot increase the second term, giving monotonicity in $\ell$. Nonnegativity of discrete conditional entropy gives $H(I_{n+1} \mid I_n^{(k)}, J_n^{(\ell)}) \ge 0$ (with equality iff $I_{n+1}$ is a.s. determined by $(I_n^{(k)}, J_n^{(\ell)})$), while $H(I_{n+1} \mid I_n^{(k)}) \le H(I_{n+1}) \le \log_2 |\mathcal{A}|$.
 
-Proof prerequisites:
+The proof uses [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md).
 
-- [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
+## Remarks
+
+The statement uses [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md) and [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md).
 
 ## Sources
 

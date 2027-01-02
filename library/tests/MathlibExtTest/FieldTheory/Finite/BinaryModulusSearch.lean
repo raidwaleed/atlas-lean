@@ -295,6 +295,7 @@ private theorem two3ToPolynomial : (2#3).toPolynomial = Polynomial.X := by
   have h1' : 1 ≠ i := Ne.symm h1
   rw [BitVec.getLsbD_of_ge _ _ hi]
   simp [h1']
+  omega
 
 private theorem three3ToPolynomial :
     (3#3).toPolynomial = Polynomial.X + 1 := by

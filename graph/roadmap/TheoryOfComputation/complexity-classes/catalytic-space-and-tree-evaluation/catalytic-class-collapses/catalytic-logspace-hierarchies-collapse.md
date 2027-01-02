@@ -14,6 +14,7 @@ The compute-or-compress reduction only manipulates the configuration graph and i
 
 - [Nondeterministic, bounded-error, unbounded-error and zero-error catalytic space classes](catalytic-resource-classes.md)
 - [Valid catalytic machines with nondeterministic or random choices](valid-catalytic-machines-with-choices.md)
+- [Bounded-error catalytic computation of a Boolean function](bounded-error-catalytic-computation.md)
 
 ## Proof depends on
 

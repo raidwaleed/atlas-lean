@@ -30,7 +30,7 @@ For data at rest with a height jump independent of $y$, see the separate
 
 - [Rotating shallow-water equations on the f-plane and beta-plane](../rotating-shallow-water-waves/f-plane-and-beta-plane-shallow-water-equations.md)
 - [Symmetry of mixed partial derivatives](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md)
-- [Zero derivative within a closed interval gives a constant function](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 
 ## Sources
 

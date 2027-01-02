@@ -2,6 +2,9 @@
 
 The Epstein zeta function of a binary quadratic form with its continuation, poles and functional equation, Kronecker limit formulas and CM values, and the Dedekind eta function with the modular discriminant.
 
+Mathematics Subject Classification (MSC2020): 11E45.
+
+- [Zeta functions and theta series of quadratic forms: core results](zeta-functions-and-theta-series-core-results.md)
 - [Epstein zeta function of a binary form](epstein-zeta-function-of-a-binary-form/README.md)
 - [Kronecker limit formulas, CM values and the modular discriminant](kronecker-limit-formulas-and-the-discriminant/README.md)
 - [The completed Epstein zeta function of $Q_z$](completed-epstein-zeta.md)

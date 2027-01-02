@@ -1,23 +1,24 @@
 # Equivalent rewards induce the same KL-regularized optimal policy
 
-Two equivalent rewards have the same optimal policy under KL-regularized reward maximization: shifting the reward by a function of the prompt only rescales the partition function.
+Let $X$ be a set of prompts, $Y$ a finite set of responses, $\pi_{\mathrm{ref}}$ a reference policy, that is, a probability distribution $\pi_{\mathrm{ref}}(\cdot \mid x)$ on $Y$ for every prompt $x$, and $\beta$ a real number. For a reward $r : X \times Y \to \mathbb{R}$ let
 
-Let $X$ and $Y$ be finite, $\pi_{\mathrm{ref}}$ a reference policy and $\beta > 0$, and let $r'(x,y) = r(x,y) + f(x)$ be [equivalent](equivalent-reward-functions.md) to $r$. Then the [optimal policies of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md) for the two rewards coincide:
+$$Z_r(x) = \sum_{y \in Y} \pi_{\mathrm{ref}}(y \mid x)\, e^{r(x,y)/\beta}, \qquad \pi_r(y \mid x) = \frac{\pi_{\mathrm{ref}}(y \mid x)\, e^{r(x,y)/\beta}}{Z_r(x)},$$
+
+with $t/0 = 0$, so that $\beta = 0$ gives $\pi_r = \pi_{\mathrm{ref}}$. Let $r'$ be a reward [equivalent](equivalent-reward-functions.md) to $r$, that is, $r'(x,y) = r(x,y) + f(x)$ for all $x$ and $y$ and some function $f : X \to \mathbb{R}$. Then
 
 $$\pi_{r'}(y \mid x) = \pi_r(y \mid x) \qquad \text{for all } x \in X,\ y \in Y.$$
 
-## Depends on
+See [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md) for $\pi_r$ as a maximizer when $X$ is finite and $\beta > 0$.
 
-- [Equivalent reward functions](equivalent-reward-functions.md)
-- [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)
+## Remarks
 
-## Proof depends on
+Let $X$ be finite, $\rho$ a probability distribution on $X$ and $\beta > 0$. For every policy, the [KL-regularized reward objective](kl-regularized-reward-maximization.md) with reward $r'$ is the objective with reward $r$ plus the constant $\mathbb{E}_{x \sim \rho} f(x)$, which does not depend on the policy. This is not part of the formal statement.
 
-None.
+The policy $\pi_r$ depends only on the equivalence class of $r$. So to find it, as in [direct preference optimization](direct-preference-optimization-loss.md), it suffices to recover any member of the class of $r$. This is not part of the formal statement.
 
-## Expansion
+## Proof sketch
 
-With $Z_r(x) = \sum_y \pi_{\mathrm{ref}}(y \mid x) e^{r(x,y)/\beta}$ one has $Z_{r'}(x) = e^{f(x)/\beta} Z_r(x)$, and the factor $e^{f(x)/\beta}$ cancels in $\pi_{r'}(y \mid x) = \pi_{\mathrm{ref}}(y \mid x) e^{r'(x,y)/\beta}/Z_{r'}(x)$. Equivalently, the objectives differ by the policy-independent constant $\mathbb{E}_{x \sim \rho} f(x)$. For the final objective of direct preference optimization only the class of the reward matters, so it suffices to recover any member of the optimal class.
+One has $Z_{r'}(x) = e^{f(x)/\beta} Z_r(x)$, and the factor $e^{f(x)/\beta}$ cancels in $\pi_{r'}(y \mid x) = \pi_{\mathrm{ref}}(y \mid x) e^{r'(x,y)/\beta}/Z_{r'}(x)$.
 
 ## Sources
 

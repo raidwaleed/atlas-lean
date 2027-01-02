@@ -33,44 +33,44 @@ open MathlibExt.Analysis.Fourier.AddCircle.RiemannLebesgue
 variable {T : ℝ} [hT : Fact (0 < T)]
 
 /-- The zero function has coefficients tending to `0`. -/
-example : Tendsto (fun n : ℤ => fourierCoeff (0 : AddCircle T → ℂ) n)
+example : Tendsto (fun n : ℤ => AddCircle.fourierCoeff (0 : AddCircle T → ℂ) n)
     cofinite (𝓝 0) :=
   tendsto_fourierCoeff_cofinite
     (integrable_zero (AddCircle T) ℂ (AddCircle.haarAddCircle (T := T)))
 
 /-- The constant function `1` has coefficients tending to `0`. -/
-example : Tendsto (fun n : ℤ => fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) n)
+example : Tendsto (fun n : ℤ => AddCircle.fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) n)
     cofinite (𝓝 0) :=
   tendsto_fourierCoeff_cofinite (integrable_const (1 : ℂ))
 
 /-- A Fourier monomial has coefficients tending to `0`. -/
 example (m : ℤ) : Tendsto (fun n : ℤ =>
-    fourierCoeff ((fourier m : C(AddCircle T, ℂ)) : AddCircle T → ℂ) n)
+    AddCircle.fourierCoeff ((AddCircle.fourier m : C(AddCircle T, ℂ)) : AddCircle T → ℂ) n)
     cofinite (𝓝 0) :=
-  tendsto_fourierCoeff_cofinite_of_continuous (g := fourier m)
+  tendsto_fourierCoeff_cofinite_of_continuous (g := AddCircle.fourier m)
 
 /-- Interval form: the zero function on `[0, 1]`. -/
 example : Tendsto (fun n : ℤ =>
-    fourierCoeffOn (show (0 : ℝ) < 1 by norm_num) (fun _ => (0 : ℂ)) n)
+    AddCircle.fourierCoeffOn (show (0 : ℝ) < 1 by norm_num) (fun _ => (0 : ℂ)) n)
     cofinite (𝓝 0) :=
   tendsto_fourierCoeffOn_cofinite (by norm_num) IntervalIntegrable.zero
 
 /-- Interval form: the constant function `1` on `[0, 1]`. -/
 example : Tendsto (fun n : ℤ =>
-    fourierCoeffOn (show (0 : ℝ) < 1 by norm_num) (fun _ => (1 : ℂ)) n)
+    AddCircle.fourierCoeffOn (show (0 : ℝ) < 1 by norm_num) (fun _ => (1 : ℂ)) n)
     cofinite (𝓝 0) :=
   tendsto_fourierCoeffOn_cofinite (by norm_num) intervalIntegrable_const
 
 /-- The coefficient bound is tight for the constant function `1` at `n = 0`. -/
-example : ‖fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ)‖ =
+example : ‖AddCircle.fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ)‖ =
     ∫ _ : AddCircle T, ‖(1 : ℂ)‖ ∂(AddCircle.haarAddCircle (T := T)) := by
-  have hcoeff : fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ) = 1 := by
+  have hcoeff : AddCircle.fourierCoeff (fun _ : AddCircle T => (1 : ℂ)) (0 : ℤ) = 1 := by
     have h1 : (fun _ : AddCircle T => (1 : ℂ)) =
-        (fourier 0 : AddCircle T → ℂ) := by
+        (AddCircle.fourier 0 : AddCircle T → ℂ) := by
       funext x
       simp
     rw [h1]
-    exact congr_fun (fourierCoeff_fourier 0) 0
+    exact congr_fun (AddCircle.fourierCoeff_fourier 0) 0
   rw [hcoeff, norm_one]
   simp
 

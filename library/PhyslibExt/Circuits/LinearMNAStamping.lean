@@ -238,24 +238,7 @@ lemma physicalIncidence_mulVec_apply {nN nB : ℕ}
     (physicalIncidence tail head *ᵥ iB) vnode =
       (∑ e ∈ (Finset.univ : Finset (Fin nB)).filter (fun e => tail e = vnode), iB e) -
         ∑ e ∈ (Finset.univ : Finset (Fin nB)).filter (fun e => head e = vnode), iB e := by
-  have hterm : ∀ e : Fin nB, (physicalIncidence tail head) vnode e * iB e =
-      (if tail e = vnode then iB e else 0) - (if head e = vnode then iB e else 0) := by
-    intro e
-    show (-(((if head e = vnode then (1 : ℝ) else 0) - (if tail e = vnode then 1 else 0)))) *
-        iB e = _
-    split_ifs <;> simp_all
-  have htail : (∑ e ∈ (Finset.univ : Finset (Fin nB)).filter (fun e => tail e = vnode), iB e)
-      = ∑ e, (if tail e = vnode then iB e else 0) := Finset.sum_filter _ _
-  have hhead : (∑ e ∈ (Finset.univ : Finset (Fin nB)).filter (fun e => head e = vnode), iB e)
-      = ∑ e, (if head e = vnode then iB e else 0) := Finset.sum_filter _ _
-  calc (physicalIncidence tail head *ᵥ iB) vnode
-      = ∑ e, (physicalIncidence tail head) vnode e * iB e := by
-        simp only [Matrix.mulVec, dotProduct]
-    _ = ∑ e, ((if tail e = vnode then iB e else 0) - (if head e = vnode then iB e else 0)) :=
-        Finset.sum_congr rfl (fun e _ => hterm e)
-    _ = (∑ e, (if tail e = vnode then iB e else 0)) - ∑ e, (if head e = vnode then iB e else 0) :=
-        Finset.sum_sub_distrib _ _
-    _ = _ := by rw [htail, hhead]
+  rw [physicalIncidence, neg_mulVec, Pi.neg_apply, incidence_mulVec, neg_sub]
 
 /-- **Column partition of nodal current balance.** For a partition of the branches into the four
 classes, applied to a branch current vector, the full incidence matrix splits as the sum of its four
@@ -267,10 +250,7 @@ lemma incidence_mulVec_eq_sum_restricted {nN nB : ℕ}
       resistorIncidence B Rset *ᵥ restrictVector Rset iB +
       inductorIncidence B Lset *ᵥ restrictVector Lset iB +
       voltageSourceIncidence B Sset *ᵥ restrictVector Sset iB := by
-  have hpart' : Disjoint Rset Lset ∧ Disjoint Rset Cset ∧ Disjoint Rset Sset ∧
-      Disjoint Lset Cset ∧ Disjoint Lset Sset ∧ Disjoint Cset Sset ∧
-      Rset ∪ Lset ∪ Cset ∪ Sset = Finset.univ := hpart
-  obtain ⟨hRL, hRC, hRS, hLC, hLS, hCS, hunion⟩ := hpart'
+  obtain ⟨hRL, hRC, hRS, hLC, hLS, hCS, hunion⟩ := hpart
   have dRLC : Disjoint (Rset ∪ Lset) Cset :=
     Finset.disjoint_union_left.mpr ⟨hRC, hLC⟩
   have dRLCS : Disjoint (Rset ∪ Lset ∪ Cset) Sset :=
@@ -335,58 +315,21 @@ theorem satisfiesStampedEquations_of_satisfiesBranchEquations
     satisfiesStampedEquations B Rset Lset Cset Sset Rval Lval Cval sourceVal
       ground j v (fun t => restrictVector Lset (iB t))
       (fun t => restrictVector Sset (iB t)) := by
-  have hhyp' : IsBranchPartition nB Rset Lset Cset Sset ∧
-      (∀ e : Fin nB, e ∈ Rset → 0 < Rval e) ∧
-      (∀ e : Fin nB, e ∈ Cset → 0 < Cval e) ∧
-      (∀ e : Fin nB, e ∈ Lset → 0 < Lval e) := hhyp
-  obtain ⟨hpart, hRpos, _, _⟩ := hhyp'
-  have h' : (∀ t : ℝ, v t ground = 0) ∧
-      (∀ t : ℝ, vb t = Bᵀ *ᵥ v t) ∧
-      (∀ t : ℝ, B *ᵥ iB t = j t) ∧
-      (∀ (t : ℝ) (e : Fin nB), e ∈ Rset → vb t e = Rval e * iB t e) ∧
-      (∀ (t : ℝ) (e : Fin nB), e ∈ Cset →
-        iB t e = Cval e * deriv (fun s => vb s e) t) ∧
-      (∀ (t : ℝ) (e : Fin nB), e ∈ Lset →
-        vb t e = Lval e * deriv (fun s => iB s e) t) ∧
-      (∀ (t : ℝ) (e : Fin nB), e ∈ Sset → vb t e = sourceVal e) := h
-  obtain ⟨hground, hvb, hkcl, hR, hC, hL, hS⟩ := h'
-  have hCblk : ∀ t : ℝ, nodalCapacitance B Cset Cval *ᵥ deriv v t =
-      capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t) := fun t =>
-    nodalCapacitance_mulVec_deriv_eq B Cset Cval hvb (hv t) (iB t) (hC t)
-  have hRblk : ∀ t : ℝ, nodalConductance B Rset Rval *ᵥ v t =
-      resistorIncidence B Rset *ᵥ restrictVector Rset (iB t) := fun t =>
-    nodalConductance_mulVec_eq B Rset Rval hRpos (hvb t) (iB t) (hR t)
-  have hnodal : ∀ t : ℝ, nodalCapacitance B Cset Cval *ᵥ deriv v t +
-        nodalConductance B Rset Rval *ᵥ v t +
-        inductorIncidence B Lset *ᵥ (fun t => restrictVector Lset (iB t)) t +
-        voltageSourceIncidence B Sset *ᵥ (fun t => restrictVector Sset (iB t)) t = j t := by
-    intro t
-    have hpart_sum :=
-      incidence_mulVec_eq_sum_restricted B Rset Lset Cset Sset hpart (iB t)
-    rw [hCblk t, hRblk t]
-    show capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t) +
-        resistorIncidence B Rset *ᵥ restrictVector Rset (iB t) +
-        inductorIncidence B Lset *ᵥ restrictVector Lset (iB t) +
-        voltageSourceIncidence B Sset *ᵥ restrictVector Sset (iB t) = j t
-    rw [← hpart_sum, hkcl t]
-  have hind : ∀ t : ℝ, inductanceDiagonal Lset Lval *ᵥ
-        deriv (fun t => restrictVector Lset (iB t)) t -
-        (inductorIncidence B Lset)ᵀ *ᵥ v t = 0 := by
-    intro t
+  obtain ⟨hpart, hRpos, _, _⟩ := hhyp
+  obtain ⟨hground, hvb, hkcl, hR, hC, hL, hS⟩ := h
+  refine ⟨hground, ?_, ?_, ?_⟩
+  · intro t
+    rw [nodalCapacitance_mulVec_deriv_eq B Cset Cval hvb (hv t) (iB t) (hC t),
+      nodalConductance_mulVec_eq B Rset Rval hRpos (hvb t) (iB t) (hR t),
+      ← incidence_mulVec_eq_sum_restricted B Rset Lset Cset Sset hpart, hkcl]
+  · intro t
+    rw [sub_eq_zero]
     funext e
-    simp only [Pi.sub_apply, Pi.zero_apply]
     rw [inductanceDiagonal, mulVec_diagonal, ← (hasDerivAt_pi.1 (hiL t).hasDerivAt e).deriv]
-    have hBl : ((inductorIncidence B Lset)ᵀ *ᵥ v t) e = vb t (e : Fin nB) :=
-      (congrFun (hvb t) (e : Fin nB)).symm
-    have hLe := hL t (e : Fin nB) e.property
-    rw [hBl, hLe]
-    exact sub_self _
-  have hsrc : ∀ t : ℝ, (voltageSourceIncidence B Sset)ᵀ *ᵥ v t =
-      fun e : ↥Sset => sourceVal (e : Fin nB) := by
-    intro t
+    exact (hL t e e.property).symm.trans (congrFun (hvb t) e)
+  · intro t
     funext e
-    exact (congrFun (hvb t) _).symm.trans (hS t e e.property)
-  exact ⟨hground, hnodal, hind, hsrc⟩
+    exact (congrFun (hvb t) e).symm.trans (hS t e e.property)
 
 /-- Backward assembly: under the stamping hypotheses, stamped equations with node potentials and
 inductor currents differentiable on `ℝ` come from branch voltages and branch currents satisfying the
@@ -406,137 +349,44 @@ theorem exists_satisfiesBranchEquations_of_satisfiesStampedEquations
         ground j v vb iB ∧
         (∀ t : ℝ, restrictVector Lset (iB t) = iL t) ∧
         (∀ t : ℝ, restrictVector Sset (iB t) = iV t) := by
-  have hhyp' : IsBranchPartition nB Rset Lset Cset Sset ∧
-      (∀ e : Fin nB, e ∈ Rset → 0 < Rval e) ∧
-      (∀ e : Fin nB, e ∈ Cset → 0 < Cval e) ∧
-      (∀ e : Fin nB, e ∈ Lset → 0 < Lval e) := hhyp
-  obtain ⟨hpart, hRpos, _, _⟩ := hhyp'
-  have hpart' : Disjoint Rset Lset ∧ Disjoint Rset Cset ∧ Disjoint Rset Sset ∧
-      Disjoint Lset Cset ∧ Disjoint Lset Sset ∧ Disjoint Cset Sset ∧
-      Rset ∪ Lset ∪ Cset ∪ Sset = Finset.univ := hpart
-  obtain ⟨hRL, hRC, hRS, hLC, hLS, hCS, _⟩ := hpart'
-  have h' : (∀ t : ℝ, v t ground = 0) ∧
-      (∀ t : ℝ, nodalCapacitance B Cset Cval *ᵥ deriv v t +
-        nodalConductance B Rset Rval *ᵥ v t +
-        inductorIncidence B Lset *ᵥ iL t +
-        voltageSourceIncidence B Sset *ᵥ iV t = j t) ∧
-      (∀ t : ℝ, inductanceDiagonal Lset Lval *ᵥ deriv iL t -
-        (inductorIncidence B Lset)ᵀ *ᵥ v t = 0) ∧
-      (∀ t : ℝ, (voltageSourceIncidence B Sset)ᵀ *ᵥ v t =
-        fun e : ↥Sset => sourceVal (e : Fin nB)) := h
-  obtain ⟨hground, hnodal, hind, hsrc⟩ := h'
-  have notR_of_C : ∀ e : Fin nB, e ∈ Cset → e ∉ Rset := by
-    intro e heC heR
-    exact (Finset.disjoint_left.mp hRC) heR heC
-  have notR_of_L : ∀ e : Fin nB, e ∈ Lset → e ∉ Rset := by
-    intro e heL heR
-    exact (Finset.disjoint_left.mp hRL) heR heL
-  have notC_of_L : ∀ e : Fin nB, e ∈ Lset → e ∉ Cset := by
-    intro e heL heC
-    exact (Finset.disjoint_left.mp hLC) heL heC
-  have notR_of_S : ∀ e : Fin nB, e ∈ Sset → e ∉ Rset := by
-    intro e heS heR
-    exact (Finset.disjoint_left.mp hRS) heR heS
-  have notC_of_S : ∀ e : Fin nB, e ∈ Sset → e ∉ Cset := by
-    intro e heS heC
-    exact (Finset.disjoint_left.mp hCS) heC heS
-  have notL_of_S : ∀ e : Fin nB, e ∈ Sset → e ∉ Lset := by
-    intro e heS heL
-    exact (Finset.disjoint_left.mp hLS) heL heS
-  set vb : ℝ → Fin nB → ℝ := (fun t => Bᵀ *ᵥ v t) with hvb_def
-  set iB : ℝ → Fin nB → ℝ := (fun t e =>
-    if hRe : e ∈ Rset then (Bᵀ *ᵥ v t) e / Rval e
-    else if hCe : e ∈ Cset then Cval e * deriv (fun s => (Bᵀ *ᵥ v s) e) t
+  obtain ⟨hpart, hRpos, _, _⟩ := hhyp
+  obtain ⟨hground, hnodal, hind, hsrc⟩ := h
+  have ⟨hRL, hRC, hRS, hLC, hLS, hCS, _⟩ := hpart
+  rw [Finset.disjoint_right] at hRL hRC hRS hLS hCS
+  rw [Finset.disjoint_left] at hLC
+  let vb := fun t => Bᵀ *ᵥ v t
+  let iB : ℝ → Fin nB → ℝ := fun t e =>
+    if e ∈ Rset then vb t e / Rval e
+    else if e ∈ Cset then Cval e * deriv (fun s => vb s e) t
     else if hLe : e ∈ Lset then iL t ⟨e, hLe⟩
     else if hSe : e ∈ Sset then iV t ⟨e, hSe⟩
-    else 0) with hiB_def
-  have hiB_R : ∀ (t : ℝ) (e : Fin nB) (he : e ∈ Rset),
-      iB t e = (Bᵀ *ᵥ v t) e / Rval e := by
-    intro t e he
-    simp only [hiB_def]
-    rw [dite_eq_left he]
-  have hiB_C : ∀ (t : ℝ) (e : Fin nB) (he : e ∈ Cset),
-      iB t e = Cval e * deriv (fun s => (Bᵀ *ᵥ v s) e) t := by
-    intro t e he
-    have heR : e ∉ Rset := notR_of_C e he
-    simp only [hiB_def]
-    rw [dite_eq_right heR, dite_eq_left he]
-  have hiB_L : ∀ (t : ℝ) (e : Fin nB) (he : e ∈ Lset),
-      iB t e = iL t ⟨e, he⟩ := by
-    intro t e he
-    have heR : e ∉ Rset := notR_of_L e he
-    have heC : e ∉ Cset := notC_of_L e he
-    simp only [hiB_def]
-    rw [dite_eq_right heR, dite_eq_right heC, dite_eq_left he]
-  have hiB_S : ∀ (t : ℝ) (e : Fin nB) (he : e ∈ Sset),
-      iB t e = iV t ⟨e, he⟩ := by
-    intro t e he
-    have heR : e ∉ Rset := notR_of_S e he
-    have heC : e ∉ Cset := notC_of_S e he
-    have heL : e ∉ Lset := notL_of_S e he
-    simp only [hiB_def]
-    rw [dite_eq_right heR, dite_eq_right heC, dite_eq_right heL, dite_eq_left he]
-  have hresL : ∀ t : ℝ, restrictVector Lset (iB t) = iL t := by
-    intro t
-    funext e
-    show iB t (e : Fin nB) = iL t e
-    rw [hiB_L t _ e.property]
-  have hresS : ∀ t : ℝ, restrictVector Sset (iB t) = iV t := by
-    intro t
-    funext e
-    show iB t (e : Fin nB) = iV t e
-    rw [hiB_S t _ e.property]
-  have hvb_eq : ∀ t : ℝ, vb t = Bᵀ *ᵥ v t := fun t => congrFun hvb_def t
-  have hBR : ∀ (t : ℝ) (e : Fin nB), e ∈ Rset → vb t e = Rval e * iB t e := by
-    intro t e he
-    have hne : Rval e ≠ 0 := ne_of_gt (hRpos e he)
-    rw [hiB_R t e he]
-    have hvbe : vb t e = (Bᵀ *ᵥ v t) e := congrFun (hvb_eq t) e
-    rw [hvbe, div_eq_inv_mul, ← mul_assoc, mul_inv_cancel₀ hne, one_mul]
-  have hBC : ∀ (t : ℝ) (e : Fin nB), e ∈ Cset →
+    else 0
+  have hBR (t : ℝ) (e : Fin nB) (he : e ∈ Rset) : vb t e = Rval e * iB t e := by
+    simp only [iB, ite_eq_left he, mul_div_cancel₀ _ (hRpos e he).ne']
+  have hBC (t : ℝ) (e : Fin nB) (he : e ∈ Cset) :
       iB t e = Cval e * deriv (fun s => vb s e) t := by
-    intro t e he
-    have hfun : (fun s => (Bᵀ *ᵥ v s) e) = (fun s => vb s e) := by
-      funext s
-      exact (congrFun (hvb_eq s) e).symm
-    rw [hiB_C t e he, hfun]
-  have hBL : ∀ (t : ℝ) (e : Fin nB), e ∈ Lset →
-      vb t e = Lval e * deriv (fun s => iB s e) t := by
-    intro t e he
-    have hfun : (fun s => iB s e) = (fun s => iL s ⟨e, he⟩) :=
-      funext (fun s => hiB_L s e he)
-    have hderiv : deriv (fun s => iB s e) t = deriv iL t ⟨e, he⟩ := by
-      rw [hfun]
-      exact (hasDerivAt_pi.1 (hiL t).hasDerivAt ⟨e, he⟩).deriv
-    rw [hderiv]
-    have hBl : ((inductorIncidence B Lset)ᵀ *ᵥ v t) ⟨e, he⟩ = vb t e := rfl
-    have hindt := congrFun (hind t) (⟨e, he⟩ : ↥Lset)
-    simp only [Pi.sub_apply, Pi.zero_apply] at hindt
-    rw [inductanceDiagonal, mulVec_diagonal, hBl] at hindt
-    exact (eq_of_sub_eq_zero hindt).symm
-  have hBS : ∀ (t : ℝ) (e : Fin nB), e ∈ Sset → vb t e = sourceVal e := by
-    intro t e he
-    exact congrFun (hsrc t) (⟨e, he⟩ : ↥Sset)
-  have hkcl' : ∀ t : ℝ, B *ᵥ iB t = j t := by
-    intro t
-    have hpart_sum :=
-      incidence_mulVec_eq_sum_restricted B Rset Lset Cset Sset hpart (iB t)
-    have hCblk : capacitorIncidence B Cset *ᵥ restrictVector Cset (iB t) =
-        nodalCapacitance B Cset Cval *ᵥ deriv v t :=
-      (nodalCapacitance_mulVec_deriv_eq B Cset Cval hvb_eq (hv t) (iB t) (hBC t)).symm
-    have hRblk : resistorIncidence B Rset *ᵥ restrictVector Rset (iB t) =
-        nodalConductance B Rset Rval *ᵥ v t :=
-      (nodalConductance_mulVec_eq B Rset Rval hRpos (hvb_eq t) (iB t) (hBR t)).symm
-    have hLblk : inductorIncidence B Lset *ᵥ restrictVector Lset (iB t) =
-        inductorIncidence B Lset *ᵥ iL t := by
-      rw [hresL t]
-    have hSblk : voltageSourceIncidence B Sset *ᵥ restrictVector Sset (iB t) =
-        voltageSourceIncidence B Sset *ᵥ iV t := by
-      rw [hresS t]
-    rw [hpart_sum, hCblk, hRblk, hLblk, hSblk]
-    exact hnodal t
+    simp [iB, hRC he, he]
+  have hiB_L (t : ℝ) (e : Fin nB) (he : e ∈ Lset) : iB t e = iL t ⟨e, he⟩ := by
+    simp [iB, hRL he, hLC he, he]
+  have hresL (t : ℝ) : restrictVector Lset (iB t) = iL t :=
+    funext fun e => hiB_L t e e.property
+  have hresS (t : ℝ) : restrictVector Sset (iB t) = iV t := by
+    funext ⟨e, he⟩
+    simp [restrictVector, iB, hRS he, hCS he, hLS he, he]
   refine ⟨vb, iB, ?_, hresL, hresS⟩
-  exact ⟨hground, hvb_eq, hkcl', hBR, hBC, hBL, hBS⟩
+  refine ⟨hground, fun _ => rfl, ?_, hBR, hBC, ?_, ?_⟩
+  · intro t
+    rw [incidence_mulVec_eq_sum_restricted B Rset Lset Cset Sset hpart,
+      ← nodalCapacitance_mulVec_deriv_eq B Cset Cval (fun _ => rfl) (hv t) (iB t) (hBC t),
+      ← nodalConductance_mulVec_eq B Rset Rval hRpos rfl (iB t) (hBR t), hresL, hresS]
+    exact hnodal t
+  · intro t e he
+    have hindt := congrFun (sub_eq_zero.mp (hind t)) ⟨e, he⟩
+    rw [inductanceDiagonal, mulVec_diagonal] at hindt
+    rw [funext fun s => hiB_L s e he, (hasDerivAt_pi.1 (hiL t).hasDerivAt ⟨e, he⟩).deriv]
+    exact hindt.symm
+  · intro t e he
+    exact congrFun (hsrc t) ⟨e, he⟩
 
 /-- **Stamping correctness.** Under the stamping hypotheses, with node potentials and inductor
 currents differentiable on `ℝ`, the stamped equations hold for given inductor and voltage-source
@@ -557,20 +407,13 @@ theorem stampedEquations_iff_exists_satisfiesBranchEquations
           ground j v vb iB ∧
           (∀ t : ℝ, restrictVector Lset (iB t) = iL t) ∧
           (∀ t : ℝ, restrictVector Sset (iB t) = iV t) := by
-  constructor
-  · intro h
-    exact exists_satisfiesBranchEquations_of_satisfiesStampedEquations
-      B Rset Lset Cset Sset Rval Lval Cval sourceVal ground j v iL iV hhyp hv hiL h
-  · rintro ⟨vb, iB, hbr, hresL, hresS⟩
-    have eL : (fun t => restrictVector Lset (iB t)) = iL := funext hresL
-    have eS : (fun t => restrictVector Sset (iB t)) = iV := funext hresS
-    have hiL' : Differentiable ℝ (fun t => restrictVector Lset (iB t)) := by
-      rw [eL]
-      exact hiL
-    have hfwd := satisfiesStampedEquations_of_satisfiesBranchEquations
-      B Rset Lset Cset Sset Rval Lval Cval sourceVal ground j v vb iB hhyp hv hiL' hbr
-    rw [eL, eS] at hfwd
-    exact hfwd
+  refine ⟨exists_satisfiesBranchEquations_of_satisfiesStampedEquations
+    B Rset Lset Cset Sset Rval Lval Cval sourceVal ground j v iL iV hhyp hv hiL, ?_⟩
+  rintro ⟨vb, iB, hbr, hresL, hresS⟩
+  obtain rfl := funext hresL
+  obtain rfl := funext hresS
+  exact satisfiesStampedEquations_of_satisfiesBranchEquations
+    B Rset Lset Cset Sset Rval Lval Cval sourceVal ground j v vb iB hhyp hv hiL hbr
 
 /-! ### D. Stamping equivalence and validation (continued) -/
 
@@ -587,20 +430,10 @@ lemma not_exists_satisfiesBranchEquations_of_parallel_sourceValues_ne
     ¬ ∃ (vb iB : ℝ → Fin nB → ℝ),
       satisfiesBranchEquations B Rset Lset Cset Sset Rval Lval Cval sourceVal
         ground j v vb iB := by
-  rintro ⟨vb, iB, hground, hvb, hkcl, hR, hC, hL, hS⟩
-  have hs1 := hS 0 e₁ he₁
-  have hs2 := hS 0 e₂ he₂
-  have hb := hvb 0
-  have c1 : vb 0 e₁ = (Bᵀ *ᵥ v 0) e₁ := congrFun hb e₁
-  have c2 : vb 0 e₂ = (Bᵀ *ᵥ v 0) e₂ := congrFun hb e₂
-  have hcol' : (Bᵀ *ᵥ v 0) e₁ = (Bᵀ *ᵥ v 0) e₂ := by
-    simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply]
-    apply Finset.sum_congr rfl
-    intro n _
-    rw [hcol n]
-  have e12 : vb 0 e₁ = vb 0 e₂ := by rw [c1, c2, hcol']
-  rw [hs1, hs2] at e12
-  exact hne e12
+  rintro ⟨vb, iB, _, hvb, _, _, _, _, hS⟩
+  apply hne
+  rw [← hS 0 e₁ he₁, ← hS 0 e₂ he₂, hvb 0]
+  simp only [mulVec_apply_eq_sum, transpose_apply, hcol]
 
 /-- A zero-resistance branch is outside the stamping hypotheses:
 it is excluded by the strict positivity clause, not filtered out
@@ -609,11 +442,8 @@ lemma not_satisfiesStampingHypotheses_of_resistance_eq_zero
     {nB : ℕ} (Rset Lset Cset Sset : Finset (Fin nB))
     (Rval Lval Cval : Fin nB → ℝ) (e : Fin nB) (he : e ∈ Rset) (hR : Rval e = 0) :
     ¬ satisfiesStampingHypotheses Rset Lset Cset Sset Rval Lval Cval := by
-  intro h
-  obtain ⟨_, hRpos, _, _⟩ := h
-  have hlt := hRpos e he
-  rw [hR] at hlt
-  exact absurd hlt (lt_irrefl 0)
+  rintro ⟨_, hRpos, _, _⟩
+  exact (hRpos e he).ne' hR
 
 /-- A single capacitor branch on a single node with unit incidence
 stamps to the scalar nodal capacitance `3` for capacitance value
@@ -621,21 +451,8 @@ stamps to the scalar nodal capacitance `3` for capacitance value
 lemma nodalCapacitance_singleCapacitor :
     nodalCapacitance (1 : Matrix (Fin 1) (Fin 1) ℝ) {0} (fun _ => 3) =
       !![(3 : ℝ)] := by
-  have hcollapse : ∀ f : ↥(({0} : Finset (Fin 1))) → ℝ,
-      (∑ k, f k) = f ⟨0, Finset.mem_singleton_self 0⟩ := by
-    intro f
-    refine Finset.sum_eq_single _ ?_ ?_
-    · intro b _ hb
-      exfalso
-      apply hb
-      exact Subtype.ext (Finset.mem_singleton.mp b.property)
-    · intro h
-      exact absurd (Finset.mem_univ _) h
   ext i j
-  rw [Fin.eq_zero i, Fin.eq_zero j]
-  simp only [nodalCapacitance, Matrix.mul_apply, hcollapse, capacitorIncidence,
-    Matrix.diagonal_apply, Matrix.transpose_apply, Matrix.one_apply,
-    ite_true, Matrix.of_apply, Matrix.cons_val_zero]
-  norm_num
+  simp [nodalCapacitance, Matrix.mul_apply, capacitorIncidence, Matrix.diagonal_apply,
+    Matrix.one_apply, Fin.eq_zero]
 
 end PhyslibExt.Circuits.LinearMNAStamping

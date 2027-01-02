@@ -71,3 +71,8 @@ example {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} (t : G.IsTre
     (P : Partition (rootAt t r)) (h : P.Maximum) :
     number G r 2 = (P.lengths.map (fun n => 2 ^ n - 1)).sum +
       2 ^ (rootAt t r).height r + 1 := by simpa using number_tree_many t r h 1
+
+-- One legal move over any background, by its public name and without `update`.
+example {V : Type*} [DecidableEq V] {G : SimpleGraph V} (B : V → ℕ) {x y : V} (e : G.Adj x y) :
+    Move G (B + fun v => if v = x then 2 else 0) (B + fun v => if v = y then 1 else 0) :=
+  Move.transfer B e

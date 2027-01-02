@@ -17,7 +17,7 @@ The product $Qb_i$ means the reduction modulo $n$ of $\alpha_i\widetilde QP_i$ f
 
 ## Proof depends on
 
-- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
+- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](factorial-annihilation.md)
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
 - [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 - [Scaled lifts identify polynomial multiplier classes](scaled-multiplier-lifts.md)

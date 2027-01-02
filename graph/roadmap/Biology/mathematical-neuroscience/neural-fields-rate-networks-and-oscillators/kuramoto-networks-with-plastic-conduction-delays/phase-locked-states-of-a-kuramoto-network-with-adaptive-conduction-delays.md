@@ -18,7 +18,7 @@ The state is linearly stable when every non-neutral root of $\det M_\lambda = 0$
 
 ## Depends on
 
-- [Global frequency and linear stability of the delayed Kuramoto network](global-frequency-and-linear-stability-of-the-delayed-kuramoto-network.md)
+- [Global frequency of the delayed Kuramoto network](global-frequency-and-linear-stability-of-the-delayed-kuramoto-network.md)
 
 ## Expansion
 

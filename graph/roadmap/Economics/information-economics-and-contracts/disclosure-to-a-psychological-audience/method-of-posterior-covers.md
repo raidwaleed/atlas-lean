@@ -27,10 +27,12 @@ Part 1 needs (i) the existence of an optimal policy that is maximal for the Blac
 ## Depends on
 
 - [An agent with psychological preferences](agent-with-psychological-preferences.md)
+- [The indirect utility of an agent with psychological preferences](indirect-utility-of-a-psychological-agent.md)
+- [Optimal information policies](optimal-information-policy.md)
 
 ## Proof depends on
 
-None.
+- [When an information policy is more informative than another](more-informative-policies.md)
 
 ## Sources
 

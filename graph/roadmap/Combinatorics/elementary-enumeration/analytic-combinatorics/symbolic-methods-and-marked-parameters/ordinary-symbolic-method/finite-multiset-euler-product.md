@@ -15,7 +15,7 @@ where $(1-t^m)^{-1}=\sum_{k\ge0}t^{mk}$ is the inverse of $1-t^m$ in $\mathbb Z[
 
 - [Multiset class of a finite class as a product of sequence classes](multiset-class-as-product-of-sequences.md)
 - [Ordinary marked series of a Cartesian product](../marked-generating-functions/marked-cartesian-product.md), with $d=1$ and the parameter $\xi\equiv0$, for the product rule
-- [Ordinary generating function of a sequence class](sequence-generating-function.md)
+- [Ordinary generating function of a sequence class](sequence-class-ogf.md)
 
 ## Sources
 

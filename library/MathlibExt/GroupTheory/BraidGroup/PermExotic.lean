@@ -314,12 +314,12 @@ theorem not_exotic {φ : Br 5 → Br 5} (hφ : GHom 5 φ) (hG : ∀ g ∈ Ga 5, 
       exact nuF_eq_one.2 (hP _ (mul_mem gd gd) hdd)
     have h2 := four_dvd_support h1
       (Equiv.Perm.mem_alternatingGroup.1 (nuF_mem_alternating (hG _ gd)))
-    obtain ⟨q, hq⟩ : ∃ q, q ∉ (nuF 5 (φ (s 5 0 * (s 5 3)⁻¹))).support := by
+    obtain ⟨q, hq⟩ : ∃ q, q ∉ (nuF 5 (φ (s 5 0 * (s 5 3)⁻¹))).supportFinset := by
       by_contra! h
       have h3 := Finset.eq_univ_iff_forall.2 h
       rw [h3, Finset.card_univ, Fintype.card_fin] at h2
       omega
-    rw [Equiv.Perm.mem_support, not_not] at hq
+    rw [Equiv.Perm.mem_supportFinset_iff, not_not] at hq
     exact ⟨q, Nat.le_of_lt_succ q.2, by rw [hDe, ← nuF_val, hq]⟩
   -- the three positions
   obtain ⟨S, hSdef⟩ : ∃ S : Finset ℕ, S = {q, A q, A⁻¹ q} := ⟨_, rfl⟩

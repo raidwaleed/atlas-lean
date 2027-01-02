@@ -10,20 +10,6 @@ There is a self-homeomorphism of $Y$ which moves parameter $u$ to $u+1$ on the s
 
 Since this map is homotopic to the identity, its Lefschetz number $\tau$ equals that of the identity, which is $1$ because the three path components of $Y$ are two circles and a line. Thus compactness alone does not give the fixed-point conclusion of the [finite-complex theorem](README.md).
 
-## Depends on
-
-- [Compact space](../../../topological-spaces/compact-space.md)
-- [Path component](../../../general-topology/path-component.md)
-- [Homeomorphism](../../../topological-spaces/homeomorphism.md)
-- [Homotopy of continuous maps](../../homotopy-theory/homotopy.md)
-- [Singular homology functor](../../homology-cohomology/singular-homology-functor.md)
-
-## Proof depends on
-
-- [Singular chain complex](../../homology-cohomology/singular-chain-complex-functor.md)
-- [Cellular chains compute singular homology](../../homology-cohomology/cellular-homology.md)
-- [Homotopic maps induce the same maps on singular homology](../../homology-cohomology/singular-homology/homology-homotopy-invariance.md)
-
 ## Sources
 
 - Frédéric Paulin, [*Topologie algébrique élémentaire*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=178), ENS 2009–10, E.85(3), p. 178, and [solution, p. 193](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_topoalg.pdf#page=193) (the parametrised example and the map).

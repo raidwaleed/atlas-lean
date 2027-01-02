@@ -1,6 +1,6 @@
 # Average-reward optimality equation
 
-Let $M$ be a finite Markov decision process with state set $S$, action set $A$, rewards $r(s,a)$ and
+Let $M$ be a finite Markov decision process with nonempty state set $S$, action set $A$, rewards $r(s,a)$ and
 transition probabilities $P(s' \mid s,a)$, and suppose $M$ is strongly connected. Then there exist
 $\rho \in \mathbb{R}$ and $v : S \to \mathbb{R}$ such that for every $s \in S$
 

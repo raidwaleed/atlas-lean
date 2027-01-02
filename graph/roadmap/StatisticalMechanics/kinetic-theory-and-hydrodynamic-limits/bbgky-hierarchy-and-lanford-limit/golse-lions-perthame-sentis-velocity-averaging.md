@@ -1,12 +1,12 @@
 # Golse–Lions–Perthame–Sentis velocity-averaging compactness
 
-Fix $\theta>0$ and write $T=\partial_t+v\cdot\nabla_x$. Let $(g_n)$ be relatively weakly compact in
+Fix an integer $d\ge1$ and a real $\theta>0$, and write $T=\partial_t+v\cdot\nabla_x$, a derivative in the sense of distributions. All functions are complex-valued. Let $(g_n)$ be relatively weakly compact in
 
 $$
 L^1\big((0,\theta)\times\mathbb{R}^d_x\times\mathbb{R}^d_v\big),
 $$
 
-and suppose that $(Tg_n)$ is relatively weakly compact in the corresponding local $L^1$ space. If $(\psi_n)$ is bounded in
+and suppose that $(Tg_n)$ is relatively weakly compact in the corresponding local $L^1$ space: each $Tg_n$ is a locally integrable function on $(0,\theta)\times\mathbb{R}^d_x\times\mathbb{R}^d_v$, and for every open set $U$ whose closure is a compact subset of this set, the restrictions of the $Tg_n$ to $U$ are relatively weakly compact in $L^1(U)$. If $(\psi_n)$ is bounded in
 
 $$
 L^\infty\big((0,\theta)\times\mathbb{R}^d_x\times\mathbb{R}^d_v\big)
@@ -20,7 +20,7 @@ $$
 
 are relatively compact in $L^1((0,\theta)\times\mathbb{R}^d_x)$ for the norm topology.
 
-In particular, if $g_n\rightharpoonup g$ weakly in $L^1$, then
+Moreover, if $g_n\rightharpoonup g$ weakly in $L^1$, then
 
 $$
 \left\|
@@ -29,14 +29,11 @@ $$
 \longrightarrow 0.
 $$
 
-## Depends on
+## Proof sketch
 
-None.
+The Dunford–Pettis criterion gives localization and uniform integrability of the weakly compact sequences. On a set of finite measure, Egorov's theorem replaces almost-everywhere convergence by uniform convergence off a set of arbitrarily small measure.
 
-## Proof depends on
-
-- [Dunford–Pettis weak compactness criterion](../../../Analysis/banach-spaces/duality-and-weak-topologies/dunford-pettis-compactness.md): localization and uniform integrability of the weakly compact sequences
-- [Egorov's theorem on a finite-measure set](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/egorov-s-theorem/tendsto-uniformly-on-of-ae-tendsto.md): replacement of almost-everywhere convergence by uniform convergence off a set of arbitrarily small measure
+The proof uses [Dunford–Pettis weak compactness criterion](../../../Analysis/banach-spaces/duality-and-weak-topologies/dunford-pettis-compactness.md) and [Egorov's theorem on a finite-measure set](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/egorov-s-theorem/tendsto-uniformly-on-of-ae-tendsto.md).
 
 ## Sources
 

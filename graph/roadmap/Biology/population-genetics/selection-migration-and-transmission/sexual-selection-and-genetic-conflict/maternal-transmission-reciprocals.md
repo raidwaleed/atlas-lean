@@ -14,10 +14,18 @@ $$
 
 - [Female infection frequency under maternal transmission](maternal-transmission-map.md)
 - [First-order affine recurrence](../../../../Algebra/algebraic-identities/first-order-affine-recurrences/is-affine-recurrence.md)
+- [An ordered field](../../../../SetTheory/number-systems/order-completeness-of-the-real-line/ordered-field.md)
+- [Closed order intervals](../../../../Order/intervals-and-graded-orders/intervals-as-sets/closed-order-intervals/closed-order-intervals.md)
 
 ## Proof depends on
 
 - [Frequency bounds and endpoints under maternal transmission](maternal-transmission-bounds.md)
+- [Reciprocal coordinates for a fractional recurrence](reciprocal-coordinates-for-a-fractional-recurrence.md)
+- [Order compatibility for semirings](../../../../Algebra/ordered-algebraic-structures/ordered-rings-and-fields/order-compatibility-for-semirings/statement.md), for multiplication by a nonnegative real.
+
+## Expansion
+
+First use induction to keep $0<c_t\le1$ at all times. Identify the denominator with $w_U+B c_t$ before taking reciprocals. The sign of $B$ is immaterial.
 
 ## Sources
 

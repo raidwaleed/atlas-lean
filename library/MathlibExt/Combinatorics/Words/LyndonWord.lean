@@ -15,7 +15,7 @@ public import Mathlib.Data.List.Rotate
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Fintype.Vector
 import Mathlib.Data.List.Lex
-import Mathlib.Data.List.PeriodicityLemma
+import Mathlib.Dynamics.PeriodicPts.Defs
 
 /-!
 # Lyndon words
@@ -228,43 +228,20 @@ private theorem prod_factorial_wittDegreePred {r : ℕ} (degree : Fin r → ℕ)
   rw [wittDegreePred]
   have hfun : (fun j => Nat.factorial (Function.update degree i (degree i - 1) j)) =
       Function.update (fun j => Nat.factorial (degree j)) i (Nat.factorial (degree i - 1)) := by
-    funext j
-    by_cases hji : j = i
-    · subst j
-      simp
-    · simp [hji]
+    exact Function.comp_update _ _ _ _
   rw [hfun, Finset.prod_update_of_mem (Finset.mem_univ i)]
   rw [Finset.sdiff_singleton_eq_erase]
   rw [← Finset.prod_erase_mul Finset.univ (fun j => Nat.factorial (degree j))
     (Finset.mem_univ i)]
-  have hsucc : degree i - 1 + 1 = degree i := by omega
-  have hfac : Nat.factorial (degree i) = degree i * Nat.factorial (degree i - 1) := by
-    calc
-      Nat.factorial (degree i) = Nat.factorial (degree i - 1 + 1) :=
-        congr_arg Nat.factorial hsucc.symm
-      _ = (degree i - 1 + 1) * Nat.factorial (degree i - 1) :=
-        Nat.factorial_succ (degree i - 1)
-      _ = degree i * Nat.factorial (degree i - 1) := by rw [hsucc]
-  rw [hfac]
-  ac_rfl
+  rw [← Nat.mul_assoc, Nat.mul_factorial_pred hi.ne', Nat.mul_comm]
 
 private theorem prod_factorial_mul_multinomial_pred {r : ℕ} (degree : Fin r → ℕ)
     (i : Fin r) (hi : 0 < degree i) :
     (∏ j, Nat.factorial (degree j)) *
         Nat.multinomial Finset.univ (wittDegreePred degree i) =
       degree i * Nat.factorial ((∑ j, degree j) - 1) := by
-  calc
-    (∏ j, Nat.factorial (degree j)) *
-          Nat.multinomial Finset.univ (wittDegreePred degree i) =
-        (degree i * ∏ j, Nat.factorial (wittDegreePred degree i j)) *
-          Nat.multinomial Finset.univ (wittDegreePred degree i) := by
-            rw [prod_factorial_wittDegreePred degree i hi]
-    _ = degree i * ((∏ j, Nat.factorial (wittDegreePred degree i j)) *
-          Nat.multinomial Finset.univ (wittDegreePred degree i)) := by ac_rfl
-    _ = degree i * Nat.factorial (∑ j, wittDegreePred degree i j) := by
-      rw [Nat.multinomial_spec]
-    _ = degree i * Nat.factorial ((∑ j, degree j) - 1) := by
-      rw [sum_wittDegreePred degree i hi]
+  rw [← prod_factorial_wittDegreePred degree i hi, Nat.mul_assoc, Nat.multinomial_spec,
+    sum_wittDegreePred degree i hi]
 
 private theorem multinomial_eq_sum_pred {r : ℕ} (degree : Fin r → ℕ)
     (hdegree : 0 < ∑ i, degree i) :
@@ -278,12 +255,7 @@ private theorem multinomial_eq_sum_pred {r : ℕ} (degree : Fin r → ℕ)
     rw [Finset.sum_congr rfl fun i _ =>
       prod_factorial_mul_multinomial_pred degree i.1 i.2]
     rw [← Finset.sum_mul, sum_wittPositiveLetter]
-  let n := ∑ i, degree i
-  have hsucc : n - 1 + 1 = n := by dsimp [n]; omega
-  calc
-    Nat.factorial n = Nat.factorial (n - 1 + 1) := congr_arg Nat.factorial hsucc.symm
-    _ = (n - 1 + 1) * Nat.factorial (n - 1) := Nat.factorial_succ (n - 1)
-    _ = n * Nat.factorial (n - 1) := by rw [hsucc]
+  exact (Nat.mul_factorial_pred hdegree.ne').symm
 
 /-- **Words of given content are counted by the multinomial coefficient.** Let $r$ be a natural
 number, let $n_0, \dots, n_{r-1}$ be natural numbers, and let $n = n_0 + \dots + n_{r-1}$. The
@@ -318,71 +290,42 @@ theorem card_wordsOfContent_eq_multinomial {r : ℕ} (degree : Fin r → ℕ) :
         · omega
         · exact sum_wittDegreePred degree i.1 i.2
 
-private theorem wittExistsRotationPeriod {α : Type*} (w : List α) (hw : w ≠ []) :
-    ∃ p, 0 < p ∧ w.rotate p = w := by
-  exact ⟨w.length, List.length_pos_of_ne_nil hw, w.rotate_length⟩
+private theorem wittIterate_rotate {α : Type*} (w : List α) (n : ℕ) :
+    (fun v : List α => v.rotate 1)^[n] w = w.rotate n := by
+  induction n generalizing w with
+  | zero => exact w.rotate_zero.symm
+  | succ n ih => rw [Function.iterate_succ_apply, ih, List.rotate_rotate, Nat.add_comm]
 
-private noncomputable def wittPeriod {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : ℕ :=
-  Nat.find (wittExistsRotationPeriod w hw)
+private noncomputable def wittPeriod {α : Type*} (w : List α) : ℕ :=
+  Function.minimalPeriod (fun v : List α => v.rotate 1) w
 
-private theorem wittPeriod_pos {α : Type*} [DecidableEq α] (w : List α) (hw : w ≠ []) :
-    0 < wittPeriod w hw := by
-  exact (Nat.find_spec (wittExistsRotationPeriod w hw)).1
+private theorem wittPeriodic_length {α : Type*} (w : List α) :
+    Function.IsPeriodicPt (fun v : List α => v.rotate 1) w.length w :=
+  (wittIterate_rotate w _).trans w.rotate_length
 
-private theorem wittRotate_period {α : Type*} [DecidableEq α] (w : List α) (hw : w ≠ []) :
-    w.rotate (wittPeriod w hw) = w := by
-  exact (Nat.find_spec (wittExistsRotationPeriod w hw)).2
+private theorem wittPeriod_pos {α : Type*} (w : List α) (hw : w ≠ []) :
+    0 < wittPeriod w :=
+  (wittPeriodic_length w).minimalPeriod_pos (List.length_pos_of_ne_nil hw)
 
-private theorem wittPeriod_le_length {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) :
-    wittPeriod w hw ≤ w.length := by
-  exact Nat.find_min' (wittExistsRotationPeriod w hw)
-    ⟨List.length_pos_of_ne_nil hw, w.rotate_length⟩
+private theorem wittPeriod_le_length {α : Type*} (w : List α) (hw : w ≠ []) :
+    wittPeriod w ≤ w.length :=
+  (wittPeriodic_length w).minimalPeriod_le (List.length_pos_of_ne_nil hw)
 
-private theorem wittPeriod_min {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) {q : ℕ}
-    (hq0 : 0 < q) (hq : w.rotate q = w) : wittPeriod w hw ≤ q := by
-  exact Nat.find_min' (wittExistsRotationPeriod w hw) ⟨hq0, hq⟩
+private theorem wittRotate_period {α : Type*} (w : List α) : w.rotate (wittPeriod w) = w :=
+  (wittIterate_rotate w _).symm.trans Function.iterate_minimalPeriod
 
-private theorem wittRotate_mul_eq {α : Type*} (w : List α) {p : ℕ}
-    (hp : w.rotate p = w) (q : ℕ) : w.rotate (p * q) = w := by
-  induction q with
-  | zero => simp
-  | succ q ih =>
-      rw [Nat.mul_succ]
-      rw [← w.rotate_rotate, ih, hp]
+private theorem wittPeriod_eq_length_of_rotate_ne {α : Type*} {w : List α} (hw : w ≠ [])
+    (h : ∀ k, 0 < k → k < w.length → w.rotate k ≠ w) : wittPeriod w = w.length :=
+  Nat.le_antisymm (wittPeriod_le_length w hw) <| Nat.le_of_not_lt fun hlt =>
+    h _ (wittPeriod_pos w hw) hlt (wittRotate_period w)
 
-private theorem wittPeriod_dvd_length {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : wittPeriod w hw ∣ w.length := by
-  let p := wittPeriod w hw
-  have hp0 : 0 < p := wittPeriod_pos w hw
-  have hp : w.rotate p = w := wittRotate_period w hw
-  have hrem : w.rotate (w.length % p) = w := by
-    calc
-      w.rotate (w.length % p) =
-          (w.rotate (p * (w.length / p))).rotate (w.length % p) := by
-            rw [wittRotate_mul_eq w hp]
-      _ = w.rotate (p * (w.length / p) + w.length % p) := w.rotate_rotate _ _
-      _ = w.rotate w.length := by
-        congr 1
-        simpa [add_comm] using (Nat.mod_add_div w.length p)
-      _ = w := w.rotate_length
-  rw [Nat.dvd_iff_mod_eq_zero]
-  by_contra hne
-  have hpos : 0 < w.length % p := Nat.pos_of_ne_zero hne
-  have hle : p ≤ w.length % p := wittPeriod_min w hw hpos hrem
-  exact (Nat.not_le_of_lt (Nat.mod_lt w.length hp0)) hle
-
-private theorem wittHasPeriod_of_rotate_eq {α : Type*} {w : List α} {p : ℕ}
-    (hple : p ≤ w.length) (hrot : w.rotate p = w) : w.HasPeriod p := by
-  rw [List.hasPeriod_iff_getElem?]
-  intro i hi
-  have hip : i + p < w.length := by omega
-  have hiw : i < w.length := by omega
-  have h := congr_arg (fun z : List α => z[i]?) hrot
-  rw [List.getElem?_rotate hiw, Nat.mod_eq_of_lt hip] at h
-  exact h.symm
+private theorem wittRotate_injective_of_period_eq_length {α : Type*}
+    {w : List α} (hperiod : wittPeriod w = w.length)
+    {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
+    (hrotate : w.rotate i = w.rotate j) : i = j := by
+  rw [← hperiod] at hi hj
+  exact Function.iterate_injOn_Iio_minimalPeriod (f := fun v : List α => v.rotate 1) (x := w)
+    hi hj ((wittIterate_rotate w i).trans (hrotate.trans (wittIterate_rotate w j).symm))
 
 private def wittWordPower {α : Type*} (u : List α) (d : ℕ) : List α :=
   (List.replicate d u).flatten
@@ -391,6 +334,10 @@ private theorem length_wittWordPower {α : Type*} (u : List α) (d : ℕ) :
     (wittWordPower u d).length = d * u.length := by
   simp [wittWordPower, List.length_flatten]
 
+private theorem wittWordPower_succ {α : Type*} (u : List α) (d : ℕ) :
+    wittWordPower u (d + 1) = u ++ wittWordPower u d := by
+  simp [wittWordPower, List.replicate_succ]
+
 private theorem wittWordContent_power {r : ℕ} (u : List (Fin r)) (d : ℕ) :
     wittWordContent (wittWordPower u d) = fun i => d * wittWordContent u i := by
   induction d with
@@ -398,174 +345,104 @@ private theorem wittWordContent_power {r : ℕ} (u : List (Fin r)) (d : ℕ) :
       funext i
       simp [wittWordPower, wittWordContent]
   | succ d ih =>
-      rw [show wittWordPower u (d + 1) = u ++ wittWordPower u d by
-        simp [wittWordPower, List.replicate_succ]]
-      rw [wittWordContent_append, ih]
+      rw [wittWordPower_succ, wittWordContent_append, ih]
       funext i
       simp [Nat.succ_mul, add_comm]
 
-private theorem wittEq_wordPower_take_of_hasPeriod {α : Type*} {w : List α} {p d : ℕ}
-    (hp0 : 0 < p) (hd0 : 0 < d) (hlen : w.length = p * d) (per : w.HasPeriod p) :
-    w = wittWordPower (w.take p) d := by
-  have hple : p ≤ w.length := by
-    rw [hlen]
-    exact Nat.le_mul_of_pos_right p hd0
-  have htake : (w.take p).length = p := by simp [hple]
-  rw [wittWordPower, ← List.ofFn_get (w.take p), ← List.ofFn_fin_repeat]
-  apply List.ext_getElem
-  · rw [List.length_ofFn]
-    rw [hlen, htake, mul_comm]
-  · intro i hiw hirhs
-    have himod : i % p < (w.take p).length := by
-      rw [List.length_take, min_eq_left hple]
-      exact Nat.mod_lt i hp0
-    have hper := per.getElem?_mod p i w hiw
-    have himodw : i % p < w.length := (Nat.mod_lt i hp0).trans_le hple
-    have hperval : w[i % p] = w[i] := by
-      rw [List.getElem?_eq_getElem himodw, List.getElem?_eq_getElem hiw] at hper
-      exact Option.some.inj hper
-    rw [List.getElem_ofFn, Fin.repeat_apply]
-    calc
-      w[i] = w[i % p] := hperval.symm
-      _ = (w.take p)[i % p] := (List.getElem_take).symm
-      _ = (w.take p).get _ := by
-        congr 1
-        simp [htake]
-
-private noncomputable def wittRoot {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : List α :=
-  w.take (wittPeriod w hw)
-
-private noncomputable def wittExponent {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : ℕ :=
-  w.length / wittPeriod w hw
-
-private theorem length_wittRoot {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : (wittRoot w hw).length = wittPeriod w hw := by
-  simp [wittRoot, wittPeriod_le_length]
-
-private theorem wittExponent_pos {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : 0 < wittExponent w hw := by
-  apply Nat.div_pos (wittPeriod_le_length w hw)
-  exact wittPeriod_pos w hw
-
-private theorem wittPeriod_mul_exponent {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) :
-    wittPeriod w hw * wittExponent w hw = w.length := by
-  exact Nat.mul_div_cancel' (wittPeriod_dvd_length w hw)
-
-private theorem wittWord_eq_root_power {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : w = wittWordPower (wittRoot w hw) (wittExponent w hw) := by
-  apply wittEq_wordPower_take_of_hasPeriod
-  · exact wittPeriod_pos w hw
-  · exact wittExponent_pos w hw
-  · exact (wittPeriod_mul_exponent w hw).symm
-  · exact wittHasPeriod_of_rotate_eq (wittPeriod_le_length w hw)
-      (wittRotate_period w hw)
-
-/-- If no rotation of `w` by `k` with `0 < k < w.length` equals `w`, then for
-`i, j < w.length` the rotations of `w` by `i` and by `j` are equal only when `i = j`. -/
-private theorem wittRotate_injective_of_rotate_ne {α : Type*} {w : List α}
-    (hfixed : ∀ k, 0 < k → k < w.length → w.rotate k ≠ w)
-    {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
-    (hrotate : w.rotate i = w.rotate j) : i = j := by
-  have aux : ∀ {a b : ℕ}, a < b → b < w.length →
-      w.rotate a = w.rotate b → False := by
-    intro a b hab hb hrot
-    have ha : a ≤ w.length := (hab.trans hb).le
-    have heq₁ : a + (w.length - a) = w.length := Nat.add_sub_of_le ha
-    have heq₂ : b + (w.length - a) = w.length + (b - a) := by omega
-    have hfix : w.rotate (b - a) = w := by
-      calc
-        w.rotate (b - a) = (w.rotate w.length).rotate (b - a) := by
-          rw [w.rotate_length]
-        _ = w.rotate (w.length + (b - a)) := w.rotate_rotate _ _
-        _ = w.rotate (b + (w.length - a)) := by rw [heq₂]
-        _ = (w.rotate b).rotate (w.length - a) := (w.rotate_rotate _ _).symm
-        _ = (w.rotate a).rotate (w.length - a) := by rw [hrot]
-        _ = w.rotate (a + (w.length - a)) := w.rotate_rotate _ _
-        _ = w := by rw [heq₁, w.rotate_length]
-    exact hfixed (b - a) (by omega) (by omega) hfix
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hij | hji
-  · exact aux hij hj hrotate
-  · exact aux hji hi hrotate.symm
-
-private theorem wittRotate_injective_of_period_eq_length {α : Type*} [DecidableEq α]
-    {w : List α} (hw : w ≠ []) (hperiod : wittPeriod w hw = w.length)
-    {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
-    (hrotate : w.rotate i = w.rotate j) : i = j := by
-  refine wittRotate_injective_of_rotate_ne (fun k hk0 hk hfix => ?_) hi hj hrotate
-  have hle := wittPeriod_min w hw hk0 hfix
-  rw [hperiod] at hle
-  omega
-
-private theorem wittWordPower_succ {α : Type*} (u : List α) (d : ℕ) :
-    wittWordPower u (d + 1) = u ++ wittWordPower u d := by
-  simp [wittWordPower, List.replicate_succ]
-
-private theorem wittWordPower_add {α : Type*} (u : List α) (a b : ℕ) :
-    wittWordPower u (a + b) = wittWordPower u a ++ wittWordPower u b := by
-  rw [wittWordPower, List.replicate_add, List.flatten_append]
-  rfl
-
-private theorem wittWordPower_append_self {α : Type*} (u : List α) (d : ℕ) :
-    wittWordPower u d ++ u = u ++ wittWordPower u d := by
-  induction d with
-  | zero => simp [wittWordPower]
-  | succ d ih =>
-      rw [wittWordPower_succ]
-      simp only [List.append_assoc]
-      rw [ih]
-
-private theorem wittRotate_length_power {α : Type*} (u : List α) (d : ℕ) :
-    (wittWordPower u d).rotate u.length = wittWordPower u d := by
+private theorem wittTake_length_power {α : Type*} (u : List α) {d : ℕ} (hd : 0 < d) :
+    (wittWordPower u d).take u.length = u := by
   cases d with
-  | zero => simp [wittWordPower]
-  | succ d =>
-      rw [wittWordPower_succ, List.rotate_append_length_eq]
-      exact wittWordPower_append_self u d
+  | zero => omega
+  | succ d => rw [wittWordPower_succ, List.take_left]
 
-private theorem wittIsPrimitiveWord_iff_period_eq_length {α : Type*} [DecidableEq α]
-    {w : List α} (hw : w ≠ []) :
-    IsPrimitiveWord w ↔ wittPeriod w hw = w.length := by
+/-- Rotating a power of a word by any number of letters rotates each copy by that amount. -/
+private theorem wittRotate_power {α : Type*} (u : List α) (d k : ℕ) :
+    (wittWordPower u d).rotate k = wittWordPower (u.rotate k) d := by
+  -- Move the first letter across all the copies.
+  have shift (a : α) (v : List α) (n : ℕ) :
+      wittWordPower (a :: v) n ++ [a] = a :: wittWordPower (v ++ [a]) n := by
+    induction n with
+    | zero => rfl
+    | succ n ih => simp only [wittWordPower_succ, List.cons_append, List.append_assoc, ih,
+        List.nil_append]
+  induction k generalizing u with
+  | zero => simp
+  | succ k ih =>
+    cases u with
+    | nil => simp [wittWordPower]
+    | cons a v =>
+      cases d with
+      | zero => simp [wittWordPower]
+      | succ d =>
+        rw [wittWordPower_succ, List.cons_append, List.rotate_cons_succ, List.append_assoc,
+          shift, List.rotate_cons_succ, ← ih]
+        simp only [wittWordPower_succ, List.append_assoc, List.cons_append, List.nil_append]
+
+/-- A positive power of a word has the same least rotation period as the word. -/
+private theorem wittPeriod_power {α : Type*} (u : List α) {d : ℕ} (hd : 0 < d) :
+    wittPeriod (wittWordPower u d) = wittPeriod u := by
+  apply Function.minimalPeriod_eq_minimalPeriod_iff.mpr
+  intro k
+  simp only [Function.IsPeriodicPt, Function.IsFixedPt, wittIterate_rotate, wittRotate_power]
+  refine ⟨fun h => ?_, fun h => congrArg (fun v => wittWordPower v d) h⟩
+  calc
+    u.rotate k = (wittWordPower (u.rotate k) d).take (u.rotate k).length :=
+      (wittTake_length_power _ hd).symm
+    _ = u := by rw [h, List.length_rotate, wittTake_length_power _ hd]
+
+private noncomputable def wittRoot {α : Type*} (w : List α) : List α :=
+  w.take (wittPeriod w)
+
+private noncomputable def wittExponent {α : Type*} (w : List α) : ℕ :=
+  w.length / wittPeriod w
+
+private theorem length_wittRoot {α : Type*} (w : List α) (hw : w ≠ []) :
+    (wittRoot w).length = wittPeriod w := by
+  rw [wittRoot, List.length_take, Nat.min_eq_left (wittPeriod_le_length w hw)]
+
+private theorem wittExponent_pos {α : Type*} (w : List α) (hw : w ≠ []) :
+    0 < wittExponent w :=
+  Nat.div_pos (wittPeriod_le_length w hw) (wittPeriod_pos w hw)
+
+private theorem wittPeriod_mul_exponent {α : Type*} (w : List α) :
+    wittPeriod w * wittExponent w = w.length :=
+  Nat.mul_div_cancel' (wittPeriodic_length w).minimalPeriod_dvd
+
+private theorem wittWord_eq_root_power {α : Type*} (w : List α) (hw : w ≠ []) :
+    w = wittWordPower (wittRoot w) (wittExponent w) := by
+  have hlen := length_wittRoot w hw
+  rw [wittWordPower, ← List.ofFn_get (wittRoot w), ← List.ofFn_fin_repeat]
+  apply List.ext_getElem
+  · rw [List.length_ofFn, hlen, Nat.mul_comm, wittPeriod_mul_exponent]
+  · intro i hi _
+    have hi' := (Nat.mod_lt i (wittPeriod_pos w hw)).trans_le (wittPeriod_le_length w hw)
+    have hrot : w.rotate (i % wittPeriod w) = w.rotate i := by
+      rw [← wittIterate_rotate, ← wittIterate_rotate]
+      exact Function.iterate_mod_minimalPeriod_eq
+    have h := congrArg List.head? hrot
+    rw [List.head?_rotate hi', List.head?_rotate hi, List.getElem?_eq_getElem hi',
+      List.getElem?_eq_getElem hi] at h
+    rw [List.getElem_ofFn, Fin.repeat_apply, ← Option.some.inj h]
+    simp [Fin.modNat, wittRoot, Nat.min_eq_left (wittPeriod_le_length w hw)]
+
+private theorem wittIsPrimitiveWord_iff_period_eq_length {α : Type*} {w : List α} (hw : w ≠ []) :
+    IsPrimitiveWord w ↔ wittPeriod w = w.length := by
   constructor
   · intro hprimitive
-    have hexponent : wittExponent w hw = 1 :=
-      hprimitive.2 (wittRoot w hw) (wittExponent w hw)
-        (wittWord_eq_root_power w hw).symm
-    calc
-      wittPeriod w hw = wittPeriod w hw * wittExponent w hw := by
-        rw [hexponent, mul_one]
-      _ = w.length := wittPeriod_mul_exponent w hw
+    have he := hprimitive.2 _ _ (wittWord_eq_root_power w hw).symm
+    simpa only [he, Nat.mul_one] using wittPeriod_mul_exponent w
   · intro hperiod
-    refine ⟨hw, ?_⟩
-    intro v n hpower
+    refine ⟨hw, fun v n hpower => ?_⟩
     change wittWordPower v n = w at hpower
-    have hn : 0 < n := by
-      by_contra hn
-      have hn0 : n = 0 := Nat.eq_zero_of_not_pos hn
-      subst n
-      apply hw
-      simpa [wittWordPower] using hpower.symm
-    have hv : v ≠ [] := by
-      intro hv
-      subst v
-      apply hw
-      simpa [wittWordPower] using hpower.symm
-    have hvpos : 0 < v.length := List.length_pos_of_ne_nil hv
-    have hrot : w.rotate v.length = w := by
-      rw [← hpower]
-      exact wittRotate_length_power v n
-    have hle := wittPeriod_min w hw hvpos hrot
+    subst w
+    have hlen := List.length_pos_of_ne_nil hw
+    rw [length_wittWordPower] at hlen
+    have hn := Nat.pos_of_mul_pos_right hlen
+    have hv := Nat.pos_of_mul_pos_left hlen
+    rw [wittPeriod_power v hn, length_wittWordPower] at hperiod
+    have hle := wittPeriod_le_length v (List.ne_nil_of_length_pos hv)
     rw [hperiod] at hle
-    have hlength := congr_arg List.length hpower
-    rw [length_wittWordPower] at hlength
-    by_contra hn1
-    have hn2 : 2 ≤ n := by omega
-    have hmul : 2 * v.length ≤ n * v.length := Nat.mul_le_mul_right v.length hn2
-    rw [hlength] at hmul
-    omega
+    exact Nat.le_antisymm (Nat.le_of_mul_le_mul_right (by rwa [Nat.one_mul]) hv) hn
 
 private theorem wittRotate_ne_of_nodup_cyclicPermutations {α : Type*} {w : List α}
     (hw0 : w ≠ []) (hw : w.cyclicPermutations.Nodup) {k : ℕ}
@@ -604,19 +481,15 @@ of $w$ to the end. Then $w$ is primitive if and only if $w$ is nonempty and the 
 $w_0, w_1, \dots, w_{n-1}$ are pairwise distinct. -/
 theorem isPrimitiveWord_iff_nodup_cyclicPermutations {α : Type*} {w : List α} :
     IsPrimitiveWord w ↔ w ≠ [] ∧ w.cyclicPermutations.Nodup := by
-  classical
   constructor
   · intro hw
     refine ⟨hw.1, wittNodup_cyclicPermutations_of_rotate_injective hw.1 ?_⟩
-    exact wittRotate_injective_of_period_eq_length hw.1
+    exact wittRotate_injective_of_period_eq_length
       ((wittIsPrimitiveWord_iff_period_eq_length hw.1).mp hw)
   · rintro ⟨hw0, hw⟩
     apply (wittIsPrimitiveWord_iff_period_eq_length hw0).2
-    apply le_antisymm (wittPeriod_le_length w hw0)
-    by_contra hnot
-    have hlt : wittPeriod w hw0 < w.length := Nat.lt_of_not_ge hnot
-    exact wittRotate_ne_of_nodup_cyclicPermutations hw0 hw
-      (wittPeriod_pos w hw0) hlt (wittRotate_period w hw0)
+    exact wittPeriod_eq_length_of_rotate_ne hw0 fun _ =>
+      wittRotate_ne_of_nodup_cyclicPermutations hw0 hw
 
 /-- **Nontrivial rotations move a primitive word.** If $w$ is a primitive word of length $n$
 and $0 < k < n$, then the rotation of $w$ by $k$, obtained by moving the first $k$ letters of $w$
@@ -627,155 +500,31 @@ theorem rotate_ne_of_isPrimitiveWord {α : Type*} {w : List α}
   exact wittRotate_ne_of_nodup_cyclicPermutations hw.1
     (isPrimitiveWord_iff_nodup_cyclicPermutations.mp hw).2 hk0 hk
 
-private theorem wittWordPower_power {α : Type*} (u : List α) (e d : ℕ) :
-    wittWordPower (wittWordPower u e) d = wittWordPower u (d * e) := by
-  induction d with
-  | zero => simp [wittWordPower]
-  | succ d ih =>
-      rw [wittWordPower_succ, ih, ← wittWordPower_add]
-      congr 1
-      simp [Nat.add_mul, add_comm]
-
-private theorem wittWordPower_eq_ofFn {α : Type*} (u : List α) (d : ℕ) :
-    wittWordPower u d = List.ofFn (Fin.repeat d u.get) := by
-  rw [List.ofFn_fin_repeat, List.ofFn_get]
-  rfl
-
-private theorem wittGetElem_power {α : Type*} {u : List α} {d i : ℕ}
-    (hu : u ≠ []) (hi : i < (wittWordPower u d).length) :
-    (wittWordPower u d)[i] =
-      u[i % u.length]'(Nat.mod_lt i (List.length_pos_of_ne_nil hu)) := by
-  have heq := congr_arg (fun z : List α => z[i]?) (wittWordPower_eq_ofFn u d)
-  have hifn : i < (List.ofFn (Fin.repeat d u.get)).length := by
-    simpa [length_wittWordPower] using hi
-  rw [List.getElem?_eq_getElem hi, List.getElem?_eq_getElem hifn,
-    List.getElem_ofFn, Fin.repeat_apply] at heq
-  have hval := Option.some.inj heq
-  calc
-    (wittWordPower u d)[i] = u.get _ := hval
-    _ = u[i % u.length]'(Nat.mod_lt i (List.length_pos_of_ne_nil hu)) := by
-      apply congr_arg u.get
-      apply Fin.ext
-      simp [Fin.modNat]
-
-private theorem wittRotate_eq_of_power_rotate_eq {α : Type*} {u : List α}
-    (hu : u ≠ []) {d q : ℕ} (hd : 0 < d)
-    (hrotate : (wittWordPower u d).rotate q = wittWordPower u d) :
-    u.rotate q = u := by
-  let W := wittWordPower u d
-  have hlen : W.length = d * u.length := length_wittWordPower u d
-  have hpW : u.length ≤ W.length := by
-    rw [hlen]
-    exact Nat.le_mul_of_pos_left u.length hd
-  have hpdvd : u.length ∣ W.length := by
-    rw [hlen]
-    exact ⟨d, by simp [mul_comm]⟩
-  have hWpos : 0 < W.length := by
-    rw [hlen]
-    exact Nat.mul_pos hd (List.length_pos_of_ne_nil hu)
-  apply List.ext_getElem
-  · simp
-  · intro i hirot hiu
-    have hi : i < u.length := hiu
-    have hiW : i < W.length := hi.trans_le hpW
-    have hiWr : i < (W.rotate q).length := by simpa using hiW
-    have hopt := congr_arg (fun z : List α => z[i]?) hrotate
-    rw [List.getElem?_eq_getElem hiWr, List.getElem?_eq_getElem hiW] at hopt
-    have hval := Option.some.inj hopt
-    rw [List.getElem_rotate] at hval
-    have hleft := wittGetElem_power hu
-      (Nat.mod_lt (i + q) hWpos :
-        (i + q) % W.length < (wittWordPower u d).length)
-    have hright := wittGetElem_power hu hiW
-    rw [hleft, hright] at hval
-    rw [List.getElem_rotate]
-    simpa only [Nat.mod_mod_of_dvd (i + q) hpdvd, Nat.mod_eq_of_lt hi] using hval
-
-private theorem wittWordPower_ne_nil {α : Type*} {u : List α} (hu : u ≠ [])
-    {d : ℕ} (hd : 0 < d) : wittWordPower u d ≠ [] := by
-  apply List.ne_nil_of_length_pos
-  rw [length_wittWordPower]
-  exact Nat.mul_pos hd (List.length_pos_of_ne_nil hu)
-
-private theorem wittPeriod_power_of_primitive {α : Type*} [DecidableEq α]
+private theorem wittPeriod_power_of_primitive {α : Type*}
     {u : List α} (hu : IsPrimitiveWord u) {d : ℕ} (hd : 0 < d) :
-    wittPeriod (wittWordPower u d) (wittWordPower_ne_nil hu.1 hd) = u.length := by
-  let W := wittWordPower u d
-  let hW : W ≠ [] := wittWordPower_ne_nil hu.1 hd
-  apply le_antisymm
-  · apply wittPeriod_min W hW (List.length_pos_of_ne_nil hu.1)
-    exact wittRotate_length_power u d
-  · by_contra hnot
-    have hlt : wittPeriod W hW < u.length := Nat.lt_of_not_ge hnot
-    have hrootrotate : u.rotate (wittPeriod W hW) = u :=
-      wittRotate_eq_of_power_rotate_eq hu.1 hd (wittRotate_period W hW)
-    exact rotate_ne_of_isPrimitiveWord hu (wittPeriod_pos W hW) hlt hrootrotate
+    wittPeriod (wittWordPower u d) = u.length :=
+  (wittPeriod_power u hd).trans ((wittIsPrimitiveWord_iff_period_eq_length hu.1).mp hu)
 
-private theorem wittTake_length_power {α : Type*} (u : List α) {d : ℕ} (hd : 0 < d) :
-    (wittWordPower u d).take u.length = u := by
-  cases d with
-  | zero => omega
-  | succ d =>
-      rw [wittWordPower_succ]
-      simp
-
-private theorem wittRoot_power_of_primitive {α : Type*} [DecidableEq α]
+private theorem wittRoot_power_of_primitive {α : Type*}
     {u : List α} (hu : IsPrimitiveWord u) {d : ℕ} (hd : 0 < d) :
-    wittRoot (wittWordPower u d) (wittWordPower_ne_nil hu.1 hd) = u := by
+    wittRoot (wittWordPower u d) = u := by
   rw [wittRoot, wittPeriod_power_of_primitive hu hd]
   exact wittTake_length_power u hd
 
-private theorem wittExponent_power_of_primitive {α : Type*} [DecidableEq α]
+private theorem wittExponent_power_of_primitive {α : Type*}
     {u : List α} (hu : IsPrimitiveWord u) {d : ℕ} (hd : 0 < d) :
-    wittExponent (wittWordPower u d) (wittWordPower_ne_nil hu.1 hd) = d := by
+    wittExponent (wittWordPower u d) = d := by
   rw [wittExponent, wittPeriod_power_of_primitive hu hd, length_wittWordPower]
   exact Nat.mul_div_left d (List.length_pos_of_ne_nil hu.1)
 
-private theorem wittRoot_isPrimitive {α : Type*} [DecidableEq α]
-    (w : List α) (hw : w ≠ []) : IsPrimitiveWord (wittRoot w hw) := by
-  let u := wittRoot w hw
-  have hu : u ≠ [] := by
+private theorem wittRoot_isPrimitive {α : Type*} (w : List α) (hw : w ≠ []) :
+    IsPrimitiveWord (wittRoot w) := by
+  have hu : wittRoot w ≠ [] := by
     apply List.ne_nil_of_length_pos
-    dsimp [u]
-    rw [length_wittRoot]
+    rw [length_wittRoot w hw]
     exact wittPeriod_pos w hw
-  let q := wittPeriod u hu
-  let v := wittRoot u hu
-  let e := wittExponent u hu
-  let d := wittExponent w hw
-  have hudecomp : u = wittWordPower v e := by
-    exact wittWord_eq_root_power u hu
-  have hpowerfix : (wittWordPower u d).rotate q = wittWordPower u d := by
-    calc
-      (wittWordPower u d).rotate q =
-          (wittWordPower (wittWordPower v e) d).rotate q :=
-        congr_arg (fun z => (wittWordPower z d).rotate q) hudecomp
-      _ = (wittWordPower v (d * e)).rotate q :=
-        congr_arg (fun z => z.rotate q) (wittWordPower_power v e d)
-      _ = wittWordPower v (d * e) := by
-        rw [show q = v.length by
-          dsimp [q, v]
-          exact (length_wittRoot u hu).symm]
-        exact wittRotate_length_power v (d * e)
-      _ = wittWordPower (wittWordPower v e) d := (wittWordPower_power v e d).symm
-      _ = wittWordPower u d :=
-        congr_arg (fun z => wittWordPower z d) hudecomp.symm
-  have hwdecomp : w = wittWordPower u d := wittWord_eq_root_power w hw
-  have hfix : w.rotate q = w := by
-    calc
-      w.rotate q = (wittWordPower u d).rotate q := congr_arg (fun z => z.rotate q) hwdecomp
-      _ = wittWordPower u d := hpowerfix
-      _ = w := hwdecomp.symm
-  change IsPrimitiveWord u
-  apply (wittIsPrimitiveWord_iff_period_eq_length hu).2
-  apply le_antisymm (wittPeriod_le_length u hu)
-  have hle : wittPeriod w hw ≤ q :=
-    wittPeriod_min w hw (wittPeriod_pos u hu) hfix
-  calc
-    u.length = wittPeriod w hw := by
-      dsimp [u]
-      exact length_wittRoot w hw
-    _ ≤ q := hle
+  rw [wittIsPrimitiveWord_iff_period_eq_length hu, length_wittRoot w hw,
+    ← wittPeriod_power (wittRoot w) (wittExponent_pos w hw), ← wittWord_eq_root_power w hw]
 
 /-- **Primitive words of given content.** For a natural number $r$ and natural numbers
 $n_0, \dots, n_{r-1}$, the set of primitive words over the alphabet $\{0, \dots, r-1\}$ in which
@@ -793,10 +542,8 @@ noncomputable instance {r : ℕ} (degree : Fin r → ℕ) :
 private theorem wittRotate_injective {α : Type*} [LinearOrder α] {w : List α}
     (hw : IsLyndonWord w) {i j : ℕ} (hi : i < w.length) (hj : j < w.length)
     (hrotate : w.rotate i = w.rotate j) : i = j := by
-  refine wittRotate_injective_of_rotate_ne (fun k hk0 hk hfix => ?_) hi hj hrotate
-  have hlt := hw.2 k hk0 hk
-  rw [hfix] at hlt
-  exact lt_irrefl _ hlt
+  apply wittRotate_injective_of_period_eq_length _ hi hj hrotate
+  exact wittPeriod_eq_length_of_rotate_ne hw.1 fun k hk0 hk => (hw.2 k hk0 hk).ne'
 
 /-- **Lyndon words are primitive.** Every Lyndon word over a linearly ordered alphabet is
 primitive. -/
@@ -969,35 +716,26 @@ private theorem wittGcd_ne_zero {r : ℕ} (degree : Fin r → ℕ)
 private theorem wittDegree_eq_exponent_mul_rootContent {r : ℕ}
     {degree : Fin r → ℕ} (w : WordsOfContent degree)
     (hdegree : 0 < ∑ i, degree i) :
-    degree = fun i => wittExponent w.1 (wittWord_ne_nil w hdegree) *
-      wittWordContent (wittRoot w.1 (wittWord_ne_nil w hdegree)) i := by
+    degree = fun i => wittExponent w.1 * wittWordContent (wittRoot w.1) i := by
   calc
     degree = wittWordContent w.1 := w.2.symm
-    _ = wittWordContent (wittWordPower
-        (wittRoot w.1 (wittWord_ne_nil w hdegree))
-        (wittExponent w.1 (wittWord_ne_nil w hdegree))) :=
-      congr_arg wittWordContent (wittWord_eq_root_power w.1 (wittWord_ne_nil w hdegree))
+    _ = wittWordContent (wittWordPower (wittRoot w.1) (wittExponent w.1)) :=
+      congrArg wittWordContent (wittWord_eq_root_power w.1 (wittWord_ne_nil w hdegree))
     _ = _ := wittWordContent_power _ _
 
 private theorem wittRoot_content {r : ℕ} {degree : Fin r → ℕ}
     (w : WordsOfContent degree) (hdegree : 0 < ∑ i, degree i) :
-    wittWordContent (wittRoot w.1 (wittWord_ne_nil w hdegree)) =
-      fun i => degree i / wittExponent w.1 (wittWord_ne_nil w hdegree) := by
-  let d := wittExponent w.1 (wittWord_ne_nil w hdegree)
-  have hd : 0 < d := wittExponent_pos w.1 (wittWord_ne_nil w hdegree)
-  have hmul := wittDegree_eq_exponent_mul_rootContent w hdegree
+    wittWordContent (wittRoot w.1) = fun i => degree i / wittExponent w.1 := by
   funext i
-  have hi := congr_fun hmul i
-  dsimp [d] at hd ⊢
-  rw [hi]
-  exact (Nat.mul_div_cancel_left _ hd).symm
+  rw [congr_fun (wittDegree_eq_exponent_mul_rootContent w hdegree) i]
+  exact (Nat.mul_div_cancel_left _ (wittExponent_pos w.1 (wittWord_ne_nil w hdegree))).symm
 
 private theorem wittExponent_dvd_gcd {r : ℕ} {degree : Fin r → ℕ}
     (w : WordsOfContent degree) (hdegree : 0 < ∑ i, degree i) :
-    wittExponent w.1 (wittWord_ne_nil w hdegree) ∣ Finset.univ.gcd degree := by
+    wittExponent w.1 ∣ Finset.univ.gcd degree := by
   apply Finset.dvd_gcd
   intro i _
-  refine ⟨wittWordContent (wittRoot w.1 (wittWord_ne_nil w hdegree)) i, ?_⟩
+  refine ⟨wittWordContent (wittRoot w.1) i, ?_⟩
   exact congr_fun (wittDegree_eq_exponent_mul_rootContent w hdegree) i
 
 private abbrev WittPrimitiveRootData {r : ℕ} (degree : Fin r → ℕ) :=
@@ -1008,10 +746,10 @@ private noncomputable def wittWordToRootData {r : ℕ} (degree : Fin r → ℕ)
     (hdegree : 0 < ∑ i, degree i) (w : WordsOfContent degree) :
     WittPrimitiveRootData degree :=
   let hw := wittWord_ne_nil w hdegree
-  let d := wittExponent w.1 hw
+  let d := wittExponent w.1
   ⟨⟨d, Nat.mem_divisors.mpr
       ⟨wittExponent_dvd_gcd w hdegree, wittGcd_ne_zero degree hdegree⟩⟩,
-    ⟨⟨wittRoot w.1 hw, wittRoot_content w hdegree⟩, wittRoot_isPrimitive w.1 hw⟩⟩
+    ⟨⟨wittRoot w.1, wittRoot_content w hdegree⟩, wittRoot_isPrimitive w.1 hw⟩⟩
 
 private def wittRootDataToWord {r : ℕ} (degree : Fin r → ℕ)
     (p : WittPrimitiveRootData degree) : WordsOfContent degree :=
@@ -1026,9 +764,6 @@ private theorem wittRootDataToWord_wordToRootData {r : ℕ} (degree : Fin r → 
     (hdegree : 0 < ∑ i, degree i) (w : WordsOfContent degree) :
     wittRootDataToWord degree (wittWordToRootData degree hdegree w) = w := by
   apply Subtype.ext
-  change wittWordPower
-      (wittRoot w.1 (wittWord_ne_nil w hdegree))
-      (wittExponent w.1 (wittWord_ne_nil w hdegree)) = w.1
   exact (wittWord_eq_root_power w.1 (wittWord_ne_nil w hdegree)).symm
 
 private theorem wittPrimitiveWords_heq_of_word_eq {r : ℕ} {a b : Fin r → ℕ}
@@ -1051,7 +786,7 @@ private theorem wittWordToRootData_rootDataToWord {r : ℕ} (degree : Fin r → 
     Nat.pos_of_ne_zero (wittGcd_ne_zero degree hdegree)
   have hd : 0 < d := Nat.pos_of_dvd_of_pos hdg hgpos
   dsimp only [wittWordToRootData, wittRootDataToWord]
-  have he : wittExponent (wittWordPower u.1.1 d) _ = d :=
+  have he : wittExponent (wittWordPower u.1.1 d) = d :=
     wittExponent_power_of_primitive u.2 hd
   apply Sigma.ext
   · exact Subtype.ext he
@@ -1128,44 +863,15 @@ private theorem card_primitiveWords_eq_moebius_sum {r : ℕ} (degree : Fin r →
       dsimp [beta]
       rw [wittGcd_div degree hkG]
       exact Nat.div_div_self hnG hg0
-    have hcard := card_words_eq_sum_primitive beta hbeta
-    rw [hgcdBeta] at hcard
-    have hnat :
-        (∑ i ∈ n.divisors,
-          Fintype.card (PrimitiveWordsOfContent (fun j => degree j / (g / i)))) =
-          Fintype.card (WordsOfContent beta) := by
-      calc
-        (∑ i ∈ n.divisors,
-            Fintype.card (PrimitiveWordsOfContent (fun j => degree j / (g / i)))) =
-            ∑ e ∈ n.divisors,
-              Fintype.card (PrimitiveWordsOfContent
-                (fun j => degree j / (g / (n / e)))) := by
-          symm
-          exact Nat.sum_div_divisors n fun i =>
-            Fintype.card (PrimitiveWordsOfContent (fun j => degree j / (g / i)))
-        _ = ∑ e ∈ n.divisors,
-              Fintype.card (PrimitiveWordsOfContent (fun j => beta j / e)) := by
-          apply Finset.sum_congr rfl
-          intro e he
-          have heN : e ∣ n := Nat.dvd_of_mem_divisors he
-          have hden : g / (n / e) = k * e := by
-            calc
-              g / (n / e) = (k * n) / (n / e) := by
-                congr 1
-                exact (Nat.div_mul_cancel hnG).symm
-              _ = k * (n / (n / e)) := Nat.mul_div_assoc k (Nat.div_dvd_of_dvd heN)
-              _ = k * e := by rw [Nat.div_div_self heN hn.ne']
-          have hfun : (fun j => degree j / (g / (n / e))) =
-              (fun j => beta j / e) := by
-            funext j
-            dsimp [beta]
-            rw [hden, Nat.div_div_eq_div_mul]
-          rw [hfun]
-        _ = Fintype.card (WordsOfContent beta) := hcard.symm
-    change (∑ i ∈ n.divisors,
-      (Fintype.card (PrimitiveWordsOfContent (fun j => degree j / (g / i))) : ℤ)) =
-        (Fintype.card (WordsOfContent beta) : ℤ)
-    exact_mod_cast hnat
+    change _ = (Fintype.card (WordsOfContent beta) : ℤ)
+    rw [← Nat.sum_div_divisors n A, card_words_eq_sum_primitive beta hbeta, hgcdBeta,
+      Nat.cast_sum]
+    apply Finset.sum_congr rfl
+    intro e he
+    have heN := Nat.dvd_of_mem_divisors he
+    have hden : g / (n / e) = k * e := by
+      rw [← Nat.div_mul_div hnG (Nat.div_dvd_of_dvd heN), Nat.div_div_self heN hn.ne']
+    simp only [A, beta, hden, Nat.div_div_eq_div_mul]
   have hinversion :=
     (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq_on
       {n : ℕ | n ∣ g} (fun _ _ hmn hnG => hmn.trans hnG)).mp hpremise g hgpos
@@ -1184,11 +890,8 @@ private theorem card_primitiveWords_eq_moebius_sum {r : ℕ} (degree : Fin r →
           (Nat.multinomial Finset.univ (fun i => degree i / d) : ℤ) := by
       apply Finset.sum_congr rfl
       intro d hd
-      have hdG : d ∣ g := Nat.dvd_of_mem_divisors hd
-      congr 1
-      dsimp [C]
-      rw [Nat.div_div_self hdG hg0]
-      exact_mod_cast card_wordsOfContent_eq_multinomial (fun i => degree i / d)
+      simp only [C, Nat.div_div_self (Nat.dvd_of_mem_divisors hd) hg0,
+        card_wordsOfContent_eq_multinomial]
 
 /-- **Witt's formula for the number of Lyndon words of given content.** Let $r$ be a natural
 number and let $n_0, \dots, n_{r-1}$ be natural numbers with $n = n_0 + \dots + n_{r-1} > 0$.

@@ -15,11 +15,12 @@ Let $K$ be a field and let $f,g\in K[X]$ have degrees $m\ge n\ge1$. Let $D$ be t
 - [Bihomogeneity of the subresultant in the two inputs](rescaling-the-inputs.md)
 - [The subresultant at the remainder degree is proportional to the remainder](subresultant-at-remainder-degree.md)
 - [Comparison of an input subresultant with one from a later remainder pair](subresultant-iterated-comparison.md)
+- [Over a field the last remainder is a scalar multiple of the gcd](last-remainder-and-the-gcd.md)
+- [Subresultants below the degree of an exact divisor vanish](exact-divisor-vanishing.md)
 
 ## Expansion
 
-
-Apply the comparison at the remainder degree to the division step that produces the last nonzero remainder. The iterated comparison carries this nonzero scalar relation back to the original pair (§5, p. 511, (27) and (30)). The proof still needs the monic gcd and its invariance under pseudo-division (§3, p. 506), as well as vanishing below the degree of the last remainder, including when the inputs divide exactly at the first step (§5, p. 511, (26) and the argument following (31)).
+Compare the statement with Brown and Traub, §5, Fundamental Theorem, (26)–(27), p. 511 (not read; unverified), specialized to field coefficients.
 
 ## Related results
 

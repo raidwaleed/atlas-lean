@@ -28,10 +28,17 @@ The hypothesis covers every initial law, because the lemma on one-time marginals
 - [Uniqueness of one-time marginals implies uniqueness of finite-dimensional distributions for martingale problems](from-one-time-marginal-uniqueness-to-fdd-uniquen.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Measurability of a parameter-dependent kernel integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/measurable-kernel-integral.md)
+- [Composition of measurable maps](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/composition.md)
+- [Strong measurability of a parameter-dependent Bochner integral](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/strong-measurability-of-a-parameter-dependent-bochner-integral.md)
+- [Norm of an integral under a constant bound](../../../Analysis/harmonic-analysis/real-variable-methods/fractional-maximal-averages-of-sobolev-gradients/integral-norm-under-a-constant-bound.md)
+- [Change of variables formula for expected values](../../foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
 
 ## Expansion
 
-A good expansion shows that the right side of the identity is defined and does not depend on the solution, and applies the lemma on one-time marginals.
+The results that the proof uses are linked above. What is left:
+
+- Check the statement against the treatment of duality in the book credited below, at an exact theorem and page.
+- Formalize the statement.
 
 ## Related topics
 

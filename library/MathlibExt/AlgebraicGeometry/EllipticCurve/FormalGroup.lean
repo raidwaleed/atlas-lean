@@ -140,9 +140,10 @@ noncomputable def genericPoint [W.IsElliptic] {t : MvPowerSeries σ R}
     (W.genW σ).toAffine.Point :=
   .some (W.xGen t) (W.yGen t) (W.nonsingular_genericPoint ht hw)
 
-theorem fgGenW_ne_zero [NoZeroDivisors (MvPowerSeries σ R)] {t : MvPowerSeries σ R}
-    (ht : PowerSeries.HasSubst t) (htc : MvPowerSeries.constantCoeff t = 0) (ht_ne : t ≠ 0) :
+theorem fgGenW_ne_zero {t : MvPowerSeries σ R}
+    (htc : MvPowerSeries.constantCoeff t = 0) (ht_ne : t ≠ 0) :
     W.fgGenW t ≠ 0 := by
+  have ht : PowerSeries.HasSubst t := PowerSeries.HasSubst.of_constantCoeff_zero htc
   obtain ⟨v, hv⟩ := W.X_pow_three_dvd_formalW
   have hfac : W.fgGenW t = t ^ 3 * PowerSeries.subst t v := by
     have e := congrArg (PowerSeries.substAlgHom ht) hv
@@ -189,6 +190,7 @@ noncomputable section
 
 variable {R : Type*} [CommRing R] [IsDomain R] (W : WeierstrassCurve R)
 
+omit [IsDomain R] in
 theorem eq_subst_formalW {σ : Type*} {c : MvPowerSeries σ R}
     (hc : MvPowerSeries.constantCoeff c = 0)
     {u : MvPowerSeries σ R} (hu : MvPowerSeries.constantCoeff u = 0)
@@ -372,107 +374,145 @@ theorem kwB_constantCoeff_subst_pair {σ : Type*} {a b : MvPowerSeries σ R}
     (fun s => by fin_cases s <;> simpa) hg
 
 theorem kwB_Rc {σ : Type*} {a b : MvPowerSeries σ R}
-    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
-    (hne : a ≠ b) :
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) :
     W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)
       = MvPowerSeries.subst ![a, b] W.fgSlope * MvPowerSeries.subst ![a, b] W.fgZ3
         + MvPowerSeries.subst ![a, b] W.fgNu := by
-  have hab : MvPowerSeries.HasSubst (![a, b] : Fin 2 → MvPowerSeries σ R) := kwB_hasSubst_pair ha hb
-  have hsa : PowerSeries.HasSubst a := PowerSeries.HasSubst.of_constantCoeff_zero ha
-  have hsb : PowerSeries.HasSubst b := PowerSeries.HasSubst.of_constantCoeff_zero hb
-  have hs1 : MvPowerSeries.subst ![a, b] (1 : MvPowerSeries (Fin 2) R) = 1 := by
-    rw [← MvPowerSeries.coe_substAlgHom hab, map_one]
-  have hs2 : MvPowerSeries.subst ![a, b] (2 : MvPowerSeries (Fin 2) R) = 2 := by
-    rw [← MvPowerSeries.coe_substAlgHom hab, map_ofNat]
-  have hs3 : MvPowerSeries.subst ![a, b] (3 : MvPowerSeries (Fin 2) R) = 3 := by
-    rw [← MvPowerSeries.coe_substAlgHom hab, map_ofNat]
-  have hsneg : ∀ x : MvPowerSeries (Fin 2) R,
-      MvPowerSeries.subst ![a, b] (-x) = -(MvPowerSeries.subst ![a, b] x) := fun x => by
-    rw [← MvPowerSeries.coe_substAlgHom hab, map_neg, MvPowerSeries.coe_substAlgHom]
-  have heqa : W.fgGenW a = a ^ 3 + MvPowerSeries.C W.a₁ * a * W.fgGenW a
-      + MvPowerSeries.C W.a₂ * a ^ 2 * W.fgGenW a + MvPowerSeries.C W.a₃ * W.fgGenW a ^ 2
-      + MvPowerSeries.C W.a₄ * a * W.fgGenW a ^ 2 + MvPowerSeries.C W.a₆ * W.fgGenW a ^ 3 := by
-    have h := congrArg (PowerSeries.substAlgHom (R := R) hsa) W.formalW_eq
-    simp only [map_add, map_mul, map_pow, PowerSeries.substAlgHom_X,
-      PowerSeries.coe_substAlgHom, PowerSeries.subst_C] at h
-    simp only [fgGenW]; convert h using 2
-  have heqb : W.fgGenW b = b ^ 3 + MvPowerSeries.C W.a₁ * b * W.fgGenW b
-      + MvPowerSeries.C W.a₂ * b ^ 2 * W.fgGenW b + MvPowerSeries.C W.a₃ * W.fgGenW b ^ 2
-      + MvPowerSeries.C W.a₄ * b * W.fgGenW b ^ 2 + MvPowerSeries.C W.a₆ * W.fgGenW b ^ 3 := by
-    have h := congrArg (PowerSeries.substAlgHom (R := R) hsb) W.formalW_eq
-    simp only [map_add, map_mul, map_pow, PowerSeries.substAlgHom_X,
-      PowerSeries.coe_substAlgHom, PowerSeries.subst_C] at h
-    simp only [fgGenW]; convert h using 2
-  rw [W.kwB_Ra ha hb] at heqa
-  rw [W.kwB_Rb ha hb] at heqb
-  have hcc : MvPowerSeries.constantCoeff (MvPowerSeries.subst ![a, b] W.fgZ3) = 0 :=
-    kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgZ3
-  have hSc : MvPowerSeries.constantCoeff (MvPowerSeries.subst ![a, b] W.fgSlope) = 0 :=
-    kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgSlope
-  have hNuc : MvPowerSeries.constantCoeff (MvPowerSeries.subst ![a, b] W.fgNu) = 0 :=
-    kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgNu
-  have hD1 : MvPowerSeries.constantCoeff (σ := Fin 2) W.fgZ3Denom = 1 := by
-    simp only [fgZ3Denom, map_add, map_one, map_mul, map_pow, MvPowerSeries.constantCoeff_C,
-      W.constantCoeff_fgSlope]; ring
-  have hDiD : MvPowerSeries.subst ![a, b] W.fgZ3Denom
-      * MvPowerSeries.subst ![a, b] (MvPowerSeries.invOfUnit W.fgZ3Denom 1) = 1 := by
-    rw [← MvPowerSeries.coe_substAlgHom hab, ← map_mul,
-      MvPowerSeries.mul_invOfUnit W.fgZ3Denom 1 (by rw [hD1]; rfl), map_one]
-  have hcexp : MvPowerSeries.subst ![a, b] W.fgZ3
-      = -a - b + MvPowerSeries.subst ![a, b] W.fgZ3Num
-          * MvPowerSeries.subst ![a, b] (MvPowerSeries.invOfUnit W.fgZ3Denom 1) := by
-    rw [fgZ3, ← MvPowerSeries.coe_substAlgHom hab]
-    simp only [map_add, map_sub, map_neg, map_mul, MvPowerSeries.coe_substAlgHom,
-      MvPowerSeries.subst_X hab, Matrix.cons_val_zero, Matrix.cons_val_one]
-  have hc : MvPowerSeries.subst ![a, b] W.fgZ3Denom
-      * (MvPowerSeries.subst ![a, b] W.fgZ3 + a + b)
-      = MvPowerSeries.subst ![a, b] W.fgZ3Num := by
-    rw [hcexp]; linear_combination (MvPowerSeries.subst ![a, b] W.fgZ3Num) * hDiD
-  set c := MvPowerSeries.subst ![a, b] W.fgZ3 with hcdef
-  set S := MvPowerSeries.subst ![a, b] W.fgSlope with hSdef
-  set Nu := MvPowerSeries.subst ![a, b] W.fgNu with hNudef
-  have hDexp : MvPowerSeries.subst ![a, b] W.fgZ3Denom
-      = 1 + MvPowerSeries.C W.a₂ * S + MvPowerSeries.C W.a₄ * S ^ 2
-        + MvPowerSeries.C W.a₆ * S ^ 3 := by
-    rw [hSdef, fgZ3Denom]
-    simp only [MvPowerSeries.subst_add hab, MvPowerSeries.subst_mul hab,
-      MvPowerSeries.subst_pow hab, MvPowerSeries.subst_C, hs1]
-  have hNexp : MvPowerSeries.subst ![a, b] W.fgZ3Num
-      = -(MvPowerSeries.C W.a₁ * S + MvPowerSeries.C W.a₃ * S ^ 2 + MvPowerSeries.C W.a₂ * Nu
-        + 2 * MvPowerSeries.C W.a₄ * (S * Nu) + 3 * MvPowerSeries.C W.a₆ * (S ^ 2 * Nu)) := by
-    rw [hSdef, hNudef, fgZ3Num]
-    simp only [hsneg, MvPowerSeries.subst_add hab, MvPowerSeries.subst_mul hab,
-      MvPowerSeries.subst_pow hab, MvPowerSeries.subst_C, hs2, hs3, map_mul, map_ofNat]
-  rw [hDexp, hNexp] at hc
-  have hQ : (1 + MvPowerSeries.C W.a₂ * S + MvPowerSeries.C W.a₄ * S ^ 2
-          + MvPowerSeries.C W.a₆ * S ^ 3) * (a ^ 2 + a * b + b ^ 2)
-        + (MvPowerSeries.C W.a₁ * S + MvPowerSeries.C W.a₂ * Nu + MvPowerSeries.C W.a₃ * S ^ 2
-          + 2 * MvPowerSeries.C W.a₄ * (S * Nu) + 3 * MvPowerSeries.C W.a₆ * (S ^ 2 * Nu)) * (a + b)
-        + (MvPowerSeries.C W.a₁ * Nu + 2 * MvPowerSeries.C W.a₃ * (S * Nu)
-          + MvPowerSeries.C W.a₄ * Nu ^ 2 + 3 * MvPowerSeries.C W.a₆ * (Nu ^ 2 * S) - S) = 0 := by
-    have hd : (a - b) * ((1 + MvPowerSeries.C W.a₂ * S + MvPowerSeries.C W.a₄ * S ^ 2
-          + MvPowerSeries.C W.a₆ * S ^ 3) * (a ^ 2 + a * b + b ^ 2)
-        + (MvPowerSeries.C W.a₁ * S + MvPowerSeries.C W.a₂ * Nu + MvPowerSeries.C W.a₃ * S ^ 2
-          + 2 * MvPowerSeries.C W.a₄ * (S * Nu) + 3 * MvPowerSeries.C W.a₆ * (S ^ 2 * Nu)) * (a + b)
-        + (MvPowerSeries.C W.a₁ * Nu + 2 * MvPowerSeries.C W.a₃ * (S * Nu)
-          + MvPowerSeries.C W.a₄ * Nu ^ 2 + 3 * MvPowerSeries.C W.a₆ * (Nu ^ 2 * S) - S)) = 0 := by
-      linear_combination heqb - heqa
-    rcases mul_eq_zero.mp hd with h | h
-    · exact absurd (sub_eq_zero.mp h) hne
-    · exact h
-  have hu : MvPowerSeries.constantCoeff (S * c + Nu) = 0 := by
-    rw [map_add, map_mul, hSc, hcc, hNuc]; ring
-  have hP : S * c + Nu = c ^ 3 + MvPowerSeries.C W.a₁ * c * (S * c + Nu)
-      + MvPowerSeries.C W.a₂ * c ^ 2 * (S * c + Nu) + MvPowerSeries.C W.a₃ * (S * c + Nu) ^ 2
-      + MvPowerSeries.C W.a₄ * c * (S * c + Nu) ^ 2 + MvPowerSeries.C W.a₆ * (S * c + Nu) ^ 3 := by
-    linear_combination heqa - (c - a) * hQ - (c - a) * (c - b) * hc
-  have hfix := W.eq_subst_formalW hcc hu hP
+  -- The distinct-parameter case, for the two variables of `MvPowerSeries (Fin 2) R`.
+  have generic : ∀ {a b : MvPowerSeries (Fin 2) R}, MvPowerSeries.constantCoeff a = 0 →
+      MvPowerSeries.constantCoeff b = 0 → a ≠ b →
+      W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)
+        = MvPowerSeries.subst ![a, b] W.fgSlope * MvPowerSeries.subst ![a, b] W.fgZ3
+          + MvPowerSeries.subst ![a, b] W.fgNu := by
+    intro a b ha hb hne
+    have hab : MvPowerSeries.HasSubst (![a, b] : Fin 2 → MvPowerSeries (Fin 2) R) :=
+      kwB_hasSubst_pair ha hb
+    have hsa : PowerSeries.HasSubst a := PowerSeries.HasSubst.of_constantCoeff_zero ha
+    have hsb : PowerSeries.HasSubst b := PowerSeries.HasSubst.of_constantCoeff_zero hb
+    have hs1 : MvPowerSeries.subst ![a, b] (1 : MvPowerSeries (Fin 2) R) = 1 := by
+      rw [← MvPowerSeries.coe_substAlgHom hab, map_one]
+    have hs2 : MvPowerSeries.subst ![a, b] (2 : MvPowerSeries (Fin 2) R) = 2 := by
+      rw [← MvPowerSeries.coe_substAlgHom hab, map_ofNat]
+    have hs3 : MvPowerSeries.subst ![a, b] (3 : MvPowerSeries (Fin 2) R) = 3 := by
+      rw [← MvPowerSeries.coe_substAlgHom hab, map_ofNat]
+    have hsneg : ∀ x : MvPowerSeries (Fin 2) R,
+        MvPowerSeries.subst ![a, b] (-x) = -(MvPowerSeries.subst ![a, b] x) := fun x => by
+      rw [← MvPowerSeries.coe_substAlgHom hab, map_neg, MvPowerSeries.coe_substAlgHom]
+    have heqa : W.fgGenW a = a ^ 3 + MvPowerSeries.C W.a₁ * a * W.fgGenW a
+        + MvPowerSeries.C W.a₂ * a ^ 2 * W.fgGenW a + MvPowerSeries.C W.a₃ * W.fgGenW a ^ 2
+        + MvPowerSeries.C W.a₄ * a * W.fgGenW a ^ 2 + MvPowerSeries.C W.a₆ * W.fgGenW a ^ 3 := by
+      have h := congrArg (PowerSeries.substAlgHom (R := R) hsa) W.formalW_eq
+      simp only [map_add, map_mul, map_pow, PowerSeries.substAlgHom_X,
+        PowerSeries.coe_substAlgHom, PowerSeries.subst_C] at h
+      simp only [fgGenW]; convert h using 2
+    have heqb : W.fgGenW b = b ^ 3 + MvPowerSeries.C W.a₁ * b * W.fgGenW b
+        + MvPowerSeries.C W.a₂ * b ^ 2 * W.fgGenW b + MvPowerSeries.C W.a₃ * W.fgGenW b ^ 2
+        + MvPowerSeries.C W.a₄ * b * W.fgGenW b ^ 2 + MvPowerSeries.C W.a₆ * W.fgGenW b ^ 3 := by
+      have h := congrArg (PowerSeries.substAlgHom (R := R) hsb) W.formalW_eq
+      simp only [map_add, map_mul, map_pow, PowerSeries.substAlgHom_X,
+        PowerSeries.coe_substAlgHom, PowerSeries.subst_C] at h
+      simp only [fgGenW]; convert h using 2
+    rw [W.kwB_Ra ha hb] at heqa
+    rw [W.kwB_Rb ha hb] at heqb
+    have hcc : MvPowerSeries.constantCoeff (MvPowerSeries.subst ![a, b] W.fgZ3) = 0 :=
+      kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgZ3
+    have hSc : MvPowerSeries.constantCoeff (MvPowerSeries.subst ![a, b] W.fgSlope) = 0 :=
+      kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgSlope
+    have hNuc : MvPowerSeries.constantCoeff (MvPowerSeries.subst ![a, b] W.fgNu) = 0 :=
+      kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgNu
+    have hD1 : MvPowerSeries.constantCoeff (σ := Fin 2) W.fgZ3Denom = 1 := by
+      simp only [fgZ3Denom, map_add, map_one, map_mul, map_pow, MvPowerSeries.constantCoeff_C,
+        W.constantCoeff_fgSlope]; ring
+    have hDiD : MvPowerSeries.subst ![a, b] W.fgZ3Denom
+        * MvPowerSeries.subst ![a, b] (MvPowerSeries.invOfUnit W.fgZ3Denom 1) = 1 := by
+      rw [← MvPowerSeries.coe_substAlgHom hab, ← map_mul,
+        MvPowerSeries.mul_invOfUnit W.fgZ3Denom 1 (by rw [hD1]; rfl), map_one]
+    have hcexp : MvPowerSeries.subst ![a, b] W.fgZ3
+        = -a - b + MvPowerSeries.subst ![a, b] W.fgZ3Num
+            * MvPowerSeries.subst ![a, b] (MvPowerSeries.invOfUnit W.fgZ3Denom 1) := by
+      rw [fgZ3, ← MvPowerSeries.coe_substAlgHom hab]
+      simp only [map_add, map_sub, map_neg, map_mul, MvPowerSeries.coe_substAlgHom,
+        MvPowerSeries.subst_X hab, Matrix.cons_val_zero, Matrix.cons_val_one]
+    have hc : MvPowerSeries.subst ![a, b] W.fgZ3Denom
+        * (MvPowerSeries.subst ![a, b] W.fgZ3 + a + b)
+        = MvPowerSeries.subst ![a, b] W.fgZ3Num := by
+      rw [hcexp]; linear_combination (MvPowerSeries.subst ![a, b] W.fgZ3Num) * hDiD
+    set c := MvPowerSeries.subst ![a, b] W.fgZ3 with hcdef
+    set S := MvPowerSeries.subst ![a, b] W.fgSlope with hSdef
+    set Nu := MvPowerSeries.subst ![a, b] W.fgNu with hNudef
+    have hDexp : MvPowerSeries.subst ![a, b] W.fgZ3Denom
+        = 1 + MvPowerSeries.C W.a₂ * S + MvPowerSeries.C W.a₄ * S ^ 2
+          + MvPowerSeries.C W.a₆ * S ^ 3 := by
+      rw [hSdef, fgZ3Denom]
+      simp only [MvPowerSeries.subst_add hab, MvPowerSeries.subst_mul hab,
+        MvPowerSeries.subst_pow hab, MvPowerSeries.subst_C, hs1]
+    have hNexp : MvPowerSeries.subst ![a, b] W.fgZ3Num
+        = -(MvPowerSeries.C W.a₁ * S + MvPowerSeries.C W.a₃ * S ^ 2 + MvPowerSeries.C W.a₂ * Nu
+          + 2 * MvPowerSeries.C W.a₄ * (S * Nu) + 3 * MvPowerSeries.C W.a₆ * (S ^ 2 * Nu)) := by
+      rw [hSdef, hNudef, fgZ3Num]
+      simp only [hsneg, MvPowerSeries.subst_add hab, MvPowerSeries.subst_mul hab,
+        MvPowerSeries.subst_pow hab, MvPowerSeries.subst_C, hs2, hs3, map_mul, map_ofNat]
+    rw [hDexp, hNexp] at hc
+    have hQ : (1 + MvPowerSeries.C W.a₂ * S + MvPowerSeries.C W.a₄ * S ^ 2
+            + MvPowerSeries.C W.a₆ * S ^ 3) * (a ^ 2 + a * b + b ^ 2)
+          + (MvPowerSeries.C W.a₁ * S + MvPowerSeries.C W.a₂ * Nu + MvPowerSeries.C W.a₃ * S ^ 2
+            + 2 * MvPowerSeries.C W.a₄ * (S * Nu)
+            + 3 * MvPowerSeries.C W.a₆ * (S ^ 2 * Nu)) * (a + b)
+          + (MvPowerSeries.C W.a₁ * Nu + 2 * MvPowerSeries.C W.a₃ * (S * Nu)
+            + MvPowerSeries.C W.a₄ * Nu ^ 2 + 3 * MvPowerSeries.C W.a₆ * (Nu ^ 2 * S) - S) = 0 := by
+      have hd : (a - b) * ((1 + MvPowerSeries.C W.a₂ * S + MvPowerSeries.C W.a₄ * S ^ 2
+            + MvPowerSeries.C W.a₆ * S ^ 3) * (a ^ 2 + a * b + b ^ 2)
+          + (MvPowerSeries.C W.a₁ * S + MvPowerSeries.C W.a₂ * Nu + MvPowerSeries.C W.a₃ * S ^ 2
+            + 2 * MvPowerSeries.C W.a₄ * (S * Nu)
+            + 3 * MvPowerSeries.C W.a₆ * (S ^ 2 * Nu)) * (a + b)
+          + (MvPowerSeries.C W.a₁ * Nu + 2 * MvPowerSeries.C W.a₃ * (S * Nu)
+            + MvPowerSeries.C W.a₄ * Nu ^ 2
+            + 3 * MvPowerSeries.C W.a₆ * (Nu ^ 2 * S) - S)) = 0 := by
+        linear_combination heqb - heqa
+      rcases mul_eq_zero.mp hd with h | h
+      · exact absurd (sub_eq_zero.mp h) hne
+      · exact h
+    have hu : MvPowerSeries.constantCoeff (S * c + Nu) = 0 := by
+      rw [map_add, map_mul, hSc, hcc, hNuc]; ring
+    have hP : S * c + Nu = c ^ 3 + MvPowerSeries.C W.a₁ * c * (S * c + Nu)
+        + MvPowerSeries.C W.a₂ * c ^ 2 * (S * c + Nu) + MvPowerSeries.C W.a₃ * (S * c + Nu) ^ 2
+        + MvPowerSeries.C W.a₄ * c * (S * c + Nu) ^ 2
+        + MvPowerSeries.C W.a₆ * (S * c + Nu) ^ 3 := by
+      linear_combination heqa - (c - a) * hQ - (c - a) * (c - b) * hc
+    have hfix := W.eq_subst_formalW hcc hu hP
+    simp only [fgGenW]
+    exact hfix.symm
+  -- The general case, by substituting `![a, b]` into the case `(X 0, X 1)`.
+  have cX0 : MvPowerSeries.constantCoeff
+      (MvPowerSeries.X (0 : Fin 2) : MvPowerSeries (Fin 2) R) = 0 :=
+    MvPowerSeries.constantCoeff_X _
+  have cX1 : MvPowerSeries.constantCoeff
+      (MvPowerSeries.X (1 : Fin 2) : MvPowerSeries (Fin 2) R) = 0 :=
+    MvPowerSeries.constantCoeff_X _
+  have hne : (MvPowerSeries.X (0 : Fin 2) : MvPowerSeries (Fin 2) R) ≠ MvPowerSeries.X 1 :=
+    fun h => by
+      simpa [MvPowerSeries.coeff_X, Finsupp.single_eq_single_iff] using
+        congrArg (MvPowerSeries.coeff (Finsupp.single (0 : Fin 2) 1)) h
+  have hXX : ![(MvPowerSeries.X (0 : Fin 2) : MvPowerSeries (Fin 2) R), MvPowerSeries.X 1] =
+      MvPowerSeries.X := by
+    funext i; fin_cases i <;> rfl
+  have hid : ∀ g : MvPowerSeries (Fin 2) R,
+      MvPowerSeries.subst ![(MvPowerSeries.X (0 : Fin 2) : MvPowerSeries (Fin 2) R),
+        MvPowerSeries.X 1] g = g := fun g => by
+    rw [hXX]; exact congrFun MvPowerSeries.subst_self g
+  have hgen := generic cX0 cX1 hne
+  simp only [hid] at hgen
+  have hab := kwB_hasSubst_pair ha hb
+  have h := congrArg (MvPowerSeries.subst ![a, b]) hgen
+  rw [← MvPowerSeries.coe_substAlgHom hab, map_add, map_mul,
+    MvPowerSeries.coe_substAlgHom hab] at h
+  rw [← h]
   simp only [fgGenW]
-  exact hfix.symm
+  exact (subst_pair_bridge hab W.hasSubst_fgZ3 W.formalW).symm
 
 open Classical in
 theorem obl1 {σ : Type*} {a b : MvPowerSeries σ R}
-    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) (hne : a ≠ b)
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
     (hwa : genι (W.fgGenW a) ≠ 0) (hwb : genι (W.fgGenW b) ≠ 0)
     (hwc : genι (W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)) ≠ 0)
     (hx : W.xGen a ≠ W.xGen b) :
@@ -482,7 +522,7 @@ theorem obl1 {σ : Type*} {a b : MvPowerSeries σ R}
   classical
   have hWa := congrArg genι (W.kwB_Ra ha hb)
   have hWb := congrArg genι (W.kwB_Rb ha hb)
-  have hWc := congrArg genι (W.kwB_Rc ha hb hne)
+  have hWc := congrArg genι (W.kwB_Rc ha hb)
   simp only [map_add, map_mul] at hWa hWb hWc
   have hAB : genι a ≠ genι b := fun h => hx (by simp only [xGen, hWa, hWb, h])
   set ℓ := (W.genW σ).toAffine.slope (W.xGen a) (W.xGen b) (W.yGen a) (W.yGen b) with hℓdef
@@ -642,7 +682,7 @@ theorem obl1 {σ : Type*} {a b : MvPowerSeries σ R}
 
 open Classical in
 theorem obl_collin {σ : Type*} {a b : MvPowerSeries σ R}
-    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) (hne : a ≠ b)
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
     (hwa : genι (W.fgGenW a) ≠ 0) (hwb : genι (W.fgGenW b) ≠ 0)
     (hwc : genι (W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)) ≠ 0)
     (hx : W.xGen a ≠ W.xGen b) :
@@ -652,7 +692,7 @@ theorem obl_collin {σ : Type*} {a b : MvPowerSeries σ R}
   classical
   have hWa := congrArg genι (W.kwB_Ra ha hb)
   have hWb := congrArg genι (W.kwB_Rb ha hb)
-  have hWc := congrArg genι (W.kwB_Rc ha hb hne)
+  have hWc := congrArg genι (W.kwB_Rc ha hb)
   simp only [map_add, map_mul] at hWa hWb hWc
   have hAB : genι a ≠ genι b := fun h => hx (by simp only [xGen, hWa, hWb, h])
   set ℓ := (W.genW σ).toAffine.slope (W.xGen a) (W.xGen b) (W.yGen a) (W.yGen b) with hℓdef
@@ -674,7 +714,7 @@ theorem obl_collin {σ : Type*} {a b : MvPowerSeries σ R}
 
 open Classical in
 theorem obl2 {σ : Type*} {a b : MvPowerSeries σ R}
-    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) (hne : a ≠ b)
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
     (hwa : genι (W.fgGenW a) ≠ 0) (hwb : genι (W.fgGenW b) ≠ 0)
     (hwc : genι (W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)) ≠ 0)
     (hx : W.xGen a ≠ W.xGen b) :
@@ -682,8 +722,8 @@ theorem obl2 {σ : Type*} {a b : MvPowerSeries σ R}
         (W.yGen (MvPowerSeries.subst ![a, b] W.fgZ3))
       = (W.genW σ).toAffine.addY (W.xGen a) (W.xGen b) (W.yGen a)
           ((W.genW σ).toAffine.slope (W.xGen a) (W.xGen b) (W.yGen a) (W.yGen b)) := by
-  have h1 := W.obl1 ha hb hne hwa hwb hwc hx
-  have h2 := W.obl_collin ha hb hne hwa hwb hwc hx
+  have h1 := W.obl1 ha hb hwa hwb hwc hx
+  have h2 := W.obl_collin ha hb hwa hwb hwc hx
   simp only [WeierstrassCurve.Affine.addY, WeierstrassCurve.Affine.negAddY,
     WeierstrassCurve.Affine.negY]
   rw [← h1]
@@ -691,7 +731,7 @@ theorem obl2 {σ : Type*} {a b : MvPowerSeries σ R}
 
 open Classical in
 theorem genericPoint_sum [W.IsElliptic] {σ : Type*} {a b : MvPowerSeries σ R}
-    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) (hne : a ≠ b)
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
     (hwa : genι (W.fgGenW a) ≠ 0) (hwb : genι (W.fgGenW b) ≠ 0)
     (hwc : genι (W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)) ≠ 0)
     (hx : W.xGen a ≠ W.xGen b) :
@@ -704,7 +744,7 @@ theorem genericPoint_sum [W.IsElliptic] {σ : Type*} {a b : MvPowerSeries σ R}
   simp only [genericPoint]
   rw [WeierstrassCurve.Affine.Point.add_some hxy, WeierstrassCurve.Affine.Point.neg_some,
     WeierstrassCurve.Affine.Point.some.injEq]
-  exact ⟨(W.obl1 ha hb hne hwa hwb hwc hx).symm, (W.obl2 ha hb hne hwa hwb hwc hx).symm⟩
+  exact ⟨(W.obl1 ha hb hwa hwb hwc hx).symm, (W.obl2 ha hb hwa hwb hwc hx).symm⟩
 
 omit [IsDomain R] in
 theorem subst_formalGroupLaw_eq {σ : Type*} {a b : MvPowerSeries σ R}
@@ -821,7 +861,7 @@ theorem obl0 [W.IsElliptic] {σ : Type*} {c' : MvPowerSeries σ R}
 
 open Classical in
 theorem genericPoint_hom [W.IsElliptic] {σ : Type*} {a b : MvPowerSeries σ R}
-    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0) (hne : a ≠ b)
+    (ha : MvPowerSeries.constantCoeff a = 0) (hb : MvPowerSeries.constantCoeff b = 0)
     (hwa : genι (W.fgGenW a) ≠ 0) (hwb : genι (W.fgGenW b) ≠ 0)
     (hwc : genι (W.fgGenW (MvPowerSeries.subst ![a, b] W.fgZ3)) ≠ 0)
     (hwF : genι (W.fgGenW (MvPowerSeries.subst ![a, b] W.formalGroupLaw)) ≠ 0)
@@ -841,23 +881,46 @@ theorem genericPoint_hom [W.IsElliptic] {σ : Type*} {a b : MvPowerSeries σ R}
       (W.constantCoeff_subst_fgInv (kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgZ3))) hwic
     hFic
   rw [hFgp, W.obl0 (kwB_constantCoeff_subst_pair ha hb W.constantCoeff_fgZ3) hwc hwic]
-  exact (W.genericPoint_sum ha hb hne hwa hwb hwc hx).symm
+  exact (W.genericPoint_sum ha hb hwa hwb hwc hx).symm
 
-theorem genι_fgGenW_ne_zero {σ : Type*} [NoZeroDivisors (MvPowerSeries σ R)]
-    {t : MvPowerSeries σ R} (ht : PowerSeries.HasSubst t)
+theorem genι_fgGenW_ne_zero {σ : Type*}
+    {t : MvPowerSeries σ R}
     (htc : MvPowerSeries.constantCoeff t = 0) (ht_ne : t ≠ 0) :
     genι (W.fgGenW t) ≠ 0 := fun h =>
-  W.fgGenW_ne_zero ht htc ht_ne
+  W.fgGenW_ne_zero htc ht_ne
     ((map_eq_zero_iff genι (IsFractionRing.injective (MvPowerSeries σ R) (GenK σ R))).mp h)
 
 theorem xGen_ne {σ : Type*} {a b : MvPowerSeries σ R}
-    (hwa : genι (W.fgGenW a) ≠ 0) (hwb : genι (W.fgGenW b) ≠ 0)
     (hN : a * W.fgGenW b - b * W.fgGenW a ≠ 0) : W.xGen a ≠ W.xGen b := by
+  have inj := IsFractionRing.injective (MvPowerSeries σ R) (GenK σ R)
+  have hw0 : W.fgGenW (0 : MvPowerSeries σ R) = 0 := by
+    have hs : PowerSeries.HasSubst (0 : MvPowerSeries σ R) :=
+      PowerSeries.HasSubst.of_constantCoeff_zero (map_zero _)
+    obtain ⟨v, hv⟩ := W.X_pow_three_dvd_formalW
+    rw [fgGenW, hv, ← PowerSeries.coe_substAlgHom hs, map_mul, map_pow,
+      PowerSeries.substAlgHom_X]
+    simp
   intro h
-  apply hN
-  rw [xGen, xGen, div_eq_div_iff hwa hwb, ← map_mul, ← map_mul] at h
-  rw [sub_eq_zero]
-  exact (IsFractionRing.injective (MvPowerSeries σ R) (GenK σ R)) h
+  by_cases hwa : genι (W.fgGenW a) = 0 <;> by_cases hwb : genι (W.fgGenW b) = 0
+  · apply hN
+    rw [(map_eq_zero_iff genι inj).mp hwa, (map_eq_zero_iff genι inj).mp hwb]
+    ring
+  · have hxa : W.xGen a = 0 := by rw [xGen, hwa, div_zero]
+    rw [hxa, xGen, eq_comm, div_eq_zero_iff] at h
+    rcases h with h | h
+    · have hb0 : b = 0 := (map_eq_zero_iff genι inj).mp h
+      exact hwb (by rw [hb0, hw0, map_zero])
+    · exact hwb h
+  · have hxb : W.xGen b = 0 := by rw [xGen, hwb, div_zero]
+    rw [hxb, xGen, div_eq_zero_iff] at h
+    rcases h with h | h
+    · have ha0 : a = 0 := (map_eq_zero_iff genι inj).mp h
+      exact hwa (by rw [ha0, hw0, map_zero])
+    · exact hwa h
+  · apply hN
+    rw [xGen, xGen, div_eq_div_iff hwa hwb, ← map_mul, ← map_mul] at h
+    rw [sub_eq_zero]
+    exact inj h
 
 abbrev NoVar {σ : Type*} (j : σ) (x : MvPowerSeries σ R) : Prop :=
   ∀ d : σ →₀ ℕ, d j ≠ 0 → MvPowerSeries.coeff d x = 0
@@ -950,6 +1013,7 @@ lemma coeff_fgGenW_X {σ : Type*} (j : σ) (k : ℕ) :
       simp only [Finsupp.single_eq_same] at h2
       omega)
 
+omit [IsDomain R] in
 lemma coeff_mul_noVar_X {σ : Type*} {j : σ} {a g : MvPowerSeries σ R}
     (ha : NoVar j a) (hg : ∀ k, k ≠ j → NoVar k g) {i : σ} (hij : i ≠ j) (t : ℕ) :
     MvPowerSeries.coeff (Finsupp.single i 1 + Finsupp.single j t) (a * g)
@@ -960,10 +1024,15 @@ lemma coeff_mul_noVar_X {σ : Type*} {j : σ} {a g : MvPowerSeries σ R}
         (Finsupp.single i 1, Finsupp.single j t) (Finset.HasAntidiagonal.mem_antidiagonal.mpr rfl)]
   intro p hp hpne
   rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-  by_contra hprod
-  obtain ⟨ha1, hg2⟩ := mul_ne_zero_iff.mp hprod
-  have hp1j : p.1 j = 0 := by by_contra h; exact ha1 (ha p.1 h)
-  have hp2nj : ∀ k, k ≠ j → p.2 k = 0 := fun k hk => by by_contra h; exact hg2 (hg k hk p.2 h)
+  by_cases hp1j : p.1 j = 0
+  swap
+  · rw [ha p.1 hp1j, zero_mul]
+  by_cases hp2nj : ∀ k, k ≠ j → p.2 k = 0
+  swap
+  · simp only [not_forall] at hp2nj
+    obtain ⟨k, hk, hk2⟩ := hp2nj
+    rw [hg k hk p.2 hk2, mul_zero]
+  exfalso
   have hp2 : p.2 = Finsupp.single j t := by
     ext k
     rcases eq_or_ne k j with rfl | hk
@@ -974,7 +1043,8 @@ lemma coeff_mul_noVar_X {σ : Type*} {j : σ} {a g : MvPowerSeries σ R}
     · rw [hp2nj k hk, Finsupp.single_eq_of_ne hk]
   exact hpne (Prod.ext (by rw [hp2] at hp; exact add_right_cancel hp) hp2)
 
-lemma hN_aXj {σ : Type*} {a : MvPowerSeries σ R} {i j : σ} (hij : i ≠ j)
+omit [IsDomain R] in
+lemma hN_aXj [Nontrivial R] {σ : Type*} {a : MvPowerSeries σ R} {i j : σ} (hij : i ≠ j)
     (ha : NoVar j a) (hacc : MvPowerSeries.constantCoeff a = 0)
     (hai : MvPowerSeries.coeff (Finsupp.single i 1) a = 1) :
     a * W.fgGenW (MvPowerSeries.X j) - (MvPowerSeries.X j) * W.fgGenW a ≠ 0 := by
@@ -1219,21 +1289,21 @@ theorem formalGroupLaw_assoc_of_isElliptic [W.IsElliptic] :
           MvPowerSeries.X (2 : Fin 3)] W.formalGroupLaw] W.fgZ3
       : MvPowerSeries (Fin 3) R) ≠ 0 := fun h => by
     simpa [W.coeffZ_X0Fbc] using congrArg (MvPowerSeries.coeff (Finsupp.single (0 : Fin 3) 1)) h
-  have gwX0 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cX0) cX0 nX0
-  have gwX1 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cX1) cX1 nX1
-  have gwX2 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cX2) cX2 nX2
-  have gwFab := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cFab) cFab nFab
-  have gwFbc := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cFbc) cFbc nFbc
+  have gwX0 := W.genι_fgGenW_ne_zero cX0 nX0
+  have gwX1 := W.genι_fgGenW_ne_zero cX1 nX1
+  have gwX2 := W.genι_fgGenW_ne_zero cX2 nX2
+  have gwFab := W.genι_fgGenW_ne_zero cFab nFab
+  have gwFbc := W.genι_fgGenW_ne_zero cFbc nFbc
   have gwLHS :=
-    W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cFabX2) cFabX2 nFabX2
+    W.genι_fgGenW_ne_zero cFabX2 nFabX2
   have gwRHS :=
-    W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cX0Fbc) cX0Fbc nX0Fbc
-  have gwcAb := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cZab) cZab nZab
-  have gwcBc := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cZbc) cZbc nZbc
+    W.genι_fgGenW_ne_zero cX0Fbc nX0Fbc
+  have gwcAb := W.genι_fgGenW_ne_zero cZab nZab
+  have gwcBc := W.genι_fgGenW_ne_zero cZbc nZbc
   have gwcFabX2 :=
-    W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cZFabX2) cZFabX2 nZFabX2
+    W.genι_fgGenW_ne_zero cZFabX2 nZFabX2
   have gwcX0Fbc :=
-    W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cZX0Fbc) cZX0Fbc nZX0Fbc
+    W.genι_fgGenW_ne_zero cZX0Fbc nZX0Fbc
   have hN1 : (MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R) * W.fgGenW (MvPowerSeries.X 1)
       - (MvPowerSeries.X 1) * W.fgGenW (MvPowerSeries.X 0) ≠ 0 :=
     W.hN_aXj (i := (0 : Fin 3)) (j := (1 : Fin 3)) (by decide) (noVar_X (by decide)) cX0
@@ -1254,30 +1324,21 @@ theorem formalGroupLaw_assoc_of_isElliptic [W.IsElliptic] :
           MvPowerSeries.X 2] W.formalGroupLaw) ≠ 0 :=
     W.hN_aXj (i := (1 : Fin 3)) (j := (0 : Fin 3)) (by decide)
       (noVar_subst_pair (noVar_X (by decide)) (noVar_X (by decide)) cX1 cX2) cFbc W.hlin_Fbc
-  have hne1 : MvPowerSeries.subst ![MvPowerSeries.X (0 : Fin 3), MvPowerSeries.X 1] W.formalGroupLaw
-      ≠ MvPowerSeries.X 2 := fun h => hN3 (by rw [h]; ring)
-  have hne2 : (MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R) ≠ MvPowerSeries.X 1 :=
-    fun h => hN1 (by rw [h]; ring)
-  have hne3 : (MvPowerSeries.X (1 : Fin 3) : MvPowerSeries (Fin 3) R) ≠ MvPowerSeries.X 2 :=
-    fun h => hN2 (by rw [h]; ring)
-  have hne4 : (MvPowerSeries.X (0 : Fin 3) : MvPowerSeries (Fin 3) R)
-      ≠ MvPowerSeries.subst ![MvPowerSeries.X (1 : Fin 3), MvPowerSeries.X 2] W.formalGroupLaw :=
-    fun h => hN4 (by rw [h]; ring)
-  have hx1 := W.xGen_ne gwFab gwX2 hN3
-  have hx2 := W.xGen_ne gwX0 gwX1 hN1
-  have hx3 := W.xGen_ne gwX1 gwX2 hN2
-  have hx4 := (W.xGen_ne gwFbc gwX0 hN4).symm
+  have hx1 := W.xGen_ne hN3
+  have hx2 := W.xGen_ne hN1
+  have hx3 := W.xGen_ne hN2
+  have hx4 := (W.xGen_ne hN4).symm
   apply W.genericPoint_injective _ _ gwLHS gwRHS
   calc W.genericPoint _ gwLHS
       = W.genericPoint _ gwFab + W.genericPoint _ gwX2 :=
-          W.genericPoint_hom cFab cX2 hne1 gwFab gwX2 gwcFabX2 gwLHS hx1
+          W.genericPoint_hom cFab cX2 gwFab gwX2 gwcFabX2 gwLHS hx1
     _ = (W.genericPoint _ gwX0 + W.genericPoint _ gwX1) + W.genericPoint _ gwX2 := by
-          rw [W.genericPoint_hom cX0 cX1 hne2 gwX0 gwX1 gwcAb gwFab hx2]
+          rw [W.genericPoint_hom cX0 cX1 gwX0 gwX1 gwcAb gwFab hx2]
     _ = W.genericPoint _ gwX0 + (W.genericPoint _ gwX1 + W.genericPoint _ gwX2) := add_assoc _ _ _
     _ = W.genericPoint _ gwX0 + W.genericPoint _ gwFbc := by
-          rw [← W.genericPoint_hom cX1 cX2 hne3 gwX1 gwX2 gwcBc gwFbc hx3]
+          rw [← W.genericPoint_hom cX1 cX2 gwX1 gwX2 gwcBc gwFbc hx3]
     _ = W.genericPoint _ gwRHS :=
-          (W.genericPoint_hom cX0 cFbc hne4 gwX0 gwFbc gwcX0Fbc gwRHS hx4).symm
+          (W.genericPoint_hom cX0 cFbc gwX0 gwFbc gwcX0Fbc gwRHS hx4).symm
 
 
 end
@@ -1367,12 +1428,12 @@ theorem formalGroupLaw_comm_of_isElliptic [W.IsElliptic] :
       ![(MvPowerSeries.X (1 : Fin 2) : MvPowerSeries (Fin 2) R), MvPowerSeries.X 0]
       W.fgZ3 : MvPowerSeries (Fin 2) R) ≠ 0 := fun h => nZ (hSwapInj (by
         rw [h, ← MvPowerSeries.coe_substAlgHom hSwapSub, map_zero]))
-  have gwX0 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cX0) cX0 nX0
-  have gwX1 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cX1) cX1 nX1
-  have gwF01 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cF01) cF01 nF01
-  have gwF10 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cF10) cF10 nF10
-  have gwZ01 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cZ01) cZ01 nZ01
-  have gwZ10 := W.genι_fgGenW_ne_zero (PowerSeries.HasSubst.of_constantCoeff_zero cZ10) cZ10 nZ10
+  have gwX0 := W.genι_fgGenW_ne_zero cX0 nX0
+  have gwX1 := W.genι_fgGenW_ne_zero cX1 nX1
+  have gwF01 := W.genι_fgGenW_ne_zero cF01 nF01
+  have gwF10 := W.genι_fgGenW_ne_zero cF10 nF10
+  have gwZ01 := W.genι_fgGenW_ne_zero cZ01 nZ01
+  have gwZ10 := W.genι_fgGenW_ne_zero cZ10 nZ10
   have hN01 : (MvPowerSeries.X (0 : Fin 2) : MvPowerSeries (Fin 2) R) * W.fgGenW (MvPowerSeries.X 1)
       - (MvPowerSeries.X 1) * W.fgGenW (MvPowerSeries.X 0) ≠ 0 :=
     W.hN_aXj (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide) (noVar_X (by decide)) cX0
@@ -1381,20 +1442,16 @@ theorem formalGroupLaw_comm_of_isElliptic [W.IsElliptic] :
       - (MvPowerSeries.X 0) * W.fgGenW (MvPowerSeries.X 1) ≠ 0 :=
     W.hN_aXj (i := (1 : Fin 2)) (j := (0 : Fin 2)) (by decide) (noVar_X (by decide)) cX1
       (by simp [MvPowerSeries.coeff_X])
-  have hne01 : (MvPowerSeries.X (0 : Fin 2) : MvPowerSeries (Fin 2) R) ≠ MvPowerSeries.X 1 :=
-    fun h => hN01 (by rw [h]; ring)
-  have hne10 : (MvPowerSeries.X (1 : Fin 2) : MvPowerSeries (Fin 2) R) ≠ MvPowerSeries.X 0 :=
-    fun h => hN10 (by rw [h]; ring)
-  have hx01 := W.xGen_ne gwX0 gwX1 hN01
-  have hx10 := W.xGen_ne gwX1 gwX0 hN10
+  have hx01 := W.xGen_ne hN01
+  have hx10 := W.xGen_ne hN10
   conv_rhs => rw [← hF01]
   apply W.genericPoint_injective _ _ gwF10 gwF01
   calc W.genericPoint _ gwF10
       = W.genericPoint _ gwX1 + W.genericPoint _ gwX0 :=
-          W.genericPoint_hom cX1 cX0 hne10 gwX1 gwX0 gwZ10 gwF10 hx10
+          W.genericPoint_hom cX1 cX0 gwX1 gwX0 gwZ10 gwF10 hx10
     _ = W.genericPoint _ gwX0 + W.genericPoint _ gwX1 := add_comm _ _
     _ = W.genericPoint _ gwF01 :=
-          (W.genericPoint_hom cX0 cX1 hne01 gwX0 gwX1 gwZ01 gwF01 hx01).symm
+          (W.genericPoint_hom cX0 cX1 gwX0 gwX1 gwZ01 gwF01 hx01).symm
 
 
 end WeierstrassCurve
@@ -1418,36 +1475,36 @@ public theorem map_formalW : (W.map f).formalW = PowerSeries.map f W.formalW := 
       WeierstrassCurve.map_a₄, WeierstrassCurve.map_a₆]
     exact h
 
-theorem map_invOfUnit_powerSeries (φ : PowerSeries R) (hφ : PowerSeries.constantCoeff φ = 1) :
+theorem map_invOfUnit_powerSeries (φ : PowerSeries R) :
     PowerSeries.map f (φ.invOfUnit 1) = (PowerSeries.map f φ).invOfUnit 1 := by
-  have h1 : PowerSeries.map f φ * (PowerSeries.map f φ).invOfUnit 1 = 1 :=
-    PowerSeries.mul_invOfUnit _ _ (by
-      rw [Units.val_one, ← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
-        PowerSeries.coeff_zero_eq_constantCoeff_apply, hφ, map_one])
-  have h2 : PowerSeries.map f φ * PowerSeries.map f (φ.invOfUnit 1) = 1 := by
-    rw [← map_mul, PowerSeries.mul_invOfUnit _ _ (by rw [Units.val_one]; exact hφ), map_one]
-  calc PowerSeries.map f (φ.invOfUnit 1)
-      = PowerSeries.map f (φ.invOfUnit 1) *
-          (PowerSeries.map f φ * (PowerSeries.map f φ).invOfUnit 1) := by rw [h1, mul_one]
-    _ = (PowerSeries.map f φ * PowerSeries.map f (φ.invOfUnit 1)) *
-          (PowerSeries.map f φ).invOfUnit 1 := by ring
-    _ = (PowerSeries.map f φ).invOfUnit 1 := by rw [h2, one_mul]
+  ext n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    rw [PowerSeries.coeff_map, PowerSeries.coeff_invOfUnit, PowerSeries.coeff_invOfUnit]
+    split_ifs with hn
+    · simp
+    · simp only [map_neg, map_mul, map_sum, inv_one, Units.val_one, map_one]
+      congr 1
+      refine Finset.sum_congr rfl fun x _ => ?_
+      split_ifs with hlt
+      · rw [map_mul, ← PowerSeries.coeff_map, ← PowerSeries.coeff_map, ih x.2 hlt]
+      · exact map_zero f
 
-theorem map_invOfUnit_mvPowerSeries (φ : MvPowerSeries (Fin 2) R)
-    (hφ : MvPowerSeries.constantCoeff φ = 1) :
+theorem map_invOfUnit_mvPowerSeries (φ : MvPowerSeries (Fin 2) R) :
     MvPowerSeries.map f (φ.invOfUnit 1) = (MvPowerSeries.map f φ).invOfUnit 1 := by
-  have h1 : MvPowerSeries.map f φ * (MvPowerSeries.map f φ).invOfUnit 1 = 1 :=
-    MvPowerSeries.mul_invOfUnit _ _ (by
-      rw [Units.val_one, ← MvPowerSeries.coeff_zero_eq_constantCoeff_apply,
-        MvPowerSeries.coeff_map, MvPowerSeries.coeff_zero_eq_constantCoeff_apply, hφ, map_one])
-  have h2 : MvPowerSeries.map f φ * MvPowerSeries.map f (φ.invOfUnit 1) = 1 := by
-    rw [← map_mul, MvPowerSeries.mul_invOfUnit _ _ (by rw [Units.val_one]; exact hφ), map_one]
-  calc MvPowerSeries.map f (φ.invOfUnit 1)
-      = MvPowerSeries.map f (φ.invOfUnit 1) *
-          (MvPowerSeries.map f φ * (MvPowerSeries.map f φ).invOfUnit 1) := by rw [h1, mul_one]
-    _ = (MvPowerSeries.map f φ * MvPowerSeries.map f (φ.invOfUnit 1)) *
-          (MvPowerSeries.map f φ).invOfUnit 1 := by ring
-    _ = (MvPowerSeries.map f φ).invOfUnit 1 := by rw [h2, one_mul]
+  classical
+  ext n
+  induction n using WellFoundedLT.induction with
+  | _ n ih =>
+    rw [MvPowerSeries.coeff_map, MvPowerSeries.coeff_invOfUnit, MvPowerSeries.coeff_invOfUnit]
+    split_ifs with hn
+    · simp
+    · simp only [map_neg, map_mul, map_sum, inv_one, Units.val_one, map_one]
+      congr 1
+      refine Finset.sum_congr rfl fun x _ => ?_
+      split_ifs with hlt
+      · rw [map_mul, ← MvPowerSeries.coeff_map, ← MvPowerSeries.coeff_map, ih x.2 hlt]
+      · exact map_zero f
 
 public theorem map_formalGroupLaw :
     (W.map f).formalGroupLaw = MvPowerSeries.map f W.formalGroupLaw := by
@@ -1474,23 +1531,17 @@ public theorem map_formalGroupLaw :
     simp only [map_add, map_mul, map_pow, map_neg, MvPowerSeries.map_C, hSl, hNu,
       WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₂, WeierstrassCurve.map_a₃,
       WeierstrassCurve.map_a₄, WeierstrassCurve.map_a₆, map_ofNat]
-  have hDen1 : MvPowerSeries.constantCoeff W.fgZ3Denom = 1 := by
-    unfold WeierstrassCurve.fgZ3Denom
-    simp [W.constantCoeff_fgSlope]
   have hZ3 : (W.map f).fgZ3 = MvPowerSeries.map f W.fgZ3 := by
     unfold WeierstrassCurve.fgZ3
-    rw [hNum, hDen, ← map_invOfUnit_mvPowerSeries f _ hDen1, map_add, map_sub, map_neg, map_mul,
+    rw [hNum, hDen, ← map_invOfUnit_mvPowerSeries f _, map_add, map_sub, map_neg, map_mul,
       MvPowerSeries.map_X, MvPowerSeries.map_X]
-  have hID1 : PowerSeries.constantCoeff W.fgInvDenom = 1 := by
-    unfold WeierstrassCurve.fgInvDenom
-    simp [W.constantCoeff_formalW]
   have hID : (W.map f).fgInvDenom = PowerSeries.map f W.fgInvDenom := by
     unfold WeierstrassCurve.fgInvDenom
     simp only [map_sub, map_mul, map_one, PowerSeries.map_C, PowerSeries.map_X, hW,
       WeierstrassCurve.map_a₁, WeierstrassCurve.map_a₃]
   have hInv : (W.map f).fgInv = PowerSeries.map f W.fgInv := by
     unfold WeierstrassCurve.fgInv
-    rw [hID, ← map_invOfUnit_powerSeries f _ hID1, map_mul, map_neg, PowerSeries.map_X]
+    rw [hID, ← map_invOfUnit_powerSeries f _, map_mul, map_neg, PowerSeries.map_X]
   unfold WeierstrassCurve.formalGroupLaw
   rw [hZ3, hInv, PowerSeries.map_subst W.hasSubst_fgZ3]
 

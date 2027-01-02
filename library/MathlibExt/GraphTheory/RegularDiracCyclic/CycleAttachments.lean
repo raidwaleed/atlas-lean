@@ -75,7 +75,7 @@ public theorem IsLongestCycle.attachment_spacing {c : G.Walk a a} (hc : c.IsLong
     (hij : i < j) (hj : j < c.length) (hiu : G.Adj (c.getVert i) u) (hvj : G.Adj v (c.getVert j)) :
     q.length + 2 ≤ j - i := by
   have hne : c.getVert i ≠ c.getVert j := fun e ↦ hij.ne (hc.1.getVert_injOn'
-    (by change _ ≤ _ - 1; omega) (by change _ ≤ _ - 1; omega) e)
+    (by grind) (by grind) e)
   obtain ⟨p, hp, hlen, hout⟩ := exterior_ear hq hd (c.getVert_mem_support i)
     (c.getVert_mem_support j) hne hiu hvj
   exact hlen ▸ hc.exterior_path_length_le_index_gap hij hj hp hout (by omega)

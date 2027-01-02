@@ -11,6 +11,8 @@ module
 public import MathlibExt.NumberTheory.BalancingRepdigit
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.NumberTheory.Zsqrtd.ToReal
+import Mathlib.Data.Nat.Prime.Int
+import Mathlib.Algebra.Prime.Lemmas
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.GCongr
@@ -128,18 +130,18 @@ public theorem alp_pow_pred_le (n : ℕ) (hn : 1 ≤ n) : alp ^ (n - 1) ≤ bala
   nlinarith
 
 /-- The real identity behind a concatenation of three repdigits. -/
-private theorem real_eq_of_concat {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ}
-    (heq : 9 * (balancingNum k).toNat = d₁ * (10 ^ m₁ - 1) * 10 ^ (m₂ + m₃) +
+private theorem real_eq_of_concat {N : ℤ} {d₁ d₂ d₃ m₁ m₂ m₃ : ℕ}
+    (hN : 0 ≤ N) (heq : 9 * N.toNat = d₁ * (10 ^ m₁ - 1) * 10 ^ (m₂ + m₃) +
       d₂ * (10 ^ m₂ - 1) * 10 ^ m₃ + d₃ * (10 ^ m₃ - 1)) :
-    9 * (balancingNum k : ℝ) = d₁ * ((10 : ℝ) ^ m₁ - 1) * 10 ^ (m₂ + m₃) +
+    9 * (N : ℝ) = d₁ * ((10 : ℝ) ^ m₁ - 1) * 10 ^ (m₂ + m₃) +
       d₂ * ((10 : ℝ) ^ m₂ - 1) * 10 ^ m₃ + d₃ * ((10 : ℝ) ^ m₃ - 1) := by
   have h1 : 1 ≤ 10 ^ m₁ := Nat.one_le_pow _ _ (by norm_num)
   have h2 : 1 ≤ 10 ^ m₂ := Nat.one_le_pow _ _ (by norm_num)
   have h3 : 1 ≤ 10 ^ m₃ := Nat.one_le_pow _ _ (by norm_num)
   have hc := congrArg (Nat.cast : ℕ → ℝ) heq
   push_cast [Nat.cast_sub h1, Nat.cast_sub h2, Nat.cast_sub h3] at hc
-  have hn : ((balancingNum k).toNat : ℝ) = balancingNum k := by
-    have := Int.toNat_of_nonneg (balancingNum_nonneg k)
+  have hn : (N.toNat : ℝ) = N := by
+    have := Int.toNat_of_nonneg hN
     exact_mod_cast this
   rw [hn] at hc
   exact hc
@@ -603,11 +605,14 @@ private def ld : ℕ → ℚ × ℚ × ℚ × ℚ
   | 9 => (2, 2, 0, 0)
   | _ => (0, 0, 0, 0)
 
-private def checkR1 (d : ℕ) : Bool :=
-  checkCase q0 p0 M0 (1 / 100) (-1 / 2 - (ld d).1) (2 - (ld d).2.1) (-(ld d).2.2.1)
+private def checkR1 (c : ℚ) (d : ℕ) : Bool :=
+  checkCase q0 p0 M0 (1 / 100) (c - (ld d).1) (2 - (ld d).2.1) (-(ld d).2.2.1)
     (-(ld d).2.2.2) 0 0 0
 
-private theorem checkR1_all : ∀ d : Fin 10, 1 ≤ d.val → checkR1 d.val = true := by
+private theorem checkR1_all : ∀ d : Fin 10, 1 ≤ d.val → checkR1 (-1 / 2) d.val = true := by
+  decide +kernel
+
+private theorem checkR1_lucas : ∀ d : Fin 10, 1 ≤ d.val → checkR1 1 d.val = true := by
   decide +kernel
 
 /-! ### The second reduction -/
@@ -982,17 +987,17 @@ private theorem log_nine_sqrt_two :
   push_cast; ring
 
 /-- From a small `Γ` to a small linear form. -/
-private theorem lin_form_small (k e D m : ℕ) (hD : 1 ≤ D) (hm : 2 ≤ m)
-    (hΓ : |9 * Real.sqrt 2 / 8 * alp ^ k / (D * 10 ^ e) - 1| ≤ 11 / 10 ^ m) :
+private theorem lin_form_small {x : ℝ} (hx : 0 < x) (k e D m : ℕ) (hD : 1 ≤ D) (hm : 2 ≤ m)
+    (hΓ : |x * alp ^ k / (D * 10 ^ e) - 1| ≤ 11 / 10 ^ m) :
     |(k : ℝ) * (Real.log alp / Real.log 10) - e +
-      (Real.log (9 * Real.sqrt 2 / 8) - Real.log D) / Real.log 10| < 9.6 / 10 ^ m := by
+      (Real.log x - Real.log D) / Real.log 10| < 9.6 / 10 ^ m := by
   have hDr : (1 : ℝ) ≤ D := by exact_mod_cast hD
   have hl10 : 2.3 < Real.log 10 := by
     have := log_ten_pos'; linarith
   have h10m : (100 : ℝ) ≤ 10 ^ m := by
     calc (100 : ℝ) = 10 ^ 2 := by norm_num
       _ ≤ 10 ^ m := pow_le_pow_right₀ (by norm_num) hm
-  set Γ := 9 * Real.sqrt 2 / 8 * alp ^ k / (D * 10 ^ e) - 1 with hΓdef
+  set Γ := x * alp ^ k / (D * 10 ^ e) - 1 with hΓdef
   have hΓ2 : |Γ| ≤ 1 / 2 := by
     have : (11 : ℝ) / 10 ^ m ≤ 1 / 2 := by
       rw [div_le_div_iff₀ (by positivity) (by norm_num)]; linarith
@@ -1007,11 +1012,9 @@ private theorem lin_form_small (k e D m : ℕ) (hD : 1 ≤ D) (hm : 2 ≤ m)
     calc |Real.log (1 + Γ)| ≤ |Γ| / (1 - |Γ|) := h
       _ ≤ 2 * |Γ| := by
         rw [div_le_iff₀ (by linarith)]; nlinarith [abs_nonneg Γ]
-  have hX : 0 < 9 * Real.sqrt 2 / 8 * alp ^ k := by
-    have := alp_gt; have : 0 < Real.sqrt 2 := by positivity
-    positivity
-  have h1Γ : 1 + Γ = 9 * Real.sqrt 2 / 8 * alp ^ k / (D * 10 ^ e) := by rw [hΓdef]; ring
-  have hL : Real.log (1 + Γ) = Real.log (9 * Real.sqrt 2 / 8) + k * Real.log alp -
+  have hX : 0 < x * alp ^ k := mul_pos hx (pow_pos (by linarith [alp_gt]) k)
+  have h1Γ : 1 + Γ = x * alp ^ k / (D * 10 ^ e) := by rw [hΓdef]; ring
+  have hL : Real.log (1 + Γ) = Real.log x + k * Real.log alp -
       Real.log D - e * Real.log 10 := by
     have hD0 : (D : ℝ) ≠ 0 := ne_of_gt (by linarith)
     have hA0 : alp ^ k ≠ 0 := (pow_pos (by linarith [alp_gt]) k).ne'
@@ -1019,11 +1022,11 @@ private theorem lin_form_small (k e D m : ℕ) (hD : 1 ≤ D) (hm : 2 ≤ m)
       Real.log_mul hD0 (by positivity), Real.log_pow, Real.log_pow]
     ring
   have key : |(k : ℝ) * (Real.log alp / Real.log 10) - e +
-      (Real.log (9 * Real.sqrt 2 / 8) - Real.log D) / Real.log 10| =
+      (Real.log x - Real.log D) / Real.log 10| =
       |Real.log (1 + Γ)| / Real.log 10 := by
     have hl0 : Real.log 10 ≠ 0 := by linarith
     have : (k : ℝ) * (Real.log alp / Real.log 10) - e +
-        (Real.log (9 * Real.sqrt 2 / 8) - Real.log D) / Real.log 10 =
+        (Real.log x - Real.log D) / Real.log 10 =
         Real.log (1 + Γ) / Real.log 10 := by
       rw [hL]; field_simp; ring
     rw [this, abs_div, abs_of_pos (by linarith : (0 : ℝ) < Real.log 10)]
@@ -1118,21 +1121,21 @@ open Real
 private theorem q0_pos : 0 < q0 := by unfold q0; norm_num
 private theorem q1_pos : 0 < q1 := by unfold q1; norm_num
 
-/-- Let $1 \le d \le 9$, $0 \le k \le 6 \cdot 10^{48}$, $m \ge 2$, and $c \ge 0$ be integers.
-If the relative error of $(9\sqrt{2}/8)(3+2\sqrt{2})^k$ with respect to $d \cdot 10^c$
-is at most $11/10^m$, then $m \le 52$. -/
-public theorem reduce_R1 (d1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (k c m : ℕ) (hk : k ≤ M0)
+private theorem leading_bound {x : ℝ} (hx : 0 < x) (t : ℚ)
+    (hlog : Real.log x = t * Real.log 2 + 2 * Real.log (3 / 2))
+    (check : ∀ d : Fin 10, 1 ≤ d.val → checkR1 t d.val = true)
+    (d1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (k c m : ℕ) (hk : k ≤ M0)
     (hm : 2 ≤ m)
-    (hΓ : |9 * Real.sqrt 2 / 8 * alp ^ k / (d1 * 10 ^ c) - 1| ≤ 11 / 10 ^ m) : m ≤ 52 := by
-  have hlin := lin_form_small k c d1 m h1 hm hΓ
-  have hnum : Real.log (9 * Real.sqrt 2 / 8) - Real.log d1 =
-      ((-1 / 2 - (ld d1).1 : ℚ) : ℝ) * Real.log 2 + ((2 - (ld d1).2.1 : ℚ) : ℝ) * Real.log (3 / 2) +
+    (hΓ : |x * alp ^ k / (d1 * 10 ^ c) - 1| ≤ 11 / 10 ^ m) : m ≤ 52 := by
+  have hlin := lin_form_small hx k c d1 m h1 hm hΓ
+  have hnum : Real.log x - Real.log d1 =
+      ((t - (ld d1).1 : ℚ) : ℝ) * Real.log 2 + ((2 - (ld d1).2.1 : ℚ) : ℝ) * Real.log (3 / 2) +
       ((-(ld d1).2.2.1 : ℚ) : ℝ) * Real.log (5 / 4) +
       ((-(ld d1).2.2.2 : ℚ) : ℝ) * Real.log (8 / 7) +
       ((0 : ℚ) : ℝ) * 0 := by
-    rw [log_nine_sqrt_two, log_digit d1 h1 h9]; push_cast; ring
+    rw [hlog, log_digit d1 h1 h9]; push_cast; ring
   rw [hnum] at hlin
-  have hc := checkR1_all ⟨d1, by omega⟩ h1
+  have hc := check ⟨d1, by omega⟩ h1
   simp only [checkR1] at hc
   have key := checkCase_sound q0 q0_pos p0 M0 (1 / 100) _ _ _ _ 0 0 0 0 (by simp) (by simp) hc k hk
     (c : ℤ) m (by rw [Int.cast_natCast]; exact hlin)
@@ -1141,6 +1144,15 @@ public theorem reduce_R1 (d1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (k c m : ℕ
     push_cast at key; linarith
   have := (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 10)).mp h53
   omega
+
+/-- Let $1 \le d \le 9$, $0 \le k \le 6 \cdot 10^{48}$, $m \ge 2$, and $c \ge 0$ be integers.
+If the relative error of $(9\sqrt{2}/8)(3+2\sqrt{2})^k$ with respect to $d \cdot 10^c$
+is at most $11/10^m$, then $m \le 52$. -/
+public theorem reduce_R1 (d1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (k c m : ℕ) (hk : k ≤ M0)
+    (hm : 2 ≤ m)
+    (hΓ : |9 * Real.sqrt 2 / 8 * alp ^ k / (d1 * 10 ^ c) - 1| ≤ 11 / 10 ^ m) : m ≤ 52 :=
+  leading_bound (by positivity : 0 < 9 * Real.sqrt 2 / 8) (-1 / 2)
+    (by push_cast; exact log_nine_sqrt_two) checkR1_all d1 h1 h9 k c m hk hm hΓ
 
 private theorem checkR2_get (d1 d2 m1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (hd2 : d2 ≤ 9)
     (h12 : d1 ≠ d2)
@@ -1163,7 +1175,7 @@ private theorem reduce_R2 (d1 d2 m1 : ℕ) (h1 : 1 ≤ d1) (h9 : d1 ≤ 9) (hd2 
   have hD : 1 ≤ d1 * 10 ^ m1 - d1 + d2 := by
     have : d1 * 10 ≤ d1 * 10 ^ m1 := Nat.mul_le_mul_left _ h10
     omega
-  have hlin := lin_form_small k b _ m hD hm hΓ
+  have hlin := lin_form_small (by positivity : 0 < 9 * Real.sqrt 2 / 8) k b _ m hD hm hΓ
   have hDr : ((d1 * 10 ^ m1 - d1 + d2 : ℕ) : ℝ) = (d1 : ℝ) * 10 ^ m1 - d1 + d2 := by
     rw [Nat.cast_add, Nat.cast_sub hle]; push_cast; ring
   rw [hDr] at hlin
@@ -1202,23 +1214,22 @@ open Real
 /-! ### Reduction for indices up to `6 · 10^48` -/
 
 private theorem gamma_bounds {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ} (hk : 1 ≤ k)
+    {N : ℤ} {X t : ℝ} (hB : alp ^ (k - 1) ≤ N) (hXt : X = 9 * N + t)
+    (ht0 : -1 ≤ t) (ht1 : t ≤ 1)
     (h1 : 1 ≤ d₁) (h1' : d₁ ≤ 9) (h2 : d₂ ≤ 9) (h3 : d₃ ≤ 9)
     (hm1 : 1 ≤ m₁) (hm2 : 1 ≤ m₂) (hm3 : 1 ≤ m₃)
-    (hE : 9 * (balancingNum k : ℝ) = d₁ * ((10 : ℝ) ^ m₁ - 1) * 10 ^ (m₂ + m₃) +
+    (hE : 9 * (N : ℝ) = d₁ * ((10 : ℝ) ^ m₁ - 1) * 10 ^ (m₂ + m₃) +
       d₂ * ((10 : ℝ) ^ m₂ - 1) * 10 ^ m₃ + d₃ * ((10 : ℝ) ^ m₃ - 1)) :
-    |9 * Real.sqrt 2 / 8 * alp ^ k / (d₁ * 10 ^ (m₁ + m₂ + m₃)) - 1| ≤ 11 / 10 ^ m₁ ∧
-    |9 * Real.sqrt 2 / 8 * alp ^ k / ((d₁ * 10 ^ m₁ - d₁ + d₂ : ℕ) * 10 ^ (m₂ + m₃)) - 1| ≤
+    |X / (d₁ * 10 ^ (m₁ + m₂ + m₃)) - 1| ≤ 11 / 10 ^ m₁ ∧
+    |X / ((d₁ * 10 ^ m₁ - d₁ + d₂ : ℕ) * 10 ^ (m₂ + m₃)) - 1| ≤
       11 / 10 ^ m₂ ∧
-    ((k : ℝ) - 1) * Real.log alp < (m₁ + m₂ + m₃ : ℕ) * Real.log 10 := by
+    k ≤ 2 * (m₁ + m₂ + m₃) + 1 := by
   have hd1 : (1 : ℝ) ≤ d₁ := by exact_mod_cast h1
   have hd1' : (d₁ : ℝ) ≤ 9 := by exact_mod_cast h1'
   have hd2 : (d₂ : ℝ) ≤ 9 := by exact_mod_cast h2
   have hd3 : (d₃ : ℝ) ≤ 9 := by exact_mod_cast h3
   have hd20 : (0 : ℝ) ≤ d₂ := Nat.cast_nonneg _
   have hd30 : (0 : ℝ) ≤ d₃ := Nat.cast_nonneg _
-  have ht0 := t_pos k
-  have ht1 := t_lt k hk
-  have hXt := nine_mul_add k
   have hp1 : (10 : ℝ) ≤ 10 ^ m₁ := by
     calc (10 : ℝ) = 10 ^ 1 := (pow_one _).symm
       _ ≤ 10 ^ m₁ := pow_le_pow_right₀ (by norm_num) hm1
@@ -1234,10 +1245,9 @@ private theorem gamma_bounds {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ} (hk : 1 ≤
   have a2 := abs_mul_pow_le (abs_sub_le_of_nonneg_of_le hd20 hd2 hd30 hd3) m₃
   refine ⟨?_, ?_, ?_⟩
   · -- the first linear form
-    set X := 9 * Real.sqrt 2 / 8 * alp ^ k
     have hz : X - d₁ * 10 ^ (m₁ + m₂ + m₃) =
         -((d₁ : ℝ) - d₂) * 10 ^ (m₂ + m₃) - ((d₂ : ℝ) - d₃) * 10 ^ m₃ - d₃ +
-          9 * Real.sqrt 2 / 8 * bet ^ k := by
+          t := by
       linear_combination hXt + hE
     have a1 := abs_mul_pow_le (abs_sub_le_of_nonneg_of_le (Nat.cast_nonneg _) hd1' hd20 hd2)
       (m₂ + m₃)
@@ -1258,13 +1268,12 @@ private theorem gamma_bounds {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ} (hk : 1 ≤
           (by positivity : (0 : ℝ) ≤ 11 * (10 ^ m₁ * (10 ^ m₂ * 10 ^ m₃)))
         linarith
   · -- the second linear form
-    set X := 9 * Real.sqrt 2 / 8 * alp ^ k
     have hle : d₁ ≤ d₁ * 10 ^ m₁ := Nat.le_mul_of_pos_right _ (by positivity)
     have hDr : ((d₁ * 10 ^ m₁ - d₁ + d₂ : ℕ) : ℝ) = (d₁ : ℝ) * 10 ^ m₁ - d₁ + d₂ := by
       rw [Nat.cast_add, Nat.cast_sub hle]; push_cast; ring
     rw [hDr]
     have hz : X - ((d₁ : ℝ) * 10 ^ m₁ - d₁ + d₂) * 10 ^ (m₂ + m₃) =
-        -((d₂ : ℝ) - d₃) * 10 ^ m₃ - d₃ + 9 * Real.sqrt 2 / 8 * bet ^ k := by
+        -((d₂ : ℝ) - d₃) * 10 ^ m₃ - d₃ + t := by
       linear_combination hXt + hE
     have hR : |X - ((d₁ : ℝ) * 10 ^ m₁ - d₁ + d₂) * 10 ^ (m₂ + m₃)| ≤ 11 * 10 ^ m₃ := by
       rw [hz]; rw [abs_le] at a2 ⊢; constructor <;> nlinarith
@@ -1285,9 +1294,8 @@ private theorem gamma_bounds {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ} (hk : 1 ≤
           (by positivity : (0 : ℝ) ≤ 11 * (10 ^ m₂ * 10 ^ m₃))
         linarith
   · -- the size of `k`
-    have hB := alp_pow_pred_le k hk
-    have hBlt : (balancingNum k : ℝ) < 10 ^ (m₁ + m₂ + m₃) := by
-      have : 9 * (balancingNum k : ℝ) ≤ 9 * (10 ^ (m₁ + m₂ + m₃) - 1) := by
+    have hBlt : (N : ℝ) < 10 ^ (m₁ + m₂ + m₃) := by
+      have : 9 * (N : ℝ) ≤ 9 * (10 ^ (m₁ + m₂ + m₃) - 1) := by
         rw [hE, hp123, hp23]
         have e1 : (d₁ : ℝ) * ((10 : ℝ) ^ m₁ - 1) * 10 ^ (m₂ + m₃) ≤
             9 * ((10 : ℝ) ^ m₁ - 1) * 10 ^ (m₂ + m₃) :=
@@ -1302,17 +1310,24 @@ private theorem gamma_bounds {k d₁ d₂ d₃ m₁ m₂ m₃ : ℕ} (hk : 1 ≤
     have hlt : alp ^ (k - 1) < 10 ^ (m₁ + m₂ + m₃) := lt_of_le_of_lt hB hBlt
     have := Real.log_lt_log (pow_pos (by linarith [alp_gt]) _) hlt
     rw [Real.log_pow, Real.log_pow, Nat.cast_sub hk] at this
-    push_cast at this ⊢
-    linarith
+    have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
+    obtain ⟨_, l₂, _, _, _, l₅, la, _⟩ := num_bounds
+    have ht : Real.log 10 ≤ 3 := by rw [log_ten_eq']; linarith
+    have hl : (k : ℝ) ≤ 2 * ((m₁ + m₂ + m₃ : ℕ) : ℝ) + 1 := by
+      rw [Nat.cast_one] at this
+      linarith [mul_le_mul_of_nonneg_left la (sub_nonneg.mpr hk'),
+        mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg (α := ℝ) (m₁ + m₂ + m₃))]
+    exact_mod_cast hl
 
 private theorem index_lt_of_bound {k : ℕ} (hkM : k ≤ M0)
     (h : IsConcatThreeRepdigits (balancingNum k).toNat) : k < 1000 := by
   by_contra hk
   push Not at hk
   obtain ⟨d₁, d₂, d₃, m₁, m₂, m₃, h1, h1', h2, h3, hm1, hm2, hm3, h12, h23, heq⟩ := h
-  have hE := real_eq_of_concat heq
+  have hE := real_eq_of_concat (balancingNum_nonneg k) heq
   have hk1 : 1 ≤ k := by omega
-  obtain ⟨G1, G2, G3⟩ := gamma_bounds hk1 h1 h1' h2 h3 hm1 hm2 hm3 hE
+  obtain ⟨G1, G2, G3⟩ := gamma_bounds hk1 (alp_pow_pred_le k hk1) (nine_mul_add k)
+    (by linarith [t_pos k]) (by linarith [t_lt k hk1]) h1 h1' h2 h3 hm1 hm2 hm3 hE
   -- the first block
   have hb1 : m₁ ≤ 52 := by
     rcases Nat.lt_or_ge m₁ 2 with h | h
@@ -1344,19 +1359,7 @@ private theorem index_lt_of_bound {k : ℕ} (hkM : k ≤ M0)
       have h2 : (2 : ℤ) ^ m₃ ∣ 10 ^ m₃ := pow_dvd_pow_of_dvd (by norm_num) m₃
       exact h1.trans h2
     exact Dvd.dvd.mul_right this _
-  -- the total length is at most 306, so `k ≤ 400`
-  have hc : m₁ + m₂ + m₃ ≤ 306 := by omega
-  obtain ⟨_, _, _, _, _, _, laa, _⟩ := num_bounds
-  have hl10 : Real.log 10 ≤ 2.3028 := by
-    obtain ⟨_, l2b, _, _, _, l5b, _, _⟩ := num_bounds
-    rw [log_ten_eq']; linarith
-  have hcr : ((m₁ + m₂ + m₃ : ℕ) : ℝ) ≤ 306 := by exact_mod_cast hc
-  have hkr : (1000 : ℝ) ≤ k := by exact_mod_cast hk
-  have : ((k : ℝ) - 1) * 1.7627 ≤ ((k : ℝ) - 1) * Real.log alp :=
-    mul_le_mul_of_nonneg_left (by linarith) (by linarith)
-  have : ((m₁ + m₂ + m₃ : ℕ) : ℝ) * Real.log 10 ≤ 306 * 2.3028 :=
-    mul_le_mul hcr hl10 (by have := log_ten_pos'; linarith) (by norm_num)
-  linarith
+  omega
 
 end
 
@@ -1475,28 +1478,49 @@ private theorem runs_eq_three {n : ℕ} (h : IsConcatThreeRepdigits n) : runs n 
   rw [← hn] at this
   exact this
 
+-- Four runs among the last ten digits already rule out three runs in the full expansion.
+private theorem runsAux_mono {a b : ℕ} (h : a ≤ b) (n e : ℕ) :
+    runsAux a n e ≤ runsAux b n e := by
+  induction a generalizing b n e with
+  | zero => simp [runsAux]
+  | succ a ih =>
+    cases b with
+    | zero => omega
+    | succ b =>
+      simp only [runsAux]
+      split
+      · exact le_rfl
+      · exact Nat.add_le_add_left (ih (by omega) _ _) _
+
+private def checkRuns (ok : ℕ → Bool) : ℕ → ℕ → ℤ → ℤ → Bool
+  | 0, _, _, _ => true
+  | n + 1, k, x, y =>
+    (decide (3 < runsAux (min 10 x.toNat) x.toNat 10) || runs x.toNat != 3 || ok k) &&
+      checkRuns ok n (k + 1) y (6 * y - x)
+
+private theorem of_check (u : ℕ → ℤ) (hu : ∀ k, u (k + 2) = 6 * u (k + 1) - u k)
+    (ok : ℕ → Bool) : ∀ n k, checkRuns ok n k (u k) (u (k + 1)) = true →
+    ∀ j, k ≤ j → j < k + n → runs (u j).toNat = 3 → ok j = true
+  | 0, k, _, j, hj, hj', _ => by omega
+  | n + 1, k, h, j, hj, hj', hr => by
+    simp only [checkRuns, ← hu, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+      bne_iff_ne] at h
+    rcases Nat.eq_or_lt_of_le hj with rfl | hlt
+    · rcases h.1 with (h1 | h1) | h1
+      · exact absurd (h1.trans_le (runsAux_mono (min_le_right 10 _) _ _)) hr.symm.not_lt
+      · exact absurd hr h1
+      · exact h1
+    · exact of_check u hu ok n (k + 1) h.2 j hlt (by omega) hr
+
 /-- `check n k x y` holds when `x` and `y` are the balancing numbers of index `k` and `k + 1` and,
 for each index `j` from `k` to `k + n - 1`, the balancing number of index `j` does not have
 exactly three runs of equal decimal digits unless `j` is `4` or `5`. -/
-private def check : ℕ → ℕ → ℤ → ℤ → Bool
-  | 0, _, _, _ => true
-  | n + 1, k, x, y => (runs x.toNat != 3 || k == 4 || k == 5) && check n (k + 1) y (6 * y - x)
-
-private theorem of_check : ∀ n k, check n k (balancingNum k) (balancingNum (k + 1)) = true →
-    ∀ j, k ≤ j → j < k + n → runs (balancingNum j).toNat = 3 → j = 4 ∨ j = 5
-  | 0, k, _, j, hj, hj', _ => by omega
-  | n + 1, k, h, j, hj, hj', hr => by
-    have h6 : 6 * balancingNum (k + 1) - balancingNum k = balancingNum (k + 2) := rfl
-    simp only [check, h6, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq,
-      beq_iff_eq] at h
-    rcases Nat.eq_or_lt_of_le hj with rfl | hlt
-    · rcases h.1 with (h1 | h1) | h1
-      · exact absurd hr h1
-      · exact Or.inl h1
-      · exact Or.inr h1
-    · exact of_check n (k + 1) h.2 j hlt (by omega) hr
+private def check := checkRuns (fun k => k == 4 || k == 5)
 
 private theorem check_eq : check 1000 0 0 1 = true := by
+  decide +kernel
+
+private theorem check_cb : checkRuns (fun k => k == 5) 1000 0 1 3 = true := by
   decide +kernel
 
 section
@@ -2030,10 +2054,63 @@ private lemma lift_A {a : ℤ} {k m H W : ℕ} (e : W = 81 + 8 * a.natAbs ^ 2)
     · simp only [wt, Int.natAbs_zero, Int.natAbs_mul, Zsqrtd.re_one, Zsqrtd.im_one,
         Int.natAbs_one, show Int.natAbs 2 = 2 by rfl]; omega
 
-/-- An explicit upper bound for the precision of `9 Bₖ ≡ a` at the prime two. -/
-private lemma not_dvd_large (l H k : ℕ) (a : ℤ) (hl : 2 ≤ l) (hH : 8 ≤ H) (ha : a.natAbs ≤ 2 ^ H)
-    (hk : k < 2 ^ l) (hi : 6442450944 * l ^ 2 * H ≤ k) :
-    ¬ (2 : ℤ) ^ (6442450944 * l ^ 2 * H) ∣ 9 * balancingNum k - a := by
+-- A suffix of the real coefficient fixes the square of the other coefficient modulo 2^m.
+private lemma lift_C {a : ℤ} {k m H W : ℕ} (e : 2 * (W : ℤ) = a ^ 2 - 81)
+    (ha : a.natAbs ≤ 2 ^ H) (hH : 8 ≤ H) (ho : Odd a)
+    (hd : (2 : ℤ) ^ m ∣ 9 * cb k - a) :
+    (2 : ℤ) ^ m ∣ (18 * balancingNum k) ^ 2 - W ∧ W + 2 ≤ 2 ^ (4 * H) ∧
+    ∀ w : ℝ, w ^ 2 = W → ∃ b : ℝ, b ≠ 0 ∧
+      Lift m W (18 * balancingNum k) w (2 ^ (4 * H)) (9 * A ^ k) (9 * b) := by
+  have hpow : 256 ≤ 2 ^ H := Nat.pow_le_pow_right (by decide : 0 < 2) hH
+  have he : W ≤ a.natAbs ^ 2 := by
+    have : (a.natAbs : ℤ) ^ 2 = a ^ 2 := by rw [Int.natCast_natAbs, sq_abs]
+    exact_mod_cast (show (W : ℤ) ≤ (a.natAbs : ℤ) ^ 2 by omega)
+  have hbound : a.natAbs + 2 * W + 2 ≤ 2 ^ (4 * H) := by
+    rw [mul_comm 4 H, pow_mul]
+    have h₁ : W ≤ (2 ^ H) ^ 2 := he.trans (Nat.pow_le_pow_left ha _)
+    have h₂ : 256 ≤ (2 ^ H) ^ 2 := by nlinarith
+    nlinarith [Nat.mul_le_mul_left ((2 ^ H) ^ 2) h₂]
+  refine ⟨?_, by omega, ?_⟩
+  · have heven : Even (9 * cb k + a) := by
+      obtain ⟨x, hx⟩ := cb_odd k
+      obtain ⟨y, hy⟩ := ho
+      exact ⟨9 * x + y + 5, by rw [hx, hy]; ring⟩
+    obtain ⟨z, hz⟩ := heven
+    have eq : (18 * balancingNum k) ^ 2 - W = (9 * cb k - a) * z := by
+      have hid : 2 * ((18 * balancingNum k) ^ 2 - W) = (9 * cb k - a) * (9 * cb k + a) := by
+        linear_combination -81 * pell_B k - e
+      rw [hz] at hid
+      linarith
+    rw [eq]
+    exact dvd_mul_of_dvd_left hd _
+  · intro w hw
+    let b := ((a : ℝ) + w * Real.sqrt 2) / 9
+    refine ⟨b, ?_, ⟨a, 0⟩, ⟨0, 1⟩, ?_, ?_, ?_⟩
+    · intro h
+      have ha' : (a : ℝ) = -w * Real.sqrt 2 := by unfold b at h; linarith
+      have hW : 2 * (W : ℝ) = (a : ℝ) ^ 2 - 81 := by exact_mod_cast e
+      rw [ha', mul_pow, Real.sq_sqrt (by norm_num), neg_sq, hw] at hW
+      linarith
+    · rw [A_pow, dvd_pair]
+      simp only [Zsqrtd.re_sub, Zsqrtd.im_sub, Zsqrtd.re_add, Zsqrtd.im_add,
+        Zsqrtd.re_mul, Zsqrtd.im_mul]
+      norm_num
+      constructor
+      · simpa using hd
+      · ring_nf
+        simp
+    · simp only [b, valR, Zsqrtd.toReal_apply]
+      push_cast
+      ring
+    · simp only [wt, Int.natAbs_zero, Int.natAbs_one]
+      omega
+
+private lemma exclude_lift {l H k W : ℕ} {C : ℤ} (hl : 2 ≤ l) (hH : 8 ≤ H)
+    (hk : k < 2 ^ l) (hi : 6442450944 * l ^ 2 * H ≤ k) (hwpos : 1 ≤ W)
+    (hlift : let m := 6442450944 * l ^ 2 * H
+             (2 : ℤ) ^ m ∣ C ^ 2 - W ∧ W + 2 ≤ 2 ^ (4 * H) ∧
+             ∀ w : ℝ, w ^ 2 = W → ∃ b : ℝ, b ≠ 0 ∧
+               Lift m W C w (2 ^ (4 * H)) (9 * A ^ k) (9 * b)) : False := by
   let S := 256 * l
   let J := 1024 * S
   let I := H * J
@@ -2048,10 +2125,8 @@ private lemma not_dvd_large (l H k : ℕ) (a : ℤ) (hl : 2 ≤ l) (hH : 8 ≤ H
   have hD : 0 < D := by unfold D; positivity
   have ht : T ≤ D := Nat.le_mul_of_pos_left _ (by omega)
   have he : 6442450944 * l ^ 2 * H = m := by unfold m D T I J S; ring
-  rw [he] at hi ⊢
-  intro hd
-  let W := 81 + 8 * a.natAbs ^ 2
-  obtain ⟨hW, hW', hA⟩ := lift_A (W := W) rfl ha hH hd
+  rw [he] at hi hlift
+  obtain ⟨hW, hW', hA⟩ := hlift
   have hdH : 4 * H ≤ D := by
     have : H ≤ I := Nat.le_mul_of_pos_right _ hJ
     unfold T at ht; omega
@@ -2065,7 +2140,7 @@ private lemma not_dvd_large (l H k : ℕ) (a : ℤ) (hl : 2 ≤ l) (hH : 8 ≤ H
   obtain ⟨b, hb0, hb⟩ := hA w hw
   have hji : I ≤ k := by unfold m D T at hi; unfold T at ht; unfold D T at ht; omega
   have hs' : S ≤ I := by unfold J at hI; omega
-  refine interpolation (D := D) (T := T) (S := S) hW hw (by unfold W; omega) hb hb0 hr
+  refine interpolation (D := D) (T := T) (S := S) hW hw hwpos hb hb0 hr
     hji hI hk hS hT ?_ ?_ ?_ ?_
   · have hsi : 4 * S ≤ I := by unfold J at hI; omega
     rw [Nat.sub_mul, Nat.le_sub_iff_add_le (Nat.mul_le_mul_right J hs')]
@@ -2080,6 +2155,14 @@ private lemma not_dvd_large (l H k : ℕ) (a : ℤ) (hl : 2 ≤ l) (hH : 8 ≤ H
     unfold D T S I at *
     nlinarith [Nat.mul_le_mul_right (256 * l) hle]
 
+/-- An explicit upper bound for the precision of `9 Bₖ ≡ a` at the prime two. -/
+private lemma not_dvd_large (l H k : ℕ) (a : ℤ) (hl : 2 ≤ l) (hH : 8 ≤ H) (ha : a.natAbs ≤ 2 ^ H)
+    (hk : k < 2 ^ l) (hi : 6442450944 * l ^ 2 * H ≤ k) :
+    ¬ (2 : ℤ) ^ (6442450944 * l ^ 2 * H) ∣ 9 * balancingNum k - a := by
+  intro hd
+  exact exclude_lift hl hH hk hi (W := 81 + 8 * a.natAbs ^ 2) (by omega)
+    (lift_A rfl ha hH hd)
+
 private lemma two_gt_cube {l : ℕ} (hl : 160 ≤ l) : 4 * (51539607552 * l ^ 2) ^ 3 < 2 ^ l := by
   induction l, hl using Nat.le_induction with
   | base => norm_num
@@ -2088,24 +2171,28 @@ private lemma two_gt_cube {l : ℕ} (hl : 160 ≤ l) : 4 * (51539607552 * l ^ 2)
     have h := Nat.pow_le_pow_left (show 16 * (n + 1) ≤ 17 * n by omega) 6
     linarith only [h, ih, Nat.zero_le (n ^ 6)]
 
-private lemma suffix_bound {l k n r : ℕ} {a : ℤ} (hl : 2 ≤ l) (hk : k < 2 ^ l)
-    (hbig : 51539607552 * l ^ 2 * (n + 1) ≤ k) (ha : a.natAbs ≤ 27 * 10 ^ n)
-    (hd : (10 : ℤ) ^ r ∣ 9 * balancingNum k - a) : r + 1 ≤ 51539607552 * l ^ 2 * (n + 1) := by
+-- Each extra decimal place in the residual permits at most a quadratic number of places
+-- in the suffix, in terms of the bit length of the index.
+private def SuffixBound (k : ℕ) (v : ℤ) : Prop :=
+  ∀ {l n r : ℕ} {a : ℤ}, 2 ≤ l → k < 2 ^ l → 51539607552 * l ^ 2 * (n + 1) ≤ k →
+    a.natAbs ≤ 27 * 10 ^ n → (10 : ℤ) ^ r ∣ v - a → r + 1 ≤ 51539607552 * l ^ 2 * (n + 1)
+
+private lemma suffix_bound {k : ℕ} {v : ℤ}
+    (h : ∀ {l H : ℕ} {a : ℤ}, 2 ≤ l → 8 ≤ H → a.natAbs ≤ 2 ^ H → k < 2 ^ l →
+      6442450944 * l ^ 2 * H ≤ k → (10 : ℤ) ^ (6442450944 * l ^ 2 * H) ∣ v - a → False) :
+    SuffixBound k v := by
+  intro l n r a hl hk hbig ha hd
   have hH : a.natAbs ≤ 2 ^ (8 * (n + 1)) := by
     rw [Nat.mul_succ, pow_add, pow_mul, mul_comm]
     exact ha.trans (Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left (by decide) n))
-  have h := not_dvd_large l (8 * (n + 1)) k a hl (by omega) hH hk (by linarith)
   by_contra! hr
-  apply h
-  exact (pow_dvd_pow (2 : ℤ) (show 6442450944 * l ^ 2 * (8 * (n + 1)) ≤ r by linarith)).trans
-    ((pow_dvd_pow_of_dvd (by norm_num : (2 : ℤ) ∣ 10) r).trans hd)
+  apply h hl (show 8 ≤ 8 * (n + 1) by omega) hH hk (by linarith)
+  exact (pow_dvd_pow (10 : ℤ) (by linarith)).trans hd
 
-/-- Let $k,x,y,z$ be natural numbers with $2^{160} \le k \le 2(x+y+z)+1$.
-For integers $a,b,c$ of absolute value at most nine, there is no integer $d$ such that
-$9B_k = d 10^{x+y+z} + a 10^{y+z} + b 10^z + c$. -/
-public lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 2 * (x + y + z) + 1)
+private lemma index_bound {k x y z : ℕ} {v : ℤ} (bound : SuffixBound k v)
+    (hk : 2 ^ 160 ≤ k) (hd : k ≤ 2 * (x + y + z) + 1)
     (a b c : ℤ) (ha : a.natAbs ≤ 9) (hb : b.natAbs ≤ 9) (hc : c.natAbs ≤ 9)
-    (he : ∃ d : ℤ, 9 * balancingNum k = d * (10 : ℤ) ^ (x + y + z)
+    (he : ∃ d : ℤ, v = d * (10 : ℤ) ^ (x + y + z)
         + a * 10 ^ (y + z) + b * 10 ^ z + c) :
     False := by
   let l := k.log2 + 1
@@ -2126,7 +2213,7 @@ public lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 
   have hm1 : M ≤ M ^ 2 := by simpa using (Nat.pow_le_pow_right hM (by decide : 1 ≤ 2))
   obtain ⟨d, he⟩ := he
   have hz : z + 1 ≤ M := by
-    refine (suffix_bound (n := 0) (r := z) (a := c) hl' hkl ?_ ?_ ?_).trans
+    refine (bound (n := 0) (r := z) (a := c) hl' hkl ?_ ?_ ?_).trans
       (by change M * (0 + 1) ≤ M; simp)
     · change M * (0 + 1) ≤ k; omega
     · simpa using (show c.natAbs ≤ 27 by omega)
@@ -2140,13 +2227,13 @@ public lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 
   have hy : y + z + 1 ≤ M ^ 2 := by
     have hs : M * (z + 1) ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul_left _ hz
     apply le_trans _ hs
-    apply suffix_bound (n := z) (r := y + z) (a := b * 10 ^ z + c)
+    apply bound (n := z) (r := y + z) (a := b * 10 ^ z + c)
       hl' hkl (hs.trans (by omega)) (by omega)
     exact ⟨d * 10 ^ x + a, by rw [he, add_assoc x, pow_add 10 x]; ring⟩
   have hx : x + y + z + 1 ≤ M ^ 3 := by
     have hs : M * (y + z + 1) ≤ M ^ 3 := by rw [pow_succ']; exact Nat.mul_le_mul_left _ hy
     apply le_trans _ hs
-    apply suffix_bound (n := y + z) (r := x + y + z) (a := a * 10 ^ (y + z) + (b * 10 ^ z + c))
+    apply bound (n := y + z) (r := x + y + z) (a := a * 10 ^ (y + z) + (b * 10 ^ z + c))
       hl' hkl (hs.trans (by omega))
     · apply (Int.natAbs_add_le _ _).trans
       simp only [Int.natAbs_mul, Int.natAbs_pow, show Int.natAbs 10 = 10 by rfl]
@@ -2156,6 +2243,20 @@ public lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 
     · exact ⟨d, by rw [he]; ring⟩
   omega
 
+/-- Let $k,x,y,z$ be natural numbers with $2^{160} \le k \le 2(x+y+z)+1$.
+For integers $a,b,c$ of absolute value at most nine, there is no integer $d$ such that
+$9B_k = d 10^{x+y+z} + a 10^{y+z} + b 10^z + c$. -/
+public lemma index_of_suffixes {k x y z : ℕ} (hk : 2 ^ 160 ≤ k) (hd : k ≤ 2 * (x + y + z) + 1)
+    (a b c : ℤ) (ha : a.natAbs ≤ 9) (hb : b.natAbs ≤ 9) (hc : c.natAbs ≤ 9)
+    (he : ∃ d : ℤ, 9 * balancingNum k = d * (10 : ℤ) ^ (x + y + z)
+        + a * 10 ^ (y + z) + b * 10 ^ z + c) :
+    False := by
+  refine index_bound ?_ hk hd a b c ha hb hc he
+  apply suffix_bound
+  intro l H a hl hH ha hkl hi hdiv
+  have h₂ := (pow_dvd_pow_of_dvd (by norm_num : (2 : ℤ) ∣ 10) _).trans hdiv
+  exact not_dvd_large l H k a hl hH ha hkl hi h₂
+
 end
 
 private theorem coarse_bound {k : ℕ} (h : IsConcatThreeRepdigits (balancingNum k).toNat) :
@@ -2163,17 +2264,10 @@ private theorem coarse_bound {k : ℕ} (h : IsConcatThreeRepdigits (balancingNum
   by_contra! hk
   have hbig : 2 ^ 160 ≤ k := (show 2 ^ 160 ≤ M0 by unfold M0; norm_num).trans hk.le
   obtain ⟨x, y, z, i, j, r, hx, hx', hy, hz, hi, hj, hr, _, _, he⟩ := h
-  have hg := (gamma_bounds (k := k) (by omega) hx hx' hy hz hi hj hr (real_eq_of_concat he)).2.2
-  have hd : k ≤ 2 * (i + j + r) + 1 := by
-    have hk' : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
-    obtain ⟨_, l₂, _, _, _, l₅, la, _⟩ := num_bounds
-    have ht : Real.log 10 ≤ 3 := by rw [log_ten_eq']; linarith
-    have hl : (k : ℝ) - 1 ≤ 2 * ((i + j + r : ℕ) : ℝ) := by
-      have := mul_le_mul_of_nonneg_left la (sub_nonneg.mpr hk')
-      have := mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg (α := ℝ) (i + j + r))
-      linarith
-    have hl' : (k : ℝ) ≤ 2 * ((i + j + r : ℕ) : ℝ) + 1 := by linarith
-    exact_mod_cast hl'
+  have hk' : 1 ≤ k := by omega
+  have hd := (gamma_bounds hk' (alp_pow_pred_le k hk') (nine_mul_add k) (by linarith [t_pos k])
+    (by linarith [t_lt k hk']) hx hx' hy hz hi hj hr
+    (real_eq_of_concat (balancingNum_nonneg k) he)).2.2
   apply index_of_suffixes hbig hd ((y : ℤ) - x) ((z : ℤ) - y) (-(z : ℤ))
     (by omega) (by omega) (by omega)
   refine ⟨x, ?_⟩
@@ -2188,6 +2282,268 @@ private theorem index_lt {k : ℕ} (h : IsConcatThreeRepdigits (balancingNum k).
     k < 1000 :=
   index_lt_of_bound (coarse_bound h) h
 
+/-! ### Indices with the same Lucas-balancing suffix -/
+
+private lemma split_pow_two {x y : ℤ} (i j : ℕ) (h : (2 : ℤ) ^ (i + j) ∣ x * y) :
+    (2 : ℤ) ^ i ∣ x ∨ (2 : ℤ) ^ j ∣ y := by
+  induction i generalizing x with
+  | zero => simp
+  | succ i ih =>
+    by_cases hx : 2 ∣ x
+    · obtain ⟨u, rfl⟩ := hx
+      rw [Nat.succ_add, pow_succ', mul_assoc,
+        mul_dvd_mul_iff_left (by decide : (2 : ℤ) ≠ 0)] at h
+      rw [pow_succ', mul_dvd_mul_iff_left (by decide : (2 : ℤ) ≠ 0)]
+      exact ih h
+    · exact Or.inr ((pow_dvd_pow (2 : ℤ) (show j ≤ i + 1 + j by omega)).trans
+        (Int.prime_two.pow_dvd_of_dvd_mul_left _ hx h))
+
+-- The difference of the squares factors. In the sum case the addition formula
+-- reduces the claim to injectivity of balancing numbers against index zero.
+private lemma cb_close {k q t : ℕ}
+    (h : 9 * cb k ≡ 9 * cb q [ZMOD 2 ^ (t + t + 3)]) :
+    k ≡ q [MOD 2 ^ t] ∨ k + q ≡ 0 [MOD 2 ^ t] := by
+  have hc : cb k ≡ cb q [ZMOD 2 ^ (t + t + 3)] := by
+    apply Int.modEq_iff_dvd.mpr
+    apply Int.prime_two.pow_dvd_of_dvd_mul_left _ (by decide : ¬ (2 : ℤ) ∣ 9)
+    rw [mul_sub]
+    exact Int.modEq_iff_dvd.mp h
+  have hp : (2 : ℤ) ^ (t + t) ∣ (balancingNum q - balancingNum k) *
+      (balancingNum q + balancingNum k) := by
+    have hh := Int.modEq_iff_dvd.mp (hc.pow 2)
+    rw [pow_add, mul_comm, show cb q ^ 2 - cb k ^ 2 = 2 ^ 3 *
+        ((balancingNum q - balancingNum k) * (balancingNum q + balancingNum k)) by
+      linear_combination pell_B q - pell_B k] at hh
+    exact (mul_dvd_mul_iff_left (by decide : (2 : ℤ) ^ 3 ≠ 0)).mp hh
+  rcases split_pow_two t t hp with hm | hm
+  · exact Or.inl (inj_mod t k q (Int.modEq_iff_dvd.mpr hm))
+  · right
+    apply inj_mod
+    rw [(add_B k q).1, show balancingNum 0 = 0 from rfl]
+    have hc' := hc.of_dvd (pow_dvd_pow (2 : ℤ) (show t ≤ t + t + 3 by omega))
+    refine ((Int.ModEq.refl _).add (hc'.mul_right _)).trans ?_
+    rw [Int.modEq_zero_iff_dvd, mul_comm (balancingNum k), ← mul_add, add_comm]
+    exact dvd_mul_of_dvd_right hm _
+
+-- Modulo 5120, 8 B₃₈₄ vanishes and cb 384 is one. This gives a period of cb.
+private def cbResidues : List ℤ :=
+  [9, 27, 73, 91, 153, 187, 251, 347, 409, 411, 507, 571, 667, 731, 793, 827, 891, 987,
+   1033, 1049, 1051, 1147, 1211, 1289, 1307, 1371, 1433, 1467, 1531, 1609, 1627, 1689, 1691,
+   1787, 1851, 1947, 2011, 2073, 2107, 2171, 2267, 2313, 2329, 2331, 2427, 2491, 2587, 2633,
+   2651, 2713, 2747, 2811, 2907, 2969, 2971, 3067, 3131, 3227, 3291, 3353, 3387, 3451, 3547,
+   3609, 3611, 3707, 3771, 3867, 3931, 3993, 4027, 4091, 4169, 4187, 4249, 4251, 4347, 4411,
+   4507, 4571, 4633, 4667, 4731, 4827, 4889, 4891, 4987, 5051]
+
+private lemma cb_residue (k : ℕ) : 9 * cb k % 5120 ∈ cbResidues := by
+  induction k using Nat.strong_induction_on with
+  | ind k ih =>
+    by_cases hk : k < 384
+    · have cert : ∀ i : Fin 384, 9 * (bcMod 5120 9 i.val).2 % 5120 ∈ cbResidues := by
+        decide +kernel
+      have he := (bcMod_spec 5120 9 k (by omega)).2.mul_left 9
+      unfold Int.ModEq at he
+      rw [← he]
+      exact cert ⟨k, hk⟩
+    · obtain ⟨i, hi⟩ := Nat.exists_eq_add_of_le (show 384 ≤ k by omega)
+      have hb : 8 * balancingNum 384 ≡ 0 [ZMOD 5120] :=
+        ((bcMod_spec 5120 9 384 (by decide)).1.symm.mul_left 8).trans (by decide +kernel)
+      have hc : cb 384 ≡ 1 [ZMOD 5120] :=
+        (bcMod_spec 5120 9 384 (by decide)).2.symm.trans (by decide +kernel)
+      have h : cb k ≡ cb i [ZMOD 5120] := by
+        rw [hi, (add_B 384 i).2]
+        simpa using (hc.mul_right (cb i)).add (hb.mul_right (balancingNum i))
+      rw [show 9 * cb k % 5120 = 9 * cb i % 5120 from h.mul_left 9]
+      exact ih i (by omega)
+
+private lemma small_residue {k : ℕ} {a : ℤ} (ha : a.natAbs ≤ 9)
+    (h : 5120 ∣ 9 * cb k - a) : a = 9 := by
+  have cert : ∀ i : Fin 19, ((i.val : ℤ) - 9) % 5120 ∈ cbResidues → (i.val : ℤ) - 9 = 9 := by
+    decide +kernel
+  have hm := cb_residue k
+  rw [show 9 * cb k % 5120 = a % 5120 from (Int.modEq_iff_dvd.mpr h).symm] at hm
+  let i : Fin 19 := ⟨(a + 9).toNat, by omega⟩
+  have he : (i.val : ℤ) - 9 = a := by unfold i; simp; omega
+  simpa only [he] using cert i (by rw [he]; exact hm)
+
+-- At a small residual the only possibility is 9, corresponding to index zero.
+-- For larger residuals the positive integer W permits interpolation.
+private lemma suffix_cb {k : ℕ} (hk : 0 < k) : SuffixBound k (9 * cb k) := by
+  apply suffix_bound
+  intro l H a hl hH ha hkl hi hdiv
+  let m := 6442450944 * l ^ 2 * H
+  have hm : 10 ≤ m ∧ l + l + 3 ≤ m := by
+    have h1 : l ≤ l ^ 2 := by nlinarith
+    have h2 := Nat.mul_le_mul_left (l ^ 2) hH
+    unfold m
+    constructor <;> linarith
+  have h₂ : (2 : ℤ) ^ m ∣ 9 * cb k - a :=
+    (pow_dvd_pow_of_dvd (by norm_num : (2 : ℤ) ∣ 10) m).trans hdiv
+  by_cases hs : a.natAbs ≤ 9
+  · have h₅ : (5120 : ℤ) ∣ 9 * cb k - a :=
+      (show (5120 : ℤ) ∣ 10 ^ 10 by decide).trans ((pow_dvd_pow 10 hm.1).trans hdiv)
+    obtain rfl := small_residue hs h₅
+    have h : 9 * cb k ≡ 9 * cb 0 [ZMOD 2 ^ (l + l + 3)] := by
+      rw [show cb 0 = 1 from rfl, mul_one]
+      exact (Int.modEq_iff_dvd.mpr ((pow_dvd_pow 2 hm.2).trans h₂)).symm
+    have he := cb_close h
+    simp only [Nat.ModEq, add_zero, Nat.zero_mod, Nat.mod_eq_of_lt hkl] at he
+    omega
+  have ho : Odd a := by
+    have hd : (2 : ℤ) ∣ 9 * cb k - a := (dvd_pow_self _ (by omega : m ≠ 0)).trans h₂
+    obtain ⟨t, ht⟩ := cb_odd k
+    exact ⟨a / 2, by omega⟩
+  have hsq : 81 < a ^ 2 := by
+    have hh : 9 < |a| := by rw [← Int.natCast_natAbs]; omega
+    nlinarith [sq_abs a]
+  obtain ⟨t, ht⟩ := ho
+  have he : a ^ 2 - 81 = 2 * (2 * t ^ 2 + 2 * t - 40) := by rw [ht]; ring
+  let W := (2 * t ^ 2 + 2 * t - 40).toNat
+  have e : 2 * (W : ℤ) = a ^ 2 - 81 := by unfold W; omega
+  exact exclude_lift hl hH hkl hi (W := W) (by omega) (lift_C e ha hH ⟨t, ht⟩ h₂)
+
+-- Representatives for the residuals of two trailing blocks surviving the sieve modulo 5120.
+private def cbRoots : List (ℤ × ℕ) :=
+  [(9, 0),
+   (27, 1),
+   (91, 125472857661108876680111613411225802231506960598732143953756 * 10 ^ 60 +
+      141028895842800548803827684114021361805579783488389672095225),
+   (891, 3),
+   (3993, 2407637536386151248479402038595961327865920241744395581377871 * 10 ^ 60 +
+      87005088425743762954841974521165085570272405151941783508146),
+   (19993, 314489251882707004146161684627967179922889346358462783809500 * 10 ^ 60 +
+      713305698979983339568154795084711115354693108471417444597962),
+   (99993, 792487425679967142764935387878057057884119802471002611449821 * 10 ^ 60 +
+      525210731132981103164323632677140637189657294923238718069918),
+   (499993, 1953040585873495187646922548864098387732068627416838787251454 * 10 ^ 60 +
+      89528020322080698626817027124044642742264763645290652932858)]
+
+private theorem cb_roots_checked : ∀ z ∈ cbRoots, z.2 < 2 ^ 400 ∧
+    9 * (bcMod (2 ^ 400) 400 z.2).2 ≡ z.1 [ZMOD 2 ^ 400] ∧
+    (z.2 % 2 ^ 198 ≤ 3 ∨ (2 ^ 160 < z.2 % 2 ^ 198 ∧ z.2 % 2 ^ 198 < 2 ^ 198 - 2 ^ 160)) := by
+  decide +kernel
+
+private theorem cb_sieve : ∀ e f r : Fin 10, e ≠ f → 0 < r.val →
+    let a := ((f.val : ℤ) - e.val) * 10 ^ r.val - f.val
+    a % 5120 ∈ cbResidues → a ∈ cbRoots.map Prod.fst := by
+  decide +kernel
+
+private lemma cb_root_close {a : ℤ} {k q m t : ℕ} (hm : t + t + 3 ≤ m) (hq : q < 2 ^ m)
+    (hc : 9 * (bcMod (2 ^ m) m q).2 ≡ a [ZMOD 2 ^ m]) (hd : (2 : ℤ) ^ m ∣ 9 * cb k - a) :
+    k ≡ q [MOD 2 ^ t] ∨ k + q ≡ 0 [MOD 2 ^ t] := by
+  have hq' := (bcMod_spec (2 ^ m) m q hq).2.mul_left 9
+  apply cb_close
+  exact Int.ModEq.of_dvd (pow_dvd_pow (2 : ℤ) hm)
+    ((Int.modEq_iff_dvd.mpr hd).symm.trans (hc.symm.trans hq'))
+
+private lemma cb_small_index {k q : ℕ} (hk : k < 2 ^ 160)
+    (hsize : q % 2 ^ 198 ≤ 3 ∨ (2 ^ 160 < q % 2 ^ 198 ∧ q % 2 ^ 198 < 2 ^ 198 - 2 ^ 160))
+    (h : k ≡ q [MOD 2 ^ 198] ∨ k + q ≡ 0 [MOD 2 ^ 198]) : k ≤ 3 := by
+  have hk' : k < 2 ^ 198 := hk.trans (by decide)
+  rcases h with h | h
+  · unfold Nat.ModEq at h
+    rw [Nat.mod_eq_of_lt hk'] at h
+    omega
+  · unfold Nat.ModEq at h
+    rw [Nat.add_mod, Nat.mod_eq_of_lt hk', Nat.zero_mod] at h
+    rw [Nat.mod_eq_of_lt (show k + q % 2 ^ 198 < 2 ^ 198 by omega)] at h
+    omega
+
+private lemma cb_from_roots {k : ℕ} {z : ℤ} (hk : k < 2 ^ 160)
+    (hmem : z ∈ cbRoots.map Prod.fst) (h₂ : (2 : ℤ) ^ 400 ∣ 9 * cb k - z) : k ≤ 3 := by
+  obtain ⟨⟨a, q⟩, hz, ha⟩ := List.mem_map.mp hmem
+  change a = z at ha
+  subst z
+  obtain ⟨hq, hc, hsize⟩ := cb_roots_checked (a, q) hz
+  exact cb_small_index (q := q) hk hsize
+    (cb_root_close (a := a) (k := k) (q := q) (m := 400) (t := 198) (by decide) hq hc h₂)
+
+private lemma cb_long_suffix {k e f r s : ℕ} (hk : k < 2 ^ 160) (he : e ≤ 9) (hf : f ≤ 9)
+    (hne : e ≠ f) (hr : 1 ≤ r) (hrs : r ≤ s) (hs : 400 ≤ s)
+    (hd : (10 : ℤ) ^ s ∣ 9 * cb k - (((f : ℤ) - e) * 10 ^ r - f)) : k ≤ 3 := by
+  have hr' : r < 10 := by
+    by_contra! h
+    have h₁ : (5120 : ℤ) ∣ 10 ^ r :=
+      (show (5120 : ℤ) ∣ 10 ^ 10 by decide).trans (pow_dvd_pow _ h)
+    have h₂ : (5120 : ℤ) ∣ 9 * cb k - -(f : ℤ) := by
+      convert dvd_add ((h₁.trans (pow_dvd_pow _ hrs)).trans hd)
+        (dvd_mul_of_dvd_right h₁ ((f : ℤ) - e)) using 1
+      ring
+    have := small_residue (by omega) h₂
+    omega
+  have hm := cb_residue k
+  have h₅ := (show (5120 : ℤ) ∣ 10 ^ 10 by decide).trans
+    ((pow_dvd_pow _ (show 10 ≤ s by omega)).trans hd)
+  have heq := (Int.modEq_iff_dvd.mpr h₅).symm
+  unfold Int.ModEq at heq
+  rw [heq] at hm
+  refine cb_from_roots (z := ((f : ℤ) - e) * 10 ^ r - f) hk ?_ ?_
+  · exact cb_sieve ⟨e, by omega⟩ ⟨f, by omega⟩ ⟨r, hr'⟩ (by simp [hne]) hr hm
+  · exact (pow_dvd_pow (2 : ℤ) hs).trans
+      ((pow_dvd_pow_of_dvd (by norm_num : (2 : ℤ) ∣ 10) _).trans hd)
+
+/-! ### The three block lengths for Lucas-balancing numbers -/
+
+private lemma cb_binet (k : ℕ) : 2 * (cb k : ℝ) = alp ^ k + bet ^ k := by
+  induction k using Nat.twoStepInduction with
+  | zero => norm_num [show cb 0 = 1 from rfl]
+  | one => rw [show cb 1 = 3 from rfl, pow_one, pow_one]; unfold alp bet; push_cast; ring
+  | more k ih₀ ih₁ =>
+    rw [show cb (k + 2) = 6 * cb (k + 1) - cb k from rfl, pow_add alp k 2,
+      pow_add bet k 2, alp_sq, bet_sq]
+    push_cast
+    linear_combination 6 * ih₁ - ih₀
+
+private lemma cb_index_lt {k : ℕ} (h : IsConcatThreeRepdigits (cb k).toNat) : k < 1000 := by
+  by_contra! hk
+  have hk1 : 1 ≤ k := by omega
+  have hB : alp ^ (k - 1) ≤ (cb k : ℝ) := by
+    have h₁ : 2 * alp ^ (k - 1) ≤ alp ^ k := by
+      calc
+        _ ≤ alp * alp ^ (k - 1) :=
+          mul_le_mul_of_nonneg_right (by linarith [alp_gt]) (pow_nonneg (by linarith [alp_gt]) _)
+        _ = alp ^ k := by rw [← pow_succ', Nat.sub_add_cancel hk1]
+    linarith [cb_binet k, pow_pos bet_pos k]
+  have hpos : 0 ≤ cb k := by
+    exact_mod_cast (pow_nonneg (by linarith [alp_gt] : 0 ≤ alp) _).trans hB
+  have ht : -1 ≤ -(9 / 2 * bet ^ k) := by
+    have hp := pow_le_pow_of_le_one bet_pos.le (by linarith [bet_lt]) hk1
+    rw [pow_one] at hp
+    linarith [bet_lt]
+  have hX : 9 / 2 * alp ^ k = 9 * (cb k : ℝ) + -(9 / 2 * bet ^ k) := by
+    linarith [cb_binet k]
+  obtain ⟨d, e, f, u, v, r, hd, hd', he, hf, hu, hv, hr, _, hef, h₉⟩ := h
+  have hE := real_eq_of_concat hpos h₉
+  obtain ⟨h₁, _, hsize⟩ := gamma_bounds hk1 hB hX ht (by linarith [pow_pos bet_pos k])
+    hd hd' he hf hu hv hr hE
+  have hdigits : 9 * cb k = d * (10 : ℤ) ^ (u + v + r) + ((e : ℤ) - d) * 10 ^ (v + r) +
+      ((f : ℤ) - e) * 10 ^ r + -(f : ℤ) := by
+    have hg : 9 * (cb k : ℝ) = d * (10 : ℝ) ^ (u + v + r) + ((e : ℝ) - d) * 10 ^ (v + r) +
+        ((f : ℝ) - e) * 10 ^ r + -(f : ℝ) := by rw [hE]; ring
+    exact_mod_cast hg
+  have hkl : k < 2 ^ 160 := by
+    by_contra! hbig
+    exact index_bound (suffix_cb (by omega)) hbig hsize ((e : ℤ) - d) ((f : ℤ) - e) (-(f : ℤ))
+      (by omega) (by omega) (by omega) ⟨d, hdigits⟩
+  have hb : v + r < 400 := by
+    by_contra! hs
+    have h₃ : k ≤ 3 := by
+      apply cb_long_suffix hkl he hf hef hr (by omega) hs
+      refine ⟨d * 10 ^ u + ((e : ℤ) - d), ?_⟩
+      rw [hdigits]
+      ring
+    omega
+  have ha : u ≤ 52 := by
+    by_cases hu' : 2 ≤ u
+    · have hlog : Real.log (9 / 2) = ((1 : ℚ) : ℝ) * Real.log 2 + 2 * Real.log (3 / 2) := by
+        rw [Real.log_div (by norm_num) (by norm_num), show (9 : ℝ) = 3 ^ 2 by norm_num,
+          Real.log_pow, log_three_eq']
+        push_cast
+        ring
+      exact leading_bound (by norm_num : (0 : ℝ) < 9 / 2) 1 hlog checkR1_lucas d hd hd'
+        k (u + v + r) u (hkl.le.trans (by unfold M0; norm_num)) hu' h₁
+    · omega
+  omega
+
 end balancingNum_concatThreeRepdigits
 
 open balancingNum_concatThreeRepdigits in
@@ -2200,9 +2556,31 @@ Repdigits*, INTEGERS 25 (2025), Article A15, Lemma 4 (`integers-2025-A15-lem-4`)
 public theorem balancingNum_concatThreeRepdigits (k : ℕ)
     (h : IsConcatThreeRepdigits (balancingNum k).toNat) :
     balancingNum k = 204 ∨ balancingNum k = 1189 := by
-  rcases of_check 1000 0 check_eq k (Nat.zero_le k) (by simpa using index_lt h)
-      (runs_eq_three h) with rfl | rfl
+  have hc := of_check balancingNum (fun _ => rfl) (fun i => i == 4 || i == 5)
+    1000 0 check_eq k (Nat.zero_le k) (by simpa using index_lt h) (runs_eq_three h)
+  simp only [Bool.or_eq_true, beq_iff_eq] at hc
+  rcases hc with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr rfl
+
+open balancingNum_concatThreeRepdigits in
+/-- **Lucas-balancing numbers that are concatenations of three repdigits.** For every natural
+number $k$, if the decimal expansion of the Lucas-balancing number $C_k$ consists of exactly
+three runs of equal digits, that is, $C_k$ is three blocks of repeated digits in which adjacent
+blocks have different digits, then $C_k = 3363$.
+
+Source: Mohapatra, Bhoi and Panda, *Balancing and Lucas-Balancing Numbers as the Difference of Two
+Repdigits*, INTEGERS 25 (2025), Article A15, Lemma 6 (`integers-2025-A15-lem-6`). -/
+public theorem lucasBalancingNum_concatThreeRepdigits (k : ℕ)
+    (h : IsConcatThreeRepdigits (lucasBalancingNum k).toNat) :
+    lucasBalancingNum k = 3363 := by
+  cases k with
+  | zero => exact absurd (runs_eq_three h) (by decide)
+  | succ k =>
+    have hc := of_check cb (fun _ => rfl) (fun i => i == 5) 1000 0 check_cb k (Nat.zero_le k)
+      (by simpa using cb_index_lt (k := k) h) (runs_eq_three h)
+    have : k = 5 := by simpa using hc
+    subst k
+    rfl
 
 end MetaMathlibExt

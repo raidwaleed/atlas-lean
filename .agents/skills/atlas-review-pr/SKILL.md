@@ -12,7 +12,14 @@ says how to find one.
 
 Once you have one, read this skill, atlas-security,
 [Reviewing](../../../docs/contributing/reviewing.md) and the rules it links as they stand on
-the pull request's base branch (usually `main`), never on its head.
+the pull request's base branch (usually `main`), never on its head. Read
+[Code style](../../../docs/contributing/code-style.md) before reviewing Lean, scripts or
+Markdown and [Sources and credits](../../../docs/contributing/sources.md) before copying
+any source text.
+
+Feedback can help the author even when your approval doesn't count. See
+[Who may approve](../../../docs/infra/merging.md#who-may-approve) for the rules that
+apply to this head and the files it changes.
 
 1. **Pick and claim** as
    [Taking a review](../../../docs/contributing/reviewing.md#taking-a-review)
@@ -33,10 +40,8 @@ the pull request's base branch (usually `main`), never on its head.
       build to CI and say so in your review: `build` is
       [skipped on pull requests](../../../docs/infra/github-ci.md#required-checks) and runs
       later, so a green pull request does not show that its Lean compiles.
-   5. Check text drawn from a source against
-      [Sources and credits](../../../docs/contributing/sources.md), and Lean,
-      scripts and Markdown against
-      [Code style](../../../docs/contributing/code-style.md).
+   5. Check sourced text against Sources and credits, and Lean, scripts and
+      Markdown against Code style.
    6. For a wiki or graph pull request, also check what
       [Wiki and graph PRs](../../../docs/contributing/reviewing.md#wiki-and-graph-prs)
       lists.

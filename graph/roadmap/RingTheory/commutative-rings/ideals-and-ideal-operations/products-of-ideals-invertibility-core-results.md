@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Star operations on the fractional ideals of a domain
-2. The divisorial closure, the $t$-operation and $t$-maximal ideals
-3. Anderson–Roitman characterisation of cancellation ideals by local generation by a nonzerodivisor
-4. The Nagata ring of a commutative ring
-5. Kronecker function ring of an integrally closed domain
-6. Multiplication rings and their structure
-7. The ideal transform of Nagata
+- Star operations on the fractional ideals of a domain: [Star operations on the fractional ideals of a domain](star-operations.md)
+- The divisorial closure, the $t$-operation and $t$-maximal ideals: [The t-operation and t-maximal ideals of a domain](t-operation-and-t-maximal-ideals.md)
+- Kronecker function ring of an integrally closed domain: [Kronecker function ring of an integrally closed domain](kronecker-function-ring.md), for the star operation defined by the valuation overrings
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Anderson–Roitman characterisation of cancellation ideals by local generation by a nonzerodivisor
+2. The Nagata ring of a commutative ring
+3. Multiplication rings and their structure
+4. The ideal transform of Nagata
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -76,6 +76,14 @@ of `n`. The empty product is `1`. -/
 public lemma compositionSum_zero : compositionSum w 0 = 1 := by
   simp [compositionSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
 
+/-- **A weighted composition sum as a product over the parts' positions.** For every weight $w$
+in a commutative semiring and every natural number $n$, the weighted sum over the compositions
+of $n$ equals $\sum_c \prod_{i=1}^{r} w(c_i)$, the product running over the positions $i$ of the
+parts of $c = (c_1, \dots, c_r)$. -/
+public theorem compositionSum_eq_sum_prod {S : Type*} [CommSemiring S] (w : ℕ → S) (n : ℕ) :
+    compositionSum w n = ∑ c : Composition n, ∏ i : Fin c.length, w (c.blocksFun i) :=
+  Finset.sum_congr rfl fun c _ => by simpa using prod_map_mul_pow w 1 c
+
 /- For semiring weights `w`, the sum for `n + 1` is the sum over `0 ≤ i ≤ n` of the
 first weight `w (i + 1)` times the sum for `n - i`. -/
 public lemma compositionSum_succ (n : ℕ) :

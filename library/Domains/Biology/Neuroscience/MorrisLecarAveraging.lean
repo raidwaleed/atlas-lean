@@ -607,10 +607,10 @@ private lemma gaussian_scalar_path_law_eq {A B : Type*}
     h.continuous_comp L.symm.toLinearMap.toContinuousLinearMap.continuous
   have he : Measurable e :=
     Measurable.of_eval fun t ↦ ContinuousMap.measurable_eval (t : Set.Icc (0 : ℝ) T)
-  have hev : v.map e = ⟨μ.map (e ∘ V), inferInstance⟩ := by
+  have hev : v.map e = (μ.map (e ∘ V)).toProbabilityMeasure := by
     apply ProbabilityMeasure.toMeasure_injective
     exact AEMeasurable.map_map_of_aemeasurable he.aemeasurable hVm
-  have hew : w.map e = ⟨ν.map (e ∘ W), inferInstance⟩ := by
+  have hew : w.map e = (ν.map (e ∘ W)).toProbabilityMeasure := by
     apply ProbabilityMeasure.toMeasure_injective
     exact AEMeasurable.map_map_of_aemeasurable he.aemeasurable hWm
   change v.map e = w.map e
@@ -1226,10 +1226,10 @@ public theorem morris_lecar_ou_modulated_rotation
     have he : Measurable e :=
       Measurable.of_eval fun t ↦ ContinuousMap.measurable_eval (t : Set.Icc (0 : ℝ) T)
     have hn (n : ℕ) : (laws n).map e =
-        ⟨(P n).map (fun a ↦ e (U n a)), inferInstance⟩ := by
+        ((P n).map (fun a ↦ e (U n a))).toProbabilityMeasure := by
       apply ProbabilityMeasure.toMeasure_injective
       exact AEMeasurable.map_map_of_aemeasurable he.aemeasurable (hUMeasurable n)
-    have hlim : limitLaw.map e = ⟨P'.map (fun a ↦ e (S a)), inferInstance⟩ := by
+    have hlim : limitLaw.map e = (P'.map (fun a ↦ e (S a))).toProbabilityMeasure := by
       apply ProbabilityMeasure.toMeasure_injective
       exact AEMeasurable.map_map_of_aemeasurable he.aemeasurable hSMeasurable
     simpa only [e, hn, hlim] using (hFinite I).tendsto

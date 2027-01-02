@@ -9,14 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Normed.Module.DoubleDual
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Group.Quotient
+import Mathlib.Analysis.InnerProductSpace.Orthonormal
 import Mathlib.Analysis.Normed.Module.FiniteDimension
-import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Normed.Module.RCLike.Extend
 import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.Tactic.NormNum
-import Mathlib.Topology.Algebra.InfiniteSum.Real
 import Mathlib.Topology.ContinuousMap.Bounded.Normed
 import MathlibExt.Analysis.FunctionalAnalysis.BanachLimit
 import MathlibExt.Analysis.FunctionalAnalysis.RosenthalL1
@@ -36,1573 +32,355 @@ private theorem jn_rclike_of_real
         ∀ x : E, Filter.Tendsto (fun n => (φ n) x) Filter.atTop (nhds (0 : ℝ))) :
     ∃ (φ : ℕ → StrongDual 𝕜 E), (∀ n, ‖φ n‖ = 1) ∧
       ∀ x : E, Filter.Tendsto (fun n => (φ n) x) Filter.atTop (nhds (0 : 𝕜)) := by
-  have hInfReal : ¬ FiniteDimensional ℝ E := by
-    intro h
-    apply hInf
-    let _ : FiniteDimensional ℝ E := h
-    exact Module.Finite.of_restrictScalars_finite ℝ 𝕜 E
-  obtain ⟨φ, hφnorm, hφ⟩ := hreal hInfReal
-  refine ⟨fun n => (φ n).extendRCLike, ?_, ?_⟩
-  · intro n
-    exact StrongDual.norm_extendRCLike (φ n) |>.trans (hφnorm n)
-  · intro x
-    have hx : Filter.Tendsto (RCLike.ofReal ∘ fun n => (φ n) x) Filter.atTop
-        (nhds (0 : 𝕜)) := by
-      simpa only [RCLike.ofReal_zero] using
-        (RCLike.continuous_ofReal.tendsto 0).comp (hφ x)
-    have hIx : Filter.Tendsto
-        (RCLike.ofReal ∘ fun n => (φ n) ((RCLike.I : 𝕜) • x)) Filter.atTop
-        (nhds (0 : 𝕜)) := by
-      simpa only [RCLike.ofReal_zero] using
-        (RCLike.continuous_ofReal.tendsto 0).comp (hφ ((RCLike.I : 𝕜) • x))
-    change Filter.Tendsto (fun n => RCLike.ofReal ((φ n) x) -
-      (RCLike.I : 𝕜) * RCLike.ofReal ((φ n) ((RCLike.I : 𝕜) • x))) Filter.atTop (nhds 0)
-    simpa only [Function.comp_apply, mul_zero, sub_zero] using
-      hx.sub (tendsto_const_nhds.mul hIx)
+  obtain ⟨φ, hφnorm, hφ⟩ := hreal fun h =>
+    hInf (Module.Finite.of_restrictScalars_finite ℝ 𝕜 E)
+  refine ⟨fun n => (φ n).extendRCLike,
+    fun n => (StrongDual.norm_extendRCLike (φ n)).trans (hφnorm n), fun x => ?_⟩
+  have h : ∀ y : E, Filter.Tendsto (fun n => ((φ n y : ℝ) : 𝕜)) Filter.atTop (nhds 0) :=
+    fun y => by
+      simpa [Function.comp_def] using
+        (RCLike.continuous_ofReal (K := 𝕜)).continuousAt.tendsto.comp (hφ y)
+  change Filter.Tendsto (fun n => RCLike.ofReal ((φ n) x) -
+    (RCLike.I : 𝕜) * RCLike.ofReal ((φ n) ((RCLike.I : 𝕜) • x))) Filter.atTop (nhds 0)
+  simpa using (h x).sub ((h ((RCLike.I : 𝕜) • x)).const_mul RCLike.I)
 
-private theorem jn_dual_infinite_dimensional
-    {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (hInf : ¬ FiniteDimensional 𝕜 E) :
-    ¬ FiniteDimensional 𝕜 (StrongDual 𝕜 E) := by
-  intro hDual
-  apply hInf
-  let _ : FiniteDimensional 𝕜 (StrongDual 𝕜 E) := hDual
-  let _ : FiniteDimensional 𝕜 (StrongDual 𝕜 (StrongDual 𝕜 E)) :=
-    FiniteDimensional.of_injective (ContinuousLinearMap.coeLM 𝕜)
-      ContinuousLinearMap.coe_injective
-  exact FiniteDimensional.of_injective (K := 𝕜) (V := E)
-    (V₂ := StrongDual 𝕜 (StrongDual 𝕜 E))
-    (NormedSpace.inclusionInDoubleDualLi (E := E) 𝕜).toLinearMap
-    (NormedSpace.inclusionInDoubleDualLi (E := E) 𝕜).injective
+section Real
 
-private theorem jn_exists_separated_dual_sequence
-    {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (hInf : ¬ FiniteDimensional 𝕜 E) :
-    ∃ (R : ℝ) (φ : ℕ → StrongDual 𝕜 E), 1 < R ∧
-      (∀ n, ‖φ n‖ ≤ R) ∧ Pairwise fun m n => 1 ≤ ‖φ m - φ n‖ := by
-  exact exists_seq_norm_le_one_le_norm_sub (jn_dual_infinite_dimensional hInf)
+open Filter Topology
+open scoped BoundedContinuousFunction
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 private theorem jn_of_lower_bounded_pointwise_null
-    {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (φ : ℕ → StrongDual 𝕜 E) (δ : ℝ) (hδ : 0 < δ)
-    (hlower : ∀ n, δ ≤ ‖φ n‖)
-    (hnull : ∀ x : E,
-      Filter.Tendsto (fun n => (φ n) x) Filter.atTop (nhds (0 : 𝕜))) :
-    ∃ (ψ : ℕ → StrongDual 𝕜 E), (∀ n, ‖ψ n‖ = 1) ∧
-      ∀ x : E, Filter.Tendsto (fun n => (ψ n) x) Filter.atTop (nhds (0 : 𝕜)) := by
-  let ψ : ℕ → StrongDual 𝕜 E := fun n => (((‖φ n‖⁻¹ : ℝ) : 𝕜) • φ n)
-  refine ⟨ψ, ?_, ?_⟩
-  · intro n
-    have hpos : 0 < ‖φ n‖ := hδ.trans_le (hlower n)
-    simp only [ψ, norm_smul, RCLike.norm_ofReal,
-      abs_of_nonneg (inv_nonneg.mpr (norm_nonneg _)), inv_mul_cancel₀ (ne_of_gt hpos)]
-  · intro x
-    apply tendsto_zero_iff_norm_tendsto_zero.mpr
-    apply squeeze_zero_norm (a := fun n => δ⁻¹ * ‖(φ n) x‖)
-    · intro n
-      have hpos : 0 < ‖φ n‖ := hδ.trans_le (hlower n)
-      have hcoef : ‖φ n‖⁻¹ ≤ δ⁻¹ := (inv_le_inv₀ hpos hδ).mpr (hlower n)
-      simp only [ψ, smul_apply, norm_smul, RCLike.norm_ofReal, Real.norm_eq_abs,
-        abs_mul, abs_inv, abs_norm]
-      exact mul_le_mul_of_nonneg_right hcoef (norm_nonneg ((φ n) x))
-    · simpa only [norm_zero, mul_zero] using (hnull x).norm.const_mul δ⁻¹
+    (φ : ℕ → StrongDual ℝ E) {δ : ℝ} (hδ : 0 < δ) (hlower : ∀ n, δ ≤ ‖φ n‖)
+    (hnull : ∀ x : E, Tendsto (fun n => φ n x) atTop (𝓝 0)) :
+    ∃ (ψ : ℕ → StrongDual ℝ E), (∀ n, ‖ψ n‖ = 1) ∧
+      ∀ x : E, Tendsto (fun n => (ψ n) x) atTop (𝓝 (0 : ℝ)) := by
+  have hpos : ∀ n, 0 < ‖φ n‖ := fun n => hδ.trans_le (hlower n)
+  refine ⟨fun n => ‖φ n‖⁻¹ • φ n, fun n => ?_, fun x => ?_⟩
+  · rw [norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (hpos n).ne']
+  · refine squeeze_zero_norm (a := fun n => δ⁻¹ * ‖φ n x‖) (fun n => ?_)
+      (by simpa using (hnull x).norm.const_mul δ⁻¹)
+    rw [smul_apply, norm_smul, norm_inv, norm_norm]
+    exact mul_le_mul_of_nonneg_right (inv_anti₀ hδ (hlower n)) (norm_nonneg _)
 
-private theorem jn_of_pointwise_cauchy_subsequence
-    {𝕜 : Type*} [RCLike 𝕜]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
-    (φ : ℕ → StrongDual 𝕜 E)
-    (hsep : Pairwise fun m n => 1 ≤ ‖φ m - φ n‖)
-    (u : ℕ → ℕ) (hu : StrictMono u)
-    (hcauchy : ∀ x : E, CauchySeq (fun n => (φ (u n)) x)) :
-    ∃ (ψ : ℕ → StrongDual 𝕜 E), (∀ n, ‖ψ n‖ = 1) ∧
-      ∀ x : E, Filter.Tendsto (fun n => (ψ n) x) Filter.atTop (nhds (0 : 𝕜)) := by
-  let d : ℕ → StrongDual 𝕜 E := fun n => φ (u (2 * n)) - φ (u (2 * n + 1))
-  have hd : ∀ n, 1 ≤ ‖d n‖ := by
-    intro n
-    apply hsep
-    exact hu.injective.ne (by omega)
-  have heven : Filter.Tendsto (fun n : ℕ => 2 * n) Filter.atTop Filter.atTop := by
-    refine Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b, fun a ha => ?_⟩
-    omega
-  have hodd : Filter.Tendsto (fun n : ℕ => 2 * n + 1) Filter.atTop Filter.atTop := by
-    refine Filter.tendsto_atTop.2 fun b => Filter.eventually_atTop.2 ⟨b, fun a ha => ?_⟩
-    omega
-  have hd0 : ∀ x : E, Filter.Tendsto (fun n => (d n) x) Filter.atTop (nhds (0 : 𝕜)) := by
-    intro x
-    obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete (hcauchy x)
-    simpa only [Function.comp_apply, d, sub_apply, sub_self] using
-      (ha.comp heven).sub (ha.comp hodd)
-  exact jn_of_lower_bounded_pointwise_null d 1 one_pos hd hd0
+/-! ### Stable blocks -/
 
-private def jnCoeffNorm (a : ℕ →₀ ℝ) : ℝ :=
-  a.sum fun _ t => |t|
+/-- `w` is a sequence of `ℓ¹`-normalised blocks of `y`: for some `p`, some coefficients `γ i` with
+`i < p` and `∑ i, |γ i| = 1`, and some pairwise distinct indices `e (n, i) ≥ n`, each `w n` is
+`∑ i, γ i • y (e (n, i))`. -/
+private def JnBlock (w y : ℕ → StrongDual ℝ E) : Prop :=
+  ∃ (p : ℕ) (γ : Fin p → ℝ) (e : ℕ × Fin p → ℕ), ∑ i, |γ i| = 1 ∧ Function.Injective e ∧
+    (∀ n i, n ≤ e (n, i)) ∧ ∀ n, w n = ∑ i, γ i • y (e (n, i))
 
-private structure JnBlocking where
-  coeff : ℕ → ℕ →₀ ℝ
-  norm_one : ∀ n, jnCoeffNorm (coeff n) = 1
-  successive : ∀ {m n}, m < n → ∀ i ∈ (coeff m).support,
-    ∀ j ∈ (coeff n).support, i < j
+/-- The bounds of `y` that its blocks keep: the lower `ℓ¹` constants of `y`, that is, the `c` with
+`c * ∑ i ∈ s, |a i| ≤ ‖∑ i ∈ s, a i • y i‖` for all finite `s` and all `a`, and the triples
+`(x, ε, n)` with `|y i x| ≤ ε` for all `i ≥ n`. -/
+private def jnBounds (y : ℕ → StrongDual ℝ E) : Set ℝ × Set (E × ℝ × ℕ) :=
+  ({c | ∀ (s : Finset ℕ) (a : ℕ → ℝ), c * ∑ i ∈ s, |a i| ≤ ‖∑ i ∈ s, a i • y i‖},
+    {q | ∀ i, q.2.2 ≤ i → |y i q.1| ≤ q.2.1})
 
-private noncomputable def jnBlockApply
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (b : JnBlocking) (x : ℕ → E) (n : ℕ) : E :=
-  Finsupp.linearCombination ℝ x (b.coeff n)
+private theorem JnBlock.bounds_le {w y : ℕ → StrongDual ℝ E} (h : JnBlock w y) :
+    jnBounds y ≤ jnBounds w := by
+  obtain ⟨p, γ, e, hγ, he, hle, hw⟩ := h
+  refine ⟨fun c hc s a => ?_, fun q hq n hn => ?_⟩
+  · have h := hc ((s ×ˢ Finset.univ).map ⟨e, he⟩)
+      (Function.extend e (fun q => a q.1 * γ q.2) 0)
+    simpa only [Finset.sum_map, Function.Embedding.coeFn_mk, he.extend_apply, Finset.sum_product,
+      abs_mul, ← Finset.mul_sum, hγ, mul_one, mul_smul, ← Finset.smul_sum, ← hw] using h
+  · rw [hw, sum_apply]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun i _ => ?_).trans_eq
+      (by rw [← Finset.sum_mul, hγ, one_mul] : ∑ i, |γ i| * q.2.1 = q.2.1))
+    rw [smul_apply, smul_eq_mul, abs_mul]
+    exact mul_le_mul_of_nonneg_left (hq _ (hn.trans (hle n i))) (abs_nonneg _)
 
-private theorem jn_coeffNorm_smul (r : ℝ) (a : ℕ →₀ ℝ) :
-    jnCoeffNorm (r • a) = |r| * jnCoeffNorm a := by
-  classical
-  by_cases hr : r = 0
-  · simp [hr, jnCoeffNorm]
-  · simp [jnCoeffNorm, Finsupp.sum, hr, abs_mul, Finset.mul_sum]
+/-- `y` is block-stable for `δ`: every sequence `w` of blocks of `y` has a point `x` with
+`δ * ‖x‖ < w n x` for infinitely many `n`. -/
+private def JnBlockStable (δ : ℝ) (y : ℕ → StrongDual ℝ E) : Prop :=
+  ∀ w, JnBlock w y → ∃ x : E, ∃ᶠ n in atTop, δ * ‖x‖ < w n x
 
-private theorem jn_coeffNorm_add_of_disjoint {a b : ℕ →₀ ℝ}
-    (h : Disjoint a.support b.support) :
-    jnCoeffNorm (a + b) = jnCoeffNorm a + jnCoeffNorm b := by
-  classical
-  unfold jnCoeffNorm
-  rw [Finsupp.sum, Finsupp.sum, Finsupp.sum, Finsupp.support_add_eq h,
-    Finset.sum_union h]
-  congr 1
-  · apply Finset.sum_congr rfl
-    intro i hi
-    have hib : i ∉ b.support := Finset.disjoint_left.mp h hi
-    simp [Finsupp.notMem_support_iff.mp hib]
-  · apply Finset.sum_congr rfl
-    intro i hi
-    have hia : i ∉ a.support := Finset.disjoint_right.mp h hi
-    simp [Finsupp.notMem_support_iff.mp hia]
+/-- Either some sequence that keeps the bounds of `z` is block-stable for some `δ > 0`, or some
+sequence `w` is pointwise null, that is, `w n x → 0` for every `x`, and has `c ≤ ‖w n‖` for all `n`
+and all lower `ℓ¹` constants `c` of `z`. In the second case the proof takes for `w` a diagonal of
+successive blocks. -/
+private theorem jn_stable_block_or_pointwise_null (z : ℕ → StrongDual ℝ E) :
+    (∃ (δ : ℝ) (y : ℕ → StrongDual ℝ E), 0 < δ ∧ jnBounds z ≤ jnBounds y ∧ JnBlockStable δ y) ∨
+      ∃ w : ℕ → StrongDual ℝ E, (∀ c ∈ (jnBounds z).1, ∀ n, c ≤ ‖w n‖) ∧
+        ∀ x : E, Tendsto (fun n => w n x) atTop (𝓝 0) := by
+  refine or_iff_not_imp_left.2 fun hs => ?_
+  have hs' : ∀ (q : ℕ) (y : {y // jnBounds z ≤ jnBounds y}), ∃ w : {y // jnBounds z ≤ jnBounds y},
+      jnBounds y.1 ≤ jnBounds w.1 ∧ ∀ x, ∀ᶠ n in atTop, |w.1 n x| ≤ 1 / ((q : ℝ) + 1) * ‖x‖ := by
+    intro q y
+    have h : ¬ JnBlockStable (1 / ((q : ℝ) + 1)) y.1 :=
+      fun h => hs ⟨_, y.1, by positivity, y.2, h⟩
+    simp only [JnBlockStable, not_forall, not_exists, not_frequently, not_lt] at h
+    obtain ⟨w, hw, h⟩ := h
+    exact ⟨⟨w, y.2.trans hw.bounds_le⟩, hw.bounds_le, fun x => ((h x).and (h (-x))).mono
+      fun n hn => abs_le.2 ⟨by simpa [neg_le] using hn.2, hn.1⟩⟩
+  choose next hnext hsmall using hs'
+  -- stage `q + 1` is a sequence of blocks of stage `q` on which stability for `1 / (q + 1)` fails
+  let b : ℕ → {y // jnBounds z ≤ jnBounds y} := fun n => Nat.rec ⟨z, le_rfl⟩ next n
+  have hb : Monotone fun n => jnBounds (b n).1 := monotone_nat_of_le_succ fun n => hnext n (b n)
+  refine ⟨fun n => (b n).1 n, fun c hc n => by simpa using (b n).2.1 hc {n} fun _ => 1,
+    fun x => Metric.tendsto_atTop.2 fun ε hε => ?_⟩
+  obtain ⟨q, hq⟩ := exists_nat_one_div_lt (div_pos hε (by positivity : 0 < ‖x‖ + 1))
+  obtain ⟨N, hN⟩ := eventually_atTop.1 (hsmall q (b q) x)
+  refine ⟨max (q + 1) N, fun n hn => ?_⟩
+  rw [Real.dist_0_eq_abs]
+  have h : (x, 1 / ((q : ℝ) + 1) * ‖x‖, n) ∈ (jnBounds (b n).1).2 :=
+    (hb (le_of_max_le_left hn)).2 fun i hi => hN i ((le_of_max_le_right hn).trans hi)
+  refine (h n le_rfl).trans_lt ?_
+  rw [lt_div_iff₀ (by positivity)] at hq
+  exact (mul_le_mul_of_nonneg_left (by linarith) (by positivity)).trans_lt hq
 
-private theorem jn_coeffNorm_sum_of_pairwise_disjoint
-    (s : Finset ℕ) (a : ℕ → ℕ →₀ ℝ)
-    (h : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Disjoint (a i).support (a j).support) :
-    jnCoeffNorm (∑ i ∈ s, a i) = ∑ i ∈ s, jnCoeffNorm (a i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [jnCoeffNorm]
-  | @insert i s hi ih =>
-      have hrest : ∀ j ∈ s, ∀ k ∈ s, j ≠ k →
-          Disjoint (a j).support (a k).support := by
-        exact fun j hj k hk => h j (Finset.mem_insert_of_mem hj) k
-          (Finset.mem_insert_of_mem hk)
-      have hdis : Disjoint (a i).support (∑ j ∈ s, a j).support := by
-        rw [Finset.disjoint_left]
-        intro q hqi hqsum
-        obtain ⟨j, hj, hqj⟩ := Finset.mem_biUnion.mp
-          (Finsupp.support_finsetSum hqsum)
-        exact Finset.disjoint_left.mp
-          (h i (Finset.mem_insert_self i s) j (Finset.mem_insert_of_mem hj)
-            (by intro hij; subst j; exact hi hj)) hqi hqj
-      rw [Finset.sum_insert hi, Finset.sum_insert hi,
-        jn_coeffNorm_add_of_disjoint hdis, ih hrest]
+/-! ### Rademacher sequences and Banach limits -/
 
-private theorem jn_coeffNorm_linearCombination
-    (a : ℕ → ℕ →₀ ℝ)
-    (ha : Pairwise fun i j => Disjoint (a i).support (a j).support)
-    (b : ℕ →₀ ℝ) :
-    jnCoeffNorm (Finsupp.linearCombination ℝ a b) =
-      b.sum fun i t => |t| * jnCoeffNorm (a i) := by
-  classical
-  rw [Finsupp.linearCombination_apply]
-  change jnCoeffNorm (∑ i ∈ b.support, b i • a i) =
-    ∑ i ∈ b.support, |b i| * jnCoeffNorm (a i)
-  rw [jn_coeffNorm_sum_of_pairwise_disjoint]
-  · apply Finset.sum_congr rfl
-    intro i hi
-    exact jn_coeffNorm_smul (b i) (a i)
-  · intro i hi j hj hij
-    have hbi : b i ≠ 0 := Finsupp.mem_support_iff.mp hi
-    have hbj : b j ≠ 0 := Finsupp.mem_support_iff.mp hj
-    simpa [hbi, hbj] using ha hij
+/-- The `k`-th Rademacher sequence `n ↦ (-1) ^ ⌊n / 2 ^ k⌋`. -/
+private def jnRademacher (k : ℕ) : ℕ →ᵇ ℝ :=
+  .ofNormedAddCommGroupDiscrete (fun n => (-1) ^ (n / 2 ^ k)) 1 fun n => by simp
 
-private theorem jn_blocking_disjoint (b : JnBlocking) :
-    Pairwise fun i j => Disjoint (b.coeff i).support (b.coeff j).support := by
-  intro i j hij
-  rw [Finset.disjoint_left]
-  intro q hqi hqj
-  rcases lt_or_gt_of_ne hij with hijlt | hjilt
-  · exact (b.successive hijlt q hqi q hqj).false
-  · exact (b.successive hjilt q hqj q hqi).false
-
-private theorem jn_blocking_support_nonempty (b : JnBlocking) (n : ℕ) :
-    (b.coeff n).support.Nonempty := by
-  rw [Finsupp.support_nonempty_iff]
-  intro hzero
-  have h := b.norm_one n
-  simp [hzero, jnCoeffNorm] at h
-
-private noncomputable def jnBlockFirst (b : JnBlocking) (n : ℕ) : ℕ :=
-  (b.coeff n).support.min' (jn_blocking_support_nonempty b n)
-
-private theorem jn_blockFirst_strictMono (b : JnBlocking) :
-    StrictMono (jnBlockFirst b) := by
-  intro m n hmn
-  exact b.successive hmn _ (Finset.min'_mem _ _) _ (Finset.min'_mem _ _)
-
-private theorem jn_block_index_le_support (b : JnBlocking) (n i : ℕ)
-    (hi : i ∈ (b.coeff n).support) : n ≤ i := by
-  exact (jn_blockFirst_strictMono b).id_le n |>.trans (Finset.min'_le _ _ hi)
-
-private theorem jn_linearCombination_support_subset
-    (a : ℕ → ℕ →₀ ℝ) (b : ℕ →₀ ℝ) :
-    (Finsupp.linearCombination ℝ a b).support ⊆
-      b.support.biUnion fun i => (a i).support := by
-  classical
-  rw [Finsupp.linearCombination_apply]
-  change (∑ i ∈ b.support, b i • a i).support ⊆ _
-  intro q hq
-  obtain ⟨i, hi, hqi⟩ := Finset.mem_biUnion.mp
-    (Finsupp.support_finsetSum hq)
-  refine Finset.mem_biUnion.mpr ⟨i, hi, ?_⟩
-  by_contra hnot
-  apply Finsupp.mem_support_iff.mp hqi
-  simp [Finsupp.notMem_support_iff.mp hnot]
-
-private noncomputable def jnBlockingComp (a b : JnBlocking) : JnBlocking where
-  coeff n := Finsupp.linearCombination ℝ a.coeff (b.coeff n)
-  norm_one n := by
-    rw [jn_coeffNorm_linearCombination a.coeff (jn_blocking_disjoint a)]
-    simp_rw [a.norm_one, mul_one]
-    exact b.norm_one n
-  successive := by
-    intro m n hmn q hqm r hnr
-    obtain ⟨i, hi, hqi⟩ := Finset.mem_biUnion.mp
-      (jn_linearCombination_support_subset a.coeff (b.coeff m) hqm)
-    obtain ⟨j, hj, hrj⟩ := Finset.mem_biUnion.mp
-      (jn_linearCombination_support_subset a.coeff (b.coeff n) hnr)
-    exact a.successive (b.successive hmn i hi j hj) q hqi r hrj
-
-private theorem jn_blockApply_comp
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (a b : JnBlocking) (x : ℕ → E) (n : ℕ) :
-    jnBlockApply (jnBlockingComp a b) x n =
-      jnBlockApply b (jnBlockApply a x) n := by
-  exact Finsupp.linearCombination_linearCombination ℝ x a.coeff (b.coeff n)
-
-private theorem jn_blockApply_comp_fun
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (a b : JnBlocking) (x : ℕ → E) :
-    jnBlockApply (jnBlockingComp a b) x =
-      jnBlockApply b (jnBlockApply a x) := by
-  funext n
-  exact jn_blockApply_comp a b x n
-
-private theorem jnBlocking_ext {a b : JnBlocking}
-    (h : ∀ n, a.coeff n = b.coeff n) : a = b := by
-  cases a with
-  | mk ac an as =>
-      cases b with
-      | mk bc bn bs =>
-          dsimp at h
-          have hab : ac = bc := funext h
-          subst bc
-          rfl
-
-private theorem jn_blockingComp_assoc (a b c : JnBlocking) :
-    jnBlockingComp (jnBlockingComp a b) c =
-      jnBlockingComp a (jnBlockingComp b c) := by
-  apply jnBlocking_ext
-  intro n
-  exact (Finsupp.linearCombination_linearCombination ℝ a.coeff b.coeff
-    (c.coeff n)).symm
-
-private noncomputable def jnSubsequenceBlocking
-    (u : ℕ → ℕ) (hu : StrictMono u) : JnBlocking where
-  coeff n := Finsupp.single (u n) 1
-  norm_one n := by simp [jnCoeffNorm]
-  successive := by
-    intro m n hmn i hi j hj
-    simp only [Finsupp.support_single _ one_ne_zero, Finset.mem_singleton] at hi hj
-    subst i
-    subst j
-    exact hu hmn
-
-@[simp] private theorem jn_blockApply_subsequence
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (u : ℕ → ℕ) (hu : StrictMono u) (x : ℕ → E) (n : ℕ) :
-    jnBlockApply (jnSubsequenceBlocking u hu) x n = x (u n) := by
-  simp [jnBlockApply, jnSubsequenceBlocking]
-
-private noncomputable def jnIdBlocking : JnBlocking :=
-  jnSubsequenceBlocking id strictMono_id
-
-private theorem jn_blockingComp_id (b : JnBlocking) :
-    jnBlockingComp b jnIdBlocking = b := by
-  apply jnBlocking_ext
-  intro n
-  simp [jnBlockingComp, jnIdBlocking, jnSubsequenceBlocking]
-
-private noncomputable def jnBlockingChain (step : ℕ → JnBlocking) : ℕ → JnBlocking
-  | 0 => jnIdBlocking
-  | n + 1 => jnBlockingComp (jnBlockingChain step n) (step n)
-
-private noncomputable def jnBlockingTailChain
-    (step : ℕ → JnBlocking) (k : ℕ) : ℕ → JnBlocking
-  | 0 => jnIdBlocking
-  | d + 1 => jnBlockingComp (jnBlockingTailChain step k d) (step (k + d))
-
-private theorem jn_blockingChain_add (step : ℕ → JnBlocking) (k d : ℕ) :
-    jnBlockingChain step (k + d) =
-      jnBlockingComp (jnBlockingChain step k) (jnBlockingTailChain step k d) := by
-  induction d with
-  | zero => simp [jnBlockingTailChain, jn_blockingComp_id]
-  | succ d ih =>
-      rw [Nat.add_succ, jnBlockingChain, ih, jn_blockingComp_assoc]
-      rfl
-
-/-- For a monotone stage index `σ`, the diagonal blocks taking block `n` of chain stage
-`σ n` are successive: if `m < n`, every support index of block `m` of stage `σ m` is
-smaller than every support index of block `n` of stage `σ n`. -/
-private theorem jn_blockingChain_diagonal_successive (step : ℕ → JnBlocking)
-    (σ : ℕ → ℕ) (hσ : Monotone σ) {m n : ℕ} (hmn : m < n) :
-    ∀ i ∈ ((jnBlockingChain step (σ m)).coeff m).support,
-      ∀ j ∈ ((jnBlockingChain step (σ n)).coeff n).support, i < j := by
-  intro i hi j hj
-  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le (hσ hmn.le)
-  rw [hd, jn_blockingChain_add step (σ m) d] at hj
-  obtain ⟨q, hq, hjq⟩ := Finset.mem_biUnion.mp
-    (jn_linearCombination_support_subset (jnBlockingChain step (σ m)).coeff
-      ((jnBlockingTailChain step (σ m) d).coeff n) hj)
-  have hnq : n ≤ q := jn_block_index_le_support
-    (jnBlockingTailChain step (σ m) d) n q hq
-  exact (jnBlockingChain step (σ m)).successive (hmn.trans_le hnq) i hi j hjq
-
-private noncomputable def jnDiagonalBlocking (step : ℕ → JnBlocking) : JnBlocking where
-  coeff n := (jnBlockingChain step n).coeff n
-  norm_one n := (jnBlockingChain step n).norm_one n
-  successive hmn := jn_blockingChain_diagonal_successive step id monotone_id hmn
-
-private theorem jn_blockApply_diagonal
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (step : ℕ → JnBlocking) (x : ℕ → E) (k d : ℕ) :
-    jnBlockApply (jnDiagonalBlocking step) x (k + d) =
-      jnBlockApply (jnBlockingTailChain step k d)
-        (jnBlockApply (jnBlockingChain step k) x) (k + d) := by
-  change jnBlockApply (jnBlockingChain step (k + d)) x (k + d) = _
-  rw [jn_blockingChain_add, jn_blockApply_comp]
-
-private noncomputable def jnGroupedBlocking
-    (p : ℕ) (s : ℕ → ℝ)
-    (hs : ∑ i ∈ Finset.range p, |s i| = 1) : JnBlocking where
-  coeff n := ∑ i ∈ Finset.range p, Finsupp.single (p * n + i) (s i)
-  norm_one n := by
-    rw [jn_coeffNorm_sum_of_pairwise_disjoint]
-    · simpa [jnCoeffNorm] using hs
-    · intro i hi j hj hij
-      by_cases hsi : s i = 0
-      · simp [hsi]
-      by_cases hsj : s j = 0
-      · simp [hsj]
-      rw [Finsupp.support_single _ hsi, Finsupp.support_single _ hsj]
-      simpa [Finset.disjoint_singleton] using hij
-  successive := by
-    intro m n hmn q hqm r hnr
-    obtain ⟨i, hi, hqi⟩ := Finset.mem_biUnion.mp
-      (Finsupp.support_finsetSum hqm)
-    obtain ⟨j, hj, hrj⟩ := Finset.mem_biUnion.mp
-      (Finsupp.support_finsetSum hnr)
-    have hq : q = p * m + i := Finset.mem_singleton.mp
-      (Finsupp.support_single_subset hqi)
-    have hr : r = p * n + j := Finset.mem_singleton.mp
-      (Finsupp.support_single_subset hrj)
-    have hi' : i < p := Finset.mem_range.mp hi
-    have hmn' : m + 1 ≤ n := Nat.succ_le_of_lt hmn
-    have hleft : p * m + i < p * (m + 1) := by
-      rw [Nat.mul_succ]
-      omega
-    have hmiddle : p * (m + 1) ≤ p * n := Nat.mul_le_mul_left p hmn'
-    omega
-
-private def jnWholeGroupIndex (p : ℕ) (u : ℕ → ℕ) (n : ℕ) : ℕ :=
-  p * u (n / p) + n % p
-
-private theorem jn_wholeGroupIndex_strictMono {p : ℕ} (hp : 0 < p)
-    {u : ℕ → ℕ} (hu : StrictMono u) :
-    StrictMono (jnWholeGroupIndex p u) := by
-  intro m n hmn
-  have hdiv : m / p ≤ n / p := Nat.div_le_div_right hmn.le
-  rcases hdiv.eq_or_lt with hdiv | hdiv
-  · have hm : p * (m / p) + m % p = m := by
-      simpa [Nat.mul_comm] using Nat.div_add_mod m p
-    have hn : p * (n / p) + n % p = n := by
-      simpa [Nat.mul_comm] using Nat.div_add_mod n p
-    have hmod : m % p < n % p := by
-      rw [hdiv] at hm
-      omega
-    unfold jnWholeGroupIndex
-    rw [hdiv]
-    exact Nat.add_lt_add_left hmod _
-  · have hu' : u (m / p) < u (n / p) := hu hdiv
-    have hmmod : m % p < p := Nat.mod_lt m hp
-    unfold jnWholeGroupIndex
-    have hleft : p * u (m / p) + m % p < p * (u (m / p) + 1) := by
-      rw [Nat.mul_succ]
-      omega
-    have hmiddle : p * (u (m / p) + 1) ≤ p * u (n / p) :=
-      Nat.mul_le_mul_left p hu'
-    omega
-
-private noncomputable def jnWholeGroupBlocking (p : ℕ) (hp : 0 < p)
-    (u : ℕ → ℕ) (hu : StrictMono u) : JnBlocking :=
-  jnSubsequenceBlocking (jnWholeGroupIndex p u)
-    (jn_wholeGroupIndex_strictMono hp hu)
-
-@[simp] private theorem jn_blockApply_wholeGroup
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (p : ℕ) (hp : 0 < p) (u : ℕ → ℕ) (hu : StrictMono u)
-    (x : ℕ → E) (n : ℕ) :
-    jnBlockApply (jnWholeGroupBlocking p hp u hu) x n =
-      x (jnWholeGroupIndex p u n) := by
-  exact jn_blockApply_subsequence _ _ _ _
-
-private theorem jn_wholeGroupIndex_nested
-    {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (u : ℕ → ℕ)
-    (n i : ℕ) (hi : i < p) :
-    jnWholeGroupIndex (p * q) u (p * n + i) =
-      p * (q * u (n / q) + n % q) + i := by
-  have hrem : p * (n % q) + i < p * q := by
-    have hnmod : n % q < q := Nat.mod_lt n hq
-    have hleft : p * (n % q) + i < p * (n % q + 1) := by
-      rw [Nat.mul_succ]
-      omega
-    have hright : p * (n % q + 1) ≤ p * q :=
-      Nat.mul_le_mul_left p hnmod
-    exact hleft.trans_le hright
-  have hrepr : p * (n % q) + i + (p * q) * (n / q) = p * n + i := by
-    have hn := Nat.mod_add_div n q
-    calc
-      p * (n % q) + i + (p * q) * (n / q) =
-          p * (n % q + q * (n / q)) + i := by ring
-      _ = p * n + i := by rw [hn]
-  have hdivmod := (Nat.div_mod_unique (Nat.mul_pos hp hq)).2 ⟨hrepr, hrem⟩
-  unfold jnWholeGroupIndex
-  rw [hdivmod.1, hdivmod.2]
-  ring
-
-private abbrev JnBoundedSeq := BoundedContinuousFunction ℕ ℝ
-
-private noncomputable def jnShift (d : ℕ) (f : JnBoundedSeq) : JnBoundedSeq :=
-  BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
-    (fun n => f (n + d)) ‖f‖ (fun n => f.norm_coe_le_norm (n + d))
-
-@[simp] private theorem jn_shift_apply (d : ℕ) (f : JnBoundedSeq) (n : ℕ) :
-    jnShift d f n = f (n + d) := rfl
-
-private def jnRademacher (k : ℕ) : JnBoundedSeq :=
-  BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
-    (fun n => (-1 : ℝ) ^ (n / 2 ^ k)) 1 (fun n => by simp)
-
-@[simp] private theorem jn_rademacher_apply (k n : ℕ) :
-    jnRademacher k n = (-1 : ℝ) ^ (n / 2 ^ k) := rfl
-
-private theorem jn_banach_shift
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (f : JnBoundedSeq) (d : ℕ) : L f = L (jnShift d f) := by
-  induction d with
-  | zero =>
-      congr 1
-  | succ d ih =>
-      rw [ih]
-      apply hshift
-      intro n
-      simp only [jn_shift_apply]
-      congr 1
-      omega
-
-private theorem jn_rademacher_shift_self (k n : ℕ) :
-    jnRademacher k (n + 2 ^ k) = -jnRademacher k n := by
-  simp only [jn_rademacher_apply]
-  rw [Nat.add_div_right n (by positivity : 0 < 2 ^ k)]
-  rw [pow_succ]
-  ring
-
-private theorem jn_rademacher_shift_of_lt {i k : ℕ} (hik : i < k) (n : ℕ) :
-    jnRademacher i (n + 2 ^ k) = jnRademacher i n := by
-  have hpow : 2 ^ k = 2 ^ i * 2 ^ (k - i) := by
-    rw [← pow_add, Nat.add_sub_of_le hik.le]
-  have heven : Even (2 ^ (k - i)) :=
-    Nat.even_pow.mpr ⟨even_two, Nat.sub_ne_zero_of_lt hik⟩
-  simp only [jn_rademacher_apply, hpow]
-  rw [Nat.add_mul_div_left n (2 ^ (k - i)) (by positivity : 0 < 2 ^ i)]
-  rw [pow_add, heven.neg_one_pow, mul_one]
-
-private theorem jn_rademacher_period (k m i : ℕ) :
-    jnRademacher k (2 ^ (k + 1) * m + i) = jnRademacher k i := by
-  have hindex : 2 ^ (k + 1) * m + i = i + 2 ^ k * (2 * m) := by
-    rw [pow_succ]
-    ring
-  rw [hindex]
-  simp only [jn_rademacher_apply]
-  rw [Nat.add_mul_div_left i (2 * m) (by positivity : 0 < 2 ^ k), pow_add]
-  have heven : Even (2 * m) := even_two_mul m
-  rw [heven.neg_one_pow, mul_one]
-
-private theorem jn_rademacher_group_norm (k : ℕ) :
-    ∑ i ∈ Finset.range (2 ^ (k + 1)),
-        |((2 ^ (k + 1) : ℝ)⁻¹ * jnRademacher k i)| = 1 := by
-  have hp : (2 ^ (k + 1) : ℝ) ≠ 0 := by positivity
-  have hr : ∀ i, |jnRademacher k i| = 1 := by
-    intro i
-    simp only [jn_rademacher_apply, abs_pow, abs_neg, abs_one, one_pow]
-  simp_rw [abs_mul, abs_inv, hr, mul_one]
-  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  simp [hp]
-
-private noncomputable def jnRademacherBlocking (k : ℕ) : JnBlocking :=
-  jnGroupedBlocking (2 ^ (k + 1))
-    (fun i => (2 ^ (k + 1) : ℝ)⁻¹ * jnRademacher k i)
-    (jn_rademacher_group_norm k)
-
-private theorem jn_blockApply_rademacherBlocking
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    (k : ℕ) (x : ℕ → E) (n : ℕ) :
-    jnBlockApply (jnRademacherBlocking k) x n =
-      ∑ i ∈ Finset.range (2 ^ (k + 1)),
-        ((2 ^ (k + 1) : ℝ)⁻¹ * jnRademacher k i) •
-          x (2 ^ (k + 1) * n + i) := by
-  change Finsupp.linearCombination ℝ x
-      (∑ i ∈ Finset.range (2 ^ (k + 1)),
-        Finsupp.single (2 ^ (k + 1) * n + i)
-          ((2 ^ (k + 1) : ℝ)⁻¹ * jnRademacher k i)) = _
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
+private theorem jn_rademacher_period (k n m : ℕ) :
+    jnRademacher k (n + 2 ^ (k + 1) * m) = jnRademacher k n := by
+  change (-1 : ℝ) ^ ((n + 2 ^ (k + 1) * m) / 2 ^ k) = (-1) ^ (n / 2 ^ k)
+  rw [pow_succ, mul_assoc, Nat.add_mul_div_left _ _ (by positivity), pow_add, pow_mul]
   simp
 
-private theorem jn_blockApply_rademacherBlocking_wholeGroup
-    {E : Type*} [AddCommMonoid E] [Module ℝ E]
-    {k j : ℕ} (hkj : k ≤ j) (u : ℕ → ℕ) (hu : StrictMono u)
-    (x : ℕ → E) (n : ℕ) :
-    jnBlockApply (jnRademacherBlocking k)
-        (jnBlockApply (jnWholeGroupBlocking (2 ^ (j + 1)) (by positivity) u hu) x) n =
-      jnBlockApply (jnRademacherBlocking k) x
-        (jnWholeGroupIndex (2 ^ (j - k)) u n) := by
-  have hpow : 2 ^ (j + 1) = 2 ^ (k + 1) * 2 ^ (j - k) := by
-    rw [← pow_add]
-    congr 1
+/-- The `k`-th Rademacher mean of `z` over its `n`-th block of `2 ^ (k + 1)` successive terms,
+counted from `n = 0`. -/
+private noncomputable def jnRademacherMean (z : ℕ → StrongDual ℝ E) (k n : ℕ) : StrongDual ℝ E :=
+  ∑ i : Fin (2 ^ (k + 1)), (jnRademacher k i / 2 ^ (k + 1)) • z (n * 2 ^ (k + 1) + i)
+
+private theorem jn_rademacherMean_block (y : ℕ → StrongDual ℝ E) (k : ℕ) {g : ℕ → ℕ}
+    (hg : Function.Injective g ∧ ∀ n, n ≤ g n) : JnBlock (jnRademacherMean (y ∘ g) k) y :=
+  ⟨2 ^ (k + 1), fun i => jnRademacher k i / 2 ^ (k + 1), g ∘ (Nat.divModEquiv _).symm,
+    by simp [jnRademacher, abs_div], hg.1.comp (Nat.divModEquiv _).symm.injective, fun n _ =>
+      ((Nat.le_mul_of_pos_right n (by positivity)).trans (Nat.le_add_right _ _)).trans (hg.2 _),
+    fun _ => rfl⟩
+
+/-- For `p ≠ 0`, the reindexing that moves the `n`-th block of `p` successive indices onto the
+`u n`-th one, keeping the positions inside the block. -/
+private def jnWholeGroupIndex (p : ℕ) (u : ℕ → ℕ) (m : ℕ) : ℕ :=
+  u (m / p) * p + m % p
+
+private theorem jn_wholeGroupIndex_injective_le (p : ℕ) [NeZero p] {u : ℕ → ℕ} (hu : StrictMono u) :
+    Function.Injective (jnWholeGroupIndex p u) ∧ ∀ m, m ≤ jnWholeGroupIndex p u m :=
+  ⟨(Nat.divModEquiv p).symm.injective.comp
+      ((hu.injective.prodMap Function.injective_id).comp (Nat.divModEquiv p).injective),
+    fun m => (Nat.div_add_mod' m p).symm.le.trans
+      (Nat.add_le_add_right (Nat.mul_le_mul_right p hu.le_apply) _)⟩
+
+private theorem jn_block_div {p : ℕ} [NeZero p] (n : ℕ) (i : Fin p) : (n * p + i) / p = n :=
+  congrArg Prod.fst ((Nat.divModEquiv p).apply_symm_apply (n, i))
+
+private theorem jn_rademacherMean_wholeGroup (z : ℕ → StrongDual ℝ E) (k r n : ℕ) (u : ℕ → ℕ) :
+    jnRademacherMean (z ∘ jnWholeGroupIndex (2 ^ (k + 1) * r) u) k n =
+      jnRademacherMean z k (jnWholeGroupIndex r u n) := by
+  refine Finset.sum_congr rfl fun i _ => congrArg _ (congrArg z ?_)
+  rw [jnWholeGroupIndex, jnWholeGroupIndex, Nat.mod_mul, ← Nat.div_div_eq_div_mul, jn_block_div,
+    Nat.mul_add_mod_of_lt i.2]
+  ring
+
+/-- If `y` is block-stable for `δ`, then for some reindexing `g` and some points `X k`, every `k`-th
+Rademacher mean of `y ∘ g` over a block other than the first exceeds `δ * ‖X k‖` at `X k`. The proof
+takes for `g` a diagonal of nested reindexings that move whole blocks. -/
+private theorem jn_stable_diagonal {δ : ℝ} {y : ℕ → StrongDual ℝ E} (hy : JnBlockStable δ y) :
+    ∃ (g : ℕ → ℕ) (X : ℕ → E),
+      ∀ k n, n ≠ 0 → δ * ‖X k‖ < jnRademacherMean (y ∘ g) k n (X k) := by
+  have hstep : ∀ (k : ℕ) (g : ℕ → ℕ), Function.Injective g ∧ (∀ n, n ≤ g n) →
+      ∃ (x : E) (u : ℕ → ℕ), StrictMono u ∧
+        ∀ n, δ * ‖x‖ < jnRademacherMean (y ∘ g) k (u n) x := fun k g hg => by
+    obtain ⟨x, hx⟩ := hy _ (jn_rademacherMean_block y k hg)
+    exact ⟨x, extraction_of_frequently_atTop hx⟩
+  choose! X u hu hgood using hstep
+  -- stage `k + 1` moves the blocks of length `2 ^ (k + 1)` of stage `k` onto the good ones
+  let g : ℕ → ℕ → ℕ := fun k =>
+    Nat.rec id (fun k g => g ∘ jnWholeGroupIndex (2 ^ (k + 1)) (u k g)) k
+  have hg : ∀ k, Function.Injective (g k) ∧ ∀ n, n ≤ g k n := fun k => by
+    induction k with
+    | zero => exact ⟨Function.injective_id, fun n => le_rfl⟩
+    | succ k ih =>
+      have h := jn_wholeGroupIndex_injective_le (2 ^ (k + 1)) (hu k _ ih)
+      exact ⟨ih.1.comp h.1, fun n => (h.2 n).trans (ih.2 _)⟩
+  -- so every later stage keeps the bound on the `k`-th means
+  have hmean : ∀ k d n, jnRademacherMean (y ∘ g (k + d + 1)) k n =
+      jnRademacherMean (y ∘ g (k + d)) k
+        (jnWholeGroupIndex (2 ^ d) (u (k + d) (g (k + d))) n) := fun k d n => by
+    have h := jn_rademacherMean_wholeGroup (y ∘ g (k + d)) k (2 ^ d) n (u (k + d) (g (k + d)))
+    rwa [← pow_add, add_right_comm] at h
+  have hlow : ∀ k d n, δ * ‖X k (g k)‖ <
+      jnRademacherMean (y ∘ g (k + d + 1)) k n (X k (g k)) := fun k d n => by
+    induction d generalizing n with
+    | zero =>
+      rw [hmean k 0 n]
+      simpa [jnWholeGroupIndex, Nat.mod_one] using hgood k _ (hg k) n
+    | succ d ih =>
+      rw [hmean k (d + 1) n]
+      exact ih _
+  -- if `n ≠ 0`, the diagonal is stage `k + log₂ n + 1` on the `n`-th block of length `2 ^ (k + 1)`
+  refine ⟨fun m => g (Nat.log 2 m) m, fun k => X k (g k), fun k n hn =>
+    (hlow k (Nat.log 2 n) n).trans_eq (DFunLike.congr_fun (Finset.sum_congr rfl fun i _ => ?_) _)⟩
+  have hlog : Nat.log 2 (n * 2 ^ (k + 1) + i) = k + Nat.log 2 n + 1 := by
+    have h1 := Nat.log_div_base_pow 2 (n * 2 ^ (k + 1) + i) (k + 1)
+    have h2 : k + 1 ≤ Nat.log 2 (n * 2 ^ (k + 1) + i) := Nat.le_log_of_pow_le one_lt_two
+      ((Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero hn)).trans (Nat.le_add_right _ _))
+    rw [jn_block_div] at h1
     omega
-  rw [jn_blockApply_rademacherBlocking, jn_blockApply_rademacherBlocking]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [jn_blockApply_wholeGroup]
-  congr 2
-  rw [hpow]
-  exact jn_wholeGroupIndex_nested (by positivity) (by positivity) u n i
-    (Finset.mem_range.mp hi)
+  simp only [Function.comp_apply, hlog]
 
-private theorem jn_banach_rademacher_orthogonal
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (i j : ℕ) : L (jnRademacher i * jnRademacher j) = if i = j then 1 else 0 := by
-  by_cases hij : i = j
-  · subst j
-    simp only [ite_true]
-    rw [← hone]
-    apply congrArg L
-    ext n
-    simp only [BoundedContinuousFunction.mul_apply, jn_rademacher_apply,
-      BoundedContinuousFunction.const_apply]
-    have : (-1 : ℝ) ^ (n / 2 ^ i) = 1 ∨ (-1 : ℝ) ^ (n / 2 ^ i) = -1 := by
-      exact neg_one_pow_eq_or ℝ _
-    rcases this with h | h <;> rw [h] <;> norm_num
-  · simp only [hij, ite_false]
-    have hlt : ∀ {a b : ℕ}, a < b → L (jnRademacher a * jnRademacher b) = 0 := by
-      intro a b hab
-      have hs := jn_banach_shift L hshift (jnRademacher a * jnRademacher b) (2 ^ b)
-      have heq : jnShift (2 ^ b) (jnRademacher a * jnRademacher b) =
-          -(jnRademacher a * jnRademacher b) := by
-        ext n
-        simp only [jn_shift_apply, BoundedContinuousFunction.mul_apply,
-          BoundedContinuousFunction.neg_apply]
-        rw [jn_rademacher_shift_of_lt hab, jn_rademacher_shift_self]
-        ring
-      rw [heq, map_neg] at hs
-      linarith
-    rcases Nat.lt_or_gt_of_ne hij with hijlt | hjilt
-    · exact hlt hijlt
-    · rw [mul_comm]
-      exact hlt hjilt
+/-- The properties of a Banach limit `L` used here: it is positive, maps the constant sequence `1`
+to `1`, and is invariant under the shift. -/
+private structure JnBanachLimit (L : (ℕ →ᵇ ℝ) →L[ℝ] ℝ) : Prop where
+  pos : ∀ f : ℕ →ᵇ ℝ, (∀ n, 0 ≤ f n) → 0 ≤ L f
+  one : L (BoundedContinuousFunction.const ℕ 1) = 1
+  shift : ∀ f g : ℕ →ᵇ ℝ, (∀ n, g n = f (n + 1)) → L f = L g
 
-private theorem jn_banach_const
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (a : ℝ) : L (BoundedContinuousFunction.const ℕ a) = a := by
-  have hconst : BoundedContinuousFunction.const ℕ a =
-      a • BoundedContinuousFunction.const ℕ (1 : ℝ) := by
-    ext n
-    simp
-  rw [hconst, map_smul, hone, smul_eq_mul, mul_one]
-
-private noncomputable def jnBlockMean (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) : JnBoundedSeq :=
-  BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
-    (fun n => (p : ℝ)⁻¹ * ∑ i ∈ Finset.range p, f (p * (n / p) + i))
-    ‖f‖ (fun n => by
-      have hpR : 0 < (p : ℝ) := by exact_mod_cast hp
-      have hsum : ‖∑ i ∈ Finset.range p, f (p * (n / p) + i)‖ ≤
-          (p : ℝ) * ‖f‖ := by
-        calc
-          ‖∑ i ∈ Finset.range p, f (p * (n / p) + i)‖ ≤
-              ∑ i ∈ Finset.range p, ‖f (p * (n / p) + i)‖ := norm_sum_le _ _
-          _ ≤ ∑ _i ∈ Finset.range p, ‖f‖ := by
-            apply Finset.sum_le_sum
-            intro i hi
-            exact f.norm_coe_le_norm _
-          _ = (p : ℝ) * ‖f‖ := by
-            simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      rw [norm_mul, Real.norm_eq_abs, abs_inv, abs_of_pos hpR]
-      calc
-        (p : ℝ)⁻¹ * ‖∑ i ∈ Finset.range p, f (p * (n / p) + i)‖ ≤
-            (p : ℝ)⁻¹ * ((p : ℝ) * ‖f‖) :=
-          mul_le_mul_of_nonneg_left hsum (inv_nonneg.mpr hpR.le)
-        _ = ‖f‖ := by field_simp)
-
-@[simp] private theorem jn_blockMean_apply (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) (n : ℕ) :
-    jnBlockMean p hp f n =
-      (p : ℝ)⁻¹ * ∑ i ∈ Finset.range p, f (p * (n / p) + i) := rfl
-
-private theorem jn_blockMean_on_block (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) (n i : ℕ) (hi : i < p) :
-    jnBlockMean p hp f (p * n + i) =
-      (p : ℝ)⁻¹ * ∑ j ∈ Finset.range p, f (p * n + j) := by
-  rw [jn_blockMean_apply, Nat.mul_add_div hp, Nat.div_eq_of_lt hi, Nat.add_zero]
-
-private theorem jn_blockMean_sub_sum (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) (n : ℕ) :
-    ∑ i ∈ Finset.range p,
-      (f - jnBlockMean p hp f) (p * n + i) = 0 := by
-  simp only [BoundedContinuousFunction.sub_apply, Finset.sum_sub_distrib]
-  have hmeans : ∑ i ∈ Finset.range p, jnBlockMean p hp f (p * n + i) =
-      ∑ _i ∈ Finset.range p,
-        ((p : ℝ)⁻¹ * ∑ j ∈ Finset.range p, f (p * n + j)) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact jn_blockMean_on_block p hp f n i (Finset.mem_range.mp hi)
-  rw [hmeans, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-  have hp0 : (p : ℝ) ≠ 0 := by positivity
-  field_simp
-  ring
-
-private def jnPartialSum (d : JnBoundedSeq) : ℕ → ℝ
-  | 0 => 0
-  | n + 1 => jnPartialSum d n + d n
-
-private theorem jn_partialSum_add (d : JnBoundedSeq) (n r : ℕ) :
-    jnPartialSum d (n + r) =
-      jnPartialSum d n + ∑ i ∈ Finset.range r, d (n + i) := by
-  induction r with
-  | zero => simp
-  | succ r ih =>
-      rw [Nat.add_succ, jnPartialSum, ih, Finset.sum_range_succ]
-      ring
-
-private theorem jn_partialSum_blocks (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) (n : ℕ) :
-    jnPartialSum (f - jnBlockMean p hp f) (p * n) = 0 := by
-  induction n with
-  | zero => simp [jnPartialSum]
-  | succ n ih =>
-      rw [Nat.mul_succ, jn_partialSum_add, ih, zero_add,
-        jn_blockMean_sub_sum]
-
-private noncomputable def jnBlockPrimitive (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) : JnBoundedSeq :=
-  let d := f - jnBlockMean p hp f
-  BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
-    (jnPartialSum d) ((p : ℝ) * ‖d‖) (fun n => by
-      let q := n / p
-      let r := n % p
-      have hr : r < p := Nat.mod_lt n hp
-      have hn : p * q + r = n := by
-        simpa [q, r, Nat.mul_comm] using Nat.div_add_mod n p
-      have hsum := jn_partialSum_add d (p * q) r
-      rw [jn_partialSum_blocks p hp f q] at hsum
-      have heq : jnPartialSum d n = ∑ i ∈ Finset.range r, d (p * q + i) := by
-        rw [← hn, hsum, zero_add]
-      rw [heq]
-      calc
-        ‖∑ i ∈ Finset.range r, d (p * q + i)‖ ≤
-            ∑ i ∈ Finset.range r, ‖d (p * q + i)‖ := norm_sum_le _ _
-        _ ≤ ∑ _i ∈ Finset.range r, ‖d‖ := by
-          apply Finset.sum_le_sum
-          intro i hi
-          exact d.norm_coe_le_norm _
-        _ = (r : ℝ) * ‖d‖ := by
-          simp [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-        _ ≤ (p : ℝ) * ‖d‖ := by
-          apply mul_le_mul_of_nonneg_right _ (norm_nonneg d)
-          exact_mod_cast hr.le)
-
-@[simp] private theorem jn_blockPrimitive_apply (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) (n : ℕ) :
-    jnBlockPrimitive p hp f n =
-      jnPartialSum (f - jnBlockMean p hp f) n := rfl
-
-private theorem jn_blockPrimitive_coboundary (p : ℕ) (hp : 0 < p)
-    (f : JnBoundedSeq) :
-    jnShift 1 (jnBlockPrimitive p hp f) - jnBlockPrimitive p hp f =
-      f - jnBlockMean p hp f := by
-  ext n
-  simp only [BoundedContinuousFunction.sub_apply, jn_shift_apply,
-    jn_blockPrimitive_apply]
-  rw [show n + 1 = n.succ from rfl, jnPartialSum]
-  rw [BoundedContinuousFunction.sub_apply]
-  ring
-
-private theorem jn_banach_blockMean
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (p : ℕ) (hp : 0 < p) (f : JnBoundedSeq) :
-    L f = L (jnBlockMean p hp f) := by
-  let g := jnBlockPrimitive p hp f
-  have hs : L g = L (jnShift 1 g) := by
-    apply hshift
-    intro n
-    rfl
-  have hc := congrArg L (jn_blockPrimitive_coboundary p hp f)
-  simp only [map_sub] at hc
-  linarith
-
-private theorem jn_banach_of_blockMeans
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hpos : ∀ f : JnBoundedSeq, (∀ n, 0 ≤ f n) → 0 ≤ L f)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    {δ : ℝ} (p : ℕ) (hp : 0 < p) (f : JnBoundedSeq)
-    (hmean : ∀ n, δ ≤ jnBlockMean p hp f n) :
-    δ ≤ L f := by
-  let c : JnBoundedSeq := BoundedContinuousFunction.const ℕ δ
-  have hnonneg : ∀ n, 0 ≤ (jnBlockMean p hp f - c) n := by
-    intro n
-    simp only [BoundedContinuousFunction.sub_apply, sub_nonneg]
-    exact hmean n
-  have hL := hpos (jnBlockMean p hp f - c) hnonneg
-  rw [map_sub, jn_banach_const L hone] at hL
-  rw [jn_banach_blockMean L hshift p hp f]
-  exact sub_nonneg.mp hL
-
-private theorem jn_banach_of_positive_block_means
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hpos : ∀ f : JnBoundedSeq, (∀ n, 0 ≤ f n) → 0 ≤ L f)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    {δ : ℝ} (p : ℕ) (hp : 0 < p) (f : JnBoundedSeq)
-    (hmean : ∀ n, 0 < n →
-      δ ≤ (p : ℝ)⁻¹ * ∑ i ∈ Finset.range p, f (p * n + i)) :
-    δ ≤ L f := by
-  let g := jnShift p f
-  have hg : ∀ n, δ ≤ jnBlockMean p hp g n := by
-    intro n
-    rw [jn_blockMean_apply]
-    have hsum : ∑ i ∈ Finset.range p, g (p * (n / p) + i) =
-        ∑ i ∈ Finset.range p, f (p * (n / p + 1) + i) := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      simp only [g, jn_shift_apply]
-      congr 1
-      ring
-    rw [hsum]
-    exact hmean (n / p + 1) (Nat.zero_lt_succ _)
-  have hgf := jn_banach_of_blockMeans L hpos hone hshift p hp g hg
-  rwa [← jn_banach_shift L hshift f p] at hgf
-
-private theorem jn_banach_rademacher_bessel
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hpos : ∀ f : JnBoundedSeq, (∀ n, 0 ≤ f n) → 0 ≤ L f)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (f : JnBoundedSeq) (N : ℕ) :
-    ∑ i ∈ Finset.range N, (L (jnRademacher i * f)) ^ 2 ≤ ‖f‖ ^ 2 := by
-  let c : ℕ → ℝ := fun i => L (jnRademacher i * f)
-  let b : JnBoundedSeq := ∑ i ∈ Finset.range N, c i • jnRademacher i
-  have hfb : L (f * b) = ∑ i ∈ Finset.range N, (c i) ^ 2 := by
-    simp only [b, Finset.mul_sum, map_sum, mul_smul_comm, map_smul, smul_eq_mul]
-    apply Finset.sum_congr rfl
-    intro i hi
-    simp only [c]
-    rw [mul_comm f, mul_comm (L (jnRademacher i * f))]
-    exact (pow_two _).symm
-  have hbb : L (b * b) = ∑ i ∈ Finset.range N, (c i) ^ 2 := by
-    calc
-      L (b * b) = ∑ i ∈ Finset.range N, ∑ j ∈ Finset.range N,
-          c i * c j * L (jnRademacher j * jnRademacher i) := by
-        simp only [b, Finset.sum_mul, Finset.mul_sum, map_sum, map_smul,
-          mul_smul_comm, smul_mul_assoc, smul_eq_mul]
-        simp only [mul_assoc]
-      _ = ∑ i ∈ Finset.range N, (c i) ^ 2 := by
-        apply Finset.sum_congr rfl
-        intro i hi
-        rw [Finset.sum_eq_single i]
-        · rw [jn_banach_rademacher_orthogonal L hone hshift i i]
-          simp [pow_two]
-        · intro j hj hji
-          rw [jn_banach_rademacher_orthogonal L hone hshift j i]
-          simp only [hji, ite_false, mul_zero]
-        · exact fun hnot => (hnot hi).elim
-  have hsq : 0 ≤ L ((f - b) * (f - b)) := by
-    apply hpos
-    intro n
-    simp only [BoundedContinuousFunction.mul_apply, BoundedContinuousFunction.sub_apply]
-    exact mul_self_nonneg _
-  have hsum_le : ∑ i ∈ Finset.range N, (c i) ^ 2 ≤ L (f * f) := by
-    have hexpand : L ((f - b) * (f - b)) =
-        L (f * f) - 2 * L (f * b) + L (b * b) := by
-      have heq : (f - b) * (f - b) = f * f - (2 : ℝ) • (f * b) + b * b := by
-        ext n
-        simp only [BoundedContinuousFunction.mul_apply, BoundedContinuousFunction.sub_apply,
-          BoundedContinuousFunction.add_apply, BoundedContinuousFunction.smul_apply, smul_eq_mul]
-        ring
-      rw [heq, map_add, map_sub, map_smul]
-      simp only [smul_eq_mul]
-    rw [hexpand, hfb, hbb] at hsq
-    linarith
-  have hff : L (f * f) ≤ ‖f‖ ^ 2 := by
-    let q : JnBoundedSeq := BoundedContinuousFunction.const ℕ (‖f‖ ^ 2) - f * f
-    have hq : 0 ≤ L q := by
-      apply hpos
-      intro n
-      simp only [q, BoundedContinuousFunction.sub_apply,
-        BoundedContinuousFunction.const_apply, BoundedContinuousFunction.mul_apply,
-        sub_nonneg]
-      have habs : |f n| ≤ ‖f‖ := by simpa only [Real.norm_eq_abs] using f.norm_coe_le_norm n
-      simpa only [pow_two, abs_mul_abs_self] using
-        (sq_le_sq₀ (abs_nonneg (f n)) (norm_nonneg f)).mpr habs
-    simp only [q, map_sub, jn_banach_const L hone] at hq
-    linarith
-  simpa only [c] using hsum_le.trans hff
-
-private theorem jn_banach_rademacher_tendsto_zero
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hpos : ∀ f : JnBoundedSeq, (∀ n, 0 ≤ f n) → 0 ≤ L f)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (f : JnBoundedSeq) :
-    Filter.Tendsto (fun i => L (jnRademacher i * f)) Filter.atTop (nhds 0) := by
-  let a : ℕ → ℝ := fun i => L (jnRademacher i * f)
-  have hsquares : Summable (fun i => (a i) ^ 2) := by
-    refine summable_of_sum_range_le (c := ‖f‖ ^ 2) (fun i => sq_nonneg (a i)) ?_
-    intro N
-    exact jn_banach_rademacher_bessel L hpos hone hshift f N
-  have hsquare0 : Filter.Tendsto (fun i => (a i) ^ 2) Filter.atTop (nhds 0) :=
-    hsquares.tendsto_atTop_zero
-  have habs0 : Filter.Tendsto (fun i => |a i|) Filter.atTop (nhds 0) := by
-    convert (Real.continuous_sqrt.tendsto 0).comp hsquare0 using 1
-    · funext i
-      simp only [Function.comp_apply, Real.sqrt_sq_eq_abs]
-    · simp
-  simpa only [a] using (tendsto_zero_iff_norm_tendsto_zero.mpr habs0)
-
-private noncomputable def jnBoundedEval
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (z : ℕ → StrongDual ℝ E) (R : ℝ) (hz : ∀ n, ‖z n‖ ≤ R) : E →L[ℝ] JnBoundedSeq := by
-  let F : E → JnBoundedSeq := fun x =>
-    BoundedContinuousFunction.ofNormedAddCommGroupDiscrete
-      (fun n => (z n) x) (R * ‖x‖) (fun n => by
-        exact (ContinuousLinearMap.le_opNorm (z n) x).trans
-          (mul_le_mul_of_nonneg_right (hz n) (norm_nonneg x)))
-  let f : E →ₗ[ℝ] JnBoundedSeq :=
-    { toFun := F
-      map_add' := fun x y => by
-        ext n
-        simp only [F, BoundedContinuousFunction.coe_ofNormedAddCommGroupDiscrete,
-          map_add, BoundedContinuousFunction.add_apply]
-      map_smul' := fun c x => by
-        ext n
-        simp only [F, BoundedContinuousFunction.coe_ofNormedAddCommGroupDiscrete,
-          map_smul, BoundedContinuousFunction.smul_apply, RingHom.id_apply] }
-  exact f.mkContinuous R fun x => by
-    apply BoundedContinuousFunction.norm_ofNormedAddCommGroup_le
-    · exact mul_nonneg (le_trans (norm_nonneg (z 0)) (hz 0)) (norm_nonneg x)
-    · intro n
-      exact (ContinuousLinearMap.le_opNorm (z n) x).trans
-        (mul_le_mul_of_nonneg_right (hz n) (norm_nonneg x))
-
-@[simp] private theorem jn_boundedEval_apply
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (z : ℕ → StrongDual ℝ E) (R : ℝ) (hz : ∀ n, ‖z n‖ ≤ R)
-    (x : E) (n : ℕ) : jnBoundedEval z R hz x n = (z n) x := rfl
-
-private noncomputable def jnRademacherFunctional
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : JnBoundedSeq →L[ℝ] ℝ) (z : ℕ → StrongDual ℝ E) (R : ℝ)
-    (hz : ∀ n, ‖z n‖ ≤ R) (k : ℕ) : StrongDual ℝ E :=
-  L.comp ((ContinuousLinearMap.mul ℝ JnBoundedSeq (jnRademacher k)).comp (jnBoundedEval z R hz))
-
-@[simp] private theorem jn_rademacherFunctional_apply
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : JnBoundedSeq →L[ℝ] ℝ) (z : ℕ → StrongDual ℝ E) (R : ℝ)
-    (hz : ∀ n, ‖z n‖ ≤ R) (k : ℕ) (x : E) :
-    jnRademacherFunctional L z R hz k x = L (jnRademacher k * jnBoundedEval z R hz x) := rfl
-
-private theorem jn_rademacher_block_mean_eval
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (z : ℕ → StrongDual ℝ E) (R : ℝ) (hz : ∀ n, ‖z n‖ ≤ R)
-    (k n : ℕ) (x : E) :
-    ((2 ^ (k + 1) : ℕ) : ℝ)⁻¹ *
-        ∑ i ∈ Finset.range (2 ^ (k + 1)),
-          (jnRademacher k * jnBoundedEval z R hz x) (2 ^ (k + 1) * n + i) =
-      jnBlockApply (jnRademacherBlocking k) z n x := by
-  rw [jn_blockApply_rademacherBlocking]
-  simp only [sum_apply, smul_apply, smul_eq_mul,
-    BoundedContinuousFunction.mul_apply, jn_boundedEval_apply]
-  simp_rw [jn_rademacher_period]
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  simp only [Nat.cast_pow, Nat.cast_ofNat]
-  ring
-
-private theorem jn_rademacherFunctional_tendsto_zero
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hpos : ∀ f : JnBoundedSeq, (∀ n, 0 ≤ f n) → 0 ≤ L f)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (z : ℕ → StrongDual ℝ E) (R : ℝ) (hz : ∀ n, ‖z n‖ ≤ R) (x : E) :
-    Filter.Tendsto (fun k => jnRademacherFunctional L z R hz k x)
-      Filter.atTop (nhds 0) := by
-  simpa only [jn_rademacherFunctional_apply] using
-    jn_banach_rademacher_tendsto_zero L hpos hone hshift (jnBoundedEval z R hz x)
-
-private theorem jn_of_rademacher_lower_bound
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : JnBoundedSeq →L[ℝ] ℝ)
-    (hpos : ∀ f : JnBoundedSeq, (∀ n, 0 ≤ f n) → 0 ≤ L f)
-    (hone : L (BoundedContinuousFunction.const ℕ (1 : ℝ)) = 1)
-    (hshift : ∀ (f g : JnBoundedSeq), (∀ n, g n = f (n + 1)) → L f = L g)
-    (z : ℕ → StrongDual ℝ E) (R : ℝ) (hz : ∀ n, ‖z n‖ ≤ R)
-    (δ : ℝ) (hδ : 0 < δ)
-    (hlower : ∀ k, δ ≤ ‖jnRademacherFunctional L z R hz k‖) :
-    ∃ (ψ : ℕ → StrongDual ℝ E), (∀ k, ‖ψ k‖ = 1) ∧
-      ∀ x : E, Filter.Tendsto (fun k => (ψ k) x) Filter.atTop (nhds (0 : ℝ)) := by
-  exact jn_of_lower_bounded_pointwise_null (jnRademacherFunctional L z R hz) δ hδ hlower
-    (jn_rademacherFunctional_tendsto_zero L hpos hone hshift z R hz)
-
-private def JnL1Lower
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (c : ℝ) (x : ℕ → E) : Prop :=
-  ∀ a : ℕ →₀ ℝ, c * a.sum (fun _ t => |t|) ≤
-    ‖Finsupp.linearCombination ℝ x a‖
-
-private theorem jn_block_preserves_l1_lower
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} {x : ℕ → E} (hx : JnL1Lower c x) (b : JnBlocking) :
-    JnL1Lower c (jnBlockApply b x) := by
-  intro a
-  have h := hx (Finsupp.linearCombination ℝ b.coeff a)
-  have hnorm : (Finsupp.linearCombination ℝ b.coeff a).sum (fun _ t => |t|) =
-      a.sum (fun _ t => |t|) := by
-    change jnCoeffNorm (Finsupp.linearCombination ℝ b.coeff a) = jnCoeffNorm a
-    rw [jn_coeffNorm_linearCombination b.coeff (jn_blocking_disjoint b)]
-    simp_rw [b.norm_one, mul_one]
-    rfl
-  rw [Finsupp.linearCombination_linearCombination ℝ x b.coeff a] at h
-  rw [hnorm] at h
-  exact h
-
-private theorem jn_l1Lower_norm
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} {x : ℕ → E} (hx : JnL1Lower c x) (n : ℕ) :
-    c ≤ ‖x n‖ := by
-  simpa using hx (Finsupp.single n 1)
-
-private theorem jn_block_preserves_bound
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {R : ℝ} {x : ℕ → E} (hx : ∀ n, ‖x n‖ ≤ R) (b : JnBlocking) :
-    ∀ n, ‖jnBlockApply b x n‖ ≤ R := by
-  intro n
-  rw [jnBlockApply, Finsupp.linearCombination_apply, Finsupp.sum]
-  calc
-    ‖∑ i ∈ (b.coeff n).support, b.coeff n i • x i‖ ≤
-        ∑ i ∈ (b.coeff n).support, ‖b.coeff n i • x i‖ := norm_sum_le _ _
-    _ ≤ ∑ i ∈ (b.coeff n).support, |b.coeff n i| * R := by
-      apply Finset.sum_le_sum
-      intro i hi
-      rw [norm_smul, Real.norm_eq_abs]
-      exact mul_le_mul_of_nonneg_left (hx i) (abs_nonneg _)
-    _ = R := by
-      rw [← Finset.sum_mul, ← Finsupp.sum, ← jnCoeffNorm, b.norm_one, one_mul]
-
-private theorem jn_l1Lower_of_uniform
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {x : ℕ → E}
-    (hx : MathlibExt.Analysis.FunctionalAnalysis.RosenthalL1Wanted.HasUniformL1LowerBound
-      (𝕜 := ℝ) x) :
-    ∃ c : ℝ, 0 < c ∧ JnL1Lower c x := by
-  obtain ⟨c, hc, hx⟩ := hx
-  refine ⟨c, hc, fun a => ?_⟩
-  simpa only [Finsupp.linearCombination_apply, Finsupp.sum, Real.norm_eq_abs] using hx a
-
-private theorem jn_blockApply_eval_lt
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (b : JnBlocking) (z : ℕ → StrongDual ℝ E) (x : E) (n : ℕ) {ε : ℝ}
-    (h : ∀ i ∈ (b.coeff n).support, ‖z i x‖ < ε) :
-    ‖jnBlockApply b z n x‖ < ε := by
-  rw [jnBlockApply, Finsupp.linearCombination_apply, Finsupp.sum]
-  simp_rw [sum_apply, smul_apply, smul_eq_mul]
-  calc
-    ‖∑ i ∈ (b.coeff n).support, b.coeff n i * z i x‖ ≤
-        ∑ i ∈ (b.coeff n).support, ‖b.coeff n i * z i x‖ := norm_sum_le _ _
-    _ = ∑ i ∈ (b.coeff n).support, |b.coeff n i| * ‖z i x‖ := by
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [norm_mul, Real.norm_eq_abs]
-    _ < ∑ i ∈ (b.coeff n).support, |b.coeff n i| * ε := by
-      apply Finset.sum_lt_sum_of_nonempty (jn_blocking_support_nonempty b n)
-      intro i hi
-      exact mul_lt_mul_of_pos_left (h i hi)
-        (abs_pos.mpr (Finsupp.mem_support_iff.mp hi))
-    _ = ε := by
-      rw [← Finset.sum_mul, ← Finsupp.sum, ← jnCoeffNorm, b.norm_one, one_mul]
-
-private def JnPointwiseNull
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (z : ℕ → StrongDual ℝ E) : Prop :=
-  ∀ x : E, Filter.Tendsto (fun n => z n x) Filter.atTop (nhds 0)
-
-private def JnBlockStable
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (δ : ℝ) (z : ℕ → StrongDual ℝ E) : Prop :=
-  ∀ b : JnBlocking, ∃ x : E, ‖x‖ ≤ 1 ∧
-    ∀ N, ∃ n, N ≤ n ∧ δ ≤ ‖jnBlockApply b z n x‖
-
-private theorem jn_blockStable_blockApply
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z)
-    (a : JnBlocking) : JnBlockStable δ (jnBlockApply a z) := by
-  intro b
-  obtain ⟨x, hx, hcofinal⟩ := hz (jnBlockingComp a b)
-  refine ⟨x, hx, fun N => ?_⟩
-  obtain ⟨n, hn, hgood⟩ := hcofinal N
-  refine ⟨n, hn, ?_⟩
-  rw [jn_blockApply_comp] at hgood
-  exact hgood
-
-private theorem jn_stable_rademacher_step
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (k : ℕ) :
-    ∃ (x : E) (u : ℕ → ℕ), ‖x‖ ≤ 1 ∧ StrictMono u ∧
-      ∀ n, δ ≤ jnBlockApply (jnRademacherBlocking k) z (u n) x := by
-  classical
-  obtain ⟨x, hx, hcofinal⟩ := hz (jnRademacherBlocking k)
-  let a : ℕ → ℝ := fun n => jnBlockApply (jnRademacherBlocking k) z n x
-  by_cases hpositive : ∀ N, ∃ n, N ≤ n ∧ δ ≤ a n
-  · obtain ⟨u, hu, hgood⟩ := Filter.extraction_of_frequently_atTop
-      (Filter.frequently_atTop.mpr hpositive)
-    exact ⟨x, u, hx, hu, hgood⟩
-  · push Not at hpositive
-    obtain ⟨N, hN⟩ := hpositive
-    have hnegative : ∀ M, ∃ n, M ≤ n ∧ δ ≤ -a n := by
-      intro M
-      obtain ⟨n, hn, habs⟩ := hcofinal (max M N)
-      have hnM : M ≤ n := (le_max_left _ _).trans hn
-      have hnN : N ≤ n := (le_max_right _ _).trans hn
-      refine ⟨n, hnM, ?_⟩
-      change δ ≤ ‖a n‖ at habs
-      have hlt : a n < δ := hN n hnN
-      rcases le_total 0 (a n) with ha | ha
-      · rw [Real.norm_eq_abs, abs_of_nonneg ha] at habs
-        exact (not_lt_of_ge habs hlt).elim
-      · simpa only [Real.norm_eq_abs, abs_of_nonpos ha] using habs
-    obtain ⟨u, hu, hgood⟩ := Filter.extraction_of_frequently_atTop
-      (Filter.frequently_atTop.mpr hnegative)
-    refine ⟨-x, u, by simpa using hx, hu, fun n => ?_⟩
-    simpa only [map_neg] using hgood n
-
-private structure JnStableRademacherStep
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (δ : ℝ) (z : ℕ → StrongDual ℝ E) (k : ℕ) where
-  x : E
-  u : ℕ → ℕ
-  norm_le : ‖x‖ ≤ 1
-  strictMono : StrictMono u
-  good : ∀ n, δ ≤ jnBlockApply (jnRademacherBlocking k) z (u n) x
-
-private noncomputable def jnStableRademacherStepData
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (k : ℕ) :
-    JnStableRademacherStep δ z k := by
-  let h := jn_stable_rademacher_step hz k
-  let x := Classical.choose h
-  let hrest := Classical.choose_spec h
-  let u := Classical.choose hrest
-  let hprops := Classical.choose_spec hrest
-  exact ⟨x, u, hprops.1, hprops.2.1, hprops.2.2⟩
-
-private noncomputable def jnStableBlockingChain
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) :
-    ℕ → JnBlocking
-  | 0 => jnIdBlocking
-  | k + 1 =>
-      let base := jnStableBlockingChain hz k
-      let data := jnStableRademacherStepData (jn_blockStable_blockApply hz base) k
-      jnBlockingComp base
-        (jnWholeGroupBlocking (2 ^ (k + 1)) (by positivity) data.u data.strictMono)
-
-private noncomputable def jnStableStageData
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (k : ℕ) :
-    JnStableRademacherStep δ (jnBlockApply (jnStableBlockingChain hz k) z) k :=
-  jnStableRademacherStepData
-    (jn_blockStable_blockApply hz (jnStableBlockingChain hz k)) k
-
-private noncomputable def jnStableStepBlocking
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (k : ℕ) :
-    JnBlocking :=
-  jnWholeGroupBlocking (2 ^ (k + 1)) (by positivity)
-    (jnStableStageData hz k).u (jnStableStageData hz k).strictMono
-
-private theorem jn_stableBlockingChain_succ
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (k : ℕ) :
-    jnStableBlockingChain hz (k + 1) =
-      jnBlockingComp (jnStableBlockingChain hz k) (jnStableStepBlocking hz k) := by
-  rfl
-
-private theorem jn_stableBlockingChain_eq
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (n : ℕ) :
-    jnStableBlockingChain hz n = jnBlockingChain (jnStableStepBlocking hz) n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [jn_stableBlockingChain_succ, jnBlockingChain, ih]
-
-private theorem jn_log2_monotone : Monotone Nat.log2 := by
-  intro m n hmn
-  by_cases hm : m = 0
-  · simp [hm]
-  · have hn : n ≠ 0 := by omega
-    exact (Nat.le_log2 hn).2 ((Nat.log2_self_le hm).trans hmn)
-
-private theorem jn_add_le_of_dvd_of_lt
-    {p a b : ℕ} (hp : 0 < p) (ha : p ∣ a) (hb : p ∣ b) (hab : a < b) :
-    a + p ≤ b := by
-  obtain ⟨r, rfl⟩ := ha
-  obtain ⟨s, hs⟩ := hb
-  rw [hs] at hab ⊢
-  have hrs : r < s := (Nat.mul_lt_mul_left hp).mp hab
-  rw [← Nat.mul_succ]
-  exact Nat.mul_le_mul_left p hrs
-
-private theorem jn_log2_group_const (k n i : ℕ) (hn : 0 < n)
-    (hi : i < 2 ^ (k + 1)) :
-    Nat.log2 (2 ^ (k + 1) * n + i) =
-      Nat.log2 (2 ^ (k + 1) * n) := by
-  let p := 2 ^ (k + 1)
-  let a := p * n
-  let q := Nat.log2 a
-  have hp : 0 < p := by simp [p]
-  have ha : a ≠ 0 := Nat.mul_ne_zero hp.ne' hn.ne'
-  have hq : k + 1 ≤ q := by
-    apply (Nat.le_log2 ha).2
-    exact Nat.le_mul_of_pos_right p hn
-  have hupper : a + p ≤ 2 ^ (q + 1) := by
-    apply jn_add_le_of_dvd_of_lt hp
-    · exact dvd_mul_right p n
-    · exact Nat.pow_dvd_pow 2 (hq.trans (Nat.le_succ q))
-    · exact Nat.lt_log2_self
-  apply (Nat.log2_eq_iff (by positivity : a + i ≠ 0)).2
-  constructor
-  · exact (Nat.log2_self_le ha).trans (Nat.le_add_right a i)
-  · exact (Nat.add_lt_add_left hi a).trans_le hupper
-
-private noncomputable def jnStableDiagonalBlocking
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) : JnBlocking where
-  coeff n := (jnStableBlockingChain hz (Nat.log2 n)).coeff n
-  norm_one n := (jnStableBlockingChain hz (Nat.log2 n)).norm_one n
-  successive := by
-    intro m n hmn
-    simp only [jn_stableBlockingChain_eq]
-    exact jn_blockingChain_diagonal_successive (jnStableStepBlocking hz) Nat.log2
-      jn_log2_monotone hmn
-
-private theorem jn_blockApply_stableDiagonal
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z) (n : ℕ) :
-    jnBlockApply (jnStableDiagonalBlocking hz) z n =
-      jnBlockApply (jnStableBlockingChain hz (Nat.log2 n)) z n := by
-  rfl
-
-private theorem jn_rademacher_stableDiagonal_eq
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z)
-    (k n : ℕ) (hn : 0 < n) :
-    jnBlockApply (jnRademacherBlocking k)
-        (jnBlockApply (jnStableDiagonalBlocking hz) z) n =
-      jnBlockApply (jnRademacherBlocking k)
-        (jnBlockApply
-          (jnStableBlockingChain hz (Nat.log2 (2 ^ (k + 1) * n))) z) n := by
-  rw [jn_blockApply_rademacherBlocking, jn_blockApply_rademacherBlocking]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [jn_blockApply_stableDiagonal,
-    jn_log2_group_const k n i hn (Finset.mem_range.mp hi)]
-
-private theorem jn_stableBlockingChain_good
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z)
-    (k d n : ℕ) :
-    δ ≤ jnBlockApply (jnRademacherBlocking k)
-      (jnBlockApply (jnStableBlockingChain hz (k + 1 + d)) z) n
-      (jnStableStageData hz k).x := by
-  induction d generalizing n with
-  | zero =>
-      rw [Nat.add_zero, jn_stableBlockingChain_succ, jn_blockApply_comp_fun]
-      change δ ≤ jnBlockApply (jnRademacherBlocking k)
-        (jnBlockApply
-          (jnWholeGroupBlocking (2 ^ (k + 1)) (by positivity)
-            (jnStableStageData hz k).u (jnStableStageData hz k).strictMono)
-          (jnBlockApply (jnStableBlockingChain hz k) z)) n
-        (jnStableStageData hz k).x
-      rw [jn_blockApply_rademacherBlocking_wholeGroup (le_refl k)]
-      simpa [jnWholeGroupIndex, Nat.mod_one] using (jnStableStageData hz k).good n
+private theorem jn_banach_shift {L : (ℕ →ᵇ ℝ) →L[ℝ] ℝ} (hL : JnBanachLimit L) (d : ℕ)
+    (f g : ℕ →ᵇ ℝ) (h : ∀ n, g n = f (n + d)) : L f = L g := by
+  induction d generalizing f with
+  | zero => exact congrArg L (BoundedContinuousFunction.ext fun n => (h n).symm)
   | succ d ih =>
-      let j := k + 1 + d
-      have hindex : k + 1 + (d + 1) = j + 1 := by omega
-      rw [hindex, jn_stableBlockingChain_succ, jn_blockApply_comp_fun]
-      change δ ≤ jnBlockApply (jnRademacherBlocking k)
-        (jnBlockApply
-          (jnWholeGroupBlocking (2 ^ (j + 1)) (by positivity)
-            (jnStableStageData hz j).u (jnStableStageData hz j).strictMono)
-          (jnBlockApply (jnStableBlockingChain hz j) z)) n
-        (jnStableStageData hz k).x
-      rw [jn_blockApply_rademacherBlocking_wholeGroup (by omega)]
-      exact ih (jnWholeGroupIndex (2 ^ (j - k)) (jnStableStageData hz j).u n)
+    exact (hL.shift f (f.compContinuous ⟨(· + 1), continuous_of_discreteTopology⟩)
+      fun _ => rfl).trans (ih _ h)
 
-private theorem jn_stableDiagonal_good
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (hz : JnBlockStable δ z)
-    (k n : ℕ) (hn : 0 < n) :
-    δ ≤ jnBlockApply (jnRademacherBlocking k)
-      (jnBlockApply (jnStableDiagonalBlocking hz) z) n
-      (jnStableStageData hz k).x := by
-  rw [jn_rademacher_stableDiagonal_eq hz k n hn]
-  have hnonzero : 2 ^ (k + 1) * n ≠ 0 := by positivity
-  have hstage : k + 1 ≤ Nat.log2 (2 ^ (k + 1) * n) := by
-    apply (Nat.le_log2 hnonzero).2
-    exact Nat.le_mul_of_pos_right _ hn
-  obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hstage
-  rw [hd]
-  exact jn_stableBlockingChain_good hz k d n
+private theorem jn_banach_rademacher_orthogonal {L : (ℕ →ᵇ ℝ) →L[ℝ] ℝ} (hL : JnBanachLimit L)
+    (i j : ℕ) : L (jnRademacher i * jnRademacher j) = if i = j then 1 else 0 := by
+  obtain rfl | hij := eq_or_ne i j
+  · rw [ite_eq_left rfl, ← hL.one]
+    congr 1
+    ext n
+    simp [jnRademacher, ← mul_pow]
+  wlog h : i < j generalizing i j
+  · rw [mul_comm, this j i hij.symm (by omega), ite_eq_right hij, ite_eq_right hij.symm]
+  rw [ite_eq_right hij, ← self_eq_neg, ← map_neg]
+  refine jn_banach_shift hL (2 ^ j) _ _ fun n => ?_
+  have h1 : jnRademacher i (n + 2 ^ j) = jnRademacher i n := by
+    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (Nat.succ_le_of_lt h)
+    rw [pow_add]
+    exact jn_rademacher_period i n (2 ^ d)
+  have h2 : jnRademacher j (n + 2 ^ j) = -jnRademacher j n := by
+    change (-1 : ℝ) ^ ((n + 2 ^ j) / 2 ^ j) = -(-1) ^ (n / 2 ^ j)
+    rw [Nat.add_div_right _ (by positivity), pow_succ, mul_neg_one]
+  simp [h1, h2]
 
-private theorem jn_of_stable_block
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ R : ℝ} (hδ : 0 < δ) (z : ℕ → StrongDual ℝ E)
-    (hzbound : ∀ n, ‖z n‖ ≤ R) (hz : JnBlockStable δ z) :
+/-- For a Banach limit `L`, the Rademacher sequences are orthonormal for `(f, g) ↦ L (f * g)`, so by
+Bessel's inequality `L (jnRademacher k * f) → 0` as `k → ∞` for every bounded sequence `f`. -/
+private theorem jn_banach_rademacher_tendsto_zero {L : (ℕ →ᵇ ℝ) →L[ℝ] ℝ} (hL : JnBanachLimit L)
+    (f : ℕ →ᵇ ℝ) : Tendsto (fun k => L (jnRademacher k * f)) atTop (𝓝 0) := by
+  let core : PreInnerProductSpace.Core ℝ (ℕ →ᵇ ℝ) :=
+    { inner := fun f g => L (f * g)
+      conj_inner_symm := fun f g => congrArg L (mul_comm g f)
+      re_inner_nonneg := fun f => hL.pos _ fun n => mul_self_nonneg (f n)
+      add_left := fun f g h => by rw [add_mul, map_add]
+      smul_left := fun f g r => by rw [smul_mul_assoc, map_smul]; rfl }
+  let _ : SeminormedAddCommGroup (ℕ →ᵇ ℝ) :=
+    @InnerProductSpace.Core.toSeminormedAddCommGroup ℝ _ _ _ _ core
+  let _ : InnerProductSpace ℝ (ℕ →ᵇ ℝ) := .ofCore core
+  have hv : Orthonormal ℝ jnRademacher :=
+    orthonormal_iff_ite.2 (jn_banach_rademacher_orthogonal hL)
+  have h : Tendsto (fun k => ‖L (jnRademacher k * f)‖ ^ 2) atTop (𝓝 0) :=
+    (hv.inner_products_summable f).tendsto_atTop_zero
+  exact tendsto_zero_iff_norm_tendsto_zero.2 (by simpa [Real.sqrt_sq_eq_abs] using h.sqrt)
+
+open Fin.NatCast in
+/-- For a Banach limit `L`, a bounded sequence `f` and `p ≠ 0`, if the mean of `f` over every block
+`n * p, …, n * p + p - 1` with `n ≠ 0` is at least `δ`, then `δ ≤ L f`. -/
+private theorem jn_banach_of_block_means {L : (ℕ →ᵇ ℝ) →L[ℝ] ℝ} (hL : JnBanachLimit L)
+    {p : ℕ} [NeZero p] {δ : ℝ} (f : ℕ →ᵇ ℝ)
+    (hf : ∀ n, n ≠ 0 → p * δ ≤ ∑ i : Fin p, f (n * p + i)) : δ ≤ L f := by
+  suffices ∀ f : ℕ →ᵇ ℝ, (∀ n, n ≠ 0 → 0 ≤ ∑ i : Fin p, f (n * p + i)) → 0 ≤ L f by
+    have h := this (f - δ • BoundedContinuousFunction.const ℕ 1) fun n hn => by
+      simpa using hf n hn
+    rwa [map_sub, map_smul, hL.one, smul_eq_mul, mul_one, sub_nonneg] at h
+  intro f hf
+  -- split `f` into its restrictions to the residue classes and shift each one to the class of `0`
+  let e (i : Fin p) : ℕ →ᵇ ℝ := .ofNormedAddCommGroupDiscrete
+    (fun n : ℕ => if (n : Fin p) = i then 1 else 0) 1 fun n => by split_ifs <;> simp
+  let S (i : Fin p) : C(ℕ, ℕ) := ⟨(· + (i + p)), continuous_of_discreteTopology⟩
+  have h : L f = L (∑ i, e 0 * f.compContinuous (S i)) := calc
+    L f = L (∑ i, e i * f) := congrArg L (by ext n; simp [e])
+    _ = ∑ i, L (e i * f) := map_sum L _ _
+    _ = ∑ i, L (e 0 * f.compContinuous (S i)) := Finset.sum_congr rfl fun i _ =>
+      jn_banach_shift hL (i + p) _ _ fun n => by simp [e, S]
+    _ = L (∑ i, e 0 * f.compContinuous (S i)) := (map_sum L _ _).symm
+  rw [h]
+  refine hL.pos _ fun n => ?_
+  by_cases hn : p ∣ n
+  · obtain ⟨m, rfl⟩ := hn
+    refine (hf (m + 1) m.succ_ne_zero).trans_eq ?_
+    simp [e, S, add_mul, mul_comm p, add_comm, add_left_comm]
+  · simp [e, hn]
+
+/-- For `z` with `‖z n‖ ≤ R` for all `n`, the continuous linear map `x ↦ (n ↦ z n x)` into the
+bounded sequences. -/
+private noncomputable def jnBoundedEval (z : ℕ → StrongDual ℝ E) (R : ℝ) (hz : ∀ n, ‖z n‖ ≤ R) :
+    E →L[ℝ] ℕ →ᵇ ℝ :=
+  LinearMap.mkContinuous
+    { toFun := fun x => .ofNormedAddCommGroupDiscrete (fun n => z n x) (R * ‖x‖)
+        fun n => (z n).le_of_opNorm_le (hz n) x
+      map_add' := fun x y => by ext n; exact map_add (z n) x y
+      map_smul' := fun c x => by ext n; exact map_smul (z n) c x } R fun x =>
+    BoundedContinuousFunction.norm_ofNormedAddCommGroup_le _
+      (mul_nonneg ((norm_nonneg _).trans (hz 0)) (norm_nonneg x))
+      fun n => (z n).le_of_opNorm_le (hz n) x
+
+/-- If `‖y n‖ ≤ R` for all `n` and `y` is block-stable for `δ > 0`, then some sequence of
+functionals of norm one is pointwise null. The proof normalises
+`x ↦ L (jnRademacher k * (y (g n) x)ₙ)`, of norm at least `δ`, for a Banach limit `L` and `g` from
+`jn_stable_diagonal`. -/
+private theorem jn_of_stable_block {δ R : ℝ} (hδ : 0 < δ) {y : ℕ → StrongDual ℝ E}
+    (hR : ∀ n, ‖y n‖ ≤ R) (hy : JnBlockStable δ y) :
     ∃ (ψ : ℕ → StrongDual ℝ E), (∀ k, ‖ψ k‖ = 1) ∧
-      ∀ x : E, Filter.Tendsto (fun k => (ψ k) x) Filter.atTop (nhds (0 : ℝ)) := by
-  obtain ⟨L, hpos, hone, hshift, _⟩ :=
-    MathlibExt.Analysis.FunctionalAnalysis.BanachLimit.banach_limit
-  let b := jnStableDiagonalBlocking hz
-  let y : ℕ → StrongDual ℝ E := jnBlockApply b z
-  have hy : ∀ n, ‖y n‖ ≤ R := jn_block_preserves_bound hzbound b
-  have hlower : ∀ k, δ ≤ ‖jnRademacherFunctional L y R hy k‖ := by
-    intro k
-    let x := (jnStableStageData hz k).x
-    have hvalue : δ ≤ jnRademacherFunctional L y R hy k x := by
-      rw [jn_rademacherFunctional_apply]
-      apply jn_banach_of_positive_block_means L hpos hone hshift
-        (2 ^ (k + 1)) (by positivity)
-      intro n hn
-      calc
-        δ ≤ jnBlockApply (jnRademacherBlocking k) y n x := by
-          simpa only [y, b, x] using jn_stableDiagonal_good hz k n hn
-        _ = ((2 ^ (k + 1) : ℕ) : ℝ)⁻¹ *
-            ∑ i ∈ Finset.range (2 ^ (k + 1)),
-              (jnRademacher k * jnBoundedEval y R hy x)
-                (2 ^ (k + 1) * n + i) :=
-          (jn_rademacher_block_mean_eval y R hy k n x).symm
-    calc
-      δ ≤ jnRademacherFunctional L y R hy k x := hvalue
-      _ ≤ ‖jnRademacherFunctional L y R hy k x‖ := Real.le_norm_self _
-      _ ≤ ‖jnRademacherFunctional L y R hy k‖ * ‖x‖ :=
-        ContinuousLinearMap.le_opNorm _ _
-      _ ≤ ‖jnRademacherFunctional L y R hy k‖ * 1 :=
-        mul_le_mul_of_nonneg_left (jnStableStageData hz k).norm_le (norm_nonneg _)
-      _ = ‖jnRademacherFunctional L y R hy k‖ := mul_one _
-  exact jn_of_rademacher_lower_bound L hpos hone hshift y R hy δ hδ hlower
+      ∀ x : E, Tendsto (fun k => (ψ k) x) atTop (𝓝 (0 : ℝ)) := by
+  obtain ⟨L, hpos, hone, hshift, -⟩ := BanachLimit.banach_limit
+  have hL : JnBanachLimit L := ⟨hpos, hone, hshift⟩
+  obtain ⟨g, X, hX⟩ := jn_stable_diagonal hy
+  let T := jnBoundedEval (y ∘ g) R fun n => hR (g n)
+  refine jn_of_lower_bounded_pointwise_null
+    (fun k => L.comp ((ContinuousLinearMap.mul ℝ (ℕ →ᵇ ℝ) (jnRademacher k)).comp T)) hδ
+    (fun k => ?_) fun x => jn_banach_rademacher_tendsto_zero hL (T x)
+  -- the `k`-th functional is at least `δ * ‖X k‖` at `X k`, by the block means
+  have hXk : X k ≠ 0 := fun h => by simpa [h] using hX k 1 one_ne_zero
+  refine le_of_mul_le_mul_right (le_trans ?_ ((Real.le_norm_self _).trans
+    (ContinuousLinearMap.le_opNorm _ (X k)))) (norm_pos_iff.2 hXk)
+  refine jn_banach_of_block_means hL (p := 2 ^ (k + 1)) (jnRademacher k * T (X k))
+    fun n hn => ?_
+  have h := (hX k n hn).le
+  simp only [jnRademacherMean, sum_apply, smul_apply, smul_eq_mul, div_mul_eq_mul_div,
+    ← Finset.sum_div] at h
+  rw [le_div_iff₀ (by positivity), mul_comm] at h
+  convert h using 2
+  · simp
+  · rw [mul_apply, add_comm, mul_comm n, jn_rademacher_period]
+    rfl
 
-private theorem jn_not_stable_small
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {δ : ℝ} {z : ℕ → StrongDual ℝ E} (h : ¬JnBlockStable δ z) :
-    ∃ b : JnBlocking, ∀ x : E, ‖x‖ ≤ 1 →
-      ∃ N, ∀ n, N ≤ n → ‖jnBlockApply b z n x‖ < δ := by
-  unfold JnBlockStable at h
-  push Not at h
-  exact h
-
-private theorem jn_stable_block_or_pointwise_null
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (z : ℕ → StrongDual ℝ E) :
-    (∃ b : JnBlocking, JnPointwiseNull (jnBlockApply b z)) ∨
-      ∃ (b : JnBlocking) (δ : ℝ), 0 < δ ∧
-        JnBlockStable δ (jnBlockApply b z) := by
-  classical
-  by_cases hs : ∃ (b : JnBlocking) (δ : ℝ), 0 < δ ∧
-      JnBlockStable δ (jnBlockApply b z)
-  · exact Or.inr hs
-  · left
-    push Not at hs
-    have hsmall : ∀ (base : JnBlocking) (q : ℕ),
-        ∃ next : JnBlocking, ∀ x : E, ‖x‖ ≤ 1 →
-          ∃ N, ∀ n, N ≤ n →
-            ‖jnBlockApply next (jnBlockApply base z) n x‖ <
-              1 / ((q : ℝ) + 1) := by
-      intro base q
-      exact jn_not_stable_small (hs base (1 / ((q : ℝ) + 1)) (by positivity))
-    let next (base : JnBlocking) (q : ℕ) : JnBlocking :=
-      Classical.choose (hsmall base q)
-    let states : ℕ → JnBlocking := fun n =>
-      Nat.rec jnIdBlocking (fun q base => jnBlockingComp base (next base q)) n
-    let step : ℕ → JnBlocking := fun q => next (states q) q
-    have hstates_zero : states 0 = jnIdBlocking := rfl
-    have hstates_succ : ∀ q, states (q + 1) =
-        jnBlockingComp (states q) (step q) := fun q => rfl
-    have hstates_chain : ∀ q, states q = jnBlockingChain step q := by
-      intro q
-      induction q with
-      | zero => rfl
-      | succ q ih =>
-          rw [show q + 1 = q.succ from rfl, hstates_succ q, jnBlockingChain, ih]
-    let diagonal := jnDiagonalBlocking step
-    refine ⟨diagonal, ?_⟩
-    intro x
-    by_cases hx : x = 0
-    · subst x
-      simpa only [map_zero] using
-        (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ => (0 : ℝ))
-          Filter.atTop (nhds 0))
-    · have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
-      let y : E := ‖x‖⁻¹ • x
-      have hy : ‖y‖ ≤ 1 := by
-        have hy_eq : ‖y‖ = 1 := by
-          simp [y, norm_smul, inv_mul_cancel₀ (ne_of_gt hxpos)]
-        exact hy_eq.le
-      apply tendsto_zero_iff_norm_tendsto_zero.mpr
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      obtain ⟨q, hq⟩ := exists_nat_one_div_lt (div_pos hε hxpos)
-      have hnext := Classical.choose_spec (hsmall (states q) q) y hy
-      obtain ⟨N, hN⟩ := hnext
-      have hN' : ∀ i, N ≤ i →
-          ‖jnBlockApply (states (q + 1)) z i y‖ < 1 / ((q : ℝ) + 1) := by
-        intro i hi
-        rw [hstates_succ, jn_blockApply_comp]
-        exact hN i hi
-      let M := max (q + 1) N
-      refine ⟨M, fun n hn => ?_⟩
-      have hqn : q + 1 ≤ n := (le_max_left _ _).trans hn
-      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hqn
-      have hdiag := jn_blockApply_diagonal step z (q + 1) d
-      rw [← hstates_chain (q + 1)] at hdiag
-      have hsmall_diag : ‖jnBlockApply diagonal z n y‖ < 1 / ((q : ℝ) + 1) := by
-        rw [hd]
-        rw [hdiag]
-        apply jn_blockApply_eval_lt
-        intro i hi
-        apply hN' i
-        apply ((le_max_right _ _).trans hn).trans
-        simpa only [hd] using
-          (jn_block_index_le_support (jnBlockingTailChain step (q + 1) d)
-            (q + 1 + d) i hi)
-      rw [dist_zero_right]
-      have hxy : x = ‖x‖ • y := by
-        symm
-        simp [y, smul_smul, mul_inv_cancel₀ (ne_of_gt hxpos)]
-      have hfinal : ‖x‖ * ‖jnBlockApply diagonal z n y‖ < ε := by
-        calc
-        ‖x‖ * ‖jnBlockApply diagonal z n y‖ <
-            ‖x‖ * (1 / ((q : ℝ) + 1)) :=
-          mul_lt_mul_of_pos_left hsmall_diag hxpos
-        _ < ε := by
-          have := mul_lt_mul_of_pos_left hq hxpos
-          calc
-            ‖x‖ * (1 / ((q : ℝ) + 1)) < ‖x‖ * (ε / ‖x‖) := this
-            _ = ε := by
-              rw [div_eq_mul_inv]
-              calc
-                ‖x‖ * (ε * ‖x‖⁻¹) = ε * (‖x‖ * ‖x‖⁻¹) := by ring
-                _ = ε := by rw [mul_inv_cancel₀ hxpos.ne', mul_one]
-      calc
-        ‖‖jnBlockApply diagonal z n x‖‖ = ‖jnBlockApply diagonal z n x‖ := norm_norm _
-        _ = ‖x‖ * ‖jnBlockApply diagonal z n y‖ := by
-          have happ : jnBlockApply diagonal z n x =
-              ‖x‖ • jnBlockApply diagonal z n y := by
-            calc
-              jnBlockApply diagonal z n x =
-                  jnBlockApply diagonal z n (‖x‖ • y) :=
-                congrArg (fun v : E => (jnBlockApply diagonal z n) v) hxy
-              _ = ‖x‖ • jnBlockApply diagonal z n y :=
-                (jnBlockApply diagonal z n).map_smul ‖x‖ y
-          rw [happ, norm_smul, Real.norm_eq_abs,
-            abs_of_nonneg (norm_nonneg x)]
-        _ < ε := hfinal
-
-private theorem jn_l1Lower_linearIndependent
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) :
-    LinearIndependent ℝ x := by
-  rw [linearIndependent_iff]
-  intro a ha
-  have h := hx a
-  rw [ha, norm_zero] at h
-  have hsum_nonneg : 0 ≤ a.sum (fun _ t => |t|) := by
-    apply Finsupp.sum_nonneg
-    exact fun _ _ => abs_nonneg _
-  have hsum : a.sum (fun _ t => |t|) = 0 := by nlinarith
-  apply Finsupp.ext
-  intro i
-  by_cases hi : i ∈ a.support
-  · have hall : ∀ j ∈ a.support, |a j| = 0 := by
-      rw [← Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => abs_nonneg _)]
-      exact hsum
-    exact abs_eq_zero.mp (hall i hi)
-  · change a i = 0
-    simpa only [Finsupp.mem_support_iff, ne_eq, not_not] using hi
-
-private noncomputable def jnL1Basis
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) :
-    Module.Basis ℕ ℝ ↑(Submodule.span ℝ (Set.range x)) :=
-  Module.Basis.span (jn_l1Lower_linearIndependent hc hx)
-
-private noncomputable def jnL1SignLinearMap
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) (m : ℕ) :
-    (Submodule.span ℝ (Set.range x)) →ₗ[ℝ] ℝ :=
-  (jnL1Basis hc hx).constr ℝ (fun i => jnRademacher i m)
-
-private theorem jn_l1SignLinearMap_bound
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) (m : ℕ)
-    (y : Submodule.span ℝ (Set.range x)) :
-    ‖jnL1SignLinearMap hc hx m y‖ ≤ c⁻¹ * ‖y‖ := by
-  let b := jnL1Basis hc hx
-  let a : ℕ →₀ ℝ := b.repr y
-  have hcomb : Finsupp.linearCombination ℝ x a = (y : E) := by
-    have hsub : b.repr.symm a = y := b.repr.symm_apply_apply y
-    have hval := congrArg Subtype.val hsub
-    rw [Finsupp.linearCombination_apply]
-    calc
-      a.sum (fun i t => t • x i) = a.sum (fun i t => t • (b i : E)) := by
-        apply Finsupp.sum_congr
-        intro i hi
-        simp only [b, jnL1Basis, Module.Basis.coe_span_apply]
-      _ = ((a.sum (fun i t => t • b i) : Submodule.span ℝ (Set.range x)) : E) := by
-        exact (map_finsuppSum (Submodule.span ℝ (Set.range x)).subtype a
-          (fun i t => t • b i)).symm
-      _ = (y : E) := by
-        simpa only [Module.Basis.repr_symm_apply, Finsupp.linearCombination_apply] using hval
-  have hsum : a.sum (fun _ t => |t|) ≤ c⁻¹ * ‖y‖ := by
-    apply (le_inv_mul_iff₀ hc).mpr
-    simpa only [hcomb, Submodule.norm_coe] using hx a
-  calc
-    ‖jnL1SignLinearMap hc hx m y‖ =
-        |a.sum (fun i t => t * jnRademacher i m)| := by
-      simp only [Real.norm_eq_abs, jnL1SignLinearMap, Module.Basis.constr_apply, a,
-        b, smul_eq_mul]
-    _ ≤ a.sum (fun _ t => |t|) := by
-      rw [Finsupp.sum, Finsupp.sum]
-      calc
-        |∑ i ∈ a.support, a i * jnRademacher i m| ≤
-            ∑ i ∈ a.support, |a i * jnRademacher i m| :=
-          Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ i ∈ a.support, |a i| := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          simp only [abs_mul, jn_rademacher_apply, abs_pow, abs_neg, abs_one, one_pow, mul_one]
-    _ ≤ c⁻¹ * ‖y‖ := hsum
-
-private noncomputable def jnL1SignFunctional
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) (m : ℕ) :
-    StrongDual ℝ ↑(Submodule.span ℝ (Set.range x)) :=
-  (jnL1SignLinearMap hc hx m).mkContinuous c⁻¹ (jn_l1SignLinearMap_bound hc hx m)
-
-@[simp] private theorem jn_l1SignFunctional_apply
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) (m i : ℕ) :
-    jnL1SignFunctional hc hx m
-        ⟨x i, Submodule.subset_span (Set.mem_range_self i)⟩ = jnRademacher i m := by
-  simp only [jnL1SignFunctional, LinearMap.mkContinuous_apply, jnL1SignLinearMap]
-  rw [show ⟨x i, Submodule.subset_span (Set.mem_range_self i)⟩ =
-      jnL1Basis hc hx i by
-    ext
-    simp only [jnL1Basis, Module.Basis.coe_span_apply]]
-  exact (jnL1Basis hc hx).constr_basis ℝ _ i
-
-private noncomputable def jnL1Extension
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) (m : ℕ) :
-    StrongDual ℝ E :=
-  Classical.choose (exists_extension_norm_eq
-    (Submodule.span ℝ (Set.range x)) (jnL1SignFunctional hc hx m))
-
-@[simp] private theorem jn_l1Extension_apply
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : ℝ} (hc : 0 < c) {x : ℕ → E} (hx : JnL1Lower c x) (m i : ℕ) :
-    jnL1Extension hc hx m (x i) = jnRademacher i m := by
-  rw [show jnL1Extension hc hx m (x i) =
-      jnL1SignFunctional hc hx m
-        ⟨x i, Submodule.subset_span (Set.mem_range_self i)⟩ by
-    let y : Submodule.span ℝ (Set.range x) :=
-      ⟨x i, Submodule.subset_span (Set.mem_range_self i)⟩
-    change Classical.choose (exists_extension_norm_eq
-      (Submodule.span ℝ (Set.range x)) (jnL1SignFunctional hc hx m)) (y : E) =
-        jnL1SignFunctional hc hx m y
-    exact (Classical.choose_spec (exists_extension_norm_eq
-      (Submodule.span ℝ (Set.range x)) (jnL1SignFunctional hc hx m))).1 y]
-  exact jn_l1SignFunctional_apply hc hx m i
-
-private theorem jn_real
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    (hInf : ¬ FiniteDimensional ℝ E) :
+private theorem jn_real [CompleteSpace E] (hInf : ¬ FiniteDimensional ℝ E) :
     ∃ (ψ : ℕ → StrongDual ℝ E), (∀ n, ‖ψ n‖ = 1) ∧
-      ∀ x : E, Filter.Tendsto (fun n => (ψ n) x) Filter.atTop (nhds (0 : ℝ)) := by
-  obtain ⟨R, z, hR, hzbound, hzsep⟩ := jn_exists_separated_dual_sequence hInf
-  have hbounded : Bornology.IsBounded (Set.range z) := by
-    rw [Metric.isBounded_range_iff]
-    refine ⟨2 * R, fun m n => ?_⟩
-    rw [dist_eq_norm]
-    calc
-      ‖z m - z n‖ ≤ ‖z m‖ + ‖z n‖ := norm_sub_le _ _
-      _ ≤ R + R := add_le_add (hzbound m) (hzbound n)
-      _ = 2 * R := by ring
-  obtain ⟨u, hu, hweak | hlower⟩ :=
-    MathlibExt.Analysis.FunctionalAnalysis.RosenthalL1Wanted.rosenthal_l1
-      (𝕜 := ℝ) (E := StrongDual ℝ E) z hbounded
-  · apply jn_of_pointwise_cauchy_subsequence z hzsep u hu
-    intro x
-    apply Metric.cauchySeq_iff.2
-    intro ε hε
-    let f : StrongDual ℝ E →L[ℝ] ℝ :=
-      NormedSpace.inclusionInDoubleDual ℝ E x
-    obtain ⟨N, hN⟩ := hweak f ε hε
-    refine ⟨N, fun m hm n hn => ?_⟩
-    simpa only [f, NormedSpace.dual_def, dist_eq_norm] using hN m n hm hn
-  · obtain ⟨c, hc, hclower⟩ := jn_l1Lower_of_uniform hlower
-    let y : ℕ → StrongDual ℝ E := z ∘ u
-    have hybound : ∀ n, ‖y n‖ ≤ R := fun n => hzbound (u n)
-    rcases jn_stable_block_or_pointwise_null y with hnull | hstable
-    · obtain ⟨b, hbnull⟩ := hnull
-      let w : ℕ → StrongDual ℝ E := jnBlockApply b y
-      have hwlower : ∀ n, c ≤ ‖w n‖ :=
-        jn_l1Lower_norm (jn_block_preserves_l1_lower hclower b)
-      exact jn_of_lower_bounded_pointwise_null w c hc hwlower hbnull
-    · obtain ⟨b, δ, hδ, hbstable⟩ := hstable
-      let w : ℕ → StrongDual ℝ E := jnBlockApply b y
-      have hwbound : ∀ n, ‖w n‖ ≤ R := jn_block_preserves_bound hybound b
-      exact jn_of_stable_block hδ w hwbound hbstable
+      ∀ x : E, Tendsto (fun n => (ψ n) x) atTop (𝓝 (0 : ℝ)) := by
+  have hDual : ¬ FiniteDimensional ℝ (StrongDual ℝ E) := fun _ => hInf <|
+    .of_injective (NormedSpace.inclusionInDoubleDualLi (E := E) ℝ).toLinearMap
+      (NormedSpace.inclusionInDoubleDualLi (E := E) ℝ).injective
+  obtain ⟨R, z, hR, hzbound, hzsep⟩ := exists_seq_norm_le_one_le_norm_sub hDual
+  obtain ⟨u, hu, hweak | ⟨c, hc, hlower⟩⟩ := RosenthalL1Wanted.rosenthal_l1 (𝕜 := ℝ) z
+    (isBounded_iff_forall_norm_le.2 ⟨R, by rintro _ ⟨n, rfl⟩; exact hzbound n⟩)
+  · -- consecutive differences of a pointwise Cauchy subsequence
+    refine jn_of_lower_bounded_pointwise_null (fun n => z (u (n + 1)) - z (u n)) one_pos
+      (fun n => hzsep (hu.injective.ne n.succ_ne_self))
+      fun x => Metric.tendsto_atTop.2 fun ε hε => ?_
+    obtain ⟨N, hN⟩ := hweak (NormedSpace.inclusionInDoubleDual ℝ E x) ε hε
+    exact ⟨N, fun n hn => by simpa using hN (n + 1) n (hn.trans n.le_succ) hn⟩
+  · have hl : c ∈ (jnBounds (z ∘ u)).1 := fun s a => by
+      have h : c * (Finsupp.indicator s fun i _ => a i).sum (fun _ t => |t|) ≤
+        ‖(Finsupp.indicator s fun i _ => a i).sum fun i t => t • z (u i)‖ := hlower _
+      rwa [Finsupp.sum_indicator_index _ (by simp), Finsupp.sum_indicator_index _ (by simp)] at h
+    obtain ⟨δ, y, hδ, hyz, hy⟩ | ⟨w, hw, hw0⟩ := jn_stable_block_or_pointwise_null (z ∘ u)
+    · refine jn_of_stable_block hδ (fun n => (y n).opNorm_le_bound (one_pos.trans hR).le fun x =>
+        ?_) hy
+      have h : (x, R * ‖x‖, 0) ∈ (jnBounds y).2 :=
+        hyz.2 fun i _ => (z (u i)).le_of_opNorm_le (hzbound _) x
+      exact h n n.zero_le
+    · exact jn_of_lower_bounded_pointwise_null w hc (hw c hl) hw0
 
+end Real
 
 /--
 **Josefson–Nissenzweig theorem.** Let $E$ be an infinite-dimensional Banach space over

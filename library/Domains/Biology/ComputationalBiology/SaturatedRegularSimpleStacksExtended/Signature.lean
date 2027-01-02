@@ -92,7 +92,7 @@ theorem famA1_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h 
 /-- **Type $A_2$.**
 
 Source: derived here. -/
-theorem famA2_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA2 a b D) :
+theorem famA2_sig {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : FamA2 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Y, hab3, hY, rfl, hcon⟩ := h
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hBlk, hNl⟩ := hcon
@@ -200,7 +200,7 @@ theorem famA3_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h :
 /-- **Type $A_4$.**
 
 Source: derived here. -/
-theorem famA4_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA4 a b D) :
+theorem famA4_sig {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : FamA4 a b D) :
     degree D a = 1 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Z, hab3, hZ, rfl, hN⟩ := h
   have hbZ : ∀ p ∈ Z, a + 1 ≤ p.1 ∧ p.1 + 2 ≤ p.2 ∧ p.2 < b - 1 := fun p hp => mem_box.mp (hZ hp)
@@ -226,7 +226,7 @@ theorem famA4_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h 
 /-- **Type $A_5$.**
 
 Source: derived here. -/
-theorem famA5_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
+theorem famA5_sig {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 2 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Y, hab3, hY, hnotY, rfl, hcon⟩ := h
   obtain ⟨c, Y₁, R, h1c, hcb, g₁, gR, rfl, hBlk₁, hconR⟩ := hcon
@@ -380,13 +380,13 @@ theorem reflect_span {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) 
 
 theorem reflect_degree_left {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (hab : a < b) :
     degree (reflect a b D) a = degree D (b - 1) := by
-  rw [degree_reflect hD (by omega) le_rfl]
+  rw [degree_reflect hD (by omega)]
   congr 1
   omega
 
 theorem reflect_degree_right {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) (hab : a < b) :
     degree (reflect a b D) (b - 1) = degree D a := by
-  rw [degree_reflect hD (by omega) (by omega)]
+  rw [degree_reflect hD (by omega)]
   congr 1
   omega
 

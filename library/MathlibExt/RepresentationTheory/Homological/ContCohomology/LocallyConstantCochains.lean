@@ -11,6 +11,7 @@ module
 public import MathlibExt.RepresentationTheory.Homological.ContCohomology.InflationDirectSystem
 public import Mathlib.Topology.Algebra.ClopenNhdofOne
 public import Mathlib.Topology.LocallyConstant.Basic
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Continuous cochains with discrete coefficients come from finite quotients

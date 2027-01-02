@@ -2,6 +2,12 @@
 
 Let $p$ be a prime and let $G$ be a group of order $p^n$ with $n \ge 1$. Let $N$ be a normal subgroup of $G$ with $N \ne \{1\}$. Then $N \cap Z(G) \ne \{1\}$, where $Z(G)$ is the center of $G$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Conjugacy class](../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md), for the partition of $N$ into conjugacy classes of $G$
+
 ## Remarks
 
 Mathlib states the corresponding result for every nilpotent group, finite or not, as [`Group.IsNilpotent.inf_center_ne_bot_of_normal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L874 "Group.IsNilpotent.inf_center_ne_bot_of_normal").

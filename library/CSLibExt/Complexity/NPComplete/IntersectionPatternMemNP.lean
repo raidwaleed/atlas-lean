@@ -10,27 +10,25 @@ module
 
 public import CSLibExt.Complexity.NPComplete.IntersectionPatternDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.KFacilityLocationMemNP
-import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
+import Mathlib.Data.Finset.Sum
 import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Nat.Pairing
+import Mathlib.Logic.Equiv.Nat
 
 /-!
 # INTERSECTION PATTERN belongs to NP
 
-A certificate lists binary multiplicities and one bit mask per set. The entry at `(i, j)` is
-checked by SUBSET-SUM using the conjunction of masks `i` and `j`. In particular the verifier
-never expands a multiplicity into that many elements.
+A certificate lists binary multiplicities and one bit mask per set. The verifier accepts a
+decoded matrix and certificate exactly when the matrix equals the table of weighted overlaps
+of the masks. Each overlap sums the multiplicities selected by both masks, without expanding
+them into individual elements.
 
-To bound the number of multiplicities, keep a smallest subset of the original ground set on
+To construct a short certificate for a yes-instance, keep a smallest subset of the ground set on
 which natural weights still realise the given intersections. Distinct subsets of this support
 have different vectors of unweighted intersection counts: a collision would let us transfer
 weight until a support point disappears. Each coordinate is bounded by the corresponding input
@@ -41,12 +39,9 @@ entry, so counting these vectors gives a polynomial bound on the support size.
 
 namespace MetaMathlibExt.Complexity.NPComplete.IntersectionPattern
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.Karp (isPolyTime_ssCheck)
-open Cslib.Complexity.Karp.SSVerify
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 
 /-! ### Compressing the ground set -/
 
@@ -139,40 +134,28 @@ private theorem sparse {n b : ℕ} (C : Fin n → Finset ℕ)
 private abbrev Bits := List Bool
 
 private def overlap (weights : List ℕ) (u v : Bits) : ℕ :=
-  (pick weights (List.zipWith Bool.and u v)).sum
+  ((weights.zip (u.zip v)).map fun t => if t.2.1 && t.2.2 then t.1 else 0).sum
 
 -- One disjoint block of points per position, shared by all masks selecting that position.
 private theorem realise (weights : List ℕ) :
     ∃ F : Bits → Finset ℕ, ∀ u v, (F u ∩ F v).card = overlap weights u v := by
   induction weights with
-  | nil => exact ⟨fun _ => ∅, fun u v => by simp [overlap, pick]⟩
+  | nil => exact ⟨fun _ => ∅, fun u v => by simp [overlap]⟩
   | cons w ws ih =>
     obtain ⟨F, hF⟩ := ih
-    let join := fun s t : Finset ℕ =>
-      (({0} ×ˢ s) ∪ ({1} ×ˢ t) : Finset (ℕ × ℕ)).map Nat.pairEquiv.toEmbedding
-    have hj (s t a b : Finset ℕ) :
-        (join s t ∩ join a b).card = (s ∩ a).card + (t ∩ b).card := by
-      have eq : (({0} ×ˢ s) ∪ ({1} ×ˢ t) : Finset (ℕ × ℕ)) ∩
-          (({0} ×ˢ a) ∪ ({1} ×ˢ b)) = ({0} ×ˢ (s ∩ a)) ∪ ({1} ×ˢ (t ∩ b)) := by
-        ext ⟨i, j⟩
-        simp only [Finset.mem_inter, Finset.mem_union, Finset.mem_product, Finset.mem_singleton]
-        by_cases h : i = 0 <;> simp [h]
-        grind
-      have hd : Disjoint ({0} ×ˢ (s ∩ a) : Finset (ℕ × ℕ)) ({1} ×ˢ (t ∩ b)) := by
-        simp [Finset.disjoint_left]
-        grind
-      unfold join
-      rw [← Finset.map_inter, Finset.card_map, eq, Finset.card_union_of_disjoint hd]
-      simp
-    refine ⟨fun u => join (if u.headD false then Finset.range w else ∅) (F u.tail),
-      fun u v => ?_⟩
-    rw [hj, hF, overlap, overlap, sum_pick_cons]
+    have inter (s t a b : Finset ℕ) :
+        s.disjSum t ∩ a.disjSum b = (s ∩ a).disjSum (t ∩ b) := by
+      ext x
+      cases x <;> simp
+    refine ⟨fun u => ((if u.headD false then Finset.range w else ∅).disjSum (F u.tail)).map
+      Equiv.natSumNatEquivNat.toEmbedding, fun u v => ?_⟩
+    rw [← Finset.map_inter, Finset.card_map, inter, Finset.card_disjSum, hF]
     cases u with
-    | nil => cases v <;> simp
+    | nil => simp [overlap]
     | cons x u =>
       cases v with
-      | nil => simp
-      | cons y v => cases x <;> cases y <;> simp
+      | nil => simp [overlap]
+      | cons y v => cases x <;> cases y <;> simp [overlap]
 
 private theorem overlap_masks (s : Finset ℕ) (w : ℕ → ℕ) (p q : Finset ℕ) :
     overlap (s.toList.map w) (s.toList.map fun a => decide (a ∈ p))
@@ -183,74 +166,32 @@ private theorem overlap_masks (s : Finset ℕ) (w : ℕ → ℕ) (p q : Finset �
     unfold overlap
     induction l with
     | nil => rfl
-    | cons a l ih =>
-      rw [List.map_cons, List.map_cons, List.map_cons, List.zipWith_cons_cons, sum_pick_cons]
-      simpa using ih
+    | cons a l ih => simpa using ih
   rw [aux, ← List.sum_toFinset _ s.nodup_toList, Finset.toList_toFinset]
 
 /-! ### Checking the decoded weights and masks -/
 
 private abbrev Certificate := List ℕ × List Bits
 
-private def Matches (A : IntersectionPatternInstance) (ws : List ℕ) (ms : List Bits) : Prop :=
-  A.length = ms.length ∧ ∀ i < A.length, (A.getD i []).length = ms.length ∧
-    ∀ j < (A.getD i []).length,
-      overlap ws (ms.getD i []) (ms.getD j []) = (A.getD i []).getD j 0
+private def matrixOfMasks (ws : List ℕ) (ms : List Bits) : IntersectionPatternInstance :=
+  ms.map fun u => ms.map fun v => overlap ws u v
 
--- Conjoin the two masks pointwise and run SUBSET-SUM with the entry as target.
-private theorem checkOverlap {α : Type} [BitstringEncoding α] {ws : α → List ℕ}
-    {u v : α → Bits} {t : α → ℕ} (hw : Reads ws) (hu : Reads u) (hv : Reads v) (ht : Reads t) :
-    Checks (fun x => overlap (ws x) (u x) (v x) = t x) := by
-  have hand : PolyRaw (fun p : Bits × Bits => List.zipWith Bool.and p.1 p.2) := by
-    simp only [← List.map_uncurry_zip_eq_zipWith]
-    exact PolyRaw.listMap (f := fun _ => Function.uncurry Bool.and) PolyRaw.zip
-      (PolyRaw.boolOp Bool.and (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.snd.comp PolyRaw.snd))
-  have hc := polyCanonical_list polyCanonical_bool
-  have hd := polyDecodable_list polyDecodable_bool
-  have hp := hand.decodeElim (polyCanonical_prod hc hc) (polyDecodable_prod hd hd) []
-  obtain ⟨W, hW, eW⟩ := BusRouting.Reads.cons ht hw
-  obtain ⟨M, hM, eM⟩ := hu.pair hv
-  obtain ⟨C, hC, eC⟩ := polyCanonical_list polyCanonical_nat
-  refine ⟨_, (polyPair (hW.comp hC) (hM.comp hp)).comp isPolyTime_ssCheck, ?_⟩
-  intro s x h
-  simp only [Function.comp_apply, eC _ _ (eW s x h), bitEncode_cons_eq_encodeSS, eM h,
-    Option.elim_some, ssCheck_encode, overlap]
-
-private theorem checkPoly : Checks (fun z : IntersectionPatternInstance × Certificate =>
-    Matches z.1 z.2.1 z.2.2) := by
-  -- Both the outer traversal of rows and the inner traversal of entries zip with the masks.
-  have byIndex {α : Type} (d : α) (l : List α) (ms : List Bits) (P : α → Bits → Prop) :
-      List.Forall₂ P l ms ↔ l.length = ms.length ∧
-        ∀ i < l.length, P (l.getD i d) (ms.getD i []) := by
-    rw [List.forall₂_iff_get]
-    refine and_congr_right fun hl => ⟨fun h i hi => ?_, fun h i hi hj => ?_⟩
-    · rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ (hl ▸ hi)]
-      exact h i hi (hl ▸ hi)
-    · have hi' := h i hi
-      rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at hi'
-      exact hi'
-  have h : Reads (fun z : IntersectionPatternInstance × Certificate => z) := Reads.self
-  have hp : Checks (fun z : IntersectionPatternInstance × Certificate =>
-      List.Forall₂ (fun row u => List.Forall₂ (fun t v => overlap z.2.1 u v = t) row z.2.2)
-        z.1 z.2.2) := by
-    apply BusRouting.Reads.zip h.fst h.snd.snd
-    apply BusRouting.Reads.zip Reads.self.snd.fst h.snd.snd.lift
-    exact checkOverlap h.snd.fst.lift.lift Reads.self.fst.snd.snd Reads.self.snd.snd
-      Reads.self.snd.fst
-  simpa only [byIndex ([] : List ℕ), byIndex (0 : ℕ), Matches] using hp
+attribute [local fun_prop] PolyRaw.listSum PolyRaw.zip in
+private theorem checkPoly : PolyRaw (fun z : IntersectionPatternInstance × Certificate =>
+    decide (z.1 = matrixOfMasks z.2.1 z.2.2)) := by
+  unfold matrixOfMasks overlap
+  fun_prop
 
 private theorem sound {A : IntersectionPatternInstance} {ws : List ℕ} {ms : List Bits}
-    (hv : Matches A ws ms) : WellFormed A ∧ IntersectionPatternFeasible A := by
-  obtain ⟨hlen, h⟩ := hv
+    (hv : A = matrixOfMasks ws ms) : WellFormed A ∧ IntersectionPatternFeasible A := by
+  subst A
   obtain ⟨F, hF⟩ := realise ws
   constructor
-  · intro row hr
-    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hr
-    have he := (h i hi).1.trans hlen.symm
-    rwa [List.getD_eq_getElem _ _ hi] at he
+  · simp [WellFormed, matrixOfMasks]
   · refine ⟨fun i => F (ms.getD i []), fun i j => ?_⟩
-    rw [hF]
-    exact (h i i.isLt).2 j (by rw [(h i i.isLt).1, ← hlen]; exact j.isLt)
+    have hi : i.val < ms.length := by simpa [matrixOfMasks] using i.isLt
+    have hj : j.val < ms.length := by simpa [matrixOfMasks] using j.isLt
+    simp [hF, matrixOfMasks, hi, hj]
 
 /-! ### A short accepting certificate -/
 
@@ -268,37 +209,36 @@ private theorem certificate_length {ws : List ℕ} {ms : List Bits} {n : ℕ}
         (hwc.trans (Nat.mul_le_mul_right _ hw))) _) (hmc.trans (by gcongr))
     _ ≤ _ := by ring_nf; omega
 
-private theorem complete {x : Bits} {A : IntersectionPatternInstance}
-    (hx : bitDecode x = some A) (hA : WellFormed A) (hf : IntersectionPatternFeasible A) :
-    ∃ c : Certificate, Matches A c.1 c.2 ∧ (bitEncode c).length ≤ 10 * (x.length + 1) ^ 4 := by
+private theorem complete {A : IntersectionPatternInstance}
+    (hA : WellFormed A) (hf : IntersectionPatternFeasible A) :
+    ∃ c : Certificate, A = matrixOfMasks c.1 c.2 ∧
+      (bitEncode c).length ≤ 10 * ((bitEncode A).length + 1) ^ 4 := by
   obtain ⟨C, hC⟩ := hf
-  have hn := decoded_list_length_le hx
-  have row (i : Fin A.length) : A.getD i [] ∈ A := by
-    rw [List.getD_eq_getElem _ _ i.isLt]
-    exact List.getElem_mem _
-  have bound (i j : Fin A.length) : (C i ∩ C j).card < 2 ^ (x.length + 1) := by
-    rw [hC, Nat.size_le.symm]
-    refine KFacilityLocation.size_entry_le hx (row i) ?_
-    have hj : j.val < (A.getD i []).length := by rw [hA _ (row i)]; exact j.isLt
-    rw [List.getD_eq_getElem _ _ hj]
-    exact List.getElem_mem _
+  have hn := length_le_length_bitEncode A
+  have bound (i j : Fin A.length) : (C i ∩ C j).card < 2 ^ ((bitEncode A).length + 1) := by
+    have hr := List.getElem_mem i.isLt
+    have hj : j.val < A[i.val].length := by rw [hA _ hr]; exact j.isLt
+    rw [hC, List.getD_eq_getElem _ _ i.isLt, List.getD_eq_getElem _ _ hj,
+      ← Nat.size_le, ← BinaryNatEncoding.length_bitEncode]
+    have := length_bitEncode_le_of_mem hr
+    have := length_bitEncode_le_of_mem (List.getElem_mem hj)
+    omega
   obtain ⟨s, w, hs, hw, hsum⟩ := sparse C bound
   let ws := s.toList.map w
   let mask := fun i : Fin A.length => s.toList.map fun a => decide (a ∈ C i)
   let ms := List.ofFn mask
   have hm : ms.length = A.length := List.length_ofFn
-  have get (i : Fin A.length) : ms.getD i [] = mask i := by
-    rw [List.getD_eq_getElem _ _ (by rw [hm]; exact i.isLt)]
-    exact List.getElem_ofFn _
   refine ⟨(ws, ms), ?_, ?_⟩
-  · refine ⟨hm.symm, fun i hi => ?_⟩
-    have hl : (A.getD i []).length = A.length := hA _ (row ⟨i, hi⟩)
-    refine ⟨hl.trans hm.symm, fun j hj => ?_⟩
-    rw [get ⟨i, hi⟩, get ⟨j, hl ▸ hj⟩, overlap_masks, hsum, hC]
+  · unfold matrixOfMasks
+    refine List.ext_getElem (by simp [hm]) fun i hi hi' => ?_
+    rw [List.getElem_map]
+    refine List.ext_getElem (by simp [hm, hA _ (List.getElem_mem hi)]) fun j hj hj' => ?_
+    simp only [List.getElem_map, ms, List.getElem_ofFn, mask, ws, overlap_masks, hsum, hC]
+    rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
   · refine certificate_length (hm.le.trans hn) ?_ ?_ ?_
     · simp only [ws, List.length_map, Finset.length_toList]
       apply hs.trans
-      rw [show (x.length + 1) ^ 3 = (x.length + 1) * ((x.length + 1) * (x.length + 1)) by ring]
+      rw [pow_succ', sq]
       gcongr <;> omega
     · intro v hv
       obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hv
@@ -312,13 +252,15 @@ checkable in polynomial time. -/
 public theorem intersectionPattern_mem_NP :
     intersectionPatternDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_list polyDecodable_nat
-  have hm := polyDecodable_list (polyDecodable_list polyDecodable_bool)
-  refine mem_NP_of_checks (good := fun A => WellFormed A ∧ IntersectionPatternFeasible A)
-    (check := fun A c => Matches A c.1 c.2) (polyDecodable_list hn) (polyDecodable_prod hn hm)
-    (Polynomial.C 10 * (Polynomial.X + 1) ^ 4) (fun x => ?_) checkPoly (fun _ _ => sound) ?_
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (polyCanonical_list hc) (polyDecodable_list hd)
+    (polyCanonical_prod hc (polyCanonical_list (polyCanonical_list polyCanonical_bool)))
+    (polyDecodable_prod hd (polyDecodable_list (polyDecodable_list polyDecodable_bool)))
+    (P := fun A => WellFormed A ∧ IntersectionPatternFeasible A) (fun x => ?_) checkPoly
+    (fun _ _ h => sound (of_decide_eq_true h)) (Polynomial.C 10 * (Polynomial.X + 1) ^ 4) ?_
   · cases hx : bitDecode (α := IntersectionPatternInstance) x <;> simp [intersectionPatternDec, hx]
-  · rintro x A hx ⟨hA, hf⟩
-    simpa using complete hx hA hf
+  · rintro A ⟨hA, hf⟩
+    simpa using complete hA hf
 
 end MetaMathlibExt.Complexity.NPComplete.IntersectionPattern

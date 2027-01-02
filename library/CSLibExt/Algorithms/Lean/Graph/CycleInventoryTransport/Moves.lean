@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.Graph.CycleInventoryTransport.Median
 public import Mathlib.Algebra.Group.Fin.Basic
 public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Data.Int.Cast.Lemmas
 import Mathlib.Algebra.Order.Group.Unbundled.Int
 import Mathlib.Tactic.Abel

@@ -165,7 +165,7 @@ canonical spectral order. For every weight `φ`, the zero element belongs to `{x
 theorem Weight.zero_mem_finiteSquareDomain (phi : Weight A) :
     (0 : A) ∈ phi.finiteSquareDomain := by
   have hzero : leftSquare (0 : A) = positiveZero A := by
-    apply Subtype.ext
+    apply Nonneg.ext
     simp only [leftSquare, positiveZero, star_zero, zero_mul]
   change phi.value (leftSquare (0 : A)) < ⊤
   rw [hzero, phi.zero_value]
@@ -174,7 +174,7 @@ theorem Weight.zero_mem_finiteSquareDomain (phi : Weight A) :
 /-- **Star exchanges the adjoint squares.** Let `A` be a nonunital complex C*-algebra with its canonical
 spectral order. For `x ∈ A`, the positive square `(x*)* x*` equals `x x*`. -/
 theorem leftSquare_star (x : A) : leftSquare (star x) = rightSquare x := by
-  apply Subtype.ext
+  apply Nonneg.ext
   simp only [leftSquare, rightSquare, star_star]
 
 /-- **Star invariance of a tracial finite square domain.** Let `A` be a nonunital complex C*-algebra

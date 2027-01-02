@@ -68,19 +68,10 @@ private theorem postcomp_bijective (P : CochainComplex A ℤ) [P.IsKProjective]
     Function.Bijective (fun p : (HomotopyCategory.quotient A (.up ℤ)).obj P ⟶
       (HomotopyCategory.quotient A (.up ℤ)).obj K =>
         p ≫ (HomotopyCategory.quotient A _).map s) := by
-  let := HasDerivedCategory.standard A
-  have hs := isIso_Qh_map s
-  have h := IsKProjective.Qh_map_bijective P
-  rw [← Function.Bijective.of_comp_iff' (h _)]
-  have : (DerivedCategory.Qh.map ∘ fun p : (HomotopyCategory.quotient A (.up ℤ)).obj P ⟶
-      (HomotopyCategory.quotient A (.up ℤ)).obj K => p ≫ (HomotopyCategory.quotient A _).map s) =
-      (fun p => p ≫ DerivedCategory.Qh.map ((HomotopyCategory.quotient A (.up ℤ)).map s)) ∘
-        DerivedCategory.Qh.map := by
-    ext p
-    simp
-  rw [this]
-  exact ((asIso (DerivedCategory.Qh.map
-    ((HomotopyCategory.quotient A (.up ℤ)).map s))).homToEquiv.bijective).comp (h _)
+  have h := IsKProjective.leftOrthogonal P
+  rw [← ObjectProperty.isColocal_trW, ← HomotopyCategory.quasiIso_eq_trW_subcategoryAcyclic] at h
+  exact h _ ((HomotopyCategory.quotient_map_mem_quasiIso_iff s).2
+    (show QuasiIso s by infer_instance))
 
 end CochainComplex
 
@@ -93,34 +84,14 @@ section resolution
 
 variable (n : ℤ)
 
-/-- The canonical truncation of cochain complexes in degrees at most `n`, as a functor. -/
-private noncomputable def truncFunctor : CochainComplex M ℤ ⥤ CochainComplex M ℤ where
-  obj K := K.truncLE n
-  map f := CochainComplex.truncLEMap f n
-  map_id K := HomologicalComplex.truncLEMap_id K _
-  map_comp f g := HomologicalComplex.truncLEMap_comp f g _
-
-/-- The canonical map from the truncation of a cochain complex. -/
-private noncomputable def truncι : truncFunctor n ⟶ 𝟭 (CochainComplex M ℤ) where
-  app K := K.ιTruncLE n
-  naturality _ _ f := CochainComplex.ιTruncLE_naturality f n
-
-private theorem quasiIso_truncι (K : CochainComplex M ℤ) [K.IsStrictlyLE n] :
-    QuasiIso ((truncι n).app K) :=
-  (inferInstance : QuasiIso (K.ιTruncLE n))
-
-private theorem quasiIso_truncFunctor_map {K L : CochainComplex M ℤ} (f : K ⟶ L) [QuasiIso f] :
-    QuasiIso ((truncFunctor n).map f) :=
-  (CochainComplex.quasiIso_truncLEMap_iff f n).2 fun _ _ => inferInstance
-
 variable (r : M ⥤ A) [r.Additive]
 
 /-- The image under `r` of the truncation of a cochain complex. -/
 private noncomputable abbrev truncImage : CochainComplex M ℤ ⥤ CochainComplex A ℤ :=
-  truncFunctor n ⋙ r.mapHomologicalComplex (.up ℤ)
+  (ComplexShape.embeddingUpIntLE n).truncLEFunctor M ⋙ r.mapHomologicalComplex (.up ℤ)
 
 private instance (K : CochainComplex M ℤ) : ((truncImage n r).obj K).IsStrictlyLE n := by
-  dsimp [truncFunctor]
+  change CochainComplex.IsStrictlyLE ((r.mapHomologicalComplex (.up ℤ)).obj (K.truncLE n)) n
   infer_instance
 
 /-- A projective resolution of the image under `r` of the truncation of `K`. -/
@@ -189,6 +160,19 @@ open DerivedCategory
 
 variable [HasDerivedCategory.{w} M] [HasDerivedCategory.{w'} N]
 
+/-- Let `M` and `N` be abelian categories with derived categories, and `F : M ⥤ N` additive.
+If `F` preserves quasi-isomorphisms from the integer-indexed cochain complex `K` to `L` in `M`,
+then it sends any homotopy class from `K` to `L` inverted in the derived category of `M` to one
+inverted in the derived category of `N`. -/
+private theorem isIso_mapHomotopy_of_quasiIso (F : M ⥤ N) [hAdd : F.Additive]
+    {K L : CochainComplex M ℤ}
+    (hF : ∀ f : K ⟶ L, QuasiIso f → QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map f))
+    (g : (HomotopyCategory.quotient M (.up ℤ)).obj K ⟶ (HomotopyCategory.quotient M (.up ℤ)).obj L)
+    (hg : IsIso (Qh.map g)) : IsIso (Qh.map ((F.mapHomotopyCategory (.up ℤ)).map g)) := by
+  obtain ⟨f, rfl⟩ := (HomotopyCategory.quotient M (.up ℤ)).map_surjective g
+  have := hF f (CochainComplex.quasiIso_of_isIso_Qh_map f hg)
+  exact CochainComplex.isIso_Qh_map ((F.mapHomologicalComplex (.up ℤ)).map f)
+
 -- Let `F : M ⥤ N` be an additive functor between abelian categories, and let `LF` be a left derived
 -- functor of the functor induced by `F` on cochain complexes, with counit `α`. Let `a : A ⥤ M` be
 -- an exact functor from an abelian category with enough projectives, with an additive functor `r :
@@ -219,81 +203,42 @@ public theorem isIso_leftDerivedCounit_of_projective_source
   let S : CochainComplex M ℤ ⥤ HomotopyCategory M (.up ℤ) :=
     resFunctor n r ⋙ a.mapHomotopyCategory (.up ℤ)
   let aC := a.mapHomologicalComplex (.up ℤ)
-  let τ : CochainComplex M ℤ ⥤ CochainComplex M ℤ := truncFunctor n
-  let ι (K : CochainComplex M ℤ) : τ.obj K ⟶ K := (truncι n).app K
-  have ι_nat {K L : CochainComplex M ℤ} (f : K ⟶ L) : τ.map f ≫ ι L = ι K ≫ f :=
-    (truncι n).naturality f
+  let τ := (ComplexShape.embeddingUpIntLE n).truncLEFunctor M
   let κ : r.mapHomologicalComplex (.up ℤ) ⋙ aC ≅ 𝟭 _ :=
     NatIso.mapHomologicalComplex c (.up ℤ) ≪≫ Functor.mapHomologicalComplexIdIso M (.up ℤ)
-  let γ (K : CochainComplex M ℤ) : aC.obj (res n r K) ⟶ τ.obj K :=
-    aC.map (resπ n r K) ≫ κ.hom.app (τ.obj K)
-  have hγ (K : CochainComplex M ℤ) : QuasiIso (γ K) := by
-    dsimp only [γ, aC]
-    infer_instance
-  have key {K L : CochainComplex M ℤ} (f : K ⟶ L) : ∃ g : res n r K ⟶ res n r L,
-      S.map f = q.map (aC.map g) ∧ q.map (aC.map g ≫ γ L) = q.map (γ K ≫ τ.map f) := by
-    obtain ⟨g, hg⟩ := (HomotopyCategory.quotient A (.up ℤ)).map_surjective ((resFunctor n r).map f)
-    refine ⟨g, congrArg (a.mapHomotopyCategory (.up ℤ)).map hg.symm, ?_⟩
-    have h : (HomotopyCategory.quotient A (.up ℤ)).map (g ≫ resπ n r L) =
-        (HomotopyCategory.quotient A (.up ℤ)).map (resπ n r K ≫ (truncImage n r).map f) := by
-      rw [Functor.map_comp, Functor.map_comp, hg]
-      exact (resNatTrans n r).naturality f
-    have h' : q.map (aC.map (g ≫ resπ n r L)) =
-        q.map (aC.map (resπ n r K ≫ (truncImage n r).map f)) :=
-      congrArg (a.mapHomotopyCategory (.up ℤ)).map h
-    have h₁ : aC.map g ≫ γ L = aC.map (g ≫ resπ n r L) ≫ κ.hom.app (τ.obj L) := by
-      simp only [γ, aC.map_comp, Category.assoc]
-    have h₂ : γ K ≫ τ.map f =
-        aC.map (resπ n r K ≫ (truncImage n r).map f) ≫ κ.hom.app (τ.obj L) := by
-      have := κ.hom.naturality (τ.map f)
-      simp only [γ, aC.map_comp, Category.assoc]
-      exact congrArg (aC.map (resπ n r K) ≫ ·) this.symm
-    rw [h₁, h₂, q.map_comp, h', ← q.map_comp]
-  let σ : S ⟶ q :=
-    { app K := q.map (γ K ≫ ι K)
-      naturality K L f := by
-        obtain ⟨g, hg, h⟩ := key f
-        have h₁ : (γ K ≫ ι K) ≫ f = (γ K ≫ τ.map f) ≫ ι L := by
-          rw [Category.assoc (γ K), Category.assoc (γ K), ι_nat]
-        have h₂ : q.map (aC.map g ≫ γ L ≫ ι L) = q.map ((γ K ≫ ι K) ≫ f) := by
-          rw [h₁, ← Category.assoc, q.map_comp, h, ← q.map_comp]
-        exact (congrArg (· ≫ q.map (γ L ≫ ι L)) hg).trans
-          ((q.map_comp _ _).symm.trans (h₂.trans (q.map_comp _ _))) }
+  let δ : S ⟶ τ ⋙ q :=
+    Functor.whiskerRight (resNatTrans n r) (a.mapHomotopyCategory (.up ℤ)) ≫
+      Functor.whiskerRight (Functor.whiskerLeft τ κ.hom) q
+  let σ : S ⟶ q := δ ≫ Functor.whiskerRight ((ComplexShape.embeddingUpIntLE n).ιTruncLENatTrans M) q
+  have hδ (K : CochainComplex M ℤ) : IsIso (Qh.map (δ.app K)) := by
+    change IsIso (Qh.map (q.map (aC.map (resπ n r K)) ≫ q.map (κ.hom.app (τ.obj K))))
+    rw [← q.map_comp]
+    dsimp only [aC]
+    exact CochainComplex.isIso_Qh_map _
+  have hQ : (HomologicalComplex.quasiIso M (.up ℤ)).IsInvertedBy (S ⋙ Qh) := by
+    intro K L f hf
+    change QuasiIso f at hf
+    have : QuasiIso (τ.map f) :=
+      (CochainComplex.quasiIso_truncLEMap_iff f n).2 fun _ _ => inferInstance
+    have : IsIso (Qh.map ((τ ⋙ q).map f)) := CochainComplex.isIso_Qh_map (τ.map f)
+    have : IsIso (Qh.map (S.map f) ≫ Qh.map (δ.app L)) := by
+      rw [← Functor.map_comp, δ.naturality, Functor.map_comp]
+      infer_instance
+    exact IsIso.of_isIso_comp_right (Qh.map (S.map f)) (Qh.map (δ.app L))
   have hS (K : CochainComplex M ℤ) (i : ℤ) : good ((aC.obj (res n r K)).X i) :=
     hgood _ inferInstance
   have hle (K : CochainComplex M ℤ) : CochainComplex.IsStrictlyLE (aC.obj (res n r K)) n := by
     dsimp only [aC]
     infer_instance
-  have hQ' {K L : CochainComplex M ℤ} (f : K ⟶ L) (hf : QuasiIso f) (g : res n r K ⟶ res n r L)
-      (h : q.map (aC.map g ≫ γ L) = q.map (γ K ≫ τ.map f)) : QuasiIso (aC.map g) := by
-    have h₁ : QuasiIso (τ.map f) := quasiIso_truncFunctor_map n f
-    have h₂ : IsIso (Qh.map (q.map (aC.map g ≫ γ L))) := by
-      rw [h]
-      exact CochainComplex.isIso_Qh_map _
-    have h₃ := CochainComplex.quasiIso_of_isIso_Qh_map _ h₂
-    exact quasiIso_of_comp_right (aC.map g) (γ L)
-  have hQ : (HomologicalComplex.quasiIso M (.up ℤ)).IsInvertedBy (S ⋙ Qh) := by
-    intro K L f hf
-    obtain ⟨g, hg, h⟩ := key f
-    have := hQ' f hf g h
-    change IsIso (Qh.map (S.map f))
-    rw [hg]
-    exact CochainComplex.isIso_Qh_map _
-  have hΦ : (HomologicalComplex.quasiIso M (.up ℤ)).IsInvertedBy (S ⋙ Φ) := by
-    intro K L f hf
-    obtain ⟨g, hg, h⟩ := key f
-    have : QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map (aC.map g)) :=
-      hF (aC.map g) n (hS K) (hS L) (hQ' f hf g h)
-    change IsIso (Φ.map (S.map f))
-    rw [hg]
-    exact CochainComplex.isIso_Qh_map ((F.mapHomologicalComplex (.up ℤ)).map (aC.map g))
-  have hι : QuasiIso (ι R) := quasiIso_truncι n R
-  have hσ : QuasiIso (γ R ≫ ι R) := quasiIso_comp (γ R) (ι R)
-  have h₁ : IsIso (Qh.map (σ.app R)) := CochainComplex.isIso_Qh_map (γ R ≫ ι R)
-  have h₂ : IsIso (Φ.map (σ.app R)) := by
-    have : QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map (γ R ≫ ι R)) :=
-      hF (γ R ≫ ι R) n (hS R) hR hσ
-    exact CochainComplex.isIso_Qh_map ((F.mapHomologicalComplex (.up ℤ)).map (γ R ≫ ι R))
+  have hΦ : (HomologicalComplex.quasiIso M (.up ℤ)).IsInvertedBy (S ⋙ Φ) :=
+    fun K L f hf => isIso_mapHomotopy_of_quasiIso F (fun g => hF g n (hS K) (hS L))
+      (S.map f) (hQ f hf)
+  have h₁ : IsIso (Qh.map (σ.app R)) := by
+    change IsIso (Qh.map (δ.app R ≫ q.map (R.ιTruncLE n)))
+    rw [Functor.map_comp]
+    exact IsIso.comp_isIso' (hδ R) (CochainComplex.isIso_Qh_map (R.ιTruncLE n))
+  have h₂ : IsIso (Φ.map (σ.app R)) :=
+    isIso_mapHomotopy_of_quasiIso F (fun g => hF g n (hS R) hR) (σ.app R) h₁
   refine Functor.isIso_leftDerivedCounit_of_resolution
     (W := HomologicalComplex.quasiIso M (.up ℤ)) α e e' ε (fun K => ?_) σ hQ hΦ R
   have h : ε.app (q.obj K) = LF.map (e.hom.app K) ≫ α.app K ≫ e'.inv.app K := congr_app hε K

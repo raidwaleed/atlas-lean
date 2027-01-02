@@ -1,4 +1,4 @@
-# Desire for commitment and negative set betweenness characterize uncertain strength of temptation
+# Characterization of uncertain strength of temptation representations
 
 *Setting.* Let $B$ be a finite nonempty set of prizes, $\Delta(B)$ the set of lotteries on $B$, and $\succsim$ a preference on the set of closed nonempty subsets of $\Delta(B)$ (menus).
 
@@ -26,7 +26,7 @@ None beyond the definitions on this page.
 ## Proof depends on
 
 - [One negative state if and only if negative set betweenness](one-negative-state-iff-negative-set-betweenness.md)
-- [Desire for commitment decomposes the positive states](desire-for-commitment-decomposes-positive-states.md)
+- [Decomposition of the positive states under desire for commitment](desire-for-commitment-decomposes-positive-states.md)
 
 ## Sources
 
@@ -36,6 +36,6 @@ None beyond the definitions on this page.
 
         $$V(x) = \sum_i \max_{\beta \in x}[a_i u(\beta) + b_i v(\beta)] - \max_{\beta \in x} v(\beta)$$
 
-        with $a_i, b_i \ge 0$ and $\sum_i a_i = \sum_i b_i = 1$. It then removes every $i$ with $a_i = 0$ by rescaling $v$, and sets $q_i = a_i$, $\gamma_i = b_i / a_i$. If some $i$ with $a_i = 0$ has $b_i = 1$, then every other $b_k = 0$, and $V(x) = \max_{\beta \in x} u(\beta)$: an uncertain strength of temptation representation with $I = 1$ and $\gamma_1 = 0$ (Appendix G).
+        with $a_i, b_i \ge 0$ and $\sum_i a_i = \sum_i b_i = 1$. It then removes every $i$ with $a_i = 0$ by rescaling $v$, and sets $q_i = a_i$, $\gamma_i = b_i / a_i$. Derived here: the remaining $b_i$ have to be rescaled too, so that they again have the sum $1$; this is possible when the $b_i$ with $a_i = 0$ have a sum less than $1$, and when this sum is $1$, every other $b_k = 0$ and $V(x) = \max_{\beta \in x} u(\beta)$. If some $i$ with $a_i = 0$ has $b_i = 1$, then every other $b_k = 0$, and $V(x) = \max_{\beta \in x} u(\beta)$: an uncertain strength of temptation representation with $I = 1$ and $\gamma_1 = 0$ (Appendix G).
 
     - The source writes its preference relation on menus as $\succ$ with weak part $\succeq$; the page writes $\succsim$.

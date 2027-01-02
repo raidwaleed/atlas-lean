@@ -11,15 +11,6 @@ Every edge of the tripartite graph determines the apex $x$ and the difference $a
 
 Derived here, not stated in the cited sources (bipartite form): In this graph, for $x \in \mathbb{Z}/M\mathbb{Z}$ let $M_x = \{(x + a, \, x + 2a) : a \in A\}$ be the $Y$–$Z$ edges of the triangles with apex $x$. The matchings $M_x$ partition the $Y$–$Z$ edges, and each is an induced matching of the bipartite graph between $Y$ and $Z$, so that graph is an $(|A|, M)$-Ruzsa–Szemerédi graph with $M$ vertices on each side; for nonempty $A$ (Behrend's set is nonempty) this gives bipartite Ruzsa–Szemerédi graphs with $r \ge N e^{-C\sqrt{\log N}}$ and $t = 2N + 1$.
 
-## Depends on
-
-- [Ruzsa-Szemerédi graphs: edge sets partitioned into large induced matchings](ruzsa-szemeredi-graphs.md)
-
-## Proof depends on
-
-- [Sets of naturals without three-term progressions](../../../../../Combinatorics/additive-combinatorics/progressions-dense-sets/arithmetic-progressions-and-progression-free-set/is-apof-length-free-three.md)
-- [Behrend's lemma: some sphere contains many lattice points of a cube](../../../../../Combinatorics/additive-combinatorics/progressions-dense-sets/roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/behrend-large-sphere.md)
-
 ## Sources
 
 - Imre Z. Ruzsa, Endre Szemerédi, "Triple systems with no six points carrying three triangles", Combinatorics (Proc. Fifth Hungarian Colloq., Keszthely 1976), Colloq. Math. Soc. János Bolyai 18 (1978).

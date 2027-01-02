@@ -206,14 +206,6 @@ private theorem psi_zero_eq_zero (g : ZMod N → ℝ)
 private noncomputable def Zres (M : ℕ) (c : ZMod M) : ℝ :=
   ∑' m : ℕ, 1 / ((c.val + M * m : ℕ) : ℝ) ^ 2
 
-private theorem summable_Zres (M : ℕ) [NeZero M] (c : ZMod M) :
-    Summable fun m : ℕ => 1 / ((c.val + M * m : ℕ) : ℝ) ^ 2 := by
-  have hinj : Function.Injective fun m : ℕ => c.val + M * m := by
-    intro a b h
-    have hM : 0 < M := Nat.pos_of_ne_zero (NeZero.ne M)
-    simpa [Nat.add_left_cancel_iff, Nat.mul_left_cancel_iff hM] using h
-  exact (summable_one_div_nat_pow.mpr one_lt_two).comp_injective hinj
-
 omit [NeZero N] in
 
 private theorem natCast_mul_eq_of_mod (k : ZMod N) (x : ℕ) :

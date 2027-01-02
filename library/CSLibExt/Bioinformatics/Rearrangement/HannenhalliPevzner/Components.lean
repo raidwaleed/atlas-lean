@@ -63,29 +63,20 @@ theorem gray_ep0 (h : SValid n π) {t : ℕ} (ht : t ≤ n) : gray n π (ep0 n �
   rw [blk_eq]; split_ifs <;> omega
 
 theorem gray_ep1 (h : SValid n π) {t : ℕ} (ht : t ≤ n) : gray n π (ep1 n π t) = ep0 n π t := by
-  unfold gray ep0 ep1
-  rw [img_pos h (by omega)]
-  congr 1
-  rw [blk_eq]; split_ifs <;> omega
+  rw [← gray_ep0 h ht, (matching_gray h).inv _ (ep0_lt h ht)]
 
 /-- Every position is an end of the gray edge through it. -/
 theorem pos_eq_ep (h : SValid n π) {x : ℕ} (hx : x < 2 * n + 2) :
     (x = ep0 n π (chd n π x) ∧ gray n π x = ep1 n π (chd n π x)) ∨
       (x = ep1 n π (chd n π x) ∧ gray n π x = ep0 n π (chd n π x)) := by
-  have ht := chd_le h hx
-  have hi := img_lt h hx
-  have hx' : pos n π (img n π x) = x := pos_img h hx
-  by_cases hev : img n π x % 2 = 0
-  · left
-    have e : img n π x = 2 * chd n π x := by unfold chd; omega
-    have hx0 : x = ep0 n π (chd n π x) := by
-      unfold ep0; rw [← e]; exact hx'.symm
-    exact ⟨hx0, (congrArg (gray n π) hx0).trans (gray_ep0 h ht)⟩
-  · right
-    have e : img n π x = 2 * chd n π x + 1 := by unfold chd; omega
-    have hx1 : x = ep1 n π (chd n π x) := by
-      unfold ep1; rw [← e]; exact hx'.symm
-    exact ⟨hx1, (congrArg (gray n π) hx1).trans (gray_ep1 h ht)⟩
+  have hx' := pos_img h hx
+  unfold gray ep0 ep1 chd
+  rw [blk_eq]
+  split_ifs with hev
+  · rw [show 2 * (img n π x / 2) = img n π x by omega]
+    exact Or.inl ⟨hx'.symm, rfl⟩
+  · rw [show 2 * (img n π x / 2) = img n π x - 1 by omega, Nat.sub_add_cancel (by omega)]
+    exact Or.inr ⟨hx'.symm, rfl⟩
 
 theorem chd_gray (h : SValid n π) {x : ℕ} (hx : x < 2 * n + 2) :
     chd n π (gray n π x) = chd n π x := by
@@ -143,72 +134,37 @@ theorem mem_component_iff (h : SValid n π) (t s : Fin (n + 1)) :
     s ∈ component n π t ↔ Conn (2 * n + 2) (gray n π) (ep0 n π t) (ep0 n π s) := by
   rw [mem_component]
   constructor
-  · intro hr
-    induction hr with
-    | refl => exact Relation.ReflTransGen.refl
-    | @tail s' s'' _ hs ih =>
-      refine ih.trans (Conn.adj ⟨ep0_lt h (by omega), ep0_lt h (by omega), Or.inr ?_⟩)
-      rw [covl_iff_overlap h (ep0_lt h (by omega)) (ep0_lt h (by omega)), chdF_ep0 h,
-        chdF_ep0 h]
-      exact hs
+  · refine Relation.ReflTransGen.lift (fun r : Fin (n + 1) => ep0 n π r) (fun a b hab => ?_) t s
+    have ha := ep0_lt h (Nat.lt_succ_iff.mp a.2)
+    have hb := ep0_lt h (Nat.lt_succ_iff.mp b.2)
+    refine ⟨ha, hb, Or.inr ((covl_iff_overlap h ha hb).mpr ?_)⟩
+    rwa [chdF_ep0 h, chdF_ep0 h]
   · intro hc
-    have key : ∀ y, Conn (2 * n + 2) (gray n π) (ep0 n π t) y →
-        Relation.ReflTransGen (Overlap n π) (chdF n π (ep0 n π t)) (chdF n π y) := by
-      intro y hy
-      induction hy with
-      | refl => exact Relation.ReflTransGen.refl
-      | @tail p q _ hs ih =>
-        obtain ⟨hpN, hqN, hs'⟩ := hs
-        rcases hs' with rfl | hov
-        · rw [chdF_gray h hpN]; exact ih
-        · exact ih.tail ((covl_iff_overlap h hpN hqN).mp hov)
-    have := key _ hc
-    rwa [chdF_ep0, chdF_ep0] at this
+    rw [← chdF_ep0 h t, ← chdF_ep0 h s]
+    refine Relation.ReflTransGen.lift' (chdF n π) (fun p q ⟨hp, hq, hpq⟩ => ?_) _ _ hc
+    rcases hpq with rfl | hov
+    · rw [Function.onFun, chdF_gray h hp]
+    · exact Relation.ReflTransGen.refl.tail ((covl_iff_overlap h hp hq).mp hov)
 
 /-- The positions of the component of a gray edge. -/
 theorem mem_points_component_iff (h : SValid n π) (t : Fin (n + 1)) (x : ℕ) :
     x ∈ points n π (component n π t) ↔
       x < 2 * n + 2 ∧ Conn (2 * n + 2) (gray n π) (ep0 n π t) x := by
-  unfold points
-  simp only [Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton]
+  simp only [points, Finset.mem_biUnion, Finset.mem_insert, Finset.mem_singleton, left_eq, right_eq]
   constructor
   · rintro ⟨s, hs, hx⟩
     rw [mem_component_iff h] at hs
     have hsN : (s : ℕ) ≤ n := Nat.lt_succ_iff.mp s.2
-    have hl : left n π s = ep0 n π s ∨ left n π s = ep1 n π s := by
-      unfold left ep0 ep1; omega
-    have hr : right n π s = ep0 n π s ∨ right n π s = ep1 n π s := by
-      unfold right ep0 ep1; omega
-    have hs1 : Conn (2 * n + 2) (gray n π) (ep0 n π t) (ep1 n π s) := by
+    obtain rfl | rfl : x = ep0 n π s ∨ x = ep1 n π s := by omega
+    · exact ⟨ep0_lt h hsN, hs⟩
+    · refine ⟨ep1_lt h hsN, ?_⟩
       rw [← gray_ep0 h hsN]
       exact hs.partner' (matching_gray h) (ep0_lt h hsN)
-    have hsN' : ep1 n π s < 2 * n + 2 := ep1_lt h hsN
-    rcases hx with rfl | rfl
-    · rcases hl with e | e <;> rw [e]
-      · exact ⟨ep0_lt h hsN, hs⟩
-      · exact ⟨hsN', hs1⟩
-    · rcases hr with e | e <;> rw [e]
-      · exact ⟨ep0_lt h hsN, hs⟩
-      · exact ⟨hsN', hs1⟩
   · rintro ⟨hx, hc⟩
-    refine ⟨chdF n π x, ?_, ?_⟩
-    · rw [mem_component_iff h]
-      have key : ∀ y, Conn (2 * n + 2) (gray n π) (ep0 n π t) y →
-          Conn (2 * n + 2) (gray n π) (ep0 n π t) (ep0 n π (chdF n π y)) := by
-        intro y hy
-        have hyN := hy.lt (ep0_lt h (by omega))
-        rcases pos_eq_ep h hyN with ⟨e1, e2⟩ | ⟨e1, e2⟩
-        · have : ep0 n π (chdF n π y) = y := by rw [chdF_val h hyN]; exact e1.symm
-          rw [this]; exact hy
-        · have : ep0 n π (chdF n π y) = gray n π y := by rw [chdF_val h hyN]; exact e2.symm
-          rw [this]; exact hy.partner' (matching_gray h) hyN
-      exact key x hc
-    · have hl : left n π (chdF n π x) = min (ep0 n π (chd n π x)) (ep1 n π (chd n π x)) := by
-        unfold left ep0 ep1; rw [chdF_val h hx]
-      have hr : right n π (chdF n π x) = max (ep0 n π (chd n π x)) (ep1 n π (chd n π x)) := by
-        unfold right ep0 ep1; rw [chdF_val h hx]
+    refine ⟨chdF n π x, (mem_component_iff h _ _).mpr ?_, ?_⟩ <;> rw [chdF_val h hx] <;>
       rcases pos_eq_ep h hx with ⟨e1, e2⟩ | ⟨e1, e2⟩
-      · rw [hl, hr]; omega
-      · rw [hl, hr]; omega
+    · rwa [← e1]
+    · rw [← e2]; exact hc.partner' (matching_gray h) hx
+    all_goals omega
 
 end Cslib.Bioinformatics.Rearrangement.HannenhalliPevzner

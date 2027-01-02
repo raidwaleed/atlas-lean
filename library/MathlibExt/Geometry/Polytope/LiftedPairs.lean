@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Geometry.Polytope.ProjectiveUniqueness
+import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Matrix.Dual
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -44,39 +46,25 @@ and positive values on the core and on coordinate vectors, and all ties within p
 private lemma Tracks.scale {x y t : ℝ} (h : Tracks x y) (ht : 0 < t) : Tracks x (t * y) :=
   ⟨fun hx => by rw [h.1 hx, mul_zero], fun hx => mul_pos ht (h.2 hx)⟩
 
-private abbrev Ambient (I J : Type) := (I → ℝ) × (J → ℝ)
+private abbrev Ambient (I J : Type) := I ⊕ J → ℝ
 private abbrev Label (A J : Type) := A ⊕ J × Bool
 
 private noncomputable def lifted [DecidableEq J] (a : A → I → ℝ) (q : J → Bool → I → ℝ) :
     Label A J → Ambient I J
-  | .inl x => (a x, 0)
-  | .inr (j, b) => (q j b, Pi.single j 1)
-
-private theorem split_form [Fintype J] (L : Ambient I J →ₗ[ℝ] ℝ) :
-    ∃ (p : I → ℝ) (u : J → ℝ), ∀ x y, L (x, y) = p ⬝ᵥ x + u ⬝ᵥ y := by
-  classical
-  refine ⟨fun i => L (Pi.single i 1, 0), fun j => L (0, Pi.single j 1), fun x y => ?_⟩
-  have hx : (∑ i, x i • (Pi.single i (1 : ℝ), (0 : J → ℝ))) = (x, 0) := by
-    ext <;> simp [Prod.fst_sum, Prod.snd_sum, Finset.sum_apply, Pi.single_apply]
-  have hy : (∑ j, y j • ((0 : I → ℝ), Pi.single j (1 : ℝ))) = (0, y) := by
-    ext <;> simp [Prod.fst_sum, Prod.snd_sum, Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [show (x, y) = (x, (0 : J → ℝ)) + (0, y) by simp, ← hx, ← hy]
-  simp only [map_add, map_sum, map_smul, smul_eq_mul, dotProduct, mul_comm]
+  | .inl x => Sum.elim (a x) 0
+  | .inr (j, b) => Sum.elim (q j b) (Pi.single j 1)
 
 variable [Fintype J]
 
-private noncomputable def row (p : I → ℝ) (u : J → ℝ) : Ambient I J →ₗ[ℝ] ℝ :=
-  (dotProductBilin ℝ ℝ p).coprod (dotProductBilin ℝ ℝ u)
+/-- A row `w` acts on a vector `x` at height zero through its `I` coordinates alone. -/
+private lemma row_core (w : Ambient I J) (x : I → ℝ) :
+    w ⬝ᵥ Sum.elim x 0 = (w ∘ .inl) ⬝ᵥ x := by simp [dotProduct]
 
-private lemma row_core (p : I → ℝ) (u : J → ℝ) (x : I → ℝ) :
-    row p u (x, 0) = p ⬝ᵥ x := by
-  change p ⬝ᵥ x + u ⬝ᵥ (0 : J → ℝ) = _
-  simp
-
-private lemma row_pair [DecidableEq J] (p : I → ℝ) (u : J → ℝ) (x : I → ℝ) (j : J) :
-    row p u (x, Pi.single j 1) = p ⬝ᵥ x + u j := by
-  change p ⬝ᵥ x + u ⬝ᵥ Pi.single j 1 = _
-  rw [dotProduct_single_one]
+/-- On a vector `x` whose only nonzero height is one, in coordinate `j`, a row `w` adds its
+entry at `j` to its value on `x`. -/
+private lemma row_pair [DecidableEq J] (w : Ambient I J) (x : I → ℝ) (j : J) :
+    w ⬝ᵥ Sum.elim x (Pi.single j 1) = (w ∘ .inl) ⬝ᵥ x + w (.inr j) := by
+  simp [dotProduct, Pi.single_apply]
 
 variable [DecidableEq I]
 
@@ -93,27 +81,21 @@ private theorem tracks_axes {q q' : J → Bool → I → ℝ} (axes : Axes q)
   · funext k
     by_cases h : k = i
     · simp [h]
-    rw [Pi.single_apply, ite_eq_right h]
-    exact (hq j true k).1 (by simp [hj, h])
+    simpa [h] using (hq j true k).1 (by simp [hj, h])
   · exact funext fun k => (hq j false k).1 (by simp [hj'])
 
-omit [Fintype I] [Fintype J] in
-private theorem spans [Finite I] [Finite J] [DecidableEq J]
-    {q q' : J → Bool → I → ℝ} (axes : Axes q)
-    (hq : ∀ j b i, Tracks (q j b i) (q' j b i)) (L : Ambient I J →ₗ[ℝ] ℝ)
-    (h : ∀ j b, L (q' j b, Pi.single j 1) = 0) : L = 0 := by
-  let := Fintype.ofFinite I
-  let := Fintype.ofFinite J
-  obtain ⟨p, u, he⟩ := split_form L
-  simp only [he, dotProduct_single_one] at h
-  have hp : p = 0 := by
-    funext i
+/-- If the pairs `q` contain every coordinate vector paired with zero and `q'` tracks `q`
+entrywise, a row vanishing on all lifted pairs of `q'` is zero. -/
+private theorem spans [DecidableEq J] {q q' : J → Bool → I → ℝ} (axes : Axes q)
+    (hq : ∀ j b i, Tracks (q j b i) (q' j b i)) (w : Ambient I J)
+    (h : ∀ j b, w ⬝ᵥ Sum.elim (q' j b) (Pi.single j 1) = 0) : w = 0 := by
+  simp only [row_pair] at h
+  have hp : w ∘ .inl = 0 := funext fun i => by
     obtain ⟨j, t, ht, _, _, hj, hj'⟩ := tracks_axes axes hq i
     have hh := (h j true).trans (h j false).symm
     rw [hj, hj', add_left_inj, dotProduct_single, dotProduct_zero] at hh
     exact (mul_eq_zero.mp hh).resolve_right ht.ne'
-  have hu : u = 0 := funext fun j => by simpa [hp] using h j true
-  exact LinearMap.ext fun ⟨x, y⟩ => by simp [he, hp, hu]
+  exact funext (Sum.rec (congrFun hp) fun j => by simpa [hp] using h j true)
 
 private noncomputable def floorRow (p : I → ℝ) (q : J → Bool → I → ℝ) (j : J) :=
   -min (p ⬝ᵥ q j true) (p ⬝ᵥ q j false)
@@ -121,10 +103,7 @@ private noncomputable def floorRow (p : I → ℝ) (q : J → Bool → I → ℝ
 omit [DecidableEq I] [Fintype J] in
 private lemma above_floor (p : I → ℝ) (q : J → Bool → I → ℝ) (j : J) (b : Bool) :
     0 ≤ p ⬝ᵥ q j b + floorRow p q j := by
-  rw [floorRow, ← sub_eq_add_neg, sub_nonneg]
-  cases b
-  · exact min_le_right _ _
-  · exact min_le_left _ _
+  cases b <;> simp [floorRow]
 
 omit [Fintype J] in
 /-- The subtracted minimum recovers ties. The distinguished axis pairs also detect
@@ -137,14 +116,14 @@ private theorem recover [Finite J] [DecidableEq J] {a a' : A → I → ℝ}
     PreservesRows a a' q q' := by
   let := Fintype.ofFinite J
   refine ⟨ha, hq, fun p hp => ?_⟩
-  obtain ⟨K, hK⟩ := h (row p (floorRow p q)) (by
+  obtain ⟨K, hK⟩ := h (dotProductEquiv ℝ _ (Sum.elim p (floorRow p q))) (by
     rintro (x | ⟨j, b⟩)
-    · rw [lifted, row_core]; exact hp x
-    · rw [lifted, row_pair]; exact above_floor _ _ _ _)
-  obtain ⟨r, u, hru⟩ := split_form K
-  have H (j) (b) : Tracks (p ⬝ᵥ q j b + floorRow p q j) (r ⬝ᵥ q' j b + u j) := by
-    simpa only [lifted, row_pair, hru, dotProduct_single_one] using hK (.inr (j, b))
-  refine ⟨r, fun i => ?_, fun x => ?_, fun j hj => ?_⟩
+    · simpa [lifted, row_core] using hp x
+    · simpa [lifted, row_pair] using above_floor p q j b)
+  obtain ⟨w, rfl⟩ := (dotProductEquiv ℝ _).surjective K
+  have H (j) (b) : Tracks (p ⬝ᵥ q j b + floorRow p q j) ((w ∘ .inl) ⬝ᵥ q' j b + w (.inr j)) := by
+    simpa [lifted, row_pair] using hK (.inr (j, b))
+  refine ⟨w ∘ .inl, fun i => ?_, fun x => ?_, fun j hj => ?_⟩
   · obtain ⟨j, t, ht, hj, hz, hj', hz'⟩ := tracks_axes axes hq i
     have h₁ := H j true
     have h₂ := H j false
@@ -158,21 +137,28 @@ private theorem recover [Finite J] [DecidableEq J] {a a' : A → I → ℝ}
       have hh := h₁.2 (by simpa [min_eq_right hi.le] using hi)
       rw [h₂.1 (by simp [min_eq_right hi.le]), add_zero] at hh
       exact pos_of_mul_pos_left hh ht.le
-  · simpa only [lifted, row_core, hru, dotProduct_zero, add_zero] using hK (.inl x)
+  · simpa [lifted, row_core] using hK (.inl x)
   · exact add_right_cancel (((H j true).1 (by simp [floorRow, hj])).trans
       ((H j false).1 (by simp [floorRow, hj])).symm)
 
 omit [Fintype I] [Fintype J] in
+/-- If the pairs `q` contain every coordinate vector paired with zero and `q'` tracks `q`
+entrywise, a linear endomorphism whose range contains a positive multiple of each lifted
+pair of `q'` is bijective. -/
 private theorem isEquiv [Finite I] [Finite J] [DecidableEq J]
     {q q' : J → Bool → I → ℝ} (axes : Axes q)
     (hq : ∀ j b i, Tracks (q j b i) (q' j b i)) (M : Ambient I J →ₗ[ℝ] Ambient I J)
-    (h : ∀ j b, (q' j b, Pi.single j 1) ∈ M.range) : Function.Bijective M := by
-  have hs : Function.Surjective M := by
-    rw [← LinearMap.range_eq_top]
-    by_contra hn
-    obtain ⟨L, hL, hk⟩ := M.range.exists_le_ker_of_lt_top (lt_top_iff_ne_top.mpr hn)
-    exact hL (spans axes hq L fun j b => hk (h j b))
-  exact ⟨(LinearMap.injective_iff_surjective_of_finrank_eq_finrank rfl).mpr hs, hs⟩
+    (h : ∀ j b, ∃ v, ∃ t : ℝ, 0 < t ∧ M v = t • Sum.elim (q' j b) (Pi.single j 1)) :
+    Function.Bijective M := by
+  let := Fintype.ofFinite I
+  let := Fintype.ofFinite J
+  have hs : Function.Surjective M := LinearMap.dualMap_injective_iff.mp <|
+    (injective_iff_map_eq_zero _).mpr <| (dotProductEquiv ℝ _).surjective.forall.mpr fun w hw => by
+      rw [spans axes hq w fun j b => ?_, map_zero]
+      obtain ⟨v, t, ht, hv⟩ := h j b
+      have := LinearMap.congr_fun hw v
+      simpa [hv, ht.ne'] using this
+  exact ⟨LinearMap.injective_iff_surjective.mpr hs, hs⟩
 
 omit [Fintype J] in
 /-- Transfer the coordinate rows first. Their values are coordinates in the second
@@ -184,51 +170,32 @@ private theorem normalize [Finite J] [DecidableEq J] {a : A → I → ℝ} {q : 
       ∃ K : Ambient I J →ₗ[ℝ] ℝ, ∀ z, Tracks (L (lifted a q z)) (K (Y z))) :
     ∃ (a' : A → I → ℝ) (q' : J → Bool → I → ℝ) (M : Ambient I J ≃ₗ[ℝ] Ambient I J),
       PreservesRows a a' q q' ∧ ∀ z, ∃ t : ℝ, 0 < t ∧ M (Y z) = t • lifted a' q' z := by
-  have first (i : I) := h ((LinearMap.proj i).comp (LinearMap.fst ℝ _ _)) (by
-    rintro (x | ⟨j, b⟩)
-    · exact ha x i
-    · exact hq j b i)
-  have second (j : J) := h ((LinearMap.proj j).comp (LinearMap.snd ℝ _ _)) (by
-    rintro (x | ⟨k, b⟩)
-    · exact le_rfl
-    · change 0 ≤ (Pi.single k 1 : J → ℝ) j
-      rw [Pi.single_apply]; split <;> simp)
-  choose f hf using first
-  choose g hg using second
-  let M := (LinearMap.pi f).prod (LinearMap.pi g)
-  let s := fun j b => g j (Y (.inr (j, b)))
-  have hs (j) (b) : 0 < s j b := (hg j (.inr (j, b))).2 (by simp [lifted])
-  let a' := fun x i => f i (Y (.inl x))
-  let q' := fun j b i => (s j b)⁻¹ * f i (Y (.inr (j, b)))
+  choose f hf using fun k => h (LinearMap.proj k) (by
+    rintro (x | ⟨j, b⟩) <;> cases k <;> simp [lifted, ha, hq, Pi.single_apply, ite_nonneg])
+  let s := fun j b => f (.inr j) (Y (.inr (j, b)))
+  have hs (j) (b) : 0 < s j b := (hf (.inr j) (.inr (j, b))).2 (by simp [lifted])
+  let a' := fun x i => f (.inl i) (Y (.inl x))
+  let q' := fun j b i => (s j b)⁻¹ * f (.inl i) (Y (.inr (j, b)))
   have hq' (j b i) : Tracks (q j b i) (q' j b i) :=
-    (hf i (.inr (j, b))).scale (inv_pos.mpr (hs j b))
-  have eq (z) : ∃ t : ℝ, 0 < t ∧ M (Y z) = t • lifted a' q' z := by
+    (hf (.inl i) (.inr (j, b))).scale (inv_pos.mpr (hs j b))
+  have eq (z) : ∃ t : ℝ, 0 < t ∧ LinearMap.pi f (Y z) = t • lifted a' q' z := by
     rcases z with x | ⟨j, b⟩
     · refine ⟨1, one_pos, ?_⟩
       rw [one_smul]
-      exact Prod.ext rfl (funext fun k => (hg k (.inl x)).1 rfl)
-    refine ⟨s j b, hs j b, Prod.ext (funext fun i => ?_) (funext fun k => ?_)⟩
+      exact funext (Sum.rec (fun _ => rfl) fun k => (hf (.inr k) (.inl x)).1 rfl)
+    refine ⟨s j b, hs j b, funext (Sum.rec (fun i => ?_) fun k => ?_)⟩
     · exact (mul_inv_cancel_left₀ (hs j b).ne' _).symm
-    change g k (Y (.inr (j, b))) = s j b * (Pi.single j 1 : J → ℝ) k
     by_cases e : k = j
-    · simp [e, s]
-    rw [Pi.single_apply, ite_eq_right e, mul_zero]
-    exact (hg k (.inr (j, b))).1 (by simp [lifted, e])
-  let e := LinearEquiv.ofBijective M (isEquiv axes hq' M (by
-    intro j b
-    obtain ⟨t, ht, he⟩ := eq (.inr (j, b))
-    exact ⟨t⁻¹ • Y (.inr (j, b)), by rw [map_smul, he, inv_smul_smul₀ ht.ne']; rfl⟩))
-  refine ⟨a', q', e, recover axes (fun x i => hf i (.inl x)) hq' ?_, eq⟩
-  intro L hL
+    · simp [e, s, lifted]
+    simpa [lifted, e] using (hf (.inr k) (.inr (j, b))).1 (by simp [lifted, e])
+  let e := LinearEquiv.ofBijective _ (isEquiv axes hq' _ fun j b => ⟨_, eq (.inr (j, b))⟩)
+  refine ⟨a', q', e, recover axes (fun x i => hf (.inl i) (.inl x)) hq' fun L hL => ?_, eq⟩
   obtain ⟨K, hK⟩ := h L hL
   refine ⟨K.comp e.symm.toLinearMap, fun z => ?_⟩
   obtain ⟨t, ht, he⟩ := eq z
   have hz : e.symm (lifted a' q' z) = t⁻¹ • Y z := by
-    apply e.injective
-    rw [e.apply_symm_apply, map_smul, LinearEquiv.ofBijective_apply, he, inv_smul_smul₀ ht.ne']
-  change Tracks _ (K (e.symm _))
-  rw [hz, map_smul, smul_eq_mul]
-  exact (hK z).scale (inv_pos.mpr ht)
+    rw [e.symm_apply_eq, map_smul, eq_inv_smul_iff₀ ht.ne']; exact he.symm
+  simpa [hz] using (hK z).scale (inv_pos.mpr ht)
 
 /-- **Projective uniqueness by lifting pairs.** In a finite set of coordinates `I`, take a
 nonempty finite family `a` of nonnegative core vectors exposed by individual rows, with a
@@ -254,58 +221,60 @@ public theorem exists_projectivelyUnique_of_pairs [Fintype A] [Nonempty A] {d : 
   classical
   obtain ⟨p, hp⟩ := positive
   let X := lifted a q
-  have hp' (z) : 0 < row p (fun j => floorRow p q j + 1) (X z) := by
-    rcases z with x | ⟨j, b⟩
-    · unfold X; rw [lifted, row_core]; exact hp x
-    change 0 < row _ _ (q j b, Pi.single j 1)
-    rw [row_pair, ← add_assoc]
-    exact add_pos_of_nonneg_of_pos (above_floor ..) one_pos
+  let R (r : I → ℝ) (u : J → ℝ) := dotProductEquiv ℝ _ (Sum.elim r u)
+  have core (r u x) : R r u (X (.inl x)) = r ⬝ᵥ a x := by simp [R, X, lifted]
+  have pair (r u j b) : R r u (X (.inr (j, b))) = r ⬝ᵥ q j b + u j := by
+    simp [R, X, lifted]
+  have gap (r j b) : 0 < r ⬝ᵥ q j b + (floorRow r q j + 1) := by
+    linarith [above_floor r q j b]
   have hex (z) : ∃ L : Ambient I J →ₗ[ℝ] ℝ, L (X z) = 0 ∧ ∀ w, w ≠ z → 0 < L (X w) := by
     rcases z with x | ⟨j, b⟩
     · obtain ⟨r, hr, hr'⟩ := expose x
-      refine ⟨row r (fun k => floorRow r q k + 1), (row_core ..).trans hr, ?_⟩
+      refine ⟨R r fun k => floorRow r q k + 1, (core ..).trans hr, ?_⟩
       rintro (y | ⟨k, c⟩) hn
-      · unfold X; rw [lifted, row_core]; exact hr' y (mt (congrArg Sum.inl) hn)
-      unfold X; rw [lifted, row_pair, ← add_assoc]
-      exact add_pos_of_nonneg_of_pos (above_floor ..) one_pos
+      · rw [core]; exact hr' y (mt (congrArg Sum.inl) hn)
+      · rw [pair]; exact gap r k c
     obtain ⟨r, hr, hr'⟩ := order j b
-    let u := fun k => if k = j then -(r ⬝ᵥ q j b) else floorRow r q k + 1
-    refine ⟨row r u, by simp [X, lifted, row_pair, u], ?_⟩
+    refine ⟨R r fun k => if k = j then -(r ⬝ᵥ q j b) else floorRow r q k + 1,
+      by simp [pair], ?_⟩
     rintro (y | ⟨k, c⟩) hn
-    · unfold X; rw [lifted, row_core]; exact hr y
-    unfold X; rw [lifted, row_pair]
-    by_cases h : k = j
+    · rw [core]; exact hr y
+    rw [pair]
+    split_ifs with h
     · subst k
-      have hc : c = !b := by cases b <;> cases c <;> simp_all only [ne_eq, not_true_eq_false,
-        Bool.not_false, Bool.not_true]
-      simpa [u, hc, ← sub_eq_add_neg] using sub_pos.mpr hr'
-    rw [show u k = floorRow r q k + 1 by simp [u, h], ← add_assoc]
-    exact add_pos_of_nonneg_of_pos (above_floor ..) one_pos
+      have hc : c = !b := Bool.eq_not.mpr fun hc => hn (by rw [hc])
+      rw [hc]
+      linarith
+    · exact gap r k c
   have self (j b i) : Tracks (q j b i) (q j b i) := ⟨id, id⟩
   suffices ∃ V : Finset (EuclideanSpace ℝ (Fin d)), IsPolytopeVertexSet V ∧
       IsProjectivelyUnique V ∧ V.card = Fintype.card (Label A J) by simpa [Label] using this
-  apply exists_projectivelyUnique_of_rigid X (by simp [Ambient, finrank_prod, hd])
-    (fun L hL => spans axes self L fun j b => hL (.inr (j, b))) _ hp' hex
+  apply exists_projectivelyUnique_of_rigid X (by simp [Ambient, hd])
+    ((dotProductEquiv ℝ _).surjective.forall.mpr fun w hw => by
+      rw [spans axes self w fun j b => hw (.inr (j, b)), map_zero])
+    (R p fun j => floorRow p q j + 1) (by
+      rintro (x | ⟨j, b⟩)
+      · rw [core]; exact hp x
+      · rw [pair]; exact gap p j b) hex
   intro Y hY
   obtain ⟨a', q', e, he, he'⟩ := normalize axes ha hq Y hY
   obtain ⟨D, hD, hD'⟩ := rigid a' q' he
   choose s hs hs' using hD'
-  let M := D.prodMap (LinearMap.mulLeft ℝ s)
-  have hm (j b) : M (q' j b, Pi.single j 1) = s j • (q j b, Pi.single j 1) := by
-    refine Prod.ext (hs' j b) (funext fun k => ?_)
-    change s k * (Pi.single j 1 : J → ℝ) k = s j * (Pi.single j 1 : J → ℝ) k
-    by_cases h : k = j <;> simp [h]
-  have hb := isEquiv axes self M (by
-    intro j b
-    exact ⟨(s j)⁻¹ • (q' j b, Pi.single j 1), by rw [map_smul, hm, inv_smul_smul₀ (hs j).ne']⟩)
+  let M : Ambient I J →ₗ[ℝ] Ambient I J := .pi <| Sum.elim
+    (fun i => .proj i ∘ₗ D ∘ₗ .funLeft ℝ ℝ .inl) fun j => s j • .proj (.inr j)
+  have hm (j b) : M (Sum.elim (q' j b) (Pi.single j 1)) =
+      s j • Sum.elim (q j b) (Pi.single j 1) := by
+    refine funext (Sum.rec (congrFun (hs' j b)) fun k => ?_)
+    by_cases h : k = j <;> simp [M, h]
+  have hb := isEquiv axes self M fun j b => ⟨_, s j, hs j, hm j b⟩
   refine ⟨e.trans (LinearEquiv.ofBijective M hb), fun z => ?_⟩
   obtain ⟨t, ht, h⟩ := he' z
   simp only [LinearEquiv.trans_apply, LinearEquiv.ofBijective_apply, h, map_smul]
   rcases z with x | ⟨j, b⟩
   · obtain ⟨r, hr, h⟩ := hD x
     refine ⟨t * r, mul_pos ht hr, ?_⟩
-    change t • (D (a' x), s * 0) = _
-    simp [X, lifted, h, mul_smul]
-  exact ⟨t * s j, mul_pos ht (hs j), by unfold X; rw [lifted, lifted, hm, mul_smul]⟩
+    rw [mul_smul]
+    exact congrArg (t • ·) (funext (Sum.rec (congrFun h) fun k => by simp [M, X, lifted]))
+  exact ⟨t * s j, mul_pos ht (hs j), by simp only [X, lifted, hm, mul_smul]⟩
 
 end MathlibExt.Geometry.Polytope.ProjectiveRigidity

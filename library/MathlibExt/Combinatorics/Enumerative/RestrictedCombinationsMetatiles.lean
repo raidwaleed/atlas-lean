@@ -151,81 +151,34 @@ private theorem compCount_zero (A : Finset ℕ) : compCount A 0 = 1 := by
     Composition.ext (by rw [c.blocks_eq_nil.mpr rfl, (Composition.ones 0).blocks_eq_nil.mpr rfl])
   simp [hc]
 
-private theorem tail_sum {N j : ℕ} (c : Composition N) (hj : 0 < j) (h : c.blocks.headI = j) :
-    c.blocks.tail.sum = N - j := by
-  have hs := c.blocks_sum
-  cases hb : c.blocks with
-  | nil => rw [hb] at h; simp at h; omega
-  | cons b l =>
-    rw [hb] at h hs
-    simp only [List.headI_cons] at h
-    simp only [List.sum_cons] at hs
-    simp only [List.tail_cons]
-    omega
-
 -- Sort the compositions of `N` by their first part.
 private theorem compCount_rec (A : Finset ℕ) {N : ℕ} (hN : 0 < N) :
     compCount A N =
       ∑ j ∈ Finset.Ioc 0 N, (if j ∈ A then 1 else 0) * compCount A (N - j) := by
-  classical
-  have H : ∀ c ∈ (Finset.univ : Finset (Composition N)).filter
-      (fun c => ∀ b ∈ c.blocks, b ∈ A), c.blocks.headI ∈ Finset.Ioc 0 N := by
-    intro c _
-    have hs := c.blocks_sum
-    cases hb : c.blocks with
-    | nil => rw [hb] at hs; simp at hs; omega
-    | cons b l =>
-      have hpos := c.blocks_pos (show b ∈ c.blocks by simp [hb])
-      rw [hb, List.sum_cons] at hs
-      simp only [List.headI_cons, Finset.mem_Ioc]
-      omega
-  rw [compCount_eq_card, Finset.card_eq_sum_card_fiberwise H]
-  refine Finset.sum_congr rfl fun j hj => ?_
-  obtain ⟨hj0, hjN⟩ := Finset.mem_Ioc.mp hj
-  split_ifs with hjA
-  · rw [one_mul, compCount_eq_card]
-    refine Finset.card_bij'
-      (fun c hc => (⟨c.blocks.tail, fun h => c.blocks_pos (List.mem_of_mem_tail h),
-        tail_sum c hj0 (Finset.mem_filter.mp hc).2⟩ : Composition (N - j)))
-      (fun c _ => (⟨j :: c.blocks, fun h => by
-          rcases List.mem_cons.mp h with rfl | h
-          · exact hj0
-          · exact c.blocks_pos h,
-        by rw [List.sum_cons, c.blocks_sum]; omega⟩ : Composition N)) ?_ ?_ ?_ ?_
-    · intro c hc
-      obtain ⟨hc1, -⟩ := Finset.mem_filter.mp hc
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc1 ⊢
-      exact fun b hb => hc1 b (List.mem_of_mem_tail hb)
-    · intro c hc
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
-      refine ⟨fun b hb => ?_, rfl⟩
-      rcases List.mem_cons.mp hb with rfl | hb
-      · exact hjA
-      · exact hc b hb
-    · intro c hc
-      obtain ⟨-, hhead⟩ := Finset.mem_filter.mp hc
-      apply Composition.ext
-      change j :: c.blocks.tail = c.blocks
-      have hs := c.blocks_sum
-      obtain ⟨b, l, hb⟩ : ∃ b l, c.blocks = b :: l := by
-        cases h : c.blocks with
-        | nil => rw [h] at hhead hs; simp at hhead hs; omega
-        | cons b l => exact ⟨b, l, rfl⟩
-      rw [hb] at hhead ⊢
-      simp only [List.headI_cons] at hhead
-      simp [hhead]
-    · intro c _
-      rfl
-  · rw [zero_mul, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro c hc hhead
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc
-    have hs := c.blocks_sum
-    cases hb : c.blocks with
-    | nil => rw [hb] at hhead; simp at hhead; omega
-    | cons b l =>
-      rw [hb] at hhead
-      simp only [List.headI_cons] at hhead
-      exact hjA (hhead ▸ hc b (by simp [hb]))
+  simp only [ite_mul, one_mul, zero_mul, ← Finset.sum_filter, compCount_eq_card]
+  rw [← Finset.card_sigma (σ := fun j => Composition (N - j))]
+  symm
+  refine Finset.card_bij (fun x hx =>
+    let hj := Finset.mem_Ioc.mp (Finset.mem_filter.mp (Finset.mem_sigma.mp hx).1).1
+    ((Composition.single x.1 hj.1).append x.2).cast (Nat.add_sub_of_le hj.2)) ?_ ?_ ?_
+  · intro x hx
+    obtain ⟨hj, hc⟩ := Finset.mem_sigma.mp hx
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, List.forall_mem_cons.mpr
+      ⟨(Finset.mem_filter.mp hj).2, (Finset.mem_filter.mp hc).2⟩⟩
+  · rintro ⟨j, c⟩ _ ⟨k, d⟩ _ h
+    have he : j :: c.blocks = k :: d.blocks := congrArg Composition.blocks h
+    obtain ⟨rfl, hcd⟩ := List.cons.inj he
+    rw [Composition.ext hcd]
+  · intro c hc
+    obtain ⟨j, l, hl⟩ := List.exists_cons_of_ne_nil (mt c.blocks_eq_nil.mp hN.ne')
+    have hpos : ∀ b ∈ c.blocks, 0 < b := fun _ => c.blocks_pos
+    have hA := (Finset.mem_filter.mp hc).2
+    have hsum := c.blocks_sum
+    rw [hl, List.forall_mem_cons] at hpos hA
+    rw [hl, List.sum_cons] at hsum
+    refine ⟨⟨j, ⟨l, fun h => hpos.2 _ h, by omega⟩⟩, ?_, Composition.ext hl.symm⟩
+    simp only [Finset.mem_sigma, Finset.mem_filter, Finset.mem_Ioc, Finset.mem_univ, true_and]
+    exact ⟨⟨⟨hpos.1, by omega⟩, hA.1⟩, hA.2⟩
 
 private theorem compCount_mono (A : Finset ℕ) (h1 : 1 ∈ A) : Monotone (compCount A) := by
   refine monotone_nat_of_le_succ fun N => ?_

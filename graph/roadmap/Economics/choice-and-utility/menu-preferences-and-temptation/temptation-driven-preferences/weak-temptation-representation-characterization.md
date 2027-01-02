@@ -1,4 +1,4 @@
-# Desire for commitment characterizes weak temptation representations
+# Characterization of weak temptation representations
 
 *Setting.* Let $B$ be a finite nonempty set of prizes, $\Delta(B)$ the set of lotteries on $B$, and $\succsim$ a preference on the set of closed nonempty subsets of $\Delta(B)$ (menus). A function $U : \Delta(B) \to \mathbb R$ is an *expected-utility function* if $U(\beta) = \sum_{b \in B} \beta(b)\, U(b)$.
 
@@ -24,7 +24,7 @@ None beyond the definitions on this page.
 
 ## Proof depends on
 
-- [Desire for commitment decomposes the positive states](desire-for-commitment-decomposes-positive-states.md)
+- [Decomposition of the positive states under desire for commitment](desire-for-commitment-decomposes-positive-states.md)
 
 
 ## Sources

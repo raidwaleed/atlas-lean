@@ -10,31 +10,26 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Order.Interval.Set.Disjoint
 
 /-!
 # MPT flow shop with three jobs belongs to NP
 
-A certificate gives the table of start times `σ j s`, the number `r` of stages and a list of
-stage indices. The verifier checks that the list holds exactly the indices `0, …, r - 1` (it
-contains `0`, lies below `r`, and holds `s + 1` with every `s < r - 1`), so that it can range over
-the stages without counting up to `r`. For every operation it computes the finishing time
-`σ j s + p_js` by binary addition and checks that it is at most `K`, that the next operation of
-the job starts no earlier, and that two different operations whose machine sets share a machine
-occupy disjoint intervals. A missing table entry reads as zero. Every start time of a schedule
-meeting `K` is at most `K`, so a yes-instance has a certificate of quadratic length.
+A certificate is the table of start times `σ j s`, one row per job; a missing entry reads as zero.
+The verifier checks that the instance is well formed. For every operation it computes the
+finishing time `σ j s + p_js` by binary addition and checks that it is at most `K`, that the next
+operation of the job starts no earlier, and that two different operations whose machine sets share
+a machine occupy disjoint intervals. Every start time of a schedule meeting `K` is at most `K`, so
+a yes-instance has an accepted certificate whose encoded length is at most quadratic in that of
+the instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobs
 
-open MetaMathlibExt BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le size_le_self)
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 open MultipurposeFlowShopThreeJobs (MultipurposeFlowShopThreeJobsInstance Job Stage processingTime)
 open MultipurposeFlowShopPrecedenceMakespan (StagesWellFormed completionTime)
 open MultiprocessorTaskFlowShopPrecedenceMakespan (IsMPTFlowShopSchedule)
@@ -48,249 +43,133 @@ private theorem disjoint_Ico_iff (a b c d : ℕ) :
 
 /-! ### The certificate check -/
 
--- The table of start times, the number of stages and a list of stage indices.
-private abbrev Certificate := List (List ℕ) × ℕ × List ℕ
-
-private abbrev Input := MultipurposeFlowShopThreeJobsInstance × Certificate
-
 -- An entry of a table, zero when missing.
 private def entry (T : List (List ℕ)) (j s : ℕ) : ℕ := (T.getD j []).getD s 0
 
--- Three jobs, `n` stages, and one processing time per job and stage.
-private def Sizes (i : MultipurposeFlowShopThreeJobsInstance) (n : ℕ) : Prop :=
-  i.2.2.1.length = 3 ∧ i.2.1.length = n ∧ ∀ row ∈ i.2.2.1, row.length = n
+-- The instance is well formed; two machine sets differ when one of them has a machine that the
+-- other lacks.
+private def shape (i : MultipurposeFlowShopThreeJobsInstance) : Bool :=
+  !i.2.1.isEmpty && (i.2.1.all fun M => M.all fun k => decide (k < i.1)) &&
+    decide (i.2.1.Pairwise fun M N =>
+      ((M.any fun k => !decide (k ∈ N)) || N.any fun k => !decide (k ∈ M)) = true) &&
+    decide (i.2.2.1.length = 3) &&
+    (i.2.2.1.all fun row => decide (row.length = i.2.1.length)) && i.2.1.all fun M => !M.isEmpty
 
--- Every machine set is nonempty and names machines below `m`.
-private def MachineSets (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  ∀ M ∈ i.2.1, (∃ k ∈ M, k = k) ∧ ∀ k ∈ M, k < i.1
+-- The test `p j s` holds for every job `j` and stage `s`.
+private def ops (i : MultipurposeFlowShopThreeJobsInstance) (p : ℕ → ℕ → Bool) : Bool :=
+  (List.range i.2.2.1.length).all fun j => (List.range i.2.1.length).all (p j)
 
--- `l` holds exactly the indices below `n`, for `n ≥ 1`.
-private def Covers (n : ℕ) (l : List ℕ) : Prop :=
-  0 ∈ l ∧ ∀ s ∈ l, s < n ∧ (s + 1 < n → s + 1 ∈ l)
+-- The start times in `T` meet the bound, the stage order and the machine conflicts.
+private def timetable (i : MultipurposeFlowShopThreeJobsInstance) (T : List (List ℕ)) : Bool :=
+  ops i fun j s =>
+    let a := entry T j s
+    let b := a + entry i.2.2.1 j s
+    decide (b ≤ i.2.2.2) && (!decide (s + 1 < i.2.1.length) || decide (b ≤ entry T j (s + 1))) &&
+      ops i fun k t =>
+        let c := entry T k t
+        let d := c + entry i.2.2.1 k t
+        decide (j = k ∧ s = t) ||
+          (!((i.2.1.getD s []).any fun q => decide (q ∈ i.2.1.getD t [])) ||
+            ((decide (b ≤ a) || decide (d ≤ c)) || (decide (b ≤ c) || decide (d ≤ a))))
 
-private theorem Covers.mem_of_lt {n : ℕ} {l : List ℕ} (h : Covers n l) : ∀ s, s < n → s ∈ l
-  | 0, _ => h.1
-  | s + 1, hs => (h.2 s (h.mem_of_lt s (Nat.lt_of_succ_lt hs))).2 hs
+private def check (z : MultipurposeFlowShopThreeJobsInstance × List (List ℕ)) : Bool :=
+  shape z.1 && timetable z.1 z.2
 
--- Two listed stages with the same machines are the same stage.
-private def Distinct (i : MultipurposeFlowShopThreeJobsInstance) (l : List ℕ) : Prop :=
-  ∀ s ∈ l, ∀ t ∈ l, (∀ k ∈ i.2.1.getD s [], k ∈ i.2.1.getD t []) →
-    (∀ k ∈ i.2.1.getD t [], k ∈ i.2.1.getD s []) → s = t
-
--- The start times meet the bound, the stage order and the machine conflicts.
-private def Timetable (i : MultipurposeFlowShopThreeJobsInstance) (l : List ℕ)
-    (T : List (List ℕ)) : Prop :=
-  ∀ j ∈ List.range 3, ∀ s ∈ l,
-    entry T j s + entry i.2.2.1 j s ≤ i.2.2.2 ∧
-      (∀ t ∈ l, s + 1 = t → entry T j s + entry i.2.2.1 j s ≤ entry T j t) ∧
-      ∀ k ∈ List.range 3, ∀ t ∈ l, (∃ q ∈ i.2.1.getD s [], q ∈ i.2.1.getD t []) →
-        (j = k ∧ s = t) ∨
-          Disjoint (Finset.Ico (entry T j s) (entry T j s + entry i.2.2.1 j s))
-            (Finset.Ico (entry T k t) (entry T k t + entry i.2.2.1 k t))
-
-private def Accepts (z : Input) : Prop :=
-  Sizes z.1 z.2.2.1 ∧ MachineSets z.1 ∧ Covers z.2.2.1 z.2.2.2 ∧ Distinct z.1 z.2.2.2 ∧
-    Timetable z.1 z.2.2.2 z.2.1
-
-private theorem testAccepts : Test Accepts := by
-  unfold Accepts Timetable entry
-  simp only [disjoint_Ico_iff]
-  unfold Sizes MachineSets Covers Distinct
-  apply_rules (maxDepth := 800) [Test.and, Test.or, Test.all, Test.ex, Test.imp, Test.mem,
-    Test.eq, Test.lt, Test.le, Readable.input, Readable.const, Readable.get, Readable.len,
-    Readable.add, Readable.fst, Readable.snd]
+attribute [local fun_prop] PolyRaw.le PolyRaw.listPairwise in
+private theorem polyRaw_check : PolyRaw check := by
+  unfold check shape timetable ops entry
+  fun_prop
 
 /-! ### Soundness and completeness of the check -/
 
-private theorem shape_iff_wellFormed (i : MultipurposeFlowShopThreeJobsInstance) (n : ℕ)
-    (l : List ℕ) : Sizes i n ∧ MachineSets i ∧ Covers n l ∧ Distinct i l ↔
-      i.2.1.length = n ∧ Covers n l ∧ WellFormed i := by
-  unfold Sizes MachineSets Distinct WellFormed MultipurposeFlowShopThreeJobs.WellFormed
-    StagesWellFormed
-  have hmem {l : List ℕ} (hc : Covers n l) (s : ℕ) : s ∈ l ↔ s < n :=
-    ⟨fun hs => (hc.2 s hs).1, hc.mem_of_lt s⟩
-  constructor
-  · rintro ⟨⟨h3, hn, hrows⟩, hsets, hc, hd⟩
-    refine ⟨hn, hc, ⟨⟨List.ne_nil_of_length_pos (hn ▸ (hc.2 0 hc.1).1), fun M hM =>
-      (hsets M hM).2, ?_⟩, h3, fun row hrow => (hrows row hrow).trans hn.symm⟩, fun M hM => ?_⟩
-    · rw [List.nodup_iff_injective_get]
-      intro s t hst
-      have hs : s.val ∈ l := (hmem hc _).mpr (hn ▸ by simpa using s.isLt)
-      have ht : t.val ∈ l := (hmem hc _).mpr (hn ▸ by simpa using t.isLt)
-      simp only [List.get_eq_getElem, List.getElem_map] at hst
-      have es : i.2.1.getD s.val [] = i.2.1[s.val]'(by simpa using s.isLt) :=
-        List.getD_eq_getElem _ _ _
-      have et : i.2.1.getD t.val [] = i.2.1[t.val]'(by simpa using t.isLt) :=
-        List.getD_eq_getElem _ _ _
-      apply Fin.ext
-      apply hd _ hs _ ht
-      · intro k hk
-        rw [es] at hk
-        rw [et, ← List.mem_toFinset, ← hst, List.mem_toFinset]
-        exact hk
-      · intro k hk
-        rw [et] at hk
-        rw [es, ← List.mem_toFinset, hst, List.mem_toFinset]
-        exact hk
-    · obtain ⟨k, hk, -⟩ := (hsets M hM).1
-      exact List.ne_nil_of_mem hk
-  · rintro ⟨hn, hc, ⟨⟨-, hk, hd⟩, h3, hrows⟩, hne⟩
-    refine ⟨⟨h3, hn, fun row hrow => (hrows row hrow).trans hn⟩,
-      fun M hM => ⟨?_, hk M hM⟩, hc, ?_⟩
-    · obtain ⟨k, hk'⟩ := List.exists_mem_of_ne_nil M (hne M hM)
-      exact ⟨k, hk', rfl⟩
-    · intro s hs t ht hsub hsup
-      have hs' : s < i.2.1.length := hn ▸ (hmem hc s).mp hs
-      have ht' : t < i.2.1.length := hn ▸ (hmem hc t).mp ht
-      rw [List.getD_eq_getElem _ _ hs', List.getD_eq_getElem _ _ ht'] at hsub hsup
-      have he : (i.2.1.map List.toFinset)[s]'(by simpa using hs') =
-          (i.2.1.map List.toFinset)[t]'(by simpa using ht') := by
-        simp only [List.getElem_map]
-        ext k
-        simp only [List.mem_toFinset]
-        exact ⟨hsub k, hsup k⟩
-      exact (hd.getElem_inj_iff).mp he
+private theorem shape_iff {i : MultipurposeFlowShopThreeJobsInstance} :
+    shape i = true ↔ WellFormed i := by
+  have hd (M N : List ℕ) : M.toFinset ≠ N.toFinset ↔ (∃ k ∈ M, k ∉ N) ∨ ∃ k ∈ N, k ∉ M := by
+    rw [Ne, Finset.Subset.antisymm_iff, not_and_or]
+    simp [Finset.not_subset]
+  simp [shape, WellFormed, MultipurposeFlowShopThreeJobs.WellFormed, StagesWellFormed, List.Nodup,
+    List.pairwise_map, hd, and_assoc]
 
--- The conditions on the operation of job `j` in stage `s`, with start times read from `T`.
-private def OpOk (i : MultipurposeFlowShopThreeJobsInstance) (T : List (List ℕ)) (j : Job i)
-    (s : Stage i) : Prop :=
-  entry T j s + processingTime i j s ≤ i.2.2.2 ∧
-    (∀ t : Stage i, s.val + 1 = t.val → entry T j s + processingTime i j s ≤ entry T j t) ∧
-    ∀ (k : Job i) (t : Stage i), (∃ q ∈ i.2.1.get s, q ∈ i.2.1.get t) →
-      (j.val = k.val ∧ s.val = t.val) ∨
-        Disjoint (Finset.Ico (entry T j s) (entry T j s + processingTime i j s))
-          (Finset.Ico (entry T k t) (entry T k t + processingTime i k t))
-
-private theorem timetable_iff {i : MultipurposeFlowShopThreeJobsInstance} {l : List ℕ}
-    (hw : WellFormed i) (hc : Covers i.2.1.length l) (T : List (List ℕ)) :
-    Timetable i l T ↔ ∀ j s, OpOk i T j s := by
-  have hj (P : ℕ → Prop) : (∀ j ∈ List.range 3, P j) ↔ ∀ j : Job i, P j := by
-    rw [← hw.1.2.1]
-    exact ⟨fun h j => h j (List.mem_range.mpr j.isLt), fun h j hj => h ⟨j, List.mem_range.mp hj⟩⟩
-  have hs (P : ℕ → Prop) : (∀ s ∈ l, P s) ↔ ∀ s : Stage i, P s := by
-    refine ⟨fun h s => h s (hc.mem_of_lt s s.isLt), fun h s hs => ?_⟩
-    exact h ⟨s, (hc.2 s hs).1⟩
-  have hμ (s : Stage i) : i.2.1.getD s.val [] = i.2.1.get s := List.getD_eq_getElem _ _ _
+-- For the start times `σ` that a table `T` holds, the check of `T` says that `σ` is a schedule
+-- meeting the bound.
+private theorem timetable_iff {i : MultipurposeFlowShopThreeJobsInstance} {T : List (List ℕ)}
+    {σ : Job i → Stage i → ℕ} (h : ∀ (j : Job i) (s : Stage i), entry T j s = σ j s) :
+    timetable i T = true ↔ IsMPTFlowShopSchedule i.2.1 (processingTime i) σ ∧
+      ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2 := by
+  have hops (p : ℕ → ℕ → Bool) : ops i p = true ↔ ∀ (j : Job i) (s : Stage i), p j s = true := by
+    simp [ops, Fin.forall_iff]
   have hp (j : Job i) (s : Stage i) : entry i.2.2.1 j s = processingTime i j s := by
-    rw [entry, List.getD_eq_getElem _ _ j.isLt]
+    rw [entry, List.getD_eq_get]
     rfl
-  simp only [Timetable, OpOk, hj, hs, hμ, hp]
+  have hnext (j : Job i) (s : Stage i) (hs : s.val + 1 < i.2.1.length) :
+      entry T j (s + 1) = σ j ⟨s + 1, hs⟩ := h j ⟨s + 1, hs⟩
+  simp only [timetable, hops, h, hp, List.getD_eq_get, Bool.and_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_true_eq, decide_eq_false_iff_not, List.any_eq_false,
+    ← disjoint_Ico_iff, IsMPTFlowShopSchedule, completionTime, Finset.sup_le_iff, Fin.val_inj]
+  constructor
+  · intro H
+    refine ⟨⟨fun j s hs => hnext j s hs ▸ (H j s).1.2.resolve_left (not_not.mpr hs),
+      fun j s k t hne ⟨q, hq, hq'⟩ => ?_⟩, fun j s _ => (H j s).1.1⟩
+    exact (((H j s).2 k t).resolve_left fun he => hne (Prod.ext he.1 he.2)).resolve_left
+      fun hn => hn q hq hq'
+  · rintro ⟨⟨hch, hdj⟩, hK⟩ j s
+    refine ⟨⟨hK j s (Finset.mem_univ s), ?_⟩, fun k t => ?_⟩
+    · by_cases hs : s.val + 1 < i.2.1.length
+      · exact .inr (hnext j s hs ▸ hch j s hs)
+      · exact .inl hs
+    · by_cases he : j = k ∧ s = t
+      · exact .inl he
+      by_cases hq : ∃ q, q ∈ i.2.1.get s ∧ q ∈ i.2.1.get t
+      · exact .inr (.inr (hdj j s k t (fun h => he (Prod.mk.inj h)) hq))
+      · exact .inr (.inl fun q hs ht => hq ⟨q, hs, ht⟩)
 
-private theorem sound {i : MultipurposeFlowShopThreeJobsInstance} {c : Certificate}
-    (h : Accepts (i, c)) : WellFormed i ∧ MultiprocessorTaskFlowShopThreeJobsFeasible i := by
-  obtain ⟨T, n, l⟩ := c
-  obtain ⟨hz, hm, hc, hd, ht⟩ := h
-  obtain ⟨rfl, -, hw⟩ := (shape_iff_wellFormed i n l).mp ⟨hz, hm, hc, hd⟩
-  have ok := (timetable_iff hw hc T).mp ht
-  refine ⟨hw, fun j s => entry T j s, ⟨fun j s hs => ?_, fun j s k t hne hq => ?_⟩, fun j => ?_⟩
-  · exact (ok j s).2.1 ⟨s.val + 1, hs⟩ rfl
-  · obtain ⟨q, hq₁, hq₂⟩ := hq
-    exact ((ok j s).2.2 k t ⟨q, hq₁, hq₂⟩).resolve_left fun he =>
-      hne (Prod.ext (Fin.ext he.1) (Fin.ext he.2))
-  · exact Finset.sup_le fun s _ => (ok j s).1
+private theorem sound (i : MultipurposeFlowShopThreeJobsInstance) (T : List (List ℕ))
+    (h : check (i, T) = true) : WellFormed i ∧ MultiprocessorTaskFlowShopThreeJobsFeasible i := by
+  rw [check, Bool.and_eq_true] at h
+  exact ⟨shape_iff.mp h.1, fun j s => entry T j s, (timetable_iff fun _ _ => rfl).mp h.2⟩
 
--- The table of a function of the jobs and stages.
-private def tableOf {J S : ℕ} (f : Fin J → Fin S → ℕ) : List (List ℕ) :=
-  (List.finRange J).map fun j => (List.finRange S).map (f j)
+open PolyRaw Polynomial in
+-- A yes-instance has an accepted certificate of encoded length at most `3 (2 N (2 N + 1) + 1)`,
+-- where `N` is the length of the encoding of the instance.
+private theorem complete (i : MultipurposeFlowShopThreeJobsInstance)
+    (h : WellFormed i ∧ MultiprocessorTaskFlowShopThreeJobsFeasible i) :
+    ∃ T, check (i, T) = true ∧ (bitEncode T).length ≤
+      (C 3 * (C 2 * (X * (C 2 * X + 1)) + 1) : ℕ[X]).eval (bitEncode i).length := by
+  obtain ⟨hw, σ, hs, hK⟩ := h
+  refine ⟨List.ofFn fun j => List.ofFn (σ j), ?_, ?_⟩
+  · rw [check, Bool.and_eq_true]
+    refine ⟨shape_iff.mpr hw, (timetable_iff fun j s => ?_).mpr ⟨hs, hK⟩⟩
+    simp [entry, List.getD_eq_getElem?_getD]
+  · have hN := length_encode_prod i
+    have hμ := length_encode_prod i.2
+    have hP := length_encode_prod i.2.2
+    have hr := length_le_encode_list i.2.1
+    simp only [eval_add, eval_mul, eval_X, eval_C, eval_one]
+    refine (length_encode_list_le _ _ (List.forall_mem_ofFn_iff.mpr fun j =>
+      (length_encode_list_le _ (bitEncode i).length
+        (List.forall_mem_ofFn_iff.mpr fun s => ?_)).trans
+        (Nat.mul_le_mul_right _ ?_))).trans_eq (by rw [List.length_ofFn, hw.1.2.1])
+    · have := length_encode_nat_mono ((Nat.le_add_right _ _).trans ((Finset.le_sup
+        (f := fun t => σ j t + processingTime i j t) (Finset.mem_univ s)).trans (hK j)))
+      omega
+    · rw [List.length_ofFn]
+      omega
 
-private theorem entry_tableOf {J S : ℕ} (f : Fin J → Fin S → ℕ) (j : Fin J) (s : Fin S) :
-    f j s = entry (tableOf f) j s := by
-  have hj : j.val < (tableOf f).length := by simp [tableOf]
-  have hs : s.val < ((tableOf f)[j.val]'hj).length := by simp [tableOf]
-  rw [entry, List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hs]
-  simp [tableOf]
-
-private def certificateOf (i : MultipurposeFlowShopThreeJobsInstance)
-    (σ : Job i → Stage i → ℕ) : Certificate :=
-  (tableOf σ, i.2.1.length, List.range i.2.1.length)
-
-private theorem complete {i : MultipurposeFlowShopThreeJobsInstance} (hw : WellFormed i)
-    {σ : Job i → Stage i → ℕ} (hs : IsMPTFlowShopSchedule i.2.1 (processingTime i) σ)
-    (hk : ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2) :
-    Accepts (i, certificateOf i σ) := by
-  have hc : Covers i.2.1.length (List.range i.2.1.length) := by
-    refine ⟨List.mem_range.mpr (List.length_pos_iff.mpr hw.1.1.1), fun s hs => ?_⟩
-    exact ⟨List.mem_range.mp hs, fun h => List.mem_range.mpr h⟩
-  obtain ⟨hz, hm, -, hd⟩ := (shape_iff_wellFormed _ _ _).mpr ⟨rfl, hc, hw⟩
-  refine ⟨hz, hm, hc, hd, (timetable_iff hw hc _).mpr fun j s => ?_⟩
-  simp only [OpOk, certificateOf, ← entry_tableOf]
-  refine ⟨le_trans (Finset.le_sup (f := fun t => σ j t + processingTime i j t)
-    (Finset.mem_univ s)) (hk j), fun t ht => ?_, fun k t hq => ?_⟩
-  · have hlt : s.val + 1 < i.2.1.length := ht ▸ t.isLt
-    have he : (⟨s.val + 1, hlt⟩ : Stage i) = t := Fin.ext ht
-    exact he ▸ hs.1 j s hlt
-  · by_cases he : (j, s) = (k, t)
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj he
-      exact Or.inl ⟨rfl, rfl⟩
-    · obtain ⟨q, hq₁, hq₂⟩ := hq
-      exact Or.inr (hs.2 j s k t he ⟨q, hq₁, hq₂⟩)
-
-/-! ### The length of the certificate -/
-
-private theorem certificate_length_le {i : MultipurposeFlowShopThreeJobsInstance}
-    {x : List Bool} (hx : bitDecode x = some i) (hw : WellFormed i) {σ : Job i → Stage i → ℕ}
-    (hk : ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2) :
-    (bitEncode (certificateOf i σ)).length ≤ 60 * (x.length + 1) ^ 2 := by
-  set y := x.length + 1 with hy
-  have hr : i.2.1.length ≤ y := (decoded_middle_list_length_le hx).trans (Nat.le_succ _)
-  obtain ⟨m, μ, P, K⟩ := i
-  obtain ⟨a, b, rfl, -, hb⟩ := decoded_pair_parts hx
-  obtain ⟨c, d, rfl, -, hd⟩ := decoded_pair_parts hb
-  obtain ⟨e, f, rfl, -, hf⟩ := decoded_pair_parts hd
-  have hK : K.size ≤ y := by
-    refine le_trans ?_ (show f.length + 1 ≤ y by simp [hy]; omega)
-    rw [← Option.some.inj hf, ← BinaryNatEncoding.length_encodeNat]
-    exact Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode f ▸
-      Cslib.Complexity.FramedCNF.length_normalizeNat_le f
-  have hrow : ∀ row ∈ tableOf σ, (bitEncode row).length ≤ y * (2 * y + 1) := by
-    intro row hrow
-    obtain ⟨j, -, rfl⟩ := List.mem_map.mp hrow
-    refine (list_nat_encode_length_le _ y fun v hv => ?_).trans ?_
-    · obtain ⟨s, -, rfl⟩ := List.mem_map.mp hv
-      have hb : σ j s + processingTime (m, μ, P, K) j s ≤ K :=
-        le_trans (Finset.le_sup (f := fun t => σ j t + processingTime (m, μ, P, K) j t)
-          (Finset.mem_univ s)) (hk j)
-      exact (Nat.size_le_size ((Nat.le_add_right _ _).trans hb)).trans hK
-    · rw [List.length_map, List.length_finRange]
-      exact Nat.mul_le_mul_right _ hr
-  have ht := length_bitEncode_list_le hrow
-  have hrange := bounded_nat_list_encode_length_le (List.range μ.length) y
-    (by simpa using hr) fun v hv => (List.mem_range.mp hv).trans_le hr
-  have hn : (bitEncode μ.length).length ≤ y := by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (size_le_self _).trans hr
-  have h3 : (tableOf σ).length = 3 := by simpa [tableOf] using hw.1.2.1
-  rw [h3] at ht
-  refine (pair_bound ht (pair_bound hn hrange)).trans ?_
-  unfold pairSize
-  have hy1 : 1 ≤ y := Nat.succ_pos _
-  nlinarith
-
-/-! ### The verifier -/
-
--- Keep the raw check available for the malformed-input test. The decoding guard rejects
--- malformed pairs without evaluating the chosen polynomial-time test.
-private noncomputable def testAccepts.run : List Bool → Bool := Classical.choose testAccepts
-
-private def verify (g : List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := Input) (delimit q.1 ++ q.2)).isSome && g (delimit q.1 ++ q.2)
+/-! ### Membership -/
 
 /-- **MPT FLOW SHOP WITH THREE JOBS (`FMPT|n = 3|C_max`) belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem multiprocessorTaskFlowShopThreeJobs_mem_NP :
     multiprocessorTaskFlowShopThreeJobsDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hi : PolyDecodable MultipurposeFlowShopThreeJobsInstance := by
-    apply_rules [polyDecodable_prod, polyDecodable_list, polyDecodable_nat]
-  have hc : PolyDecodable Certificate := by
-    apply_rules [polyDecodable_prod, polyDecodable_list, polyDecodable_nat]
-  refine DecodedInputTests.mem_NP_of_checks (check := fun i c => Accepts (i, c))
-    (good := fun i => WellFormed i ∧ MultiprocessorTaskFlowShopThreeJobsFeasible i)
-    hi hc (Polynomial.C 60 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
-    testAccepts (fun _ _ h => sound h) ?_
-  · cases hx : bitDecode (α := MultipurposeFlowShopThreeJobsInstance) x <;>
-      simp [multiprocessorTaskFlowShopThreeJobsDec, hx]
-  · rintro x i hx ⟨hw, σ, hs, hk⟩
-    exact ⟨certificateOf i σ, complete hw hs hk, by simpa using certificate_length_le hx hw hk⟩
+  have lc := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have ld := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_prod lc (polyCanonical_prod lc polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_prod ld (polyDecodable_prod ld polyDecodable_nat)))
+    lc ld (fun x => ?_) polyRaw_check sound _ complete
+  cases h : bitDecode (α := MultipurposeFlowShopThreeJobsInstance) x <;>
+    simp [multiprocessorTaskFlowShopThreeJobsDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopThreeJobs

@@ -1,5 +1,8 @@
 # Equationally Noetherian groups
 
+Mathematics Subject Classification (MSC2020): 20F70.
+
+- [Coordinate groups, Zariski topology and solution sets of group equations: core results](coordinate-groups-zariski-topology-core-results.md)
 - [Evaluation of an equation at an assignment (Kourovka 14.20)](eval-equation.md)
 - [Solution set of a system of equations (Kourovka 14.20)](solutions.md)
 - [Equationally Noetherian groups (Kourovka 14.20)](equationally-noetherian.md)

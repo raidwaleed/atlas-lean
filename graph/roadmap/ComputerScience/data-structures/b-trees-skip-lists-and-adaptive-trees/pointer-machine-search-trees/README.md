@@ -4,5 +4,6 @@
 - [Pointer machine](pointer-machine.md)
 - [Linked representation of a binary search tree](linked-representation-of-search-trees.md)
 - [Binary search on a pointer machine](binary-search-on-a-pointer-machine.md)
+- [Finger search in a level-linked tree](finger-search-in-a-level-linked-tree.md)
 - [Attaching a fresh leaf in a linked search tree](attaching-a-fresh-leaf.md)
 - [Height-maintaining rotations and AVL insertion on a pointer machine](rotations-and-avl-insertion-on-a-pointer-machine.md)

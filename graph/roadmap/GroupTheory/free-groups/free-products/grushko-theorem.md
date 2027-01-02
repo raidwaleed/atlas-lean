@@ -23,7 +23,7 @@ where the two factors are identified with their canonical images in $A\ast B$. I
 - [Coset tree of a free product of two groups](../kurosh-rank/is-tree-coset-graph.md)
 - [Pulling an action back along a homomorphism](../../permutation-groups/group-actions/monoid-actions-and-restrictions/restriction-of-actions/along-a-homomorphism.md)
 - [The Cayley graph of a free group with respect to a free basis is a tree](../free-groups-and-actions-on-trees/cayley-graph-of-a-free-group-is-a-tree.md)
-- [Bass–Serre theory for actions without inversions](../free-groups-and-actions-on-trees/bass-serre-structure-theorem.md) — the segment case with trivial edge stabilizer.
+- [Bass–Serre theory for actions without inversions](../../../Geometry/geometric-group-theory/bass-serre-theory/fundamental-theorem-of-bass-serre-theory.md) — the segment case with trivial edge stabilizer.
 - [The image of a group homomorphism is a subgroup](../../group-basics/homomorphism-image-subgroup.md)
 
 ## Expansion

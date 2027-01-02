@@ -5,3 +5,6 @@ Graphs whose edges carry a sign, a group element or a real weight: balance, swit
 Mathematics Subject Classification (MSC2020): 05C22.
 
 - [Switching, cycle balance and incidence matrices of signed graphs: core results](core-results.md)
+- [Switching of signed graphs and the signs of cycles](switching-and-signs-of-cycles.md)
+- [The rank of the incidence matrix of a signed graph](rank-of-the-signed-incidence-matrix.md)
+- [Acharya's spectral criterion for balance of a signed graph](acharya-spectral-criterion.md)

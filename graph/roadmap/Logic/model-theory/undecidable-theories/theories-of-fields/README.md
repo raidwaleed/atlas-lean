@@ -2,8 +2,13 @@
 
 Undecidable, existentially undecidable and finitely undecidable theories of fields, including valued, p-adic, PAC, PRC and separably closed fields.
 
+Mathematics Subject Classification (MSC2020): 12L05.
+
+- [Decidability for fields and the ring of all algebraic integers: core results](decidability-for-fields-core-results.md)
 - [The asymptotic theory of p-adic fields with a cross-section is undecidable](asymptotic-theory-of-p-adic-fields-is.md)
 - [An existentially undecidable complete discretely valued field with decidable residue field](existentially-undecidable-complete-valued-field.md)
+- [The existential theory of a residue field reduces to that of the field](existential-theory-of-a-residue-field-reduces-to-the-field.md)
+- [The existential theory of a quadratic extension reduces to that of the base field](existential-theory-of-a-quadratic-extension-reduces-to-the-base.md)
 - [An existentially decidable field with an existentially undecidable quadratic extension](existentially-undecidable-quadratic-extension.md)
 - [Finite Alphabet](finite-alphabet.md)
 - [Sentence Code](sentence-code.md)
@@ -13,6 +18,10 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Finite Undecidability](finite-undecidability.md)
 - [Finitely undecidable theories](finitely-undecidable-theories.md)
 - [Henselian valued fields are finitely undecidable](henselian-valued-fields-are-finitely.md)
+- [Ziegler's subfields of a Hahn series field](ziegler-subfields-of-hahn-series-fields.md)
+- [Equicharacteristic zero henselian valued fields are finitely undecidable](equicharacteristic-zero-henselian-fields-are-finitely-undecidable.md)
+- [Mixed characteristic henselian valued fields are finitely undecidable](mixed-characteristic-henselian-fields-are-finitely-undecidable.md)
+- [Separably defectless Kaplansky henselian valued fields are finitely undecidable](kaplansky-henselian-fields-are-finitely-undecidable.md)
 - [PAC and PRC fields are finitely undecidable](pac-and-prc-fields-are-finitely-undecidable.md)
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
 - [The compositum of all quadratic fields](compositum-of-all-quadratic-fields/README.md)

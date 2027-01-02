@@ -10,3 +10,4 @@ Two arbitrarily large finite real summands still have a finite sum. The criterio
 
 - [When an extended real sum is positive infinity (`EReal.add_eq_top_iff`)](when-an-extended-real-sum-is-positive-infinity.md).
 - [Scaling a finite sum of extended reals (`EReal.sum_mul_of_nonneg`)](scaling-a-finite-sum-of-extended-reals.md). This shows how nonnegativity allows multiplication to distribute over a finite extended-real sum.
+- [Positive integer powers preserve extended nonnegative suprema](positive-integer-powers-preserve-extended-nonnegative-suprema.md)

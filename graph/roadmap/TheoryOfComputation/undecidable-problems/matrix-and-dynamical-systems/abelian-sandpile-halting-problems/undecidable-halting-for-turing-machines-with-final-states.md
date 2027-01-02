@@ -11,11 +11,12 @@ Some Turing machine with final states has an undecidable halting problem: no alg
 
 ## Proof depends on
 
-- [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The halting problem for single-tape machines is undecidable](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md): a write-or-move machine $M$ with a finite alphabet with a primitive recursive coding and a finite closed set of states containing the start state, whose set of halting input words is not decidable.
+- [Machines with final states simulate write-or-move machines](machines-with-final-states-simulate-write-or-move-machines.md): a machine with final states $M'$ over the same alphabet that halts on $T_w$ exactly when $M$ halts on $w$, so the two sets of words, with the same coding, are equal.
 
 ## Expansion
 
-The statement is derived here from the undecidability of halting for single-tape machines in which each step either writes a letter or moves the head. A good expansion adds and links a page for the simulation of such machines by Turing machines with final states, and for its halting equivalence.
+- Formalize the statement, derived here.
 
 ## Sources
 

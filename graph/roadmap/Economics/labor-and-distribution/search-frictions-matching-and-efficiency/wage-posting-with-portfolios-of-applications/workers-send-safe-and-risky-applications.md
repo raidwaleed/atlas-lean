@@ -7,11 +7,7 @@ $$w_1 \le \bar w \le w_2.$$
 
 So every worker sends a safe application at or below $\bar w$ and a risky application at or above it.
 
-## Depends on
-
-- [Directed search market with several applications per worker](directed-search-market-with-several-applications-per-worker.md)
-
-## Proof depends on
+## Proof sketch
 
 The proof compares a portfolio with a one-application deviation; it cites no outside theorem.
 

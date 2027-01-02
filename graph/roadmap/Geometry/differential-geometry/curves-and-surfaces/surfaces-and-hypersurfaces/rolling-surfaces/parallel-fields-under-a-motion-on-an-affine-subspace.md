@@ -9,9 +9,16 @@ Then $u$ is a [parallel tangent field](tangent-and-normal-parallel-transport.md)
 - [Contact motion of one embedded submanifold on another](contact-motion.md)
 - [Tangent and normal parallel transport along a path in Euclidean space](tangent-and-normal-parallel-transport.md)
 
+## Proof depends on
+
+- [Derivative of a product of functions with values in a normed algebra](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md), for the derivative of $A(t)u(t)$ entry by entry
+- [Derivative within a set of a finite sum](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-within-a-set-of-a-finite-sum.md), for the sums over the entries
+- [Derivative of a function into a product of normed spaces](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/product-valued-derivatives/derivative-of-a-function-into-a-product.md), for differentiating maps into $\mathbb R^n$ coordinatewise
+- [Constancy from a zero right derivative](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/constancy-from-a-zero-right-derivative.md), for the constancy of $A(t)u(t)$ when its derivative vanishes
+
 ## Expansion
 
-Compare the statement with the cited passages on rolling on a plane. The product rule and the two definitions suffice for the proof.
+The proof, by differentiating $A(t)u(t)$ and comparing its components in $V$ and in $V^\perp$, is in the pull-request description.
 
 ## Sources
 

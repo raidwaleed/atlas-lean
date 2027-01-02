@@ -2,6 +2,10 @@
 
 For a semiprimary ring, it is the quotient by the Jacobson radical that must be semisimple. The radical itself need only be nilpotent. For a module, the word *radical* denotes a submodule, whereas its *annihilator* is an ideal of scalars. The articles below distinguish the statements about these two objects.
 
+Mathematics Subject Classification (MSC2020): 16N20.
+
+- [The Jacobson radical: core results](the-jacobson-radical-core-results.md)
+
 ## Rings and their radical quotients
 
 - [Semiprimary ring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Semiprimary.lean#L59 "IsSemiprimaryRing")

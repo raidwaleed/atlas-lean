@@ -18,6 +18,8 @@ A **staggered-adoption panel design** consists of:
     \mathbb{E}\bigl[Y_{it}(\infty) - Y_{i,t-1}(\infty) \mid G_i = g\bigr] = \mathbb{E}\bigl[Y_{it}(\infty) - Y_{i,t-1}(\infty) \mid G_i = \infty\bigr].
     $$
 
+For the design in which every potential outcome is integrable, see [Staggered-adoption panel design with integrable potential outcomes](staggered-adoption-design-with-integrable-potential-outcomes.md).
+
 ## Depends on
 
 None.

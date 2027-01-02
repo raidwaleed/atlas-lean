@@ -78,7 +78,7 @@ private theorem gram_pos_of_rank {K J : Type*} [Fintype K] [Fintype J]
     have hker : LinearMap.ker A.mulVecLin = ⊥ := by
       have hrk := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
       have hdom : Module.finrank ℝ (J → ℝ) = Fintype.card J := Module.finrank_pi ℝ
-      have hrange : Module.finrank ℝ (LinearMap.range A.mulVecLin) = Fintype.card J := hA
+      have hrange : Module.finrank ℝ (LinearMap.range A.mulVecLin) = Fintype.card J := (by simpa only [Matrix.finrank_range_mulVecLin] using hA)
       have h0 : Module.finrank ℝ (LinearMap.ker A.mulVecLin) = 0 := by omega
       exact Submodule.finrank_eq_zero.mp h0
     have hAx : A *ᵥ x ≠ 0 := by

@@ -467,10 +467,7 @@ private theorem tree_induction {p : CodingTree → Prop} (leaf : ∀ w, p (.leaf
     (node : ∀ cs, (∀ c ∈ cs, p c) → p (.node cs)) (T : CodingTree) : p T :=
   CodingTree.rec (motive_1 := p) (motive_2 := fun cs => ∀ c ∈ cs, p c) leaf node
     (fun _ h => by simp at h)
-    (fun c cs hc hcs d hd => by
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact hc
-      · exact hcs d hd) T
+    (fun _ _ hc hcs => List.forall_mem_cons.2 ⟨hc, hcs⟩) T
 
 private lemma validList_iff : ∀ cs : List CodingTree, ValidList cs ↔ ∀ c ∈ cs, c.Valid
   | [] => by simp [ValidList]
@@ -528,6 +525,19 @@ private theorem one_le_leaves_le_width (T : CodingTree) (hT : T.Valid) :
     simp only [leaves, width]
     omega
 
+private lemma entropyList_nonneg (hX : ∀ i j, 0 ≤ X i j) {cs : List CodingTree}
+    (hc : ∀ c ∈ cs, ∀ a, 0 ≤ c.entropy X a) {P : Finset (Fin n)} {a : ℕ}
+    (hP : bins n a (a + widthList cs) ⊆ P) : 0 ≤ entropyList X P a cs := by
+  induction cs generalizing a with
+  | nil => simp [entropyList]
+  | cons c cs ih =>
+    obtain ⟨hc, hcs⟩ := List.forall_mem_cons.1 hc
+    rw [widthList] at hP
+    rw [entropyList]
+    exact add_nonneg (add_nonneg (nodeEntropy_nonneg hX
+      ((bins_subset le_rfl (by omega)).trans hP)) (hc a))
+      (ih hcs ((bins_subset (by omega) (by omega)).trans hP))
+
 /-- **Structural entropy of a coding tree is nonnegative.** If the entries of `X` are
 nonnegative, then `0 ≤ T.entropy X a` for every coding tree `T` and every position `a`.
 
@@ -542,22 +552,7 @@ theorem entropy_nonneg (hX : ∀ i j, 0 ≤ X i j) (T : CodingTree) (a : ℕ) :
     exact sum_nonneg fun i hi => nodeEntropy_nonneg hX (singleton_subset_iff.2 hi)
   | node cs ih =>
     simp only [entropy]
-    have key : ∀ ds : List CodingTree, (∀ d ∈ ds, d ∈ cs) → ∀ (P : Finset (Fin n)) (a : ℕ),
-        bins n a (a + widthList ds) ⊆ P → 0 ≤ entropyList X P a ds := by
-      intro ds
-      induction ds with
-      | nil => intro _ P a _; simp [entropyList]
-      | cons d ds ihd =>
-        intro hsub P a hP
-        simp only [widthList] at hP
-        simp only [entropyList]
-        have h1 : 0 ≤ nodeEntropy X (bins n a (a + d.width)) P :=
-          nodeEntropy_nonneg hX ((bins_subset le_rfl (by omega)).trans hP)
-        have h2 := ih d (hsub d (by simp)) a
-        have h3 := ihd (fun e he => hsub e (List.mem_cons_of_mem _ he)) P (a + d.width)
-          ((bins_subset (by omega) (by omega)).trans hP)
-        linarith
-    exact key cs (fun d hd => hd) _ a subset_rfl
+    exact entropyList_nonneg hX ih subset_rfl
 
 /-! ### Splitting a leaf -/
 
@@ -663,10 +658,7 @@ theorem exists_refinement (hX : ∀ i j, 0 ≤ X i j) (T : CodingTree) (hT : T.V
         by_cases hdl : d.leaves < d.width
         · obtain ⟨d', hd'v, hd'w, hd'l, hd'e⟩ := ih d hd (hcs d hd) hdl
           refine ⟨d' :: ds, by simp, ?_, ?_, ?_, fun P a => ?_⟩
-          · intro e he
-            rcases List.mem_cons.1 he with rfl | he
-            · exact hd'v
-            · exact hcs e (hds e he)
+          · exact List.forall_mem_cons.2 ⟨hd'v, fun e he => hcs e (hds e he)⟩
           · simp only [widthList, hd'w]
           · simp only [leavesList, hd'l]
             omega
@@ -675,10 +667,7 @@ theorem exists_refinement (hX : ∀ i j, 0 ≤ X i j) (T : CodingTree) (hT : T.V
         · have hle := (one_le_leaves_le_width d (hcs d hd)).2
           obtain ⟨ds', hl, hv, hw, hlv, he⟩ := ihd hds (by omega)
           refine ⟨d :: ds', by simp [hl], ?_, ?_, ?_, fun P a => ?_⟩
-          · intro e he'
-            rcases List.mem_cons.1 he' with rfl | he'
-            · exact hcs _ hd
-            · exact hv e he'
+          · exact List.forall_mem_cons.2 ⟨hcs _ hd, hv⟩
           · simp only [widthList, hw]
           · simp only [leavesList, hlv]
             omega
@@ -815,10 +804,7 @@ theorem exists_binary_le (hX : ∀ i j, 0 ≤ X i j) (T : CodingTree) (hT : T.Va
           ihd fun e hmem => hsub e (List.mem_cons_of_mem _ hmem)
         refine ⟨d' :: ds', by simp [hl'], ?_, by simp only [widthList, hw, hw'],
           by simp only [leavesList, hl, hll'], fun P a => ?_⟩
-        · intro e hmem
-          rcases List.mem_cons.1 hmem with rfl | hmem
-          · exact ⟨hv, hb⟩
-          · exact hv' e hmem
+        · exact List.forall_mem_cons.2 ⟨⟨hv, hb⟩, hv'⟩
         · simp only [entropyList, hw]
           linarith [he a, he' P (a + d.width)]
     obtain ⟨cs', hl, hv, hw, hll, he⟩ := key cs fun d hd => hd
@@ -847,13 +833,34 @@ private lemma minEntropy_le (hX : ∀ i j, 0 ≤ X i j) {a : ℕ} {s : Set Codin
 private lemma binary_node_cases {cs : List CodingTree} (hT : (node cs).Valid)
     (hb : (node cs).IsBinary) :
     ∃ l r, cs = [l, r] ∧ l.Valid ∧ r.Valid ∧ l.IsBinary ∧ r.IsBinary := by
-  match cs, hT, hb with
-  | [l, r], hT, hb =>
-    exact ⟨l, r, rfl, (valid_pair.1 hT).1, (valid_pair.1 hT).2, (isBinary_pair.1 hb).1,
-      (isBinary_pair.1 hb).2⟩
-  | [], _, hb => exact absurd hb.1 (by simp)
-  | [_], _, hb => exact absurd hb.1 (by simp)
-  | _ :: _ :: _ :: _, _, hb => exact absurd hb.1 (by simp)
+  obtain ⟨l, r, rfl⟩ := List.length_eq_two.1 hb.1
+  exact ⟨l, r, rfl, (valid_pair.1 hT).1, (valid_pair.1 hT).2, isBinary_pair.1 hb⟩
+
+private lemma binaryTrees_pair {a c b k k₁ : ℕ} {l r : CodingTree}
+    (hl : l ∈ binaryTrees (c - a) k₁) (hr : r ∈ binaryTrees (b - c) (k - k₁)) :
+    node [l, r] ∈ binaryTrees (b - a) k ∧ a < c ∧ c < b := by
+  obtain ⟨⟨hlv, hlw, hll⟩, hlb⟩ := hl
+  obtain ⟨⟨hrv, hrw, hrl⟩, hrb⟩ := hr
+  have := one_le_leaves_le_width l hlv
+  have := one_le_leaves_le_width r hrv
+  exact ⟨⟨⟨valid_pair.2 ⟨hlv, hrv⟩, by rw [width_pair]; omega, by rw [leaves_pair]; omega⟩,
+    isBinary_pair.2 ⟨hlb, hrb⟩⟩, by omega, by omega⟩
+
+private lemma binaryTrees_split {a b k : ℕ} {T : CodingTree} (hk : 2 ≤ k)
+    (hT : T ∈ binaryTrees (b - a) k) :
+    ∃ c k₁ l r, T = node [l, r] ∧ a < c ∧ c < b ∧ 1 ≤ k₁ ∧ k₁ < k ∧ k₁ ≤ c - a ∧
+      k - k₁ ≤ b - c ∧ l ∈ binaryTrees (c - a) k₁ ∧ r ∈ binaryTrees (b - c) (k - k₁) := by
+  obtain ⟨⟨hv, hw, hl⟩, hb⟩ := hT
+  cases T with
+  | leaf w => simp only [leaves] at hl; omega
+  | node cs =>
+    obtain ⟨l, r, rfl, hlv, hrv, hlb, hrb⟩ := binary_node_cases hv hb
+    rw [width_pair] at hw
+    rw [leaves_pair] at hl
+    have h₁ := one_le_leaves_le_width l hlv
+    have h₂ := one_le_leaves_le_width r hrv
+    exact ⟨a + l.width, l.leaves, l, r, rfl, by omega, by omega, h₁.1, by omega, by omega,
+      by omega, ⟨⟨hlv, by omega, rfl⟩, hlb⟩, ⟨hrv, by omega, by omega⟩, hrb⟩
 
 private lemma entropy_pair_eq {a c b : ℕ} {l r : CodingTree} (hl : l.width = c - a)
     (hr : r.width = b - c) (hac : a ≤ c) (hcb : c ≤ b) :
@@ -907,36 +914,16 @@ theorem exists_isOptimal_binaryTrees :
       simp only [hcand, mem_filter, mem_product, mem_Ioo, mem_Ico]; omega⟩
     obtain ⟨p, hp, hmin⟩ :=
       cand.exists_min_image (fun q => (node [L q, Rt q]).entropy X a) hne
-    obtain ⟨⟨⟨hLv, hLw, hLl⟩, hLb⟩, -⟩ := hL p hp
-    obtain ⟨⟨⟨hRv, hRw, hRl⟩, hRb⟩, -⟩ := hR p hp
-    have hp' := hp
-    simp only [hcand, mem_filter, mem_product, mem_Ioo, mem_Ico] at hp'
-    obtain ⟨⟨⟨hp1, hp2⟩, hp3, hp4⟩, hp5, hp6⟩ := hp'
-    refine ⟨node [L p, Rt p], ⟨⟨valid_pair.2 ⟨hLv, hRv⟩, by rw [width_pair, hLw, hRw]; omega,
-      by rw [leaves_pair, hLl, hRl]; omega⟩, isBinary_pair.2 ⟨hLb, hRb⟩⟩, ?_⟩
-    rintro T' ⟨⟨hv, hw, hlv⟩, hb⟩
-    cases T' with
-    | leaf w => simp only [leaves] at hlv; omega
-    | node cs =>
-      obtain ⟨l, r, rfl, hlv', hrv', hlb, hrb⟩ := binary_node_cases hv hb
-      rw [width_pair] at hw
-      rw [leaves_pair] at hlv
-      have h1 := one_le_leaves_le_width l hlv'
-      have h2 := one_le_leaves_le_width r hrv'
-      have hq : (a + l.width, l.leaves) ∈ cand := by
-        simp only [hcand, mem_filter, mem_product, mem_Ioo, mem_Ico]; omega
-      obtain ⟨⟨⟨-, hLw', -⟩, -⟩, hLopt'⟩ := hL _ hq
-      obtain ⟨⟨⟨-, hRw', -⟩, -⟩, hRopt'⟩ := hR _ hq
-      dsimp only at hLw' hRw' hLopt' hRopt'
-      have i1 := hLopt' l ⟨⟨hlv', by omega, rfl⟩, hlb⟩
-      have i2 := hRopt' r ⟨⟨hrv', by omega, by omega⟩, hrb⟩
-      have key : (node [L (a + l.width, l.leaves), Rt (a + l.width, l.leaves)]).entropy X a ≤
-          (node [l, r]).entropy X a := by
-        rw [entropy_pair_eq hLw' hRw' (by omega) (by omega),
-          entropy_pair_eq (by omega : l.width = a + l.width - a)
-            (by omega : r.width = b - (a + l.width)) (by omega) (by omega)]
-        linarith
-      exact (hmin _ hq).trans key
+    refine ⟨node [L p, Rt p], (binaryTrees_pair (hL p hp).1 (hR p hp).1).1, fun T' hT' => ?_⟩
+    obtain ⟨c, k₁, l, r, rfl, hac, hcb, hk₁, hlt, hlw, hrw, hl, hr⟩ := binaryTrees_split hk2 hT'
+    have hq : (c, k₁) ∈ cand := mem_filter.2
+      ⟨mem_product.2 ⟨mem_Ioo.2 ⟨hac, hcb⟩, mem_Ico.2 ⟨hk₁, hlt⟩⟩, hlw, hrw⟩
+    refine (hmin _ hq).trans ?_
+    have hleft := hL _ hq
+    have hright := hR _ hq
+    rw [entropy_pair_eq hleft.1.1.2.1 hright.1.1.2.1 hac.le hcb.le,
+      entropy_pair_eq hl.1.2.1 hr.1.2.1 hac.le hcb.le]
+    exact add_le_add (add_le_add le_rfl (hleft.2 l hl)) (add_le_add le_rfl (hright.2 r hr))
 
 /-- **Interval recurrence for optimal binary coding trees (Eq. (5)).** Let the entries of `X` be
 nonnegative and `2 ≤ k ≤ b - a`, and write `S(a, b, k)` for
@@ -964,38 +951,18 @@ theorem isLeast_minEntropy_binaryTrees (hX : ∀ i j, 0 ≤ X i j) {a b k : ℕ}
     intro c k₁ h1 h2 h3 h4 h5 h6
     obtain ⟨l, hl⟩ := exists_isOptimal_binaryTrees k₁ a c h3 h5
     obtain ⟨r, hr⟩ := exists_isOptimal_binaryTrees (k - k₁) c b (by omega) h6
-    have hlw := hl.1.1.2.1
-    have hrw := hr.1.1.2.1
-    have hmem : node [l, r] ∈ binaryTrees (b - a) k :=
-      ⟨⟨valid_pair.2 ⟨hl.1.1.1, hr.1.1.1⟩, by rw [width_pair, hlw, hrw]; omega,
-        by rw [leaves_pair, hl.1.1.2.2, hr.1.1.2.2]; omega⟩, isBinary_pair.2 ⟨hl.1.2, hr.1.2⟩⟩
+    have hmem := (binaryTrees_pair hl.1 hr.1).1
     rw [minEntropy_eq_of_isOptimal hl, minEntropy_eq_of_isOptimal hr]
     calc _ ≤ (node [l, r]).entropy X a := minEntropy_le hX hmem
-      _ = _ := by rw [entropy_pair_eq hlw hrw h1.le h2.le]; ring
+      _ = _ := by rw [entropy_pair_eq hl.1.1.2.1 hr.1.1.2.1 h1.le h2.le]; ring
   refine ⟨?_, ?_⟩
   · obtain ⟨T, hT⟩ := exists_isOptimal_binaryTrees k a b (by omega) hkb
     have hE := minEntropy_eq_of_isOptimal hT
-    obtain ⟨⟨⟨hv, hw, hlv⟩, hb⟩, -⟩ := hT
-    cases T with
-    | leaf w => simp only [leaves] at hlv; omega
-    | node cs =>
-      obtain ⟨l, r, rfl, hlv', hrv', hlb, hrb⟩ := binary_node_cases hv hb
-      rw [width_pair] at hw
-      rw [leaves_pair] at hlv
-      have h1 := one_le_leaves_le_width l hlv'
-      have h2 := one_le_leaves_le_width r hrv'
-      refine ⟨a + l.width, l.leaves, by omega, by omega, by omega, by omega, by omega, by omega,
-        le_antisymm (lower (a + l.width) l.leaves (by omega) (by omega) (by omega) (by omega)
-          (by omega) (by omega))
-          ?_⟩
-      rw [hE, entropy_pair_eq (c := a + l.width) (b := b) (by omega : l.width = a + l.width - a)
-        (by omega : r.width = b - (a + l.width)) (by omega) (by omega)]
-      have hlm : l ∈ binaryTrees (a + l.width - a) l.leaves := ⟨⟨hlv', by omega, rfl⟩, hlb⟩
-      have hrm : r ∈ binaryTrees (b - (a + l.width)) (k - l.leaves) :=
-        ⟨⟨hrv', by omega, by omega⟩, hrb⟩
-      have i1 := minEntropy_le hX (a := a) hlm
-      have i2 := minEntropy_le hX (a := a + l.width) hrm
-      linarith
+    obtain ⟨c, k₁, l, r, rfl, hac, hcb, hk₁, hlt, hlw, hrw, hl, hr⟩ := binaryTrees_split hk hT.1
+    refine ⟨c, k₁, hac, hcb, hk₁, hlt, hlw, hrw,
+      le_antisymm (lower c k₁ hac hcb hk₁ hlt hlw hrw) ?_⟩
+    rw [hE, entropy_pair_eq hl.1.2.1 hr.1.2.1 hac.le hcb.le]
+    linarith [minEntropy_le hX (a := a) hl, minEntropy_le hX (a := c) hr]
   · rintro v ⟨c, k₁, h1, h2, h3, h4, h5, h6, rfl⟩
     exact lower c k₁ h1 h2 h3 h4 h5 h6
 
@@ -1091,21 +1058,14 @@ theorem isOptimal_node (hX : ∀ i j, 0 ≤ X i j) {a c b k k₁ : ℕ} {l r : C
         nodeEntropy X (bins n a c) (bins n a b) + nodeEntropy X (bins n c b) (bins n a b) =
       minEntropy X a (binaryTrees (b - a) k)) :
     IsOptimal X a (codingTrees (b - a) k) (node [l, r]) := by
-  have h1 := one_le_leaves_le_width l hl.1.1.1
-  have h2 := one_le_leaves_le_width r hr.1.1.1
-  have hlw := hl.1.1.2.1
-  have hll := hl.1.1.2.2
-  have hrw := hr.1.1.2.1
-  have hrl := hr.1.1.2.2
-  have hac : a < c := by omega
-  have hcb : c < b := by omega
-  have hmem : node [l, r] ∈ codingTrees (b - a) k :=
-    ⟨valid_pair.2 ⟨hl.1.1.1, hr.1.1.1⟩, by rw [width_pair]; omega, by rw [leaves_pair]; omega⟩
+  obtain ⟨⟨hmem, -⟩, hac, hcb⟩ := binaryTrees_pair hl.1 hr.1
+  have hk := one_le_leaves_le_width _ hmem.1
+  rw [hmem.2.2, hmem.2.1] at hk
   refine ⟨hmem, fun T' hT' => ?_⟩
   have hE : (node [l, r]).entropy X a = minEntropy X a (codingTrees (b - a) k) := by
-    rw [minEntropy_codingTrees_eq hX (by omega) (by omega), ← hmin,
+    rw [minEntropy_codingTrees_eq hX hk.1 hk.2, ← hmin,
       minEntropy_eq_of_isOptimal hl, minEntropy_eq_of_isOptimal hr,
-      entropy_pair_eq hlw hrw hac.le hcb.le]
+      entropy_pair_eq hl.1.1.2.1 hr.1.1.2.1 hac.le hcb.le]
     ring
   rw [hE]
   exact minEntropy_le hX hT'
@@ -1136,20 +1096,6 @@ private theorem entropy_of_leaves_eq_one (T : CodingTree) (hT : T.Valid) (h1 : T
       simp only [leavesList] at h1
       omega
 
-private lemma entropyList_nonneg (hX : ∀ i j, 0 ≤ X i j) :
-    ∀ (cs : List CodingTree) (P : Finset (Fin n)) (a : ℕ), bins n a (a + widthList cs) ⊆ P →
-      0 ≤ entropyList X P a cs
-  | [], _, _, _ => by simp [entropyList]
-  | c :: cs, P, a, hP => by
-    simp only [widthList] at hP
-    simp only [entropyList]
-    have h1 : 0 ≤ nodeEntropy X (bins n a (a + c.width)) P :=
-      nodeEntropy_nonneg hX ((bins_subset le_rfl (by omega)).trans hP)
-    have h2 := entropy_nonneg hX c a
-    have h3 := entropyList_nonneg hX cs P (a + c.width)
-      ((bins_subset (by omega) (by omega)).trans hP)
-    linarith
-
 private lemma minForestEntropy_eq {P : Finset (Fin n)} {a : ℕ} {s : Set (List CodingTree)}
     {cs : List CodingTree} (hcs : cs ∈ s)
     (h : ∀ cs' ∈ s, entropyList X P a cs ≤ entropyList X P a cs') :
@@ -1161,7 +1107,8 @@ private lemma minForestEntropy_le (hX : ∀ i j, 0 ≤ X i j) {P : Finset (Fin n
     minForestEntropy X P a (heightForests w k h) ≤ entropyList X P a cs :=
   csInf_le ⟨0, by
     rintro _ ⟨cs', hcs', rfl⟩
-    exact entropyList_nonneg hX cs' P a (by rw [hcs'.2.1]; exact hP)⟩ ⟨cs, hcs, rfl⟩
+    exact entropyList_nonneg hX (fun c _ => entropy_nonneg hX c)
+      (by rw [hcs'.2.1]; exact hP)⟩ ⟨cs, hcs, rfl⟩
 
 private lemma eq_nil_of_widthList_eq_zero :
     ∀ cs : List CodingTree, ValidList cs → widthList cs = 0 → cs = []
@@ -1193,6 +1140,29 @@ private lemma heightTrees_succ_iff {w k h : ℕ} (hk : 2 ≤ k) {T : CodingTree}
     have := (heightList_le_iff h cs).2 hh
     simp only [height]
     omega
+
+private lemma heightForests_cons {c : CodingTree} {cs : List CodingTree} {w₁ w₂ k₁ k₂ h w k : ℕ}
+    (hc : c ∈ heightTrees w₁ k₁ h) (hcs : cs ∈ heightForests w₂ k₂ h)
+    (hw : w₁ + w₂ = w) (hk : k₁ + k₂ = k) : c :: cs ∈ heightForests w k h := by
+  obtain ⟨⟨hv, hw₁, hk₁⟩, hh⟩ := hc
+  obtain ⟨hvs, hw₂, hk₂, hhs⟩ := hcs
+  exact ⟨⟨hv, hvs⟩, by rw [widthList, hw₁, hw₂, hw], by rw [leavesList, hk₁, hk₂, hk],
+    List.forall_mem_cons.2 ⟨hh, hhs⟩⟩
+
+private lemma heightForests_split {cs : List CodingTree} {w k h : ℕ} (hw : 0 < w)
+    (hcs : cs ∈ heightForests w k h) :
+    ∃ c rest, cs = c :: rest ∧ c.width ∈ Icc 1 w ∧ c.leaves ∈ Icc 1 k ∧
+      c ∈ heightTrees c.width c.leaves h ∧ rest ∈ heightForests (w - c.width) (k - c.leaves) h := by
+  obtain ⟨hv, hw', hl, hh⟩ := hcs
+  obtain ⟨c, rest, rfl⟩ := List.exists_cons_of_ne_nil (show cs ≠ [] by
+    rintro rfl; simp only [widthList] at hw'; omega)
+  obtain ⟨hc, hr⟩ := List.forall_mem_cons.1 hh
+  have hbounds := one_le_leaves_le_width c hv.1
+  rw [widthList] at hw'
+  rw [leavesList] at hl
+  exact ⟨c, rest, rfl, mem_Icc.2 ⟨hbounds.1.trans hbounds.2, by omega⟩,
+    mem_Icc.2 ⟨hbounds.1, by omega⟩,
+    ⟨⟨hv.1, rfl, rfl⟩, hc⟩, hv.2, by omega, by omega, hr⟩
 
 private theorem exists_opt_forest {h : ℕ}
     (htree : ∀ a w k, (heightTrees w k h).Nonempty →
@@ -1226,57 +1196,31 @@ private theorem exists_opt_forest {h : ℕ}
         ((bins_subset (by omega) (by omega)).trans hP) hq6
     choose! T hT using hT
     choose! F hF hFopt using hF
-    have hcand_of : ∀ c rest, c :: rest ∈ heightForests w k h →
+    have split : ∀ cs ∈ heightForests w k h, ∃ c rest, cs = c :: rest ∧
         (c.width, c.leaves) ∈ cand ∧ c ∈ heightTrees c.width c.leaves h ∧
           rest ∈ heightForests (w - c.width) (k - c.leaves) h := by
-      intro c rest ⟨hv, hw', hl, hh⟩
-      have hv' := (validList_iff _).1 hv
-      have hc := one_le_leaves_le_width c (hv' c (by simp))
-      simp only [widthList, leavesList] at hw' hl
-      have hcT : c ∈ heightTrees c.width c.leaves h :=
-        ⟨⟨hv' c (by simp), rfl, rfl⟩, hh c (by simp)⟩
-      have hrF : rest ∈ heightForests (w - c.width) (k - c.leaves) h :=
-        ⟨(validList_iff _).2 fun d hd => hv' d (List.mem_cons_of_mem _ hd), by omega, by omega,
-          fun d hd => hh d (List.mem_cons_of_mem _ hd)⟩
-      refine ⟨?_, hcT, hrF⟩
-      simp only [hcand, mem_filter, mem_product, mem_Icc]
-      exact ⟨⟨⟨hc.1.trans hc.2, by omega⟩, hc.1, by omega⟩, ⟨c, hcT⟩, ⟨rest, hrF⟩⟩
-    have cons_of : ∀ cs ∈ heightForests w k h, ∃ c rest, cs = c :: rest := by
       intro cs hcs
-      cases cs with
-      | nil => exact absurd hcs.2.1 (by simp only [widthList]; omega)
-      | cons c rest => exact ⟨c, rest, rfl⟩
-    obtain ⟨c₀, rest₀, rfl⟩ := cons_of cs₀ hcs₀
-    have hne : cand.Nonempty := ⟨_, (hcand_of c₀ rest₀ hcs₀).1⟩
+      obtain ⟨c, rest, rfl, hwc, hlc, hc, hr⟩ := heightForests_split hw hcs
+      exact ⟨c, rest, rfl, mem_filter.2 ⟨mem_product.2 ⟨hwc, hlc⟩, ⟨c, hc⟩, ⟨rest, hr⟩⟩, hc, hr⟩
+    obtain ⟨_, _, _, h₀, -⟩ := split cs₀ hcs₀
+    have hne : cand.Nonempty := ⟨_, h₀⟩
     obtain ⟨q, hq, hmin⟩ :=
       cand.exists_min_image (fun q => entropyList X P a (T q :: F q)) hne
     have hq' := mem_filter.1 hq
     simp only [mem_product, mem_Icc] at hq'
     obtain ⟨⟨⟨hq1, hq2⟩, hq3, hq4⟩, -, -⟩ := hq'
-    obtain ⟨⟨⟨hTv, hTw, hTl⟩, hTh⟩, -⟩ := hT q hq
-    obtain ⟨hFv, hFw, hFl, hFh⟩ := hF q hq
-    refine ⟨T q :: F q, ⟨?_, ?_, ?_, ?_⟩, fun cs' hcs' => ?_⟩
-    · exact (validList_iff _).2 fun d hd => by
-        rcases List.mem_cons.1 hd with rfl | hd
-        · exact hTv
-        · exact (validList_iff _).1 hFv d hd
-    · simp only [widthList, hTw, hFw]
-      omega
-    · simp only [leavesList, hTl, hFl]
-      omega
-    · intro d hd
-      rcases List.mem_cons.1 hd with rfl | hd
-      · exact hTh
-      · exact hFh d hd
-    · obtain ⟨c, rest, rfl⟩ := cons_of cs' hcs'
-      obtain ⟨hq2, hcT, hrF⟩ := hcand_of c rest hcs'
-      refine (hmin _ hq2).trans ?_
-      obtain ⟨⟨⟨-, hTw2, -⟩, -⟩, hTopt2⟩ := hT _ hq2
-      have i1 := hTopt2 c hcT
-      have i2 := hFopt _ hq2 rest hrF
-      dsimp only at hTw2 i1 i2 ⊢
-      simp only [entropyList, hTw2]
-      linarith
+    refine ⟨T q :: F q, heightForests_cons (hT q hq).1 (hF q hq)
+      (Nat.add_sub_of_le hq2) (Nat.add_sub_of_le hq4), fun cs' hcs' => ?_⟩
+    obtain ⟨c, rest, rfl, hcand', hcT, hrF⟩ := split cs' hcs'
+    refine (hmin _ hcand').trans ?_
+    obtain ⟨⟨⟨-, hTw, -⟩, -⟩, hTopt⟩ := hT _ hcand'
+    simp only [entropyList, hTw]
+    exact add_le_add (add_le_add_right (hTopt c hcT) _) (hFopt _ hcand' rest hrF)
+
+private lemma isOptimal_leaf {w a h : ℕ} (hw : 1 ≤ w) :
+    IsOptimal X a (heightTrees w 1 h) (leaf w) := by
+  refine ⟨⟨⟨hw, rfl, rfl⟩, Nat.zero_le h⟩, fun T hT => ?_⟩
+  rw [entropy_of_leaves_eq_one T hT.1.1 hT.1.2.2 a, hT.1.2.1]
 
 private theorem exists_opt_tree :
     ∀ h a w k, (heightTrees w k h).Nonempty → ∃ T, IsOptimal X a (heightTrees w k h) T := by
@@ -1298,9 +1242,7 @@ private theorem exists_opt_tree :
       have hk1 : k = 1 := by have := hT.1.2.2; omega
       subst hk1
       have hw1 : 1 ≤ w := by have := hT.1.2.1; omega
-      refine ⟨leaf w, ⟨⟨by simp only [Valid]; omega, rfl, rfl⟩, by simp only [height]; omega⟩,
-        fun T' hT' => ?_⟩
-      rw [entropy_of_leaves_eq_one T' hT'.1.1 hT'.1.2.2 a, hT'.1.2.1]
+      exact ⟨leaf w, isOptimal_leaf hw1⟩
     · obtain ⟨cs₀, hcs₀, -⟩ := (heightTrees_succ_iff hk).1 hT
       obtain ⟨cs, hcs, hopt⟩ :=
         exists_opt_forest (h := h) ih w (bins n a (a + w)) a k subset_rfl ⟨cs₀, hcs₀⟩
@@ -1330,10 +1272,7 @@ topologically associated domains with optimized structural information", Genome 
 (2021), Methods, Eq. (6). -/
 theorem minEntropy_heightTrees_one {a b h : ℕ} (hab : a < b) :
     minEntropy X a (heightTrees (b - a) 1 h) = (leaf (b - a)).entropy X a := by
-  apply minEntropy_eq_of_isOptimal
-  refine ⟨⟨⟨by simp only [Valid]; omega, rfl, rfl⟩, by simp only [height]; omega⟩,
-    fun T' hT' => ?_⟩
-  rw [entropy_of_leaves_eq_one T' hT'.1.1 hT'.1.2.2 a, hT'.1.2.1]
+  exact minEntropy_eq_of_isOptimal (isOptimal_leaf (Nat.sub_pos_of_lt hab))
 
 /-- **Trees of bounded height with at least two leaves.** If `2 ≤ k`, then the minimum entropy,
 placed at `a`, over coding trees of width `b - a` with `k` leaves and height at most `h + 1`
@@ -1346,22 +1285,22 @@ topologically associated domains with optimized structural information", Genome 
 theorem minEntropy_heightTrees_succ {a b k h : ℕ} (hk : 2 ≤ k) :
     minEntropy X a (heightTrees (b - a) k (h + 1)) =
       minForestEntropy X (bins n a b) a (heightForests (b - a) k h) := by
+  have node_eq : ∀ cs ∈ heightForests (b - a) k h,
+      (node cs).entropy X a = entropyList X (bins n a b) a cs := by
+    intro cs hcs
+    have hT := (heightTrees_succ_iff hk).2 ⟨cs, hcs, rfl⟩
+    have hw := one_le_leaves_le_width (node cs) hT.1.1
+    rw [hT.1.2.1] at hw
+    rw [entropy, hcs.2.1, Nat.add_sub_of_le (by omega : a ≤ b)]
   unfold minEntropy minForestEntropy
   congr 1
   ext v
   constructor
   · rintro ⟨T, hT, rfl⟩
     obtain ⟨cs, hcs, rfl⟩ := (heightTrees_succ_iff hk).1 hT
-    have := one_le_leaves_le_width (node cs) hT.1.1
-    simp only [leaves, width] at this
-    refine ⟨cs, hcs, ?_⟩
-    simp only [entropy, hcs.2.1, show a + (b - a) = b by have := hcs.2.1; omega]
+    exact ⟨cs, hcs, (node_eq cs hcs).symm⟩
   · rintro ⟨cs, hcs, rfl⟩
-    have hT := (heightTrees_succ_iff hk).2 ⟨cs, hcs, rfl⟩
-    have := one_le_leaves_le_width (node cs) hT.1.1
-    simp only [leaves, width] at this
-    refine ⟨node cs, hT, ?_⟩
-    simp only [entropy, hcs.2.1, show a + (b - a) = b by have := hcs.2.1; omega]
+    exact ⟨node cs, (heightTrees_succ_iff hk).2 ⟨cs, hcs, rfl⟩, node_eq cs hcs⟩
 
 /-- **Interval recurrence for children of bounded height (Eq. (6)).** Let the entries of `X` be
 nonnegative, `a < b`, `bins n a b ⊆ P`, and let some list of children of width `b - a` with `k`
@@ -1396,37 +1335,22 @@ theorem isLeast_minForestEntropy (hX : ∀ i j, 0 ≤ X i j) {P : Finset (Fin n)
     obtain ⟨F, hFm, hFo⟩ := hforest (b - c) P c (k - k₁)
       (by rw [show c + (b - c) = b by omega]; exact (bins_subset (by omega) le_rfl).trans hP) hF
     rw [minEntropy_eq_of_isOptimal hTo, minForestEntropy_eq hFm hFo]
-    obtain ⟨⟨⟨hTv, hTw, hTl⟩, hTh⟩, -⟩ := hTo
-    obtain ⟨hFv, hFw, hFl, hFh⟩ := hFm
-    have hmem : T :: F ∈ heightForests (b - a) k h := by
-      refine ⟨(validList_iff _).2 fun d hd => ?_, by simp only [widthList, hTw, hFw]; omega,
-        by simp only [leavesList, hTl, hFl]; omega, fun d hd => ?_⟩
-      · rcases List.mem_cons.1 hd with rfl | hd
-        · exact hTv
-        · exact (validList_iff _).1 hFv d hd
-      · rcases List.mem_cons.1 hd with rfl | hd
-        · exact hTh
-        · exact hFh d hd
+    have hmem : T :: F ∈ heightForests (b - a) k h :=
+      heightForests_cons hTo.1 hFm (by omega) (Nat.add_sub_of_le hk₁)
     refine (minForestEntropy_le hX hPw hmem).trans (le_of_eq ?_)
-    simp only [entropyList, hTw, show a + (c - a) = c by omega]
+    rw [entropyList, hTo.1.1.2.1, Nat.add_sub_of_le h1.le]
   refine ⟨?_, ?_⟩
   · obtain ⟨cs, hcs, hopt⟩ := hforest (b - a) P a k hPw hne
     have hE := minForestEntropy_eq hcs hopt
-    obtain ⟨c, rest, rfl⟩ : ∃ c rest, cs = c :: rest := by
-      cases cs with
-      | nil => exact absurd hcs.2.1 (by simp only [widthList]; omega)
-      | cons c rest => exact ⟨c, rest, rfl⟩
-    obtain ⟨hv, hw, hl, hh⟩ := hcs
-    have hv' := (validList_iff _).1 hv
-    have hc := one_le_leaves_le_width c (hv' c (by simp))
-    simp only [widthList, leavesList] at hw hl
-    have hcT : c ∈ heightTrees (a + c.width - a) c.leaves h :=
-      ⟨⟨hv' c (by simp), by omega, rfl⟩, hh c (by simp)⟩
-    have hrF : rest ∈ heightForests (b - (a + c.width)) (k - c.leaves) h :=
-      ⟨(validList_iff _).2 fun d hd => hv' d (List.mem_cons_of_mem _ hd), by omega, by omega,
-        fun d hd => hh d (List.mem_cons_of_mem _ hd)⟩
-    refine ⟨a + c.width, c.leaves, by omega, by omega, hc.1, by omega, ⟨c, hcT⟩, ⟨rest, hrF⟩,
-      le_antisymm (lower _ _ (by omega) (by omega) ⟨c, hcT⟩ ⟨rest, hrF⟩ (by omega)) ?_⟩
+    obtain ⟨c, rest, rfl, hw, hl, hc, hrF⟩ := heightForests_split (Nat.sub_pos_of_lt hab) hcs
+    rw [mem_Icc] at hw hl
+    have hcT : c ∈ heightTrees (a + c.width - a) c.leaves h := by
+      rw [Nat.add_sub_cancel_left]; exact hc
+    rw [Nat.sub_sub] at hrF
+    have hac : a < a + c.width := by omega
+    have hcb : a + c.width ≤ b := by omega
+    refine ⟨a + c.width, c.leaves, hac, hcb, hl.1, hl.2, ⟨c, hcT⟩, ⟨rest, hrF⟩,
+      le_antisymm (lower _ _ hac hcb ⟨c, hcT⟩ ⟨rest, hrF⟩ hl.2) ?_⟩
     rw [hE]
     have i1 := minEntropy_le hX (a := a) hcT
     have i2 := minForestEntropy_le hX (P := P) (a := a + c.width)

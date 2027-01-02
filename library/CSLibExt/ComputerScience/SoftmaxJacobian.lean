@@ -89,57 +89,22 @@ public theorem softmax_jacobian {n : ℕ} (hn : 2 ≤ n) (z : Fin n → ℝ) :
     intro i j
     rw [MetaMathlibExt.jacobianMatrix_apply]
     set e : Fin n → ℝ := Pi.single j (1 : ℝ) with he
-    have hφ : ∀ k : Fin n, HasDerivAt (fun t : ℝ => (z + t • e) k) (e k) 0 := by
-      intro k
-      have h1 : HasDerivAt (fun t : ℝ => z k + e k * t) (e k * 1) 0 :=
-        HasDerivAt.const_add (z k) ((hasDerivAt_id' (0 : ℝ)).const_mul (e k))
-      simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_comm (e k), one_mul] using h1
-    have hN : HasDerivAt (fun t : ℝ => Real.exp ((z + t • e) i)) (Real.exp (z i) * e i) 0 := by
-      simpa only [zero_smul, add_zero] using (hφ i).exp
+    have hterm (k : Fin n) : HasDerivAt (fun t : ℝ => Real.exp ((z + t • e) k))
+        (Real.exp (z k) * e k) 0 := by
+      have hline : HasDerivAt (fun t : ℝ => (z + t • e) k) (e k) 0 := by
+        simpa only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, one_mul] using
+          HasDerivAt.const_add (z k) ((hasDerivAt_id' (0 : ℝ)).mul_const (e k))
+      simpa only [zero_smul, add_zero] using hline.exp
     have hSd : HasDerivAt (fun t : ℝ => ∑ k, Real.exp ((z + t • e) k)) (Real.exp (z j)) 0 := by
-      have hterm : ∀ k : Fin n, HasDerivAt (fun t : ℝ => Real.exp ((z + t • e) k))
-          (Real.exp (z k) * e k) 0 := by
-        intro k
-        simpa only [zero_smul, add_zero] using (hφ k).exp
-      have hderiv : (∑ k ∈ Finset.univ, Real.exp (z k) * e k) = Real.exp (z j) := by
-        simp only [he, Pi.single_apply, mul_ite, mul_one, mul_zero]
-        rw [Finset.sum_ite_eq']
-        simp
-      have hsumd : HasDerivAt (fun t : ℝ => ∑ k, Real.exp ((z + t • e) k))
-          (∑ k ∈ Finset.univ, Real.exp (z k) * e k) 0 :=
-        HasDerivAt.fun_sum (u := Finset.univ) (fun k _ => hterm k)
-      rw [hderiv] at hsumd
-      exact hsumd
-    have hSD : ∑ k, Real.exp ((z + (0 : ℝ) • e) k) = S := by
-      simp only [hSdef, zero_smul, add_zero]
-    have hN0 : Real.exp ((z + (0 : ℝ) • e) i) = Real.exp (z i) := by
-      simp only [zero_smul, add_zero]
-    have hD0 : ∑ k, Real.exp ((z + (0 : ℝ) • e) k) ≠ 0 := by
-      rw [hSD]
-      exact hSne
-    have hquot := hN.div hSd hD0
-    have hfun : (fun t : ℝ => Cslib.MachineLearning.softmax (z + t • e) i)
-        = (fun t : ℝ => Real.exp ((z + t • e) i)) /
-          (fun t : ℝ => ∑ k, Real.exp ((z + t • e) k)) := by
-      funext t
-      rfl
-    rw [hfun]
-    have hqv : deriv ((fun t : ℝ => Real.exp ((z + t • e) i)) /
-        (fun t : ℝ => ∑ k, Real.exp ((z + t • e) k))) 0
-        = (Real.exp (z i) * e i * S - Real.exp (z i) * Real.exp (z j)) / S ^ 2 := by
-      rw [← hSD]
-      nth_rewrite 2 [← hN0]
-      exact hquot.deriv
-    rw [hqv]
-    rw [Matrix.sub_apply, Matrix.diagonal_apply, Matrix.vecMulVec_apply, he, Pi.single_apply]
-    by_cases hij : i = j
-    · simp only [ite_eq_left hij]
-      rw [hp_eq i, hp_eq j]
-      field_simp
-    · simp only [ite_eq_right hij]
-      rw [hp_eq i, hp_eq j]
-      field_simp
-      ring
+      rw [← dotProduct_single_one (fun k => Real.exp (z k)) j]
+      exact HasDerivAt.fun_sum (u := Finset.univ) (fun k _ => hterm k)
+    have hquot := (hterm i).div hSd (by simpa only [zero_smul, add_zero] using hSne)
+    change deriv ((fun t : ℝ => Real.exp ((z + t • e) i)) /
+      (fun t : ℝ => ∑ k, Real.exp ((z + t • e) k))) 0 = _
+    rw [hquot.deriv, Matrix.sub_apply, Matrix.diagonal_apply, Matrix.vecMulVec_apply]
+    simp only [zero_smul, add_zero, ← hSdef, hp_eq, he, Pi.single_apply]
+    split <;> field_simp
+    ring
   have hSymm : (Matrix.diagonal p - Matrix.vecMulVec p p).IsSymm := by
     have hvv : (Matrix.vecMulVec p p)ᵀ = Matrix.vecMulVec p p := by
       rw [Matrix.transpose_vecMulVec]
@@ -148,67 +113,17 @@ public theorem softmax_jacobian {n : ℕ} (hn : 2 ≤ n) (z : Fin n → ℝ) :
     refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg
       (Matrix.isHermitian_iff_isSymm.mpr hSymm) ?_
     intro x
-    rw [star_trivial]
-    have hmul : ∀ a, ((Matrix.diagonal p - Matrix.vecMulVec p p) *ᵥ x) a
-        = p a * x a - p a * (p ⬝ᵥ x) := by
-      intro a
-      have h1 : ((Matrix.diagonal p - Matrix.vecMulVec p p) *ᵥ x) a
-          = ∑ b, ((Matrix.diagonal p - Matrix.vecMulVec p p) a b * x b) := rfl
-      rw [h1]
-      simp only [Matrix.sub_apply, Matrix.diagonal_apply, Matrix.vecMulVec_apply, sub_mul,
-        Finset.sum_sub_distrib]
-      have hdiag : (∑ b, (if a = b then p a else 0) * x b) = p a * x a := by
-        have heq : ∀ b, (if a = b then p a else 0) * x b
-            = (if a = b then p a * x b else 0) := by
-          intro b
-          by_cases hab : a = b <;> simp [hab]
-        rw [Finset.sum_congr rfl (fun b _ => heq b), Finset.sum_ite_eq]
-        simp
-      have hrank : (∑ b, p a * p b * x b) = p a * (p ⬝ᵥ x) := by
-        have hμ : p ⬝ᵥ x = ∑ b, p b * x b := rfl
-        rw [hμ, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro b _
-        ring
-      rw [hdiag, hrank]
-    have hdot : x ⬝ᵥ ((Matrix.diagonal p - Matrix.vecMulVec p p) *ᵥ x)
-        = ∑ a, x a * (p a * x a - p a * (p ⬝ᵥ x)) := by
-      have hrfl : x ⬝ᵥ ((Matrix.diagonal p - Matrix.vecMulVec p p) *ᵥ x)
-          = ∑ a, x a * (((Matrix.diagonal p - Matrix.vecMulVec p p) *ᵥ x) a) := rfl
-      rw [hrfl]
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [hmul a]
-    have hL : (∑ a, x a * (p a * x a - p a * (p ⬝ᵥ x)))
-        = (∑ a, p a * x a ^ 2) - (p ⬝ᵥ x) ^ 2 := by
-      have e1 : ∀ a, x a * (p a * x a - p a * (p ⬝ᵥ x))
-          = p a * x a ^ 2 - (p ⬝ᵥ x) * (p a * x a) := by
-        intro a
-        ring
-      rw [Finset.sum_congr rfl (fun a _ => e1 a), Finset.sum_sub_distrib, ← Finset.mul_sum]
-      congr 1
-      have hμ : p ⬝ᵥ x = ∑ a, p a * x a := rfl
-      rw [← hμ]
-      ring
-    have hR : (∑ a, p a * (x a - p ⬝ᵥ x) ^ 2)
-        = (∑ a, p a * x a ^ 2) - (p ⬝ᵥ x) ^ 2 := by
-      have e2 : ∀ a, p a * (x a - p ⬝ᵥ x) ^ 2
-          = p a * x a ^ 2 - 2 * (p ⬝ᵥ x) * (p a * x a) + (p ⬝ᵥ x) ^ 2 * p a := by
-        intro a
-        ring
-      rw [Finset.sum_congr rfl (fun a _ => e2 a), Finset.sum_add_distrib,
-        Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-      have hμ : p ⬝ᵥ x = ∑ a, p a * x a := rfl
-      rw [← hμ, hsum]
-      ring
-    have hkey : x ⬝ᵥ ((Matrix.diagonal p - Matrix.vecMulVec p p) *ᵥ x)
-        = ∑ a, p a * (x a - p ⬝ᵥ x) ^ 2 := by
-      rw [hdot, hL, hR]
-    rw [hkey]
-    apply Finset.sum_nonneg
-    intro a _
-    apply mul_nonneg (hnonneg a)
-    exact sq_nonneg (x a - p ⬝ᵥ x)
+    rw [star_trivial, Matrix.sub_mulVec, Matrix.vecMulVec_mulVec]
+    let μ := p ⬝ᵥ x
+    have hcenter : ∑ a, μ * (p a * x a - p a * μ) = 0 := by
+      rw [← Finset.mul_sum, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum, one_mul]
+      simp [μ, dotProduct]
+    conv_rhs => rw [← sub_zero (x ⬝ᵥ _), ← hcenter, dotProduct, ← Finset.sum_sub_distrib]
+    refine Finset.sum_nonneg fun a _ => ?_
+    rw [Pi.sub_apply, Matrix.mulVec_diagonal]
+    change 0 ≤ x a * (p a * x a - p a * μ) - μ * (p a * x a - p a * μ)
+    rw [← sub_mul, ← mul_sub, mul_left_comm, ← sq]
+    exact mul_nonneg (hnonneg a) (sq_nonneg _)
   refine ⟨?_, hSymm, hPSD⟩
   ext a b
   exact hentry a b

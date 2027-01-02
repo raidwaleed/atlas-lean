@@ -17,7 +17,9 @@ traces of each net as words accepted at a single final marking.
 
 The other two results restrict the number of unbounded places.
 
-- [Trace equivalence is undecidable with at most two unbounded places per net](trace-equivalence-with-two-unbounded-places.md) (Jančar)
+- [Reachable markings in a two-register semi-simulation](two-register-semi-simulation-markings.md)
+- [The trace difference of a two-register semi-simulation](trace-difference-of-a-two-register-simulation.md)
+- [Undecidability of trace equivalence with at most two unbounded places per net](undecidability-with-two-unbounded-places.md)
 - [Language equivalence is undecidable with one unbounded place in one net and none in the other](language-equivalence-with-one-unbounded-place.md) (Valk and Vidal-Naquet)
 
 For *unlabeled* nets, meaning that the labeling of each net is injective, both problems are decidable (Hack). The 1994 survey reported the trace equivalence problem for labeled nets with exactly one unbounded place as open at the time.

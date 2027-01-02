@@ -16,7 +16,7 @@ In particular, the assertion on the right quantifies over all such scalings; it 
 
 ## Proof depends on
 
-- [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md): the product formula gives positive homogeneity.
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md): the product formula gives positive homogeneity.
 
 ## Sources
 

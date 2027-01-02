@@ -9,7 +9,7 @@ module
 
 import all CSLibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTreeMemNP
 
-/-! # Tests for the two-table FIREFIGHTER certificate -/
+/-! # Tests for the FIREFIGHTER certificate check -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.FirefighterMaxDegreeThreeTree
 
@@ -17,30 +17,35 @@ example : firefighterMaxDegreeThreeTreeDec ∈ Cslib.Complexity.NP :=
   firefighterMaxDegreeThreeTree_mem_NP
 
 -- No defence is needed on a single vertex.
-example : Accepts (1, [], 0, 1) [(0, 0, [], [])] [(0, 0, [], [0])] := by
-  simp [Accepts, Edges, Covers, TreeRows, Initial, Step, Finished, Linked]
-
-private def pathRows : Table :=
-  [(0, 1, [], [1]), (1, 0, [0], [0, 2]), (2, 1, [0, 1], [1])]
+example : check (1, [], 0, 1) ([0], []) = true := by decide
 
 -- Starting in the middle, defending 0 leaves the other endpoint burning.
-example : Accepts (3, [(0, 1), (1, 2)], 1, 2) pathRows
-    [(0, 0, [], [1]), (1, 0, [0], [1, 2])] := by
-  simp [Accepts, pathRows, Edges, Covers, TreeRows, Initial, Step, Finished, Linked]
+example : check (3, [(0, 1), (1, 2)], 1, 2) ([1, 0, 1], [0]) = true := by decide
 
--- Omitting that endpoint from the trace cannot certify the stricter budget.
-example : ¬ Accepts (3, [(0, 1), (1, 2)], 1, 1) pathRows
-    [(0, 0, [], [1]), (1, 0, [0], [1])] := by
-  simp [Accepts, pathRows, Edges, Covers, TreeRows, Initial, Step, Finished, Linked]
+example : run (3, [(0, 1), (1, 2)], 1, 2) [0] = ([1, 2], [1, 2]) := by decide
+
+-- That strategy does not meet the stricter budget.
+example : check (3, [(0, 1), (1, 2)], 1, 1) ([1, 0, 1], [0]) = false := by decide
+
+-- The fire has to be run until it can no longer spread.
+example : check (3, [(0, 1), (1, 2)], 1, 2) ([1, 0, 1], []) = false := by decide
+
+-- Entries that are burning (1) or are not vertices (7) are skipped together with their round.
+example : check (3, [(0, 1), (1, 2)], 1, 2) ([1, 0, 1], [1, 7]) = false := by decide
+
+example : check (3, [(0, 1), (1, 2)], 1, 2) ([1, 0, 1], [1, 7, 0]) = true := by decide
+
+-- The ranks have to decrease towards the root.
+example : check (3, [(0, 1), (1, 2)], 1, 2) ([0, 0, 1], [0]) = false := by decide
 
 -- A repeated edge can give the right list length, but no certificate works.
-example (V R : Table) : ¬ Accepts (3, [(0, 1), (0, 1)], 0, 3) V R := by
+example (c : Cert) : ¬ check (3, [(0, 1), (0, 1)], 0, 3) c = true := by
   intro h
   have bad : ([(0, 1), (0, 1)] : List (ℕ × ℕ)).Nodup := (sound h).1.1.1
   simp at bad
 
 -- Even with the right number of distinct edges, a star with four leaves fails.
-example (V R : Table) : ¬ Accepts (5, [(0, 1), (0, 2), (0, 3), (0, 4)], 0, 5) V R := by
+example (c : Cert) : ¬ check (5, [(0, 1), (0, 2), (0, 3), (0, 4)], 0, 5) c = true := by
   classical
   intro h
   have bound := (sound h).1.2.2.1 0

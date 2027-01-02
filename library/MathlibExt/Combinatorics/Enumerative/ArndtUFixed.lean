@@ -58,20 +58,13 @@ private theorem fixed_iff_pattern (xs : List ℕ) (hpos : ∀ a ∈ xs, 0 < a) :
 private theorem fixed_blocks_iff {n : ℕ} (c : Composition n) :
     arndtU c.blocks = c.blocks ↔ ∀ (i : ℕ) (h : i < c.blocks.length),
       if i % 2 = 0 then c.blocks[i] = 1 else Even c.blocks[i] := by
-  rw [fixed_iff_pattern _ (fun _ => c.blocks_pos)]
-  constructor
-  · intro hp i hi
-    have h := hp i hi
-    by_cases hi2 : i % 2 = 0 <;> simp only [hi2, ite_true, ite_false] at h ⊢
-    · exact h
-    · exact h.1
-  · intro hp i hi
-    have h := hp i hi
-    by_cases hi2 : i % 2 = 0 <;> simp only [hi2, ite_true, ite_false] at h ⊢
-    · exact h
-    · have hpos := c.blocks_pos (List.getElem_mem hi)
-      have he := Nat.even_iff.mp h
-      exact ⟨h, by omega⟩
+  rw [fixed_iff_pattern _ (fun _ => c.blocks_pos), Pattern]
+  refine forall_congr' fun i => forall_congr' fun hi => ?_
+  split
+  · rfl
+  · have hpos := c.blocks_pos (List.getElem_mem hi)
+    rw [Nat.even_iff]
+    omega
 
 private theorem mem_fixedLists {xs : List ℕ} {n : ℕ} :
     xs ∈ fixedLists arndtU n ↔ xs.sum = n ∧ Pattern Even 2 xs :=
@@ -107,67 +100,50 @@ private theorem count_recurrence (n : ℕ) :
     simp only [List.cons.injEq] at hz
     omega
   have hu : fixedLists arndtU (n + 4) = increased ∪ prefixed := by
+    let valid (k : ℕ) (xs : List ℕ) := xs.sum = k ∧ Pattern Even 2 xs
+    have prepend (ys : List ℕ) : valid (n + 4) (1 :: 2 :: ys) ↔ valid (n + 1) ys := by
+      simp [valid, pattern_pair]
+      omega
+    have increase (b : ℕ) (ys : List ℕ) (hb : 0 < b) :
+        valid (n + 4) (1 :: (b + 2) :: ys) ↔ valid (n + 2) (1 :: b :: ys) := by
+      by_cases hy : Pattern Even 2 ys <;> simp [valid, pattern_pair, Nat.even_iff, hy]
+      omega
     ext xs
+    rw [Finset.mem_union, Finset.mem_map (f := increaseSecond), Finset.mem_map (f := prependPair)]
+    simp only [mem_fixedLists]
     constructor
     · intro hx
-      obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (by omega) hx
-      obtain ⟨hs, he, -, hy⟩ : (1 + (b + ys.sum) = n + 4) ∧ Even b ∧ 2 ≤ b ∧ Pattern Even 2 ys := by
-        simpa [pattern_pair] using mem_fixedLists.mp hx
+      obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (by omega) (mem_fixedLists.mpr hx)
       by_cases h : b = 2
       · subst b
-        exact Finset.mem_union_right _ (Finset.mem_map.mpr
-          ⟨ys, mem_fixedLists.mpr ⟨by omega, hy⟩, rfl⟩)
-      · have hEven := Nat.even_iff.mp he
-        apply Finset.mem_union_left _ (Finset.mem_map.mpr ⟨1 :: (b - 2) :: ys, ?_, ?_⟩)
-        · simp [↓mem_fixedLists, pattern_pair, Nat.even_iff, hy]
-          omega
-        · change 1 :: (b - 2 + 2) :: ys = _
-          rw [Nat.sub_add_cancel (by omega)]
-    · intro hx
-      rcases Finset.mem_union.mp hx with hl | hp
-      · obtain ⟨l, hmem, rfl⟩ := Finset.mem_map.mp hl
-        obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (n := n + 2) (by omega) hmem
-        change 1 :: (b + 2) :: ys ∈ fixedLists arndtU (n + 4)
-        simp only [mem_fixedLists, List.sum_cons, pattern_pair, true_and, Nat.even_iff] at hmem ⊢
-        exact ⟨by omega, by omega, by omega, hmem.2.2.2⟩
-      · obtain ⟨ys, hy, rfl⟩ := Finset.mem_map.mp hp
-        change 1 :: 2 :: ys ∈ fixedLists arndtU (n + 4)
-        obtain ⟨hs, hy⟩ := mem_fixedLists.mp hy
-        simp [↓mem_fixedLists, pattern_pair, hy, hs]
-        omega
+        exact .inr ⟨ys, (prepend ys).mp hx, rfl⟩
+      obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le' hb
+      exact .inl ⟨1 :: c :: ys, (increase c ys (by omega)).mp hx, rfl⟩
+    · rintro (⟨l, hl, rfl⟩ | ⟨ys, hy, rfl⟩)
+      · obtain ⟨b, ys, rfl, hb⟩ := exists_pair_of_mem (by omega) (mem_fixedLists.mpr hl)
+        exact (increase b ys (by omega)).mpr hl
+      · exact (prepend ys).mpr hy
   rw [hu, Finset.card_union_of_disjoint hd]
   simp [increased, prefixed]
 
 private theorem small_lists (n : ℕ) (hn : n ≤ 3) :
     fixedLists arndtU n = ({[], [1], [1, 2]} : Finset (List ℕ)).filter (·.sum = n) := by
   ext xs
-  rw [mem_fixedLists, Finset.mem_filter]
-  constructor
-  · rintro ⟨hs, hp⟩
-    refine ⟨?_, hs⟩
-    match xs with
-    | [] => simp
-    | [a] => simpa [Pattern] using hp
-    | a :: b :: ys =>
-      obtain ⟨rfl, _, hb, ht⟩ := (pattern_pair ..).mp hp
-      simp only [List.sum_cons] at hs
-      have hb2 : b = 2 := by omega
-      have hempty : ys = [] := by
-        cases ys with
-        | nil => rfl
-        | cons d ds =>
-          have hd := ht 0 (by simp)
-          simp at hd hs
-          omega
-      simp [hb2, hempty]
-  · rintro ⟨h, hs⟩
-    refine ⟨hs, ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with rfl | rfl | rfl
-    · simp [Pattern]
-    · simp [Pattern]
-    · rw [pattern_pair]
-      simp [Pattern, Nat.even_iff]
+  rw [mem_fixedLists, Finset.mem_filter, and_comm]
+  refine and_congr_left fun hs => ?_
+  match xs with
+  | [] => simp [Pattern]
+  | [a] => simp [Pattern]
+  | [a, b] =>
+    simp at hs
+    simp [↓pattern_pair, Pattern, Nat.even_iff]
+    omega
+  | a :: b :: d :: ds =>
+    refine iff_of_false (fun hp => ?_) (by simp)
+    obtain ⟨rfl, _, hb, ht⟩ := (pattern_pair ..).mp hp
+    have hd : d = 1 := ht 0 (by simp)
+    simp only [List.sum_cons] at hs
+    omega
 
 private theorem small_counts :
     (fixedLists arndtU 1).card = 1 ∧ (fixedLists arndtU 2).card = 0 ∧

@@ -85,7 +85,8 @@ private theorem binary_ball_bound (n d k t : ℕ) (hd : 2 * d ≤ n)
   calc _ ≤ Real.exp (n * Real.binEntropy p) * 2 ^ (k + t) :=
          mul_le_mul_of_nonneg_right hb (by positivity)
        _ = Real.exp (n * Real.binEntropy p + (k + t : ℕ) * Real.log 2) := by
-         rw [Real.exp_add, Real.exp_nat_mul (Real.log 2), Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+         rw [Real.exp_add, Real.exp_nat_mul _ (Real.log 2),
+           Real.exp_log (by norm_num : (0 : ℝ) < 2)]
        _ ≤ Real.exp (n * Real.log 2) := Real.exp_le_exp.mpr (by push_cast; nlinarith)
        _ = _ := by rw [Real.exp_nat_mul, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
 

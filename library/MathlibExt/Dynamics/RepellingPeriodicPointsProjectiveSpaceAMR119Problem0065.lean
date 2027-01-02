@@ -45,6 +45,7 @@ import Mathlib.RingTheory.Nullstellensatz
 import Mathlib.Topology.Algebra.MvPolynomial
 import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Topology.MetricSpace.Contracting
+import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 
 /-!
 # Repelling periodic points of holomorphic self-maps of ℙᵏ (SCV problem list, Problem 68)

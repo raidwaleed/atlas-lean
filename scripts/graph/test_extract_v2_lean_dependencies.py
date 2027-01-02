@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from scripts import clean_git_environment  # noqa: F401
 from scripts.graph import extract_v2_lean_dependencies as extract
 
 
@@ -1092,7 +1093,7 @@ class QuotedArticleNames(unittest.TestCase):
     def run_join(self, rows: list[dict], articles: set[str], *, lean_sources: dict[str, str],
                  duplicates: dict[str, str] | None = None, registered: list[dict] | None = None,
                  index_error: OSError | None = None, expect_no_join: bool = False,
-                 toolchain: str | None = "leanprover/lean4:v4.36.0", roadmap: bool = True
+                 toolchain: str | None = extract._QUOTED_NAME_TOOLCHAIN, roadmap: bool = True
                  ) -> tuple[int, bytes, bytes, str]:
         # Use the real pinned source scanner (and ordinary module paths), not a normalization mock.
         with tempfile.TemporaryDirectory() as directory:
@@ -1280,7 +1281,7 @@ class QuotedCreditedNames(unittest.TestCase):
     """The dump reads a credited name with Lean's `String.toName` and writes it back with `Name.toString`, which drops
     the quotes of an ordinary component: its row answers the name as the names file spells it."""
 
-    # The names main's rows quote, as they spell them, each with how Lean 4.36.0 writes it back.
+    # The names main's rows quote, as they spell them, each with how Lean 4.37.1 writes it back.
     QUOTED = {"SimpleGraph.«end»": "SimpleGraph.end",
               "CSLibExt.Languages.MiniImp.ReadCredits.«while»": "CSLibExt.Languages.MiniImp.ReadCredits.while",
               "Cslib.Bioinformatics.CRNGridChoice.«prefix»": "Cslib.Bioinformatics.CRNGridChoice.prefix"}

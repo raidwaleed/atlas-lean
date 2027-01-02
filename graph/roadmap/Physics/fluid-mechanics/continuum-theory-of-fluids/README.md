@@ -15,4 +15,4 @@ Mathematics Subject Classification (MSC2020): subjects of classes 76A, 76B, 76D,
 - [Finite elements, vortex and particle methods for flows](numerical-and-analytic-flow-methods/README.md)
 - [Heat, solutes and flames carried by moving fluids](heat-solutes-and-flames/README.md)
 - [Flows of mixtures, suspensions and bubbles](mixtures-suspensions-and-bubbles/README.md)
-- [Magnetohydrodynamics, plasmas and superfluid models](conducting-quantum-and-relativistic-fluids/README.md)
+- [Magnetohydrodynamics, plasmas, and quantum and relativistic fluid models](conducting-quantum-and-relativistic-fluids/README.md)

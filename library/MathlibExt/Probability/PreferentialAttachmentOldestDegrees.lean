@@ -484,9 +484,6 @@ private lemma rangeB {n r} (le : r ≤ n) : B (range n) r = range r := by
   rw [inB, mem_range, mem_range]
   omega
 
-private lemma rank_range {n r} (le : r ≤ n) : rank (range n) r = r := by
-  rw [rank, rangeB le, card_range]
-
 private def ith (s : S) {n} (sz : s.card = n) := s.orderIsoOfFin sz
 
 private lemma rank_ith {s n sz} (i : Fin n) : rank s ((ith s sz i).val) = i.val := by

@@ -431,31 +431,37 @@ lemma PE.congr {A : Finset W} {f g : W → V} (h : PE H G A f) (hfg : ∀ a ∈ 
     fun a ha b hb hab => by rw [hfg a ha, hfg b hb]; exact h.2 a ha b hb hab⟩
 
 open Classical in
+/-- A map agreeing with two partial embeddings on their respective domains embeds the union
+if the images are disjoint and every crossing edge of `H` maps to a nonedge of `G`. -/
+private lemma PE.paste {B C : Finset W} {f g l : W → V} (hf : PE H G B f) (hg : PE H G C g)
+    (h1 : ∀ w ∈ B, l w = f w) (h2 : ∀ w ∈ C, l w = g w)
+    (hd : ∀ a ∈ B, ∀ b ∈ C, f a ≠ g b)
+    (hc : ∀ a ∈ B, ∀ b ∈ C, H.Adj a b → ¬ G.Adj (f a) (g b)) : PE H G (B ∪ C) l := by
+  constructor
+  · intro a ha b hb e
+    rcases Finset.mem_union.mp ha with ha | ha <;> rcases Finset.mem_union.mp hb with hb | hb
+    · rw [h1 a ha, h1 b hb] at e; exact hf.1 _ ha _ hb e
+    · rw [h1 a ha, h2 b hb] at e; exact absurd e (hd _ ha _ hb)
+    · rw [h2 a ha, h1 b hb] at e; exact absurd e.symm (hd _ hb _ ha)
+    · rw [h2 a ha, h2 b hb] at e; exact hg.1 _ ha _ hb e
+  · intro a ha b hb e
+    rcases Finset.mem_union.mp ha with ha | ha <;> rcases Finset.mem_union.mp hb with hb | hb
+    · rw [h1 a ha, h1 b hb]; exact hf.2 _ ha _ hb e
+    · rw [h1 a ha, h2 b hb]; exact hc _ ha _ hb e
+    · rw [h2 a ha, h1 b hb]; exact fun hh => hc _ hb _ ha e.symm hh.symm
+    · rw [h2 a ha, h2 b hb]; exact hg.2 _ ha _ hb e
+
+open Classical in
 lemma PE.insert {A : Finset W} {f : W → V} (h : PE H G A f) {w : W} (hw : w ∉ A) {z : V}
     (hz : z ∉ A.image f) (hzA : ∀ a ∈ A, H.Adj w a → ¬ G.Adj z (f a)) :
     PE H G (insert w A) (Function.update f w z) := by
-  have hu : ∀ a ∈ A, Function.update f w z a = f a := fun a ha =>
-    Function.update_of_ne (by rintro rfl; exact hw ha) _ _
-  have hz' : ∀ a ∈ A, z ≠ f a := fun a ha e => hz (Finset.mem_image.mpr ⟨a, ha, e.symm⟩)
-  constructor
-  · intro a ha b hb hab
-    rcases Finset.mem_insert.mp ha with rfl | ha' <;> rcases Finset.mem_insert.mp hb with hb' | hb'
-    · exact hb'.symm
-    · rw [Function.update_self, hu b hb'] at hab
-      exact absurd hab (hz' b hb')
-    · rw [hb', Function.update_self, hu a ha'] at hab
-      exact absurd hab.symm (hz' a ha')
-    · rw [hu a ha', hu b hb'] at hab
-      exact h.1 a ha' b hb' hab
-  · intro a ha b hb hab
-    rcases Finset.mem_insert.mp ha with rfl | ha' <;> rcases Finset.mem_insert.mp hb with hb' | hb'
-    · exact absurd hab (by rw [hb']; exact H.loopless.irrefl _)
-    · rw [Function.update_self, hu b hb']
-      exact hzA b hb' hab
-    · rw [hb', Function.update_self, hu a ha']
-      exact fun e => hzA a ha' (hb' ▸ hab.symm) e.symm
-    · rw [hu a ha', hu b hb']
-      exact h.2 a ha' b hb' hab
+  rw [← Finset.singleton_union]
+  refine PE.paste (f := fun _ => z) ?_ h ?_ ?_ ?_ ?_
+  · simp [PE]
+  · simp
+  · exact fun a ha => Function.update_of_ne (by rintro rfl; exact hw ha) _ _
+  · exact fun _ _ a ha e => hz (Finset.mem_image.mpr ⟨a, ha, e.symm⟩)
+  · simpa using hzA
 
 open Classical in
 /-- **Greedy extension.** It suffices to be able to add, for every set `T'` of new vertices, some
@@ -764,33 +770,42 @@ lemma cycle_even {P Q : Finset V} {t i : ℕ} (hPQ : Disjoint P Q)
   · exact hpF w h (by simp)
   · exact hwy.ne h
 
+/-- Injections on a set and its complement give a copy of `H` in `Gᶜ` if their ranges are
+disjoint and they send edges within each part and across the parts to nonedges of `G`. -/
+private lemma isContained_of_partition {S : Set W} (f : S → V) (g : ↥Sᶜ → V)
+    (hf : Function.Injective f) (hg : Function.Injective g) (hd : ∀ a b, f a ≠ g b)
+    (hff : ∀ a b, H.Adj a.1 b.1 → ¬ G.Adj (f a) (f b))
+    (hgg : ∀ a b, H.Adj a.1 b.1 → ¬ G.Adj (g a) (g b))
+    (hfg : ∀ a b, H.Adj a.1 b.1 → ¬ G.Adj (f a) (g b)) : H ⊑ Gᶜ := by
+  classical
+  let e := Equiv.Set.sumCompl S
+  have inj := (hf.sumElim hg hd).comp e.symm.injective
+  refine ⟨⟨⟨Sum.elim f g ∘ e.symm, fun {a b} hab =>
+    (compl_adj _ _ _).mpr ⟨inj.ne hab.ne, ?_⟩⟩, inj⟩⟩
+  obtain ⟨a, rfl⟩ := e.surjective a
+  obtain ⟨b, rfl⟩ := e.surjective b
+  simp only [Function.comp_apply, e.symm_apply_apply]
+  rcases a with a | a <;> rcases b with b | b
+  · exact hff a b hab
+  · exact hfg a b hab
+  · exact fun h => hfg b a hab.symm h.symm
+  · exact hgg a b hab
+
 open Classical in
 /-- Place an independent set `J` of `H` on `B` and the rest on the independent set `A`. -/
 lemma embed_two [Fintype W] {J : Finset W} {A B : Finset V} (hAB : Disjoint A B)
     (hA : Indep G A) (hABn : ∀ a ∈ A, ∀ b ∈ B, ¬ G.Adj a b)
     (hJ : ∀ x ∈ J, ∀ y ∈ J, ¬ H.Adj x y) (hJB : #J ≤ #B) (hJA : #Jᶜ ≤ #A) : H ⊑ Gᶜ := by
   obtain ⟨g₁⟩ : Nonempty (J ↪ B) := Function.Embedding.nonempty_of_card_le (by simpa using hJB)
-  obtain ⟨g₂⟩ : Nonempty (↥Jᶜ ↪ A) := Function.Embedding.nonempty_of_card_le (by
-    rw [Fintype.card_coe, Fintype.card_coe]; exact hJA)
-  let f : W → V := fun w => if h : w ∈ J then (g₁ ⟨w, h⟩).1
-    else (g₂ ⟨w, Finset.mem_compl.mpr h⟩).1
-  have f1 : ∀ w (h : w ∈ J), f w = (g₁ ⟨w, h⟩).1 := fun w h => dite_eq_left h
-  have f2 : ∀ w (h : w ∉ J), f w = (g₂ ⟨w, Finset.mem_compl.mpr h⟩).1 := fun w h => dite_eq_right h
-  have m1 : ∀ w ∈ J, f w ∈ B := fun w h => by rw [f1 w h]; exact (g₁ _).2
-  have m2 : ∀ w ∉ J, f w ∈ A := fun w h => by rw [f2 w h]; exact (g₂ _).2
-  refine PE.isContained (f := f) ⟨fun a _ b _ hab => ?_, fun a _ b _ hab => ?_⟩
-  · by_cases ha : a ∈ J <;> by_cases hb : b ∈ J
-    · rw [f1 a ha, f1 b hb] at hab
-      exact congrArg Subtype.val (g₁.injective (Subtype.ext hab))
-    · exact absurd (hab ▸ m1 a ha) (Finset.disjoint_left.mp hAB (m2 b hb))
-    · exact absurd (hab ▸ m2 a ha) (fun h => Finset.disjoint_left.mp hAB h (m1 b hb))
-    · rw [f2 a ha, f2 b hb] at hab
-      exact congrArg Subtype.val (g₂.injective (Subtype.ext hab))
-  · by_cases ha : a ∈ J <;> by_cases hb : b ∈ J
-    · exact absurd hab (hJ a ha b hb)
-    · exact fun h => hABn _ (m2 b hb) _ (m1 a ha) h.symm
-    · exact hABn _ (m2 a ha) _ (m1 b hb)
-    · exact hA _ (m2 a ha) _ (m2 b hb)
+  obtain ⟨g₂⟩ : Nonempty (↥(J : Set W)ᶜ ↪ A) := by
+    rw [← Finset.coe_compl, Finset.coe_sort_coe]
+    exact Function.Embedding.nonempty_of_card_le (by simpa only [Fintype.card_coe] using hJA)
+  refine isContained_of_partition (S := (J : Set W)) (fun a => (g₁ a).1) (fun b => (g₂ b).1)
+    (Subtype.val_injective.comp g₁.injective) (Subtype.val_injective.comp g₂.injective) ?_ ?_ ?_ ?_
+  · exact fun a b e => Finset.disjoint_left.mp hAB (g₂ b).2 (e ▸ (g₁ a).2)
+  · exact fun a b hab => absurd hab (hJ a a.2 b b.2)
+  · exact fun a b _ => hA _ (g₂ a).2 _ (g₂ b).2
+  · exact fun a b _ h => hABn _ (g₂ b).2 _ (g₁ a).2 h.symm
 
 open Classical in
 /-- **Extremal case.** `G` is almost complete bipartite. -/
@@ -2067,33 +2082,13 @@ lemma case_high (hk : 5 ≤ k) (E : ℕ) (hE : 0 < E) : ∃ e N₁ : ℕ, 0 < e 
     exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hH₁ _ _).mpr ⟨hwu, hw, hu⟩⟩
   let φ : W → V := fun w => if w ∈ B₃ then f w else g w
   have φ1 : ∀ w ∈ B₃, φ w = f w := fun w h => ite_eq_left h
-  have φ2 : ∀ w ∉ B₃, φ w = g w := fun w h => ite_eq_right h
+  have φ2 : ∀ w ∈ K₁, φ w = g w := fun w hw => ite_eq_right (hK₁B w hw)
   have hφ : PE H G (B₃ ∪ K₁) φ := by
     have hfn : ∀ w ∈ B₃, f w ∈ nb G v := fun w hw => low_subset _ _ (hfX w hw)
-    constructor
-    · intro a ha b hb hab
-      by_cases ha' : a ∈ B₃ <;> by_cases hb' : b ∈ B₃
-      · rw [φ1 a ha', φ1 b hb'] at hab; exact hf.1 a ha' b hb' hab
-      · rw [φ1 a ha', φ2 b hb'] at hab
-        have hbK : b ∈ K₁ := (Finset.mem_union.mp hb).resolve_left hb'
-        exact absurd (hgR b hbK) (Finset.disjoint_left.mp (nb_far_disjoint v) (hab ▸ hfn a ha'))
-      · rw [φ2 a ha', φ1 b hb'] at hab
-        have haK : a ∈ K₁ := (Finset.mem_union.mp ha).resolve_left ha'
-        exact absurd (hgR a haK) (Finset.disjoint_left.mp (nb_far_disjoint v)
-          (hab.symm ▸ hfn b hb'))
-      · rw [φ2 a ha', φ2 b hb'] at hab
-        exact hg.1 a ((Finset.mem_union.mp ha).resolve_left ha') b
-          ((Finset.mem_union.mp hb).resolve_left hb') hab
-    · intro a ha b hb hab
-      by_cases ha' : a ∈ B₃ <;> by_cases hb' : b ∈ B₃
-      · rw [φ1 a ha', φ1 b hb']; exact hf.2 a ha' b hb' hab
-      · rw [φ1 a ha', φ2 b hb']
-        exact nb_far (hfn a ha') (hgR b ((Finset.mem_union.mp hb).resolve_left hb'))
-      · rw [φ2 a ha', φ1 b hb']
-        exact fun h => nb_far (hfn b hb') (hgR a ((Finset.mem_union.mp ha).resolve_left ha')) h.symm
-      · rw [φ2 a ha', φ2 b hb']
-        exact hg.2 a ((Finset.mem_union.mp ha).resolve_left ha') b
-          ((Finset.mem_union.mp hb).resolve_left hb') ((hH₁ _ _).mpr ⟨hab, ha', hb'⟩)
+    have hg' : PE H G K₁ g := ⟨hg.1, fun a ha b hb hab =>
+      hg.2 a ha b hb ((hH₁ _ _).mpr ⟨hab, hK₁B a ha, hK₁B b hb⟩)⟩
+    refine hf.paste hg' φ1 φ2 ?_ (fun a ha b hb _ => nb_far (hfn a ha) (hgR b hb))
+    exact fun a ha b hb e => Finset.disjoint_left.mp (nb_far_disjoint v) (e ▸ hfn a ha) (hgR b hb)
   -- the rest only has neighbours in `B₃`
   have hn' : ∀ w ∈ Finset.univ \ (B₃ ∪ K₁), w ∉ B₃ ∧ w ∉ K₁ := by simp
   obtain ⟨φ', hφ', -, -⟩ := hφ.greedy_of_degree_le (q := D) (Δ := 4 * k * (4 * e))
@@ -3248,19 +3243,7 @@ lemma PE.join {B C : Finset W} {f g : W → V} (hf : PE H G B f) (hg : PE H G C 
   have h1 : ∀ w ∈ B, l w = f w := fun w hw => ite_eq_left hw
   have h2 : ∀ w ∈ C, l w = g w := fun w hw =>
     ite_eq_right (fun hw' => Finset.disjoint_left.mp hd hw' hw)
-  refine ⟨l, ?_, ?_⟩
-  · intro a ha b hb e
-    rcases Finset.mem_union.mp ha with ha | ha <;> rcases Finset.mem_union.mp hb with hb | hb
-    · rw [h1 a ha, h1 b hb] at e; exact hf.1 _ ha _ hb e
-    · rw [h1 a ha, h2 b hb] at e; exact absurd e (hd' _ ha _ hb)
-    · rw [h2 a ha, h1 b hb] at e; exact absurd e.symm (hd' _ hb _ ha)
-    · rw [h2 a ha, h2 b hb] at e; exact hg.1 _ ha _ hb e
-  · intro a ha b hb e
-    rcases Finset.mem_union.mp ha with ha | ha <;> rcases Finset.mem_union.mp hb with hb | hb
-    · rw [h1 a ha, h1 b hb]; exact hf.2 _ ha _ hb e
-    · rw [h1 a ha, h2 b hb]; exact hc _ ha _ hb e
-    · rw [h2 a ha, h1 b hb]; exact fun hh => hc _ hb _ ha e.symm hh.symm
-    · rw [h2 a ha, h2 b hb]; exact hg.2 _ ha _ hb e
+  exact ⟨l, hf.paste hg h1 h2 hd' hc⟩
 
 lemma Tight.no_biclique (h : Tight H G A I d p r) (hG : ¬ cycleGraph 3 ⊑ G)
     {Y Z : Finset V} (hy : Disjoint Y I) (hz : Disjoint Z I)
@@ -4192,32 +4175,11 @@ private lemma glue {S : Set W} (hS : ∀ a ∈ S, ∀ b, H.Adj a b → b ∈ S)
     (h : H.induce Sᶜ ⊑ (G.induce (Set.range f)ᶜ)ᶜ) : H ⊑ Gᶜ := by
   classical
   obtain ⟨g⟩ := h
-  have hg (x) : (g x).1 ∉ Set.range f := (g x).2
-  let F : W → V := fun w => if h : w ∈ S then f ⟨w, h⟩ else (g ⟨w, h⟩).1
-  have Fp (w) (h : w ∈ S) : F w = f ⟨w, h⟩ := dite_eq_left h
-  have Fn (w) (h : w ∉ S) : F w = (g ⟨w, h⟩).1 := dite_eq_right h
-  have inj : Function.Injective F := by
-    intro a b hab
-    by_cases ha : a ∈ S <;> by_cases hb : b ∈ S
-    · rw [Fp a ha, Fp b hb] at hab
-      exact congrArg Subtype.val (hf hab)
-    · rw [Fp a ha, Fn b hb] at hab
-      exact absurd ⟨_, hab⟩ (hg _)
-    · rw [Fn a ha, Fp b hb] at hab
-      exact absurd ⟨_, hab.symm⟩ (hg _)
-    · rw [Fn a ha, Fn b hb] at hab
-      exact congrArg Subtype.val (g.injective (Subtype.ext hab))
-  refine ⟨⟨⟨F, fun {a b} hab => ?_⟩, inj⟩⟩
-  rw [compl_adj]
-  refine ⟨inj.ne hab.ne, ?_⟩
-  by_cases ha : a ∈ S
-  · have hb := hS a ha b hab
-    rw [Fp a ha, Fp b hb]
-    exact hfa _ _ hab
-  · have hb : b ∉ S := fun hb => ha (hS b hb a hab.symm)
-    rw [Fn a ha, Fn b hb]
-    have := g.toHom.map_adj (show (H.induce Sᶜ).Adj ⟨a, ha⟩ ⟨b, hb⟩ from hab)
-    exact ((compl_adj _ _ _).mp this).2
+  refine isContained_of_partition f (fun b => (g b).1) hf (Subtype.val_injective.comp g.injective)
+    (fun a b e => (g b).2 ⟨a, e⟩) hfa ?_ ?_
+  · exact fun a b hab => ((compl_adj _ _ _).mp
+      (g.toHom.map_adj (show (H.induce Sᶜ).Adj a b from hab))).2
+  · exact fun a b hab => absurd (hS a a.2 b hab) b.2
 
 private lemma edges_split [Finite W] {S : Set W} :
     (H.induce S).edgeSet.ncard + (H.induce Sᶜ).edgeSet.ncard ≤ H.edgeSet.ncard := by

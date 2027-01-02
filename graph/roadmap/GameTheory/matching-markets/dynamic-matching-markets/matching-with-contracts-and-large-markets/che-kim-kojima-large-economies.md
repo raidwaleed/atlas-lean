@@ -6,7 +6,7 @@ With a continuum of workers and finitely many firms whose choices over worker di
 
 **Theorem (Che, Kim and Kojima 2019).** If each firm's choice function is continuous in the weak topology on measures, a stable matching exists. No substitutability is required, so complementarities among workers are allowed.
 
-As a consequence, for finite economies converging to such a continuum economy and every $\varepsilon>0$, all sufficiently large ones admit matchings that are stable up to $\varepsilon$, in the sense of approximation and under the limiting hypotheses of the source.
+As a consequence, for finite economies converging to such a continuum economy and every $\varepsilon>0$, all sufficiently large ones admit matchings that are stable up to $\varepsilon$, in the sense of approximation and under the limiting hypotheses of the source. The limit need not be the same for the whole sequence: it is enough that every subsequence of the finite economies has a further subsequence that converges in this sense to some continuum economy as in the theorem. For otherwise, for some $\varepsilon>0$, infinitely many of them would have no matching that is stable up to $\varepsilon$, although some of these form a convergent sequence. The size of the economies alone is not enough.
 
 ## Expansion
 

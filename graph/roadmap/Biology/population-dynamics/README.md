@@ -2,6 +2,9 @@
 
 Differential-equation and matrix models of population growth, structure, species interaction and evolutionary change, such as logistic growth, predator–prey systems, metapopulations, replicator dynamics, quasispecies and Leslie matrices, and the life tables and direct standardization of demography.
 
+Mathematics Subject Classification (MSC2020): 92D25.
+
+- [Population dynamics: core results](population-dynamics-core-results.md)
 - [Evolutionary games, graph dynamics and within-host models](evolutionary-games-graphs-and-within-host-models/README.md)
 - [Classification of adaptive-dynamics singular strategies](classification-of-adaptive-dynamics-singular-str/README.md)
 - [Eigen's quasispecies error threshold](eigen-s-quasispecies-error-threshold/README.md)
@@ -22,4 +25,8 @@ Differential-equation and matrix models of population growth, structure, species
 - [Zero-determinant strategies in iterated games](zero-determinant-strategies-in-iterated-games/README.md)
 - [Nonlocal selection–mutation equations](nonlocal-selection-mutation-equations/README.md)
 - [Phase-field models of tumor growth](phase-field-models-of-tumor-growth/README.md)
+- [Positive semigroups in population models](positive-semigroups-in-population-models/README.md)
+- [Mathematical ecology](mathematical-ecology/README.md)
+- [Pest control](pest-control/README.md)
+- [Animal behaviour](animal-behaviour/README.md)
 - [Adaptive walks by successive invasions](adaptive-walk-invasion/README.md)

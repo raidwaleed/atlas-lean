@@ -70,18 +70,13 @@ private lemma count_of_full {V : Type} [Fintype V] (r : V → V → Prop) (a b :
     obtain ⟨s, hs, rfl⟩ := h k hk
     refine ⟨s.map e.toEmbedding, ⟨?_, ?_⟩, card_map _⟩
     · intro x hx y hy hxy
-      have hx' := mem_map_equiv.mp hx
-      have hy' := mem_map_equiv.mp hy
-      exact ⟨hxy, (hs _).mp hx' _ hy', (hs _).mp hy' _ hx'⟩
+      rw [mem_coe, mem_map_equiv] at hx hy
+      exact ⟨hxy, (hs _).mp hx _ hy, (hs _).mp hy _ hx⟩
     · intro t ht hst x hx
-      rw [mem_map_equiv]
-      by_contra hnot
-      apply hnot
-      refine (hs _).mpr fun y hy => ?_
-      have hne : x ≠ e y := by
-        rintro rfl
-        exact hnot (by simpa)
-      simpa using (ht hx (hst (mem_map.mpr ⟨y, hy, rfl⟩)) hne).2.1
+      refine mem_map_equiv.mpr ((hs _).mpr fun y hy => ?_)
+      obtain rfl | hne := eq_or_ne x (e y)
+      · simpa using (hs y).mp hy y hy
+      · simpa using (ht hx (hst (mem_map.mpr ⟨y, hy, rfl⟩)) hne).2.1
   have hf : G.maximalCliqueSizes.Finite :=
     (Set.finite_range (Finset.card : Finset (Fin (Fintype.card V)) → ℕ)).subset
       fun _ ⟨s, _, he⟩ => ⟨s, he⟩
@@ -106,13 +101,8 @@ private def pick {m : ℕ} (d : ℕ) (s : Finset (Fin m)) : Finset (Block m d) :
 
 private lemma full_pick {m : ℕ} (d : ℕ) (s : Finset (Fin m)) :
     Full (compatible m d) (pick d s) := by
-  rintro (i | p)
-  · simp only [pick, inl_mem_disjSum, mem_compl, Sum.forall, inr_mem_disjSum, compatible,
-      link, mem_sigma, mem_univ, and_true, implies_true, true_and]
-    exact ⟨fun hi q hq he => hi (he ▸ hq), fun h hi => h ⟨i, 0⟩ hi rfl⟩
-  · simp only [pick, inr_mem_disjSum, mem_sigma, mem_univ, and_true, Sum.forall,
-      inl_mem_disjSum, mem_compl, compatible, link, implies_true]
-    exact ⟨fun hp i hi he => hi (he ▸ hp), fun h => by_contra fun hp => h p.1 hp rfl⟩
+  rintro (i | p) <;> simp [pick, compatible, link, Sum.forall, Sigma.forall]
+  grind
 
 private lemma card_pick {m : ℕ} (d : ℕ) (s : Finset (Fin m)) :
     (pick d s).card = m + d * ∑ i ∈ s, 2 ^ i.val := by
@@ -122,8 +112,7 @@ private lemma card_pick {m : ℕ} (d : ℕ) (s : Finset (Fin m)) :
   omega
 
 private lemma all_digits (m : ℕ) : ∑ i : Fin m, 2 ^ i.val = 2 ^ m - 1 := by
-  rw [Fin.sum_univ_eq_sum_range (fun i => 2 ^ i), Nat.geomSum_eq (by decide : 2 ≤ 2)]
-  simp
+  simp [Fin.sum_univ_eq_sum_range (2 ^ ·), Nat.geomSum_eq]
 
 private lemma card_block (m d : ℕ) :
     Fintype.card (Block m d) = 2 * m + d * (2 ^ m - 1) := by
@@ -133,21 +122,10 @@ private lemma card_block (m d : ℕ) :
 
 private lemma digits {m k : ℕ} (hk : k < 2 ^ m) :
     ∃ s : Finset (Fin m), ∑ i ∈ s, 2 ^ i.val = k := by
-  refine ⟨univ.filter fun i => i.val ∈ k.bitIndices, ?_⟩
-  calc
-    _ = ∑ i ∈ k.bitIndices.toFinset, 2 ^ i := by
-      apply sum_bij (fun i _ => i.val)
-      · simp
-      · exact fun _ _ _ _ => Fin.ext
-      · intro i hi
-        have h := List.mem_toFinset.mp hi
-        have him : i < m := by
-          by_contra! hle
-          exact hk.not_ge ((Nat.pow_le_pow_right (by decide : 0 < 2) hle).trans
-            (Nat.two_pow_le_of_mem_bitIndices h))
-        exact ⟨⟨i, him⟩, mem_filter.mpr ⟨mem_univ _, h⟩, rfl⟩
-      · intros; rfl
-    _ = k := by rw [List.sum_toFinset _ Nat.bitIndices_nodup, Nat.sum_map_two_pow_bitIndices]
+  refine ⟨k.bitIndices.toFinset.attachFin fun i hi => (Nat.pow_lt_pow_iff_right one_lt_two).mp
+    ((Nat.two_pow_le_of_mem_bitIndices (List.mem_toFinset.mp hi)).trans_lt hk), ?_⟩
+  exact (sum_map _ Fin.valEmbedding (2 ^ ·)).symm.trans
+    (by simp [map_valEmbedding_attachFin, List.sum_toFinset _ Nat.bitIndices_nodup])
 
 -- The high block encodes multiples of 2^m; the low block encodes 0 through 2^(m+1) - 1.
 -- Each high centre owns a row of 2m extra vertices. All rows form one clique together
@@ -182,28 +160,18 @@ private def extras {m : ℕ} (s : Finset (Fin m)) : Finset (Rows m) :=
 
 private lemma full_left {m : ℕ} (s : Finset (Fin m)) :
     Full (leftSide m) ((pick (2 ^ m) s).disjSum (extras s)) := by
-  rintro (x | p)
-  · rw [inl_mem_disjSum, Sum.forall]
-    simp only [inl_mem_disjSum, inr_mem_disjSum, leftSide, link]
-    refine ⟨fun hx => ⟨(full_pick _ s x).mp hx, ?_⟩, fun h => (full_pick _ s x).mpr h.1⟩
-    intro p hp
-    cases x with
-    | inl i => exact (mem_filter.mp hp).2 i (inl_mem_disjSum.mp hx)
-    | inr => trivial
-  · simp [leftSide, link, pick, extras, Sum.forall, sees]
+  rintro ((i | q) | p) <;>
+    simp [leftSide, compatible, link, pick, extras, sees, Sum.forall, Sigma.forall] <;> grind
 
 private lemma full_large {m : ℕ} (s : Finset (Fin m)) (t : Finset (Fin (m + 1))) :
     Full (relation m) (((pick (2 ^ m) s).disjSum (extras s)).disjSum
       ((pick 1 t).disjSum ∅)) := by
   rintro (x | y | b)
-  · simpa only [relation, Sum.forall, inl_mem_disjSum, inr_mem_disjSum, link, cross,
-      notMem_empty, false_implies, implies_true, and_true] using full_left s x
+  · simpa [relation, link, cross] using full_left s x
   · simpa only [relation, Sum.forall, inl_mem_disjSum, inr_mem_disjSum, link, cross,
       notMem_empty, false_implies, implies_true, and_true, true_and] using full_pick 1 t y
   · obtain ⟨z, hz⟩ := card_pos.mp (show 0 < (pick 1 t).card by rw [card_pick]; omega)
-    simp only [inr_mem_disjSum, notMem_empty, false_iff]
-    intro h
-    exact h (inr (inl z)) (by simpa)
+    exact iff_of_false (by simp) fun h => h (inr (inl z)) (by simpa)
 
 private lemma small {m : ℕ} (i : Fin m) (b : Bool) :
     ∃ s : Finset (Vertex m), Full (relation m) s ∧ s.card = (cutoff i b).val + 3 := by
@@ -217,9 +185,7 @@ private lemma small {m : ℕ} (i : Fin m) (b : Bool) :
         exact ⟨fun h _ _ => h, fun h => h _ le_rfl⟩
       | inr j =>
         cases b <;> simp [relation, leftSide, link, cross, Sum.forall]
-    · cases b <;> simp [relation, leftSide, link, cross, sees, Sum.forall] <;> grind
-    · cases b <;> simp [relation, link, Sum.forall]
-    · cases b <;> simp [relation, link, cross, Sum.forall] <;> grind
+    all_goals cases b <;> simp [relation, leftSide, link, cross, sees, Sum.forall] <;> grind
   · simp [Fin.card_Iic]; omega
 
 private lemma row_bound {m : ℕ} (hm : 8 ≤ m) : m * (2 * m) ≤ 2 ^ m := by
@@ -245,20 +211,15 @@ private lemma through {m a x : ℕ} (hm : 8 ≤ m) (ha : a < 2 ^ m) (s : Finset 
     ∃ u : Finset (Vertex m), Full (relation m) u ∧ u.card = 2 * m + 1 + x := by
   induction a using Nat.strong_induction_on generalizing s with
   | ind a ih =>
-    have hsize : (extras s).card ≤ 2 ^ m := by
-      apply le_trans (card_le_univ _)
-      simpa only [Rows, Fintype.card_prod, Fintype.card_fin] using row_bound hm
+    have hsize : (extras s).card ≤ 2 ^ m :=
+      (card_le_univ _).trans (by simpa using row_bound hm)
     by_cases h : 2 ^ m * a + (extras s).card ≤ x
     · obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le h
       simpa only [hs] using fill s (show y < 2 ^ (m + 1) by omega)
     cases a with
     | zero =>
-      have he : extras (∅ : Finset (Fin m)) = ∅ := by
-        apply eq_empty_of_forall_notMem
-        intro p hp
-        have he := (mem_filter.mp hp).2
-        have heq := (he ⟨0, by omega⟩ (by simp)).trans (he ⟨1, by omega⟩ (by simp)).symm
-        exact Nat.zero_ne_one (congrArg Fin.val heq)
+      have he : extras (∅ : Finset (Fin m)) = ∅ := filter_eq_empty_iff.mpr fun p _ h =>
+        absurd ((h ⟨0, by omega⟩ (by simp)).trans (h ⟨1, by omega⟩ (by simp)).symm) (by simp)
       rw [mul_zero] at h
       simpa only [sum_empty, mul_zero, he, card_empty, zero_add] using
         fill (∅ : Finset (Fin m)) (show x < 2 ^ (m + 1) by rw [pow_succ]; omega)
@@ -302,10 +263,14 @@ private lemma construction {m : ℕ} (hm : 8 ≤ m) :
 
 -- Iterating the natural logarithm eventually goes below one: until then it drops by at
 -- least one per step. On the other hand, each fixed iterate tends to infinity.
-private lemma log_stops (n : ℕ) : Real.log^[iteratedLog n] n < 1 := by
-  apply Nat.sInf_mem (s := {k : ℕ | Real.log^[k] n < 1})
-  by_contra h
-  have hge (k : ℕ) : 1 ≤ Real.log^[k] n := le_of_not_gt fun hk => h ⟨k, hk⟩
+private lemma eventually_lt_iteratedLog (k : ℕ) : ∀ᶠ n : ℕ in atTop, k < iteratedLog n := by
+  have h : ∀ᶠ n : ℕ in atTop, ∀ i ∈ range (k + 1), 1 ≤ Real.log^[i] n :=
+    (eventually_all_finset _).mpr fun i _ => ((Real.tendsto_log_atTop.iterate i).comp
+      tendsto_natCast_atTop_atTop).eventually (eventually_ge_atTop 1)
+  filter_upwards [h] with n hn
+  refine le_csInf ?_ fun i hi => not_lt.mp fun hik => (hn i (mem_range.mpr hik)).not_gt hi
+  by_contra! h
+  have hge (k : ℕ) : 1 ≤ Real.log^[k] n := not_lt.mp (Set.eq_empty_iff_forall_notMem.mp h k)
   have hle (k : ℕ) : Real.log^[k] n ≤ (n : ℝ) - k := by
     induction k with
     | zero => simp
@@ -313,14 +278,6 @@ private lemma log_stops (n : ℕ) : Real.log^[iteratedLog n] n < 1 := by
       rw [Function.iterate_succ_apply', Nat.cast_succ]
       linarith [Real.log_le_sub_one_of_pos (zero_lt_one.trans_le (hge k))]
   linarith [hle n, hge n]
-
-private lemma eventually_lt_iteratedLog (k : ℕ) : ∀ᶠ n : ℕ in atTop, k < iteratedLog n := by
-  have h : ∀ᶠ n : ℕ in atTop, ∀ i ∈ range (k + 1), 1 ≤ Real.log^[i] n := by
-    refine (eventually_all_finset _).mpr fun i _ => ?_
-    exact ((Real.tendsto_log_atTop.iterate i).comp tendsto_natCast_atTop_atTop).eventually
-      (eventually_ge_atTop 1)
-  filter_upwards [h] with n hn
-  exact lt_of_not_ge fun hle => (log_stops n).not_ge (hn _ (mem_range.mpr (by omega)))
 
 /-- **Resolution of Erdős Problem 927.** It is not the case that there is a real $C$ such that
 for all sufficiently large $n$, $|g(n) - (n - \log_2 n - \log^* n)| \le C$, where $g(n)$ is the
@@ -345,9 +302,8 @@ public theorem cliqueSizeCountAsymptotic_refuted : ¬ cliqueSizeCountAsymptotic 
   have hn' : 2 * m < n := Nat.lt_two_pow_self.trans_le hn
   obtain ⟨hb, hl⟩ := hN n (by omega)
   have hlog : (2 : ℝ) * m ≤ Real.logb 2 n := by
-    have hpow : (2 : ℝ) ^ (2 * m) ≤ n := by exact_mod_cast hn
-    have hmono := Real.logb_le_logb_of_le (by norm_num : (1 : ℝ) < 2) (by positivity) hpow
-    simpa [Real.logb_pow, Real.logb_self_eq_one (by norm_num : (1 : ℝ) < 2)] using hmono
+    rw [Real.le_logb_iff_rpow_le one_lt_two (Nat.cast_pos.mpr (by omega))]
+    exact_mod_cast hn
   have hg' : (n : ℝ) ≤ maxCliqueSizeCount n + (2 : ℝ) * m + 5 := by exact_mod_cast hg
   have hl' : (k : ℝ) < iteratedLog n := by exact_mod_cast hl
   linarith only [hk, hlog, hg', hl', (abs_le.mp hb).2]

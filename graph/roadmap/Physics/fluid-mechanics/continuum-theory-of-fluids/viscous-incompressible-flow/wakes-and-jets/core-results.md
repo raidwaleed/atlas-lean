@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76D25.
 
 ## Depends on
 
-- [Prandtl two-dimensional laminar boundary-layer equations](../../../laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
-- [Strouhal number of periodic vortex shedding](../../../rotational-fluid-motion/strouhal-number-of-periodic-vortex-shedding.md)
+- [Prandtl two-dimensional laminar boundary-layer equations](../../../boundary-layers-and-turbulence/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
+- [Strouhal number of periodic vortex shedding](../../../inviscid-flow/rotational-fluid-motion/strouhal-number-of-periodic-vortex-shedding.md)
 
 ## Proof depends on
 
@@ -33,8 +33,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 - [Turbulent plumes, thermals and gravity currents](../../../../../EarthScience/geophysical-fluid-dynamics/buoyancy-frequency-of-a-stratified-ocean/buoyant-plumes-and-gravity-currents/README.md)
 
 ## Sources

@@ -1,27 +1,23 @@
 # Prior mass of an expert sequence under Fixed-Share
 
-Let $N,T \ge 1$ be integers, $0<\alpha<1$, and $a=(a_1,\ldots,a_T)$ a sequence in $\{1,\ldots,N\}^T$. Write $s$ for the number of indices $t\in\{2,\ldots,T\}$ with $a_t\ne a_{t-1}$. Under the Fixed-Share Markov prior, the mass of this sequence is
+Let $N,T \ge 1$ be integers, $\alpha$ a real number, and $a=(a_1,\ldots,a_T)$ a sequence in $\{1,\ldots,N\}^T$. Write $s$ for the number of indices $t\in\{2,\ldots,T\}$ with $a_t\ne a_{t-1}$. Under the [Fixed-Share Markov prior](fixed-share-markov-prior.md) with share rate $\alpha$, the mass of this sequence is
 
 $$
 \pi_\alpha(a) = \frac{1}{N}\left(\frac{\alpha}{N}\right)^s
-  \left(1-\alpha+\frac{\alpha}{N}\right)^{T-1-s}.
+  \left(1-\alpha+\frac{\alpha}{N}\right)^{T-1-s},
 $$
 
-In particular, the probability of the sequence is at least
+where a power with exponent $0$ is $1$.
 
-$$
-\frac{1}{N}\left(\frac{\alpha}{N}\right)^s (1-\alpha)^{T-1-s}.
-$$
+See [Lower bound for the prior mass of an expert sequence under Fixed-Share](fixed-share-sequence-probability-lower-bound.md) for a bound with $1-\alpha$ in the last factor, for $0\le\alpha\le1$.
 
-The lower bound is the probability of redrawing exactly at the $s$ changes and selecting the prescribed experts. The sequence mass includes every compatible history, including any in which a redraw returns the current expert.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above. For $0\le\alpha\le1$ the mass is the probability of the sequence $a$ in the random procedure described under Remarks of [The Fixed-Share Markov prior on expert sequences](fixed-share-markov-prior.md), where each round after the first keeps the previous expert or redraws one uniformly. It includes every compatible history of redraws, including any in which a redraw returns the current expert.
 
-- [The Fixed-Share Markov prior on expert sequences](fixed-share-markov-prior.md)
+## Proof sketch
 
-## Proof depends on
-
-None.
+Each of the $s$ changes is a transition of weight $\alpha/N$, and each of the other $T-1-s$ steps is one of weight $1-\alpha+\alpha/N$.
 
 ## Sources
 

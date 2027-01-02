@@ -8,7 +8,7 @@
 
 $$h(n,p) = \sum_{k=p-1}^{n-1} C(k,p-3)\,(k-p+2)\,C(n-p,\,n-k-1).$$
 
-Among all labelings of a $p$-pseudocaterpillar gene tree, $h(n,p)$ is the maximum, attained exactly when $G$ and $S$ are identically labeled. Extending the formula to $p=3$ gives $h(n,3) = \dfrac{3\,(2n-4)!}{n!\,(n-3)!}$.
+Extending the formula to $p=3$ gives $h(n,3) = \dfrac{3\,(2n-4)!}{n!\,(n-3)!}$.
 
 **Theorem (symmetry and maximum).** For $3 \le p \le n$, $h(n,p) = h(n,n-p+3)$. The maximizing position is $p_m = (n+3)/2$ for odd $n$, and the two adjacent positions $(n+2)/2$ and $(n+4)/2$ for even $n$. The maximum exceeds the caterpillar–caterpillar count $\mathcal C_{n-1}$ (the Catalan number) for odd $n \ge 7$ and even $n \ge 8$, and $h(n,p_m)$ has exponential order $4$, the same as $\mathcal C_n$.
 

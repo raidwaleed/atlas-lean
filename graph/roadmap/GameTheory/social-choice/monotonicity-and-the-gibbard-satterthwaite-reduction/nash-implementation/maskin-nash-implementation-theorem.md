@@ -1,26 +1,33 @@
 # Maskin's Nash implementation theorem
 
-Let $N=\{1,\dots,n\}$ be a finite set of agents, $A$ a nonempty set of alternatives, $\mathcal{D}\subseteq\mathcal{R}(A)^N$ a domain of preference profiles, and $F$ a social choice correspondence on $\mathcal{D}$.
+Let $N=\{1,\dots,n\}$ be the set of agents, where $n\ge 0$, let $A$ be a nonempty set of alternatives, and let $\mathcal{D}$ be a set of profiles $R=(R_1,\dots,R_n)$ of complete and transitive relations on $A$. Let $F$ assign to every $R\in\mathcal{D}$ a subset $F(R)\subseteq A$, which may be empty.
+
+A *mechanism* $\Gamma=(M_1,\dots,M_n,g)$ consists of nonempty message sets $M_1,\dots,M_n$ and an outcome function $g\colon M_1\times\dots\times M_n\to A$. Write $(m_i',m_{-i})$ for the message profile obtained from $m$ by replacing $m_i$ with $m_i'$. The set $\mathrm{NE}(\Gamma,R)$ of *Nash equilibria* at $R$ consists of the message profiles $m$ with $g(m)\,R_i\,g(m_i',m_{-i})$ for every agent $i$ and every $m_i'\in M_i$.
+
+- $F$ is *Nash implementable* when some mechanism $\Gamma$ satisfies $g(\mathrm{NE}(\Gamma,R))=F(R)$ for every $R\in\mathcal{D}$.
+- $F$ is *Maskin monotonic* when, for all $R,R'\in\mathcal{D}$ and every $a\in F(R)$ such that $a\,R_i\,b$ implies $a\,R_i'\,b$ for every agent $i$ and every $b\in A$, we have $a\in F(R')$.
+- $F$ satisfies *no veto power* when, for every $R\in\mathcal{D}$, every $a\in A$ and every agent $i$ such that $a\,R_j\,b$ for every agent $j\ne i$ and every $b\in A$, we have $a\in F(R)$.
+
+The theorem has two parts.
 
 1. **Necessity.** If $F$ is Nash implementable, then $F$ is Maskin monotonic.
 2. **Sufficiency.** If $n\ge 3$ and $F$ is Maskin monotonic and satisfies no veto power, then $F$ is Nash implementable.
 
+See [Social choice correspondence and Maskin monotonicity](social-choice-correspondence-and-maskin-monotonicity.md) and [Mechanism and Nash implementation](mechanism-and-nash-implementation.md) for these notions when every set $F(R)$ is nonempty.
+
 ## Remarks
 
-The source's claims beyond the statement above. Maskin (2008, Section IV) states part 1 as Theorem 1 and part 2 as Theorem 2, both dated to Maskin's 1977 work published in 1999, and explains why part 2 needs at least three individuals; it also observes that no veto power holds automatically, with three or more individuals, when outcomes are allocations of goods that every individual wants more of. Maskin and Sjöström (2002, Section 3.2) state the two parts as their Theorems 1 and 2, credited to Maskin (1999), and prove part 2 with a mechanism in which each agent announces an outcome, a state and an integer from $1$ to $n$; they add that monotonicity alone is not sufficient and that no veto power is not necessary for Nash implementation with $n\ge 3$.
+The source's claims beyond the statement above. Maskin (2008, Section IV) states part 1 as Theorem 1 and part 2 as Theorem 2, both dated to Maskin's 1977 work published in 1999, and explains why part 2 needs at least three individuals; it also observes that no veto power holds automatically, with three or more individuals, when outcomes are allocations of goods that every individual wants more of. Maskin and Sjöström (2002, Section 3.2) state the two parts as their Theorems 1 and 2, credited to Maskin (1999), and prove part 2 with a mechanism in which each agent announces an outcome, a state and an integer from $1$ to $n$; they add that monotonicity alone is not sufficient and that no veto power is not necessary for Nash implementation with $n\ge 3$. Their social choice rules have nonempty values (Section 2).
 
-## Expansion
+## Proof sketch
+
+Write $L(a,R_i)=\{b\in A : a\,R_i\,b\}$.
 
 1. Necessity: let $\Gamma=(M_1,\dots,M_n,g)$ implement $F$, let $a\in F(R)$, and pick $m\in\mathrm{NE}(\Gamma,R)$ with $g(m)=a$. If $L(a,R_i)\subseteq L(a,R_i')$ for every $i$, then every deviation outcome $g(m_i',m_{-i})$, which lies in $L(a,R_i)$, also lies in $L(a,R_i')$, so $m\in\mathrm{NE}(\Gamma,R')$ and $a\in F(R')$.
-2. Sufficiency, construction. If $\mathcal{D}=\varnothing$, take $M_i=\{\ast\}$ for every $i$ and a constant outcome $g\equiv a_0$ for some $a_0\in A$; the implementation condition holds vacuously. Otherwise let each agent announce $m_i=(R^i,a^i,k^i)\in\mathcal{D}\times A\times\mathbb{N}$, a profile, an alternative and a positive integer. Rule 1: if all agents announce the same $(R,a,k)$ with $a\in F(R)$, the outcome is $a$. Rule 2: if all agents but one, say $j$, announce the same $(R,a,k)$ with $a\in F(R)$, the outcome is $a^j$ when $a\,R_j\,a^j$ (using the announced profile $R$) and $a$ otherwise. Rule 3: in all other cases, the outcome is $a^{i}$ for the agent $i$ announcing the largest integer, with ties broken by the smallest index.
+2. Sufficiency, construction. If $\mathcal{D}=\varnothing$, take $M_i=\{\ast\}$ for every $i$ and a constant outcome $g\equiv a_0$ for some $a_0\in A$; the implementation condition holds vacuously. Otherwise let each agent announce $m_i=(R^i,a^i,k^i)$, a profile in $\mathcal{D}$, an alternative and a positive integer. Rule 1: if all agents announce the same $(R,a,k)$ with $a\in F(R)$, the outcome is $a$. Rule 2: if all agents but one, say $j$, announce the same $(R,a,k)$ with $a\in F(R)$, and $j$ announces something else, the outcome is $a^j$ when $a\,R_j\,a^j$ (using the announced profile $R$) and $a$ otherwise. Rule 3: in all other cases, the outcome is $a^{i}$ for the agent $i$ announcing the largest integer, with ties broken by the smallest index. Since $n\ge 3$, the agent $j$ of Rule 2 is determined by the messages.
 3. Every $a\in F(R)$ is an equilibrium outcome at the true profile $R$: all agents truthfully announce $(R,a,1)$, and by Rule 2 a unilateral deviation by $j$ yields only alternatives in $L(a,R_j)$.
-4. Equilibria under Rule 1 with a false announced profile $R'$ and $a\in F(R')$: no agent $j$ can obtain any $b$ with $a\,R_j'\,b$ but $b\,P_j\,a$ at the truth, so $L(a,R_j')\subseteq L(a,R_j)$ for all $j$, and Maskin monotonicity gives $a\in F(R)$.
-5. Equilibria under Rules 2 or 3: with $n\ge 3$, all agents but possibly one can trigger Rule 3 and obtain any alternative, so the outcome is top-ranked by at least $n-1$ agents at the true profile, and no veto power places it in $F(R)$.
-
-## Depends on
-
-- [Social choice correspondence and Maskin monotonicity](social-choice-correspondence-and-maskin-monotonicity.md)
-- [Mechanism and Nash implementation](mechanism-and-nash-implementation.md)
+4. Equilibria under Rule 1 at the true profile $R$, with announced profile $R'$ and $a\in F(R')$: by Rule 2 each agent $j$ can obtain every $b\in L(a,R_j')$, so $a\,R_j\,b$ for each of them. Hence $L(a,R_j')\subseteq L(a,R_j)$ for all $j$, and Maskin monotonicity gives $a\in F(R)$.
+5. Equilibria under Rules 2 or 3: with $n\ge 3$, all agents but possibly one can bring about Rule 3 with the largest integer and obtain any alternative. So the outcome is top-ranked by at least $n-1$ agents at the true profile $R$, and no veto power places it in $F(R)$.
 
 ## Sources
 

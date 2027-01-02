@@ -12,5 +12,5 @@ Using zero outside the set instead would give a different result: a single exclu
 
 ## In Mathlib
 
-- [Splitting a finite product according to a decidable condition — `Finset.prod_ite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Piecewise.lean#L64 "Finset.prod_ite")
-- [Extending a product to a finite type using identity factors — `Fintype.prod_extend_by_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/BigOperators.lean#L58 "Fintype.prod_extend_by_one")
+- [Splitting a finite product according to a decidable condition — `Finset.prod_ite`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/BigOperators/Group/Finset/Piecewise.lean#L67 "Finset.prod_ite")
+- [Extending a product to a finite type using identity factors — `Fintype.prod_extend_by_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Fintype/BigOperators.lean#L58 "Fintype.prod_extend_by_one")

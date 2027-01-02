@@ -27,6 +27,8 @@ T^n(x)=
 \end{cases}
 $$
 
+The branch formulas: Teschl, §11.3, (11.12) at $\mu=2$ and (11.14), pp. 297–298 (not read; unverified).
+
 At the right endpoint $x=(2j+2)/2^n$ the fractional part is $0$, and both sides are $0$ because $T(0)=T(1)=0$. Use these formulas to verify the third return and show that the first point is not fixed. Teschl, §11.2, p. 295, (11.7), lists the three coordinates without printing this calculation.
 
 ## Sources

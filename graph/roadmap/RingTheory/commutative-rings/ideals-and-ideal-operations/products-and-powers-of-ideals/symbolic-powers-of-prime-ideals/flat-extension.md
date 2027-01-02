@@ -11,15 +11,9 @@ $$
 The symbolic power on the left is formed over $R$ before extending the ideal; on
 the right it is formed in $S$ at $Q$.
 
-## Depends on
+## Informally uses
 
-- [The symbolic power of a prime ideal](symbolic-power.md)
-- [Ideal of a ring](../../ideal.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal criterion for flatness of a module over a commutative ring](../../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
-
-## Proof depends on
-
 - [Tensoring with a flat module preserves exactness](../../../../modules/flatness-and-faithfully-flat-descent/flat-modules-and-exact-tensor-products/tensor-with-a-flat-module-preserves-exactness.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
 - [Saturation of a submodule at a submonoid](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localized-at.md)

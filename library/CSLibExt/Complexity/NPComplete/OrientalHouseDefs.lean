@@ -20,6 +20,46 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 The instance, arrow rule and bitstring encoding used in the NP-completeness proof in
 `CSLibExt.Complexity.NPComplete.OrientalHouse`.
 
+Oriental House, as Tang (2020), Section 1.3, describes it, is played on a rectangular grid cut into
+regions. Two of the regions are single cells, the start `S` and the finish `F`. The player looks
+for a path from `S` to `F` that moves between cells with a common side and goes through each cell
+of the grid once. Some cells hold an arrow that points up, down, left or right. An arrow is a
+condition on each visit of the path to a region during which the path runs over that arrow: on this
+visit, the path has to come into the region in the direction of the arrow, or to leave it in that
+direction.
+
+INSTANCE: a rectangular grid divided into regions, with one-cell regions `S` and `F` and
+orthogonal arrows in some cells.
+QUESTION: is there a directed orthogonal path from `S` to `F` through every cell exactly once
+satisfying the arrow rule? (Tang proves this NP-complete, Sections 2 and 3.4.)
+
+The instance is `(S, F, grid)`: the cells `S` and `F` as `(row, column)`, and the grid row by
+row, entry `j` of row `k` being `(region, arrow)` for the cell in row `k` and column `j`, with
+arrow `0` (none), `1` (up), `2` (down), `3` (left) or `4` (right); row `0` is the top row.
+Regions are the classes of cells with equal region index. `WellFormed` requires `m, n ≥ 1`,
+rows of equal length, arrows at most `4`, `S` and `F` distinct cells of the grid, and the regions
+of `S` and of `F` to contain no other cell. Tang's rules do not require regions to be
+connected, and neither does this statement.
+
+Cells are `Fin m × Fin n`, orthogonally adjacent when adjacent in Mathlib's grid graph
+`pathGraph m □ pathGraph n`. The path is a walk from `S` to `F` visiting every cell exactly once
+(`SimpleGraph.Walk.IsHamiltonian`); its cells in order are its support `q`. A visit to a region
+is a maximal run `q[a], …, q[b]` of consecutive cells of the path in that region: the path
+entered the region by the move `q[a - 1] → q[a]` (when `a > 0`) and exits it on this visit by
+the move `q[b] → q[b + 1]` (when `q[b]` is not the last cell). The arrow rule asks, for each
+cell `q[t]` with an arrow, that the visit containing position `t` entered or exits in the
+direction of the arrow.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`orientalHouse_npComplete` in `CSLibExt.Complexity.NPComplete.OrientalHouse` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
+
 Source:
 H. Tang, "On the NP-Completeness of Satisfying Certain Path and Loop Puzzles",
 arXiv:2004.12849 (2020), Section 1.3 (rules) and Section 3.4.

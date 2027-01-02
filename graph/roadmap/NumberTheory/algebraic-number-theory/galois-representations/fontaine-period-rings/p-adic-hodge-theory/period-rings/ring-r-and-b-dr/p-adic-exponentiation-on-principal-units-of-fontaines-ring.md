@@ -2,6 +2,8 @@
 
 Let $K$ be a complete discretely valued field of characteristic zero with perfect residue field $k$ of characteristic $p>0$. Let $C$ be the completion of an algebraic closure $\bar K$, with $v_C(p)=1$, and write $\bar k$ for its residue field. Use Fontaine's ring $R$ of compatible sequences $x=(x^{(n)})_{n\ge0}$ in $\mathcal O_C$ with $(x^{(n+1)})^p=x^{(n)}$, with $v_R(x)=v_C(x^{(0)})$. Write $U_R^+=1+\mathfrak m_R$ for the principal units. There is a natural $\mathbb Z_p$-module structure on this multiplicative group by $p$-adic exponentiation: for $x\in U_R^+$ and $a\in\mathbb Z_p$, the scalar action $x^a$ is the continuous extension in the exponent of the ordinary integer powers, using the valuation topology on $R$.
 
+**Depth one.** Put $U_R^1=\{x\in R:v_R(x-1)\ge1\}$. Then $U_R^1\to\varprojlim_n U_R^1/(U_R^1)^{p^n}$ is an isomorphism of topological groups, which makes $U_R^1$ a torsion-free $\mathbb Z_p$-module, and $U_R^+=\mathbb Q_p\otimes_{\mathbb Z_p}U_R^1$ through $p^{-n}\otimes u\mapsto u^{p^{-n}}$. The steps of the proof are listed under Expansion.
+
 ## Depends on
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
@@ -19,7 +21,7 @@ Let $K$ be a complete discretely valued field of characteristic zero with perfec
 
 The following are the depth-one steps to settle separately, not assertions of the exponentiation statement above. Set $U_R^1=\{x\in R:v_R(x-1)\ge1\}$.
 
-- Identify $(U_R^1)^{p^n}$ with the cutoff $v_R(x-1)\ge p^n$ for every $n\ge0$, and show that each principal unit has a $p$-power in $U_R^1$.
+- Identify $(U_R^1)^{p^n}$ with the cutoff $v_R(x-1)\ge p^n$ for every $n\ge0$, and show that each principal unit has a $p$-power in $U_R^1$. Both use $v_R(x^{p^n}-1)=p^n\,v_R(x-1)$, which holds in characteristic $p$, and the existence and uniqueness of $p^n$-th roots in the perfect ring $R$.
 - Prove that the canonical map from $U_R^1$ to $\varprojlim_n U_R^1/(U_R^1)^{p^n}$ is a topological group isomorphism for the valuation topology and discrete quotients. Check that the resulting $\mathbb Z_p$-module is torsion-free and its scalar action agrees with exponentiation.
 - Identify $\mathbb Q_p\otimes_{\mathbb Z_p}U_R^1$ with $U_R^+$ under $p^{-n}\otimes u\mapsto u^{p^{-n}}$, including well-definedness and uniqueness of the roots.
 

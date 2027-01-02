@@ -12,7 +12,8 @@
 
 - [Nonzero pairwise orthogonal vectors in a real or complex inner product space are linearly independent](orthogonal-set-nonzero-linearly-independent.md)
 - [Vectors with the same inner product against every vector are equal](inner-product-nondegenerate.md)
-- [Singular directions in the completion of a measure-defined form](singular-directions-in-a-measure-form-completion.md)
+- [Diagonal density for a measure-defined quadratic form on an interval](diagonal-density-for-a-measure-defined-quadratic-form-on-an-interval.md)
+- [Closure domain and every invisible direction for a singular form](closure-domain-and-every-invisible-direction-for-a-singular-form.md)
 - [Cauchy–Schwarz inequality in an inner product space](cauchy-schwarz.md)
 - [Hilbert space](hilbert-space.md)
 - [Isometry between closed spans from equal Gram matrices](isometry-between-closed-spans-from-equal-gram-matrices.md)

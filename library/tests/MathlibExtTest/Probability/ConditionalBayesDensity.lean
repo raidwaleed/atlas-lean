@@ -93,4 +93,33 @@ example : let m := (inferInstance : MeasurableSpace Bool)
   norm_num [Pi.mul_apply, hf, ht, payoff] at hfalse htrue
   exact ⟨hfalse, htrue⟩
 
+-- At full information a version of the price under Q may take any value on the atom that Q ignores.
+-- This one differs from Mathlib's version there, so with probability 1/2 under P, and the formula
+-- holds for it all the same.
+example : let m := (inferInstance : MeasurableSpace Bool)
+    let Φ : Bool → ℝ := fun b ↦ if b then -2 else 17
+    (P[D * payoff | m] =ᵐ[P] P[D | m] * Φ) ∧ ¬ (Φ =ᵐ[P] Q[payoff | m]) := by
+  intro m Φ
+  have hy : Q[payoff | m] = payoff := condExp_of_stronglyMeasurable le_rfl
+    (measurable_of_finite payoff).stronglyMeasurable (integrable_dirac (by simp))
+  have hversion := (condExp_bayes_density (Filtration.const (ι := ℕ) m le_rfl) ac
+    (measurable_of_finite payoff) (integrable_dirac (by simp)) 0).2.1
+  change Q[payoff | m] =ᵐ[Q.completion] _ at hversion
+  rw [hy] at hversion
+  refine ⟨(condExp_bayes_density_forall_version (Filtration.const (ι := ℕ) m le_rfl) ac
+    (measurable_of_finite payoff) (integrable_dirac (by simp)) 0).2 Φ (measurable_of_finite Φ)
+    (EventuallyEq.trans ?_ hversion), fun hbad ↦ ?_⟩
+  · change Φ =ᵐ[Measure.dirac true] payoff
+    simp [ae_dirac_eq, Φ, payoff, Filter.EventuallyEq]
+  · rw [hy] at hbad
+    have he := ae_iff_of_countable.1 hbad false (mass_pos false).ne'
+    norm_num [Φ, payoff] at he
+
+-- With no information an admissible version is a constant, and there is one.
+example : ∃ Φ : Bool → ℝ, Measurable[⊥] Φ ∧
+    Φ =ᵐ[Q.completion] Q.completion[payoff | eventuallyMeasurableSpace ⊥ (ae Q)] :=
+  (condExp_bayes_density_forall_version
+    (⊥ : Filtration ℕ (inferInstance : MeasurableSpace Bool)) ac (measurable_of_finite payoff)
+    (integrable_dirac (by simp)) 0).1
+
 end MathlibExtTest.Probability.ConditionalBayesDensity

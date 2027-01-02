@@ -12,9 +12,11 @@ Bernard, Redding and Schott combine Melitz-type firms with two factors used in d
 
 ## Statements
 
-- [Free trade leaves cutoffs and average productivity unchanged](cutoff-unchanged-by-free-trade.md): the main statement.
+- [Cutoffs and average productivity under costless free trade](cutoff-unchanged-by-free-trade.md): the main statement.
 - [Bernard–Redding–Schott model of heterogeneous firms and factor abundance](brs-model.md): the model.
-- [Free entry pins down the cutoff](free-entry-pins-down-the-cutoff.md)
+- [The free-entry equation for an active industry](free-entry-pins-down-the-cutoff.md)
+- [Uniqueness of the cutoff in the Bernard–Redding–Schott free-entry equation](uniqueness-of-the-free-entry-cutoff.md)
+- [Existence of a cutoff in the Bernard–Redding–Schott free-entry equation](existence-of-the-free-entry-cutoff.md)
 
 ## Background
 

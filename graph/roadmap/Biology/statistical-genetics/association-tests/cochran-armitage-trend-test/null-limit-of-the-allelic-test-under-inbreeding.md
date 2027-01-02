@@ -42,7 +42,8 @@ For any fixed cutoff $c>0$, the limiting probability of $T_A>c$ is $\Pr(Z>c/(1+F
 - [The trend and allelic statistics from the two group means](trend-and-allelic-statistics-from-group-means.md), for the displayed formulas and $T_A=\lambda_NT_C$ for every table
 - [Consistency of the pooled allele frequency and score variance under inbreeding](consistency-of-the-pooled-variances-under-inbreeding.md), for $\lambda_N\to1+F$
 - [Upper tails of a scaled chi-square law](../../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/upper-tail-of-a-scaled-chi-square-law.md), for the limiting rejection probability
-- [Allele-count moment identities under inbreeding](allele-count-moment-identities-under-inbreeding.md)
+- [Total mass and linear moment of three inbreeding weights](total-mass-and-linear-moment-of-three-inbreeding-weights.md), for the population mean used to center the scores
+- [Central second moment of the three additive scores](central-second-moment-of-the-three-additive-scores.md), for the positive score variance under the null hypotheses
 - [Pearson's chi-squared statistic of a 2 × 2 table](../../polygenic-scores/genomic-prediction-from-summary-statistics/pearson2x2.md)
 - [Allelic versus trend test](../../polygenic-scores/genomic-prediction-from-summary-statistics/allelic-stat-mul-hwe-var.md), for the finite-table identity under its positivity assumptions
 - [The Cochran–Armitage trend test is asymptotically χ²₁](tendsto-in-distribution-ca-stat.md), for the iid null rather than fixed case and control totals

@@ -2,6 +2,9 @@
 
 Difference and finite-volume schemes for evolution equations: the CFL condition and nonconvergence without it, monotone and conservative schemes, upwind schemes for advection, Kreiss stability of difference schemes, and the periodic Yee leapfrog scheme with its residual, energy and error.
 
+Mathematics Subject Classification (MSC2020): 65M06.
+
+- [Finite difference schemes for evolution equations: core results](finite-difference-schemes-core-results.md)
 - [Conservative finite-volume schemes](conservative-finite-volume-schemes/README.md)
 - [The CFL bound is necessary for pointwise convergence of explicit advection schemes on the line](cfl-condition-numerical-domain-of-dependence-must-contain-th.md)
 - [Nonconvergence of schemes violating the CFL condition](nonconvergence-of-schemes-violating-the-cfl-condition.md)

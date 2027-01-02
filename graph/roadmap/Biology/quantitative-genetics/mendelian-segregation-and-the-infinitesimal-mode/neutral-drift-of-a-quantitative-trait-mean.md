@@ -13,6 +13,14 @@ The conditional independence of residuals across offspring is part of the hypoth
 
 The closed recursion $1-G_{t+1}=\bigl(1-\frac1{2N}\bigr)(1-G_t)$ holds for the probability $G_t$ that two distinct gene copies of generation $t$, sampled from the $2N$ copies of the gene-copy Wright–Fisher model, are identical by descent; it does not hold for the realized $\bar F_t$. For $N=2$ and unrelated, non-inbred founders, $\bar F_1=0$ exactly when neither offspring is produced by selfing, an event of probability $\tfrac14$, while $\bar F_1>0$ otherwise; so $\bar F_t$ satisfies no deterministic recursion. The relation between $\mathbb E[\bar F_{t+1}]$ and $G_t$, which separates identity within and between individuals, is not asserted here.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- Part 1, from $\mathbb E[z_{f_i}\mid\text{generation }t]=\bar z_t$ and $\mathbb E[R_i\mid\text{generation }t,\text{ choices}]=0$.
+- Part 2, given generation $t$, using total variance over parental choices: the midparent values of distinct offspring are independent with variance $\sigma_t^2/2$; the residuals are uncorrelated with them and with each other; $\mathbb E\bigl[\tfrac12(F_{f_i}+F_{m_i})\bigr]=\bar F_t$.
+- The gene-copy identity recursion for $G_t$ (the probability that two distinct copies share a parental copy is $1/(2N)$, as in the [geometric decay of heterozygosity](../../population-genetics/wright-fisher-markov-chain/sum-mat-pow-mul-heterozygosity.md)), and the $N=2$ computation for $\bar F_1$ (a selfed offspring of a non-inbred parent has inbreeding $\tfrac12$).
+
 ## Depends on
 
 - [The infinitesimal model of inheritance](infinitesimal-model-definition.md)

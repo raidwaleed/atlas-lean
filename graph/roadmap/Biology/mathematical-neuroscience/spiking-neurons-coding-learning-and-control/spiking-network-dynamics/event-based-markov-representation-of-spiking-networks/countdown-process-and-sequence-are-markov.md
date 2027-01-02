@@ -11,7 +11,9 @@ This page asks whether the countdown description of a stochastic spiking network
 
 The spike times $t_1 < t_2 < \dots$ are the times at which some countdown reaches $0$. The embedded *countdown sequence* $(X_n, t_n)$ records the countdowns $X_n = X(t_n^+)$ just after the $n$-th spike time $t_n$.
 
-**Proposition.** Suppose that the law of $Y_0$, the laws of the one-dimensional reset variables $Y^{(i)}$, and the laws of the one-dimensional interaction variables $\eta_{ij}$ conditional on the last countdown value are known and depend only on the countdown state at the spike time. Then the countdown process is a Markov process and the countdown sequence a Markov chain.
+**Proposition.** Suppose that the law of $Y_0$ is known. Suppose also that, given the spike times and countdowns up to a spike, the joint law of the new countdowns at that spike (the reset variable $Y^{(i^*)}$ together with all the interaction variables $\eta_{i^*j}$) is a known function of the countdown state at the spike time, the same at every spike. Then the countdown process is a Markov process and the countdown sequence a Markov chain.
+
+The hypothesis holds in particular when, given the spike times and countdowns up to the spike, the new countdowns are independent and their one-dimensional laws are known and depend only on the countdown state. One-dimensional laws alone are not enough. Two different joint laws can share them, and earlier spikes could decide which of the two applies. The joint form of the hypothesis was added on this page and is not attributed to the source.
 
 ## Sources
 

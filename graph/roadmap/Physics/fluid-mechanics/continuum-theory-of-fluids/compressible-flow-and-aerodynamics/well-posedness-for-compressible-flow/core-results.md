@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76N10.
 ## Depends on
 
 - [L² energy estimate and uniqueness for symmetric hyperbolic systems](../../../../../Analysis/partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/energy-estimate-for-symmetric-hyperbolic-systems.md)
-- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
+- [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](../../../compressible-flow/oblique-shock-waves/rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
 
 ## Proof depends on
 

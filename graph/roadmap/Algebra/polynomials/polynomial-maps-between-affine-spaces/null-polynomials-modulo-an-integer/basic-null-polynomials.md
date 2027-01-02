@@ -6,6 +6,10 @@ $$g_i=\gcd(n,\beta_i!),\qquad \alpha_i=n/g_i,\qquad b_i(X)=\alpha_i\prod_{j=1}^{
 
 Each $b_i$ vanishes at every element of $R$. The first polynomial $b_1$ is monic of degree $s(n)$. The last polynomial $b_t$ is nonzero in $R[X]$ and has degree $p$, the least degree among **all nonzero** null polynomials. It need not be monic.
 
+## Proof sketch
+
+The product of $d$ consecutive integers is divisible by $d!$. For degrees below the least prime divisor the factorial is invertible modulo $n$, so the coefficient annihilation test forces the zero polynomial.
+
 ## Depends on
 
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
@@ -17,7 +21,7 @@ Each $b_i$ vanishes at every element of $R$. The first polynomial $b_1$ is monic
 - [The product of $d$ consecutive nonnegative integers is divisible by $d!$](rising-product-divisibility.md)
 - [Least degree of a monic null polynomial](factorial-threshold.md)
 - [The factorial degrees descend from the factorial threshold to the least prime divisor](factorial-degrees.md)
-- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
+- [Coefficient annihilation from consecutive zeros modulo an integer](factorial-annihilation.md)
 - [When a factorial is coprime to a modulus](factorial-coprimality.md)
 - [A residue is a unit exactly when its representative is coprime to the modulus](unit-residue-criterion.md)
 

@@ -2,6 +2,9 @@
 
 Overdamped and underdamped Langevin SDEs, Fokker–Planck detailed balance, Kubo linear response and the fluctuation–dissipation theorem, Green–Kubo transport formulas, and Onsager–Casimir reciprocal relations.
 
+Mathematics Subject Classification (MSC2020): 82C31.
+
+- [Langevin and Fokker–Planck dynamics: core results](langevin-and-fokker-planck-dynamics-core-results.md)
 - [Confining Langevin dynamics: global well-posedness and Gibbs equilibrium](confining-langevin-well-posedness-and-gibbs-equilibrium.md)
 - [Global strong solution for the overdamped Langevin SDE](overdamped-langevin-global-strong-solution.md)
 - [Global strong solution for the underdamped Langevin SDE](underdamped-langevin-global-strong-solution.md)

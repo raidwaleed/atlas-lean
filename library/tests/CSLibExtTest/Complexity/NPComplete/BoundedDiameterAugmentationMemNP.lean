@@ -14,7 +14,7 @@ import all CSLibExt.Complexity.NPComplete.BoundedDiameterAugmentationMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.BoundedDiameterAugmentation
 
-open MetaMathlibExt.BitstringEncoding (bitEncode)
+open MetaMathlibExt.BitstringEncoding (bitDecode bitEncode delimit)
 
 example : boundedDiameterAugmentationDec ∈ Cslib.Complexity.NP :=
   boundedDiameterAugmentation_mem_NP
@@ -24,28 +24,37 @@ private def isolated : BoundedDiameterAugmentationInstance := ([true, true], [],
 
 private def levels : List Level := [(0, 0, 0), (0, 1, 1), (1, 1, 0), (1, 0, 1)]
 
-private def witness : Certificate := (2, [], [(1, 0)], [0, 1], levels)
+private def witness : Certificate := ([(1, 0)], levels)
 
-example : verify (bitEncode isolated, bitEncode witness) = true := by decide
+example : check isolated witness = true := by decide
 
 -- The correct records do not justify themselves without the added edge.
-example : check isolated (2, [], [], [0, 1], levels) = false := by decide
+example : check isolated ([], levels) = false := by decide
 
 -- Even repeated edges consume space in the proposed list.
-example : check isolated (2, [], [(1, 0), (0, 1)], [0, 1], levels) = false := by decide
+example : check isolated ([(1, 0), (0, 1)], levels) = false := by decide
 
--- The vertex enumeration cannot omit a vertex by repeating another one.
-example : check isolated (2, [], [(1, 0)], [0, 0], [(0, 0, 0)]) = false := by decide
+-- Vertex 1 must be covered even if the records mention only vertex 0.
+example : check isolated ([(1, 0)], [(0, 0, 0)]) = false := by decide
 
 -- Missing pair, non-decreasing parent and level beyond the diameter bound.
-example : check isolated (2, [], [(1, 0)], [0, 1], levels.take 3) = false := by decide
+example : check isolated ([(1, 0)], levels.take 3) = false := by decide
 
-example : check isolated (2, [], [(1, 0)], [0, 1], (0, 0, 1) :: levels) = false := by decide
+example : check isolated ([(1, 0)], (0, 0, 1) :: levels) = false := by decide
 
-example : check isolated (2, [], [(1, 0)], [0, 1], (2, 0, 1) :: levels) = false := by decide
+example : check isolated ([(1, 0)], (2, 0, 1) :: levels) = false := by decide
+
+-- The original edge list must describe a simple graph on the given vertices.
+example : check ([true, true], [(0, 1)], 1, 1) ([], levels) = true := by decide
+example : check ([true, true], [(0, 1), (0, 1)], 1, 1) witness = false := by decide
+example : check ([true, true], [(0, 1), (1, 0)], 1, 1) witness = false := by decide
+example : check ([true, true], [(0, 0)], 1, 1) witness = false := by decide
+example : check ([true, true], [(0, 2)], 1, 1) witness = false := by decide
 
 -- A truncated certificate or instance fails decoding.
-example : verify (bitEncode isolated, [true]) = false := by decide
-example : verify ([true], bitEncode witness) = false := by decide
+example : bitDecode (α := BoundedDiameterAugmentationInstance × Certificate)
+    (delimit (bitEncode isolated) ++ [true]) = none := by decide
+example : bitDecode (α := BoundedDiameterAugmentationInstance × Certificate)
+    (delimit [true] ++ bitEncode witness) = none := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.BoundedDiameterAugmentation

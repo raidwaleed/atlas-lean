@@ -10,6 +10,8 @@ A formula of intuitionistic propositional logic built with $\wedge$, $\vee$, $\t
 - [Finite model property of intuitionistic propositional logic](ipc-has-the-finite-model-property.md)
 - [Forcing is unchanged in generated submodels](generated-submodels-preserve-forcing.md)
 - [P-morphisms of Kripke models preserve forcing](p-morphisms-preserve-forcing.md)
+- [Gödel's theorem on finite matrices for intuitionistic propositional logic](no-finite-matrix-for-ipc.md)
+- [Topological completeness of intuitionistic propositional logic for the real line](topological-completeness-for-the-real-line.md)
 
 ## Sources
 

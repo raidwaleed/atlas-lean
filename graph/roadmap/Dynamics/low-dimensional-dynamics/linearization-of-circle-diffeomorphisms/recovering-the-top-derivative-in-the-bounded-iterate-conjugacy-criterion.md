@@ -46,7 +46,7 @@ Lipschitz derivative of order $k-1$.
 - [Higher regularity of the inverse](../../../Analysis/calculus-in-normed-spaces/local-inversion/regularity-of-the-inverse.md)
 - [Products of bounded Lipschitz functions](../../../Topology/metric-spaces/lipschitz-maps/mul-of-abs-le.md)
 - [Ergodicity of a circle rotation](../../ergodic-theory/ergodicity-of-circle-maps/ergodicity-of-a-circle-rotation.md)
-- [Lipschitz maps are differentiable almost everywhere](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/rademacher-s-theorem/lipschitz-maps-are-differentiable-almost-everywh.md)
+- [Lipschitz maps between finite-dimensional real normed spaces are differentiable almost everywhere](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/rademacher-s-theorem/lipschitz-maps-are-differentiable-almost-everywh.md)
 - [Absolute continuity of a Lipschitz map on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-of-a-lipschitz-map-on-an-interval.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 

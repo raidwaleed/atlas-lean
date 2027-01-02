@@ -26,7 +26,7 @@ $$\dot\varphi_i=\omega_i+\sqrt D\,\eta_i(t)+\frac KN\sum_{j=1}^N\sin(\varphi_j-\
 
 with white noise $\eta_i$ ($\langle\eta_i\rangle=0$, $\langle\eta_i(t)\eta_j(t')\rangle=2\delta(t-t')\delta_{ij}$) and Lorentzian frequencies of median $\omega_0$ and width $\gamma$. The source obtains the macroscopic model from the equations for the order parameters $Z_n=\frac1N\sum_je^{in\varphi_j}$ by a closure that slaves the higher order parameters to $Z_1$, the $m^2$ closure $R_n=R_1^{n^2}$, $\psi_n=n\psi_1$, as the same authors state it in their later article; the 2019 text writes it as $Z_n=Z_1^{n^2}$. The equations above are those of the source's Figure 1. The closure is an approximation that the source justifies for mostly synchronized populations, so the model is a reduction, not an exact consequence of the microscopic model. The source also gives a two-population version (ventral and dorsal clusters, light acting on the ventral one). The fits to human data and the comparisons with the van der Pol model are empirical.
 
-## Expansion
+## Remarks
 
 This page is a definition. The source states $R\in[0,1]$, but $L_\psi$ contains $1/R$, so the equations are defined only for $R>0$. At $R=0$ the phase is undefined, and the source does not discuss that boundary; this page states the model on $0<R\le1$. The signs of the coupling and light constants are left as the source leaves them, as fitted parameters. The condition $D\ge0$ is taken here, as the noise enters the source's microscopic model through $\sqrt D$. No continuation of solutions through $R=0$ is stated.
 

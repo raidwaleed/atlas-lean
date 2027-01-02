@@ -14,7 +14,8 @@ import MathlibExt.AlgebraicGeometry.MotivicPowerCycleSourcesBocksteinEqReducedIn
 /-!
 # The mod-ℓ Bockstein of the based prime class
 
-Over a perfect field $k$ and for a prime $ℓ$ invertible in $k$, take the given motivic interface
+Over a perfect field $k$ and for any $ℓ$ invertible in $k$ (Voevodsky's prime $ℓ$ is a special
+case), take the given motivic interface
 and independent affine/Tate comparison data, a geometric approximation of $BS_ℓ$ with its base
 point and global Thom class of the permutation cokernel bundle, and the integral and mod-$ℓ$
 coefficient cone data. If $c$ is a based lift of the integral Euler class, then its mod-$ℓ$
@@ -88,9 +89,10 @@ variable {k : Type} [Field k]
   (delta : CoefficientConeSource B (integralSequence ell) (primeWeight ell))
   (c : BasedIntegralLift N B I Q F J V T₀ Eprime point t delta)
 
-/-- $β(c) = d$ (Voevodsky, §6): over a perfect field $k$, for a prime $ℓ$ invertible in $k$, the
-given motivic interface data (whose comparison maps
-$\mathbb{Z}_{tr}(\mathbb{A}^m)/\mathbb{Z}_{tr}(\mathbb{A}^m - 0) \otimes M \to K(M(m), 2m)$ are
+omit [Fact ell.Prime] in
+/-- $β(c) = d$ (Voevodsky, §6): over a perfect field $k$, for any $ℓ$ invertible in $k$ (the
+prime case of Voevodsky §6 is a special case), the given motivic interface data (whose comparison
+maps $\mathbb{Z}_{tr}(\mathbb{A}^m)/\mathbb{Z}_{tr}(\mathbb{A}^m - 0) \otimes M \to K(M(m), 2m)$ are
 assumed to be motivic weak equivalences, natural in $M$, multiplicative and normalized in rank one)
 and the given mod-$ℓ$ Bockstein data `betaSource`, the Bockstein of `c`, the given based lift of
 the integral Euler class (for a base point of the geometric approximation of $BS_ℓ$, a universal

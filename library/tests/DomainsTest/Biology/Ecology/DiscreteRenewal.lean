@@ -163,8 +163,8 @@ the eigenvalue `a + b` of the vector `(1, 1)` and the maximal row sum. -/
 theorem spectralRadius_symm (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
     spectralRadius ℂ !![(a : ℂ), b; b, a] = ENNReal.ofReal (a + b) := by
   apply le_antisymm
-  · refine (spectralRadius_le_nnNorm (𝕜 := ℂ) _).trans ?_
-    rw [Matrix.linfty_opNNNorm_def, ENNReal.ofReal]
+  · refine (spectralRadius_le_eNorm ℂ _).trans ?_
+    rw [eNorm_eq_nnNorm, Matrix.linfty_opNNNorm_def, ENNReal.ofReal]
     have hsum : (‖a‖₊ + ‖b‖₊ : NNReal) = (a + b).toNNReal := by
       apply NNReal.eq
       simp [abs_of_nonneg ha, abs_of_nonneg hb, Real.coe_toNNReal _ (add_nonneg ha hb)]
@@ -189,7 +189,7 @@ theorem spectralRadius_symm (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
       apply NNReal.eq
       simp only [coe_nnNorm, Complex.norm_real, Real.norm_of_nonneg (add_nonneg ha hb),
         Real.coe_toNNReal _ (add_nonneg ha hb)]
-    rw [ENNReal.ofReal, hn]
+    rw [ENNReal.ofReal, eNorm_eq_nnNorm, hn]
 
 /-- The spectral radius of `K̄(ρ)` for `ρ > 0` is `3 / ρ`: `ℛ₀ = 3`. -/
 theorem radiusKbar_sysKernel {ρ : ℝ} (hρ : 0 < ρ) : radiusKbar sysKernel ρ = 3 / ρ := by

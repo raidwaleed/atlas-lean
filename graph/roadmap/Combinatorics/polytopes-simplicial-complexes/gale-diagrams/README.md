@@ -2,6 +2,9 @@
 
 For $n$ points spanning a $d$-dimensional affine space, the affine dependences form a vector space of dimension $n - d - 1$. Writing a basis of it as the columns of an $n \times (n - d - 1)$ matrix, the $n$ rows are the Gale transform of the configuration. Gale diagrams turn questions about polytopes with few vertices, and about projections of polytopes, into questions about low-dimensional vector configurations.
 
+Mathematics Subject Classification (MSC2020): 52B35.
+
+- [Gale diagrams and point configurations: core results](gale-diagrams-and-point-core-results.md)
 - [The affine dependence map of a point configuration](affine-dependence-map.md)
 - [Space of affine dependences](affine-dependences.md)
 - [Membership in the space of affine dependences](mem-affine-dependences.md)
@@ -10,6 +13,8 @@ For $n$ points spanning a $d$-dimensional affine space, the affine dependences f
 - [Dimension of the space of affine dependences](finrank-affine-dependences.md)
 - [Gale transform](gale-transform.md)
 - [The vectors of a Gale transform sum to zero](sum-gale-transform.md)
+- [Vector configurations that are Gale transforms of polytopes](gale-transforms-of-polytopes.md)
+- [Gale transforms of Lawrence polytopes](lawrence-polytopes.md)
 
 ## Related topics
 

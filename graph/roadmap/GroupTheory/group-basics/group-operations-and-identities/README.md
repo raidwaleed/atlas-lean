@@ -8,6 +8,8 @@ Group axioms and cancellation laws, including one-sided axioms, graphs of group 
 - [The image of the integers in an additive group with a distinguished element](image-of-the-integers.md)
 - [Integer multiples in the additive group of a ring](integer-multiples-in-a-ring.md)
 - [Additive subgroups are closed under multiplication by integer images](integer-products-in-additive-subgroups.md)
+- [Groups as semigroups with division on both sides](semigroups-with-two-sided-division.md)
+- [Group axioms in terms of division](group-axioms-in-terms-of-division.md)
 - [The integer-multiple criterion for congruence](the-integer-multiple-criterion-for-congruence/README.md)
 - [Self-inverse elements](self-inverse-elements/README.md)
 - [The trivial group](the-trivial-group/README.md)

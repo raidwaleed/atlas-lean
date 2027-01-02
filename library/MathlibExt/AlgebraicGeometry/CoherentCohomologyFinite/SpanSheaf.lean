@@ -856,15 +856,22 @@ theorem isRankOne_spanSheaf (E : Set W) {S : Set W} (hS : S.Finite)
         refine valueAt_ext fun h' => ?_
         rw [valueAt_smul, hr, zero_smul, valueAt_zero]
 
+/- The map of `IsAcyclicSpan.exists_injective`, with its compatibility with the multiplication by
+functions on the scheme. -/
+lemma Internal.exists_injective_smul {E : AddSubgroup W} (h : IsAcyclicSpan ξ (E : Set W)) :
+    ∃ φ : Γ(spanSheaf ξ (E : Set W), ⊤) →+ E, Function.Injective φ ∧
+      ∀ (r : Γ(X, ⊤)) s, (φ (r • s) : W) = X.evaluation ⊤ ξ trivial r • (φ s : W) :=
+  ⟨{ toFun := fun s => ⟨valueAt s trivial, h.sections s⟩
+     map_zero' := Subtype.ext (valueAt_zero (E := (E : Set W)) _)
+     map_add' := fun s t => Subtype.ext (valueAt_add s t _) },
+    fun _ _ hst => valueAt_ext fun _ => Subtype.ext_iff.1 hst, fun r s => valueAt_smul r s trivial⟩
+
 /-- Let `E` be an additive subgroup of `W` such that the module sheaf it spans has no cohomology in
 positive degrees and the values at `ξ` of its global sections belong to `E`. There is an injective
 additive map from the group of these global sections to `E`. -/
 lemma IsAcyclicSpan.exists_injective {E : AddSubgroup W} (h : IsAcyclicSpan ξ (E : Set W)) :
     ∃ φ : Γ(spanSheaf ξ (E : Set W), ⊤) →+ E, Function.Injective φ :=
-  ⟨{ toFun := fun s => ⟨valueAt s trivial, h.sections s⟩
-     map_zero' := Subtype.ext (valueAt_zero (E := (E : Set W)) _)
-     map_add' := fun s t => Subtype.ext (valueAt_add s t _) },
-    fun _ _ hst => valueAt_ext fun _ => Subtype.ext_iff.1 hst⟩
+  (Internal.exists_injective_smul h).imp fun _ hφ => hφ.1
 
 end SpanSheaf
 

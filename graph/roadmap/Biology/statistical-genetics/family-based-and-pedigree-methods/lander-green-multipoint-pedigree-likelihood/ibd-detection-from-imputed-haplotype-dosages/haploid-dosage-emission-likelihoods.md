@@ -12,7 +12,7 @@ and the other IBD states follow by permuting haplotypes.
 
 The result holds for any dosages in $[0,1]$.
 
-## Expansion
+## Proof sketch
 
 By Bayes' rule $P(D \mid \mathbf g) = P(\mathbf g \mid D) P(D)/P(\mathbf g)$, and $P(D)$ is common to all states, which gives Eq. (5) (posterior state probabilities of the HMM are invariant to constant factors). For $s = 0$ the prior cancels and $\sum_{\mathbf g} P(\mathbf g \mid D) = 1$. For $s = 1$ the factors of the non-shared haplotypes $1B, 2B$ cancel in the same way. For the shared pair, $P(\mathbf g \mid s = 1)$ is nonzero only when $g_{1A} = g_{2A} = a$, with probability $p_a$ ($p_1 = p$, $p_0 = 1-p$), while $P(\mathbf g)$ contributes $p_a^2$ and $P(\mathbf g \mid D)$ contributes $x_{1A}x_{2A}$ or $(1-x_{1A})(1-x_{2A})$; summing over $a$ gives Eq. (8). The likelihood ratio rewards concordant confident dosages at rare alleles: if both haplotypes surely carry an allele of frequency $p$, the IBD state is favoured by the factor $1/p$.
 

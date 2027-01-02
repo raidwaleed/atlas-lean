@@ -27,7 +27,7 @@ $$q(u)=\sum_{k\ge0}q_ku^k=\frac{u\,g'(\tau u)}{g'(\tau)}\qquad(|u|\le1).$$
 ## Proof depends on
 
 - [Transfer of an expansion at one singularity](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/single-singularity-transfer.md)
-- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficient-expansion.md)
 - [Convergence from probability generating functions](../gaussian-and-discrete-schemas/pgf-continuity.md)
 
 ## Sources

@@ -11,6 +11,10 @@ A regular forest language is one definable in monadic second-order logic over fo
 
 The source credits the theorem to Bojańczyk and Walukiewicz's chapter "Forest algebras", cited below, and gives a new, purely algebraic proof of the reformulation that it becomes in light of [the algebraic base of EF](ef-definable-languages-and-iterated-wreath-products-of-u1.md): [a finite forest algebra satisfies the two identities exactly when it divides an iterated wreath product of copies of $U_1$](forest-algebras-dividing-iterated-wreath-products-of-u1.md).
 
+## Remarks
+
+Derived here. Each condition reflects what EF cannot see: commutativity and idempotence say that the order and the number of sibling subtrees do not matter, and $vh + h = vh$ says that adding a copy of a subforest beside a context that already contains it changes nothing. For example, the language of forests with exactly one node labelled $a$ is regular but not EF-definable, since its syntactic algebra separates one $a$ from two, so $H_L$ is not idempotent.
+
 ## Depends on
 
 - [Regular forest languages](regular-forest-languages.md)

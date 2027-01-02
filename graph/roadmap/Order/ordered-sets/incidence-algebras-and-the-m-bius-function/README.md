@@ -14,11 +14,13 @@ Möbius inversion and the product theorem in algebra form.
 
 - [Möbius inversion formula](moebius-inversion-iff.md)
 - [Möbius inversion formula, dual form](moebius-inversion-dual-iff.md)
+- [Rota's Galois connection theorem for Möbius functions](mu-galois-connection.md)
 - [Product theorem for the Möbius function](mu-prod-apply.md)
 - [Möbius values on isomorphic intervals](mobius-values-on-isomorphic-intervals.md)
 - [Möbius function of the poset of finite subsets](mu-finset-of-subset.md)
 - [Möbius function of the divisor order](mu-of-divisor-order.md)
 - [Möbius function of the subspace lattice](mu-of-subspace-lattice.md)
+- [Möbius number of the noncrossing partition lattice](mu-of-noncrossing-partition-lattice.md)
 
 ## Philip Hall's theorem
 
@@ -35,6 +37,7 @@ Möbius inversion and the product theorem in algebra form.
 ## Lattices: Weisner and crosscut
 
 - [Weisner's theorem](sum-mu-top-of-inf-eq-bot.md)
+- [Rota's sign theorem for upper semimodular lattices](mu-sign-of-upper-semimodular-lattice.md)
 - [Crosscut theorem](mu-bot-top-eq-sum-crosscut.md)
 - [Crosscut theorem, summed over subsets](mu-bot-top-eq-sum-powerset.md)
 - [Vanishing of the Möbius function when the atoms do not join to the top](mu-bot-top-eq-zero-of-not-join-atoms.md)

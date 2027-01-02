@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/splits-and-quartets/robinson-foulds-supertrees/bipartition-support-as-a-sum-over-internal-nodes.md"}], "id": "af_2952d3ed8d11d74daf071414", "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.RobinsonFouldsSupertreeSupport.rootedSupport_eq_sum_tripartitionSupport"}}]}

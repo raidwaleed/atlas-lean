@@ -14,6 +14,8 @@ $$\mathcal R_0(\theta)=\beta\Big(\frac{1-\theta}{\gamma_I}+\frac{\theta}{\gamma_
 
 nonincreasing in $\theta$ when $\gamma_I\le\gamma_C$. If $\gamma_I<\beta<\gamma_C$, a positive endemic equilibrium exists exactly for $\theta<\theta^*=\frac{1/\gamma_I-1/\beta}{1/\gamma_I-1/\gamma_C}\in(0,1)$.
 
+**Cost.** For $k>0$, the hospitalization cost up to time $t$ is $k\int_0^tH(u)\,du$. At an endemic equilibrium $H$ is constant, so the cost per unit of time is $kH$. This is the *endemic cost rate*.
+
 **Theorem (worst-case severity).** For $k>0$, compare the endemic cost rates $kH$ for $\mathcal R_0(\theta)>1$ to leading order in $\varepsilon$, not the exact costs over a finite time interval. The leading term is proportional to $f(\theta)=\theta\,(1-1/\mathcal R_0(\theta))$, with a positive factor independent of $\theta$. Then, for $\gamma_I<\gamma_C$, $\tilde\theta=1$ if $\beta\ge\gamma_C^2/\gamma_I$, while if $\beta<\gamma_C^2/\gamma_I$ (and $\beta>\gamma_I$) the maximizer is
 
 $$\tilde\theta=\frac{\gamma_C}{\gamma_C-\gamma_I}\Big(1-\sqrt{\frac{\gamma_I}{\beta}}\Big)<1,$$

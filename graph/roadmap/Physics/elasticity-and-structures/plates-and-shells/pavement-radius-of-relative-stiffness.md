@@ -2,22 +2,13 @@
 
 Consider a homogeneous isotropic pavement slab in static equilibrium. Assume classical thin-plate bending on an infinite plane, with uniform thickness $h>0$, Young’s modulus $E>0$ and Poisson’s ratio $-1<\nu<1/2$. A downward deflection $z$ produces an upward reaction per unit area $kz$ at the same point, with constant $k>0$.
 
-As the first scalar input to this model, define the **radius of relative stiffness** $\ell$ by the positive fourth root
+As the first scalar input to this model, define the **radius of relative stiffness** $\ell$ by the positive fourth root, written with two [real square roots](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md),
 
 $$
 \ell=\sqrt{\sqrt{\frac{Eh^3}{12(1-\nu^2)k}}}.
 $$
 
 Here $k$ is a pressure per unit deflection, not the Young’s modulus. This definition fixes the length convention used in the model.
-
-## Depends on
-
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md), used twice to take the positive fourth root.
-- Real material and geometric parameters with the constant local support law specified above.
-
-## Proof depends on
-
-None; this is a definition.
 
 ## Related results
 

@@ -99,7 +99,7 @@ private lemma diagonal_monomial (m i j n : ℕ) (c : ℤ) :
       ext v
       fin_cases v <;> simp [xyzPowN]
   simp only [one_pow, mul_one, X_pow_eq_monomial, ← map_natCast (C : ℤ →+* P), C_apply, add_zero,
-    monomial_mul_monomial, one_mul, coeff_monomial, h, ite_and,
+    monomial_mul_monomial, one_mul, coeff_monomial, eq_comm (a := xyzPowN n), h, ite_and,
     sum_ite_eq', mem_range]
   split_ifs <;> simp_all [Nat.choose_eq_zero_of_lt]
 

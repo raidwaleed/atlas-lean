@@ -12,4 +12,4 @@ Each index has weight $1/|S|$, not an equal share of the resulting sum. When $S$
 
 ## In Mathlib
 
-- [Taking a finite average preserves pointwise inequalities — `Finset.expect_le_expect`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/BigOperators/Expect.lean#L50 "Finset.expect_le_expect")
+- [Taking a finite average preserves pointwise inequalities — `Finset.expect_le_expect`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/BigOperators/Expect.lean#L50 "Finset.expect_le_expect")

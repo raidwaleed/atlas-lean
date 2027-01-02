@@ -8,15 +8,6 @@ The page assumes that the source's language $\mathcal L_1$ of multi-agent modal 
 
 The source's claims beyond the statement above. The source writes $\mathcal L_1$ in the connectives $\mathsf{true}$, $\neg$, $\wedge$, $\Box_A$ and $\Box^*_{\mathcal B}$, with $\mathsf{false}$ and $\to$ as abbreviations (Section 3.1, Figure 1 and the text after it, p. 110; Section 6.2, p. 139); the page adds the reading of $\mathcal L_1$ as the announcement-free epistemic formulas.
 
-## Depends on
-
-- [Epistemic formulas](../../formula.md)
-- [Negation of epistemic formulas](../../not.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. Baltag, L. S. Moss and S. Solecki, "Logics for Epistemic Actions: Completeness, Decidability, Expressivity", *Logics* 1(2):97–147, 2023, [doi:10.3390/logics1020006](https://doi.org/10.3390/logics1020006), which its authors intended as the journal version of their TARK 1998 paper; read in the publisher's open-access PDF as revised on 27 June 2023, whose result and page numbers are used: Section 3.1, p. 110, Figure 1 and the abbreviations; Section 6.2, p. 139, the language $\mathcal L_1$.

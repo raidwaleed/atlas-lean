@@ -16,7 +16,7 @@ where $\Omega^*$ is the supremum of $\bar x_1+\bar x_2$ along the curve of equil
 
 For which $(r,k)$ dispersal raises or lowers $\Omega$ is the classification of [Response of total population size to dispersal in the two-patch logistic model](dispersal-response-of-total-size-in-the-logistic-two-patch-model.md), which this page does not restate: take $r_A=K_A=1$, $r_B=r$, $K_B=k$ and $\delta=D$ when $k>1$, and exchange the patches first, $(r,k,D)\mapsto(1/r,1/k,D/r)$, when $k<1$.
 
-## Expansion
+## Proof sketch
 
 The Jacobian at the origin is $\begin{pmatrix}1-D&D\\D&r-D\end{pmatrix}$, whose determinant $(1-D)(r-D)-D^2=r-D(1+r)$ changes sign at $D=r/(1+r)$: below this threshold both eigenvalues are positive and orbits leave the origin almost parallel to the axes, so a small population can stay near one axis (one patch nearly empty) for a long time; above it, the origin becomes a saddle, orbits are funnelled onto its one-dimensional unstable manifold, which runs through the interior, and both patches grow together. Under demographic noise this makes stochastic extinction of a subpopulation less likely, so stronger dispersal increases metapopulation resilience even when it lowers the equilibrium total. The bound $\Omega^*$ comes from eliminating $D$ between the equilibrium equations, giving an explicit curve of equilibria parametrized by $\bar x_1$, and maximizing $\bar x_1+\bar x_2$ along it; in the linked classification the threshold $\kappa=(r_A+3r_B)/(r_B+3r_A)$ becomes $(1+3r)/(r+3)$, and its condition $r_B/K_B\ge\kappa\,r_A/K_A$ reads $k\le k^*(r)=r(3+r)/(1+3r)$, the threshold of the source's Corollary 4.5.
 

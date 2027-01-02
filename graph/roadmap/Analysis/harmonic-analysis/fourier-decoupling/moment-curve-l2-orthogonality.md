@@ -1,6 +1,6 @@
 # Orthogonality decoupling for moment-curve intervals
 
-Let $n\ge2$ and $M\ge1$ be integers, let $R>0$, let $B_R\subset\mathbb R^n$ be a ball of radius $R$, and let $g\in L^1([0,1])$ be complex valued. Here $E^{(n)}$ is the [extension operator](moment-curve-extension-operator.md) and $L^2_\sharp(w_{B_R})$ its [normalized weighted norm](moment-curve-extension-operator.md). For each $i=1,\ldots,M$, let $\mathcal J_i$ be a collection of pairwise disjoint intervals in $[0,1]$, each of length a positive integer multiple of $R^{-1}$. Subdivide each such interval into intervals $\Delta$ of length $R^{-1}$, and denote the resulting collection by $\mathcal D_i$. Then
+Let $n\ge2$ and $M\ge1$ be integers, let $R>0$, let $B_R\subset\mathbb R^n$ be a ball of radius $R$, and let $g\in L^1([0,1])$ be complex valued. Here $E^{(n)}$ is the [extension operator](moment-curve-extension-operator.md) and $L^2_\sharp(w_{B_R})$ its [normalized weighted norm](moment-curve-normalized-weighted-norm.md). For each $i=1,\ldots,M$, let $\mathcal J_i$ be a collection of pairwise disjoint intervals in $[0,1]$, each of length a positive integer multiple of $R^{-1}$. Subdivide each such interval into intervals $\Delta$ of length $R^{-1}$, and denote the resulting collection by $\mathcal D_i$. Then
 
 $$
 \left[
@@ -21,6 +21,7 @@ Empty collections are allowed, with an empty sum equal to zero. The symbol $\les
 ## Depends on
 
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Normalized weighted norm for moment-curve decoupling](moment-curve-normalized-weighted-norm.md)
 
 ## Proof depends on
 

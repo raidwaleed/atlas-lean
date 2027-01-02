@@ -2,6 +2,9 @@
 
 The category of sets and functions, its limits and colimits (products, pullbacks, pushouts, equalizers, filtered colimits, images and ends), finite sets, pointed and bipointed sets, and sets with partial functions or relations.
 
+Mathematics Subject Classification (MSC2020): 18B05.
+
+- [Categories of sets: core results](categories-of-sets-core-results.md)
 - [Pushouts of types](pushouts-of-types/README.md)
 - [Binary Cofan](binary-cofan-mono-of-disjoint.md)
 - [Pushouts of types along an injection as old points plus complement](pushout-complement/README.md)

@@ -53,20 +53,9 @@ def leftCell : Fin 4 → ℤ × ℤ → ℤ × ℤ
 theorem leftCell_eq_of_leftTurn (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n)
     (hturn : d (k + 1) - d k = 1) :
     leftCell (d k) (pos d k) = leftCell (d (k + 1)) (pos d (k + 1)) := by
-  have hstep : pos d (k + 1) = pos d k + stepOf (d k) := pos_succ d hclosed k
-  have hd1 : d (k + 1) = d k + 1 := by rw [sub_eq_iff_eq_add] at hturn; rw [hturn, add_comm]
-  rw [hd1, hstep]
-  set p := pos d k with hp
+  rw [sub_eq_iff_eq_add.mp hturn, add_comm 1, pos_succ d hclosed k]
   generalize d k = dk
-  fin_cases dk
-  · change leftCell 0 p = leftCell 1 (p + stepOf 0)
-    simp only [leftCell, stepOf, Prod.fst_add, Prod.snd_add, Prod.ext_iff]; omega
-  · change leftCell 1 p = leftCell 2 (p + stepOf 1)
-    simp only [leftCell, stepOf, Prod.fst_add, Prod.snd_add, Prod.ext_iff]; omega
-  · change leftCell 2 p = leftCell 3 (p + stepOf 2)
-    simp only [leftCell, stepOf, Prod.fst_add, Prod.snd_add, Prod.ext_iff]; omega
-  · change leftCell 3 p = leftCell 0 (p + stepOf 3)
-    simp only [leftCell, stepOf, Prod.fst_add, Prod.snd_add, Prod.ext_iff]; omega
+  fin_cases dk <;> simp [leftCell, stepOf, Prod.ext_iff] <;> omega
 
 /-- A vertical step through the point `(c, h)` has `(c, h)` as a vertex; if `(c, h)` is not a walk
   vertex, no vertical step straddles height `h` on the line `x = c`. -/
@@ -224,14 +213,7 @@ theorem leftParity_const (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 
     intro m
     induction m with
     | zero => simp
-    | succ j ih =>
-      have hcast : (Nat.cast (j + 1) : Fin n) = Nat.cast j + 1 := by
-        apply Fin.ext
-        rw [Fin.val_natCast, Fin.val_add, Fin.val_natCast, Fin.val_one',
-          Nat.add_mod (j % n) (1 % n) n, Nat.mod_mod_of_dvd _ (dvd_refl n),
-          Nat.mod_mod_of_dvd _ (dvd_refl n), ← Nat.add_mod]
-      rw [hcast, ← leftParity_step d hclosed hsimple hreflexfree (Nat.cast j), ih]
-  have := haux k.val
-  rwa [Fin.cast_val_eq_self] at this
+    | succ j ih => rw [Nat.cast_succ, ← leftParity_step d hclosed hsimple hreflexfree, ih]
+  simpa only [Fin.cast_val_eq_self] using haux k.val
 
 end StatMech.Onsager.Orientation

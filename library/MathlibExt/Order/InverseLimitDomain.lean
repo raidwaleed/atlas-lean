@@ -46,7 +46,7 @@ variable {A B C : Type u} [CompleteLattice A] [CompleteLattice B] [CompleteLatti
 
 /-- Scott-continuous maps, ordered pointwise. -/
 abbrev Maps (A B : Type u) [Preorder A] [Preorder B] :=
-  {f : A → B // ScottContinuous f}
+  {f : A → B // UpperScottContinuous f}
 
 @[instance_reducible, local instance] def mapsSupSet : SupSet (Maps A B) where
   sSup s := ⟨sSup (Subtype.val '' s),
@@ -71,7 +71,7 @@ private def eval (x : A) : sSupHom (Maps A B) B where
   toFun f := f.val x
   map_sSup' s := by rw [maps_sSup_apply, sSup_image]
 
-private theorem scott (f : sSupHom A B) : ScottContinuous f :=
+private theorem scott (f : sSupHom A B) : UpperScottContinuous f :=
   .of_map_sSup fun _ _ _ => map_sSup f _
 
 private def joinHom (f : A → B)
@@ -93,7 +93,7 @@ private structure Pair (A B : Type u) [CompleteLattice A] [CompleteLattice B] wh
   approx (y : B) : emb (proj y) ≤ y
 
 private def basePair : Pair A (Maps A A) where
-  emb := joinHom (fun x => ⟨Function.const A x, ScottContinuous.const x⟩)
+  emb := joinHom (fun x => ⟨Function.const A x, UpperScottContinuous.const x⟩)
     fun g => Subtype.ext (funext fun x => by rw [maps_iSup_apply]; rfl)
   proj := eval ⊥
   retract _ := rfl
@@ -132,16 +132,16 @@ private def above (x : A) : Set (WithScott A) := interior {z | x ≤ ofScott z}
 
 private theorem way_le {x y : A} (h : WayBelow x y) : x ≤ y := interior_subset h
 
-private theorem way_from_map (p : A → B) (hp : ScottContinuous p) {x y : A} {b : B}
+private theorem way_from_map (p : A → B) (hp : UpperScottContinuous p) {x y : A} {b : B}
     (hb : WayBelow b (p y)) (h : ∀ z, b ≤ p z → x ≤ z) : WayBelow x y := by
   have hc : Continuous (fun z : WithScott A => toScott (p (ofScott z))) :=
-    (IsScott.scottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
-      (show ScottContinuousOn univ _ from hp.scottContinuousOn)
+    (IsScott.upperScottContinuousOn_iff_continuous (D := univ) (fun _ _ _ => trivial)).1
+      (show UpperScottContinuousOn univ _ from hp.upperScottContinuousOn)
   exact interior_maximal (t := (fun z => toScott (p (ofScott z))) ⁻¹' above b)
     (fun z hz => h _ (interior_subset hz)) (isOpen_interior.preimage hc) hb
 
 private theorem map_approximants (hA : IsContinuousLattice A) (f : A → B)
-    (hf : ScottContinuous f) (x : A) :
+    (hf : UpperScottContinuous f) (x : A) :
     f x = ⨆ a ∈ {a | WayBelow a x}, f a := by
   let s := {a | WayBelow a x}
   have hne : s.Nonempty := ⟨⊥, interior_maximal (t := univ) (fun _ _ => bot_le)
@@ -154,32 +154,22 @@ private theorem map_approximants (hA : IsContinuousLattice A) (f : A → B)
       (isOpen_interior.inter isOpen_interior) ⟨ha, hb⟩
   exact (congrArg f (hA x)).trans ((hf.map_sSup hne hd).trans sSup_image)
 
-private def step (a : A) (b : B) : Maps A B := by
-  classical
-  refine ⟨fun x => if WayBelow a x then b else ⊥, ?_⟩
-  have hm : Monotone (fun x : A => if WayBelow a x then b else ⊥) := by
-    intro x y hxy
-    by_cases hx : WayBelow a x
-    · have hy := (IsScott.isUpperSet_of_isOpen (D := univ)
-          (show IsOpen (above a) from isOpen_interior)) (show toScott x ≤ toScott y from hxy) hx
-      simp [hx, show WayBelow a y from hy]
-    · simp [hx]
-  intro s hs hd y hy
-  refine ⟨hm.mem_upperBounds_image hy.1, fun z hz => ?_⟩
-  by_cases h : WayBelow a y
-  · obtain ⟨x, hx, hax⟩ :=
-      (IsScott.isOpen_iff_isUpperSet_and_dirSupInaccOn (D := univ)).1
-        (show IsOpen (above a) from isOpen_interior) |>.2 (d := ofScott ⁻¹' s)
-          trivial hs hd hy h
-    simpa [h, show WayBelow a (ofScott x) from hax] using
-      hz (mem_image_of_mem _ (show ofScott x ∈ s from hx))
-  · simp [h]
+/-- For `a` in a complete lattice `A` and `b` in a complete lattice `B`, the Scott-continuous map
+with value `b` at each point that `a` is way below, and `⊥` at every other point. -/
+private def step (a : A) (b : B) : Maps A B :=
+  ⟨fun x => ⨆ _ : WayBelow a x, b, .of_map_sSup fun s hs hd => by
+    have ho : IsOpen (above a) := isOpen_interior
+    have h : WayBelow a (sSup s) ↔ ∃ x ∈ s, WayBelow a x :=
+      ⟨fun h => ((IsScott.isOpen_iff_isUpperSet_and_dirSupInaccOn (D := univ)).1 ho).2
+          (d := ofScott ⁻¹' s) trivial hs hd (isLUB_sSup s) h,
+        fun ⟨x, hx, h⟩ => IsScott.isUpperSet_of_isOpen (D := univ) ho
+          (show toScott x ≤ toScott (sSup s) from le_sSup hx) h⟩
+    simp only [h, iSup_exists, iSup_and, sSup_image]⟩
 
 -- If a is way below x and b is way below f(a), the step map is way below f
 -- and takes value b at x. Taking both suprema recovers f(x).
 private theorem maps_continuous (hA : IsContinuousLattice A) (hB : IsContinuousLattice B) :
     IsContinuousLattice (Maps A B) := by
-  classical
   intro f
   refine le_antisymm ?_ (sSup_le fun g (hg : WayBelow g f) => way_le hg)
   intro x
@@ -187,41 +177,58 @@ private theorem maps_continuous (hA : IsContinuousLattice A) (hB : IsContinuousL
   refine iSup₂_le fun a ha => ?_
   conv_lhs => rw [hB (f.val a)]
   refine sSup_le fun b hb => ?_
-  have hstep : WayBelow (step a b) f := by
-    apply way_from_map (eval a) (scott (eval a)) hb
-    intro g hg z
-    change (if WayBelow a z then b else ⊥) ≤ g.val z
-    split_ifs with haz
-    · exact hg.trans (g.2.monotone (way_le haz))
-    · exact bot_le
-  have h := le_sSup (s := {g | WayBelow g f}) hstep x
-  simpa [step, show WayBelow a x from ha] using h
+  have hstep : WayBelow (step a b) f :=
+    way_from_map (eval a) (scott (eval a)) hb fun g hg z =>
+      iSup_le fun haz => hg.trans (g.2.monotone (way_le haz))
+  exact (le_iSup (fun _ : WayBelow a x => b) ha).trans
+    (le_sSup (s := {g | WayBelow g f}) hstep x)
 
-private def Pair.ident : Pair A A :=
-  ⟨sSupHom.id A, sSupHom.id A, fun _ => rfl, fun _ => le_rfl⟩
+/-- Given complete lattices `L i` and an embedding-projection pair `q i` between `L i` and
+`L (i + 1)` for every `i`, the join-preserving map from `L n` to `L k` that composes
+embeddings upwards and projections downwards. Recursion on `n` drops the bottom level. -/
+private def transport : (n : ℕ) → {L : ℕ → Stage.{u}} →
+    (∀ i, Pair (L i).carrier (L (i + 1)).carrier) → (k : ℕ) → sSupHom (L n).carrier (L k).carrier
+  | 0, _, q, k => k.rec (sSupHom.id _) fun i f => (q i).emb.comp f
+  | n + 1, _, q, 0 => (q 0).proj.comp (transport n (fun i => q (i + 1)) 0)
+  | n + 1, _, q, k + 1 => transport n (fun i => q (i + 1)) k
 
-private def Pair.trans (q : Pair A B) (r : Pair B C) : Pair A C where
-  emb := r.emb.comp q.emb
-  proj := q.proj.comp r.proj
-  retract x := by change q.proj (r.proj (r.emb (q.emb x))) = x; rw [r.retract, q.retract]
-  approx y := (OrderHomClass.mono r.emb (q.approx _)).trans (r.approx y)
+/-- For complete lattices `L i` and embedding-projection pairs `q i` between `L i` and `L (i + 1)`,
+transport from a level to itself is the identity. -/
+private theorem transport_self {L : ℕ → Stage.{u}}
+    (q : ∀ i, Pair (L i).carrier (L (i + 1)).carrier) (n : ℕ) (x : (L n).carrier) :
+    transport n q n x = x := by
+  induction n generalizing L q with
+  | zero => rfl
+  | succ n ih => exact ih (fun i => q (i + 1)) x
 
-private def span {i j : ℕ} (h : i ≤ j) : Pair (Level A i) (Level A j) :=
-  Nat.leRecOn (motive := fun k => Pair (Level A i) (Level A k)) h
-    (fun {k} q => q.trans (link A k)) Pair.ident
+/-- For complete lattices `L i` and embedding-projection pairs `q i` between `L i` and `L (i + 1)`,
+projecting the transport of `x` to level `k + 1` gives the transport of `x` to level `k`. -/
+private theorem transport_coherent {L : ℕ → Stage.{u}}
+    (q : ∀ i, Pair (L i).carrier (L (i + 1)).carrier) (n k : ℕ) (x : (L n).carrier) :
+    (q k).proj (transport n q (k + 1) x) = transport n q k x := by
+  induction n generalizing L q k with
+  | zero => exact (q k).retract _
+  | succ n ih => cases k with
+    | zero => rfl
+    | succ k => exact ih (fun i => q (i + 1)) k x
 
-private theorem span_self (n : ℕ) : span (A := A) (le_refl n) = Pair.ident := Nat.leRecOn_self _
-
-private theorem span_succ {i j : ℕ} (h : i ≤ j) :
-    span (A := A) (Nat.le_succ_of_le h) = (span h).trans (link A j) := Nat.leRecOn_succ h _
-
-private theorem span_proj_first {i j : ℕ} (h : i + 1 ≤ j) (x : Level A j) :
-    (span (Nat.le_of_succ_le h)).proj x = (link A i).proj ((span h).proj x) := by
-  induction j, h using Nat.le_induction with
-  | base => rw [span_succ (le_refl i), span_self, span_self]; rfl
-  | succ j h ih =>
-    rw [span_succ (Nat.le_of_succ_le h), span_succ h]
-    exact ih ((link A j).proj x)
+/-- For complete lattices `L i` and embedding-projection pairs `q i` between `L i` and `L (i + 1)`,
+if `q i` projects `x (i + 1)` to `x i` for every `i`, then the transport of `x n` to level `k` is
+at most `x k`. -/
+private theorem transport_le {L : ℕ → Stage.{u}}
+    (q : ∀ i, Pair (L i).carrier (L (i + 1)).carrier)
+    (x : ∀ i, (L i).carrier) (hx : ∀ i, (q i).proj (x (i + 1)) = x i) (n k : ℕ) :
+    transport n q k (x n) ≤ x k := by
+  induction n generalizing L q k with
+  | zero => induction k with
+    | zero => exact le_rfl
+    | succ k ih =>
+      exact (OrderHomClass.mono (q k).emb (ih.trans (hx k).ge)).trans ((q k).approx _)
+  | succ n ih =>
+    have h := ih (fun i => q (i + 1)) (fun i => x (i + 1)) fun i => hx (i + 1)
+    cases k with
+    | zero => exact (OrderHomClass.mono (q 0).proj (h 0)).trans (hx 0).le
+    | succ k => exact h k
 
 private abbrev Limit (A : Type u) [CompleteLattice A] :=
   {x : (n : ℕ) → Level A n // ∀ n, (link A n).proj (x (n + 1)) = x n}
@@ -240,50 +247,17 @@ private def coord (n : ℕ) : sSupHom (Limit A) (Level A n) where
   toFun x := x.val n
   map_sSup' _ := sSup_image.symm
 
--- Transport a level in both directions. The two branches agree on the diagonal.
-private def transport (n k : ℕ) : sSupHom (Level A n) (Level A k) :=
-  if h : n ≤ k then (span h).emb else (span (Nat.le_of_lt (Nat.lt_of_not_ge h))).proj
-
-private theorem transport_self (n : ℕ) (x : Level A n) : transport n n x = x := by
-  simp only [transport, dite_eq_left le_rfl, span_self]; rfl
-
-private theorem transport_coherent (n k : ℕ) (x : Level A n) :
-    (link A k).proj (transport n (k + 1) x) = transport n k x := by
-  rcases le_or_gt n k with h | h
-  · simp only [transport, dite_eq_left h, dite_eq_left (Nat.le_succ_of_le h), span_succ h]
-    exact (link A k).retract _
-  · rcases Nat.eq_or_lt_of_le h with he | hl
-    · subst n
-      rw [transport_self, transport, dite_eq_right (by omega), span_succ (le_refl k), span_self]
-      rfl
-    · rw [transport, dite_eq_right (by omega), transport, dite_eq_right (by omega)]
-      exact (span_proj_first h x).symm
-
 private def incl (n : ℕ) : sSupHom (Level A n) (Limit A) :=
-  joinHom (fun x => ⟨fun k => transport n k x, fun k => transport_coherent n k x⟩)
+  joinHom (fun x => ⟨fun k => transport n (link A) k x, fun k => transport_coherent (link A) n k x⟩)
     fun g => Subtype.ext (funext fun k => by
-      change transport n k (iSup g) = coord k (iSup _)
+      change transport n (link A) k (iSup g) = coord k (iSup _)
       rw [map_iSup, map_iSup]; rfl)
 
-private theorem proj_incl (n : ℕ) (x : Level A n) : coord n (incl n x) = x := transport_self n x
+private theorem proj_incl (n : ℕ) (x : Level A n) : coord n (incl n x) = x :=
+  transport_self (link A) n x
 
-private theorem span_proj_coord {n k : ℕ} (h : n ≤ k) (x : Limit A) :
-    (span h).proj (coord k x) = coord n x := by
-  induction k, h using Nat.le_induction with
-  | base => rw [span_self]; rfl
-  | succ k h ih =>
-    rw [span_succ h]
-    change (span h).proj ((link A k).proj (x.val (k + 1))) = _
-    rw [x.property, ← ih]; rfl
-
-private theorem incl_proj_le (n : ℕ) (x : Limit A) : incl n (coord n x) ≤ x := by
-  intro k
-  change transport n k (coord n x) ≤ coord k x
-  unfold transport
-  split_ifs with h
-  · rw [← span_proj_coord h x]
-    exact (span h).approx _
-  · exact (span_proj_coord _ x).le
+private theorem incl_proj_le (n : ℕ) (x : Limit A) : incl n (coord n x) ≤ x :=
+  fun k => transport_le (link A) x.val x.property n k
 
 private theorem incl_le_iff (n : ℕ) (a : Level A n) (x : Limit A) :
     incl n a ≤ x ↔ a ≤ coord n x :=
@@ -389,11 +363,10 @@ private theorem restrict_extend (n : ℕ) (g : Level A (n + 1)) :
 private theorem restrict_extend_above (x : Limit A) {k m : ℕ} (h : k ≤ m) :
     restrictMap k (extendMap m (coord (m + 1) x)) = coord (k + 1) x := by
   let f := extendMap m (coord (m + 1) x)
-  have hm : coord (m + 1) (encode f) = coord (m + 1) x := restrict_extend m _
-  calc
-    _ = (span (Nat.succ_le_succ h)).proj (coord (m + 1) (encode f)) :=
-      (span_proj_coord _ (encode f)).symm
-    _ = _ := hm ▸ span_proj_coord (Nat.succ_le_succ h) x
+  change coord (k + 1) (encode f) = _
+  induction h using Nat.decreasingInduction with
+  | self => exact restrict_extend m _
+  | of_succ k _ ih => rw [← coord_succ, ih, coord_succ]
 
 private theorem restrict_decode (x : Limit A) (k : ℕ) :
     restrictMap k (decode x) = coord (k + 1) x := by
@@ -440,15 +413,8 @@ private theorem decode_encode (f : Maps (Limit A) (Limit A)) : decode (encode f)
   exact OrderHomClass.mono (incl _) (OrderHomClass.mono (coord _)
     (f.2.monotone (approx_mono y (le_max_left i j))))
 
-private def limitIso : Limit A ≃o Maps (Limit A) (Limit A) where
-  toFun := decode
-  invFun := encode
-  left_inv := encode_decode
-  right_inv := decode_encode
-  map_rel_iff' := by
-    intro x y
-    change decode x ≤ decode y ↔ x ≤ y
-    exact ⟨fun h => by simpa only [encode_decode] using encode_mono h, fun h => decode_mono h⟩
+private def limitIso : Limit A ≃o Maps (Limit A) (Limit A) :=
+  Equiv.toOrderIso ⟨decode, encode, encode_decode, decode_encode⟩ decode_mono encode_mono
 
 /-- **Scott's inverse-limit theorem.** The domain equation `D ≅ [D → D]` has non-trivial
 solutions among continuous lattices. For every continuous lattice `D₀` there is a continuous
@@ -467,9 +433,9 @@ that the topology of `[D → D]` is its Scott topology (Theorem 3.3), so the ord
 carries the same information. -/
 theorem exists_orderIso_scottContinuous_self (D₀ : Type u) [CompleteLattice D₀]
     (h₀ : IsContinuousLattice D₀) :
-    ∃ (D : Type u) (_ : CompleteLattice D) (_ : D ≃o {f : D → D // ScottContinuous f})
+    ∃ (D : Type u) (_ : CompleteLattice D) (_ : D ≃o {f : D → D // UpperScottContinuous f})
       (e : D₀ → D) (p : D → D₀),
-      IsContinuousLattice D ∧ ScottContinuous e ∧ ScottContinuous p ∧ p ∘ e = id ∧ e ∘ p ≤ id := by
+      IsContinuousLattice D ∧ UpperScottContinuous e ∧ UpperScottContinuous p ∧ p ∘ e = id ∧ e ∘ p ≤ id := by
   exact ⟨Limit D₀, limitLattice, limitIso, incl 0, coord 0, limit_continuous h₀,
     scott (incl 0), scott (coord 0), funext (proj_incl 0), incl_proj_le 0⟩
 

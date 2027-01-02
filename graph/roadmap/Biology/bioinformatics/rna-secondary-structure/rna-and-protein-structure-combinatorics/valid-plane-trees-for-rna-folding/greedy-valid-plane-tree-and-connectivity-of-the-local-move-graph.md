@@ -11,7 +11,7 @@
 3. $\mathcal G_P^+$ has no directed cycles, and $T_0$ is its unique sink: every $T\in\mathcal V(P)$ other than $T_0$ admits a valid type 2 move, and a path of type 2 moves leads from every $T$ to $T_0$.
 4. $T_0$ is characterized equivalently as the unique sink of $\mathcal G_P^+$, as the output of the greedy algorithm, and as the $P$-valid tree of minimum total distance $d_T=\sum_{v\in T}\operatorname{dist}(v,v_0)$ to the root $v_0$.
 
-## Expansion
+## Proof sketch
 
 A valid type 1 move on adjacent edges $e(i,j),e(i',j')$ exists exactly when $p_i=p_{i'}=B$ and $p_j=p_{j'}=\overline B$ for some letter $B$, and the same letter condition characterizes valid type 2 moves on $e(i,j'),e(j,i')$. A type 2 move strictly decreases the total root distance, which rules out directed cycles. The greedy algorithm closes each pair as early as possible, so a valid tree that differs from $T_0$ contains a pair that could have been closed earlier; this yields a type 2 move toward $T_0$. Connectivity then follows because every tree reaches the same sink. Biologically, the greedy tree models co-transcriptional folding, in which the molecule forms its first base pairs as soon as complementary letters meet.
 

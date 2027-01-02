@@ -116,6 +116,9 @@ private theorem hasDerivAt_scale (x : ℝ) :
     HasDerivAt explosionScale (exp (-x ^ 2)) x :=
   ((by fun_prop : Continuous (fun x : ℝ => exp (-x ^ 2))).integral_hasStrictDerivAt 0 x).hasDerivAt
 
+private theorem continuous_scale : Continuous explosionScale :=
+  continuous_iff_continuousAt.2 fun x => (hasDerivAt_scale x).continuousAt
+
 private theorem scale_pos {x : ℝ} (hx : 0 < x) : 0 < explosionScale x := by
   rw [scale_eq]
   exact mul_pos hx (scaleRatio_bounds x).1
@@ -162,14 +165,14 @@ private theorem factor_deriv (x : ℝ) :
   · simp only [Pi.pow_apply, factor]
     ring
 
+private theorem continuous_slope_integrand : Continuous (fun t : ℝ => 2 * (t * weight t)) :=
+  continuous_const.mul (continuous_id.mul contDiff_weight.continuous)
+
 private theorem slope_deriv {x : ℝ} (hx : 0 < x) :
     HasDerivAt slope ((2 * (x * weight x) -
       2 * (x * factor x + exp (x ^ 2) * explosionScale x * exp (-x ^ 2)) * slope x) /
       factor x) x := by
-  have hcont : Continuous (fun t : ℝ => 2 * (t * weight t)) := by
-    have := contDiff_weight.continuous
-    fun_prop
-  have hn := (hcont.integral_hasStrictDerivAt 0 x).hasDerivAt
+  have hn := (continuous_slope_integrand.integral_hasStrictDerivAt 0 x).hasDerivAt
   have hd := hn.div (factor_deriv x) (factor_pos hx).ne'
   refine HasDerivAt.congr_of_eventuallyEq (f := fun y =>
     (∫ t in (0 : ℝ)..y, 2 * (t * weight t)) / factor y) ?_ ?_
@@ -207,17 +210,13 @@ private theorem slope_bounds {x : ℝ} (hx : 0 ≤ x) : 0 ≤ slope x ∧ slope 
   rw [one_mul]
   let d (t : ℝ) := 2 * (t * factor t + exp (t ^ 2) * explosionScale t * exp (-t ^ 2))
   have hd : Continuous d := by
-    have hs := fun t => (hasDerivAt_scale t).continuousAt
-    have hs' := continuous_iff_continuousAt.2 hs
+    have := continuous_scale
     unfold d factor
-    fun_prop
-  have hn : Continuous (fun t : ℝ => 2 * (t * weight t)) := by
-    have := contDiff_weight.continuous
     fun_prop
   calc
     _ ≤ ∫ t in (0 : ℝ)..x, d t := by
-      apply intervalIntegral.integral_mono_on hx.le (hn.intervalIntegrable ..)
-        (hd.intervalIntegrable ..)
+      apply intervalIntegral.integral_mono_on hx.le
+        (continuous_slope_integrand.intervalIntegrable ..) (hd.intervalIntegrable ..)
       intro t ht
       have ht0 : 0 ≤ t := ht.1
       have hS := scaleRatio_bounds t
@@ -251,24 +250,12 @@ private theorem inv_factor_tail {t : ℝ} (ht : 0 < t) :
   rw [integral_Ioi_of_hasDerivAt_of_nonneg' hderiv hnonneg hlim, sub_neg_eq_add, add_comm,
     ← sub_eq_add_neg]
 
-private theorem gaussian_tail {t : ℝ} (ht : 0 ≤ t) :
-    (∫ x in Ioi t, exp (-x ^ 2)) = √π / 2 - explosionScale t := by
-  have hG : Integrable (fun x : ℝ => exp (-x ^ 2)) := by
-    simpa using integrable_exp_neg_mul_sq (b := 1) one_pos
-  have h := intervalIntegral.integral_Ioi_sub_Ioi hG.integrableOn ht
-  have hval : (∫ x in Ioi (0 : ℝ), exp (-x ^ 2)) = √π / 2 := by
-    simpa using integral_gaussian_Ioi 1
-  rw [hval] at h
-  change √π / 2 - _ = explosionScale t at h
-  linarith
-
 private theorem integrable_slope :
     IntegrableOn slope (Ioi 0) ∧ (∫ x in Ioi 0, slope x) = meanExplosionTime := by
   let ν : Measure ℝ := volume.restrict (Ioi 0)
   let k : ℝ × ℝ → ℝ := fun p =>
     (Ioi p.1).indicator (fun x => 2 * (p.1 * weight p.1) * (factor x)⁻¹) p.2
-  have hS : Continuous explosionScale :=
-    continuous_iff_continuousAt.2 fun t => (hasDerivAt_scale t).continuousAt
+  have hS := continuous_scale
   have hW := contDiff_weight.continuous
   have hF : Continuous factor := by
     unfold factor
@@ -298,7 +285,9 @@ private theorem integrable_slope :
       (fun x => 2 * (t * weight t) * (factor x)⁻¹) x) = _
     rw [integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
       inter_eq_left.2 (Ioi_subset_Ioi ht.le), integral_const_mul, (inv_factor_tail ht).2,
-      explosionGreen, ite_eq_left ht.le, gaussian_tail ht.le]
+      explosionGreen, ite_eq_left ht.le,
+      integral_Ioi_of_hasDerivAt_of_nonneg' (a := t) (fun x _ => hasDerivAt_scale x)
+        (fun x _ => (exp_pos _).le) tendsto_explosionScale]
     have hs := (scale_pos ht).ne'
     have hp := (sqrt_pos.2 pi_pos).ne'
     have he : exp (t ^ 2) * exp (-t ^ 2) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
@@ -311,21 +300,13 @@ private theorem integrable_slope :
     rw [meanExplosionTime_eq]
     exact div_pos (mul_pos (by norm_num)
       (lt_of_lt_of_le (by norm_num) catalanConstant_mem_Icc.1)) (sqrt_pos.2 pi_pos)
-  have hg : Integrable (explosionGreen 0) ν := by
-    by_contra h
-    exact hmean.ne' (integral_undef h)
+  have hg : Integrable (explosionGreen 0) ν := Integrable.of_integral_ne_zero hmean.ne'
   have hprod : Integrable k (ν.prod ν) := by
-    apply (integrable_prod_iff hk.aestronglyMeasurable).2
-    constructor
-    · filter_upwards [ae_restrict_mem (μ := volume) (s := Ioi (0 : ℝ)) measurableSet_Ioi]
-        with t ht
-      exact hk_int t ht
-    · refine hg.congr ?_
-      filter_upwards [ae_restrict_mem (μ := volume) (s := Ioi (0 : ℝ)) measurableSet_Ioi]
-        with t ht
-      rw [← hk_left t ht]
-      exact integral_congr_ae (ae_of_all _ fun x => ((Real.norm_eq_abs _).trans
-        (abs_of_nonneg (hk_nonneg t x ht))).symm)
+    refine (integrable_prod_iff hk.aestronglyMeasurable).2
+      ⟨ae_restrict_of_forall_mem measurableSet_Ioi hk_int, hg.congr ?_⟩
+    refine ae_restrict_of_forall_mem measurableSet_Ioi fun t ht => ?_
+    rw [← hk_left t ht]
+    exact integral_congr_ae (ae_of_all _ fun x => (Real.norm_of_nonneg (hk_nonneg t x ht)).symm)
   have hk_right (x : ℝ) (hx : 0 < x) : (∫ t, k (t, x) ∂ν) = slope x := by
     have he : (fun t => k (t, x)) = (Iio x).indicator
         (fun t => (factor x)⁻¹ * (2 * (t * weight t))) := by
@@ -336,12 +317,10 @@ private theorem integrable_slope :
     rw [Measure.restrict_restrict measurableSet_Iio, Iio_inter_Ioi, integral_const_mul,
       ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hx.le,
       slope_eq hx.ne', div_eq_mul_inv, mul_comm]
-  have hl : (fun t => ∫ x, k (t, x) ∂ν) =ᵐ[ν] explosionGreen 0 := by
-    filter_upwards [ae_restrict_mem (μ := volume) (s := Ioi (0 : ℝ)) measurableSet_Ioi] with t ht
-    exact hk_left t ht
-  have hr : (fun x => ∫ t, k (t, x) ∂ν) =ᵐ[ν] slope := by
-    filter_upwards [ae_restrict_mem (μ := volume) (s := Ioi (0 : ℝ)) measurableSet_Ioi] with x hx
-    exact hk_right x hx
+  have hl : (fun t => ∫ x, k (t, x) ∂ν) =ᵐ[ν] explosionGreen 0 :=
+    ae_restrict_of_forall_mem measurableSet_Ioi hk_left
+  have hr : (fun x => ∫ t, k (t, x) ∂ν) =ᵐ[ν] slope :=
+    ae_restrict_of_forall_mem measurableSet_Ioi hk_right
   refine ⟨hprod.swap.integral_prod_left.congr hr, ?_⟩
   calc
     (∫ x, slope x ∂ν) = ∫ x, ∫ t, k (t, x) ∂ν ∂ν := integral_congr_ae hr.symm
@@ -370,14 +349,9 @@ private theorem bump_zero {r x : ℝ} (hr : 0 < r) (hx : 2 * r ≤ x) : bump r h
 
 private theorem exists_bump_deriv_bound : ∃ B : ℝ, 0 ≤ B ∧
     ∀ x, ‖deriv (bump 1 one_pos : ℝ → ℝ) x‖ ≤ B := by
-  let f : ℝ → ℝ := deriv (bump 1 one_pos : ℝ → ℝ)
-  have hc : Continuous f := (bump 1 one_pos).contDiff.continuous_deriv (n := 1) le_rfl
-  have hs : HasCompactSupport f := (bump 1 one_pos).hasCompactSupport.deriv
-  obtain ⟨B, hB⟩ := hs.isCompact.exists_bound_of_continuousOn hc.continuousOn
-  refine ⟨max 0 B, le_max_left _ _, fun x => ?_⟩
-  by_cases hx : x ∈ tsupport f
-  · exact (hB x hx).trans (le_max_right _ _)
-  · simp [image_eq_zero_of_notMem_tsupport hx, f]
+  obtain ⟨B, hB⟩ := (bump 1 one_pos).hasCompactSupport.deriv.exists_bound_of_continuous
+    ((bump 1 one_pos).contDiff.continuous_deriv (n := 1) le_rfl)
+  exact ⟨B, (norm_nonneg _).trans (hB 0), hB⟩
 
 private noncomputable def primitive {r : ℝ} (hr : 0 < r) (x : ℝ) : ℝ :=
   ∫ s in x..(2 * r), bump r hr s * slope s
@@ -385,31 +359,49 @@ private noncomputable def primitive {r : ℝ} (hr : 0 < r) (x : ℝ) : ℝ :=
 private noncomputable def test {r : ℝ} (hr : 0 < r) (x : ℝ) : ℝ :=
   bump (3 * r) (by positivity) x * primitive hr x
 
+private theorem continuous_bump_mul_slope {r : ℝ} (hr : 0 < r) :
+    Continuous (fun s => bump r hr s * slope s) :=
+  ((bump r hr).contDiff.continuous (n := 1)).mul contDiff_slope.continuous
+
+private theorem integrable_bump_mul_slope {r : ℝ} (hr : 0 < r) :
+    Integrable (fun s => bump r hr s * slope s) :=
+  (continuous_bump_mul_slope hr).integrable_of_hasCompactSupport
+    (bump r hr).hasCompactSupport.mul_right
+
 private theorem hasDerivAt_primitive {r : ℝ} (hr : 0 < r) (x : ℝ) :
     HasDerivAt (primitive hr) (-(bump r hr x * slope x)) x := by
-  have hc := (bump r hr).contDiff.continuous (n := 1) |>.mul contDiff_slope.continuous
+  have hc := continuous_bump_mul_slope hr
   convert (hc.integral_hasStrictDerivAt (2 * r) x).hasDerivAt.neg using 1
   ext y
   exact intervalIntegral.integral_symm (2 * r) y
+
+private theorem deriv_primitive {r : ℝ} (hr : 0 < r) :
+    deriv (primitive hr) = -((bump r hr : ℝ → ℝ) * slope) :=
+  funext fun x => (hasDerivAt_primitive hr x).deriv
 
 private theorem contDiff_test {r : ℝ} (hr : 0 < r) : ContDiff ℝ 2 (test hr) := by
   refine (bump (3 * r) (by positivity)).contDiff.mul ?_
   apply (contDiff_succ_iff_deriv (n := 1)).2
   refine ⟨fun x => (hasDerivAt_primitive hr x).differentiableAt, by simp, ?_⟩
-  rw [show deriv (primitive hr) = -((bump r hr : ℝ → ℝ) * slope) from
-    funext fun x => (hasDerivAt_primitive hr x).deriv]
+  rw [deriv_primitive hr]
   exact ((bump r hr).contDiff.mul contDiff_slope).neg
 
 private theorem compactSupport_test {r : ℝ} (hr : 0 < r) : HasCompactSupport (test hr) :=
   (bump (3 * r) (by positivity)).hasCompactSupport.mul_right
 
+private theorem bump_tail_zero {r x : ℝ} (hr : 0 < r) (hx : 2 * r ≤ x) :
+    (∫ s in Ioi x, bump r hr s * slope s) = 0 :=
+  setIntegral_eq_zero_of_forall_eq_zero fun s hs => by simp [bump_zero hr (hx.trans hs.le)]
+
+private theorem primitive_eq_integral {r : ℝ} (hr : 0 < r) (x : ℝ) :
+    primitive hr x = ∫ s in Ioi x, bump r hr s * slope s := by
+  have hi := integrable_bump_mul_slope hr
+  rw [primitive, ← intervalIntegral.integral_Ioi_sub_Ioi' hi.integrableOn hi.integrableOn,
+    bump_tail_zero hr le_rfl, sub_zero]
+
 private theorem primitive_zero {r : ℝ} (hr : 0 < r) {x : ℝ} (hx : 2 * r ≤ x) :
-    primitive hr x = 0 := by
-  rw [primitive, intervalIntegral.integral_symm (2 * r) x]
-  refine neg_eq_zero.mpr ((intervalIntegral.integral_congr fun s hs => ?_).trans
-    intervalIntegral.integral_zero)
-  rw [uIcc_of_le hx] at hs
-  simp [bump_zero hr hs.1]
+    primitive hr x = 0 :=
+  (primitive_eq_integral hr x).trans (bump_tail_zero hr hx)
 
 private theorem test_eventuallyEq_primitive {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
     test hr =ᶠ[𝓝 x] primitive hr := by
@@ -424,43 +416,24 @@ private theorem test_eventuallyEq_primitive {r x : ℝ} (hr : 0 < r) (hx : 0 ≤
 
 private theorem test_eq_integral {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
     test hr x = ∫ s in Ioi x, bump r hr s * slope s := by
-  rw [(test_eventuallyEq_primitive hr hx).eq_of_nhds]
-  have he : (fun s => bump r hr s * slope s) =
-      (Iic (2 * r)).indicator (fun s => bump r hr s * slope s) := by
-    ext s
-    by_cases hs : s ≤ 2 * r
-    · simp [hs]
-    · simp [hs, bump_zero hr (le_of_not_ge hs)]
-  by_cases h : 2 * r ≤ x
-  · rw [primitive_zero hr h]
-    exact (setIntegral_eq_zero_of_forall_eq_zero fun s hs => by
-      simp [bump_zero hr (h.trans hs.le)]).symm
-  · rw [primitive, intervalIntegral.integral_of_le (le_of_not_ge h)]
-    conv_rhs => rw [he, integral_indicator measurableSet_Iic,
-      Measure.restrict_restrict measurableSet_Iic]
-    rw [Iic_inter_Ioi]
+  rw [(test_eventuallyEq_primitive hr hx).eq_of_nhds, primitive_eq_integral hr]
+
+private theorem bump_mul_slope_bounds {r s : ℝ} (hr : 0 < r) (hs : 0 ≤ s) :
+    0 ≤ bump r hr s * slope s ∧ bump r hr s * slope s ≤ slope s :=
+  ⟨mul_nonneg (bump r hr).nonneg (slope_bounds hs).1,
+    mul_le_of_le_one_left (slope_bounds hs).1 (bump r hr).le_one⟩
 
 private theorem test_bounds {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
     0 ≤ test hr x ∧ test hr x ≤ meanExplosionTime := by
   rw [test_eq_integral hr hx, ← integrable_slope.2]
-  have hv : ∀ s ∈ Ioi x, 0 ≤ bump r hr s * slope s := fun s hs =>
-    mul_nonneg (bump r hr).nonneg (slope_bounds (hx.trans (mem_Ioi.1 hs).le)).1
-  refine ⟨setIntegral_nonneg measurableSet_Ioi hv, ?_⟩
-  have hint := integrable_slope.1.mono_set (Ioi_subset_Ioi hx)
+  have hb (s : ℝ) (hs : s ∈ Ioi x) := bump_mul_slope_bounds hr (hx.trans hs.le)
+  refine ⟨setIntegral_nonneg measurableSet_Ioi (fun s hs => (hb s hs).1), ?_⟩
   calc
-    _ ≤ ∫ s in Ioi x, slope s := by
-      have hInt : IntegrableOn (fun s => bump r hr s * slope s) (Ioi x) := by
-        apply hint.mono' (((bump r hr).contDiff.continuous (n := 1)).mul
-          contDiff_slope.continuous).aestronglyMeasurable
-        filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-        change ‖bump r hr s * slope s‖ ≤ slope s
-        rw [Real.norm_of_nonneg (hv s hs)]
-        exact mul_le_of_le_one_left (slope_bounds (hx.trans hs.le)).1 (bump r hr).le_one
-      exact setIntegral_mono_on hInt hint measurableSet_Ioi fun s hs =>
-        mul_le_of_le_one_left (slope_bounds (hx.trans (mem_Ioi.1 hs).le)).1 (bump r hr).le_one
+    _ ≤ ∫ s in Ioi x, slope s :=
+      setIntegral_mono_on (integrable_bump_mul_slope hr).integrableOn
+        (integrable_slope.1.mono_set (Ioi_subset_Ioi hx)) measurableSet_Ioi fun s hs => (hb s hs).2
     _ ≤ _ := setIntegral_mono_set integrable_slope.1
-      (by filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs using
-        (slope_bounds (mem_Ioi.1 hs).le).1)
+      (ae_restrict_of_forall_mem measurableSet_Ioi fun _ hs => (slope_bounds hs.le).1)
       (ae_of_all _ fun _ hs => Ioi_subset_Ioi hx hs)
 
 private theorem generator_test {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
@@ -468,9 +441,7 @@ private theorem generator_test {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) :
       -bump r hr x - x / 2 * deriv (bump r hr : ℝ → ℝ) x * slope x := by
   have he := test_eventuallyEq_primitive hr hx
   unfold diffusionGenerator
-  rw [he.deriv_eq, he.deriv.deriv_eq]
-  rw [show deriv (primitive hr) = -((bump r hr : ℝ → ℝ) * slope) from
-    funext fun z => (hasDerivAt_primitive hr z).deriv]
+  rw [he.deriv_eq, he.deriv.deriv_eq, deriv_primitive hr]
   rw [deriv.neg, deriv_mul ((bump r hr).contDiff.differentiable (n := 1) one_ne_zero x)
     (contDiff_slope.differentiable one_ne_zero x)]
   simp only [Pi.neg_apply, Pi.mul_apply]
@@ -529,15 +500,12 @@ private theorem tendsto_test (x : ℝ≥0∞) :
     test_eq_integral (radius_pos _) ENNReal.toReal_nonneg]
   have hint := integrable_slope.1.mono_set (Ioi_subset_Ioi (ENNReal.toReal_nonneg (a := x)))
   apply tendsto_integral_of_dominated_convergence slope
-  · intro n
-    exact (((bump (radius n) (radius_pos n)).contDiff.continuous (n := 1)).mul
-      contDiff_slope.continuous).aestronglyMeasurable
+  · exact fun n => (continuous_bump_mul_slope (radius_pos n)).aestronglyMeasurable
   · exact hint
   · intro n
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
-    have hs0 := ENNReal.toReal_nonneg.trans (mem_Ioi.1 hs).le
-    rw [Real.norm_of_nonneg (mul_nonneg (bump _ _).nonneg (slope_bounds hs0).1)]
-    exact mul_le_of_le_one_left (slope_bounds hs0).1 (bump _ _).le_one
+    refine ae_restrict_of_forall_mem measurableSet_Ioi fun s hs => ?_
+    have hb := bump_mul_slope_bounds (radius_pos n) (ENNReal.toReal_nonneg.trans hs.le)
+    exact (Real.norm_of_nonneg hb.1).trans_le hb.2
   · apply ae_of_all
     intro s
     apply tendsto_const_nhds.congr'
@@ -573,8 +541,7 @@ private theorem measurable_generator {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) :
   have hb : Measurable explosionDrift := by
     unfold explosionDrift
     apply measurable_const.ite (measurableSet_singleton _)
-    have hS : Continuous explosionScale :=
-      continuous_iff_continuousAt.2 fun x => (hasDerivAt_scale x).continuousAt
+    have hS := continuous_scale
     fun_prop
   unfold diffusionGenerator
   exact ((measurable_id.div_const 2).mul h₂.measurable).add (hb.mul h₁.continuous.measurable)
@@ -615,6 +582,10 @@ variable {Ω : Type} [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℝ≥0 mΩ}
 private theorem measurable_process (hY : IsExplodingSolution ℱ μ Y)
     (t : ℝ≥0) : Measurable (Y t) :=
   ((hY.2.1 t).mono (ℱ.le t)).measurable
+
+private theorem measurable_test_process (hY : IsExplodingSolution ℱ μ Y) {r : ℝ}
+    (hr : 0 < r) (t : ℝ≥0) : Measurable fun ω => extendTest (test hr) (Y t ω) :=
+  (measurable_extendTest (contDiff_test hr).continuous.measurable).comp (measurable_process hY t)
 
 private noncomputable def elapsed (Y : ℝ≥0 → Ω → ℝ≥0∞) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ s in (0 : ℝ)..(t : ℝ), alive (Y (Real.toNNReal s) ω)
@@ -657,9 +628,7 @@ private theorem integral_test_generator [IsProbabilityMeasure μ]
     simpa only [setIntegral_univ, NNReal.coe_zero, intervalIntegral.integral_same,
       sub_self, integral_zero] using h.symm
   have hF (v : ℝ≥0) : Integrable (F v) μ :=
-    Integrable.of_bound
-      (((measurable_extendTest (contDiff_test hr).continuous.measurable).comp
-        (measurable_process hY v)).aestronglyMeasurable)
+    Integrable.of_bound (measurable_test_process hY hr v).aestronglyMeasurable
       meanExplosionTime (ae_of_all _ fun ω => norm_test_bound hr (Y v ω))
   have hd : (fun ω => F t ω - F 0 ω - (F t ω - F 0 ω - I ω)) = I := by
     ext ω
@@ -696,28 +665,21 @@ private theorem integral_elapsed [IsProbabilityMeasure μ] (hY : IsExplodingSolu
       (intervalIntegral.norm_integral_le_of_norm_le_const
         (f := fun s => L n (Y (Real.toNNReal s) ω)) (a := 0) (b := (t : ℝ))
         (fun s _ => hL n (Y (Real.toNNReal s) ω)))
-  have hEmeas : AEStronglyMeasurable (elapsed Y t) μ := by
-    have h := aestronglyMeasurable_of_tendsto_ae atTop
-      (fun n => (hI n).aestronglyMeasurable) (ae_of_all _ hIp)
-    have he : (-(fun ω => -elapsed Y t ω) : Ω → ℝ) = elapsed Y t := by
-      ext ω
-      exact neg_neg _
-    rw [← he]
-    exact h.neg
+  have hImeas (n : ℕ) := (hI n).aestronglyMeasurable
   have hEint : Integrable (elapsed Y t) μ :=
-    Integrable.of_bound hEmeas ((1 + B) * (t : ℝ)) (ae_of_all _ fun ω => by
-      simpa using le_of_tendsto' (hIp ω).norm (fun n => hIb n ω))
+    integrable_neg_iff.mp <| Integrable.of_bound
+      (aestronglyMeasurable_of_tendsto_ae atTop hImeas (ae_of_all _ hIp)) ((1 + B) * (t : ℝ))
+      (ae_of_all _ fun ω => le_of_tendsto' (hIp ω).norm (fun n => hIb n ω))
   have hlimI : Tendsto (fun n => ∫ ω, I n ω ∂μ) atTop
       (𝓝 (-(∫ ω, elapsed Y t ω ∂μ))) := by
     rw [← integral_neg]
     exact tendsto_integral_of_dominated_convergence (fun _ => (1 + B) * (t : ℝ))
-      (fun n => (hI n).aestronglyMeasurable) (integrable_const _) (fun n => ae_of_all _ (hIb n))
-      (ae_of_all _ hIp)
+      hImeas (integrable_const _) (fun n => ae_of_all _ (hIb n)) (ae_of_all _ hIp)
   have hlimF (v : ℝ≥0) : Tendsto (fun n => ∫ ω, F n v ω ∂μ) atTop
       (𝓝 (∫ ω, potential (Y v ω) ∂μ)) :=
     tendsto_integral_of_dominated_convergence (fun _ => meanExplosionTime)
-      (fun n => ((measurable_extendTest (contDiff_test (radius_pos n)).continuous.measurable).comp
-        (measurable_process hY v)).aestronglyMeasurable) (integrable_const _)
+      (fun n => (measurable_test_process hY (radius_pos n) v).aestronglyMeasurable)
+      (integrable_const _)
       (fun n => ae_of_all _ fun ω => norm_test_bound (radius_pos n) (Y v ω))
       (ae_of_all _ fun ω => tendsto_test (Y v ω))
   have hid := ((hlimF t).sub (hlimF 0)).congr fun n =>
@@ -796,16 +758,18 @@ private theorem explosionTime_eq_mean [IsProbabilityMeasure μ]
       simp [A, elapsed, alive, hn, intervalIntegral.integral_const]
     have hv : V ω = ⊤ := by simp [V, hc, ENNReal.iSup_natCast]
     exact hω.ne hv
-  have hAeq : ∀ᵐ ω ∂μ, ∀ n, A n ω = min (n : ℝ) (explosionTime Y ω : ℝ) := by
+  have hstop : ∀ᵐ ω ∂μ, ∀ᶠ n : ℕ in atTop,
+      A n ω = (explosionTime Y ω : ℝ) ∧ potential (Y (n : ℝ≥0) ω) = 0 := by
     filter_upwards [hhits] with ω hω
-    intro n
-    simpa [A] using elapsed_eq_of_hits hY hω (n : ℝ≥0)
-  have hAlim : ∀ᵐ ω ∂μ, Tendsto (fun n => A n ω) atTop
-      (𝓝 (explosionTime Y ω : ℝ)) := by
-    filter_upwards [hAeq] with ω hω
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [eventually_ge_atTop ⌈(explosionTime Y ω : ℝ)⌉₊] with n hn
-    rw [hω, min_eq_right ((Nat.le_ceil _).trans (by exact_mod_cast hn))]
+    obtain ⟨t, ht⟩ := hω
+    have hT : explosionTime Y ω ≤ t := csInf_le (OrderBot.bddBelow _) ht
+    filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop t] with n hn
+    constructor
+    · exact (elapsed_eq_of_hits hY ⟨t, ht⟩ _).trans
+        (min_eq_right (NNReal.coe_le_coe.2 (hT.trans hn)))
+    · simp [potential, extendTest, hY.2.2.1 ω t _ hn ht]
+  have hAlim : ∀ᵐ ω ∂μ, Tendsto (fun n => A n ω) atTop (𝓝 (explosionTime Y ω : ℝ)) :=
+    hstop.mono fun _ h => EventuallyEq.tendsto (eventually_and.mp h).1
   have hVm' : V =ᵐ[μ] fun ω => ENNReal.ofReal (explosionTime Y ω : ℝ) := by
     filter_upwards [hAlim] with ω hω
     exact tendsto_nhds_unique (tendsto_atTop_iSup (hAm ω))
@@ -819,21 +783,12 @@ private theorem explosionTime_eq_mean [IsProbabilityMeasure μ]
   have hlimP : Tendsto (fun n : ℕ => ∫ ω, potential (Y (n : ℝ≥0) ω) ∂μ) atTop (𝓝 0) := by
     have hmeas (n : ℕ) : AEStronglyMeasurable (fun ω => potential (Y (n : ℝ≥0) ω)) μ :=
       aestronglyMeasurable_of_tendsto_ae atTop
-        (fun k => ((measurable_extendTest (contDiff_test (radius_pos k)).continuous.measurable).comp
-          (measurable_process hY (n : ℝ≥0))).aestronglyMeasurable)
+        (fun k => (measurable_test_process hY (radius_pos k) n).aestronglyMeasurable)
         (ae_of_all _ fun ω => tendsto_test (Y (n : ℝ≥0) ω))
     simpa using tendsto_integral_of_dominated_convergence (f := fun _ => (0 : ℝ))
       (fun _ => meanExplosionTime) hmeas (integrable_const _)
       (fun n => ae_of_all _ fun ω => norm_potential_bound (Y (n : ℝ≥0) ω))
-      (by
-        filter_upwards [hhits] with ω hω
-        obtain ⟨t, ht⟩ := hω
-        refine tendsto_const_nhds.congr' ?_
-        filter_upwards [eventually_ge_atTop ⌈(t : ℝ)⌉₊] with n hn
-        have htn : t ≤ (n : ℝ≥0) := by
-          rw [← NNReal.coe_le_coe, NNReal.coe_natCast]
-          exact (Nat.le_ceil _).trans (by exact_mod_cast hn)
-        simp [potential, extendTest, hY.2.2.1 ω t _ htn ht])
+      (hstop.mono fun _ h => EventuallyEq.tendsto (eventually_and.mp h).2)
   have hlimA : Tendsto (fun n => ∫ ω, A n ω ∂μ) atTop (𝓝 meanExplosionTime) := by
     have h := hlimP.const_sub meanExplosionTime
     rw [sub_zero] at h

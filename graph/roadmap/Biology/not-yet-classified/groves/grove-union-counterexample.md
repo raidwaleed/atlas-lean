@@ -3,7 +3,7 @@
 For natural-number taxa the nonempty maximal groves need not partition the database,
 distinct maximal groves need not be disjoint, and union closure fails. In particular, adjoining
 `{1}` separately to the one-member families on `{1,2,3}` and `{1,4,5}` gives two groves with
-a common member whose union is not a grove.
+a common member whose union is not a grove. M. Fischer gave this first counterexample in 2011.
 
 ## Sources
 

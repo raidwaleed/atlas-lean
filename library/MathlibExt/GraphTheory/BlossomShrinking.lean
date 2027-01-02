@@ -640,6 +640,11 @@ private theorem flip_stem [Finite V] {M : G.Subgraph} {r b : V} (P : G.Walk r b)
     ∃ N : G.Subgraph, N.IsMatching ∧ N.edgeSet.ncard = M.edgeSet.ncard ∧ b ∉ N.verts ∧
       ∀ {u v}, s(u, v) ∉ P.edgeSet → (N.Adj u v ↔ M.Adj u v) := by
   classical
+  -- The proof works with finite sets of edges and so needs `[Finite V]`, but the conclusion holds
+  -- on any vertex type. Along `P`, replace each matched edge by the unmatched edge before it. Each
+  -- exchange moves the exposed vertex two steps on, and since `P` is simple, it leaves the later
+  -- edges of `P` untouched. So the removed edges correspond one to one to the inserted ones, all
+  -- other edges stay, and even an infinite matching keeps its cardinality.
   let _ := Fintype.ofFinite V
   cases P using Walk.concatRec with
   | Hnil => exact ⟨M, hm, rfl, hr, fun _ ↦ Iff.rfl⟩

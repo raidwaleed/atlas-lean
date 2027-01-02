@@ -724,7 +724,7 @@ private lemma exists_pivot [DecidableEq ι] [DecidableEq κ]
       omega
     rw [hx''eq, le_antisymm hst hts]
 
-/-- The label sets of the vertices of the polytope. -/
+/-- The label sets with exactly `card ι` elements of points of the polytope. -/
 private def VS (C : ι → κ → ℝ) (S : Finset (ι ⊕ κ)) : Prop :=
   ∃ x, InPoly C x ∧ tightLabels C x = S ∧ S.card = Fintype.card ι
 
@@ -928,7 +928,7 @@ private lemma optimal_iff {ι : Type*} [Fintype ι] (p : ι → ℝ) (z : StdSim
     obtain ⟨imax, -, himax⟩ := univ.exists_max_image p ⟨i, mem_univ i⟩
     have h1 := h (StdSimplex.single imax)
     simp only [StdSimplex.weights_single, Finsupp.single_apply, ite_mul, one_mul, zero_mul,
-      sum_ite_eq, mem_univ, ite_true] at h1
+      sum_ite_eq', mem_univ, ite_true] at h1
     have h2 : ∑ k, z.weights k * p k < ∑ k, z.weights k * p imax := by
       apply sum_lt_sum
       · exact fun k _ => mul_le_mul_of_nonneg_left (himax k (mem_univ k)) (z.weights_nonneg k)
@@ -1326,14 +1326,14 @@ theorem isCompletelyLabelled_correspondence (A B : M → N → ℝ) (hA : ∀ i 
 
 variable [Nonempty M] [Nonempty N]
 
-/-- The labels of player 1's mixed strategy `x`: the pure strategies it does not use and
-player 2's pure best responses to it. They are the labels of the corresponding point of player
-1's best response polytope. -/
+/-- For a payoff matrix `B` with positive entries, the labels of player 1's mixed strategy `x`: the
+pure strategies it does not use and player 2's pure best responses to it. They are the labels of
+the corresponding point of player 1's best response polytope. -/
 private noncomputable def labS (B : M → N → ℝ) (x : StdSimplex ℝ M) : Finset (M ⊕ N) :=
   tightLabels B (toPoly B x)
 
-/-- The labels of player 2's mixed strategy `y`: player 1's pure best responses to it and the
-pure strategies it does not use. -/
+/-- For a payoff matrix `A` with positive entries, the labels of player 2's mixed strategy `y`:
+player 1's pure best responses to it and the pure strategies it does not use. -/
 private noncomputable abbrev labT (A : M → N → ℝ) (y : StdSimplex ℝ N) : Finset (M ⊕ N) :=
   columnTightLabels A (toPoly (Function.swap A) y)
 

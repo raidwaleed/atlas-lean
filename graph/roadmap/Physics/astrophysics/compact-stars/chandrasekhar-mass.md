@@ -1,47 +1,48 @@
 # Chandrasekhar mass of an ideal white dwarf
 
-A fully degenerate, ultra-relativistic electron gas makes a white dwarf an $n = 3$ polytrope whose mass is independent of its central density, $M_{\mathrm{Ch}} = \frac{\sqrt{3\pi}}{2}\,\omega_3\,(\hbar c/G)^{3/2}(\mu_em_u)^{-2} \approx 5.83\,\mu_e^{-2}M_\odot$, about $1.46\,M_\odot$ for $\mu_e = 2$.
-
-**Model.** Electrons form a zero-temperature ideal Fermi gas with spin degeneracy $2$, so the number density $n_e$ and the Fermi momentum $p_F$ satisfy $n_e = p_F^3/(3\pi^2\hbar^3)$. In the ultra-relativistic limit every electron has energy $pc$, and the pressure is
+**Model.** The pressure $P$ and the mass density $\rho$ of the star satisfy $P = K\rho^{4/3}$ with
 
 $$
-P = \frac{(3\pi^2)^{1/3}}{4}\,\hbar c\,n_e^{4/3}.
+K = \frac{(3\pi^2)^{1/3}\hbar c}{4(\mu_em_u)^{4/3}},
 $$
 
-Charge neutrality ties $n_e$ to the mass density, $n_e = \rho/(\mu_em_u)$, with $\mu_e > 0$ the mean mass per electron in atomic mass units $m_u$; ions supply the mass and no pressure. The star is a static sphere of radius $R$ in Newtonian hydrostatic equilibrium on $0 < r < R$, with a regular centre ($\rho$ continuous on $[0, R)$ with $\rho(0) = \rho_c > 0$, and $P$ continuously differentiable on $[0, R)$), positive density on $[0, R)$, and zero surface pressure, $P(r) \to 0$ as $r \to R$, so that $R$ is the first zero of the density. Then $P = K\rho^{4/3}$ with
+where $\hbar c > 0$ and $\mu_em_u > 0$ is the mass per electron, $\mu_e$ in atomic mass units $m_u$. The proof sketch says how this law arises from an ideal electron gas.
+
+The star is a static sphere of radius $R > 0$ in Newtonian hydrostatic equilibrium, a [free-surface model](free-surface-model.md) with this $K$ and the gravitational constant $G > 0$. That is, $\rho$ is continuous and positive on $[0, R)$, $P = K\rho^{4/3}$ is continuously differentiable on $[0, R)$, and
 
 $$
-K = \frac{(3\pi^2)^{1/3}\hbar c}{4(\mu_em_u)^{4/3}}.
+P'(r) = -\frac{G\,m(r)\,\rho(r)}{r^2}\quad(0 < r < R), \qquad m(r) = \int_0^r 4\pi s^2\rho(s)\,ds,
 $$
 
-**Theorem.** For every central density $\rho_c > 0$ such a star exists and is unique: it is the [$n = 3$ polytrope](../stellar-structure/polytrope-mass-radius-relation.md) with length scale $\alpha = (K/(\pi G))^{1/2}\rho_c^{-1/3}$, radius $\alpha\xi_1$ and mass
+and the surface pressure is zero, $P(r) \to 0$ as $r \to R$. The central density is $\rho_c = \rho(0)$, and the mass of the star is $m(R)$.
+
+**Theorem.** There are a number $\xi_1 > 0$ and a differentiable function $\theta$ on $[0, \xi_1]$, the $n = 3$ [Lane–Emden](../stellar-structure/lane-emden-equation.md) solution up to its first zero $\xi_1$: $\theta(0) = 1$, $\theta'(0) = 0$, $\theta > 0$ on $[0, \xi_1)$, $\theta(\xi_1) = 0$ and $(\xi^2\theta')' = -\xi^2\theta^3$ on $(0, \xi_1)$. With the derivative at $\xi_1$ taken from the left, $\omega_3 = -\xi_1^2\theta'(\xi_1)$ is positive.
+
+For all positive values of $\hbar c$, $G$, $\mu_em_u$ and every central density $\rho_c > 0$, a star as above exists and is unique: two such stars have the same radius $R$, and the same density and pressure on $[0, R)$. With the length scale $\alpha = (K/(\pi G))^{1/2}\rho_c^{-1/3}$, its radius is $R = \alpha\xi_1$, its density is $\rho(r) = \rho_c\,\theta(r/\alpha)^3$ for $0 \le r < R$, and its mass is
 
 $$
-M_{\mathrm{Ch}} = 4\pi\,\omega_3\Big(\frac{K}{\pi G}\Big)^{3/2} = \frac{\sqrt{3\pi}}{2}\,\omega_3\Big(\frac{\hbar c}{G}\Big)^{3/2}\frac{1}{(\mu_em_u)^2},
+M_{\mathrm{Ch}} = \frac{\sqrt{3\pi}}{2}\,\omega_3\Big(\frac{\hbar c}{G}\Big)^{3/2}\frac{1}{(\mu_em_u)^2}.
 $$
 
-where $\xi_1$ is the first zero of the $n = 3$ Lane–Emden solution and $\omega_3 = -\xi_1^2\theta'(\xi_1)$. The mass is the same for all $\rho_c$, while the radius $\propto\rho_c^{-1/3}$ tends to $0$ as $\rho_c \to \infty$. The zero surface pressure is essential: the same profile cut off at $\xi_b < \xi_1$ and held by a positive surface pressure satisfies the other hypotheses with mass $4\pi\alpha^3\rho_c(-\xi_b^2\theta'(\xi_b)) < M_{\mathrm{Ch}}$.
+The numbers $\xi_1$ and $\omega_3$ do not depend on $\hbar c$, $G$, $\mu_em_u$ or $\rho_c$. So the mass is the same for all $\rho_c$.
 
-**Numerical value.** With $\xi_1 = 6.89685$ and $\omega_3 = 2.01824$ (tabulated in the source; recomputed below), CODATA 2018 constants and $M_\odot = 1.98841 \times 10^{30}$ kg (IAU nominal $GM_\odot$ divided by $G$): $M_{\mathrm{Ch}} = 5.825\,\mu_e^{-2}M_\odot$, so $1.456\,M_\odot$ for $\mu_e = 2$ (helium, carbon, oxygen) and $1.256\,M_\odot$ for $\mu_e = 56/26$ (iron-56). The source quotes $5.836\,\mu_e^{-2}$; the two agree to 0.2%, and the comparison depends on the constants and solar-mass value each uses.
+## Remarks
 
-**Why this is not a universal threshold.** The value is the limit of an idealized model: it assumes complete degeneracy, the ultra-relativistic limit everywhere, no Coulomb interactions, no electron captures, Newtonian gravity, no rotation and a fixed $\mu_e$. With the full (not purely ultra-relativistic) degenerate equation of state the same model approaches this mass only as the central density tends to infinity. The effects left out do not all act in one direction: Coulomb interactions, electron captures and general relativity can lower the maximum stable mass, while rotation can raise it. The commonly quoted $1.4\,M_\odot$ is a rounded figure, not a universal threshold.
+The source's claims beyond the statement above.
 
-**Reproducible check.** Integrate $\theta'' + (2/\xi)\theta' + \theta^3 = 0$ with classical fourth-order Runge–Kutta from $\xi_0 = 10^{-6}$, starting on the series $\theta = 1 - \xi^2/6 + \xi^4/40$, with step $h = 10^{-3}$ and again with $h = 10^{-4}$, and locate the zero by bisection inside the last step. Both step sizes give $\xi_1 = 6.896849$ and $\omega_3 = 2.018236$, and the same code reproduces $\xi_1 = \sqrt6$ ($n = 0$) and $\pi$ ($n = 1$) to eight digits. Inserting $\omega_3$ into the closed form gives the numbers above, which agree with the tabulated value to 0.2%.
+**Radius.** The radius $R = \alpha\xi_1$ is proportional to $\rho_c^{-1/3}$ and [tends to $0$](../ideal-white-dwarf-mass-scaling/radius-tendsto-zero.md) as $\rho_c \to \infty$. This is not part of the formal statement.
 
-## Depends on
+**Zero surface pressure.** The same profile cut off at $\xi_b$ with $0 < \xi_b < \xi_1$ and held by a positive surface pressure satisfies the other hypotheses, with mass $4\pi\alpha^3\rho_c(-\xi_b^2\theta'(\xi_b)) < M_{\mathrm{Ch}}$. This is not part of the formal statement.
 
-- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero.md)
-- [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md)
+**Numerical value.** Numerically $\xi_1 \approx 6.89685$ and $\omega_3 \approx 2.01824$. With CODATA 2018 constants and $M_\odot = 1.98841 \times 10^{30}$ kg (IAU nominal $GM_\odot$ divided by $G$), $M_{\mathrm{Ch}} \approx 5.825\,\mu_e^{-2}M_\odot$, so $1.456\,M_\odot$ for $\mu_e = 2$ (helium, carbon, oxygen) and $1.256\,M_\odot$ for $\mu_e = 56/26$ (iron-56). The source quotes $5.836\,\mu_e^{-2}M_\odot$; the two values agree to 0.2%, and the comparison depends on the constants and the solar mass that each uses. These values come from integrating $\theta'' + (2/\xi)\theta' + \theta^3 = 0$ with classical fourth-order Runge–Kutta from $\xi_0 = 10^{-6}$, starting on the series $\theta = 1 - \xi^2/6 + \xi^4/40$, with step $h = 10^{-3}$ and again with $h = 10^{-4}$, and locating the zero by bisection inside the last step. Both step sizes give $\xi_1 = 6.896849$ and $\omega_3 = 2.018236$, and the same code reproduces $\xi_1 = \sqrt6$ ($n = 0$) and $\pi$ ($n = 1$) to eight digits. This is not part of the formal statement.
 
-## Proof depends on
+**Scope.** The model assumes complete degeneracy, the ultra-relativistic limit everywhere, no Coulomb interactions, no electron captures, Newtonian gravity, no rotation and a fixed $\mu_e$. With the full degenerate equation of state, the mass of the same model approaches this value only as the central density tends to infinity. The effects left out do not all act in one direction: Coulomb interactions, electron captures and general relativity can lower the maximum stable mass, while rotation can raise it. The commonly quoted $1.4\,M_\odot$ is a rounded figure, not a universal threshold. This is not part of the formal statement.
 
-- [Lane–Emden equation of a polytropic star](../stellar-structure/lane-emden-equation.md)
-- [Lane–Emden solutions have a first zero below index 5](../stellar-structure/lane-emden-first-zero.md)
-- [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md)
+## Proof sketch
 
-## Expansion
+The zero-temperature Fermi-gas calculation motivates the value of $K$; it is not part of the formal statement. Let the electrons form an ideal Fermi gas with spin degeneracy $2$, so that the number density $n_e$ and the Fermi momentum $p_F$ satisfy $n_e = p_F^3/(3\pi^2\hbar^3)$. In the ultra-relativistic limit every electron has energy $pc$, and the pressure is $P = \frac13\int_0^{p_F} c\,p\,\frac{8\pi p^2}{h^3}\,dp = \frac{2\pi c}{3h^3}p_F^4$, where the factor $8\pi p^2/h^3$ counts both spin states. With $h = 2\pi\hbar$ this is $P = \frac{(3\pi^2)^{1/3}}{4}\,\hbar c\,n_e^{4/3}$. The ions supply the mass and no pressure, and charge neutrality gives $n_e = \rho/(\mu_em_u)$; so $P = K\rho^{4/3}$.
 
-The pressure of the zero-temperature gas is $P = \frac13\int_0^{p_F} v\,p\,\frac{8\pi p^2}{h^3}\,dp$ with $v = c$ and the factor $8\pi p^2/h^3$ counting both spin states, so $P = \frac{8\pi c}{3h^3}\int_0^{p_F}p^3\,dp = \frac{2\pi c}{3h^3}p_F^4$; with $h = 2\pi\hbar$ and $p_F = \hbar(3\pi^2n_e)^{1/3}$ this is the stated $P$. Substituting $n_e = \rho/(\mu_em_u)$ gives $K$. By the Lane–Emden equation page, the star's scaled density solves the $n = 3$ Lane–Emden problem, which has a unique solution with first zero $\xi_1$; zero surface pressure places the surface there. For $n = 3$, $\alpha^2 = 4K\rho_c^{-2/3}/(4\pi G)$, so $\alpha^3\rho_c = (K/(\pi G))^{3/2}$ and the central density cancels from $M = 4\pi\alpha^3\rho_c\omega_3$. Expanding $K^{3/2} = (3\pi^2)^{1/2}(\hbar c)^{3/2}/(8(\mu_em_u)^2)$ gives the closed form.
+By [Lane–Emden equation of a polytropic star](../stellar-structure/lane-emden-equation.md), the cube root of the scaled density, $(\rho(\alpha\xi)/\rho_c)^{1/3}$, equals the solution $\theta$ of the $n = 3$ Lane–Emden problem for $0 \le \xi < R/\alpha$. This solution is unique and has a first zero $\xi_1$ by [Lane–Emden first zeros below index five and positivity at five](../stellar-structure/lane-emden-first-zero.md). The pressure tends to zero at the surface, so $R = \alpha\xi_1$. For $n = 3$, $\alpha^2 = 4K\rho_c^{-2/3}/(4\pi G)$, so $\alpha^3\rho_c = (K/(\pi G))^{3/2}$ and the central density cancels from the mass $M_{\mathrm{Ch}} = 4\pi\alpha^3\rho_c\omega_3 = 4\pi\,\omega_3(K/(\pi G))^{3/2}$ of [Mass–radius relation of polytropes](../stellar-structure/polytrope-mass-radius-relation.md). Expanding $K^{3/2} = (3\pi^2)^{1/2}(\hbar c)^{3/2}/(8(\mu_em_u)^2)$ gives the closed form.
 
 ## Sources
 

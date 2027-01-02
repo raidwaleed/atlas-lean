@@ -4,6 +4,9 @@ A linear control system $\dot x = A x + B u$, with state $x(t) \in \mathbb{R}^n$
 
 The pages below state all three criteria for time-invariant systems on finite-dimensional real inner product spaces, with continuous controls (Coron uses $L^\infty$ controls; the notions agree, since an $L^\infty$-controllable system has an invertible Gramian by Coron's Theorem 1.11 and the Gramian criterion then gives continuous controls, compare Coron's Remark 1.3, which treats $L^2$ and $L^1$). The Hautus test is stated for systems given by real matrices. Further pages below treat time-varying and discrete-time systems; [observability and its discrete-time duality](../observability-of-linear-systems/README.md) are treated separately. The Hilbert Uniqueness Method of J.-L. Lions (Coron Section 1.4) lies beyond these pages.
 
+Mathematics Subject Classification (MSC2020): 93B05.
+
+- [Controllability of control systems: core results](controllability-of-control-systems-core-results.md)
 - [Controllability of a linear control system](is-controllable-on.md)
 - [Controllability Gramian](gramian.md)
 - [Quadratic form of the Gramian](inner-gramian-apply.md)

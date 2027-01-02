@@ -1,6 +1,6 @@
 # Three-counter Parikh tree automata simulate two-counter machines
 
-A computable map sends each two-counter machine to a three-dimensional non-global Parikh tree automaton whose language is nonempty exactly when the machine accepts.
+A computable map sends each two-counter machine given by finite data to a three-dimensional non-global Parikh tree automaton whose language is nonempty exactly when the machine accepts.
 
 **Lemma (Herrmann and Osterholzer).** There is a [computable map](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) that sends each [two-counter machine](two-counter-machines-with-zero-tests.md) $\mathcal M$, given by finite data as on that page, to a three-dimensional [non-global Parikh tree automaton](non-global-parikh-tree-automata.md) $\mathcal A_{\mathcal M}$, given by finite data as on that page, over the ranked alphabet $\{\sigma, \gamma, \alpha\}$ with $\sigma$ of rank $2$, $\gamma$ of rank $1$ and $\alpha$ of rank $0$, and with the [semilinear set](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md) $C = \{(i, i, i) : i \in \mathbb N\}$, such that $L(\mathcal A_{\mathcal M}) \neq \emptyset$ if and only if $\mathcal M$ accepts.
 
@@ -8,6 +8,7 @@ A computable map sends each two-counter machine to a three-dimensional non-globa
 
 - [Two-counter machines with zero tests and their acceptance](two-counter-machines-with-zero-tests.md)
 - [Non-global Parikh tree automata](non-global-parikh-tree-automata.md)
+- [Language of a non-global Parikh tree automaton](language-of-a-non-global-parikh-tree-automaton.md)
 - [Semilinear set](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 - [Mapping reductions are computed by multi-stack machines](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 

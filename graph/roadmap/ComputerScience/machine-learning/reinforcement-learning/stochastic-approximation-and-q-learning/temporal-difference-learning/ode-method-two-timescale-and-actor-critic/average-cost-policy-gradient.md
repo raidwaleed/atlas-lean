@@ -6,16 +6,15 @@ $$
 \bar\alpha(\theta)=\sum_{x,u}\eta_\theta(x,u)c(x,u),\qquad \psi_\theta(x,u)=\nabla_\theta\ln\mu_\theta(u\mid x).
 $$
 
-Let $V_\theta$ be a solution of the Poisson equation $V_\theta(x)=\sum_u\mu_\theta(u\mid x)\bigl(c(x,u)-\bar\alpha(\theta)+\sum_yp(y\mid x,u)V_\theta(y)\bigr)$, which exists and is unique up to an additive constant, and
+Let $V_\theta$ be a solution of the Poisson equation $V_\theta(x)=\sum_u\mu_\theta(u\mid x)\bigl(c(x,u)-\bar\alpha(\theta)+\sum_yp(y\mid x,u)V_\theta(y)\bigr)$, which exists, and
 
 $$
 Q_\theta(x,u)=c(x,u)-\bar\alpha(\theta)+\sum_yp(y\mid x,u)V_\theta(y).
 $$
 
-1. The average cost $\bar\alpha$ is differentiable in $\Theta$, and $\nabla\bar\alpha(\theta)=\sum_{x,u}\eta_\theta(x,u)Q_\theta(x,u)\psi_\theta(x,u)$.
-2. **Compatible approximation.** Let $q$ be a function on $\mathcal X\times\mathcal U$ and $k$ a real number such that $\sum_{x,u}\eta_\theta(Q_\theta-q-k)\,\psi^i_\theta=0$ for each component $\psi^i_\theta$ of $\psi_\theta$. Then $\nabla\bar\alpha(\theta)=\sum_{x,u}\eta_\theta(x,u)q(x,u)\psi_\theta(x,u)$.
+The average cost $\bar\alpha$ is differentiable in $\Theta$, and $\nabla\bar\alpha(\theta)=\sum_{x,u}\eta_\theta(x,u)Q_\theta(x,u)\psi_\theta(x,u)$.
 
-In particular assertion 2 holds for the orthogonal projection $q$ of $Q_\theta$ in $L^2(\eta_\theta)$ onto any space of functions that contains the components of $\psi_\theta$.
+As $\mu_\theta>0$, $\eta_\theta\psi_\theta=\pi_\theta\nabla_\theta\mu_\theta$, so the gradient is $\sum_x\pi_\theta(x)\sum_uQ_\theta(x,u)\nabla_\theta\mu_\theta(u\mid x)$.
 
 ## Depends on
 
@@ -26,13 +25,20 @@ In particular assertion 2 holds for the orthogonal projection $q$ of $Q_\theta$ 
 
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/exists-sub-mul-vec-eq.md)
 
-## Expansion
+The library declaration `Cslib.Algorithms.Lean.MarkovDecision.Simplex.average_reward_policy_gradient` proves the formula at each point in a more general form: for any real normed parameter space, with uniqueness of the stationary distribution only at the point and any nearby selection of stationary distributions, and it also gives the convergence of that selection. It is a proof input for this page, not a statement of it at the same strength.
 
-First find the places of the average-cost case and of the compatible approximation in the two cited articles. A good expansion then proves an exact formula for the difference of the average costs of two policies, from which the derivative follows by continuity of the stationary distribution.
+## Related results
+
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
+- [Solutions of the Poisson equation of an irreducible chain differ by constants](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/poisson-solutions-of-an-irreducible-chain-differ-by-constants.md): replacing $V_\theta$ by $V_\theta+c$ replaces $Q_\theta$ by $Q_\theta+c$, as each transition row sums to one, and the gradient sum does not change, as the stationary mean of $\psi_\theta$ is zero
 
 ## Related topics
 
 - [Policy gradient theorem](../../../policy-gradient-theorem.md), for discounted problems
+
+## Expansion
+
+The proof applies the library declaration named above at each $\theta$, with the unique stationary distributions of the irreducible chains. It remains to find the places of the average-cost formula in the two cited articles.
 
 ## Sources
 

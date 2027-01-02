@@ -8,6 +8,7 @@ Let $P=(T,H,V)$ be a quadrant tiling instance, with the TBox $\mathcal T_P$, its
 ## Depends on
 
 - [The ALC tiling TBox for role-minimizing circumscription](alc-tiling-tbox-for-role-minimizing-circumscription.md)
+- [The circumscription pattern of the ALC tiling TBox](circumscription-pattern-of-the-alc-tiling-tbox.md)
 - [Circumscribed description logic knowledge bases](../circumscribed-description-logic-knowledge-bases.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
 

@@ -9,6 +9,10 @@ The equational theory of commutative action lattices is Σ⁰₁-complete, and t
 
 The non-commutative counterparts, action logic and infinitary action logic, have the same degrees ([logics between action logic and infinitary action logic are undecidable](../logics-between-act-and-act-omega-are-undecidable.md), and the [$\Sigma^0_1$-completeness of recursively enumerable logics between them](../re-logics-between-act-and-act-omega.md)), but the methods differ.
 
+## Proof sketch
+
+*Upper bounds.* $\mathbf{CommACT}_\omega$ enjoys cut elimination, and by the $*$-elimination theorem, after Palka, a sequent is derivable iff its $n$-th approximation is derivable for every $n$ (Theorem 4); each approximation has no negative occurrence of ${}^*$, so its cut-free derivations are finite and its derivability is decidable by exhaustive proof search, which gives membership in $\Pi^0_1$ (Theorem 5); $\mathbf{CommACT}$ is recursively enumerable.
+
 ## Depends on
 
 - [Action logic and infinitary action logic](../action-logic-and-infinitary-action-logic.md)

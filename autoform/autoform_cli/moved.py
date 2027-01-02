@@ -181,8 +181,8 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     the next, in the ledger's order (docs/graph/cards.md#move-ledger), but an address is never both moved and retired, save a
     retired statement's page that its final replacement moves away from as a page, or that what the retirements before
     the move replace it with moves away from as a folder (the folder page alone: each child that moves has a row of its
-    own), never both, nor a card's and a statement's: an address has one owner, as scripts/graph/cards.py's check_moves
-    requires."""
+    own), never both, nor a card's and a statement's, nor moved both as a page and as a folder: an address has one
+    owner, as scripts/graph/cards.py's check_moves requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
     page_moved: dict[str, str] = {}
@@ -272,6 +272,8 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
                 need(successor == two, f"{LEDGER}: {address} is the last address of the retired {kind} {one}, replaced "
                      f"by {successor}, and of {two}; an address has one owner, so each retirement there is replaced in "
                      "place by the next")
+    both = min(page_moved.keys() & folder_moved.keys(), default=None)
+    need(both is None, f"{LEDGER}: {both} moved both as a page and as a folder; an address has one owner")
     return ledger
 
 

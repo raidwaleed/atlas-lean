@@ -95,7 +95,7 @@ def augmentationMap (k : Type u) [Field k] (a b : J) : hom k a b ⟶ linearizedH
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  change 0 = augmentation (((hom k a b).d p (p + 1)).hom x : space k a b _).val
+  change augmentation (((hom k a b).d p (p + 1)).hom x : space k a b _).val = 0
   rw [hom_d_val, augmentation_boundary]
 
 /-- A section on each complex, not asserted to preserve composition. -/
@@ -109,9 +109,9 @@ def sectionMap (k : Type u) [Field k] (a b : J) : linearizedHom k a b ⟶ hom k 
   apply LinearMap.ext
   intro x
   apply Subtype.ext
-  change (((hom k a b).d p (p + 1)).hom _ : space k a b _).val = _
+  change _ = (((hom k a b).d p (p + 1)).hom _ : space k a b _).val
   rw [hom_d_val]
-  change boundary (x.val • representative a b) = (0 : k) • _
+  change (0 : k) • _ = boundary (x.val • representative a b)
   rw [map_smul, representative_closed, smul_zero, zero_smul]
 
 /-- The degree-minus-one components of the contracting homotopy. -/

@@ -414,6 +414,29 @@ private theorem complexIntegral_eq_component
     exact complexIntegral_eq_component_on_simple mu f
   exact congrArg (fun L : BoundedMeasurableFunction X →L[ℂ] ℂ ↦ L phi) hmaps
 
+omit [TopologicalSpace X] [R1Space X] [BorelSpace X] [CompactSpace X] [T2Space X] in
+/-- **The complex integral through the four Jordan parts.** On any measurable space, the
+integral of a bounded measurable complex function `f` against a complex measure `ν` is the
+difference of its Bochner integrals against the positive and negative parts of `ν.re`, plus
+`i` times the corresponding difference for `ν.im`. All four measures are finite and positive.
+
+Source: derived here. -/
+theorem complexIntegral_eq_jordan_parts (ν : ComplexMeasure X) (f : BoundedMeasurableFunction X) :
+    complexIntegral ν f =
+      (∫ x, f x ∂ν.re.toJordanDecomposition.posPart) -
+      (∫ x, f x ∂ν.re.toJordanDecomposition.negPart) +
+      Complex.I * (∫ x, f x ∂ν.im.toJordanDecomposition.posPart) -
+      Complex.I * (∫ x, f x ∂ν.im.toJordanDecomposition.negPart) := by
+  have parts (s : SignedMeasure X) : signedComplexIntegral s f =
+      (∫ x, f x ∂s.toJordanDecomposition.posPart) - ∫ x, f x ∂s.toJordanDecomposition.negPart := by
+    unfold signedComplexIntegral
+    conv_lhs => rw [← s.toSignedMeasure_toJordanDecomposition]
+    rw [JordanDecomposition.toSignedMeasure, VectorMeasure.integral_sub_vectorMeasure
+      (boundedMeasurable_integrable_signed _ f) (boundedMeasurable_integrable_signed _ f),
+      VectorMeasure.integral_toSignedMeasure, VectorMeasure.integral_toSignedMeasure]
+  rw [complexIntegral_eq_component, complexMeasureComponentCLM_apply, parts, parts,
+    mul_sub, ← add_sub_assoc]
+
 private noncomputable def continuousMapInclusionCLM :
     C(X, ℂ) →L[ℂ] BoundedMeasurableFunction X where
   toLinearMap :=
@@ -423,7 +446,7 @@ private noncomputable def continuousMapInclusionCLM :
 omit [R1Space X] [T2Space X] in
 @[simp]
 private theorem continuousMapInclusionCLM_apply (f : C(X, ℂ)) :
-    continuousMapInclusionCLM f = BoundedMeasurableFunction.ofContinuousMap f := rfl
+    continuousMapInclusionCLM f = BoundedMeasurableFunction.ofContinuousMap f := rfl.symm
 
 /-- **Bounded continuous-function functional of a regular complex measure.** Let `X` be an R₁
 topological space with its Borel measurable structure. Let `μ` be a complex measure with

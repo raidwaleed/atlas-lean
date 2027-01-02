@@ -12,5 +12,5 @@ One arrow suffices as a witness. In sets a surjection does the job: all elements
 
 ## In Mathlib
 
-- [The equalizer condition on an effective epimorphism — `CategoryTheory.regularTopology.EqualizerCondition`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/RegularSheaves.lean#L64 "CategoryTheory.regularTopology.EqualizerCondition")
-- [Detecting preregularity by a functor — `CategoryTheory.Functor.reflects_preregular`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Coherent/ReflectsPreregular.lean#L30 "CategoryTheory.Functor.reflects_preregular")
+- [The equalizer condition on an effective epimorphism — `CategoryTheory.regularTopology.EqualizerCondition`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Coherent/RegularSheaves.lean#L66 "CategoryTheory.regularTopology.EqualizerCondition")
+- [Detecting preregularity by a functor — `CategoryTheory.Functor.reflects_preregular`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Coherent/ReflectsPreregular.lean#L33 "CategoryTheory.Functor.reflects_preregular")

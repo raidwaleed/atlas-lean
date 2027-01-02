@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md"}], "id": "af_e4c4aae76e8438c6a224a553", "object": [{"location": {"declaration": "MathlibExt.Analysis.DomainSpectrum.pointSpectrumOf"}}]}

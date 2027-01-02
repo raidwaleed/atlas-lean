@@ -2,10 +2,11 @@
 
 Over a countably infinite set of propositional letters, every sequent that is valid in all Kripke structures for intuitionistic propositional logic with truth constant is derivable in $\mathrm{NJ}_0$.
 
-Let $L$ be a countably infinite set of propositional letters. For every finite multiset $\Gamma$ of formulas and every formula $\varphi$ of [intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md) over $L$, if $\Gamma \models \varphi$ in all [Kripke structures](kripke-models-for-intuitionistic-propositional-logic-with-top.md) over $L$, then $\Gamma \vdash_{\mathrm{NJ}_0} \varphi$.
+Let $L$ be a countably infinite set of propositional letters. For every finite multiset $\Gamma$ of formulas and every formula $\varphi$ of [intuitionistic propositional logic with truth constant](formulas-of-intuitionistic-propositional-logic-with-top.md) over $L$, if $\Gamma \models \varphi$ in all [Kripke structures](kripke-models-for-intuitionistic-propositional-logic-with-top.md) over $L$, then $\Gamma \vdash_{\mathrm{NJ}_0} \varphi$.
 
 ## Depends on
 
+- [Formulas of intuitionistic propositional logic with truth constant](formulas-of-intuitionistic-propositional-logic-with-top.md)
 - [Natural deduction for intuitionistic propositional logic with truth constant](natural-deduction-for-intuitionistic-propositional-logic-with-top.md)
 - [Kripke models for intuitionistic propositional logic with truth constant](kripke-models-for-intuitionistic-propositional-logic-with-top.md)
 

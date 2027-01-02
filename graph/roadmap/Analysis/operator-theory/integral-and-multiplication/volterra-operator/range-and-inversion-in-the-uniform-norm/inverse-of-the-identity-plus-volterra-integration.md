@@ -19,7 +19,7 @@ $$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=15), World Scientific, §5.3, Example 5.29, p. 104, solution of the primitive equation and formula for the inverse.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 5, World Scientific, §5.3, Example 5.29, p. 104, solution of the primitive equation and formula for the inverse.
 
 ## Related topics
 

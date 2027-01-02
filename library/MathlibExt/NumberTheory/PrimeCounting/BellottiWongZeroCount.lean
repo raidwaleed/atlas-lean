@@ -1276,7 +1276,8 @@ private theorem rectIntegral_logDeriv_eq_sum_order {f : ℂ → ℂ} (hf : Diffe
   set P : ℂ → ℂ := fun x => ∏ u ∈ S, (x - u) ^ n u with hP
   have hPeq : ∀ x, (∏ᶠ u, (· - u) ^ D u : ℂ → ℂ) x = P x := by
     intro x
-    rw [Function.FactorizedRational.finprod_eq_fun hDfin]
+    rw [show (∏ᶠ u, (· - u) ^ D u : ℂ → ℂ) = Function.factorizedRational D from rfl,
+      Function.FactorizedRational.finprod_eq_fun hDfin]
     simp only [hP]
     rw [finprod_eq_prod_of_mulSupport_subset (s := S)]
     · refine Finset.prod_congr rfl fun u _ => ?_

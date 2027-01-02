@@ -2,6 +2,9 @@
 
 Bardeen–Cooper–Schrieffer mean-field pairing, Bogoliubov quasiparticles, the self-consistent gap equation and universal weak-coupling ratio, and the gauge-invariant Ginzburg–Landau functional.
 
+Mathematics Subject Classification (MSC2020): 82D55.
+
+- [Cooper pairing, critical fields and superconducting vortices: core results](cooper-pairing-critical-fields-core-results.md)
 - [BCS mean-field pairing Hamiltonian and Bogoliubov quasiparticle dispersion](bcs-mean-field-hamiltonian-and-bogoliubov-dispersion.md)
 - [BCS self-consistent gap equation and weak-coupling universal ratio](bcs-self-consistent-gap-equation-and-critical-ratio.md)
 - [Ginzburg–Landau free-energy functional and characteristic lengths of a superconductor](ginzburg-landau-superconducting-free-energy.md)

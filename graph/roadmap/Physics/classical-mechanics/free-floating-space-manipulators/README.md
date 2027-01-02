@@ -27,7 +27,18 @@ Kinematics, momentum conservation, nonholonomic reorientation, Generalized Jacob
 - [Reaction null-space (RNS) of a redundant free-floating space manipulator](reaction-null-space-definition-and-existence.md)
 - [Reactionless manipulation theorem: zero base-attitude disturbance via the reaction null-space](reactionless-manipulation-zero-base-attitude-disturbance.md)
 - [Resolved-motion-rate control via the Generalized Jacobian Matrix](resolved-motion-rate-control-via-generalized-jacobian.md)
-- [Free-floating robotic satellite capture and post-impact momentum transfer](free-floating-satellite-capture-and-post-impact-momentum-transfer.md)
+
+### Capture of a tumbling satellite
+
+The results derived here separate two questions. What impulse makes the grasp twists agree at contact? What momentum remains to be redistributed afterwards? The impulse depends on the difference of the incoming twists, whereas the total momentum is the sum of the vehicles' momenta. Matching twists avoids an impulse but need not leave the joined system at rest.
+
+- [Inertias for a rigid satellite grasp](rigid-grasp-inertias.md)
+- [Impulse and velocity at rigid satellite capture](rigid-capture-impulse-and-velocity.md)
+- [Kinetic energy lost in a rigid satellite grasp](rigid-grasp-energy-loss.md)
+- [Linear and angular momentum across satellite capture](satellite-capture-momentum-balance.md)
+- [Reactionless momentum allocation after capture](post-capture-momentum-allocation.md)
+
+The allocation problem concerns internal redistribution rather than unloading the whole system with an external wrench. How can the arm and wheels share angular momentum at zero base angular velocity, and which joint motions can be damped without disturbing that balance?
 
 ## Related topics
 

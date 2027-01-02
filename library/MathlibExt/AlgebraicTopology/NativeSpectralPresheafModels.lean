@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.NativeSpectrumFunctionEvaluation
 public import MathlibExt.CategoryTheory.Monoidal.ModLimits
+public import MathlibExt.AlgebraicTopology.SymmetricSpectrumLevelEvaluation
 public import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
 public import Mathlib.CategoryTheory.Enriched.Opposite
 public import Mathlib.CategoryTheory.Limits.Shapes.Products
@@ -27,6 +28,9 @@ tests every source Hom spectrum, not only its zero-simplex objects.
 Derived Hom uses replacements in that entire presheaf category.
 The infinity source is the full localization at pointwise native stable
 weak maps, independent of K and of motive corepresentability.
+The raw presheaf category always has an initial object, the zero
+presheaf, because symmetric spectra have all small colimits; the
+projective cofibrancy test and the replacements therefore assume none.
 
 Sources: enriched Yoneda; HTT Sections2.2/5.5; BGT1001.2282v4
 Sections7.2/8/9.1; HSS Sections2.2/3.1. The native closed spectrum
@@ -51,6 +55,49 @@ variable (C : Type) [EnrichedCategory SymmetricSpectrum C]
 
 /-- The entire raw spectral presheaf, including all source coefficient actions. -/
 abbrev RawPresheaf := EnrichedFunctor SymmetricSpectrum Cᵒᵖ SymmetricSpectrum
+
+/-- Tensoring an initial spectrum with any spectrum stays initial (the tensor is a left adjoint). -/
+private def isInitial_tensor {A : SymmetricSpectrum} (hA : IsInitial A) (W : SymmetricSpectrum) :
+    IsInitial (A ⊗ W) := by
+  haveI := (ihom.adjunction W).leftAdjoint_preservesColimits
+  exact (hA.isInitialObj (tensorLeft W)).ofIso (β_ W _)
+
+private theorem hom_to_ihom_initial_ext {A : SymmetricSpectrum} (hA : IsInitial A)
+    (W B : SymmetricSpectrum) (f g : W ⟶ (ihom A).obj B) : f = g :=
+  ((ihom.adjunction A).homEquiv W B).symm.injective
+    ((isInitial_tensor hA W).hom_ext _ _)
+
+private theorem forget_hom_initial_ext {X Y : ForgetEnrichment SymmetricSpectrum SymmetricSpectrum}
+    (hX : IsInitial (ForgetEnrichment.to SymmetricSpectrum X)) (f g : X ⟶ Y) : f = g := by
+  rw [← ForgetEnrichment.homOf_homTo SymmetricSpectrum f,
+    ← ForgetEnrichment.homOf_homTo SymmetricSpectrum g,
+    hom_to_ihom_initial_ext hX _ _ (ForgetEnrichment.homTo _ f) (ForgetEnrichment.homTo _ g)]
+
+/-- The zero presheaf: every value is the initial spectrum. -/
+private def zeroPresheaf : RawPresheaf C where
+  obj _ := ⊥_ SymmetricSpectrum
+  map _ _ := (ihom.adjunction _).homEquiv _ _ ((isInitial_tensor initialIsInitial _).to _)
+  map_id _ := hom_to_ihom_initial_ext initialIsInitial _ _ _ _
+  map_comp _ _ _ := hom_to_ihom_initial_ext initialIsInitial _ _ _ _
+
+private def zeroPresheafTo (E : RawPresheaf C) : zeroPresheaf C ⟶ E where
+  out :=
+    { app := fun _ => ForgetEnrichment.homOf SymmetricSpectrum
+        ((ihom.adjunction _).homEquiv _ _ ((isInitial_tensor initialIsInitial _).to _))
+      naturality := fun _ _ _ => forget_hom_initial_ext initialIsInitial _ _ }
+
+private theorem zeroPresheaf_hom_ext {E : RawPresheaf C} (f g : zeroPresheaf C ⟶ E) : f = g := by
+  obtain ⟨f⟩ := f
+  obtain ⟨g⟩ := g
+  congr 1
+  ext X
+  exact forget_hom_initial_ext initialIsInitial _ _
+
+/-- The raw presheaf category has an initial object, the zero presheaf. -/
+theorem hasInitial_rawPresheaf : HasInitial (RawPresheaf C) :=
+  (IsInitial.ofUniqueHom (zeroPresheafTo C) (fun _ _ => zeroPresheaf_hom_ext C _ _)).hasInitial
+
+attribute [instance] hasInitial_rawPresheaf
 
 /-- Actual component evaluation preserves the native point-set spectrum. -/
 def value (E : RawPresheaf C) (c : C) : SymmetricSpectrum := E.obj (op c)
@@ -129,12 +176,13 @@ def IsPresheafWeak {E F : RawPresheaf C} (f : E ⟶ F) : Prop := ∀ c : C, IsSt
 def IsPresheafTrivialFibration {E F : RawPresheaf C} (f : E ⟶ F) : Prop :=
   ∀ c : C, IsLevelTrivialFibration (mapComponent C f c)
 
-def IsProjectivelyCofibrant [HasInitial (RawPresheaf C)] (E : RawPresheaf C) : Prop :=
+def IsProjectivelyCofibrant (E : RawPresheaf C) : Prop :=
   ∀ (A B : RawPresheaf C) (p : A ⟶ B), IsPresheafTrivialFibration C p →
     HasLiftingProperty (initial.to E) p
 
-/-- The two replacements are actual whole presheaf functors with their native augmentations. -/
-structure PresheafReplacements [HasInitial (RawPresheaf C)] where
+/-- The two replacements are actual whole presheaf functors with their native augmentations.
+The cofibrancy condition uses the zero presheaf as initial object; no initial object is assumed. -/
+structure PresheafReplacements where
   cofibrant : RawPresheaf C ⥤ RawPresheaf C
   cofibrant_augmentation : cofibrant ⟶ 𝟭 (RawPresheaf C)
   cofibrant_source : ∀ E : RawPresheaf C, IsProjectivelyCofibrant C (cofibrant.obj E)
@@ -144,8 +192,9 @@ structure PresheafReplacements [HasInitial (RawPresheaf C)] where
   fibrant_source : ∀ (E : RawPresheaf C) (c : C), IsOmegaFibrant (value C (fibrant.obj E) c)
   fibrant_weak : ∀ E : RawPresheaf C, IsPresheafWeak C S (fibrant_augmentation.app E)
 
-/-- The full derived mapping spectrum is the actual native end of these two specified replacements. -/
-def derivedHom [HasInitial (RawPresheaf C)] (R : PresheafReplacements C S) (E F : RawPresheaf C) : SymmetricSpectrum :=
+/-- The full derived mapping spectrum is the actual native end of these two specified replacements.
+No initial object is assumed: the zero presheaf is initial. -/
+def derivedHom (R : PresheafReplacements C S) (E F : RawPresheaf C) : SymmetricSpectrum :=
   rawHom C (R.cofibrant.obj E) (R.fibrant.obj F)
 
 def InvertsPresheafWeak (Z : SSet.{1}) (a : (mapping (nerve (RawPresheaf C)) Z) _⦋0⦌) : Prop :=

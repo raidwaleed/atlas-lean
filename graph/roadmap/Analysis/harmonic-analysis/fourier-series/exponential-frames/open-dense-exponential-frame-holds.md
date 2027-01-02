@@ -4,7 +4,9 @@ This settles [Führ's question on exponential frames for open dense sets](open-d
 
 Nitzan, Olevskii and Ulanovskii prove that $L^2(S)$ has a frame of
 exponentials $\{e^{i\lambda t} : \lambda \in \Lambda\}$, $\Lambda$ discrete, for every set $S \subseteq \mathbb{R}$ of finite measure, in
-particular for every open dense $A$ of finite measure.
+particular for every open dense $A$ of finite measure. The Lean proof does not use density: it
+covers every open $A$ of finite measure. Density stays in the statement because it records Führ's
+question as stated.
 
 ## Sources
 

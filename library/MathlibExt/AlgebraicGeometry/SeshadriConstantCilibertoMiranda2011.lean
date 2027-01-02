@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.SeshadriConstant
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Classification
+import Mathlib.GroupTheory.Perm.ViaEmbedding
 import Mathlib.LinearAlgebra.LinearIndependent.BaseChange
 import Mathlib.RingTheory.MvPowerSeries.NoZeroDivisors
 import MathlibExt.AlgebraicGeometry.PointMultiplicity
@@ -318,10 +319,10 @@ private theorem coeff_X_mul_pderiv {R : Type} [CommRing R] (F : MvPolynomial (Fi
     (i : Fin 2) (u : Exponent) : (X i * pderiv i F).coeff u = u i * F.coeff u := by
   rw [F.as_sum, map_sum, Finset.mul_sum, coeff_sum, coeff_sum, Finset.mul_sum]
   refine sum_congr rfl fun e _ => ?_
-  rw [X_mul_pderiv_monomial, coeff_smul, nsmul_eq_mul]
+  rw [X_mul_pderiv_monomial, MvPolynomial.coeff_smul, nsmul_eq_mul]
   by_cases he : e = u
   · rw [he]
-  · simp [coeff_monomial, he]
+  · simp [coeff_monomial, Ne.symm he]
 
 /-- Over a domain that contains $\mathbb{Q}$, let $F = \sum_e c_e x^e$ be a polynomial in two
 variables that vanishes to order at least $m$ at $a$. Then
@@ -938,13 +939,13 @@ private theorem jetMap_surjective (p : TenPoints) (hp : Function.Injective fun i
     (by simpa only [monomialDegree, Fin.sum_univ_two] using e.property)
   change (shifted (r - F i) (p i)).coeff e.val = 0 at hzero
   rw [show shifted (r - F i) (p i) = shifted r (p i) - shifted (F i) (p i) from map_sub _ _ _,
-    coeff_sub, hF, sub_eq_zero] at hzero
+    MvPolynomial.coeff_sub, hF, sub_eq_zero] at hzero
   rw [jetMap_apply, hzero]
   unfold g
   rw [coeff_sum, sum_eq_single e]
   · simp
   · intro u _ hne
-    simp [coeff_monomial, show u.val ≠ e.val from fun h => hne (Subtype.ext h)]
+    simp [coeff_monomial, show e.val ≠ u.val from fun h => hne (Subtype.ext h.symm)]
   · simp
 
 /-- If the first coordinates of ten points are distinct, then for every $d$ there is an $n$ such
@@ -1076,7 +1077,7 @@ private noncomputable def coeffDeriv (k : Fin 10) (j : Fin 2) (F : MvPolynomial 
 private theorem coeff_coeffDeriv (k : Fin 10) (j : Fin 2) (F : MvPolynomial (Fin 2) CoordRing)
     (e : Exponent) : (coeffDeriv k j F).coeff e = pderiv (k, j) (F.coeff e) := by
   rw [coeffDeriv, coeff_sum]
-  simp only [coeff_monomial, sum_ite_eq']
+  simp only [coeff_monomial, sum_ite_eq]
   split
   · rfl
   · rename_i hn

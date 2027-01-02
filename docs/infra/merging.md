@@ -103,8 +103,6 @@ as `merging` while live ([Stages](work-in-progress.md#stages)).
   on lapse or when a maintainer asks on it. Never reopen; if work continues,
   open a new task with a new suffix.
 
-Commands: [atlas-merge-task](../../.agents/skills/atlas-merge-task/SKILL.md).
-
 ## GitHub's merge queue
 
 `main` requires GitHub's merge queue and

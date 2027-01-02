@@ -191,7 +191,7 @@ private lemma lift_jet {A B : Type*} [CommRing A] [CommRing B] [Algebra k A] [Al
   let p' : Localization.Away b →ₐ[A] k :=
     IsLocalization.Away.liftAlgHom b (f := pA) (isUnit_iff_ne_zero.mpr hb)
   have hπ : Function.Surjective π := fun x => ⟨inl x, rfl⟩
-  have hn : IsNilpotent (RingHom.ker π) := ⟨2, kerIdeal_sq k k⟩
+  have hn : IsNilpotent (RingHom.ker (RingHomClass.toRingHom π)) := ⟨2, kerIdeal_sq k k⟩
   let g' := Algebra.FormallySmooth.liftOfSurjective p' π hπ hn
   let gA := g'.comp (IsScalarTower.toAlgHom A B (Localization.Away b))
   have hg (x : B) : (gA x).fst = p x := by
@@ -218,7 +218,7 @@ private lemma generic_tangent_lift [CharZero k] [Fintype σ] [Fintype τ]
   have hφ : Set.MapsTo (polynomialMap φ) S T := fun p hp => ⟨p, hp, rfl⟩
   let f := pullback φ hφ
   have hinj : Function.Injective f := by
-    rw [RingHom.injective_iff_ker_eq_bot f]
+    apply (RingHom.injective_iff_ker_eq_bot (RingHomClass.toRingHom f)).mpr
     apply eq_bot_iff.mpr
     intro x hx
     obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective x

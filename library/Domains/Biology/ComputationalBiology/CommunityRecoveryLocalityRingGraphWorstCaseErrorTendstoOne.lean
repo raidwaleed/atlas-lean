@@ -42,6 +42,12 @@ private instance : Countable (SampleList Bool) :=
   (show Function.Injective (SampleList.toList (α := Bool)) from
     by rintro ⟨a⟩ ⟨b⟩ rfl; rfl).countable
 
+/-- The point masses of a probability measure on a countable space with measurable singletons
+sum to one. -/
+private theorem tsum_measure_singleton_eq_one {Ω : Type*} [MeasurableSpace Ω] [Countable Ω]
+    [MeasurableSingletonClass Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] : ∑' y, μ {y} = 1 := by
+  simpa using μ.tsum_indicator_apply_singleton .univ .univ
+
 /-- The excess of corrupted over correct samples relative to a proposed parity. -/
 private def score (p : Bool) (l : List Bool) : ℝ :=
   (l.map fun b => if xor b p then (1 : ℝ) else -1).sum
@@ -138,12 +144,6 @@ private theorem edge_moment (lam : ℝ≥0) (q : unitInterval) (p : Bool) (t : �
       | rw [← ENNReal.ofReal_mul (unitInterval.nonneg q), htrue]
       | rw [← ENNReal.ofReal_mul (sub_nonneg.mpr (unitInterval.le_one q)), hfalse]
   rw [lintegral_countable']
-  have hsum : (∑' y : SampleList Bool, edgeLaw (lam * C.toNNReal) q' p {y}) = 1 := by
-    calc
-      _ = ∫⁻ _y, (1 : ℝ≥0∞) ∂edgeLaw (lam * C.toNNReal) q' p := by
-        rw [lintegral_countable']
-        simp
-      _ = 1 := by simp
   calc
     _ = ∑' y : SampleList Bool, ENNReal.ofReal (Real.exp ((lam : ℝ) * (C - 1))) *
         edgeLaw (lam * C.toNNReal) q' p {y} := by
@@ -152,7 +152,7 @@ private theorem edge_moment (lam : ℝ≥0) (q : unitInterval) (p : Bool) (t : �
       | mk l =>
         rw [edgeLaw_singleton, edgeLaw_singleton, mul_comm,
           poisson_reweight lam q q' p t C hC.le hb]
-    _ = _ := by rw [ENNReal.tsum_mul_left, hsum, mul_one]
+    _ = _ := by rw [ENNReal.tsum_mul_left, tsum_measure_singleton_eq_one, mul_one]
 
 set_option maxHeartbeats 600000 in
 -- The finite product of coordinate integrals takes extra elaboration at the dependent types.
@@ -206,13 +206,9 @@ private theorem tilt_parameter {q : ℝ} (hq : 0 < q) (hq' : q < 1 / 2) :
 
 private theorem tilt_quadratic {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1) :
     Real.exp u + Real.exp (-u) - 2 ≤ 2 * u ^ 2 := by
-  have h₁ := Real.exp_bound (x := u) (n := 2) (by simpa [abs_of_nonneg hu]) (by decide)
-  have h₂ := Real.exp_bound (x := -u) (n := 2)
-    (by simpa [abs_of_nonneg hu]) (by decide)
-  norm_num [Finset.sum_range_succ, abs_of_nonneg hu, abs_of_nonpos (neg_nonpos.mpr hu)]
-    at h₁ h₂
-  nlinarith [le_abs_self (Real.exp u - (1 + u)),
-    le_abs_self (Real.exp (-u) - (1 + -u)), sq_nonneg u]
+  have h₁ := Real.abs_exp_sub_one_sub_id_le (x := u) (by rwa [abs_of_nonneg hu])
+  have h₂ := Real.abs_exp_sub_one_sub_id_le (x := -u) (by rwa [abs_neg, abs_of_nonneg hu])
+  linarith [(abs_le.mp h₁).2, (abs_le.mp h₂).2, neg_sq u]
 
 private noncomputable def clippedWeight (t z : ℝ) : ℝ :=
   min 1 (Real.exp (2 * t * z))
@@ -260,13 +256,9 @@ private theorem clipped_mean_lower {ι : Type*} [Fintype ι] (p : ι → Bool) (
   let E := ∫ y, clippedWeight t (Z y) ∂μ
   have hE : 0 ≤ E := integral_nonneg (fun y => (clippedWeight_mem_Icc t (Z y)).1)
   have hE' : (∫⁻ y, ENNReal.ofReal (clippedWeight t (Z y)) ∂μ) = ENNReal.ofReal E := by
-    symm
-    apply ofReal_integral_eq_lintegral_ofReal
-    · exact Integrable.of_bound (measurable_of_countable _).aestronglyMeasurable 1
-        (Filter.Eventually.of_forall fun y => by
-          rw [Real.norm_eq_abs, abs_of_nonneg (clippedWeight_mem_Icc t (Z y)).1]
-          exact (clippedWeight_mem_Icc t (Z y)).2)
-    · exact Filter.Eventually.of_forall fun y => (clippedWeight_mem_Icc t (Z y)).1
+    refine (ofReal_integral_eq_lintegral_ofReal (.of_mem_Icc 0 1
+      (measurable_of_countable _).aemeasurable (.of_forall fun y => clippedWeight_mem_Icc t (Z y)))
+      (.of_forall fun y => (clippedWeight_mem_Icc t (Z y)).1)).symm
   have hmid : bitMoment q t = 2 * b := by unfold bitMoment; rw [hbt, hbf]; ring
   have hside (v : ℝ) : bitMoment q (t + v) = b * (Real.exp v + Real.exp (-v)) := by
     unfold bitMoment
@@ -430,15 +422,7 @@ private theorem star_ratio (G : SimpleGraph V) [DecidableRel G.Adj] (lam : ℝ�
   classical
   rw [pairwiseLaw_singleton, pairwiseLaw_singleton, Finset.mul_sum, Real.exp_sum,
     ENNReal.ofReal_prod_of_nonneg (fun _ _ => Real.exp_nonneg _)]
-  have hp : (∏ e ∈ star G v, ENNReal.ofReal (Real.exp
-      (2 * t * score (edgeParity X e) (y e).toList))) =
-      ∏ e : G.edgeSet, if e ∈ star G v then ENNReal.ofReal (Real.exp
-        (2 * t * score (edgeParity X e) (y e).toList)) else 1 := by
-    rw [← Finset.prod_filter]
-    congr 1
-    ext e
-    simp
-  rw [hp, ← Finset.prod_mul_distrib]
+  rw [← Fintype.prod_ite_mem (star G v), ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun e _ => ?_
   rw [flipParity]
   split
@@ -474,16 +458,10 @@ private theorem clean_weight_le {G : SimpleGraph V} [DecidableRel G.Adj] (S : Fi
   · rename_i h
     have he : ∑ e ∈ star G v, score (edgeParity X e) (y e).toList =
         ∑ e ∈ outerEdges G S v, score (edgeParity X e) (y e).toList := by
-      have hsub : innerEdges G S v ⊆ star G v := Finset.filter_subset _ _
-      rw [← Finset.sum_sdiff hsub]
-      dsimp [outerEdges]
-      have hsum : ∑ e ∈ innerEdges G S v, score (edgeParity X e) (y e).toList = 0 :=
-        Finset.sum_eq_zero fun e he' => by
-          have hl : (y e).toList = [] := by
-            by_contra hn
-            exact h ⟨e, he', hn⟩
-          simp [hl, score]
-      simp [hsum]
+      refine (Finset.sum_subset Finset.sdiff_subset fun e he hn => ?_).symm
+      have hl : (y e).toList = [] := by_contra fun hl =>
+        h ⟨e, by_contra fun hi => hn (Finset.mem_sdiff.mpr ⟨he, hi⟩), hl⟩
+      simp [hl, score]
     rw [← star_ratio G lam q hbt hbf, he, mul_comm]
     simp only [sub_zero, mul_one, outerWeight, clippedWeight]
     gcongr
@@ -597,43 +575,23 @@ private theorem concentration {Ω ι : Type*} [MeasurableSpace Ω] [Countable Ω
   have hM₀ : 0 < M := hL.trans_le hLM
   have hvar : variance U μ ≤ M := by
     rw [hU, IndepFun.variance_sum (fun i _ => hLp i) hAA, hM]
-    refine Finset.sum_le_sum fun i _ => (variance_le_expectation_sq
-      (measurable_of_countable (A i)).aestronglyMeasurable).trans ?_
-    have hint : Integrable (A i) μ := (hLp i).integrable (by norm_num)
-    refine integral_mono ?_ hint fun y => ?_
-    · exact Integrable.of_bound (measurable_of_countable _).aestronglyMeasurable 1
-        (.of_forall fun y => by
-          rw [Pi.pow_apply, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
-          nlinarith [(hA i y).1, (hA i y).2, mul_nonneg (hA i y).1
-            (sub_nonneg.mpr (hA i y).2)])
-    · rw [Pi.pow_apply]
-      nlinarith [mul_nonneg (hA i y).1 (sub_nonneg.mpr (hA i y).2)]
+    refine Finset.sum_le_sum fun i _ => (variance_le_sub_mul_sub (.of_forall (hA i))
+      (measurable_of_countable _).aemeasurable).trans ?_
+    nlinarith [sq_nonneg (∫ y, A i y ∂μ)]
   have hlow : μ.real {y | U y < M / 2} ≤ 4 / L := by
     have hCheb := meas_ge_le_variance_div_sq hLpU (show 0 < M / 2 by positivity)
     calc
-      _ ≤ μ.real {y | M / 2 ≤ |U y - M|} := by
-        refine measureReal_mono ?_ (measure_ne_top _ _)
-        intro y hy
-        have hh := neg_le_abs (U y - M)
-        change U y < M / 2 at hy
-        change M / 2 ≤ |U y - M|
-        linarith
-      _ ≤ variance U μ / (M / 2) ^ 2 := by
-        change (μ {ω | M / 2 ≤ |U ω - M|}).toReal ≤ _
-        have hc := ENNReal.toReal_mono ENNReal.ofReal_ne_top hCheb
-        rwa [ENNReal.toReal_ofReal (div_nonneg (variance_nonneg U μ) (sq_nonneg _))] at hc
-      _ ≤ 4 / L := by
-        calc
-          _ ≤ M / (M / 2) ^ 2 := div_le_div_of_nonneg_right hvar (sq_nonneg _)
-          _ = 4 / M := by field_simp; norm_num
-          _ ≤ 4 / L := div_le_div_of_nonneg_left (by norm_num) hL hLM
+      _ ≤ variance U μ / (M / 2) ^ 2 :=
+        ENNReal.toReal_le_of_le_ofReal (div_nonneg (variance_nonneg U μ) (sq_nonneg _))
+          ((measure_mono (Set.ofPred_subset_ofPred.mpr fun y hy => by
+            linarith [neg_le_abs (U y - M)])).trans hCheb)
+      _ ≤ M / (M / 2) ^ 2 := div_le_div_of_nonneg_right hvar (sq_nonneg _)
+      _ = 4 / M := by field_simp; norm_num
+      _ ≤ 4 / L := div_le_div_of_nonneg_left (by norm_num) hL hLM
   have hABInt (i : ι) : Integrable (fun y => A i y * B i y) μ :=
-    Integrable.of_bound (measurable_of_countable _).aestronglyMeasurable 1
-      (.of_forall fun y => by
-        rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hA i y).1 (hB i y).1)]
-        calc
-          _ ≤ 1 * B i y := mul_le_mul_of_nonneg_right (hA i y).2 (hB i y).1
-          _ ≤ 1 := by simpa only [one_mul] using (hB i y).2)
+    .of_mem_Icc 0 1 (measurable_of_countable _).aemeasurable (.of_forall fun y =>
+      ⟨mul_nonneg (hA i y).1 (hB i y).1,
+        (mul_le_of_le_one_left (hB i y).1 (hA i y).2).trans (hB i y).2⟩)
   have hTInt : Integrable T μ :=
     integrable_finsetSum S (fun i _ => hABInt i)
   have hT : (∫ y, T y ∂μ) ≤ M * η := by
@@ -741,80 +699,39 @@ private theorem spaced_inner_bound {n r q : ℕ}
     {v : Fin n} (hv : v ∈ spaced n q) :
     (innerEdges (ringGraph n r) (spaced n q) v).card ≤ 2 * (min r (n / 2) / q) := by
   classical
-  let G := ringGraph n r
-  let S := spaced n q
-  let I := innerEdges G S v
-  let d := min r (n / 2) / q
-  have hmem (e : I) : v ∈ (e.val : Sym2 (Fin n)) :=
-    mem_star.mp (mem_innerEdges.mp e.2).1
-  let f (e : I) := G.incidenceSetEquivNeighborSet v ⟨e.val.val, e.val.2, hmem e⟩
-  have heq (e : I) : s(v, (f e).val) = (e.val : Sym2 (Fin n)) := by
-    exact congrArg Subtype.val
-      ((G.incidenceSetEquivNeighborSet v).symm_apply_apply ⟨e.val.val, e.val.2, hmem e⟩)
-  have hf (e : I) : (f e).val ∈ S := by
-    obtain ⟨w, hw, hne, hwe⟩ := (mem_innerEdges.mp e.2).2
-    rw [← heq e, Sym2.mem_iff] at hwe
-    rcases hwe with h | h
-    · exact (hne h).elim
-    · simpa [← h] using hw
-  have hpos (a b : Fin n) (ha : a ∈ S) (hb : b ∈ S) (hab : a < b) (h : G.Adj a b) :
-      0 < (b.val - a.val) / q ∧ (b.val - a.val) / q ≤ d := by
-    have hdvd := Nat.dvd_sub (mem_spaced.mp hb).2 (mem_spaced.mp ha).2
-    have he := Nat.mul_div_cancel' hdvd
-    have hc := ordered_distance_le (mem_spaced.mp hb).1 hab h
-    have hab' : a.val < b.val := hab
-    refine ⟨?_, Nat.div_le_div_right hc⟩
-    apply Nat.pos_of_ne_zero
-    intro hz
-    rw [hz, mul_zero] at he
-    omega
-  let target := (Finset.univ : Finset Bool).product (Finset.Icc 1 d)
-  let g (e : I) : target :=
-    ⟨if h : v < (f e).val then (true, ((f e).val.val - v.val) / q)
-      else (false, (v.val - (f e).val.val) / q), by
-      have ha : G.Adj v (f e).val := (f e).2
-      split
-      · rename_i h
-        have hh := hpos v (f e).val hv (hf e) h ha
-        simp [target, Nat.succ_le_of_lt hh.1, hh.2]
-      · rename_i h
-        have hlt : (f e).val < v := lt_of_le_of_ne (le_of_not_gt h) ha.ne.symm
-        have hh := hpos (f e).val v (hf e) hv hlt ha.symm
-        simp [target, Nat.succ_le_of_lt hh.1, hh.2]⟩
-  have hg : Function.Injective g := by
-    intro a b hab
-    have hval : (g a).val = (g b).val := congrArg Subtype.val hab
-    suffices h : (f a).val = (f b).val by
-      apply Subtype.ext
-      apply Subtype.ext
-      rw [← heq a, ← heq b, h]
-    apply Fin.ext
-    have ha : q ∣ (f a).val.val := (mem_spaced.mp (hf a)).2
-    have hb : q ∣ (f b).val.val := (mem_spaced.mp (hf b)).2
-    have hv' := (mem_spaced.mp hv).2
-    dsimp only [g] at hval
-    split at hval <;> split at hval
-    · rename_i h₁ h₂
-      have h := (Prod.mk.inj hval).2
-      have ha' := Nat.mul_div_cancel' (Nat.dvd_sub ha hv')
-      have hb' := Nat.mul_div_cancel' (Nat.dvd_sub hb hv')
-      rw [h] at ha'
-      change v.val < (f a).val.val at h₁
-      change v.val < (f b).val.val at h₂
+  let _ : Nonempty (Fin n) := ⟨v⟩
+  have hother : ∀ e ∈ innerEdges (ringGraph n r) (spaced n q) v,
+      ∃ w ∈ spaced n q, w ≠ v ∧ (e : Sym2 (Fin n)) = s(v, w) := by
+    intro e he
+    obtain ⟨hv', w, hw, hne, hwe⟩ := mem_innerEdges.mp he
+    exact ⟨w, hw, hne, (Sym2.mem_and_mem_iff hne.symm).mp ⟨mem_star.mp hv', hwe⟩⟩
+  choose! w hw hne he using hother
+  have hdiv {a b : Fin n} (ha : a ∈ spaced n q) (hb : b ∈ spaced n q)
+      (h : (ringGraph n r).Adj a b) : b.val / q ≤ a.val / q + min r (n / 2) / q := by
+    rw [← Nat.add_div_of_dvd_right (mem_spaced.mp ha).2]
+    refine Nat.div_le_div_right ?_
+    rcases lt_or_ge a b with hab | hab
+    · have := ordered_distance_le (mem_spaced.mp hb).1 hab h
       omega
-    · cases hval
-    · cases hval
-    · rename_i h₁ h₂
-      have h := (Prod.mk.inj hval).2
-      have ha' := Nat.mul_div_cancel' (Nat.dvd_sub hv' ha)
-      have hb' := Nat.mul_div_cancel' (Nat.dvd_sub hv' hb)
-      rw [h] at ha'
-      change ¬v.val < (f a).val.val at h₁
-      change ¬v.val < (f b).val.val at h₂
-      omega
-  have h := Fintype.card_le_of_injective g hg
-  rw [Fintype.card_coe, Fintype.card_coe] at h
-  simpa [target, Nat.card_Icc] using h
+    · exact le_add_right hab
+  have h : (innerEdges (ringGraph n r) (spaced n q) v).card ≤
+      ((Finset.Icc (v.val / q - min r (n / 2) / q)
+        (v.val / q + min r (n / 2) / q)).erase (v.val / q)).card := by
+    refine Finset.card_le_card_of_injOn (fun e => (w e).val / q) (fun e hI => ?_)
+      fun a ha b hb hab => ?_
+    · have ha : (ringGraph n r).Adj v (w e) := by
+        have := e.2
+        rwa [he e hI] at this
+      have h₁ := hdiv hv (hw e hI) ha
+      have h₂ := hdiv (hw e hI) hv ha.symm
+      refine Finset.mem_coe.mpr (Finset.mem_erase.mpr ⟨fun hq => hne e hI (Fin.ext ?_),
+        Finset.mem_Icc.mpr ⟨Nat.sub_le_iff_le_add.mpr h₂, h₁⟩⟩)
+      exact (Nat.div_left_inj (mem_spaced.mp (hw e hI)).2 (mem_spaced.mp hv).2).mp hq
+    · apply Subtype.ext
+      rw [he a ha, he b hb, Fin.ext ((Nat.div_left_inj (mem_spaced.mp (hw a ha)).2
+        (mem_spaced.mp (hw b hb)).2).mp hab)]
+  rw [Finset.card_erase_of_mem (by simp), Nat.card_Icc] at h
+  omega
 
 private theorem ring_budget {n r : ℕ} [NeZero n] (lam : ℝ≥0) {q ε : ℝ}
     (hθ₀ : 0 < q) (hθ₁ : q < 1) (hI : 0 < 1 - 2 * √(q * (1 - q)))
@@ -890,13 +807,9 @@ private theorem recovery_bound {V Ω : Type*} [Finite V] [DecidableEq V] [Measur
         · simp [Set.indicator_of_notMem hy]
       _ = 2 * Q y := by simp [Finset.sum_add_distrib, two_mul]
   have hQ : (∑' y : Ω, Q y) = (Fintype.card (V → Bool) : ℝ≥0∞) := by
-    have hp (X : V → Bool) : (∑' y : Ω, law X {y}) = 1 := by
-      calc
-        _ = ∫⁻ _y, (1 : ℝ≥0∞) ∂law X := by rw [lintegral_countable']; simp
-        _ = 1 := by simp
     simp_rw [Q, ← tsum_fintype (L := SummationFilter.unconditional _)]
     rw [tsum_comm]
-    simp [hp]
+    simp [tsum_measure_singleton_eq_one]
   have hm (X : V → Bool) : law X (good X) =
       ∑' y, (good X).indicator (1 : Ω → ℝ≥0∞) y * law X {y} := by
     rw [← lintegral_countable', lintegral_indicator_one (Set.to_countable _).measurableSet]
@@ -916,9 +829,9 @@ private theorem recovery_bound {V Ω : Type*} [Finite V] [DecidableEq V] [Measur
     let recovery : Set Ω := {y | RecoversUpToFlip X (ψ y)}
     let bad : Set Ω := {y | (∑ i ∈ S, W X i y) < K}
     have hrec : (law X).real recovery = 1 - errorProb law ψ X := by
-      have hm : MeasurableSet recoveryᶜ := (Set.to_countable _).measurableSet
-      rw [show recovery = recoveryᶜᶜ by simp, measureReal_compl hm, probReal_univ]
-      rfl
+      have hc := probReal_compl_eq_one_sub (μ := law X) (Set.to_countable recovery).measurableSet
+      change errorProb law ψ X = _ at hc
+      linarith
     have hsub : recovery ⊆ good X ∪ bad := by
       intro y hy
       by_cases hh : K ≤ ∑ i ∈ S, W X i y

@@ -11,7 +11,7 @@ with priors $\beta_i \sim N(0, 1/\lambda)$ and $\theta_s \sim \mathrm{Beta}(C, C
 **EM fit.** The marginal log-likelihood $\sum_n \log\sum_{s\in\{0,1\}} P(E_n, \mathrm{FR}_n = s \mid G_n, \beta, \theta)$ is non-convex and is maximized by expectation–maximization:
 - E-step: $\omega_{1n} = \dfrac{P(\mathrm{FR}_n = 1 \mid G_n,\beta)\,P(E_n \mid \mathrm{FR}_n = 1,\theta)}{\sum_{s} P(\mathrm{FR}_n = s \mid G_n,\beta)\,P(E_n \mid \mathrm{FR}_n = s,\theta)}$, $\omega_{0n} = 1 - \omega_{1n}$;
 - M-step for $\beta$: maximize $\sum_n\sum_s \omega_{sn}\log P(\mathrm{FR}_n = s \mid G_n, \beta) - \tfrac{\lambda}{2}\|\beta\|^2$, an $L_2$-penalized logistic regression with soft labels;
-- M-step for $\theta$: set the conditional probabilities $P(E = t \mid \mathrm{FR} = s)$ proportional to $\sum_n \mathbf 1[E_n = t]\,\omega_{sn} + C$.
+- M-step for $\theta$: set the conditional probabilities $P(E = t \mid \mathrm{FR} = s)$ proportional to $\sum_n \mathbf 1[E_n = t]\,\omega_{sn} + C$, the posterior mean of $\theta_s$ given these soft counts; under the $\mathrm{Beta}(C, C)$ prior with $C \ge 1$ the maximizing step would add $C - 1$ instead of $C$ (adding $C$ maximizes under a $\mathrm{Beta}(C + 1, C + 1)$ prior).
 
 The RIVER score of an instance is the posterior $P(\mathrm{FR}_n = 1 \mid G_n, E_n, \hat\beta, \hat\theta)$.
 

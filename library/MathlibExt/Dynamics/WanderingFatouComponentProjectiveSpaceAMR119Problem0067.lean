@@ -26,6 +26,8 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FunProp
 import MathlibExt.Analysis.Complex.SeveralVariables.LocallyUniformLimit
 import Mathlib.Analysis.Calculus.InverseFunctionTheorem.FDeriv
+import Mathlib.Analysis.Analytic.Uniqueness
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # A wandering Fatou component in the projective plane

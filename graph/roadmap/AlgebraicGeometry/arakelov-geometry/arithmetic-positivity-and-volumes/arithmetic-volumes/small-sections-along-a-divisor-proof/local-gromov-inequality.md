@@ -14,6 +14,35 @@ $$\sup_{x \in W} |s|^p_{(m_1, \dots, m_l)}(x) \le C \lceil p \rceil^{2n} (m_1 + 
 for every real number $p > 0$, all integers $m_1, \dots, m_l \ge 0$ and all $s \in H^0(U, m_1 H_1 +
 \dots + m_l H_l)$, where $\lceil p \rceil$ is the least integer that is at least $p$.
 
+## Proof sketch
+
+For $n=0$ the inequality holds with $C$ the reciprocal of the mass of the single point. Assume $n\ge1$. Write $u_i = |\omega_i|$ and $s = f \omega_1^{m_1} \cdots \omega_l^{m_l}$ with $f$ holomorphic on
+$U$, and let $|z|' = |z_1| + \dots + |z_n|$. A bound for the derivatives of the $u_i$ on $V$ gives
+$D \ge 1/(b - c)$ with $u_i(x) \ge u_i(x_0)(1 - D|x - x_0|')$ for all $x_0$ in the closure of $W$
+and all $x$ with $|x - x_0|' \le 1/D$; these $x$ form a set $B(x_0)$ in the closed ball of radius
+$b$. Take $x_0$ in the closure of $W$ where $|s|_{(m_1, \dots, m_l)}$ is largest, a constant $e > 0$
+with $\Omega \ge e \, \Omega_{\mathrm{can}}$ on $V$ for the euclidean volume form
+$\Omega_{\mathrm{can}}$, and $m = p(m_1 + \dots + m_l)$. Then $\int_V |s|^p_{(m_1, \dots, m_l)} \,
+\Omega$ is at least $e \, u_1(x_0)^{pm_1} \cdots u_l(x_0)^{pm_l}$ times the integral of $|f|^p (1 -
+D|x - x_0|')^m \, \Omega_{\mathrm{can}}$ over $B(x_0)$. In polar coordinates about $x_0$ in each
+variable, the sub-mean-value inequality for $|f|^p$ on circles bounds the angular integral of $|f|^p$ over each torus
+below by $(2\pi)^n |f(x_0)|^p$, and an elementary lower bound for the remaining integral over the
+radii (Moriwaki's Claim 1.1.1.1) gives $\int_V |s|^p_{(m_1, \dots, m_l)} \, \Omega \ge C'
+|s(x_0)|^p_{(m_1, \dots, m_l)} / ((\lceil m \rceil + 1)^n (\lceil m \rceil + 2)^n)$ with $C' = e
+(2\pi)^n / (nD)^{2n}$. Since $\lceil m \rceil \le \lceil p \rceil (m_1 + \dots + m_l)$, the
+denominator is at most $2^n \lceil p \rceil^{2n} (m_1 + \dots + m_l + 1)^{2n}$.
+
+The proof uses:
+
+- [Sub-mean-value inequality for the positive logarithm of a holomorphic function](../../../../../Analysis/complex-analysis/several-complex-variables/hartogs-theorem-on-separate-analyticity/hartogs-pos-log-norm-le-circle-average.md): restrict a local holomorphic coefficient $f$ of $s$ to a complex line. On a closed disc within the chart, apply the inequality to $f/\delta$, use Jensen's inequality for the exponential and let $\delta\downarrow0$ to obtain the circle sub-mean-value inequality for $\lvert f\rvert^p$.
+
+## Remarks
+
+The statement uses:
+
+- [Hermitian holomorphic line bundles in local frames](../../hermitian-lines.md), for hermitian
+  line bundles, frames and their tensor product metrics
+
 ## Sources
 
 - A. Moriwaki, "Continuity of volumes on arithmetic varieties", J. Algebraic Geom. 18 (2009),

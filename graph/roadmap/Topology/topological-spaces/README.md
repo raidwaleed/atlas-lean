@@ -2,6 +2,9 @@
 
 Foundations of point-set topology: open and closed sets, closure and interior, neighbourhood filters, limits and cluster points, continuity, bases and countability axioms, subspace, product, sum and quotient topologies, the lattice of topologies, embeddings, open, closed and quotient maps, and homeomorphisms; connectedness, separation and finer invariants are in General topology.
 
+Mathematics Subject Classification (MSC2020): 54A05.
+
+- [Neighbourhood systems and the closure operators of Kuratowski and Čech: core results](neighbourhood-systems-core-results.md)
 - [Clopen sets](clopen-sets/README.md)
 - [Multiplicative topological support of a function](multiplicative-topological-support-of-a-function/README.md)
 - [Continuity of piecewise defined functions](continuity-of-piecewise-defined-functions/README.md)
@@ -25,4 +28,5 @@ Foundations of point-set topology: open and closed sets, closure and interior, n
 - [A constructible set contains a dense open subset of its closure](exists-is-open-inter-closure-subset-and.md)
 - [Closed subsets descend along a surjection locally](is-closed-i-union-and-preimage-i-union-e.md)
 - [Partial homeomorphisms](tendsto-nhds-ne.md)
+- [Products, quotients, gluing, nets and perfect maps](constructions-and-kinds-of-maps/README.md)
 - [Neighbourhood filters and limits](neighbourhood-filters-and-limits/README.md)

@@ -1,6 +1,7 @@
 # Streaming and memory hierarchy models
 
 - [Constant-factor estimation of the number of distinct elements](constant-factor-estimation-of-the-number-of.md)
+- [Logarithmic-space constant-factor estimation of the number of distinct elements](logarithmic-space-estimation-of-the-number-of-distinct-elements.md)
 - [Reservoir sampling](reservoir-sampling.md)
 - [The Count-Min sketch](the-count-min-sketch.md)
 - [The Misra–Gries frequency estimates](the-misra-gries-frequency-estimates.md)

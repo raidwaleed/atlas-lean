@@ -2,6 +2,9 @@
 
 Real Hadamard matrices and the circulant Hadamard conjecture (Turyn's constraints, difference sets), maximal zero-one determinants, and complex Hadamard matrices of order six (Haagerup's completion criterion, Fourier and cube-fibre conditions).
 
+Mathematics Subject Classification (MSC2020): 15B34.
+
+- [Boolean rank, orthogonal sign arrays and determinant bounds: core results](boolean-rank-orthogonal-sign-arrays-core-results.md)
 - [Hadamard matrices](hadamard-matrices/README.md)
 - [Hadamard bound for zero-one determinants](hadamard-bound-for-zero-one-determinants/README.md)
 - [Sum eq zero filter cube of two values](sum-eq-zero-filter-cube-of-two-values.md)

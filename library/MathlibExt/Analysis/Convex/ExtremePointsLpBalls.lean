@@ -18,6 +18,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Normed.Module.Ray
 
 /-!
 # Extreme points of the unit balls of finite `ℓ¹` and `ℓ^∞` spaces

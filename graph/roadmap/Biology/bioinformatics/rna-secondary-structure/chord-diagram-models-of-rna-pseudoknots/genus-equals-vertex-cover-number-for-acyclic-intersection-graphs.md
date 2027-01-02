@@ -1,6 +1,6 @@
 # Genus equals vertex cover number for acyclic intersection graphs
 
-**Setting.** An RNA secondary structure on a linear backbone is a *linear chord diagram* $D$: a set of chords $c=(\ell,r)$, $\ell<r$, with distinct endpoints. Two chords $c_1,c_2$ with $\ell_1<\ell_2$ *cross* if $\ell_1<\ell_2<r_1<r_2$. The *intersection graph* $G$ of $D$ has the chords as vertices and an edge for each crossing pair. The *genus* of $D$ is
+**Setting.** An RNA secondary structure on a linear backbone is a *linear chord diagram* $D$: a finite set of chords $c=(\ell,r)$ of natural numbers $\ell<r$, no two of which share an endpoint. Two chords $c_1,c_2$ with $\ell_1<\ell_2$ *cross* if $\ell_1<\ell_2<r_1<r_2$. The *intersection graph* $G$ of $D$ has the chords as vertices and an edge for each crossing pair. The *genus* of $D$ is
 
 $$
 \gamma(D)=\tfrac12\operatorname{rank}_{\mathbb Z_2}\mathrm{Adj}(G),
@@ -11,6 +11,8 @@ half the rank over $\mathbb Z_2$ of the adjacency matrix of $G$. The *vertex cov
 **Theorem.** If the intersection graph $G$ of $D$ is acyclic (a forest), then $\gamma(D)=\beta(G)$.
 
 ## Remarks
+
+The source's claims beyond the statement above.
 
 Two chords $c_1,c_2$ with $\ell_1<\ell_2$ that do not cross *nest* if $\ell_1<\ell_2<r_2<r_1$, and are *independent* otherwise.
 

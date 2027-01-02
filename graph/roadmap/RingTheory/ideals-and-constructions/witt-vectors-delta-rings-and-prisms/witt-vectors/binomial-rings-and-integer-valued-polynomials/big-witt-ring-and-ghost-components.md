@@ -6,7 +6,7 @@ $$
 w_n(a)=\sum_{e\mid n}e\,a_e^{n/e}\qquad(n\in S),
 $$
 
-and let ring homomorphisms $A \to B$ act on these vectors coordinate by coordinate. There is exactly one way to put a ring structure on $A^S$ for every such $A$ so that each ghost map is a ring homomorphism into $A^S$ with componentwise addition and multiplication, and so that the coordinatewise action of every ring homomorphism $A \to B$ is a ring homomorphism. The resulting ring is written $W_S(A)$; when $S$ is the set of all positive integers it is the big Witt ring $W(A)$.
+and let ring homomorphisms $A \to B$ act on these vectors coordinate by coordinate. There is exactly one way to put a ring structure on $A^S$ for every such $A$ so that each ghost map is a ring homomorphism into $A^S$ with componentwise addition and multiplication, and so that the coordinatewise action of every ring homomorphism $A \to B$ is a ring homomorphism. The resulting ring is commutative with identity and is written $W_S(A)$. With the coordinatewise action, $W_S$ is a functor on commutative rings with identity, and the ghost maps form a natural transformation from it to the functor $A\mapsto A^S$. For $S=\varnothing$ the ring has one element; when $S$ is the set of all positive integers it is the big Witt ring $W(A)$.
 
 ## Depends on
 

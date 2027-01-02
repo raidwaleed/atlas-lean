@@ -35,9 +35,8 @@ The scalar `M` acts trivially in weight two.
 ## References
 
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §4, p. 8: the trace (4.1) from
-  level `Nℓ` to level `N`, `ℓ ∤ N`, and the formula `Tr_ℓ f = f + ℓ^{1−k/2} U_ℓ w_ℓ f` stated
-  after it. The identities here are formulas of the same kind, proved directly from the coset
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§4, (4.1) and the formula after
+  it, p. 8) (not read; unverified). The identities here are proved directly from the coset
   representatives.
 -/
 
@@ -70,7 +69,8 @@ private lemma frickeGL_mul_lower_mul_frickeGL {p M N : ℕ} [NeZero N] [NeZero M
   fin_cases a <;> fin_cases b <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, Matrix.natCast_apply, hN, mul_comm]
 
--- `γ' = !![-p - M, a + b; pM (a + b), -M b² - p a²] ∈ SL(2, ℤ)`.
+-- For a datum `W` (`p a - M b = 1`), `γ' = !![-p - M, a + b; pM (a + b), -M b² - p a²]` lies in
+-- `SL(2, ℤ)`: its determinant is `(p a - M b)²`.
 private def frickeConjSL {N p : ℕ} (W : AtkinLehnerDatum N p) : SL(2, ℤ) :=
   ⟨!![-(p : ℤ) - W.R, W.a + W.b; (p : ℤ) * W.R * (W.a + W.b), -(W.R : ℤ) * W.b ^ 2 - p * W.a ^ 2],
     by rw [det_fin_two_of]; linear_combination ((p : ℤ) * W.a - W.R * W.b + 1) * W.bezout⟩

@@ -1,5 +1,8 @@
 # Irrationality exponents
 
+Mathematics Subject Classification (MSC2020): 11J82.
+
+- [Irrationality measures and transcendence measures of constants: core results](irrationality-measures-core-results.md)
 - [Irrationality Exponent](irrationality-exponent.md)
 - [Irrationality Exponent le of finite](irrationality-exponent-le-of-finite.md)
 - [Le irrationality Exponent of infinite](le-irrationality-exponent-of-infinite.md)

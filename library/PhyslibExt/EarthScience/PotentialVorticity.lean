@@ -171,7 +171,7 @@ first formula for P)][haynes2020climate] (not read; unverified). -/
 theorem ertel (Ω : Set X) (ho : IsOpen Ω) (f₀ β : ℝ) (u v w p b : F) (B : ℝ → ℝ)
     (hu : ContDiffOn ℝ 2 u Ω) (hv : ContDiffOn ℝ 2 v Ω) (hw : ContDiffOn ℝ 2 w Ω)
     (hp : ContDiffOn ℝ 2 p Ω) (hb : ContDiffOn ℝ 2 b Ω)
-    (hB : ∀ y ∈ Ω, ContDiffAt ℝ 2 B (y 2)) (_pos : ∀ y ∈ Ω, 0 < deriv B (y 2))
+    (hB : ∀ y ∈ Ω, ContDiffAt ℝ 2 B (y 2))
     (hx : x ∈ Ω)
     (east : ∀ y ∈ Ω, D u v w u y = lat f₀ β y * v y - pderiv 0 p y)
     (north : ∀ y ∈ Ω, D u v w v y = 0 - lat f₀ β y * u y - pderiv 1 p y)

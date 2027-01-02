@@ -16,7 +16,7 @@ Then $\sigma(\mu)=\overline M$, with ordinary closure in $\mathbb R$. Here $\sig
 - [Positive mass in every neighbourhood](../../../../MeasureTheory/measures/regular-measures/support-membership-by-positive-mass-in-every-nei/positive-mass-in-every-neighbourhood.md): the support test uses centered open intervals as a neighbourhood basis.
 - [Essential range](../multiplication-operators-on-l/essential-range.md): for the coordinate function the essential-range test is that every interval about the point has positive measure.
 - [Maximal multiplication operator on $L^2$](../free-laplacian/maximal-multiplication-operator.md): use the coordinate function on the line with its full square-integrability domain.
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent requires an everywhere-defined bounded inverse of $A-zI$.
+- [Spectrum of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectrum of the maximal operator $A$; a number $z$ lies outside it when $A-zI$ has an everywhere-defined bounded inverse.
 
 ## Proof depends on
 

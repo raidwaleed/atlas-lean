@@ -12,5 +12,5 @@ The diagram may use objects already obtained by taking colimits. This differs fr
 
 ## In Mathlib
 
-- [Objects admitting one colimit presentation of a specified shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/ColimitsOfShape.lean#L131 "CategoryTheory.ObjectProperty.colimitsOfShape")
-- [Restricting the sizes of the indexing categories](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/ColimitsCardinalClosure.lean#L37 "CategoryTheory.ObjectProperty.colimitsCardinalClosure")
+- [Objects admitting one colimit presentation of a specified shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/ColimitsOfShape.lean#L134 "CategoryTheory.ObjectProperty.colimitsOfShape")
+- [Restricting the sizes of the indexing categories](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/ColimitsCardinalClosure.lean#L40 "CategoryTheory.ObjectProperty.colimitsCardinalClosure")

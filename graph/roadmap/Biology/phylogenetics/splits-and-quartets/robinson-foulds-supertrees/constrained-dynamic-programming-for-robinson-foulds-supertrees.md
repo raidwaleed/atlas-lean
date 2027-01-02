@@ -24,7 +24,12 @@ time for $n$ taxa and $k$ source trees.
 
 ## Depends on
 
+- [Robinson–Foulds supertree](robinson-foulds-supertree.md)
 - [Robinson–Foulds supertree as maximum bipartition support](robinson-foulds-supertree-as-maximum-bipartition-support.md)
+- [Bipartition support of source trees for an unrooted binary tree](bipartition-support-of-source-trees.md)
+- [Assignment of a source bipartition to a node of a rooted binary tree](assignment-of-a-source-bipartition-to-a-node.md)
+- [Bipartition support for a rooted binary tree as a sum over its internal nodes](bipartition-support-as-a-sum-over-internal-nodes.md)
+- [Bipartition support of a rooted binary tree and its unrooted version](bipartition-support-of-a-rooted-tree-and-its-unrooted-version.md)
 
 ## Expansion
 

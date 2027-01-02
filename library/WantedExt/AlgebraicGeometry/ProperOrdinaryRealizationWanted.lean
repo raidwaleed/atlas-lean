@@ -106,19 +106,6 @@ def_wanted native_ordinary_coefficient_transport {A A' : CommAlgCat.{u} B.ring} 
     OrdinaryCoefficientTransport O L J C D B SB UL T F Q FB f G G' R R'
 
 
-/-- The complete native coefficient diagram transports the actual locus of the SAME realized source objects. -/
-theorem_wanted native_glueable_coefficient_preservation {A A' : CommAlgCat.{u} B.ring} (f : A ⟶ A')
-    (G : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A)
-    (G' : OrdinaryCoefficientGeometry O L J C D B SB UL T F (N := N) Q FB A')
-    (R : OrdinaryModuleRealization O L J C D B SB UL T F Q FB A G)
-    (R' : OrdinaryModuleRealization O L J C D B SB UL T F Q FB A' G')
-    (H : OrdinaryCoefficientTransport O L J C D B SB UL T F Q FB f G G' R R')
-    (M : ModuliSimplexModuleSources F P A) (M' : ModuliSimplexModuleSources F P A') :
-    ∀ e : ((underivedModuliFunctor F P).obj A) _⦋0⦌,
-      IsGlueableVertex O L J C D B SB UL T F P Q FB A G R M e →
-      IsGlueableVertex O L J C D B SB UL T F P Q FB A' G' R' M'
-        (((underivedModuliFunctor F P).map f).app (op ⦋0⦌) e)
-
 /-- Naturality compares the computed full module-unit groupoid map and actual source X_f pullback.
 The native module extension and both geometric counit diagrams are supplied as source data, not the result. -/
 def_wanted native_ordinary_groupoid_coefficient_comparison {A A' : CommAlgCat.{u} B.ring} (f : A ⟶ A')

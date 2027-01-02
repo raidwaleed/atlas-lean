@@ -118,6 +118,7 @@ theorem detObjective_sub (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (
   set V := detValue M γ hM hγ0 hγ1 μ
   set V' := detValue M γ hM hγ0 hγ1 μ'
   set adv : S → ℝ := fun s ↦ qValue M γ V s (μ' s) - V s
+  set d := detOccupancy hM hγ0 hγ1 μ'
   have hK' := detKernel_mem hM μ'
   -- `V' - V` is the value of the advantages along `μ'`.
   have hdiff : V' - V = mrpValue (detKernel M μ') hK' hγ0 hγ1 adv := by
@@ -126,53 +127,29 @@ theorem detObjective_sub (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) (
       mrpValue_eq hK' hγ0 hγ1 (fun s ↦ M.reward s (μ' s)) s
     simp only [Pi.sub_apply, adv, qValue, detKernel, mul_sub, Finset.sum_sub_distrib]
     linear_combination e'
-  have h1 : ∀ s₀, ρ s₀ * (V' s₀ - V s₀) =
-      (1 - γ)⁻¹ * ∑ s, ρ s₀ * detOccupancy hM hγ0 hγ1 μ' s₀ s * adv s := by
-    intro s₀
-    have h := sum_visitation_mul hK' hγ0 hγ1 adv s₀
-    have hv : V' s₀ - V s₀ = mrpValue (detKernel M μ') hK' hγ0 hγ1 adv s₀ := by
-      rw [← hdiff]; rfl
-    have hs : ∑ s, ρ s₀ * detOccupancy hM hγ0 hγ1 μ' s₀ s * adv s =
-        ρ s₀ * ∑ s, visitation hK' hγ0 hγ1 s₀ s * adv s := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun s _ ↦ ?_
-      simp only [detOccupancy]
-      ring
-    have hγ : 1 - γ ≠ 0 := by linarith
-    rw [hv, hs, h]
-    field_simp
-  calc detObjective hM hγ0 hγ1 ρ μ' - detObjective hM hγ0 hγ1 ρ μ
-      = ∑ s₀, ρ s₀ * (V' s₀ - V s₀) := by
-        simp only [detObjective, ← Finset.sum_sub_distrib, mul_sub]
-        rfl
-    _ = ∑ s₀, (1 - γ)⁻¹ * ∑ s, ρ s₀ * detOccupancy hM hγ0 hγ1 μ' s₀ s * adv s :=
-        Finset.sum_congr rfl fun s₀ _ ↦ h1 s₀
-    _ = _ := by
-        rw [← Finset.mul_sum, Finset.sum_comm]
-        congr 1
-        refine Finset.sum_congr rfl fun s _ ↦ ?_
-        rw [Finset.sum_mul]
+  have h1 (s₀ : S) : V' s₀ - V s₀ = (1 - γ)⁻¹ * ∑ s, d s₀ s * adv s :=
+    (congrFun hdiff s₀).trans ((inv_mul_cancel_left₀ (sub_pos.2 hγ1).ne' _).symm.trans
+      (congrArg _ (sum_visitation_mul hK' hγ0 hγ1 adv s₀).symm))
+  simp only [detObjective, ← Finset.sum_sub_distrib, ← mul_sub]
+  change ∑ s₀, ρ s₀ * (V' s₀ - V s₀) = (1 - γ)⁻¹ * ∑ s, _ * adv s
+  simp only [h1, Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun s₀ _ ↦ by ring
 
 /-! ### The gradient -/
 
 omit [Fintype S] [DecidableEq S] [NormedAddCommGroup F] [NormedSpace ℝ F] in
 -- A continuous factor times a function that vanishes at the base point: the factor can be held
--- fixed (the same argument as a private lemma of the stochastic policy gradient module).
+-- fixed (the same argument as a lemma of the stochastic policy gradient module).
 private theorem hasFDerivAt_mul_of_eq_zero {g h : Θ → ℝ} {h' : Θ →L[ℝ] ℝ} {x : Θ}
     (hg : ContinuousAt g x) (hh : HasFDerivAt h h' x) (hh0 : h x = 0) :
     HasFDerivAt (fun y ↦ g y * h y) (g x • h') x := by
-  have hg0 : (fun y ↦ g y - g x) =o[𝓝 x] (fun _ ↦ (1 : ℝ)) :=
-    (isLittleO_one_iff ℝ).mpr (by
-      simpa only [sub_self] using hg.tendsto.sub (tendsto_const_nhds (x := g x)))
-  have hhO : h =O[𝓝 x] (fun y ↦ ‖y - x‖) := by
-    simpa only [hh0, sub_zero] using hh.isBigO_sub.norm_right
-  have he : (fun y ↦ (g y - g x) * h y) =o[𝓝 x] (fun y ↦ y - x) :=
-    (by simpa only [one_mul] using hg0.mul_isBigO hhO :
-      (fun y ↦ (g y - g x) * h y) =o[𝓝 x] (fun y ↦ ‖y - x‖)).of_norm_right
-  rw [hasFDerivAt_iff_isLittleO]
-  refine (he.add (hh.const_mul (g x)).isLittleO).congr_left fun y ↦ ?_
-  simp only [hh0, mul_zero]
-  ring
+  have he : (fun y ↦ (g y - g x) * h y) =o[𝓝 x] (fun y ↦ y - x) := by
+    simpa [hh0] using ((isLittleO_one_iff ℝ).2 (tendsto_sub_nhds_zero_iff.2 hg)).mul_isBigO
+      hh.isBigO_sub.norm_right
+  have h0 : HasFDerivAt (fun y ↦ (g y - g x) * h y) (0 : Θ →L[ℝ] ℝ) x :=
+    .of_isLittleO (by simpa [hh0] using he)
+  simpa [sub_mul] using h0.fun_add (hh.const_mul (g x))
 
 /-- **The deterministic policy gradient theorem.** Let $S$ be a finite set of states, $F$ a real
 normed space of actions, $r(s, a)$ the rewards and $P(s, a, y)$ the transition probabilities of a
@@ -211,33 +188,23 @@ theorem hasFDerivAt_detObjective (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : �
         (Dr s + γ • ∑ y, detValue M γ hM hγ0 hγ1 (μ θ₀) y • DP s y).comp (Dμ s)) θ₀ := by
   set V := detValue M γ hM hγ0 hγ1 (μ θ₀)
   -- The derivative of the action values in the action.
-  have hQ : ∀ s, HasFDerivAt (qValue M γ V s)
-      (Dr s + γ • ∑ y, V y • DP s y) (μ θ₀ s) := by
-    intro s
-    have h := (hr s).add ((HasFDerivAt.fun_sum (u := Finset.univ) fun y _ ↦
-      (hP s y).mul_const (V y)).const_mul γ)
-    exact h
+  have hQ (s) : HasFDerivAt (qValue M γ V s) (Dr s + γ • ∑ y, V y • DP s y) (μ θ₀ s) :=
+    (hr s).add ((HasFDerivAt.fun_sum fun y _ ↦ (hP s y).mul_const (V y)).const_mul γ)
   refine ⟨hQ, ?_⟩
   -- The occupancies are continuous in the parameter.
-  set g : S → Θ → ℝ := fun s θ ↦ ∑ s₀, ρ s₀ * detOccupancy hM hγ0 hγ1 (μ θ) s₀ s
-  have hK : ∀ s y, Tendsto (fun θ ↦ detKernel M (μ θ) s y) (𝓝 θ₀)
-      (𝓝 (detKernel M (μ θ₀) s y)) := fun s y ↦
-    (hP s y).continuousAt.tendsto.comp (hμ s).continuousAt.tendsto
-  have hg : ∀ s, ContinuousAt (g s) θ₀ := by
-    intro s
-    unfold ContinuousAt
-    refine tendsto_finsetSum _ fun s₀ _ ↦ (Tendsto.const_mul (ρ s₀) ?_)
+  have hg (s) : ContinuousAt (fun θ ↦ ∑ s₀, ρ s₀ * detOccupancy hM hγ0 hγ1 (μ θ) s₀ s) θ₀ := by
+    refine tendsto_finsetSum _ fun s₀ _ ↦ Tendsto.const_mul (ρ s₀) ?_
     simp only [detOccupancy, visitation]
     exact (tendsto_mrpValue_of_tendsto (fun θ ↦ detKernel_mem hM (μ θ))
-      (detKernel_mem hM (μ θ₀)) hγ0 hγ1 hK (Pi.single s 1) s₀).const_mul (1 - γ)
+      (detKernel_mem hM (μ θ₀)) hγ0 hγ1
+      (fun s y ↦ (hP s y).continuousAt.tendsto.comp (hμ s).continuousAt.tendsto)
+      (Pi.single s 1) s₀).const_mul (1 - γ)
   -- The advantages of the new actions vanish at `θ₀` and have the chain-rule derivative.
-  set h : S → Θ → ℝ := fun s θ ↦ qValue M γ V s (μ θ s) - V s
-  have hh : ∀ s, HasFDerivAt (h s) ((Dr s + γ • ∑ y, V y • DP s y).comp (Dμ s)) θ₀ :=
-    fun s ↦ by
-      have h1 := HasFDerivAt.comp (g := qValue M γ V s) (f := fun θ ↦ μ θ s) θ₀ (hQ s) (hμ s)
-      exact h1.sub_const (V s)
-  have hh0 : ∀ s, h s θ₀ = 0 := fun s ↦ by
-    simp only [h, V, qValue_detValue_self, sub_self]
+  have hh (s) : HasFDerivAt (fun θ ↦ qValue M γ V s (μ θ s) - V s)
+      ((Dr s + γ • ∑ y, V y • DP s y).comp (Dμ s)) θ₀ :=
+    (HasFDerivAt.comp (g := qValue M γ V s) (f := fun θ ↦ μ θ s) θ₀ (hQ s) (hμ s)).sub_const (V s)
+  have hh0 (s) : qValue M γ V s (μ θ₀ s) - V s = 0 := by
+    simp only [V, qValue_detValue_self, sub_self]
   have hsum := (HasFDerivAt.fun_sum (u := Finset.univ) fun s _ ↦
     hasFDerivAt_mul_of_eq_zero (hg s) (hh s) (hh0 s)).const_mul ((1 - γ)⁻¹)
   rw [← hasFDerivAt_sub_const_iff (detObjective hM hγ0 hγ1 ρ (μ θ₀))]

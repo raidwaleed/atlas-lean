@@ -8,19 +8,37 @@ $$ F(x) = \frac{\nu}{\gamma x}. $$
 
 Without the normalization $a_0 = 1$ the result reads $F(x) = \nu/(\lambda_0 x)$: each period with $k$ surviving lineages carries $\nu/\lambda_0$ expected mutations, each above frequency $x$ with probability $(1-x)^{k-1}$. (The source writes $\nu/(\gamma x)$ and a Yule rate $\gamma$ without fixing $a_0 = 1$, which is correct only when $a_0 = 1$.)
 
-**Theorem 2 (sample spectrum).** Consider a Moran model whose population size $t$ units before the present is $N(t) = N e^{-\gamma t}$, with neutral mutation rate $\nu$, and let $\eta_{n,m}$ be the number of segregating sites at which exactly $m$ of $n$ sampled individuals carry the mutant base. As $N \to \infty$,
+**Theorem 2 (sample singletons).** Consider a Moran model whose population size $t$ units before the present is $N(t) = N e^{-\gamma t}$, with neutral mutation rate $\nu$, and let $\eta_{n,m}$ be the number of segregating sites at which exactly $m$ of $n$ sampled individuals carry the mutant base. As $N \to \infty$,
 
-$$ \mathbb E\,\eta_{n,m} \to \frac{n\nu}{\gamma}\cdot\frac{1}{m(m-1)} \quad (2 \le m < n), \qquad \mathbb E\,\eta_{n,1} \sim \frac{n\nu}{\gamma}\,\log(N\gamma). $$
+$$ \mathbb E\,\eta_{n,1} \sim \frac{n\nu}{\gamma}\,\log(N\gamma). $$
 
 **Theorem 3 (finite-size singletons).** The number of singletons is better approximated, for finite $N$, by
 
 $$ \mathbb E\,\eta_{n,1} \approx \frac{\nu}{\gamma}\sum_{k=1}^{N\gamma} \frac{n}{n+k}\cdot\frac{k}{n+k-1}. $$
 
-In contrast with the constant-size neutral spectrum $\mathbb E\,\eta_{n,m} = 2N\nu/m$, the non-singleton classes stay bounded as the final population grows, the sample size $n$ takes the place of the population size, and the spectrum decays like $1/m^2$.
+## Remarks
+
+The source's claims beyond the statement above.
+
+For the model of Theorem 2, the source also gives a limit for the other classes: as $N \to \infty$,
+
+$$ \mathbb E\,\eta_{n,m} \to \frac{n\nu}{\gamma}\cdot\frac{1}{m(m-1)} \quad (2 \le m < n). $$
+
+(Durrett, arXiv:1302.2742, Section 1.1, Theorem 2, Eq. (5).)
+
+This limit fails if $\nu > 0$ and the genealogy of the sample is Kingman's coalescent with the change of time given under Expansion, so that each pair of lineages merges at rate $1/N(t)$: for $n = 3$ and $m = 2$ the expected number then satisfies $\mathbb E\,\eta_{3,2} \to \tfrac32\log 3\cdot\nu/\gamma$, while the formula gives $\tfrac32\,\nu/\gamma$. Nothing is claimed here about other Moran models. Under Expansion the formula comes from sampling the population spectrum of Theorem 1, which is that of a branching process, not from this genealogy.
+
+The source points out that, for a fixed sample size, the expected sizes of these classes stay bounded however large the final population is, and that the sample size takes the place that the population size has in its formula (4).
+
+(Durrett, arXiv:1302.2742, Section 1.1, after Theorem 2.) Formula (4) there reads:
+
+$\mathbb E\,\eta_{n,m} = 2N\nu/m$ for $1 \le m < n$, in a Moran model of constant size $N$.
+
+(Durrett, arXiv:1302.2742, Section 1.1, before Theorem 2.)
 
 ## Expansion
 
-Since each cell alive at time $t$ independently founds a surviving family with probability $\gamma$, it suffices to study mutations inside the Yule process $Y_0$. A mutation arising when the Yule process has $k$ individuals is inherited by a fraction of the eventual population that is asymptotically $\mathrm{Beta}(1, k-1)$-distributed, so it exceeds frequency $x$ with probability $(1-x)^{k-1}$; summing these geometric terms over the successive Yule population sizes, weighted by the mutation input per size, gives the $1/x$ law. Sampling $n$ individuals binomially from the population spectrum and using $\int_0^1 x^a(1-x)^b\,dx = a!\,b!/(a+b+1)!$ gives $\binom{n}{m}\int_0^1 x^{m}(1-x)^{n-m}\,\frac{\nu}{\gamma x^2}\,dx = \frac{n\nu}{\gamma m(m-1)}$ for $m \ge 2$. For $m = 1$ the integral diverges at $x = 0$, reflecting the nearly star-shaped genealogy: the time for the process to reach size $N$ is about $\gamma^{-1}\log(N\gamma)$, and each of the $n$ external branches has this length, giving $n\nu\gamma^{-1}\log(N\gamma)$ singletons; truncating the Yule sum at $N\gamma$ individuals yields Theorem 3. Running time at rate $1/N(s)$ maps the sample genealogy to Kingman's coalescent, which links these results to the general Griffiths–Tavaré formula for variable population size.
+Since each cell alive at time $t$ independently founds a surviving family with probability $\gamma$, it suffices to study mutations inside the Yule process $Y_0$. A mutation arising when the Yule process has $k$ individuals is inherited by a fraction of the eventual population that is asymptotically $\mathrm{Beta}(1, k-1)$-distributed for $k \ge 2$ and equal to $1$ for $k = 1$, so it exceeds frequency $x$ with probability $(1-x)^{k-1}$; summing these geometric terms over the successive Yule population sizes, weighted by the mutation input per size, gives the $1/x$ law. Sampling $n$ individuals binomially from the population spectrum and using $\int_0^1 x^a(1-x)^b\,dx = a!\,b!/(a+b+1)!$ gives $\binom{n}{m}\int_0^1 x^{m}(1-x)^{n-m}\,\frac{\nu}{\gamma x^2}\,dx = \frac{n\nu}{\gamma m(m-1)}$ for $m \ge 2$. For $m = 1$ the integral diverges at $x = 0$, reflecting the nearly star-shaped genealogy: the time for the process to reach size $N$ is about $\gamma^{-1}\log(N\gamma)$, and each of the $n$ external branches has this length, giving $n\nu\gamma^{-1}\log(N\gamma)$ singletons; truncating the Yule sum at $N\gamma$ individuals yields Theorem 3. Running time at rate $1/N(s)$ maps the sample genealogy to Kingman's coalescent, which links these results to the general Griffiths–Tavaré formula for variable population size.
 
 ## Sources
 

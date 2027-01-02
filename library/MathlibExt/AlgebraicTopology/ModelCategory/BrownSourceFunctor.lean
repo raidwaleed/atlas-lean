@@ -14,11 +14,14 @@ public import Mathlib.AlgebraicTopology.ModelCategory.BrownLemma
 /-!
 # Brown's lemma for source and target functors
 
-A functor `F : Cᵒᵖ ⥤ D` between model categories sends weak equivalences
+For a model category `C`, a functor `F : Cᵒᵖ ⥤ D` sends weak equivalences
 between cofibrant objects to weak equivalences if it sends every trivial
-cofibration to a weak equivalence. The proof uses the cofibrant Brown
-factorization and its section. Dually, a covariant functor that sends trivial fibrations to weak
-equivalences sends weak equivalences between fibrant objects to weak equivalences.
+cofibration with cofibrant source to a weak equivalence. The proof uses the cofibrant Brown
+factorization and its section. Dually, a covariant functor that sends trivial fibrations with
+fibrant target to weak equivalences sends weak equivalences between fibrant objects to weak
+equivalences. The target `D` is only a category with weak equivalences satisfying
+two-out-of-three and containing the identities; functors between model categories, sending every
+trivial cofibration (respectively trivial fibration) to a weak equivalence, are a special case.
 
 ## References
 
@@ -35,14 +38,18 @@ open CategoryTheory HomotopicalAlgebra
 namespace HomotopicalAlgebra
 
 variable {C : Type uC} [Category.{vC} C] [ModelCategory C]
-  {D : Type uD} [Category.{vD} D] [ModelCategory D]
+  {D : Type uD} [Category.{vD} D] [CategoryWithWeakEquivalences D]
+  [(weakEquivalences D).HasTwoOutOfThreeProperty] [(weakEquivalences D).ContainsIdentities]
 
-/-- A functor `F : Cᵒᵖ ⥤ D` between model categories that sends the opposite of
-every trivial cofibration of `C` to a weak equivalence sends the opposite of
-every weak equivalence between cofibrant objects of `C` to a weak equivalence. -/
+/-- Let `C` be a model category. A functor `F : Cᵒᵖ ⥤ D`, into a category with weak equivalences
+satisfying two-out-of-three and containing the identities, that sends the opposite of every trivial
+cofibration of `C` with cofibrant source to a weak equivalence sends the opposite of every weak
+equivalence between cofibrant objects of `C` to a weak equivalence. A functor between model
+categories that sends the opposite of every trivial cofibration to a weak equivalence is a special
+case. -/
 theorem sourceFunctor_weak_of_trivialCofibrations
     (F : Cᵒᵖ ⥤ D)
-    (hF : ∀ {X Y : C} (i : X ⟶ Y) [Cofibration i] [WeakEquivalence i],
+    (hF : ∀ {X Y : C} (i : X ⟶ Y) [Cofibration i] [WeakEquivalence i] [IsCofibrant X],
       WeakEquivalence (F.map i.op))
     {X Y : C} (p : X ⟶ Y) [WeakEquivalence p] [IsCofibrant X] [IsCofibrant Y] :
     WeakEquivalence (F.map p.op) := by
@@ -57,11 +64,14 @@ theorem sourceFunctor_weak_of_trivialCofibrations
   rw [hfac, F.map_comp]
   infer_instance
 
-/-- A functor sending trivial fibrations to weak equivalences also sends weak equivalences
-between fibrant objects to weak equivalences. -/
+/-- Let `C` be a model category. A functor `F : C ⥤ D`, into a category with weak equivalences
+satisfying two-out-of-three and containing the identities, sending trivial fibrations with fibrant
+target to weak equivalences also sends weak equivalences between fibrant objects to weak
+equivalences. A functor between model categories sending every trivial fibration to a weak
+equivalence is a special case. -/
 theorem targetFunctor_weak_of_trivialFibrations
     (F : C ⥤ D)
-    (hF : ∀ {X Y : C} (p : X ⟶ Y) [Fibration p] [WeakEquivalence p],
+    (hF : ∀ {X Y : C} (p : X ⟶ Y) [Fibration p] [WeakEquivalence p] [IsFibrant Y],
       WeakEquivalence (F.map p))
     {X Y : C} (p : X ⟶ Y) [WeakEquivalence p] [IsFibrant X] [IsFibrant Y] :
     WeakEquivalence (F.map p) := by

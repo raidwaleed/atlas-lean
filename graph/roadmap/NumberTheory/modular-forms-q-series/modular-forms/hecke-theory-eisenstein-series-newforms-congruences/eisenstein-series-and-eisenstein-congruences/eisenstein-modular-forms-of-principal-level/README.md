@@ -12,5 +12,5 @@ Multiplying a primitive row $(c,d)$ by a determinant-one integer matrix permutes
 
 ## In Mathlib
 
-- [`eisensteinSeries`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ModularForms/EisensteinSeries/Defs.lean#L202 "eisensteinSeries") — the underlying function is the sum over primitive pairs in the chosen residue class.
-- [`EisensteinSeries.eisensteinSeries_slash_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ModularForms/EisensteinSeries/Defs.lean#L204 "EisensteinSeries.eisensteinSeries_slash_apply") — a slash transformation changes the residue class by right multiplication.
+- [`eisensteinSeries`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ModularForms/EisensteinSeries/Defs.lean#L206 "eisensteinSeries") — the underlying function is the sum over primitive pairs in the chosen residue class.
+- [`EisensteinSeries.eisensteinSeries_slash_apply`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ModularForms/EisensteinSeries/Defs.lean#L208 "EisensteinSeries.eisensteinSeries_slash_apply") — a slash transformation changes the residue class by right multiplication.

@@ -184,46 +184,18 @@ private lemma fiber {d o : Type*} [Fintype d] [DecidableEq d] [DecidableEq o]
 
 /-! ## B. A binary pair test with many boxes -/
 
-private lemma isolate {n : ℕ} (i j : Fin n) (hij : i ≠ j) (f : Fin n → ℂ) :
-    ∏ k, f k = (∏ k ∈ (univ.erase i).erase j, f k) * f j * f i := by
-  rw [prod_erase_mul _ _ (mem_erase.mpr ⟨hij.symm, mem_univ _⟩),
-    prod_erase_mul _ _ (mem_univ _)]
-
-/-- One-site transition weight restricted to a fixed box at two distinguished sites. -/
-private def pin {n m : ℕ} (i j : Fin n) (b : Fin m) (w : Fin m → ℂ) (k : Fin n)
-    (u : Fin m) :=
-  if k = i ∨ k = j then (if u = b then w u else 0) else w u
-
-private lemma rest {n : ℕ} (i j : Fin n) {k : Fin n} (hk : k ∈ (univ.erase i).erase j) :
-    ¬ (k = i ∨ k = j) := by
-  simpa [mem_erase] using
-    And.intro (mem_erase.mp (mem_erase.mp hk).2).1 (mem_erase.mp hk).1
-
-private lemma both {n m : ℕ} (i j : Fin n) (hij : i ≠ j) (b : Fin m) (w : Fin m → ℂ)
-    (x : Fin n → Fin m) :
-    (∏ k, pin i j b w k (x k)) = if x i = b ∧ x j = b then ∏ k, w (x k) else 0 := by
-  rw [isolate i j hij, isolate i j hij (fun k ↦ w (x k))]
-  have e :
-    (∏ k ∈ (univ.erase i).erase j, pin i j b w k (x k)) =
-      ∏ k ∈ (univ.erase i).erase j, w (x k) :=
-    prod_congr rfl fun k hk ↦ by simp [pin, rest i j hk]
-  rw [e]; simp [pin]; split_ifs <;> simp_all
-
 private lemma singleSum {n m : ℕ} (i j : Fin n) (hij : i ≠ j) (b : Fin m)
     (w : Fin m → ℂ) :
     (∑ x : Fin n → Fin m, if x i = b ∧ x j = b then ∏ k, w (x k) else 0) =
       (∑ u, w u) ^ (n - 2) * w b ^ 2 := by
-  simp_rw [← both i j hij]; rw [← Fintype.prod_sum, isolate i j hij]
-  have e :
-    (∏ k ∈ (univ.erase i).erase j, ∑ u, pin i j b w k u) = (∑ u, w u) ^ (n - 2) := by
-    calc
-      _ = ∏ _k ∈ (univ.erase i).erase j, ∑ u, w u :=
-        prod_congr rfl fun k hk ↦ by simp [pin, rest i j hk]
-      _ = _ := by
-        rw [prod_const, card_erase_of_mem (mem_erase.mpr ⟨hij.symm, mem_univ _⟩),
-          card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
-        rfl
-  rw [e]; simp [pin, pow_two, mul_assoc]
+  have e (k : Fin n) : (∑ u, if k ∈ ({i, j} : Finset _) → u = b then w u else 0) =
+      if k ∈ ({i, j} : Finset _) then w b else ∑ u, w u := by split_ifs with h <;> simp [h]
+  have h := Fintype.prod_sum fun (k : Fin n) u ↦
+    if k ∈ ({i, j} : Finset _) → u = b then w u else 0
+  simp_rw [e, Fintype.prod_ite_zero, prod_ite, prod_const, filter_mem_eq_inter,
+    ← sdiff_eq_filter, card_sdiff_of_subset (subset_univ _), univ_inter,
+    card_pair_eq_two_iff.mpr hij, card_univ, Fintype.card_fin] at h
+  simpa [or_imp, forall_and, mul_comm] using h.symm
 
 private lemma together {n m : ℕ} (i j : Fin n) (hij : i ≠ j) (w : Fin m → ℂ) :
     (∑ x : Fin n → Fin m, if x i = x j then ∏ k, w (x k) else 0) =
@@ -342,32 +314,8 @@ private lemma collision {n m : ℕ} [NeZero m] (hm : 1 < m) (i j : Fin n) (hij :
     rw [fiber]; simp only [sameBox, decide_eq_true_eq, particle]
     rw [together i j hij, (wtot m hm).2, mul_zero]
   refine ⟨h, ?_⟩
-  have su :
-    transition (productState n m false) (productState n m true)
-          (fiberProjector (sameBox i j) false) +
-        transition (productState n m false) (productState n m true)
-          (fiberProjector (sameBox i j) true) =
-      (∑ u, w m u) ^ n := by
-    rw [fiber, fiber, ← Finset.sum_add_distrib, Fintype.sum_pow]
-    apply sum_congr rfl; intro x _; rw [particle]; cases sameBox i j x <;> simp
-  simpa [h] using su
-
-private lemma pairprobs {n m : ℕ} [NeZero m] (hm : 1 < m) (i j : Fin n) (hij : i ≠ j) :
-    let x := productState n m false
-    let y := productState n m true
-    let P := fiberProjector (sameBox (m := m) i j)
-    ∃ h : 0 < totalWeight x y P,
-      (conditionalLaw x y P h true : ℝ) = 0 ∧ (conditionalLaw x y P h false : ℝ) = 1 := by
-  dsimp only; obtain ⟨e, f⟩ := collision hm i j hij; dsimp only at e f
-  have hp : 0 < Complex.normSq ((∑ u, w m u) ^ n) :=
-    Complex.normSq_pos.mpr (pow_ne_zero _ (wtot m hm).1)
-  have hd :
-    totalWeight (productState n m false) (productState n m true) (fiberProjector (sameBox i j)) =
-      Complex.normSq ((∑ u, w m u) ^ n) :=
-    by simp [totalWeight, e, f]
-  refine ⟨hd ▸ hp, ?_, ?_⟩ <;> change Complex.normSq _ / totalWeight _ _ _ = _
-  · rw [e]; simp
-  · rw [f, hd, div_self hp.ne']
+  rw [← add_zero (transition _ _ _), ← h, fiber, fiber, ← Finset.sum_add_distrib, Fintype.sum_pow]
+  apply sum_congr rfl; intro x _; rw [particle]; cases sameBox i j x <;> simp
 
 /-- **Binary pigeonhole effect.** For $N>M\ge2$, every definite configuration of $N$
 particles in $M$ boxes has a collision. Yet, for each fixed pair of distinct particles, if
@@ -397,7 +345,10 @@ theorem binary_exclusion {n m : ℕ} [NeZero m] (hm : 1 < m) (hn : m < n) :
   · intro x
     obtain ⟨i, j, ne, eq⟩ := Fintype.exists_ne_map_eq_of_card_lt x (by simpa using hn)
     exact ⟨i, j, ne, by simp [sameBox, eq]⟩
-  · intro i j hij; exact ⟨(collision hm i j hij).1, pairprobs hm i j hij⟩
+  · intro i j hij; obtain ⟨e, f⟩ := collision hm i j hij
+    have hp := Complex.normSq_pos.mpr (pow_ne_zero n (wtot m hm).1)
+    refine ⟨e, by simpa [totalWeight, e, f] using hp, ?_⟩
+    simp [abl_rule, totalWeight, e, f, (wtot m hm).1]
 
 /-! ## C. Measuring three parities together -/
 

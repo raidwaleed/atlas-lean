@@ -136,7 +136,7 @@ private instance instWAComplete (w : Wt n) : CompleteSpace (WA w) :=
 variable {w w₁ w₂ w₃ : Wt n}
 
 /-- The stored family of an element. -/
-private def raw (f : WA w) : (Fin n → ℤ) → CK n :=
+private noncomputable def raw (f : WA w) : (Fin n → ℤ) → CK n :=
   ((show lp (fun _ : Fin n → ℤ => CK n) 1 from f) : ∀ _, CK n)
 
 /-- The coefficients of an element of the Wiener space. -/
@@ -435,8 +435,8 @@ private theorem integral_mFourier (k : Fin n → ℤ) :
 private theorem mFourier_coe (m : Fin n → ℤ) (θ : Fin n → ℝ) :
     UnitAddTorus.mFourier m (fun i => ((θ i : ℝ) : UnitAddCircle)) =
       chr m (fun i => 2 * Real.pi * θ i) := by
-  change ∏ i, fourier (m i) ((θ i : ℝ) : UnitAddCircle) = _
-  simp only [fourier_coe_apply]
+  change ∏ i, AddCircle.fourier (m i) ((θ i : ℝ) : UnitAddCircle) = _
+  simp only [AddCircle.fourier_coe_apply]
   rw [← Complex.exp_sum, chr, Finset.mul_sum]
   congr 1
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -2984,9 +2984,9 @@ private theorem asm_apply (a b : Fin n → F) (σ τ : Fin n → ℝ) :
   simp [asm]
 
 private theorem asm_eq (a b : Fin n → F) : asm a b =
-    ∑ j, (ContinuousLinearMap.smulRightL ℝ _ F ((ContinuousLinearMap.proj (R := ℝ)
+    ∑ j, (ContinuousLinearMap.smulRightL ℝ ℝ ℝ _ F ((ContinuousLinearMap.proj (R := ℝ)
       (φ := fun _ : Fin n => ℝ) j).comp (ContinuousLinearMap.fst ℝ _ _)) (a j) +
-      ContinuousLinearMap.smulRightL ℝ _ F ((ContinuousLinearMap.proj (R := ℝ)
+      ContinuousLinearMap.smulRightL ℝ ℝ ℝ _ F ((ContinuousLinearMap.proj (R := ℝ)
         (φ := fun _ : Fin n => ℝ) j).comp (ContinuousLinearMap.snd ℝ _ _)) (b j)) := by
   refine ContinuousLinearMap.ext fun p => ?_
   obtain ⟨σ, τ⟩ := p
@@ -3000,7 +3000,7 @@ private theorem hasFDerivAt_of_partials₂ {g : (Fin n → ℝ) × (Fin n → �
     (h2 : ∀ p ∈ O, ∀ j, HasDerivAt (fun t => g (p.1, Function.update p.2 j t)) (b j p) (p.2 j))
     (ha : ∀ j, ContinuousOn (a j) O) (hb : ∀ j, ContinuousOn (b j) O) {p} (hp : p ∈ O) :
     HasFDerivAt g (asm (fun j => a j p) fun j => b j p) p := by
-  have hL (j : Fin n) := (ContinuousLinearMap.smulRightL ℝ (Fin n → ℝ) F
+  have hL (j : Fin n) := (ContinuousLinearMap.smulRightL ℝ ℝ ℝ (Fin n → ℝ) F
     (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j)).continuous
   exact (hasStrictFDerivAt_uncurry_coprod (𝕜 := ℝ) (u := p) (f := fun s θ => g (s, θ))
     (f₁ := fun s θ => ∑ j, (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) j).smulRight

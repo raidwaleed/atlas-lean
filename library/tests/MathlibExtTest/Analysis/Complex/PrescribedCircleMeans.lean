@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Analysis.Complex.PrescribedCircleMeans
 import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
+import Mathlib.Analysis.Calculus.FDeriv.Pow
 
 open Complex Set Metric intervalIntegral MathlibExt.CirclePathMean
 

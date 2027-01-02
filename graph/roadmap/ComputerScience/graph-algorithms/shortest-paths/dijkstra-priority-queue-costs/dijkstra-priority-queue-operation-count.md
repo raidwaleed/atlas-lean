@@ -19,6 +19,14 @@ This run completes and returns a result whose [counts](counts.md) satisfy:
 
 The table count does not include the final copy of the distances into the result. The bounds hold for every valid queue, independently of its implementation.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+**Arbitrary nonnegative weights.** Run Dijkstra's algorithm on a directed graph with $n$ vertices, $m$ arcs and nonnegative weights, as a client of an indexed minimum-priority queue on the vertices, a table of tentative distances and the adjacency lists. Independently of the queue implementation, it performs at most $n$ insertions, at most $n$ extract-min operations, at most $m$ decrease-key operations and $O(n + m)$ table and graph queries. Hence if an implementation charges (possibly amortized) costs $c_{\mathrm{ins}}$, $c_{\mathrm{ext}}$, $c_{\mathrm{dec}}$, the total cost is at most $n(c_{\mathrm{ins}} + c_{\mathrm{ext}}) + m\, c_{\mathrm{dec}} + O(n + m)$.
+
+See also [Dijkstra's finite distances are realized by walks](../dijkstra-s-algorithm/dijkstra-distance-realized.md) and [Decrease-key in an indexed minimum queue](../../../data-structures/heaps-and-priority-queues/indexed-minimum-priority-queue/decrease-key.md).
+
 ## Sources
 
 - E. W. Dijkstra, "A Note on Two Problems in Connexion with Graphs", Numerische Mathematik 1, 1959.

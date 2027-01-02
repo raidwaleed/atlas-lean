@@ -10,14 +10,6 @@ $$
 
 The choice of a reference person is distinct from the weighting over tissues. The quantity supports comparisons in radiation protection. It does not retain the dose distribution among organs or substitute for an individual assessment using organ doses, age, and other relevant characteristics.
 
-## Depends on
-
-- [Equivalent dose in a tissue or organ](equivalent-dose-in-a-tissue.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.), [*Nuclear Medicine Physics: A Handbook for Teachers and Students*](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf), IAEA (2014), §3.2.3.2, equation (3.3).

@@ -12,7 +12,8 @@ In particular, testing global consequence for this logic on the product frames g
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Product Logic](../product-logic.md)
+- [Frame](../frame-2.md)
 - [Global consequence for bimodal logics and frame classes](global-consequence-for-bimodal-logics.md)
 
 ## Proof depends on

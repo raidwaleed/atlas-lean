@@ -16,11 +16,11 @@ The node needs: the result for i.i.d. noise first, where the real and imaginary 
 
 ## Depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 
 ## Proof depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Mean-square convergence of the causal AR(1) series](../ar1-mean-square-convergence.md)
 - [Thomson's multitaper spectral estimator](../../../../InformationTheory/signal-processing/neural-time-frequency-and-spectral-analysis/thomson-multitaper-spectral-estimator.md)
 - [Lindeberg–Feller central limit theorem](../../../central-limit-theorems/lindeberg-feller-central-limit-theorem/lindeberg-feller-clt-triangular.md)
 

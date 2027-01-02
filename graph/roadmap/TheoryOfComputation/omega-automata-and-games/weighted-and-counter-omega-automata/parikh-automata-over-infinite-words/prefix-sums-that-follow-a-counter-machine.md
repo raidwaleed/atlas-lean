@@ -1,6 +1,6 @@
 # Prefix sums that follow a counter machine
 
-Let $M$ be a [deterministic counter machine](../../../equivalence-of-models/counter-machines/infinite-runs-from-arbitrary-configurations.md) with $k\ge1$ counters. Let $\varepsilon_1,\dots,\varepsilon_k$ be the unit vectors of $\mathbb N^k$. The automaton $\mathcal S_M$ reads words over the alphabet $\{+,-,0\}$. Each of its transitions has a letter and is labelled with a vector $(s,I,D)\in\mathbb N^{1+k+k}$, which is not part of the input. Its states are the pairs $(q,e)$ of a line $q$ of $M$ and a number $e\in\{0,\dots,k\}$. In a state $(q,e)$ it has the following transitions, where $[x]\in\{0,\dots,k\}$ is the residue of $x$ modulo $k+1$:
+Let $M$ be a [deterministic counter machine](../../../equivalence-of-models/counter-machines/arbitrary-initial-lines-cannot-fake-an-infinite-run-in-the-bounded-simulator.md) with $k\ge1$ counters. Let $\varepsilon_1,\dots,\varepsilon_k$ be the unit vectors of $\mathbb N^k$. The automaton $\mathcal S_M$ reads words over the alphabet $\{+,-,0\}$. Each of its transitions has a letter and is labelled with a vector $(s,I,D)\in\mathbb N^{1+k+k}$, which is not part of the input. Its states are the pairs $(q,e)$ of a line $q$ of $M$ and a number $e\in\{0,\dots,k\}$. In a state $(q,e)$ it has the following transitions, where $[x]\in\{0,\dots,k\}$ is the residue of $x$ modulo $k+1$:
 
 - if line $q$ adds one to the counter $c$ and goes to line $q'$: with the letter $+$ and the vector $([-e],\varepsilon_c,0)$ to $(q',0)$;
 - if line $q$ tests the counter $c$: with the letter $0$ and the vector $([c-e],0,0)$ to $(q_0,c)$, where $q_0$ is the line for the value zero, and with the letter $-$ and the vector $([-e],0,\varepsilon_c)$ to $(q_1,0)$, where $q_1$ is the line after the subtraction;
@@ -22,7 +22,7 @@ Consider an infinite run of $\mathcal S_M$ with the states $(q_n,e_n)$, $n\ge0$,
 ## Depends on
 
 - [Parikh automata over infinite words](parikh-automata-over-infinite-words.md)
-- [Counter machines and their configurations](../../../equivalence-of-models/counter-machines/infinite-runs-from-arbitrary-configurations.md)
+- [Counter machines and their configurations](../../../equivalence-of-models/counter-machines/arbitrary-initial-lines-cannot-fake-an-infinite-run-in-the-bounded-simulator.md)
 - [Semilinear set](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 
 ## Proof depends on

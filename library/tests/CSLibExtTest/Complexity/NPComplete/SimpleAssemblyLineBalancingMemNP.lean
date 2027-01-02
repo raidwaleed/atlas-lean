@@ -24,6 +24,11 @@ open MetaMathlibExt.BitstringEncoding
 example : simpleAssemblyLineBalancingDec ∈ Cslib.Complexity.NP :=
   simpleAssemblyLineBalancing_mem_NP
 
+-- Run the decoded check with the same pairing and rejection on decode failure as
+-- `mem_NP_of_polyRaw`, so the tests also exercise malformed inputs.
+private def verify (p : List Bool × List Bool) : Bool :=
+  (bitDecode (delimit p.1 ++ p.2)).elim false check
+
 -- Two tasks of time `1` with the arc `0 → 1`, both at station `0`, with ranks `0, 1`; the row of
 -- each task lists the times `1, 1` of the tasks at its station.
 private def chain : Cert := ([0, 0], [0, 1], [0, 1], [[1, 1], [1, 1]])

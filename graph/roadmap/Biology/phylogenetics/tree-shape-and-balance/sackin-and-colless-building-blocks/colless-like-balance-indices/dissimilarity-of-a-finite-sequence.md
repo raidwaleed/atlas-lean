@@ -1,22 +1,12 @@
 # Dissimilarity of a finite sequence
 
-A *dissimilarity* is a map $D$ from the non-empty finite sequences of real numbers to $\mathbb R_{\ge 0}$ that is invariant under permuting the entries, $D(x_1, \dots, x_k) = D(x_{\sigma(1)}, \dots, x_{\sigma(k)})$ for every permutation $\sigma$, and vanishes exactly on constant sequences: $D(x_1, \dots, x_k) = 0$ if and only if $x_1 = \dots = x_k$. Examples are the mean deviation from the median, the sample variance and the sample standard deviation of $x = (x_1, \dots, x_k)$:
+A *dissimilarity* is a real-valued function $D$ on the finite sequences of real numbers with the following properties. Its value at the empty sequence plays no role.
 
-$$
-\mathrm{MDM}(x) = \frac1k\sum_{i=1}^k |x_i - \operatorname{Median}(x)|,\qquad
-\mathrm{var}(x) = \frac{1}{k-1}\sum_{i=1}^k (x_i - \bar x)^2 \ \text{for } k \ge 2,\qquad
-\mathrm{sd}(x) = \sqrt{\mathrm{var}(x)},
-$$
+- For every non-empty sequence, $D(x_1, \dots, x_k) \ge 0$.
+- $D$ is invariant under permuting the entries: $D(x_1, \dots, x_k) = D(x_{\sigma(1)}, \dots, x_{\sigma(k)})$ for every sequence and every permutation $\sigma$ of $\{1, \dots, k\}$.
+- $D$ vanishes exactly on constant sequences: for every non-empty sequence, $D(x_1, \dots, x_k) = 0$ if and only if $x_1 = \dots = x_k$.
 
-with $\bar x$ the mean, and with the convention $\mathrm{var}(x) = \mathrm{sd}(x) = 0$ for a single entry ($k = 1$), where the sample formula has the denominator $0$. With this convention all three are dissimilarities; it is the convention of `sampleVar` and `sampleSd` in the library module `library/Domains/Biology/Phylogenetics/CollessLikeIndices.lean`, where `isDissimilarity_mdm_sampleSd_sampleVar` states that they are dissimilarities.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+See [Mean deviation from the median, sample variance and sample standard deviation as dissimilarities](three-dissimilarities.md).
 
 ## Sources
 

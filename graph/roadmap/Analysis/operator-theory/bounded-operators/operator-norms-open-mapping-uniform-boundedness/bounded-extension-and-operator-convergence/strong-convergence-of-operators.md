@@ -9,4 +9,4 @@ Let $X$ and $Y$ be normed spaces over the same field $\mathbb{R}$ or $\mathbb{C}
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Definition 5.44 (strong convergence), §5.5, p. 111, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Definition 5.44 (strong convergence), §5.5, p. 111, in chapter 5.

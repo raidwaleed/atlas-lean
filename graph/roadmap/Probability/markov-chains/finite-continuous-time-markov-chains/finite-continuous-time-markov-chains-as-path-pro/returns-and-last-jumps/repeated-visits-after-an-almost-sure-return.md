@@ -6,6 +6,12 @@ If $\mathbb P_i(\exists n\ge 1 : Y_n=i)=1$, then
 
 $$\mathbb P_i(\{n\ge 1:Y_n=i\}\text{ is infinite})=1.$$
 
+## Proof sketch
+
+One proof uses:
+
+- [Markov property in set-integral form](../../../markov-and-strong-markov-properties/markov-set-integral-shift.md): the law of the future on events determined by a finite history.
+
 ## Sources
 
 - J. R. Norris, *Markov Chains*, Cambridge University Press (1997), §1.5, definition of recurrence and Theorem 1.5.3(i).

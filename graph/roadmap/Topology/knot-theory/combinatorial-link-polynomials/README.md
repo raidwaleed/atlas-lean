@@ -2,6 +2,9 @@
 
 State-sum construction of the Kauffman bracket, writhe normalization, the Jones polynomial and its skein characterization, and the Kauffman-Murasugi-Thistlethwaite theorems on reduced alternating diagrams and crossing number. Builds directly on [Knot diagrams](../knot-diagrams/README.md) and [Knots, links and ambient isotopy](../knots-links-and-ambient-isotopy/README.md).
 
+Mathematics Subject Classification (MSC2020): 57K14.
+
+- [Polynomial invariants of knots and links: core results](polynomial-invariants-of-knots-core-results.md)
 - [Oriented link diagram, crossing sign, and writhe](oriented-link-diagram-and-crossing-sign.md)
 - [Replacing an oriented local diagram inside a disk](replacing-an-oriented-local-diagram-in-a-disk.md)
 - [Oriented types of the Reidemeister moves](oriented-types-of-the-reidemeister-moves.md)
@@ -16,6 +19,9 @@ State-sum construction of the Kauffman bracket, writhe normalization, the Jones 
 - [Ambient-isotopy invariance of the writhe-normalized Kauffman polynomial](writhe-normalized-kauffman-polynomial.md)
 - [Jones polynomial of an oriented link](jones-polynomial.md)
 - [Jones skein relation, uniqueness, and basic symmetries](jones-skein-relation-and-uniqueness.md)
+- [Alexander module and Alexander polynomial of a knot](alexander-module-and-polynomial.md)
+- [The Alexander polynomial of a knot from a Seifert matrix](alexander-polynomial-from-a-seifert-matrix.md)
+- [The breadth of the Alexander polynomial and the Seifert genus](alexander-polynomial-breadth-and-seifert-genus.md)
 - [Reduced alternating diagrams and adequate link diagrams](reduced-alternating-diagram-and-adequate-states.md)
 - [Kauffman bracket span inequality and alternating equality](kauffman-bracket-span-bound.md)
 - [Kauffman-Murasugi-Thistlethwaite crossing-number theorem (First Tait Conjecture)](kauffman-murasugi-thistlethwaite-crossing-number-theorem.md)

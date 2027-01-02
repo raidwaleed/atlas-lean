@@ -31,10 +31,7 @@ $$
 
 ## Expansion
 
-- Almost sure convergence of marginal utility to zero at $\beta R=1$ with nonconstant earnings.
-- Almost sure convergence of marginal utility to zero for $\beta R>1$, including constant earnings.
-- Almost sure divergence of consumption to $+\infty$ in both cases.
-- Almost sure divergence of assets to $+\infty$ in both cases.
+The four steps are short and need no further pages. For $\beta R>1$ the page on the supermartingale gives $u'(c_t)\to0$. For $\beta R=1$ the limit of $u'(c_t)$ is $0$: on the event where it is positive, consumption converges, hence cash converges by the strictly increasing continuous policy, which is impossible as the next earnings take two different values infinitely often, by the second Borel–Cantelli lemma. Then $c_t\to+\infty$ as $u'$ is a decreasing bijection of $(0,\infty)$, and $a_t\to+\infty$ as consumption is at most cash. The pages on the Euler inequality, the supermartingale and the policy are still planned; it remains to settle them.
 
 ## Sources
 

@@ -7,6 +7,7 @@ In the language of constructions this is $\mathcal H\cong\mathcal Z\times\operat
 ## Depends on
 
 - [Rooted non-plane tree](non-plane-tree.md)
+- [Combinatorial class of rooted non-plane trees](non-plane-tree-class.md)
 - [Degree-restricted rooted non-plane trees](degree-restricted-non-plane-tree.md)
 - [Multiset construction for unlabelled classes](../ordinary-symbolic-method/multiset-construction.md)
 - [Cartesian product of combinatorial classes](../ordinary-symbolic-method/cartesian-product.md)

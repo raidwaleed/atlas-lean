@@ -6,6 +6,8 @@ Under any standard coding of sentences by natural numbers, none of the [theories
 
 The source's claims beyond the statement above. The theories $\mathrm{NS}_F$ and $\mathrm{NS}_n$ for $n \ge 2$, and their additive parts, are each many-one equivalent to true second-order arithmetic (Theorems 17 and 21 and Corollary 22, pp. 42 and 46). The theories $\mathrm{NS}$, $\mathrm{BS}$, $\mathrm{NS}_\infty$, $\mathrm{BS}_\infty$ and their additive parts each reduce to, and are reduced from, the true $\Pi^2_1$ sentences of third-order arithmetic, by many-one reductions (Theorems 23 and 25 and Corollary 26, pp. 47–51). By contrast, the theory of $1$-dimensional normed spaces is decidable (§5, p. 35), as is the theory of a real vector space of a fixed finite dimension (§1, p. 3); so are the six theories $\mathrm{IP}$, $\mathrm{IP}_F$, $\mathrm{IP}_\infty$, $\mathrm{HS}$, $\mathrm{HS}_F$ and $\mathrm{HS}_\infty$, for inner product and Hilbert spaces of arbitrary, finite or infinite dimension (Theorem 36, p. 59).
 
+None of the theories in the statement is recursively axiomatizable either, since the consequences of a recursive set of axioms are recursively enumerable. The theory of real vector spaces, of any dimension and not only of a fixed finite one, is decidable as well (introduction of the source).
+
 ## Depends on
 
 - [Two-sorted first-order theories of metric, normed and Banach spaces](two-sorted-metric-and-normed-space-theories.md)

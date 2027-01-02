@@ -6,7 +6,7 @@ $$
 \mathbf{K}^n = \mathrm{Log}\,\{\mathcal{F} \in \mathrm{Fr}\,\mathbf{K}^n : \mathcal{F} \text{ is finite}\}.
 $$
 
-Here $n$-modal formulas, $n$-frames, $\mathrm{Log}$, $\mathrm{Fr}$ and $\mathbf{K}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md).
+Here $n$-modal formulas, $n$-frames, $\mathrm{Log}$, $\mathrm{Fr}$ and $\mathbf{K}^n$ are as on [Products of modal logics](../README.md).
 
 ## Remarks
 
@@ -16,7 +16,9 @@ Hirsch, Hodkinson and Kurucz cite the finite model property of $\mathbf{K}^n$ fo
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Kripke frames for normal polymodal logics](../../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
+- [Product Logic](../../product-logic.md)
 
 ## Proof depends on
 

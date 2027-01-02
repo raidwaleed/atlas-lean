@@ -19,6 +19,16 @@ $w$.
 The alphabet size is fixed at $2$, the minimum possible; the deletion number is part of the input. With two symbols there
 are only two rules, and in the construction one of them is the trivial rule $b \to b$.
 
+## Proof sketch
+
+The proof constructs, for each cyclic tag system $C$ used in the reduction, a binary tag system $T_C$ with alphabet $\{b, c\}$ that simulates $C$:
+each symbol of the cyclic tag system's dataword is encoded by a block of $b$'s and $c$'s, and the appendant of $C$ that is
+currently marked is encoded by the shift, modulo $\beta$, with which the next block is entered. The simulation produces
+garbage blocks that grow exponentially, so the overhead in time is exponential. Taking for $C$ a cyclic tag system that
+simulates an arbitrary Turing machine and appends a distinguished appendant exactly when the machine halts, and modifying
+$T_C$ to halt when that appendant appears, yields a binary tag system that halts if and only if the simulated Turing machine
+halts.
+
 ## Depends on
 
 - [Tag systems](tag-systems-and-cyclic-tag-systems.md)

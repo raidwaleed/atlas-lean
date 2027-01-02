@@ -12,4 +12,4 @@ Line bundles illustrate the two gluing problems: local bundles need transition i
 
 ## In Mathlib
 
-- [Checking the stack condition on a precoverage (`of_precoverage`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Descent/Precoverage.lean#L407 "CategoryTheory.Pseudofunctor.IsStack.of_precoverage")
+- [Checking the stack condition on a precoverage (`of_precoverage`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Descent/Precoverage.lean#L410 "CategoryTheory.Pseudofunctor.IsStack.of_precoverage")

@@ -109,15 +109,16 @@ example {𝕜 E H G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup 
     IsManifold I ∞ (G ⧸ Γ) ∧ IsLocalDiffeomorph I I ∞ (QuotientGroup.mk : G → G ⧸ Γ) :=
   ⟨Γ.isManifold_quotientGroup hΓ, Γ.isLocalDiffeomorph_quotientGroupMk hΓ⟩
 
--- For a Hausdorff, locally compact group, the charted space on `G ⧸ Γ` is definitionally
--- Mathlib's charted space on the orbit space of right multiplication.
+-- For a Hausdorff, locally compact group, Mathlib's charted space on the orbit space of right
+-- multiplication is definitionally the charted space on `G ⧸ Γ` pushed forward along the quotient
+-- covering map, with the representatives given by `Quotient.out`.
 example {𝕜 E H G : Type*} [NontriviallyNormedField 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     [TopologicalSpace H] [Group G] [TopologicalSpace G] [ChartedSpace H G]
     [IsTopologicalGroup G] [T2Space G] [LocallyCompactSpace G] (Γ : Subgroup G)
     [DiscreteTopology Γ] :
     letI hΓ : IsDiscrete (Γ : Set G) := isDiscrete_iff_discreteTopology.mpr ‹_›
-    (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpace (H := H)
-        (Γ.isQuotientCoveringMap hΓ).surjective =
+    (Γ.isQuotientCoveringMap hΓ).isLocalHomeomorph.chartedSpaceOfRightInverse (H := H)
+        (g := Quotient.out) Quotient.out_eq =
       inferInstanceAs (ChartedSpace H (MulAction.orbitRel.Quotient Γ.op G)) :=
   rfl
 

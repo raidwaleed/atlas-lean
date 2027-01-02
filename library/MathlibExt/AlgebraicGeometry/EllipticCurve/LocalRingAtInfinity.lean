@@ -106,7 +106,7 @@ theorem evalAtInfinity_unitAtInfinity : W.evalAtInfinity W.unitAtInfinity = 1 :=
 `F`: the kernel of evaluation at `z = w = 0`. It equals `(z, w)`
 (`maximalIdealAtInfinity_eq_span`) and is maximal. -/
 noncomputable def maximalIdealAtInfinity : Ideal W.CoordinateRingAtInfinity :=
-  RingHom.ker W.evalAtInfinity
+  RingHom.ker W.evalAtInfinity.toRingHom
 
 /-- The ideal of the point at infinity is maximal, since evaluation `B_W → F` is surjective. -/
 instance : W.maximalIdealAtInfinity.IsMaximal :=
@@ -125,7 +125,8 @@ theorem maximalIdealAtInfinity_eq_span :
   · intro b hb
     obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective b
     have hp : MvPolynomial.constantCoeff p = 0 := by
-      rwa [maximalIdealAtInfinity, RingHom.mem_ker, evalAtInfinity_mk] at hb
+      change W.evalAtInfinity _ = 0 at hb
+      rwa [evalAtInfinity_mk] at hb
     have hmem : p ∈ Ideal.span (MvPolynomial.X '' Set.univ) := by
       rw [MvPolynomial.mem_ideal_span_X_image]
       intro m hm

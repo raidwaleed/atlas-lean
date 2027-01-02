@@ -12,5 +12,5 @@ For a rational function, a numerator factor contributes a positive multiplicity 
 
 ## In Mathlib
 
-- [Realising a finite divisor by a product of integral powers of linear factors](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/FactorizedRational.lean#L177 "Function.FactorizedRational.divisor") (`Mathlib/Analysis/Meromorphic/FactorizedRational`, `Function.FactorizedRational.divisor`)
-- [Computing the local order from an analytic representative after clearing a pole](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Meromorphic/Order.lean#L50 "meromorphicOrderAt") (`Mathlib/Analysis/Meromorphic/Order`, `meromorphicOrderAt`)
+- [Realising a finite divisor by a product of integral powers of linear factors](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Meromorphic/FactorizedRational.lean#L212 "Function.FactorizedRational.divisor") (`Mathlib/Analysis/Meromorphic/FactorizedRational`, `Function.FactorizedRational.divisor`)
+- [Computing the local order from an analytic representative after clearing a pole](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Meromorphic/Order.lean#L53 "meromorphicOrderAt") (`Mathlib/Analysis/Meromorphic/Order`, `meromorphicOrderAt`)

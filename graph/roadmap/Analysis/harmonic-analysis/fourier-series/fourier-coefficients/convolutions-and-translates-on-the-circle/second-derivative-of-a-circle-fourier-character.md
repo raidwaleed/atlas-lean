@@ -8,14 +8,15 @@ X_n''(x)=-\left(\frac{2\pi n}{P}\right)^2 X_n(x)\quad(0<x<P),
 \qquad X_n(0)=X_n(P),\qquad X_n'(0)=X_n'(P).
 $$
 
-## Depends on
+## Proof sketch
+
+Put $b=2\pi i n/P$. Along the real axis the two derivatives of $e^{bx}$ are $be^{bx}$ and $b^2e^{bx}$, as [the complex exponential is equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md). Since $e^{bP}=1$, the value and first derivative agree at the endpoints, also for $n=0$.
+
+## Remarks
+
+The statement uses:
 
 - [Partial Fourier sums](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the characters of period $P$.
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
-## Proof depends on
-
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): put $b=2\pi i n/P$. Along the real axis the two derivatives of $e^{bx}$ are $be^{bx}$ and $b^2e^{bx}$. Since $e^{bP}=1$, the value and first derivative agree at the endpoints, also for $n=0$.
 
 ## Sources
 

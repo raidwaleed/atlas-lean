@@ -43,52 +43,26 @@ universe uI uR uS
 
 variable {I : Type uI} [Fintype I] [DecidableEq I]
 
-private def scalarMatrixPath
-    {R : Type uR} [Ring R] [Module ℝ R]
-    (t : unitInterval) : Matrix I I R :=
-  Matrix.scalar I ((t : ℝ) • (1 : R))
-
-private theorem scalarMatrixPath_zero
-    {R : Type uR} [Ring R] [Module ℝ R] :
-    scalarMatrixPath (I := I) (R := R) 0 = 0 := by
-  ext i j
-  simp [scalarMatrixPath, Matrix.scalar_apply]
-
-private theorem scalarMatrixPath_one
-    {R : Type uR} [Ring R] [Module ℝ R] :
-    scalarMatrixPath (I := I) (R := R) 1 = 1 := by
-  ext i j
-  simp [scalarMatrixPath, Matrix.scalar_apply]
-
-private theorem continuous_scalarMatrixPath
-    {R : Type uR} [Ring R] [TopologicalSpace R]
-    [Module ℝ R] [ContinuousSMul ℝ R] :
-    Continuous (scalarMatrixPath (I := I) (R := R)) := by
-  refine continuous_matrix fun i j => ?_
-  simp only [scalarMatrixPath, Matrix.scalar_apply, Matrix.diagonal_apply]
-  split_ifs <;> fun_prop
-
 private def scaledMatrixPath
     {R : Type uR} [Ring R] [Module ℝ R]
     (q : GL I R) (t : unitInterval) : Matrix I I R :=
-  scalarMatrixPath (I := I) t * (q : Matrix I I R)
+  ((t : ℝ) • (1 : Matrix I I R)) * (q : Matrix I I R)
 
 private theorem continuous_scaledMatrixPath
     {R : Type uR} [Ring R] [TopologicalSpace R]
     [IsTopologicalRing R] [Module ℝ R] [ContinuousSMul ℝ R]
-    (q : GL I R) : Continuous (scaledMatrixPath q) := by
-  exact (continuous_scalarMatrixPath (I := I) (R := R)).matrix_mul
-    continuous_const
+    (q : GL I R) : Continuous (scaledMatrixPath q) :=
+  (continuous_subtype_val.smul continuous_const).matrix_mul continuous_const
 
 private theorem scaledMatrixPath_zero
     {R : Type uR} [Ring R] [Module ℝ R] (q : GL I R) :
     scaledMatrixPath q 0 = 0 := by
-  simp [scaledMatrixPath, scalarMatrixPath_zero]
+  simp [scaledMatrixPath]
 
 private theorem scaledMatrixPath_one
     {R : Type uR} [Ring R] [Module ℝ R] (q : GL I R) :
     scaledMatrixPath q 1 = (q : Matrix I I R) := by
-  simp [scaledMatrixPath, scalarMatrixPath_one]
+  simp [scaledMatrixPath]
 
 private def whiteheadTriple
     {R : Type uR} [Ring R] [Module ℝ R]
@@ -170,23 +144,6 @@ private def whiteheadKernelCurve
           (MonoidHom.mem_ker.mp q.property) t)⟩,
     (continuous_whiteheadKernelPath q.1).subtype_mk _⟩
 
-private theorem whiteheadKernelCurve_zero
-    {R : Type uR} {S : Type uS} [Ring R] [TopologicalSpace R]
-    [IsTopologicalRing R] [Module ℝ R] [ContinuousSMul ℝ R]
-    [Semiring S] (σ : R →+* S)
-    (q : (mapRingHom (n := I) σ).ker) :
-    whiteheadKernelCurve σ q 0 = 1 := by
-  apply Subtype.ext
-  exact whiteheadKernelPath_zero q.1
-
-private theorem whiteheadKernelCurve_one
-    {R : Type uR} {S : Type uS} [Ring R] [TopologicalSpace R]
-    [IsTopologicalRing R] [Module ℝ R] [ContinuousSMul ℝ R]
-    [Semiring S] (σ : R →+* S)
-    (q : (mapRingHom (n := I) σ).ker) :
-    (whiteheadKernelCurve σ q 1).1 = diagUnit q.1 := by
-  exact whiteheadKernelPath_one q.1
-
 open scoped commutatorElement
 
 /-- **Padded coefficient-kernel commutator lies in the identity component.**
@@ -213,14 +170,14 @@ theorem paddedCommutator_mem_connectedComponent_ker
   let P : C(unitInterval, (mapRingHom (n := I ⊕ I) σ).ker) :=
     Pg * Ph * Pq
   have hP0 : P 0 = 1 := by
-    simp only [P, Pg, Ph, Pq, ContinuousMap.mul_apply,
-      whiteheadKernelCurve_zero, mul_one]
+    apply Subtype.ext
+    change whiteheadKernelPath g.1 0 * whiteheadKernelPath h.1 0 *
+      whiteheadKernelPath q.1 0 = 1
+    simp only [whiteheadKernelPath_zero, mul_one]
   have hP1 : (P 1).1 = blockDiagonalOne I I R ⁅g.1, h.1⁆ := by
-    change (whiteheadKernelCurve σ g 1).1 *
-        (whiteheadKernelCurve σ h 1).1 *
-          (whiteheadKernelCurve σ q 1).1 = _
-    rw [whiteheadKernelCurve_one, whiteheadKernelCurve_one,
-      whiteheadKernelCurve_one]
+    change whiteheadKernelPath g.1 1 * whiteheadKernelPath h.1 1 *
+      whiteheadKernelPath q.1 1 = _
+    simp only [whiteheadKernelPath_one]
     exact diagUnit_commutator_eq g.1 h.1
   have hjoined : Joined
       (1 : (mapRingHom (n := I ⊕ I) σ).ker) (P 1) :=

@@ -23,6 +23,9 @@ open scoped unitInterval
 namespace PinchedSuspension
 
 -- Identify two specified points and no other points: the collapse of the set of the two points.
+-- Equivalently, this is the kernel of the map that sends `a` to `b` and fixes every other point:
+-- the fibre over `b` is `{a, b}`, and every other nonempty fibre is a single point. This also
+-- holds if `a = b`, and it says nothing about continuity.
 def identify {Y : Type*} (a b : Y) : Setoid Y := Topology.CollapsedPlaneRay.identify {a, b}
 lemma identify_iff {Y : Type*} (a b x y : Y) : identify a b x y ↔ x = y ∨
     (x = a ∨ x = b) ∧ (y = a ∨ y = b) := Iff.rfl

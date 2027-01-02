@@ -9,6 +9,11 @@ when its global dimension is finite. The Koszul complex of a regular sequence, a
 resolution of the quotient, is in
 [Projective resolutions from weakly regular Koszul complexes](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes/projective-resolutions-from-weakly-regular-koszu/README.md).
 
+Mathematics Subject Classification (MSC2020): 13D05, 16E10, 18G20.
+
+- [Projective, injective and global dimension of commutative rings: core results](projective-injective-and-global-core-results.md)
+- [Homological dimensions of rings and modules: core results](homological-dimensions-of-rings-core-results.md)
+- [Homological dimension: core results](homological-dimension-core-results.md)
 - [Projective dimension of an object](projective-dimension.md)
 - [Injective dimension of an object](injective-dimension.md)
 - [Projective dimension of the quotient by a regular sequence](projective-dimension-regular-quotient.md)
@@ -17,6 +22,9 @@ resolution of the quotient, is in
 - [Monotonicity of global dimension bounds](mono.md)
 - [Global dimension bounds](global-dimension-le-iff.md)
 - [Auslander–Buchsbaum formula](auslander-buchsbaum-formula.md)
+- [Lower bound on the projective dimension of the residue field](projective-dimension-residue-field-lower-bound.md)
+- [Finite projective dimension of the residue field is at most the dimension](projective-dimension-residue-field-le-dimension.md)
+- [Finite free resolutions over a regular local ring](regular-local-finite-free-resolution.md)
 - [Serre's homological characterization of regular local rings](serre-regularity-criterion.md)
 - [Finite projective resolutions over a Noetherian ring](has-finite-resolution-of-length-is-fgpro.md)
 - [Projective dimension modulo a nonzerodivisor](projective-dimension-quot-smul-top-eq-of.md)

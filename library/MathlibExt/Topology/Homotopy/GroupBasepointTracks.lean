@@ -72,7 +72,7 @@ def homotopyCoordinates (f g : C(X, G)) : f.Homotopy g ≃
     change H (t, x) * (H (t, z))⁻¹ * H (t, z) = H (t, x); simp [mul_assoc]
   right_inv := by
     rintro ⟨K, p⟩
-    have hz (t : I) : K (t, z) = 1 := (K.eq_fst t (mem_singleton z)).trans (normalized z f).2
+    have hz (t : I) : K (t, z) = 1 := (K.eq_fst t (mem_singleton z)).trans (by simpa using (normalized z f).2)
     apply Prod.ext
     · apply HomotopyWith.ext; rintro ⟨t, x⟩
       change K (t, x) * p t * (K (t, z) * p t)⁻¹ = K (t, x); simp [hz, mul_assoc]

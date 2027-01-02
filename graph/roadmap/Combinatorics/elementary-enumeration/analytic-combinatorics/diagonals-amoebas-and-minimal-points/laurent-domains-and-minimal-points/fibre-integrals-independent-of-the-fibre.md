@@ -6,6 +6,10 @@ $$\frac{1}{(2\pi i)^n}\int_{T_x}g(z)\prod_{j=1}^n z_j^{-m_j-1}\,dz_1\cdots dz_n$
 
 over the fibre $T_x$, the iterated circle integral with every coordinate circle traversed once counterclockwise, takes the same value for every $x\in U$.
 
+## Proof sketch
+
+Changing one coordinate $x_j$ along a segment in $U$ changes only the $j$th circle of the fibre, and the one-variable Cauchy theorem for two concentric circles of an annulus on which the integrand is holomorphic in $z_j$ leaves the integral unchanged. Any two points of the open connected set $U$ are joined by finitely many such steps.
+
 ## Depends on
 
 - [Log-modulus fibres](log-modulus-fibre.md)

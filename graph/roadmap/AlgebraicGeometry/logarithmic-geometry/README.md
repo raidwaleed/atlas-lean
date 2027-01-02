@@ -2,6 +2,9 @@
 
 Log structures on ringed sites and schemes: characteristic monoids and charts, fine and saturated log schemes, log smooth morphisms, log curves and basic stable log maps, Deligne–Faltings structures, root stacks and infinite root stacks, the Kummer-flat topology, and parabolic sheaves. Log pairs and discrepancies of the minimal model program are under birational geometry.
 
+Mathematics Subject Classification (MSC2020): 14A21.
+
+- [Logarithmic geometry: core results](logarithmic-geometry-core-results.md)
 - [The associated log structure satisfies the unit condition](associated-log-unit-condition.md)
 - [Log curves and basic stable log maps](log-curves-and-stable-log-maps/README.md)
 - [Infinite root stacks and the Kummer flat topology](infinite-root-stacks-and-the-kummer-flat-topology/README.md)

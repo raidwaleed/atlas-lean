@@ -1,6 +1,6 @@
 # No normal n-modal logic between the commutator of n copies of S5 and S5ⁿ has the finite model property, for n ≥ 3
 
-Let $n \ge 3$ and let $L$ be a [normal modal logic](../../completeness-undecidability/normal-polymodal-logic.md) in the modal signature $\{0, \dots, n-1\}$ with $[\mathbf{S5}, \dots, \mathbf{S5}] \subseteq L \subseteq \mathbf{S5}^n$, where the commutator $[\mathbf{S5}, \dots, \mathbf{S5}]$ and the product logic $\mathbf{S5}^n$ are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). Then $L$ does not have the finite model property: there is an $n$-modal formula $\varphi \notin L$ that is valid in every finite $n$-frame that is a frame for $L$. In particular $\mathbf{S5}^n$ lacks the finite model property.
+Let $n \ge 3$ and let $L$ be a [normal modal logic](../../completeness-undecidability/normal-polymodal-logic.md) in the modal signature $\{0, \dots, n-1\}$ with $[\mathbf{S5}, \dots, \mathbf{S5}] \subseteq L \subseteq \mathbf{S5}^n$, where the commutator $[\mathbf{S5}, \dots, \mathbf{S5}]$ and the product logic $\mathbf{S5}^n$ are as on [Products of modal logics](../README.md). Then $L$ does not have the finite model property: there is an $n$-modal formula $\varphi \notin L$ that is valid in every finite $n$-frame that is a frame for $L$. In particular $\mathbf{S5}^n$ lacks the finite model property.
 
 ## Remarks
 
@@ -8,7 +8,6 @@ The source's claims beyond the statement above. Kurucz defines the finite model 
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
 - [Commutator](../../commutator.md)
 - [Product Logic](../../product-logic.md)
 - [Normal polymodal logic](../../completeness-undecidability/normal-polymodal-logic.md)

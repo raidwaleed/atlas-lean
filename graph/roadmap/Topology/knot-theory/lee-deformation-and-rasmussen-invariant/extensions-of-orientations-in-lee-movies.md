@@ -23,7 +23,7 @@ The sum is zero if there is no extension. It is indexed by surface orientations,
 - [Death of a circle on canonical Lee classes](death-of-a-lee-circle.md)
 - [Orientation test for a Lee saddle](orientation-test-for-a-lee-saddle.md)
 - [Lee's theorem on the dimension and canonical basis of Lee homology](lee-homology-dimension-and-basis-theorem.md)
-- [Movie representations and the Carter-Saito movie-move theorem](../bar-natan-cobordisms/movie-representation-and-carter-saito-movie-moves.md)
+- [A movie presenting a link cobordism](../bar-natan-cobordisms/movie-presentation.md)
 
 ## Sources
 

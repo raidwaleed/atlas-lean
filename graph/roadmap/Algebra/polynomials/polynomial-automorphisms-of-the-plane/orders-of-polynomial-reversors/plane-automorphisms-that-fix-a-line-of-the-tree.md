@@ -1,4 +1,4 @@
-# Plane automorphisms that fix a line of the tree have finite order
+# Plane polynomial automorphisms that fix a line of the Bass–Serre tree pointwise have finite order
 
 Let $K$ be a field of characteristic zero, and let $G(K)$ be the group of the polynomial automorphisms of the plane over $K$, with its action on the tree of the [Jung–van der Kulk theorem](../jung-van-der-kulk-theorem.md). Suppose that $h\in G(K)$ fixes every vertex of a bi-infinite line in this tree, that is, of the image of an injective path indexed by the integers.
 

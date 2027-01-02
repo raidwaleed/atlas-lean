@@ -25,6 +25,12 @@ The continuous-time counterpart of part 3 is the [Kalman rank condition](is-cont
 
 Sontag assumes $m \ge 1$; the statement for all $m \ge 0$ is proved here.
 
+## Proof sketch
+
+One proof uses:
+
+- [Cayley–Hamilton theorem](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-traces-and-newton-identities/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md): the blocks $A^jB$ with $j\ge n$ add nothing to the column space of $R_n(A,B)$ (part 2).
+
 ## Sources
 
 - E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>, Section 3.2: the formula for the state reached from $0$, Theorem 2 and the Cayley–Hamilton argument that follows it (pp. 88–89); Exercise 3.3.14 (p. 99), which characterizes null-controllability without a fixed horizon by the column space of $A^n$ lying in that of $R(A, B)$.

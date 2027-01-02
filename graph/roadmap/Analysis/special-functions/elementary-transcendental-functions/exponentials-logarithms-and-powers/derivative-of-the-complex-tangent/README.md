@@ -12,4 +12,4 @@ Writing tangent as a quotient introduces a squared denominator. In the numerator
 
 ## In Mathlib
 
-- [The derivative of the denominator in the sine-over-cosine quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean#L95 "Complex.hasDerivAt_cos") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv`, `Complex.hasDerivAt_cos`)
+- [The derivative of the denominator in the sine-over-cosine quotient](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean#L98 "Complex.hasDerivAt_cos") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv`, `Complex.hasDerivAt_cos`)

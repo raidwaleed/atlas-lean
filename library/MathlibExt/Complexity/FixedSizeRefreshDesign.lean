@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 @[expose] public section
 namespace BooleanCube

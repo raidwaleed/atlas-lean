@@ -12,6 +12,10 @@ so the empty set has weight $-1$, and when every member of $\mathbb M$ has lengt
 
     $$\frac{\omega(\mathbb M)}{\omega(\mathbb W)} \le k+1-\frac{k^2}{|\mathbb M|+k-1} < k+1.$$
 
+## Proof sketch
+
+Each word $w$ contributes $|w|-k+1$ $k$-mers, so $|\mathbb M| = \sum_w|w| - (k-1)|\mathbb W|$; substituting into the weight gives the identity. The weight is therefore an increasing affine function of the number of words, and for a nonempty multiset the lower bound obtained from $|\mathbb W|\ge1$ is $\omega=|\mathbb M|+k-1$, which yields the ratio bound. In de Bruijn graph terms, each word spells a trail and the words of $\mathbb W$ form an edge-disjoint trail cover of the de Bruijn multigraph of $\mathbb M$, so minimizing weight is the same as finding an Eulerian cover with the fewest trails among covers whose trails spell distinct words.
+
 ## Remarks
 
 The source fixes no range for $k$: it calls a word of length $k$ a $k$-word or $k$-mer, and

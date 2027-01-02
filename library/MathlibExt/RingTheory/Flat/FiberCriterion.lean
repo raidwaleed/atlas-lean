@@ -55,15 +55,17 @@ variable {R S : Type*} [CommRing R] [CommRing S] [Algebra R S] (p : Ideal R) [p.
 -- commutes on elements of `S`.
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private noncomputable def fiberLocEquiv (q : Ideal (p.Fiber S)) [q.IsPrime] :
-    Localization.AtPrime q ≃ₐ[S] Localization.AtPrime (q.comap includeRight) ⧸
-      (p.map (algebraMap R S)).map (algebraMap S (Localization.AtPrime (q.comap includeRight))) :=
+    Localization.AtPrime q ≃ₐ[S]
+      Localization.AtPrime (q.comap (RingHomClass.toRingHom includeRight)) ⧸
+        (p.map (algebraMap R S)).map (algebraMap S
+          (Localization.AtPrime (q.comap (RingHomClass.toRingHom includeRight)))) :=
   letI Sp := Localization (algebraMapSubmonoid S p.primeCompl)
   letI pS := p.map (algebraMap R S)
   letI SpS := S ⧸ pS
-  letI r := q.comap includeRight
+  letI r := q.comap (RingHomClass.toRingHom includeRight)
   letI Sr := Localization.AtPrime r
   letI e₁ : p.Fiber S ≃ₐ[S] Sp ⧸ pS.map (algebraMap S Sp) := Ideal.Fiber.algEquivAux₁ p
-  letI q' : Ideal (Sp ⧸ pS.map (algebraMap S Sp)) := q.comap e₁.symm
+  letI q' : Ideal (Sp ⧸ pS.map (algebraMap S Sp)) := q.comap (AlgHom.ofClass e₁.symm)
   haveI : (q'.under SpS).LiesOver r := under_liesOver_of_liesOver SpS q' (q.under S)
   haveI : algebraMapSubmonoid SpS r.primeCompl = (q'.under SpS).primeCompl :=
     algebraMapSubmonoid_primeCompl_of_liesOver_surjective (q'.under SpS) r Quotient.mk_surjective
@@ -78,7 +80,8 @@ private noncomputable def fiberLocEquiv (q : Ideal (p.Fiber S)) [q.IsPrime] :
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
 private theorem fiberLocEquiv_algebraMap (q : Ideal (p.Fiber S)) [q.IsPrime] (s : S) :
     fiberLocEquiv p q (algebraMap (p.Fiber S) (Localization.AtPrime q) (1 ⊗ₜ s)) =
-      Ideal.Quotient.mk _ (algebraMap S (Localization.AtPrime (q.comap includeRight)) s) :=
+      Ideal.Quotient.mk _ (algebraMap S
+        (Localization.AtPrime (q.comap (RingHomClass.toRingHom includeRight))) s) :=
   (fiberLocEquiv p q).commutes s
 
 attribute [local instance] Algebra.TensorProduct.rightAlgebra in
@@ -101,7 +104,7 @@ theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRin
   have : p.IsPrime := hp ▸ inferInstance
   have hQp : Q ∈ p.primesOver B := ⟨hQ, ⟨hp⟩⟩
   set Q' := (PrimeSpectrum.primesOverOrderIsoFiber R B p ⟨Q, hQp⟩).asIdeal
-  have hQ' : Q'.comap includeRight = Q := by
+  have hQ' : Q'.comap (RingHomClass.toRingHom includeRight) = Q := by
     have := congrArg Subtype.val
       ((PrimeSpectrum.primesOverOrderIsoFiber R B p).symm_apply_apply ⟨Q, hQp⟩)
     rw [PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply] at this
@@ -112,17 +115,20 @@ theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRin
   set φ := Algebra.TensorProduct.map (AlgHom.id p.ResidueField p.ResidueField)
     (IsScalarTower.toAlgHom R A B)
   set P' := Q'.comap φ.toRingHom
-  have hP' : P'.comap includeRight = (Q'.comap includeRight).comap (algebraMap A B) := by
+  have hP' : P'.comap (RingHomClass.toRingHom includeRight) =
+      (Q'.comap (RingHomClass.toRingHom includeRight)).comap (algebraMap A B) := by
     ext a
     simp [P', φ]
-  suffices key : ∀ (P : Ideal A) [P.IsPrime] (hPQ : P = (Q'.comap includeRight).comap
-      (algebraMap A B)), (Localization.localRingHom P _ (algebraMap A B) hPQ).Flat from key _ rfl
+  suffices key : ∀ (P : Ideal A) [P.IsPrime]
+      (hPQ : P = (Q'.comap (RingHomClass.toRingHom includeRight)).comap (algebraMap A B)),
+      (Localization.localRingHom P _ (algebraMap A B) hPQ).Flat from key _ rfl
   intro P _ hPQ
-  obtain rfl : P = P'.comap includeRight := hPQ.trans hP'.symm
-  set P₀ := P'.comap (includeRight : A →ₐ[R] p.Fiber A)
-  set Q₀ := Q'.comap (includeRight : B →ₐ[R] p.Fiber B)
+  obtain rfl : P = P'.comap (RingHomClass.toRingHom includeRight) := hPQ.trans hP'.symm
+  set P₀ := P'.comap (RingHomClass.toRingHom (includeRight : A →ₐ[R] p.Fiber A))
+  set Q₀ := Q'.comap (RingHomClass.toRingHom (includeRight : B →ₐ[R] p.Fiber B))
   have hpP : p = P₀.comap (algebraMap R A) := by
-    rw [hp, hPQ, Ideal.comap_comap, ← IsScalarTower.algebraMap_eq]
+    rw [hp, hPQ, Ideal.comap_comap (algebraMap R A) (algebraMap A B),
+      ← IsScalarTower.algebraMap_eq]
   have hpQ : p = Q₀.comap (algebraMap R B) := hp
   let Rp := Localization.AtPrime p
   let AP := Localization.AtPrime P₀
@@ -189,7 +195,7 @@ theorem Module.flat_of_flat_of_flat_fiber {R A B : Type u} [CommRing R] [CommRin
   have h2 : eB (algebraMap (p.Fiber B) (Localization.AtPrime Q') (1 ⊗ₜ (algebraMap A B a))) =
       Ideal.Quotient.mk _ (algebraMap B BQ (algebraMap A B a)) :=
     fiberLocEquiv_algebraMap p Q' _
-  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+  simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
     RingEquiv.trans_apply]
   rw [show cA (Ideal.Quotient.mk _ (algebraMap A AP a)) = Ideal.Quotient.mk _ (algebraMap A AP a)
     from Ideal.quotEquivOfEq_mk _ _, h1, Localization.localRingHom_to_map]

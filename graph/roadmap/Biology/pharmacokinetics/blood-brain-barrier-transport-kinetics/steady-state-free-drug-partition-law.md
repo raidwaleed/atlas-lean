@@ -13,6 +13,14 @@ Then the [unbound brain-to-plasma partition coefficient](unbound-brain-to-plasma
 
 $$K_{p,uu}=\frac{K_3V_p}{(K_4+K_{\mathrm{met}})V_T}.$$
 
+## Remarks
+
+Write $PS_{\mathrm{influx}}=K_3V_p$ and $PS_{\mathrm{efflux}}=K_4V_T$. If there is no brain metabolism, $K_{\mathrm{met}}=0$, then
+
+$$K_{p,uu}=\frac{PS_{\mathrm{influx}}}{PS_{\mathrm{efflux}}}.$$
+
+In this case $K_{p,uu}=1$ for symmetric transport (free diffusion of a lipid-soluble drug), $K_{p,uu}<1$ indicates active efflux, and $K_{p,uu}>1$ active influx.
+
 ## Depends on
 
 - [Unbound brain-to-plasma partition coefficient](unbound-brain-to-plasma-partition-coefficient.md)

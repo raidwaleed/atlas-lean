@@ -13,4 +13,4 @@ in particular, for the median ($x = 1/2$) the expected number of comparisons is 
 ## Sources
 
 - A. Blum, "Lecture 4: Selection (deterministic & randomized): finding the median in linear time", 15-451 Algorithms lecture notes, Carnegie Mellon University, Fall 2011, §4.2, Theorem 4.1 and its proof: with $n - 1$ comparisons per partition, $T(n) = \max_k T(n, k) < 4n$, <https://www.cs.cmu.edu/~avrim/451f11/lectures/lect0908.pdf>
-- L. Devroye, "On the probabilistic worst-case time of “Find”", *Algorithmica* 31 (2001), 291–303, Introduction (p. 291) (not read; unverified), <https://doi.org/10.1007/s00453-001-0046-2>
+- L. Devroye, "On the probabilistic worst-case time of “Find”", *Algorithmica* 31 (2001), 291–303, Introduction (p. 291), which credits the limit for $k \sim xn$ to Grübel and Rösler (1996), <https://doi.org/10.1007/s00453-001-0046-2>

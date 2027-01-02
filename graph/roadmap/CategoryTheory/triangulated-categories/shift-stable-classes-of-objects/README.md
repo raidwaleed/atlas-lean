@@ -12,5 +12,5 @@ For cochain complexes, the property of having cohomology in only finitely many d
 
 ## In Mathlib
 
-- [Shift stability of the closure under retracts](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/ClosureShift.lean#L26 "CategoryTheory.ObjectProperty.instIsStableUnderShiftRetractClosure")
-- [Additivity of shifts on a full subcategory](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/ShiftAdditive.lean#L29 "CategoryTheory.ObjectProperty.instAdditiveFullSubcategoryShiftFunctor")
+- [Shift stability of the closure under retracts](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/ClosureShift.lean#L29 "CategoryTheory.ObjectProperty.instIsStableUnderShiftRetractClosure")
+- [Additivity of shifts on a full subcategory](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/ShiftAdditive.lean#L32 "CategoryTheory.ObjectProperty.instAdditiveFullSubcategoryShiftFunctor")

@@ -143,12 +143,13 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 homogenized neuronal network model*, Journal of Mathematical Neuroscience 11 (2021), article 9
 (Section 4, (36) and (38)). <https://doi.org/10.1186/s13408-021-00107-1> -/
 def Projection.mode (k : Projection) (n : ℤ) (κ : ℝ) : ℂ :=
-  fourierCoeff (fun y : UnitAddCircle => k.shapeTransform (κ * k.scale y)) n
+  AddCircle.fourierCoeff (fun y : UnitAddCircle => k.shapeTransform (κ * k.scale y)) n
 
 /-- The microscopic coefficient $\hat\omega^{(n)}(\kappa)$ is the $n$-th Fourier coefficient on the
 unit circle of $y \mapsto \tilde\Phi(\kappa\, \sigma(y))$. -/
 theorem Projection.mode_def (k : Projection) (n : ℤ) (κ : ℝ) :
-    k.mode n κ = fourierCoeff (fun y : UnitAddCircle => k.shapeTransform (κ * k.scale y)) n := by
+    k.mode n κ =
+      AddCircle.fourierCoeff (fun y : UnitAddCircle => k.shapeTransform (κ * k.scale y)) n := by
   rw [Projection.mode]
 
 /-! ### Plane waves and convolution on bounded continuous fields -/
@@ -160,15 +161,17 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 homogenized neuronal network model*, Journal of Mathematical Neuroscience 11 (2021), article 9
 (Section 4, (33)–(37)). <https://doi.org/10.1186/s13408-021-00107-1> -/
 def planeWave (κ : ℝ) (n : ℤ) : Site →ᵇ ℂ :=
-  BoundedContinuousFunction.ofNormedAddCommGroup (fun z => (𝐞 (κ * z.1) : ℂ) * fourier n z.2)
+  BoundedContinuousFunction.ofNormedAddCommGroup
+    (fun z => (𝐞 (κ * z.1) : ℂ) * AddCircle.fourier n z.2)
     ((continuous_subtype_val.comp (Real.continuous_fourierChar.comp
-      (continuous_const.mul continuous_fst))).mul ((fourier n).continuous.comp continuous_snd))
+      (continuous_const.mul continuous_fst))).mul
+        ((AddCircle.fourier n).continuous.comp continuous_snd))
     1 (fun z => by simp)
 
 /-- At the site $(x, y)$ the plane wave equals $e^{2\pi i \kappa x}$ times the $n$-th Fourier mode
 $e^{2\pi i n y}$ of the unit circle. -/
 theorem planeWave_apply (κ : ℝ) (n : ℤ) (z : Site) :
-    planeWave κ n z = (𝐞 (κ * z.1) : ℂ) * fourier n z.2 := by
+    planeWave κ n z = (𝐞 (κ * z.1) : ℂ) * AddCircle.fourier n z.2 := by
   simp [planeWave]
 
 /-- A plane wave has modulus one at every site.
@@ -179,7 +182,8 @@ theorem norm_planeWave_apply (κ : ℝ) (n : ℤ) (z : Site) : ‖planeWave κ n
 
 private theorem planeWave_sub (κ : ℝ) (n : ℤ) (z w : Site) :
     planeWave κ n (z - w) = planeWave κ n z * planeWave κ n (-w) := by
-  simp only [planeWave_apply, Prod.fst_sub, Prod.snd_sub, Prod.fst_neg, Prod.snd_neg, fourier_apply]
+  simp only [planeWave_apply, Prod.fst_sub, Prod.snd_sub, Prod.fst_neg, Prod.snd_neg,
+    AddCircle.fourier_apply]
   rw [mul_sub, sub_eq_add_neg, AddChar.map_add_eq_mul, Circle.coe_mul, smul_sub, sub_eq_add_neg,
     AddCircle.toCircle_add, Circle.coe_mul, mul_neg, smul_neg]
   ring
@@ -336,16 +340,17 @@ private theorem integral_haarAddCircle_unit (g : UnitAddCircle → ℂ) :
 
 /-- For either weight, the symbol is the circle coefficient of its line transforms. -/
 private theorem Projection.symbol_eq_fourierCoeff (k : Projection) (a : Bool) (n : ℤ) (κ : ℝ) :
-    k.symbol a n κ = fourierCoeff (fun y : UnitAddCircle =>
+    k.symbol a n κ = AddCircle.fourierCoeff (fun y : UnitAddCircle =>
       𝓕 (fun x : ℝ => (k.weight a (x, y) : ℂ)) κ) n := by
   rw [Projection.symbol, Measure.volume_eq_prod, integral_prod_symm _ (k.integrable_symbol a n κ),
-    fourierCoeff, integral_haarAddCircle_unit]
+    AddCircle.fourierCoeff, integral_haarAddCircle_unit]
   congr 1
   ext y
   rw [Real.fourier_real_eq, ← integral_smul]
   congr 1
   ext x
-  simp only [planeWave_apply, Prod.fst_neg, Prod.snd_neg, fourier_apply, smul_neg, neg_smul,
+  simp only [planeWave_apply, Prod.fst_neg, Prod.snd_neg, AddCircle.fourier_apply, smul_neg,
+    neg_smul,
     Circle.smul_def, smul_eq_mul, mul_neg, mul_comm κ x]
   ring
 
@@ -370,7 +375,7 @@ Source: derived here. -/
 theorem Projection.symbol_true (k : Projection) (n : ℤ) (κ : ℝ) :
     k.symbol true n κ = if n = 0 then 𝓕 (fun x : ℝ => (k.mean x : ℂ)) κ else 0 := by
   rw [k.symbol_eq_fourierCoeff]
-  simp only [Projection.weight, ↓reduceIte, fourierCoeff_const, Pi.single_apply]
+  simp only [Projection.weight, ↓reduceIte, AddCircle.fourierCoeff_const, Pi.single_apply]
 
 /-- **The zeroth microscopic mode sees the averaged kernel.** The coefficient
 $\hat\omega^{(0)}(\kappa)$ is the line Fourier transform at $\kappa$ of the phase average
@@ -387,7 +392,7 @@ theorem Projection.mode_zero (k : Projection) (κ : ℝ) :
   congr 1
   ext x
   simp only [Projection.weight, Bool.false_eq_true, ↓reduceIte, planeWave_apply, Prod.fst_neg,
-    Prod.snd_neg, fourier_zero, mul_one]
+    Prod.snd_neg, AddCircle.fourier_zero, mul_one]
   simp only [integral_mul_const, Circle.smul_def, smul_eq_mul,
     show κ * -x = -(x * κ) by ring, Projection.mean]
   exact (mul_comm _ _).trans (congrArg _ integral_ofReal)
@@ -533,7 +538,8 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.mode_wave_zero (k : Projection) (n : ℤ) :
     k.mode n 0 = if n = 0 then 1 else 0 := by
-  simp only [Projection.mode, zero_mul, k.shapeTransform_zero, fourierCoeff_const, Pi.single_apply]
+  simp only [Projection.mode, zero_mul, k.shapeTransform_zero, AddCircle.fourierCoeff_const,
+    Pi.single_apply]
 
 /-- At wave number $0$ the zeroth mode matrix is
 
@@ -672,11 +678,11 @@ homogenized neuronal network model*, Journal of Mathematical Neuroscience 11 (20
 (Section 4, after (38)). <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.mode_neg (k : Projection) (hk : k.IsSymmetric) (n : ℤ) (κ : ℝ) :
     k.mode (-n) κ = k.mode n κ := by
-  simp only [Projection.mode, fourierCoeff, integral_haarAddCircle_unit, neg_neg]
+  simp only [Projection.mode, AddCircle.fourierCoeff, integral_haarAddCircle_unit, neg_neg]
   conv_lhs => rw [← integral_neg_eq_self]
   congr 1
   ext y
-  rw [hk.scale_neg y, fourier_apply, fourier_apply, smul_neg, neg_smul]
+  rw [hk.scale_neg y, AddCircle.fourier_apply, AddCircle.fourier_apply, smul_neg, neg_smul]
 
 /-- For a symmetric projection the microscopic coefficients $\hat\omega^{(n)}(\kappa)$ are real. The
 source asserts this without assuming an even footprint.
@@ -688,11 +694,11 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 theorem Projection.im_mode (k : Projection) (hk : k.IsSymmetric) (n : ℤ) (κ : ℝ) :
     (k.mode n κ).im = 0 := by
   have h : conj (k.mode n κ) = k.mode (-n) κ := by
-    simp only [Projection.mode, fourierCoeff, integral_haarAddCircle_unit, neg_neg]
+    simp only [Projection.mode, AddCircle.fourierCoeff, integral_haarAddCircle_unit, neg_neg]
     rw [← integral_conj]
     congr 1
     ext y
-    rw [smul_eq_mul, smul_eq_mul, map_mul, fourier_neg, Complex.conj_conj,
+    rw [smul_eq_mul, smul_eq_mul, map_mul, AddCircle.fourier_neg, Complex.conj_conj,
       Complex.conj_eq_iff_im.2 (k.im_shapeTransform hk.shape_neg _)]
   exact Complex.conj_eq_iff_im.1 (h.trans (k.mode_neg hk n κ))
 
@@ -944,15 +950,16 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.continuous_mode (k : Projection) (n : ℤ) : Continuous (k.mode n) := by
   have hc : Continuous fun q : ℝ × UnitAddCircle =>
-      fourier (-n) q.2 • k.shapeTransform (q.1 * k.scale q.2) :=
-    ((fourier (-n)).continuous.comp continuous_snd).smul (k.continuous_shapeTransform.comp
+      AddCircle.fourier (-n) q.2 • k.shapeTransform (q.1 * k.scale q.2) :=
+    ((AddCircle.fourier (-n)).continuous.comp continuous_snd).smul (k.continuous_shapeTransform.comp
       (continuous_fst.mul (k.scale.continuous.comp continuous_snd)))
   have h := continuous_parametric_integral_of_continuous (μ := AddCircle.haarAddCircle)
-    (f := fun κ y => fourier (-n) y • k.shapeTransform (κ * k.scale y)) hc isCompact_univ
+    (f := fun κ y => AddCircle.fourier (-n) y • k.shapeTransform (κ * k.scale y)) hc isCompact_univ
   have hmode : k.mode n = fun κ =>
-      ∫ y, fourier (-n) y • k.shapeTransform (κ * k.scale y) ∂AddCircle.haarAddCircle := by
+      ∫ y, AddCircle.fourier (-n) y • k.shapeTransform (κ * k.scale y)
+        ∂AddCircle.haarAddCircle := by
     funext κ
-    simp [Projection.mode, fourierCoeff]
+    simp [Projection.mode, AddCircle.fourierCoeff]
   rw [hmode]
   simpa only [Measure.restrict_univ] using h
 
@@ -988,12 +995,13 @@ theorem Projection.exists_norm_mode_le (k : Projection) {ε : ℝ} (hε : 0 < ε
     ∃ K, ∀ n κ, K ≤ |κ| → ‖k.mode n κ‖ ≤ ε := by
   obtain ⟨δ, hδ, K, -, hK⟩ := k.exists_shapeTransform_cutoff hε
   refine ⟨K, fun n κ hκ => ?_⟩
-  have hbound (y : UnitAddCircle) : ‖fourier (-n) y • k.shapeTransform (κ * k.scale y)‖ ≤ ε := by
-    rw [norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+  have hbound (y : UnitAddCircle) :
+      ‖AddCircle.fourier (-n) y • k.shapeTransform (κ * k.scale y)‖ ≤ ε := by
+    rw [norm_smul, AddCircle.fourier_apply, Circle.norm_coe, one_mul]
     exact hK κ hκ y _ (by simpa using hδ.le)
   have h := norm_integral_le_of_norm_le_const (μ := AddCircle.haarAddCircle)
     (Filter.Eventually.of_forall hbound)
-  simpa [Projection.mode, fourierCoeff] using h
+  simpa [Projection.mode, AddCircle.fourierCoeff] using h
 
 /-- Each microscopic coefficient $\hat\omega^{(n)}(\kappa)$ tends to $0$ as $|\kappa| \to \infty$.
 
@@ -1101,7 +1109,7 @@ Source: K. Kolodina, J. Wyller, A. Oleynik, M. P. Sørensen, *Pattern formation 
 <https://doi.org/10.1186/s13408-021-00107-1> -/
 theorem Projection.mode_eq_zero_of_scale_eq (k : Projection) {s : ℝ} (hs : ∀ y, k.scale y = s)
     {n : ℤ} (hn : n ≠ 0) (κ : ℝ) : k.mode n κ = 0 := by
-  simp only [Projection.mode, hs, fourierCoeff_const, Pi.single_eq_of_ne hn]
+  simp only [Projection.mode, hs, AddCircle.fourierCoeff_const, Pi.single_eq_of_ne hn]
 
 /-- **Translation-invariant limit.** If every footprint is constant, every mode matrix with
 $n \ne 0$ is $A_n(\kappa) = \mathrm{diag}(-1, -1/\tau)$, at every wave number.
@@ -1298,17 +1306,19 @@ theorem Projection.exists_forall_norm_mode_sub_le (k₀ : Projection) {ε : ℝ}
       rw [dist_eq_norm] at this
       exact this.le
   have hc (j : Projection) : Continuous fun y : UnitAddCircle =>
-      fourier (-n) y • k₀.shapeTransform (κ * j.scale y) :=
-    (fourier (-n)).continuous.smul (k₀.continuous_shapeTransform.comp
+      AddCircle.fourier (-n) y • k₀.shapeTransform (κ * j.scale y) :=
+    (AddCircle.fourier (-n)).continuous.smul (k₀.continuous_shapeTransform.comp
       (continuous_const.mul j.scale.continuous))
   have hi (j : Projection) := (hc j).integrable_of_hasCompactSupport
     (μ := AddCircle.haarAddCircle) (HasCompactSupport.of_compactSpace _)
-  have hmode : k.mode n κ = fourierCoeff (fun y => k₀.shapeTransform (κ * k.scale y)) n := by
+  have hmode : k.mode n κ =
+      AddCircle.fourierCoeff (fun y => k₀.shapeTransform (κ * k.scale y)) n := by
     simp only [Projection.mode, Projection.shapeTransform, hshape]
-  rw [hmode, Projection.mode, fourierCoeff, fourierCoeff, ← integral_sub (hi k) (hi k₀)]
+  rw [hmode, Projection.mode, AddCircle.fourierCoeff, AddCircle.fourierCoeff,
+    ← integral_sub (hi k) (hi k₀)]
   refine (norm_integral_le_of_norm_le_const (C := ε)
     (Filter.Eventually.of_forall fun y => ?_)).trans ?_
-  · rw [← smul_sub, norm_smul, fourier_apply, Circle.norm_coe, one_mul]
+  · rw [← smul_sub, norm_smul, AddCircle.fourier_apply, Circle.norm_coe, one_mul]
     exact hpt y
   · simp
 

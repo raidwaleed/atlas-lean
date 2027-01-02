@@ -21,6 +21,7 @@ Structure of abelian groups: finite and finitely generated abelian groups (invar
 - [Pairing adjoint kernel](nat-card-ker-eq-nat-card-ker-of-pairing.md)
 - [Pi z mod dual product](nonempty-add-equiv-pi-zmod-of-prod-add-m.md)
 - [Torsion by square](nonempty-zmod-prod-add-equiv-torsion-by.md)
+- [Infinite abelian groups](infinite-abelian-groups/README.md)
 - [Cyclic subgroups z mod square](cyclic-subgroups-z-mod-square/README.md)
 
 ## In Mathlib

@@ -12,5 +12,5 @@ In Smith coordinates each quotient relation involves just one coordinate. The fa
 
 ## In Mathlib
 
-- [`Ideal.quotientEquivPiSpan`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/IdealQuotient.lean#L31 "Ideal.quotientEquivPiSpan"): the corresponding product decomposition for an ideal quotient.
-- [`associated_norm_prod_smith`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/FreeModule/Norm.lean#L28 "associated_norm_prod_smith"): the norm of a nonzero element and the Smith coefficients of its principal ideal.
+- [`Ideal.quotientEquivPiSpan`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/FreeModule/IdealQuotient.lean#L33 "Ideal.quotientEquivPiSpan"): the corresponding product decomposition for an ideal quotient.
+- [`associated_norm_prod_smith`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/FreeModule/Norm.lean#L31 "associated_norm_prod_smith"): the norm of a nonzero element and the Smith coefficients of its principal ideal.

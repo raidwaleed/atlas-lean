@@ -80,7 +80,7 @@ private theorem rank_snocBoard (A : Board K m (fun j : Fin n ↦ b j.castSucc))
     (v : Col K m (b (Fin.last n))) :
     (snocBoard b A v).val.rank = Module.finrank K
       ↥(Submodule.span K (Set.range A.val.col) ⊔ Submodule.span K {v.val}) := by
-  rw [Matrix.rank_eq_finrank_span_cols]
+  rw [← Matrix.finrank_span_range_col]
   change Module.finrank K (Submodule.span K (Set.range (Fin.snoc A.val.col v.val))) = _
   rw [Fin.range_snoc, Submodule.span_insert, sup_comm]
 
@@ -148,7 +148,7 @@ private theorem column_sum {K : Type*} [Field K] [Finite K] {m n : ℕ} (b : Fin
     left_inv := fun _ => rfl
     right_inv := fun _ => rfl }
   have hP : Nat.card P = Q ^ r := by
-    rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := K), ← A.val.rank_eq_finrank_span_cols]
+    rw [Nat.card_congr e, Module.natCard_eq_pow_finrank (K := K), A.val.finrank_span_range_col]
   have hT : Nat.card T = Q ^ h := by
     change Nat.card (Col K m h) = _; rw [Nat.card_congr (colEquiv K hm), Nat.card_fun, Nat.card_fin]
   have hin : Nat.card {v : Col K m h // v.val ∈ S} = Q ^ r := hP
@@ -163,7 +163,7 @@ private theorem column_sum {K : Type*} [Field K] [Finite K] {m n : ℕ} (b : Fin
     · rw [ite_eq_left hv, sup_eq_left.mpr ((Submodule.span_singleton_le_iff_mem ..).mpr hv)]
       exact A.val.rank_eq_finrank_span_cols.symm
     · rw [ite_eq_right hv, Submodule.finrank_sup_span_singleton hv,
-        ← A.val.rank_eq_finrank_span_cols]
+        A.val.finrank_span_range_col]
   have term (v : Col K m h) : falling q (n+1-(snocBoard b A v).val.rank) =
       if v.val ∈ S then falling q (n-r+1) else falling q (n-r) := by
     rw [hrank]; split_ifs <;> congr 1 <;> omega

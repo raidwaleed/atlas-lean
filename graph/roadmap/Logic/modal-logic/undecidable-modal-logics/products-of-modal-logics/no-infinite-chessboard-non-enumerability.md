@@ -14,7 +14,7 @@ This is the case of Theorem 3 restricted here to rooted frames and classes close
 - [Normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md)
 - [Kripke frames and validity for polymodal logic](../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
 - [Point-generated subframes and rooted frames](logics-between-the-commutator-of-s5-and-s5n/point-generated-subframes.md)
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Commutator](../commutator.md)
 - [Commutator](../commutator.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
 - [Bimodal chessboards](bimodal-chessboards.md)

@@ -1,12 +1,19 @@
 # Finite model theory
 
+Mathematics Subject Classification (MSC2020): 03C13.
+
+- [Finite model theory: core results](finite-model-theory-core-results.md)
 - [A one-sided stopping rule for the bijective pebble game](bijective-pebble-game-stopping-rule.md)
 - [Ehrenfeucht–Fraïssé theorem](ehrenfeuchtfraisse-theorem.md)
 - [Bounded-rank equivalence of long finite linear orders](bounded-rank-equivalence-of-long-finite-linear-orders.md)
 - [Even cardinality is not first-order definable](even-cardinality-is-not-first-order-definable.md)
+- [Compactness fails for first-order logic on finite structures](compactness-fails-on-finite-structures.md)
+- [Craig interpolation fails for first-order logic on finite structures](craig-interpolation-fails-on-finite-structures.md)
+- [Beth's definability theorem fails for first-order logic on finite structures](beth-definability-fails-on-finite-structures.md)
 - [Logics on finite structures as query languages](logics-on-finite-structures-as-query-languages.md)
 - [Trakhtenbrot's theorem on finite satisfiability](trakhtenbrot-finite-validity.md)
 - [Gaifman's locality theorem](gaifman-locality-theorem.md)
+- [Hanf's theorem for finite structures of bounded degree](hanf-theorem-for-bounded-degree.md)
 - [Shelah–Spencer zero-one law for sparse random graphs](shelah-spencer-zero-one-law.md)
 - [Kolaitis–Vardi zero-one law for infinitary logic with finitely many variables](kolaitis-vardi-fixpoint-zero-one-law.md)
 - [Rossman's homomorphism preservation theorem in the finite](rossman-homomorphism-preservation-finite.md)
@@ -18,4 +25,6 @@
 - [First-order satisfaction is invariant under isomorphism](first-order-satisfaction-is-invariant-under-isomorphism.md)
 - [A first-order sentence describes a finite structure up to isomorphism](a-sentence-describes-a-finite-structure-up-to-isomorphism.md)
 - [First-order logic with least fixed points on finite structures](first-order-logic-with-least-fixed-points-on-finite-structures.md)
+- [Formulas positive in a relation variable define monotone operators](formulas-positive-in-a-relation-variable-define-monotone-operators.md)
 - [Binary encoding of ordered finite structures](binary-encoding-of-ordered-finite-structures.md)
+- [Ordered finite structures are determined by their encoding up to isomorphism](ordered-structures-are-determined-by-their-encoding.md)

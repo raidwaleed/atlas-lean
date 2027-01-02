@@ -32,6 +32,10 @@ $\gamma_0$ initial such that each $\gamma_{i+1}$ is a successor of $\gamma_i$ by
 kind, or $\gamma_i$ has no successor and $\gamma_{i+1} = \gamma_i$ (a deadlocked state is repeated
 forever).
 
+## Remarks
+
+Without the loss steps the model is that of communicating finite-state machines with perfect FIFO channels, which is Turing powerful. With losses, reachability of a finite set of global states or control states, control-state safety and eventuality properties without fairness are decidable (Abdulla and Jonsson, 1993), but this does not settle arbitrary properties of infinite computations.
+
 ## Sources
 
 - [P. A. Abdulla and B. Jonsson, *Undecidable verification problems for programs with unreliable channels*, ICALP 1994, LNCS 820, pp. 316–327 (Definition 2.1; the semantics and computations of Section 2)](<https://doi.org/10.1007/3-540-58201-0_78>), read in the authors' archived copy at <https://www.it.uu.se/research/docs/fm/apv/publications/files/icalp94.ps>: Definition 2.1, the semantics and computations of Section 2, and Theorem 3.1 of that copy; journal version [P. A. Abdulla and B. Jonsson, *Undecidable verification problems for programs with unreliable channels*, Information and Computation 130(1) (1996), pp. 71–90](<https://doi.org/10.1006/inco.1996.0083>) (not read; unverified). The decidable equality of channels is this definition's convention.

@@ -8,15 +8,11 @@ $$
 
 The series is $2\pi$-periodic in $\theta$.
 
-## Depends on
+## Remarks
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
+The statement uses:
+
 - [Partial Fourier sums](../../summability-kernels/fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the Fourier characters in the series.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
-
-## Proof depends on
-
-- [Summable exp neg mul sq](../../../../../NumberTheory/modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-function-of-a-binary-form/summable-exp-neg-mul-sq.md)
 
 ## Sources
 

@@ -66,30 +66,11 @@ University Press (2007), Chapter 19 (published version, not read), Section 19.2.
 by É. Tardos, with its numbering), which is stated there for the graph of a Nash equilibrium. -/
 theorem Connected.ncard_isBridge_add_one_le [Finite V] (hG : G.Connected) :
     {e | e ∈ G.edgeSet ∧ G.IsBridge e}.ncard + 1 ≤ Nat.card V := by
-  classical
-  have := Fintype.ofFinite V
   obtain ⟨T, hle, hT⟩ := hG.exists_isTree_le
-  have hsub : {e | e ∈ G.edgeSet ∧ G.IsBridge e} ⊆ (T.edgeFinset : Set (Sym2 V)) := by
-    intro e he
-    obtain ⟨-, hbr⟩ := he
-    induction e using Sym2.ind with
-    | h u v =>
-      rw [coe_edgeFinset, mem_edgeSet]
-      by_contra hT'
-      rw [isBridge_iff] at hbr
-      apply hbr
-      refine (hT.1.preconnected u v).mono fun x y hxy => ?_
-      rw [deleteEdges_adj, Set.mem_singleton_iff]
-      refine ⟨hle hxy, fun h => hT' ?_⟩
-      rcases Sym2.eq_iff.mp h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact hxy
-      · exact hxy.symm
-  calc {e | e ∈ G.edgeSet ∧ G.IsBridge e}.ncard + 1
-      ≤ (T.edgeFinset : Set (Sym2 V)).ncard + 1 := by
-        gcongr
-        exact (T.edgeFinset.finite_toSet).subset le_rfl
-    _ = T.edgeFinset.card + 1 := by rw [Set.ncard_coe_finset]
-    _ = Nat.card V := by rw [hT.card_edgeFinset, Nat.card_eq_fintype_card]
+  rw [← hT.ncard_edgeSet_add_one]
+  refine Nat.add_le_add_right (Set.ncard_le_ncard ?_) 1
+  rintro ⟨u, v⟩ ⟨-, hbr⟩
+  exact (hbr.anti hle).reachable_iff_adj.mp (hT.connected u v)
 
 -- Helper, a step of the proof of Lemma 19.4 of Tardos and Wexler: in a connected graph, every
 -- vertex `u` has a choice of first steps, sending each vertex `w ≠ u` to a neighbor of `u` one
@@ -128,18 +109,11 @@ private theorem edist_deleteEdges_le_of_ne (hG : G.Connected)
     (hf : ∀ w, w ≠ u → G.Adj u (f w) ∧ G.dist (f w) w + 1 = G.dist u w) {w : V} (hw : w ≠ u)
     (hfw : f w ≠ v) : (G.deleteEdges {s(u, v)}).edist u w ≤ G.dist u w := by
   obtain ⟨hadj, hd⟩ := hf w hw
-  have h1 : (G.deleteEdges {s(u, v)}).Adj u (f w) := by
-    rw [deleteEdges_adj, Set.mem_singleton_iff]
-    refine ⟨hadj, fun h => ?_⟩
-    rcases Sym2.eq_iff.mp h with ⟨-, h⟩ | ⟨-, h⟩
-    · exact hfw h
-    · exact hadj.ne h.symm
+  have h1 : (G.deleteEdges {s(u, v)}).Adj u (f w) :=
+    deleteEdges_adj.mpr ⟨hadj, fun h => hfw (Sym2.congr_right.mp h)⟩
   have h2 := edist_deleteEdges_le_dist_of_dist_lt u v (hG.preconnected (f w) w) (by omega)
-  calc (G.deleteEdges {s(u, v)}).edist u w
-      ≤ (G.deleteEdges {s(u, v)}).edist u (f w) + (G.deleteEdges {s(u, v)}).edist (f w) w :=
-        SimpleGraph.edist_triangle
-    _ ≤ 1 + G.dist (f w) w := add_le_add (edist_eq_one_iff_adj.mpr h1).le h2
-    _ = G.dist u w := by rw [← hd, add_comm]; push_cast; rfl
+  rw [← hd, Nat.cast_add, Nat.cast_one, add_comm]
+  exact SimpleGraph.edist_triangle.trans (add_le_add (edist_eq_one_iff_adj.mpr h1).le h2)
 
 -- The chosen first step towards a neighbor `v` of `u` is `v` itself.
 private theorem firstStep_self (hG : G.Connected)
@@ -154,10 +128,6 @@ private theorem edist_deleteEdges_self_le (hG : G.Connected) {d : ℕ}
     (hd : ∀ x y, G.edist x y ≤ d) (huv : G.Adj u v) (hnb : ¬ G.IsBridge s(u, v))
     (hf : ∀ w, w ≠ u → G.Adj u (f w) ∧ G.dist (f w) w + 1 = G.dist u w) :
     (G.deleteEdges {s(u, v)}).edist u v ≤ 2 * d := by
-  have hdist : ∀ x y, G.dist x y ≤ d := fun x y => by
-    have := hd x y
-    rw [← (hG.preconnected x y).coe_dist_eq_edist] at this
-    exact_mod_cast this
   rw [isBridge_iff, not_not] at hnb
   obtain ⟨p⟩ := hnb
   have hfv := firstStep_self hG hf huv
@@ -171,27 +141,20 @@ private theorem edist_deleteEdges_self_le (hG : G.Connected) {d : ℕ}
     by_cases hau : a = u
     · rw [hau, edist_self]
       exact bot_le
-    · have hfa : f a ≠ v := ha.resolve_left hau
-      exact (edist_deleteEdges_le_of_ne hG hf hau hfa).trans (by exact_mod_cast hdist u a)
+    · exact (edist_deleteEdges_le_of_ne hG hf hau (ha.resolve_left hau)).trans
+        (natCast_dist_le_edist.trans (hd u a))
   obtain ⟨-, hdb⟩ := hf b hbu
   rw [hfb] at hdb
   have hB : (G.deleteEdges {s(u, v)}).edist b v ≤ G.dist v b := by
     rw [edist_comm]
     exact edist_deleteEdges_le_dist_of_dist_lt u v (hG.preconnected v b) (by omega)
-  have hub := hdist u b
-  calc (G.deleteEdges {s(u, v)}).edist u v
-      ≤ (G.deleteEdges {s(u, v)}).edist u a + (G.deleteEdges {s(u, v)}).edist a v :=
-        SimpleGraph.edist_triangle
-    _ ≤ (G.deleteEdges {s(u, v)}).edist u a +
-        ((G.deleteEdges {s(u, v)}).edist a b + (G.deleteEdges {s(u, v)}).edist b v) := by
-        gcongr
-        exact SimpleGraph.edist_triangle
-    _ ≤ d + (1 + G.dist v b) := by
-        gcongr
-        exact (edist_eq_one_iff_adj.mpr dt.adj).le
-    _ ≤ 2 * d := by
-        have : d + (1 + G.dist v b) ≤ 2 * d := by omega
-        exact_mod_cast this
+  rw [two_mul]
+  refine SimpleGraph.edist_triangle.trans (add_le_add hA ?_)
+  calc
+    _ ≤ 1 + (G.dist v b : ℕ∞) := SimpleGraph.edist_triangle.trans
+      (add_le_add (edist_eq_one_iff_adj.mpr dt.adj).le hB)
+    _ = G.dist u b := by rw [← hdb, Nat.cast_add, Nat.cast_one, add_comm]
+    _ ≤ d := natCast_dist_le_edist.trans (hd u b)
 
 -- Helper, the step of the proof of Lemma 19.4 of Tardos and Wexler where deleting an edge `e`
 -- bought by `u` raises the total distance from `u` by at most `2d |V_e|`: in a connected graph
@@ -220,11 +183,8 @@ theorem sum_edist_deleteEdges_le [Fintype V] [DecidableEq V] (hG : G.Connected) 
         have h3 : (G.dist v w : ℕ∞) ≤ G.edist u w := by
           rw [← (hG.preconnected u w).coe_dist_eq_edist]
           exact_mod_cast (by omega : G.dist v w ≤ G.dist u w)
-        calc (G.deleteEdges {s(u, v)}).edist u w
-            ≤ (G.deleteEdges {s(u, v)}).edist u v + (G.deleteEdges {s(u, v)}).edist v w :=
-              SimpleGraph.edist_triangle
-          _ ≤ 2 * d + G.edist u w := add_le_add h1 (h2.trans h3)
-          _ = G.edist u w + 2 * d := add_comm _ _
+        rw [add_comm]
+        exact SimpleGraph.edist_triangle.trans (add_le_add h1 (h2.trans h3))
       · simp only [hfw, and_false, ↓reduceIte, add_zero]
         rw [← (hG.preconnected u w).coe_dist_eq_edist]
         exact edist_deleteEdges_le_of_ne hG hf hwu hfw

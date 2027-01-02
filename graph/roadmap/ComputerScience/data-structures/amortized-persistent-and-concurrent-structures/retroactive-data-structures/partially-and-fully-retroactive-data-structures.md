@@ -16,6 +16,14 @@ state after the updates at or before that timestamp. This is a restriction on wh
 requests the interface admits, not a check made when executing a request. The request
 type does not store a history or decide whether a particular request succeeds.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- *Persistence.* Retroactivity differs from persistence. A persistent structure lets one query, or branch from, an old version without changing the versions that followed it; a retroactive change instead propagates through all later operations of the single timeline. A fully retroactive structure can be viewed as a partially retroactive version of a persistent one (Section 1.1) (not read; unverified).
+- *Later operations.* If the insertion of a key is added to the past of a priority queue, it can change which element each later delete-min operation removes (Section 5.4 and Fig. 1) (not read; unverified).
+- *Cost parameters.* Costs are stated in terms of $m$, the total number of updates; $r$, the number of updates after the time of the retroactive operation; and $n$, the maximum number of elements present at any single time (Section 2.3) (not read; unverified).
+
 ## Related topics
 
 - [Replaying retroactive update histories](replaying-retroactive-update-histories.md)

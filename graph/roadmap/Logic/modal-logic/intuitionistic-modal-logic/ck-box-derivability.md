@@ -8,15 +8,6 @@ $$
 
 and closed under modus ponens and necessitation. In particular, from a theorem $\varphi$ one can infer the theorem $\Box\varphi$; every substitution and every step of a proof stays in the diamond-free language. This is the box-only system denoted $\mathrm{iK}$ by Das and Marin, not the bimodal system $\mathrm{IK}$.
 
-## Depends on
-
-- [Intuitionistic modal formulas](formula.md)
-- [Natural deduction for intuitionistic propositional logic](../../propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/natural-deduction-for-intuitionistic-propositional-logic.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. de Groot, I. Shillito and R. Clouston, [*Semantical Analysis of Intuitionistic Modal Logics between CK and IK*](https://doi.org/10.1109/LICS65433.2025.00020), LICS 2025, §I, first paragraph and footnote 1; [arXiv:2408.00262v3](https://arxiv.org/pdf/2408.00262v3), PDF p. 1.

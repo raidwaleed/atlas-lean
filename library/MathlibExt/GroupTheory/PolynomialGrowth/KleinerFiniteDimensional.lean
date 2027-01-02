@@ -64,12 +64,6 @@ private theorem arith {a D X g J s A γ d : ℕ} (ha : a = 4 * (d + 2) + 1) (hX 
   subst ha
   nlinarith
 
-private theorem mul_le_four_pow {X Y : ℝ} {x y : ℕ} (hX0 : 0 ≤ X) (hX : X ≤ 4 ^ x)
-    (hY : Y ≤ 4 ^ y) : X * Y ≤ 4 ^ (x + y) := by
-  rw [pow_add]
-  calc X * Y ≤ X * 4 ^ y := mul_le_mul_of_nonneg_left hY hX0
-    _ ≤ 4 ^ x * 4 ^ y := mul_le_mul_of_nonneg_right hX (by positivity)
-
 /-- **Determinant gain at a good scale.** Let the `uᵢ` be harmonic and `p ≥ 2`. At a scale
 `ρ = 4 ^ n`, `R = 4 ^ (p + n)` where the growth function satisfies `γ(4 ^ (n + 2)) ≤ 4 ^ κ γ(4 ^ n)`
 and `γ(4 ^ (n + p + 1)) ≤ 4 ^ κ' γ(4 ^ n)`, and `16 |ι × Bool| 4 ^ (2κ) 4 ^ a ≤ 4 ^ (2p)`, we have

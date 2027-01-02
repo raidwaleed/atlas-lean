@@ -1,7 +1,9 @@
 # Stable solutions of a delayed difference equation
 
-Let X be a metric space and let r be a solution of a delayed difference equation with delay m. Relative to a specified class of admissible trajectories, r is stable if for every ε>0 there exists
-δ>0 such that every admissible solution whose initial history
+Let X be a type with a distance function d (for instance a metric space, the setting of the
+source, which is a special case) and let r be a solution of a delayed difference equation with
+delay m. Relative to a specified class of admissible trajectories, r is stable if for every ε>0
+there exists δ>0 such that every admissible solution whose initial history
 
 x₋ₘ,…,x₀
 

@@ -20,7 +20,7 @@ $$
 
 ## Proof depends on
 
-- [Laplace identity throughout the open convergence half plane](laplace-identity-throughout-the-open-convergence-half-plane.md): with $f = 1$, $M = 1$ and $a = 0$, for the transform of the unique solution at every real $s > 0$.
+- [Laplace identity for a driven oscillator on a right half-plane](laplace-identity-throughout-the-open-convergence-half-plane.md): with $f = 1$, $M = 1$ and $a = 0$, for the transform of the unique solution at every real $s > 0$.
 - [Transfer function of an undamped oscillator](transfer-function-of-an-undamped-oscillator.md)
 - [Laplace transforms of a constant and of a cosine](laplace-transforms-of-a-constant-and-a-cosine.md)
 - [Linearity of the one-sided Laplace transform](linearity-of-the-laplace-transform.md)

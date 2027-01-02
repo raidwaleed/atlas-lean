@@ -292,7 +292,7 @@ private lemma has_cycle [Fintype V] {v : Vec V} (off : ∀ e ∉ G.edgeSet, v e 
     change e ∈ (fromEdgeSet _).edgeSet at inside; rw [edgeSet_fromEdgeSet] at inside
     exact inside.1 zero
   obtain ⟨e, ne⟩ : ∃ e, v e ≠ 0 := by simpa [funext_iff] using nz
-  induction e with | h a b =>
+  induction e with | mk a b =>
     have ab : G.Adj a b := by by_contra no; exact ne (off _ no)
     have hab : H.Adj a b := ⟨ne, ab.ne⟩
     let D := H.deleteEdges {s(a, b)}; let S := {x | D.Reachable a x}
@@ -303,7 +303,7 @@ private lemma has_cycle [Fintype V] {v : Vec V} (off : ∀ e ∉ G.edgeSet, v e 
     · rw [one, one_mul] at f; exact ne f
     · intro j _ other; by_cases zero : v j = 0
       · simp [zero]
-      · induction j with | h x y =>
+      · induction j with | mk x y =>
           have gxy : G.Adj x y := by by_contra no; exact zero (off _ no)
           have edge : D.Adj x y :=
             (deleteEdges_adj).mpr ⟨⟨zero, gxy.ne⟩, Set.notMem_singleton_iff.mpr other⟩
@@ -344,7 +344,7 @@ private lemma cuts_from_degrees [Fintype V] {v : Vec V} (off : ∀ e ∉ G.edgeS
     (even : ∀ x : V, ∑ e, (if x ∈ e then v e else 0) = 0) (S : Set V) : flux S v = 0 := by
   classical
   have eq : (∑ x ∈ S.toFinset, ∑ e, (if x ∈ e then v e else 0)) = flux S v := by
-    rw [sum_comm]; apply sum_congr rfl; intro e _; induction e with | h a b =>
+    rw [sum_comm]; apply sum_congr rfl; intro e _; induction e with | mk a b =>
       by_cases same : a = b
       · subst b; have zero := off s(a, a) (by simp); simp [zero]
       · have split (x : V) : (if x ∈ s(a, b) then v s(a, b) else 0) =
@@ -366,7 +366,7 @@ public theorem even_subgraphs [Fintype V] (v : Sym2 V → ZMod 2) :
   constructor
   · intro hv; refine ⟨fun _ no => supported hv no, ?_⟩; intro x
     conv_rhs => rw [← flux_zero hv {x}]
-    apply sum_congr rfl; intro e _; induction e with | h a b =>
+    apply sum_congr rfl; intro e _; induction e with | mk a b =>
       by_cases same : a = b
       · subst b; have zero := supported hv (e := s(a, a)) (by simp); simp [zero]
       · by_cases ha : a = x <;> by_cases hb : b = x <;>
@@ -618,7 +618,7 @@ public theorem pool_bound [Fintype V] {w} (P : Trees G w) :
       exact mem_biUnion.mpr ⟨r, mem_univ _,
         mem_image.mpr ⟨s(x, y), mem_sdiff.mpr ⟨by simpa using xy, by simpa using no⟩, rfl⟩⟩
     · intro m; obtain ⟨r, _, m⟩ := mem_biUnion.mp m; obtain ⟨e, he, rfl⟩ := mem_image.mp m
-      induction e with | h x y =>
+      induction e with | mk x y =>
         obtain ⟨h1, h2⟩ := mem_sdiff.mp he
         exact ⟨r, x, y, by simpa using h1, by simpa using h2, rfl⟩
   rw [pool, Set.ncard_coe_finset, Set.ncard_eq_toFinset_card']

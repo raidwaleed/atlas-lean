@@ -4,6 +4,17 @@ Given a signed permutation $\pi$ of $\{1, \dots, n\}$, a minimum sequence of sig
 reversals sorting $\pi$ to the signed identity can be computed in polynomial time
 ($O(n^4)$ in the original Hannenhalli–Pevzner algorithm).
 
+## Proof sketch
+
+**Optimality** (Theorem 6, from Theorem 5 and Lemma 9). The generalized sorting contains
+   exactly $d(\pi) = b(\pi) - c(\pi) + h(\pi) + f(\pi)$ reversals, and the genuine sorting that
+   mimics it uses $d(\pi)$ reversals.
+
+**Operation count behind the $O(n^4)$ bound** (proof of Theorem 6). Each iteration decreases the
+   quantity $\mathrm{complexity}(\pi) + 3d(\pi)$ of the source by at least one, giving, in the source's count, at most
+   $4n$ iterations, and the most expensive iteration, the search for a safe reversal in an
+   oriented component, takes $O(n^3)$ time on simple permutations.
+
 ## Depends on
 
 - [Signed permutation of 1, …, n](../../../../../Combinatorics/permutations/permutation-statistics/sorting-by-reversals/svalid.md)

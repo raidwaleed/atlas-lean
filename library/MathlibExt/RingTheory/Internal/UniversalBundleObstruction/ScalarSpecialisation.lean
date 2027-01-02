@@ -10,6 +10,7 @@ module
 
 public import Mathlib.RingTheory.Valuation.LocalSubring
 public import Mathlib.RingTheory.Nullstellensatz
+import Mathlib.RingTheory.Jacobson.Ring
 
 @[expose] public noncomputable section
 

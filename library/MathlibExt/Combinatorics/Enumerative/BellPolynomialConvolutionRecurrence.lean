@@ -165,6 +165,7 @@ private lemma conv_eq_coeff (y : ℕ → K) (r N : ℕ) :
   · ext i
     simp [Nat.mod_eq_of_lt (hlt i)]
 
+omit [CharZero K] in
 /-- The linear recurrence at the level of power-series coefficients, from the ODE
 `F' * (1 - C) = r • (F * C')`. -/
 private lemma extraction (c y : ℕ → K) (r : ℕ) (hr : 0 < r)
@@ -178,80 +179,28 @@ private lemma extraction (c y : ℕ → K) (r : ℕ) (hr : 0 < r)
           ((n + m * (r - 1) : ℕ) : K) * c m * PowerSeries.coeff (n - m)
               ((PowerSeries.mk y) ^ r) := by
   set C := PowerSeries.mk (fun m => if m = 0 then 0 else c m) with hCdef
-  set F := (PowerSeries.mk y) ^ r with hFdef
-  have hCk : ∀ m, PowerSeries.coeff m C = if m = 0 then 0 else c m := fun m => PowerSeries.coeff_mk
-      m _
-  have hLHS : PowerSeries.coeff (n - 1) (PowerSeries.derivative F) = (n : K) * PowerSeries.coeff n
-      F := by
-    rw [PowerSeries.coeff_derivative]
-    have e1 : n - 1 + 1 = n := by omega
-    have e2 : (↑(n - 1) : K) + 1 = ↑n := by push_cast [Nat.cast_sub hn]; ring
-    rw [e1, e2]; ring
-  have hsplit : PowerSeries.coeff (n - 1) (PowerSeries.derivative F)
-      = PowerSeries.coeff (n - 1) (PowerSeries.derivative F * (1 - C))
-        + PowerSeries.coeff (n - 1) (PowerSeries.derivative F * C) := by
-    rw [← map_add]; congr 1; ring
-  have hM : PowerSeries.coeff (n - 1) (PowerSeries.derivative F * (1 - C))
-      = (r : K) * PowerSeries.coeff (n - 1) (F * PowerSeries.derivative C) := by
-    rw [hMain, map_nsmul, nsmul_eq_mul]
-  have hA : PowerSeries.coeff (n - 1) (F * PowerSeries.derivative C)
-      = ∑ m ∈ Finset.Icc 1 n, PowerSeries.coeff (n - m) F * (c m * (m : K)) := by
-    rw [PowerSeries.coeff_mul]
-    refine Finset.sum_nbij' (i := fun p => p.2 + 1) (j := fun m => (n - m, m - 1)) ?_ ?_ ?_ ?_ ?_
-    · intro p hp; rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp; rw [Finset.mem_Icc]; omega
-    · intro m hm; rw [Finset.mem_Icc] at hm; rw [Finset.HasAntidiagonal.mem_antidiagonal]; omega
-    · intro p hp
-      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-      have h1 : n - (p.2 + 1) = p.1 := by omega
-      simp [h1]
-    · intro m hm; rw [Finset.mem_Icc] at hm; omega
-    · intro p hp
-      rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-      rw [PowerSeries.coeff_derivative, hCk]
-      have h1 : p.2 + 1 ≠ 0 := by omega
-      have h2 : n - (p.2 + 1) = p.1 := by omega
-      simp only [h1, ite_false, h2]; push_cast; ring
-  have hB : PowerSeries.coeff (n - 1) (PowerSeries.derivative F * C)
-      = ∑ m ∈ Finset.Icc 1 n, PowerSeries.coeff (n - m) F * ((↑(n - m) : K) * c m) := by
-    have step1 : PowerSeries.coeff (n - 1) (PowerSeries.derivative F * C)
-        = ∑ m ∈ Finset.range n,
-            PowerSeries.coeff (n - m) F * ((↑(n - m) : K) * (if m = 0 then (0 : K) else c m)) := by
-      rw [PowerSeries.coeff_mul]
-      refine Finset.sum_nbij' (i := fun p => p.2) (j := fun m => (n - 1 - m, m)) ?_ ?_ ?_ ?_ ?_
-      · intro p hp; rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp; rw [Finset.mem_range]; omega
-      · intro m hm; rw [Finset.mem_range] at hm; rw [Finset.HasAntidiagonal.mem_antidiagonal]; omega
-      · intro p hp
-        rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-        have h1 : n - 1 - p.2 = p.1 := by omega
-        simp [h1]
-      · intro m hm; rfl
-      · intro p hp
-        rw [Finset.HasAntidiagonal.mem_antidiagonal] at hp
-        rw [PowerSeries.coeff_derivative, hCk]
-        have h2 : p.1 + 1 = n - p.2 := by omega
-        rw [← h2]; push_cast; ring
-    rw [step1]
-    have hins1 : Finset.range n = insert 0 (Finset.Ico 1 n) := by
-      ext x; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]; omega
-    have hins2 : Finset.Icc 1 n = insert n (Finset.Ico 1 n) := by
-      ext x; simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_Ico]; omega
-    rw [hins1, hins2, Finset.sum_insert (by simp), Finset.sum_insert (by simp)]
-    have z1 : PowerSeries.coeff (n - 0) F *
-        ((↑(n - 0) : K) * (if (0 : ℕ) = 0 then (0 : K) else c 0)) = 0 := by simp
-    have z2 : PowerSeries.coeff (n - n) F * ((↑(n - n) : K) * c n) = 0 := by simp
-    rw [z1, z2, zero_add, zero_add]
-    apply Finset.sum_congr rfl
-    intro m hm
-    rw [Finset.mem_Ico] at hm
-    have : m ≠ 0 := by omega
-    simp [this]
-  rw [← hLHS, hsplit, hM, hA, hB, Finset.mul_sum, ← Finset.sum_add_distrib]
+  set F := (PowerSeries.mk y) ^ r
+  -- Multiplying by X keeps both convolutions on the same antidiagonal.
+  have hD (G : K⟦X⟧) (j : ℕ) : coeff j (X * derivative G) = (j : K) * coeff j G := by
+    cases j with
+    | zero => rw [coeff_zero_X_mul, Nat.cast_zero, mul_comm, mul_zero]
+    | succ j => rw [coeff_succ_X_mul, coeff_derivative, Nat.cast_succ, mul_comm]
+  have h : X * derivative F = r • (X * derivative C) * F + C * (X * derivative F) := by
+    rw [smul_mul_assoc, mul_assoc X, mul_comm (derivative C), ← mul_smul_comm, ← hMain]
+    ring
+  rw [← hD F n, h, map_add, PowerSeries.coeff_mul, PowerSeries.coeff_mul,
+    ← Finset.sum_add_distrib, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.sum_range_eq_add_Ico _ (Nat.lt_succ_of_lt hn), Nat.succ_eq_add_one,
+    Finset.Ico_add_one_right_eq_Icc]
+  conv_lhs => lhs; simp [hCdef]
+  rw [zero_add]
   apply Finset.sum_congr rfl
   intro m hm
   rw [Finset.mem_Icc] at hm
-  have hcast : ((n + m * (r - 1) : ℕ) : K) = (r : K) * ↑m + ↑(n - m) := by
-    push_cast [Nat.cast_sub hm.2, Nat.cast_sub hr]; ring
-  rw [hcast]; ring
+  rw [map_nsmul, nsmul_eq_mul, hD, hD, hCdef, coeff_mk,
+    ite_eq_right (Nat.one_le_iff_ne_zero.mp hm.1)]
+  push_cast [Nat.cast_sub hm.2, Nat.cast_sub hr]
+  ring
 
 /-- **Linear recurrence for INVERT convolution powers in characteristic zero.** Let $K$ be a
 field of characteristic zero and let $(c_m)_{m \ge 0}$ and $(y_n)_{n \ge 0}$ be sequences in $K$

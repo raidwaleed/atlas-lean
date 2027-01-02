@@ -8,14 +8,6 @@ $$
 R_\mu(w) := G_\mu^{\langle -1 \rangle}(w) - \frac{1}{w}.
 $$
 
-## Depends on
-
-- [Stieltjes transform of a probability measure](../../random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
-
-## Proof depends on
-
-- [Stieltjes transform of a probability measure](../../random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
-
 ## Sources
 
 - G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 5, Section 5.3, Definition 5.3.22 and Lemma 5.3.24.

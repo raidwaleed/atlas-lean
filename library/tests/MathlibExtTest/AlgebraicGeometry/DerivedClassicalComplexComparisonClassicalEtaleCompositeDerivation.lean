@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import MathlibExt.AlgebraicGeometry.ClassicalEtalePushforwardCoherence
 import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalEtaleCompositeDerivation
+import MathlibExt.AlgebraicGeometry.SmallEtaleStructureSheaf
 
 /-!
 # Tests for the classical étale composite derivation
@@ -30,6 +32,20 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {O : ∀ X : Scheme.{u}, EtaleStructureSource X} {L : EtalePullbackSystem O}
   (C : EtalePushforwardCoherence L) {X Y Z T : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ T)
+
+/-- On every test scheme the structure map restricts functions along the first projection. -/
+private theorem pullback_on_sections (U : Y.Etale) :
+    ((classical_etale_pullback_system O).ringed f).ringMap.hom.app (Opposite.op U) =
+      (forget₂ CommRingCat RingCat).map (Scheme.Γ.map (Limits.pullback.fst U.hom f).op) :=
+  ((classical_etale_pullback_system O).ringed f).ringMap_eq U
+
+/-- For the actual structure sheaf, derived pullback along the identity is the identity up to
+natural isomorphism. -/
+private theorem derived_identity (X : Scheme.{u}) :
+    Nonempty (etaleDerivedPullback
+      ((classical_etale_pullback_system classical_etale_structure_source).derived (𝟙 X)) ≅
+        𝟭 (EtaleDerived classical_etale_structure_source X)) :=
+  ⟨etaleDerivedId (classical_etale_pushforward_coherence _ _) X⟩
 
 /-- The composition isomorphism takes the comparison of the composite to the derivation counit
 of the inverse image along `f ≫ g`. -/

@@ -9,6 +9,12 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Fi
 | Hyperbolic | $\operatorname{diag}(x,y)$, with $x,y\in F^\times$ distinct, taken up to interchange | $q^2+q$ | $(q-1)(q-2)/2$ |
 | Elliptic | $\left(\begin{smallmatrix}u&\varepsilon v\\v&u\end{smallmatrix}\right)$, with $u\in F$ and $v\in F^\times$ taken up to sign | $q^2-q$ | $q(q-1)/2$ |
 
+## Proof sketch
+
+The proof uses:
+
+- [Jordan normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/jordan-and-real-jordan-normal-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md), for matrices whose characteristic polynomial splits over the ground field.
+
 ## Sources
 
 - P. Etingof et al., *Introduction to representation theory*, §5.25.1, pp. 136–137.

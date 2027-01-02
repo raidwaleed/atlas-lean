@@ -25,14 +25,21 @@ $$
 
 ## Proof depends on
 
-- [Local products for smooth proper submersions](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/local-products-for-smooth-proper-submersions.md)
-- [A CW subcomplex is a cofibration](../../../Topology/algebraic-topology/homotopy-theory/cw-pair-cofibration.md)
-- [Deformation retraction for a cofibration that is a homotopy equivalence](../../../Topology/not-yet-classified/relative-homotopy-inverse/exists-deformation-retraction.md)
+- [Homotopy equivalence](../../../Topology/algebraic-topology/homotopy-theory/mapping-cylinders/homotopy-equivalence.md)
+- [Existence of Riemannian metrics](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spaces-of-riemannian-metrics/riemannian-metric-existence.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [A radial lift with decaying speed near a crossings divisor](a-radial-lift-with-decaying-speed-near-a-crossings-divisor.md)
+- [Finite length collapse of a compact tube](finite-length-collapse-of-a-compact-tube.md)
 
 ## Expansion
 
-- A triangulation of the closed tube $M$ with $X_0$ as a subcomplex.
-- The inclusion $X_0\hookrightarrow M$ is a homotopy equivalence.
+Use the radial lift with $m=n+1$. By properness every sufficiently small closed tube lies in its domain together with the zero set. The finite length estimate gives a homotopy fixing $X_0$ even at the limiting time. In particular the inclusion is a homotopy equivalence, with inverse the endpoint map into $X_0$.
+
+An alternative route would triangulate the pair $(M,X_0)$ with $X_0$ a subcomplex and compare nested tubes over annuli. The direct construction does not require that triangulation. The relevant inputs for the alternative are:
+
+- [Local products for smooth proper submersions](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/local-products-for-smooth-proper-submersions.md)
+- [A CW subcomplex is a cofibration](../../../Topology/algebraic-topology/homotopy-theory/cw-pair-cofibration.md)
+- [Deformation retraction for a cofibration that is a homotopy equivalence](../../../Topology/not-yet-classified/relative-homotopy-inverse/exists-deformation-retraction.md)
 
 ## Sources
 

@@ -1,5 +1,8 @@
 # Shadowing lemma
 
+Mathematics Subject Classification (MSC2020): 37C50.
+
+- [Shadowing in smooth dynamics: core results](shadowing-in-smooth-dynamics-core-results.md)
 - [Euclidean model space for the shadowing lemma](e.md)
 - [Hyperbolic structure](hyperbolic-structure.md)
 - [Hyperbolic invariant set](is-hyperbolic.md)

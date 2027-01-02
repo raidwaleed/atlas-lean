@@ -12,4 +12,4 @@ The factor does more than label the prime: adjoining a root of that irreducible 
 
 ## In Mathlib
 
-- [`KummerDedekind.normalizedFactorsMapEquivNormalizedFactorsMinPolyMk`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/KummerDedekind.lean#L104 "KummerDedekind.normalizedFactorsMapEquivNormalizedFactorsMinPolyMk") — general correspondence for prime ideal factors and polynomial factors.
+- [`KummerDedekind.normalizedFactorsMapEquivNormalizedFactorsMinPolyMk`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/KummerDedekind.lean#L106 "KummerDedekind.normalizedFactorsMapEquivNormalizedFactorsMinPolyMk") — general correspondence for prime ideal factors and polynomial factors.

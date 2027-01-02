@@ -9,4 +9,6 @@ The n-site phosphorylation network has toric steady states: its complex partitio
 - [Determinant data for the n-site phosphorylation system](n-site-phosphorylation-determinants.md)
 - [Complex blocks for the n-site phosphorylation system](n-site-phosphorylation-complex-partition.md)
 - [Determinant vectors for the n-site phosphorylation system](n-site-phosphorylation-determinant-vectors.md)
-- [Toric steady states and explicit parametrization for n-site phosphorylation](n-site-phosphorylation-toric-steady-states-theorem.md)
+- [The kernel of the complex-to-species rate matrix of the n-site phosphorylation system](kernel-of-the-n-site-phosphorylation-rate-matrix.md)
+- [The determinant vectors and the two singleton vectors form a kernel basis](n-site-phosphorylation-determinant-vectors-span-the-kernel.md)
+- [Toric steady states and the positive steady states of the n-site phosphorylation system](positive-steady-states-of-n-site-phosphorylation.md)

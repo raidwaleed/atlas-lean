@@ -10,9 +10,9 @@ Every $y \in W$ lies on a unique isochron $W(q_t)$ (the stable fibre of $q_t$, t
 
 $$dX^\varepsilon_t = F(X^\varepsilon_t)\,dt + \varepsilon\,G(X^\varepsilon_t)\,dB_t,$$
 
-understood in the Itô sense, with $\varepsilon > 0$, $G$ locally Lipschitz, $d \times m$-matrix valued, and $B$ an $m$-dimensional standard Brownian motion. Let $\tau_{\varepsilon,W} = \inf\{t \ge 0 : X^\varepsilon_t \notin W\}$ be the exit time from $W$, and $\tilde\theta^\varepsilon_t$ the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ evaluated at time $\varepsilon^{-2}t$. Here $\tilde\vartheta^\varepsilon(s)$ is the continuous lift of $\theta\big(X^\varepsilon_{\cdot\wedge\tau_{\varepsilon,W}}\big)$ at the unscaled time $s$, so that $\tilde\theta^\varepsilon_t = \tilde\vartheta^\varepsilon(\varepsilon^{-2}t)$.
+understood in the Itô sense, with $\varepsilon > 0$, $G$ locally Lipschitz, $d \times m$-matrix valued, and $B$ an $m$-dimensional standard Brownian motion. Let $\tau_{\varepsilon,W} = \inf\{t \ge 0 : X^\varepsilon_t \notin W\}$ be the exit time from $W$, where a blow-up of $X^\varepsilon$ counts as an exit. For $s < \tau_{\varepsilon,W}$, $\tilde\vartheta^\varepsilon(s)$ is the continuous lift of $\theta(X^\varepsilon)$ on $[0,\tau_{\varepsilon,W})$ at the unscaled time $s$, and $\tilde\theta^\varepsilon_t = \tilde\vartheta^\varepsilon(\varepsilon^{-2}t)$ for $\varepsilon^{-2}t < \tau_{\varepsilon,W}$.
 
-The continuous lift of a continuous map $f: [0,\infty) \to \mathbb{R}/T\mathbb{Z}$ is the unique continuous $\tilde f: [0,\infty) \to \mathbb{R}$ with $\tilde f(0) \in [0,T)$ and $\tilde f(s) \bmod T = f(s)$ for every $s$. $\lfloor r \rfloor$ is the lower integer part of a real number $r$, $(t_\varepsilon)$ is a family of positive times, and limits are taken as $\varepsilon \to 0$. With $D^2\theta(q)$ the matrix of second partial derivatives of $\theta$ at $q$ (the Hessian), $A^{\top}$ the transpose of a matrix $A$ and $\mathrm{tr}$ the trace, the noise-induced drift is
+The continuous lift of a continuous map $f: [0,S) \to \mathbb{R}/T\mathbb{Z}$, with $0 < S \le \infty$, is the unique continuous $\tilde f: [0,S) \to \mathbb{R}$ with $\tilde f(0) \in [0,T)$ and $\tilde f(s) \bmod T = f(s)$ for every $s < S$. $\lfloor r \rfloor$ is the lower integer part of a real number $r$, $(t_\varepsilon)$ is a family of positive times, and limits are taken as $\varepsilon \to 0$. With $D^2\theta(q)$ the matrix of second partial derivatives of $\theta$ at $q$ (the Hessian), $A^{\top}$ the transpose of a matrix $A$ and $\mathrm{tr}$ the trace, the noise-induced drift is
 
 $$b = \frac1{2T}\int_0^T \mathrm{tr}\big(G(q_s)G(q_s)^{\top}D^2\theta(q_s)\big)\,ds.$$
 
@@ -32,6 +32,8 @@ $$\lim_{\varepsilon\to 0}\frac{\mathcal{W}_\varepsilon(t_\varepsilon) - t_\varep
 ## Expansion
 
 This page is not ready: its statement rests on G. Giacomin, C. Poquet and A. Shapira (arXiv:1512.04436), and the setting (the max-norm convention and the definitions of hyperbolic local stability, the basin, isochrons, the asymptotic phase and the continuous lift) and the theorem have not yet been compared with that work. A good expansion compares each of them with the cited version at the cited locators (Section 2 (set-up), Theorem 2.6), keeps what the source states, corrects or removes what it does not, and records the version and locators used.
+
+The winding number counts turns in physical time, so it uses the lift $\tilde\vartheta^\varepsilon$ and not $\tilde\theta^\varepsilon$. The source's definition (arXiv:1512.04436v2, p. 8, just before Theorem 2.6) has the symbol of its accelerated lift without a time argument, so it leaves this open. The centring in Eq. (2.31) and the proof in Section 3, which evaluates the lifted phase at $t_\varepsilon$, show that physical time is meant.
 
 ## Sources
 

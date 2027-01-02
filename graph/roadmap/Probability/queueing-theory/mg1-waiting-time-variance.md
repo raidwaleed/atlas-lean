@@ -12,6 +12,11 @@ The residual moments are $E[R]=E[B^2]/(2E[B])$ and $E[R^2]=E[B^3]/(3E[B])$. The 
 $E[W]=\rho E[R]/(1-\rho)$ and $E[W^2]=2E[W]^2+\rho E[R^2]/(1-\rho)$.
 Its variance is $\rho(\rho E[R]^2+(1-\rho)E[R^2])/(1-\rho)^2$.
 
+## Proof sketch
+
+Write $\tilde X(s)=E[e^{-sX}]$ for a nonnegative random variable $X$. The formulas for $E[W^2]$ and the variance both follow
+by differentiating the [transform](mg1-queue/stationary-mg1-waiting-time-transform.md) $\tilde W(s) = (1 - \rho)/(1 - \rho \tilde R(s))$ twice at $s = 0$.
+
 ## Sources
 
 - I. Adan and J. Resing, *Queueing Systems* (26 March 2015), [§7.5, (7.10)–(7.13), pp. 68–69](https://www.win.tue.nl/~iadan/queueing.pdf#page=68), for the recursion, and [§§7.7–7.8, pp. 71–72](https://www.win.tue.nl/~iadan/queueing.pdf#page=71), for the residual moments and the variance following (7.17). The notes calculate using densities; here the service law may have atoms and the wait’s second moment is proved finite.

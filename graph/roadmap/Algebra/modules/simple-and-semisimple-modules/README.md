@@ -1,5 +1,8 @@
 # Simple and semisimple modules
 
+Mathematics Subject Classification (MSC2020): 16D60.
+
+- [Density of irreducible ring actions and the structure of primitive ideals: core results](density-of-irreducible-ring-actions-core-results.md)
 - [A simple subquotient detects a step with no intermediate submodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L122 "covBy_iff_quot_is_simple")
 - [Descent of a Galois-stable semisimple module over a finite field](exists-base-change-linear-equiv-of-charp.md)
 - [The Galois conjugates of a nonzero submodule span the extension of scalars](i-sup-map-galois-semilinear-equiv-eq-top.md)

@@ -12,5 +12,5 @@ This construction lets a statement about arrows and their commuting squares be m
 
 ## In Mathlib
 
-- [For a small category, the type of arrows is finite exactly when a finite category structure exists](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Comma/CardinalArrow.lean#L25 "CategoryTheory.Arrow.finite_iff")
-- [Transport an invertibly commuting square of functors to a square of arrow categories](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Comma/CatCommSq.lean#L20 "CategoryTheory.Arrow.catCommSq")
+- [For a small category, the type of arrows is finite exactly when a finite category structure exists](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Comma/CardinalArrow.lean#L28 "CategoryTheory.Arrow.finite_iff")
+- [Transport an invertibly commuting square of functors to a square of arrow categories](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Comma/CatCommSq.lean#L23 "CategoryTheory.Arrow.catCommSq")

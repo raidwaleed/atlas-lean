@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/krull-dimension/maximal-chains-in-finitely-generated-domains.md"}], "id": "af_2afc0048eb61575898024069", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/RingTheory/local-rings/krull-dimension/maximal-chains-in-finitely-generated-domains.md"}], "id": "af_2afc0048eb61575898024069", "object": [{"location": {"declaration": "Algebra.length_eq_ringKrullDim_of_isMaxChain"}}]}

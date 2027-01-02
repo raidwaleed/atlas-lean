@@ -180,80 +180,22 @@ omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj
 lemma fsm_edgeSet_sum :
     (G ⊕g H).edgeSet =
       (Sym2.map Sum.inl '' G.edgeSet) ∪ (Sym2.map Sum.inr '' H.edgeSet) := by
-  ext e
-  induction e using Sym2.ind with
-  | _ x y =>
-    simp only [mem_edgeSet, Set.mem_union, Set.mem_image]
-    match x, y with
-    | Sum.inl a, Sum.inl b =>
-      constructor
-      · intro h
-        exact Or.inl ⟨s(a,b), by simpa [mem_edgeSet] using h, by simp⟩
-      · rintro (⟨z, hz, hmap⟩ | ⟨z, hz, hmap⟩)
-        · induction z using Sym2.ind with
-          | _ c d =>
-            simp only [Sym2.map_mk] at hmap
-            rw [mem_edgeSet] at hz
-            rw [Sym2.eq_iff] at hmap
-            rcases hmap with ⟨hc, hd⟩ | ⟨hc, hd⟩
-            · cases hc; cases hd; simpa [mem_edgeSet] using hz
-            · cases hc; cases hd; simpa [SimpleGraph.sum_adj] using hz.symm
-        · exfalso
-          induction z using Sym2.ind with
-          | _ c d => simp only [Sym2.map_mk, Sym2.eq_iff] at hmap; tauto
-    | Sum.inr a, Sum.inr b =>
-      constructor
-      · intro h
-        exact Or.inr ⟨s(a,b), by simpa [mem_edgeSet] using h, by simp⟩
-      · rintro (⟨z, hz, hmap⟩ | ⟨z, hz, hmap⟩)
-        · exfalso
-          induction z using Sym2.ind with
-          | _ c d => simp only [Sym2.map_mk, Sym2.eq_iff] at hmap; tauto
-        · induction z using Sym2.ind with
-          | _ c d =>
-            simp only [Sym2.map_mk] at hmap
-            rw [mem_edgeSet] at hz
-            rw [Sym2.eq_iff] at hmap
-            rcases hmap with ⟨hc, hd⟩ | ⟨hc, hd⟩
-            · cases hc; cases hd; simpa [mem_edgeSet] using hz
-            · cases hc; cases hd; simpa [SimpleGraph.sum_adj] using hz.symm
-    | Sum.inl a, Sum.inr b =>
-      simp only [SimpleGraph.sum_adj]
-      constructor
-      · intro h; exact absurd h (by simp)
-      · rintro (⟨z, hz, hmap⟩ | ⟨z, hz, hmap⟩) <;>
-          (induction z using Sym2.ind with
-           | _ c d => simp only [Sym2.map_mk, Sym2.eq_iff] at hmap; tauto)
-    | Sum.inr a, Sum.inl b =>
-      simp only [SimpleGraph.sum_adj]
-      constructor
-      · intro h; exact absurd h (by simp)
-      · rintro (⟨z, hz, hmap⟩ | ⟨z, hz, hmap⟩) <;>
-          (induction z using Sym2.ind with
-           | _ c d => simp only [Sym2.map_mk, Sym2.eq_iff] at hmap; tauto)
+  rw [← map_inl_sup_map_inr, edgeSet_sup]
+  exact congrArg₂ (· ∪ ·) (edgeSet_map .inl G) (edgeSet_map .inr H)
 
 lemma fsm_edgeFinset_sum :
     (G ⊕g H).edgeFinset =
       (G.edgeFinset.image (Sym2.map Sum.inl)) ∪ (H.edgeFinset.image (Sym2.map Sum.inr)) := by
-  ext e
-  simp only [mem_edgeFinset, Finset.mem_union, Finset.mem_image, mem_edgeFinset]
-  have he : e ∈ (G ⊕g H).edgeSet ↔
-      (∃ z ∈ G.edgeSet, Sym2.map Sum.inl z = e) ∨ (∃ z ∈ H.edgeSet, Sym2.map Sum.inr z = e) := by
-    rw [fsm_edgeSet_sum]; simp [Set.mem_image]
-  rw [he]
+  apply Finset.coe_injective
+  simp only [Finset.coe_union, Finset.coe_image, coe_edgeFinset, fsm_edgeSet_sum]
 
 lemma fsm_images_disjoint :
     Disjoint (G.edgeFinset.image (Sym2.map (Sum.inl : V → V ⊕ W)))
              (H.edgeFinset.image (Sym2.map (Sum.inr : W → V ⊕ W))) := by
-  rw [Finset.disjoint_left]
-  rintro e he1 he2
-  rw [Finset.mem_image] at he1 he2
-  obtain ⟨z1, _, rfl⟩ := he1
-  obtain ⟨z2, _, hz2⟩ := he2
-  induction z1 using Sym2.ind with
-  | _ a b =>
-    induction z2 using Sym2.ind with
-    | _ c d => simp only [Sym2.map_mk, Sym2.eq_iff] at hz2; tauto
+  simp only [Finset.disjoint_left, Finset.mem_image]
+  rintro _ ⟨e, _, rfl⟩ ⟨f, _, h⟩
+  induction e, f using Sym2.inductionOn₂
+  simp at h
 
 end Edges
 
@@ -436,34 +378,12 @@ lemma fsm_numClusters_iso (φ : G ≃g H) (ω : Sym2 W → Bool) :
 omit [DecidableEq V] in
 lemma fsm_edgeProduct_iso (φ : G ≃g H) (p : ℝ) (ω : Sym2 W → Bool) :
     edgeProduct G p (fun e => ω (Sym2.map φ.toEquiv e)) = edgeProduct H p ω := by
-  classical
-  unfold edgeProduct
   have himg : G.edgeFinset.image (Sym2.map φ.toEquiv) = H.edgeFinset := by
-    ext e
-    simp only [Finset.mem_image, mem_edgeFinset]
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      induction z using Sym2.ind with
-      | _ a b =>
-        rw [mem_edgeSet] at hz
-        rw [Sym2.map_mk, mem_edgeSet]; exact φ.map_rel_iff.mpr hz
-    · intro he
-      refine ⟨Sym2.map φ.toEquiv.symm e, ?_, ?_⟩
-      · induction e using Sym2.ind with
-        | _ a b =>
-          rw [mem_edgeSet] at he
-          rw [Sym2.map_mk, mem_edgeSet]
-          have := φ.symm.map_rel_iff.mpr (show H.Adj a b from he)
-          exact this
-      · induction e using Sym2.ind with
-        | _ a b =>
-          simp only [Sym2.map_mk, Sym2.eq_iff]
-          exact Or.inl ⟨RelIso.apply_symm_apply φ a, RelIso.apply_symm_apply φ b⟩
-  calc ∏ e ∈ G.edgeFinset, (if ω (Sym2.map φ.toEquiv e) then p else 1 - p)
-      = ∏ e ∈ G.edgeFinset.image (Sym2.map φ.toEquiv), (if ω e then p else 1 - p) := by
-        rw [Finset.prod_image
-          (fun x _ y _ h => Sym2.map.injective φ.toEquiv.injective h)]
-    _ = ∏ e ∈ H.edgeFinset, (if ω e then p else 1 - p) := by rw [himg]
+    apply Finset.coe_injective
+    rw [Finset.coe_image, coe_edgeFinset, coe_edgeFinset, ← φ.toEmbedding.preimage_edgeSet]
+    exact (fsm_sym2Congr φ.toEquiv).image_preimage _
+  unfold edgeProduct
+  rw [← himg, Finset.prod_image (Sym2.map.injective φ.toEquiv.injective).injOn]
 
 /-- The ambient FK normalizer is invariant under graph isomorphism. -/
 lemma fsm_fkZ_iso (φ : G ≃g H) (p q : ℝ) :
@@ -474,13 +394,6 @@ lemma fsm_fkZ_iso (φ : G ≃g H) (p q : ℝ) :
     (Equiv.arrowCongr (fsm_sym2Congr φ.toEquiv) (Equiv.refl Bool))
     (fun ω => fkWeight G p q ω) (fun ω => fkWeight H p q ω) ?_
   intro ωV
-  have hpb : (Equiv.arrowCongr (fsm_sym2Congr φ.toEquiv) (Equiv.refl Bool)) ωV
-      = fun w => ωV (Sym2.map φ.symm.toEquiv w) := by
-    funext w
-    simp only [Equiv.arrowCongr_apply, Equiv.coe_refl, id_eq, Function.comp,
-      fsm_sym2Congr, Equiv.coe_fn_symm_mk]
-    rfl
-  rw [hpb]
   change fkWeight G p q ωV = fkWeight H p q (fun w => ωV (Sym2.map φ.symm.toEquiv w))
   unfold fkWeight
   rw [fsm_edgeProduct_iso H G φ.symm p ωV, fsm_numClusters_iso H G φ.symm ωV]

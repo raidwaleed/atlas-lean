@@ -20,16 +20,9 @@ $$
 
 More generally, on any bounded connected Lipschitz domain $D$ (a finite union of star-shaped domains), the polynomial infimum and functional/seminorm estimates hold with a constant $C = C(d, k, p, D)$.
 
-## Depends on
+## Proof sketch
 
-- [Sobolev class `W^{k,p}(U)`](../../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
-- [Bounded Lipschitz domain](../../../../../partial-differential-equations/elliptic-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
-
-## Proof depends on
-
-- [Sobolev class `W^{k,p}(U)`](../../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md)
+The proof uses [Sobolev class `W^{k,p}(U)`](../../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md) and [Sobolev norm `‖f‖_{W^{k,p}(U)}`](../../../../../function-spaces/sobolev-classes-on-space-time-cylinders/sobolev-norm.md).
 
 ## Sources
 

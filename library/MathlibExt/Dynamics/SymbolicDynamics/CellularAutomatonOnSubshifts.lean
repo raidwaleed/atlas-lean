@@ -12,12 +12,16 @@ public import Mathlib.Algebra.Group.Units.Equiv
 public import Mathlib.Dynamics.SymbolicDynamics.Basic
 
 /-!
-# Cellular automata between subshifts over a group
+# Cellular automata between subshifts over a monoid
 
 The finite-memory definition uses `MulSubshift` for closed invariant configuration spaces.
-The local rule at `g` reads the restriction of `mulShift g x` to the memory set. In the
-left-action convention this is the restriction of `g⁻¹ • x`. The finite-memory arguments
-work for arbitrary groups and topological alphabets.
+The local rule at `g` reads the restriction of `mulShift g x` to the memory set. Over a group,
+in the left-action convention, this is the restriction of `g⁻¹ • x`. The memory-set and
+cellular-automaton predicates and their basic lemmas use only the multiplication and identity
+of `G`, so they are stated for an arbitrary monoid and topological alphabets; the group setting
+of Ceccherini-Silberstein and Coornaert's Definition 3.1 is the special case in which `G` is a
+group. Dependence on a left-translated cylinder and the right-translation subshift use
+inverses and are stated for groups.
 
 ## References
 
@@ -32,21 +36,25 @@ namespace MathlibExt.Dynamics.SymbolicDynamics
 
 open _root_.SymbolicDynamics.FullShift
 
-variable {G A B : Type*} [Group G] [TopologicalSpace A] [TopologicalSpace B]
+section Monoid
+
+variable {G A B : Type*} [Monoid G] [TopologicalSpace A] [TopologicalSpace B]
   {X : MulSubshift A G} {Y : MulSubshift B G}
 
-/-- **Memory set of a map between subshifts.** For subshifts `X` and `Y` over a group `G`
+/-- **Memory set of a map between subshifts.** For subshifts `X` and `Y` over a monoid `G`
 with topological alphabets `A` and `B`, a finite set `S` is a memory set of `τ : X → Y`
 if some total rule `μ : A^S → B` satisfies `τ(x)(g) = μ(s ↦ x(g * s))` for all `x ∈ X`
 and `g ∈ G`. In particular, `μ` is defined even on patterns not occurring in `X`.
-See Definition 3.1 and equation (3.1) of Ceccherini-Silberstein and Coornaert. -/
+Definition 3.1 and equation (3.1) of Ceccherini-Silberstein and Coornaert are the special
+case in which `G` is a group. -/
 def IsMemorySet (τ : X.carrier → Y.carrier) (S : Finset G) : Prop :=
   ∃ μ : (S → A) → B, ∀ (x : X.carrier) (g : G), (τ x).val g = μ (fun s => mulShift g x.val s)
 
-/-- **Cellular automaton between subshifts.** A map `τ` between subshifts over a group with
+/-- **Cellular automaton between subshifts.** A map `τ` between subshifts over a monoid with
  topological alphabets is a cellular automaton if it has some finite memory set `S`. The set
-`S` and either subshift may be empty. This is Definition 3.1 and equation (3.1) of
-Ceccherini-Silberstein and Coornaert, without the countability or finite-alphabet restrictions. -/
+`S` and either subshift may be empty. Definition 3.1 and equation (3.1) of
+Ceccherini-Silberstein and Coornaert are the special case of a countable group and finite
+alphabets. -/
 def IsCellularAutomaton (τ : X.carrier → Y.carrier) : Prop :=
   ∃ S : Finset G, IsMemorySet τ S
 
@@ -69,18 +77,6 @@ theorem isMemorySet_of_indexed_localRule {ι : Type*} {τ : X.carrier → Y.carr
 theorem IsMemorySet.isCellularAutomaton {τ : X.carrier → Y.carrier} {S : Finset G}
     (h : IsMemorySet τ S) : IsCellularAutomaton τ :=
   ⟨S, h⟩
-
-/-- **Dependence on the translated pattern.** For a memory set `S` of `τ`, inputs agreeing
-on `gS` give the same output at `g`. -/
-theorem IsMemorySet.eq_of_mem_cylinder {τ : X.carrier → Y.carrier} {S : Finset G}
-    (h : IsMemorySet τ S) (x y : X.carrier) (g : G)
-    (hy : y.val ∈ cylinder (S.map (Equiv.mulLeft g).toEmbedding) x.val) :
-    (τ x).val g = (τ y).val g := by
-  obtain ⟨μ, hμ⟩ := h
-  rw [hμ x g, hμ y g]
-  congr 1
-  funext s
-  exact (mem_cylinder.mp hy _ (Finset.mem_map.mpr ⟨s, s.property, rfl⟩)).symm
 
 /-- **Enlarge a memory set.** A finite superset `T` of a memory set `S` is again a memory set
 of the same map. The rule on `T` first restricts its input pattern to `S`. -/
@@ -114,9 +110,28 @@ theorem isCellularAutomaton_iff_exists_fullShift_extension (τ : X.carrier → Y
     exact hμ ⟨x.val, Set.mem_univ _⟩ g
 
 /-- **Memory of the identity.** The identity of any subshift is computed by the singleton
-rule that reads the letter at the identity of the group. -/
+rule that reads the letter at the identity of the monoid. -/
 theorem isMemorySet_id (X : MulSubshift A G) : IsMemorySet (id : X.carrier → X.carrier) {1} :=
   isMemorySet_of_localRule (fun p => p ⟨1, Finset.mem_singleton_self _⟩) (by simp)
+
+end Monoid
+
+section Group
+
+variable {G A B : Type*} [Group G] [TopologicalSpace A] [TopologicalSpace B]
+  {X : MulSubshift A G} {Y : MulSubshift B G}
+
+/-- **Dependence on the translated pattern.** For a memory set `S` of `τ`, inputs agreeing
+on `gS` give the same output at `g`. -/
+theorem IsMemorySet.eq_of_mem_cylinder {τ : X.carrier → Y.carrier} {S : Finset G}
+    (h : IsMemorySet τ S) (x y : X.carrier) (g : G)
+    (hy : y.val ∈ cylinder (S.map (Equiv.mulLeft g).toEmbedding) x.val) :
+    (τ x).val g = (τ y).val g := by
+  obtain ⟨μ, hμ⟩ := h
+  rw [hμ x g, hμ y g]
+  congr 1
+  funext s
+  exact (mem_cylinder.mp hy _ (Finset.mem_map.mpr ⟨s, s.property, rfl⟩)).symm
 
 /-- **Right translation.** For a subshift `X` and a group element `s`, the right translate
 `x ↦ (g ↦ x(g * s))` maps `X` onto the subshift whose carrier is its image, with memory
@@ -162,5 +177,7 @@ theorem exists_rightTranslation_subshift (X : MulSubshift A G) (s : G) :
     cases Z
     cases X
     exact (MulSubshift.mk.injEq ..).mpr hXY
+
+end Group
 
 end MathlibExt.Dynamics.SymbolicDynamics

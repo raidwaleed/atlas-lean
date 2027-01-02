@@ -64,10 +64,14 @@ $$
 
 The endpoints $(k,1)$ and $(k+1,0)$ are equal in law. Thus, for $\varepsilon=0$, the path starts at the original matrix channel at $(1,0)$ and ends at $K$ scalar Gaussian channels at $(K,1)$, which are conditionally independent given $S$. For $\varepsilon>0$ both endpoints also keep the scalar side channel of strength $\varepsilon$, which is conditionally independent of the other channels given $S$.
 
+**Priors without a fourth moment.** The finite fourth moment is there for the averaged free energy. For every probability measure $P_0$ on $\mathbb R$ the partition function is positive and finite for every realization, so the Hamiltonian, the Gibbs average of bounded measurable functions and the random free energy still make sense, and the endpoints $(k,1)$ and $(k+1,0)$ are still equal in law. If the fourth moment of $P_0$ is infinite and a matrix channel is present, then $f_{k,t;\varepsilon}=-\infty$.
+
 ## Depends on
 
 - [Spiked Wigner model and the BBP spectral phase transition](spiked-wigner-model-and-bbp-spectral-transition.md): the rank-one Gaussian matrix channel replaced step by step
 
 ## Sources
+
+What is said above about priors without a fourth moment is derived here and is not attributed to the source. The reference below gives the interpolation and its conventions.
 
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, §2.2, equations (14)–(24); numbering and passages checked on pp. 6–8 of [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).

@@ -4,6 +4,7 @@
 - [Upper limit of the logarithmic regret from threshold pull-count bounds](limsup-regret-div-log-le.md)
 - [Upper limit of the logarithmic regret from threshold pull-count bounds, unique best arm](limsup-regret-div-log-le-of-unique-best.md)
 - [Finite-time regret bound for Bernoulli Thompson sampling](finite-time-regret-bound-for-bernoulli-thompson-sampling.md)
+- [A one-sided empirical divergence below a fixed level has a summable tail](one-sided-empirical-divergence-below-a-fixed-level.md)
 - [Pull-count bound for Bernoulli Thompson sampling](pull-count-bound-for-bernoulli-thompson-sampling.md)
 - [Pull counts of the optimal arm under Bernoulli Thompson sampling](pull-counts-of-the-optimal-arm-under-bernoulli-thompson-sampling.md)
 - [The Bayes-UCB quantile is at most the KL-UCB index](bayes-ucb-quantile-le-kl-ucb-index.md)

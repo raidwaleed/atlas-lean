@@ -30,7 +30,7 @@ $$
 \mathrm{TCL}_p(C, \boldsymbol\theta, \boldsymbol\delta) = \frac1n\sum_{i=1}^n \Big(p\,\mathbf{1}\{\theta_i \le C,\ \delta_i > C\} + (1 - p)\,\mathbf{1}\{\theta_i > C,\ \delta_i \le C\}\Big),
 $$
 
-a weighted average of the false-positive and false-negative rates. It is minimized in posterior expectation by the vector of posterior $(1 - p)$-quantiles,
+a weighted average of the false-positive and false-negative rates. For $0 < p < 1$ (assumed here), it is minimized in posterior expectation by the vector of posterior $(1 - p)$-quantiles,
 
 $$
 \boldsymbol\theta^{\mathrm{TCL}}_{(1-p)} = \big(Q_{\theta_1\mid\mathbf{y}}(1 - p), \dots, Q_{\theta_n\mid\mathbf{y}}(1 - p)\big).
@@ -38,11 +38,11 @@ $$
 
 For the unweighted loss ($p = 1/2$) the vector of posterior medians is optimal; the minimizer is not unique.
 
-**Proposition (rank classification).** For classifying units by whether their percentile rank exceeds $\gamma$, the optimal percentile ranks are obtained by ranking the posterior probabilities $\mathbb{P}[P_i(\boldsymbol\theta) \ge \gamma\mid\mathbf{y}]$.
+**Proposition (rank classification).** For classifying units by whether their percentile rank is at least $\gamma$, the optimal percentile ranks are obtained by ranking the posterior probabilities $\mathbb{P}[P_i(\boldsymbol\theta) \ge \gamma\mid\mathbf{y}]$.
 
 ## Expansion
 
-The Ghosh-Louis inequality is the law of total variance applied to the empirical variance of the ensemble: the posterior expected spread equals the spread of the posterior means plus $n^{-1}\sum_i\operatorname{Var}[\theta_i-\bar\theta\mid\mathbf{y}]$, the average posterior variance minus $\operatorname{Var}[\bar\theta\mid\mathbf{y}]$. For example, with $n=2$ and independent posteriors $\theta_1\sim N(-1,1)$, $\theta_2\sim N(1,1)$, the expected spread is $1+\tfrac12=\tfrac32$, so $\omega=\sqrt{3/2}$; Theorem 2 of the thesis prints the weight with the average posterior variance alone, which is exact only when $\operatorname{Var}[\bar\theta\mid\mathbf{y}]=0$. The constrained Bayes estimator restores the expected spread with the smallest SSEL penalty, by an affine stretch of the posterior means around their average with the factor $\omega$. The TCL result reduces to unit-wise decisions: classifying unit $i$ above $C$ costs $p\,\mathbb{P}(\theta_i \le C\mid\mathbf{y})$ in expectation, and classifying it below costs $(1-p)\,\mathbb{P}(\theta_i > C\mid\mathbf{y})$. The optimal rule flags $i$ exactly when $\mathbb{P}(\theta_i > C\mid\mathbf{y}) > p$, which is equivalent to the posterior $(1-p)$-quantile exceeding $C$. Simulations of spatial disease-mapping models (such as the BYM model for schizophrenia counts and for MRSA prevalence in hospitals) show that triple-goal and quantile-based estimators trade little SSEL efficiency for much better ensemble-level and classification performance.
+The Ghosh-Louis inequality is the law of total variance applied to the empirical variance of the ensemble: the posterior expected spread equals the spread of the posterior means plus $n^{-1}\sum_i\operatorname{Var}[\theta_i-\bar\theta\mid\mathbf{y}]$, the average posterior variance minus $\operatorname{Var}[\bar\theta\mid\mathbf{y}]$. For example, with $n=2$ and independent posteriors $\theta_1\sim N(-1,1)$, $\theta_2\sim N(1,1)$, the expected spread is $1+\tfrac12=\tfrac32$, so $\omega=\sqrt{3/2}$; Theorem 2 of the thesis prints the weight with the average posterior variance alone, which is exact only when $\operatorname{Var}[\bar\theta\mid\mathbf{y}]=0$. The constrained Bayes estimator restores the expected spread with the smallest SSEL penalty, by an affine stretch of the posterior means around their average with the factor $\omega$. The TCL result reduces to unit-wise decisions: classifying unit $i$ above $C$ costs $p\,\mathbb{P}(\theta_i \le C\mid\mathbf{y})$ in expectation, and classifying it below costs $(1-p)\,\mathbb{P}(\theta_i > C\mid\mathbf{y})$. An optimal rule flags $i$ exactly when $\mathbb{P}(\theta_i > C\mid\mathbf{y}) > p$, which for $0 < p < 1$ is equivalent to the posterior $(1-p)$-quantile exceeding $C$. Simulations of spatial disease-mapping models (such as the BYM model for schizophrenia counts and for MRSA prevalence in hospitals) show that triple-goal and quantile-based estimators trade little SSEL efficiency for much better ensemble-level and classification performance.
 
 ## Depends on
 

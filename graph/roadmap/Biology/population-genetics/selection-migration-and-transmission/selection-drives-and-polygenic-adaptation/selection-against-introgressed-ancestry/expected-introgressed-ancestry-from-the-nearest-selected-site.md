@@ -30,6 +30,10 @@ $$
 p=\frac{\sum_{k=1}^n y_k g_k}{\sum_{k=1}^n g_k^2}.
 $$
 
+## Proof sketch
+
+The weight $\mu l_i\prod_{j<i}(1-\mu l_j)$ is the probability that exon $i$ holds the nearest selected site (none of the $i$ closer exons does, and exon $i$ does), and the final product is the probability that no exon in the window is selected, in which case the neutral allele keeps its initial frequency. Every $g_k$ is positive because the weights sum to one and the gene flow factors are positive. For each $(s',\mu')$ the residual sum of squares is therefore a strictly convex quadratic in $p$ minimized at the displayed ratio. Applied to genome-wide Neanderthal ancestry maps, the fit indicates that purifying selection acted mostly on many weakly deleterious alleles, and that East Asians had somewhat higher initial Neanderthal ancestry than Europeans even after accounting for selection; the same machinery with the X-linked choice $h=2r/3$ applies to the X chromosome, where the parameters are more strongly confounded.
+
 ## Sources
 
 - I. Jurić, S. Aeschbacher and G. Coop, "The strength of selection against Neanderthal introgression", PLoS Genetics 12 (2016), e1006340, Methods ("Model", Equations 1–5; "Inference procedure", Equations 6–7) (not read; unverified), <https://doi.org/10.1371/journal.pgen.1006340> (PMC5100956).

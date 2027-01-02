@@ -115,12 +115,6 @@ private lemma key_id (k m N : ℕ) (hm : m ≤ N) :
           linear_combination -hchoice
         rw [add_mul, hcc]
 
-private lemma key_id_cast (k m N : ℕ) (hm : m ≤ N) :
-    (↑(k + 1) : ℂ) * (↑((k + (N - m)).choose N) : ℂ)
-      = (↑(m + 1) : ℂ) * (↑((k + (N - m)).choose N) : ℂ)
-        + (↑(N + 1) : ℂ) * (↑((k + (N - m)).choose (N + 1)) : ℂ) :=
-  key_id k m N hm
-
 private lemma coeff_add (m n : ℕ) (hm : m ≤ n + 1) :
     (↑(m + 1) : ℂ) + (↑(n + 1 - m) : ℂ) = (↑(n + 1 + 1) : ℂ) := by
   have hnat : m + 1 + (n + 1 - m) = n + 1 + 1 := by omega
@@ -165,7 +159,7 @@ private lemma worp_step (n k : ℕ) :
       have hmem := Finset.mem_range.mp hm
       omega
     have hform : k + (n + 1 - m) = k + (n + 1) - m := by omega
-    have hkey := key_id_cast k m (n + 1) hmle
+    have hkey := key_id k m (n + 1) hmle
     rw [hform] at hkey
     calc (↑(k + 1) : ℂ) * ((↑(eulerianNumber (n + 1) m) : ℂ)
             * (↑((k + (n + 1) - m).choose (n + 1)) : ℂ))

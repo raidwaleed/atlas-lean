@@ -5,3 +5,5 @@ Logics whose quantifiers range over sets, relations and functions of every finit
 Mathematics Subject Classification (MSC2020): 03B16.
 
 - [Second-order and higher-order logic: core results](core-results.md)
+- [Valid sentences of full second-order logic](valid-sentences-of-full-second-order-logic.md)
+- [Zermelo's quasi-categoricity theorem for second-order ZFC](zermelo-quasi-categoricity.md)

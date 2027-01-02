@@ -12,37 +12,27 @@ import all CSLibExt.Complexity.NPComplete.ThreeProcessorOneResourceTotalCompleti
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOneResourceTotalCompletionTime
 
-open MetaMathlibExt.BitstringEncoding
-
 example : threeProcessorOneResourceTotalCompletionTimeDec ∈ Cslib.Complexity.NP :=
   threeProcessorOneResourceTotalCompletionTime_mem_NP
 
--- Empty schedule: all capacity checks are vacuous, but the objective still needs its tally.
-example : verify (bitEncode ((3, 1, [1], [], 1) : Inst), bitEncode (certificate [])) = true := by
-  decide
+-- Empty schedule: all capacity checks are vacuous.
+example : check (3, 1, [1], [], 1) [] = true := by decide
 
 -- Consecutive slots meet the objective exactly. Sharing a slot exceeds the resource bound.
-private def input := bitEncode ((3, 1, [1], [[1], [1]], 3) : Inst)
+private def input : Inst := (3, 1, [1], [[1], [1]], 3)
 
-example : verify (input, bitEncode (certificate [(1, 1), (2, 1)])) = true := by decide +kernel
-example : verify (input, bitEncode (certificate [(1, 1), (1, 1)])) = false := by decide +kernel
+example : check input [1, 2] = true := by decide
+example : check input [1, 1] = false := by decide
 
 -- A gap raises the total to four; a zero completion time cannot compensate for it.
-example : verify (input, bitEncode (certificate [(1, 1), (3, 1)])) = false := by decide +kernel
-example : verify (input, bitEncode (certificate [(0, 1), (3, 1)])) = false := by decide +kernel
+example : check input [1, 3] = false := by decide
+example : check input [0, 3] = false := by decide
 
--- A false summand cannot hide the late completion, even if the supplied total is consistent.
-example : verify (input, bitEncode (([(1, 1), (3, 1)], (3, [1, 2]),
-    (certificate [(1, 1), (3, 1)]).2.2) : Cert)) = false := by decide +kernel
+-- Every task needs exactly one completion time.
+example : check input [1] = false := by decide
+example : check input [1, 2, 0] = false := by decide
 
 -- Four simultaneous zero-demand jobs violate only the processor limit.
-example : verify (bitEncode ((3, 1, [1], [[0], [0], [0], [0]], 4) : Inst),
-    bitEncode (certificate [(1, 0), (1, 0), (1, 0), (1, 0)])) = false := by decide +kernel
-
--- An implicit high bit in a noncanonical payload counts in the sum.
-example : sumOK (delimit [false] ++ delimit [true] ++ delimit [true]) = true := by decide +kernel
-
-example : verify ([true], bitEncode (certificate [])) = false := by decide +kernel
-example : verify (input, [true]) = false := by decide +kernel
+example : check (3, 1, [1], [[0], [0], [0], [0]], 4) [1, 1, 1, 1] = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeProcessorOneResourceTotalCompletionTime

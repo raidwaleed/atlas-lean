@@ -16,6 +16,7 @@ import CSLibExt.Complexity.NPComplete.UndirectedFlowWithLowerBoundsMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import Mathlib.Data.List.Flatten
 
 /-!
 # 3D Ising spin glass ground state belongs to NP

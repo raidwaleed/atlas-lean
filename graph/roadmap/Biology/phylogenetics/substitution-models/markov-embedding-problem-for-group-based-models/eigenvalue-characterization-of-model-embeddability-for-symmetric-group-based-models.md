@@ -8,10 +8,6 @@ $$\lambda_0 = 1, \qquad \lambda_g > 0 \ \ \forall g, \qquad \lambda_g = \lambda_
 
 Moreover, a $G$-compatible labeling never gives the identity element the label of another element. For example, the CFN matrix $\begin{pmatrix} a & b \\ b & a\end{pmatrix}$ is embeddable iff $0 < a - b \le 1$.
 
-## Depends on
-
-- [Entries of the K80 rate matrix](../kimura-two-parameter-model/k80-rate-apply.md)
-
 ## Expansion
 
 Every $(G,L)$-rate matrix and Markov matrix is a group convolution, hence diagonalized by $K$: $Q = K\operatorname{diag}(\check\psi)K^{-1}$ and $P = e^Q = K\operatorname{diag}(e^{\check\psi})K^{-1}$, where $\check\psi = K\psi$ is real for symmetric labelings. So $P$ is embeddable iff its eigenvalue vector is the coordinatewise exponential of the transform of an admissible $\psi$. The admissible transforms are $\{\check\psi : \check\psi(0) = 0,\ (K^{-1}\check\psi)(g) \ge 0 \ (g \ne 0),\ \check\psi \text{ constant on label classes}\}$, where $G$-compatibility guarantees that the label symmetries pass through the transform. Exponentiating, $\check\psi(0) = 0$ becomes $\lambda_0 = 1$, positivity of the exponential gives $\lambda_g > 0$, and each linear inequality $a^{\top}\check\psi \ge 0$ becomes $\prod_h \lambda_h^{a_h} \ge 1$; since $K^{-1} = \bar K/|G|$ and the relevant vectors are real and symmetric, the exponents may be taken as $\operatorname{Re}(K_{g,h})$. The logarithm is unique on the positive reals, so the characterization is exact with no branch ambiguity. Because the conditions are on eigenvalues only, the embeddable matrices form a semialgebraic set whose volume relative to all model Markov matrices can be computed; for cyclic groups the result coincides with the characterization of embeddable circulant matrices.

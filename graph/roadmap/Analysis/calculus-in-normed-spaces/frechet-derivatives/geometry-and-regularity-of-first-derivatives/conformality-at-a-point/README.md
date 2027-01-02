@@ -12,4 +12,4 @@ To first order, the map multiplies all lengths by the same factor. The isometry 
 
 ## In Mathlib
 
-- [Testing a known derivative by the inner products it scales](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Conformal/InnerProduct.lean#L40 "conformalAt_iff") (`Conformal/InnerProduct`)
+- [Testing a known derivative by the inner products it scales](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Conformal/InnerProduct.lean#L39 "conformalAt_iff") (`Conformal/InnerProduct`)

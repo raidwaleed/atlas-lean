@@ -1,23 +1,16 @@
-# In a wreath product with abelian base, a nontrivial base element has the base group as centralizer
+# Centralizer of an element of the base factor in a restricted wreath product
 
-Let $B$ and $A$ be groups and let $G = B \wr A$ be their [restricted wreath product](../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md), with base group $N$, the finitely supported functions $A \to B$, and with $A$ acting on $N$ by shifting. Identify $B$ with the functions supported at the identity of $A$.
+Let $B$ and $A$ be groups and let $G = B \wr A$ be their [restricted wreath product](../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md), with base group $N$, the finitely supported functions $A \to B$, and with $A$ acting on $N$ by shifting. Identify each element $b$ of the *base factor* $B$ with the function that has the value $b$ at the identity of $A$ and the value $1$ elsewhere.
 
-**Lemma (Kharlampovich and Miasnikov).** If $B$ is abelian, then for every $b \in B$ with $b \ne 1$ the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $b$ in $G$ is $N$:
+**Lemma (Kharlampovich and Miasnikov).** If $B$ is [abelian](../../group-basics/abelian-group.md), then for every $b \in B$ with $b \ne 1$ the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $b$ in $G$ is $N$:
 
 $$
 C_G(b) = \{\, g \in G : gb = bg \,\} = N.
 $$
 
+## Proof sketch
 
-## Depends on
-
-- [Restricted wreath product](../../soluble-finite-groups/solubility-nilpotency-and-subnormality/restricted-wreath.md)
-- [Abelian group](../../group-basics/abelian-group.md)
-- [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
-
-## Proof depends on
-
-None.
+Let $g = (f, a)$ with $f \in N$ and $a \in A$. The shift by $a$ carries $b$ to the function with the value $b$ at $a$ and the value $1$ elsewhere. Since $B$ is abelian, conjugation by $f$ changes no function in $N$, so $gbg^{-1}$ is this function. As $b \ne 1$, it equals $b$ exactly when $a = 1$, that is, when $g \in N$. This argument is derived here.
 
 ## Sources
 

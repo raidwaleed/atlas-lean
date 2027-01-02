@@ -93,7 +93,7 @@ theorem schedule {I P : Type*} [DecidableEq P] (ok : P → I → Bool) (w : I �
         · simp [set,ar]
         · rw [bill,sz,recur,cheap]
         · rintro _ ⟨s,nd,eq,rfl⟩; cases s with
-          | nil => simp_all
+          | nil => exact absurd (eq.symm.trans List.toFinset_nil) empty
           | cons b rest => obtain ⟨notIn,tailOK⟩ := List.nodup_cons.mp nd
                            have br : b ∈ R := eq ▸ (by simp)
                            have setR : rest.toFinset=R.erase b := by rw [←eq]; simp [notIn]

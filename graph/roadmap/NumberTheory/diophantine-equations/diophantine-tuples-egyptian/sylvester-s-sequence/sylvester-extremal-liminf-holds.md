@@ -1,8 +1,12 @@
 # Egyptian expansions of one other than Sylvester's have lim inf growth below Vardi's constant
 
-Every strictly increasing sequence $a_1 < a_2 < \cdots$ of positive integers with $\sum_k 1/a_k = 1$, other than Sylvester's sequence $a_k = u_k + 1$, has some $c < c_0$ with $a_n^{1/2^n} < c$ for infinitely many $n$ (so $\liminf_n a_n^{1/2^n} < c_0$), where $c_0 = \lim_n u_n^{1/2^n}$, where $u_1 = 1$, $u_{n+1} = u_n(u_n + 1)$ (that the limit exists and equals $1.264085\ldots$ is not proved here).
+**Target.** Every strictly increasing sequence $a_1 < a_2 < \cdots$ of positive integers with $\sum_k 1/a_k = 1$, other than Sylvester's sequence $a_k = u_k + 1$, has some $c < c_0$ with $a_n^{1/2^n} < c$ for infinitely many $n$ (so $\liminf_n a_n^{1/2^n} < c_0$), where $c_0 = \lim_n u_n^{1/2^n}$ for $u_1 = 1$, $u_{n+1} = u_n(u_n + 1)$.
 
-This resolves [Erdős Problem 315 (growth of Egyptian expansions of one)](sylvester-extremal-liminf.md), the statement recorded as a proposition, in the affirmative; the resolution rests on two preprints, by Li and Tang and independently by Kamio, cited under Sources, with no refereed proof cited.
+## Remarks
+
+Two independent preprints, one by Li and Tang and the other by Kamio, report an affirmative answer to [Erdős Problem 315 (growth of Egyptian expansions of one)](sylvester-extremal-liminf.md). No refereed proof is cited here.
+
+The existence of the comparison limit and the numerical estimate $c_0 \approx 1.264085$ are separate from the strict inequality. Neither is proved here.
 
 ## Sources
 

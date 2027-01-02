@@ -9,6 +9,7 @@ where the infinite product and sum converge coefficient by coefficient and the e
 ## Depends on
 
 - [Rooted non-plane tree](non-plane-tree.md)
+- [Combinatorial class of rooted non-plane trees](non-plane-tree-class.md)
 - [Counting sequence of a combinatorial class](../ordinary-symbolic-method/counting-sequence.md)
 - [Exponential of a power series with zero constant coefficient](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero.md)
 

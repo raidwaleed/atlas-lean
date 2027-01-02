@@ -2,6 +2,9 @@
 
 Hilbert-space representations of C⋆-algebras: essential subspaces and nondegeneracy, direct sums and amplifications, states and weights, the GNS and universal representations, postliminal algebras, and the similarity and Naimark problems. Von Neumann algebras are in their own subfield.
 
+Mathematics Subject Classification (MSC2020): 46L30.
+
+- [Pure states, tracial simplices and positive functionals on C⋆-algebras: core results](pure-states-tracial-simplices-core-results.md)
 - [Positive maps on C⋆-algebras are bounded](positive-maps-on-c-algebras-are-bounded/README.md)
 - [Spatial implementation of continuous star isomorphisms](spatial-implementation-of-continuous-star-isomor/README.md)
 - [The squared norm in a C⋆-module](the-squared-norm-in-a-c-module/README.md)

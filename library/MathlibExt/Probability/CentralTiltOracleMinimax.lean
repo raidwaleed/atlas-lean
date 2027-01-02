@@ -28,6 +28,11 @@ probabilities $x,y,z$ are strictly positive, sum to one and do not vary with the
 The bill sums the squared target probabilities divided by their proposal probabilities.
 The two limit targets consist of the first stratum alone or the third stratum alone.
 
+The bill and the two limit targets also make sense for $K=0$. The target probabilities are then
+$1/(1+t^2)$, $0$ and $t^2/(1+t^2)$. As $t$ tends to zero, the target tends to the first stratum
+alone and the bill to $1/x$. As $t$ tends to infinity, they tend to the third stratum alone and to
+$1/z$. The theorem `design` needs $K>0$: for $K=0$ its middle proposal probability would be zero.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Computational Problem 2.23, p. 24. Vadhan estimates oracle averages by sampling. Here
 different weighted averages must use the same proposal distribution. -/

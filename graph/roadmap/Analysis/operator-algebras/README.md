@@ -2,6 +2,9 @@
 
 Banach algebras and C*- and von Neumann algebras: exponentials and product formulas in Banach algebras, GNS, Gelfand–Naimark, bicommutant, Kaplansky density, Russo–Dye, Stinespring, Kadison–Singer and the Marcus–Spielman–Srivastava theorem.
 
+Mathematics Subject Classification (MSC2020): 46L05.
+
+- [C⋆-algebras: ideals, irreducible representations and basic examples: core results](ideals-irreducible-representations-core-results.md)
 - [Closed formula for the real quaternion exponential](closed-formula-for-the-real-quaternion-exponenti/README.md)
 - [Banach algebras and functional calculus](banach-algebras-and-functional-calculus/README.md)
 - [Projections, unitaries and K-theory](projections-and-k-theory/README.md)
@@ -26,4 +29,6 @@ Banach algebras and C*- and von Neumann algebras: exponentials and product formu
 - [C⋆-seminorms, completions and inductive limits](c-star-seminorms-and-completions/README.md)
 - [Ideals, multipliers and extensions of C⋆-algebras](ideals-multipliers-and-extensions/README.md)
 - [Commutative C⋆-algebras and basic constructions](commutative-algebras-and-constructions/README.md)
+- [Structure and noncommutative geometry of C⋆-algebras](structure-and-noncommutative-geometry/README.md)
+- [Operator spaces, nest algebras and other families of operators](spaces-and-algebras-of-operators/README.md)
 - [C⋆-dynamical systems and regular representations](c-star-dynamical-systems/README.md)

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Computability.Circuit.MinimumCircuitSize
+public import Cslib.Computability.Circuit.Boolean.LupanovConstruction
 public import Mathlib.Data.PNat.Defs
 
 /-!

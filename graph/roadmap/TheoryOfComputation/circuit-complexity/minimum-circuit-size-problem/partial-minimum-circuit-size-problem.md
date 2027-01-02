@@ -4,7 +4,7 @@ A *partial truth table* is $T \in \{0, 1, *\}^{2^n}$, describing a partial funct
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problems.md)
 
 ## Sources
 

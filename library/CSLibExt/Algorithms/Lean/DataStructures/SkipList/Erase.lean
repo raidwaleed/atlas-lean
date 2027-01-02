@@ -92,44 +92,16 @@ private theorem eraseEntries_eq_filter {α : Type u} {β : Type v} [LinearOrder 
   | nil => simp [erase.go]
   | cons entry entries ih =>
       rw [List.pairwise_cons] at ordered
-      by_cases before : key < entry.key
-      · have allDifferent : ∀ candidate ∈ entry :: entries, candidate.key ≠ key := by
-          intro candidate member
-          simp only [List.mem_cons] at member
-          rcases member with rfl | member
-          · exact ne_of_gt before
-          · exact ne_of_gt (lt_trans before (ordered.1 candidate member))
-        have filtered :
-            (entry :: entries).filter (fun candidate => decide (candidate.key ≠ key)) =
-              entry :: entries := by
-          apply List.filter_eq_self.mpr
-          intro candidate member
-          simp [allDifferent candidate member]
-        rw [erase.go]
-        simp only [before, ite_true]
-        exact filtered.symm
-      · by_cases after : entry.key < key
-        · have different : entry.key ≠ key := ne_of_lt after
-          rw [erase.go, List.filter_cons]
-          have keep : decide (entry.key ≠ key) = true := by simp [different]
-          simp only [before, ite_false, after, ite_true, keep]
-          exact congrArg (List.cons entry) (ih ordered.2)
-        · have matching : key = entry.key :=
-            le_antisymm (le_of_not_gt after) (le_of_not_gt before)
-          have allDifferent : ∀ candidate ∈ entries, candidate.key ≠ key := by
-            intro candidate member
-            have greater : key < candidate.key := by
-              simpa [matching] using ordered.1 candidate member
-            exact ne_of_gt greater
-          have filtered :
-              entries.filter (fun candidate => decide (candidate.key ≠ key)) = entries := by
-            apply List.filter_eq_self.mpr
-            intro candidate member
-            simp [allDifferent candidate member]
-          rw [erase.go, List.filter_cons]
-          have drop : decide (entry.key ≠ key) = false := by simp [matching]
-          simp only [before, ite_false, after, drop]
-          exact filtered.symm
+      rw [erase.go]
+      split_ifs with before after
+      · refine (List.filter_eq_self.mpr fun candidate member => ?_).symm
+        rcases List.mem_cons.mp member with rfl | member
+        · simpa using ne_of_gt before
+        · simpa using ne_of_gt (lt_trans before (ordered.1 candidate member))
+      · rw [ih ordered.2, List.filter_cons_of_pos (by simpa using ne_of_lt after)]
+      · obtain rfl : entry.key = key := le_antisymm (not_lt.mp before) (not_lt.mp after)
+        rw [List.filter_cons_of_neg (by simp), List.filter_eq_self.mpr fun candidate member => by
+          simpa using ne_of_gt (ordered.1 candidate member)]
 
 /-- **Erasure on a valid skip list filters out the key.** If $S$ is a valid skip list and $k$ is
 a key, then the entry list of the skip list obtained by erasing $k$ from $S$ is the entry list of
@@ -147,13 +119,8 @@ obtained from $L$ by erasing $k$ is again valid. -/
 public theorem valid_erase {α : Type u} {β : Type v} [LinearOrder α]
     {key : α} {list : SkipList α β} (valid : Valid list) :
     Valid (erase key list) := by
-  rw [Valid]
-  constructor
-  · rw [erase_entries_filter valid]
-    exact valid.1.filter _
-  · intro entry member
-    rw [erase_entries_filter valid] at member
-    exact valid.2 entry (List.mem_of_mem_filter member)
+  rw [Valid, erase_entries_filter valid]
+  exact ⟨valid.1.filter _, fun entry member => valid.2 entry (List.mem_of_mem_filter member)⟩
 
 private theorem lookup_map_filter_eq_none {α : Type u} {β : Type v} {γ : Type*}
     [LinearOrder α] (key : α) (project : Entry α β → γ)

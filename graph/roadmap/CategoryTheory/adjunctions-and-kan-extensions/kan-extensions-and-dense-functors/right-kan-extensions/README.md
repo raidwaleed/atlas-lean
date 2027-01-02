@@ -12,4 +12,4 @@ Restricting a functor along L can discard information. A right Kan extension rep
 
 ## In Mathlib
 
-- [The right Kan extension functor as right adjoint to restriction — `CategoryTheory.Functor.ranAdjunction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/KanExtension/Adjunction.lean#L333 "CategoryTheory.Functor.ranAdjunction")
+- [The right Kan extension functor as right adjoint to restriction — `CategoryTheory.Functor.ranAdjunction`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/KanExtension/Adjunction.lean#L335 "CategoryTheory.Functor.ranAdjunction")

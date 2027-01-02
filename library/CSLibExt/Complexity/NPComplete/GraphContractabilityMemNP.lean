@@ -9,11 +9,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GraphContractabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Data.Finset.Sort
@@ -31,10 +29,8 @@ the count of non-roots makes the remaining roots and the unused images equinumer
 
 namespace MetaMathlibExt.Complexity.NPComplete.GraphContractability
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open DecodedInputTests
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
 
 private abbrev Edges := List (ℕ × ℕ)
@@ -42,7 +38,7 @@ private abbrev Row := ℕ × ℕ × ℕ
 private abbrev Cert := ℕ × List ℕ × List Row
 
 private def linked (E : Edges) (u v : ℕ) : Prop :=
-  ∃ e ∈ E, (e.1 = u ∧ e.2 = v) ∨ (e.1 = v ∧ e.2 = u)
+  u ≠ v ∧ ((u, v) ∈ E ∨ (v, u) ∈ E)
 
 private def rowsOk (n m : ℕ) (E : Edges) (L : List ℕ) (R : List Row) : Prop :=
   (∀ v ∈ L, ∃ a ∈ R, a.1 = v) ∧
@@ -61,127 +57,18 @@ private def check (i : GraphContractabilityInstance) (c : Cert) : Prop :=
   (c.2.1 ++ [i.1]).Pairwise (· < ·) ∧
   rowsOk i.1 i.2.2.1 i.2.1 c.2.1 c.2.2 ∧ edgesOk i.2.1 i.2.2.2 c.2.2
 
-/-! ### Reading fields and quantifying over framed lists
-
-A reader can return any encoding of the indicated field. In particular, natural numbers
-in the input need not be canonically encoded. A test need only agree with its specification
-on decodable words; we check decodability separately at the top level.
--/
-
-section Readers
-
-variable {α : Type} [BitstringEncoding α] {u v : α → ℕ}
-
-private theorem Checks.link {l : α → Edges} (h : Reads l) (k : Reads u) (j : Reads v) :
-    Checks (fun a => linked (l a) (u a) (v a)) := by
-  unfold linked
-  apply Checks.any h
-  have e := (Reads.self (α := α × ℕ × ℕ)).snd
-  exact ((Checks.eq e.fst k.lift).and (Checks.eq e.snd j.lift)).or
-    ((Checks.eq e.fst j.lift).and (Checks.eq e.snd k.lift))
-
--- The chain test compares consecutive entries up to the sentinel and rejects the empty list.
-private theorem Checks.sorted {l : α → List ℕ} (h : Reads l) (k : Reads u) :
-    Checks (fun a => (l a ++ [u a]).Pairwise (· < ·)) := by
-  have hc : Checks (fun a =>
-      ListChecks.chainTo (fun x y => decide (x < y)) (l a) (u a) = true) := by
-    obtain ⟨f, hf, ef⟩ := h
-    obtain ⟨g, hg, eg⟩ := k
-    let lt := fun (_ x y : List Bool) => decide (decodeNat x < decodeNat y)
-    have hp := polyNatLt (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame)
-    refine ⟨_, ListChecks.polyChainToRaw (P := lt) hp polyId hf hg, ?_⟩
-    intro s a ha
-    rw [ListChecks.chainToRaw_eq (Q := fun x y => decide (x < y)) (ef ha) (eg ha)
-      fun _ _ _ _ hx hy => by simp only [lt, Option.some.inj hx, Option.some.inj hy]]
-  convert (Checks.lengthEq h (Reads.const 0)).or hc using 1
-  funext a
-  apply propext
-  cases l a with
-  | nil => simp
-  | cons b bs =>
-    rw [← List.isChain_iff_pairwise, List.isChain_cons_append_singleton_iff_forall₂,
-      List.forall₂_iff_zip]
-    simp [ListChecks.chainTo_def, List.all_eq_true]
-
-private theorem Checks.graph {l : α → Edges} (h : Reads u) (k : Reads l) :
-    Checks (fun a => GraphColoring.WellFormed (u a, l a, u a)) := by
-  have hd : Checks (fun a => (l a).Nodup) := by
-    obtain ⟨f, hf, ef⟩ := k
-    have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
-    have he := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-    have hp : PolyRaw (fun es : Edges => decide (es.dedup.length = es.length)) := by fun_prop
-    refine ⟨_, hf.comp (PolyRaw.decodeElim hc he hp false), ?_⟩
-    intro s a ha
-    simp [ef ha, List.nodup_iff_length_dedup_eq]
-  unfold GraphColoring.WellFormed
-  apply Checks.and hd
-  apply Checks.all k
-  have e := (Reads.self (α := α × ℕ × ℕ)).snd
-  exact (Checks.lt e.fst h.lift).and ((Checks.lt e.snd h.lift).and
-    ((Checks.eq e.fst e.snd).not.and (Checks.edge k.lift e.snd e.fst).not))
-
-end Readers
-
-private abbrev Context := GraphContractabilityInstance × Cert
-
-private theorem testRows : Checks (fun q : Context =>
-    rowsOk q.1.1 q.1.2.2.1 q.1.2.1 q.2.2.1 q.2.2.2) := by
-  have i := (Reads.self (α := Context)).fst
-  have L := (Reads.self (α := Context)).snd.snd.fst
-  have R := (Reads.self (α := Context)).snd.snd.snd
-  have a := (Reads.self (α := Context × Row)).snd
-  have b := (Reads.self (α := (Context × Row) × Row)).snd
-  have t := a.lift (γ := Row)
-  unfold rowsOk
-  refine Checks.and ?_ ?_
-  · apply Checks.all L
-    apply Checks.any R.lift
-    exact Checks.eq Reads.self.snd.fst Reads.self.fst.snd
-  apply Checks.all R
-  apply Checks.and (Checks.lt a.fst i.fst.lift)
-  apply Checks.and (Checks.lt a.snd.fst i.snd.snd.fst.lift)
-  refine Checks.and ?_ ?_
-  · apply Checks.all R.lift
-    have func := (Checks.eq t.fst b.fst).imp (Checks.eq t.snd.fst b.snd.fst)
-    exact func.and ((Checks.mem t.fst L.lift.lift).not.imp
-      ((Checks.mem b.fst L.lift.lift).not.imp ((Checks.eq t.snd.fst b.snd.fst).imp
-        (Checks.eq t.fst b.fst))))
-  · apply Checks.imp (Checks.mem a.fst L.lift)
-    apply Checks.any R.lift
-    exact (Checks.eq t.snd.fst b.snd.fst).and ((Checks.lt b.snd.snd t.snd.snd).and
-      (Checks.link i.snd.fst.lift.lift t.fst b.fst))
-
-private theorem testEdges : Checks (fun q : Context => edgesOk q.1.2.1 q.1.2.2.2 q.2.2.2) := by
-  have E := (Reads.self (α := Context)).fst.snd.fst
-  have F := (Reads.self (α := Context)).fst.snd.snd.snd
-  have R := (Reads.self (α := Context)).snd.snd.snd
-  have z := Reads.self (α := ((Context × ℕ × ℕ) × Row) × Row)
-  have e := z.fst.fst.snd
-  have a := z.fst.snd
-  have b := z.snd
-  unfold edgesOk
-  refine Checks.and ?_ ?_
-  · apply Checks.all E
-    apply Checks.any R.lift
-    apply Checks.any R.lift.lift
-    exact (Checks.eq a.fst e.fst).and ((Checks.eq b.fst e.snd).and
-      ((Checks.eq a.snd.fst b.snd.fst).or (Checks.link F.lift.lift.lift a.snd.fst b.snd.fst)))
-  · apply Checks.all F
-    apply Checks.any R.lift
-    apply Checks.any R.lift.lift
-    exact (Checks.eq a.snd.fst e.fst).and ((Checks.eq b.snd.fst e.snd).and
-      (Checks.link E.lift.lift.lift a.fst b.fst))
-
-private theorem testCheck : Checks (fun q : Context => check q.1 q.2) := by
-  have i := (Reads.self (α := Context)).fst
-  have c := (Reads.self (α := Context)).snd
-  have hG := Checks.graph i.fst i.snd.fst
-  have hH := Checks.graph i.snd.snd.fst i.snd.snd.snd
-  have wf : Checks (fun q : Context => WellFormed q.1) := by
-    simpa only [GraphColoring.WellFormed, WellFormed, and_assoc] using hG.and hH
-  exact wf.and ((Checks.lengthEq c.snd.fst c.fst).and
-    ((Checks.eq (Decoded.Readable.add i.snd.snd.fst c.fst) i.fst).and
-      ((Checks.sorted c.snd.fst i.fst).and (testRows.and testEdges))))
+open scoped Classical in
+private theorem polyCheck :
+    PolyRaw (fun z : GraphContractabilityInstance × Cert => decide (check z.1 z.2)) := by
+  have sorted : PolyRaw (fun z : GraphContractabilityInstance × Cert =>
+      decide ((z.2.2.1 ++ [z.1.1]).Pairwise (· < ·))) := by
+    simpa only [decide_eq_true_eq] using PolyRaw.listPairwise
+      (h := fun z : GraphContractabilityInstance × Cert => z.2.2.1 ++ [z.1.1])
+      (R := fun _ x y => decide (x < y)) (by fun_prop) (by fun_prop)
+  simp only [check, WellFormed, rowsOk, edgesOk, linked, ← List.dedup_eq_self, ne_eq,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_not, decide_implies, dite_eq_ite, ite_not]
+  fun_prop
 
 /-! ### Soundness -/
 
@@ -252,21 +139,11 @@ private theorem extendRows (hr : rowsOk n m E L R) (hc : Fintype.card (Roots n L
     · simp [f, h]
     · exact (root ⟨v, h⟩).trans (hg _ ⟨a, ha, hv.symm⟩)
 
-private theorem adj_linked (hw : GraphColoring.WellFormed (n, E, n)) (u v : Fin n) :
+private theorem adj_linked (u v : Fin n) :
     (edgeGraph n E).Adj u v ↔ linked E u v := by
-  change (u ≠ v ∧ ((u.val, v.val) ∈ E ∨ (v.val, u.val) ∈ E)) ↔ _
-  constructor
-  · rintro ⟨-, h | h⟩
-    · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
-    · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
-  · rintro ⟨⟨a, b⟩, he, h⟩
-    have hne : a ≠ b := (hw.2 _ he).2.2.1
-    rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact ⟨fun h => hne (congrArg Fin.val h), Or.inl he⟩
-    · exact ⟨fun h => hne (congrArg Fin.val h.symm), Or.inr he⟩
+  simp only [edgeGraph, SimpleGraph.fromRel_adj, linked, ne_eq, Fin.val_inj]
 
-private theorem connectedRows (hw : GraphColoring.WellFormed (n, E, n))
-    (hr : rowsOk n m E L R) {f : Fin n → Fin m}
+private theorem connectedRows (hr : rowsOk n m E L R) {f : Fin n → Fin m}
     (hb : Function.Bijective (fun v : Roots n L => f v.1))
     (hf : ∀ a ∈ R, ∀ v : Fin n, v.val = a.1 → (f v).val = a.2.1) (x : Fin m) :
     ((edgeGraph n E).induce {v | f v = x}).Connected := by
@@ -287,7 +164,7 @@ private theorem connectedRows (hw : GraphColoring.WellFormed (n, E, n))
         let w : Fin n := ⟨b.1, (hr.2 b hb).1⟩
         have hwx : f w = x := (Fin.ext ((hf b hb w rfl).trans
           (he.symm.trans (hf a ha v.1 hv).symm))).trans v.2
-        have edge : G.Adj v ⟨w, hwx⟩ := (adj_linked hw v.1 w).mpr (hv.symm ▸ hadj)
+        have edge : G.Adj v ⟨w, hwx⟩ := (adj_linked v.1 w).mpr (hv.symm ▸ hadj)
         exact edge.reachable.trans (ih _ (hd ▸ hl) b hb rfl ⟨w, hwx⟩ rfl)
       · rw [base v (hv.symm ▸ h)]
   have reach (v : V) : G.Reachable v s := by
@@ -298,14 +175,13 @@ private theorem connectedRows (hw : GraphColoring.WellFormed (n, E, n))
   rw [SimpleGraph.connected_iff_exists_forall_reachable]
   exact ⟨s, fun v => (reach v).symm⟩
 
-private theorem imageRows (hw : GraphColoring.WellFormed (n, E, n))
-    (ht : GraphColoring.WellFormed (m, F, m)) (hr : rowsOk n m E L R) (he : edgesOk E F R)
+private theorem imageRows (hr : rowsOk n m E L R) (he : edgesOk E F R)
     {f : Fin n → Fin m} (hf : ∀ a ∈ R, ∀ v : Fin n, v.val = a.1 → (f v).val = a.2.1) :
     (edgeGraph n E).map f = edgeGraph m F := by
   have forward (u v : Fin n) (h : (u.val, v.val) ∈ E) (hne : f u ≠ f v) :
       (edgeGraph m F).Adj (f u) (f v) := by
     obtain ⟨a, ha, b, hb, ea, eb, h⟩ := he.1 _ h
-    rw [adj_linked ht, hf a ha u ea.symm, hf b hb v eb.symm]
+    rw [adj_linked, hf a ha u ea.symm, hf b hb v eb.symm]
     exact h.resolve_left fun e => hne (Fin.ext ((hf a ha u ea.symm).trans
       (e.trans (hf b hb v eb.symm).symm)))
   have backward (x y : Fin m) (h : (x.val, y.val) ∈ F) (hne : x ≠ y) :
@@ -313,7 +189,7 @@ private theorem imageRows (hw : GraphColoring.WellFormed (n, E, n))
     obtain ⟨a, ha, b, hb, ea, eb, h⟩ := he.2 _ h
     let u : Fin n := ⟨a.1, (hr.2 a ha).1⟩
     let v : Fin n := ⟨b.1, (hr.2 b hb).1⟩
-    exact ⟨hne, u, v, (adj_linked hw u v).mpr h, Fin.ext ((hf a ha u rfl).trans ea),
+    exact ⟨hne, u, v, (adj_linked u v).mpr h, Fin.ext ((hf a ha u rfl).trans ea),
       Fin.ext ((hf b hb v rfl).trans eb)⟩
   ext x y
   constructor
@@ -330,8 +206,7 @@ private theorem sound {i : GraphContractabilityInstance} {c : Cert} (h : check i
   have hc := root_count hs
   dsimp only at hc hl hm
   obtain ⟨f, hb, hf⟩ := extendRows hr (by dsimp only; omega)
-  exact ⟨hw, f, connectedRows ⟨hw.1, hw.2.1⟩ hr hb hf,
-    imageRows ⟨hw.1, hw.2.1⟩ hw.2.2 hr he hf⟩
+  exact ⟨hw, f, connectedRows hr hb hf, imageRows hr he hf⟩
 
 /-! ### Completeness -/
 
@@ -371,30 +246,30 @@ private theorem endpoint_bound (S : Finset (Fin n))
     List.length_map, List.length_map, ← two_mul] at h
   exact h
 
-private theorem recordEdges (hw : GraphColoring.WellFormed (n, E, n))
-    (ht : GraphColoring.WellFormed (m, F, m)) {f : Fin n → Fin m}
+private theorem recordEdges (hw : WellFormed (n, E, m, F)) {f : Fin n → Fin m}
     (he : (edgeGraph n E).map f = edgeGraph m F) (d : Fin n → ℕ)
     (hR : ∀ u v, (edgeGraph n E).Adj u v → (u.val, (f u).val, d u) ∈ R) :
     edgesOk E F R := by
+  obtain ⟨-, hE, -, hF⟩ := hw
   constructor
   · intro e h
-    let u : Fin n := ⟨e.1, (hw.2 e h).1⟩
-    let v : Fin n := ⟨e.2, (hw.2 e h).2.1⟩
-    have hadj : (edgeGraph n E).Adj u v := (adj_linked hw u v).mpr ⟨e, h, Or.inl ⟨rfl, rfl⟩⟩
+    let u : Fin n := ⟨e.1, (hE e h).1⟩
+    let v : Fin n := ⟨e.2, (hE e h).2.1⟩
+    have hadj : (edgeGraph n E).Adj u v := (adj_linked u v).mpr ⟨(hE e h).2.2.1, Or.inl h⟩
     refine ⟨_, hR u v hadj, _, hR v u hadj.symm, rfl, rfl, ?_⟩
     by_cases hne : f u = f v
     · exact Or.inl (congrArg Fin.val hne)
-    · refine Or.inr ((adj_linked ht (f u) (f v)).mp ?_)
+    · refine Or.inr ((adj_linked (f u) (f v)).mp ?_)
       rw [← he]
       exact SimpleGraph.map_adj_apply' hadj hne
   · intro e h
-    let x : Fin m := ⟨e.1, (ht.2 e h).1⟩
-    let y : Fin m := ⟨e.2, (ht.2 e h).2.1⟩
-    have hxy := (adj_linked ht x y).mpr ⟨e, h, Or.inl ⟨rfl, rfl⟩⟩
+    let x : Fin m := ⟨e.1, (hF e h).1⟩
+    let y : Fin m := ⟨e.2, (hF e h).2.1⟩
+    have hxy : (edgeGraph m F).Adj x y := (adj_linked x y).mpr ⟨(hF e h).2.2.1, Or.inl h⟩
     rw [← he, SimpleGraph.map_adj'] at hxy
     obtain ⟨-, u, v, hadj, hu, hv⟩ := hxy
     exact ⟨_, hR u v hadj, _, hR v u hadj.symm, congrArg Fin.val hu, congrArg Fin.val hv,
-      (adj_linked hw u v).mp hadj⟩
+      (adj_linked u v).mp hadj⟩
 
 private theorem complete (hw : WellFormed (n, E, m, F))
     (h : GraphContractabilityFeasible (n, E, m, F)) :
@@ -439,8 +314,7 @@ private theorem complete (hw : WellFormed (n, E, m, F))
   have repr (a) (ha : a ∈ R) : ∃ v, row v = a := by
     obtain ⟨v, -, rfl⟩ := List.mem_map.mp ha
     exact ⟨v, rfl⟩
-  have hg : GraphColoring.WellFormed (n, E, n) := ⟨hw.1, hw.2.1⟩
-  have hedges := recordEdges hg (F := F) hw.2.2 (f := f) he d (R := R)
+  have hedges := recordEdges hw (f := f) he d (R := R)
     (fun u v huv => memR u ((hs u).mpr ⟨v, huv⟩))
   refine ⟨L, R, ⟨hw, rfl, hcount, hsort, ⟨?_, ?_⟩, hedges⟩, ?_, ?_, ?_⟩
   · intro x hx
@@ -459,7 +333,7 @@ private theorem complete (hw : WellFormed (n, E, m, F))
     · intro hv
       obtain ⟨w, hw, hfw, hlt⟩ := parent v ((memL v).mp hv)
       exact ⟨_, memR w ((hs w).mpr ⟨v, hw.symm⟩), congrArg Fin.val hfw, hlt,
-        (adj_linked hg v w).mp hw⟩
+        (adj_linked v w).mp hw⟩
   · rw [Finset.length_sort]
     exact Finset.card_image_le.trans ((Finset.card_filter_le _ _).trans hsize)
   · simpa [R] using hsize
@@ -469,55 +343,51 @@ private theorem complete (hw : WellFormed (n, E, m, F))
 
 /-! ### Certificate size and NP membership -/
 
-private theorem short {x : List Bool} (hx : bitDecode x = some (n, E, m, F))
-    (hc : check (n, E, m, F) (L.length, L, R)) (hl : L.length ≤ 2 * E.length)
+private theorem short (hc : check (n, E, m, F) (L.length, L, R)) (hl : L.length ≤ 2 * E.length)
     (hr : R.length ≤ 2 * E.length) (hd : ∀ a ∈ R, a.2.2 < n) :
-    (bitEncode (L.length, L, R)).length ≤ 50 * (x.length + 1) ^ 2 := by
-  have hs : n.size ≤ x.length + 1 := by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts hx
-    rw [← Option.some.inj hp, List.length_append, length_delimit]
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      BinaryNatEncoding.length_encodeNat] at h
-    omega
-  have he := decoded_middle_list_length_le hx
+    (bitEncode (L.length, L, R)).length ≤ 4 * (bitEncode (n, E, m, F)).length ^ 2 := by
+  have he := PolyRaw.length_le_encode_list E
   have hm : m + L.length = n := hc.2.2.1
-  have hb (v : ℕ) (hv : v ≤ n) : v.size ≤ x.length + 1 := (Nat.size_le_size hv).trans hs
-  have hk := hb L.length (by omega)
-  have el := list_nat_encode_length_le L (x.length + 1) fun v hv =>
-    hb v ((List.pairwise_append.mp hc.2.2.2.1).2.2 v hv n (by simp)).le
-  have er : (bitEncode R).length ≤ R.length * (2 * (5 * (x.length + 1) + 2) + 1) := by
+  have hk := Nat.size_le_size (show L.length ≤ n by omega)
+  have el := list_nat_encode_length_le L n.size fun v hv =>
+    Nat.size_le_size ((List.pairwise_append.mp hc.2.2.2.1).2.2 v hv n (by simp)).le
+  have er : (bitEncode R).length ≤ R.length * (2 * (5 * n.size + 2) + 1) := by
     refine length_bitEncode_list_le fun a ha => ?_
-    have hv : a.1 < n := (hc.2.2.2.2.1.2 a ha).1
-    have hw : a.2.1 < m := (hc.2.2.2.2.1.2 a ha).2.1
-    have h₁ := hb a.1 hv.le
-    have h₂ := hb a.2.1 (by omega)
-    have h₃ := hb a.2.2 (hd a ha).le
+    have hrows : rowsOk n m E L R := hc.2.2.2.2.1
+    obtain ⟨hv, hw, -⟩ := hrows.2 a ha
+    have h₁ := Nat.size_le_size hv.le
+    have h₂ := Nat.size_le_size (show a.2.1 ≤ n by omega)
+    have h₃ := Nat.size_le_size (hd a ha).le
     simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
   have el' := el.trans (Nat.mul_le_mul_right _ (hl.trans (Nat.mul_le_mul_left 2 he)))
   have er' := er.trans (Nat.mul_le_mul_right _ (hr.trans (Nat.mul_le_mul_left 2 he)))
   simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  nlinarith
+  nlinarith only [hk, el', er', Nat.zero_le n.size, Nat.zero_le (bitEncode E).length,
+    Nat.zero_le m.size, Nat.zero_le (bitEncode F).length]
 
 /-- **GRAPH CONTRACTABILITY belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem graphContractability_mem_NP :
     graphContractabilityDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have he := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable GraphContractabilityInstance :=
-    polyDecodable_prod hn (polyDecodable_prod he (polyDecodable_prod hn he))
-  have hc : PolyDecodable Cert := polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list hn)
-    (polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hn))))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ GraphContractabilityFeasible i)
-    hi hc (Polynomial.C 50 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
-    testCheck (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  have cn := polyCanonical_nat
+  have ce := polyCanonical_list (polyCanonical_prod cn cn)
+  have dn := polyDecodable_nat
+  have de := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (α := GraphContractabilityInstance) (β := Cert)
+    (polyCanonical_prod cn (polyCanonical_prod ce (polyCanonical_prod cn ce)))
+    (polyDecodable_prod dn (polyDecodable_prod de (polyDecodable_prod dn de)))
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cn)
+      (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cn cn)))))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dn dn)))))
+    (P := fun i => WellFormed i ∧ GraphContractabilityFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => sound (of_decide_eq_true h)) (Polynomial.C 4 * Polynomial.X ^ 2) fun i hg => ?_
   · cases hx : bitDecode (α := GraphContractabilityInstance) x <;>
       simp [graphContractabilityDec, hx]
   · obtain ⟨n, E, m, F⟩ := i
     obtain ⟨L, R, h, hl, hr, hd⟩ := complete hg.1 hg.2
-    exact ⟨(L.length, L, R), h, by simpa using short hx h hl hr hd⟩
+    exact ⟨(L.length, L, R), decide_eq_true h, by simpa using short h hl hr hd⟩
 
 end MetaMathlibExt.Complexity.NPComplete.GraphContractability

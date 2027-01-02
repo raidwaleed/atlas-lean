@@ -17,6 +17,7 @@ import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.RingTheory.MvPolynomial.Ideal
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.Algebra.MvPolynomial.Monad
 
 /-!
 # Gotzmann persistence
@@ -718,7 +719,7 @@ private theorem block_spans {L : Ideal (MvPolynomial (Fin n) (GK k))} (s : ℕ)
   rw [← congrFun Matrix.toMvPolynomial_one i, ← Matrix.nonsing_inv_mul _ (rowMatrix_unit k n s),
     Matrix.toMvPolynomial_mul, Matrix.toMvPolynomial, map_sum]
   refine L.sum_mem fun j _ => ?_
-  rw [← C_mul_X_eq_monomial, map_mul, bind₁_X_right]
+  rw [← C_mul_X_eq_monomial, map_mul, aeval_X]
   exact L.mul_mem_left _ (hL j)
 
 private abbrev glin (k : Type*) [Field k] (n s : ℕ) : (genForm k n s).IsHomogeneous 1 :=
@@ -783,14 +784,14 @@ private theorem notMem_before (i : Fin n) : X (R := k) i ∉ before k n i.val :=
 
 private def basisChange (k : Type*) [Field k] (n : ℕ) :
     MvPolynomial (Fin n) (GK k) ≃ₐ[GK k] MvPolynomial (Fin n) (GK k) :=
-  AlgEquiv.ofAlgHom (bind₁ (rowMatrix k n 0).toMvPolynomial)
-    (bind₁ (rowMatrix k n 0)⁻¹.toMvPolynomial)
+  AlgEquiv.ofAlgHom (aeval (rowMatrix k n 0).toMvPolynomial)
+    (aeval (rowMatrix k n 0)⁻¹.toMvPolynomial)
     (by ext1 i; simp [← Matrix.toMvPolynomial_mul, Matrix.nonsing_inv_mul _ (rowMatrix_unit k n 0)])
     (by ext1 i; simp [← Matrix.toMvPolynomial_mul, Matrix.mul_nonsing_inv _ (rowMatrix_unit k n 0)])
 
 private theorem basisChange_X (i : Fin n) : basisChange k n (X i) = genForm k n i.val := by
   rw [← Nat.zero_add i.val]
-  exact bind₁_X_right _ _
+  exact aeval_X _ _
 
 private theorem flag_image {j : ℕ} (hj : j ≤ n) : (partialFlag (glin k n) j).toIdeal =
     (before (GK k) n j).map (basisChange k n).toRingHom := by

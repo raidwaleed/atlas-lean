@@ -49,44 +49,11 @@ private theorem cnt_of_lt {M : Multiset ℕ} {y : ℕ} (h : ∀ x ∈ M, x < y) 
 private theorem cnt_le_card (M : Multiset ℕ) (y : ℕ) : cnt M y ≤ M.card :=
   Multiset.card_le_card (Multiset.filter_le _ _)
 
-private theorem card_parts_le {n : ℕ} (p : n.Partition) : p.parts.card ≤ n := by
-  simpa [p.parts_sum] using
-    Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx)
-
-private theorem le_row_iff {n r j : ℕ} (p : n.Partition) (hr : 1 ≤ r) (hj : 1 ≤ j) :
-    j ≤ partitionRowLen p r ↔ r ≤ partitionColLen p j := by
-  have col_antitone : Antitone (partitionColLen p) := fun _ _ h => cnt_antitone p.parts h
-  constructor
-  · intro hrow
-    by_contra! hcol
-    have hs : ((Icc 1 n).filter (fun i => r ≤ partitionColLen p i)) ⊆ Icc 1 (j - 1) := by
-      intro i hi
-      obtain ⟨hi, hri⟩ := mem_filter.mp hi
-      refine mem_Icc.mpr ⟨(mem_Icc.mp hi).1, ?_⟩
-      by_contra! hij
-      exact hcol.not_ge (hri.trans (col_antitone (show j ≤ i by omega)))
-    have hc := card_le_card hs
-    rw [Nat.card_Icc] at hc
-    unfold partitionRowLen at hrow
-    omega
-  · intro hcol
-    have hjn : j ≤ n := by
-      by_contra! hjn
-      have hz : p.parts.filter (j ≤ ·) = 0 := Multiset.filter_eq_nil.mpr fun _ hx h =>
-        hjn.not_ge (h.trans (Nat.Partition.le_of_mem_parts hx))
-      simp [partitionColLen, hz] at hcol
-      omega
-    have hs : Icc 1 j ⊆ (Icc 1 n).filter (fun i => r ≤ partitionColLen p i) := by
-      intro i hi
-      obtain ⟨hi, hij⟩ := mem_Icc.mp hi
-      exact mem_filter.mpr ⟨mem_Icc.mpr ⟨hi, hij.trans hjn⟩, hcol.trans (col_antitone hij)⟩
-    simpa [Nat.card_Icc, partitionRowLen] using card_le_card hs
-
 private theorem row_eq_iff {n s x : ℕ} (p : n.Partition) (hs : 1 ≤ s) (hx : 1 ≤ x) :
     partitionRowLen p s = x ↔ cnt p.parts (x + 1) < s ∧ s ≤ cnt p.parts x := by
   have col (y : ℕ) : partitionColLen p y = cnt p.parts y := rfl
-  have h1 := le_row_iff p hs hx
-  have h2 := le_row_iff p hs (show 1 ≤ x + 1 by omega)
+  have h1 := le_partitionRowLen_iff p hs hx
+  have h2 := le_partitionRowLen_iff p hs (show 1 ≤ x + 1 by omega)
   rw [col] at h1 h2
   constructor
   · rintro rfl
@@ -125,7 +92,7 @@ private theorem hook_iff {n m : ℕ} (hm : 1 ≤ m) (p : n.Partition) :
       apply (row_eq_iff p (by omega) (by omega)).mpr
       rw [show l + m - 1 + 1 = l + m by omega]
       exact ⟨hlt, hle⟩
-    have hn := card_parts_le p
+    have hn := p.card_parts_le
     have hcard := cnt_le_card p.parts (l + m - 1)
     refine ⟨l + j, mem_filter.mpr ⟨mem_Icc.mpr ⟨by omega, by omega⟩, by omega, hm, by omega, ?_⟩⟩
     simp only [partitionHookLength, hrow, col, hc]
@@ -468,7 +435,7 @@ private theorem exists_shapeL {m a : ℕ} (hm : 1 ≤ m) (π : a.Partition)
     have := Nat.Partition.le_of_mem_parts (Multiset.mem_of_mem_filter hx)
     have := (Multiset.mem_filter.mp hx).2
     omega
-  have hja := card_parts_le π
+  have hja := π.card_parts_le
   let R := F.map (· - (l + m - 1)) + Multiset.replicate (l + j - 1 - F.card) 0
   let B := Multiset.replicate (j - G.card) (l - 1) + G.map (· - m)
   have hRc : R.card = l + j - 1 := by
@@ -693,7 +660,7 @@ private theorem card_pairs {m : ℕ} (hm : 1 ≤ m) (a : ℕ) :
     have hLmem : L ∈ μ.parts := Multiset.mem_toFinset.mp hLmem
     have hL1 : 1 ≤ L := μ.parts_pos hLmem
     have hLa : L ≤ a := Nat.Partition.le_of_mem_parts hLmem
-    have hcard := card_parts_le μ
+    have hcard := μ.card_parts_le
     let U := μ.parts.filter (L + 1 ≤ ·)
     let C := μ.parts.filter (fun x => ¬ L ≤ x)
     have hU : ∀ x ∈ U, L + 2 * m - 1 ≤ x := by

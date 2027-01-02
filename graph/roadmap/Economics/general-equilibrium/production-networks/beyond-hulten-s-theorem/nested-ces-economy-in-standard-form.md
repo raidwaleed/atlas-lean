@@ -1,41 +1,28 @@
 # Nested-CES economy in standard form
 
-A *CES economy in standard form* has:
+Let $N$ and $F$ be nonnegative integers. The indices $0, 1, \dots, N$ stand for reproducible *producers*, where producer $0$ is final demand, and the indices $N+1, \dots, N+F$ stand for *factors*. A *CES economy in standard form* consists of:
 
-- $N + 1$ reproducible producers, indexed $0, 1, \dots, N$, where producer $0$ is final demand;
-- $F$ factors, indexed $N+1, \dots, N+F$;
-- input-output parameters $\omega = (\omega_{ij})$ with $\omega_{ij} \in [0, 1]$ and $\sum_{j=1}^{N+F} \omega_{ij} = 1$ for $0 \le i \le N$, with $\omega_{fj} = 0$ and $\omega_{0f} = 0$ for factors $f$ (final demand buys no factor directly), and $\omega_{i0} = 0$ for every $i$;
-- elasticities of substitution $\theta_i > 0$ for $0 \le i \le N$, with $\theta_i \ne 1$ (the Cobb–Douglas case is the limit $\theta_i \to 1$);
-- normalizing constants $\bar y_i$ and $\bar x_{ij}$ for outputs and input quantities.
+- *input-output parameters* $\omega_{ij} \in [0, 1]$ for all indices $i, j$ from $0$ to $N+F$, such that
+    - $\sum_{j=1}^{N+F} \omega_{ij} = 1$ for every producer $i$,
+    - $\omega_{fj} = 0$ for every factor $f$ and every $j$,
+    - $\omega_{0f} = 0$ for every factor $f$ (final demand buys no factor directly),
+    - $\omega_{i0} = 0$ for every $i$;
+- *elasticities of substitution* $\theta_i \in \mathbb{R}$ for all indices $i$, such that $\theta_i > 0$ and $\theta_i \ne 1$ for every producer $i$;
+- *normalizing constants*, which are real numbers: $\bar y_i$ for the output of $i$, with $\bar y_i \ne 0$ for every producer $i$; $\bar x_{ij}$ for the input of $j$ used by $i$; and $\bar Y \ne 0$ for aggregate output.
 
-Factors are endowments, $y_f = \bar y_f$. Reproducible producer $i$, with Hicks-neutral technology $A_i$, produces
+The numbers $\theta_f$, $\bar y_f$ and $\bar x_{fj}$ for a factor $f$, and the numbers $\bar x_{ij}$ for a producer $i$, are not subject to any condition.
 
-$$\frac{y_i}{\bar y_i} = A_i \Bigl(\sum_{j=1}^{N+F} \omega_{ij} \Bigl(\frac{x_{ij}}{\bar x_{ij}}\Bigr)^{\frac{\theta_i - 1}{\theta_i}}\Bigr)^{\frac{\theta_i}{\theta_i - 1}}$$
+See [Output of a producer in a CES economy in standard form](output-of-a-producer-in-standard-form.md) for the technology of a producer. See [Feasible allocation of a CES economy in standard form](feasible-allocation-in-standard-form.md) for market clearing. See [Aggregate output of a CES economy in standard form](../aggregate-output-of-a-ces-economy-in-standard-form.md) for the quantity that $\bar Y$ normalizes. See [Input-output matrix of prices and an allocation](input-output-matrix-of-an-allocation.md), [Leontief inverse of prices and an allocation](leontief-inverse-of-an-allocation.md), [Input-output covariance under a producer's row](input-output-covariance.md) and [Input-output variance under a producer's row](../input-output-variance.md) for the matrices, the covariance and the variance.
 
-from inputs $x_{ij}$. Aggregate output is $Y/\bar Y = y_0/\bar y_0$. Markets clear: $y_i = \sum_{j=0}^{N} x_{ji}$ for every good and factor $i \ge 1$.
+## Remarks
 
-At the steady state:
+The source's claims beyond the statement above.
 
-- the *input-output matrix* $\Omega$ has entries $\Omega_{ij} = p_j x_{ij}/(p_i y_i)$, expenditure by $i$ on $j$ as a share of $i$'s sales, and the *Leontief inverse* is $\Psi = (I - \Omega)^{-1}$;
-- for vectors $u, v$ indexed by producers and factors, and a producer $k$, the *input-output covariance* is
+- The source treats such an economy as an [efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md). If all normalizing constants and all technologies are positive and the technology of final demand is $1$, its technologies, final demand and factor supplies are as that page requires (derived here), since on nonnegative inputs all outputs are nonnegative with constant returns to scale. That page also assumes that a competitive equilibrium exists when all technologies are $1$, and that the equilibria it selects are efficient.
+- Any nested-CES economy with finitely many goods, factors and aggregators, each aggregator with constant returns to scale, and a representative consumer can be put in this form by treating each CES aggregator as a producer, if every aggregator with at least two inputs of positive weight has a positive and finite elasticity of substitution different from $1$, and where this elasticity is less than $1$ all its inputs of positive weight are positive. The reason (derived here): for nonnegative inputs, which for $\theta < 1$ are positive where $a_j > 0$, an aggregator $b\bigl(\sum_{j:\,a_j>0} a_j x_j^{(\theta-1)/\theta}\bigr)^{\theta/(\theta-1)}$ with $b > 0$, $a_j \ge 0$ and $a = \sum_j a_j > 0$ is the [output of a producer](output-of-a-producer-in-standard-form.md) with technology $1$, parameters $a_j/a$, input constants $1$ and output constant $b\,a^{\theta/(\theta-1)}$. An aggregator with only one input of positive weight is a positive multiple of this input, so it is a producer with any elasticity that the definition allows. A factor that the consumer's outermost aggregator uses directly first passes through a producer with this factor as its only input.
+- An aggregator of finitely many inputs with constant returns to scale, the elasticity of substitution $1$ and at least two inputs of positive weight is not a producer of this form, since $\theta_i \ne 1$. For positive inputs it is the Cobb–Douglas limit, as $\theta_i \to 1$, of producers of this form.
 
-    $$\operatorname{Cov}_{\Omega^{(k)}}(u, v) = \sum_{l} \Omega_{kl}\, u_l v_l - \Bigl(\sum_l \Omega_{kl} u_l\Bigr)\Bigl(\sum_l \Omega_{kl} v_l\Bigr),$$
-
-    the covariance of $u$ and $v$ under the probability vector given by $k$'s row of $\Omega$, and
-
-    $$\operatorname{Var}_{\Omega^{(k)}}(u) = \operatorname{Cov}_{\Omega^{(k)}}(u, u).$$
-
-Write $\Psi_{(i)}$ for the $i$th column of $\Psi$.
-
-Any nested-CES economy with a representative consumer can be put in this form by treating each CES aggregator as a producer. Such an economy is an [efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md).
-
-## Depends on
-
-- [Efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md)
-
-## Proof depends on
-
-None.
+This is not part of the definition.
 
 ## Sources
 

@@ -17,6 +17,9 @@ to reachability.
 Source: Javier Esparza and Mogens Nielsen, ["Decidability issues for Petri nets: a survey"](https://arxiv.org/abs/2411.01592v1), *Journal of Information Processing and Cybernetics (EIK)* 30(3):143–160, 1994, read as arXiv:2411.01592v1, §2, p. 2, and §3, “Boundedness”, p. 4, “Reachability”, p. 5, and “Non-termination”, pp. 8–9.
 
 - [Fair firing sequences of Petri nets](fair-firing-sequences.md)
+- [Fairness of firing sequences with respect to a family of transition sets](fairness-with-respect-to-a-family.md)
+- [Fair non-termination problem for Petri nets](fair-non-termination-problem.md)
+- [Non-termination problem for fairness with respect to a family](family-fair-non-termination-problem.md)
 - [Lookahead fairness of Petri net firing sequences](i-fair-firing-sequences.md)
 - [Non-termination of infinite-branching counter machines is Σ¹₁-complete](infinite-branching-counter-machine-nontermination.md)
 - [Fair non-termination for selected singleton sets is Σ¹₁-hard](singleton-fairness-hardness.md)

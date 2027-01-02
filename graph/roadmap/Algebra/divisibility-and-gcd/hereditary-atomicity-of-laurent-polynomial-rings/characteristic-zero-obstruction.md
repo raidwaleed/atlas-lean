@@ -25,12 +25,6 @@ even if $2$ is invertible in $R$.
 - In a domain the extreme nonzero terms of two Laurent polynomials multiply to the corresponding extreme terms of their product.
 - The only integer divisors of $2$ are $1,-1,2,-2$.
 
-## Expansion
-
-Separate the description of the allowed coefficients from the classification of the
-monomial divisors of $2$. Test each possible factorization within $S$, including those
-with a negative exponent.
-
 ## Sources
 
 The unit, divisor and factorization statements are derived here for the

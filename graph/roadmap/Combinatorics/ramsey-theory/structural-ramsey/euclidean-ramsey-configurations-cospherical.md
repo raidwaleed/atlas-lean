@@ -8,3 +8,4 @@ are included. This is a necessary condition, not a converse.
 ## Sources
 
 - Erdős, Graham, Montgomery, Rothschild, Spencer and Straus, [*Euclidean Ramsey theorems. I*](https://doi.org/10.1016/0097-3165(73)90011-3), Theorem 13; [indexed statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/EuclideanRamseySpherical.lean#L19-L23).
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

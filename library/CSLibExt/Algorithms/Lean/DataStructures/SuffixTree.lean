@@ -94,22 +94,14 @@ def suffixEntries (s : List α) : List (List (Option α) × Nat) :=
 omit [DecidableEq α] in
 theorem mem_suffixEntries {s : List α} {k : List (Option α)} {i : Nat} :
     (k, i) ∈ suffixEntries s ↔ i ≤ s.length ∧ k = (terminated s).drop i := by
-  rw [suffixEntries, List.mem_map]
-  constructor
-  · rintro ⟨j, hj, hEq⟩
-    obtain ⟨hk, rfl⟩ := Prod.mk.inj hEq
-    exact ⟨Nat.le_of_lt_succ (List.mem_range.mp hj), hk.symm⟩
-  · rintro ⟨hi, rfl⟩
-    exact ⟨i, List.mem_range.mpr (Nat.lt_succ_of_le hi), rfl⟩
+  simp [suffixEntries, Nat.lt_succ_iff, and_comm, eq_comm]
 
 omit [DecidableEq α] in
 theorem suffixEntries_map_fst (s : List α) :
     (suffixEntries s).map Prod.fst =
       (List.range (s.length + 1)).map (fun i => (terminated s).drop i) := by
   rw [suffixEntries, List.map_map]
-  apply List.map_congr_left
-  intro i _hi
-  rfl
+  exact List.map_congr_left fun _ _ => rfl
 
 omit [DecidableEq α] in
 /-- **Terminated suffixes are distinct.** Let $s$ be a list over $\alpha$. The lists obtained from
@@ -119,13 +111,9 @@ $0, 1, \ldots, |s|$, are pairwise distinct.
 They are distinct because their lengths differ. -/
 theorem nodup_terminated_drops (s : List α) :
     ((List.range (s.length + 1)).map (fun i => (terminated s).drop i)).Nodup := by
-  refine List.nodup_range.map_on ?_
-  intro i hi j hj h
-  rw [List.mem_range] at hi hj
-  have hlen : (terminated s).length - i = (terminated s).length - j := by
-    have h2 := congrArg List.length h
-    rwa [List.length_drop, List.length_drop] at h2
-  rw [terminated_length] at hlen
+  refine List.nodup_range.map_on fun i hi j hj h => ?_
+  have hlen := congrArg List.length h
+  simp only [List.mem_range, List.length_drop, terminated_length] at hi hj hlen
   omega
 
 omit [DecidableEq α] in
@@ -168,13 +156,7 @@ $\alpha$. A key $k$ is stored in the suffix tree of $s$ if and only if there is 
 $i \le |s|$ such that $k$ is the terminated string of $s$ with its first $i$ symbols removed. -/
 theorem mem_suffixTree_keys {s : List α} {k : List (Option α)} :
     k ∈ (suffixTree s).keys ↔ ∃ i ≤ s.length, k = (terminated s).drop i := by
-  rw [suffixTree, RadixTrie.mem_keys_buildFrom]
-  constructor
-  · rintro ⟨v, hv⟩
-    rw [mem_suffixEntries] at hv
-    exact ⟨v, hv.1, hv.2⟩
-  · rintro ⟨i, hi, rfl⟩
-    exact ⟨i, mem_suffixEntries.mpr ⟨hi, rfl⟩⟩
+  simp only [suffixTree, RadixTrie.mem_keys_buildFrom, mem_suffixEntries]
 
 /-- **Stored keys of the suffix tree.** For a list $s$ over $\alpha$, the stored keys of $s$ form
 the list of keys stored in the suffix tree of $s$, in stored sibling order.
@@ -197,19 +179,9 @@ stored keys of the suffix tree of $s$ has length $|s| + 1$.
 
 There is one key for each terminated suffix. -/
 theorem storedKeys_length (s : List α) : (storedKeys s).length = s.length + 1 := by
-  apply Nat.le_antisymm
-  · have h := (storedKeys_nodup s).length_le_of_subset
-      (l₂ := (List.range (s.length + 1)).map (fun i => (terminated s).drop i))
-      (fun k hk => by
-        obtain ⟨i, hi, rfl⟩ := mem_storedKeys_iff.mp hk
-        exact List.mem_map.mpr ⟨i, List.mem_range.mpr (Nat.lt_succ_of_le hi), rfl⟩)
-    simpa using h
-  · have h := (nodup_terminated_drops s).length_le_of_subset (l₂ := storedKeys s)
-      (fun k hk => by
-        obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hk
-        exact mem_storedKeys_iff.mpr
-          ⟨i, Nat.le_of_lt_succ (List.mem_range.mp hi), rfl⟩)
-    simpa using h
+  refine ((List.perm_ext_iff_of_nodup (storedKeys_nodup s) (nodup_terminated_drops s)).2
+    fun k => ?_).length_eq.trans (by simp)
+  simp [mem_storedKeys_iff, Nat.lt_succ_iff, eq_comm]
 
 omit [DecidableEq α] in
 /-- **A tagged pattern cannot reach past the terminator.** For lists $p$ and $q$ over $\alpha$,
@@ -220,19 +192,15 @@ The terminator differs from every symbol of $\alpha$, so the pattern cannot reac
 theorem isPrefix_of_map_some_prefix_append_none {p q : List α} :
     (p.map some) <+: (q.map some ++ [none]) → p <+: q := by
   induction p generalizing q with
-  | nil => intro _; exact ⟨q, rfl⟩
+  | nil => exact fun _ => List.nil_prefix
   | cons a p ih =>
-      intro h
-      obtain ⟨t, ht⟩ := h
       cases q with
-      | nil => simp at ht
+      | nil => exact fun ⟨t, ht⟩ => by simp at ht
       | cons b q =>
-          simp only [List.map_cons, List.cons_append] at ht
-          obtain ⟨hab, ht'⟩ := List.cons.inj ht
-          have hab : a = b := Option.some.inj hab
-          subst hab
-          obtain ⟨t₂, ht₂⟩ := ih (q := q) ⟨t, ht'⟩
-          exact ⟨t₂, by rw [List.cons_append, ht₂]⟩
+          rintro ⟨t, ht⟩
+          obtain ⟨hab, ht⟩ := List.cons.inj ht
+          obtain ⟨t₂, rfl⟩ := ih ⟨t, ht⟩
+          exact ⟨t₂, congrArg (· :: _) (Option.some.inj hab)⟩
 
 omit [DecidableEq α] in
 /-- **Infixes are prefixes of suffixes.** For lists $s$ and $p$, $p$ is an infix (a contiguous
@@ -261,23 +229,11 @@ theorem hasPrefix_suffixTree_iff_exists {s p : List α} :
     rw [terminated_drop s hi] at hpre
     exact ⟨i, isPrefix_of_map_some_prefix_append_none hpre⟩
   · rintro ⟨i, hpre⟩
-    by_cases hi : i ≤ s.length
-    · obtain ⟨t, ht⟩ := hpre
-      refine ⟨(terminated s).drop i, mem_suffixTree_keys.mpr ⟨i, hi, rfl⟩, ?_⟩
-      rw [terminated_drop s hi]
-      exact ⟨t.map some ++ [none], by
-        rw [← List.append_assoc, ← List.map_append, ht]⟩
-    · have hlen : p.length ≤ (s.drop i).length := hpre.length_le
-      rw [List.length_drop] at hlen
-      have hp : p = [] := by
-        have h0 : p.length = 0 := by omega
-        exact List.length_eq_zero_iff.mp h0
-      subst hp
-      refine ⟨[none], ?_, ⟨[none], by simp⟩⟩
-      apply mem_suffixTree_keys.mpr
-      refine ⟨s.length, le_refl _, ?_⟩
-      rw [terminated_drop s (le_refl _)]
-      simp
+    have hdrop : s.drop i = s.drop (min i s.length) := by
+      rcases le_total i s.length with h | h <;> simp [h, List.drop_eq_nil_of_le]
+    refine ⟨_, mem_suffixTree_keys.mpr ⟨_, min_le_right i s.length, rfl⟩, ?_⟩
+    rw [terminated_drop s (min_le_right _ _), ← hdrop]
+    exact (hpre.map some).trans (List.prefix_append _ _)
 
 /-- **Suffix-tree search finds exactly the infixes.** For lists $s$ and $p$ over $\alpha$, prefix
 search for $p$ (each symbol viewed in the alphabet extended by the terminator) in the suffix tree

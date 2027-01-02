@@ -143,11 +143,12 @@ theorem coinStream_half :
     by_cases ht : true ∈ s <;> by_cases hf : false ∈ s <;>
       simp only [Set.indicator, ht, hf, ite_true, ite_false, hunif, add_zero, zero_add]
     · rw [← ENNReal.coe_add, ← ENNReal.coe_one]
-      exact congrArg ENNReal.ofNNReal (by apply Subtype.ext; norm_num)
-    · exact congrArg ENNReal.ofNNReal (by apply Subtype.ext; norm_num [unitInterval.toNNReal])
+      exact congrArg ENNReal.ofNNReal (by apply NNReal.eq; norm_num)
+    · exact congrArg ENNReal.ofNNReal (by apply NNReal.eq; norm_num [unitInterval.toNNReal]; rfl)
     · exact congrArg ENNReal.ofNNReal (by
-        apply Subtype.ext
-        norm_num [unitInterval.toNNReal, unitInterval.symm])
+        apply NNReal.eq
+        norm_num [unitInterval.toNNReal, unitInterval.symm]
+        rfl)
   simp only [coinStream, MathlibExt.Probability.independentCoins, h]
 
 /-- **Output mass by a finite depth.** Under the independent `ρ`-coin stream law, the probability

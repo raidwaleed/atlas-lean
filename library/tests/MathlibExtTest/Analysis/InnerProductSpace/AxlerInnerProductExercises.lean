@@ -61,7 +61,7 @@ example {n : ℕ} (x : Fin n → ℝ) (hx : ∃ i j, x i ≠ x j) :
 
 -- Vectors of norm at most one in the real line, at the interior point `f = g = 1 / 2`.
 example : √(1 - ‖(1 / 2 : ℝ)‖ ^ 2) * √(1 - ‖(1 / 2 : ℝ)‖ ^ 2) ≤ 1 - ‖⟪(1 / 2 : ℝ), 1 / 2⟫_ℝ‖ :=
-  sqrt_one_sub_sq_mul_le (by norm_num) (by norm_num)
+  sqrt_one_sub_sq_mul_le (by norm_num)
 
 -- In `ℂ`, the vectors `1` and `i` have equal norms, so `‖s + t i‖ = ‖t + s i‖`.
 example (s t : ℝ) : ‖(s : ℂ) • (1 : ℂ) + (t : ℂ) • Complex.I‖ =

@@ -153,8 +153,12 @@ theorem transitionMatrix_pow_nonneg_and_sum_le (hM : M.Substochastic) (μ : S �
           _ ≤ 1 := by simpa [transitionMatrix_apply] using hM.2 s (μ s)
 
 omit [DecidableEq S] in
-/-- A nonnegative matrix moves a vector bounded by `d` by at most its row sum times `d`. -/
-private theorem abs_mulVec_le {Q : Matrix S S ℝ} (hQ : ∀ s s', 0 ≤ Q s s') {v : S → ℝ} {d : ℝ}
+/-- **Multiplication by a nonnegative matrix bounds each output coordinate as follows. For a
+finite set $S$, a matrix $Q$ on $S$ with nonnegative entries, a vector $v$ with $|v(s')| \le d$ for
+every $s'$ and a state $s$: $|(Q v)(s)| \le (\sum_{s'} Q(s, s')) \, d$.**
+
+Source: derived here. -/
+theorem abs_mulVec_le_rowSum_mul {Q : Matrix S S ℝ} (hQ : ∀ s s', 0 ≤ Q s s') {v : S → ℝ} {d : ℝ}
     (hv : ∀ s', |v s'| ≤ d) (s : S) : |(Q *ᵥ v) s| ≤ (∑ s', Q s s') * d := by
   rw [Finset.sum_mul]
   calc |(Q *ᵥ v) s| = |∑ s', Q s s' * v s'| := rfl
@@ -174,7 +178,8 @@ private theorem dist_iterate_le (hM : M.Substochastic) (μ : S → A) (k : ℕ) 
     dist ((policyBellman M 1 μ)^[k] J) ((policyBellman M 1 μ)^[k] J') ≤ c * dist J J' := by
   refine (dist_pi_le_iff (by positivity)).2 fun s => ?_
   rw [Real.dist_eq, ← Pi.sub_apply, policyBellman_iterate_sub]
-  refine (abs_mulVec_le (transitionMatrix_pow_nonneg_and_sum_le hM μ k).1 (d := dist J J')
+  refine (abs_mulVec_le_rowSum_mul (transitionMatrix_pow_nonneg_and_sum_le hM μ k).1
+    (d := dist J J')
     (fun s' => by rw [Pi.sub_apply, ← Real.dist_eq]; exact dist_le_pi_dist J J' s') s).trans ?_
   exact mul_le_mul_of_nonneg_right (hrow s) dist_nonneg
 

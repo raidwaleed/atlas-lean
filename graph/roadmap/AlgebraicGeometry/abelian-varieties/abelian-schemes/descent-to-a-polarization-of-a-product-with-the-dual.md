@@ -16,6 +16,7 @@ of degree $(\det B)^{2g}$.
 
 ## Proof depends on
 
+- [Quotient by the kernel in finite powers of an isogeny](quotient-by-the-kernel-in-finite-powers-of-an-isogeny.md), with $f=\varphi$ and $X=A\otimes M_1$, after choosing a basis of $M_2$ to identify the second factor and its subgroup with $A^r$ and $K^r$.
 - [Polarizations of the tensor product of an abelian scheme with a lattice](polarizations-of-tensor-products-with-a-lattice.md)
 
 ## Expansion
@@ -24,9 +25,8 @@ of degree $(\det B)^{2g}$.
 - Define the subgroup schemes of $\operatorname{Ker} \xi$ isotropic for $e^{\xi}$ (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.4, p. 206).
 - Prove that the forms $e^{\xi}$ are functorial for the natural injection $A \otimes M_2 \hookrightarrow A \otimes M$ and the polarization $\varphi \otimes B$ restricted to $A \otimes M_2$ (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.5, p. 207).
 - Prove that a polarization $\xi$ of an abelian scheme $C$ over $S$ descends along a finite [flat](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md) [subgroup scheme](../flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md) $H \subseteq \operatorname{Ker} \xi$ isotropic for $e^{\xi}$ to a polarization of $C/H$ of degree $\deg \xi / (\operatorname{rk} H)^2$ (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.5, p. 207).
-- Prove that a polarization $\varphi \colon A \to A^t$ of an abelian scheme induces an isomorphism $A / \operatorname{Ker} \varphi \cong A^t$ (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.5, p. 207).
 - Prove that for an abelian scheme $A$ and a free $\mathbb{Z}$-module $M$ of rank $r$, the abelian scheme $A \otimes M$ is isomorphic to $A^r$ (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.2, p. 206).
 
 ## Sources
 
-- L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129, 1985, <https://www.numdam.org/item/AST_1985__129__1_0/>: Chapter IX, 1.4–1.5, pp. 206–207.
+- L. Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129, 1985, <https://www.numdam.org/item/AST_1985__129__1_0/>: Chapter IX, 1.4–1.5, pp. 206–207. Moret-Bailly, IX, 1.5, p. 207, states without proof that a polarization $\varphi:A\to A^t$ induces $A/\ker\varphi\cong A^t$.

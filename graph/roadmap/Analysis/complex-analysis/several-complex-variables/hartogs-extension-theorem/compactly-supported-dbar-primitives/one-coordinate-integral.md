@@ -9,6 +9,7 @@ This defines a smooth function on $\mathbb C^n$ satisfying all $n$ equations $\p
 ## Depends on
 
 - [Compatible compactly supported data for the scalar ∂̄ equation](compatible-compactly-supported-data.md)
+- [Smooth primitive of a (0,1)-form on complex n-space](smooth-primitive-of-a-zero-one-form.md)
 - [Cauchy Green Transform](../../../cauchy-theory/cauchy-green-transform-and-the-d-bar-equation/cauchy-green-transform.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 

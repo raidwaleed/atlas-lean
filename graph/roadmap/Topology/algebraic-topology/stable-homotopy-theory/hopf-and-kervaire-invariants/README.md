@@ -2,6 +2,10 @@
 
 This chapter develops three landmark theorems on stable stems: Adams's Hopf invariant one theorem (dimensions $1, 2, 4, 8$), the $J$-homomorphism and Adams $e$-invariant via Bernoulli numbers, and the Kervaire invariant one problem from Browder's criterion to the Hill–Hopkins–Ravenel theorem ($n \ge 254$).
 
+Mathematics Subject Classification (MSC2020): 55Q25.
+
+- [Hopf invariants: core results](hopf-invariants-core-results.md)
+
 ## Hopf invariant one
 
 For each integer $n\ge 1$ the same dimension list $1,2,4,8$ answers

@@ -33,6 +33,7 @@ import Mathlib.RingTheory.WittVector.TeichmullerSeries
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import MathlibExt.RingTheory.AdicCompletion.ModuleFinite
+import Mathlib.FieldTheory.Finite.Polynomial
 
 /-!
 # Reconstructing complete local rings from quotients

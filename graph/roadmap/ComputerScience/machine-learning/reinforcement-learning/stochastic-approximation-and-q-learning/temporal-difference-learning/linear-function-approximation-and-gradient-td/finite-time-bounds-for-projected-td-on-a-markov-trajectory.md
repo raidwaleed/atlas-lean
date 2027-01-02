@@ -30,6 +30,7 @@ If $P$ is irreducible and aperiodic, the mixing times are finite and grow at mos
 
 ## Proof depends on
 
+- [One-step recursion for the squared distance of projected TD(0)](one-step-recursion-for-projected-td.md)
 - [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md), its item 1
 - [Bias of projected linear TD(0) along a Markov trajectory](bias-of-projected-td-along-a-markov-trajectory.md)
 - [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md): the comparison $\omega\lVert x\rVert_2^2\le\lVert x\rVert_\Sigma^2$, for items 2 and 3
@@ -38,7 +39,9 @@ If $P$ is irreducible and aperiodic, the mixing times are finite and grow at mos
 
 ## Expansion
 
-A good expansion first compares the statement with the cited theorem, in particular its assumption on the initial state and its definition of the mixing time, and then gives a page for the recursion of the mean squared distance to $\theta^*$.
+The recursion of the mean squared distance to $\theta^*$ has a page of its own, listed first under Proof depends on; the three step sizes then need only sums of the recursion, and no further pages. It remains to compare the statement with the cited theorem, in particular its assumption on the initial state and its definition of the mixing time.
+
+An earlier account states the three bounds for the states of a single trajectory of a chain that satisfies the source's uniform geometric mixing assumption, with mixing time $\tau^{\mathrm{mix}}(\epsilon)$ and $24$ in place of $12$ in item 3. It puts no condition on the law of the initial state. Its argument: projection bounds the iterates, and a coupling argument controls the bias between the Markov sample and a stationary one at lag $\tau^{\mathrm{mix}}$. Settle whether the bounds hold for an arbitrary initial state, with $\theta_0$ in the ball of radius $R$, and with which constants. The proof here uses the stationary start only for the steps before the mixing time.
 
 ## Sources
 

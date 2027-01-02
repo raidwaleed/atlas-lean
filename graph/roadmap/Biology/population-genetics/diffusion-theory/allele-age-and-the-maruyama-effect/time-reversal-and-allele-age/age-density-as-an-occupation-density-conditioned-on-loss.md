@@ -35,7 +35,7 @@ For $0 < y < 1$ and $0 < p \le \min(x, y)$, the [algebraic conditional-density f
 - [Sojourn density above the current frequency via fixation probability](../maruyama-above-eq.md)
 - [Kimura's fixation probability is twice continuously differentiable](../../fixation-and-absorption-in-the-wright-fisher-dif/cont-diff-kimura-fixation.md)
 - [Kimura's fixation probability solves the backward equation](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-kimura-fixation.md)
-- [Strict monotonicity of Kimura's fixation probability](../../fixation-and-absorption-in-the-wright-fisher-dif/strict-mono-kimura-fixation.md)
+- [Kimura's fixation probability is strictly increasing](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/strict-mono-kimura-fixation.md)
 - [Kimura's fixation probability vanishes at frequency zero](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-zero-right.md)
 - [Kimura's fixation probability equals one at frequency one](../../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-one-right.md)
 - [Absorption in finite time](../../fixation-and-absorption-in-the-wright-fisher-dif/ae-exists-absorbed.md)

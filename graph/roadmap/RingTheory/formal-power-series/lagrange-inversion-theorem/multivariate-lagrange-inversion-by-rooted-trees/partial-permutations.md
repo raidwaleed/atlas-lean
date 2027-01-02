@@ -19,10 +19,6 @@ Here $c(\pi)$ counts the cycles on the selected set $S$, **including its fixed p
 - [Sign of a cycle](../../../../GroupTheory/permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-cycle.md)
 - [Every permutation of a finite set is a product of disjoint cycles in exactly one way](../../../../GroupTheory/permutation-groups/symmetric-groups/cycles-and-transpositions/disjoint-cycle-decomposition.md), for the disjoint nontrivial cycles; a selected fixed point is then counted separately.
 
-## Expansion
-
-Expand the determinant by permutations and select either the identity entry or the negative matrix entry in each row. Off the chosen subset only fixed points contribute. On it each cycle of length $r$ contributes $(-1)^r$ from the entries and $(-1)^{r-1}$ from its sign, giving one minus sign per cycle.
-
 ## Sources
 
 - E. A. Bender and L. B. Richmond, [*A Multivariate Lagrange Inversion Formula for Asymptotic Calculations*](https://mathweb.ucsd.edu/~ebender/reprints/99.pdf), *Electronic Journal of Combinatorics* 5 (1998), R33, §2, equation (3) and its derivation, p. 3.

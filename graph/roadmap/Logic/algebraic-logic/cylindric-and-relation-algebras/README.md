@@ -5,3 +5,6 @@ Algebraic versions of first-order logic: Boolean algebras with extra operations 
 Mathematics Subject Classification (MSC2020): 03G15.
 
 - [Relation algebras, cylindric algebras and representability: core results](core-results.md)
+- [Cylindric algebras](cylindric-algebras.md)
+- [Cylindric set algebras](cylindric-set-algebras.md)
+- [Halmos's functional representation of monadic algebras](functional-representation-of-monadic-algebras.md)

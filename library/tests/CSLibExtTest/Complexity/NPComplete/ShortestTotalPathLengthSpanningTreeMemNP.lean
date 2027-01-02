@@ -14,7 +14,7 @@ import all CSLibExt.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeMem
 # Distance certificates for SHORTEST TOTAL PATH LENGTH SPANNING TREE
 
 The mixed-orientation path `0 – 1 – 2` costs four. Two of those units belong to the
-pair `(0, 2)`; paying twice for its first step cannot cover its second step.
+pair `(0, 2)`; a label that pays only for its first step cannot cover its second step.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ShortestTotalPathLengthSpanningTreeMemNP
@@ -24,33 +24,19 @@ open MetaMathlibExt.BitstringEncoding
 
 private def path (b : ℕ) : Input := (3, [(0, 1), (2, 1)], b)
 
-private def witness (charges : Entries) : Cert :=
-  ([(0, 1), (2, 1)], [(1, 0), (2, 0)],
-    [(0, 0, 0), (0, 1, 1), (0, 2, 2), (1, 0, 1), (1, 1, 0),
-      (1, 2, 1), (2, 0, 2), (2, 1, 1), (2, 2, 0)], charges)
+private def witness (d : ℕ) : Cert := ([(0, 1), (2, 1)], [[0, 1, d], [1, 0, 1], [2, 1, 0]])
 
-private def paid : Entries := [(0, 1, 0), (0, 2, 0), (0, 2, 1), (1, 2, 0)]
+private theorem path_pass : Pass (path 4) (witness 2) := by decide
 
-private theorem path_pass : Pass (path 4) (witness paid) := by
-  simp [Pass, Valid, MetaMathlibExt.Complexity.NPComplete.GraphColoring.WellFormed,
-    path, witness, paid]
+example : ¬ Pass (path 3) (witness 2) := by decide
 
-example : ¬ Pass (path 3) (witness paid) := by
-  simp [Pass, Valid, MetaMathlibExt.Complexity.NPComplete.GraphColoring.WellFormed,
-    path, witness, paid]
+example : ¬ Pass (path 4) (witness 1) := by decide
 
-example : ¬ Pass (path 4) (witness [(0, 1, 0), (0, 2, 0), (0, 2, 0), (1, 2, 0)]) := by
-  simp [Pass, Valid, MetaMathlibExt.Complexity.NPComplete.GraphColoring.WellFormed,
-    path, witness]
-
--- A singleton needs a diagonal label but no charges.
-example : Pass (1, [], 1) ([], [], [(0, 0, 0)], []) := by
-  simp [Pass, Valid, MetaMathlibExt.Complexity.NPComplete.GraphColoring.WellFormed]
+-- A singleton needs one row but no edges.
+example : Pass (1, [], 1) ([], [[0]]) := by decide
 
 -- An omitted vertex cannot be ignored, even with a large budget.
-example : ¬ Pass (4, [(0, 1), (2, 1)], 1000) (witness paid) := by
-  simp [Pass, Valid, MetaMathlibExt.Complexity.NPComplete.GraphColoring.WellFormed,
-    witness, paid]
+example : ¬ Pass (4, [(0, 1), (2, 1)], 1000) (witness 2) := by decide
 
 -- The NP verifier has a short witness for the path, and none for a truncated input.
 example : ∃ (p : Polynomial ℕ) (v : List Bool × List Bool → Bool),

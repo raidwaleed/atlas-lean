@@ -24,6 +24,15 @@ two-bank pairing experiment and its exact feasibility test are derived here.
 namespace MathlibExt.Probability.RobustTwoBankSeedPairing
 open Finset
 
+/-- **Bias of an output conditional on a pooled seed label.** The two possible seeds
+have scores $x,y$; the conditional probability of selecting the first bank is $t$.
+The score may be a signed bias or the probability of output one.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.2.1, seed and hash output, p. 178. Vadhan keeps seed labels with hash outputs. The two-bank
+pooling model is defined here. -/
+def pooled (t x y : ℝ) := t*x+(1-t)*y
+
 /-- **A single reversed-rank pairing witnesses every feasible robust band.** For two
 nondecreasing lists of real seed scores of the same finite length, choose a bijection
 and pool the matched scores. For matched scores $x,y$, choosing the first bank with
@@ -38,10 +47,8 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 pairing for coarsened seed labels is proved here. -/
 theorem bands {n : ℕ} (x y : Fin n → ℝ) (sx : Monotone x) (sy : Monotone y)
     (a b l u : ℝ) (ha : 0 ≤ a) (hab : a ≤ b) (hb : b ≤ 1) :
-    let pooled := fun t x y : ℝ => t*x+(1-t)*y
     (∃ σ : Equiv.Perm (Fin n),∀ i t,t ∈ Set.Icc a b → pooled t (x i) (y (σ i)) ∈ Set.Icc l u) ↔
       ∀ i, pooled a (x i) (y i.rev) ∈ Set.Icc l u ∧ pooled b (x i) (y i.rev) ∈ Set.Icc l u := by
-  intro pooled
   have mono t (h : t ∈ Set.Icc a b) (i j k m : Fin n) (ij : i≤j) (km : k≤m) :
       pooled t (x i) (y k) ≤ pooled t (x j) (y m) :=
     add_le_add (mul_le_mul_of_nonneg_left (sx ij) (ha.trans h.1))

@@ -30,7 +30,6 @@
 - [Hall $\pi$-subgroup](is-hall-pi-subgroup-3.md)
 - [Maximal $\pi$-subgroup](is-maximal-pi-subgroup-2.md)
 - [$C_\pi$-group](is-cpi-group.md)
-- [$D_\pi$-group](is-dpi-group-2.md)
 - [Zenkov's group has trivial `{3, 13}`-core](pi-core-eq-bot.md)
 - [Any three Hall $\{3, 13\}$-subgroups of Zenkov's group meet nontrivially](inf-inf-ne-bot-of-is-hall-pi-subgroup.md)
 - [Kourovka Problem 17.44(a): overgroups of Hall subgroups in $C_\pi$-groups](hall-overgroup-cpi.md)

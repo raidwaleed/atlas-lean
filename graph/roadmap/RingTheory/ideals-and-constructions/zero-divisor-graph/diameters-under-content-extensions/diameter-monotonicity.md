@@ -6,6 +6,10 @@ $$\operatorname{diam}\Gamma(R)\le\operatorname{diam}\Gamma(B).$$
 
 The comparison concerns the graphs on elements. The algebra is not assumed to be a proper extension here, and its content function is not assumed onto all finitely generated ideals.
 
+## Proof sketch
+
+Embedding a graph alone does not rule out a shorter path in the larger graph. For endpoints at distance three, a common neighbor upstairs would have nonzero content annihilated by both endpoints. This is the step that rules out a two-edge shortcut.
+
 ## Depends on
 
 - [Content of an element and the content-algebra conditions](content-algebra.md)

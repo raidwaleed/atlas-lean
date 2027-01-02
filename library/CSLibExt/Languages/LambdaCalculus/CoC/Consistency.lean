@@ -342,7 +342,7 @@ private theorem scottContinuous_pi {α ι : Type} [CompleteLattice α] {F : α �
     (hf : ∀ i, ScottContinuous fun x => F x i) : ScottContinuous F := by
   refine ScottContinuous.of_map_sSup fun d hn hd => ?_
   funext i
-  simp only [(hf i).map_sSup hn hd, sSup_image, iSup_apply]
+  simp only [UpperScottContinuous.map_sSup (hf i) hn hd, sSup_image, iSup_apply]
 
 /-- The code of a term is a Scott-continuous function of the valuation of its variables. -/
 private theorem scottContinuous_code (t : Tm) : ScottContinuous (code t) := by
@@ -350,20 +350,28 @@ private theorem scottContinuous_code (t : Tm) : ScottContinuous (code t) := by
       ScottContinuous fun ρ : CodeEnv => graph fun x => code b (consEnv x ρ) := by
     have hg : ScottContinuous graph := ScottContinuous.of_map_sSup fun d _ _ => by
       rw [graph_sSup, sSup_eq_sUnion, sUnion_image]
-    exact (scottContinuous_pi (F := fun ρ x => code b (consEnv x ρ))
-      fun x => (scottContinuous_consEnv_right x).comp hb).comp hg
+    exact UpperScottContinuous.comp (f := fun ρ x => code b (consEnv x ρ)) (g := graph)
+      (scottContinuous_pi fun x => UpperScottContinuous.comp (scottContinuous_consEnv_right x) hb)
+      hg
   induction t with
   | var i => exact scottContinuous_eval i
-  | srt s => exact ScottContinuous.const (sortCode s)
-  | app f a hf ha => exact (hf.prodMk ha).comp scottContinuous_app
+  | srt s => exact UpperScottContinuous.const (sortCode s)
+  | app f a hf ha =>
+    exact UpperScottContinuous.comp (f := fun ρ => (code f ρ, code a ρ))
+      (g := fun p => app p.1 p.2) (UpperScottContinuous.prodMk hf ha) scottContinuous_app
   | lam A b _ hb => exact bind b hb
-  | pi A B ha hb => exact (ha.prodMk (bind B hb)).comp scottContinuous_piCode
+  | pi A B ha hb =>
+    exact UpperScottContinuous.comp
+      (f := fun ρ => (code A ρ, graph fun x => code B (consEnv x ρ)))
+      (g := fun p => piCode p.1 p.2) (UpperScottContinuous.prodMk ha (bind B hb))
+      scottContinuous_piCode
 
 /-- The graph of the code of $t$ as a function of the code of the variable $0$, applied to $x$, is
 the code of $t$ for the code $x$ of this variable. -/
 @[simp] private theorem app_graph_code (t : Tm) (ρ : CodeEnv) (x : Code) :
     app (graph fun y => code t (consEnv y ρ)) x = code t (consEnv x ρ) :=
-  congrFun (app_graph ((scottContinuous_consEnv_left ρ).comp (scottContinuous_code t))) x
+  congrFun (app_graph (UpperScottContinuous.comp (scottContinuous_consEnv_left ρ)
+    (scottContinuous_code t))) x
 
 /-! ### Shapes -/
 

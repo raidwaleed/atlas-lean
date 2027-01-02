@@ -12,4 +12,4 @@ The inverse unit reverses each rescaling. A nonunit would not in general preserv
 
 ## In Mathlib
 
-- [`Module.Basis.mulOpposite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Basis/MulOpposite.lean#L31 "Module.Basis.mulOpposite"): Transporting a basis through the linear equivalence with its multiplicative opposite.
+- [`Module.Basis.mulOpposite`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Basis/MulOpposite.lean#L31 "Module.Basis.mulOpposite"): Transporting a basis through the linear equivalence with its multiplicative opposite.

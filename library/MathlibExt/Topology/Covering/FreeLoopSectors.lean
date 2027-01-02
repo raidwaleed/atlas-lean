@@ -60,14 +60,10 @@ private abbrev Port (p : E → B) :=
   Function.Pullback (eval (X := B)) p
 
 private def family : C(I × Port p, B) :=
-  ⟨fun z ↦ z.2.fst.val z.1,
-    continuous_eval.comp
-      ((continuous_subtype_val.comp
-            (continuous_fst.comp (continuous_subtype_val.comp continuous_snd))).prodMk
-        continuous_fst)⟩
+  ⟨fun z ↦ z.2.fst.val z.1, continuous_snd.subtype_val.fst.subtype_val.eval continuous_fst⟩
 
 private def start : C(Port p, E) :=
-  ⟨Function.Pullback.snd, continuous_snd.comp continuous_subtype_val⟩
+  ⟨Function.Pullback.snd, continuous_subtype_val.snd⟩
 
 private lemma initial (z : Port p) : family (0, z) = p (start z) :=
   z.property
@@ -83,6 +79,12 @@ private lemma L_proj (hp : IsCoveringMap p) (z : Port p) (t : I) :
     p (L hp z t) = z.fst.val t :=
   congrFun (hp.liftHomotopy_lifts family start initial) (t, z)
 
+private lemma L_unique (hp : IsCoveringMap p) (z : Port p) (c : C(I, E))
+    (h : ∀ t, p (c t) = z.fst.val t) (h₀ : c 0 = z.snd) : L hp z = c :=
+  ContinuousMap.coe_injective <|
+    hp.eq_of_comp_eq (L hp z).continuous c.continuous
+      (funext fun t ↦ (L_proj hp z t).trans (h t).symm) 0 ((L_zero hp z).trans h₀.symm)
+
 private def withStart (z : Port p) (e : E) (h : p e = p z.snd) : Port p :=
   ⟨(z.fst, e), z.property.trans h.symm⟩
 
@@ -90,13 +92,9 @@ private lemma translated (hp : IsQuotientCoveringMap p G) (z : Port p) (h : G) (
     L hp.isCoveringMap (withStart z (h • z.snd) (hp.map_smul h)) t =
       h • L hp.isCoveringMap z t := by
   let _ := hp.toContinuousConstSMul
-  apply
-    congrFun
-      (hp.isCoveringMap.eq_of_comp_eq (L hp.isCoveringMap _).continuous
-        ((continuous_const_smul h).comp (L hp.isCoveringMap z).continuous) _ 0 _)
-  · funext t
-    exact (L_proj ..).trans ((hp.map_smul h).trans (L_proj hp.isCoveringMap z t)).symm
-  · rw [L_zero]; change _ = h • (L hp.isCoveringMap z) 0; rw [L_zero]; rfl
+  refine DFunLike.congr_fun (L_unique hp.isCoveringMap _ (h • L hp.isCoveringMap z) ?_ ?_) t
+  · exact fun t ↦ (hp.map_smul h).trans (L_proj hp.isCoveringMap z t)
+  · exact congrArg (h • ·) (L_zero hp.isCoveringMap z)
 
 private def terminalPoint (hp : IsCoveringMap p) (z : Port p) : p ⁻¹' {p z.snd} :=
   ⟨L hp z 1, (L_proj hp z 1).trans (z.fst.property.symm.trans z.property)⟩
@@ -123,7 +121,7 @@ private lemma open_tag (hp : IsQuotientCoveringMap p G) (g : G) :
   simp_rw [el_iff]
   apply
     hp.isCoveringMap.isLocalHomeomorph.isLocallyInjective.isOpen_eqLocus
-      ((continuous_eval_const (1 : I)).comp (L hp.isCoveringMap).continuous)
+      ((L hp.isCoveringMap).continuous.eval_const 1)
       ((continuous_const_smul g).comp start.continuous)
   funext z
   exact
@@ -146,24 +144,21 @@ lemma label_lift (hp : IsQuotientCoveringMap p G)
   apply isConj_iff.mpr
   exact ⟨h, (tag_conj hp w h).symm.trans (congrArg (element hp) eq.symm)⟩
 
-private def graph : { z : Loop B × B // eval z.1 = z.2 } ≃ₜ Loop B where
-  toFun z := z.val.1
-  invFun a := ⟨(a, eval a), rfl⟩
-  left_inv z := Subtype.ext (Prod.ext rfl z.property)
-  right_inv _ := rfl
-  continuous_toFun := continuous_fst.comp continuous_subtype_val
-  continuous_invFun := (continuous_id.prodMk eval.continuous).subtype_mk _
-
-private lemma port_cover (hp : IsCoveringMap p) :
-    IsCoveringMap (Function.Pullback.fst (f := eval (X := B)) (g := p)) :=
-  (((Homeomorph.refl (Loop B)).isCoveringMap.prodMap hp).restrictPreimage
-        {z | eval z.1 = z.2}).homeomorph_comp
-    graph
-
 private lemma port_open (hp : IsQuotientCoveringMap p G) :
-    IsOpenQuotientMap (Function.Pullback.fst (f := eval (X := B)) (g := p)) :=
-  ⟨fun a ↦ ⟨anyStart hp a, rfl⟩, (port_cover hp.isCoveringMap).continuous,
-    (port_cover hp.isCoveringMap).isOpenMap⟩
+    IsOpenQuotientMap (Function.Pullback.fst (f := eval (X := B)) (g := p)) := by
+  refine ⟨fun a ↦ ⟨anyStart hp a, rfl⟩, continuous_subtype_val.fst, ?_⟩
+  intro s hs
+  obtain ⟨u, hu, rfl⟩ := isOpen_induced_iff.mp hs
+  -- Projecting the pullback amounts to pulling the open image back along the graph of eval.
+  convert ((IsOpenMap.id.prodMap hp.isCoveringMap.isOpenMap) u hu).preimage
+    (isEmbedding_graph eval.continuous).continuous using 1
+  ext a
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨z.val, hz, Prod.ext rfl z.property.symm⟩
+  · rintro ⟨⟨b, e⟩, h, he⟩
+    obtain rfl : b = a := congrArg Prod.fst he
+    exact ⟨⟨(b, e), (congrArg Prod.snd he).symm⟩, h, rfl⟩
 
 /-- **Conjugacy of the endpoint transformation is locally constant on free loops.**
 
@@ -206,13 +201,8 @@ private def project (hp : IsQuotientCoveringMap p G) {g : G} (a : Twisted E g) :
     rw [a.property, hp.map_smul]⟩
 
 private lemma project_cont (hp : IsQuotientCoveringMap p G) (g : G) :
-    Continuous (project hp (g := g)) := by
-  apply Continuous.subtype_mk
-  apply ContinuousMap.continuous_of_continuous_uncurry
-  exact
-    hp.continuous.comp
-      (continuous_eval.comp
-        ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd))
+    Continuous (project hp (g := g)) :=
+  ((ContinuousMap.continuous_postcomp ⟨p, hp.continuous⟩).comp' continuous_subtype_val).subtype_mk _
 
 private abbrev PortAt (hp : IsQuotientCoveringMap p G) (g : G) :=
   { z : Port p // element hp z = g }
@@ -221,12 +211,8 @@ private def atMap (hp : IsQuotientCoveringMap p G) {g : G} (a : Twisted E g) : P
   ⟨(project hp a, a.val 0), rfl⟩
 
 private lemma lift_at (hp : IsQuotientCoveringMap p G) {g : G} (a : Twisted E g) :
-    L hp.isCoveringMap (atMap hp a) = a.val := by
-  apply ContinuousMap.coe_injective
-  apply
-    hp.isCoveringMap.eq_of_comp_eq ((L hp.isCoveringMap) (atMap hp a)).continuous
-      a.val.continuous _ 0 (L_zero ..)
-  exact funext fun t ↦ L_proj hp.isCoveringMap (atMap hp a) t
+    L hp.isCoveringMap (atMap hp a) = a.val :=
+  L_unique hp.isCoveringMap (atMap hp a) a.val (fun _ ↦ rfl) rfl
 
 private def portChart (hp : IsQuotientCoveringMap p G) (g : G) : Twisted E g ≃ₜ PortAt hp g where
   toFun a := ⟨atMap hp a, (el_iff hp _ _).mpr (by rw [lift_at]; exact a.property)⟩
@@ -240,7 +226,7 @@ private def portChart (hp : IsQuotientCoveringMap p G) (g : G) : Twisted E g ≃
     exact L_proj hp.isCoveringMap z.val t
   continuous_toFun := by
     apply Continuous.subtype_mk; apply Continuous.subtype_mk
-    exact (project_cont hp g).prodMk ((continuous_eval_const _).comp continuous_subtype_val)
+    exact (project_cont hp g).prodMk (continuous_subtype_val.eval_const 0)
   continuous_invFun := by
     apply Continuous.subtype_mk
     exact (L hp.isCoveringMap).continuous.comp continuous_subtype_val
@@ -291,13 +277,7 @@ scoped instance centralAction (g : G) : MulAction (Subgroup.centralizer { g }) (
 
 scoped instance central_cont (g : G) :
     ContinuousConstSMul (Subgroup.centralizer { g }) (Twisted E g) :=
-  ⟨fun h ↦ by
-    apply Continuous.subtype_mk
-    apply ContinuousMap.continuous_of_continuous_uncurry
-    exact
-      (continuous_const_smul h.val).comp
-        (continuous_eval.comp
-          ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd))⟩
+  ⟨fun h ↦ (continuous_subtype_val.const_smul h.val).subtype_mk _⟩
 
 private lemma same_proj (hp : IsQuotientCoveringMap p G) {g : G} (a b : Twisted E g) :
     forgetStart hp a = forgetStart hp b ↔
@@ -307,16 +287,15 @@ private lemma same_proj (hp : IsQuotientCoveringMap p G) {g : G} (a b : Twisted 
     have he (t : I) : p (a.val t) = p (b.val t) :=
       congrArg (fun l : Sector hp g ↦ l.val.val t) e
     obtain ⟨h, hh⟩ := hp.apply_eq_iff_mem_orbit.mp (he 0)
-    have ext : (fun t ↦ h • b.val t) = a.val :=
-      hp.isCoveringMap.eq_of_comp_eq ((continuous_const_smul h).comp b.val.continuous)
-        a.val.continuous (funext fun t ↦ (hp.map_smul h).trans (he t).symm) 0 hh
+    have ext : h • b.val = a.val :=
+      (L_unique hp.isCoveringMap (atMap hp a) (h • b.val)
+        (fun t ↦ (hp.map_smul h).trans (he t).symm) hh).symm.trans (lift_at hp a)
     have comm : h * g = g * h := by
       let _ := hp.isCancelSMul
       change h • b.val 0 = a.val 0 at hh; apply IsCancelSMul.right_cancel' _ _ (b.val 0)
-      rw [mul_smul, mul_smul, hh, ← a.property, ← b.property]; exact congrFun ext 1
-    exact
-      ⟨⟨h, Subgroup.mem_centralizer_singleton_iff.mpr comm⟩,
-        Subtype.ext (ContinuousMap.ext (congrFun ext))⟩
+      rw [mul_smul, mul_smul, hh, ← a.property, ← b.property]
+      exact DFunLike.congr_fun ext 1
+    exact ⟨⟨h, Subgroup.mem_centralizer_singleton_iff.mpr comm⟩, Subtype.ext ext⟩
   · rintro ⟨h, rfl⟩; apply Subtype.ext; apply Subtype.ext; apply ContinuousMap.ext; intro t
     exact hp.map_smul h.val
 
@@ -372,10 +351,7 @@ private def segment (g : G) (v : V) : Twisted V g :=
 
 private lemma segment_cont (g : G) : Continuous (segment (V := V) g) := by
   apply Continuous.subtype_mk; apply ContinuousMap.continuous_of_continuous_uncurry
-  exact
-    line_cont.comp
-      ((continuous_fst.prodMk ((continuous_const_smul g).comp continuous_fst)).prodMk
-        continuous_snd)
+  exact line_cont.comp₂ (continuous_fst.prodMk (continuous_const_smul g).fst') continuous_snd
 
 omit [ContinuousConstSMul G V] in
 private lemma seg_start (g : G) (v : V) : (segment g v).val 0 = v := by
@@ -413,18 +389,11 @@ private def blend (g : G) (s : I) (a : Twisted V g) : Twisted V g := by
 private lemma blend_cont (g : G) :
     Continuous (fun z : I × Twisted V g ↦ blend aff g z.1 z.2) := by
   apply Continuous.subtype_mk; apply ContinuousMap.continuous_of_continuous_uncurry
-  let e : C(Twisted V g, V) :=
-    ⟨fun a ↦ a.val 0, (continuous_eval_const _).comp continuous_subtype_val⟩
-  have h : Continuous (fun a : Twisted V g ↦ (segment g (e a)).val) :=
-    continuous_subtype_val.comp ((segment_cont g).comp e.continuous)
-  exact
-    line_cont.comp
-      ((continuous_eval.comp
-              ((continuous_subtype_val.comp (continuous_snd.comp continuous_fst)).prodMk
-                continuous_snd) |>.prodMk
-            (continuous_eval.comp
-              ((h.comp (continuous_snd.comp continuous_fst)).prodMk continuous_snd))).prodMk
-        (continuous_fst.comp continuous_fst))
+  have ha : Continuous (fun z : (I × Twisted V g) × I ↦ z.1.2.val) :=
+    continuous_fst.snd.subtype_val
+  have hs := ((segment_cont g).comp' (ha.eval_const 0)).subtype_val
+  exact line_cont.comp₂ ((ha.eval continuous_snd).prodMk (hs.eval continuous_snd))
+    continuous_fst.fst
 
 private lemma blend_smul {g : G} (h : Subgroup.centralizer { g }) (a : Twisted V g)
     (s : I) : blend aff g s (h • a) = h • blend aff g s a := by
@@ -443,8 +412,7 @@ private def readStart (g : G) : C(TwistedQuotient V g, StartQuotient V g) where
     Quotient.lift (fun a ↦ startClass (a.val 0))
       (fun _ _ ⟨h, e⟩ ↦ Quotient.sound ⟨h, congrArg (fun a : Twisted V g ↦ a.val 0) e⟩)
   continuous_toFun :=
-    continuous_quot_lift _
-      (continuous_quotient_mk'.comp ((continuous_eval_const _).comp continuous_subtype_val))
+    continuous_quot_lift _ (continuous_quotient_mk'.comp' (continuous_subtype_val.eval_const 0))
 
 private def writeStart (g : G) : C(StartQuotient V g, TwistedQuotient V g) where
   toFun :=
@@ -518,12 +486,8 @@ lemma forgetStart_apply (hp : IsQuotientCoveringMap p G) {g : G} (a : Twisted E 
 lemma element_of_lift (hp : IsQuotientCoveringMap p G) (a : Loop B) (c : C(I, E))
     (h : ∀ t, p (c t) = a.val t) (g : G) :
     element hp (⟨(a, c 0), (h 0).symm⟩) = g ↔ c 1 = g • c 0 := by
-  let z : Port p := ⟨(a, c 0), (h 0).symm⟩
-  have e : L hp.isCoveringMap z = c :=
-    ContinuousMap.coe_injective <|
-      hp.isCoveringMap.eq_of_comp_eq (L hp.isCoveringMap z).continuous c.continuous
-        (funext fun t ↦ (L_proj _ z t).trans (h t).symm) 0 (L_zero ..)
-  rw [el_iff]; change (L hp.isCoveringMap z) 1 = _ ↔ _; rw [e]; rfl
+  rw [el_iff, L_unique hp.isCoveringMap ⟨(a, c 0), (h 0).symm⟩ c h rfl]
+  rfl
 
 /-! ## The straight-loop subspace -/
 
@@ -552,10 +516,8 @@ lemma straight_embedding (g : G) : IsEmbedding (straightLoop hp aff g) :=
 
 private def run (g : G) : C(I × Sector hp g, Sector hp g) :=
   ⟨fun z ↦ sectorHomeomorph hp g (straighten aff g (z.1, (sectorHomeomorph hp g).symm z.2)),
-    (sectorHomeomorph hp g).continuous.comp
-      ((straighten aff g).continuous.comp
-        (continuous_fst.prodMk
-          ((sectorHomeomorph hp g).symm.continuous.comp continuous_snd)))⟩
+    (sectorHomeomorph hp g).continuous.comp' ((straighten aff g).continuous.comp₂
+      continuous_fst (sectorHomeomorph hp g).symm.continuous.snd')⟩
 
 def deformation (g : G) :
     (ContinuousMap.id (Sector hp g)).Homotopy
@@ -630,10 +592,6 @@ def affineEquiv (g : G) : Sector hp g ≃ₕ StartQuotient V g where
 include aff in
 lemma pathConnected_sector (g : G) : PathConnectedSpace (Sector hp g) := by
   let r := startOrbit hp g; let i := straightLoop hp aff g; let D := deformation hp aff g
-  have : PathConnectedSpace (StartQuotient V g) :=
-    (show Surjective (startClass (V := V) (g := g)) from
-          Quotient.mk_surjective).pathConnectedSpace
-      continuous_quotient_mk'
   refine ⟨⟨i (startClass 0)⟩, fun a b ↦ ?_⟩
   have pa : Joined a (i (r a)) := ⟨D.evalAt a⟩; have pb : Joined b (i (r b)) := ⟨D.evalAt b⟩
   exact (pa.trans ((PathConnectedSpace.joined (r a) (r b)).map i.continuous)).trans pb.symm

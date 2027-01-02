@@ -20,13 +20,13 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Mazur's theorem on generic Gateaux differentiability of continuous convex functions on separable spaces
 3. Asplund spaces and their characterisation by separable duals of separable subspaces
 4. Preiss’s dense Fréchet differentiability theorem for real Lipschitz functions on Banach spaces admitting an equivalent norm Fréchet differentiable away from zero
-5. Alexandrov's theorem on second derivatives of convex functions almost everywhere
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Gâteaux differentiability outside an Aronszajn null set for Lipschitz maps from a separable Banach space into one with the Radon–Nikodym property (46B80)
 - Šmulian's criterion for differentiability of the norm (46B20)
 - Danskin's theorem on directional derivatives of a pointwise maximum over a compact set (90C31)
+- Aleksandrov's theorem on second-order differentiability of a convex function almost everywhere (26B25)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

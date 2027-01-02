@@ -2,6 +2,9 @@
 
 Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugacy and subgroups (Dickson's classification), Jordan, Malcev and Selberg theorems, transvections, eigenvalues of elements of prime order, and linearity of specific groups.
 
+Mathematics Subject Classification (MSC2020): 20H20.
+
+- [Finiteness, solubility and the Tits alternative for linear groups: core results](finiteness-solubility-and-the-tits-core-results.md)
 - [Subgroups of linear groups](subgroups-of-linear-groups/README.md)
 - [Conjugacy by eigenvalues in SL₂](conjugacy-by-eigenvalues-in-sl/README.md)
 - [Dickson's classification of finite subgroups of PGL₂](dickson-s-classification-of-finite-subgroups-of/README.md)
@@ -22,11 +25,15 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [The order of an invertible n × n matrix over a field with q elements is at most qⁿ − 1](order-of-an-invertible-matrix-over-a-finite-field.md)
 - [Selberg's lemma, unique-roots form](selberg-finite-index-has-unique-roots.md)
 - [Selberg's lemma](selberg-finite-index-torsion-free.md)
+- [Cartan subgroup of a connected group variety](cartan-subgroup-of-a-connected-group-variety.md)
+- [Weyl group of a connected group variety with respect to a maximal torus](weyl-group-of-a-connected-group-variety-with-respect-to-a-maximal-torus.md)
+- [Weight spaces of a representation of an algebraic group](weight-spaces-of-a-representation-of-an-algebraic-group.md)
 - [Stable sets of linear automorphisms](has-stable-series.md)
 - [Generation of the special linear group by elementary transvections](generation-of-the-special-linear-group-by-elemen/README.md)
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](parabolic-subgroups-and-rational-bruhat-decomposition.md)
 - [Every square matrix is a product of transvections and a diagonal matrix](transvection-diagonal-factorization.md)
 - [Relative roots, root space decompositions and root subgroups of reductive groups](relative-root-systems-and-root-subgroups.md)
+- [Unipotent algebraic groups](unipotent-algebraic-groups/README.md)
 - [Central series of a unipotent group in characteristic zero](central-series-of-a-unipotent-group-in-characteristic-zero.md)
 - [Polynomial exponential coordinates on a unipotent subgroup](polynomial-exponential-coordinates-on-a-unipotent-subgroup.md)
 - [Addition in exponential coordinates for a commutative unipotent group](addition-in-exponential-coordinates-for-a-commutative-unipotent-group.md)
@@ -37,4 +44,5 @@ Groups of matrices over fields and rings: SL2, PGL2 and SU(2) and their conjugac
 - [Bounded Word Length](exists-forall-word-length-le-of-not-fini.md)
 - [Parabolic subgroups over a field](parabolic-k-subgroup.md)
 - [Levi decompositions of parabolic subgroups](parabolic-levi-decomposition.md)
+- [Matrix groups over rings and finite fields](matrix-groups-over-rings-and-finite-fields/README.md)
 - [Standard parabolic subgroups](standard-parabolic-k-subgroup.md)

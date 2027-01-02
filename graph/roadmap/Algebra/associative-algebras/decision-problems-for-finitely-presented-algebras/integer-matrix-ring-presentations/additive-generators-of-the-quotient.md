@@ -22,10 +22,6 @@ where zeroth powers equal $1$.
 
 - [Reduction of three-block words in the presentation quotient](word-reductions-in-the-quotient.md)
 
-## Expansion
-
-Record the closure of the integer span under left multiplication by $\bar x$ and right multiplication by $\bar y$, including the cases $i=0$ and $j=0$, respectively.
-
 ## Sources
 
 - Martin Kassabov, *Presentations of matrix rings*, *Groups, Complexity, Cryptology* **2** (2010), 51–57, doi:10.1515/GCC.2010.003. Read as arXiv:0907.3701v1: Theorem 1 and footnote 1, p. 1, for the presentation and ring convention; Lemma 3 and its proof, p. 2, for additive generation.

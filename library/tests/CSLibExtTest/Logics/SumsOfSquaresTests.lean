@@ -78,11 +78,11 @@ private theorem first_product_support_card : ((x + 1) * x ^ 2).support.card = 2 
     by_cases ha : t = a
     · subst t
       simp [mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-        coeff_X_pow, a, b, Ne.symm hab]
+        coeff_X_pow, eq_comm, a, b, Ne.symm hab]
     · by_cases hb : t = b
       · subst t
         simp [mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
-          coeff_X_pow, a, b, hab]
+          coeff_X_pow, a, b, hab, hab.symm]
       · simp [mem_support_iff, AddMonoidAlgebra.coeff_add, Finsupp.add_apply,
           coeff_X_pow, a, b, ha, hb, Ne.symm ha, Ne.symm hb]
   rw [show (x + 1) * x ^ 2 = x ^ 3 + x ^ 2 by ring, hs]

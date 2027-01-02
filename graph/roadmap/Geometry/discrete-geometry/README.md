@@ -109,4 +109,7 @@ Finite point configurations and their distances, polytopes and polyhedra, dissec
 - [Polygonal Torus](polygonal-torus/README.md)
 - [Small Triangles Unit Disk](small-triangles-unit-disk/README.md)
 - [Three-coloring of coverings by convex homothets](three-coloring-of-coverings-by-convex-homothets/README.md)
+- [Arrangements and combinatorial complexity](arrangements-and-geometric-complexity/README.md)
+- [Tilings of the plane and of space](tilings-of-space/README.md)
+- [Rigidity of frameworks and flexible structures](geometric-rigidity/README.md)
 - [Lattices and point patterns](lattices-and-point-patterns/README.md)

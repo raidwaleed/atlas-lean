@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.MarkedCurveStabilization
 
 import MathlibExt.AlgebraicGeometry.SmoothReducedSource
 import Mathlib.Tactic
+import Mathlib.Algebra.MvPolynomial.Division
 
 /-!
 # Nodal curves are reduced

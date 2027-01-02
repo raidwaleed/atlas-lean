@@ -1,10 +1,11 @@
-# The derivative with one endpoint fixed has empty spectrum
+# The derivative on a bounded interval with one endpoint fixed has empty spectrum
 
 On $H=L^2((0,1);\mathbb C)$ let $H^1(0,1)$ be the space of $u\in H$ that have an absolutely continuous representative whose derivative $u'$ lies in $H$. Set $Au=u'$ with domain $D(A)=\{u\in H^1(0,1):u(0)=0\}$, where the trace uses the absolutely continuous representative. For every complex $z$, $A-zI:D(A)\to H$ is bijective and its inverse is bounded on $H$. Thus this densely defined, closed, unbounded operator has $\sigma(A)=\varnothing$. There is no boundary condition at $x=1$.
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): closedness concerns the operator graph in the product Hilbert space.
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the norm for inputs and outputs of each resolvent is the Hilbert norm on square-integrable classes.
 

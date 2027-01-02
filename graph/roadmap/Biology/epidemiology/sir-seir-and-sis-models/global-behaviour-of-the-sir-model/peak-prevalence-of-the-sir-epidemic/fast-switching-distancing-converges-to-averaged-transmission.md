@@ -8,7 +8,7 @@ with locally Lipschitz vector fields $f_0, \dots, f_m$ on a compact positively i
 
 **Averaging (Appendix B).** As $\omega \to \infty$ (switching period tending to $0$), $x_\omega \to \bar x$ uniformly on every compact time interval $[0, t_f]$, where $\bar x$ solves the system with the constant control $\bar\beta$. In particular, a periodically relaxed distancing policy switched rapidly behaves like constant distancing at its time-averaged transmission rate.
 
-## Expansion
+## Proof sketch
 
 Two facts combine. First, for control-affine systems the input-to-trajectory map from $L^1$ controls on $[0, t_f]$ (with the weak-$*$ topology on bounded sets) to continuous trajectories (with the uniform topology) is continuous, because the controls enter linearly and the trajectory depends on them only through integrals against continuous functions. Second, the rescaled periodic inputs $\beta(\omega t)$ converge weak-$*$ to their average $\bar\beta$ as $\omega \to \infty$ (Riemann–Lebesgue-type averaging). The same conclusion follows from classical periodic averaging after the time change $s = \omega t$. Linearity in the control is the essential hypothesis: for nonlinear dependence on $\beta$ the limit is the average of the vector field, not the field at the averaged control.
 

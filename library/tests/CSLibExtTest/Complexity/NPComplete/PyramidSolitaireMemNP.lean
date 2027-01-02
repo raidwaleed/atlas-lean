@@ -19,17 +19,13 @@ example : pyramidSolitaireDec ∈ Cslib.Complexity.NP := pyramidSolitaire_mem_NP
 private abbrev deck : PyramidSolitaireInstance := (1, [[(1, 0)]], [(1, 1), (1, 2), (1, 3)])
 
 -- The King is removed before the three discards. The order of the listed states is immaterial.
-private abbrev win : Certificate :=
-  (List.range 5, [([], 3), ([(0, 0)], 0), ([], 0), ([], 1), ([], 2)])
+private abbrev win : List State := [([], 3), ([(0, 0)], 0), ([], 0), ([], 1), ([], 2)]
 
-example : verify (bitEncode deck, bitEncode win) = true := by
-  have hv : Valid deck win.1 := by unfold Valid Covers WellFormed layers win deck; decide
-  have he : positions deck = {(0, 0)} := by decide
-  have hc : Check deck win := by
-    refine ⟨hv, ⟨([(0, 0)], 0), by simp, by simp [state, he]⟩, ?_⟩
-    simp only [Closed, move_iff]
-    simp [state, stockSize, deck, Exposed, IsKing, card]
-  simp [verify, hc]
+example : Check deck win := by
+  refine ⟨by unfold WellFormed layers deck; decide, ?_, ?_⟩
+  · decide
+  · simp only [Closed, move_iff, Exposed, IsKing, Matches]
+    decide
 
 -- Skipping the last discard leaves a nonterminal state with no successor.
 example : ¬ Closed deck [([], 2), ([], 1)] := by
@@ -50,10 +46,8 @@ example : Move layout (state ([(0, 0), (0, 1), (1, 0)], 0)) (state ([(1, 0)], 0)
   simp [move_iff, layout, stockSize, Exposed, Matches, IsKing, card, stockCard]
   decide
 
--- Neither a truncated certificate nor a truncated instance can pass the verifier.
-example (x : List Bool) : verify (x, [true]) = false ∧ verify ([true], x) = false := by
-  have hw : bitDecode (α := Certificate) [true] = none := rfl
-  have hi : bitDecode (α := PyramidSolitaireInstance) [true] = none := rfl
-  simp [verify, hw, hi]
+-- A truncated state list fails to decode, and the decision problem rejects a truncated instance.
+example : bitDecode (α := List State) [true] = none ∧ pyramidSolitaireDec [true] = false :=
+  ⟨rfl, rfl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PyramidSolitaire

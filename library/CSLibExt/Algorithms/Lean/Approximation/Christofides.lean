@@ -12,6 +12,7 @@ public import CSLibExt.Algorithms.Lean.Approximation.MetricTSPMatching
 public import MathlibExt.Combinatorics.SimpleGraph.EdgeIndexedMultigraph
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Ring.Nat
+import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
@@ -183,7 +184,7 @@ noncomputable def oddDegreeVertices {α : Type*} [DecidableEq α] (r : α) (F : 
 private theorem card_filter_mem_sym2 {α : Type*} [DecidableEq α] {S : Finset α} {e : Sym2 α}
     (he : ¬e.IsDiag) (hS : ∀ x ∈ e, x ∈ S) : (S.filter fun v => v ∈ e).card = 2 := by
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     rw [Sym2.mk_isDiag_iff] at he
     rw [show (S.filter fun v => v ∈ s(x, y)) = {x, y} from ?_, Finset.card_pair he]
     ext v

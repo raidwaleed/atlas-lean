@@ -8,7 +8,7 @@ There are input and output substitutions $S$ and $T$ such that $T\circ R\circ S=
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Rational function fields](../exists-alg-equiv-apply-x-eq-moebius.md)
-- [Field theory reading route](../../extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**.
+- [Characteristic of a field](../../extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), as in the prerequisites of the field theory reading route
 
 ## Proof depends on
 

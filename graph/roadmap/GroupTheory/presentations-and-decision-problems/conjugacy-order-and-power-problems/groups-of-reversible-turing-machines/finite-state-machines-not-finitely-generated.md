@@ -12,7 +12,7 @@ The group $\mathrm{RFA}(\mathbb Z^d,n,k)$ of all such maps under composition has
 
 ## Proof depends on
 
-- [The two machine models are isomorphic for a nontrivial full shift](moving-head-and-moving-tape-isomorphism.md)
+- [The two machine models are isomorphic for a nontrivial full shift](finite-observations-distinguish-full-shift-head-displacements.md)
 - [Independent parities on finitely many periodic tape spaces](finite-state-periodic-parity.md)
 
 ## Expansion

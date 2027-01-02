@@ -74,11 +74,7 @@ private theorem noncontain {x y : List α} {input : List (List α)} (hx : x ∈ 
     (hy : y ∈ reduced input) (ne : x ≠ y) : ¬ x <:+: y := by
   intro inf
   have same := le_antisymm inf.length_le ((mem_reduced.mp hx).2 _ (mem_reduced.mp hy).1 inf)
-  obtain ⟨a,b,eq⟩ := inf; have len := congrArg List.length eq
-  simp only [List.length_append] at len
-  obtain rfl : a = [] := List.length_eq_zero_iff.mp (by omega)
-  obtain rfl : b = [] := List.length_eq_zero_iff.mp (by omega)
-  exact ne (by simpa using eq)
+  exact ne (inf.eq_of_length same)
 
 /-- **Overlap weight of a word ordering.** Sum the greatest suffix/prefix overlap of
 each word with its immediate successor. Equal adjacent words save their full length here.
@@ -102,31 +98,6 @@ def spell : List (List α) → List α
   | [] => []
   | [a] => a
   | a :: b :: rest => a.take (a.length - overlap a b) ++ spell (b :: rest)
-
-private theorem prefix_spell (a : List α) (l : List (List α)) : a <+: spell (a :: l) := by
-  induction l generalizing a with
-  | nil => exact List.prefix_rfl
-  | cons b l ih =>
-    obtain ⟨tail,eq⟩ := ih b
-    let k := overlap a b
-    have join : a.take (a.length - k) ++ b = merge a b := by
-      unfold merge; nth_rw 1 [← List.take_append_drop k b]; rw [← List.append_assoc,
-        ← (overlap_match a b).2.2, List.take_append_drop]
-    have pre : a <+: merge a b := ⟨b.drop (overlap a b), rfl⟩
-    obtain ⟨endPart, val⟩ := pre
-    refine ⟨endPart ++ tail, ?_⟩
-    rw [spell,← eq]
-    simpa only [List.append_assoc] using congrArg (· ++ tail) (val.trans join.symm)
-
-private theorem contains_spell (l : List (List α)) (x : List α) (h : x ∈ l) : x <:+: spell l := by
-  induction l with
-  | nil => simp at h
-  | cons a l ih =>
-    rcases List.mem_cons.mp h with rfl | h
-    · exact (prefix_spell x l).isInfix
-    · cases l with
-      | nil => simp at h
-      | cons b t => exact (ih h).trans (List.suffix_append _ _).isInfix
 
 /-- **Length plus savings equals total input length for a fixed path.** Each adjacent
 pair contributes its overlap to the savings, and all remaining characters occur in the
@@ -163,26 +134,21 @@ private theorem gap {w x y : List α} {i j : ℕ} (hx : AtPos w x i) (hy : AtPos
   have shift : i + d = j := by dsimp [d]; omega
   by_cases separate : x.length ≤ d
   · omega
+  have shared (m) (hm : d + m < x.length) (hm' : m < y.length) : x[d + m]? = y[m]? := by
+    rw [← hx.2 _ hm, ← hy.2 _ hm', ← Nat.add_assoc, shift]
   have endOrder : x.length - d ≤ y.length := by
     by_contra! short
     apply distinct; apply List.infix_iff_getElem?.mpr
     refine ⟨d,by omega, fun k hk => ?_⟩
-    have kx : d + k < x.length := by omega
-    have readX := hx.2 (d + k) kx
-    have readY := hy.2 k hk
-    rw [← Nat.add_assoc,shift] at readX
-    simpa only [Nat.add_comm k d, List.getElem?_eq_getElem hk] using readX.symm.trans readY
+    simpa only [Nat.add_comm k d, List.getElem?_eq_getElem hk] using shared k (by omega) hk
   let k := x.length - d
   have kd : x.length - k = d := by dsimp [k]; omega
   have matchLen : OverlapMatch x y k := by
     refine ⟨Nat.sub_le ..,endOrder,?_⟩
     rw [kd]; apply List.ext_getElem?; intro m
     by_cases hm : m < k
-    · have inside : d + m < x.length := by dsimp [k] at hm; omega
-      have readX := hx.2 (d + m) inside; rw [← Nat.add_assoc,shift] at readX
-      have readY := hy.2 m (hm.trans_le endOrder)
-      simp only [List.getElem?_drop, List.getElem?_take, hm, ↓reduceIte]
-      exact readX.symm.trans readY
+    · simp only [List.getElem?_drop, List.getElem?_take, hm, ↓reduceIte]
+      exact shared m (by omega) (hm.trans_le endOrder)
     · have past : x.length ≤ d + m := by dsimp [k] at hm; omega
       simp [List.getElem?_drop,hm,List.getElem?_eq_none past]
   have bound := overlap_ge_of_match x y k matchLen; dsimp [k,d] at *; omega
@@ -195,13 +161,13 @@ private theorem ordered_bound {w a : List α} (p : List α → ℕ) (rest : List
   induction rest generalizing a with
   | nil => exact (placed a List.mem_cons_self).1
   | cons b l ih =>
-    have tail {x} (h : x ∈ b :: l) := List.mem_cons_of_mem a h
-    have g := gap (placed a List.mem_cons_self) (placed b (tail List.mem_cons_self))
-      ((List.pairwise_cons.mp ordered).1 _ List.mem_cons_self)
-      ((List.pairwise_cons.mp free).1 _ List.mem_cons_self)
-    have step := (List.pairwise_cons.mp ordered).1 _ List.mem_cons_self
-    have bound := ih (a := b) (fun x h => placed x (tail h)) (List.pairwise_cons.mp ordered).2
-      (List.pairwise_cons.mp free).2
+    obtain ⟨before, tailOrdered⟩ := List.pairwise_cons.mp ordered
+    obtain ⟨notInfix, tailFree⟩ := List.pairwise_cons.mp free
+    have step := before _ List.mem_cons_self
+    have tailPlaced (x) (h : x ∈ b :: l) := placed x (List.mem_cons_of_mem _ h)
+    have g := gap (placed a List.mem_cons_self) (tailPlaced b List.mem_cons_self) step
+      (notInfix _ List.mem_cons_self)
+    have bound := ih tailPlaced tailOrdered tailFree
     change p a + (a.take (a.length - overlap a b) ++ spell (b :: l)).length ≤ _
     rw [List.length_append,List.length_take]; omega
 
@@ -216,22 +182,16 @@ theorem exists_order_le {input : List (List α)} {w : List α}
     ∃ l, l.Perm (reduced input) ∧ (spell l).length ≤ w.length := by
   classical
   let R := reduced input
-  have occurrences (x : List α) : ∃ i, x ∈ R → AtPos w x i := by
-    by_cases h : x ∈ R
-    · have sub := ((common_reduced_iff input w).mpr common) _ (List.mem_toFinset.mpr h)
-      obtain ⟨i,hi⟩ := occurrence sub
-      exact ⟨i,fun _ => hi⟩
-    · exact ⟨0,fun hx => (h hx).elim⟩
-  choose pos good using occurrences
+  have occurrences (x : List α) (hx : x ∈ R) : ∃ i, AtPos w x i :=
+    occurrence (((common_reduced_iff input w).mpr common) _ (List.mem_toFinset.mpr hx))
+  choose! pos good using occurrences
   let cmp (x y : List α) := decide (pos x ≤ pos y)
   let l := R.mergeSort cmp
   have perm : l.Perm R := List.mergeSort_perm _ _
   have sorted : l.Pairwise fun x y => pos x ≤ pos y := by
-    have law := List.pairwise_mergeSort (le := cmp)
-      (fun x y z h₁ h₂ => by
-        simpa [cmp] using le_trans (of_decide_eq_true h₁) (of_decide_eq_true h₂))
+    simpa [l, cmp] using List.pairwise_mergeSort (le := cmp)
+      (fun _ _ _ h₁ h₂ => decide_eq_true (le_trans (of_decide_eq_true h₁) (of_decide_eq_true h₂)))
       (fun x y => by simpa [cmp] using le_total (pos x) (pos y)) R
-    simpa [l,cmp] using law
   have nd : l.Nodup := perm.nodup_iff.mpr (List.Nodup.filter _ (List.nodup_dedup _))
   have free : l.Pairwise fun x y => ¬y <:+: x := nd.imp_of_mem fun hx hy ne =>
     noncontain (perm.mem_iff.mp hy) (perm.mem_iff.mp hx) ne.symm
@@ -332,6 +292,11 @@ No insertions into a word, reversals or cyclic wraparound are permitted.
 Source: Englert, Matsakis and Veselý, [§2, pp. 2–3](https://arxiv.org/pdf/2111.03968v1#page=3). -/
 def shortest (input : List (List α)) : List α := mergeAll (bestOrder input)
 
+private theorem spell_covers {input l : List (List α)} (perm : l.Perm (reduced input)) :
+    IsCommonSuperstring input.toFinset (spell l) := by
+  rw [← mergeAll_eq_spell perm, ← common_reduced_iff]
+  exact fun x hx => mem_mergeAll_contains l x (perm.mem_iff.mpr (List.mem_toFinset.mp hx))
+
 /-- **Any maximum-overlap permutation of the reduced input gives a globally shortest word.**
 All maximizing ties are allowed. The resulting spelling is no longer than any common
 superstring of the original input, not only other spellings of reduced permutations.
@@ -341,8 +306,7 @@ for the equivalence of the shortest superstring and maximum-overlap path objecti
 theorem shortest_of_best {input l : List (List α)} (perm : l.Perm (reduced input))
     (best : ∀ q, q.Perm (reduced input) → score q ≤ score l) :
     IsShortestCommonSuperstring input.toFinset (spell l) := by
-  refine ⟨(common_reduced_iff ..).mp (fun x hx => contains_spell _ _
-    (perm.mem_iff.mpr (List.mem_toFinset.mp hx))),?_⟩
+  refine ⟨spell_covers perm, ?_⟩
   intro w hw; obtain ⟨q,hq,le⟩ := exists_order_le hw
   have total := ((perm.trans hq.symm).map List.length).sum_eq
   have vl := length_add_score l; have vq := length_add_score q; have cmp := best q hq; omega
@@ -359,10 +323,7 @@ theorem mergeAll_shortest_iff {input l : List (List α)} (perm : l.Perm (reduced
   rw [mergeAll_eq_spell perm]
   refine ⟨?_, shortest_of_best perm⟩
   intro opt q pq
-  have cover : IsCommonSuperstring input.toFinset (spell q) :=
-    (common_reduced_iff ..).mp (fun x hx => contains_spell q x
-      (pq.mem_iff.mpr (List.mem_toFinset.mp hx)))
-  have le := opt.2 _ cover
+  have le := opt.2 _ (spell_covers pq)
   have same := ((perm.trans pq.symm).map List.length).sum_eq
   have left := length_add_score l; have right := length_add_score q; omega
 

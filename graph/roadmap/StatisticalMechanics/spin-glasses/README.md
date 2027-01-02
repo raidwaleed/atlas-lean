@@ -8,6 +8,9 @@ nevertheless converges, and Parisi's prediction for the limit, a variational for
 "replica-symmetry-breaking" parameters, was proved by Talagrand in 2006 after Guerra had
 established the upper bound by Gaussian interpolation.
 
+Mathematics Subject Classification (MSC2020): 82D30.
+
+- [Spin glasses and liquid crystals: core results](spin-glasses-and-liquid-crystals-core-results.md)
 - [Finite SK heat-bath data](finite-sk-heat-bath-data/README.md)
 - [Sherrington–Kirkpatrick model](sherrington-kirkpatrick-model/README.md)
 
@@ -26,4 +29,6 @@ established the upper bound by Gaussian interpolation.
 - [Gaussian comparison inequalities and the Convex Gaussian Min-Max Theorem](gaussian-comparison-and-cgmt/README.md)
 - [Ruelle cascades, cavity schemes, and the spherical Parisi formula](spherical-parisi-and-cavity-bridge/README.md)
 - [Approximate message passing, adaptive interpolation, and Bayes-optimal inference](amp-and-bayes-optimal-inference/README.md)
+- [Neural networks and dynamics in statistical mechanics](statistical-mechanics-of-neural-networks/README.md)
+- [Dynamics of spin glasses and disordered systems](dynamics-of-disordered-systems/README.md)
 - [Gaussian interpolation, replica symmetry, and ultrametricity](interpolation-and-cavity-methods/README.md)

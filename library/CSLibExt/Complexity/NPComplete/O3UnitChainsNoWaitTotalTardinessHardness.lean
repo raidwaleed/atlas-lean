@@ -21,6 +21,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Data.List.Flatten
 import Mathlib.Tactic.Ring
 
 /-!

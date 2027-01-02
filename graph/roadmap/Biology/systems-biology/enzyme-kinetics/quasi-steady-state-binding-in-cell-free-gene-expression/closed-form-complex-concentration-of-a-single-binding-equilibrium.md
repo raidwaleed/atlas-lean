@@ -10,7 +10,7 @@ in $[0,\min(A_T,B_T)]$, namely
 
 $$C=\frac{A_T+B_T+K-\sqrt{(A_T+B_T+K)^2-4A_TB_T}}{2}.$$
 
-## Expansion
+## Proof sketch
 
 Substituting $A=A_T-C$ and $B=B_T-C$ into $AB=KC$ gives the quadratic. Its discriminant $(A_T+B_T+K)^2-4A_TB_T=(A_T-B_T)^2+2K(A_T+B_T)+K^2$ is positive, and the product and sum of the roots are $A_TB_T$ and $A_T+B_T+K$; evaluating the quadratic at $C=\min(A_T,B_T)$ gives $-K\min(A_T,B_T)\le0$, so exactly one root lies in the physical interval and it is the smaller one.
 

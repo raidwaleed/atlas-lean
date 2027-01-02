@@ -33,21 +33,37 @@ refractoriness), `τ_r` (restitution time constant), `l_nadir` (nadir load), `v`
 and half-activation constant) and `σ` (background uptake), in field order. No field is constrained
 here; `Admissible` states the restrictions. -/
 structure Parameters where
+  /-- The number $N_T$ of calcium release units. -/
   totalCRUs : ℕ
+  /-- The number $M$ of neighbours that can recruit a unit. -/
   neighbors : ℕ
+  /-- The pacing period $T$. -/
   period : ℝ
+  /-- The amplitude $\alpha_0$ of the primary-spark probability. -/
   primaryMax : ℝ
+  /-- The amplitude $\gamma_0$ of the recruitment probability. -/
   recruitmentMax : ℝ
+  /-- The half-value load $l_\alpha$ of the primary-spark probability. -/
   primaryThreshold : ℝ
+  /-- The half-value load $l_\gamma$ of the recruitment probability. -/
   recruitmentThreshold : ℝ
+  /-- The slope parameter $s_\alpha$ of the primary-spark probability. -/
   primarySlope : ℝ
+  /-- The slope parameter $s_\gamma$ of the recruitment probability. -/
   recruitmentSlope : ℝ
+  /-- The half-value period $T_\beta$ of the refractoriness. -/
   refractoryThreshold : ℝ
+  /-- The slope parameter $\tau_\beta$ of the refractoriness. -/
   refractoryTime : ℝ
+  /-- The restitution time constant $\tau_r$. -/
   restitutionTime : ℝ
+  /-- The nadir load $l_{\mathrm{nadir}}$. -/
   nadir : ℝ
+  /-- The SERCA activity $v$. -/
   sercaRate : ℝ
+  /-- The SERCA half-activation constant $\kappa$. -/
   halfActivation : ℝ
+  /-- The background uptake $\sigma$. -/
   background : ℝ
 
 attribute [nolint docBlame] Parameters.totalCRUs Parameters.neighbors Parameters.period

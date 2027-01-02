@@ -43,14 +43,15 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C]
 
 /-- Source precomposition retains the first-map lifting condition.
 
-\(((u\star x)\star r)\star f=u\star x\quad\text{if }x\star g=0\).
+\(((u\star x)\star r)\star f=u\star x\quad\text{if }(u\star x)\star g=0\).
+
+The case \(x\star g=0\) is the special case, since then \((u\star x)\star g=0\).
 
 Source: derived here. -/
 theorem hom_kernel_lift_precomp
-    (u : Q ⟶ P) (x : P ⟶ S.X₂) (hx : x ≫ S.g = 0) :
-    ((u ≫ x) ≫ s.r) ≫ S.f = u ≫ x := by
-  simpa only [Category.assoc] using
-    congrArg (fun z => u ≫ z) (comp_retraction_comp_f s P x hx)
+    (u : Q ⟶ P) (x : P ⟶ S.X₂) (hx : (u ≫ x) ≫ S.g = 0) :
+    ((u ≫ x) ≫ s.r) ≫ S.f = u ≫ x :=
+  comp_retraction_comp_f s Q (u ≫ x) hx
 
 /-- Source precomposition retains the last-map section lift condition.
 
@@ -86,13 +87,17 @@ theorem hom_retraction_map (x : P ⟶ S.X₂) :
 
 /-- Additive functors retain the kernel-Hom lift identity.
 
-\((H(x)\star H(r))\star H(f)=H(x)\quad\text{if }x\star g=0\).
+\((H(x)\star H(r))\star H(f)=H(x)\quad\text{if }H(x)\star H(g)=0\).
+
+The case \(x\star g=0\) is the special case, since then \(H(x)\star H(g)=H(x\star g)=0\).
 
 Source: derived here. -/
 theorem hom_kernel_lift_map
-    (x : P ⟶ S.X₂) (hx : x ≫ S.g = 0) :
+    (x : P ⟶ S.X₂) (hx : H.map x ≫ H.map S.g = 0) :
     (H.map x ≫ (s.map H).r) ≫ H.map S.f = H.map x := by
-  rw [map_r, ← H.map_comp, ← H.map_comp, comp_retraction_comp_f s P x hx]
+  rw [map_r, Category.assoc, ← H.map_comp, s.r_f, H.map_sub, H.map_id,
+    Preadditive.comp_sub, Category.comp_id, H.map_comp, ← Category.assoc, hx,
+    zero_comp, sub_zero]
 
 /-- Additive functors retain the section-Hom lift identity.
 

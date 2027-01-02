@@ -29,6 +29,7 @@ import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Topology.Algebra.Polynomial
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # A projection of a polynomial sublevel set of length at most 3.3

@@ -20,7 +20,7 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Artin’s spinning construction of knotted two-spheres
 3. Zeeman’s fibration theorem for nonzero twist spins and triviality of the one-twist spin
 4. Kervaire's characterisation of the groups of $n$-knots for $n\ge 3$
-5. Levine's unknotting theorem for codimension-two sphere knots whose complements are homotopy circles
+5. Levine's unknotting theorem: for $n\ge4$, a smooth $n$-sphere in the $(n+2)$-sphere whose complement is a homotopy circle is unknotted
 6. Levine's classification of simple odd-dimensional knots by their Seifert matrices
 7. Kervaire's theorem that every even-dimensional knot is slice
 8. Levine's computation of knot concordance groups in odd dimensions at least three by algebraic concordance

@@ -10,7 +10,7 @@ The supremum is in the extended reals and may equal $-\infty$.
 
 ## Depends on
 
-- [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
+- [Closed analytic disc](closed-analytic-discs.md)
 - [Plurisubharmonicity on an open set by restriction to complex lines](../../complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-on-an-open-set.md)
 - [Extended-real subharmonic comparison on an open plane set](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/harmonic-majorants-on-closed-discs.md)
 - [Least upper bound of a subset](../../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)

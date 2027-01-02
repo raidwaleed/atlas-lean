@@ -8,7 +8,7 @@ $$\limsup_{m\to\infty}\ \big\|\mathcal L^{(1)}_m - \mathcal L^{(2)}_m\big\|_{\ma
 
 Consequently there is $\varepsilon > 0$ such that every estimator that sees only the $k$-mer counts of the whole leaf sequences recovers the correct tree with probability at most $1-\varepsilon$, uniformly in $m \ge k$: no alignment-free method based solely on full-sequence $k$-mer counts is statistically consistent, even as the sequence length tends to infinity. (The result does not cover block decompositions, which count $k$-mers in separate blocks.)
 
-## Expansion
+## Proof sketch
 
 The trees differ only in the placement of the edge to one leaf $A$ among three leaves $\{A,B,C\}$ at equal distance from the root. The Markov property reduces the comparison to three sequences; $k$-mer counts are functions of counts of adjacent non-overlapping $k$-mer pairs, which satisfy linear flow constraints. After removing the redundancy, the non-redundant pair counts are sums of i.i.d. lattice vectors, and a multivariate local central limit theorem shows that their laws under the two trees are both approximately Gaussian with overlapping supports at the $\sqrt m$ scale, so the total variation distance stays bounded away from $1$.
 

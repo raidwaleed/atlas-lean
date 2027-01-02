@@ -68,38 +68,19 @@ theorem dist_optimalQ_le {M : MDP S A ℝ} {γ : ℝ} (hM : M.Stochastic) (hγ0 
     dist (Q t) (optimalQ M γ hM hγ0 hγ1) ≤
       (∏ k ∈ Finset.range t, (1 - (1 - γ) * α k)) * dist (Q 0) (optimalQ M γ hM hγ0 hγ1) := by
   set Qs := optimalQ M γ hM hγ0 hγ1
-  have hT : ∀ R, ‖qBellman M γ R - Qs‖ ≤ γ * ‖R - Qs‖ := by
-    intro R
-    have h := (qBellman_contracting hM hγ0 hγ1).2.dist_le_mul R Qs
-    rwa [Real.coe_toNNReal _ hγ0, qBellman_optimalQ hM hγ0 hγ1, dist_eq_norm,
-      dist_eq_norm] at h
   induction t with
   | zero => simp
   | succ t ih =>
     obtain ⟨h0, h1⟩ := hα t
-    have hdecomp : Q (t + 1) - Qs =
-        (1 - α t) • (Q t - Qs) + α t • (qBellman M γ (Q t) - Qs) := by
-      rw [hQ]
-      simp only [smul_sub, sub_smul, one_smul]
-      abel
-    have hstep : dist (Q (t + 1)) Qs ≤ (1 - (1 - γ) * α t) * dist (Q t) Qs := by
-      rw [dist_eq_norm, hdecomp, dist_eq_norm]
-      calc ‖(1 - α t) • (Q t - Qs) + α t • (qBellman M γ (Q t) - Qs)‖
-          ≤ ‖(1 - α t) • (Q t - Qs)‖ + ‖α t • (qBellman M γ (Q t) - Qs)‖ := norm_add_le _ _
-        _ = (1 - α t) * ‖Q t - Qs‖ + α t * ‖qBellman M γ (Q t) - Qs‖ := by
-          rw [norm_smul, norm_smul, Real.norm_of_nonneg (by linarith), Real.norm_of_nonneg h0]
-        _ ≤ (1 - α t) * ‖Q t - Qs‖ + α t * (γ * ‖Q t - Qs‖) := by
-          gcongr
-          exact hT (Q t)
-        _ = (1 - (1 - γ) * α t) * ‖Q t - Qs‖ := by ring
+    have hT := (qBellman_contracting hM hγ0 hγ1).2.dist_le_mul (Q t) Qs
+    rw [Real.coe_toNNReal _ hγ0, qBellman_optimalQ hM hγ0 hγ1] at hT
+    have hstep := (convexOn_univ_dist Qs).2 (Set.mem_univ (Q t))
+      (Set.mem_univ (qBellman M γ (Q t))) (sub_nonneg.2 h1) h0 (sub_add_cancel 1 _)
+    simp only [smul_eq_mul, ← hQ] at hstep
     have hfac : 0 ≤ 1 - (1 - γ) * α t := by nlinarith
-    calc dist (Q (t + 1)) Qs ≤ (1 - (1 - γ) * α t) * dist (Q t) Qs := hstep
-      _ ≤ (1 - (1 - γ) * α t) *
-          ((∏ k ∈ Finset.range t, (1 - (1 - γ) * α k)) * dist (Q 0) Qs) :=
-        mul_le_mul_of_nonneg_left ih hfac
-      _ = (∏ k ∈ Finset.range (t + 1), (1 - (1 - γ) * α k)) * dist (Q 0) Qs := by
-        rw [Finset.prod_range_succ]
-        ring
+    calc dist (Q (t + 1)) Qs ≤ (1 - (1 - γ) * α t) * dist (Q t) Qs := by
+          linarith [mul_le_mul_of_nonneg_left hT h0]
+      _ ≤ _ := (mul_le_mul_of_nonneg_left ih hfac).trans_eq (by rw [Finset.prod_range_succ]; ring)
 
 -- Lower bound for the steps `1/(k+1)`: `(1 - β) t ^ (-β) ≤ ∏_{k<t} (1 - β/(k+1))` for `t ≥ 1`.
 private theorem le_prod_harmonicStep {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) {t : ℕ} (ht : 1 ≤ t) :
@@ -108,32 +89,19 @@ private theorem le_prod_harmonicStep {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤
   | base => simp
   | succ t ht ih =>
     have htpos : (0 : ℝ) < t := by exact_mod_cast ht
-    have hfac : 0 ≤ 1 - β * (1 / ((t : ℝ) + 1)) := by
-      rw [mul_one_div, sub_nonneg, div_le_one (by positivity)]
-      linarith
+    have ht1 : (0 : ℝ) < t + 1 := by positivity
     -- Bernoulli: `(t / (t + 1)) ^ β ≤ 1 - β / (t + 1)`.
-    have hbern : ((t : ℝ) / (t + 1)) ^ β ≤ 1 - β * (1 / ((t : ℝ) + 1)) := by
-      have h := rpow_one_add_le_one_add_mul_self (s := -(1 / ((t : ℝ) + 1)))
-        (by rw [neg_le_neg_iff, div_le_one (by positivity)]; linarith) hβ0 hβ1
-      have hs : (1 : ℝ) + -(1 / ((t : ℝ) + 1)) = t / (t + 1) := by field_simp; ring
-      rw [hs] at h
-      linarith
-    have hkey : ((t : ℝ) + 1) ^ (-β) ≤ (t : ℝ) ^ (-β) * (1 - β * (1 / ((t : ℝ) + 1))) := by
-      rw [Real.div_rpow htpos.le (by positivity)] at hbern
-      have ha : 0 < (t : ℝ) ^ β := Real.rpow_pos_of_pos htpos β
-      have hb : 0 < ((t : ℝ) + 1) ^ β := Real.rpow_pos_of_pos (by positivity) β
-      rw [Real.rpow_neg htpos.le, Real.rpow_neg (by positivity)]
-      calc (((t : ℝ) + 1) ^ β)⁻¹ = ((t : ℝ) ^ β)⁻¹ * ((t : ℝ) ^ β / ((t : ℝ) + 1) ^ β) := by
-            field_simp
-        _ ≤ ((t : ℝ) ^ β)⁻¹ * (1 - β * (1 / ((t : ℝ) + 1))) :=
-            mul_le_mul_of_nonneg_left hbern (inv_nonneg.mpr ha.le)
-    rw [Finset.prod_range_succ, Nat.cast_add_one]
-    calc (1 - β) * ((t : ℝ) + 1) ^ (-β)
-        ≤ (1 - β) * ((t : ℝ) ^ (-β) * (1 - β * (1 / ((t : ℝ) + 1)))) :=
-          mul_le_mul_of_nonneg_left hkey (by linarith)
-      _ = (1 - β) * (t : ℝ) ^ (-β) * (1 - β * (1 / ((t : ℝ) + 1))) := by ring
-      _ ≤ (∏ k ∈ Finset.range t, (1 - β * (1 / ((k : ℝ) + 1)))) *
-          (1 - β * (1 / ((t : ℝ) + 1))) := mul_le_mul_of_nonneg_right ih hfac
+    have hbern := rpow_one_add_le_one_add_mul_self (s := -(1 / ((t : ℝ) + 1)))
+      (by rw [neg_le_neg_iff, div_le_one ht1]; linarith) hβ0 hβ1
+    rw [show (1 : ℝ) + -(1 / ((t : ℝ) + 1)) = t / (t + 1) by field_simp; ring, mul_neg,
+      ← sub_eq_add_neg, Real.div_rpow htpos.le ht1.le] at hbern
+    have ha : 0 < (t : ℝ) ^ β := Real.rpow_pos_of_pos htpos β
+    rw [Finset.prod_range_succ, Nat.cast_add_one, Real.rpow_neg ht1.le]
+    rw [Real.rpow_neg htpos.le] at ih
+    calc (1 - β) * (((t : ℝ) + 1) ^ β)⁻¹
+        = (1 - β) * ((t : ℝ) ^ β)⁻¹ * ((t : ℝ) ^ β / ((t : ℝ) + 1) ^ β) := by field_simp
+      _ ≤ _ := mul_le_mul ih hbern (by positivity)
+          ((mul_nonneg (sub_nonneg.2 hβ1) (by positivity)).trans ih)
 
 -- Upper bound for the steps `1/(k+1)`: `∏_{k<t} (1 - β/(k+1)) ≤ (t + 1) ^ (-β)`.
 private theorem prod_harmonicStep_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (t : ℕ) :
@@ -142,34 +110,21 @@ private theorem prod_harmonicStep_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤
   | zero => simp
   | succ t ih =>
     have ht1 : (0 : ℝ) < t + 1 := by positivity
-    have hx0 : 0 ≤ β * (1 / ((t : ℝ) + 1)) := by positivity
     have hx1 : β * (1 / ((t : ℝ) + 1)) ≤ 1 := by
       rw [mul_one_div, div_le_one ht1]
       linarith [(t.cast_nonneg : (0 : ℝ) ≤ t)]
     -- Bernoulli: `((t + 2) / (t + 1)) ^ β ≤ 1 + β / (t + 1)`.
-    have hbern : ((t : ℝ) + 1 + 1) ^ β ≤ ((t : ℝ) + 1) ^ β * (1 + β * (1 / ((t : ℝ) + 1))) := by
-      have h := rpow_one_add_le_one_add_mul_self (s := 1 / ((t : ℝ) + 1))
-        (by have : (0 : ℝ) ≤ 1 / ((t : ℝ) + 1) := by positivity
-            linarith) hβ0 hβ1
-      have hs : (1 : ℝ) + 1 / ((t : ℝ) + 1) = ((t : ℝ) + 1 + 1) / ((t : ℝ) + 1) := by
-        field_simp
-      rw [hs, Real.div_rpow (by positivity) ht1.le,
-        div_le_iff₀ (Real.rpow_pos_of_pos ht1 β)] at h
-      linarith
+    have hbern := rpow_one_add_le_one_add_mul_self (s := 1 / ((t : ℝ) + 1))
+      (neg_one_lt_zero.le.trans (by positivity)) hβ0 hβ1
     have ha : 0 < ((t : ℝ) + 1) ^ β := Real.rpow_pos_of_pos ht1 β
-    have hc : 0 < ((t : ℝ) + 1 + 1) ^ β := Real.rpow_pos_of_pos (by positivity) β
+    rw [show (1 : ℝ) + 1 / ((t : ℝ) + 1) = ((t : ℝ) + 1 + 1) / ((t : ℝ) + 1) by field_simp,
+      Real.div_rpow (by positivity) ht1.le, div_le_iff₀ ha] at hbern
     rw [Finset.prod_range_succ, Nat.cast_add_one, Real.rpow_neg (by positivity)]
     rw [Real.rpow_neg ht1.le] at ih
-    calc (∏ k ∈ Finset.range t, (1 - β * (1 / ((k : ℝ) + 1)))) * (1 - β * (1 / ((t : ℝ) + 1)))
-        ≤ (((t : ℝ) + 1) ^ β)⁻¹ * (1 - β * (1 / ((t : ℝ) + 1))) :=
-          mul_le_mul_of_nonneg_right ih (by linarith)
-      _ ≤ (((t : ℝ) + 1 + 1) ^ β)⁻¹ := by
-          set x := β * (1 / ((t : ℝ) + 1))
-          have h1 := mul_le_mul_of_nonneg_left hbern (by linarith : 0 ≤ 1 - x)
-          have h2 : (1 - x) * (((t : ℝ) + 1) ^ β * (1 + x)) ≤ ((t : ℝ) + 1) ^ β := by
-            nlinarith [mul_nonneg ha.le (mul_self_nonneg x)]
-          rw [inv_mul_le_iff₀ ha, ← div_eq_mul_inv, le_div_iff₀ hc]
-          linarith
+    refine (mul_le_mul_of_nonneg_right ih (sub_nonneg.2 hx1)).trans ?_
+    rw [inv_mul_le_iff₀ ha, ← div_eq_mul_inv, le_div_iff₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hbern (sub_nonneg.2 hx1),
+      mul_nonneg ha.le (mul_self_nonneg (β * (1 / ((t : ℝ) + 1))))]
 
 -- The rescaled steps telescope: `∏_{k<t} (1 - β/(1 + β (k + 1))) = 1/(1 + β t)`.
 private theorem prod_rescaledStep {β : ℝ} (hβ0 : 0 ≤ β) (t : ℕ) :

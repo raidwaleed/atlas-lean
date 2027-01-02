@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Databases.ObliviousChase
+import Mathlib.Data.Set.Lattice.Bounded
 
 /-! Examples for the oblivious chase: `D_Σ` is an instance whose element is a well of positivity,
 the empty program terminates, and the rule `R(x) ⇒ ∃ z R(z)` does not. -/

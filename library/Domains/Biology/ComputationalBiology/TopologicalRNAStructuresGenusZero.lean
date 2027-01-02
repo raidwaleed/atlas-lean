@@ -2016,12 +2016,12 @@ theorem coeff_S (lam : ℕ) (e : Fin 2 →₀ ℕ) :
   rw [MvPolynomial.coeff_coe, MvPolynomial.coeff_sum]
   simp only [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial]
   by_cases h1 : e 1 = 0
-  · have : ∀ i, (Finsupp.single (0 : Fin 2) i = e) ↔ (i = e 0) := by
+  · have : ∀ i, (e = Finsupp.single (0 : Fin 2) i) ↔ (e 0 = i) := by
       intro i
       constructor
       · rintro rfl; simp
       · rintro rfl; rw [eq_ex e, h1]; simp [ex]
-    simp only [this, sum_ite_eq', mem_range, h1, true_and]
+    simp only [this, sum_ite_eq, mem_range, h1, true_and]
   · rw [sum_eq_zero, ite_eq_right (fun h => h1 h.1)]
     intro i _
     rw [ite_eq_right]

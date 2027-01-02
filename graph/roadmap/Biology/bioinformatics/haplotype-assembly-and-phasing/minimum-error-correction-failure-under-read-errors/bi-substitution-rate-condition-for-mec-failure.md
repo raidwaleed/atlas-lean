@@ -1,6 +1,6 @@
 # Bi-substitution rate condition for MEC failure
 
-**Fragment matrix.** Consider a diploid with $l$ heterozygous bi-allelic SNP sites and $N$ aligned reads, each covering at least two sites. The fragment matrix $R \in \{-1, 0, 1\}^{N \times l}$ has $R_{ik} = 1$ (reference allele), $-1$ (alternative allele) or $0$ (site $k$ not covered by read $i$). With $\Omega$ the set of observed entries and $M \in \{\pm 1\}^{N\times l}$ the error-free completed matrix (row $i$ equals $s_ih$, where $h = h_{ex} \in \{\pm 1\}^l$ is the true haplotype vector and $s_i \in \{\pm 1\}$ records the haplotype copy read $i$ comes from),
+**Fragment matrix.** Consider a diploid with $l$ heterozygous bi-allelic SNP sites and $N$ aligned reads, each covering at least one site. The fragment matrix $R \in \{-1, 0, 1\}^{N \times l}$ has $R_{ik} = 1$ (reference allele), $-1$ (alternative allele) or $0$ (site $k$ not covered by read $i$). With $\Omega$ the set of observed entries and $M \in \{\pm 1\}^{N\times l}$ the error-free completed matrix (row $i$ equals $s_ih$, where $h = h_{ex} \in \{\pm 1\}^l$ is the true haplotype vector and $s_i \in \{\pm 1\}$ records the haplotype copy read $i$ comes from),
 
 $$R = P_\Omega(M) + E, \qquad [P_\Omega(M)]_{ij} = \begin{cases} M_{ij}, & (i,j) \in \Omega,\\ 0, & \text{otherwise,}\end{cases}$$
 
@@ -22,6 +22,10 @@ A witness is $h_{ex}$ with the sign of entry $k$ inverted.
 
 $$P\{\text{c-MEC}\} = \prod_{j=1}^{l} \ \sum_{n=0}^{\lfloor c(j)/2 \rfloor} \binom{c(j)}{n} p_e^{\,n} (1-p_e)^{c(j)-n}.$$
 
+## Proof sketch
+
+Argument given here; not taken from the source. Theorem 1: by the closeness hypothesis, assigning each read to the haplotype copy $s_ih_{ex}$ it came from attains the minimum, so $\mathrm{MEC}(R,h_{ex}) = \sum_i D(r_i, s_ih_{ex})$. Inverting entry $k$ of the candidate changes, for each of the $c(k)$ reads covering site $k$, the mismatch count at $k$ by $\pm 1$: the $E(k)$ erroneous entries become matches and the $c(k)-E(k)$ correct entries become mismatches. Keeping the orientations $s_i$ gives $\mathrm{MEC}(R,h_d) \le \sum_i D(r_i, s_ih_d) = \mathrm{MEC}(R,h_{ex}) + c(k) - 2E(k)$, which is smaller when $E(k) > c(k)/2$. For Theorem 2, multiply, over independent sites, the binomial probability that site $j$ has at most $\lfloor c(j)/2 \rfloor$ errors.
+
 ## Remarks
 
 The source's claims beyond the statement above.
@@ -29,6 +33,8 @@ The source's claims beyond the statement above.
 **Closeness hypothesis.** We add the requirement that each read be no closer to the opposite copy than to its true copy. Majidian, Kahaei and de Ridder state the failure condition without this hypothesis in Theorem 1 (not read; unverified).
 
 **Counterexample without closeness.** Take a single read $r=(-1,-1)$ from $h_{ex}=(1,1)$ with both entries flipped. The bi-substitution rate is $1$ at both sites, yet $\mathrm{MEC}(R,h_{ex})=0$ and no candidate has a smaller score.
+
+For $0<p_e<1$, because the product runs over all $l$ sites, $P\{\text{c-MEC}\}$ decays geometrically with haplotype length at fixed positive coverage. With varying coverage and $p_e<1/2$, low-coverage sites can contribute disproportionately to the failure probability. At the lengths and error profiles considered in the source, high-accuracy short reads keep $P\{\text{c-MEC}\}$ near $1$ already at moderate coverage, whereas error-prone long reads need substantially higher coverage; simulations with a max-cut based MEC assembler show switch error decreasing with coverage.
 
 ## Sources
 

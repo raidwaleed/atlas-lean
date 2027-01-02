@@ -1,4 +1,4 @@
-# Spectral radius bounds and Moore–Penrose inverses in Banach star-algebras: core results
+# Elements of star-algebras: spectra and generalised inverses: core results
 
 Operators regarded as elements of a normed algebra with involution: Hermitian, positive and unitary elements, spectra in symmetric algebras, and generalised inverses compatible with the involution.
 

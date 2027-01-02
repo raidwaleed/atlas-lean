@@ -12,6 +12,8 @@ For $k = 2$ this recovers the corresponding consequence of Sauer's lemma for bin
 
 Apply Natarajan's lemma to the set $C$ itself, viewed as labelings of the $n = |X|$ points of the domain, and bound the sum by $n^d k^{2d}$ (for $n \ge 1$; the case of an empty domain is trivial since then $|C| \le 1$).
 
+Shalev-Shwartz and Ben-David (2014), §29.2.1, Lemma 29.4, p. 404, state this cardinality bound without proof. The proof sketch here uses the separate sum bound in Natarajan's lemma.
+
 ## Sources
 
 - S. Shalev-Shwartz and S. Ben-David, [*Understanding Machine Learning: From Theory to Algorithms*](https://www.cs.huji.ac.il/~shais/UnderstandingMachineLearning/copy.html), Cambridge University Press, 2014, authors' online manuscript, Definitions 29.1–29.2 (p. 403) and Lemma 29.4 (p. 404).

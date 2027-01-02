@@ -102,7 +102,7 @@ theorem census {A Q : Type*} [Fintype Q] [DecidableEq Q] (M : DFA A Q)
     induction s generalizing q h with
     | nil => change score [] (fun r => h r+if r=q then 1 else 0)+0=_; rw [inc]; simp
     | cons a s ih =>
-      rw [ledger,ih]; simp only [List.length_cons]
+      rw [ledger]; dsimp only; rw [ih]; simp only [List.length_cons]
       conv_rhs => rw [sum_range_succ' _ (s.length+1)]
       change score (a::s) (fun r => h r+if r=q then 1 else 0)+_=_
       rw [inc,add_comm]; simp only [List.drop_zero,List.drop_succ_cons,inc]

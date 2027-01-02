@@ -127,96 +127,52 @@ theorem speedyQ_error_decomposition (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 
       (k : ℝ) • qBellman M γ (Q k) + qBellman M γ (Q 0) + speedyNoise M γ Tk Q k := by
     intro k
     induction k with
-    | zero =>
-        have hp := speedyQ_mul_step hQ 0
-        funext p
-        have hp' := congrFun hp p
-        simp only [speedyNoise, zero_add, range_one, sum_singleton, Nat.zero_sub, Nat.cast_zero,
-          Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hp' ⊢
-        linarith
+    | zero => rw [speedyQ_mul_step hQ]; simp [speedyNoise]
     | succ k ih =>
-        have hs := speedyQ_mul_step hQ (k + 1)
-        have hE : speedyNoise M γ Tk Q (k + 1) = speedyNoise M γ Tk Q k +
-            ((((k + 1 : ℕ) : ℝ)) • (Tk (k + 1) (Q (k + 1)) - qBellman M γ (Q (k + 1))) -
-              (((k + 1 : ℕ) : ℝ) - 1) •
-                (Tk (k + 1) (Q (k + 1 - 1)) - qBellman M γ (Q (k + 1 - 1)))) := by
-          simp only [speedyNoise]
-          rw [sum_range_succ]
-        rw [hs, hE]
-        funext p
-        have hp := congrFun ih p
-        simp only [Nat.add_sub_cancel, Pi.add_apply, Pi.sub_apply, Pi.smul_apply,
-          smul_eq_mul] at hp ⊢
-        push_cast at hp ⊢
-        linear_combination hp
+        rw [speedyQ_mul_step hQ, speedyNoise, sum_range_succ, ← speedyNoise, Nat.add_sub_cancel]
+        push_cast
+        rw [ih]
+        module
   refine ⟨h1, fun K ε hK hE => ?_⟩
   set Qs := optimalQ M γ hM hγ0 hγ1
   have hfix : qBellman M γ Qs = Qs := qBellman_optimalQ hM hγ0 hγ1
-  set d : ℕ → ℝ := fun k => dist (Q k) Qs
-  have hd : ∀ k p, |Q k p - Qs p| ≤ d k := fun k p => by
-    rw [← Real.dist_eq]; exact dist_le_pi_dist (Q k) Qs p
   have h1γ : 0 < 1 - γ := by linarith
   have hε : 0 ≤ ε := (norm_nonneg _).trans (hE 0 (by omega))
-  -- one step: `(k + 1) d (k + 1) ≤ γ (k d k) + γ d 0 + ‖E_k‖`
-  have hstep : ∀ k : ℕ, ((k : ℝ) + 1) * d (k + 1) ≤
-      γ * ((k : ℝ) * d k) + γ * d 0 + ‖speedyNoise M γ Tk Q k‖ := by
-    intro k
-    have hk : (0 : ℝ) < (k : ℝ) + 1 := by positivity
+  have hT (R : S × A → ℝ) : ‖qBellman M γ R - Qs‖ ≤ γ * dist R Qs := by
+    have h := (qBellman_contracting hM hγ0 hγ1).2.dist_le_mul R Qs
+    rwa [Real.coe_toNNReal _ hγ0, hfix, dist_eq_norm] at h
+  -- Subtract the scaled fixed point before taking the sup norm.
+  have hstep (k : ℕ) : ((k : ℝ) + 1) * dist (Q (k + 1)) Qs ≤
+      γ * ((k : ℝ) * dist (Q k) Qs) + γ * dist (Q 0) Qs + ‖speedyNoise M γ Tk Q k‖ := by
     have hk0 : (0 : ℝ) ≤ k := Nat.cast_nonneg k
-    have hpt : ∀ p, |Q (k + 1) p - Qs p| ≤
-        (γ * ((k : ℝ) * d k) + γ * d 0 + ‖speedyNoise M γ Tk Q k‖) / ((k : ℝ) + 1) := by
-      intro p
-      have e := congrFun (h1 k) p
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at e
-      have hq1 := abs_qBellman_sub_le hM hγ0 (hd k) p
-      have hq0 := abs_qBellman_sub_le hM hγ0 (hd 0) p
-      rw [hfix] at hq1 hq0
-      have hEp : |speedyNoise M γ Tk Q k p| ≤ ‖speedyNoise M γ Tk Q k‖ := by
-        have := norm_le_pi_norm (speedyNoise M γ Tk Q k) p
-        rwa [Real.norm_eq_abs] at this
-      have e2 : ((k : ℝ) + 1) * (Q (k + 1) p - Qs p) =
-          (k : ℝ) * (qBellman M γ (Q k) p - Qs p) + (qBellman M γ (Q 0) p - Qs p) +
-            speedyNoise M γ Tk Q k p := by
-        linear_combination e
-      rw [le_div_iff₀ hk]
-      calc |Q (k + 1) p - Qs p| * ((k : ℝ) + 1) = |((k : ℝ) + 1) * (Q (k + 1) p - Qs p)| := by
-            rw [abs_mul, abs_of_pos hk, mul_comm]
-        _ = |(k : ℝ) * (qBellman M γ (Q k) p - Qs p) + (qBellman M γ (Q 0) p - Qs p) +
-              speedyNoise M γ Tk Q k p| := by rw [e2]
-        _ ≤ |(k : ℝ) * (qBellman M γ (Q k) p - Qs p)| + |qBellman M γ (Q 0) p - Qs p| +
-              |speedyNoise M γ Tk Q k p| := abs_add_three _ _ _
-        _ ≤ (k : ℝ) * (γ * d k) + γ * d 0 + ‖speedyNoise M γ Tk Q k‖ := by
-            rw [abs_mul, abs_of_nonneg hk0]
-            exact add_le_add (add_le_add (mul_le_mul_of_nonneg_left hq1 hk0) hq0) hEp
-        _ = γ * ((k : ℝ) * d k) + γ * d 0 + ‖speedyNoise M γ Tk Q k‖ := by ring
-    have hX : 0 ≤ (γ * ((k : ℝ) * d k) + γ * d 0 + ‖speedyNoise M γ Tk Q k‖) / ((k : ℝ) + 1) := by
-      have : 0 ≤ d k := dist_nonneg
-      have : 0 ≤ d 0 := dist_nonneg
-      positivity
-    have hdist := (dist_pi_le_iff hX).2 fun p => by rw [Real.dist_eq]; exact hpt p
-    rw [le_div_iff₀ hk] at hdist
-    linarith
-  -- unrolled: `k d k ≤ (γ d 0 + ε) / (1 - γ)` for `k ≤ K`
-  have hc : 0 ≤ γ * d 0 + ε := add_nonneg (mul_nonneg hγ0 dist_nonneg) hε
-  have hu : ∀ k ≤ K, (k : ℝ) * d k ≤ (γ * d 0 + ε) / (1 - γ) := by
+    have e : ((k : ℝ) + 1) • (Q (k + 1) - Qs) = (k : ℝ) • (qBellman M γ (Q k) - Qs) +
+        (qBellman M γ (Q 0) - Qs) + speedyNoise M γ Tk Q k := by
+      rw [smul_sub, h1 k]
+      module
+    calc _ = ‖((k : ℝ) + 1) • (Q (k + 1) - Qs)‖ := by
+          rw [norm_smul, Real.norm_of_nonneg (by positivity), dist_eq_norm]
+      _ ≤ (k : ℝ) * ‖qBellman M γ (Q k) - Qs‖ + ‖qBellman M γ (Q 0) - Qs‖ +
+            ‖speedyNoise M γ Tk Q k‖ := by
+          rw [e]
+          refine norm_add₃_le.trans_eq ?_
+          rw [norm_smul, Real.norm_of_nonneg hk0]
+      _ ≤ _ := by linarith [mul_le_mul_of_nonneg_left (hT (Q k)) hk0, hT (Q 0)]
+  -- The noise bound up to `K` gives a uniform bound on the scaled error.
+  have hu : ∀ k ≤ K, (k : ℝ) * dist (Q k) Qs ≤ (γ * dist (Q 0) Qs + ε) / (1 - γ) := by
     intro k
     induction k with
     | zero => intro _; simp only [Nat.cast_zero, zero_mul]; positivity
     | succ k ih =>
         intro hk
-        have ih' := ih (by omega)
-        have hEk : ‖speedyNoise M γ Tk Q k‖ ≤ ε := hE k (by omega)
-        have hs := hstep k
-        have hγu : γ * ((k : ℝ) * d k) ≤ γ * ((γ * d 0 + ε) / (1 - γ)) :=
-          mul_le_mul_of_nonneg_left ih' hγ0
-        have hgeom : γ * ((γ * d 0 + ε) / (1 - γ)) + (γ * d 0 + ε) = (γ * d 0 + ε) / (1 - γ) := by
+        have hγu := mul_le_mul_of_nonneg_left (ih (by omega)) hγ0
+        have hgeom : γ * ((γ * dist (Q 0) Qs + ε) / (1 - γ)) + (γ * dist (Q 0) Qs + ε) =
+            (γ * dist (Q 0) Qs + ε) / (1 - γ) := by
           field_simp; ring
         push_cast
-        linarith
-  have hK' : (0 : ℝ) < K := by exact_mod_cast hK
+        linarith [hstep k, hE k (by omega)]
   have huK := hu K le_rfl
   rw [le_div_iff₀ h1γ] at huK
-  rw [le_div_iff₀ (mul_pos h1γ hK')]
-  linarith [show d K * ((1 - γ) * K) = (K : ℝ) * d K * (1 - γ) by ring]
+  rw [le_div_iff₀ (mul_pos h1γ (by exact_mod_cast hK))]
+  linarith
 
 end Cslib.Algorithms.Lean.MarkovDecision

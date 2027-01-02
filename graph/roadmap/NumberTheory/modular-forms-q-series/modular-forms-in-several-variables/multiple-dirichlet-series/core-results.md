@@ -20,9 +20,12 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Goldfeld–Hoffstein mean values of quadratic Dirichlet $L$-functions
 3. Kubota's metaplectic Eisenstein series and the Dirichlet series of $n$-th order Gauss sums
 4. Weyl group multiple Dirichlet series of a root system and its group of functional equations
-5. Bochner’s extension theorem for holomorphic functions on tube domains
-6. Cubic moment asymptotic for quadratic Dirichlet central values from multiple Dirichlet series
-7. Langlands’s functional equations for minimal parabolic Eisenstein series indexed by the Weyl group
+5. Cubic moment asymptotic for quadratic Dirichlet central values from multiple Dirichlet series
+6. Langlands’s functional equations for minimal parabolic Eisenstein series indexed by the Weyl group
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Bochner's tube theorem: the envelope of holomorphy of a tube domain is its convex hull (32D10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

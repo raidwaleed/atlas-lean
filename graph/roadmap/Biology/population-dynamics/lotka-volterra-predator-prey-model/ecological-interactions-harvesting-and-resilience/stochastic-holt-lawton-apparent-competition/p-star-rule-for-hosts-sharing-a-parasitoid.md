@@ -22,7 +22,7 @@ The host species that supports the highest mean parasitoid density excludes all 
 
 ## Expansion
 
-At a stationary distribution supporting host $1$ and the parasitoid, the mean parasitoid density is $P_1^*$. Host $i$ invading that state has long-run log growth rate $\mathbb{E}[\ln R_i] - \mathbb{E}[a_i] P_1^* = \mathbb{E}[a_i]\,(P_i^* - P_1^*) < 0$, because the parasitoid density process is independent of the current attack rate $a_i(t)$. All other hosts therefore have negative invasion rates at host $1$'s stationary states, while host $1$ can always invade, and the exclusion criterion of Benaïm and Schreiber (accessibility of the face where only host $1$ is present, together with persistence on that face) yields exponential extinction of the inferior hosts. Variance matters only through $\mathbb{E}[\ln R_i]$: a host with more variable fecundity has a lower $P_i^*$ and loses.
+At a stationary distribution supporting host $1$ and the parasitoid, the mean parasitoid density is $P_1^*$. Host $i$ invading that state has long-run log growth rate $\mathbb{E}[\ln R_i] - \mathbb{E}[a_i] P_1^* = \mathbb{E}[a_i]\,(P_i^* - P_1^*) < 0$, because the parasitoid density process is independent of the current attack rate $a_i(t)$. All other hosts therefore have negative invasion rates at host $1$'s stationary states, while host $1$ can always invade, and the exclusion criterion of Benaïm and Schreiber (accessibility of the face where only host $1$ is present, together with persistence on that face) yields exponential extinction of the inferior hosts. Variance matters only through $\mathbb{E}[\ln R_i]$: at a fixed mean attack rate, a mean-preserving spread that changes the law of the fecundity lowers $P_i^*$, and a host with a lower $P_i^*$ loses.
 
 ## Depends on
 

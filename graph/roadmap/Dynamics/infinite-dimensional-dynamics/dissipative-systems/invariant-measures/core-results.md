@@ -25,9 +25,10 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Foias–Prodi estimate: high modes are determined by low modes
 7. Coupling proof of exponential mixing for randomly kicked dissipative equations
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Disjoint supports of distinct ergodic invariant measures under asymptotic strong Feller regularity and uniqueness given a common accessible point (60H15)
+- Foias–Prodi statistical solutions: existence for initial measures with finite mean energy (76D06)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

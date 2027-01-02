@@ -32,6 +32,38 @@ $$
 
 - [First-moment prevalence bound under replacement](first-moment-prevalence-bound-under-replacement.md)
 
+## Proof sketch
+
+*Jumps.* At a replacement let $J$ be the replaced node, and write $x^-$, $V^-$ and $V^+$ for the state and the values of $V$ just before and just after. Only entry $J$ changes, so $V^+ = V^- + \frac{1}{n_0}\bigl(\Theta^2 - (x_J^-)^2\bigr)$. Squaring gives
+
+$$
+(V^+)^2 = (V^-)^2 + \frac{2V^-}{n_0}\bigl(\Theta^2 - (x_J^-)^2\bigr) + \frac{1}{n_0^2}\bigl(\Theta^2 - (x_J^-)^2\bigr)^2 .
+$$
+
+Average over the uniform node $J$ and the fresh value $\Theta$, which are independent of each other and of $x^-$. The average of $(x_J^-)^2$ over $J$ is $V^-$. The average of $(x_J^-)^4$ is at most $V^-$, because every entry of $x^-$ lies in $[0,1]$. This gives the jump bound
+
+$$
+\mathbb{E}[(V^+)^2] - \mathbb{E}[(V^-)^2] \le -\frac{2}{n_0}\mathbb{E}[(V^-)^2] + \frac{\mathbb{E}[\Theta^4]}{n_0^2} + \frac{2\mathbb{E}[\Theta^2](n_0 - 1) + 1}{n_0^2}\,\mathbb{E}[V^-] .
+$$
+
+*Flow.* Between replacements $\frac{d}{dt}V \le 2(\beta\bar\lambda_1 - \delta)V$, as in the proof of the first-moment bound, so $\frac{d}{dt}V^2 \le 4(\beta\bar\lambda_1 - \delta)V^2$.
+
+*Combination.* By Itô's formula for Poisson-driven equations, applied to $V^2$, the derivative of $\mathbb{E}[V^2]$ is the flow term plus $\mu$ times the expected jump. Since $4(\beta\bar\lambda_1 - \delta) - \frac{2\mu}{n_0} = -\frac{2D}{n_0}$,
+
+$$
+\frac{d}{dt}\mathbb{E}[V^2] \le -\frac{2D}{n_0}\mathbb{E}[V^2] + \frac{\mu}{n_0^2}\bigl(\mathbb{E}[\Theta^4] + (2\mathbb{E}[\Theta^2](n_0 - 1) + 1)\,\mathbb{E}[V]\bigr) .
+$$
+
+Below threshold $D > 0$. Let $\eta > 0$. By the first-moment bound, $\mathbb{E}[V] \le \mu\,\mathbb{E}[\Theta^2]/D + \eta$ for all large $t$. Insert this and compare with the corresponding linear equation:
+
+$$
+\limsup_{t\to\infty} \mathbb{E}[V^2] \le \frac{\mu}{2n_0 D}\Bigl(\mathbb{E}[\Theta^4] + \bigl(2\mathbb{E}[\Theta^2](n_0 - 1) + 1\bigr)\Bigl(\frac{\mu\,\mathbb{E}[\Theta^2]}{D} + \eta\Bigr)\Bigr) .
+$$
+
+Letting $\eta \downarrow 0$ gives the stated bound.
+
+For the four results on replacement together (expected jump, pure replacement, first moment and second moment), the earlier page that held them cited Propositions 1–4, Lemma 2 and Theorem 1 of the preprint version. That joint reference is repeated here as it stood. It was not checked again, and it does not say which step uses Lemma 2.
+
 ## Sources
 
 - Renato Vizuete, Paolo Frasca and Elena Panteley, "SIS Epidemics on Open Networks: A Replacement-Based Approximation", in *2024 European Control Conference (ECC)*, IEEE, 2024, 1602–1608, <https://doi.org/10.23919/ecc64448.2024.10591224>. Preprint version: arXiv:2403.16727 (2024), Section II (closed-network model), Section IV (replacement approximation), Proposition 4 (Section VI), <https://doi.org/10.48550/arXiv.2403.16727>.

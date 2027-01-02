@@ -17,7 +17,7 @@ The semidiscrete Fourier transform $\hat v(\xi) = h \sum_j e^{-ij\xi h} v_j$ is 
 
 ## Depends on
 
-- [Consistency, stability and convergence of a linear scheme](lax-richtmyer-consistency-stability-and-convergence.md)
+- [Stability of a linear scheme](lax-richtmyer-consistency-stability-and-convergence.md)
 
 ## Proof depends on
 

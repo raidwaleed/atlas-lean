@@ -16,7 +16,7 @@ with conditional mean $\mathbb E[s \mid s \in [u, v]] = \dfrac{50v + 2u(25 + N_e
 
 3. **Estimator.** If $\hat p_{[u, \infty)}$ is the observed fraction of genome shared through segments longer than $u$, averaged over pairs, solving $\hat p = 100(25 + N_e u)/(50 + N_e u)^2$ for $N_e$ gives a closed-form estimate of the population size.
 
-## Expansion
+## Proof sketch
 
 $p(l) = \int_0^\infty N_e^{-1} e^{-t/N_e} (t/50)^2\, l\, e^{-tl/50}\, dt = \frac{2l}{2500 N_e}\bigl(\tfrac{1}{N_e} + \tfrac{l}{50}\bigr)^{-3}$, which simplifies to the stated density; it integrates to $1$ on $(0, \infty)$. A site falls in a segment with probability proportional to the segment's length, so dividing $p(l)$ by $l$ and normalizing gives the segment-length density; integrating it and $l$ times it over $[u, v]$ gives (11) and the conditional mean.
 

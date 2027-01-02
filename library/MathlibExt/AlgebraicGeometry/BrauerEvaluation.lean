@@ -31,6 +31,7 @@ public import Mathlib.AlgebraicTopology.CechNerve
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.Algebra.Homology.Embedding.Extend
 import Mathlib.Algebra.Category.Grp.AB
+import MathlibExt.AlgebraicGeometry.GeometricResidueLength
 
 /-!
 # Native geometric pullback of multiplicative cohomology
@@ -101,12 +102,13 @@ theorem pullback_comp {X Y Z : Scheme.{0}} (f : X ⟶ Y) (g : Y ⟶ Z) :
 /-- The cohomological Brauer subgroup is actual torsion in `H²(Gm)`. -/
 abbrev Brauer (X : Scheme.{0}) := AddCommGroup.torsion (GmH2 X)
 
-/-- Evaluation at an actual field-valued scheme point. Its endpoint is fixed
-by that point's field, and its map is the actual geometric pullback. -/
-def pointPullback (K : Type) [Field K] {X : Scheme.{0}}
+/-- Evaluation at an actual `Spec K`-valued scheme point, for a commutative ring `K`; evaluation
+at a field-valued point is the special case where `K` is a field. Its endpoint is fixed by that
+point's ring, and its map is the actual geometric pullback. -/
+def pointPullback (K : Type) [CommRing K] {X : Scheme.{0}}
     (p : Spec (.of K) ⟶ X) : GmH2 X →+ GmH2 (Spec (.of K)) := pullback p
 
-theorem pointPullback_baseChange (K L : Type) [Field K] [Field L]
+theorem pointPullback_baseChange (K L : Type) [CommRing K] [CommRing L]
     (f : K →+* L) {X : Scheme.{0}} (p : Spec (.of K) ⟶ X) :
     pointPullback L (Spec.map (CommRingCat.ofHom f) ≫ p) =
       (pullback (Spec.map (CommRingCat.ofHom f))).comp (pointPullback K p) :=
@@ -151,21 +153,29 @@ def unitSectionMap (T : Scheme.{0}) (s : unitsPresheaf.obj (op T)) :
     (((AddCommGrpCat.adj.whiskerRight Scheme.{0}ᵒᵖ).homEquiv
       (liftedRepresentable T) gmSheaf.obj).symm (unitSectionYoneda T s))
 
-/-- Degree-zero field units are literal represented-free-sheaf morphisms. -/
-def fieldUnitZeroClass (K : Type) [Field K] (u : Kˣ) : GmH (Spec (.of K)) 0 :=
+/-- Degree-zero units of a commutative ring `K` are literal represented-free-sheaf morphisms;
+field units are the special case where `K` is a field. -/
+def fieldUnitZeroClass (K : Type) [CommRing K] (u : Kˣ) : GmH (Spec (.of K)) 0 :=
   Ext.mk₀ (unitSectionMap (Spec (.of K))
     (Additive.ofMul (Units.map (Scheme.ΓSpecIso (.of K)).inv.hom.toMonoidHom u)))
 
-/-- Actual finite Galois étale charts inside the same separable closure as the coefficients. -/
+/-- Actual finite Galois étale charts inside the same separable closure as the coefficients.
+Étaleness of the chart map is not a separate field: it follows from finiteness and the Galois
+condition (`GaloisCechChart.etale`). -/
 structure GaloisCechChart (K : Type) [Field K] where
   E : IntermediateField K (SeparableClosure K)
   [finite : FiniteDimensional K E]
   [galois : IsGalois K E]
-  [etale : Etale (Spec.map (CommRingCat.ofHom (algebraMap K E)))]
 
-attribute [instance] GaloisCechChart.finite GaloisCechChart.galois GaloisCechChart.etale
+attribute [instance] GaloisCechChart.finite GaloisCechChart.galois
 
 variable {K : Type} [Field K]
+
+/-- The spectrum map of a chart's finite Galois (hence finite separable) field extension is
+étale, by `MathlibExt.AlgebraicGeometry.IntegralUnramifiedCyclePairing.etaleSpecOfSeparable`. -/
+instance GaloisCechChart.etale (P : GaloisCechChart K) :
+    Etale (Spec.map (CommRingCat.ofHom (algebraMap K P.E))) :=
+  MathlibExt.AlgebraicGeometry.IntegralUnramifiedCyclePairing.etaleSpecOfSeparable K P.E
 
 /-- The cover is the actual spectrum map of the chart's finite Galois field extension. -/
 def galoisCover (P : GaloisCechChart K) : Arrow Scheme.{0} :=

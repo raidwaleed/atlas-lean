@@ -12,4 +12,4 @@ Two eventual bounds hold simultaneously on their intersection. The triangle ineq
 
 ## In Mathlib
 
-- [`Asymptotics.IsBigO.const_mul_left`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Asymptotics/Ring.lean#L46 "Asymptotics.IsBigO.const_mul_left") — scaling a bounded term on the left in a normed ring (`Analysis/Asymptotics/Ring`).
+- [`Asymptotics.IsBigO.const_mul_left`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Asymptotics/Ring.lean#L46 "Asymptotics.IsBigO.const_mul_left") — scaling a bounded term on the left in a normed ring (`Analysis/Asymptotics/Ring`).

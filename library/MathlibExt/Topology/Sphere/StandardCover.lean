@@ -30,41 +30,11 @@ lemma contractibleSpace_sphere_compl_singleton (n : ℕ) {E : Type}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [Fact (Module.finrank ℝ E = n + 1)] (v : Metric.sphere (0 : E) 1) :
     ContractibleSpace ↥(({v}ᶜ : Set (Metric.sphere (0 : E) 1))) := by
-  set e := stereographic' n v with he
-  have hsrc : e.source = {v}ᶜ := stereographic'_source v
+  let e := stereographic' n v
   let φ : ↥({v}ᶜ : Set (Metric.sphere (0:E) 1)) ≃ₜ EuclideanSpace ℝ (Fin n) :=
-    { toFun := fun x => e x.1
-      invFun := fun y => ⟨e.symm y, by
-        have : e.symm y ∈ e.source := by
-          apply e.map_target
-          rw [stereographic'_target]
-          trivial
-        rw [hsrc] at this
-        exact this⟩
-      left_inv := by
-        rintro ⟨x, hx⟩
-        apply Subtype.ext
-        simp only
-        rw [e.left_inv]
-        rw [hsrc]
-        exact hx
-      right_inv := by
-        intro y
-        simp only
-        rw [e.right_inv]
-        rw [stereographic'_target]
-        trivial
-      continuous_toFun := by
-        apply e.continuousOn_toFun.comp_continuous continuous_subtype_val
-        intro x
-        rw [hsrc]
-        exact x.2
-      continuous_invFun := by
-        apply Continuous.subtype_mk
-        apply e.continuousOn_invFun.comp_continuous continuous_id
-        intro y
-        rw [stereographic'_target]
-        trivial }
+    (Homeomorph.setCongr (stereographic'_source v).symm).trans <|
+      e.toHomeomorphSourceTarget.trans <|
+        (Homeomorph.setCongr (stereographic'_target v)).trans (Homeomorph.Set.univ _)
   exact φ.contractibleSpace
 
 def uliftComplHomeomorph {α : Type v} [TopologicalSpace α] (w : α) :
@@ -127,26 +97,9 @@ lemma northPt_ne_southPt (n : ℕ) : northPt n ≠ southPt n := by
   norm_num at hc
 
 lemma sphereCover_union (n : ℕ) :
-    sphereCoverA.{u} n ∪ sphereCoverB.{u} n = Set.univ := by
-  ext x
-  simp only [Set.mem_union, Set.mem_univ, iff_true]
-  show x ∈ sphereCoverA.{u} n ∨ x ∈ sphereCoverB.{u} n
-  simp only [sphereCoverA, sphereCoverB]
-  have hne :
-      (ULift.up.{u, 0} (southPt n) : ↥(TopCat.sphere.{u} n)) ≠
-        ULift.up.{u, 0} (northPt n) := by
-    intro heq
-    have h' := congrArg ULift.down heq
-    exact northPt_ne_southPt n h'.symm
-  by_cases hx : x = ULift.up.{u, 0} (southPt n)
-  · right
-    intro heq
-    have : ULift.up.{u, 0} (southPt n) =
-        (ULift.up.{u, 0} (northPt n) : ↥(TopCat.sphere.{u} n)) :=
-      hx.symm.trans heq
-    exact hne this
-  · left
-    exact hx
+    sphereCoverA.{u} n ∪ sphereCoverB.{u} n = Set.univ :=
+  Set.compl_subset_iff_union.mp fun _ hA hB =>
+    hA fun hS => northPt_ne_southPt n (congrArg ULift.down (hB.symm.trans hS))
 
 lemma sphereCover_interiorsCover (n : ℕ) :
     (Set.univ : Set ↥(TopCat.sphere.{u} n)) ⊆
@@ -182,21 +135,8 @@ instance contractibleSpace_sphereCoverB (n : ℕ) :
 lemma sphereCover_inter (n : ℕ) :
     sphereCoverA.{u} n ∩ sphereCoverB.{u} n =
       ({ULift.up.{u, 0} (southPt n), ULift.up.{u, 0} (northPt n)}ᶜ :
-        Set ↥(TopCat.sphere.{u} n)) := by
-  ext x
-  simp only [sphereCoverA, sphereCoverB]
-  constructor
-  · rintro ⟨h1, h2⟩
-    intro h
-    rcases h with h | h
-    · exact h1 h
-    · exact h2 h
-  · intro h
-    constructor
-    · intro heq
-      exact h (Or.inl heq)
-    · intro heq
-      exact h (Or.inr heq)
+        Set ↥(TopCat.sphere.{u} n)) :=
+  (Set.compl_union _ _).symm
 
 lemma northPt_eq_neg_southPt (n : ℕ) :
     (northPt n : EuclideanSpace ℝ (Fin (n+1))) = -(southPt n) := by

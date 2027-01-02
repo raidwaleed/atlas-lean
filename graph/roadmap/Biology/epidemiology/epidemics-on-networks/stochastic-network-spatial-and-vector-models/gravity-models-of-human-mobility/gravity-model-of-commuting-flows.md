@@ -16,8 +16,6 @@ with proportionality constant $\theta > 0$, donor and distance exponents $\tau_f
 
 The source leaves implicit that distances are symmetric ($d_{ij} = d_{ji}$), the premise of property 3: M. Ajelli, B. Gonçalves, D. Balcan et al. (2010), Methods, "The agent-based modeling scheme", after Equation (1), define $d_{ij}$ as how far apart the two municipalities are.
 
-## Expansion
-
 Properties 1–3 follow directly from the multiplicative form. In spatial epidemic models the gravity model either generates the commuting network explicitly (assigning workplaces to synthetic individuals so that the distribution of travel distances matches census data) or enters as a distance kernel weighting the force of infection exerted by an infective at distance $d$ on each susceptible. In a metapopulation model, commuting flows between adjacent subpopulations enter through a time-scale separation that replaces explicit commuting by an effective force of infection in each subpopulation, while long-range flights move individuals stochastically with multinomially distributed passenger numbers.
 
 ## Sources

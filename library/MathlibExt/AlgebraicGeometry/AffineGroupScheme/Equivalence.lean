@@ -101,6 +101,7 @@ theorem commHopfAlgCatOpEquivAffineGroupSchemeCat.functor_obj
   rfl
 
 /-- An affine group scheme is the Hopf spectrum of its coordinate Hopf algebra. -/
+@[expose]
 noncomputable def AffineGroupSchemeCat.hopfSpecCoordinateHopfAlgebraIso
     (R : Type u) [CommRing R] (G : AffineGroupSchemeCat (CommRingCat.of R)) :
     (hopfSpec (CommRingCat.of R)).obj

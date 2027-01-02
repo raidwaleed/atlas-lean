@@ -18,22 +18,27 @@ $$
 h_{g;\mu} = \int_{M^\mu} \mathrm{br}^*[p].
 $$
 
+## Proof sketch
+
+The branch morphism is a morphism (Fantechi–Pandharipande), and for $r$ general points $p_1, \dots, p_r$ of $\mathbb{P}^1$ the preimage under $\mathrm{Br}|_{M^\mu}$ of the linear space of divisors $p_1 + \dots + p_r + D$, $\deg D = k$, is a reduced zero-dimensional stack of degree $h_{g;\mu}$, counting each cover with weight $1/|\operatorname{Aut}(f)|$ (Kleiman–Bertini, as in Fantechi–Pandharipande, Proposition 2).
+
 ## Depends on
 
 - [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md)
 - [Degree Moduli](../../../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/degree-moduli.md)
 - [Divisor Scheme](../../../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/divisor-scheme.md)
 - [Branch Model](../../../../../enumerative-geometry/stable-maps-and-quasimaps/hurwitz-branch-models/branch-model.md)
-- The virtual fundamental class of $\overline{\mathcal{M}}_g(\mathbb{P}^1, d)$.
+- [Virtual fundamental classes](../../../../../enumerative-geometry/virtual-classes/README.md), for the virtual class of $\overline{\mathcal{M}}_g(\mathbb{P}^1, d)$.
 
 ## Proof depends on
 
-- [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md)
-- The Kleiman–Bertini theorem.
+- [The point class cut out by prescribed finite branch values](point-class-of-prescribed-branch-values.md), to represent $[p]$ by a divisor with $r$ distinct prescribed finite branch values in addition to $k\cdot\infty$.
+- [Simple and double Hurwitz numbers](../simple-and-double-hurwitz-numbers.md), item 1, for the weight $1/|\operatorname{Aut}(f)|$ with unlabeled preimages over $\infty$.
+- The Kleiman–Bertini theorem for the general intersection on the Hurwitz component.
 
 ## Expansion
 
-The branch morphism is a morphism (Fantechi–Pandharipande), and for $r$ general points $p_1, \dots, p_r$ of $\mathbb{P}^1$ the preimage under $\mathrm{Br}|_{M^\mu}$ of the linear space of divisors $p_1 + \dots + p_r + D$, $\deg D = k$, consists of $h_{g;\mu}$ reduced points (Kleiman–Bertini, as in Fantechi–Pandharipande, Proposition 2).
+Establish the branch morphism for families of stable maps. For general distinct finite values $q_1,\ldots,q_r$, identify the fibre on $M^\mu$ over $k\cdot\infty+\sum_i q_i$ with the stack of the required covers and check reducedness. Its degree must count the covers with their automorphism weights, not simply count isomorphism classes. Check the application of Fantechi–Pandharipande, Proposition 2, in the cited argument.
 
 ## Sources
 

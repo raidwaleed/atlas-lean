@@ -4,26 +4,29 @@ Among trees with $n$ vertices the Wiener index lies between $(n-1)^2$ and $\bino
 
 Let $T$ be a tree on $n\ge1$ vertices with Wiener index $W(T)=\sum_{\{u,v\}}d(u,v)$, the sum over unordered pairs of distinct vertices of the path distance. Let $S_n=K_{1,n-1}$ be the star and $P_n$ the path on $n$ vertices. Then
 
-$$(n-1)^2=W(S_n)\le W(T)\le W(P_n)=\binom{n+1}{3}=\frac{(n-1)n(n+1)}{6}.$$
+$$(n-1)^2\le W(T)\le\binom{n+1}{3}.$$
 
 For $n\ge4$, equality on the left holds if and only if $T\cong S_n$, and equality on the right if and only if $T\cong P_n$. For $n\le3$ there is exactly one tree up to isomorphism ($S_n\cong P_n$) and both bounds are equalities ($0,1,4$ for $n=1,2,3$).
 
-## Context
+See [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/wiener-connectors/minimum-wiener-connector-wiener-index.md) for the Wiener index; here $S$ is the set of all vertices.
 
-Undergraduate. In chemistry, branching lowers the Wiener index: the linear alkane maximizes and the most compact skeleton minimizes it among isomers, matching the boiling-point trend that motivated the index. Entringer, Jackson and Snyder prove these bounds as part of a systematic study of total distance in graphs.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above. The star and the path attain the bounds for every $n\ge1$:
 
-- [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/wiener-connectors/minimum-wiener-connector-wiener-index.md)
+$$W(S_n)=(n-1)^2,\qquad W(P_n)=\binom{n+1}{3}=\frac{(n-1)n(n+1)}{6}.$$
 
-## Proof depends on
+Derived here from the statement: for $n\ge4$ these are the two equality cases with $T=S_n$ and $T=P_n$, and for $n\le3$ both bounds are equalities.
 
-- [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/wiener-connectors/minimum-wiener-connector-wiener-index.md)
-- [Wiener's edge-contribution formula for trees](wiener-edge-contribution-formula-for-trees.md)
+In chemistry, the linear alkane has the largest Wiener index among its isomers, which matches the boiling-point trend that motivated the index; for branched skeletons the value depends on where the branches are. The star is an alkane skeleton only for $n\le5$. Entringer, Jackson and Snyder prove these bounds as part of a systematic study of total distance in graphs.
+
+Among isomers, the most compact skeleton minimizes the Wiener index. An alkane skeleton with $n$ carbon atoms is a tree with $n$ vertices of degree at most $4$, and the most compact one is the tree that is filled level by level: starting from one vertex, each vertex in turn is given new neighbours until it has degree $4$, in the order in which the vertices were added, until there are $n$ vertices. For $n\le5$ it is the star. The reason: root the tree at a centroid and let $s_v$, for every other vertex $v$, be the number of vertices in the branch at $v$, that is, $v$ and all vertices below it. The Wiener index is the sum of $s_v(n-s_v)$ over these $v$, and for every $j$ the sum of the $j$ smallest $s_v$ is least for the tree that is filled level by level.
 
 ## Proof sketch
 
 Lower bound: by the edge-contribution formula $W(T)=\sum_e n_1(e)n_2(e)$ with $n_1+n_2=n$ and $1\le n_1\le n-1$, so $n_1n_2\ge n-1$ with equality iff one side is a single vertex, i.e. $e$ is pendant. Hence $W(T)\ge(n-1)^2$, with equality iff every edge is pendant; for $n\ge3$ this forces $T\cong S_n$ (two non-leaves would be joined by a path containing a non-pendant edge). Upper bound, by induction on $n$: remove a leaf $v$; then $W(T)=W(T-v)+\sum_{u\ne v}d(v,u)$. If $d_1\le\dots\le d_{n-1}$ are the distances from $v$, every value $1,\dots,d_i-1$ is attained on the path to a vertex at distance $d_i$, so at least $d_i-1$ vertices are strictly closer, hence $d_i-1\le i-1$ and $\sum d_i\le\binom n2$. By induction $W(T)\le\binom{n}{3}+\binom n2=\binom{n+1}3$; equality forces $d_i=i$ for all $i$ (a path starting at $v$ through all vertices) so $T\cong P_n$. For $P_n$ the edge contributions are $k(n-k)$, $k=1,\dots,n-1$, summing to $\binom{n+1}3$.
+
+The proof uses [Wiener index of an induced subgraph](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/wiener-connectors/minimum-wiener-connector-wiener-index.md) and [Wiener's edge-contribution formula for trees](wiener-edge-contribution-formula-for-trees.md).
 
 ## Sources
 

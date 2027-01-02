@@ -36,22 +36,31 @@ the stationary weights act on the predicted values, not on the parameters.
 ## Expansion
 
 The mean identity concerns an update with a frozen parameter, not a conditional
-expectation at the random iterate. The two further steps are the normal equations
-and a bound on the quadratic form of the linear part of the mean.
+expectation at the random iterate. The two further steps, the normal equations and
+a bound on the quadratic form of the linear part of the mean, have pages, listed
+last under Proof depends on.
+
+The vector $Ar+b$ can also be computed as a stationary mean. Take the stationary
+chain $(i_t)_{t\in\mathbb Z}$ and sum the trace over the infinite past,
+$z_t^\infty=\sum_{j\ge0}q^j\phi(i_{t-j})$. Then $\mathbb E[z_t^\infty\delta_t(r)]=Ar+b$
+for every $t$, with no limit to take.
 
 ## Depends on
 
-- [Trace and transition observations](markov-trace-moments.md)
+- [Trace and transition observations](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 - [The λ-return operator](lambda-return-resolvent.md)
 - [Weighted projection onto the feature space](projected-lambda-return-contraction.md)
 
 ## Proof depends on
 
 - [Full support of the stationary distribution](../../../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/stationary-pos.md)
-- [Limiting trace mean](markov-trace-moments.md)
+- [Limiting trace mean](forgetting-the-past-in-a-finite-markov-trace-observation.md)
 - [Resolvent identity for the λ-return](lambda-return-resolvent.md)
 - [Projection formula and contraction of the λ-return](projected-lambda-return-contraction.md)
+- [Weighted normal equations for the projection onto the feature space](weighted-normal-equations-for-the-feature-projection.md), for the zero of the mean
+- [Quadratic form of the linear part of the λ-return](quadratic-form-of-the-linear-part-of-the-lambda-return.md), for the negative definiteness
 
 ## Sources
 
 - Derived here with the [on-policy prediction conventions](README.md#on-policy-prediction).
+- J. N. Tsitsiklis and B. Van Roy, [*An Analysis of Temporal-Difference Learning with Function Approximation*](https://www.mit.edu/~jnt/Papers/J063-97-bvr-td.pdf), IEEE Transactions on Automatic Control 42(5), 674-690 (1997), equation (5) and Lemmas 7 and 8 (stationary mean with the trace summed over the infinite past), and Lemma 9 and §VI (negative definiteness of the linear part of the mean).

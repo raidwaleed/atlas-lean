@@ -228,7 +228,7 @@ private theorem konig_rect (M : Matrix R C Bool) :
     have sur : Function.Surjective g := by
       rintro ⟨e, he⟩
       induction e using Sym2.ind with
-      | h x y =>
+      | mk x y =>
         have hxy : N.Adj x y := he
         rcases x with i | j <;> rcases y with k | l
         · exact absurd (N.adj_sub hxy) rcGraph_inl_inl

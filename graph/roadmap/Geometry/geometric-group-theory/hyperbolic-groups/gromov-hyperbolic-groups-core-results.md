@@ -16,17 +16,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Stability of quasi-geodesics in hyperbolic spaces
-2. Hyperbolic groups are those with linear isoperimetric function
-3. Contractibility of the Rips complex at large scale and finiteness of conjugacy classes of finite subgroups of a hyperbolic group
-4. Gromov boundary of a hyperbolic group and its invariance under quasi-isometry
-5. The flat plane theorem characterising hyperbolicity of groups acting geometrically on proper CAT(0) spaces
-6. Quasiconvex subgroups of a hyperbolic group are hyperbolic, and their intersections are quasiconvex
-7. Bestvina–Feighn combination theorem
-8. Regularity of geodesic languages and rational growth series, after Cannon
-9. Dahmani–Guirardel solution of the isomorphism problem for hyperbolic groups
+- Stability of quasi-geodesics in hyperbolic spaces: [Morse lemma (stability of quasi-geodesics)](morse-dehn-and-boundaries/morse-lemma-stability-of-quasi-geodesics.md)
+- Hyperbolic groups are those with linear isoperimetric function: [Linear and subquadratic isoperimetric characterization of hyperbolic groups](morse-dehn-and-boundaries/linear-isoperimetric-inequality-and-dehn-function-characterization.md)
+- Gromov boundary of a hyperbolic group and its invariance under quasi-isometry: [Quasi-isometry functoriality of the Gromov boundary](morse-dehn-and-boundaries/quasi-isometry-functoriality-of-gromov-boundary.md); the boundary is defined on [Gromov boundary and visual metrics](morse-dehn-and-boundaries/gromov-boundary-and-visual-metric.md)
+- Quasiconvex subgroups of a hyperbolic group are hyperbolic, and their intersections are quasiconvex: [Quasiconvex subgroups of word-hyperbolic groups](morse-dehn-and-boundaries/quasiconvex-subgroups-of-hyperbolic-groups.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Contractibility of the Rips complex at large scale and finiteness of conjugacy classes of finite subgroups of a hyperbolic group
+2. The flat plane theorem characterising hyperbolicity of groups acting geometrically on proper CAT(0) spaces
+3. Bestvina–Feighn combination theorem
+4. Regularity of geodesic languages and rational growth series, after Cannon
+5. Dahmani–Guirardel solution of the isomorphism problem for hyperbolic groups
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

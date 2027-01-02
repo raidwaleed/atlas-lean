@@ -17,9 +17,43 @@ public import Mathlib.Topology.Connected.Basic
 
 namespace MathlibExt.Analysis.AnalyticInitialValueProblemComplexWanted
 
+/-- **Solutions of the initial-value problem, with their domains.** For a set
+`Ω ⊆ ℂ × ℂⁿ`, a map `f : ℂ × ℂⁿ → ℂⁿ` and a point `(a, b) ∈ ℂ × ℂⁿ`, this is the set of the
+pairs `(U, w)` such that `U` is open and connected, `a ∈ U`, `w` is analytic on `U`, `w(a) = b`,
+and for every `z ∈ U`, `(z, w(z)) ∈ Ω` and `w'(z) = f(z, w(z))`. Nothing is assumed about `Ω`,
+`f` or `(a, b)`. The conventions are those of `analyticInitialValueProblem` below: `ℂⁿ` is
+`Fin n → ℂ`, `w` is a total function with conditions only on `U`, connectedness is
+`IsPreconnected` together with `a ∈ U`, and analyticity of `w` is `DifferentiableOn ℂ w U`. -/
+def solutionSet (n : ℕ) (Ω : Set (ℂ × (Fin n → ℂ)))
+    (f : (ℂ × (Fin n → ℂ)) → (Fin n → ℂ)) (a : ℂ) (b : Fin n → ℂ) :
+    Set (Set ℂ × (ℂ → (Fin n → ℂ))) :=
+  { p |
+    IsOpen p.1 ∧
+    IsPreconnected p.1 ∧
+    a ∈ p.1 ∧
+    DifferentiableOn ℂ p.2 p.1 ∧
+    p.2 a = b ∧
+    (∀ z ∈ p.1, (z, p.2 z) ∈ Ω) ∧
+    ∀ z ∈ p.1, HasDerivAt p.2 (f (z, p.2 z)) z }
+
+/-- **The solution set, written out.** By definition, `solutionSet n Ω f a b` is the set of
+the pairs `(U, w)` that satisfy its seven conditions, so `analyticInitialValueProblem` asks for
+exactly this set. -/
+theorem solutionSet_eq (n : ℕ) (Ω : Set (ℂ × (Fin n → ℂ)))
+    (f : (ℂ × (Fin n → ℂ)) → (Fin n → ℂ)) (a : ℂ) (b : Fin n → ℂ) :
+    solutionSet n Ω f a b = { p |
+      IsOpen p.1 ∧
+      IsPreconnected p.1 ∧
+      a ∈ p.1 ∧
+      DifferentiableOn ℂ p.2 p.1 ∧
+      p.2 a = b ∧
+      (∀ z ∈ p.1, (z, p.2 z) ∈ Ω) ∧
+      ∀ z ∈ p.1, HasDerivAt p.2 (f (z, p.2 z)) z } :=
+  rfl
+
 /-- **Analytic initial-value problem in the complex domain.** Let `Ω ⊆ ℂ × ℂⁿ` be
 open and connected, let `f` be analytic on `Ω`, and fix `(a, b) ∈ Ω`. The requested
-set `S` consists of the solutions, each with its domain:
+set `S` is the set `solutionSet n Ω f a b` of the solutions, each with its domain:
 `S = {(U, w) | U is open and connected, a ∈ U, w is analytic on U, w(a) = b, and
 ∀ z ∈ U, (z, w(z)) ∈ Ω and w'(z) = f(z, w(z))}`.
 
@@ -45,14 +79,6 @@ def_wanted analyticInitialValueProblem (n : ℕ)
     (f : (ℂ × (Fin n → ℂ)) → (Fin n → ℂ)) (a : ℂ) (b : Fin n → ℂ)
     (_hΩ : IsOpen Ω) (_hΩc : IsPreconnected Ω)
     (_hf : DifferentiableOn ℂ f Ω) (_hmem : (a, b) ∈ Ω) :
-    { S : Set (Set ℂ × (ℂ → (Fin n → ℂ))) //
-      S = { p |
-        IsOpen p.1 ∧
-        IsPreconnected p.1 ∧
-        a ∈ p.1 ∧
-        DifferentiableOn ℂ p.2 p.1 ∧
-        p.2 a = b ∧
-        (∀ z ∈ p.1, (z, p.2 z) ∈ Ω) ∧
-        ∀ z ∈ p.1, HasDerivAt p.2 (f (z, p.2 z)) z } }
+    { S : Set (Set ℂ × (ℂ → (Fin n → ℂ))) // S = solutionSet n Ω f a b }
 
 end MathlibExt.Analysis.AnalyticInitialValueProblemComplexWanted

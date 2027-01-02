@@ -29,4 +29,4 @@ The intersection of the preferred extensions can be larger than the grounded set
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2.2: Definition 20 (grounded extension), Examples 21 and 22, Theorem 25(2), Remark 26.
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2.2: Definition 20 (grounded extension), Examples 21 and 22, Theorem 25(2) (treated there as immediate, without an argument), Remark 26.

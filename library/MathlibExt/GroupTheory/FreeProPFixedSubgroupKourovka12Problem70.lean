@@ -52,7 +52,7 @@ elements.
 * `isFreeProPOn_of_extension`: hence the fixed subgroup of `T` is again free pro-`p` of finite rank.
 * `fixed_generated`: induction on the order of `Δ`.
 
-Source: Kourovka Notebook, 21st issue, Problem 12.70.
+Source: Kourovka Notebook, 21st issue, Problem 12.70 (not read; unverified).
 UnsolvedMath record UM-00700888 (`KOU-12.70`), dataset ulamai/UnsolvedMath v1.8.0,
 CC BY 4.0.
 -/
@@ -1592,10 +1592,11 @@ $F$ with $\Delta^{p^k} = 1$ for some $k \in \mathbb{N}$, the elements fixed by $
 topologically finitely generated subgroup: finitely many of them generate a subgroup whose closure
 is $\{z \in F \mid \Delta(z) = z\}$.
 
-The result is due to C. Scheiderer, Proc. Amer. Math. Soc. 127 (1999), no. 3, 695-700. See also
-W. N. Herfort, L. Ribes and P. A. Zalesskii, Forum Math. 11 (1999), no. 1, 49-61.
+The result is due to C. Scheiderer, Proc. Amer. Math. Soc. 127 (1999), no. 3, 695-700
+(not read; unverified). See also W. N. Herfort, L. Ribes and P. A. Zalesskii, Forum Math. 11
+(1999), no. 1, 49-61 (not read; unverified).
 
-Source: Kourovka Notebook, 21st issue, Problem 12.70.
+Source: Kourovka Notebook, 21st issue, Problem 12.70 (not read; unverified).
 -/
 public theorem fixedSubgroupFinitelyGenerated_holds : fixedSubgroupFinitelyGenerated := by
   intro p hp d F _ _ _ x hF Δ hΔ _ ⟨k, hk⟩

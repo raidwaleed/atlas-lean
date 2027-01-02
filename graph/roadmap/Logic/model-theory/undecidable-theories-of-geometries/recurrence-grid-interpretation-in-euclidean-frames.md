@@ -6,7 +6,7 @@ $$
 R=\{((0,i),(0,j)):i,j\in\mathbb N,\ i<j\}.
 $$
 
-This is the *recurrence grid*. For each nonempty finite set $S$ of tile symbols, write $\mathcal R_S$ for all its $S$-labellings and $\mathcal C(\mathbb R^n,S)$ for all [$S$-labelled Cartesian frames](decoded-structure-of-a-labelled-cartesian-frame.md) on $\mathbb R^n$ with its [betweenness relation](affine-betweenness-structures.md).
+This is the *recurrence grid*. For each nonempty finite set $S$ of tile symbols, write $\mathcal R_S$ for all its $S$-labellings and $\mathcal C(\mathbb R^n,S)$ for all [$S$-labelled Cartesian frames](decoded-structure-of-a-labelled-cartesian-frame.md) on $\mathbb R^n$ with its [betweenness relation](affine-betweenness-structures-2.md).
 
 **Uniform interpretation.** For nonempty classes $\mathcal B$ of structures in a purely relational vocabulary $\sigma$ and $\mathcal C$ of structures in a vocabulary $\tau$ with relations and possibly constants, use first-order $\tau$-formulas $\varphi_{\mathrm{Dom}}(x)$ and $\varphi_Q(x_1,\ldots,x_k)$ for each $k$-ary $Q\in\sigma$. There must be a surjection $F:\mathcal C\to\mathcal B$ and, for each $C\in\mathcal C$, a bijection $f$ from the domain of $F(C)$ onto the set defined by $\varphi_{\mathrm{Dom}}$ in $C$ such that for every $Q$ and tuple $\bar u$ in $F(C)$,
 
@@ -22,7 +22,7 @@ The interpretation is the translation $I$ of first-order $\sigma$-formulas that 
 
 - [Interpreting a first-order language](../first-order-structures-and-their-theories/first-order-structures/interpreting-a-first-order-language.md), for the structures in the two classes.
 - [Renaming free variables of a formula](../../first-order-logic/first-order-syntax/rename.md), for the arguments of a relation symbol in the translation.
-- [Affine betweenness structures](affine-betweenness-structures.md)
+- [Line, flat and extension predicates for affine betweenness](affine-betweenness-structures-2.md)
 - [The structure decoded from a labelled Cartesian frame](decoded-structure-of-a-labelled-cartesian-frame.md)
 
 ## Proof depends on

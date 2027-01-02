@@ -6,14 +6,9 @@ $$y_{1,2}(z)=w_0\mp\gamma\sqrt{1-z/z_0}+O(1-z/z_0)\qquad(z\to z_0),\qquad \gamma
 
 for a branch of the square root analytic off the ray and a fixed choice of $\gamma$.
 
-## Depends on
+## Proof sketch
 
-- [Holomorphic Germs At](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md)
-
-## Proof depends on
-
-- [Weierstrass preparation theorem](../../../../../Analysis/complex-analysis/several-complex-variables/weierstrass-preparation.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
+The proof uses [Weierstrass preparation theorem](../../../../../Analysis/complex-analysis/several-complex-variables/weierstrass-preparation.md) and [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md).
 
 ## Sources
 

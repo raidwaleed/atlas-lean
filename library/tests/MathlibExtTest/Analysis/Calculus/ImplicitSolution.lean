@@ -29,8 +29,8 @@ open Filter Topology MathlibExt.Analysis.Calculus
 
 example (t₀ : ℝ) : ContinuousAt (fun t : ℝ => t) t₀ :=
   continuousAt_of_eq_of_strictAnti (G := fun y t => Real.exp t - Real.exp y) (c := fun _ => 0)
-    (by fun_prop) (fun t a b hab => by simpa using Real.exp_lt_exp.2 hab) continuousAt_const
-    (fun t => by simp)
+    (fun _ => by fun_prop) (.of_forall fun t a b hab => by simpa using Real.exp_lt_exp.2 hab)
+    continuousAt_const (.of_forall fun t => by simp)
 
 theorem sqrt_four : Real.sqrt 4 = 2 := by
   rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]

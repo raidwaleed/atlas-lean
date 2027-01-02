@@ -1,20 +1,22 @@
 # Every automorphism is induced by an inner automorphism of a semidirect product with an infinite cyclic group
 
-Let $N$ be a group and $\alpha$ an automorphism of $N$. Let $C_\infty$ be an infinite cyclic group with generator $a$, let $\theta\colon C_\infty \to \operatorname{Aut}(N)$ be the homomorphism with $\theta(a) = \alpha$, and let $G = N \rtimes_\theta C_\infty$. Then the element $g = (1, a)$ of $G$ satisfies
+Let $N$ be a group and $\alpha$ an [automorphism](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $N$. Let $C_\infty$ be an infinite [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) with generator $a$. There is exactly one homomorphism $\theta\colon C_\infty \to \operatorname{Aut}(N)$ with $\theta(a) = \alpha$.
+
+Let $G = N \rtimes_\theta C_\infty$ be the [semidirect product](semidirect-product.md). The map $n \mapsto (n, 1)$ is an injective homomorphism $N \to G$, its image $\{(n, 1) : n \in N\}$ is a [normal subgroup](../../group-basics/normal-subgroup.md) of $G$, and the element $g = (1, a)$ of $G$ satisfies
 
 $$
 g\,(n, 1)\,g^{-1} = (\alpha(n), 1) \quad \text{for all } n \in N.
 $$
 
-Thus, when $N$ is identified with the normal subgroup $\{(n, 1) : n \in N\}$ of $G$, the automorphism $\alpha$ is the restriction to $N$ of the inner automorphism $x \mapsto g x g^{-1}$ of $G$.
+Thus, when $N$ is identified with the normal subgroup $\{(n, 1) : n \in N\}$ of $G$, the automorphism $\alpha$ is the restriction to $N$ of the [inner automorphism](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md) $x \mapsto g x g^{-1}$ of $G$.
 
-## Depends on
+## Proof sketch
 
-- [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for $\alpha$ and $\operatorname{Aut}(N)$
-- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md), for the infinite cyclic group $C_\infty$
-- [Semidirect product of groups](semidirect-product.md), for $N \rtimes_\theta C_\infty$ and the normal subgroup $\{(n, 1)\}$
-- [Normal subgroup](../../group-basics/normal-subgroup.md), for the normal subgroup $\{(n, 1) : n \in N\}$
-- [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), for the inner automorphism $x \mapsto g x g^{-1}$
+Every element of $C_\infty$ is $a^k$ for exactly one integer $k$, so $\theta(a^k) = \alpha^k$ defines a homomorphism, and it is the only one with $\theta(a) = \alpha$. The image of $N$ is the kernel of the homomorphism $G \to C_\infty$, $(n, c) \mapsto c$, so it is normal. By the multiplication in $G$,
+
+$$
+(1, a)(n, 1)(1, a)^{-1} = (\alpha(n), a)(1, a^{-1}) = (\alpha(n), 1).
+$$
 
 ## Sources
 

@@ -2,6 +2,10 @@
 
 These articles relate Desargues’s and Pappus’s incidence theorems to coordinates over division rings and fields. They include the Moulton affine plane and its projective completion, and Hessenberg’s theorem. The duality pages describe the parameter space of projective hyperplanes and its linear subspaces.
 
+Mathematics Subject Classification (MSC2020): 51A20, 51A30.
+
+- [Configurations and closure theorems in linear incidence geometry: core results](configurations-and-closure-theorems-core-results.md)
+- [Desarguesian and Pappian planes and spaces: core results](desarguesian-and-pappian-planes-core-results.md)
 - [Desargues's theorem](desargues-configuration-and-theorem.md)
 - [The projective completion of the Moulton plane is a non-Desarguesian projective plane](non-desarguesian-moulton-plane.md)
 - [The group of affine dilatations](affine-dilatation-group.md)
@@ -21,8 +25,13 @@ These articles relate Desargues’s and Pappus’s incidence theorems to coordin
 - [Affine coordinates from translations](affine-translation-coordinates.md)
 - [Homogeneous coordinates for the completed affine plane](homogeneous-coordinates-for-the-completion.md)
 - [Coordinatization of Desarguesian projective planes](desarguesian-projective-plane-coordinates.md)
+- [Uniqueness of the coordinate division ring](uniqueness-of-the-coordinate-division-ring.md)
 - [Pappus's hexagon theorem](pappus-hexagon-theorem.md)
 - [Pappus's theorem characterizes commutativity](pappus-iff-commutativity.md)
+- [Desarguesian and Pappian planes and spaces: core results](desarguesian-and-pappian-planes-core-results.md)
+- [Finite Desarguesian projective planes are Pappian](finite-desarguesian-planes-are-pappian.md)
+- [Collineations of a Desarguesian projective plane are transitive on ordered quadrangles](collineations-are-transitive-on-ordered-quadrangles.md)
+- [The dual of the projective plane over a division ring is the plane over the opposite ring](dual-of-the-plane-over-a-division-ring.md)
 - [Hessenberg's theorem: Pappus implies Desargues](hessenberg-theorem.md)
 - [Hyperplanes as points of the dual projective space](hyperplanes-as-points-of-the-dual-projective-space.md)
 - [Families of hyperplanes represented by dual subspaces](families-of-hyperplanes-represented-by-dual-subspaces.md)

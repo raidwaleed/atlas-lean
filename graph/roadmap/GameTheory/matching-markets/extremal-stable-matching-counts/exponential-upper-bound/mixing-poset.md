@@ -1,22 +1,25 @@
 # Mixing poset
 
-Let $k$ be a positive integer. A finite partially ordered set $V$ is
+Let $k$ be a positive integer. A [partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md) $V$ is
 *$k$-mixing* if there is an indexed family $C_1,\ldots,C_k$ of subsets
 of $V$ with the following properties:
 
 - Each $C_i$ is a chain: any two of its elements are comparable.
 - The chains cover $V$. They need not be disjoint.
-- For every $U\subseteq V$,
+- For every finite $U\subseteq V$,
 
     $$
     |\{i\in\{1,\ldots,k\}:C_i\cap U\ne\varnothing\}|\ge 2\sqrt{|U|}.
     $$
 
-## Depends on
+Here $|U|$ is the [number of elements](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md) of $U$, and the root is the
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 
-- [Partially ordered set](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
-- [Cardinality of a finite set](../../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+## Remarks
+
+The following is derived here: a $k$-mixing poset $V$ is finite and has at most $k^2/4$ elements, since every finite
+$U\subseteq V$ has $2\sqrt{|U|}\le k$. So the last condition holds for every $U\subseteq V$. This is not part of the
+formal statement.
 
 ## Sources
 

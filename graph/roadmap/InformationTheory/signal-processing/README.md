@@ -2,6 +2,9 @@
 
 Discrete and continuous signals and linear time-invariant systems, sampling and reconstruction, filtering and frequency response, quantization, modulation and detection.
 
+Mathematics Subject Classification (MSC2020): 94A12.
+
+- [Signals and filters: core results](signals-and-filters-core-results.md)
 - [Filters and frequency response](filters-and-frequency-response/README.md)
 - [Signals and linear time-invariant systems](signals-and-linear-time-invariant-systems/README.md)
 
@@ -15,4 +18,7 @@ Discrete and continuous signals and linear time-invariant systems, sampling and 
 - [Formal hierarchical event-annotation schemas](hierarchical-event-annotation-schemas/README.md)
 - [Blind source separation and independent component analysis](blind-source-separation-and-ica/README.md)
 - [Neural time-frequency and multitaper spectral analysis](neural-time-frequency-and-spectral-analysis/README.md)
+- [Total variation, denoising and graph cuts for image segmentation](denoising-and-segmentation/README.md)
+- [Walsh transforms, cosine bases and time–frequency concentration of signals](orthogonal-functions-for-signals/README.md)
+- [Fuzzy automata, graded gates and approximation of signals](fuzzy-systems/README.md)
 - [Reconstruction from circular window sums](reconstruction-from-circular-window-sums/README.md)

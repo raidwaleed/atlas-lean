@@ -21,23 +21,8 @@ onto $(0, 1)$. The main result, `exists_prefix_eq_of_lStar_near`, is Lemma 5 of 
 the members of $E^*$ with value slightly above $x$ agree with $\varepsilon$ at the indices
 $i \le n$, and those with value slightly below $x$ agree there with $\inf(\varepsilon)$.
 
-The proof first reads off from `tsum_lStarInf_mul_eq` (applied to the unit coefficient
-functions) and `tsum_maxLStarBlock_mul_eq` that $Q_k = \omega^{k+1}$ with $\omega = Q_0$ and that
-the maximal block starting at $s$ has value $\omega^s$. Then:
-
-* if a block sum $\alpha$ has all its blocks ending before $b$, gluing $\alpha$ below $b$ to
-  members $\eta$ of $E^*$ shifted to start at $b$ gives members of $E^*$ whose values fill the
-  interval from $\sum_{k < b} \alpha_k Q_k$ to $\sum_{k < b} \alpha_k Q_k + \omega^b$; by
-  injectivity every member of $E^*$ with value in that interval is such a gluing;
-* a member of $E^*$ whose first digit different from the maximal block starting at $0$ has index
-  at most $m$ has value below $\sum_{k \le m} (\bar\beta_0)_k Q_k < 1$, since its tail after
-  that digit has value below $\omega^{j+1} = Q_j$.
-
-For values above $x$, and for values below $x$ when $\varepsilon$ has infinite support, we glue
-along an index $b > n$ that no block of $\varepsilon$ runs across. When $\varepsilon$ has last
-nonzero digit $c$, the values below $x$ are gluings at $c + 1$ of $\varepsilon$ with digit
-$c$ lowered by one, and the glued member has value close to $1$, so it starts like the maximal
-block.
+Under the same hypotheses, the weights satisfy $Q_k = Q_0^{k+1}$, and the maximal block
+starting at index $s$ has value $Q_0^s$.
 
 ## References
 
@@ -200,8 +185,9 @@ private theorem unit_mem (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) (j : ℕ)
     simp only [ite_eq_right_iff]
     omega
 
-/-- Members of `E*` have summable series, as their values are positive. -/
-private theorem summable_of_mem {Q : ℕ → ℝ}
+/-- If evaluation at `Q` maps the collection bijectively onto `(0, 1)`, the digit series of
+any member of the collection is summable. -/
+public theorem lStarCollection.summable_of_mem {Q : ℕ → ℝ}
     (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
       (Set.Ioo 0 1)) {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L) :
     Summable fun k => (ε k : ℝ) * Q k := by
@@ -273,7 +259,7 @@ private theorem summable_tsum_lt_one {Q : ℕ → ℝ} (hQ01 : ∀ n, 0 < Q n �
   refine ⟨?_, tsum_nonneg fun k => mul_nonneg (Nat.cast_nonneg _) (hQ01 k).1.le, ?_⟩
   · by_cases h0 : τ = 0
     · simp [h0]
-    · exact summable_of_mem hbij ⟨h0, J, hτ⟩
+    · exact lStarCollection.summable_of_mem hbij ⟨h0, J, hτ⟩
   · by_cases h0 : τ = 0
     · simp [h0]
     · exact (hbij.mapsTo ⟨h0, J, hτ⟩).2
@@ -300,7 +286,7 @@ private theorem eq_glue_of_mem (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q 
   obtain ⟨η, hη, hηt⟩ := hbij.surjOn ht
   simp only at hηt
   obtain ⟨hη0, J, hJ⟩ := hη
-  have hval := (tsum_glue hgeom α η b (summable_of_mem hbij ⟨hη0, J, hJ⟩)).2
+  have hval := (tsum_glue hgeom α η b (lStarCollection.summable_of_mem hbij ⟨hη0, J, hJ⟩)).2
   rw [hηt, mul_div_cancel₀ _ hω.ne', add_sub_cancel] at hval
   have hmem : glue b α η ∈ lStarCollection L := by
     refine ⟨fun h0 => hη0 (funext fun i => ?_), _, isLStarBlockSum_glue hα hI hJ⟩
@@ -309,8 +295,10 @@ private theorem eq_glue_of_mem (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q 
   refine ⟨η, ⟨hη0, J, hJ⟩, heq, ?_⟩
   rw [hηt, mul_div_cancel₀ _ hω.ne', add_sub_cancel]
 
-/-- A block sum splits at an index `b` that no block runs across. -/
-private theorem tsum_split (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ}
+/-- For a list of length at least two with nonzero head and fundamental weights `Q`, a block
+sum splits at any index `b` that no block crosses. The evaluation of the shifted tail lies in
+`[0, 1)` and occurs with factor `Q 0 ^ b`. -/
+public theorem IsLStarBlockSum.tsum_split (hL : 2 ≤ L.length) (he : L.getD 0 0 ≠ 0) {Q : ℕ → ℝ}
     (hQ : StrictAnti Q) (hQ01 : ∀ n, 0 < Q n ∧ Q n < 1)
     (hbij : Set.BijOn (fun ε : ℕ → ℕ => ∑' k, (ε k : ℝ) * Q k) (lStarCollection L)
       (Set.Ioo 0 1)) {I : Set (ℕ × ℕ)} {η : ℕ → ℕ} (hη : IsLStarBlockSum L I η) {b : ℕ}
@@ -413,7 +401,7 @@ private theorem exists_eq_maxLStarBlock_of_near_one (hL : 2 ≤ L.length) (he : 
     by_contra h2
     have := hcov p hp (by omega) (by omega)
     omega
-  obtain ⟨hsplit, -, hlt⟩ := tsum_split hL he hQ hQ01 hbij hI hfree
+  obtain ⟨hsplit, -, hlt⟩ := IsLStarBlockSum.tsum_split hL he hQ hQ01 hbij hI hfree
   have hhead : ∑ k ∈ range (j + 1), (η k : ℝ) * Q k =
       ∑ k ∈ range j, (maxLStarBlock L 0 k : ℝ) * Q k + (η j : ℝ) * Q j := by
     rw [sum_range_succ]
@@ -510,6 +498,18 @@ private theorem isLStarBlockSum_lower {I : Set (ℕ × ℕ)} {ε : ℕ → ℕ} 
       dsimp only
       omega
 
+/-- If the period has nonzero head, dropping leading zeros preserves admissibility in its real
+digit collection. -/
+public theorem mem_lStarCollection_drop_zero_prefix (he : L.getD 0 0 ≠ 0) {x : ℕ → ℕ}
+    (hx : x ∈ lStarCollection L) {m : ℕ} (hz : ∀ i < m, x i = 0) :
+    (fun i => x (i + m)) ∈ lStarCollection L := by
+  obtain ⟨hne, I, hI⟩ := hx
+  refine ⟨fun e => hne (funext fun i => ?_), _,
+    isLStarBlockSum_shift hI (hI.free_of_zero_below he hz)⟩
+  rcases lt_or_ge i m with h | h
+  · exact hz i h
+  · simpa [Nat.sub_add_cancel h] using congrFun e (i - m)
+
 end Helpers
 
 /-- **Nearby expansions share long prefixes.** Let $L$ be a list of natural numbers of length at
@@ -542,7 +542,7 @@ public theorem exists_prefix_eq_of_lStar_near (L : List ℕ) (hL : 2 ≤ L.lengt
   have hω (b : ℕ) : 0 < Q 0 ^ b := pow_pos (hQ01 0).1 b
   obtain ⟨hε0, I, hI⟩ := hε
   obtain ⟨b, hnb, hb⟩ := exists_free_index hI n
-  obtain ⟨hsplit, hτ0, hτ1⟩ := tsum_split hL he hQ hQ01 hbij hI hb
+  obtain ⟨hsplit, hτ0, hτ1⟩ := IsLStarBlockSum.tsum_split hL he hQ hQ01 hbij hI hb
   have hres := isLStarBlockSum_restrict hI hb
   have hresI : ∀ p ∈ {p ∈ I | p.2 < b}, p.2 < b := fun p hp => hp.2
   have hreseq : ∑ k ∈ range b, ((if k < b then ε k else 0 : ℕ) : ℝ) * Q k =

@@ -22,7 +22,9 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "graph"))
+sys.path.insert(0, str(HERE.parent))
 
+import clean_git_environment  # noqa: E402,F401
 import merge_areas  # noqa: E402
 import preflight  # noqa: E402
 import test_preflight as tp  # noqa: E402
@@ -112,7 +114,7 @@ class Paths(unittest.TestCase):
                            ("scripts/graph/a.py", "scripts"), ("graph/a/b/c.md", "graph"),
                            (".github/merge-areas.json", "workflows"), (".github", "other"),
                            (".agents/skills/a/SKILL.md", "skills"), ("AGENTS.md", "skills"), ("docs", "other"),
-                           ("docs/infra/merging.md", "docs"), ("README.md", "docs"), ("web/a.html", "web"),
+                           ("docs/infra/merging.md", "docs"), ("README.md", "docs"),
                            ("autoform/a.py", "autoform"), ("NOTICE", "other"), ("formalization.yaml", "other")):
             with self.subTest(path=path):
                 self.assertEqual(merge_areas.area_of(path, ENTRIES), area)

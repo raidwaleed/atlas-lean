@@ -4,6 +4,7 @@ Strategy logic and its imperfect-information variant over concurrent game struct
 
 - [Strategy logic](strategy-logic.md)
 - [Satisfiability of strategy logic is highly undecidable](satisfiability-of-strategy-logic-is-highly.md)
+- [Satisfiability of strategy logic on finite models is undecidable](satisfiability-of-strategy-logic-on-finite-models-is-undecidable.md)
 - [Formula](formula-2.md)
 - [All Strategies](all-strategies.md)
 - [To SL](to-sl.md)

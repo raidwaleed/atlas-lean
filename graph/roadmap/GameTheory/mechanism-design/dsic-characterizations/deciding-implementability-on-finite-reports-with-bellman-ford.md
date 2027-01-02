@@ -13,25 +13,18 @@ The full profile already gives a report $b_i$, so $m>0$ without a separate lower
 
 Finally, list the agents and the full report profiles completely and without repetition, list each agent's admissible valuations completely and without repetition (possibly none), and for each agent $i$ and profile $b$ take a positive integer $D_{i,b}$ that makes the scaled gains of that slice integers and an edge list as above. Then Bellman–Ford returns distances on every slice if and only if $f$ is [cyclically monotone](is-cyclically-monotone.md), and if and only if $f$ is implementable. When it does, every report distance is finite, and charging agent $i$ at profile $b$ the distance of $b_i$ divided by $D_{i,b}$ makes $f$ dominant-strategy incentive compatible.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+With $q(v_j) = D p_i(v_j, b_{-i})$, incentive compatibility at this slice is the system of difference constraints $q(v_k) - q(v_j) \le \ell_{jk}$, and $E$ is its constraint graph with an added source joined to every report vertex by an edge of weight $0$. Every vertex is reachable from $m$ and no cycle passes through $m$, so a negative cycle is reachable exactly when some cycle of reports has negative total gain; a closed sequence of reports with negative total gain splits at repeated reports into cycles, one of which is negative. If Bellman–Ford returns distances, reachability first gives a finite integer $d(j)$ at every report. For $j = k$ the constraint is immediate because $\ell_{jj}=0$. For $j \ne k$, $d(j)$ is realized by a walk from $m$; extending that walk by the edge from $j$ to $k$ and using that distances are lower bounds on walk weights gives $d(k) \le d(j) + \ell_{jk}$, and the edge from $m$ gives $d(j) \le 0$. If it returns a witness, summing the incentive constraints along its cycle gives a contradiction, as in the necessity part of Rochet's theorem.
 
-- [Cyclic monotonicity of a social choice rule](is-cyclically-monotone.md)
-- [Dominant-strategy incentive compatibility on the admissible reports](../revelation-principle/is-dominant-strategy-incentive-compatibl.md)
-- [Quasilinear utility](../the-taxation-principle/quasilinear-utility.md)
-- [Bellman–Ford algorithm](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford.md)
-- [Bellman-Ford distance table](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/distances.md)
-- [Reachable negative cycle witness](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/reachable-negative-cycle.md)
+The proof uses [Rochet's characterization of implementability](implementable-rules-are-weakly-monotone-cyclic-monotonicity-characterizes-implem.md), [Bellman-Ford succeeds exactly when no negative cycle is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-distances-iff.md), [Bellman-Ford reports a negative cycle exactly when one is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-negative-cycle-iff.md), [Only unreachable vertices remain at infinite distance](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-eq-none-iff.md), [Bellman-Ford distances are realized by walks](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-realized.md) and [Bellman-Ford distances are lower bounds on walk weights](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-minimal.md).
 
-Proof prerequisites:
+## Remarks
 
-- [Rochet's characterization of implementability](implementable-rules-are-weakly-monotone-cyclic-monotonicity-characterizes-implem.md)
-- [Bellman-Ford succeeds exactly when no negative cycle is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-distances-iff.md)
-- [Bellman-Ford reports a negative cycle exactly when one is reachable](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-returns-negative-cycle-iff.md)
-- [Only unreachable vertices remain at infinite distance](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-eq-none-iff.md)
-- [Bellman-Ford distances are realized by walks](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-realized.md)
-- [Bellman-Ford distances are lower bounds on walk weights](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford-distance-minimal.md)
+- *Implementable.* Two alternatives $x, y$, reports $v_0 = (0, 1)$, $v_1 = (0, 3)$, $v_2 = (0, 4)$ (values at $x$ and $y$), and $f(v_0) = x$, $f(v_1) = f(v_2) = y$. Taking $D=1$, the gains are $\ell_{01} = 3$, $\ell_{02} = 4$, $\ell_{10} = \ell_{20} = -1$ and $\ell_{12} = \ell_{21} = 0$. Bellman–Ford returns the distances $d = (-1, 0, 0)$ for the reports. With the payments $(-1, 0, 0)$, true valuation $v_k$ reporting $v_0, v_1, v_2$ gets utilities $(1, 1, 1)$ for $k = 0$, $(1, 3, 3)$ for $k = 1$ and $(1, 4, 4)$ for $k = 2$, so truthful reporting is optimal; adding $1$ to every payment gives the posted price $1$ for $y$.
+- *Not implementable.* Three alternatives $0, 1, 2$, reports $v_0 = (2, 0, 3)$, $v_1 = (3, 2, 0)$, $v_2 = (0, 3, 2)$ (values at $0, 1, 2$), and $f(v_t) = t$. Take $D=1$. Every closed sequence of two steps through two distinct reports has gain $1$, so $f$ is weakly monotone, but $\ell_{01} + \ell_{12} + \ell_{20} = (2 - 3) + (2 - 3) + (2 - 3) = -3$, and a negative cycle witness for Bellman–Ford is $0 \to 1 \to 2 \to 0$ up to rotation, the only simple negative cycle up to rotation. No payments implement $f$.
+
+The statement uses [Cyclic monotonicity of a social choice rule](is-cyclically-monotone.md), [Dominant-strategy incentive compatibility on the admissible reports](../revelation-principle/is-dominant-strategy-incentive-compatibl.md), [Quasilinear utility](../the-taxation-principle/quasilinear-utility.md), [Bellman–Ford algorithm](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/bellman-ford.md), [Bellman-Ford distance table](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/distances.md) and [Reachable negative cycle witness](../../../ComputerScience/graph-algorithms/shortest-paths/bellman-ford-algorithm/reachable-negative-cycle.md).
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Nonnegativity of power mean polynomials in all numbers of variables reduces to a semialgebraic set
 
-Let $f=\sum_{\lambda}c_\lambda\,p_{\lambda_1}\cdots p_{\lambda_{2d}}$ be a degree-$2d$ symmetric function, a real linear combination of products of power sums indexed by partitions $\lambda=(\lambda_1,\dots,\lambda_{2d})$ of numbers up to $2d$ (zero parts allowed, $p_0=1$). For $n\ge1$ let $f_n$ be the symmetric polynomial in $n$ variables obtained by replacing each power sum $p_{\lambda_i}$ with $\lambda_i>0$ by $\frac1n\sum_{j=1}^n x_j^{\lambda_i}$, and let
+Let $d\ge2$ be an integer. Let $f=\sum_{\lambda}c_\lambda\,p_{\lambda_1}\cdots p_{\lambda_{2d}}$ be a degree-$2d$ symmetric function, a real linear combination of products of power sums indexed by partitions $\lambda=(\lambda_1,\dots,\lambda_{2d})$ of numbers up to $2d$ (zero parts allowed, $p_0=1$). For $n\ge1$ let $f_n$ be the symmetric polynomial in $n$ variables obtained by replacing each power sum $p_{\lambda_i}$ with $\lambda_i>0$ by $\frac1n\sum_{j=1}^n x_j^{\lambda_i}$, and let
 
 $$
 \Phi_f(s,t)=\sum_\lambda c_\lambda\prod_{i:\lambda_i>0}\bigl(s_1t_1^{\lambda_i}+\dots+s_dt_d^{\lambda_i}\bigr),\qquad s,t\in\mathbb R^d.

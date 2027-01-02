@@ -16,15 +16,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. A finite group has equally many real conjugacy classes and real-valued irreducible complex characters
-2. Burnside's congruence between the order and the class number of a group of odd order
-3. Number of conjugacy classes of general linear groups over a finite field by generating functions
-4. Burnside’s character formula for the number of solutions to a product equation with the variables in specified conjugacy classes
-5. Covering numbers of conjugacy classes and the test for a class power to cover the group via class multiplication coefficients
-6. Liebeck–Shalev covering bound for powers of a nonidentity conjugacy class in a finite nonabelian simple group
-7. Pyber's lower bound for the number of conjugacy classes of a finite group
+- A finite group has equally many real conjugacy classes and real-valued irreducible complex characters: [Real conjugacy classes and real-valued irreducible characters of a finite group](../characters-of-finite-groups/irreducible-characters-and-class-functions/real-classes-and-real-characters.md)
+- Burnside's congruence between the order and the class number of a group of odd order: [Burnside's congruence for the class number of a group of odd order](class-number-of-a-finite-group/burnside-congruence-for-odd-order.md)
+- Number of conjugacy classes of general linear groups over a finite field by generating functions: [Class numbers of finite general linear groups via OOZ-qMZVs](../../NumberTheory/zeta-l-functions/multiple-zeta-values/q-analogues-of-multiple-zeta-values/part-01/card-conj-classes-gl-eq-coeff-sum-ooz-qm.md), as an identity of formal power series with q-analogues of multiple zeta values
+- Burnside’s character formula for the number of solutions to a product equation with the variables in specified conjugacy classes: [Character formula for the number of factorisations into elements of given conjugacy classes](../characters-of-finite-groups/irreducible-characters-and-class-functions/factorisations-into-given-classes.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Covering numbers of conjugacy classes and the test for a class power to cover the group via class multiplication coefficients; a part, a special case or a related result is on [Character formula for the number of factorisations into elements of given conjugacy classes](../characters-of-finite-groups/irreducible-characters-and-class-functions/factorisations-into-given-classes.md)
+2. Liebeck–Shalev covering bound for powers of a nonidentity conjugacy class in a finite nonabelian simple group
+3. Pyber's lower bound for the number of conjugacy classes of a finite group
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

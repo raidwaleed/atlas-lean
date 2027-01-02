@@ -2455,6 +2455,20 @@ private lemma blockAt {n m : ℕ} [NeZero n] (p : Fin n → Prop) (a : ℕ)
     rw [show a + (i.val - a) = i.val by omega, Nat.mod_eq_of_lt i.isLt]
   exact e ▸ h v
 
+/-- If `p` holds on each of the fifteen consecutive blocks of 24 rows, it holds on every row. -/
+private lemma allRowsOfBlocks (p : N → Prop)
+    (h : ∀ b : Fin 15, ∀ v : Fin 24, p (Fin.ofNat 360 (24 * b.val + v.val)))
+    (i : N) : p i := by
+  let b : Fin 15 := ⟨i.val / 24, by omega⟩
+  apply blockAt p _ (h b) i <;> dsimp [b] <;> omega
+
+/-- A row table is injective if looking up each entry recovers its row number. -/
+private lemma injective_of_row_lookup {α : Type*} {f : N → α} (lookup : α → ℕ)
+    (h : ∀ i, lookup (f i) = i.val) : Function.Injective f := by
+  apply Function.Injective.of_comp (f := lookup)
+  rw [show lookup ∘ f = Fin.val from funext h]
+  exact Fin.val_injective
+
 private def paSafeP (i : N) : Prop :=
   (∀ j : X, digit (paI i) (digit (pa i) j) = j ∧ digit (pa i) (digit (paI i) j) = j) ∧
     paRev (paKey (digit (pa i))) = i.val
@@ -2509,43 +2523,29 @@ private lemma paSafe336 : ∀ v : Fin 24, paSafeP (Fin.ofNat 360 (336 + v.val)) 
   decide +kernel
 
 private lemma paSafe (i : N) : paSafeP i := by
-  by_cases h0 : i.val < 24
-  · exact blockAt paSafeP 0 paSafe0 i (by omega) (by omega)
-  by_cases h24 : i.val < 48
-  · exact blockAt paSafeP 24 paSafe24 i (by omega) (by omega)
-  by_cases h48 : i.val < 72
-  · exact blockAt paSafeP 48 paSafe48 i (by omega) (by omega)
-  by_cases h72 : i.val < 96
-  · exact blockAt paSafeP 72 paSafe72 i (by omega) (by omega)
-  by_cases h96 : i.val < 120
-  · exact blockAt paSafeP 96 paSafe96 i (by omega) (by omega)
-  by_cases h120 : i.val < 144
-  · exact blockAt paSafeP 120 paSafe120 i (by omega) (by omega)
-  by_cases h144 : i.val < 168
-  · exact blockAt paSafeP 144 paSafe144 i (by omega) (by omega)
-  by_cases h168 : i.val < 192
-  · exact blockAt paSafeP 168 paSafe168 i (by omega) (by omega)
-  by_cases h192 : i.val < 216
-  · exact blockAt paSafeP 192 paSafe192 i (by omega) (by omega)
-  by_cases h216 : i.val < 240
-  · exact blockAt paSafeP 216 paSafe216 i (by omega) (by omega)
-  by_cases h240 : i.val < 264
-  · exact blockAt paSafeP 240 paSafe240 i (by omega) (by omega)
-  by_cases h264 : i.val < 288
-  · exact blockAt paSafeP 264 paSafe264 i (by omega) (by omega)
-  by_cases h288 : i.val < 312
-  · exact blockAt paSafeP 288 paSafe288 i (by omega) (by omega)
-  by_cases h312 : i.val < 336
-  · exact blockAt paSafeP 312 paSafe312 i (by omega) (by omega)
-  have l := i.isLt; exact blockAt paSafeP 336 paSafe336 i (by omega) (by omega)
+  refine allRowsOfBlocks paSafeP (fun b => ?_) i
+  fin_cases b
+  · exact paSafe0
+  · exact paSafe24
+  · exact paSafe48
+  · exact paSafe72
+  · exact paSafe96
+  · exact paSafe120
+  · exact paSafe144
+  · exact paSafe168
+  · exact paSafe192
+  · exact paSafe216
+  · exact paSafe240
+  · exact paSafe264
+  · exact paSafe288
+  · exact paSafe312
+  · exact paSafe336
 
 private def paPerm (i : N) : Equiv.Perm X :=
   packedPerm _ _ (paSafe i).1
 
-private lemma paInj : Function.Injective paPerm := by
-  intro i j h; apply Fin.ext
-  rw [← (paSafe i).2, ← (paSafe j).2]
-  exact congrArg (fun g : Equiv.Perm X => paRev (paKey g)) h
+private lemma paInj : Function.Injective paPerm :=
+  injective_of_row_lookup (fun g : Equiv.Perm X => paRev (paKey g)) (fun i => (paSafe i).2)
 
 private def pbSafeP (i : N) : Prop :=
   (∀ j : Y, digit (pbI i) (digit (pb i) j) = j ∧ digit (pb i) (digit (pbI i) j) = j) ∧
@@ -2601,43 +2601,29 @@ private lemma pbSafe336 : ∀ v : Fin 24, pbSafeP (Fin.ofNat 360 (336 + v.val)) 
   decide +kernel
 
 private lemma pbSafe (i : N) : pbSafeP i := by
-  by_cases h0 : i.val < 24
-  · exact blockAt pbSafeP 0 pbSafe0 i (by omega) (by omega)
-  by_cases h24 : i.val < 48
-  · exact blockAt pbSafeP 24 pbSafe24 i (by omega) (by omega)
-  by_cases h48 : i.val < 72
-  · exact blockAt pbSafeP 48 pbSafe48 i (by omega) (by omega)
-  by_cases h72 : i.val < 96
-  · exact blockAt pbSafeP 72 pbSafe72 i (by omega) (by omega)
-  by_cases h96 : i.val < 120
-  · exact blockAt pbSafeP 96 pbSafe96 i (by omega) (by omega)
-  by_cases h120 : i.val < 144
-  · exact blockAt pbSafeP 120 pbSafe120 i (by omega) (by omega)
-  by_cases h144 : i.val < 168
-  · exact blockAt pbSafeP 144 pbSafe144 i (by omega) (by omega)
-  by_cases h168 : i.val < 192
-  · exact blockAt pbSafeP 168 pbSafe168 i (by omega) (by omega)
-  by_cases h192 : i.val < 216
-  · exact blockAt pbSafeP 192 pbSafe192 i (by omega) (by omega)
-  by_cases h216 : i.val < 240
-  · exact blockAt pbSafeP 216 pbSafe216 i (by omega) (by omega)
-  by_cases h240 : i.val < 264
-  · exact blockAt pbSafeP 240 pbSafe240 i (by omega) (by omega)
-  by_cases h264 : i.val < 288
-  · exact blockAt pbSafeP 264 pbSafe264 i (by omega) (by omega)
-  by_cases h288 : i.val < 312
-  · exact blockAt pbSafeP 288 pbSafe288 i (by omega) (by omega)
-  by_cases h312 : i.val < 336
-  · exact blockAt pbSafeP 312 pbSafe312 i (by omega) (by omega)
-  have l := i.isLt; exact blockAt pbSafeP 336 pbSafe336 i (by omega) (by omega)
+  refine allRowsOfBlocks pbSafeP (fun b => ?_) i
+  fin_cases b
+  · exact pbSafe0
+  · exact pbSafe24
+  · exact pbSafe48
+  · exact pbSafe72
+  · exact pbSafe96
+  · exact pbSafe120
+  · exact pbSafe144
+  · exact pbSafe168
+  · exact pbSafe192
+  · exact pbSafe216
+  · exact pbSafe240
+  · exact pbSafe264
+  · exact pbSafe288
+  · exact pbSafe312
+  · exact pbSafe336
 
 private def pbPerm (i : N) : Equiv.Perm Y :=
   packedPerm _ _ (pbSafe i).1
 
-private lemma pbInj : Function.Injective pbPerm := by
-  intro i j h; apply Fin.ext
-  rw [← (pbSafe i).2, ← (pbSafe j).2]
-  exact congrArg (fun g : Equiv.Perm Y => pbRev (pbKey g)) h
+private lemma pbInj : Function.Injective pbPerm :=
+  injective_of_row_lookup (fun g : Equiv.Perm Y => pbRev (pbKey g)) (fun i => (pbSafe i).2)
 
 private def pcSafeP (i : N) : Prop :=
   (∀ j : Y, digit (pcI i) (digit (pc i) j) = j ∧ digit (pc i) (digit (pcI i) j) = j) ∧
@@ -2693,43 +2679,29 @@ private lemma pcSafe336 : ∀ v : Fin 24, pcSafeP (Fin.ofNat 360 (336 + v.val)) 
   decide +kernel
 
 private lemma pcSafe (i : N) : pcSafeP i := by
-  by_cases h0 : i.val < 24
-  · exact blockAt pcSafeP 0 pcSafe0 i (by omega) (by omega)
-  by_cases h24 : i.val < 48
-  · exact blockAt pcSafeP 24 pcSafe24 i (by omega) (by omega)
-  by_cases h48 : i.val < 72
-  · exact blockAt pcSafeP 48 pcSafe48 i (by omega) (by omega)
-  by_cases h72 : i.val < 96
-  · exact blockAt pcSafeP 72 pcSafe72 i (by omega) (by omega)
-  by_cases h96 : i.val < 120
-  · exact blockAt pcSafeP 96 pcSafe96 i (by omega) (by omega)
-  by_cases h120 : i.val < 144
-  · exact blockAt pcSafeP 120 pcSafe120 i (by omega) (by omega)
-  by_cases h144 : i.val < 168
-  · exact blockAt pcSafeP 144 pcSafe144 i (by omega) (by omega)
-  by_cases h168 : i.val < 192
-  · exact blockAt pcSafeP 168 pcSafe168 i (by omega) (by omega)
-  by_cases h192 : i.val < 216
-  · exact blockAt pcSafeP 192 pcSafe192 i (by omega) (by omega)
-  by_cases h216 : i.val < 240
-  · exact blockAt pcSafeP 216 pcSafe216 i (by omega) (by omega)
-  by_cases h240 : i.val < 264
-  · exact blockAt pcSafeP 240 pcSafe240 i (by omega) (by omega)
-  by_cases h264 : i.val < 288
-  · exact blockAt pcSafeP 264 pcSafe264 i (by omega) (by omega)
-  by_cases h288 : i.val < 312
-  · exact blockAt pcSafeP 288 pcSafe288 i (by omega) (by omega)
-  by_cases h312 : i.val < 336
-  · exact blockAt pcSafeP 312 pcSafe312 i (by omega) (by omega)
-  have l := i.isLt; exact blockAt pcSafeP 336 pcSafe336 i (by omega) (by omega)
+  refine allRowsOfBlocks pcSafeP (fun b => ?_) i
+  fin_cases b
+  · exact pcSafe0
+  · exact pcSafe24
+  · exact pcSafe48
+  · exact pcSafe72
+  · exact pcSafe96
+  · exact pcSafe120
+  · exact pcSafe144
+  · exact pcSafe168
+  · exact pcSafe192
+  · exact pcSafe216
+  · exact pcSafe240
+  · exact pcSafe264
+  · exact pcSafe288
+  · exact pcSafe312
+  · exact pcSafe336
 
 private def pcPerm (i : N) : Equiv.Perm Y :=
   packedPerm _ _ (pcSafe i).1
 
-private lemma pcInj : Function.Injective pcPerm := by
-  intro i j h; apply Fin.ext
-  rw [← (pcSafe i).2, ← (pcSafe j).2]
-  exact congrArg (fun g : Equiv.Perm Y => pcRev (pcKey g)) h
+private lemma pcInj : Function.Injective pcPerm :=
+  injective_of_row_lookup (fun g : Equiv.Perm Y => pcRev (pcKey g)) (fun i => (pcSafe i).2)
 
 private def row (i : N) : Z :=
   (paPerm i, pbPerm i, pcPerm i)
@@ -2807,35 +2779,23 @@ private lemma transG336 : ∀ v : Fin 24, transGP (Fin.ofNat 360 (336 + v.val)) 
   decide +kernel
 
 private lemma transG (i : N) : transGP i := by
-  by_cases h0 : i.val < 24
-  · exact blockAt transGP 0 transG0 i (by omega) (by omega)
-  by_cases h24 : i.val < 48
-  · exact blockAt transGP 24 transG24 i (by omega) (by omega)
-  by_cases h48 : i.val < 72
-  · exact blockAt transGP 48 transG48 i (by omega) (by omega)
-  by_cases h72 : i.val < 96
-  · exact blockAt transGP 72 transG72 i (by omega) (by omega)
-  by_cases h96 : i.val < 120
-  · exact blockAt transGP 96 transG96 i (by omega) (by omega)
-  by_cases h120 : i.val < 144
-  · exact blockAt transGP 120 transG120 i (by omega) (by omega)
-  by_cases h144 : i.val < 168
-  · exact blockAt transGP 144 transG144 i (by omega) (by omega)
-  by_cases h168 : i.val < 192
-  · exact blockAt transGP 168 transG168 i (by omega) (by omega)
-  by_cases h192 : i.val < 216
-  · exact blockAt transGP 192 transG192 i (by omega) (by omega)
-  by_cases h216 : i.val < 240
-  · exact blockAt transGP 216 transG216 i (by omega) (by omega)
-  by_cases h240 : i.val < 264
-  · exact blockAt transGP 240 transG240 i (by omega) (by omega)
-  by_cases h264 : i.val < 288
-  · exact blockAt transGP 264 transG264 i (by omega) (by omega)
-  by_cases h288 : i.val < 312
-  · exact blockAt transGP 288 transG288 i (by omega) (by omega)
-  by_cases h312 : i.val < 336
-  · exact blockAt transGP 312 transG312 i (by omega) (by omega)
-  have l := i.isLt; exact blockAt transGP 336 transG336 i (by omega) (by omega)
+  refine allRowsOfBlocks transGP (fun b => ?_) i
+  fin_cases b
+  · exact transG0
+  · exact transG24
+  · exact transG48
+  · exact transG72
+  · exact transG96
+  · exact transG120
+  · exact transG144
+  · exact transG168
+  · exact transG192
+  · exact transG216
+  · exact transG240
+  · exact transG264
+  · exact transG288
+  · exact transG312
+  · exact transG336
 
 private def Γ :=
   Subgroup.closure (Set.range (fun b : Bool => row (pgen b)))
@@ -2950,16 +2910,9 @@ private lemma inH (g : G) : g ∈ H ↔ ∃ i : Hn, member (hn i) = g := by
   · intro b i; exact ((hCheck i).2.1 b).1
   · intro i; exact (hCheck i).2.2
 
-private noncomputable def stab (b : Bool) (j : Y) : Subgroup G
-    where
-  carrier := {g | action b g j = j}
-  one_mem' := by simp
-  mul_mem' := by
-    intro a c ha hc; change action b (a * c) j = j
-    rw [map_mul, Equiv.Perm.mul_apply, hc]; exact ha
-  inv_mem' := by
-    intro a ha; change action b a⁻¹ j = j; rw [map_inv]
-    exact ((action b a).symm_apply_eq).mpr ha.symm
+private noncomputable def stab (b : Bool) (j : Y) : Subgroup G :=
+  let _ := MulAction.compHom Y (action b)
+  MulAction.stabilizer G j
 
 private lemma stab0 : stab false 0 = H := by
   ext g; obtain ⟨i, rfl⟩ := allG.surjective g; change action false (member i) 0 = 0 ↔ _
@@ -3037,16 +2990,8 @@ private noncomputable def six (b : Bool) : G ≃* alternatingGroup Y := by
 
 private lemma cc (b : Bool) (g : G) (j : Y) :
     (stab b j).map (MulAut.conj g).toMonoidHom = stab b (action b g j) := by
-  ext h; constructor
-  · rintro ⟨u, hu, rfl⟩; change action b (g * u * g⁻¹) (action b g j) = action b g j
-    rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-    simp only [Equiv.Perm.inv_def, Equiv.symm_apply_apply]
-    rw [show action b u j = j from hu]
-  · intro hh; refine ⟨g⁻¹ * h * g, ?_, by change g * (g⁻¹ * h * g) * g⁻¹ = h; group⟩
-    change action b (g⁻¹ * h * g) j = j
-    rw [map_mul, map_mul, map_inv, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
-    change (action b g).symm (action b h (action b g j)) = j
-    rw [show action b h (action b g j) = action b g j from hh, Equiv.symm_apply_apply]
+  let _ := MulAction.compHom Y (action b)
+  exact (MulAction.stabilizer_smul_eq_stabilizer_map_conj g j).symm
 
 private lemma orbit (b : Bool) :
     Set.range (fun g : G => (stab b 0).map (MulAut.conj g).toMonoidHom) =
@@ -3210,19 +3155,11 @@ private lemma gens :
             pe (outer x) = out (1 + ii) 0 0 1 (pe x) :=
   by decide +kernel
 
-private lemma full : G = Subgroup.closure ({paPerm 1, paPerm 2} : Set (Equiv.Perm X)) := by
-  unfold G; congr 1; ext x; constructor
-  · rintro ⟨b, rfl⟩; cases b <;> simp [pgen]
-  · rintro (rfl | h)
-    · exact ⟨false, rfl⟩
-    · exact ⟨true, (Set.mem_singleton_iff.mp h).symm⟩
+private lemma full : G = Subgroup.closure ({paPerm 1, paPerm 2} : Set (Equiv.Perm X)) :=
+  congrArg Subgroup.closure (Bool.range_eq (fun b => paPerm (pgen b)))
 
-private lemma small : H = Subgroup.closure ({member 1, member 303} : Set G) := by
-  unfold H; congr 1; ext x; constructor
-  · rintro ⟨b, rfl⟩; cases b <;> simp [hpgen]
-  · rintro (rfl | h)
-    · exact ⟨false, rfl⟩
-    · exact ⟨true, (Set.mem_singleton_iff.mp h).symm⟩
+private lemma small : H = Subgroup.closure ({member 1, member 303} : Set G) :=
+  congrArg Subgroup.closure (Bool.range_eq (fun b => member (hpgen b)))
 
 private lemma five (b : Bool) (j : Y) : Nonempty (stab b j ≃* alternatingGroup (Fin 5)) := by
   classical

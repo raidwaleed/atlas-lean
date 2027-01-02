@@ -27,7 +27,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Flow in porous media](../../../../../Physics/fluid-mechanics/flow-in-porous-media/README.md)
+- [Flow in porous media](../../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/README.md)
 - [Stampacchia's theorem](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/stampacchia-s-theorem/README.md)
 
 ## Sources

@@ -104,7 +104,6 @@
 - [When should a two-phase control estimate buy unpaired cheap readings?](two-phase-control-precision.md)
 - [Two gap moments can leave two different total scales for a race of exponential clocks](unlabelled-clock-gap-moment-alias.md)
 - [Distinguishability of zero-error block codes](zero-error-confusability.md)
-- [Delsarte's linear programming bound](delsarte-linear-programming-bound.md)
 - [The minimum case-mix imbalance that can erase a positive adjusted contrast](case-mix-reversal-energy.md)
 - [Two imperfect proxy labels recover true rank concordance at known prevalence](double-proxy-rank-recovery.md)
 - [Classifying lifetimes by later exposure creates a spurious survival gap with a unique peak](future-exposure-survival-gap.md)

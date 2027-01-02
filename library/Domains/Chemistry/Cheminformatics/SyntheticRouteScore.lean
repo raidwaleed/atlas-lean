@@ -126,6 +126,36 @@ noncomputable def routeScoreOfReferenceSamples (steps : Finset σ) (inputs : σ 
     (humanRate j) (machineRate j) (amount j) (price j) (sampleMass j) (sampleAmount j) (hne j))
     target
 
+/-- **Route score of an ordered route.** The steps are indexed by `Fin n` in the order in which
+they are carried out, one index per labware setup and cleanup. For step `j`, `inputs j` lists the
+materials that it consumes and `products j` the materials that it makes. The hypotheses are the
+conditions under which the score has its physical meaning:
+
+* the hourly rates `CH` (human) and `CM` (machine) and the target amount are positive, and the
+  times `tH` (human) and `tM` (machine) are nonnegative;
+* for every step and every material, the reference sample has a positive amount;
+* for every input of a step, the mass of its reference sample, its consumed amount and its
+  purchase price are nonnegative;
+* an input that an earlier step lists among its products has purchase price zero.
+
+The mass of such an input is still charged. The converse is not required: an input that no earlier
+step made may have price zero too. The value is that of `routeScoreOfReferenceSamples` over all
+`n` steps, and the result comes with this equation. The formula itself uses only the positive sample
+amounts; the other hypotheses limit which ledgers can be scored, and their names start with `_`.
+They do not check that the listed products were really made, or made in this order. -/
+noncomputable def orderedRouteScore {n : ℕ} (inputs products : Fin n → Finset ι)
+    (tH tM CH CM : Fin n → ℝ) (amount price sampleMass sampleAmount : Fin n → ι → ℝ) (target : ℝ)
+    (_hCH : ∀ j, 0 < CH j) (_hCM : ∀ j, 0 < CM j) (_htH : ∀ j, 0 ≤ tH j) (_htM : ∀ j, 0 ≤ tM j)
+    (hSampleAmount : ∀ j i, 0 < sampleAmount j i)
+    (_hSampleMass : ∀ j, ∀ i ∈ inputs j, 0 ≤ sampleMass j i)
+    (_hAmount : ∀ j, ∀ i ∈ inputs j, 0 ≤ amount j i)
+    (_hPrice : ∀ j, ∀ i ∈ inputs j, 0 ≤ price j i)
+    (_hMadeEarlier : ∀ j, ∀ i ∈ inputs j, (∃ k < j, i ∈ products k) → price j i = 0)
+    (_hTarget : 0 < target) :
+    {s : ℝ // s = routeScoreOfReferenceSamples Finset.univ inputs tH tM CH CM amount price
+      sampleMass sampleAmount (fun j i ↦ (hSampleAmount j i).ne') target} :=
+  ⟨_, rfl⟩
+
 /-- With positive hourly rates, nonnegative human time and zero machine time, the general
 formula gives the human time multiplied by the human-to-machine rate ratio. -/
 theorem timeCost_machineTime_zero (s : Step ι) (hh : 0 < s.humanRate) (hm : 0 < s.machineRate)

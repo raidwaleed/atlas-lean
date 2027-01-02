@@ -52,29 +52,17 @@ theorem leftRight_card_eq (d : Fin n → Fin 4) (m : ℤ) :
         (fun k : Fin n => (pos d k).1 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).1)).card
       = (Finset.univ.filter
         (fun k : Fin n => m + 1 ≤ (pos d k).1 ∧ (pos d (k + 1)).1 ≤ m)).card := by
-  classical
-  set g : Fin n → ℤ := fun k => if m + 1 ≤ (pos d k).1 then (1 : ℤ) else 0 with hg
-  have hshift : (∑ k : Fin n, g (k + 1)) = ∑ k, g k :=
-    Equiv.sum_comp (Equiv.addRight (1 : Fin n)) g
+  let g (k : Fin n) : ℤ := if m + 1 ≤ (pos d k).1 then 1 else 0
   have htel : (∑ k : Fin n, (g (k + 1) - g k)) = 0 := by
-    rw [Finset.sum_sub_distrib, hshift, sub_self]
-  have hper : ∀ k : Fin n, g (k + 1) - g k
-      = (if ((pos d k).1 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).1) then (1 : ℤ) else 0)
-        - (if (m + 1 ≤ (pos d k).1 ∧ (pos d (k + 1)).1 ≤ m) then (1 : ℤ) else 0) := by
-    intro k
-    simp only [hg]
-    split_ifs <;> omega
-  have hsum : (∑ k : Fin n,
-        ((if ((pos d k).1 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).1) then (1 : ℤ) else 0)
-          - (if (m + 1 ≤ (pos d k).1 ∧ (pos d (k + 1)).1 ≤ m) then (1 : ℤ) else 0))) = 0 := by
-    have hcong : (∑ k : Fin n,
-        ((if ((pos d k).1 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).1) then (1 : ℤ) else 0)
-          - (if (m + 1 ≤ (pos d k).1 ∧ (pos d (k + 1)).1 ≤ m) then (1 : ℤ) else 0)))
-        = ∑ k : Fin n, (g (k + 1) - g k) :=
-      Finset.sum_congr rfl (fun k _ => (hper k).symm)
-    rw [hcong]; exact htel
-  rw [Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole, sub_eq_zero] at hsum
-  exact_mod_cast hsum
+    rw [Finset.sum_sub_distrib, sub_eq_zero]
+    exact Equiv.sum_comp (Equiv.addRight (1 : Fin n)) g
+  apply Nat.cast_injective (R := ℤ)
+  rw [Finset.natCast_card_filter, Finset.natCast_card_filter, ← sub_eq_zero,
+    ← Finset.sum_sub_distrib]
+  refine (Finset.sum_congr rfl ?_).trans htel
+  intro k _
+  unfold g
+  split_ifs <;> omega
 
 /-- A closed walk crosses each vertical line `x = m + 1/2` an even number of times. -/
 theorem vertColCross_even (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (m : ℤ) :

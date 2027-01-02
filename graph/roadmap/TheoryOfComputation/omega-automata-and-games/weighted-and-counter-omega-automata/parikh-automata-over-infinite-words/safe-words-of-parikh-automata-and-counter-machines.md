@@ -12,8 +12,7 @@ set $C$ such that:
 ## Depends on
 
 - [Parikh automata over infinite words](parikh-automata-over-infinite-words.md)
-- [Whether a counter machine has an infinite run from some configuration is undecidable](../../../equivalence-of-models/counter-machines/infinite-runs-from-arbitrary-configurations.md), for
-  deterministic counter machines and their configurations
+- [Deterministic counter machines and their configurations](../../../equivalence-of-models/counter-machines/arbitrary-initial-lines-cannot-fake-an-infinite-run-in-the-bounded-simulator.md)
 
 ## Proof depends on
 

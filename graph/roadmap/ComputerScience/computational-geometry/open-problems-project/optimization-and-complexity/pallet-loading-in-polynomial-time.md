@@ -13,7 +13,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-TOPP 55 asks for the complexity of the pallet loading problem (Statement). It credits Tarnowsky with an algorithm that takes time polynomial in the input length for the restricted problem in which the packing has to be a guillotine pattern, one obtained by cutting recursively from edge to edge (Partial and Related Results).
+TOPP 55 asks for the complexity of the pallet loading problem (Statement). It credits Tarnowsky with an algorithm that takes time polynomial in the input length for the restricted problem in which the packing has to be a guillotine pattern, one obtained by cutting recursively from edge to edge (Partial and Related Results). At the cited revision, TOPP 55 lists the unrestricted problem as open, and for the guillotine case it mentions that algebraic methods are used.
 
 ## Sources
 

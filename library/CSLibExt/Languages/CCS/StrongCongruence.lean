@@ -41,24 +41,12 @@ variable {Name : Type*} [DecidableEq Name]
 theorem prefix_congr (action : Label Name) {left right : StaticProcess Name}
     (h : lts.HomBisimilarity left right) :
     lts.HomBisimilarity (.prefix action left) (.prefix action right) := by
-  obtain ⟨relation, hrel, hbisim⟩ := h
-  let lifted : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    (source = .prefix action left ∧ target = .prefix action right) ∨ relation source target
-  refine ⟨lifted, Or.inl ⟨rfl, rfl⟩, ?_⟩
-  apply _root_.Cslib.LTS.IsBisimulation.isSimulation_iff.mpr
-  constructor
-  · intro source target hrel' label next hstep
-    rcases hrel' with ⟨rfl, rfl⟩ | hrel'
-    · cases hstep
-      exact ⟨right, .prefix _ _, Or.inr hrel⟩
-    · obtain ⟨next', hnext', hrel''⟩ := hbisim.isSimulation hrel' label next hstep
-      exact ⟨next', hnext', Or.inr hrel''⟩
-  · intro target source hrel' label next hstep
-    rcases hrel' with ⟨rfl, rfl⟩ | hrel'
-    · cases hstep
-      exact ⟨left, .prefix _ _, Or.inr hrel⟩
-    · obtain ⟨next', hnext', hrel''⟩ := hbisim.flip_isSimulation hrel' label next hstep
-      exact ⟨next', hnext', Or.inr hrel''⟩
+  -- Unfold bisimilarity once: each prefix can only step to its continuation.
+  have fixed := (bisimulationStep (lts (Name := Name)) lts).map_gfp
+  rw [bisimulationStep_gfp] at fixed
+  apply fixed.le _ _
+  intro label
+  constructor <;> intro next step <;> cases step <;> exact ⟨_, .prefix _ _, h⟩
 
 /-- Lift two relations through nondeterministic choice. -/
 inductive ChoiceLift
@@ -203,44 +191,20 @@ theorem parallel_congr {left₁ left₂ right₁ right₂ : StaticProcess Name}
 
 /-- Nondeterministic choice is commutative up to strong bisimilarity. -/
 theorem choice_comm (left right : StaticProcess Name) :
-    lts.HomBisimilarity (.choice left right) (.choice right left) := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = .choice left right ∧ target = .choice right left
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep
-    exact ⟨next, choice_step_iff.mpr hstep.symm, Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep
-    exact ⟨next, choice_step_iff.mpr hstep.symm, Or.inl rfl⟩
+    lts.HomBisimilarity (.choice left right) (.choice right left) :=
+  HomBisimilarity.of_image_eq <| funext fun _ => Set.ext fun _ =>
+    choice_step_iff.trans (or_comm.trans choice_step_iff.symm)
 
 /-- Termination is a left identity for choice. -/
 theorem choice_nil_left (process : StaticProcess Name) :
-    lts.HomBisimilarity (.choice .nil process) process := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = .choice .nil process ∧ target = process
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep
-    rcases hstep with hnil | hstep
-    · exact False.elim (nil_no_step hnil)
-    · exact ⟨next, hstep, Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    exact ⟨next, .choiceRight hstep, Or.inl rfl⟩
+    lts.HomBisimilarity (.choice .nil process) process :=
+  HomBisimilarity.of_image_eq <| funext fun _ => Set.ext fun _ =>
+    choice_step_iff.trans (or_iff_right nil_no_step)
 
 /-- Choice is idempotent up to strong bisimilarity. -/
 theorem choice_self (process : StaticProcess Name) :
-    lts.HomBisimilarity (.choice process process) process := by
-  let equation : StaticProcess Name → StaticProcess Name → Prop := fun source target =>
-    source = .choice process process ∧ target = process
-  refine ⟨EquationClosure equation, Or.inr ⟨rfl, rfl⟩,
-    equationClosure_isBisimulation ?_ ?_⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    rw [choice_step_iff] at hstep
-    exact ⟨next, hstep.elim id id, Or.inl rfl⟩
-  · rintro source target action next ⟨rfl, rfl⟩ hstep
-    exact ⟨next, .choiceLeft hstep, Or.inl rfl⟩
+    lts.HomBisimilarity (.choice process process) process :=
+  HomBisimilarity.of_image_eq <| funext fun _ => Set.ext fun _ =>
+    choice_step_iff.trans or_self_iff
 
 end Cslib.CCS.StaticProcess

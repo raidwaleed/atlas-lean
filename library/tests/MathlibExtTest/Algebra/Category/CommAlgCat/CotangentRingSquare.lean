@@ -104,6 +104,7 @@ def targetCoordinate : KaehlerDifferential.Coefficient S Q S →ₗ[S] S :=
 theorem targetCoordinate_differential : targetCoordinate targetDifferential = 1 := by
   rw [← targetBasis_differential]
   simp [targetCoordinate]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 theorem groundSquare_differential :
     KaehlerDifferential.coefficientMapOfRingSquare groundSquare sourceDifferential =
@@ -153,6 +154,7 @@ def sourceCoordinate : KaehlerDifferential.Coefficient ℤ P ℤ →ₗ[ℤ] ℤ
 theorem sourceCoordinate_differential : sourceCoordinate sourceDifferential = 1 := by
   rw [← sourceBasis_differential]
   simp [sourceCoordinate]
+  simp [Finsupp.lapply, Finsupp.applyAddHom, Finsupp.single_apply]
 
 /-- The element killed by the actual square is itself nonzero in the source differential module. -/
 theorem sourceFourDifferential_ne_zero :

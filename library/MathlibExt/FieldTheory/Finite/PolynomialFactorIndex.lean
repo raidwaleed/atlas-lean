@@ -37,15 +37,10 @@ private lemma count_parts {n : ℕ} (d : Ix n → ℕ) (j : Ix n) :
 
 private noncomputable def profiles (n : ℕ) : Nat.Partition n ≃ Profile n := by
   classical
-  let h (P : Nat.Partition n) : ∑ j : Ix n, j.val * P.parts.count j.val = n := by
-    calc
-      _ = ∑ j ∈ Finset.Icc 1 n, j * P.parts.count j := Finset.sum_coe_sort ..
-      _ = P.parts.sum := by
-        rw [Finset.sum_multiset_count_of_subset P.parts (Finset.Icc 1 n) (by
-          intro j hj; have hj' := Multiset.mem_toFinset.mp hj
-          exact Finset.mem_Icc.mpr ⟨P.parts_pos hj', P.le_of_mem_parts hj'⟩)]
-        exact Finset.sum_congr rfl fun _ _ => Nat.mul_comm ..
-      _ = n := P.parts_sum
+  let h (P : Nat.Partition n) : ∑ j : Ix n, j.val * P.parts.count j.val = n :=
+    (Finset.sum_coe_sort _ fun j => j * P.parts.count j).trans <|
+      (Finset.sum_congr rfl fun _ _ => Nat.mul_comm ..).trans
+        (Finset.mem_finsuppAntidiag.mp P.toFinsuppAntidiag_mem_finsuppAntidiag).1
   let make (d : Profile n) : Nat.Partition n := {
     parts := ∑ j : Ix n, Multiset.replicate (d.val j) j.val
     parts_pos := by
@@ -75,37 +70,31 @@ private noncomputable abbrev layer (f : K[X]) (j : ℕ) :=
   (primeFactors f).filter (fun h => order f h = j)
 private noncomputable abbrev piece (f : K[X]) (j : ℕ) := ∏ h ∈ layer f j, h
 
-private theorem properties {f h : K[X]} (hf : f.Monic) (hh : h ∈ primeFactors f) :
-    Irreducible h ∧ h.Monic ∧ h ∣ f := (Polynomial.mem_normalizedFactors_iff hf.ne_zero).mp
-      (mem_primeFactors.mp hh)
-
 private theorem piece_monic {f : K[X]} (hf : f.Monic) (j : ℕ) : (piece f j).Monic :=
-  monic_prod_of_monic _ _ fun _ hh => (properties hf (Finset.mem_filter.mp hh).1).2.1
+  monic_prod_of_monic _ _ fun _ hh => ((Polynomial.mem_normalizedFactors_iff hf.ne_zero).mp
+    (mem_primeFactors.mp (Finset.mem_filter.mp hh).1)).2.1
 
-private theorem piece_fac {f : K[X]} (hf : f.Monic) (j : ℕ) :
-    fac (piece f j) = (layer f j).val := by
-  let S := layer f j
-  change normalizedFactors (S.prod id) = S.val
-  rw [← Finset.prod_val]
-  rw [normalizedFactors_prod_eq _ (fun h hh => (properties hf (Finset.mem_filter.mp hh).1).1)]
-  refine (Multiset.map_congr rfl (fun h hh => ?_)).trans (Multiset.map_id _)
-  exact (normalize_eq_self_iff_monic (properties hf (Finset.mem_filter.mp hh).1).1.ne_zero).mpr
-    (properties hf (Finset.mem_filter.mp hh).1).2.1
+private theorem piece_fac (f : K[X]) (j : ℕ) : fac (piece f j) = (layer f j).val := by
+  have hm {h : K[X]} (hh : h ∈ (layer f j).val) := mem_primeFactors.mp (Finset.mem_filter.mp hh).1
+  change normalizedFactors ((layer f j).prod id) = _
+  rw [← Finset.prod_val, normalizedFactors_prod_eq _ fun h hh =>
+    irreducible_of_normalized_factor h (hm hh)]
+  exact (Multiset.map_congr rfl fun h hh => normalize_normalized_factor h (hm hh)).trans
+    (Multiset.map_id _)
 
-private theorem order_bounds {f : K[X]} (hf : f.Monic) {h : K[X]} (hm : h ∈ primeFactors f) :
+private theorem order_bounds {f h : K[X]} (hm : h ∈ primeFactors f) :
     order f h ∈ Finset.Icc 1 f.natDegree := by
-  have hs := Finset.sum_multiset_map_count (fac f) natDegree
-  rw [toFinset_normalizedFactors, sum_natDegree_normalizedFactors] at hs
-  have hle := Finset.single_le_sum (f := fun p => order f p • p.natDegree)
-    (fun _ _ => Nat.zero_le _) hm
-  have hd := (properties hf hm).1.natDegree_pos
+  have hc := Multiset.card_nsmul_le_sum (s := (fac f).map natDegree) (a := 1)
+    (Multiset.forall_mem_map_iff.mpr fun p hp =>
+      (irreducible_of_normalized_factor p hp).natDegree_pos)
+  rw [sum_natDegree_normalizedFactors, Multiset.card_map, smul_eq_mul, mul_one] at hc
   exact Finset.mem_Icc.mpr ⟨Multiset.count_pos.mpr (mem_primeFactors.mp hm),
-    (Nat.le_mul_of_pos_right _ hd).trans (hle.trans_eq hs.symm)⟩
+    (Multiset.count_le_card ..).trans hc⟩
 
 private theorem products {f : K[X]} (hf : f.Monic) :
     (∏ j : Ix f.natDegree, piece f j.val ^ j.val) = f ∧
       (∏ j : Ix f.natDegree, piece f j.val) = radical f := by
-  have fit := fun h (hh : h ∈ primeFactors f) => order_bounds hf hh
+  have fit := fun h (hh : h ∈ primeFactors f) => order_bounds hh
   constructor
   · rw [Finset.prod_coe_sort (Finset.Icc 1 f.natDegree) (fun j => piece f j ^ j)]
     calc
@@ -128,64 +117,41 @@ private theorem valid {f : K[X]} (hf : f.Monic) :
   refine ⟨fun j => ⟨piece_monic hf _,
     (squarefree_iff_nodup_normalizedFactors (piece_monic hf _).ne_zero).mpr ?_⟩,
     fun i j hij => ?_, (products hf).1⟩
-  · rw [← fac, piece_fac hf]; exact Finset.nodup _
+  · rw [← fac, piece_fac]; exact Finset.nodup _
   · apply IsRelPrime.prod_left; intro x hx; apply IsRelPrime.prod_right; intro y hy
     obtain ⟨hx, hxi⟩ := Finset.mem_filter.mp hx; obtain ⟨hy, hyj⟩ := Finset.mem_filter.mp hy
     apply pairwise_primeFactors_isRelPrime hx hy; intro he
     exact hij (Subtype.ext (hxi.symm.trans ((congrArg (order f) he).trans hyj)))
 
-private theorem order_product {ι : Type*} (s : Finset ι) (g : ι → K[X]) (w : ι → ℕ)
-    (hg : ∀ i ∈ s, (g i).Monic) (h : K[X]) :
-    order (∏ i ∈ s, g i ^ w i) h = ∑ i ∈ s, w i * order (g i) h := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [order, fac]
-  | @insert i s hi ih =>
-    rw [Finset.prod_insert hi, Finset.sum_insert hi, order, fac, normalizedFactors_mul
-      (pow_ne_zero _ (hg i (Finset.mem_insert_self ..)).ne_zero)
-      (Finset.prod_ne_zero_iff.mpr fun j hj =>
-        pow_ne_zero _ (hg j (Finset.mem_insert_of_mem hj)).ne_zero),
-      Multiset.count_add, normalizedFactors_pow, Multiset.count_nsmul]
-    exact congrArg (_ + ·) (ih fun j hj => hg j (Finset.mem_insert_of_mem hj))
-
 private theorem unique {f : K[X]} (hf : f.Monic) {g : Ix f.natDegree → K[X]} (hg : Valid f g) :
     g = fun j => piece f j.val := by
   classical
   obtain ⟨hm, hr, hprod⟩ := hg
-  have total (h : K[X]) : order f h = ∑ i, i.val * order (g i) h :=
-    by
-      conv_lhs => rw [← hprod]
-      exact order_product Finset.univ g Subtype.val (fun i _ => (hm i).1) h
+  have total (h : K[X]) : order f h = ∑ i, i.val * order (g i) h := by
+    conv_lhs => rw [← hprod]
+    refine (congrArg (Multiset.count h) (normalizedFactors_multiset_prod _ ?_)).trans ?_
+    · exact fun h₀ => let ⟨i, _, hi⟩ := Multiset.mem_map.mp h₀
+        pow_ne_zero _ (hm i).1.ne_zero hi
+    · rw [Multiset.map_map]
+      exact Multiset.count_sum'.trans (by simp [normalizedFactors_pow])
+  have nodup i := (squarefree_iff_nodup_normalizedFactors (hm i).1.ne_zero).mp (hm i).2
   have atIndex {i} {h : K[X]} (hh : h ∈ fac (g i)) : order f h = i.val := by
-    rw [total, Finset.sum_eq_single i]
-    · have hd := (squarefree_iff_nodup_normalizedFactors (hm i).1.ne_zero).mp (hm i).2
-      rw [order, Multiset.count_eq_one_of_mem hd hh, mul_one]
-    · intro j _ hj; have hdis := disjoint_normalizedFactors (hr hj)
-      have hnot : h ∉ fac (g j) := fun hj' => (Multiset.disjoint_left.mp hdis) hj' hh
-      rw [order, Multiset.count_eq_zero.mpr hnot, mul_zero]
-    · simp
+    rw [total, Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun j _ hj => ?_, order,
+      Multiset.count_eq_one_of_mem (nodup i) hh, mul_one]
+    rw [order, Multiset.count_eq_zero.mpr fun hj' =>
+      Multiset.disjoint_left.mp (disjoint_normalizedFactors (hr hj)) hj' hh, mul_zero]
   funext j
-  apply eq_of_monic_of_associated (hm j).1 (piece_monic hf _)
-  apply (associated_iff_normalizedFactors_eq_normalizedFactors (hm j).1.ne_zero
-    (piece_monic hf _).ne_zero).mpr
-  change fac (g j) = fac (piece f j.val); rw [piece_fac hf]
-  have hd := (squarefree_iff_nodup_normalizedFactors (hm j).1.ne_zero).mp (hm j).2
-  apply (Multiset.Nodup.ext hd (Finset.nodup _)).mpr; intro h
-  change h ∈ fac (g j) ↔ h ∈ layer f j.val; rw [layer, Finset.mem_filter]
-  constructor
-  · intro hh; have eq := atIndex hh
-    have pos : 0 < order f h := eq.symm ▸ (Finset.mem_Icc.mp j.prop).1
-    exact ⟨mem_primeFactors.mpr (Multiset.count_pos.mp pos), eq⟩
-  · rintro ⟨hmem, eq⟩
-    have someI : ∃ i, h ∈ fac (g i) := by
-      by_contra! contra
-      have hz : order f h = 0 := by
-        rw [total]; apply Finset.sum_eq_zero; intro i _
-        rw [order, Multiset.count_eq_zero.mpr (contra i), mul_zero]
-      exact (Multiset.count_pos.mpr (mem_primeFactors.mp hmem)).ne' hz
-    obtain ⟨i, hi⟩ := someI
-    have hij : i = j := Subtype.ext ((atIndex hi).symm.trans eq)
-    exact hij ▸ hi
+  refine eq_of_monic_of_associated (hm j).1 (piece_monic hf _)
+    ((associated_iff_normalizedFactors_eq_normalizedFactors (hm j).1.ne_zero
+      (piece_monic hf _).ne_zero).mpr (.trans ?_ (piece_fac f j).symm))
+  refine (Multiset.Nodup.ext (nodup j) (Finset.nodup _)).mpr fun h => ?_
+  rw [Finset.mem_val, Finset.mem_filter, mem_primeFactors]
+  refine ⟨fun hh => ⟨Multiset.count_pos.mp ((Finset.mem_Icc.mp j.prop).1.trans_eq
+    (atIndex hh).symm), atIndex hh⟩, fun ⟨hmem, eq⟩ => ?_⟩
+  obtain ⟨i, _, hi⟩ := Finset.exists_ne_zero_of_sum_ne_zero
+    ((total h).symm.trans_ne (Multiset.count_ne_zero.mpr hmem))
+  have hi := Multiset.count_ne_zero.mp (right_ne_zero_of_mul hi)
+  exact Subtype.ext ((atIndex hi).symm.trans eq) ▸ hi
 
 private abbrev Mon (K : Type*) [Field K] (n : ℕ) := {f : K[X] // f.Monic ∧ f.natDegree = n}
 
@@ -230,12 +196,8 @@ private theorem tail_bound (K : Type*) [Field K] [Finite K] [DecidableEq K] (n k
   classical
   have : Finite (Profile n) := Finite.of_equiv (Nat.Partition n) (profiles n)
   let _ := Fintype.ofFinite (Short n k)
-  let fm (j : ℕ) : Finite (Mon K j) := Finite.of_equiv (Fin j → K) (coords K j).symm
-  let fs (d : Short n k) : Finite (∀ j, Mon K (d.val.val j)) := by
-    let _ (j : Ix n) : Finite (Mon K (d.val.val j)) := fm _
-    infer_instance
-  let _ (d : Short n k) : Fintype (∀ j, Mon K (d.val.val j)) := Fintype.ofFinite _
-  let _ : Fintype (Data K n k) := by unfold Data; infer_instance
+  have (j : ℕ) : Finite (Mon K j) := Finite.of_equiv (Fin j → K) (coords K j).symm
+  let _ (d : Short n k) := Fintype.ofFinite (∀ j, Mon K (d.val.val j))
   have mono : Function.Injective (encode (K := K) (n := n) (k := k)) := by
     intro a b h; apply Subtype.ext
     exact (decode_encode a).symm.trans ((congrArg (fun z : Data K n k =>
@@ -245,16 +207,13 @@ private theorem tail_bound (K : Type*) [Field K] [Finite K] [DecidableEq K] (n k
   have hp : Nat.card (Short n k) ≤ Nat.card (Nat.Partition n) :=
     (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective).trans_eq
       (Nat.card_congr (profiles n).symm)
-  calc
-    _ ≤ ∑ _d : Short n k, Nat.card K ^ (n - k) := by
-      apply Finset.sum_le_sum; intro d _; rw [Nat.card_pi]
-      calc
-        _ = ∏ j, Nat.card K ^ d.val.val j := Finset.prod_congr rfl fun j _ =>
-          (Nat.card_congr (coords K _)).trans (by simp [Nat.card_fun])
-        _ = _ := Finset.prod_pow_eq_pow_sum ..
-        _ ≤ _ := Nat.pow_le_pow_right Nat.card_pos d.prop
-    _ = Nat.card (Short n k) * Nat.card K ^ (n - k) := by simp [Nat.card_eq_fintype_card]
-    _ ≤ _ := Nat.mul_le_mul_right _ hp
+  refine (Finset.sum_le_card_nsmul _ _ (Nat.card K ^ (n - k)) fun d _ => ?_).trans ?_
+  · have hc (j : ℕ) : Nat.card (Mon K j) = Nat.card K ^ j :=
+      (Nat.card_congr (coords K j)).trans (by simp [Nat.card_fun])
+    simp only [Nat.card_pi, hc, Finset.prod_pow_eq_pow_sum]
+    exact Nat.pow_le_pow_right Nat.card_pos d.prop
+  · rw [Finset.card_univ, ← Nat.card_eq_fintype_card]
+    exact Nat.mul_le_mul_right _ hp
 
 end Polynomial.FactorIndex
 

@@ -12,5 +12,5 @@ The weight depends on the prime, not its exponent: $\Lambda(2)=\Lambda(4)=\Lambd
 
 ## In Mathlib
 
-- [`ArithmeticFunction.vonMangoldt_apply_prime`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean#L89 "ArithmeticFunction.vonMangoldt_apply_prime") — on a prime the weight is its logarithm.
-- [`ArithmeticFunction.vonMangoldt_apply_pow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean#L86 "ArithmeticFunction.vonMangoldt_apply_pow") — raising an argument to a positive power does not change its weight.
+- [`ArithmeticFunction.vonMangoldt_apply_prime`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean#L92 "ArithmeticFunction.vonMangoldt_apply_prime") — on a prime the weight is its logarithm.
+- [`ArithmeticFunction.vonMangoldt_apply_pow`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ArithmeticFunction/VonMangoldt.lean#L89 "ArithmeticFunction.vonMangoldt_apply_pow") — raising an argument to a positive power does not change its weight.

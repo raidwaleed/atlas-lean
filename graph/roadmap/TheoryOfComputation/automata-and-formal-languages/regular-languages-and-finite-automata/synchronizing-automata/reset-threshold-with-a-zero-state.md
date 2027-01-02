@@ -15,13 +15,16 @@ An automaton with a zero state is synchronizing if and only if $0$ can be reache
 
 ## Expansion
 
-A good expansion credits the known bound to a source with its exact location, and adds a page with automata
-that attain it.
+A good expansion credits the known bound to a source with its exact location.
 
 ## Depends on
 
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
 - [Reset threshold](reset-threshold.md)
+
+## Related topics
+
+- [Automata with a zero state attaining the reset bound](zero-state-automata-attaining-the-reset-bound.md): the bound is sharp for every $n$
 
 ## Sources
 

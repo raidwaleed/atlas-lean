@@ -31,7 +31,7 @@ additive agents with at most nine goods; this is progress on the four-agent case
 ## Proof depends on
 
 - [EFX exists for two agents with arbitrary monotone valuations](fair-division-frontiers/efx-allocations-charity-and-counterexamples/efx-two-agents-monotone-valuations.md)
-- [Complete EFX allocations exist for three additive agents](../not-yet-classified/part-02/exists-is-complete-partial-efxpredicate.md)
+- [Complete EFX allocations exist for three additive agents](fair-division-frontiers/efx-allocations-charity-and-counterexamples/efx-exists-three-additive-agents.md)
 - [Reduction of three-agent strong EFX to distinct bundle values](efx-nondegenerate-reduction.md)
 
 ## Sources

@@ -328,7 +328,7 @@ private lemma population (x : I → ZMod p) (N J : ℕ) (C : ℝ)
       h'.trans (by gcongr; exact_mod_cast hh)
     unfold M at e
     rw [exp_add, exp_add, exp_nat_mul, exp_log pp,
-      show (2:ℝ)*p*log N = p*(2*log N) by ring, exp_nat_mul, exp_nat_mul _ J,
+      show (2:ℝ)*p*log N = p*(2*log N) by ring, exp_nat_mul, exp_nat_mul J _,
       exp_log (by positivity), two_mul (log _), exp_add, exp_log (by positivity), ← sq] at e
     apply (mul_le_mul_iff_left₀ (show 0 < ((N : ℝ) ^ 2)^p by positivity)).mp
     refine e.trans ((mul_le_mul_of_nonneg_right aux' (by positivity)).trans_eq ?_); ring
@@ -413,7 +413,7 @@ private lemma low [Nonempty I] (x : I × Fin d → ZMod p) {J K : ℕ} {u : ℝ}
   have e : k ≤ K := by
     refine hb _ _ hN (ha.1.trans (one_sub_le_exp_neg _)) (ha.2.trans ?_)
     apply exp_le_exp.mp
-    rw [exp_nat_mul (log _) (threshold J p), exp_log (Nat.cast_pos.mpr hN), threshold,
+    rw [exp_nat_mul (threshold J p) (log _), exp_log (Nat.cast_pos.mpr hN), threshold,
       pow_add, pow_mul (↑N : ℝ) 2, mul_comm ((N : ℝ) ^ limExp J p)]
     have b := exp_le_pow_mul_card_typeClass hN.ne' (profile t)
     rw [ZMod.card, ← size] at b

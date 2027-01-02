@@ -9,16 +9,17 @@ $$
 I^{(n)}=\bigcap_{j=1}^{t} P_j^{(n)}.
 $$
 
-## Depends on
+More generally, let $I$ be any radical ideal of any commutative ring $R$ with identity,
+and let $n\geq0$. Then $I^{(n)}$, defined by the same convention over all minimal primes
+of $I$, is the intersection of the ideals $P^{(n)}$ over the same primes $P$; there may
+be infinitely many of them. For $I=R$ there are none, and both sides are $R$. This
+extension is derived here.
 
-- [The symbolic power of a prime ideal](symbolic-power.md)
+## Informally uses
+
 - [Radical of an ideal](../radical-of-ideal.md)
 - [Noetherian ring](../../../../noetherian-and-artinian-rings/noetherian-ring.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../radical-intersection-primes.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-
-## Proof depends on
-
 - [Saturation of a submodule at a submonoid](../../../../ideals-and-constructions/localization-of-rings-and-modules/localization-of-ideals-and-submodules/localized-at.md)
 - [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../../../../noetherian-and-artinian-rings/associated-primes-of-modules/minimal-primes-associated.md)
 

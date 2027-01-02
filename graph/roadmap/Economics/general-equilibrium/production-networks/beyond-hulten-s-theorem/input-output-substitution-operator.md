@@ -17,6 +17,9 @@ When producer $k$ has a CES technology with elasticity $\theta_k$, it states tha
 ## Depends on
 
 - [Nested-CES economy in standard form](nested-ces-economy-in-standard-form.md)
+- [Input-output matrix of prices and an allocation](input-output-matrix-of-an-allocation.md)
+- [Leontief inverse of prices and an allocation](leontief-inverse-of-an-allocation.md)
+- [Input-output covariance under a producer's row](input-output-covariance.md)
 
 ## Proof depends on
 

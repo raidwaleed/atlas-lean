@@ -46,21 +46,23 @@ namespace WeierstrassCurve.Affine
 /-- The tangent space to a nonsingular point of an affine Weierstrass curve is
 one-dimensional, realised over the dual numbers.
 
-At a point `(x₀, y₀)` on a curve with nonzero discriminant, there is a nonzero
+At a nonsingular point `(x₀, y₀)` of the curve, there is a nonzero
 direction `v` such that a dual-number lift of the point lies on the base-changed
 curve exactly when its infinitesimal part is a scalar multiple of `v`.
 The direction is the tangent direction `(F_y, -F_x)`, a quarter-turn of the
-gradient `(F_x, F_y)` of the Weierstrass equation. -/
+gradient `(F_x, F_y)` of the Weierstrass equation.
+
+The case of a curve with nonzero discriminant and a point satisfying its equation is a
+special case: such a point is nonsingular by `equation_iff_nonsingular_of_Δ_ne_zero`. -/
 public theorem exists_ne_zero_forall_equation_dualNumber_iff
-    {k : Type u} [Field k] (W : WeierstrassCurve.Affine k) (hΔ : W.Δ ≠ 0)
-    (x₀ y₀ : k) (h₀ : W.Equation x₀ y₀) :
+    {k : Type u} [Field k] (W : WeierstrassCurve.Affine k)
+    (x₀ y₀ : k) (h₀ : W.Nonsingular x₀ y₀) :
     ∃ v : k × k, v ≠ 0 ∧
       ∀ x y : DualNumber k, x.fst = x₀ → y.fst = y₀ →
         ((W.map (algebraMap k (DualNumber k))).Equation x y ↔
           ∃ c : k, x.snd = c * v.1 ∧ y.snd = c * v.2) := by
   classical
-  obtain ⟨-, hgrad⟩ := (W.nonsingular_iff' x₀ y₀).mp
-    ((W.equation_iff_nonsingular_of_Δ_ne_zero hΔ).mp h₀)
+  obtain ⟨-, hgrad⟩ := (W.nonsingular_iff' x₀ y₀).mp h₀
   refine ⟨(2 * y₀ + W.a₁ * x₀ + W.a₃,
     -(W.a₁ * y₀ - (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄))), ?_, ?_⟩
   · intro h
@@ -70,7 +72,7 @@ public theorem exists_ne_zero_forall_equation_dualNumber_iff
     · exact h1 hy
   · intro x y hx hy
     subst hx hy
-    have h₀' := (W.equation_iff' _ _).mp h₀
+    have h₀' := (W.equation_iff' _ _).mp h₀.1
     have hiff : ∀ z : DualNumber k, z = 0 ↔ z.fst = 0 ∧ z.snd = 0 := fun z =>
       ⟨fun h => by subst h; exact ⟨rfl, rfl⟩, fun h => TrivSqZeroExt.ext h.1 h.2⟩
     have key : (W.map (algebraMap k (DualNumber k))).toAffine.Equation x y ↔

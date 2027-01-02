@@ -24,45 +24,49 @@ example : toPoint ((1, 3), (5, 2)) = ((-2 : ℝ), (3 : ℝ)) := by
 
 example (s : Seg) : segPoints s = SimpleGraph.Segment (toPoint s.1) (toPoint s.2) := rfl
 
-private def input (n : ℕ) (es : Edges) := bitEncode ((n, es) : TwoDirRecognitionInstance)
-
-private def edge := input 2 [(0, 1)]
-private def left := delimit (pack 0 ((0, 1), (0, 0)))
-private def corner := left ++ delimit (pack 1 ((1, 1), (0, 1)))
+private def edge : TwoDirRecognitionInstance := (2, [(0, 1)])
+private def left : ℕ × Box ℕ := (0, ((0, 1), (0, 0)))
+private def corner : Cert := [left, (1, ((1, 1), (0, 1)))]
 
 -- Closed segments can meet at a shared endpoint, overlap or coincide.
-example : verify (edge, corner) = true := by decide
-example : verify (input 2 [(1, 0)], left ++ delimit (pack 1 ((0, 2), (0, 0)))) = true := by
-  decide
-example : verify (edge, left ++ delimit (pack 1 ((0, 1), (0, 0)))) = true := by decide
+example : Check edge corner := by decide
+example : Check (2, [(1, 0)]) [left, (1, ((0, 2), (0, 0)))] := by decide
+example : Check edge [left, (1, ((0, 1), (0, 0)))] := by decide
 
 -- The same contact must be rejected on a nonedge, and a listed edge cannot be missed.
-example : verify (input 2 [], corner) = false := by decide
-example : verify (edge, left ++ delimit (pack 1 ((0, 1), (1, 1)))) = false := by decide
-example : verify (edge, left) = false := by decide
+example : ¬ Check (2, []) corner := by decide
+example : ¬ Check edge [left, (1, ((0, 1), (1, 1)))] := by decide
+example : ¬ Check edge [left] := by decide
 
 -- A point and a box of positive area both fail the axis segment test.
-example : verify (edge, left ++ delimit (pack 1 ((0, 0), (0, 0)))) = false := by decide
-example : verify (edge, left ++ delimit (pack 1 ((0, 1), (0, 1)))) = false := by decide
+example : ¬ Check edge [left, (1, ((0, 0), (0, 0)))] := by decide
+example : ¬ Check edge [left, (1, ((0, 1), (0, 1)))] := by decide
 
 -- Isolated vertices need no records, even with a large binary vertex count.
-example : verify (input 0 [], []) = true := by decide
-example : verify (input 65536 [(0, 1)], corner) = true := by decide
+example : Check (0, []) [] := by decide
+example : Check (65536, [(0, 1)]) corner := by decide
 
--- The payload [false] decodes to two, both for matching and for detecting duplicates
--- against the canonical encoding [false, true].
+-- The payload [false] decodes to two, as the canonical encoding [false, true] does, so the check
+-- sees the decoded numbers both for matching and for detecting duplicates.
 private def rawEdge := delimit (delimit [false] ++ [true])
-private def upper := delimit (pack 2 ((0, 1), (0, 0))) ++ delimit (pack 1 ((1, 1), (0, 1)))
+private def upper : Cert := [(2, ((0, 1), (0, 0))), (1, ((1, 1), (0, 1)))]
 
-example : verify (delimit [true, true] ++ rawEdge, upper) = true := by decide
-example : verify (input 3 [(2, 1)] ++ rawEdge, upper) = false := by decide
+example : bitDecode (delimit [true, true] ++ rawEdge) =
+    some ((3, [(2, 1)]) : TwoDirRecognitionInstance) := by decide
+example : bitDecode (bitEncode ((3, [(2, 1)]) : TwoDirRecognitionInstance) ++ rawEdge) =
+    some ((3, [(2, 1), (2, 1)]) : TwoDirRecognitionInstance) := by decide
+example : Check (3, [(2, 1)]) upper := by decide
+example : ¬ Check (3, [(2, 1), (2, 1)]) upper := by decide
 
--- Malformed graphs, truncated input and a truncated row frame.
-example : verify (input 2 [(0, 1), (1, 0)], corner) = false := by decide
-example : verify (input 2 [(0, 1), (0, 1)], corner) = false := by decide
-example : verify (input 1 [(0, 1)], corner) = false := by decide
-example : verify (input 1 [(0, 0)], left) = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (input 0 [], [true]) = false := by decide
+-- Malformed graphs.
+example : ¬ Check (2, [(0, 1), (1, 0)]) corner := by decide
+example : ¬ Check (2, [(0, 1), (0, 1)]) corner := by decide
+example : ¬ Check (1, [(0, 1)]) corner := by decide
+example : ¬ Check (1, [(0, 0)]) [left] := by decide
+
+-- A truncated input and a truncated certificate fail to decode, and the input is rejected.
+example : twoDirRecognitionDec [true] = false := by
+  simp [twoDirRecognitionDec, show bitDecode (α := TwoDirRecognitionInstance) [true] = none from rfl]
+example : bitDecode (α := Cert) [true] = none := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition

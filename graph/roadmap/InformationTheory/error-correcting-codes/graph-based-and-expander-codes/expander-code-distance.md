@@ -4,7 +4,7 @@ Let $G$ be a simple graph and let $L$ and $R$ be finite sets of its vertices, th
 
 ## Remarks
 
-The source's claims beyond the statement above. Guruswami, Rudra and Sudan derive both a dimension lower bound and a distance bound for bipartite expanders with expansion loss below one half (Theorem 11.3.6, p. 213). Their proof (pp. 213–214) takes the unique neighbours from Lemma 11.3.4 (p. 212), which is part 2 of the [unique-neighbour lemma](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/spectral-expansion-and-connectivity/unique-neighbour-lemma.md).
+The source's claims beyond the statement above. Guruswami, Rudra and Sudan derive both a dimension lower bound and a distance bound for bipartite expanders with expansion loss below one half (Theorem 11.3.6, p. 213). Write $n = \lvert L \rvert$ and $\lvert R \rvert = n - \kappa$, where $\kappa$ is not the cutoff $k$ above. The $n - \kappa$ parity checks give $\dim_{\mathbb{F}_2} C \ge \kappa$. Suppose that every left vertex has degree $c \ge 1$ and that every nonempty $S \subseteq L$ with $\lvert S \rvert \le \gamma n$ has at least $c(1 - \varepsilon) \lvert S \rvert$ right neighbours, where $\gamma \ge 0$ and $\varepsilon < 1/2$. Then the statement above applies with $k = \gamma n$, and the minimum distance of $C$ is at least $\lfloor \gamma n \rfloor + 1$, which is $\gamma n + 1$ when $\gamma n$ is an integer. Their proof (pp. 213–214) takes the unique neighbours from Lemma 11.3.4 (p. 212), which is part 2 of the [unique-neighbour lemma](../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/spectral-expansion-and-connectivity/unique-neighbour-lemma.md).
 
 ## Sources
 

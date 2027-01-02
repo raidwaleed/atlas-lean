@@ -2,6 +2,9 @@
 
 Spectral objects and spectral sequences, their pages and convergence, and the spectral sequences of filtered and double complexes.
 
+Mathematics Subject Classification (MSC2020): 18G40.
+
+- [Spectral sequences of filtered complexes and hyperderived functors: core results](spectral-sequences-of-filtered-core-results.md)
 - [Spectral sequence pages and indexing](pages-and-indexing.md)
 - [Differential positions in nonnegative bidegrees](differential-positions-in-nonnegative-bidegrees.md)
 - [Spectral sequences of filtered complexes](spectral-sequences-of-filtered-complexes/README.md)

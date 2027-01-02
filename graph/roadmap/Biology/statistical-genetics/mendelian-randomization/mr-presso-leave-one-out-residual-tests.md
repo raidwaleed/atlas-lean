@@ -18,7 +18,7 @@ Repeating this $K$ times, the empirical $P$-value is the fraction of draws with 
 
 $$D = 100 \times \frac{\hat\beta_{\mathrm{raw}} - \hat\beta_{\mathrm{corr}}}{\lvert \hat\beta_{\mathrm{corr}} \rvert}.$$
 
-Its null is built by keeping the $n_o$ outliers and replacing the non-outlier set with $n - 2n_o$ variants resampled with replacement from the non-outliers. This keeps $n - n_o$ variants, and the estimate is recomputed 10,000 times.
+Its null is built by keeping the $n_o$ outliers and replacing the non-outlier set with $n - 2n_o$ variants resampled with replacement from the non-outliers. This keeps $n - n_o$ variants, and the estimate is recomputed 10,000 times. The construction needs $2n_o \le n$, the resampled part is nonempty only if $2n_o < n$, and $D$ needs $\hat\beta_{\mathrm{corr}} \ne 0$ (assumed here; source not consulted).
 
 ## Depends on
 
@@ -27,7 +27,7 @@ Its null is built by keeping the $n_o$ outliers and replacing the non-outlier se
 
 ## Expansion
 
-Without pleiotropy, $\Gamma_j = \beta\gamma_j$ up to sampling noise, so each held-out residual has the spread implied by the standard errors alone, which is exactly what the simulated null draws. A variant with a direct effect $\alpha_j \ne 0$ inflates its own residual by about $\alpha_j^2$. Leaving it out of $\hat\beta_{-j}$ keeps it from pulling the line towards itself. The global test is thus a parametric-bootstrap analogue of Cochran's $Q$ for heterogeneity of ratio estimates.
+Without pleiotropy, $\Gamma_j = \beta\gamma_j$ up to sampling noise, so each held-out residual varies with the sampling errors of variant $j$ and also with the sampling error of the fitted slope $\hat\beta_{-j}$. The simulated null is drawn conditionally on the fitted slopes and leaves out the second source, so it is not the exact null law of the observed statistic; a precise $\hat\beta_{-j}$ makes this particular error small. A variant with a direct effect $\alpha_j \ne 0$ inflates its own residual by about $\alpha_j^2$. Leaving it out of $\hat\beta_{-j}$ keeps it from pulling the line towards itself. The global test is thus a parametric-bootstrap analogue of Cochran's $Q$ for heterogeneity of ratio estimates.
 
 ## Sources
 

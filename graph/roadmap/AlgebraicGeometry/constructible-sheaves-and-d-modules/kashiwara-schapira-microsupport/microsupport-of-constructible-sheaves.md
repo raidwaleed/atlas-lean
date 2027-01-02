@@ -4,7 +4,7 @@ A bounded complex of sheaves $F$ on a real analytic (or complex analytic) manifo
 
 **Theorem (Kashiwara–Schapira).**
 
-1. Let $X$ be a real analytic manifold of dimension $n$, $\mathbf{k}$ a Noetherian ring, and $F \in D^b(\mathbf{k}_X)$. Then $F$ is weakly $\mathbb{R}$-constructible (there exists a locally finite subanalytic stratification $X = \bigsqcup_\alpha X_\alpha$ such that each $\mathcal{H}^j(F)|_{X_\alpha}$ is locally constant) if and only if $\operatorname{SS}(F)$ is contained in a closed conic subanalytic isotropic (hence Lagrangian, by involutivity on the smooth locus of its support) subset of $T^*X$; in particular, for any $\mu$-stratification (or Whitney stratification) adapted to $F$,
+1. Let $X$ be a real analytic manifold of dimension $n$, $\mathbf{k}$ a Noetherian ring, and $F \in D^b(\mathbf{k}_X)$. Then $F$ is weakly $\mathbb{R}$-constructible (there exists a locally finite subanalytic stratification $X = \bigsqcup_\alpha X_\alpha$ such that each $\mathcal{H}^j(F)|_{X_\alpha}$ is locally constant) if and only if $\operatorname{SS}(F)$ is contained in a closed conic subanalytic isotropic subset of $T^*X$; in particular, for any $\mu$-stratification (or Whitney stratification) adapted to $F$,
 
 $$
 \operatorname{SS}(F) \subseteq \bigcup_\alpha T^*_{X_\alpha} X.

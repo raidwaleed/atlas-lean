@@ -6,6 +6,7 @@
 - [Some values of the Perrin sequence at negative indices](perrin-neg-small-values.md)
 - [Perrin numbers that are squares of Perrin numbers](perrin-sequence-eq-sq-iff.md)
 - [Negative-index Perrin numbers equal to plus or minus a Perrin square](perrin-neg-eq-pm-perrin-sequence-sq.md)
+- [Perrin double](perrin-double.md)
 - [No positive-index Perrin number is the square of a negative-index one](perrin-sequence-ne-perrin-neg-sq.md)
 - [Negative-index Perrin numbers equal to plus or minus a negative-index Perrin square](perrin-neg-eq-pm-perrin-neg-sq.md)
 - [The only zero of the two-sided Perrin sequence](perrin-zero-unique.md)

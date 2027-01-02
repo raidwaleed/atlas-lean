@@ -370,6 +370,10 @@ theorem eagerReserveRevenue_le_toReal_bound (h0 : ∀ i, ν i (Iio 0) = 0)
     ofReal_eagerReserveRevenue_of_isRegular ν h0 hreg hr]
   exact lintegral_sum_eagerReserve_pay_le ν h0 hreg hr
 
+private instance : Nonempty {ρ : ℝ // 0 ≤ ρ} := ⟨⟨0, le_rfl⟩⟩
+
+private instance {n : ℕ} : Nonempty {r : Fin n → ℝ // 0 ≤ r} := ⟨⟨0, le_rfl⟩⟩
+
 /-- **AR is a genuine least upper bound for regular laws**, with no finite-mean hypothesis. The
 real benchmark `anonymousReserveBenchmark (Measure.pi ν)` (a real supremum) is the least upper bound
 of the expected revenues of the eager auctions with a common reserve `ρ ≥ 0`. -/

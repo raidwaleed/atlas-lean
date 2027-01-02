@@ -5,6 +5,10 @@ of future light rays orthogonal to the surface both contract initially. The Penr
 theorem turns this local condition into a limit on how far a light ray can be continued.
 Its conclusion concerns affine parameter, not a divergence of curvature.
 
+Mathematics Subject Classification (MSC2020): 83C75.
+
+- [Spacetime singularities and cosmic censorship: core results](spacetime-singularities-and-cosmic-core-results.md)
+
 ## From trapping to incompleteness
 
 The roadmap separates the geometric and causal problems in the proof. The local

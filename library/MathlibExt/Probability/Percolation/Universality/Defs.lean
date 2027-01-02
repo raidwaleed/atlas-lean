@@ -232,8 +232,8 @@ noncomputable def boxCrossingInf (μ : Measure (ConfigSpace (Sym2 (Site 2))))
   sInf (boxCrossingProbabilities μ ρ n0)
 
 /-- The box-crossing property with aspect ratio `ρ > 1`: for some `n₀`, the probabilities of
-crossing all translates of `⌊ρn⌋ × n` rectangles in the long direction, `n ≥ n₀`, are bounded
-below by a positive constant. -/
+crossing all translates of `⌊ρn⌋ × n` and `n × ⌊ρn⌋` rectangles in the long direction, `n ≥ n₀`,
+are bounded below by a positive constant. -/
 def BoxCrossingProperty (μ : Measure (ConfigSpace (Sym2 (Site 2)))) (ρ : ℝ) : Prop :=
   1 < ρ ∧ ∃ n0 : ℕ, 0 < boxCrossingInf μ ρ n0
 

@@ -14,7 +14,7 @@ then stays at the current world.
 
 ## Proof depends on
 
-- [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
+- [Monomodal memory logic satisfiability is undecidable](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md)
 - [Every memory-logic formula has an equivalent formula in proper normal form](memory-logic-proper-normal-form-equivalent.md)
 - [The global bridge translation preserves memory satisfiability in one direction](global-bridge-satisfiability-undecidable-proof/memory-satisfiability-reduces-to-global-bridge-satisfiability.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
@@ -25,7 +25,7 @@ then stays at the current world.
 $s$-worlds up to one step more than the modal depth of the input. In the intended encoding,
 remember adds an edge from the current world to an $s$-world, and known tests $\Diamond s$.
 The global operator adds the edge without moving the evaluation world.
-The construction starts from [monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md)
+The construction starts from [monomodal memory logic satisfiability](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md)
 in proper normal form, which tests whether a world is already known before applying
 remember (§3, Definition 6, p. 5).
 

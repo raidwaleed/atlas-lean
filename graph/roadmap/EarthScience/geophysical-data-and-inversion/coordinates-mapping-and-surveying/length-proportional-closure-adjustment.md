@@ -51,16 +51,6 @@ $$
 
 At BM 19, $c_5=-0.015$ ft and $\hat H_5=136.457-0.015=136.442$ ft, the known elevation. The observed closing elevation was high, so the corrected points beyond the start are lower in this example.
 
-## Depends on
-
-- [Differential leveling run between benchmarks](differential-leveling-run.md)
-
-## Proof depends on
-
-- [Differential leveling run between benchmarks](differential-leveling-run.md)
-- [Last term of a sum over a range](../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-succ.md)
-- [Multiplying a finite sum by a constant](../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md)
-
 ## Sources
 
 - U.S. Navy, *Engineering Aid 2*, NAVEDTRA 14071, Nonresident Training Course (January 1994), chapter 7: “Adjusting Intermediate Bench Mark Elevations,” pp. 7-5–7-6, for the correction as error of closure times the distance from the starting to the intermediate benchmark over the distance from the starting to the closing benchmark, the assumption that errors occurred progressively along the line, the rule that corrections are subtracted when the observed closing elevation exceeds the known one, and the BM 16 example ($0.015\times440/2140=0.003$, $134.851-0.003=134.848$); Fig. 7-4, p. 7-5, for the readings and sight distances. Online transcription: [Calculating the Allowable Error](https://www.tpub.com/inteng/7b.htm), which carries the end of the adjustment section.

@@ -13,14 +13,6 @@ A set is *super pr-sparse* if it is super pr-sparse via some such $f$.
 
 The source's claims beyond the statement above. Kalmurzayev, Bazhenov and Iskakov adapt the super sparse sets of Ambos-Spies, used by Downey and Nies, to primitive recursive reductions (Section 3).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. S. Kalmurzayev, N. A. Bazhenov and A. M. Iskakov, "Undecidability of the degree structure of primitive recursive $m$-reducibility", *Journal of Logic and Computation* 35(4), article exae074, 2025, doi:10.1093/logcom/exae074; read in arXiv:2311.15253v1, titled "A note on the degree structure of primitive recursive m-reducibility", <https://arxiv.org/abs/2311.15253v1>: Section 3, Definition 3.1.

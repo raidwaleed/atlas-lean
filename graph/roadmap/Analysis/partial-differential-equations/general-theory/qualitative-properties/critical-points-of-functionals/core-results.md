@@ -26,6 +26,7 @@ It also uses these results, which belong to other subjects (codes in brackets). 
 - Brezis–Lieb lemma on the defect in Fatou's lemma (28A25)
 - Rabinowitz's saddle point and linking theorems (47J30)
 - Nehari manifold and existence of least energy critical points (47J30)
+- Linking theorem and the Benci–Rabinowitz theorem for indefinite functionals (58E05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

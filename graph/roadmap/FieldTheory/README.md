@@ -20,4 +20,7 @@ For a course sequence with examples and exercises, follow the
 - [Galois theory](galois-theory/README.md)
 - [Finite fields](finite-fields/README.md)
 - [Field extensions and algebraic closure](extensions-and-closure/README.md)
+- [Generalisations of fields](generalisations-of-fields/README.md)
+- [Rings and fields with a derivation or an endomorphism](derivations-and-endomorphisms-of-fields/README.md)
+- [Henselian, p-adically closed and spherically complete fields](valued-and-topological-fields/README.md)
 - [Transcendental extensions and function fields](transcendental-extensions/README.md)

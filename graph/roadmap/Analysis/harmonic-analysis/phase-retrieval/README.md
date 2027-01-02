@@ -27,6 +27,8 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Stable Gabor phase retrieval in Gaussian shift-invariant spaces](shift-invariant-space-gabor-phase-retrieval.md)
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Infinite-dimensional stable phase retrieval in function spaces](infinite-dimensional-stable-phase-retrieval-in-function-spaces.md)
+- [A small-ball criterion for stable phase retrieval](small-ball-criterion-for-stable-retrieval.md)
+- [Gaussian spans give stable phase retrieval in real finite-exponent Lebesgue spaces](gaussian-spans-for-stable-phase-retrieval.md)
 - [Projective incidence variety for complex phase retrieval](phase-retrieval-incidence-variety.md)
 - [A nonzero matrix gives a nonzero column polynomial](nonzero-matrix-incidence-polynomial.md)
 - [Fourier transform of a Gabor intensity slice of a compactly supported signal](compact-gabor-frequency-slice.md)

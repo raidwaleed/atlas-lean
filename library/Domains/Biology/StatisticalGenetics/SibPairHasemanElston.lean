@@ -420,7 +420,8 @@ private theorem gaussian_variances {Γ : Type*} [MeasurableSpace Γ] {ν : Measu
   have hdmem : ∀ i, MemLp (fun ω => d ω i) 2 ν := fun i => by
     have h4 := (hDG i).memLp (p := 2 * 2) (ENNReal.mul_ne_top (by simp) (by simp))
     simpa [d, squaredDifferences, Real.norm_eq_abs, Real.rpow_two, sq_abs,
-      ENNReal.mul_div_cancel_right] using h4.norm_rpow_div 2
+      ENNReal.mul_div_cancel_right] using
+      h4.norm_rpow_div (q := 2) (.inr two_ne_zero) ENNReal.ofNat_ne_top
   have hXmem : ∀ i, MemLp (fun ω => centered x i / (∑ j, centered x j ^ 2) * d ω i) 2 ν :=
     fun i => (hdmem i).const_mul _
   have hindep : Set.Pairwise (↑(Finset.univ : Finset (Fin n))) fun i j =>

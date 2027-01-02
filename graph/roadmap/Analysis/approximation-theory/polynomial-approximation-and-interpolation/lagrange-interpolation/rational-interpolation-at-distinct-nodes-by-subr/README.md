@@ -2,10 +2,13 @@
 
 Given values at distinct elements of a field, a bound on the numerator and denominator degrees can force uniqueness without guaranteeing existence. The denominator must not vanish at a node. The articles below describe the algebraic test for existence and give an explicit formula from the node values.
 
-- [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md)
+- [Uniqueness of a bounded-degree rational interpolant](uniqueness-of-the-interpolating-rational-function.md)
 - [The Euclidean criterion for rational interpolation at distinct nodes](euclidean-criterion-for-rational-interpolation.md)
 - [Polynomial equality from agreement at distinct nodes](polynomial-equality-at-distinct-nodes.md)
 - [Reconstructing a rational interpolant from a subresultant](subresultant-reconstruction.md)
+- [The interpolation subresultant with fixed degree slots](interpolation-subresultant-determinant.md)
+- [The numerator sum over node subsets](interpolation-numerator-sum.md)
+- [Node values of the interpolation numerator sum](node-values-of-the-interpolation-numerator-sum.md)
 - [Sylvester’s single sum for the interpolation subresultant](subresultant-single-sum.md)
 - [The interpolation cofactor determinant](interpolation-cofactor-determinant.md)
 - [The denominator sum over node subsets](interpolation-denominator-sum.md)

@@ -69,7 +69,7 @@ private theorem integral_exp_mul_eq {F : ℂ → ℂ} {R : NNReal}
     refine intervalIntegral.integral_congr fun θ _ => ?_
     have he : Complex.exp ((θ : ℂ) * Complex.I) ≠ 0 := Complex.exp_ne_zero _
     simp only [deriv_circleMap, circleMap_zero, sub_zero, smul_eq_mul, one_div, inv_pow, mul_pow]
-    rw [neg_mul, Complex.exp_neg, Complex.exp_nat_mul]
+    rw [neg_mul, Complex.exp_neg, Complex.exp_natCast_mul]
     field_simp
   have hfac := hps.factorial_smul 1 n
   rw [← iteratedDeriv_eq_iteratedFDeriv, cauchyPowerSeries_apply, hcirc] at hfac
@@ -130,20 +130,20 @@ private theorem fourierCoeffOn_trace {F : ℂ → ℂ}
     (hps : ∀ R : NNReal, 0 < R → (R : ℝ) < 1 →
       HasFPowerSeriesOnBall F (cauchyPowerSeries F 0 R) 0 R)
     (hclosed : ContinuousOn F (Metric.closedBall 0 1)) (n : ℕ) :
-    fourierCoeffOn Real.two_pi_pos (fun θ : ℝ => F (Complex.exp ((θ : ℂ) * Complex.I))) n =
+    AddCircle.fourierCoeffOn Real.two_pi_pos (fun θ : ℝ => F (Complex.exp ((θ : ℂ) * Complex.I))) n =
       Complex.wimanTaylorCoefficient F n := by
   have hpi : (π : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
-  have hint : (∫ x in (0 : ℝ)..2 * π, fourier (-(n : ℤ)) (x : AddCircle (2 * π - 0)) •
+  have hint : (∫ x in (0 : ℝ)..2 * π, AddCircle.fourier (-(n : ℤ)) (x : AddCircle (2 * π - 0)) •
       F (Complex.exp ((x : ℂ) * Complex.I))) =
       ∫ θ in (0 : ℝ)..2 * π, Complex.exp (-(n : ℂ) * ((θ : ℂ) * Complex.I)) *
         F (Complex.exp ((θ : ℂ) * Complex.I)) := by
     refine intervalIntegral.integral_congr fun x _ => ?_
-    simp only [fourier_coe_apply, smul_eq_mul]
+    simp only [AddCircle.fourier_coe_apply, smul_eq_mul]
     congr 2
     push_cast
     field_simp
     ring
-  rw [fourierCoeffOn_eq_integral, hint, integral_exp_mul_trace hps hclosed n, Complex.real_smul]
+  rw [AddCircle.fourierCoeffOn_eq_integral, hint, integral_exp_mul_trace hps hclosed n, Complex.real_smul]
   push_cast
   simp only [sub_zero]
   field_simp
@@ -152,8 +152,8 @@ private theorem fourierCoeffOn_trace {F : ℂ → ℂ}
 -- terms vanishing by periodicity.
 private theorem fourierCoeffOn_iteratedDeriv {g : ℝ → ℂ} {k : ℕ} (hg : ContDiff ℝ k g)
     (hper : Function.Periodic g (2 * π)) {n : ℤ} (hn : n ≠ 0) :
-    ∀ j ≤ k, (Complex.I * n) ^ j * fourierCoeffOn Real.two_pi_pos g n =
-      fourierCoeffOn Real.two_pi_pos (iteratedDeriv j g) n := by
+    ∀ j ≤ k, (Complex.I * n) ^ j * AddCircle.fourierCoeffOn Real.two_pi_pos g n =
+      AddCircle.fourierCoeffOn Real.two_pi_pos (iteratedDeriv j g) n := by
   intro j
   induction j with
   | zero => intro _; simp
@@ -199,7 +199,7 @@ public theorem darboux_taylor_coefficient_isLittleO (F : ℂ → ℂ) (k : ℕ)
   -- The Fourier coefficients of the `k`-th derivative of the trace tend to zero: Riemann–Lebesgue
   -- for its continuous lift to the circle.
   have : Fact (0 < 2 * π) := ⟨Real.two_pi_pos⟩
-  have hRL : Tendsto (fun n : ℤ => fourierCoeffOn Real.two_pi_pos (iteratedDeriv k g) n) cofinite
+  have hRL : Tendsto (fun n : ℤ => AddCircle.fourierCoeffOn Real.two_pi_pos (iteratedDeriv k g) n) cofinite
       (𝓝 0) := by
     have h := RiemannLebesgue.tendsto_fourierCoeff_cofinite_of_continuous
       (g := C1FourierSummable.liftPeriodicContinuousMap (periodic_iteratedDeriv hper k)
@@ -212,7 +212,7 @@ public theorem darboux_taylor_coefficient_isLittleO (F : ℂ → ℂ) (k : ℕ)
   -- `(i (n + 1))^k aₙ₊₁` is the `(n + 1)`-th Fourier coefficient of the `k`-th derivative.
   have hkey : ∀ n : ℕ, (Complex.I * (((n + 1 : ℕ) : ℤ) : ℂ)) ^ k *
       Complex.wimanTaylorCoefficient F (n + 1) =
-      fourierCoeffOn Real.two_pi_pos (iteratedDeriv k g) ((n + 1 : ℕ) : ℤ) := by
+      AddCircle.fourierCoeffOn Real.two_pi_pos (iteratedDeriv k g) ((n + 1 : ℕ) : ℤ) := by
     intro n
     rw [← fourierCoeffOn_trace hps hclosed (n + 1)]
     exact fourierCoeffOn_iteratedDeriv htrace hper (by omega) k le_rfl

@@ -7,6 +7,12 @@ and $g(p(s,v))=v$ for each $s \in S$ and $v \in V$ (PutGet).
 Fischer, Hu and Pacheco state that $p$ then satisfies PutTwice, that is,
 $p(p(s,v),v)=p(s,v)$ for all $s \in S$ and $v \in V$ (not read; unverified).
 
+## Proof sketch
+
+By PutGet, and then by GetPut at the source $p(s,v)$,
+
+$$p(p(s,v),v) = p(p(s,v),g(p(s,v))) = p(s,v).$$
+
 ## Depends on
 
 - [Well-behaved and very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)

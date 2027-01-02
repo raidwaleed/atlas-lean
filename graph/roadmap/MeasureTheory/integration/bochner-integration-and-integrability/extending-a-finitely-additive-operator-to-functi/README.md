@@ -12,5 +12,5 @@ A simple function gives a finite recipe: apply the operator for each fibre to it
 
 ## In Mathlib
 
-- [`MeasureTheory.L1.setToL1`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/SetToL1/L1.lean#L72 "MeasureTheory.L1.setToL1") — continuous extension to L¹.
-- [`MeasureTheory.L1.SimpleFunc.setToL1S`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/SetToL1/SimpleFunc.lean#L64 "MeasureTheory.L1.SimpleFunc.setToL1S") — the operator on integrable simple functions.
+- [`MeasureTheory.L1.setToL1`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Integral/SetToL1/L1.lean#L72 "MeasureTheory.L1.setToL1") — continuous extension to L¹.
+- [`MeasureTheory.L1.SimpleFunc.setToL1S`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Integral/SetToL1/SimpleFunc.lean#L64 "MeasureTheory.L1.SimpleFunc.setToL1S") — the operator on integrable simple functions.

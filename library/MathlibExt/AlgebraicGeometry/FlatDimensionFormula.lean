@@ -18,21 +18,26 @@ public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 # The dimension formula for flat morphisms, and codimension-one points over a Dedekind base
 
 * `AlgebraicGeometry.ringKrullDim_stalk_eq_add_of_flat`: for a flat morphism `f : X ⟶ Y` with
-  noetherian local rings, `dim 𝒪_{X,x} = dim 𝒪_{Y,f x} + dim 𝒪_{X,x} / m_{f x} 𝒪_{X,x}`, from
+  `𝒪_{X,x}` noetherian, `dim 𝒪_{X,x} = dim 𝒪_{Y,f x} + dim 𝒪_{X,x} / m_{f x} 𝒪_{X,x}`, from
   Mathlib's `Ideal.height_eq_height_add_of_liesOver_of_hasGoingDown` (flat maps have going down);
+  `𝒪_{Y,f x}` is then noetherian by faithfully flat descent;
 * `AlgebraicGeometry.ringKrullDim_stalk_quotient_eq_zero_iff`: the local ring of the fibre at `x`
   has dimension `0` if and only if `x` is a generic point of its fibre, through
   `Scheme.fromSpecStalk`;
-* over a Dedekind domain `R`, for `g : X ⟶ Spec R` flat and locally of finite type and `x` over a
-  nonzero prime: `dim 𝒪_{X,x} = 1 + dim 𝒪_{X,x} / m_{g x} 𝒪_{X,x}`
+* over a noetherian domain `R` of dimension at most one (for example a Dedekind domain), for
+  `g : X ⟶ Spec R` flat and locally of finite type and `x` over a nonzero prime:
+  `dim 𝒪_{X,x} = 1 + dim 𝒪_{X,x} / m_{g x} 𝒪_{X,x}`
   (`ringKrullDim_stalk_eq_one_add_of_isDedekindDomain`); `x` has codimension `1` if and only if it
   is a generic point of its fibre (`ringKrullDim_stalk_eq_one_iff_of_isDedekindDomain`); and every
   point of codimension at most `1` lies over the generic point of `Spec R` or is a generic point of
   a closed fibre (`eq_bot_or_of_ringKrullDim_stalk_le_one_of_isDedekindDomain`); the three together
   are `ringKrullDim_stalk_of_flat_of_isDedekindDomain`.
 
-Reference: the Stacks project, Algebra, Lemma 10.112.7 (Tag 00ON); S. Lichtenstein, "Néron
-models", Stanford seminar notes, 2011, proof 2.2.6 of Proposition 2.2.4, pp. 8–9.
+Reference: the Stacks project, Algebra, Lemma 10.112.7 (Tag 00ON), which assumes both local rings
+noetherian; the flat case `ringKrullDim_stalk_eq_add_of_flat` follows from the going-down dimension
+formula after Noetherian descent; S. Lichtenstein, "Néron models", Stanford seminar notes, 2011,
+proof 2.2.6 of Proposition 2.2.4, pp. 8–9, over a Dedekind base, the special case of the results
+here in which `R` is moreover integrally closed (the declaration names keep `isDedekindDomain`).
 -/
 
 @[expose] public section
@@ -56,16 +61,33 @@ private lemma nontrivial_stalk_quotient_map_maximalIdeal (x : X) :
 attribute [local instance] nontrivial_stalk_quotient_map_maximalIdeal
 
 /-- **Dimension formula for flat morphisms.** Let `f : X ⟶ Y` be flat and `x` a point of `X` with
-noetherian local rings at `x` and `f x`. Then
+noetherian local ring at `x`. Then
 `dim 𝒪_{X,x} = dim 𝒪_{Y,f x} + dim 𝒪_{X,x} / m_{f x} 𝒪_{X,x}`, where `𝒪_{X,x} / m_{f x} 𝒪_{X,x}`
-is the local ring of the fibre over `f x` at `x`. -/
-theorem ringKrullDim_stalk_eq_add_of_flat (x : X) [IsNoetherianRing (Y.presheaf.stalk (f x))]
+is the local ring of the fibre over `f x` at `x`. The local ring at `f x` is then noetherian too:
+the flat local map `𝒪_{Y,f x} → 𝒪_{X,x}` is faithfully flat. The flat case follows from the
+going-down dimension formula after Noetherian descent (Stacks Tag 00ON assumes both local rings
+noetherian). -/
+theorem ringKrullDim_stalk_eq_add_of_flat (x : X)
     [IsNoetherianRing (X.presheaf.stalk x)] :
     ringKrullDim (X.presheaf.stalk x) = ringKrullDim (Y.presheaf.stalk (f x)) +
       ringKrullDim (X.presheaf.stalk x ⧸
         (maximalIdeal (Y.presheaf.stalk (f x))).map (f.stalkMap x).hom) := by
   let _ := (f.stalkMap x).hom.toAlgebra
   have : Module.Flat (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) := Flat.stalkMap f x
+  -- the base stalk is noetherian by faithfully flat descent
+  have : IsLocalHom (algebraMap (Y.presheaf.stalk (f x)) (X.presheaf.stalk x)) :=
+    inferInstanceAs (IsLocalHom (f.stalkMap x).hom)
+  have : Module.FaithfullyFlat (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) :=
+    Module.FaithfullyFlat.of_flat_of_isLocalHom
+  have hsm : StrictMono (fun I : Ideal (Y.presheaf.stalk (f x)) =>
+      I.map (algebraMap (Y.presheaf.stalk (f x)) (X.presheaf.stalk x))) := by
+    intro I J h
+    refine lt_of_le_of_ne (Ideal.map_mono h.le) fun e => h.ne ?_
+    simp only at e
+    rw [← Ideal.comap_map_eq_self_of_faithfullyFlat (B := X.presheaf.stalk x) I, e,
+      Ideal.comap_map_eq_self_of_faithfullyFlat]
+  have : WellFoundedGT (Ideal (Y.presheaf.stalk (f x))) := hsm.wellFoundedGT
+  have : IsNoetherianRing (Y.presheaf.stalk (f x)) := _root_.isNoetherian_iff.mpr this
   have : Algebra.HasGoingDown (Y.presheaf.stalk (f x)) (X.presheaf.stalk x) :=
     Algebra.HasGoingDown.of_flat
   have hc : (maximalIdeal (X.presheaf.stalk x)).comap (f.stalkMap x).hom =
@@ -88,6 +110,7 @@ theorem ringKrullDim_stalk_eq_add_of_flat (x : X) [IsNoetherianRing (Y.presheaf.
     ← IsLocalRing.maximalIdeal_height_eq_ringKrullDim, h, ← hq]
   rfl
 
+set_option maxHeartbeats 800000 in
 omit [Flat f] in
 /-- For any morphism `f : X ⟶ Y` and `x : X`, the local ring `𝒪_{X,x} / m_{f x} 𝒪_{X,x}` of the
 fibre over `f x` at `x` has dimension `0` if and only if `x` is a generic point of the fibre: no
@@ -115,7 +138,7 @@ theorem ringKrullDim_stalk_quotient_eq_zero_iff (x : X) :
     · have : (Q.asIdeal).IsPrime := Q.isPrime
       have hQ : Spec.map (f.stalkMap x) Q = IsLocalRing.closedPoint _ :=
         PrimeSpectrum.ext ((maximalIdeal.isMaximal _).eq_of_le
-          (Ideal.comap_isPrime (f.stalkMap x).hom Q.asIdeal).ne_top
+          (Ideal.comap_isPrime Q.asIdeal (f.stalkMap x).hom).ne_top
           (Ideal.map_le_iff_le_comap.mp h)).symm
       rw [hQ, hcp]
   have hdim : ringKrullDim (X.presheaf.stalk x ⧸ I) = 0 ↔
@@ -157,11 +180,12 @@ theorem ringKrullDim_stalk_quotient_eq_zero_iff (x : X) :
 
 section Dedekind
 
-variable {R : CommRingCat.{u}} [IsDedekindDomain R] (g : X ⟶ Spec R) [Flat g]
-  [LocallyOfFiniteType g]
+variable {R : CommRingCat.{u}} [IsDomain R] [IsNoetherianRing R] [Ring.DimensionLEOne R]
+  (g : X ⟶ Spec R) [Flat g] [LocallyOfFiniteType g]
 
-omit [Flat g] [LocallyOfFiniteType g] in
-/-- The local ring of `Spec R`, for a Dedekind domain `R`, at a nonzero prime has dimension `1`. -/
+omit [IsNoetherianRing R] [Flat g] [LocallyOfFiniteType g] in
+/-- The local ring of `Spec R`, for a domain `R` of dimension at most one (for example a Dedekind
+domain, the special case the name records), at a nonzero prime has dimension `1`. -/
 lemma ringKrullDim_stalk_Spec_eq_one_of_isDedekindDomain {p : Spec R} (hp : p.asIdeal ≠ ⊥) :
     ringKrullDim ((Spec R).presheaf.stalk p) = 1 := by
   have hpr := p.isPrime
@@ -179,7 +203,8 @@ lemma ringKrullDim_stalk_Spec_eq_one_of_isDedekindDomain {p : Spec R} (hp : p.as
   have hle' : p.asIdeal.height ≤ 1 := by exact_mod_cast hle
   exact_mod_cast le_antisymm hle' (Order.one_le_iff_ne_zero.mpr hne)
 
-/-- **Points over a closed point of a Dedekind base.** Let `R` be a Dedekind domain,
+/-- **Points over a closed point of a Dedekind base.** Let `R` be a noetherian domain of
+dimension at most one (a Dedekind domain is the special case of the source),
 `g : X ⟶ Spec R` flat and locally of finite type, and `x` a point over a nonzero prime of `R` (a
 closed point other than the generic point). Then `dim 𝒪_{X,x} = 1 + dim 𝒪_{X,x} / m_{g x} 𝒪_{X,x}`,
 the second term being the dimension of the local ring of the fibre at `x`. -/
@@ -189,7 +214,7 @@ theorem ringKrullDim_stalk_eq_one_add_of_isDedekindDomain (x : X) (hx : (g x).as
   have := LocallyOfFiniteType.isLocallyNoetherian g
   rw [ringKrullDim_stalk_eq_add_of_flat g x, ringKrullDim_stalk_Spec_eq_one_of_isDedekindDomain hx]
 
-omit [IsDedekindDomain R] [Flat g] [LocallyOfFiniteType g] in
+omit [IsDomain R] [IsNoetherianRing R] [Ring.DimensionLEOne R] [Flat g] [LocallyOfFiniteType g] in
 private lemma ringKrullDim_stalk_quotient_nonneg (x : X) :
     0 ≤ ringKrullDim (X.presheaf.stalk x ⧸
       (maximalIdeal ((Spec R).presheaf.stalk (g x))).map (g.stalkMap x).hom) :=
@@ -202,9 +227,10 @@ private lemma eq_zero_of_nonneg_of_one_add_le_one {d : WithBot ℕ∞} (h0 : 0 �
   exact le_antisymm ((WithBot.add_le_add_iff_right' (α := ℕ) (c := 1) WithBot.one_ne_bot
     (by decide)).mp h') h0
 
-/-- With `g` and `x` as in `ringKrullDim_stalk_eq_one_add_of_isDedekindDomain`, the point `x` has
-codimension `1` (`dim 𝒪_{X,x} = 1`) if and only if it is a generic point of the fibre over `g x`:
-no other point of the fibre specializes to `x`. -/
+/-- With `R`, `g` and `x` as in `ringKrullDim_stalk_eq_one_add_of_isDedekindDomain` (`R` a
+noetherian domain of dimension at most one), the point `x` has codimension `1`
+(`dim 𝒪_{X,x} = 1`) if and only if it is a generic point of the fibre over `g x`: no other point
+of the fibre specializes to `x`. -/
 theorem ringKrullDim_stalk_eq_one_iff_of_isDedekindDomain (x : X) (hx : (g x).asIdeal ≠ ⊥) :
     ringKrullDim (X.presheaf.stalk x) = 1 ↔ ∀ y, y ⤳ x → g y = g x → y = x := by
   rw [← ringKrullDim_stalk_quotient_eq_zero_iff,
@@ -212,8 +238,9 @@ theorem ringKrullDim_stalk_eq_one_iff_of_isDedekindDomain (x : X) (hx : (g x).as
   exact ⟨fun h ↦ eq_zero_of_nonneg_of_one_add_le_one (ringKrullDim_stalk_quotient_nonneg g x) h.le,
     fun h ↦ by rw [h, add_zero]⟩
 
-/-- **Codimension-one points over a Dedekind base.** Let `R` be a Dedekind domain and
-`g : X ⟶ Spec R` flat and locally of finite type. A point `x` of codimension at most `1`
+/-- **Codimension-one points over a Dedekind base.** Let `R` be a noetherian domain of dimension
+at most one (for example a Dedekind domain) and `g : X ⟶ Spec R` flat and locally of finite type.
+A point `x` of codimension at most `1`
 (`dim 𝒪_{X,x} ≤ 1`) lies either over the generic point of `Spec R` or is a generic point of the
 fibre over the closed point `g x`. -/
 theorem eq_bot_or_of_ringKrullDim_stalk_le_one_of_isDedekindDomain (x : X)
@@ -225,9 +252,10 @@ theorem eq_bot_or_of_ringKrullDim_stalk_le_one_of_isDedekindDomain (x : X)
   rw [ringKrullDim_stalk_eq_one_add_of_isDedekindDomain g x hx] at h
   exact eq_zero_of_nonneg_of_one_add_le_one (ringKrullDim_stalk_quotient_nonneg g x) h
 
-/-- **Codimension-one points over a Dedekind base.** Let `R` be a Dedekind domain and
-`g : X ⟶ Spec R` flat and locally of finite type. For a point `x` over a nonzero prime of `R` (a
-closed point other than the generic point),
+/-- **Codimension-one points over a Dedekind base.** Let `R` be a noetherian domain of dimension
+at most one (for example a Dedekind domain, the setting of Lichtenstein, Proposition 2.2.4, which is
+the special case) and `g : X ⟶ Spec R` flat and locally of finite type. For a point `x` over a
+nonzero prime of `R` (a closed point other than the generic point),
 `dim 𝒪_{X,x} = 1 + dim 𝒪_{X,x} / m_{g x} 𝒪_{X,x}`, where `𝒪_{X,x} / m_{g x} 𝒪_{X,x}` is the local
 ring of the fibre at `x`; hence `x` has codimension `1` if and only if it is a generic point of the
 fibre over `g x` (no other point of that fibre specializes to `x`). Every point of codimension at

@@ -30,9 +30,8 @@ prime case is a special case of the theorem here.
 
 ## References
 
-* J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), Chapter I, p. 44 (the order
-  `m^{2g}` of `A_m(k^sep)`), Lemma 10.6 and its proof, p. 45,
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>.
+* [J. S. Milne, *Abelian Varieties* (Chapter I, p. 44, for the order m²ᵍ of Aₘ(kˢᵉᵖ);
+  Lemma 10.6 and its proof, p. 45)][milne2008abelian].
 -/
 
 @[expose] public section
@@ -48,9 +47,8 @@ torsion.** Let `p` be a positive integer, `A` and `B` additive commutative group
 `f` vanishes on `A[pⁿ]` for every `n`. The counts are a hypothesis: for abelian varieties they are
 background from Milne (see the module documentation), not proved here.
 
-Source: J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), Lemma 10.6 with its
-proof, p. 45, for the step this theorem formalises; Milne's case of a prime `p` is a special
-case. -/
+Source: [J. S. Milne, *Abelian Varieties* (Lemma 10.6 with its proof, p. 45)][milne2008abelian],
+for the step this theorem formalises; Milne's case of a prime `p` is a special case. -/
 theorem map_eq_zero_iff
     (hcard : ∀ n : ℕ, Nat.card (Submodule.torsionBy ℤ A ((p ^ n : ℕ) : ℤ)) = (p ^ n) ^ r)
     {B : Type*} [AddCommGroup B] (f : A →+ B) :

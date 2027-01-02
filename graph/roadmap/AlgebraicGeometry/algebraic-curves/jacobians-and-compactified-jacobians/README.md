@@ -2,6 +2,9 @@
 
 Jacobians of curves and compact Riemann surfaces, generalized Jacobians and pointed Picard schemes, fine compactified Jacobians of reduced curves with their numerical stability conditions, Picard actions and Poincaré families, and Arinkin's autoduality kernels and Fourier–Mukai equivalences.
 
+Mathematics Subject Classification (MSC2020): 14H40.
+
+- [Jacobians, Abel's theorem and Prym varieties: core results](jacobians-abel-s-theorem-and-prym-core-results.md)
 - [Jacobians of compact Riemann surfaces](jacobians-of-compact-riemann-surfaces/README.md)
 - [Jacobians of curves](jacobians-of-curves/README.md)
 - [Mixed Fourier–Mukai equivalence of fine compactified Jacobians](chosen-mixed-poincare-equivalence.md)

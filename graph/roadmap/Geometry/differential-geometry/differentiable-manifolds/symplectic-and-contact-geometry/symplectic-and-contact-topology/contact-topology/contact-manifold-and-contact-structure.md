@@ -2,18 +2,13 @@
 
 A contact structure on a $(2n+1)$-dimensional manifold is a maximally non-integrable hyperplane distribution locally defined as the kernel of a contact one-form $\alpha$ satisfying $\alpha \wedge (d\alpha)^n \neq 0$.
 
-Let $M$ be a Hausdorff, second-countable smooth manifold without boundary of odd dimension $2n + 1$ ($n \ge 1$).
+Let $M$ be a Hausdorff, second-countable smooth manifold without boundary of odd dimension $2n + 1$ ($n \ge 0$).
 
-A **contact structure** on $M$ is a smooth hyperplane subbundle $\xi \subset TM$ that is locally given as $\xi = \ker \alpha$ for a [contact form](contact-form.md) $\alpha$. It is **co-orientable** when $\xi = \ker \alpha$ for a globally defined contact form $\alpha$; such an $\alpha$ is unique up to multiplication by a smooth nowhere-vanishing function $f : M \to \mathbb R \setminus \{0\}$. Once a co-orientation of $\xi$ has been fixed, $\xi$ is **co-oriented** and $\alpha$ is determined by $\xi$ up to multiplication by a smooth positive function $f : M \to (0, \infty)$. The pair $(M, \xi)$ is a **contact manifold**.
+A **contact structure** on $M$ is a smooth hyperplane subbundle $\xi \subset TM$ that is locally given as $\xi = \ker \alpha$ for a [contact form](contact-form.md) $\alpha$: every point of $M$ has a neighbourhood $U$ and a [smooth one-form](../../weinstein-conjecture/one-form.md) $\alpha$ on $M$ such that $\alpha \wedge (d\alpha)^n$ is nonzero at every point of $U$ and $\xi_x = \ker \alpha_x$ for every $x \in U$. The pair $(M, \xi)$ is then a **contact manifold**. For $n = 0$ the condition says that $\alpha$ vanishes at no point of $U$; then $\xi_x = 0$ for every $x$, and nothing is asked of $d\alpha$.
 
-## Depends on
+## Remarks
 
-- [Contact form](contact-form.md)
-- [Smooth one-forms](../../weinstein-conjecture/one-form.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. A contact structure may be [co-orientable](co-orientations-and-contactomorphisms/co-orientable-contact-structure.md), that is, the kernel of a contact form on all of $M$. Such a form is unique [up to multiplication by a smooth nowhere-vanishing function](co-orientations-and-contactomorphisms/contact-forms-with-the-same-kernels.md), and [up to multiplication by a smooth positive function](co-orientations-and-contactomorphisms/contact-forms-with-the-same-co-orientation.md) once a co-orientation has been fixed.
 
 ## Sources
 

@@ -1,15 +1,6 @@
 # Kernel of a point of the Berkovich spectrum
 
-Let $(A, \|\cdot\|)$ be a nonzero non-Archimedean $k$-Banach algebra over a complete non-Archimedean field $(k, |\cdot|)$, and let $\mathcal{M}(A)$ be its [Berkovich spectrum](berkovich-spectrum.md). Every point $x \in \mathcal{M}(A)$ determines a prime ideal $\mathfrak{p}_x = \{f \in A : |f|_x = 0\}$ (called the **kernel** or **support** of $x$).
-
-## Depends on
-
-- [Berkovich spectrum of a Banach algebra](berkovich-spectrum.md)
-- [Prime ideal of a commutative ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md): prime ideals of a commutative ring.
-
-## Proof depends on
-
-None.
+Let $(A, \|\cdot\|)$ be a nonzero non-Archimedean $k$-Banach algebra over a complete non-Archimedean field $(k, |\cdot|)$, and let $\mathcal{M}(A)$ be its [Berkovich spectrum](berkovich-spectrum.md). Every point $x \in \mathcal{M}(A)$ determines a [prime ideal](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md) $\mathfrak{p}_x = \{f \in A : |f|_x = 0\}$ (called the **kernel** or **support** of $x$).
 
 ## Sources
 

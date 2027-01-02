@@ -22,6 +22,7 @@ public import MathlibExt.SetTheory.Cardinal.SimpleGraph
 public import Mathlib.SetTheory.Ordinal.Exponential
 import Mathlib.Order.Filter.Ultrafilter.Basic
 import Mathlib.Data.Nat.Nth
+import Mathlib.Data.Set.Finite.List
 
 /-!
 # Erdős Problem 591
@@ -588,6 +589,17 @@ private theorem L.or {P Q : St} {s : Bool} {x y : V}
     · rw [step_t] at h1
       exact h1.or.imp (fun h => L.mk (.inr h)) fun h => L.mk (.inr h)
 
+/-- If a step of the game can be made (`h`), it leads to at least one position, with the same or
+the other player to move. -/
+private theorem StepM.ex {st sw : V → Prop} {u : V} (h : StepM st sw u) :
+    (∃ v, st v) ∨ ∃ v, sw v := by
+  rcases h with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, j, h⟩ | ⟨-, k, h⟩
+  · exact .inl ⟨_, h.ex.choose_spec⟩
+  · exact .inr ⟨_, h⟩
+  all_goals
+    obtain ⟨q, -, -, -, h⟩ := EvL.take (b := 0) h 0
+    exact .inl ⟨_, h.ex.choose_spec⟩
+
 private theorem L.split {P : St} {Q : ℕ → St} (B : ℕ)
     (H : ∀ s x y, P s x y → ∃ p < B, Q p s x y) {s : Bool} {x y : V} (h : L P s x y) :
     ∃ p < B, L (Q p) s x y := by
@@ -599,14 +611,8 @@ private theorem L.split {P : St} {Q : ℕ → St} (B : ℕ)
     · obtain ⟨p, hp, -⟩ := H _ _ _ h
       omega
     · have h1 := h.mono fun _ _ _ h' => h'.2
-      cases s <;>
-      · rcases h1 with ⟨_, h⟩ | ⟨_, h⟩ | ⟨_, j, h⟩ | ⟨_, k, h⟩
-        · exact h.ex.elim fun _ h => h
-        · exact h
-        · obtain ⟨α, -, -, -, h⟩ := EvL.take (b := 0) h 0
-          exact h.ex.elim fun _ h => h
-        · obtain ⟨α, -, -, -, h⟩ := EvL.take (b := 0) h 0
-          exact h.ex.elim fun _ h => h
+      cases s <;> simp only [step_f, step_t] at h1 <;>
+        rcases h1.ex with ⟨_, h⟩ | ⟨_, h⟩ <;> exact h
   | succ B ih =>
     have h1 : L (fun s x y => (∃ p < B, Q p s x y) ∨ Q B s x y) s x y := by
       refine L.mono (fun s x y h => L.mk (.inl ?_)) h
@@ -619,37 +625,15 @@ private theorem L.split {P : St} {Q : ℕ → St} (B : ℕ)
       exact ⟨p, by omega, h⟩
     · exact ⟨B, by omega, h1⟩
 
+private theorem Al.split {Q : ℕ → ℕ → Prop} (B : ℕ)
+    (h : Al fun q => ∃ p < B, Q p q) : ∃ p < B, Al (Q p) :=
+  (Ultrafilter.eventually_exists_mem_iff (Set.finite_Iio B)).1 h
+
 private theorem EvL.split {k : ℕ} {Q : ℕ → List ℕ → Prop} (B : ℕ)
     (h : EvL k fun q => ∃ p < B, Q p q) : ∃ p < B, EvL k (Q p) := by
-  induction B with
-  | zero =>
-    obtain ⟨α, -, -, -, p, hp, -⟩ := EvL.take (b := 0) h 0
-    omega
-  | succ B ih =>
-    have h1 : EvL k fun q => (∃ p < B, Q p q) ∨ Q B q := h.mono fun q _ ⟨p, hp, h3⟩ => by
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hp with hp | hp
-      · exact .inl ⟨p, hp, h3⟩
-      · exact .inr (hp ▸ h3)
-    rcases h1.or with h1 | h1
-    · obtain ⟨p, hp, h⟩ := ih h1
-      exact ⟨p, by omega, h⟩
-    · exact ⟨B, by omega, h1⟩
-
-private theorem Al.split {Q : ℕ → ℕ → Prop} (B : ℕ)
-    (h : Al fun q => ∃ p < B, Q p q) : ∃ p < B, Al (Q p) := by
-  induction B with
-  | zero =>
-    obtain ⟨_, p, hp, -⟩ := h.ex
-    omega
-  | succ B ih =>
-    have h1 : Al fun q => (∃ p < B, Q p q) ∨ Q B q := h.mono fun q ⟨p, hp, h3⟩ => by
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hp with hp | hp
-      · exact .inl ⟨p, hp, h3⟩
-      · exact .inr (hp ▸ h3)
-    rcases al_or h1 with h1 | h1
-    · obtain ⟨p, hp, h⟩ := ih h1
-      exact ⟨p, by omega, h⟩
-    · exact ⟨B, by omega, h1⟩
+  induction k generalizing Q with
+  | zero => exact h
+  | succ k ih => exact Al.split B (Al.mono h fun _ ha => ih ha)
 
 /-! ### The red side: generic numbers and runs -/
 
@@ -756,26 +740,10 @@ private theorem LeL.cons {b n : ℕ} {l : List ℕ} (h : LeL b l) (hn : b < n) :
 private theorem leL_nil (b : ℕ) : LeL b [] := ⟨Nat.zero_le _, by simp⟩
 
 private theorem leL_finite (b : ℕ) : {l | LeL b l}.Finite := by
-  have : ∀ k, {l : List ℕ | l.length ≤ k ∧ ∀ a ∈ l, a ≤ b}.Finite := by
-    intro k
-    induction k with
-    | zero =>
-      refine (Set.finite_singleton []).subset ?_
-      rintro l ⟨h, -⟩
-      simpa using h
-    | succ k ih =>
-      refine ((Set.finite_singleton []).union (((Set.finite_Iic b).prod ih).image
-        fun p => p.1 :: p.2)).subset ?_
-      rintro l ⟨h, h'⟩
-      cases l with
-      | nil => exact .inl rfl
-      | cons a l =>
-        right
-        have h1 : a ≤ b := h' a (by simp)
-        have h2 : l.length ≤ k := by simpa using h
-        have h3 : ∀ c ∈ l, c ≤ b := fun c hc => h' c (by simp [hc])
-        exact ⟨(a, l), ⟨h1, h2, h3⟩, rfl⟩
-  exact this b
+  refine ((List.finite_length_le (Set.Iic b) b).image (List.map (↑))).subset ?_
+  rintro l ⟨h, h'⟩
+  lift l to List (Set.Iic b) using h'
+  exact ⟨l, by simpa using h, rfl⟩
 
 private theorem leV_finite (b : ℕ) : {u | LeV b u}.Finite := by
   refine (((leL_finite b).prod ((leL_finite b).prod (leL_finite b))).image
@@ -897,6 +865,15 @@ end Runs
 private def Sb (v u : V) : Prop := v.l = u.l ∧ v.cs.Sublist u.cs ∧ v.as.Sublist u.as
 
 private theorem Sb.rfl' (u : V) : Sb u u := ⟨rfl, .refl _, .refl _⟩
+
+/-- If `v` pauses at some of the potential pauses of `u` (`h`) and `u` has none (`hc`, `ha`), then
+`v` is `u`. -/
+private theorem Sb.eq {v u : V} (h : Sb v u) (hc : u.cs = []) (ha : u.as = []) : v = u := by
+  obtain ⟨l, cs, as⟩ := v
+  obtain ⟨l', cs', as'⟩ := u
+  subst hc ha
+  obtain ⟨rfl, h1, h2⟩ := h
+  exact congrArg₂ (V.mk l) (List.sublist_nil.1 h1) (List.sublist_nil.1 h2)
 
 private theorem Sb.le {b : ℕ} {v u : V} (h : Sb v u) (hu : LeV b u) : LeV b v :=
   ⟨h.1 ▸ hu.1, hu.2.1.sub h.2.1, hu.2.2.sub h.2.2⟩
@@ -1145,17 +1122,6 @@ private inductive Wd (J : Set ℕ) (R : ℕ → V → V) : ℕ → V → List �
 /-- `R` performs runs for the moving player, with bounds `g`. -/
 private def Rn (nx g : ℕ → ℕ) (R : ℕ → V → V) : Prop :=
   ∀ i u, LeV (g i) u → Id u → ∃ c ≤ g (i + 1), Go nx i (g i) u c (R i u)
-
-private theorem Dn.sb {u v : V} (h : Dn u) (hs : Sb v u) : v = u := by
-  obtain ⟨l, cs, as⟩ := v
-  obtain ⟨l', cs', as'⟩ := u
-  obtain ⟨h1, h2, h3, h4, h5⟩ := h
-  obtain ⟨rfl, h6, h7⟩ := hs
-  simp only at h4 h5 h6 h7
-  subst h4 h5
-  simp only [List.sublist_nil] at h6 h7
-  subst h6 h7
-  rfl
 
 section Joint
 
@@ -1414,11 +1380,8 @@ private theorem pre {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx)
         have hkj := hk.mono (hg (show i + 1 ≤ j by omega))
         have h4 : Rd (P false) (!s) V0 (R i u) := by
           intro V0' w' h1 h2 h4
-          obtain rfl := hd'.sb h2
-          obtain ⟨l, cs, as⟩ := V0'
-          obtain ⟨rfl, h6, h7⟩ := h1
-          obtain rfl : cs = [] := by simpa [V0] using h6
-          obtain rfl : as = [] := by simpa [V0] using h7
+          obtain rfl := h2.eq hd'.2.2.2.1 hd'.2.2.2.2
+          obtain rfl := h1.eq rfl rfl
           refine h3.1 _ V0 (Sb.rfl' _) (Sb.rfl' _) ?_
           rw [hP1]
           rw [hP0] at h4
@@ -1628,6 +1591,17 @@ private theorem wo_big {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx)
       have := hg (show k n + 1 ≤ k n' from hk hn)
       exact vl_lt (by omega) (h5.trans (h.ex hnx hg hgi hR hid h2 h1))
         (h5'.trans (h'.ex hnx hg hgi hR hid h2' h1'))
+  -- a run up to the next pause in the open block
+  have pause : ∀ n m, (∀ (b : ℕ) (u : V), u.cs.length = n → u.as.length = m →
+      Id u → LeV (g b) u → Bm (Big n) m (Wo.{u} J R b u)) → ∀ (b : ℕ) (u : V),
+      u.cs.length = n → u.as.length = m + 1 → Id u → LeV (g b) u →
+        Bm (Big n) (m + 1) (Wo.{u} J R b u) := by
+    intro n m ihm b u hn hm hu hlu
+    have has : u.as ≠ [] := fun h => by simp [h] at hm
+    refine seq _ b u hu hlu (fun h => has h.2.2.2.2) fun k i hi hbi _ h1 h2 => ?_
+    obtain ⟨c, hc, hgo⟩ := hR i u (hlu.mono (hg hbi)) hu
+    have h3 := hgo.len.1 has
+    exact ihm _ _ (by rw [h3.1, hn]) (by rw [h3.2, List.length_tail, hm]; rfl) h2 h1
   intro n
   induction n with
   | zero =>
@@ -1642,13 +1616,7 @@ private theorem wo_big {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx)
       · obtain ⟨i, hi, hbi⟩ := hJ b
         obtain ⟨c, hc, hgo⟩ := hR i u (hlu.mono (hg hbi)) hu
         exact ⟨_, _, _, .step i hi hbi hd (.fin (hgo.len.2.2 has hcs)), rfl⟩
-    | succ m ihm =>
-      intro b u hn hm hu hlu
-      have has : u.as ≠ [] := fun h => by simp [h] at hm
-      refine seq _ b u hu hlu (fun h => has h.2.2.2.2) fun k i hi hbi _ h1 h2 => ?_
-      obtain ⟨c, hc, hgo⟩ := hR i u (hlu.mono (hg hbi)) hu
-      have h3 := hgo.len.1 has
-      exact ihm _ _ (by rw [h3.1, hn]) (by rw [h3.2, List.length_tail, hm]; rfl) h2 h1
+    | succ m ihm => exact pause _ m ihm
   | succ n ihn =>
     intro m
     induction m with
@@ -1661,13 +1629,7 @@ private theorem wo_big {P : Bool → St} {nx : ℕ → ℕ} (hnx : Nx P nx)
       have h3 := hgo.len.2.1 has hcs
       obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hki
       exact Bm.dec (big_up n) (ihn (k + d) _ _ (by rw [h3.1, List.length_tail, hn]; rfl) h3.2 h2 h1)
-    | succ m ihm =>
-      intro b u hn hm hu hlu
-      have has : u.as ≠ [] := fun h => by simp [h] at hm
-      refine seq _ b u hu hlu (fun h => has h.2.2.2.2) fun k i hi hbi _ h1 h2 => ?_
-      obtain ⟨c, hc, hgo⟩ := hR i u (hlu.mono (hg hbi)) hu
-      have h3 := hgo.len.1 has
-      exact ihm _ _ (by rw [h3.1, hn]) (by rw [h3.2, List.length_tail, hm]; rfl) h2 h1
+    | succ m ihm => exact pause _ m ihm
 
 /-- If the architect cannot force a blue pair, there are large sets of words of every rank with
 red pairs between any two of them. -/
@@ -1727,12 +1689,8 @@ private theorem red_sets {col : List ℕ → List ℕ → Prop} (hsym : ∀ x y,
       intro n m hnm hlt I v I' v' h h'
       have h0 : LeV (g (e n)) V0 := ⟨leL_nil _, leL_nil _, leL_nil _⟩
       have h1 : Rd (P true) true V0 V0 := by
-        rintro ⟨l, cs, as⟩ ⟨l', cs', as'⟩ ⟨rfl, h2, h3⟩ ⟨rfl, h4, h5⟩
-        obtain rfl : cs = [] := by simpa [V0] using h2
-        obtain rfl : as = [] := by simpa [V0] using h3
-        obtain rfl : cs' = [] := by simpa [V0] using h4
-        obtain rfl : as' = [] := by simpa [V0] using h5
-        exact hroot
+        intro u w hu hw
+        rwa [hu.eq rfl rfl, hw.eq rfl rfl]
       have h2 := S0.red hnx ((he n).trans (hgi _).le) h0 h1
       have h3 := (hT n).red hnx ((hgi _).trans_le (hb n)) (hS n) (h0.mono (hb n)) h2
       exact pre hnx hg hgi hR hid rfl rfl (hdis n m hnm) true (heJ m) (he m) (hT m) (hc m)
@@ -1746,24 +1704,13 @@ private theorem red_sets {col : List ℕ → List ℕ → Prop} (hsym : ∀ x y,
 /-! ### Merging the generic numbers of two games -/
 
 private theorem le_sum {q : List ℕ} {b : ℕ} (h : b ∈ q) : b ≤ q.sum := by
-  induction q with
-  | nil => simp at h
-  | cons a q ih =>
-    rw [List.sum_cons]
-    rcases List.mem_cons.1 h with rfl | h
-    · omega
-    · have := ih h
-      omega
+  obtain ⟨s, t, rfl⟩ := List.append_of_mem h
+  simp only [List.sum_append, List.sum_cons]
+  omega
 
 private theorem Al.all {ι : Type} {p : ι → ℕ → Prop} (I : List ι) (h : ∀ i ∈ I, Al (p i)) :
-    Al fun n => ∀ i ∈ I, p i n := by
-  induction I with
-  | nil => exact al_true fun _ i hi => by simp at hi
-  | cons a I ih =>
-    refine ((h a (by simp)).and (ih fun i hi => h i (by simp [hi]))).mono fun n hn i hi => ?_
-    rcases List.mem_cons.1 hi with rfl | hi
-    · exact hn.1
-    · exact hn.2 i hi
+    Al fun n => ∀ i ∈ I, p i n :=
+  al_finite I.finite_toSet h
 
 private theorem al_gts (q : List ℕ) : Al fun p => ∀ t ∈ q, t < p :=
   Al.all (p := fun t p => t < p) q fun t _ => al_gt t
@@ -1992,10 +1939,11 @@ private theorem K.out {P : St} {s : Bool} {u w : V} (h : K P s u w) :
   · exact L.out h
   · exact L.out h
 
-private theorem K.read {P : St} (hP : Fin P) {s : Bool} {u w : V} (h : K P s u w) (hc : CR u) :
+private theorem K.read {P : St} {s : Bool} {u w : V} (h : K P s u w)
+    (h0 : ¬ cond s (P s u w) (P s w u)) (hc : CR u) :
     Al fun n => K P s ⟨n :: u.l, u.cs, u.as⟩ w := by
   rcases h.out with h | h | h | h | h
-  · exact absurd (hP _ _ _ h) hc.x.1
+  · exact absurd h h0
   · exact h.2
   · exact absurd h.1 hc.x.2.1
   · exact absurd h.1 hc.x.2.2
@@ -2010,10 +1958,11 @@ private theorem K.brk {P : St} (hP : Fin P) {s : Bool} {u w : V} (h : K P s u w)
   · exact absurd hc h.1.x.2
   · exact absurd h.1 hc.1
 
-private theorem K.opn {P : St} (hP : Fin P) {s : Bool} {u w : V} (h : K P s u w) (hc : Opn u) :
+private theorem K.opn {P : St} {s : Bool} {u w : V} (h : K P s u w)
+    (h0 : ¬ cond s (P s u w) (P s w u)) (hc : Opn u) :
     ∃ j, Op (j + 1) fun p A => K P s ⟨p :: u.l, u.cs.tail, A⟩ w := by
   rcases h.out with h | h | h | h | h
-  · exact absurd (hP _ _ _ h) hc.x.1
+  · exact absurd h h0
   · exact absurd hc h.1.x.2.2
   · exact absurd h.1 hc.x.2
   · exact h.2
@@ -2041,9 +1990,15 @@ private structure FG (H : Fr) : Prop where
   rd : ∀ l c a, H l c a → CR ⟨l, c, a⟩ → Al fun n => H (n :: l) c a
   op : ∀ l c a, H l c a → Opn ⟨l, c, a⟩ → ∃ j, Op (j + 1) fun p A => H (p :: l) c.tail A
 
+/-- If `P` is not reached when a player `u` that has not read everything moves against `w` (`h0`),
+then the game in which `w` is asleep satisfies `FG`. -/
+private theorem K.frozen {P : St} {s : Bool} {w : V}
+    (h0 : ∀ u, ¬ Dn u → ¬ cond s (P s u w) (P s w u)) : FG fun l c a => K P s ⟨l, c, a⟩ w :=
+  ⟨fun _ _ _ h hc => h.read (h0 _ hc.x.1) hc, fun _ _ _ h hc => h.opn (h0 _ hc.x.1) hc⟩
+
 private theorem K.fg {P : St} (hP : Fin P) (s : Bool) (w : V) :
     FG fun l c a => K P s ⟨l, c, a⟩ w :=
-  ⟨fun _ _ _ h hc => h.read hP hc, fun _ _ _ h hc => h.opn hP hc⟩
+  K.frozen fun _ hd h => hd (hP _ _ _ h)
 
 /-- The pauses `c`, `a` of a frozen game do not come before those of the active game. -/
 private def Dom (cs as c a : List ℕ) : Prop :=
@@ -2061,6 +2016,13 @@ private theorem Dom.cr {l cs as c a : List ℕ} (h : Dom cs as c a) (hc : CR ⟨
       omega
     obtain ⟨t, ht, h5⟩ := (h.2 h6).2 b hb
     exact h5.trans_lt ((h3 h4).2 t ht)
+
+/-- If `i` is a pause in `as` (`hi`) and the entries of `a` are below `i` (`h`), then the pauses
+`c`, `i :: a` do not come before `cs`, `as`. -/
+private theorem Dom.cons {cs as c a : List ℕ} {i : ℕ} (hi : i ∈ as) (h : ∀ b ∈ a, b < i) :
+    Dom cs as c (i :: a) :=
+  ⟨List.forall_mem_cons.2 ⟨⟨i, hi, le_rfl⟩, fun b hb => ⟨i, hi, (h b hb).le⟩⟩,
+    fun h => by simp [h] at hi⟩
 
 /-- One player's pauses are exhausted. -/
 private def D (u : V) : Prop := u.cs = [] ∧ u.as = []
@@ -2147,13 +2109,13 @@ private theorem Op.ex {k : ℕ} {Φ : ℕ → List ℕ → Prop} (h : Op k Φ) :
 private theorem StepM.back {R R' : V → Prop} {u : V} {G : Prop}
     (h : StepM R R' u) (hu : u.l ≠ [])
     (h1 : ∀ n, R ⟨n :: u.l, u.cs, u.as⟩ → G)
-    (h2 : u.as ≠ [] → R' ⟨u.l, u.cs, u.as.tail⟩ → G)
+    (h2 : u.as ≠ [] → 0 < rr u.l → R' ⟨u.l, u.cs, u.as.tail⟩ → G)
     (h3 : ∀ p A, u.as = [] → u.cs ≠ [] → A ≠ [] → R ⟨p :: u.l, u.cs.tail, A⟩ → G) : G := by
   rcases h with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, j, h'⟩ | ⟨h, k, h'⟩
   · obtain ⟨n, h'⟩ := h'.ex
     exact h1 n h'
-  · obtain ⟨-, -, a, h⟩ := h
-    exact h2 (by simp [h]) h'
+  · obtain ⟨-, h0, a, h⟩ := h
+    exact h2 (by simp [h]) h0 h'
   · obtain ⟨p, A, h4, h5⟩ := Op.ex (Φ := fun p A => R ⟨p :: u.l, u.cs.tail, A⟩) h'
     obtain ⟨-, h6, -, -, c, h7⟩ := h
     exact h3 p A h6 (by simp [h7]) (by rintro rfl; simp at h4) h5
@@ -2167,10 +2129,10 @@ private theorem typeA {Q : St} {s : Bool} {x y : V} (h : L (Pf true Q) s x y) :
   · exact ⟨fun _ => h.1.2, fun _ => h.1.1.2.2.2⟩
   cases s
   · rw [step_f] at h
-    refine h.back hy (fun n h => h.2 hx (by simp)) (fun h1 _ h2 => h1 h2.2)
+    refine h.back hy (fun n h => h.2 hx (by simp)) (fun h1 _ _ h2 => h1 h2.2)
       fun p A _ h1 _ _ h2 => h1 h2.1
   · rw [step_t] at h
-    refine h.back hx (fun n h => h.2 (by simp) hy) (fun h1 h2 => ?_) fun p A _ h1 h3 h2 => ?_
+    refine h.back hx (fun n h => h.2 (by simp) hy) (fun h1 _ h2 => ?_) fun p A _ h1 h3 h2 => ?_
     · have h2 : ¬ D y := h2.2 hx hy
       exact ⟨fun h => absurd h.2 h1, fun h => absurd h h2⟩
     · have h2 : D _ ↔ D y := h2.2 (by simp) hy
@@ -2187,13 +2149,13 @@ private theorem typeB {Q : St} {s : Bool} {x y : V} (h : L (Pf false Q) s x y) :
   · exact ⟨fun _ => h.1.1.2.2.2, fun _ => h.1.2⟩
   cases s
   · rw [step_f] at h
-    refine h.back hy (fun n h => h.2 hx (by simp)) (fun h1 h2 => ?_) fun p A _ h1 h3 h2 => ?_
+    refine h.back hy (fun n h => h.2 hx (by simp)) (fun h1 _ h2 => ?_) fun p A _ h1 h3 h2 => ?_
     · have h2 := h2.2 hx hy
       exact ⟨fun h => absurd h h2.1, fun h => absurd h.2 h1⟩
     · have h2 : D x ↔ D _ := h2.2 hx (by simp)
       exact ⟨fun h => absurd (h2.1 h).2 h3, fun h => absurd h.1 h1⟩
   · rw [step_t] at h
-    refine h.back hx (fun n h => h.2 (by simp) hy) (fun h1 h2 => ?_) fun p A h0 h1 h3 h2 => ?_
+    refine h.back hx (fun n h => h.2 (by simp) hy) (fun h1 _ h2 => ?_) fun p A h0 h1 h3 h2 => ?_
     · have h2 : D _ ↔ D y := h2.2 hx hy
       refine ⟨fun h => h1 h.2, fun h => ?_, fun h h' => h2.1 ⟨h', ?_⟩⟩
       · have h4 := h2.2 h
@@ -2296,9 +2258,9 @@ private theorem pause0 {col : List ℕ → List ℕ → Prop} {s : Bool} {u w : 
     · cases s
       · exact fun _ _ => h.2.1.2.2.2
       · exact fun _ _ => h.1.2.2.2
-    · have key : ∀ (s : Bool) (u w : V), Dn w → u.as ≠ [] → rr u.l ≠ 0 →
+    · have key : ∀ (s : Bool) (u w : V), Dn w → rr u.l ≠ 0 →
           ¬ K (P0 col) s w ⟨u.l, u.cs, u.as.tail⟩ := by
-        intro s u w hw _ h0 h
+        intro s u w hw h0 h
         have h1 := dn_out h hw
         cases s
         · exact h0 h1.1.2.2.1
@@ -2306,28 +2268,14 @@ private theorem pause0 {col : List ℕ → List ℕ → Prop} {s : Bool} {u w : 
       cases s
       · intro hx hy
         rw [step_f] at h
-        rcases h with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, j, h'⟩ | ⟨h, k, h'⟩
-        · obtain ⟨n, h'⟩ := h'.ex
-          exact h'.2 hx (by simp)
-        · obtain ⟨-, h1, a, h2⟩ := h
-          exact absurd h'.1 (key true y x hx (by simp [h2]) (by omega))
-        · obtain ⟨p, A, h4, h5⟩ := Op.ex (Φ := fun p A => L (P0 col) false x
-            ⟨p :: y.l, y.cs.tail, A⟩ ∧ (Dn x → p :: y.l ≠ [] → D ⟨p :: y.l, y.cs.tail, A⟩)) h'
-          have h6 : A = [] := (h5.2 hx (by simp)).2
-          simp [h6] at h4
-        · exact absurd h hy
+        exact h.back hy (fun _ h => h.2 hx (by simp))
+          (fun _ h0 h => absurd h.1 (key true y x hx h0.ne'))
+          fun _ _ _ _ hA h => absurd (h.2 hx (by simp)).2 hA
       · intro hy hx
         rw [step_t] at h
-        rcases h with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, j, h'⟩ | ⟨h, k, h'⟩
-        · obtain ⟨n, h'⟩ := h'.ex
-          exact h'.2 hy (by simp)
-        · obtain ⟨-, h1, a, h2⟩ := h
-          exact absurd h'.1 (key false x y hy (by simp [h2]) (by omega))
-        · obtain ⟨p, A, h4, h5⟩ := Op.ex (Φ := fun p A => L (P0 col) true
-            ⟨p :: x.l, x.cs.tail, A⟩ y ∧ (Dn y → p :: x.l ≠ [] → D ⟨p :: x.l, x.cs.tail, A⟩)) h'
-          have h6 : A = [] := (h5.2 hy (by simp)).2
-          simp [h6] at h4
-        · exact absurd h hx
+        exact h.back hx (fun _ h => h.2 hy (by simp))
+          (fun _ h0 h => absurd h.1 (key false x y hy h0.ne'))
+          fun _ _ _ _ hA h => absurd (h.2 hy (by simp)).2 hA
   cases s
   · exact main false w u h hw hu
   · exact main true u w h hw hu
@@ -2550,13 +2498,8 @@ private theorem Rb.read {H : Fr} (hH : FG H) {l cs as : List ℕ} (h : Rb H l cs
   · subst h0
     have h1 := h.2 rfl
     choose! c a h2 h3 using h1
-    have h4 : ∀ i ∈ as, Al fun n => H (n :: l) (c i) (i :: a i) := fun i hi => by
-      have hd : Dom [] as (c i) (i :: a i) := by
-        refine ⟨fun b hb => ⟨i, hi, ?_⟩, fun h => by simp [h] at hi⟩
-        rcases List.mem_cons.1 hb with rfl | hb
-        · exact le_rfl
-        · exact (h3 i hi b hb i hi).le
-      exact hH.rd _ _ _ (h2 i hi) (hd.cr hc)
+    have h4 : ∀ i ∈ as, Al fun n => H (n :: l) (c i) (i :: a i) := fun i hi =>
+      hH.rd _ _ _ (h2 i hi) ((Dom.cons hi fun b hb => h3 i hi b hb i hi).cr hc)
     exact (Al.all as h4).mono fun n hn => ⟨fun h => absurd rfl h,
       fun _ i hi => ⟨c i, a i, hn i hi, h3 i hi⟩⟩
   · obtain ⟨Y, e, c, rfl, h1, h2, h3⟩ := h.1 h0
@@ -2839,43 +2782,26 @@ private theorem startB {col : List ℕ → List ℕ → Prop} {x : V} (h : L (PB
     have h3 : A = [] := ((typeB h2 hx (by simp)).1 hd).1
     simp [h3] at h1
 
-private theorem toOpen {col : List ℕ → List ℕ → Prop} {l : List ℕ} {c : ℕ}
-    (h : L (PB col) true ⟨l, [c], []⟩ V0) (hl : l ≠ []) :
-    ∃ l' j, Op (j + 1) fun p A => L (PB col) true ⟨p :: l', [], A⟩ V0 := by
-  refine L.ind (R := fun s x y => s = true → x.cs = [c] → x.as = [] → x.l ≠ [] → y = V0 →
-    ∃ l' j, Op (j + 1) fun p A => L (PB col) true ⟨p :: l', [], A⟩ V0) ?_ h rfl rfl rfl hl rfl
-  rintro s ⟨l, cs, as⟩ y - h rfl h1 h2 h3 rfl
-  simp only at h1 h2 h3
-  subst h1 h2
-  rcases h with h | h
+/-- If `PB col` can be forced when the first player `⟨l, cs, as⟩` moves against a second
+player who has not started (`h`), and the first player has started (`hl`), then it can read on
+until it pauses or opens a block in which it will pause, and `PB col` can still be forced after
+that move. -/
+private theorem toPause {col : List ℕ → List ℕ → Prop} {l cs as : List ℕ}
+    (h : L (PB col) true ⟨l, cs, as⟩ V0) (hl : l ≠ []) :
+    ∃ l', l' ≠ [] ∧ ((Brk ⟨l', cs, as⟩ ∧ L (PB col) false ⟨l', cs, as.tail⟩ V0) ∨
+      (Opn ⟨l', cs, as⟩ ∧ ∃ j, Op (j + 1) fun p A =>
+        L (PB col) true ⟨p :: l', cs.tail, A⟩ V0)) := by
+  refine L.ind (R := fun s x y => s = true → x.cs = cs → x.as = as → x.l ≠ [] → y = V0 →
+    ∃ l', l' ≠ [] ∧ ((Brk ⟨l', cs, as⟩ ∧ L (PB col) false ⟨l', cs, as.tail⟩ V0) ∨
+      (Opn ⟨l', cs, as⟩ ∧ ∃ j, Op (j + 1) fun p A =>
+        L (PB col) true ⟨p :: l', cs.tail, A⟩ V0))) ?_ h rfl rfl rfl hl rfl
+  rintro _ ⟨l, _, _⟩ _ - (h | h) rfl rfl rfl hl rfl
   · exact absurd h.1 (by simp)
-  rw [step_t] at h
-  rcases h with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, j, h'⟩ | ⟨h, k, h'⟩
-  · obtain ⟨n, h'⟩ := h'.ex
-    exact h'.2 rfl rfl rfl (by simp) rfl
-  · obtain ⟨-, -, a, h⟩ := h
-    simp at h
-  · exact ⟨l, j, EvL.mono h' fun q _ h => h.mono fun p h => h.1⟩
-  · exact absurd h h3
-
-private theorem toBrk {col : List ℕ → List ℕ → Prop} {l : List ℕ} {e : ℕ}
-    (h : L (PB col) true ⟨l, [], [e]⟩ V0) (hl : l ≠ []) :
-    ∃ l', l' ≠ [] ∧ L (PB col) false ⟨l', [], []⟩ V0 := by
-  refine L.ind (R := fun s x y => s = true → x.cs = [] → x.as = [e] → x.l ≠ [] → y = V0 →
-    ∃ l', l' ≠ [] ∧ L (PB col) false ⟨l', [], []⟩ V0) ?_ h rfl rfl rfl hl rfl
-  rintro s ⟨l, cs, as⟩ y - h rfl h1 h2 h3 rfl
-  simp only at h1 h2 h3
-  subst h1 h2
-  rcases h with h | h
-  · exact absurd h.1 (by simp)
-  rw [step_t] at h
-  rcases h with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, j, h'⟩ | ⟨h, k, h'⟩
-  · obtain ⟨n, h'⟩ := h'.ex
-    exact h'.2 rfl rfl rfl (by simp) rfl
-  · exact ⟨l, h3, h'.1⟩
-  · obtain ⟨-, h, -⟩ := h
-    simp at h
-  · exact absurd h h3
+  rcases h with ⟨-, h⟩ | ⟨hb, h⟩ | ⟨ho, j, h⟩ | ⟨h, -⟩
+  · exact h.ex.choose_spec.2 rfl rfl rfl (by simp) rfl
+  · exact ⟨l, hl, .inl ⟨hb, h.1⟩⟩
+  · exact ⟨l, hl, .inr ⟨ho, j, h.mono fun _ _ h => h.mono fun _ h => h.1⟩⟩
+  · exact absurd h hl
 
 private theorem triB1 {col : List ℕ → List ℕ → Prop}
     (hk : Op 1 fun p A => L (PB col) true ⟨[p], A, []⟩ V0) :
@@ -2883,12 +2809,15 @@ private theorem triB1 {col : List ℕ → List ℕ → Prop}
   have hF : ∀ s w, FG fun l c a => K (PB col) s ⟨l, c, a⟩ w := fun s w => K.fg fin_pf s w
   obtain ⟨p, A, h1, h2⟩ := Op.ex hk
   obtain ⟨c, rfl⟩ := List.length_eq_one_iff.1 h1
-  obtain ⟨l, j, h3⟩ := toOpen h2 (by simp)
+  obtain ⟨l, -, ⟨h, -⟩ | ⟨-, j, h3⟩⟩ := toPause h2 (by simp)
+  · simpa using h.eqs.2.2
   obtain ⟨p, Y, Z, e, h4, h5, h6, h7, h8, h9, h10⟩ := Op.lastlast h3 h3
   cases j with
   | zero =>
     obtain rfl : Y = [] := List.eq_nil_of_length_eq_zero h4
-    obtain ⟨l', h11, h12⟩ := toBrk h6 (by simp)
+    obtain ⟨l', h11, ⟨-, h12⟩ | ⟨h, -⟩⟩ := toPause h6 (by simp)
+    swap
+    · simpa using h.eqs.2.1
     have h13 := startB h12 h11 ⟨rfl, rfl⟩
     obtain ⟨p, A, -, h14, h15⟩ := Op.with hk h13
     exact endB (x := ⟨l', [], []⟩) h11 ⟨rfl, rfl⟩ h14 (by simp) (fun _ => rfl) h15
@@ -2921,26 +2850,10 @@ private theorem Mk.pb {col : List ℕ → List ℕ → Prop} {κ : ℕ} {Y : ℕ
 
 private theorem Mk.fg {col : List ℕ → List ℕ → Prop} {κ : ℕ} {Y : ℕ → Prop} (s : Bool) (w : V)
     (hs : s = true → w.l = []) : FG fun l c a => K (Mk col κ Y) s ⟨l, c, a⟩ w := by
-  have h0 : ∀ u, ¬ cond s (Mk col κ Y s u w) (Mk col κ Y s w u) := by
-    intro u h
-    cases s
-    · exact absurd h.1 (by simp)
-    · exact h.2.2.2.1 (hs rfl)
-  constructor
-  · intro l c a h hc
-    rcases h.out with h | h | h | h | h
-    · exact absurd h (h0 _)
-    · exact h.2
-    · exact absurd h.1 hc.x.2.1
-    · exact absurd h.1 hc.x.2.2
-    · exact absurd h.1 hc.1
-  · intro l c a h hc
-    rcases h.out with h | h | h | h | h
-    · exact absurd h (h0 _)
-    · exact absurd hc h.1.x.2.2
-    · exact absurd h.1 hc.x.2
-    · exact h.2
-    · exact absurd h.1 hc.1
+  refine K.frozen fun u _ h => ?_
+  cases s
+  · exact absurd h.1 (by simp)
+  · exact h.2.2.2.1 (hs rfl)
 
 /-- Under the stated hypotheses, the architect can force reaching the marker (`L (Mk ...)`). -/
 private theorem toM {col : List ℕ → List ℕ → Prop} {κ N : ℕ} {b : Prop} (hκ : κ ≠ 0) {s : Bool}
@@ -3014,20 +2927,9 @@ private theorem Mk.fst {col : List ℕ → List ℕ → Prop} {κ : ℕ} {Y : �
   cases s
   · refine ⟨?_, by simp⟩
     rw [step_f] at h
-    rcases h with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, j, h'⟩ | ⟨h, k, h'⟩
-    · obtain ⟨n, h'⟩ := h'.ex
-      exact (h'.2 hx).1
-    · exact (h'.2 hx).1
-    · obtain ⟨p, A, -, h'⟩ := Op.ex (Φ := fun p A => L (Mk col κ Y) false x
-        ⟨p :: y.l, y.cs.tail, A⟩ ∧ (x.l ≠ [] → κ ≤ x.cs.length ∧ (false = true → x.as = [] →
-          x.cs.length = κ → Y y.cs.tail.length))) h'
-      exact (h'.2 hx).1
-    · obtain ⟨p, A, -, h'⟩ := Op.ex (Φ := fun p A => L (Mk col κ Y) false x
-        ⟨[p], A, []⟩ ∧ (x.l ≠ [] → κ ≤ x.cs.length ∧ (false = true → x.as = [] →
-          x.cs.length = κ → Y A.length))) h'
-      exact (h'.2 hx).1
+    rcases h.ex with ⟨_, h⟩ | ⟨_, h⟩ <;> exact (h.2 hx).1
   · rw [step_t] at h
-    refine h.back hx (fun n h => h.2 (by simp)) (fun h1 h2 => ?_) fun p A _ h1 _ h2 => ?_
+    refine h.back hx (fun n h => h.2 (by simp)) (fun h1 _ h2 => ?_) fun p A _ h1 _ h2 => ?_
     · exact ⟨(h2.2 hx).1, fun _ h => absurd h h1⟩
     · have h3 := (h2.2 (by simp)).1
       have h4 := List.length_pos_of_ne_nil h1
@@ -3044,7 +2946,7 @@ private theorem Mk.snd {col : List ℕ → List ℕ → Prop} {κ q : ℕ} {Y : 
   · exact ⟨hY _ h.2.2.2.2.1, fun h' => absurd (h'.symm.trans h.1) (by simp)⟩
   cases s
   · rw [step_f] at h
-    refine h.back hy (fun n h => h.2 hx (by simp)) (fun h1 h2 => ?_) fun p A _ h1 _ h2 => ?_
+    refine h.back hy (fun n h => h.2 hx (by simp)) (fun h1 _ h2 => ?_) fun p A _ h1 _ h2 => ?_
     · exact ⟨(h2.2 hx hy).1, fun _ h => absurd h h1⟩
     · have h3 := (h2.2 hx (by simp)).1
       have h4 := List.length_pos_of_ne_nil h1
@@ -3052,47 +2954,76 @@ private theorem Mk.snd {col : List ℕ → List ℕ → Prop} {κ q : ℕ} {Y : 
       exact ⟨by omega, fun _ _ => by omega⟩
   · refine ⟨?_, by simp⟩
     rw [step_t] at h
-    exact h.back hx (fun n h => (h.2 (by simp) hy).1) (fun _ h => (h.2 hx hy).1)
+    exact h.back hx (fun n h => (h.2 (by simp) hy).1) (fun _ _ h => (h.2 hx hy).1)
       fun p A _ _ _ h => (h.2 (by simp) hy).1
 
 /-! ### Several blocks: the first session -/
+
+/-- The `p` blocks of the frozen game after the last block `e` of the active game come last; `e`
+is a common block, and the other blocks of the frozen game lie just before `e`. -/
+private def Rz (H : Fr) (p : ℕ) (l cs : List ℕ) : Prop :=
+  ∃ Y e A B, cs = Y ++ [e] ∧ H l (A ++ e :: B) [] ∧ B.length = p ∧ (∀ y ∈ Y, ∀ a ∈ A, a < y) ∧
+    (∀ y ∈ Y, e < y) ∧ (∀ a ∈ A, e < a) ∧ ∀ b ∈ B, b < e
+
+private theorem Rz.cr {H : Fr} {p : ℕ} {l cs as : List ℕ} (hH : FG H) (h : Rz H p l cs)
+    (h2 : as = [] → 2 ≤ cs.length) (hc : CR ⟨l, cs, as⟩) : Al fun n => Rz H p (n :: l) cs := by
+  obtain ⟨Y, e, A, B, rfl, h3, h4, h5, h6, h7, h8⟩ := h
+  have hd : Dom (Y ++ [e]) as (A ++ e :: B) [] := by
+    refine ⟨by simp, fun h => ⟨rfl, fun b hb => ?_⟩⟩
+    simp only [List.mem_append, List.mem_cons] at hb
+    rcases hb with hb | rfl | hb
+    · obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil Y (by rintro rfl; simp [h] at h2)
+      exact ⟨y, by simp [hy], (h5 y hy b hb).le⟩
+    · exact ⟨b, by simp, le_rfl⟩
+    · exact ⟨e, by simp, (h8 b hb).le⟩
+  exact (hH.rd _ _ _ h3 (hd.cr hc)).mono fun n h => ⟨Y, e, A, B, rfl, h, h4, h5, h6, h7, h8⟩
+
+private theorem Rz.opn {H : Fr} {q : ℕ} (hH : FG H) {l cs as : List ℕ} (h : Rz H q l cs)
+    (h0 : as = [] → 2 ≤ cs.length)
+    (ho : Opn ⟨l, cs, as⟩) {k : ℕ} {Φ : ℕ → List ℕ → Prop} (hk : Op k Φ) :
+    ∃ p A, A.length = k ∧ Φ p A ∧ Rz H q (p :: l) cs.tail := by
+  obtain ⟨h5, h6, h7, h8, c', h9⟩ := ho.eqs
+  have h0 := h0 h6
+  obtain ⟨Y, e, A, B, rfl, h3, h4, h10, h11, h12, h13⟩ := h
+  cases Y with
+  | nil => simp at h0
+  | cons y Y =>
+    obtain ⟨rfl, rfl⟩ : y = nn l ∧ Y ++ [e] = c' := by simpa using h9
+    have he : e < nn l := h11 _ (by simp)
+    have hc : CR ⟨l, A ++ e :: B, []⟩ := by
+      refine ⟨h5, by simp, fun _ => ⟨h8, fun b hb => ?_⟩⟩
+      simp only [List.mem_append, List.mem_cons] at hb
+      rcases hb with hb | rfl | hb
+      · exact h10 _ (by simp) b hb
+      · exact he
+      · exact (h13 b hb).trans he
+    obtain ⟨p, C, h14, h15, h16⟩ := hk.with (hH.rd _ _ _ h3 hc)
+    exact ⟨p, C, h14, h15, Y, e, A, B, rfl, h16, h4, fun y hy => h10 y (by simp [hy]),
+      fun y hy => h11 y (by simp [hy]), h12, h13⟩
 
 /-- The last blocks for both opponents coincide, the others for `z` come after those for `y`. -/
 private def Rc (H : Fr) (l cs : List ℕ) : Prop :=
   ∃ Y Z e, cs = Y ++ [e] ∧ H l (Z ++ [e]) [] ∧ (∀ y ∈ Y, ∀ z ∈ Z, z < y) ∧
     (∀ y ∈ Y, e < y) ∧ ∀ z ∈ Z, e < z
 
+/-- `Rc` is the case of `Rz` in which no block of the frozen game comes after the common block. -/
+private theorem rc_iff {H : Fr} {l cs : List ℕ} : Rc H l cs ↔ Rz H 0 l cs := by
+  constructor
+  · rintro ⟨Y, Z, e, h1, h2, h3, h4, h5⟩
+    exact ⟨Y, e, Z, [], h1, h2, rfl, h3, h4, h5, by simp⟩
+  · rintro ⟨Y, e, Z, B, h1, h2, hB, h3, h4, h5, -⟩
+    obtain rfl := List.eq_nil_of_length_eq_zero hB
+    exact ⟨Y, Z, e, h1, h2, h3, h4, h5⟩
+
 private theorem Rc.read {H : Fr} (hH : FG H) {l cs as : List ℕ} (h : Rc H l cs)
-    (h2 : as ≠ [] ∨ 2 ≤ cs.length) (hc : CR ⟨l, cs, as⟩) : Al fun n => Rc H (n :: l) cs := by
-  obtain ⟨Y, Z, e, rfl, h3, h4, h5, h6⟩ := h
-  have hd : Dom (Y ++ [e]) as (Z ++ [e]) [] := by
-    refine ⟨by simp, fun h => ⟨rfl, fun b hb => ?_⟩⟩
-    rcases List.mem_append.1 hb with hb | hb
-    · obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil Y (by rintro rfl; simp [h] at h2)
-      exact ⟨y, by simp [hy], (h4 y hy b hb).le⟩
-    · exact ⟨b, by simp_all⟩
-  exact (hH.rd _ _ _ h3 (hd.cr hc)).mono fun n h => ⟨Y, Z, e, rfl, h, h4, h5, h6⟩
+    (h2 : as ≠ [] ∨ 2 ≤ cs.length) (hc : CR ⟨l, cs, as⟩) : Al fun n => Rc H (n :: l) cs :=
+  ((rc_iff.1 h).cr hH h2.neg_resolve_left hc).mono fun _ => rc_iff.2
 
 private theorem Rc.opn {H : Fr} (hH : FG H) {l cs as : List ℕ} (h : Rc H l cs)
     (h0 : as ≠ [] ∨ 2 ≤ cs.length)
     (ho : Opn ⟨l, cs, as⟩) {k : ℕ} {Φ : ℕ → List ℕ → Prop} (hk : Op k Φ) :
     ∃ p A, A.length = k ∧ Φ p A ∧ Rc H (p :: l) cs.tail := by
-  obtain ⟨h5, h6, h7, h8, c', h9⟩ := ho.eqs
-  have h0 := h0.resolve_left (by simp [h6])
-  obtain ⟨Y, Z, e, rfl, h3, h4, h10, h11⟩ := h
-  cases Y with
-  | nil => simp at h0
-  | cons y Y =>
-    obtain ⟨rfl, rfl⟩ : y = nn l ∧ Y ++ [e] = c' := by simpa using h9
-    have hc : CR ⟨l, Z ++ [e], []⟩ := by
-      refine ⟨h5, by simp, fun _ => ⟨h8, fun b hb => ?_⟩⟩
-      rcases List.mem_append.1 hb with hb | hb
-      · exact h4 _ (by simp) b hb
-      · obtain rfl : b = e := by simpa using hb
-        exact h10 _ (by simp)
-    obtain ⟨p, A, h12, h13, h14⟩ := hk.with (hH.rd _ _ _ h3 hc)
-    exact ⟨p, A, h12, h13, Y, Z, e, rfl, h14, fun y hy => h4 y (by simp [hy]),
-      fun y hy => h10 y (by simp [hy]), h11⟩
+  simpa only [rc_iff] using (rc_iff.1 h).opn hH h0.neg_resolve_left ho hk
 
 /-- With aligned last blocks (`h`), a forced one-block marker (`hL`) and `x.l` nonempty (`hx`),
 either `x` still has a pause or at least two marked blocks, or `Y` holds for `y.cs.length` and
@@ -3296,13 +3227,8 @@ private theorem Ri.read {H : Fr} (hH : FG H) {l cs as : List ℕ} (h : Ri H l cs
       · exact ⟨b, by simp, le_rfl⟩
       · exact ⟨e, by simp, (h7 i hi b hb).le⟩
     exact hH.rd _ _ _ (h6 i hi) (hd.cr hc)
-  have h12 : ∀ i ∈ as, Al fun n => H (n :: l) (e :: d i) (i :: a i) := fun i hi => by
-    have hd : Dom (Y ++ [e]) as (e :: d i) (i :: a i) := by
-      refine ⟨fun b hb => ⟨i, hi, ?_⟩, fun h => by simp [h] at hi⟩
-      rcases List.mem_cons.1 hb with rfl | hb
-      · exact le_rfl
-      · exact (h10 i hi b hb).1.le
-    exact hH.rd _ _ _ (h8 i hi) (hd.cr hc)
+  have h12 : ∀ i ∈ as, Al fun n => H (n :: l) (e :: d i) (i :: a i) := fun i hi =>
+    hH.rd _ _ _ (h8 i hi) ((Dom.cons hi fun b hb => (h10 i hi b hb).1).cr hc)
   exact ((Al.all Y h11).and (Al.all as h12)).mono fun n hn => .inr ⟨Y, e, rfl, h1, h2,
     fun i hi => ⟨c i, hn.1 i hi, h7 i hi⟩, h4,
     fun i hi => ⟨d i, a i, hn.2 i hi, h9 i hi, h10 i hi⟩⟩
@@ -3362,48 +3288,6 @@ private theorem Ri.start {H : Fr} {k k' : ℕ} {Φ : ℕ → List ℕ → Prop} 
     obtain ⟨p, A, e, h1, h2, h3, h4, h5⟩ := h.candLast h'
     exact ⟨p, A ++ [e], by simp [h1], h2, .inr ⟨A, e, rfl, h3, h4, h5, by simp, by simp⟩⟩
 
-/-- The `p` blocks of the frozen game after the last block `e` of the active game come last; `e`
-is a common block, and the other blocks of the frozen game lie just before `e`. -/
-private def Rz (H : Fr) (p : ℕ) (l cs : List ℕ) : Prop :=
-  ∃ Y e A B, cs = Y ++ [e] ∧ H l (A ++ e :: B) [] ∧ B.length = p ∧ (∀ y ∈ Y, ∀ a ∈ A, a < y) ∧
-    (∀ y ∈ Y, e < y) ∧ (∀ a ∈ A, e < a) ∧ ∀ b ∈ B, b < e
-
-private theorem Rz.cr {H : Fr} {p : ℕ} {l cs as : List ℕ} (hH : FG H) (h : Rz H p l cs)
-    (h2 : as = [] → 2 ≤ cs.length) (hc : CR ⟨l, cs, as⟩) : Al fun n => Rz H p (n :: l) cs := by
-  obtain ⟨Y, e, A, B, rfl, h3, h4, h5, h6, h7, h8⟩ := h
-  have hd : Dom (Y ++ [e]) as (A ++ e :: B) [] := by
-    refine ⟨by simp, fun h => ⟨rfl, fun b hb => ?_⟩⟩
-    simp only [List.mem_append, List.mem_cons] at hb
-    rcases hb with hb | rfl | hb
-    · obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil Y (by rintro rfl; simp [h] at h2)
-      exact ⟨y, by simp [hy], (h5 y hy b hb).le⟩
-    · exact ⟨b, by simp, le_rfl⟩
-    · exact ⟨e, by simp, (h8 b hb).le⟩
-  exact (hH.rd _ _ _ h3 (hd.cr hc)).mono fun n h => ⟨Y, e, A, B, rfl, h, h4, h5, h6, h7, h8⟩
-
-private theorem Rz.opn {H : Fr} {q : ℕ} (hH : FG H) {l cs as : List ℕ} (h : Rz H q l cs)
-    (h0 : as = [] → 2 ≤ cs.length)
-    (ho : Opn ⟨l, cs, as⟩) {k : ℕ} {Φ : ℕ → List ℕ → Prop} (hk : Op k Φ) :
-    ∃ p A, A.length = k ∧ Φ p A ∧ Rz H q (p :: l) cs.tail := by
-  obtain ⟨h5, h6, h7, h8, c', h9⟩ := ho.eqs
-  have h0 := h0 h6
-  obtain ⟨Y, e, A, B, rfl, h3, h4, h10, h11, h12, h13⟩ := h
-  cases Y with
-  | nil => simp at h0
-  | cons y Y =>
-    obtain ⟨rfl, rfl⟩ : y = nn l ∧ Y ++ [e] = c' := by simpa using h9
-    have he : e < nn l := h11 _ (by simp)
-    have hc : CR ⟨l, A ++ e :: B, []⟩ := by
-      refine ⟨h5, by simp, fun _ => ⟨h8, fun b hb => ?_⟩⟩
-      simp only [List.mem_append, List.mem_cons] at hb
-      rcases hb with hb | rfl | hb
-      · exact h10 _ (by simp) b hb
-      · exact he
-      · exact (h13 b hb).trans he
-    obtain ⟨p, C, h14, h15, h16⟩ := hk.with (hH.rd _ _ _ h3 hc)
-    exact ⟨p, C, h14, h15, Y, e, A, B, rfl, h16, h4, fun y hy => h10 y (by simp [hy]),
-      fun y hy => h11 y (by simp [hy]), h12, h13⟩
-
 private theorem Rz.pos {H : Fr} {p : ℕ} {l cs : List ℕ} (h : Rz H p l cs) : 1 ≤ cs.length := by
   obtain ⟨Y, e, A, B, rfl, -⟩ := h
   simp
@@ -3422,14 +3306,10 @@ private theorem Rx.read {H : Fr} (hH : FG H) {l cs as : List ℕ} (h : Rx H l cs
   · exact (hH.rd _ _ _ h hc).mono fun n h => .inl ⟨e, rfl, rfl, h⟩
   choose! B h4 h5 using h3
   have h6 : ∀ i ∈ A, Al fun n => H (n :: l) [] (i :: (B i ++ [e])) := fun i hi => by
-    have hd : Dom [] (A ++ [e]) [] (i :: (B i ++ [e])) := by
-      refine ⟨fun b hb => ?_, by simp⟩
-      simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hb
-      rcases hb with rfl | hb | rfl
-      · exact ⟨b, by simp [hi], le_rfl⟩
-      · exact ⟨i, by simp [hi], (h5 i hi b hb).1.le⟩
-      · exact ⟨b, by simp, le_rfl⟩
-    exact hH.rd _ _ _ (h4 i hi) (hd.cr hc)
+    refine hH.rd _ _ _ (h4 i hi) ((Dom.cons (by simp [hi]) fun b hb => ?_).cr hc)
+    rcases List.mem_append.1 hb with hb | hb
+    · exact (h5 i hi b hb).1
+    · exact List.mem_singleton.1 hb ▸ h2 i hi
   exact (Al.all A h6).mono fun n hn =>
     .inr ⟨rfl, A, e, rfl, h1, h2, fun i hi => ⟨B i, hn i hi, h5 i hi⟩⟩
 
@@ -3451,13 +3331,8 @@ private theorem Rh.read {H : Fr} (hH : FG H) {p : ℕ} {l cs as : List ℕ} (h :
   · have hd : Dom (A ++ e :: B) as [e] [] := ⟨by simp, fun _ => ⟨rfl, fun b hb => ⟨b, by simp_all⟩⟩⟩
     exact (hH.rd _ _ _ h3 (hd.cr hc)).mono fun n h => .inl ⟨A, e, B, rfl, h1, h2, h⟩
   choose! a h4 h5 using h3
-  have h6 : ∀ i ∈ as, Al fun n => H (n :: l) [] (i :: a i) := fun i hi => by
-    have hd : Dom cs as [] (i :: a i) := by
-      refine ⟨fun b hb => ⟨i, hi, ?_⟩, fun h => by simp [h] at hi⟩
-      rcases List.mem_cons.1 hb with rfl | hb
-      · exact le_rfl
-      · exact (h5 i hi b hb).1.le
-    exact hH.rd _ _ _ (h4 i hi) (hd.cr hc)
+  have h6 : ∀ i ∈ as, Al fun n => H (n :: l) [] (i :: a i) := fun i hi =>
+    hH.rd _ _ _ (h4 i hi) ((Dom.cons hi fun b hb => (h5 i hi b hb).1).cr hc)
   exact (Al.all as h6).mono fun n hn => .inr ⟨h1, h2, fun i hi => ⟨a i, hn i hi, h5 i hi⟩⟩
 
 private theorem Rh.opn {H : Fr} (hH : FG H) {q : ℕ} {l cs as : List ℕ} (h : Rh H q l cs as)

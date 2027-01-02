@@ -6,6 +6,10 @@ $$C_1=I_n,\qquad C_{uv}=C_u C_v,\qquad C_{\bar u}=C_u^{\mathsf T}.$$
 
 In particular it identifies group-algebra units with invertible circulant matrices.
 
+## Proof sketch
+
+The first row recovers all the coefficients. Compute a matrix product by summing over its intermediate residue; these sums are the cyclic convolution coefficients of the algebra product. Swapping the indices negates the difference. The inverse of an invertible circulant is again circulant.
+
 ## Depends on
 
 - [The Frobenius group algebra and its involution](frobenius-algebra-action.md)

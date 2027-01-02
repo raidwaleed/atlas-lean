@@ -11,7 +11,7 @@ where the superscript $\mathsf T$ denotes transpose and the upper-right zero blo
 ## Depends on
 
 - [Companion matrix of a monic polynomial](monic-polynomial-companion-matrix.md)
-- [Smith normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md)
+- [Smith normal form with a divisibility chain](../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 
 ## Proof depends on
 

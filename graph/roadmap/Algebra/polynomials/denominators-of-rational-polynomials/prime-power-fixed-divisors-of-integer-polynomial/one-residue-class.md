@@ -14,6 +14,10 @@ Two such contractions agree precisely when their evaluation points agree modulo 
 
 $$N_\alpha^{\,n}\cap\mathbb Z[X]=N_\beta^{\,n}\cap\mathbb Z[X]\quad\Longleftrightarrow\quad \alpha-\beta\in p^n\mathbb Z_p.$$
 
+## Proof sketch
+
+Divide by the monic linear polynomial to identify the remainder with $f(a)$. Compare evaluation at $a$ and at $\alpha$ modulo $p^n$; use contraction of a primary ideal and the level-one maximal ideal for the radical. Test $X-a$ to distinguish the residue classes.
+
 ## Depends on
 
 - [Primary ideals and their specified radicals](../../../../RingTheory/noetherian-and-artinian-rings/primary-decomposition/primary-ideal.md)

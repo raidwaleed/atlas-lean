@@ -512,6 +512,55 @@ private lemma IsPart.mem_compl_iff {X V : Type*} [Fintype X] [DecidableEq X] [Fi
   · intro hne z hz
     exact mem_sdiff.mpr ⟨mem_univ _, disjoint_left.mp (hP.2 c hc c₀ hc₀ hne) hz⟩
 
+/-- In a binary phylogenetic tree, let the clusters `P` be pairwise disjoint sides of edges, and
+let `A` be a nonempty proper subset of `R ⊆ P` that contains every cluster of `R` inside the side
+of an edge and only clusters meeting that side. Then some edge has a side containing every
+cluster of `A` and disjoint from every other cluster of `R`. -/
+private lemma IsPart.exists_clean_side {X V : Type*} [Fintype X] [Fintype V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι)
+    {P R A : Finset (Finset X)} (hP : IsPart G ι P) (hR : R ⊆ P) (hA : A ⊆ R)
+    (hne : A.Nonempty) (hAR : A ≠ R) {u v : V} (huv : G.Adj u v)
+    (hin : ∀ c ∈ R, c ⊆ side G ι u v → c ∈ A) (hmeet : ∀ c ∈ A, ¬ Disjoint c (side G ι u v)) :
+    ∃ u' v', G.Adj u' v' ∧ (∀ c ∈ A, c ⊆ side G ι u' v') ∧
+      ∀ c ∈ R, c ∉ A → Disjoint c (side G ι u' v') := by
+  classical
+  by_cases hns : ∀ c ∈ P, Disjoint c (side G ι u v) ∨ c ⊆ side G ι u v
+  · exact ⟨u, v, huv, fun c hc => (hns c (hR (hA hc))).resolve_left (hmeet c hc),
+      fun c hc hcA => (hns c (hR hc)).resolve_right fun h => hcA (hin c hc h)⟩
+  push Not at hns
+  obtain ⟨c₀, hc₀, h1, h2⟩ := hns
+  obtain ⟨u₀, v₀, h₀, hs₀⟩ := hP.1 c₀ hc₀
+  rcases hP.straddle hT.1 hc₀ huv h1 h2 with hd | hsub
+  · have hA₀ : ∀ c ∈ A, c = c₀ := fun c hc =>
+      by_contra fun h => hmeet c hc (hd c (hR (hA hc)) h)
+    obtain ⟨c₁, hc₁⟩ := hne
+    refine ⟨u₀, v₀, h₀, fun c hc => ?_, fun c hc hcA => ?_⟩ <;> rw [hs₀]
+    · rw [hA₀ c hc]
+    · exact hP.2 c (hR hc) c₀ hc₀ fun h => hcA (h.trans (hA₀ c₁ hc₁).symm ▸ hc₁)
+  · have hRA : ∀ c ∈ R, c ∉ A → c = c₀ := fun c hc hcA =>
+      by_contra fun h => hcA (hin c hc (hsub c (hR hc) h))
+    have hc₀A : c₀ ∉ A := fun h => hAR (Subset.antisymm hA fun c hc =>
+      by_contra fun hcA => hcA (hRA c hc hcA ▸ h))
+    refine ⟨v₀, u₀, h₀.symm, fun c hc => ?_, fun c hc hcA => ?_⟩ <;> rw [side_swap hT.1 h₀, hs₀]
+    · exact (hP.mem_compl_iff hT (hR (hA hc)) hc₀).mpr fun h => hc₀A (h ▸ hc)
+    · rw [hRA c hc hcA]
+      exact disjoint_sdiff
+
+/-- In a binary phylogenetic tree, let the clusters `P` be pairwise disjoint sides of edges, let
+`R ⊆ P`, and let `A` be a canonical split of `R`. Then some edge has a side containing every
+cluster of `A` and disjoint from every other cluster of `R`. -/
+private lemma IsCanon.exists_clean_side {X V : Type*} [Fintype X] [Fintype V]
+    {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι)
+    {P R A : Finset (Finset X)} (hP : IsPart G ι P) (hR : R ⊆ P) (hA : IsCanon G ι R A) :
+    ∃ u v, G.Adj u v ∧ (∀ c ∈ A, c ⊆ side G ι u v) ∧
+      ∀ c ∈ R, c ∉ A → Disjoint c (side G ι u v) := by
+  obtain ⟨u, v, huv, hA, hne, hAR⟩ := hA
+  refine hP.exists_clean_side hT hR (fun c hc => ((hA c).mp hc).1) hne hAR huv
+    (fun c hc h => (hA c).mpr ⟨hc, h⟩) fun c hc hd => ?_
+  obtain ⟨hcR, hcs⟩ := (hA c).mp hc
+  obtain ⟨z, hz⟩ := hP.nonempty hT (hR hcR)
+  exact disjoint_left.mp hd hz (hcs hz)
+
 /-- On pairwise disjoint edge-side clusters that all meet `S`, keeping clusters that meet
 a side within `S` and keeping clusters inside a side give the same nontrivial splits. -/
 private lemma isMeet_iff_isCanon {X V : Type*} [Fintype X] [Fintype V]
@@ -519,101 +568,24 @@ private lemma isMeet_iff_isCanon {X V : Type*} [Fintype X] [Fintype V]
     {P R : Finset (Finset X)} (hP : IsPart G ι P) (hR : R ⊆ P) {S : Finset X}
     (hS : ∀ c ∈ R, ∃ x ∈ c, x ∈ S) {A : Finset (Finset X)} :
     IsMeet G ι S R A ↔ IsCanon G ι R A := by
-  classical
-  have key : ∀ u v, (∀ c ∈ P, Disjoint c (side G ι u v) ∨ c ⊆ side G ι u v) →
-      ∀ c ∈ R, ((∃ x ∈ c, x ∈ S ∧ x ∈ side G ι u v) ↔ c ⊆ side G ι u v) := by
-    intro u v hns c hc
-    constructor
-    · rintro ⟨x, hx, -, hxs⟩
-      exact (hns c (hR hc)).resolve_left (not_disjoint_iff.mpr ⟨x, hx, hxs⟩)
-    · intro hsub
-      obtain ⟨x, hx, hxS⟩ := hS c hc
-      exact ⟨x, hx, hxS, hsub hx⟩
-  have hmeet : ∀ c ∈ R, ∀ s : Finset X, c ⊆ s → ∃ x ∈ c, x ∈ S ∧ x ∈ s := by
-    intro c hc s hsub
-    obtain ⟨x, hx, hxS⟩ := hS c hc
-    exact ⟨x, hx, hxS, hsub hx⟩
-  have hsubR : ∀ A : Finset (Finset X), A ⊆ R → A ≠ R → ∃ c ∈ R, c ∉ A := by
-    intro A hAR hne
-    by_contra h
-    push Not at h
-    exact hne (Subset.antisymm hAR h)
   constructor
   · rintro ⟨u, v, huv, hA, hne, hAR⟩
-    by_cases hns : ∀ c ∈ P, Disjoint c (side G ι u v) ∨ c ⊆ side G ι u v
-    · refine ⟨u, v, huv, fun c => ?_, hne, hAR⟩
-      rw [hA]
-      exact ⟨fun ⟨hc, h⟩ => ⟨hc, (key u v hns c hc).mp h⟩,
-        fun ⟨hc, h⟩ => ⟨hc, (key u v hns c hc).mpr h⟩⟩
-    push Not at hns
-    obtain ⟨c₀, hc₀, h1, h2⟩ := hns
-    obtain ⟨u₀, v₀, h₀, hs₀⟩ := hP.1 c₀ hc₀
-    rcases hP.straddle hT.1 hc₀ huv h1 h2 with hd | hsub
-    · have hA0 : ∀ c ∈ A, c = c₀ := by
-        intro c hcA
-        obtain ⟨hc, x, hx, -, hxs⟩ := (hA c).mp hcA
-        by_contra hne'
-        exact disjoint_left.mp (hd c (hR hc) hne') hx hxs
-      obtain ⟨c₁, hc₁⟩ := hne
-      have hc₀A : c₀ ∈ A := hA0 c₁ hc₁ ▸ hc₁
-      refine ⟨u₀, v₀, h₀, fun c => ⟨fun hcA => ?_, fun ⟨hc, hsub⟩ => ?_⟩, ⟨c₀, hc₀A⟩, hAR⟩
-      · rw [hA0 c hcA, hs₀]
-        exact ⟨((hA c₀).mp hc₀A).1, subset_rfl⟩
-      · rw [hs₀] at hsub
-        rw [hP.eq_of_subset hT (hR hc) hc₀ hsub]
-        exact hc₀A
-    · have hRA : ∀ c ∈ R, c ≠ c₀ → c ∈ A := fun c hc hne' =>
-        (hA c).mpr ⟨hc, hmeet c hc _ (hsub c (hR hc) hne')⟩
-      obtain ⟨c₁, hc₁R, hc₁A⟩ := hsubR A (fun c hc => ((hA c).mp hc).1) hAR
-      have hc₁ : c₁ = c₀ := by
-        by_contra hne'
-        exact hc₁A (hRA c₁ hc₁R hne')
-      subst hc₁
-      have hsw : side G ι v₀ u₀ = univ \ c₁ := by rw [side_swap hT.1 h₀, hs₀]
-      refine ⟨v₀, u₀, h₀.symm, fun c => ?_, hne, hAR⟩
-      rw [hsw]
-      constructor
-      · intro hcA
-        have hc := ((hA c).mp hcA).1
-        exact ⟨hc, (hP.mem_compl_iff hT (hR hc) hc₀).mpr fun h => hc₁A (h ▸ hcA)⟩
-      · rintro ⟨hc, hsub'⟩
-        exact hRA c hc ((hP.mem_compl_iff hT (hR hc) hc₀).mp hsub')
-  · rintro ⟨u, v, huv, hA, hne, hAR⟩
-    by_cases hns : ∀ c ∈ P, Disjoint c (side G ι u v) ∨ c ⊆ side G ι u v
-    · refine ⟨u, v, huv, fun c => ?_, hne, hAR⟩
-      rw [hA]
-      exact ⟨fun ⟨hc, h⟩ => ⟨hc, (key u v hns c hc).mpr h⟩,
-        fun ⟨hc, h⟩ => ⟨hc, (key u v hns c hc).mp h⟩⟩
-    push Not at hns
-    obtain ⟨c₀, hc₀, h1, h2⟩ := hns
-    obtain ⟨u₀, v₀, h₀, hs₀⟩ := hP.1 c₀ hc₀
-    rcases hP.straddle hT.1 hc₀ huv h1 h2 with hd | hsub
-    · exfalso
-      obtain ⟨c, hcA⟩ := hne
-      obtain ⟨hc, hcs⟩ := (hA c).mp hcA
-      by_cases hcc : c = c₀
-      · exact h2 (hcc ▸ hcs)
-      · obtain ⟨z, hz⟩ := hP.nonempty hT (hR hc)
-        exact disjoint_left.mp (hd c (hR hc) hcc) hz (hcs hz)
-    · have hRA : ∀ c ∈ R, c ≠ c₀ → c ∈ A := fun c hc hne' =>
-        (hA c).mpr ⟨hc, hsub c (hR hc) hne'⟩
-      obtain ⟨c₁, hc₁R, hc₁A⟩ := hsubR A (fun c hc => ((hA c).mp hc).1) hAR
-      have hc₁ : c₁ = c₀ := by
-        by_contra hne'
-        exact hc₁A (hRA c₁ hc₁R hne')
-      subst hc₁
-      have hsw : side G ι v₀ u₀ = univ \ c₁ := by rw [side_swap hT.1 h₀, hs₀]
-      refine ⟨v₀, u₀, h₀.symm, fun c => ?_, hne, hAR⟩
-      rw [hsw]
-      constructor
-      · intro hcA
-        have hc := ((hA c).mp hcA).1
-        exact ⟨hc, hmeet c hc _ ((hP.mem_compl_iff hT (hR hc) hc₀).mpr
-          fun h => hc₁A (h ▸ hcA))⟩
-      · rintro ⟨hc, x, hx, -, hxs⟩
-        refine hRA c hc fun h => ?_
-        subst h
-        exact (mem_sdiff.mp hxs).2 hx
+    obtain ⟨u', v', h', hs, hd⟩ := hP.exists_clean_side hT hR (fun c hc => ((hA c).mp hc).1)
+      hne hAR huv (fun c hc h => (hA c).mpr ⟨hc, (hS c hc).imp fun _ hx => ⟨hx.1, hx.2, h hx.1⟩⟩)
+      fun c hc => not_disjoint_iff.mpr (((hA c).mp hc).2.imp fun _ hx => ⟨hx.1, hx.2.2⟩)
+    refine ⟨u', v', h', fun c => ⟨fun hc => ⟨((hA c).mp hc).1, hs c hc⟩, fun ⟨hc, h⟩ => ?_⟩,
+      hne, hAR⟩
+    by_contra hcA
+    obtain ⟨z, hz⟩ := hP.nonempty hT (hR hc)
+    exact disjoint_left.mp (hd c hc hcA) hz (h hz)
+  · intro hA
+    obtain ⟨u, v, huv, hs, hd⟩ := hA.exists_clean_side hT hP hR
+    obtain ⟨_, _, _, hA, hne, hAR⟩ := hA
+    refine ⟨u, v, huv, fun c => ⟨fun hc => ?_, fun ⟨hc, x, hx, _, hxs⟩ => ?_⟩, hne, hAR⟩
+    · have hcR := ((hA c).mp hc).1
+      exact ⟨hcR, (hS c hcR).imp fun _ hx => ⟨hx.1, hx.2, hs c hc hx.1⟩⟩
+    · by_contra hcA
+      exact disjoint_left.mp (hd c hc hcA) hx hxs
 
 /-- Restricting the canonical splits of `L` to `R ⊆ L` gives the canonical splits of `R`. -/
 private lemma mem_restrictSplits_iff {X V : Type*} [Fintype X] [DecidableEq X]
@@ -657,61 +629,29 @@ private lemma isBinaryConstraint_canon {X V : Type*} [Fintype X] [DecidableEq X]
     intro A hA c hc
     obtain ⟨u, v, -, h, -, -⟩ := (hB A).mp hA
     exact ((h c).mp hc).1
-  -- clusters inside a side contained in a cluster
-  have hin : ∀ c₀ ∈ P, ∀ s : Finset X, s ⊆ c₀ → ¬ c₀ ⊆ s → ∀ c ∈ P, ¬ c ⊆ s := by
-    intro c₀ hc₀ s hs hns c hc hcs
-    have := hP.eq_of_subset hT hc hc₀ (hcs.trans hs)
-    exact hns (this ▸ hcs)
   refine isBinaryConstraint_of hsubL (fun A hA => ?_) (fun A hA A' hA' => ?_) ?_ ?_
   · obtain ⟨_, _, _, _, hne, hAL⟩ := (hB A).mp hA
     exact ⟨hne, hAL⟩
-  · obtain ⟨u, v, huv, h, -, -⟩ := (hB A).mp hA
-    obtain ⟨u', v', huv', h', -, -⟩ := (hB A').mp hA'
-    rcases cpt_side (ι := ι) hT.1 huv huv' with hs | hs | hs | hs
+  · obtain ⟨u, v, huv, hs, hd⟩ := ((hB A).mp hA).exists_clean_side hT hP hL
+    obtain ⟨u', v', huv', hs', hd'⟩ := ((hB A').mp hA').exists_clean_side hT hP hL
+    have hne : ∀ c ∈ L, c.Nonempty := fun c hc => hP.nonempty hT (hL hc)
+    rcases cpt_side (ι := ι) hT.1 huv huv' with h | h | h | h
     · refine Or.inl (disjoint_left.mpr fun c hc hc' => ?_)
-      obtain ⟨hcL, hcs⟩ := (h c).mp hc
-      obtain ⟨-, hcs'⟩ := (h' c).mp hc'
-      obtain ⟨z, hz⟩ := hP.nonempty hT (hL hcL)
-      exact disjoint_left.mp hs (hcs hz) (hcs' hz)
-    · refine Or.inr (Or.inl fun c hc => ?_)
-      obtain ⟨hcL, hcs⟩ := (h c).mp hc
-      exact (h' c).mpr ⟨hcL, hcs.trans hs⟩
-    · refine Or.inr (Or.inr (Or.inl fun c hc => ?_))
-      obtain ⟨hcL, hcs⟩ := (h' c).mp hc
-      exact (h c).mpr ⟨hcL, hcs.trans hs⟩
-    · by_cases hex : ∃ c ∈ L, c ∉ A ∧ c ∉ A'
-      · obtain ⟨c, hcL, hcA, hcA'⟩ := hex
-        have hcs : ¬ c ⊆ side G ι u v := fun hh => hcA ((h c).mpr ⟨hcL, hh⟩)
-        have hcs' : ¬ c ⊆ side G ι u' v' := fun hh => hcA' ((h' c).mpr ⟨hcL, hh⟩)
-        have hcover : ∀ s t : Finset X, s ∪ t = univ → Disjoint c s → c ⊆ t := by
-          intro s t hst hd z hz
-          have : z ∈ s ∪ t := hst ▸ mem_univ z
-          exact (mem_union.mp this).resolve_left (disjoint_left.mp hd hz)
-        rcases hP.cpt hT.1 (hL hcL) huv with k | k | k | k
-        · exact absurd (hcover _ _ hs k) hcs'
-        · exact absurd k hcs
-        · refine Or.inr (Or.inl fun c' hc' => ?_)
-          obtain ⟨hc'L, hc's⟩ := (h c').mp hc'
-          exact absurd hc's (hin c (hL hcL) _ k hcs c' (hL hc'L))
-        · rcases hP.cpt hT.1 (hL hcL) huv' with k' | k' | k' | k'
-          · exact absurd (hcover _ _ ((union_comm (side G ι u' v') (side G ι u v)).trans hs) k') hcs
-          · exact absurd k' hcs'
-          · refine Or.inr (Or.inr (Or.inl fun c' hc' => ?_))
-            obtain ⟨hc'L, hc's⟩ := (h' c').mp hc'
-            exact absurd hc's (hin c (hL hcL) _ k' hcs' c' (hL hc'L))
-          · refine Or.inr (Or.inl fun c' hc' => ?_)
-            obtain ⟨hc'L, -⟩ := (h c').mp hc'
-            have hne : c' ≠ c := fun hh => hcA (hh ▸ hc')
-            refine (h' c').mpr ⟨hc'L, fun z hz => ?_⟩
-            have : z ∈ c ∪ side G ι u' v' := k' ▸ mem_univ z
-            exact (mem_union.mp this).resolve_left
-              (disjoint_left.mp (hP.2 c' (hL hc'L) c (hL hcL) hne) hz)
-      · push Not at hex
-        refine Or.inr (Or.inr (Or.inr (Subset.antisymm (union_subset (hsubL A hA)
-          (hsubL A' hA')) fun c hc => ?_)))
-        by_cases hcA : c ∈ A
-        · exact mem_union_left _ hcA
-        · exact mem_union_right _ (hex c hc hcA)
+      obtain ⟨z, hz⟩ := hne c (hsubL A hA hc)
+      exact disjoint_left.mp h (hs c hc hz) (hs' c hc' hz)
+    · refine Or.inr (Or.inl fun c hc => by_contra fun hc' => ?_)
+      obtain ⟨z, hz⟩ := hne c (hsubL A hA hc)
+      exact disjoint_left.mp (hd' c (hsubL A hA hc) hc') hz (h (hs c hc hz))
+    · refine Or.inr (Or.inr (Or.inl fun c hc => by_contra fun hc' => ?_))
+      obtain ⟨z, hz⟩ := hne c (hsubL A' hA' hc)
+      exact disjoint_left.mp (hd c (hsubL A' hA' hc) hc') hz (h (hs' c hc hz))
+    · refine Or.inr (Or.inr (Or.inr (Subset.antisymm (union_subset (hsubL A hA)
+        (hsubL A' hA')) fun c hc => by_contra fun hcU => ?_)))
+      rw [mem_union, not_or] at hcU
+      obtain ⟨z, hz⟩ := hne c hc
+      rcases mem_union.mp (h ▸ mem_univ z) with h' | h'
+      · exact disjoint_left.mp (hd c hc hcU.1) hz h'
+      · exact disjoint_left.mp (hd' c hc hcU.2) hz h'
   · intro hL2 c hc
     obtain ⟨u, v, huv, hs⟩ := hP.1 c (hL hc)
     refine (hB _).mpr ⟨v, u, huv.symm, fun c' => ?_, ?_, ?_⟩
@@ -851,6 +791,17 @@ private lemma consInv_init {X V : Type*} [Fintype X] [DecidableEq X] {G : Simple
       (T.1.image (fun x => {x}), T.2.image (fun A => A.image (fun x => {x}))) := by
   have hinj : Function.Injective (Finset.image (fun x : X => ({x} : Finset X))) :=
     image_injective singleton_injective
+  -- the singletons of a side within `T.1` are the singletons of `T.1` meeting the side
+  have hside : ∀ u v c, c ∈ (side G ι u v ∩ T.1).image (fun x => ({x} : Finset X)) ↔
+      c ∈ T.1.image (fun x => {x}) ∧ ∃ x ∈ c, x ∈ T.1 ∧ x ∈ side G ι u v := by
+    intro u v c
+    simp only [mem_image, mem_inter]
+    constructor
+    · rintro ⟨x, ⟨hxs, hxS⟩, rfl⟩
+      exact ⟨⟨x, hxS, rfl⟩, x, mem_singleton_self x, hxS, hxs⟩
+    · rintro ⟨⟨x, hxS, rfl⟩, y, hy, -, hys⟩
+      rw [mem_singleton.mp hy] at hys
+      exact ⟨x, ⟨hys, hxS⟩, rfl⟩
   refine ⟨fun c => ?_, fun A => ?_⟩
   · simp only [mem_image, mem_univ, true_and]
     constructor
@@ -859,35 +810,16 @@ private lemma consInv_init {X V : Type*} [Fintype X] [DecidableEq X] {G : Simple
     · rintro ⟨⟨x, rfl⟩, y, hy, hyS⟩
       rw [mem_singleton.mp hy] at hyS
       exact ⟨x, hyS, rfl⟩
-  · simp only [mem_image]
+  · rw [mem_image]
     constructor
     · rintro ⟨A₁, hA₁, rfl⟩
       obtain ⟨u, v, huv, rfl, hne, hS⟩ := (hagrees A₁).mp hA₁
-      refine ⟨u, v, huv, fun c => ?_, hne.image _, fun h => hS (hinj h)⟩
-      simp only [mem_image, mem_inter]
-      constructor
-      · rintro ⟨x, ⟨hxs, hxS⟩, rfl⟩
-        exact ⟨⟨x, hxS, rfl⟩, x, mem_singleton_self x, hxS, hxs⟩
-      · rintro ⟨⟨x, hxS, rfl⟩, y, hy, -, hys⟩
-        rw [mem_singleton.mp hy] at hys
-        exact ⟨x, ⟨hys, hxS⟩, rfl⟩
+      exact ⟨u, v, huv, hside u v, hne.image _, fun h => hS (hinj h)⟩
     · rintro ⟨u, v, huv, hA, hne, hAR⟩
-      have hA' : A = (side G ι u v ∩ T.1).image fun x => {x} := by
-        ext c
-        rw [hA]
-        simp only [mem_image, mem_inter]
-        constructor
-        · rintro ⟨⟨x, hxS, rfl⟩, y, hy, -, hys⟩
-          rw [mem_singleton.mp hy] at hys
-          exact ⟨x, ⟨hys, hxS⟩, rfl⟩
-        · rintro ⟨x, ⟨hxs, hxS⟩, rfl⟩
-          exact ⟨⟨x, hxS, rfl⟩, x, mem_singleton_self x, hxS, hxs⟩
-      refine ⟨_, (hagrees _).mpr ⟨u, v, huv, rfl, ?_, fun h => hAR ?_⟩, hA'.symm⟩
-      · obtain ⟨c, hc⟩ := hne
-        rw [hA'] at hc
-        obtain ⟨x, hx, -⟩ := mem_image.mp hc
-        exact ⟨x, hx⟩
-      · rw [hA', h]
+      obtain rfl : A = (side G ι u v ∩ T.1).image fun x => {x} :=
+        ext fun c => (hA c).trans (hside u v c).symm
+      exact ⟨_, (hagrees _).mpr ⟨u, v, huv, rfl, image_nonempty.mp hne,
+        fun h => hAR (congrArg _ h)⟩, rfl⟩
 
 /-- Relabeling preserves the description of a constraint as a restriction of the true tree. -/
 private lemma consInv_relabel {X V : Type*} [Fintype X] [DecidableEq X] {G : SimpleGraph V}
@@ -1014,58 +946,43 @@ private lemma isPart_join {X V : Type*} [Fintype X] [DecidableEq X] {G : SimpleG
 private lemma sibling {X V : Type*} [Fintype X] [DecidableEq X] [Fintype V]
     {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι)
     {P R : Finset (Finset X)} (hP : IsPart G ι P) (hR : R ⊆ P) {a b : Finset X} (ha : a ∈ R)
-    (hb : b ∈ R) (hab : a ≠ b) {u₀ v₀ : V} (h₀ : G.Adj u₀ v₀) (hs : side G ι u₀ v₀ = a ∪ b)
+    (hb : b ∈ R) {u₀ v₀ : V} (h₀ : G.Adj u₀ v₀) (hs : side G ι u₀ v₀ = a ∪ b)
     {A : Finset (Finset X)} (hA : IsCanon G ι R A) (h2 : 2 ≤ A.card) (h2' : 2 ≤ (R \ A).card)
     (haA : a ∈ A) : b ∈ A := by
-  obtain ⟨u, v, huv, hA, -, -⟩ := hA
-  have has : a ⊆ side G ι u v := ((hA a).mp haA).2
+  obtain ⟨u, v, huv, hsA, hd⟩ := hA.exists_clean_side hT hP hR
   by_contra hbA
-  have hbs : ¬ b ⊆ side G ι u v := fun h => hbA ((hA b).mpr ⟨hb, h⟩)
-  have hdab : Disjoint a b := hP.2 a (hR ha) b (hR hb) hab
+  have hbs := hd b hb hbA
   obtain ⟨za, hza⟩ := hP.nonempty hT (hR ha)
-  -- either the complement of `A` is at most `{b}`, or `A` is at most `{a}`
-  have hcompl : (∀ c ∈ R, c ≠ a → c ≠ b → c ⊆ side G ι u v) → False := by
-    intro h
-    have : R \ A ⊆ {b} := by
+  obtain ⟨zb, hzb⟩ := hP.nonempty hT (hR hb)
+  rcases cpt_side (ι := ι) hT.1 h₀ huv with k | k | k | k <;> rw [hs] at k
+  · exact disjoint_left.mp k (mem_union_left _ hza) (hsA a haA hza)
+  · exact disjoint_left.mp hbs hzb (k (mem_union_right _ hzb))
+  · -- `A` is at most `{a}`
+    have : A ⊆ {a} := by
       intro c hc
-      obtain ⟨hcR, hcA⟩ := mem_sdiff.mp hc
-      by_contra hcb
-      rw [mem_singleton] at hcb
-      by_cases hca : c = a
-      · exact hcA (hca ▸ haA)
-      · exact hcA ((hA c).mpr ⟨hcR, h c hcR hca hcb⟩)
+      have hcR : c ∈ R := by
+        obtain ⟨_, _, _, hA, -, -⟩ := hA
+        exact ((hA c).mp hc).1
+      obtain ⟨z, hz⟩ := hP.nonempty hT (hR hcR)
+      rcases mem_union.mp (k (hsA c hc hz)) with hz' | hz'
+      · exact mem_singleton.mpr (hP.eq_of_mem (hR hcR) (hR ha) hz hz')
+      · exact absurd (hsA c hc hz) (disjoint_left.mp hbs hz')
     have := card_le_card this
     rw [card_singleton] at this
     omega
-  rcases hP.cpt hT.1 (hR hb) huv with k | k | k | k
-  · rcases cpt_side (ι := ι) hT.1 h₀ huv with k' | k' | k' | k' <;> rw [hs] at k'
-    · exact disjoint_left.mp k' (mem_union_left _ hza) (has hza)
-    · exact hbs (subset_union_right.trans k')
-    · have : A ⊆ {a} := by
-        intro c hc
-        obtain ⟨hcR, hcs⟩ := (hA c).mp hc
-        obtain ⟨z, hz⟩ := hP.nonempty hT (hR hcR)
-        have hz' := k' (hcs hz)
-        rcases mem_union.mp hz' with hz' | hz'
-        · exact mem_singleton.mpr (hP.eq_of_mem (hR hcR) (hR ha) hz hz')
-        · exact absurd (hcs hz) (disjoint_left.mp k hz')
-      have := card_le_card this
-      rw [card_singleton] at this
-      omega
-    · refine hcompl fun c hcR hca hcb z hz => ?_
-      have : z ∈ a ∪ b ∪ side G ι u v := k' ▸ mem_univ z
-      rcases mem_union.mp this with h | h
+  · -- the complement of `A` is at most `{b}`
+    have : R \ A ⊆ {b} := by
+      intro c hc
+      obtain ⟨hcR, hcA⟩ := mem_sdiff.mp hc
+      obtain ⟨z, hz⟩ := hP.nonempty hT (hR hcR)
+      rcases mem_union.mp (k ▸ mem_univ z) with h | h
       · rcases mem_union.mp h with h | h
-        · exact absurd (hP.eq_of_mem (hR hcR) (hR ha) hz h) hca
-        · exact absurd (hP.eq_of_mem (hR hcR) (hR hb) hz h) hcb
-      · exact h
-  · exact hbs k
-  · exact disjoint_left.mp hdab hza (k (has hza))
-  · refine hcompl fun c hcR _ hcb z hz => ?_
-    have : z ∈ b ∪ side G ι u v := k ▸ mem_univ z
-    rcases mem_union.mp this with h | h
-    · exact absurd (hP.eq_of_mem (hR hcR) (hR hb) hz h) hcb
-    · exact h
+        · exact absurd (hP.eq_of_mem (hR hcR) (hR ha) hz h ▸ haA) hcA
+        · exact mem_singleton.mpr (hP.eq_of_mem (hR hcR) (hR hb) hz h)
+      · exact absurd h (disjoint_left.mp (hd c hcR hcA) hz)
+    have := card_le_card this
+    rw [card_singleton] at this
+    omega
 
 /-- In a state whose clusters are sides and whose constraints are restrictions of the true
 tree, a pair of clusters whose union is a side passes both NJMerge tests. -/
@@ -1073,7 +990,7 @@ private lemma admissible_of {X V : Type*} [Fintype X] [DecidableEq X] [Fintype V
     {G : SimpleGraph V} [DecidableRel G.Adj] {ι : X → V} (hT : IsBinaryPhylogeneticTree G ι)
     {k : ℕ} {T : Fin k → Constraint X} {t : State X k} (hP : IsPart G ι t.clusters)
     (hC : ∀ i, ConsInv G ι t.clusters (T i).1 (t.constraints i)) {a b : Finset X}
-    (ha : a ∈ t.clusters) (hb : b ∈ t.clusters) (hab : a ≠ b)
+    (ha : a ∈ t.clusters) (hb : b ∈ t.clusters)
     (hs : ∃ u v, G.Adj u v ∧ side G ι u v = a ∪ b) : Admissible t a b := by
   classical
   obtain ⟨u₀, v₀, h₀, hs₀⟩ := hs
@@ -1083,8 +1000,8 @@ private lemma admissible_of {X V : Type*} [Fintype X] [DecidableEq X] [Fintype V
   refine ⟨fun i ha' hb' A hA h2 h2' => ?_, fun i j _ => ?_⟩
   · have hA' := (isMeet_iff_isCanon hT hP (hRP i) (hRS i)).mp (((hC i).2 A).mp hA)
     have h2'' : 2 ≤ ((t.constraints i).1 \ A).card := h2'
-    exact ⟨sibling hT hP (hRP i) ha' hb' hab h₀ hs₀ hA' h2 h2'',
-      sibling hT hP (hRP i) hb' ha' (Ne.symm hab) h₀ (hs₀.trans (union_comm _ _)) hA' h2 h2''⟩
+    exact ⟨sibling hT hP (hRP i) ha' hb' h₀ hs₀ hA' h2 h2'',
+      sibling hT hP (hRP i) hb' ha' h₀ (hs₀.trans (union_comm _ _)) hA' h2 h2''⟩
   · have hP' := isPart_join hP ha hb ⟨u₀, v₀, h₀, hs₀⟩
     have hCi := consInv_relabel (hC i) ha hb
     have hCj := consInv_relabel (hC j) ha hb
@@ -1226,7 +1143,7 @@ private lemma run_inv {X V : Type*} [Fintype X] [DecidableEq X] [Fintype V]
     refine ⟨NJRun.join hr hcard ha hb hab ?_, fun i => consInv_relabel (hC i) ha hb⟩
     obtain ⟨a₀, ha₀, b₀, hb₀, hab₀, hmin₀⟩ :=
       exists_min_pair (S := s.clusters) (by omega) (qCriterion s.clusters s.distance)
-    have hadm := admissible_of hT (njRun_isPart hT hw hd hμ hDsymm hD0 hDd hr) hC ha₀ hb₀ hab₀
+    have hadm := admissible_of hT (njRun_isPart hT hw hd hμ hDsymm hD0 hDd hr) hC ha₀ hb₀
       (njRun_side hT hw hd hμ hDsymm hD0 hDd hr hcard ha₀ hb₀ hab₀ hmin₀)
     intro a' ha' b' hb' hab'
     exact (hmin a₀ ha₀ b₀ hb₀ hab₀ hadm).trans (hmin₀ a' ha' b' hb' hab')
@@ -1253,7 +1170,7 @@ private lemma run_progress {X V : Type*} [Fintype X] [DecidableEq X] [Fintype V]
     obtain ⟨hr, hC⟩ := run_inv hT hw hd hμ hDsymm hD0 hDd hagrees ht
     obtain ⟨a₀, ha₀, b₀, hb₀, hab₀, hmin₀⟩ :=
       exists_min_pair (S := t.clusters) (by omega) (qCriterion t.clusters t.distance)
-    have hadm := admissible_of hT (njRun_isPart hT hw hd hμ hDsymm hD0 hDd hr) hC ha₀ hb₀ hab₀
+    have hadm := admissible_of hT (njRun_isPart hT hw hd hμ hDsymm hD0 hDd hr) hC ha₀ hb₀
       (njRun_side hT hw hd hμ hDsymm hD0 hDd hr (by omega) ha₀ hb₀ hab₀ hmin₀)
     have hstep := Step.join t a₀ b₀ (by omega) ha₀ hb₀ hab₀ hadm
       fun a' ha' b' hb' hab' _ => hmin₀ a' ha' b' hb' hab'

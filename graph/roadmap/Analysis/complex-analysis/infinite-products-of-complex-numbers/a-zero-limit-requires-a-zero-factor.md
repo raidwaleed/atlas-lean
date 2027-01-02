@@ -4,7 +4,7 @@ Suppose $a_n\in\mathbb C$ and $\prod_{n\ge1}(1+a_n)$ converges absolutely to zer
 
 ## Depends on
 
-- [Convergence and absolute convergence of a complex product](convergence-of-complex-partial-products.md): zero is the limit of the complex products, not of the positive comparison products.
+- [Absolute convergence of a complex product to a given limit](convergence-of-complex-partial-products.md): zero is the limit of the complex products, not of the positive comparison products.
 
 ## Proof depends on
 

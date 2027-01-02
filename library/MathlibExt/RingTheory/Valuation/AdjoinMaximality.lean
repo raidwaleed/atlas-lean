@@ -155,7 +155,7 @@ private theorem blockB
   have : Algebra.FiniteType A₀ ↥B := (Subalgebra.fg_iff_finiteType B).mp hBfg
   have : IsNoetherianRing ↥B := Algebra.FiniteType.isNoetherianRing A₀ ↥B
   set 𝔮 : Ideal ↥B := ℜ.comap (inclB O B) with h𝔮def
-  have h𝔮p : 𝔮.IsPrime := Ideal.comap_isPrime _ ℜ
+  have h𝔮p : 𝔮.IsPrime := Ideal.comap_isPrime ℜ _
   obtain ⟨V, hV, hndom⟩ :=
     hcomp 𝔮 h𝔮p (map_maximalIdeal_le_comap_inclB A₀ O hAO hAOloc B ℜ hℜ) h𝔮
   let R := (LocalSubring.ofPrime (Algebra.adjoin ↥O (B : Set F)).toSubring ℜ).toSubring
@@ -254,23 +254,12 @@ public theorem Subring.isMaximal_of_liesOver_adjoin_of_forall_not_isMaximal_valu
   classical
   let iB := inclB O B
   set 𝔮 : Ideal ↥B := ℜ.comap iB with h𝔮
-  let c : A₀ →+* ↥O := (algebraMap A₀ F).codRestrict O hAO
-  have hc : ∀ a : A₀, ((c a : ↥O) : F) = algebraMap A₀ F a := fun a => rfl
-  have hconst : ∀ a : A₀, iB (algebraMap A₀ ↥B a) = algebraMap ↥O ↥(Algebra.adjoin ↥O (B : Set F))
-    (c a) := by
-    intro a; apply Subtype.ext
-    rw [coe_inclB, Subalgebra.coe_algebraMap, Subalgebra.coe_algebraMap]
-    rfl
   by_cases hmax : 𝔮.IsMaximal
   · have : Algebra.FiniteType A₀ ↥B := (Subalgebra.fg_iff_finiteType B).mp hBfg
     let : Field (↥B ⧸ 𝔮) := Ideal.Quotient.field 𝔮
-    let θ : A₀ ⧸ maximalIdeal A₀ →+* ↥B ⧸ 𝔮 :=
-      Ideal.Quotient.lift (maximalIdeal A₀) ((Ideal.Quotient.mk 𝔮).comp (algebraMap A₀ ↥B)) (by
-        intro a ha
-        rw [RingHom.comp_apply, Ideal.Quotient.eq_zero_iff_mem]
-        exact map_maximalIdeal_le_comap_inclB A₀ O hAO hAOloc B ℜ hℜ
-          (Ideal.mem_map_of_mem _ ha))
-    let algκ₀ : Algebra (A₀ ⧸ maximalIdeal A₀) (↥B ⧸ 𝔮) := θ.toAlgebra
+    let algκ₀ : Algebra (A₀ ⧸ maximalIdeal A₀) (↥B ⧸ 𝔮) :=
+      Ideal.Quotient.algebraQuotientOfLEComap (Ideal.map_le_iff_le_comap.mp
+        (map_maximalIdeal_le_comap_inclB A₀ O hAO hAOloc B ℜ hℜ))
     let : Field (A₀ ⧸ maximalIdeal A₀) := Ideal.Quotient.field _
     have : IsScalarTower A₀ (A₀ ⧸ maximalIdeal A₀) (↥B ⧸ 𝔮) :=
       IsScalarTower.of_algebraMap_eq fun a => rfl
@@ -283,49 +272,24 @@ public theorem Subring.isMaximal_of_liesOver_adjoin_of_forall_not_isMaximal_valu
       Algebra.IsIntegral.of_surjective (Algebra.ofId A₀ (A₀ ⧸ maximalIdeal A₀))
         Ideal.Quotient.mk_surjective
     have hintB : Algebra.IsIntegral A₀ (↥B ⧸ 𝔮) := Algebra.IsIntegral.trans (A₀ ⧸ maximalIdeal A₀)
-    let mkℜ := Ideal.Quotient.mk ℜ
-    let φ : ↥O →+* ↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ := mkℜ.comp (algebraMap ↥O ↥(Algebra.adjoin
-      ↥O (B : Set F)))
-    have hφker : ∀ g : ↥O, g ∈ maximalIdeal ↥O → φ g = 0 := fun g hg => by
-      change mkℜ _ = 0; rw [Ideal.Quotient.eq_zero_iff_mem]; exact (hℜ g).mp hg
-    let ψ : ResidueField ↥O →+* ↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ :=
-      Ideal.Quotient.lift (maximalIdeal ↥O) φ hφker
+    let φ : ResidueField ↥O →+* ↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ :=
+      Ideal.quotientMap ℜ (algebraMap ↥O _) (I := maximalIdeal ↥O) (fun g hg => (hℜ g).mp hg)
     let algκ : Algebra (ResidueField ↥O) (↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ) :=
       @RingHom.toAlgebra (ResidueField ↥O) (↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ) _
-        (Ideal.Quotient.commRing ℜ).toCommSemiring ψ
+        (Ideal.Quotient.commRing ℜ).toCommSemiring φ
+    let c := (IsLocalRing.residue ↥O).comp ((algebraMap A₀ F).codRestrict O hAO)
+    let ψ := Ideal.quotientMap ℜ iB (I := 𝔮) le_rfl
     have hint : ∀ z : ↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ, IsIntegral (ResidueField ↥O) z := by
       intro z
       obtain ⟨s, rfl⟩ := Ideal.Quotient.mk_surjective z
       obtain ⟨s, hs⟩ := s
       induction hs using Algebra.adjoin_induction with
       | mem x hx =>
-        obtain ⟨P, hPm, hP⟩ := hintB.isIntegral (Ideal.Quotient.mk 𝔮 ⟨x, hx⟩)
-        have hP𝔮 : Polynomial.eval₂ (algebraMap A₀ ↥B) ⟨x, hx⟩ P ∈ 𝔮 := by
-          rw [← Ideal.Quotient.eq_zero_iff_mem, Polynomial.hom_eval₂]
-          exact hP
-        refine ⟨P.map ((IsLocalRing.residue ↥O).comp c), hPm.map _, ?_⟩
-        rw [Polynomial.eval₂_map]
-        have hcomp : (algebraMap (ResidueField ↥O) (↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ)).comp
-            ((IsLocalRing.residue ↥O).comp c) = mkℜ.comp (iB.comp (algebraMap A₀ ↥B)) := by
-          ext a
-          change ψ (IsLocalRing.residue ↥O (c a)) = mkℜ (iB (algebraMap A₀ ↥B a))
-          rw [hconst]; rfl
-        rw [hcomp]
-        have : mkℜ (iB ⟨x, hx⟩) = Ideal.Quotient.mk ℜ ⟨x, Algebra.subset_adjoin hx⟩ := rfl
-        rw [← this, ← Polynomial.hom_eval₂, ← Polynomial.hom_eval₂, Ideal.Quotient.eq_zero_iff_mem]
-        exact hP𝔮
-      | algebraMap r =>
-        have : Ideal.Quotient.mk ℜ ⟨algebraMap ↥O F r, Subalgebra.algebraMap_mem _ r⟩ =
-            algebraMap (ResidueField ↥O) _ (IsLocalRing.residue ↥O r) := rfl
-        rw [this]; exact isIntegral_algebraMap
-      | add x y hx hy ihx ihy =>
-        have : Ideal.Quotient.mk ℜ ⟨x + y, Subalgebra.add_mem _ hx hy⟩ =
-            Ideal.Quotient.mk ℜ ⟨x, hx⟩ + Ideal.Quotient.mk ℜ ⟨y, hy⟩ := rfl
-        rw [this]; exact ihx.add ihy
-      | mul x y hx hy ihx ihy =>
-        have : Ideal.Quotient.mk ℜ ⟨x * y, Subalgebra.mul_mem _ hx hy⟩ =
-            Ideal.Quotient.mk ℜ ⟨x, hx⟩ * Ideal.Quotient.mk ℜ ⟨y, hy⟩ := rfl
-        rw [this]; exact ihx.mul ihy
+        exact IsIntegral.map_of_comp_eq c ψ (RingHom.ext fun _ => rfl)
+          (hintB.isIntegral (Ideal.Quotient.mk 𝔮 ⟨x, hx⟩))
+      | algebraMap r => exact isIntegral_algebraMap (x := IsLocalRing.residue ↥O r)
+      | add _ _ _ _ ihx ihy => exact ihx.add ihy
+      | mul _ _ _ _ ihx ihy => exact ihx.mul ihy
     have : Algebra.IsIntegral (ResidueField ↥O) (↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ) := ⟨hint⟩
     have : IsDomain (↥(Algebra.adjoin ↥O (B : Set F)) ⧸ ℜ) := Ideal.Quotient.isDomain ℜ
     have hF := isField_of_isIntegral_of_isField' (R := ResidueField ↥O)

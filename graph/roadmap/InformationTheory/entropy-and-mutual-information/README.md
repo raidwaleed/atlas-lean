@@ -2,6 +2,9 @@
 
 Shannon entropy, conditional entropy, mutual information and Kullback–Leibler divergence, the basic measures of uncertainty and dependence between random variables.
 
+Mathematics Subject Classification (MSC2020): 94A15.
+
+- [Common information, shared randomness and the value of side information: core results](common-information-shared-core-results.md)
 - [Shannon entropy and Kullback–Leibler divergence](shannon-entropy-and-kullback-leibler-divergence/README.md)
 - [Conditional entropy and mutual information](conditional-entropy-and-mutual-information/README.md)
 - [Conditional mutual information](conditional-mutual-information/README.md)
@@ -23,4 +26,6 @@ Shannon entropy, conditional entropy, mutual information and Kullback–Leibler 
 - [Normalizing a nonnegative tilt identifies its entropy and separates conditional costs](finite-entropy-tilt-identity.md)
 
 - [Binary entropy](binary-entropy/README.md)
+- [Entropy estimation, information bottleneck and two-part codes](entropy-estimation-and-learning-limits/README.md)
+- [Questionnaires and search by questions](questionnaires-and-search/README.md)
 - [Relative entropy under a common conditional law](relative-entropy-under-a-common-conditional-law/README.md)

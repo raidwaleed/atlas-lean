@@ -9,6 +9,7 @@ With independent private values whose distributions have bounded support and an 
 **Remarks.**
 
 - The full strategies need not be unique. Let one bidder's value be $0$ with probability $1/4$ and otherwise uniform on $[0,1]$, and the other's be $4$ with probability $1/4$ and otherwise uniform on $[4,5]$. The strong bidder always bids $1$. The weak bidder can bid $v$, or $v^2$: both are equilibria without overbidding. For a strong type $v\geq4$ a bid $b<1$ wins with probability at most $1/4+3\sqrt b/4\leq(v-1)/(v-b)$, so lowering the bid does not pay.
+- The full strategies are unique up to null sets of types if all supports have the lower endpoint $0$. For then all rivals of a bidder have the value $0$ together with positive probability, and they bid $0$ in this case, since nobody bids above the value. So every bid wins with positive probability, also a bid of $0$, by the rule for ties, and the theorem covers almost every type.
 - Maskin and Riley prove the result for preferences that are log-supermodular in value and bid; risk-neutral payoffs $v-b$ satisfy this for $b<v$. For $n\geq3$ they also allow common risk-averse preferences with non-increasing absolute risk aversion, provided bidders with the same value have the same preferences.
 - Uniqueness justifies comparative statics and numerical computation of asymmetric first-price equilibria.
 

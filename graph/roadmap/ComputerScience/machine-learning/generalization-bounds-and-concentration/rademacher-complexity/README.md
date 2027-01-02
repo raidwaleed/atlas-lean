@@ -47,7 +47,7 @@ risk bound that turns it into a generalization guarantee.
 - [The VC dimension is at most the size of the ground set](../../../../Combinatorics/extremal-set-theory/vc-dim-le-card.md) (in Combinatorics)
 - [Cost vectors on a sample](cost-vectors.md)
 - [The margin cost vectors](margin-costs.md)
-- [The margin costs of voting classifiers are no more complex than the base classifiers](rademacher-complexity-margin-costs-conve.md)
+- [A Rademacher bound for Lipschitz margin costs of voting classifiers](rademacher-complexity-margin-costs-conve.md)
 - [The ramp cost](ramp.md)
 - [The ramp dominates the zero-one loss](indicator-le-ramp.md)
 - [The ramp is dominated by the margin error](ramp-le-indicator.md)

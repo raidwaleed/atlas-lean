@@ -8,10 +8,6 @@ $$
 
 where $i$ is the imaginary unit and division in the first component is coordinatewise.
 
-## Depends on
-
-None.
-
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=69), version 4.5 (December 9, 2026), §2.3, Example 2.3.7, p. 69, change of variables; p. 70, Figure 2.7 and the preceding description of the Lewy hypersurface.

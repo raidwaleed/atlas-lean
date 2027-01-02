@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Computability.DFA
+import Cslib.Computability.Languages.Language
 import Mathlib.Computability.MyhillNerode
 import Mathlib.Order.Preorder.Finite
 import Cslib.Computability.Languages.RegularLanguage

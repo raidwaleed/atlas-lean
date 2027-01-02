@@ -15,7 +15,7 @@ This is the finite-dimensional case of the [convexity and concavity of $R_e$ for
 
 ## Remarks
 
-The source's claims beyond the statement above. "(ii) If $\lambda_2 \le 0$, then the function $R_e$ is concave" (arXiv:2211.11862, Theorem 1.1): item 2 above implies $\lambda_2 \le 0$, but not conversely, so this is a strictly weaker hypothesis (it also covers $K = 0$ with $N \ge 2$, where $\lambda_2 = 0 \le 0$ but $R_0 = \lambda_1 = 0$ is not a simple eigenvalue); not stated here.
+The source's claims beyond the statement above. Let $N \ge 2$; a single group has no second eigenvalue. For the concavity of $R_e$, part (ii) of Theorem 1.1 then asks only that $\lambda_2 \le 0$. The hypothesis of item 2 above implies this, but not conversely: for $K = 0$ one has $\lambda_2 = 0$, while $R_0 = \lambda_1 = 0$ is not a simple eigenvalue. The source's hypothesis is therefore strictly weaker; that form of the theorem is not stated here.
 
 ## Expansion
 

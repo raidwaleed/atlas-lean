@@ -11,3 +11,5 @@
 - [Translation criterion for a toric root](toric-root-translation-criterion.md)
 - [Locally nilpotent restriction of a shifted weight derivation](toric-shifted-derivation-restriction.md)
 - [Kernel of the restricted shifted weight derivation](toric-shifted-derivation-kernel.md)
+- [The kernel of a homogeneous locally nilpotent derivation as a hyperplane section](toric-kernel-hyperplane.md)
+- [The kernel facet and degree shift of a homogeneous toric derivation](toric-kernel-facet-and-shift.md)

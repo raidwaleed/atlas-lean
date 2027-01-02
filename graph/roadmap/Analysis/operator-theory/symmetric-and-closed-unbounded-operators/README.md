@@ -2,6 +2,9 @@
 
 Operators defined on a subspace of a complex Hilbert space: symmetric operators and their quadratic forms, closable operators, closures and graph norms, essentially self-adjoint operators and cores, and the basic calculus of adjoints (closedness, double adjoints, inverses and boundedness).
 
+Mathematics Subject Classification (MSC2020): 47B25.
+
+- [Defect spaces, self-adjoint extensions and analytic vectors: core results](defect-spaces-self-adjoint-core-results.md)
 - [Symmetric operator](symmetric-operator.md)
 - [Endpoint domain of the associated Legendre operator](endpoint-domain-of-the-associated-legendre-operator.md)
 - [Kernel of the adjoint of a densely defined operator](kernel-of-the-adjoint.md)
@@ -24,6 +27,8 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [The inverse of an injective self-adjoint operator is self-adjoint](inverse-of-an-injective-self-adjoint-operator.md)
 - [A densely defined operator is bounded exactly when its adjoint is bounded and everywhere defined](bounded-iff-adjoint-bounded.md)
 - [A scalar operator $cI$ is the resolvent at $z$ of a self-adjoint operator exactly when $c\ne0$ and $z+1/c$ is real](scalar-resolvents-of-self-adjoint-operators.md)
+- [Adjoints and self-adjoint extensions of Hilbert space relations](linear-relations/README.md)
+- [Boundary conditions and domains of differential expressions](differential-operators/README.md)
 - [Kato–Rellich theorem](kato-rellich-theorem.md)
 
 ## Related topics

@@ -17,7 +17,7 @@ open MathlibExt.Geometry.SteinerRatio
 -- A single planar site already spans itself.
 example : IsMinimumSpanningTree ((costs 2).completeEdgeWeight ({0} : Finset Plane)) ⊥ := by
   classical
-  rw [isMinimumSpanningTree_iff (by decide) (Finset.singleton_nonempty _)]
+  rw [isMinimumSpanningTree_iff]
   refine ⟨SimpleGraph.IsTree.of_subsingleton, fun U _ => ?_⟩
   exact le_of_eq (congrArg length (Subsingleton.elim _ U))
 

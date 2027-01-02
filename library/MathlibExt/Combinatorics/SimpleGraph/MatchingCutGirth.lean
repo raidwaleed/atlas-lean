@@ -440,7 +440,7 @@ private theorem card_edgeFinset_comap_le {V W : Type*} (F : Finset (Sym2 V)) (ι
     (fun e _ e' _ h => Sym2.map.injective hι h)
   rw [Finset.mem_coe, SimpleGraph.mem_edgeFinset] at he
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [SimpleGraph.mem_edgeSet, SimpleGraph.comap_adj, SimpleGraph.fromEdgeSet_adj] at he
     simpa using he.1
 
@@ -533,8 +533,8 @@ private theorem le_egirth_comap {n : ℕ} {W : Type*} (g : ℕ) (E : Finset (Sym
   set f : Fin (j + 3) → Fin n := fun i => ι (w.getVert i.val) with hf
   have hinj : Function.Injective f := by
     intro i i' hii
-    have h := hw.getVert_injOn' (by simp only [Set.mem_ofPred_eq]; omega)
-      (by simp only [Set.mem_ofPred_eq]; omega) (hι hii)
+    have h := hw.getVert_injOn' (by simp only [Set.mem_Iio]; omega)
+      (by simp only [Set.mem_Iio]; omega) (hι hii)
     exact Fin.ext h
   have hadj : ∀ i : Fin (j + 3), s(f i, f (i + 1)) ∈ E \ shortCycleEdges g E := by
     intro i
@@ -673,7 +673,7 @@ private theorem expected_badCutWeight_le (m : ℕ) (hm : 8 ≤ m) :
       have := Real.add_one_le_exp 1
       linarith
     have h8 : Real.exp 8 = Real.exp 1 ^ 8 := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       norm_num
     have h256 : (256 : ℝ) ≤ Real.exp 8 := by
       rw [h8]
@@ -694,7 +694,7 @@ private theorem expected_badCutWeight_le (m : ℕ) (hm : 8 ≤ m) :
       _ ≤ 8 ^ A.card * Real.exp (-(4 / m)) ^ (A.card * (2 * m)) :=
           mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq0 hqexp _) (by positivity)
       _ = (8 * Real.exp (-8)) ^ A.card := by
-          rw [← Real.exp_nat_mul, mul_pow, ← Real.exp_nat_mul]
+          rw [← Real.exp_natCast_mul, mul_pow, ← Real.exp_natCast_mul]
           congr 2
           push_cast
           field_simp

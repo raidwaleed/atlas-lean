@@ -13,14 +13,19 @@ The change of variable rescales all roots by the same nonzero factor and preserv
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
+- [Root multiplicity of a polynomial](../../subspace-polynomials-over-finite-fields/root-multiplicity.md).
 
 ## Proof depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)
+- [Comparing adjacent ratios by second quotients](comparing-adjacent-ratios-by-second-quotients.md)
+- [Scaling a polynomial through its coefficients](../../../polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/coefficient-transformation.md).
+- [Root multiplicity under a regular scaling factor](../../../polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/multiplicity.md).
+- Multiplying a polynomial by a nonzero constant preserves divisibility by every power of a linear factor. Finite products in a commutative field can be reordered.
 
 ## Expansion
 
-Iterate the adjacent-coefficient identity that defines the second quotients. Track the scalar multiplying the argument separately from the scalar multiplying the polynomial.
+Compare $P$ with $1+z+\cdots+z^m$ to compute the adjacent ratios, then count how often $q_j$ occurs in the product through index $k$. For multiplicities, express $Q$ as a nonzero constant times the polynomial with roots scaled by $a_1/a_0$, the reciprocal of the argument scale.
 
 ## Sources
 

@@ -37,7 +37,7 @@ Galois translate used there.
 
 ## Depends on
 
-- [Galois and Atkin–Lehner action on Heegner points](../galois-and-atkin-lehner-action-on-heegner-points.md)
+- [Galois and Atkin–Lehner action on Heegner points](../simple-transitivity-on-heegner-points.md)
 - [Homomorphisms between cyclic isogeny diagrams](homomorphisms-of-cyclic-isogeny-diagrams.md)
 - [Decomposition of primes in a quadratic field](../../../algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/quadratic-field-prime-decomposition.md), for $\mathfrak p$ and its norm
 - [The quaternion algebra ramified at $p$ and infinity](../../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/quaternion-algebra-bp.md), for $B$ and reduced norm

@@ -35,7 +35,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Lumped thermal capacitance limit](../../../../Analysis/partial-differential-equations/lumped-thermal-capacitance-limit/README.md)
 - [Heat and parabolic equations](../../../../Analysis/partial-differential-equations/parabolic-equations/README.md)
 - [Asymptotic analysis](../../../../Analysis/asymptotic-analysis/README.md)
-- [Laminar boundary layers](../../../fluid-mechanics/laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 
 ## Sources
 

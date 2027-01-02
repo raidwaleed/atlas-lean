@@ -23,4 +23,4 @@ $$\lim_{n\to\infty} n^3\int_{\mathbb R}e^{inx}\varphi(x)\,dx=0.$$
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=13), §11.4, Example 11.20, printed p. 299; (11.11), p. 298 (convergence by testing). For the whole-line product rule, see pinned Mathlib [MeasureTheory.integral_mul_deriv_eq_deriv_mul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntegralEqImproper.lean#L1376 "MeasureTheory.integral_mul_deriv_eq_deriv_mul").
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.4, Example 11.20, printed p. 299; (11.11), p. 298 (convergence by testing). For the whole-line product rule, see pinned Mathlib [MeasureTheory.integral_mul_deriv_eq_deriv_mul](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntegralEqImproper.lean#L1376 "MeasureTheory.integral_mul_deriv_eq_deriv_mul").

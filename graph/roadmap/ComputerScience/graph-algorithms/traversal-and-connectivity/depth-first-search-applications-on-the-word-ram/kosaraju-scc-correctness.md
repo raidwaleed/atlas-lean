@@ -20,6 +20,10 @@ of its tree in discovery order. Let $C_0, \dots, C_{k-1}$ be the blocks returned
 * they are listed in a topological order of the condensation: if $G$ has an edge from a vertex
   of $C_i$ to a vertex of $C_j$, then $i \le j$.
 
+## Proof sketch
+
+Along every edge between distinct components, the maximum first-pass finishing time strictly decreases. Thus the unvisited vertex with the latest finishing time lies in a source component of the remaining condensation; in $G^\top$ that component is a sink, so the search from it visits exactly that component. Removing it and repeating gives the claim by induction.
+
 ## Sources
 
 - M. Sharir, "A strong-connectivity algorithm and its applications in data flow analysis", *Computers & Mathematics with Applications* 7(1) (1981), 67–72.

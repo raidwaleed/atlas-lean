@@ -12,6 +12,16 @@ are undecidable.
 In particular, for both models the problems for the classes $O(1)$, $\mathsf{P}$, $\mathsf{EXP}$ and $O(T(n))$ with
 $T(n) = \Omega(1)$ are undecidable: no algorithm decides whether a Turing machine runs in constant time.
 
+## Proof sketch
+
+Suppose a machine decides $\mathrm{HALT}_{\mathcal{F}}$ and let $F$ be the set of $T \in \mathcal{F}$ with $T(n) \ge n + 1$
+for all $n$. If $F$ is empty, build from a one-tape machine $H$ a machine $\tilde{H}$ that on input $w$ simulates $|w|$
+steps of $H$ on the empty input and halts at once if $H$ has halted, and otherwise makes an extra step; then $H$ halts on the
+empty input iff $\tilde{H}$ runs in constant time iff $\tilde{H}$ runs in time $T(n)$ for some $T \in \mathcal{F}$, so halting
+would be decidable. If $F$ is nonempty, the machine $\tilde{H}$ of the reduction for a single bound $T(n) \ge n + 1$ runs in
+time $n + 1$ iff it always halts iff $H$ never halts. The one-tape case is the same with $F$ further restricted to $T(n)=\Omega(n\log n)$, $\Omega(|w|\log |w|)$ steps on the no-halt branch in the
+first construction and a one-tape counting construction for bounds that are $\Omega(n \log n)$.
+
 ## Depends on
 
 - [Turing machines running within a time bound](turing-machines-running-within-a-time-bound.md)

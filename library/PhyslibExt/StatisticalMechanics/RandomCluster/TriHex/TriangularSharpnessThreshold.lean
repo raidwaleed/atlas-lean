@@ -120,23 +120,11 @@ lemma hasDerivAt_triangularOuterInnerTheta
     (hq : 1 <= q) (hbeta : 0 < beta) :
     HasDerivAt (fun b => triangularOuterInnerTheta q b n)
       (triangularOuterInnerThetaPrime n q beta) beta := by
-  have hJ : forall e : Sym2 (TriangularBoxVertex (2 * n)),
-      0 < (fun _ => (1 : Real)) e := fun _ => by norm_num
   have h := FK.hasDerivAt_activeBCMean_beta_sum
-    (triangularBoxGraph (2 * n))
-    (triangularBoxBoundaryGraph (2 * n))
-    hJ hbeta (zero_lt_one.trans_le hq) (triangularInnerCrossInd n)
-  have heq : (fun b => triangularOuterInnerTheta q b n) =
-      (fun b => FK.activeBCMean (triangularBoxGraph (2 * n))
-        (triangularBoxBoundaryGraph (2 * n))
-        (FK.betaParams (fun _ => 1) b) q
-        (triangularInnerCrossInd n)) := by
-    funext b
-    exact triangularOuterInnerTheta_eq_activeBCMean n hn q b
-  rw [heq]
-  unfold triangularOuterInnerThetaPrime
-  rw [heq]
-  exact h.congr_deriv h.deriv.symm
+    (triangularBoxGraph (2 * n)) (triangularBoxBoundaryGraph (2 * n)) (J := fun _ => 1)
+    (fun _ => one_pos) hbeta (zero_lt_one.trans_le hq) (triangularInnerCrossInd n)
+  simp only [← triangularOuterInnerTheta_eq_activeBCMean n hn q] at h
+  exact h.differentiableAt.hasDerivAt
 
 lemma triangularNormalizedSig_eq
     (n : Nat) (q beta0 beta : Real) :
@@ -179,33 +167,18 @@ lemma triangularOuterInnerTheta_le_one
     triangularOuterInnerTheta q beta n <= 1 := by
   by_cases hn0 : n = 0
   · simp [triangularOuterInnerTheta, hn0]
-  have hn : 1 <= n := Nat.one_le_iff_ne_zero.mpr hn0
-  let mu := FK.activeBCProb (triangularBoxGraph (2 * n))
-    (triangularBoxBoundaryGraph (2 * n))
-    (FK.betaParams (fun _ => 1) beta) q
   have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hJ : forall e : Sym2 (TriangularBoxVertex (2 * n)),
-      0 < (fun _ => (1 : Real)) e := fun _ => by norm_num
-  have hmu0 : forall omega, 0 <= mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _ (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    FK.activeBCProb_sum_eq_one _ _ (FK.betaParams_pos hJ hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta) hq0
-  rw [triangularOuterInnerTheta_eq_activeBCMean n hn q beta]
-  calc
-    FK.activeBCMean (triangularBoxGraph (2 * n))
-        (triangularBoxBoundaryGraph (2 * n))
-        (FK.betaParams (fun _ => 1) beta) q (triangularInnerCrossInd n) <=
-      Lindeberg.mean mu (fun _ => (1 : Real)) := by
-        unfold FK.activeBCMean Lindeberg.mean mu
-        apply Finset.sum_le_sum
-        intro omega _
-        apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-        unfold triangularInnerCrossInd
-        rw [Set.indicator_apply]
-        split_ifs <;> norm_num
-    _ = 1 := Lindeberg.mean_const mu hmu1 1
+  have hp0 := FK.betaParams_pos (J := fun _ : Sym2 (TriangularBoxVertex (2 * n)) => (1 : Real))
+    (fun _ => one_pos) hbeta
+  have hp1 := FK.betaParams_lt_one (fun _ : Sym2 (TriangularBoxVertex (2 * n)) => (1 : Real)) beta
+  rw [triangularOuterInnerTheta_eq_activeBCMean n (Nat.one_le_iff_ne_zero.mpr hn0) q beta]
+  unfold FK.activeBCMean
+  refine (Finset.sum_le_sum fun omega _ => mul_le_of_le_one_left
+    (FK.activeBCProb_pos _ _ hp0 hp1 hq0 omega).le ?_).trans
+      (FK.activeBCProb_sum_eq_one _ _ hp0 hp1 hq0).le
+  unfold triangularInnerCrossInd
+  rw [Set.indicator_apply]
+  split_ifs <;> norm_num
 
 lemma triangularNormalizedTheta_nonneg
     (n : Nat) (q beta0 beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
@@ -236,19 +209,10 @@ lemma triangularOuterInnerThetaPrime_nonneg
     (n : Nat) (hn : 1 <= n) (q beta : Real)
     (hq : 1 <= q) (hbeta : 0 < beta) :
     0 <= triangularOuterInnerThetaPrime n q beta := by
-  have hlog := triangular_outer_inner_differential_sharp
-    n hn q beta hq hbeta
-  have htheta0 := triangularOuterInnerTheta_nonneg q beta hq hbeta n
-  have htheta1 := triangularOuterInnerTheta_le_one n q beta hq hbeta
   have hsig := triangularOuterInnerSig_pos n hn q beta hq hbeta
-  have hnR : (0 : Real) < n := by exact_mod_cast (show 0 < n by omega)
-  have hden : 0 < 8 * triangularOuterInnerSig n q beta / (n : Real) := by
-    positivity
-  have hnonneg : 0 <= triangularOuterInnerTheta q beta n *
-      (1 - triangularOuterInnerTheta q beta n) /
-        (8 * triangularOuterInnerSig n q beta / (n : Real)) :=
-    div_nonneg (mul_nonneg htheta0 (sub_nonneg.mpr htheta1)) hden.le
-  exact hnonneg.trans hlog
+  exact (div_nonneg (mul_nonneg (triangularOuterInnerTheta_nonneg q beta hq hbeta n)
+    (sub_nonneg.mpr (triangularOuterInnerTheta_le_one n q beta hq hbeta))) (by positivity)).trans
+      (triangular_outer_inner_differential_sharp n hn q beta hq hbeta)
 
 lemma triangularNormalizedThetaPrime_nonneg
     (n : Nat) (hn : 1 <= n) (q beta0 beta : Real)
@@ -265,28 +229,16 @@ lemma triangularNormalizedTheta_mono_beta
     triangularNormalizedTheta q beta0 n y <=
       triangularNormalizedTheta q beta0 n x := by
   by_cases hn0 : n = 0
-  · subst n
-    simp [triangularNormalizedTheta, triangularOuterInnerTheta]
+  · simp [triangularNormalizedTheta, triangularOuterInnerTheta, hn0]
   have hn : 1 <= n := Nat.one_le_iff_ne_zero.mpr hn0
-  let f := triangularNormalizedTheta q beta0 n
-  let f' := triangularNormalizedThetaPrime q beta0 n
-  have hd : ∀ z, z ∈ Set.Icc y x → HasDerivAt f (f' z) z := by
-    intro z hz
-    exact hasDerivAt_triangularNormalizedTheta n hn q beta0 z hq
-      (hy.trans_le hz.1)
-  have hmono : MonotoneOn f (Set.Icc y x) := by
-    apply monotoneOn_of_deriv_nonneg (convex_Icc y x)
-    · intro z hz
-      exact (hd z hz).continuousAt.continuousWithinAt
-    · intro z hz
-      rw [interior_Icc] at hz
-      exact (hd z (Set.mem_Icc_of_Ioo hz)).differentiableAt.differentiableWithinAt
-    · intro z hz
-      rw [interior_Icc] at hz
-      rw [(hd z (Set.mem_Icc_of_Ioo hz)).deriv]
-      exact triangularNormalizedThetaPrime_nonneg n hn q beta0 z hq
-        (hy.trans hz.1)
-  exact hmono (Set.left_mem_Icc.mpr hyx) (Set.right_mem_Icc.mpr hyx) hyx
+  have hd : ∀ z ∈ Set.Ioi (0 : Real), HasDerivAt (triangularNormalizedTheta q beta0 n)
+      (triangularNormalizedThetaPrime q beta0 n z) z := fun z hz =>
+    hasDerivAt_triangularNormalizedTheta n hn q beta0 z hq hz
+  exact monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi 0)
+    (fun z hz => (hd z hz).continuousAt.continuousWithinAt)
+    (fun z hz => (hd z (interior_subset hz)).hasDerivWithinAt)
+    (fun z hz => triangularNormalizedThetaPrime_nonneg n hn q beta0 z hq (interior_subset hz))
+    hy (hy.trans_le hyx) hyx
 
 /-! ## C. The threshold function -/
 
@@ -322,81 +274,52 @@ lemma triangularThresholdSet_bddBelow (q beta0 : Real) :
     BddBelow (BetaThresholdBound.thresholdSet
       (fun b n => IntegrationSubcritical.Sig
         (triangularThresholdTheta q beta0) n b)) := by
-  refine ⟨0, ?_⟩
-  intro beta hmem
-  by_contra hbeta
-  have hbetaNeg : beta < 0 := lt_of_not_ge hbeta
-  have htend : Filter.Tendsto
-      (BetaThresholdBound.logRatio (fun n =>
-        IntegrationSubcritical.Sig
-          (triangularThresholdTheta q beta0) n beta))
-      Filter.atTop (nhds 0) := by
-    have hlog : Filter.Tendsto (fun n : Nat => Real.log (n : Real))
-        Filter.atTop Filter.atTop :=
-      Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-    have hdiv : Filter.Tendsto (fun n : Nat =>
-        Real.log (1 / triangularSharpConstant beta0) /
-          Real.log (n : Real)) Filter.atTop (nhds 0) :=
-      tendsto_const_nhds.div_atTop hlog
-    apply hdiv.congr'
-    filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    unfold BetaThresholdBound.logRatio
-    change Real.log (1 / triangularSharpConstant beta0) /
-        Real.log (n : Real) =
-      Real.log (IntegrationSubcritical.Sig
-        (triangularThresholdTheta q beta0) n beta) / Real.log (n : Real)
-    rw [triangularThresholdSig_of_nonpos n hn q beta0 beta hbetaNeg.le]
-  have hlimsup := htend.limsup_eq
-  change 1 <= Filter.limsup
-    (BetaThresholdBound.logRatio (fun n => IntegrationSubcritical.Sig
-      (triangularThresholdTheta q beta0) n beta)) Filter.atTop at hmem
-  rw [hlimsup] at hmem
-  linarith
+  refine ⟨0, fun beta hmem => ?_⟩
+  by_contra! hbeta
+  have hdiv : Filter.Tendsto (fun n : Nat =>
+      Real.log (1 / triangularSharpConstant beta0) /
+        Real.log (n : Real)) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have hlim := (hdiv.congr' (f₂ := BetaThresholdBound.logRatio fun n =>
+    IntegrationSubcritical.Sig (triangularThresholdTheta q beta0) n beta) (by
+      filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+      rw [BetaThresholdBound.logRatio,
+        triangularThresholdSig_of_nonpos n hn q beta0 beta hbeta.le])).limsup_eq
+  exact absurd (hlim ▸ hmem : (1 : Real) <= 0) (by norm_num)
 
 lemma triangularThresholdTheta_nonneg
     (n : Nat) (q beta0 beta : Real) (hq : 1 <= q) :
     0 <= triangularThresholdTheta q beta0 n beta := by
-  by_cases hbeta : beta <= 0
-  · by_cases hn0 : n = 0
-    · rw [triangularThresholdTheta, ite_eq_left hbeta, ite_eq_left hn0]
-      exact (div_pos one_pos (triangularSharpConstant_pos beta0)).le
-    · rw [triangularThresholdTheta, ite_eq_left hbeta, ite_eq_right hn0]
-  · rw [triangularThresholdTheta_of_pos n q beta0 beta (lt_of_not_ge hbeta)]
-    exact triangularNormalizedTheta_nonneg n q beta0 beta hq
-      (lt_of_not_ge hbeta)
+  unfold triangularThresholdTheta
+  split_ifs with hbeta
+  · exact (one_div_pos.mpr (triangularSharpConstant_pos beta0)).le
+  · rfl
+  · exact triangularNormalizedTheta_nonneg n q beta0 beta hq (not_le.mp hbeta)
 
 lemma triangularThresholdTheta_le_invConstant
     (n : Nat) (q beta0 beta : Real) (hq : 1 <= q) :
     triangularThresholdTheta q beta0 n beta <=
       1 / triangularSharpConstant beta0 := by
-  by_cases hbeta : beta <= 0
-  · by_cases hn0 : n = 0
-    · rw [triangularThresholdTheta, ite_eq_left hbeta, ite_eq_left hn0]
-    · rw [triangularThresholdTheta, ite_eq_left hbeta, ite_eq_right hn0]
-      exact (div_pos one_pos (triangularSharpConstant_pos beta0)).le
-  · rw [triangularThresholdTheta_of_pos n q beta0 beta (lt_of_not_ge hbeta)]
-    exact triangularNormalizedTheta_le_invConstant n q beta0 beta hq
-      (lt_of_not_ge hbeta)
+  unfold triangularThresholdTheta
+  split_ifs with hbeta
+  · rfl
+  · exact (one_div_pos.mpr (triangularSharpConstant_pos beta0)).le
+  · exact triangularNormalizedTheta_le_invConstant n q beta0 beta hq (not_le.mp hbeta)
 
 lemma triangularThresholdTheta_mono_beta
     (n : Nat) (q beta0 a b : Real) (hq : 1 <= q) (hab : a <= b) :
     triangularThresholdTheta q beta0 n a <=
       triangularThresholdTheta q beta0 n b := by
-  by_cases hb : b <= 0
-  · have ha : a <= 0 := hab.trans hb
-    simp [triangularThresholdTheta, ha, hb]
   by_cases ha : a <= 0
   · by_cases hn0 : n = 0
-    · subst n
-      simp [triangularThresholdTheta, ha, hb, triangularNormalizedTheta,
+    · simp [triangularThresholdTheta, ha, hn0, triangularNormalizedTheta,
         triangularOuterInnerTheta]
-    · rw [triangularThresholdTheta, ite_eq_left ha, ite_eq_right hn0,
-        triangularThresholdTheta, ite_eq_right hb]
-      exact triangularNormalizedTheta_nonneg n q beta0 b hq (lt_of_not_ge hb)
-  · rw [triangularThresholdTheta_of_pos n q beta0 a (lt_of_not_ge ha),
-      triangularThresholdTheta_of_pos n q beta0 b (lt_of_not_ge hb)]
-    exact triangularNormalizedTheta_mono_beta n q beta0 a b hq
-      (lt_of_not_ge ha) hab
+    · rw [triangularThresholdTheta, ite_eq_left ha, ite_eq_right hn0]
+      exact triangularThresholdTheta_nonneg n q beta0 b hq
+  · have ha' := not_le.mp ha
+    rw [triangularThresholdTheta_of_pos n q beta0 a ha',
+      triangularThresholdTheta_of_pos n q beta0 b (ha'.trans_le hab)]
+    exact triangularNormalizedTheta_mono_beta n q beta0 a b hq ha' hab
 
 lemma triangularThresholdSig_mono_beta
     (n : Nat) (q beta0 : Real) (hq : 1 <= q)
@@ -411,36 +334,19 @@ lemma triangularThresholdSig_pos
     (n : Nat) (hn : 1 <= n) (q beta0 beta : Real) (hq : 1 <= q) :
     0 < IntegrationSubcritical.Sig
       (triangularThresholdTheta q beta0) n beta := by
-  have hzero : triangularThresholdTheta q beta0 0 beta =
-      1 / triangularSharpConstant beta0 := by
-    by_cases hbeta : beta <= 0
-    · simp [triangularThresholdTheta, hbeta]
-    · simp [triangularThresholdTheta, hbeta, triangularNormalizedTheta,
-        triangularOuterInnerTheta]
-  have hsum : triangularThresholdTheta q beta0 0 beta <=
-      IntegrationSubcritical.Sig
-        (triangularThresholdTheta q beta0) n beta := by
-    unfold IntegrationSubcritical.Sig
-    apply Finset.single_le_sum
-      (fun k _ => triangularThresholdTheta_nonneg k q beta0 beta hq)
-    simpa using (show 0 < n by omega)
-  rw [hzero] at hsum
-  exact (div_pos zero_lt_one (triangularSharpConstant_pos beta0)).trans_le hsum
+  refine Finset.sum_pos' (fun k _ => triangularThresholdTheta_nonneg k q beta0 beta hq)
+    ⟨0, Finset.mem_range.mpr hn, ?_⟩
+  simpa [triangularThresholdTheta, triangularNormalizedTheta, triangularOuterInnerTheta] using
+    triangularSharpConstant_pos beta0
 
 lemma triangularThresholdSig_le_linear
     (n : Nat) (q beta0 beta : Real) (hq : 1 <= q) :
     IntegrationSubcritical.Sig
         (triangularThresholdTheta q beta0) n beta <=
       (1 / triangularSharpConstant beta0) * (n : Real) := by
-  unfold IntegrationSubcritical.Sig
-  calc
-    ∑ k ∈ Finset.range n, triangularThresholdTheta q beta0 k beta <=
-        ∑ _k ∈ Finset.range n, (1 / triangularSharpConstant beta0) := by
-      exact Finset.sum_le_sum (fun k _ =>
-        triangularThresholdTheta_le_invConstant k q beta0 beta hq)
-    _ = (1 / triangularSharpConstant beta0) * (n : Real) := by
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-      ring
+  refine (Finset.sum_le_card_nsmul _ _ _ fun k _ =>
+    triangularThresholdTheta_le_invConstant k q beta0 beta hq).trans_eq ?_
+  rw [Finset.card_range, nsmul_eq_mul, mul_comm]
 
 /-! ## D. Exponential decay below the threshold -/
 
@@ -458,89 +364,52 @@ lemma triangularOuterInner_subcritical_decay_of_threshold
     ∃ Q : Real, 0 < Q ∧ ∀ n : Nat, 1 <= n →
       triangularOuterInnerTheta q (beta - 2 * delta) n <=
         Real.exp (-(((n : Real) / Q) * delta)) := by
-  let f := triangularThresholdTheta q beta0
-  let f' := triangularNormalizedThetaPrime q beta0
-  let c := triangularSharpConstant beta0
-  let M := 1 / c
-  let C := max 1 M
-  have hc : 0 < c := triangularSharpConstant_pos beta0
-  have hM : 0 <= M := by unfold M; positivity
-  have hC : 1 <= C := le_max_left _ _
-  have hMC : M <= C := le_max_right _ _
-  have hinterval : ∀ x ∈ Set.Icc (beta - 2 * delta) beta, 0 < x := by
-    intro x hx
-    exact hleft.trans_le hx.1
+  have hc : 0 < triangularSharpConstant beta0 := triangularSharpConstant_pos beta0
   have hd : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      HasDerivAt (f n) (f' n x) x := by
+      HasDerivAt (triangularThresholdTheta q beta0 n)
+        (triangularNormalizedThetaPrime q beta0 n x) x := by
     intro n x hx
+    have hx0 := hleft.trans_le hx.1
     have hnorm : HasDerivAt (triangularNormalizedTheta q beta0 n)
-        (f' n x) x := by
+        (triangularNormalizedThetaPrime q beta0 n x) x := by
       by_cases hn0 : n = 0
       · subst n
-        have hf0 : triangularNormalizedTheta q beta0 0 =
-            fun _ => 1 / triangularSharpConstant beta0 := by
-          funext z
-          simp [triangularNormalizedTheta, triangularOuterInnerTheta]
-        rw [hf0]
-        simpa [f', triangularNormalizedThetaPrime,
-          triangularOuterInnerThetaPrime, triangularOuterInnerTheta] using
-          (hasDerivAt_const x (1 / triangularSharpConstant beta0))
+        unfold triangularNormalizedTheta triangularNormalizedThetaPrime
+          triangularOuterInnerThetaPrime
+        simpa [triangularOuterInnerTheta] using hasDerivAt_const x (triangularSharpConstant beta0)⁻¹
       · exact hasDerivAt_triangularNormalizedTheta n
-          (Nat.one_le_iff_ne_zero.mpr hn0) q beta0 x hq (hinterval x hx)
+          (Nat.one_le_iff_ne_zero.mpr hn0) q beta0 x hq hx0
     refine hnorm.congr_of_eventuallyEq ?_
-    filter_upwards [Ioi_mem_nhds (hinterval x hx)] with z hz
+    filter_upwards [Ioi_mem_nhds hx0] with z hz
     exact triangularThresholdTheta_of_pos n q beta0 z hz
-  have hfnn : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      0 <= f n x := fun n x _ =>
-    triangularThresholdTheta_nonneg n q beta0 x hq
-  have hfM : ∀ n : Nat, ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-      f n x <= M := fun n x _ =>
-    triangularThresholdTheta_le_invConstant n q beta0 x hq
-  have hfmono : ∀ k : Nat, ∀ ⦃y x⦄,
-      y ∈ Set.Icc (beta - 2 * delta) beta →
-      x ∈ Set.Icc (beta - 2 * delta) beta → y <= x →
-      f k y <= f k x := fun k y x _ _ hyx =>
-    triangularThresholdTheta_mono_beta k q beta0 y x hq hyx
-  have hSpos : ∀ n : Nat, 1 <= n →
-      ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-        0 < IntegrationSubcritical.Sig f n x := fun n hn x _ =>
-    triangularThresholdSig_pos n hn q beta0 x hq
-  have hdiff : ∀ n : Nat, 1 <= n →
-      ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
-        ((n : Real) / IntegrationSubcritical.Sig f n x) * f n x <=
-          f' n x := by
-    intro n hn x hx
-    dsimp only [f]
-    rw [triangularThresholdSig_of_pos n q beta0 x (hinterval x hx),
-      triangularThresholdTheta_of_pos n q beta0 x (hinterval x hx)]
-    exact triangularNormalizedTheta_differential n hn q x beta0 hq
-      (hinterval x hx) (hx.2.trans hbeta0)
   have hSbeta : ∀ n : Nat, 2 <= n →
-      0 < IntegrationSubcritical.Sig f n beta := fun n hn =>
+      0 < IntegrationSubcritical.Sig (triangularThresholdTheta q beta0) n beta := fun n hn =>
     triangularThresholdSig_pos n (by omega) q beta0 beta hq
-  have hlinear : ∀ n : Nat,
-      IntegrationSubcritical.Sig f n beta <= C * (n : Real) := fun n =>
-    (triangularThresholdSig_le_linear n q beta0 beta hq).trans
-      (mul_le_mul_of_nonneg_right hMC (Nat.cast_nonneg n))
+  have hdiff : ∀ n : Nat, 1 <= n → ∀ x ∈ Set.Icc (beta - 2 * delta) beta,
+      ((n : Real) / IntegrationSubcritical.Sig (triangularThresholdTheta q beta0) n x) *
+        triangularThresholdTheta q beta0 n x <= triangularNormalizedThetaPrime q beta0 n x := by
+    intro n hn x hx
+    have hx0 := hleft.trans_le hx.1
+    rw [triangularThresholdSig_of_pos n q beta0 x hx0,
+      triangularThresholdTheta_of_pos n q beta0 x hx0]
+    exact triangularNormalizedTheta_differential n hn q x beta0 hq hx0 (hx.2.trans hbeta0)
   have hbdd := BetaThresholdBound.btb_bddAbove_ratio_of_linear
-    (fun n => IntegrationSubcritical.Sig f n beta) C hC hSbeta hlinear
-  have hbddSet : BddBelow (BetaThresholdBound.thresholdSet
-      (fun b n => IntegrationSubcritical.Sig f n b)) := by
-    simpa [f] using triangularThresholdSet_bddBelow q beta0
+    (fun n => IntegrationSubcritical.Sig (triangularThresholdTheta q beta0) n beta)
+    (max 1 (1 / triangularSharpConstant beta0)) (le_max_left _ _) hSbeta
+    fun n => (triangularThresholdSig_le_linear n q beta0 beta hq).trans
+      (mul_le_mul_of_nonneg_right (le_max_right _ _) (Nat.cast_nonneg n))
   obtain ⟨Q, hQ, hdecay⟩ :=
     BetaThresholdBound.btb_subcritical_decay_of_threshold
-      f f' delta beta M hdelta hM hd hfnn hfM hfmono hSpos hdiff
-      hSbeta hbddSet hbdd hlt
-  refine ⟨Q, hQ, ?_⟩
-  intro n hn
-  have hnDecay := hdecay n hn
-  dsimp only [f] at hnDecay
-  rw [triangularThresholdTheta_of_pos n q beta0 (beta - 2 * delta) hleft] at hnDecay
-  have hdiv : triangularOuterInnerTheta q (beta - 2 * delta) n / c <=
-      Real.exp (-(((n : Real) / Q) * delta)) / c := by
-    simpa [M, c, triangularNormalizedTheta,
-      div_eq_mul_inv, mul_comm, mul_left_comm, mul_assoc] using hnDecay
-  exact (div_le_div_iff_of_pos_right hc).mp hdiv
+      (triangularThresholdTheta q beta0) (triangularNormalizedThetaPrime q beta0) delta beta
+      (1 / triangularSharpConstant beta0) hdelta (by positivity) hd
+      (fun n x _ => triangularThresholdTheta_nonneg n q beta0 x hq)
+      (fun n x _ => triangularThresholdTheta_le_invConstant n q beta0 x hq)
+      (fun k y x _ _ hyx => triangularThresholdTheta_mono_beta k q beta0 y x hq hyx)
+      (fun n hn x _ => triangularThresholdSig_pos n hn q beta0 x hq)
+      hdiff hSbeta (triangularThresholdSet_bddBelow q beta0) hbdd hlt
+  refine ⟨Q, hQ, fun n hn => (div_le_div_iff_of_pos_right hc).mp ?_⟩
+  have h := hdecay n hn
+  rwa [triangularThresholdTheta_of_pos n q beta0 _ hleft, one_div_mul_eq_div] at h
 
 /-- If `δ > 0` and the threshold set is empty, then `β₁ = sInf ∅ = 0`, so the hypotheses
 `0 < β - 2δ` and `β < β₁` of `triangularOuterInner_subcritical_decay_of_threshold` cannot hold

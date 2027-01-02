@@ -31,6 +31,7 @@
 - [Separable states are the convex hull of pure product states](separable-states-convex-hull.md)
 - [Compactness of separable states](compactness-of-separable-states.md)
 - [Entanglement of bipartite density operators](entanglement-of-bipartite-density-operators.md)
+- [Entanglement and quantum correlations](entanglement-and-quantum-correlations/README.md)
 - [Pure product states have Schmidt rank one](pure-product-states-schmidt-rank-one.md)
 
 ## Sources

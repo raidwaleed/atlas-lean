@@ -1,5 +1,8 @@
 # Binary quadratic forms
 
+Mathematics Subject Classification (MSC2020): 11E16.
+
+- [Binary quadratic forms: core results](binary-quadratic-forms-core-results.md)
 - [Number of primitive reduced forms with $b = 0$, $b = a$ or $a = c$](ncard-ambiguous-reduced-forms.md)
 - [Real quadratic form of an integer coefficient triple](of-coefficients.md)
 - [Evaluation of the real quadratic form of a coefficient triple](of-coefficients-apply.md)
@@ -35,6 +38,9 @@
 - [Gcd substitute](gcd-substitute.md)
 - [Substitute fst pos](substitute-fst-pos.md)
 - [Proper equivalence of binary quadratic forms](properly-equivalent.md)
+- [Automorphs of a primitive binary quadratic form and Pell's equation](automorphs-and-pell-equation.md)
+- [Reduction of indefinite binary quadratic forms of nonsquare discriminant](reduction-of-indefinite-forms.md)
+- [Dirichlet's formula for the representations of an integer by the forms of a discriminant](dirichlet-representation-formula.md)
 - [A substitution in $\mathrm{SL}_2(\mathbb{Z})$ moves the root of a form](substitute-root.md)
 - [A primitive form with positive leading coefficient is determined by its root](eq-of-root.md)
 - [Proper equivalence and the orbits of roots](properly-equivalent-iff-exists-smul.md)

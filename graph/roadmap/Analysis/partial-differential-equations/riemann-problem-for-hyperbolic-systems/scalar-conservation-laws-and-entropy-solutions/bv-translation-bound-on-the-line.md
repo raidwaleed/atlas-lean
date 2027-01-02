@@ -19,17 +19,16 @@ $$
 \int_{\mathbb R}|f(x+h)-f(x)|\,dx\le |h|V.
 $$
 
-## Depends on
+## Proof sketch
+
+The proof uses the [Lebesgue differentiation theorem](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md), the [translation invariance of Lebesgue measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md) and [Tonelli's theorem](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) with counting measure on the integer translates.
+
+## Remarks
+
+The statement uses:
 
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $p=1$.
-- [Approximate continuity](../../../real-functions/continuity-and-functional-equations/approximate-derivatives-and-monotonicity/approx-continuous-at.md)
 - [Function of bounded variation on a set](../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md): the set of allowed partition points is $A$.
-
-## Proof depends on
-
-- [Lebesgue differentiation theorem for doubling measures](../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
-- [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md): translation invariance of Lebesgue measure.
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md): counting measure on the integer translates.
 
 ## Sources
 

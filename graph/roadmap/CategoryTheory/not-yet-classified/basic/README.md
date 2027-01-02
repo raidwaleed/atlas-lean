@@ -139,5 +139,4 @@
 - [Is Admissible Mono id](is-admissible-mono-id.md)
 - [Is Admissible Mono of is Iso](is-admissible-mono-of-is-iso.md)
 - [Id](id.md)
-- [Of is Iso](of-is-iso.md)
 - [From Zero](from-zero.md)

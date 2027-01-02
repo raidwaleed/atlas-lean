@@ -20,7 +20,7 @@ $$\omega^{(k)}_t=e^{-\varrho^{(k)}t}\,\omega^{(k-1)}_t+\omega^{(k-1)}_{C^{(k)},t
 
 with $\omega^{(0)}_t=\varphi_t(\omega_0)$.
 
-## Expansion
+## Proof sketch
 
 Discretize with the Euler step $T_h(\nu)=\nu+h\Psi(\nu)$. The selection step $\nu\mapsto\nu+h\Psi_{\rm sel}(\nu)$ is linear on each level set of $f$, and a recombinator does not change $f$. So one Euler step equals sampling: with probability $1-h\sum_i\varrho_i$ apply selection, and with probability $h\varrho_i$ replace the tail by a fresh sample whose selective clock restarts at zero. This gives a discrete $h$-AIG whose delivered type has law $\widetilde T_h^k(\nu)$, by induction on $k$. As $h\to0$ the geometric waiting times between splittings become exponential and the Euler scheme converges, which yields the continuous AIG. Conditioning on the first splitting at the outermost active site produces the recursion: with probability $e^{-\varrho^{(k)}t}$ no split occurs, and otherwise the tail is an independent sample from the population at an exponential time.
 

@@ -22,6 +22,7 @@ import Mathlib.RingTheory.Localization.FractionRing
 import Mathlib.RingTheory.Localization.Integer
 import Mathlib.RingTheory.Localization.Module
 import Mathlib.Tactic.Positivity.Finset
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
 # The discrete Hölder–Brascamp–Lieb inequality for subgroups of `ℤ^d`

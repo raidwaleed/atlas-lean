@@ -14,6 +14,18 @@ window $k$ with $x_i$ balls in any distinct slots of cell $k+i-1$ for each
 $1\le i\le m$. Then $\Pi_N(x,y)$ is the probability of counts $y\in S$ in
 window $k+1$. This law depends on $x$, not on which slots were occupied.
 
+This page also states the same for the finer state that keeps the sample labels.
+Let each ball carry the set of sampled individuals whose line it represents, and
+let the state record the partition of the sample into lines and the residual age
+of each line. The transition kernel is a stochastic matrix on the finite set of
+states: give the lines already in each generation distinct slot labels among the
+$N$ slots, draw independent uniform slot labels for the relocating lines, and
+merge lines with equal labels in the same generation; the law of the resulting
+partition and residual ages does not depend on which distinct labels the existing
+lines were given, so absolute positions need not be kept. For $b_1=1$ and a
+sample from generation $0$ the number of lines is the
+[Wright–Fisher lineage-count chain](../../ancestral-lineage-counting-and-tavar-s-formula/wf-lineage-matrix.md).
+
 ## Depends on
 
 - [Space-time urn for the weak seed bank](weak-seed-bank-urn.md)

@@ -12,5 +12,5 @@ A section is a continuously varying family of points. Composition with a continu
 
 ## In Mathlib
 
-- [From a compact Hausdorff space to its condensed set (`compHausToCondensed'`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Functors.lean#L45 "compHausToCondensed'")
-- [The adjunction between spaces and condensed sets (`topCatAdjunction`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/TopCatAdjunction.lean#L131 "CondensedSet.topCatAdjunction")
+- [From a compact Hausdorff space to its condensed set (`compHausToCondensed'`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Functors.lean#L48 "compHausToCondensed'")
+- [The adjunction between spaces and condensed sets (`topCatAdjunction`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/TopCatAdjunction.lean#L134 "CondensedSet.topCatAdjunction")

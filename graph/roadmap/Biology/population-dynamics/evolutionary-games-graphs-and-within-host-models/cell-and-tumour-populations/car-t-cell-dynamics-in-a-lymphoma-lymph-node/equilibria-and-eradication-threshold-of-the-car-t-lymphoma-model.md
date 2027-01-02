@@ -23,7 +23,7 @@ So when killing outpaces CAR T loss ($m_5 > m_4$) the tumor-free state is stable
 
 **Theorem 5 (transcritical bifurcation).** At $m_4 = m_5$ the tumor-free state exchanges stability with $E_2$ if $m_2 > m_1(1 + m_3/m_5)$ and with $E_3$ if $m_2 < m_1(1 + m_3/m_5)$.
 
-## Expansion
+## Proof sketch
 
 The $L$-equation forces $L = 0$ or $C = 1/m_5$ at equilibrium. On $L = 0$ the $C$-equation gives $C = 1/m_4$, and linearization at $E_1$ is triangular, so its eigenvalues are read off from the diagonal: $-m_4$ for $C$ and the tumor's net per-capita growth $1 - m_5 C = 1 - m_5/m_4$. Substituting $C = 1/m_5$ in the $C$-nullcline and multiplying by $m_5(1 + L)$ gives the quadratic. Since $a \le 0$, the sign analysis of $-b \pm \sqrt\Delta$ reduces to the signs of $b$ and $c$, yielding Proposition 4, and viewing $\Delta$ as a quadratic in $k$ gives the existence windows. At $m_5 = m_4$ we have $c = 0$, so one root of the quadratic is $L = 0$ and the corresponding coexistence state merges with $E_1$; which one ($E_2$ or $E_3$) is decided by the sign of $b$, that is, by comparing $m_2$ with $m_1(1 + m_3/m_5)$. Where $\Delta = 0$ the two coexistence states collide in a saddle-node.
 

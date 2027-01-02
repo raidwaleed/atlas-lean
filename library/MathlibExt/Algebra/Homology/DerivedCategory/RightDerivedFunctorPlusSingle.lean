@@ -16,6 +16,8 @@ StacksFrontier/Algebra/Homology/DerivedCategory/RightDerivedFunctorInjective/Ler
 commit ea58435651f8d008abd1b5ec5e534e75a56957bb.
 Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
+For DerivedIndexing/Basic.lean and RightDerivedFunctorInjective/Exactness.lean, the contributor
+of #16929 recorded that the source file carries no author or copyright line.
 -/
 module
 
@@ -34,6 +36,14 @@ Both the ordinary right-derived functor and the bounded-below derived functor
 are computed on the same actual injective resolution. Extension by zero and
 its natural homology comparison identify the two degree conventions. The
 comparison is natural in the input object.
+The cohomological comparison is also described in
+`MathlibExt/HomologicalAlgebra/RightDerivedCohomology.lean`. There, `derivedCohomologyIso`
+treats an object placed in degree zero and compares the cohomology in every degree `n : ℕ`.
+
+## References
+
+* [C. Weibel, *An Introduction to Homological Algebra* (1994), Chapter 10, "The Derived
+  Category"][weibel1994homological].
 -/
 
 @[expose] public section
@@ -51,15 +61,15 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D] [Abelian 
 
 /-- The chosen injective resolution, extended by zero to a complex indexed by `ℤ` and read in
 the homotopy category. -/
-private noncomputable def resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
+noncomputable def resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ) :=
   injectiveResolutions C ⋙ embeddingUpNat.extendHomotopyFunctor C
 
-private lemma resH_obj (X : C) : resH.obj X =
+lemma resH_obj (X : C) : resH.obj X =
     (HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj
       (injectiveResolution X).cochainComplex := rfl
 
 /-- The canonical map from `X` placed in degree `0` to its extended injective resolution. -/
-private noncomputable def resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH where
+noncomputable def resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH where
   app X := (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (injectiveResolution X).ι'
   naturality {X Y} f :=
     have h : (injectiveResolution X).ι' ≫ (InjectiveResolution.descHom f _ _).hom' =
@@ -69,27 +79,27 @@ private noncomputable def resUnit : HomotopyCategory.singleFunctor C 0 ⟶ resH 
       ((congrArg (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map h.symm).trans
         ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map_comp _ _))
 
-private lemma resH_obj_mem (X : C) : HomotopyCategory.plus C (resH.obj X) := by
+lemma resH_obj_mem (X : C) : HomotopyCategory.plus C (resH.obj X) := by
   rw [resH_obj, HomotopyCategory.plus_quotient_obj_iff]
   exact ⟨0, inferInstance⟩
 
 /-- The extended injective resolution, read in the bounded below homotopy category. -/
-private noncomputable def resPlus : C ⥤ HomotopyCategory.Plus C :=
+noncomputable def resPlus : C ⥤ HomotopyCategory.Plus C :=
   (HomotopyCategory.plus C).lift resH resH_obj_mem
 
 /-- `resPlus` followed by the inclusion of the bounded below complexes is `resH`. -/
-private noncomputable def resPlusCompιIso :
+noncomputable def resPlusCompιIso :
     resPlus ⋙ HomotopyCategory.Plus.ι C ≅ (resH : C ⥤ HomotopyCategory C (ComplexShape.up ℤ)) :=
   Iso.refl _
 
-private instance injective_resPlus_obj_X (X : C) (n : ℤ) : Injective ((resPlus.obj X).obj.as.X n) :=
+instance injective_resPlus_obj_X (X : C) (n : ℤ) : Injective ((resPlus.obj X).obj.as.X n) :=
   inferInstanceAs (Injective ((injectiveResolution X).cochainComplex.X n))
 
 section
 
 variable [HasDerivedCategory.{w} C]
 
-private instance isIso_Qh_map_resUnit_app (X : C) :
+instance isIso_Qh_map_resUnit_app (X : C) :
     IsIso (DerivedCategory.Qh.map (resUnit.app (C := C) X)) :=
   have h : IsIso (DerivedCategory.Qh.map
       ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map (injectiveResolution X).ι')) := by
@@ -98,7 +108,7 @@ private instance isIso_Qh_map_resUnit_app (X : C) :
     infer_instance
   h
 
-private instance isIso_whiskerRight_resUnit :
+instance isIso_whiskerRight_resUnit :
     IsIso (Functor.whiskerRight (resUnit (C := C)) DerivedCategory.Qh) :=
   have : ∀ X : C,
       IsIso ((Functor.whiskerRight (resUnit (C := C)) DerivedCategory.Qh).app X) :=
@@ -107,7 +117,7 @@ private instance isIso_whiskerRight_resUnit :
 
 /-- In the bounded below derived category, `X` placed in degree `0` is its extended injective
 resolution. -/
-private noncomputable def singleIsoResPlusQh :
+noncomputable def singleIsoResPlusQh :
     DerivedCategory.Plus.singleFunctor C 0 ≅ resPlus ⋙ DerivedCategory.Plus.Qh :=
   Functor.fullyFaithfulCancelRight DerivedCategory.Plus.ι
     (DerivedCategory.Plus.singleFunctorιIso C 0 ≪≫
@@ -123,7 +133,7 @@ section
 variable [HasDerivedCategory.{w'} D]
 
 /-- Homology on the bounded below derived category, computed on the homotopy category. -/
-private noncomputable def plusHomologyIso (n : ℤ) :
+noncomputable def plusHomologyIso (n : ℤ) :
     DerivedCategory.Plus.Qh ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
       HomotopyCategory.Plus.ι D ⋙ HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n :=
   Functor.isoWhiskerRight (DerivedCategory.Plus.QhCompιIsoιCompQh D)
@@ -135,7 +145,7 @@ end
 
 variable (F : C ⥤ D) [F.Additive] [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
 
-private instance isIso_whiskerLeft_resPlus_unit :
+instance isIso_whiskerLeft_resPlus_unit :
     IsIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith) :=
   have : ∀ X : C,
       IsIso ((Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith).app X) :=
@@ -144,7 +154,7 @@ private instance isIso_whiskerLeft_resPlus_unit :
 
 /-- On the extended injective resolutions the unit of the right derived functor is invertible:
 `F` computes `RF` there. -/
-private noncomputable def resDerivedIso :
+noncomputable def resDerivedIso :
     resPlus ⋙ F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh ≅
       resPlus ⋙ DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus :=
   asIso (Functor.whiskerLeft resPlus F.rightDerivedFunctorPlusUnith)
@@ -206,12 +216,22 @@ end Steps
 
 /-- **The `ℤ`-indexed right derived functor on an injective resolution.** `R ⁿ F` is the
 degree-`n` homology of `F` applied to the extended chosen injective resolution. -/
-private noncomputable def rightDerivedPlusIsoRes (n : ℤ) :
+noncomputable def rightDerivedPlusIsoRes (n : ℤ) :
     (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D n) ≅
       resH ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n :=
-  zStep₁ F n ≪≫ zStep₂ F n ≪≫ zStep₃ F n ≪≫ zStep₄ F n ≪≫ zStep₅ F n
+  Functor.isoWhiskerRight (singleIsoResPlusQh (C := C))
+      (F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.homologyFunctor D n) ≪≫
+    Functor.isoWhiskerRight (resDerivedIso F).symm
+      (DerivedCategory.Plus.homologyFunctor D n) ≪≫
+    Functor.isoWhiskerLeft (resPlus ⋙ F.mapHomotopyCategoryPlus)
+      (plusHomologyIso (D := D) n) ≪≫
+    Functor.isoWhiskerLeft resPlus (Functor.isoWhiskerRight F.mapHomotopyCategoryPlusCompι
+      (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n)) ≪≫
+    Functor.isoWhiskerRight (resPlusCompιIso (C := C))
+      (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+        HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) n)
 
 section NatSteps
 
@@ -241,14 +261,20 @@ private noncomputable def nStep₂ :
 end NatSteps
 
 /-- **Mathlib's `ℕ`-indexed right derived functor on an injective resolution.** -/
-private noncomputable def rightDerivedIsoRes (n : ℕ) :
+noncomputable def rightDerivedIsoRes (n : ℕ) :
     F.rightDerived n ≅
       resH ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ) :=
-  nStep₁ F n ≪≫ nStep₂ F n
+  Functor.isoWhiskerLeft (injectiveResolutions C)
+      (Functor.isoWhiskerLeft (F.mapHomotopyCategory (ComplexShape.up ℕ))
+        (HomotopyCategory.extendHomologyFunctorIso embeddingUpNat n (n : ℤ)
+          (rfl : embeddingUpNat.f n = (n : ℤ))).symm) ≪≫
+    Functor.isoWhiskerLeft (injectiveResolutions C)
+      (Functor.isoWhiskerRight (F.mapHomotopyCategoryExtendIso embeddingUpNat)
+        (HomotopyCategory.homologyFunctor D (ComplexShape.up ℤ) (n : ℤ)))
 
 /-- **The comparison of the two indexings of the right derived functors.** -/
-@[no_expose] protected noncomputable def rightDerivedIso (n : ℕ) :
+protected noncomputable def rightDerivedIso (n : ℕ) :
     F.rightDerived n ≅ (DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D (n : ℤ)) :=
   rightDerivedIsoRes F n ≪≫ (rightDerivedPlusIsoRes F (n : ℤ)).symm
@@ -273,13 +299,20 @@ def rightDerivedFunctorPlusSingleIso (n : ℕ) :
 
 namespace RightDerivedFunctorPlusSingle
 
-private def singleQhIso (n : ℤ) :
+/-- A singleton complex in the bounded-below derived category is its image through the homotopy
+quotient. For an object of `C` placed in any degree `n`, this is an isomorphism with the same
+object placed in degree `n` in the bounded-below homotopy category and sent to the derived
+category. It is natural in the object. -/
+def singleQhIso (n : ℤ) :
     DerivedCategory.Plus.singleFunctor C n ≅
       HomotopyCategory.Plus.singleFunctor C n ⋙ DerivedCategory.Plus.Qh :=
   Functor.fullyFaithfulCancelRight DerivedCategory.Plus.ι
     (DerivedCategory.singleFunctorIsoCompQh C n)
 
-private def mapHomotopySingleIso (n : ℤ) :
+/-- An additive functor commutes with singleton complexes on homotopy categories. For every
+degree `n`, applying `F` to an object placed in degree `n` gives, naturally in the object, its
+value under `F` placed in degree `n`. -/
+def mapHomotopySingleIso (n : ℤ) :
     HomotopyCategory.singleFunctor C n ⋙ F.mapHomotopyCategory (ComplexShape.up ℤ) ≅
       F ⋙ HomotopyCategory.singleFunctor D n :=
   isoWhiskerRight (HomotopyCategory.singleFunctorPostcompQuotientIso C n) _ ≪≫
@@ -291,7 +324,9 @@ private def mapHomotopySingleIso (n : ℤ) :
     Functor.associator _ _ _ ≪≫
     isoWhiskerLeft F (HomotopyCategory.singleFunctorPostcompQuotientIso D n).symm
 
-private def mapHomotopyPlusSingleIso (n : ℤ) :
+/-- An additive functor commutes with singleton complexes in the bounded-below homotopy
+category. The degree `n` is arbitrary, and the isomorphism is natural in the object. -/
+def mapHomotopyPlusSingleIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙ F.mapHomotopyCategoryPlus ≅
       F ⋙ HomotopyCategory.Plus.singleFunctor D n :=
   Functor.fullyFaithfulCancelRight (HomotopyCategory.Plus.ι D)
@@ -305,7 +340,10 @@ private def mapHomotopyPlusSingleIso (n : ℤ) :
       isoWhiskerLeft F (HomotopyCategory.Plus.singleFunctorCompιIso D n).symm ≪≫
       (Functor.associator _ _ _).symm)
 
-private def mapSingleQhIso (n : ℤ) :
+/-- In the bounded-below derived category, the image of a singleton complex under an additive
+functor is the derived singleton of the mapped coefficient object. The degree `n` is arbitrary,
+and the isomorphism is natural in the object. -/
+def mapSingleQhIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙ F.mapHomotopyCategoryPlus ⋙
         DerivedCategory.Plus.Qh ≅ F ⋙ DerivedCategory.Plus.singleFunctor D n :=
   (Functor.associator _ _ _).symm ≪≫
@@ -313,21 +351,30 @@ private def mapSingleQhIso (n : ℤ) :
     Functor.associator _ _ _ ≪≫
     isoWhiskerLeft F (singleQhIso (C := D) n).symm
 
+/-- The cohomology of a singleton in its support degree is its coefficient object. -/
 private def singleHomologyIso (n : ℤ) :
     DerivedCategory.Plus.singleFunctor D n ⋙ DerivedCategory.Plus.homologyFunctor D n ≅
       𝟭 D :=
   DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso (C := D) n
 
-@[no_expose] protected def singleUnitSourceIso (n : ℤ) :
+/-- The source of the derived singleton unit, identified with the mapped coefficient object.
+The source is the degree-`n` cohomology of `F` applied to an object placed in degree `n`; the
+identification with the value of `F` is natural in the object. -/
+protected def singleUnitSourceIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙
         (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) ⋙
           DerivedCategory.Plus.homologyFunctor D n ≅ F :=
   (Functor.associator _ _ _).symm ≪≫
     isoWhiskerRight (mapSingleQhIso F n) (DerivedCategory.Plus.homologyFunctor D n) ≪≫
     Functor.associator _ _ _ ≪≫
-    isoWhiskerLeft F (singleHomologyIso (D := D) n) ≪≫ F.rightUnitor
+    isoWhiskerLeft F (DerivedCategory.Plus.singleFunctorCompHomologyFunctorIso (C := D) n) ≪≫
+      F.rightUnitor
 
-@[no_expose] protected def singleUnitTargetIso (n : ℤ) :
+/-- The target of the derived singleton unit, identified with the cohomology of the
+right-derived functor on the derived singleton. The object is placed in degree `n` in the
+homotopy category on one side and in the derived category on the other, and the cohomology is
+taken in degree `n`. The identification is natural in the object. -/
+protected def singleUnitTargetIso (n : ℤ) :
     HomotopyCategory.Plus.singleFunctor C n ⋙
         (DerivedCategory.Plus.Qh ⋙ F.rightDerivedFunctorPlus) ⋙
           DerivedCategory.Plus.homologyFunctor D n ≅
@@ -937,8 +984,8 @@ private theorem singleUnit_plus_resolution_factor (A : C) :
   have hNat : b ≫ c = δ.app (G.obj S) ≫ H.map f := δ.naturality (G.map u)
   have hReadout : b ≫ c = δ.app (G.obj S) ≫ H.map g :=
     Eq.trans hNat (congrArg (fun k : W ⟶ M₃ => δ.app (G.obj S) ≫ H.map k) hMap)
-  rw [rightDerivedPlusIsoRes]
-  simp only [Iso.trans_hom, NatTrans.comp_app]
+  change (F.rightDerivedFunctorPlusSingleUnit 0).app A ≫
+    (zStep₁ F 0).hom.app A ≫ (zStep₂ F 0).hom.app A ≫ c ≫ d₄ ≫ d₅ = _
   rw [singleUnit_zStep_one_two_assoc F A]
   change a ≫ b ≫ c ≫ d₄ ≫ d₅ = a ≫ δ.app (G.obj S) ≫ H.map g
   exact Eq.trans (congrArg (fun k : H.obj M₃ ⟶ H.obj M₅ => a ≫ b ≫ c ≫ k) hTail)
@@ -1171,6 +1218,7 @@ variable {C : Type u} {D : Type u'} [Category.{v} C] [Category.{v'} D]
 
 /-- The bare degree-zero singleton comparison sends the actual bounded
 right-derived unit to the native ordinary right-derived augmentation map. -/
+@[reassoc]
 theorem rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero :
     F.rightDerivedFunctorPlusSingleUnit 0 ≫
       (F.rightDerivedFunctorPlusSingleIso 0).hom = F.toRightDerivedZero := by

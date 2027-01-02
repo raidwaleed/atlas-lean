@@ -14,17 +14,6 @@ $$
 
 where the $a_{m,i,j}$ are integers and only finitely many are nonzero for each $m$. Call $f$ positive if $f\ne 0$ and $a_{m,i,j}\ge 0$ for every $m,i,j\in\mathbb Z$.
 
-## Depends on
-
-- [Initial cluster of the ambient field](../../seed-mutation-and-the-laurent-phenomenon/initial-cluster.md)
-- [Rank-two exchange recurrence](../rank-two-seq.md)
-- [Laurent polynomials in the initial cluster](../../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md)
-- [Laurent phenomenon in rank two](../../seed-mutation-and-the-laurent-phenomenon/rank-two-seq-mem-laurent-subalgebra.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Kyungyong Lee, Li Li, and Andrei Zelevinsky, "Positivity and tameness in rank 2 cluster algebras", Journal of Algebraic Combinatorics 40 (2014), 823–840, doi:10.1007/s10801-014-0509-6; arXiv:1303.5806v1, Section 1, p. 1, equations (1.1)–(1.2) and the definition of positivity.

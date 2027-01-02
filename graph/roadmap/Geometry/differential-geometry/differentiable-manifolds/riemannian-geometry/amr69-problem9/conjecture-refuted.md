@@ -38,3 +38,4 @@ Lin, J. Differential Geom. 63(3) (2003), 475–520, https://doi.org/10.4310/jdg/
 ## Sources
 
 - N. Nadirashvili and Y. Yuan, Improving Pogorelov's isometric embedding counterexample, Calc. Var. Partial Differential Equations 32(3) (2008), 319–323, abstract, §1 (pp. 319–320) and references (pp. 322–323), https://doi.org/10.1007/s00526-007-0140-7.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 231fff3d), whose proofs we have not checked.

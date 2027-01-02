@@ -4,7 +4,9 @@ For $\gamma>0$, let $Q_0$ be the first-order Coulomb factor at angular index zer
 
 ## Depends on
 
-- [First-order Coulomb factor and its adjoint](first-order-coulomb-factor-and-its-adjoint.md)
+- [Maximal first-order radial Coulomb factor](maximal-radial-coulomb-factor.md): $Q_0$ is the operator there with $\ell=0$.
+- [Closedness and density of the maximal Coulomb factor](closedness-of-the-radial-factor.md): $Q_0$ is densely defined, so it has an adjoint.
+- [Endpoint criterion for the adjoint of the Coulomb factor](endpoint-criterion-for-the-coulomb-adjoint.md): this describes $\operatorname{Dom}(Q_0^*)$.
 
 ## Proof depends on
 

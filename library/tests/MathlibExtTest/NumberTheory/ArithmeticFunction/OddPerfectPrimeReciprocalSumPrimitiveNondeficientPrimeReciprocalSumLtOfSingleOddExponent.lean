@@ -40,10 +40,11 @@ example (t m k : ℕ) (ht : t.Prime) (hcop : t.Coprime m)
         11 / (50 * ((t ^ (2 * k + 1) * m ^ 2).minFac : ℝ) ^ 2) := by
   have hfac (p : ℕ) : (t ^ (2 * k + 1) * m ^ 2).factorization p =
       (if t = p then 2 * k + 1 else 0) + 2 * m.factorization p := by
-    rw [Nat.factorization_mul_of_coprime (hcop.pow _ _), Finsupp.add_apply,
+    rw [Nat.factorization_mul_of_coprime (hcop.pow _ _), add_apply,
       Nat.factorization_pow, Nat.factorization_pow, ht.factorization]
-    simp only [Finsupp.smul_apply, smul_eq_mul, Finsupp.single_apply,
+    simp only [smul_apply, smul_eq_mul, Finsupp.single_apply,
       mul_ite, mul_one, mul_zero]
+    simp [eq_comm]
   have hmt : m.factorization t = 0 :=
     Nat.factorization_eq_zero_of_not_dvd (ht.coprime_iff_not_dvd.mp hcop)
   have htmem : t ∈ (t ^ (2 * k + 1) * m ^ 2).primeFactors := by

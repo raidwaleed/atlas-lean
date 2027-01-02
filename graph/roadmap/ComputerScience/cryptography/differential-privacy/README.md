@@ -2,6 +2,10 @@
 
 A randomized algorithm (a *mechanism*) is differentially private when changing one individual's data changes the probability of every output event by at most a factor $e^\varepsilon$, up to an additive slack $\delta$ (Dwork, McSherry, Nissim and Smith 2006; Dwork and Roth 2014, Chapter 2). The definition applies to an arbitrary neighbouring relation on databases, with the histogram relation $\|x - y\|_1 \le 1$ of Dwork and Roth and the row (Hamming) relation as instances. Its basic properties are immunity to post-processing, graceful degradation for groups, and composition; further results are the advanced composition theorem, the Gaussian mechanism, and the link with generalization in adaptive data analysis.
 
+Mathematics Subject Classification (MSC2020): 68P27.
+
+- [Data privacy: core results](data-privacy-core-results.md)
+
 ## Definition
 
 - [Differential privacy](differentially-private.md)

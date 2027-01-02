@@ -181,7 +181,7 @@ Source: E. Oberfield, "A theory of input–output architecture", Econometrica 86
 2018, https://doi.org/10.3982/ECTA10731, Section 3, equations (11)–(12), pp. 572–573. -/
 public theorem poissonTechniqueMaximum_cdf
     {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
-    (M : ℝ≥0) (hM : 0 < M) (N : Ω → ℕ) (X : ℕ → Ω → ℝ≥0)
+    (M : ℝ≥0) (N : Ω → ℕ) (X : ℕ → Ω → ℝ≥0)
     (ν : Measure ℝ≥0) [IsProbabilityMeasure ν] (G : ℝ → ℝ)
     (hN : HasLaw N (poissonMeasure M) μ)
     (hX : ∀ k : ℕ, HasLaw (X k) ν μ)
@@ -191,7 +191,6 @@ public theorem poissonTechniqueMaximum_cdf
     let Xstar : Ω → ℝ≥0 := fun ω => (Finset.range (N ω)).sup (fun k => X k ω)
     ∀ q : ℝ, 0 ≤ q →
       μ.real {ω | (Xstar ω : ℝ) ≤ q} = Real.exp (-(M : ℝ) * (1 - G q)) := by
-  have _ := hM
   change ∀ q : ℝ, 0 ≤ q →
     μ.real {ω | (((Finset.range (N ω)).sup (fun k => X k ω) : ℝ≥0) : ℝ) ≤ q} =
       Real.exp (-(M : ℝ) * (1 - G q))

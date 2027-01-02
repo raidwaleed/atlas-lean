@@ -16,6 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 import Mathlib.MeasureTheory.Order.Group.Lattice
 import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 
 /-!
 # The semicircle law is the unique zero of the Ben Arous–Guionnet rate function
@@ -471,25 +472,21 @@ private lemma ae_ne_prod (α β : Measure ℝ) [SFinite β] (hβ : ∀ x, β {x}
 
 private lemma abs_exp_neg_sub_exp_neg_le {b t : ℝ} (ht : 0 < t) :
     |exp (-(1 * t)) - exp (-(b * t))| ≤ t * (|1 - b| * exp (-min 1 b * t)) := by
+  have key {a c : ℝ} (h : a ≤ c) :
+      |exp (-(a * t)) - exp (-(c * t))| ≤ t * ((c - a) * exp (-a * t)) := by
+    have h2 : exp (-(c * t)) = exp (-(a * t)) * exp (-((c - a) * t)) := by
+      rw [← exp_add]; ring_nf
+    have h3 : 1 - (c - a) * t ≤ exp (-((c - a) * t)) := by
+      linarith [add_one_le_exp (-((c - a) * t))]
+    have h4 : 0 < exp (-(a * t)) := exp_pos _
+    have h5 : exp (-(c * t)) ≤ exp (-(a * t)) := exp_le_exp.mpr (by nlinarith)
+    rw [abs_of_nonneg (by linarith), h2, neg_mul]
+    nlinarith [mul_le_mul_of_nonneg_left h3 h4.le]
   rcases le_total b 1 with hb1 | hb1
-  · rw [min_eq_right hb1, abs_of_nonneg (by linarith : 0 ≤ 1 - b)]
-    have h2 : exp (-(1 * t)) = exp (-(b * t)) * exp (-((1 - b) * t)) := by
-      rw [← exp_add]; ring_nf
-    have h3 : 1 - (1 - b) * t ≤ exp (-((1 - b) * t)) := by
-      linarith [add_one_le_exp (-((1 - b) * t))]
-    have h4 : 0 < exp (-(b * t)) := exp_pos _
-    have h5 : exp (-(1 * t)) ≤ exp (-(b * t)) := exp_le_exp.mpr (by nlinarith)
-    rw [abs_of_nonpos (by linarith), h2, show -b * t = -(b * t) by ring]
-    nlinarith [mul_le_mul_of_nonneg_left h3 h4.le]
-  · rw [min_eq_left hb1, abs_of_nonpos (by linarith : 1 - b ≤ 0)]
-    have h2 : exp (-(b * t)) = exp (-(1 * t)) * exp (-((b - 1) * t)) := by
-      rw [← exp_add]; ring_nf
-    have h3 : 1 - (b - 1) * t ≤ exp (-((b - 1) * t)) := by
-      linarith [add_one_le_exp (-((b - 1) * t))]
-    have h4 : 0 < exp (-(1 * t)) := exp_pos _
-    have h5 : exp (-(b * t)) ≤ exp (-(1 * t)) := exp_le_exp.mpr (by nlinarith)
-    rw [abs_of_nonneg (by linarith), h2, show -1 * t = -(1 * t) by ring]
-    nlinarith [mul_le_mul_of_nonneg_left h3 h4.le]
+  · rw [min_eq_right hb1, abs_of_nonneg (by linarith : 0 ≤ 1 - b), abs_sub_comm]
+    exact key hb1
+  · rw [min_eq_left hb1, abs_sub_comm 1 b, abs_of_nonneg (by linarith : 0 ≤ b - 1)]
+    exact key hb1
 
 /-- Frullani's integral for `exp (-x)` and `b > 0`: `∫₀^∞ t⁻¹ (e^{-t} - e^{-bt}) dt = log b`. -/
 private lemma frullani_exp {b : ℝ} (hb : 0 < b) :
@@ -681,20 +678,8 @@ private lemma integral_norm_charFun_sub_sq (γ : Measure ℝ) [IsProbabilityMeas
   have h2 := integrable_charFun_mul_conj γ α β
   have h3 := integrable_charFun_mul_conj γ β α
   have h4 := integrable_charFun_mul_conj γ β β
-  have e1 : ∫ ξ, (charFun α ξ * conj (charFun α ξ) - charFun α ξ * conj (charFun β ξ)) ∂γ =
-      (∫ ξ, charFun α ξ * conj (charFun α ξ) ∂γ) - ∫ ξ, charFun α ξ * conj (charFun β ξ) ∂γ :=
-    integral_sub h1 h2
-  have e2 : ∫ ξ, (charFun α ξ * conj (charFun α ξ) - charFun α ξ * conj (charFun β ξ) -
-      charFun β ξ * conj (charFun α ξ)) ∂γ =
-      (∫ ξ, (charFun α ξ * conj (charFun α ξ) - charFun α ξ * conj (charFun β ξ)) ∂γ) -
-        ∫ ξ, charFun β ξ * conj (charFun α ξ) ∂γ :=
-    integral_sub (h1.sub h2) h3
-  have e3 : ∫ ξ, (charFun α ξ * conj (charFun α ξ) - charFun α ξ * conj (charFun β ξ) -
-      charFun β ξ * conj (charFun α ξ) + charFun β ξ * conj (charFun β ξ)) ∂γ =
-      (∫ ξ, (charFun α ξ * conj (charFun α ξ) - charFun α ξ * conj (charFun β ξ) -
-        charFun β ξ * conj (charFun α ξ)) ∂γ) + ∫ ξ, charFun β ξ * conj (charFun β ξ) ∂γ :=
-    integral_add ((h1.sub h2).sub h3) h4
-  rw [← e1, ← e2, ← e3]
+  rw [← integral_sub h1 h2, ← integral_sub (h1.sub' h2) h3,
+    ← integral_add ((h1.sub' h2).sub' h3) h4]
   refine integral_congr_ae (Eventually.of_forall fun ξ => ?_)
   simp only
   rw [← Complex.normSq_eq_norm_sq, ← Complex.mul_conj, map_sub]
@@ -760,21 +745,11 @@ private lemma logEnergyGap_nonneg_and_eq (α β : Measure ℝ) [IsProbabilityMea
     ring
   have hint : IntegrableOn (fun t => charFunGap t α β / (2 * t)) (Ioi 0) :=
     (((i1.sub i2).sub i3).add i4).congr_fun hGeq measurableSet_Ioi
-  have s1 : ∫ t in Ioi (0 : ℝ), (gaussEnergy t α α - gaussEnergy t α β) =
-      (∫ t in Ioi (0 : ℝ), gaussEnergy t α α) - ∫ t in Ioi (0 : ℝ), gaussEnergy t α β :=
-    integral_sub i1 i2
-  have s2 : ∫ t in Ioi (0 : ℝ), (gaussEnergy t α α - gaussEnergy t α β - gaussEnergy t β α) =
-      (∫ t in Ioi (0 : ℝ), (gaussEnergy t α α - gaussEnergy t α β)) -
-        ∫ t in Ioi (0 : ℝ), gaussEnergy t β α :=
-    integral_sub (i1.sub i2) i3
-  have s3 : ∫ t in Ioi (0 : ℝ), (gaussEnergy t α α - gaussEnergy t α β - gaussEnergy t β α +
-      gaussEnergy t β β) = (∫ t in Ioi (0 : ℝ), (gaussEnergy t α α - gaussEnergy t α β -
-        gaussEnergy t β α)) + ∫ t in Ioi (0 : ℝ), gaussEnergy t β β :=
-    integral_add ((i1.sub i2).sub i3) i4
   have hE : -(∫ p, log |p.1 - p.2| ∂(α.prod α)) + (∫ p, log |p.1 - p.2| ∂(α.prod β)) +
       (∫ p, log |p.1 - p.2| ∂(β.prod α)) - ∫ p, log |p.1 - p.2| ∂(β.prod β) =
       ∫ t in Ioi (0 : ℝ), charFunGap t α β / (2 * t) := by
-    rw [← setIntegral_congr_fun measurableSet_Ioi hGeq, s3, s2, s1, ← e1, ← e2, ← e3, ← e4]
+    rw [← setIntegral_congr_fun measurableSet_Ioi hGeq, integral_add ((i1.sub' i2).sub' i3) i4,
+      integral_sub (i1.sub' i2) i3, integral_sub i1 i2, ← e1, ← e2, ← e3, ← e4]
     ring
   have hnn : ∀ t ∈ Ioi (0 : ℝ), 0 ≤ charFunGap t α β / (2 * t) := fun t ht =>
     div_nonneg (charFunGap_nonneg t α β) (by have : (0 : ℝ) < t := ht; linarith)
@@ -787,12 +762,7 @@ private lemma logEnergyGap_nonneg_and_eq (α β : Measure ℝ) [IsProbabilityMea
   have := ae_neBot.mpr hne
   obtain ⟨t, ht, ht0⟩ := ((ae_restrict_mem measurableSet_Ioi).and hae).exists
   have ht' : (0 : ℝ) < t := ht
-  have hgap : charFunGap t α β = 0 := by
-    simp only [Pi.zero_apply] at ht0
-    rcases div_eq_zero_iff.mp ht0 with h | h
-    · exact h
-    · linarith
-  exact eq_of_charFunGap_eq_zero ht' hgap
+  exact eq_of_charFunGap_eq_zero ht' ((div_eq_zero_iff.mp ht0).resolve_right (by positivity))
 
 /-- The real kernel `log |x - y|⁻¹ + (x² + y²)/4 - (1/2 - log 2)` behind `logEnergyKernel`. -/
 private noncomputable def kernelReal (p : ℝ × ℝ) : ℝ :=
@@ -808,10 +778,6 @@ private lemma logEnergyKernel_of_ne {x y : ℝ} (h : x ≠ y) :
 private lemma kernelReal_eq (p : ℝ × ℝ) :
     kernelReal p = -log |p.1 - p.2| + (p.1 ^ 2 + p.2 ^ 2) / 4 - (1 / 2 - log 2) := by
   rw [kernelReal, Real.log_inv]
-
-private lemma kernelReal_eq_fun : (kernelReal : ℝ × ℝ → ℝ) =
-    fun p => -log |p.1 - p.2| + (p.1 ^ 2 + p.2 ^ 2) / 4 - (1 / 2 - log 2) :=
-  funext kernelReal_eq
 
 /-- Off the diagonal the kernel is nonnegative: with `d = |x - y|`,
 `log d⁻¹ + (x² + y²)/4 - (1/2 - log 2) ≥ (d - 2)²/8`. -/
@@ -947,34 +913,18 @@ private lemma integral_kernelReal_eq (ν : Measure ℝ) [IsProbabilityMeasure ν
     simp only [semicirclePotential, abs_sub_comm]
   have hk : ∫ p, kernelReal p ∂(ν.prod ν) =
       -(∫ p, log |p.1 - p.2| ∂(ν.prod ν)) + (1 / 2) * ∫ x, x ^ 2 ∂ν - (1 / 2 - log 2) := by
-    have e1 : ∫ p, (-log |p.1 - p.2| + (p.1 ^ 2 + p.2 ^ 2) / 4 - (1 / 2 - log 2)) ∂(ν.prod ν) =
-        (∫ p, (-log |p.1 - p.2| + (p.1 ^ 2 + p.2 ^ 2) / 4) ∂(ν.prod ν)) -
-          ∫ _ : ℝ × ℝ, (1 / 2 - log 2) ∂(ν.prod ν) :=
-      integral_sub (hνν.neg.add hq) (integrable_const _)
-    have e2 : ∫ p, (-log |p.1 - p.2| + (p.1 ^ 2 + p.2 ^ 2) / 4) ∂(ν.prod ν) =
-        (∫ p, -log |p.1 - p.2| ∂(ν.prod ν)) + ∫ p, (p.1 ^ 2 + p.2 ^ 2) / 4 ∂(ν.prod ν) :=
-      integral_add hνν.neg hq
-    have e3 : ∫ p, (p.1 ^ 2 + p.2 ^ 2) ∂(ν.prod ν) =
-        (∫ p, p.1 ^ 2 ∂(ν.prod ν)) + ∫ p, p.2 ^ 2 ∂(ν.prod ν) :=
-      integral_add hfst hsnd
-    have e4 : ∫ p, (p.1 ^ 2 : ℝ) ∂(ν.prod ν) = ∫ x, x ^ 2 ∂ν := by
-      rw [integral_fun_fst (fun x : ℝ => x ^ 2)]; simp
-    have e5 : ∫ p, (p.2 ^ 2 : ℝ) ∂(ν.prod ν) = ∫ x, x ^ 2 ∂ν := by
-      rw [integral_fun_snd (fun x : ℝ => x ^ 2)]; simp
-    rw [kernelReal_eq_fun, e1, e2, integral_neg, integral_div, e3, e4, e5, integral_const]
-    simp only [log_abs, probReal_univ, one_div, smul_eq_mul, one_mul, sub_left_inj,
-      add_right_inj]
+    simp_rw [kernelReal_eq]
+    rw [integral_sub (hνν.fun_neg.fun_add hq) (integrable_const _),
+      integral_add hνν.fun_neg hq, integral_neg, integral_div, integral_add hfst hsnd,
+      integral_fun_fst (fun x : ℝ => x ^ 2), integral_fun_snd (fun x : ℝ => x ^ 2),
+      integral_const]
+    simp only [probReal_univ, one_smul]
     ring
   have hA : ∫ x, (x ^ 2 / 4 - semicirclePotential x - 1 / 2) ∂ν =
       (1 / 4) * ∫ x, x ^ 2 ∂ν - ∫ x, semicirclePotential x ∂ν - 1 / 2 := by
-    have e1 : ∫ x, (x ^ 2 / 4 - semicirclePotential x - 1 / 2) ∂ν =
-        (∫ x, (x ^ 2 / 4 - semicirclePotential x) ∂ν) - ∫ _ : ℝ, (1 / 2 : ℝ) ∂ν :=
-      integral_sub ((h2.div_const 4).sub hU) (integrable_const _)
-    have e2 : ∫ x, (x ^ 2 / 4 - semicirclePotential x) ∂ν =
-        (∫ x, x ^ 2 / 4 ∂ν) - ∫ x, semicirclePotential x ∂ν :=
-      integral_sub (h2.div_const 4) hU
-    rw [e1, e2, integral_div, integral_const]
-    simp only [probReal_univ, one_div, smul_eq_mul, one_mul, sub_left_inj]
+    rw [integral_sub ((h2.div_const 4).sub' hU) (integrable_const _),
+      integral_sub (h2.div_const 4) hU, integral_div, integral_const]
+    simp only [probReal_univ, one_smul]
     ring
   rw [hk, hνσ', hσν', integral_log_abs_sub_semicircleReal_prod_self, hA]
   ring
@@ -1013,7 +963,7 @@ private lemma lintegral_logEnergyKernel_semicircleReal :
   have hσσ := integrable_log_abs_sub_prod_semicircleReal semicircleReal
     integrable_id_semicircleReal
   have hk : Integrable kernelReal (semicircleReal.prod semicircleReal) := by
-    rw [kernelReal_eq_fun]
+    rw [funext kernelReal_eq]
     exact (hσσ.neg.add (((h2.comp_fst semicircleReal).add
       (h2.comp_snd semicircleReal)).div_const 4)).sub (integrable_const _)
   have hA : ∫ x, (x ^ 2 / 4 - semicirclePotential x - 1 / 2) ∂semicircleReal = 0 := by

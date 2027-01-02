@@ -19,10 +19,6 @@ is a ring isomorphism from the second ring onto the first. Its inverse sends $f$
 
 - [A map into a product space is continuous iff each coordinate function is continuous](../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/continuous-into-product-iff-coordinates.md), for the continuity of sums and products of two maps into $\mathbb F_2$
 
-## Expansion
-
-First compare the statement with (1.2) of the cited book, which treats characteristic functions.
-
 ## Sources
 
 - Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, (1.2), pp. 1–2, for characteristic functions and the operations on the clopen sets.

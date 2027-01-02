@@ -19,14 +19,12 @@ module
 
 public import Mathlib.GroupTheory.PresentedGroup
 public import Mathlib.Data.Matrix.Basic
-import Mathlib.Algebra.Group.Subgroup.Pointwise
-import Mathlib.Analysis.Normed.Group.Basic
 import Mathlib.GroupTheory.FreeGroup.Center
 import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
-import MathlibExt.GroupTheory.FreeGroupHyperbolic
+import MathlibExt.GroupTheory.NielsenLengths.Generation
 import MathlibExt.LinearAlgebra.Matrix.GeneralLinearGroup.CharpolyFibers
 
 @[expose] public section
@@ -73,9 +71,12 @@ namespace MathlibExt.GroupTheory.BraidGroupFourAutFreeGroupTwoKourovka17Problem1
 ## Proof
 
 An embedding would give a representation on the abelianization of the free group whose
-kernel is free. We prove the rank-two fact needed here directly: a generating pair reduces
-by Nielsen moves to two signed letters, and a suitable character detects every positive
-addition. An automorphism acting trivially on the abelianization is therefore inner.
+kernel is free. The rank-two fact needed here uses that signed permutations of the basis and
+signed Nielsen moves at distinct indices generate the automorphism group. So the images of the
+two basis elements under any automorphism arise by positive additions from two signed letters at
+distinct indices, up to inverting either image, exchanging the two and conjugating both by one
+element. A suitable character detects every positive addition. An automorphism acting trivially
+on the abelianization is therefore inner.
 
 In contrast, no representation of the presented braid group in `GL₂(ℤ)` has free kernel.
 Write `a, b, c` for the generators and `D = (acb)²` for the half twist. The commutative
@@ -116,62 +117,12 @@ generator basis. -/
 
 local notation "L" => FreeGroup.norm (α := Fin 2)
 
--- Four points in the Cayley tree: of the three pairings, no one gives a strict maximum.
-private theorem four (x y z : F) :
-    L (x * y) + L (y * z) ≤ max (L x + L z) (L (x * y * z) + L y) := by
-  let P : Group.Generators F (Fin 2) := ⟨of, FreeGroup.closure_range_of _⟩
-  let _ := P.normedGroup
-  have hd (u v : F) : dist u v = (L (u⁻¹ * v) : ℝ) := by
-    rw [dist_eq_norm_inv_mul]
-    refine congrArg Nat.cast (show P.wordLength (u⁻¹ * v) = L (u⁻¹ * v) from ?_)
-    generalize u⁻¹ * v = w
-    have eval (l : List (Fin 2 × Bool)) : P.wordProd l = FreeGroup.mk l := FreeGroup.lift_of_apply _
-    apply le_antisymm
-    · exact (P.wordLength_le_iff w).mpr ⟨w.toWord, le_rfl, (eval _).trans FreeGroup.mk_toWord⟩
-    · obtain ⟨l, hl, rfl⟩ := P.exists_isGeodesic w
-      rw [hl.eq, eval]
-      exact FreeGroup.norm_mk_le
-  have h := (MathlibExt.GroupTheory.HyperbolicGroupWanted.freeGroup_isDeltaHyperbolic_zero
-    (Fin 2)).2 1 x⁻¹ (y * z) y
-  simp only [Metric.gromovProduct_eq, hd, inv_one, one_mul, inv_inv, FreeGroup.norm_inv_eq,
-    mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one, sub_zero] at h
-  rw [min_le_iff] at h
-  rcases h with h | h
-  · apply le_max_of_le_right
-    rw [mul_assoc]
-    exact_mod_cast (show (L (x * y) : ℝ) + L (y * z) ≤ L (x * (y * z)) + L y by linarith)
-  · apply le_max_of_le_left
-    exact_mod_cast (show (L (x * y) : ℝ) + L (y * z) ≤ L x + L z by linarith)
+open MathlibExt.NielsenLengths (letter move move_self move_other eq_top_of_moves)
 
-private theorem four' (x y z : F) :
-    L (x * y * z) + L y ≤ max (L x + L z) (L (x * y) + L (y * z)) := by
-  simpa only [mul_assoc, mul_inv_cancel, mul_one, FreeGroup.norm_inv_eq] using four x (y * z) z⁻¹
-
-private theorem parity (x y : F) : ∃ n, L x + L y = L (x * y) + 2 * n := by
-  simpa only [FreeGroup.norm, FreeGroup.toWord_mul, List.length_append] using
-    (FreeGroup.reduce.red («L» := x.toWord ++ y.toWord)).length
-
-private theorem square_longer (x : F) (hx : x ≠ 1) : L x < L (x * x) := by
-  have ht := FreeGroup.reduceCyclically.conj_conjugator_reduceCyclically x.toWord
-  have hn : FreeGroup.reduceCyclically x.toWord ≠ [] := by
-    intro h
-    apply hx
-    have e := congrArg FreeGroup.mk ht
-    rw [h, List.append_nil, ← FreeGroup.mul_mk, ← FreeGroup.inv_mk, mul_inv_cancel,
-      FreeGroup.mk_toWord] at e
-    exact e.symm
-  have hp := List.length_pos_iff.mpr hn
-  have e := congrArg List.length ht
-  rw [← sq, FreeGroup.norm, FreeGroup.norm, FreeGroup.toWord_pow,
-    FreeGroup.reduceCyclically.reduce_flatten_replicate_succ FreeGroup.isReduced_toWord 1]
-  simp only [List.replicate_succ, List.replicate_zero, List.flatten_cons, List.flatten_nil,
-    List.length_append, List.length_nil] at e ⊢
-  omega
-
--- Starting with two signed letters, build pairs by positive additions. A subtraction
--- either undoes the last addition or gives the other ordering, up to conjugation.
+-- Starting with two signed letters at distinct indices, build pairs by positive additions. A
+-- subtraction either undoes the last addition or gives the other ordering, up to conjugation.
 private inductive Positive : F → F → Prop
-  | base {x y} : L x = 1 → L y = 1 → ¬ Commute x y → Positive x y
+  | base {i j} (c d) : i ≠ j → Positive (letter (i, c)) (letter (j, d))
   | left {x y} : Positive x y → Positive (x * y) y
   | right {x y} : Positive x y → Positive x (x * y)
 
@@ -207,9 +158,9 @@ private theorem Good.reverse {x y : F} (h : Good x (x * y)) : Good x (y * x) := 
 
 private theorem Positive.sub {x y} (h : Positive x y) : Good x (x⁻¹ * y) := by
   cases h with
-  | base hx hy hn =>
-    have h' : Positive x⁻¹ y := .base (by simpa) hy (fun e => hn (by simpa using e.inv_left))
-    simpa using h'.right.good.inv
+  | base c d hn =>
+    have h' := (Positive.base (!c) d hn).right.good.inv
+    cases c <;> simpa [letter] using h'
   | right h => simpa using h.good
   | @left u v h =>
     apply Good.pull (g := u * y)
@@ -217,7 +168,7 @@ private theorem Positive.sub {x y} (h : Positive x y) : Good x (x⁻¹ * y) := b
 
 private theorem Positive.sub' {x y} (h : Positive x y) : Good y (y⁻¹ * x) := by
   cases h with
-  | base hx hy hn => exact (Positive.base hy hx (fun e => hn e.symm)).sub
+  | base c d hn => exact (Positive.base d c hn.symm).sub
   | @right u v h =>
     simpa [mul_assoc] using h.left.good.swap.inv.swap
   | @left u _ h =>
@@ -239,213 +190,47 @@ private theorem Good.mul {x y} (h : Good x y) : Good x (x * y) := by
   · exact hm.inv
   · simpa using hp.reverse.inv.swap.inv.swap
 
-private def Generates (x y : F) : Prop :=
-  ∀ H : Subgroup F, x ∈ H → y ∈ H → ∀ w, w ∈ H
-
-private theorem Generates.noncomm {x y} (h : Generates x y) : ¬ Commute x y := by
-  intro e
-  have eq (u v : F) (hg : Generates u v) (he : Commute u v) : u = 1 := by
-    have hu : u ∈ Subgroup.center F := Subgroup.mem_center_iff.mpr fun w =>
-      Subgroup.mem_centralizer_singleton_iff.mp (hg (Subgroup.centralizer {u})
-        (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
-        (Subgroup.mem_centralizer_singleton_iff.mpr he.symm.eq) w)
-    simpa [FreeGroup.center_eq_bot_of_nontrivial] using hu
-  have hx := eq _ _ h e
-  have hy := eq _ _ (fun H i j => h H j i) e.symm
-  exact FreeGroup.of_ne_one (0 : Fin 2) (h ⊥ (by simp [hx]) (by simp [hy]) (of 0))
-
-private def Bad (x y : F) := Generates x y ∧ ¬ Good x y
-
-private theorem Bad.mul {x y} (h : Bad x y) : Bad x (x * y) := by
-  refine ⟨fun H hx hxy => h.1 H hx ?_, fun e => h.2 ?_⟩
-  · simpa using H.mul_mem (H.inv_mem hx) hxy
-  · simpa using e.inv.mul.inv
-
-private theorem Bad.conj {x y} (h : Bad x y) (g : F) :
-    Bad (MulAut.conj g x) (MulAut.conj g y) := by
-  refine ⟨?_, fun e => h.2 e.pull⟩
-  intro H hx hy w
-  obtain ⟨u, rfl⟩ := (MulAut.conj g).surjective w
-  exact h.1 (H.comap (MulAut.conj g).toMonoidHom) hx hy u
-
--- If a generating pair were not in the positive normal form, take one of least total length.
-private def Shortest (x y : F) :=
-  Bad x y ∧ ∀ u v, Bad u v → L x + L y ≤ L u + L v
-
-private theorem Shortest.swap {x y} (h : Shortest x y) : Shortest y x :=
-  ⟨⟨fun H i j => h.1.1 H j i, fun e => h.1.2 e.swap⟩, fun u v e => by
-    rw [add_comm (L y)]; exact h.2 u v e⟩
-
-private theorem Shortest.inv {x y} (h : Shortest x y) : Shortest x⁻¹ y :=
-  ⟨⟨fun H i => h.1.1 H (H.inv_mem_iff.mp i), fun e => h.1.2 (by simpa using e.inv)⟩,
-    fun u v e => by simpa using h.2 u v e⟩
-
-private theorem Shortest.sign {x y u v} (h : Shortest x y) (i : Signed u x) (j : Signed v y) :
-    Shortest u v := by
-  rcases i with rfl | rfl <;> rcases j with rfl | rfl
-  exacts [h, h.swap.inv.swap, h.inv, h.inv.swap.inv.swap]
-
-private theorem Shortest.bound {x y} (h : Shortest x y) : L y ≤ L (x * y) :=
-  Nat.le_of_add_le_add_left (h.2 _ _ h.1.mul)
-
-private theorem Shortest.bound' {x y} (h : Shortest x y) : L x ≤ L (x * y) := by
-  simpa only [← mul_inv_rev, FreeGroup.norm_inv_eq] using h.inv.swap.inv.bound
-
-private theorem Shortest.ne {x y} (h : Shortest x y) : x ≠ 1 :=
-  fun e => h.1.1.noncomm (by rw [e]; exact Commute.one_left _)
-
--- If both products tie, split x = pq after its first letter. The four-point inequalities
--- shorten qyp, so conjugating the pair (x, xy) by p⁻¹ contradicts minimality.
-private theorem Shortest.no_tie {x y} (h : Shortest x y) (e : L (x * y) = L y)
-    (e' : L (y * x) = L y) : False := by
-  have hx := h.ne
-  have hxy := h.bound'
-  have hn : L x ≠ 0 := mt FreeGroup.norm_eq_zero.mp hx
-  obtain ⟨n, en⟩ := parity x y
-  obtain ⟨i, l, he⟩ := List.exists_cons_of_ne_nil (mt FreeGroup.toWord_eq_nil_iff.mp hx)
-  let p := FreeGroup.mk [i]
-  let q := FreeGroup.mk l
-  have hpq : p * q = x := by rw [show p * q = FreeGroup.mk (i :: l) from rfl, ← he,
-    FreeGroup.mk_toWord]
-  have hl : L x = 1 + l.length := by simp [FreeGroup.norm, he, add_comm]
-  have hp : L p ≤ 1 := FreeGroup.norm_mk_le
-  have hq : L q ≤ l.length := FreeGroup.norm_mk_le
-  have hqp := FreeGroup.norm_mul_le q p
-  have h₁ := four p q y
-  have h₂ := four y p q
-  rw [hpq, e] at h₁
-  rw [hpq, mul_assoc, hpq, e'] at h₂
-  have h₃ := four' q y p
-  have h₄ := h.2 _ _ (h.1.mul.conj p⁻¹)
-  rw [MulAut.conj_apply, MulAut.conj_apply, inv_inv, ← hpq, inv_mul_cancel_left,
-    ← mul_assoc p⁻¹, inv_mul_cancel_left] at h₄
-  rw [hpq] at h₄
-  omega
-
-private def letters (x y : F) (u : F) := Signed u x ∨ Signed u y
-
-private theorem Signed.same {u v x} (i : Signed u x) (j : Signed v x) : Signed u v := by
-  rcases i with rfl | rfl <;> rcases j with rfl | rfl <;> simp [Signed]
-
-private theorem Shortest.letter {x y} (h : Shortest x y) {u} (i : letters x y u) : u ≠ 1 := by
-  rcases i with i | i
-  · exact (h.sign i (.inl rfl)).ne
-  · exact (h.swap.sign i (.inl rfl)).ne
-
-private theorem Shortest.pair {x y} (h : Shortest x y) {u v} (i : letters x y u)
-    (j : letters x y v) (ne : u * v ≠ 1) : u = v ∨ Shortest u v := by
-  have same (e : Signed u v) : u = v := e.resolve_right (fun k => ne (by rw [k, inv_mul_cancel]))
-  rcases i with i | i <;> rcases j with j | j
-  exacts [.inl (same (i.same j)), .inr (h.sign i j), .inr (h.swap.sign i j),
-    .inl (same (i.same j))]
-
-private theorem Shortest.triple {x y} (h : Shortest x y) {u v w}
-    (i : letters x y u) (j : letters x y v) (k : letters x y w)
-    (ne : u * v ≠ 1) (ne' : v * w ≠ 1) (e : L (u * v) = L u) (e' : L (v * w) = L w) :
-    False := by
-  have uv : ¬ Signed u v := by
-    rintro (rfl | rfl)
-    · exact (square_longer _ (h.letter i)).ne e.symm
-    · exact ne (inv_mul_cancel _)
-  have vw : ¬ Signed v w := by
-    rintro (rfl | rfl)
-    · exact (square_longer _ (h.letter k)).ne e'.symm
-    · exact ne' (inv_mul_cancel _)
-  have uw : Signed u w := by
-    rcases i with i | i <;> rcases j with j | j <;> rcases k with k | k <;>
-      first | exact (uv (i.same j)).elim | exact (vw (j.same k)).elim | exact i.same k
-  rcases uw with rfl | rfl
-  · exact ((h.pair j k ne').resolve_left (fun eq => vw (.inl eq))).no_tie e' e
-  · have hg := four' v w (w⁻¹ * v)
-    rw [mul_assoc, mul_inv_cancel_left, e', e] at hg
-    have := square_longer _ (h.letter j)
-    simp only [FreeGroup.norm_inv_eq] at hg
-    omega
-
--- A nonempty reduced word in the signed pair, indexed by head and product of the tail.
-private inductive Word (s : F → Prop) : F → F → Prop
-  | last {u} : s u → Word s u 1
-  | cons {u v t} : s u → u * v ≠ 1 → Word s v t → Word s u (v * t)
-
-private theorem Word.head {s u t} (h : Word s u t) : s u := by cases h <;> assumption
-
-private def Spelled (s : F → Prop) (w : F) := w = 1 ∨ ∃ u t, Word s u t ∧ w = u * t
-
-private theorem Spelled.mul {s u w} (h : Spelled s w) (i : s u) : Spelled s (u * w) := by
-  rcases h with rfl | ⟨v, t, j, rfl⟩
-  · exact .inr ⟨_, _, .last i, rfl⟩
-  by_cases e : u * v = 1
-  · rw [← mul_assoc, e, one_mul]
-    cases j with
-    | last => exact .inl rfl
-    | cons k ne l => exact .inr ⟨_, _, l, rfl⟩
-  · exact .inr ⟨_, _, .cons i e j, rfl⟩
-
-private theorem Shortest.spell {x y} (h : Shortest x y) (w : F) : Spelled (letters x y) w := by
-  have hw : w ∈ Subgroup.closure ({x, y} : Set F) :=
-    h.1.1 _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp)) w
-  induction hw using Subgroup.closure_induction_left with
-  | one => exact .inl rfl
-  | mul_left u hu _ _ ih =>
-    apply ih.mul
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
-    exact hu.imp Or.inl Or.inl
-  | inv_mul_cancel u hu _ _ ih =>
-    apply ih.mul
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
-    exact hu.imp (fun e => .inr (congrArg Inv.inv e)) (fun e => .inr (congrArg Inv.inv e))
-
--- In a reduced word there is no further shortening across an intermediate letter.
-private theorem Shortest.growth {x y} (h : Shortest x y) {u t} (l : Word (letters x y) u t) :
-    L u ≤ L (u * t) ∧ L t ≤ L (u * t) ∧ (L (u * t) = 1 → letters x y (u * t)) ∧
-      ∀ v, letters x y v → v * u ≠ 1 → L (v * u) = L v → L t < L (u * t) := by
-  induction l with
-  | @last u i =>
-    have hp : L u ≠ 0 := mt FreeGroup.norm_eq_zero.mp (h.letter i)
-    simp only [mul_one, FreeGroup.norm_one]
-    exact ⟨le_rfl, Nat.zero_le _, fun _ => i, fun _ _ _ _ => Nat.pos_of_ne_zero hp⟩
-  | @cons u v t i ne l ih =>
-    have j := l.head
-    have hb : L u ≤ L (u * v) ∧ L v ≤ L (u * v) := by
-      rcases h.pair i j ne with rfl | q
-      · have hs := square_longer _ (h.letter i)
-        exact ⟨hs.le, hs.le⟩
-      · exact ⟨q.bound', q.bound⟩
-    have hg := four u v t
-    rw [mul_assoc] at hg
-    have hs := ih.2.2.2 u i ne
-    have hu := ih.1
-    have ht := ih.2.1
-    have he : L (u * v) + L (v * t) ≤ L (u * (v * t)) + L v := by omega
-    refine ⟨by omega, by omega, ?_, ?_⟩
-    · intro e
-      obtain ⟨n, hn⟩ := parity u v
-      have h₁ : L u ≠ 0 := mt FreeGroup.norm_eq_zero.mp (h.letter i)
-      have h₂ : L v ≠ 0 := mt FreeGroup.norm_eq_zero.mp (h.letter j)
-      omega
-    · intro w k nw ew
-      by_contra! hle
-      exact h.triple k i j nw ne ew (by omega)
-
-private theorem Generates.good {x y} (h : Generates x y) : Good x y := by
-  classical
-  by_contra hn
-  have ex : ∃ n, ∃ u v : F, Bad u v ∧ L u + L v = n := ⟨_, x, y, ⟨h, hn⟩, rfl⟩
-  obtain ⟨u, v, hb, he⟩ := Nat.find_spec ex
-  have hs : Shortest u v := ⟨hb, fun r s h' => he ▸ Nat.find_min' ex ⟨r, s, h', rfl⟩⟩
-  have mem (i : Fin 2) : letters u v (of i) := by
-    rcases hs.spell (of i) with e | ⟨z, t, hw, e⟩
-    · exact (FreeGroup.of_ne_one i e).elim
-    rw [e]
-    exact (hs.growth hw).2.2.1 (by rw [← e, FreeGroup.norm_of])
-  have nc : ¬ Commute (of (0 : Fin 2)) (of 1) := fun e =>
-    zero_ne_one (FreeGroup.eq_of_commute_of_of e)
-  have ne : (of (0 : Fin 2)) * of 1 ≠ 1 := by
-    intro e
-    exact nc (by rw [eq_inv_of_mul_eq_one_left e]; exact (Commute.refl _).inv_left)
-  rcases hs.pair (mem 0) (mem 1) ne with e | h'
-  · exact nc (e ▸ Commute.refl _)
-  · exact h'.1.2 (Positive.base (FreeGroup.norm_of _) (FreeGroup.norm_of _) nc).good
+-- Consider the automorphisms `h` such that, for every `g`, the images of the basis under `g * h`
+-- have the positive normal form exactly when those under `g` do. They form a subgroup containing
+-- the signed permutations and the Nielsen moves at distinct indices, hence the whole group.
+private theorem good (f : MulAut F) : Good (f (of 0)) (f (of 1)) := by
+  have inv₁ {x y : F} : Good x⁻¹ y ↔ Good x y := ⟨fun h => by simpa using h.inv, Good.inv⟩
+  have swap {x y : F} : Good y x ↔ Good x y := ⟨Good.swap, Good.swap⟩
+  have inv₂ {x y : F} : Good x y⁻¹ ↔ Good x y := by rw [swap, inv₁, swap]
+  have mul {x y : F} : Good x (x * y) ↔ Good x y :=
+    ⟨fun h => by simpa using h.inv.mul.inv, Good.mul⟩
+  have mul' {x y : F} : Good x (y * x) ↔ Good x y := by
+    rw [← inv₂, mul_inv_rev, ← inv₁, mul, inv₁, inv₂]
+  have sgn (g : MulAut F) (a b : Fin 2 × Bool) (ne : a.1 ≠ b.1) :
+      Good (g (letter a)) (g (letter b)) ↔ Good (g (of 0)) (g (of 1)) := by
+    obtain ⟨i, c⟩ := a
+    obtain ⟨j, d⟩ := b
+    fin_cases i <;> fin_cases j <;> cases c <;> cases d <;> simp_all [letter]
+  let H : Subgroup (MulAut F) :=
+    { carrier := {h | ∀ g : MulAut F,
+        Good (g (h (of 0))) (g (h (of 1))) ↔ Good (g (of 0)) (g (of 1))}
+      one_mem' := fun _ => Iff.rfl
+      mul_mem' := fun {a b} ha hb g => (hb (g * a)).trans (ha g)
+      inv_mem' := fun {h} hh g => by simpa using (hh (g * h⁻¹)).symm }
+  have top : H = ⊤ := by
+    refine eq_top_of_moves H (fun h hh g => ?_) fun i j ne g => ?_
+    · obtain ⟨a, ha⟩ := hh 0
+      obtain ⟨b, hb⟩ := hh 1
+      rw [ha, hb]
+      refine sgn g a b fun e => zero_ne_one (FreeGroup.eq_of_commute_of_of (α := Fin 2) ?_)
+      have hc : Commute (h (of 0)) (h (of 1)) := by
+        rw [ha, hb]
+        unfold letter
+        rw [e]
+        split_ifs <;> simp
+      simpa using hc.map h⁻¹.toMonoidHom
+    · have h₂ : move i j (letter j) = letter j := by
+        unfold letter
+        split <;> simp [move_other i j j.1 ne.symm]
+      refine (sgn (g * move i j) i j ne).symm.trans ?_
+      rw [MulAut.mul_apply, MulAut.mul_apply, move_self i j ne, h₂,
+        map_mul, swap, mul', swap, sgn g i j ne]
+  exact ((top ▸ Subgroup.mem_top f : f ∈ H) 1).2 (Positive.base true true zero_ne_one).good
 
 private theorem unit_letter {x : F} (h : L x = 1) : ∃ i : Fin 2, Signed x (of i) := by
   obtain ⟨⟨i, d⟩, e⟩ := List.length_eq_one_iff.mp h
@@ -460,24 +245,12 @@ private theorem Positive.char {u v} (h : Positive u v) :
     ∃ χ : F →* Multiplicative ℤ, (∀ i, |(χ (of i)).toAdd| = 1) ∧
       (L u : ℤ) ≤ (χ u).toAdd ∧ (L v : ℤ) ≤ (χ v).toAdd := by
   induction h with
-  | @base x y hx hy hn =>
-    obtain ⟨i, hi⟩ := unit_letter hx
-    obtain ⟨j, hj⟩ := unit_letter hy
-    have ne : j ≠ i := by
-      rintro rfl
-      apply hn
-      rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> simp
-    rcases hi with rfl | rfl <;> rcases hj with rfl | rfl
-    · exact ⟨lift fun _ => .ofAdd 1, by simp⟩
-    · refine ⟨lift fun k => .ofAdd (if k = i then 1 else -1), ?_, ?_, ?_⟩
-      · intro k; by_cases h : k = i <;> simp [h]
-      · simp
-      · simp [ne]
-    · refine ⟨lift fun k => .ofAdd (if k = i then -1 else 1), ?_, ?_, ?_⟩
-      · intro k; by_cases h : k = i <;> simp [h]
-      · simp
-      · simp [ne]
-    · exact ⟨lift fun _ => .ofAdd (-1), by simp⟩
+  | @base i j c d ne =>
+    refine ⟨lift fun k => .ofAdd (bif k = i then bif c then 1 else -1 else bif d then 1 else -1),
+      fun k => ?_, ?_, ?_⟩
+    · by_cases h : k = i <;> cases c <;> cases d <;> simp [h]
+    · cases c <;> simp [letter]
+    · cases d <;> simp [letter, ne.symm]
   | @left x y _ ih | @right x y _ ih =>
     obtain ⟨χ, hc, hu, hv⟩ := ih
     have hm : (L (x * y) : ℤ) ≤ (χ (x * y)).toAdd := by
@@ -500,15 +273,7 @@ and $0$ otherwise. Then $\varphi$ is the conjugation by some element of $F_2$.
 Source: J. Nielsen, Math. Ann. 78 (1917); formalized here. -/
 public theorem iaInner (f : MulAut (FreeGroup (Fin 2))) (hf : action f = 1) :
     ∃ w : FreeGroup (Fin 2), MulAut.conj w = f := by
-  have hg : Generates (f (of 0)) (f (of 1)) := by
-    intro H h₀ h₁ w
-    obtain ⟨w, rfl⟩ := f.surjective w
-    induction w using FreeGroup.induction_on with
-    | one => simp
-    | of i => fin_cases i <;> assumption
-    | inv_of i ih => rw [map_inv]; exact H.inv_mem ih
-    | mul u v hu hv => rw [map_mul]; exact H.mul_mem hu hv
-  obtain ⟨g, u, v, hp, hu, hv⟩ := hg.good
+  obtain ⟨g, u, v, hp, hu, hv⟩ := good f
   have ex : ∃ χ : F →* Multiplicative ℤ, (∀ i, |(χ (of i)).toAdd| = 1) ∧
       (L u : ℤ) ≤ (χ u).toAdd ∧ (L v : ℤ) ≤ (χ v).toAdd := by
     rcases hp with hp | hp

@@ -4,6 +4,19 @@ No algorithm decides the synchronous finite-word model-checking judgment for all
 
 **Setting.** Use the synchronous mode of the [finite timed HyperMTL model-checking judgment](finite-timed-hypermtl-model-checking.md). Each newly quantified trace must have exactly the event timestamps of every trace already assigned. The quantifier-free part is *untimed* when all its temporal intervals are $[0,\infty)$. A one-clock automaton is *non-singular* when every guard is non-singular; it is *reset-on-testing* when each transition with a nontrivial guard resets the clock.
 
+## Proof sketch
+
+**Reduction.** The proof reduces halting for deterministic channel machines (Brand and Zafiropulo). It adapts the construction in the proof of [the asynchronous theorem](model-checking-hypermtl-with-a-quantifier.md), not the theorem itself: the timing that the asynchronous specification expressed with history operators is moved into a one-clock model.
+
+**The model.** The model $\mathcal A'$ keeps the channel-machine part of the asynchronous construction and adds four probe paths $p^i$ then $q^i$, for $i=1,\dots,4$. Each resets the clock $x$ at $p^i$ and tests $x\ge1$, $x\le1$, $x>1$ or $x<1$ at $q^i$. It drops the read-marker path and adds silent self-loops, so that probes can synchronise with the events of a candidate computation. In the synchronous semantics the two universally quantified traces $\pi_b$ and $\pi_c$ share their event times. A probe of kind $x\ge1$ and a probe of kind $x\le1$ that start and end at common events therefore pin a delay of exactly one time unit. Probes of kinds $x>1$ and $x<1$ rule out reads or writes not matched at distance one.
+
+**The formula.** The untimed quantifier-free part $\psi'_1\wedge\dots\wedge\psi'_9$ uses these probes to force:
+
+- every read $m?$ to be preceded by a write $m!$ exactly one time unit earlier;
+- every write $m!$ to be followed by a read $m?$ exactly one time unit later, up to the silent events at the end of the computation.
+
+Thus the channel machine $\mathcal S$ halts iff the model satisfies $\exists\pi_a\,\forall\pi_b\,\forall\pi_c\,\bigwedge_i\psi'_i$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

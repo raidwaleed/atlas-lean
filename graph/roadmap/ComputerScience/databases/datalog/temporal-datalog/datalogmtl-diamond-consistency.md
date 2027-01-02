@@ -20,6 +20,7 @@ clause.
 ## Depends on
 
 - [Inputs for propositional datalogMTL with diamonds in rule heads](datalogmtl-diamond-inputs.md)
+- [Time points of an interval in real-time datalogMTL](datalogmtl-interval-time-points.md)
 - [Truth of a propositional metric atom on the real line](datalogmtl-real-time-truth.md)
 - [Evaluation of terms](../../conjunctive-queries-and-join-processing/conjunctive-queries/eval.md)
 

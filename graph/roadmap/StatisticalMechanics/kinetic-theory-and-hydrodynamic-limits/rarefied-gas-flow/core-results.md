@@ -22,15 +22,16 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Maxwell's boundary condition with diffuse and specular reflection
 2. Free-molecular flow through a small orifice and Knudsen's cosine law
 3. Bhatnagar–Gross–Krook model: conservation laws, entropy inequality and Prandtl number one
-4. Milne and Kramers half-space problems: existence and the slip coefficient
+4. Kramers's half-space problem for the linearised Boltzmann equation and the slip coefficient
 5. Free-molecular and continuum asymptotics of the pressure-driven channel flux in the linearised BGK model and the Knudsen minimum
 6. Thermal creep and thermal transpiration of a rarefied gas
 7. Hilbert expansion and the compressible Euler limit (Caflisch)
 8. Loss of hyperbolicity arbitrarily near equilibrium for the three-dimensional Grad thirteen-moment system
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Ukai's global solutions near a Maxwellian (35Q20)
+- Milne's half-space problem and the behaviour of its bounded solution at infinity (82C70)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

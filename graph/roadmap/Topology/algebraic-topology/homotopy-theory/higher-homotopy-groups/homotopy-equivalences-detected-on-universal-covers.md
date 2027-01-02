@@ -29,17 +29,15 @@ For simply connected $X$ and $Y$, item 1 says that a map which is an isomorphism
 ## Proof depends on
 
 - [Whitehead’s theorem: a weak homotopy equivalence of CW complexes is a homotopy equivalence](whitehead-theorem.md)
-- [Relative Hurewicz theorem: if (X, A) is (n−1)-connected with A simply connected and nonempty and n ≥ 2, then H_i(X, A) = 0 for i < n and the Hurewicz map π_n(X, A) → H_n(X, A) is an isomorphism](../../homology-cohomology/hurewicz-theorem/relative-hurewicz-theorem.md)
-- [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
-- [Long exact sequence of a pair in singular homology](../../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md)
-- [The mapping cylinder deformation retracts onto its target](../mapping-cylinders/deformation-retraction.md)
-- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](homotopy-equivalence-homotopy-groups.md)
+- [A map of simply connected spaces inducing isomorphisms on integral homology is a weak homotopy equivalence](../../simply-connected-spaces/homology-isomorphism-of-simply-connected-spaces-is-a-weak-equivalence.md), applied to $\tilde f$, for the "if" direction of item 1
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [A weak homotopy equivalence induces isomorphisms on singular homology with any coefficients](../../homology-cohomology/singular-homology/weak-equivalence-homology-isomorphism.md)
 - [Is Serre Fibration of is Covering Map](../serre-fibrations/is-serre-fibration-of-is-covering-map.md), for the higher homotopy groups of a cover
+- [Homology with coefficients in the fibres of a universal cover is the homology of the cover](../../covering-spaces-and-quotient-coverings/local-coefficient-homology-of-a-universal-cover.md), for item 2
 
 ## Expansion
 
-A good expansion applies the relative Hurewicz theorem to the mapping cylinder of $\tilde f$. For item 2 it identifies the singular chains with coefficients in $\Lambda$ with the singular chains of $\widetilde Y$. First compare the statement with the places in Hatcher's book that are cited below.
+The application of the relative Hurewicz theorem to a mapping cylinder and the identification of the singular chains with coefficients in $\Lambda$ with the singular chains of $\widetilde Y$ have pages, listed above. It remains to compare the statement with the places in Hatcher's book that are cited below.
 
 ## Sources
 

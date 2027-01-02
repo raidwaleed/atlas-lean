@@ -26,33 +26,31 @@ example : integrityPreservingCutDec ∈ Cslib.Complexity.NP := integrityPreservi
 -- The root of the first side is `1`, not the first key. Repeated terminals are allowed.
 private def input : IntegrityPreservingCutInstance := (3, [(1, 0)], [1, 1], [2])
 
-private def witness : Certificate := ([(0, 1)], [(0, 1), (1, 0)], [(2, 0)])
+private def witness : Certificate := ([(0, 1), (1, 0)], [(2, 0)])
 
-example : verify (bitEncode input, bitEncode witness) = true := by
-  simp only [verify, raw_eq (bitDecode_bitEncode input) (bitDecode_bitEncode witness),
-    bitDecode_bitEncode, Option.isSome_some, Bool.true_and]
-  decide
+example : check input witness = true := by decide
 
 -- Equal depths leave no way to descend, even though the edge exists.
-example : check input ([(0, 1)], [(0, 0), (1, 0)], [(2, 0)]) = false := by decide
+example : check input ([(0, 0), (1, 0)], [(2, 0)]) = false := by decide
 
 -- Two isolated vertices suffice, but the two lists must be disjoint, exhaustive and nonempty.
-example : check (2, [], [], []) ([], [(0, 0)], [(1, 0)]) = true := by decide
-example : check (2, [], [], []) ([], [(0, 0)], [(0, 0)]) = false := by decide
-example : check (3, [], [], []) ([], [(0, 0)], [(1, 0)]) = false := by decide
-example : check (1, [], [], []) ([], [(0, 0)], []) = false := by decide
+example : check (2, [], [], []) ([(0, 0)], [(1, 0)]) = true := by decide
+example : check (2, [], [], []) ([(0, 0)], [(0, 0)]) = false := by decide
+example : check (3, [], [], []) ([(0, 0)], [(1, 0)]) = false := by decide
+example : check (1, [], [], []) ([(0, 0)], []) = false := by decide
 
 -- Strictly decreasing depths cannot substitute for a missing edge.
-example : check (3, [], [0], [2]) ([], [(0, 1), (1, 0)], [(2, 0)]) = false := by decide
+example : check (3, [], [0], [2]) witness = false := by decide
 
--- Both orientations of one edge violate the simple-edge requirement.
-example : check (2, [(0, 1), (1, 0)], [], [])
-    ([(0, 1), (1, 0)], [(0, 0)], [(1, 0)]) = false := by decide
+-- Reject reversed pairs, duplicate edges, loops and out-of-range endpoints.
+example : check (2, [(0, 1), (1, 0)], [], []) ([(0, 0)], [(1, 0)]) = false := by decide
+example : check (3, [(1, 0), (1, 0)], [], []) witness = false := by decide
+example : check (3, [(1, 0), (2, 2)], [], []) witness = false := by decide
+example : check (3, [(1, 0), (3, 2)], [], []) witness = false := by decide
+example : check (3, [(1, 0), (2, 3)], [], []) witness = false := by decide
 
 -- A terminal outside the vertex range and an undecodable certificate both fail.
 example : check (3, [(1, 0)], [3], [2]) witness = false := by decide
-example : verify (bitEncode input, [true]) = false := by
-  have h : bitDecode (α := Certificate) [true] = none := rfl
-  simp [verify, h]
+example : bitDecode (α := Certificate) [true] = none := rfl
 
 end CSLibExtTest.Complexity.NPComplete.IntegrityPreservingCutMemNP

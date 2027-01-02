@@ -12,4 +12,4 @@ A lift can start on the base field. To extend it across a new algebraic element,
 
 ## In Mathlib
 
-- [Partial embeddings with an intermediate domain](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Extension.lean#L34 "IntermediateField.Lifts") — the proof records the field reached so far together with the embedding already defined on it, so a larger domain can extend the same map.
+- [Partial embeddings with an intermediate domain](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/FieldTheory/Extension.lean#L35 "IntermediateField.Lifts") — the proof records the field reached so far together with the embedding already defined on it, so a larger domain can extend the same map.

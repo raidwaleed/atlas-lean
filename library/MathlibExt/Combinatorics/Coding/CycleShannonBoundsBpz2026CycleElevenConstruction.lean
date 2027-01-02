@@ -77,12 +77,9 @@ private structure PortTuple {V : Type} (rel : V → V → Prop) where
   core_sep : ∀ {i j}, rel (core i) (core j) → i = j
   core_port : ∀ i p c, ¬ rel (core i) (endpoint c p)
   ports_sep : ∀ {p q b c}, rel (endpoint b p) (endpoint c q) → p = q
-  ends_ne : ∀ p, endpoint false p ≠ endpoint true p
-  ends_rel : ∀ p, rel (endpoint false p) (endpoint true p)
   aux_sep : ∀ {x y}, rel (aux x) (aux y) → x = y
   aux_label : ∀ {x p c}, rel (aux x) (endpoint c p) →
     x.elim (fun _ => none) (some ∘ label) = some c
-  label_hit : ∀ a, ∃ p, rel (aux (.inr a)) (endpoint (label a) p)
 
 namespace PortTuple
 
@@ -123,13 +120,8 @@ private def map (T : PortTuple r) (e : V ↪ Z) (he : ∀ x y, t (e x) (e y) ↔
   core_sep h := T.core_sep ((he _ _).mp h)
   core_port i p c h := T.core_port i p c ((he _ _).mp h)
   ports_sep h := T.ports_sep ((he _ _).mp h)
-  ends_ne p h := T.ends_ne p (e.injective h)
-  ends_rel p := (he _ _).mpr (T.ends_rel p)
   aux_sep h := T.aux_sep ((he _ _).mp h)
   aux_label h := T.aux_label ((he _ _).mp h)
-  label_hit a := by
-    obtain ⟨p, hp⟩ := T.label_hit a
-    exact ⟨p, (he _ _).mpr hp⟩
 
 private theorem profile_map (T : PortTuple r) (e : V ↪ Z)
     (he : ∀ x y, t (e x) (e y) ↔ r x y) : (T.map e he).profile = T.profile := rfl
@@ -241,8 +233,7 @@ private theorem product_aux_label (T : PortTuple r) (U : PortTuple s)
       simp_all [auxSlot, foot, productLabel]
 
 private def product (T : PortTuple r) (U : PortTuple s)
-    (hr : Std.Refl r) (hs : Std.Refl s)
-    (hr' : Std.Symm r) (hs' : Std.Symm s) : PortTuple (pairRel r s) where
+    (hr : Std.Symm r) (hs : Std.Symm s) : PortTuple (pairRel r s) where
   B := ProductB T U
   P := ProductP T U
   N := ProductN T U
@@ -256,25 +247,11 @@ private def product (T : PortTuple r) (U : PortTuple s)
   side := Sum.elim (fun p => U.side p.2) (fun p => T.side p.1)
   aux a := (T.aux (T.auxSlot U a).1, U.aux (T.auxSlot U a).2)
   label := T.productLabel U
-  core_sep h := T.coreSlot_injective U (T.slot_sep U hr' hs' h)
-  core_port i p _ h := T.coreSlot_ne_portSlot U i p (T.slot_sep U hr' hs' h)
-  ports_sep h := T.portSlot_injective U (T.slot_sep U hr' hs' h)
-  ends_ne := by
-    rintro (⟨x, p⟩ | ⟨p, y⟩) h
-    · exact U.ends_ne p (congrArg Prod.snd h)
-    · exact T.ends_ne p (congrArg Prod.fst h)
-  ends_rel := by
-    rintro (⟨x, p⟩ | ⟨p, y⟩)
-    · exact ⟨hr.refl _, U.ends_rel p⟩
-    · exact ⟨T.ends_rel p, hs.refl _⟩
+  core_sep h := T.coreSlot_injective U (T.slot_sep U hr hs h)
+  core_port i p _ h := T.coreSlot_ne_portSlot U i p (T.slot_sep U hr hs h)
+  ports_sep h := T.portSlot_injective U (T.slot_sep U hr hs h)
   aux_sep h := T.auxSlot_injective U (Prod.ext (T.aux_sep h.1) (U.aux_sep h.2))
   aux_label h := T.product_aux_label U h
-  label_hit := by
-    rintro (⟨x, y⟩ | ⟨x, y⟩)
-    · obtain ⟨p, hp⟩ := U.label_hit y
-      exact ⟨.inl (x, p), hr.refl _, hp⟩
-    · obtain ⟨p, hp⟩ := T.label_hit x
-      exact ⟨.inr (p, y), hp, hs.refl _⟩
 
 private theorem star_eq_mk (p₁ p₂ : BPZProfile) :
     p₁.star p₂ =
@@ -286,9 +263,8 @@ private theorem star_eq_mk (p₁ p₂ : BPZProfile) :
   rfl
 
 private theorem profile_product (T : PortTuple r) (U : PortTuple s)
-    (hr : Std.Refl r) (hs : Std.Refl s)
-    (hr' : Std.Symm r) (hs' : Std.Symm s) :
-    (T.product U hr hs hr' hs').profile = T.profile.star U.profile := by
+    (hr : Std.Symm r) (hs : Std.Symm s) :
+    (T.product U hr hs).profile = T.profile.star U.profile := by
   rw [star_eq_mk]
   dsimp only [profile, product, ProductB, ProductP, ProductN, ProductA]
   simp only [Fintype.card_sum, Fintype.card_prod, Nat.cast_add, Nat.cast_mul]
@@ -424,10 +400,6 @@ private theorem portsSepCheck : bpzC11Ports.Pairwise (fun p q =>
     ∀ b c : Bool, ¬ rawConf (rawEnd b p) (rawEnd c q)) := by
   decide +kernel
 
-private theorem endsCheck : bpzC11Ports.all (fun p =>
-    decide (bpzC11Decode p.1 ≠ bpzC11Decode p.2 ∧ rawConf p.1 p.2)) = true := by
-  decide +kernel
-
 private theorem footCheck :
     bpzC11AuxWords.all (fun x => !(rawFoot false x && rawFoot true x)) = true := by
   decide +kernel
@@ -484,12 +456,6 @@ private theorem rawFoot_of_conf {c : Bool} {x : Fin 1331} {p : Fin bpzC11Ports.l
     (h : rawConf x (rawEnd c bpzC11Ports[p])) : rawFoot c x = true :=
   List.any_eq_true.mpr ⟨_, List.get_mem _ p, decide_eq_true h⟩
 
-private theorem exists_conf_of_rawFoot {c : Bool} {x : Fin 1331} (h : rawFoot c x = true) :
-    ∃ p : Fin bpzC11Ports.length, rawConf x (rawEnd c bpzC11Ports[p]) := by
-  obtain ⟨p, hp, hc⟩ := List.any_eq_true.mp h
-  obtain ⟨i, rfl⟩ := List.mem_iff_get.mp hp
-  exact ⟨i, of_decide_eq_true hc⟩
-
 private def c11BaseTuple : PortTuple (@Confusable 11 3) where
   B := Fin coreWords.length
   P := Fin bpzC11Ports.length
@@ -517,8 +483,6 @@ private def c11BaseTuple : PortTuple (@Confusable 11 3) where
       (r := fun x y => ∃ b c : Bool, rawConf (rawEnd b x) (rawEnd c y))
       ⟨fun _ _ ⟨b, c, hbc⟩ => ⟨c, b, rawConf_symm.symm _ _ hbc⟩⟩
       (portsSepCheck.imp fun hxy ⟨b, c, hbc⟩ => hxy b c hbc) ⟨b, c, h⟩
-  ends_ne p := (of_decide_eq_true (List.all_eq_true.mp endsCheck _ (List.get_mem bpzC11Ports p))).1
-  ends_rel p := (of_decide_eq_true (List.all_eq_true.mp endsCheck _ (List.get_mem bpzC11Ports p))).2
   aux_sep h := auxSource_sep h
   aux_label := by
     intro x p c h
@@ -532,13 +496,6 @@ private def c11BaseTuple : PortTuple (@Confusable 11 3) where
           simpa [hf] using hh
         exact congrArg some hLabel
       · exact congrArg some hf
-  label_hit i := by
-    change ∃ p : Fin bpzC11Ports.length,
-      rawConf (auxSource (.inr i)) (rawEnd (rawFoot true (auxSource (.inr i))) bpzC11Ports[p])
-    cases h : rawFoot true (auxSource (.inr i))
-    · apply exists_conf_of_rawFoot
-      simpa [rawActive, h] using auxSource_active i
-    · exact exists_conf_of_rawFoot h
 
 private theorem confusable_append {q m n : ℕ} (x y : (Fin m → ZMod q) × (Fin n → ZMod q)) :
     Confusable (Fin.appendEquiv m n x) (Fin.appendEquiv m n y) ↔
@@ -560,7 +517,7 @@ private theorem HasProfile.star {q m n : ℕ} {p p' : BPZProfile}
     (h : HasProfile q m p) (h' : HasProfile q n p') : HasProfile q (m + n) (p.star p') := by
   obtain ⟨T, hT⟩ := h
   obtain ⟨U, hU⟩ := h'
-  let V := T.product U confusable_refl confusable_refl confusable_symm confusable_symm
+  let V := T.product U confusable_symm confusable_symm
   refine ⟨V.map (Fin.appendEquiv m n).toEmbedding confusable_append, ?_⟩
   rw [PortTuple.profile_map, PortTuple.profile_product, hT, hU]
 

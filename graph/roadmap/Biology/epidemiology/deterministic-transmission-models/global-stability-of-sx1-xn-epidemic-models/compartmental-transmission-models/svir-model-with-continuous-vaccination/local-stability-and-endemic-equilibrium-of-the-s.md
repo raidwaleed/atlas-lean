@@ -14,7 +14,7 @@ and the control reproduction number is
 
 $$R_0^C=\frac{\mu\beta}{(\mu+\alpha)(\mu+\gamma)}+\frac{\alpha\mu\beta_1}{(\mu+\gamma_1)(\mu+\alpha)(\mu+\gamma)} .$$
 
-**Theorem.** $E_0$ always exists; it is locally asymptotically stable if $R_0^C<1$ and unstable if $R_0^C>1$. The system has a unique positive (endemic) equilibrium
+**Theorem.** $E_0$ always exists; it is locally asymptotically stable if $R_0^C<1$ and unstable if $R_0^C>1$. The system has a unique endemic equilibrium (one with $I>0$)
 
 $$E_+=\Big(\frac{\mu}{\mu+\alpha+\beta I_+},\;\frac{\alpha\mu}{(\mu+\alpha+\beta I_+)(\mu+\gamma_1+\beta_1I_+)},\;I_+\Big)$$
 

@@ -17,9 +17,9 @@ The vocabulary and the views are part of the input.
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md): halting on both counters zero is undecidable
-- [The unary views encoding a counter-machine run](counter-machine-conditions-in-unary-views.md): the views and the sentence, computable from the machine
-- [Finite models of the counter-machine conditions carry a halting run](finite-models-of-the-counter-machine-conditions.md): the sentence is finitely satisfiable exactly when the machine halts, so a decision procedure here would decide halting
+- [Reachability from a fixed configuration of a fixed Minsky program is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/fixed-minsky-configuration-reachability-is-undecidable.md): the input is the full target triple.
+- [A total reduction through halting of explicit-transfer Minsky programs](two-counter-halting-to-finite-view-satisfiability.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Remarks
 
@@ -27,10 +27,7 @@ The source's claims beyond the statement above. For unary conjunctive views whos
 
 ## Expansion
 
-A good expansion starts by comparing the statement on finite models with Theorem 5.1 and its proof sketch in Section 5 of the paper cited below. Once the two linked pages on the encoding are complete, what is left is:
-
-- a page that says that the vocabulary, the views and the sentence are computable from the machine;
-- the deduction from the undecidability of halting on both counters zero, through the equivalence of halting with finite satisfiability of the sentence.
+Compare the finite-model argument with the proof sketch of Theorem 5.1 in §5. Distinguish a halt on the finite chain from an isolated halting witness, and check the explicit target labels in the transition tests.
 
 ## Sources
 

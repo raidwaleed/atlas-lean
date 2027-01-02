@@ -26,21 +26,18 @@ problem Feedback vertex set: NP-complete [Wang et al. 2012], NP-complete on star
 module
 
 public import CSLibExt.Complexity.NPComplete.FeedbackVertexSetBipartite
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 
 /-!
 # Tree convexity by a sparse forest certificate
 
-Alongside the bipartite feedback vertex set certificate, list one row `(y,x,p,d)` per edge,
-with `x` on the tree side. The row points from `x` to a shallower neighbour `p` in the tree
-inside the neighbourhood of `y`, or to itself at that neighbourhood's unique root. Nontrivial
-pointers must agree globally. They give a forest which extends to a tree, so even exponentially
-many isolated vertices need no rows. We check separately that the vertex count is positive.
+For a yes-instance we construct two lists, each with one row per edge. The first certifies tree
+convexity. Its row `(y,x,p,d)` places `x` on the tree side at depth `d` and points from `x` to
+a shallower neighbour `p` inside the neighbourhood of `y`, or to itself at that neighbourhood's
+unique root. Nontrivial pointers must agree globally. They give a forest which extends to a tree,
+so isolated vertices need no rows. We check separately that the vertex count is positive.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTreeConvex
@@ -73,7 +70,7 @@ end
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod length_bitEncode_list_le)
 open FeedbackVertexSetBipartite (Arc represents agree forest_of_arcs forest_depth)
 
 private abbrev Row := ℕ × Arc
@@ -179,13 +176,22 @@ private lemma adj_iff {n K : ℕ} {es : List Edge} (hw : FeedbackVertexSet.WellF
   subst v
   exact (hw.2 _ (h.elim id id)).2.2.1 rfl
 
+private lemma cover_adj {n K : ℕ} {es : List Edge} {R : List Row}
+    (hw : FeedbackVertexSet.WellFormed (n, es, K)) (he : ∀ e ∈ es, ∃ r ∈ R, covers e r = true)
+    {u v : Fin n} (h : (Graph (n, es, K)).Adj u v) :
+    ∃ r ∈ R, covers (u.val, v.val) r = true := by
+  rcases (adj_iff hw u v).mp h with e | e
+  · exact he _ e
+  obtain ⟨r, hr, h⟩ := he _ e
+  exact ⟨r, hr, (covers_iff _ _).mpr ((covers_iff _ _).mp h).symm⟩
+
 private lemma check_sound {n K : ℕ} {es : List Edge} {R : List Row}
     (hw : FeedbackVertexSet.WellFormed (n, es, K)) (h : check n es R = true) :
     IsTreeConvex (Graph (n, es, K)) := by
   classical
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
-    covers_iff] at h
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true] at h
   obtain ⟨⟨⟨⟨hn, he⟩, hr⟩, hs⟩, hc⟩ := h
+  simp only [covers_iff] at hr
   let G := Graph (n, es, K)
   let X : Set (Fin n) := {v | ¬∃ r ∈ R, r.1 = v.val}
   have inX {r : Row} (h : r ∈ R) {v : Fin n} (hv : r.2.1 = v.val) : v ∈ X := by
@@ -203,11 +209,8 @@ private lemma check_sound {n K : ℕ} {es : List Edge} {R : List Row}
       rwa [← hy, ← eb]
   have cover (u v : Fin n) (h : G.Adj u v) : ∃ r ∈ R,
       r.1 = u.val ∧ r.2.1 = v.val ∨ r.1 = v.val ∧ r.2.1 = u.val := by
-    rcases (adj_iff hw u v).1 h with h | h
-    · obtain ⟨r, hr, e⟩ := he _ h
-      exact ⟨r, hr, by simpa only [eq_comm] using e⟩
-    · obtain ⟨r, hr, e⟩ := he _ h
-      exact ⟨r, hr, by simpa only [eq_comm] using e.symm⟩
+    obtain ⟨r, hr, e⟩ := cover_adj hw he h
+    exact ⟨r, hr, by simpa only [eq_comm] using (covers_iff _ _).mp e⟩
   have bip : G.IsBipartiteWith X Xᶜ := by
     refine ⟨disjoint_compl_right, fun u v h => ?_⟩
     obtain ⟨r, hr, ⟨hu, hv⟩ | ⟨hv, hu⟩⟩ := cover u v h
@@ -277,6 +280,14 @@ private lemma choose_rows (es : List Edge) (good : Row → Prop)
     obtain ⟨e, -, rfl⟩ := List.mem_map.1 hr
     exact ⟨e.val, e.property, (hf e).2⟩
 
+private lemma agree_of_depth {n : ℕ} {X : Set (Fin n)} {T : SimpleGraph X} (d : X → ℕ)
+    (hu : ∀ u v w, T.Adj u v → T.Adj u w → d v < d u → d w < d u → v = w)
+    {x p a b : X} (hp : T.Adj x p) (hb : T.Adj a b) (lp : d p < d x) (lb : d b < d a) :
+    agree (x.val.val, p.val.val, d x) (a.val.val, b.val.val, d a) = true := by
+  simp only [agree, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+    decide_eq_true_eq, Fin.val_inj, Subtype.val_inj, or_iff_not_imp_left, not_not]
+  exact ⟨by rintro rfl; exact hu x p b hp hb lp lb, fun e => e ▸ lp⟩
+
 private lemma check_complete {n K : ℕ} {es : List Edge} (hw : WellFormed (n, es, K)) :
     ∃ R : List Row, check n es R = true ∧ R.length = es.length ∧
       ∀ r ∈ R, r.1 < n ∧ r.2.1 < n ∧ r.2.2.1 < n ∧ r.2.2.2 < n := by
@@ -307,21 +318,13 @@ private lemma check_complete {n K : ℕ} {es : List Edge} (hw : WellFormed (n, e
   obtain ⟨R, len, hg, cover, back⟩ := choose_rows es good existsRow
   have lookup (y : Fin n) (x : X) (h : G.Adj y x) :
       ∃ r ∈ R, r.1 = y.val ∧ r.2.1 = x.val.val ∧ r.2.2.2 = d x := by
-    have aux (e : Edge) (he : e ∈ es) (heq : e = (y.val, x.val.val) ∨ e = (x.val.val, y.val)) :
-        ∃ r ∈ R, r.1 = y.val ∧ r.2.1 = x.val.val ∧ r.2.2.2 = d x := by
-      obtain ⟨r, hr, hc⟩ := cover e he
-      obtain ⟨z, a, p, hz, -, -, -, rfl⟩ := hg r hr
-      have h' : y.val = z.val ∧ x.val.val = a.val.val ∨ x.val.val = z.val ∧ y.val = a.val.val := by
-        rcases heq with rfl | rfl
-        · exact (covers_iff _ _).1 hc
-        · exact ((covers_iff _ _).1 hc).symm
-      rcases h' with ⟨hy, hx⟩ | ⟨hx, -⟩
-      · have eq : x = a := Subtype.ext (Fin.ext hx)
-        exact ⟨_, hr, hy.symm, hx.symm, congrArg d eq.symm⟩
-      · exact (hz ((Fin.ext hx : x.val = z) ▸ x.property)).elim
-    rcases (adj_iff wf y x.val).1 h with he | he
-    · exact aux _ he (.inl rfl)
-    · exact aux _ he (.inr rfl)
+    obtain ⟨r, hr, hc⟩ := cover_adj wf cover h
+    obtain ⟨z, a, p, hz, -, -, -, rfl⟩ := hg r hr
+    simp only [covers_iff] at hc
+    rcases hc with ⟨hy, hx⟩ | ⟨hx, -⟩
+    · have eq : x = a := Subtype.ext (Fin.ext hx)
+      exact ⟨_, hr, hy.symm, hx.symm, congrArg d eq.symm⟩
+    · exact (hz ((Fin.ext hx : x.val = z) ▸ x.property)).elim
   have hpos : 0 < n := by
     obtain ⟨x⟩ := ht.connected.nonempty
     exact Nat.zero_lt_of_lt x.val.isLt
@@ -359,192 +362,155 @@ private lemma check_complete {n K : ℕ} {es : List Edge} (hw : WellFormed (n, e
       · intro ex ea
         obtain ⟨hp, lp⟩ := h.resolve_left fun e => ex (congrArg (fun v : X => v.val.val) e.1)
         obtain ⟨hb, lb⟩ := h'.resolve_left fun e => ea (congrArg (fun v : X => v.val.val) e.1)
-        simp only [agree, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-          decide_eq_false_iff_not, decide_eq_true_eq, or_iff_not_imp_left, not_not]
-        constructor
-        · intro e
-          have eq : x = a := Subtype.ext (Fin.ext e)
-          subst a
-          exact congrArg (fun v : X => v.val.val) (hu x p b hp hb lp lb)
-        · intro e
-          have eq : p = a := Subtype.ext (Fin.ext e)
-          exact eq ▸ lp
+        exact agree_of_depth d hu hp hb lp lb
   · intro r hr
     obtain ⟨y, x, p, -, -, -, -, rfl⟩ := hg r hr
     have card : Fintype.card X ≤ n := by
       simpa using Fintype.card_le_of_injective (fun a : X => a.val) Subtype.val_injective
     exact ⟨y.isLt, x.val.isLt, p.val.isLt, (hd x).trans_le card⟩
 
-/-! ## Polynomial-time checks on framed bit strings -/
+/-! ## The surviving forest
 
-private def edge (s : List Bool) : Edge := (decodeNat (firstFrame s), decodeNat (afterFrame s))
+As in `FeedbackVertexSetBipartite`, consistent parent records certify acyclicity after deletion.
+Here acceptance requires the second list to cover each edge in either orientation by a row
+`(u,v,p,d)`. If `p = v` it marks `u` for deletion; otherwise it records `v` as the parent of `u`
+at child depth `d`. Only distinct marks count against the budget.
+-/
 
-private def row (s : List Bool) : Row :=
-  (decodeNat (firstFrame s), decodeNat (firstFrame (afterFrame s)),
-    edge (afterFrame (afterFrame s)))
+private def marks (F : List Row) := (F.filter root).map Prod.fst
 
-private lemma edge_eq {s : List Bool} {e : Edge} (h : bitDecode s = some e) : edge s = e := by
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-  exact Prod.ext (Option.some.inj h₁) (Option.some.inj h₂)
+private def parents (F : List Row) := (F.filter fun r => !root r).map fun r =>
+  (r.1, r.2.1, r.2.2.2)
 
-private lemma row_eq {s : List Bool} {r : Row} (h : bitDecode s = some r) : row s = r := by
-  obtain ⟨hy, h'⟩ := decode_pair_fields h
-  obtain ⟨hx, hp⟩ := decode_pair_fields h'
-  exact Prod.ext (Option.some.inj hy) (Prod.ext (Option.some.inj hx) (edge_eq hp))
+private def verify (z : FeedbackVertexSetInstance × List Row × List Row) : Bool :=
+  let i := z.1
+  let es := i.2.1
+  let F := z.2.2
+  (decide (es.dedup = es) && es.all fun e => decide (e.1 < i.1) && decide (e.2 < i.1) &&
+    !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ es)) && check i.1 es z.2.1 &&
+    !decide (i.2.2 < (marks F).dedup.length) && (es.all fun e => F.any (covers e)) &&
+    (parents F).all fun a => (parents F).all (agree a)
 
-private def raw (x R : List Bool) : Bool :=
-  let E := firstFrame (afterFrame x)
-  decide (0 < decodeNat (firstFrame x)) &&
-    allF (fun rs e => anyF (fun a r => covers (edge a) (row r)) e rs) R E &&
-    allF (fun es r => anyF (fun a e => covers (edge e) (row a)) r es) E R &&
-    allF (fun rs r => anyF (fun a s => step (row a) (row s)) r rs) R R &&
-    allF (fun rs r => allF (fun a s => compatible (row a) (row s)) r rs) R R
+private lemma sound (i : FeedbackVertexSetInstance) (c : List Row × List Row)
+    (h : verify (i, c)) : WellFormed i ∧ FeedbackVertexSet.FeedbackVertexSetFeasible i := by
+  obtain ⟨n, es, K⟩ := i
+  obtain ⟨R, F⟩ := c
+  simp only [verify, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
+    decide_eq_false_iff_not, List.all_eq_true, List.any_eq_true, List.dedup_eq_self,
+    not_lt, and_assoc] at h
+  obtain ⟨nd, edges, tree, budget, cover, hp⟩ := h
+  rw [← List.card_toFinset] at budget
+  have wf : FeedbackVertexSet.WellFormed (n, es, K) := ⟨nd, edges⟩
+  let S := Finset.univ.filter fun x : Fin n => x.val ∈ marks F
+  have mem (v : Fin n) : v ∈ S ↔ v.val ∈ marks F := by simp [S]
+  refine ⟨⟨wf, check_sound wf tree⟩, S, le_trans ?_ budget, forest_of_arcs
+    (fun v => v.val.val) (Fin.val_injective.comp Subtype.val_injective) _ ?_ hp⟩
+  · exact Finset.card_le_card_of_injOn Fin.val (fun x hx => List.mem_toFinset.mpr ((mem x).mp hx))
+      Fin.val_injective.injOn
+  intro u v huv
+  have live (w : (↑Sᶜ : Set (Fin n))) : w.val.val ∉ marks F := by simpa [mem] using w.property
+  obtain ⟨r, hr, he⟩ := cover_adj wf cover (u := u.val) (v := v.val) huv
+  have hn : ¬root r = true := by
+    intro h
+    have hm : r.1 ∈ marks F := List.mem_map.mpr ⟨r, List.mem_filter.mpr ⟨hr, h⟩, rfl⟩
+    simp only [covers_iff] at he
+    exact he.elim (fun e => live u (e.1 ▸ hm)) (fun e => live v (e.1 ▸ hm))
+  exact ⟨_, List.mem_map.mpr ⟨r, List.mem_filter.mpr ⟨hr, by simpa using hn⟩, rfl⟩, he⟩
 
-private lemma raw_eq {x w : List Bool} {n K : ℕ} {es : List Edge} {R : List Row}
-    (hx : bitDecode x = some (n, es, K)) (hw : bitDecode w = some R) : raw x w = check n es R := by
-  obtain ⟨hn, ht⟩ := decode_pair_fields hx
-  obtain ⟨he, -⟩ := decode_pair_fields ht
-  simp only [raw, check, Option.some.inj hn]
-  congr 1
-  · congr 1
-    · congr 1
-      · congr 1
-        refine allF_decode he fun a e ha => anyF_decode hw fun b r hb => ?_
-        rw [edge_eq ha, row_eq hb]
-      · refine allF_decode hw fun a r ha => anyF_decode he fun b e hb => ?_
-        rw [row_eq ha, edge_eq hb]
-    · refine allF_decode hw fun a r ha => anyF_decode hw fun b s hb => ?_
-      rw [row_eq ha, row_eq hb]
-  · refine allF_decode hw fun a r ha => allF_decode hw fun b s hb => ?_
-    rw [row_eq ha, row_eq hb]
-
-private lemma polyRaw {X R : List Bool → List Bool} (hx : IsPolyTime X) (hr : IsPolyTime R) :
-    IsPolyTime fun s => raw (X s) (R s) := by
-  have F := polyFirstFrame
-  have A := polyAfterFrame
-  have y := F.comp F
-  have x := (F.comp A).comp F
-  have p := ((F.comp A).comp A).comp F
-  have d := ((F.comp A).comp A).comp A
-  have y' := A.comp F
-  have x' := (A.comp A).comp F
-  have p' := ((A.comp A).comp A).comp F
-  have d' := ((A.comp A).comp A).comp A
-  have hr₁ := polyNatEq x p
-  have hr₂ := polyNatEq x' p'
-  have forward : IsPolyTime fun s => covers (edge (firstFrame s)) (row (afterFrame s)) :=
-    combine Bool.or (combine Bool.and (polyNatEq y y') (polyNatEq (F.comp A) x'))
-      (combine Bool.and (polyNatEq (F.comp A) y') (polyNatEq y x'))
-  have backward : IsPolyTime fun s => covers (edge (afterFrame s)) (row (firstFrame s)) :=
-    combine Bool.or (combine Bool.and (polyNatEq y' y) (polyNatEq (A.comp A) x))
-      (combine Bool.and (polyNatEq (A.comp A) y) (polyNatEq y' x))
-  have next : IsPolyTime fun s => step (row (firstFrame s)) (row (afterFrame s)) :=
-    combine Bool.or hr₁ (combine Bool.and (combine Bool.and (polyNatEq y y') (polyNatEq p x'))
-      (polyNatLt d' d))
-  have pair : IsPolyTime fun s => compatible (row (firstFrame s)) (row (afterFrame s)) :=
-    combine Bool.and (combine Bool.and (polyNotB (polyNatEq y x'))
-      (combine Bool.or (polyNotB (combine Bool.and (combine Bool.and hr₁ hr₂) (polyNatEq y y')))
-        (polyNatEq x x')))
-      (combine Bool.or (combine Bool.or hr₁ hr₂)
-        (combine Bool.and (combine Bool.or (polyNotB (polyNatEq x x')) (polyNatEq p p'))
-          (combine Bool.or (polyNotB (polyNatEq p x')) (polyNatLt d' d))))
-  have E := (hx.comp A).comp F
-  have pos : IsPolyTime fun s => decide (0 < decodeNat (firstFrame (X s))) :=
-    polyNatLt (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []) (hx.comp F)
-  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and pos
-    (polyAllF (P := fun rs e => anyF (fun a r => covers (edge a) (row r)) e rs)
-      (polyAnyF forward A F) hr E))
-    (polyAllF (P := fun es r => anyF (fun a e => covers (edge e) (row a)) r es)
-      (polyAnyF backward A F) E hr))
-    (polyAllF (P := fun rs r => anyF (fun a s => step (row a) (row s)) r rs)
-      (polyAnyF next A F) hr hr))
-    (polyAllF (P := fun rs r => allF (fun a s => compatible (row a) (row s)) r rs)
-      (polyAllF pair A F) hr hr)
-
-/-- Split off the bipartite verifier's witness. A successful first check guarantees the
-instance decodes, but we must also validate the encoding of the rows. -/
-private def verify (V : List Bool × List Bool → Bool) (q : List Bool × List Bool) : Bool :=
-  V (q.1, firstFrame q.2) && (bitDecode (α := List Row) (afterFrame q.2)).isSome &&
-    raw q.1 (afterFrame q.2)
-
-private lemma polyVerify {V : List Bool × List Bool → Bool} (hv : IsPolyTime V) :
-    IsPolyTime (verify V) := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have X := polyFirstFrame.comp hu
-  have W := polyAfterFrame.comp hu
-  have R := W.comp polyAfterFrame
-  have dec : PolyDecodable (List Row) := polyDecodable_list (polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have h := combine Bool.and (combine Bool.and ((StreamScan.polyPair X
-    (W.comp polyFirstFrame)).comp hv) (dec _ R)) (polyRaw X R)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun ⟨x, w⟩ => ?_
-  have enc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [enc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-
-private lemma short_rows {x : List Bool} {n K : ℕ} {es : List Edge} {R : List Row}
-    (hx : bitDecode x = some (n, es, K)) (hl : R.length = es.length)
+private lemma short_rows {n K : ℕ} {es : List Edge} {R : List Row}
+    (hl : R.length = es.length)
     (hb : ∀ r ∈ R, r.1 < n ∧ r.2.1 < n ∧ r.2.2.1 < n ∧ r.2.2.2 < n) :
-    (bitEncode R).length ≤ 16 * (x.length + 1) ^ 2 := by
-  have hs : n.size ≤ x.length := by
-    obtain ⟨p, t, rfl, h, -⟩ := decoded_pair_parts hx
-    rw [← (show decodeNat p = n from Option.some.inj h), List.length_append, length_delimit]
-    have := MinimumEquivalentDigraph.size_decodeNat_le p
-    omega
+    (bitEncode R).length ≤ 16 * ((bitEncode (n, es, K)).length + 1) ^ 2 := by
   have hrow (r : Row) (hr : r ∈ R) : (bitEncode r).length ≤ 7 * n.size + 3 := by
     obtain ⟨hy, hx, hp, hd⟩ := hb r hr
-    have := Nat.size_le_size hy.le
-    have := Nat.size_le_size hx.le
-    have := Nat.size_le_size hp.le
-    have := Nat.size_le_size hd.le
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  refine (MinimumEquivalentDigraph.length_encode_list_le R _ hrow).trans ?_
-  have bound := Nat.mul_le_mul (hl.trans_le (decoded_middle_list_length_le hx))
-    (show 2 * (7 * n.size + 3) + 1 ≤ 14 * x.length + 7 by omega)
-  nlinarith
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    linarith only [Nat.size_le_size hy.le, Nat.size_le_size hx.le, Nat.size_le_size hp.le,
+      Nat.size_le_size hd.le]
+  refine (length_bitEncode_list_le hrow).trans ?_
+  simp only [hl, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+  have := PolyRaw.length_le_encode_list es
+  rw [sq, mul_left_comm]
+  exact Nat.mul_le_mul (by omega) (by omega)
 
 /-- **FEEDBACK VERTEX SET IN TREE CONVEX BIPARTITE GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem feedbackVertexSetTreeConvex_mem_NP :
     feedbackVertexSetTreeConvexDec ∈ Cslib.Complexity.NP := by
   classical
-  obtain ⟨V, hp, hc, hs⟩ := FeedbackVertexSetBipartite.exists_verifier
-  refine ⟨Polynomial.C 145 * (Polynomial.X + 1) ^ 2, verify V, polyVerify hp, fun x => ⟨?_, ?_⟩⟩
-  · intro h
-    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-    | none => simp [feedbackVertexSetTreeConvexDec, hx] at h
-    | some i =>
-      obtain ⟨n, es, K⟩ := i
-      simp only [feedbackVertexSetTreeConvexDec, hx, decide_eq_true_eq] at h
-      have hb : FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec x := by
-        simp only [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, hx, decide_eq_true_eq]
-        obtain ⟨X, bip, -⟩ := h.1.2
-        exact ⟨⟨h.1.1, bip.isBipartite⟩, h.2⟩
-      obtain ⟨w, hw, hv⟩ := hc x hb
-      obtain ⟨R, hr, hl, hsize⟩ := check_complete h.1
-      refine ⟨delimit w ++ bitEncode R, ?_, ?_⟩
-      · have := short_rows hx hl hsize
-        simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        have hpos : 0 < (x.length + 1) ^ 2 := by positivity
-        omega
-      · simp only [verify, firstFrame_delimit, afterFrame_delimit, hv, bitDecode_bitEncode,
-          Option.isSome_some, Bool.true_and, raw_eq hx (bitDecode_bitEncode R), hr]
-  · rintro ⟨w, -, h⟩
-    simp only [verify, Bool.and_eq_true] at h
-    obtain ⟨⟨hv, hw⟩, hr⟩ := h
-    have hb := hs x _ hv
-    cases hx : bitDecode (α := FeedbackVertexSetInstance) x with
-    | none => simp [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, hx] at hb
-    | some i =>
-      obtain ⟨n, es, K⟩ := i
-      simp only [FeedbackVertexSetBipartite.feedbackVertexSetBipartiteDec, hx,
-        decide_eq_true_eq] at hb
-      obtain ⟨R, hR⟩ := Option.isSome_iff_exists.mp hw
-      simp only [feedbackVertexSetTreeConvexDec, hx, decide_eq_true_eq]
-      exact ⟨⟨hb.1.1, check_sound hb.1.1 ((raw_eq hx hR).symm.trans hr)⟩, hb.2⟩
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have ec := polyCanonical_prod c c
+  have ed := polyDecodable_prod d d
+  have rc := polyCanonical_list (polyCanonical_prod c (polyCanonical_prod c ec))
+  have rd := polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d ed))
+  refine mem_NP_of_polyRaw
+    (P := fun i => WellFormed i ∧ FeedbackVertexSet.FeedbackVertexSetFeasible i)
+    (polyCanonical_prod c (polyCanonical_prod (polyCanonical_list ec) c))
+    (polyDecodable_prod d (polyDecodable_prod (polyDecodable_list ed) d))
+    (polyCanonical_prod rc rc) (polyDecodable_prod rd rd) ?_ (V := verify) ?_ sound
+    (Polynomial.C 49 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := FeedbackVertexSetInstance) x <;>
+      simp [feedbackVertexSetTreeConvexDec, hx]
+  · unfold verify check marks parents covers step compatible root represents agree
+    fun_prop
+  rintro ⟨n, es, K⟩ ⟨hw, S, budget, ac⟩
+  obtain ⟨R, hr, len, small⟩ := check_complete hw
+  let V := (↑Sᶜ : Set (Fin n))
+  let G := (Graph (n, es, K)).induce V
+  obtain ⟨f, hf, ne, hu⟩ := forest_depth (G := G) ac
+  have card : Fintype.card V ≤ n := by
+    simpa using Fintype.card_le_of_injective (fun v : V => v.val) Subtype.val_injective
+  let good (r : Row) := (r.1 < n ∧ r.2.1 < n ∧ r.2.2.1 < n ∧ r.2.2.2 < n) ∧
+    if root r then r.1 ∈ S.image Fin.val else
+      ∃ u v : V, G.Adj u v ∧ f v < f u ∧ (r.1, r.2.1, r.2.2.2) = (u.val.val, v.val.val, f u)
+  have make (e : Edge) (he : e ∈ es) : ∃ r, good r ∧ covers e r = true := by
+    let u : Fin n := ⟨e.1, (hw.1.2 e he).1⟩
+    let v : Fin n := ⟨e.2, (hw.1.2 e he).2.1⟩
+    have del (a b : Fin n) (ha : a ∈ S) : good (a.val, b.val, b.val, 0) := by
+      exact ⟨⟨a.isLt, b.isLt, b.isLt, Nat.zero_lt_of_lt a.isLt⟩, by
+        simp only [root, decide_true, ite_true]; exact Finset.mem_image_of_mem _ ha⟩
+    by_cases ha : u ∈ S
+    · exact ⟨_, del u v ha, (covers_iff _ _).mpr (.inl ⟨rfl, rfl⟩)⟩
+    by_cases hb : v ∈ S
+    · exact ⟨_, del v u hb, (covers_iff _ _).mpr (.inr ⟨rfl, rfl⟩)⟩
+    have live (a b : V) (h : G.Adj a b) (l : f b < f a) :
+        good (a.val.val, b.val.val, a.val.val, f a) := by
+      refine ⟨⟨a.val.isLt, b.val.isLt, a.val.isLt, (hf a).trans_le card⟩, ?_⟩
+      simp only [root, decide_eq_true_eq, Fin.val_inj, Subtype.val_inj, h.ne.symm, ite_false]
+      exact ⟨a, b, h, l, rfl⟩
+    have h : G.Adj ⟨u, by simpa [V]⟩ ⟨v, by simpa [V]⟩ := (adj_iff hw.1 u v).mpr (.inl he)
+    rcases (ne _ _ h).lt_or_gt with l | l
+    · exact ⟨_, live _ _ h.symm l, (covers_iff _ _).mpr (.inr ⟨rfl, rfl⟩)⟩
+    · exact ⟨_, live _ _ h l, (covers_iff _ _).mpr (.inl ⟨rfl, rfl⟩)⟩
+  obtain ⟨F, fl, hg, cover, -⟩ := choose_rows es good make
+  refine ⟨(R, F), ?_, ?_⟩
+  · simp only [verify, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
+      decide_eq_false_iff_not, List.all_eq_true, List.any_eq_true, List.dedup_eq_self,
+      not_lt, and_assoc]
+    refine ⟨hw.1.1, hw.1.2, hr, ?_, cover, ?_⟩
+    · rw [← List.card_toFinset]
+      refine le_trans (Finset.card_le_card ?_) ((Finset.card_image_le (f := Fin.val)).trans budget)
+      intro x hx
+      obtain ⟨r, h, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hx)
+      obtain ⟨hr, e⟩ := List.mem_filter.mp h
+      simpa only [e, ite_true] using (hg r hr).2
+    have arc (a : Arc) (h : a ∈ parents F) :
+        ∃ u v : V, G.Adj u v ∧ f v < f u ∧ a = (u.val.val, v.val.val, f u) := by
+      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp h
+      obtain ⟨hr, e⟩ := List.mem_filter.mp hr
+      simp only [Bool.not_eq_true'] at e
+      simpa only [e, Bool.false_eq_true, ite_false] using (hg r hr).2
+    intro a ha b hb
+    obtain ⟨u, v, h, l, rfl⟩ := arc a ha
+    obtain ⟨x, y, h', l', rfl⟩ := arc b hb
+    exact agree_of_depth f hu h h' l l'
+  · have := short_rows (K := K) len small
+    have := short_rows (K := K) fl (fun r h => (hg r h).1)
+    rw [length_bitEncode_prod]
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one]
+    have : 0 < ((bitEncode (n, es, K)).length + 1) ^ 2 := by positivity
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetTreeConvex

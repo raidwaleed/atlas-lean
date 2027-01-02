@@ -1,11 +1,12 @@
 # Non-amenability of Monod's piecewise projective groups H(A)
 
-For every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$, Monod's group $H(A)$ admits no left-invariant mean and contains finitely generated torsion-free non-amenable subgroups without non-abelian free subgroups.
+For every subring $A \le \mathbb{R}$ with $1 \in A$ and $A \neq \mathbb{Z}$, Monod's group $H(A)$ admits no left-invariant mean and contains finitely generated torsion-free non-amenable subgroups without non-abelian free subgroups.
 
-**Theorem (Monod, 2013).** Let $A \le \mathbb{R}$ be any subring with $A \neq \mathbb{Z}$. Then Monod's group $H(A)$ admits no left-invariant mean (is non-amenable). Consequently, $H(A)$ contains finitely generated subgroups that admit no left-invariant mean, are torsion-free (in fact bi-orderable), and contain no subgroup isomorphic to $F_2$.
+**Theorem (Monod, 2013).** Let $A \le \mathbb{R}$ be any subring with $1 \in A$ and $A \neq \mathbb{Z}$. Then Monod's group $H(A)$ admits no left-invariant mean (is non-amenable). Consequently, $H(A)$ contains finitely generated subgroups that admit no left-invariant mean, are torsion-free (in fact bi-orderable), and contain no subgroup isomorphic to $F_2$.
 
 ## Depends on
 
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Monod's groups of piecewise projective homeomorphisms](monod-piecewise-projective-homeomorphism-groups.md)
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 - [Free group](../../../../GroupTheory/free-groups/free-group.md)
@@ -14,12 +15,27 @@ For every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$, Monod's group $H(
 ## Proof depends on
 
 - [Monod's groups of piecewise projective homeomorphisms](monod-piecewise-projective-homeomorphism-groups.md)
+- [Non-amenability of H(A) for A different from the integers](monod-groups-are-non-amenable.md)
+- [Finitely generated non-amenable subgroups of Monod's groups](finitely-generated-non-amenable-monod-subgroups.md)
+- [Bi-orderability of Monod's group H](bi-orderability-of-monod-groups.md)
+- [Orbit comparison for Monod's piecewise projective groups](monod-projective-orbit-comparison.md)
+- [Countable dense subrings in Monod's non-amenability argument](countable-dense-subring-of-a-real-subring.md)
+- [Density of countable projective subgroups](density-of-countable-projective-subgroups.md)
+- [Monod's groups as a bundle](monod-groups.md)
+- [The ambient group of Monod's groups](ambient-h.md)
+- [The real projective line](real-projective-line.md)
+- [The point at infinity of the real projective line](infinity.md)
+- [Projective action of SL₂(A) on the real projective line](projective-map.md)
+- [Hyperbolic fixed points of PSL₂(A) on the real projective line](hyperbolic-fixed-points.md)
 - [Monod's piecewise projective groups contain no non-abelian free subgroup](monod-piecewise-projective-groups-have-no-free-subgroups.md)
 - [Subgroups of groups with a left-invariant mean admit one](../invariant-means/invariant-means-pass-to-subgroups.md)
+- [Zimmer-amenable G-space](../../../../GroupTheory/extensions-and-cohomology/continuous-bounded-cohomology/zimmer-amenable-g-space.md)
 
 ## Expansion
 
-Split out: (1) orbit equivalence coincidence $\mathrm{PSL}_2(A) \cdot p \subseteq \{\infty\} \cup H(A) \cdot p$ for every $p \in \mathbb{P}^1(\mathbb{R}) \setminus \{\infty\}$ via hyperbolic cut-and-paste (Monod Proposition 9); (2) density of $\mathrm{PSL}_2(A)$ in $\mathrm{PSL}_2(\mathbb{R})$ when $A \neq \mathbb{Z}$ and non-amenability of the induced countable orbit equivalence relation on $\mathbb{P}^1(\mathbb{R})$ with Lebesgue measure (Carrière–Ghys; Zimmer's theorem that countable amenable group actions generate amenable Borel equivalence relations), proving Theorem 1; (3) passage to a finitely generated non-amenable subgroup of $H(A)$ via countable directed unions (Monod Corollary 3); and (4) bi-orderability (hence torsion-freeness) of $H$ via germs on $\mathbb{R}$ (Monod Proposition 6).
+Split out: (1) orbit equivalence coincidence $\mathrm{PSL}_2(A) \cdot p \subseteq \{\infty\} \cup H(A) \cdot p$ for every $p \in \mathbb{P}^1(\mathbb{R}) \setminus \{\infty\}$ via hyperbolic cut-and-paste (Monod Proposition 9); (2) a countable dense subring $A' \le A$ with $1 \in A'$, density of the countable group $\mathrm{PSL}_2(A')$ in $\mathrm{PSL}_2(\mathbb{R})$ and non-amenability of its orbit equivalence relation on $\mathbb{P}^1(\mathbb{R})$ with Lebesgue measure on $\mathbb{R}$ and $\{\infty\}$ of measure $0$ (Carrière–Ghys; Zimmer's theorem that countable amenable group actions generate amenable Borel equivalence relations); by (1) for $A'$ this is the orbit relation of $H(A')$ off the countable orbit of $\infty$, so $H(A')$ and the larger group $H(A)$ are non-amenable, proving Theorem 1 (for $A$ itself the group $\mathrm{PSL}_2(A)$ can be uncountable: for $A = \mathbb{R}$ it has a single orbit); (3) passage to a finitely generated non-amenable subgroup of $H(A)$ via countable directed unions (Monod Corollary 3); and (4) bi-orderability (hence torsion-freeness) of $H$ via germs on $\mathbb{R}$ (Monod Proposition 6).
+
+- Prove that every bi-orderable group is torsion-free (Monod, Introduction, stated without proof).
 
 ## Sources
 

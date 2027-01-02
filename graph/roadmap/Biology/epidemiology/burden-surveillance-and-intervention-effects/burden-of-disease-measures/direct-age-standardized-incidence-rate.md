@@ -42,6 +42,18 @@ ages 0–14 and includes a fourth for ages 0–19. It calls the resulting rate W
 $\mathrm{ASR}$) and uses ASR for an age-specific rate. See Steliarova-Foucher, Colombet, Ries
 et al. (2017), Methods, Statistical analysis (not read; unverified).
 
+The crude rate $\sum_i d_i / \sum_i Y_i$ is instead a weighted mean with the study
+population's own weights $Y_i / \sum_j Y_j$, so it confounds rate differences with differences in
+age structure: a population that is merely older can show a higher crude rate while every
+age-specific rate is lower. A divergence between the trend in case counts and the trend in the
+standardized rate is therefore informative, since it can reflect population growth and ageing
+acting on roughly stable age-specific risk. The value of $\mathrm{ASR}$ depends on the standard
+chosen, so direct comparison calls for the same standard. In the childhood cancer
+registry study the age-specific rates for 0-4, 5-9, 10-14 (and 15-19) years were averaged with world
+standard population weights to give rates per million person-years for ages 0-14 (and 0-19); burden
+of disease studies report age-standardized incidence, prevalence and DALY rates per $10^5$ in the
+same way.
+
 ## See also
 
 - [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/structured-population-models-and-demography/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)

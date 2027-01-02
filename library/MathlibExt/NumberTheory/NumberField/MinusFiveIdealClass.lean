@@ -141,7 +141,7 @@ theorem classGroup_generated_by_two_one_add_sqrt_neg_five (hK : finrank ℚ K = 
         rw [hz, pow_zero] at hs
         exact (by decide : (-20 : ℤ).sign ≠ 1) hs
       omega
-    rw [hK, hd, hc] at hJ
+    rw [NumberField.minkowskiNormBound, hK, hd, hc] at hJ
     norm_num at hJ
     have hsqrt : Real.sqrt 20 < 9 / 2 :=
       (Real.sqrt_lt (by norm_num) (by norm_num)).mpr (by norm_num)

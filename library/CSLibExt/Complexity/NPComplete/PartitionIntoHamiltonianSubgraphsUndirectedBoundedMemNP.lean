@@ -142,14 +142,14 @@ private theorem check_sound {i : PartitionIntoHamiltonianSubgraphsUndirectedBoun
         · obtain ⟨m, hm⟩ := ih (recOf (σ v)).2.2.2 (hv ▸ hlt') (σ v) rfl
           refine ⟨m + 1, ?_⟩
           rwa [pow_succ, Equiv.Perm.mul_apply]
-    have hroot : ∀ τ ∈ σ.cycleFactorsFinset, ∃ r ∈ τ.support, (recOf r).2.2.2 = 0 := by
+    have hroot : ∀ τ ∈ σ.cycleFactorsFinset, ∃ r ∈ τ.supportFinset, (recOf r).2.2.2 = 0 := by
       intro τ hτ
-      obtain ⟨x, hx⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hτ).1.nonempty_support
+      obtain ⟨x, hx⟩ := (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hτ).1.nonempty_supportFinset
       obtain ⟨m, hm⟩ := hreach (recOf x).2.2.2 x rfl
       refine ⟨(σ ^ m) x, ?_, hm⟩
-      have hz : (σ ^ (m : ℤ)) x ∈ (⟨τ, hτ⟩ : σ.cycleFactorsFinset).1.support ↔
-          x ∈ (⟨τ, hτ⟩ : σ.cycleFactorsFinset).1.support :=
-        Equiv.Perm.zpow_apply_mem_support_of_mem_cycleFactorsFinset_iff
+      have hz : (σ ^ (m : ℤ)) x ∈ (⟨τ, hτ⟩ : σ.cycleFactorsFinset).1.supportFinset ↔
+          x ∈ (⟨τ, hτ⟩ : σ.cycleFactorsFinset).1.supportFinset :=
+        Equiv.Perm.zpow_apply_mem_supportFinset_of_mem_cycleFactorsFinset_iff
       simpa only [zpow_natCast] using hz.mpr hx
     refine ⟨σ, fun v => ⟨?_, fun h2 => (hstep v).1 (congrArg Fin.val h2)⟩, ?_⟩
     · simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, ne_eq,
@@ -192,13 +192,14 @@ private theorem check_complete {i : PartitionIntoHamiltonianSubgraphsUndirectedB
   obtain ⟨σ, hσ, hcard⟩ := hf
   dsimp only at hσ hcard ⊢
   have hfix : ∀ v : Fin n, σ v ≠ v := fun v he => (hσ v).1.ne he.symm
-  have hsupp : ∀ v : Fin n, v ∈ σ.support := fun v => Equiv.Perm.mem_support.mpr (hfix v)
+  have hsupp : ∀ v : Fin n, v ∈ σ.supportFinset := fun v =>
+    Equiv.Perm.mem_supportFinset_iff.mpr (hfix v)
   have hmemCyc : ∀ v : Fin n, σ.cycleOf v ∈ σ.cycleFactorsFinset := fun v =>
     Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr (hsupp v)
-  have hrootEx : ∀ τ ∈ σ.cycleFactorsFinset, ∃ x : Fin n, x ∈ τ.support := fun τ hτ =>
-    (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hτ).1.nonempty_support
+  have hrootEx : ∀ τ ∈ σ.cycleFactorsFinset, ∃ x : Fin n, x ∈ τ.supportFinset := fun τ hτ =>
+    (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hτ).1.nonempty_supportFinset
   let root (τ : σ.cycleFactorsFinset) : Fin n := Classical.choose (hrootEx τ.1 τ.2)
-  have hrootMem (τ : σ.cycleFactorsFinset) : root τ ∈ τ.1.support :=
+  have hrootMem (τ : σ.cycleFactorsFinset) : root τ ∈ τ.1.supportFinset :=
     Classical.choose_spec (hrootEx τ.1 τ.2)
   have hrootInj : Function.Injective root := by
     intro τ₁ τ₂ hEq
@@ -212,17 +213,17 @@ private theorem check_complete {i : PartitionIntoHamiltonianSubgraphsUndirectedB
   let cycSub (v : Fin n) : σ.cycleFactorsFinset := ⟨σ.cycleOf v, hmemCyc v⟩
   let cFn (v : Fin n) : ℕ := (enum (cycSub v) : ℕ)
   have hsameRoot (v : Fin n) : σ.SameCycle v (root (cycSub v)) :=
-    (Equiv.Perm.mem_support_cycleOf_iff' (hfix v)).mp (hrootMem (cycSub v))
+    (Equiv.Perm.mem_supportFinset_cycleOf_iff' (hfix v)).mp (hrootMem (cycSub v))
   have hreachEx (v : Fin n) : ∃ m : ℕ, (σ ^ m) v = root (cycSub v) := by
-    obtain ⟨m, -, hm⟩ := (hsameRoot v).exists_pow_eq_of_mem_support (hsupp v)
+    obtain ⟨m, -, hm⟩ := (hsameRoot v).exists_pow_eq_of_mem_supportFinset (hsupp v)
     exact ⟨m, hm⟩
   let dFn (v : Fin n) : ℕ := Nat.find (hreachEx v)
   have hdSpec (v : Fin n) : (σ ^ dFn v) v = root (cycSub v) := Nat.find_spec (hreachEx v)
   have hdLt (v : Fin n) : dFn v < n := by
-    obtain ⟨m, hmLt, hmEq⟩ := (hsameRoot v).exists_pow_eq_of_mem_support (hsupp v)
+    obtain ⟨m, hmLt, hmEq⟩ := (hsameRoot v).exists_pow_eq_of_mem_supportFinset (hsupp v)
     have hle : dFn v ≤ m := Nat.find_min' (hreachEx v) hmEq
-    have hsuppLe : (σ.cycleOf v).support.card ≤ n := by
-      simpa only [Fintype.card_fin] using Finset.card_le_univ (σ.cycleOf v).support
+    have hsuppLe : (σ.cycleOf v).supportFinset.card ≤ n := by
+      simpa only [Fintype.card_fin] using Finset.card_le_univ (σ.cycleOf v).supportFinset
     omega
   have hcStep (v : Fin n) : cycSub (σ v) = cycSub v :=
     Subtype.ext (Equiv.Perm.cycleOf_self_apply σ v)

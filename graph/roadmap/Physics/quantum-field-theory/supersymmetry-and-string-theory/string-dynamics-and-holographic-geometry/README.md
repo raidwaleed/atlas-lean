@@ -2,6 +2,9 @@
 
 Classical string actions and boundary conditions, the Virasoro algebra and the no-ghost theorem of the bosonic string, the asymptotic growth of states in two-dimensional conformal field theory, and the asymptotic geometry of anti-de Sitter and Poincaré–Einstein metrics used in holographic dualities.
 
+Mathematics Subject Classification (MSC2020): 81T30.
+
+- [Strings, superstrings and branes: core results](strings-superstrings-and-branes-core-results.md)
 - [Nambu–Goto and Polyakov string actions](nambu-goto-and-polyakov-string-actions.md)
 - [Open-string boundary conditions, D-branes and T-duality](open-string-boundary-conditions-and-d-branes.md)
 - [Virasoro Lie algebra](virasoro-lie-algebra.md)
@@ -12,10 +15,14 @@ Classical string actions and boundary conditions, the Virasoro algebra and the n
 - [Virasoro representation on the open-string Fock space](open-string-virasoro-representation.md)
 - [Physical, spurious and null open-string states](open-string-physical-states.md)
 - [The level of a physical open-string state](level-of-a-physical-open-string-state.md)
-- [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
+- [Del Giudice–Di Vecchia–Fubini operators on the covariant Fock spaces](ddf-operators-on-the-covariant-fock-spaces.md)
+- [Spurious vectors and a null direction split the open-string Fock space](light-cone-splitting-of-the-open-string-fock-space.md)
+- [Transverse vectors of a null direction in the open-string Fock space](transverse-vectors-of-a-null-direction.md)
+- [Spurious vectors of weight one at central charge 26](spurious-vectors-of-weight-one-at-central-charge-26.md)
 - [Goddard–Thorn no-ghost theorem in the critical dimension](critical-open-string-no-ghost-theorem.md)
 - [DDF isometry onto the transverse Fock space](ddf-isometry.md)
-- [No-ghost theorem in subcritical dimensions](subcritical-open-string-no-ghost-theorem.md)
+- [Spacelike spectator vacuum and the intercept shift](spacelike-spectator-vacuum-and-the-intercept-shift.md)
+- [Restriction of critical positivity to all subcritical physical levels](restriction-of-critical-positivity-to-all-subcritical-physical-levels.md)
 - [Level-two open-string ghost above the critical dimension](level-two-open-string-ghost.md)
 - [Level-one open-string ghost for intercept above one](level-one-open-string-ghost.md)
 - [Cardy's asymptotic formula for the growth of states](cardy-asymptotic-entropy-formula.md)

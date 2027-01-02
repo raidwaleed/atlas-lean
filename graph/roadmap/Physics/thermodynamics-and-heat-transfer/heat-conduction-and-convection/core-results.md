@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 80A19.
 ## Depends on
 
 - [Half-line heat problem with sinusoidal surface temperature](../periodic-heat-conduction-on-a-half-line/sinusoidal-surface-temperature.md)
-- [Blasius similarity reduction for the flat-plate boundary layer](../../fluid-mechanics/laminar-boundary-layers/blasius-similarity-reduction.md)
+- [Blasius similarity reduction for the flat-plate boundary layer](../../fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/blasius-similarity-reduction.md)
 - [Critical Rayleigh number between free-slip boundaries](../../../EarthScience/solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/critical-rayleigh-number-between-free-slip-boundaries.md)
 - [Taylor–Aris dispersion coefficient in a circular tube](../../../Chemistry/chemical-kinetics/residence-time-distributions/taylor-aris-tube-dispersion.md)
 
@@ -42,7 +42,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Heat equation](../../../Analysis/partial-differential-equations/parabolic-equations/heat-equation/README.md)
 - [Cylindrical insulation](../cylindrical-insulation/README.md)
 - [Rayleigh number of a convecting layer](../../../EarthScience/solid-earth-geophysics/rayleigh-number-of-a-convecting-layer/README.md)
-- [Laminar boundary layers](../../fluid-mechanics/laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../fluid-mechanics/boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 
 ## Sources
 

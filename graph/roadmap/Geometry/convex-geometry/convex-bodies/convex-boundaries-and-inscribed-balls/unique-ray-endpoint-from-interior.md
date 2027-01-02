@@ -14,7 +14,7 @@ The point $o+ru$ lies on the boundary $\partial C$, and $o+tu$ is in the interio
 
 ## Proof depends on
 
-None.
+- [Open segments from the interior to the closure of a convex set](../../open-segment-from-interior-to-closure.md)
 
 ## Expansion
 

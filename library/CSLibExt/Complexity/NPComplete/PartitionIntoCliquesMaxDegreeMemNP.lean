@@ -8,33 +8,30 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeDefs
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.Count
 import Mathlib.Tactic.Linarith
 
 /-!
 # PARTITION INTO CLIQUES with bounded maximum degree belongs to NP
 
+The verifier checks that the decoded edge list describes a simple graph on `n` vertices and
+that `0 < K ≤ n`. For each fixed `k : ℕ`, it checks the degree bound by counting only vertices
+that occur as endpoints: in the list of edges and their reversals, each such vertex must appear
+first at most `k` times. All other vertices have degree zero.
+
 The binary vertex count `n` can be exponential in the input length. Instead of a label for each
-vertex, a certificate lists `n - K` pairs `(v, r)` assigning distinct vertices `v` to adjacent
+vertex, the verifier asks for `n - K` pairs `(v, r)` assigning distinct vertices `v` to adjacent
 representatives `r`. No representative is assigned away, and vertices assigned to the same
 representative must be pairwise adjacent. The remaining `K` vertices represent the blocks,
-including all singletons. Conversely, choose one representative per nonempty block and retain just
-`n - K` assignments, splitting off any omitted vertices as singletons.
-
-Each pair is an edge in one orientation, so the list is short. The verifier counts occurrences
-of each endpoint in the two columns of the edge list together to check the degree bound. It
-normalizes both columns before counting, since distinct bit strings can encode the same number.
-The verifier works for any fixed `k`; NP-completeness needs `k ≥ 3`.
+including all singletons. Given a partition into at most `K` cliques, choose one representative
+per nonempty block and retain just `n - K` assignments, splitting off any omitted vertices as
+singletons. Each pair comes from an edge in one orientation, so a yes-instance has an accepted
+assignment list of polynomial encoded length.
 -/
 
 @[expose] public section
@@ -42,11 +39,8 @@ The verifier works for any fixed `k`; NP-completeness needs `k ≥ 3`.
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegree
 
 open PartitionIntoCliques (PartitionIntoCliquesInstance Graph PartitionIntoCliquesFeasible)
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-- Lists of ordered pairs of natural numbers used for edges and assignments to representatives. -/
 public abbrev Pairs := List (ℕ × ℕ)
@@ -194,269 +188,40 @@ private theorem degree_count {i : PartitionIntoCliquesInstance}
 
 private theorem degree_bound {i : PartitionIntoCliquesInstance}
     (hw : PartitionIntoCliques.WellFormed i) (k : ℕ) :
-    (∀ a, (i.2.1.map Prod.fst ++ i.2.1.map Prod.snd).count a ≤ k) ↔ WellFormed k i := by
-  have he : i.2.1.map Prod.fst ++ i.2.1.map Prod.snd = (both i.2.1).map Prod.fst := by
-    rw [both, List.map_append, List.map_map]; rfl
-  rw [he]
+    (∀ a ∈ (both i.2.1).map Prod.fst, ((both i.2.1).map Prod.fst).count a ≤ k) ↔
+      WellFormed k i := by
   constructor
-  · exact fun h => ⟨hw, fun v => (degree_count hw v) ▸ h v.val⟩
-  · intro h a
-    by_cases ha : a ∈ (both i.2.1).map Prod.fst
-    · obtain ⟨⟨u, v⟩, hp, rfl⟩ := List.mem_map.mp ha
-      let w : Fin i.1 := ⟨u, (endpoints hw (mem_both.mp hp)).1⟩
-      exact (degree_count hw w).le.trans (h.2 w)
-    · rw [List.count_eq_zero_of_not_mem ha]; exact Nat.zero_le _
+  · refine fun h => ⟨hw, fun v => ?_⟩
+    rw [← degree_count hw v]
+    by_cases hv : v.val ∈ (both i.2.1).map Prod.fst
+    · exact h _ hv
+    · rw [List.count_eq_zero_of_not_mem hv]; exact Nat.zero_le _
+  · intro h a ha
+    obtain ⟨⟨u, v⟩, hp, rfl⟩ := List.mem_map.mp ha
+    let w : Fin i.1 := ⟨u, (endpoints hw (mem_both.mp hp)).1⟩
+    exact (degree_count hw w).le.trans (h.2 w)
 
-/-! ### Canonical codes for multiplicity checks -/
+/-! ### Verification on decoded instances and assignment lists -/
 
-open BanksWinner (canonStep canonFinish closeBit append_closeBit)
+private def check (k : ℕ) (z : PartitionIntoCliquesInstance × Pairs) : Bool :=
+  let ends := (both z.1.2.1).map Prod.fst
+  letI decGraph : Decidable (PartitionIntoCliques.WellFormed z.1) := by
+    unfold PartitionIntoCliques.WellFormed
+    infer_instance
+  letI decStars : Decidable (stars z.1.2.1 z.2) := by unfold stars linked; infer_instance
+  decide (PartitionIntoCliques.WellFormed z.1 ∧ (∀ a ∈ ends, ends.count a ≤ k) ∧
+    z.1.2.2 + z.2.length = z.1.1 ∧ stars z.1.2.1 z.2)
 
-private def canonical := frameMap canonStep canonFinish (false, false, none)
+attribute [local fun_prop] PolyRaw.le
 
-private def column (left : Bool) := frameMap (cutStep left (!left)) (fun _ => []) (some false)
-
-private def cap (k : ℕ) (s : List Bool) :=
-  FrameCount.countCheck false s (List.replicate (k + 1) true)
-
-private def framesOf {α : Type} [BitstringEncoding α] (xs : List α) :=
-  ((xs.map bitEncode).map delimit).flatten
-
--- At the boundary between fields the scan closes the first code and resets its last-bit state.
-private theorem pair_scan {s : List Bool} {p : ℕ × ℕ} (hs : bitDecode s = some p) :
-    scan canonStep canonFinish (false, false, none) s = bitEncode p := by
-  obtain ⟨u, v⟩ := p
-  obtain ⟨a, b, rfl, ha, hb⟩ := decoded_pair_parts hs
-  have tail (t : List Bool) (l : Option Bool) :
-      scan canonStep canonFinish (true, false, l) t = t ++ closeBit (t.getLast?.or l) := by
-    induction t generalizing l with
-    | nil => rfl
-    | cons x t ih => simp [scan, canonStep, ih, List.getLast?_cons]
-  have whole (t : List Bool) (l : Option Bool) :
-      scan canonStep canonFinish (false, false, l) (delimit t ++ b) =
-        delimit (t ++ closeBit (t.getLast?.or l)) ++ bitEncode (decodeNat b) := by
-    induction t generalizing l with
-    | nil => simp [scan, canonStep, delimit, tail, append_closeBit]
-    | cons x t ih => simp [delimit, scan, canonStep, ih, List.getLast?_cons]
-  rw [whole, Option.or_none, append_closeBit, (Option.some.inj ha : decodeNat a = u),
-    (Option.some.inj hb : decodeNat b = v)]
-  rfl
-
-private theorem canonical_eq {s : List Bool} {E : Pairs} (hs : bitDecode s = some E) :
-    canonical s = framesOf E := by
-  obtain ⟨ps, rfl, h⟩ := MinimumEquivalentDigraph.list_frames hs
-  rw [canonical, frameMap_frames, framesOf]
-  clear hs
-  induction h with
-  | nil => rfl
-  | cons hp _ ih => simp [pair_scan hp, ih]
-
-private theorem column_eq (E : Pairs) :
-    column true (framesOf E) = framesOf (E.map Prod.fst) ∧
-    column false (framesOf E) = framesOf (E.map Prod.snd) := by
-  have hp (e : ℕ × ℕ) : bitEncode e = delimit (bitEncode e.1) ++ bitEncode e.2 := rfl
-  simp only [column, framesOf, frameMap_frames, Bool.not_true, Bool.not_false, ← firstFrame_eq,
-    ← afterFrame_eq]
-  simp [Function.comp_def, hp]
-
-private theorem cap_iff {α : Type} [BitstringEncoding α] [DecidableEq α] (k : ℕ) (xs : List α) :
-    cap k (framesOf xs) = true ↔ ∀ a, xs.count a ≤ k := by
-  have inj : Function.Injective (bitEncode (α := α)) := fun a b h => by
-    simpa using congrArg (bitDecode (α := α)) h
-  simp only [cap, framesOf, FrameCount.countCheck, undelimitBlocks_flatten_delimit, List.all_map,
-    List.all_eq_true, Function.comp_apply, List.length_replicate,
-    List.count_map_of_injective _ _ inj, beq_iff_eq, decide_eq_false_iff_not, not_le,
-    Nat.lt_succ_iff]
-  constructor
-  · intro h a
-    by_cases ha : a ∈ xs
-    · exact h a ha
-    · rw [List.count_eq_zero_of_not_mem ha]; exact Nat.zero_le _
-  · exact fun h a _ => h a
-
-private theorem ends_iff {s : List Bool} {E : Pairs} (h : bitDecode s = some E) (k : ℕ) :
-    cap k (column true (canonical s) ++ column false (canonical s)) = true ↔
-      ∀ a, (E.map Prod.fst ++ E.map Prod.snd).count a ≤ k := by
-  rw [canonical_eq h, (column_eq E).1, (column_eq E).2, ← cap_iff]
-  simp [framesOf]
-
-/-! ### Raw edge and star tests -/
-
-private def listed (E u v : List Bool) :=
-  anyF (fun key p => decide (decodeNat (firstFrame key) = decodeNat (firstFrame p)) &&
-    decide (decodeNat (afterFrame key) = decodeNat (afterFrame p))) (delimit u ++ v) E
-
-private def joined (E u v : List Bool) := listed E u v || listed E v u
-
-private def validEdge (c p : List Bool) :=
-  decide (decodeNat (firstFrame p) < decodeNat (firstFrame c)) &&
-    decide (decodeNat (afterFrame p) < decodeNat (firstFrame c)) &&
-    !decide (decodeNat (firstFrame p) = decodeNat (afterFrame p)) &&
-    !listed (afterFrame c) (afterFrame p) (firstFrame p)
-
--- `c` packs the edge list and the first assignment `p`; `q` is the second assignment.
-private def compatible (c q : List Bool) :=
-  let p := afterFrame c
-  !decide (decodeNat (afterFrame p) = decodeNat (firstFrame q)) &&
-    (!decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)) ||
-      decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ||
-      joined (firstFrame c) (firstFrame p) (firstFrame q))
-
-private def validAssignment (c p : List Bool) :=
-  joined (firstFrame c) (firstFrame p) (afterFrame p) &&
-    allF compatible (delimit (firstFrame c) ++ p) (afterFrame c)
-
-private theorem listed_iff {s : List Bool} {E : Pairs} (h : bitDecode s = some E)
-    (u v : List Bool) : listed s u v = true ↔ (decodeNat u, decodeNat v) ∈ E := by
-  rw [listed, anyF_decode h (Q := fun p => decide ((decodeNat u, decodeNat v) = p))]
-  · simp
-  · rintro p ⟨a, b⟩ hp
-    obtain ⟨ha, hb⟩ := decode_pair_fields hp
-    simp only [firstFrame_delimit, afterFrame_delimit, Option.some.inj ha, Option.some.inj hb,
-      Prod.mk.injEq, Bool.decide_and]
-
-private theorem joined_iff {s : List Bool} {E : Pairs} (h : bitDecode s = some E)
-    (u v : List Bool) : joined s u v = true ↔ linked E (decodeNat u) (decodeNat v) := by
-  rw [joined, Bool.or_eq_true, listed_iff h, listed_iff h, linked]
-
-private theorem allPairs_iff {s c : List Bool} {E : Pairs} {P : List Bool → List Bool → Bool}
-    {Q : ℕ × ℕ → Prop} (h : bitDecode s = some E)
-    (hp : ∀ p a b, decodeNat (firstFrame p) = a → decodeNat (afterFrame p) = b →
-      (P c p = true ↔ Q (a, b))) : allF P c s = true ↔ ∀ e ∈ E, Q e := by
+private theorem polyCheck (k : ℕ) : PolyRaw (check k) := by
   classical
-  rw [allF_decode h (Q := fun e => decide (Q e))]
-  · simp
-  · rintro p ⟨a, b⟩ he
-    obtain ⟨ha, hb⟩ := decode_pair_fields he
-    rw [Bool.eq_iff_iff, decide_eq_true_iff]
-    exact hp p a b (Option.some.inj ha) (Option.some.inj hb)
-
-private theorem validEdges_iff {s : List Bool} {E : Pairs} (h : bitDecode s = some E)
-    (n : List Bool) : allF validEdge (delimit n ++ s) s = true ↔
-      ∀ e ∈ E, e.1 < decodeNat n ∧ e.2 < decodeNat n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ E := by
-  apply allPairs_iff h
-  intro p a b ha hb
-  simp only [validEdge, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, firstFrame_delimit,
-    afterFrame_delimit, listed_iff h, ha, hb, decide_eq_true_eq, and_assoc, ne_eq]
-
-private theorem assignments_iff {s t : List Bool} {E L : Pairs} (hs : bitDecode s = some E)
-    (ht : bitDecode t = some L) :
-    (cap 1 (column true (canonical t)) && allF validAssignment (delimit s ++ t) t) = true ↔
-      stars E L := by
-  rw [Bool.and_eq_true, canonical_eq ht, (column_eq L).1, cap_iff, ← List.nodup_iff_count_le_one,
-    stars]
-  apply and_congr_right
-  intro _
-  apply allPairs_iff ht
-  intro p a b ha hb
-  rw [validAssignment, Bool.and_eq_true, firstFrame_delimit, afterFrame_delimit, joined_iff hs,
-    ha, hb]
-  apply and_congr_right
-  intro _
-  apply allPairs_iff ht
-  intro q u v hu hv
-  simp only [compatible, firstFrame_delimit, afterFrame_delimit, Bool.and_eq_true,
-    Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq,
-    joined_iff hs, ha, hb, hu, hv, ne_eq]
-  simp only [imp_iff_not_or, not_not, or_assoc]
-
-/-! ### The verifier and its running time -/
-
-private def check (k : ℕ) (n E K d L : List Bool) :=
-  (decide (decodeNat [] < decodeNat K) && decide (decodeNat K + decodeNat d = decodeNat n) &&
-    frameCountEq d L) &&
-  (cap 1 (canonical E) && allF validEdge (delimit n ++ E) E) &&
-  cap k (column true (canonical E) ++ column false (canonical E)) &&
-  (cap 1 (column true (canonical L)) && allF validAssignment (delimit E ++ L) L)
-
-private def verify (k : ℕ) (q : List Bool × List Bool) :=
-  (bitDecode (α := PartitionIntoCliquesInstance) q.1).isSome &&
-    (bitDecode (α := ℕ × Pairs) q.2).isSome &&
-    check k (firstFrame q.1) (firstFrame (afterFrame q.1)) (afterFrame (afterFrame q.1))
-      (firstFrame q.2) (afterFrame q.2)
-
-private theorem verify_iff (k : ℕ) {x w : List Bool} {i : PartitionIntoCliquesInstance}
-    {d : ℕ} {L : Pairs} (hx : bitDecode x = some i) (hw : bitDecode w = some (d, L)) :
-    verify k (x, w) = true ↔ WellFormed k i ∧ i.2.2 + L.length = i.1 ∧ L.length = d ∧
-      stars i.2.1 L := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨hn, hrest⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hrest
-  obtain ⟨hd, hL⟩ := decode_pair_fields hw
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, check]
-  rw [Bool.and_eq_true, assignments_iff hE hL, Bool.and_eq_true, ends_iff hE,
-    Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true,
-    canonical_eq hE, cap_iff, ← List.nodup_iff_count_le_one, validEdges_iff hE,
-    frameCountEq_decode hL, decide_eq_true_iff, decide_eq_true_iff, decide_eq_true_iff,
-    (Option.some.inj hn : decodeNat _ = n), (Option.some.inj hK : decodeNat _ = K),
-    (Option.some.inj hd : decodeNat _ = d)]
-  constructor
-  · rintro ⟨⟨⟨⟨⟨hp, he⟩, rfl⟩, hg⟩, hc⟩, hs⟩
-    have hf : PartitionIntoCliques.WellFormed (n, E, K) := ⟨hg, hp, by dsimp; omega⟩
-    exact ⟨(degree_bound hf k).mp hc, he, rfl, hs⟩
-  · rintro ⟨hf, he, rfl, hs⟩
-    exact ⟨⟨⟨⟨⟨hf.1.2.1, he⟩, rfl⟩, hf.1.1⟩, (degree_bound hf.1 k).mpr hf⟩, hs⟩
-
-private theorem polyListed {E u v : List Bool → List Bool} (hE : IsPolyTime E)
-    (hu : IsPolyTime u) (hv : IsPolyTime v) :
-    IsPolyTime fun s => listed (E s) (u s) (v s) := by
-  unfold listed
-  apply polyAnyF _ (polyPack hu hv) hE
-  exact combine Bool.and
-    (polyNatEq (polyFirstFrame.comp polyFirstFrame) (polyAfterFrame.comp polyFirstFrame))
-    (polyNatEq (polyFirstFrame.comp polyAfterFrame) (polyAfterFrame.comp polyAfterFrame))
-
-private theorem polyJoined {E u v : List Bool → List Bool} (hE : IsPolyTime E)
-    (hu : IsPolyTime u) (hv : IsPolyTime v) : IsPolyTime fun s => joined (E s) (u s) (v s) :=
-  combine Bool.or (polyListed hE hu hv) (polyListed hE hv hu)
-
-private theorem polyCap (k : ℕ) {f : List Bool → List Bool} (hf : IsPolyTime f) :
-    IsPolyTime fun s => cap k (f s) :=
-  (polyPair hf (polyConst (List.replicate (k + 1) true))).comp
-    (FrameCount.isPolyTime_countCheck false)
-
-private theorem polyCheck (k : ℕ) {n E K d L : List Bool → List Bool}
-    (hn : IsPolyTime n) (hE : IsPolyTime E) (hK : IsPolyTime K) (hd : IsPolyTime d)
-    (hL : IsPolyTime L) : IsPolyTime fun s => check k (n s) (E s) (K s) (d s) (L s) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have edge : IsPolyTime fun s => validEdge (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (polyNatLt (a.comp f) (f.comp f))
-      (polyNatLt (a.comp a) (f.comp f))) (polyNotB (polyNatEq (a.comp f) (a.comp a))))
-      (polyNotB (polyListed (f.comp a) (a.comp a) (a.comp f)))
-  have pair : IsPolyTime fun s => compatible (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNotB (polyNatEq ((f.comp a).comp a) (a.comp f)))
-      (combine Bool.or (combine Bool.or (polyNotB (polyNatEq ((f.comp a).comp a) (a.comp a)))
-        (polyNatEq ((f.comp a).comp f) (a.comp f)))
-        (polyJoined (f.comp f) ((f.comp a).comp f) (a.comp f)))
-  have star : IsPolyTime fun s => validAssignment (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyJoined (f.comp f) (a.comp f) (a.comp a))
-      (polyAllF pair (polyPack (f.comp f) a) (f.comp a))
-  have normalize : IsPolyTime canonical := polyFrameMap _ _ _
-  have col (b : Bool) : IsPolyTime (column b) := polyFrameMap _ _ _
-  have arithmetic := combine Bool.and (combine Bool.and (polyNatLt (polyConst []) hK)
-    (ResourceConstrainedScheduling.polyAddEq hK hd hn)) (polyFrameCountEq hd hL)
-  have graph := combine Bool.and (polyCap 1 (hE.comp normalize)) (polyAllF edge (polyPack hn hE) hE)
-  have deg := polyCap k (polyAppend ((hE.comp normalize).comp (col true))
-    ((hE.comp normalize).comp (col false)))
-  have cert := combine Bool.and (polyCap 1 ((hL.comp normalize).comp (col true)))
-    (polyAllF star (polyPack hE hL) hL)
-  exact combine Bool.and (combine Bool.and (combine Bool.and arithmetic graph) deg) cert
-
-private theorem polyVerify (k : ℕ) : IsPolyTime (verify k) := by
-  have unframe : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp unframe
-  have w := polyAfterFrame.comp unframe
-  have pairs : PolyDecodable Pairs :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have inst := polyDecodable_prod polyDecodable_nat (polyDecodable_prod pairs polyDecodable_nat)
-  have cert := polyDecodable_prod polyDecodable_nat pairs
-  have test := polyCheck k (x.comp polyFirstFrame) ((x.comp polyAfterFrame).comp polyFirstFrame)
-    ((x.comp polyAfterFrame).comp polyAfterFrame) (w.comp polyFirstFrame) (w.comp polyAfterFrame)
-  refine polyFromRaw (combine Bool.and (combine Bool.and (inst _ x) (cert _ w)) test) ?_
-  rintro ⟨u, v⟩
-  rw [show bitEncode (u, v) = delimit (bitEncode u) ++ bitEncode v from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+  unfold check both Prod.swap
+  -- Turn bounded quantifiers into list scans before rewriting the implications in `stars`.
+  simp only [PartitionIntoCliques.WellFormed, stars, linked, ← List.dedup_eq_self,
+    List.count_eq_length_filter, beq_eq_decide, ne_eq, ↓Bool.decide_and, ↓List.decide_forall_mem]
+  simp only [imp_iff_not_or, Bool.decide_or, decide_not]
+  fun_prop
 
 /-! ### Length bound and membership -/
 
@@ -474,11 +239,12 @@ public theorem short {x : List Bool} {i : PartitionIntoCliquesInstance} (hx : bi
   have hn : i.1.size ≤ x.length := by
     obtain ⟨n, E, K⟩ := i
     obtain ⟨p, r, rfl, hp, -⟩ := decoded_pair_parts hx
-    have h := MinimumEquivalentDigraph.size_decodeNat_le p
-    rw [(Option.some.inj hp : decodeNat p = n)] at h
+    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+      BinaryNatEncoding.length_encodeNat, (Option.some.inj hp : decodeNat p = n)] at h
     simp only [List.length_append, length_delimit]
     omega
-  have hL := MinimumEquivalentDigraph.length_encode_list_le L (3 * x.length + 1) fun p hp => by
+  have hL := PolyRaw.length_encode_list_le L (3 * x.length + 1) fun p hp => by
     obtain ⟨hu, hv, -⟩ := endpoints hw (hs.2 p hp).1
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     have := Nat.size_le_size hu.le
@@ -491,31 +257,30 @@ public theorem short {x : List Bool} {i : PartitionIntoCliquesInstance} (hx : bi
     (by omega : L.length ≤ 2 * x.length)
   nlinarith
 
-private theorem mem_NP_for_bound (k : ℕ) :
-    partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 16 * (Polynomial.X + 1) ^ 2, verify k, polyVerify k, fun x => ?_⟩
-  cases hx : bitDecode (α := PartitionIntoCliquesInstance) x with
-  | none => simp [partitionIntoCliquesMaxDegreeDec, hx, verify]
-  | some i =>
-    simp only [partitionIntoCliquesMaxDegreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨L, he, hs⟩ := stars_of_feasible hw.1 hf
-      refine ⟨bitEncode (L.length, L), ?_, (verify_iff k hx (bitDecode_bitEncode _)).mpr
-        ⟨hw, he, rfl, hs⟩⟩
-      simpa using short hx hw.1 hs he
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := ℕ × Pairs) w with
-      | none => simp [verify, hw] at hv
-      | some c =>
-        obtain ⟨d, L⟩ := c
-        obtain ⟨hg, he, -, hs⟩ := (verify_iff k hx hw).mp hv
-        exact ⟨hg, feasible_of_stars hg.1 hs he⟩
-
 /-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed
 `k : ℕ`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem partitionIntoCliquesMaxDegree_mem_NP (k : ℕ) :
-    partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP :=
-  mem_NP_for_bound k
+    partitionIntoCliquesMaxDegreeDec k ∈ Cslib.Complexity.NP := by
+  have canonPairs := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have decodePairs := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed k i ∧ PartitionIntoCliquesFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod canonPairs polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod decodePairs polyDecodable_nat))
+    canonPairs decodePairs ?_ (polyCheck k) ?_
+    (Polynomial.C 16 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := PartitionIntoCliquesInstance) x <;>
+      simp [partitionIntoCliquesMaxDegreeDec, hx]
+  · intro i L h
+    simp only [check, decide_eq_true_eq] at h
+    obtain ⟨hw, hk, he, hs⟩ := h
+    exact ⟨(degree_bound hw k).mp hk, feasible_of_stars hw hs he⟩
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨L, he, hs⟩ := stars_of_feasible hw.1 hf
+    refine ⟨L, ?_, ?_⟩
+    · simp only [check, decide_eq_true_eq]
+      exact ⟨hw.1, (degree_bound hw.1 k).mpr hw, he, hs⟩
+    · simpa using (PolyRaw.length_encode_snd_le (L.length, L)).trans
+        (short (bitDecode_bitEncode i) hw.1 hs he)
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegree

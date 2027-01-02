@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/lindley-recursion/stationary-sequences.md"}], "id": "af_835564be09d958efe73ecf8e", "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.StationarySequence.IsStationary"}}]}

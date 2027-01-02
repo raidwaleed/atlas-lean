@@ -12,5 +12,5 @@ The empty set and the whole space are always clopen. A nontrivial clopen subset 
 
 ## In Mathlib
 
-- [A subset is clopen exactly when its boundary is empty](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Clopen.lean#L35 "isClopen_iff_frontier_eq_empty")
-- [A clopen subset of a product of two compact spaces is a finite union of products of clopen sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ClopenBox.lean#L58 "TopologicalSpace.Clopens.exists_finset_eq_sup_prod")
+- [A subset is clopen exactly when its boundary is empty](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Clopen.lean#L35 "isClopen_iff_frontier_eq_empty")
+- [A clopen subset of a product of two compact spaces is a finite union of products of clopen sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ClopenBox.lean#L58 "TopologicalSpace.Clopens.exists_finset_eq_sup_prod")

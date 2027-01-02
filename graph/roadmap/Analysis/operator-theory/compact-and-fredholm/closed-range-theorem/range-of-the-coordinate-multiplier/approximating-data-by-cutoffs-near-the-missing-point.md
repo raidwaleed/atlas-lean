@@ -17,4 +17,4 @@ Fix $\lambda\in[0,1]$ and let $M$ be multiplication by $x$ on complex $L^2([0,1]
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 9](https://www.math.ucdavis.edu/~hunter/book/ch9.pdf#page=5), World Scientific, §9.2, Example 9.5, p. 219, the piecewise cutoff and its square-integrable preimage.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, Chapter 9, World Scientific, §9.2, Example 9.5, p. 219, the piecewise cutoff and its square-integrable preimage.

@@ -108,8 +108,7 @@ instance polyGalois : IsGaloisGroup (F ≃ₐ[k] F) R S where
     intro p hp
     apply (p.lifts_iff_coeff_lifts (f := algebraMap k F)).mpr
     intro n
-    apply (IsGaloisGroup.isInvariant
-      (G := F ≃ₐ[k] F) (A := k) (B := F)).isInvariant
+    apply (IsGaloisGroup.isInvariant : Algebra.IsInvariant k F (F ≃ₐ[k] F)).isInvariant
     intro g
     have he := congrArg (fun p : S ↦ p.coeff n) (hp g)
     simpa using he⟩
@@ -313,15 +312,12 @@ lemma lone_conjugate_counterexample :
     ((linearIdeal a).comap (algebraMap R S)).map (algebraMap R S) ≠
       linearIdeal a := by
   intro h
-  let J := (linearIdeal a).comap (algebraMap R S)
-  have he : (J.map (algebraMap R S)).map coefficientFrobenius =
+  have he (J : Ideal R) : (J.map (algebraMap R S)).map (coefficientFrobenius : S →+* S) =
       J.map (algebraMap R S) := by
-    change (J.map (algebraMap R S)).map coefficientFrobenius.toRingHom = _
     rw [Ideal.map_map]
     exact congrArg (fun f : R →+* S ↦ J.map f)
-      coefficientFrobenius.toAlgHom.comp_algebraMap
-  change (Ideal.map coefficientFrobenius
-    ((linearIdeal a).comap (algebraMap R S) |>.map (algebraMap R S))) = _ at he
+      (RingHom.ext fun p ↦ coefficientFrobenius.commutes p)
+  specialize he ((linearIdeal a).comap (algebraMap R S))
   rw [h, frobenius_linearIdeal] at he
   exact a_sq_ne_a (linearIdeal_injective he)
 

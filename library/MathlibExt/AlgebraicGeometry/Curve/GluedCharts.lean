@@ -461,12 +461,12 @@ theorem isMaximal_iff_ne_bot (ht : Transcendental K t)
   set Q := 𝔭.comap (algebraMap R (chartRing K ({t} : Set L)))
   have hQ : Q ≠ ⊥ := fun hQ => h (Ideal.eq_bot_of_under_eq_bot hQ)
   let e : R ≃+* Polynomial K := (Polynomial.algEquivOfTranscendental K t ht).toRingEquiv.symm
-  have hQe : (Q.map e).IsMaximal := by
+  have hQe : (Q.map (RingHomClass.toRingHom e)).IsMaximal := by
     refine Ideal.IsPrime.isMaximal (Ideal.map_isPrime_of_equiv e) ?_
     rwa [Ne, Ideal.map_eq_bot_iff_of_injective e.injective]
   have hQ' : Q.IsMaximal := by
-    have := Ideal.comap_isMaximal_of_equiv e (p := Q.map e)
-    rwa [Ideal.comap_map_of_bijective e e.bijective] at this
+    have := Ideal.comap_isMaximal_of_equiv e (p := Q.map (RingHomClass.toRingHom e))
+    rwa [Ideal.comap_map_of_bijective (RingHomClass.toRingHom e) e.bijective] at this
   exact Ideal.isMaximal_of_isIntegral_of_isMaximal_comap _
     (fun x => Algebra.IsIntegral.isIntegral x) 𝔭 hQ'
 

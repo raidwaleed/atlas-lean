@@ -59,53 +59,37 @@ noncomputable def dealerViews {F Party : Type*} [Field F] [Fintype Party]
   dealerViewsAux (fun i => viewDistOf sampler.gen (Shamir.share params) I (h i))
     Finset.univ.toList (fun _ _ => 0)
 
+/-- With decidable equality on parties, an unlisted row keeps its base value, and a row
+listed in a duplicate-free dealer list has its dealer's view distribution. -/
+private theorem dealerViewsAux_map_row {F Party : Type*} [DecidableEq Party]
+    {I : Finset Party} (view : Party → PMF (I → F))
+    (l : List Party) (g : Party → I → F) (j : Party) :
+    (j ∉ l → (dealerViewsAux view l g).map (fun g' => g' j) = PMF.pure (g j)) ∧
+    (l.Nodup → j ∈ l → (dealerViewsAux view l g).map (fun g' => g' j) = view j) := by
+  induction l generalizing g with
+  | nil => simp [dealerViewsAux, PMF.pure_map]
+  | cons i rest ih =>
+      simp only [dealerViewsAux, PMF.map_bind, List.mem_cons, not_or, List.nodup_cons]
+      constructor
+      · rintro ⟨hne, hj⟩
+        simp only [fun g => (ih g).1 hj, Function.update_of_ne hne, PMF.bind_const]
+      · rintro ⟨hi, hd⟩ (rfl | hj)
+        · simp only [fun g => (ih g).1 hi, Function.update_self, PMF.bind_pure]
+        · simp only [fun g => (ih g).2 hd hj, PMF.bind_const]
+
 /-- Rows outside the dealer list keep their base value. -/
 theorem dealerViewsAux_map_eq_pure_of_not_mem {F Party : Type*}
     [DecidableEq Party] {I : Finset Party} (view : Party → PMF (I → F))
     (l : List Party) (g : Party → I → F) (j : Party) :
-    j ∉ l → (dealerViewsAux view l g).map (fun g' => g' j) = PMF.pure (g j) := by
-  induction l generalizing g with
-  | nil => intro _; simp only [dealerViewsAux, PMF.pure_map]
-  | cons i rest ih =>
-      intro hj
-      simp only [List.mem_cons, not_or] at hj
-      obtain ⟨hne, hmem⟩ := hj
-      simp only [dealerViewsAux, PMF.map_bind]
-      have hmap : ∀ v,
-          ((dealerViewsAux view rest (Function.update g i v)).map fun g' => g' j) =
-            PMF.pure (g j) := by
-        intro v
-        rw [ih _ hmem, Function.update_of_ne hne]
-      simp only [hmap]
-      exact PMF.bind_const (view i) (PMF.pure (g j))
+    j ∉ l → (dealerViewsAux view l g).map (fun g' => g' j) = PMF.pure (g j) :=
+  (dealerViewsAux_map_row view l g j).1
 
 /-- The marginal at a listed dealer is that dealer's own view. -/
 theorem dealerViewsAux_map_mem {F Party : Type*} [DecidableEq Party]
     {I : Finset Party} (view : Party → PMF (I → F))
     (l : List Party) (g : Party → I → F) (j : Party) :
-    l.Nodup → j ∈ l → (dealerViewsAux view l g).map (fun g' => g' j) = view j := by
-  induction l generalizing g with
-  | nil => intro _ h; simp at h
-  | cons i rest ih =>
-      intro hnodup hj
-      rw [List.nodup_cons] at hnodup
-      obtain ⟨hni, hnodup_rest⟩ := hnodup
-      simp only [dealerViewsAux, PMF.map_bind]
-      rcases List.mem_cons.mp hj with hji | hmem
-      · rw [hji]
-        have hmap : ∀ v,
-            ((dealerViewsAux view rest (Function.update g i v)).map fun g' => g' i) =
-              PMF.pure v := by
-          intro v
-          rw [dealerViewsAux_map_eq_pure_of_not_mem view rest _ i hni,
-            Function.update_self]
-        simp only [hmap]
-        exact PMF.bind_pure (view i)
-      · have hmap : ∀ v,
-            ((dealerViewsAux view rest (Function.update g i v)).map fun g' => g' j) =
-              view j := fun v => ih _ hnodup_rest hmem
-        simp only [hmap]
-        exact PMF.bind_const (view i) (view j)
+    l.Nodup → j ∈ l → (dealerViewsAux view l g).map (fun g' => g' j) = view j :=
+  (dealerViewsAux_map_row view l g j).2
 
 /-- The joint law is determined by the per-dealer laws. -/
 theorem dealerViewsAux_congr {F Party : Type*} [DecidableEq Party]
@@ -113,17 +97,11 @@ theorem dealerViewsAux_congr {F Party : Type*} [DecidableEq Party]
     (l : List Party) (g : Party → I → F) :
     (∀ i ∈ l, f₁ i = f₂ i) → dealerViewsAux f₁ l g = dealerViewsAux f₂ l g := by
   induction l generalizing g with
-  | nil => intro _; simp only [dealerViewsAux]
+  | nil => intro _; rfl
   | cons i rest ih =>
       intro h
-      have hi : f₁ i = f₂ i := h i (List.mem_cons.mpr (Or.inl rfl))
-      have hrest : ∀ k ∈ rest, f₁ k = f₂ k :=
-        fun k hk => h k (List.mem_cons.mpr (Or.inr hk))
-      simp only [dealerViewsAux]
-      rw [hi]
-      congr 1
-      funext v
-      exact ih _ hrest
+      obtain ⟨hi, hrest⟩ := List.forall_mem_cons.mp h
+      simp only [dealerViewsAux, hi, fun g => ih g hrest]
 
 /-- The `dealerViews` marginal at dealer `i` is dealer `i`'s own view. -/
 theorem dealerViews_map_eval {F Party : Type*} [Field F] [Fintype Party]
@@ -155,13 +133,10 @@ theorem dealerViews_eq_of_unauthorized {F Party : Type*} [Field F]
     [Fintype Party] [DecidableEq Party] (params : Shamir.Params F Party)
     (sampler : Shamir.TailSampler params) (I : Finset Party)
     (hcard : I.card ≤ params.threshold) (h₁ h₂ : Party → F) :
-    dealerViews params sampler I h₁ = dealerViews params sampler I h₂ := by
-  have hunauth : ¬ Shamir.authorized params I := by
-    simp only [Shamir.authorized]
-    intro hle
-    exact lt_irrefl _ (lt_of_le_of_lt (le_trans hle hcard) (Nat.lt_succ_self _))
-  exact dealerViews_eq_of_forall_eq params sampler I h₁ h₂
-    (fun i => Shamir.view_indist_of_tailSampler params sampler I hunauth (h₁ i) (h₂ i))
+    dealerViews params sampler I h₁ = dealerViews params sampler I h₂ :=
+  dealerViews_eq_of_forall_eq params sampler I h₁ h₂ fun i =>
+    Shamir.view_indist_of_tailSampler params sampler I
+      (Nat.not_le_of_gt (Nat.lt_succ_of_le hcard)) (h₁ i) (h₂ i)
 
 /-- Agreement-restricted uniformity, from the stronger unauthorized form. -/
 theorem dealerViews_eq_of_agree_on {F Party : Type*} [Field F]
@@ -177,21 +152,15 @@ theorem viewDistOf_empty_eq {F Party : Type*} [Field F] [Fintype Party]
     (params : Shamir.Params F Party)
     (sampler : Shamir.TailSampler params) (s₀ s₁ : F) :
     viewDistOf sampler.gen (Shamir.share params) ∅ s₀ =
-      viewDistOf sampler.gen (Shamir.share params) ∅ s₁ := by
-  simp only [viewDistOf]
-  congr 1
-  funext r
-  funext i
-  exact absurd i.2 (Finset.notMem_empty i.1)
+      viewDistOf sampler.gen (Shamir.share params) ∅ s₁ :=
+  Shamir.view_indist_of_tailSampler params sampler ∅ (by simp [Shamir.authorized]) s₀ s₁
 
 /-- The empty coalition always sees the same (trivial) joint matrix. -/
 theorem dealerViews_empty_eq {F Party : Type*} [Field F] [Fintype Party]
     [DecidableEq Party] (params : Shamir.Params F Party)
     (sampler : Shamir.TailSampler params) (h₁ h₂ : Party → F) :
-    dealerViews params sampler ∅ h₁ = dealerViews params sampler ∅ h₂ := by
-  simp only [dealerViews]
-  exact dealerViewsAux_congr _ _ _ _
-    (fun i _ => viewDistOf_empty_eq params sampler (h₁ i) (h₂ i))
+    dealerViews params sampler ∅ h₁ = dealerViews params sampler ∅ h₂ :=
+  dealerViews_eq_of_unauthorized params sampler ∅ (by simp) h₁ h₂
 
 /-- Single-dealer sanity: one row is just one Shamir view. -/
 theorem dealerViewsAux_singleton_eq {F Party : Type*} [Field F]

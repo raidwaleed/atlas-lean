@@ -150,7 +150,7 @@ private lemma sum_heads {S : Finset (Fin m)} (p : S → P)
     split
     next hi =>
       rw [sum_eq_single_of_mem (⟨i, hi⟩ : S) (mem_univ _)]
-      · simp [he, Finsupp.single_apply]
+      · simp [he, Finsupp.single_apply, eq_comm]
       · intro r _ hr
         have hne : r.val ≠ i := fun heq => hr (Subtype.ext heq)
         simp [he, hne]

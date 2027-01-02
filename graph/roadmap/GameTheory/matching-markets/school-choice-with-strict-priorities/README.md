@@ -8,6 +8,7 @@ A student who wants a different school may point to an empty seat or to a seat h
 - [Stability, non-wastefulness and the absence of justified envy](stability-and-justified-envy.md)
 - [Rejection under responsive choice](rejection-under-responsive-choice.md)
 - [Student-proposing deferred acceptance by rounds and by seats](rounds-and-seats.md)
+- [Deferred acceptance never rejects a student from her school in a matching without justified envy](no-rejection-from-a-school-without-justified-envy.md)
 - [Student optimality among matchings without justified envy](student-optimality-without-justified-envy.md)
 
 ## Related topics

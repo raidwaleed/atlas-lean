@@ -33,4 +33,4 @@ Attach surjectivity of the $L^2$ Fourier transform and its agreement, on $L^2$ i
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., AMS, Graduate Studies in Mathematics 157, §7.2, (7.19)–(7.20), p. 194 and first paragraph of p. 195; §7.1, (7.3), p. 187 and Theorem 7.5, p. 190.
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf), World Scientific, 2001, §11.6, Definition 11.30, p. 306, and §11.8, Theorem 11.37 and the preceding construction, pp. 311–312.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 11, World Scientific, 2001, §11.6, Definition 11.30, p. 306, and §11.8, Theorem 11.37 and the preceding construction, pp. 311–312.

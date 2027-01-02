@@ -46,16 +46,9 @@ private theorem prod_interpolate {E : Type*} [DecidableEq E] (s : Finset E) (z :
     (a : E) : (∏ i ∈ s, z i) =
       (1 - z a) * (∏ i ∈ s, Function.update z a 0 i) +
       z a * (∏ i ∈ s, Function.update z a 1 i) := by
-  classical
   by_cases ha : a ∈ s
-  · have hh : a ∉ s.erase a := by simp
-    rw [← insert_erase ha, prod_insert hh, prod_insert hh, prod_insert hh]
-    have h (b : ℝ) : (∏ i ∈ s.erase a, Function.update z a b i) = ∏ i ∈ s.erase a, z i :=
-      prod_congr rfl fun i hi => Function.update_of_ne (ne_of_mem_erase hi) ..
-    simp [h]
-  · have h (b : ℝ) : (∏ i ∈ s, Function.update z a b i) = ∏ i ∈ s, z i :=
-      prod_congr rfl fun i hi => Function.update_of_ne (ne_of_mem_of_not_mem hi ha) ..
-    rw [h, h]
+  · simp [prod_update_of_mem ha, ← mul_prod_erase s z ha, sdiff_singleton_eq_erase]
+  · simp only [prod_update_of_notMem ha]
     ring
 
 -- Any separately affine function on a finite cube has a vertex with at least its current value.
@@ -143,12 +136,11 @@ private theorem score_interpolate {E I : Type*} [Fintype I] [DecidableEq E]
   unfold score
   linarith only [h₁, h₂]
 
-open Classical in
-private theorem score_at_vertex {E I : Type*} [Fintype I] (s : Finset E) (patterns : I → Finset E)
-    (hin : ∀ i, patterns i ⊆ s) (z : E → ℝ) (hz : ∀ a ∈ s, z a = 0 ∨ z a = 1) :
+private theorem score_at_vertex {E I : Type*} [Fintype I] [DecidableEq E]
+    (s : Finset E) (patterns : I → Finset E) (hin : ∀ i, patterns i ⊆ s) (z : E → ℝ)
+    (hz : ∀ a ∈ s, z a = 0 ∨ z a = 1) :
     let t := s.filter (fun a => z a = 1)
     score s patterns z = (t.card : ℝ) - (univ.filter (fun i => patterns i ⊆ t)).card := by
-  classical
   intro t
   have h₁ (a) (ha : a ∈ s) : z a = if z a = 1 then (1 : ℝ) else 0 := by
     rcases hz a ha with h | h <;> simp [h]
@@ -170,48 +162,41 @@ private theorem footprint_subset {V : Type*} [Fintype V] {G : SimpleGraph V} (f 
   obtain ⟨i, _, rfl⟩ := mem_map.mp he
   exact G.mem_edgeFinset.mpr (f.mapEdgeSet i).property
 
+private theorem cycle_ne_bot : C₄ ≠ ⊥ :=
+  ne_bot_iff_exists_adj.mpr ⟨0, 1, by decide⟩
+
 open Classical in
 private theorem delete_survivors {V : Type*} [Fintype V] (G : SimpleGraph V)
     (t : Finset (Sym2 V)) (ht : t ⊆ G.edgeFinset) :
     ∃ H ≤ G, C₄.Free H ∧ t.card ≤ H.edgeSet.ncard +
       (univ.filter (fun f : C₄.Copy G => footprint f ⊆ t)).card := by
   classical
-  let bad := univ.filter (fun f : C₄.Copy G => footprint f ⊆ t)
-  have hn (f : C₄.Copy G) : (footprint f).Nonempty := card_pos.mp (by rw [footprint_card]; decide)
-  let pick (f : C₄.Copy G) := (hn f).choose
-  let kept := t \ bad.image pick
-  let H := fromEdgeSet (↑kept : Set (Sym2 V))
-  have hkept : kept ⊆ G.edgeFinset := sdiff_subset.trans ht
-  have edges : H.edgeSet = (↑kept : Set (Sym2 V)) := by
-    change (fromEdgeSet (↑kept : Set (Sym2 V))).edgeSet = _
-    rw [edgeSet_fromEdgeSet]
-    ext e
-    exact ⟨And.left, fun he => ⟨he, G.not_isDiag_of_mem_edgeFinset (hkept he)⟩⟩
-  have hle : H ≤ G := by
-    rw [← edgeSet_subset_edgeSet, edges, ← G.coe_edgeFinset]
-    exact hkept
-  refine ⟨H, hle, ?_, ?_⟩
-  · rintro ⟨g⟩
-    let f := (SimpleGraph.Copy.ofLE H G hle).comp g
-    have h : footprint f ⊆ kept := by
-      intro e he
+  let K := fromEdgeSet (↑t : Set (Sym2 V))
+  have hK : K.edgeSet = ↑t := by
+    rw [edgeSet_fromEdgeSet, sdiff_eq_left, Set.disjoint_left]
+    exact fun e he => G.not_isDiag_of_mem_edgeFinset (ht he)
+  have hle : K ≤ G := by
+    rw [← edgeSet_subset_edgeSet, hK, ← G.coe_edgeFinset]
+    exact ht
+  refine ⟨K.killCopies C₄, killCopies_le_left.trans hle, free_killCopies cycle_ne_bot, ?_⟩
+  have hcopies : K.labelledCopyCount C₄ ≤
+      (univ.filter (fun f : C₄.Copy G => footprint f ⊆ t)).card := by
+    unfold labelledCopyCount Fintype.card
+    refine card_le_card_of_injOn (Copy.ofLE K G hle).comp (fun f _ => ?_) fun f _ g _ h => ?_
+    · refine mem_filter.mpr ⟨mem_univ _, fun e he => ?_⟩
       obtain ⟨i, _, rfl⟩ := mem_map.mp he
-      have hs : H.edgeSet ⊆ (↑kept : Set (Sym2 V)) := edges.le
-      exact hs (g.mapEdgeSet i).property
-    have hf : f ∈ bad := mem_filter.mpr ⟨mem_univ _, h.trans sdiff_subset⟩
-    have hp := h (hn f).choose_spec
-    exact (mem_sdiff.mp hp).2 (mem_image_of_mem pick hf)
-  · rw [edges, Set.ncard_coe_finset]
-    have hh := card_le_card (inter_subset_right (s₁ := t) (s₂ := bad.image pick))
-    have hi := card_sdiff_add_card_inter t (bad.image pick)
-    have hj := card_image_le (s := bad) (f := pick)
-    change t.card ≤ kept.card + bad.card
-    change kept.card + _ = _ at hi
-    omega
+      exact hK.subset (f.mapEdgeSet i).property
+    · exact Copy.ext (DFunLike.congr_fun h :)
+  have h := K.le_card_edgeFinset_killCopies_add_copyCount (H := C₄)
+  rw [← Set.ncard_coe_finset, ← Set.ncard_coe_finset, coe_edgeFinset, coe_edgeFinset, hK,
+    Set.ncard_coe_finset] at h
+  exact h.trans (Nat.add_le_add_left (copyCount_le_labelledCopyCount.trans hcopies) _)
 
-private theorem sampling_scale (m : ℕ) (hm : 0 < m) :
+private theorem sampling_scale (m : ℕ) :
     ∃ p : ℝ, 0 ≤ p ∧ p ≤ 1 ∧ (1 / 4 : ℝ) * (m : ℝ) ^ ((2 : ℝ) / 3) ≤
       m * p - (4 * (m : ℝ) ^ 2) * p ^ 4 := by
+  obtain rfl | hm := m.eq_zero_or_pos
+  · exact ⟨0, by norm_num⟩
   let x := (m : ℝ) ^ ((1 : ℝ) / 3)
   have hm' : 1 ≤ (m : ℝ) := by exact_mod_cast hm
   have hx : 1 ≤ x := Real.one_le_rpow hm' (by norm_num)
@@ -229,20 +214,12 @@ private theorem sampling_scale (m : ℕ) (hm : 0 < m) :
   field_simp
   ring
 
-private theorem cycle_ne_bot : C₄ ≠ ⊥ := by
-  intro h
-  have ha : C₄.Adj 0 1 := by decide
-  rw [h] at ha
-  exact ha
-
-open Classical in
-private theorem select_edges {E I : Type*} [Fintype I] (s : Finset E) (pat : I → Finset E)
-    (hin : ∀ i, pat i ⊆ s) (hfour : ∀ i, (pat i).card = 4)
-    (hsize : Fintype.card I ≤ 4 * s.card ^ 2) (hm : s.card ≠ 0) :
+private theorem select_edges {E I : Type*} [Fintype I] [DecidableEq E]
+    (s : Finset E) (pat : I → Finset E) (hin : ∀ i, pat i ⊆ s) (hfour : ∀ i, (pat i).card = 4)
+    (hsize : Fintype.card I ≤ 4 * s.card ^ 2) :
     ∃ t ⊆ s, (1 / 4 : ℝ) * (s.card : ℝ) ^ ((2 : ℝ) / 3) ≤
       (t.card : ℝ) - ((univ.filter fun i => pat i ⊆ t).card : ℝ) := by
-  classical
-  obtain ⟨p, hp, hp', hnum⟩ := sampling_scale s.card (Nat.pos_of_ne_zero hm)
+  obtain ⟨p, hp, hp', hnum⟩ := sampling_scale s.card
   have start : score s pat (fun _ => p) =
       s.card * p - (Fintype.card I : ℝ) * p ^ 4 := by simp [score, hfour]
   obtain ⟨z, hscore, hz, _⟩ := round_cube (score s pat) (score_interpolate s pat) s
@@ -271,20 +248,9 @@ public theorem squareFreeSubgraphTwoThirds_holds : squareFreeSubgraphTwoThirds :
   refine ⟨1 / 4, by norm_num, ?_⟩
   intro V _ G
   rw [← G.coe_edgeFinset, Set.ncard_coe_finset]
-  by_cases hzero : G.edgeFinset.card = 0
-  · refine ⟨⊥, bot_le, free_bot cycle_ne_bot, ?_⟩
-    rw [hzero, Nat.cast_zero, Real.zero_rpow (by norm_num), mul_zero]
-    exact Nat.cast_nonneg _
   obtain ⟨t, ht, hscore⟩ := select_edges G.edgeFinset (footprint (G := G)) footprint_subset
-    footprint_card (copy_bound G) hzero
+    footprint_card (copy_bound G)
   obtain ⟨H, hle, hfree, hcount⟩ := delete_survivors G t ht
-  have finish (a b c : ℕ) (h : a ≤ b + c) : (a : ℝ) - c ≤ b := by
-    apply sub_le_iff_le_add.mpr
-    exact_mod_cast h
-  have hf := finish t.card H.edgeSet.ncard _ hcount
-  refine ⟨H, hle, hfree, hscore.trans ?_⟩
-  convert hf using 2
-  congr 1
-  exact congrArg Finset.card (by ext i; simp)
+  exact ⟨H, hle, hfree, hscore.trans (sub_le_iff_le_add.mpr (mod_cast hcount))⟩
 
 end MathlibExt.GraphTheory.LargeSquareFreeSubgraphErdosProblem1008Wanted

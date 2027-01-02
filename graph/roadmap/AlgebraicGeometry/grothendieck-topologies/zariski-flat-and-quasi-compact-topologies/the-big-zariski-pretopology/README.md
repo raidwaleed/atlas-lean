@@ -12,4 +12,4 @@ A covering family here consists of maps from schemes, not merely subsets of a fi
 
 ## In Mathlib
 
-- [The topology of the small affine Zariski site](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/SmallAffineZariski.lean#L113 "AlgebraicGeometry.Scheme.AffineZariskiSite.grothendieckTopology")
+- [The topology of the small affine Zariski site](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Sites/SmallAffineZariski.lean#L117 "AlgebraicGeometry.Scheme.AffineZariskiSite.grothendieckTopology")

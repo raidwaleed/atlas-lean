@@ -94,6 +94,6 @@ example : (piOptimalReduction (fun i => Set.preimage (test i)) oddZeroFamily = f
     (fun _ => Set.image_preimage), Set.mem_ofPred_eq, h]
   intro hfix
   have := congrFun hfix true
-  simp [oddZeroFamily] at this
+  simp [oddZeroFamily, Set.empty_ne_singleton] at this
 
 end CSLibExtTest.Languages.AbstractInterpretationReducedProduct

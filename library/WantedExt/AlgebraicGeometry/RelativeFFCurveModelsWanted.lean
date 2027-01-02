@@ -74,10 +74,6 @@ variable (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
 /-- Actual affine group-scheme points satisfy the original analytic etale sheaf condition. -/
 public theorem_wanted groupDescent [IsAffine G.left] (X : ESpace p E) : GroupDescent p E G X
 
-/-- Bundle the fixed native torsors and pullbacks, with the specified forgetting coherence. -/
-public def_wanted bundlePrestack (H : ∀ X : ESpace p E, GroupDescent p E G X)
-    (P : PullbackPreservation p E G H) : BundlePrestack p E G H P
-
 end WantedExt.AlgebraicGeometry.AnalyticBundlePrestack
 
 namespace WantedExt.AlgebraicGeometry.UntiltingDivisors

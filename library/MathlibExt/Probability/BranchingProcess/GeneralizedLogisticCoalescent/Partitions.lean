@@ -113,7 +113,7 @@ private lemma value_score (hs : ∀ k, IsAntichain (@List.IsPrefix ℕ) ↑(X k)
   let G := fun b ↦ ∫⁻ ω, g b (size L ω s) ∂P
   have h0 : G ∅ = ENNReal.ofReal (laplaceLimit ρ v) := by
     have he : blockCount β ∅ = 0 := by
-      simp [blockCount]
+      simpa [blockCount] using fun _ ↦ β.nonempty_of_mem_parts
     simpa [G, g, he, offspringWeight, z, argument] using laplace_power h hv s
   have hg (b) : G b = ENNReal.ofReal
       (iteratedDeriv (blockCount β b) (sizePGF ρ s) (laplaceLimit ρ (argument ρ s v))) :=

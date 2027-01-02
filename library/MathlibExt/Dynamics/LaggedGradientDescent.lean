@@ -159,7 +159,7 @@ private theorem spectralRadius_le_laggedRate {α b : ℝ} (hα : 0 < α) (hα2 :
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val', Matrix.cons_val_fin_one] at hz
     push_cast at hz
     linear_combination hz
-  rw [← eNorm_eq_nnNorm, ← ofReal_norm]
+  rw [← ofReal_norm]
   exact ENNReal.ofReal_le_ofReal (norm_le_laggedRate hα hα2 hroot)
 
 -- The eigenvalue `λ = 1 - α/2 + √(α² - 4αb)/2` when `b ≤ α/4`, and its run

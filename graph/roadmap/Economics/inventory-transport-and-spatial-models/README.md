@@ -2,6 +2,9 @@
 
 Quantitative models of stocks and of movement in space: inventory dynamics with lead times and backlogging, accessibility measures of transport networks, and spatial interaction models distributing trips or demand among destinations.
 
+Mathematics Subject Classification (MSC2020): 91B72.
+
+- [Location of firms and households, land rent and trade: core results](location-of-firms-and-households-core-results.md)
 - [Nonnegative urban stocks after transfers, additions and retirements](urban-stock-nonneg-of-outgoing-le.md)
 - [Bellman costs for inventory models](bellman-costs-for-inventory-models/README.md)
 - [Cumulative-opportunity accessibility](cumulative-opportunity-accessibility/README.md)
@@ -17,4 +20,7 @@ Quantitative models of stocks and of movement in space: inventory dynamics with 
 - [Agglomeration and firm selection in cities](agglomeration-and-firm-selection-in-cities/README.md)
 - [Internal geography and international trade](internal-geography-and-trade/README.md)
 - [Urban structure and growth](urban-structure-and-growth/README.md)
+- [Inventory, storage and reservoir models](inventory-and-storage-models/README.md)
+- [Transport logistics and supply chains](logistics-and-supply-chains/README.md)
+- [Traffic flow and traffic assignment](traffic-flow-and-assignment/README.md)
 - [Spatial and urban equilibrium theorems](spatial-and-urban-equilibrium/README.md)

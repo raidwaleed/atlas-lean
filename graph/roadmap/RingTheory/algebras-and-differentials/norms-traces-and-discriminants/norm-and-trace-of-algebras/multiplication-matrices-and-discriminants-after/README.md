@@ -16,8 +16,8 @@ Related reading: [The norm commutes with base change](../norm-base-change.md), [
 
 ## In Mathlib
 
-- [`Algebra.traceMatrix`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L338 "Algebra.traceMatrix"): the matrix of the trace pairing.
-- [`Algebra.norm_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/NormTrace.lean#L72 "Algebra.norm_eq_iff"): a norm equality can be tested after localization when the inverted elements are non-zero-divisors of the base ring.
+- [`Algebra.traceMatrix`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/Trace/Basic.lean#L338 "Algebra.traceMatrix"): the matrix of the trace pairing.
+- [`Algebra.norm_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/Localization/NormTrace.lean#L73 "Algebra.norm_eq_iff"): a norm equality can be tested after localization when the inverted elements are non-zero-divisors of the base ring.
 
 ## Sources
 

@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.Internal.UniversalBundleObstruction.PencilInvariantOpen
 public import MathlibExt.AlgebraicGeometry.Internal.UniversalBundleObstruction.PencilBaseChange
+import Mathlib.RingTheory.Localization.InvSubmonoid
 
 @[expose] public noncomputable section
 

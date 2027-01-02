@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.TheoryOfComputation.FolnerPatternEntropy
+import Mathlib.Algebra.Group.TypeTags.Finite
 
 /-!
 # Tests for the pattern entropy upper bound

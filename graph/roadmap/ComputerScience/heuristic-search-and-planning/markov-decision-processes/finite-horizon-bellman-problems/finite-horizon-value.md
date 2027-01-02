@@ -1,7 +1,9 @@
 # Finite-horizon value
 
-For a Markov decision process with finitely many states, a finite nonempty set of actions, real rewards $r(s, a)$, real transition weights $P(s, a, s')$ and a real discount $\gamma$, the $k$-step finite-horizon value is defined by $V_0 = 0$ and
+Consider a Markov decision process with a finite state set $S$, a finite nonempty action set $A$, real rewards $r(s, a)$ and real transition weights $P(s, a, s')$. The weights need not be nonnegative or sum to $1$ over $s'$.
 
-$$V_{k+1}(s) = \max_a \Big( r(s, a) + \gamma \sum_{s'} P(s, a, s')\, V_k(s') \Big).$$
+For any real discount $\gamma$ and $k = 0, 1, \ldots$, define the $k$-step value $V_k : S \to \mathbb{R}$ by $V_0(s) = 0$ and
 
-The weights are not required to be nonnegative or to sum to $1$; when the process is stochastic ($P(s, a, \cdot)$ is a probability distribution for every $s$ and $a$), $V_k(s)$ is the optimal expected discounted return over $k$ steps from $s$.
+$$V_{k+1}(s) = \max_{a \in A} \Big( r(s, a) + \gamma \sum_{s' \in S} P(s, a, s')\, V_k(s') \Big).$$
+
+For the optimality interpretation, suppose $\gamma \ge 0$ and $P(s, a, \cdot)$ is a probability distribution on $S$ for every state $s$ and action $a$. See [the optimal policy theorem](exists-finite-horizon-optimal-policy.md) for why $V_k(s)$ is the maximum [expected discounted return](finite-horizon-policy-value.md) over $k$ steps from $s$ among deterministic policies that choose actions by state and number of steps remaining.

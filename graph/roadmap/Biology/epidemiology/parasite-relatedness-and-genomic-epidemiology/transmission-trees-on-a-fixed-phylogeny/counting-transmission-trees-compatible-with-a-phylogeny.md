@@ -14,7 +14,7 @@ With $|\mathcal{P}(T)| = |\mathcal{P}(T^*)| = 1$ for a single tip, both counts f
 
 **Proposition 3 (caterpillars).** If $\ell_n$ is the caterpillar (fully unbalanced) tree with $n$ tips, then $|\mathcal{P}(\ell_n)| = F_{2n-1}$ and $|\mathcal{P}(\ell_n^*)| = F_{2n}$, where $F_m$ is the $m$-th Fibonacci number ($F_1 = F_2 = 1$). For example $|\mathcal{P}(\ell_{10})| = 4181$.
 
-## Expansion
+## Proof sketch
 
 $\mathcal{P}(T_u^*)$ counts the ways to partition $T_u$ when the root $u$ may also belong to a part coming from outside $T_u$ (the extra tip stands for "the host infecting the lineage above $u$"). In an admissible partition of $T$ the root $r$ belongs to the part of a tip in exactly one of the two subtrees: if it lies in the left subtree's tip set, the left subtree is partitioned admissibly on its own (with $r$ attached to the part containing $r_L$) while the right subtree's root may or may not join $r$'s part, contributing $|\mathcal{P}(T_{r_R}^*)|$; symmetrically for the right. This gives Proposition 1. For $T^*$ either $r$ joins the extra tip's part, in which case both subtrees are of the starred type, or it does not, which is counted by $|\mathcal{P}(T)|$. Proposition 3 follows by induction from Propositions 1–2 with the subtrees $\ell_{n-1}$ and $\ell_1$, using $F_{2n-3} + F_{2n-2} = F_{2n-1}$. Unbalanced phylogenies admit more transmission trees than balanced ones when infection times are unconstrained.
 

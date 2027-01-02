@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.TreeChildNormalCount
-public import WantedExt.Biology.GeneralPhylogeneticNetworkCountWanted
+public import Domains.Biology.Phylogenetics.GeneralNetworkAsymptotics.NetworkMatrix
 
 /-! # Fixed-reticulation asymptotics for tree-child and normal networks -/
 

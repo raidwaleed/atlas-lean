@@ -9,9 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import all CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsTardinessMemNP
-meta import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesUnitChainsMakespanMemNP
-meta import CSLibExt.Computability.Complexity.Karp.PartitionReductions
-meta import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 meta import MathlibExt.Computability.BinaryNatEncoding
 
 /-! # Tests for the two-machine total-tardiness verifier -/
@@ -26,6 +23,12 @@ private def two (d : List ℕ) (k : ℕ) : MultipurposeParallelTwoMachinesUnitCh
 
 private def witness (allowances : List ℕ) : List Bool :=
   bitEncode ((([(1, 0), (2, 0)], []), allowances) : Certificate)
+
+-- Decode the pair as in the shared verifier, including the malformed-input case.
+private def verify (q : List Bool × List Bool) : Bool :=
+  match bitDecode (delimit q.1 ++ q.2) with
+  | some z => check z
+  | none => false
 
 -- The two jobs can run simultaneously. The first job is one unit late.
 #guard verify (bitEncode (two [0, 1] 1), witness [1, 0])

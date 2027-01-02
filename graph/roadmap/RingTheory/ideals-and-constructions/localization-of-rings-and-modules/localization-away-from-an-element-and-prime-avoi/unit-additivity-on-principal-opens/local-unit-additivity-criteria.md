@@ -23,7 +23,7 @@ Epstein calls $R$ **locally unit-additive** when it satisfies these equivalent t
 
 ## Proof depends on
 
-- [Principal localizations from a product modulo the nilradical](product-localizations.md) — generators with unit-additive localizations.
+- [Principal charts lifted from a unit additive product](principal-charts-lifted-from-a-unit-additive-product.md) — generators with unit-additive localizations.
 - [The basic open of a section](../../../../../Geometry/ringed-spaces/ringed-spaces-and-their-sections/basic-open-of-a-section.md) — the opens $D(f)=\{\mathfrak p\in X:f\notin\mathfrak p\}$.
 - [Unit-additivity modulo a nil ideal](unit-additivity-modulo-a-nil-ideal.md) — invariance under reduction of the affine section rings.
 - [Unit-additive quotients from a reduced affine cover](quotients-from-a-reduced-affine-cover.md) — the ideals and quotient rings for the reduced case.
@@ -36,5 +36,5 @@ Epstein calls $R$ **locally unit-additive** when it satisfies these equivalent t
 
 ## Sources
 
-- Neil Epstein, [*Fundamental algebraic sets and locally unit-additive rings*](https://doi.org/10.1016/j.jpaa.2025.108112), *Journal of Pure and Applied Algebra* **229** (2025), no. 11, article 108112; Zbl 1582.14002. Locators for [arXiv:2502.20544v2](https://arxiv.org/abs/2502.20544v2): unit-additivity in §3.1, p. 6; Propositions 3.1 and 3.3, p. 7; Theorem 3.6 and its proof, pp. 8–10; Definition 3.7, p. 10.
+- Neil Epstein, [*Fundamental algebraic sets and locally unit-additive rings*](https://doi.org/10.1016/j.jpaa.2025.108112), *Journal of Pure and Applied Algebra* **229** (2025), no. 11, article 108112; Zbl 1582.14002. Locators for [arXiv:2502.20544v2](https://arxiv.org/abs/2502.20544v2): unit-additivity in §3.1, p. 6; Propositions 3.1 and 3.3, p. 7; Theorem 3.6 and its proof, pp. 8–10; Definition 3.7, p. 10 (not read; unverified).
 - Related: [When an abelian group algebra is unit-additive](https://github.com/facebookresearch/atlas-lean/blob/988eb6bed214e552235cd73d34dc4b76df2c5f76/graph/roadmap/Algebra/graded-structures/unit-additivity-of-abelian-group-algebras/group-algebra-test.md) is a global criterion for group algebras, not a local test on the spectrum of an arbitrary commutative ring.

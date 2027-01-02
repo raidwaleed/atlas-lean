@@ -15,6 +15,7 @@ public import Mathlib.Data.ZMod.Defs
 
 import Mathlib.Algebra.DualNumber
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.LinearCombination
 
@@ -139,10 +140,10 @@ theorem aroraGe_linearizedConstraint_ne_zero {q : ℕ} [Fact q.Prime] {n d : ℕ
     have hcv : θ (aroraGeCoeff d u v) =
         (map (θ : MvPolynomial (Fin n) (ZMod q) →+* DualNumber (ZMod q))
           (Polynomial.aeval L (aroraGePolynomial (ZMod q) d))).coeff v := (coeff_map _ _ _).symm
-    rw [map_mul, hcv, hmapP, mul_comm θL, coeff_C_mul, hθL', coeff_C_mul, coeff_sub, coeff_C,
-      coeff_X]
+    rw [map_mul, hcv, hmapP, mul_comm θL, coeff_C_mul, hθL', coeff_C_mul, MvPolynomial.coeff_sub,
+      coeff_C, coeff_X]
     simp only [θ, aeval_C, map_mul, map_sub, apply_ite (algebraMap (ZMod q) (DualNumber (ZMod q))),
-      map_zero, map_one]
+      map_zero, map_one, eq_comm (a := v)]
     ring
   have h0S : (0 : Fin n →₀ ℕ) ∈ S := by simp [S]
   have heS : Finsupp.single i 1 ∈ S := by simp [S]

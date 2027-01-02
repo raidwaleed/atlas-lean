@@ -46,7 +46,6 @@ variable [∀ Z : TopCat.{0}, HasSheafify (Opens.grothendieckTopology Z) (Module
   [ChartedSpace (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [IsManifold 𝓘(ℂ, TemperedDistributionSectionModels.ComplexCoordinates n) ∞ X]
   [ProjectiveComplexSource]
-  [HasSheafify (Opens.grothendieckTopology X) RingCat.{0}]
   [CompactSheafSource ℂ (TopCat.of X)] [IndSpaceSource (TopCat.of X)]
   [DifferentialBetaSource X (analyticCoefficients n X)]
   [CompactSheafSource ℂ (ProductSpace X)] [IndSpaceSource (ProductSpace X)]

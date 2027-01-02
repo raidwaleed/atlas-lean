@@ -262,13 +262,6 @@ private def count (ds : List ℕ) :=
       ((List.range 8).all (fun i ↦ s.testBit i == s.testBit (pm[i]?.getD 0)) ||
         (List.range 8).all (fun i ↦ s.testBit i != s.testBit (pm[i]?.getD 0)))
 
-private theorem cell :
-    ∀ j : Fin 4,
-      (List.range' 1 3).map (fun k ↦ ((shapes j).filter (fun d ↦ d ∣ k)).sum) =
-          ![[4, 8, 4], [5, 5, 8], [3, 5, 6], [6, 8, 6]] j ∧
-        count (shapes j) = ![16, 16, 8, 32] j :=
-  by decide +kernel
-
 private theorem localFactor (i : Fin 20) :
     letI : Fact (ps i).Prime := ⟨pp i⟩;
     ∃ L : List ((ZMod (ps i))[X]),

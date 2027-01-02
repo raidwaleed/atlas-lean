@@ -88,6 +88,11 @@ private lemma bdd_const {ι : Type*} (c : ℝ) : Bdd (fun _ : ι => c) := ⟨|c|
 private lemma bdd_of_mem {ι : Type*} {u : ι → ℝ} (h0 : ∀ i, 0 ≤ u i) (h1 : ∀ i, u i ≤ 1) :
     Bdd u := ⟨1, fun i => abs_le.2 ⟨by linarith [h0 i], h1 i⟩⟩
 
+/-- The real-valued indicator function of a decidable predicate `p` is bounded. -/
+private lemma bdd_ite {ι : Type*} (p : ι → Prop) [DecidablePred p] :
+    Bdd fun i => if p i then 1 else 0 :=
+  bdd_of_mem (fun _ => ite_nonneg zero_le_one le_rfl) fun _ => ite_le_one le_rfl zero_le_one
+
 private lemma Bdd.add {ι : Type*} {u v : ι → ℝ} (hu : Bdd u) (hv : Bdd v) :
     Bdd fun i => u i + v i := by
   obtain ⟨C, hC⟩ := hu
@@ -808,12 +813,8 @@ private lemma bound_half {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans.extrem
   have hf2 : Bdd fun p : ℤ × ℤ => f (p.1 + p.2) := hf.comp fun p : ℤ × ℤ => p.1 + p.2
   have hx : ∀ a, Bdd fun m => ξ a (φ m) := fun a => bdd_of_finite (ξ a) φ
   have hw : ∀ a, Bdd fun m => g a (φ m) := fun a => bdd_of_finite (g a) φ
-  have hξ0 : ∀ a c, 0 ≤ ξ a c := fun a c => by
-    simp only [ξ]
-    split_ifs <;> norm_num
-  have hξ1 : ∀ a c, ξ a c ≤ 1 := fun a c => by
-    simp only [ξ]
-    split_ifs <;> norm_num
+  have hξ0 : ∀ a c, 0 ≤ ξ a c := fun _ _ => ite_nonneg zero_le_one le_rfl
+  have hξ1 : ∀ a c, ξ a c ≤ 1 := fun _ _ => ite_le_one le_rfl zero_le_one
   have hb : ∀ a, Bdd fun p : ℤ × ℤ => ξ a (φ p.1) * g a (φ p.2) := fun a =>
     ((hx a).comp Prod.fst).mul ((hw a).comp Prod.snd)
   have hA : asym L f (fun p => g (φ p.1) (φ p.2)) =
@@ -871,45 +872,14 @@ private lemma asym_eq_zero {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans.extr
 /-- An invariant mean vanishes on indicators of finite intervals. -/
 private lemma mean_interval {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans) (k : ℕ) :
     L (fun m => if |m| ≤ (k : ℤ) then 1 else 0) = 0 := by
-  obtain ⟨hP, h1, -, -⟩ := id hL
-  let e : ℤ → ℤ → ℝ := fun a m => if m = a then 1 else 0
-  have he0 : ∀ a m, 0 ≤ e a m := fun a m => by
-    simp only [e]
-    split_ifs <;> norm_num
-  have he1 : ∀ a m, e a m ≤ 1 := fun a m => by
-    simp only [e]
-    split_ifs <;> norm_num
-  have he : ∀ a, Bdd (e a) := fun a => bdd_of_mem (he0 a) (he1 a)
-  have hshift : ∀ a, L (e a) = L (e 0) := by
-    intro a
-    rw [← shift_eq hL a (e a)]
-    congr 1
+  let u : ℤ → ℝ := fun m => if 0 ≤ m then 1 else 0
+  have hu : Bdd u := bdd_ite _
+  have e : (fun m : ℤ => if |m| ≤ (k : ℤ) then (1 : ℝ) else 0) =
+      fun m => u (m + k) - u (m + (-k - 1)) := by
     funext m
-    simp [e]
-  have hN : ∀ N : ℕ, N * L (e 0) ≤ 1 := by
-    intro N
-    have h := hP.mono (Bdd.sum (Finset.range N) fun a : ℕ => he a) (bdd_const 1) fun m => by
-      have : ∑ a ∈ Finset.range N, e a m = ∑ a ∈ Finset.range N, if m = (a : ℤ) then 1 else 0 :=
-        rfl
-      rw [this, Finset.sum_boole]
-      have hc : ((Finset.range N).filter fun a : ℕ => m = (a : ℤ)).card ≤ 1 :=
-        Finset.card_le_one.2 fun a ha b hb => by
-          simp only [Finset.mem_filter] at ha hb
-          omega
-      exact_mod_cast hc
-    rw [hP.sum _ fun a : ℕ => he a, h1] at h
-    simpa [hshift] using h
-  have h0 : L (e 0) = 0 := by
-    refine le_antisymm (le_of_not_gt fun hpos => ?_) (hP.nonneg (he 0) (he0 0))
-    obtain ⟨N, hN'⟩ := exists_nat_gt (1 / L (e 0))
-    rw [div_lt_iff₀ hpos] at hN'
-    exact absurd (hN N) (not_le.2 hN')
-  have hs : (fun m : ℤ => if |m| ≤ (k : ℤ) then (1 : ℝ) else 0) =
-      fun m => ∑ a ∈ Finset.Icc (-(k : ℤ)) k, e a m := by
-    funext m
-    simp [e, abs_le]
-  rw [hs, hP.sum _ he]
-  simp [hshift, h0]
+    simp only [u, abs_le]
+    split_ifs <;> first | omega | norm_num
+  rw [e, hL.1.sub (hu.comp _) (hu.comp _), shift_eq hL, shift_eq hL, sub_self]
 
 open scoped Classical in
 /-- The part of `A` seen from `m` in the window of radius `k`. -/
@@ -941,20 +911,12 @@ private lemma tendsto_bad {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans.extre
     ∀ c : ℤ, (k : ℤ) < |c| → |c| ≤ j → pat A k c = σ → c + n ∉ A
   let x : Finset ℤ → ℤ → ℝ := fun σ m => if pat A k m = σ then 1 else 0
   let y : Finset ℤ → ℕ → ℤ → ℝ := fun σ j n => if N σ j n then 1 else 0
-  have hx0 : ∀ σ m, 0 ≤ x σ m := fun σ m => by
-    simp only [x]
-    split_ifs <;> norm_num
-  have hx1 : ∀ σ m, x σ m ≤ 1 := fun σ m => by
-    simp only [x]
-    split_ifs <;> norm_num
-  have hy0 : ∀ σ j n, 0 ≤ y σ j n := fun σ j n => by
-    simp only [y]
-    split_ifs <;> norm_num
-  have hy1 : ∀ σ j n, y σ j n ≤ 1 := fun σ j n => by
-    simp only [y]
-    split_ifs <;> norm_num
-  have hx : ∀ σ, Bdd (x σ) := fun σ => bdd_of_mem (hx0 σ) (hx1 σ)
-  have hy : ∀ σ j, Bdd (y σ j) := fun σ j => bdd_of_mem (hy0 σ j) (hy1 σ j)
+  have hx0 : ∀ σ m, 0 ≤ x σ m := fun _ _ => ite_nonneg zero_le_one le_rfl
+  have hx1 : ∀ σ m, x σ m ≤ 1 := fun _ _ => ite_le_one le_rfl zero_le_one
+  have hy0 : ∀ σ j n, 0 ≤ y σ j n := fun _ _ _ => ite_nonneg zero_le_one le_rfl
+  have hy1 : ∀ σ j n, y σ j n ≤ 1 := fun _ _ _ => ite_le_one le_rfl zero_le_one
+  have hx : ∀ σ, Bdd (x σ) := fun _ => bdd_ite _
+  have hy : ∀ σ j, Bdd (y σ j) := fun _ _ => bdd_ite _
   have hxy : ∀ σ j, Bdd fun p : ℤ × ℤ => x σ p.1 * y σ j p.2 := fun σ j =>
     ((hx σ).comp Prod.fst).mul ((hy σ j).comp Prod.snd)
   have hyx : ∀ σ j, Bdd fun p : ℤ × ℤ => x σ p.2 * y σ j p.1 := fun σ j =>
@@ -966,8 +928,7 @@ private lemma tendsto_bad {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans.extre
     by_cases h : N σ j n
     · have h' : N σ i n := fun c hc hci => h c hc (hci.trans (by exact_mod_cast hij))
       simp [h, h']
-    · rw [ite_eq_right h]
-      split_ifs <;> norm_num
+    · exact (ite_eq_right h).trans_le (hy0 σ i n)
   have hbelow : ∀ σ, BddBelow (Set.range fun j => L (y σ j)) := fun σ =>
     ⟨0, by
       rintro _ ⟨j, rfl⟩
@@ -981,8 +942,7 @@ private lemma tendsto_bad {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans.extre
       mul_nonneg (hf0 _) (mul_nonneg (hx0 _ _) (hy0 _ _ _))) (fun j => ?_) hlim
     set η := L (y σ j) - ⨅ i, L (y σ i) with hη
     have hη0 : 0 ≤ η := sub_nonneg.2 (ciInf_le (hbelow σ) j)
-    have hint : Bdd fun m : ℤ => if |m| ≤ (k : ℤ) then (1 : ℝ) else 0 :=
-      bdd_of_mem (fun m => by split_ifs <;> norm_num) (fun m => by split_ifs <;> norm_num)
+    have hint : Bdd fun m : ℤ => if |m| ≤ (k : ℤ) then (1 : ℝ) else 0 := bdd_ite _
     have hbound : ∀ m, L (fun n => f (m + n) * (x σ m * y σ j n)) ≤
         (if |m| ≤ (k : ℤ) then (1 : ℝ) else 0) + η := by
       intro m
@@ -1084,12 +1044,8 @@ private lemma exists_pairs {L : (ℤ → ℝ) → ℝ} (hL : L ∈ invMeans.extr
     simp only [prodL, this]
     rw [hP.const, h1, mul_one]
   let W : ℕ → ℕ → ℤ × ℤ → ℝ := fun k j p => if Bad A k j p then 1 else 0
-  have hW0 : ∀ k j p, 0 ≤ W k j p := fun k j p => by
-    simp only [W]
-    split_ifs <;> norm_num
-  have hW : ∀ k j, Bdd (W k j) := fun k j => bdd_of_mem (hW0 k j) fun p => by
-    simp only [W]
-    split_ifs <;> norm_num
+  have hW0 : ∀ k j p, 0 ≤ W k j p := fun _ _ _ => ite_nonneg zero_le_one le_rfl
+  have hW : ∀ k j, Bdd (W k j) := fun _ _ => bdd_ite _
   have hj : ∀ k : ℕ, ∃ j : ℕ, prodL L (fun p => f (p.1 + p.2) * W k j p) +
       prodL L (fun p => f (p.1 + p.2) * W k j p.swap) < δ / 4 * (1 / 2) ^ k := by
     intro k

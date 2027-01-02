@@ -25,5 +25,5 @@ Follow the rational-time construction for [Kingman's coalescent on the natural n
 
 ## Sources
 
-- J. Pitman, "Coalescents with multiple collisions", Annals of Probability 27 (1999), 1870–1902, <https://doi.org/10.1214/aop/1022874819>.
+- J. Pitman, "Coalescents with multiple collisions", Annals of Probability 27 (1999), 1870–1902, Section 2.1, equations (5)–(6), pp. 1873–1874, <https://doi.org/10.1214/aop/1022874819>.
 - N. Berestycki, *Recent progress in coalescent theory*, Ensaios Matemáticos 16, Sociedade Brasileira de Matemática (2009), preprint <https://arxiv.org/abs/0909.3985>, Section 3.1, Definitions 3.1 and 3.2 and the sentence between them.

@@ -41,6 +41,12 @@ a normalized newform is determined by its eigenvalues for the $T_p$, $p \nmid N$
 definition to Atkin and Lehner when $\varepsilon = 1$, and to Deligne, Li and Miyake in general (§1.7); the operators are
 their (1.6.1) and (1.6.2).
 
+## Proof sketch
+
+For $p\mid N$, Li shows that $f|U_p$ satisfies the same eigenvalue equations as $f$ for the
+  $T_\ell$, $\ell \nmid N$, so that $f|U_p - a_p f$, whose first coefficient is $0$, is old by her Theorem 2, and is then $0$,
+  as a newform has the eigenvalues of no nonzero old form (pp. 294–295, with Lemma 1, p. 287).
+
 ## Depends on
 
 - [Modular forms of type (k, ε) on Γ₀(N)](../../modular-forms-of-type-k-epsilon.md), for cusp forms of type $(k, \varepsilon)$ and the operators $T_p$

@@ -8,14 +8,9 @@ If $\langle W\rangle$ is nonempty, then there is a Borel probability measure $\m
 
 This is the multidimensional Krylov–Bogolyubov argument. Starting from a point of $\langle W\rangle$, average its point masses over larger and larger centered boxes in $\mathbb Z^D$. A weak limit is supported on the closed subshift, and translating a box changes only a boundary whose proportion tends to zero, so the limit is invariant under every translation.
 
-## Depends on
+## Proof sketch
 
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [Law of a random element](../../../Probability/foundations/probability-measures/probability-measure-map.md)
-
-## Proof depends on
-
-- [Probability measures carried by a compact set](../../../Dynamics/ergodic-theory/invariant-laws-and-extensions/is-compact-set-of-measure-eq-one.md): weak compactness supplies a cluster point of the box-averaged point masses while preserving support on the closed subshift
+By [Probability measures carried by a compact set](../../../Dynamics/ergodic-theory/invariant-laws-and-extensions/is-compact-set-of-measure-eq-one.md), weak compactness supplies a cluster point of the box-averaged point masses while preserving support on the closed subshift.
 
 ## Informally uses
 

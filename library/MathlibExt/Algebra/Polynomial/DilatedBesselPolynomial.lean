@@ -96,11 +96,7 @@ private theorem coeff_q (s r : ℕ) : (normalizedBesselPolynomial s).coeff r =
   simp [normalizedBesselPolynomial, coeff_X_pow]
 
 private theorem coeff_q_zero (s : ℕ) : (normalizedBesselPolynomial s).coeff 0 = 1 := by
-  have h1 : ((2 * s).factorial : ℝ) ≠ 0 := by positivity
-  have h2 : (s.factorial : ℝ) ≠ 0 := by positivity
-  rw [coeff_q, ite_eq_left s.zero_le]
-  simp
-  field_simp
+  simp [coeff_q, mul_comm, Nat.factorial_ne_zero]
 
 private theorem coeff_q_one (s : ℕ) : (normalizedBesselPolynomial (s + 1)).coeff 1 = 1 := by
   rw [coeff_q, ite_eq_left (by omega), show 2 * (s + 1) - 1 = 2 * s + 1 by omega,
@@ -123,30 +119,17 @@ private theorem q_succ_succ (n : ℕ) : normalizedBesselPolynomial (n + 2) =
   rcases lt_or_ge n k with h | h
   · simp [show ¬ k + 2 ≤ n + 2 by omega, show ¬ k + 2 ≤ n + 1 by omega, h.not_ge]
   obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le h
-  have f1 : (k + m + 2).factorial = (k + m + 2) * ((k + m + 1) * (k + m).factorial) := rfl
-  have f2 : (2 * (k + m + 2)).factorial = (2 * (k + m) + 4) * ((2 * (k + m) + 3) *
-    ((2 * (k + m) + 2) * ((2 * (k + m) + 1) * (2 * (k + m)).factorial))) := rfl
-  have f3 : (k + m + 1).factorial = (k + m + 1) * (k + m).factorial := rfl
-  have f4 : (2 * (k + m + 1)).factorial = (2 * (k + m) + 2) * ((2 * (k + m) + 1) *
-    (2 * (k + m)).factorial) := rfl
-  have f5 : (k + 2).factorial = (k + 2) * ((k + 1) * k.factorial) := rfl
-  have f6 : (2 * (k + m + 2) - (k + 2)).factorial = (k + 2 * m + 2) * ((k + 2 * m + 1) *
-    (k + 2 * m).factorial) := by
-    rw [show 2 * (k + m + 2) - (k + 2) = k + 2 * m + 1 + 1 by omega]; rfl
-  rw [ite_eq_left (show k + 2 ≤ k + m + 2 by omega), ite_eq_left (show k ≤ k + m by omega), f1,
-    f2, f5, f6, show 2 * (k + m) - k = k + 2 * m by omega, show k + m + 2 - (k + 2) = m by omega,
-    show k + m - k = m by omega]
-  rcases m with _ | m
-  · rw [ite_eq_right (show ¬ k + 2 ≤ k + 0 + 1 by omega)]
-    push_cast
-    field_simp
-    ring
-  · rw [ite_eq_left (show k + 2 ≤ k + (m + 1) + 1 by omega), f3, f4,
-      show 2 * (k + (m + 1) + 1) - (k + 2) = k + 2 * (m + 1) by omega,
-      show k + (m + 1) + 1 - (k + 2) = m by omega, Nat.factorial_succ m]
-    push_cast
-    field_simp
-    ring
+  rw [ite_eq_left (show k + 2 ≤ k + m + 2 by omega), ite_eq_left (Nat.le_add_right k m),
+    show 2 * (k + m + 2) - (k + 2) = k + 2 * m + 2 by omega,
+    show 2 * (k + m + 1) - (k + 2) = k + 2 * m by omega,
+    show 2 * (k + m) - k = k + 2 * m by omega, Nat.add_sub_add_right, Nat.add_sub_cancel_left]
+  simp only [show ∀ x : ℕ, x + 2 = x + 1 + 1 from fun _ => rfl, Nat.mul_succ,
+    Nat.factorial_succ]
+  cases m
+  case' zero => rw [ite_eq_right (by omega)]
+  case' succ m =>
+    rw [ite_eq_left (by omega), show k + (m + 1) + 1 - (k + 2) = m by omega, Nat.factorial_succ m]
+  all_goals push_cast; field_simp; ring
 
 -- `(1 + X) ^ N (1 + b X) ^ m`
 private noncomputable def gen (b : ℝ) (N m : ℕ) : ℝ[X] := (1 + X) ^ N * (1 + C b * X) ^ m
@@ -253,40 +236,33 @@ private theorem mul_shift (p j : ℕ) (a : ℝ) : a * shift (p + j) a j =
 private theorem sq_mul_shift₂ (p j : ℕ) (a : ℝ) : a ^ 2 * shift₂ (p + j) a j =
     a ^ j * (dfac j * dfac (p + 2) / dfac (p + j)) *
       ((1 - a) * (X ^ 2 * gen (1 - a) (p + j + 1) (p + 1)).coeff j) := by
-  rcases j with _ | _ | i
+  rcases j with _ | i
   · simp [shift₂]
-  · simp [shift₂, shift, coeff_X_pow_mul']
-  · rw [shift₂, shift, show p + (i + 1 + 1) = p + 1 + 1 + i by omega, dilationCoeff_eq,
-      coeff_X_pow_mul, dfac_succ (i + 1), dfac_succ i,
-      show p + 1 + 1 + i + 1 = p + 1 + i + 2 by omega]
-    push_cast
+  · rw [shift₂, sq a, mul_assoc, show p + (i + 1) = p + 1 + i by omega, mul_shift,
+      sq (X : ℝ[X]), mul_assoc X, coeff_X_mul, dfac_succ i, pow_succ]
     ring
+
+/-- For every natural number $n$ and real $a$, the connection coefficient just below the
+diagonal is $c_n^{(n+1)}(a) = a^n (n+2)(n+1)(1-a)/(2(2n+1))$. -/
+private theorem dilationCoeff_succ (n : ℕ) (a : ℝ) : dilationCoeff (n + 1) n a =
+    a ^ n * (n + 2) * (n + 1) * (1 - a) / (2 * (2 * n + 1)) := by
+  have h := dilationCoeff_eq 0 n a
+  rw [zero_add, add_comm 1 n, dfac_succ n, coeff_gen_zero, zero_add, Nat.choose_symm_add,
+    Nat.cast_choose_two, show dfac 1 = 1 by norm_num [dfac, Nat.factorial]] at h
+  rw [h]
+  have := (dfac_pos n).ne'
+  push_cast
+  field_simp
+  ring
 
 private theorem dilationCoeff_rec (n j : ℕ) (hj : j ≤ n + 2) (a : ℝ) :
     dilationCoeff (n + 2) j a = dilationCoeff (n + 1) j a +
       1 / ((2 * n + 1) * (2 * n + 3)) * a ^ 2 * (shift₂ n a j - shift n a j) := by
   rcases lt_or_ge n j with h | h
   · obtain rfl | rfl : j = n + 1 ∨ j = n + 2 := by omega
-    · have hn : dfac n ≠ 0 := (dfac_pos n).ne'
-      have h1 := dilationCoeff_eq 0 (n + 1) a
-      rw [show 0 + 1 + (n + 1) = n + 2 by omega, dfac_succ (n + 1), coeff_gen_zero,
-        show 0 + (n + 1) + 2 = n + 1 + 2 by omega, Nat.choose_symm_add, Nat.cast_choose_two] at h1
-      have h2 : a ^ 2 * shift₂ n a (n + 1) =
-          a ^ (n + 1) * ((n + 1) * n / 2 * (2 * n + 1)) * (1 - a) := by
-        rcases n with _ | m
-        · simp [shift₂, shift]
-        · rw [shift₂, shift, show m + 1 = 0 + 1 + m by omega, dilationCoeff_eq, coeff_gen_zero,
-            show 0 + 1 + m = m + 1 by omega, show 0 + m + 2 = m + 2 by omega, Nat.choose_symm_add,
-            Nat.cast_choose_two, dfac_succ m]
-          have := (dfac_pos m).ne'
-          simp [dfac]
-          field_simp
-          ring
-      rw [h1, dilationCoeff_self, mul_assoc _ (a ^ 2), mul_sub (a ^ 2), h2, shift,
-        dilationCoeff_self]
-      simp [dfac]
-      field_simp
-      ring
+    · rcases n with _ | m <;>
+        simp only [shift₂, shift, dilationCoeff_succ, dilationCoeff_self] <;>
+        push_cast <;> field_simp <;> ring
     · rw [dilationCoeff_self, dilationCoeff_of_lt (by omega), shift₂, shift, shift,
         dilationCoeff_self, dilationCoeff_of_lt (by omega)]
       field_simp
@@ -295,18 +271,11 @@ private theorem dilationCoeff_rec (n j : ℕ) (hj : j ≤ n + 2) (a : ℝ) :
     have hD := (dfac_pos (p + j)).ne'
     have h1 := dilationCoeff_eq (p + 1) j a
     have h2 := dilationCoeff_eq p j a
-    have h3 := mul_shift p j a
-    have h4 := sq_mul_shift₂ p j a
-    rw [show p + 1 + 1 + j = p + j + 1 + 1 by omega, dfac_succ (p + j + 1), dfac_succ (p + j),
-      dfac_succ (p + 1), show p + 1 + j + 2 = p + j + 3 by omega] at h1
-    rw [show p + 1 + j = p + j + 1 by omega, dfac_succ (p + j)] at h2
-    rw [dfac_succ (p + 1)] at h4
+    rw [Nat.add_right_comm (p + 1) 1 j, Nat.add_right_comm p 1 j] at h1
+    rw [Nat.add_right_comm p 1 j] at h2
+    rw [h1, h2, mul_assoc _ (a ^ 2), mul_sub (a ^ 2), sq_mul_shift₂, sq a, mul_assoc a a,
+      mul_shift, dfac_succ (p + j + 1), dfac_succ (p + j), dfac_succ (p + 1)]
     have key := gen_rec (1 - a) p j
-    rw [mul_assoc _ (a ^ 2), mul_sub (a ^ 2), h4, sq a, mul_assoc a a, h3, h1, h2]
-    generalize (gen _ (p + j + 3) _).coeff j = t₁ at *
-    generalize (gen _ (p + j + 2) _).coeff j = t₂ at *
-    generalize (X ^ 2 * _ : ℝ[X]).coeff j = t₃ at *
-    generalize (X * _ : ℝ[X]).coeff j = t₄ at *
     push_cast
     field_simp
     linear_combination a ^ j * dfac j * dfac (p + 1) * (1 - a) * (2 * (p + j) + 3) * key

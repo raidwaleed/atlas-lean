@@ -10,10 +10,6 @@ In particular a bounded adaptive probabilistic iteration whose body is replaced 
 
 Telescoping: replace the kernels one at a time; each replacement costs at most $\varepsilon_i$ because Markov kernels contract statistical distance.
 
-## Depends on
-
-- [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
-
 ## Sources
 
 - S. P. Vadhan, "Pseudorandomness", Foundations and Trends in Theoretical Computer Science 7(1-3), 2012.

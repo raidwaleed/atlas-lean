@@ -2,6 +2,9 @@
 
 Squarefree, k-free, k-full and powerful, smooth and rough numbers, highly composite numbers, integers with prescribed prime factors.
 
+Mathematics Subject Classification (MSC2020): 11N25.
+
+- [Integers with prescribed prime factors: core results](integers-with-prescribed-prime-core-results.md)
 - [Behrend sequences](behrend-sequences/README.md)
 - [Benelux pairs](benelux-pairs/README.md)
 - [Consecutive smooth numbers](consecutive-smooth-numbers/README.md)

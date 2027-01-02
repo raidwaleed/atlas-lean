@@ -29,4 +29,4 @@ Check the local intersection comparison against the source. Move the $k$ prescri
 
 ## Sources
 
-- T. Graber and R. Vakil, [*Hodge integrals and Hurwitz numbers via virtual localization*](https://doi.org/10.1023/A:1021791611677), *Compositio Mathematica* 135 (2003). Locators refer to [arXiv:math/0003028v1](https://arxiv.org/abs/math/0003028v1), the version read: §3.8 and Lemma 3.9 with its proof (pp. 6–8), and §4.1 (pp. 8–9) for the decomposition of $[M]^{\mathrm{vir}}$ over the components of $M$.
+- T. Graber and R. Vakil, [*Hodge integrals and Hurwitz numbers via virtual localization*](https://doi.org/10.1023/A:1021791611677), *Compositio Mathematica* 135 (2003). Locators refer to [arXiv:math/0003028v1](https://arxiv.org/abs/math/0003028v1), the version read: §3.8 and Lemma 3.9 with its proof (pp. 6–8), and §4.1 (pp. 8–9) for the decomposition of $[M]^{\mathrm{vir}}$ over the components of $M$. In the journal version: §2.1, p. 26; §§3.7–3.10, especially Lemma 3.9 and its proof, pp. 29–31.

@@ -13,6 +13,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.RepresentationTheory.Character
 import Mathlib.GroupTheory.Perm.Sign
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.DirectSum.Finite
 
 namespace MathlibExtTest.RepresentationTheory.RepresentationMultiplicity
 

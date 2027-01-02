@@ -9,6 +9,7 @@
 - [Periodic fertility and tied Lotka roots in discrete time](periodic-fertility-and-lotka-roots.md)
 - [Hamilton's force of selection on age-specific survival](hamiltons-force-of-selection-sensitivity-of-r-to-age-specific-survival.md)
 - [Sensitivity of the Lotka root to survival and fertility at one age](sensitivity-of-the-lotka-root-to-survival-and-fertility-at-one-age.md)
+- [Sensitivity of the Lotka root to bounded perturbations of mortality and fertility](sensitivity-of-the-lotka-root-to-bounded-perturbations.md)
 - [Keyfitz's life-table entropy and proportional changes in mortality](keyfitz-entropy-d-e0-d-h-e0-for-proportional-mortality-change.md)
 - [Exponential tilting of a half-line renewal equation](exponential-tilt-of-renewal-equation.md)
 - [Cumulative renewal function](cumulative-renewal-function.md)
@@ -17,7 +18,8 @@
 
 ## Cole's paradox
 
-- [Breeding-age profiles of annuals and immortal perennials](annual-and-perennial-breeding-profiles.md)
+- [Age recursion for a normalized immortal perennial profile](age-recursion-for-a-normalized-immortal-perennial-profile.md)
+- [Unique breeding profiles for the annual and the immortal perennial](unique-breeding-profiles-for-the-annual-and-the-immortal-perennial.md)
 - [Charnov–Schaffer comparison with juvenile and adult survival](juvenile-and-adult-survival-comparison.md)
 
 With annual breeding from age one and no mortality except the annual's death after breeding,

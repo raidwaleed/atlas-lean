@@ -15,6 +15,6 @@ Source: Mathlib, [`MulAction.toEndHom`](https://github.com/leanprover-community/
 
 ## In Mathlib
 
-- [The corresponding action on the opposite type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/Opposite.lean#L45 "MulOpposite.instMulAction")
-- [Transporting a monoid action across a bijection](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Action/TransferInstance.lean#L30 "Equiv.mulAction")
-- [Evaluation of an additive monoid endomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/End.lean#L69 "AddMonoid.End.smul_def")
+- [The corresponding action on the opposite type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Action/Opposite.lean#L52 "MulOpposite.instMulAction")
+- [Transporting a monoid action across a bijection](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Action/TransferInstance.lean#L30 "Equiv.mulAction")
+- [Evaluation of an additive monoid endomorphism](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/End.lean#L75 "AddMonoid.End.smul_def")

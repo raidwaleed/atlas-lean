@@ -21,11 +21,11 @@ open Finset Polynomial UniqueFactorizationMonoid
 
 namespace MetaMathlibExt.FiniteFieldLine
 
-variable {K : Type} [Field K] [Fintype K] [DecidableEq K]
+variable {K : Type*} [Field K] [Fintype K] [DecidableEq K]
 
 /-- Monic irreducibles over `K` whose degrees divide the positive integer `m`, with the
 empty set at zero. -/
-@[expose] public noncomputable def primeSlice (K : Type) [Field K] [Fintype K] [DecidableEq K]
+@[expose] public noncomputable def primeSlice (K : Type*) [Field K] [Fintype K] [DecidableEq K]
     (m : ℕ) : Finset K[X] :=
   by classical exact (m.divisors.biUnion (fixedDegreeMonic K)).filter Irreducible
 
@@ -241,12 +241,14 @@ private lemma root_recurrence (s : Multiset ℂ) (m : ℕ) :
         simpa only [u, neg_mul, sum_neg_distrib, neg_neg] using congrArg Neg.neg hu, hsucc]
     ring
 
-/-- If the degree sums of a multiplicative weight vanish from `n` onwards, its positive
-prime power moments are negatives of power sums of at most `n - 1` complex numbers. -/
-public theorem exists_spectrum (w : K[X] →* ℂ) {n : ℕ}
+/-- If degree sums of a multiplicative weight over a finite field vanish from `n` onwards,
+their generating polynomial is a product of at most `n - 1` factors `1 - z X`. The positive
+prime power moments are the negatives of the corresponding power sums of the `z`. -/
+public theorem exists_spectrum_with_coeff (w : K[X] →* ℂ) {n : ℕ}
     (h : ∀ j ≥ n, sliceSum w j = 0) :
-    ∃ s : Multiset ℂ, s.card ≤ n - 1 ∧ ∀ m : ℕ, 0 < m →
-      moment w m = -(s.map (· ^ m)).sum := by
+    ∃ s : Multiset ℂ, s.card ≤ n - 1 ∧
+      (∀ i, (s.map (fun z => 1 - C z * X)).prod.coeff i = sliceSum w i) ∧
+      ∀ m : ℕ, 0 < m → moment w m = -(s.map (· ^ m)).sum := by
   let f : ℂ[X] := ∑ i ∈ range n, C (sliceSum w i) * X ^ i
   have hf (i : ℕ) : f.coeff i = sliceSum w i := by
     simp only [f, finsetSum_coeff, coeff_C_mul_X_pow, sum_ite_eq, mem_range]
@@ -256,7 +258,9 @@ public theorem exists_spectrum (w : K[X] →* ℂ) {n : ℕ}
   have hd : f.natDegree ≤ n - 1 := natDegree_le_iff_coeff_eq_zero.mpr fun i hi =>
     (hf i).trans (h _ (by omega))
   obtain ⟨s, hs, he⟩ := split_factors f ((hf 0).trans (sliceSum_zero _))
-  refine ⟨s, hs.trans hd, ?_⟩
+  refine ⟨s, hs.trans hd, ?_, ?_⟩
+  · change ∀ i, (factors s).coeff i = sliceSum w i
+    rwa [← he]
   intro m
   induction m using Nat.strong_induction_on with
   | ind m ih =>
@@ -272,5 +276,14 @@ public theorem exists_spectrum (w : K[X] →* ℂ) {n : ℕ}
       rw [ih _ (Nat.succ_lt_succ (mem_range.mp hi)) (Nat.succ_pos _)]
     rw [hsum] at hh
     exact add_left_cancel hh
+
+/-- If the degree sums of a multiplicative weight vanish from `n` onwards, its positive
+prime power moments are negatives of power sums of at most `n - 1` complex numbers. -/
+public theorem exists_spectrum (w : K[X] →* ℂ) {n : ℕ}
+    (h : ∀ j ≥ n, sliceSum w j = 0) :
+    ∃ s : Multiset ℂ, s.card ≤ n - 1 ∧ ∀ m : ℕ, 0 < m →
+      moment w m = -(s.map (· ^ m)).sum := by
+  obtain ⟨s, hs, _, hm⟩ := exists_spectrum_with_coeff w h
+  exact ⟨s, hs, hm⟩
 
 end MetaMathlibExt.FiniteFieldLine

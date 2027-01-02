@@ -74,7 +74,7 @@ theorem IsFractionallyParetoOptimal.isParetoOptimal [Fintype γ] [DecidableEq ι
   rintro ⟨B, hle, i, hlt⟩
   have hB (j : ι) :
       ∑ o, (Convexity.StdSimplex.single (R := ℝ) (B o)).weights j * v j o = value v B j := by
-    simp [value, bundleValue, bundle, Finset.sum_filter, Finsupp.single_apply]
+    simp [value, bundleValue, bundle, Finset.sum_filter, Finsupp.single_apply, eq_comm]
   exact h ⟨fun o => .single (B o), fun j => (hle j).trans_eq (hB j).symm,
     i, hlt.trans_eq (hB i).symm⟩
 

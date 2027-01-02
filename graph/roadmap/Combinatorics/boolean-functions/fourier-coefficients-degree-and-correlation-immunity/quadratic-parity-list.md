@@ -1,11 +1,13 @@
 # Exact parity list size for a binary quadratic phase
 
-Let $f$ be a sign table on $n$ bits such that for every shift $y$ the function
+Let $f$ be a real function on $n$ bits such that for every shift $y$ the function
 $x\mapsto f(x)f(xy)$ is a signed parity, where multiplication of words means multiplying
 their signs coordinatewise. This is the translation-derivative condition of a quadratic
-phase. Let $R$ be the directions where that derivative is constant over all $x$. Each
-nonzero uniform parity correlation has square $|R|/2^n$. In particular the number of
-parities having nonzero correlation with $f$, times $|R|$, is exactly $2^n$.
+phase. It already forces $f$ to be a sign table: at the identity shift it gives
+$f(x)^2=\pm1$, hence $f(x)^2=1$. Let $R$ be the directions where that derivative is
+constant over all $x$. Each nonzero uniform parity correlation has square $|R|/2^n$. In
+particular the number of parities having nonzero correlation with $f$, times $|R|$, is exactly
+$2^n$.
 
 ## Sources
 

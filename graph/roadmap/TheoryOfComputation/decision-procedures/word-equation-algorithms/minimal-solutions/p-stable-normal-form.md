@@ -10,6 +10,10 @@ Let $A$ be an alphabet and $p \in A^+$ a primitive word. The $p$-stable normal f
 
 Every word has a $p$-stable normal form, and it is unique: two $p$-stable normal forms $(u_0, \alpha_1, \dots, u_k)$ and $(v_0, \beta_1, \dots, v_\ell)$ of the same word have $k = \ell$, $u_i = v_i$ and $\alpha_i = \beta_i$ for all $i$.
 
+## Proof sketch
+
+The definition is the source's Definition 2.6 and uniqueness its Proposition 2.7, proved by induction on $k$: minimality forces $k = \ell$; comparing the shorter of $u_0, v_0$ with the other and using that a primitive word $p$ occurs in $p^2$ only as a prefix or a suffix gives $u_0 = v_0$, then $\alpha_1 = \beta_1$, and the rest is the normal form of the remaining suffix. The occurrence fact is the statement that nontrivial rotations move a primitive word: if $p^2 = x p y$ with $x, y$ nonempty, then $p = x t$ with $|t| = |y|$ and the occurrence reads $p = t x$, a nontrivial rotation of $p$.
+
 ## Depends on
 
 - [Primitive word](../../../../Combinatorics/combinatorics-on-words/finite-words/lyndon-and-primitive-words/is-primitive-word.md)

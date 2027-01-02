@@ -33,7 +33,7 @@ trajectories and runs in polynomial time with polynomially many calls to MLE and
 
 ## Proof depends on
 
-- [Regret of LSVI-UCB in linear MDPs](regret-of-lsvi-ucb-in-linear-mdps.md)
+- [Regret of LSVI-UCB in linear MDPs](lsvi-ucb-regret-bound/regret-of-lsvi-ucb-in-linear-mdps.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 - [Maximum likelihood over a finite class of conditional densities with adaptive covariates](maximum-likelihood-over-a-finite-class-of-conditional-densities.md)
 - [One-step-back bound for expectations in a low-rank MDP](one-step-back-bound-in-a-low-rank-mdp.md)

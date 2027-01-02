@@ -181,7 +181,7 @@ local instance : HasCokernel eta := HomologicalComplex.hasCokernel_of_hasCokerne
 local instance : HasKernel epsilon := HomologicalComplex.hasKernel_of_hasKernel_f epsilon
 
 private abbrev comparison := Cochain.cokernelKernelHomComplexIso eta epsilon
-private abbrev quotientMap := cokernel.map eta eta sourceChange sourceChange source_square
+private abbrev quotientMap := cokernel.map eta eta sourceChange sourceChange source_square.symm
 private abbrev kernelMap :=
   kernel.map epsilon epsilon targetChange targetQuotientChange target_square
 

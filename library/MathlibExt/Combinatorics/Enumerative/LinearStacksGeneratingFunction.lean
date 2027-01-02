@@ -66,6 +66,7 @@ import Mathlib.Topology.Order.IntermediateValue
 import MathlibExt.Analysis.Complex.Wiman
 import MathlibExt.Data.Nat.Choose.CentralBinomWallisBounds
 meta import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Generating functions of linear stacks

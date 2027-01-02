@@ -1020,7 +1020,7 @@ namespace MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 open _root_.AlgebraicGeometry _root_.AlgebraicGeometry.Scheme.Modules
 
 -- `IsLineBundle.moduleTensor` transported along `moduleTensor X L M ≅ L ⊗ M`.
-private theorem IsLineBundle.tensor {X : AlgebraicGeometry.Scheme.{u}}
+public theorem IsLineBundle.tensor {X : AlgebraicGeometry.Scheme.{u}}
     {L M : X.Modules} (hL : IsLineBundle L)
     (hM : IsLineBundle M) :
     IsLineBundle (L ⊗ M) := by

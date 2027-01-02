@@ -399,12 +399,6 @@ private theorem TT_Pw_le_of_Cen (s : ℝ) (hs : 0 ≤ s) {x : RS} (hx : Dm x) (h
   rw [← TT_Pw_smul s (by positivity) Dm_ee]
   exact TT_Pw_anti s hs (Dm_ee.smul (by positivity)) (hc.smul_ee_le h0)
 
-private theorem le_TT_Pw (s : ℝ) (hs : 0 ≤ s) {x : RS} (hx : Dm x) :
-    ENNReal.ofReal ((2 * dd x) ^ (-s)) * TT (Pw s) ee ≤ TT (Pw s) x := by
-  have h0 := hx.dd_pos
-  rw [← TT_Pw_smul s (by positivity) Dm_ee]
-  exact TT_Pw_anti s hs hx hx.le_smul_ee
-
 private theorem TT_Pw_three (x : RS) (hx : Dm x) : TT (Pw 3) x ≠ ∞ := by
   let G : RS → ℝ≥0∞ := fun x => ENNReal.ofReal (32 / (x.1 0 * x.1 1 * x.1 2))
   refine ne_top_of_le_ne_top (b := G x) ENNReal.ofReal_ne_top (TT_le (S := Dm) (fun x h i => h.ch

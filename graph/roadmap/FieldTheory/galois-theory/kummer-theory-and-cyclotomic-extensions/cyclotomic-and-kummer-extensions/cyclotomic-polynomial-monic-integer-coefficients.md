@@ -4,17 +4,11 @@ For every integer $n \ge 1$, the $n$-th cyclotomic polynomial $\Phi_n$ is monic 
 degree $\varphi(n)$, where $\varphi$ is [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md),
 and all of its coefficients are integers: $\Phi_n \in \mathbb{Z}[X]$.
 
-## Depends on
+## Proof sketch
 
-- [Modified cyclotomic polynomial over an integral domain](cyclotomic-polynomial.md)
-- [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
+[$e^{2\pi i/n}$ is a primitive n-th root of unity](../../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta-is-primitive-root.md), whose powers form the cyclic group of all $n$-th roots of unity in $\mathbb C$. By [Elements of a given order in a finite cyclic group](../../../../GroupTheory/orders-and-spectra/counts-of-elements-of-each-order/cyclic-order-count.md), applied to order $n$, the product defining $\Phi_n$ has one linear factor for each of the $\varphi(n)$ generators.
 
-## Proof depends on
-
-- [$e^{2\pi i/n}$ is a primitive n-th root of unity](../../../../LinearAlgebra/special-matrices/circulant-matrices/the-fourier-matrix/zeta-is-primitive-root.md), whose powers form the cyclic group of all $n$-th roots of unity in $\mathbb C$.
-- [Elements of a given order in a finite cyclic group](../../../../GroupTheory/orders-and-spectra/counts-of-elements-of-each-order/cyclic-order-count.md), applied to order $n$: the product defining $\Phi_n$ has one linear factor for each of the $\varphi(n)$ generators.
-- [$X^n - 1$ is the product of the cyclotomic polynomials $\Phi_d$ over the divisors $d$ of $n$](x-pow-sub-one-eq-prod-cyclotomic.md), so that $\Phi_n$ is a monic factor of $X^n - 1$ in $\mathbb{Q}[X]$
-- [Monic factors of a monic integer polynomial have integer coefficients](monic-factors-of-monic-integer-polynomials.md)
+[$X^n - 1$ is the product of the cyclotomic polynomials $\Phi_d$ over the divisors $d$ of $n$](x-pow-sub-one-eq-prod-cyclotomic.md), so that $\Phi_n$ is a monic factor of $X^n - 1$ in $\mathbb{Q}[X]$, and [monic factors of a monic integer polynomial have integer coefficients](monic-factors-of-monic-integer-polynomials.md).
 
 ## Sources
 

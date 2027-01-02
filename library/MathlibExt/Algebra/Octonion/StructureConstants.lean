@@ -97,18 +97,6 @@ def structureConstant (p q k : BitVec 3) : Int :=
 private theorem basisSign_eq_sourceSigma (p q : BitVec 3) :
     basisSign p q = sourceSigma (sourceBlock p) (sourceBlock q) := rfl
 
-private theorem structureConstant_eq_sourcePsi (p q k : BitVec 3) :
-    structureConstant p q k =
-      sourcePsi (sourceBlock k) (sourceBlock p) (sourceBlock q) := by
-  unfold structureConstant sourcePsi
-  rw [basisSign_eq_sourceSigma]
-  have hx := sourceXor_eq_iff p q k
-  by_cases h : p ^^^ q = k
-  · simp only [h, hx.mpr h, ite_true]
-  · have hs : sourceXor (sourceBlock p) (sourceBlock q) ≠ sourceBlock k :=
-      fun h' => h (hx.mp h')
-    simp only [h, hs, ite_false]
-
 /-- Every basis multiplication sign squares to one. -/
 @[simp] theorem basisSign_mul_self (p q : BitVec 3) :
     basisSign p q * basisSign p q = 1 := by

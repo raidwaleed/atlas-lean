@@ -23,7 +23,7 @@ $$\alpha_i^{(k)} = \alpha_i^{(k-1)} + \ln\frac{P^{(k-1)}(x_m)}{P^{(k-1)}(x_i)} -
 
 so the classifier is fitted only once.
 
-## Expansion
+## Proof sketch
 
 For fixed $P$, $J(P, Q^*) - J(P, Q) = \int P(y) \, \mathrm{KL}\bigl(Q^*(\cdot \mid y) \,\|\, Q(\cdot \mid y)\bigr)\, dy \ge 0$, which gives the posterior as maximizer and identifies the maximum with the mutual information; hence the double maximum equals the capacity. For fixed $Q$, $J = \sum_i P(x_i)(D_i - \ln P(x_i))$ is a concave function on the simplex, and a Lagrange multiplier for $\sum_i P(x_i) = 1$ yields the softmax of the $D_i$. Monotone increase of $J$ along the alternation and Arimoto's convergence argument carry over from discrete to continuous outputs. The intercept update holds because changing the prior multiplies posterior odds $Q(x_i \mid y)/Q(x_m \mid y)$ by the ratio of prior odds while leaving the likelihood ratio, captured by the slope coefficients, unchanged. Classifier-based estimation avoids density estimation in high dimension, which is what makes the method usable on multivariate single-cell measurements.
 

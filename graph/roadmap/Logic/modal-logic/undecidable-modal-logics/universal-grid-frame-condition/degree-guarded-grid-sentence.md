@@ -12,16 +12,6 @@ Unfolded, a [frame](../../standard-translation-of-modal-logic/frame-structure.md
 
 The source's claims beyond the statement above. Michaliszyn, Otop and Witkowski display $\Gamma$ without a quantifier prefix (p. 145), under their convention that a universal formula may be written without its quantifier prefix, as in $xRx$ for $\forall x.xRx$ (p. 144).
 
-## Depends on
-
-- [First-order language of Kripke frames](../../standard-translation-of-modal-logic/frame-language.md)
-- [A frame as a first-order structure](../../standard-translation-of-modal-logic/frame-structure.md)
-- [Degree-guarded transitivity and grid clauses](../elementary-modal-logics/degree-guarded-frame-clauses.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Michaliszyn and J. Otop, "Decidable Elementary Modal Logics", in *2012 27th Annual IEEE Symposium on Logic in Computer Science (LICS 2012)*, IEEE, 2012, pp. 491–500, <https://doi.org/10.1109/LICS.2012.59>; read in the authors' copy (10 unnumbered pages): Section VIII, p. 9 of that copy, the abbreviation $\deg_{\ge k}$ and the formula $\Gamma$.

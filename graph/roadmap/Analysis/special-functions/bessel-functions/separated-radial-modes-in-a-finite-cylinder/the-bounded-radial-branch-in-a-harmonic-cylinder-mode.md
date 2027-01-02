@@ -36,7 +36,7 @@ for a unique nonzero real constant $C$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): rescale the second-kind equation by $x=\sqrt\beta\,r$.
 - [Wronskian](../../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian.md): for a second solution $H$ use $W(F,H)=FH'-F'H$.
 - [Derivative of a product of functions with values in a normed algebra](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): the radial equation gives $(rW(F,H))'=0$.
-- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): use compact subintervals of $(0,a)$ for the weighted Wronskian and, when it vanishes, the ratio $H/F$.
+- [A function with zero derivative within a closed interval is constant on that interval](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): use compact subintervals of $(0,a)$ for the weighted Wronskian and, when it vanishes, the ratio $H/F$.
 
 ## Sources
 

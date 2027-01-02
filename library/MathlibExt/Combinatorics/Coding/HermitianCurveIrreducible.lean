@@ -124,6 +124,7 @@ public theorem irreducible_equation (K : Type*) [Field K] {q : ℕ} (hq : 2 ≤ 
   have hY : e' (C (MvPolynomial.X 0)) = C X := by
     simp only [e', mapEquiv_apply, map_C, RingEquiv.coe_toRingHom, AlgEquiv.coe_toRingEquiv,
       MvPolynomial.uniqueAlgEquiv_apply, MvPolynomial.eval₂_X]
+    simp
   have hX : e' X = X := map_X _
   simpa only [equation, map_sub, map_add, map_pow, hx, hy, hX, hY, C_add, C_pow] using
     (irreducible_in_X K hq).1

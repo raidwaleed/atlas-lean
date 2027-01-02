@@ -64,58 +64,27 @@ open Finset
 
 namespace MathlibExt.NumberTheory.EqualConsecutiveDivisorCounts
 
-/-- The valuation of `p ^ a` at the prime `p`. -/
-private lemma fact_pow_self {p a : ℕ} (hp : p.Prime) : (p ^ a).factorization p = a := by
-  rw [hp.factorization_pow, Finsupp.single_eq_same]
-
 /-- For nonzero `c`, a congruence modulo `p ^ L` preserves a valuation at a prime `p` below `L`. -/
 private lemma val_of_modEq {p L a c : ℕ} (hp : p.Prime) (hc : c ≠ 0)
     (hL : c.factorization p < L) (h : a ≡ c [MOD p ^ L]) :
     a.factorization p = c.factorization p := by
-  set v := c.factorization p with hv
-  have h1 : p ^ v ∣ c := Nat.ordProj_dvd c p
-  have h2 : ¬ p ^ (v + 1) ∣ c := Nat.pow_succ_factorization_not_dvd hc hp
-  have hd1 : p ^ v ∣ p ^ L := pow_dvd_pow p hL.le
-  have hd2 : p ^ (v + 1) ∣ p ^ L := pow_dvd_pow p hL
+  have hpL : p ^ L ≠ 0 := pow_ne_zero _ hp.ne_zero
   have ha : a ≠ 0 := by
     rintro rfl
-    exact h2 (hd2.trans (Nat.modEq_zero_iff_dvd.mp h.symm))
-  refine le_antisymm ?_ ((hp.pow_dvd_iff_le_factorization ha).mp ((h.dvd_iff hd1).mpr h1))
-  by_contra hlt
-  exact h2 ((h.dvd_iff hd2).mp ((hp.pow_dvd_iff_le_factorization ha).mpr (by omega)))
+    exact hL.not_ge ((hp.pow_dvd_iff_le_factorization hc).mp (Nat.modEq_zero_iff_dvd.mp h.symm))
+  have hg := congrArg (fun n ↦ n.factorization p) h.gcd_eq
+  simp only [Nat.factorization_gcd ha hpL, Nat.factorization_gcd hc hpL, Finsupp.inf_apply,
+    Nat.factorization_pow_self hp] at hg
+  omega
 
-/-- `d ∣ y` and `d ∣ z` with `y ≤ z` give `d ∣ z - y`. -/
-private lemma dvd_sub_of_le {d y z : ℕ} (hyz : y ≤ z) (hy : d ∣ y) (hz : d ∣ z) : d ∣ z - y :=
-  (Nat.dvd_add_right hy).mp (by rwa [Nat.add_sub_cancel' hyz])
-
-/-- For nonzero `y < z` with distinct valuations at a prime `p`, `z - y` has the smaller one. -/
-private lemma val_sub_of_ne {p y z : ℕ} (hp : p.Prime) (hy : y ≠ 0) (hyz : y < z)
-    (hne : y.factorization p ≠ z.factorization p) :
-    (z - y).factorization p = min (y.factorization p) (z.factorization p) := by
-  have hz : z ≠ 0 := by omega
-  have hd : z - y ≠ 0 := by omega
-  set a := y.factorization p with ha
-  set c := z.factorization p with hc
-  have hya : p ^ a ∣ y := Nat.ordProj_dvd y p
-  have hzc : p ^ c ∣ z := Nat.ordProj_dvd z p
-  have hy' : ¬ p ^ (a + 1) ∣ y := Nat.pow_succ_factorization_not_dvd hy hp
-  have hz' : ¬ p ^ (c + 1) ∣ z := Nat.pow_succ_factorization_not_dvd hz hp
-  have hmin : p ^ min a c ∣ z - y := dvd_sub_of_le hyz.le
-    ((pow_dvd_pow p (min_le_left a c)).trans hya) ((pow_dvd_pow p (min_le_right a c)).trans hzc)
-  refine le_antisymm ?_ ((hp.pow_dvd_iff_le_factorization hd).mp hmin)
-  by_contra hlt
-  have hs : p ^ (min a c + 1) ∣ z - y := (hp.pow_dvd_iff_le_factorization hd).mpr (by omega)
-  rcases lt_or_gt_of_ne hne with hac | hac
-  · rw [min_eq_left hac.le] at hs
-    apply hy'
-    have h1 : p ^ (a + 1) ∣ z := (pow_dvd_pow p hac).trans hzc
-    have h2 := dvd_sub_of_le (Nat.sub_le z y) hs h1
-    rwa [Nat.sub_sub_self hyz.le] at h2
-  · rw [min_eq_right hac.le] at hs
-    apply hz'
-    have h1 : p ^ (c + 1) ∣ y := (pow_dvd_pow p hac).trans hya
-    have h2 := dvd_add hs h1
-    rwa [Nat.sub_add_cancel hyz.le] at h2
+/-- For nonzero `y` and `g`, the smaller of `v_p(y)` and `v_p(g)` is the smaller of `v_p(y)` and
+`v_p(y + g)`, since `gcd(y, g) = gcd(y, y + g)`. -/
+private lemma min_val_add (p : ℕ) {y g : ℕ} (hy : y ≠ 0) (hg : g ≠ 0) :
+    min (y.factorization p) (g.factorization p) =
+      min (y.factorization p) ((y + g).factorization p) := by
+  have h := congrArg (fun n ↦ n.factorization p) (Nat.gcd_self_add_right y g).symm
+  simpa only [Nat.factorization_gcd hy hg, Nat.factorization_gcd hy (show y + g ≠ 0 by omega),
+    Finsupp.inf_apply] using h
 
 /-- Simultaneous congruences modulo the `L`-th powers of finitely many primes. -/
 private lemma crt_prime_powers (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) (L : ℕ) (t : ℕ → ℕ) :
@@ -125,11 +94,6 @@ private lemma crt_prime_powers (S : Finset ℕ) (hS : ∀ q ∈ S, q.Prime) (L :
     fun q hq q' hq' hne ↦ Nat.coprime_pow_primes L L (hS q hq) (hS q' hq') hne
   exact ⟨Nat.chineseRemainderOfFinset t (fun q ↦ q ^ L) S hs pp,
     (Nat.chineseRemainderOfFinset t (fun q ↦ q ^ L) S hs pp).2⟩
-
-/-- `(c + T * u) ≡ c` modulo `T`. -/
-private lemma add_mul_modEq (c T u : ℕ) : c + T * u ≡ c [MOD T] := by
-  unfold Nat.ModEq
-  rw [Nat.add_mul_mod_self_left]
 
 /-- Given a residue modulo `T` and finitely many primes `p > n` not dividing `T`, some number
 above any bound has that residue and avoids the classes of `v 0, …, v (n - 1)` modulo each of
@@ -157,12 +121,11 @@ private lemma exists_avoiding {T n : ℕ} (hT : 0 < T) (S : Finset ℕ)
   · have h1 : L + 1 ≤ M₀ * (L + 1) := Nat.le_mul_of_pos_left _ hMpos
     have h2 : M₀ * (L + 1) ≤ T * (M₀ * (L + 1)) := Nat.le_mul_of_pos_left _ hT
     omega
-  · exact (add_mul_modEq _ _ _).trans c₁.2.1
+  · exact (show c₁ + T * (M₀ * (L + 1)) ≡ c₁ [MOD T] by simp [Nat.ModEq]).trans c₁.2.1
   · intro p hp m hm hcm
     have hpM : p ∣ M₀ := dvd_prod_of_mem id hp
     have e1 : c₁ + T * (M₀ * (L + 1)) ≡ c₁ [MOD M₀] := by
-      rw [show T * (M₀ * (L + 1)) = M₀ * (T * (L + 1)) by ring]
-      exact add_mul_modEq _ _ _
+      simp [Nat.ModEq, Nat.mul_left_comm T]
     have e2 : c₁ + T * (M₀ * (L + 1)) ≡ a p [MOD p] :=
       ((e1.trans c₁.2.2).of_dvd hpM).trans (c₀.2 p hp)
     have e3 := e2.symm.trans hcm
@@ -261,7 +224,7 @@ private lemma shift_target {p : ℕ} (L u c : ℕ) (hp : 0 < p) :
     have : 1 ≤ p ^ L := Nat.one_le_pow _ _ hp
     nlinarith
   rw [Nat.sub_add_cancel (by omega), add_comm]
-  exact add_mul_modEq _ _ _
+  simp [Nat.ModEq]
 
 /-- The prescribed valuation of the `i`-th value at a designed prime `q`: ascending in `i` for
 `q ≤ k`, descending for `q > k`. -/
@@ -279,16 +242,17 @@ private lemma level_ne {k q i j : ℕ} (hij : i < j) (hj : j < k) :
 /-- For a prime `p > k` some `s` has `p ∤ s + h m` for every `m < k`. -/
 private lemma exists_avoid_residue {p k : ℕ} (hp : p.Prime) (hk : k < p) (h : ℕ → ℕ) :
     ∃ s : ℕ, ∀ m < k, ¬ p ∣ s + h m := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  have hc : ((range k).image fun m ↦ -((h m : ℕ) : ZMod p)).card <
-      (univ : Finset (ZMod p)).card := by
-    rw [card_univ, ZMod.card]
-    exact card_image_le.trans_lt (by rw [card_range]; exact hk)
-  obtain ⟨z, -, hz⟩ := exists_mem_notMem_of_card_lt_card hc
-  refine ⟨z.val, fun m hm hd ↦ hz (mem_image.mpr ⟨m, mem_range.mpr hm, ?_⟩)⟩
-  have h0 : ((z.val + h m : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hd
-  rw [Nat.cast_add, ZMod.natCast_zmod_val] at h0
-  exact (eq_neg_of_add_eq_zero_left h0).symm
+  obtain ⟨s, -, -, hs⟩ := exists_avoiding (n := k) one_pos {p} (by simp [hp, hp.ne_one, hk])
+    (fun m ↦ (p - 1) * h m) 0 0
+  refine ⟨s, fun m hm hd ↦ hs p (mem_singleton_self p) m hm (Nat.ModEq.add_right_cancel' (h m) ?_)⟩
+  rw [← Nat.succ_mul, Nat.succ_eq_add_one, Nat.sub_add_cancel hp.one_lt.le]
+  exact (Nat.modEq_zero_iff_dvd.mpr hd).trans (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right p _)).symm
+
+/-- There are infinitely many primes above `a`. -/
+private lemma infinite_primes_gt (a : ℕ) : {p : ℕ | p.Prime ∧ a < p}.Infinite :=
+  Set.infinite_of_forall_exists_gt fun n ↦ by
+    obtain ⟨p, hp, hpr⟩ := Nat.exists_infinite_primes (n + a + 1)
+    exact ⟨p, ⟨hpr, by omega⟩, by omega⟩
 
 /-- The local construction. For `k ≥ 2` and every `D` there are strictly increasing values
 `h 0 < ⋯ < h (k - 1)`, a number `b > 0` and a bound `B ≥ D, k, h i` such that, for `i < j < k`,
@@ -308,10 +272,7 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
   classical
   -- Designed primes: all primes up to `k`, and as many primes above `k`.
   set U := Nat.primesLE k with hU
-  obtain ⟨Dn, hDnsub, hDncard⟩ := (show {q : ℕ | q.Prime ∧ k < q}.Infinite from
-    Set.infinite_of_forall_exists_gt fun a ↦ by
-      obtain ⟨p, hp, hpr⟩ := Nat.exists_infinite_primes (a + k + 1)
-      exact ⟨p, ⟨hpr, by omega⟩, by omega⟩).exists_subset_card_eq U.card
+  obtain ⟨Dn, hDnsub, hDncard⟩ := (infinite_primes_gt k).exists_subset_card_eq U.card
   have hDn (q : ℕ) (hq : q ∈ Dn) : q.Prime ∧ k < q := hDnsub hq
   set Des := U ∪ Dn with hDes
   have hDesP (q : ℕ) (hq : q ∈ Des) : q.Prime := by
@@ -332,11 +293,8 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
   -- Residues realising the designed valuations, and separated values in these classes.
   choose ρ hρ using fun i ↦ crt_prime_powers Des hDesP k (fun q ↦ q ^ level k q i)
   obtain ⟨h, hmono, hhρ, hsep⟩ := separated_values hT0 hbig ρ k le_rfl
-  have hinj (i j : ℕ) (hi : i < k) (hj : j < k) (he : h i = h j) : i = j := by
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hlt
-    · exact (hmono i j hlt hj).ne he
-    · exact (hmono j i hlt hi).ne he.symm
+  have hinj : Set.InjOn h (Set.Iio k) :=
+    StrictMonoOn.injOn fun i _ j hj hij ↦ hmono i j hij hj
   set Λ := k + T + ∑ m ∈ range k, h m with hΛ
   have hhΛ (m : ℕ) (hm : m < k) : h m ≤ Λ := by
     have := single_le_sum (f := h) (fun _ _ ↦ Nat.zero_le _) (mem_range.mpr hm)
@@ -346,10 +304,7 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
     have h2 : q ^ k ≤ T := Nat.le_of_dvd hT0 (hqT q hq)
     omega
   -- Fresh primes, one for each index.
-  have hfinf : {p : ℕ | p.Prime ∧ Λ < p}.Infinite :=
-    Set.infinite_of_forall_exists_gt fun a ↦ by
-      obtain ⟨p, hp, hpr⟩ := Nat.exists_infinite_primes (a + Λ + 1)
-      exact ⟨p, ⟨hpr, by omega⟩, by omega⟩
+  have hfinf := infinite_primes_gt Λ
   set r : ℕ → ℕ := Nat.nth (fun p ↦ p.Prime ∧ Λ < p) with hr
   have hrP (l : ℕ) : (r l).Prime ∧ Λ < r l := Nat.nth_mem_of_infinite hfinf l
   have hrinj : Function.Injective r := Nat.nth_injective hfinf
@@ -416,9 +371,7 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
   have hbt (p : ℕ) (hp : p ∈ P) : b ≡ tgt p [MOD p ^ L] := by
     have hdv : p ^ L ∣ ∏ q ∈ P, q ^ L := dvd_prod_of_mem (fun q ↦ q ^ L) hp
     obtain ⟨t, ht⟩ := hdv
-    have : b ≡ b₀ [MOD p ^ L] := by
-      rw [hbdef, ht]
-      exact add_mul_modEq _ _ _
+    have : b ≡ b₀ [MOD p ^ L] := by simp [hbdef, ht, Nat.ModEq]
     exact this.trans (hb₀ p hp)
   -- Valuations at the designed primes.
   have hVdes (p : ℕ) (hp : p ∈ Des) (m : ℕ) (hm : m < k) :
@@ -433,7 +386,8 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
     have h3 : b + h m ≡ p ^ level k p m [MOD p ^ k] := by
       simpa using h1.add h2
     rw [val_of_modEq hpr (pow_ne_zero _ hpr.ne_zero)
-      (by rw [fact_pow_self hpr]; exact level_lt hm) h3, fact_pow_self hpr]
+      (by rw [Nat.factorization_pow_self hpr]; exact level_lt hm) h3,
+      Nat.factorization_pow_self hpr]
   -- Valuations at the fresh primes.
   have hVfr (l : ℕ) (hl : l < k) (m : ℕ) (hm : m < k) :
       (b + h m).factorization (r l) = if m = l then F l - 1 else 0 := by
@@ -449,7 +403,8 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
       exact this.trans (shift_target L (h l) _ hpr.pos)
     by_cases hml : m = l
     · rw [ite_eq_left hml, hml, val_of_modEq hpr (pow_ne_zero _ hpr.ne_zero)
-        (by rw [fact_pow_self hpr]; exact hFL l hl) h1, fact_pow_self hpr]
+        (by rw [Nat.factorization_pow_self hpr]; exact hFL l hl) h1,
+        Nat.factorization_pow_self hpr]
     · rw [ite_eq_right hml]
       apply Nat.factorization_eq_zero_of_not_dvd
       intro hdvd
@@ -457,7 +412,7 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
         (dvd_pow_self _ (by have := hF2 l; omega))
       have hc : h m ≡ h l [MOD r l] := Nat.ModEq.add_left_cancel' b
         ((Nat.modEq_zero_iff_dvd.mpr hdvd).trans (Nat.modEq_zero_iff_dvd.mpr hpl).symm)
-      exact hml (hinj m l hm hl (hc.eq_of_lt_of_lt (by have := hhΛ m hm; omega)
+      exact hml (hinj hm hl (hc.eq_of_lt_of_lt (by have := hhΛ m hm; omega)
         (by have := hhΛ l hl; omega)))
   -- Valuations at the remaining primes.
   have hpairP (p : ℕ) (hp : HasPair p) :
@@ -540,13 +495,15 @@ private theorem local_data (k D : ℕ) (hk : 2 ≤ k) :
     have hpg' : p ≤ h j - h i := Nat.le_of_dvd (by omega) hpg
     have hpP : p ∈ P := Nat.mem_primesLE.mpr
       ⟨hpg'.trans ((Nat.sub_le _ _).trans ((hhΛ j hj).trans hΛB)), hp⟩
-    have hsub : b + h j - (b + h i) = h j - h i := by omega
     by_cases hpD : p ∈ Des
     · have hne : (b + h i).factorization p ≠ (b + h j).factorization p := by
         rw [hVdes p hpD i (by omega), hVdes p hpD j hj]
         exact level_ne hij hj
-      rw [← hsub, val_sub_of_ne hp hb0' (by omega) hne]
-      exact min_le_left _ _
+      rw [show b + h j = b + h i + (h j - h i) by omega] at hne
+      have h1 := min_val_add p hb0' hg0
+      have h2 := min_val_add p hg0 hb0'
+      rw [add_comm (h j - h i)] at h2
+      omega
     · have hpFr : p ∉ Fr := by
         intro h'
         obtain ⟨l, -, rfl⟩ := mem_image.mp h'
@@ -751,16 +708,11 @@ over the others is at most `A + n C`. -/
 private lemma sum_select_le {n : ℕ} {S : Finset (Fin n)} (hs : S.card ≤ 1) {A C : ℝ}
     (hA : 0 ≤ A) (hC : 0 ≤ C) :
     (∑ i, if i ∈ S then A else C) ≤ A + n * C := by
-  rw [sum_ite, sum_const, sum_const, nsmul_eq_mul, nsmul_eq_mul]
-  have h1 : ((univ.filter (· ∈ S)).card : ℝ) ≤ 1 := by
-    have : (univ.filter (· ∈ S)).card ≤ S.card := by
-      rw [filter_mem_eq_inter, univ_inter]
-    exact_mod_cast this.trans hs
-  have h2 : ((univ.filter (fun i ↦ i ∉ S)).card : ℝ) ≤ n := by
-    have := card_filter_le (univ : Finset (Fin n)) (fun i ↦ i ∉ S)
-    rw [card_univ, Fintype.card_fin] at this
-    exact_mod_cast this
-  nlinarith
+  have hs' : (S.card : ℝ) ≤ 1 := by exact_mod_cast hs
+  calc (∑ i, if i ∈ S then A else C) ≤ ∑ i, ((if i ∈ S then A else 0) + C) :=
+        sum_le_sum fun i _ ↦ by split_ifs <;> linarith
+    _ = S.card * A + n * C := by simp [sum_add_distrib]
+    _ ≤ A + n * C := by linarith [mul_le_of_le_one_left hA hs']
 
 private lemma moment_estimate {r Y W : ℕ} {E : Finset ℕ} (hr : 0 < r) (hy : 1 < Y)
     (hz : 1 ≤ profileScale W Y)
@@ -943,14 +895,11 @@ private lemma respectsSlots_form {ι : Type*} [DecidableEq ι] (P : Finset ℕ)
     unfold FormOK
     generalize (adjoinShift hc a (h i) + (h j : ZMod (q * p))).val = c' at hcq hcp ⊢
     generalize (a + (h j : ZMod q)).val = c at hcq ⊢
-    by_cases heq : e ∣ q
-    swap
-    · exact ⟨fun h' ↦ absurd (hdq.mp h'.1) heq, fun h' ↦ absurd h'.1.1 heq⟩
-    have hdc : e ∣ c' ↔ e ∣ c := hcq.dvd_iff heq
-    by_cases hec : e ∣ c
-    swap
-    · exact ⟨fun h' ↦ absurd (hdc.mp h'.2.1) hec, fun h' ↦ absurd h'.1.2.1 hec⟩
-    have hec' := hdc.mpr hec
+    rw [hdq, and_assoc, and_assoc]
+    refine and_congr_right fun heq ↦ ?_
+    rw [hcq.dvd_iff heq]
+    refine and_congr_right fun hec ↦ ?_
+    have hec' := (hcq.dvd_iff heq).mpr hec
     have hmod := modEq_div hcq hec' hec heq he
     have hqe : (q / e).Coprime p := Nat.Coprime.coprime_div_left hc heq
     have hcop1 : (c' / e).Coprime (q / e) ↔ (c / e).Coprime (q / e) := by
@@ -962,16 +911,8 @@ private lemma respectsSlots_form {ι : Type*} [DecidableEq ι] (P : Finset ℕ)
         conv_rhs => rw [← Nat.mul_div_cancel' hec']
         exact (Nat.Coprime.dvd_mul_left hep.symm).symm
       rw [h1, ← ZMod.natCast_eq_zero_iff, hcp, sub_eq_zero]
-      constructor
-      · intro h' hij
-        exact h' (by rw [hij])
-      · intro h' h''
-        exact h' (hinj h'').symm
-    have hcop : (c' / e).Coprime (q * p / e) ↔ (c / e).Coprime (q / e) ∧ i ≠ j := by
-      rw [hqp heq, Nat.coprime_mul_iff_right, hcop1, hcop2]
-    rw [hcop]
-    exact ⟨fun h' ↦ ⟨⟨heq, hec, h'.2.2.1⟩, h'.2.2.2⟩,
-      fun h' ↦ ⟨hdq.mpr heq, hec', h'.1.2.2, h'.2⟩⟩
+      exact not_congr ⟨fun h' ↦ (hinj h').symm, fun h' ↦ by rw [h']⟩
+    rw [hqp heq, Nat.coprime_mul_iff_right, hcop1, hcop2]
   have htot (heq : e ∣ q) :
       (((q * p / e).totient : ℕ) : ℝ) = (q / e).totient * ((p : ℝ) - 1) := by
     rw [hqp heq, Nat.totient_mul (Nat.Coprime.coprime_div_left hc heq), Nat.totient_prime hpr,
@@ -986,9 +927,8 @@ private lemma respectsSlots_form {ι : Type*} [DecidableEq ι] (P : Finset ℕ)
   · rw [ite_eq_right (fun h' ↦ h1 (hA.mp h').1), ite_eq_right h1, zero_div]
 
 /-- `primeError` is a supremum of absolute values, hence nonnegative. -/
-private lemma zero_le_primeError (X : ℝ) (q : ℕ) : 0 ≤ primeError X q := by
-  unfold primeError
-  exact Real.iSup_nonneg fun _ ↦ abs_nonneg _
+private lemma zero_le_primeError (X : ℝ) (q : ℕ) : 0 ≤ primeError X q :=
+  Real.iSup_nonneg fun _ ↦ abs_nonneg _
 
 private lemma classSum_formWeight {N e u q : ℕ} (hn : 0 < N) (he : 0 < e) (heq : e ∣ q)
     (hq : 0 < q) (hu : 4 * u ≤ N) (b : ZMod q) :
@@ -1017,15 +957,11 @@ private lemma classSum_formWeight {N e u q : ℕ} (hn : 0 < N) (he : 0 < e) (heq
     · rfl
   have hf (x : ℕ) (hx : (if b = (x : ZMod q) then formWeight N e u x else 0) ≠ 0) :
       b = (x : ZMod q) ∧ e ∣ x + u ∧ primeWeight ((N : ℝ) / e) ((x + u) / e) ≠ 0 := by
-    by_cases hbx : b = (x : ZMod q)
-    · rw [ite_eq_left hbx] at hx
-      by_cases hd : e ∣ x + u
-      · rw [formWeight, ite_eq_left hd] at hx
-        exact ⟨hbx, hd, hx⟩
-      · rw [formWeight, ite_eq_right hd] at hx
-        exact absurd rfl hx
-    · rw [ite_eq_right hbx] at hx
-      exact absurd rfl hx
+    unfold formWeight at hx
+    split_ifs at hx with hbx hd
+    · exact ⟨hbx, hd, hx⟩
+    · exact absurd rfl hx
+    · exact absurd rfl hx
   unfold classSum primeProgression
   refine Finset.sum_bij_ne_zero (fun x _ _ ↦ (x + u) / e) ?_ ?_ ?_ ?_
   · intro x _ hx
@@ -1038,11 +974,9 @@ private lemma classSum_formWeight {N e u q : ℕ} (hn : 0 < N) (he : 0 < e) (heq
   · intro n _ hn'
     have hg : ((c / e : ℕ) : ZMod (q / e)) = (n : ZMod (q / e)) ∧
         primeWeight ((N : ℝ) / e) n ≠ 0 := by
-      by_cases hcn : ((c / e : ℕ) : ZMod (q / e)) = (n : ZMod (q / e))
-      · rw [ite_eq_left hcn] at hn'
-        exact ⟨hcn, hn'⟩
-      · rw [ite_eq_right hcn] at hn'
-        exact absurd rfl hn'
+      split_ifs at hn' with hcn
+      · exact ⟨hcn, hn'⟩
+      · exact absurd rfl hn'
     obtain ⟨hcn, hw⟩ := hg
     obtain ⟨_, hlo, hhi⟩ := primeWeight_support hX hw
     have hhi' : e * n < N := by
@@ -1086,20 +1020,13 @@ private lemma form_error {N e u q : ℕ} (hn : 0 < N) (he : 0 < e) (heq : e ∣ 
     have : (4 * q : ℝ) ≤ N := by exact_mod_cast hqN
     nlinarith
   rw [classSum_formWeight hn he heq hq hu b]
+  have herr := primeProgression_error (q := q / e) (X := (N : ℝ) / e) (by positivity) hqX
+    ((((b + (u : ZMod q)).val / e : ℕ)) : ZMod (q / e))
+  simp only [ZMod.isUnit_iff_coprime] at herr
   unfold formMain FormOK
-  split_ifs with h1 h2 h2
-  · have hu' : IsUnit ((((b + (u : ZMod q)).val / e : ℕ)) : ZMod (q / e)) :=
-      (ZMod.isUnit_iff_coprime _ _).mpr h2.2.2
-    have := primeProgression_error (q := q / e) (X := (N : ℝ) / e) (by positivity) hqX
-      ((((b + (u : ZMod q)).val / e : ℕ)) : ZMod (q / e))
-    rwa [ite_eq_left hu'] at this
-  · have hnu : ¬ IsUnit ((((b + (u : ZMod q)).val / e : ℕ)) : ZMod (q / e)) :=
-      fun h' ↦ h2 ⟨heq, h1, (ZMod.isUnit_iff_coprime _ _).mp h'⟩
-    have := primeProgression_error (q := q / e) (X := (N : ℝ) / e) (by positivity) hqX
-      ((((b + (u : ZMod q)).val / e : ℕ)) : ZMod (q / e))
-    rwa [ite_eq_right hnu] at this
-  · exact absurd h2.2.1 h1
-  · simpa using zero_le_primeError ((N : ℝ) / e) (q / e)
+  by_cases h1 : e ∣ (b + (u : ZMod q)).val
+  · simpa only [heq, h1, true_and, ↓reduceIte] using herr
+  · simpa [h1] using zero_le_primeError ((N : ℝ) / e) (q / e)
 
 /-- A sieve modulus `W ∏_{p ∈ d} p`, built from a short set `d` of primes of `P`, is positive and
 at most `R ^ 4` when `0 < W ≤ R`. -/
@@ -1289,42 +1216,23 @@ private lemma form_count_large {m : ℕ} {c r ℓ N V J w M A T : ℝ} (hN : 0 <
   have hr0 : 0 < r := by linarith
   have hℓ0 : 0 < ℓ := by linarith
   have hA0 : 0 < A := lt_of_lt_of_le (by positivity) hA
-  set u := N / V * J * r * ℓ with hu
-  have hu0 : 0 < u := by positivity
   have hcr : 0 < c * r := lt_trans (by positivity) hc
   have hc0 : 0 < c := pos_of_mul_pos_left hcr hr0.le
-  have h1 : u * (c * r / 20) ≤ A / T * M := by
-    have hA' : N / 20 / T ≤ A / T := div_le_div_of_nonneg_right hA hT.le
-    calc u * (c * r / 20) = N / 20 / T * (J * c * r ^ 2 * (T / V) * ℓ) := by
-          rw [hu]
-          field_simp
-      _ ≤ A / T * M := mul_le_mul hA' hM (by positivity) (div_nonneg hA0.le hT.le)
-  have h2 : N / V ≤ u := by
-    have h3 : 1 ≤ J * r * ℓ := by
-      have := mul_le_mul hJ hr zero_le_one hJ0.le
-      have := mul_le_mul this hℓ zero_le_one (mul_pos hJ0 hr0).le
-      linarith
-    calc N / V = N / V * 1 := (mul_one _).symm
-      _ ≤ N / V * (J * r * ℓ) := mul_le_mul_of_nonneg_left h3 (by positivity)
-      _ = u := by rw [hu]; ring
-  have h4 : u * (20 * (3 * (m : ℝ) * 819200 + 1)) < u * (c * r) := mul_lt_mul_of_pos_left hc hu0
-  have h5 := (abs_le.mp hw).1
-  have h6 : (m : ℝ) * (819200 * r * ℓ) * (3 * (N / V) * J) = u * (3 * m * 819200) := by
-    rw [hu]
-    ring
-  rw [h6]
-  nlinarith
+  have h1 : N / V * J * r * ℓ * (c * r / 20) ≤ A / T * M := by
+    refine le_trans (le_of_eq ?_) (mul_le_mul (div_le_div_of_nonneg_right hA hT.le) hM
+      (by positivity) (by positivity))
+    field_simp
+  have h2 : N / V ≤ N / V * J * r * ℓ := by
+    rw [mul_assoc, mul_assoc]
+    exact le_mul_of_one_le_right (by positivity)
+      (one_le_mul_of_one_le_of_one_le hJ (one_le_mul_of_one_le_of_one_le hr hℓ))
+  have h3 := mul_lt_mul_of_pos_left hc (show 0 < N / V * J * r * ℓ by positivity)
+  linarith only [h1, h2, h3, (abs_le.mp hw).1]
 
 private lemma totient_eq_mul {e W : ℕ} (he : 0 < e) (h : e * e ∣ W) :
     W.totient = e * (W / e).totient := by
-  have hd : e ∣ W / e := by
-    obtain ⟨t, rfl⟩ := h
-    rw [mul_assoc, Nat.mul_div_cancel_left _ he]
-    exact dvd_mul_right _ _
-  have key := Nat.totient_gcd_mul_totient_mul e (W / e)
-  rw [Nat.gcd_eq_left hd, Nat.mul_div_cancel' ((dvd_mul_right e e).trans h)] at key
-  have hpos : 0 < e.totient := Nat.totient_pos.mpr he
-  exact Nat.eq_of_mul_eq_mul_left hpos (by rw [key]; ring)
+  obtain ⟨t, rfl⟩ := h
+  rw [mul_assoc, Nat.mul_div_cancel_left _ he, Nat.totient_mul_of_dvd (dvd_mul_right e t)]
 
 private lemma detect_prime_forms {k W N m : ℕ} (h e : Fin k → ℕ) (he : ∀ i, 0 < e i)
     (a : ZMod W) (w : ℕ → ℝ) (hw : ∀ x, 0 ≤ w x) (hn : ∀ i, e i ≤ N) (L : ℕ)
@@ -1379,14 +1287,9 @@ private lemma detect_prime_forms {k W N m : ℕ} (h e : Fin k → ℕ) (he : ∀
   calc
     _ ≤ ∑ i, if e i ∣ x + h i ∧ ((x + h i) / e i).Prime then Real.log N else 0 := by
       refine sum_le_sum fun i _ ↦ ?_
-      by_cases h' : formWeight N (e i) (h i) x = 0
-      · rw [h']
-        split
-        · exact Real.log_natCast_nonneg N
-        · exact le_rfl
-      · obtain ⟨hd, hp, _⟩ := hs i h'
-        rw [ite_eq_left ⟨hd, hp⟩]
-        exact (hb i).2
+      split_ifs with h'
+      · exact (hb i).2
+      · exact (by_contra fun h0 ↦ h' ⟨(hs i h0).1, (hs i h0).2.1⟩ : formWeight _ _ _ x = 0).le
     _ ≤ _ := by rw [← sum_filter, sum_const, nsmul_eq_mul]; gcongr
 
 /-- A Maynard–Tao theorem for the linear forms `(x + h i) / e i`. For every `m` there are `k ≥ 4`
@@ -1598,21 +1501,6 @@ private theorem forms_presieved_nat (m : ℕ) :
   obtain ⟨x, hx, hax, hc⟩ := H h hi e he W hW hw he2 (b : ZMod W) hok L
   exact ⟨x, hx, ((ZMod.natCast_eq_natCast_iff _ _ _).mp hax).symm, hc⟩
 
-/-- For nonzero `y, g` with `g ∣ y`, `v_p(g)` is the smaller of `v_p(y)` and `v_p(y + g)`. -/
-private lemma val_gap {p y g : ℕ} (hp : p.Prime) (hy : y ≠ 0) (hg : g ≠ 0) (hd : g ∣ y) :
-    g.factorization p = min (y.factorization p) ((y + g).factorization p) := by
-  have hyg : y + g ≠ 0 := by omega
-  have h1 : g.factorization p ≤ y.factorization p :=
-    (Nat.factorization_le_iff_dvd hg hy).mpr hd p
-  have h2 : g.factorization p ≤ (y + g).factorization p :=
-    (Nat.factorization_le_iff_dvd hg hyg).mpr (dvd_add hd dvd_rfl) p
-  refine le_antisymm (le_min h1 h2) ((hp.pow_dvd_iff_le_factorization hg).mp ?_)
-  have a1 : p ^ min (y.factorization p) ((y + g).factorization p) ∣ y :=
-    (pow_dvd_pow p (min_le_left _ _)).trans (Nat.ordProj_dvd y p)
-  have a2 : p ^ min (y.factorization p) ((y + g).factorization p) ∣ y + g :=
-    (pow_dvd_pow p (min_le_right _ _)).trans (Nat.ordProj_dvd (y + g) p)
-  exact (Nat.dvd_add_right a1).mp a2
-
 /-- If the prime factors of `n ≠ 0` lie in `insert π P` for a prime `π ∉ P` dividing `n` exactly
 once, then `τ(n)` is twice the product of `v_p(n) + 1` over `p ∈ P`. -/
 private lemma card_divisors_eq_two_mul {n π : ℕ} {P : Finset ℕ} (hn : n ≠ 0) (hπP : π ∉ P)
@@ -1737,11 +1625,9 @@ private theorem exists_gt_equal_divisor_counts (L : ℕ) :
       by_cases hqg : q ∣ g
       · have hqP : q ∈ Nat.primesLE B :=
           Nat.mem_primesLE.mpr ⟨(Nat.le_of_dvd hg0 hqg).trans hgB, hq⟩
-        have h1 : g.factorization q ≤ (b + h s.val).factorization q :=
-          (Nat.factorization_le_iff_dvd hg0.ne' (by omega)).mpr hgy q
+        have h1 := Nat.factorization_lt q hg0.ne'
         have h2 : E ≤ M.factorization q :=
           (hq.pow_dvd_iff_le_factorization hM0.ne').mp (hpM q hqP)
-        have h3 := hVE s.val (by omega) q
         omega
       · rw [Nat.factorization_eq_zero_of_not_dvd hqg]
         exact Nat.zero_le _
@@ -1767,24 +1653,17 @@ private theorem exists_gt_equal_divisor_counts (L : ℕ) :
       (Nat.mul_div_cancel' het).symm (heB t) hg0 hgB hgxt
     rw [hN1, hτs, hτt]
     congr 1
-    have hgap (p : ℕ) (hp : p.Prime) : g.factorization p =
+    have hgap (p : ℕ) : g.factorization p =
         min ((b + h s.val).factorization p) ((b + h t.val).factorization p) := by
-      rw [val_gap hp (by omega) hg0.ne' hgy, show b + h s.val + g = b + h t.val by omega]
-    calc ∏ p ∈ Nat.primesLE B, ((x + h s.val).factorization p - g.factorization p + 1)
-        = ∏ p ∈ Nat.primesLE B,
-            ((b + h s.val).factorization p - (b + h t.val).factorization p + 1) := by
-          refine prod_congr rfl fun p hp ↦ ?_
-          have hpr := (Nat.mem_primesLE.mp hp).2
-          rw [val_of_modEq hpr (by omega) (hVE s.val (by omega) p) (hxE s.val p hp), hgap p hpr]
-          omega
-      _ = ∏ p ∈ Nat.primesLE B,
-            ((b + h t.val).factorization p - (b + h s.val).factorization p + 1) :=
-          hprod s.val t.val hij hjk
-      _ = ∏ p ∈ Nat.primesLE B, ((x + h t.val).factorization p - g.factorization p + 1) := by
-          refine prod_congr rfl fun p hp ↦ ?_
-          have hpr := (Nat.mem_primesLE.mp hp).2
-          rw [val_of_modEq hpr (by omega) (hVE t.val hjk p) (hxE t.val p hp), hgap p hpr]
-          omega
+      rw [show b + h t.val = b + h s.val + g by omega, ← min_val_add p (by omega) hg0.ne']
+      exact (min_eq_right ((Nat.factorization_le_iff_dvd hg0.ne' (by omega)).mpr hgy p)).symm
+    have hval (m : ℕ) (hm : m < k) (p : ℕ) (hp : p ∈ Nat.primesLE B) :
+        (x + h m).factorization p = (b + h m).factorization p :=
+      val_of_modEq (Nat.mem_primesLE.mp hp).2 (by omega) (hVE m hm p) (hxE m p hp)
+    refine (prod_congr rfl fun p hp ↦ ?_).trans
+      ((hprod s.val t.val hij hjk).trans (prod_congr rfl fun p hp ↦ ?_)) <;>
+    · rw [hval _ (by omega) p hp, hgap p]
+      omega
   obtain ⟨i, hi, j, hj, hij⟩ := one_lt_card.mp hcount
   rcases lt_or_gt_of_ne hij with hlt | hlt
   · exact key i j hlt hi hj

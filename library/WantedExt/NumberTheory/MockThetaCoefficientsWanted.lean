@@ -18,6 +18,10 @@ public import MathlibExt.NumberTheory.MockThetaCoefficientsEulerProductCubePDiss
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVCoeffSixMulAddFiveModThree
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVSixMulAddFiveEqSumRegular
 public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaCongruencesModTwo
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaVOddEqSumRegular
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaLambdaSixMulAddTwoEqSumOverpartition
+public import MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaLambdaEvenEqSumRegular
 
 /-!
 # Coefficients of the mock theta functions `v(q)`, `σ(q)`, `λ(q)`
@@ -40,8 +44,13 @@ partition functions `b_k^r(n)` and `p̄_r(n)` are, by its equations (7) and (8),
 coefficients of `(f_k / f_1)^r` and `(f_2 / f_1^2)^r`, and are written that way. A
 congruence `F ≡ G (mod M)` of power series is stated coefficientwise.
 
-Proved targets (`mockThetaSigma_congruences_mod_two`) are re-exported via the module
-header above.
+Proved targets (`mockThetaSigma_congruences_mod_two`, `mockThetaV_odd_eq_sum_regular`,
+`mockThetaLambda_six_mul_add_two_eq_sum_overpartition`, `mockThetaLambda_even_eq_sum_regular`) are
+re-exported via the module header above.
+
+Proved and moved to
+`MathlibExt.NumberTheory.MockThetaCoefficientsMockThetaSigmaOddEqSumRegular`:
+`mockThetaSigma_odd_eq_sum_regular`.
 -/
 
 open PowerSeries
@@ -77,72 +86,6 @@ public theorem_wanted mockThetaV_congruences_mod_two (p α : ℕ) [Fact p.Prime]
     ∀ j n, 1 ≤ j → j ≤ p - 1 →
       coeff (2 * p ^ (2 * α + 2) * n + 2 * p ^ (2 * α + 1) * j + (3 * p ^ (2 * α + 2) + 1) / 4)
         mockThetaV ≡ 0 [ZMOD 2]
-
-/-- **Sum formula for the odd-indexed coefficients of $v(q)$.** Let $P_v(n)$ be the coefficient
-of $q^n$ in the eighth-order mock theta function $v(q)$, for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_4^1(k)$ be the coefficient of $q^k$ in the
-integer power series $f_4 / f_1$. Then for every $n \ge 0$,
-$P_v(2n+1) = \sum_{m \ge 0,\ m(m+1) \le n} b_4^1\bigl(n - m(m+1)\bigr)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 3 (`integers-2025-A72-thm-3`). -/
-public theorem_wanted mockThetaV_odd_eq_sum_regular (n : ℕ) :
-    coeff (2 * n + 1) mockThetaV =
-      ∑ m ∈ (Finset.range (n + 1)).filter (fun m => m * (m + 1) ≤ n),
-        coeff (n - m * (m + 1)) (𝔣 4 * invOfUnit (𝔣 1) 1)
-
-
-/-- **Sum formula for the odd-indexed coefficients of $\sigma(q)$.** Let $P_\sigma(n)$ be the
-coefficient of $q^n$ in the sixth-order mock theta function $\sigma(q)$, for $k \ge 1$ let
-$f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_2^2(k)$ be the coefficient of $q^k$ in the
-integer power series $(f_2 / f_1)^2$. Then for every $n \ge 0$,
-$P_\sigma(2n+1) = \sum_{m \ge 0,\ (3m^2+3m)/2 \le n} b_2^2\bigl(n - (3m^2+3m)/2\bigr)$.
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 7 (`integers-2025-A72-thm-7`). -/
-public theorem_wanted mockThetaSigma_odd_eq_sum_regular (n : ℕ) :
-    coeff (2 * n + 1) mockThetaSigma =
-      ∑ m ∈ (Finset.range (n + 1)).filter (fun m => (3 * m ^ 2 + 3 * m) / 2 ≤ n),
-        coeff (n - (3 * m ^ 2 + 3 * m) / 2) ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 2)
-
-/-- **Even-index coefficients of the mock theta function $\lambda$.** Write
-$\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
-let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $b_2^3(m)$ be the coefficient of $q^m$ in
-$(f_2/f_1)^3$. Then for every $n \ge 0$,
-$$
-P_\lambda(2n) = b_2^3(n) + 2 \sum_{k \ge 1,\ 3k^2 \le n} (-1)^k b_2^3(n - 3k^2).
-$$
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 8 (`integers-2025-A72-thm-8`). -/
-public theorem_wanted mockThetaLambda_even_eq_sum_regular (n : ℕ) :
-    coeff (2 * n) mockThetaLambda =
-      coeff n ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3) +
-        2 * ∑ k ∈ (Finset.Icc 1 n).filter (fun k => 3 * k ^ 2 ≤ n),
-          (-1) ^ k * coeff (n - 3 * k ^ 2) ((𝔣 2 * invOfUnit (𝔣 1) 1) ^ 3)
-
-/-- **Coefficients of the mock theta function $\lambda$ at indices $6n+2$.** Write
-$\lambda(q) = \sum_{n \ge 0} P_\lambda(n) q^n$ for the sixth-order mock theta function $\lambda$,
-let $f_k = \prod_{m \ge 1} (1 - q^{km})$, and let $\overline{p}_3(j)$ be the coefficient of
-$q^j$ in $(f_2/f_1^2)^3$. Then for every $n \ge 0$,
-$$
-P_\lambda(6n+2) = 3 \sum_{m \ge 0,\ 3m(m+1)/2 \le n} (-1)^m (2m+1)\,
-\overline{p}_3\bigl(n - 3m(m+1)/2\bigr) +
-6 \sum_{m \ge 0} \sum_{k \ge 1,\ 3k^2 + 3m(m+1)/2 \le n} (-1)^{m+k} (2m+1)\,
-\overline{p}_3\bigl(n - 3k^2 - 3m(m+1)/2\bigr).
-$$
-
-Source: Sabi Biswas and Nipen Saikia, *Arithmetic Properties of the Coefficients of Some Mock
-Theta Functions*, INTEGERS 25 (2025), Article A72, Theorem 9 (`integers-2025-A72-thm-9`). -/
-public theorem_wanted mockThetaLambda_six_mul_add_two_eq_sum_overpartition (n : ℕ) :
-    coeff (6 * n + 2) mockThetaLambda =
-      3 * ∑ m ∈ (Finset.range (n + 1)).filter (fun m => 3 * m * (m + 1) / 2 ≤ n),
-          (-1) ^ m * (2 * m + 1 : ℤ) *
-            coeff (n - 3 * m * (m + 1) / 2) ((𝔣 2 * invOfUnit (𝔣 1 ^ 2) 1) ^ 3) +
-        6 * ∑ m ∈ Finset.range (n + 1), ∑ k ∈ (Finset.Icc 1 n).filter
-            (fun k => 3 * k ^ 2 + 3 * m * (m + 1) / 2 ≤ n),
-          (-1) ^ (m + k) * (2 * m + 1 : ℤ) *
-            coeff (n - 3 * k ^ 2 - 3 * m * (m + 1) / 2) ((𝔣 2 * invOfUnit (𝔣 1 ^ 2) 1) ^ 3)
 
 end
 

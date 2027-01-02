@@ -89,7 +89,7 @@ theorem tendstoInMeasure_of_tendstoInDistribution_const [IsProbabilityMeasure P]
   have hc : (P'.map fun _ : Ω' => c) F = 0 := by
     rw [Measure.map_const, measure_univ, one_smul, Measure.dirac_apply' _ hF.measurableSet]
     simp [F, hε.not_ge]
-  simp only [ProbabilityMeasure.coe_mk, hc] at hlim
+  simp only [Measure.coe_toProbabilityMeasure, hc] at hlim
   have heq : ∀ i, P {ω | ε ≤ dist (X i ω) c} = (P.map (X i)) F := fun i => by
     rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable i) hF.measurableSet]
     rfl
@@ -176,7 +176,7 @@ theorem TendstoInDistribution.congr_hasLaw {ι Ω Ω₂ Ω₃ E : Type*} {mΩ : 
   aemeasurable_limit := hZ.aemeasurable
   tendsto := by
     convert h.tendsto using 3
-    exact congrArg 𝓝 (Subtype.ext (hZ.map_eq.trans hY.map_eq.symm))
+    exact hZ.map_eq.trans hY.map_eq.symm
 
 /-! ### Reindexing, eventual equality, equal laws and pairing -/
 

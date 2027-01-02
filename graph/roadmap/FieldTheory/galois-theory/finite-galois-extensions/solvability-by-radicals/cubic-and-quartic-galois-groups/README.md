@@ -13,6 +13,7 @@
 - [The transitive subgroups of order four of the symmetric group on four letters](transitive-subgroups-of-order-four-in-s4.md)
 - [Intersections of the transitive subgroups of the symmetric group on four letters with the Klein group](intersections-of-transitive-subgroups-of-s4-with-v.md)
 - [Transitive subgroups of the symmetric group on four letters](transitive-subgroups-of-s4.md)
+- [The Galois action on the roots of a polynomial keeps the roots at which a base-field polynomial vanishes](galois-action-preserves-roots-of-polynomials-over-the-base.md)
 - [A separable polynomial whose roots form one Galois orbit is irreducible](irreducibility-from-transitivity-on-roots.md)
 - [Determining a quartic Galois group from its cubic resolvent](quartic-group-from-resolvent-degree.md)
 - [The kernel of the action on the three pairings of four letters](four-letter-pairing-action-kernel.md)

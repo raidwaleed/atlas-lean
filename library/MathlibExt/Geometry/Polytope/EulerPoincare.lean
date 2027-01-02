@@ -36,18 +36,14 @@ private noncomputable def mark (p : Prop) (a : ℤ) := if p then a else 0
 private def Jump (f : ℝ → ℤ) (p : ℝ) (a : ℤ) :=
   ∀ x, ∀ᶠ y in 𝓝[>] x, f x - f y = mark (x = p) a
 
+/-- For any reals `x` and `z`, if `x < z`, then `y < z` for all `y > x` close enough to `x`. -/
+private theorem eventually_lt (x z : ℝ) : ∀ᶠ y in 𝓝[>] x, x < z → y < z :=
+  eventually_imp_distrib_left.2 fun h => (gt_mem_nhds h).filter_mono nhdsWithin_le_nhds
+
 private theorem jump_closed {a b : ℝ} (hab : a ≤ b) (w : ℤ) :
     Jump (fun x => mark (x ∈ Icc a b) w) b w := by
   intro x
-  filter_upwards [self_mem_nhdsWithin,
-    (show ∀ᶠ y in 𝓝[>] x, x < a → y < a from by
-      by_cases h : x < a
-      · exact ((gt_mem_nhds h).filter_mono nhdsWithin_le_nhds).mono fun _ hy _ => hy
-      · exact Eventually.of_forall fun _ hx => (h hx).elim),
-    (show ∀ᶠ y in 𝓝[>] x, x < b → y < b from by
-      by_cases h : x < b
-      · exact ((gt_mem_nhds h).filter_mono nhdsWithin_le_nhds).mono fun _ hy _ => hy
-      · exact Eventually.of_forall fun _ hx => (h hx).elim)] with y hxy ha hb
+  filter_upwards [self_mem_nhdsWithin, eventually_lt x a, eventually_lt x b] with y hxy ha hb
   change x < y at hxy
   simp only [mark, mem_Icc]
   split_ifs <;> grind
@@ -55,11 +51,7 @@ private theorem jump_closed {a b : ℝ} (hab : a ≤ b) (w : ℤ) :
 private theorem jump_open {a b : ℝ} (hab : a < b) (w : ℤ) :
     Jump (fun x => mark (x ∈ Ioo a b) w) a (-w) := by
   intro x
-  have aux (z : ℝ) : ∀ᶠ y in 𝓝[>] x, x < z → y < z := by
-    by_cases h : x < z
-    · exact ((gt_mem_nhds h).filter_mono nhdsWithin_le_nhds).mono fun _ hy _ => hy
-    · exact Eventually.of_forall fun _ hx => (h hx).elim
-  filter_upwards [self_mem_nhdsWithin, aux a, aux b] with y hxy ha hb
+  filter_upwards [self_mem_nhdsWithin, eventually_lt x a, eventually_lt x b] with y hxy ha hb
   change x < y at hxy
   simp only [mark, mem_Ioo]
   split_ifs <;> grind
@@ -103,33 +95,15 @@ private noncomputable def Cell.cut (C : Cell E) (f : StrongDual ℝ E) (t : ℝ)
     change f (r • v + x) = t
     rw [map_add, map_smul, show f v = 0 from hv.2, smul_zero, zero_add, hx.2]
 
-private theorem cut_nonempty (C : Cell E) (f : StrongDual ℝ E) (t : ℝ) :
-    (C.cut f t).carrier.Nonempty ↔ t ∈ f '' C.carrier := by
-  exact ⟨fun ⟨x, hx, he⟩ => ⟨x, hx, he⟩, fun ⟨x, hx, he⟩ => ⟨x, hx, he⟩⟩
-
 variable [FiniteDimensional ℝ E]
 
 /-- Cutting a direction on which the height varies removes exactly one dimension. -/
 private theorem codim_cut (V : Submodule ℝ E) (f : StrongDual ℝ E) (h : ¬ V ≤ f.toLinearMap.ker) :
     Module.finrank ℝ (V ⊓ f.toLinearMap.ker : Submodule ℝ E) + 1 = Module.finrank ℝ V := by
-  obtain ⟨v, hv, hn⟩ := Set.not_subset.mp h
-  change f v ≠ 0 at hn
-  have hv₀ : v ≠ 0 := fun e => hn (by simp [e])
-  let U := V ⊓ f.toLinearMap.ker
-  have hl : U < V := lt_of_le_of_ne inf_le_left (fun e => h (e ▸ inf_le_right))
-  have hs : V ≤ U ⊔ ℝ ∙ v := by
-    intro x hx
-    let c := f x / f v
-    refine Submodule.mem_sup.mpr ⟨x - c • v, ⟨V.sub_mem hx (V.smul_mem _ hv), ?_⟩,
-      c • v, Submodule.smul_mem _ _ (Submodule.subset_span (mem_singleton v)), sub_add_cancel _ _⟩
-    change f (x - c • v) = 0
-    rw [map_sub, map_smul, smul_eq_mul, div_mul_cancel₀ _ hn, sub_self]
-  have h₁ := Submodule.finrank_lt_finrank_of_lt hl
-  have h₂ := Submodule.finrank_mono hs
-  have h₃ := U.finrank_sup_add_finrank_inf_eq (ℝ ∙ v)
-  rw [finrank_span_singleton hv₀] at h₃
-  change Module.finrank ℝ U + 1 = _
-  omega
+  have hf : f.toLinearMap.domRestrict V ≠ 0 := fun e =>
+    h fun v hv => LinearMap.mem_ker.mpr (LinearMap.congr_fun e (⟨v, hv⟩ : V))
+  rw [← Module.Dual.finrank_ker_add_one_of_ne_zero hf, LinearMap.ker_domRestrict,
+    ← Submodule.map_comap_subtype, Submodule.finrank_map_subtype_eq]
 
 private theorem cell_jump (C : Cell E) (f : StrongDual ℝ E) {K : Set E}
     (hk : IsCompact K) (hsub : C.carrier ⊆ K) :
@@ -139,33 +113,23 @@ private theorem cell_jump (C : Cell E) (f : StrongDual ℝ E) {K : Set E}
   classical
   let S := f '' C.carrier
   let w := (-1 : ℤ) ^ Module.finrank ℝ (C.dir ⊓ f.toLinearMap.ker : Submodule ℝ E)
-  change ∃ p, Jump (fun t => mark (C.cut f t).carrier.Nonempty w) p _
-  simp_rw [cut_nonempty]
+  change ∃ p, Jump (fun t => mark (t ∈ S) w) p _
   rcases C.carrier.eq_empty_or_nonempty with he | hc
-  · exact ⟨0, by simp [he, Jump, mark]⟩
+  · exact ⟨0, by simp [S, he, Jump, mark]⟩
   rw [show mark C.carrier.Nonempty ((-1 : ℤ) ^ Module.finrank ℝ C.dir) =
       (-1 : ℤ) ^ Module.finrank ℝ C.dir by simp [mark, hc]]
   obtain ⟨a, ha⟩ := hc
   by_cases hz : C.dir ≤ f.toLinearMap.ker
   · have he : S = Icc (f a) (f a) := by
-      rw [Icc_self]
-      ext t
-      constructor
-      · rintro ⟨b, hb, rfl⟩
-        exact sub_eq_zero.mp ((map_sub f b a).symm.trans (hz (C.sub_mem hb ha)))
-      · rintro rfl
-        exact ⟨a, ha, rfl⟩
+      rw [Icc_self, eq_singleton_iff_unique_mem]
+      refine ⟨⟨a, ha, rfl⟩, ?_⟩
+      rintro _ ⟨b, hb, rfl⟩
+      exact sub_eq_zero.mp ((map_sub f b a).symm.trans (hz (C.sub_mem hb ha)))
     refine ⟨f a, ?_⟩
-    have hw : w = (-1 : ℤ) ^ Module.finrank ℝ C.dir :=
-      congrArg (fun V : Submodule ℝ E => (-1 : ℤ) ^ Module.finrank ℝ V) (inf_of_le_left hz)
-    rw [← hw]
-    change Jump (fun t => mark (t ∈ S) w) (f a) w
-    rw [he]
+    rw [← inf_of_le_left hz, he]
     exact jump_closed le_rfl w
-  · have hbound := hk.image f.continuous
-    have hSK : S ⊆ f '' K := image_mono hsub
-    have hlo := hbound.bddBelow.mono hSK
-    have hup := hbound.bddAbove.mono hSK
+  · have hlo := (hk.image f.continuous).bddBelow.mono (image_mono hsub)
+    have hup := (hk.image f.continuous).bddAbove.mono (image_mono hsub)
     obtain ⟨v, hv, hvf⟩ := Set.not_subset.mp hz
     change f v ≠ 0 at hvf
     let d := (f v)⁻¹ • v
@@ -188,7 +152,6 @@ private theorem cell_jump (C : Cell E) (f : StrongDual ℝ E) {K : Set E}
     have hw : (-1 : ℤ) ^ Module.finrank ℝ C.dir = -w := by
       rw [← codim_cut C.dir f hz, pow_succ, mul_neg_one]
     have eqfun := congrArg (fun T : Set ℝ => fun t => mark (t ∈ T) w) hS
-    change Jump (fun t => mark (t ∈ S) w) (sInf S) _
     rw [hw, eqfun]
     exact jump_open hab w
 
@@ -215,9 +178,8 @@ private theorem sweep {ι : Type*} [Fintype ι] (d : ℕ) (V : Submodule ℝ E)
         exact sub_eq_zero.mp h
       have he i : (C i).carrier.Nonempty ↔ x ∈ (C i).carrier :=
         ⟨fun ⟨y, hy⟩ => huniq y (hin i hy) ▸ hy, fun h => ⟨x, h⟩⟩
-      have hd i : (C i).dir = ⊥ := bot_unique (hzero ▸ hv i)
-      have hdim (i : ι) : Module.finrank ℝ (C i).dir = 0 :=
-        (congrArg (fun W : Submodule ℝ E => Module.finrank ℝ W) (hd i)).trans (by simp)
+      have hdim i : Module.finrank ℝ (C i).dir = 0 := by
+        rw [show (C i).dir = ⊥ from bot_unique (hzero ▸ hv i), finrank_bot]
       calc
         _ = ∑ i, mark (x ∈ (C i).carrier) 1 := Finset.sum_congr rfl fun i _ => by
           rw [he i, hdim i, pow_zero]
@@ -247,17 +209,12 @@ private theorem sweep {ι : Type*} [Fintype ι] (d : ℕ) (V : Submodule ℝ E)
         · simp [Cell.cut, K', hy, mark]
     have hproj := eq_Icc_of_connected_compact
       ((hc.isConnected ⟨x, hx⟩).image _ f.continuous.continuousOn) (hk.image f.continuous)
-    have hh (t : ℝ) : (K' t).Nonempty ↔ t ∈ f '' K :=
-      ⟨fun ⟨y, hy, he⟩ => ⟨y, hy, he⟩, fun ⟨y, hy, he⟩ => ⟨y, hy, he⟩⟩
     have hab := nonempty_Icc.mp (hproj ▸ (show (f '' K).Nonempty from ⟨_, x, hx, rfl⟩))
     choose p hp using fun i => cell_jump (C i) f hk (hin i)
     have hj : Jump (fun t => mark (K' t).Nonempty 1) (sSup (f '' K)) 1 := by
-      have eqfun : (fun t => mark (K' t).Nonempty 1) =
-          (fun t => mark (t ∈ Icc (sInf (f '' K)) (sSup (f '' K))) 1) := by
-        funext t
-        rw [hh, ← hproj]
-      rw [eqfun]
-      exact jump_closed hab 1
+      change Jump (fun t => mark (t ∈ f '' K) 1) _ 1
+      have h := jump_closed hab 1
+      rwa [← hproj] at h
     simpa [mark, show K.Nonempty from ⟨x, hx⟩] using sum_jumps hp hj hrec
 
 private noncomputable def faceCell (F : Set E) (hF : Convex ℝ F) : Cell E where
@@ -318,16 +275,13 @@ private theorem proper_subface {s : Finset E} {F : Set E} (hF : F ∈ faces s) {
   have hG : IsExposed ℝ F G := ContinuousLinearMap.toExposed.isExposed
   refine ⟨G, mem_faces_of_isExposed hF hG, ⟨hG.subset, ?_⟩, hx, hle⟩
   intro hFG
-  have hker : A.direction ≤ l.toLinearMap.ker := by
-    rw [show A.direction = vectorSpan ℝ F from direction_affineSpan ℝ F,
-      vectorSpan_eq_span_vsub_set_right ℝ hx, Submodule.span_le]
-    rintro _ ⟨y, hy, rfl⟩
-    change l (y - x) = 0
-    rw [map_sub, sub_eq_zero]
-    exact (hle y hy).antisymm ((hFG hy).2 x hx)
-  apply hg
-  ext v
-  exact (hext v).symm.trans (hker v.property)
+  have hker : g.toLinearMap.ker = ⊤ := Submodule.eq_top_of_nonempty_interior' _
+    (hi.mono (interior_mono fun v hv => ?_))
+  · exact hg (ContinuousLinearMap.coe_injective (LinearMap.ker_eq_top.mp hker))
+  · refine LinearMap.mem_ker.mpr (((hmax v hv).trans_eq (map_zero g)).antisymm ?_)
+    have h := (hFG hv).2 x hx
+    change l x ≤ l ((v : E) + x) at h
+    rwa [map_add, le_add_iff_nonneg_left, hext] at h
 
 omit [FiniteDimensional ℝ E] in
 /-- Any exposed face containing a relative-interior point of another contains that whole face. -/
@@ -391,8 +345,7 @@ public theorem euler_poincare {n : ℕ} (s : Finset (EuclideanSpace ℝ (Fin n))
     · have hnone (i : S) : x ∉ (C i).carrier := fun h => hx (hin i h)
       rw [show mark (x ∈ K) 1 = 0 by simp [mark, hx]]
       exact Finset.sum_eq_zero fun i _ => by simp [mark, hnone i]
-  let deg (i : S) := Module.finrank ℝ (C i).dir
-  have hdeg i : deg i ≤ dim s := Submodule.finrank_mono (hv i)
+  let deg (F : Set (EuclideanSpace ℝ (Fin n))) := Module.finrank ℝ (affineSpan ℝ F).direction
   have hsum := sweep (dim s) V rfl K C (s.finite_toSet.isCompact_convexHull ℝ)
     (convex_convexHull ℝ _) (fun _ ha _ hb => AffineSubspace.vsub_mem_direction
       (mem_affineSpan ℝ ha) (mem_affineSpan ℝ hb)) hv hin hpart
@@ -400,25 +353,18 @@ public theorem euler_poincare {n : ℕ} (s : Finset (EuclideanSpace ℝ (Fin n))
     (intrinsicInterior_nonempty (i.property.1.convex (convex_convexHull ℝ _))).mpr i.property.2
   have hχ : ∑ i : S, (-1 : ℤ) ^ deg i = 1 := by
     have hK : K.Nonempty := hs.to_set.convexHull
-    simpa only [mark, hn, hK, ↓reduceIte, deg] using hsum
+    simp only [mark, hn, hK, ↓reduceIte] at hsum
+    exact hsum
+  have hcard k : faceNumber s k = (Finset.univ.filter fun i : S => deg i = k).card := by
+    rw [← Finset.card_map (Function.Embedding.subtype _), ← Set.ncard_coe_finset]
+    refine congrArg Set.ncard (Set.ext fun F => ?_)
+    simp [S, deg]
+    grind
   refine Eq.trans ?_ hχ
-  rw [← Finset.sum_fiberwise_of_maps_to (g := deg) (t := Finset.range (dim s + 1))
-    (fun i _ => Finset.mem_range.mpr (Nat.lt_succ_of_le (hdeg i)))]
-  apply Finset.sum_congr rfl
-  intro k _
-  let T := Finset.univ.filter fun i : S => deg i = k
-  have hcard : T.card = faceNumber s k := by
-    rw [← Set.ncard_coe_finset,
-      ← Set.ncard_image_of_injective _ (Subtype.val_injective (p := (· ∈ S)))]
-    apply congrArg Set.ncard
-    ext F
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      exact ⟨i.property.1, i.property.2, (Finset.mem_filter.mp hi).2⟩
-    · rintro ⟨hf, hn', hd⟩
-      exact ⟨⟨F, hf, hn'⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hd⟩, rfl⟩
-  change _ = ∑ i ∈ T, (-1 : ℤ) ^ deg i
-  rw [Finset.sum_congr rfl (fun i hi => congrArg ((-1 : ℤ) ^ ·) (Finset.mem_filter.mp hi).2),
-    Finset.sum_const, nsmul_eq_mul, hcard, mul_comm]
+  rw [← Finset.sum_fiberwise_of_maps_to (g := fun i : S => deg i)
+    fun i _ => Finset.mem_range.mpr (Nat.lt_succ_of_le (Submodule.finrank_mono (hv i)))]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [Finset.sum_congr rfl fun i hi => congrArg ((-1 : ℤ) ^ ·) (Finset.mem_filter.mp hi).2,
+    Finset.sum_const, nsmul_eq_mul, ← hcard, mul_comm]
 
 end MathlibExt.Geometry.Polytope.FaceNumbersWanted

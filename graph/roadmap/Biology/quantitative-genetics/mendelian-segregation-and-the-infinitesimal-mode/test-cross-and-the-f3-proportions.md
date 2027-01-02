@@ -1,14 +1,14 @@
 # Test cross and Mendel's F3 proportions
 
-In a test cross, an organism with the dominant phenotype is crossed with a homozygous recessive organism. If the dominant organism is homozygous, all offspring are heterozygous and show the dominant trait. If it is heterozygous, the offspring show a $1:1$ ratio of heterozygotes and recessive homozygotes. Among F2 plants showing the dominant trait, Mendel found that one third bred true and two thirds segregated $3:1$.
+In a test cross, an organism with the dominant phenotype is crossed with a homozygous recessive organism. If the dominant organism is homozygous, all offspring are heterozygous and show the dominant trait. If it is heterozygous, each offspring is a heterozygote or a recessive homozygote with probability $1/2$ each, when segregation is fair and independent. Among F2 plants showing the dominant trait, the same model gives probability $1/3$ of breeding true and $2/3$ of segregating with probabilities $3/4$ and $1/4$. The source states these as the ratios $1:1$, $1:2$ and $3:1$; a finite family need not show them exactly.
 
-**Setting.** One gene with complete dominance. The test-cross parent is homozygous recessive for the same characteristic.
+**Setting.** One gene with complete dominance. The test-cross parent is homozygous recessive for the same characteristic. A heterozygous parent transmits each of its two alleles with probability $1/2$, independently for each gamete.
 
 **Statement.**
 
 1. Homozygous dominant parent: all F1 offspring are heterozygotes expressing the dominant trait.
-2. Heterozygous dominant parent: the F1 offspring are in a $1:1$ ratio of heterozygotes and recessive homozygotes.
-3. Mendel's F3 cross: self-crossing the F2 plants with green seeds gave only green seeds ($yy$). Self-crossing the F2 plants with yellow seeds, one third bred true ($YY$) and two thirds segregated 3 yellow : 1 green ($Yy$).
+2. Heterozygous dominant parent: each F1 offspring is a heterozygote with probability $1/2$ and a recessive homozygote with probability $1/2$, the ratio $1:1$ of the source.
+3. Mendel's F3 cross: self-crossing the F2 plants with green seeds gave only green seeds ($yy$). An F2 plant from $Yy\times Yy$ with yellow seeds is $YY$ with probability $1/3$, and self-crossing it gives only yellow seeds. It is $Yy$ with probability $2/3$, and each offspring of its self-cross is then yellow with probability $3/4$ and green with probability $1/4$. The source states this as one third breeding true and two thirds segregating 3 yellow : 1 green.
 4. The source's exercise crosses a wrinkled ($rr$) pea plant with a round plant of unknown genotype, obtains three plants all with round peas, and asks whether this tells the genotype of the round parent and, if it is heterozygous, the probability that a random sample of 3 progeny peas will all be round.
 
 ## Context
@@ -21,9 +21,13 @@ The [Mendelian offspring law at one locus](mendel-law.md) in this folder is the 
 
 ## Proof depends on
 
+
+- [A recessive tester reveals the transmitted allele](recessive-tester-reveals-transmitted-allele.md)
+- [Genotype proportions among yellow F2 pea offspring](genotype-proportions-among-yellow-f2-peas.md)
+
 ## Expansion
 
-Items 1 and 2 are in the source's section "The Test Cross Distinguishes the Dominant Phenotype" (Figure 12.5). Item 3 is in the paragraph on Mendel's F3 cross. Item 4 is the source's exercise.
+The test-cross lemma reduces the two cases in Figure 12.5 to which allele the round parent transmits. The conditional genotype lemma gives the probabilities of the two genotypes among yellow F2 offspring; the paragraph on Mendel's F3 cross identifies those genotypes with the true-breeding and segregating families. The exercise after Figure 12.5 still needs a sample-level probability calculation and an explanation of what three round progeny establish about the parent's genotype.
 
 ## Sources
 

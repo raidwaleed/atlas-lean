@@ -13,6 +13,7 @@ import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # A height cutoff for weighted prime supports

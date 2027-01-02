@@ -1,5 +1,8 @@
 # Computer systems
 
+Mathematics Subject Classification (MSC2020): 68M01.
+
+- [Mathematical models of computer systems: core results](mathematical-models-of-computer-core-results.md)
 - [Clocked digital datapaths](digital-computer-design/README.md)
 - [Cluster placement and elastic scaling](cluster-placement-and-elastic-scaling/README.md)
 - [Congestion control](congestion-control/README.md)
@@ -20,4 +23,8 @@
 - [Storage engines and write-read-space amplification](storage-engines-and-amplification/README.md)
 - [Product-form queueing networks and quasireversibility](queueing-networks/README.md)
 - [Build systems](build-systems/README.md)
+- [Mathematics of computer architecture](computer-architecture/README.md)
+- [Computer networks](computer-networks/README.md)
+- [Redundancy, testing and recovery of computer systems](reliability-and-fault-tolerance/README.md)
+- [Performance evaluation of computer systems](performance-evaluation/README.md)
 - [Package dependency solving](package-dependency-solving/README.md)

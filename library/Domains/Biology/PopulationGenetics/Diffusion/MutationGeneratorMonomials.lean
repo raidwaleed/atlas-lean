@@ -224,8 +224,8 @@ private theorem matrix_part (θ₁ θ₂ : ℝ) (N : ℕ) :
         Polynomial.monomial ↑j (genRate θ₁ θ₂ ↑j)).coeff ↑i = 0
       rw [Polynomial.coeff_sub]
       simp only [Polynomial.coeff_monomial, Finsupp.single_apply]
-      have n1 : ¬ ((↑j : ℕ) - 1 = ↑i) := by omega
-      have n2 : ¬ ((↑j : ℕ) = ↑i) := by omega
+      have n1 : ¬ ((↑i : ℕ) = ↑j - 1) := by omega
+      have n2 : ¬ ((↑i : ℕ) = ↑j) := by omega
       rw [ite_eq_right n1, ite_eq_right n2]
       simp
     · intro i
@@ -239,7 +239,7 @@ private theorem matrix_part (θ₁ θ₂ : ℝ) (N : ℕ) :
       by_cases hi : (↑i : ℕ) = 0
       · simp only [hi, genCoeff_zero, genRate_zero]
         simp
-      · have n1 : ¬ ((↑i : ℕ) - 1 = ↑i) := by omega
+      · have n1 : ¬ ((↑i : ℕ) = ↑i - 1) := by omega
         rw [ite_eq_right n1]
         simp
 

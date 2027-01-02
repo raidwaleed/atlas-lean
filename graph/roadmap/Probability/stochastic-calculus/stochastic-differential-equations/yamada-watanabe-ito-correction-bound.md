@@ -1,12 +1,18 @@
 # Bound on the Itô correction for the Yamada–Watanabe smoothed difference
 
-**Lemma (Yamada and Watanabe, Theorem 1, proof, pp. 165–166, term $I_3$).** Let $X$ and $Y$ solve the scalar equation $dU_s=b(U_s)\,ds+\sigma(U_s)\,dB_s$ on the same filtered probability space, with the same Brownian motion $B$ and the same initial value almost surely. Suppose $|\sigma(x)-\sigma(y)|\le h(|x-y|)$ for all $x,y\in\mathbb R$, where $h$ is continuous and strictly increasing on $[0,\infty)$, $h(0)=0$, $h(u)>0$ for $u>0$, and $\int_0^1 h(u)^{-2}\,du=\infty$. For an integer $k\ge1$, write $\varphi_k$ here for the even function denoted by $\varphi_{k-1}$ in [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions-determin.md) for $h$. Its second derivative vanishes outside $a_k<|z|<a_{k-1}$ and satisfies $0\le\varphi_k''(z)\le 2/(k h(|z|)^2)$ inside that interval, where $a_0=1$ and $\int_{a_k}^{a_{k-1}}h(u)^{-2}\,du=k$.
+**Lemma (Yamada and Watanabe, Theorem 1, proof, pp. 165–166, term $I_3$).** Let $X$ and $Y$ solve the scalar equation $dU_s=b(U_s)\,ds+\sigma(U_s)\,dB_s$ on the same filtered probability space, with the same Brownian motion $B$ and the same initial value almost surely. Suppose $|\sigma(x)-\sigma(y)|\le h(|x-y|)$ for all $x,y\in\mathbb R$, where $h$ is nondecreasing on $[0,\infty)$, $h(0)=0$, $h(u)>0$ for $u>0$, and $\int_0^1 h(u)^{-2}\,du=\infty$; it need not be continuous or strictly increasing. Let $1=a_0>a_1>\cdots>0$ be the numbers with $\int_{a_k}^{a_{k-1}}h(u)^{-2}\,du=k$ for every integer $k\ge1$. For such a $k$, let $\varphi_k\in C^2(\mathbb R)$ be an even function whose second derivative vanishes outside $a_k<|z|<a_{k-1}$ and satisfies $0\le\varphi_k''(z)\le 2/(k h(|z|)^2)$ inside that interval. If $h$ is also continuous and strictly increasing, the function denoted by $\varphi_{k-1}$ in [Yamada–Watanabe approximating functions](yamada-watanabe-approximating-functions-determin.md) for $h$ is such a $\varphi_k$.
 
 For each $t\ge0$, the second-order term in Itô’s formula for $\varphi_k(X_t-Y_t)$ satisfies, almost surely,
 
 $$0\le \frac12\int_0^t\varphi_k''(X_s-Y_s)\bigl(\sigma(X_s)-\sigma(Y_s)\bigr)^2\,ds\le\frac{t}{k}.$$
 
-Indeed, the integrand including the factor $1/2$ is zero off the indicated interval for $|X_s-Y_s|$. Inside the interval, the squared coefficient difference is at most $h(|X_s-Y_s|)^2$, which cancels the denominator in the bound on $\varphi_k''$ and leaves the bound $1/k$.
+Indeed, the integrand including the factor $1/2$ is zero off the indicated interval for $|X_s-Y_s|$. Inside the interval, the squared coefficient difference is at most $h(|X_s-Y_s|)^2$, which cancels the denominator in the bound on $\varphi_k''$ and leaves the bound $1/k$. Neither continuity nor strict increase of $h$ is used.
+
+The numbers $a_k$ and functions $\varphi_k$ exist for every such $h$. On $[\varepsilon,1]$ with $0<\varepsilon<1$, the function $h^{-2}$ is nonincreasing and at most $h(\varepsilon)^{-2}$, so it is integrable there. Hence $x\mapsto\int_x^1h(u)^{-2}\,du$ is continuous and strictly decreasing on $(0,1]$ and tends to $\infty$ as $x\to0$. This gives the $a_k$, and $a_k\to0$. On $[a_k,a_{k-1}]$ the nonincreasing function $2h^{-2}/k$ has integral $2$, so some partition has a lower sum greater than one. In each open piece of that partition choose a nonnegative continuous bump with compact support that stays below the value of $2h^{-2}/k$ at the right endpoint of the piece. The bumps can be chosen with total integral at least one. Scaling their sum gives a continuous $q_k\ge0$ with compact support in $(a_k,a_{k-1})$, integral one and $q_k\le 2/(k h^2)$ there. Then
+
+$$\varphi_k(z)=\int_0^{|z|}\int_0^y q_k(u)\,du\,dy$$
+
+is even and twice continuously differentiable, with $\varphi_k''(z)=q_k(|z|)$, $|\varphi_k'|\le1$ and $|z|-a_{k-1}\le\varphi_k(z)\le|z|$. In particular $\varphi_k(z)\to|z|$ as $k\to\infty$.
 
 ## Depends on
 
@@ -15,6 +21,9 @@ Indeed, the integrand including the factor $1/2$ is zero off the indicated inter
 ## Proof depends on
 
 - [Ito formula for Ito processes (time-dependent, localized)](../it-s-formula/ito-formula-for-ito-processes-time-dependent-loc.md)
+- [Antitone bounded functions are interval integrable](../../infinite-divisibility-regular-variation/truncated-moments-of-regularly-varying-tails/interval-integrable-of-antitone-bdd.md): for $h^{-2}$ on compact subintervals of $(0,1]$.
+- [Monotone convergence theorem](../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): for divergence of the integrals of $h^{-2}$ at zero.
+- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): for the numbers $a_k$.
 
 ## Sources
 

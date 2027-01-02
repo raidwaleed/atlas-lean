@@ -18,9 +18,8 @@ relation it defines is the set $R(\mathcal{A}) \subseteq \Sigma_1^* \times \Sigm
 
 ## Expansion
 
-A good expansion first checks the definition against the source below: the partition of the states, the
-condition on $\varepsilon$-transitions and the use of the end marker. It then states that $R(\mathcal{A})$ is a rational
-relation.
+That $R(\mathcal{A})$ is a rational relation has a page of its own, [the relation of a deterministic binary transducer with an end marker is rational](relations-of-deterministic-transducers-with-an-end-marker-are-rational.md). What is left is a source check of the definition: the partition of the states, the
+condition on $\varepsilon$-transitions and the use of the end marker.
 
 ## Depends on
 

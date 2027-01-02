@@ -323,14 +323,17 @@ noncomputable def FramedSquareZeroExtension.baerKernelLinearEquiv
   (e₁.baerKernelAddEquiv e₂).linearEquiv ↥S
 
 /-- Under the descended framing, multiplication by a quotient lift is the
-coefficient action through its projection to the base algebra. -/
+coefficient action through its projection to the base algebra. The product of
+any quotient element with a kernel element lies in the kernel, since the kernel
+is an ideal, so no membership side condition is needed. -/
 theorem FramedSquareZeroExtension.baerKernelAddEquiv_mul
     {S : CommAlgCat.{u} k} {M : ModuleCat.{u} ↥S}
     (e₁ e₂ : FramedSquareZeroExtension S M) (a : ↥(e₁.baerQuotient e₂))
-    (x : ↥(RingHom.ker (e₁.baerQuotientProj e₂).hom.toRingHom))
-    (h : a * x.val ∈ RingHom.ker (e₁.baerQuotientProj e₂).hom.toRingHom) :
-    e₁.baerKernelAddEquiv e₂ ⟨a * x.val, h⟩ =
+    (x : ↥(RingHom.ker (e₁.baerQuotientProj e₂).hom.toRingHom)) :
+    e₁.baerKernelAddEquiv e₂ ⟨a * x.val, Ideal.mul_mem_left _ a x.property⟩ =
       (e₁.baerQuotientProj e₂).hom a • (e₁.baerKernelAddEquiv e₂ x) := by
+  have h : a * x.val ∈ RingHom.ker (e₁.baerQuotientProj e₂).hom.toRingHom :=
+    Ideal.mul_mem_left _ a x.property
   obtain ⟨a₀, ha₀⟩ := Ideal.Quotient.mkₐ_surjective k (e₁.baerIdeal e₂) a
   obtain ⟨x₀, hx₀⟩ := e₁.baerKernelMap_surjective e₂ x
   let z : ↥(RingHom.ker (e₁.baerFiberProj e₂).toRingHom) :=
@@ -383,7 +386,7 @@ theorem FramedSquareZeroExtension.baerKernel_smul_eq_lift_mul
         (e₁.baerKernelLinearEquiv e₂).map_smul s x
       _ = e₁.baerKernelAddEquiv e₂ ⟨a * x.val, h⟩ := by
         rw [← ha]
-        exact (e₁.baerKernelAddEquiv_mul e₂ a x h).symm
+        exact (e₁.baerKernelAddEquiv_mul e₂ a x).symm
   exact congrArg Subtype.val heq
 
 /-- Both coordinates of a product of fiber-kernel elements vanish in the

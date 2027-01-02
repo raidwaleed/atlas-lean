@@ -16,6 +16,9 @@ In particular, with a single sector and no intermediate inputs, $\lambda^c = 1$ 
 ## Depends on
 
 - [Nested-CES economy in standard form](nested-ces-economy-in-standard-form.md)
+- [Output of a producer in a CES economy in standard form](output-of-a-producer-in-standard-form.md)
+- [Aggregate output of a CES economy in standard form](../aggregate-output-of-a-ces-economy-in-standard-form.md)
+- [Input-output matrix of prices and an allocation](input-output-matrix-of-an-allocation.md)
 
 ## Proof depends on
 

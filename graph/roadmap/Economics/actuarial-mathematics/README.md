@@ -2,6 +2,8 @@
 
 Mathematics of insurance and pensions: life tables and survival functions, life insurance and annuity present values and their identities, multiple-state and multiple-life models with reserve recursions and Thiele's equation, aggregate loss models and stop-loss premiums, ruin theory, credibility theory and claims reserving. Interest-only present values are under Interest theory and fixed income; survival estimation from data is under Nonparametric statistics and survival analysis in Probability.
 
+Mathematics Subject Classification (MSC2020): 91G05.
+
 - [Undergraduate actuarial science: a reading path](undergraduate-actuarial-science.md)
 - [Bühlmann moments in a finite mixture](b-hlmann-moments-in-a-finite-mixture/README.md)
 - [Capped loss layers](capped-loss-layers/README.md)
@@ -33,3 +35,5 @@ Mathematics of insurance and pensions: life tables and survival functions, life 
 - [Exact conditional process variance under Mack's assumptions](mack-conditional-process-variance.md)
 - [Conditional unbiasedness of a Mack development factor](mack-development-factor-conditional-unbiasedness.md)
 - [Mack's approximation to squared chain-ladder parameter error](mack-squared-parameter-error-approximation.md)
+- [Actuarial mathematics: core results](actuarial-mathematics-core-results.md)
+- [Additivity of the Esscher premium for independent risks](additivity-of-the-esscher-premium.md)

@@ -18,7 +18,8 @@ $$
 ## Depends on
 
 - [CDCL implication graph](cdcl-implication-graph.md)
-- [Conflict clauses and asserting clauses](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
+- [Conflict clauses of a SAT state](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
+- [Asserting clauses of a SAT state](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/asserting-clause.md)
 
 ## Proof depends on
 

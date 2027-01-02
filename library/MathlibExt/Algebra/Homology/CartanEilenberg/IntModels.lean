@@ -41,18 +41,26 @@ open CategoryTheory CategoryTheory.Limits HomologicalComplex HomologicalComplex�
 
 namespace CategoryTheory
 
-variable {C : Type uC} [Category.{vC} C] [Abelian C]
-  {D : Type uD} [Category.{vD} D] [Abelian D]
+section ZeroMorphisms
 
-namespace Functor
+variable {C : Type uC} [Category.{vC} C] [HasZeroMorphisms C]
+  {D : Type uD} [Category.{vD} D] [HasZeroMorphisms D]
 
 /-- Apply the original functor in both directions of the integer bicomplex. -/
-def mapBicomplexIntFunctor (F : C ⥤ D) [F.PreservesZeroMorphisms] :
+def Functor.mapBicomplexIntFunctor (F : C ⥤ D) [F.PreservesZeroMorphisms] :
     HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ) ⥤
       HomologicalComplex₂ D (ComplexShape.down ℤ) (ComplexShape.down ℤ) :=
   (F.mapHomologicalComplex (ComplexShape.down ℤ)).mapHomologicalComplex
     (ComplexShape.down ℤ)
 
+end ZeroMorphisms
+
+variable {C : Type uC} [Category.{vC} C] [Abelian C]
+  {D : Type uD} [Category.{vD} D] [Preadditive D] [CategoryWithHomology D]
+
+namespace Functor
+
+omit [CategoryWithHomology D] in
 /-- The actual degreewise image of a bicomplex. -/
 abbrev mapBicomplexInt (F : C ⥤ D) [F.PreservesZeroMorphisms]
     (K : HomologicalComplex₂ C (ComplexShape.down ℤ) (ComplexShape.down ℤ)) :=
@@ -188,16 +196,19 @@ theorem ιTotal_totalAugmentation_ne_zero [Q.bicomplex.HasTotal (ComplexShape.do
       Q.totalAugmentation.f (p + q) = 0 :=
   Q.bicomplex.ι_totalAugmentationComponentDownInt_ne_zero A Q.aug p q (p + q) rfl hq
 
+omit [CategoryWithHomology D] in
 /-- The original row augmentation after applying the coefficient functor. -/
 def mappedAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms] :
     (F.mapBicomplexInt Q.bicomplex).flip.X 0 ⟶
       (F.mapHomologicalComplex (ComplexShape.down ℤ)).obj A :=
   (F.mapHomologicalComplex (ComplexShape.down ℤ)).map Q.aug
 
+omit [CategoryWithHomology D] in
 @[simp]
 theorem mappedAugmentation_f (F : C ⥤ D) [F.PreservesZeroMorphisms] (p : ℤ) :
     (Q.mappedAugmentation F).f p = F.map (Q.aug.f p) := rfl
 
+omit [CategoryWithHomology D] in
 /-- The mapped augmentation kills the actual mapped vertical differential. -/
 @[reassoc]
 theorem mappedAugmentation_vertical_zero (F : C ⥤ D) [F.PreservesZeroMorphisms]
@@ -208,6 +219,7 @@ theorem mappedAugmentation_vertical_zero (F : C ⥤ D) [F.PreservesZeroMorphisms
   exact (F.map_comp ((Q.bicomplex.X p).d 1 0) (Q.aug.f p)).symm.trans
     ((congrArg F.map (Q.aug_vertical_zero p)).trans (F.map_zero _ _))
 
+omit [CategoryWithHomology D] in
 /-- The actual total augmentation after degreewise application of `F`. -/
 def mappedTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
     [(F.mapBicomplexInt Q.bicomplex).HasTotal (ComplexShape.down ℤ)] :
@@ -215,6 +227,7 @@ def mappedTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
   (F.mapBicomplexInt Q.bicomplex).totalAugmentationDownInt _
     (Q.mappedAugmentation F) (Q.mappedAugmentation_vertical_zero F)
 
+omit [CategoryWithHomology D] in
 @[reassoc]
 theorem ιTotal_mappedTotalAugmentation_zero (F : C ⥤ D) [F.PreservesZeroMorphisms]
     [(F.mapBicomplexInt Q.bicomplex).HasTotal (ComplexShape.down ℤ)] (p : ℤ) :
@@ -232,7 +245,7 @@ namespace CochainComplex
 open CategoryTheory
 
 variable {C : Type uC} [Category.{vC} C] [Abelian C]
-  {D : Type uD} [Category.{vD} D] [Abelian D]
+  {D : Type uD} [Category.{vD} D] [Preadditive D] [CategoryWithHomology D]
 
 /-- The right Cartan--Eilenberg model is the existing left model in the opposite category. -/
 abbrev InjectiveCartanEilenbergResolutionInt (A : CochainComplex C ℤ) :=
@@ -271,6 +284,7 @@ def πTotal [Q.bicomplex.HasTotal (ComplexShape.down ℤ)] (p q n : ℤ) (h : p 
     Q.productTotalComplex.X n ⟶ Opposite.unop ((Q.bicomplex.X p).X q) :=
   (Q.bicomplex.ιTotal (ComplexShape.down ℤ) p q n h).unop
 
+omit [CategoryWithHomology D] in
 /-- The actual mapped product projection, with the given `HasTotal` instance. -/
 def πMappedTotal (F : C ⥤ D) [F.PreservesZeroMorphisms]
     [(F.op.mapBicomplexInt Q.bicomplex).HasTotal (ComplexShape.down ℤ)]
@@ -308,6 +322,7 @@ theorem productTotalAugmentation_πTotal_ne_zero
       (g := Q.totalAugmentation.f (p + q))).symm.trans h').trans
     (unop_zero (C := C) ((Q.bicomplex.X p).X q) (A.op.X (p + q)))
 
+omit [CategoryWithHomology D] in
 /-- The actual mapped cochain augmentation is obtained by the native unop functor. -/
 def mappedProductTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
     [(F.op.mapBicomplexInt Q.bicomplex).HasTotal (ComplexShape.down ℤ)] :
@@ -315,6 +330,7 @@ def mappedProductTotalAugmentation (F : C ⥤ D) [F.PreservesZeroMorphisms]
   (HomologicalComplex.unopFunctor D (ComplexShape.down ℤ)).map
     (Q.mappedTotalAugmentation F.op).op
 
+omit [CategoryWithHomology D] in
 /-- Its resolution-degree-zero projection is the actual coefficient map of the
 original cochain augmentation component. -/
 @[reassoc]

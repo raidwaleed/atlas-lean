@@ -221,7 +221,7 @@ theorem exists_d_eq_of_d_eq_zero (n : ℕ)
     rw [hx, map_zero, sub_zero]
   · have : IsEmpty (W ⟶ cech f _⦋n + 1⦌) := ⟨fun a ↦ hT ⟨a ≫ cechπ f (n + 1) 0⟩⟩
     have : Subsingleton ((freePresheaf.{w}.obj (cech f _⦋n + 1⦌)).obj (op W)) :=
-      inferInstanceAs (Subsingleton (FreeAbelianGroup (ULift.{w} (W ⟶ cech f _⦋n + 1⦌))))
+      inferInstanceAs (Subsingleton (FreeAddCommGroup (ULift.{w} (W ⟶ cech f _⦋n + 1⦌))))
     exact ⟨0, Subsingleton.elim _ _⟩
 
 theorem exists_d_eq_of_base_eq_zero
@@ -261,7 +261,7 @@ theorem exists_d_eq_of_base_eq_zero
     rw [hx, map_zero, sub_zero]
   · have : IsEmpty (W ⟶ cech f _⦋0⦌) := ⟨fun a ↦ hT ⟨a ≫ cechπ f 0 0⟩⟩
     have : Subsingleton ((freePresheaf.{w}.obj (cech f _⦋0⦌)).obj (op W)) :=
-      inferInstanceAs (Subsingleton (FreeAbelianGroup (ULift.{w} (W ⟶ cech f _⦋0⦌))))
+      inferInstanceAs (Subsingleton (FreeAddCommGroup (ULift.{w} (W ⟶ cech f _⦋0⦌))))
     exact ⟨0, Subsingleton.elim _ _⟩
 
 variable (f)

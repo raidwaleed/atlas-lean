@@ -4,15 +4,13 @@ In a plane drawing of a finite simple graph, the vertices are distinct points. E
 
 For edges sharing a vertex, their one meeting is already accounted for: they cannot cross again in their interiors. For edges with no common endpoint, the one meeting must be a proper crossing of their interiors. Merely touching tangentially does not count. Replacing “exactly once” by “an odd number of times” would allow drawings excluded by this definition.
 
-## Depends on
+## Remarks
 
-- [Plane arc](../../../../GraphTheory/planar-graphs-and-minors/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md): each edge runs along a simple arc. The smoothness and tangent conditions constrain how those arcs meet.
+Each edge runs along a simple [plane arc](../../../../GraphTheory/planar-graphs-and-minors/hill-conjecture-for-complete-graph-crossing-numb/plane-arc.md). The smoothness and tangent conditions constrain how those arcs meet.
 
 A finite simple graph specifies which pairs of vertices are joined. Its edge arcs belong to the drawing, not to the abstract graph.
 
-## Proof depends on
-
-This is a condition on a given drawing. The distinction between incident and nonincident edges follows by counting their meetings, including endpoints.
+The one-meeting rule is a condition on a given drawing. The distinction between incident and nonincident edges follows by counting their meetings, including endpoints.
 
 ## Sources
 

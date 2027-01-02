@@ -2,7 +2,7 @@
 
 A middlebox can forget its state without the network forgetting the packets in transit. The question is whether any middlebox can reach its error state when such resets are allowed but packets stay in FIFO order.
 
-**Input.** Use the topology and ordered steps of [Stateful networks of middleboxes](stateful-networks-of-middleboxes.md). The input is a finite bidirected network of hosts and finite-state middleboxes, together with the initial state of each middlebox. Packets range over a finite set. A host can send any of its allowed packets or consume a packet. Each middlebox transition reads one packet on an input port, updates local state and emits a finite list of packet and output-port pairs, possibly empty. The model allows nondeterminism and self-loops.
+**Input.** Use the topology of a [stateful network](stateful-network.md) and its [ordered steps](stateful-network-steps.md) without reverting. The input is a finite bidirected network of hosts and finite-state middleboxes, together with the initial state of each middlebox. Packets range over a finite set. A host can send any of its allowed packets or consume a packet. Each middlebox transition reads one packet on an input port, updates local state and emits a finite list of packet and output-port pairs, possibly empty. The model allows nondeterminism and self-loops.
 
 **Ordered reverting semantics.** Start in the given local states with every channel empty. Each directed channel is an unbounded FIFO queue. A read removes the head of a chosen incoming queue. After the read, append each output to the unique outgoing queue of its port, in list order, even if the same queue was just read. In addition to the ordinary host and middlebox steps, there is a separate, optional step for any middlebox $m$: restore $m$ to its given initial state. This step requires no input, leaves every other local state unchanged and preserves every queue exactly. It may occur repeatedly. There is no reordering step.
 
@@ -14,7 +14,8 @@ Only well-formed descriptions are instances. All indices must be in range, no ch
 
 ## Depends on
 
-- [Stateful networks of middleboxes](stateful-networks-of-middleboxes.md)
+- [Stateful networks of middleboxes](stateful-network.md)
+- [Steps of a stateful network](stateful-network-steps.md)
 
 ## Proof depends on
 

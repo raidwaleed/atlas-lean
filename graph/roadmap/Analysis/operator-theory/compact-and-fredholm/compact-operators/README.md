@@ -1,5 +1,8 @@
 # Compact operators
 
+Mathematics Subject Classification (MSC2020): 47B07.
+
+- [Compact operators and related compactness conditions: core results](compact-operators-and-related-core-results.md)
 - [Compact operators](map-lcompletion.md)
 - [Completeness in the Schatten norm](completeness-in-the-schatten-norm.md)
 - [Compact Map LCompletion Linear](compact-map-lcompletion-linear.md)

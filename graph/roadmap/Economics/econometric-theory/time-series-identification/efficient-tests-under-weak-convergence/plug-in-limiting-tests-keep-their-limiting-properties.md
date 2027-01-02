@@ -1,11 +1,11 @@
 # The plug-in efficient limiting test keeps its limiting properties
 
-In the setting of [tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md), let $\varphi^*_S : S \to [0, 1]$ be a level-$\alpha$ test in the limiting problem that maximizes weighted average power $\mathrm{WAP}$ subject to (5) and (6), suppose $\varphi^*_S$ is continuous at $\mu_P$-almost every point of $S$, and define $\hat\varphi^*_T = \varphi^*_S \circ h_T$.
+In the setting of [tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md), let $\varphi^*_S : S \to [0, 1]$ be a [level-$\alpha$ test in the limiting problem](level-of-a-test-in-the-limiting-problem.md) that maximizes [weighted average power](weighted-average-power-in-the-limiting-problem.md) $\mathrm{WAP}$ subject to [(5) and (6)](power-and-moment-constraints-under-weak-convergence.md), suppose $\varphi^*_S$ is continuous at $\mu_P$-almost every point of $S$, and define $\hat\varphi^*_T = \varphi^*_S \circ h_T$.
 
-**Theorem.** For every model $m \in \mathcal M$:
+**Theorem.** For every [model $m \in \mathcal M$](models-under-which-the-statistic-converges-weakly.md):
 
 1. $\int \hat\varphi^*_T\, dF_T(m, \theta) \to \int \varphi^*_S\, dP(\theta)$ for every $\theta \in \Theta$;
-2. $\hat\varphi^*_T$ satisfies (8), (10) and (11), so $\hat\varphi^*_T \in \mathcal C$;
+2. $\hat\varphi^*_T$ satisfies [(8)](tests-of-asymptotic-level-under-weak-convergence.md), [(10) and (11)](power-and-moment-constraints-under-weak-convergence.md), so $\hat\varphi^*_T \in \mathcal C$;
 3. $\mathrm{WAP}_T(\hat\varphi^*_T, m) \to \mathrm{WAP}(\varphi^*_S)$.
 
 **Proof.** *A limit lemma.* Let $g : S \to \mathbb R$ be measurable, bounded by $M$, and continuous at $\mu_P$-almost every point. Since every $P(\theta)$ is equivalent to $\mu_P$, the discontinuity set of $g$ is $P(\theta)$-null. By the [continuous mapping theorem on a Polish space](../../../../Probability/convergence-of-measures/continuous-mapping-on-polish-and-outer-approxima/tendsto-map-of-tendsto-of-ae-continuous-2.md), $P_T(m, \theta) \circ g^{-1} \to P(\theta) \circ g^{-1}$ weakly on $\mathbb R$. These image measures are carried by $[-M, M]$, and the function $c(y) = \max\{-M, \min\{M, y\}\}$ is bounded and continuous and equals the identity there. Hence
@@ -40,7 +40,13 @@ The source states this as part (i) of its Theorem 1 and says that its proof foll
 
 ## Depends on
 
-- [Tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md)
+- [Setting for tests under a weak convergence assumption](testing-under-a-weak-convergence-assumption.md)
+- [Level of a test in the limiting problem](level-of-a-test-in-the-limiting-problem.md)
+- [Weighted average power in the limiting problem](weighted-average-power-in-the-limiting-problem.md)
+- [Models under which the statistic converges weakly](models-under-which-the-statistic-converges-weakly.md)
+- [Tests of asymptotic level under a weak convergence assumption](tests-of-asymptotic-level-under-weak-convergence.md)
+- [Weighted average power in the sample problem](weighted-average-power-in-the-sample-problem.md)
+- [Power and moment constraints on tests under a weak convergence assumption](power-and-moment-constraints-under-weak-convergence.md)
 
 ## Proof depends on
 

@@ -72,6 +72,7 @@ irreducible `f`, with all three hypotheses proved in Lean. -/
 noncomputable example (f : Polynomial ℚ) (hf : Irreducible f) :
     letI := Algebra.TensorProduct.rightAlgebra (R := ℚ) (A := AdjoinRoot f)
       (B := ℚ);
+    letI : SMul ℚ (AdjoinRoot f ⊗[ℚ] ℚ) := Algebra.toSMul;
     Nonempty ((AdjoinRoot f ⊗[ℚ] ℚ) ≃ₐ[ℚ] ∀ _ : Fin 1, AdjoinRoot f) :=
   let g : Fin 1 → Polynomial ℚ := fun _ => f
   let hirr : ∀ i, Irreducible (g i) := fun _ => hf
@@ -89,6 +90,8 @@ noncomputable example :
     letI := Algebra.TensorProduct.rightAlgebra (R := ℚ)
       (A := AdjoinRoot (∏ i : Fin 2, (Polynomial.X - Polynomial.C (i : ℚ))))
       (B := ℚ);
+    letI : SMul ℚ (AdjoinRoot (∏ i : Fin 2, (Polynomial.X - Polynomial.C (i : ℚ))) ⊗[ℚ] ℚ) :=
+      Algebra.toSMul;
     Nonempty ((AdjoinRoot (∏ i : Fin 2, (Polynomial.X - Polynomial.C (i : ℚ)))
       ⊗[ℚ] ℚ) ≃ₐ[ℚ]
       ∀ i : Fin 2, AdjoinRoot (Polynomial.X - Polynomial.C (i : ℚ))) := by

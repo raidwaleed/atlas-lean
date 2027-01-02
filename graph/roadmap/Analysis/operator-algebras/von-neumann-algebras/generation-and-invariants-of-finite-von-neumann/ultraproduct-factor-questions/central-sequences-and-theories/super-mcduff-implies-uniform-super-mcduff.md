@@ -10,7 +10,8 @@ The finite criterion below also requires a projection perturbation estimate.
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Super McDuff II$_1$ factors](../super-mcduff-properties/super-mcduff-factors.md)
+- [Finitary super McDuffness](../super-mcduff-properties/finitary-super-mcduffness.md)
 - [Uniform super McDuffness](uniform-super-mcduffness.md)
 
 ## Proof depends on

@@ -27,6 +27,8 @@ namespace SpecifiedJiangSuModelsWanted
 
 universe u v
 
+open scoped ActualSpatial
+
 /-- Construct the specified Jiang–Su inductive limit and the spatial tensor models.
 The stages are the endpoint-restricted prime dimension-drop algebras, starting at `(2,3)`.
 `SourceChoices` records only existence proofs: admissible multiplicities and unitary paths are

@@ -29,54 +29,54 @@ open MathlibExt.Analysis.Fourier.ConvolutionTranslateClosureCircleWanted (T)
 local instance : Fact (0 < 2 * Real.pi) := ⟨Real.two_pi_pos⟩
 
 -- The monomial `fourier 1` on `ℝ/2πℤ` is `x ↦ eⁱˣ`.
-example (x : ℝ) : fourier 1 (x : T) = Complex.exp (I * x) := by
-  rw [fourier_coe_apply]
+example (x : ℝ) : AddCircle.fourier 1 (x : T) = Complex.exp (I * x) := by
+  rw [AddCircle.fourier_coe_apply]
   congr 1
   push_cast
   field_simp
 
 -- `m₁ = i`: the transform of `eⁱˣ` is `i eⁱˣ`.
-example : periodicHilbertTransform (fourierLp 2 1) = I • fourierLp 2 1 := by
+example : periodicHilbertTransform (AddCircle.fourierLp 2 1) = I • AddCircle.fourierLp 2 1 := by
   rw [periodicHilbertTransform_fourierLp]
   simp
 
 -- `m₀ = 0`: the transform of `e⁰ = 1` is `0`.
-example : periodicHilbertTransform (fourierLp 2 0) = 0 := by
+example : periodicHilbertTransform (AddCircle.fourierLp 2 0) = 0 := by
   rw [periodicHilbertTransform_fourierLp]
   simp
 
 -- `m₋₁ = -i`: the transform of `e⁻ⁱˣ` is `-i e⁻ⁱˣ`.
-example : periodicHilbertTransform (fourierLp 2 (-1)) = (-I) • fourierLp 2 (-1) := by
+example : periodicHilbertTransform (AddCircle.fourierLp 2 (-1)) = (-I) • AddCircle.fourierLp 2 (-1) := by
   rw [periodicHilbertTransform_fourierLp]
   simp
 
 -- The transform of a constant function is `0`.
 example (c : ℂ) : periodicHilbertTransform (Lp.const 2 (haarAddCircle : Measure T) c) = 0 := by
-  have h : Lp.const 2 (haarAddCircle : Measure T) c = c • fourierLp 2 0 := by
+  have h : Lp.const 2 (haarAddCircle : Measure T) c = c • AddCircle.fourierLp 2 0 := by
     apply Lp.ext
     filter_upwards [Lp.coeFn_const (p := 2) (μ := (haarAddCircle : Measure T)) c,
-      Lp.coeFn_smul c (fourierLp (T := 2 * Real.pi) 2 0), coeFn_fourierLp (T := 2 * Real.pi) 2 0]
+      Lp.coeFn_smul c (AddCircle.fourierLp (T := 2 * Real.pi) 2 0), AddCircle.coeFn_fourierLp (T := 2 * Real.pi) 2 0]
       with x h1 h2 h3
-    rw [h1, h2, Pi.smul_apply, h3, fourier_zero]
+    rw [h1, h2, Pi.smul_apply, h3, AddCircle.fourier_zero]
     simp
   rw [h, map_smul, periodicHilbertTransform_fourierLp]
   simp
 
 -- The zeroth Fourier coefficient of `H f` vanishes.
 example (f : Lp ℂ 2 (haarAddCircle : Measure T)) :
-    fourierCoeff (periodicHilbertTransform f) 0 = 0 := by
+    AddCircle.fourierCoeff (periodicHilbertTransform f) 0 = 0 := by
   rw [fourierCoeff_periodicHilbertTransform]
   simp
 
 -- At a negative index the coefficient is multiplied by `-i`.
 example (f : Lp ℂ 2 (haarAddCircle : Measure T)) :
-    fourierCoeff (periodicHilbertTransform f) (-3) = -I * fourierCoeff f (-3) := by
+    AddCircle.fourierCoeff (periodicHilbertTransform f) (-3) = -I * AddCircle.fourierCoeff f (-3) := by
   rw [fourierCoeff_periodicHilbertTransform]
   simp
 
 -- `H` squares to `-1` on the mode `e²ⁱˣ`.
-example : periodicHilbertTransform (periodicHilbertTransform (fourierLp 2 2)) =
-    -fourierLp 2 2 := by
+example : periodicHilbertTransform (periodicHilbertTransform (AddCircle.fourierLp 2 2)) =
+    -AddCircle.fourierLp 2 2 := by
   rw [periodicHilbertTransform_fourierLp, map_smul, periodicHilbertTransform_fourierLp]
   simp [smul_smul]
 

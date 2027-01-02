@@ -33,7 +33,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Spectra of graphs and digraphs](../../../../../GraphTheory/algebraic-graph-theory/graph-spectra/README.md)
 - [Fisher–KPP equation on river-network graphs](../../../../../Biology/pattern-formation/fisher-kpp-equation-on-river-network-graphs/README.md)
-- [Pipe-flow networks](../../../../../Physics/fluid-mechanics/pipe-flow-networks/README.md)
+- [Pipe-flow networks](../../../../../Physics/fluid-mechanics/pipe-flow/pipe-flow-networks/README.md)
 - [Bifurcation from a solution branch](../../../../banach-spaces/bifurcation-from-a-solution-branch/README.md)
 
 ## Sources

@@ -369,36 +369,13 @@ theorem two_le_hammingDist_weightCode {n w : ℕ} :
       ((if a ≠ b then (1 : ℕ) else 0) + (if a ≠ 0 then (1 : ℕ) else 0) +
         (if b ≠ 0 then (1 : ℕ) else 0)) % 2 = 0 := by
     decide
-  have hA : (∑ j ∈ (Finset.univ : Finset (Fin n)), (if c₁ j ≠ c₂ j then (1 : ℕ) else 0)) =
-      hammingDist c₁ c₂ := by
-    have hrfl : hammingDist c₁ c₂ = (Finset.univ.filter (fun j => c₁ j ≠ c₂ j)).card := rfl
-    rw [hrfl]
-    exact (Finset.card_filter _ _).symm
-  have hB : (∑ j ∈ (Finset.univ : Finset (Fin n)), (if c₁ j ≠ 0 then (1 : ℕ) else 0)) =
-      hammingNorm c₁ := by
-    have hrfl : hammingNorm c₁ = (Finset.univ.filter (fun j => c₁ j ≠ 0)).card := rfl
-    rw [hrfl]
-    exact (Finset.card_filter _ _).symm
-  have hC : (∑ j ∈ (Finset.univ : Finset (Fin n)), (if c₂ j ≠ 0 then (1 : ℕ) else 0)) =
-      hammingNorm c₂ := by
-    have hrfl : hammingNorm c₂ = (Finset.univ.filter (fun j => c₂ j ≠ 0)).card := rfl
-    rw [hrfl]
-    exact (Finset.card_filter _ _).symm
-  have hdecomp : (∑ j ∈ (Finset.univ : Finset (Fin n)),
-        ((if c₁ j ≠ c₂ j then (1 : ℕ) else 0) + (if c₁ j ≠ 0 then (1 : ℕ) else 0) +
-          (if c₂ j ≠ 0 then (1 : ℕ) else 0))) =
-      hammingDist c₁ c₂ + (hammingNorm c₁ + hammingNorm c₂) := by
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, hA, hB, hC, add_assoc]
-  have hmod : (hammingDist c₁ c₂) % 2 = 0 := by
-    have hsum : ((∑ j ∈ (Finset.univ : Finset (Fin n)),
-        ((if c₁ j ≠ c₂ j then (1 : ℕ) else 0) + (if c₁ j ≠ 0 then (1 : ℕ) else 0) +
-          (if c₂ j ≠ 0 then (1 : ℕ) else 0)))) % 2 = 0 := by
-      rw [Finset.sum_nat_mod]
-      simp only [hcoord, Finset.sum_const_zero, Nat.zero_mod]
-    rw [hdecomp, hc₁, hc₂] at hsum
-    omega
-  have heven : Even (hammingDist c₁ c₂) := Nat.even_iff.mpr hmod
-  obtain ⟨r, hr⟩ := heven
+  -- The sum counts the distance plus two copies of the common weight.
+  have hsum : (∑ j, ((if c₁ j ≠ c₂ j then 1 else 0) + (if c₁ j ≠ 0 then 1 else 0) +
+      (if c₂ j ≠ 0 then 1 else 0))) % 2 = 0 := by
+    rw [Finset.sum_nat_mod]
+    simp only [hcoord, Finset.sum_const_zero, Nat.zero_mod]
+  simp only [Finset.sum_add_distrib, Finset.sum_boole, Nat.cast_id] at hsum
+  change (hammingDist c₁ c₂ + hammingNorm c₁ + hammingNorm c₂) % 2 = 0 at hsum
   omega
 
 /-- **Binary radius bound at relative distance `2 / n`.** The unnormalized Johnson radius
@@ -406,53 +383,18 @@ theorem two_le_hammingDist_weightCode {n w : ℕ} :
 for every length `n`; this is the nonvacuity input for the weight-three example. -/
 theorem johnsonRadius_two_lt_three (n : ℕ) :
     johnsonRadius 2 ((2 : ℝ) / n) * n < 3 := by
-  by_cases hn5 : n ≤ 5
-  · have hs : (0 : ℝ) ≤
-        Real.sqrt (max 0 (1 - ((2 : ℕ) : ℝ) * ((2 : ℝ) / (n : ℝ)) / (((2 : ℕ) : ℝ) - 1))) :=
-      Real.sqrt_nonneg _
-    have hnn : (0 : ℝ) ≤ (n : ℝ) := by positivity
-    have hn5' : (n : ℝ) ≤ 5 := by exact_mod_cast hn5
-    have hJ : johnsonRadius 2 ((2 : ℝ) / n) * n ≤ (n : ℝ) / 2 := by
-      have h2 : (1 : ℝ) - 1 / ((2 : ℕ) : ℝ) = 1 / 2 := by norm_num
-      unfold johnsonRadius
-      rw [h2]
-      have hprod := mul_nonneg hs hnn
-      linarith
-    linarith [hJ, hn5']
-  · push Not at hn5
-    have hn6 : (6 : ℝ) ≤ (n : ℝ) := by exact_mod_cast (by omega : 6 ≤ n)
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by linarith
-    have hn_ne : (n : ℝ) ≠ 0 := ne_of_gt hn_pos
-    simp only [johnsonRadius, Nat.cast_ofNat]
-    have heq : 2 * (2 / (n : ℝ)) / (2 - 1) = 4 / n := by
-      field_simp
-      ring
-    have hr : (0 : ℝ) ≤ 1 - 2 * (2 / (n : ℝ)) / (2 - 1) := by
-      have h4 : (4 : ℝ) / n ≤ 1 := by
-        rw [div_le_one hn_pos]
-        linarith [hn6]
-      rw [heq]
-      linarith [h4]
-    have heq2 : (1 : ℝ) - 2 * (2 / (n : ℝ)) / (2 - 1) = 1 - 4 / n := by rw [heq]
-    have hsq : 1 - 6 / (n : ℝ) < Real.sqrt (max 0 (1 - 2 * (2 / (n : ℝ)) / (2 - 1))) := by
-      have hnn : (0 : ℝ) ≤ 1 - 6 / n := by
-        have h6 : (6 : ℝ) / n ≤ 1 := by
-          rw [div_le_one hn_pos]
-          linarith [hn6]
-        linarith [h6]
-      rw [max_eq_right hr, Real.lt_sqrt hnn, heq2]
-      field_simp
-      linarith [hn6]
-    have h2 : (1 : ℝ) - 1 / 2 = 1 / 2 := by norm_num
-    rw [h2]
-    have h1s : 1 - Real.sqrt (max 0 (1 - 2 * (2 / (n : ℝ)) / (2 - 1))) < 6 / (n : ℝ) := by
-      linarith [hsq]
-    calc (1 / 2 : ℝ) * (1 - Real.sqrt (max 0 (1 - 2 * (2 / (n : ℝ)) / (2 - 1)))) * n
-        < (1 / 2) * (6 / (n : ℝ)) * n := by
-          apply mul_lt_mul_of_pos_right
-          · linarith [h1s]
-          · linarith [hn6]
-      _ = 3 := by field_simp; ring
+  obtain rfl | hn := n.eq_zero_or_pos
+  · norm_num
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  have hrad : max 0 (1 - 2 * (2 / (n : ℝ))) ≤ 1 :=
+    max_le zero_le_one (sub_le_self _ (by positivity))
+  have hs := (le_max_right _ _).trans (Real.le_sqrt_self_iff.mpr hrad)
+  calc
+    johnsonRadius 2 ((2 : ℝ) / n) * n ≤ 2 := by
+      rw [← le_div_iff₀ hn']
+      norm_num [johnsonRadius]
+      linarith only [hs]
+    _ < 3 := by norm_num
 
 /-- **Nonvacuity beyond the binary Johnson radius.** For `7 ≤ n`, all `n.choose 3`
 weight-three binary words lie in the radius-`3` ball around zero, and their number exceeds

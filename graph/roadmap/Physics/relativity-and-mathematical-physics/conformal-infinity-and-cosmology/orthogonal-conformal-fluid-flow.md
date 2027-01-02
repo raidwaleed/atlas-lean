@@ -2,6 +2,8 @@
 
 Let $T$ be a smooth cosmic time function on a time-oriented Lorentzian manifold $(\hat M,\hat g)$, with $M=\{T>0\}$ and $\Sigma=\{T=0\}$ in $\hat M$. Assume $\hat g$ is at least $C^3$ on an open neighborhood of $\Sigma$, and that $\Sigma$ is a smooth embedded hypersurface whose tangent spaces carry positive-definite restrictions of $\hat g$. For some $b>0$, let $\Omega$ be defined on $T(M)\cup[0,b]$, positive on $T(M)\cup(0,b]$, continuous on $[0,b]$, and $C^3$ on $(0,b]$, with $\Omega(0)=0$. Let $g=\Omega(T)^2\hat g$ be a $C^2$ Lorentzian metric on $M$ and let $u$ be a unit timelike fluid velocity for $g$. A regular rescaled extension of $u$ is a continuous vector field $\hat u$ on all of $\hat M$ with $\hat g(\hat u,\hat u)=-1$ everywhere and $\hat u=\Omega(T)u$ on all of $M$, that is of class $C^3$ on some open neighborhood of $\Sigma$ in $\hat M$. The flow $u$ is orthogonal to $\Sigma$ if it has such an extension satisfying $\hat g_p(\hat u_p,v)=0$ for every $p\in\Sigma$ and every $v\in T_p\Sigma$.
 
+**Local version.** Call $u$ *locally orthogonal at $\Sigma$* if there are an open neighborhood $U$ of $\Sigma$ in $\hat M$ and a vector field $w$ of class $C^3$ on $U$ with $\hat g(w,w)=-1$ on $U$, $w=\Omega(T)u$ on $U\cap M$, and $\hat g_p(w_p,v)=0$ for every $p\in\Sigma$ and every $v\in T_p\Sigma$. So one field near $\Sigma$ makes $u$ [locally regular](regular-conformal-fluid-flow.md) and is orthogonal to $\Sigma$; no extension to the rest of $\hat M$ is asked for. The name is introduced here.
+
 ## Depends on
 
 - [Smooth cosmic time function](smooth-cosmic-time-function.md)

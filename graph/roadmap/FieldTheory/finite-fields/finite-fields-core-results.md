@@ -16,18 +16,22 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Primitive normal basis theorem
-2. Existence of primitive elements with prescribed nonzero trace in finite field extensions of degree at least two
-3. Warning's second theorem on the number of zeros of a low-degree system
-4. Wan's prescribed-coefficient theorem for monic irreducibles over finite fields of sufficiently large degree
+- Warning's second theorem on the number of zeros of a low-degree system: [Warning's second theorem on the number of common zeros over a finite field](polynomials-over-finite-fields/divisibility-of-the-number-of-common-polynomial/warnings-second-theorem.md), for a system whose degrees add up to at most the number of variables
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Primitive normal basis theorem; a part, a special case or a related result is on [A squarefree-divisor bound for primitive $k$-normal elements](structure-of-finite-fields/primitive-images-of-normal-elements/squarefree-divisor-bound.md)
+2. Existence of primitive elements with prescribed nonzero trace in finite field extensions of degree at least two; a part, a special case or a related result is on [Prescribing the two traces in degree at least five](polynomials-over-finite-fields/primitive-polynomials-over-finite-fields/prescribed-traces-for-primitive-reciprocal-sums/existence-and-exception.md)
+3. Wan's prescribed-coefficient theorem for monic irreducibles over finite fields of sufficiently large degree
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Ax–Katz theorem on the power of $q$ dividing the number of common zeros (11D79)
 - Hasse–Davenport relation between Gauss sums over a field and its extension (11T24)
 - Weil bound for multiplicative character sums of a polynomial not proportional to a power of the character order (11T24)
+- Hansen–Mullen theorem on prescribing a nonleading coefficient of a monic irreducible polynomial, with the constant-term and characteristic-two quadratic exceptions (11T06)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

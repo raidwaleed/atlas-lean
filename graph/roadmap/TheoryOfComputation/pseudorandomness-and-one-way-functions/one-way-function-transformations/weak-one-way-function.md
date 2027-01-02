@@ -6,11 +6,6 @@ $$\Pr_{x \leftarrow \{0,1\}^n}\bigl[A(1^n, f(x)) \in f^{-1}(f(x))\bigr] \le 1 - 
 
 Any preimage counts as a success. A (strongly) one-way function is one for which this probability is negligible; every strongly one-way function is weakly one-way.
 
-## Depends on
-
-- [One-way function families](../../complexity-classes/time-and-space-complexity-classes/is-one-way-function.md)
-- [Probabilistic polynomial-time Turing machines](../../../ComputerScience/cryptography/security-games/asymptotic-security/probabilistic-polynomial-time-turing-machines.md)
-
 ## Sources
 
 - O. Goldreich, "Foundations of Cryptography, Volume 1: Basic Tools", Cambridge University Press, 2001.

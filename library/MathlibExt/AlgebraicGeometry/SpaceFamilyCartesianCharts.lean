@@ -633,9 +633,14 @@ private theorem adjunction (I : ChartRestrictionSource O U) :
     change (forget₂ CommRingCat RingCat).map (Scheme.Γ.map (𝟙 _)) = 𝟙 _
     rw [Scheme.Γ.map_id, (forget₂ CommRingCat RingCat).map_id]
   refine ⟨SheafOfModules.pushforwardPushforwardAdj A.adj φ (A.ringMap O) ?_ ?_⟩
-  · rw [h₁]
-    exact (Category.comp_id _).symm
-  · rw [h₁]
+  · apply Sheaf.hom_ext
+    apply NatTrans.ext
+    funext Z
+    change 𝟙 _ ≫ (structureRing X).obj.map (A.adj.counit.app Z.unop).op =
+      (structureRing X).obj.map (A.adj.counit.app Z.unop).op ≫ φ.hom.app (op (A.G.obj Z.unop))
+    rw [h₁]
+    exact (Category.id_comp _).trans (Category.comp_id _).symm
+  · apply Sheaf.hom_ext
     apply NatTrans.ext
     funext Z
     let t := A.adj.unit.app Z.unop
@@ -643,7 +648,9 @@ private theorem adjunction (I : ChartRestrictionSource O U) :
     have w : t.left ≫ g.schemeMap = 𝟙 Z.unop.left :=
       (chartForget X).congr_map (A.adj.left_triangle_components Z.unop)
     let Γ := Scheme.Γ ⋙ forget₂ CommRingCat RingCat
-    change 𝟙 _ ≫ Γ.map g.schemeMap.op ≫ Γ.map t.left.op = 𝟙 _
+    change (φ.hom.app Z ≫ Γ.map g.schemeMap.op) ≫ Γ.map t.left.op = 𝟙 _
+    rw [h₁]
+    change (𝟙 _ ≫ Γ.map g.schemeMap.op) ≫ Γ.map t.left.op = 𝟙 _
     rw [Category.id_comp, ← Γ.map_comp, ← op_comp, w]
     exact Γ.map_id _
 

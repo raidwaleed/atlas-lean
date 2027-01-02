@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/strict-surplus-of-the-gallai-edmonds-set-a.md"}], "id": "af_b985b60895e1df791a8fc97a", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Matching.GallaiEdmonds.gallaiEdmonds_strict_surplus"}}]}

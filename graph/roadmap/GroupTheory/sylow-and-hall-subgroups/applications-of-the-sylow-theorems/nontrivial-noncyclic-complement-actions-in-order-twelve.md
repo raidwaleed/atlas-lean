@@ -11,17 +11,13 @@ Let $C_2$ and $C_3$ be [cyclic groups](../../group-basics/cyclic-groups/cyclic-g
 - [Abelian group](../../group-basics/abelian-group.md)
 - [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
 - [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
+- [Multiplication-preserving maps and group homomorphisms](../../semigroups-and-monoids/group-homomorphism.md)
+- [Kernel of a homomorphism from a group](../../group-basics/group-homomorphism-kernel.md)
 
 ## Proof depends on
 
 - [Compatible isomorphisms of the factors give an isomorphism of semidirect products](../../extensions-and-cohomology/semidirect-products-and-split-extensions/compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md)
 - [The automorphism group of a cyclic group of order n is the unit group of Z/nZ](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphisms-of-a-cyclic-group.md)
-
-## Expansion
-
-- Prove that there are exactly three nontrivial homomorphisms $C_2\times C_2\to\operatorname{Aut}(C_3)$, each with kernel of order $2$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 5.16, p. 83).
-- Prove that any two nontrivial homomorphisms $C_2\times C_2\to\operatorname{Aut}(C_3)$ differ by an automorphism of $C_2\times C_2$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 5.16, p. 83).
-- Prove that for a nontrivial homomorphism $\theta\colon C_2\times C_2\to\operatorname{Aut}(C_3)$ the semidirect product $C_3\rtimes_\theta(C_2\times C_2)$ is isomorphic to $S_3\times\ker\theta$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 5.16, p. 83).
 
 ## Sources
 

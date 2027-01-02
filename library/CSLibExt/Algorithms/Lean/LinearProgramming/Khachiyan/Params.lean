@@ -304,7 +304,7 @@ theorem detFactor_le (hd : 2 ≤ d) :
   calc (1 + x) ^ d ≤ Real.exp x ^ d := by
         gcongr
         linarith [Real.add_one_le_exp x]
-    _ = Real.exp (d * x) := (Real.exp_nat_mul x d).symm
+    _ = Real.exp (d * x) := (Real.exp_natCast_mul d x).symm
     _ ≤ Real.exp (1 / (2 * ((d : ℝ) + 1))) := Real.exp_le_exp.2 hdx
 
 /-- **The determinant cannot stay large.** For $d \ge 2$,

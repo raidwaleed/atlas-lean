@@ -297,25 +297,14 @@ include ha in
 private lemma evenly (L : Form) (pos : 0 < L (northPt 2).val) (x : Base)
     (hx : x ∈ patch L) : IsEvenlyCovered (projection a) x F := by
   let V := patch L; let QR := V.restrictPreimage place
-  let F₁ : C(RawPatch L × F, (projection a) ⁻¹' V) :=
-    ⟨fun p ↦ ⟨raw a (p.1.val, p.2), p.1.property⟩,
-      ((rawQ a).continuous.comp
-            ((continuous_subtype_val.comp continuous_fst).prodMk
-              continuous_snd)).subtype_mk
-        _⟩
   let cv : RawPatch L × F ≃ₜ raw a ⁻¹' ((projection a) ⁻¹' V) :=
-    { toFun p := ⟨(p.1.val, p.2), p.1.property⟩
-      invFun p := (⟨p.val.1, p.property⟩, p.val.2)
-      left_inv _ := rfl
-      right_inv _ := rfl
-      continuous_toFun :=
-        ((continuous_subtype_val.comp continuous_fst).prodMk continuous_snd).subtype_mk _
-      continuous_invFun :=
-        ((continuous_fst.comp continuous_subtype_val).subtype_mk _).prodMk
-          (continuous_snd.comp continuous_subtype_val) }
-  have q1 : IsQuotientMap F₁ :=
+    ((Homeomorph.refl (RawPatch L)).prodCongr (Homeomorph.Set.univ F).symm).trans <|
+      (Homeomorph.Set.prod _ _).symm.trans (Homeomorph.setCongr Set.prod_univ)
+  have q :=
     ((rawQ a).restrictPreimage_isOpen ((patch_open L).preimage (proj_cont a))).comp
       cv.isQuotientMap
+  let F₁ : C(RawPatch L × F, (projection a) ⁻¹' V) := ⟨_, q.continuous⟩
+  have q1 : IsQuotientMap F₁ := q
   have invol (p : RawPatch L × F) : changeLabel a L (changeLabel a L p) = p := by
     rcases p with ⟨v, i⟩; apply congrArg (Prod.mk v)
     change flag a L v.val (flag a L v.val i) = i; unfold flag; split_ifs
@@ -351,18 +340,9 @@ private lemma evenly (L : Form) (pos : 0 < L (northPt 2).val) (x : Base)
   refine
     ⟨inferInstance, V, hx, patch_open _, (patch_open _).preimage (proj_cont a), H, ?_⟩
   intro y; obtain ⟨p, rfl⟩ := q1.surjective y
-  have eq : H (F₁ p) = F₂ p :=
-    by
-    change
-      q2'.homeomorph
-          ((Homeomorph.Quotient.congrRight (r := Setoid.ker F₁) (r' := Setoid.ker F₂)
-              same)
-            (q1.homeomorph.symm (F₁ p))) =
-        _
-    rw [show q1.homeomorph.symm (F₁ p) = Quotient.mk _ p from
-        q1.homeomorph.symm_apply_eq.mpr rfl]
-    rfl
-  exact congrArg (fun v : V × F ↦ v.1.val) eq
+  change (H (q1.homeomorph (Quotient.mk _ p))).1.val = _
+  simp only [H, Homeomorph.trans_apply, Homeomorph.symm_apply_apply]
+  rfl
 
 include ha in
 /-- **Two sheet involutions define a covering of the wedge of two projective planes.**

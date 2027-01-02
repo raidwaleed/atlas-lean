@@ -14,10 +14,6 @@ $$z_{j,l} = \sum_{g=0}^{m_j} z_{j-1,\, l-g} \binom{m_j}{g} \mathcal{L}_j(g), \qq
 
 with $z_{j-1, l'} = 0$ when $l'$ is out of range. Then $\mathcal{L}(k) = z_{n,k} / \binom{M}{k}$ for every $k$, computed in $O\bigl(M \max_i m_i \cdot n\bigr)$ operations.
 
-## Depends on
-
-- [Site allele frequency likelihood and its EM iteration](site-allele-frequency-likelihood-and-em.md)
-
 ## Expansion
 
 Under Hardy–Weinberg equilibrium $\Pr\{G = g\} = \prod_i \binom{m_i}{g_i} \psi^{k} (1-\psi)^{M-k}$ and $\Pr\{X = k\} = \binom{M}{k} \psi^k (1-\psi)^{M-k}$ by Vandermonde's identity, so their ratio is free of $\psi$. By induction on $j$, $z_{j,l}$ is the sum over $(g_1, \dots, g_j)$ with $\sum g_i = l$ of $\prod_{i \le j} \binom{m_i}{g_i} \mathcal{L}_i(g_i)$. The paper notes that an earlier derivation omitted the factor $\binom{M}{k}^{-1}$, and gives rescaled versions of the recursion to avoid floating-point underflow.

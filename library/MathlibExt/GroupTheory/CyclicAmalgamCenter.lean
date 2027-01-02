@@ -16,10 +16,8 @@ import MathlibExt.GroupTheory.FreeProductCenter
 /-!
 # The center of the group `⟨a, b | a ^ m = b ^ n⟩`
 
-The element `a ^ m = b ^ n` commutes with both generators. By the universal properties, the quotient
-by the subgroup that it generates is the free product of `ℤ/m` and `ℤ/n`. For `m, n > 1` the center
-of this free product is trivial, so the center of the group lies in that subgroup. The homomorphism
-to `ℤ` that sends `a` to `n` and `b` to `m` shows that `a ^ m` has infinite order.
+The quotient by the subgroup that `a ^ m = b ^ n` generates is the free product of `ℤ/m` and `ℤ/n`.
+For `m, n > 1` this subgroup is the center of the group, and it is infinite cyclic.
 -/
 
 open Monoid.Coprod Multiplicative

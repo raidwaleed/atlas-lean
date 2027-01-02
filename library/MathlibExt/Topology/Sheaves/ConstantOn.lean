@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
 public import Mathlib.Topology.Sheaves.Abelian
 
 import Mathlib.Topology.Sheaves.LocallySurjective
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 
 /-!
 # The constant sheaf on a subset, extended by zero

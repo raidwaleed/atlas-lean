@@ -7,6 +7,17 @@ accepts some pointed graph at all.
 $\mathcal{A}$, it is undecidable whether $\mathcal{A}$ accepts some pointed directed path. The general emptiness problem, whether
 $\mathcal{A}$ accepts some pointed graph, is undecidable as well.
 
+## Proof sketch
+
+The proof reduces the halting problem for deterministic one-tape Turing machines started on the empty tape; one can start from halting of a fixed machine on given inputs, from which blank-tape halting of a given machine follows by the standard step of building, for each input, a machine that writes it and then runs the fixed one. Since communication
+along a directed path goes only one way, the tape cannot be laid out along the path; instead space and time are exchanged: the
+$i$-th node of the path stays waiting for a number of rounds and then plays the role of a time step of the machine, its state
+holding the contents of the currently visited cell, so that the run of the automaton along the path traces the computation. The
+automaton accepts some pointed directed path exactly when the machine halts. For the general problem, make the automaton
+*monovisioned*: it enters a rejecting sink whenever a node sees more than one state among its incoming neighbors or sees the
+sink. Every nonempty language contains a pointed directed tree (by unraveling), and a monovisioned automaton accepting a tree
+also accepts a directed path, so the two emptiness problems coincide for monovisioned automata.
+
 ## Depends on
 
 - [Distributed automata](distributed-automata.md)

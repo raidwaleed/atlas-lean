@@ -31,3 +31,4 @@ The restriction to finite lifetimes and the inclusion of $k=0$ are extensions he
 ## Sources
 
 - George Chappelle, Alan Hastings, Martin Rasmussen, "Occupancy times for time-dependent stage-structured models", arXiv:2012.00196 (2020), Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3 (Southern Fulmar application), <https://doi.org/10.48550/arXiv.2012.00196>.
+- G. Chappelle, A. Hastings and M. Rasmussen, "Occupancy times for time-dependent stage-structured models", J. Math. Biol. 84(3) (2022), article 16, [doi:10.1007/s00285-022-01713-7](https://doi.org/10.1007/s00285-022-01713-7), the published version of the preprint above (not read; unverified).

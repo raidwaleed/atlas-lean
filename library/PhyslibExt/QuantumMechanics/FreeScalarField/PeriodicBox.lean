@@ -131,7 +131,7 @@ public noncomputable def periodicBox_massiveScalarModes (L m : ℝ) (hL : 0 < L)
     congr 1
     rw [Complex.ofReal_sum, Finset.mul_sum, Complex.exp_sum]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [fourier_coe_apply]
+    refine (AddCircle.fourier_coe_apply (T := L)).trans ?_
     congr 1
     simp only [momentum]
     push_cast

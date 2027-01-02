@@ -9,6 +9,10 @@ It is undecidable, given a two-way deterministic finite automaton with two rever
 
 With one counter the first problem is decidable: it is decidable, given $k$ and a $2\mathrm{DCM}(1)$ machine, whether it accepts a $k$-slender language (Theorem 35 of the source).
 
+## Proof sketch
+
+It is known (Ibarra) that emptiness is undecidable for $2\mathrm{DCM}(2)$ machines accepting subsets of $b_1^* \cdots b_r^*$ for given $b_1, \dots, b_r$. Given such a machine $M$ and new symbols $c, d$, a $2\mathrm{DCM}(2)$ machine $M'$ accepts $b_1^{i_1} \cdots b_r^{i_r} c^i d^j$ exactly when $M$ accepts $b_1^{i_1} \cdots b_r^{i_r}$, for all $i, j$. If $L(M)$ is empty so is $L(M')$; otherwise $L(M')$ has unbounded counts of words at individual lengths. So $L(M')$ is $k$-slender, respectively slender, if and only if $L(M) = \emptyset$, which is undecidable.
+
 ## Depends on
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)

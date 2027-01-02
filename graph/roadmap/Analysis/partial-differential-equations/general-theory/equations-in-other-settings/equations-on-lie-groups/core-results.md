@@ -20,12 +20,12 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Carnot group, dilations and homogeneous dimension
 3. Homogeneous fundamental solution of degree $2-Q$ for the sub-Laplacian of a Carnot group of homogeneous dimension $Q>2$
 4. Folland–Stein Sobolev spaces and embedding
-5. Jerison–Lee sharp Sobolev inequality on the Heisenberg group
-6. Heat kernel of the Heisenberg group by Fourier transform in the centre
+5. Heat kernel of the Heisenberg group by Fourier transform in the centre
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Pansu's theorem on differentiability of Lipschitz maps between Carnot groups (53C17)
+- Sharp Sobolev and Hardy–Littlewood–Sobolev inequalities on the Heisenberg group (Jerison–Lee, Frank–Lieb) (43A80)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

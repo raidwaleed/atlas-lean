@@ -3,9 +3,10 @@
 **The graph maps the results ATLAS wants in Lean: one page per result, linked
 to what that result needs.**
 
-You can **state a result** in Lean, **prove a statement** already in Lean, or
-**expand a node**, splitting a page too broad to state precisely into smaller ones.
-To find and claim one of these tasks, see [Picking work](../contributing/picking-work.md).
+You can **expand a node**, splitting a page too broad to state precisely into smaller
+ones, or **formalize a result**, stating it in Lean if it has no statement yet and then
+proving it. To find and claim one of these tasks, see
+[Picking work](../contributing/picking-work.md).
 
 ## Pages and declarations
 
@@ -36,12 +37,13 @@ inequality. ATLAS waits longer before offering the task of stating it in Lean:
 the [job list](../contributing/picking-work.md#the-job-list) offers a statement
 task only once everything the statement needs is stated and everything the
 proof needs is proved
-([how readiness is derived](../../autoform/autoform_cli/reference/blueprint-format.md#assertions-and-derived-status)).
-So the statement task appears only after the triangle inequality is proved, and
-the proof task once the result is stated. Planned prerequisites count as
-missing, which is why a planned page lists every one. A page that cannot yet be
-stated precisely is a [node still to expand](pages.md#nodes-still-to-expand):
-a graph task, never a statement or proof task.
+([how readiness is derived](../autoform/blueprint-format.md#facts-and-status)).
+So the task appears only after the triangle inequality is proved, and whoever
+takes it can go straight on from the statement to the proof. A result already
+stated needs only the proof. Planned prerequisites count as missing, which is
+why a planned page lists every one. A page that cannot yet be stated precisely
+is a [node still to expand](pages.md#nodes-still-to-expand): a graph task,
+never a statement or proof task.
 
 ## Which guide do I need?
 
@@ -50,7 +52,7 @@ The graph covers `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` and
 
 | Job | Read first | Open only when needed |
 | --- | --- | --- |
-| State or prove a result in Lean | [Stating and proving a result](../contributing/formalising.md), then the target page | [Searching the wiki](pages.md#searching-the-wiki) before adding a helper; [wanted statements](../../library/WantedExt/README.md); [changed declarations](../contributing/working.md#changed-declarations) if affected |
+| Formalize a result | [Stating and proving a result](../contributing/formalising.md), then the target page | [Searching the wiki](pages.md#searching-the-wiki) before adding a helper; [wanted statements](../../library/WantedExt/README.md); [changed declarations](../contributing/working.md#changed-declarations) if affected |
 | Write or fix a planned page | [Statement and proof prerequisites](pages.md#statement-and-proof-prerequisites) and [Writing pages](pages.md#writing-pages) | [What settles a claim](../contributing/sources.md#what-settles-a-claim) |
 | Expand a node | [Nodes still to expand](pages.md#nodes-still-to-expand), with its expansion steps | The [retirement row](cards.md#move-ledger) and [a new page's row](data.md#the-data-files), not the whole guides |
 | Organise pages | [Placing pages and cards](cards.md) | The [move ledger](cards.md#move-ledger) for retired addresses; [the graph's data](data.md) for changed rows |

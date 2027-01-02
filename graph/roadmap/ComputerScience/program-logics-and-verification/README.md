@@ -2,6 +2,10 @@
 
 Logics for proving programs correct: Hoare logic for partial and total correctness with soundness and relative completeness, weakest preconditions, verification-condition generation, and separation logic.
 
+Mathematics Subject Classification (MSC2020): 03B70, 68Q60.
+
+- [Logical methods for programs and computation: core results](logical-methods-for-programs-core-results.md)
+- [Specification and verification of programs: core results](specification-and-verification-core-results.md)
 - [Hoare-style program logics and verification conditions](hoare-style-program-logics-and-verification-conditions/README.md)
 - [Successful array-read credits](successful-array-read-credits/README.md)
 - [Interactive device state machines](interactive-device-state-machines.md)

@@ -134,11 +134,38 @@ namespace AggregativeGame
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {N M : ℕ} (G : AggregativeGame ι N M)
 
--- The aggregator `g(s) = H(∑_i h_i(s_i))`.
+/-- **Aggregator of an aggregative game.** In an aggregative game with a finite set $I$ of players
+and strategy sets $S_i\subseteq\mathbb{R}^N$, the aggregator of a strategy profile
+$s=(s_i)_{i\in I}$ is $g(s)=H\bigl(\sum_{i\in I}h_i(s_i)\bigr)$, where $H:\mathbb{R}\to\mathbb{R}$
+is the game's strictly increasing outer function and the $h_i:\mathbb{R}^N\to\mathbb{R}$ are its
+inner functions, increasing in the componentwise order.
+
+Here $g(s)$ is defined for every $s\in(\mathbb{R}^N)^I$. Allowing profiles outside the product
+$S=\prod_{i\in I}S_i$ is introduced here; profiles in $S$ are the intended ones.
+
+Source: as defined on the repository page `aggregative-game.md` in the folder
+`graph/roadmap/GameTheory/aggregative-games/`, which introduces it for the aggregative games of
+[D. Acemoglu and M. K. Jensen, *Aggregate comparative statics*][acemoglu2013aggregate] (Section 2,
+Definition 1 and the standing assumptions before it (p. 29); its Section 5.4 (pp. 43–44)) (not read;
+unverified). -/
 def aggregator (s : ι → Fin N → ℝ) : ℝ :=
   G.H (∑ i, G.h i (s i))
 
--- Player `i`'s payoff `π_i(s, t) = Π_i(s_i, g(s), t)`.
+/-- **Payoff in an aggregative game.** In an aggregative game with a finite set $I$ of players,
+strategy sets $S_i\subseteq\mathbb{R}^N$ with product $S$, a set $T\subseteq\mathbb{R}^M$ of
+parameters, aggregator $g(s)=H\bigl(\sum_{i\in I}h_i(s_i)\bigr)$ and reduced payoffs
+$\Pi_i:\mathbb{R}^N\times\mathbb{R}\times\mathbb{R}^M\to\mathbb{R}$, player $i$'s payoff at a
+strategy profile $s$ and a parameter $t$ is $\pi_i(s,t)=\Pi_i(s_i,g(s),t)$.
+
+Here $\pi_i(s,t)$ is defined for every $s\in(\mathbb{R}^N)^I$ and $t\in\mathbb{R}^M$. Allowing
+profiles outside $S$ and parameters outside $T$ is introduced here; $s\in S$ and $t\in T$ are the
+intended ones.
+
+Source: as defined on the repository page `aggregative-game.md` in the folder
+`graph/roadmap/GameTheory/aggregative-games/`, which introduces it for the aggregative games of
+[D. Acemoglu and M. K. Jensen, *Aggregate comparative statics*][acemoglu2013aggregate] (Section 2,
+Definition 1 and the standing assumptions before it (p. 29); its Section 5.4 (pp. 43–44)) (not read;
+unverified). -/
 def payoff (i : ι) (s : ι → Fin N → ℝ) (t : Fin M → ℝ) : ℝ :=
   G.reducedPayoff i (s i) (G.aggregator s) t
 

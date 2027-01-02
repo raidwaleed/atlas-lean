@@ -8,40 +8,39 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolarDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedKMemNP
-import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Linarith
 
 /-!
 # PARTITION INTO CLIQUES on monopolar graphs belongs to NP
 
-The certificate consists of a list `B` for the cluster side, a count `d` and a list of `d`
-assignments to clique representatives. The verifier checks that `B` meets every edge and that
-every two-step walk inside `B` with distinct endpoints has a shortcut. It also checks the
-star assignments and the equation `K + d = n` on the decoded numbers.
+The decoded check requires a simple edge list on `n` vertices (no loops or repetitions in
+either orientation) and `0 < K ≤ n`. The proposed cluster side `B` must meet every edge, and
+every two-step walk inside `B` with distinct endpoints must have a shortcut.
+
+The certificate also supplies a count `d` and a list of assignments `(v, r)`. The check requires
+`d` rows, `K + d = n` and distinct keys `v`. Each row joins adjacent vertices in range, no
+representative `r` occurs as a key, and distinct keys assigned to the same `r` must be adjacent.
+
+The sparse assignment argument follows `PartitionIntoCliquesMaxDegreeMemNP`. Given a partition
+of a well-formed monopolar instance into at most `K` cliques, extend a set of representatives
+to size `K` and assign only the remaining vertices. Each assigned vertex occurs on an edge,
+so the construction need not list the isolated vertices, even when `n` is large in binary.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open PartitionIntoCliques (PartitionIntoCliquesInstance WellFormed Graph)
-open PartitionIntoCliquesMaxDegree (Pairs linked stars stars_of_feasible feasible_of_stars)
-open MinimumKConnectedSubgraphFixedK (Bits Test fieldId fieldConst)
-open MinimumKConnectedSubgraphFixedK renaming Field → RawField
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open PartitionIntoCliques (PartitionIntoCliquesInstance WellFormed Graph
+  PartitionIntoCliquesFeasible)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private def ClusterSide (E : Pairs) (B : List ℕ) : Prop :=
+private abbrev linked (E : List (ℕ × ℕ)) (u v : ℕ) := (u, v) ∈ E ∨ (v, u) ∈ E
+
+private def ClusterSide (E : List (ℕ × ℕ)) (B : List ℕ) : Prop :=
   (∀ e ∈ E, e.1 ∈ B ∨ e.2 ∈ B) ∧
     ∀ u ∈ B, ∀ v ∈ B, ∀ w ∈ B, linked E u v → linked E v w → u ≠ w → linked E u w
 
@@ -66,9 +65,9 @@ private theorem monopolar_of_side {i : PartitionIntoCliquesInstance} {B : List �
         exact ⟨fun he => ne (Subtype.ext he),
           h.2 _ (mem u) _ (mem v) _ (mem w) (ih e).2 hvw.2 hn⟩
 
-private theorem short_side {x : Bits} {i : PartitionIntoCliquesInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hm : IsMonopolar (Graph i)) :
-    ∃ B, ClusterSide i.2.1 B ∧ (bitEncode B).length ≤ 6 * (x.length + 1) ^ 2 := by
+private theorem short_side {i : PartitionIntoCliquesInstance}
+    (hw : WellFormed i) (hm : IsMonopolar (Graph i)) :
+    ∃ B, ClusterSide i.2.1 B ∧ (bitEncode B).length ≤ 2 * i.2.1.length * (2 * i.1.size + 1) := by
   classical
   obtain ⟨A, hi, hc⟩ := (isMonopolar_iff _).mp hm
   let ends := i.2.1.map Prod.fst ++ i.2.1.map Prod.snd
@@ -95,191 +94,152 @@ private theorem short_side {x : Bits} {i : PartitionIntoCliquesInstance}
       · exact SimpleGraph.Adj.reachable ⟨fun he => h (Subtype.ext he), e⟩
     exact (hc u w (fun h => hne (congrArg (fun p : ↥(Aᶜ) => p.val.val) h))
       ((reach u v hab).trans (reach v w hbc))).2
-  · have hn := MinimumEquivalentDigraph.size_decodeNat_le (firstFrame x)
-    rw [Option.some.inj (decode_pair_fields hx).1] at hn
-    have hf := length_frames x
-    have hs := list_nat_encode_length_le B (x.length + 1) fun a ha => by
+  · refine (list_nat_encode_length_le B i.1.size ?_).trans (Nat.mul_le_mul_right _ ?_)
+    · intro a ha
       obtain ⟨v, rfl⟩ := ((mem a).mp ha).2
-      exact (Nat.size_le_size v.val.isLt.le).trans (by omega)
-    have hl : B.length ≤ 2 * x.length := by
-      refine List.filter_sublist.length_le.trans ?_
-      have he : i.2.1.length ≤ x.length := decoded_middle_list_length_le hx
-      simp only [ends, List.length_append, List.length_map]
-      omega
-    exact hs.trans ((Nat.mul_le_mul_right _ hl).trans (by nlinarith))
+      exact Nat.size_le_size v.val.isLt.le
+    · simpa [ends, two_mul] using (show B.length ≤ ends.length from List.filter_sublist.length_le)
 
 /-! ### The verifier on decoded data -/
 
-private abbrev Certificate := List ℕ × ℕ × Pairs
+private abbrev Certificate := List ℕ × ℕ × List (ℕ × ℕ)
 
 private def Valid (i : PartitionIntoCliquesInstance) (w : Certificate) : Prop :=
-  WellFormed i ∧ ClusterSide i.2.1 w.1 ∧ stars i.2.1 w.2.2 ∧
-    w.2.2.length = w.2.1 ∧ i.2.2 + w.2.1 = i.1
+  let L := w.2.2
+  WellFormed i ∧ ClusterSide i.2.1 w.1 ∧ L.length = w.2.1 ∧ i.2.2 + w.2.1 = i.1 ∧
+    (L.map Prod.fst).Nodup ∧ ∀ p ∈ L, p.1 < i.1 ∧ p.2 < i.1 ∧ p.2 ∉ L.map Prod.fst ∧
+      linked i.2.1 p.1 p.2 ∧ ∀ q ∈ L, p.2 = q.2 → p.1 ≠ q.1 → linked i.2.1 p.1 q.1
 
-private instance instDecidableValid (i : PartitionIntoCliquesInstance) (w : Certificate) :
-    Decidable (Valid i w) := by
-  letI : Decidable (WellFormed i) := by unfold WellFormed; infer_instance
-  letI (a b : ℕ) : Decidable (linked i.2.1 a b) := by unfold linked; infer_instance
-  letI : Decidable (ClusterSide i.2.1 w.1) := by unfold ClusterSide; infer_instance
-  letI : Decidable (stars i.2.1 w.2.2) := by unfold stars; infer_instance
-  unfold Valid
-  infer_instance
+private def check (z : PartitionIntoCliquesInstance × Certificate) : Bool :=
+  letI decGraph : Decidable (WellFormed z.1) := by unfold WellFormed; infer_instance
+  letI decLink (a b : ℕ) : Decidable (linked z.1.2.1 a b) := by unfold linked; infer_instance
+  letI decSide : Decidable (ClusterSide z.1.2.1 z.2.1) := by unfold ClusterSide; infer_instance
+  letI decValid : Decidable (Valid z.1 z.2) := by unfold Valid; infer_instance
+  decide (Valid z.1 z.2)
 
-private def verify (p : Bits × Bits) : Bool :=
-  match bitDecode (α := PartitionIntoCliquesInstance) p.1, bitDecode (α := Certificate) p.2 with
-  | some i, some w => decide (Valid i w)
-  | _, _ => false
+attribute [local fun_prop] PolyRaw.le
 
-/-! ### Polynomial-time tests for the fields of the input and certificate -/
+private theorem polyCheck : PolyRaw check := by
+  classical
+  unfold check
+  simp only [Valid, WellFormed, ClusterSide, linked, ← List.dedup_eq_self, ne_eq,
+    ↓Bool.decide_and, ↓List.decide_forall_mem]
+  simp only [imp_iff_not_or, Bool.decide_or, decide_not]
+  fun_prop
 
-section Tests
+private theorem sound (i : PartitionIntoCliquesInstance) (w : Certificate)
+    (h : check (i, w) = true) :
+    WellFormed i ∧ IsMonopolar (Graph i) ∧ PartitionIntoCliquesFeasible i := by
+  simp only [check, decide_eq_true_eq] at h
+  obtain ⟨hw, hb, hd, hn, hkeys, rows⟩ := h
+  let keys := w.2.2.map Prod.fst
+  let R := Finset.range i.1 \ keys.toFinset
+  have inRange : keys.toFinset ⊆ Finset.range i.1 := by
+    intro a ha
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp ha)
+    exact Finset.mem_range.mpr (rows p hp).1
+  have card : Fintype.card R ≤ i.2.2 := by
+    rw [Fintype.card_coe, Finset.card_sdiff_of_subset inRange, Finset.card_range,
+      List.toFinset_card_of_nodup hkeys, List.length_map, hd, ← hn, Nat.add_sub_cancel]
+  have assign (u : Fin i.1) : ∃ r : R, u.val = r.val ∨ (u.val, r.val) ∈ w.2.2 := by
+    by_cases hu : u.val ∈ keys
+    · obtain ⟨p, hp, he⟩ := List.mem_map.mp hu
+      obtain ⟨-, hlt, hout, -⟩ := rows p hp
+      refine ⟨⟨p.2, by simp [R, keys, hlt, hout]⟩, .inr ?_⟩
+      rwa [← he, Prod.mk.eta]
+    · exact ⟨⟨u.val, by simp [R, u.isLt, hu]⟩, .inl rfl⟩
+  choose r hr using assign
+  refine ⟨hw, monopolar_of_side hb, _, card, fun u => Fintype.equivFin R (r u), ?_⟩
+  intro j u hu v hv ne
+  have eq := (Fintype.equivFin R).injective (Eq.trans hu (Eq.symm hv))
+  have hv' := hr v
+  rw [← eq] at hv'
+  refine ⟨ne, ?_⟩
+  change linked i.2.1 u v
+  rcases hr u with a | a <;> rcases hv' with b | b
+  · exact (ne (Fin.ext (a.trans b.symm))).elim
+  · rw [a]; exact Or.symm (rows _ b).2.2.2.1
+  · rw [b]; exact (rows _ a).2.2.2.1
+  · exact (rows _ a).2.2.2.2 _ b rfl fun e => ne (Fin.ext e)
 
-variable {α : Type} [BitstringEncoding α] {E L : α → Pairs} {B : α → List ℕ} {u v n : α → ℕ}
-
--- `RawField` and `Test` are `Reads` and `Checks` of `DecodedInputTests` with explicit binders.
-private theorem
-    _root_.MetaMathlibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedK.Field.lift
-    {β γ : Type} [BitstringEncoding β] [BitstringEncoding γ] {f : α → β} (h : RawField f) :
-    RawField fun a : α × γ => f a.1 := by
-  obtain ⟨F, hF, hf⟩ := h
-  obtain ⟨G, hG, hg⟩ := DecodedInputTests.Reads.lift (γ := γ) ⟨F, hF, hf _ _⟩
-  exact ⟨G, hG, fun _ _ => hg⟩
-
-private theorem
-    _root_.MetaMathlibExt.Complexity.NPComplete.MinimumKConnectedSubgraphFixedK.Field.mem
-    (x : RawField u) (bs : RawField B) : Test fun a => u a ∈ B a := by
-  obtain ⟨F, hF, hf⟩ := x
-  obtain ⟨G, hG, hg⟩ := bs
-  obtain ⟨P, hP, hp⟩ := DecodedInputTests.Checks.mem ⟨F, hF, hf _ _⟩ ⟨G, hG, hg _ _⟩
-  exact ⟨P, hP, fun _ _ => hp⟩
-
-private theorem testLinked (es : RawField E) (x : RawField u) (y : RawField v) :
-    Test fun a => linked (E a) (u a) (v a) :=
-  (x.edge y es).or (y.edge x es)
-
-private theorem testNodup (es : RawField E) : Test fun a => (E a).Nodup := by
-  obtain ⟨_, p, h⟩ := es
-  exact ⟨_, BanksWinner.polyNodupRaw false p, fun s a ha => by
-    rw [BanksWinner.nodupRaw_pair (h s a ha), decide_eq_true_eq]⟩
-
-private theorem testSum (x : RawField u) (y : RawField v) (z : RawField n) :
-    Test fun a => u a + v a = n a := by
-  obtain ⟨_, p, hp⟩ := x
-  obtain ⟨_, q, hq⟩ := y
-  obtain ⟨_, r, hr⟩ := z
-  refine ⟨_, ResourceConstrainedScheduling.polyAddEq p q r, fun s a ha => ?_⟩
-  rw [decide_eq_true_eq, Option.some.inj (hp s a ha), Option.some.inj (hq s a ha),
-    Option.some.inj (hr s a ha)]
-
-private theorem testSide (es : RawField E) (bs : RawField B) :
-    Test fun a => ClusterSide (E a) (B a) := by
-  have e := (fieldId (A := α × (ℕ × ℕ))).snd
-  have cover := es.all ((e.fst.mem bs.lift).or (e.snd.mem bs.lift))
-  have t := fieldId (A := ((α × ℕ) × ℕ) × ℕ)
-  have x := t.fst.fst.snd
-  have y := t.fst.snd
-  have z := t.snd
-  have xy := testLinked es.lift.lift.lift x y
-  have yz := testLinked es.lift.lift.lift y z
-  have xz := testLinked es.lift.lift.lift x z
-  have close := bs.all (bs.lift.all (bs.lift.lift.all
-    (xy.not.or (yz.not.or ((x.eq z).or xz)))))
-  simpa only [ClusterSide, ne_eq, imp_iff_not_or, not_not] using cover.and close
-
-private theorem testStars (es : RawField E) (ls : RawField L) :
-    Test fun a => stars (E a) (L a) := by
-  have t := fieldId (A := (α × (ℕ × ℕ)) × (ℕ × ℕ))
-  have p := t.fst.snd
-  have q := t.snd
-  -- Distinct pairs with a unique target per key are exactly the lists with distinct keys.
-  have unique := ls.all (ls.lift.all ((p.fst.eq q.fst).not.or (p.snd.eq q.snd)))
-  have keys : Test fun a => ((L a).map Prod.fst).Nodup := by
-    convert (testNodup ls).and unique using 1
-    funext a
-    apply propext
-    constructor
-    · intro h
-      exact ⟨List.Nodup.of_map _ h, fun _ he _ hf => imp_iff_not_or.mp fun hfst =>
-        congrArg Prod.snd (List.inj_on_of_nodup_map h he hf hfst)⟩
-    · exact fun ⟨h, hp⟩ => h.map_on fun e he f hf hfst =>
-        Prod.ext hfst ((hp e he f hf).resolve_left (not_not.mpr hfst))
-  have e := (fieldId (A := α × (ℕ × ℕ))).snd
-  have same := (p.snd.eq q.snd).not.or ((p.fst.eq q.fst).or
-    (testLinked es.lift.lift p.fst q.fst))
-  have rows := ls.all ((testLinked es.lift e.fst e.snd).and
-    (ls.lift.all ((p.snd.eq q.fst).not.and same)))
-  simpa only [stars, ne_eq, imp_iff_not_or, not_not] using keys.and rows
-
-end Tests
-
-private theorem testValid : Test fun p : PartitionIntoCliquesInstance × Certificate =>
-    Valid p.1 p.2 := by
-  have t := fieldId (A := PartitionIntoCliquesInstance × Certificate)
-  have n := t.fst.fst
-  have es := t.fst.snd.fst
-  have k := t.fst.snd.snd
-  have d := t.snd.snd.fst
-  have ls := t.snd.snd.snd
-  have e := (fieldId (A := (PartitionIntoCliquesInstance × Certificate) × (ℕ × ℕ))).snd
-  have edges := es.all ((e.fst.lt n.lift).and ((e.snd.lt n.lift).and
-    ((e.fst.eq e.snd).not.and (e.snd.edge e.fst es.lift).not)))
-  have wf := ((testNodup es).and edges).and (((fieldConst 0).lt k).and (n.lt k).not)
-  simpa only [Valid, WellFormed, not_lt, ne_eq] using wf.and ((testSide es t.snd.fst).and
-    ((testStars es ls).and ((ls.count d).and (testSum k d n))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  obtain ⟨T, ht, spec⟩ := testValid
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp hu
-  have w := polyAfterFrame.comp hu
-  have pairs := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hi := polyDecodable_prod polyDecodable_nat (polyDecodable_prod pairs polyDecodable_nat)
-  have hc := polyDecodable_prod (polyDecodable_list polyDecodable_nat)
-    (polyDecodable_prod polyDecodable_nat pairs)
-  have hp := combine Bool.and (combine Bool.and (hi _ x) (hc _ w)) ((polyPack x w).comp ht)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw hp fun ⟨s, r⟩ => ?_
-  rw [show bitEncode (s, r) = delimit (bitEncode s) ++ bitEncode r from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
-  cases hs : bitDecode (α := PartitionIntoCliquesInstance) s with
-  | none => simp
-  | some i =>
-    cases hr : bitDecode (α := Certificate) r with
-    | none => simp
-    | some c =>
-      rw [Option.isSome_some, Option.isSome_some, Bool.true_and, Bool.true_and,
-        Bool.eq_iff_iff, decide_eq_true_eq]
-      exact spec _ (i, c) (by simp [GraphColoring.Verification.Top.decode_delimit_append, hs, hr])
+private theorem complete (i : PartitionIntoCliquesInstance)
+    (hw : WellFormed i) (hm : IsMonopolar (Graph i)) (hf : PartitionIntoCliquesFeasible i) :
+    ∃ w, check (i, w) = true ∧ (bitEncode w).length ≤ 24 * ((bitEncode i).length + 1) ^ 2 := by
+  classical
+  obtain ⟨B, hb, hB⟩ := short_side hw hm
+  obtain ⟨k, hk, c, hc⟩ := hf
+  have : Nonempty (Fin i.1) := ⟨⟨0, hw.2.1.trans_le hw.2.2⟩⟩
+  let r := Function.invFun c
+  have hcard : (Finset.univ.image r).card ≤ i.2.2 :=
+    Finset.card_image_le.trans (by simpa using hk)
+  obtain ⟨R, hR, -, hsize⟩ := Finset.exists_subsuperset_card_eq (Finset.subset_univ _) hcard
+    (by simpa using hw.2.2)
+  let L := Rᶜ.toList.map fun v => (v.val, (r (c v)).val)
+  have rep (u : Fin i.1) : r (c u) ∈ R := hR (Finset.mem_image_of_mem _ (Finset.mem_univ _))
+  have same (u : Fin i.1) : c (r (c u)) = c u := Function.invFun_eq ⟨u, rfl⟩
+  have edge (u v : Fin i.1) (e : c v = c u) (ne : u ≠ v) : linked i.2.1 u v :=
+    (hc (c u) (show u ∈ {x | c x = c u} from rfl) (show v ∈ {x | c x = c u} from e) ne).2
+  have adj (u : Fin i.1) (hu : u ∉ R) := edge u _ (same u) (fun e => hu (e.symm ▸ rep u))
+  have len : i.2.2 + L.length = i.1 := by
+    simp [L, Finset.card_compl, hsize, Nat.add_sub_of_le hw.2.2]
+  have fst : L.map Prod.fst = Rᶜ.toList.map Fin.val := List.map_map
+  have keys : (L.map Prod.fst).Nodup := fst.symm ▸ Rᶜ.nodup_toList.map Fin.val_injective
+  refine ⟨(B, L.length, L), ?_, ?_⟩
+  · simp only [check, decide_eq_true_eq]
+    refine ⟨hw, hb, rfl, len, keys, ?_⟩
+    intro p hp
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hp
+    refine ⟨u.isLt, (r (c u)).isLt, ?_, adj u (by simpa using hu), ?_⟩
+    · rw [fst]
+      simpa [Fin.val_inj] using rep u
+    · intro q hq
+      obtain ⟨v, -, rfl⟩ := List.mem_map.mp hq
+      intro e ne
+      exact edge u v ((same v).symm.trans ((congrArg c (Fin.ext e).symm).trans (same u)))
+        (fun he => ne (congrArg Fin.val he))
+  · have sub : L.map Prod.fst ⊆ i.2.1.map Prod.fst ++ i.2.1.map Prod.snd := by
+      intro a ha
+      rw [fst] at ha
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.mp ha
+      rcases adj u (by simpa using hu) with h | h
+      · exact List.mem_append_left _ (List.mem_map_of_mem h)
+      · exact List.mem_append_right _ (List.mem_map_of_mem h)
+    have hl := (keys.subperm sub).length_le
+    simp only [List.length_map, List.length_append] at hl
+    have hs := PolyRaw.length_encode_list_le L (3 * i.1.size + 1) fun p hp => by
+      obtain ⟨u, -, rfl⟩ := List.mem_map.mp hp
+      simp only [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have := Nat.size_le_size u.isLt.le
+      have := Nat.size_le_size (r (c u)).isLt.le
+      omega
+    let N := (bitEncode i).length
+    have he : i.2.1.length ≤ N := (PolyRaw.length_le_encode_list i.2.1).trans
+      ((PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i))
+    have hn : i.1.size ≤ N := by
+      simpa only [BinaryNatEncoding.length_bitEncode] using PolyRaw.length_encode_fst_le i
+    have hd := (Nat.size_le_size (show L.length ≤ i.1 by omega)).trans hn
+    have h₁ := hB.trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ he) (by omega : _ ≤ 2 * N + 1))
+    have h₂ := hs.trans (Nat.mul_le_mul (by omega : _ ≤ 2 * N) (by omega : _ ≤ 6 * N + 3))
+    simp only [PolyRaw.length_encode_prod (B, L.length, L),
+      PolyRaw.length_encode_prod (L.length, L), BinaryNatEncoding.length_bitEncode]
+    linarith only [h₁, h₂, hd, Nat.zero_le N, Nat.zero_le (N ^ 2)]
 
 /-- **PARTITION INTO CLIQUES on monopolar graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem partitionIntoCliquesMonopolar_mem_NP :
     partitionIntoCliquesMonopolarDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 30 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  rw [partitionIntoCliquesMonopolarDec_iff]
-  cases hx : bitDecode (α := PartitionIntoCliquesInstance) x with
-  | none => simp [verify, hx]
-  | some i =>
-    simp only [Option.some.injEq, exists_eq_left']
-    constructor
-    · rintro ⟨hw, hm, hf⟩
-      obtain ⟨B, hb, hsize⟩ := short_side hx hw hm
-      obtain ⟨L, hl, hstar⟩ := stars_of_feasible hw hf
-      refine ⟨bitEncode (B, L.length, L), ?_, ?_⟩
-      · have hs := PartitionIntoCliquesMaxDegree.short hx hw hstar hl
-        change (delimit (bitEncode B) ++ bitEncode (L.length, L)).length ≤ _
-        simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        have : 0 < (x.length + 1) ^ 2 := Nat.pow_pos (Nat.succ_pos _)
-        omega
-      · simp only [verify, hx, bitDecode_bitEncode, decide_eq_true_eq]
-        exact ⟨hw, hb, hstar, rfl, hl⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hx, hw] at hv
-      | some c =>
-        simp only [verify, hx, hw, decide_eq_true_eq] at hv
-        obtain ⟨hi, hb, hs, hd, he⟩ := hv
-        exact ⟨hi, monopolar_of_side hb, feasible_of_stars hi hs (hd.symm ▸ he)⟩
+  have cp := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have dp := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod cp polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod dp polyDecodable_nat))
+    (polyCanonical_prod (polyCanonical_list polyCanonical_nat)
+      (polyCanonical_prod polyCanonical_nat cp))
+    (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_prod polyDecodable_nat dp))
+    partitionIntoCliquesMonopolarDec_iff polyCheck sound
+    (Polynomial.C 24 * (Polynomial.X + 1) ^ 2) ?_
+  rintro i ⟨hw, hm, hf⟩
+  simpa using complete i hw hm hf
 
 end MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliquesMonopolar

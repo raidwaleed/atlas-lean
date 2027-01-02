@@ -345,6 +345,7 @@ private theorem cochainShiftSingle_chart (d : ℤ) :
     HomologicalComplex.XIsoOfEq, HomologicalComplex.singleObjXSelf,
     HomologicalComplex.singleObjXIsoOfEq]
   simp only [eqToHom_trans]
+  simp
 
 /-- Let P be a preadditive category with a zero object, A an abelian category and i : P → A an
 additive functor. Let Q be a finite resolution of X∈A by a nonnegative complex in P, with

@@ -10,9 +10,11 @@ $$\left|P(z)-\frac{1}{z}\right|\ge 1.$$
 - [Modulus of a complex number](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md): both the error $|P(z)-1/z|$ and the unit circle $|z|=1$ are measured by the complex modulus.
 - [Unit circle in the plane](../../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the error is tested only at points with $|z|=1$, where the reciprocal is defined.
 
-## Proof depends on
+## Proof sketch
 
-- [Rouché's theorem on a disc](rouche-closed-ball.md): suppose the error were strictly less than one at every point of the circle. There $|zP(z)-1|=|P(z)-1/z|<1$. Compare the constant function $1$ to the polynomial $zP(z)$: their difference has modulus strictly less than that of $1$ on the boundary. Both functions are holomorphic on the closed disc and its neighborhood, so they have the same number of zeros in the open disc. But $1$ has none and $zP(z)$ vanishes at $0$. The contradiction gives the claimed point.
+Suppose instead that $|P(z)-1/z|<1$ at every point of the unit circle. The function $P(z)-1/z$ is continuous on the circle, so the estimate for contour integrals, which is strict for a continuous function whose bound is strict at a point, shows that its integral over the positively oriented unit circle has modulus strictly less than $2\pi$. But the integral of the polynomial $P$ over the circle is $0$ by Cauchy's theorem, and the integral of $1/z$ is $2\pi i$, so the integral of $P(z)-1/z$ is $-2\pi i$, of modulus $2\pi$. This contradiction gives the claimed point.
+
+The statement also follows from [Rouché's theorem on a disc](rouche-closed-ball.md), by a route the Lean proof does not take. If the error were less than one on the whole circle, then $|zP(z)-1|=|P(z)-1/z|<1$ there, so $zP(z)$ and the constant $1$ would have the same number of zeros in the open disc; but $1$ has none and $zP(z)$ vanishes at $0$.
 
 ## Remarks
 

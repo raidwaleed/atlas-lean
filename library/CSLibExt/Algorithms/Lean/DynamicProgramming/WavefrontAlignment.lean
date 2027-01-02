@@ -144,25 +144,10 @@ private theorem aux_fuel (P : LinearPenalties) (xs ys : List α) (s f₁ f₂ : 
   | ind s ih =>
     obtain ⟨f₁, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : f₁ ≠ 0)
     obtain ⟨f₂, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : f₂ ≠ 0)
-    by_cases hs : s = 0
-    · simp [wavefrontAux, hs]
-    by_cases hk : k < -(xs.length : ℤ) ∨ (ys.length : ℤ) < k
-    · simp [wavefrontAux, hs, hk]
-    have hm : P.mismatch ≤ s →
-        wavefrontAux P xs ys f₁ (s - P.mismatch) k =
-          wavefrontAux P xs ys f₂ (s - P.mismatch) k := by
-      intro hp
-      have := P.mismatch_pos
-      exact ih _ (by omega) _ _ (by omega) (by omega) _
-    have hg (j : ℤ) : P.gap ≤ s →
-        wavefrontAux P xs ys f₁ (s - P.gap) j =
-          wavefrontAux P xs ys f₂ (s - P.gap) j := by
-      intro hp
-      have := P.gap_pos
-      exact ih _ (by omega) _ _ (by omega) (by omega) _
-    simp only [wavefrontAux, ite_eq_right hs, ite_eq_right hk]
-    by_cases hx : P.mismatch ≤ s <;> by_cases hg' : P.gap ≤ s <;>
-      simp [hx, hg', hm, hg]
+    have hm := P.mismatch_pos
+    have hg := P.gap_pos
+    simp only [wavefrontAux]
+    grind
 
 private theorem aux_eq (P : LinearPenalties) (xs ys : List α) (s f : ℕ)
     (hf : s + 1 ≤ f) (k : ℤ) :
@@ -180,24 +165,10 @@ private theorem recurrence (P : LinearPenalties) (xs ys : List α) (s : ℕ) (k 
               (· + 1) else none)
             (if P.gap ≤ s then wavefront P xs ys (s - P.gap) (k + 1) else none))).map
           (fun h => slide xs ys k (min h (maxOffset xs ys k))) := by
+  have hm := P.mismatch_pos
+  have hg := P.gap_pos
   rw [wavefront, wavefrontAux]
-  by_cases hs : s = 0
-  · simp [hs]
-  by_cases hk : k < -(xs.length : ℤ) ∨ (ys.length : ℤ) < k
-  · simp [hs, hk]
-  have hm : P.mismatch ≤ s →
-      wavefrontAux P xs ys s (s - P.mismatch) k =
-        wavefront P xs ys (s - P.mismatch) k := by
-    intro hp
-    exact aux_eq P xs ys _ _ (by have := P.mismatch_pos; omega) _
-  have hg (j : ℤ) : P.gap ≤ s →
-      wavefrontAux P xs ys s (s - P.gap) j =
-        wavefront P xs ys (s - P.gap) j := by
-    intro hp
-    exact aux_eq P xs ys _ _ (by have := P.gap_pos; omega) _
-  simp only [ite_eq_right hs, ite_eq_right hk]
-  by_cases hx : P.mismatch ≤ s <;> by_cases hg' : P.gap ≤ s <;>
-    simp [hx, hg', hm, hg]
+  grind [aux_eq]
 
 private theorem extend_bounds (xs ys : List α) (k h : ℤ) (f : ℕ)
     (hu : h ≤ maxOffset xs ys k) :
@@ -286,44 +257,19 @@ private theorem remove_left (P : LinearPenalties) (A : Alignment α)
   induction A generalizing a xs ys with
   | nil => simp [IsAlignment] at ha
   | cons c A ih =>
-    rcases c with ⟨l, r⟩
-    have ht : ∀ c ∈ A, c ≠ (none, none) := fun c hc => ha.1 c (by simp [hc])
-    cases l with
-    | none =>
-      cases r with
-      | none => exact False.elim (ha.1 _ (by simp) rfl)
-      | some b =>
-        have hx : A.filterMap Prod.fst = a :: xs := by simpa using ha.2.1
-        have hy : b :: A.filterMap Prod.snd = ys := by simpa using ha.2.2
-        obtain ⟨B, hb, hc⟩ := ih a xs (A.filterMap Prod.snd) ⟨ht, hx, rfl⟩
-        refine ⟨(none, some b) :: B, ?_, ?_⟩
-        · refine ⟨?_, ?_, ?_⟩
-          · intro d hd; simp only [List.mem_cons] at hd
-            rcases hd with rfl | hd
-            · simp
-            · exact hb.1 d hd
-          · simpa using hb.2.1
-          · simpa [hb.2.2] using hy
-        · simp only [LinearPenalties.cost, List.map_cons, List.sum_cons,
-            LinearPenalties.columnCost] at *
-          omega
-    | some b =>
-      have hx : b = a ∧ A.filterMap Prod.fst = xs := by simpa using ha.2.1
-      cases r with
-      | none =>
-        refine ⟨A, ⟨ht, hx.2, ?_⟩, ?_⟩
-        · simpa using ha.2.2
-        · simp [LinearPenalties.cost, LinearPenalties.columnCost]; omega
-      | some d =>
-        have hy : d :: A.filterMap Prod.snd = ys := by simpa using ha.2.2
-        refine ⟨(none, some d) :: A, ⟨?_, ?_, ?_⟩, ?_⟩
-        · intro c hc; simp only [List.mem_cons] at hc
-          rcases hc with rfl | hc
-          · simp
-          · exact ht c hc
-        · simpa using hx.2
-        · simpa using hy
-        · simp [LinearPenalties.cost, LinearPenalties.columnCost]; omega
+    obtain ⟨ht, hx, hy⟩ := ha
+    have ht' : ∀ c ∈ A, c ≠ (none, none) := fun c hc => ht c (by simp [hc])
+    rcases c with ⟨_ | b, _ | d⟩
+    · exact absurd rfl (ht _ (by simp))
+    · obtain ⟨B, hb, hc⟩ := ih a xs (A.filterMap Prod.snd) ⟨ht', by simpa using hx, rfl⟩
+      refine ⟨(none, some d) :: B,
+        ⟨by simpa using hb.1, by simpa using hb.2.1, by simpa [hb.2.2] using hy⟩, ?_⟩
+      simp only [LinearPenalties.cost, List.map_cons, List.sum_cons] at *
+      omega
+    · refine ⟨A, ⟨ht', by simp_all, by simpa using hy⟩, ?_⟩
+      simp [LinearPenalties.cost, LinearPenalties.columnCost]; omega
+    · refine ⟨(none, some d) :: A, ⟨by simpa using ht', by simp_all, by simpa using hy⟩, ?_⟩
+      simp [LinearPenalties.cost, LinearPenalties.columnCost]; omega
 
 private theorem remove_last_left (P : LinearPenalties) (A : Alignment α)
     (a : α) (xs ys : List α) (ha : IsAlignment A (xs ++ [a]) ys) :
@@ -521,21 +467,7 @@ private theorem max_property (a b : Option ℤ) (R : ℤ → Prop)
     (ha : ∀ h, a = some h → R h) (hb : ∀ h, b = some h → R h) :
     ∀ h, max a b = some h → R h := by
   intro h hw
-  cases a with
-  | none =>
-    cases b with
-    | none => simp only [max, Option.max, reduceCtorEq] at hw
-    | some b => exact hb h (by simpa only [max, Option.max] using hw)
-  | some a =>
-    cases b with
-    | none => exact ha h (by simpa only [max, Option.max] using hw)
-    | some b =>
-      have he : max a b = h := by simpa only [max, Option.max, Option.some.injEq] using hw
-      by_cases hab : a ≤ b
-      · rw [max_eq_right hab] at he
-        exact hb h (congrArg some he)
-      · rw [max_eq_left (le_of_not_ge hab)] at he
-        exact ha h (congrArg some he)
+  rcases a with _ | a <;> rcases b with _ | b <;> simp only [max, Option.max] at hw <;> grind
 
 private theorem sound_good (P : LinearPenalties) (xs ys : List α) (s : ℕ)
     (k h : ℤ) (hw : wavefront P xs ys s k = some h) : Good P xs ys s k h := by
@@ -543,90 +475,40 @@ private theorem sound_good (P : LinearPenalties) (xs ys : List α) (s : ℕ)
   | ind s ih =>
     rw [recurrence] at hw
     by_cases hs : s = 0
-    · subst s
-      by_cases hk : k = 0
-      · subst k
-        simp only [ite_true, Option.some.injEq] at hw
-        rw [← hw]
-        apply good_slide P xs ys 0 0 0 (by simp)
-        · simp [maxOffset]
-        · exact ⟨[], by simp [IsAlignment], by simp [LinearPenalties.cost]⟩
-      · simp [hk] at hw
+    · obtain ⟨rfl, rfl⟩ : k = 0 ∧ slide xs ys 0 0 = h := by simpa [hs] using hw
+      exact good_slide P xs ys s 0 0 (by simp) (by simp [maxOffset])
+        ⟨[], by simp [IsAlignment], by simp [LinearPenalties.cost]⟩
     by_cases hk : k < -(xs.length : ℤ) ∨ (ys.length : ℤ) < k
     · simp [hs, hk] at hw
-    simp only [ite_eq_right hs, ite_eq_right hk] at hw
+    rw [ite_eq_right hs, ite_eq_right hk] at hw
     have hb : -(xs.length : ℤ) ≤ k ∧ k ≤ (ys.length : ℤ) := by omega
-    let m := if P.mismatch ≤ s then (wavefront P xs ys (s - P.mismatch) k).map
-      (· + 1) else none
-    let i := if P.gap ≤ s then (wavefront P xs ys (s - P.gap) (k - 1)).map
-      (· + 1) else none
-    let d := if P.gap ≤ s then wavefront P xs ys (s - P.gap) (k + 1) else none
     let R (z : ℤ) := max 0 k ≤ min z (maxOffset xs ys k) ∧
       ∃ A, IsAlignment A (xs.take (min z (maxOffset xs ys k) - k).toNat)
         (ys.take (min z (maxOffset xs ys k)).toNat) ∧ P.cost A ≤ s
-    have hm : ∀ z, m = some z → R z := by
-      intro z hz
-      dsimp [m] at hz
-      by_cases hx : P.mismatch ≤ s
-      · rw [ite_eq_left hx] at hz
-        cases he : wavefront P xs ys (s - P.mismatch) k with
-        | none => simp [he] at hz
-        | some t =>
-          simp only [he, Option.map_some, Option.some.injEq] at hz
-          subst z
-          have hp := P.mismatch_pos
-          obtain ⟨hl, hu, ⟨A, hA, hc⟩, _⟩ := ih _ (by omega) k t he
-          obtain ⟨hl', B, hB, hc'⟩ := mismatch_candidate P xs ys k t hl hu A hA
-          exact ⟨hl', B, hB, by omega⟩
-      · simp [hx] at hz
-    have hi : ∀ z, i = some z → R z := by
-      intro z hz
-      dsimp [i] at hz
-      by_cases hx : P.gap ≤ s
-      · rw [ite_eq_left hx] at hz
-        cases he : wavefront P xs ys (s - P.gap) (k - 1) with
-        | none => simp [he] at hz
-        | some t =>
-          simp only [he, Option.map_some, Option.some.injEq] at hz
-          subst z
-          have hp := P.gap_pos
-          obtain ⟨hl, hu, ⟨A, hA, hc⟩, _⟩ := ih _ (by omega) (k - 1) t he
-          obtain ⟨hl', B, hB, hc'⟩ := insertion_candidate P xs ys k t hb hl hu A hA
-          exact ⟨hl', B, hB, by omega⟩
-      · simp [hx] at hz
-    have hd : ∀ z, d = some z → R z := by
-      intro z hz
-      dsimp [d] at hz
-      by_cases hx : P.gap ≤ s
-      · rw [ite_eq_left hx] at hz
-        have hp := P.gap_pos
-        obtain ⟨hl, hu, ⟨A, hA, hc⟩, _⟩ := ih _ (by omega) (k + 1) z hz
+    have hp := P.mismatch_pos
+    have hp' := P.gap_pos
+    obtain ⟨z, he, hz⟩ := Option.map_eq_some_iff.mp hw
+    have hR : R z := by
+      refine max_property _ _ R (fun z hz => ?_)
+        (max_property _ _ R (fun z hz => ?_) fun z hz => ?_) z he <;> split_ifs at hz with hx
+      · obtain ⟨t, he, rfl⟩ := Option.map_eq_some_iff.mp hz
+        obtain ⟨hl, hu, ⟨A, hA, hc⟩, _⟩ := ih _ (by omega) k t he
+        obtain ⟨hl', B, hB, hc'⟩ := mismatch_candidate P xs ys k t hl hu A hA
+        exact ⟨hl', B, hB, by omega⟩
+      · obtain ⟨t, he, rfl⟩ := Option.map_eq_some_iff.mp hz
+        obtain ⟨hl, hu, ⟨A, hA, hc⟩, _⟩ := ih _ (by omega) (k - 1) t he
+        obtain ⟨hl', B, hB, hc'⟩ := insertion_candidate P xs ys k t hb hl hu A hA
+        exact ⟨hl', B, hB, by omega⟩
+      · obtain ⟨hl, hu, ⟨A, hA, hc⟩, _⟩ := ih _ (by omega) (k + 1) z hz
         obtain ⟨hl', B, hB, hc'⟩ := deletion_candidate P xs ys k z hb hl hu A hA
         exact ⟨hl', B, hB, by omega⟩
-      · simp [hx] at hz
-    change (max m (max i d)).map (fun z => slide xs ys k (min z (maxOffset xs ys k))) =
-      some h at hw
-    cases he : max m (max i d) with
-    | none => simp [he] at hw
-    | some z =>
-      simp only [he, Option.map_some, Option.some.injEq] at hw
-      obtain ⟨hl, ha⟩ := max_property m (max i d) R hm (max_property i d R hi hd) z he
-      rw [← hw]
-      exact good_slide P xs ys s k _ hl (min_le_right _ _) ha
+    rw [← hz]
+    exact good_slide P xs ys s k _ hR.1 (min_le_right _ _) hR.2
 
-private theorem max_dominates_left (a b : Option ℤ) (z : ℤ) (hz : a = some z) :
-    ∃ t, max a b = some t ∧ z ≤ t := by
-  subst a
-  cases b with
-  | none => exact ⟨z, rfl, le_rfl⟩
-  | some b => exact ⟨max z b, rfl, le_max_left _ _⟩
-
-private theorem max_dominates_right (a b : Option ℤ) (z : ℤ) (hz : b = some z) :
-    ∃ t, max a b = some t ∧ z ≤ t := by
-  subst b
-  cases a with
-  | none => exact ⟨z, rfl, le_rfl⟩
-  | some a => exact ⟨max a z, rfl, le_max_right _ _⟩
+private theorem max_dominates (a b c : Option ℤ) (z : ℤ)
+    (hz : a = some z ∨ b = some z ∨ c = some z) : ∃ t, max a (max b c) = some t ∧ z ≤ t := by
+  rcases a with _ | a <;> rcases b with _ | b <;> rcases c with _ | c <;>
+    simp [max, Option.max] at hz ⊢ <;> omega
 
 private theorem advance (P : LinearPenalties) (xs ys : List α) (s : ℕ) (k q t : ℤ)
     (hs : 0 < s) (hk : -(xs.length : ℤ) ≤ k ∧ k ≤ (ys.length : ℤ))
@@ -638,25 +520,9 @@ private theorem advance (P : LinearPenalties) (xs ys : List α) (s : ℕ) (k q t
         (· + 1) else none) = some q ∨
       (if P.gap ≤ s then wavefront P xs ys (s - P.gap) (k + 1) else none) = some q) :
     ∃ h', wavefront P xs ys s k = some h' ∧ t ≤ h' := by
-  let m := if P.mismatch ≤ s then (wavefront P xs ys (s - P.mismatch) k).map
-    (· + 1) else none
-  let i := if P.gap ≤ s then (wavefront P xs ys (s - P.gap) (k - 1)).map
-    (· + 1) else none
-  let d := if P.gap ≤ s then wavefront P xs ys (s - P.gap) (k + 1) else none
-  have he : ∃ z, max m (max i d) = some z ∧ q ≤ z := by
-    rcases hc with hc | hc | hc
-    · exact max_dominates_left m (max i d) q hc
-    · obtain ⟨z, hz, hqz⟩ := max_dominates_left i d q hc
-      obtain ⟨w, hw, hzw⟩ := max_dominates_right m (max i d) z hz
-      exact ⟨w, hw, hqz.trans hzw⟩
-    · obtain ⟨z, hz, hqz⟩ := max_dominates_right i d q hc
-      obtain ⟨w, hw, hzw⟩ := max_dominates_right m (max i d) z hz
-      exact ⟨w, hw, hqz.trans hzw⟩
-  obtain ⟨z, hz, hqz⟩ := he
+  obtain ⟨z, hz, hqz⟩ := max_dominates _ _ _ q hc
   refine ⟨slide xs ys k (min z (maxOffset xs ys k)), ?_, ?_⟩
-  · rw [recurrence, ite_eq_right (by omega), ite_eq_right (by omega)]
-    change (max m (max i d)).map _ = _
-    rw [hz]
+  · rw [recurrence, ite_eq_right (by omega), ite_eq_right (by omega), hz]
     rfl
   · exact (le_min (hq.trans hqz) ht).trans
       (slide_bounds xs ys k _ (min_le_right _ _)).1

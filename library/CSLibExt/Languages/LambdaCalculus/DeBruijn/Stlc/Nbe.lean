@@ -92,108 +92,62 @@ end
 theorem Ne.rename_congr {ρ σ : Ren Γ Δ}
     (h : ∀ {A} (x : Var Γ A), ρ x = σ x) (n : Ne Γ B) :
     n.rename ρ = n.rename σ := by
-  exact Ne.rec
-    (motive_1 := fun {Γ A} n => ∀ {Δ} (ρ σ : Ren Γ Δ),
-      (∀ {C} (x : Var Γ C), ρ x = σ x) → n.rename ρ = n.rename σ)
-    (motive_2 := fun {Γ A} n => ∀ {Δ} (ρ σ : Ren Γ Δ),
-      (∀ {C} (x : Var Γ C), ρ x = σ x) → n.rename ρ = n.rename σ)
-    (fun _ _ x {Δ} ρ σ h => by simp [h])
-    (fun _ _ _ _ _ ihf iha {Δ} ρ σ h => by simp [ihf ρ σ h, iha ρ σ h])
-    (fun _ _ _ ih {Δ} ρ σ h => by simp [ih ρ σ h])
-    (fun _ _ _ _ ih {Δ} ρ σ h => by
-      simp only [Nf.rename_lam]
-      apply congrArg Nf.lam
-      apply ih
-      intro C x
-      cases x with
-      | zero => rfl
-      | succ x => simp [h])
-    n ρ σ h
+  rw [show @ρ = @σ by funext A x; exact h x]
 
 theorem Nf.rename_congr {ρ σ : Ren Γ Δ}
     (h : ∀ {A} (x : Var Γ A), ρ x = σ x) (n : Nf Γ B) :
     n.rename ρ = n.rename σ := by
-  exact Nf.rec
-    (motive_1 := fun {Γ A} n => ∀ {Δ} (ρ σ : Ren Γ Δ),
-      (∀ {C} (x : Var Γ C), ρ x = σ x) → n.rename ρ = n.rename σ)
-    (motive_2 := fun {Γ A} n => ∀ {Δ} (ρ σ : Ren Γ Δ),
-      (∀ {C} (x : Var Γ C), ρ x = σ x) → n.rename ρ = n.rename σ)
-    (fun _ _ x {Δ} ρ σ h => by simp [h])
-    (fun _ _ _ _ _ ihf iha {Δ} ρ σ h => by simp [ihf ρ σ h, iha ρ σ h])
-    (fun _ _ _ ih {Δ} ρ σ h => by simp [ih ρ σ h])
-    (fun _ _ _ _ ih {Δ} ρ σ h => by
-      simp only [Nf.rename_lam]
-      apply congrArg Nf.lam
-      apply ih
-      intro C x
-      cases x with
-      | zero => rfl
-      | succ x => simp [h])
-    n ρ σ h
+  rw [show @ρ = @σ by funext A x; exact h x]
+
+-- Both recursors use the same four constructor cases.
+private theorem neNf_induction
+    {P : ∀ {Γ : List (Ty Base)} {A}, Ne Γ A → Prop}
+    {Q : ∀ {Γ : List (Ty Base)} {A}, Nf Γ A → Prop}
+    (var : ∀ {Γ A} (x : Var Γ A), P (.var x))
+    (app : ∀ {Γ A B} (f : Ne Γ (A ⇒ B)) (a : Nf Γ A), P f → Q a → P (.app f a))
+    (base : ∀ {Γ b} (n : Ne Γ (.base b)), P n → Q (.base n))
+    (lam : ∀ {Γ A B} (body : Nf (A :: Γ) B), Q body → Q (.lam body)) :
+    (∀ {Γ A} (n : Ne Γ A), P n) ∧ (∀ {Γ A} (n : Nf Γ A), Q n) :=
+  ⟨Ne.rec var app base lam, Nf.rec var app base lam⟩
+
+private theorem rename_id_both :
+    (∀ {Γ : List (Ty Base)} {A} (n : Ne Γ A), n.rename Var.id = n) ∧
+    (∀ {Γ : List (Ty Base)} {A} (n : Nf Γ A), n.rename Var.id = n) := by
+  apply neNf_induction
+  case var => exact fun _ => rfl
+  case app => exact fun _ _ ihf iha => by rw [Ne.rename_app, ihf, iha]
+  case base => exact fun _ ih => by rw [Nf.rename_base, ih]
+  case lam =>
+    intro _ _ _ body ih
+    rw [Nf.rename_lam, Nf.rename_congr (σ := Var.id) (fun x => Var.lift_id_apply x) body, ih]
 
 @[simp] theorem Ne.rename_id (n : Ne Γ A) : n.rename Var.id = n := by
-  exact Ne.rec
-    (motive_1 := fun {_ _} n => n.rename Var.id = n)
-    (motive_2 := fun {_ _} n => n.rename Var.id = n)
-    (fun _ => rfl)
-    (fun _ _ ihf iha => by simp [ihf, iha])
-    (fun _ ih => by simp [ih])
-    (fun body ih => by
-      simp only [Nf.rename_lam]
-      congr 1
-      rw [Nf.rename_congr (fun x => Var.lift_id_apply x) body]
-      exact ih)
-    n
+  exact rename_id_both.1 n
 
 @[simp] theorem Nf.rename_id (n : Nf Γ A) : n.rename Var.id = n := by
-  exact Nf.rec
-    (motive_1 := fun {_ _} n => n.rename Var.id = n)
-    (motive_2 := fun {_ _} n => n.rename Var.id = n)
-    (fun _ => rfl)
-    (fun _ _ ihf iha => by simp [ihf, iha])
-    (fun _ ih => by simp [ih])
-    (fun body ih => by
-      simp only [Nf.rename_lam]
-      congr 1
-      rw [Nf.rename_congr (fun x => Var.lift_id_apply x) body]
-      exact ih)
-    n
+  exact rename_id_both.2 n
+
+private theorem rename_comp_both :
+    (∀ {Γ : List (Ty Base)} {A} (n : Ne Γ A) {Δ Θ} (ρ : Ren Γ Δ) (σ : Ren Δ Θ),
+      (n.rename ρ).rename σ = n.rename (Var.comp ρ σ)) ∧
+    (∀ {Γ : List (Ty Base)} {A} (n : Nf Γ A) {Δ Θ} (ρ : Ren Γ Δ) (σ : Ren Δ Θ),
+      (n.rename ρ).rename σ = n.rename (Var.comp ρ σ)) := by
+  apply neNf_induction
+  case var => intros; rfl
+  case app => exact fun _ _ ihf iha => fun ρ σ => by simp [ihf ρ σ, iha ρ σ]
+  case base => exact fun _ ih => fun ρ σ => by simp [ih ρ σ]
+  case lam =>
+    intro _ _ _ body ih _ _ ρ σ
+    simp only [Nf.rename_lam, ih (Var.lift ρ) (Var.lift σ)]
+    exact congrArg Nf.lam (Nf.rename_congr (fun x => (Var.lift_comp_apply ρ σ x).symm) body)
 
 theorem Ne.rename_comp (ρ : Ren Γ Δ) (σ : Ren Δ Θ) (n : Ne Γ A) :
     (n.rename ρ).rename σ = n.rename (Var.comp ρ σ) := by
-  exact Ne.rec
-    (motive_1 := fun {Γ A} n => ∀ {Δ Θ} (ρ : Ren Γ Δ) (σ : Ren Δ Θ),
-      (n.rename ρ).rename σ = n.rename (Var.comp ρ σ))
-    (motive_2 := fun {Γ A} n => ∀ {Δ Θ} (ρ : Ren Γ Δ) (σ : Ren Δ Θ),
-      (n.rename ρ).rename σ = n.rename (Var.comp ρ σ))
-    (fun _ _ _ {Δ Θ} ρ σ => rfl)
-    (fun _ _ _ _ _ ihf iha {Δ Θ} ρ σ => by simp [ihf ρ σ, iha ρ σ])
-    (fun _ _ _ ih {Δ Θ} ρ σ => by simp [ih ρ σ])
-    (fun _ _ _ body ih {Δ Θ} ρ σ => by
-      simp only [Nf.rename_lam]
-      congr 1
-      rw [ih (Var.lift ρ) (Var.lift σ)]
-      apply Nf.rename_congr
-      exact fun x => (Var.lift_comp_apply ρ σ x).symm)
-    n ρ σ
+  exact rename_comp_both.1 n ρ σ
 
 theorem Nf.rename_comp (ρ : Ren Γ Δ) (σ : Ren Δ Θ) (n : Nf Γ A) :
     (n.rename ρ).rename σ = n.rename (Var.comp ρ σ) := by
-  exact Nf.rec
-    (motive_1 := fun {Γ A} n => ∀ {Δ Θ} (ρ : Ren Γ Δ) (σ : Ren Δ Θ),
-      (n.rename ρ).rename σ = n.rename (Var.comp ρ σ))
-    (motive_2 := fun {Γ A} n => ∀ {Δ Θ} (ρ : Ren Γ Δ) (σ : Ren Δ Θ),
-      (n.rename ρ).rename σ = n.rename (Var.comp ρ σ))
-    (fun _ _ _ {Δ Θ} ρ σ => rfl)
-    (fun _ _ _ _ _ ihf iha {Δ Θ} ρ σ => by simp [ihf ρ σ, iha ρ σ])
-    (fun _ _ _ ih {Δ Θ} ρ σ => by simp [ih ρ σ])
-    (fun _ _ _ body ih {Δ Θ} ρ σ => by
-      simp only [Nf.rename_lam]
-      congr 1
-      rw [ih (Var.lift ρ) (Var.lift σ)]
-      apply Nf.rename_congr
-      exact fun x => (Var.lift_comp_apply ρ σ x).symm)
-    n ρ σ
+  exact rename_comp_both.2 n ρ σ
 
 mutual
   /-- Forget the neutral-term invariant. -/
@@ -218,31 +172,24 @@ end
 @[simp] theorem Nf.toTm_lam (body : Nf (A :: Γ) B) :
     (Nf.lam body).toTm = .lam body.toTm := rfl
 
+private theorem toTm_rename_both :
+    (∀ {Γ : List (Ty Base)} {A} (n : Ne Γ A) {Δ} (ρ : Ren Γ Δ),
+      (n.rename ρ).toTm = Tm.rename ρ n.toTm) ∧
+    (∀ {Γ : List (Ty Base)} {A} (n : Nf Γ A) {Δ} (ρ : Ren Γ Δ),
+      (n.rename ρ).toTm = Tm.rename ρ n.toTm) := by
+  apply neNf_induction
+  case var => intros; rfl
+  case app => exact fun _ _ ihf iha => fun ρ => by simp [ihf ρ, iha ρ]
+  case base => exact fun _ ih => ih
+  case lam => exact fun _ ih => fun ρ => by simp [ih (Var.lift ρ)]
+
 theorem Ne.toTm_rename (ρ : Ren Γ Δ) (n : Ne Γ A) :
     (n.rename ρ).toTm = Tm.rename ρ n.toTm := by
-  exact Ne.rec
-    (motive_1 := fun {Γ A} n => ∀ {Δ} (ρ : Ren Γ Δ),
-      (n.rename ρ).toTm = Tm.rename ρ n.toTm)
-    (motive_2 := fun {Γ A} n => ∀ {Δ} (ρ : Ren Γ Δ),
-      (n.rename ρ).toTm = Tm.rename ρ n.toTm)
-    (fun _ _ _ {Δ} ρ => rfl)
-    (fun _ _ _ _ _ ihf iha {Δ} ρ => by simp [ihf ρ, iha ρ])
-    (fun _ _ _ ih {Δ} ρ => by simp [ih ρ])
-    (fun _ _ _ _ ih {Δ} ρ => by simp [ih (Var.lift ρ)])
-    n ρ
+  exact toTm_rename_both.1 n ρ
 
 theorem Nf.toTm_rename (ρ : Ren Γ Δ) (n : Nf Γ A) :
     (n.rename ρ).toTm = Tm.rename ρ n.toTm := by
-  exact Nf.rec
-    (motive_1 := fun {Γ A} n => ∀ {Δ} (ρ : Ren Γ Δ),
-      (n.rename ρ).toTm = Tm.rename ρ n.toTm)
-    (motive_2 := fun {Γ A} n => ∀ {Δ} (ρ : Ren Γ Δ),
-      (n.rename ρ).toTm = Tm.rename ρ n.toTm)
-    (fun _ _ _ {Δ} ρ => rfl)
-    (fun _ _ _ _ _ ihf iha {Δ} ρ => by simp [ihf ρ, iha ρ])
-    (fun _ _ _ ih {Δ} ρ => by simp [ih ρ])
-    (fun _ _ _ _ ih {Δ} ρ => by simp [ih (Var.lift ρ)])
-    n ρ
+  exact toTm_rename_both.2 n ρ
 
 /-- **Kripke semantic values.** For a context $\Gamma$, the semantic values of a simple type in
 $\Gamma$ are defined by recursion on the type. At a base type $b$ they are the neutral terms of

@@ -12,5 +12,5 @@
 - [The height lemma for LCP arrays](lcp-height-lemma.md)
 - [Aho-Corasick on the word RAM with an integer alphabet](aho-corasick-word-ram.md)
 - [Aho-Corasick with one keyword is Knuth-Morris-Pratt](aho-corasick-single-keyword.md)
-- [Kasai et al.: the LCP array in linear time](kasai-linear-time-lcp.md)
-- [Manacher's algorithm computes all palindromic radii in linear time](manacher-algorithm.md)
+- [Kasai et al.: the LCP array from the suffix array](kasai-linear-time-lcp.md)
+- [Manacher's algorithm for all palindromic radii](manacher-algorithm.md)

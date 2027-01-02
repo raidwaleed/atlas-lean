@@ -54,15 +54,16 @@ private def cell {m : ℕ} (b : Test d n m) (C : Set (Space d n)) (a : Vec d n) 
 
 variable {d n} {m : ℕ}
 
+/-- If `k ∣ m`, vectors with equal residues modulo `m` have equal residues modulo `k`. -/
+private lemma reduce_eq {k : ℕ} (h : k ∣ m) (a b : Vec d n)
+    (he : residue d n m a = residue d n m b) : residue d n k a = residue d n k b := by
+  funext i
+  simpa [residue] using congrArg (ZMod.castHom h (ZMod k)) (congrFun he i)
+
 private lemma length_add (a b : Vec d n) :
     lengthVec d n (a + b) ≤ lengthVec d n a + lengthVec d n b := by
-  unfold lengthVec
-  rw [Real.sqrt_le_left (by positivity), add_sq, Real.sq_sqrt (by positivity),
-    Real.sq_sqrt (by positivity)]
-  simp only [Pi.add_apply, Int.cast_add, add_sq, Finset.sum_add_distrib,
-    mul_assoc, ← Finset.mul_sum]
-  have h := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun i => (a i : ℝ)) (fun i => (b i : ℝ))
-  linarith
+  simpa [EuclideanSpace.norm_eq, Real.norm_eq_abs, lengthVec, castVec] using
+    norm_add_le (WithLp.toLp 2 (castVec d n a)) (WithLp.toLp 2 (castVec d n b))
 
 private lemma cast_mult (k : ℕ) (a : Vec d n) :
     castVec d n (mult d n k a) = (k : ℝ) • castVec d n a := by
@@ -177,6 +178,19 @@ private lemma pos_radial (t : ℝ) : radial d n (positive d n t) := by
     ring
   simp only [positive, Set.mem_ofPred_eq, hh, mul_pos_iff_of_pos_left hr]
 
+/-- If `P` is the disjoint union of `Q` and `R`, its normalized count is the sum of theirs. -/
+private lemma ratio_partition {P Q R : Vec d n → Prop} (A : ℝ)
+    (hs : ∀ a, P a ↔ Q a ∨ R a) (hd : ∀ a, Q a → ¬ R a) :
+    ratio d n P A = ratio d n Q A + ratio d n R A := by
+  have he : region d n P A = region d n Q A ∪ region d n R A := by
+    ext a
+    simp only [region, Set.mem_ofPred_eq, hs, Set.mem_union, and_or_left]
+  have hdis : Disjoint (region d n Q A) (region d n R A) :=
+    Set.disjoint_left.mpr fun a ha hb => hd a ha.2 hb.2
+  unfold ratio
+  rw [he, Set.ncard_union_eq hdis (finite_region d n _ A) (finite_region d n _ A),
+    Nat.cast_add, add_div]
+
 private lemma real_cell_limit (hm : 0 < m) (b : Test d n m) :
     limitExists d n (cell d n b (soluble d n)) := by
   have hp (t : ℝ) : limitExists d n (cell d n b (positive d n t)) := by
@@ -187,29 +201,20 @@ private lemma real_cell_limit (hm : 0 < m) (b : Test d n m) :
   have ht := cell_limit hm b isOpen_univ (fun _ _ _ => Iff.rfl) convex_univ hl
   obtain ⟨lp, hpos⟩ := hp 1
   obtain ⟨ln, hneg⟩ := hp (-1)
-  refine ⟨_, (ht.sub (hpos.add hneg)).congr' (Eventually.of_forall fun A => ?_)⟩
-  let F := fun C => region d n (cell d n b C) A
-  have hdis : Disjoint (F (positive d n 1)) (F (positive d n (-1))) := by
-    apply Set.disjoint_left.mpr
-    intro a ha ha'
-    let x : Fin (n + 1) → ℝ := fun _ => 1
-    have hx : x ∈ Sphere n := by simp [Sphere, x]
-    have h := ha.2.2 x hx
-    have h' := ha'.2.2 x hx
-    linarith
-  have hs : F (positive d n 1) ∪ F (positive d n (-1)) ⊆ F Set.univ := by
-    rintro a (h | h) <;> exact ⟨h.1, h.2.1, trivial⟩
-  have he : F (soluble d n) = F Set.univ \ (F (positive d n 1) ∪ F (positive d n (-1))) := by
-    ext a
-    simp only [F, region, cell, soluble, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_union,
-      Set.mem_sdiff, Set.mem_univ]
-    tauto
-  have hc := Set.ncard_sdiff_add_ncard_of_subset hs (finite_region d n _ A)
-  rw [← he, Set.ncard_union_eq hdis (finite_region d n _ A) (finite_region d n _ A)] at hc
-  change ((F Set.univ).ncard : ℝ) / A ^ Dim d n -
-    (((F (positive d n 1)).ncard : ℝ) / A ^ Dim d n +
-    ((F (positive d n (-1))).ncard : ℝ) / A ^ Dim d n) = ((F (soluble d n)).ncard : ℝ) / A ^ Dim d n
-  rw [← hc, Nat.cast_add, Nat.cast_add, add_div, add_div, add_sub_cancel_right]
+  refine ⟨_, (ht.sub (hpos.add hneg)).congr fun A => ?_⟩
+  let D := positive d n 1 ∪ positive d n (-1)
+  have hD : ratio d n (cell d n b D) A = ratio d n (cell d n b (positive d n 1)) A +
+      ratio d n (cell d n b (positive d n (-1))) A := by
+    apply ratio_partition A (fun _ => and_or_left)
+    intro a ha hb
+    have hx : (fun _ => (1 : ℝ)) ∈ Sphere n := by simp [Sphere]
+    linarith [ha.2 _ hx, hb.2 _ hx]
+  rw [sub_eq_iff_eq_add, ← hD]
+  apply ratio_partition
+  · intro a
+    simp only [cell, soluble, D, Set.mem_univ, Set.mem_compl_iff, ← and_or_left]
+    rw [or_comm, iff_true_intro (Classical.em _)]
+  · exact fun _ ha hb => ha.2 hb.2
 
 private lemma residue_limit (hm : 0 < m) (S : Finset (Test d n m)) :
     limitExists d n (fun a => residue d n m a ∈ S ∧ castVec d n a ∈ soluble d n) := by
@@ -222,20 +227,12 @@ private lemma residue_limit (hm : 0 < m) (S : Finset (Test d n m)) :
   | @insert b S hb ih =>
     obtain ⟨l, hl⟩ := real_cell_limit hm b
     obtain ⟨k, hk⟩ := ih
-    refine ⟨_, (hl.add hk).congr' (Eventually.of_forall fun A => ?_)⟩
-    let F := fun T : Finset (Test d n m) => region d n
-      (fun a => residue d n m a ∈ T ∧ castVec d n a ∈ soluble d n) A
-    let U := region d n (cell d n b (soluble d n)) A
-    have hdis : Disjoint U (F S) := Set.disjoint_left.mpr fun a ha hs =>
-      hb (ha.2.1 ▸ hs.2.1)
-    have he : F (insert b S) = U ∪ F S := by
-      ext a
-      simp only [F, U, region, cell, Finset.mem_insert, Set.mem_ofPred_eq, Set.mem_union]
-      tauto
-    change (U.ncard : ℝ) / A ^ Dim d n + (F S).ncard / A ^ Dim d n =
-      ((F (insert b S)).ncard : ℝ) / A ^ Dim d n
-    rw [he, Set.ncard_union_eq hdis (finite_region d n _ A) (finite_region d n _ A),
-      Nat.cast_add, add_div]
+    refine ⟨_, (hl.add hk).congr fun A => ?_⟩
+    symm
+    apply ratio_partition
+    · intro a
+      simp only [Finset.mem_insert, cell, or_and_right]
+    · exact fun _ ha hs => hb (ha.1 ▸ hs.1)
 
 end Residues
 
@@ -321,15 +318,10 @@ lemma poly_shift (hd : 1 ≤ d) (j : Fin (n + 1)) (u : Pt n R) :
   rw [map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   change poly (Pi.single (pivot hd j i) (u i)) = _
-  rw [poly, Finset.sum_eq_single (pivot hd j i)]
-  · rw [Pi.single_eq_same]
-    unfold pivot
-    dsimp only
-    rw [monomial_add_single, ← zero_add (Finsupp.single j (d-1)), monomial_add_single, pow_one]
-    rfl
-  · intro k _ hk
-    rw [Pi.single_eq_of_ne hk, map_zero]
-  · simp
+  simp only [poly, Pi.single_apply, apply_ite, map_zero, Finset.sum_ite_eq', Finset.mem_univ,
+    ite_true, pivot]
+  rw [monomial_add_single, ← zero_add (Finsupp.single j (d-1)), monomial_add_single, pow_one]
+  rfl
 
 /-- For `d ≥ 1` over a commutative ring and `x j = 1`, the shifted form evaluates to the dot product
 of `u` and `x`. -/
@@ -339,13 +331,7 @@ lemma val_shift (hd : 1 ≤ d) (x : Pt n R) {j : Fin (n + 1)} (hx : x j = 1) (u 
 
 private lemma jet_shift (hd : 1 ≤ d) (x : Pt n R) {j : Fin (n + 1)} (hx : x j = 1) (u : Pt n R)
     {i : Fin (n + 1)} (hi : i ≠ j) : jet (shift hd j u) x i = u i := by
-  simp only [jet, line, poly_shift, map_sum, map_mul, map_pow, eval₂Hom_C,
-    Polynomial.finsetSum_coeff]
-  rw [Finset.sum_eq_single i]
-  · simp [hx, hi.symm, mul_add]
-  · intro k _ hk
-    simp [hx, hi.symm, hk]
-  · simp
+  simp [jet, line, poly_shift, hx, hi.symm, mul_add, apply_ite, ite_apply]
 
 /-- For `d ≥ 1` over a commutative ring, if two forms are singular at the same point in chart `j`
 and become equal after adding shifts in that chart, both the forms and the shift parameters
@@ -448,17 +434,15 @@ lemma hensel_step (a : Vec d n) (x : Pt n ℤ_[p]) {j i : Fin (n + 1)}
     (h : ‖valAt (intVec p a) x‖ < ‖jet (intVec p a) x i‖ ^ 2) :
     HasSolutionsIn (form d n a) ℚ_[p] := by
   let F := line (intVec p a) x i
-  have hev : ∀ t : ℤ_[p], ∀ G : Polynomial ℤ_[p], Polynomial.aeval t G = G.eval t := by
-    intro t G
-    simp [Polynomial.aeval_def]
   have hc : F.eval 0 = valAt (intVec p a) x := by simp [F, line_eval]
   have hd : F.derivative.eval 0 = jet (intVec p a) x i := by
     rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative]
     simp [jet, F]
   have hlt : ‖Polynomial.aeval (0 : ℤ_[p]) F‖ <
-      ‖Polynomial.aeval (0 : ℤ_[p]) F.derivative‖ ^ 2 := by rwa [hev, hev, hc, hd]
+      ‖Polynomial.aeval (0 : ℤ_[p]) F.derivative‖ ^ 2 := by
+    rwa [Polynomial.coe_aeval_eq_eval, hc, hd]
   obtain ⟨z, hz, _⟩ := hensels_lemma hlt
-  rw [hev, show F = line (intVec p a) x i from rfl, line_eval] at hz
+  rw [Polynomial.coe_aeval_eq_eval, line_eval] at hz
   exact (integral_iff p a).mpr ⟨_, j, by simpa [hi.symm] using hx, hz⟩
 
 private def test (k : ℕ) (a : Vec d n) := ∃ b : Vec d n,
@@ -480,11 +464,7 @@ private lemma test_error (k : ℕ) {a : Vec d n} (ht : test p k a)
     (hn : ¬ HasSolutionsIn (form d n a) ℚ_[p]) : bad (residue d n (p ^ k) a) := by
   obtain ⟨b, he, hb⟩ := ht
   obtain ⟨x, j, hx, hval⟩ := (integral_iff p b).mp hb
-  have hsame : residue d n (p ^ k) a = residue d n (p ^ k) b := by
-    funext i
-    apply (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mpr
-    have hh := (ZMod.intCast_eq_intCast_iff_dvd_sub (a i) (b i) (p ^ (2*k))).mp (congrFun he i)
-    exact dvd_trans (Int.natCast_dvd_natCast.mpr (pow_dvd_pow _ (by omega))) hh
+  have hsame := reduce_eq (pow_dvd_pow p (show k ≤ 2 * k by omega)) a b he
   refine ⟨(PadicInt.toZModPow k) ∘ x, j, by simp [hx], ?_, ?_⟩
   · rw [hsame, ← red_vec, ← map_val, hval, map_zero]
   intro i hi
@@ -554,13 +534,6 @@ private lemma approx_single (hd : 1 ≤ d) (p : ℕ) [hp : Fact p.Prime] :
   rw [Nat.cast_pow, div_le_iff₀ (by positivity), mul_comm ε, ← div_le_iff₀ hε]
   exact hk
 
-private lemma reduce_eq {m k : ℕ} (h : k ∣ m) (a b : Vec d n)
-    (he : residue d n m a = residue d n m b) : residue d n k a = residue d n k b := by
-  funext i
-  exact (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mpr
-    ((Int.natCast_dvd_natCast.mpr h).trans
-      ((ZMod.intCast_eq_intCast_iff_dvd_sub _ _ _).mp (congrFun he i)))
-
 private lemma approx_and {P Q : Vec d n → Prop} (hP : Approx P) (hQ : Approx Q) :
     Approx (fun a => P a ∧ Q a) := by
   intro ε hε
@@ -588,37 +561,26 @@ private def finiteTest (B : ℕ) (a : Vec d n) :=
   ∀ (p : ℕ) [Fact p.Prime], p ≤ B → HasSolutionsIn (form d n a) ℚ_[p]
 
 private lemma approx_finite (hd : 1 ≤ d) (B : ℕ) : Approx (finiteTest (d := d) (n := n) B) := by
-  induction B with
+  suffices h : ∀ k : ℕ, Approx (fun a : Vec d n =>
+      ∀ p < k, ∀ [hp : Fact p.Prime], HasSolutionsIn (form d n a) ℚ_[p]) by
+    convert h (B + 1) using 1
+    funext a
+    simp only [finiteTest, Nat.lt_succ_iff]
+    exact propext (forall_congr' fun _ => forall_comm)
+  intro k
+  induction k with
   | zero =>
-    have h0 (a : Vec d n) : finiteTest 0 a := by
-      intro p hp h
-      have := hp.out.pos
-      omega
+    simp only [Nat.not_lt_zero, false_implies, implies_true]
     intro ε hε
     refine ⟨1, Nat.zero_lt_one, fun _ => True, fun _ _ _ => Iff.rfl, fun _ _ => trivial,
       Eventually.of_forall fun A => ?_⟩
-    simpa [ratio, region, h0] using hε.le
-  | succ B ih =>
-    by_cases hp : (B+1).Prime
-    · let _ : Fact (B+1).Prime := ⟨hp⟩
-      have he : finiteTest (d := d) (n := n) (B+1) = fun a => finiteTest B a ∧
-          HasSolutionsIn (form d n a) ℚ_[B+1] := by
-        funext a
-        apply propext
-        constructor
-        · exact fun h => ⟨fun p _ hle => h p (by omega), h _ le_rfl⟩
-        · rintro ⟨h,g⟩ p _ hle
-          rcases eq_or_lt_of_le hle with rfl | lt
-          · exact g
-          exact h p (by omega)
-      rw [he]
-      exact approx_and ih (approx_single hd _)
-    · have he : finiteTest (d := d) (n := n) (B+1) = finiteTest B := by
-        funext a
-        apply propext
-        exact ⟨fun h p _ hle => h p (by omega), fun h p hq hle => h p
-          (by have hne : p ≠ B+1 := fun e => hp (e ▸ hq.out); omega)⟩
-      rwa [he]
+    simpa [ratio, region] using hε.le
+  | succ k ih =>
+    simp_rw [Nat.forall_lt_succ_right]
+    by_cases hp : Fact k.Prime
+    · simp_rw [forall_prop_of_true hp]
+      exact approx_and ih (approx_single hd k)
+    · simpa only [forall_prop_of_false hp, and_true] using ih
 
 private lemma limit_approx {P : Vec d n → Prop} (hP : Approx P) :
     limitExists d n (fun a => P a ∧ castVec d n a ∈ soluble d n) := by
@@ -640,20 +602,21 @@ private lemma limit_approx {P : Vec d n → Prop} (hP : Approx P) :
   · change ∀ᶠ A in atTop, dist (ratio d n (fun a => P a ∧ R a) A) l < ε/2
     filter_upwards [eventually_gt_atTop (0 : ℝ), herr,
       Metric.tendsto_nhds.mp hl (ε/4) (by positivity)] with A hA ht h
-    let U := region d n (fun a => Q a ∧ R a) A
-    let V := region d n (fun a => P a ∧ R a) A
-    have huv : V ⊆ U := fun a ha => ⟨ha.1, hsub a ha.2.1, ha.2.2⟩
-    have hdif : U \ V ⊆ region d n (fun a => Q a ∧ ¬P a) A := by
-      rintro a ⟨⟨ha,hqa,hra⟩,hn⟩
-      exact ⟨ha,hqa,fun hpa => hn ⟨ha,hpa,hra⟩⟩
-    have hh : ((U \ V).ncard : ℝ) / A ^ Dim d n ≤ ε/4 :=
-      (div_le_div_of_nonneg_right (Nat.cast_le.mpr (Set.ncard_le_ncard hdif
-        (finite_region d n _ A))) (by positivity)).trans ht
-    have h0 : 0 ≤ ((U \ V).ncard : ℝ) / A ^ Dim d n := by positivity
-    change dist ((U.ncard : ℝ) / A ^ Dim d n) l < ε/4 at h
-    change dist ((V.ncard : ℝ) / A ^ Dim d n) l < ε/2
-    rw [← Set.ncard_sdiff_add_ncard_of_subset huv (finite_region d n _ A), Nat.cast_add,
-      add_div, Real.dist_eq, abs_lt] at h
+    let E := fun a => (Q a ∧ ¬P a) ∧ R a
+    have hsplit : ratio d n (fun a => Q a ∧ R a) A =
+        ratio d n (fun a => P a ∧ R a) A + ratio d n E A := by
+      apply ratio_partition
+      · intro a
+        by_cases hp : P a
+        · simp [E, hp, hsub a hp]
+        · simp [E, hp]
+      · exact fun _ ha hb => hb.1.2 ha.1
+    have hh : ratio d n E A ≤ ε/4 := by
+      refine le_trans ?_ ht
+      exact div_le_div_of_nonneg_right (Nat.cast_le.mpr (Set.ncard_le_ncard
+        (fun _ ha => ⟨ha.1, ha.2.1⟩) (finite_region d n _ A))) (by positivity)
+    have h0 : 0 ≤ ratio d n E A := by unfold ratio; positivity
+    rw [hsplit, Real.dist_eq, abs_lt] at h
     rw [Real.dist_eq, abs_lt]
     constructor <;> linarith
   · intro x hx y hy

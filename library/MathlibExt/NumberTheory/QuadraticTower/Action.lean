@@ -55,7 +55,7 @@ private theorem val_translate_int (σ : Gal(L/K)) (w : PrimeAt L) (x : 𝓞 L) :
     (translate σ w).intValuation (σ • x) = w.intValuation x := by
   by_cases hx : x = 0
   · simp [hx]
-  have hy : σ • x ≠ 0 := fun he => hx (MulAction.injective σ (he.trans (smul_zero σ).symm))
+  have hy : σ • x ≠ 0 := fun he => hx ((smul_eq_zero_iff_eq σ).mp he)
   let e := MulSemiringAction.toRingEquiv Gal(L/K) (Ideal (𝓞 L)) σ
   have hspan : Ideal.span {σ • x} = e (Ideal.span {x}) := by
     change _ = σ • Ideal.span {x}

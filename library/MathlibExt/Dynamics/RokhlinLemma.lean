@@ -133,12 +133,9 @@ private theorem exists_marker [StandardBorelSpace Ω] [IsProbabilityMeasure μ]
   obtain ⟨E, hE, hsep, hcover⟩ := separated_cover hT.measurable m
   let R i := {x : Ω | ∃ᶠ k in atTop, T^[k] x ∈ E i}
   have hR i : MeasurableSet (R i) := by
-    simp only [R, frequently_atTop, ofPred_forall, ofPred_exists]
-    refine .iInter fun b ↦ .iUnion fun k ↦ ?_
-    by_cases h : b ≤ k
-    · simp only [h, true_and]
-      exact (hT.iterate k).measurable (hE i)
-    · simp [h]
+    rw [show R i = limsup (fun k ↦ T^[k] ⁻¹' E i) atTop by
+      ext x; rw [mem_limsup_iff_frequently_mem]; rfl]
+    exact .measurableSet_limsup fun k ↦ (hT.iterate k).measurable (hE i)
   have hinv i k x : T^[k] x ∈ R i ↔ x ∈ R i := by
     change (∃ᶠ j in atTop, T^[j] (T^[k] x) ∈ E i) ↔ ∃ᶠ j in atTop, T^[j] x ∈ E i
     conv_rhs => rw [← map_add_atTop_eq_nat k, frequently_map]
@@ -164,9 +161,7 @@ private theorem exists_marker [StandardBorelSpace Ω] [IsProbabilityMeasure μ]
     obtain ⟨k, hk⟩ := (disjointed_subset R j hc).exists
     exact ⟨k, mem_iUnion.mpr ⟨j, hk, (hCi j k x).mpr hc⟩⟩
 
-section
-omit [MeasurableSpace Ω]
-
+omit [MeasurableSpace Ω] in
 /-- A set admitting no short return has disjoint iterated preimages. -/
 private theorem preimages_disjoint {A : Set Ω} {m : ℕ}
     (h : ∀ x ∈ A, ∀ k, 0 < k → k < m → T^[k] x ∉ A) :
@@ -180,36 +175,6 @@ private theorem preimages_disjoint {A : Set Ω} {m : ℕ}
   rw [← iterate_add_apply, Nat.sub_add_cancel hlt.le]
   exact hxj
 
-/-- The points whose first visit to the marker is exactly at time `k`. -/
-private def firstVisit (T : Ω → Ω) (A : Set Ω) (k : ℕ) : Set Ω :=
-  T^[k] ⁻¹' A \ ⋃ j ∈ Finset.range k, T^[j] ⁻¹' A
-
-/-- The first visits to `A` are the disjointed pieces of the iterated preimages of `A`. -/
-private theorem firstVisit_eq_disjointed (T : Ω → Ω) (A : Set Ω) :
-    firstVisit T A = disjointed (fun k ↦ T^[k] ⁻¹' A) := by
-  ext k x
-  simp [firstVisit, disjointed_eq_inter_compl]
-
-private theorem firstVisit_unique {A : Set Ω} {x : Ω} {i j : ℕ}
-    (hi : x ∈ firstVisit T A i) (hj : x ∈ firstVisit T A j) : i = j := by
-  rw [firstVisit_eq_disjointed] at hi hj
-  exact (disjoint_disjointed _).eq (not_disjoint_iff.mpr ⟨x, hi, hj⟩)
-
-private theorem firstVisit_iterate {A : Set Ω} {x : Ω} {k j : ℕ}
-    (hx : x ∈ firstVisit T A k) (hj : j ≤ k) : T^[j] x ∈ firstVisit T A (k - j) := by
-  refine ⟨?_, ?_⟩
-  · change T^[k - j] (T^[j] x) ∈ A
-    rw [← iterate_add_apply, Nat.sub_add_cancel hj]
-    exact hx.1
-  · intro h
-    obtain ⟨i, hi, hmem⟩ := mem_iUnion₂.mp h
-    apply hx.2 (mem_iUnion₂.mpr ⟨i + j, Finset.mem_range.mpr (by
-      have := Finset.mem_range.mp hi
-      omega), ?_⟩)
-    simpa only [mem_preimage, iterate_add_apply] using hmem
-
-end
-
 /-- Assemble full blocks of height `n` by using positive multiples of `n` as first visit times.
 Only points within `n` steps of the marker can be missed among the orbits that visit it. -/
 private theorem build_preimage_tower (hT : Measurable T) {A : Set Ω} (hA : MeasurableSet A)
@@ -218,32 +183,34 @@ private theorem build_preimage_tower (hT : Measurable T) {A : Set Ω} (hA : Meas
       (Finset.range n : Set ℕ).PairwiseDisjoint (fun k ↦ T^[k] ⁻¹' D) ∧
       ∀ x, (∃ k : ℕ, T^[k] x ∈ A) →
         x ∈ (⋃ k ∈ Finset.range n, T^[k] ⁻¹' D) ∪ (⋃ k ∈ Finset.range n, T^[k] ⁻¹' A) := by
-  classical
-  let D := ⋃ k : ℕ, ⋃ (_ : n ≤ k ∧ n ∣ k), firstVisit T A k
-  have hD : MeasurableSet D := .iUnion fun k ↦ .iUnion fun _ ↦ by
-    rw [firstVisit_eq_disjointed]
-    exact MeasurableSet.disjointed (fun k ↦ (hT.iterate k) hA) k
+  let visits k := T^[k] ⁻¹' A
+  let firstVisit := disjointed visits
+  have shift {x : Ω} {k j : ℕ} (hx : x ∈ firstVisit k) (hj : j ≤ k) :
+      T^[j] x ∈ firstVisit (k - j) := by
+    simp only [firstVisit, visits, disjointed_eq_inter_compl, mem_inter_iff, mem_iInter,
+      mem_compl_iff, mem_preimage, ← iterate_add_apply, Nat.sub_add_cancel hj] at hx ⊢
+    exact ⟨hx.1, fun i hi ↦ hx.2 (i + j) (Nat.lt_sub_iff_add_lt.mp hi)⟩
+  let D := ⋃ k : ℕ, ⋃ (_ : n ≤ k ∧ n ∣ k), firstVisit k
+  have hD : MeasurableSet D := .iUnion fun k ↦ .iUnion fun _ ↦
+    MeasurableSet.disjointed (fun k ↦ (hT.iterate k) hA) k
   refine ⟨D, hD, preimages_disjoint ?_, ?_⟩
   · intro x hx j hj hjn hy
     obtain ⟨k, ⟨hnk, hdk⟩, hk⟩ := mem_iUnion₂.mp hx
     obtain ⟨l, ⟨_, hdl⟩, hl⟩ := mem_iUnion₂.mp hy
-    have heq := firstVisit_unique (firstVisit_iterate hk (show j ≤ k by omega)) hl
-    have hd : n ∣ j := by
-      have hsub := Nat.dvd_sub hdk hdl
-      rwa [← heq, Nat.sub_sub_self (show j ≤ k by omega)] at hsub
+    have hjk := hjn.le.trans hnk
+    obtain rfl : k - j = l := (disjoint_disjointed visits).eq
+      (not_disjoint_iff.mpr ⟨_, shift hk hjk, hl⟩)
+    have hd := (Nat.dvd_sub_iff_right hjk hdk).mp hdl
     exact (Nat.le_of_dvd hj hd).not_gt hjn
   · intro x hx
-    obtain ⟨k, hk⟩ := mem_iUnion.mp
-      ((iUnion_disjointed (f := fun k ↦ T^[k] ⁻¹' A)).superset (mem_iUnion.mpr hx))
-    rw [← firstVisit_eq_disjointed] at hk
+    obtain ⟨k, hk⟩ := mem_iUnion.mp ((iUnion_disjointed (f := visits)).superset (mem_iUnion.mpr hx))
     by_cases hkn : k < n
-    · exact Or.inr (mem_iUnion₂.mpr ⟨k, Finset.mem_range.mpr hkn, hk.1⟩)
+    · exact Or.inr (mem_iUnion₂.mpr ⟨k, Finset.mem_range.mpr hkn, disjointed_subset visits k hk⟩)
     · have hmod := Nat.mod_lt k hn
       refine Or.inl (mem_iUnion₂.mpr ⟨k % n, Finset.mem_range.mpr hmod, ?_⟩)
       have hd : n ∣ k - k % n := Nat.dvd_sub_mod k
       have hpos : 0 < k - k % n := by omega
-      exact mem_iUnion₂.mpr ⟨k - k % n, ⟨Nat.le_of_dvd hpos hd, hd⟩,
-        firstVisit_iterate hk (Nat.mod_le ..)⟩
+      exact mem_iUnion₂.mpr ⟨k - k % n, ⟨Nat.le_of_dvd hpos hd, hd⟩, shift hk (Nat.mod_le ..)⟩
 
 /-- Reverse a preimage tower by taking its deepest preimage as base. On the range of
 the corresponding iterate every point of the preimage tower lies on a forward floor. -/

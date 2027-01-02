@@ -6,11 +6,11 @@ $$ f_{k+1,r}^A = \min\bigl\{ f_{k,r}^B + f_{k,r}^C : B, C \subseteq R,\ |B|, |C|
 
 Charleston and Steel conjectured that $f_{k,r} = f_{k-p,r} + f_{k-p-1,r}$ when $r = 2p$, and $f_{k,r} = 2 f_{k-p,r}$ when $r = 2p - 1$.
 
-**Main Theorem 2 (even number of states).** Let $r = 2p$, $p \ge 1$. For $k \ge r$, wherever the quantities are defined,
+**Even number of states.** Let $r = 2p$, $p \ge 1$. The initial values satisfy $f_{0,r} = 1$, $f_{k,r} = 2$ for $1 \le k \le p$, $f_{p+1,r} = 3$, and $f_{k,r} \le 4$ for $p+1 < k \le r$. The recursion
 
-$$ f_{k+1,r} = f_{k-p+1,r} + f_{k-p,r}. $$
+$$ f_{k+1,r} = f_{k-p+1,r} + f_{k-p,r} \qquad (k \ge r) $$
 
-The initial values satisfy $f_{0,r} = 1$, $f_{k,r} = 2$ for $1 \le k \le p$, $f_{p+1,r} = 3$, and $f_{k,r} \le 4$ for $p+1 < k \le r$. So the conjecture holds for every even $r$ and all $k \ge r+1$, in particular for $r = 4$ (nucleotides) and $r = 20$ (amino acids); at small $k$ it can fail (the source's values $f_{5,6} = f_{6,8} = 3$ differ from the conjectured ones).
+does not hold for every even $r$: it fails for $r = 10$ and for $r = 20$, where $f_{12,10} = 5$ and $f_{22,20} = 5$, while the right-hand sides are $f_{7,10} + f_{6,10} = 6$ and $f_{12,20} + f_{11,20} = 6$. At small $k$ the conjecture can also fail (the source's values $f_{5,6} = f_{6,8} = 3$ differ from the conjectured ones).
 
 **Odd number of states.** The conjecture fails in general for odd $r$: for $r = 2p - 1$, $p \ge 2$, it predicts $f_{p+1,r} = 2 f_{1,r} = 4$, but in fact $f_{p+1,r} = 3$ (Observation 1). For $r = 3$ (Main Theorem 1), $f_{2,3} = 2$, $f_{3,3} = 3$, and for all $k \ge 3$, $f_{k+1,3} = 2 f_{k,3}^{A_2} = 2 f_{k-1,3}$, where $A_2$ is any two-element set containing $a$. The recursion therefore holds for $r = 3$ once the initial conditions are adjusted.
 
@@ -21,9 +21,13 @@ General monotonicity facts used along the way, each wherever the quantities invo
 - [Fitch's algorithm](../../../../likelihood-and-parsimony/small-parsimony-problem/fitch.md)
 - [Fitch's root set is the set of optimal root states](../../../../likelihood-and-parsimony/small-parsimony-problem/fitch-set-eq.md)
 
+## Remarks
+
+The source's claims beyond the statement above. Its Main Theorem 2 asserts the recursion $f_{k+1,r} = f_{k-p+1,r} + f_{k-p,r}$ for every even $r = 2p$ and all $k \ge r$, and hence the conjecture for all even $r$ and $k \ge r + 1$, in particular for $r = 4$ (nucleotides) and $r = 20$ (amino acids).
+
 ## Expansion
 
-Fitch's operation gives the recursion for $f_{k+1,r}^A$ directly: the root set is $B * C$ for the root sets $B, C$ of the two subtrees, and the subtrees can be filled independently. The difficulty is the minimum over all pairs $(B, C)$. Lemmas on how $f^A$ depends only on $|A|$, and its monotonicity in $|A|$, $k$ and $r$, reduce the minimum to a short list of candidates (Corollary 1): to get $\{a\}$ at the root one either intersects $\{a\}$ with a large set, or intersects two sets containing $a$ whose other states are disjoint. Identifying $f_{k+1,r}^{A_i}$ with $f_{k-i+2,r}$ (Theorem 3) turns each candidate into a sum of two values of $f_{\cdot,r}$, and comparing them with the monotonicity in $k$ shows that for $r = 2p$ and $k \ge r$ the minimum equals $f_{k-p+1,r} + f_{k-p,r}$. The small cases $k < r$ are settled directly by explicit characters (Lemma 2). For odd $r$ the extra candidate $2 f_{k,r}^{A_1 \cup D_{p-1}}$ appears, and a direct construction on $T_{p+1}$ with three $a$-leaves refutes the predicted value $4$.
+Fitch's operation gives the recursion for $f_{k+1,r}^A$ directly: the root set is $B * C$ for the root sets $B, C$ of the two subtrees, and the subtrees can be filled independently. The difficulty is the minimum over all pairs $(B, C)$. Lemmas on how $f^A$ depends only on $|A|$, and its monotonicity in $|A|$, $k$ and $r$, reduce the minimum to a short list of candidates (Corollary 1): to get $\{a\}$ at the root one either intersects $\{a\}$ with a large set, or intersects two sets containing $a$ whose other states are disjoint. Identifying $f_{k+1,r}^{A_i}$ with $f_{k-i+2,r}$ (Theorem 3) turns each candidate into a sum of two values of $f_{\cdot,r}$, and the source compares them using the monotonicity in $k$ to conclude that for $r = 2p$ and $k \ge r$ the minimum equals $f_{k-p+1,r} + f_{k-p,r}$, which the values for $r = 10$ and $r = 20$ above contradict. The small cases $k < r$ are settled directly by explicit characters (Lemma 2). For odd $r$ the extra candidate $2 f_{k,r}^{A_1 \cup D_{p-1}}$ appears, and a direct construction on $T_{p+1}$ with three $a$-leaves refutes the predicted value $4$.
 
 ## Sources
 

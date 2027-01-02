@@ -704,7 +704,7 @@ private theorem localized_partition (a : A) (b : ι → A) (h : Covers a b) (r :
     apply Ideal.mem_sInf.mpr
     rintro I ⟨hle, hI⟩
     obtain ⟨φ, heqPoint⟩ := SurfaceHilbertSchemes.exists_point_of_maximal (k := k) I
-    have hφ : RingHom.ker φ = I := heqPoint
+    have hφ : RingHom.ker φ = I := (by simpa using heqPoint)
     by_contra hn
     rw [← hφ, RingHom.mem_ker] at hn
     obtain ⟨i, hi⟩ := h φ hn

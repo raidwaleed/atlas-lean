@@ -98,6 +98,7 @@ theorem prog_poly (hk : 2 ≤ k) (D : ℕ) :
   · rw [coeff_add, finsetSum_coeff]
     simp only [coeff_X, show (1 : ℕ) ≠ k by omega, ite_false, zero_add, coeff_C_mul, coeff_X_pow]
     simp [hk, factor, top]
+    omega
 
 /-- The progression starts at zero. -/
 theorem prog_zero (k D : ℕ) : prog k D 0 = 0 := by

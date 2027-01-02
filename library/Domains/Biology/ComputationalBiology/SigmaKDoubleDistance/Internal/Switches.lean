@@ -154,6 +154,11 @@ private theorem dp_eq (hD : Alternating D) {x y : Fin (2 * (2 * n))} (h : D.Adj 
 private theorem dp_dp (hD : Alternating D) (x : Fin (2 * (2 * n))) : dp hD (dp hD x) = x :=
   dp_eq hD (dp_adj hD x).symm
 
+private theorem dp_side (hD : Alternating D) (x : Fin (2 * (2 * n))) :
+    (dp hD x).val % 2 = 1 - x.val % 2 := by
+  have := hD.sides _ _ (dp_adj hD x)
+  omega
+
 /-- One step around a cycle: from an even port across its switch, from an odd port along the
 duplicated genome. -/
 private noncomputable def step (σ : Fin n → Bool) (hD : Alternating D) (x : Fin (2 * (2 * n))) :
@@ -163,24 +168,19 @@ private noncomputable def step (σ : Fin n → Bool) (hD : Alternating D) (x : F
 private theorem step_side (σ : Fin n → Bool) (hD : Alternating D) (x : Fin (2 * (2 * n))) :
     (step σ hD x).val % 2 = 1 - x.val % 2 := by
   unfold step
-  split_ifs with h
-  · rw [rp_side]
-  · have := hD.sides _ _ (dp_adj hD x); omega
+  split_ifs
+  exacts [rp_side σ x, dp_side hD x]
 
 private theorem step_injective (σ : Fin n → Bool) (hD : Alternating D) :
     Function.Injective (step σ hD) := by
   intro x y h
   have hs := congrArg (fun z : Fin (2 * (2 * n)) => z.val % 2) h
   simp only [step_side] at hs
-  have hxy : x.val % 2 = y.val % 2 := by omega
   unfold step at h
-  by_cases hx : x.val % 2 = 0
-  · have hy : y.val % 2 = 0 := by omega
-    simp only [hx, hy, ↓reduceIte] at h
-    rw [← rp_rp σ x, h, rp_rp]
-  · have hy : ¬ y.val % 2 = 0 := by omega
-    simp only [hx, hy, ↓reduceIte] at h
-    rw [← dp_dp hD x, h, dp_dp]
+  rw [show y.val % 2 = x.val % 2 by omega] at h
+  split_ifs at h
+  · exact Function.LeftInverse.injective (rp_rp σ) h
+  · exact Function.LeftInverse.injective (dp_dp hD) h
 
 private theorem step_adj (σ : Fin n → Bool) (hD : Alternating D) (x : Fin (2 * (2 * n))) :
     (loopRes σ ⊔ D).Adj x (step σ hD x) := by
@@ -209,6 +209,11 @@ private theorem adj_mem {σ : Fin n → Bool} {C : (loopRes σ ⊔ D).ConnectedC
   rw [← hx]
   exact (ConnectedComponent.connectedComponentMk_eq_of_adj h).symm
 
+/-- Two components that share a port are equal. -/
+private theorem comp_eq_of_mem {σ : Fin n → Bool} {C C' : (loopRes σ ⊔ D).ConnectedComponent}
+    {x : Fin (2 * (2 * n))} (h : x ∈ compSet σ D C) (h' : x ∈ compSet σ D C') : C = C' :=
+  (mem_compSet.mp h).symm.trans (mem_compSet.mp h')
+
 private theorem step_mem {σ : Fin n → Bool} (hD : Alternating D)
     {C : (loopRes σ ⊔ D).ConnectedComponent}
     {x : Fin (2 * (2 * n))} (hx : x ∈ compSet σ D C) : step σ hD x ∈ compSet σ D C :=
@@ -219,20 +224,9 @@ private theorem sum_step_sub {σ : Fin n → Bool} (hD : Alternating D)
     (C : (loopRes σ ⊔ D).ConnectedComponent) (Φ : Fin (2 * (2 * n)) → ℤ) :
     ∑ x ∈ compSet σ D C, (Φ (step σ hD x) - Φ x) = 0 := by
   rw [sum_sub_distrib, sub_eq_zero]
-  apply sum_nbij (step σ hD) (fun x hx => step_mem hD hx)
-    (fun x _ y _ h => step_injective σ hD h)
-  · intro y hy
-    have hinj : Set.InjOn (step σ hD) (compSet σ D C : Set (Fin (2 * (2 * n)))) :=
-      fun x _ z _ h => step_injective σ hD h
-    have hmaps : Set.MapsTo (step σ hD) (compSet σ D C : Set (Fin (2 * (2 * n))))
-        (compSet σ D C) := fun x hx => step_mem hD hx
-    have hsurj := Finset.surj_on_of_inj_on_of_card_le (s := compSet σ D C) (t := compSet σ D C)
-      (fun x hx => step σ hD x) (fun x hx => step_mem hD hx)
-      (fun x z hx hz h => step_injective σ hD h) le_rfl y hy
-    obtain ⟨x, hx, rfl⟩ := hsurj
-    exact ⟨x, hx, rfl⟩
-  · intro x _
-    rfl
+  have hmaps : Set.MapsTo (step σ hD) (compSet σ D C) (compSet σ D C) := fun _ hx => step_mem hD hx
+  have hinj := (step_injective σ hD).injOn (s := (compSet σ D C : Set (Fin (2 * (2 * n)))))
+  exact sum_nbij _ hmaps hinj (surjOn_of_injOn_of_card_le _ hmaps hinj le_rfl) fun _ _ => rfl
 
 /-- The odd ports of a component. -/
 private noncomputable def oddSet (σ : Fin n → Bool) (D : SimpleGraph (Fin (2 * (2 * n))))
@@ -246,18 +240,10 @@ private theorem card_compSet {σ : Fin n → Bool} (C : (loopRes σ ⊔ D).Conne
     (s := compSet σ D C) (fun x : Fin (2 * (2 * n)) => x.val % 2 = 1)
   have heven : ((compSet σ D C).filter fun x : Fin (2 * (2 * n)) => ¬ x.val % 2 = 1).card =
       (oddSet σ D C).card := by
-    apply card_nbij (rp σ)
-    · intro x hx
-      simp only [coe_filter, Set.mem_ofPred_eq] at hx
-      simp only [oddSet, coe_filter, Set.mem_ofPred_eq]
+    refine card_nbij' (rp σ) (rp σ) (fun x hx => ?_) (fun x hx => ?_) (fun x _ => rp_rp σ x)
+      (fun x _ => rp_rp σ x) <;>
+    · simp only [oddSet, coe_filter, Set.mem_ofPred_eq] at hx ⊢
       exact ⟨adj_mem hx.1 (Or.inl (loopRes_adj_rp σ x)), by rw [rp_side]; omega⟩
-    · intro x _ y _ h
-      rw [← rp_rp σ x, h, rp_rp]
-    · intro y hy
-      simp only [oddSet, coe_filter, Set.mem_ofPred_eq] at hy
-      refine ⟨rp σ y, ?_, rp_rp σ y⟩
-      simp only [coe_filter, Set.mem_ofPred_eq]
-      exact ⟨adj_mem hy.1 (Or.inl (loopRes_adj_rp σ y)), by rw [rp_side]; omega⟩
   unfold oddSet at heven ⊢
   omega
 
@@ -360,35 +346,17 @@ private theorem short_unique {σ : Fin n → Bool} (hD : Alternating D) (φ : Fi
   have hle : (oddSet σ D C).card ≤ m + 1 := by omega
   obtain ⟨x₀, hx₀⟩ := compSet_nonempty (σ := σ) (D := D) C
   have hpos : 0 < (oddSet σ D C).card := card_pos.mpr ⟨x₀, hx₀⟩
-  set S := ∑ x ∈ oddSet σ D C, k x with hS
-  have hcast : (∑ x ∈ oddSet σ D C, (k x : ℤ)) = (S : ℤ) := by rw [hS]; push_cast; rfl
-  rw [hcast] at hcount
-  have hnat : (oddSet σ D C).card = (m + 1) * S := by exact_mod_cast hcount
-  have hS1 : S = 1 := by
-    rcases Nat.lt_or_ge S 1 with h | h
-    · have : S = 0 := by omega
-      rw [this, Nat.mul_zero] at hnat; omega
-    · rcases Nat.lt_or_ge S 2 with h' | h'
-      · omega
-      · have := Nat.mul_le_mul_left (m + 1) h'
-        omega
-  refine ⟨?_, ?_⟩
-  · rw [hnat, hS1, Nat.mul_one]
-  · have hex : ∃ x ∈ oddSet σ D C, 0 < k x := by
-      by_contra hno
-      simp only [not_exists, not_and, not_lt] at hno
-      have : S = 0 := sum_eq_zero fun x hx => Nat.le_zero.mp (hno x hx)
-      omega
-    obtain ⟨x, hx, hkx⟩ := hex
-    have hxle : k x ≤ S := single_le_sum (fun _ _ => Nat.zero_le _) hx
-    refine ⟨x, hx, by omega, fun y hy hyx => ?_⟩
-    have hpair : k x + k y ≤ S := by
-      have := sum_le_sum_of_subset_of_nonneg (f := k) (show ({x, y} : Finset _) ⊆ oddSet σ D C by
-        intro z hz; rw [mem_insert, mem_singleton] at hz; rcases hz with rfl | rfl <;> assumption)
-        (fun _ _ _ => Nat.zero_le _)
-      rw [sum_pair (Ne.symm hyx)] at this
-      exact this
+  have hnat : (oddSet σ D C).card = (m + 1) * ∑ x ∈ oddSet σ D C, k x := by exact_mod_cast hcount
+  have hS : ∑ x ∈ oddSet σ D C, k x = 1 := by
+    refine le_antisymm (by nlinarith) (Nat.pos_of_ne_zero fun h => ?_)
+    rw [h] at hnat
     omega
+  refine ⟨by rw [hnat, hS, Nat.mul_one], ?_⟩
+  obtain ⟨x, hx, hkx⟩ := exists_ne_zero_of_sum_ne_zero (hS.trans_ne one_ne_zero)
+  have hsplit := add_sum_erase _ k hx
+  refine ⟨x, hx, by omega, fun y hy hyx => ?_⟩
+  have := single_le_sum (f := k) (fun _ _ => Nat.zero_le _) (mem_erase.mpr ⟨hyx, hy⟩)
+  omega
 
 section Identify
 
@@ -403,17 +371,12 @@ then in a short component that contains the wrap of a valid polygon every other 
 `k = 0`. -/
 private theorem short_k_zero (hP : P.Valid hD k) (hC : Short σ D m C)
     (hw : P.out (Fin.last m) ∈ compSet σ D C) :
-    ∀ y ∈ oddSet σ D C, k y ≠ 0 → y = P.out (Fin.last m) := by
+    ∀ y ∈ oddSet σ D C, y ≠ P.out (Fin.last m) → k y = 0 := by
   obtain ⟨-, x, hx, hkx, hrest⟩ := short_unique hD φ k hφ hC
-  have hwodd : P.out (Fin.last m) ∈ oddSet σ D C := mem_filter.mpr ⟨hw, hP.odd _⟩
-  have hkw : k (P.out (Fin.last m)) = 1 := by rw [hP.k_out]; simp
-  have hxw : x = P.out (Fin.last m) := by
+  have hxw : P.out (Fin.last m) = x := by
     by_contra h
-    have := hrest _ hwodd (Ne.symm h)
-    omega
-  intro y hy hky
-  by_contra h
-  exact hky (hrest y hy (by rw [hxw]; exact h))
+    simpa [hP.k_out] using hrest _ (mem_filter.mpr ⟨hw, hP.odd _⟩) h
+  exact hxw ▸ hrest
 
 private theorem rp_out_mem (hP : P.Valid hD k) {j : Fin (m + 1)} (h : P.out j ∈ compSet σ D C) :
     rp σ (P.out j) ∈ compSet σ D C ∧ (rp σ (P.out j)).val % 2 = 0 ∧
@@ -435,13 +398,11 @@ private theorem identify_back (hP : P.Valid hD k) (hB : P.Back hD k) (hC : Short
     obtain ⟨ha, haeven, hasq⟩ := rp_out_mem hD k hP ih
     have hy : dp hD (rp σ (P.out i.succ)) ∈ compSet σ D C :=
       adj_mem ha (Or.inr (dp_adj hD _))
-    have hyodd : (dp hD (rp σ (P.out i.succ))).val % 2 = 1 := by
-      have := hD.sides _ _ (dp_adj hD (rp σ (P.out i.succ))); omega
+    have hyodd : (dp hD (rp σ (P.out i.succ))).val % 2 = 1 := by rw [dp_side, haeven]
     have hsq : sq (dp hD (dp hD (rp σ (P.out i.succ)))) = P.sqs i.succ := by
       rw [dp_dp, hasq]
     have hk : k (dp hD (rp σ (P.out i.succ))) = 0 := by
-      by_contra hk
-      have heq := huniq _ (mem_filter.mpr ⟨hy, hyodd⟩) hk
+      refine huniq _ (mem_filter.mpr ⟨hy, hyodd⟩) fun heq => ?_
       rw [heq, hP.next, Fin.last_add_one] at hsq
       exact Fin.succ_ne_zero i (hP.inj hsq).symm
     exact (hB i _ hyodd hk hsq) ▸ hy
@@ -461,20 +422,13 @@ private theorem identify_fwd (hm : 0 < m) (hP : P.Valid hD k) (hF : P.Fwd k) (hC
     have hbodd : (rp σ a).val % 2 = 1 := by rw [rp_side]; omega
     have hbsq : sq (rp σ a) = P.sqs j := by rw [sq_rp, hasq]
     have hk : k (rp σ a) = 0 := by
-      by_contra hk
-      have heq := huniq _ (mem_filter.mpr ⟨hb, hbodd⟩) hk
+      refine huniq _ (mem_filter.mpr ⟨hb, hbodd⟩) fun heq => ?_
       rw [heq, hP.sq_out] at hbsq
       exact hj (hP.inj hbsq).symm
-    have hjm : j.val < m := by
-      rcases Nat.lt_or_ge j.val m with h | h
-      · exact h
-      · exact absurd (Fin.ext (by simp; omega)) hj
-    have := hF ⟨j.val, hjm⟩ (rp σ a) hbodd hk (by rw [hbsq]; rfl)
-    rw [show (⟨j.val, hjm⟩ : Fin m).castSucc = j from Fin.ext rfl] at this
-    exact this ▸ hb
+    obtain ⟨i, rfl⟩ := Fin.exists_castSucc_eq.mpr hj
+    exact hF i (rp σ a) hbodd hk hbsq ▸ hb
   have hwa : dp hD (P.out (Fin.last m)) ∈ compSet σ D C := adj_mem hw (Or.inr (dp_adj hD _))
-  have hwaeven : (dp hD (P.out (Fin.last m))).val % 2 = 0 := by
-    have := hD.sides _ _ (dp_adj hD (P.out (Fin.last m))); have := hP.odd (Fin.last m); omega
+  have hwaeven : (dp hD (P.out (Fin.last m))).val % 2 = 0 := by rw [dp_side, hP.odd]
   intro j
   induction j using Fin.induction with
   | zero =>
@@ -486,8 +440,7 @@ private theorem identify_fwd (hm : 0 < m) (hP : P.Valid hD k) (hF : P.Fwd k) (hC
     by_cases hl : i.succ = Fin.last m
     · rw [hl]; exact hw
     · have ha : dp hD (P.out i.castSucc) ∈ compSet σ D C := adj_mem ih (Or.inr (dp_adj hD _))
-      have haeven : (dp hD (P.out i.castSucc)).val % 2 = 0 := by
-        have := hD.sides _ _ (dp_adj hD (P.out i.castSucc)); have := hP.odd i.castSucc; omega
+      have haeven : (dp hD (P.out i.castSucc)).val % 2 = 0 := by rw [dp_side, hP.odd]
       exact reach i.succ hl _ ha haeven (by rw [hP.next, Fin.coeSucc_eq_succ])
 
 end Identify
@@ -529,26 +482,15 @@ theorem short_le_packing [Finite ι] (hvalid : ∀ i, (polys i).Valid hD k)
     rcases hdet (own C) with hB | ⟨hm, hF⟩
     · exact identify_back hD φ k hφ (hvalid _) hB C.2 (hown C)
     · exact identify_fwd hD φ k hφ hm (hvalid _) hF C.2 (hown C)
-  have hinj : Function.Injective own := by
-    intro C C' h
-    apply Subtype.ext
-    have h1 := hown C
-    have h2 := hown C'
-    rw [h] at h1
-    rw [mem_compSet] at h1 h2
-    exact h1.symm.trans h2
+  have hinj : Function.Injective own := fun C C' h =>
+    Subtype.ext (comp_eq_of_mem (hown C) (h ▸ hown C'))
   let _ : Fintype {C : (loopRes σ ⊔ D).ConnectedComponent // Short σ D m C} :=
     Fintype.ofFinite _
   refine ⟨univ.image own, ?_, ?_⟩
   · intro i hi i' hi' hne j j' heq
     obtain ⟨C, -, rfl⟩ := mem_image.mp hi
     obtain ⟨C', -, rfl⟩ := mem_image.mp hi'
-    have hCC : C ≠ C' := fun h => hne (h ▸ rfl)
-    have h1 := hall C j
-    have h2 := hall C' j'
-    rw [heq, mem_compSet] at h1
-    rw [mem_compSet] at h2
-    exact hCC (Subtype.ext (h1.symm.trans h2))
+    exact hne (congrArg own (Subtype.ext (comp_eq_of_mem (hall C j) (heq ▸ hall C' j'))))
   · rw [Nat.card_eq_fintype_card, card_image_of_injective _ hinj, card_univ]
 
 /-- The port by which a polygon enters its switch `j`. It is even for a valid polygon. -/
@@ -560,19 +502,12 @@ valid and those in `F` share no odd port, each switch that a polygon of `F` visi
 the port by which this polygon enters it is joined to the port by which it leaves it. -/
 private noncomputable def realize (F : Finset ι) (q : Fin n) : Bool := by
   classical
-  exact if h : ∃ i ∈ F, ∃ j, (polys i).sqs j = q then
-    decide ((entry hD (polys (Classical.choose h)) (Classical.choose
-      (Classical.choose_spec h).2)).val / 2 % 2 ≠
-      ((polys (Classical.choose h)).out (Classical.choose
-      (Classical.choose_spec h).2)).val / 2 % 2)
-  else false
+  exact decide (∃ i ∈ F, ∃ j, (polys i).sqs j = q ∧
+    (entry hD (polys i) j).val / 2 % 2 ≠ ((polys i).out j).val / 2 % 2)
 
 private theorem entry_even {P : Polygon m n} (hP : P.Valid hD k) (j : Fin (m + 1)) :
     (entry hD P j).val % 2 = 0 := by
-  have := hD.sides _ _ (dp_adj hD (P.out (j - 1)))
-  have := hP.odd (j - 1)
-  unfold entry
-  omega
+  rw [entry, dp_side, hP.odd]
 
 private theorem sq_entry {P : Polygon m n} (hP : P.Valid hD k) (j : Fin (m + 1)) :
     sq (entry hD P j) = P.sqs j := by
@@ -591,54 +526,37 @@ private theorem copy_ne_of_side {x y : Fin (2 * (2 * n))} (hs : sq x = sq y)
 
 private theorem flip_consistent (hvalid : ∀ i, (polys i).Valid hD k) {F : Finset ι}
     (hF : NoSharedPort polys F) {i i' : ι} (hi : i ∈ F) (hi' : i' ∈ F) {j j' : Fin (m + 1)}
-    (h : (polys i).sqs j = (polys i').sqs j') :
-    decide ((entry hD (polys i) j).val / 2 % 2 ≠ ((polys i).out j).val / 2 % 2) =
-      decide ((entry hD (polys i') j').val / 2 % 2 ≠ ((polys i').out j').val / 2 % 2) := by
+    (h : (polys i).sqs j = (polys i').sqs j')
+    (hc : (entry hD (polys i) j).val / 2 % 2 ≠ ((polys i).out j).val / 2 % 2) :
+    (entry hD (polys i') j').val / 2 % 2 ≠ ((polys i').out j').val / 2 % 2 := by
   by_cases hii : i = i'
   · subst hii
-    have hjj : j = j' := (hvalid i).inj h
-    rw [hjj]
+    rwa [← (hvalid i).inj h]
   · have ho : (polys i).out j ≠ (polys i').out j' := hF i hi i' hi' hii j j'
     have he : entry hD (polys i) j ≠ entry hD (polys i') j' := by
       intro h'
-      apply hF i hi i' hi' hii (j - 1) (j' - 1)
-      unfold entry at h'
-      rw [← dp_dp hD ((polys i).out (j - 1)), h', dp_dp]
+      exact hF i hi i' hi' hii _ _ (Function.LeftInverse.injective (dp_dp hD) h')
     have hco := copy_ne_of_side (by rw [(hvalid i).sq_out, (hvalid i').sq_out, h])
       (by rw [(hvalid i).odd, (hvalid i').odd]) ho
     have hce := copy_ne_of_side (by rw [sq_entry hD k (hvalid i), sq_entry hD k (hvalid i'), h])
       (by rw [entry_even hD k (hvalid i), entry_even hD k (hvalid i')]) he
-    simp only [decide_eq_decide]
-    constructor <;> intro <;> omega
+    omega
 
 private theorem rp_entry (hvalid : ∀ i, (polys i).Valid hD k) {F : Finset ι}
     (hF : NoSharedPort polys F) {i : ι} (hi : i ∈ F) (j : Fin (m + 1)) :
     rp (realize hD polys F) (entry hD (polys i) j) = (polys i).out j := by
   classical
-  have hsq : sq (entry hD (polys i) j) = (polys i).sqs j := sq_entry hD k (hvalid i) j
-  have hσ : realize hD polys F (sq (entry hD (polys i) j)) =
-      decide ((entry hD (polys i) j).val / 2 % 2 ≠ ((polys i).out j).val / 2 % 2) := by
-    rw [hsq]
-    have h' : ∃ i' ∈ F, ∃ j', (polys i').sqs j' = (polys i).sqs j := ⟨i, hi, j, rfl⟩
-    unfold realize
-    rw [dite_eq_left_of_eq_true (eq_true h')]
-    exact flip_consistent hD k polys hvalid hF (Classical.choose_spec h').1 hi
-      (Classical.choose_spec (Classical.choose_spec h').2)
-  apply Fin.ext
-  rw [rp_val]
-  unfold cbit
-  rw [hσ]
-  have he := entry_even hD k (hvalid i) j
-  have ho := (hvalid i).odd j
-  have hs : (entry hD (polys i) j).val / 4 = ((polys i).out j).val / 4 := by
-    have h1 := congrArg Fin.val (sq_entry hD k (hvalid i) j)
-    have h2 := congrArg Fin.val ((hvalid i).sq_out j)
-    simp only [sq] at h1 h2
-    omega
-  by_cases hc : (entry hD (polys i) j).val / 2 % 2 = ((polys i).out j).val / 2 % 2
-  · simp only [hc, ne_eq, not_true_eq_false, decide_false, Bool.toNat_false, Nat.add_zero]
-    omega
-  · simp only [hc, ne_eq, not_false_eq_true, decide_true, Bool.toNat_true]
+  have hsq := sq_entry hD k (hvalid i) j
+  refine ((loopRes_adj_iff _ _ _).mp ((loopRes_adj _ _ _).mpr ⟨?_, ?_, ?_⟩)).symm
+  · exact congrArg Fin.val (hsq.trans ((hvalid i).sq_out j).symm)
+  · rw [entry_even hD k (hvalid i), (hvalid i).odd]
+    exact zero_ne_one
+  · have hσ : realize hD polys F ((polys i).sqs j) =
+        decide ((entry hD (polys i) j).val / 2 % 2 ≠ ((polys i).out j).val / 2 % 2) :=
+      decide_eq_decide.mpr ⟨fun ⟨_, hi', _, h, hc⟩ =>
+        flip_consistent hD k polys hvalid hF hi' hi h hc, fun hc => ⟨i, hi, j, rfl, hc⟩⟩
+    rw [hsq, hσ, copyLabel_eq, copyLabel_eq, Bool.eq_iff_iff]
+    simp only [bne_iff_ne, ne_eq, decide_eq_decide, decide_eq_true_eq]
     omega
 
 private theorem dp_entry (P : Polygon m n) (j : Fin (m + 1)) :
@@ -657,42 +575,35 @@ theorem packing_le_short (hvalid : ∀ i, (polys i).Valid hD k) (F : Finset ι)
   -- the vertex set of a realised polygon is closed under adjacency
   let T (i : ι) : Finset (Fin (2 * (2 * n))) := univ.image (polys i).out ∪
     univ.image (entry hD (polys i))
+  have hout : ∀ i j, (polys i).out j ∈ T i := fun i j =>
+    mem_union_left _ (mem_image_of_mem _ (mem_univ j))
+  have hentry : ∀ i j, entry hD (polys i) j ∈ T i := fun i j =>
+    mem_union_right _ (mem_image_of_mem _ (mem_univ j))
   have hclosed : ∀ i ∈ F, ∀ x ∈ T i, ∀ y, (loopRes σ ⊔ D).Adj x y → y ∈ T i := by
     intro i hi x hx y hxy
-    have hR : ∀ z, (loopRes σ).Adj x z → z = rp σ x := fun z h => (loopRes_adj_iff σ x z).mp h
-    have hD' : ∀ z, D.Adj x z → z = dp hD x := fun z h => (dp_eq hD h).symm
-    rcases mem_union.mp hx with h | h
-    · obtain ⟨j, -, rfl⟩ := mem_image.mp h
+    rcases mem_union.mp hx with h | h <;> obtain ⟨j, -, rfl⟩ := mem_image.mp h <;>
       rcases hxy with h' | h'
-      · rw [hR y h', ← rp_entry hD k polys hvalid hF hi j, rp_rp]
-        exact mem_union_right _ (mem_image_of_mem _ (mem_univ _))
-      · rw [hD' y h']
-        refine mem_union_right _ (mem_image.mpr ⟨j + 1, mem_univ _, ?_⟩)
-        unfold entry; rw [add_sub_cancel_right]
-    · obtain ⟨j, -, rfl⟩ := mem_image.mp h
-      rcases hxy with h' | h'
-      · rw [hR y h', rp_entry hD k polys hvalid hF hi j]
-        exact mem_union_left _ (mem_image_of_mem _ (mem_univ _))
-      · rw [hD' y h', dp_entry]
-        exact mem_union_left _ (mem_image_of_mem _ (mem_univ _))
+    · rw [(loopRes_adj_iff σ _ y).mp h', ← rp_entry hD k polys hvalid hF hi j, rp_rp]
+      exact hentry i j
+    · rw [← dp_eq hD h', ← add_sub_cancel_right j 1]
+      exact hentry i (j + 1)
+    · rw [(loopRes_adj_iff σ _ y).mp h', rp_entry hD k polys hvalid hF hi j]
+      exact hout i j
+    · rw [← dp_eq hD h', dp_entry]
+      exact hout i (j - 1)
   have hsub : ∀ i ∈ F, compSet σ D ((loopRes σ ⊔ D).connectedComponentMk ((polys i).out 0)) ⊆
       T i := by
     intro i hi y hy
-    rw [mem_compSet] at hy
-    obtain ⟨p⟩ := ConnectedComponent.exact hy.symm
-    have : ∀ (a b : Fin (2 * (2 * n))) (w : (loopRes σ ⊔ D).Walk a b), a ∈ T i → b ∈ T i := by
-      intro a b w
-      induction w with
-      | nil => exact id
-      | cons h _ ih => exact fun ha => ih (hclosed i hi _ ha _ h)
-    exact this _ _ p (mem_union_left _ (mem_image_of_mem _ (mem_univ _)))
-  have hT : ∀ i, (T i).card ≤ 2 * (m + 1) := by
-    intro i
-    refine (card_union_le _ _).trans ?_
-    have h1 := card_image_le (s := (univ : Finset (Fin (m + 1)))) (f := (polys i).out)
-    have h2 := card_image_le (s := (univ : Finset (Fin (m + 1)))) (f := entry hD (polys i))
-    simp only [card_univ, Fintype.card_fin] at h1 h2
-    omega
+    have hr := (reachable_iff_reflTransGen _ _).mp
+      (ConnectedComponent.exact (mem_compSet.mp hy).symm)
+    clear hy
+    induction hr with
+    | refl => exact hout i 0
+    | tail _ h ih => exact hclosed i hi _ ih _ h
+  have hT : ∀ i, (T i).card ≤ 2 * (m + 1) := fun i => by
+    simpa [two_mul] using (card_union_le _ _).trans (add_le_add
+      (card_image_le (s := univ) (f := (polys i).out))
+      (card_image_le (s := univ) (f := entry hD (polys i))))
   let comp (i : F) : {C : (loopRes σ ⊔ D).ConnectedComponent // Short σ D m C} :=
     ⟨(loopRes σ ⊔ D).connectedComponentMk ((polys i.1).out 0),
       (card_le_card (hsub i.1 i.2)).trans (hT i.1)⟩
@@ -704,14 +615,11 @@ theorem packing_le_short (hvalid : ∀ i, (polys i).Valid hD k) (F : Finset ι)
       apply hsub i hi
       rw [mem_compSet]
       exact (congrArg Subtype.val h).symm
-    rcases mem_union.mp hmem with h' | h'
-    · obtain ⟨j, -, hj⟩ := mem_image.mp h'
-      exact hF i hi i' hi' hne' j 0 hj
-    · obtain ⟨j, -, hj⟩ := mem_image.mp h'
-      have h1 := entry_even hD k (hvalid i) j
-      have h2 := (hvalid i').odd 0
-      rw [hj] at h1
-      omega
+    rcases mem_union.mp hmem with h' | h' <;> obtain ⟨j, -, hj⟩ := mem_image.mp h'
+    · exact hF i hi i' hi' hne' j 0 hj
+    · have h1 := entry_even hD k (hvalid i) j
+      rw [hj, (hvalid i').odd] at h1
+      exact one_ne_zero h1
   have := Nat.card_le_card_of_injective comp hinj
   simpa [Nat.card_eq_fintype_card] using this
 

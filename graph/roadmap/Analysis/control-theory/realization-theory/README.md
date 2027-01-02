@@ -7,6 +7,9 @@ kept together, treat state-space coefficients, discrete-time state-space traject
 the single-input single-output bridge for those coefficients, and the transition
 operator of a linear time-varying system.
 
+Mathematics Subject Classification (MSC2020): 93B15.
+
+- [State-space realisation via Hankel rank, Volterra kernels and Loewner matrices: core results](state-space-realisation-via-hankel-core-results.md)
 - [Reachable and unobservable subspaces and the reduced systems](reachable-and-unobservable-reductions.md)
 - [Hankel factorization of Markov parameters](hankel-factorization-of-markov-parameters.md)
 - [Minimal realizations are exactly the canonical ones](minimal-realizations-are-canonical.md)

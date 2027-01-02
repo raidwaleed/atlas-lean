@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. A projective plane is Desarguesian exactly when it embeds in a projective space of dimension three
-2. Finite Desarguesian planes are Pappian by Wedderburn's theorem on finite division rings
-3. A plane is Pappian exactly when every projectivity of a line with three fixed points is the identity
-4. The collineation group of a Desarguesian plane is transitive on ordered quadrangles
-5. Isomorphic Desarguesian planes have isomorphic coordinate division rings
-6. Desarguesian planes over a division ring and its opposite are dual to each other
+- Finite Desarguesian planes are Pappian by Wedderburn's theorem on finite division rings: [Finite Desarguesian projective planes are Pappian](finite-desarguesian-planes-are-pappian.md)
+- The collineation group of a Desarguesian plane is transitive on ordered quadrangles: [Collineations of a Desarguesian projective plane are transitive on ordered quadrangles](collineations-are-transitive-on-ordered-quadrangles.md)
+- Isomorphic Desarguesian planes have isomorphic coordinate division rings: [Uniqueness of the coordinate division ring](uniqueness-of-the-coordinate-division-ring.md)
+- Desarguesian planes over a division ring and its opposite are dual to each other: [The dual of the projective plane over a division ring is the plane over the opposite ring](dual-of-the-plane-over-a-division-ring.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. A projective plane is Desarguesian exactly when it embeds in a projective space of dimension three; a part, a special case or a related result is on [Desargues's theorem](desargues-configuration-and-theorem.md)
+2. A plane is Pappian exactly when every projectivity of a line with three fixed points is the identity
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

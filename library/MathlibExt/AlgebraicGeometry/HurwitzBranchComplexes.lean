@@ -133,14 +133,16 @@ structure NodalFundamentalClass {C T : Over (Spec (.of k))} {p : C ⟶ T}
 variable [HasDerivedPushforwards.{0}]
 
 /-- The source branch module arrow is the actual relative derivative followed by the nodal class.
-No compatibility of `f` with the maps to `T` is assumed; a map over `T` is a special case. -/
+For maps `f : C → Y`, `p : C → T` and `q : Y → T`, the equation `q ∘ f = p` is not required, but
+the derivative of `f` has to descend to the relative forms; a map over `T` is a special case. -/
 def branchModuleMap {C Y T : Over (Spec (.of k))} {p : C ⟶ T} {q : Y ⟶ T}
     {f : C ⟶ Y} {D : RelativeFormsData C T p} {E : RelativeFormsData Y T q}
     (F : RelativeFormsMap f D E) {ω : C.left.Modules} (G : NodalFundamentalClass D ω) :
     (Scheme.Modules.pullback f.left).obj (relativeForms E) ⟶ ω := F.map ≫ G.map
 
 /-- The actual branch complex, with its two module terms in degrees [-1,0] and actual Rf_*.
-No compatibility of `f` with the maps to `T` is assumed; a map over `T` is a special case. -/
+For maps `f : C → Y`, `p : C → T` and `q : Y → T`, the equation `q ∘ f = p` is not required, but
+the derivative of `f` has to descend to the relative forms; a map over `T` is a special case. -/
 def branchComplex {C Y T : Over (Spec (.of k))} {p : C ⟶ T} {q : Y ⟶ T}
     {f : C ⟶ Y} {D : RelativeFormsData C T p} {E : RelativeFormsData Y T q}
     (F : RelativeFormsMap f D E) (P : ProperReference p.left)

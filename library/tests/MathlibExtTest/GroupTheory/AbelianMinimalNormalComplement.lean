@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GroupTheory.AbelianMinimalNormalComplement
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Tests for the complement criterion

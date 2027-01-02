@@ -1,6 +1,6 @@
 # Pipeline busy-time and stall-time model
 
-An analytic model of the time a pipelined processor needs to run a program: useful (busy) time shrinks as the logic is cut into more stages, while the time lost to hazards grows with the length of the pipeline.
+An analytic model of the time a pipelined processor needs to run a program: with the other parameters fixed, useful (busy) time shrinks as the logic is cut into more stages. The time lost to hazards increases with depth if the sum of the stalled fractions is positive and is zero otherwise.
 
 **Parameters.** A program executes $N_I \ge 1$ instructions and encounters $N_H \ge 0$ pipeline hazards (branch mispredictions, decode and execution data dependences, and the like). The processor has $p \ge 1$ pipeline stages; $t_p > 0$ is the total logic delay of the processor and $t_o > 0$ the latch overhead added by each stage boundary, so the delay of one stage is
 
@@ -12,7 +12,7 @@ $$T_{BZ} = \frac{N_I}{\alpha}\Big(t_o + \frac{t_p}{p}\Big).$$
 
 $\alpha$ is a workload-dependent average, not the issue width.
 
-**Stall time.** The total pipeline delay is $p\,t_S = t_o p + t_p$. Hazard number $h$ stalls the execution unit for a fraction $\beta_h \in [0,1]$ of it. With $\gamma = \frac{1}{N_H}\sum_{h=1}^{N_H} \beta_h \in [0,1]$ (the average stalled fraction, defined when $N_H \ge 1$; the term below is $0$ when $N_H = 0$),
+**Stall time.** The total pipeline delay is $p\,t_S = t_o p + t_p$. Hazard number $h$ stalls the execution unit for a fraction $\beta_h \in [0,1]$ of it. With $\gamma = \frac{1}{N_H}\sum_{h=1}^{N_H} \beta_h \in [0,1]$ for $N_H \ge 1$ (the average stalled fraction), and $\gamma = 0$ by convention for $N_H = 0$,
 
 $$T_{NBZ} = \sum_{h=1}^{N_H} \beta_h\,(t_o p + t_p) = \gamma N_H\,(t_o p + t_p).$$
 
@@ -20,11 +20,11 @@ $$T_{NBZ} = \sum_{h=1}^{N_H} \beta_h\,(t_o p + t_p) = \gamma N_H\,(t_o p + t_p).
 
 $$\frac{T}{N_I} = \Big(\frac{t_o}{\alpha} + \frac{\gamma N_H}{N_I}\,t_p\Big) + \frac{t_p}{\alpha\,p} + \frac{\gamma N_H}{N_I}\,t_o\,p .$$
 
-The first term does not depend on $p$, the second decreases like $1/p$ and the third grows linearly in $p$.
+With the other parameters fixed, the first term does not depend on $p$, the second decreases like $1/p$ and the third is linear in $p$ with slope $\gamma N_H t_o / N_I$, which can be zero.
 
-*Example.* If every hazard stalls the whole pipeline ($\beta_h = 1$ for all $h$), then $\gamma = 1$ and $T_{NBZ} = N_H(t_o p + t_p)$.
+*Example.* If $N_H \ge 1$ and every hazard stalls the whole pipeline ($\beta_h = 1$ for all $h$), then $\gamma = 1$ and $T_{NBZ} = N_H(t_o p + t_p)$.
 
-*Boundaries.* This is a performance model, not a description of any particular processor: $\alpha$, $\gamma$ and $N_H/N_I$ are averages that depend on the workload and on the microarchitecture (branch prediction accuracy, for instance) and in practice are estimated from simulation or measurement. The model's form is the same for in-order and out-of-order processing; out-of-order execution changes the values of $\alpha$ and $\gamma$ (it can hide part of a stall), not the formula. The model treats $p$ as a free design variable with $t_p$ fixed, and ignores how clock skew, power or wire delay change with depth.
+*Boundaries.* This is a performance model, not a description of any particular processor: $\alpha$, $\gamma$ and $N_H/N_I$ are averages that depend on the workload and on the microarchitecture (branch prediction accuracy, for instance) and in practice are estimated from simulation or measurement. The model's form is the same for in-order and out-of-order processing; out-of-order execution can change the values of $\alpha$ and $\gamma$ (it can hide part of a stall), not the formula. The model treats $p$ as a free design variable with $t_p$ fixed, and ignores how clock skew, power or wire delay change with depth.
 
 ## Depends on
 

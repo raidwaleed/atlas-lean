@@ -410,10 +410,6 @@ private theorem redOk_balance_black_right {α : Type u} {left right : Tree α} {
         grind [RedOk, AlmostRedOk, colorOf]
   all_goals simp_all [RedOk, AlmostRedOk, colorOf]
 
-private theorem all_mono {α : Type u} {p q : α → Prop} (h : ∀ y, p y → q y)
-    {tree : Tree α} (hAll : All p tree) : All q tree :=
-  all_iff_forall_mem.mpr fun y hy => h y (all_iff_forall_mem.mp hAll y hy)
-
 private theorem ordered_balance {α : Type u} [LinearOrder α] {color : Color}
     {left right : Tree α} {key : α} (hLeft : Ordered left)
     (hRight : Ordered right) (hAllLeft : All (· < key) left)

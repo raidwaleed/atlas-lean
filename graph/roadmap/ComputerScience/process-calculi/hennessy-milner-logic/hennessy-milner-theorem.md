@@ -9,6 +9,7 @@ By the [maximal fixed point characterization](observational-equivalence-is-the-m
 ## Depends on
 
 - [Observational equivalence by stratification](observational-equivalence-by-stratification.md)
+- [Image-finite observation relation](image-finite-observation-relation.md)
 - [Hennessy–Milner logic](hennessy-milner-logic.md)
 - [Observational equivalence is the maximal fixed point for image-finite systems](observational-equivalence-is-the-maximal-fixed-point.md)
 

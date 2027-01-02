@@ -1,11 +1,8 @@
 # Polymatrix game
 
-A *polymatrix game* has players $I$ with finite strategy sets $S_i$ and, for each ordered pair of distinct players $(i, j)$, a cost matrix $C_{ij} : S_i \times S_j \to \mathbb{R}$. Player $i$'s cost at profile $s$ is $\sum_{j \ne i} C_{ij}(s_i, s_j)$. A bimatrix game is the two-player case. The polymatrix game is *symmetric* if $C_{ij}(a, b) = C_{ji}(b, a)$ for all $i \ne j$, $a$, $b$.
+A *polymatrix game* with a set $I$ of players and a strategy set $S_i$ for each player $i$ consists of a cost matrix $C_{ij} : S_i \times S_j \to \mathbb{R}$ for each ordered pair $(i, j)$ of distinct players. The number $C_{ij}(a, b)$ is the cost to player $i$ of its interaction with player $j$ when $i$ plays $a$ and $j$ plays $b$. The set $I$ and the sets $S_i$ may be any sets, finite or infinite.
 
-## Depends on
-
-- [Strategic Game](../../../not-yet-classified/part-02/strategic-game/strategic-game.md)
-- [Nash equilibrium of a bimatrix game](../../bimatrix-games-and-the-lemke-howson-algorithm/is-bimatrix-nash.md)
+See [Cost of a player in a polymatrix game](cost-of-a-player-in-a-polymatrix-game.md) for the cost at a strategy profile, [Symmetric polymatrix game](symmetric-polymatrix-game.md) for the games in which the two players of each pair bear the same cost, and [Two-player polymatrix games as bimatrix games](two-player-polymatrix-games-as-bimatrix-games.md) for the case of two players.
 
 ## Sources
 

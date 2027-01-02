@@ -1,6 +1,6 @@
 # Recursion for joint moments of external branch lengths
 
-**Setting.** Let $\Lambda$ be a finite measure on $[0,1]$ and $\Pi^{(n)}$ the $\Lambda$-coalescent started from $n$ singletons. Its block-counting process jumps from $n$ to $m < n$ blocks at rate
+**Setting.** Let $\Lambda$ be a nonzero finite measure on $[0,1]$ (assumed here; not stated in the source) and $\Pi^{(n)}$ the $\Lambda$-coalescent started from $n$ singletons. Its block-counting process jumps from $n$ to $m < n$ blocks at rate
 
 $$ g_{nm} = \binom{n}{m-1}\int_{[0,1]} x^{n-m-1}(1-x)^{m-1}\,\Lambda(dx), $$
 
@@ -8,7 +8,7 @@ with total rate
 
 $$ g_n = \sum_{m=1}^{n-1} g_{nm} = \int_{[0,1]} \frac{1-(1-x)^n - nx(1-x)^{n-1}}{x^2}\,\Lambda(dx), $$
 
-and $p_{nm} = g_{nm}/g_n$. For $i = 1, \dots, n$, let $\tau_{n,i}$ be the length of the external branch ending in leaf $i$, i.e. the time at which $\{i\}$ first merges with another block. For $j \in \{1,\dots,n\}$ and $k = (k_1,\dots,k_j) \in \mathbb N^j$ write $\mu_n(k) = \mathbb E\big[\tau_{n,1}^{k_1}\cdots\tau_{n,j}^{k_j}\big]$ and $(x)_j = x(x-1)\cdots(x-j+1)$.
+where the integrand is read as its limit $n(n-1)/2$ at $x = 0$, and $p_{nm} = g_{nm}/g_n$. As $\Lambda \ne 0$, $g_n > 0$ for $n \ge 2$. For $i = 1, \dots, n$, let $\tau_{n,i}$ be the length of the external branch ending in leaf $i$, i.e. the time at which $\{i\}$ first merges with another block. For $j \in \{1,\dots,n\}$ and $k = (k_1,\dots,k_j) \in \mathbb N^j$ write $\mu_n(k) = \mathbb E\big[\tau_{n,1}^{k_1}\cdots\tau_{n,j}^{k_j}\big]$ and $(x)_j = x(x-1)\cdots(x-j+1)$.
 
 **Theorem.** For all $n \ge 2$, $j \in \{1, \dots, n\}$ and $k \in \mathbb N^j$,
 

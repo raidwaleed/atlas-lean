@@ -153,20 +153,13 @@ omit [DecidableEq A] in
 theorem highestBelow_insert {votes : Set (A × ℕ × V)} {a a' : A} {b n : ℕ} {v : V}
     (h : a' = a → n ≤ b) (r : Option (ℕ × V)) :
     HighestBelow (insert (a, b, v) votes) a' n r ↔ HighestBelow votes a' n r := by
-  have key : ∀ d w, d < n → ((a', d, w) ∈ insert (a, b, v) votes ↔ (a', d, w) ∈ votes) := by
-    intro d w hd
-    simp only [Set.mem_insert_iff, Prod.mk.injEq, or_iff_right_iff_imp]
-    rintro ⟨rfl, rfl, rfl⟩
-    exact absurd (h rfl) (by omega)
-  rcases r with _ | ⟨c, w⟩
-  · simp only [HighestBelow]
-    exact forall₂_congr fun c hc => forall_congr' fun w => not_congr (key c w hc)
-  · simp only [HighestBelow]
-    constructor
-    · rintro ⟨hc, hv, hgap⟩
-      exact ⟨hc, (key c w hc).mp hv, fun d w' h1 h2 => by rw [← key d w' h2]; exact hgap d w' h1 h2⟩
-    · rintro ⟨hc, hv, hgap⟩
-      exact ⟨hc, (key c w hc).mpr hv, fun d w' h1 h2 => by rw [key d w' h2]; exact hgap d w' h1 h2⟩
+  have key (d w) (hd : d < n) : (a', d, w) ∈ insert (a, b, v) votes ↔ (a', d, w) ∈ votes := by
+    rw [Set.mem_insert_iff, or_iff_right]
+    intro heq
+    cases heq
+    exact Nat.not_lt_of_ge (h rfl) hd
+  rcases r with _ | ⟨c, w⟩ <;> simp +contextual only [HighestBelow, key]
+  exact and_congr_right fun hc => and_congr (key c w hc) Iff.rfl
 
 omit [DecidableEq A] in
 /-- **The Paxos invariant holds initially.** -/
@@ -188,74 +181,39 @@ theorem inv_step {Q : QuorumSystem A} {s s' : State A V} {μ : Action A V}
     have hfresh : ∀ r', (a, n, r') ∉ s.promises := by
       intro r' hr'
       obtain ⟨k, hk, hnk⟩ := hs.promise_bal a n r' hr'
-      exact absurd (hmay k hk) (by omega)
+      exact Nat.not_lt_of_ge hnk (hmay k hk)
     refine ⟨hs.votes_proposed, hs.unique, ?_, ?_, ?_⟩
-    · intro a' n' r' hmem
-      rcases Set.mem_insert_iff.mp hmem with heq | hold
-      · simp only [Prod.mk.injEq] at heq
-        obtain ⟨rfl, rfl, rfl⟩ := heq
-        exact ⟨n', by simp, le_rfl⟩
-      · obtain ⟨k, hk, hnk⟩ := hs.promise_bal a' n' r' hold
-        by_cases ha : a' = a
-        · subst ha
-          exact ⟨n, by simp, by have := hmay k hk; omega⟩
-        · exact ⟨k, by simp [Function.update_of_ne ha, hk], hnk⟩
-    · intro a' n' r' hmem
-      rcases Set.mem_insert_iff.mp hmem with heq | hold
-      · simp only [Prod.mk.injEq] at heq
-        obtain ⟨rfl, rfl, rfl⟩ := heq
-        exact hhigh
-      · exact hs.promise_highest a' n' r' hold
+    · rintro a' n' r' (heq | hold)
+      · cases heq
+        exact ⟨_, by simp, le_rfl⟩
+      obtain ⟨k, hk, hnk⟩ := hs.promise_bal a' n' r' hold
+      by_cases ha : a' = a
+      · exact ⟨n, by simp [ha], hnk.trans (hmay k (ha ▸ hk)).le⟩
+      · exact ⟨k, by simp [Function.update_of_ne ha, hk], hnk⟩
+    · rintro a' n' r' (heq | hold)
+      · cases heq; exact hhigh
+      · exact hs.promise_highest _ _ _ hold
     · intro m v hv
       obtain ⟨S, hS, hresp, hsafe⟩ := hs.proposal_safe m v hv
-      refine ⟨S, hS, fun a' ha' => ?_, ?_⟩
-      · obtain ⟨r', hr'⟩ := hresp a' ha'
-        exact ⟨r', Set.mem_insert_of_mem _ hr'⟩
-      · -- the new response is not for `m` from a member of `S`, so the value rule is unchanged
-        have hnot : ∀ a' ∈ S, ∀ r', (a', m, r') ≠ (a, n, r) := by
-          intro a' ha' r' heq
-          simp only [Prod.mk.injEq] at heq
-          obtain ⟨rfl, rfl, -⟩ := heq
-          obtain ⟨r'', hr''⟩ := hresp a' ha'
-          exact hfresh r'' hr''
-        rcases hsafe with hnone | ⟨a₀, ha₀, c, hc, hmax⟩
-        · refine Or.inl fun a' ha' r' hr' => ?_
-          rcases Set.mem_insert_iff.mp hr' with heq | hold
-          · exact absurd heq (hnot a' ha' r')
-          · exact hnone a' ha' r' hold
-        · refine Or.inr ⟨a₀, ha₀, c, Set.mem_insert_of_mem _ hc, fun a' ha' c' w' hr' => ?_⟩
-          rcases Set.mem_insert_iff.mp hr' with heq | hold
-          · exact absurd heq (hnot a' ha' _)
-          · exact hmax a' ha' c' w' hold
+      refine ⟨S, hS, by grind, ?_⟩
+      -- Every member of `S` already responded at `m`, so the fresh promise cannot change
+      -- the reports used to justify this proposal.
+      rcases hsafe with hnone | ⟨a₀, ha₀, c, hc, hmax⟩
+      · exact Or.inl (by grind)
+      · exact Or.inr ⟨a₀, ha₀, c, Set.mem_insert_of_mem _ hc, by grind⟩
   | propose n v S hnew hS hresp hsafe =>
     refine ⟨fun a b w hw => Set.mem_insert_of_mem _ (hs.votes_proposed a b w hw), ?_, hs.3, hs.4,
       ?_⟩
-    · intro b w w' hw hw'
-      rcases Set.mem_insert_iff.mp hw with h1 | h1 <;>
-        rcases Set.mem_insert_iff.mp hw' with h2 | h2
-      · simp only [Prod.mk.injEq] at h1 h2
-        rw [h1.2, h2.2]
-      · simp only [Prod.mk.injEq] at h1
-        obtain ⟨rfl, -⟩ := h1
-        exact absurd h2 (hnew w')
-      · simp only [Prod.mk.injEq] at h2
-        obtain ⟨rfl, -⟩ := h2
-        exact absurd h1 (hnew w)
-      · exact hs.unique b w w' h1 h2
-    · intro m w hw
-      rcases Set.mem_insert_iff.mp hw with h1 | h1
-      · simp only [Prod.mk.injEq] at h1
-        obtain ⟨rfl, rfl⟩ := h1
-        exact ⟨S, hS, hresp, hsafe⟩
-      · exact hs.proposal_safe m w h1
+    · have := hs.unique
+      grind
+    · rintro m w (heq | hold)
+      · cases heq; exact ⟨S, hS, hresp, hsafe⟩
+      · exact hs.proposal_safe _ _ hold
   | accept a n v hprop hmay =>
     refine ⟨?_, hs.unique, hs.promise_bal, ?_, hs.proposal_safe⟩
-    · intro a' b w hw
-      rcases Set.mem_insert_iff.mp hw with h1 | h1
-      · simp only [Prod.mk.injEq] at h1
-        obtain ⟨-, rfl, rfl⟩ := h1
-        exact hprop
-      · exact hs.votes_proposed a' b w h1
+    · rintro a' b w (heq | hold)
+      · cases heq; exact hprop
+      · exact hs.votes_proposed _ _ _ hold
     · intro a' n' r' hr'
       refine (highestBelow_insert (fun ha => ?_) r').mpr (hs.promise_highest a' n' r' hr')
       subst ha

@@ -15,3 +15,4 @@
 - [Meyerson: randomized online facility location](meyerson-online-facility-location.md)
 - [Imase–Waxman: the online Steiner tree problem](imase-waxman-online-steiner-tree.md)
 - [Kierstead–Trotter: online coloring of interval graphs with $3\omega - 2$ colors](kierstead-trotter-online-interval-coloring.md)
+- [Doubling bids from 1 until an unknown target $T \ge 1$ is reached cost less than $4T$](doubling-bids-with-an-unknown-target.md)

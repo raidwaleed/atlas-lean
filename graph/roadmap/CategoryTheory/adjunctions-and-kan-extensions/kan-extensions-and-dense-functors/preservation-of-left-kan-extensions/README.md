@@ -12,4 +12,4 @@ A functor can send a comparison map to another comparison map without preserving
 
 ## In Mathlib
 
-- [Preservation of left Kan extensions by adjoints — `CategoryTheory.Adjunction.preservesLeftKanExtension`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/KanExtension/AdjunctionPreserves.lean#L55 "CategoryTheory.Adjunction.preservesLeftKanExtension")
+- [Preservation of left Kan extensions by adjoints — `CategoryTheory.Adjunction.preservesLeftKanExtension`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/KanExtension/AdjunctionPreserves.lean#L58 "CategoryTheory.Adjunction.preservesLeftKanExtension")

@@ -33,6 +33,8 @@ $$
 
 Consequently, any two stationary energy solutions have the same law in $C(\mathbb{R}_+,\mathcal{S}'(\mathbb{R}))$.
 
+Hence, for any conservative particle system whose rescaled equilibrium density fluctuation fields are tight and whose subsequential limit points are stationary energy solutions, the entire sequence converges in law to the stationary Cole–Hopf Burgers process, that is, to the process $u$ above. This hypothesis on the limit points includes the time-reversal condition; the remarks below say what is known about it for limits obtained via the [second-order Boltzmann–Gibbs principle](second-order-boltzmann-gibbs-principle-and-energy-existence.md).
+
 ## Remarks
 
 Uniqueness alone does not give weak KPZ universality for a family of models: universality also requires convergence of the models to the controlled class, the time-reversal condition included (Gubinelli–Perkowski 2018, Section 1 and Remark 2.8). The [second-order Boltzmann–Gibbs principle and existence of energy solutions](second-order-boltzmann-gibbs-principle-and-energy-existence.md) records the convergence input from Gonçalves–Jara. The source does not prove that the limits of Gonçalves and Jara satisfy the time-reversal condition; it only remarks that this condition is inherited by the limit (Remark 2.8).

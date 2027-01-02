@@ -8,6 +8,8 @@ $$
 
 equivalently, a minimum-weight $F$ such that the multigraph $(V, E \uplus F)$ is 2-edge-connected. Here tree edges and links keep distinct identities and $E \uplus F$ is their disjoint union, so a link with the same endpoints as a tree edge contributes a second, parallel edge; with ordinary set union, on a two-vertex tree the only candidate link would cover the only cut and still leave a bridge. Each tree edge $e$ forms a 1-edge cut of $(V,E)$, and $(V,E \uplus F)$ has an edge besides $e$ across that cut exactly when some link of $F$ covers $e$. The unweighted case $w \equiv 1$ is the tree augmentation problem (TAP), which is APX-hard. The natural cut LP relaxes $F$ to $y \in \mathbb{R}_{\ge 0}^{L}$ with $\sum_{\ell:\,e \in P_\ell}y_\ell \ge 1$ for all $e \in E$.
 
+For the definition of an optimal set when $L$ is finite, see [Weighted tree augmentation with a finite set of links](weighted-tree-augmentation-with-finitely-many-links.md); the two formulations are compared for finite $L$ on [Weighted tree augmentation and 2-edge-connectivity](weighted-tree-augmentation-and-two-edge-connectivity.md), and the hardness of TAP is on [APX-hardness of the tree augmentation problem](apx-hardness-of-tree-augmentation.md).
+
 ## Depends on
 
 - [Edge cuts separating two vertices](../../../../GraphTheory/paths-cycles-connectivity/connectivity-cuts-and-menger/menger-s-theorem/is-stedge-cut.md)

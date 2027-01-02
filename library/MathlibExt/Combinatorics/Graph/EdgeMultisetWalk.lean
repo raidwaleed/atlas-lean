@@ -13,7 +13,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Multiset.Bind
 public import Mathlib.Logic.Relation
 public import MathlibExt.Combinatorics.Graph.ArcNetworkWalk
-import Mathlib.Data.Finset.Max
+import Mathlib.Order.Lattice.Nat
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -159,19 +159,21 @@ private theorem sum_excess [DecidableEq V] (S : Finset V) (W : Multiset (V × V)
       Finset.sum_ite_eq, Multiset.countP_cons]
     split_ifs <;> push_cast <;> ring
 
-/-- On a node type `V` with decidable equality, suppose the excess of `W` is the indicator
-of `t` minus that of `s`, no edge of `W` leaves the finite set `S`, and `t ∈ S` implies `s ∈ S`.
+/-- On a finite node type `V` with decidable equality, suppose the excess of `W` is the indicator
+of `t` minus that of `s`, no edge of `W` leaves the set `S`, and `t ∈ S` implies `s ∈ S`.
 Then `s` and `t` lie on the same side of the cut and no walk in `W` enters `S` from outside. -/
-private theorem cut_balance [dec : DecidableEq V] {W : Multiset (V × V)} {s t : V} (S : Finset V)
-    (hb : ∀ v, excess W v = (if t = v then 1 else 0) - (if s = v then 1 else 0))
+private theorem cut_balance [Finite V] [dec : DecidableEq V] {W : Multiset (V × V)} {s t : V}
+    (S : Set V) (hb : ∀ v, excess W v = (if t = v then 1 else 0) - (if s = v then 1 else 0))
     (closed : ∀ e ∈ W, e.1 ∈ S → e.2 ∈ S) (hts : t ∈ S → s ∈ S) :
     (s ∈ S ↔ t ∈ S) ∧ ∀ ⦃x y⦄, ReachableIn W x y → y ∈ S → x ∈ S := by
+  classical
+  have : Fintype V := Fintype.ofFinite V
   have hle : W.filter (fun e => e.1 ∈ S) ≤ W.filter (fun e => e.2 ∈ S) :=
     Multiset.le_filter.2 ⟨Multiset.filter_le _ _, fun e he =>
       closed e (Multiset.mem_filter.1 he).1 (Multiset.mem_filter.1 he).2⟩
-  have hsum := sum_excess S W
-  rw [Finset.sum_congr rfl (fun v _ => hb v), Finset.sum_sub_distrib, Finset.sum_ite_eq,
-    Finset.sum_ite_eq, Multiset.countP_eq_card_filter, Multiset.countP_eq_card_filter] at hsum
+  have hsum := sum_excess (Finset.univ.filter (· ∈ S)) W
+  simp only [hb, Finset.sum_sub_distrib, Finset.sum_ite_eq, Finset.mem_filter, Finset.mem_univ,
+    true_and, Multiset.countP_eq_card_filter] at hsum
   have hmem : s ∈ S ↔ t ∈ S := by
     refine ⟨fun hs => ?_, hts⟩
     by_contra ht
@@ -243,17 +245,13 @@ private theorem exists_walk_aux [fin : Finite V] [dec : DecidableEq V] (W : Mult
       AllReachableFrom W s →
       ∃ l, IsArcWalk Prod.fst Prod.snd s t l ∧ (l : Multiset (V × V)) = W := by
   classical
-  have : Fintype V := Fintype.ofFinite V
   induction W using Multiset.strongInductionOn with
   | _ W ih =>
     intro s t hb hr
-    by_cases hW : W = 0
-    · subst hW
-      have h := hb t
-      have hst : s = t := by
+    rcases eq_or_ne W 0 with rfl | hW
+    · obtain rfl : s = t := by
         by_contra hne
-        simp [excess, hne] at h
-      subst hst
+        simpa [excess, hne] using hb t
       exact ⟨[], ArcNetwork.walk_nil, rfl⟩
     obtain ⟨e, he⟩ := Multiset.exists_mem_of_ne_zero hW
     obtain ⟨v, hsv⟩ : ∃ v, (s, v) ∈ W := by
@@ -267,80 +265,60 @@ private theorem exists_walk_aux [fin : Finite V] [dec : DecidableEq V] (W : Mult
       have h1 := hb x
       rw [excess_cons] at h1
       linarith
-    set R : Finset V := Finset.univ.filter (fun x => ReachableIn W' v x) with hR
-    have memR : ∀ x, x ∈ R ↔ ReachableIn W' v x := by intro x; simp [hR]
-    have hvR : v ∈ R := (memR v).2 Relation.ReflTransGen.refl
-    have closed : ∀ e ∈ W', e.1 ∈ R → e.2 ∈ R := fun e he h1 =>
-      (memR _).2 (Relation.ReflTransGen.tail ((memR _).1 h1) he)
-    obtain ⟨hmem, back⟩ := cut_balance R hb' closed (fun _ => hvR)
-    have htR := hmem.mp hvR
-    have noEnter : ∀ e ∈ W', e.2 ∈ R → e.1 ∈ R :=
-      fun e he => back (Relation.ReflTransGen.single he)
-    set A := W'.filter (fun e => e.1 ∈ R) with hA
-    set B := W'.filter (fun e => ¬ e.1 ∈ R) with hB
+    obtain ⟨hmem, back⟩ := cut_balance {x | ReachableIn W' v x} hb' (fun e he h => h.tail he)
+      (fun _ => Relation.ReflTransGen.refl)
+    have ends : ∀ e ∈ W', (ReachableIn W' v e.1 ↔ ReachableIn W' v e.2) := fun e he =>
+      ⟨fun h => h.tail he, @back e.1 e.2 (Relation.ReflTransGen.single he)⟩
+    set A := W'.filter (fun e => ReachableIn W' v e.1) with hA
+    set B := W'.filter (fun e => ¬ ReachableIn W' v e.1) with hB
     have hAB : A + B = W' := Multiset.filter_add_not _ W'
     have hbA : ∀ x, excess A x = (if t = x then 1 else 0) - (if v = x then 1 else 0) := by
       intro x
-      simp only [excess, hA, Multiset.countP_filter]
-      by_cases hx : x ∈ R
-      · have c1 : W'.countP (fun e => e.2 = x ∧ e.1 ∈ R) = W'.countP (fun e => e.2 = x) :=
-          Multiset.countP_congr rfl fun e he =>
-            propext ⟨fun h => h.1, fun h => ⟨h, noEnter e he (by rw [h]; exact hx)⟩⟩
-        have c2 : W'.countP (fun e => e.1 = x ∧ e.1 ∈ R) = W'.countP (fun e => e.1 = x) :=
-          Multiset.countP_congr rfl fun e _ =>
-            propext ⟨fun h => h.1, fun h => ⟨h, by rw [h]; exact hx⟩⟩
-        rw [c1, c2]
-        exact hb' x
-      · have c1 : W'.countP (fun e => e.2 = x ∧ e.1 ∈ R) = 0 :=
-          Multiset.countP_eq_zero.2 fun e he h => hx (h.1 ▸ closed e he h.2)
-        have c2 : W'.countP (fun e => e.1 = x ∧ e.1 ∈ R) = 0 :=
-          Multiset.countP_eq_zero.2 fun e _ h => hx (h.1 ▸ h.2)
-        have htx : t ≠ x := fun h => hx (h ▸ htR)
-        have hvx : v ≠ x := fun h => hx (h ▸ hvR)
-        rw [c1, c2]
-        simp [htx, hvx]
+      have c1 : W'.countP (fun e => e.2 = x ∧ ReachableIn W' v e.1) =
+          W'.countP (fun e => e.2 = x ∧ ReachableIn W' v x) :=
+        Multiset.countP_congr rfl fun e he => propext (and_congr_right fun h => h ▸ ends e he)
+      have c2 : W'.countP (fun e => e.1 = x ∧ ReachableIn W' v e.1) =
+          W'.countP (fun e => e.1 = x ∧ ReachableIn W' v x) :=
+        Multiset.countP_congr rfl fun e _ => propext (and_congr_right fun h => by rw [h])
+      simp only [excess, hA, Multiset.countP_filter, c1, c2]
+      by_cases hx : ReachableIn W' v x
+      · simpa only [hx, and_true, excess] using hb' x
+      · have htx : t ≠ x := fun h => hx (h ▸ hmem.mp Relation.ReflTransGen.refl)
+        have hvx : v ≠ x := fun h => hx (h ▸ Relation.ReflTransGen.refl)
+        simp [hx, htx, hvx]
     have hbB : ∀ x, excess B x = (if s = x then 1 else 0) - (if s = x then 1 else 0) := by
       intro x
       have h1 := excess_add A B x
       rw [hAB, hb' x, hbA x] at h1
-      rw [sub_self]
       linarith
     have reachA : ∀ x, ReachableIn W' v x → ReachableIn A v x := by
       intro x hx
       induction hx with
       | refl => exact Relation.ReflTransGen.refl
-      | tail hyz hzw ih =>
-        exact Relation.ReflTransGen.tail ih (Multiset.mem_filter.2 ⟨hzw, (memR _).2 hyz⟩)
+      | tail hyz hzw ih => exact ih.tail (Multiset.mem_filter.2 ⟨hzw, hyz⟩)
     have allA : AllReachableFrom A v := by
       rintro x ⟨e, he, hx⟩
       obtain ⟨heW, he1⟩ := Multiset.mem_filter.1 he
       rcases hx with rfl | rfl
-      · exact reachA _ ((memR _).1 he1)
-      · exact reachA _ ((memR _).1 (closed e heW he1))
-    have claim : ∀ z, ReachableIn ((s, v) ::ₘ W') s z → z ∈ R ∨ ReachableIn B s z := by
+      exacts [reachA _ he1, reachA _ (he1.tail heW)]
+    have claim : ∀ z, ReachableIn ((s, v) ::ₘ W') s z →
+        ReachableIn W' v z ∨ ReachableIn B s z := by
       intro z hz
       induction hz with
       | refl => exact Or.inr Relation.ReflTransGen.refl
       | @tail b c _ hbc ih =>
         rcases Multiset.mem_cons.1 hbc with h | h
-        · left
-          have hcv : c = v := congrArg Prod.snd h
-          rw [hcv]
-          exact hvR
-        · by_cases hbR : b ∈ R
-          · exact Or.inl (closed _ h hbR)
-          · rcases ih with ih | ih
-            · exact absurd ih hbR
-            · exact Or.inr (Relation.ReflTransGen.tail ih (Multiset.mem_filter.2 ⟨h, hbR⟩))
+        · obtain ⟨-, rfl⟩ := Prod.mk.inj h
+          exact Or.inl Relation.ReflTransGen.refl
+        · by_cases hbR : ReachableIn W' v b
+          · exact Or.inl (hbR.tail h)
+          · exact Or.inr ((ih.resolve_left hbR).tail (Multiset.mem_filter.2 ⟨h, hbR⟩))
     have allB : AllReachableFrom B s := by
       rintro x ⟨e, he, hx⟩
       obtain ⟨heW, he1⟩ := Multiset.mem_filter.1 he
-      have he2 : e.2 ∉ R := fun h2 => he1 (noEnter e heW h2)
-      have hxR : x ∉ R := by rcases hx with rfl | rfl <;> assumption
-      have hnode : IsNodeOf ((s, v) ::ₘ W') x := ⟨e, Multiset.mem_cons_of_mem heW, hx⟩
-      rcases claim x (hr x hnode) with h | h
-      · exact absurd h hxR
-      · exact h
+      refine (claim x (hr x ⟨e, Multiset.mem_cons_of_mem heW, hx⟩)).resolve_left ?_
+      rcases hx with rfl | rfl
+      exacts [he1, (ends e heW).not.1 he1]
     obtain ⟨lA, hlA, hlAe⟩ := ih A (lt_of_le_of_lt (Multiset.filter_le _ _) hlt) v t hbA allA
     obtain ⟨lB, hlB, hlBe⟩ := ih B (lt_of_le_of_lt (Multiset.filter_le _ _) hlt) s s hbB allB
     refine ⟨lB ++ (s, v) :: lA, ArcNetwork.walk_append_mk hlB (ArcNetwork.walk_cons_mk rfl hlA), ?_⟩
@@ -374,86 +352,44 @@ theorem isWalkRealizable_iff [Finite V] [DecidableEq V] {s t : V} (hst : s ≠ t
 private theorem exit_of_reach [Finite V] [DecidableEq V] {W : Multiset (V × V)} {s t : V}
     (hst : s ≠ t) (hb : IsSTBalanced W s t) (ht : ∀ e ∈ W, e.1 ≠ t)
     (hr : AllReachableFrom W s) : HasExitEdges W t := by
-  classical
-  have : Fintype V := Fintype.ofFinite V
   intro v hv hC
   by_contra hno
   simp only [not_exists, not_and, not_not] at hno
-  have fromT : ∀ u, ReachableIn W t u → u = t :=
-    fun _ => (Relation.reflTransGen_iff_eq (fun b h => ht (t, b) h rfl)).mp
   have htC : t ∉ scc W v := by
     intro htC
-    apply hC
-    have hvt : v = t := fromT v htC.2
-    ext u
-    constructor
-    · intro hu
-      exact fromT u (hvt ▸ hu.1)
-    · intro hu
-      rw [Set.mem_singleton_iff] at hu
-      rw [hu, ← hvt]
-      exact ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
-  set C : Finset V := Finset.univ.filter (fun x => x ∈ scc W v) with hCdef
-  have memC : ∀ x, x ∈ C ↔ x ∈ scc W v := by intro x; simp [hCdef]
-  have closed : ∀ e ∈ W, e.1 ∈ C → e.2 ∈ C := fun e he h1 =>
-    (memC _).2 (hno e he ((memC _).1 h1))
-  have htC' : t ∉ C := fun h => htC ((memC t).1 h)
-  obtain ⟨hmem, back⟩ := cut_balance C (bal_of hst hb) closed (fun h => (htC' h).elim)
-  have hvC : v ∈ C := (memC v).2 ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
-  exact htC' (hmem.mp (back (hr v hv) hvC))
+    have fromT : ∀ u, ReachableIn W t u → u = t :=
+      fun _ => (Relation.reflTransGen_iff_eq (fun b h => ht (t, b) h rfl)).mp
+    obtain rfl := fromT v htC.2
+    exact hC (Set.eq_singleton_iff_unique_mem.2 ⟨htC, fun u hu => fromT u hu.1⟩)
+  obtain ⟨hmem, back⟩ := cut_balance (scc W v) (bal_of hst hb) hno (fun h => (htC h).elim)
+  exact htC (hmem.mp (back (hr v hv) ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩))
 
 private theorem reach_of_exit [Finite V] [DecidableEq V] {W : Multiset (V × V)} {s t : V}
     (hst : s ≠ t) (hb : IsSTBalanced W s t) (hx : HasExitEdges W t) :
     AllReachableFrom W s := by
-  classical
-  have : Fintype V := Fintype.ofFinite V
   by_contra hno
   simp only [AllReachableFrom, not_forall] at hno
   obtain ⟨v, hv, hnv⟩ := hno
-  set U : Finset V := Finset.univ.filter (fun x => ReachableIn W s x) with hUdef
-  have memU : ∀ x, x ∈ U ↔ ReachableIn W s x := by intro x; simp [hUdef]
-  have hsU : s ∈ U := (memU s).2 Relation.ReflTransGen.refl
-  have closed : ∀ e ∈ W, e.1 ∈ U → e.2 ∈ U := fun e he h1 =>
-    (memU _).2 (Relation.ReflTransGen.tail ((memU _).1 h1) he)
-  obtain ⟨hmem, noEnter⟩ := cut_balance U (bal_of hst hb) closed (fun _ => hsU)
-  have htU := hmem.mp hsU
-  have nodeOrSelf : ∀ x y, ReachableIn W x y → y = x ∨ IsNodeOf W y := by
-    intro x y hxy
-    rcases Relation.ReflTransGen.cases_tail hxy with h | ⟨b, -, hb⟩
-    · exact Or.inl h
-    · exact Or.inr ⟨(b, y), hb, Or.inr rfl⟩
-  set X : Finset V := Finset.univ.filter (fun x => IsNodeOf W x ∧ x ∉ U) with hXdef
-  have memX : ∀ x, x ∈ X ↔ IsNodeOf W x ∧ x ∉ U := by intro x; simp [hXdef]
-  have hvX : v ∈ X := (memX v).2 ⟨hv, fun h => hnv ((memU v).1 h)⟩
-  obtain ⟨x, hxX, hmin⟩ := Finset.exists_min_image X
-    (fun x => (Finset.univ.filter (fun y => ReachableIn W x y)).card) ⟨v, hvX⟩
-  obtain ⟨hxN, hxU⟩ := (memX x).1 hxX
+  obtain ⟨hmem, noEnter⟩ := cut_balance {x | ReachableIn W s x} (bal_of hst hb)
+    (fun e he h => h.tail he) (fun _ => Relation.ReflTransGen.refl)
+  let _ : Preorder V :=
+    { le := ReachableIn W
+      le_refl := fun _ => Relation.ReflTransGen.refl
+      le_trans := fun _ _ _ => Relation.ReflTransGen.trans }
+  obtain ⟨x, -, ⟨hxN, hxU⟩, hmax⟩ :=
+    Finite.exists_le_maximal (p := fun x => IsNodeOf W x ∧ ¬ ReachableIn W s x) ⟨hv, hnv⟩
   have back : ∀ y, ReachableIn W x y → ReachableIn W y x := by
     intro y hy
-    have hyX : y ∈ X := by
-      refine (memX y).2 ⟨?_, fun hyU => hxU (noEnter hy hyU)⟩
-      rcases nodeOrSelf x y hy with h | h
-      · rw [h]; exact hxN
-      · exact h
-    have hsub : Finset.univ.filter (fun z => ReachableIn W y z) ⊆
-        Finset.univ.filter (fun z => ReachableIn W x z) := by
-      intro z hz
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hz ⊢
-      exact hy.trans hz
-    have heq := Finset.eq_of_subset_of_card_le hsub (hmin y hyX)
-    have hxx : x ∈ Finset.univ.filter (fun z => ReachableIn W x z) := by
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      exact Relation.ReflTransGen.refl
-    rw [← heq] at hxx
-    simpa using hxx
+    refine hmax ⟨?_, fun hyU => hxU (noEnter hy hyU)⟩ hy
+    rcases Relation.ReflTransGen.cases_tail hy with rfl | ⟨b, -, hb⟩
+    exacts [hxN, ⟨(b, y), hb, Or.inr rfl⟩]
   have hxscc : x ∈ scc W x := ⟨Relation.ReflTransGen.refl, Relation.ReflTransGen.refl⟩
   have hne : scc W x ≠ {t} := by
     intro h
     rw [h, Set.mem_singleton_iff] at hxscc
-    exact hxU (hxscc ▸ htU)
+    exact hxU (hxscc ▸ hmem.mp Relation.ReflTransGen.refl)
   obtain ⟨e, he, h1, h2⟩ := hx x hxN hne
-  have hxe2 : ReachableIn W x e.2 := Relation.ReflTransGen.tail h1.1 he
-  exact h2 ⟨hxe2, back _ hxe2⟩
+  exact h2 ⟨h1.1.tail he, back _ (h1.1.tail he)⟩
 
 /-- **Edge sets realizable as one s-t trail (Lemma 1).** Let `V` be a finite node type, let
 `s ≠ t` be nodes and let `W` be a finite set of ordered pairs `(u, v)` (edges from `u` to `v`) no
@@ -524,16 +460,19 @@ private theorem reachWithin_of_reachable {W : Multiset (V × V)} {s v : V}
     obtain ⟨n, hn⟩ := ih
     exact ⟨n + 1, Or.inr ⟨_, hn, hbc⟩⟩
 
-private theorem reachable_of_reachWithin {W : Multiset (V × V)} {s : V} :
-    ∀ n v, reachWithin W s n v → ReachableIn W s v
-  | 0, v, h => by
-    change v = s at h
-    rw [h]
-    exact Relation.ReflTransGen.refl
-  | n + 1, v, h => by
-    rcases h with h | ⟨u, hu, huv⟩
-    · exact reachable_of_reachWithin n v h
-    · exact Relation.ReflTransGen.tail (reachable_of_reachWithin n u hu) huv
+/-- For a finite multiset `W` of edges and a node `s`, some rank `r` of the nodes gives every node
+`v ≠ s` reachable from `s` in `W` an edge `(u, v)` of `W` with `r u < r v`. -/
+private theorem exists_rank (W : Multiset (V × V)) (s : V) :
+    ∃ r : V → ℕ, ∀ v, v ≠ s → ReachableIn W s v → ∃ u, (u, v) ∈ W ∧ r u < r v := by
+  refine ⟨fun v => sInf {n | reachWithin W s n v}, fun v hvs hv => ?_⟩
+  have hmem := Nat.sInf_mem (s := {n | reachWithin W s n v}) (reachWithin_of_reachable hv)
+  rcases hn : sInf {n | reachWithin W s n v} with _ | m <;> rw [hn] at hmem
+  · exact absurd hmem hvs
+  · rcases hmem with h | ⟨u, hu, huv⟩
+    · have := csInf_le' (s := {n | reachWithin W s n v}) h
+      omega
+    · have := csInf_le' (s := {n | reachWithin W s n u}) hu
+      exact ⟨u, huv, by simp only [hn]; omega⟩
 
 /-- **Feasibility of the reachability constraints (Lemma 3).** Let `V` be a finite node type, let
 `E` be a finite set of ordered pairs (edges) such that no edge of `E` ends at `s`, let `t` be a
@@ -551,205 +490,131 @@ theorem isReachILP_feasible_iff [Finite V] [DecidableEq V] {E : Finset (V × V)}
       W = 0 ∨ (IsSTBalanced W s t ∧ AllReachableFrom W s) := by
   classical
   have : Fintype V := Fintype.ofFinite V
-  have inS0 : W.countP (fun e => e.2 = s) = 0 :=
-    Multiset.countP_eq_zero.2 fun e he h => hs e.1 (by rw [← h]; exact hW e he)
-  have hglobal : ∑ v, excess W v = 0 := by
-    rw [sum_excess]
-    simp
-  have hsplit2 : ∀ a b : V, a ≠ b → (∀ v, v ≠ a → v ≠ b → excess W v = 0) →
-      excess W a + excess W b = 0 := by
-    intro a b hab h0
-    rw [← hglobal, Finset.sum_eq_add_of_mem a b (Finset.mem_univ _) (Finset.mem_univ _) hab
-      (fun c _ hc => h0 c hc.1 hc.2)]
+  have hsW : ∀ e ∈ W, e.2 ≠ s := fun e he h => hs e.1 (by rw [← h]; exact hW e he)
+  have inS0 : W.countP (fun e => e.2 = s) = 0 := Multiset.countP_eq_zero.2 hsW
+  have hglobal : ∑ v, excess W v = 0 := by simp [sum_excess]
   constructor
   · rintro ⟨d, y, h⟩
     by_cases hW0 : W = 0
     · exact Or.inl hW0
     right
-    have hcons : ∀ v, v ≠ s → v ≠ t →
-        W.countP (fun e => e.2 = v) = W.countP (fun e => e.1 = v) := by
-      intro v hvs hvt
-      rw [← sum_count_eq_countP hW, ← sum_count_eq_countP hW]
-      exact h.conserve v hvs hvt
     have hint : ∀ v, v ≠ s → v ≠ t → excess W v = 0 := by
       intro v hvs hvt
-      simp [excess, hcons v hvs hvt]
+      rw [excess, ← sum_count_eq_countP hW, ← sum_count_eq_countP hW, h.conserve v hvs hvt,
+        sub_self]
+    have hsplit : s ≠ t → excess W s + excess W t = 0 := by
+      intro hst
+      rw [← hglobal, Finset.sum_eq_add_of_mem s t (Finset.mem_univ _) (Finset.mem_univ _) hst
+        (fun c _ hc => hint c hc.1 hc.2)]
     have C1 : ∀ u, u ≠ s → (∃ e ∈ W, e.1 = u) → 0 < W.countP (fun e => e.2 = u) := by
-      rintro u hus ⟨e, he, heu⟩
-      by_contra hsel
-      have hin : W.countP (fun e => e.2 = u) = 0 := by omega
-      have hout : 0 < W.countP (fun e => e.1 = u) := Multiset.countP_pos.2 ⟨e, he, heu⟩
-      by_cases hut : u = t
-      · subst hut
-        have h2 := hsplit2 s u (Ne.symm hus) hint
-        simp only [excess, inS0, hin] at h2
-        push_cast at h2
-        omega
-      · have := hcons u hus hut
-        omega
-    have chain : ∀ n, ∀ v, d v = n → v ≠ s → 0 < W.countP (fun e => e.2 = v) →
-        ReachableIn W s v := by
-      intro n
-      induction n using Nat.strong_induction_on with
+      intro u hus hu
+      have hout := Multiset.countP_pos.2 hu
+      have h2 : excess W u = 0 ∨ excess W s + excess W u = 0 := by
+        by_cases hut : u = t
+        · exact Or.inr (hut ▸ hsplit (hut ▸ hus.symm))
+        · exact Or.inl (hint u hus hut)
+      simp only [excess, inS0] at h2
+      omega
+    have chain : ∀ v, v ≠ s → 0 < W.countP (fun e => e.2 = v) → ReachableIn W s v := by
+      intro v hvs hsel
+      induction hn : d v using Nat.strong_induction_on generalizing v with
       | _ n ihn =>
-        intro v hdv hvs hsel
-        have hsel' : 1 ≤ ∑ e ∈ E.filter (fun e => e.2 = v), W.count e := by
-          rw [sum_count_eq_countP hW]
-          omega
-        have hr := h.y_rise v hvs hsel'
-        have hlt : ∑ e ∈ E.filter (fun e => e.2 = v), (0 : ℤ) <
-            ∑ e ∈ E.filter (fun e => e.2 = v), (y e : ℤ) * ((d v : ℤ) - d e.1) := by
-          rw [Finset.sum_const_zero]
-          omega
-        obtain ⟨e, he, hpos⟩ := Finset.exists_lt_of_sum_lt hlt
-        obtain ⟨heE, he2⟩ := Finset.mem_filter.1 he
-        have hy1 : y e = 1 := by
-          have hle := h.y_le e
-          rcases Nat.eq_zero_or_pos (y e) with h0 | h0
-          · simp [h0] at hpos
-          · omega
-        rw [hy1] at hpos
-        simp only [Nat.cast_one, one_mul] at hpos
-        have hcount := h.y_sel e heE hy1
-        have heW : e ∈ W := Multiset.count_pos.1 hcount
-        have hstep : (e.1, v) ∈ W := by rw [← he2]; exact heW
+        have hr := h.y_rise v hvs (by rw [sum_count_eq_countP hW]; exact hsel)
+        obtain ⟨e, he, hpos⟩ : ∃ e ∈ E.filter (fun e => e.2 = v),
+            0 < (y e : ℤ) * ((d v : ℤ) - d e.1) := by
+          by_contra! hle
+          exact absurd (Finset.sum_nonpos hle) (by omega)
+        obtain ⟨heE, rfl⟩ := Finset.mem_filter.1 he
+        have hy1 : y e = 1 :=
+          (h.y_le e).antisymm (Nat.pos_of_ne_zero fun h0 => by simp [h0] at hpos)
+        rw [hy1, Nat.cast_one, one_mul] at hpos
+        have heW : e ∈ W := Multiset.count_pos.1 (h.y_sel e heE hy1)
         by_cases he1 : e.1 = s
         · rw [← he1]
-          exact Relation.ReflTransGen.single hstep
-        · have hsel1 := C1 e.1 he1 ⟨e, heW, rfl⟩
-          have hlt' : d e.1 < n := by omega
-          exact Relation.ReflTransGen.tail (ihn _ hlt' e.1 rfl he1 hsel1) hstep
-    have reach2 : ∀ e ∈ W, ReachableIn W s e.2 := by
-      intro e he
-      have hes : e.2 ≠ s := fun h' => hs e.1 (by rw [← h']; exact hW e he)
-      exact chain _ e.2 rfl hes (Multiset.countP_pos.2 ⟨e, he, rfl⟩)
+          exact Relation.ReflTransGen.single heW
+        · exact Relation.ReflTransGen.tail
+            (ihn _ (by omega) e.1 he1 (C1 e.1 he1 ⟨e, heW, rfl⟩) rfl) heW
+    have reach2 : ∀ e ∈ W, ReachableIn W s e.2 := fun e he =>
+      chain e.2 (hsW e he) (Multiset.countP_pos.2 ⟨e, he, rfl⟩)
     obtain ⟨e₀, he₀⟩ := Multiset.exists_mem_of_ne_zero hW0
     have hout1 : W.countP (fun e => e.1 = s) = 1 := by
-      have hpos : 0 < W.countP (fun e => e.1 = s) := by
-        have hes : s ≠ e₀.2 := fun h' => hs e₀.1 (by rw [h']; exact hW e₀ he₀)
-        rcases Relation.ReflTransGen.cases_head (reach2 e₀ he₀) with h' | ⟨c, hc, -⟩
-        · exact absurd h' hes
-        · exact Multiset.countP_pos.2 ⟨(s, c), hc, rfl⟩
-      have hle : W.countP (fun e => e.1 = s) ≤ 1 := by
-        rw [← sum_count_eq_countP hW]
-        exact h.out_s
-      omega
+      have hle := h.out_s
+      rw [sum_count_eq_countP hW] at hle
+      rcases Relation.ReflTransGen.cases_head (reach2 e₀ he₀) with h' | ⟨c, hc, -⟩
+      · exact absurd h'.symm (hsW e₀ he₀)
+      · exact hle.antisymm (Multiset.countP_pos.2 ⟨(s, c), hc, rfl⟩)
     have hexs : excess W s = -1 := by simp [excess, inS0, hout1]
     have hst : s ≠ t := by
       rintro rfl
-      have h1 : ∑ v, excess W v = excess W s :=
-        Finset.sum_eq_single s (fun b _ hb => hint b hb hb)
-          (fun h' => absurd (Finset.mem_univ s) h')
-      rw [hglobal, hexs] at h1
-      norm_num at h1
+      have h1 := Fintype.sum_eq_single s (fun b hb => hint b hb hb)
+      omega
     have hext : excess W t = 1 := by
-      have := hsplit2 s t hst hint
+      have := hsplit hst
       omega
     refine ⟨⟨hint, hext, hexs⟩, ?_⟩
-    rintro x ⟨e, he, hx | hx⟩
-    · by_cases hxs : x = s
+    rintro x ⟨e, he, rfl | rfl⟩
+    · by_cases hxs : e.1 = s
       · rw [hxs]
         exact Relation.ReflTransGen.refl
-      · exact chain _ x rfl hxs (C1 x hxs ⟨e, he, hx⟩)
-    · rw [← hx]
-      exact reach2 e he
+      · exact chain _ hxs (C1 _ hxs ⟨e, he, rfl⟩)
+    · exact reach2 e he
   · rintro (rfl | ⟨hb, hr⟩)
     · refine ⟨fun v => if v = s then 1 else 0, fun _ => 0, ?_⟩
       refine ⟨by simp, fun v _ _ => by simp, by simp, fun v hv _ => by simp [hv], fun _ => by simp,
         fun e _ h => by simp at h, fun v _ h => by simp at h, fun v _ h => by simp at h⟩
-    · have hreach : ∀ v, 0 < W.countP (fun e => e.2 = v) → ∃ n, reachWithin W s n v := by
-        intro v hv
-        obtain ⟨e, he, rfl⟩ := Multiset.countP_pos.1 hv
-        exact reachWithin_of_reachable (hr _ ⟨e, he, Or.inr rfl⟩)
+    · obtain ⟨r, hr'⟩ := exists_rank W s
       set d : V → ℕ := fun v => if v = s then 1 else
-        if h : 0 < W.countP (fun e => e.2 = v) then Nat.find (hreach v h) + 1 else 0 with hd
-      have d_le : ∀ m u, reachWithin W s m u → d u ≤ m + 1 := by
-        intro m u hu
-        simp only [hd]
-        split_ifs with h1 h2
-        · omega
-        · have := Nat.find_min' (hreach u h2) hu
-          omega
-        · omega
+        if W.countP (fun e => e.2 = v) = 0 then 0 else r v + 2 with hd
       have hpar : ∀ v, v ≠ s → 0 < W.countP (fun e => e.2 = v) →
           ∃ u, (u, v) ∈ W ∧ d u + 1 ≤ d v := by
         intro v hvs hsel
-        have hdv : d v = Nat.find (hreach v hsel) + 1 := by simp [hd, hvs, hsel]
-        obtain ⟨m, hm⟩ : ∃ m, Nat.find (hreach v hsel) = m + 1 := by
-          rcases h0 : Nat.find (hreach v hsel) with _ | m
-          · have := Nat.find_spec (hreach v hsel)
-            rw [h0] at this
-            exact absurd this hvs
-          · exact ⟨m, rfl⟩
-        have hspec := Nat.find_spec (hreach v hsel)
-        rw [hm] at hspec
-        have hnot : ¬ reachWithin W s m v := Nat.find_min (hreach v hsel) (by omega)
-        rcases hspec with h' | ⟨u, hu, huv⟩
-        · exact absurd h' hnot
-        · exact ⟨u, huv, by have := d_le m u hu; omega⟩
+        obtain ⟨e, he, rfl⟩ := Multiset.countP_pos.1 hsel
+        obtain ⟨u, hu, hlt⟩ := hr' e.2 hvs (hr _ ⟨e, he, Or.inr rfl⟩)
+        refine ⟨u, hu, ?_⟩
+        simp only [hd, hvs, hsel.ne', ↓reduceIte]
+        split_ifs <;> omega
       have : Nonempty V := ⟨s⟩
       choose! par hparW hpard using hpar
-      refine ⟨d, fun e => if e.2 ≠ s ∧ 0 < W.countP (fun e' => e'.2 = e.2) ∧ e.1 = par e.2
-        then 1 else 0, ?_⟩
+      refine ⟨d, fun e => if e ∈ W ∧ e.1 = par e.2 then 1 else 0, ?_⟩
       have hy : ∀ v, v ≠ s → 0 < W.countP (fun e => e.2 = v) → ∀ e ∈ E.filter (fun e => e.2 = v),
-          (if e.2 ≠ s ∧ 0 < W.countP (fun e' => e'.2 = e.2) ∧ e.1 = par e.2 then 1 else 0) =
-            if e = (par v, v) then 1 else 0 := by
+          (if e ∈ W ∧ e.1 = par e.2 then 1 else 0) = if e = (par v, v) then 1 else 0 := by
         intro v hvs hsel e he
-        obtain ⟨-, he2⟩ := Finset.mem_filter.1 he
-        have key : (e.2 ≠ s ∧ 0 < W.countP (fun e' => e'.2 = e.2) ∧ e.1 = par e.2) ↔
-            e = (par v, v) := by
-          constructor
-          · rintro ⟨-, -, h1⟩
-            exact Prod.ext (by rw [h1, he2]) he2
-          · intro h'
-            refine ⟨by rw [he2]; exact hvs, by rw [he2]; exact hsel, by rw [h']⟩
-        split_ifs with h1 h2 h2 <;>
-          first | rfl | exact absurd (key.1 h1) h2 | exact absurd (key.2 h2) h1
+        obtain ⟨-, rfl⟩ := Finset.mem_filter.1 he
+        have key : e ∈ W ∧ e.1 = par e.2 ↔ e = (par e.2, e.2) :=
+          ⟨fun h => Prod.ext h.2 rfl, fun h => ⟨h ▸ hparW e.2 hvs hsel, congrArg Prod.fst h⟩⟩
+        simp only [key]
       have hmem : ∀ v, v ≠ s → 0 < W.countP (fun e => e.2 = v) →
           (par v, v) ∈ E.filter (fun e => e.2 = v) :=
         fun v hvs hsel => Finset.mem_filter.2 ⟨hW _ (hparW v hvs hsel), rfl⟩
-      have hin : ∀ v, ∑ e ∈ E.filter (fun e => e.2 = v), W.count e =
-          W.countP (fun e => e.2 = v) := fun v => sum_count_eq_countP hW _
-      have hout : ∀ v, ∑ e ∈ E.filter (fun e => e.1 = v), W.count e =
-          W.countP (fun e => e.1 = v) := fun v => sum_count_eq_countP hW _
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · rw [hout]
+      · rw [sum_count_eq_countP hW]
         have := hb.2.2
         simp only [excess, inS0] at this
         omega
       · intro v hvs hvt
-        rw [hin, hout]
+        rw [sum_count_eq_countP hW, sum_count_eq_countP hW]
         have := hb.1 v hvs hvt
         simp only [excess] at this
         omega
       · simp [hd]
       · intro v hvs h0
-        rw [hin] at h0
+        rw [sum_count_eq_countP hW] at h0
         simp [hd, hvs, h0]
       · intro e
         split_ifs <;> omega
       · intro e _ h1
         split_ifs at h1 with hc
-        · obtain ⟨hcs, hcp, hc1⟩ := hc
-          have hmemW : e ∈ W := by
-            have := hparW e.2 hcs hcp
-            rw [← hc1] at this
-            exact this
-          exact Multiset.count_pos.2 hmemW
+        exact Multiset.count_pos.2 hc.1
       · intro v hvs h1
-        rw [hin] at h1
-        rw [Finset.sum_congr rfl (hy v hvs h1), Finset.sum_ite_eq']
-        simp only [hmem v hvs h1, ↓reduceIte]
+        rw [sum_count_eq_countP hW] at h1
+        rw [Finset.sum_congr rfl (hy v hvs h1), Finset.sum_ite_eq', ite_eq_left (hmem v hvs h1)]
       · intro v hvs h1
-        rw [hin] at h1
-        rw [Finset.sum_eq_single_of_mem (par v, v) (hmem v hvs h1)]
-        · rw [hy v hvs h1 _ (hmem v hvs h1)]
-          have := hpard v hvs h1
-          simp only [↓reduceIte, Nat.cast_one, one_mul]
-          omega
-        · intro e he hne
-          rw [hy v hvs h1 e he]
-          simp [hne]
+        rw [sum_count_eq_countP hW] at h1
+        rw [Finset.sum_congr rfl fun e he => by rw [hy v hvs h1 e he]]
+        have := hpard v hvs h1
+        simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, ite_mul, one_mul, zero_mul,
+          Finset.sum_ite_eq', hmem v hvs h1, ↓reduceIte]
+        omega
 
 /-! ## Flow networks, flow decompositions and the decomposition program -/
 
@@ -881,22 +746,9 @@ private theorem IsReachILP.congr' [DecidableEq V] {E : Finset (V × V)} {s t : V
   have hs : ∀ (p : V × V → Prop) [DecidablePred p],
       ∑ e ∈ E.filter p, x e = ∑ e ∈ E.filter p, x' e :=
     fun p _ => Finset.sum_congr rfl fun e he => hx e (Finset.mem_filter.1 he).1
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h
-  refine ⟨?_, ?_, h3, ?_, h5, ?_, ?_, ?_⟩
-  · rw [← hs]
-    exact h1
-  · intro v hvs hvt
-    rw [← hs, ← hs]
-    exact h2 v hvs hvt
-  · intro v hvs h0
-    exact h4 v hvs (by rw [hs]; exact h0)
-  · intro e he hy
-    rw [← hx e he]
-    exact h6 e he hy
-  · intro v hvs h0
-    exact h7 v hvs (by rw [hs]; exact h0)
-  · intro v hvs h0
-    exact h8 v hvs (by rw [hs]; exact h0)
+  refine ⟨?_, ?_, h.d_s, ?_, h.y_le, fun e he hy => hx e he ▸ h.y_sel e he hy, ?_, ?_⟩ <;>
+    simp only [← hs]
+  exacts [h.out_s, h.conserve, h.d_zero, h.y_one, h.y_rise]
 
 /-- If no edge of the finite set `E` ends at `s`, a nonempty arc walk `l` from `s` to `t`
 using only edges of `E` has `s ≠ t`. -/

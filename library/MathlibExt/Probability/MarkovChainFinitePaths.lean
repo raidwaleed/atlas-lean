@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.MarkovChainConstruction
+import MathlibExt.Probability.Kernel.CompProdMap
 
 /-!
 # Finite-history marginals of a Markov chain
@@ -24,16 +25,6 @@ is indexed by `Fin (n + 1)` rather than by `Finset.Iic n`.
 namespace MathlibExt.Probability.MarkovChainFinitePaths
 open MeasureTheory ProbabilityTheory MathlibExt.Probability.MarkovChainConstruction
 open scoped ProbabilityTheory
-
-private lemma rename_joint {A B Y : Type*}
-    [MeasurableSpace A] [MeasurableSpace B] [MeasurableSpace Y] (μ : Measure A) [SFinite μ]
-    (r : A → B) (hr : Measurable r) (K : Kernel B Y) [IsMarkovKernel K] :
-    (μ ⊗ₘ K.comap r hr).map (Prod.map r id) = μ.map r ⊗ₘ K := by
-  have hg : Measurable (Prod.map r (id : Y → Y)) := (hr.comp measurable_fst).prodMk measurable_snd
-  ext S hS
-  rw [Measure.map_apply hg hS, Measure.compProd_apply (hg hS), Measure.compProd_apply hS,
-    lintegral_map (Kernel.measurable_kernel_prodMk_left (κ := K) hS) hr]
-  rfl
 
 /-- Histories of states in `Y` through time `n`, including the state at time zero. -/
 abbrev Hist (Y : Type*) (n : ℕ) := Fin (n + 1) → Y
@@ -70,6 +61,6 @@ lemma joint_eq {Y : Type*} [MeasurableSpace Y] (K : Kernel Y Y) [IsMarkovKernel 
       (X := fun _ => Y) (κ := markovLiftKernel K) (μ₀ := μ)
   change P.map ((Prod.map r id) ∘ J) = P.map (r ∘ R) ⊗ₘ lastK K n
   rw [← Measure.map_map hmap hJ, ← he, ← Measure.map_map hr hR]
-  exact rename_joint (P.map R) r hr (lastK K n)
+  exact Measure.map_prodMap_compProd_comap (P.map R) hr (lastK K n)
 
 end MathlibExt.Probability.MarkovChainFinitePaths

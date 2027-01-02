@@ -61,6 +61,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Combinatorics.Enumerative.DyckWord
 public import MathlibExt.Combinatorics.Enumerative.Avoid3214123
 public import MathlibExt.Combinatorics.Enumerative.VincularFibonacciAvoiders
+public import MathlibExt.Combinatorics.Enumerative.BlockFountainAvoiders
 public import MathlibExt.Combinatorics.Enumerative.Avoid2313124
 public import MathlibExt.Combinatorics.NoncrossingPartition.Basic
 public import Mathlib.RingTheory.PowerSeries.Basic
@@ -91,23 +92,6 @@ theorem not_hasVincular2143_one (n : ℕ) :
   have h' : i'.val < i.val := h
   rw [hi] at h'
   exact Nat.lt_irrefl _ (Nat.lt_of_succ_lt h')
-
-/-- Rows of coins stacked on a row occupying the positions
-`a, …, a + l - 1`: each further row `(a', l')` is a nonempty
-contiguous block whose coin at position `p` rests on the
-coins at positions `p` and `p + 1` of the row beneath, i.e.
-`a ≤ a'` and `a' + l' + 1 ≤ a + l` (a row at height `h`
-is drawn shifted right by `h/2`). A block `n`-fountain is a
-list `rows` with `IsBlockFountainAbove 0 n rows`.
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Section 3.1
-(block `n`-fountains). -/
-def IsBlockFountainAbove : ℕ → ℕ → List (ℕ × ℕ) → Prop
-  | _, _, [] => True
-  | a, l, (a', l') :: rows =>
-      a ≤ a' ∧ 1 ≤ l' ∧ a' + l' + 1 ≤ a + l ∧ IsBlockFountainAbove a' l' rows
 
 /-- The bare bottom row is a block fountain, and so is a
 single row of `l - 1` coins on a row of `l ≥ 2` coins.
@@ -213,17 +197,6 @@ theorem_wanted avoid_321_vincular2143_max_position :
           PowerSeries.mk (fun n => ∑ k ∈ Finset.Icc 1 n,
             (a n k : Polynomial ℚ) * Polynomial.X ^ k) =
         t * PowerSeries.X * (1 - t * PowerSeries.X) * (1 - 2 * t * PowerSeries.X)
-
-/-- **Proposition 6**: the block `n`-fountains (see
-`IsBlockFountainAbove`) are in bijection with
-`Sₙ(321, 2143)` (vincular `2143`).
-
-Source: Juan B. Gil, Felix H. Xu, and William Y. Zhu,
-"Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-Permutations", INTEGERS 25 (2025), Article A79, Proposition 6. -/
-theorem_wanted blockFountain_equiv_avoid_321_vincular2143 (n : ℕ) (hn : 1 ≤ n) :
-    Nonempty ({rows : List (ℕ × ℕ) // IsBlockFountainAbove 0 n rows} ≃
-      {σ : Equiv.Perm (Fin n) // ¬ HasPattern σ pat321 ∧ ¬ HasVincular2143 σ})
 
 /-- **Proposition 12**: the directed column-convex
 polyominoes of area `n` (see `IsDCCPolyomino`) are in

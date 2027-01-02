@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/li-stephens-haplotype-copying-model/hapmix-transitions-within-one-population.md"}], "id": "af_6b046c69add1d49da1aa913d", "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationStructure.Hapmix.trans_eq_liStephens_trans"}}]}

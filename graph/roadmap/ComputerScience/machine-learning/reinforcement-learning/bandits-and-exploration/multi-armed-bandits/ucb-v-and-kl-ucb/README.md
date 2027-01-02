@@ -7,6 +7,10 @@ Kullback–Leibler divergence from the arm's empirical mean is at most an explor
 - [UCB-V](ucb-v.md)
 - [Regret bound for UCB-V](regret-bound-for-ucb-v.md)
 - [kl-UCB for bounded rewards](kl-ucb-for-bounded-rewards.md)
+- [Generic KL-UCB policy](generic-kl-ucb.md)
+- [KL-UCB comparison set](kl-ucb-comparison-set.md)
+- [Two-sum bound for generic KL-UCB](two-sum-bound-for-kl-ucb.md)
+- [Strict lower deviation under predictable sampling](strict-lower-deviation-for-predictable-sampling.md)
 - [Pull-count bound for kl-UCB with bounded rewards](pull-count-bound-for-kl-ucb-with-bounded-rewards.md)
 - [Pull-count decomposition for bounded-reward kl-UCB](kl-ucb-pull-count-decomposition.md) — separates optimal-index underestimation from fixed-sample events for the selected arm.
 - [Binary relative entropy lower deviation at a random sample count](bernoulli-kl-lower-deviation-at-random-count.md) — controls the lower tail of a bounded empirical mean at a data-dependent sample size.

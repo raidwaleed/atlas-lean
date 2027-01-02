@@ -13,11 +13,12 @@ For $\delta\ge0$, the policy $\pi$ is *$\delta$-sound* if $v^\star_h(s)-v^\pi_h(
 
 ## Proof depends on
 
+- [The value loss of a policy in an episodic MDP is the expected sum of its gaps](../../../performance-difference-lemma/episodic-value-loss-as-a-sum-of-gaps.md)
 - [Markov abs pow](../../../../../../Probability/laws-of-large-numbers/classical-inequalities-and-limit-theorems/markov-abs-pow.md), for the exponent $1$
 
 ## Expansion
 
-A good expansion gives a page for the identity that writes $v^\star_h(s)-v^\pi_h(s)$ as the expected sum of the gaps $v^\star_j(s_j)-q^\star_j(s_j,a_j)$ along a run of $\pi$, and derives both items from it.
+The identity that writes $v^\star_h(s)-v^\pi_h(s)$ as the expected sum of the gaps $v^\star_j(s_j)-q^\star_j(s_j,a_j)$ along a run of $\pi$ has a page, listed above; both items follow from it in a few lines. It remains to settle that page and to compare the statement with Proposition 6 of the source.
 
 ## Sources
 

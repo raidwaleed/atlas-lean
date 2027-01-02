@@ -100,12 +100,12 @@ theorem amalgamatedDuplication_projections (I : Ideal R) :
     let π₁ := (AlgHom.fst R R R).comp (amalgamatedDuplication I).val
     let π₂ := (AlgHom.snd R R R).comp (amalgamatedDuplication I).val
     Function.Surjective π₁ ∧ Function.Surjective π₂ ∧
-      (↑) '' (RingHom.ker π₁ : Set (amalgamatedDuplication I)) = ({0} ×ˢ I : Set (R × R)) ∧
-      (↑) '' (RingHom.ker π₂ : Set (amalgamatedDuplication I)) = (I ×ˢ {0} : Set (R × R)) ∧
-      RingHom.ker π₁ ⊓ RingHom.ker π₂ = ⊥ ∧
-      (∃ e : (amalgamatedDuplication I ⧸ RingHom.ker π₁) ≃ₐ[R] R,
+      (↑) '' (RingHom.ker (RingHomClass.toRingHom π₁) : Set (amalgamatedDuplication I)) = ({0} ×ˢ I : Set (R × R)) ∧
+      (↑) '' (RingHom.ker (RingHomClass.toRingHom π₂) : Set (amalgamatedDuplication I)) = (I ×ˢ {0} : Set (R × R)) ∧
+      RingHom.ker (RingHomClass.toRingHom π₁) ⊓ RingHom.ker (RingHomClass.toRingHom π₂) = ⊥ ∧
+      (∃ e : (amalgamatedDuplication I ⧸ RingHom.ker (RingHomClass.toRingHom π₁)) ≃ₐ[R] R,
         ∀ z, e (Quotient.mk _ z) = π₁ z) ∧
-      ∃ e : (amalgamatedDuplication I ⧸ RingHom.ker π₂) ≃ₐ[R] R,
+      ∃ e : (amalgamatedDuplication I ⧸ RingHom.ker (RingHomClass.toRingHom π₂)) ≃ₐ[R] R,
         ∀ z, e (Quotient.mk _ z) = π₂ z := by
   intro π₁ π₂
   have h₁ : Function.Surjective π₁ := fun r => ⟨algebraMap R _ r, rfl⟩

@@ -20,7 +20,6 @@ public import Mathlib.Topology.Instances.Matrix
 public import MathlibExt.Combinatorics.SimpleGraph.SplitDecompositionCanonicalDecompResidueEqZeroOfTreeLike
 import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Module
@@ -200,6 +199,34 @@ theorem mem_equidistantCone {n : ℕ} {N : Finset (Finset ℕ)} {v : leafPairs n
       ∀ p : leafPairs n, v p = splitDistance N a p.1.1 p.1.2 :=
   Iff.rfl
 
+/-- For finite families `N ⊆ N'` and weights `a`, `b` that agree on `N`, with `b` zero on the
+members of `N'` outside `N`, the split distances of `N` under `a` and of `N'` under `b` agree. -/
+private theorem splitDistance_eq_of_subset {N N' : Finset (Finset ℕ)} (h : N ⊆ N')
+    {a b : Finset ℕ → ℝ} (hab : ∀ A ∈ N, a A = b A) (h0 : ∀ A ∈ N', A ∉ N → b A = 0) (x y : ℕ) :
+    splitDistance N a x y = splitDistance N' b x y := by
+  rw [splitDistance, splitDistance, ← sum_subset h fun A hA hAN => by simp [h0 A hA hAN]]
+  exact sum_congr rfl fun A hA => by rw [hab A hA]
+
+/-- For finite families `N ⊆ N'`, every point `v` of the equidistant cone of `N` is the vector of
+leaf-pair distances of an equidistant weighting of `N'` that is nonnegative on `N'` and zero on the
+members of `N'` outside `N`. -/
+private theorem exists_weighting_eq_zero_of_notMem {n : ℕ} {N N' : Finset (Finset ℕ)}
+    (h : N ⊆ N') {v : leafPairs n → ℝ} (hv : v ∈ equidistantCone n N) :
+    ∃ b : Finset ℕ → ℝ, (∀ A ∈ N', 0 ≤ b A) ∧ IsEquidistant n N' b ∧
+      (∀ p : leafPairs n, v p = splitDistance N' b p.1.1 p.1.2) ∧
+      ∀ A ∈ N', A ∉ N → b A = 0 := by
+  classical
+  obtain ⟨a, ha, hae, hav⟩ := hv
+  have hd := splitDistance_eq_of_subset h (a := a) (b := fun A => if A ∈ N then a A else 0)
+    (fun A hA => by simp [hA]) (fun A _ hA => by simp [hA])
+  refine ⟨fun A => if A ∈ N then a A else 0, fun A _ => ?_, fun i hi j hj => ?_, fun p => ?_,
+    fun A _ hA => by simp [hA]⟩
+  · dsimp only
+    split_ifs with hA
+    exacts [ha A hA, le_rfl]
+  · rw [← hd, ← hd, hae i hi j hj]
+  · rw [hav p, hd]
+
 /-- For finite families $N \subseteq N'$ of finite sets of natural numbers, each set standing for
 the split of the root $0$ and the leaves $1, \dots, n$ into those in it and the others, the
 equidistant cone $EDC_N$ is contained in $EDC_{N'}$. Here $EDC_M$, for $M = N$ or $M = N'$, is the
@@ -210,23 +237,9 @@ the members of $M$ that contain exactly one of $s$ and $t$.
 Source: derived here. -/
 theorem equidistantCone_mono {n : ℕ} {N N' : Finset (Finset ℕ)} (h : N ⊆ N') :
     equidistantCone n N ≤ equidistantCone n N' := by
-  classical
-  rintro v ⟨a, ha, hae, hav⟩
-  have hd : ∀ x y, splitDistance N' (fun A => if A ∈ N then a A else 0) x y =
-      splitDistance N a x y := by
-    intro x y
-    rw [splitDistance, splitDistance, ← sum_subset h]
-    · refine sum_congr rfl fun A hA => ?_
-      simp [hA]
-    · intro A _ hA
-      simp [hA]
-  refine ⟨fun A => if A ∈ N then a A else 0, fun A _ => ?_, fun i hi j hj => ?_, fun p => ?_⟩
-  · dsimp only
-    split_ifs with hA
-    · exact ha A hA
-    · exact le_rfl
-  · rw [hd, hd, hae i hi j hj]
-  · rw [hav p, hd]
+  intro v hv
+  obtain ⟨b, hb, hbe, hbv, -⟩ := exists_weighting_eq_zero_of_notMem h hv
+  exact ⟨b, hb, hbe, hbv⟩
 
 /-! ### The left, right, triangle and covering inequalities -/
 
@@ -278,6 +291,24 @@ theorem mem_facetInequalities {n : ℕ} {ℓ : (leafPairs n → ℝ) →ₗ[ℝ]
           leafCoord n (i - 1) (j + 1)) :=
   Iff.rfl
 
+/-- **Four-point inequalities for interval splits.** Let every member of `N` be an interval
+`{p, …, q}`, and let the weights `a` be nonnegative on `N`. For `x ≤ y ≤ z ≤ w`, the split distance
+satisfies `δ(x, y) + δ(z, w) ≤ δ(x, z) + δ(y, w)` and `δ(x, w) + δ(y, z) ≤ δ(x, z) + δ(y, w)`. -/
+private theorem splitDistance_fourPoint {N : Finset (Finset ℕ)} {a : Finset ℕ → ℝ}
+    (hN : ∀ A ∈ N, ∃ p q, A = Icc p q) (ha : ∀ A ∈ N, 0 ≤ a A) {x y z w : ℕ}
+    (hxy : x ≤ y) (hyz : y ≤ z) (hzw : z ≤ w) :
+    splitDistance N a x y + splitDistance N a z w ≤
+        splitDistance N a x z + splitDistance N a y w ∧
+      splitDistance N a x w + splitDistance N a y z ≤
+        splitDistance N a x z + splitDistance N a y w := by
+  simp only [splitDistance, ← sum_add_distrib]
+  constructor <;> refine sum_le_sum fun A hA => ?_
+  all_goals
+    obtain ⟨p, q, rfl⟩ := hN A hA
+    have := ha _ hA
+    simp only [mem_Icc]
+    split_ifs <;> first | linarith | (exfalso; omega)
+
 /-- **The left, right, triangle and covering inequalities hold on the equidistant cone of every
 rooted circular split system.** Write $KN_n$ for the complete circular split system on the root $0$
 and the leaves $1, \dots, n$: its splits, each recorded by its side avoiding the root, are the
@@ -304,58 +335,39 @@ theorem facetInequalities_nonneg {n : ℕ} {N : Finset (Finset ℕ)}
     (hN : N ⊆ completeSplitSystem n) {v : leafPairs n → ℝ} (hv : v ∈ equidistantCone n N)
     {ℓ : (leafPairs n → ℝ) →ₗ[ℝ] ℝ} (hℓ : ℓ ∈ facetInequalities n) : 0 ≤ ℓ v := by
   obtain ⟨a, ha, hae, hav⟩ := hv
-  have hint : ∀ A ∈ N, ∃ p q, 1 ≤ p ∧ A = Icc p q := fun A hA => by
-    obtain ⟨p, q, hp, -, -, -, rfl⟩ := mem_completeSplitSystem.1 (hN hA)
-    exact ⟨p, q, hp, rfl⟩
+  have hint : ∀ A ∈ N, ∃ p q, A = Icc p q := fun A hA => by
+    obtain ⟨p, q, -, -, -, -, rfl⟩ := mem_completeSplitSystem.1 (hN hA)
+    exact ⟨p, q, rfl⟩
   have hc : ∀ i j, 1 ≤ i → i < j → j ≤ n → leafCoord n i j v = splitDistance N a i j := by
     intro i j hi hij hj
     have h : (i, j) ∈ leafPairs n := by simp [leafPairs]; omega
     rw [leafCoord_apply h, hav]
   rcases hℓ with ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, hi, rfl⟩ | ⟨i, j, hi, hij, hj, rfl⟩
-  · simp only [mem_Icc] at hi
+  · rw [mem_Icc] at hi
     have h0 := hae i (by simp; omega) (i + 1) (by simp; omega)
-    simp only [LinearMap.sub_apply]
-    rw [hc 1 (i + 1) le_rfl (by omega) (by omega), hc 1 i le_rfl (by omega) (by omega)]
-    suffices 0 ≤ splitDistance N a 1 (i + 1) - splitDistance N a 1 i +
-        (splitDistance N a 0 i - splitDistance N a 0 (i + 1)) by linarith
-    simp only [splitDistance, ← sum_sub_distrib, ← sum_add_distrib]
-    refine sum_nonneg fun A hA => ?_
-    obtain ⟨p, q, hp, rfl⟩ := hint A hA
-    have := ha _ hA
-    simp only [mem_Icc]
-    split_ifs <;> first | linarith | (exfalso; omega)
-  · simp only [mem_Icc] at hi
+    have h1 := (splitDistance_fourPoint hint ha zero_le_one (by omega : 1 ≤ i) (i.le_add_right 1)).2
+    rw [LinearMap.sub_apply, hc 1 (i + 1) le_rfl (by omega) (by omega),
+      hc 1 i le_rfl (by omega) (by omega)]
+    linarith
+  · rw [mem_Icc] at hi
     have h0 := hae i (by simp; omega) (i - 1) (by simp; omega)
-    simp only [LinearMap.sub_apply]
-    rw [hc (i - 1) n (by omega) (by omega) le_rfl, hc i n (by omega) (by omega) le_rfl]
-    suffices 0 ≤ splitDistance N a (i - 1) n - splitDistance N a i n +
-        (splitDistance N a 0 i - splitDistance N a 0 (i - 1)) by linarith
-    simp only [splitDistance, ← sum_sub_distrib, ← sum_add_distrib]
-    refine sum_nonneg fun A hA => ?_
-    obtain ⟨p, q, hp, rfl⟩ := hint A hA
-    have := ha _ hA
-    simp only [mem_Icc]
-    split_ifs <;> first | linarith | (exfalso; omega)
-  · simp only [mem_Icc] at hi
+    have h1 := (splitDistance_fourPoint hint ha (i - 1).zero_le (i.sub_le 1) (by omega : i ≤ n)).1
+    rw [LinearMap.sub_apply, hc (i - 1) n (by omega) (by omega) le_rfl,
+      hc i n (by omega) (by omega) le_rfl]
+    linarith
+  · rw [mem_Icc] at hi
+    have h0 : splitDistance N a i i = 0 := by simp [splitDistance]
+    have h1 := (splitDistance_fourPoint hint ha (i.sub_le 1) le_rfl (i.le_add_right 1)).2
+    rw [LinearMap.sub_apply, LinearMap.add_apply, hc (i - 1) i (by omega) (by omega) (by omega),
+      hc i (i + 1) (by omega) (by omega) (by omega),
+      hc (i - 1) (i + 1) (by omega) (by omega) (by omega)]
+    linarith
+  · have h1 := (splitDistance_fourPoint hint ha (i.sub_le 1) hij.le (j.le_add_right 1)).2
     simp only [LinearMap.sub_apply, LinearMap.add_apply]
-    rw [hc (i - 1) i (by omega) (by omega) (by omega), hc i (i + 1) (by omega) (by omega)
-      (by omega), hc (i - 1) (i + 1) (by omega) (by omega) (by omega)]
-    simp only [splitDistance, ← sum_sub_distrib, ← sum_add_distrib]
-    refine sum_nonneg fun A hA => ?_
-    obtain ⟨p, q, hp, rfl⟩ := hint A hA
-    have := ha _ hA
-    simp only [mem_Icc]
-    split_ifs <;> first | linarith | (exfalso; omega)
-  · simp only [LinearMap.sub_apply, LinearMap.add_apply]
     rw [hc i (j + 1) (by omega) (by omega) (by omega), hc (i - 1) j (by omega) (by omega)
       (by omega), hc i j (by omega) (by omega) (by omega),
       hc (i - 1) (j + 1) (by omega) (by omega) (by omega)]
-    simp only [splitDistance, ← sum_sub_distrib, ← sum_add_distrib]
-    refine sum_nonneg fun A hA => ?_
-    obtain ⟨p, q, hp, rfl⟩ := hint A hA
-    have := ha _ hA
-    simp only [mem_Icc]
-    split_ifs <;> first | linarith | (exfalso; omega)
+    linarith
 
 /-! ### Recovering the weights from the distances -/
 
@@ -365,8 +377,8 @@ How the weights are recovered.
 Write $r(x)$ for $\delta(0, x)$, how far $x$ lies from the root, and $m(x, y)$ for the total
 weight of the splits whose root-free side holds both $x$ and $y$. A split avoiding the root
 separates $x$ from $y$ exactly when it holds one of them, so
-$\delta(x, y) = r(x) + r(y) - 2 m(x, y)$. For an interval split, the indicator combinations of
-the four inequalities are nonnegative, which gives `facetInequalities_nonneg`. Conversely, from
+$\delta(x, y) = r(x) + r(y) - 2 m(x, y)$. For interval splits, the four-point inequalities
+`splitDistance_fourPoint` give `facetInequalities_nonneg`. Conversely, from
 a point $\delta$ satisfying the inequalities, put $c = \delta(1, n)/2$ and, for
 $0 \le x \le y \le n + 1$, $m(x, y) = 0$ when $x = 0$ or $y = n + 1$, and otherwise $m(x, x) = c$
 and $m(x, y) = c - \delta(x, y)/2$ for $x < y$; the weight of $\{p, \dots, q\}$ is the mixed
@@ -381,21 +393,29 @@ private theorem eq_of_Icc_eq {p q p' q' : ℕ} (h : p ≤ q) (he : Icc p q = Icc
     p = p' ∧ q = q' :=
   (Set.Icc_eq_Icc_iff h).mp (by rw [← coe_Icc, ← coe_Icc, he])
 
-private theorem sum_completeSplitSystem (n : ℕ) (f : Finset ℕ → ℝ) :
-    ∑ A ∈ completeSplitSystem n, f A =
-      ∑ pq ∈ (intervalIndex n).erase (1, n), f (Icc pq.1 pq.2) := by
-  have hset : completeSplitSystem n =
-      ((intervalIndex n).erase (1, n)).image fun pq => Icc pq.1 pq.2 := by
-    simp only [completeSplitSystem]
-    congr 1
-    ext ⟨p, q⟩
-    simp only [intervalIndex, mem_filter, mem_erase, mem_product]
-    tauto
-  rw [hset, sum_image]
+/-- The complete split system is the image of the index pairs `(p, q) ≠ (1, n)` with
+`1 ≤ p ≤ q ≤ n` under `(p, q) ↦ {p, …, q}`. -/
+private theorem completeSplitSystem_eq_image (n : ℕ) : completeSplitSystem n =
+    ((intervalIndex n).erase (1, n)).image fun pq => Icc pq.1 pq.2 := by
+  simp only [completeSplitSystem]
+  congr 1
+  ext ⟨p, q⟩
+  simp only [intervalIndex, mem_filter, mem_erase, mem_product]
+  tauto
+
+/-- Distinct index pairs `(p, q) ≠ (1, n)` with `1 ≤ p ≤ q ≤ n` give distinct intervals
+`{p, …, q}`. -/
+private theorem injOn_Icc_intervalIndex (n : ℕ) :
+    Set.InjOn (fun pq : ℕ × ℕ => Icc pq.1 pq.2) ((intervalIndex n).erase (1, n)) := by
   intro pq hpq pq' hpq' he
   simp only [intervalIndex, coe_erase, Set.mem_sdiff, mem_coe, mem_filter] at hpq hpq'
   have := eq_of_Icc_eq hpq.1.2 he
   exact Prod.ext this.1 this.2
+
+private theorem sum_completeSplitSystem (n : ℕ) (f : Finset ℕ → ℝ) :
+    ∑ A ∈ completeSplitSystem n, f A =
+      ∑ pq ∈ (intervalIndex n).erase (1, n), f (Icc pq.1 pq.2) := by
+  rw [completeSplitSystem_eq_image, sum_image (injOn_Icc_intervalIndex n)]
 
 /-- The values `m(x, y)` read off a point `v`, with `c = leafCoord n 1 n v / 2`: `0` if `x = 0` or
 `y > n`; otherwise `c` if `x = y`, and `c - leafCoord n x y v / 2` if `x ≠ y`, where
@@ -526,34 +546,22 @@ private theorem splitDistance_recWeight_leaf {n : ℕ} (hn : 2 ≤ n) (v : leafP
     mixVal_diag v (by omega) hy, mixVal_lt v hx hxy hy]
   ring
 
+/-- For `n < 2` there are no leaf pairs, so every vector indexed by them is `0`. -/
+private theorem eq_zero_of_lt_two {n : ℕ} (hn : n < 2) (v : leafPairs n → ℝ) : v = 0 :=
+  funext fun p => by
+    have := mem_leafPairs.1 p.2
+    omega
+
 private theorem equidistantCone_complete_eq_of_three_le {n : ℕ} (hn : 3 ≤ n) :
     (equidistantCone n (completeSplitSystem n) : Set (leafPairs n → ℝ)) =
       {v | ∀ ℓ ∈ facetInequalities n, 0 ≤ ℓ v} := by
   ext v
   refine ⟨fun hv ℓ hℓ => facetInequalities_nonneg subset_rfl hv hℓ, fun hv => ?_⟩
-  have hL : ∀ i, 2 ≤ i → i ≤ n - 1 → leafCoord n 1 i v ≤ leafCoord n 1 (i + 1) v :=
-    fun i h1 h2 => by
-      have := hv _ (Or.inl ⟨i, by simp only [mem_Icc]; omega, rfl⟩)
-      simp only [LinearMap.sub_apply] at this
-      linarith
-  have hR : ∀ i, 2 ≤ i → i ≤ n - 1 → leafCoord n i n v ≤ leafCoord n (i - 1) n v :=
-    fun i h1 h2 => by
-      have := hv _ (Or.inr (Or.inl ⟨i, by simp only [mem_Icc]; omega, rfl⟩))
-      simp only [LinearMap.sub_apply] at this
-      linarith
-  have hT : ∀ i, 2 ≤ i → i ≤ n - 1 →
-      leafCoord n (i - 1) (i + 1) v ≤ leafCoord n (i - 1) i v + leafCoord n i (i + 1) v :=
-    fun i h1 h2 => by
-      have := hv _ (Or.inr (Or.inr (Or.inl ⟨i, by simp only [mem_Icc]; omega, rfl⟩)))
-      simp only [LinearMap.sub_apply, LinearMap.add_apply] at this
-      linarith
-  have hC : ∀ i j, 2 ≤ i → i < j → j ≤ n - 1 →
-      leafCoord n i j v + leafCoord n (i - 1) (j + 1) v ≤
-        leafCoord n i (j + 1) v + leafCoord n (i - 1) j v :=
-    fun i j h1 h2 h3 => by
-      have := hv _ (Or.inr (Or.inr (Or.inr ⟨i, j, h1, h2, h3, rfl⟩)))
-      simp only [LinearMap.sub_apply, LinearMap.add_apply] at this
-      linarith
+  have hL := fun i h => hv _ (Or.inl ⟨i, h, rfl⟩)
+  have hR := fun i h => hv _ (Or.inr (Or.inl ⟨i, h, rfl⟩))
+  have hT := fun i h => hv _ (Or.inr (Or.inr (Or.inl ⟨i, h, rfl⟩)))
+  have hC := fun i j hi hij hj => hv _ (Or.inr (Or.inr (Or.inr ⟨i, j, hi, hij, hj, rfl⟩)))
+  simp only [mem_Icc, LinearMap.sub_apply, LinearMap.add_apply] at hL hR hT hC
   -- the weights of the intervals other than `{1}`, `{n}` and `{1, …, n}` are slacks
   have hw : ∀ p q, 1 ≤ p → p ≤ q → q ≤ n → (p, q) ≠ (1, 1) → (p, q) ≠ (n, n) →
       (p, q) ≠ (1, n) → 0 ≤ mixWeight n v p q := by
@@ -569,15 +577,15 @@ private theorem equidistantCone_complete_eq_of_three_le {n : ℕ} (hn : 3 ≤ n)
         · obtain rfl : p = q := by omega
           rw [mixVal_diag v hp hq, mixVal_lt v (by omega) (by omega) hq,
             mixVal_lt v hp (by omega) (by omega), mixVal_lt v (by omega) (by omega) (by omega)]
-          linarith [hT p hp1 (by omega)]
+          linarith [hT p ⟨hp1, by omega⟩]
       · obtain rfl : q = n := by omega
         rw [mixVal_lt v hp (by omega) le_rfl, mixVal_lt v (by omega) (by omega) le_rfl,
           mixVal_succ, mixVal_succ]
-        linarith [hR p hp1 (by omega)]
+        linarith [hR p ⟨hp1, by omega⟩]
     · obtain rfl : p = 1 := by omega
       rw [show (1 : ℕ) - 1 = 0 from rfl, mixVal_zero, mixVal_zero,
         mixVal_lt v le_rfl (by omega) (by omega), mixVal_lt v le_rfl (by omega) (by omega)]
-      linarith [hL q (by omega) (by omega)]
+      linarith [hL q ⟨by omega, by omega⟩]
   have hsplit : ∀ f : ℕ → ℝ, ∑ q ∈ Icc 1 n, f q = f 1 + ∑ q ∈ Icc 2 n, f q := fun f => by
     rw [show Icc 1 n = insert 1 (Icc 2 n) by ext; simp only [mem_insert, mem_Icc]; omega,
       sum_insert (by simp)]
@@ -673,13 +681,9 @@ theorem equidistantCone_complete_eq {n : ℕ} (hn : n ≠ 2) :
     (equidistantCone n (completeSplitSystem n) : Set (leafPairs n → ℝ)) =
       {v | ∀ ℓ ∈ facetInequalities n, 0 ≤ ℓ v} := by
   rcases Nat.lt_or_ge n 2 with hn1 | hn3
-  · have h0 : ∀ v : leafPairs n → ℝ, v = 0 := fun v => funext fun p => by
-      have := p.2
-      simp only [leafPairs, mem_filter, mem_product, mem_Icc] at this
-      omega
-    rw [facetInequalities_eq_empty_of_le_two hn1.le]
+  · rw [facetInequalities_eq_empty_of_le_two hn1.le]
     ext v
-    rw [h0 v]
+    rw [eq_zero_of_lt_two hn1 v]
     simp only [SetLike.mem_coe, zero_mem, Set.mem_ofPred_eq, Set.mem_empty_iff_false,
       false_implies, implies_true]
   · exact equidistantCone_complete_eq_of_three_le (by omega)
@@ -697,30 +701,19 @@ private theorem weight_eq_mixWeight {n : ℕ} (hn : 2 ≤ n) {v : leafPairs n �
   classical
   set K := completeSplitSystem n
   let m : ℕ → ℕ → ℝ := fun x y => ∑ A ∈ K, if x ∈ A ∧ y ∈ A then a A else 0
-  have hK : ∀ A ∈ K, ∃ p q, 1 ≤ p ∧ p ≤ q ∧ q ≤ n ∧ A = Icc p q := fun A hA => by
-    obtain ⟨p, q, hp, hpq, hqn, -, rfl⟩ := mem_completeSplitSystem.1 hA
-    exact ⟨p, q, hp, hpq, hqn, rfl⟩
   have hroot : ∀ x, splitDistance K a 0 x = m x x := fun x => sum_congr rfl fun A hA => by
-    obtain ⟨p, q, hp, -, -, rfl⟩ := hK A hA
+    obtain ⟨p, q, hp, -, -, -, rfl⟩ := mem_completeSplitSystem.1 hA
     simp only [mem_Icc]
     split_ifs <;> first | rfl | (exfalso; omega)
   have hleaf : ∀ x y, splitDistance K a x y = m x x + m y y - 2 * m x y := fun x y => by
     simp only [splitDistance, m, ← sum_add_distrib, ← sum_sub_distrib, mul_sum]
     refine sum_congr rfl fun A _ => ?_
     split_ifs <;> first | (exfalso; tauto) | ring1
-  have hm0 : ∀ y, m 0 y = 0 := fun y => sum_eq_zero fun A hA => by
-    obtain ⟨p, q, hp, -, -, rfl⟩ := hK A hA
-    simp only [mem_Icc]
-    split_ifs <;> first | rfl | (exfalso; omega)
-  have hmn : ∀ x, m x (n + 1) = 0 := fun x => sum_eq_zero fun A hA => by
-    obtain ⟨p, q, -, -, hq, rfl⟩ := hK A hA
-    simp only [mem_Icc]
-    split_ifs <;> first | rfl | (exfalso; omega)
-  have hm1n : m 1 n = 0 := sum_eq_zero fun A hA => by
-    obtain ⟨⟨p, q⟩, hpq, rfl⟩ := mem_image.mp hA
-    simp only [mem_filter, mem_product, mem_Icc, ne_eq, Prod.mk.injEq] at hpq
-    simp only [mem_Icc]
-    split_ifs <;> first | rfl | (exfalso; omega)
+  have hm0 : ∀ x y, x = 0 ∨ y = n + 1 ∨ x = 1 ∧ y = n → m x y = 0 := fun x y hxy =>
+    sum_eq_zero fun A hA => ite_eq_right fun h => by
+      obtain ⟨p, q, hp, -, hqn, hne, rfl⟩ := mem_completeSplitSystem.1 hA
+      simp only [mem_Icc, ne_eq, Prod.mk.injEq] at h hne
+      omega
   have hc : ∀ x, 1 ≤ x → x ≤ n → m x x = leafCoord n 1 n v / 2 := by
     intro x hx hxn
     have h1 : (1, n) ∈ leafPairs n := by simp [leafPairs]; omega
@@ -730,13 +723,13 @@ private theorem weight_eq_mixWeight {n : ℕ} (hn : 2 ≤ n) {v : leafPairs n �
       rw [← hroot, ← hroot, hae 1 (by simp; omega) x (by simp; omega)]
     have rn : m n n = m x x := by
       rw [← hroot, ← hroot, hae n (by simp; omega) x (by simp; omega)]
-    rw [e, r1, rn, hm1n]
+    rw [e, r1, rn, hm0 1 n (by simp)]
     ring
   have hmix : ∀ x y, (x = 0 ∨ y = n + 1 ∨ (1 ≤ x ∧ x ≤ y ∧ y ≤ n)) →
       mixVal n v x y = m x y := by
     rintro x y (rfl | rfl | ⟨hx, hxy, hy⟩)
-    · rw [mixVal_zero, hm0]
-    · rw [mixVal_succ, hmn]
+    · rw [mixVal_zero, hm0 0 y (by simp)]
+    · rw [mixVal_succ, hm0 x (n + 1) (by simp)]
     · rcases hxy.lt_or_eq with hxy | rfl
       · have hp : (x, y) ∈ leafPairs n := by simp [leafPairs]; omega
         rw [mixVal_lt v hx hxy hy, leafCoord_apply hp, hav, hleaf, hc x hx (by omega),
@@ -822,15 +815,18 @@ private theorem mem_equidistantCone_of_recWeight {n : ℕ} (hn : 2 ≤ n) {N : F
     (h0 : ∀ A ∈ completeSplitSystem n, A ∉ N → recWeight n v A = 0) :
     v ∈ equidistantCone n N := by
   obtain ⟨hpos, hve, hvv⟩ := recWeight_valid hn hv
-  have hsame : ∀ x y, splitDistance N (recWeight n v) x y =
-      splitDistance (completeSplitSystem n) (recWeight n v) x y := by
-    intro x y
-    rw [splitDistance, splitDistance, sum_subset hN]
-    intro A hA hAN
-    simp [h0 A hA hAN]
+  have hsame := splitDistance_eq_of_subset hN (a := recWeight n v) (fun _ _ => rfl) h0
   refine ⟨recWeight n v, fun A hA => (hpos A (hN hA)).1, fun i hi j hj => ?_, fun p => ?_⟩
   · rw [hsame, hsame, hve i hi j hj]
   · rw [hsame, hvv]
+
+/-- For `n ≥ 2` and `N ⊆ KN_n`, the weights `recWeight n v` of a point `v` of the equidistant cone
+of `N` vanish on the splits of the complete system outside `N`. -/
+private theorem recWeight_eq_zero_of_notMem {n : ℕ} (hn : 2 ≤ n) {N : Finset (Finset ℕ)}
+    (hN : N ⊆ completeSplitSystem n) {v : leafPairs n → ℝ} (hv : v ∈ equidistantCone n N)
+    {A : Finset ℕ} (hA : A ∈ completeSplitSystem n) (hAN : A ∉ N) : recWeight n v A = 0 := by
+  obtain ⟨b, -, hbe, hbv, hb0⟩ := exists_weighting_eq_zero_of_notMem hN hv
+  rw [← ((recWeight_valid hn (equidistantCone_mono hN hv)).1 A hA).2 b hbe hbv, hb0 A hA hAN]
 
 /-- **Equidistant cones of rooted circular split systems are faces.** Write $KN_n$ for the complete
 circular split system on the root $0$ and the leaves $1, \dots, n$: its splits, each recorded by its
@@ -852,31 +848,13 @@ Geom. 9 (2025) (Corollary 4.8, numbered as in arXiv:2402.11032)
 theorem equidistantCone_isFaceOf {n : ℕ} {N : Finset (Finset ℕ)}
     (hN : N ⊆ completeSplitSystem n) :
     (equidistantCone n N).IsFaceOf (equidistantCone n (completeSplitSystem n)) := by
-  classical
   refine ⟨equidistantCone_mono hN, fun {x y c} hx hy hc hz => ?_⟩
   rcases Nat.lt_or_ge n 2 with hn | hn
-  · have : x = 0 := funext fun p => by
-      have := p.2
-      simp only [leafPairs, mem_filter, mem_product, mem_Icc] at this
-      omega
-    rw [this]
+  · rw [eq_zero_of_lt_two hn x]
     exact (equidistantCone n N).zero_mem
   refine mem_equidistantCone_of_recWeight hn hN hx fun A hA hAN => ?_
-  have hz' := equidistantCone_mono hN hz
-  obtain ⟨b, hb, hbe, hbv⟩ := hz
-  -- the weights of `c • x + y`, extended by zero, vanish at `A`
-  have hext : recWeight n (c • x + y) A = 0 := by
-    have hd : ∀ x y, splitDistance (completeSplitSystem n)
-        (fun A => if A ∈ N then b A else 0) x y = splitDistance N b x y := by
-      intro x y
-      rw [splitDistance, splitDistance, ← sum_subset hN]
-      · exact sum_congr rfl fun B hB => by simp [hB]
-      · intro B _ hB
-        simp [hB]
-    have := ((recWeight_valid hn hz').1 A hA).2 (fun A => if A ∈ N then b A else 0)
-      (fun i hi j hj => by rw [hd, hd, hbe i hi j hj]) (fun p => by rw [hbv p, hd])
-    rw [← this]
-    simp [hAN]
+  -- the weights of `c • x + y` vanish at `A`
+  have hext := recWeight_eq_zero_of_notMem hn hN hz hA hAN
   rw [recWeight_add_smul] at hext
   have h1 := ((recWeight_valid hn hx).1 A hA).1
   have h2 := ((recWeight_valid hn hy).1 A hA).1
@@ -908,14 +886,9 @@ theorem exists_eq_equidistantCone_of_isFaceOf {n : ℕ} {F : PointedCone ℝ (le
     ∃ N ⊆ completeSplitSystem n, F = equidistantCone n N := by
   classical
   rcases Nat.lt_or_ge n 2 with hn | hn
-  · have hsub : ∀ x : leafPairs n → ℝ, x = 0 := fun x => funext fun p => by
-      have := p.2
-      simp only [leafPairs, mem_filter, mem_product, mem_Icc] at this
-      omega
-    refine ⟨∅, empty_subset _, ?_⟩
+  · refine ⟨∅, empty_subset _, ?_⟩
     ext x
-    rw [hsub x]
-    simp only [zero_mem]
+    simp only [eq_zero_of_lt_two hn x, zero_mem]
   set K := completeSplitSystem n
   let N := K.filter fun A : Finset ℕ => ∃ z ∈ F, recWeight n z A ≠ 0
   have hNK : N ⊆ K := filter_subset _ _
@@ -938,20 +911,8 @@ theorem exists_eq_equidistantCone_of_isFaceOf {n : ℕ} {F : PointedCone ℝ (le
       exact lt_of_lt_of_le (lt_of_le_of_ne (hnn A hA) (hz0 A hA).symm)
         (single_le_sum hnn hA)
     have huC : u ∈ equidistantCone n K := equidistantCone_mono hNK hu
-    have hu0 : ∀ A ∈ K, A ∉ N → recWeight n u A = 0 := by
-      intro A hA hAN
-      obtain ⟨b, hb, hbe, hbv⟩ := hu
-      have hd : ∀ x y, splitDistance K (fun A => if A ∈ N then b A else 0) x y =
-          splitDistance N b x y := by
-        intro x y
-        rw [splitDistance, splitDistance, ← sum_subset hNK]
-        · exact sum_congr rfl fun B hB => by simp [hB]
-        · intro B _ hB
-          simp [hB]
-      have := ((recWeight_valid hn huC).1 A hA).2 (fun A => if A ∈ N then b A else 0)
-        (fun i hi j hj => by rw [hd, hd, hbe i hi j hj]) (fun p => by rw [hbv p, hd])
-      rw [← this]
-      simp [hAN]
+    have hu0 : ∀ A ∈ K, A ∉ N → recWeight n u A = 0 := fun A hA hAN =>
+      recWeight_eq_zero_of_notMem hn hNK hu hA hAN
     have hs0 : ∀ A ∈ K, A ∉ N → recWeight n s A = 0 := by
       intro A hA hAN
       by_contra h
@@ -964,30 +925,22 @@ theorem exists_eq_equidistantCone_of_isFaceOf {n : ℕ} {F : PointedCone ℝ (le
       intro A hA
       have h1 : recWeight n u A / recWeight n s A ≤ t :=
         single_le_sum (fun B hB => div_nonneg (hut B hB) (hpos B hB).le) hA
-      have h2 := hpos A hA
-      calc recWeight n u A = recWeight n u A / recWeight n s A * recWeight n s A := by
-            field_simp
-        _ ≤ t * recWeight n s A := mul_le_mul_of_nonneg_right h1 h2.le
+      exact (div_le_iff₀ (hpos A hA)).mp h1
     -- `t • s - u` lies in the cone of the complete system
     have hwC : t • s + (-1 : ℝ) • u ∈ equidistantCone n K := by
       obtain ⟨-, hse, hsv⟩ := recWeight_valid hn hsC
       obtain ⟨-, hue, huv⟩ := recWeight_valid hn huC
-      have hlin : ∀ x y, splitDistance K (fun A => t * recWeight n s A +
-          -1 * recWeight n u A) x y = t * splitDistance K (recWeight n s) x y +
-            -1 * splitDistance K (recWeight n u) x y := by
-        intro x y
-        rw [show (fun A => t * recWeight n s A + -1 * recWeight n u A) =
-          (fun A => t * recWeight n s A) + fun A => -1 * recWeight n u A from rfl,
-          splitDistance_add, splitDistance_const_mul, splitDistance_const_mul]
-      refine ⟨fun A => t * recWeight n s A + -1 * recWeight n u A, fun A hA => ?_,
+      refine ⟨(fun A => t * recWeight n s A) + fun A => -1 * recWeight n u A, fun A hA => ?_,
         fun i hi j hj => ?_, fun p => ?_⟩
-      · change 0 ≤ t * recWeight n s A + -1 * recWeight n u A
+      · rw [Pi.add_apply]
         by_cases hAN : A ∈ N
         · linarith [hle A hAN]
         · rw [hs0 A hA hAN, hu0 A hA hAN]
           simp
-      · rw [hlin, hlin, hse i hi j hj, hue i hi j hj]
-      · rw [hlin, Pi.add_apply, Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hsv, huv]
+      · simp only [splitDistance_add, splitDistance_const_mul]
+        rw [hse i hi j hj, hue i hi j hj]
+      · rw [splitDistance_add, splitDistance_const_mul, splitDistance_const_mul, Pi.add_apply,
+          Pi.smul_apply, Pi.smul_apply, smul_eq_mul, smul_eq_mul, hsv, huv]
     have hsum : (1 : ℝ) • u + (t • s + (-1 : ℝ) • u) ∈ F := by
       have : (1 : ℝ) • u + (t • s + (-1 : ℝ) • u) = t • s := by module
       rw [this]
@@ -1012,42 +965,19 @@ Source: [B. Kagy and S. Sullivant, *Equidistant Circular Split Networks* (Defini
 14)][kagy2024equidistant]. -/
 theorem card_completeSplitSystem (n : ℕ) :
     (completeSplitSystem n).card = (n + 1).choose 2 - 1 := by
-  have hdiag : intervalIndex n = leafPairs n ∪ (Icc 1 n).image fun i => (i, i) := by
+  have hdiag : intervalIndex n = leafPairs n ∪ (Icc 1 n).diag := by
     ext ⟨p, q⟩
-    simp only [intervalIndex, leafPairs, mem_union, mem_filter, mem_product, mem_Icc, mem_image,
-      Prod.mk.injEq]
-    constructor
-    · intro h
-      rcases h.2.lt_or_eq with h' | rfl
-      · exact Or.inl ⟨h.1, h'⟩
-      · exact Or.inr ⟨p, h.1.1, rfl, rfl⟩
-    · rintro (h | ⟨k, hk, rfl, rfl⟩)
-      · exact ⟨h.1, h.2.le⟩
-      · exact ⟨⟨hk, hk⟩, le_rfl⟩
-  have hdisj : Disjoint (leafPairs n) ((Icc 1 n).image fun i => (i, i)) := by
-    rw [disjoint_left]
-    rintro ⟨p, q⟩ h1 h2
-    simp only [leafPairs, mem_filter, mem_image, Prod.mk.injEq] at h1 h2
+    simp only [intervalIndex, leafPairs, mem_union, mem_filter, mem_product, mem_Icc, mem_diag]
     omega
+  have hdisj : Disjoint (leafPairs n) (Icc 1 n).diag := disjoint_left.mpr fun p h1 h2 =>
+    (mem_leafPairs.1 h1).2.1.ne (mem_diag.1 h2).2
   have hcard : (intervalIndex n).card = (n + 1).choose 2 := by
-    rw [hdiag, card_union_of_disjoint hdisj, card_leafPairs,
-      card_image_of_injective _ fun a b h => (Prod.mk.inj h).1, Nat.card_Icc, Nat.add_sub_cancel,
-      Nat.choose_succ_succ' n 1, Nat.choose_one_right, add_comm]
-  have himage : completeSplitSystem n =
-      ((intervalIndex n).erase (1, n)).image fun pq => Icc pq.1 pq.2 := by
-    simp only [completeSplitSystem]
-    congr 1
-    ext ⟨p, q⟩
-    simp only [intervalIndex, mem_filter, mem_erase, mem_product]
-    tauto
-  rw [himage, card_image_of_injOn]
-  · rcases Nat.eq_zero_or_pos n with rfl | hn
-    · rfl
-    · rw [card_erase_of_mem (by simp [intervalIndex]; omega), hcard]
-  · intro pq hpq pq' hpq' he
-    simp only [intervalIndex, coe_erase, Set.mem_sdiff, mem_coe, mem_filter] at hpq hpq'
-    have := eq_of_Icc_eq hpq.1.2 he
-    exact Prod.ext this.1 this.2
+    rw [hdiag, card_union_of_disjoint hdisj, card_leafPairs, diag_card, Nat.card_Icc,
+      Nat.add_sub_cancel, Nat.choose_succ_succ' n 1, Nat.choose_one_right, add_comm]
+  rw [completeSplitSystem_eq_image, card_image_of_injOn (injOn_Icc_intervalIndex n)]
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rfl
+  · rw [card_erase_of_mem (by simp [intervalIndex]; omega), hcard]
 
 /-- Write $KN_n$ for the complete circular split system on the root $0$ and the leaves
 $1, \dots, n$: its splits, each recorded by its side avoiding the root, are the intervals
@@ -1196,27 +1126,16 @@ theorem IsCircularSplitDistance.isKalmanson {m : ℕ} {δ : Fin m → Fin m → 
     (h : IsCircularSplitDistance δ) : IsKalmanson δ := by
   obtain ⟨a, ha, hint, hδ⟩ := h
   intro i j k l hij hjk hkl
-  simp only [hδ, ← sum_add_distrib]
+  simp only [hδ, ← sum_add_distrib, ← mul_add]
   rw [Fin.lt_def] at hij hjk hkl
-  have key : ∀ A : Finset (Fin m), ∀ x y z w : Fin m, (x : ℕ) < y → (y : ℕ) < z → (z : ℕ) < w →
-      (∀ p q : Fin m, A = Icc p q →
-        splitMetric A x y + splitMetric A z w ≤ splitMetric A x z + splitMetric A y w ∧
-        splitMetric A x w + splitMetric A y z ≤ splitMetric A x z + splitMetric A y w) := by
-    intro A x y z w hxy hyz hzw p q hA
-    subst hA
-    simp only [splitMetric, mem_Icc, Fin.le_def]
-    constructor <;> split_ifs <;> first | (exfalso; omega) | norm_num
   constructor <;> refine sum_le_sum fun A _ => ?_
-  · by_cases h0 : a A = 0
+  all_goals
+    rcases eq_or_ne (a A) 0 with h0 | h0
     · simp [h0]
-    · obtain ⟨p, q, hA⟩ := hint A h0
-      have := (key A i j k l hij hjk hkl p q hA).1
-      nlinarith [ha A]
-  · by_cases h0 : a A = 0
-    · simp [h0]
-    · obtain ⟨p, q, hA⟩ := hint A h0
-      have := (key A i j k l hij hjk hkl p q hA).2
-      nlinarith [ha A]
+    · obtain ⟨p, q, rfl⟩ := hint A h0
+      refine mul_le_mul_of_nonneg_left ?_ (ha _)
+      simp only [splitMetric, mem_Icc, Fin.le_def]
+      split_ifs <;> first | (exfalso; omega) | norm_num
 
 /-! ### Chan–Robbins–Yuen polytope; truncated equidistant cone -/
 
@@ -1266,34 +1185,18 @@ theorem chanRobbinsYuen_nonempty_and_isExposed (n : ℕ) :
     (chanRobbinsYuen n).Nonempty ∧
       IsExposed ℝ (doublyStochastic ℝ (Fin n) : Set (Matrix (Fin n) (Fin n) ℝ))
         (chanRobbinsYuen n) := by
+  have hterm : ∀ x ∈ doublyStochastic ℝ (Fin n), ∀ i j : Fin n,
+      0 ≤ if (j : ℕ) + 1 < i then x i j else 0 := fun x hx i j => by
+    split_ifs
+    exacts [nonneg_of_mem_doublyStochastic hx, le_rfl]
   have hnn : ∀ x ∈ doublyStochastic ℝ (Fin n), 0 ≤ lowerMass n x := fun x hx => by
     rw [lowerMass_apply]
-    exact sum_nonneg fun (i : Fin n) _ => sum_nonneg fun (j : Fin n) _ => by
-      split_ifs
-      · exact nonneg_of_mem_doublyStochastic hx
-      · exact le_rfl
+    exact sum_nonneg fun i _ => sum_nonneg fun j _ => hterm x hx i j
   have hzero : ∀ x ∈ doublyStochastic ℝ (Fin n), (lowerMass n x = 0 ↔
-      ∀ i j : Fin n, (j : ℕ) + 1 < i → x i j = 0) := by
-    intro x hx
-    constructor
-    · intro h i j hij
-      rw [lowerMass_apply] at h
-      have h1 := (sum_eq_zero_iff_of_nonneg (fun (i : Fin n) _ =>
-        sum_nonneg fun (j : Fin n) _ => by
-          split_ifs
-          · exact nonneg_of_mem_doublyStochastic hx
-          · exact le_rfl)).mp h i (mem_univ _)
-      have h2 := (sum_eq_zero_iff_of_nonneg (fun (j : Fin n) _ => by
-          split_ifs
-          · exact nonneg_of_mem_doublyStochastic hx
-          · exact le_rfl)).mp h1 j (mem_univ _)
-      simpa [hij] using h2
-    · intro h
-      rw [lowerMass_apply]
-      exact sum_eq_zero fun (i : Fin n) _ => sum_eq_zero fun (j : Fin n) _ => by
-        split_ifs with hij
-        · exact h i j hij
-        · rfl
+      ∀ i j : Fin n, (j : ℕ) + 1 < i → x i j = 0) := fun x hx => by
+    rw [lowerMass_apply, sum_eq_zero_iff_of_nonneg fun i _ => sum_nonneg fun j _ => hterm x hx i j]
+    simp only [sum_eq_zero_iff_of_nonneg fun j _ => hterm x hx _ j, mem_univ, true_imp_iff,
+      ite_eq_right_iff]
   have hone : (1 : Matrix (Fin n) (Fin n) ℝ) ∈ chanRobbinsYuen n :=
     ⟨(doublyStochastic ℝ (Fin n)).one_mem, fun i j hij => Matrix.one_apply_ne fun h => by
       subst h

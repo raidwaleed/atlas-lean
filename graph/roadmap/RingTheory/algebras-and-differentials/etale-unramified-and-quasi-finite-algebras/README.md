@@ -2,6 +2,10 @@
 
 Étale and formally unramified algebras and their maps, standard étale lifts, étale neighbourhoods and the largest étale subalgebra, quasi-finiteness, Frobenius pushouts and Galois descent.
 
+Mathematics Subject Classification (MSC2020): 13B40.
+
+- [Étale neighbourhoods, Henselisation and Artin approximation: core results](etale-neighbourhoods-henselisation-core-results.md)
+
 ## Étale algebras over a field and their separable factors
 
 The classification uses the algebra structure, not just the underlying vector space. For the trace-pairing and embedding-count tests, see [Trace form criterion for étale algebras](../norms-traces-and-discriminants/tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) and [Counting algebra homomorphisms from an étale algebra](../algebra-homomorphisms-into-an-algebraically-clos/nat-card-alg-hom-eq-finrank-of-is-alg-cl.md).

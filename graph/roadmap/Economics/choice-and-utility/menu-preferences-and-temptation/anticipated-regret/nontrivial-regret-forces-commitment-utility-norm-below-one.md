@@ -22,13 +22,9 @@ The preference has *nontrivial regret* if some menus $A \subset B$ have $A \succ
 
 **Lemma.** If $(\mu, K)$ represents a preference with nontrivial regret, then $\|v\| < 1$.
 
-## Depends on
+## Proof sketch
 
-None beyond the definitions on this page.
-
-## Proof depends on
-
-None beyond the statement prerequisites. Proof (Appendix C.3):
+Proof (Appendix C.3):
 
 - If $v \neq 0$, Cauchy–Schwarz gives $\|v\| = \int (v/\|v\|) \cdot u\, \mu(du) \le 1$, with equality only if $\mu$ is the point mass at $v/\|v\|$.
 - A point-mass $\mu$ makes $r \equiv 0$, since then $\int \max_A u\, d\mu = \max_A v$. So $V(A) = \max_A v$ is monotone in $A$, and no $A \subset B$ has $A \succ B$.

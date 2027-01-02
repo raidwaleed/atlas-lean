@@ -6,7 +6,7 @@ $$
 R(t) = \{t' \in \mathcal W : t_r = t'_l\}, \qquad U(t) = \{t' \in \mathcal W : t_u = t'_d\}.
 $$
 
-The formulas are those of the language $\mathcal L$ of [associative normal modal logic](../associative-normal-modal-logic.md), the [formulas](../formula-2.md) built from the propositional variables $p_0, p_1, \dots$ by $\bot$, $\neg$, $\vee$ and the [binary diamond](../binary-diamond.md) $\circ$. Write $\top = \neg\bot$, $\varphi \wedge \psi = \neg(\neg\varphi \vee \neg\psi)$ and $\varphi \to \psi = \neg\varphi \vee \psi$, and let $\varphi \hookrightarrow \psi$, $\psi \hookleftarrow \varphi$ and $\Box\varphi$ be the [hooked arrows and the box](hooked-arrows-and-box.md) of formulas $\varphi$ and $\psi$.
+The formulas are those of the language $\mathcal L$ of [associative normal modal logic](../associative-normal-modal-logic.md), the [formulas](../formula-2.md) built from the propositional variables $p_0, p_1, \dots$ by $\bot$, $\neg$, $\vee$ and the [binary diamond](../binary-diamond.md) $\circ$. Write $\top = \neg\bot$, $\varphi \wedge \psi = \neg(\neg\varphi \vee \neg\psi)$ and $\varphi \to \psi = \neg\varphi \vee \psi$, and let $\varphi \hookrightarrow \psi$, $\psi \hookleftarrow \varphi$ and $\Box\varphi$ be the [right hooked arrow](right-hooked-arrow.md), the [left hooked arrow](left-hooked-arrow.md) and the [box](hooked-arrows-and-box.md) of formulas $\varphi$ and $\psi$.
 
 The letters are $x_e = p_0$, $x_o = p_1$, $y_e = p_2$, $y_o = p_3$, $x' = p_4$, $y' = p_5$, and $q_{t_i} = p_{5+i}$ for $1 \le i \le k$. For $t \in \mathcal W$ put
 
@@ -50,7 +50,9 @@ The source's claims beyond the statement above. Definition 3.1 (p. 7) pictures a
 - [Associative normal modal logic](../associative-normal-modal-logic.md)
 - [Formula](../formula-2.md)
 - [Binary Diamond](../binary-diamond.md)
-- [The hooked arrows and the box defined from the binary diamond](hooked-arrows-and-box.md)
+- [The right hooked arrow defined from the binary diamond](right-hooked-arrow.md)
+- [The left hooked arrow defined from the binary diamond](left-hooked-arrow.md)
+- [The box defined from the binary diamond](hooked-arrows-and-box.md)
 
 ## Proof depends on
 

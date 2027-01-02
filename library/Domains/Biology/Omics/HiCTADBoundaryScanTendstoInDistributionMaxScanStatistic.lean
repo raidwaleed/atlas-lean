@@ -1179,8 +1179,8 @@ private lemma paired_path_convergence
   have hdist : TendstoInDistribution (fun k => U (ks k)) atTop id (fun _ => P)
       (ρ : Measure PairedPath) := by
     refine ⟨fun n => (hm (ks n)).aemeasurable, aemeasurable_id, ?_⟩
-    have heq : (⟨(ρ : Measure PairedPath).map id, inferInstance⟩ : ProbabilityMeasure PairedPath) =
-        ρ := Subtype.ext Measure.map_id
+    have heq : ((ρ : Measure PairedPath).map id).toProbabilityMeasure = ρ :=
+      Subtype.ext Measure.map_id
     rw [heq]
     exact hρ
   let ν : ProbabilityMeasure PairedPath := ⟨Q.map V, inferInstance⟩

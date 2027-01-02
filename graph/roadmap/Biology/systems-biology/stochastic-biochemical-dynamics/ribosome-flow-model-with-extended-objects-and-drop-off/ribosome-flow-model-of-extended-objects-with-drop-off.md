@@ -19,9 +19,11 @@ R(t)&=(\lambda_n+\alpha_n)x_n(t).
 
 The derivative at zero is the right derivative. Neither function is constrained at negative times.
 
-## Expansion
+## Remarks
 
 For a reader at any of the last $\ell$ sites, the coverage tested by the hopping flux is beyond the chain, so $f_i(x)=\lambda_i x_i$ there. At site $n$ the output counts both the exit flux $\lambda_n x_n$ and the drop-off flux $\alpha_n x_n$.
+
+The last $\ell - 1$ equations are linear because both fluxes in each of them test coverage beyond the chain. With uniform rates $\lambda_i=\lambda$ and $\alpha_i=\alpha$, at a steady state $e$ we have $\lambda e_{i-1} = (\lambda + \alpha) e_i$ there, which gives the geometric profile. With $\ell = 1$, $\alpha_i = 0$ and $q = r = 1$ the model reduces to the classical ribosome flow model.
 
 ## Sources
 

@@ -17,7 +17,7 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Bohr's power series theorem on the polydisc and the Boas–Khavinson bounds for the Bohr radius
-2. Normalised injective holomorphic maps of the ball in two variables do not form a normal family
+2. Normalised injective holomorphic maps of the unit ball of $\mathbb{C}^2$ into $\mathbb{C}^2$ do not form a normal family
 3. Analytic characterisation of the normalised starlike biholomorphic maps of the ball
 4. Growth theorem for normalised starlike maps of the ball
 5. Covering theorem: the image of a normalised starlike map contains the ball of radius one quarter

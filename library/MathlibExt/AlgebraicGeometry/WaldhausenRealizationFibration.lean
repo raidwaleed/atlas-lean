@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.WaldhausenRowDiagonal
+import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Flags with a family isomorphic to their image form a realization fibration

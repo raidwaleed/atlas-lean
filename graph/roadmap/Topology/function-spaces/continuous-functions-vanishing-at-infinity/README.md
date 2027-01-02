@@ -12,4 +12,4 @@ Outside large compact sets the function is close to $0$. Complex-valued ones on 
 
 ## In Mathlib
 
-- [On an R1 space, extending by zero gives a continuous function on the one-point compactification](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/ContinuousMap/ZeroAtInftyUnitization.lean#L47 "ZeroAtInftyContinuousMap.toOnePoint")
+- [On an R1 space, extending by zero gives a continuous function on the one-point compactification](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/ContinuousMap/ZeroAtInftyUnitization.lean#L50 "ZeroAtInftyContinuousMap.toOnePoint")

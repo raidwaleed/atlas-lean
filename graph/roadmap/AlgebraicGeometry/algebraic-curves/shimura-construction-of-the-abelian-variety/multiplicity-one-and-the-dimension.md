@@ -23,6 +23,26 @@ $\mathrm{End}(A') \otimes \mathbb{Q}$ with $\nu' \circ \xi_n = \theta'(a_n) \cir
 
 The hypotheses on $(A', \nu', \theta')$ are conditions (i) and (ii) of Shimura's Theorem 1.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- item 1: $\theta'(1) = \mathrm{id}_{A'}$, from the case $n = 1$ and the surjectivity of $\nu'$; for $a \in K$ with $\theta'(a) \in \mathrm{End}(A')$, write $a$ as a polynomial over $\mathbb{Q}$ in the $a_n$; then
+  $\theta'(a) \circ \nu'$ is $\nu'$ composed with the corresponding polynomial in the $\xi_n$, which is defined over
+  $\mathbb{Q}$, and the surjectivity of $\nu'$ makes $\theta'(a)$ equal to its Galois conjugates;
+- item 2: $\delta\xi_n(\delta\nu'(w_{\sigma j})) = \delta\nu'(\delta\theta'(a_n)(w_{\sigma j})) = a_n^\sigma \delta\nu'(w_{\sigma j})$,
+  carried to $S_2(\Gamma)$ by $\mu \circ T_n = \delta\xi_n \circ \mu$;
+- item 3: the $f_{\sigma j}$, $1 \le j \le m$, are linearly independent because $\delta\nu'$ is injective, and $m \ge 1$
+  because $\theta'$ is injective, so $A' \neq 0$; it remains that the common eigenfunctions of all $T_n$ in $S_2(\Gamma)$
+  with given eigenvalues form a space of dimension at most one, a step Shimura leaves implicit;
+- for that step, use the action (3.6.1) of the Hecke operators $T_n$ on the $q$-expansions of forms in $M_k(\Gamma_1(N))$
+  with a Dirichlet character, and the resulting identity $a_1(T_n(f)) = a_n(f)$ for the first coefficient (Stein,
+  Lemma 3.22, p. 54);
+- the agreement of Shimura's $T_n$ on $S_2(\Gamma) \subset S_2(\Gamma_1(N))$ with the Hecke operators in Stein's character-space formula, together with the
+  decomposition of $S_2(\Gamma_1(N))$ by characters; with the first-coefficient identity it gives that a common eigenfunction $g$
+  with $g \mid T_n = b_n g$ for all $n$ is $a_1(g) \sum_n b_n e^{2 \pi i n z}$;
+- items 4 and 5 from item 3, scaling $f_{\sigma 1}$ to first coefficient $1$.
+
 ## Depends on
 
 - [Modular curve of a group of level $N$ and its standard model over $\mathbb{Q}$](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/modular-curve-of-a-group-of-level-n.md), for $J$ over $\mathbb{Q}$

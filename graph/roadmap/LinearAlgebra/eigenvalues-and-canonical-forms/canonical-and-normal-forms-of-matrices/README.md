@@ -2,6 +2,9 @@
 
 The Jordan normal form and the real Jordan form, diagonalization and triangularization with the kernels lemma, normal forms of normal and orthogonal matrices, the Smith normal form over a principal ideal domain, and the existence of eigenvalues over an algebraically closed field on which they rest.
 
+Mathematics Subject Classification (MSC2020): 15A21.
+
+- [Matrix similarity, cyclic decompositions and canonical forms under congruence: core results](matrix-similarity-cyclic-core-results.md)
 - [Diagonalization](diagonalization/README.md)
 - [Jordan and real Jordan normal forms](jordan-and-real-jordan-normal-forms/README.md)
 - [Kernels lemma](kernels-lemma-for-coprime-polynomials/README.md)

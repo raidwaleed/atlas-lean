@@ -97,18 +97,11 @@ theorem gammaOf_decomp {P Q D : ℤ} (hD : D ≠ 0) (h : 4 * P ^ 3 - Q ^ 2 = 27 
     have hx : (ℓ : ℤ) ∣ (gammaOf Q D).re := ⟨w.re, by rw [hw]; simp⟩
     have hy : (ℓ : ℤ) ∣ (gammaOf Q D).im := ⟨w.im, by rw [hw]; simp⟩
     simp only [gammaOf] at hx hy
-    have hcop : IsCoprime (ℓ : ℤ) 3 := by
-      rw [Int.isCoprime_iff_gcd_eq_one]
-      have : Nat.Coprime ℓ 3 := (Nat.coprime_primes hℓp Nat.prime_three).mpr (by omega)
-      exact_mod_cast this
+    have hcop : IsCoprime (ℓ : ℤ) 3 :=
+      Nat.isCoprime_iff_coprime.mpr ((Nat.coprime_primes hℓp Nat.prime_three).mpr h3.ne')
     have hDl : (ℓ : ℤ) ∣ D := hcop.dvd_of_dvd_mul_left hy
-    have hQl : (ℓ : ℤ) ∣ Q := by
-      obtain ⟨r, hr⟩ := two_dvd_of_disc h
-      have : (Q + 3 * D) / 2 = r := by omega
-      rw [this] at hx
-      have h2 : (ℓ : ℤ) ∣ Q + 3 * D := hr ▸ dvd_mul_of_dvd_right hx 2
-      have := (Int.dvd_add_right (dvd_mul_of_dvd_right hDl 3)).mp (by simpa [add_comm] using h2)
-      exact this
+    have hQl : (ℓ : ℤ) ∣ Q :=
+      gammaOf_trace Q D (two_dvd_of_disc h) ▸ dvd_sub (dvd_mul_of_dvd_right hx 2) hy
     have hPl : (ℓ : ℤ) ∣ P := by
       have h1 : (ℓ : ℤ) ^ 2 ∣ P ^ 3 := by
         rw [← hN, hw, Eis.norm_mul, show ((ℓ : ℕ) : Eis) = ((ℓ : ℤ) : Eis) from rfl, norm_intCast]
@@ -165,6 +158,11 @@ private noncomputable def lineForm (k : Fin 3) (z : ℂ) : ℝ :=
   | 1 => (Real.sqrt 3 * z.re - z.im) / 2
   | 2 => (Real.sqrt 3 * z.re + z.im) / 2
 
+/-- If `3 r = 4 (u ^ 2 + u v + v ^ 2)` and `4 u ^ 2 < r`, then `r ≤ 4 v ^ 2`. -/
+private lemma le_four_sq_of_not_le {r u v : ℝ} (h : 3 * r = 4 * (u ^ 2 + u * v + v ^ 2))
+    (hu : ¬ r ≤ 4 * u ^ 2) : r ≤ 4 * v ^ 2 := by
+  nlinarith [sq_nonneg (u - v)]
+
 /-- The three lines through `0` at angles `0`, `π / 3` and `2π / 3`: one of them is close to
 `z` when `Im (z ^ 3)` is small. -/
 private lemma exists_line_close (z : ℂ) : ∃ k : Fin 3,
@@ -182,60 +180,24 @@ private lemma exists_line_close (z : ℂ) : ∃ k : Fin 3,
   set L1 := (Real.sqrt 3 * x - y) / 2
   set L2 := (Real.sqrt 3 * x + y) / 2
   set r2 := ‖z‖ ^ 2
-  have p01 : ¬ (4 * L0 ^ 2 < r2 ∧ 4 * L1 ^ 2 < r2) := by
-    rintro ⟨ha, hb⟩
-    have hx : 3 * x ^ 2 = (2 * L1 + L0) ^ 2 := by
-      simp only [L0, L1]; linear_combination (-(x ^ 2)) * h3
-    have huv : (2 * (2 * L1) * L0) ^ 2 < r2 ^ 2 := by nlinarith [sq_nonneg L0, sq_nonneg L1]
-    have hr0 : 0 ≤ r2 := by positivity
-    have : 2 * (2 * L1) * L0 < r2 := by nlinarith [abs_lt_of_sq_lt_sq' huv hr0]
-    nlinarith
-  have p02 : ¬ (4 * L0 ^ 2 < r2 ∧ 4 * L2 ^ 2 < r2) := by
-    rintro ⟨ha, hb⟩
-    have hx : 3 * x ^ 2 = (2 * L2 - L0) ^ 2 := by
-      simp only [L0, L2]; linear_combination (-(x ^ 2)) * h3
-    have huv : (2 * (2 * L2) * L0) ^ 2 < r2 ^ 2 := by nlinarith [sq_nonneg L0, sq_nonneg L2]
-    have hr0 : 0 ≤ r2 := by positivity
-    have : -(2 * (2 * L2) * L0) < r2 := by nlinarith [abs_lt_of_sq_lt_sq' huv hr0]
-    nlinarith
-  have p12 : ¬ (4 * L1 ^ 2 < r2 ∧ 4 * L2 ^ 2 < r2) := by
-    rintro ⟨ha, hb⟩
-    have hx : 3 * r2 = (2 * L1) ^ 2 - (2 * L1) * (2 * L2) + (2 * L2) ^ 2 := by
-      rw [show r2 = x ^ 2 + y ^ 2 from hr]; simp only [L1, L2]
-      linear_combination (-(x ^ 2)) * h3
-    have huv : ((2 * L1) * (2 * L2)) ^ 2 < r2 ^ 2 := by nlinarith [sq_nonneg L1, sq_nonneg L2]
-    have hr0 : 0 ≤ r2 := by positivity
-    have : -((2 * L1) * (2 * L2)) < r2 := by nlinarith [abs_lt_of_sq_lt_sq' huv hr0]
-    nlinarith
+  have h01 : 3 * r2 = 4 * (L0 ^ 2 + L0 * L1 + L1 ^ 2) := by
+    rw [hr]; simp only [L0, L1]; linear_combination (-(x ^ 2)) * h3
+  have h2 : L2 = L0 + L1 := by simp only [L0, L1, L2]; ring
   have key : ∀ (a b c : ℝ), r2 ≤ 4 * b ^ 2 → r2 ≤ 4 * c ^ 2 →
       |a| * r2 ≤ |4 * (a * b * c)| := by
     intro a b c hb hc
-    have hm : r2 / 4 ≤ |b| * |c| := by
-      by_contra h
-      rw [not_le] at h
-      have h0 : 0 ≤ |b| * |c| := by positivity
-      have h1 : (|b| * |c|) ^ 2 = b ^ 2 * c ^ 2 := by rw [mul_pow, sq_abs, sq_abs]
-      have hr0 : 0 ≤ r2 := by positivity
-      nlinarith
-    rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
-    nlinarith [abs_nonneg a]
+    have hm : r2 ≤ |4 * (b * c)| :=
+      (le_abs_self _).trans (sq_le_sq.mp (by nlinarith [sq_nonneg ‖z‖]))
+    rw [show 4 * (a * b * c) = a * (4 * (b * c)) by ring, abs_mul]
+    exact mul_le_mul_of_nonneg_left hm (abs_nonneg a)
   rw [him]
-  by_cases h0 : 4 * L0 ^ 2 < r2
-  · have h1 : r2 ≤ 4 * L1 ^ 2 := not_lt.mp fun h ↦ p01 ⟨h0, h⟩
-    have h2 : r2 ≤ 4 * L2 ^ 2 := not_lt.mp fun h ↦ p02 ⟨h0, h⟩
-    exact ⟨0, key L0 L1 L2 h1 h2⟩
-  · by_cases h1 : 4 * L1 ^ 2 < r2
-    · have h2 : r2 ≤ 4 * L2 ^ 2 := not_lt.mp fun h ↦ p12 ⟨h1, h⟩
-      refine ⟨1, ?_⟩
-      have := key L1 L0 L2 (not_lt.mp h0) h2
-      calc |lineForm 1 z| * r2 = |L1| * r2 := rfl
-        _ ≤ |4 * (L1 * L0 * L2)| := this
-        _ = |4 * (L0 * L1 * L2)| := by ring_nf
-    · refine ⟨2, ?_⟩
-      have := key L2 L0 L1 (not_lt.mp h0) (not_lt.mp h1)
-      calc |lineForm 2 z| * r2 = |L2| * r2 := rfl
-        _ ≤ |4 * (L2 * L0 * L1)| := this
-        _ = |4 * (L0 * L1 * L2)| := by ring_nf
+  by_cases h0 : r2 ≤ 4 * L0 ^ 2
+  · by_cases h1 : r2 ≤ 4 * L1 ^ 2
+    · exact ⟨2, (key L2 L0 L1 h0 h1).trans_eq (by ring_nf)⟩
+    · have h12 := le_four_sq_of_not_le (v := -L2) (by rw [h01, h2]; ring) h1
+      exact ⟨1, (key L1 L0 L2 h0 (by rwa [neg_sq] at h12)).trans_eq (by ring_nf)⟩
+  · have h02 := le_four_sq_of_not_le (v := -L2) (by rw [h01, h2]; ring) h0
+    exact ⟨0, key L0 L1 L2 (le_four_sq_of_not_le h01 h0) (by rwa [neg_sq] at h02)⟩
 
 /-- For `H ≥ 1` and `P ≥ 4H`, the integers `a ∈ [-H,H]` with `|a² - P| ≤ 3H` number at most
 `2 (6H / √P + 1)`. -/
@@ -391,6 +353,31 @@ private lemma toC_pow (z : Eis) (n : ℕ) : toC (z ^ n) = toC z ^ n := by
   | zero => simp [toC, QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
   | succ n ih => rw [pow_succ, toC_mul, ih, pow_succ]
 
+/-- For `s ≥ 1`, `N(c) = s³` and `ζ³ = toC c`, the cube root `ζ` is nonzero and `|ζ|² = s`. -/
+private lemma cubeRoot_ne_zero_and_norm_sq {c : Eis} {s : ℕ} (hs : 1 ≤ s)
+    (hc : c.norm = (s : ℤ) ^ 3) {ζ : ℂ} (hζ : ζ ^ 3 = toC c) : ζ ≠ 0 ∧ ‖ζ‖ ^ 2 = s := by
+  have h : ‖ζ‖ ^ 2 = s := by
+    refine (pow_left_inj₀ (sq_nonneg _) s.cast_nonneg three_ne_zero).mp ?_
+    rw [pow_right_comm, ← _root_.norm_pow, hζ, norm_toC_sq, hc]
+    push_cast; rfl
+  refine ⟨?_, h⟩
+  rintro rfl
+  rw [norm_zero, zero_pow two_ne_zero] at h
+  exact absurd (Nat.cast_eq_zero.mp h.symm) (by omega)
+
+/-- If `|v| = 1`, the real part of `toC κ` times the conjugate of `v` has absolute value at most
+`√N(κ)`. -/
+private lemma abs_re_toC_mul_conj_le {v : ℂ} (hv : ‖v‖ = 1) (κ : Eis) :
+    |(toC κ * (starRingEnd ℂ) v).re| ≤ Real.sqrt κ.norm := by
+  refine (Complex.abs_re_le_norm _).trans_eq ?_
+  rw [_root_.norm_mul, Complex.norm_conj, hv, mul_one, ← norm_toC_sq,
+    Real.sqrt_sq (norm_nonneg _)]
+
+/-- If `s ≥ 0` and `s m² ≤ P`, then `√s m ≤ √P`. -/
+private lemma sqrt_mul_le_sqrt {s m P : ℝ} (hs : 0 ≤ s) (hP : s * m ^ 2 ≤ P) :
+    Real.sqrt s * m ≤ Real.sqrt P :=
+  Real.le_sqrt_of_sq_le (by rwa [mul_pow, Real.sq_sqrt hs])
+
 /-- For `s ≥ 1`, `N(c) = s³` and `ζ³ = toC c`, bound the distance of `toC κ` to one of the three
 lines `lineDir ζ k` for `(a, κ) ∈ pairsFor H c s`. -/
 private lemma pair_geom {H : ℕ} {c : Eis} {s : ℕ} (hs : 1 ≤ s) (hc : c.norm = (s : ℤ) ^ 3) {ζ : ℂ}
@@ -400,19 +387,7 @@ private lemma pair_geom {H : ℕ} {c : Eis} {s : ℕ} (hs : 1 ≤ s) (hc : c.nor
         36 * H * ((s : ℝ) * κ.norm) * Real.sqrt ((s : ℝ) * κ.norm) + 9 * (H : ℝ) ^ 3 +
         9 * ((s : ℝ) * κ.norm) * (H : ℝ) ^ 2) := by
   obtain ⟨ha, hκ0, h2, h3⟩ := hq
-  have hs' : (1 : ℝ) ≤ s := by exact_mod_cast hs
-  have hc0 : toC c ≠ 0 := by
-    intro h0
-    have := norm_toC_sq c
-    rw [h0, norm_zero, hc] at this
-    have : (0 : ℝ) < (s : ℝ) ^ 3 := by positivity
-    push_cast at *; linarith
-  have hζ0 : ζ ≠ 0 := by rintro rfl; simp at hζ; exact hc0 hζ.symm
-  have hζn : ‖ζ‖ ^ 2 = s := by
-    have h1 : (‖ζ‖ ^ 2) ^ 3 = (s : ℝ) ^ 3 := by
-      rw [← pow_mul, show 2 * 3 = 3 * 2 by rfl, pow_mul, ← _root_.norm_pow, hζ, norm_toC_sq c, hc]
-      push_cast; ring
-    exact (pow_left_inj₀ (by positivity) (by positivity) (by norm_num)).mp h1
+  obtain ⟨hζ0, hζn⟩ := cubeRoot_ne_zero_and_norm_sq hs hc hζ
   have hζs : ‖ζ‖ = Real.sqrt s := by
     rw [← hζn, Real.sqrt_sq (norm_nonneg _)]
   set z := ζ * toC κ
@@ -694,13 +669,10 @@ private lemma width_bound {H s P m wv : ℝ} (hH : 1 ≤ H) (hs : 1 ≤ s) (hm :
   have hm0 : 0 < m := by linarith
   have hsm : 0 < s * m ^ 2 := by positivity
   -- the four pieces
-  have q1 : 16 * H / (P * Real.sqrt s) ≤ 16 * H / (s * m ^ 2 * Real.sqrt s) := by
-    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-    exact mul_le_mul_of_nonneg_right hP hrs.le
-  have hsqrtP : Real.sqrt s * m ≤ Real.sqrt P := by
-    rw [show Real.sqrt s * m = Real.sqrt (s * m ^ 2) by
-      rw [Real.sqrt_mul hs0.le, Real.sqrt_sq hm0.le]]
-    exact Real.sqrt_le_sqrt hP
+  have q0 : ∀ X : ℝ, 0 ≤ X → X / (P * Real.sqrt s) ≤ X / (s * m ^ 2 * Real.sqrt s) := fun X hX ↦
+    div_le_div_of_nonneg_left hX (by positivity) (mul_le_mul_of_nonneg_right hP hrs.le)
+  have q1 := q0 (16 * H) (by positivity)
+  have hsqrtP : Real.sqrt s * m ≤ Real.sqrt P := sqrt_mul_le_sqrt hs0.le hP
   have q2 : 6 * Real.sqrt H * Real.sqrt (P * Real.sqrt P) / (P * Real.sqrt s) ≤
       6 * Real.sqrt H / (Real.sqrt (Real.sqrt s * m) * Real.sqrt s) := by
     have hPP : Real.sqrt (P * Real.sqrt P) = P / Real.sqrt (Real.sqrt P) := by
@@ -716,10 +688,7 @@ private lemma width_bound {H s P m wv : ℝ} (hH : 1 ≤ H) (hs : 1 ≤ s) (hm :
       6 * Real.sqrt H / (Real.sqrt (Real.sqrt P) * Real.sqrt s) by field_simp]
     apply div_le_div_of_nonneg_left (by positivity) (by positivity)
     exact mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hsqrtP) hrs.le
-  have q3 : 3 * H * Real.sqrt H / (P * Real.sqrt s) ≤
-      3 * H * Real.sqrt H / (s * m ^ 2 * Real.sqrt s) := by
-    apply div_le_div_of_nonneg_left (by positivity) (by positivity)
-    exact mul_le_mul_of_nonneg_right hP hrs.le
+  have q3 := q0 (3 * H * Real.sqrt H) (by positivity)
   have q4 : 3 * H * Real.sqrt P / (P * Real.sqrt s) ≤ 3 * H / (s * m) := by
     rw [show 3 * H * Real.sqrt P / (P * Real.sqrt s) = 3 * H / (Real.sqrt P * Real.sqrt s) by
       rw [div_eq_div_iff (by positivity) (by positivity)]
@@ -890,33 +859,19 @@ private lemma partB_card {H : ℕ} {c : Eis} {s : ℕ} (hH : 1 ≤ H) (hs : 1 �
     obtain ⟨k, hk⟩ := pair_geom hs hc hζ hpf
     obtain ⟨ha, hκ0, h2, _⟩ := hpf
     set κ := q.2
-    set t := (toC κ * (starRingEnd ℂ) (lineDir ζ k)).re
-    set σ := decide (0 ≤ t)
-    have hre : (toC κ * (starRingEnd ℂ) (e k σ)).re = |t| := by
-      by_cases ht : 0 ≤ t
-      · have hσ : σ = true := by simp only [σ, decide_eq_true_eq]; exact ht
-        rw [hσ, abs_of_nonneg ht]
-        rfl
-      · have hσ : σ = false := by simp only [σ, decide_eq_false_iff_not]; exact ht
-        rw [hσ, abs_of_neg (not_le.mp ht)]
-        change (toC κ * (starRingEnd ℂ) (-lineDir ζ k)).re = -t
-        rw [map_neg, mul_neg, Complex.neg_re]
-    have him : |(toC κ * (starRingEnd ℂ) (e k σ)).im| =
-        |(toC κ * (starRingEnd ℂ) (lineDir ζ k)).im| := by
-      by_cases ht : 0 ≤ t
-      · have hσ : σ = true := by simp only [σ, decide_eq_true_eq]; exact ht
-        rw [hσ]
-        rfl
-      · have hσ : σ = false := by simp only [σ, decide_eq_false_iff_not]; exact ht
-        rw [hσ]
-        change |(toC κ * (starRingEnd ℂ) (-lineDir ζ k)).im| = _
-        rw [map_neg, mul_neg, Complex.neg_im, abs_neg]
+    set t := (toC κ * (starRingEnd ℂ) (lineDir ζ k)).re with ht
+    obtain ⟨σ, hre, him⟩ : ∃ σ, (toC κ * (starRingEnd ℂ) (e k σ)).re = |t| ∧
+        |(toC κ * (starRingEnd ℂ) (e k σ)).im| =
+          |(toC κ * (starRingEnd ℂ) (lineDir ζ k)).im| := by
+      rcases le_total 0 t with h | h
+      · exact ⟨true, (abs_of_nonneg h).symm, rfl⟩
+      · refine ⟨false, ?_, ?_⟩
+        · rw [abs_of_nonpos h, ht, ← Complex.neg_re, ← mul_neg, ← map_neg]; rfl
+        · change |(toC κ * (starRingEnd ℂ) (-lineDir ζ k)).im| = _
+          rw [map_neg, mul_neg, Complex.neg_im, abs_neg]
     set T := ⌊|t|⌋₊
     have hN1 := one_le_norm hκ0
-    have htN : |t| ≤ Real.sqrt κ.norm := by
-      rw [← norm_toC_eq]
-      calc |t| ≤ ‖toC κ * (starRingEnd ℂ) (lineDir ζ k)‖ := Complex.abs_re_le_norm _
-        _ = ‖toC κ‖ := by rw [_root_.norm_mul, Complex.norm_conj, norm_lineDir hζ0, mul_one]
+    have htN : |t| ≤ Real.sqrt κ.norm := abs_re_toC_mul_conj_le (norm_lineDir hζ0 k) κ
     have hNbound : (κ.norm : ℝ) ≤ 4 * (H : ℝ) ^ 2 / s := by
       rw [le_div_iff₀ (by linarith)]
       have h2' := (abs_le.mp h2).1
@@ -939,14 +894,8 @@ private lemma partB_card {H : ℕ} {c : Eis} {s : ℕ} (hH : 1 ≤ H) (hs : 1 �
     have hT1 : (T : ℝ) ≤ |t| := Nat.floor_le (abs_nonneg _)
     have hT2 : |t| ≤ T + 1 := (Nat.lt_floor_add_one _).le
     -- the norm is at least `max T 1` squared
-    have hNT : max (T : ℝ) 1 ^ 2 ≤ κ.norm := by
-      rcases le_total (T : ℝ) 1 with h | h
-      · rw [max_eq_right h]; linarith
-      · rw [max_eq_left h]
-        have : |t| ^ 2 ≤ κ.norm := by
-          have := Real.sq_sqrt (show (0 : ℝ) ≤ κ.norm by linarith)
-          nlinarith [abs_nonneg t, Real.sqrt_nonneg (κ.norm : ℝ)]
-        nlinarith
+    have hNT : max (T : ℝ) 1 ^ 2 ≤ κ.norm :=
+      (Real.le_sqrt' (by positivity)).mp (max_le (hT1.trans htN) (Real.one_le_sqrt.mpr hN1))
     have hw := width_bound hH1 hs1 (le_max_right (T : ℝ) 1)
       (show (s : ℝ) * max (T : ℝ) 1 ^ 2 ≤ s * κ.norm by nlinarith) hk
     refine Finset.mem_biUnion.mpr ⟨(k, σ, T), ?_, ?_⟩
@@ -988,31 +937,14 @@ private lemma partB_card {H : ℕ} {c : Eis} {s : ℕ} (hH : 1 ≤ H) (hs : 1 �
       obtain ⟨_, hκ0, _, _⟩ := hV q hqV
       have hcard := card_a_le hbig hH
       have hN1 := one_le_norm hκ0
-      have hNT : (s : ℝ) * max (T : ℝ) 1 ^ 2 ≤ s * q.2.norm := by
-        apply mul_le_mul_of_nonneg_left _ (by linarith)
-        rcases le_total (T : ℝ) 1 with h | h
-        · rw [max_eq_right h]; linarith
-        · rw [max_eq_left h]
-          have hre : |(toC q.2 * (starRingEnd ℂ) (e k σ)).re| ≤ Real.sqrt q.2.norm := by
-            rw [← norm_toC_eq]
-            calc _ ≤ ‖toC q.2 * (starRingEnd ℂ) (e k σ)‖ := Complex.abs_re_le_norm _
-              _ = ‖toC q.2‖ := by rw [_root_.norm_mul, Complex.norm_conj, he, mul_one]
-          have h0 : (0 : ℝ) ≤ T := Nat.cast_nonneg _
-          have hsq := Real.sq_sqrt (show (0 : ℝ) ≤ q.2.norm by linarith)
-          have : (T : ℝ) ≤ Real.sqrt q.2.norm := h1.trans ((le_abs_self _).trans hre)
-          nlinarith [Real.sqrt_nonneg (q.2.norm : ℝ)]
-      have hP0 : 0 < (s : ℝ) * q.2.norm := by
-        have : (0 : ℝ) < 4 * H := by linarith
-        linarith
-      have hsP : Real.sqrt s * max (T : ℝ) 1 ≤ Real.sqrt ((s : ℝ) * q.2.norm) := by
-        rw [show Real.sqrt s * max (T : ℝ) 1 = Real.sqrt (s * max (T : ℝ) 1 ^ 2) by
-          rw [Real.sqrt_mul (by linarith), Real.sqrt_sq (by positivity)]]
-        exact Real.sqrt_le_sqrt hNT
+      have hNT : (s : ℝ) * max (T : ℝ) 1 ^ 2 ≤ s * q.2.norm :=
+        mul_le_mul_of_nonneg_left ((Real.le_sqrt' (by positivity)).mp
+          (max_le (h1.trans ((le_abs_self _).trans (abs_re_toC_mul_conj_le (he k σ) q.2)))
+            (Real.one_le_sqrt.mpr hN1))) (by linarith)
+      have hP0 : 0 < (s : ℝ) * q.2.norm := by positivity
+      have hsP := sqrt_mul_le_sqrt (by linarith) hNT
       have hsH : 2 * Real.sqrt H ≤ Real.sqrt ((s : ℝ) * q.2.norm) := by
-        rw [show 2 * Real.sqrt H = Real.sqrt (4 * H) by
-          rw [Real.sqrt_mul (by norm_num), show Real.sqrt 4 = 2 by
-            rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]]]
-        exact Real.sqrt_le_sqrt hbig
+        rw [mul_comm]; exact sqrt_mul_le_sqrt (by linarith) (by linarith)
       have hsqH : 0 < Real.sqrt (H : ℝ) := Real.sqrt_pos.mpr (by linarith)
       refine le_min (hcard.trans ?_) (hcard.trans ?_)
       · gcongr
@@ -1095,13 +1027,7 @@ theorem pairsFor_card : ∃ K : ℝ, ∀ (H : ℕ) (c : Eis) (s : ℕ), 1 ≤ H 
   have hH1 : (1 : ℝ) ≤ H := by exact_mod_cast hH
   have hs1 : (1 : ℝ) ≤ s := by exact_mod_cast hs
   obtain ⟨ζ, hζ⟩ := IsAlgClosed.exists_pow_nat_eq (toC c) (by norm_num : 0 < 3)
-  have hζ0 : ζ ≠ 0 := by
-    rintro rfl
-    have h1 := norm_toC_sq c
-    rw [← hζ, hc] at h1
-    simp at h1
-    have : (0 : ℝ) < (s : ℝ) ^ 3 := by positivity
-    linarith
+  have hζ0 := (cubeRoot_ne_zero_and_norm_sq hs hc hζ).1
   set Vf := (pairsFor_finite H c hs).toFinset
   have hVf : ∀ q ∈ Vf, q ∈ pairsFor H c s := fun q hq ↦ (Set.Finite.mem_toFinset _).mp hq
   rw [Set.ncard_eq_toFinset_card _ (pairsFor_finite H c hs)]

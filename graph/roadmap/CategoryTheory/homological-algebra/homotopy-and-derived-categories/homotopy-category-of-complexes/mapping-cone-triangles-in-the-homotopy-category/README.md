@@ -12,4 +12,4 @@ For the identity map, the cone is contractible. The resulting triangle therefore
 
 ## In Mathlib
 
-- [A triangle from a degreewise split short complex (`CochainComplex.trianglehOfDegreewiseSplit`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomotopyCategory/DegreewiseSplit.lean#L77 "CochainComplex.trianglehOfDegreewiseSplit")
+- [A triangle from a degreewise split short complex (`CochainComplex.trianglehOfDegreewiseSplit`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HomotopyCategory/DegreewiseSplit.lean#L80 "CochainComplex.trianglehOfDegreewiseSplit")

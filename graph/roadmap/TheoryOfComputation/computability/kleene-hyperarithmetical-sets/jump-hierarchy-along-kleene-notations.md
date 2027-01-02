@@ -6,20 +6,19 @@ The family of sets $H_a\subseteq\mathbb N$, indexed by $a\in O$, is defined by
 recursion on $|a|_O$:
 
 - $H_1=\varnothing$.
-- For $2^b\in O$, $H_{2^b}$ is the [Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
+- For $b\in O$, $H_{2^b}$ is the [Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
   of $H_b$.
 - For $3\cdot5^e\in O$, $H_{3\cdot5^e}=\{\langle x,n\rangle : n\in\mathbb N,\ x\in H_{\varphi_e(n)}\}$,
-  where $\varphi_e$ is the total increasing sequence of notations specified
-  by the limit code.
+  where $\varphi_e$ is the total sequence of notations, increasing in the
+  order $<_O$, specified by the limit code.
 
-The last clause joins the sets along the sequence given by the notation. It
+For a natural number $a\notin O$ the convention is $H_a=\varnothing$.
+
+## Remarks
+
+The source's claims beyond the statement above. The limit clause joins the sets along the sequence given by the notation. It
 does not take an unordered union or require the resulting sets themselves to
-agree for different notations of the same ordinal.
-
-## Depends on
-
-- [Kleene's system of ordinal notations](kleene-ordinal-notations.md)
-- [The Turing jump](../../degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
+agree for different notations of the same ordinal. These remarks are not part of the formal statement.
 
 ## Sources
 

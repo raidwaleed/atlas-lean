@@ -23,26 +23,29 @@ private def triangle : Edges := [(1, 0), (1, 2), (2, 0)]
 private def rows : List Row := [(0, 4, 0), (1, 4, 1), (2, 4, 2)]
 
 -- The copy need not be induced; the orientation of the listed edge is immaterial.
-example : verify 3 path (bitEncode (3, triangle), bitEncode (triangle, rows)) = true := by
-  rw [verify_eq (bitDecode_bitEncode (3, triangle)) (bitDecode_bitEncode (triangle, rows))]
-  decide
+example : check 3 path 3 triangle rows = true := by decide
 
 -- Interleaved blocks and a pattern with an isolated vertex.
-example : check 4 path 8 [(0, 2), (2, 4), (1, 3), (3, 5)] [(0, 2), (2, 4), (1, 3), (3, 5)]
+example : check 4 path 8 [(0, 2), (2, 4), (1, 3), (3, 5)]
     [(0, 0, 0), (1, 1, 0), (2, 0, 1), (3, 1, 1),
      (4, 0, 2), (5, 1, 2), (6, 0, 3), (7, 1, 3)] = true := by decide
 
 -- Missing edge, missing position, repeated vertex, and two incomplete blocks.
-example : check 3 path 3 [(0, 1)] [(0, 1)] rows = false := by decide
-example : check 3 path 3 triangle triangle [(0, 4, 0), (1, 4, 1), (2, 4, 1)] = false := by decide
-example : check 3 path 3 triangle triangle [(0, 4, 0), (1, 4, 1), (1, 4, 2)] = false := by decide
-example : check 3 path 3 triangle triangle [(0, 4, 0), (1, 4, 1), (2, 5, 2)] = false := by decide
+example : check 3 path 3 [(0, 1)] rows = false := by decide
+example : check 3 path 3 triangle [(0, 4, 0), (1, 4, 1), (2, 4, 1)] = false := by decide
+example : check 3 path 3 triangle [(0, 4, 0), (1, 4, 1), (1, 4, 2)] = false := by decide
+example : check 3 path 3 triangle [(0, 4, 0), (1, 4, 1), (2, 5, 2)] = false := by decide
 
--- Empty packing, reverse duplicate, and undecodable inputs.
-example : check 3 path 0 [] [] [] = false := by decide
-example : check 3 path 3 ((0, 1) :: triangle) ((0, 1) :: triangle) rows = false := by decide
-example : verify 3 path ([true], bitEncode (triangle, rows)) = false := by decide
-example : verify 3 path (bitEncode (3, triangle), [true]) = false := by decide
+-- Empty packing, duplicate edges in either orientation, loop and out-of-range endpoint.
+example : check 3 path 0 [] [] = false := by decide
+example : check 3 path 3 ((0, 1) :: triangle) rows = false := by decide
+example : check 3 path 3 ((1, 0) :: triangle) rows = false := by decide
+example : check 3 path 3 ((1, 1) :: triangle) rows = false := by decide
+example : check 3 path 3 ((0, 3) :: triangle) rows = false := by decide
+
+-- Undecodable instance and certificate.
+example : perfectHPackingDec 3 path [true] = false := by rfl
+example : bitDecode (α := List Row) [true] = none := by decide
 
 example (m : ℕ) (hs : List (ℕ × ℕ)) (hH : ValidPattern m hs) :
     perfectHPackingDec m hs ∈ Cslib.Complexity.NP := perfectHPacking_mem_NP m hs hH

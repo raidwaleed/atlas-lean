@@ -6,13 +6,11 @@ $$
 (t,u(t))\in U \qquad\text{and}\qquad u'(t)=f(t,u(t)).
 $$
 
-## Depends on
+## Remarks
 
-- [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
+The statement uses:
+
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Sources
 

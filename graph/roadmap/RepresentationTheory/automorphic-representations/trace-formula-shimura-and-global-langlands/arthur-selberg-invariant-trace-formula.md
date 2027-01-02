@@ -12,7 +12,7 @@ where:
 
 - $\mathcal{L}$ is the finite set of Levi subgroups of $G$ containing $M_0$;
 - on the **geometric side**, $S$ is a sufficiently large finite set of places (depending on the support of $f$), $a^M(S, \gamma)$ are global coefficients (reducing to volumes $\mathrm{vol}(M_\gamma(K) \backslash M_\gamma(\mathbb{A}_K)^1)$ for elliptic regular semisimple $\gamma$), and $I_M(\gamma, f)$ are Arthur's invariant weighted orbital integrals;
-- on the **spectral side**, the sum over $t \ge 0$ decomposes by the norm of the imaginary part of the archimedean infinitesimal character, $a^M(\pi)$ are global spectral coefficients built from discrete-spectrum multiplicities and logarithmic derivatives of intertwining operators, and $I_M(\pi, f)$ are Arthur's invariant weighted characters (reducing for $M = G$ to the discrete-spectrum trace $\sum_{\pi} m_{\mathrm{disc}}(\pi) \mathrm{Tr} \pi(f)$).
+- on the **spectral side**, the sum over $t \ge 0$ decomposes by the norm of the imaginary part of the archimedean infinitesimal character, $a^M(\pi)$ are global spectral coefficients built from discrete-spectrum multiplicities and logarithmic derivatives of intertwining operators, and $I_M(\pi, f)$ are Arthur's invariant weighted characters.
 
 ## Expansion
 

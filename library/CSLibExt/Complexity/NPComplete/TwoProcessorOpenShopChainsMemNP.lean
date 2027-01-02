@@ -10,11 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TwoProcessorOpenShopChainsDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Order.Interval.Set.Disjoint
 import Mathlib.Tactic.FinCases
@@ -34,14 +32,12 @@ arcs thus rules out cycles without computing a transitive closure.
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopChains
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open DecodedInputTests
 open NoWaitFlowShopScheduling (IsOpenShopSchedule taskLength)
 
 private abbrev Row := (ℕ × ℕ) × (ℕ × ℕ)
 private abbrev Arc := ℕ × ℕ
-private abbrev Bits := List Bool
 
 private def row (c : List Row) (j : ℕ) : Row := c.getD j ((0, 0), (0, 0))
 
@@ -63,7 +59,7 @@ private def respects (c : List Row) (e : Arc) : Bool :=
 
 private def uniqueEnds (a b : Arc) : Bool := decide (a.1 ≠ b.1 ∧ a.2 ≠ b.2)
 
-private def Checks (i : TwoProcessorOpenShopChainsInstance) (c : List Row) : Prop :=
+private abbrev Checks (i : TwoProcessorOpenShopChainsInstance) (c : List Row) : Prop :=
   i.1.1 = 2 ∧ 0 < i.1.2.2 ∧ i.1.2.1.length = c.length ∧
     (∀ j : Fin i.1.2.1.length, fits i.1.2.2 (i.1.2.1.get j) (row c j) = true) ∧
     c.Pairwise (fun r s => separate r s = true) ∧
@@ -193,133 +189,33 @@ private theorem complete {i : TwoProcessorOpenShopChainsInstance} (hw : WellForm
 
 /-! ### Polynomial-time checks on job and arc indices -/
 
--- Canonicalize before applying the raw range map: list elements can have noncanonical encodings.
-private theorem indices {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} (hl : Reads l) (hc : PolyCanonical β) :
-    Reads (fun x => List.range (l x).length) := by
-  obtain ⟨F, hf, he⟩ := hl
-  obtain ⟨C, hc, hC⟩ := polyCanonical_list hc
-  obtain ⟨G, hg, hG⟩ := PolyRaw.rangeLength (α := β)
-  refine ⟨_, (hf.comp hc).comp hg, fun h => ?_⟩
-  rw [Function.comp_apply, Function.comp_apply, hC _ _ (he h), hG, bitDecode_bitEncode]
-
-private theorem pairwisePoly {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} {p : β → β → Prop} (hl : Reads l) (hc : PolyCanonical β) (d : β)
-    (hp : ∀ {u v : (α × ℕ) × ℕ → β}, Reads u → Reads v →
-      DecodedInputTests.Checks (fun z => p (u z) (v z))) :
-    DecodedInputTests.Checks (fun x => (l x).Pairwise p) := by
-  have iff (a : List β) : a.Pairwise p ↔ ∀ i ∈ List.range a.length, ∀ j ∈ List.range a.length,
-      i < j → p (a.getD i d) (a.getD j d) := by
-    simp only [List.pairwise_iff_getElem, List.mem_range]
-    constructor
-    · intro h i hi j hj hij
-      rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
-      exact h i j hi hj hij
-    · intro h i j hi hj hij
-      rw [List.getElem_eq_getD d, List.getElem_eq_getD d]
-      exact h i hi j hj hij
-  simp only [iff]
-  apply Checks.all (indices hl hc)
-  apply Checks.all (indices hl hc).lift
-  apply Checks.imp (Checks.lt Reads.self.fst.snd Reads.self.snd)
-  exact hp (Decoded.Readable.get hl.lift.lift Reads.self.fst.snd d)
-    (Decoded.Readable.get hl.lift.lift Reads.self.snd d)
-
-private theorem apartPoly {α : Type} [BitstringEncoding α] {u v : α → ℕ × ℕ}
-    (hu : Reads u) (hv : Reads v) :
-    DecodedInputTests.Checks (fun x => apart (u x) (v x) = true) := by
-  simp only [apart, decide_eq_true_eq]
-  exact ((Checks.lt hu.fst hv.fst).and (Decoded.Test.le hu.snd hv.fst)).or
-    ((Checks.lt hv.fst hu.fst).and (Decoded.Test.le hv.snd hu.fst))
+attribute [local fun_prop] PolyRaw.le PolyRaw.listPairwise
 
 private theorem checkPoly :
-    DecodedInputTests.Checks (fun z : TwoProcessorOpenShopChainsInstance × List Row =>
-      Checks z.1 z.2) := by
-  have h : Reads (fun z : TwoProcessorOpenShopChainsInstance × List Row => z) := Reads.self
-  have jobs := h.fst.fst.snd.fst
-  have d := h.fst.fst.snd.snd
-  have c := h.snd
-  have arc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
-  unfold Checks
-  apply Checks.and (Checks.eq h.fst.fst.fst (.const 2))
-  apply Checks.and (Checks.lt (.const 0) d)
-  apply Checks.and (Checks.lengthEq jobs (Decoded.Readable.len c))
-  refine Checks.and ?_ (Checks.and ?_ (Checks.and ?_ ?_))
-  · have jobs_eq (xs : List (List ℕ)) (t : List Row) (b : ℕ) :
-        (∀ j : Fin xs.length, fits b (xs.get j) (row t j) = true) ↔
-          ∀ j ∈ List.range xs.length, fits b (xs.getD j []) (row t j) = true := by
-      simp only [List.mem_range, Fin.forall_iff, List.get_eq_getElem]
-      exact forall_congr' fun j => forall_congr' fun hj => by rw [List.getD_eq_getElem _ _ hj]
-    simp only [jobs_eq]
-    apply Checks.all (indices jobs (polyCanonical_list polyCanonical_nat))
-    simp only [fits, decide_eq_true_eq]
-    have j : Reads (fun z : (TwoProcessorOpenShopChainsInstance × List Row) × ℕ => z.2) :=
-      Reads.self.snd
-    have a := Decoded.Readable.get jobs.lift j []
-    have r := Decoded.Readable.get c.lift j ((0, 0), (0, 0))
-    apply Checks.and (Checks.lengthEq a (.const 2))
-    apply Checks.and (Checks.eq (Decoded.Readable.add r.fst.fst
-      (Decoded.Readable.get a (Reads.const 0) 0)) r.fst.snd)
-    apply Checks.and (Checks.eq (Decoded.Readable.add r.snd.fst
-      (Decoded.Readable.get a (Reads.const 1) 0)) r.snd.snd)
-    apply Checks.and (Decoded.Test.le r.fst.snd d.lift)
-    apply Checks.and (Decoded.Test.le r.snd.snd d.lift)
-    exact Checks.or (Decoded.Test.le r.fst.snd r.fst.fst) (Checks.or
-      (Decoded.Test.le r.fst.snd r.snd.fst) (Checks.or (Decoded.Test.le r.snd.snd r.fst.fst)
-        (Decoded.Test.le r.snd.snd r.snd.fst)))
-  · apply pairwisePoly c (polyCanonical_prod arc arc) ((0, 0), (0, 0))
-    intro u v hu hv
-    simp only [separate, Bool.and_eq_true]
-    exact (apartPoly hu.fst hv.fst).and (apartPoly hu.snd hv.snd)
-  · apply pairwisePoly h.fst.snd arc (0, 0)
-    intro u v hu hv
-    simp only [uniqueEnds, decide_eq_true_eq]
-    exact (Checks.eq hu.fst hv.fst).not.and (Checks.eq hu.snd hv.snd).not
-  · simp only [respects, precedes, Bool.and_eq_true, decide_eq_true_eq]
-    apply Checks.all h.fst.snd
-    have e : Reads (fun z : (TwoProcessorOpenShopChainsInstance × List Row) × Arc => z.2) :=
-      Reads.self.snd
-    have r := Decoded.Readable.get c.lift e.fst ((0, 0), (0, 0))
-    have s := Decoded.Readable.get c.lift e.snd ((0, 0), (0, 0))
-    have len := Decoded.Readable.len c
-    apply Checks.and ((Checks.lt e.fst (Decoded.Readable.lift len)).and
-      (Checks.lt e.snd (Decoded.Readable.lift len)))
-    apply Checks.and (Checks.lt r.fst.fst s.fst.fst)
-    exact Checks.and (Decoded.Test.le r.fst.snd s.fst.fst) (Checks.and
-      (Decoded.Test.le r.fst.snd s.snd.fst) (Checks.and (Decoded.Test.le r.snd.snd s.fst.fst)
-        (Decoded.Test.le r.snd.snd s.snd.fst)))
-
--- Run the decoded predicate directly on the examples.
-private def verify (z : Bits × Bits) : Bool :=
-  match bitDecode (α := TwoProcessorOpenShopChainsInstance) z.1, bitDecode (α := List Row) z.2 with
-  | some i, some c => by
-    letI : Decidable (Checks i c) := by unfold Checks; infer_instance
-    exact decide (Checks i c)
-  | _, _ => false
-
-private theorem verify_iff {x w : Bits} {i : TwoProcessorOpenShopChainsInstance} {c : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    verify (x, w) = true ↔ Checks i c := by
-  simp [verify, hx, hw]
+    PolyRaw (fun z : TwoProcessorOpenShopChainsInstance × List Row => decide (Checks z.1 z.2)) := by
+  have jobs_eq (xs : List (List ℕ)) (t : List Row) (b : ℕ) :
+      decide (∀ j : Fin xs.length, fits b (xs.get j) (row t j) = true) =
+        (List.range xs.length).all (fun j => fits b (xs.getD j []) (row t j)) := by
+    rw [Bool.eq_iff_iff, decide_eq_true_eq, List.all_eq_true]
+    simp only [List.mem_range, Fin.forall_iff, List.get_eq_getElem]
+    exact forall_congr' fun j => forall_congr' fun hj => by rw [List.getD_eq_getElem _ _ hj]
+  simp only [Checks, Bool.decide_and, jobs_eq, List.decide_forall_mem, Bool.decide_coe]
+  unfold fits separate apart uniqueEnds respects precedes row
+  simp only [ne_eq, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-! ### Certificate size and NP membership -/
 
-private theorem certLength {x : Bits} {i : TwoProcessorOpenShopChainsInstance} {c : List Row}
-    (hx : bitDecode x = some i) (hc : Checks i c) :
-    (bitEncode c).length ≤ x.length * (18 * x.length + 9) := by
+open Cslib.Complexity.PolyTimeKit in
+private theorem certLength {i : TwoProcessorOpenShopChainsInstance} {c : List Row}
+    (hc : Checks i c) :
+    (bitEncode c).length ≤ (bitEncode i).length * (18 * (bitEncode i).length + 9) := by
   obtain ⟨-, -, hl, hf, -⟩ := hc
-  have bounds : c.length ≤ x.length ∧ i.1.2.2.size ≤ x.length := by
-    obtain ⟨shop, arcs, rfl, hs, -⟩ := decoded_pair_parts hx
-    obtain ⟨m, rest, rfl, -, hr⟩ := decoded_pair_parts hs
-    obtain ⟨jobs, d, rfl, hj, hd⟩ := decoded_pair_parts hr
-    have hn : decodeNat d = i.1.2.2 := Option.some.inj hd
-    have hsize := Cslib.Complexity.FramedCNF.length_normalizeNat_le d
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hn,
-      BinaryNatEncoding.length_encodeNat] at hsize
-    refine ⟨hl.symm.le.trans ((decoded_list_length_le hj).trans ?_), hsize.trans ?_⟩ <;>
-      simp only [List.length_append, length_delimit] <;> omega
-  refine le_trans (Cslib.Complexity.PolyTimeKit.length_bitEncode_list_le
-    (m := 9 * x.length + 4) ?_) ?_
+  have bounds : c.length ≤ (bitEncode i).length ∧ i.1.2.2.size ≤ (bitEncode i).length := by
+    have := PolyRaw.length_le_encode_list i.1.2.1
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    omega
+  refine le_trans (length_bitEncode_list_le (m := 9 * (bitEncode i).length + 4) ?_) ?_
   · intro r h
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp h
     have f := hf ⟨j, by omega⟩
@@ -329,8 +225,8 @@ private theorem certLength {x : Bits} {i : TwoProcessorOpenShopChainsInstance} {
     have e₀ := hsize c[j].1.2 (by omega)
     have s₁ := hsize c[j].2.1 (by omega)
     have e₁ := hsize c[j].2.2 (by omega)
-    rw [Cslib.Complexity.PolyTimeKit.length_bitEncode_prod,
-      BinaryNatEncoding.bitEncode_pair_nat_length, BinaryNatEncoding.bitEncode_pair_nat_length]
+    rw [length_bitEncode_prod, BinaryNatEncoding.bitEncode_pair_nat_length,
+      BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
   · apply Nat.mul_le_mul bounds.1
     omega
@@ -339,19 +235,24 @@ private theorem certLength {x : Bits} {i : TwoProcessorOpenShopChainsInstance} {
 certificate checkable in polynomial time. -/
 public theorem twoProcessorOpenShopChains_mem_NP :
     twoProcessorOpenShopChainsDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hi : PolyDecodable TwoProcessorOpenShopChainsInstance := polyDecodable_prod
-    (polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list (polyDecodable_list hn)) hn))
-    (polyDecodable_list hp)
-  have hw : PolyDecodable (List Row) := polyDecodable_list (polyDecodable_prod hp hp)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ TwoProcessorOpenShopChainsFeasible i)
-    (check := Checks) hi hw (Polynomial.X * (Polynomial.C 18 * Polynomial.X + Polynomial.C 9))
-    (fun x => ?_) checkPoly (fun _ _ h => sound h) (fun x i hx h => ?_)
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have ci : PolyCanonical TwoProcessorOpenShopChainsInstance := polyCanonical_prod
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list (polyCanonical_list cn)) cn))
+    (polyCanonical_list cp)
+  have dn := polyDecodable_nat
+  have dp := polyDecodable_prod dn dn
+  have di : PolyDecodable TwoProcessorOpenShopChainsInstance := polyDecodable_prod
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list (polyDecodable_list dn)) dn))
+    (polyDecodable_list dp)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ TwoProcessorOpenShopChainsFeasible i)
+    ci di (polyCanonical_list (polyCanonical_prod cp cp))
+    (polyDecodable_list (polyDecodable_prod dp dp))
+    (fun x => ?_) checkPoly (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.X * (Polynomial.C 18 * Polynomial.X + Polynomial.C 9)) (fun i h => ?_)
   · cases hx : bitDecode (α := TwoProcessorOpenShopChainsInstance) x <;>
       simp [twoProcessorOpenShopChainsDec, hx]
   · obtain ⟨c, hc⟩ := complete h.1 h.2
-    exact ⟨c, hc, by simpa using certLength hx hc⟩
+    exact ⟨c, decide_eq_true hc, by simpa using certLength hc⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorOpenShopChains

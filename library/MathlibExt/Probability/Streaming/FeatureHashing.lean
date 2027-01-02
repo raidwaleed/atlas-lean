@@ -11,7 +11,6 @@ module
 public import MathlibExt.Probability.Streaming.AMSSketch
 public import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -128,109 +127,6 @@ private theorem pairwise_of_four (hfour : FourWiseIndependent ε μ) :
   exact h.indepFun (i := ⟨j, by simp⟩) (j := ⟨k, by simp⟩)
     (fun hh => hjk (congrArg Subtype.val hh))
 
--- 4 distinct signs have a product of mean `0`: polarization of the moment of order 4 of
--- `ε a + ε b + ε c + ε e`, which the variance of the AMS estimator gives.
-private theorem integral_four_distinct [IsProbabilityMeasure μ] (hε : ∀ j, Measurable (ε j))
-    (hsign : ∀ j ω, ε j ω = 1 ∨ ε j ω = -1) (hmean : ∀ j, μ[ε j] = 0)
-    (hfour : FourWiseIndependent ε μ) {a b c e : Fin d} (hab : a ≠ b) (hac : a ≠ c)
-    (hae : a ≠ e) (hbc : b ≠ c) (hbe : b ≠ e) (hce : c ≠ e) :
-    ∫ ω, ε a ω * ε b ω * ε c ω * ε e ω ∂μ = 0 := by
-  classical
-  set T : Finset (Fin d) := {a, b, c, e} with hT
-  have hTcard : T.card = 4 := by
-    rw [hT, Finset.card_insert_of_notMem (by simp [hab, hac, hae]),
-      Finset.card_insert_of_notMem (by simp [hbc, hbe]), Finset.card_pair hce]
-  set w : Fin d → ℝ := fun t => if t ∈ T then 1 else 0 with hw
-  have hsumw : ∀ ω, ∑ t, w t * ε t ω = ε a ω + ε b ω + ε c ω + ε e ω := by
-    intro ω
-    simp only [hw, ite_mul, one_mul, zero_mul, Finset.sum_ite_mem, Finset.univ_inter, hT]
-    rw [Finset.sum_insert (by simp [hab, hac, hae]), Finset.sum_insert (by simp [hbc, hbe]),
-      Finset.sum_pair hce]
-    ring
-  have hw01 : ∀ t, w t * w t = w t := fun t => by simp only [hw]; split_ifs <;> norm_num
-  have h4 : ∑ t, w t = 4 := by
-    simp only [hw]
-    rw [Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter, hTcard]
-    norm_num
-  have hsq : ∑ t, w t ^ 2 = 4 := by simp_rw [sq, hw01]; exact h4
-  have hoff : ∑ t, ∑ u ∈ Finset.univ.erase t, w t ^ 2 * w u ^ 2 = 12 := by
-    have : ∀ t, ∑ u ∈ Finset.univ.erase t, w t ^ 2 * w u ^ 2 = w t * 4 - w t := fun t => by
-      simp_rw [sq, hw01]
-      rw [← Finset.mul_sum, Finset.sum_erase_eq_sub (Finset.mem_univ t), h4, mul_sub, hw01]
-    simp_rw [this]
-    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, h4]
-    norm_num
-  -- the moment of order 4 of the sum
-  have hX : Measurable fun ω => (∑ t, w t * ε t ω) ^ 2 :=
-    (Finset.measurable_fun_sum _ fun t _ => measurable_const.mul (hε t)).pow_const 2
-  have hbound : ∀ ω, |(∑ t, w t * ε t ω) ^ 2| ≤ 16 := by
-    intro ω
-    rw [hsumw]
-    rcases hsign a ω with h1 | h1 <;> rcases hsign b ω with h2 | h2 <;>
-      rcases hsign c ω with h3 | h3 <;> rcases hsign e ω with h4 | h4 <;>
-      rw [h1, h2, h3, h4] <;> norm_num
-  have hL2 : MemLp (fun ω => (∑ t, w t * ε t ω) ^ 2) 2 μ :=
-    MemLp.of_bound hX.aestronglyMeasurable 16 (Filter.Eventually.of_forall fun ω => by
-      simpa [Real.norm_eq_abs] using hbound ω)
-  have hvar := variance_sq_weightedSum hε hsign hmean hfour w
-  rw [variance_eq_sub hL2, integral_sq_weightedSum hε hsign hmean hfour w, hsq, hoff] at hvar
-  have h40 : ∫ ω, (ε a ω + ε b ω + ε c ω + ε e ω) ^ 4 ∂μ = 40 := by
-    have : ∀ ω, ((fun ω => (∑ t, w t * ε t ω) ^ 2) ^ 2) ω =
-        (ε a ω + ε b ω + ε c ω + ε e ω) ^ 4 := fun ω => by
-      simp only [Pi.pow_apply, hsumw]; ring
-    simp only [Pi.pow_apply] at this
-    rw [← integral_congr_ae (Filter.Eventually.of_forall this)]
-    simp only [Pi.pow_apply] at hvar
-    linarith
-  -- the power 4 of a sum of 4 signs
-  have hpoly : ∀ ω, (ε a ω + ε b ω + ε c ω + ε e ω) ^ 4 =
-      40 + 32 * (ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω + ε b ω * ε c ω +
-        ε b ω * ε e ω + ε c ω * ε e ω) + 24 * (ε a ω * ε b ω * ε c ω * ε e ω) := by
-    intro ω
-    rcases hsign a ω with h1 | h1 <;> rcases hsign b ω with h2 | h2 <;>
-      rcases hsign c ω with h3 | h3 <;> rcases hsign e ω with h4 | h4 <;>
-      rw [h1, h2, h3, h4] <;> norm_num
-  have hpair := pairwise_of_four hfour
-  have two := fun {u v : Fin d} (huv : u ≠ v) => integral_two (μ := μ) hε hmean hpair huv
-  have hint2 : ∀ u v : Fin d, Integrable (fun ω => ε u ω * ε v ω) μ := fun u v =>
-    Integrable.of_bound ((hε u).mul (hε v)).aestronglyMeasurable 1
-      (Filter.Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs, abs_mul]
-        rcases hsign u ω with h1 | h1 <;> rcases hsign v ω with h2 | h2 <;> rw [h1, h2] <;>
-          norm_num)
-  have hint4 : Integrable (fun ω => ε a ω * ε b ω * ε c ω * ε e ω) μ :=
-    Integrable.of_bound ((((hε a).mul (hε b)).mul (hε c)).mul (hε e)).aestronglyMeasurable 1
-      (Filter.Eventually.of_forall fun ω => by
-        rw [Real.norm_eq_abs]
-        rcases hsign a ω with h1 | h1 <;> rcases hsign b ω with h2 | h2 <;>
-          rcases hsign c ω with h3 | h3 <;> rcases hsign e ω with h4 | h4 <;>
-          rw [h1, h2, h3, h4] <;> norm_num)
-  have i2 : Integrable (fun ω => ε a ω * ε b ω + ε a ω * ε c ω) μ :=
-    (hint2 a b).add (hint2 a c)
-  have i3 : Integrable (fun ω => ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω) μ :=
-    i2.add (hint2 a e)
-  have i4 : Integrable (fun ω => ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω +
-      ε b ω * ε c ω) μ := i3.add (hint2 b c)
-  have i5 : Integrable (fun ω => ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω +
-      ε b ω * ε c ω + ε b ω * ε e ω) μ := i4.add (hint2 b e)
-  have i6 : Integrable (fun ω => ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω +
-      ε b ω * ε c ω + ε b ω * ε e ω + ε c ω * ε e ω) μ := i5.add (hint2 c e)
-  have hP : ∫ ω, (ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω + ε b ω * ε c ω +
-      ε b ω * ε e ω + ε c ω * ε e ω) ∂μ = 0 := by
-    rw [integral_add i5 (hint2 c e), integral_add i4 (hint2 b e), integral_add i3 (hint2 b c),
-      integral_add i2 (hint2 a e), integral_add (hint2 a b) (hint2 a c), two hab, two hac,
-      two hae, two hbc, two hbe, two hce]
-    norm_num
-  have j1 : Integrable (fun ω => 40 + 32 * (ε a ω * ε b ω + ε a ω * ε c ω + ε a ω * ε e ω +
-      ε b ω * ε c ω + ε b ω * ε e ω + ε c ω * ε e ω)) μ :=
-    (integrable_const _).add (i6.const_mul 32)
-  rw [integral_congr_ae (Filter.Eventually.of_forall hpoly), integral_add j1 (hint4.const_mul 24),
-    integral_add (integrable_const _) (i6.const_mul 32), integral_const_mul, integral_const_mul,
-    hP, integral_const] at h40
-  simp at h40
-  exact h40
-
-
 -- The correlations of order 4 of the signs: for `i ≠ j` and `k ≠ l`, `E[εᵢ εⱼ ε_k ε_l]` is `1`
 -- when `{k, l} = {i, j}` and `0` otherwise.
 private theorem integral_corr [IsProbabilityMeasure μ] (hε : ∀ j, Measurable (ε j))
@@ -277,11 +173,14 @@ private theorem integral_corr [IsProbabilityMeasure μ] (hε : ∀ j, Measurable
     have : ∀ ω, ε i ω * ε l ω * (ε k ω * ε l ω) = ε i ω * ε k ω := fun ω => by
       linear_combination (ε i ω * ε k ω) * hsq l ω
     simp only [this]; exact two (Ne.symm hki)
-  have : ∀ ω, ε i ω * ε j ω * (ε k ω * ε l ω) = ε i ω * ε j ω * ε k ω * ε l ω := fun ω => by
-    ring
-  simp only [this]
-  exact integral_four_distinct hε hsign hmean hfour hij (Ne.symm hki) (Ne.symm hli)
-    (Ne.symm hkj) (Ne.symm hlj) hkl
+  -- The two pairs are disjoint, so their products are independent and each has mean zero.
+  have hind : IndepFun (fun ω => ε i ω * ε j ω) (fun ω => ε k ω * ε l ω) μ :=
+    (hfour {i, j, k, l} Finset.card_le_four).indepFun_mul_mul (fun t => hε t.val)
+      ⟨i, by simp⟩ ⟨j, by simp⟩ ⟨k, by simp⟩ ⟨l, by simp⟩
+      (ne_of_apply_ne Subtype.val (Ne.symm hki)) (ne_of_apply_ne Subtype.val (Ne.symm hli))
+      (ne_of_apply_ne Subtype.val (Ne.symm hkj)) (ne_of_apply_ne Subtype.val (Ne.symm hlj))
+  rw [hind.integral_fun_mul_eq_mul_integral ((hε i).mul (hε j)).aestronglyMeasurable
+    ((hε k).mul (hε l)).aestronglyMeasurable, two hij, two hkl, zero_mul]
 
 end Signs
 

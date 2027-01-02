@@ -27,6 +27,7 @@ A good expansion replaces this node by pages that each state one result and cite
 7. Uniqueness of the standard Riemann semigroup and $L^1$ stability on a small-variation domain
 8. Bianchini–Bressan vanishing viscosity limit for strictly hyperbolic systems on the line with small total variation
 9. DiPerna's compensated compactness theorem for isentropic gas dynamics with $\gamma=1+2/(2k+1)$ for positive integers $k$
+10. Dressler's discontinuous roll waves of the shallow-water equations with friction in an inclined channel
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
@@ -36,7 +37,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Scalar conservation laws and Kružkov entropy solutions](../../../riemann-problem-for-hyperbolic-systems/scalar-conservation-laws-and-entropy-solutions/README.md)
 - [Conservation laws with concave flux](../../../conservation-laws-with-concave-flux/README.md)
 - [Conservative finite-volume schemes](../../../../numerical-analysis/discretization-of-differential-equations/finite-difference-and-finite-volume-schemes/conservative-finite-volume-schemes/README.md)
-- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/README.md)
+- [Scalar shocks: jump relations for one-dimensional conservation laws](../../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/README.md)
 
 ## Sources
 

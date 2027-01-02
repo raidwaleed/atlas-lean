@@ -11,7 +11,7 @@ For odd $n$, the magnitude of the spatial sine coefficient of the cosine particu
 ## Depends on
 
 - [Cosine response profile of a uniformly driven string](cosine-response-profile.md): defines the coefficient in the driven profile.
-- [Fixed string under a spatially uniform cosine force](uniformly-driven-string.md): the response profile is the coefficient of $\cos(\omega t)$; its spatial sine coefficient multiplies $\sin(\omega x/a)$.
+- [Cosine particular response of a uniformly driven fixed string](cosine-particular-response.md): the response profile is the coefficient of $\cos(\omega t)$; its spatial sine coefficient multiplies $\sin(\omega x/a)$.
 - [Angular frequency ω = 2πν of a frequency ν](../../frequency-wavenumber-and-wavelength/angular-frequency.md)
 
 ## Proof depends on

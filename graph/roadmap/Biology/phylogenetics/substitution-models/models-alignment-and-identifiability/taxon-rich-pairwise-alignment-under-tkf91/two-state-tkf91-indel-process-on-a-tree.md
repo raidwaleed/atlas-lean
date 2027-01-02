@@ -40,7 +40,7 @@ The root word is drawn from $\Pi$, with its sites identified by their positions.
 
 The state space here includes the empty word, which the stationary law needs at length $0$; the words in Legried and Roch's Definition 1 (Section 2.1) have length at least $1$.
 
-## Expansion
+## Proof sketch
 
 Ignoring substitutions, the length performs a linear birth–death chain with birth rate $\lambda(M+1)$ (the immortal link keeps the empty sequence from being absorbing) and death rate $\mu M$. Detailed balance $\mathbb P(M=m+1)\,\mu(m+1)=\mathbb P(M=m)\,\lambda(m+1)$ gives the geometric law, which is normalizable exactly when $\lambda<\mu$. The exit rate counts $|\sigma|+1$ possible insertion points, $|\sigma|$ deletions, and only the substitutions that change a digit ($0\to1$ at rate $\eta\pi_1$, $1\to0$ at rate $\eta\pi_0$). The geometric length tail is what lets alignment analyses truncate sequence lengths at $O(\log(1/\delta))$ with failure probability at most $\delta^2$ for a stationary word, for fixed $\lambda<\mu$.
 

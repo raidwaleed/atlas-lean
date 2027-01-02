@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/universal-hash-macs/carter-wegman-mac-without-queries.md"}], "id": "af_26df6aa2ddb87a5d7b6d7794", "object": [{"location": {"declaration": "Cslib.Crypto.CarterWegman.macAdvantage_prfMac_padHash_of_queryBounded_zero"}}]}

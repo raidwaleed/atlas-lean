@@ -31,7 +31,7 @@ The source's claims beyond the statement above. Lieb asks, in Problem C of his n
 ## Related topics
 
 - [Low-temperature Néel order in the Heisenberg antiferromagnet](low-temperature-neel-order-in-the-heisenberg-antiferromagnet.md): the case of equal couplings
-- [Lower bounds on the couplings do not suffice for Néel order](lower-bounds-on-couplings-do-not-give-neel-order.md): an upper bound on the couplings cannot be omitted
+- [Suppression of staggered order with arbitrarily strong matched bonds](suppression-of-staggered-order-with-arbitrarily-strong-matched-bonds.md): an upper bound on the couplings cannot be omitted
 
 ## Sources
 

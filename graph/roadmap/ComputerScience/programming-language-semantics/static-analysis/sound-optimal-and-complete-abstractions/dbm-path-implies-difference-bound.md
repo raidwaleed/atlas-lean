@@ -6,16 +6,6 @@ $$
 s_{i_\ell}-s_{i_0}\le \sum_{r=0}^{\ell-1}m_{i_r i_{r+1}}.
 $$
 
-## Depends on
-
-- [Difference-bound matrices and octagons](difference-bound-matrices-and-octagons.md)
-- [Rational DBMPath Weight](rational-dbmpath-weight.md)
-- [Real DBMPath Weight](real-dbmpath-weight.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Antoine Miné, "The Octagon Abstract Domain", Proceedings of the Eighth Working Conference on Reverse Engineering (WCRE 2001), IEEE, 2001, pp. 310–319, doi:10.1109/WCRE.2001.957836; author version arXiv:cs/0703084v2, Section V.B, p. 5, path-summation argument.

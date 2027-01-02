@@ -107,7 +107,9 @@ private theorem plurality_iff_strict {m L : ℕ} (bX : Matrix (Fin m) (Fin L) �
       change dotProduct (bX i) c = 0 at hzero
       simp [hri, hzero]
     exact (Nat.not_lt_of_ge (Finset.card_le_card hsub)) (h c hne)
-  simpa [A, Matrix.rank] using LinearMap.finrank_range_of_inj hinj
+  have hrank := LinearMap.finrank_range_of_inj hinj
+  rw [Matrix.finrank_range_mulVecLin] at hrank
+  simpa [A] using hrank
 
 private theorem identifiable_iff_strict {m L : ℕ}
     (bX : Matrix (Fin m) (Fin L) ℝ) (bY : Fin m → ℝ)

@@ -1,25 +1,21 @@
 # Shallow-ice flux from Glen's law over a variable bed
 
-Use a shallow-ice approximation for isothermal ice with no sliding at the bed. Write $x\in\mathbb R^2$ for horizontal position and $t$ for time. The ice has thickness $h(x,t)$ above a fixed bed of elevation $b(x)$, so its surface lies at $s(x,t)=b(x)+h(x,t)$. Take a constant density $\rho>0$, gravitational acceleration of magnitude $g>0$, and constants $A>0$ (rate factor) and $n\ge 1$ (real stress exponent) in Glen's law.
-
-At an ice-covered point ($h>0$) where $s$ is differentiable in $x$, the model defines the depth-integrated horizontal ice flux per unit width by
+Let $b:\mathbb R^2\to\mathbb R$ and $h:\mathbb R^2\times\mathbb R\to\mathbb R$ be functions, put $s(x,t)=b(x)+h(x,t)$, and let $A$, $\rho$, $g$ and $n$ be real numbers. The shallow-ice flux at $x\in\mathbb R^2$ and $t\in\mathbb R$ is the vector
 
 $$
 \mathbf q(x,t)=-\frac{2A(\rho g)^n}{n+2}\,h(x,t)^{n+2}
-\lvert\nabla_x s(x,t)\rvert^{n-1}\nabla_x s(x,t).
+\lvert\nabla_x s(x,t)\rvert^{n-1}\nabla_x s(x,t)\in\mathbb R^2.
 $$
 
-The horizontal gradient here measures surface slope, not just variation in thickness. Its norm is Euclidean. For $n=1$ the factor with exponent $n-1$ is one even at zero slope.
+Here $\nabla_x s(x,t)$ is the [gradient](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md) of $s$ in $x$ at fixed $t$ if $s$ is differentiable in $x$ there, and the zero vector if it is not. Its norm is [Euclidean](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md). The powers are [real powers](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers-of-a-nonnegative-real-number/restricting-the-real-power-to-nonnegative-bases.md) with $0^0=1$. For $n=1$ the factor with exponent $n-1$ is one even at zero slope.
 
-## Depends on
+The formula has a value for all real $h(x,t)$, $A$, $\rho$, $g$ and $n$, by these conventions: $0^p=0$ for $p\neq0$; $r^p=e^{p\log\lvert r\rvert}\cos(\pi p)$ for $r\lt0$; the fraction is $0$ when $n=-2$.
 
-- [Gradient of a function on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md)
-- [Real $n$-space with the Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Restricting the real power to nonnegative bases](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers-of-a-nonnegative-real-number/restricting-the-real-power-to-nonnegative-bases.md)
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. Use a shallow-ice approximation for isothermal ice with no sliding at the bed. Write $x$ for horizontal position and $t$ for time. The ice has thickness $h(x,t)$ above a fixed bed of elevation $b(x)$, so its surface lies at $s(x,t)$. Take a constant density $\rho>0$, gravitational acceleration of magnitude $g>0$, and constants $A>0$ (rate factor) and $n\ge 1$ (real stress exponent) in Glen's law. At an ice-covered point ($h>0$) where $s$ is differentiable in $x$, the model takes $\mathbf q(x,t)$ as the depth-integrated horizontal ice flux per unit width.
 
-None.
+The horizontal gradient here measures surface slope, not just variation in thickness.
 
 ## Sources
 

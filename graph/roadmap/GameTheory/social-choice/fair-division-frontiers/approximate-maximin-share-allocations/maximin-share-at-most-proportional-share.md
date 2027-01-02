@@ -9,6 +9,10 @@ An allocation assigns each good to exactly one agent, allowing empty bundles. Ag
 3. There are positive real factors $c_i$ for all agents such that the profile $w_i(g) = c_i v_i(g)$ satisfies $\mu_i(w) = 1$ for every agent $i$ with $\mu_i(v) > 0$.
 4. There are also positive real factors $d_i$ for all agents such that $\sum_{g \in M} d_i v_i(g) = n$ for every agent $i$ with $\mu_i(v) > 0$.
 
+## Proof sketch
+
+In any partition the bundle least valued by $i$ is worth at most the average $v_i(M)/n$. Positive scaling multiplies every bundle value, hence each minimum and then the maximum, by the same factor.
+
 ## Sources
 
 - D. Kurokawa, A. D. Procaccia, J. Wang, "Fair Enough: Guaranteeing Approximate Maximin Shares", Journal of the ACM 65(2) (2018), Article 8; preliminary versions at EC 2014 (A. D. Procaccia and J. Wang) and AAAI 2016, as stated on p. 8:1.

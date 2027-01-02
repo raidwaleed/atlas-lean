@@ -12,4 +12,4 @@ The volume can do more than multiply by a real number: it may turn values in one
 
 ## In Mathlib
 
-- [Parameters controlling the filter on tagged partitions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Partition/Filter.lean#L185 "BoxIntegral.IntegrationParams") (`Analysis/BoxIntegral/Partition/Filter`)
+- [Parameters controlling the filter on tagged partitions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/Partition/Filter.lean#L182 "BoxIntegral.IntegrationParams") (`Analysis/BoxIntegral/Partition/Filter`)

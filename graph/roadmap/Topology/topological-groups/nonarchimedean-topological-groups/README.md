@@ -12,5 +12,5 @@ A small subgroup stays small under arbitrarily many products of its own elements
 
 ## In Mathlib
 
-- [The uniform completion of a nonarchimedean uniform additive group is nonarchimedean](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Nonarchimedean/Completion.lean#L26 "instNonarchimedeanAddGroupCompletion")
-- [In a Hausdorff nonarchimedean group distinct points lie in disjoint cosets of some open subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Nonarchimedean/TotallyDisconnected.lean#L41 "NonarchimedeanGroup.exists_openSubgroup_separating")
+- [The uniform completion of a nonarchimedean uniform additive group is nonarchimedean](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Nonarchimedean/Completion.lean#L29 "instNonarchimedeanAddGroupCompletion")
+- [In a Hausdorff nonarchimedean group distinct points lie in disjoint cosets of some open subgroup](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Nonarchimedean/TotallyDisconnected.lean#L44 "NonarchimedeanGroup.exists_openSubgroup_separating")

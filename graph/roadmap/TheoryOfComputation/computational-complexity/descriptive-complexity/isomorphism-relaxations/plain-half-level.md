@@ -18,17 +18,17 @@ $k$ distinct variable names. The orders of the graphs need not agree.
 
 ## Proof depends on
 
-- [Boolean isomorphism and two-variable first-order logic](boolean-plain.md)
-- [Good solutions of a compatibility equation](good-solutions.md)
-- [The plain $k$-pebble game](../pebble-games/plain-game.md)
+- [Boolean solutions of the intermediate levels and the plain pebble game](boolean-half-levels-and-the-plain-game.md)
 - [First-order logic and plain play](../pebble-games/logical-characterizations/plain-play.md)
-- The support and tuple-lifting arguments in Boolean arithmetic.
 
 ## Expansion
 
-Separate the two-variable case from the use of level-two compatibility at higher levels.
-For the latter split off Definition 5.22 and Lemma 5.23, and check the responses in each
-coordinate against Boolean stability. Source the plain game characterization separately.
+The equivalence of feasibility with a win of player II in the plain $k$-pebble game has a page, listed first under Proof depends on, with the two-variable case and the higher levels separated. For $k\ge3$ the equations of level two make every index with $X_p=1$ a local isomorphism, so the solution itself is a winning strategy, and neither Definition 5.22 nor Lemma 5.23 of the source is needed. What is left is the characterization of $k$-variable equivalence by the plain game, on the page on [first-order logic and plain play](../pebble-games/logical-characterizations/plain-play.md), and the comparison with the proof of the source.
+
+## Related results
+
+- [Boolean isomorphism and two-variable first-order logic](boolean-plain.md): the case $k=2$ in terms of $\mathrm{B\text{-}ISO}$.
+- [Good solutions of a compatibility equation](good-solutions.md): used by the proof of the source.
 
 ## Sources
 

@@ -10,6 +10,23 @@ $$
 
 The extension must retain the original path, not merely produce a path with the same law. With no reactions the family is empty and the sum is zero.
 
+## Proof sketch
+
+Write the given path in the form (2.10) of Anderson and Kurtz (2011): one unit-rate Poisson clock run at the total
+   propensity $\lambda(X(t))$, and uniform marks independent of one another and of the clock that choose reaction $r$ with probability
+   $\lambda_r(X(t-))/\lambda(X(t-))$ at each positive-rate step, including self-transitions. The [jump kernel](../non-explosion-of-stochastic-reaction-networks/jump-pmf.md)
+   records only the next state, so a jump that several reactions can produce is labelled conditionally on the recorded transition, in proportion to their propensities,
+   on an enlarged space. Thinning (§2.4, (2.8)–(2.9)) then shows that the counting processes $R_r$ of the
+   reactions have no common jumps and intensities $\lambda_r(X(t-))$, and $X(t) = x_0 + \sum_r R_r(t)\, \zeta_r$.
+
+For a nonempty reaction set, labelled counts without common jumps and with intensities $\lambda_r(X(t-))$ are time changes of independent unit-rate
+   Poisson processes, perhaps on an enlarged sample space (§2.3, Lemma 1.4, which credits Meyer and Kurtz; for
+   Markov chains, §2.5, Definition 1.6 and Lemma 1.7). This gives the equations up to each jump time $\tau_k$ of the given path.
+
+Non-explosion, for instance from the
+   [drift criterion](../non-explosion-of-stochastic-reaction-networks/ae-tendsto-jump-time-at-top-2.md), makes
+   the representation hold for all $t \ge 0$.
+
 ## Depends on
 
 - [Stochastic chemical reaction network](../non-explosion-of-stochastic-reaction-networks/stochastic-crn.md)

@@ -16,28 +16,29 @@ namespace MathlibExt.Probability
 open Real Set Filter Topology
 
 /-- **Even-parity source means remain Lipschitz stable across different noise calibrations.**
-Compare two experiments with the same top corrupted parity $0<P<1$. Assume the
-singleton gains $a,b$ lie in $(P,1)$, as for three independent noise channels with
-gains in $(0,1)$ and product $P$.
+Compare two experiments with the same top corrupted parity $P>0$, but not necessarily the same
+individual gains. Assume the singleton gains $a,b$ lie in $[P,1]$, as for three independent sign
+channels with gains in $(0,1]$ and product $P$. A channel of gain one is noiseless.
 For a latent mean $u$, the singleton and complementary-pair readings in the first
 experiment are $au$ and $(P/a)u$. If the readouts change by at most $d$, the source mean changes by
-at most $(1+P)d/(2P)$. This is the exact uniform coefficient, even with strict interior
-gains and feasible source means: a positive-error family approaches it.
+at most $(1+P)d/(2P)$. For $P<1$ this is the exact uniform coefficient, even with strict
+interior gains and feasible source means: a positive-error family approaches it. At $P=1$ all
+channels are noiseless and both readings are the source mean.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 1.20, p. 29, describes Boolean cube probability densities.
 The source-stability modulus under uncertain individual gains is proved here. -/
-theorem even_triple_source_stability (P : ℝ) (prod : P ∈ Ioo (0 : ℝ) 1) :
+theorem even_triple_source_stability (P : ℝ) (pp : 0 < P) :
     let E := fun a b u v : ℝ => max |a*u-b*v| |P/a*u-P/b*v|
     let K := (1+P)/(2*P)
-    (∀ a∈Ioo P 1,∀ b∈Ioo P 1,∀ u v : ℝ,|u-v|≤K*E a b u v) ∧
-      ∀ C : ℝ,C<K → ∃ a∈Ioo P 1,∃ b∈Ioo P 1,∃ u∈Ioo (-1:ℝ) 1,∃ v∈Ioo (-1:ℝ) 1,
-        0<E a b u v ∧ C*E a b u v < |u-v| := by
-  intro E K; have pp := prod.1
+    (∀ a∈Icc P 1,∀ b∈Icc P 1,∀ u v : ℝ,|u-v|≤K*E a b u v) ∧
+      (P<1 → ∀ C : ℝ,C<K → ∃ a∈Ioo P 1,∃ b∈Ioo P 1,∃ u∈Ioo (-1:ℝ) 1,∃ v∈Ioo (-1:ℝ) 1,
+        0<E a b u v ∧ C*E a b u v < |u-v|) := by
+  intro E K
   have eq a b u v (pa : 0<a) (pb : 0<b) :
       (a+b)*P*(u-v)=P*(a*u-b*v)+(a*b)*(P/a*u-P/b*v) := by field_simp; ring
   refine ⟨?_,?_⟩
-  · intro a ha b hb u v; have pa := pp.trans ha.1; have pb := pp.trans hb.1
+  · intro a ha b hb u v; have pa := pp.trans_le ha.1; have pb := pp.trans_le hb.1
     let d := E a b u v; have le1 : |a*u-b*v|≤d := le_max_left ..
     have le2 : |P/a*u-P/b*v|≤d := le_max_right ..; have nd := (abs_nonneg _).trans le1
     have bound : (a+b)*P*|u-v|≤(P+a*b)*d := by
@@ -48,18 +49,18 @@ theorem even_triple_source_stability (P : ℝ) (prod : P ∈ Ioo (0 : ℝ) 1) :
              exact add_le_add (mul_le_mul_of_nonneg_left le1 pp.le)
                (mul_le_mul_of_nonneg_left le2 (mul_pos pa pb).le)
     have factor : 2*(P+a*b)≤(1+P)*(a+b) := by
-      nlinarith only [mul_nonneg (sub_pos.mpr ha.1).le (sub_pos.mpr hb.2).le,
-        mul_nonneg (sub_pos.mpr hb.1).le (sub_pos.mpr ha.2).le]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr ha.1) (sub_nonneg.mpr hb.2),
+        mul_nonneg (sub_nonneg.mpr hb.1) (sub_nonneg.mpr ha.2)]
     change |u-v|≤(1+P)/(2*P)*d; rw [div_mul_eq_mul_div,le_div_iff₀ (mul_pos (by norm_num) pp)]
     apply (mul_le_mul_iff_right₀ (add_pos pa pb)).mp
     nlinarith only [bound,mul_le_mul_of_nonneg_right factor nd]
-  · intro C small
+  · intro top C small
     let R := fun t : ℝ => (P+t^2*t)/(P*(t^2+t))
     have cont : ContinuousAt R 1 := by dsimp only [R]; fun_prop (disch := positivity)
     have at1 : R 1=K := by dsimp [R,K]; field_simp; ring
     have near : ∀ᶠ t in 𝓝 (1:ℝ), C<R t := cont.tendsto.eventually_const_lt (at1 ▸ small)
     have nsq : ∀ᶠ t in 𝓝 (1:ℝ),P<t^2 :=
-      (continuousAt_id.pow 2).tendsto.eventually_const_lt (by simpa using prod.2)
+      (continuousAt_id.pow 2).tendsto.eventually_const_lt (by simpa using top)
     have np : ∀ᶠ t in 𝓝 (1:ℝ),0<t := eventually_gt_nhds (by norm_num)
     have some := ((near.and (nsq.and np)).filter_mono
       (nhdsWithin_le_nhds (s := Iio (1:ℝ)))).and self_mem_nhdsWithin

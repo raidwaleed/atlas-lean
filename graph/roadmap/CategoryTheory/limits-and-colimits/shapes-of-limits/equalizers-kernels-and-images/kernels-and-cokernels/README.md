@@ -13,5 +13,5 @@ With zero morphisms available, an equalizer can express the requirement that an 
 
 ## In Mathlib
 
-- [Converting a cokernel cofork by taking opposites](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Opposites/Kernels.lean#L37 "CategoryTheory.Limits.CokernelCofork.IsColimit.ofπOp")
-- [A kernel comparison for a pullback square](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Pullback/IsPullback/Kernels.lean#L41 "CategoryTheory.Limits.isIso_kernel_map_of_isPullback")
+- [Converting a cokernel cofork by taking opposites](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/Opposites/Kernels.lean#L41 "CategoryTheory.Limits.CokernelCofork.IsColimit.ofπOp")
+- [A kernel comparison for a pullback square](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/Pullback/IsPullback/Kernels.lean#L45 "CategoryTheory.Limits.isIso_kernel_map_of_isPullback")

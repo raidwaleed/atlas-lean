@@ -87,7 +87,8 @@ structure GenericChart where
   presentationIdeal : Ideal (MvPolynomial (Fin presentationSize) (integers p C))
   ideal_finitely_generated : presentationIdeal.FG
   presentationIso :
-    AdicCompletion ((parameterIdeal (integers p C) (p : integers p C)).map
+    AdicCompletion (R := MvPolynomial (Fin presentationSize) (integers p C) ⧸ presentationIdeal)
+      ((parameterIdeal (integers p C) (p : integers p C)).map
       (algebraMap (integers p C) (MvPolynomial (Fin presentationSize) (integers p C) ⧸ presentationIdeal)))
       (MvPolynomial (Fin presentationSize) (integers p C) ⧸ presentationIdeal) ≃ₐ[integers p C]
         model.modelRing

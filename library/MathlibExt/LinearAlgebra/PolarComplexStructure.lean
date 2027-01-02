@@ -57,9 +57,9 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/compatible-almost-complex-structure.md`, which credits
 [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.5 (Compatible almost complex
-structures, pp. 62–66))][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva,
-*Lectures on Symplectic Geometry* (§12.3 and §13.2 (Compatible triples on a symplectic vector
-space))][cannasDaSilva2001lectures] (not read; unverified). -/
+structures, pp. 62–66))][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da
+Silva, *Lectures on Symplectic Geometry* (§12.3 and §13.2 (Compatible triples on a symplectic
+vector space))][cannasDaSilva2001lectures] (not read; unverified). -/
 noncomputable def compatibleSet (ω : LinearMap.BilinForm ℝ V) (_hω : ω.IsAlt ∧ ω.Nondegenerate)
     (_hV : ∃ m, 1 ≤ m ∧ Module.finrank ℝ V = 2 * m) : Set (V →L[ℝ] V) :=
   {T | ∃ J : AlmostComplexStructure V, J.IsCompatible ω ∧
@@ -80,9 +80,9 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/compatible-almost-complex-structure.md`, which credits
 [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.5 (Compatible almost complex
-structures, pp. 62–66))][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva,
-*Lectures on Symplectic Geometry* (§12.3 and §13.2 (Compatible triples on a symplectic vector
-space))][cannasDaSilva2001lectures] (not read; unverified). -/
+structures, pp. 62–66))][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da
+Silva, *Lectures on Symplectic Geometry* (§12.3 and §13.2 (Compatible triples on a symplectic
+vector space))][cannasDaSilva2001lectures] (not read; unverified). -/
 noncomputable def tameSet (ω : LinearMap.BilinForm ℝ V) (_hω : ω.IsAlt ∧ ω.Nondegenerate)
     (_hV : ∃ m, 1 ≤ m ∧ Module.finrank ℝ V = 2 * m) : Set (V →L[ℝ] V) :=
   {T | ∃ J : AlmostComplexStructure V, J.IsTame ω ∧
@@ -101,7 +101,7 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/contractibility-of-compatible-almost-complex-structures.md`,
 which credits [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.2 and
-§2.5)][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
+§2.5)][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
 Symplectic Geometry* (Proposition 12.3 and §12.3)][cannasDaSilva2001lectures] (not read;
 unverified). -/
 def innerProductCone (_hV : ∃ m, 1 ≤ m ∧ Module.finrank ℝ V = 2 * m) :
@@ -121,7 +121,7 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/contractibility-of-compatible-almost-complex-structures.md`,
 which credits [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.2 and
-§2.5)][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
+§2.5)][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
 Symplectic Geometry* (Proposition 12.3 and §12.3)][cannasDaSilva2001lectures] (not read;
 unverified). -/
 noncomputable def skewOperator (ω : LinearMap.BilinForm ℝ V) (_hω : ω.IsAlt ∧ ω.Nondegenerate)
@@ -142,7 +142,7 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/contractibility-of-compatible-almost-complex-structures.md`,
 which credits [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.2 and
-§2.5)][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
+§2.5)][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
 Symplectic Geometry* (Proposition 12.3 and §12.3)][cannasDaSilva2001lectures] (not read;
 unverified). -/
 noncomputable def polarFactor (ω : LinearMap.BilinForm ℝ V) (hω : ω.IsAlt ∧ ω.Nondegenerate)
@@ -165,7 +165,7 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/contractibility-of-compatible-almost-complex-structures.md`,
 which credits [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.2 and
-§2.5)][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
+§2.5)][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
 Symplectic Geometry* (Proposition 12.3 and §12.3)][cannasDaSilva2001lectures] (not read;
 unverified). -/
 noncomputable def polarStructure (ω : LinearMap.BilinForm ℝ V) (hω : ω.IsAlt ∧ ω.Nondegenerate)
@@ -184,9 +184,9 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/compatible-almost-complex-structure.md`, which credits
 [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.5 (Compatible almost complex
-structures, pp. 62–66))][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva,
-*Lectures on Symplectic Geometry* (§12.3 and §13.2 (Compatible triples on a symplectic vector
-space))][cannasDaSilva2001lectures] (not read; unverified). -/
+structures, pp. 62–66))][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da
+Silva, *Lectures on Symplectic Geometry* (§12.3 and §13.2 (Compatible triples on a symplectic
+vector space))][cannasDaSilva2001lectures] (not read; unverified). -/
 noncomputable def compatibleMetric (ω : LinearMap.BilinForm ℝ V) (hω : ω.IsAlt ∧ ω.Nondegenerate)
     (hV : ∃ m, 1 ≤ m ∧ Module.finrank ℝ V = 2 * m) (J : V →L[ℝ] V)
     (_hJ : J ∈ compatibleSet ω hω hV) : V →L[ℝ] V →L[ℝ] ℝ :=
@@ -213,7 +213,7 @@ Source: as defined on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/contractibility-of-compatible-almost-complex-structures.md`,
 which credits [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.2 and
-§2.5)][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
+§2.5)][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
 Symplectic Geometry* (Proposition 12.3 and §12.3)][cannasDaSilva2001lectures] (not read;
 unverified). -/
 def symplecticUnitary (_hn : 1 ≤ n) : Set (symplecticGroup (Fin n) ℝ) :=

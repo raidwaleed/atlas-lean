@@ -2,6 +2,10 @@
 
 In characteristic $p>0$ the elementwise test asks whether a high enough $p$-power lands in the base field. The required power can depend on the element. For example, adjoining a $p$th root of the indeterminate to the rational function field $\mathbb F_p(t)$ gives a purely inseparable extension (Stacks §9.14, example between Definition 9.14.1 and Lemma 9.14.2).
 
+Mathematics Subject Classification (MSC2020): 12F15.
+
+- [Inseparable field extensions: core results](inseparable-field-extensions-core-results.md)
+
 ## Recognizing pure inseparability
 
 - [Purely inseparable algebra](purely-inseparable-algebra.md)
@@ -9,6 +13,7 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 - [Pure inseparability tested by the shape of every minimal polynomial](minimal-polynomial-test.md)
 - [Elementwise and uniform inseparability exponents](elementwise-and-uniform-inseparability-exponents/README.md)
 - [The purely inseparable elements form an intermediate field](relative-pure-closure.md)
+- [Adjoining all $p$th roots in one step](adjoining-all-pth-roots-in-one-step/README.md)
 
 ## Intermediate fields and finite degree
 
@@ -34,6 +39,6 @@ In characteristic $p>0$ the elementwise test asks whether a high enough $p$-powe
 
 ## Sources
 
-- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1572-L1614), [Tag 09HD](https://stacks.math.columbia.edu/tag/09HD), Fields §9.14, including the example following Definition 9.14.1.
+- The Stacks Project, pinned Fields source (fields.tex, lines 1572–1614, commit 58aa52616ac4), [Tag 09HD](https://stacks.math.columbia.edu/tag/09HD), Fields §9.14, including the example following Definition 9.14.1.
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Remark 3.15, p. 39.
 - Keith Conrad, [*Separability*](https://kconrad.math.uconn.edu/blurbs/galoistheory/separable1.pdf), Appendix B, pp. 13–15.

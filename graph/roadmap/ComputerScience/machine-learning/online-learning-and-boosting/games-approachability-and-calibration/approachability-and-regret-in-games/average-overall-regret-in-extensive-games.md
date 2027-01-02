@@ -1,25 +1,21 @@
 # Average overall regret in extensive-form games
 
-Let $\sigma^1,\ldots,\sigma^T$ be behavior profiles in a finite extensive-form game with perfect recall, with $T\ge 1$. For player $i$ let $\Sigma_i$ be the set of behavior strategies, $\sigma_{-i}^t$ the other players' strategies at round $t$, and $u_i$ the expected terminal payoff under a profile.
+Let $\sigma^1,\ldots,\sigma^T$ be behavior profiles in a [finite extensive-form game](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/finite-extensive-form-game-with-information-sets.md), with $T\ge 1$. For player $i$ let $\Sigma_i$ be the set of [behavior strategies](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/behavior-strategy.md), $\sigma_{-i}^t$ the other players' strategies at round $t$, and $u_i$ the [expected terminal payoff](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/expected-payoff.md) of player $i$ under a profile, for the [distribution on terminal histories](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/tree-semantics.md) that the profile induces.
 
 Player $i$'s average overall regret compares play to a single strategy fixed across the rounds:
 
 $$
-R_i^T=\frac{1}{T}\max_{\tau_i\in\Sigma_i}
+R_i^T=\frac{1}{T}\sup_{\tau_i\in\Sigma_i}
 \sum_{t=1}^T\bigl(u_i(\tau_i,\sigma_{-i}^t)-u_i(\sigma^t)\bigr).
 $$
 
-## Depends on
+For $T=0$ the regret is read as $0$.
 
-- [Finite extensive-form game with information sets](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/finite-extensive-form-game-with-information-sets.md)
-- [Perfect recall](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/perfect-recall.md)
-- [Behavior Strategy](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/behavior-strategy.md)
-- [Tree Semantics](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/tree-semantics.md)
-- [Expected Payoff](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/expected-payoff.md)
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. For $T\ge1$: if player $i$ has [perfect recall](../../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/extensive-form-and-sequence-form/perfect-recall.md), the supremum is a maximum.
 
-None.
+Derived here, also for $T\ge1$: if player $i$ has perfect recall, this maximum is attained by a pure strategy of player $i$. Without perfect recall the supremum is a maximum too, but a pure strategy need not attain it.
 
 ## Sources
 

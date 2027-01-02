@@ -10,10 +10,6 @@ containing $\varphi$ and closed under the following rules:
 - from $[\alpha^*]\psi$, include $[\alpha][\alpha^*]\psi$;
 - from $[\theta?]\psi$, include $\theta$.
 
-## Depends on
-
-- [Fischer–Ladner closure for PDL](fischer-ladner-closure.md)
-
 ## Sources
 
 - D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §6.1, pp. 191–194, clauses (a)–(i) and Lemmas 6.1–6.2 (closure under the rules).

@@ -55,10 +55,10 @@ private theorem eq_zero_or_one_of_isIdempotentElem {O : Type*} [CommRing O]
 -- A rational point with nonzero kernel has a nonzero tangent vector, as a map to the dual numbers.
 private theorem exists_dualNumber {E O : Type*} [Field E] [CommRing O] [Algebra E O]
     [Algebra.FiniteType E O] [PreconnectedSpace (PrimeSpectrum O)] (ε : O →ₐ[E] E)
-    (hε : RingHom.ker ε ≠ ⊥) :
+    (hε : RingHom.ker (ε : O →+* E) ≠ ⊥) :
     ∃ τ : O →ₐ[E] DualNumber E, (∀ o, (τ o).fst = ε o) ∧ ∃ o, (τ o).snd ≠ 0 := by
   have := Algebra.FiniteType.isNoetherianRing E O
-  set m : Ideal O := RingHom.ker ε
+  set m : Ideal O := RingHom.ker (ε : O →+* E)
   have hm : ¬ m ≤ m * m := by
     intro hle
     obtain ⟨e, he, hme⟩ := (Ideal.isIdempotentElem_iff_of_fg m (IsNoetherian.noetherian m)).1
@@ -160,7 +160,9 @@ private theorem exists_quadratic {E O B N : Type*} [CommRing E] [CommRing O] [Al
 private theorem exists_newton_step {E O N : Type*} [CommRing E] [CommRing O] [Algebra E O]
     [Algebra.FormallySmooth E O] (π : MvPolynomial N E →ₐ[E] O) (hπ : Function.Surjective π) :
     ∃ γ : MvPolynomial N E →ₐ[E] MvPolynomial N E,
-      (∀ P, γ P - P ∈ RingHom.ker π) ∧ ∀ P ∈ RingHom.ker π, γ P ∈ RingHom.ker π ^ 2 := by
+      (∀ P, γ P - P ∈ RingHom.ker (π : MvPolynomial N E →+* O)) ∧
+        ∀ P ∈ RingHom.ker (π : MvPolynomial N E →+* O),
+          γ P ∈ RingHom.ker (π : MvPolynomial N E →+* O) ^ 2 := by
   obtain ⟨s, hs⟩ := (Algebra.FormallySmooth.iff_split_surjection π hπ).1 inferInstance
   choose g hg using fun i ↦ Ideal.Quotient.mk_surjective (s (π (X i)))
   have hγ : (Ideal.Quotient.mkₐ E _).comp (aeval g) = s.comp π := by
@@ -170,11 +172,12 @@ private theorem exists_newton_step {E O N : Type*} [CommRing E] [CommRing O] [Al
   have hγ' (P) : Ideal.Quotient.mk (RingHom.ker π.toRingHom ^ 2) (aeval g P) = s (π P) :=
     DFunLike.congr_fun hγ P
   refine ⟨aeval g, fun P ↦ ?_, fun P hP ↦ ?_⟩
-  · rw [RingHom.mem_ker, map_sub, sub_eq_zero]
+  · rw [RingHom.mem_ker, RingHom.coe_coe, map_sub, sub_eq_zero]
     have h := DFunLike.congr_fun hs (π P)
     rwa [AlgHom.comp_apply, ← hγ'] at h
-  · have h := hγ' P
-    rwa [RingHom.mem_ker.1 hP, map_zero, Ideal.Quotient.eq_zero_iff_mem] at h
+  · have hP' : π P = 0 := RingHom.mem_ker.1 hP
+    have h := hγ' P
+    rwa [hP', map_zero, Ideal.Quotient.eq_zero_iff_mem] at h
 
 section Bounds
 
@@ -380,7 +383,7 @@ private theorem exists_algHom_of_dualNumber [Algebra.Smooth E O] (ho : IsOpen (B
   obtain ⟨n, π, hπ, hfg⟩ := Algebra.FinitePresentation.out (R := E) (A := O)
   obtain ⟨γ, hγ, hγ'⟩ := exists_newton_step π hπ
   obtain ⟨M, f, hf⟩ := Submodule.fg_iff_exists_fin_generating_family.1 hfg
-  replace hf : Ideal.span (Set.range f) = RingHom.ker π := hf
+  replace hf : Ideal.span (Set.range f) = RingHom.ker (RingHomClass.toRingHom π) := hf
   have hfker (j) : π (f j) = 0 := RingHom.mem_ker.1 (hf ▸ Ideal.subset_span (Set.mem_range_self j))
   have ha (i : Fin n) : ∃ a : Fin M → MvPolynomial (Fin n) E, γ (X i) = X i + ∑ k, a k * f k := by
     have h := hγ (X i)
@@ -392,7 +395,7 @@ private theorem exists_algHom_of_dualNumber [Algebra.Smooth E O] (ho : IsOpen (B
   have hq (j : Fin M) : ∃ q : Fin M × Fin M → MvPolynomial (Fin n) E,
       γ (f j) = ∑ k, q k * (f k.1 * f k.2) := by
     have h := hγ' (f j) (hfker j)
-    have hsq : RingHom.ker π ^ 2 =
+    have hsq : RingHom.ker (RingHomClass.toRingHom π) ^ 2 =
         Ideal.span (Set.range fun k : Fin M × Fin M ↦ f k.1 * f k.2) := by
       rw [← hf, pow_two, Ideal.span_mul_span]
       congr 1
@@ -485,7 +488,8 @@ private theorem exists_algHom_of_dualNumber [Algebra.Smooth E O] (ho : IsOpen (B
   have hy (i) : y i - c i = x * (algebraMap E B (v i) + ϖ ^ (l + 1) * s i) := by
     simp only [y, y₀]
     ring
-  have hker : RingHom.ker π ≤ RingHom.ker (aeval y : MvPolynomial (Fin n) E →ₐ[E] B) := by
+  have hker : RingHom.ker (RingHomClass.toRingHom π) ≤
+      RingHom.ker (RingHomClass.toRingHom (aeval y : MvPolynomial (Fin n) E →ₐ[E] B)) := by
     rw [← hf, Ideal.span_le]
     rintro _ ⟨j, rfl⟩
     exact hroot j
@@ -534,7 +538,7 @@ theorem exists_algHom_ne_of_ideal_ne_bot [Algebra.Smooth E O] [PreconnectedSpace
     (ho : IsOpen (B₀ : Set B))
     (hb : ∀ U ∈ 𝓝 (0 : B), ∃ V ∈ 𝓝 (0 : B), ∀ v ∈ V, ∀ b ∈ B₀, v * b ∈ U)
     (hunit : IsUnit ϖ) (hnil : IsTopologicallyNilpotent ϖ)
-    (ε : O →ₐ[E] E) (hε : RingHom.ker ε ≠ ⊥) (K : Ideal B) (hK : K ≠ ⊥) :
+    (ε : O →ₐ[E] E) (hε : RingHom.ker (ε : O →+* E) ≠ ⊥) (K : Ideal B) (hK : K ≠ ⊥) :
     ∃ φ : O →ₐ[E] B, φ ≠ (Algebra.ofId E B).comp ε ∧ ∀ o, φ o - algebraMap E B (ε o) ∈ K := by
   obtain ⟨n, hn, hn₁⟩ :=
     ((hnil.eventually_mem (ho.mem_nhds B₀.zero_mem)).and (eventually_ge_atTop 1)).exists

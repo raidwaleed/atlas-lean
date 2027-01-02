@@ -9,6 +9,8 @@ $$
 \qquad \mathbb E[\widehat L_R(\theta)]=L(\theta).
 $$
 
+Being unbiased does not make this estimator useful. A simulated history contributes only if it is consistent with the data, that is, if $q_\theta(D_n\mid H_i)>0$. Let $p$ be the probability that a draw from $P_\theta$ is consistent. Then each term is zero with probability $1-p$, and all $R$ terms are zero with probability $(1-p)^R\ge1-Rp$. So if consistent histories are so rare that $R$ is much smaller than $1/p$, the estimate is most likely zero. This is the reason for importance sampling with a proposal distribution that favours consistent histories, and for Markov chain Monte Carlo over the histories given the data.
+
 ## Depends on
 
 - [The genealogy-integrated likelihood and its kernels](coalescent-likelihood-kernel.md)

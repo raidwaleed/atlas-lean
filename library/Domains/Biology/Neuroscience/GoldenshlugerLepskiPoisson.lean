@@ -998,8 +998,8 @@ private lemma memLp_conv {k f : ℝ → ℝ} (hk : Integrable k) (hf : MemLp f 2
     hf.aestronglyMeasurable (p := 1) (q := 2) (r := 2) le_rfl (by norm_num) (by norm_num)
     (by norm_num)
   rw [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at h
-  exact h.trans_lt (ENNReal.mul_lt_top (memLp_one_iff_integrable.2 hk).eLpNorm_lt_top
-    hf.eLpNorm_lt_top)
+  exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 <| h.trans_lt <|
+    ENNReal.mul_lt_top (memLp_one_iff_integrable.2 hk).eLpNorm_lt_top hf.eLpNorm_lt_top
 
 private lemma inner_eq_integral (u v : Lp ℝ 2 (volume : Measure ℝ)) :
     inner ℝ u v = ∫ x, u x * v x := by
@@ -1935,12 +1935,6 @@ private lemma remainderConst_pos {δ η k k₂ l m : ℝ} (hη : 0 < η) (hl : 0
 
 private lemma oracleConst_pos {k η : ℝ} (hk : 0 ≤ k) : 0 < oracleConst k η := by
   rw [oracleConst]
-  positivity
-
-private lemma oracleValue_nonneg (K f : ℝ → ℝ) (n : ℕ) {h : ℝ} (hh : 0 < h) :
-    0 ≤ oracleValue K f n h := by
-  have h1 : 0 ≤ lpNorm f 1 := ENNReal.toReal_nonneg
-  rw [oracleValue]
   positivity
 
 private lemma lpNorm_two_pos {K : ℝ → ℝ} (hK2 : MemLp K 2 volume) (hK1 : ∫ x, K x = 1) :

@@ -27,3 +27,10 @@ example : let p := fun _ : Fin 4 => (1/4:ℝ)
   refine ⟨?_,by norm_num [p,q]⟩
   funext n; have e := congrFun eq n
   norm_num [F] at e ⊢; exact e
+
+-- Mean failure counts of 0 are allowed: one clock on each side always stops at its first trial.
+example (p : Fin 4 → ℝ) (pos : ∀ i, 0 < p i) :
+    ∃ q : Fin 4 → ℝ, (∀ i, 0 < q i) ∧ q 0 + q 1 + q 2 + q 3 = p 0 + p 1 + p 2 + p 3 ∧ q ≠ p := by
+  obtain ⟨q, positive, total, ne, _⟩ := (signed_duration_mixture_blind_line_of_nonneg 0 1 0 1
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) p pos).2.1
+  exact ⟨q, positive, total, ne⟩

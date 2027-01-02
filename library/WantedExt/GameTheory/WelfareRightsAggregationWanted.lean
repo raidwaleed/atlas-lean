@@ -13,80 +13,20 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Convex.StdSimplex
 public import Mathlib.Data.Fintype.Basic
 public import Mathlib.Data.Matrix.Mul
+public import MathlibExt.GameTheory.SocialChoice.ParetianLiberal
 
 /-!
 # Welfare and rights aggregation
 
-Statements of Sen's impossibility of a Paretian liberal, Harsanyi's utilitarian aggregation
-theorem and the welfarism (strong neutrality) theorem. Individuals are $1,\dots,n$, preferences
-are binary relations on a set $X$ of alternatives, and a utility profile is a map
-$u\colon X\to\mathbb{R}^n$.
+Statements of Harsanyi's utilitarian aggregation theorem and the welfarism (strong neutrality)
+theorem; orderings are those of `MathlibExt.GameTheory.SocialChoice.ParetianLiberal`. Individuals
+are $1,\dots,n$, preferences are binary relations on a set $X$ of alternatives, and a utility
+profile is a map $u\colon X\to\mathbb{R}^n$.
 -/
 
 set_option autoImplicit false
 
 namespace WantedExt.GameTheory.WelfareRightsAggregationWanted
-
--- Ordering: a complete and transitive relation.
-private def IsOrdering {X : Type*} (R : X → X → Prop) : Prop :=
-  (∀ x y, R x y ∨ R y x) ∧ ∀ x y z, R x y → R y z → R x z
-
--- Strict part of a relation: x is related to y but y is not related to x.
-private def StrictPart {X : Type*} (R : X → X → Prop) (x y : X) : Prop :=
-  R x y ∧ ¬ R y x
-
--- Social decision function on the unrestricted domain: at every profile of orderings the social
--- relation is reflexive and complete and its strict part has no cycle.
-private def IsSocialDecisionFunction {X : Type*} {n : ℕ}
-    (f : (Fin n → X → X → Prop) → X → X → Prop) : Prop :=
-  ∀ R : Fin n → X → X → Prop, (∀ i, IsOrdering (R i)) →
-    (∀ x, f R x x) ∧ (∀ x y, f R x y ∨ f R y x) ∧
-      ∀ x, ¬ Relation.TransGen (StrictPart (f R)) x x
-
--- Weak Pareto principle: unanimous strict preference gives strict social preference.
-private def SatisfiesWeakParetoSDF {X : Type*} {n : ℕ}
-    (f : (Fin n → X → X → Prop) → X → X → Prop) : Prop :=
-  ∀ R : Fin n → X → X → Prop, (∀ i, IsOrdering (R i)) →
-    ∀ x y, (∀ i, StrictPart (R i) x y) → StrictPart (f R) x y
-
--- Individual i is decisive over the pair of distinct alternatives x, y: i's strict preference
--- between them, in either direction, becomes the strict social preference.
-private def IsDecisiveOver {X : Type*} {n : ℕ} (f : (Fin n → X → X → Prop) → X → X → Prop)
-    (i : Fin n) (x y : X) : Prop :=
-  x ≠ y ∧ ∀ R : Fin n → X → X → Prop, (∀ j, IsOrdering (R j)) →
-    (StrictPart (R i) x y → StrictPart (f R) x y) ∧
-      (StrictPart (R i) y x → StrictPart (f R) y x)
-
--- Minimal liberalism: two distinct individuals are each decisive over some pair.
-private def SatisfiesMinimalLiberalism {X : Type*} {n : ℕ}
-    (f : (Fin n → X → X → Prop) → X → X → Prop) : Prop :=
-  ∃ j k : Fin n, j ≠ k ∧ ∃ x y z w : X, IsDecisiveOver f j x y ∧ IsDecisiveOver f k z w
-
-/-- **Sen's impossibility of a Paretian liberal.** Let $n$ be a natural number, with individuals
-$1,\dots,n$, and let $X$ be a set of alternatives. An ordering of $X$ is a complete and transitive
-relation on $X$; the strict part $P$ of a relation $R$ is given by $x\,P\,y$ iff $x\,R\,y$ and not
-$y\,R\,x$; and a profile of orderings is a tuple $R=(R_1,\dots,R_n)$ of orderings of $X$, with
-strict parts $P_i$.
-
-Sen (1970, Section II, Theorem II; not read; unverified) states that no social decision function on
-the unrestricted domain satisfies both the weak Pareto principle and minimal liberalism. The
-statement to prove here: there is no rule $f$ assigning a relation $R^f$ on $X$, with strict part
-$P^f$, to every tuple $R$ of relations on $X$ such that all three of the following hold:
-
-1. for every profile $R$ of orderings, $R^f$ is reflexive and complete and $P^f$ is acyclic: there
-   are no $k\ge 1$ and $x_1,\dots,x_k\in X$ with $x_1\,P^f\,x_2\,P^f\cdots P^f\,x_k\,P^f\,x_1$;
-2. (weak Pareto) for every profile $R$ of orderings and all $x,y\in X$, if $x\,P_i\,y$ for every
-   individual $i$, then $x\,P^f\,y$;
-3. (minimal liberalism) there are individuals $j\ne k$ and alternatives $x\ne y$ and $z\ne w$ such
-   that, for every profile $R$ of orderings, $x\,P_j\,y$ implies $x\,P^f\,y$, $y\,P_j\,x$ implies
-   $y\,P^f\,x$, $z\,P_k\,w$ implies $z\,P^f\,w$, and $w\,P_k\,z$ implies $w\,P^f\,z$.
-
-Source: Amartya Sen, *The Impossibility of a Paretian Liberal*, Journal of Political Economy
-78(1):152–157, 1970, https://doi.org/10.1086/259614, Section II, Theorem II and its proof
-(p. 154 onward) (not read; unverified) -/
-public theorem_wanted sen_impossibility_paretian_liberal {X : Type*} {n : ℕ} :
-    ¬ ∃ f : (Fin n → X → X → Prop) → X → X → Prop,
-      IsSocialDecisionFunction f ∧ SatisfiesWeakParetoSDF f ∧ SatisfiesMinimalLiberalism f
 
 /-- **Harsanyi's utilitarian aggregation theorem.** Let $C$ be a finite set of outcomes and $n$ a
 natural number, and let $\Delta(C)$ be the set of lotteries on $C$, the functions

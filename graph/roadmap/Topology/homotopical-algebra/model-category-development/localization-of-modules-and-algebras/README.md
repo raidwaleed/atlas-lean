@@ -17,13 +17,16 @@ a separate question.
 ## Mapping spaces in the point-set models
 
 - [The mapping space axiom for a topological model category](topological-model-category.md)
+- [Disk boundary tests for the fibers of a Serre fibration](disk-boundary-tests-for-the-fibers-of-a-serre-fibration.md)
+- [Testing the mapping space axiom by tensors with disks](testing-the-mapping-space-axiom-by-tensors-with-disks.md)
 - [Topological models for sphere algebras and their modules](module-models.md)
 - [Topological models for algebras over a commutative sphere algebra](algebra-models.md)
 
 ## Inverting classes of the coefficient ring
 
 - [The telescope of suspended coefficient actions](module-telescope.md)
-- [Maps out of the localization telescope](module-universal-property.md)
+- [Shifted mapping towers for an invertible coefficient action](shifted-mapping-towers-for-an-invertible-coefficient-action.md)
+- [Unique derived factorization out of the localization telescope](unique-derived-factorization-out-of-the-localization-telescope.md)
 - [Algebraic localization of a graded module](graded-module-localization.md)
 - [Existence and uniqueness of the algebraic localization of a graded module](existence-of-graded-module-localizations.md)
 - [Graded homotopy groups of a localized module](graded-homotopy.md)
@@ -39,6 +42,9 @@ a separate question.
 - [Testing E-locality by acyclic cell inclusions](testing-e-locality-by-acyclic-cell-inclusions.md)
 - [Free associative algebras preserve equivalences detected by a cell module](free-associative.md)
 - [Pushing out an acyclic algebra subcomplex inclusion](cell-pushouts.md)
+- [Adjoining free generators by alternating tensor words](adjoining-free-generators-by-alternating-tensor-words.md)
+- [Gluing weak equivalences of spans with one cofibration](gluing-weak-equivalences-of-spans-with-one-cofibration.md)
+- [Testing an algebra pushout on a free simplicial resolution](testing-an-algebra-pushout-on-a-free-simplicial-resolution.md)
 - [Localization of a cell associative algebra](cell-algebras.md)
 
 ## Changing the coefficient algebra
@@ -48,6 +54,8 @@ a separate question.
 - [Coinduction from the regular algebra bimodule](coinduction-from-the-regular-algebra-bimodule.md)
 - [The derived adjoint triple at an algebra unit](the-derived-adjoint-triple-at-an-algebra-unit.md)
 - [Three descriptions of the category of local modules](local-categories.md)
+- [Local objects for a functor with two adjoints](local-objects-for-a-functor-with-two-adjoints.md)
+- [Coinducing a localization after restriction](coinducing-a-localization-after-restriction.md)
 - [Detecting smashing by restriction of scalars](smashing-criterion.md)
 - [Wolbert’s comparison for smashing localization](smashing-equivalence.md)
 

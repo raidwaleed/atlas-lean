@@ -10,7 +10,7 @@ is a conformal bijection: it preserves oriented angles there, and every point of
 
 ## Depends on
 
-- [Joukowski map](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski.md): specialize the parameter to one and exclude zero from the domain.
+- [Joukowski map](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/ideal-airfoil-models/joukowski.md): specialize the parameter to one and exclude zero from the domain.
 - [Unit circle in the plane](../../../../../Topology/knot-theory/knots-links-and-ambient-isotopy/circle1.md): the domain is its open exterior.
 - [Bijective function](../../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): injectivity and surjectivity refer to the exterior domain and the slit complement.
 - [Oriented angle of two vectors](../../../../../Geometry/euclidean-geometry/angles/euclidean-affine-spaces/oriented-angles/oriented-angle-of-vectors.md): the angle at an intersection is measured between nonzero tangent vectors and includes its orientation.
@@ -26,5 +26,5 @@ is a conformal bijection: it preserves oriented angles there, and every point of
 
 ## Related topics
 
-- [Far-field inverse of the Joukowski map](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/joukowski-far-field-zeta.md): an explicit right inverse for the scaled family on the far-field region, not the full segment complement.
-- [The far-field Joukowski branch lies outside the circle](../../../../../Physics/not-yet-classified/part-04/ideal-airfoil-models/abs-far-field-zeta-gt.md): the far-field choice of square root selects an exterior preimage.
+- [Far-field inverse of the Joukowski map](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/ideal-airfoil-models/joukowski-far-field-zeta.md): an explicit right inverse for the scaled family on the far-field region, not the full segment complement.
+- [The far-field Joukowski branch lies outside the circle](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/ideal-airfoil-models/abs-far-field-zeta-gt.md): the far-field choice of square root selects an exterior preimage.

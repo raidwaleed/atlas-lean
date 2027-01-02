@@ -18,6 +18,7 @@ import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecificLimits.Normed
 import MathlibExt.NumberTheory.PrimeCounting.PrimeReciprocalBounds
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Smooth sums of logarithmic divisor measures

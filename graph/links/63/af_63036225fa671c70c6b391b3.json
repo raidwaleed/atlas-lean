@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/algebraic-and-numerical-algorithms/floating-point-arithmetic-and-rounding/floating-point-rounding/core-float-model-in-the-normal-range/binary32-addition-in-the-core-model-in-the-normal-range.md"}], "id": "af_63036225fa671c70c6b391b3", "object": [{"location": {"declaration": "Float32.Model.toRat?_add"}}]}

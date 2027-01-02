@@ -57,7 +57,7 @@ theorem twoShift_no_eigenvector (ν : ℂ) (x : ℓ²(ℤ, ℂ)) (hx : ((2 : ℂ
   have hcoord : ∀ i : ℤ, ‖x i‖ = ‖x (i - 1)‖ := by
     intro i
     have h := congrArg (fun y : ℓ²(ℤ, ℂ) => y i) hx
-    simp only [smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul,
+    simp only [smul_apply, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul,
       bilateralShiftCLM_apply, bilateralShiftFun] at h
     have h2 := congrArg norm h
     rw [norm_mul, norm_mul, hν, show ‖(2 : ℂ)‖ = 2 by simp] at h2
@@ -125,6 +125,7 @@ theorem spectrum_mulC (c : ℂ) : spectrum ℂ (mulC c) = {c} := spectrum.scalar
 
 theorem spectralRadius_mulC (c : ℂ) : spectralRadius ℂ (mulC c) = ‖c‖₊ := by
   rw [spectralRadius_eq_of_unital, spectrum_mulC]; simp
+  congr! <;> simp [eq_comm]
 
 /-- Maximal-modulus lemma: `2` is on the frontier of `σ(2) = {2}`. -/
 example : (2 : ℂ) ∈ frontier (spectrum ℂ (mulC 2)) :=

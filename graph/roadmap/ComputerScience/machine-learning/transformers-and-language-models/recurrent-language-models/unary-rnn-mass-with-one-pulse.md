@@ -15,6 +15,7 @@ Then $R$ is consistent: $\sum_{m=0}^{\infty}R(a^m)=1$.
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [A unary recurrent network with a termination signal](unary-rnn-with-a-termination-signal.md)
 - [Consistency of a recurrent neural network](rnn-consistency.md)

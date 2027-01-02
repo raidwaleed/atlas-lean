@@ -15,7 +15,7 @@ The source's claims beyond the statement above. Maddux recalls the well-known un
 
 ## Proof depends on
 
-- [A free idempotent generated semigroup over a finite band with undecidable word problem](../../../../../GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/free-idempotent-generated-undecidable-word.md)
+- [An undecidable word problem over a finite band despite decidable word problems in all maximal subgroups](../../../../../GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/undecidable-word-problem-over-a-finite-band.md)
 
 ## Expansion
 

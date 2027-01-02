@@ -11,6 +11,7 @@ The source's claims beyond the statement above. Membership of a given tree is de
 ## Depends on
 
 - [Non-global Parikh tree automata](non-global-parikh-tree-automata.md)
+- [Language of a non-global Parikh tree automaton](language-of-a-non-global-parikh-tree-automaton.md)
 - [Semilinear set](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

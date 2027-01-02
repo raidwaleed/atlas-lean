@@ -133,6 +133,17 @@ private theorem IsOrbitMap.inner_perm_one (hu : IsOrbitMap u) (σ : Equiv.Perm (
   simp only [inner_add_left, sum_inner, inner_sub_left, hu.inner_mul_left]
   rw [← h1]
 
+/- For an orbit map `u` into a real inner product space and `m ≤ n`, replacing the first `m` letters
+by `m` distinct letters preserves inner products of displacements with each other and with `u 1`. -/
+private theorem IsOrbitMap.inner_letters (hu : IsOrbitMap u) {m : ℕ} (hm : m ≤ n)
+    (v : Fin m → Fin n) (hv : (List.ofFn v).Nodup) (a b c d : Fin m) :
+    ⟪disp u (v a) (v b), u 1⟫_ℝ = ⟪disp u (a.castLE hm) (b.castLE hm), u 1⟫_ℝ ∧
+    ⟪disp u (v a) (v b), disp u (v c) (v d)⟫_ℝ =
+      ⟪disp u (a.castLE hm) (b.castLE hm), disp u (c.castLE hm) (d.castLE hm)⟫_ℝ := by
+  obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair (Fin.castLE hm) v (Fin.castLE_injective hm)
+    (List.nodup_ofFn.mp hv)
+  simp_rw [← hσ, hu.inner_perm, hu.inner_perm_one, and_self]
+
 /- A sum over the letters of a function that is constant outside a finite set. -/
 private theorem sum_except (s : Finset (Fin n)) {g : Fin n → ℝ} {c : ℝ} (h : ∀ k, k ∉ s → g k = c) :
     ∑ k, g k = ∑ k ∈ s, g k + (n - s.card : ℝ) * c := by
@@ -163,54 +174,19 @@ include hu hn
 
 /- The inner products of displacements depend only on the coincidences between the letters. -/
 private theorem inner_types {i j k l : Fin n} (hij : i ≠ j) :
-    ⟪disp u i j, u 1⟫_ℝ = ipOne u hn ∧
-    ⟪disp u i j, disp u i j⟫_ℝ =
-      ipSame u hn ∧
-    (i ≠ k → j ≠ k → ⟪disp u i j, disp u i k⟫_ℝ =
-      ipAdj u hn) ∧
-    (i ≠ k → j ≠ k → i ≠ l → j ≠ l → k ≠ l → ⟪disp u i j, disp u k l⟫_ℝ =
-      ipDisj u hn) := by
-  have h2 : ∃ σ : Equiv.Perm (Fin n), σ ⟨0, by omega⟩ = i ∧ σ ⟨1, by omega⟩ = j := by
-    obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair
-      (![⟨0, by omega⟩, ⟨1, by omega⟩] : Fin 2 → Fin n) ![i, j]
-      (by intro a b; fin_cases a <;> fin_cases b <;> simp)
-      (by intro a b; fin_cases a <;> fin_cases b <;> simp [hij, hij.symm])
-    exact ⟨σ, hσ 0, hσ 1⟩
-  obtain ⟨σ, hi, hj⟩ := h2
-  refine ⟨by rw [← hi, ← hj, hu.inner_perm_one, ipOne], by rw [← hi, ← hj, hu.inner_perm, ipSame],
-    ?_, ?_⟩
-  · intro hik hjk
-    obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair
-      (![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩] : Fin 3 → Fin n) ![i, j, k]
-      (by intro a b; fin_cases a <;> fin_cases b <;> simp)
-      (by
-        intro a b
-        fin_cases a <;> fin_cases b <;> simp [hij, hij.symm, hik, hik.symm, hjk, hjk.symm])
-    have h0 : σ ⟨0, by omega⟩ = i := hσ 0
-    have h1 : σ ⟨1, by omega⟩ = j := hσ 1
-    have h2 : σ ⟨2, by omega⟩ = k := hσ 2
-    rw [← h0, ← h1, ← h2, hu.inner_perm, ipAdj]
-  · intro hik hjk hil hjl hkl
-    obtain ⟨σ, hσ⟩ := Equiv.Perm.exists_extending_pair
-      (![⟨0, by omega⟩, ⟨1, by omega⟩, ⟨2, by omega⟩, ⟨3, by omega⟩] : Fin 4 → Fin n) ![i, j, k, l]
-      (by intro a b; fin_cases a <;> fin_cases b <;> simp)
-      (by
-        intro a b
-        fin_cases a <;> fin_cases b <;>
-          simp [hij, hij.symm, hik, hik.symm, hjk, hjk.symm, hil, hil.symm, hjl, hjl.symm, hkl,
-            hkl.symm])
-    have h0 : σ ⟨0, by omega⟩ = i := hσ 0
-    have h1 : σ ⟨1, by omega⟩ = j := hσ 1
-    have h2 : σ ⟨2, by omega⟩ = k := hσ 2
-    have h3 : σ ⟨3, by omega⟩ = l := hσ 3
-    rw [← h0, ← h1, ← h2, ← h3, hu.inner_perm, ipDisj]
+    ⟪disp u i j, u 1⟫_ℝ = ipOne u hn ∧ ⟪disp u i j, disp u i j⟫_ℝ = ipSame u hn ∧
+    (i ≠ k → j ≠ k → ⟪disp u i j, disp u i k⟫_ℝ = ipAdj u hn) ∧
+    (i ≠ k → j ≠ k → i ≠ l → j ≠ l → k ≠ l → ⟪disp u i j, disp u k l⟫_ℝ = ipDisj u hn) := by
+  obtain ⟨h1, h2⟩ := hu.inner_letters (by omega) ![i, j] (by simp [hij]) 0 1 0 1
+  exact ⟨h1, h2, fun hik hjk =>
+    (hu.inner_letters (by omega) ![i, j, k] (by simp [hij, hik, hjk]) 0 1 0 2).2,
+    fun hik hjk hil hjl hkl => (hu.inner_letters (by omega) ![i, j, k, l]
+      (by simp [hij, hik, hjk, hil, hjl, hkl]) 0 1 2 3).2⟩
 
 /- The sum of the inner products of a displacement with all displacements that share its first
 letter. -/
 private theorem sum_adjacent {i j : Fin n} (hij : i ≠ j) :
-    ∑ l, ⟪disp u i j, disp u i l⟫_ℝ =
-      ipSame u hn +
-        (n - 2) * ipAdj u hn := by
+    ∑ l, ⟪disp u i j, disp u i l⟫_ℝ = ipSame u hn + (n - 2) * ipAdj u hn := by
   have h := inner_types hu hn hij (k := i) (l := i)
   rw [sum_except {i, j} fun l hl => ((inner_types hu hn hij (k := l) (l := l)).2.2.1
     (fun e => hl (by simp [e])) (fun e => hl (by simp [e]))), Finset.sum_pair hij, disp_self,
@@ -219,18 +195,12 @@ private theorem sum_adjacent {i j : Fin n} (hij : i ≠ j) :
 
 /- The sum of the inner products of a displacement with all displacements. -/
 private theorem sum_inner_disp {i j : Fin n} (hij : i ≠ j) :
-    ∑ k, ∑ l, ⟪disp u i j, disp u k l⟫_ℝ =
-      2 * (ipSame u hn +
-        (n - 2) * ipAdj u hn) +
-      (n - 2) * (2 *
-        ipAdj u hn + (n - 3) *
-          ipDisj u hn) := by
+    ∑ k, ∑ l, ⟪disp u i j, disp u k l⟫_ℝ = 2 * (ipSame u hn + (n - 2) * ipAdj u hn) +
+      (n - 2) * (2 * ipAdj u hn + (n - 3) * ipDisj u hn) := by
   have h1 : ∑ l, ⟪disp u i j, disp u j l⟫_ℝ = ipSame u hn + (n - 2) * ipAdj u hn := by
     rw [disp_comm i j]; exact sum_adjacent hu hn hij.symm
   have h2 (k : Fin n) (hk : k ∉ ({i, j} : Finset (Fin n))) :
-      ∑ l, ⟪disp u i j, disp u k l⟫_ℝ = 2 *
-        ipAdj u hn + (n - 3) *
-          ipDisj u hn := by
+      ∑ l, ⟪disp u i j, disp u k l⟫_ℝ = 2 * ipAdj u hn + (n - 3) * ipDisj u hn := by
     have hik : i ≠ k := fun e => hk (by simp [e])
     have hjk : j ≠ k := fun e => hk (by simp [e])
     have k1 := (inner_types hu hn hij (k := k) (l := k)).2.2.1 hik hjk

@@ -14,7 +14,7 @@ In a two-agent endowment economy with participation constraints, constrained-eff
 
 - Write the planner's problem recursively in promised utility, with participation constraints as lower bounds on continuation values.
 - First-order conditions show the ratio of multipliers updates only when a constraint binds, giving the truncation rule with state-specific bounds.
-- For a first-best split, that is, state-contingent consumption $c_i(s)$ with a constant ratio of marginal utilities, the participation constraint in state $s$ is $u(c_i(s))-u(y_i(s))+\tfrac{\beta}{1-\beta}(\mathbb{E}u(c_i)-\mathbb{E}u(y_i))\ge0$, increasing in $\beta$ for a split with positive expected gain, giving the threshold.
+- For a first-best split, that is, state-contingent consumption $c_i(s)$ with a constant ratio of marginal utilities, the participation constraint in state $s$ is $u(c_i(s))-u(y_i(s))+\tfrac{\beta}{1-\beta}(\mathbb{E}u(c_i)-\mathbb{E}u(y_i))\ge0$, increasing in $\beta$ for a split with positive expected gain, giving the threshold. If the aggregate endowment is constant, or if $u(c)=c^{1-\sigma}/(1-\sigma)$ with $0<\sigma<1$, a first-best split gives each agent a constant share of the aggregate endowment. In the second case the ratio of marginal utilities is $(c_1/c_2)^{-\sigma}$, so a constant ratio means constant shares even if the aggregate endowment varies. For other utilities the shares can vary with it.
 
 ## Depends on
 

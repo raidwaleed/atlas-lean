@@ -88,14 +88,15 @@ theorem elliptic_constant {a b : k} (hab : W.Equation a b) {x y : RatFunc k}
     rw [AdjoinRoot.lift_mk, eval₂_C]
     exact aeval_X _
   apply not_embedding hab f _ (by rw [hf]; exact ht)
+  change Function.Injective f.toRingHom
   rw [RingHom.injective_iff_ker_eq_bot]
   by_contra hk
-  have hp : (RingHom.ker f).IsPrime := RingHom.ker_isPrime _
+  have hp : (RingHom.ker f.toRingHom).IsPrime := RingHom.ker_isPrime _
   obtain ⟨c, d, _, heq⟩ := CoordinateRing.exists_eq_XYIdeal hk
-  have hm : CoordinateRing.XClass W c ∈ RingHom.ker f := by
+  have hm : CoordinateRing.XClass W c ∈ RingHom.ker f.toRingHom := by
     rw [heq]
     exact Ideal.subset_span (Set.mem_insert _ _)
-  rw [RingHom.mem_ker, CoordinateRing.XClass, map_sub, map_sub, map_sub, hf, sub_eq_zero] at hm
-  exact h ⟨c, hm.trans (f.commutes c)⟩
+  rw [RingHom.mem_ker, CoordinateRing.XClass, map_sub, map_sub, map_sub, sub_eq_zero] at hm
+  exact h ⟨c, hf.symm.trans (hm.trans (f.commutes c))⟩
 
 end MathlibExt.AlgebraicGeometry.MotivicInvariantsWanted.MotivicInvariants.Internal

@@ -72,8 +72,8 @@ example : ∃ (L : C(Lower R, ℝ)) (U : C(Upper R, ℝ)),
 example : ¬∃ F : C(Space R, ℝ), ∀ z, (F z : T) = detector hab gap z := by
   rintro ⟨F, hF⟩; let γ := rectangle ha hb; let d := detector hab gap
   let p := γ.map d.continuous
-  have lift : ((↑) : ℝ → T) ∘ F.comp γ = p := funext fun t ↦ hF (γ t)
-  have e := AddCircle.windingNumber_eq_div p (F.comp γ) lift
+  have lift : ((↑) : ℝ → T) ∘ F.comp ((⟨γ, by fun_prop⟩)) = p := funext fun t ↦ hF (γ t)
+  have e := AddCircle.windingNumber_eq_div p (F.comp ((⟨γ, by fun_prop⟩))) lift
   change (AddCircle.windingNumber (FundamentalGroup.fromPath (.mk p)) : ℝ) =
     (F (γ 1) - F (γ 0)) / 1 at e
   rw [γ.target, γ.source, sub_self, zero_div] at e

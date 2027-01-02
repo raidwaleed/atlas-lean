@@ -69,7 +69,7 @@ private theorem powMap_away (u : M →ₗ[R] M') [IsLocalizedModule (.powers f) 
   have hu : IsBaseChange R' u :=
     (isLocalizedModule_iff_isBaseChange (.powers f) R' u).mp inferInstance
   let Ψ : R' ⊗[R] (⋀[R]^q M) ≃ₗ[R'] ⋀[R']^q M' :=
-    (exteriorPower.baseChangeEquiv R R' M q).trans
+    (exteriorPower.baseChangeEquiv R M R' q).trans
       (exteriorPower.mapEquiv R' (R' ⊗[R] M) q hu.equiv)
   have hΨ (x : ⋀[R]^q M) : Ψ (1 ⊗ₜ x) = powMapₛₗ q (algebraMap R R') v x := by
     let F : ⋀[R]^q M →ₗ[R] ⋀[R']^q M' :=

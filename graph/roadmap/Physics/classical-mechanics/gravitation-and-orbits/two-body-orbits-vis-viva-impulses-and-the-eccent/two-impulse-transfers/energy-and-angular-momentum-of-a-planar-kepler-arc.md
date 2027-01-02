@@ -1,6 +1,6 @@
 # Energy and angular momentum of a planar Kepler arc
 
-On a collision-free planar Kepler arc with parameter $\mu>0$, write the position as $(x,y)$, the velocity as $(v_x,v_y)$ and the radius as $r=\sqrt{x^2+y^2}$. Both the specific energy $E$ and the signed specific angular momentum $h$ are constant throughout the arc:
+On a collision-free [planar Kepler arc](../is-planar-kepler-arc.md) with parameter $\mu>0$, write the position as $(x,y)$, the velocity as $(v_x,v_y)$ and the radius as $r=\sqrt{x^2+y^2}$. Both the specific energy $E$ and the signed specific angular momentum $h$ are constant throughout the arc:
 
 $$
 E=\frac{v_x^2+v_y^2}{2}-\frac{\mu}{r},\qquad h=xv_y-yv_x.
@@ -8,16 +8,13 @@ $$
 
 The sign of $h$ uses the chosen orientation of the plane. No sign condition on either invariant is required.
 
-## Depends on
+## Remarks
 
-- [Premises of a planar Kepler arc on a time interval](../is-planar-kepler-arc.md)
-- [Specific energy of a relative two-body state](../specific-energy.md)
-- [For a rotation, the normal component of X × V is x vy − y vx](../cross-spatial-state-dot-product-normal.md): the signed component along the normal in a positively oriented frame.
+Here $h$ is the [signed component along the normal](../cross-spatial-state-dot-product-normal.md) of the cross product of position and velocity, in a positively oriented frame.
 
-## Proof depends on
+## Proof sketch
 
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the real chain rule for the reciprocal radius.
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): constancy on each closed subinterval.
+The proof uses the real [chain rule](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md) for the reciprocal radius, and the [mean value theorem](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) for constancy on each closed subinterval.
 
 ## Sources
 

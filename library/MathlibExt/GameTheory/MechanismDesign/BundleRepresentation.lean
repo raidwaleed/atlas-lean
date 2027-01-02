@@ -49,7 +49,7 @@ theorem card_nonempty_bundles :
   classical
   have h : (Finset.univ.filter fun S : Finset α => S.Nonempty) = Finset.univ.erase ∅ := by
     ext S
-    simp [Finset.nonempty_iff_ne_empty]
+    simp
   rw [h, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_finset]
 
 /-- The membership bits of a bundle, one per good. -/

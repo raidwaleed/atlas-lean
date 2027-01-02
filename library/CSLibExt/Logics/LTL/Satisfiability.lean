@@ -24,8 +24,8 @@ satisfiability test. Validity is unsatisfiability of the negation.
   satisfiability is nonemptiness of the formula's Büchi automaton, and the lasso criterion.
 * `Cslib.LTL.satB`, `Cslib.LTL.satB_iff`: an executable satisfiability test.
 
-No complexity bound is claimed; the PSPACE-completeness of LTL satisfiability (Sistla and
-Clarke) is not formalized.
+No complexity bound is claimed here; the PSPACE-completeness of LTL satisfiability (Sistla and
+Clarke) is proved in `CSLibExt.Complexity.KeyTheorems.LTLPSPACEComplete`.
 
 ## References
 

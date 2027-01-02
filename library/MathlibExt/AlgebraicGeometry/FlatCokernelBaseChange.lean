@@ -43,15 +43,18 @@ universe u
 
 section Algebra
 
-variable {R A B C : Type*} [CommRing R] [CommRing A] [CommRing B] [CommRing C]
-  [Algebra R A] [Algebra R B] [Algebra A C] [Algebra (A ⊗[R] B) C]
-  [IsScalarTower A (A ⊗[R] B) C]
-  {M N P : Type*} [AddCommGroup M] [AddCommGroup N] [AddCommGroup P]
-  [Module A M] [Module A N] [Module A P] [Module R M] [Module R N] [Module R P]
-  [IsScalarTower R A M] [IsScalarTower R A N] [IsScalarTower R A P]
+section BaseChange
+
+variable {R A B : Type*} [CommSemiring R] [CommSemiring A] [CommSemiring B]
+  [Algebra R A] [Algebra R B]
+  {M N : Type*} [AddCommMonoid M] [AddCommMonoid N]
+  [Module A M] [Module A N] [Module R M] [Module R N]
+  [IsScalarTower R A M] [IsScalarTower R A N]
 
 /-- Base change along `A → A ⊗_R B` of an `A`-linear map `g` is, up to the canonical
-identification `(A ⊗_R B) ⊗_A M ≅ B ⊗_R M`, the base change of `g` along `R → B`. -/
+identification `(A ⊗_R B) ⊗_A M ≅ B ⊗_R M`, the base change of `g` along `R → B`. Here `R`, `A`
+and `B` are commutative semirings and `M`, `N` are additive commutative monoids; the case of
+commutative rings and additive groups is a special case. -/
 theorem LinearMap.injective_baseChange_tensorProduct_of_injective_lTensor (g : M →ₗ[A] N)
     (hg : Function.Injective ((g.restrictScalars R).lTensor B)) :
     Function.Injective (g.baseChange (A ⊗[R] B)) := by
@@ -77,13 +80,27 @@ theorem LinearMap.injective_baseChange_tensorProduct_of_injective_lTensor (g : M
   apply hg
   rw [← hcomm, ← hcomm, hzw]
 
+end BaseChange
+
+variable {R A B C : Type*} [CommRing R] [CommRing A] [CommRing B] [Ring C]
+  [Algebra R A] [Algebra R B] [Algebra A C] [Algebra (A ⊗[R] B) C]
+  [IsScalarTower A (A ⊗[R] B) C]
+  {M N P : Type*} [AddCommGroup M] [AddCommGroup N] [AddCommGroup P]
+  [Module A M] [Module A N] [Module A P] [Module R P] [IsScalarTower R A P]
+
 /-- **Tor-vanishing against a module flat over the base, after a flat extension.** Let
 `0 → M → N → P → 0` be exact over `A` with `P` flat over a ring `R` below `A`, let `B` be an
-`R`-algebra and `C` a flat `A ⊗_R B`-algebra. Then `C ⊗_A M → C ⊗_A N` is injective. -/
+`R`-algebra and `C` a flat `A ⊗_R B`-algebra (not necessarily commutative). Then
+`C ⊗_A M → C ⊗_A N` is injective. Only `P` carries an `R`-module structure compatible with `A`;
+`M` and `N` are used through restriction of scalars along `R → A`. -/
 theorem LinearMap.injective_baseChange_of_flat_cokernel [Module.Flat (A ⊗[R] B) C]
     [Module.Flat R P] (g : M →ₗ[A] N) (f : N →ₗ[A] P) (hg : Function.Injective g)
     (hf : Function.Surjective f) (hgf : Function.Exact g f) :
     Function.Injective (g.baseChange C) := by
+  let : Module R M := Module.compHom M (algebraMap R A)
+  let : Module R N := Module.compHom N (algebraMap R A)
+  have : IsScalarTower R A M := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
+  have : IsScalarTower R A N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have h1 : Function.Injective (g.baseChange (A ⊗[R] B)) :=
     g.injective_baseChange_tensorProduct_of_injective_lTensor
       (LinearMap.lTensor_injective_of_exact_of_flat (f.restrictScalars R) hf

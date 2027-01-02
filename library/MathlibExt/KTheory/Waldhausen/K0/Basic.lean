@@ -73,28 +73,28 @@ variable (C : Type u) [Category.{v} C] [HasZeroObject C] [WaldhausenCategoryWith
 
 Quotienting by this subgroup imposes `[X] = [Y]` for weak equivalences and
 `[Y] = [X] + [Z]` for cofibration sequences. -/
-def K0Rel : AddSubgroup (FreeAbelianGroup (Skeleton C)) :=
+def K0Rel : AddSubgroup (FreeAddCommGroup (Skeleton C)) :=
   AddSubgroup.closure
     ({ x |
         ∃ (X Y : C) (f : X ⟶ Y),
           IsWeakEquivalence (C := C) f ∧
-            x = FreeAbelianGroup.of (toSkeleton Y) - FreeAbelianGroup.of (toSkeleton X) } ∪
+            x = FreeAddCommGroup.of (toSkeleton Y) - FreeAddCommGroup.of (toSkeleton X) } ∪
       { x |
         ∃ (X Y Z : C) (f : X ⟶ Y) (g : Y ⟶ Z),
           IsCofibrationSequence (C := C) f g ∧
-            x = FreeAbelianGroup.of (toSkeleton Y) - FreeAbelianGroup.of (toSkeleton X) -
-              FreeAbelianGroup.of (toSkeleton Z) })
+            x = FreeAddCommGroup.of (toSkeleton Y) - FreeAddCommGroup.of (toSkeleton X) -
+              FreeAddCommGroup.of (toSkeleton Z) })
 
 /-- The Waldhausen `K₀` group: free abelian group on `Skeleton C` modulo the
 weak-equivalence and cofibration-sequence relations. -/
 abbrev K0 : Type u :=
-  FreeAbelianGroup (Skeleton C) ⧸ K0Rel C
+  FreeAddCommGroup (Skeleton C) ⧸ K0Rel C
 
 variable {C}
 
 /-- The `K₀` class of an object. -/
 def K0.mk (X : C) : K0 C :=
-  QuotientAddGroup.mk (FreeAbelianGroup.of (toSkeleton X))
+  QuotientAddGroup.mk (FreeAddCommGroup.of (toSkeleton X))
 
 /-- Weak equivalences identify `K₀` classes. -/
 lemma K0.mk_eq_of_weakEquivalence {X Y : C} (f : X ⟶ Y)
@@ -158,7 +158,7 @@ noncomputable def K0.lift {A : Type*} [AddCommGroup A] (φ : Skeleton C → A)
       IsCofibrationSequence (C := C) f g →
         φ (toSkeleton Y) = φ (toSkeleton X) + φ (toSkeleton Z)) :
     K0 C →+ A :=
-  QuotientAddGroup.lift (K0Rel C) (FreeAbelianGroup.lift φ) (by
+  QuotientAddGroup.lift (K0Rel C) (FreeAddCommGroup.lift φ) (by
     unfold K0Rel
     rw [AddSubgroup.closure_le]
     rintro x hx

@@ -80,7 +80,7 @@ theorem coeff_pow_eq_franel (m : ℕ) :
   calc _ = ∑ k ∈ range (m + 1), ∑ j ∈ range (m + 1), ∑ i ∈ range (m + 1),
           if i = k ∧ j = k then (m.choose i : ℚ) * m.choose j * m.choose k else 0 :=
         sum_congr rfl fun k hk => sum_congr rfl fun j hj => sum_congr rfl fun i hi =>
-          if_congr (diag i hi j hj k hk) rfl rfl
+          if_congr (eq_comm.trans (diag i hi j hj k hk)) rfl rfl
     _ = ∑ k ∈ range (m + 1), (m.choose k : ℚ) ^ 3 := by
         refine sum_congr rfl fun k hk => ?_
         simp [ite_and, sum_ite_eq', hk]

@@ -306,8 +306,8 @@ lemma finrank_pointDerivations_of_smooth (e : A →ₐ[k] k) (d : ℕ)
   obtain ⟨S, hS, h⟩ := h
   obtain ⟨s, hsS, hne⟩ : ∃ s ∈ S, e s ≠ 0 := by
     by_contra! hn
-    apply RingHom.ker_ne_top e
-    exact top_unique (hS ▸ Ideal.span_le.mpr (show S ⊆ RingHom.ker e from fun s ↦ hn s))
+    apply RingHom.ker_ne_top (RingHomClass.toRingHom e)
+    exact top_unique (hS ▸ Ideal.span_le.mpr (show S ⊆ RingHom.ker (RingHomClass.toRingHom e) from fun s ↦ hn s))
   have : IsStandardSmoothOfRelativeDimension d k (Localization.Away s) :=
     (RingHom.isStandardSmoothOfRelativeDimension_algebraMap d).mp (h s hsS)
   have : IsStandardSmooth k (Localization.Away s) :=

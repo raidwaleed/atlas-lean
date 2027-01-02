@@ -35,7 +35,7 @@ $$
 
 giving the time decay of susceptible clusters for arbitrary initial states (the source's Theorem 5 also derives a closed series for $J^\eta$ by the same dual walk).
 
-## Expansion
+## Proof sketch
 
 Apply the SIR generator to $d(\cdot,(r,n,G))$. The cluster $I\,S^n\,I$ starting at $r-1$ is reached from the longer clusters $I\,S^{n+1}\,I$ at $r-2$ or at $r-1$ when the extra susceptible next to a border is infected (rate $\beta$ each), and it is destroyed when either border recovers (total rate $2\gamma$); this is the $G$-layer dynamics, with the trap absorbing the destroyed cluster. For $R\,S^n\,I$ only the right border can infect inward (rate $\beta$, no shift), and the cluster is also fed by $I\,S^n\,I$ whose left border recovers (rate $\gamma$), which is the $J \to G$ transition read in the dual direction. Because the dual is a walk whose number of steps by time $t$ is Poisson, the duality relation $\mathbb{E}_\eta[d(\eta_t,\xi)] = \mathbb{E}_\xi[d(\eta,\xi_t)]$ yields the explicit series. Unlike the factorized duality of the contact process, this duality function is nonlocal: a product over a whole cluster.
 

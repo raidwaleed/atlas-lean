@@ -1,4 +1,4 @@
-# Storage is feasible exactly when capacity covers the worst deficit
+# Spill-capped storage from a full start is feasible exactly when capacity covers the worst deficit
 
 Let a reservoir of capacity `C` start full, `S 0 = C`, and follow
 `S (t + 1) = min C (S t + Q_t - R_t)` for `t < n`, with inflows `Q` and required releases `R` over

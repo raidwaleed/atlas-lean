@@ -189,8 +189,9 @@ private lemma map_consPath :
       · have := h1 (i - 1) (by rwa [Nat.sub_add_cancel hpos])
         simp only [show i ≠ 0 by omega, ↓reduceIte]
         rwa [Nat.sub_add_cancel hpos] at this
-  rw [Measure.map_apply measurable_consPath (MeasurableSet.pi s.countable_toSet fun i _ => ht i),
-    hpre, Measure.prod_prod, coinStream, Measure.infinitePi_pi _ (fun i _ => ht (i + 1)),
+  rw [Measure.map_apply measurable_consPath (MeasurableSet.pi s.countable_toSet ht),
+    hpre, Measure.prod_prod, coinStream,
+    Measure.infinitePi_pi _ (fun i hi => ht (i + 1) (Finset.mem_preimage (f := (· + 1)).1 hi)),
     prod_split_zero s]
   congr 1
   split_ifs <;> simp

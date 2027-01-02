@@ -25,3 +25,5 @@ None.
 ## Sources
 
 - [Sources for the Gerschgorin disc count](README.md#sources-for-the-gerschgorin-disc-count)
+- Y. Saad, [*Numerical Methods for Large Eigenvalue Problems*](https://www-users.cse.umn.edu/~saad/eig_book_2ndEd.pdf), revised edition, SIAM, 2011, §3.4, Theorem 3.12, p. 78, with its proof and the case of an isolated single disc after the proof, p. 79.
+- C.-K. Li and F. Zhang, [*Eigenvalue Continuity and Geršgorin's Theorem*](https://doi.org/10.13001/ela.2019.5179), *Electronic Journal of Linear Algebra* 35 (2019), pp. 619–625, §4, Theorem 4 (2), pp. 622–623, the count for each connected component of the union of all discs, with Proposition 6 and its proof, pp. 623–624, comparing with the diagonal matrix $A(0)$, whose eigenvalues in a region are the diagonal entries there.

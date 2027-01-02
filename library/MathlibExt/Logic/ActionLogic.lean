@@ -223,13 +223,8 @@ lattice with monoid product. Then for all `g, a, d`, `g · k a · d` is the leas
 Kuznetsov, “Action Logic is Undecidable”, §1.1, following Definition 2, p. 3. -/
 theorem StarContinuous.contextual {k : A → A} (h : StarContinuous k) (g a d : A) :
     IsLUB (Set.range fun n : ℕ ↦ g * a ^ n * d) (g * k a * d) := by
-  constructor
-  · rintro _ ⟨n, rfl⟩
-    exact prodMono (prodMono le_rfl ((h a).1 ⟨n, rfl⟩)) le_rfl
-  · intro c hc
-    apply (context_le_iff ..).2 <| (h a).2 ?_
-    rintro _ ⟨n, rfl⟩
-    exact (context_le_iff ..).1 (hc ⟨n, rfl⟩)
+  simpa only [← Set.range_comp, Function.comp_def] using
+    ((leftGC g).compose (rightGC d)).isLUB_l_image (h a)
 
 end
 
@@ -240,18 +235,6 @@ theorem isActionStar_kstar {B : Type v} [KleeneAlgebra B] :
     IsActionStar (KStar.kstar : B → B) := fun _ ↦
   ⟨⟨one_le_kstar, mul_kstar_le_kstar⟩, fun _ h ↦ kstar_le_of_mul_le_right h.1 h.2⟩
 
-private theorem context_nil {i : Bool} (ρ : V → A) (k : StarOp A i) : contextValue ρ k [] = 1 := rfl
-
-private theorem context_cons {i : Bool} (ρ : V → A) (k : StarOp A i) (p : Formula V i) (Γ) :
-    contextValue ρ k (p :: Γ) = p.eval ρ k * contextValue ρ k Γ := rfl
-
-private theorem context_append {i : Bool} (ρ : V → A) (k : StarOp A i) (Γ Δ) :
-    contextValue ρ k (Γ ++ Δ) = contextValue ρ k Γ * contextValue ρ k Δ := by
-  simp [contextValue]
-
-private theorem context_replicate {i : Bool} (ρ : V → A) (k : StarOp A i) (p : Formula V i) (n) :
-    contextValue ρ k (List.replicate n p) = p.eval ρ k ^ n := by simp [contextValue]
-
 private theorem finiteStar {ρ : V → A} {k : A → A} (hk : IsActionStar k)
     (blocks : List (List (Formula V true))) (a : Formula V true)
     (h : ∀ P ∈ blocks, contextValue (i := true) ρ k P ≤ a.eval ρ k) :
@@ -259,7 +242,7 @@ private theorem finiteStar {ρ : V → A} {k : A → A} (hk : IsActionStar k)
   induction blocks with
   | nil => exact (hk _).1.1
   | cons P ps ih =>
-    rw [List.flatten_cons, context_append]
+    simp only [List.flatten_cons, contextValue, List.map_append, List.prod_append]
     exact (prodMono (h P (by simp)) (ih (fun Q hQ ↦ h Q (by simp [hQ])))).trans (hk _).1.2
 
 /-- **Algebraic soundness.** For `s` equal to MALC, ACT, or ACTω, `Derives s Γ c` implies
@@ -270,76 +253,42 @@ uses the supremum of all powers inside both contexts. Kuznetsov, “Action Logic
 theorem Derives.sound {Γ : List (Formula V s.hasStar)} {c} (d : Derives s Γ c) :
     Valid.{u, v} s Γ c := by
   intro B _ _ _ _
-  induction d with
-  | ax => intros; simp [contextValue]
-  | zeroL =>
-    intro k _ ρ
-    simp only [context_append, context_cons, Formula.eval, ← mul_assoc]
+  induction d <;> intro k hk ρ <;>
+    simp only [contextValue, List.map_append, List.prod_append, List.map_cons, List.prod_cons,
+      List.map_nil, List.prod_nil, List.map_replicate, List.prod_replicate, Formula.eval,
+      mul_one, one_mul, mul_assoc] at *
+  case ax | oneR => exact le_rfl
+  case zeroL =>
+    rw [← mul_assoc]
     exact (context_le_iff ..).2 bot_le
-  | oneR => intros; exact le_rfl
-  | oneL _ ih => intros k hk ρ; simpa [context_append, context_cons, Formula.eval] using ih k hk ρ
-  | mulL _ ih =>
-    intros k hk ρ
-    simpa [context_append, context_cons, Formula.eval, mul_assoc] using ih k hk ρ
-  | mulR _ _ ih ij =>
-    intros k hk ρ
-    exact (context_append ..).le.trans (prodMono (ih k hk ρ) (ij k hk ρ))
-  | @underL s Γ Δ P a b c _ _ ih ij =>
-    intro k hk ρ
+  case oneL ih | mulL ih => exact ih k hk ρ
+  case mulR ih ij => exact prodMono (ih k hk ρ) (ij k hk ρ)
+  case underL a b _ _ _ ih ij =>
     have h := (prodMono (ih k hk ρ) le_rfl).trans ((leftGC (a.eval ρ k)).l_u_le (b.eval ρ k))
-    simp only [context_append, context_cons] at ij
-    simpa [context_append, context_cons, Formula.eval, mul_assoc] using
-      mul_mul_le_of_le_middle h (ij k hk ρ)
-  | underR _ ih => intro k hk ρ; exact (Residuation.under_iff ..).1 (ih k hk ρ)
-  | @overL s Γ Δ P a b c _ _ ih ij =>
-    intro k hk ρ
+    simpa only [mul_assoc] using mul_mul_le_of_le_middle h (ij k hk ρ)
+  case underR ih => exact (Residuation.under_iff ..).1 (ih k hk ρ)
+  case overL a b _ _ _ ih ij =>
     have h := (prodMono le_rfl (ih k hk ρ)).trans ((rightGC (a.eval ρ k)).l_u_le (b.eval ρ k))
-    simp only [context_append, context_cons] at ij
-    simpa [context_append, context_cons, context_nil, Formula.eval, mul_assoc] using
-      mul_mul_le_of_le_middle h (ij k hk ρ)
-  | overR _ ih =>
-    intro k hk ρ
-    apply (Residuation.over_iff ..).1
-    simpa [context_append, context_cons, context_nil] using ih k hk ρ
-  | meetL₁ _ ih =>
-    intro k hk ρ
-    simp only [context_append, context_cons, Formula.eval] at *
-    exact mul_mul_le_of_le_middle inf_le_left (ih k hk ρ)
-  | meetL₂ _ ih =>
-    intro k hk ρ
-    simp only [context_append, context_cons, Formula.eval] at *
-    exact mul_mul_le_of_le_middle inf_le_right (ih k hk ρ)
-  | meetR _ _ ih ij => intro k hk ρ; exact le_inf (ih k hk ρ) (ij k hk ρ)
-  | joinL _ _ ih ij =>
-    intro k hk ρ
-    have h := ih k hk ρ
-    have j := ij k hk ρ
-    simp only [context_append, context_cons, Formula.eval, ← mul_assoc, context_le_iff] at h j ⊢
-    exact sup_le h j
-  | joinR₁ _ ih => intro k hk ρ; exact (ih k hk ρ).trans le_sup_left
-  | joinR₂ _ ih => intro k hk ρ; exact (ih k hk ρ).trans le_sup_right
-  | cut _ _ ih ij =>
-    intro k hk ρ
-    have j := ij k hk ρ
-    simp only [context_append, context_cons, ← mul_assoc, context_le_iff] at j ⊢
-    exact (ih k hk ρ).trans j
-  | starL _ _ ih ij =>
-    intro k hk ρ
-    simp only [context_cons, context_nil, mul_one, Formula.eval]
-    apply (hk _).2
-    exact ⟨ih k hk ρ, by simpa [context_cons, context_nil] using ij k hk ρ⟩
-  | starR₀ => intro k hk ρ; exact (hk _).1.1
-  | starR _ _ ih ij =>
-    intro k hk ρ
-    rw [context_append]
-    exact (prodMono (ih k hk ρ) (ij k hk ρ)).trans (hk _).1.2
-  | omegaL hall ih =>
-    intro k hk ρ
-    simp only [context_append, context_cons, ← mul_assoc, Formula.eval]
+    simpa only [mul_assoc] using mul_mul_le_of_le_middle h (ij k hk ρ)
+  case overR ih => exact (Residuation.over_iff ..).1 (ih k hk ρ)
+  case meetL₁ ih => exact mul_mul_le_of_le_middle inf_le_left (ih k hk ρ)
+  case meetL₂ ih => exact mul_mul_le_of_le_middle inf_le_right (ih k hk ρ)
+  case meetR ih ij => exact le_inf (ih k hk ρ) (ij k hk ρ)
+  case joinL ih ij =>
+    simp only [← mul_assoc, context_le_iff] at ih ij ⊢
+    exact sup_le (ih k hk ρ) (ij k hk ρ)
+  case joinR₁ ih => exact (ih k hk ρ).trans le_sup_left
+  case joinR₂ ih => exact (ih k hk ρ).trans le_sup_right
+  case cut ih ij => exact mul_mul_le_of_le_middle (ih k hk ρ) (ij k hk ρ)
+  case starL ih ij => exact (hk _).2 ⟨ih k hk ρ, ij k hk ρ⟩
+  case starR₀ => exact (hk _).1.1
+  case starR ih ij => exact (prodMono (ih k hk ρ) (ij k hk ρ)).trans (hk _).1.2
+  case omegaL ih =>
+    rw [← mul_assoc]
     apply (hk.2.contextual ..).2
     rintro _ ⟨n, rfl⟩
-    simpa [context_append, context_replicate, mul_assoc] using ih n k hk ρ
-  | omegaR _ ih => intro k hk ρ; exact finiteStar hk.1 _ _ (fun P hP ↦ ih P hP k hk ρ)
+    simpa only [mul_assoc] using ih n k hk ρ
+  case omegaR blocks a _ ih => exact finiteStar hk.1 blocks a (fun P hP ↦ ih P hP k hk ρ)
 
 /-- The inequational theory of all action lattices is contained in that of the star-continuous
 ones, simply by restriction of the model class. -/

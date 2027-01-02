@@ -327,118 +327,57 @@ private theorem snoc_mem_labelSeqs {r t a : ℕ} {s : Fin (r + 1) → ℕ} :
       (∀ i, s i ≤ r + 2) ∧ a ≤ r + 2 ∧ (∀ i : Fin (r + 1), (i : ℕ) = 0 → s i = 1) ∧
         a = r + 2 - t ∧ (∀ i j : Fin (r + 1), (j : ℕ) = i + 1 → s j = s i ∨ s j = s i + 1) ∧
         (a = s (Fin.last r) ∨ a = s (Fin.last r) + 1) := by
-  rw [mem_labelSeqs]
-  constructor
-  · rintro ⟨hb, h0, hl, hstep⟩
-    refine ⟨fun i => by simpa using hb i.castSucc, by simpa using hb (Fin.last _),
-      fun i hi => by simpa using h0 i.castSucc (by simpa using hi),
-      by simpa using hl (Fin.last _) (by simp),
-      fun i j hij => by simpa using hstep i.castSucc j.castSucc (by simpa using hij), ?_⟩
-    simpa using hstep (Fin.last r).castSucc (Fin.last (r + 1)) (by simp)
-  · rintro ⟨hb, ha, h0, hl, hstep, hlast⟩
-    refine ⟨fun i => ?_, fun i hi => ?_, fun i hi => ?_, fun i j hij => ?_⟩
-    · rcases Fin.eq_castSucc_or_eq_last i with ⟨i, rfl⟩ | rfl
-      · simpa using hb i
-      · simpa using ha
-    · rcases Fin.eq_castSucc_or_eq_last i with ⟨i, rfl⟩ | rfl
-      · simpa using h0 i (by simpa using hi)
-      · simp at hi
-    · rcases Fin.eq_castSucc_or_eq_last i with ⟨i, rfl⟩ | rfl
-      · simp at hi; omega
-      · simpa using hl
-    · rcases Fin.eq_castSucc_or_eq_last j with ⟨j, rfl⟩ | rfl
-      · rcases Fin.eq_castSucc_or_eq_last i with ⟨i, rfl⟩ | rfl
-        · simpa using hstep i j (by simpa using hij)
-        · simp at hij; omega
-      · rcases Fin.eq_castSucc_or_eq_last i with ⟨i, rfl⟩ | rfl
-        · have hi : i = Fin.last r := by ext; simp at hij; simp; omega
-          subst hi
-          simpa [eq_comm] using hlast
-        · simp at hij
+  have hlast (i : Fin (r + 1)) : r = i.val ↔ i = Fin.last r := by
+    rw [Fin.ext_iff, Fin.val_last, eq_comm]
+  have hne (i : Fin (r + 1)) : i.val ≠ r + 1 := by omega
+  have hne' (i : Fin (r + 1)) : i.val ≠ r + 2 := by omega
+  simp [mem_labelSeqs, Fin.forall_iff_castSucc (n := r + 1), forall_and, hlast, hne, hne',
+    and_assoc, and_left_comm, and_comm]
 
 private theorem sum_labelSeqs_succ_succ (r t : ℕ) (ψ : (Fin (r + 2) → ℕ) → ℚ) :
     ∑ s ∈ labelSeqs (r + 2) t, ψ s =
       (if 1 ≤ t then ∑ s ∈ labelSeqs (r + 1) (t - 1), ψ (Fin.snoc s (r + 2 - t)) else 0) +
         ∑ s ∈ labelSeqs (r + 1) t, ψ (Fin.snoc s (r + 2 - t)) := by
+  let a := r + 2 - t
+  -- Each kind of final step determines the last label of the prefix.
+  have branch (u : ℕ) (p : ℕ → Prop) [dec : DecidablePred p]
+      (hp : ∀ b : ℕ, 1 ≤ b → ((a = b ∨ a = b + 1) ∧ p b ↔ b = r + 1 - u)) :=
+    let paths := {s ∈ labelSeqs (r + 2) t | p (s (Fin.last r).castSucc)}
+    have append (s) (hs : s ∈ labelSeqs (r + 1) u) : Fin.snoc s a ∈ paths := by
+      obtain ⟨hb, h0, hl, hstep⟩ := mem_labelSeqs.1 hs
+      obtain ⟨hlast, hP⟩ := (hp _ (bounds_of_mem_labelSeqs hs (Fin.last r)).1).2
+        (hl (Fin.last r) rfl)
+      simp only [paths, Finset.mem_filter, Fin.snoc_castSucc]
+      exact ⟨snoc_mem_labelSeqs.2 ⟨fun i => (hb i).le, Nat.sub_le _ _, h0, rfl, hstep, hlast⟩, hP⟩
+    have trim (s) (hs : s ∈ paths) : Fin.init s ∈ labelSeqs (r + 1) u := by
+      obtain ⟨hs, hP⟩ := Finset.mem_filter.1 hs
+      have hb := bounds_of_mem_labelSeqs hs
+      rw [← Fin.snoc_init_self s] at hs
+      obtain ⟨-, -, h0, hl, hstep, hlast⟩ := snoc_mem_labelSeqs.1 hs
+      rw [hl] at hlast
+      refine mem_labelSeqs.2 ⟨fun i => ?_, h0, fun i hi => ?_, hstep⟩
+      · exact Nat.lt_succ_of_le (Nat.le_trans (hb i.castSucc).2 i.isLt)
+      · have hi' : i = Fin.last r := Fin.ext (Nat.add_right_cancel hi)
+        subst i
+        exact (hp _ (hb (Fin.last r).castSucc).1).1 ⟨hlast, hP⟩
+    have restore (s) (hs : s ∈ paths) : Fin.snoc (Fin.init s) a = s := by
+      have hl := (mem_labelSeqs.1 (Finset.mem_filter.1 hs).1).2.2.1 (Fin.last (r + 1)) rfl
+      dsimp only [a]
+      rw [← hl, Fin.snoc_init_self]
+    (Finset.sum_nbij' (s := labelSeqs (r + 1) u) (t := paths)
+      (f := fun s => ψ (Fin.snoc s a)) (g := ψ) (fun s => Fin.snoc s a) Fin.init
+      append trim (fun _ _ => Fin.init_snoc _ _) restore (fun _ _ => rfl)).symm
   rw [← Finset.sum_filter_add_sum_filter_not (labelSeqs (r + 2) t)
-    (fun s => s (Fin.last (r + 1)) = s (Fin.last r).castSucc)]
-  have key : ∀ s ∈ labelSeqs (r + 2) t, Fin.snoc (Fin.init s) (r + 2 - t) = s := by
-    intro s hs
-    have hl := (mem_labelSeqs.1 hs).2.2.1 (Fin.last (r + 1)) (by simp)
-    rw [← hl, Fin.snoc_init_self]
+    (fun s => a = s (Fin.last r).castSucc)]
   congr 1
   · split_ifs with ht
-    · refine Finset.sum_nbij' Fin.init (fun s => Fin.snoc s (r + 2 - t)) ?_ ?_ ?_ ?_ ?_
-      · intro s hs
-        rw [Finset.mem_filter] at hs
-        obtain ⟨hs, hA⟩ := hs
-        have hbd := bounds_of_mem_labelSeqs hs
-        have hs2 := hs
-        rw [← Fin.snoc_init_self s] at hs2
-        obtain ⟨-, -, h0, hl, hstep, -⟩ := snoc_mem_labelSeqs.1 hs2
-        refine mem_labelSeqs.2 ⟨fun i => ?_, h0, fun i hi => ?_, hstep⟩
-        · have := (hbd i.castSucc).2; simp only [Fin.val_castSucc] at this
-          change s i.castSucc < r + 1 + 1; omega
-        · have hi' : i = Fin.last r := by ext; simp; omega
-          subst hi'
-          change s (Fin.last r).castSucc = r + 1 - (t - 1)
-          rw [← hA, hl]; omega
-      · intro s hs
-        obtain ⟨hb, h0, hl, hstep⟩ := mem_labelSeqs.1 hs
-        have hl' := hl (Fin.last r) (by simp)
-        rw [Finset.mem_filter]
-        refine ⟨snoc_mem_labelSeqs.2 ⟨fun i => by have := hb i; omega, by omega, h0, rfl, hstep,
-          Or.inl (by rw [hl']; omega)⟩, ?_⟩
-        simp only [Fin.snoc_last, Fin.snoc_castSucc]
-        rw [hl']; omega
-      · intro s hs
-        exact key s (Finset.mem_filter.1 hs).1
-      · intro s _
-        exact Fin.init_snoc _ _
-      · intro s hs
-        rw [key s (Finset.mem_filter.1 hs).1]
+    · exact branch (t - 1) (fun b => a = b) (by intro b hb; omega)
     · refine Finset.sum_eq_zero fun s hs => ?_
-      exfalso
-      rw [Finset.mem_filter] at hs
-      obtain ⟨hs, hA⟩ := hs
-      have hl := (mem_labelSeqs.1 hs).2.2.1 (Fin.last (r + 1)) (by simp)
+      obtain ⟨hs, he⟩ := Finset.mem_filter.1 hs
       have := (bounds_of_mem_labelSeqs hs (Fin.last r).castSucc).2
       simp only [Fin.val_castSucc, Fin.val_last] at this
       omega
-  · refine Finset.sum_nbij' Fin.init (fun s => Fin.snoc s (r + 2 - t)) ?_ ?_ ?_ ?_ ?_
-    · intro s hs
-      rw [Finset.mem_filter] at hs
-      obtain ⟨hs, hA⟩ := hs
-      have hbd := bounds_of_mem_labelSeqs hs
-      have hs2 := hs
-      rw [← Fin.snoc_init_self s] at hs2
-      obtain ⟨-, -, h0, hl, hstep, hlast⟩ := snoc_mem_labelSeqs.1 hs2
-      refine mem_labelSeqs.2 ⟨fun i => ?_, h0, fun i hi => ?_, hstep⟩
-      · have := (hbd i.castSucc).2; simp only [Fin.val_castSucc] at this
-        change s i.castSucc < r + 1 + 1; omega
-      · have hi' : i = Fin.last r := by ext; simp; omega
-        subst hi'
-        have h1 := (hbd (Fin.last (r + 1))).1
-        rcases hlast with h | h
-        · exact absurd h hA
-        · change s (Fin.last r).castSucc = r + 1 - t
-          have : Fin.init s (Fin.last r) = s (Fin.last r).castSucc := rfl
-          omega
-    · intro s hs
-      obtain ⟨hb, h0, hl, hstep⟩ := mem_labelSeqs.1 hs
-      have hl' := hl (Fin.last r) (by simp)
-      have h1 := (bounds_of_mem_labelSeqs hs (Fin.last r)).1
-      rw [Finset.mem_filter]
-      refine ⟨snoc_mem_labelSeqs.2 ⟨fun i => by have := hb i; omega, by omega, h0, rfl, hstep,
-        Or.inr (by rw [hl']; omega)⟩, ?_⟩
-      simp only [Fin.snoc_last, Fin.snoc_castSucc]
-      rw [hl']; omega
-    · intro s hs
-      exact key s (Finset.mem_filter.1 hs).1
-    · intro s _
-      exact Fin.init_snoc _ _
-    · intro s hs
-      rw [key s (Finset.mem_filter.1 hs).1]
+  · exact branch t (fun b => ¬ a = b) (by intro b hb; omega)
 
 private theorem le_of_mem_genusSeqs {g r : ℕ} {G : Fin (r + 1) → ℕ} (hG : G ∈ genusSeqs g r)
     (i : Fin (r + 1)) :

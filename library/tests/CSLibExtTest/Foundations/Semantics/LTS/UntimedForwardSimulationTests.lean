@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Foundations.Semantics.LTS.UntimedForwardSimulation
+import Mathlib.Data.List.ReduceOption
 
 /-! # Regression tests for forward simulations of untimed automata -/
 

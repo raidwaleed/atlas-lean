@@ -14,18 +14,23 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have pages in this folder:
 
-1. Trakhtenbrot's theorem: finite validity with a binary relation symbol is not recursively enumerable
-2. Compactness fails for first-order logic on finite structures
-3. Tait's theorem that the Łoś–Tarski preservation theorem fails on finite structures
-4. Beth's definability theorem and Craig interpolation fail on finite structures
-5. Zero–one law for infinitary logic with finitely many variables (Kolaitis–Vardi)
-6. Zero–one laws for sparse random graphs with irrational exponent (Shelah–Spencer)
+- [Trakhtenbrot's theorem on finite satisfiability](trakhtenbrot-finite-validity.md), with finite validity
+- [Compactness fails for first-order logic on finite structures](compactness-fails-on-finite-structures.md)
+- [Craig interpolation fails for first-order logic on finite structures](craig-interpolation-fails-on-finite-structures.md)
+- [Beth's definability theorem fails for first-order logic on finite structures](beth-definability-fails-on-finite-structures.md)
+- [Kolaitis–Vardi zero-one law for infinitary logic with finitely many variables](kolaitis-vardi-fixpoint-zero-one-law.md)
+- [Shelah–Spencer zero-one law for sparse random graphs](shelah-spencer-zero-one-law.md), for edge probability $n^{-\alpha}$ with irrational $0 < \alpha < 1$
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least this one is still missing:
+
+- Tait's theorem that the Łoś–Tarski preservation theorem fails on finite structures
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
-- Hanf locality on bounded-degree structures and Gaifman normal form for first-order formulas (68Q19)
+- Hanf locality on bounded-degree structures (68Q19)
+- Gaifman normal form for first-order formulas (68Q19): [Gaifman's locality theorem](gaifman-locality-theorem.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

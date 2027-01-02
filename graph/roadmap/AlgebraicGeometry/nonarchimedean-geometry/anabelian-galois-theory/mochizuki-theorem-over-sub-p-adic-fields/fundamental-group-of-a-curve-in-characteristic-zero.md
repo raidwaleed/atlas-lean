@@ -15,20 +15,20 @@ completion of $\Gamma_{g,r}$. For $r \ge 1$ the group $\Gamma_{g,r}$ is free on 
 generators, so this quotient is a free pro-$p$ group of rank $2g + r - 1$. The curve $Y$ is hyperbolic exactly
 when $2g - 2 + r > 0$.
 
-## Expansion
+## Proof sketch
 
-A good expansion starts by checking the statement, in particular the presentation and the generators of the inertia subgroups, against Exposé XII, Theorem 5.1, and
-Exposé XIII, Corollary 2.12, of the source below. It then states and links:
+One argument goes as follows:
 
 - for an extension $F \subset F'$ of algebraically closed fields of characteristic $0$, the isomorphism
-  $\pi_1^{\mathrm{\acute{e}t}}(Y_{F'}) \to \pi_1^{\mathrm{\acute{e}t}}(Y)$, compatible with inertia, which reduces
+  $\pi_1^{\mathrm{\acute{e}t}}(Y_{F'}) \to \pi_1^{\mathrm{\acute{e}t}}(Y)$, compatible with inertia, which, via a common algebraically closed subfield of definition, reduces
   the theorem to $F = \mathbb{C}$;
 - Riemann's existence theorem: for $F = \mathbb{C}$, the finite étale coverings of $Y$ are the finite
   topological coverings of $Y(\mathbb{C})$, so $\pi_1^{\mathrm{\acute{e}t}}(Y)$ is the profinite completion of
   $\pi_1^{\mathrm{top}}(Y(\mathbb{C}))$;
-- the presentation $\Gamma_{g,r}$ of the topological fundamental group of a compact orientable surface of
-  genus $g$ with $r$ points removed, with $c_j$ the class of a loop around the $j$-th point, and the
-  identification of that class with a generator of inertia.
+
+## Expansion
+
+The three classical inputs have pages of their own, listed under Proof depends on: the invariance under an extension of algebraically closed fields, Riemann's existence theorem, and the presentation of the fundamental group of a punctured surface with the loops around the punctures as generators of inertia. It remains to check the statement, in particular the presentation and the generators of the inertia subgroups, against Exposé XII, Theorem 5.1, and Exposé XIII, Corollary 2.12, of the source below.
 
 ## Depends on
 
@@ -38,6 +38,9 @@ Exposé XIII, Corollary 2.12, of the source below. It then states and links:
 
 ## Proof depends on
 
+- [The étale fundamental group of a curve does not change under extension of the algebraically closed base field](fundamental-group-of-a-curve-under-extension-of-the-base-field.md)
+- [Riemann's existence theorem for finite étale coverings of a complex curve](riemann-existence-for-finite-etale-coverings-of-a-complex-curve.md)
+- [Fundamental group of a compact orientable surface with finitely many points removed](fundamental-group-of-a-punctured-compact-surface.md)
 - [The étale fundamental group and first étale cohomology with finite coefficients](../../../grothendieck-topologies/etale-site-and-fundamental-group/etale-fundamental-group/etale-fundamental-group-and-first-cohomology.md)
 
 ## Sources

@@ -14,7 +14,7 @@ $$
 V_{k+1} \le \rho^2 V_k, \qquad V_k := \bigl(f(x_k) - f(x_\star)\bigr) + \xi_k^\top (P \otimes I_d) \xi_k, \qquad \rho^2 = 1 - \sqrt{\frac{\mu}{L}}
 $$
 
-for every $f \in \mathcal{F}_{\mu, L}(\mathbb{R}^d)$ and every $k \ge 0$. Furthermore, pairing the two-state Lur'e realization with the one-state weighted off-by-one IQC yields a $3 \times 3$ storage matrix $P \succ 0$ in a $4 \times 4$ state-space dissipation LMI certifying $\|x_k - x_\star\| \le C \rho_{\text{IQC}}^k \|x_0 - x_\star\|$ with $\rho_{\text{IQC}} \le \sqrt{1 - \sqrt{\mu/L}}$ (strictly beating the gradient-descent rate $\frac{\kappa - 1}{\kappa + 1}$ for all large $\kappa$).
+for every $f \in \mathcal{F}_{\mu, L}(\mathbb{R}^d)$ and every $k \ge 0$. Furthermore, pairing the two-state Lur'e realization with the one-state weighted off-by-one IQC yields a $3 \times 3$ storage matrix $P \succ 0$ in a $4 \times 4$ state-space dissipation LMI certifying the bound stated in [Dissipation LMI certifying linear convergence via hard IQCs](iqc-dissipation-inequality-lmi-for-exponential-convergence.md) at a rate $\rho_{\text{IQC}} \le \sqrt{1 - \sqrt{\mu/L}}$ (strictly beating the gradient-descent rate $\frac{\kappa - 1}{\kappa + 1}$ for all large $\kappa$).
 
 ## Depends on
 
@@ -32,4 +32,4 @@ for every $f \in \mathcal{F}_{\mu, L}(\mathbb{R}^d)$ and every $k \ge 0$. Furthe
 ## Sources
 
 - L. Lessard, B. Recht, and A. Packard, "Analysis and design of optimization algorithms via integral quadratic constraints," *SIAM Journal on Optimization* 26(1):57–95, 2016, Section 4.5 and Proposition 12, [doi:10.1137/15M1009597](https://doi.org/10.1137/15M1009597).
-- B. Hu and L. Lessard, "Dissipativity theory for Nesterov's accelerated method," *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*, PMLR 70:1549–1557, 2017, Theorem 1, [PMLR v70](https://proceedings.mlr.press/v70/hu17a.html).
+- B. Hu and L. Lessard, "Dissipativity theory for Nesterov's accelerated method," *Proceedings of the 34th International Conference on Machine Learning (ICML 2017)*, PMLR 70:1549–1557, 2017, Section 3.1, Lemma 3, Theorem 4 and equation (17), [PMLR v70](https://proceedings.mlr.press/v70/hu17a.html).

@@ -47,12 +47,12 @@ private theorem radical_character [IsAlgClosed k] [Algebra.FiniteType k B] (d g 
   apply Ideal.mem_sInf.mpr
   rintro I ⟨hle, hI⟩
   obtain ⟨φ, heqPoint⟩ := SurfaceHilbertSchemes.exists_point_of_maximal (k := k) I
-  have hφ : RingHom.ker φ = I := heqPoint
-  rw [← hφ, RingHom.mem_ker, map_mul]
+  have hφ : RingHom.ker (RingHomClass.toRingHom φ) = I := heqPoint
+  rw [← hφ, RingHom.mem_ker, RingHom.coe_coe, map_mul]
   by_cases hd : φ d = 0
   · rw [hd, zero_mul]
   · refine mul_eq_zero.mpr (Or.inr (h φ hd (fun j ↦ ?_)))
-    change b j ∈ RingHom.ker φ
+    change b j ∈ RingHom.ker (RingHomClass.toRingHom φ)
     rw [hφ]; exact hle (Ideal.subset_span (Set.mem_range_self j))
 
 -- Radical membership after clearing denominators under the specified map from a finite-type algebra
@@ -310,14 +310,14 @@ public theorem short_of_separates [IsAlgClosed k] [CharZero k] [Algebra.FiniteTy
     (h : P.Separates g) : P.Short := by
   intro I hI
   obtain ⟨J, hJ, hle⟩ := Ideal.exists_le_maximal (I.comap g.toRingHom)
-    ((Ideal.comap_isPrime g.toRingHom I).ne_top)
+    ((Ideal.comap_isPrime I g.toRingHom).ne_top)
   obtain ⟨φ, heqPoint⟩ := SurfaceHilbertSchemes.exists_point_of_maximal (k := k) J
-  have hφ : RingHom.ker φ = J := heqPoint
+  have hφ : RingHom.ker φ = J := (by simpa using heqPoint)
   obtain ⟨b, d, hd, hb, he⟩ := h φ
   have hne : g d ∉ I := by
     intro hi
     have hh : d ∈ J := hle hi
-    rw [← hφ, RingHom.mem_ker, hd] at hh
+    rw [← hφ, RingHom.mem_ker, RingHom.coe_coe, hd] at hh
     exact one_ne_zero hh
   refine ⟨g d, hne, P.pullBase ∘ b, fun i ↦ ?_, fun j ↦ ?_⟩
   · have hχ (χ : A →ₐ[k] k) (hc : χ (denominator a {i}) ≠ 0) : ∃ z, ∀ b, χ b = b.val z :=
@@ -347,7 +347,7 @@ private theorem select_degree (k : Type u) [Field k] [Infinite k] (n : ℕ) :
     funext c; change _ = Polynomial.eval c (Polynomial.X ^ m); simp
   rw [he]
   have H := LinearMap.congr_fun h (e (Polynomial.X ^ m))
-  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, e.symm_apply_apply] at H
+  rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, e.symm_apply_apply] at H
   exact H.trans (Polynomial.coeff_X_pow _ _)
 
 -- A scaling action with prescribed behaviour on generators and parameters.
@@ -499,26 +499,26 @@ private theorem eliminate [IsAlgClosed k] [Algebra k R] [IsScalarTower k R A]
     (φ : R →ₐ[k] k) (hfg : V.FG)
     (h : ∀ ψ : A →ₐ[k] k, (∀ y, ψ (algebraMap R A y) = φ y) → ∀ x ∈ V, ψ x = 0) :
     ∃ d : R, φ d = 1 ∧ ∀ z, (∃ x ∈ V, x.val z ≠ 0) → (algebraMap R A d).val z = 0 := by
-  let I := RingHom.ker φ
+  let I := RingHom.ker (RingHomClass.toRingHom φ)
   have := isJacobsonRing_of_finiteType (A := k) (B := A)
   have hi (x : A) (hx : x ∈ V) : x ∈ (I.map (algebraMap R A)).radical := by
     rw [Ideal.radical_eq_jacobson]
     apply Ideal.mem_sInf.mpr
     rintro J ⟨hle, hJ⟩
     obtain ⟨ψ, heqPoint⟩ := SurfaceHilbertSchemes.exists_point_of_maximal (k := k) J
-    have hψ : RingHom.ker ψ = J := heqPoint
-    rw [← hψ, RingHom.mem_ker]
+    have hψ : RingHom.ker (RingHomClass.toRingHom ψ) = J := heqPoint
+    rw [← hψ, RingHom.mem_ker, RingHom.coe_coe]
     apply h ψ _ x hx
     intro y
     have hh : y - algebraMap k R (φ y) ∈ I := by
-      rw [show I = RingHom.ker φ from rfl, RingHom.mem_ker, map_sub,
+      rw [show I = RingHom.ker (RingHomClass.toRingHom φ) from rfl, RingHom.mem_ker, RingHom.coe_coe, map_sub,
         AlgHom.commutes]; exact sub_self _
     have he := hle (Ideal.mem_map_of_mem (algebraMap R A) hh)
-    rw [←hψ, RingHom.mem_ker, map_sub,
+    rw [←hψ, RingHom.mem_ker, RingHom.coe_coe, map_sub,
       ← IsScalarTower.algebraMap_apply, map_sub, AlgHom.commutes] at he
     exact sub_eq_zero.mp he
   obtain ⟨d, hd, n, hn⟩ := S.annihilate I hfg hi
-  rw [show I = RingHom.ker φ from rfl, RingHom.mem_ker, map_sub, map_one, sub_eq_zero] at hd
+  rw [show I = RingHom.ker (RingHomClass.toRingHom φ) from rfl, RingHom.mem_ker, RingHom.coe_coe, map_sub, map_one, sub_eq_zero] at hd
   refine ⟨d, hd, ?_⟩
   rintro z ⟨x, hx, hz⟩
   have he := hn x hx

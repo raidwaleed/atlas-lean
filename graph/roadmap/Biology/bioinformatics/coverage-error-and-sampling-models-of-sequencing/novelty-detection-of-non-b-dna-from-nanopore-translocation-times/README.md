@@ -2,7 +2,7 @@
 
 Non-B DNA structures change how fast DNA moves through a nanopore. Treating B-DNA as the reference class, structure calls become a novelty-detection and multiple-testing problem. A discriminative reconstruction loss is optimal for it in the sense of a likelihood-ratio test.
 
-- [Likelihood-ratio optimality of the discriminative reconstruction hinge loss](likelihood-ratio-optimality-of-the-discriminative-reconstruction-hinge-loss.md)
+- [Likelihood-ratio optimality of the discriminative reconstruction hinge loss](likelihood-ratio-optimality.md)
 - [Joint law of a nanopore window and its structure and motif labels](window-law.md)
 - [Reconstruction score of a window](reconstruction-score.md)
 - [Discriminative goodness-of-fit autoencoder loss](discriminative-loss.md)
@@ -29,4 +29,3 @@ Non-B DNA structures change how fast DNA moves through a nanopore. Treating B-DN
 - [The motif rule flags only windows that the structure rule flags](motif-rule-le-structure-rule.md)
 - [The `(0, ∞)` loss of an integrable score](extended-population-loss-eq-of-real.md)
 - [The `(0, ∞)` loss of a non-integrable score](extended-population-loss-eq-top.md)
-- [Likelihood-ratio optimality of the discriminative reconstruction loss](likelihood-ratio-optimality.md)

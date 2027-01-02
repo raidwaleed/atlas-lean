@@ -23,7 +23,8 @@ At fixed temperature and volume the potential minimized at equilibrium is the He
 ## Depends on
 
 - [Reaction quotient and thermodynamic equilibrium constant](reaction-quotient-and-equilibrium-constant.md)
-- [Molar reaction Gibbs energy and its standard value](molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy](molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity](molar-reaction-gibbs-energy-2.md)
 
 ## Proof depends on
 

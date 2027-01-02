@@ -7,4 +7,7 @@ Functions of one or several real variables: differentiation, partial derivatives
 - [Multivariable calculus](multivariable-calculus/README.md)
 - [Riemann integration and definite integrals](integration/README.md)
 - [Continuity, regularity and functional equations](continuity-and-functional-equations/README.md)
+- [Special classes of functions on the line](classes-of-real-functions/README.md)
+- [Real analysis in other settings](extensions-of-real-analysis/README.md)
+- [Cauchy, Jensen and d'Alembert equations, and iterative roots](functional-equations/README.md)
 - [Undecidable problems for elementary functions](undecidable-problems-for-elementary-functions/README.md)

@@ -7,6 +7,7 @@ $$\bigsqcup \Delta = \Big( \bigcap \{ F \mid (F, D) \in \Delta \},\ \bigcap \{ D
 ## Depends on
 
 - [The failures-divergences model of CSP](the-failures-divergences-model.md)
+- [Least element of the failures-divergences model](least-element-of-the-failures-divergences-model.md)
 
 ## Sources
 

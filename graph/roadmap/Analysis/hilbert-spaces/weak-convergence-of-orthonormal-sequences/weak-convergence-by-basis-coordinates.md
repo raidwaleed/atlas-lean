@@ -22,4 +22,4 @@ Attach the finite-linear-combination rule that extends convergence of basis pair
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, [Example 8.41, p. 206](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=20), for the equivalence; [opening definition, p. 204](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=18), for the all-vector pairing condition.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, Example 8.41, p. 206, for the equivalence; opening definition, p. 204, for the all-vector pairing condition.

@@ -16,12 +16,15 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Regular primes of an order and unique factorisation of ideals prime to the conductor
-2. Finiteness of the class semigroup of an order
-3. Every quadratic order is Gorenstein, and ideals with multiplier ring equal to a Gorenstein order are invertible over that order
-4. Adelic description of the Picard group of an order by finite idèles modulo principal idèles and the units of the completed order
+- Finiteness of the class semigroup of an order: [Finiteness of the class semigroup of an order in a number field](finiteness-of-the-class-semigroup.md)
+- Every quadratic order is Gorenstein, and ideals with multiplier ring equal to a Gorenstein order are invertible over that order: [The trace dual and the Gorenstein property of a quadratic order](gorenstein-property-of-quadratic-orders.md), for the first half, and [Gorenstein orders in number fields and ideals with a given multiplier ring](gorenstein-orders-and-multiplier-rings.md), for the second half
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Regular primes of an order and unique factorisation of ideals prime to the conductor; a part, a special case or a related result is on [Ideals of an order coprime to the conductor are invertible](prod-and-is-unit-of-sup-conductor-eq-top.md)
+2. Adelic description of the Picard group of an order by finite idèles modulo principal idèles and the units of the completed order
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

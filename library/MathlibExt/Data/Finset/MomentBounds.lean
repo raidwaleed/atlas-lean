@@ -32,14 +32,9 @@ times the threshold squared, is at most the sum of squares. -/
 theorem card_filter_mul_sq_le_sum_sq {Ω : Type*} (S : Finset Ω) (f : Ω → ℤ)
     (s : ℤ) (hs : 0 ≤ s) :
     ((S.filter fun x => s ≤ f x).card : ℤ) * s ^ 2 ≤ ∑ x ∈ S, f x ^ 2 := by
-  calc
-    ((S.filter fun x => s ≤ f x).card : ℤ) * s ^ 2 =
-        ∑ x ∈ S with s ≤ f x, s ^ 2 := by
-      simp [sum_const]
-    _ ≤ ∑ x ∈ S with s ≤ f x, f x ^ 2 :=
-      sum_le_sum fun x hx => pow_le_pow_left₀ hs (mem_filter.1 hx).2 2
-    _ ≤ ∑ x ∈ S, f x ^ 2 :=
-      sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => sq_nonneg _
+  rw [← nsmul_eq_mul]
+  exact (card_nsmul_le_sum _ _ _ fun x hx => pow_le_pow_left₀ hs (mem_filter.1 hx).2 2).trans
+    (sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun _ _ _ => sq_nonneg _)
 
 /-- A denominator-cleared finite count bound from first and second moments.
 
@@ -50,44 +45,11 @@ theorem card_filter_mul_sq_le_of_moments {Ω : Type*} (S : Finset Ω) (Y : Ω �
     (S2 : (∑ x ∈ S, Y x ^ 2) * A ^ 2 ≤ S.card * m ^ 2 + V) :
     (S.filter fun x => t * m + s ≤ t * (A * Y x)).card * s ^ 2 ≤ t ^ 2 * V := by
   have hc := card_filter_mul_sq_le_sum_sq S
-    (fun x => (t : ℤ) * ((A : ℤ) * Y x - m)) s (by positivity)
-  have hsub : (S.filter fun x => t * m + s ≤ t * (A * Y x)).card ≤
-      (S.filter fun x => (s : ℤ) ≤ (t : ℤ) * ((A : ℤ) * Y x - m)).card := by
-    refine card_le_card fun x hx => ?_
-    simp only [mem_filter] at hx ⊢
-    exact ⟨hx.1, by zify at hx; linarith⟩
-  have key : ∀ B : ℕ,
-      B ≤ (S.filter fun x => (s : ℤ) ≤ (t : ℤ) * ((A : ℤ) * Y x - m)).card →
-        B * s ^ 2 ≤ t ^ 2 * V := by
-    intro B hB
-    have hB' : (B : ℤ) ≤
-        ((S.filter fun x => (s : ℤ) ≤ (t : ℤ) * ((A : ℤ) * Y x - m)).card : ℤ) :=
-      Nat.cast_le.2 hB
-    zify at S1 S2
-    have hsum : ∑ x ∈ S, ((t : ℤ) * ((A : ℤ) * Y x - m)) ^ 2 =
-        (t : ℤ) ^ 2 * ((∑ x ∈ S, (Y x : ℤ) ^ 2) * A ^ 2 -
-          2 * m * ((∑ x ∈ S, (Y x : ℤ)) * A) + (S.card : ℤ) * m ^ 2) := by
-      have hterm : ∀ x : Ω, ((t : ℤ) * ((A : ℤ) * Y x - m)) ^ 2 =
-          (t : ℤ) ^ 2 * ((Y x : ℤ) ^ 2 * A ^ 2 -
-            2 * m * ((Y x : ℤ) * A) + (m : ℤ) ^ 2) := by
-        intro x
-        ring
-      simp only [hterm, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum,
-        sum_const, nsmul_eq_mul]
-    rw [hsum, S1] at hc
-    have hcount : (B : ℤ) * (s : ℤ) ^ 2 ≤
-        ((S.filter fun x => (s : ℤ) ≤ (t : ℤ) * ((A : ℤ) * Y x - m)).card : ℤ) *
-          (s : ℤ) ^ 2 :=
-      mul_le_mul_of_nonneg_right hB' (sq_nonneg _)
-    have hmoment : (t : ℤ) ^ 2 *
-        ((∑ x ∈ S, (Y x : ℤ) ^ 2) * A ^ 2 -
-          2 * m * ((S.card : ℤ) * m) + (S.card : ℤ) * m ^ 2) ≤
-        (t : ℤ) ^ 2 * V :=
-      mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
-    have hfinal : (B : ℤ) * (s : ℤ) ^ 2 ≤ (t : ℤ) ^ 2 * V :=
-      hcount.trans (hc.trans hmoment)
-    exact_mod_cast hfinal
-  exact key _ hsub
+    (fun x => (t : ℤ) * (A * Y x) - t * m) s (by positivity)
+  simp only [le_sub_iff_add_le', sub_sq, mul_pow, sum_add_distrib, sum_sub_distrib, ← mul_sum,
+    ← sum_mul, sum_const, nsmul_eq_mul] at hc
+  zify at S1 S2 ⊢
+  linarith [mul_le_mul_of_nonneg_left S2 (sq_nonneg (t : ℤ)), congr($S1 * (t ^ 2 * m))]
 
 /-- `card_filter_mul_sq_le_sum_sq` specialized to the universal finset. -/
 theorem card_filter_mul_sq_le_sum_sq_univ {Ω : Type*} [Fintype Ω]

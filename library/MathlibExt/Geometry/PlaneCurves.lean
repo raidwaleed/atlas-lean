@@ -13,9 +13,7 @@ public import MathlibExt.Geometry.HopfUmlaufsatz
 import Mathlib.Analysis.Complex.Isometry
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.InnerProductSpace.Calculus
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Topology.Homotopy.Lifting
 
 /-!
@@ -80,35 +78,13 @@ private theorem det2_eq (u v : Plane) : det2 u v = (conj (toC u) * toC v).im := 
   simp
   ring
 
-/-- The unit vector `w / ‖w‖` as an element of the circle (junk value `1` at `0`). This is a copy
-of the private helper `toCircle` of `MathlibExt.Geometry.HopfUmlaufsatz`, which is not exported. -/
-private noncomputable def toCircle (w : ℂ) : Circle :=
-  if hw : w = 0 then 1 else
-    ⟨w / (‖w‖ : ℂ), by
-      rw [Submonoid.unitSphere, Submonoid.mem_mk, Subsemigroup.mem_mk, mem_sphere_zero_iff_norm,
-        norm_div, Complex.norm_real, norm_norm, div_self (norm_ne_zero_iff.2 hw)]⟩
-
-private theorem coe_toCircle {w : ℂ} (hw : w ≠ 0) : (toCircle w : ℂ) = w / (‖w‖ : ℂ) := by
-  simp [toCircle, hw]
-
-private theorem continuousAt_toCircle {w : ℂ} (hw : w ≠ 0) : ContinuousAt toCircle w := by
-  refine (Topology.IsInducing.subtypeVal.continuousAt_iff).2 ?_
-  have h : ∀ᶠ v in 𝓝 w, v ≠ 0 := isOpen_ne.mem_nhds hw
-  have hc : ContinuousAt (fun v : ℂ => v / (‖v‖ : ℂ)) w :=
-    continuousAt_id.div (Complex.continuous_ofReal.comp continuous_norm).continuousAt
-      (by exact_mod_cast norm_ne_zero_iff.2 hw)
-  refine hc.congr ?_
-  filter_upwards [h] with v hv
-  exact (coe_toCircle hv).symm
-
 /-- For a nonzero vector `v`, `v = ‖v‖ (cos θ, sin θ)` exactly when the unit vector of `v` is
 `e^{iθ}`. -/
 private theorem eq_norm_smul_iff {v : Plane} (hv : v ≠ 0) (θ : ℝ) :
-    v = ‖v‖ • !₂[Real.cos θ, Real.sin θ] ↔ Circle.exp θ = toCircle (toC v) := by
-  have hv' : toC v ≠ 0 := by simpa using hv
-  have hn : ((‖toC v‖ : ℝ) : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 hv'
-  rw [← toC.injective.eq_iff, map_smul, toC_cos_sin, ← Circle.coe_inj, coe_toCircle hv',
-    ← toC.norm_map, Complex.real_smul, eq_div_iff hn, eq_comm, mul_comm]
+    v = ‖v‖ • !₂[Real.cos θ, Real.sin θ] ↔ (Circle.exp θ : ℂ) = toC v / (‖v‖ : ℂ) := by
+  have hn : (‖v‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.2 hv
+  rw [← toC.injective.eq_iff, map_smul, toC_cos_sin, Complex.real_smul, eq_div_iff hn, eq_comm,
+    mul_comm]
 
 /-! ### Continuous tangent angles -/
 
@@ -121,17 +97,16 @@ def IsContinuousTangentAngle (γ : ℝ → Plane) (θ : ℝ → ℝ) : Prop :=
 
 private theorem isContinuousTangentAngle_iff {γ : ℝ → Plane} (hreg : ∀ t, velocity γ t ≠ 0)
     {θ : ℝ → ℝ} : IsContinuousTangentAngle γ θ ↔
-      Continuous θ ∧ Circle.exp ∘ θ = fun t => toCircle (toC (velocity γ t)) := by
-  simp only [IsContinuousTangentAngle, funext_iff, Function.comp_apply,
-    eq_norm_smul_iff (hreg _)]
+      Continuous θ ∧ ∀ t, (Circle.exp (θ t) : ℂ) = toC (velocity γ t) / (‖velocity γ t‖ : ℂ) := by
+  simp only [IsContinuousTangentAngle, eq_norm_smul_iff (hreg _)]
 
 /-- The unit tangent of a regular curve with continuous velocity, as a continuous map to the
 circle. -/
 private noncomputable def unitTangent {γ : ℝ → Plane} (hγ : Continuous (velocity γ))
-    (hreg : ∀ t, velocity γ t ≠ 0) : C(ℝ, Circle) :=
-  ⟨fun t => toCircle (toC (velocity γ t)), continuous_iff_continuousAt.2 fun t =>
-    (continuousAt_toCircle (by simpa using hreg t)).comp
-      (toC.continuous.comp hγ).continuousAt⟩
+    (hreg : ∀ t, velocity γ t ≠ 0) : C(ℝ, Circle) where
+  toFun t := ⟨toC (velocity γ t) / (‖velocity γ t‖ : ℂ), by simp [Submonoid.unitSphere, hreg t]⟩
+  continuous_toFun := ((toC.continuous.comp hγ).div (by fun_prop)
+    fun t => by simpa using hreg t).subtype_mk _
 
 /-- Let `γ : ℝ → ℝ²` be a plane curve whose velocity is continuous and never vanishes. Then `γ`
 has a continuous tangent angle: a continuous `θ : ℝ → ℝ` with
@@ -141,7 +116,8 @@ theorem exists_isContinuousTangentAngle {γ : ℝ → Plane} (hγ : Continuous (
   obtain ⟨θ₀, hθ₀⟩ := Circle.exp_surjective (unitTangent hγ hreg 0)
   obtain ⟨F, ⟨-, hF⟩, -⟩ :=
     Circle.isCoveringMap_exp.existsUnique_continuousMap_lifts (unitTangent hγ hreg) 0 θ₀ hθ₀
-  exact ⟨F, (isContinuousTangentAngle_iff hreg).2 ⟨F.continuous, hF⟩⟩
+  exact ⟨F, (isContinuousTangentAngle_iff hreg).2
+    ⟨F.continuous, fun t => congrArg Subtype.val (congrFun hF t)⟩⟩
 
 /-- Let `γ : ℝ → ℝ²` be a plane curve whose velocity never vanishes. Any two continuous tangent
 angles `θ₁`, `θ₂` of `γ` differ by a constant integer multiple of `2π`: there is `k : ℤ` with
@@ -150,13 +126,11 @@ theorem IsContinuousTangentAngle.exists_int_eq_add {γ : ℝ → Plane}
     (hreg : ∀ t, velocity γ t ≠ 0) {θ₁ θ₂ : ℝ → ℝ} (h₁ : IsContinuousTangentAngle γ θ₁)
     (h₂ : IsContinuousTangentAngle γ θ₂) : ∃ k : ℤ, ∀ t, θ₂ t = θ₁ t + 2 * π * k := by
   rw [isContinuousTangentAngle_iff hreg] at h₁ h₂
-  obtain ⟨k, hk⟩ := Circle.exp_eq_exp.1 (congrFun (h₂.2.trans h₁.2.symm) 0)
-  have hlift : Circle.exp ∘ θ₂ = Circle.exp ∘ fun t => θ₁ t + 2 * π * k := by
-    rw [h₂.2, ← h₁.2]
-    funext t
-    simp [Circle.exp_add, Circle.exp_two_pi_mul_int]
+  have h t : Circle.exp (θ₂ t) = Circle.exp (θ₁ t) := Circle.ext ((h₂.2 t).trans (h₁.2 t).symm)
+  obtain ⟨k, hk⟩ := Circle.exp_eq_exp.1 (h 0)
   refine ⟨k, congrFun (Circle.isCoveringMap_exp.eq_of_comp_eq h₂.1
-    (h₁.1.add continuous_const) hlift 0 (by rw [hk]; ring))⟩
+    (h₁.1.add continuous_const) (funext fun t => ?_) 0 (by rw [hk]; ring))⟩
+  simp [h, Circle.exp_add, Circle.exp_two_pi_mul_int]
 
 /-- Let `γ : ℝ → ℝ²` be a plane curve whose velocity never vanishes and is periodic with period
 `L` (`γ'(t + L) = γ'(t)` for all `t`). Then there is an integer `k` such that every continuous
@@ -204,76 +178,24 @@ of `γ`. Then `θ` is differentiable, and its derivative at `t` is the signed cu
 theorem IsContinuousTangentAngle.hasDerivAt (hγ : ContDiff ℝ 2 γ)
     (hunit : ∀ t, ‖velocity γ t‖ = 1) {θ : ℝ → ℝ} (hθ : IsContinuousTangentAngle γ θ) (t : ℝ) :
     HasDerivAt θ (det2 (velocity γ t) (deriv (velocity γ) t)) t := by
-  have hreg : ∀ t, velocity γ t ≠ 0 := fun t h => by simpa [h] using hunit t
-  set ω : ℝ → ℝ := fun t => det2 (velocity γ t) (deriv (velocity γ) t) with hω
-  set φ : ℝ → ℝ := fun t => θ 0 + ∫ s in (0 : ℝ)..t, ω s with hφ
-  have hφd : ∀ t, HasDerivAt φ (ω t) t := fun t =>
-    ((continuous_det2 hγ).integral_hasStrictDerivAt 0 t).hasDerivAt.const_add _
-  -- the velocity in complex form and its derivative
-  set w : ℝ → ℂ := fun t => toC (velocity γ t) with hw
-  have hwd : ∀ t, HasDerivAt w (toC (deriv (velocity γ) t)) t := fun t =>
-    (toC.toContinuousLinearEquiv.hasFDerivAt (x := velocity γ t)).comp_hasDerivAt t
-      (hasDerivAt_velocity hγ t)
-  have hwn : ∀ t, ‖w t‖ = 1 := fun t => by simp [w, hunit t]
-  -- `w'' = i ω w` because `w` has unit length
-  have hre : ∀ t, (conj (w t) * toC (deriv (velocity γ) t)).re = 0 := by
-    intro t
-    have h1 : HasDerivAt (fun t => ‖w t‖ ^ 2) (2 * inner ℝ (w t) (toC (deriv (velocity γ) t))) t :=
-      (hwd t).norm_sq
-    have h2 : HasDerivAt (fun t => ‖w t‖ ^ 2) 0 t := by
-      simp only [hwn, one_pow]; exact hasDerivAt_const t 1
-    have := h1.unique h2
-    rw [Complex.inner, mul_comm] at this
-    rw [mul_comm]
-    linarith
-  have hww : ∀ t, toC (deriv (velocity γ) t) = (ω t : ℂ) * I * w t := by
-    intro t
-    have hc : conj (w t) * toC (deriv (velocity γ) t) = (ω t : ℂ) * I := by
-      apply Complex.ext <;> simp [hre t, hω, det2_eq, w]
-    have hn : conj (w t) * w t = 1 := by
-      rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hwn t]; simp
-    calc toC (deriv (velocity γ) t) = (conj (w t) * w t) * toC (deriv (velocity γ) t) := by
-          rw [hn, one_mul]
-      _ = (ω t : ℂ) * I * w t := by rw [← hc]; ring
-  -- `w · e^{-iφ}` is constant
-  set k : ℝ → ℂ := fun t => w t * Complex.exp (-(φ t * I)) with hk
-  have hkd : ∀ t, HasDerivAt k 0 t := by
-    intro t
-    have h3 : HasDerivAt (fun t => -((φ t : ℂ) * I)) (-((ω t : ℂ) * I)) t :=
-      (((hφd t).ofReal_comp).mul_const I).neg
-    convert (hwd t).mul h3.cexp using 1
-    rw [hww t]; ring
-  have hk0 : k 0 = 1 := by
-    have h0 := (eq_norm_smul_iff (hreg 0) (θ 0)).1 (hθ.2 0)
-    have hw0 : w 0 = Circle.exp (θ 0) := by
-      rw [h0, coe_toCircle (by simpa using hreg 0)]
-      simp [w, hunit 0]
-    simp only [hk, hφ, intervalIntegral.integral_same, add_zero, hw0, Circle.coe_exp,
-      ← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-  have hkc : ∀ t, k t = 1 := fun t => by
-    rw [← hk0]
-    exact is_const_of_deriv_eq_zero (fun t => (hkd t).differentiableAt) (fun t => (hkd t).deriv) t 0
-  -- hence `φ` is a continuous tangent angle agreeing with `θ` at `0`
-  have hφθ : IsContinuousTangentAngle γ φ := by
-    refine ⟨continuous_iff_continuousAt.2 fun t => (hφd t).continuousAt, fun t => ?_⟩
-    rw [eq_norm_smul_iff (hreg t), ← Circle.coe_inj, coe_toCircle (by simpa using hreg t)]
-    have h := hkc t
-    simp only [hk] at h
-    have : w t = Complex.exp (φ t * I) := by
-      rw [← mul_one (Complex.exp _), ← h, mul_comm (w t), ← mul_assoc, ← Complex.exp_add,
-        add_neg_cancel, Complex.exp_zero, one_mul]
-    rw [Circle.coe_exp, show toC (velocity γ t) = w t from rfl, this]
-    simp [Complex.norm_exp_ofReal_mul_I]
-  obtain ⟨m, hm⟩ := hθ.exists_int_eq_add hreg hφθ
-  have hm0 : (m : ℝ) = 0 := by
-    have := hm 0
-    simp only [hφ, intervalIntegral.integral_same, add_zero] at this
-    have hpi : (2 * π : ℝ) ≠ 0 := by positivity
-    have : 2 * π * (m : ℝ) = 0 := by linarith
-    simpa [hpi] using this
-  have hθφ : θ = φ := funext fun t => by rw [hm t, hm0]; ring
-  rw [hθφ]
-  exact hφd t
+  have hw s : toC (velocity γ s) = Circle.exp (θ s) := by
+    rw [hθ.2 s, hunit s, one_smul, toC_cos_sin]
+  have h1 : conj (toC (velocity γ t)) * toC (velocity γ t) = 1 := by
+    rw [Complex.conj_mul', toC.norm_map, hunit t]; simp
+  -- near `t`, `θ` is `θ t` plus the argument of `conj γ'(t) * γ'`
+  have hd := (((toC.toContinuousLinearEquiv.hasFDerivAt (x := velocity γ t)).comp_hasDerivAt t
+    (hasDerivAt_velocity hγ t)).const_mul (conj (toC (velocity γ t)))).clog_real
+      (by simp [h1])
+  have him := (Complex.imCLM.hasFDerivAt.comp_hasDerivAt t hd).const_add (θ t)
+  simp only [Function.comp_apply, ContinuousLinearEquiv.coe_coe,
+    LinearIsometryEquiv.coe_toContinuousLinearEquiv, h1, div_one, Complex.imCLM_apply,
+    ← det2_eq] at him
+  refine him.congr_of_eventuallyEq ?_
+  filter_upwards [hθ.1.continuousAt.eventually (Ioo_mem_nhds (sub_lt_self (θ t) Real.pi_pos)
+    (lt_add_of_pos_right (θ t) Real.pi_pos))] with s hs
+  rw [Complex.log_im, hw, hw, ← Circle.coe_inv_eq_conj, ← Circle.coe_mul, ← Circle.exp_neg,
+    ← Circle.exp_add, Circle.arg_exp (by linarith [hs.1]) (by linarith [hs.2])]
+  ring
 
 /-- Let `γ : ℝ → ℝ²` be a unit-speed curve of class `C²`. Then every continuous tangent angle of
 `γ` is a tangent-angle lift of `γ`: it is continuously differentiable and
@@ -348,6 +270,15 @@ private theorem hasDerivAt_rigid (R : Plane ≃ₗᵢ[ℝ] Plane) (p : Plane) {f
     {t : ℝ} (hf : HasDerivAt f v t) : HasDerivAt (fun t => R (f t) + p) (R v) t :=
   ((R.toContinuousLinearEquiv.hasFDerivAt (x := f t)).comp_hasDerivAt t hf).add_const p
 
+/-- If `f` and `g`, with values in a real normed space, have the same derivative `f' t` at every
+real `t`, then `f t = g t + (f 0 - g 0)` for all `t`. -/
+private theorem eq_add_of_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g f' : ℝ → E} (hf : ∀ t, HasDerivAt f (f' t) t) (hg : ∀ t, HasDerivAt g (f' t) t) (t : ℝ) :
+    f t = g t + (f 0 - g 0) := by
+  have hd t : HasDerivAt (f - g) 0 t := by simpa using (hf t).sub (hg t)
+  have h := is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) (fun t => (hd t).deriv) t 0
+  exact sub_eq_iff_eq_add'.1 h
+
 /-- Let `γ : ℝ → ℝ²` be a curve of class `C²`, let `R` be a linear isometry of the plane with
 determinant `1` (a rotation) and `p ∈ ℝ²`. Then the curve `t ↦ R(γ(t)) + p` has the same value of
 `det(γ'(t), γ''(t))` as `γ` at every `t`, where `det(u, v) = u₀ v₁ - u₁ v₀`. -/
@@ -386,16 +317,11 @@ theorem det2_velocity_eq_iff_exists_rotation (hγ₁ : ContDiff ℝ 2 γ₁) (h�
   obtain ⟨θ₂, hθ₂⟩ := exists_isTangentAngleLift hγ₂ h₂
   set c := θ₂ 0 - θ₁ 0
   have hθ : ∀ t, θ₂ t = θ₁ t + c := by
-    have hd : ∀ t, HasDerivAt (fun t => θ₂ t - θ₁ t) 0 t := fun t => by
-      have := (hθ₂.smooth.differentiable one_ne_zero t).hasDerivAt.sub
-        (hθ₁.smooth.differentiable one_ne_zero t).hasDerivAt
-      rwa [← signedCurvature, signedCurvature_eq_det2 hγ₂ hθ₂, ← signedCurvature,
-        signedCurvature_eq_det2 hγ₁ hθ₁, hκ t, sub_self] at this
-    intro t
-    have := is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt)
-      (fun t => (hd t).deriv) t 0
-    simp only [c] at this ⊢
-    linarith
+    refine eq_add_of_hasDerivAt (fun t => (hθ₂.smooth.differentiable one_ne_zero t).hasDerivAt)
+      fun t => ?_
+    rw [← signedCurvature, signedCurvature_eq_det2 hγ₂ hθ₂, ← hκ t,
+      ← signedCurvature_eq_det2 hγ₁ hθ₁]
+    exact (hθ₁.smooth.differentiable one_ne_zero t).hasDerivAt
   -- the rotation by `c`
   set R : Plane ≃ₗᵢ[ℝ] Plane := toC.trans ((rotation (Circle.exp c)).trans toC.symm) with hRdef
   have hRC : ∀ v, toC (R v) = Circle.exp c * toC v := fun v => by
@@ -411,17 +337,11 @@ theorem det2_velocity_eq_iff_exists_rotation (hγ₁ : ContDiff ℝ 2 γ₁) (h�
     apply toC.injective
     rw [hRC, hθ₂.velocity_eq t, hθ₁.velocity_eq t, toC_cos_sin, toC_cos_sin, hθ t,
       Circle.exp_add, Circle.coe_mul, mul_comm]
-  -- so `γ₂ - R ∘ γ₁` is constant
-  refine ⟨R, hRdet, γ₂ 0 - R (γ₁ 0), fun t => ?_⟩
-  have hd : ∀ t, HasDerivAt (fun t => γ₂ t - R (γ₁ t)) 0 t := fun t => by
-    have h2 := ((hγ₂.differentiable (by norm_num)) t).hasDerivAt
-    have h1 := hasDerivAt_rigid R 0 ((hγ₁.differentiable (by norm_num)) t).hasDerivAt
-    simp only [add_zero] at h1
-    have := h2.sub h1
-    rwa [← velocity, ← velocity, hvel t, sub_self] at this
-  have := is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) (fun t => (hd t).deriv) t 0
-  rw [← this]
-  abel
+  -- so `γ₂` and `R ∘ γ₁` differ by a constant
+  refine ⟨R, hRdet, γ₂ 0 - R (γ₁ 0), eq_add_of_hasDerivAt
+    (fun t => (hγ₂.differentiable two_ne_zero t).hasDerivAt) fun t => ?_⟩
+  rw [← velocity, hvel t]
+  simpa [velocity] using hasDerivAt_rigid R 0 (hγ₁.differentiable two_ne_zero t).hasDerivAt
 
 end Congruence
 

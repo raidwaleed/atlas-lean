@@ -2,6 +2,9 @@
 
 Identification and estimation of causal effects and of means with missing outcomes: randomized experiments, standardization and inverse probability weighting under conditional exchangeability, instrumental variables, exposure mappings under interference, selection bias and Gaussian sample selection, missing-at-random and missing-not-at-random mechanisms with shadow variables and likelihood ignorability, and augmented inverse probability weighting with double robustness, Neyman orthogonality, cross-fitting and variance estimation.
 
+Mathematics Subject Classification (MSC2020): 62D20.
+
+- [Weighting and matching for treatment effects without randomisation: core results](weighting-and-matching-core-results.md)
 - [Augmented inverse probability weighting](augmented-inverse-probability-weighting/README.md)
 - [Exposure mappings and the Horvitz-Thompson exposure-total estimator](exposure-mappings-and-the-horvitz-thompson-expos/README.md)
 - [Gaussian sample selection: the inverse Mills ratio correction](gaussian-sample-selection-the-inverse-mills-rati/README.md)
@@ -21,4 +24,6 @@ Identification and estimation of causal effects and of means with missing outcom
 - [Confounding bounds and sensitivity analysis](confounding-bounds-and-sensitivity-analysis/README.md)
 - [Response to truncation selection on a Gaussian score](gaussian-selection/README.md)
 - [Odds ratios of two-by-two tables under scaling and selection](odds-ratio/README.md)
+- [Incomplete data](incomplete-data/README.md)
+- [Design of experiments](design-of-experiments/README.md)
 - [Mean shifts under selection on a standardized score](standardized-selection/README.md)

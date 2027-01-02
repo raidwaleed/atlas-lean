@@ -1,5 +1,8 @@
 # Linear systems and fundamental matrices
 
+Mathematics Subject Classification (MSC2020): 34A30.
+
+- [Wronskians, fundamental matrices and adjoints of linear systems: core results](wronskians-fundamental-matrices-core-results.md)
 - [Complex-valued solutions of y'' = −k²y on an open interval](complex-solutions-of-the-harmonic-equation.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](exists-unique-has-deriv-at-eq-continuous.md)
 - [Jacobi's formula when the derivative is a left multiple of the matrix](det-of-mul.md)

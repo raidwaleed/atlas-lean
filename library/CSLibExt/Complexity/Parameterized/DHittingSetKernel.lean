@@ -435,6 +435,7 @@ private theorem reduce_hits (d k : ℕ) (t : Finset ℕ) (ht : t.card ≤ k) (f 
       simp [reduce, Hits]
   | succ d ih =>
     rw [reduce]
+    dsimp only
     split
     · rename_i h
       have hbad : ¬Hits t f := by
@@ -477,6 +478,7 @@ private theorem reduce_rows (d k : ℕ) (f : Family) (hw : ∀ r ∈ f, r.length
   | zero => cases f <;> simp [reduce]
   | succ d ih =>
     rw [reduce]
+    dsimp only
     split
     · simp
     · intro s hs
@@ -503,6 +505,7 @@ private theorem reduce_length (d k : ℕ) (hk : 0 < k) (f : Family)
   | zero => cases f <;> simp [reduce]
   | succ d ih =>
     rw [reduce]
+    dsimp only
     split
     · have hpos : 0 < (d + 1).factorial * k ^ (d + 1) :=
         Nat.mul_pos (Nat.factorial_pos _) (pow_pos hk _)

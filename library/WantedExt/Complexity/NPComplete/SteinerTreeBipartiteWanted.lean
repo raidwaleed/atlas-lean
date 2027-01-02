@@ -26,6 +26,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.NPComplete.SteinerTreeBipartiteMemNP
 public import CSLibExt.Complexity.NPComplete.SteinerTreeDefs
+public import CSLibExt.Complexity.NPComplete.SteinerTreeBipartiteSatDecPolyManyOneRedSteinerTreeBipartite
 
 @[expose] public section
 
@@ -64,14 +65,5 @@ Membership in `Cslib.Complexity.NP` is proved in `SteinerTreeBipartiteMemNP`. Th
 states the polynomial-time many-one reduction from SAT (`Cslib.CookLevin.satDec`) to the
 unit-weight bipartite Steiner tree problem.
 -/
-
-/-- **SAT reduces to STEINER TREE IN GRAPHS with unit weights on bipartite graphs.** The reduction
-is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND12]; Müller and Brandstädt
-(1987). -/
-public theorem_wanted satDec_polyManyOneRed_steinerTreeBipartite :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec steinerTreeBipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.SteinerTreeBipartite

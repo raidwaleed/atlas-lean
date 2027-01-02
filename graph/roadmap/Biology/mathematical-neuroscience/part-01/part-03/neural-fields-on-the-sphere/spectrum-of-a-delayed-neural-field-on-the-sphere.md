@@ -22,6 +22,10 @@ posed for initial histories on $[-h, 0]$, $h = \max \tau$, in a space of Lipschi
 
 Without delays ($\tau \equiv 0$) the eigenvalues are real, $\lambda_n = -1 + \kappa w_n$ with $w_n$ the coefficients of $w$, so oscillatory (Hopf) instabilities need delays.
 
+## Remarks
+
+The source states that algebraic and geometric multiplicities coincide (Sec. 3.1, after Eq. (21)); this holds when every vanishing $E_n$ has a simple zero.
+
 ## Expansion
 
 Item 1 is the Funk–Hecke formula. A Hölder kernel with exponent above $1/2$ has a uniformly convergent spherical-harmonic expansion, and isotropy of $G$ forces its coefficient matrix to be diagonal and constant in $m$ within each degree $n$. For item 2, substituting $v = e^{\lambda t} q(r)$ into the linearization $\partial_t v = -v + \kappa \int_\Omega w(r \cdot r') v(t - \tau(r \cdot r'), r')\,dr'$ gives $(\lambda+1) q = \kappa \int_\Omega w\, e^{-\lambda\tau} q\, dr'$. Expanding the kernel by item 1 and projecting on $Y_n^m$ decouples degrees: the projection is nonzero only when $E_n(\lambda) = 0$. The same projection gives the resolvent coefficients of item 3. Since $E_n$ depends on $n$ but not $m$, an eigenvalue crossing the imaginary axis at degree $n$ does so with a $(2n+1)$-dimensional eigenspace. The resulting $O(3)$-symmetric Hopf bifurcations select standing or travelling waves on the sphere. For exponential connectivity with axonal delays proportional to great-circle distance, the coefficients $G_n(\lambda)$ follow from a recurrence for $\int_{-1}^1 e^{a \cos^{-1} s} P_n(s)\, ds$.

@@ -37,6 +37,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.NumberTheory.OeisA79727CentralBinomialCubeHalfSquareCongruenceHolds
 
 @[expose] public section
 
@@ -45,13 +46,16 @@ public import Batteries.Util.ProofWanted
 
 OEIS A079727, revision51, records the four selected assertions on primes from
 A003625. Only the specified conjectures are targets; related reported results
-remain bibliography context. Every target is unproved. The squarefree-product
-claim uses a nonempty finite set; its inherited empty-product case is the
-separate elementary divisibility1|a(0), not extra conjectural content.
+remain bibliography context. Conjecture 3 (`central_binomial_cube_half_square_congruence_holds`)
+is proved and re-exported from
+`MathlibExt.NumberTheory.OeisA79727CentralBinomialCubeHalfSquareCongruenceHolds`, and conjecture 2
+in `MathlibExt.NumberTheory.CentralBinomialCube.Supercongruence`; the remaining two targets,
+conjectures 1 and 4, are unproved. The squarefree-product claim uses a nonempty finite set; its
+inherited empty-product case is the separate elementary divisibility `1 ∣ a(0)`, not extra
+conjectural content.
 
-Source credits, bibliography and immutable code URLs: `SOURCE-CONTEXT.md`.
-
-Statement sources, from the module's former `SOURCE-CONTEXT.md` (kept in pull request #15683):
+Statement sources, bibliography and upstream Lean reference (from the module's former
+`SOURCE-CONTEXT.md`, kept in pull request #15683):
 
 * https://oeis.org/A079727
 * https://arxiv.org/abs/0911.5665
@@ -74,18 +78,6 @@ p³).
 
 Moved from `OpenConjectures/NumberTheory/OeisA79727`. -/
 public theorem_wanted central_binomial_cube_prime_square_congruence_holds : central_binomial_cube_prime_square_congruence
-
-/-- Bala's conjecture 3 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a((p² − 1)/2) ≡ p²
-(mod p⁴). -/
-def central_binomial_cube_half_square_congruence : Prop :=
-  ∀ p : ℕ, IsPrimeThreeFiveSixModSeven p →
-    Nat.ModEq (p ^ 4) (centralBinomialCubeSum ((p ^ 2 - 1) / 2)) (p ^ 2)
-
-/-- Bala's conjecture 3 in OEIS A079727: for every prime p ≡ 3, 5 or 6 (mod 7), a((p² − 1)/2) ≡ p²
-(mod p⁴).
-
-Moved from `OpenConjectures/NumberTheory/OeisA79727`. -/
-public theorem_wanted central_binomial_cube_half_square_congruence_holds : central_binomial_cube_half_square_congruence
 
 /-- Bala's conjecture 4 in OEIS A079727: if n is the product of a nonempty finite set of primes ≡ 3,
 5 or 6 (mod 7), then n² divides a((n − 1)/2). -/

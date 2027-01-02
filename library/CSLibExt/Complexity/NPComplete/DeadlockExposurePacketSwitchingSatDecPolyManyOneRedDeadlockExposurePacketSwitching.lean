@@ -435,7 +435,6 @@ private theorem wf (a : List ℕ) (t : ℕ) (ht : 0 < t) : WellFormed (net a t) 
   refine ⟨⟨?_, ?_⟩, by simp [net], ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [net, List.nodup_append, nd (fun j => (0, j + 2)) (by intro i j; simp),
       nd (fun j => (1, j + 2)) (by intro i j; simp)]
-    grind
   · simp [net]
     grind
   · simp [net, ht, cap]

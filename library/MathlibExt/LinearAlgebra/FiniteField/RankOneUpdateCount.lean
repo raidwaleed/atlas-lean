@@ -349,8 +349,7 @@ private theorem matrix_presentations {K : Type*} [Field K] [Finite K] {m n : ℕ
       {f : (Fin n → K) →ₗ[K] (Fin m → K) // finrank K f.range = 1 ∧ P f} := by
     apply Matrix.toLin'.toEquiv.subtypeEquiv
     intro E
-    change (E.rank = 1 ∧ Q (finrank K (Matrix.toLin' (A + E)).range)) ↔ _
-    rw [map_add]
+    rw [← E.finrank_range_mulVecLin, ← (A + E).finrank_range_mulVecLin, mulVecLin_add]
     rfl
   rw [Nat.card_congr e]
   exact count_outer K (Fin n → K) (Fin m → K) P
@@ -452,16 +451,18 @@ public theorem natCard_rank_one_updates {K : Type*} [Field K] [Finite K] {m n : 
   have divide {x y : ℕ} (h : x * (q - 1) = y) : x = y / (q - 1) := by
     rw [← h, Nat.mul_div_cancel _ hq]
   have hu := matrix_presentations A (· = r + 1)
+  have hf : finrank K f.range = r := A.finrank_range_mulVecLin
   have hrepu := up_reps K V W f
-  change Nat.card _ = (q ^ finrank K W - q ^ r) * (q ^ finrank K V - q ^ r) at hrepu
-  rw [show finrank K W = m from finrank_fin_fun K, show finrank K V = n from finrank_fin_fun K]
+  rw [hf, show finrank K W = m from finrank_fin_fun K, show finrank K V = n from finrank_fin_fun K]
     at hrepu
   have up := divide (hu.trans hrepu)
   have hd := matrix_presentations A (fun k => k + 1 = r)
   have hrepd := card_lowered_presentations f
+  rw [hf] at hrepd
   have eqv := Equiv.subtypeEquivRight (fun z : W × Dual K V =>
     and_congr_right (a := z.1 ≠ 0) (fun _ =>
       and_congr_right (a := z.2 ≠ 0) fun _ => down_iff f z.1 z.2))
+  rw [hf] at eqv
   have down := divide (hd.trans ((Nat.card_congr eqv).trans hrepd))
   have ht := matrix_presentations A (fun _ => True)
   simp only [and_true] at ht

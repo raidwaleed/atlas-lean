@@ -12,7 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.CommunityInvasion.Diffusion
 public import Domains.Biology.Ecology.CommunityInvasion.DiscreteAverages
 public import Domains.Biology.Ecology.CommunityInvasion.Limits
-public import WantedExt.Biology.WeightedInvasionExtinctionWanted
+public import Domains.Biology.Ecology.WeightedInvasionExtinction
 
 /-! # Attracting subcommunities of an i.i.d.-driven ecological chain -/
 

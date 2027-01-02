@@ -76,7 +76,7 @@ theorem isIso_chainComplexMap_of_isPushout (h : IsPushout P.hom f.hom.left f.hom
   have hd : relπ R Q ≫ d.hom = cokernel.π b :=
     hb.comp_coconePointUniqueUpToIso_hom _ WalkingParallelPair.one
   have hs := F.map_isPushout h
-  let c := cokernel.map t b (F.map f.hom.left) (F.map f.hom.right) hs.w
+  let c := cokernel.map t b (F.map f.hom.left) (F.map f.hom.right) hs.w.symm
   have : IsIso c := isIso_cokernel_map_of_isPushout hs
   apply IsIso.of_isIso_fac_right (f := d.hom) (h := e.hom ≫ c)
   have : Epi (relπ R P) := inferInstanceAs (Epi (P.chainComplexπ R))
@@ -182,7 +182,7 @@ theorem unionMayerVietoris_exact (n : ℕ) :
       (SSet.homologyMap (homOfLE (le_sup_right : B ≤ A ⊔ B)) R k)
     (ComposableArrows.mk₅ (a (n + 1)) (b (n + 1)) (unionBoundary A B R n) (a n) (b n)).Exact ∧
       Epi (b 0) := by
-  have h := (chainSquare A B R).signedSequence_exact (ses A B R)
+  have h := IsPushout.signedSequence_exact (chainSquare A B R).toCommSq (ses A B R)
       (fun k => Iso.refl (((A ⊔ B : X.Subcomplex).toSSet.chainComplex R).homology k)) n
   simp only [Iso.refl_hom, Iso.refl_inv, Category.comp_id] at h
   erw [Category.id_comp] at h

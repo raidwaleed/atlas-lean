@@ -40,7 +40,7 @@ theorem isStable_of_iso {E E' : X.Modules} (e : E ≅ E') {r : ℕ} (hE : IsVect
     StableBundleModuli.IsStable f E r hE hr := by
   intro s hs hsr F i hi hF hcok
   have hcok' : IsVectorBundle (cokernel (i ≫ e.hom)) (r - s) :=
-    vb_of_iso hcok (cokernelCompIsIso i e.hom).symm
+    vb_of_iso hcok (cokernelCompIsIso e.hom i).symm
   have := h s hs hsr F (i ≫ e.hom) (mono_comp _ _) hF hcok'
   unfold CurveVectorBundles.slope at this ⊢
   rwa [bundleDegree_eq_of_iso f e hE hE']

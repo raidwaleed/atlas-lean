@@ -130,49 +130,29 @@ public theorem joinL23_spec (l : Tree23 α) (x : α) (r : Tree23 α)
     (∃ t1 a t2, joinL23 l x r = .Of t1 a t2 ∧ complete23 t1 ∧ complete23 t2 ∧
       height23 t1 = height23 r ∧ height23 t2 = height23 r ∧
       inorder23 t1 ++ a :: inorder23 t2 = inorder23 l ++ x :: inorder23 r) := by
-  induction r generalizing l with
-  | Leaf =>
-    have h0 : height23 l = 0 := by simp only [height23] at hle; omega
-    exact Or.inr ⟨l, x, .Leaf, rfl, hc_l, trivial, h0, rfl, rfl⟩
-  | Node2 l' b r' ihl ihr =>
-    have hc_l' : complete23 l' := hc_r.2.1
-    have hc_r' : complete23 r' := hc_r.2.2
-    have hheq : height23 l' = height23 r' := hc_r.1
+  induction r with
+  | Leaf => exact .inr ⟨l, x, .Leaf, rfl, hc_l, trivial, Nat.le_zero.mp hle, rfl, rfl⟩
+  | Node2 l' b r' ih _ =>
     by_cases heq : height23 l = height23 (.Node2 l' b r')
-    · exact Or.inr ⟨l, x, .Node2 l' b r', by simp [joinL23, heq], hc_l, hc_r, heq, rfl, rfl⟩
-    · have hlt : height23 l < height23 (.Node2 l' b r') := by omega
-      have hle' : height23 l ≤ height23 l' := by
-        simp only [height23] at hlt; omega
-      rcases ihl l hc_l hc_l' hle' with ⟨t, hrec, hct, hht, hin⟩ | ⟨t1, a, t2, hrec, hct1, hct2, hht1, hht2, hin⟩
-      · refine Or.inl ⟨.Node2 t b r', by simp [joinL23, heq, hrec],
-          ⟨by omega, hct, hc_r'⟩, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
-      · refine Or.inl ⟨.Node3 t1 a t2 b r', by simp [joinL23, heq, hrec],
-          ⟨by omega, by omega, hct1, hct2, hc_r'⟩, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
-  | Node3 l' b m' c r' ihl ihm ihr =>
-    have hc_l' : complete23 l' := hc_r.2.2.1
-    have hc_m' : complete23 m' := hc_r.2.2.2.1
-    have hc_r' : complete23 r' := hc_r.2.2.2.2
-    have hheq1 : height23 l' = height23 m' := hc_r.1
-    have hheq2 : height23 m' = height23 r' := hc_r.2.1
+    · exact .inr ⟨l, x, _, by simp [joinL23, heq], hc_l, hc_r, heq, rfl, rfl⟩
+    obtain ⟨h, hl, hr⟩ := hc_r
+    rcases ih hl (by simp only [height23] at hle heq; omega) with
+      ⟨t, e, ht, hh, hi⟩ | ⟨t1, a, t2, e, h1, h2, hh1, hh2, hi⟩
+    · exact .inl ⟨.Node2 t b r', by simp [joinL23, heq, e], ⟨by omega, ht, hr⟩,
+        by simp [height23, hh], by simp [inorder23, hi]⟩
+    · exact .inl ⟨.Node3 t1 a t2 b r', by simp [joinL23, heq, e],
+        ⟨by omega, by omega, h1, h2, hr⟩, by simp [height23, hh1, hh2], by simp [inorder23, hi]⟩
+  | Node3 l' b m' c r' ih _ _ =>
     by_cases heq : height23 l = height23 (.Node3 l' b m' c r')
-    · exact Or.inr ⟨l, x, .Node3 l' b m' c r', by simp [joinL23, heq], hc_l, hc_r, heq, rfl, rfl⟩
-    · have hlt : height23 l < height23 (.Node3 l' b m' c r') := by omega
-      have hle' : height23 l ≤ height23 l' := by
-        simp only [height23] at hlt; omega
-      rcases ihl l hc_l hc_l' hle' with ⟨t, hrec, hct, hht, hin⟩ | ⟨t1, a, t2, hrec, hct1, hct2, hht1, hht2, hin⟩
-      · refine Or.inl ⟨.Node3 t b m' c r', by simp [joinL23, heq, hrec],
-          ⟨by omega, by omega, hct, hc_m', hc_r'⟩, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
-      · refine Or.inr ⟨.Node2 t1 a t2, b, .Node2 m' c r', by simp [joinL23, heq, hrec],
-          ⟨by omega, hct1, hct2⟩, ⟨by omega, hc_m', hc_r'⟩, ?_, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
+    · exact .inr ⟨l, x, _, by simp [joinL23, heq], hc_l, hc_r, heq, rfl, rfl⟩
+    obtain ⟨h, h', hl, hm, hr⟩ := hc_r
+    rcases ih hl (by simp only [height23] at hle heq; omega) with
+      ⟨t, e, ht, hh, hi⟩ | ⟨t1, a, t2, e, h1, h2, hh1, hh2, hi⟩
+    · exact .inl ⟨.Node3 t b m' c r', by simp [joinL23, heq, e], ⟨by omega, h', ht, hm, hr⟩,
+        by simp [height23, hh], by simp [inorder23, hi]⟩
+    · exact .inr ⟨.Node2 t1 a t2, b, .Node2 m' c r', by simp [joinL23, heq, e],
+        ⟨by omega, h1, h2⟩, ⟨h', hm, hr⟩, by simp [height23, hh1, hh2, h, h'],
+        by simp [height23, h, h'], by simp [inorder23, hi]⟩
 
 /-- The `joinR23` specification (mirror of `joinL23_spec`). -/
 public theorem joinR23_spec (l : Tree23 α) (x : α) (r : Tree23 α)
@@ -182,49 +162,29 @@ public theorem joinR23_spec (l : Tree23 α) (x : α) (r : Tree23 α)
     (∃ t1 a t2, joinR23 l x r = .Of t1 a t2 ∧ complete23 t1 ∧ complete23 t2 ∧
       height23 t1 = height23 l ∧ height23 t2 = height23 l ∧
       inorder23 t1 ++ a :: inorder23 t2 = inorder23 l ++ x :: inorder23 r) := by
-  induction l generalizing r with
-  | Leaf =>
-    have h0 : height23 r = 0 := by simp only [height23] at hle; omega
-    exact Or.inr ⟨.Leaf, x, r, rfl, trivial, hc_r, rfl, h0, by simp [inorder23]⟩
-  | Node2 l' b r' ihl ihr =>
-    have hc_l' : complete23 l' := hc_l.2.1
-    have hc_r' : complete23 r' := hc_l.2.2
-    have hheq : height23 l' = height23 r' := hc_l.1
+  induction l with
+  | Leaf => exact .inr ⟨.Leaf, x, r, rfl, trivial, hc_r, rfl, Nat.le_zero.mp hle, rfl⟩
+  | Node2 l' b r' _ ih =>
     by_cases heq : height23 r = height23 (.Node2 l' b r')
-    · exact Or.inr ⟨.Node2 l' b r', x, r, by simp [joinR23, heq], hc_l, hc_r, rfl, heq, rfl⟩
-    · have hlt : height23 r < height23 (.Node2 l' b r') := by omega
-      have hle' : height23 r ≤ height23 r' := by
-        simp only [height23] at hlt; omega
-      rcases ihr r hc_r' hc_r hle' with ⟨t, hrec, hct, hht, hin⟩ | ⟨t1, a, t2, hrec, hct1, hct2, hht1, hht2, hin⟩
-      · refine Or.inl ⟨.Node2 l' b t, by simp [joinR23, heq, hrec],
-          ⟨by omega, hc_l', hct⟩, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
-      · refine Or.inl ⟨.Node3 l' b t1 a t2, by simp [joinR23, heq, hrec],
-          ⟨by omega, by omega, hc_l', hct1, hct2⟩, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [inorder23]; simp [List.append_assoc, List.cons_append, hin]
-  | Node3 l' b m' c r' ihl ihm ihr =>
-    have hc_l' : complete23 l' := hc_l.2.2.1
-    have hc_m' : complete23 m' := hc_l.2.2.2.1
-    have hc_r' : complete23 r' := hc_l.2.2.2.2
-    have hheq1 : height23 l' = height23 m' := hc_l.1
-    have hheq2 : height23 m' = height23 r' := hc_l.2.1
+    · exact .inr ⟨_, x, r, by simp [joinR23, heq], hc_l, hc_r, rfl, heq, rfl⟩
+    obtain ⟨h, hl, hr⟩ := hc_l
+    rcases ih hr (by simp only [height23] at hle heq; omega) with
+      ⟨t, e, ht, hh, hi⟩ | ⟨t1, a, t2, e, h1, h2, hh1, hh2, hi⟩
+    · exact .inl ⟨.Node2 l' b t, by simp [joinR23, heq, e], ⟨by omega, hl, ht⟩,
+        by simp [height23, hh], by simp [inorder23, hi]⟩
+    · exact .inl ⟨.Node3 l' b t1 a t2, by simp [joinR23, heq, e],
+        ⟨by omega, by omega, hl, h1, h2⟩, by simp [height23, hh1, hh2], by simp [inorder23, hi]⟩
+  | Node3 l' b m' c r' _ _ ih =>
     by_cases heq : height23 r = height23 (.Node3 l' b m' c r')
-    · exact Or.inr ⟨.Node3 l' b m' c r', x, r, by simp [joinR23, heq], hc_l, hc_r, rfl, heq, rfl⟩
-    · have hlt : height23 r < height23 (.Node3 l' b m' c r') := by omega
-      have hle' : height23 r ≤ height23 r' := by
-        simp only [height23] at hlt; omega
-      rcases ihr r hc_r' hc_r hle' with ⟨t, hrec, hct, hht, hin⟩ | ⟨t1, a, t2, hrec, hct1, hct2, hht1, hht2, hin⟩
-      · refine Or.inl ⟨.Node3 l' b m' c t, by simp [joinR23, heq, hrec],
-          ⟨by omega, by omega, hc_l', hc_m', hct⟩, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
-      · refine Or.inr ⟨.Node2 l' b m', c, .Node2 t1 a t2, by simp [joinR23, heq, hrec],
-          ⟨by omega, hc_l', hc_m'⟩, ⟨by omega, hct1, hct2⟩, ?_, ?_, ?_⟩
-        · simp only [height23]; omega
-        · simp only [height23]; omega
-        · simp only [inorder23]; rw [hin]; simp [List.append_assoc, List.cons_append]
+    · exact .inr ⟨_, x, r, by simp [joinR23, heq], hc_l, hc_r, rfl, heq, rfl⟩
+    obtain ⟨h, h', hl, hm, hr⟩ := hc_l
+    rcases ih hr (by simp only [height23] at hle heq; omega) with
+      ⟨t, e, ht, hh, hi⟩ | ⟨t1, a, t2, e, h1, h2, hh1, hh2, hi⟩
+    · exact .inl ⟨.Node3 l' b m' c t, by simp [joinR23, heq, e], ⟨h, by omega, hl, hm, ht⟩,
+        by simp [height23, hh], by simp [inorder23, hi]⟩
+    · exact .inr ⟨.Node2 l' b m', c, .Node2 t1 a t2, by simp [joinR23, heq, e],
+        ⟨h, hl, hm⟩, ⟨by omega, h1, h2⟩, by simp [height23, h, h'],
+        by simp [height23, hh1, hh2, h, h'], by simp [inorder23, hi]⟩
 
 /-- Consequences of the disjunctive `upi` specification shared by `joinL23_spec` and
 `joinR23_spec`: if `u` is either `Eqi t` with `t` complete of height `h` and inorder `xs`,

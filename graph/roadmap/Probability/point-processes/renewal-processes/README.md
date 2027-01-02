@@ -2,10 +2,14 @@
 
 Point processes with i.i.d. interarrival times: the elementary renewal theorem and the renewal-reward theorem for long-run rates.
 
+Mathematics Subject Classification (MSC2020): 60K05.
+
+- [Renewal theory: core results](renewal-theory-core-results.md)
 - [Renewal processes](renewal-processes.md)
 - [Elementary renewal theorem](elementary-renewal-theorem.md)
 - [Renewal-reward theorem](renewal-reward-theorem.md)
 - [A stationary version of a regenerative process](stationary-version-of-a-regenerative-process.md)
+- [Rate of marks before renewal epochs](rate-of-marks-before-renewal-epochs.md)
 - [Renewal function of the equilibrium renewal process](lintegral-count-of-has-law-equilibrium-r.md)
 - [Divergence of renewal epochs](ae-tendsto-arrival-time.md)
 - [Strict positivity of the mean gap](mean-gap-pos.md)

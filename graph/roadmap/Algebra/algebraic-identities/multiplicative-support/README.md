@@ -12,6 +12,6 @@ The definition itself needs no multiplication. When the values lie in a monoid, 
 
 ## In Mathlib
 
-- [The support of a product lies in the union of the factor supports — `Function.mulSupport_mul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Support.lean#L32 "Function.mulSupport_mul")
-- [Finiteness of support along a fiber — `Function.mulSupport_along_fiber_finite_of_finite`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Notation/FiniteSupport.lean#L22 "Function.mulSupport_along_fiber_finite_of_finite")
-- [Support bounds for pointwise lattice joins — `Function.mulSupport_sup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Group/Indicator.lean#L33 "Function.mulSupport_sup")
+- [The support of a product lies in the union of the factor supports — `Function.mulSupport_mul`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Support.lean#L32 "Function.mulSupport_mul")
+- [Finiteness of support along a fiber — `Function.mulSupport_along_fiber_finite_of_finite`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Notation/FiniteSupport.lean#L25 "Function.mulSupport_along_fiber_finite_of_finite")
+- [Support bounds for pointwise lattice joins — `Function.mulSupport_sup`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Group/Indicator.lean#L37 "Function.mulSupport_sup")

@@ -17,14 +17,6 @@ The source's claims beyond the statement above. Fleming, Göös, Impagliazzo, Pi
 
 Simulating CP by facelike SP is the standard simulation: each Chvátal-Gomory cut $ax \ge \lceil b \rceil$ is a query whose other side is empty. For the converse, walk the facelike SP tree bottom up. At a query, the side that is a face $P \cap \{ax = b'\}$ of $P$ is refuted by the subtree, and Schrijver's lemma lets a CP derivation from $P$ itself simulate a CP refutation of a face of $P$, deriving $ax \ge b' + 1$; combining with the other branch completes the derivation. This mirrors the Dadush-Tiwari quasi-polynomial CP refutations of Tseitin formulas, which were obtained through facelike SP refutations.
 
-## Depends on
-
-- [The stabbing planes proof system](../../stabbing-planes-and-semi-algebraic-branching/stabbing-planes-system.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. Fleming, M. Göös, R. Impagliazzo, T. Pitassi, R. Robere, L.-Y. Tan, and A. Wigderson, "On the power and limitations of branch and cut", *36th Computational Complexity Conference (CCC 2021)*, LIPIcs 200, Article 6, pp. 6:1–6:30, doi:10.4230/LIPIcs.CCC.2021.6: Section 1 (p. 6:2), Section 1.1, Theorem 1 (p. 6:4), Section 2 (pp. 6:8–6:9), and Section 3.1, Theorem 8, Definition 9, and Lemmas 11–14 (pp. 6:10–6:12).

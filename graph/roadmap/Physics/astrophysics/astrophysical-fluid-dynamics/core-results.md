@@ -9,7 +9,7 @@ Mathematics Subject Classification (MSC2020): 85A30.
 - [Ideal MHD equations for a compressible gas](../ideal-mhd-equilibria-and-waves/ideal-mhd-dynamics.md)
 - [Gas dynamics: entropy, vorticity and sound characteristics](../ideal-mhd-equilibria-and-waves/gas-dynamics-energy-and-characteristics/gas-characteristics.md)
 - [Alfvén and magnetosonic dispersion relations](../ideal-mhd-equilibria-and-waves/alfven-and-magnetosonic-dispersion.md)
-- [Kelvin–Helmholtz instability of a vortex sheet](../../fluid-mechanics/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
+- [Kelvin–Helmholtz instability of a vortex sheet](../../fluid-mechanics/inviscid-flow/rotational-fluid-motion/kelvin-helmholtz-instability-of-a-vortex-sheet.md)
 
 ## Proof depends on
 

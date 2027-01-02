@@ -14,7 +14,7 @@ The support vector machine is a stable compression scheme: its output is determi
 
 ## Depends on
 
-- [Hard-margin SVM programs](../../../../supervised-learning/logistic-regression-and-support-vector-machines/hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md): the affine program.
+- [Affine hard-margin SVM program](../../../../supervised-learning/logistic-regression-and-support-vector-machines/hard-margin-and-soft-margin-svm-programs/affine-hard-margin-svm-program.md)
 
 ## Proof depends on
 

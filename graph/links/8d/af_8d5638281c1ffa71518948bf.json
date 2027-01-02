@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/bounded-insertion-weighted-dominance.md"}], "id": "af_8d5638281c1ffa71518948bf", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.CellProbe.weightedDominanceRangeCounting"}}]}

@@ -124,6 +124,15 @@ private theorem mul_log_div {a b : ℝ} (h : a ≠ 0 → b ≠ 0) :
   · simp [ha]
   · rw [Real.log_div ha (h ha)]
 
+-- When every token of a sequence of positive probability has positive probability, a sequence to
+-- which the independent tokens give mass `0` has mass `0`.
+omit [MeasurableSpace V] [MeasurableSingletonClass V] in
+private theorem eq_zero_of_prodPMF [Fintype V] (T : PMF (Fin H → V)) (q : Fin H → PMF V)
+    (hq : ∀ y, T y ≠ 0 → ∀ t, q t (y t) ≠ 0) (y : Fin H → V) (hy : prodPMF q y = 0) : T y = 0 := by
+  rw [prodPMF, PMF.ofFintype_apply] at hy
+  by_contra hT
+  exact Finset.prod_ne_zero_iff.2 (fun t _ => hq y hT t) hy
+
 -- The divergence from a law of sequences to independent tokens, when every token of a sequence of
 -- positive probability has positive probability: entropy part minus cross terms of the marginals.
 private theorem toReal_klDiv_prodPMF [Fintype V] (T : PMF (Fin H → V)) (q : Fin H → PMF V)
@@ -131,13 +140,7 @@ private theorem toReal_klDiv_prodPMF [Fintype V] (T : PMF (Fin H → V)) (q : Fi
     (klDiv T.toMeasure (prodPMF q).toMeasure).toReal =
       ∑ y, (T y).toReal * Real.log (T y).toReal -
         ∑ t, ∑ v, ((T.map fun y => y t) v).toReal * Real.log (q t v).toReal := by
-  have hac : ∀ y, prodPMF q y = 0 → T y = 0 := by
-    intro y hy
-    by_contra hT
-    simp only [prodPMF, PMF.ofFintype_apply, Finset.prod_eq_zero_iff] at hy
-    obtain ⟨t, -, ht⟩ := hy
-    exact hq y hT t ht
-  rw [toReal_klDiv_toMeasure hac]
+  rw [toReal_klDiv_toMeasure (eq_zero_of_prodPMF T q hq)]
   have hy : ∀ y, (T y).toReal * Real.log ((T y).toReal / (prodPMF q y).toReal) =
       (T y).toReal * Real.log (T y).toReal -
         ∑ t, (T y).toReal * Real.log (q t (y t)).toReal := by
@@ -173,7 +176,7 @@ theorem forward_divergence_eq [Finite V] (T : PMF (Fin H → V)) (s : Fin H → 
       klDiv T.toMeasure (Measure.pi fun t => (T.map fun y => y t).toMeasure) +
         ∑ t, klDiv (T.map fun y => y t).toMeasure (s t).toMeasure := by
   have := Fintype.ofFinite V
-  set m : Fin H → PMF V := fun t => T.map fun y => y t with hm
+  set m : Fin H → PMF V := fun t => T.map fun y => y t
   rw [pi_eq_prodPMF s, pi_eq_prodPMF m]
   have hmT : ∀ y, T y ≠ 0 → ∀ t, m t (y t) ≠ 0 := fun y hT t h =>
     hT (le_antisymm ((le_marginal T t y).trans (le_of_eq h)) bot_le)
@@ -181,11 +184,7 @@ theorem forward_divergence_eq [Finite V] (T : PMF (Fin H → V)) (s : Fin H → 
   · have hsT : ∀ y, T y ≠ 0 → ∀ t, s t (y t) ≠ 0 := fun y hT t h => hmT y hT t (hsupp t _ h)
     have fin : ∀ (q : Fin H → PMF V), (∀ y, T y ≠ 0 → ∀ t, q t (y t) ≠ 0) →
         klDiv T.toMeasure (prodPMF q).toMeasure ≠ ∞ := fun q hq =>
-      klDiv_ne_top (toMeasure_absolutelyContinuous fun y hy => by
-        by_contra hT
-        simp only [prodPMF, PMF.ofFintype_apply, Finset.prod_eq_zero_iff] at hy
-        obtain ⟨t, -, ht⟩ := hy
-        exact hq y hT t ht) Integrable.of_finite
+      klDiv_ne_top (toMeasure_absolutelyContinuous (eq_zero_of_prodPMF T q hq)) Integrable.of_finite
     have fin3 : ∀ t, klDiv (m t).toMeasure (s t).toMeasure ≠ ∞ := fun t =>
       klDiv_ne_top (toMeasure_absolutelyContinuous (hsupp t)) Integrable.of_finite
     rw [← ENNReal.ofReal_toReal (fin s hsT), ← ENNReal.ofReal_toReal (fin m hmT),
@@ -214,20 +213,10 @@ theorem forward_divergence_eq [Finite V] (T : PMF (Fin H → V)) (s : Fin H → 
     obtain ⟨t, v, hs, hmv⟩ := hsupp
     have htop : klDiv (m t).toMeasure (s t).toMeasure = ∞ :=
       DifferentialPrivacy.klDiv_toMeasure_eq_top_of_not_ac_witness _ _ v hmv hs
-    obtain ⟨y, hyt, hy⟩ : ∃ y, y t = v ∧ T y ≠ 0 := by
-      by_contra hno
-      push Not at hno
-      apply hmv
-      rw [hm]
-      simp only
-      rw [PMF.map_apply]
-      refine tsum_eq_zero_iff.2 fun y => ?_
-      by_cases h : v = y t
-      · rw [ite_eq_left h, hno y h.symm]
-      · rw [ite_eq_right h]
+    obtain ⟨y, hy, rfl⟩ := (PMF.mem_support_map_iff _ T v).1 ((PMF.mem_support_iff _ _).2 hmv)
     have hzero : prodPMF s y = 0 := by
       simp only [prodPMF, PMF.ofFintype_apply]
-      exact Finset.prod_eq_zero (Finset.mem_univ t) (by rw [hyt, hs])
+      exact Finset.prod_eq_zero (Finset.mem_univ t) hs
     rw [DifferentialPrivacy.klDiv_toMeasure_eq_top_of_not_ac_witness _ _ y hy hzero, eq_comm,
       ENNReal.add_eq_top]
     exact Or.inr (ENNReal.sum_eq_top.2 ⟨t, Finset.mem_univ t, htop⟩)
@@ -254,11 +243,8 @@ theorem forward_minimizer [Finite V] (T : PMF (Fin H → V)) (s : Fin H → PMF 
   have hsplit := forward_divergence_eq T s
   have hfin : klDiv T.toMeasure (Measure.pi fun t => (T.map fun y => y t).toMeasure) ≠ ∞ := by
     rw [pi_eq_prodPMF]
-    refine klDiv_ne_top (toMeasure_absolutelyContinuous fun y hy => ?_) Integrable.of_finite
-    by_contra hT
-    simp only [prodPMF, PMF.ofFintype_apply, Finset.prod_eq_zero_iff] at hy
-    obtain ⟨t, -, ht⟩ := hy
-    exact hT (le_antisymm ((le_marginal T t y).trans (le_of_eq ht)) bot_le)
+    exact klDiv_ne_top (toMeasure_absolutelyContinuous (eq_zero_of_prodPMF T _ fun y hT t h =>
+      hT (le_antisymm ((le_marginal T t y).trans (le_of_eq h)) bot_le))) Integrable.of_finite
   refine ⟨hfin, hsplit ▸ le_self_add, ⟨fun h => ?_, fun h => ?_⟩⟩
   · rw [hsplit] at h
     have h0 := (ENNReal.add_right_inj hfin).1 (h.trans (add_zero _).symm)
@@ -311,27 +297,15 @@ private theorem twoModeTeacher_mem (hH : 1 ≤ H) (y : Fin H → Bool) :
     rw [twoModeTeacher_apply]
     exact Finset.sum_eq_zero fun b _ => ite_eq_right fun hy => h b hy
 
--- A law on two tokens is the point mass at `true` if and only if it gives `false` the mass `0`.
-private theorem eq_pure_true_iff (p : PMF Bool) : p = PMF.pure true ↔ p false = 0 := by
+-- A law on two tokens is the point mass at `b` if and only if the other token has mass `0`.
+private theorem eq_pure_iff (p : PMF Bool) (b : Bool) : p = PMF.pure b ↔ p (!b) = 0 := by
   constructor
-  · rintro rfl; simp
+  · rintro rfl; cases b <;> simp
   · intro h
     have hsum : p true + p false = 1 := by
       rw [← p.tsum_coe, tsum_fintype, Fintype.sum_bool]
-    ext b; cases b
-    · simp [h]
-    · simpa [h] using hsum
-
--- A law on two tokens is the point mass at `false` if and only if it gives `true` the mass `0`.
-private theorem eq_pure_false_iff (p : PMF Bool) : p = PMF.pure false ↔ p true = 0 := by
-  constructor
-  · rintro rfl; simp
-  · intro h
-    have hsum : p true + p false = 1 := by
-      rw [← p.tsum_coe, tsum_fintype, Fintype.sum_bool]
-    ext b; cases b
-    · simpa [h] using hsum
-    · simp [h]
+    ext c
+    cases b <;> cases c <;> simp_all
 
 /-- **For the teacher with two answers of $H \ge 2$ tokens, the reverse divergence of a student with
 independent tokens is $\log 2$ for the two deterministic students and $\infty$ for every other
@@ -386,41 +360,30 @@ theorem reverse_divergence_twoModeTeacher (hH : 2 ≤ H) (s : Fin H → PMF Bool
       simp
     · simp
   · intro hnot
-    push Not at hnot
-    obtain ⟨⟨t, ht⟩, ⟨t', ht'⟩⟩ := hnot
-    rw [ne_eq, eq_pure_true_iff] at ht
-    rw [ne_eq, eq_pure_false_iff] at ht'
-    have hc : ∀ u, ∃ b, s u b ≠ 0 := fun u => by
-      obtain ⟨b, hb⟩ := (s u).support_nonempty
-      exact ⟨b, (PMF.mem_support_iff _ _).1 hb⟩
-    choose c hc using hc
+    choose c hc using fun u => (s u).support_nonempty
+    simp only [PMF.mem_support_iff] at hc
     obtain ⟨y, hy, u, u', hne⟩ :
         ∃ y : Fin H → Bool, (∀ w, s w (y w) ≠ 0) ∧ ∃ u u', y u ≠ y u' := by
-      by_cases htt : t = t'
-      · subst htt
-        obtain ⟨u, hu⟩ : ∃ u : Fin H, u ≠ t := by
-          by_cases h0 : t.val = 0
-          · exact ⟨⟨1, by omega⟩, fun h => by rw [Fin.ext_iff] at h; simp at h; omega⟩
-          · exact ⟨⟨0, by omega⟩, fun h => by rw [Fin.ext_iff] at h; simp at h; omega⟩
-        refine ⟨Function.update c t (!(c u)), fun w => ?_, t, u, ?_⟩
-        · by_cases hw : w = t
-          · subst hw
-            rw [Function.update_self]
-            cases c u
-            · exact ht'
-            · exact ht
-          · rw [Function.update_of_ne hw]; exact hc w
-        · rw [Function.update_self, Function.update_of_ne hu]
-          cases c u <;> simp
-      · refine ⟨Function.update (Function.update c t false) t' true, fun w => ?_, t, t', ?_⟩
-        · by_cases hw' : w = t'
-          · subst hw'; rw [Function.update_self]; exact ht'
-          · rw [Function.update_of_ne hw']
-            by_cases hw : w = t
-            · subst hw; rw [Function.update_self]; exact ht
-            · rw [Function.update_of_ne hw]; exact hc w
-        · rw [Function.update_self, Function.update_of_ne htt, Function.update_self]
-          simp
+      -- Otherwise every supported sequence is constant, `c` included. Changing one token of `c`
+      -- then gives an unsupported one, so every token law is the point mass at the token of `c`.
+      by_contra! hall
+      have : Nontrivial (Fin H) := Fin.nontrivial_iff_two_le.2 hH
+      let z : Fin H := ⟨0, hH1⟩
+      have det : ∀ t, s t = PMF.pure (c z) := by
+        intro t
+        rw [eq_pure_iff]
+        by_contra hn
+        obtain ⟨v, hv⟩ := exists_ne t
+        have hs : ∀ w, s w (Function.update c t (!(c z)) w) ≠ 0 := by
+          intro w
+          by_cases h : w = t
+          · subst w; simpa using hn
+          · rw [Function.update_of_ne h]; exact hc w
+        have he := hall _ hs t v
+        rw [Function.update_self, Function.update_of_ne hv, hall c hc v z] at he
+        exact Bool.not_ne_self _ he
+      apply hnot
+      cases h : c z <;> simp [det, h]
     have hT : twoModeTeacher H y = 0 := twoModeTeacher_eq_zero hne
     have hP : prodPMF s y ≠ 0 := by
       simp only [prodPMF, PMF.ofFintype_apply]

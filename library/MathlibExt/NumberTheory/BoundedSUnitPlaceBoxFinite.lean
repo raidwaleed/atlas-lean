@@ -27,14 +27,14 @@ Here $S$ consists of all infinite places and the indicated finite places. Precis
 $0<c<C$, the units $x$ of $K$ with $c\le v(x)^{m_v}\le C$ at every infinite place $v$ (where
 $m_v$ is the multiplicity of $v$, so $v(x)^{m_v}$ is the normalized absolute value, the square
 of the modulus at complex places), $c\le v(x)\le C$ at every finite place in $S$, and
-$v(x)=1$ at every other finite place form a finite set. The hypotheses $0<c$ and $c<C$ are
-the source's; the proof does not use them.
+$v(x)=1$ at every other finite place form a finite set. The cited lemma takes $0 < c < C$;
+finiteness holds for all real $c, C$.
 
 Source: Pete L. Clark, *Algebraic Number Theory II: Valuations, Local Fields and Adeles*,
 Lemma 3.21, p. 107 (not read; unverified). This is the number-field specialization of the
 global-field lemma. -/
 public theorem bounded_s_unit_place_box_finite (K : Type*) [Field K] [NumberField K]
-    (S : Finset (FinitePlace K)) (c C : ℝ) (_hc : 0 < c) (_hC : c < C) :
+    (S : Finset (FinitePlace K)) (c C : ℝ) :
     {x : Kˣ | (∀ v : InfinitePlace K, (v (x : K))^v.mult ∈ Set.Icc c C) ∧
       (∀ v ∈ S, v (x : K) ∈ Set.Icc c C) ∧ ∀ v : FinitePlace K, v ∉ S → v (x : K) = 1}.Finite := by
   classical

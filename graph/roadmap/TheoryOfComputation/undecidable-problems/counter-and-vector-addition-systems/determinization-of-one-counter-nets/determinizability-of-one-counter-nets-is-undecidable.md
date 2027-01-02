@@ -2,7 +2,7 @@
 
 No algorithm decides whether a one-counter net has an equivalent deterministic net, whether the initial counter is fixed at zero, every initial counter has to be matched, or some initial counter may be chosen.
 
-**Theorem (Almagor and Yeshurun).** With one-counter nets given as inputs as in [determinization notions for one-counter nets](determinization-notions-for-one-counter-nets.md), there is no algorithm that decides, for a net $\mathcal{A}$ over an arbitrary finite alphabet, any one of the following:
+**Theorem (Almagor and Yeshurun).** With one-counter nets given as inputs as in [one-counter nets and their languages](one-counter-nets-and-their-languages.md), there is no algorithm that decides, for a net $\mathcal{A}$ over an arbitrary finite alphabet, any one of the following:
 
 1. whether $\mathcal{A}$ is $0$-determinizable;
 2. whether $\mathcal{A}$ is $\forall$-determinizable;
@@ -10,7 +10,10 @@ No algorithm decides whether a one-counter net has an equivalent deterministic n
 
 ## Depends on
 
-- [Determinization notions for one-counter nets](determinization-notions-for-one-counter-nets.md)
+- [One-counter nets and their languages](one-counter-nets-and-their-languages.md)
+- [0-determinizable one-counter nets](determinization-notions-for-one-counter-nets.md)
+- [∀-determinizable one-counter nets](forall-determinizable-one-counter-nets.md)
+- [∃-determinizable one-counter nets](exists-determinizable-one-counter-nets.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

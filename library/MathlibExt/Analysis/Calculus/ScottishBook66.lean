@@ -74,17 +74,17 @@ def ScottishBookProblem66Claim : Prop :=
 end
 
 -- Construct disjoint strips of small total length around a dense set.
-private lemma exists_next_strip (q w : ℝ) (hw : 0 < w) (K : Set ℝ) (hK : IsCompact K) :
+private lemma exists_next_strip (q w : ℝ) (hw : 0 < w) (K : Set ℝ) (hK : IsClosed K)
+    (hne : Kᶜ.Nonempty) :
     ∃ c r : ℝ, 0 < r ∧ r ≤ w ∧ Disjoint (closedBall c r) K ∧ q ∈ K ∪ closedBall c r := by
   classical
   have hpick : ∃ c : ℝ, c ∉ K ∧ (q ∈ K ∨ q = c) := by
     by_cases hq : q ∈ K
-    · obtain ⟨M, hM⟩ := hK.bddAbove
-      obtain ⟨c, hc⟩ := exists_gt M
-      exact ⟨c, fun h ↦ (not_le_of_gt hc) (hM h), Or.inl hq⟩
+    · obtain ⟨c, hc⟩ := hne
+      exact ⟨c, hc, Or.inl hq⟩
     · exact ⟨q, hq, Or.inr rfl⟩
   obtain ⟨c, hc, hq⟩ := hpick
-  obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.mp hK.isClosed.isOpen_compl c hc
+  obtain ⟨δ, hδ, hsub⟩ := Metric.isOpen_iff.mp hK.isOpen_compl c hc
   have hhalf : 0 < δ / 2 := half_pos hδ
   refine ⟨c, min (δ / 2) w, lt_min hhalf hw, min_le_right _ _, ?_, ?_⟩
   · refine Set.disjoint_left.mpr fun x hx ↦ hsub (mem_ball.mpr ?_)
@@ -105,7 +105,8 @@ private lemma exists_strips :
   have hstep (n : ℕ) (K : {s : Set ℝ // IsCompact s}) :
       ∃ c r : ℝ, 0 < r ∧ r ≤ w n ∧ Disjoint (closedBall c r) K.1 ∧
         q n ∈ K.1 ∪ closedBall c r :=
-    exists_next_strip (q n) (w n) (by dsimp [w]; positivity) K.1 K.2
+    exists_next_strip (q n) (w n) (by dsimp [w]; positivity) K.1 K.2.isClosed
+      (nonempty_compl.2 K.2.ne_univ)
   choose center radius hpos hbound hdisj hcover using hstep
   let stage : ℕ → {s : Set ℝ // IsCompact s} :=
     Nat.rec ⟨∅, isCompact_empty⟩ fun n K ↦
@@ -248,8 +249,12 @@ private noncomputable def wave (u v : ℝ → ℝ) (k x y : ℝ) : ℝ :=
   u x * (Real.sin (k * y) / k) + v x * (-Real.cos (k * y) / k)
 
 private lemma norm_wave_le {u v : ℝ → ℝ} {k A B x : ℝ} (y : ℝ)
-    (hk : 0 < k) (hu : |u x| ≤ A) (hv : |v x| ≤ B) :
+    (hk : 0 ≤ k) (hu : |u x| ≤ A) (hv : |v x| ≤ B) :
     ‖wave u v k x y‖ ≤ (A + B) / k := by
+  rcases hk.lt_or_eq with hk | rfl
+  swap
+  · -- for `k = 0` both sides are `0`
+    simp [wave]
   rw [Real.norm_eq_abs, wave]
   refine (abs_add_le ..).trans ?_
   simp only [abs_mul, abs_div, abs_neg, abs_of_pos hk]
@@ -291,9 +296,9 @@ private lemma exists_wave_frequency {u v : ℝ → ℝ} (hu : ContDiff ℝ 2 u) 
     exact (add_pos hA hB).ne'
   refine ⟨k, hk, fun x y ↦ ?_⟩
   rw [← heq]
-  exact ⟨norm_wave_le y hk (hbA x).1 (hbB x).1,
-    norm_wave_le y hk (hbA x).2.1 (hbB x).2.1,
-    norm_wave_le y hk (hbA x).2.2 (hbB x).2.2⟩
+  exact ⟨norm_wave_le y hk.le (hbA x).1 (hbB x).1,
+    norm_wave_le y hk.le (hbA x).2.1 (hbB x).2.1,
+    norm_wave_le y hk.le (hbA x).2.2 (hbB x).2.2⟩
 
 private noncomputable def waveSeries (u v : ℕ → ℝ → ℝ) (k : ℕ → ℝ) (p : ℝ × ℝ) : ℝ :=
   ∑' n, wave (u n) (v n) (k n) p.1 p.2

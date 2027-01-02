@@ -26,6 +26,10 @@ $$
 
 Compared with the deterministic ideal free distribution ($\alpha_i \propto \mu_i/\kappa_i$ on the patches with $\mu_i > 0$), noise can make the ESS use sink patches with $\mu_i < 0$: spatial bet hedging.
 
+## Proof sketch
+
+The source's proof of Theorem 5.1 (Appendix D, pp. 27–28) gives this: positive definiteness of $\Sigma$ makes $\beta \mapsto \mathcal I(\alpha,\beta)$ strictly concave, so, by the method of Lagrange multipliers, a persisting strategy that uses every patch is an ESS exactly when the partial derivatives $\partial \mathcal I/\partial \beta_i$ at $\beta = \alpha$ are equal across the patches, which gives the equations of item 1; the necessary equations for a smaller support of at least two patches follow in the same way on its face of the simplex.
+
 ## Remarks
 
 **The source's claims beyond the statement above.**

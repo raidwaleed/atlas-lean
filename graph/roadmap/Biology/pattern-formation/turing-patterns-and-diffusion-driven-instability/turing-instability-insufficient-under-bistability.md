@@ -18,7 +18,7 @@ $$\lambda_k = D\rho_k - \rho_k^2 + ac(b - c).$$
 
 **Numerical observation (not a theorem).** In the source's finite-time simulations from small random perturbations, with randomly drawn Turing-unstable parameters, most runs showed transient patterns that decayed to the *other* stable homogeneous equilibrium, while others ended in patterned states. So linear Turing instability of one equilibrium does not by itself predict that solutions started near it end patterned when the kinetics are multistable. The simulations sample finitely many trajectories over finite times; they do not show that no stable patterned state exists, since such a state may have a basin the sampled trajectories did not enter.
 
-## Expansion
+## Proof sketch
 
 For Keller–Segel, $f(u) = u(b - u)(u - d)$ has $f'(b) = -b(b - d)$; on mode $w_k$ the Jacobian is $\begin{pmatrix} -b(b - d) - \rho_k & cb\rho_k \\ 1 & -a - D\rho_k \end{pmatrix}$, whose trace and determinant are $T_k$ and $Q_k$. For the biharmonic model, $-D\nabla^2 - \nabla^4$ acts on $w_k$ as $D\rho_k - \rho_k^2$ and $g(u) = au(c - u)(u - b)$ has $g'(c) = ac(b - c) < 0$. The linear analysis only predicts initial growth of the unstable modes; the nonlinear dynamics can carry the system into the basin of the other homogeneous equilibrium.
 

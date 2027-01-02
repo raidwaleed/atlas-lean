@@ -2,16 +2,11 @@
 
 Let $(M_1,\xi_1)$ and $(M_2,\xi_2)$ be [contact manifolds](contact-manifold-and-contact-structure.md) of the same dimension.
 
-A diffeomorphism $\varphi : (M_1, \xi_1) \to (M_2, \xi_2)$ is a **contactomorphism** if $d\varphi(\xi_1) = \xi_2$; for co-oriented contact forms $\xi_j = \ker \alpha_j$, this holds iff $\varphi^*\alpha_2 = f \alpha_1$ for a smooth nowhere-vanishing function $f : M_1 \to \mathbb R \setminus \{0\}$ (and is co-orientation-preserving when $f > 0$).
+A diffeomorphism $\varphi : (M_1, \xi_1) \to (M_2, \xi_2)$ is a **contactomorphism** if $d\varphi(\xi_1) = \xi_2$, that is, if $d\varphi_x((\xi_1)_x) = (\xi_2)_{\varphi(x)}$ for every $x \in M_1$. The same definition applies to any fields $\xi_1$ and $\xi_2$ of subspaces of the tangent spaces of two smooth manifolds, possibly with boundary or corners.
 
-## Depends on
+## Remarks
 
-- [Contact structures and contact manifolds](contact-manifold-and-contact-structure.md)
-- [Contact form](contact-form.md)
-
-## Proof depends on
-
-- [Contact structures and contact manifolds](contact-manifold-and-contact-structure.md)
+The source's claims beyond the statement above. For contact structures that are the kernels of contact forms, there is a [criterion in terms of these forms](co-orientations-and-contactomorphisms/contactomorphisms-in-terms-of-contact-forms.md), which also says when a contactomorphism preserves the co-orientations.
 
 ## Sources
 

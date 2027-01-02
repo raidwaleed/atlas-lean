@@ -10,6 +10,12 @@ formula needs no nondegeneracy hypothesis.
 
 This combines `volume_convexHull_fin_succ_eq_det` and `volume_convexHull_fin_succ_eq_zero_iff`.
 
+## Proof sketch
+
+One proof uses:
+
+- [Volume of the cross-polytope](../../../../MeasureTheory/lebesgue-measure/volumes-of-polytopes/cross-polytope/volume-coordinate-cross-polytope.md): the standard cross-polytope splits into $2^n$ congruent standard simplices with disjoint interiors, giving volume $1/n!$ for each simplex.
+
 ## Remarks
 
 For $n = 2$, see [Determinant formula for the area of a triangle](../../../../MeasureTheory/lebesgue-measure/volumes-of-polytopes/triangle/to-real-volume-convex-hull-triangle.md).

@@ -52,14 +52,15 @@ private noncomputable def lilScale (n : ℕ) : ℝ :=
 private lemma lilScale_nonneg (n : ℕ) : 0 ≤ lilScale n := by
   exact Real.sqrt_nonneg _
 
+private lemma lil_tendsto_log_log :
+    Filter.Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ))) Filter.atTop Filter.atTop :=
+  Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+
 private lemma lil_eventually_log_eq :
     ∀ᶠ n : ℕ in Filter.atTop,
       lilLog n = Real.log (Real.log (n : ℝ)) := by
-  have hloglog : Filter.Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)))
-      Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  filter_upwards [(Filter.tendsto_atTop.1 hloglog 1), Filter.Ici_mem_atTop 3] with n hn h3
+  filter_upwards [(Filter.tendsto_atTop.1 lil_tendsto_log_log 1), Filter.Ici_mem_atTop 3]
+    with n hn h3
   have h3' : 3 ≤ n := h3
   rw [lilLog, Nat.max_eq_left h3', max_eq_right hn]
 
@@ -72,6 +73,10 @@ private lemma lil_eventually_scale_eq :
 
 private lemma lilLog_one_le (n : ℕ) : 1 ≤ lilLog n := by
   exact le_max_left _ _
+
+private lemma lilScale_pos {n : ℕ} (hn : 0 < n) : 0 < lilScale n :=
+  Real.sqrt_pos.2 <| mul_pos (mul_pos two_pos (Nat.cast_pos.2 hn))
+    (zero_lt_one.trans_le (lilLog_one_le n))
 
 private lemma lil_tendsto_scale :
     Filter.Tendsto lilScale Filter.atTop Filter.atTop := by
@@ -204,11 +209,7 @@ private lemma lil_scale_div_mul_cut_pred {δ : ℝ} {n : ℕ} (hn : 0 < n) :
 
 private lemma lilCut_eventually_mono {δ : ℝ} (hδ : 0 ≤ δ) :
     ∀ᶠ m : ℕ in Filter.atTop, ∀ n, m ≤ n → lilCut δ m ≤ lilCut δ n := by
-  have hloglog : Filter.Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)))
-      Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  filter_upwards [(Filter.tendsto_atTop.1 hloglog 1),
+  filter_upwards [(Filter.tendsto_atTop.1 lil_tendsto_log_log 1),
     (Filter.tendsto_atTop.1 tendsto_natCast_atTop_atTop (Real.exp (Real.exp 1))),
     Filter.Ici_mem_atTop 3] with m hmL hmE hm3
   intro n hmn
@@ -327,11 +328,7 @@ private lemma lil_inv_scale_le_inv_sqrt (j : ℕ) :
   obtain rfl | j := j
   · simp [lilScale]
   have hj : (0 : ℝ) < (j + 1 : ℕ) := by positivity
-  have hs : 0 < lilScale (j + 1) := by
-    rw [lilScale]
-    exact Real.sqrt_pos.2 <| mul_pos (mul_pos (by positivity) hj)
-      (lt_of_lt_of_le zero_lt_one (lilLog_one_le _))
-  apply (inv_le_inv₀ hs (Real.sqrt_pos.2 hj)).2
+  apply (inv_le_inv₀ (lilScale_pos j.succ_pos) (Real.sqrt_pos.2 hj)).2
   rw [lilScale]
   apply Real.sqrt_le_sqrt
   nlinarith [lilLog_one_le (j + 1)]
@@ -340,14 +337,10 @@ private lemma lil_inv_scale_le_inv_sqrt_mul {j n : ℕ} (hj : 0 < j)
     (hnL : 0 < lilLog n) (hL : lilLog n ≤ 2 * lilLog j) :
     (lilScale j)⁻¹ ≤ (Real.sqrt (j : ℝ))⁻¹ * (Real.sqrt (lilLog n))⁻¹ := by
   have hjr : (0 : ℝ) < j := by exact_mod_cast hj
-  have hs : 0 < lilScale j := by
-    rw [lilScale]
-    exact Real.sqrt_pos.2 <| mul_pos (mul_pos (by positivity) hjr)
-      (lt_of_lt_of_le zero_lt_one (lilLog_one_le _))
   have hp : 0 < Real.sqrt ((j : ℝ) * lilLog n) :=
     Real.sqrt_pos.2 (mul_pos hjr hnL)
   rw [← mul_inv, ← Real.sqrt_mul (Nat.cast_nonneg j)]
-  apply (inv_le_inv₀ hs hp).2
+  apply (inv_le_inv₀ (lilScale_pos hj) hp).2
   rw [lilScale]
   apply Real.sqrt_le_sqrt
   nlinarith
@@ -355,15 +348,11 @@ private lemma lil_inv_scale_le_inv_sqrt_mul {j n : ℕ} (hj : 0 < j)
 private lemma lil_eventually_log_le_two_log_after_sqrt :
     ∀ᶠ n : ℕ in Filter.atTop, ∀ j,
       ⌈Real.sqrt (n : ℝ)⌉₊ ≤ j → lilLog n ≤ 2 * lilLog j := by
-  have hloglog : Filter.Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)))
-      Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
   have hsqrt : Filter.Tendsto (fun n : ℕ ↦ Real.sqrt (n : ℝ))
       Filter.atTop Filter.atTop :=
     Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop
   filter_upwards [lil_eventually_log_eq,
-    (Filter.tendsto_atTop.1 hloglog (2 * (Real.log 2 + 1))),
+    (Filter.tendsto_atTop.1 lil_tendsto_log_log (2 * (Real.log 2 + 1))),
     (Filter.tendsto_atTop.1 hsqrt 3)] with n hn hnL hsqrt3
   intro j hj
   have hnpos : (0 : ℝ) < n := by
@@ -482,22 +471,16 @@ private lemma lil_sum_truncation_tail_le {δ : ℝ} (hδ : 0 < δ) {N n : ℕ}
       0 ≤ |x - truncation id (lilCut δ j) x| / lilScale j := fun j ↦
     div_nonneg (abs_nonneg _) (lilScale_nonneg j)
   have hinv_nonneg : ∀ j, 0 ≤ (lilScale j)⁻¹ := fun j ↦ inv_nonneg.2 (lilScale_nonneg j)
+  have hhead : ∑ j ∈ Finset.range N, |x - truncation id (lilCut δ j) x| / lilScale j ≤
+      |x| * ∑ j ∈ Finset.range N, (lilScale j)⁻¹ := by
+    rw [Finset.mul_sum]
+    gcongr with j hj
+    rw [div_eq_mul_inv]
+    exact mul_le_mul_of_nonneg_right (lil_abs_sub_truncation_le x _) (hinv_nonneg j)
+  have hquad : 0 ≤ 6 * x ^ 2 / δ := by positivity
   by_cases hn : n ≤ N
-  · calc
-      ∑ j ∈ Finset.range n, |x - truncation id (lilCut δ j) x| / lilScale j ≤
-          ∑ j ∈ Finset.range N,
-            |x - truncation id (lilCut δ j) x| / lilScale j := by
-        apply Finset.sum_le_sum_of_subset_of_nonneg
-        · exact Finset.range_mono hn
-        · intro j _ _
-          exact hterm_nonneg j
-      _ ≤ |x| * (∑ j ∈ Finset.range N, (lilScale j)⁻¹) := by
-        rw [Finset.mul_sum]
-        gcongr with j hj
-        rw [div_eq_mul_inv]
-        exact mul_le_mul_of_nonneg_right (lil_abs_sub_truncation_le x _) (hinv_nonneg j)
-      _ ≤ |x| * (∑ j ∈ Finset.range N, (lilScale j)⁻¹) + 6 * x ^ 2 / δ := by
-        exact le_add_of_nonneg_right (div_nonneg (mul_nonneg (by norm_num) (sq_nonneg x)) hδ.le)
+  · exact (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hn)
+      fun j _ _ ↦ hterm_nonneg j).trans (hhead.trans (le_add_of_nonneg_right hquad))
   · have hNn : N ≤ n := le_of_not_ge hn
     rw [← Finset.sum_range_add_sum_Ico _ hNn]
     have hsuffix : ∑ j ∈ Finset.Ico N n,
@@ -554,18 +537,8 @@ private lemma lil_sum_truncation_tail_le {δ : ℝ} (hδ : 0 < δ) {N n : ℕ}
           _ = 6 * x ^ 2 / δ := by rw [sq_abs]
       · have hAempty : A = ∅ := Finset.not_nonempty_iff_eq_empty.1 hA
         rw [hAempty, Finset.sum_empty, mul_zero] at hreduce
-        exact hreduce.trans <| div_nonneg (mul_nonneg (by norm_num) (sq_nonneg x)) hδ.le
-    calc
-      (∑ j ∈ Finset.range N, |x - truncation id (lilCut δ j) x| / lilScale j) +
-          ∑ j ∈ Finset.Ico N n, |x - truncation id (lilCut δ j) x| / lilScale j ≤
-          |x| * (∑ j ∈ Finset.range N, (lilScale j)⁻¹) + 6 * x ^ 2 / δ := by
-        apply add_le_add
-        · rw [Finset.mul_sum]
-          gcongr with j hj
-          rw [div_eq_mul_inv]
-          exact mul_le_mul_of_nonneg_right (lil_abs_sub_truncation_le x _)
-            (hinv_nonneg j)
-        · exact hsuffix
+        exact hreduce.trans hquad
+    exact add_le_add hhead hsuffix
 
 private noncomputable def lilTailTerm (δ : ℝ) (j : ℕ) (x : ℝ) : ℝ :=
   |x - truncation id (lilCut δ j) x| / lilScale j
@@ -610,8 +583,7 @@ private lemma lil_summable_integral_tailTerm
     (hInt : Integrable (X 0) μ) (hMemLp : MemLp (X 0) 2 μ)
     {δ : ℝ} (hδ : 0 < δ) :
     Summable (fun j ↦ ∫ ω, lilTailTerm δ j (X j ω) ∂μ) := by
-  have hsq : Integrable (fun ω ↦ X 0 ω ^ 2) μ :=
-    (memLp_two_iff_integrable_sq (hMeas 0).aestronglyMeasurable).1 hMemLp
+  have hsq : Integrable (fun ω ↦ X 0 ω ^ 2) μ := hMemLp.integrable_sq
   have hEventually := lil_eventually_sum_inv_scale_le
   rw [Filter.eventually_atTop] at hEventually
   obtain ⟨N, hN⟩ := hEventually
@@ -662,16 +634,9 @@ private lemma lil_ae_summable_tailTerm
     exact lil_tailTerm_integrable (hMeas j) ((hIdent j).integrable_iff.mpr hInt) δ j
   have hnorm : ∀ j, eLpNorm (f j) 1 μ = ENNReal.ofReal (∫ ω, f j ω ∂μ) := by
     intro j
-    rw [eLpNorm_one_eq_lintegral_eNorm (hfInt j).aestronglyMeasurable]
-    calc
-      ∫⁻ ω, ‖f j ω‖ₑ ∂μ = ∫⁻ ω, ENNReal.ofReal (f j ω) ∂μ := by
-        apply lintegral_congr
-        intro ω
-        rw [← ofReal_norm, Real.norm_eq_abs,
-          abs_of_nonneg (lilTailTerm_nonneg δ j (X j ω))]
-      _ = ENNReal.ofReal (∫ ω, f j ω ∂μ) :=
-        (ofReal_integral_eq_lintegral_ofReal (hfInt j)
-          (Filter.Eventually.of_forall fun ω ↦ lilTailTerm_nonneg δ j (X j ω))).symm
+    rw [eLpNorm_one_eq_lintegral_eNorm (hfInt j).aestronglyMeasurable,
+      ← ofReal_integral_norm_eq_lintegral_eNorm (hfInt j)]
+    simp only [f, Real.norm_eq_abs, abs_of_nonneg (lilTailTerm_nonneg δ _ _)]
   have hLp : ∑' j, eLpNorm (f j) 1 μ ≠ ∞ := by
     simp_rw [hnorm]
     exact hIntegral.tsum_ofReal_ne_top
@@ -685,21 +650,8 @@ private lemma lil_kronecker (a : ℕ → ℝ)
   let f := fun j ↦ |a j| / lilScale j
   have hf_nonneg : ∀ j, 0 ≤ f j := fun j ↦
     div_nonneg (abs_nonneg _) (lilScale_nonneg j)
-  have hpartial := h.tendsto_sum_tsum_nat
-  have htail : Filter.Tendsto (fun N ↦ ∑' i, f (i + N)) Filter.atTop (nhds 0) := by
-    have hpartial' : Filter.Tendsto (fun n ↦ ∑ i ∈ Finset.range n, f i)
-        Filter.atTop (nhds (∑' i, f i)) := by
-      simpa only [f] using hpartial
-    have hsub : Filter.Tendsto
-        (fun n ↦ (∑' i, f i) - ∑ i ∈ Finset.range n, f i)
-        Filter.atTop (nhds ((∑' i, f i) - ∑' i, f i)) :=
-      tendsto_const_nhds.sub hpartial'
-    convert hsub using 1
-    · ext N
-      have hsplit : ∑ i ∈ Finset.range N, f i + ∑' i, f (i + N) = ∑' i, f i := by
-        simpa only [f] using h.sum_add_tsum_nat_add N
-      linarith
-    · simp
+  have htail : Filter.Tendsto (fun N ↦ ∑' i, f (i + N)) Filter.atTop (nhds 0) :=
+    tendsto_sum_nat_add f
   rw [Metric.tendsto_atTop] at htail ⊢
   intro ε hε
   obtain ⟨N, hN⟩ := htail (ε / 2) (by positivity)
@@ -718,10 +670,7 @@ private lemma lil_kronecker (a : ℕ → ℝ)
   have hNn : N' ≤ n := (Nat.le_max_right M N').trans hn
   have hN'pos : 0 < N' := lt_of_lt_of_le Nat.zero_lt_one (Nat.le_max_right N 1)
   have hnpos : 0 < n := hN'pos.trans_le hNn
-  have hscale : 0 < lilScale n := by
-    rw [lilScale]
-    exact Real.sqrt_pos.2 <| mul_pos (mul_pos (by positivity) (by exact_mod_cast hnpos))
-      (lt_of_lt_of_le zero_lt_one (lilLog_one_le n))
+  have hscale : 0 < lilScale n := lilScale_pos hnpos
   have hearlyN : |∑ j ∈ Finset.range N', a j| / lilScale n < ε / 2 := by
     simpa only [Real.dist_eq, sub_zero,
       abs_of_nonneg (div_nonneg (abs_nonneg _) hscale.le)] using hM n hMn
@@ -738,11 +687,7 @@ private lemma lil_kronecker (a : ℕ → ℝ)
     apply Finset.sum_le_sum
     intro j hj
     have hjn : j ≤ n := (Finset.mem_Ico.1 hj).2.le
-    have hsj : 0 < lilScale j := by
-      have hjpos : 0 < j := hN'pos.trans_le (Finset.mem_Ico.1 hj).1
-      rw [lilScale]
-      exact Real.sqrt_pos.2 <| mul_pos (mul_pos (by positivity) (by exact_mod_cast hjpos))
-        (lt_of_lt_of_le zero_lt_one (lilLog_one_le j))
+    have hsj : 0 < lilScale j := lilScale_pos (hN'pos.trans_le (Finset.mem_Ico.1 hj).1)
     calc
       |a j| = f j * lilScale j := by
         dsimp only [f]
@@ -850,6 +795,17 @@ private lemma lil_exp_le_quadratic {x ρ : ℝ} (hρ1 : ρ ≤ 1)
       _ ≤ ρ * x ^ 2 := mul_le_mul_of_nonneg_right hx (sq_nonneg x)
   nlinarith
 
+private lemma lil_exp_integrable_of_abs_le
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {f : Ω → ℝ} (hf : Measurable f) {B : ℝ} (hB : ∀ ω, |f ω| ≤ B) :
+    Integrable (fun ω ↦ Real.exp (f ω)) μ := by
+  apply (integrable_const (c := Real.exp B)).mono'
+    ((Real.continuous_exp.measurable.comp hf).aestronglyMeasurable)
+  filter_upwards with ω
+  change |Real.exp (f ω)| ≤ Real.exp B
+  rw [abs_of_pos (Real.exp_pos _)]
+  exact Real.exp_le_exp_of_le <| (le_abs_self _).trans (hB ω)
+
 private lemma lil_mgf_le
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {f : Ω → ℝ} (hfMeas : Measurable f) (hfInt : Integrable f μ)
@@ -868,13 +824,8 @@ private lemma lil_mgf_le
   have hmu : μ.real Set.univ = 1 := by
     rw [Measure.real, measure_univ]
     norm_num
-  have hexpInt : Integrable (fun ω ↦ Real.exp (t * f ω)) μ := by
-    apply (integrable_const (c := Real.exp ρ)).mono'
-      ((Real.continuous_exp.measurable.comp (measurable_const.mul hfMeas)).aestronglyMeasurable)
-    filter_upwards with ω
-    change |Real.exp (t * f ω)| ≤ Real.exp ρ
-    rw [abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_exp_of_le <| (le_abs_self _).trans (htf ω)
+  have hexpInt : Integrable (fun ω ↦ Real.exp (t * f ω)) μ :=
+    lil_exp_integrable_of_abs_le (hfMeas.const_mul t) htf
   have htfInt : Integrable (fun ω ↦ t * f ω) μ := hfInt.const_mul t
   have htfsqInt : Integrable (fun ω ↦ (t * f ω) ^ 2) μ := by
     convert hfsqInt.const_mul (t ^ 2) using 1
@@ -927,6 +878,12 @@ private lemma lilTruncated_integrable
     Integrable (lilTruncated X δ j) μ := by
   exact (hMeas j).aestronglyMeasurable.integrable_truncation
 
+private lemma lilTruncated_memLp_two
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j)) (δ : ℝ) (j : ℕ) :
+    MemLp (lilTruncated X δ j) 2 μ :=
+  (hMeas j).aestronglyMeasurable.memLp_truncation
+
 private lemma lilCentered_measurable
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j)) (δ : ℝ) (j : ℕ) :
@@ -951,16 +908,8 @@ private lemma lilCentered_mean_zero
 private lemma lilCentered_sq_integrable
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j)) (δ : ℝ) (j : ℕ) :
-    Integrable (fun ω ↦ lilCentered μ X δ j ω ^ 2) μ := by
-  have hYlp : MemLp (lilTruncated X δ j) 2 μ := by
-    simpa only [lilTruncated] using
-      (hMeas j).aestronglyMeasurable.memLp_truncation (A := lilCut δ j) (p := 2)
-  have hcenterLp : MemLp (lilCentered μ X δ j) 2 μ := by
-    change MemLp (fun ω ↦ lilTruncated X δ j ω -
-      ∫ x, lilTruncated X δ j x ∂μ) 2 μ
-    exact hYlp.sub (memLp_const _)
-  exact (memLp_two_iff_integrable_sq
-    (lilCentered_measurable X hMeas δ j).aestronglyMeasurable).1 hcenterLp
+    Integrable (fun ω ↦ lilCentered μ X δ j ω ^ 2) μ :=
+  ((lilTruncated_memLp_two X hMeas δ j).sub (memLp_const _)).integrable_sq
 
 private lemma lilCentered_second_le_one
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -970,16 +919,9 @@ private lemma lilCentered_second_le_one
     (hVar : Var[X 0; μ] = 1) (δ : ℝ) (j : ℕ) :
     ∫ ω, lilCentered μ X δ j ω ^ 2 ∂μ ≤ 1 := by
   have hXjLp : MemLp (X j) 2 μ := (hIdent j).memLp_iff.mpr hMemLp
-  have hYlp : MemLp (lilTruncated X δ j) 2 μ := by
-    simpa only [lilTruncated] using
-      (hMeas j).aestronglyMeasurable.memLp_truncation (A := lilCut δ j) (p := 2)
-  have hYsq : Integrable (fun ω ↦ lilTruncated X δ j ω ^ 2) μ :=
-    (memLp_two_iff_integrable_sq
-      (lilTruncated_measurable X hMeas δ j).aestronglyMeasurable).1 hYlp
-  have hXjsq : Integrable (fun ω ↦ X j ω ^ 2) μ :=
-    (memLp_two_iff_integrable_sq (hMeas j).aestronglyMeasurable).1 hXjLp
+  have hYlp : MemLp (lilTruncated X δ j) 2 μ := lilTruncated_memLp_two X hMeas δ j
   have hYX : ∫ ω, lilTruncated X δ j ω ^ 2 ∂μ ≤ ∫ ω, X j ω ^ 2 ∂μ := by
-    apply integral_mono hYsq hXjsq
+    apply integral_mono hYlp.integrable_sq hXjLp.integrable_sq
     intro ω
     calc
       lilTruncated X δ j ω ^ 2 = |lilTruncated X δ j ω| ^ 2 := (sq_abs _).symm
@@ -1089,17 +1031,6 @@ private lemma lil_centered_sum_mgf_le
       congr 1
       ring
 
-private lemma lil_exp_integrable_of_abs_le
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
-    {f : Ω → ℝ} (hf : Measurable f) {B : ℝ} (hB : ∀ ω, |f ω| ≤ B) :
-    Integrable (fun ω ↦ Real.exp (f ω)) μ := by
-  apply (integrable_const (c := Real.exp B)).mono'
-    ((Real.continuous_exp.measurable.comp hf).aestronglyMeasurable)
-  filter_upwards with ω
-  change |Real.exp (f ω)| ≤ Real.exp B
-  rw [abs_of_pos (Real.exp_pos _)]
-  exact Real.exp_le_exp_of_le <| (le_abs_self _).trans (hB ω)
-
 private lemma lil_one_le_centered_mgf
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
@@ -1199,6 +1130,14 @@ private noncomputable def lilUpperRho (q : ℕ) : ℝ :=
 
 private noncomputable def lilUpperDelta (q : ℕ) : ℝ :=
   1 / (100 * (q : ℝ))
+
+private lemma lilUpperDelta_pos {q : ℕ} (hq : 0 < q) : 0 < lilUpperDelta q := by
+  rw [lilUpperDelta]
+  positivity
+
+private lemma lilUpperRho_pos {q : ℕ} (hq : 0 < q) : 0 < lilUpperRho q := by
+  rw [lilUpperRho]
+  positivity
 
 private noncomputable def lilUpperA (q : ℕ) : ℝ :=
   1 / 2 + 2 * lilUpperRho q / 9
@@ -1314,13 +1253,9 @@ private lemma lil_upper_cut_pred_le {q : ℕ} (hq : 0 < q) (r k : ℕ) :
 private lemma lil_upper_cut_condition {q : ℕ} (hq : 0 < q) (r : ℕ) :
     ∀ᶠ k : ℕ in Filter.atTop, ∀ j ∈ Finset.range (lilGrid q (r + 1) k),
       lilUpperT q r k * (2 * lilCut (lilUpperDelta q) j) ≤ lilUpperRho q := by
-  have hδ : 0 ≤ lilUpperDelta q := by
-    rw [lilUpperDelta]
-    positivity
+  have hδ : 0 ≤ lilUpperDelta q := (lilUpperDelta_pos hq).le
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1 (lilCut_eventually_mono hδ)
-  have hρ : 0 < lilUpperRho q := by
-    rw [lilUpperRho]
-    positivity
+  have hρ : 0 < lilUpperRho q := lilUpperRho_pos hq
   have hearly : ∀ᶠ k : ℕ in Filter.atTop, ∀ j ∈ Finset.range N,
       lilUpperT q r k * (2 * lilCut (lilUpperDelta q) j) ≤ lilUpperRho q := by
     refine (Finset.eventually_all (Finset.range N)).2 ?_
@@ -1410,24 +1345,6 @@ private def lilUpperBad
     lilUpperC q * lilScale (lilGrid q r k) ≤
       ∑ j ∈ Finset.range (i + 1), lilCentered μ X (lilUpperDelta q) j ω}
 
-private lemma lilUpperBad_measurable
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (X : ℕ → Ω → ℝ)
-    (hMeas : ∀ j, Measurable (X j)) (q r k : ℕ) :
-    MeasurableSet (lilUpperBad μ X q r k) := by
-  rw [lilUpperBad]
-  rw [show {ω | ∃ i ∈ Finset.range (lilGrid q (r + 1) k),
-      lilUpperC q * lilScale (lilGrid q r k) ≤
-        ∑ j ∈ Finset.range (i + 1), lilCentered μ X (lilUpperDelta q) j ω} =
-      ⋃ i ∈ (Finset.range (lilGrid q (r + 1) k) : Set ℕ),
-        {ω | lilUpperC q * lilScale (lilGrid q r k) ≤
-          ∑ j ∈ Finset.range (i + 1), lilCentered μ X (lilUpperDelta q) j ω} by
-    ext ω
-    simp]
-  apply MeasurableSet.biUnion (Finset.countable_toSet (Finset.range (lilGrid q (r + 1) k)))
-  intro i hi
-  exact measurableSet_le measurable_const <|
-    Finset.measurable_fun_sum _ fun j _ ↦ lilCentered_measurable X hMeas _ j
-
 private lemma lil_upper_bad_measure_le
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
@@ -1438,13 +1355,9 @@ private lemma lil_upper_bad_measure_le
       μ (lilUpperBad μ X q r k) ≤ ENNReal.ofReal (Real.exp
         (-(1 + 1 / (q : ℝ)) * lilLog (lilGrid q r k))) := by
   filter_upwards [lil_upper_cut_condition hq r] with k hcut
-  have hδ : 0 ≤ lilUpperDelta q := by
-    rw [lilUpperDelta]
-    positivity
+  have hδ : 0 ≤ lilUpperDelta q := (lilUpperDelta_pos hq).le
   have ht : 0 ≤ lilUpperT q r k := lilUpperT_nonneg hq r k
-  have hρ : 0 ≤ lilUpperRho q := by
-    rw [lilUpperRho]
-    positivity
+  have hρ : 0 ≤ lilUpperRho q := (lilUpperRho_pos hq).le
   have hρ1 : lilUpperRho q ≤ 1 := by
     rw [lilUpperRho]
     have hq1 : (1 : ℝ) ≤ q := by exact_mod_cast hq
@@ -1681,6 +1594,12 @@ private lemma lil_sum_decomposition
   rw [hR]
   ring
 
+private lemma lil_eventually_abs_lt_one_div {u : ℕ → ℝ}
+    (hu : Filter.Tendsto u Filter.atTop (nhds 0)) {q : ℕ} (hq : 0 < q) :
+    ∀ᶠ n : ℕ in Filter.atTop, |u n| < 1 / (q : ℝ) := by
+  simpa only [Real.dist_eq, sub_zero] using
+    Metric.tendsto_nhds.1 hu _ (one_div_pos.2 (Nat.cast_pos.2 hq))
+
 private lemma lil_ae_eventually_sum_le
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
@@ -1691,35 +1610,21 @@ private lemma lil_ae_eventually_sum_le
     ∀ᵐ ω ∂μ, ∀ᶠ n : ℕ in Filter.atTop,
       (∑ j ∈ Finset.range n, X j ω) / lilScale n ≤
         1 + 6 / (q : ℝ) := by
-  have hδ : 0 < lilUpperDelta q := by
-    rw [lilUpperDelta]
-    positivity
-  have hmeanRem := lil_mean_remainder_tendsto X hMeas hIdent hInt hMemLp hδ
+  have hδ : 0 < lilUpperDelta q := lilUpperDelta_pos hq
   have hmeanSmall : ∀ᶠ n : ℕ in Filter.atTop,
       |(∑ j ∈ Finset.range n, ∫ ω, lilRemainder X (lilUpperDelta q) j ω ∂μ) /
-        lilScale n| < 1 / (q : ℝ) := by
-    have habs : Filter.Tendsto
-        (fun n ↦ |(∑ j ∈ Finset.range n,
-          ∫ ω, lilRemainder X (lilUpperDelta q) j ω ∂μ) / lilScale n|)
-        Filter.atTop (nhds 0) := by simpa using hmeanRem.abs
-    exact (tendsto_order.1 habs).2 _ (one_div_pos.mpr <| by exact_mod_cast hq)
+        lilScale n| < 1 / (q : ℝ) :=
+    lil_eventually_abs_lt_one_div
+      (lil_mean_remainder_tendsto X hMeas hIdent hInt hMemLp hδ) hq
   filter_upwards [lil_ae_centered_eventually_le X hMeas hIndep hIdent hMemLp hMean hVar hq,
     lil_ae_remainder_tendsto X hMeas hIdent hInt hMemLp hδ] with ω hcenter hrem
   have hremSmall : ∀ᶠ n : ℕ in Filter.atTop,
       |(∑ j ∈ Finset.range n, lilRemainder X (lilUpperDelta q) j ω) / lilScale n| <
-        1 / (q : ℝ) := by
-    have habs : Filter.Tendsto
-        (fun n ↦ |(∑ j ∈ Finset.range n,
-          lilRemainder X (lilUpperDelta q) j ω) / lilScale n|)
-        Filter.atTop (nhds 0) := by simpa using hrem.abs
-    exact (tendsto_order.1 habs).2 _ (one_div_pos.mpr <| by exact_mod_cast hq)
+        1 / (q : ℝ) :=
+    lil_eventually_abs_lt_one_div hrem hq
   filter_upwards [hcenter, hremSmall, hmeanSmall, Filter.eventually_gt_atTop 0]
     with n hcenterN hremN hmeanN hn
-  have hscale : 0 < lilScale n := by
-    rw [lilScale]
-    apply Real.sqrt_pos.2
-    exact mul_pos (mul_pos zero_lt_two (by exact_mod_cast hn))
-      (zero_lt_one.trans_le (lilLog_one_le n))
+  have hscale : 0 < lilScale n := lilScale_pos hn
   have hcenterDiv :
       (∑ j ∈ Finset.range n, lilCentered μ X (lilUpperDelta q) j ω) / lilScale n ≤
         lilUpperC q := (div_le_iff₀ hscale).2 hcenterN
@@ -2082,6 +1987,11 @@ private lemma lil_lower_a_one_le_and_large {q : ℕ} (hq : 0 < q) :
         _ ≤ (1 / (100 * (q : ℝ))) * lilLowerA q := by gcongr
     exact hleft.trans (by linarith)
 
+private lemma lil_lower_a_sq (q : ℕ) :
+    lilLowerA q ^ 2 =
+      (1 - lilLowerEps q) ^ 2 * (2 * Real.log (lilLowerBase q : ℝ)) := by
+  rw [lilLowerA, mul_pow, Real.sq_sqrt (by positivity)]
+
 private lemma lil_lower_probability_real {q : ℕ} (hq : 0 < q) :
     1 / (lilLowerBase q : ℝ) ≤
       Real.exp (-(1 + lilLowerEps q) * lilLowerA q ^ 2 / 2) / 2 := by
@@ -2097,10 +2007,7 @@ private lemma lil_lower_probability_real {q : ℕ} (hq : 0 < q) :
   have hlogB : 0 < Real.log B := Real.log_pos hB
   have hcoef : (1 + e) * (1 - e) ^ 2 ≤ 1 - e := by
     nlinarith [mul_nonneg he0.le (sub_nonneg.2 he1)]
-  have ha2 : lilLowerA q ^ 2 = (1 - e) ^ 2 * (2 * Real.log B) := by
-    rw [lilLowerA]
-    dsimp only [e, B]
-    rw [mul_pow, Real.sq_sqrt (by positivity)]
+  have ha2 : lilLowerA q ^ 2 = (1 - e) ^ 2 * (2 * Real.log B) := lil_lower_a_sq q
   have heR : 1 ≤ e * (lilLowerPower q : ℝ) := by
     dsimp only [e, lilLowerEps, lilLowerPower]
     push_cast
@@ -2164,28 +2071,16 @@ private lemma lilSmallBlock_measurable_block
   rw [Finset.mem_coe, Finset.mem_Ico]
   exact ⟨Nat.le_add_right s j, Nat.add_lt_add_left (Finset.mem_range.1 hj) s⟩
 
-private lemma lil_small_blocks_iIndep
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
-    (hIndep : iIndepFun X μ) (ell s : ℕ) (a : ℝ) :
-    iIndepSet (fun l ↦ lilSmallBlock X (s + l * ell) ell a) μ := by
-  let I := fun l : ℕ ↦ Finset.Ico (s + l * ell) (s + (l + 1) * ell)
-  have hI : Pairwise fun l m ↦ Disjoint (I l) (I m) := by
-    intro l m hlm
-    rw [Finset.disjoint_left]
-    intro j hjl hjm
-    simp only [I, Finset.mem_Ico] at hjl hjm
-    rcases lt_or_gt_of_ne hlm with hlt | hgt
-    · have hstep : (l + 1) * ell ≤ m * ell :=
-        Nat.mul_le_mul_right ell (Nat.succ_le_iff.2 hlt)
-      omega
-    · have hstep : (m + 1) * ell ≤ l * ell :=
-        Nat.mul_le_mul_right ell (Nat.succ_le_iff.2 hgt)
-      omega
-  apply lil_iIndepSet_of_disjoint_blocks X hMeas hIndep I hI
-  intro l
-  convert lilSmallBlock_measurable_block X (s + l * ell) ell a using 1
-  all_goals simp only [I, Nat.add_mul, one_mul, add_assoc]
+private lemma lil_pairwise_disjoint_Ico
+    {ι : Type*} [LinearOrder ι] {a b : ι → ℕ} (h : ∀ i j, i < j → b i ≤ a j) :
+    Pairwise fun i j ↦ Disjoint (Finset.Ico (a i) (b i)) (Finset.Ico (a j) (b j)) := by
+  intro i j hij
+  rw [Finset.disjoint_left]
+  intro x hxi hxj
+  rw [Finset.mem_Ico] at hxi hxj
+  rcases lt_or_gt_of_ne hij with hlt | hgt
+  · exact absurd (h i j hlt) (by omega)
+  · exact absurd (h j i hgt) (by omega)
 
 private lemma lil_small_block_measure_eventually
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -2289,11 +2184,8 @@ private noncomputable def lilLowerEvent
     lilSmallBlock X (lilLowerN q k + l * lilLowerEll q k)
       (lilLowerBlockLen q k l) (lilLowerA q)
 
-private lemma lil_lower_n_le_succ {q : ℕ} (hq : 0 < q) (k : ℕ) :
-    lilLowerN q k ≤ lilLowerN q (k + 1) := by
-  rw [lilLowerN, lilLowerN, pow_succ]
-  have hθpos : 0 < lilLowerTheta q := lt_trans Nat.zero_lt_one (lil_lower_theta_gt_one hq)
-  exact Nat.le_mul_of_pos_right _ hθpos
+private lemma lilLowerN_monotone {q : ℕ} (hq : 0 < q) : Monotone (lilLowerN q) :=
+  pow_right_mono₀ (lil_lower_theta_gt_one hq).le
 
 private lemma lil_lower_n_add_m (q k : ℕ) :
     lilLowerN q k + lilLowerM q k = lilLowerN q (k + 1) := by
@@ -2302,6 +2194,46 @@ private lemma lil_lower_n_add_m (q k : ℕ) :
     rw [lilLowerTheta]
     positivity
   exact Nat.add_sub_of_le <| Nat.pow_le_pow_right hθpos (Nat.le_succ k)
+
+private lemma lil_lower_blocks_le (q k : ℕ) :
+    lilLowerR q k * lilLowerEll q k ≤ lilLowerM q k :=
+  Nat.mul_div_le _ _
+
+private lemma lil_lower_block_len_ge (q k : ℕ) {l : ℕ}
+    (hl : l < lilLowerR q k) :
+    lilLowerEll q k ≤ lilLowerBlockLen q k l := by
+  have hcover := lil_lower_blocks_le q k
+  rw [lilLowerBlockLen]
+  split_ifs with hlast
+  · apply Nat.le_sub_of_add_le'
+    have hmul : (l + 1) * lilLowerEll q k ≤
+        lilLowerR q k * lilLowerEll q k :=
+      Nat.mul_le_mul_right _ (Nat.succ_le_iff.2 hl)
+    simpa only [Nat.add_mul, one_mul] using hmul.trans hcover
+  · exact le_rfl
+
+private lemma lil_lower_block_end (q k : ℕ) {l : ℕ}
+    (hl : l < lilLowerR q k) :
+    lilLowerN q k + l * lilLowerEll q k + lilLowerBlockLen q k l =
+      if l + 1 = lilLowerR q k then lilLowerN q (k + 1)
+      else lilLowerN q k + (l + 1) * lilLowerEll q k := by
+  have hcover := lil_lower_blocks_le q k
+  have hlprod : l * lilLowerEll q k ≤ lilLowerM q k :=
+    (Nat.mul_le_mul_right _ hl.le).trans hcover
+  rw [lilLowerBlockLen]
+  split_ifs with hlast
+  · rw [Nat.add_assoc, Nat.add_sub_of_le hlprod, lil_lower_n_add_m]
+  · rw [Nat.add_mul, one_mul]
+    omega
+
+private lemma lil_lower_block_end_le (q k : ℕ) {l : ℕ} (hl : l < lilLowerR q k) :
+    lilLowerN q k + l * lilLowerEll q k + lilLowerBlockLen q k l ≤ lilLowerN q (k + 1) := by
+  rw [lil_lower_block_end q k hl]
+  split_ifs
+  · exact le_rfl
+  · rw [← lil_lower_n_add_m]
+    exact Nat.add_le_add_left
+      ((Nat.mul_le_mul_right _ (Nat.succ_le_iff.2 hl)).trans (lil_lower_blocks_le q k)) _
 
 private lemma lilLowerEvent_measurable
     {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ)
@@ -2319,50 +2251,12 @@ private lemma lilLowerEvent_measurable_block
       (lilLowerEvent X q k) := by
   apply MeasurableSet.iInter
   intro l
-  let s := lilLowerN q k + l * lilLowerEll q k
-  let ell := lilLowerBlockLen q k l
-  let msmall : MeasurableSpace Ω := ⨆ j ∈ (Finset.Ico s (s + ell) : Set ℕ),
-    MeasurableSpace.comap (X j) Real.measurableSpace
-  let mlarge : MeasurableSpace Ω :=
-    ⨆ j ∈ (Finset.Ico (lilLowerN q k) (lilLowerN q (k + 1)) : Set ℕ),
-      MeasurableSpace.comap (X j) Real.measurableSpace
-  have hsub : Finset.Ico s (s + ell) ⊆
-      Finset.Ico (lilLowerN q k) (lilLowerN q (k + 1)) := by
-    intro j hj
-    rw [Finset.mem_Ico] at hj ⊢
-    have hcover : lilLowerR q k * lilLowerEll q k ≤ lilLowerM q k := by
-      rw [lilLowerEll]
-      simpa only [Nat.mul_comm] using Nat.div_mul_le_self (lilLowerM q k) (lilLowerR q k)
-    have hlprod : (l : ℕ) * lilLowerEll q k ≤ lilLowerM q k :=
-      (Nat.mul_le_mul_right _ (Nat.le_of_lt l.isLt)).trans hcover
-    have hend : (l : ℕ) * lilLowerEll q k + lilLowerBlockLen q k l ≤
-        lilLowerM q k := by
-      rw [lilLowerBlockLen]
-      split_ifs with hlast
-      · exact (Nat.add_sub_of_le hlprod).le
-      · have hsucc : (l : ℕ) + 1 < lilLowerR q k :=
-          lt_of_le_of_ne (Nat.succ_le_iff.2 l.isLt) hlast
-        have hmul : ((l : ℕ) + 1) * lilLowerEll q k ≤
-            lilLowerR q k * lilLowerEll q k :=
-          Nat.mul_le_mul_right _ hsucc.le
-        rw [Nat.add_mul, one_mul] at hmul
-        exact hmul.trans hcover
-    constructor
-    · exact (Nat.le_add_right _ _).trans hj.1
-    · calc
-        j < lilLowerN q k +
-            ((l : ℕ) * lilLowerEll q k + lilLowerBlockLen q k l) := by
-          dsimp only [s, ell] at hj
-          omega
-        _ ≤ lilLowerN q k + lilLowerM q k := Nat.add_le_add_left hend _
-        _ = lilLowerN q (k + 1) := lil_lower_n_add_m q k
-  have hle : msmall ≤ mlarge := by
-    dsimp only [msmall, mlarge]
-    refine iSup_le fun j ↦ iSup_le fun hj ↦ ?_
-    exact le_iSup_of_le j (le_iSup_of_le (hsub hj) le_rfl)
-  apply hle
-  simpa only [s, ell] using
-    lilSmallBlock_measurable_block X s ell (lilLowerA q)
+  have hsub : Finset.Ico (lilLowerN q k + l * lilLowerEll q k)
+      (lilLowerN q k + l * lilLowerEll q k + lilLowerBlockLen q k l) ⊆
+      Finset.Ico (lilLowerN q k) (lilLowerN q (k + 1)) :=
+    Finset.Ico_subset_Ico (Nat.le_add_right _ _) (lil_lower_block_end_le q k l.isLt)
+  refine (?_ : _ ≤ (_ : MeasurableSpace Ω)) _ (lilSmallBlock_measurable_block X _ _ _)
+  exact biSup_mono fun j hj ↦ hsub hj
 
 private lemma lil_lower_events_iIndep
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -2370,26 +2264,8 @@ private lemma lil_lower_events_iIndep
     (hIndep : iIndepFun X μ) {q : ℕ} (hq : 0 < q) :
     iIndepSet (lilLowerEvent X q) μ := by
   let I := fun k : ℕ ↦ Finset.Ico (lilLowerN q k) (lilLowerN q (k + 1))
-  have hI : Pairwise fun k l ↦ Disjoint (I k) (I l) := by
-    intro k l hkl
-    rw [Finset.disjoint_left]
-    intro j hjk hjl
-    simp only [I, Finset.mem_Ico] at hjk hjl
-    rcases lt_or_gt_of_ne hkl with hlt | hgt
-    · have hstep : lilLowerN q (k + 1) ≤ lilLowerN q l := by
-        rw [lilLowerN, lilLowerN]
-        have hθpos : 0 < lilLowerTheta q :=
-          lt_trans Nat.zero_lt_one (lil_lower_theta_gt_one hq)
-        exact Nat.pow_le_pow_right hθpos
-          (Nat.succ_le_iff.2 hlt)
-      omega
-    · have hstep : lilLowerN q (l + 1) ≤ lilLowerN q k := by
-        rw [lilLowerN, lilLowerN]
-        have hθpos : 0 < lilLowerTheta q :=
-          lt_trans Nat.zero_lt_one (lil_lower_theta_gt_one hq)
-        exact Nat.pow_le_pow_right hθpos
-          (Nat.succ_le_iff.2 hgt)
-      omega
+  have hI : Pairwise fun k l ↦ Disjoint (I k) (I l) :=
+    lil_pairwise_disjoint_Ico fun k l hkl ↦ lilLowerN_monotone hq (Nat.succ_le_iff.2 hkl)
   apply lil_iIndepSet_of_disjoint_blocks X hMeas hIndep I hI
   intro k
   simpa only [I] using lilLowerEvent_measurable_block X q k
@@ -2417,40 +2293,13 @@ private lemma lil_lower_event_measure_eventually
     (lilLowerN q k + (l : ℕ) * ell + lilLowerBlockLen q k l)
   let A := fun l : Fin r ↦ lilSmallBlock X
     (lilLowerN q k + (l : ℕ) * ell) (lilLowerBlockLen q k l) (lilLowerA q)
-  have hcover : r * ell ≤ lilLowerM q k := by
-    dsimp only [r, ell]
-    rw [lilLowerEll]
-    simpa only [Nat.mul_comm] using Nat.div_mul_le_self (lilLowerM q k) (lilLowerR q k)
-  have hlen : ∀ l : Fin r, ell ≤ lilLowerBlockLen q k l := by
-    intro l
-    rw [lilLowerBlockLen]
-    split_ifs with hlast
-    · apply Nat.le_sub_of_add_le'
-      have hmul : ((l : ℕ) + 1) * ell ≤ r * ell :=
-        Nat.mul_le_mul_right ell (Nat.succ_le_iff.2 l.isLt)
-      simpa only [Nat.add_mul, one_mul] using hmul.trans hcover
-    · exact le_rfl
-  have hI : Pairwise fun l m : Fin r ↦ Disjoint (I l) (I m) := by
-    intro l m hlm
-    rw [Finset.disjoint_left]
-    intro j hjl hjm
-    simp only [I, Finset.mem_Ico] at hjl hjm
-    have hlm' : (l : ℕ) ≠ (m : ℕ) := fun h ↦ hlm (Fin.ext h)
-    rcases lt_or_gt_of_ne hlm' with hlt | hgt
-    · have hlast : (l : ℕ) + 1 ≠ r := by
-        exact ne_of_lt ((Nat.succ_le_iff.2 hlt).trans_lt m.isLt)
-      rw [lilLowerBlockLen, ite_eq_right hlast] at hjl
-      have hstep : ((l : ℕ) + 1) * ell ≤ (m : ℕ) * ell :=
-        Nat.mul_le_mul_right ell (Nat.succ_le_iff.2 hlt)
-      rw [Nat.add_mul, one_mul] at hstep
-      omega
-    · have hlast : (m : ℕ) + 1 ≠ r := by
-        exact ne_of_lt ((Nat.succ_le_iff.2 hgt).trans_lt l.isLt)
-      rw [lilLowerBlockLen, ite_eq_right hlast] at hjm
-      have hstep : ((m : ℕ) + 1) * ell ≤ (l : ℕ) * ell :=
-        Nat.mul_le_mul_right ell (Nat.succ_le_iff.2 hgt)
-      rw [Nat.add_mul, one_mul] at hstep
-      omega
+  have hlen : ∀ l : Fin r, ell ≤ lilLowerBlockLen q k l := fun l ↦
+    lil_lower_block_len_ge q k l.isLt
+  have hI : Pairwise fun l m : Fin r ↦ Disjoint (I l) (I m) :=
+    lil_pairwise_disjoint_Ico fun l m hlm ↦ by
+      have hlast : (l : ℕ) + 1 ≠ r := ne_of_lt ((Nat.succ_le_iff.2 hlm).trans_lt m.isLt)
+      rw [lil_lower_block_end q k l.isLt, ite_eq_right hlast]
+      exact Nat.add_le_add_left (Nat.mul_le_mul_right ell (Nat.succ_le_iff.2 hlm)) _
   have hind : iIndepSet A μ := by
     apply lil_iIndepSet_of_disjoint_blocks X hMeas hIndep I hI
     intro l
@@ -2532,11 +2381,7 @@ private lemma lil_lower_event_tsum_top
 
 private lemma lil_tendsto_log :
     Filter.Tendsto lilLog Filter.atTop Filter.atTop := by
-  have hraw : Filter.Tendsto (fun n : ℕ ↦ Real.log (Real.log (n : ℝ)))
-      Filter.atTop Filter.atTop :=
-    Real.tendsto_log_atTop.comp
-      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  apply hraw.congr'
+  apply lil_tendsto_log_log.congr'
   filter_upwards [lil_eventually_log_eq] with n hn
   exact hn.symm
 
@@ -2632,39 +2477,6 @@ private lemma lil_lower_log_eventually {q : ℕ} (hq : 0 < q) :
           Real.log_pow (B : ℝ) (lilLowerR q k + 1)
   dsimp only [e, B] at hk hLupper hlogk ⊢
   linarith
-
-private lemma lil_lower_block_len_ge (q k : ℕ) {l : ℕ}
-    (hl : l < lilLowerR q k) :
-    lilLowerEll q k ≤ lilLowerBlockLen q k l := by
-  have hcover : lilLowerR q k * lilLowerEll q k ≤ lilLowerM q k := by
-    rw [lilLowerEll]
-    simpa only [Nat.mul_comm] using
-      Nat.div_mul_le_self (lilLowerM q k) (lilLowerR q k)
-  rw [lilLowerBlockLen]
-  split_ifs with hlast
-  · apply Nat.le_sub_of_add_le'
-    have hmul : (l + 1) * lilLowerEll q k ≤
-        lilLowerR q k * lilLowerEll q k :=
-      Nat.mul_le_mul_right _ (Nat.succ_le_iff.2 hl)
-    simpa only [Nat.add_mul, one_mul] using hmul.trans hcover
-  · exact le_rfl
-
-private lemma lil_lower_block_end (q k : ℕ) {l : ℕ}
-    (hl : l < lilLowerR q k) :
-    lilLowerN q k + l * lilLowerEll q k + lilLowerBlockLen q k l =
-      if l + 1 = lilLowerR q k then lilLowerN q (k + 1)
-      else lilLowerN q k + (l + 1) * lilLowerEll q k := by
-  have hcover : lilLowerR q k * lilLowerEll q k ≤ lilLowerM q k := by
-    rw [lilLowerEll]
-    simpa only [Nat.mul_comm] using
-      Nat.div_mul_le_self (lilLowerM q k) (lilLowerR q k)
-  have hlprod : l * lilLowerEll q k ≤ lilLowerM q k :=
-    (Nat.mul_le_mul_right _ hl.le).trans hcover
-  rw [lilLowerBlockLen]
-  split_ifs with hlast
-  · rw [Nat.add_assoc, Nat.add_sub_of_le hlprod, lil_lower_n_add_m]
-  · rw [Nat.add_mul, one_mul]
-    omega
 
 private lemma lil_lower_block_sum_telescope
     {Ω : Type*} {q k : ℕ} (hrpos : 0 < lilLowerR q k)
@@ -2805,10 +2617,7 @@ private lemma lil_lower_threshold_eventually {q : ℕ} (hq : 0 < q) :
     have ha0 : 0 ≤ lilLowerA q :=
       zero_le_one.trans (lil_lower_a_one_le_and_large hq).1
     positivity
-  have ha2 : lilLowerA q ^ 2 = (1 - e) ^ 2 * (2 * Real.log B) := by
-    rw [lilLowerA]
-    dsimp only [e, B]
-    rw [mul_pow, Real.sq_sqrt (by positivity)]
+  have ha2 : lilLowerA q ^ 2 = (1 - e) ^ 2 * (2 * Real.log B) := lil_lower_a_sq q
   have hellSq : (Real.sqrt ell) ^ 2 = ell := Real.sq_sqrt hell0
   have hscaled : 2 * (1 - e) ^ 2 * ((1 - e) ^ 2 * M * L) ≤
       2 * (1 - e) ^ 2 * (r ^ 2 * ell * Real.log B) :=
@@ -2919,7 +2728,7 @@ private lemma lil_lower_prev_scale {q : ℕ} (hq : 0 < q) (k : ℕ) :
   have hQ0 : 0 < Q := by
     dsimp only [Q]
     positivity
-  have hn : lilLowerN q k ≤ lilLowerN q (k + 1) := lil_lower_n_le_succ hq k
+  have hn : lilLowerN q k ≤ lilLowerN q (k + 1) := lilLowerN_monotone hq (Nat.le_succ k)
   have hL : L₀ ≤ L₁ := lilLog_monotone hn
   have hL₀0 : 0 ≤ L₀ := zero_le_one.trans (lilLog_one_le _)
   have hL₁0 : 0 ≤ L₁ := zero_le_one.trans (lilLog_one_le _)
@@ -2974,6 +2783,21 @@ private lemma lil_ae_frequently_lower_event
   filter_upwards [hae] with ω hω
   exact Filter.mem_limsup_iff_frequently_mem.1 hω
 
+/-- Reflection step: if `X` is an independent sequence of measurable real random variables, each
+distributed as `X 0`, where `X 0` is square integrable with mean `0` and variance `1`, then the
+reflected sequence `-X n` has all of these properties too. -/
+private lemma lil_neg_hypotheses
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
+    (hIndep : iIndepFun X μ) (hIdent : ∀ j, IdentDistrib (X j) (X 0) μ μ)
+    (hMemLp : MemLp (X 0) 2 μ) (hMean : ∫ ω, X 0 ω ∂μ = 0) (hVar : Var[X 0; μ] = 1) :
+    (∀ j, Measurable (-X j)) ∧ iIndepFun (fun j ↦ -X j) μ ∧
+      (∀ j, IdentDistrib (-X j) (-X 0) μ μ) ∧ MemLp (-X 0) 2 μ ∧
+      ∫ ω, (-X 0) ω ∂μ = 0 ∧ Var[-X 0; μ] = 1 :=
+  ⟨fun j ↦ (hMeas j).neg, hIndep.comp (fun _ x ↦ -x) fun _ ↦ measurable_neg,
+    fun j ↦ (hIdent j).comp measurable_neg, hMemLp.neg,
+    by rw [integral_neg', hMean, neg_zero], by rw [variance_neg, hVar]⟩
+
 private lemma lil_ae_frequently_sum_ge
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
@@ -2984,32 +2808,11 @@ private lemma lil_ae_frequently_sum_ge
     ∀ᵐ ω ∂μ, ∃ᶠ n : ℕ in Filter.atTop,
       1 - 2 / (q : ℝ) ≤
         (∑ j ∈ Finset.range n, X j ω) / lilScale n := by
-  let Xneg : ℕ → Ω → ℝ := fun n ↦ -X n
-  have hXneg (n : ℕ) : Xneg n = (fun x : ℝ ↦ -x) ∘ X n := by
-    funext ω
-    simp only [Xneg, Pi.neg_apply, Function.comp_apply]
-  have hMeasNeg : ∀ n, Measurable (Xneg n) := fun n ↦ (hMeas n).neg
-  have hIndepNeg : iIndepFun Xneg μ := by
-    rw [show Xneg = fun n ↦ (fun x : ℝ ↦ -x) ∘ X n by
-      funext n
-      exact hXneg n]
-    exact hIndep.comp (fun _ : ℕ ↦ fun x : ℝ ↦ -x) (fun _ ↦ measurable_neg)
-  have hIdentNeg : ∀ j, IdentDistrib (Xneg j) (Xneg 0) μ μ := by
-    intro j
-    rw [hXneg j, hXneg 0]
-    exact (hIdent j).comp measurable_neg
-  have hIntNeg : Integrable (Xneg 0) μ := by simpa only [Xneg] using hInt.neg
-  have hMemLpNeg : MemLp (Xneg 0) 2 μ := by
-    simpa only [Xneg] using hMemLp.neg
-  have hMeanNeg : ∫ ω, Xneg 0 ω ∂μ = 0 := by
-    change (∫ ω, -X 0 ω ∂μ) = 0
-    rw [integral_neg, hMean, neg_zero]
-  have hVarNeg : Var[Xneg 0; μ] = 1 := by
-    change Var[fun ω ↦ -X 0 ω; μ] = 1
-    rw [ProbabilityTheory.variance_fun_neg, hVar]
+  obtain ⟨hMeasNeg, hIndepNeg, hIdentNeg, hMemLpNeg, hMeanNeg, hVarNeg⟩ :=
+    lil_neg_hypotheses X hMeas hIndep hIdent hMemLp hMean hVar
   have hevents := lil_ae_frequently_lower_event X hMeas hIndep hIdent hMean hVar hq
-  have hupperNeg := lil_ae_eventually_sum_le Xneg hMeasNeg hIndepNeg hIdentNeg
-    hIntNeg hMemLpNeg hMeanNeg hVarNeg hq
+  have hupperNeg := lil_ae_eventually_sum_le (fun n ↦ -X n) hMeasNeg hIndepNeg hIdentNeg
+    hInt.neg hMemLpNeg hMeanNeg hVarNeg hq
   have hgood : ∀ᶠ k : ℕ in Filter.atTop,
       0 < lilLowerR q k ∧ 0 < lilLowerEll q k ∧
         (1 - lilLowerEps q) ^ 2 *
@@ -3025,7 +2828,7 @@ private lemma lil_ae_frequently_sum_ge
   have hNsucc := lil_lower_n_succ_tendsto_atTop hq
   filter_upwards [hevents, hupperNeg] with ω hfreq hupper
   have hupperK : ∀ᶠ k : ℕ in Filter.atTop,
-      (∑ j ∈ Finset.range (lilLowerN q k), Xneg j ω) /
+      (∑ j ∈ Finset.range (lilLowerN q k), (-X j) ω) /
           lilScale (lilLowerN q k) ≤ 1 + 6 / (q : ℝ) :=
     hN.eventually hupper
   have hkfreq : ∃ᶠ k : ℕ in Filter.atTop,
@@ -3039,26 +2842,16 @@ private lemma lil_ae_frequently_sum_ge
     let S₁ := ∑ j ∈ Finset.range (lilLowerN q (k + 1)), X j ω
     let b₀ := lilScale (lilLowerN q k)
     let b₁ := lilScale (lilLowerN q (k + 1))
-    have hb₀0 : 0 < b₀ := by
-      dsimp only [b₀, lilScale]
-      apply Real.sqrt_pos.2
-      have hn0 : 0 < lilLowerN q k := pow_pos
-        (lt_trans Nat.zero_lt_one (lil_lower_theta_gt_one hq)) _
-      exact mul_pos (mul_pos zero_lt_two (by exact_mod_cast hn0))
-        (zero_lt_one.trans_le (lilLog_one_le _))
-    have hb₁0 : 0 < b₁ := by
-      dsimp only [b₁, lilScale]
-      apply Real.sqrt_pos.2
-      have hn1 : 0 < lilLowerN q (k + 1) := pow_pos
-        (lt_trans Nat.zero_lt_one (lil_lower_theta_gt_one hq)) _
-      exact mul_pos (mul_pos zero_lt_two (by exact_mod_cast hn1))
-        (zero_lt_one.trans_le (lilLog_one_le _))
+    have hNpos (i : ℕ) : 0 < lilLowerN q i :=
+      Nat.pow_pos (Nat.zero_lt_one.trans (lil_lower_theta_gt_one hq))
+    have hb₀0 : 0 < b₀ := lilScale_pos (hNpos k)
+    have hb₁0 : 0 < b₁ := lilScale_pos (hNpos (k + 1))
     have hincRaw := lil_lower_event_increment hq hrpos hellpos hEvent
     have hinc : (1 - 1 / (q : ℝ)) * b₁ < S₁ - S₀ := by
       exact (lil_lower_threshold_ge_scale hq k).trans_lt
         (hthreshold.trans_lt hincRaw)
     have hneg : -S₀ / b₀ ≤ 1 + 6 / (q : ℝ) := by
-      simpa only [Xneg, Pi.neg_apply, Finset.sum_neg_distrib, S₀, b₀] using hnegRaw
+      simpa only [Pi.neg_apply, Finset.sum_neg_distrib, S₀, b₀] using hnegRaw
     have hnegMul : -S₀ ≤ (1 + 6 / (q : ℝ)) * b₀ :=
       (div_le_iff₀ hb₀0).1 hneg
     have hq0 : (0 : ℝ) < q := by exact_mod_cast hq
@@ -3101,47 +2894,42 @@ private lemma lil_limsup_eq_one (u : ℕ → ℝ)
     Filter.isBoundedUnder_of_eventually_le (hupper 0)
   have hcobdd : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop u :=
     Filter.IsCoboundedUnder.of_frequently_ge (hlower 0)
+  have hzero (c : ℝ) : Filter.Tendsto (fun q : ℕ ↦ c / ((q + 1 : ℕ) : ℝ))
+      Filter.atTop (nhds 0) :=
+    (tendsto_const_div_atTop_nhds_zero_nat c).comp (Filter.tendsto_add_atTop_nat 1)
   apply le_antisymm
-  · apply le_of_forall_pos_le_add
-    intro ε hε
-    obtain ⟨q, hq⟩ := exists_nat_one_div_lt (show (0 : ℝ) < ε / 6 by positivity)
-    have hsmall : 6 / ((q + 1 : ℕ) : ℝ) ≤ ε := by
-      simp only [Nat.cast_add, Nat.cast_one] at hq ⊢
-      have := mul_le_mul_of_nonneg_left hq.le (show (0 : ℝ) ≤ 6 by norm_num)
-      convert this using 1 <;> ring
-    exact (Filter.limsup_le_of_le hcobdd (hupper q)).trans (by linarith)
-  · apply le_of_forall_pos_le_add
-    intro ε hε
-    obtain ⟨q, hq⟩ := exists_nat_one_div_lt (show (0 : ℝ) < ε / 2 by positivity)
-    have hsmall : 2 / ((q + 1 : ℕ) : ℝ) ≤ ε := by
-      simp only [Nat.cast_add, Nat.cast_one] at hq ⊢
-      have := mul_le_mul_of_nonneg_left hq.le (show (0 : ℝ) ≤ 2 by norm_num)
-      convert this using 1 <;> ring
-    have hhit := Filter.le_limsup_of_frequently_le (hlower q) hbdd
-    linarith
+  · exact ge_of_tendsto' (by simpa only [add_zero] using (hzero 6).const_add 1)
+      fun q ↦ Filter.limsup_le_of_le hcobdd (hupper q)
+  · exact le_of_tendsto' (by simpa only [sub_zero] using (hzero 2).const_sub 1)
+      fun q ↦ Filter.le_limsup_of_frequently_le (hlower q) hbdd
 
-private lemma lil_liminf_eq_neg_one (u : ℕ → ℝ)
-    (hupperNeg : ∀ q : ℕ, ∀ᶠ n : ℕ in Filter.atTop,
-      -u n ≤ 1 + 6 / ((q + 1 : ℕ) : ℝ))
-    (hlowerNeg : ∀ q : ℕ, ∃ᶠ n : ℕ in Filter.atTop,
-      1 - 2 / ((q + 1 : ℕ) : ℝ) ≤ -u n) :
-    Filter.liminf u Filter.atTop = -1 := by
-  let v : ℕ → ℝ := fun n ↦ -u n
-  have hv : Filter.limsup v Filter.atTop = 1 :=
-    lil_limsup_eq_one v hupperNeg hlowerNeg
-  have hbdd : Filter.IsBoundedUnder (· ≤ ·) Filter.atTop v :=
-    Filter.isBoundedUnder_of_eventually_le (hupperNeg 0)
-  have hcobdd : Filter.IsCoboundedUnder (· ≤ ·) Filter.atTop v :=
-    Filter.IsCoboundedUnder.of_frequently_ge (hlowerNeg 0)
-  have hanti : Antitone (fun x : ℝ ↦ -x) := fun _ _ h ↦ neg_le_neg h
-  have hmap := hanti.map_limsup_of_continuousAt v continuousAt_neg hbdd hcobdd
-  rw [hv] at hmap
-  calc
-    Filter.liminf u Filter.atTop =
-        Filter.liminf ((fun x : ℝ ↦ -x) ∘ v) Filter.atTop := by
-      apply Filter.liminf_congr
-      exact Filter.Eventually.of_forall fun n ↦ by simp only [v, Function.comp_apply, neg_neg]
-    _ = -1 := hmap.symm
+private lemma lil_liminf_eq_neg_limsup_neg (u : ℕ → ℝ) :
+    Filter.liminf u Filter.atTop = -Filter.limsup (fun n ↦ -u n) Filter.atTop := by
+  rw [Filter.liminf_eq, Filter.limsup_eq, ← Real.sSup_neg]
+  congr 1
+  ext a
+  simp only [Set.mem_neg, Set.mem_ofPred_eq, neg_le_neg_iff]
+
+/-- Limit superior for one sequence: if `X` is an independent sequence of measurable real random
+variables on a probability space, each distributed as `X 0`, where `X 0` is square integrable with
+mean `0` and variance `1`, then almost surely the partial sums of `X` divided by
+`√(2 n log log n)` have limit superior `1`. -/
+private lemma lil_ae_limsup_eq_one
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
+    (hIndep : iIndepFun X μ) (hIdent : ∀ j, IdentDistrib (X j) (X 0) μ μ)
+    (hMemLp : MemLp (X 0) 2 μ) (hMean : ∫ ω, X 0 ω ∂μ = 0) (hVar : Var[X 0; μ] = 1) :
+    ∀ᵐ ω ∂μ, Filter.limsup (fun n : ℕ ↦ (∑ j ∈ Finset.range n, X j ω) /
+      Real.sqrt (2 * (n : ℝ) * Real.log (Real.log (n : ℝ)))) Filter.atTop = 1 := by
+  have hInt : Integrable (X 0) μ := hMemLp.integrable one_le_two
+  filter_upwards [ae_all_iff.2 fun q : ℕ ↦ lil_ae_eventually_sum_le X hMeas hIndep hIdent hInt
+      hMemLp hMean hVar q.succ_pos,
+    ae_all_iff.2 fun q : ℕ ↦ lil_ae_frequently_sum_ge X hMeas hIndep hIdent hInt
+      hMemLp hMean hVar q.succ_pos] with ω hupper hlower
+  rw [← lil_limsup_eq_one _ hupper hlower]
+  apply Filter.limsup_congr
+  filter_upwards [lil_eventually_scale_eq] with n hn
+  rw [hn]
 
 /--
 **Law of the iterated logarithm, square-integrable form.** Let $X_0, X_1, \dots$ be independent,
@@ -3170,87 +2958,14 @@ public theorem law_of_the_iterated_logarithm_of_memLp
       ∧ Filter.liminf (fun n : ℕ =>
         (∑ i ∈ Finset.range n, X i ω) /
           Real.sqrt (2 * (n : ℝ) * Real.log (Real.log (n : ℝ)))) Filter.atTop = (-1 : ℝ) := by
-  have hInt : Integrable (X 0) μ := hMemLp.integrable one_le_two
-  let Xneg : ℕ → Ω → ℝ := fun n ↦ -X n
-  have hXneg (n : ℕ) : Xneg n = (fun x : ℝ ↦ -x) ∘ X n := by
-    funext ω
-    simp only [Xneg, Pi.neg_apply, Function.comp_apply]
-  have hMeasNeg : ∀ n, Measurable (Xneg n) := fun n ↦ (hMeas n).neg
-  have hIndepNeg : iIndepFun Xneg μ := by
-    rw [show Xneg = fun n ↦ (fun x : ℝ ↦ -x) ∘ X n by
-      funext n
-      exact hXneg n]
-    exact hIndep.comp (fun _ : ℕ ↦ fun x : ℝ ↦ -x) (fun _ ↦ measurable_neg)
-  have hIdentNeg : ∀ j, IdentDistrib (Xneg j) (Xneg 0) μ μ := by
-    intro j
-    rw [hXneg j, hXneg 0]
-    exact (hIdent j).comp measurable_neg
-  have hIntNeg : Integrable (Xneg 0) μ := by simpa only [Xneg] using hInt.neg
-  have hMemLpNeg : MemLp (Xneg 0) 2 μ := by
-    simpa only [Xneg] using hMemLp.neg
-  have hMeanNeg : ∫ ω, Xneg 0 ω ∂μ = 0 := by
-    change (∫ ω, -X 0 ω ∂μ) = 0
-    rw [integral_neg, hMean, neg_zero]
-  have hVarNeg : Var[Xneg 0; μ] = 1 := by
-    change Var[fun ω ↦ -X 0 ω; μ] = 1
-    rw [ProbabilityTheory.variance_fun_neg, hVar]
-  have hUpperX : ∀ᵐ ω ∂μ, ∀ q : ℕ, ∀ᶠ n : ℕ in Filter.atTop,
-      (∑ j ∈ Finset.range n, X j ω) / lilScale n ≤
-        1 + 6 / ((q + 1 : ℕ) : ℝ) := by
-    apply ae_all_iff.2
-    intro q
-    exact lil_ae_eventually_sum_le X hMeas hIndep hIdent hInt hMemLp hMean hVar
-      (Nat.succ_pos q)
-  have hLowerX : ∀ᵐ ω ∂μ, ∀ q : ℕ, ∃ᶠ n : ℕ in Filter.atTop,
-      1 - 2 / ((q + 1 : ℕ) : ℝ) ≤
-        (∑ j ∈ Finset.range n, X j ω) / lilScale n := by
-    apply ae_all_iff.2
-    intro q
-    exact lil_ae_frequently_sum_ge X hMeas hIndep hIdent hInt hMemLp hMean hVar
-      (Nat.succ_pos q)
-  have hUpperNeg : ∀ᵐ ω ∂μ, ∀ q : ℕ, ∀ᶠ n : ℕ in Filter.atTop,
-      (∑ j ∈ Finset.range n, Xneg j ω) / lilScale n ≤
-        1 + 6 / ((q + 1 : ℕ) : ℝ) := by
-    apply ae_all_iff.2
-    intro q
-    exact lil_ae_eventually_sum_le Xneg hMeasNeg hIndepNeg hIdentNeg hIntNeg hMemLpNeg
-      hMeanNeg hVarNeg (Nat.succ_pos q)
-  have hLowerNeg : ∀ᵐ ω ∂μ, ∀ q : ℕ, ∃ᶠ n : ℕ in Filter.atTop,
-      1 - 2 / ((q + 1 : ℕ) : ℝ) ≤
-        (∑ j ∈ Finset.range n, Xneg j ω) / lilScale n := by
-    apply ae_all_iff.2
-    intro q
-    exact lil_ae_frequently_sum_ge Xneg hMeasNeg hIndepNeg hIdentNeg hIntNeg hMemLpNeg
-      hMeanNeg hVarNeg (Nat.succ_pos q)
-  filter_upwards [hUpperX, hLowerX, hUpperNeg, hLowerNeg] with ω hUX hLX hUN hLN
-  let u : ℕ → ℝ := fun n ↦ (∑ j ∈ Finset.range n, X j ω) / lilScale n
-  have huUpper : ∀ q : ℕ, ∀ᶠ n : ℕ in Filter.atTop,
-      u n ≤ 1 + 6 / ((q + 1 : ℕ) : ℝ) := fun q ↦ by
-    simpa only [u] using hUX q
-  have huLower : ∀ q : ℕ, ∃ᶠ n : ℕ in Filter.atTop,
-      1 - 2 / ((q + 1 : ℕ) : ℝ) ≤ u n := fun q ↦ by
-    simpa only [u] using hLX q
-  have huUpperNeg : ∀ q : ℕ, ∀ᶠ n : ℕ in Filter.atTop,
-      -u n ≤ 1 + 6 / ((q + 1 : ℕ) : ℝ) := fun q ↦ by
-    simpa only [u, Xneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_div] using hUN q
-  have huLowerNeg : ∀ q : ℕ, ∃ᶠ n : ℕ in Filter.atTop,
-      1 - 2 / ((q + 1 : ℕ) : ℝ) ≤ -u n := fun q ↦ by
-    simpa only [u, Xneg, Pi.neg_apply, Finset.sum_neg_distrib, neg_div] using hLN q
-  have hsup : Filter.limsup u Filter.atTop = 1 :=
-    lil_limsup_eq_one u huUpper huLower
-  have hinf : Filter.liminf u Filter.atTop = -1 :=
-    lil_liminf_eq_neg_one u huUpperNeg huLowerNeg
-  let v : ℕ → ℝ := fun n ↦
-    (∑ j ∈ Finset.range n, X j ω) /
-      Real.sqrt (2 * (n : ℝ) * Real.log (Real.log (n : ℝ)))
-  have huv : u =ᶠ[Filter.atTop] v := by
-    filter_upwards [lil_eventually_scale_eq] with n hn
-    simp only [u, v, hn]
-  constructor
-  · rw [← Filter.limsup_congr huv]
-    exact hsup
-  · rw [← Filter.liminf_congr huv]
-    exact hinf
+  obtain ⟨hMeasNeg, hIndepNeg, hIdentNeg, hMemLpNeg, hMeanNeg, hVarNeg⟩ :=
+    lil_neg_hypotheses X hMeas hIndep hIdent hMemLp hMean hVar
+  filter_upwards [lil_ae_limsup_eq_one X hMeas hIndep hIdent hMemLp hMean hVar,
+    lil_ae_limsup_eq_one (fun n ↦ -X n) hMeasNeg hIndepNeg hIdentNeg hMemLpNeg hMeanNeg hVarNeg]
+    with ω hsup hsupNeg
+  refine ⟨hsup, ?_⟩
+  rw [lil_liminf_eq_neg_limsup_neg, ← hsupNeg]
+  simp only [Pi.neg_apply, Finset.sum_neg_distrib, neg_div]
 
 /--
 **Law of the iterated logarithm.** Let $X_0, X_1, \dots$ be independent, identically distributed,

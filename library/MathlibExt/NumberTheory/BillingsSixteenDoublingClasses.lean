@@ -230,20 +230,20 @@ private lemma im {b : Bool} {x y : ℚ} (h : (E b).toAffine.Nonsingular x y) (hx
 private def iso (b : Bool) : G b → G (!b)
   | .zero => 0
   | .some x y h => if hx : x = 0 then 0 else Point.some (fx b x) (fy b x y) (im h hx)
+private lemma fxSquare {b : Bool} {x y : ℚ} (ey : y ^ 2 = x ^ 3 + coeff b * x) (hx : x ≠ 0) :
+    fx b x ≠ 0 ∧ IsSquare (fx b x) := by
+  have e : fx b x = (y / (s b * x)) ^ 2 := by
+    unfold fx; field_simp [sn, hx]; linear_combination -ey
+  rw [e]
+  exact ⟨pow_ne_zero _ (div_ne_zero (noY ey hx) (mul_ne_zero (sn _) hx)), IsSquare.sq _⟩
 private lemma isoSquare (b : Bool) (P : G b) : IsSquare (delta (!b) (iso b P)) := by
   cases P with
   | zero => exact ⟨1, by change (1 : ℚ) = 1 * 1; norm_num⟩
   | some x y h =>
     by_cases hx : x = 0
     · simp [iso, hx, delta]
-    · have ey := xyEq h; have hy := noY ey hx
-      have e : fx b x = (y / (s b * x)) ^ 2 := by
-        unfold fx; field_simp [sn, hx]; linear_combination -ey
-      have fn : fx b x ≠ 0 := e ▸ pow_ne_zero _ (div_ne_zero hy (mul_ne_zero (sn _) hx))
-      rw [iso, dite_eq_right hx]
-      change IsSquare (if fx b x = 0 then coeff (!b) else fx b x)
-      rw [ite_eq_right fn, e]
-      exact IsSquare.sq _
+    · obtain ⟨fn, sq⟩ := fxSquare (xyEq h) hx
+      simpa only [iso, dite_eq_right hx, delta, ite_eq_right fn] using sq
 private lemma fromSquare (b : Bool) (P : G (!b)) (hs : IsSquare (delta (!b) P)) : ∃ R : G
     b, iso b R = P := by
   cases P with
@@ -296,10 +296,7 @@ private lemma comp (b : Bool) (P : G b) : composite b P = 2 • P := by
     · have yn := noY yy hx; have n : y ≠ V.negY x y := by rw [negy]; intro e; apply yn; linarith
       have muv : V.slope x x y y = (3 * x ^ 2 + coeff b) / (2 * y) := by
         rw [Affine.slope_of_Y_ne rfl n, negy]; dsimp [V]; congr 1 <;> ring
-      have fxv : fx b x = y ^ 2 / ((s b) ^ 2 * x ^ 2) := by
-        unfold fx; field_simp [sn, hx]; linear_combination -yy
-      have fn : fx b x ≠ 0 := fxv ▸ div_ne_zero (pow_ne_zero 2 yn) (mul_ne_zero
-          (pow_ne_zero _ (sn b)) (pow_ne_zero _ hx))
+      have fn := (fxSquare yy hx).1
       have den : x ^ 2 + coeff b ≠ 0 := by
         intro e
         apply yn
@@ -423,6 +420,12 @@ private lemma sumZero (b : Bool) (P Q : G b) (h : IsSqClass (delta b P) (delta b
   field_simp [deltaNZ, hr]
   rw [e] at hw
   linear_combination hw
+private lemma dualClassOfAddR (Q : G true) (h : mkV (dual (Q + R)) = 0) :
+    mkV (dual Q) = mkV C := by
+  change mkV (iso true (Q + R)) = 0 at h
+  rcases Point.xRep_eq_xRep_iff.mp (plusR Q) with e|e <;> rw [e] at h
+  all_goals simp only [mkV, QuotientAddGroup.mk_add, QuotientAddGroup.mk_neg, neg_eq_zero] at h
+  all_goals exact (eq_neg_of_add_eq_zero_left h).trans (negV _)
 private lemma correction (Q : G true) : mkV (dual Q) = 0 ∨ mkV (dual Q) = mkV C := by
   -- A square descent coordinate lifts through the first isogeny; adding the rational kernel point
   -- changes the squareclass by 82 without changing the image of the second isogeny.
@@ -441,12 +444,8 @@ private lemma correction (Q : G true) : mkV (dual Q) = 0 ∨ mkV (dual Q) = mkV 
   · exact Or.inl (sc Q (lifted _ cl))
   · right
     have r2 : IsSqClass 2 (delta true R) := ⟨2, by norm_num, by norm_num [delta, R]⟩
-    have sQ := sc (Q + R) (sumZero true Q R (isSqClass_trans (isSqClass_symm cl) r2))
-    change mkV (iso true (Q + R)) = 0 at sQ
-    have e := Point.xRep_eq_xRep_iff.mp (plusR Q)
-    rcases e with e|e <;> rw [e] at sQ
-    all_goals simp only [mkV, QuotientAddGroup.mk_add, QuotientAddGroup.mk_neg, neg_eq_zero] at sQ
-    all_goals exact (eq_neg_of_add_eq_zero_left sQ).trans (negV _)
+    apply dualClassOfAddR Q
+    exact sc (Q + R) (sumZero true Q R (isSqClass_trans (isSqClass_symm cl) r2))
   · right
     obtain ⟨d, hd, eq⟩ := cl; have dR : delta true R = 8 := by norm_num [delta, R]
     obtain ⟨m, hm⟩ := dprod Q R; rw [eq, dR] at hm
@@ -459,11 +458,7 @@ private lemma correction (Q : G true) : mkV (dual Q) = 0 ∨ mkV (dual Q) = mkV 
       refine ⟨m / (164 * d), div_ne_zero mn (mul_ne_zero (by norm_num) hd), ?_⟩
       field_simp [hd]
       linear_combination 82 * hm
-    have sQ := sc82 _ cls
-    change mkV (iso true (Q + R)) = 0 at sQ
-    rcases Point.xRep_eq_xRep_iff.mp (plusR Q) with e|e <;> rw [e] at sQ
-    all_goals simp only [mkV, QuotientAddGroup.mk_add, QuotientAddGroup.mk_neg, neg_eq_zero] at sQ
-    all_goals exact (eq_neg_of_add_eq_zero_left sQ).trans (negV _)
+    exact dualClassOfAddR Q (sc82 _ cls)
   · exact Or.inl (sc82 Q cl)
 
 private lemma cNonzero : mkV C ≠ 0 := by
@@ -578,28 +573,17 @@ private lemma surSec : Function.Surjective (fun i => mkV (sec i)) := by
     rw [δneg]; exact isSqClass_trans (isSqClass_symm hP) rep
   have root := sumZero false P (-(base i)) rel
   obtain ⟨Q, hQ⟩ := fromSquare true (P - base i) root
-  have ec := congrArg mkV hQ; change mkV (dual Q) = mkV (P - base i) at ec
+  have lift (j : Fin 2) (hj : mkV (dual Q) = mkV (j.val • C)) : mkV (sec (i, j)) = mkV P := by
+    have eq := (congrArg mkV hQ).symm.trans hj
+    rw [mkV, QuotientAddGroup.mk_sub] at eq
+    rw [sec, mkV, QuotientAddGroup.mk_add]
+    exact (sub_eq_iff_eq_add'.mp eq).symm
   rcases correction Q with e|e
-  · refine ⟨(i, 0), ?_⟩; change mkV (base i + 0 • C) = mkV P
-    rw [zero_nsmul, add_zero]; have eq := ec.symm.trans e
-    change (QuotientAddGroup.mk' (D (G false))) (P - base i) = 0 at eq
-    rw [map_sub, sub_eq_zero] at eq; exact eq.symm
-  · refine ⟨(i, 1), ?_⟩; change mkV (base i + 1 • C) = mkV P
-    rw [one_nsmul]; have eq := ec.symm.trans e
-    change (QuotientAddGroup.mk' (D (G false))) (P - base i) = mkV C at eq
-    rw [map_sub] at eq; change mkV P - mkV (base i) = _ at eq
-    change (QuotientAddGroup.mk' (D (G false))) (base i + C) = _
-    rw [map_add]
-    change mkV (base i) + mkV C = mkV P
-    rw [←eq]
-    abel
+  · exact ⟨(i, 0), lift 0 (by simpa [mkV] using e)⟩
+  · exact ⟨(i, 1), lift 1 (by simpa using e)⟩
 private lemma injSec : Function.Injective (fun i => mkV (sec i)) := by
   rintro ⟨i, j⟩ ⟨k, l⟩ eq
-  have E : mkV (sec (i, j) - sec (k, l)) = 0 := by
-    change (QuotientAddGroup.mk' (D (G false))) (_ - _) = 0
-    rw [map_sub]
-    exact sub_eq_zero.mpr eq
-  obtain ⟨S, hS⟩ := (zeroV _).mp E
+  obtain ⟨S, hS⟩ := QuotientAddGroup.eq_iff_sub_mem.mp eq
   have hm := (comp false S).trans hS
   have sq : IsSquare (delta false (sec (i, j) - sec (k, l))) := hm ▸ isoSquare true (iso false S)
   obtain ⟨r, hr⟩ := sumSquares _ _ sq
@@ -630,23 +614,11 @@ private lemma kcard : Nat.card (K₂ (G false)) = 2 := by
         subst x; subst y; exact ⟨true, rfl⟩
   exact (Nat.card_congr (Equiv.ofBijective twoPts bi).symm).trans (by simp)
 private lemma modIndex (n : ℕ) : (D (Fin n → ℤ)).index = 2 ^ n := by
-  let g : (Fin n → ℤ) →+ (Fin n → ZMod 2) := {
-    toFun := fun x i => x i
-    map_zero' := by ext; simp
-    map_add' := by intro x y; ext; simp }
-  have sur : Function.Surjective g := fun x => ⟨fun i => ((x i).val : ℤ), by ext i; simp [g]⟩
-  have e : D (Fin n → ℤ) = g.ker := by
-    ext x; change (∃ y, (2 : ℕ) • y = x) ↔ g x = 0
-    constructor
-    · rintro ⟨y, rfl⟩; ext i; change (((2 : ℕ) • y i : ℤ) : ZMod 2) = 0
-      exact (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mpr ⟨y i, by simp⟩
-    · intro h
-      have v (i : Fin n) : (2 : ℤ) ∣ x i := (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp (congrFun h i)
-      refine ⟨fun i => (x i) / 2, funext fun i => ?_⟩
-      change 2 • ((x i) / 2) = x i; rw [nsmul_eq_mul]; exact Int.mul_ediv_cancel' (v i)
-  rw [e, AddSubgroup.index_ker, g.range_eq_top_of_surjective sur, Nat.card_congr
-      AddSubgroup.topEquiv.toEquiv]
-  simp
+  let e := QuotientAddGroup.addEquivPiModRangeNSMulAddMonoidHom (fun _ : Fin n => ℤ) 2
+  have two : (D ℤ).index = 2 := by
+    rw [D, Int.range_nsmulAddMonoidHom, Int.index_zmultiples]; rfl
+  rw [AddSubgroup.index_eq_card, Nat.card_congr e.toEquiv, Nat.card_fun, Nat.card_fin]
+  exact congrArg (· ^ n) two
 private lemma rankFromIndex (A : Type) [AddCommGroup A] [AddGroup.FG A]
     (idx : (D A).index = 16) (tors : Nat.card (K₂ A) = 2) : Module.rank ℤ A = 3 := by
   classical
@@ -656,9 +628,7 @@ private lemma rankFromIndex (A : Type) [AddCommGroup A] [AddGroup.FG A]
   let Z := Fin n → ℤ
   let e : A ≃+ Z × T := g.trans (Finsupp.addEquivFunOnFinite.prodCongr (DirectSum.addEquivProd _))
   let f : T →+ T := nsmulAddMonoidHom 2
-  have ei : (D T).index = Nat.card f.ker := by
-    apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := f.range))
-    exact (AddSubgroup.index_mul_card f.range).trans (AddSubgroup.card_ker_mul_card_range f).symm
+  have ei : (D T).index = Nat.card f.ker := AddSubgroup.index_range (f := f)
   have kmap : K₂ A ≃ K₂ (Z × T) := e.toEquiv.subtypeEquiv (fun x => by
     change (2 : ℕ) • x = 0 ↔ (2 : ℕ) • e x = 0; rw [←map_nsmul, AddEquiv.map_eq_zero_iff])
   have kprod : K₂ (Z × T) ≃ f.ker := {
@@ -670,27 +640,19 @@ private lemma rankFromIndex (A : Type) [AddCommGroup A] [AddGroup.FG A]
       change (2 : ℕ) • (x.val.1 i) = 0 at h; change 0 = x.val.1 i
       rw [two_nsmul] at h; omega) rfl) }
   have et : Nat.card f.ker = 2 := (Nat.card_congr (kmap.trans kprod)).symm.trans tors
-  have de : (D A).map e.toAddMonoidHom = (D Z).prod (D T) := by
-    ext x; constructor
-    · rintro ⟨_, ⟨a, rfl⟩, rfl⟩
-      exact ⟨⟨(e a).1, by simp [map_nsmul]⟩, ⟨(e a).2, by simp [map_nsmul]⟩⟩
-    · rintro ⟨⟨u, eu⟩, ⟨v, ev⟩⟩; refine ⟨2 • e.symm (u, v), ⟨_, rfl⟩, ?_⟩
-      change e (2 • e.symm (u, v)) = x; rw [map_nsmul, e.apply_symm_apply]; exact Prod.ext eu ev
+  have de : (D A).map e = (D Z).prod (D T) :=
+    (e.map_range_nsmulAddMonoidHom 2).trans
+      (AddMonoidHom.range_prodMap (nsmulAddMonoidHom (α := Z) 2) f)
   have ix := AddSubgroup.index_map_equiv (D A) e
-  change ((D A).map e.toAddMonoidHom).index = (D A).index at ix
   rw [de, AddSubgroup.index_prod, modIndex, ei, et, idx] at ix
   have power : 2 ^ n = 8 := by omega
   have hn := (Nat.pow_right_injective (by decide : 1 < 2)) (show 2 ^ n = 2 ^ 3 from power)
   let fst : Z × T →ₗ[ℤ] Z := LinearMap.fst ℤ Z T
   have kt : fst.ker ≤ Submodule.torsion ℤ (Z × T) := by
     intro q h; obtain ⟨z, t⟩ := q; change z = 0 at h; subst z
-    refine ⟨⟨(Nat.card T : ℤ), mem_nonZeroDivisors_iff_ne_zero.mpr (by exact_mod_cast
-        (Nat.card_pos (α := T)).ne')⟩, ?_⟩
-    apply Prod.ext
-    · change (Nat.card T : ℤ) • (0 : Z) = 0; exact smul_zero _
-    · change (Nat.card T : ℤ) • t = 0
-      rw [natCast_zsmul]
-      exact addOrderOf_dvd_iff_nsmul_eq_zero.mp (addOrderOf_dvd_natCard t)
+    have hT : Module.IsTorsion ℤ T := isAddTorsion_iff_isTorsion_int.mp isAddTorsion_of_finite
+    obtain ⟨m, hm⟩ := @hT t
+    exact ⟨m, Prod.ext (smul_zero m) hm⟩
   have eqrk := rank_quotient_eq_of_le_torsion kt
   have onto : Function.Surjective fst := fun z => ⟨(z, 0), rfl⟩
   have isoZ := fst.quotKerEquivOfSurjective onto

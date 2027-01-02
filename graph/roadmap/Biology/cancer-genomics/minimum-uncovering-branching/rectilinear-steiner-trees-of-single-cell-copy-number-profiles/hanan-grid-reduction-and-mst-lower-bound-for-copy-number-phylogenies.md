@@ -8,7 +8,7 @@ Hence an exact algorithm enumerates subsets $T \subseteq I_H(S) \setminus S$ and
 
 A lower bound on the weight of every spanning tree lets most candidate subsets be skipped without computing their minimum spanning tree: [An incident-weight lower bound for spanning trees](incident-weight-lower-bound-for-spanning-trees.md).
 
-## Expansion
+## Proof sketch
 
 Intuitively, Snyder's theorem extends Hanan's two-dimensional grid argument: in an optimal rectilinear tree any Steiner coordinate not shared with a terminal can be slid along its axis toward a terminal coordinate without increasing length, since the length is piecewise linear in that coordinate. Trees from the exact method or from a median-joining heuristic over Hanan-grid medians then yield statistics such as the subtree sizes below the root's children, which differ between primary tumours and their metastases.
 

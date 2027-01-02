@@ -155,15 +155,18 @@ private theorem credPoly_natDegree_lt {n : Type*} [Fintype n] [DecidableEq n]
     rwa [Matrix.charpoly_natDegree_eq_dim] at hlt
 
 private theorem aeval_credPoly_mem_range {n : Type*} [Fintype n] [DecidableEq n]
-    [Nonempty n] (M : Matrix n n ℂ) (N : ℕ) :
+    (M : Matrix n n ℂ) (N : ℕ) :
     aeval M (credPoly M N) ∈ LinearMap.range (polyEvalLin M) := by
+  rcases isEmpty_or_nonempty n with hn | hn
+  · rw [Subsingleton.elim (aeval M (credPoly M N)) 0]
+    exact Submodule.zero_mem _
   refine ⟨fun j : Fin (Fintype.card n) => (credPoly M N).coeff (j : ℕ), ?_⟩
   rw [polyEvalLin_apply,
     Fin.sum_univ_eq_sum_range (fun i : ℕ => (credPoly M N).coeff i • M ^ i) _,
     ← Polynomial.aeval_eq_sum_range' (credPoly_natDegree_lt M N) M]
 
 open scoped Matrix.Norms.Operator in
-private theorem exp_mem_range {n : Type*} [Fintype n] [DecidableEq n] [Nonempty n]
+private theorem exp_mem_range {n : Type*} [Fintype n] [DecidableEq n]
     (M : Matrix n n ℂ) :
     NormedSpace.exp M ∈ LinearMap.range (polyEvalLin M) := by
   have hTend : Tendsto (fun N : ℕ => aeval M (credPoly M N)) atTop
@@ -181,7 +184,7 @@ private theorem exp_mem_range {n : Type*} [Fintype n] [DecidableEq n] [Nonempty 
     (Filter.Eventually.of_forall (aeval_credPoly_mem_range M))
 
 private theorem exists_aeval_eq_exp {n : Type*} [Fintype n] [DecidableEq n]
-    [Nonempty n] (M : Matrix n n ℂ) : ∃ p : ℂ[X], aeval M p = NormedSpace.exp M := by
+    (M : Matrix n n ℂ) : ∃ p : ℂ[X], aeval M p = NormedSpace.exp M := by
   obtain ⟨c, hc⟩ := exp_mem_range M
   refine ⟨∑ j : Fin (Fintype.card n), monomial (j : ℕ) (c j), ?_⟩
   rw [map_sum, ← hc, polyEvalLin_apply]

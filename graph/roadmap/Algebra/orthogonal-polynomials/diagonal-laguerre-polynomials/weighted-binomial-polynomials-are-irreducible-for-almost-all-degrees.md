@@ -24,17 +24,21 @@ The set $\mathcal{A}$ is not empty: it contains $2$. The constant $m_0$ is not e
 
 This node is still to be broken down. A good expansion states and links the steps of the source:
 
-- the reduction to $G(X) = m!\,f(X) \in \mathbb{Z}[X]$, whose coefficients are $a_j$ times products of consecutive integers;
 - the bound of Rosser and Schoenfeld on the number of primes up to $x$ (Lemma 1 of the source);
 - the lower bound $m^{1-\varepsilon}$, for large $m$, on the largest divisor of $m(m+a)$ prime to a fixed $N$ (Lemma 2 of the source, which is not effective);
-- Newton polygons with respect to primes dividing the coefficients of $G$, and the exclusion of a factor of each degree $k \in [1, m/2]$ over the subintervals of the
-  source, with a linear factor possible only for $m$ of the form in 2.
+- the choice of primes for which the two pages under Proof depends on, applied to $G(X) = m!\,f(X)$, exclude a factor of each degree $k \in [1, m/2]$ over the subintervals of
+  the source, with a linear factor possible only for $m$ of the form in 2.
 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb Q$.
 - [Irreducible elements in a monoid](../../divisibility-and-gcd/irreducible-elements.md), applied in $\mathbb Q[X]$.
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md), for the logarithms in the bounds.
+
+## Proof depends on
+
+- [The integer form of the weighted binomial-coefficient polynomials](integer-form-of-weighted-binomial-polynomials.md), for the reduction to an integer polynomial
+- [Excluding factor degrees of an integer polynomial by the valuations of its coefficients](../../polynomials/irreducibility-criteria-for-integer-polynomials/excluded-factor-degrees-from-prime-valuations.md), for the integers $a_j$ as multipliers
 
 ## Sources
 

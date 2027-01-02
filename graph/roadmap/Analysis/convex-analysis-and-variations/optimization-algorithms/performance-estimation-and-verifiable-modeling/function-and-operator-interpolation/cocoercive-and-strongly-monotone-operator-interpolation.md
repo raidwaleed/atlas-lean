@@ -31,7 +31,7 @@ Proof: $B$ is $\beta$-cocoercive on $H$ if and only if $2\beta B - I$ is nonexpa
 
 ## Proof depends on
 
-- [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../../hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 - [Exact interpolation conditions for maximally monotone operators](monotone-operator-interpolation-conditions.md)
 
 ## Sources

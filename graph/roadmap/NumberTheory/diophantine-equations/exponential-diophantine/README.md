@@ -2,6 +2,9 @@
 
 Equations with unknown exponents: Pillai, Catalan, Størmer, Nagell–Ljunggren, Ramanujan–Nagell and Terai-type equations, powers plus one.
 
+Mathematics Subject Classification (MSC2020): 11D61.
+
+- [Exponential Diophantine equations: core results](exponential-diophantine-equations-core-results.md)
 - [Factorial–power equations](factorial-power-equations/README.md)
 - [Goormaghtigh equation](goormaghtigh-equation/README.md)
 - [Nagell–Ljunggren equation](nagell-ljunggren-equation/README.md)

@@ -77,7 +77,7 @@ example (φ : NominationRule (Fin 3)) (hφ : NominationRule.IsImpartial φ) :
     RandomizedRule.IsImpartial (NominationRule.toRandomized φ) := by
   intro x i y h
   simp only [NominationRule.toRandomized, StdSimplex.weights_single, Finsupp.single_apply,
-    ← hφ x i y h]
+    eq_comm (a := i), ← hφ x i y h]
 
 example (φ : RandomizedRule (Fin 3)) :
     RandomizedRule.IsSymmetric (RandomizedRule.symmetrization φ) := by

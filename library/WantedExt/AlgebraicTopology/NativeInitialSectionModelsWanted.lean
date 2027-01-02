@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.AlgebraicTopology.NativeInitialSectionModels
+public import MathlibExt.AlgebraicTopology.NativeSectionFibreEvaluation
 public import MathlibExt.AlgebraicTopology.StableInfinityFiniteDiagrams
 
 /-!
@@ -31,10 +31,6 @@ open StableInfinityFiniteDiagrams CategoricalCocartesianSections
 open scoped Simplicial
 
 universe u
-
-/-- Construct the native fibre map of the fixed whole section evaluation. -/
-def_wanted native_section_fibre_evaluation {E B A : SSet.{u}}
-    (p : E ⟶ B) (q : A ⟶ B) (x : A _⦋0⦌) : SectionFibreEvaluation p q x
 
 /-- An actual initial source index identifies the full categorical sections with its original fibre. -/
 def_wanted native_initial_cocartesian_sections {E B : SSet.{u}}

@@ -12,4 +12,5 @@ Analytic estimates for formal power series: geometric majorants, absolute conver
 - [Recovering a shift parameter from power-series coefficients](recovering-a-shift-parameter-from-power-series-c/README.md)
 - [Exponential coefficient bounds for algebraic power series](exists-norm-coeff-le-mul-pow-of-is-algeb.md)
 - [Divisibility of low coefficients after a shift](dvd-coeff-of-smul-eq-mul-x-add-c-pow-sub.md)
+- [Coefficient bounds for quotients of nonnegative lag polynomials](coefficient-bounds-for-quotients-of-nonnegative-lag-polynomials.md)
 - [Formal geometric series with zero constant coefficient](formal-geometric-series.md)

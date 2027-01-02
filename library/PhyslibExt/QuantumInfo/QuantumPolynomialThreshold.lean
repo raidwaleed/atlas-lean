@@ -185,31 +185,12 @@ omit [Fintype F] [DecidableEq F] in
 private lemma support (a : I ↪ F) (e : Fin (h + 1) ⊕ Fin h ≃ I) (u : Fin (h + 1) → F)
     (z : Fin h → F) (s : F) :
     (∃ c : Fin h → F, ∀ i, assemble e u z i = value s c (a i)) ↔ decodeLabels a e u = (s, z) := by
-  let A := leftPoints a e
-  let B := rightPoints a e
-  constructor
-  · rintro ⟨c, hc⟩
-    have ha : allEval A (s, c) = u := by
-      funext i; rw [allEval_apply]; simpa [assemble, A, leftPoints] using (hc (e (.inl i))).symm
-    have hb : lowEval B s c = z := by
-      funext i; rw [lowEval_apply]; simpa [assemble, B, rightPoints] using (hc (e (.inr i))).symm
-    change disentangle B ((allEval A).symm u) = _
-    rw [←ha, Equiv.symm_apply_apply]; exact Prod.ext rfl hb
-  · intro he
-    let t := (allEval A).symm u
-    change disentangle B t = (s, z) at he
-    have hs : t.1 = s := congrArg Prod.fst he
-    have hz : lowEval B t.1 t.2 = z := congrArg Prod.snd he
-    have hu : allEval A (t.1, t.2) = u := (allEval A).apply_symm_apply u
-    refine ⟨t.2, fun i ↦ ?_⟩
-    obtain ⟨i, rfl⟩ := e.surjective i
-    cases i with
-    | inl j =>
-      have hj := (congrFun hu j).symm.trans (allEval_apply A t.1 t.2 j)
-      simpa only [assemble, Equiv.symm_apply_apply, Sum.elim_inl, ← hs, A, leftPoints,
-        Function.Embedding.coeFn_mk] using hj
-    | inr j =>
-      simpa [assemble, B, rightPoints, ←hs, lowEval_apply] using (congrFun hz j).symm
+  trans ∃ c, u = allEval (leftPoints a e) (s, c) ∧ z = lowEval (rightPoints a e) s c
+  · simp [← e.forall_congr_right, Sum.forall, assemble, funext_iff, allEval_apply,
+      lowEval_apply, leftPoints, rightPoints]
+  · rw [← (decodeLabels a e).eq_symm_apply]
+    simp only [← (lowEval (rightPoints a e) s).symm_apply_eq, exists_eq_right']
+    rfl
 
 omit [Fintype F] [DecidableEq F] in
 /-- **Where the decoder sends each polynomial basis string.** If its input consists of the
@@ -249,12 +230,8 @@ private lemma normalizer {K : Type*} [Fintype K] [Nonempty K] :
 
 /-- Join a pair of word registers, or extract its two constituents. -/
 private def joinEquiv {A B X : Type*} (e : A ⊕ B ≃ I) :
-    ((A → X) × (B → X)) ≃ (I → X) where
-  toFun u := assemble e u.1 u.2
-  invFun w := (fun i ↦ w (e (.inl i)), fun j ↦ w (e (.inr j)))
-  left_inv u := by cases u; apply Prod.ext <;> funext i <;> simp [assemble]
-  right_inv w := by
-    funext i; obtain ⟨i, rfl⟩ := e.surjective i; cases i <;> simp [assemble]
+    ((A → X) × (B → X)) ≃ (I → X) :=
+  (Equiv.sumArrowEquivProdArrow A B X).symm.trans (e.arrowCongr (Equiv.refl X))
 
 /-- Physical configurations indexed by the decoded output labels and untouched shares. -/
 private def configurations (a : I ↪ F) (e : Fin (h + 1) ⊕ Fin h ≃ I) :
@@ -293,21 +270,11 @@ theorem encoding_isometry [Fintype I] [DecidableEq I] (a : I ↪ F) (e : Fin (h 
   change (∑ u : F, ∑ y : Fin h → F, ∑ z : Fin h → F,
     conj (encodingMatrix h a (assemble e ((decodeLabels a e).symm (u, y)) z) s) *
       encodingMatrix h a (assemble e ((decodeLabels a e).symm (u, y)) z) t) = _
-  simp only [entry]
-  have block (u : F) (y : Fin h → F) :
-      (∑ z, conj (if u = s ∧ y = z then scale F h else 0) *
-        (if u = t ∧ y = z then scale F h else 0)) =
-        if u = s ∧ u = t then scale F h * scale F h else 0 := by
-    rw [Finset.sum_eq_single y]
-    · by_cases h₁ : u = s <;> by_cases h₂ : u = t <;> simp_all [scale_conj]
-    · intro z _ hz; simp [Ne.symm hz]
-    · simp
-  simp_rw [block]
-  by_cases hst : s = t
-  · subst t; simp [Finset.sum_const, nsmul_eq_mul]
-    simpa using (normalizer (K := F) (h := h))
-  · have no (u : F) : ¬(u = s ∧ u = t) := fun h ↦ hst (h.1.symm.trans h.2)
-    simp [no, hst]
+  -- Only terms with y = z and s = u = t contribute, leaving a constant sum over y.
+  simp only [entry, ite_and, apply_ite conj, scale_conj, map_zero, ite_mul, zero_mul,
+    mul_ite, mul_zero, Finset.sum_ite_irrel, Finset.sum_const_zero, Fintype.sum_ite_eq,
+    Fintype.sum_ite_eq', ↓reduceIte]
+  simp only [sum_const, card_univ, nsmul_eq_mul, normalizer, Matrix.one_apply, eq_comm]
 
 /-- **The authorized unitary in coordinates.** This permutation matrix is indexed on its input
 by the $h+1$ authorized share values, and on its output by one secret and $h$ workspace values.
@@ -331,20 +298,9 @@ The arbitrary-finite-field matrix identities are proved here. -/
 theorem decoder_unitary (a : I ↪ F) (e : Fin (h + 1) ⊕ Fin h ≃ I) :
     (decoderMatrix a e)ᴴ * decoderMatrix a e = 1 ∧
       decoderMatrix a e * (decoderMatrix a e)ᴴ = 1 := by
-  classical
-  let D := decodeLabels a e
-  constructor
-  · ext i j; rw [Matrix.mul_apply, Finset.sum_eq_single (D i)]
-    · simp [D, decoderMatrix, Matrix.one_apply, Matrix.conjTranspose_apply, eq_comm]
-    · intro x _ hx
-      have hn : decodeLabels a e i ≠ x := Ne.symm hx
-      simp [decoderMatrix, Matrix.conjTranspose_apply, hn]
-    · simp
-  · ext i j; rw [Matrix.mul_apply, Finset.sum_eq_single (D.symm i)]
-    · simp [D, decoderMatrix, Matrix.one_apply, Matrix.conjTranspose_apply, eq_comm]
-    · intro x _ hx; have hn : D x ≠ i := fun h ↦ hx ((D.eq_symm_apply).mpr h)
-      simp [decoderMatrix, hn, D] at *
-    · simp
+  rw [← Matrix.mul_eq_one_comm_of_equiv (decodeLabels a e), and_self]
+  ext i j
+  simp [Matrix.mul_apply, decoderMatrix, apply_ite conj, Matrix.one_apply, eq_comm]
 
 /-- **Coherent recovery from any authorized set.** For arbitrary reference–secret amplitudes
 $\psi(r,s)$, act with the decoder on the authorized registers only. The result at $(r,s,y,z)$
@@ -361,15 +317,9 @@ theorem coherent_recovery (a : I ↪ F) (e : Fin (h + 1) ⊕ Fin h ≃ I) (ψ : 
     (r : R) (s : F) (y z : Fin h → F) :
     (∑ u, decoderMatrix a e (s, y) u * encode h a ψ r (assemble e u z)) =
       if y = z then (((Real.sqrt (Fintype.card (Fin h → F)))⁻¹ : ℝ) : ℂ) * ψ (r, s) else 0 := by
-  classical
-  let D := decodeLabels a e
-  rw [Finset.sum_eq_single (D.symm (s, y))]
-  · simp only [D, decoderMatrix, Matrix.of_apply, Equiv.apply_symm_apply, ite_true, one_mul]
-    exact encoded_entry a e ψ r s y z
-  · intro u _ hu; have hn : D u ≠ (s, y) := fun h ↦ hu ((D.eq_symm_apply).mpr h)
-    change (if D u = (s, y) then (1 : ℂ) else 0) * _ = 0
-    rw [ite_eq_right hn, zero_mul]
-  · simp
+  simp only [decoderMatrix, Matrix.of_apply, ← (decodeLabels a e).eq_symm_apply, ite_mul,
+    one_mul, zero_mul, Fintype.sum_ite_eq']
+  exact encoded_entry a e ψ r s y z
 
 /-! ## D. Marginals of unauthorized coalitions -/
 
@@ -422,11 +372,9 @@ private lemma maxMarginal (a : I ↪ F) (e : Fin (h + 1) ⊕ Fin h ≃ I)
   change (∑ u, f u) = _
   rw [← Equiv.sum_comp (decodeLabels a e).symm f]
   dsimp only [f]
-  simp only [Fintype.sum_prod_type, rhoEntry]
-  by_cases he : z = z'
-  · subst z'; simp [← Finset.mul_sum, scale_sq, div_eq_mul_inv, mul_comm]
-  · have no (u : Fin h → F) : ¬(u = z ∧ u = z') := fun h ↦ he (h.1.symm.trans h.2)
-    simp [no, he]
+  simp only [Fintype.sum_prod_type, rhoEntry, ite_and, Fintype.sum_ite_eq',
+    Finset.sum_ite_irrel, Finset.sum_const_zero, ← Finset.mul_sum, scale_sq, div_eq_mul_inv]
+  rw [mul_comm]
 
 /-- Refine a partition so that the traced positions consist of an authorized block and a
 padding block. Reassociate the latter with the original retained positions. -/

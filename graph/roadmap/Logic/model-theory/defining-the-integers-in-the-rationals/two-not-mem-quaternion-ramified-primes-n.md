@@ -1,8 +1,10 @@
 # Proposition 10(c): the prime 2
 
-If $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$,
-then $2 \notin \Delta_{-2p,q}$: with $-2p = 2 \cdot (-p)$, $-p \equiv 7$ and $q \equiv 3 \pmod 8$,
-$(-2p, q)_2 = (-1)^{\varepsilon(-p)\varepsilon(q) + \omega(q)} = 1$.
+If $p \equiv 1 \pmod{4\mathbb{Z}_{(2)}}$ (that is,
+$|p - 1|_2 \le 1/4$) and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then $2 \notin \Delta_{-2p,q}$: with
+$-2p = 2 \cdot (-p)$, $-p \equiv 3 \pmod 4$ and $q \equiv 3 \pmod 8$,
+$(-2p, q)_2 = (-1)^{\varepsilon(-p)\varepsilon(q) + \omega(q)} = 1$. Koenigsmann's case
+$p \equiv 1 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
 ## Sources
 

@@ -22,6 +22,12 @@ R1 and R2 apply to either innermost quantifier, so these rules include their dua
 
 A derivation is a **refutation** exactly when it has first line $([];a)$ and last line $([];b)$ with $b<a$. Neither the empty list nor a singleton is a refutation.
 
+## Remarks
+
+In the SAT application with $c>1$, the speedup rules are Nepomnjaščiĭ's method: a time-$n^{a}$ small-space computation is split into $n^x$ blocks, an existential quantifier guesses the intermediate configurations, and a universal quantifier picks one block to check, cutting the deterministic time by a factor of $n^x$. The slowdown rule uses $\mathrm{NTIME}(n) \subseteq \mathrm{DTS}(n^c)$, which follows from $\mathrm{SAT} \in \mathrm{DTS}(n^c)$, to replace the innermost quantifier block and the following deterministic phase by a deterministic computation, paying a factor $c$ in the exponent of the relevant input and running time. As shown by Williams, a refutation proves $\mathrm{DTS}(n^a) \subseteq \mathrm{DTS}(n^b)$ with $b < a$ from the hypothesis, contradicting a time hierarchy theorem, so its existence proves $\mathrm{SAT} \notin \mathrm{DTS}(n^c)$.
+
+Proof annotations record the pattern of inferences, with $1$ for a speedup and $0$ for a slowdown. Two simplifications preserve the existence of refutations: homogeneous refutations, which replace the leading superscripts $1$ and the corresponding constants in the rules by $0$ so that all exponents can be scaled by a positive factor, and reduced refutations, which drop the $a_i$ (at most $b_{i+1}$ on lines reached from an initial line) and keep only lines ${}^{0}\exists^{b_1} \forall^{b_2} \cdots \mathrm{DTS}(n^a)$. The analogous system for $\mathrm{DTISP}(n^c, n^{\epsilon})$ with $\epsilon > 0$ tracks space as well.
+
 ## Sources
 
 - Sam Buss and Ryan Williams, *Limits on alternation-trading proofs for time-space lower bounds*, Computational Complexity, 2015, doi:10.1007/s00037-015-0104-9 (authors' revised journal manuscript, Section 2.1, rules R0 to R2 and Definition 2.1) (not read; unverified).

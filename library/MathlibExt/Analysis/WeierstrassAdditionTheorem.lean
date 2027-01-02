@@ -164,12 +164,12 @@ private theorem degree_two_fiber (L : PeriodPair) (z : ℂ) (hz : z ∉ L.lattic
     by_cases hq : q = 0
     · subst q
       simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.single_apply,
-        ite_eq_right hZ, ite_eq_right hnZ, h0]
+        ite_eq_right hZ.symm, ite_eq_right hnZ.symm, h0]
       norm_num
     · by_cases hqZ : q = Z
       · subst q
         simp only [Finsupp.add_apply, Finsupp.sub_apply, Finsupp.single_apply,
-          ite_eq_left heq.symm, ite_eq_right hZ.symm, hDZ]
+          ite_eq_left heq, ite_eq_right hZ, hDZ]
         norm_num
       · have hqnZ : q ≠ -Z := fun h ↦ hqZ (h.trans heq.symm)
         have hDq : D q = 0 := Finsupp.notMem_support_iff.mp (fun h ↦ by

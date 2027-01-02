@@ -12,4 +12,4 @@ Individual projections are easy to test. Requiring this for every linear combina
 
 ## In Mathlib
 
-- [`ProbabilityTheory.IsGaussian.charFunDual_eq'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Distributions/Gaussian/CharFun.lean#L57 "ProbabilityTheory.IsGaussian.charFunDual_eq'"): The characteristic functional of a Gaussian measure.
+- [`ProbabilityTheory.IsGaussian.charFunDual_eq'`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Distributions/Gaussian/CharFun.lean#L59 "ProbabilityTheory.IsGaussian.charFunDual_eq'"): The characteristic functional of a Gaussian measure.

@@ -30,7 +30,7 @@ example : ∃ n ≥ 100, ∃ G : SimpleGraph (Fin n), ¬ G.IsRamseySizeLinear �
     ∀ e ∈ G.edgeSet, ((⊤ : G.Subgraph).deleteEdges {e}).coe.IsRamseySizeLinear := by
   obtain ⟨n, hn, G, hG, h⟩ := infinitelyManyMinimalNonRamseySizeLinear_holds 100
   refine ⟨n, hn, G, hG, fun e he => h _ fun htop => ?_⟩
-  induction e with | h v w
+  induction e with | mk v w
   have hvw : ((⊤ : G.Subgraph).deleteEdges {s(v, w)}).Adj v w := by rwa [htop]
   exact hvw.2 rfl
 

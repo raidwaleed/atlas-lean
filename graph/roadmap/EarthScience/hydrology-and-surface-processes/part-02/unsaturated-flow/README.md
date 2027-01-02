@@ -14,8 +14,8 @@ Extending the step to drier states is a separate problem.
 
 ## Related topics
 
-For the hydraulic head convention, see [Darcy's law](../../../../Physics/fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
-under [Flow in porous media](../../../../Physics/fluid-mechanics/flow-in-porous-media/README.md).
+For the hydraulic head convention, see [Darcy's law](../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+under [Flow in porous media](../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/README.md).
 [Van Genuchten effective saturation](../van-genuchten-water-retention-curve/van-genuchten-se.md)
 is an alternative retention model, not the power law used in this step.
 

@@ -33,7 +33,7 @@ horizon $T$.
 - [The one-time law of the realization is the neutral kernel](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/map-modified-state.md)
 - [Markov property of the neutral Wright–Fisher realization](../construction-and-markov-properties-of-wright-fisher/neutral-wright-fisher-martingale-problem/cond-exp-modified-process-eq-wf-semigrou.md)
 - [Kernel form of the Markov property](../construction-and-markov-properties-of-wright-fisher/strong-markov-property-of-the-wright-fisher-diff/map-restrict-eq-comp.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Spatial and time integrals of the neutral spectral series](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/distribution-of-absorption-time-from-the-spectra.md)
 
 ## Sources

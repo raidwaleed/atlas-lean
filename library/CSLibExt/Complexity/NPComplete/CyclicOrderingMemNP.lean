@@ -10,36 +10,30 @@ module
 
 public import CSLibExt.Complexity.NPComplete.CyclicOrderingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Fin.Tuple.Sort
 
 /-!
 # CYCLIC ORDERING belongs to NP
 
 A certificate is a list `C` of pairs `(v, p)`, each giving the element `v` the position `p`. The
-check `check i C` asks that every triple `(a, b, c)` of the instance has three distinct entries
-below `n`, that `C` gives each of `a`, `b` and `c` a position, and that any positions `x`, `y`, `z`
-that `C` gives `a`, `b`, `c` are in cyclic order: `x < y < z`, `y < z < x` or `z < x < y`. Only
-the elements that occur in triples are listed. Positions need not be distinct or below `n`, and an
-element may be listed more than once.
+position `pos C v` of `v` is read from the first pair of `C` for `v`, and is `0` if there is none.
+The check `Check i C` asks that the instance `i` with `n` elements is well formed, that is, every
+triple has three distinct entries below `n`, and that the positions `x`, `y`, `z` of the entries
+`a`, `b`, `c` of every triple `(a, b, c)` are in cyclic order: `x < y < z`, `y < z < x` or
+`z < x < y`. Positions need not be distinct or below `n`, and an element may be listed more than
+once or not at all.
 
 * `check_sound`: a passing certificate gives a well-formed, feasible instance.
-* `check_complete`: a well-formed instance with a map `f` putting every triple in cyclic order
-  passes the certificate that lists each entry `v` of each triple with the position `f v`
-  (`certificateOf`), which has at most `27 (|x| + 1)²` bits on an encoding `x`
-  (`length_certificateOf_le`).
-* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
-  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
-  it to `check`.
-* `cyclicOrdering_mem_NP`: CYCLIC ORDERING belongs to NP.
+* `check_complete`: a well-formed, feasible instance whose canonical encoding has `N` bits has a
+  passing certificate, which lists the entries of its triples, of at most `9 N²` bits.
+* `polyCheck`: the check is raw polynomial-time.
+* `cyclicOrdering_mem_NP`: CYCLIC ORDERING belongs to NP, by `mem_NP_of_polyRaw`.
 
-The check and its proofs follow the layout of `ConjunctiveBooleanQueryMemNP`; the private lemmas
-copied or adapted from it say so where they are stated.
+The certificate as a list of pairs, and the split into a soundness and a completeness lemma, follow
+`ConjunctiveBooleanQueryMemNP`.
 
 Source: derived here.
 -/
@@ -48,54 +42,21 @@ public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.CyclicOrdering
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling (decodeNat_eq_of_decode
-  size_decodeNat_le length_encode_loads_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-/-! ### The check on decoded instances -/
+/-- The position in the first pair of `C` for the element `v`, and `0` if there is none. -/
+private def pos (C : List (ℕ × ℕ)) (v : ℕ) : ℕ :=
+  ((C.filter fun p => decide (p.1 = v)).headD (0, 0)).2
 
 /-- `x`, `y` and `z` are in cyclic order: `x < y < z`, `y < z < x` or `z < x < y`. -/
-private def cyclic (x y z : ℕ) : Bool :=
-  decide (x < y) && decide (y < z) || decide (y < z) && decide (z < x) ||
-    decide (z < x) && decide (x < y)
+private def Cyclic (x y z : ℕ) : Prop :=
+  (x < y ∧ y < z) ∨ (y < z ∧ z < x) ∨ (z < x ∧ x < y)
 
-/-- The entries of the triple `t` are below `n` and pairwise distinct. -/
-private def distinctBelow (n : ℕ) (t : ℕ × ℕ × ℕ) : Bool :=
-  decide (t.1 < n) && decide (t.2.1 < n) && decide (t.2.2 < n) &&
-    !decide (t.1 = t.2.1) && !decide (t.1 = t.2.2) && !decide (t.2.1 = t.2.2)
-
-/-- Some pair of `C` gives the element `v` a position. -/
-private def hasPos (C : List (ℕ × ℕ)) (v : ℕ) : Bool :=
-  C.any fun p => decide (p.1 = v)
-
-/-- Any positions that `C` gives the three entries of `t` are in cyclic order. -/
-private def inCyclicOrder (C : List (ℕ × ℕ)) (t : ℕ × ℕ × ℕ) : Bool :=
-  C.all fun p => !decide (p.1 = t.1) || C.all fun q => !decide (q.1 = t.2.1) ||
-    C.all fun r => !decide (r.1 = t.2.2) || cyclic p.2 q.2 r.2
-
-/-- The check of one triple `t` of an instance with `n` elements. -/
-private def tripleOk (n : ℕ) (C : List (ℕ × ℕ)) (t : ℕ × ℕ × ℕ) : Bool :=
-  distinctBelow n t && hasPos C t.1 && hasPos C t.2.1 && hasPos C t.2.2 && inCyclicOrder C t
-
-/-- The check of a certificate against a decoded instance. -/
-private def check (i : CyclicOrderingInstance) (C : List (ℕ × ℕ)) : Bool :=
-  i.2.all (tripleOk i.1 C)
-
-/-! ### Soundness -/
-
-open Classical in
-/-- A position that `C` gives the element `v`, and `0` if it gives none. -/
-private noncomputable def posOf (C : List (ℕ × ℕ)) (v : ℕ) : ℕ :=
-  if h : ∃ p, (v, p) ∈ C then Classical.choose h else 0
-
-private theorem posOf_mem {C : List (ℕ × ℕ)} {v : ℕ} (h : hasPos C v = true) :
-    (v, posOf C v) ∈ C := by
-  obtain ⟨q, hq, hqv⟩ := List.any_eq_true.mp h
-  have hex : ∃ p, (v, p) ∈ C := ⟨q.2, by rw [← of_decide_eq_true hqv]; exact hq⟩
-  rw [posOf, dite_eq_left_of_eq_true (eq_true hex)]
-  exact Classical.choose_spec hex
+/-- The check of a certificate `C` against an instance `i`: `i` is well formed, and `C` puts the
+entries of every triple in cyclic order. -/
+private def Check (i : CyclicOrderingInstance) (C : List (ℕ × ℕ)) : Prop :=
+  WellFormed i ∧ ∀ t ∈ i.2, Cyclic (pos C t.1) (pos C t.2.1) (pos C t.2.2)
 
 /-- Sorting by `key` keeps every strict comparison: the inverse of the sorting permutation
 `Tuple.sort key` sends an element of smaller key to a smaller index. -/
@@ -104,344 +65,82 @@ private theorem sort_symm_lt {n : ℕ} {key : Fin n → ℕ} {a b : Fin n} (h : 
   (Tuple.monotone_sort key).reflect_lt (by simpa using h)
 
 /-- **Soundness.** A passing certificate gives a well-formed, feasible instance. -/
-private theorem check_sound {i : CyclicOrderingInstance} {C : List (ℕ × ℕ)}
-    (h : check i C = true) : WellFormed i ∧ CyclicOrderingFeasible i := by
-  obtain ⟨n, T⟩ := i
-  simp only [check, List.all_eq_true] at h
-  have hok : ∀ t ∈ T, t.1 < n ∧ t.2.1 < n ∧ t.2.2 < n ∧ t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧
-      t.2.1 ≠ t.2.2 := by
-    intro t ht
-    have := h t ht
-    simp only [tripleOk, distinctBelow, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-      decide_eq_false_iff_not] at this
-    tauto
-  refine ⟨hok, (Tuple.sort fun a : Fin n => posOf C a).symm, Equiv.injective _,
-    fun a b c habc => ?_⟩
-  have ht := h _ habc
-  simp only [tripleOk, Bool.and_eq_true] at ht
-  obtain ⟨⟨⟨⟨-, ha⟩, hb⟩, hc⟩, hord⟩ := ht
-  simp only [inCyclicOrder, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-    decide_eq_false_iff_not] at hord
-  have hcyc : cyclic (posOf C a) (posOf C b) (posOf C c) = true := by
-    rcases hord _ (posOf_mem ha) with h₁ | h₁
-    · exact absurd rfl h₁
-    rcases h₁ _ (posOf_mem hb) with h₂ | h₂
-    · exact absurd rfl h₂
-    rcases h₂ _ (posOf_mem hc) with h₃ | h₃
-    · exact absurd rfl h₃
-    exact h₃
-  simp only [cyclic, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hcyc
-  rcases hcyc with (⟨h₁, h₂⟩ | ⟨h₁, h₂⟩) | ⟨h₁, h₂⟩
-  · exact Or.inl ⟨sort_symm_lt h₁, sort_symm_lt h₂⟩
-  · exact Or.inr (Or.inl ⟨sort_symm_lt h₁, sort_symm_lt h₂⟩)
-  · exact Or.inr (Or.inr ⟨sort_symm_lt h₁, sort_symm_lt h₂⟩)
+private theorem check_sound {i : CyclicOrderingInstance} {C : List (ℕ × ℕ)} (h : Check i C) :
+    WellFormed i ∧ CyclicOrderingFeasible i :=
+  have hs {a b : Fin i.1} := sort_symm_lt (key := fun v : Fin i.1 => pos C v) (a := a) (b := b)
+  ⟨h.1, _, Equiv.injective _, fun _ _ _ ht =>
+    (h.2 _ ht).imp (.imp hs hs) (.imp (.imp hs hs) (.imp hs hs))⟩
 
-/-! ### Completeness -/
+/-- If a list gives every element `u` of `E` the position `g u`, then `pos` reads `g v` for every
+`v` in `E`. -/
+private theorem pos_map (g : ℕ → ℕ) {E : List ℕ} {v : ℕ} (hv : v ∈ E) :
+    pos (E.map fun u => (u, g u)) v = g v := by
+  induction E with
+  | nil => simp at hv
+  | cons u E ih =>
+    by_cases h : u = v
+    · simp [pos, h]
+    · simpa [pos, h] using ih ((List.mem_cons.mp hv).resolve_left (Ne.symm h))
 
-/-- The position that the map `f` gives an element below `n`, and `0` for any other number. -/
-private def posBy {n : ℕ} (f : Fin n → Fin n) (v : ℕ) : ℕ :=
-  if h : v < n then f ⟨v, h⟩ else 0
-
-/-- The certificate of a map `f`: each entry `v` of each triple with the position `f v`. -/
-private def certificateOf {n : ℕ} (T : List (ℕ × ℕ × ℕ)) (f : Fin n → Fin n) : List (ℕ × ℕ) :=
-  T.flatMap fun t => [(t.1, posBy f t.1), (t.2.1, posBy f t.2.1), (t.2.2, posBy f t.2.2)]
-
-private theorem mem_certificateOf {n : ℕ} {T : List (ℕ × ℕ × ℕ)} {f : Fin n → Fin n}
-    {p : ℕ × ℕ} (hp : p ∈ certificateOf T f) :
-    p.2 = posBy f p.1 ∧ ∃ t ∈ T, p.1 = t.1 ∨ p.1 = t.2.1 ∨ p.1 = t.2.2 := by
-  simp only [certificateOf, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hp
-  obtain ⟨t, ht, rfl | rfl | rfl⟩ := hp
-  · exact ⟨rfl, t, ht, Or.inl rfl⟩
-  · exact ⟨rfl, t, ht, Or.inr (Or.inl rfl)⟩
-  · exact ⟨rfl, t, ht, Or.inr (Or.inr rfl)⟩
-
-/-- **Completeness.** A well-formed instance with a map putting every triple in cyclic order passes
-the certificate of that map. -/
+/-- **Completeness.** A well-formed, feasible instance has a passing certificate of at most `9 N²`
+bits, where `N` is the length of the canonical encoding of the instance: the list of the entries of
+its triples, each with its position under a map that puts every triple in cyclic order. -/
 private theorem check_complete {i : CyclicOrderingInstance} (hw : WellFormed i)
-    {f : Fin i.1 → Fin i.1}
-    (hf : ∀ a b c : Fin i.1, ((a : ℕ), (b : ℕ), (c : ℕ)) ∈ i.2 →
-      (f a < f b ∧ f b < f c) ∨ (f b < f c ∧ f c < f a) ∨ (f c < f a ∧ f a < f b)) :
-    check i (certificateOf i.2 f) = true := by
+    (hf : CyclicOrderingFeasible i) :
+    ∃ C, Check i C ∧ (bitEncode C).length ≤ 9 * (bitEncode i).length ^ 2 := by
   obtain ⟨n, T⟩ := i
-  simp only [check, List.all_eq_true]
-  intro t ht
-  obtain ⟨han, hbn, hcn, hab, hac, hbc⟩ := hw t ht
-  have hmem : ∀ v, (v = t.1 ∨ v = t.2.1 ∨ v = t.2.2) → (v, posBy f v) ∈ certificateOf T f := by
-    intro v hv
-    simp only [certificateOf, List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
-    refine ⟨t, ht, ?_⟩
-    rcases hv with rfl | rfl | rfl <;> simp
-  have hlisted : ∀ v, (v = t.1 ∨ v = t.2.1 ∨ v = t.2.2) → hasPos (certificateOf T f) v = true :=
-    fun v hv => List.any_eq_true.mpr ⟨_, hmem v hv, by simp⟩
-  have hcyc : cyclic (posBy f t.1) (posBy f t.2.1) (posBy f t.2.2) = true := by
-    have h := hf ⟨t.1, han⟩ ⟨t.2.1, hbn⟩ ⟨t.2.2, hcn⟩ (by simpa using ht)
-    simp only [Fin.lt_def] at h
-    simp only [cyclic, posBy, han, hbn, hcn, dite_true, Bool.or_eq_true, Bool.and_eq_true,
-      decide_eq_true_eq]
-    tauto
-  simp only [tripleOk, Bool.and_eq_true]
-  refine ⟨⟨⟨⟨?_, hlisted _ (Or.inl rfl)⟩, hlisted _ (Or.inr (Or.inl rfl))⟩,
-    hlisted _ (Or.inr (Or.inr rfl))⟩, ?_⟩
-  · simp [distinctBelow, han, hbn, hcn, hab, hac, hbc]
-  · simp only [inCyclicOrder, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
-      decide_eq_false_iff_not]
-    intro p hp
-    by_cases hpa : p.1 = t.1
-    · refine Or.inr fun q hq => ?_
-      by_cases hqb : q.1 = t.2.1
-      · refine Or.inr fun r hr => ?_
-        by_cases hrc : r.1 = t.2.2
-        · right
-          rw [(mem_certificateOf hp).1, (mem_certificateOf hq).1, (mem_certificateOf hr).1, hpa,
-            hqb, hrc]
-          exact hcyc
-        · exact Or.inl hrc
-      · exact Or.inl hqb
-    · exact Or.inl hpa
+  obtain ⟨f, -, hf⟩ := hf
+  -- `g` extends `f` to all natural numbers.
+  obtain ⟨g, hg⟩ : ∃ g : ℕ → ℕ, ∀ v : Fin n, g v = f v :=
+    ⟨_, Fin.val_injective.extend_apply (fun v => (f v : ℕ)) 0⟩
+  let E := T.flatMap fun t => [t.1, t.2.1, t.2.2]
+  refine ⟨E.map fun v => (v, g v), ⟨hw, fun t ht => ?_⟩, ?_⟩
+  · obtain ⟨ha, hb, hc, -⟩ := hw t ht
+    have hE : ∀ v ∈ [t.1, t.2.1, t.2.2], v ∈ E := fun v hv => List.mem_flatMap.mpr ⟨t, ht, hv⟩
+    rw [pos_map g (hE _ (by simp)), pos_map g (hE _ (by simp)), pos_map g (hE _ (by simp)),
+      hg ⟨_, ha⟩, hg ⟨_, hb⟩, hg ⟨_, hc⟩]
+    exact hf ⟨_, ha⟩ ⟨_, hb⟩ ⟨_, hc⟩ ht
+  · have hE : ∀ v ∈ E, v < n := by
+      intro v hv
+      obtain ⟨t, ht, hv⟩ := List.mem_flatMap.mp hv
+      have := hw t ht
+      grind
+    have hl : E.length = 3 * T.length := by simp [E, List.length_flatMap, mul_comm]
+    have hT := PolyRaw.length_le_encode_list T
+    refine (PolyRaw.length_encode_list_le _ (3 * (bitEncode n).length + 1) fun p hp => ?_).trans ?_
+    · obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hp
+      have h₁ := PolyRaw.length_encode_nat_mono (hE v hv).le
+      have h₂ : (bitEncode (g v)).length ≤ (bitEncode n).length :=
+        PolyRaw.length_encode_nat_mono ((hg ⟨v, hE v hv⟩).trans_le (f _).isLt.le)
+      simp only [PolyRaw.length_encode_prod]
+      omega
+    · rw [List.length_map, hl, PolyRaw.length_encode_prod]
+      nlinarith
 
-/-! ### The check on raw bit strings -/
+open Classical in
+/-- The check is raw polynomial-time. -/
+private theorem polyCheck : PolyRaw fun z : CyclicOrderingInstance × List (ℕ × ℕ) =>
+    decide (Check z.1 z.2) := by
+  unfold Check WellFormed Cyclic pos
+  simp only [Bool.decide_and, Bool.decide_or, List.decide_forall_mem, ne_eq, decide_not]
+  fun_prop
 
-/-- The pair `p` gives a position to the element `v`, read on `delimit v ++ p`. -/
-private def forRaw (v p : List Bool) : Bool :=
-  decide (decodeNat (firstFrame p) = decodeNat v)
-
-/-- `x`, `y` and `z` are in cyclic order, on binary payloads. -/
-private def cyclicRaw (x y z : List Bool) : Bool :=
-  decide (decodeNat x < decodeNat y) && decide (decodeNat y < decodeNat z) ||
-    decide (decodeNat y < decodeNat z) && decide (decodeNat z < decodeNat x) ||
-    decide (decodeNat z < decodeNat x) && decide (decodeNat x < decodeNat y)
-
-/-- The entries of a triple `t` are below `N` and pairwise distinct, read on `delimit N ++ t`. -/
-private def distinctBelowRaw (N t : List Bool) : Bool :=
-  decide (decodeNat (firstFrame t) < decodeNat N) &&
-    decide (decodeNat (firstFrame (afterFrame t)) < decodeNat N) &&
-    decide (decodeNat (afterFrame (afterFrame t)) < decodeNat N) &&
-    !decide (decodeNat (firstFrame t) = decodeNat (firstFrame (afterFrame t))) &&
-    !decide (decodeNat (firstFrame t) = decodeNat (afterFrame (afterFrame t))) &&
-    !decide (decodeNat (firstFrame (afterFrame t)) = decodeNat (afterFrame (afterFrame t)))
-
-/-- The innermost loop, read on `delimit (delimit c ++ (delimit x ++ y)) ++ r`: a pair `r` for
-the element `c`, with position `z`, has `x`, `y` and `z` in cyclic order. -/
-private def cycRaw₃ (k r : List Bool) : Bool :=
-  !forRaw (firstFrame k) r ||
-    cyclicRaw (firstFrame (afterFrame k)) (afterFrame (afterFrame k)) (afterFrame r)
-
-/-- The middle loop, read on `delimit (delimit W ++ (delimit (delimit b ++ c) ++ x)) ++ q`: a pair
-`q` for the element `b`, with position `y`, passes the innermost loop over the certificate `W`. -/
-private def cycRaw₂ (k q : List Bool) : Bool :=
-  !forRaw (firstFrame (firstFrame (afterFrame k))) q ||
-    allF cycRaw₃ (delimit (afterFrame (firstFrame (afterFrame k))) ++
-      (delimit (afterFrame (afterFrame k)) ++ afterFrame q)) (firstFrame k)
-
-/-- The outer loop, read on `delimit (delimit W ++ t) ++ p`: a pair `p` for the first entry of the
-triple `t`, with position `x`, passes the middle loop over the certificate `W`. -/
-private def cycRaw₁ (k p : List Bool) : Bool :=
-  !forRaw (firstFrame (afterFrame k)) p ||
-    allF cycRaw₂ (delimit (firstFrame k) ++
-      (delimit (afterFrame (afterFrame k)) ++ afterFrame p)) (firstFrame k)
-
-/-- A triple `t`, read on `delimit (delimit N ++ W) ++ t`. -/
-private def tripleRaw (k t : List Bool) : Bool :=
-  distinctBelowRaw (firstFrame k) t && anyF forRaw (firstFrame t) (afterFrame k) &&
-    anyF forRaw (firstFrame (afterFrame t)) (afterFrame k) &&
-    anyF forRaw (afterFrame (afterFrame t)) (afterFrame k) &&
-    allF cycRaw₁ (delimit (afterFrame k) ++ t) (afterFrame k)
-
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
-private def checkRaw (x w : List Bool) : Bool :=
-  allF tripleRaw (delimit (firstFrame x) ++ w) (afterFrame x)
-
--- Adapted from the private `verify` of `ConjunctiveBooleanQueryMemNP.lean`.
-/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := CyclicOrderingInstance) q.1).isSome &&
-    (bitDecode (α := List (ℕ × ℕ)) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
-private theorem forRaw_eq (v p : List Bool) {e : ℕ × ℕ} (hp : bitDecode p = some e) :
-    forRaw v p = decide (e.1 = decodeNat v) := by
-  rw [forRaw, decodeNat_eq_of_decode (decode_pair_fields hp).1]
-
-private theorem anyF_forRaw_eq (v W : List Bool) {C : List (ℕ × ℕ)} (hW : bitDecode W = some C) :
-    anyF forRaw v W = hasPos C (decodeNat v) :=
-  anyF_decode hW fun p _ hp => forRaw_eq v p hp
-
-private theorem cycRaw₃_eq (c x y r : List Bool) {e : ℕ × ℕ} (hr : bitDecode r = some e) :
-    cycRaw₃ (delimit c ++ (delimit x ++ y)) r =
-      (!decide (e.1 = decodeNat c) || cyclic (decodeNat x) (decodeNat y) e.2) := by
-  simp only [cycRaw₃, firstFrame_delimit, afterFrame_delimit, forRaw_eq c r hr, cyclicRaw,
-    cyclic, decodeNat_eq_of_decode (decode_pair_fields hr).2]
-
-private theorem cycRaw₂_eq (W bc x q : List Bool) {C : List (ℕ × ℕ)} {b c : ℕ} {e : ℕ × ℕ}
-    (hW : bitDecode W = some C) (hbc : bitDecode bc = some (b, c)) (hq : bitDecode q = some e) :
-    cycRaw₂ (delimit W ++ (delimit bc ++ x)) q =
-      (!decide (e.1 = b) || C.all fun r => !decide (r.1 = c) || cyclic (decodeNat x) e.2 r.2) := by
-  obtain ⟨hb, hc⟩ := decode_pair_fields hbc
-  simp only [cycRaw₂, firstFrame_delimit, afterFrame_delimit, forRaw_eq _ q hq,
-    decodeNat_eq_of_decode hb]
-  rw [allF_decode hW (fun r f hr => by
-    rw [cycRaw₃_eq _ x _ r hr, decodeNat_eq_of_decode hc, decodeNat_eq_of_decode
-      (decode_pair_fields hq).2])]
-
-private theorem cycRaw₁_eq (W t p : List Bool) {C : List (ℕ × ℕ)} {tr : ℕ × ℕ × ℕ}
-    {e : ℕ × ℕ} (hW : bitDecode W = some C) (ht : bitDecode t = some tr)
-    (hp : bitDecode p = some e) :
-    cycRaw₁ (delimit W ++ t) p =
-      (!decide (e.1 = tr.1) || C.all fun q => !decide (q.1 = tr.2.1) ||
-        C.all fun r => !decide (r.1 = tr.2.2) || cyclic e.2 q.2 r.2) := by
-  obtain ⟨ht₁, ht₂⟩ := decode_pair_fields ht
-  simp only [cycRaw₁, firstFrame_delimit, afterFrame_delimit, forRaw_eq _ p hp,
-    decodeNat_eq_of_decode ht₁]
-  rw [allF_decode hW (fun q f hq => by
-    rw [cycRaw₂_eq W _ _ q hW ht₂ hq, decodeNat_eq_of_decode (decode_pair_fields hp).2])]
-
-private theorem tripleRaw_eq (N W t : List Bool) {C : List (ℕ × ℕ)} {tr : ℕ × ℕ × ℕ}
-    (hW : bitDecode W = some C) (ht : bitDecode t = some tr) :
-    tripleRaw (delimit N ++ W) t = tripleOk (decodeNat N) C tr := by
-  obtain ⟨ht₁, ht₂⟩ := decode_pair_fields ht
-  obtain ⟨ht₂₁, ht₂₂⟩ := decode_pair_fields ht₂
-  simp only [tripleRaw, tripleOk, distinctBelowRaw, distinctBelow, firstFrame_delimit,
-    afterFrame_delimit, anyF_forRaw_eq _ W hW, decodeNat_eq_of_decode ht₁,
-    decodeNat_eq_of_decode ht₂₁, decodeNat_eq_of_decode ht₂₂]
-  rw [allF_decode hW (fun p e hp => cycRaw₁_eq W t p hW ht hp)]
-  rfl
-
-/-- On a decoded instance and certificate, the raw check is the check. -/
-private theorem checkRaw_eq {x w : List Bool} {i : CyclicOrderingInstance} {C : List (ℕ × ℕ)}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some C) : checkRaw x w = check i C := by
-  obtain ⟨n, T⟩ := i
-  obtain ⟨hN, hT⟩ := decode_pair_fields hx
-  simp only [checkRaw, check]
-  rw [allF_decode hT (fun t tr ht => tripleRaw_eq _ w t hw ht), decodeNat_eq_of_decode hN]
-
--- Adapted from the private `verify_of_decode` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem verify_of_decode {x w : List Bool} {i : CyclicOrderingInstance} {C : List (ℕ × ℕ)}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some C) : verify (x, w) = check i C := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyCyclicRaw {x y z : List Bool → List Bool} (hx : IsPolyTime x)
-    (hy : IsPolyTime y) (hz : IsPolyTime z) : IsPolyTime fun s => cyclicRaw (x s) (y s) (z s) :=
-  combine Bool.or (combine Bool.or (combine Bool.and (polyNatLt hx hy) (polyNatLt hy hz))
-    (combine Bool.and (polyNatLt hy hz) (polyNatLt hz hx)))
-    (combine Bool.and (polyNatLt hz hx) (polyNatLt hx hy))
-
-private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
-    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have polyForRaw {v p : List Bool → List Bool} (hv : IsPolyTime v) (hp : IsPolyTime p) :
-      IsPolyTime fun s => forRaw (v s) (p s) :=
-    polyNatEq (hp.comp hF) hv
-  -- In each loop step `s`, the context is `firstFrame s` and the frame is `afterFrame s`.
-  have hFF := hF.comp hF
-  have hFA := hF.comp hA
-  have hFAF := hFA.comp hF
-  have hFAA := hFA.comp hA
-  have hAA := hA.comp hA
-  have h₃ : IsPolyTime fun s => cycRaw₃ (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyForRaw hFF hA)) (polyCyclicRaw hFAF hFAA hAA)
-  have h₂ : IsPolyTime fun s => cycRaw₂ (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyForRaw (hFAF.comp hF) hA))
-      (polyAllF h₃ (polyPack (hFAF.comp hA) (polyPack hFAA hAA)) hFF)
-  have h₁ : IsPolyTime fun s => cycRaw₁ (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyForRaw hFAF hA))
-      (polyAllF h₂ (polyPack hFF (polyPack hFAA hAA)) hFF)
-  have ha := hA.comp hF
-  have hb := (hA.comp hA).comp hF
-  have hc := (hA.comp hA).comp hA
-  have hN := hF.comp hF
-  have hok : IsPolyTime fun s => distinctBelowRaw (firstFrame (firstFrame s)) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (polyNatLt ha hN) (polyNatLt hb hN)) (polyNatLt hc hN)) (polyNotB (polyNatEq ha hb)))
-      (polyNotB (polyNatEq ha hc))) (polyNotB (polyNatEq hb hc))
-  have hFor : IsPolyTime fun s => forRaw (firstFrame s) (afterFrame s) := polyForRaw hF hA
-  have hT : IsPolyTime fun s => tripleRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and hok
-      (polyAnyF hFor ha hFA)) (polyAnyF hFor hb hFA)) (polyAnyF hFor hc hFA))
-      (polyAllF h₁ (polyPack hFA hA) hFA)
-  exact polyAllF hT (polyPack (hX.comp hF) hW) (hX.comp hA)
-
--- Adapted from the private `polyVerify` of `ConjunctiveBooleanQueryMemNP.lean`.
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have hX := polyFirstFrame.comp hu
-  have hW := polyAfterFrame.comp hu
-  have hinst : PolyDecodable CyclicOrderingInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have hcert : PolyDecodable (List (ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
-
-/-! ### The certificate is short -/
-
-private theorem length_certificateOf {n : ℕ} (T : List (ℕ × ℕ × ℕ)) (f : Fin n → Fin n) :
-    (certificateOf T f).length = 3 * T.length := by
-  simp [certificateOf, List.length_flatMap, mul_comm]
-
--- Adapted from the private `length_certificateOf_le_of_decode` of
--- `ConjunctiveBooleanQueryMemNP.lean`.
-/-- **The certificate is short.** The certificate of a map on the elements of a well-formed
-instance has at most `27 (|x| + 1)²` bits on an encoding `x` of the instance. -/
-private theorem length_certificateOf_le {x : List Bool} {i : CyclicOrderingInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (f : Fin i.1 → Fin i.1) :
-    (bitEncode (certificateOf i.2 f)).length ≤ 27 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, T⟩ := i
-  obtain ⟨Np, Tp, rfl, hNp, hTp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have hT : T.length ≤ Tp.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hTp
-  -- The binary length of `n` is at most one more than the length of its raw form `Np`.
-  have hsn : n.size ≤ Np.length + 1 := decodeNat_eq_of_decode hNp ▸ size_decodeNat_le Np
-  have hsize : ∀ p ∈ certificateOf T f, p.1.size ≤ n.size ∧ p.2.size ≤ n.size := by
-    intro p hp
-    obtain ⟨hp₂, t, ht, hv⟩ := mem_certificateOf hp
-    obtain ⟨han, hbn, hcn, -⟩ := hw t ht
-    have hvn : p.1 < n := by
-      rcases hv with h | h | h <;> rw [h] <;> assumption
-    have hpos : posBy f p.1 < n := by
-      simp only [posBy, hvn, dite_true]
-      exact (f _).isLt
-    exact ⟨Nat.size_le_size hvn.le, hp₂ ▸ Nat.size_le_size hpos.le⟩
-  have hl := length_encode_loads_le (certificateOf T f) n.size hsize
-  rw [length_certificateOf] at hl
-  simp only [List.length_append, length_delimit]
-  have h₁ : 3 * T.length * (6 * n.size + 3) ≤ 3 * Tp.length * (6 * (Np.length + 1) + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith
-
-/-! ### CYCLIC ORDERING belongs to NP -/
-
--- The proof follows that of `conjunctiveBooleanQuery_mem_NP` of
--- `ConjunctiveBooleanQueryMemNP.lean`.
 /-- **CYCLIC ORDERING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem cyclicOrdering_mem_NP :
     cyclicOrderingDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 27 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := CyclicOrderingInstance) x with
-  | none => simp [cyclicOrderingDec, hx, verify]
-  | some i =>
-    simp only [cyclicOrderingDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, f, -, hf⟩
-      refine ⟨bitEncode (certificateOf i.2 f), ?_, ?_⟩
-      · simpa using length_certificateOf_le hx hw f
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hf
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List (ℕ × ℕ)) w with
-      | none => simp [verify, hw] at hv
-      | some C =>
-        rw [verify_of_decode hx hw] at hv
-        exact check_sound hv
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ CyclicOrderingFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat hc)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat hd)))
+    (polyCanonical_list hc) (polyDecodable_list hd) (fun x => ?_) polyCheck
+    (fun _ _ h => check_sound (of_decide_eq_true h)) (9 * Polynomial.X ^ 2) fun i h => ?_
+  · cases hx : bitDecode (α := CyclicOrderingInstance) x <;> simp [cyclicOrderingDec, hx]
+  · obtain ⟨C, hC, hl⟩ := check_complete h.1 h.2
+    exact ⟨C, decide_eq_true hC, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.CyclicOrdering

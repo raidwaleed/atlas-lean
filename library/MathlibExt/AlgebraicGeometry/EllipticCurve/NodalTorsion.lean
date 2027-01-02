@@ -78,11 +78,14 @@ lemma factor_eq {x y : K} (h : W.toAffine.Equation x y) :
   rw [equation_iff, e₁, e₂, e₃, e₄, e₆] at h
   linear_combination h - hd.he - (x - x₀) * hd.hFX - (y - y₀) * hd.hFY - (x - x₀) ^ 2 * hd.hα
 
-lemma not_nonsingular_centre : ¬ W.toAffine.Nonsingular x₀ y₀ := by
+omit hd in
+lemma not_nonsingular_centre
+    (hFX : W.a₁ * y₀ - (3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄) = 0)
+    (hFY : 2 * y₀ + W.a₁ * x₀ + W.a₃ = 0) : ¬ W.toAffine.Nonsingular x₀ y₀ := by
   rw [nonsingular_iff', e₁, e₂, e₃, e₄]
   rintro ⟨-, h | h⟩
-  · exact h hd.hFX
-  · exact h hd.hFY
+  · exact h hFX
+  · exact h hFY
 
 public lemma factors_ne_zero {x y : K} (h : W.toAffine.Nonsingular x y) :
     y - y₀ - α * (x - x₀) ≠ 0 ∧ y - y₀ - (-W.a₁ - α) * (x - x₀) ≠ 0 := by
@@ -96,13 +99,13 @@ public lemma factors_ne_zero {x y : K} (h : W.toAffine.Nonsingular x y) :
     have hx := hx0 hfac hu
     have hy : y = y₀ := by rw [hx, sub_self, mul_zero, sub_zero, sub_eq_zero] at hu; exact hu
     subst hx; subst hy
-    exact not_nonsingular_centre hd h
+    exact not_nonsingular_centre hd.hFX hd.hFY h
   · intro hu
     rw [mul_comm] at hfac
     have hx := hx0 hfac hu
     have hy : y = y₀ := by rw [hx, sub_self, mul_zero, sub_zero, sub_eq_zero] at hu; exact hu
     subst hx; subst hy
-    exact not_nonsingular_centre hd h
+    exact not_nonsingular_centre hd.hFX hd.hFY h
 
 public lemma eq_zero_of_tc_eq_one (hαβ : α ≠ -W.a₁ - α) (P : W.toAffine.Point)
     (hP : tc W x₀ y₀ α P = 1) : P = 0 := by
@@ -226,8 +229,7 @@ end Group
 omit hd in
 lemma exists_frame {k : Type*} [Field k] (W : WeierstrassCurve k) (x₀ y₀ : k)
     (he : W.toAffine.Equation x₀ y₀) (hs : ¬ W.toAffine.Nonsingular x₀ y₀)
-    (hnode : W.b₂ + 12 * x₀ ≠ 0) {K : Type*} [Field K] [IsAlgClosed K] (f : k →+* K)
-    (hf : Function.Injective f) :
+    (hnode : W.b₂ + 12 * x₀ ≠ 0) {K : Type*} [Field K] [IsAlgClosed K] (f : k →+* K) :
     ∃ α : K, NodalFrame (W.map f) (f x₀) (f y₀) α ∧ α ≠ -(W.map f).a₁ - α := by
   rw [nonsingular_iff'] at hs
   push Not at hs
@@ -258,7 +260,7 @@ lemma exists_frame {k : Type*} [Field k] (W : WeierstrassCurve k) (x₀ y₀ : k
   · intro hαβ
     change α = -f W.a₁ - α at hαβ
     apply hnode
-    apply hf
+    apply f.injective
     rw [_root_.map_add, _root_.map_mul, map_ofNat, _root_.map_zero]
     have h2 : 2 * α + f W.a₁ = 0 := by linear_combination hαβ
     have hb : f W.b₂ = (f W.a₁) ^ 2 + 4 * f W.a₂ := by
@@ -282,7 +284,7 @@ public theorem WeierstrassCurve.Affine.Point.eq_zero_of_prime_smul_eq_zero_of_is
     (P : W.toAffine.Point) (hP : p • P = 0) : P = 0 := by
   classical
   obtain ⟨α, hd, hαβ⟩ := NodalTorsion.exists_frame (K := AlgebraicClosure k) W x₀ y₀ he hs
-    hnode (algebraMap k (AlgebraicClosure k)) (algebraMap k _).injective
+    hnode (algebraMap k (AlgebraicClosure k))
   let φ := Point.map (W' := W.toAffine) (Algebra.ofId k (AlgebraicClosure k))
   have h0 : φ P = 0 := by
     refine NodalTorsion.eq_zero_of_prime_smul_eq_zero (p := p) hd hαβ _ ?_

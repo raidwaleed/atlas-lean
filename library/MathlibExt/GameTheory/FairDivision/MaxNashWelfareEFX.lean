@@ -80,95 +80,85 @@ private theorem value_nonneg' [Fintype γ] [DecidableEq ι] {v : ι → γ → �
     (hv : ∀ i g, 0 ≤ v i g) (A : γ → ι) (i : ι) : 0 ≤ value v A i :=
   Finset.sum_nonneg fun g _ => hv i g
 
-private theorem value_transfer_self [Fintype γ] [DecidableEq γ] [DecidableEq ι]
-    (v : ι → γ → ℝ) {A : γ → ι} {g : γ} {i : ι} (hgi : A g ≠ i) :
-    value v (transfer A g i) i = value v A i + v i g := by
-  have hgAi : g ∉ bundle A i := fun h => hgi (mem_bundle_iff.1 h)
-  unfold value bundleValue
-  rw [bundle_transfer_self A hgi, Finset.sum_insert hgAi, add_comm]
+private theorem bundleValue_erase' (v : ι → γ → ℝ) (i : ι) {S : Finset γ} {g : γ}
+    [DecidableEq γ] (hg : g ∈ S) :
+    bundleValue v i (S.erase g) = bundleValue v i S - v i g :=
+  Finset.sum_erase_eq_sub hg
 
-private theorem value_transfer_owner [Fintype γ] [DecidableEq γ] [DecidableEq ι]
-    (v : ι → γ → ℝ) {A : γ → ι} {g : γ} {i : ι} (hgi : A g ≠ i) :
-    value v (transfer A g i) (A g) = value v A (A g) - v (A g) g := by
-  unfold value bundleValue
-  rw [bundle_transfer_owner A hgi, Finset.sum_erase_eq_sub (mem_bundle_iff.2 rfl)]
+private theorem bundleValue_le_card_mul {v : ι → γ → ℝ} {i : ι} {S : Finset γ} {c : ℝ}
+    (h : ∀ g ∈ S, v i g ≤ c) : bundleValue v i S ≤ S.card * c := by
+  simpa [bundleValue] using Finset.sum_le_sum h
 
-private theorem value_transfer_other [Fintype γ] [DecidableEq γ] [DecidableEq ι]
-    (v : ι → γ → ℝ) {A : γ → ι} {g : γ} {i k : ι} (hki : k ≠ i) (hkg : k ≠ A g) :
-    value v (transfer A g i) k = value v A k := by
-  have hb : bundle (transfer A g i) k = bundle A k := by
-    ext x
-    simp only [mem_bundle_iff, transfer, Function.update_apply]
-    split_ifs with hx
-    · subst hx
-      exact ⟨fun h => (hki h.symm).elim, fun h => (hkg h.symm).elim⟩
-    · rfl
-  unfold value
-  rw [hb]
+private theorem card_mul_le_bundleValue {v : ι → γ → ℝ} {i : ι} {S : Finset γ} {c : ℝ}
+    (h : ∀ g ∈ S, c ≤ v i g) : S.card * c ≤ bundleValue v i S := by
+  simpa [bundleValue] using Finset.sum_le_sum h
+
+/-- Moving a good `g` to an agent `i` adds the value of `g` to that of `i` and removes it from that
+of the previous owner `A g`. -/
+private theorem value_transfer_eq [Fintype γ] [DecidableEq γ] [DecidableEq ι]
+    (v : ι → γ → ℝ) (A : γ → ι) (g : γ) (i k : ι) :
+    value v (transfer A g i) k =
+      value v A k + (if i = k then v k g else 0) - if A g = k then v k g else 0 := by
+  have hself : transfer A g i g = i := Function.update_self ..
+  have hne (x) (hx : x ∈ Finset.univ.erase g) : transfer A g i x = A x :=
+    Function.update_of_ne (Finset.ne_of_mem_erase hx) ..
+  simp only [value, bundleValue, bundle, Finset.sum_filter]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ g), hself,
+    Finset.sum_congr rfl fun x hx => by rw [hne x hx],
+    ← Finset.add_sum_erase _ (fun x => if A x = k then v k x else 0) (Finset.mem_univ g)]
+  ring
 
 variable [Fintype ι] [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι}
 
-/-- At a maximum Nash welfare allocation, no reallocation that changes the values of two agents
-`i` and `j` only makes `i` positive while keeping `j` positive, if `i` was not positive. -/
-private theorem false_of_isMaxNashWelfare (hA : IsMaxNashWelfare v A) (B : γ → ι) {i j : ι}
-    (hother : ∀ k, k ≠ i → k ≠ j → value v B k = value v A k)
-    (hAi : ¬ 0 < value v A i) (hBi : 0 < value v B i) (hAj : 0 < value v A j)
-    (hBj : 0 < value v B j) : False := by
-  have hsub : positiveAgents v A ⊂ positiveAgents v B := by
-    rw [Finset.ssubset_iff_of_subset]
-    · exact ⟨i, (mem_positiveAgents v B i).2 hBi, fun h => hAi ((mem_positiveAgents v A i).1 h)⟩
-    · intro k hk
-      rw [mem_positiveAgents] at hk ⊢
-      by_cases hki : k = i
-      · subst hki
-        exact hBi
-      by_cases hkj : k = j
-      · subst hkj
-        exact hBj
-      rwa [hother k hki hkj]
-  exact absurd (hA B).1 (not_le.2 (Finset.card_lt_card hsub))
+/-- At a maximum Nash welfare allocation with nonnegative values, an agent `i` that values a good
+`g` of another agent `j` positively has positive value, if `j` keeps positive value without `g`. -/
+private theorem value_pos_of_isMaxNashWelfare (hA : IsMaxNashWelfare v A)
+    (hv : ∀ i g, 0 ≤ v i g) {i j : ι} {g : γ} (hg : g ∈ bundle A j) (hij : i ≠ j)
+    (hi : 0 < v i g) (hj : 0 < value v A j - v j g) : 0 < value v A i := by
+  classical
+  obtain rfl := mem_bundle_iff.1 hg
+  have hS : positiveAgents v A = positiveAgents v (transfer A g i) := by
+    refine Finset.eq_of_subset_of_card_le (fun k hk => ?_) (hA _).1
+    rw [mem_positiveAgents] at hk ⊢
+    rw [value_transfer_eq]
+    split_ifs with h1 h2 h2
+    · exact (hij (h1.trans h2.symm)).elim
+    · linarith [hv k g]
+    · subst h2
+      linarith
+    · linarith
+  rw [← mem_positiveAgents, hS, mem_positiveAgents, value_transfer_eq, ite_eq_left rfl,
+    ite_eq_right hij.symm]
+  linarith [value_nonneg' hv A i]
 
-/-- At a maximum Nash welfare allocation, a reallocation that changes the value of one agent `m`
-only, positive before and after, does not increase it. -/
-private theorem value_le_of_isMaxNashWelfare (hA : IsMaxNashWelfare v A) (B : γ → ι) {m : ι}
-    (hother : ∀ k, k ≠ m → value v B k = value v A k) (hAm : 0 < value v A m)
-    (hBm : 0 < value v B m) : value v B m ≤ value v A m := by
-  have hpos : positiveAgents v B = positiveAgents v A := by
-    ext k
-    simp only [mem_positiveAgents]
-    by_cases hkm : k = m
-    · subst hkm
-      simp [hAm, hBm]
-    rw [hother k hkm]
-  have hW := (hA B).2 (by rw [hpos])
-  unfold positiveWelfare at hW
-  rw [hpos] at hW
-  have hmS : m ∈ positiveAgents v A := (mem_positiveAgents v A m).2 hAm
-  rw [← Finset.mul_prod_erase _ _ hmS, ← Finset.mul_prod_erase _ (fun k => value v A k) hmS]
-    at hW
-  have hR : ∏ k ∈ (positiveAgents v A).erase m, value v B k =
-      ∏ k ∈ (positiveAgents v A).erase m, value v A k :=
-    Finset.prod_congr rfl fun k hk => hother k (Finset.mem_erase.1 hk).1
-  have hRpos : 0 < ∏ k ∈ (positiveAgents v A).erase m, value v A k :=
-    Finset.prod_pos fun k hk => (mem_positiveAgents v A k).1 (Finset.mem_erase.1 hk).2
-  rw [hR] at hW
-  exact le_of_mul_le_mul_right hW hRpos
+/-- With nonnegative values, an allocation `B` that gives every agent at least its value under a
+maximum Nash welfare allocation `A` gives no agent more. -/
+private theorem value_le_of_isMaxNashWelfare (hA : IsMaxNashWelfare v A) (hv : ∀ i g, 0 ≤ v i g)
+    {B : γ → ι} (hB : ∀ k, value v A k ≤ value v B k) (m : ι) : value v B m ≤ value v A m := by
+  by_contra! hm
+  have hS : positiveAgents v A = positiveAgents v B :=
+    Finset.eq_of_subset_of_card_le (fun k hk => (mem_positiveAgents v B k).2
+      (((mem_positiveAgents v A k).1 hk).trans_le (hB k))) (hA B).1
+  refine ((hA B).2 (by rw [hS])).not_gt ?_
+  unfold positiveWelfare
+  rw [← hS]
+  exact Finset.prod_lt_prod₀ (fun k hk => (mem_positiveAgents v A k).1 hk) (fun k _ => hB k)
+    ⟨m, hS ▸ (mem_positiveAgents v B m).2 ((value_nonneg' hv A m).trans_lt hm), hm⟩
 
-/-- At a maximum Nash welfare allocation, no reallocation that changes the value of one agent `m`
-only makes `m` positive, if `m` was not positive. -/
-private theorem false_of_isMaxNashWelfare_one (hA : IsMaxNashWelfare v A) (B : γ → ι) {m : ι}
-    (hother : ∀ k, k ≠ m → value v B k = value v A k) (hAm : ¬ 0 < value v A m)
-    (hBm : 0 < value v B m) : False := by
-  have hsub : positiveAgents v A ⊂ positiveAgents v B := by
-    rw [Finset.ssubset_iff_of_subset]
-    · exact ⟨m, (mem_positiveAgents v B m).2 hBm, fun h => hAm ((mem_positiveAgents v A m).1 h)⟩
-    · intro k hk
-      rw [mem_positiveAgents] at hk ⊢
-      by_cases hkm : k = m
-      · subst hkm
-        exact hBm
-      rwa [hother k hkm]
-  exact absurd (hA B).1 (not_le.2 (Finset.card_lt_card hsub))
+/-- At a maximum Nash welfare allocation with nonnegative values, if agent `i` values the bundle of
+`j` without its good `g` more than its own bundle, then `i ≠ j`, and envy-freeness up to one good
+gives a good of `j` that `i` values more than `g`. -/
+private theorem exists_lt_of_isMaxNashWelfare (hA : IsMaxNashWelfare v A)
+    (hv : ∀ i g, 0 ≤ v i g) {i j : ι} {g : γ} (hg : g ∈ bundle A j)
+    (h : value v A i < bundleValue v i (bundle A j) - v i g) :
+    i ≠ j ∧ ∃ g' ∈ bundle A j, v i g < v i g' := by
+  classical
+  refine ⟨?_, ?_⟩
+  · rintro rfl
+    exact h.not_ge (sub_le_self _ (hv i g))
+  · obtain ⟨g', hg', hef⟩ := isEF1_of_isMaxNashWelfare hv hA i j ⟨g, hg⟩
+    rw [bundleValue_erase' v i hg'] at hef
+    exact ⟨g', hg', by linarith⟩
 
 end Moves
 
@@ -177,29 +167,6 @@ end Moves
 section TwoValued
 
 variable {ι γ : Type*}
-
-private theorem bundleValue_erase' (v : ι → γ → ℝ) (i : ι) {S : Finset γ} {g : γ}
-    [DecidableEq γ] (hg : g ∈ S) :
-    bundleValue v i (S.erase g) = bundleValue v i S - v i g := by
-  unfold bundleValue
-  rw [Finset.sum_erase_eq_sub hg]
-
-private theorem bundleValue_le_card_mul {v : ι → γ → ℝ} {i : ι} {S : Finset γ} {c : ℝ}
-    (h : ∀ g ∈ S, v i g ≤ c) : bundleValue v i S ≤ S.card * c := by
-  unfold bundleValue
-  have := Finset.sum_le_sum h
-  simpa [Finset.sum_const, nsmul_eq_mul] using this
-
-private theorem card_mul_le_bundleValue {v : ι → γ → ℝ} {i : ι} {S : Finset γ} {c : ℝ}
-    (h : ∀ g ∈ S, c ≤ v i g) : S.card * c ≤ bundleValue v i S := by
-  unfold bundleValue
-  have := Finset.sum_le_sum h
-  simpa [Finset.sum_const, nsmul_eq_mul] using this
-
-private theorem bundleValue_eq_card_mul {v : ι → γ → ℝ} {i : ι} {S : Finset γ} {c : ℝ}
-    (h : ∀ g ∈ S, v i g = c) : bundleValue v i S = S.card * c := by
-  unfold bundleValue
-  rw [Finset.sum_congr rfl h, Finset.sum_const, nsmul_eq_mul]
 
 /-- **Maximum Nash welfare is EFX for two-valued instances.** Let agents have additive valuations
 `v i` whose values for single goods take two positive values: there are real numbers `0 < a < b`
@@ -216,103 +183,63 @@ theorem isEFX_of_isMaxNashWelfare_of_twoValued [Fintype ι] [Fintype γ] [Decida
     (hv : ∀ i g, v i g = a ∨ v i g = b) {A : γ → ι} (hA : IsMaxNashWelfare v A) :
     IsEFX v A := by
   have hb : 0 < b := ha.trans hab
-  have hva : ∀ i g, a ≤ v i g := fun i g => by
-    rcases hv i g with h | h <;> rw [h]
-    exact hab.le
-  have hvb : ∀ i g, v i g ≤ b := fun i g => by
-    rcases hv i g with h | h <;> rw [h]
-    exact hab.le
-  have hv0 : ∀ i g, 0 ≤ v i g := fun i g => ha.le.trans (hva i g)
+  have hva (i g) : a ≤ v i g := (hv i g).elim Eq.ge fun h => h ▸ hab.le
+  have hvb (i g) : v i g ≤ b := (hv i g).elim (fun h => h ▸ hab.le) Eq.le
+  have hv0 (i g) : 0 ≤ v i g := ha.le.trans (hva i g)
   intro i j g hg
-  by_cases hij : i = j
-  · subst hij
-    rw [bundleValue_erase' v i hg]
-    unfold value
-    linarith [hv0 i g]
-  by_contra hcon
-  push Not at hcon
-  rw [bundleValue_erase' v i hg] at hcon
-  -- EF1 gives a good `g'` whose removal kills the envy, so `v i g < v i g'`
-  obtain ⟨g', hg', hef1⟩ := isEF1_of_isMaxNashWelfare hv0 hA i j ⟨g, hg⟩
-  rw [bundleValue_erase' v i hg'] at hef1
-  have hlt : v i g < v i g' := by linarith
+  rw [bundleValue_erase' v i hg]
+  by_contra! hcon
+  -- EF1 gives a good `g'` with `v i g < v i g'`
+  obtain ⟨hij, g', hg', hlt⟩ := exists_lt_of_isMaxNashWelfare hA hv0 hg hcon
   have hga : v i g = a := (hv i g).resolve_right fun h => by linarith [hvb i g']
   have hgb : v i g' = b := (hv i g').resolve_left fun h => by linarith [hva i g]
-  have hne : g ≠ g' := fun e => by rw [e] at hlt; exact lt_irrefl _ hlt
-  have hAg' : A g' = j := mem_bundle_iff.1 hg'
+  set N : ℝ := (((bundle A j).erase g).card : ℝ) with hN
+  have hcard {h : γ} (hh : h ∈ bundle A j) : (((bundle A j).erase h).card : ℝ) = N := by
+    rw [hN, Finset.card_erase_of_mem hh, Finset.card_erase_of_mem hg]
+  have hN1 : 1 ≤ N := by
+    rw [hN, Nat.one_le_cast]
+    exact Finset.card_pos.2 ⟨g', Finset.mem_erase.2 ⟨fun e => (e ▸ hlt).false, hg'⟩⟩
   -- `j` keeps positive value after losing any single good
-  have hrest : ∀ h ∈ bundle A j, 0 < value v A j - v j h := by
-    intro h hh
-    obtain ⟨h', hh', hne'⟩ : ∃ h' ∈ bundle A j, h' ≠ h := by
-      by_cases e : h = g
-      · exact ⟨g', hg', by rw [e]; exact hne.symm⟩
-      · exact ⟨g, hg, Ne.symm e⟩
-    have e : value v A j - v j h = bundleValue v j ((bundle A j).erase h) :=
-      (bundleValue_erase' v j hh).symm
-    rw [e]
-    exact lt_of_lt_of_le (lt_of_lt_of_le ha (hva j h'))
-      (Finset.single_le_sum (fun x _ => hv0 j x) (Finset.mem_erase.2 ⟨hne', hh'⟩))
-  have hVj : 0 < value v A j := lt_of_lt_of_le (hrest g hg) (by linarith [hv0 j g])
-  -- `i` has positive value, or moving `g'` to `i` would add a positive agent
-  have hgi : A g' ≠ i := by rw [hAg']; exact Ne.symm hij
-  have hVi : 0 < value v A i := by
-    by_contra hi
-    refine false_of_isMaxNashWelfare hA (transfer A g' i) (j := j)
-      (fun k hki hkj => value_transfer_other v hki (by rw [hAg']; exact hkj)) hi ?_ hVj ?_
-    · rw [value_transfer_self v hgi]
-      linarith [value_nonneg' hv0 A i, hva i g']
-    · have e := value_transfer_owner v hgi
-      rw [hAg'] at e
-      rw [e]
-      exact hrest g' hg'
+  have hrest (h) (hh : h ∈ bundle A j) : N * a ≤ value v A j - v j h := by
+    rw [← hcard hh, value, ← bundleValue_erase' v j hh]
+    exact card_mul_le_bundleValue fun x _ => hva j x
+  have hrest' (h) (hh : h ∈ bundle A j) : 0 < value v A j - v j h :=
+    (mul_pos (by linarith) ha).trans_le (hrest h hh)
+  have hVi := value_pos_of_isMaxNashWelfare hA hv0 hg' hij (hgb ▸ hb) (hrest' g' hg')
   -- moving one good from `j` to `i` does not increase their product
-  have hT : ∀ h ∈ bundle A j, (value v A i + v i h) * (value v A j - v j h) ≤
-      value v A i * value v A j := fun h hh => exchange_le hA hv0 hh hij hVi (hrest h hh)
-  -- `i`'s value for `j`'s bundle is at most `a + (|A j| - 1) b`
-  have hcard : ((bundle A j).card : ℝ) = ((bundle A j).erase g).card + 1 := by
-    rw [← Finset.card_erase_add_one hg]
-    push_cast
-    ring
-  have hviS : bundleValue v i (bundle A j) ≤ a + ((bundle A j).erase g).card * b := by
-    have e := bundleValue_erase' v i hg
-    have hle := bundleValue_le_card_mul (v := v) (i := i) (S := (bundle A j).erase g) (c := b)
-      fun x _ => hvb i x
-    linarith
+  have hT (h) (hh : h ∈ bundle A j) := exchange_le hA hv0 hh hij hVi (hrest' h hh)
+  -- `i`'s value for `j`'s bundle without `g` is at most `(|A j| - 1) b`
+  have hviS : bundleValue v i (bundle A j) - v i g ≤ N * b := by
+    rw [← bundleValue_erase' v i hg]
+    exact bundleValue_le_card_mul fun x _ => hvb i x
   by_cases hA1 : ∃ g1 ∈ bundle A j, v i g1 = b ∧ v j g1 = a
   · -- `j` holds a good that `i` values at `b` and `j` at `a`
     obtain ⟨g1, hg1, hg1i, hg1j⟩ := hA1
-    -- moving `g1` to `i` increases the product, since `v j (A j) ≥ a |A j|`
-    have hVjge : ((bundle A j).card : ℝ) * a ≤ value v A j :=
-      card_mul_le_bundleValue fun x _ => hva j x
-    have hTg1 := hT g1 hg1
-    rw [hg1i, hg1j] at hTg1
-    rw [hcard] at hVjge
+    have h1 := hT g1 hg1
+    have h2 := hrest g1 hg1
+    rw [hg1i, hg1j] at h1
+    rw [hg1j] at h2
     nlinarith [mul_pos ha hb]
   · push Not at hA1
     by_cases hB1 : ∃ h0 ∈ bundle A j, v i h0 = a ∧ v j h0 = a
     · -- every good of `j` is worth at least as much to `j` as to `i`
       obtain ⟨h0, hh0, hh0i, hh0j⟩ := hB1
-      have hle : bundleValue v i (bundle A j) ≤ value v A j := by
-        unfold value bundleValue
-        refine Finset.sum_le_sum fun h hh => ?_
-        rcases hv i h with hi | hi
-        · rw [hi]
-          exact hva j h
-        · rw [hi]
-          exact ((hv j h).resolve_left (hA1 h hh hi)).ge
+      have hle : bundleValue v i (bundle A j) ≤ value v A j := Finset.sum_le_sum fun h hh =>
+        (hv i h).elim (fun hi => hi ▸ hva j h) fun hi =>
+          hi.trans_le ((hv j h).resolve_left (hA1 h hh hi)).ge
       have hT0 := hT h0 hh0
       rw [hh0i, hh0j] at hT0
       nlinarith
     · -- `j` values every good of its bundle at `b`
       push Not at hB1
-      have hjb : ∀ h ∈ bundle A j, v j h = b := fun h hh => by
-        rcases hv i h with hi | hi
-        · exact (hv j h).resolve_left (hB1 h hh hi)
-        · exact (hv j h).resolve_left (hA1 h hh hi)
-      have hVjEq : value v A j = (bundle A j).card * b := bundleValue_eq_card_mul hjb
-      have hTg' := hT g' hg'
-      rw [hgb, hjb g' hg'] at hTg'
-      rw [hcard] at hVjEq
+      have hjb (h) (hh : h ∈ bundle A j) : v j h = b :=
+        (hv j h).resolve_left ((hv i h).elim (hB1 h hh) (hA1 h hh))
+      have h1 := hT g' hg'
+      have h2 : N * b ≤ value v A j - v j g' := by
+        rw [← hcard hg', value, ← bundleValue_erase' v j hg']
+        exact card_mul_le_bundleValue fun x hx => (hjb x (Finset.mem_of_mem_erase hx)).ge
+      rw [hgb, hjb g' hg'] at h1
+      rw [hjb g' hg'] at h2
       nlinarith
 
 end TwoValued
@@ -324,90 +251,58 @@ section Binary
 variable {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq ι] [DecidableEq γ]
 
 /-- In a maximum Nash welfare allocation of goods that some agent values positively, with
-values in `{0, 1}`, every agent values each good of its own bundle at `1`, and the allocation is
-envy-free up to any good. -/
-private theorem binary_bundle_and_isEFX {v : ι → γ → ℝ} (hv : ∀ i g, v i g = 0 ∨ v i g = 1)
+values in `{0, 1}`, the value of every agent is the number of goods in its bundle, and the
+allocation is envy-free up to any good. -/
+private theorem binary_value_and_isEFX {v : ι → γ → ℝ} (hv : ∀ i g, v i g = 0 ∨ v i g = 1)
     (hpos : ∀ g, ∃ i, 0 < v i g) {B : γ → ι} (hB : IsMaxNashWelfare v B) :
-    (∀ l, ∀ p ∈ bundle B l, v l p = 1) ∧ IsEFX v B := by
-  have hv0 : ∀ i g, 0 ≤ v i g := fun i g => by
-    rcases hv i g with h | h <;> rw [h]
-    exact zero_le_one
-  have hv1 : ∀ i g, v i g ≤ 1 := fun i g => by
-    rcases hv i g with h | h <;> rw [h]
-    exact zero_le_one
+    (∀ l, value v B l = (bundle B l).card) ∧ IsEFX v B := by
+  have hv0 (i g) : 0 ≤ v i g := (hv i g).elim Eq.ge fun h => h ▸ zero_le_one
+  have hv1 (i g) : v i g ≤ 1 := (hv i g).elim (fun h => h ▸ zero_le_one) Eq.le
   -- each agent values every good of its bundle at `1`
-  have hown : ∀ l, ∀ p ∈ bundle B l, v l p = 1 := by
-    intro l p hp
+  have hown (l) (p) (hp : p ∈ bundle B l) : v l p = 1 := by
     by_contra hp1
     have hp0 : v l p = 0 := (hv l p).resolve_right hp1
     obtain ⟨m, hm⟩ := hpos p
-    have hm1 : v m p = 1 := (hv m p).resolve_left hm.ne'
-    have hBp : B p = l := mem_bundle_iff.1 hp
-    have hml : m ≠ l := fun e => by rw [e, hp0] at hm; exact lt_irrefl 0 hm
-    have hpm : B p ≠ m := by rw [hBp]; exact Ne.symm hml
-    have hother : ∀ k, k ≠ m → value v (transfer B p m) k = value v B k := by
-      intro k hkm
-      by_cases hkl : k = l
-      · subst hkl
-        have e := value_transfer_owner v hpm
-        rw [hBp] at e
-        rw [e, hp0, sub_zero]
-      · exact value_transfer_other v hkm (by rw [hBp]; exact hkl)
-    have hnew : value v (transfer B p m) m = value v B m + 1 := by
-      rw [value_transfer_self v hpm, hm1]
-    by_cases hBm : 0 < value v B m
-    · have := value_le_of_isMaxNashWelfare hB (transfer B p m) hother hBm (by linarith)
+    have hml : m ≠ l := fun e => hm.ne' (e ▸ hp0)
+    have h := value_le_of_isMaxNashWelfare hB hv0 (B := transfer B p m) (fun k => ?_) m
+    · rw [value_transfer_eq, ite_eq_left rfl, mem_bundle_iff.1 hp, ite_eq_right hml.symm] at h
       linarith
-    · exact false_of_isMaxNashWelfare_one hB (transfer B p m) hother hBm
-        (by linarith [value_nonneg' hv0 B m])
-  refine ⟨hown, ?_⟩
-  have hcardval : ∀ l, value v B l = (bundle B l).card := fun l => by
-    rw [value, bundleValue_eq_card_mul (hown l), mul_one]
-  intro i j p hp
-  by_cases hij : i = j
-  · subst hij
-    rw [bundleValue_erase' v i hp]
-    unfold value
-    linarith [hv0 i p]
-  by_contra hcon
-  push Not at hcon
-  rw [bundleValue_erase' v i hp] at hcon
-  obtain ⟨p', hp', hef1⟩ := isEF1_of_isMaxNashWelfare hv0 hB i j ⟨p, hp⟩
-  rw [bundleValue_erase' v i hp'] at hef1
-  have hlt : v i p < v i p' := by linarith
-  have hp0 : v i p = 0 := (hv i p).resolve_right fun h => by linarith [hv1 i p']
+    · rw [value_transfer_eq, mem_bundle_iff.1 hp]
+      split_ifs with h1 h2 h2
+      · linarith
+      · linarith [hv0 k p]
+      · rw [← h2, hp0, add_zero, sub_zero]
+      · rw [add_zero, sub_zero]
+  have hcard (l) : value v B l = (bundle B l).card := by
+    simp [value, bundleValue, Finset.sum_congr rfl (hown l)]
+  refine ⟨hcard, fun i j p hp => ?_⟩
+  rw [bundleValue_erase' v i hp]
+  by_contra! hcon
+  obtain ⟨hij, p', hp', hlt⟩ := exists_lt_of_isMaxNashWelfare hB hv0 hp hcon
   have hp'1 : v i p' = 1 := (hv i p').resolve_left fun h => by linarith [hv0 i p]
-  -- `i` values `j`'s bundle at most `|B j| - 1`, so `|B i| + 1 < |B j|`
-  have hle : bundleValue v i (bundle B j) ≤ ((bundle B j).erase p).card := by
-    have e := bundleValue_erase' v i hp
-    have := bundleValue_le_card_mul (v := v) (i := i) (S := (bundle B j).erase p) (c := 1)
-      fun x _ => hv1 i x
-    linarith
-  have hcard : ((bundle B j).card : ℝ) = ((bundle B j).erase p).card + 1 := by
-    rw [← Finset.card_erase_add_one hp]
-    push_cast
-    ring
-  have hVj : value v B j = ((bundle B j).erase p).card + 1 := by rw [hcardval, hcard]
-  have hgap : value v B i + 1 < value v B j := by linarith
-  have hBp' : B p' = j := mem_bundle_iff.1 hp'
-  have hp'i : B p' ≠ i := by rw [hBp']; exact Ne.symm hij
-  have hjp' : v j p' = 1 := hown j p' hp'
+  have hle : bundleValue v i (bundle B j) - v i p ≤ value v B j - 1 := by
+    rw [← bundleValue_erase' v i hp, hcard, ← Finset.card_erase_add_one hp, Nat.cast_add_one,
+      add_sub_cancel_right]
+    simpa using bundleValue_le_card_mul (c := 1) fun x _ => hv1 i x
   have hrest : 0 < value v B j - v j p' := by
-    rw [hjp']
-    linarith [value_nonneg' hv0 B i]
-  by_cases hVi : 0 < value v B i
-  · have hT := exchange_le hB hv0 hp' hij hVi hrest
-    rw [hp'1, hjp'] at hT
-    nlinarith
-  · refine false_of_isMaxNashWelfare hB (transfer B p' i) (j := j)
-      (fun k hki hkj => value_transfer_other v hki (by rw [hBp']; exact hkj)) hVi ?_ ?_ ?_
-    · rw [value_transfer_self v hp'i, hp'1]
-      linarith [value_nonneg' hv0 B i]
-    · linarith [value_nonneg' hv0 B i]
-    · have e := value_transfer_owner v hp'i
-      rw [hBp'] at e
-      rw [e]
-      exact hrest
+    linarith [value_nonneg' hv0 B i, hown j p' hp']
+  have hT := exchange_le hB hv0 hp' hij
+    (value_pos_of_isMaxNashWelfare hB hv0 hp' hij (hp'1 ▸ one_pos) hrest) hrest
+  rw [hp'1, hown j p' hp'] at hT
+  linarith
+
+omit [Fintype ι] [DecidableEq γ] in
+/-- If all agents value the goods outside `p` at `0`, an allocation of the goods in `p`, completed
+by giving the other goods to `k`, has the same bundle values. -/
+private theorem bundleValue_extend {p : γ → Prop} [DecidablePred p] {v : ι → γ → ℝ}
+    (hv : ∀ m g, ¬ p g → v m g = 0) (B : {g // p g} → ι) (k m j : ι) :
+    bundleValue v m (bundle (fun g => if h : p g then B ⟨g, h⟩ else k) j) =
+      bundleValue (fun i (g : {g // p g}) => v i g) m (bundle B j) := by
+  unfold bundleValue bundle
+  rw [Finset.sum_filter, Finset.sum_filter, ← Fintype.sum_subtype_add_sum_subtype p,
+    Finset.sum_eq_zero (s := (Finset.univ : Finset {g // ¬ p g}))
+      fun g _ => by rw [hv m g g.2, ite_self], add_zero]
+  exact Finset.sum_congr rfl fun g _ => by simp only [dite_eq_left g.2]
 
 open Classical in
 /-- **Binary maximum Nash welfare is EFX when all-zero goods go to an agent of least value.**
@@ -428,50 +323,26 @@ theorem isEFX_of_binary_of_zeroGoods_to_least {v : ι → γ → ℝ}
     (hk : ∀ i, value (fun i (g : {g : γ // ∃ i, 0 < v i g}) => v i g) B k ≤
       value (fun i (g : {g : γ // ∃ i, 0 < v i g}) => v i g) B i) :
     IsEFX v (fun g => if h : ∃ i, 0 < v i g then B ⟨g, h⟩ else k) := by
-  set w : ι → {g : γ // ∃ i, 0 < v i g} → ℝ := fun i g => v i g with hw
-  set A : γ → ι := fun g => if h : ∃ i, 0 < v i g then B ⟨g, h⟩ else k with hA
-  have hwv : ∀ i g, w i g = 0 ∨ w i g = 1 := fun i g => hv i g
-  have hwpos : ∀ g, ∃ i, 0 < w i g := fun g => g.2
-  obtain ⟨hown, hefx⟩ := binary_bundle_and_isEFX hwv hwpos hB
-  have hzero : ∀ m g, ¬ (∃ i, 0 < v i g) → v m g = 0 := fun m g hg =>
-    (hv m g).resolve_right fun h => hg ⟨m, by rw [h]; exact zero_lt_one⟩
-  have hApos : ∀ g (h : ∃ i, 0 < v i g), A g = B ⟨g, h⟩ := fun g h => by simp [hA, h]
-  -- an agent's value for a bundle of `A` is its value for the matching bundle of `B`
-  have hval : ∀ m j, bundleValue v m (bundle A j) = bundleValue w m (bundle B j) := by
-    intro m j
-    unfold bundleValue bundle
-    rw [Finset.sum_filter, Finset.sum_filter,
-      ← Fintype.sum_subtype_add_sum_subtype (fun g => ∃ i, 0 < v i g)]
-    have h2 : ∑ g : {g : γ // ¬ ∃ i, 0 < v i g}, (if A g = j then v m g else 0) = 0 :=
-      Finset.sum_eq_zero fun g _ => by simp [hzero m g g.2]
-    rw [h2, add_zero]
-    refine Finset.sum_congr rfl fun g _ => ?_
-    rw [hApos g g.2]
-  have hvalA : ∀ m, value v A m = value w B m := fun m => hval m m
+  have hzero (m g) (hg : ¬ ∃ i, 0 < v i g) : v m g = 0 :=
+    (hv m g).resolve_right fun h => hg ⟨m, h ▸ one_pos⟩
+  obtain ⟨hcard, hefx⟩ := binary_value_and_isEFX
+    (v := fun i (g : {g : γ // ∃ i, 0 < v i g}) => v i g) (fun i g => hv i g) (fun g => g.2) hB
   intro i j g hg
+  rw [bundleValue_erase' v i hg, value, bundleValue_extend hzero, bundleValue_extend hzero]
   rw [mem_bundle_iff] at hg
-  rw [bundleValue_erase' v i (mem_bundle_iff.2 hg), hval, hvalA]
   by_cases hgp : ∃ i, 0 < v i g
   · -- a good valued positively by some agent
-    have hpB : (⟨g, hgp⟩ : {g : γ // ∃ i, 0 < v i g}) ∈ bundle B j := by
-      rw [mem_bundle_iff, ← hApos g hgp]
-      exact hg
-    have h := hefx i j ⟨g, hgp⟩ hpB
-    rw [bundleValue_erase' w i hpB] at h
-    exact h
+    rw [dite_eq_left hgp] at hg
+    have h := hefx i j ⟨g, hgp⟩ (mem_bundle_iff.2 hg)
+    rwa [bundleValue_erase' _ i (mem_bundle_iff.2 hg)] at h
   · -- a good valued `0` by everyone, which went to `k`
-    have hjk : j = k := by
-      rw [← hg]
-      simp [hA, hgp]
-    subst hjk
+    rw [dite_eq_right hgp] at hg
+    subst hg
     rw [hzero i g hgp, sub_zero]
-    have h1 : bundleValue w i (bundle B j) ≤ (bundle B j).card :=
-      (bundleValue_le_card_mul (c := 1) fun x _ => by
-        rcases hwv i x with h | h <;> rw [h]
-        exact zero_le_one).trans (by rw [mul_one])
-    have h2 : value w B j = (bundle B j).card := by
-      rw [value, bundleValue_eq_card_mul (hown j), mul_one]
-    linarith [hk i]
+    refine le_trans ?_ ((hcard k).ge.trans (hk i))
+    simpa using bundleValue_le_card_mul (c := 1) (S := bundle B k)
+      (v := fun i (g : {g : γ // ∃ i, 0 < v i g}) => v i g) (i := i)
+      fun x _ => (hv i x).elim (fun h => h.trans_le zero_le_one) Eq.le
 
 end Binary
 
@@ -487,26 +358,6 @@ private noncomputable def exValues : Fin 3 → Fin 4 → ℝ :=
 private theorem exValues_binary : ∀ i g, exValues i g = 0 ∨ exValues i g = 1 := by
   intro i g
   fin_cases i <;> fin_cases g <;> simp [exValues]
-
-private theorem exValues_nonneg : ∀ i g, 0 ≤ exValues i g := fun i g => by
-  rcases exValues_binary i g with h | h <;> rw [h]
-  norm_num
-
-private theorem exValues_pos_iff (g : Fin 4) : (∃ i, 0 < exValues i g) ↔ g ≠ 3 := by
-  fin_cases g <;> simp [exValues, Fin.exists_fin_succ]
-
-/-- An agent's value for a bundle is at most its value for all the goods. -/
-private theorem value_le_sum {ι γ : Type*} [Fintype γ] [DecidableEq ι] {v : ι → γ → ℝ}
-    (hv : ∀ i g, 0 ≤ v i g) (A : γ → ι) (i : ι) : value v A i ≤ ∑ g, v i g :=
-  Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) fun g _ _ => hv i g
-
-/-- An agent with positive value holds a good it values positively. -/
-private theorem exists_pos_of_value_pos {ι γ : Type*} [Fintype γ] [DecidableEq ι]
-    {v : ι → γ → ℝ} {A : γ → ι} {i : ι} (h : 0 < value v A i) :
-    ∃ g ∈ bundle A i, 0 < v i g := by
-  have h' : ∑ _g ∈ bundle A i, (0 : ℝ) < ∑ g ∈ bundle A i, v i g := by
-    simpa [value, bundleValue] using h
-  exact Finset.exists_lt_of_sum_lt h'
 
 open Classical in
 /-- **Giving the all-zero goods to an agent of larger value can break EFX.** There are three
@@ -526,137 +377,63 @@ theorem exists_not_isEFX_of_zeroGoods_to_larger :
       (∃ i, value (fun i (g : {g : Fin 4 // ∃ i, 0 < v i g}) => v i g) B i <
         value (fun i (g : {g : Fin 4 // ∃ i, 0 < v i g}) => v i g) B k) ∧
       ¬ IsEFX v (fun g => if h : ∃ i, 0 < v i g then B ⟨g, h⟩ else k) := by
-  have h0 : ∃ i, 0 < exValues i 0 := (exValues_pos_iff 0).2 (by decide)
-  have h1 : ∃ i, 0 < exValues i 1 := (exValues_pos_iff 1).2 (by decide)
-  have h2 : ∃ i, 0 < exValues i 2 := (exValues_pos_iff 2).2 (by decide)
-  have h3 : ¬ ∃ i, 0 < exValues i 3 := fun h => (exValues_pos_iff 3).1 h rfl
-  set P := {g : Fin 4 // ∃ i, 0 < exValues i g}
-  set w : Fin 3 → P → ℝ := fun i g => exValues i g with hw
-  have hw0 : ∀ i g, 0 ≤ w i g := fun i g => exValues_nonneg i g
-  let B : P → Fin 3 := fun g => if g.1 = 0 then 0 else 2
-  -- totals: each agent's value for all the positively valued goods
-  have htot : ∀ i, ∑ g : P, w i g ≤ ∑ g : Fin 4, exValues i g := by
-    intro i
-    rw [← Finset.sum_subtype (Finset.univ.filter fun g => ∃ i, 0 < exValues i g)
-      (by simp) (exValues i)]
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
-      fun g _ _ => exValues_nonneg i g
-  have ht0 : ∑ g : Fin 4, exValues 0 g = 1 := by simp [Fin.sum_univ_four, exValues]
-  have ht1 : ∑ g : Fin 4, exValues 1 g = 1 := by simp [Fin.sum_univ_four, exValues]
-  have ht2 : ∑ g : Fin 4, exValues 2 g = 2 := by
-    simp [Fin.sum_univ_four, exValues]
-    norm_num
-  -- agents `0` and `1` value only good `0`, so they are never both positive
-  have honly : ∀ (i : Fin 3) (g : P), i ≠ 2 → 0 < w i g → g = ⟨0, h0⟩ := by
-    intro i g hi hg
-    apply Subtype.ext
-    obtain ⟨g, hgp⟩ := g
-    fin_cases i
-    · fin_cases g <;> simp_all [exValues]
-    · fin_cases g <;> simp_all [exValues]
-    · exact absurd rfl hi
-  have hnot01 : ∀ B' : P → Fin 3, ¬ (0 < value w B' 0 ∧ 0 < value w B' 1) := by
-    rintro B' ⟨hp0, hp1⟩
-    obtain ⟨g, hg, hgpos⟩ := exists_pos_of_value_pos hp0
-    obtain ⟨g', hg', hgpos'⟩ := exists_pos_of_value_pos hp1
-    have e : g = g' := (honly 0 g (by decide) hgpos).trans (honly 1 g' (by decide) hgpos').symm
-    rw [mem_bundle_iff] at hg hg'
-    rw [e] at hg
-    exact absurd (hg.symm.trans hg') (by decide)
-  -- the values under `B`
-  have hB1 : value w B 1 = 0 := by
-    have hb : bundle B 1 = ∅ := by
-      ext g
-      simp only [mem_bundle_iff, Finset.notMem_empty, iff_false, B]
-      split_ifs <;> decide
-    simp [value, hb, bundleValue]
-  have hB0 : 1 ≤ value w B 0 := by
-    have hmem : (⟨0, h0⟩ : P) ∈ bundle B 0 := mem_bundle_iff.2 (by simp [B])
-    have := Finset.single_le_sum (fun g _ => hw0 0 g) hmem
-    simpa [value, bundleValue, hw, exValues] using this
-  have hB2 : 2 ≤ value w B 2 := by
-    have hsub : ({⟨1, h1⟩, ⟨2, h2⟩} : Finset P) ⊆ bundle B 2 := by
-      intro g hg
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hg
-      rcases hg with rfl | rfl <;> exact mem_bundle_iff.2 (by simp [B])
-    have hle := Finset.sum_le_sum_of_subset_of_nonneg hsub fun g _ _ => hw0 2 g
-    have hne : (⟨1, h1⟩ : P) ≠ ⟨2, h2⟩ := fun h => by simpa using congrArg Subtype.val h
-    have hpair : w 2 ⟨1, h1⟩ + w 2 ⟨2, h2⟩ = 2 := by
-      simp [hw, exValues]
-      norm_num
-    rw [Finset.sum_pair hne, hpair] at hle
-    exact hle
-  have m0 : (0 : Fin 3) ∈ positiveAgents w B := (mem_positiveAgents w B 0).2 (by linarith)
-  have m2 : (2 : Fin 3) ∈ positiveAgents w B := (mem_positiveAgents w B 2).2 (by linarith)
-  have n1 : (1 : Fin 3) ∉ positiveAgents w B := by
-    rw [mem_positiveAgents, hB1]
-    exact lt_irrefl 0
-  have hPB : positiveAgents w B = {0, 2} := by
-    ext k
-    fin_cases k <;> simp [m0, m2, n1]
-  have hcardB : (positiveAgents w B).card = 2 := by rw [hPB]; decide
-  have hWB : 2 ≤ positiveWelfare w B := by
-    unfold positiveWelfare
-    rw [hPB, Finset.prod_pair (by decide)]
-    nlinarith
-  refine ⟨exValues, B, 0, exValues_binary, ?_, ⟨1, by rw [hB1]; linarith⟩, ?_⟩
+  have hpos {g : Fin 4} : (∃ i, 0 < exValues i g) ↔ g ≠ 3 := by
+    fin_cases g <;> simp [exValues, Fin.exists_fin_succ]
+  have hzero (m g) (hg : ¬ ∃ i, 0 < exValues i g) : exValues m g = 0 :=
+    (exValues_binary m g).resolve_right fun h => hg ⟨m, h ▸ one_pos⟩
+  set w : Fin 3 → {g : Fin 4 // ∃ i, 0 < exValues i g} → ℝ := fun i g => exValues i g
+  -- the completion of an allocation of the positively valued goods that gives good `3` to agent `0`
+  let E (B : {g : Fin 4 // ∃ i, 0 < exValues i g} → Fin 3) (g : Fin 4) : Fin 3 :=
+    if h : ∃ i, 0 < exValues i g then B ⟨g, h⟩ else 0
+  have hE (B i) : value w B i = value exValues (E B) i := (bundleValue_extend hzero B 0 i i).symm
+  have hval (B) : value w B 0 = (if E B 0 = 0 then 1 else 0) ∧
+      value w B 1 = (if E B 0 = 1 then 1 else 0) ∧
+      value w B 2 = (if E B 1 = 2 then 1 else 0) + (if E B 2 = 2 then 1 else 0) := by
+    rw [hE, hE, hE]
+    simp [value, bundleValue, bundle, Finset.sum_filter, Fin.sum_univ_four, exValues]
+  let B : {g : Fin 4 // ∃ i, 0 < exValues i g} → Fin 3 := fun g => if g.1 = 0 then 0 else 2
+  have hB0 : E B 0 = 0 := dite_eq_left (hpos.2 (by decide))
+  have hB1 : E B 1 = 2 := dite_eq_left (hpos.2 (by decide))
+  have hB2 : E B 2 = 2 := dite_eq_left (hpos.2 (by decide))
+  have hB3 : E B 3 = 0 := dite_eq_right (hpos.not_left.2 rfl)
+  have hw0 : value w B 0 = 1 := by rw [(hval B).1, hB0, ite_eq_left rfl]
+  have hw1 : value w B 1 = 0 := by rw [(hval B).2.1, hB0, ite_eq_right (by decide)]
+  have hw2 : value w B 2 = 2 := by
+    rw [(hval B).2.2, hB1, hB2, ite_eq_left rfl, one_add_one_eq_two]
+  have hcard (B) : (positiveAgents w B).card = (if 0 < value w B 0 then 1 else 0) +
+      ((if 0 < value w B 1 then 1 else 0) + if 0 < value w B 2 then 1 else 0) := by
+    rw [positiveAgents, Finset.card_eq_sum_ones, Finset.sum_filter, Fin.sum_univ_succ,
+      Fin.sum_univ_succ, Fin.sum_univ_one]
+    rfl
+  have hprod (B) : positiveWelfare w B = (if 0 < value w B 0 then value w B 0 else 1) *
+      (if 0 < value w B 1 then value w B 1 else 1) *
+      if 0 < value w B 2 then value w B 2 else 1 := by
+    rw [positiveWelfare, positiveAgents, Finset.prod_filter, Fin.prod_univ_three]
+  refine ⟨exValues, B, 0, exValues_binary, fun B' => ?_, ⟨1, ?_⟩, fun hefx => ?_⟩
   · -- `B` is a maximum Nash welfare allocation
-    intro B'
-    have hsub : positiveAgents w B' ⊆ {1, 2} ∨ positiveAgents w B' ⊆ {0, 2} := by
-      by_cases hz : (0 : Fin 3) ∈ positiveAgents w B'
-      · right
-        have hn1 : (1 : Fin 3) ∉ positiveAgents w B' := fun h1' =>
-          hnot01 B' ⟨(mem_positiveAgents w B' 0).1 hz, (mem_positiveAgents w B' 1).1 h1'⟩
-        intro k hk
-        fin_cases k
-        · simp
-        · exact absurd hk hn1
-        · simp
-      · left
-        intro k hk
-        fin_cases k
-        · exact absurd hk hz
-        · simp
-        · simp
-    have hcard_le : (positiveAgents w B').card ≤ 2 := by
-      rcases hsub with h | h
-      · exact (Finset.card_le_card h).trans (by decide)
-      · exact (Finset.card_le_card h).trans (by decide)
-    refine ⟨hcardB ▸ hcard_le, fun hc => ?_⟩
-    rw [hcardB] at hc
-    have hfac : ∀ k ∈ positiveAgents w B', value w B' k ≤ ∑ g : Fin 4, exValues k g :=
-      fun k _ => (value_le_sum hw0 B' k).trans (htot k)
-    have hprod : positiveWelfare w B' ≤ ∏ k ∈ positiveAgents w B', ∑ g : Fin 4, exValues k g :=
-      Finset.prod_le_prod₀ (fun k _ => value_nonneg' hw0 B' k) hfac
-    refine hprod.trans (le_trans ?_ hWB)
-    rcases hsub with h | h
-    · have he : positiveAgents w B' = {1, 2} :=
-        Finset.eq_of_subset_of_card_le h (by rw [hc]; decide)
-      rw [he, Finset.prod_pair (by decide), ht1, ht2]
-      norm_num
-    · have he : positiveAgents w B' = {0, 2} :=
-        Finset.eq_of_subset_of_card_le h (by rw [hc]; decide)
-      rw [he, Finset.prod_pair (by decide), ht0, ht2]
-      norm_num
+    rw [hcard, hcard B, hprod, hprod B, hw0, hw1, hw2]
+    obtain ⟨h0, h1, h2⟩ := hval B'
+    have h01 : value w B' 0 = 1 ∧ value w B' 1 = 0 ∨
+        value w B' 0 = 0 ∧ (value w B' 1 = 0 ∨ value w B' 1 = 1) := by
+      rw [h0, h1]
+      by_cases h : E B' 0 = 0
+      · exact .inl ⟨ite_eq_left h, ite_eq_right (by rw [h]; decide)⟩
+      · exact .inr ⟨ite_eq_right h, (ite_eq_or_eq ..).symm⟩
+    have h2' : value w B' 2 = 0 ∨ value w B' 2 = 1 ∨ value w B' 2 = 2 := by
+      rw [h2]
+      split_ifs <;> norm_num
+    generalize value w B' 0 = x at *
+    generalize value w B' 1 = y at *
+    generalize value w B' 2 = z at *
+    clear * - h01 h2'
+    obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩ := h01 <;> obtain rfl | rfl | rfl := h2' <;> norm_num
+  · exact (hw1.trans_lt one_pos).trans_eq hw0.symm
   · -- the completion that gives good `3` to agent `0` is not EFX
-    intro hefx
-    set A : Fin 4 → Fin 3 := fun g => if h : ∃ i, 0 < exValues i g then B ⟨g, h⟩ else 0
-      with hA
-    have hA0 : A 0 = 0 := by simp [hA, h0, B]
-    have hA3 : A 3 = 0 := by simp [hA, h3]
-    have hA1 : bundle A 1 = ∅ := by
-      ext g
-      simp only [mem_bundle_iff, Finset.notMem_empty, iff_false, hA, B]
-      split_ifs <;> decide
-    have h3mem : (3 : Fin 4) ∈ bundle A 0 := mem_bundle_iff.2 hA3
-    have hle := hefx 1 0 3 h3mem
-    have hval : value exValues A 1 = 0 := by simp [value, hA1, bundleValue]
-    have h0mem : (0 : Fin 4) ∈ (bundle A 0).erase 3 :=
-      Finset.mem_erase.2 ⟨by decide, mem_bundle_iff.2 hA0⟩
-    have hge : exValues 1 0 ≤ bundleValue exValues 1 ((bundle A 0).erase 3) :=
-      Finset.single_le_sum (fun g _ => exValues_nonneg 1 g) h0mem
-    have h10 : exValues 1 0 = 1 := by simp [exValues]
-    linarith
+    have h := hefx 1 0 3 (mem_bundle_iff.2 hB3)
+    rw [bundleValue_erase' _ _ (mem_bundle_iff.2 hB3)] at h
+    change _ ≤ value exValues (E B) 1 at h
+    rw [← hE, hw1, bundleValue, bundle, Finset.sum_filter, Fin.sum_univ_four] at h
+    norm_num [exValues, hB0] at h
 
 end Counterexample
 

@@ -1,12 +1,12 @@
 # Rooted transitive factors of depth at least k give a k-chessboard
 
-Let $k\in\mathbb N$, including $0$. Let $F_1$ and $F_2$ be rooted unimodal frames with transitive accessibility relations. If each frame has cluster-depth at least $k$, then $F_1\times F_2$ is a [$k$-chessboard](bimodal-chessboards.md). The depth bound counts steps between distinct clusters and allows infinite depth in either factor.
+Let $k\in\mathbb N$, including $0$. Let $F_1$ and $F_2$ be rooted unimodal frames with transitive accessibility relations. If each frame has [cluster-depth](README.md) at least $k$, then $F_1\times F_2$ is a [$k$-chessboard](bimodal-chessboards.md). The depth bound counts steps between distinct clusters and allows infinite depth in either factor.
 
 ## Depends on
 
 - [Point-generated subframes and rooted frames](logics-between-the-commutator-of-s5-and-s5n/point-generated-subframes.md)
 - [Product frames](../frame-2.md)
-- [Products, commutators and cluster-depth](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md): product frames.
 - [Bimodal chessboards](bimodal-chessboards.md)
 
 ## Proof depends on

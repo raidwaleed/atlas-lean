@@ -26,8 +26,8 @@ $c_n=\left(\int_{-\pi}^{\pi}(1+\cos y)^n\,dy\right)^{-1}$ uses ordinary length m
 For $n = 0$ this is the constant kernel $(2\pi)^{-1}$; the source's kernel, defined for a
 positive integer $n$, is the special case $n \ge 1$.
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (§7.1, proof of Theorem 7.3,
-p. 152, (7.7)–(7.8))][hunter2001applied] (not read; unverified). -/
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §7.1, proof
+of Theorem 7.3, p. 152, (7.7)–(7.8) (not read; unverified). -/
 noncomputable def cosinePowerKernel (n : ℕ) (x : T) : ℝ :=
   (∫ y in Set.Icc (-π) π, (1 + cos y) ^ n)⁻¹ * (1 + cos_periodic.lift x) ^ n
 

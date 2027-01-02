@@ -700,25 +700,28 @@ private lemma same4 {a b c d e f g h : Base} (h1 : a = e) (h2 : b = f) (h3 : c =
 private lemma jr (q : Base) : j q = four q 0 0 0 := rfl
 private lemma rr : rGen = four 0 1 0 0 := rfl
 private lemma ss : sGen = four 0 0 1 0 := rfl
+-- `Base` acts on `K` through `algebra`, not coordinatewise as in `QuadraticAlgebra.instSMul`.
+attribute [-instance] QuadraticAlgebra.instSMul in
 /-- The sign changes of r and s as automorphisms of the function field over ℚ(u). -/
-public def flip (b c : Bool) : K ≃ₐ[Base] K where
-  toFun := act b c
-  invFun := act b c
-  left_inv x := by
-    cases x with | mk x y => cases x; cases y; cases b <;> cases c <;> simp [act,scale]
-  right_inv x := by
-    cases x with | mk x y => cases x; cases y; cases b <;> cases c <;> simp [act,scale]
-  map_add' x y := by
-    rw [←coords x,←coords y]; simp only [plus,action]
-    apply same4 <;> cases b <;> cases c <;> simp [scale,add_comm]
-  map_mul' x y := by
-    rw [←coords x,←coords y]; simp only [mult,action]
-    apply same4 <;> cases b <;> cases c <;> simp [scale] <;> ring
-  commutes' q := by change act b c (j q) = j q; rw [jr,action]; cases b <;> cases c <;> simp [scale]
+public def flip (b c : Bool) : K ≃ₐ[Base] K := .ofCommutes
+  { toFun := act b c
+    invFun := act b c
+    left_inv x := by
+      cases x with | mk x y => cases x; cases y; cases b <;> cases c <;> simp [act,scale]
+    right_inv x := by
+      cases x with | mk x y => cases x; cases y; cases b <;> cases c <;> simp [act,scale]
+    map_add' x y := by
+      rw [←coords x,←coords y]; simp only [plus,action]
+      apply same4 <;> cases b <;> cases c <;> simp [scale,add_comm]
+    map_mul' x y := by
+      rw [←coords x,←coords y]; simp only [mult,action]
+      apply same4 <;> cases b <;> cases c <;> simp [scale] <;> ring }
+  fun q ↦ by change act b c (j q) = j q; rw [jr,action]; cases b <;> cases c <;> simp [scale]
 private lemma rels : rGen^2 = j U ∧ sGen^2 = j minusP ∧ (rGen * sGen)^2 = j (U * minusP) := by
   have r : rGen^2 = j U := by rw [rr,sq,mult,jr]; simp
   have s : sGen^2 = j minusP := by rw [ss,sq,mult,jr]; simp
   exact ⟨r,s,by rw [mul_pow,r,s,map_mul]⟩
+attribute [-instance] QuadraticAlgebra.instSMul in
 private lemma thin (g : K ≃ₐ[Base] K) (u : K) (h : g u = u) (v : K)
     (hv : v ∈ IntermediateField.adjoin Base {u}) : g v = v := by
   let L := IntermediateField.adjoin Base ({u}:Set K)

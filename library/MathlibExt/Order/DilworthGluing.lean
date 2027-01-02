@@ -48,22 +48,13 @@ private def rel : A ⊕ B → A ⊕ B → Prop
 
 private lemma trans {x y z} (p : rel h x y) (q : rel h y z) : rel h x z := by
   cases x <;> cases y <;> cases z <;> simp only [rel] at p q ⊢
-  · exact p.trans q
-  · obtain ⟨t, r, s⟩ := q
-    exact ⟨t, p.trans r, s⟩
-  · obtain ⟨u, r, s⟩ := p
-    obtain ⟨v, l, m⟩ := q
-    exact r.trans (le_trans (show u.val ≤ v.val from h.le_iff_le.mp (s.trans l)) m)
-  · obtain ⟨t, r, s⟩ := p
-    exact ⟨t, r, s.trans q⟩
-  · obtain ⟨t, r, s⟩ := p
-    exact ⟨t, r, s.trans q⟩
-  · obtain ⟨u, r, s⟩ := p
-    obtain ⟨v, l, m⟩ := q
-    exact r.trans (le_trans (show (h u).val ≤ (h v).val from h.monotone (s.trans l)) m)
-  · obtain ⟨t, r, s⟩ := q
-    exact ⟨t, p.trans r, s⟩
-  · exact p.trans q
+  all_goals try exact p.trans q
+  all_goals try exact q.imp fun _ ⟨r, s⟩ ↦ ⟨p.trans r, s⟩
+  all_goals try exact p.imp fun _ ⟨r, s⟩ ↦ ⟨r, s.trans q⟩
+  -- Only the two round trips require transporting an inequality across the overlap.
+  all_goals obtain ⟨u, r, s⟩ := p; obtain ⟨v, l, m⟩ := q
+  · exact r.trans (le_trans (show u.val ≤ v.val from h.le_iff_le.mp (s.trans l)) m)
+  · exact r.trans (le_trans (show (h u).val ≤ (h v).val from h.monotone (s.trans l)) m)
 
 private abbrev pre : Preorder (A ⊕ B) where
   le := rel h
@@ -85,10 +76,10 @@ private lemma presentation {A : Type u} {B : Type v} [Lattice A] [Lattice B]
   let a : A ↪o G := OrderEmbedding.ofMapLEIff (fun x ↦ q (.inl x)) (fun _ _ ↦ cmp _ _)
   let b : B ↪o G := OrderEmbedding.ofMapLEIff (fun y ↦ q (.inr y)) (fun _ _ ↦ cmp _ _)
   have cv (x : G) : x ∈ range a ∨ x ∈ range b := by
-    obtain ⟨s, hs⟩ : ∃ s, q s = x := ⟨_, toAntisymmetrization_ofAntisymmetrization _ x⟩
-    cases s with
-    | inl z => exact Or.inl ⟨z, hs⟩
-    | inr z => exact Or.inr ⟨z, hs⟩
+    induction x using Antisymmetrization.ind with
+    | _ s => cases s with
+      | inl z => exact Or.inl ⟨z, rfl⟩
+      | inr z => exact Or.inr ⟨z, rfl⟩
   have lr (x y) : a x ≤ b y ↔ ∃ t : F, x ≤ t.val ∧ (h t).val ≤ y := cmp (.inl x) (.inr y)
   have rl (y x) : b y ≤ a x ↔ ∃ t : F, y ≤ (h t).val ∧ t.val ≤ x := cmp (.inr y) (.inl x)
   have identify (t : F) : a t.val = b (h t).val :=
@@ -112,20 +103,13 @@ private lemma presentation {A : Type u} {B : Type v} [Lattice A] [Lattice B]
       rcases cv x with ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> rcases cv y with ⟨j, rfl⟩ | ⟨j, rfl⟩
       · exact left (a.le_iff_le.mp e)
       · obtain ⟨t, p, s⟩ := (lr _ _).mp e
-        have m := left p
-        rw [identify t] at m
-        exact m.trans (right s)
+        exact (left p).tail (Or.inr ⟨_, j, s, (identify t).symm, rfl⟩)
       · obtain ⟨t, p, s⟩ := (rl _ _).mp e
-        have m := right p
-        rw [← identify] at m
-        exact m.trans (left s)
+        exact (right p).tail (Or.inl ⟨_, j, s, identify t, rfl⟩)
       · exact right (b.le_iff_le.mp e)
-    · have mono : step a b ≤ (· ≤ ·) := by
-        rintro _ _ (⟨p, r, hpr, rfl, rfl⟩ | ⟨p, r, hpr, rfl, rfl⟩)
-        · exact a.monotone hpr
-        · exact b.monotone hpr
-      intro p
-      simpa only [transGen_eq_self] using TransGen.mono mono x y p
+    · refine transGen_minimal (r' := (· ≤ ·)) ?_ x y
+      exact sup_le (map_le_iff_le_onFun.mpr fun _ _ h ↦ a.monotone h)
+        (map_le_iff_le_onFun.mpr fun _ _ h ↦ b.monotone h)
 
 end Order
 
@@ -137,35 +121,32 @@ variable [Lattice A] [Lattice B] [PartialOrder X] (a : A ↪o X) (b : B ↪o X)
 private def cross : Prop := ∀ x ∈ range a, ∀ y ∈ range b, x ≤ y →
   ∃ t, t ∈ range a ∧ t ∈ range b ∧ x ≤ t ∧ t ≤ y
 
-private lemma upperJoin (up : IsUpperSet (range b)) (x y : B) :
-    IsLUB {b x, b y} (b (x ⊔ y)) := by
+/-- An order embedding of a join semilattice into a partial order preserves the join of $x,y$
+if every upper bound of their images dominates an upper bound in the range. -/
+private lemma joinOfInterpolation {S : Type*} [sem : SemilatticeSup S] (f : S ↪o X) (x y : S)
+    (lift : ∀ t, f x ≤ t → f y ≤ t → ∃ s ∈ range f, f x ≤ s ∧ f y ≤ s ∧ s ≤ t) :
+    IsLUB {f x, f y} (f (x ⊔ y)) := by
   simp only [isLUB_iff_le_iff, upperBounds_insert, upperBounds_singleton, mem_inter_iff, mem_Ici]
-  intro t
-  constructor
-  · exact fun h ↦ ⟨(b.monotone le_sup_left).trans h, (b.monotone le_sup_right).trans h⟩
-  · rintro ⟨hx, hy⟩
-    obtain ⟨z, rfl⟩ := up hx (mem_range_self x)
-    exact b.monotone (sup_le (b.le_iff_le.mp hx) (b.le_iff_le.mp hy))
+  refine fun t ↦ ⟨fun h ↦ ⟨(f.monotone le_sup_left).trans h, (f.monotone le_sup_right).trans h⟩, ?_⟩
+  rintro ⟨hx, hy⟩
+  obtain ⟨_, ⟨z, rfl⟩, xz, yz, zt⟩ := lift t hx hy
+  exact (f.monotone (sup_le (f.le_iff_le.mp xz) (f.le_iff_le.mp yz))).trans zt
+
+private lemma upperJoin (up : IsUpperSet (range b)) (x y : B) :
+    IsLUB {b x, b y} (b (x ⊔ y)) :=
+  joinOfInterpolation b x y fun t hx hy ↦ ⟨t, up hx (mem_range_self x), hx, hy, le_rfl⟩
 
 -- Interpolate both comparisons before taking a join in the common ideal.
 private lemma lowerJoin (cv : ∀ t, t ∈ range a ∨ t ∈ range b) (cr : cross a b)
     (closed : ∀ x y, b x ∈ range a → b y ∈ range a → b (x ⊔ y) ∈ range a) (x y : A) :
     IsLUB {a x, a y} (a (x ⊔ y)) := by
-  simp only [isLUB_iff_le_iff, upperBounds_insert, upperBounds_singleton, mem_inter_iff, mem_Ici]
-  intro t
-  constructor
-  · exact fun h ↦ ⟨(a.monotone le_sup_left).trans h, (a.monotone le_sup_right).trans h⟩
-  · rintro ⟨hx, hy⟩
-    have localBound {s} (hs : s ∈ range a) (h₁ : a x ≤ s) (h₂ : a y ≤ s) : a (x ⊔ y) ≤ s := by
-      obtain ⟨p, rfl⟩ := hs
-      exact a.monotone (sup_le (a.le_iff_le.mp h₁) (a.le_iff_le.mp h₂))
-    rcases cv t with ht | ⟨z, rfl⟩
-    · exact localBound ht hx hy
-    obtain ⟨_, hp, ⟨p, rfl⟩, xp, pz⟩ := cr _ (mem_range_self x) _ (mem_range_self z) hx
-    obtain ⟨_, hq, ⟨q, rfl⟩, yq, qz⟩ := cr _ (mem_range_self y) _ (mem_range_self z) hy
-    exact (localBound (closed p q hp hq) (xp.trans (b.monotone le_sup_left))
-      (yq.trans (b.monotone le_sup_right))).trans
-        (b.monotone (sup_le (b.le_iff_le.mp pz) (b.le_iff_le.mp qz)))
+  refine joinOfInterpolation a x y fun t hx hy ↦ ?_
+  rcases cv t with ht | ⟨z, rfl⟩
+  · exact ⟨t, ht, hx, hy, le_rfl⟩
+  obtain ⟨_, hp, ⟨p, rfl⟩, xp, pz⟩ := cr _ (mem_range_self x) _ (mem_range_self z) hx
+  obtain ⟨_, hq, ⟨q, rfl⟩, yq, qz⟩ := cr _ (mem_range_self y) _ (mem_range_self z) hy
+  exact ⟨_, closed p q hp hq, xp.trans (b.monotone le_sup_left), yq.trans (b.monotone le_sup_right),
+    b.monotone (sup_le (b.le_iff_le.mp pz) (b.le_iff_le.mp qz))⟩
 
 private lemma joins (lo : IsLowerSet (range a)) (up : IsUpperSet (range b))
     (cv : ∀ t, t ∈ range a ∨ t ∈ range b) (cr : cross a b)
@@ -238,9 +219,8 @@ private lemma modular (L U : Set X) (lo : IsLowerSet L) (up : IsUpperSet U)
     exact (hs (ofDual z) hz (ofDual y) hy (ofDual x) hx h).symm
   refine ⟨fun {x} y {z} h ↦ ?_⟩
   rcases cv y with hy | hy
-  · obtain ⟨t, ht, hu⟩ := anc
-    have e := upperLaw (X := Xᵒᵈ) U L (fun _ _ h ↦ up h) (fun _ _ h ↦ lo h)
-      (fun v ↦ (cv v).symm) uc lc ⟨t, hu, ht⟩ (dual U mu) (dual L ml) z y x hy h
+  · have e := upperLaw (X := Xᵒᵈ) U L (fun _ _ h ↦ up h) (fun _ _ h ↦ lo h)
+      (fun v ↦ (cv v).symm) uc lc (inter_comm L U ▸ anc) (dual U mu) (dual L ml) z y x hy h
     change (z ⊓ y) ⊔ x = z ⊓ (y ⊔ x) at e
     rw [inf_comm z, sup_comm _ x, inf_comm z, sup_comm y] at e
     exact e.ge
@@ -257,15 +237,11 @@ private lemma assemble [Lattice A] [Lattice B] [IsModularLattice A] [IsModularLa
     (anc : (range a ∩ range b).Nonempty) :
     ∃ l : Lattice X, l.toPartialOrder = po ∧ @IsModularLattice X l := by
   have dc : ∀ v, v ∈ range b.dual ∨ v ∈ range a.dual := fun v ↦ (cv v).symm
-  have dr : cross b.dual a.dual := by
-    intro x hx y hy h
-    obtain ⟨z, l, r, s, t⟩ := cr _ hy _ hx h
-    exact ⟨z, r, l, t, s⟩
+  have dr : cross b.dual a.dual := fun _ hx _ hy h ↦
+    (cr _ hy _ hx h).imp fun _ ⟨l, r, s, t⟩ ↦ ⟨r, l, t, s⟩
   have dl : IsLowerSet (range b.dual) := fun _ _ h ↦ up h
   have du : IsUpperSet (range a.dual) := fun _ _ h ↦ lo h
-  have da : (range b.dual ∩ range a.dual).Nonempty := by
-    obtain ⟨z, h, k⟩ := anc
-    exact ⟨z, k, h⟩
+  have da : (range b.dual ∩ range a.dual).Nonempty := (inter_comm (range a) (range b)) ▸ anc
   choose sup hs using joins a b lo up cv cr cb anc
   choose inf hi using joins b.dual a.dual dl du dc dr ca da
   let l : Lattice X := Lattice.ofIsLUBofIsGLB sup inf hs hi
@@ -273,13 +249,10 @@ private lemma assemble [Lattice A] [Lattice B] [IsModularLattice A] [IsModularLa
   have sa (x y) : a (x ⊔ y) = a x ⊔ a y :=
     (lowerJoin a b cv cr cb x y).unique isLUB_pair
   have sb (x y) : b (x ⊔ y) = b x ⊔ b y := (upperJoin b up x y).unique isLUB_pair
-  have ia (x y) : a (x ⊓ y) = a x ⊓ a y := by
-    have e : IsGLB {a x, a y} (a (x ⊓ y)) := upperJoin a.dual du (toDual x) (toDual y)
-    exact e.unique isGLB_pair
-  have ib (x y) : b (x ⊓ y) = b x ⊓ b y := by
-    have e : IsGLB {b x, b y} (b (x ⊓ y)) :=
-      lowerJoin b.dual a.dual dc dr ca (toDual x) (toDual y)
-    exact e.unique isGLB_pair
+  have ia (x y) : a (x ⊓ y) = a x ⊓ a y :=
+    (upperJoin a.dual du (toDual x) (toDual y)).unique isLUB_pair
+  have ib (x y) : b (x ⊓ y) = b x ⊓ b y :=
+    (lowerJoin b.dual a.dual dc dr ca (toDual x) (toDual y)).unique isLUB_pair
   refine ⟨l, rfl, modular _ _ lo up cv ?_ ?_ anc (transfer _ sa ia) (transfer _ sb ib)⟩
   · rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩
     exact ⟨_, sa x y⟩
@@ -315,31 +288,27 @@ public theorem glue {A : Type u} {B : Type v} [Lattice A] [Lattice B]
   obtain ⟨G, po, a, b, cv, lr, rl, overlap, chain⟩ := presentation h
   let _ := po
   have ar (x) : a x ∈ range b ↔ x ∈ F := by
-    constructor
-    · rintro ⟨y, e⟩
-      obtain ⟨t, rfl, _⟩ := (overlap _ _).mp e.symm
-      exact t.property
-    · intro hx
-      exact ⟨_, ((overlap _ _).mpr ⟨⟨x, hx⟩, rfl, rfl⟩).symm⟩
+    simp_rw [mem_range, fun y ↦ eq_comm.trans (overlap x y)]
+    rw [exists_comm]
+    simp [Subtype.exists]
   have br (y) : b y ∈ range a ↔ y ∈ I := by
-    constructor
-    · rintro ⟨x, e⟩
-      obtain ⟨t, _, rfl⟩ := (overlap _ _).mp e
-      exact (h t).property
-    · intro hy
-      obtain ⟨t, ht⟩ := h.surjective ⟨y, hy⟩
-      exact ⟨_, (overlap _ _).mpr ⟨t, rfl, congrArg Subtype.val ht⟩⟩
+    simp_rw [mem_range, overlap]
+    rw [exists_comm]
+    simp only [exists_eq_left']
+    rw [← h.surjective.exists (p := fun t ↦ t.val = y)]
+    simp [Subtype.exists]
+  have both {x y} (e : b y ≤ a x) : b y ∈ range a ∧ a x ∈ range b := by
+    obtain ⟨t, l, r⟩ := (rl _ _).mp e
+    exact ⟨(br _).mpr (I.lower l (h t).property), (ar _).mpr (PFilter.mem_of_le r t.property)⟩
   have lo : IsLowerSet (range a) := by
     rintro _ y e ⟨x, rfl⟩
     rcases cv y with hy | ⟨j, rfl⟩
     · exact hy
-    obtain ⟨t, l, _⟩ := (rl _ _).mp e
-    exact (br _).mpr (I.lower l (h t).property)
+    · exact (both e).1
   have up : IsUpperSet (range b) := by
     rintro _ y e ⟨x, rfl⟩
     rcases cv y with ⟨j, rfl⟩ | hy
-    · obtain ⟨t, _, l⟩ := (rl _ _).mp e
-      exact (ar _).mpr (PFilter.mem_of_le l t.property)
+    · exact (both e).2
     · exact hy
   have cr : cross a b := by
     rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ e

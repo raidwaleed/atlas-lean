@@ -6,6 +6,10 @@ $$|q_k(P)|>b_{2n}-\varepsilon\qquad(2\le k\le 2n+1).$$
 
 The comparison here uses $b_{2n}$, not the sufficient odd-degree threshold $b_{2n+2}$.
 
+## Proof sketch
+
+The proof multiplies the even-degree example by $1+z/d$ for large positive $d$. Track the old second quotients separately from the new last quotient, and retain the multiple root of the old factor.
+
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)

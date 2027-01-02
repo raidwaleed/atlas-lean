@@ -387,7 +387,7 @@ private lemma weight_split {t n d : ℝ} (ht : 0 < t) (hd : 0 ≤ d) (hgap : 1 �
       linarith only [hw, hx4, pow_pos hx 4]
     have hl : 1 + x ^ 3 ≤ exp (weight t n - weight t d) := by
       refine le_trans ?_ (Real.exp_le_exp.mpr h₃)
-      rw [show (3 : ℝ) * x = (↑(3 : ℕ) : ℝ) * x by norm_num, exp_nat_mul]
+      rw [show (3 : ℝ) * x = (↑(3 : ℕ) : ℝ) * x by norm_num, exp_natCast_mul]
       exact le_trans (by nlinarith [sq_nonneg x] : 1 + x ^ 3 ≤ (x + 1) ^ 3)
         (pow_le_pow_left₀ (by positivity) (add_one_le_exp x) _)
     have := mul_le_mul_of_nonneg_right hl (exp_pos (weight t d)).le
@@ -433,7 +433,7 @@ private lemma family_empty : family G ∅ = {∅} := by
 private lemma count_univ [Fintype V] : numCliques G + 1 = #(family G univ) := by
   classical
   have heq : numCliques G = #((family G univ).erase ∅) :=
-    Nat.subtype_card _ fun a ↦ by simp [mem_family, nonempty_iff_ne_empty]
+    Nat.subtype_card _ fun a ↦ by simp [mem_family, ne_empty_iff_nonempty]
   rw [heq, card_erase_add_one (by simp [mem_family])]
 
 private lemma split_family [DecidableRel G.Adj] [DecidableEq V] (s : Finset V) (x : V) :
@@ -487,7 +487,7 @@ private lemma all_family (ht : 0 < t) (h : ¬IsMinor (cliqueFinGraph t) ⟨V, G�
   · obtain ⟨x, hx, hs⟩ := sparse_vertex G ht h s hn
     have he := all_family ht h (s.erase x)
     have hl : exp (weight t #(nbr G s x)) ≤ exp 4096 ^ t := by
-      rw [← Real.exp_nat_mul]
+      rw [← Real.exp_natCast_mul]
       apply Real.exp_le_exp.mpr
       unfold weight
       have hp := scale_pos (show (0 : ℝ) < t by exact_mod_cast ht)

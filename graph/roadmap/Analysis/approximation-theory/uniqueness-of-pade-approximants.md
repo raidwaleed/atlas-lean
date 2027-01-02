@@ -8,17 +8,17 @@ $$
 
 then $P\tilde Q=\tilde PQ$. So the two quotients are the same rational function.
 
-## Depends on
+The two bounds are meant on a neighbourhood of $0$ that includes the point $z=0$; there they say that $P(0)/Q(0)=f(0)=\tilde P(0)/\tilde Q(0)$.
 
-None.
+## Remarks
 
-## Proof depends on
+The conclusion also holds if the two bounds are asked only for $z\ne0$ near $0$. Both quotients are continuous at $0$ and both differences tend to $0$, so $P(0)/Q(0)$ and $\tilde P(0)/\tilde Q(0)$ are both the limit of $f(z)$ as $z\to0$, $z\ne0$. If the value of $f$ at $0$ is changed to this limit, both bounds hold at $0$ too, and the statement above applies.
 
-None.
+## Proof sketch
 
-## Expansion
+(outline; not compared with the source's proof)
 
-The proof compares the lowest coefficient of the polynomial $P\tilde Q-\tilde PQ$ with the order of contact. No further steps need pages.
+The proof compares the lowest coefficient of the polynomial $P\tilde Q-\tilde PQ$ with the order of contact.
 
 ## Sources
 

@@ -22,7 +22,7 @@ $$\max\ \gamma \quad \text{s.t.} \quad Q_{\mathrm{obj}} \succeq \gamma\, e_1 e_1
 2. If the relaxation has a feasible solution of rank one, $X = x x^{\mathsf T}$ with $x_1 = 1$, then $y$ is a steady state consistent with the data.
 3. (Infeasibility certificate.) For $Q_{\mathrm{obj}} = 0$, any dual feasible point with $\gamma > 0$ proves that the relaxation, and hence the original problem, is infeasible: the parameters $k$ are inconsistent with the data.
 
-## Expansion
+## Proof sketch
 
 Items 1 and 2 are immediate from the lifting. For item 3, weak duality ($\mathrm{Tr}(C X) \ge b^{\mathsf T} z$ for any primal feasible $X$ and dual feasible $z$) applied here reads: if $X$ is primal feasible, take the trace of the dual matrix inequality against $X \succeq 0$ to get
 

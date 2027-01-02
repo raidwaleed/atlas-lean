@@ -37,16 +37,23 @@ with the coinvariants $V^j/(T_j-I)V^j=V^j/N_jV^j$.
 - [Cohomological Serre spectral sequence](../../../Topology/algebraic-topology/spectral-sequences/cohomological-serre-spectral-sequence.md)
 - [Truncated rational logarithm](../limiting-hodge-structures/truncated-rational-log.md)
 - [Exactness of sequences of groups](../../../Algebra/modules/exact-sequence-groups.md)
+- [The punctured unit disc](../limiting-hodge-structures/punctured-disk.md)
+- [Singular cohomology with coefficients](../../../Topology/algebraic-topology/homology-cohomology/singular-cohomology-coefficients.md)
+- [Kernel of a linear map](../../../Algebra/modules/kernel-linear-map.md)
+- [Range of a linear map](../../../Algebra/modules/range-linear-map.md)
+- [Quotient module](../../../Algebra/modules/quotient-module.md)
 
 ## Proof depends on
 
 - [Local products for smooth proper submersions](../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/local-products-for-smooth-proper-submersions.md)
 - [Cohomology with local coefficients](../../../Topology/algebraic-topology/homology-cohomology/cohomology-with-local-coefficients.md)
+- [Fibre bundle projections are Serre fibrations](../../../Topology/not-yet-classified/serre-lifting/is-serre-fibration-proj.md)
+- [The Wang filtration over a circle or a punctured disc](the-wang-filtration-over-a-circle-or-a-punctured-disc.md)
+- [Kernels and images of powers of the monodromy logarithm](kernels-and-images-of-powers-of-the-monodromy-logarithm.md)
 
 ## Expansion
 
-- The cohomological Wang sequence of a fibre bundle over the circle.
-- Equality of the kernels and images of $T_j-I$ and $\log T_j$ for unipotent $T_j$.
+Restrict the proper map to the punctured disc. Its local products give a Serre fibration. Apply the Wang filtration there with the counterclockwise cohomology transport, then use the power comparison at exponent one. The kernel and the image agree as actual subspaces for the two operators, so neither the quotient map defining $w_j$ nor the restriction map needs a change of coordinates.
 
 ## Sources
 

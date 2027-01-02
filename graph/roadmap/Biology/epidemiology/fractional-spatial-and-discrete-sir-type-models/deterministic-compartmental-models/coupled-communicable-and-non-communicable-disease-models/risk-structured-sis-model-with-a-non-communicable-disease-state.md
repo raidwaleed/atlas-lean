@@ -20,6 +20,10 @@ $$
 
 $E_0^*$ is locally asymptotically stable relative to the non-negative states with total population $N$ for $R_0<1$ and is not Lyapunov stable relative to them for $R_0>1$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. At $I=0$ the $(S,W)$ subsystem is a two-state linear exchange with equilibrium $(bN,aN)/(a+b)$. Linearizing the $I$ equation there gives growth rate $\beta_SS_0^*+\beta_WW_0^*-\gamma$, where $S_0^*,W_0^*$ are the susceptible coordinates of $E_0^*$. This rate is negative exactly when $R_0<1$; the other eigenvalue on the fixed-total plane is $-(a+b)$. For $R_0>1$, $I'/I$ is bounded below by a positive constant near $E_0^*$ for $I>0$, forcing departure from that neighbourhood. The source states the two stability cases of its Proposition 2 in reversed order; the linearization above fixes the correct direction. Backward bifurcation can be favoured when recovery redistributes individuals between the $S$ and $W$ classes in proportions $\gamma_S:\gamma_W$ that differ from the disease-free split $b:a$.
+
 ## Related topics
 
 - [SIS epidemic model](../../../sir-seir-and-sis-models/sis-epidemic-model/README.md)

@@ -10,7 +10,8 @@ Suppose $\operatorname{rank}(T) = 1$, so that $\beta_{ij} = \lambda_i p_j$ for r
 
 ## Depends on
 
-- [Decorated age-of-infection model and compartment counts](decorated-age-of-infection-model-and-compartment-counts.md)
+- [Solution of the Kermack–McKendrick age-of-infection model](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution-2.md)
+- [Decorated compartment size](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/compartment-size.md)
 
 ## Proof depends on
 

@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76F65.
 ## Depends on
 
 - [Leray–Hopf weak solution of the incompressible Navier–Stokes equations](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/leray-hopf-weak-solution-of-navier-stokes.md)
-- [The Reynolds stress is positive semidefinite](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-pos-semidef.md)
+- [The Reynolds stress is positive semidefinite](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-pos-semidef.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 - [Spectral collocation methods](../../../../../Analysis/numerical-analysis/quadrature-interpolation-and-differentiation/spectral-collocation-methods/README.md)
 
 ## Sources

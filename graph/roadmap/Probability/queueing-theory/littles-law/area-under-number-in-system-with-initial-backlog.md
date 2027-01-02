@@ -14,6 +14,12 @@ When every $a_i \ge 0$, the right side is $\sum_{i : a_i \le T} \min(d_i - a_i, 
 
 - [Little's law](littles-law.md): the limit theorem for nonnegative arrival times, which this finite identity does not extend.
 
+## Proof sketch
+
+One proof uses:
+
+- [Area under the number-in-system path](area-under-number-in-system.md): the case of nonnegative arrival times, whose proof (exchange of the finite sum and integral of an interval indicator) is the same.
+
 ## Sources
 
 - K. Sigman, *Notes on Little's law*, lecture notes, Columbia University, 2009, <http://www.columbia.edu/~ks20/stochastic-I/stochastic-I-LL.pdf>, equations (7)–(12) (nonnegative arrival times)

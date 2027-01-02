@@ -20,7 +20,7 @@ $$p_H - p_L \ \ge\ (1 - F(T))\,p_H + F(T)\,p_L = P(B).$$
 
 That is, the gap between the two posteriors must be at least the prior probability of infection; the condition involves only the information structure, not the utilities, the effectiveness levels or the depletion rate.
 
-## Expansion
+## Proof sketch
 
 By the one-stage-deviation principle it suffices to rule out a single-period deviation to treating everyone. Writing the continuation values recursively, that deviation is unprofitable in E-state $k$ iff a quantity proportional to $(1 + F(T))\,p_L - F(T)\,p_H$ is at most $v_{k-1} - v_{k-2}$, the value of one extra dose under the profile. The value is strictly increasing in $k$, so the right side is positive for $k \ge 2$ and zero at $k = 1$, where no future remains; the binding case $k = 1$ gives $F(T)p_H \ge (1+F(T))p_L$, which rearranges to the stated condition.
 

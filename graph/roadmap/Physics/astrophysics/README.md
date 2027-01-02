@@ -4,6 +4,9 @@ Physical models of stars and compact remnants, radiation and spectra, galactic d
 
 For an observing sequence, start with a [parallax distance](stellar-observables/trigonometric-parallax.md) and ask [which stars a flux limit misses](stellar-observables/flux-limited-survey-accessible-volume.md). Test a [luminosity prediction](stellar-energy-transport/homology-mass-luminosity-and-lifetime.md) against the stars you selected. Use a gas line to look for [conditions for collapse](galactic-dynamics/jeans-instability-of-a-uniform-medium.md), then compare [two compact remnants](compact-stars/README.md). Finally ask which mass model a velocity measures: compare the [spherical](galactic-dynamics/flat-rotation-curve-and-the-singular-isothermal-sphere.md) and [thin-disk](galactic-dynamics/mestel-disk.md) rotation curves before inferring a [binary's projected mass](stellar-observables/binary-projected-mass.md).
 
+Mathematics Subject Classification (MSC2020): 85A04.
+
+- [Gravitational collapse, stellar accretion and orbital observables: core results](gravitational-collapse-stellar-core-results.md)
 - [Stellar observables](stellar-observables/README.md)
 - [Stellar structure](stellar-structure/README.md)
 - [Stellar energy transport](stellar-energy-transport/README.md)
@@ -18,4 +21,11 @@ For an observing sequence, start with a [parallax distance](stellar-observables/
 - [Hydrostatic reduction for degenerate stars](hydrostatic-reduction-for-degenerate-stars/README.md)
 - [Ideal white dwarf mass scaling](ideal-white-dwarf-mass-scaling/README.md)
 - [Gravitational lensing](gravitational-lensing/README.md)
+- [Astrophysical fluid dynamics, accretion and blast waves](astrophysical-fluids-and-accretion/README.md)
+- [Astrophysical magnetohydrodynamics, dynamos and shock acceleration](magnetohydrodynamics-and-particle-acceleration/README.md)
+- [Astrophysical radiative transfer and high-energy processes](radiative-transfer-and-high-energy/README.md)
+- [Atmospheres of planets](planetary-atmospheres/README.md)
+- [Light scattering, diffusion and spectral line escape in stellar atmospheres](radiative-transfer/README.md)
+- [Astrophysical fluid and plasma flows](astrophysical-fluid-dynamics/README.md)
+- [Statistical astronomy](statistical-astronomy/README.md)
 - [Compact objects, rotating equilibria and stellar stability](compact-and-rotating-stars/README.md)

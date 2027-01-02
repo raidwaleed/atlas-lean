@@ -1633,7 +1633,7 @@ private theorem orient_rotated (a b : ℝ) (i j k : V) :
       (a ^ 2 + b ^ 2) * orient P.x P.y i j k := by
   unfold orient lin; ring
 
-/-- The same placement in turned coordinates. -/
+/-- The same placement in the turned and stretched coordinates `a x + b y` and `-b x + a y`. -/
 private def turned {a b : ℝ} (h : 0 < a ^ 2 + b ^ 2) : Placement S where
   x := lin P.x P.y a b
   y := lin P.x P.y (-b) a
@@ -3083,7 +3083,8 @@ private theorem sum_antisymm (f : V → V → ℤ) :
     simp [hanti]
   simp only [Int.cast_sub, mul_sub, sum_sub_distrib, h2]; ring
 
-/-- The sum of the flow `θ` over the ray crossings of all darts, for the ray from the vertex `i`. -/
+/-- The sum over all darts of the flow `θ` times the signed number of crossings (`rayEdge`) of the
+dart with the upward ray from the vertex `i`. -/
 private noncomputable def pot (θ : G.Dart → ℝ) (i : V) : ℝ :=
   ∑ d, θ d * (rayEdge D d.fst d.snd (D.x i) (D.y i) : ℝ)
 

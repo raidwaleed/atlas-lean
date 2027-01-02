@@ -29,7 +29,7 @@ Thus $u$, with initial values $u(0,x)=f(x)$, solves $\partial_t u=\tfrac12\Delta
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 45, (45.3), p. 949; §45.1, Propositions 45.4 (p. 952) and 45.6 (statement p. 953, proof pp. 953–954), with Lemma 45.5, pp. 952–953.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, Chapter 45, (45.3), p. 949; §45.1, Propositions 45.4 (p. 952) and 45.6 (statement p. 953, proof pp. 953–954), with Lemma 45.5, pp. 952–953.
 
 ## Related topics
 

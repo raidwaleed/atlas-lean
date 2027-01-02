@@ -8,7 +8,7 @@ Under the null hypothesis that no variant has a pleiotropic effect on the outcom
 
 The standard Cochran statistic, which weights only by $\sigma_{yj}^2$, ignores the uncertainty in the exposure estimates and is not asymptotically $\chi^2$. $Q_A$ is the multivariable extension of the adjusted univariable Q statistic, and the paper suggests updating the weights iteratively from the current causal estimates.
 
-## Expansion
+## Proof sketch
 
 For valid instruments, $\hat\Gamma_j - \beta_1\hat\pi_{1j} - \beta_2\hat\pi_{2j}$ has mean zero. Its variance is $\sigma_{yj}^2$ plus the delta-method contribution of the exposure estimates, $\beta_1^2\sigma_{1j}^2 + \beta_2^2\sigma_{2j}^2 + 2\beta_1\beta_2\sigma_{12j}$, the outcome sample being independent of the exposure samples. Standardizing and summing gives approximately $\chi^2_L$, and estimating two parameters removes two degrees of freedom. A pleiotropic $\alpha_j \ne 0$ adds a nonzero mean to the $j$th residual. When the covariances $\sigma_{12j}$ are unknown, setting them to zero is a good approximation whenever $\hat\beta_1\hat\beta_2\sigma_{12j}$ is small. In the paper's simulation with $100$ variants, $Q_A$ follows $\chi^2_{98}$ under the null while the unadjusted Q does not.
 

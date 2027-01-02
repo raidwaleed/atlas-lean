@@ -17,12 +17,13 @@ example : cliqueGraphRecognitionDec ∈ Cslib.Complexity.NP := cliqueGraphRecogn
 example : ¬ CliqueGraphRecognitionFeasible (0, []) := by
   intro h
   obtain ⟨w, hw, _⟩ := complete (by unfold WellFormed; simp) h
-  exact Nat.not_lt_zero 0 (hw.2.1 0 hw.1)
+  exact Nat.not_lt_zero 0 hw.1
 
 -- The same one-row certificate works with arbitrarily many isolated vertices.
 example (n : ℕ) : CliqueGraphRecognitionFeasible (n + 2, [(0, 1)]) := by
-  apply sound (w := ([0, 1], [[0, 1]]))
-  simp [valid, triples, two]
+  apply sound (w := [[0, 1]])
+  · simp [WellFormed]
+  · simp [valid, isRow, triples, ends, two]
 
 -- Three edge rows cover the triangle, but they have no common point.
 example : ¬ triples [0, 1, 2] [[0, 1], [1, 2], [2, 0]] := by

@@ -14,4 +14,4 @@ Source: Mathlib, [`LieDerivation.IsKilling.killingForm_restrict_range_ad_nondege
 
 ## In Mathlib
 
-- [`LieDerivation.IsKilling.exists_eq_ad`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Lie/Derivation/Killing.lean#L108 "LieDerivation.IsKilling.exists_eq_ad") — innerness of derivations under the same hypotheses.
+- [`LieDerivation.IsKilling.exists_eq_ad`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Lie/Derivation/Killing.lean#L111 "LieDerivation.IsKilling.exists_eq_ad") — innerness of derivations under the same hypotheses.

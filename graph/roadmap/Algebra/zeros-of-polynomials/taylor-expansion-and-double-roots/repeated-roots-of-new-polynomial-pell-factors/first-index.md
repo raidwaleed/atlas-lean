@@ -4,6 +4,10 @@ Fix a nonconstant nonsquare $D\in\mathbb C[t]$ admitting a fundamental solution 
 
 This is a divisibility assertion, not an exact multiplicity formula for the root of $v$. There is no primitive cosine parameter at this index.
 
+## Proof sketch
+
+Once the first new part is identified with $v$, the two divisibility lemmas take a square factor of $v$ to a fourth-power factor of $u^2-1$ and then to a cubic factor of $uu'$. The fourth-power divisibility also gives $u(\alpha)=\pm1$, so $t-\alpha$ does not divide $u$ and the cube divides $u'$.
+
 ## Depends on
 
 - [The polynomial Pell sequence from a fundamental solution](solution-sequence.md)
@@ -12,15 +16,10 @@ This is a divisibility assertion, not an exact multiplicity formula for the root
 ## Proof depends on
 
 - [The polynomial Pell sequence from a fundamental solution](solution-sequence.md)
-
-A square factor of $v$ gives a fourth power in $Dv^2$; differentiating that divisibility gives a cube in $2uu'$, with $u(\alpha)=\pm1$.
 - [Fourth-power divisibility at a repeated root of the first Pell term](first-pell-fourth-power-divisibility.md)
 - [Cubic divisibility of the Pell derivative product](pell-derivative-product-divisibility.md)
-
-## Expansion
-
-
-Once the first new part is identified with $v$, the two divisibility lemmas take a square factor of $v$ to a fourth-power factor of $u^2-1$ and then to a cubic factor of $uu'$. The fourth-power divisibility also gives $u(\alpha)=\pm1$, so $t-\alpha$ does not divide $u$ and the cube divides $u'$. The remaining prerequisites are the solution sequence and the identification of its first new part.
+- [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
+- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md) and `IsCoprime.dvd_of_dvd_mul_left`
 
 ## Sources
 

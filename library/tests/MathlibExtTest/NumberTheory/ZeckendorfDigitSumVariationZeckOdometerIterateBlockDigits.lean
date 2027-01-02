@@ -10,6 +10,7 @@ module
 
 import MathlibExt.NumberTheory.ZeckendorfDigitSumVariationZeckOdometerIterateBlockDigits
 import Mathlib.NumberTheory.Real.GoldenRatio
+import Mathlib.Algebra.Polynomial.Expand
 
 /-!
 # Tests for addition across four zero Zeckendorf digits

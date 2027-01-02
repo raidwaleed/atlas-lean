@@ -66,7 +66,7 @@ theorem scottContinuous_sSup_image_of_directedOn {F : Set (α → β)}
     intro x y hxy
     refine (directedOn_image_apply hF x).sSup_le ?_
     rintro _ ⟨f, hf, rfl⟩
-    exact ((hcont f hf).monotone hxy).trans
+    exact (UpperScottContinuous.monotone (hcont f hf) hxy).trans
       ((directedOn_image_apply hF y).le_sSup ⟨f, hf, rfl⟩)
   intro d hne hd a ha
   refine ⟨?_, fun b hb => ?_⟩
@@ -104,7 +104,7 @@ theorem scottContinuous_sSup [CompleteLattice α] [CompleteLattice β] {s : Set 
     (hs : ∀ f ∈ s, ScottContinuous f) : ScottContinuous (sSup s) := by
   refine ScottContinuous.of_map_sSup fun d hne hd => ?_
   have h : ∀ f ∈ s, f (sSup d) = ⨆ x ∈ d, f x := fun f hf => by
-    rw [(hs f hf).map_sSup hne hd, sSup_image]
+    rw [UpperScottContinuous.map_sSup (hs f hf) hne hd, sSup_image]
   simp only [sSup_apply, sSup_image, iSup_subtype']
   rw [iSup_comm]
   refine iSup_congr fun ⟨f, hf⟩ => ?_
@@ -119,7 +119,8 @@ variable [CompletePartialOrder α] {f : α → α}
 self-map `f` of a pointed dcpo, `⨆ n, f^[n] ⊥` is, by definition, the least fixed point
 `ContinuousHom.lfp` of `f` viewed as an ω-Scott-continuous map. -/
 theorem iSup_iterate_bot_eq_lfp (hf : ScottContinuous f) :
-    ⨆ n, f^[n] ⊥ = ContinuousHom.lfp (ContinuousHom.ofFun f hf.ωScottContinuous) := rfl
+    ⨆ n, f^[n] ⊥ = ContinuousHom.lfp
+        (ContinuousHom.ofFun f (UpperScottContinuous.ωScottContinuous hf)) := rfl
 
 /-- **Kleene's fixed-point theorem for pointed dcpos.** If `f` is a Scott-continuous self-map of a
 pointed dcpo, then `⨆ n, f^[n] ⊥` is a fixed point of `f` (Abramsky and Jung, *Domain Theory*,
@@ -127,7 +128,7 @@ Handbook of Logic in Computer Science vol. 3 (1994), Theorem 2.1.19 (1); D. Scot
 Lattices*, Oxford PRG-7 (1971), Proposition 3.14, for continuous lattices). -/
 theorem map_iSup_iterate_bot (hf : ScottContinuous f) : f (⨆ n, f^[n] ⊥) = ⨆ n, f^[n] ⊥ := by
   rw [iSup_iterate_bot_eq_lfp hf]
-  exact ContinuousHom.lfp_eq (ContinuousHom.ofFun f hf.ωScottContinuous)
+  exact ContinuousHom.lfp_eq (ContinuousHom.ofFun f (UpperScottContinuous.ωScottContinuous hf))
 
 /-- **Kleene's fixed point is the least prefixed point.** If `f` is a Scott-continuous self-map of a
 pointed dcpo and `f a ≤ a`, then `⨆ n, f^[n] ⊥ ≤ a`; so `⨆ n, f^[n] ⊥` is the least fixed point, and
@@ -136,7 +137,7 @@ Computer Science vol. 3 (1994), Theorem 2.1.19 (1)). -/
 theorem iSup_iterate_bot_le (hf : ScottContinuous f) {a : α} (ha : f a ≤ a) :
     ⨆ n, f^[n] ⊥ ≤ a := by
   rw [iSup_iterate_bot_eq_lfp hf]
-  exact ContinuousHom.lfp_le (ContinuousHom.ofFun f hf.ωScottContinuous) ha
+  exact ContinuousHom.lfp_le (ContinuousHom.ofFun f (UpperScottContinuous.ωScottContinuous hf)) ha
 
 end Kleene
 

@@ -27,11 +27,11 @@ map, leaving the stated matrix $W$.
 
 ## Depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 
 ## Proof depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 - [Independence of disjoint blocks of independent σ-fields](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
 - [Central limit theorem for stationary $m$-dependent sequences](stationary-m-dependent-clt.md)
 - [Long-run variance of a stationary sample mean](stationary-sample-mean-variance-limit.md)

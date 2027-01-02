@@ -19,7 +19,7 @@ where $\pi^*_{s,t}$ is the largest possible number of shortest paths; in particu
 
 **Early collapse and select.** Collapse of $x_i$ may be applied as soon as the last edge polynomial containing $x_i$ has been multiplied, since later factors do not change its exponent. If paths are processed in increasing length and $k$ is the smallest unprocessed length, then after the last edge polynomial of length-$k$ paths has been multiplied, applying select to the monomials already containing $t_k$ produces exactly the terms that multiplying by all remaining edge polynomials, collapsing and then selecting would produce. Such monomials can therefore be finalized immediately, which keeps the number of live terms small.
 
-## Expansion
+## Proof sketch
 
 Paths sharing edges are dependent, so path-wise probabilities cannot simply be multiplied; the x-polynomial is a generating function over edge states that records, through the exponent of $x_i$, how many edges of each path are present. A path exists exactly when its exponent reaches its length. Summing coefficients over monomials with the same number of shortest paths gives the distribution of $B_{s\sim t}$ because each monomial is one disjoint edge configuration. Early select is valid because, once all edges of length-$k$ paths are fixed and a length-$k$ path is present, the remaining edge polynomials can only add longer paths, which select discards, and their coefficients sum to $\prod_{j}(p_j + q_j) = 1$. The cost is exponential in the worst case (the problem generalizes two-terminal reliability), but the method is exact.
 

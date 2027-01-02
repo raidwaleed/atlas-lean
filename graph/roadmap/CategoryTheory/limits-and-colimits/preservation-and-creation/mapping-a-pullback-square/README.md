@@ -12,4 +12,4 @@ For the pullback of two maps of sets, an element is a pair with matching images.
 
 ## In Mathlib
 
-- [The limiting cone on the image cospan — `CategoryTheory.Limits.isLimitPullbackConeMapOfIsLimit`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Pullbacks.lean#L79 "CategoryTheory.Limits.isLimitPullbackConeMapOfIsLimit")
+- [The limiting cone on the image cospan — `CategoryTheory.Limits.isLimitPullbackConeMapOfIsLimit`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Pullbacks.lean#L81 "CategoryTheory.Limits.isLimitPullbackConeMapOfIsLimit")

@@ -1143,7 +1143,7 @@ private theorem conservation_rank (N : Matrix (Fin n) (Fin ℓ) ℝ)
   have h := W.mulVecLin.finrank_range_add_finrank_ker
   rw [he, hs] at h
   simp only [finrank_top, Module.finrank_pi, Fintype.card_fin] at h
-  change n - d = Module.finrank ℝ (LinearMap.range N.mulVecLin)
+  rw [← Matrix.finrank_range_mulVecLin]
   omega
 
 private theorem det_augmentedDerivative (G : ReactionSystem n ℓ) (hG : G.Admissible)

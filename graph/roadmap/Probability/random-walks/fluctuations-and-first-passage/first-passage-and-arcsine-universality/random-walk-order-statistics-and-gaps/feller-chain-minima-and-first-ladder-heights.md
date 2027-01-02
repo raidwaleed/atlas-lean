@@ -21,13 +21,17 @@ Oscillation supplies infinitely many selected increments on each side, and trans
 ## Depends on
 
 - [Feller chains from sign-selected increments](feller-chains-from-sign-selected-increments.md)
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
+- [Weak descending passage and survival](../../random-walk-ladder-epochs/weak-descending-survival.md)
 - [Independence of random variables](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
 - [Feller chains from sign-selected increments](feller-chains-from-sign-selected-increments.md) — the chain segments ending at the last post-start extremum.
-- [Ladder epochs and ladder heights](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md) — the corresponding first strict ascending and weak descending ladder pairs.
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md) — the first strict ascending ladder epoch.
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md) — the first strict ascending ladder height.
+- [Weak descending passage and survival](../../random-walk-ladder-epochs/weak-descending-survival.md) — the first weak descending ladder epoch.
 - [Independence of random variables](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md) — independence is preserved under separate measurable maps.
 
 ## Sources

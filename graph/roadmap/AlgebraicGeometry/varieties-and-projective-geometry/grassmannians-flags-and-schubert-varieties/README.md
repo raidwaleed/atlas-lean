@@ -2,6 +2,9 @@
 
 Grassmannians and their charts, flag schemes of all ranks with their homogeneous line bundles, Schubert, opposite Schubert and Richardson subschemes, Bott–Samelson resolutions, nil-Hecke operators in type A2, and real Schubert problems such as the secant conjecture.
 
+Mathematics Subject Classification (MSC2020): 14M15.
+
+- [Grassmannians, flag varieties and Schubert varieties: core results](grassmannians-flag-varieties-core-results.md)
 - [The Grassmannian of module quotients](the-grassmannian-of-module-quotients/README.md)
 - [Divisor form of the secant conjecture](divisor-form-of-the-secant-conjecture/README.md)
 - [Chart coordinates generate the ring of a Grassmannian chart](adjoin-eq-top-of-is-open-immersion-of-op.md)

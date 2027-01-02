@@ -96,29 +96,26 @@ private theorem graft_singleton {X : Type} (a : X) {t : PlaneTree X} {C : Multis
   rw [he, graft_root]
   simp [rootedCherries, PlaneTree.leaves]
 
+private theorem graft_card_ne_one {X : Type} (a : X) {t : PlaneTree X} {C : Multiset X}
+    (hn : t.leaves.Nodup) (hC : C ∈ clusters t) : (graft a C t).leaves.card ≠ 1 := by
+  rw [graft_leaves a C t hn hC, Multiset.card_add, Multiset.card_singleton]
+  exact (Nat.succ_lt_succ (leaves_pos t)).ne'
+
 private theorem graft_left_cherries {X : Type} (a : X) {l r : PlaneTree X}
     {C : Multiset X} (hn : (l.leaves + r.leaves).Nodup) (hC : C ∈ clusters l) :
     rootedCherries (graft a C (.node l r)) = rootedCherries (graft a C l) + rootedCherries r ∧
     rootCherry (graft a C (.node l r)) = if r.leaves.card = 1 then 1 else 0 := by
   obtain ⟨hl, _, hd⟩ := Multiset.nodup_add.mp hn
-  have hp := leaves_pos l
-  have hne : (graft a C l).leaves.card ≠ 1 := by
-    rw [graft_leaves a C l hl hC, Multiset.card_add, Multiset.card_singleton]
-    omega
   rw [graft_node_left a C l r hC hd]
-  simp [rootedCherries, rootCherry, hne]
+  simp [rootedCherries, rootCherry, graft_card_ne_one a hl hC]
 
 private theorem graft_right_cherries {X : Type} (a : X) {l r : PlaneTree X}
     {C : Multiset X} (hn : (l.leaves + r.leaves).Nodup) (hC : C ∈ clusters r) :
     rootedCherries (graft a C (.node l r)) = rootedCherries l + rootedCherries (graft a C r) ∧
     rootCherry (graft a C (.node l r)) = if l.leaves.card = 1 then 1 else 0 := by
   obtain ⟨_, hr, hd⟩ := Multiset.nodup_add.mp hn
-  have hp := leaves_pos r
-  have hne : (graft a C r).leaves.card ≠ 1 := by
-    rw [graft_leaves a C r hr hC, Multiset.card_add, Multiset.card_singleton]
-    omega
   rw [graft_node_right a C l r hC hd]
-  simp [rootedCherries, rootCherry, hne]
+  simp [rootedCherries, rootCherry, graft_card_ne_one a hr hC]
 
 private theorem rooted_graft_root {X : Type} (a : X) (l r : PlaneTree X) :
     rootedCherries (graft a (PlaneTree.node l r).leaves (.node l r)) =
@@ -229,13 +226,41 @@ private theorem drawing_graft_right {X : Type} (a : X) {l r : PlaneTree X} {C : 
     drawingCherries (graft a C (.node l r)) + rootedCherries r =
       drawingCherries (.node l r) +
         (if r.leaves.card = 1 then rootedCherries r else rootedCherries (graft a C r)) := by
-  rw [drawingCherries, (graft_right_cherries a hn hC).1, (graft_right_cherries a hn hC).2]
-  by_cases hr : r.leaves.card = 1
-  · have hl : l.leaves.card ≠ 1 := fun h => hs ⟨h, hr⟩
-    obtain ⟨h₁, h₂⟩ := graft_singleton a hr hC
-    simp [drawingCherries, rootedCherries, rootCherry, hl, hr, h₁, h₂]
-  · by_cases hl : l.leaves.card = 1 <;>
-      simp [drawingCherries, rootedCherries, rootCherry, hl, hr] <;> omega
+  have hd := (Multiset.nodup_add.mp hn).2.2
+  have h := drawing_graft_left a (l := r) (r := l) (by rwa [add_comm])
+    (fun hp => hs hp.symm) hC
+  rw [graft_node_left a C r l hC hd.symm] at h
+  rw [graft_node_right a C l r hC hd, drawingCherries_equiv (.rel _ _ (.root l _)),
+    drawingCherries_equiv (.rel _ _ (.root l r))]
+  exact h
+
+private theorem drawingGraft_branch {X : Type} (a : X) (t s : PlaneTree X) (hn : s.leaves.Nodup)
+    (h : ∀ C ∈ clusters s, drawingCherries (graft a C t) + rootedCherries s =
+      drawingCherries t +
+        (if s.leaves.card = 1 then rootedCherries s else rootedCherries (graft a C s))) :
+    (∀ C ∈ clusters s, drawingCherries (graft a C t) = drawingCherries t ∨
+      drawingCherries (graft a C t) = drawingCherries t + 1) ∧
+    (clusters s).countP (fun C => drawingCherries t < drawingCherries (graft a C t)) +
+      2 * rootedCherries s = s.leaves.card - (if s.leaves.card = 1 then 1 else 0) := by
+  obtain ⟨hstep, hcount⟩ := rootedGraft_counts a s hn
+  -- In a singleton branch the new cherry replaces the root cherry rather than adding one.
+  by_cases hs : s.leaves.card = 1
+  · simp only [hs, ite_true, Nat.add_right_cancel_iff] at h
+    refine ⟨fun C hC => Or.inl (h C hC), ?_⟩
+    rw [ite_eq_left hs, hs, Nat.sub_self, Nat.add_eq_zero_iff]
+    refine ⟨Multiset.countP_eq_zero.mpr ?_, by omega⟩
+    intro C hC
+    rw [h C hC]
+    exact lt_irrefl _
+  · simp only [hs, ite_false] at h
+    refine ⟨fun C hC => ?_, ?_⟩
+    · have := h C hC
+      rcases hstep C hC with he | he <;> omega
+    · rw [ite_eq_right hs, Nat.sub_zero, ← hcount]
+      congr 1
+      refine Multiset.countP_congr rfl fun C hC => propext ?_
+      have := h C hC
+      omega
 
 -- Grafting increases the count at the sites corresponding to leaves outside cherries.
 private theorem drawingGraft_counts {X : Type} (a : X) (t : PlaneTree X)
@@ -251,86 +276,33 @@ private theorem drawingGraft_counts {X : Type} (a : X) (t : PlaneTree X)
     change 3 ≤ (l.leaves + r.leaves).card at ht
     simp only [Multiset.card_add] at ht
     obtain ⟨hl, hr, _⟩ := Multiset.nodup_add.mp hn
-    obtain ⟨hleft, hcountl⟩ := rootedGraft_counts a l hl
-    obtain ⟨hright, hcountr⟩ := rootedGraft_counts a r hr
     have hs : ¬ (l.leaves.card = 1 ∧ r.leaves.card = 1) := by omega
+    obtain ⟨hleft, hcountl⟩ := drawingGraft_branch a (.node l r) l hl
+      (fun _ => drawing_graft_left a hn hs)
+    obtain ⟨hright, hcountr⟩ := drawingGraft_branch a (.node l r) r hr
+      (fun _ => drawing_graft_right a hn hs)
     have hb : rootCherry (.node l r) ≤ 1 := by
       by_cases h : l.leaves.card = 1 ∨ r.leaves.card = 1 <;> simp [rootCherry, h]
     have hroot := drawing_graft_root a l r
     have hd : drawingCherries (.node l r) =
         rootedCherries l + rootedCherries r + rootCherry (.node l r) := by
       simp [drawingCherries, rootedCherries, hs]
-    have hL (C) (hC : C ∈ clusters l) := drawing_graft_left a hn hs hC
-    have hR (C) (hC : C ∈ clusters r) := drawing_graft_right a hn hs hC
+    have he : drawingCherries (.node l r) =
+        rootedCherries (.node l r) + rootCherry (.node l r) := rfl
+    simp only [clusters, Multiset.mem_cons, Multiset.mem_add, Multiset.countP_cons,
+      Multiset.countP_add, ← PlaneTree.leaves.eq_2, hroot]
     refine ⟨?_, ?_⟩
     · intro C hC
-      change C ∈ (PlaneTree.node l r).leaves ::ₘ (clusters l + clusters r) at hC
-      rcases Multiset.mem_cons.mp hC with rfl | hC
-      · have he : drawingCherries (.node l r) =
-            rootedCherries (.node l r) + rootCherry (.node l r) := rfl
+      rcases hC with rfl | hC | hC
+      · rw [hroot]
         omega
-      · rcases Multiset.mem_add.mp hC with hC | hC
-        · have h := hL C hC
-          by_cases h₁ : l.leaves.card = 1
-          · simp only [h₁, ite_true] at h
-            exact Or.inl (by omega)
-          · simp only [h₁, ite_false] at h
-            rcases hleft C hC with he | he <;> omega
-        · have h := hR C hC
-          by_cases h₁ : r.leaves.card = 1
-          · simp only [h₁, ite_true] at h
-            exact Or.inl (by omega)
-          · simp only [h₁, ite_false] at h
-            rcases hright C hC with he | he <;> omega
-    · let inc := fun C =>
-        drawingCherries (.node l r) < drawingCherries (graft a C (.node l r))
-      have hcl : (clusters l).countP inc =
-          if l.leaves.card = 1 then 0 else
-            (clusters l).countP (fun C => rootedCherries l < rootedCherries (graft a C l)) := by
-        by_cases h : l.leaves.card = 1
-        · simp only [h, ite_true]
-          exact Multiset.countP_eq_zero.mpr fun C hC => by
-            have he := hL C hC
-            simp only [h, ite_true] at he
-            change ¬ drawingCherries (.node l r) < drawingCherries (graft a C (.node l r))
-            omega
-        · simp only [h, ite_false]
-          refine Multiset.countP_congr rfl ?_
-          intro C hC
-          have he := hL C hC
-          simp only [h, ite_false] at he
-          apply propext
-          unfold inc
-          omega
-      have hcr : (clusters r).countP inc =
-          if r.leaves.card = 1 then 0 else
-            (clusters r).countP (fun C => rootedCherries r < rootedCherries (graft a C r)) := by
-        by_cases h : r.leaves.card = 1
-        · simp only [h, ite_true]
-          exact Multiset.countP_eq_zero.mpr fun C hC => by
-            have he := hR C hC
-            simp only [h, ite_true] at he
-            change ¬ drawingCherries (.node l r) < drawingCherries (graft a C (.node l r))
-            omega
-        · simp only [h, ite_false]
-          refine Multiset.countP_congr rfl ?_
-          intro C hC
-          have he := hR C hC
-          simp only [h, ite_false] at he
-          apply propext
-          unfold inc
-          omega
-      have hinc : inc (PlaneTree.node l r).leaves ↔ rootCherry (.node l r) = 0 := by
-        change drawingCherries (.node l r) <
-          drawingCherries (graft a (PlaneTree.node l r).leaves (.node l r)) ↔ _
-        have he : drawingCherries (.node l r) =
-            rootedCherries (.node l r) + rootCherry (.node l r) := rfl
-        omega
-      change ((PlaneTree.node l r).leaves ::ₘ (clusters l + clusters r)).countP inc +
-        2 * drawingCherries (.node l r) = (l.leaves + r.leaves).card + 1
-      simp only [Multiset.countP_cons, Multiset.countP_add, hinc, hcl, hcr, hd, Multiset.card_add]
+      · exact hleft C hC
+      · exact hright C hC
+    · have hinc : drawingCherries (.node l r) < rootedCherries (.node l r) + 1 ↔
+          rootCherry (.node l r) = 0 := by omega
+      rw [if_congr hinc rfl rfl, PlaneTree.leaves, Multiset.card_add]
       by_cases h₁ : l.leaves.card = 1 <;> by_cases h₂ : r.leaves.card = 1 <;>
-        simp [rootCherry, h₁, h₂] at * <;> omega
+        simp [rootCherry, h₁, h₂] at hs hd hcountl hcountr ⊢ <;> omega
 
 open private leafSet clusterFinset leafSet_node leafSet_nonempty mem_clusterFinset_sub
   leafSet_mem nodup_disjoint isBinaryHierarchy_clusterFinset eq_union_or_subset_of_subset_union
@@ -474,14 +446,8 @@ private theorem root_cherry_card {X : Type} [Fintype X] [DecidableEq X]
   have hsum := Finset.card_union_of_disjoint hdis
   rw [hsplit] at hsum
   have hdp := SimpleGraph.dist_eq_one_iff_adj.mpr hap
-  have hua : u ≠ T.label a := by
-    intro he
-    rw [he, SimpleGraph.dist_self] at hdu
-    omega
-  have hva : v ≠ T.label a := by
-    intro he
-    rw [he, SimpleGraph.dist_self] at hdv
-    omega
+  have hua : u ≠ T.label a := Ne.symm (T.isTree.connected.dist_eq_zero_iff.not.mp (by omega))
+  have hva : v ≠ T.label a := Ne.symm (T.isTree.connected.dist_eq_zero_iff.not.mp (by omega))
   have hmem (w : T.V) : cluster T a w ∈ clusterSet T a :=
     Finset.mem_image_of_mem _ (Finset.mem_univ _)
   rw [if_congr (hierarchy_has_almost_full_iff (isBinaryHierarchy_clusterSet T a) (hmem u)
@@ -499,19 +465,13 @@ private theorem root_cherry_card {X : Type} [Fintype X] [DecidableEq X]
       · exact hh
       · have hpos := T.isTree.connected.pos_dist_of_ne (label_ne_root T hx).symm
         omega
-    · rintro (he | he)
-      · refine ⟨p, ?_⟩
-        intro y hy
-        rcases Finset.mem_insert.mp hy with rfl | hy
-        · exact hap
-        · rw [Finset.mem_singleton.mp hy, he]
-          exact hpu.symm
-      · refine ⟨p, ?_⟩
-        intro y hy
-        rcases Finset.mem_insert.mp hy with rfl | hy
-        · exact hap
-        · rw [Finset.mem_singleton.mp hy, he]
-          exact hpv.symm
+    · intro hchild
+      refine ⟨p, ?_⟩
+      intro y hy
+      rcases Finset.mem_insert.mp hy with rfl | hy
+      · exact hap
+      · rw [Finset.mem_singleton.mp hy]
+        exact hchild.elim (fun he => he.symm ▸ hpu.symm) (fun he => he.symm ▸ hpv.symm)
   have hsingle (w : T.V) (hw : w ≠ T.label a) :
       (cluster T a w).card = 1 ↔ ∃ x : X, (T.label x : T.V) = w := by
     constructor
@@ -578,22 +538,17 @@ private theorem cherryCount_eq_drawing {X : Type} [Fintype X] [DecidableEq X]
   have hB : B = (clusterSet T a).filter (fun C => C.card = 2) := by
     ext C
     simp only [B, Finset.mem_filter, hF]
+    have pair_iff (hc : C.card = 2) (ha : a ∉ C) : cherryAt T C ↔ C ∈ clusterSet T a := by
+      obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hc
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha
+      simpa [cherryAt] using cherry_iff_cluster T a x y (Ne.symm ha.1) (Ne.symm ha.2) hxy hn
     constructor
     · rintro ⟨⟨hc, hch⟩, ha⟩
-      obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hc
-      have hx : x ≠ a := fun he => ha (he ▸ Finset.mem_insert_self x {y})
-      have hy : y ≠ a := fun he =>
-        ha (he ▸ Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton_self y)))
-      exact ⟨(cherry_iff_cluster T a x y hx hy hxy hn).mp (by simpa [cherryAt] using hch), hc⟩
+      exact ⟨(pair_iff hc ha).mp hch, hc⟩
     · rintro ⟨hcl, hc⟩
       have hsub := ((isBinaryHierarchy_clusterSet T a).2.1 C hcl).2
       have ha : a ∉ C := fun h => Finset.notMem_erase a _ (hsub h)
-      refine ⟨⟨hc, ?_⟩, ha⟩
-      obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hc
-      have hx : x ≠ a := fun he => ha (he ▸ Finset.mem_insert_self x {y})
-      have hy : y ≠ a := fun he =>
-        ha (he ▸ Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton_self y)))
-      simpa [cherryAt] using (cherry_iff_cluster T a x y hx hy hxy hn).mpr hcl
+      exact ⟨⟨hc, (pair_iff hc ha).mpr hcl⟩, ha⟩
   have hcount : cherryCount T = F.card := by
     let e : {C : Finset X // C.card = 2 ∧ cherryAt T C} ≃ F :=
       Equiv.subtypeEquivRight fun C => (hF C).symm

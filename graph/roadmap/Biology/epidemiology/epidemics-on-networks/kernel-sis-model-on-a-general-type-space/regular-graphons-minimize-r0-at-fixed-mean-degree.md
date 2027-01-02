@@ -12,7 +12,7 @@ $$R_0[W] = \frac{\beta\,\theta\,p}{\gamma}.$$
 
 So, at a given average contact intensity, degree heterogeneity can only raise the reproduction number; the homogeneous (regular) contact structure is the least favorable to an outbreak.
 
-## Expansion
+## Proof sketch
 
 For symmetric $W$ the operator $T_W$ is self-adjoint on $L^2(\mu)$, and by the Rayleigh quotient with test function $\mathbf 1$, $r(T_W) \ge \langle \mathbf 1, T_W \mathbf 1\rangle / \langle \mathbf 1, \mathbf 1 \rangle = d_W$. If $\deg_W \equiv p$, then $T_W \mathbf 1 = p\,\mathbf 1$ with a positive eigenfunction, so $r(T_W) = p$ by the Collatz–Wielandt inequality and its converse. Multiplying by the constant $\beta\theta/\gamma$ gives the claim. This comparison feeds the paper's study of vaccination and lockdown, where the reproduction number is optimized over the remaining contact structure.
 

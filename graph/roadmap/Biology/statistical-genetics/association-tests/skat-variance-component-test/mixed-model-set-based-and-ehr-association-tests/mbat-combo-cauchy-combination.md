@@ -1,6 +1,6 @@
 # mBAT-combo: Cauchy combination of set-based p-values
 
-Let $P_1$ and $P_2$ be the p-values of the [fastBAT and mBAT tests](mbat-and-fastbat-set-based-tests.md) for the same gene region. The
+Let $P_1$ and $P_2$ be the p-values of the [fastBAT](fastbat-statistic.md) and [mBAT](mbat-statistic.md) tests for the same gene region, computed from their [null](fastbat-null-law.md) [laws](mbat-null-law.md). The
 **mBAT-combo** statistic is the equal-weight aggregated Cauchy combination
 
 $$T = \frac12 \sum_{i=1}^2 \tan\{(0.5 - P_i)\pi\}, \qquad P_{\text{combo}} = \frac12 - \frac{\arctan T}{\pi}.$$
@@ -13,7 +13,10 @@ For numerical stability, when $P_1 < 10^{-16}$ one uses $\tan\{(0.5 - P_1)\pi\} 
 
 ## Depends on
 
-- [Quadratic-form set tests from GWAS summary statistics: fastBAT and mBAT](mbat-and-fastbat-set-based-tests.md)
+- [The fastBAT statistic](fastbat-statistic.md)
+- [Null law of the fastBAT statistic](fastbat-null-law.md)
+- [The mBAT statistic](mbat-statistic.md)
+- [Null law of the mBAT statistic](mbat-null-law.md)
 
 ## Expansion
 

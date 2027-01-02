@@ -10,13 +10,23 @@ $$L_E = \limsup_{t \to \infty} \frac1t \log \|\epsilon_t\|$$
 
 is almost surely negative for every $\epsilon_0$.
 
-Suppose $a_2\|\epsilon\| \le \|\Delta g(\epsilon)\|_F \le (a_2 + b_2)\|\epsilon\|$ for all nonzero $\epsilon$. Then, almost surely and for every $\epsilon_0$,
+Suppose $a_2\|\epsilon\| \le \|\Delta g(\epsilon)\|_F \le (a_2 + b_2)\|\epsilon\|$ for all nonzero $\epsilon$. Then, almost surely and for every $\epsilon_0 \ne 0$,
 
 $$a_1 - \tfrac12 a_2^2 - b_2^2 - 2a_2 b_2 \;\le\; L_E \;\le\; a_1 - \tfrac12 a_2^2 + \tfrac12 b_2^2 + a_2 b_2 .$$
 
 For this $g$, $\Delta g(\epsilon) = a_1 b_2\,\mathrm{diag}(\epsilon)$, so $\|\Delta g(\epsilon)\|_F = |a_1| b_2 \|\epsilon\|$ and the hypothesis holds exactly when $a_2 \le b_2|a_1| \le a_2 + b_2$. It fails for the additive-noise LIF case ($b_2 = 0$, $a_2 > 0$): there $\Delta g \equiv 0$, $\epsilon_t = e^{a_1 t}\epsilon_0$ and $L_E = a_1$ exactly, so additive noise with a common Wiener path does not change the exponent.
 
+## Depends on
+
+- [Multidimensional Brownian motion](../../../../../Probability/stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+
+## Proof depends on
+
+- [Lyapunov exponent of the closed-form difference of two noisy LIF trajectories](lyapunov-exponent-of-the-closed-form-lif-difference.md)
+
 ## Expansion
+
+Remaining step: show that the difference of two solutions of the SDE run with the same input and the same Wiener path has the closed form of the linked lemma, coordinate by coordinate $\epsilon^i_t = \epsilon^i_0 \exp((a_1 - \frac12 a_1^2 b_2^2)t + a_1 b_2 W^i_t)$. This needs Itô's formula for $e^{\mu t + \sigma W_t}$, whose derivatives are unbounded and which depends on time, and uniqueness of solutions of the linear equation $d\epsilon^i = a_1 \epsilon^i\,dt + a_1 b_2 \epsilon^i\,dW^i$. For $\epsilon_0 = 0$ the difference vanishes and the lower bound fails, hence the restriction $\epsilon_0 \ne 0$.
 
 Apply the stochastic Lyapunov theorem with $V(\epsilon) = \|\epsilon\|^2$: if $c_2 V \le \mathcal L V \le C_2 V$ and $c_3 V^2 \le \|V_\epsilon \Delta g\|_F^2 \le C_3 V^2$, then $\frac{c_2}{2} - \frac{C_3}{4} \le L_E \le \frac{C_2}{2} - \frac{c_3}{4}$ almost surely. For the linear drift, $\mathcal L V = 2a_1V + \|\Delta g\|_F^2$ lies between $(2a_1 + a_2^2)V$ and $(2a_1 + (a_2+b_2)^2)V$, and $\|V_\epsilon \Delta g\|^2 \le 4(a_2+b_2)^2 V^2$; substituting gives the lower bound. The matching estimate $\|V_\epsilon \Delta g\|^2 \ge 4a_2^2 V^2$, which the source uses for the upper bound, does not follow from the Frobenius hypothesis when $d \ge 2$: for $\Delta g(\epsilon) = c\,\mathrm{diag}(\epsilon)$ one has $\|2\epsilon^{\top}\Delta g(\epsilon)\|^2 = 4c^2\sum_i \epsilon_i^4$, which is $8c^2$ at $\epsilon = (1,1)$ while $4c^2V^2 = 16c^2$. For this model the upper bound holds by direct computation: coordinatewise $d\epsilon_i = a_1\epsilon_i\,dt + a_1b_2\epsilon_i\,dW^i$, so each nonzero coordinate is a geometric Brownian motion and $L_E = a_1 - \tfrac12 a_1^2b_2^2$ almost surely, which lies between the two bounds whenever $a_2 \le |a_1|b_2 \le a_2 + b_2$. The noise enters these bounds only through $\Delta g$, the part of the diffusion that the two copies feel differently: the Itô correction acts on $\log\|\epsilon_t\|$ only when $\Delta g \ne 0$. With additive noise and a common Wiener path the two copies receive identical kicks, the difference obeys the noise-free equation, and the exponent stays $a_1$; the source reads its additive case as noise-induced stabilization, but that step is not covered by the theorem, whose hypothesis fails there. In the source the neurons fire by escape noise, $o_t \sim \mathrm{Bernoulli}(F_\epsilon(u_t - v_{th}))$ with $F_\epsilon$ the noise distribution function, and this stability result is Theorem 1 of its analysis section.
 

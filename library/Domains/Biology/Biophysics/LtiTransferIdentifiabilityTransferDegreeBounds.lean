@@ -212,7 +212,15 @@ private theorem charmat_det_natDegree {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   rw [Fintype.card_fin] at h
   exact h
 
-private theorem transferV_rep {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+/-- **Transfer-vector entries over the characteristic determinant.** Let $A$ be a real
+$n \times n$ matrix, $C$ a real $k \times n$ matrix, $x \in \mathbb{R}^n$ and $i$ one of the $k$ row
+indices. Over the field of real rational functions in $s$, the $i$-th entry of
+$C (s I_n - A)^{-1} x$ equals $Q / \det(s I_n - A)$ for some real polynomial $Q$ whose degree (taken
+to be $0$ for the zero polynomial) is at most $n - 1$, read as $0$ when $n = 0$; here
+$\det(s I_n - A)$ is the determinant of $s I_n - A$ over the real polynomials, viewed as a rational
+function, and the inverse is taken in the matrices over the rational functions. -/
+public theorem WantedExt.Biology.LtiTransferIdentifiabilityWanted.transferV_rep {n k : ℕ}
+    (A : Matrix (Fin n) (Fin n) ℝ)
     (C : Matrix (Fin k) (Fin n) ℝ) (x : Fin n → ℝ) (i : Fin k) :
     ∃ Q : Polynomial ℝ, Q.natDegree ≤ n - 1 ∧
       Matrix.mulVec (C.map RatFunc.C)
@@ -301,7 +309,8 @@ private theorem transferW_rep {n m k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
             (((Polynomial.X : Polynomial ℝ)
               • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
               - A.map Polynomial.C).det) := by
-  obtain ⟨Q, hQdeg, hQeq⟩ := transferV_rep A C (fun t => B t j) i
+  obtain ⟨Q, hQdeg, hQeq⟩ :=
+    WantedExt.Biology.LtiTransferIdentifiabilityWanted.transferV_rep A C (fun t => B t j) i
   refine ⟨Q, hQdeg, ?_⟩
   rw [Matrix.mul_assoc]
   simp only [Matrix.mul_apply]

@@ -18,6 +18,7 @@ module
 public import QuantumInfo.States.Mixed.MState
 public import QuantumInfo.ForMathlib.MatrixNorm.TraceNorm
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
+import Mathlib.LinearAlgebra.Matrix.Vec
 
 /-!
 # Realignment of separable bipartite states

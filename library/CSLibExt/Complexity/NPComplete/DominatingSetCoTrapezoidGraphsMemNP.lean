@@ -9,28 +9,26 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphs
-import CSLibExt.Complexity.NPComplete.DominatingSetGirthNineHX85K14FreeMemNP
-import CSLibExt.Complexity.NPComplete.DominatingSetPartialGridMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.Linarith
 
 /-!
 # DOMINATING SET on co-trapezoid graphs belongs to NP
 
-The certificate consists of the sparse domination witness and a table of trapezoids for
-edge endpoints. Each row gives a vertex label and four natural-number coordinates for the
-two closed sides of the trapezoid. Isolated vertices need no rows.
+The certificate consists of a list of the vertices *outside* a dominating set, each joined by an
+edge to a vertex inside it, and a table of trapezoids for edge endpoints. Each row gives a vertex
+label and four natural-number coordinates for the two closed sides of the trapezoid. Isolated
+vertices need no rows.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphs
 
 open DominatingSet (DominatingSetInstance DominatingSetFeasible Graph)
-open BitstringEncoding ComplexityTheory
+open BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
 
 /-! ### Intersections, including degenerate sides and crossings between the two lines -/
 
@@ -47,31 +45,21 @@ private theorem cross {S T : Set (ℝ × ℝ)} (hs : Convex ℝ S) (ht : Convex 
     linarith
   · rfl
 
-private theorem bounds {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
-    trapezoid a b c d ⊆ {p | p.2 ∈ Set.Icc (0 : ℝ) 1 ∧
-      p.2 * a + (1 - p.2) * c ≤ p.1 ∧ p.1 ≤ p.2 * b + (1 - p.2) * d} := by
-  apply convexHull_min
-  · simp [Set.insert_subset_iff, hab, hcd]
-  rintro p ⟨hp, hp₁, hp₂⟩ q ⟨hq, hq₁, hq₂⟩ u v hu hv huv
-  refine ⟨convex_Icc _ _ hp hq hu hv huv, ?_, ?_⟩
-  · change (u * p.2 + v * q.2) * a + (1 - (u * p.2 + v * q.2)) * c ≤ u * p.1 + v * q.1
-    linarith only [mul_le_mul_of_nonneg_left hp₁ hu, mul_le_mul_of_nonneg_left hq₁ hv,
-      congrArg (· * c) huv]
-  · change u * p.1 + v * q.1 ≤ (u * p.2 + v * q.2) * b + (1 - (u * p.2 + v * q.2)) * d
-    linarith only [mul_le_mul_of_nonneg_left hp₂ hu, mul_le_mul_of_nonneg_left hq₂ hv,
-      congrArg (· * d) huv]
-
+-- If the first trapezoid ends strictly before the second begins on both lines, then the line
+-- through `(b, 1)` and `(d, 0)` separates them.
 private theorem gap {a b c d e f g h : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (hef : e ≤ f)
     (hgh : g ≤ h) (ht : b < e) (hb : d < g) :
     ¬ (trapezoid a b c d ∩ trapezoid e f g h).Nonempty := by
+  let φ : ℝ × ℝ →ₗ[ℝ] ℝ := .fst ℝ ℝ ℝ - (b - d) • .snd ℝ ℝ ℝ
+  have h₁ : trapezoid a b c d ⊆ {p | φ p ≤ d} := by
+    apply convexHull_min _ (convex_halfSpace_le φ.isLinear _)
+    simp [Set.insert_subset_iff, φ, hab, hcd]
+  have h₂ : trapezoid e f g h ⊆ {p | d < φ p} := by
+    apply convexHull_min _ (convex_halfSpace_gt φ.isLinear _)
+    simp only [Set.insert_subset_iff, Set.singleton_subset_iff, Set.mem_ofPred_eq]
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp [φ] <;> linarith
   rintro ⟨p, hp, hq⟩
-  obtain ⟨⟨h₀, h₁⟩, -, hu⟩ := bounds hab hcd hp
-  have hl := (bounds hef hgh hq).2.1
-  rcases h₀.eq_or_lt with hz | hz
-  · rw [← hz] at hu hl
-    linarith
-  exact (hu.trans_lt (add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left ht hz)
-    (mul_le_mul_of_nonneg_left hb.le (sub_nonneg.mpr h₁)))).not_ge hl
+  exact (show φ p ≤ d from h₁ hp).not_gt (h₂ hq)
 
 private theorem separated_iff {a b c d e f g h : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (hef : e ≤ f)
     (hgh : g ≤ h) : ¬ (trapezoid a b c d ∩ trapezoid e f g h).Nonempty ↔
@@ -93,52 +81,90 @@ private theorem separated_iff {a b c d e f g h : ℝ} (hab : a ≤ b) (hcd : c �
     · rw [Set.inter_comm]
       exact gap hef hgh hab hcd ht hb
 
+/-! ### Edges in both directions -/
+
+private def arcs (E : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  E ++ E.map fun e => (e.2, e.1)
+
+private theorem adj_iff {i : DominatingSetInstance} (u v : Fin i.1) :
+    (Graph i).Adj u v ↔ u ≠ v ∧ (u.val, v.val) ∈ arcs i.2.1 := by
+  simp [Graph, Cslib.Complexity.Karp.edgeGraph, arcs]
+
+private theorem arc_lt {i : DominatingSetInstance} (hw : DominatingSet.WellFormed i) {e : ℕ × ℕ}
+    (he : e ∈ arcs i.2.1) : e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 := by
+  grind [arcs, DominatingSet.WellFormed]
+
+/-! ### Listing the vertices outside a dominating set -/
+
+-- The entries of `L` are distinct, there are at least `n - K` of them, and each has an edge to a
+-- vertex outside `L`. `DominatingSetPartialGridMemNP.lean` uses an equivalent test.
+private def Omitted (i : DominatingSetInstance) (L : List ℕ) : Prop :=
+  L.Nodup ∧ i.1 ≤ i.2.2 + L.length ∧ ∀ v ∈ L, ∃ e ∈ arcs i.2.1, e.1 = v ∧ e.2 ∉ L
+
+private theorem Omitted.sound {i : DominatingSetInstance} {L : List ℕ}
+    (hw : DominatingSet.WellFormed i) (h : Omitted i L) : DominatingSetFeasible i := by
+  obtain ⟨hL, hc, h⟩ := h
+  lift L to List (Fin i.1) using fun v hv => by
+    obtain ⟨e, he, rfl, -⟩ := h v hv
+    exact (arc_lt hw he).1
+  refine ⟨L.toFinsetᶜ, ?_, fun v => or_iff_not_imp_left.mpr fun hv => ?_⟩
+  · rw [List.length_map] at hc
+    rw [Finset.card_compl, Fintype.card_fin, List.toFinset_card_of_nodup hL.of_map]
+    omega
+  · obtain ⟨e, he, h₁, hu⟩ := h v (List.mem_map_of_mem (by simpa using hv))
+    obtain ⟨-, h₂, hn⟩ := arc_lt hw he
+    refine ⟨⟨e.2, h₂⟩, by simpa using fun h => hu (List.mem_map_of_mem h), .symm ?_⟩
+    exact (adj_iff _ _).mpr ⟨Fin.ne_of_val_ne (h₁ ▸ hn), h₁ ▸ he⟩
+
+private theorem omitted {i : DominatingSetInstance} (h : DominatingSetFeasible i) :
+    ∃ L, Omitted i L ∧ L.length ≤ 2 * i.2.1.length ∧ ∀ v ∈ L, v < i.1 := by
+  obtain ⟨S, hk, hs⟩ := h
+  let L := Sᶜ.toList.map Fin.val
+  have hn : L.Nodup := Sᶜ.nodup_toList.map Fin.val_injective
+  have ha : ∀ v ∈ L, ∃ e ∈ arcs i.2.1, e.1 = v ∧ e.2 ∉ L := by
+    simp only [L, List.forall_mem_map, Finset.mem_toList, Finset.mem_compl]
+    intro v hv
+    obtain ⟨u, hu, he⟩ := (hs v).resolve_left hv
+    exact ⟨_, ((adj_iff v u).mp he.symm).2, rfl, by simpa [Fin.val_inj] using hu⟩
+  have hl := hn.length_le_of_subset (l₂ := (arcs i.2.1).map Prod.fst) fun v hv => by
+    obtain ⟨e, he, rfl, -⟩ := ha v hv
+    exact List.mem_map_of_mem he
+  refine ⟨L, ⟨hn, ?_, ha⟩, by simpa [arcs, two_mul] using hl, by simp [L]⟩
+  have := Finset.card_compl_add_card S
+  rw [Fintype.card_fin] at this
+  rw [List.length_map, Finset.length_toList]
+  omega
+
 /-! ### A table for the nonisolated vertices -/
 
-open DominatingSetGirthNineHX85K14Free
-open DominatingSetPartialGrid (active active_card ends)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-
-private abbrev Sides := Edge × Edge
+private abbrev Sides := (ℕ × ℕ) × (ℕ × ℕ)
 private abbrev Row := ℕ × Sides
 
 private def Apart (p q : Sides) : Prop :=
   (p.1.2 < q.1.1 ∧ p.2.2 < q.2.1) ∨ (q.1.2 < p.1.1 ∧ q.2.2 < p.2.1)
 
-private def Drawing (E : Edges) (D : List Row) : Prop :=
-  (∀ e ∈ E, (∃ r ∈ D, r.1 = e.1) ∧ ∃ s ∈ D, s.1 = e.2) ∧
+private def Drawing (E : List (ℕ × ℕ)) (D : List Row) : Prop :=
+  (∀ e ∈ arcs E, ∃ r ∈ D, r.1 = e.1) ∧
   ∀ r ∈ D, (r.2.1.1 ≤ r.2.1.2 ∧ r.2.2.1 ≤ r.2.2.2) ∧
-    ∀ s ∈ D, r.1 ≠ s.1 → (Link E r.1 s.1 ↔ Apart r.2 s.2)
-
-private theorem adj_iff {i : DominatingSetInstance} (u v : Fin i.1) :
-    (Graph i).Adj u v ↔ Link i.2.1 u v := by
-  simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj, ne_eq,
-    Fin.ext_iff, Link]
+    ∀ s ∈ D, r.1 = s.1 ∨ ((r.1, s.1) ∈ arcs E ↔ Apart r.2 s.2)
 
 -- An unlisted vertex has no incident edges. Its top side spans every listed top left endpoint.
 private theorem Drawing.sound {i : DominatingSetInstance} {D : List Row} (hd : Drawing i.2.1 D) :
     IsTrapezoidGraph (Graph i)ᶜ := by
   let m := D.toFinset.sup fun r => r.2.1.1
   let wide : Sides := ((0, m), (0, 0))
-  have place (v : Fin i.1) : ∃ p : Sides,
-      (v.val, p) ∈ D ∨ ((¬ ∃ r ∈ D, r.1 = v.val) ∧ p = wide) := by
-    by_cases h : ∃ r ∈ D, r.1 = v.val
-    · obtain ⟨⟨x, p⟩, hr, e⟩ := h
-      exact ⟨p, Or.inl (by simpa only [← show x = v.val from e] using hr)⟩
-    · exact ⟨wide, Or.inr ⟨h, rfl⟩⟩
-  choose p hp using place
+  have place (v : Fin i.1) : ∃ p : Sides, (p.1.1 ≤ p.1.2 ∧ p.2.1 ≤ p.2.2) ∧ p.1.1 ≤ m ∧
+      ((v.val, p) ∈ D ∨ (∀ u, ¬(Graph i).Adj v u) ∧ p = wide) := by
+    by_cases h : ∃ p, (v.val, p) ∈ D
+    · obtain ⟨p, h⟩ := h
+      exact ⟨p, (hd.2 _ h).1, Finset.le_sup (f := fun r : Row => r.2.1.1)
+        (List.mem_toFinset.mpr h), .inl h⟩
+    · refine ⟨wide, by simp [wide], Nat.zero_le _, .inr ⟨fun u hu => ?_, rfl⟩⟩
+      obtain ⟨⟨_, q⟩, hr, rfl⟩ := hd.1 _ ((adj_iff v u).mp hu).2
+      exact h ⟨q, hr⟩
+  choose p hv hm hp using place
   have valid (v) : ((p v).1.1 : ℝ) ≤ (p v).1.2 ∧ ((p v).2.1 : ℝ) ≤ (p v).2.2 := by
-    rcases hp v with hv | ⟨-, hv⟩
-    · exact ⟨Nat.cast_le.mpr (hd.2 _ hv).1.1, Nat.cast_le.mpr (hd.2 _ hv).1.2⟩
-    · simp [hv, wide]
-  have hm (v) : (p v).1.1 ≤ m := by
-    rcases hp v with hv | ⟨-, hv⟩
-    · exact Finset.le_sup (f := fun r : Row => r.2.1.1) (List.mem_toFinset.mpr hv)
-    · simp [hv, wide]
-  have listed (u v : Fin i.1) (he : (Graph i).Adj u v) : ∃ r ∈ D, r.1 = u.val := by
-    rcases ((adj_iff u v).mp he).2 with h | h
-    · exact (hd.1 _ h).1
-    · exact (hd.1 _ h).2
+    exact_mod_cast hv v
   refine ⟨fun v => (p v).1.1, fun v => (p v).1.2, fun v => (p v).2.1, fun v => (p v).2.2,
     valid, fun u v huv => ?_⟩
   rw [SimpleGraph.compl_adj, and_iff_right huv, ← not_iff_not, not_not,
@@ -147,10 +173,10 @@ private theorem Drawing.sound {i : DominatingSetInstance} {D : List Row} (hd : D
   change (Graph i).Adj u v ↔ Apart (p u) (p v)
   rcases hp u with hu | ⟨hu, eu⟩
   · rcases hp v with hv | ⟨hv, ev⟩
-    · exact (adj_iff u v).trans ((hd.2 _ hu).2 _ hv (mt Fin.ext huv))
-    · simp [Apart, ev, wide, (hm u).not_gt, show ¬(Graph i).Adj u v from
-        fun h => hv (listed _ _ h.symm)]
-  · simp [Apart, eu, wide, (hm v).not_gt, mt (listed u v) hu]
+    · rw [adj_iff, and_iff_right huv]
+      exact ((hd.2 _ hu).2 _ hv).resolve_left (mt Fin.ext huv)
+    · simp [Apart, ev, wide, (hm u).not_gt, mt SimpleGraph.Adj.symm (hv u)]
+  · simp [Apart, eu, wide, (hm v).not_gt, hu v]
 
 -- Only comparisons of a left endpoint against a right endpoint matter, so count just
 -- the left endpoints, with multiplicity. In particular, ties do not create gaps.
@@ -171,150 +197,87 @@ private theorem drawing {i : DominatingSetInstance} (hw : DominatingSet.WellForm
       r.1 ≤ i.1 ∧ r.2.1.1 ≤ i.1 ∧ r.2.1.2 ≤ i.1 ∧ r.2.2.1 ≤ i.1 ∧ r.2.2.2 ≤ i.1 := by
   obtain ⟨a, b, c, d, hv, ha⟩ := ht
   let row (v : Fin i.1) : Row := (v.val, (rank a (a v), rank a (b v)), rank c (c v), rank c (d v))
-  let D := (active i).toList.map row
-  have mem (v : Fin i.1) (h : v ∈ active i) : row v ∈ D :=
-    List.mem_map_of_mem (Finset.mem_toList.mpr h)
-  refine ⟨D, ⟨?_, ?_⟩, by simpa [D] using active_card i, ?_⟩
-  · intro e he
-    obtain ⟨hx, hy, -⟩ := hw.2 e he
-    obtain ⟨hu, hw'⟩ := ends (i := i) (u := ⟨e.1, hx⟩) (v := ⟨e.2, hy⟩) he
-    exact ⟨⟨_, mem _ hu, rfl⟩, _, mem _ hw', rfl⟩
-  · intro r hr
-    obtain ⟨u, -, rfl⟩ := List.mem_map.mp hr
-    refine ⟨⟨(rank_le a u _).mpr (hv u).1, (rank_le c u _).mpr (hv u).2⟩, ?_⟩
-    intro s hs hne
-    obtain ⟨v, -, rfl⟩ := List.mem_map.mp hs
+  obtain ⟨L, hL⟩ : ∃ L : List (Fin i.1), L.map Fin.val = (arcs i.2.1).map Prod.fst :=
+    CanLift.prf _ (List.forall_mem_map.mpr fun e he => (arc_lt hw he).1)
+  refine ⟨L.map row, ⟨fun e he => ?_, ?_⟩, ?_, ?_⟩
+  · obtain ⟨v, hv, h⟩ := List.mem_map.mp (hL ▸ List.mem_map_of_mem he : e.1 ∈ L.map Fin.val)
+    exact ⟨_, List.mem_map_of_mem hv, h⟩
+  · simp only [List.forall_mem_map]
+    refine fun u _ => ⟨⟨(rank_le a u _).mpr (hv u).1, (rank_le c u _).mpr (hv u).2⟩,
+      fun v _ => or_iff_not_imp_left.mpr fun hne => ?_⟩
     have huv : u ≠ v := mt (congrArg Fin.val) hne
     have h := ha u v huv
-    rw [SimpleGraph.compl_adj, and_iff_right huv, adj_iff u v] at h
+    rw [SimpleGraph.compl_adj, and_iff_right huv, adj_iff u v, and_iff_right huv] at h
     have h' := not_congr h
     rw [not_not, separated_iff (hv u).1 (hv u).2 (hv v).1 (hv v).2] at h'
     simpa only [row, Apart, lt_iff_not_ge, rank_le] using h'
-  · intro r hr
-    obtain ⟨v, -, rfl⟩ := List.mem_map.mp hr
-    have small (f : Fin i.1 → ℝ) (x) : rank f x ≤ i.1 := by
+  · simpa [arcs, two_mul] using (congrArg List.length hL).le
+  · have small (f : Fin i.1 → ℝ) (x) : rank f x ≤ i.1 := by
       simpa [rank] using (Finset.card_filter_le Finset.univ (fun v => f v ≤ x))
-    exact ⟨v.isLt.le, small _ _, small _ _, small _ _, small _ _⟩
+    simp only [List.forall_mem_map]
+    exact fun v _ => ⟨v.isLt.le, small _ _, small _ _, small _ _, small _ _⟩
 
 /-! ### The decoded certificate test -/
 
-private abbrev Cert := Edges × List Row
+private abbrev Cert := List ℕ × List Row
 
 private def Accept (i : DominatingSetInstance) (w : Cert) : Prop :=
-  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ Covers i w.1 ∧ Drawing i.2.1 w.2
+  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ Omitted i w.1 ∧ Drawing i.2.1 w.2
 
-private theorem testDrawing {X : Type} [BitstringEncoding X] {E : X → Edges} {D : X → List Row}
-    (he : Reads E) (hd : Reads D) : Test (fun x => Drawing (E x) (D x)) := by
-  have testImp {Y : Type} [BitstringEncoding Y] {P Q : Y → Prop} (h : Test P) (k : Test Q) :
-      Test (fun y => P y → Q y) := by simpa only [imp_iff_not_or] using h.neg.either k
-  have testIff {Y : Type} [BitstringEncoding Y] {P Q : Y → Prop} (h : Test P) (k : Test Q) :
-      Test (fun y => P y ↔ Q y) := by
-    simpa only [iff_iff_implies_and_implies] using (testImp h k).both (testImp k h)
-  unfold Drawing Apart
-  simp only [ne_eq, ← not_lt]
-  repeat' first
-    | apply Reads.link
-    | apply Test.both
-    | apply Test.either
-    | apply Test.neg
-    | apply testImp
-    | apply testIff
-    | apply Reads.allEntries
-    | apply Reads.someEntry
-    | apply Reads.eq
-    | apply Reads.lt
-    | exact he
-    | exact he.weaken.weaken
-    | exact hd
-    | apply Reads.weaken
-    | apply Reads.fst
-    | apply Reads.snd
-    | exact readsId
+private instance (i : DominatingSetInstance) : DecidablePred (Accept i) := fun w => by
+  unfold Accept DominatingSet.WellFormed Omitted Drawing Apart
+  infer_instance
 
-private theorem testAccept : Test (fun z : DominatingSetInstance × Cert => Accept z.1 z.2) := by
-  have i := (readsId (X := DominatingSetInstance × Cert)).fst
-  have w := (readsId (X := DominatingSetInstance × Cert)).snd
-  refine (testSimple i.fst i.snd.fst).both (((readsConst 0).lt i.snd.snd).both
-    (Test.both ?_ (Test.both ?_ (testDrawing i.snd.fst w.snd))))
-  · simpa only [not_lt] using (i.fst.lt i.snd.snd).neg
-  · obtain ⟨f, hf, ef⟩ := i.pair w.fst
-    obtain ⟨t, ht, et⟩ := testCovers
-    exact ⟨_, hf.comp ht, fun s z hz => et _ _ (ef s z hz)⟩
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyAccept :
+    PolyRaw fun z : DominatingSetInstance × Cert => decide (Accept z.1 z.2) := by
+  simp only [Accept, DominatingSet.WellFormed, Omitted, Drawing, Apart, arcs,
+    ← List.dedup_eq_self, ne_eq, Bool.decide_and, Bool.decide_or, decide_not,
+    Bool.decide_iff_dist, beq_eq_decide, List.decide_forall_mem, List.decide_exists_mem]
+  fun_prop
 
 private theorem sound {i : DominatingSetInstance} {w : Cert} (h : Accept i w) :
     WellFormed i ∧ DominatingSetFeasible i :=
-  ⟨⟨h.1, Drawing.sound h.2.2.2.2, h.2.1, h.2.2.1⟩, covers_sound h.2.2.2.1⟩
+  ⟨⟨h.1, h.2.2.2.2.sound, h.2.1, h.2.2.1⟩, h.2.2.2.1.sound h.1⟩
 
-private theorem complete {x : Bits} {i : DominatingSetInstance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : DominatingSetFeasible i) :
-    ∃ w : Cert, (bitEncode w).length ≤ 80 * (x.length + 1) ^ 2 ∧ Accept i w := by
-  obtain ⟨c, hc⟩ := covers_complete hf
-  obtain ⟨D, hd, hl, hr⟩ := drawing hw.1 hw.2.1
-  refine ⟨(c, D), ?_, hw.1, hw.2.2.1, hw.2.2.2, hc, hd⟩
-  have hn : i.1.size ≤ x.length := by
-    obtain ⟨p, q, rfl, hp, -⟩ := decoded_pair_parts (a := i.1) hx
-    have h := MinimumEquivalentDigraph.size_decodeNat_le p
-    rw [Option.some.inj hp] at h
-    rw [List.length_append, length_delimit]
-    omega
-  have small {a : ℕ} (h : a ≤ i.1) := (Nat.size_le_size h).trans hn
-  have hD := MinimumEquivalentDigraph.length_encode_list_le D (11 * x.length + 5) (by
-    intro r h
-    obtain ⟨hv, ha, hb, hl', hr'⟩ := hr r h
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.bitEncode_pair_nat_length,
-      BinaryNatEncoding.length_bitEncode]
-    have := small hv
-    have := small ha
-    have := small hb
-    have := small hl'
-    have := small hr'
-    omega)
-  have hm := decoded_middle_list_length_le (bs := i.2.1) hx
-  have bound := hD.trans (Nat.mul_le_mul_right _ (hl.trans (Nat.mul_le_mul_left _ hm)))
-  change (delimit (bitEncode c) ++ bitEncode D).length ≤ _
-  rw [List.length_append, length_delimit]
-  nlinarith [covers_length hx hc]
+private theorem complete {i : DominatingSetInstance} (hw : WellFormed i)
+    (hf : DominatingSetFeasible i) :
+    ∃ w : Cert, Accept i w ∧ (bitEncode w).length ≤ 26 * (bitEncode i).length ^ 2 + 1 := by
+  obtain ⟨L, hL, lL, bL⟩ := omitted hf
+  obtain ⟨D, hD, lD, bD⟩ := drawing hw.1 hw.2.1
+  refine ⟨(L, D), ⟨hw.1, hw.2.2.1, hw.2.2.2, hL, hD⟩, ?_⟩
+  have sL := length_bitEncode_list_le (l := L) (m := i.1.size) fun v hv => by
+    simpa using Nat.size_le_size (bL v hv).le
+  have sD := length_bitEncode_list_le (l := D) (m := 11 * i.1.size + 5) fun r hr => by
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+    grind [→ Nat.size_le_size]
+  have hE := PolyRaw.length_le_encode_list i.2.1
+  have hN := length_bitEncode_prod i
+  rw [length_bitEncode_prod i.2, BinaryNatEncoding.length_bitEncode] at hN
+  have h := Nat.mul_le_mul (show 2 * L.length + 11 * D.length ≤ 26 * (bitEncode i).length by omega)
+    (show 2 * i.1.size + 1 ≤ (bitEncode i).length by omega)
+  rw [length_bitEncode_prod]
+  linarith
 
 /-- **DOMINATING SET for co-trapezoid graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem dominatingSetCoTrapezoidGraphs_mem_NP :
     dominatingSetCoTrapezoidGraphsDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨t, ht, et⟩ := testAccept
-  let verify (q : Bits × Bits) := (bitDecode (α := DominatingSetInstance) q.1).isSome &&
-    (bitDecode (α := Cert) q.2).isSome && t (delimit q.1 ++ q.2)
-  refine ⟨Polynomial.C 80 * (Polynomial.X + 1) ^ 2, verify, ?_, fun x => ?_⟩
-  · have pair := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-    have edges := polyDecodable_list pair
-    have inst := polyDecodable_prod polyDecodable_nat (polyDecodable_prod edges polyDecodable_nat)
-    have cert := polyDecodable_prod edges
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod pair pair)))
-    have hu : IsPolyTime unframeBits := polyBlocks ..
-    have X := polyFirstFrame.comp hu
-    have W := polyAfterFrame.comp hu
-    refine Complexity.KeyTheorems.PHCollapse.polyFromRaw (IsPolyTime.combine Bool.and
-      (IsPolyTime.combine Bool.and (inst _ X) (cert _ W)) ((polyPack X W).comp ht))
-      fun ⟨x, w⟩ => ?_
-    simp only [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl,
-      Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode, verify]
-  · have check {w : Bits} {i : DominatingSetInstance} {c : Cert}
-        (hi : bitDecode x = some i) (hc : bitDecode w = some c) :
-        verify (x, w) = true ↔ Accept i c := by
-      have h : bitDecode (delimit x ++ w) = some (i, c) := by
-        rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-        simp only [Option.bind_some, hi, hc, Option.map_some]
-      simpa only [verify, hi, hc, Option.isSome_some, Bool.true_and] using et _ _ h
-    cases hx : bitDecode (α := DominatingSetInstance) x with
-    | none => simp [dominatingSetCoTrapezoidGraphsDec, verify, hx]
-    | some i =>
-      simp only [dominatingSetCoTrapezoidGraphsDec, hx, decide_eq_true_eq]
-      constructor
-      · rintro ⟨hw, hf⟩
-        obtain ⟨c, hl, ha⟩ := complete hx hw hf
-        exact ⟨bitEncode c, by simpa using hl, (check hx (bitDecode_bitEncode c)).mpr ha⟩
-      · rintro ⟨w, -, hv⟩
-        obtain ⟨c, hc⟩ := Option.isSome_iff_exists.mp (Bool.and_eq_true_iff.mp
-          (Bool.and_eq_true_iff.mp hv).1).2
-        exact sound ((check hx hc).mp hv)
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have dn := polyDecodable_nat
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn))
+    (polyCanonical_prod (polyCanonical_list cn)
+      (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cp cp))))
+    (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dp dp))))
+    (P := fun i => WellFormed i ∧ DominatingSetFeasible i) (fun x => ?_) polyAccept
+    (fun _ _ h => sound (of_decide_eq_true h)) (26 * Polynomial.X ^ 2 + 1) fun i h => ?_
+  · cases h : bitDecode (α := DominatingSetInstance) x <;>
+      simp [dominatingSetCoTrapezoidGraphsDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetCoTrapezoidGraphs

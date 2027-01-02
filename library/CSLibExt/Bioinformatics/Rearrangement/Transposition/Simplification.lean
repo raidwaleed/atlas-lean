@@ -32,14 +32,14 @@ namespace WantedExt.Biology.ComputationalBiology.TranspositionWanted.CycleGraph
 open Equiv Equiv.Perm MetaMathlibExt.Complexity.NPComplete.SortingByTranspositions
 
 private theorem support_bound {α : Type*} [Fintype α] [DecidableEq α] (σ : Perm α) :
-    (σ.support.card : ℚ) + 2 * oddMass (SameCycle.setoid σ) ≤ 2 * Fintype.card α := by
+    (σ.supportFinset.card : ℚ) + 2 * oddMass (SameCycle.setoid σ) ≤ 2 * Fintype.card α := by
   classical
-  have point (x : α) : (if x ∈ σ.support then 1 else 0 : ℚ) +
+  have point (x : α) : (if x ∈ σ.supportFinset then 1 else 0 : ℚ) +
       2 * oddWeight (cls (SameCycle.setoid σ) x).card ≤ 2 := by
-    by_cases hx : x ∈ σ.support
+    by_cases hx : x ∈ σ.supportFinset
     · have h2 : 1 < (cls (SameCycle.setoid σ) x).card := Finset.one_lt_card.2
         ⟨x, mem_cls.2 (SameCycle.refl _ _), σ x, mem_cls.2 (show σ.SameCycle x (σ x) from ⟨1,
-            by simp⟩), (mem_support.1 hx).symm⟩
+            by simp⟩), (mem_supportFinset_iff.1 hx).symm⟩
       have hr : (2 : ℚ) ≤ (cls (SameCycle.setoid σ) x).card := by exact_mod_cast h2
       simp only [hx, ↓reduceIte, oddWeight]
       split_ifs
@@ -48,7 +48,7 @@ private theorem support_bound {α : Type*} [Fintype α] [DecidableEq α] (σ : P
           (div_le_iff₀ (by linarith)).2 (by simpa using hr)
         linarith
       · norm_num
-    · rw [cls_fixed (notMem_support.1 hx)]
+    · rw [cls_fixed (notMem_supportFinset_iff.1 hx)]
       simp [hx, oddWeight]
   have hs := Finset.sum_le_sum (s := Finset.univ) (fun x _ => point x)
   simpa only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_ite_mem,
@@ -81,20 +81,21 @@ private theorem four_nodup {α : Type*} [Fintype α] (σ : Perm α) (x : α)
 
 private theorem split_support {α : Type*} [Fintype α] [DecidableEq α] (σ : Perm α) {x a b y : α}
     (hn : [x, a, b, y].Nodup) (hxa : σ x = a) (hby : σ b = y) :
-    (swap none (some y) * (swap none (some a) * σ.optionCongr)).support.card = σ.support.card + 1 :=
+    (swap none (some y) * (swap none (some a) * σ.optionCongr)).supportFinset.card =
+    σ.supportFinset.card + 1 :=
         by
   classical
   let e : α ↪ Option α := ⟨some, Option.some_injective _⟩
-  have neNone : none ∉ σ.support.map e := by simp [e]
-  rw [← Finset.card_map (f := e) (s := σ.support), ← Finset.card_insert_of_notMem neNone]
+  have neNone : none ∉ σ.supportFinset.map e := by simp [e]
+  rw [← Finset.card_map (f := e) (s := σ.supportFinset), ← Finset.card_insert_of_notMem neNone]
   congr 1
   ext t
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true, not_false_eq_true] at hn
   rcases t with _ | t
-  · simp [Perm.mul_apply, swap_apply_def, hn.2.1.2, e, mem_support]
-  · have hm : some t ∈ insert none (σ.support.map e) ↔ t ∈ σ.support := by simp [e]
-    rw [hm, mem_support, mem_support, Perm.mul_apply, Perm.mul_apply]
+  · simp [Perm.mul_apply, swap_apply_def, hn.2.1.2, e, mem_supportFinset_iff]
+  · have hm : some t ∈ insert none (σ.supportFinset.map e) ↔ t ∈ σ.supportFinset := by simp [e]
+    rw [hm, mem_supportFinset_iff, mem_support, Perm.mul_apply, Perm.mul_apply]
     simp only [optionCongr_apply, Option.map_some]
     by_cases htx : t = x
     · subst t
@@ -107,11 +108,11 @@ private theorem split_support {α : Type*} [Fintype α] [DecidableEq α] (σ : P
     simp [swap_apply_def, h1, h2]
 
 private theorem Framed.support_le {n : ℕ} {w : List ℕ} (h : Framed n w) :
-    h.cyc.support.card + 2 * oddCycles n w ≤ 2 * (n + 1) := by
+    h.cyc.supportFinset.card + 2 * oddCycles n w ≤ 2 * (n + 1) := by
   have hs := support_bound h.cyc
   rw [← h.oddCycles_add_one, Fintype.card_fin] at hs
   push_cast at hs
-  exact_mod_cast (show (h.cyc.support.card : ℚ) + 2 * oddCycles n w ≤ 2 * (n + 1) by linarith)
+  exact_mod_cast (show (h.cyc.supportFinset.card : ℚ) + 2 * oddCycles n w ≤ 2 * (n + 1) by linarith)
 
 /-- The framed list invariants imply well-formedness with certificate budget zero. -/
 theorem Framed.toWF {n : ℕ} {w : List ℕ} (h : Framed n w) :
@@ -149,18 +150,18 @@ private theorem Framed.toSimple {n : ℕ} {w : List ℕ} (h : Framed n w) :
   have h' : Framed (n + 1) z := h.inserted hx hy
   have gain : oddCycles (n + 1) z = oddCycles n w + 1 :=
     h.inserted_oddCycles x a b y hx rfl rfl rfl hn.tail
-  have more : h'.cyc.support.card = h.cyc.support.card + 1 := by
+  have more : h'.cyc.supportFinset.card = h.cyc.supportFinset.card + 1 := by
     rw [← split_support h.cyc hn rfl rfl]
     refine (Finset.card_equiv (gap x) fun t => ?_).symm
-    rw [mem_support, mem_support, inserted_action h x y h', (gap x).injective.ne_iff]
-  have decreases : 2 * ((n + 1) + 1 - oddCycles (n + 1) z) - h'.cyc.support.card <
-      2 * (n + 1 - oddCycles n w) - h.cyc.support.card := by
+    rw [mem_supportFinset_iff, mem_support, inserted_action h x y h', (gap x).injective.ne_iff]
+  have decreases : 2 * ((n + 1) + 1 - oddCycles (n + 1) z) - h'.cyc.supportFinset.card <
+      2 * (n + 1 - oddCycles n w) - h.cyc.supportFinset.card := by
     have bound := h'.support_le
     rw [gain, more] at bound ⊢
     omega
   obtain ⟨N, q, fq, simple, same, proj⟩ := h'.toSimple
   exact ⟨N, q, fq, simple, by omega, fun m hm => h.sort_of_insertPerm hx hy (proj m hm)⟩
-termination_by 2 * (n + 1 - oddCycles n w) - h.cyc.support.card
+termination_by 2 * (n + 1 - oddCycles n w) - h.cyc.supportFinset.card
 decreasing_by exact decreases
 
 /-- A framed permutation can be made simple without changing its odd-cycle deficit. Every move

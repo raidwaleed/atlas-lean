@@ -191,8 +191,8 @@ public theorem odd_mem_integerGroupDeterminants_c4Sq {z : ℤ}
     obtain ⟨m, hm⟩ := Int.modEq_iff_add_fac.mp hz16.symm
     exact ⟨m, by omega⟩
   · right
-    have hd := c4Sq_circulantDetFour_product_prime_factor a hpair hβ
-    have hn := c4Sq_norm_beta_gamma_prime_factors a hpair hβ
+    have hd := c4Sq_circulantDetFour_product_prime_factor a hβ
+    have hn := c4Sq_norm_beta_gamma_prime_factors a hβ
     have assemble (k l j m n : ℤ) (hl : 8 * l - 3 ∈ primesFiveModEight)
         (hm : 8 * m - 3 ∈ primesFiveModEight) (hn : 8 * n - 3 ∈ primesFiveModEight)
         (hp : ¬ k + l + j ≡ m + n [ZMOD 2])

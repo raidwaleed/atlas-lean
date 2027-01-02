@@ -20,6 +20,8 @@ import MathlibExt.Geometry.Affine.CevaConverse
 import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
 import MathlibExt.Geometry.ExcircleTangentLengths
 import MathlibExt.Geometry.IncircleTouchChordMedian
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 /-!
 # The Nagel point and the Nagel line

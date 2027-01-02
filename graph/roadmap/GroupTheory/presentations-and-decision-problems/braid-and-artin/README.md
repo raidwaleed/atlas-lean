@@ -2,6 +2,9 @@
 
 Braid groups, pure braid groups and Artin–Tits groups of Coxeter matrices: endomorphisms, roots, conjugators and conjugacy questions.
 
+Mathematics Subject Classification (MSC2020): 20F36.
+
+- [Configuration spaces, Garside normal forms and linear representations of braids: core results](configuration-spaces-garside-normal-core-results.md)
 - [Artin groups](artin-groups/README.md)
 - [Braid groups in automorphism groups of free groups](braid-groups-in-automorphism-groups-of-free-grou/README.md)
 - [Conjugacy problem in braid groups](conjugacy-problem-in-braid-groups/README.md)

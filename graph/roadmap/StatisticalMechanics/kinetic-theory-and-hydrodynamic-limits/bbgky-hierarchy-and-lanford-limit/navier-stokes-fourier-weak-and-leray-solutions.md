@@ -45,6 +45,8 @@ $$
 \frac12\int_{\mathbb R^3}\left(|u^{\mathrm{in}}|^2+\frac52(\theta^{\mathrm{in}})^2\right)dx.
 $$
 
+Requiring in addition $u\in L^2(\mathbb R_+;V)$ gives stricter versions of both classes. Given the gradient bound above, this adds exactly the condition $\int_0^\infty\|u(t)\|_{L^2(\mathbb R^3)}^2\,dt<\infty$; the classes above do not assume it.
+
 ## Depends on
 
 - [Leray projection on $\mathbb R^3$](leray-projection-on-r3.md): the divergence-free velocity space and projected momentum equation

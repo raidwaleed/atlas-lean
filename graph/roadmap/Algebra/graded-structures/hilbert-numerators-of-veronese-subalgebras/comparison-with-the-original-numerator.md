@@ -1,35 +1,49 @@
 # Which coefficients of a Veronese numerator dominate the original ones
 
-Let $A$ be a commutative standard graded algebra over a field $k$, of Krull dimension $d$, and write its Hilbert series as $h(t)/(1-t)^d$ with $h(t)=\sum_{j=0}^s h_jt^j$. Suppose $h_j\ge0$ for every $0\le j\le s$. For $r\ge1$, let $h_i^{\langle r\rangle}$ denote the coefficient of $t^i$ in the numerator for $A^{\langle r\rangle}$ with denominator $(1-t)^d$. Read a coefficient beyond the degree of either polynomial as zero.
+Let $k$ be a field and $A=\bigoplus_{n\ge 0}A_n$ a commutative standard graded $k$-algebra of Krull dimension $d\ge 0$. Thus $A_0=k$ and finitely many elements of $A_1$ generate $A$ over $k$. For a formal variable $t$ and a nonnegative integer $s$, write its Hilbert series as
 
-For every positive integer $r$,
+$$
+\sum_{n\ge 0}(\dim_k A_n)t^n=\frac{h(t)}{(1-t)^d},\qquad h(t)=\sum_{j=0}^s h_jt^j.
+$$
 
-$$h_i^{\langle r\rangle}\ge h_i\qquad(0\le i\le d).$$
+Suppose $h_j\ge 0$ for every $0\le j\le s$. For each positive integer $r$, the Veronese subalgebra $A^{\langle r\rangle}$ has $A_{rn}$ in degree $n$. Use the same denominator for its Hilbert series:
 
-If $r\ge d$, then the interior comparisons are strict:
+$$
+\sum_{n\ge 0}(\dim_k A_{rn})t^n=\frac{h^{\langle r\rangle}(t)}{(1-t)^d}.
+$$
 
-$$h_i^{\langle r\rangle}>h_i\qquad(1\le i\le d-1).$$
+Let $h_i^{\langle r\rangle}$ be the coefficient of $t^i$ in the new numerator. Read coefficients beyond the degree of either polynomial as zero. The comparison is with the original numerator, not with the preceding value of $r$:
 
-The conclusions apply, in particular, when $A$ is Cohen–Macaulay. Both comparisons are with $h_i$ for the original algebra; they do not compare two successive values of $r$.
+$$
+h_i^{\langle r\rangle}\ge h_i\qquad (0\le i\le d).
+$$
+
+If $r\ge d$, the interior coefficients satisfy
+
+$$
+h_i^{\langle r\rangle}>h_i\qquad (1\le i<d).
+$$
+
+There are no interior indices when $d=0$ or $d=1$. Both bounds also hold without a separate sign assumption if $A$ is Cohen–Macaulay, that is, if it has a homogeneous regular sequence of length $d$.
 
 ## Depends on
 
+- [The Veronese subalgebra](veronese-subalgebra.md)
 - [Field](../../rings-and-fields/field.md)
 - [Standard Graded Presentation](../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/finite-degree-one-presentations-of-graded-algebr/standard-graded-presentation.md)
 - [Krull dimension of a commutative semiring](../../../RingTheory/local-rings/krull-dimension/krull-dimension.md)
-- [The Hilbert numerator after taking every r-th graded piece](coefficient-formula.md), for the numerator convention and the regraded algebra.
-- [Cohen–Macaulay local ring](../../../RingTheory/local-rings/depth-and-regular-sequences/cohen-macaulay-local-ring.md), for the local Cohen–Macaulay condition in the stated special case; the algebra itself is not required to be local.
+- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [Poincaré series for an additive function on graded pieces](../../../RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/poincare-series-of-a-graded-module.md), with dimension over $k$ as the additive function.
+- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Regular sequence on a module](../../../RingTheory/local-rings/regular-sequence.md), for the Cohen–Macaulay case, with $A$ as the module.
 
 ## Proof depends on
 
-- [The Hilbert numerator after taking every r-th graded piece](coefficient-formula.md), for the bounded-tuple expansion of each coefficient.
-- [Weak composition](../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/weak-composition.md), for the ordered decompositions counted in the coefficient comparison.
-
-The proof on p. 3 chooses a tuple with $i$ parts equal to $r-1$ and the other $d-i$ parts zero. Thus the weight of the term with index $j=i$ is at least one when that term is present. For $1\le i\le d-1$ and $r\ge d$, the inequality $ir\le d(r-1)$ makes a tuple of sum $ir$ possible as well. Its contribution comes from $h_0=1$ since $A_0=k$. No negative numerator coefficient can cancel it. Nonnegativity in the Cohen–Macaulay case is the result cited immediately before Corollary 1.3.
-
-## Expansion
-
-Formalize Corollary 1.3 and its proof (arXiv:0712.2645v1, p. 3) using separate terms for $j=i$ and $j=0$ in the strict range. Do not impose strictness at either endpoint.
+- [The Hilbert numerator after taking every r-th graded piece](coefficient-formula.md), for the expansion in the original coefficients.
+- [Weak composition](../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/weak-composition.md), with the parts bounded by $r-1$.
+- [Two positive weights in the Veronese coefficient formula](positive-coefficient-weights.md), for the summand with $j=i$ when $i\le s$ and the separate summand with $j=0$ in the strict range.
+- [Termwise comparison of finite sums](../../big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
+- [Nonnegativity of a Cohen–Macaulay Hilbert numerator](cohen-macaulay-nonnegativity.md), for the last case.
 
 ## Related results
 
@@ -37,4 +51,5 @@ Formalize Corollary 1.3 and its proof (arXiv:0712.2645v1, p. 3) using separate t
 
 ## Sources
 
-- Francesco Brenti and Volkmar Welker, [*The Veronese construction for formal power series and graded algebras*](https://doi.org/10.1016/j.aam.2009.01.001), *Advances in Applied Mathematics* **42** (2009). Locators in the authors’ [arXiv:0712.2645v1](https://arxiv.org/pdf/0712.2645v1): §1, Corollary 1.3 and proof, p. 3. W. Bruns and J. Herzog, *Cohen–Macaulay Rings*, Proposition 4.3.1, as recalled there for nonnegativity of the Hilbert numerator coefficients in the Cohen–Macaulay case.
+- Francesco Brenti and Volkmar Welker, [*The Veronese construction for formal power series and graded algebras*](https://arxiv.org/pdf/0712.2645v1), *Advances in Applied Mathematics* **42** (2009), 545–556. In arXiv:0712.2645v1, see §1, p. 1, for the grading conventions, Corollary 1.2, pp. 2–3, for the numerator, and Corollary 1.3 and its proof, p. 3, for both comparisons, the use of $h_0=1$ and the Cohen–Macaulay case.
+- Richard P. Stanley, [*Hilbert Functions of Graded Algebras*](https://math.mit.edu/~rstan/pubs/pubfiles/30.pdf), *Advances in Mathematics* **28** (1978), 57–83, p. 66, paragraph immediately before Corollary 3.11, for the graded Cohen–Macaulay criterion.

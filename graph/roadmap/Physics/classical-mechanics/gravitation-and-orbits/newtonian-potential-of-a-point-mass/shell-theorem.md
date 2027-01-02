@@ -6,19 +6,19 @@ Let $\sigma_R$ be the uniform probability measure on the sphere $\{|\mathbf y| =
 
 $$\Phi(\mathbf x) = -GM\int \frac{d\sigma_R(\mathbf y)}{|\mathbf x-\mathbf y|},$$
 
-finite for every $\mathbf x$ (the singularity on the sphere is integrable). Then $\Phi(\mathbf x) = -GM/|\mathbf x|$ for $|\mathbf x|\ge R$ and $\Phi(\mathbf x) = -GM/R$ for $|\mathbf x|\le R$; so $-\nabla\Phi(\mathbf x) = -GM\mathbf x/|\mathbf x|^3$, the field of [the point-mass potential](has-gradient-at-point-mass-potential.md), for $|\mathbf x|>R$, and $-\nabla\Phi = 0$ for $|\mathbf x|<R$. By superposition over radii, a ball whose density depends only on the radius acts outside it like a point mass at its centre.
+finite for every $\mathbf x$ (the singularity on the sphere is integrable). Then $\Phi(\mathbf x) = -GM/|\mathbf x|$ for $|\mathbf x|\ge R$ and $\Phi(\mathbf x) = -GM/R$ for $|\mathbf x|\le R$; so $-\nabla\Phi(\mathbf x) = -GM\mathbf x/|\mathbf x|^3$, the field of [the point-mass potential](has-gradient-at-point-mass-potential.md), for $|\mathbf x|>R$, and $-\nabla\Phi = 0$ for $|\mathbf x|<R$.
 
-## Depends on
+Let moreover $R_0>0$ and let $\rho:[0,\infty)\to\mathbb R$ be such that $\rho(|\mathbf y|)$ is integrable on the ball $\{|\mathbf y|\le R_0\}$. With
 
-- [Gradient of the point-mass potential](has-gradient-at-point-mass-potential.md)
+$$m=\int_{|\mathbf y|\le R_0}\rho(|\mathbf y|)\,d\mathbf y,\qquad \Psi(\mathbf x)=-G\int_{|\mathbf y|\le R_0}\frac{\rho(|\mathbf y|)}{|\mathbf x-\mathbf y|}\,d\mathbf y\quad(|\mathbf x|>R_0),$$
 
-## Proof depends on
+one has $\Psi(\mathbf x)=-Gm/|\mathbf x|$ and $-\nabla\Psi(\mathbf x)=-Gm\mathbf x/|\mathbf x|^3$ for $|\mathbf x|>R_0$: a ball whose density depends only on the radius acts outside it like a point mass at its centre.
 
-- [Gradient of the point-mass potential](has-gradient-at-point-mass-potential.md)
+## Proof sketch
 
-## Expansion
+With $r = |\mathbf x|$ and polar angle $\vartheta$ measured from $\mathbf x$, $\int d\sigma_R/|\mathbf x-\mathbf y| = \tfrac12\int_0^\pi \sin\vartheta\,(r^2+R^2-2rR\cos\vartheta)^{-1/2}\,d\vartheta = (r+R-|r-R|)/(2rR)$ for $r>0$, which is $1/r$ for $r\ge R$ and $1/R$ for $r\le R$. The endpoint $r = R$ is included: there $|\mathbf x - \mathbf y| = 2R\sin(\vartheta/2)$, the integrand $\sin\vartheta/(2R\sin(\vartheta/2)) = \cos(\vartheta/2)/R$ is bounded, and $\tfrac12\int_0^\pi \cos(\vartheta/2)\,d\vartheta/R = 1/R$. The case $r=0$ is immediate. The field outside then follows from the point-mass gradient. The statement for the ball follows by superposition over radii.
 
-With $r = |\mathbf x|$ and polar angle $\vartheta$ measured from $\mathbf x$, $\int d\sigma_R/|\mathbf x-\mathbf y| = \tfrac12\int_0^\pi \sin\vartheta\,(r^2+R^2-2rR\cos\vartheta)^{-1/2}\,d\vartheta = (r+R-|r-R|)/(2rR)$ for $r>0$, which is $1/r$ for $r\ge R$ and $1/R$ for $r\le R$. The endpoint $r = R$ is included: there $|\mathbf x - \mathbf y| = 2R\sin(\vartheta/2)$, the integrand $\sin\vartheta/(2R\sin(\vartheta/2)) = \cos(\vartheta/2)/R$ is bounded, and $\tfrac12\int_0^\pi \cos(\vartheta/2)\,d\vartheta/R = 1/R$. The case $r=0$ is immediate. The field outside then follows from the point-mass gradient.
+The proof uses [Gradient of the point-mass potential](has-gradient-at-point-mass-potential.md).
 
 ## Sources
 

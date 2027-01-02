@@ -20,6 +20,12 @@ The positive constants may change between estimates and are independent of $n,\v
 
 ## Proof depends on
 
+- [The epsilon graph is connected on the transport event](connected-epsilon-graph-on-the-transport-event.md), for the eigenvalue $0$
+- [Cell averages of smooth functions for an auxiliary density](cell-averages-for-an-auxiliary-density.md), for the first estimate
+- [Eigenvalue clusters of the epsilon graph](eigenvalue-clusters-of-the-epsilon-graph.md)
+- [Regularity of the eigenfunctions of a weighted Laplacian](regularity-of-eigenfunctions-of-the-weighted-laplacian.md), for the cell averages and the consistency of eigenfunctions
+- [Eigenfunctions restricted to the sample are approximate eigenvectors](eigenfunctions-restricted-to-the-sample.md), for the linear estimate
+- [Nearly orthonormal vectors near a subspace of the same dimension](nearly-orthonormal-vectors-near-a-subspace.md), for both estimates
 - [Transport from an auxiliary sampling density](transport-from-an-auxiliary-sampling-density.md)
 - [Kernel of the weighted Laplacian on a connected network](../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/weighted-laplacian-mul-vec-eq-zero-iff-o.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
@@ -28,7 +34,7 @@ The positive constants may change between estimates and are independent of $n,\v
 
 ## Expansion
 
-Treat the zero mode by connectivity on the transport event. For positive eigenvalues isolate whole clusters around $\sigma\nu_\ell$, including their neighboring gaps. For the first estimate work upwards by distinct eigenvalues. Control projections onto all lower clusters by near orthogonality of cell averages and the previously matched bases before bounding the upper projection by energy. For the linear estimate apply consistency simultaneously to a fixed orthonormal continuum basis and control its empirical Gram matrix. Project and orthonormalize the restrictions, and pass the residual bound to arbitrary unit combinations, including those chosen after observing the sample.
+The steps of the proof have pages, listed above. The two inputs from geometry and from the theory of elliptic equations have pages as well: the [small-scale geometry of a compact submanifold](../../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/small-scale-geometry-of-a-compact-submanifold.md) and the [regularity of the eigenfunctions](regularity-of-eigenfunctions-of-the-weighted-laplacian.md). It remains to settle these two pages, and to compare the statement and its proof with Theorem 2.6 and Remark 2.7 of the article cited below.
 
 ## Sources
 

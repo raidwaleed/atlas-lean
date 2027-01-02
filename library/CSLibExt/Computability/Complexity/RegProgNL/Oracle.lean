@@ -85,7 +85,7 @@ def nlRet (x : List Bool) : NLOracle → List Bool → List Bool → Prop
 
 open Cslib.Complexity.InteractiveProofs.IPSubsetPSPACE in
 /-- **Numerals as addresses.** The numeral `bin w v` (least significant bit first) addresses
-position $v mod 2^w$. -/
+position $v \bmod 2^w$. -/
 theorem addrVal_bin : ∀ w v, addrVal (bin w v) = v % 2 ^ w
   | 0, v => by simp [bitsOfNat, addrVal, Nat.mod_one]
   | w + 1, v => by

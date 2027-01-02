@@ -24,14 +24,6 @@ $$
 \end{aligned}
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Zwicker, A. A. Hyman and F. Jülicher, "Suppression of Ostwald ripening in active emulsions", *Physical Review E*

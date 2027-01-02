@@ -17,7 +17,7 @@ A zero score counts as an error. The page does not assume that a solution exists
 - [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Independence of σ-fields, random variables and events](../../../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 - [Separability with a margin and a radius bound](separability-with-margin-and-radius.md)
-- [Hard-margin SVM programs](hard-margin-svm-programs.md)
+- [Homogeneous hard-margin SVM program](hard-margin-svm-programs.md)
 - [The 0-1 loss as an abstract loss](../../../pac-learning/risk-of-the-0-1-loss/zero-one-loss.md)
 
 ## Proof depends on

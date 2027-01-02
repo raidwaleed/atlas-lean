@@ -179,18 +179,21 @@ local notation "Vₙ" => W.velocity ∘ L.ns
 private theorem phi_bounded (hΩ : IsBoundedC3Domain Ω) :
     (∀ n, eLpNorm (Function.uncurry ((Fₙ) n)) 2 Q ≤ C) ∧ MemLp (Function.uncurry L.φ) 2 Q := by
   exact ⟨fun n => (cylinder_bound hΩ ((Sₙ) n).φ_l2_h3).1.trans (main_bounds W _).1,
-    (cylinder_bound hΩ L.phi3).1.trans_lt L.phi3.2.2.2⟩
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((cylinder_bound hΩ L.phi3).1.trans_lt L.phi3.2.2.2))⟩
 
 private theorem nutrient_bounded (hΩ : IsBoundedC3Domain Ω) :
     (∀ n, eLpNorm (Function.uncurry ((Nₙ) n)) 2 Q ≤ C) ∧
       MemLp (Function.uncurry L.nutrient) 2 Q := by
   exact ⟨fun n => (cylinder_bound hΩ ((Sₙ) n).σ_l2_h1).1.trans (main_bounds W _).2.2,
-    (cylinder_bound hΩ L.nutr1).1.trans_lt L.nutr1.2.2.2⟩
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((cylinder_bound hΩ L.nutr1).1.trans_lt L.nutr1.2.2.2))⟩
 
 private theorem chem_bounded (hΩ : IsBoundedC3Domain Ω) :
     (∀ n, eLpNorm (Function.uncurry ((Uₙ) n)) 2 Q ≤ C) ∧ MemLp (Function.uncurry L.μ) 2 Q := by
   exact ⟨fun n => (cylinder_bound hΩ ((Sₙ) n).μ_l2_h1).1.trans (main_bounds W _).2.1,
-    (cylinder_bound hΩ L.chem1).1.trans_lt L.chem1.2.2.2⟩
+    ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((cylinder_bound hΩ L.chem1).1.trans_lt L.chem1.2.2.2))⟩
 
 /-- On a bounded three-dimensional `C³` domain, along the common subsequence the phase
 time derivatives converge against every `H¹` test and smooth compact time test supported
@@ -256,9 +259,10 @@ private theorem pressure_product (hΩ : IsBoundedC3Domain Ω) (i : Fin 3) :
   have hs (n) : eLpNorm (Function.uncurry (((Sₙ) n).Dφ m)) 2 Q ≤ C :=
     ((cylinder_bound hΩ ((Sₙ) n).φ_l2_h3).2 m (by simp [m])).trans (main_bounds W _).1
   have h₁ (n) : MemLp (Function.uncurry (((Sₙ) n).Dφ m)) 2 Q :=
-    (hs n).trans_lt (lt_top_iff_ne_top.mpr W.finite)
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hs n).trans_lt (lt_top_iff_ne_top.mpr W.finite))
   have h₂ : MemLp (Function.uncurry (L.Dφ m)) 2 Q :=
-    ((cylinder_bound hΩ L.phi3).2 m (by simp [m])).trans_lt L.phi3.2.2.2
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (((cylinder_bound hΩ L.phi3).2 m (by simp [m])).trans_lt L.phi3.2.2.2)
   obtain ⟨hm, hm'⟩ := L.chem_bounded hΩ
   obtain ⟨hg, hg'⟩ := L.nutrient_bounded hΩ
   refine (L.chem.add (L.nutr.scale χ)).mul_strong (v := fun n => ((Sₙ) n).Dφ m)
@@ -483,7 +487,8 @@ private theorem phase_coeff (hΩ : IsBoundedC3Domain Ω) (hχ : CoefficientAssum
     have hb (n) : eLpNorm (Function.uncurry (((Sₙ) n).Dμ m)) 2 Q ≤ C :=
       ((cylinder_bound hΩ ((Sₙ) n).μ_l2_h1).2 m (by simp [m])).trans (main_bounds W _).2.1
     have ha : MemLp (Function.uncurry (L.Dμ m)) 2 Q :=
-      ((cylinder_bound hΩ L.chem1).2 m (by simp [m])).trans_lt L.chem1.2.2.2
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+        (((cylinder_bound hΩ L.chem1).2 m (by simp [m])).trans_lt L.chem1.2.2.2)
     have h := L.flux hΩ hm hbound i (L.dchem m (by simp [m])) L.phi W.finite hb ha
       (L.phi_bounded hΩ).1 (L.phi_bounded hΩ).2
     simpa only [phaseForm, Option.elim_some, Pi.zero_apply, mul_zero, add_zero, m] using h
@@ -509,8 +514,10 @@ private theorem nutrient_coeff (hΩ : IsBoundedC3Domain Ω) (hχ : CoefficientAs
     have hweak := ((L.dnutr m (by simp [m])).scale M.D).sub ((L.dphi m (by simp [m])).scale χ)
     have ha := ((cylinder_bound hΩ L.nutr1).2 m (by simp [m])).trans_lt L.nutr1.2.2.2
     have hb := ((cylinder_bound hΩ L.phi3).2 m (by simp [m])).trans_lt L.phi3.2.2.2
-    have ha' : MemLp (Function.uncurry (L.Dσ m)) 2 Q := ha
-    have hb' : MemLp (Function.uncurry (L.Dφ m)) 2 Q := hb
+    have ha' : MemLp (Function.uncurry (L.Dσ m)) 2 Q :=
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ha
+    have hb' : MemLp (Function.uncurry (L.Dφ m)) 2 Q :=
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hb
     have hA : ‖M.D‖ₑ * C + ‖χ‖ₑ * C ≠ ⊤ := ENNReal.add_ne_top.mpr
       ⟨ENNReal.mul_ne_top (by simp) W.finite, ENNReal.mul_ne_top (by simp) W.finite⟩
     have he (n) : eLpNorm (M.D • Function.uncurry (((Sₙ) n).Dσ m) -

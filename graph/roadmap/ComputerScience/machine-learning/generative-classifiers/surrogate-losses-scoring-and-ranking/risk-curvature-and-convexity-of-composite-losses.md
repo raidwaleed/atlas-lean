@@ -4,7 +4,30 @@ Let $\ell$ be a proper binary probability loss with conditional risk $L$ and Bay
 
 The score derivatives concern only $J=\psi(I)$. For $q=\psi^{-1}$ the reciprocal derivative condition is $q'(\psi(t))=1/\psi'(t)>0$ for $t\in I$, with no derivative required at either end of $V$. For uniqueness and convexity on the closed interval $V$, assume each composite partial loss is continuous at both endpoints relative to $V$.
 
+**Theorem (Reid–Williamson, on the open interval).** Here the losses are given on $J$ only. Let $\psi:I\to J=\psi(I)\subseteq\mathbb R$ be an invertible link, differentiable with $\psi'>0$, and let $\lambda=(\lambda_{-1},\lambda_1)$ be a binary loss on predictions $v\in J$. Write $\ell_{\pm1}=\lambda_{\pm1}\circ\psi$ and assume $\ell_{\pm1}$ are differentiable on $I$. Call $\lambda$ proper composite on $I$ if
+
+$$
+\eta\ell_1(\eta)+(1-\eta)\ell_{-1}(\eta)\le\eta\ell_1(q)+(1-\eta)\ell_{-1}(q)\qquad\text{for all }\eta,q\in I.
+$$
+
+1. $\lambda$ is proper composite on $I$ iff there is a weight function $w\ge0$ on $I$ with
+
+    $$
+    \ell_1'(t)=-(1-t)\,w(t),\qquad\ell_{-1}'(t)=t\,w(t)\qquad(0<t<1),
+    $$
+
+    in which case $w=-\underline L''$ in the distributional sense, where $\underline L(t)=t\ell_1(t)+(1-t)\ell_{-1}(t)$, and $\lambda$ is determined by $(w,\psi)$ up to an additive constant in each partial loss (such constants do not affect properness).
+2. If moreover $w>0$ and $w,\psi$ are continuously differentiable on $I$ ($\psi$ twice), then both partial losses of $\lambda$ are convex in $v$ on $J$ iff, for all $t\in I$,
+
+    $$
+    -\frac{1}{t}\le\frac{w'(t)}{w(t)}-\frac{\psi''(t)}{\psi'(t)}\le\frac{1}{1-t}.
+    $$
+
+Properness at the endpoints $\eta,q\in\{0,1\}$ concerns predictions outside $J$ and depends on how the partial losses are extended there (for example by their one-sided limits); the source treats it separately and it is not part of this theorem.
+
 ## Expansion
+
+For the theorem on the open interval: for fixed $\eta$, the conditional risk $q\mapsto\eta\ell_1(q)+(1-\eta)\ell_{-1}(q)$ has derivative $\eta\ell_1'(q)+(1-\eta)\ell_{-1}'(q)$; properness on $I$ means $q=\eta$ is a global minimizer for every $\eta$. The derivative equations make this derivative equal to $-\eta(1-q)w(q)+(1-\eta)q\,w(q)=(q-\eta)w(q)$, which is nonpositive for $q<\eta$ and nonnegative for $q>\eta$ when $w\ge0$, so $q=\eta$ is a minimizer; conversely, stationarity at $q=\eta$ for all $\eta$ forces the equations for some $w$, and minimality forces $w\ge0$. Integrate to recover the partial losses. For convexity, compute $\frac{d^2}{dv^2}\lambda_{\pm1}(v)$ through $v=\psi(t)$ and require nonnegativity.
 
 - For the probability and composite criteria (Theorems 1 and 10), establish local integrability of $w$ and the weak identities $\ell_1'=-(1-t)w$ and $\ell_{-1}'=tw$ on $I$, with $\ell_y=\lambda_y\circ\psi$ in the composite case.
 - Supply the passage from the pointwise identities to the weak ones, including monotonicity of the partial losses and absolute continuity on every compact subinterval of $I$.

@@ -20,7 +20,7 @@ The set $C$ is part of the input and must be given finitely. In the reduction (T
 
 ## Proof depends on
 
-- [Inclusion of reachability sets of Petri nets is undecidable](../../../concurrent-systems-and-protocols/petri-nets/decision-procedures/decision-problems-for-nets-and-vass/equivalence-language-and-behavioural-properties/reachability-set-inclusion-is-undecidable.md)
+- [Inclusion of reachability sets of ordinary Petri nets is undecidable](../../../concurrent-systems-and-protocols/petri-nets/decision-procedures/decision-problems-for-nets-and-vass/equivalence-language-and-behavioural-properties/ordinary-marking-inclusion-is-undecidable.md)
 
 ## Expansion
 

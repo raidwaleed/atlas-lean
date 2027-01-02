@@ -19,6 +19,10 @@ open MetaMathlibExt.Complexity.NPComplete.FixedPointFreeInvolution
 
 example : fixedPointFreeInvolutionDec ∈ Cslib.Complexity.NP := fixedPointFreeInvolution_mem_NP
 
+-- Run the decoded check with the same framing and rejection on decode failure as mem_NP_of_polyRaw.
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := FixedPointFreeInvolutionInstance × Pairs) (delimit q.1 ++ q.2)).elim false check
+
 -- Two isolated vertices, using a noncanonical payload `[false]` for the number two.
 example : verify (delimit [false], []) = true := by decide
 

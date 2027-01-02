@@ -20,7 +20,7 @@ where $p=y'/y$ for a strictly positive solution $y$ of $y''=qy$ with $y(x+L)=e^{
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../../harmonic-analysis/fourier-series/fourier-coefficients/convolutions-and-translates-on-the-circle/t.md)
 
 ## Proof depends on

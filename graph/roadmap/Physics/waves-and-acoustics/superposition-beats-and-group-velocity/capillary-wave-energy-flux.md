@@ -35,6 +35,12 @@ $$
 
 - [Integral of a decaying exponential on a half-line](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/improper-integrals/integral-of-a-decaying-exponential-on-a-half-line.md)
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+The functions above are a travelling mode of the linear model. The velocities $-\nabla\phi_\pm$ decay away from the interface, with $\nabla$ acting on $(x,y)$. The interface conditions at $y=0$ are $\eta_t=-\partial_y\phi_-=-\partial_y\phi_+$ and $p_--p_+=-\gamma\eta_{xx}$, and the functions satisfy them.
+
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 266, (1)–(6), pp. 456–457 (linear model), (7)–(12), (14)–(16), p. 457 (energies and travelling mode), (17)–(21) and the comparison following (21), p. 458 (energy flux and group velocity). The signs $-,+$ distinguish the fluids below and above $y=0$. Here $\gamma=T_1$ and $\omega=\sigma$; the potentials use the rightward combination of (1)–(3) for (18). For rightward tension work we insert a minus sign before the derivative product printed above (21). For (18) this agrees with Lamb's positive squared-sine expression and the mean in (21).

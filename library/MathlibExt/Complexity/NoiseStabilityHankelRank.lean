@@ -19,17 +19,22 @@ namespace BooleanCube
 open Finset Matrix
 
 /-- **Geometric noise-stability samples count the occupied Fourier levels.**
-Fix $0<r<1$ on the uniform $n$-cube. Let $W_k$ be the Walsh energy at degree $k$ and
-$H_{ij}=\mathrm{Stab}_{r^{i+j}}[f]$ for $0\le i,j\le n$. Its real rank equals the number
-of degrees with nonzero energy. Its determinant is the product of all $W_k$ times the
-square of the Vandermonde determinant on the nodes $1,r,\ldots,r^n$.
+Fix a real $r$ with $0<|r|$ and $|r|\ne1$, i.e. $r\notin\{-1,0,1\}$, on the uniform
+$n$-cube; the correlations $0<r<1$ are the special case of most interest. Let $W_k$ be the
+Walsh energy at degree $k$ and $H_{ij}=\mathrm{Stab}_{r^{i+j}}[f]$ for $0\le i,j\le n$; when
+$|r|>1$ the entries are the defining expression $\sum_S r^{(i+j)|S|}\hat f(S)^2$, not correlations.
+Its real rank equals the number of degrees with nonzero energy. Its determinant is the product
+of all $W_k$ times the square of the Vandermonde determinant on the nodes $1,r,\ldots,r^n$.
+The condition on $r$ makes these nodes distinct; it cannot be dropped, since at $r=1$ the
+rank formula fails.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Theorem 2.49, p. 56, which gives noise stability as the generating
 polynomial of the squared Walsh coefficients by degree. The rank and determinant formulas for a
-matrix sampled at geometric correlations are proved here; no recovery in the presence of
-measurement error is asserted. -/
-theorem noise_stability_hankel_rank {n : ℕ} (r : ℝ) (hr : r ∈ Set.Ioo (0 : ℝ) 1)
+matrix sampled at geometric correlations are proved here, for every real ratio
+$r\notin\{-1,0,1\}$, with geometric correlations $0<r<1$ as a special case; no recovery in
+the presence of measurement error is asserted. -/
+theorem noise_stability_hankel_rank {n : ℕ} (r : ℝ) (hr : 0 < |r| ∧ |r| ≠ 1)
     (f : BoolCube n → ℝ) :
     let W := fun k : Fin (n+1) => ∑ S : Finset (Fin n) with S.card = k.val,
       boolFourierCoeff n f S ^ 2
@@ -39,7 +44,7 @@ theorem noise_stability_hankel_rank {n : ℕ} (r : ℝ) (hr : r ∈ Set.Ioo (0 :
   classical
   intro W H V
   have vd : V.det ≠ 0 := det_vandermonde_ne_zero_iff.mpr fun i j h =>
-    Fin.ext ((pow_right_injective₀ hr.1 hr.2.ne) h)
+    Fin.ext ((pow_right_injective₀ hr.1 hr.2) (by simpa only [abs_pow] using congrArg abs h))
   have factor : H = V.transpose * diagonal W * V := by
     ext i j
     rw [Matrix.mul_apply]; simp only [H, Matrix.of_apply, Matrix.mul_diagonal,

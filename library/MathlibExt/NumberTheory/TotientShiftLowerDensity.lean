@@ -34,6 +34,7 @@ import Mathlib.NumberTheory.Primorial
 import Mathlib.Tactic
 import Mathlib.Analysis.PSeries
 import MathlibExt.NumberTheory.PrimeCounting.BrunTitchmarsh
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Lower density of the values of n + φ(n)

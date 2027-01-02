@@ -8,10 +8,6 @@ In particular, for a linear program of maximizing $z = c_0 + c^\top x$ subject t
 
 The source's claims beyond the statement above. The source calls two systems with the same solution set *equivalent*. It derives the equivalence after a pivot from the fact that a pivot is a sequence of elementary row operations, and also notes that multiplying by an invertible matrix leaves $\{x : Ax = b\}$ unchanged (§2.1, pp. LP-5–LP-6). It treats the objective function as one more row of the tableau and stresses that a pivot leaves the feasible region unchanged (§2.2, pp. LP-8–LP-9).
 
-## Proof depends on
-
-- [Invertible row operations preserve the null space](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/ker-mul-vec-lin-mul-left-is-unit.md)
-
 ## Sources
 
 - M. Goemans, *Linear programming*, lecture notes for 18.310 Principles of Discrete Applied Mathematics, MIT OpenCourseWare, Fall 2013 (notes dated September 2, 2013), <https://ocw.mit.edu/courses/18-310-principles-of-discrete-applied-mathematics-fall-2013/11d00f8f0f460a5e59b5e97322a218a9_MIT18_310F13_Ch8.pdf>, §2.1 "Brief Review of Some Linear Algebra", pp. LP-5–LP-6 (elementary row operations, the pivot, its matrix and the equivalence of the systems), and §2.2 "The Simplex Method on an Example", pp. LP-7–LP-9 (the objective as a row of the tableau, pivoted like the other rows).

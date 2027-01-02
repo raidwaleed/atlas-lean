@@ -1,6 +1,6 @@
 # Snaky certificates and total Maker policies
 
-Use the [play of a Maker policy against a list of replies](play-of-a-maker-policy-against-a-reply-list.md)
+Use the [play of a Maker policy against a list of replies](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md)
 with $n\ge 1$ Maker moves on $\mathbb Z^2$, except that the initial sets
 $M_0,B_0$ can be any disjoint finite sets of cells. Write $M_k,B_k$ for
 the sets after $k$ complete rounds. The policy must be fresh on every input,
@@ -22,7 +22,8 @@ as an extra argument.
 
 ## Depends on
 
-- [Play of a Maker policy against a list of replies](play-of-a-maker-policy-against-a-reply-list.md)
+- [Fresh Maker policies](maker-policies-on-infinite-boards/fresh-maker-policies.md)
+- [Finite play and legal reply prefixes](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md), with the initial position allowed above
 - [Snaky placements and the path and support tests for certificates](snaky-certificate-test.md)
 
 ## Proof depends on
@@ -38,5 +39,5 @@ all replies to the first move.
 
 ## Sources
 
-- [Play of a Maker policy against a list of replies](play-of-a-maker-policy-against-a-reply-list.md) supplies the policy, round updates and legality conventions.
+- [Fresh Maker policies](maker-policies-on-infinite-boards/fresh-maker-policies.md) and [Finite play and legal reply prefixes](maker-policies-on-infinite-boards/finite-play-and-legal-reply-prefixes.md) supply the policy, round updates and legality conventions.
 - The equivalence, including the policy construction and state guarantees for arbitrary starting positions as above, is derived here.

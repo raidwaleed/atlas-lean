@@ -12,4 +12,4 @@ The direction selects a line through the input. Only the values on that line ent
 
 ## In Mathlib
 
-- [Polarisation gives the directional derivative of a quadratic map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/LineDeriv/QuadraticMap.lean#L30 "QuadraticMap.hasLineDerivAt") (`LineDeriv/QuadraticMap`)
+- [Polarisation gives the directional derivative of a quadratic map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/LineDeriv/QuadraticMap.lean#L30 "QuadraticMap.hasLineDerivAt") (`LineDeriv/QuadraticMap`)

@@ -85,7 +85,7 @@ private theorem euler_pow_twentyfour_mod_twentyfive :
     ext n
     simp only [φ, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
     simpa [qEulerProduct_one] using qEulerProduct_pow_prime_pow_congruence 5 2 1 1
-      Nat.prime_five (by decide) (by decide) (by decide) n
+      Nat.prime_five (by decide) (by decide) n
   change φ (E ^ 24) = φ (R₅ * qEulerProduct 5 ^ 4)
   refine (isUnit_pentagonalSeries_int.map φ).mul_right_cancel ?_
   rw [← map_mul, ← map_mul]

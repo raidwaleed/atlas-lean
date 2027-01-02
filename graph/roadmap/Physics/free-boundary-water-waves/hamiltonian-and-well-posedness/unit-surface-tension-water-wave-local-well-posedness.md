@@ -30,7 +30,7 @@ satisfying $\mathbf{H_t}$ for every $t\in[0,T]$.
 
 ## Proof depends on
 
-- [Uniform ellipticity on a bounded slope ball](uniform-ellipticity-on-a-bounded-slope-ball.md)
+- [Derivative of the normalized water surface slope and its ellipticity bounds](derivative-of-the-normalized-water-surface-slope.md)
 - [Bony paradifferential calculus and Alinhac's good unknown](bony-paradifferential-calculus-and-good-unknown.md)
 - [Paralinearization of the Dirichlet–Neumann operator and water-wave system](paralinearization-of-dirichlet-neumann-and-water-waves.md)
 - [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)

@@ -33,8 +33,8 @@ every increasing box event for all but countably many `t`.
 - `fpe2_free_density_nonEdge`, `fpe2_wired_density_nonEdge` : non-edges have infinite-volume
   density `1/2`.
 - `fpe2_fk_uniqueness_of_genuine` : countable-exception uniqueness from per-edge derivative data.
-- `fpd_fk_uniqueness` : countable-exception uniqueness from `fpd_IVDensityIsOneSidedDeriv`, for
-  every box.
+- `fpd_fk_uniqueness`, `fuc_fk_uniqueness` : countable-exception uniqueness from a convex `g`
+  with `fpd_IVDensityIsOneSidedDeriv`, and from `fuc_HomogeneousFreeEnergyData`, for every box.
 
 ## iii. Table of contents
 
@@ -195,7 +195,7 @@ lemma fpe2_innerEdgeLE_notMem_edgeFinset (N m : ℕ) (hNm : N ≤ m) (e' : Sym2 
     (he' : e' ∉ (boxGraph d N).edgeFinset) :
     innerEdgeLE d hNm e' ∉ (boxGraph d m).edgeFinset := by
   induction e' with
-  | h u v =>
+  | mk u v =>
     rw [fpe2_innerEdgeLE_mk N m hNm u v]
     rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he' ⊢
     intro hadj
@@ -331,7 +331,7 @@ private lemma fpe2_wired_marg_nonEdge_continuousAt (N : ℕ) {e' : Sym2 (boxVert
     (he' : e' ∉ (boxGraph d N).edgeFinset) (t : ℝ) :
     ContinuousAt (fun t => edgeMargProb (fuc_wiredMass d N t) e') t := by
   refine (continuousAt_const (y := (1 / 2 : ℝ))).congr (Eventually.of_forall fun s => ?_)
-  show (1 / 2 : ℝ) = edgeMargProb (fuc_wiredMass d N s) e'
+  change (1 / 2 : ℝ) = edgeMargProb (fuc_wiredMass d N s) e'
   rw [fuc_edgeMargProb_wired]
   exact (fpe2_wired_density_nonEdge N e' he' (fsc_logistic_pos s) (fsc_logistic_lt_one s)).symm
 
@@ -380,7 +380,7 @@ lemma fpd_fk_uniqueness (d N : ℕ) (eb : Sym2 (boxVerts d N)) {g : ℝ → ℝ}
       refine Nat.pos_of_ne_zero fun hd0 => ?_
       subst hd0
       induction e with
-      | h u v =>
+      | mk u v =>
         rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
         exact he.ne (Subtype.ext (funext fun i => i.elim0))
     exact fpe2_fk_uniqueness_of_genuine hd N e he hg hres.2 hres.1
@@ -392,6 +392,19 @@ lemma fpd_fk_uniqueness (d N : ℕ) (eb : Sym2 (boxVerts d N)) {g : ℝ → ℝ}
       (fpe2_perEdgeG d N g) (fpe2_perEdgeG_convex d N hg)
       (fpe2_ha_eq d N hres.2) (fpe2_hb_eq d N hres.1) fun t _ e' =>
         fpe2_wired_marg_nonEdge_continuousAt N (fun he' => hE ⟨e', he'⟩) t
+
+/-- Suppose `fuc_HomogeneousFreeEnergyData d N`: there is one convex `g : ℝ → ℝ` whose right and
+left derivatives at every real `t` are the wired and free `q = 2` infinite-volume densities at
+`p = exp t / (1 + exp t)` of every nearest-neighbour edge of `Λ_N`. Then the set of real `t` for
+which the free and wired `q = 2` infinite-volume measures at that `p` give different probabilities
+to some increasing event of `Λ_N` is countable. The pair `eb` does not enter this conclusion. -/
+lemma fuc_fk_uniqueness (d N : ℕ) (eb : Sym2 (boxVerts d N))
+    (hdata : fuc_HomogeneousFreeEnergyData d N) :
+    {t : ℝ | ∃ A : Set (ConfigSpace (Sym2 (boxVerts d N))), IsIncreasing A ∧
+        eventMassProb (fuc_freeMass d N t) A
+          ≠ eventMassProb (fuc_wiredMass d N t) A}.Countable := by
+  obtain ⟨g, hg, h⟩ := hdata
+  exact fpd_fk_uniqueness d N eb hg h
 
 /-! ## E. Uniqueness from free-energy limits and density collapse -/
 

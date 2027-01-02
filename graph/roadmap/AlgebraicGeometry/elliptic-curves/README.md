@@ -2,6 +2,9 @@
 
 Elliptic curves given by Weierstrass equations, their points over finite fields and number fields, torsion, reduction and Galois representations.
 
+Mathematics Subject Classification (MSC2020): 14H52.
+
+- [Elliptic curves: core results](elliptic-curves-core-results.md)
 - [Weierstrass equations, coordinates and the group law](weierstrass-equations-and-coordinates/README.md)
 - [Torsion points, division polynomials and Galois representations](torsion-and-galois-representations/README.md)
 - [Isogenies, endomorphisms and complex multiplication](isogenies-and-endomorphisms/README.md)
@@ -19,4 +22,6 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [The Igusa scheme over the rationals localized at ℓ and its integrality](igusa-scheme/README.md)
 - [Old Submodule Gamma0](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/old-submodule-gamma0.md)
 - [New Submodule Gamma0](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/new-submodule-gamma0.md)
+- [Arithmetic of elliptic curves over global fields](arithmetic-of-elliptic-curves-over-global-fields/README.md)
+- [Modular units, elliptic units and Kronecker's limit formulas](modular-units-elliptic-units-and-kroneckers/README.md)
 - [Normalized newforms of weight two](weight-two-normalized-newform.md)

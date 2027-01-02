@@ -12,4 +12,4 @@ The ambiguity is by a unit, so literal equality with a factor is not generally j
 
 ## In Mathlib
 
-- [A prime dividing a list product of primes is a member of that list when the unit group is trivial — `mem_list_primes_of_dvd_prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/List/Prime.lean#L52 "mem_list_primes_of_dvd_prod")
+- [A prime dividing a list product of primes is a member of that list when the unit group is trivial — `mem_list_primes_of_dvd_prod`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/List/Prime.lean#L54 "mem_list_primes_of_dvd_prod")

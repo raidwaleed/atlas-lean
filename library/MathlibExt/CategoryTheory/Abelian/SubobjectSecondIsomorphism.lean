@@ -95,7 +95,7 @@ theorem infSupIsPushout (A B : Subobject X) :
 noncomputable def infSupCokernelIso (A B : Subobject X) :
     cokernel (ofLE (A ⊓ B) B _root_.inf_le_right) ≅ cokernel (ofLE A (A ⊔ B) le_sup_left) := by
   letI := isIso_cokernel_map_of_isPushout (infSupIsPushout A B)
-  exact asIso (cokernel.map _ _ _ _ (infSupCommSq A B).w)
+  exact asIso (cokernel.map _ _ _ _ (infSupCommSq A B).w.symm)
 
 /-- The second isomorphism sends the class of an element of `B` to the class of its inclusion,
 expressed by the equality of morphisms out of `B`. -/

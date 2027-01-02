@@ -17,7 +17,7 @@ $$\mathcal R_{12} = \frac{\beta_1}{\beta_2}\cdot\frac{\alpha}{\alpha + \beta_2 +
 
 where $\mathcal R_{12}$ is the reproduction number of strain 1 invading the strain-2-only equilibrium and $\mathcal R_{21}$ that of strain 2 invading the strain-1-only equilibrium. The source classifies parameter regimes by these numbers alone (its Definition of behaviours, a naming convention that asserts nothing about the dynamics): the model is said to exhibit *disease-free behaviour* if $\mathcal R_0 < 1$; *strain-1-only behaviour* if $\mathcal R_1 > 1 > \mathcal R_2$, or $\mathcal R_1, \mathcal R_2, \mathcal R_{12} > 1 > \mathcal R_{21}$; *strain-2-only behaviour* if $\mathcal R_2 > 1 > \mathcal R_1$, or $\mathcal R_1, \mathcal R_2, \mathcal R_{21} > 1 > \mathcal R_{12}$; and *coexistence behaviour* if $\mathcal R_1, \mathcal R_2, \mathcal R_{12}, \mathcal R_{21} > 1$. Vaccination lowers $\mathcal R_1$ and $\mathcal R_{12}$ and raises $\mathcal R_{21}$.
 
-## Expansion
+## Proof sketch
 
 The source also treats distributed-delay variants, with waning immunity of Erlang duration and with partial resistance, and reduces them by the linear chain trick to ODE systems with chained immune classes; those variants are not part of this statement.
 

@@ -12,4 +12,4 @@ Only a sufficiently small positive coefficient is asserted; integrability for ev
 
 ## In Mathlib
 
-- [`ProbabilityTheory.exists_integrable_exp_sq_of_map_rotation_eq_self`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Distributions/Fernique.lean#L592 "ProbabilityTheory.exists_integrable_exp_sq_of_map_rotation_eq_self"): Exponential integrability obtained from a rotation-invariance hypothesis.
+- [`ProbabilityTheory.exists_integrable_exp_sq_of_map_rotation_eq_self`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Distributions/Fernique.lean#L595 "ProbabilityTheory.exists_integrable_exp_sq_of_map_rotation_eq_self"): Exponential integrability obtained from a rotation-invariance hypothesis.

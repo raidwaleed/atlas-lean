@@ -24,7 +24,7 @@ public import MathlibExt.NumberTheory.RepetendTable.TwoRowColumns
 public import MathlibExt.NumberTheory.RepetendTable.InverseColumns
 public import MathlibExt.NumberTheory.RepetendTable.InversePairs
 public import MathlibExt.NumberTheory.RepetendTable.LastDigit
-public import MathlibExt.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd
+public import MathlibExt.NumberTheory.RepetendTable.HalfPeriod
 public import MathlibExt.NumberTheory.RepetendTable.OrderCount
 public import MathlibExt.NumberTheory.RepetendTable.OrderTwoCount
 public import MathlibExt.NumberTheory.RepetendTable.OrderSix
@@ -74,7 +74,7 @@ INTEGERS 25 (2025), Article A26. The `j`-th base-`B` digit of `m/n` is written
 `MathlibExt.NumberTheory.RepetendTable.LastDigit`.
 
 `MetaMathlibExt.pow_add_half_mod_eq_and_digit_add` is proved in
-`MathlibExt.NumberTheory.RepetendTablePowAddHalfModEqAndDigitAdd`.
+`MathlibExt.NumberTheory.RepetendTable.HalfPeriod`.
 
 `MetaMathlibExt.card_coprime_not_sq_modEq_one` is proved in
 `MathlibExt.NumberTheory.RepetendTable.UnitSquares`.

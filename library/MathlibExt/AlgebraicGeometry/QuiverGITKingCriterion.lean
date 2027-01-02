@@ -71,7 +71,7 @@ private lemma scaling_eq {W U : Submodule k (Fin n → k)} (h : IsCompl W U) (t 
   apply LinearMap.ext
   intro x
   obtain ⟨⟨w, u⟩, rfl⟩ := (W.prodEquivOfIsCompl U h).surjective x
-  simp only [scaling, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+  simp only [scaling, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
   simp [Submodule.projection_apply_of_mem_right h u.property, sub_smul]
   abel
 
@@ -106,7 +106,7 @@ private lemma vertexScaling_arrow {s d : ℕ} {W U : Submodule k (Fin s → k)}
       A + ((t : k) - 1) • LinearMap.toMatrix' (crossTerm h h' A.mulVecLin) := by
   have eqn := congrArg LinearMap.toMatrix' (scaling_comp h h' A.mulVecLin hA (t : k))
   simp only [LinearMap.toMatrix'_comp, map_add, map_smul] at eqn
-  rw [show LinearMap.toMatrix' A.mulVecLin = A from LinearMap.toMatrix'_toLin' A] at eqn
+  rw [show LinearMap.toMatrix' A.mulVecLin = A from Matrix.toMatrix'_mulVecLin A] at eqn
   change (vertexScaling h' t).val * A =
     (A + ((t : k) - 1) • LinearMap.toMatrix' (crossTerm h h' A.mulVecLin)) *
       (vertexScaling h t).val at eqn
@@ -396,6 +396,7 @@ private lemma wong_escape {D : Type} [Fintype D] [Nonempty D] (hn : Nonshrinking
   have hn' := blowup_nonshrinking B hn ((LinearMap.secondWongLimit A.mulVecLin
     ((Matrix.kroneckerBlowup B D).map (Matrix.mulVecBilin k k))).comap A.mulVecLin)
   have hker := A.mulVecLin.finrank_range_add_finrank_ker
+  simp only [Matrix.finrank_range_mulVecLin] at hker
   change A.rank + _ = _ at hker
   rw [Module.finrank_fintype_fun_eq_card] at hker
   omega

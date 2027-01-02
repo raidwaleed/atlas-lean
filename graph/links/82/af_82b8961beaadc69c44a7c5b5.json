@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/automorphisms-of-free-groups/triangular-cover-of-polynomial-growth.md"}], "id": "af_82b8961beaadc69c44a7c5b5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FreeGroup.exists_triangularCover_of_polynomialGrowth"}}]}

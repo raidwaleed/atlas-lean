@@ -13,7 +13,7 @@ $$
 f_{G,r} < n^{-C} \ \text{ if } r < 1, \qquad f_{G,r} = \frac1n \ \text{ if } r = 1, \qquad f_{G,r} > \frac{(\log n)^C}{n} \ \text{ if } r > 1.
 $$
 
-## Expansion
+## Proof sketch
 
 The neutral value $1/n$ is exact by symmetry. Away from neutrality the proof uses the potential $\phi(S) = \sum_{v \in S} 1/d(v)$ and the drift $\sum_{(x,y) \in E(S, V\setminus S)} 1/(d(x)d(y))$: for $r > 1$ the expected increase of $\phi$ in one step is at least $\frac{r-1}{rn}$ times the drift. Sets with small drift ("barriers") are handled by a layered partition by degree, which yields weighted potentials whose super-martingale bounds show that a mutant that has spread into such a set fixates with overwhelming probability. The result says that every undirected graph has a sharp phase transition at $r = 1$: no undirected suppressor can drive fixation of an advantageous mutant down to order $1/n$ or below.
 

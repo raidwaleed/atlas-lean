@@ -15,6 +15,7 @@ public import Mathlib.Data.List.Chain
 public import Mathlib.Data.Nat.Log
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.Data.List.Permutation
 import Mathlib.Data.List.Sort
 import Mathlib.Order.Interval.Finset.Nat
 
@@ -3740,6 +3741,66 @@ private theorem pE_core_first {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z
   sm := h.sm
   al := h.al
 
+/-- Under the core invariant, attaching `y < n` at a nonzero node with sole leaf `a ≠ y`
+preserves the head words, the empty list at zero, the leaf bound and distinctness. -/
+private theorem pE_Core.second_leaf {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z : ℕ → Prop}
+    (h : pE_Core n r A Z) {g a y : ℕ} (hg : g ≠ 0) (hA : A g = [a]) (hy : y < n) (hay : a ≠ y) :
+    let B := Function.update A g [a, y]
+    (∀ k, r.wt k = pE_hd (B k)) ∧ B 0 = [] ∧ (∀ k, ∀ b ∈ B k, b < n) ∧ ∀ k, (B k).Nodup := by
+  refine ⟨?_, by rw [Function.update_of_ne hg.symm]; exact h.A0, ?_, ?_⟩
+  · intro k
+    by_cases hk : k = g
+    · subst k; simp [pE_hd, h.wt, hA]
+    · rw [Function.update_of_ne hk]; exact h.wt k
+  · intro k
+    by_cases hk : k = g
+    · subst k; simp [hy, h.lt g a (by simp [hA])]
+    · rw [Function.update_of_ne hk]; exact h.lt k
+  · intro k
+    by_cases hk : k = g
+    · subst k; simp [hay]
+    · rw [Function.update_of_ne hk]; exact h.ndA k
+
+/-- Under the core invariant, let `g` be unclosed with sole leaf `a`. If `en` preserves every
+nonzero record ID and `en a y ≠ 0`, adding `g` to that record and `y` to the leaves at `g`
+preserves the membership rule, distinctness within records and coverage. -/
+private theorem pE_Core.add_cherry {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z : ℕ → Prop}
+    (h : pE_Core n r A Z) {g a y : ℕ} (hz : ¬ Z g) (hA : A g = [a]) {en : ℕ → ℕ → ℕ}
+    (he : en a y ≠ 0) (hkeep : ∀ b c, r.en b c ≠ 0 → en b c = r.en b c) :
+    let B := Function.update A g [a, y]
+    let rl := Function.update r.rl (en a y) (g :: r.rl (en a y))
+    (∀ i k, k ∈ rl i ↔ ¬ Z k ∧ ∃ b c, B k = [b, c] ∧ en b c = i ∧ i ≠ 0) ∧
+      (∀ i, (rl i).Nodup) ∧ ∀ k b c, ¬ Z k → B k = [b, c] → en b c ≠ 0 := by
+  have hnot : ∀ i, g ∉ r.rl i := by simp [h.rl, hA]
+  refine ⟨?_, ?_, ?_⟩
+  · intro i k
+    by_cases hk : k = g
+    · subst k
+      by_cases hi : i = en a y
+      · subst i; simp [hz, he]
+      · simp [Function.update_of_ne hi, hnot, Ne.symm hi]
+    · rw [Function.update_of_ne hk]
+      have hm : k ∈ Function.update r.rl (en a y) (g :: r.rl (en a y)) i ↔ k ∈ r.rl i := by
+        by_cases hi : i = en a y
+        · subst i; simp [hk]
+        · rw [Function.update_of_ne hi]
+      rw [hm, h.rl]
+      refine and_congr_right fun hzk => exists_congr fun b => exists_congr fun c => ?_
+      exact and_congr_right fun hb => by rw [hkeep b c (h.cov k b c hzk hb)]
+  · intro i
+    by_cases hi : i = en a y
+    · subst i; simp [hnot, h.ndl]
+    · rw [Function.update_of_ne hi]; exact h.ndl i
+  · intro k b c hzk hb
+    by_cases hk : k = g
+    · subst k
+      simp only [Function.update_self, List.cons.injEq, and_true] at hb
+      obtain ⟨rfl, rfl⟩ := hb
+      exact he
+    · rw [Function.update_of_ne hk] at hb
+      have hbc := h.cov k b c hzk hb
+      rwa [hkeep b c hbc]
+
 /-- The second leaf at `g`, for a pair with a record. -/
 private theorem pE_core_old {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z : ℕ → Prop}
     (h : pE_Core n r A Z)
@@ -3757,69 +3818,16 @@ private theorem pE_core_old {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z :
     intro x
     simp only [pE_live, RunState.form, ho]
     exact Finset.filter_congr fun i _ => by rw [hne]
-  constructor
-  · intro k
-    simp only [RunState.form, ho]
-    by_cases hk : k = g
-    · subst hk; simp [pE_hd, h.wt, hA]
-    · rw [Function.update_of_ne hk]; exact h.wt k
-  · rw [Function.update_of_ne (Ne.symm hg)]; exact h.A0
-  · intro k
-    by_cases hk : k = g
-    · subst hk
-      have := h.lt k a (by simp [hA])
-      simp [hy, this]
-    · rw [Function.update_of_ne hk]; exact h.lt k
-  · intro k
-    by_cases hk : k = g
-    · subst hk; simp [hay]
-    · rw [Function.update_of_ne hk]; exact h.ndA k
-  · intro i k
-    simp only [RunState.form, ho]
-    by_cases hi : i = r.en a y
-    · subst hi
-      rw [Function.update_self, List.mem_cons, h.rl]
-      by_cases hk : k = g
-      · subst hk
-        simp only [true_or, Function.update_self, true_iff]
-        exact ⟨hz, a, y, rfl, rfl, he⟩
-      · rw [Function.update_of_ne hk]; simp [hk]
-    · rw [Function.update_of_ne hi, h.rl]
-      by_cases hk : k = g
-      · subst hk
-        simp only [hA, Function.update_self]
-        constructor
-        · rintro ⟨-, b, c, hb, -⟩; simp at hb
-        · rintro ⟨-, b, c, hb, hc, -⟩
-          simp only [List.cons.injEq, and_true] at hb
-          obtain ⟨rfl, rfl⟩ := hb
-          exact absurd hc.symm hi
-      · rw [Function.update_of_ne hk]
-  · intro i
-    simp only [RunState.form, ho]
-    by_cases hi : i = r.en a y
-    · subst hi
-      rw [Function.update_self, List.nodup_cons]
-      refine ⟨fun hm => ?_, h.ndl _⟩
-      obtain ⟨-, b, c, hb, -⟩ := (h.rl _ _).1 hm
-      simp [hA] at hb
-    · rw [Function.update_of_ne hi]; exact h.ndl i
-  · intro k b c hzk
-    simp only [RunState.form, ho]
-    by_cases hk : k = g
-    · subst hk
-      simp only [Function.update_self, List.cons.injEq, and_true]
-      rintro ⟨rfl, rfl⟩
-      exact he
-    · rw [Function.update_of_ne hk]; exact h.cov k b c hzk
-  · simpa only [RunState.form, ho] using h.sym
+  obtain ⟨hwt, hzero, hlt, hnd⟩ := h.second_leaf hg hA hy hay
+  obtain ⟨hrl, hndl, hcov⟩ := h.add_cherry hz hA he (fun _ _ _ => rfl)
+  simp only [RunState.form, ho] at hlive ⊢
+  refine ⟨hwt, hzero, hlt, hnd, hrl, hndl, hcov, h.sym, ?_, ?_, ?_, ?_⟩
   · intro b c hbc
-    simp only [RunState.form, ho] at hbc ⊢
     obtain ⟨h1, h2, h3, h4⟩ := h.en b c hbc
     exact ⟨(hne _).2 h1, h2, h3, h4⟩
-  · intro x; rw [hlive]; simpa only [RunState.form, ho] using h.deg x
-  · intro x; rw [hlive]; simpa only [RunState.form, ho] using h.sm x
-  · simp only [RunState.form, ho, h.al]
+  · intro x; rw [hlive]; exact h.deg x
+  · intro x; rw [hlive]; exact h.sm x
+  · simp only [h.al]
     exact congrArg Finset.card (Finset.filter_congr fun i _ => by rw [hne])
 
 private theorem pE_updE_self (e : ℕ → ℕ → ℕ) (a b i : ℕ) : updE e a b i a b = i := by simp [updE]
@@ -3842,7 +3850,6 @@ private theorem pE_core_new {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z :
       q := r.q ++ [a, y] } := by
     simp only [RunState.form, RunState.open, ite_eq_left he, pE_updE_self,
           h.nil_of_gt (Nat.lt_succ_self _)]
-  rw [hf]
   have hnew : r.rl (r.nr + 1) = [] := h.nil_of_gt (Nat.lt_succ_self _)
   have hen : ∀ b c, ¬ (b = a ∧ c = y ∨ b = y ∧ c = a) →
       updE r.en a y (r.nr + 1) b c = r.en b c := fun b c hbc => by
@@ -3850,88 +3857,35 @@ private theorem pE_core_new {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z :
   have hen' : ∀ b c, (b = a ∧ c = y ∨ b = y ∧ c = a) →
       updE r.en a y (r.nr + 1) b c = r.nr + 1 := fun b c hbc => by
     simp only [updE]; rw [ite_eq_left hbc]
-  have hle : ∀ b c, r.en b c ≤ r.nr := fun b c => by
-    by_cases h0 : r.en b c = 0
-    · omega
-    · exact (h.en b c h0).2.1
+  have hkeep : ∀ b c, r.en b c ≠ 0 → updE r.en a y (r.nr + 1) b c = r.en b c := by
+    intro b c hbc
+    apply hen
+    rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact hbc he
+    · exact hbc (by rw [h.sym]; exact he)
   have hIcc : Finset.Icc 1 (r.nr + 1) = insert (r.nr + 1) (Finset.Icc 1 r.nr) := by
     ext i; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
   have hnotin : r.nr + 1 ∉ Finset.Icc 1 r.nr := by simp
   have hcongr : ∀ i ∈ Finset.Icc 1 r.nr, i ≠ r.nr + 1 := fun i hi => by
     simp only [Finset.mem_Icc] at hi; omega
-  constructor
-  · intro k
-    by_cases hk : k = g
-    · subst hk; simp [pE_hd, h.wt, hA]
-    · rw [Function.update_of_ne hk]; exact h.wt k
-  · rw [Function.update_of_ne (Ne.symm hg)]; exact h.A0
-  · intro k
-    by_cases hk : k = g
-    · subst hk
-      have := h.lt k a (by simp [hA])
-      simp [hy, this]
-    · rw [Function.update_of_ne hk]; exact h.lt k
-  · intro k
-    by_cases hk : k = g
-    · subst hk; simp [hay]
-    · rw [Function.update_of_ne hk]; exact h.ndA k
-  · intro i k
-    change k ∈ Function.update r.rl (r.nr + 1) [g] i ↔
-      ¬ Z k ∧ ∃ b c, Function.update A g [a, y] k = [b, c] ∧
-        updE r.en a y (r.nr + 1) b c = i ∧ i ≠ 0
-    by_cases hi : i = r.nr + 1
-    · subst hi
-      rw [Function.update_self, List.mem_singleton]
-      constructor
-      · rintro rfl
-        exact ⟨hz, a, y, by simp, pE_updE_self _ _ _ _, by omega⟩
-      · rintro ⟨hzk, b, c, hb, hc, -⟩
-        by_contra hk
-        rw [Function.update_of_ne hk] at hb
-        by_cases hbc : b = a ∧ c = y ∨ b = y ∧ c = a
-        · have h1 := h.cov k b c hzk hb
-          rcases hbc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact h1 he
-          · exact h1 (by rw [h.sym]; exact he)
-        · rw [hen b c hbc] at hc
-          have := hle b c
-          omega
-    · rw [Function.update_of_ne hi, h.rl]
-      by_cases hk : k = g
-      · subst hk
-        simp only [hA, Function.update_self]
-        constructor
-        · rintro ⟨-, b, c, hb, -⟩; simp at hb
-        · rintro ⟨-, b, c, hb, hc, -⟩
-          simp only [List.cons.injEq, and_true] at hb
-          obtain ⟨rfl, rfl⟩ := hb
-          rw [pE_updE_self] at hc
-          exact absurd hc.symm hi
-      · rw [Function.update_of_ne hk]
-        refine and_congr_right fun hzk => exists_congr fun b => exists_congr fun c => ?_
-        refine and_congr_right fun hb => ?_
-        have h1 := h.cov k b c hzk hb
-        rw [hen b c]
-        rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-        · exact h1 he
-        · exact h1 (by rw [h.sym]; exact he)
-  · intro i
-    change (Function.update r.rl (r.nr + 1) [g] i).Nodup
-    by_cases hi : i = r.nr + 1
-    · subst hi; simp
-    · rw [Function.update_of_ne hi]; exact h.ndl i
-  · intro k b c hzk
-    change _ → updE r.en a y (r.nr + 1) b c ≠ 0
-    by_cases hk : k = g
-    · subst hk
-      simp only [Function.update_self, List.cons.injEq, and_true]
-      rintro ⟨rfl, rfl⟩
-      rw [pE_updE_self]; omega
-    · rw [Function.update_of_ne hk]
-      intro hb
-      by_cases hbc : b = a ∧ c = y ∨ b = y ∧ c = a
-      · rw [hen' b c hbc]; omega
-      · rw [hen b c hbc]; exact h.cov k b c hzk hb
+  have hlive : ∀ x, pE_live (r.form g a y) x =
+      if x = a ∨ x = y then insert (r.nr + 1) (pE_live r x) else pE_live r x := by
+    intro x
+    simp only [hf, pE_live, hIcc, Finset.filter_insert]
+    have hc : ((Finset.Icc 1 r.nr).filter fun i => Function.update r.rl (r.nr + 1) [g] i ≠ [] ∧
+        (Function.update r.rx (r.nr + 1) a i = x ∨
+          Function.update r.ry (r.nr + 1) y i = x)) = pE_live r x :=
+      Finset.filter_congr fun i hi => by
+        rw [Function.update_of_ne (hcongr i hi), Function.update_of_ne (hcongr i hi),
+          Function.update_of_ne (hcongr i hi)]
+    rw [hc]
+    simp [pE_live, show a = x ↔ x = a from eq_comm, show y = x ↔ x = y from eq_comm]
+  have hn : ∀ x, r.nr + 1 ∉ pE_live r x := fun _ hm => hnotin (Finset.mem_filter.1 hm).1
+  obtain ⟨hwt, hzero, hlt, hnd⟩ := h.second_leaf hg hA hy hay
+  obtain ⟨hrl, hndl, hcov⟩ := h.add_cherry (y := y) hz hA (by rw [pE_updE_self]; omega) hkeep
+  rw [pE_updE_self, hnew] at hrl hndl
+  rw [hf] at hlive ⊢
+  refine ⟨hwt, hzero, hlt, hnd, hrl, hndl, hcov, ?_, ?_, ?_, ?_, ?_⟩
   · intro b c
     change updE r.en a y (r.nr + 1) b c = updE r.en a y (r.nr + 1) c b
     by_cases hbc : b = a ∧ c = y ∨ b = y ∧ c = a
@@ -3957,39 +3911,13 @@ private theorem pE_core_new {n : ℕ} {r : RunState} {A : ℕ → List ℕ} {Z :
       rw [Function.update_of_ne h2, Function.update_of_ne h2, Function.update_of_ne h2]
       exact ⟨h1.1, by omega, h1.2.2⟩
   · intro x
-    change upd2 r.deg a y (· + 1) x = ((Finset.Icc 1 (r.nr + 1)).filter fun i =>
-      Function.update r.rl (r.nr + 1) [g] i ≠ [] ∧
-        (Function.update r.rx (r.nr + 1) a i = x ∨ Function.update r.ry (r.nr + 1) y i = x)).card
-    rw [hIcc, Finset.filter_insert]
-    have hc : ((Finset.Icc 1 r.nr).filter fun i => Function.update r.rl (r.nr + 1) [g] i ≠ [] ∧
-        (Function.update r.rx (r.nr + 1) a i = x ∨
-          Function.update r.ry (r.nr + 1) y i = x)) = pE_live r x :=
-      Finset.filter_congr fun i hi => by
-        rw [Function.update_of_ne (hcongr i hi), Function.update_of_ne (hcongr i hi),
-          Function.update_of_ne (hcongr i hi)]
-    rw [hc]
-    have hn : r.nr + 1 ∉ pE_live r x := fun hm => hnotin (Finset.mem_filter.1 hm).1
-    simp only [Function.update_self, upd2, h.deg]
-    by_cases hx : x = a ∨ x = y
-    · rw [ite_eq_left hx, ite_eq_left ⟨by simp, by tauto⟩, Finset.card_insert_of_notMem hn]
-    · rw [ite_eq_right hx, ite_eq_right (by rintro ⟨-, h1 | h1⟩ <;> exact hx (by simp [h1]))]
+    rw [hlive]
+    simp only [upd2, h.deg]
+    split_ifs <;> simp [hn x]
   · intro x
-    change upd2 r.sm a y (· + (r.nr + 1)) x = ∑ i ∈ (Finset.Icc 1 (r.nr + 1)).filter fun i =>
-      Function.update r.rl (r.nr + 1) [g] i ≠ [] ∧
-        (Function.update r.rx (r.nr + 1) a i = x ∨ Function.update r.ry (r.nr + 1) y i = x), i
-    rw [hIcc, Finset.filter_insert]
-    have hc : ((Finset.Icc 1 r.nr).filter fun i => Function.update r.rl (r.nr + 1) [g] i ≠ [] ∧
-        (Function.update r.rx (r.nr + 1) a i = x ∨
-          Function.update r.ry (r.nr + 1) y i = x)) = pE_live r x :=
-      Finset.filter_congr fun i hi => by
-        rw [Function.update_of_ne (hcongr i hi), Function.update_of_ne (hcongr i hi),
-          Function.update_of_ne (hcongr i hi)]
-    rw [hc]
-    have hn : r.nr + 1 ∉ pE_live r x := fun hm => hnotin (Finset.mem_filter.1 hm).1
-    simp only [Function.update_self, upd2, h.sm]
-    by_cases hx : x = a ∨ x = y
-    · rw [ite_eq_left hx, ite_eq_left ⟨by simp, by tauto⟩, Finset.sum_insert hn, add_comm]
-    · rw [ite_eq_right hx, ite_eq_right (by rintro ⟨-, h1 | h1⟩ <;> exact hx (by simp [h1]))]
+    rw [hlive]
+    simp only [upd2, h.sm]
+    split_ifs <;> simp [Finset.sum_insert (hn x), add_comm]
   · change r.al + 1 = ((Finset.Icc 1 (r.nr + 1)).filter fun i =>
       Function.update r.rl (r.nr + 1) [g] i ≠ []).card
     rw [hIcc, Finset.filter_insert, Function.update_self, ite_eq_left (by simp),
@@ -4210,29 +4138,9 @@ private def pE_is (x y : ℕ) (L : List ℕ) : Prop := L = [x, y] ∨ L = [y, x]
 
 private theorem pE_is_perm {x y : ℕ} {L L' : List ℕ} (h : L.Perm L') : pE_is x y L ↔
     pE_is x y L' := by
-  have key : ∀ {L L' : List ℕ}, L.Perm L' → pE_is x y L → pE_is x y L' := by
-    rintro L L' h (rfl | rfl)
-    · have := h.symm.length_eq
-      match L' with
-      | [a, b] =>
-        have h1 : a ∈ [x, y] := h.symm.subset (by simp)
-        have h2 : b ∈ [x, y] := h.symm.subset (by simp)
-        have h3 : x ∈ [a, b] := h.subset (by simp)
-        have h4 : y ∈ [a, b] := h.subset (by simp)
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at h1 h2 h3 h4
-        simp only [pE_is, List.cons.injEq, and_true]
-        omega
-    · have := h.symm.length_eq
-      match L' with
-      | [a, b] =>
-        have h1 : a ∈ [y, x] := h.symm.subset (by simp)
-        have h2 : b ∈ [y, x] := h.symm.subset (by simp)
-        have h3 : y ∈ [a, b] := h.subset (by simp)
-        have h4 : x ∈ [a, b] := h.subset (by simp)
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at h1 h2 h3 h4
-        simp only [pE_is, List.cons.injEq, and_true]
-        omega
-  exact ⟨key h, key h.symm⟩
+  unfold pE_is
+  rw [← List.perm_pair, ← List.perm_pair]
+  exact ⟨h.symm.trans, h.trans⟩
 
 private theorem pE_ll_node {T : pE_T} (h : T.ids ≠ []) : T.ll = [] := by
   cases T with

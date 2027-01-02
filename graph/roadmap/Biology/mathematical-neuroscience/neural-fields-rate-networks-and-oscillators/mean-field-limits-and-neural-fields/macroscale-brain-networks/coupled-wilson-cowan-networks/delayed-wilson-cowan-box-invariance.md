@@ -1,6 +1,6 @@
 # Global solutions of the delayed Wilson–Cowan connectome stay in the unit box
 
-Consider the [delayed Wilson–Cowan connectome](wilson-cowan-connectome-with-conduction-delays.md) with
+Consider the [delayed Wilson–Cowan connectome](the-delayed-regional-equations-as-a-discrete-delay-solution.md) with
 $N$ regions, delays $\tau_{kj} > 0$ and gain functions $S_E, S_I \colon \mathbb{R} \to [0, 1]$ that are
 globally Lipschitz.
 
@@ -18,7 +18,7 @@ Without delays the same box is invariant by
 
 ## Depends on
 
-- [Wilson–Cowan connectome with conduction delays](wilson-cowan-connectome-with-conduction-delays.md)
+- [Wilson–Cowan connectome with conduction delays](the-delayed-regional-equations-as-a-discrete-delay-solution.md)
 
 ## Proof depends on
 

@@ -28,7 +28,7 @@ variable {X : Type*} [MetricSpace X]
 
 /-- In a `0`-hyperbolic space, two points `p q` at the same distance `t` from `w` whose Gromov
 products with a point `y` at `w` are at least `t` coincide. -/
-private theorem eq_of_le_gromovProduct (h0 : IsDeltaHyperbolic X 0) {w y p q : X} {t : ℝ}
+public theorem eq_of_le_gromovProduct (h0 : IsDeltaHyperbolic X 0) {w y p q : X} {t : ℝ}
     (hp : dist w p = t) (hq : dist w q = t) (hpy : t ≤ gromovProduct w p y)
     (hqy : t ≤ gromovProduct w q y) : p = q := by
   have h := h0.four_point w p y q
@@ -41,14 +41,14 @@ private theorem eq_of_le_gromovProduct (h0 : IsDeltaHyperbolic X 0) {w y p q : X
 
 /-- **Gromov products at a point between.** If `z` lies between `x` and `y`, then
 `(z ∣ y)_x = d(x, z)`. -/
-private theorem gromovProduct_eq_of_dist_add_dist_eq {x y z : X}
+public theorem gromovProduct_eq_of_dist_add_dist_eq {x y z : X}
     (h : dist x z + dist z y = dist x y) : gromovProduct x z y = dist x z := by
   rw [gromovProduct_eq]
   linarith
 
 /-- **Points between two points are determined by their distance.** In a `0`-hyperbolic space,
 two points `z z'` between `x` and `y` with `d(x, z) = d(x, z')` coincide. -/
-private theorem eq_of_dist_add_dist_eq (h0 : IsDeltaHyperbolic X 0) {x y z z' : X}
+public theorem eq_of_dist_add_dist_eq (h0 : IsDeltaHyperbolic X 0) {x y z z' : X}
     (hz : dist x z + dist z y = dist x y) (hz' : dist x z' + dist z' y = dist x y)
     (h : dist x z = dist x z') : z = z' :=
   eq_of_le_gromovProduct h0 rfl h.symm (gromovProduct_eq_of_dist_add_dist_eq hz).ge
@@ -56,7 +56,7 @@ private theorem eq_of_dist_add_dist_eq (h0 : IsDeltaHyperbolic X 0) {x y z z' : 
 
 /-- **Gromov products along a segment.** In a `0`-hyperbolic space, if `z` lies between `x` and
 `y` and `d(x, z) ≤ (y ∣ w)_x`, then `(z ∣ w)_x = d(x, z)`. -/
-private theorem gromovProduct_eq_of_dist_le (h0 : IsDeltaHyperbolic X 0) {x y z w : X}
+public theorem gromovProduct_eq_of_dist_le (h0 : IsDeltaHyperbolic X 0) {x y z w : X}
     (hz : dist x z + dist z y = dist x y) (hzw : dist x z ≤ gromovProduct x y w) :
     gromovProduct x z w = dist x z := by
   refine le_antisymm (gromovProduct_le_dist_left x z w) ?_
@@ -95,32 +95,10 @@ between two of its points. -/
   ∀ ⦃y z w : X⦄, y ∈ C → z ∈ C → dist y w + dist w z = dist y z → w ∈ C
 
 /-- Betweenness passes to a point between the first endpoint and an intermediate point. -/
-private theorem dist_add_dist_eq_trans {x m p c : X} (hm : dist x m + dist m p = dist x p)
+public theorem dist_add_dist_eq_trans {x m p c : X} (hm : dist x m + dist m p = dist x p)
     (hp : dist x p + dist p c = dist x c) : dist x m + dist m c = dist x c := by
   have h1 := dist_triangle x m c
   have h2 := dist_triangle m p c
-  linarith
-
-/-- **Concatenation in `0`-hyperbolic spaces.** If `(u ∣ q)_p = 0`, `(p ∣ c)_q = 0` and
-`p ≠ q`, then `d(u, c) = d(u, p) + d(p, q) + d(q, c)`. -/
-private theorem dist_eq_of_concat (h0 : IsDeltaHyperbolic X 0) {u p q c : X}
-    (h1 : gromovProduct p u q = 0) (h2 : gromovProduct q p c = 0) (hpq : 0 < dist p q) :
-    dist u c = dist u p + dist p q + dist q c := by
-  have hpc : dist p c = dist p q + dist q c := by
-    rw [gromovProduct_eq, dist_comm q p] at h2
-    linarith
-  have h := h0.four_point p u c q
-  have hcq : gromovProduct p c q = dist p q := by
-    rw [gromovProduct_eq, hpc, dist_comm c q]
-    ring
-  rw [h1, hcq] at h
-  have huc : gromovProduct p u c = 0 := by
-    have := gromovProduct_nonneg p u c
-    rcases min_le_iff.1 (by linarith : min (gromovProduct p u c) (dist p q) ≤ 0) with h' | h'
-    · linarith
-    · linarith
-  rw [gromovProduct_eq] at huc h1
-  rw [dist_comm u p]
   linarith
 
 namespace IsDeltaHyperbolic
@@ -234,108 +212,21 @@ private theorem not_exists_fixed_mul (hT : IsDeltaHyperbolic X 0)
     {a b : H} (ha : ∃ y : X, a • y = y)
     (hb : ∃ y : X, b • y = y) (hdisj : ∀ y : X, a • y = y → b • y ≠ y) :
     ¬ ∃ y : X, (a * b) • y = y := by
-  intro hab
-  obtain ⟨y₀, hy₀⟩ := hb
+  rintro ⟨y, hy⟩
+  rw [mul_smul] at hy
   obtain ⟨p, hp, hpg⟩ := hT.exists_gate hgeo
     (isClosed_fixedPoints (isometry_smul X a).continuous)
-    (hT.isConvexSubtree_fixedPoints a) ha y₀
+    (hT.isConvexSubtree_fixedPoints a) ha (b • y)
   obtain ⟨q, hq, hqg⟩ := hT.exists_gate hgeo
     (isClosed_fixedPoints (isometry_smul X b).continuous)
-    (hT.isConvexSubtree_fixedPoints b) ⟨y₀, hy₀⟩ p
-  have hp' : a • p = p := hp
-  have hq' : b • q = q := hq
-  have hD : 0 < dist p q := dist_pos.2 fun h => hdisj p hp' (h ▸ hq')
-  -- `p` is the gate of `q` in the fixed set of `a`
-  have hpq : ∀ c, a • c = c → dist q p + dist p c = dist q c := by
-    obtain ⟨p', hp'', hp'g⟩ := hT.exists_gate hgeo
-      (isClosed_fixedPoints (isometry_smul X a).continuous)
-      (hT.isConvexSubtree_fixedPoints a) ha q
-    have e1 := hpg p' hp''
-    have e2 := hqg y₀ hy₀
-    have e3 := hp'g p hp
-    have e4 := dist_triangle y₀ q p'
-    have hpp : p' = p := by
-      rw [← dist_eq_zero]
-      have := dist_comm y₀ p; have := dist_comm q y₀; have := dist_comm p' p
-      have := dist_comm q p; have := dist_comm p q
-      linarith [dist_nonneg (x := p) (y := p')]
-    rw [← hpp]
-    exact hp'g
-  -- the gromov product form of a point between
-  have gp : ∀ {u v w : X}, dist u v + dist v w = dist u w → gromovProduct v u w = 0 := by
-    intro u v w h
-    rw [gromovProduct_eq, dist_comm v u]
-    linarith
-  -- step A: `q`, `p`, `a q`
-  obtain ⟨hA1, hA2⟩ := hT.dist_smul_eq_of_gate hgeo (g := a) hp' fun c hc => hpq c hc
-  -- step B: `q` is the gate of `a q` in the fixed set of `b`
-  have hB : ∀ c, b • c = c → dist (a • q) q + dist q c = dist (a • q) c := by
-    intro c hc
-    have hcat := dist_eq_of_concat hT (u := a • q) (p := p) (q := q) (c := c)
-      (by rw [gromovProduct_comm]; exact gp hA1) (gp (hqg c hc)) hD
-    have : dist (a • q) q = dist (a • q) p + dist p q := by
-      rw [dist_comm (a • q) q, ← hA1, dist_comm (a • q) p, dist_comm q p]; ring
-    rw [hcat, this]
-  obtain ⟨hC1, hC2⟩ := hT.dist_smul_eq_of_gate hgeo (g := b) (x := a • q) hq'
-    fun c hc => hB c hc
-  -- step D: `p` is the gate of `b a q` in the fixed set of `a`
-  have hqp_aq : gromovProduct q p (a • q) = dist q p := by
-    rw [gromovProduct_eq]
-    linarith
-  have hD' : 0 < dist q p := by rw [dist_comm]; exact hD
-  have hbaq_p : gromovProduct q (b • a • q) p = 0 := by
-    have h4 := hT.four_point q (b • a • q) p (a • q)
-    have h5 : gromovProduct q (b • a • q) (a • q) = 0 := by
-      rw [gromovProduct_comm]; exact gp hC1
-    rw [h5, hqp_aq] at h4
-    have := gromovProduct_nonneg q (b • a • q) p
-    rcases min_le_iff.1 (by linarith :
-      min (gromovProduct q (b • a • q) p) (dist q p) ≤ 0) with h' | h' <;> linarith
-  have hE0 : ∀ c, a • c = c →
-      dist (b • a • q) p + dist p c = dist (b • a • q) c := by
-    intro c hc
-    have hcat := dist_eq_of_concat hT (u := b • a • q) (p := q) (q := p) (c := c) hbaq_p
-      (gp (hpq c hc)) hD'
-    have : dist (b • a • q) p = dist (b • a • q) q + dist q p := by
-      have := dist_eq_of_concat hT (u := b • a • q) (p := q) (q := p) (c := p) hbaq_p
-        (by rw [gromovProduct_eq, dist_self, dist_comm q p]; ring) hD'
-      rw [this, dist_self, add_zero]
-    rw [hcat, this]
-  obtain ⟨hE1, hE2⟩ := hT.dist_smul_eq_of_gate hgeo (g := a) (x := b • a • q) hp'
-    fun c hc => hE0 c hc
-  -- distances
-  have dA : dist q (a • q) = 2 * dist p q := by rw [← hA1, hA2, dist_comm q p]; ring
-  have dC : dist q (b • a • q) = 2 * dist p q := by
-    rw [hC2, dist_comm (a • q) q, dA]
-  have dBp : dist (b • a • q) p = 3 * dist p q := by
-    have := dist_eq_of_concat hT (u := b • a • q) (p := q) (q := p) (c := p) hbaq_p
-      (by rw [gromovProduct_eq, dist_self, dist_comm q p]; ring) hD'
-    rw [this, dist_self, add_zero, dist_comm, dC, dist_comm q p]; ring
-  -- `d(q, a b a q) = 4 d(p, q)`
-  have hq_baq : gromovProduct p q (b • a • q) = dist p q := by
-    rw [gromovProduct_eq, dist_comm p (b • a • q), dBp, dC]; ring
-  have hfin : gromovProduct p (a • b • a • q) q = 0 := by
-    have h4 := hT.four_point p (a • b • a • q) q (b • a • q)
-    have h5 : gromovProduct p (a • b • a • q) (b • a • q) = 0 := by
-      rw [gromovProduct_comm]; exact gp hE1
-    rw [h5, hq_baq] at h4
-    have := gromovProduct_nonneg p (a • b • a • q) q
-    rcases min_le_iff.1 (by linarith :
-      min (gromovProduct p (a • b • a • q) q) (dist p q) ≤ 0) with h' | h' <;> linarith
-  have dF : dist q (a • b • a • q) = 4 * dist p q := by
-    rw [gromovProduct_eq] at hfin
-    have : dist p (a • b • a • q) = 3 * dist p q := by rw [hE2, dBp]
-    rw [dist_comm p (a • b • a • q)] at this
-    rw [dist_comm p (a • b • a • q)] at hfin
-    rw [dist_comm q (a • b • a • q)]
-    linarith
-  -- contradiction with ellipticity of `a * b`
-  have key := hT.dist_sq_le_of_exists_fixed hgeo hab q
-  have e1 : ((a * b) ^ 2) • q = a • b • a • q := by
-    rw [pow_two, mul_smul, mul_smul, mul_smul, hq']
-  have e2 : (a * b) • q = a • q := by rw [mul_smul, hq']
-  rw [e1, e2, dF, dA] at key
-  linarith
+    (hT.isConvexSubtree_fixedPoints b) hb y
+  -- `a` moves `b • y` back to `y`, so both gates are the midpoint of `y` and `b • y`
+  obtain ⟨hp1, hp2⟩ := hT.dist_smul_eq_of_gate hgeo hp hpg
+  obtain ⟨hq1, hq2⟩ := hT.dist_smul_eq_of_gate hgeo hq hqg
+  rw [hy, dist_comm p y, dist_comm (b • y) p, dist_comm (b • y) y, add_comm] at hp1
+  rw [hy, dist_comm p y, dist_comm (b • y) p] at hp2
+  have hpq : p = q := eq_of_dist_add_dist_eq hT hp1 hq1 (by linarith)
+  exact hdisj p hp (hpq ▸ hq)
 
 /-- **Helly's property for three convex subsets of a real tree.** -/
 private theorem inter_inter_nonempty (hT : IsDeltaHyperbolic X 0) (hgeo : IsGeodesicSpace X)

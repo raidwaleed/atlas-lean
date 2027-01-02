@@ -1,12 +1,16 @@
-# Binary itinerary on a two-branch interval survivor
+# Binary itinerary on a two-branch survivor
 
-Let $F:I\to I$ be an interval map and $I_0,I_1$ disjoint compact subintervals. Its binary itinerary map has domain $K=\{x\in I_0\cup I_1:F^j(x)\in I_0\cup I_1\text{ for all }j\ge1\}$, the forward survivor. For $x\in K$, the image $h(x)$ is the sequence indexed by $j=0,1,\ldots$ whose $j$th entry is the unique $i\in\{0,1\}$ with $F^j(x)\in I_i$, where $F^0(x)=x$.
+Let $F:X\to X$ be a map of a set $X$ to itself, let $I_0,I_1\subseteq X$, and let $K$ be their [forward survivor](forward-survivor-of-two-branches.md) under $F$. The binary itinerary is the map $h$ from $K$ to the sequences in $\{0,1\}$ indexed by $j=0,1,\ldots$ whose $j$th entry is
 
-## Depends on
+$$
+h(x)_j=\begin{cases}0&\text{if }F^j(x)\in I_0,\\1&\text{otherwise,}\end{cases}
+$$
 
-- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [The Cantor space $\{0,1\}^{\mathbb{N}}$](../../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
-- [Forward orbit](../../../topological-symbolic-dynamics/preperiodic-points-and-grand-orbits/forward-orbit.md): the itinerary records the successive branch visits of this orbit.
+where $F^0(x)=x$.
+
+## Remarks
+
+For $x\in K$ every $F^j(x)$ lies in $I_0\cup I_1$, so the entry is an $i\in\{0,1\}$ with $F^j(x)\in I_i$. It is the unique one when $I_0$ and $I_1$ are disjoint, for instance when they are disjoint compact subintervals for an interval map $F$.
 
 ## Sources
 

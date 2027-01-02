@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import errno
 import os
+import subprocess
 import sys
 from collections.abc import Callable
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, suppress
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,16 @@ except ImportError:  # Windows starts processes through _winapi.CreateProcess, w
 
 # Helper modules that assert, rewritten as pytest rewrites the test files they came from.
 pytest.register_assert_rewrite("tests.work_fixture")
+
+# Git runs a hook with GIT_DIR, GIT_INDEX_FILE and the like set, and a Git command started from it works on the hook's
+# repository, whatever folder it runs in. The tests run Git, and code that runs Git, in folders of their own, so they
+# start without the variables that point Git at a repository, as githooks(5) advises. A test of one of them sets it
+# itself. The settings a caller passes in GIT_CONFIG_COUNT or GIT_CONFIG_PARAMETERS stay: they may switch hooks off or
+# trust the checkout.
+with suppress(FileNotFoundError):  # without Git, only the tests that run it fail
+    for _name in subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True).split():
+        if not _name.startswith("GIT_CONFIG_"):
+            os.environ.pop(_name, None)
 
 @pytest.fixture
 def repo_root() -> Path:

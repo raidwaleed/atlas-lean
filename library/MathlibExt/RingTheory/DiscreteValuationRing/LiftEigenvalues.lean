@@ -205,8 +205,8 @@ private theorem main2 {O M : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuati
       Function.Surjective (Algebra.ofId K' ((K' ⊗[O'] (O' ⊗[O] H)) ⧸ Q)) := by
     intro Q hQ
     let e := Algebra.TensorProduct.cancelBaseChange O O' K' K' H
-    let Q' := Q.map e
-    have : Q'.IsMaximal := Ideal.map_isMaximal_of_equiv e
+    let Q' := Q.map (RingHomClass.toRingHom e)
+    have : Q'.IsMaximal := Ideal.map_isMaximal_of_equiv e.toRingEquiv
     let g := Ideal.quotientEquivAlg Q Q' e rfl
     intro y
     obtain ⟨z, hz⟩ := hres Q' this (g y)

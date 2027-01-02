@@ -16,19 +16,23 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Eigenvalues of the Gaussian orthogonal and symplectic ensembles as Pfaffian point processes
-2. Weyl's integration formula and the eigenvalue density of a Haar-distributed unitary matrix
-3. Baik–Ben Arous–Péché transition for the largest eigenvalue of a spiked complex Wishart matrix
-4. Bessel kernel limit at the hard edge of the Laguerre unitary ensemble
-5. The Jacobi ensemble and Wachter's limiting spectral distribution
-6. Universality of the largest eigenvalue of Wigner matrices under a fourth-moment tail condition
+- [Weyl's integration formula for the unitary group](../../random-matrix-theory/classical-ensembles-and-exact-formulas/weyl-integration-formula-for-the-unitary-group.md)
+- [Baik-Ben Arous-Péché phase transition](../../random-matrix-theory/spiked-models-and-outliers/baik-ben-arous-peche-phase-transition.md)
+- [The Jacobi orthogonal and unitary ensembles of two Wishart matrices](../../random-matrix-theory/classical-ensembles-and-exact-formulas/jacobi-ensemble-of-two-wishart-matrices.md)
+- [Wachter's limit law for MANOVA matrices](../../random-matrix-theory/sample-covariance-spectra/wachter-limit-law-for-manova-matrices.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Eigenvalues of the Gaussian orthogonal and symplectic ensembles as Pfaffian point processes; [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md) and [The Gaussian β-ensemble](../../large-deviations/ben-arous-guionnet-large-deviations/beta-ensemble.md) are about the joint law of the eigenvalues
+2. Bessel kernel limit at the hard edge of the Laguerre unitary ensemble with weight $x^a e^{-x}$ for every real $a > -1$; [Bessel-kernel hard-edge limit of Laguerre ensembles](../../random-matrix-theory/classical-ensembles-and-exact-formulas/bessel-kernel-hard-edge-limit.md) is about integers $a \ge 0$
+3. Universality of the largest eigenvalue of Wigner matrices under a fourth-moment tail condition, with complex Hermitian matrices included; [Sharp tail criterion for the real Wigner upper edge](../../point-processes/determinantal-spectral-processes/sharp-real-wigner-edge-tail-criterion.md) is about real symmetric matrices
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 
-- Diaconis–Shahshahani theorem on joint moments of traces of a Haar unitary matrix (15B52)
-- Bessel functions of type $A$ and the Harish-Chandra–Itzykson–Zuber formula (33C67)
+- Diaconis–Shahshahani theorem on joint moments of traces of a Haar unitary matrix (15B52): [Diaconis-Shahshahani theorem on traces of Haar unitaries](../../random-matrix-theory/fluctuations-and-combinatorial-limits/diaconis-shahshahani-traces-of-haar-unitaries.md)
+- Bessel functions of type $A$ and the Harish-Chandra–Itzykson–Zuber formula (33C67); [Harish-Chandra-Itzykson-Zuber integral formula](../../random-matrix-theory/classical-ensembles-and-exact-formulas/harish-chandra-itzykson-zuber-integral.md) is about the integral over the unitary group
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

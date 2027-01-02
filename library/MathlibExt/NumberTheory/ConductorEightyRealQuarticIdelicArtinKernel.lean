@@ -23,6 +23,11 @@ import Mathlib.Tactic
 namespace CyclotomicReciprocity
 open NumberField Polynomial Module IntermediateField IsCyclotomicExtension
 open scoped IntermediateField Pointwise
+
+-- `CyclotomicField n ℚ` has two scalar actions of `ℚ`, which agree only after unfolding.
+-- Keep the one from its algebra structure, which general statements on Galois groups use.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
+
 private abbrev U :=
   (ZMod 80)ˣ
 

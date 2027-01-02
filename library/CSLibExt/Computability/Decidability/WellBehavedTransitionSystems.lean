@@ -201,20 +201,15 @@ private theorem negState_natAbs (x : Set.Iic (0 : ℤ)) : negState (x : ℤ).nat
   exact Subtype.ext (by simp only [negState]; omega)
 
 private theorem negState_injective : Function.Injective negState := fun m n h ↦ by
-  have := congrArg Subtype.val h
-  simp only [negState] at this
-  omega
+  simpa [negState] using congrArg Subtype.val h
 
 private theorem negState_le {m n : ℕ} : negState m ≤ negState n ↔ n ≤ m := by
-  rw [← Subtype.coe_le_coe]
-  simp only [negState]
-  omega
+  simp [← Subtype.coe_le_coe, negState]
 
 private theorem haltStep_negState {i m n : ℕ} :
     haltStep i (negState m) (negState n) ↔ n = m + 1 ∧ haltsBy i m = false := by
   simp only [haltStep, negState, Int.natAbs_neg, Int.natAbs_natCast]
-  refine and_congr_left fun _ ↦ ?_
-  omega
+  exact and_congr_left fun _ ↦ by omega
 
 /-- The witness class: the `i`-th system has the nonpositive integers with their usual order as
 states and `haltStep i` as transition relation, and `c` is the code of `-c` in every system. -/
@@ -235,19 +230,9 @@ private def haltClass : OrderedTransitionSystemClass where
       (PrimrecPred.computablePred ⟨fun _ ↦ .isTrue trivial, Primrec.const true⟩) fun p ↦ by simp)
 
 private theorem haltClass_isCode {i c : ℕ} {x : haltClass.states i} :
-    haltClass.IsCode c x ↔ x = negState c := by
+    haltClass.IsCode c x ↔ x = ⟨-(c : ℤ), (negState c).2⟩ := by
   simp only [OrderedTransitionSystemClass.IsCode, haltClass, Set.mem_univ, exists_true_left]
   exact ⟨fun h ↦ Subtype.ext h.symm, fun h ↦ congrArg Subtype.val h.symm⟩
-
-private theorem haltClass_exists_isCode {i c : ℕ} {p : haltClass.states i → Prop} :
-    (∃ x, haltClass.IsCode c x ∧ p x) ↔ p (negState c) :=
-  ⟨fun ⟨_, hx, h⟩ ↦ haltClass_isCode.mp hx ▸ h, fun h ↦ ⟨_, haltClass_isCode.mpr rfl, h⟩⟩
-
-private theorem haltClass_exists_isCode₂ {i c d : ℕ}
-    {p : haltClass.states i → haltClass.states i → Prop} :
-    (∃ x y, haltClass.IsCode c x ∧ haltClass.IsCode d y ∧ p x y) ↔ p (negState c) (negState d) :=
-  ⟨fun ⟨_, _, hx, hy, h⟩ ↦ haltClass_isCode.mp hx ▸ haltClass_isCode.mp hy ▸ h,
-    fun h ↦ ⟨_, _, haltClass_isCode.mpr rfl, haltClass_isCode.mpr rfl, h⟩⟩
 
 private theorem haltClass_successors (i c : ℕ) :
     {y | haltStep i (negState c) y} = if haltsBy i c then ∅ else {negState (c + 1)} := by
@@ -263,12 +248,16 @@ private theorem haltClass_isPostEffective : haltClass.IsPostEffective where
         (Primrec.succ.comp (Primrec.fst.comp Primrec.snd))).and
           (Primrec.eq.comp (primrec₂_haltsBy.comp Primrec.fst (Primrec.fst.comp Primrec.snd))
             (Primrec.const false))
-    · exact fun p ↦ haltStep_negState.symm.trans haltClass_exists_isCode₂.symm
+    · intro p
+      simp only [haltClass_isCode, exists_and_left, exists_eq_left]
+      exact haltStep_negState.symm
   le := by
     refine tm2Decidable_iff_computablePred.mpr (PrimrecPred.computablePred
       (p := fun p : ℕ × ℕ × ℕ ↦ p.2.2 ≤ p.2.1) ?_ |>.of_eq ?_)
     · exact Primrec.nat_le.comp (Primrec.snd.comp Primrec.snd) (Primrec.fst.comp Primrec.snd)
-    · exact fun p ↦ negState_le.symm.trans haltClass_exists_isCode₂.symm
+    · intro p
+      simp only [haltClass_isCode, exists_and_left, exists_eq_left]
+      exact negState_le.symm
   post := by
     have hf : Primrec fun n : ℕ ↦ bif haltsBy n.unpair.1 n.unpair.2 then 1 else 2 :=
       Primrec.cond (primrec₂_haltsBy.comp (Primrec.fst.comp Primrec.unpair)
@@ -282,27 +271,19 @@ private theorem haltClass_isPostEffective : haltClass.IsPostEffective where
 private theorem strictlyStronglyCompatible_haltStep (i : ℕ) :
     WSTS.StrictlyStronglyCompatible (haltStep i) := by
   have key {s t s' : Set.Iic (0 : ℤ)} (hst : s ≤ t) (h : haltStep i s s') :
-      ∃ t', haltStep i t t' ∧ (t' : ℤ) = t - 1 := by
+      ∃ t', haltStep i t t' ∧ s' ≤ t' ∧ (s < t → s' < t') := by
     have hst' : (s : ℤ) ≤ t := hst
     have ht : (t : ℤ) ≤ 0 := t.2
-    refine ⟨⟨t - 1, by simp only [Set.mem_Iic]; omega⟩, ⟨rfl, ?_⟩, rfl⟩
-    by_contra hh
-    have := haltsBy_mono (by omega : (t : ℤ).natAbs ≤ (s : ℤ).natAbs)
-      (Bool.eq_true_of_not_eq_false hh)
-    simp [h.2] at this
-  constructor
-  · intro s t s' hst h
-    obtain ⟨t', ht', heq⟩ := key hst h
-    refine ⟨t', ht', ?_⟩
-    have hst' : (s : ℤ) ≤ t := hst
-    have := h.1
-    exact Subtype.coe_le_coe.mp (by omega)
-  · intro s t s' hst h
-    obtain ⟨t', ht', heq⟩ := key hst.le h
-    refine ⟨t', ht', ?_⟩
-    have hst' : (s : ℤ) < t := hst
-    have := h.1
-    exact Subtype.coe_lt_coe.mp (by omega)
+    have hs := h.1
+    refine ⟨⟨t - 1, by simp only [Set.mem_Iic]; omega⟩, ⟨rfl, ?_⟩,
+      Subtype.coe_le_coe.mp (by dsimp; omega), fun hlt ↦ ?_⟩
+    · by_contra hh
+      have := haltsBy_mono (by omega : (t : ℤ).natAbs ≤ (s : ℤ).natAbs)
+        (Bool.eq_true_of_not_eq_false hh)
+      simp [h.2] at this
+    · exact Subtype.coe_lt_coe.mp (by have : (s : ℤ) < t := hlt; dsimp; omega)
+  exact ⟨fun hst h ↦ (key hst h).imp fun _ a ↦ ⟨a.1, a.2.1⟩,
+    fun hst h ↦ (key hst.le h).imp fun _ a ↦ ⟨a.1, a.2.2 hst⟩⟩
 
 private theorem isWBTS_haltStep (i : ℕ) : IsWBTS (haltStep i) where
   compat := WSTS.StronglyCompatible.compat (strictlyStronglyCompatible_haltStep i).1
@@ -318,17 +299,13 @@ private theorem exists_run_iff {i : ℕ} :
       ∀ k, haltsBy i k = false := by
   constructor
   · rintro ⟨r, h0, hr⟩ k
-    have hrk : ∀ n, r n = negState n := by
-      intro n
+    have hrk (n) : r n = negState n := by
       induction n with
       | zero => exact h0
       | succ n ih =>
-        have h := hr n
-        rw [ih, ← negState_natAbs (r (n + 1)), haltStep_negState] at h
-        rw [← negState_natAbs (r (n + 1)), h.1]
-    have h := hr k
-    rw [hrk, hrk, haltStep_negState] at h
-    exact h.2
+        have h := (hr n).1
+        exact Subtype.ext (by simp only [ih, negState] at h ⊢; omega)
+    simpa [hrk, negState] using (hr k).2
   · exact fun h ↦ ⟨negState, rfl, fun n ↦ haltStep_negState.mpr ⟨rfl, h n⟩⟩
 
 /-- In the `i`-th system finitely many states are reachable from `0` exactly when the code numbered
@@ -354,19 +331,6 @@ private theorem finite_reachable_iff {i : ℕ} :
       by_contra hlt
       have := haltsBy_mono (by omega : k ≤ (y : ℤ).natAbs) hk
       simp [hyz.2] at this
-
-private theorem haltClass_terminationProblem_iff {i : ℕ} :
-    haltClass.TerminationProblem (i, 0) ↔ ∃ k, haltsBy i k = true :=
-  (haltClass_exists_isCode (p := fun x ↦ ¬∃ r : ℕ → haltClass.states i, r 0 = x ∧
-    ∀ n, haltStep i (r n) (r (n + 1)))).trans ((not_congr exists_run_iff).trans (by simp))
-
-private theorem haltClass_boundednessProblem_iff {i : ℕ} :
-    haltClass.BoundednessProblem (i, 0) ↔ ∃ k, haltsBy i k = true :=
-  (haltClass_exists_isCode
-    (p := fun x ↦ {y | Relation.ReflTransGen (haltStep i) x y}.Finite)).trans finite_reachable_iff
-
-private theorem computable_encode_zero : Computable fun c : Code ↦ (encode c, 0) :=
-  Computable.encode.pair (Computable.const 0)
 
 /-- **Termination and boundedness of well behaved transition systems are undecidable.** There is a
 countable class of ordered transition systems $\mathcal{S}_i = (X_i, \to_i, \le_i)$,
@@ -398,12 +362,13 @@ theorem exists_isPostEffective_not_tm2Decidable_termination_boundedness :
       ¬TM2Decidable C.TerminationProblem ∧ ¬TM2Decidable C.BoundednessProblem := by
   refine ⟨haltClass, haltClass_isPostEffective, fun i ↦ ⟨isWBTS_haltStep i,
     finitelyBranching_haltStep i, strictlyStronglyCompatible_haltStep i,
-    fun x y ↦ le_antisymm (α := Set.Iic (0 : ℤ))⟩, fun h ↦ ?_, fun h ↦ ?_⟩
-  · refine not_tm2Decidable_halting 0
-      (tm2Decidable_of_manyOneReducible ⟨_, computable_encode_zero, fun c ↦ ?_⟩ h)
-    exact exists_haltsBy_encode_iff.symm.trans haltClass_terminationProblem_iff.symm
-  · refine not_tm2Decidable_halting 0
-      (tm2Decidable_of_manyOneReducible ⟨_, computable_encode_zero, fun c ↦ ?_⟩ h)
-    exact exists_haltsBy_encode_iff.symm.trans haltClass_boundednessProblem_iff.symm
+    fun x y ↦ le_antisymm (α := Set.Iic (0 : ℤ))⟩, fun h ↦ ?_, fun h ↦ ?_⟩ <;>
+    refine not_tm2Decidable_halting 0 (tm2Decidable_of_manyOneReducible
+      ⟨_, Computable.encode.pair (Computable.const 0),
+        fun c ↦ exists_haltsBy_encode_iff.symm.trans ?_⟩ h)
+  · simp only [OrderedTransitionSystemClass.TerminationProblem, haltClass_isCode, exists_eq_left]
+    exact ((not_congr (exists_run_iff (i := encode c))).trans (by simp)).symm
+  · simp only [OrderedTransitionSystemClass.BoundednessProblem, haltClass_isCode, exists_eq_left]
+    exact finite_reachable_iff.symm
 
 end Cslib

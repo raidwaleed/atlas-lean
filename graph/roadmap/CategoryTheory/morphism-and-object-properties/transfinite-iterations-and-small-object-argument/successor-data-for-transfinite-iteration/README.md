@@ -12,4 +12,4 @@ Even without maps between arbitrary successors, the specified arrows tell an ite
 
 ## In Mathlib
 
-- [Assemble the stages into a functor on a well-order when the category admits the required iterations](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/SmallObject/TransfiniteIteration.lean#L39 "CategoryTheory.SmallObject.SuccStruct.iterationFunctor")
+- [Assemble the stages into a functor on a well-order when the category admits the required iterations](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/SmallObject/TransfiniteIteration.lean#L42 "CategoryTheory.SmallObject.SuccStruct.iterationFunctor")

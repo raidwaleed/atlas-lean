@@ -8,4 +8,10 @@ every solution in the closed nonnegative quadrant.
 
 ## Sources
 
-- Korobeinikov and Maini (2005), Theorem 4.1.
+- Korobeinikov and Maini (2005), Math. Med. Biol. 22, 113–128 (the published version, read in the
+  Oxford Research Archive's open copy): Theorem 4.1, p. 123, whose proof of (ii)
+  for the SIR model, through the Lyapunov function `U` (p. 125), is only indicated as the same as
+  for the SEIR model (p. 126). Derived here: that `(1, 0)` is the only equilibrium in the closed
+  quadrant (the source states that there is no positive one), and the convergence argument, which
+  replaces the asymptotic stability theorem by a dissipation estimate and handles solutions starting
+  at `S = 0`, where `U` need not be defined.

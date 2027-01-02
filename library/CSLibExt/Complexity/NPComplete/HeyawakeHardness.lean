@@ -23,9 +23,9 @@ import Mathlib.Tactic.Ring
 # HEYAWAKE is NP-hard
 
 This module proves `satDec_polyManyOneRed_heyawake`: SAT reduces in polynomial time to HEYAWAKE
-(`heyawakeDec`). The reduction is derived here, from MONOTONE 3-SAT
-(`MonotoneThreeSat.monotoneThreeSat_npComplete`); the source below is credited for the result
-only.
+(`heyawakeDec`). The reduction starts from MONOTONE 3-SAT
+(`MonotoneThreeSat.monotoneThreeSat_npComplete`); the result is due to Holzer and Ruepp (2007),
+credited below.
 
 Source:
 M. Holzer and O. Ruepp, "The troubles of interior design: a complexity analysis of the game

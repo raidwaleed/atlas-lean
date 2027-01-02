@@ -257,7 +257,7 @@ lemma edge_weights (a b j : Fin 4) (t : I) :
     (edge a b t).weights j =
       (if j = a then 1 - t.val else 0) + (if j = b then t.val else 0) := by
   change (Finsupp.single a (1 - t.val) + Finsupp.single b t.val) j = _
-  simp only [Finsupp.add_apply, Finsupp.single_apply]; split_ifs <;> grind
+  simp only [Finsupp.add_apply, Finsupp.single_apply]
 
 /-- **A point of the left or bottom side of the square:** $(0, t)$ for `true` and $(t, 0)$ for
 `false`. -/

@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Incompressible Navier–Stokes weak solutions](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 
 ## Sources
 

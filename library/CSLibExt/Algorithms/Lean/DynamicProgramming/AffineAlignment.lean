@@ -176,27 +176,11 @@ private theorem gotohAux_succ_of_le : ∀ (m : ℕ) (xs ys : List α) (prev : Ga
     gotohAux σ gapOpen gapExtend m xs ys prev =
       gotohAux σ gapOpen gapExtend (m + 1) xs ys prev
   | 0, xs, ys, _, h => by
-      have hx : xs = [] := List.length_eq_zero_iff.mp (by omega)
-      have hy : ys = [] := List.length_eq_zero_iff.mp (by omega)
-      subst hx
-      subst hy
+      obtain ⟨rfl, rfl⟩ : xs = [] ∧ ys = [] := by simpa using h
       rfl
-  | m + 1, [], [], _, _ => rfl
-  | m + 1, [], b :: ys, _, _ => by
-      have h2 : (b :: ys).length = ys.length + 1 := rfl
-      simp only [gotohAux]
-      rw [gotohAux_succ_of_le m [] ys .gapY (by omega)]
-  | m + 1, a :: xs, [], _, _ => by
-      have h1 : (a :: xs).length = xs.length + 1 := rfl
-      simp only [gotohAux]
-      rw [gotohAux_succ_of_le m xs [] .gapX (by omega)]
-  | m + 1, a :: xs, b :: ys, prev, _ => by
-      have h1 : (a :: xs).length = xs.length + 1 := rfl
-      have h2 : (b :: ys).length = ys.length + 1 := rfl
-      simp only [gotohAux]
-      rw [gotohAux_succ_of_le m xs ys .none (by omega),
-        gotohAux_succ_of_le m xs (b :: ys) .gapX (by omega),
-        gotohAux_succ_of_le m (a :: xs) ys .gapY (by omega)]
+  | m + 1, xs, ys, prev, h => by
+      have ih := gotohAux_succ_of_le m
+      rcases xs with _ | ⟨a, xs⟩ <;> rcases ys with _ | ⟨b, ys⟩ <;> grind [gotohAux]
 
 /-- The DP depends only on the lengths through the fuel bound. -/
 private theorem gotohAux_eq_of_le (m : ℕ) (xs ys : List α) (prev : GapState)
@@ -223,12 +207,7 @@ cost of a run of $k + 1$ columns in state $c$ that follows state $p$. -/
 theorem gapRunCost_succ (gapOpen gapExtend : ℤ) (prev cur : GapState) (k : ℕ) :
     gapCost gapOpen gapExtend prev cur + gapRunCost gapOpen gapExtend cur cur k
       = gapRunCost gapOpen gapExtend prev cur (k + 1) := by
-  by_cases hprev : prev = cur
-  · subst hprev
-    simp [gapCost, gapRunCost]
-    ring
-  · have hne : ¬ (k + 1 = 0) := by omega
-    simp [gapCost, gapRunCost, hprev, hne]
+  grind [gapCost, gapRunCost]
 
 /-- Aligning `[]` against `ys` is a single gap run in `ys`. -/
 private theorem gotohAux_nil_left : ∀ (m : ℕ) (ys : List α) (prev : GapState),
@@ -237,22 +216,12 @@ private theorem gotohAux_nil_left : ∀ (m : ℕ) (ys : List α) (prev : GapStat
       gapRunCost gapOpen gapExtend prev .gapY ys.length := by
   intro m
   induction m with
-  | zero =>
-      intro ys prev hle
-      have hy : ys = [] := List.length_eq_zero_iff.mp (by omega)
-      subst hy
-      simp [gotohAux, gapRunCost]
+  | zero => simp +contextual [gotohAux, gapRunCost]
   | succ m ih =>
-      intro ys prev hle
-      cases ys with
-      | nil => simp [gotohAux, gapRunCost]
-      | cons b ys =>
-          have hlen : (b :: ys).length = ys.length + 1 := rfl
-          have hstep : gotohAux σ gapOpen gapExtend (m + 1) [] (b :: ys) prev =
-              gapCost gapOpen gapExtend prev .gapY +
-                gotohAux σ gapOpen gapExtend m [] ys .gapY := rfl
-          rw [hstep, ih ys .gapY (by omega)]
-          exact gapRunCost_succ gapOpen gapExtend prev .gapY ys.length
+      rintro (_ | ⟨b, ys⟩) prev hle
+      · simp [gotohAux, gapRunCost]
+      · rw [gotohAux, ih ys .gapY (by simpa using hle)]
+        exact gapRunCost_succ gapOpen gapExtend prev .gapY ys.length
 
 /-- Aligning `xs` against `[]` is a single gap run in `xs`. -/
 private theorem gotohAux_nil_right : ∀ (m : ℕ) (xs : List α) (prev : GapState),
@@ -261,22 +230,12 @@ private theorem gotohAux_nil_right : ∀ (m : ℕ) (xs : List α) (prev : GapSta
       gapRunCost gapOpen gapExtend prev .gapX xs.length := by
   intro m
   induction m with
-  | zero =>
-      intro xs prev hle
-      have hx : xs = [] := List.length_eq_zero_iff.mp (by omega)
-      subst hx
-      simp [gotohAux, gapRunCost]
+  | zero => simp +contextual [gotohAux, gapRunCost]
   | succ m ih =>
-      intro xs prev hle
-      cases xs with
-      | nil => simp [gotohAux, gapRunCost]
-      | cons a xs =>
-          have hlen : (a :: xs).length = xs.length + 1 := rfl
-          have hstep : gotohAux σ gapOpen gapExtend (m + 1) (a :: xs) [] prev =
-              gapCost gapOpen gapExtend prev .gapX +
-                gotohAux σ gapOpen gapExtend m xs [] .gapX := rfl
-          rw [hstep, ih xs .gapX (by omega)]
-          exact gapRunCost_succ gapOpen gapExtend prev .gapX xs.length
+      rintro (_ | ⟨a, xs⟩) prev hle
+      · simp [gotohAux, gapRunCost]
+      · rw [gotohAux, ih xs .gapX (by simpa using hle)]
+        exact gapRunCost_succ gapOpen gapExtend prev .gapX xs.length
 
 /-- **Valid alignments with a given first column.** Let $c$ be a column other than the column of
 two gaps, $A$ an alignment and $x$, $y$ sequences. The alignment with first column $c$ followed by
@@ -305,9 +264,7 @@ sequence $a$ followed by $xs$ and the sequence $b$ followed by $ys$, then $A$ is
 alignment of $xs$ and $ys$. -/
 theorem isAlignment_of_cons_match {a b : α} {A : Alignment α} {xs ys : List α}
     (h : IsAlignment ((some a, some b) :: A) (a :: xs) (b :: ys)) : IsAlignment A xs ys := by
-  obtain ⟨xs', ys', hA, hx, hy⟩ := (isAlignment_cons_iff (by simp)).1 h
-  simp at hx hy
-  rwa [hx, hy]
+  simpa [isAlignment_cons_iff] using h
 
 /-- **Removing a leading column with a gap in the second sequence.** Let $A$ be an alignment, $a$
 an element and $x$, $y$ sequences. If prepending to $A$ the column that pairs $a$ with a gap gives
@@ -315,9 +272,7 @@ a valid alignment of $a x$ (the sequence $x$ with $a$ prepended) and $y$, then $
 alignment of $x$ and $y$. -/
 theorem isAlignment_of_cons_gapX {a : α} {A : Alignment α} {xs ys : List α}
     (h : IsAlignment ((some a, none) :: A) (a :: xs) ys) : IsAlignment A xs ys := by
-  obtain ⟨xs', ys', hA, hx, hy⟩ := (isAlignment_cons_iff (by simp)).1 h
-  simp at hx hy
-  rwa [hx, hy]
+  simpa [isAlignment_cons_iff] using h
 
 /-- **Removing a leading column with a gap in the first sequence.** Let $A$ be an alignment, $b$
 an element and $x$, $y$ sequences. If prepending to $A$ the column that pairs a gap with $b$ gives
@@ -325,9 +280,7 @@ a valid alignment of $x$ and $b y$ (the sequence $y$ with $b$ prepended), then $
 alignment of $x$ and $y$. -/
 theorem isAlignment_of_cons_gapY {b : α} {A : Alignment α} {xs ys : List α}
     (h : IsAlignment ((none, some b) :: A) xs (b :: ys)) : IsAlignment A xs ys := by
-  obtain ⟨xs', ys', hA, hx, hy⟩ := (isAlignment_cons_iff (by simp)).1 h
-  simp at hx hy
-  rwa [hx, hy]
+  simpa [isAlignment_cons_iff] using h
 
 /-- **Prepending a match column.** If $A$ is a valid alignment of sequences $x$ and $y$, then for
 all elements $a$ and $b$, the alignment obtained by prepending to $A$ the column that pairs $a$
@@ -361,28 +314,16 @@ private theorem gotohAux_cons_cons (a b : α) (xs ys : List α) (prev : GapState
         (max (gapCost gapOpen gapExtend prev .gapX + gotohContGapX σ gapOpen gapExtend xs (b :: ys))
           (gapCost gapOpen gapExtend prev .gapY +
             gotohContGapY σ gapOpen gapExtend (a :: xs) ys)) := by
-  have hfuel : (a :: xs).length + (b :: ys).length = (xs.length + ys.length + 1) + 1 := by
-    simp only [List.length_cons]
-    omega
-  rw [hfuel]
-  simp only [gotohAux]
-  rw [← gotohAux_succ_of_le σ gapOpen gapExtend (xs.length + ys.length) xs ys .none le_rfl]
-  have h3 : gotohAux σ gapOpen gapExtend (xs.length + ys.length + 1) (a :: xs) ys .gapY
-      = gotohContGapY σ gapOpen gapExtend (a :: xs) ys := by
-    rw [gotohAux_eq_of_le σ gapOpen gapExtend (xs.length + ys.length + 1) (a :: xs) ys .gapY
-      (by simp only [List.length_cons]; omega)]
-    rfl
-  rw [h3]
-  congr 1
+  rw [show (a :: xs).length + (b :: ys).length = xs.length + ys.length + 1 + 1 by simp; omega,
+    gotohAux, gotohAux_eq_of_le _ _ _ _ xs ys _ (by omega),
+    gotohAux_eq_of_le _ _ _ _ (a :: xs) ys _ (by simp; omega)]
+  rfl
 
 /-- One DP step when the second sequence is empty. -/
 private theorem gotohAux_cons_nil (a : α) (xs : List α) (prev : GapState) :
     gotohAux σ gapOpen gapExtend ((a :: xs).length + ([] : List α).length) (a :: xs)
         ([] : List α) prev =
       gapCost gapOpen gapExtend prev .gapX + gotohContGapX σ gapOpen gapExtend xs [] := by
-  have hfuel : (a :: xs).length + ([] : List α).length = xs.length + 1 := by simp
-  rw [hfuel]
-  simp only [gotohAux]
   rfl
 
 /-- One DP step when the first sequence is empty. -/
@@ -390,12 +331,8 @@ private theorem gotohAux_nil_cons (b : α) (ys : List α) (prev : GapState) :
     gotohAux σ gapOpen gapExtend (([] : List α).length + (b :: ys).length) ([] : List α)
         (b :: ys) prev =
       gapCost gapOpen gapExtend prev .gapY + gotohContGapY σ gapOpen gapExtend [] ys := by
-  have hfuel : ([] : List α).length + (b :: ys).length = ys.length + 1 := by simp
-  rw [hfuel]
-  simp only [gotohAux]
-  rw [show gotohContGapY σ gapOpen gapExtend [] ys
-      = gotohAux σ gapOpen gapExtend (0 + ys.length) [] ys .gapY from rfl]
-  rw [Nat.zero_add]
+  rw [show ([] : List α).length + (b :: ys).length = ys.length + 1 by simp, gotohAux,
+    gotohContGapY, List.length_nil, Nat.zero_add]
 
 /-- **Gotoh is optimal** (general previous state): every valid alignment scores at
 most the DP. -/
@@ -406,12 +343,7 @@ private theorem affineScoreAux_le_gotohAux : ∀ (A : Alignment α) (xs ys : Lis
   intro A
   induction A with
   | nil =>
-      intro xs ys prev h
-      obtain ⟨h1, h2, h3⟩ := h
-      have hx : xs = [] := h2.symm
-      have hy : ys = [] := h3.symm
-      subst hx
-      subst hy
+      rintro _ _ prev ⟨-, rfl, rfl⟩
       simp [affineScoreAux, gotohAux]
   | cons c A' ih =>
       intro xs ys prev h
@@ -421,98 +353,48 @@ private theorem affineScoreAux_le_gotohAux : ∀ (A : Alignment α) (xs ys : Lis
         simp only [Option.toList_some, Option.toList_none, List.nil_append, List.singleton_append]
       · exact absurd rfl hc
       · -- Head column is `(none, some b)`: it consumes `b` from `ys` only.
-        refine le_trans
-          (add_le_add_right (ih xs ys .gapY hA') (gapCost gapOpen gapExtend prev .gapY)) ?_
+        have hle := add_le_add_right (ih xs ys .gapY hA') (gapCost gapOpen gapExtend prev .gapY)
         cases xs with
-        | nil => exact (gotohAux_nil_cons σ gapOpen gapExtend b ys prev).ge
+        | nil => exact hle.trans (gotohAux_nil_cons σ gapOpen gapExtend b ys prev).ge
         | cons a xs =>
             rw [gotohAux_cons_cons]
-            exact le_max_of_le_right (le_max_of_le_right le_rfl)
+            exact hle.trans (le_max_of_le_right (le_max_right _ _))
       · -- Head column is `(some a, none)`: it consumes `a` from `xs` only.
-        refine le_trans
-          (add_le_add_right (ih xs ys .gapX hA') (gapCost gapOpen gapExtend prev .gapX)) ?_
+        have hle := add_le_add_right (ih xs ys .gapX hA') (gapCost gapOpen gapExtend prev .gapX)
         cases ys with
-        | nil => exact (gotohAux_cons_nil σ gapOpen gapExtend a xs prev).ge
+        | nil => exact hle.trans (gotohAux_cons_nil σ gapOpen gapExtend a xs prev).ge
         | cons b ys =>
             rw [gotohAux_cons_cons]
-            exact le_max_of_le_right (le_max_of_le_left le_rfl)
-      · refine le_trans (add_le_add_right (ih xs ys .none hA') (σ a b)) ?_
-        rw [gotohAux_cons_cons]
-        exact le_max_of_le_left le_rfl
+            exact hle.trans (le_max_of_le_right (le_max_left _ _))
+      · rw [gotohAux_cons_cons]
+        exact (add_le_add_right (ih xs ys .none hA') (σ a b)).trans (le_max_left _ _)
 
 /-- **Gotoh is attained**: some valid alignment achieves the DP. -/
 private theorem exists_affineScore_eq_gotohAux : ∀ (n : ℕ) (xs ys : List α) (prev : GapState),
     xs.length + ys.length ≤ n →
     ∃ A, IsAlignment A xs ys ∧ affineScoreAux σ gapOpen gapExtend A prev =
       gotohAux σ gapOpen gapExtend n xs ys prev := by
-  intro n
-  induction n with
-  | zero =>
-      intro xs ys prev hle
-      have hx : xs = [] := List.length_eq_zero_iff.mp (by omega)
-      have hy : ys = [] := List.length_eq_zero_iff.mp (by omega)
-      subst hx
-      subst hy
-      exact ⟨[], ⟨by simp, rfl, rfl⟩, by simp [affineScoreAux, gotohAux]⟩
-  | succ n ih =>
-      intro xs ys prev hle
-      cases xs with
-      | nil =>
-          cases ys with
-          | nil =>
-              exact ⟨[], ⟨by simp, rfl, rfl⟩, by simp [affineScoreAux, gotohAux]⟩
-          | cons b ys =>
-              obtain ⟨A', hA', hscore⟩ := ih [] ys .gapY
-                (by have h1 : (b :: ys).length = ys.length + 1 := rfl; omega)
-              refine ⟨(none, some b) :: A', isAlignment_cons_gapY hA', ?_⟩
-              show gapCost gapOpen gapExtend prev .gapY +
-                  affineScoreAux σ gapOpen gapExtend A' .gapY = _
-              rw [hscore]
-              simp only [gotohAux]
-      | cons a xs =>
-          cases ys with
-          | nil =>
-              obtain ⟨A', hA', hscore⟩ := ih xs [] .gapX
-                (by have h1 : (a :: xs).length = xs.length + 1 := rfl; omega)
-              refine ⟨(some a, none) :: A', isAlignment_cons_gapX hA', ?_⟩
-              show gapCost gapOpen gapExtend prev .gapX +
-                  affineScoreAux σ gapOpen gapExtend A' .gapX = _
-              rw [hscore]
-              simp only [gotohAux]
-          | cons b ys =>
-              have hlen1 : (a :: xs).length = xs.length + 1 := rfl
-              have hlen2 : (b :: ys).length = ys.length + 1 := rfl
-              obtain ⟨A1, hA1, hs1⟩ := ih xs ys .none (by omega)
-              obtain ⟨A2, hA2, hs2⟩ := ih xs (b :: ys) .gapX (by omega)
-              obtain ⟨A3, hA3, hs3⟩ := ih (a :: xs) ys .gapY (by omega)
-              simp only [gotohAux]
-              rcases le_total
-                  (σ a b + gotohAux σ gapOpen gapExtend n xs ys .none)
-                  (max (gapCost gapOpen gapExtend prev .gapX +
-                    gotohAux σ gapOpen gapExtend n xs (b :: ys) .gapX)
-                    (gapCost gapOpen gapExtend prev .gapY +
-                      gotohAux σ gapOpen gapExtend n (a :: xs) ys .gapY)) with hmax | hmax
-              · rw [max_eq_right hmax]
-                rcases le_total
-                    (gapCost gapOpen gapExtend prev .gapX +
-                      gotohAux σ gapOpen gapExtend n xs (b :: ys) .gapX)
-                    (gapCost gapOpen gapExtend prev .gapY +
-                      gotohAux σ gapOpen gapExtend n (a :: xs) ys .gapY) with h2 | h2
-                · rw [max_eq_right h2]
-                  refine ⟨(none, some b) :: A3, isAlignment_cons_gapY hA3, ?_⟩
-                  show gapCost gapOpen gapExtend prev .gapY +
-                      affineScoreAux σ gapOpen gapExtend A3 .gapY = _
-                  rw [hs3]
-                · rw [max_eq_left h2]
-                  refine ⟨(some a, none) :: A2, isAlignment_cons_gapX hA2, ?_⟩
-                  show gapCost gapOpen gapExtend prev .gapX +
-                      affineScoreAux σ gapOpen gapExtend A2 .gapX = _
-                  rw [hs2]
-              · rw [max_eq_left hmax]
-                refine ⟨(some a, some b) :: A1, isAlignment_cons_match hA1, ?_⟩
-                show σ a b + affineScoreAux σ gapOpen gapExtend A1 .none =
-                  σ a b + gotohAux σ gapOpen gapExtend n xs ys .none
-                rw [hs1]
+  intro n xs ys prev hle
+  fun_induction gotohAux σ gapOpen gapExtend n xs ys prev with
+  | case1 | case2 => exact ⟨[], by simp_all [IsAlignment], rfl⟩
+  | case3 n b ys prev ih =>
+      obtain ⟨A, hA, hs⟩ := ih (by grind)
+      exact ⟨(none, some b) :: A, isAlignment_cons_gapY hA, by rw [affineScoreAux, hs]⟩
+  | case4 n a xs prev ih =>
+      obtain ⟨A, hA, hs⟩ := ih (by grind)
+      exact ⟨(some a, none) :: A, isAlignment_cons_gapX hA, by rw [affineScoreAux, hs]⟩
+  | case5 n a xs b ys prev ih1 ih2 ih3 =>
+      obtain ⟨A1, hA1, hs1⟩ := ih1 (by grind)
+      obtain ⟨A2, hA2, hs2⟩ := ih2 (by grind)
+      obtain ⟨A3, hA3, hs3⟩ := ih3 (by grind)
+      rw [← hs1, ← hs2, ← hs3]
+      rcases max_choice (σ a b + affineScoreAux σ gapOpen gapExtend A1 .none) _ with h | h
+      · exact ⟨(some a, some b) :: A1, isAlignment_cons_match hA1, h.symm⟩
+      rw [h]
+      rcases max_choice (gapCost gapOpen gapExtend prev .gapX +
+        affineScoreAux σ gapOpen gapExtend A2 .gapX) _ with h | h
+      · exact ⟨(some a, none) :: A2, isAlignment_cons_gapX hA2, h.symm⟩
+      · exact ⟨(none, some b) :: A3, isAlignment_cons_gapY hA3, h.symm⟩
 
 /-- **Gotoh is optimal.** Let $\sigma$ be an integer substitution score, $o$ an integer gap-open
 cost and $e$ an integer gap-extend cost. For all sequences $x$ and $y$ and every valid alignment
@@ -545,15 +427,8 @@ theorem gotohContNone_eq (a b : α) (xs ys : List α) :
     gotohContNone σ gapOpen gapExtend (a :: xs) (b :: ys) =
       max (gotohContNone σ gapOpen gapExtend xs ys + σ a b)
         (max (gotohContGapX σ gapOpen gapExtend xs (b :: ys) + gapOpen)
-          (gotohContGapY σ gapOpen gapExtend (a :: xs) ys + gapOpen)) := by
-  show gotohAux σ gapOpen gapExtend ((a :: xs).length + (b :: ys).length) (a :: xs) (b :: ys)
-      .none = _
-  rw [gotohAux_cons_cons]
-  have hg1 : gapCost gapOpen gapExtend .none .gapX = gapOpen := by simp [gapCost]
-  have hg2 : gapCost gapOpen gapExtend .none .gapY = gapOpen := by simp [gapCost]
-  rw [hg1, hg2, add_comm (σ a b) (gotohContNone σ gapOpen gapExtend xs ys),
-    add_comm gapOpen (gotohContGapX σ gapOpen gapExtend xs (b :: ys)),
-    add_comm gapOpen (gotohContGapY σ gapOpen gapExtend (a :: xs) ys)]
+          (gotohContGapY σ gapOpen gapExtend (a :: xs) ys + gapOpen)) :=
+  (gotohAux_cons_cons ..).trans (by simp [gapCost, add_comm])
 
 /-- **First-column recurrence for the continuation after a gap in the second sequence.** Fix an
 integer-valued scoring function $\sigma$ on pairs of letters and integer gap-open and gap-extend
@@ -566,15 +441,8 @@ theorem gotohContGapX_eq (a b : α) (xs ys : List α) :
     gotohContGapX σ gapOpen gapExtend (a :: xs) (b :: ys) =
       max (gotohContNone σ gapOpen gapExtend xs ys + σ a b)
         (max (gotohContGapX σ gapOpen gapExtend xs (b :: ys) + gapExtend)
-          (gotohContGapY σ gapOpen gapExtend (a :: xs) ys + gapOpen)) := by
-  show gotohAux σ gapOpen gapExtend ((a :: xs).length + (b :: ys).length) (a :: xs) (b :: ys)
-      .gapX = _
-  rw [gotohAux_cons_cons]
-  have hg1 : gapCost gapOpen gapExtend .gapX .gapX = gapExtend := by simp [gapCost]
-  have hg2 : gapCost gapOpen gapExtend .gapX .gapY = gapOpen := by simp [gapCost]
-  rw [hg1, hg2, add_comm (σ a b) (gotohContNone σ gapOpen gapExtend xs ys),
-    add_comm gapExtend (gotohContGapX σ gapOpen gapExtend xs (b :: ys)),
-    add_comm gapOpen (gotohContGapY σ gapOpen gapExtend (a :: xs) ys)]
+          (gotohContGapY σ gapOpen gapExtend (a :: xs) ys + gapOpen)) :=
+  (gotohAux_cons_cons ..).trans (by simp [gapCost, add_comm])
 
 /-- **First-column recurrence for the continuation after a gap in the first sequence.** Fix an
 integer-valued scoring function $\sigma$ on pairs of letters and integer gap-open and gap-extend
@@ -587,15 +455,8 @@ theorem gotohContGapY_eq (a b : α) (xs ys : List α) :
     gotohContGapY σ gapOpen gapExtend (a :: xs) (b :: ys) =
       max (gotohContNone σ gapOpen gapExtend xs ys + σ a b)
         (max (gotohContGapX σ gapOpen gapExtend xs (b :: ys) + gapOpen)
-          (gotohContGapY σ gapOpen gapExtend (a :: xs) ys + gapExtend)) := by
-  show gotohAux σ gapOpen gapExtend ((a :: xs).length + (b :: ys).length) (a :: xs) (b :: ys)
-      .gapY = _
-  rw [gotohAux_cons_cons]
-  have hg1 : gapCost gapOpen gapExtend .gapY .gapX = gapOpen := by simp [gapCost]
-  have hg2 : gapCost gapOpen gapExtend .gapY .gapY = gapExtend := by simp [gapCost]
-  rw [hg1, hg2, add_comm (σ a b) (gotohContNone σ gapOpen gapExtend xs ys),
-    add_comm gapOpen (gotohContGapX σ gapOpen gapExtend xs (b :: ys)),
-    add_comm gapExtend (gotohContGapY σ gapOpen gapExtend (a :: xs) ys)]
+          (gotohContGapY σ gapOpen gapExtend (a :: xs) ys + gapExtend)) :=
+  (gotohAux_cons_cons ..).trans (by simp [gapCost, add_comm])
 
 /-- **Gotoh value against an empty first sequence.** Let $g_o$ and $g_e$ be the gap-open and
 gap-extend scores. For every sequence $y$ of length $n$, the Gotoh value with no open gap run of
@@ -668,43 +529,12 @@ theorem affineScoreAux_eq_alignmentScore (gap : ℤ) (hopen : gapOpen = gap)
     (hext : gapExtend = gap) : ∀ (A : Alignment α) (prev : GapState),
     affineScoreAux σ gapOpen gapExtend A prev = alignmentScore σ gap A := by
   intro A
+  have hg (prev cur : GapState) : gapCost gapOpen gapExtend prev cur = gap := by grind [gapCost]
   induction A with
-  | nil => intro prev; rfl
-  | cons c A' ih =>
-      intro prev
-      have hg : ∀ cur : GapState, gapCost gapOpen gapExtend prev cur = gap := by
-        intro cur
-        by_cases h : prev = cur
-        · subst h; simp [gapCost, hext]
-        · simp [gapCost, h, hopen]
-      obtain ⟨c1, c2⟩ := c
-      cases c1 with
-      | none =>
-          cases c2 with
-          | none =>
-              show affineScoreAux σ gapOpen gapExtend A' .none =
-                alignmentScore σ gap ((none, none) :: A')
-              rw [ih .none]
-              simp [alignmentScore, columnScore]
-          | some b =>
-              show gapCost gapOpen gapExtend prev .gapY +
-                  affineScoreAux σ gapOpen gapExtend A' .gapY =
-                alignmentScore σ gap ((none, some b) :: A')
-              rw [ih .gapY, hg .gapY]
-              simp [alignmentScore, columnScore]
-      | some a =>
-          cases c2 with
-          | none =>
-              show gapCost gapOpen gapExtend prev .gapX +
-                  affineScoreAux σ gapOpen gapExtend A' .gapX =
-                alignmentScore σ gap ((some a, none) :: A')
-              rw [ih .gapX, hg .gapX]
-              simp [alignmentScore, columnScore]
-          | some b =>
-              show σ a b + affineScoreAux σ gapOpen gapExtend A' .none =
-                alignmentScore σ gap ((some a, some b) :: A')
-              rw [ih .none]
-              simp [alignmentScore, columnScore]
+  | nil => exact fun _ => rfl
+  | cons c A ih =>
+      rcases c with ⟨_ | a, _ | b⟩ <;>
+        simp_all [affineScoreAux, alignmentScore, columnScore]
 
 /-- **Linear gaps are affine gaps with equal costs.** Let $\sigma$ be an integer substitution
 score and $g$ an integer. If the gap-open cost and the gap-extend cost both equal $g$, then for

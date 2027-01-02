@@ -10,6 +10,12 @@ For each abstract location $\rho$, the signatures distinguish an unrestricted po
 
 These signatures alone give no store-safety theorem. Such a result needs an operational semantics that tracks where capabilities come from, requires fresh locations on allocation and proves that each step preserves the correspondence between capabilities and live cells of the stated types.
 
+Suppose such a result has been proved: every access to a cell needs its capability, allocation uses a fresh location, and at every step each live cell has exactly one capability, with the type of its contents, and there are no other capabilities. Then the signatures have these consequences.
+
+- A strong update changes only the type in the capability. The type $\mathrm{ptr}(\rho)$ does not mention the contents of the cell, so the existing aliases keep their type.
+- After disposal no capability for $\rho$ is left, and none arises later, because locations are fresh. An alias is then not enough to read the cell or to dispose of it again.
+- The existential type hides the new location from clients. Operations that a package offers to them still have to preserve the correspondence between capabilities and cells.
+
 ## Depends on
 
 - [Bunched lambda-calculus and typing](bunched-lambda-calculus-and-typing.md)
@@ -22,3 +28,4 @@ None.
 
 - A. Ahmed, M. Fluet and G. Morrisett, "L³: A Linear Language with Locations", *Fundamenta Informaticae* 77(4), 2007, pp. 397–449, [ACM Digital Library](https://dl.acm.org/doi/10.5555/1370435.1370439).
 - M. Hofmann, "A Type System for Bounded Space and Functional In-Place Update", *Nordic Journal of Computing* 7(4), 2000, pp. 258–289; preliminary version in ESOP 2000, [DOI 10.1007/3-540-46425-5_11](https://doi.org/10.1007/3-540-46425-5_11).
+- The consequences under these assumptions are derived here.

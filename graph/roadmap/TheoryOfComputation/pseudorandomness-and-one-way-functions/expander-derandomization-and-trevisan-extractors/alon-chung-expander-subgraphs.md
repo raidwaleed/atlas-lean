@@ -12,15 +12,29 @@ $$
 
 In particular, whenever $S$ is nonempty, the average degree inside $G[S]$ satisfies $|e(S, S)/|S| - \alpha D| \le \lambda D (1 - \alpha)$.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Let $\mathbf{1}_S \in \mathbb{R}^V$ be the indicator vector of $S$ and write $\mathbf{1}_S = \alpha \mathbf{1} + v$ with $v \perp \mathbf{1}$. Then
 
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+$$
+\|v\|_2^2 = \|\mathbf{1}_S\|_2^2 - \alpha^2 \|\mathbf{1}\|_2^2 = \alpha N (1 - \alpha),
+$$
 
-Proof prerequisites:
+and since $A \mathbf{1} = D \mathbf{1}$ and $|\langle v, A v \rangle| \le \lambda D \|v\|_2^2$, the desired bound follows by expanding
 
-- [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
+$$
+e(S, S) = \langle \mathbf{1}_S, A \mathbf{1}_S \rangle = \alpha^2 D N + \langle v, A v \rangle
+$$
+
+yields $|e(S, S) - \alpha^2 D N| \le \lambda D N \alpha (1 - \alpha)$.
+
+The proof uses [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md).
+
+## Remarks
+
+If $D>0$ and $S$ is an independent set ($e(S, S) = 0$), then $\alpha^2 \le \lambda \alpha (1 - \alpha)$, which gives the following bound on the independence number: $\alpha(G) \le \lambda N / (1 + \lambda)$ (matching Hoffman's ratio bound when the minimum eigenvalue equals $-\lambda D$).
+
+The statement uses [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md).
 
 ## Background
 

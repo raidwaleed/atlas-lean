@@ -8,4 +8,5 @@ Let two commutative Noetherian algebras over a field have Noetherian tensor prod
 - [Bases adapted to a finite descending filtration](bases-adapted-to-a-finite-descending-filtration.md)
 - [Products of extended ideals in an adapted tensor basis](products-of-extended-ideals-in-an-adapted-tensor-basis.md)
 - [Anti diagonal ideal sums as intersections of extensions](anti-diagonal-ideal-sums-as-intersections-of-extensions.md)
+- [The colon of a chain sum by an ideal from one factor of a tensor product](colon-of-a-chain-sum-by-a-one-factor-ideal.md)
 - [A colon formula for two chains of ideals in a tensor product](ideal-chain-colon.md)

@@ -21,8 +21,7 @@ import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Logic.Equiv.Fin.Basic
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.MapFirst
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
-import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 
 /-!
@@ -1241,25 +1240,6 @@ private theorem cliqueEdges_correct {n k : ℕ} (hk : k ≤ n) (bits : List Bool
 open Cslib.Complexity.PolynomialEncoding
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 
-open PolyRaw (natAdd natMul natSub)
-
-section RawArithmetic
-
-variable {α : Type} [BitstringEncoding α]
-
-private theorem raw_eq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) := (hf.pair hg).comp PolyRaw.natEq
-
-private theorem raw_min {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => min (f a) (g a)) := by
-  refine (((hf.pair hg).comp PolyRaw.natLt).ite hf hg).congr fun a => ?_
-  by_cases h : f a < g a
-  · simp [h, Nat.min_eq_left h.le]
-  · simp [h, Nat.min_eq_right (Nat.le_of_not_gt h)]
-
-end RawArithmetic
-
-
 private abbrev CliqueData := List Bool × (ℕ × List (ℕ × ℕ) × ℕ × ℕ)
 
 -- Clamp the numerical fields so even arbitrary decoded inputs yield polynomially bounded
@@ -1268,11 +1248,15 @@ private def order (d : CliqueData) := min d.2.1 d.1.length
 
 private def quota (d : CliqueData) := min d.2.2.2.1 (order d)
 
-private theorem raw_order : PolyRaw order :=
-  raw_min (PolyRaw.snd.comp PolyRaw.fst) (PolyRaw.fst.comp PolyRaw.length)
+@[local fun_prop] private theorem raw_order : PolyRaw order := by
+  unfold order
+  simp only [min_def, ← not_lt, ite_not]
+  fun_prop
 
-private theorem raw_quota : PolyRaw quota :=
-  raw_min (PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))) raw_order
+@[local fun_prop] private theorem raw_quota : PolyRaw quota := by
+  unfold quota
+  simp only [min_def, ← not_lt, ite_not]
+  fun_prop
 
 private theorem order_le_encoding (d : CliqueData) : order d ≤ (bitEncode d).length := by
   have hl := PolyRaw.length_le_encode_list d.1
@@ -1283,8 +1267,9 @@ private theorem quota_le_order (d : CliqueData) : quota d ≤ order d := min_le_
 
 private def allowed (d : CliqueData) := bound (order d) (quota d)
 
-private theorem raw_allowed : PolyRaw allowed :=
-  natMul (natMul (PolyRaw.const 2) raw_quota) (natSub raw_order raw_quota)
+@[local fun_prop] private theorem raw_allowed : PolyRaw allowed := by
+  unfold allowed bound
+  fun_prop
 
 private theorem allowed_le_encoding (d : CliqueData) :
     allowed d ≤ 2 * (bitEncode d).length ^ 2 := by
@@ -1295,41 +1280,7 @@ private theorem allowed_le_encoding (d : CliqueData) :
 
 private def orderedPair (e : (ℕ × ℕ)) : (ℕ × ℕ) := if e.1 < e.2 then e else e.swap
 
-private theorem raw_orderedPair : PolyRaw orderedPair :=
-  (PolyRaw.natLt.ite PolyRaw.id (PolyRaw.snd.pair PolyRaw.fst)).congr
-    (fun e => by simp [orderedPair, Prod.swap])
-
-private theorem raw_edge_mem : PolyRaw (fun p : List (ℕ × ℕ) × (ℕ × ℕ) => decide (p.2 ∈ p.1)) := by
-  let marked (p : (List (ℕ × ℕ) × (ℕ × ℕ)) × (ℕ × ℕ)) := if p.1.2 = p.2 then [true] else []
-  have h₁ : PolyRaw (fun p : (List (ℕ × ℕ) × (ℕ × ℕ)) × (ℕ × ℕ) =>
-      decide (p.1.2.1 = p.2.1)) :=
-    raw_eq (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.fst)) (PolyRaw.snd.comp PolyRaw.fst)
-  have h₂ : PolyRaw (fun p : (List (ℕ × ℕ) × (ℕ × ℕ)) × (ℕ × ℕ) =>
-      decide (p.1.2.2 = p.2.2)) :=
-    raw_eq (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.snd)) (PolyRaw.snd.comp PolyRaw.snd)
-  have hmark : PolyRaw marked :=
-    ((h₁.boolOp Bool.and h₂).ite (PolyRaw.const [true]) PolyRaw.nil).congr (fun p => by
-      simp [marked, Prod.ext_iff])
-  have hm := PolyRaw.listFlatMap (h := fun p : List (ℕ × ℕ) × (ℕ × ℕ) => p.1)
-    (f := fun p e => marked (p, e)) PolyRaw.fst hmark
-  refine (((PolyRaw.const 0).pair (hm.comp PolyRaw.length)).comp PolyRaw.natLt).congr ?_
-  rintro ⟨l, e⟩
-  change decide (0 < (l.flatMap fun i => marked ((l, e), i)).length) = decide (e ∈ l)
-  rw [decide_eq_decide]
-  induction l with
-  | nil => simp
-  | cons a l ih =>
-    simp only [List.flatMap_cons, List.length_append, List.mem_cons, marked] at *
-    by_cases h : e = a
-    · simp [h]
-    · simp only [h, ↓reduceIte, List.length_nil, Nat.zero_add, false_or, ih]
-
 private def dataAdj (d : CliqueData) (e : (ℕ × ℕ)) := decide (orderedPair e ∈ d.2.2.1)
-
-private theorem raw_dataAdj :
-    PolyRaw (fun p : CliqueData × (ℕ × ℕ) => dataAdj p.1 p.2) :=
-  ((PolyRaw.fst.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))).pair
-    (PolyRaw.snd.comp raw_orderedPair)).comp raw_edge_mem
 
 private def rawPairLinks (d : CliqueData) (e : (ℕ × ℕ)) : List (ℕ × ℕ) :=
   if e.1 = e.2 ∨ dataAdj d e = true then [e]
@@ -1338,24 +1289,18 @@ private def rawPairLinks (d : CliqueData) (e : (ℕ × ℕ)) : List (ℕ × ℕ)
 
 private theorem poly_rawPairLinks :
     PolyRaw (fun p : CliqueData × (ℕ × ℕ) => rawPairLinks p.1 p.2) := by
-  have hn := (PolyRaw.fst (β := (ℕ × ℕ))).comp raw_order
-  have hk := (PolyRaw.fst (β := (ℕ × ℕ))).comp raw_quota
-  have bi := natAdd hn (natAdd (natSub hn hk) (PolyRaw.const 1))
-  have hfst : PolyRaw (fun p : CliqueData × (ℕ × ℕ) => p.2.1) :=
-    PolyRaw.snd.comp PolyRaw.fst
-  have hsnd : PolyRaw (fun p : CliqueData × (ℕ × ℕ) => p.2.2) :=
-    PolyRaw.snd.comp PolyRaw.snd
-  exact (((raw_eq hfst hsnd).boolOp Bool.or raw_dataAdj).ite
-    (PolyRaw.singleton PolyRaw.snd)
-    (PolyRaw.cons (hfst.pair bi) (PolyRaw.singleton (hsnd.pair bi)))).congr
-      (fun p => by simp [rawPairLinks])
+  unfold rawPairLinks
+  apply PolyRaw.ite_comp
+  · simp only [Bool.decide_or, Bool.decide_eq_true, dataAdj, orderedPair, Prod.swap]
+    fun_prop
+  · fun_prop
+  · fun_prop
 
 private theorem raw_product {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
     [BitstringEncoding γ] {f : α → List β} {g : α → List γ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => (f a).product (g a)) := by
-  apply PolyRaw.listFlatMap hf
-  exact PolyRaw.listMap (PolyRaw.fst.comp hg)
-    ((PolyRaw.fst.comp PolyRaw.snd).pair PolyRaw.snd)
+  unfold List.product
+  fun_prop
 
 private def rawOriginalLinks (d : CliqueData) : List (ℕ × ℕ) :=
   ((List.range (order d)).product (List.range (order d))).flatMap (rawPairLinks d)
@@ -1371,70 +1316,41 @@ private theorem raw_anchorBlock {offset count : CliqueData → ℕ} (ho : PolyRa
     (hc : PolyRaw count) (hbound : ∀ d, count d ≤ (bitEncode d).length + 1) :
     PolyRaw (fun d => anchorBlock d (offset d) (count d)) := by
   have unroll := PolyRaw.range hc (Polynomial.X + 1) (by simpa using hbound)
-  have steps :
-      PolyRaw (fun p : CliqueData × ℕ => List.range (allowed p.1 + 1)) := by
-    apply PolyRaw.range (PolyRaw.fst.comp (natAdd raw_allowed (PolyRaw.const 1)))
-      (Polynomial.C 2 * Polynomial.X ^ 2 + 1)
-    intro p
-    have hl := allowed_le_encoding p.1
-    have hb : (bitEncode p.1).length ≤ (bitEncode p).length := by
-      rw [PolyRaw.encode_prod p, List.length_append, length_delimit]
-      omega
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow,
-      Polynomial.eval_C, Polynomial.eval_X, Polynomial.eval_one]
-    exact Nat.add_le_add_right (hl.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hb _))) _
-  have slot := (natAdd (PolyRaw.fst.comp ho) PolyRaw.snd).pair (PolyRaw.fst.comp ho)
-  have hrep := PolyRaw.listMap (f := fun p _ => (offset p.1 + p.2, offset p.1))
-    steps (PolyRaw.fst.comp slot)
+  have steps : PolyRaw (fun d => List.range (allowed d + 1)) := by
+    apply PolyRaw.range (by fun_prop) (Polynomial.C 2 * Polynomial.X ^ 2 + 1)
+    intro d
+    simpa using allowed_le_encoding d
   apply PolyRaw.listFlatMap unroll
+  have hrep : PolyRaw (fun p : CliqueData × ℕ =>
+      (List.range (allowed p.1 + 1)).map fun _ => (offset p.1 + p.2, offset p.1)) := by
+    apply PolyRaw.listMap (PolyRaw.fst.comp steps)
+    fun_prop
   exact hrep.congr fun p => by simp [List.map_const']
 
 private def rawArcList (d : CliqueData) : List (ℕ × ℕ) :=
   rawOriginalLinks d ++ (anchorBlock d (order d) (order d - quota d + 1) ++
     anchorBlock d (order d + (order d - quota d + 1)) (quota d + 1))
 
-private theorem poly_rawArcList : PolyRaw rawArcList := by
-  have left := natAdd (natSub raw_order raw_quota) (PolyRaw.const 1)
-  have leftBound (d : CliqueData) :
-      order d - quota d + 1 ≤ (bitEncode d).length + 1 :=
-    Nat.add_le_add_right ((Nat.sub_le _ _).trans (order_le_encoding d)) _
-  have rightBound (d : CliqueData) : quota d + 1 ≤ (bitEncode d).length + 1 :=
-    Nat.add_le_add_right ((quota_le_order d).trans (order_le_encoding d)) _
-  exact poly_rawOriginalLinks.append ((raw_anchorBlock raw_order left leftBound).append
-    (raw_anchorBlock (natAdd raw_order left) (natAdd raw_quota (PolyRaw.const 1)) rightBound))
-
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-
-private theorem raw_headD {α : Type} [BitstringEncoding α] :
-    PolyRaw (fun p : List α × α => p.1.headD p.2) := by
-  refine ⟨fun x => if (firstFrame x).isEmpty then afterFrame x else firstFrame (firstFrame x),
-    polyIte (polyFirstFrame.comp polyIsEmpty) polyAfterFrame
-      (polyFirstFrame.comp polyFirstFrame), ?_⟩
-  rintro ⟨l, d⟩
-  simp only [PolyRaw.encode_pair, firstFrame_delimit, afterFrame_delimit]
-  cases l with
-  | nil => rfl
-  | cons a l =>
-    have hn : (delimit (bitEncode a) ++ bitEncode l).isEmpty = false := by
-      cases bitEncode a <;> rfl
-    simp [PolyRaw.encode_cons, hn]
-
-private theorem raw_getD {α : Type} [BitstringEncoding α] :
-    PolyRaw (fun p : (List α × ℕ) × α => p.1.1[p.1.2]?.getD p.2) := by
-  refine ((PolyRaw.fst.comp PolyRaw.dropTakeOne).pair PolyRaw.snd).comp raw_headD |>.congr ?_
-  rintro ⟨⟨l, i⟩, d⟩
-  simp [List.head?_take, List.head?_drop]
+@[local fun_prop] private theorem poly_rawArcList : PolyRaw rawArcList := by
+  unfold rawArcList
+  refine PolyRaw.append poly_rawOriginalLinks (PolyRaw.append
+    (raw_anchorBlock raw_order (by fun_prop) ?_) (raw_anchorBlock (by fun_prop) (by fun_prop) ?_))
+  · intro d
+    exact Nat.add_le_add_right ((Nat.sub_le _ _).trans (order_le_encoding d)) _
+  · intro d
+    exact Nat.add_le_add_right ((quota_le_order d).trans (order_le_encoding d)) _
 
 private def width (d : CliqueData) : ℕ := (rawArcList d).length + 4 * allowed d + 3
 
-private theorem raw_width : PolyRaw width :=
-  natAdd (natAdd (poly_rawArcList.comp PolyRaw.length)
-    (natMul (PolyRaw.const 4) raw_allowed)) (PolyRaw.const 3)
+@[local fun_prop] private theorem raw_width : PolyRaw width := by
+  unfold width
+  fun_prop
 
 private def copies (d : CliqueData) : ℕ := 2 * (order d + 1)
 
-private theorem raw_copies : PolyRaw copies :=
-  natMul (PolyRaw.const 2) (natAdd raw_order (PolyRaw.const 1))
+@[local fun_prop] private theorem raw_copies : PolyRaw copies := by
+  unfold copies
+  fun_prop
 
 private theorem raw_copyRange : PolyRaw (fun d => List.range (copies d)) := by
   apply PolyRaw.range raw_copies (Polynomial.C 2 * (Polynomial.X + 1))
@@ -1444,7 +1360,7 @@ private theorem raw_copyRange : PolyRaw (fun d => List.range (copies d)) := by
 private theorem raw_widthRange (b : ℕ) : PolyRaw (fun d => List.range (width d + b)) := by
   obtain ⟨F, hF, hFe⟩ := poly_rawArcList
   obtain ⟨q, hq⟩ := IsPolyTime.length_bound hF
-  apply PolyRaw.range (natAdd raw_width (PolyRaw.const b))
+  apply PolyRaw.range (by fun_prop)
     (q + Polynomial.C 8 * Polynomial.X ^ 2 + Polynomial.C (3 + b))
   intro d
   have hl := hq (bitEncode d)
@@ -1460,63 +1376,31 @@ private abbrev NatVertex := (ℕ × ℕ × ℕ) × ℕ
 private def label (r : ℕ) (v : NatVertex) : ℕ :=
   (v.1.1 * (2 * r) + v.1.2.1 * r + v.1.2.2) * (r + 1) + v.2
 
-private theorem raw_label : PolyRaw (fun p : ℕ × NatVertex => label p.1 p.2) := by
-  have ha : PolyRaw (fun p : ℕ × NatVertex => p.2.1.1) :=
-    PolyRaw.snd.comp (PolyRaw.fst.comp PolyRaw.fst)
-  have hb : PolyRaw (fun p : ℕ × NatVertex => p.2.1.2.1) :=
-    PolyRaw.snd.comp (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.fst))
-  have hi : PolyRaw (fun p : ℕ × NatVertex => p.2.1.2.2) :=
-    PolyRaw.snd.comp (PolyRaw.fst.comp (PolyRaw.snd.comp PolyRaw.snd))
-  have hj : PolyRaw (fun p : ℕ × NatVertex => p.2.2) :=
-    PolyRaw.snd.comp PolyRaw.snd
-  have hbin := natAdd (natAdd (natMul ha (natMul (PolyRaw.const 2) PolyRaw.fst))
-    (natMul hb PolyRaw.fst)) hi
-  exact natAdd (natMul hbin (natAdd PolyRaw.fst (PolyRaw.const 1))) hj
-
 private def rawCycles (d : CliqueData) : List (ℕ × ℕ) :=
   let r := width d
   let vs := ((List.range (copies d)).product ([0, 1].product (List.range r))).product
     (List.range (r + 1))
   vs.map fun v => (label r v, label r (v.1, (v.2 + 1) % (r + 1)))
 
-private theorem poly_rawCycles : PolyRaw rawCycles := by
-  have hr := (PolyRaw.fst (β := NatVertex)).comp raw_width
-  have hv : PolyRaw (fun p : CliqueData × NatVertex => p.2) := PolyRaw.snd
-  have hrow := hv.comp PolyRaw.fst
-  have hpos := hv.comp PolyRaw.snd
-  have hv' := hrow.pair (((natAdd hpos (PolyRaw.const 1)).pair
-    (natAdd hr (PolyRaw.const 1))).comp BinaryNatArith.natMod_raw)
-  exact PolyRaw.listMap
-    (raw_product (raw_product raw_copyRange (raw_product (PolyRaw.const [0, 1])
-      (raw_widthRange 0))) (raw_widthRange 1))
-    (((hr.pair hv).comp raw_label).pair ((hr.pair hv').comp raw_label))
+@[local fun_prop] private theorem poly_rawCycles : PolyRaw rawCycles := by
+  apply PolyRaw.listMap (raw_product (raw_product raw_copyRange
+    (raw_product (PolyRaw.const [0, 1]) (raw_widthRange 0))) (raw_widthRange 1))
+  simp only [label, Nat.mod_eq_sub_mul_div]
+  fun_prop
 
 private def rawGrid (d : CliqueData) : List (ℕ × ℕ) :=
   let r := width d
   ((List.range (copies d)).product ((List.range r).product (List.range r))).map
     fun (a, i, j) => (label r ((a, 0, i), j), label r ((a, 1, j), i))
 
-private theorem poly_rawGrid : PolyRaw rawGrid := by
-  have hr := (PolyRaw.fst (β := ℕ × ℕ × ℕ)).comp raw_width
-  have ha : PolyRaw (fun p : CliqueData × (ℕ × ℕ × ℕ) => p.2.1) := PolyRaw.snd.comp PolyRaw.fst
-  have hi : PolyRaw (fun p : CliqueData × (ℕ × ℕ × ℕ) => p.2.2.1) :=
-    PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst)
-  have hj : PolyRaw (fun p : CliqueData × (ℕ × ℕ × ℕ) => p.2.2.2) :=
-    PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.snd)
-  have hL := (ha.pair ((PolyRaw.const 0).pair hi)).pair hj
-  have hR := (ha.pair ((PolyRaw.const 1).pair hj)).pair hi
-  exact PolyRaw.listMap
+@[local fun_prop] private theorem poly_rawGrid : PolyRaw rawGrid := by
+  apply PolyRaw.listMap
     (raw_product raw_copyRange (raw_product (raw_widthRange 0) (raw_widthRange 0)))
-    (((hr.pair hL).comp raw_label).pair ((hr.pair hR).comp raw_label))
+  simp only [label]
+  fun_prop
 
 private def exchange (e : (ℕ × ℕ)) (a : ℕ) : ℕ :=
   if a = e.1 then e.2 else if a = e.2 then e.1 else a
-
-private theorem raw_exchange : PolyRaw (fun p : (ℕ × ℕ) × ℕ => exchange p.1 p.2) := by
-  have hL : PolyRaw (fun p : (ℕ × ℕ) × ℕ => p.1.1) := PolyRaw.fst.comp PolyRaw.fst
-  have hR : PolyRaw (fun p : (ℕ × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
-  exact ((raw_eq PolyRaw.snd hL).ite hR ((raw_eq PolyRaw.snd hR).ite hL PolyRaw.snd)).congr
-    (fun p => by simp [exchange])
 
 private def rawPorts (d : CliqueData) : List (ℕ × ℕ) :=
   let r := width d
@@ -1524,26 +1408,25 @@ private def rawPorts (d : CliqueData) : List (ℕ × ℕ) :=
     let b := exchange ((rawArcList d)[i]?.getD (a, a)) a
     (label r ((a, 0, i), r), label r ((b, 1, i), r))
 
-private theorem poly_rawPorts : PolyRaw rawPorts := by
-  have hr := (PolyRaw.fst (β := (ℕ × ℕ))).comp raw_width
-  have ha : PolyRaw (fun p : CliqueData × (ℕ × ℕ) => p.2.1) := PolyRaw.snd.comp PolyRaw.fst
-  have hi : PolyRaw (fun p : CliqueData × (ℕ × ℕ) => p.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  have hl : PolyRaw (fun p : CliqueData × (ℕ × ℕ) => rawArcList p.1) :=
-    PolyRaw.fst.comp poly_rawArcList
-  have hb := ((((hl.pair hi).pair (ha.pair ha)).comp raw_getD).pair ha).comp raw_exchange
-  have hL := (ha.pair ((PolyRaw.const 0).pair hi)).pair hr
-  have hR := (hb.pair ((PolyRaw.const 1).pair hi)).pair hr
-  exact PolyRaw.listMap (raw_product raw_copyRange (raw_widthRange 0))
-    (((hr.pair hL).comp raw_label).pair ((hr.pair hR).comp raw_label))
+@[local fun_prop] private theorem poly_rawPorts : PolyRaw rawPorts := by
+  -- Exchanging the ends of a loop fixes every vertex, so a fixed default suffices.
+  have fallback (l : List (ℕ × ℕ)) (i a : ℕ) :
+      exchange (l[i]?.getD (a, a)) a = exchange (l.getD i (0, 0)) a := by
+    rw [List.getD_eq_getElem?_getD]
+    cases l[i]? with
+    | none => by_cases h : a = 0 <;> simp [exchange, h]
+    | some => rfl
+  apply PolyRaw.listMap (raw_product raw_copyRange (raw_widthRange 0))
+  simp only [fallback, label]
+  unfold exchange
+  fun_prop
 
 private def rawTarget (d : CliqueData) : MinBisectionInstance :=
   (copies d * (2 * width d) * (width d + 1), rawCycles d ++ rawGrid d ++ rawPorts d, 2 * allowed d)
 
-private theorem poly_rawTarget : PolyRaw rawTarget :=
-  (natMul (natMul raw_copies (natMul (PolyRaw.const 2) raw_width))
-    (natAdd raw_width (PolyRaw.const 1))).pair
-    ((poly_rawCycles.append poly_rawGrid |>.append poly_rawPorts).pair
-      (natMul (PolyRaw.const 2) raw_allowed))
+private theorem poly_rawTarget : PolyRaw rawTarget := by
+  unfold rawTarget
+  fun_prop
 
 /-! ### Agreement of the natural-number encoding with the finite graph construction -/
 
@@ -1700,6 +1583,7 @@ private theorem dataAdj_of_encoding {n k : ℕ} {bits : List Bool}
     simpa [dataAdj, orderedPair, h, Prod.swap] using mem_edges hb hj i.isLt
 
 open Cslib.Complexity.DensestKSubgraph.Internal.CliqueReduction (isPolyTime_cliqueToDensest)
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 
 -- Reuse the CLIQUE edge-list conversion and retain the input for its length bound.
@@ -1712,13 +1596,11 @@ private def emitTarget (d : CliqueData) : List Bool :=
   if order d < d.2.2.2.1 then [] else bitEncode (rawTarget d)
 
 private theorem raw_emitTarget : PolyRaw emitTarget := by
-  have hk : PolyRaw (fun d : CliqueData => d.2.2.2.1) :=
-    PolyRaw.snd.comp (PolyRaw.snd.comp (PolyRaw.snd.comp PolyRaw.fst))
   obtain ⟨f, hf, he⟩ := poly_rawTarget
   have fout : PolyRaw (fun d => bitEncode (rawTarget d)) :=
     ⟨fun x => bitEncode (f x), hf.comp polyEncode, fun x => congrArg bitEncode (he x)⟩
-  exact (((raw_order.pair hk).comp PolyRaw.natLt).ite PolyRaw.nil fout).congr
-    (fun d => by simp [emitTarget])
+  unfold emitTarget
+  fun_prop
 
 private def convertClique (x : List Bool) : List Bool :=
   (bitDecode (α := CliqueData) (prepare x)).elim [] emitTarget

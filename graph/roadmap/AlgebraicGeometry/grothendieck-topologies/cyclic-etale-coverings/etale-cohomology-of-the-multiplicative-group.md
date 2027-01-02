@@ -39,6 +39,16 @@ identifies $\operatorname{Pic}(\mathcal{O})$ with $\operatorname{Pic}(X)$.
 - [The Picard group of the big sites of a scheme](../picard-group-of-the-big-sites-of-a-scheme.md),
   for $\operatorname{Pic}(\mathcal{O}) \cong \operatorname{Pic}(X)$ on the big étale site
 
+## Remarks
+
+The source's claims beyond the statement above. For every $n \ge 1$, the first Čech cohomology of $X$
+with coefficients in $\mathrm{GL}_n$ is in bijection with the isomorphism classes of locally free
+$\mathcal{O}_X$-modules of rank $n$, for the Zariski, the étale and the flat topology alike. The key
+step is faithfully flat descent of modules and of their local freeness (Milne, *Lectures on Étale
+Cohomology*, Theorem 11.4, for the locally noetherian schemes of those notes). Principal bundles under
+$\mathrm{GL}_n$ are locally trivial, as those under $\mathbb{G}_m$ are (Grothendieck, SGA 1, Exposé XI,
+Proposition 5.1 and Corollaire 5.3).
+
 ## Sources
 
 - J. S. Milne, *Lectures on Étale Cohomology*, course notes, version 2.21 (2013),

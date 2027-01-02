@@ -17,6 +17,8 @@ an integer vector.
 ## Depends on
 
 - [Tropical Laplace distribution on the tropical projective torus](tropical-laplace-distribution-on-the-tropical-projective-torus.md)
+- [Tropical metric on the tropical projective torus](tropical-metric-on-the-tropical-projective-torus.md)
+- [Metric axioms for the tropical metric](metric-axioms-for-the-tropical-metric.md)
 
 ## Expansion
 

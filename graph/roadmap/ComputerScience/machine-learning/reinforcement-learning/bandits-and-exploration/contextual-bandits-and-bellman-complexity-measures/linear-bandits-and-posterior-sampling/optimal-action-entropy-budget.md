@@ -10,15 +10,24 @@ Here $H(A^*)$ is the entropy of the prior law of $A^*$, and $H(A^*\mid Z_1,\ldot
 
 ## Proof
 
-Let $q_t$ be the conditional law of $A^*$ given the history $\mathcal F_t=\sigma(Z_1,\ldots,Z_{t-1})$ and let $h$ denote the entropy of a probability vector. By the posterior entropy-reduction formula and the tower property, $\mathbb E[g_t]=\mathbb E[h(q_t)]-\mathbb E[h(q_{t+1})]$. Summing telescopes. The initial history is trivial, so $\mathbb E[h(q_1)]=H(A^*)$. The remaining term $\mathbb E[h(q_{T+1})]$ is the conditional entropy given the full transcript and is nonnegative. This is the mutual-information chain rule for the transcript written as successive entropy reductions.
+Let $q_t$ be the conditional law of $A^*$ given the history $\mathcal F_t=\sigma(Z_1,\ldots,Z_{t-1})$ and let $h$ denote the entropy of a probability vector. By the posterior entropy-reduction formula and the tower property, $\mathbb E[g_t]=\mathbb E[h(q_t)]-\mathbb E[h(q_{t+1})]$. Summing telescopes. The initial history is trivial, so $\mathbb E[h(q_1)]=H(A^*)$. The remaining term $\mathbb E[h(q_{T+1})]$ is the conditional entropy given the full transcript and is nonnegative. This is the mutual-information chain rule for the transcript written as successive entropy reductions. The argument uses only that $\mathcal A$ is finite, so the outcomes may be continuous.
 
 ## Depends on
 
 - [Posterior information ratio](posterior-information-ratio.md)
+- [Shannon entropy](../../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/shannon-entropy.md)
+- [Entropy in nats and entropy in bits](../../../../../../InformationTheory/entropy-and-mutual-information/method-of-types/entropy-in-nats-and-bits.md)
+- [Conditional entropy of a finite observation given a sub-$\sigma$-algebra](../../../../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/quantized-conditional-entropy.md): in bits there, in nats here.
 
 ## Proof depends on
 
 - [Posterior information ratio](posterior-information-ratio.md) (the posterior entropy-reduction formula for $g_t$)
+- [Tower property of conditional expectation](../../../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/tower-property/tower-property.md)
+
+## Informally uses
+
+- [Conditional Mutual Information](../../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md): $\mathbb E[g_t]$ is the conditional mutual information of $A^*$ and $Z_t$ given $Z_1,\ldots,Z_{t-1}$.
+- [Chain rule for mutual information](../../../../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information-chain-rule.md): the same chain rule for finite alphabets only.
 
 ## Sources
 

@@ -2,9 +2,13 @@
 
 The articles start with unit-speed parametrisation and cover length, tangent direction, bending and contact for plane and space curves. Later topics include the turning of closed plane curves, knots and inscribed rectangles.
 
+Mathematics Subject Classification (MSC2020): 53A04.
+
+- [Frenet theory and global theorems for curves in space: core results](frenet-theory-and-global-theorems-core-results.md)
 - [Unit-speed parametrisation of a regular space curve](regular-curve-unit-speed-parametrisation.md)
 - [Length by projection](length-by-projection/README.md)
 - [Plane curves: tangent angles and congruence](plane-curves-tangent-angles-and-congruence/README.md)
+- [Regular space curves](regular-space-curves/README.md)
 - [Total bending of traversed curves](total-bending/README.md)
 - [Contact and support of plane curves](plane-curve-contact-and-support/README.md)
 - [Hopf's Umlaufsatz](hopf-s-umlaufsatz/README.md)

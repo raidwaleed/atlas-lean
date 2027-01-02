@@ -7,7 +7,7 @@ If $a$ has multiplicity at least $k$ in $f$, meaning that $(X-a)^k$ divides $f$ 
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for coefficients and multiplication in $K[X]$.
-- [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**, for field characteristic.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), for the characteristic of $K$, as in the prerequisites of the field theory reading route.
 
 ## Proof depends on
 

@@ -2,6 +2,9 @@
 
 Newton's method minimizes a twice differentiable convex function $f$ by stepping to the minimizer of its second-order model, $x^+ = x + \Delta x_{\mathrm{nt}}$ with $\nabla^2 f(x)\, \Delta x_{\mathrm{nt}} = -\nabla f(x)$. When the Hessian is $L$-Lipschitz and $\nabla^2 f \succeq m I$, each pure Newton step satisfies $\frac{L}{2m^2}\|\nabla f(x^+)\| \le \big(\frac{L}{2m^2}\|\nabla f(x)\|\big)^2$, so once $\frac{L}{2m^2}\|\nabla f(x)\| < 1$ the gradient converges to zero quadratically: the number of correct digits roughly doubles at each iteration. Newton's method is the inner solver of the barrier method; see the [duality gap of central points](../../optimality-conditions-duality-and-subdifferentials/lagrange-duality/central-point-duality-gap.md).
 
+Mathematics Subject Classification (MSC2020): 49M15.
+
+- [Newton-type methods for optimisation problems: core results](newton-type-methods-core-results.md)
 - [Taylor remainder for a map with Lipschitz derivative](norm-sub-sub-le-of-lipschitz-fderiv.md)
 - [One pure Newton step squares the gradient norm](norm-gradient-newton-step-le.md)
 - [Quadratic convergence of the pure Newton method](newton-quadratic-convergence.md)

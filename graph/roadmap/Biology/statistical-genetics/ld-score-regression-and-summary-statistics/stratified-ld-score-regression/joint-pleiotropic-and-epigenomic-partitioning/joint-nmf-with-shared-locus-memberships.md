@@ -9,9 +9,13 @@ For a focal disease $f$, let $M$ fine-mapped SNPs (posterior inclusion probabili
 
 $$\tfrac12 \|V_{\mathrm{trait}} - W H_{\mathrm{trait}}\|_F^2 + \tfrac12 \|V_{\mathrm{tissue}} - W H_{\mathrm{tissue}}\|_F^2 + \sum_{k=1}^{K} \lambda\Big((V_{\mathrm{trait}} H_{\mathrm{trait}}^\top)_{\cdot k},\ (V_{\mathrm{tissue}} H_{\mathrm{tissue}}^\top)_{\cdot k}\Big),$$
 
-with alignment penalty $\lambda(u, v) = \big(-\log_{10} p_{\mathrm{corr}}(u, v)\big)^{-1}$, where $p_{\mathrm{corr}}$ is the one-sided Pearson-correlation $p$-value for positive correlation, subject to the sparsity constraint that every column of $H_{\mathrm{tissue}}$ has at most one non-zero entry (each tissue belongs to at most one cluster). It is optimized by multiplicative (projected-gradient) updates from an upper bound of $K$ clusters, pruning clusters whose profiles vanish.
+with alignment penalty $\lambda(u, v) = \big(-\log_{10} p_{\mathrm{corr}}(u, v)\big)^{-1}$, where $p_{\mathrm{corr}}$ is the one-sided Pearson-correlation $p$-value for positive correlation ($0$ at correlation $1$, $1$ at correlation $-1$, and $\tfrac12$ if $u$ or $v$ is constant), with $\lambda = 0$ at $p_{\mathrm{corr}} = 0$ and $\lambda = \infty$ at $p_{\mathrm{corr}} = 1$, subject to the sparsity constraint that every column of $H_{\mathrm{tissue}}$ has at most one non-zero entry (each tissue belongs to at most one cluster).
 
-## Depends on
+## Remarks
+
+The source's claims beyond the statement above. J-PEP is optimized by multiplicative (projected-gradient) updates from an upper bound of $K$ clusters, pruning clusters whose profiles vanish.
+
+The statement uses:
 
 - [Objective of nonnegative matrix factorization](../../../../../ComputerScience/machine-learning/unsupervised-learning/non-negative-matrix-factorization/objective.md): the two squared-Frobenius data-fit terms
 - [Reconstruction matrix in nonnegative matrix factorization](../../../../cancer-genomics/mutational-signatures-and-bayesian-nmf/recon.md): the products $W H_{\mathrm{trait}}$ and $W H_{\mathrm{tissue}}$
@@ -19,7 +23,7 @@ with alignment penalty $\lambda(u, v) = \big(-\log_{10} p_{\mathrm{corr}}(u, v)\
 
 ## Expansion
 
-The shared $W$ forces each SNP's cluster memberships to explain both its pleiotropic profile and its tissue profile, so a cluster corresponds to a set of loci with common auxiliary-trait associations and common tissue activity. The projections $V H^\top = W H H^\top$ equal $W$ when the rows of $H$ are orthonormal and otherwise approximate it, so the penalty, which is small when the two membership vectors are strongly positively correlated and large when they are not, rewards clusters whose memberships computed from the two modalities agree. The product $\mathrm{PIP}_{mf}\mathrm{PIP}_{ma}$ is the probability that SNP $m$ is causal for both traits if inclusion events are independent, a heuristic measure of shared causality. Without the tissue term, the method reduces to pleiotropic partitioning by NMF of the SNP-to-trait matrix; without the trait term, to epigenomic partitioning. The accuracy of predicting held-out pleiotropic data from epigenomic data (one chromosome left out at a time) is used to compare these variants.
+The shared $W$ forces each SNP's cluster memberships to explain both its pleiotropic profile and its tissue profile, so a cluster corresponds to a set of loci with common auxiliary-trait associations and common tissue activity. If $V = W H$ exactly and the rows of $H$ are orthonormal, the projection $V H^\top = W H H^\top$ equals $W$; in general the method takes $V H^\top$ as an approximation of $W$, so the penalty, which is small when the two membership vectors are strongly positively correlated and large when they are not, rewards clusters whose memberships computed from the two modalities agree. The product $\mathrm{PIP}_{mf}\mathrm{PIP}_{ma}$ is the probability that SNP $m$ is causal for both traits if inclusion events are independent, a heuristic measure of shared causality. Without the tissue term, the method reduces to pleiotropic partitioning by NMF of the SNP-to-trait matrix; without the trait term, to epigenomic partitioning. The accuracy of predicting held-out pleiotropic data from epigenomic data (one chromosome left out at a time) is used to compare these variants.
 
 ## Sources
 

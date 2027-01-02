@@ -46,6 +46,16 @@ $$
 
 For every such $\Phi$ there is a compact $K\subseteq C$ containing a relative neighborhood of each point of $E$ in $C$ with $\omega_\Phi(K)=E$. For every $p\in C$ with $\omega_\Phi(\{p\})\subseteq E$, there is a $q\in E$ such that $\omega_\Phi(\{p\})=\{q\}$ and $\Phi(t,p)\to q$ as $t\to\infty$.
 
+## Remarks
+
+The source's claims beyond the statement above. In item 3 the sedentary resident wins because irreducible dispersal necessarily loses offspring to sinks (Section 3.2, Theorem 5) (not read; unverified). The corresponding statement for an ideal free resident is stated as a conjecture (Section 3.2, Conjecture 1) (not read; unverified).
+
+**A target of this page, not a result: item 3 in discrete time.** Let $u(t),v(t)\in\mathbb R^I$ for $t=0,1,2,\dots$ be nonnegative and satisfy the equations above with $u_i(t+1)-u_i(t)$ and $v_i(t+1)-v_i(t)$ in place of the derivatives, where $d$ is the identity. Assume that $D$ satisfies (A1), that (A2) and (A4) hold with $m_i\le 1$, that every $s_i$ is constant, so that settlement survival does not depend on density, and that $x\mapsto s_i(x)f_i(x)x+(1-m_i(x))x$ is strictly increasing on $[0,\infty)$ for every $i$. Let $g_i(0)<1$ for at least one patch, and let $u^*$ be as in item 3. Show that $(u^*,0)$ is globally asymptotically stable among initial data with $u_i(0)>0$ and $v_i(0)>0$ for every $i$.
+
+## Proof sketch
+
+The source's proof of item 1 (Lemmas 5.1 and 5.2) (not read; unverified). At $(u^*,0)$ the linear equation for a rare invader has growth rate zero, so the invasion rate alone does not decide stability. The proof applies the line-sum-symmetric inequality to the offspring-flow matrix $(d_{ij} f_j(u_j^*) u_j^*)$ of the ideal free resident twice: to show that the two-species system has no positive (coexistence) equilibrium (Lemma 5.1), and that the semi-trivial equilibrium $(0, v^*)$ of the invader alone is unstable whenever it exists (Lemma 5.2). With $(0,0)$, $(u^*,0)$ and $(0,v^*)$ the only nonnegative equilibria, the theory of strongly monotone (competitive) dynamical systems, available through the structure ensured by (A3), forces convergence to $(u^*, 0)$ in continuous time whenever $u(0) \ne 0$. Because dispersal and demography enter multiplicatively (dispersal acts on newborns), these results require new methods compared with models of lifelong (breeding) dispersal, where they enter additively.
+
 ## Sources
 
 - R. S. Cantrell, C. Cosner, Y. Lou, S. J. Schreiber, "Evolution of natal dispersal in spatially heterogenous environments", arXiv:1608.08314 (2016): Definition 3.1 (ideal free dispersal strategy), Theorem 2 (line-sum-symmetric matrices), Theorems 3 and 4 (evolutionary stability and neutrality of ideal free strategies), Section 3.2 (Theorem 5 and Conjecture 1, sedentary residents in source–sink landscapes) (not read; unverified). <https://doi.org/10.48550/arXiv.1608.08314> Published version: Mathematical biosciences 283 (2017): 136-144 (not read; unverified), <https://doi.org/10.1016/j.mbs.2016.11.003>.

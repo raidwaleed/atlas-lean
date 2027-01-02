@@ -14,10 +14,6 @@ A while program over a first-order language can be run in any structure for that
 
 A program has no execution from $s$ when it does not terminate from $s$. A variable **occurs** in $C$ if it is the target of an assignment in $C$, occurs in the term of an assignment in $C$, or occurs free in a guard of $C$. A program is **quantifier-free** if all its guards are quantifier-free formulas.
 
-## Depends on
-
-- [Unannotated while commands](../verification-condition-generation/cmd.md)
-
 ## Sources
 
 - S. A. Cook, "Soundness and completeness of an axiom system for program verification", *SIAM Journal on Computing* 7(1):70–90, 1978, <http://www.cs.utoronto.ca/~sacook/homepage/soundness.pdf>: Section 2 (numerical expressions are terms, Boolean expressions are quantifier-free formulas), Section 3 (states, and the clauses of the computation function for assignments, compound, conditional and while statements, with the last state of a finite computation as its output) and Section 4 (the free set of a statement). Cook's language also has blocks and procedures; this page keeps the while-program fragment and states its terminating computations as a relation between stores.

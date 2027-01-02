@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/unilateral-improvements-and-the-gap-function.md"}], "id": "af_0332313729477c0232ac7ced", "object": [{"location": {"declaration": "MathlibExt.GameTheory.MonotoneGame.sum_sub_sInf_le_gap"}}]}

@@ -19,8 +19,7 @@ open Domains.Biology.Phylogenetics.ConsensusMonotonicity (Hierarchy)
 example (T : Hierarchy (Fin 3)) (hb : threePairNetwork.IsBaseTree T) :
     threePairNetwork.Displays T := by
   obtain ⟨h, _, hs, _⟩ := threePairNetwork_stable_not_treeSibling
-  have pre := displayed_and_base_trees_via_x_sets threePairNetwork h.toSemiResolved
-    (by decide) h.rootBinary T
+  have pre := displayed_and_base_trees_via_x_sets threePairNetwork h.toSemiResolved T
   obtain ⟨_, display, base⟩ := pre.2.2 hs
   obtain ⟨C, he, bij⟩ := base.mp hb
   exact display.mpr ⟨C, he, bij.1⟩

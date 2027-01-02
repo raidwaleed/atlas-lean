@@ -75,7 +75,7 @@ example (i : Fin 2) : pool separation i = {i} := by
   by_cases h : j = i
   · subst h
     simp [pool, separation, StdSimplex.weights_single]
-  · simp [pool, separation, StdSimplex.weights_single, Finsupp.single_apply, h]
+  · simp [pool, separation, StdSimplex.weights_single, Finsupp.single_apply, h, Ne.symm h]
 
 -- The rule that always shows the signal `0`.
 noncomputable def constant : DisclosureRule 2 (Fin 2) := fun _ => StdSimplex.single 0

@@ -102,7 +102,7 @@ lemma comap_comap {Y₁ X₁ Y₂ X₂ : Scheme.{u}} {p₁ : Y₁ ⟶ X₁} {p�
 -- homomorphism from `M` to a commutative topological group.
 def map {N : Type*} [TopologicalSpace N] [AddCommGroup N] [IsTopologicalAddGroup N]
     (φ : M →ₜ+ N) : ContCocycle p N where
-  val a b h := (φ : C(M, N)).comp (c.val a b h)
+  val a b h := φ.toContinuousMap.comp (c.val a b h)
   val_comp t a b h h' := by rw [c.val_comp t a b h]; rfl
   val_add a b d h h' := by
     ext z
@@ -132,7 +132,7 @@ lemma HasPrimitive.of_universal {f : C(Y, M)}
     congrArg (fun φ : Z ⟶ Y ↦ φ.base.hom z) (pullback.lift_fst a b hab)
   have h4 : (pullback.snd p p).base.hom ((pullback.lift a b hab).base.hom z) = b.base.hom z :=
     congrArg (fun φ : Z ⟶ Y ↦ φ.base.hom z) (pullback.lift_snd a b hab)
-  simp only [ContinuousMap.comp_apply, ContinuousMap.sub_apply, h3, h4]
+  simp only [ContinuousMap.comp_apply, sub_apply, h3, h4]
 
 -- The cocycle is a coboundary, that is, it has a primitive.
 def IsCoboundary : Prop := ∃ f : C(Y, M), c.HasPrimitive f
@@ -296,7 +296,7 @@ lemma HasPrimitive.neg_val {c' : ContCocycle p M}
   intro Z a b' h
   rw [hc, hb a b' h, neg_sub]
   ext z
-  simp only [ContinuousMap.sub_apply, ContinuousMap.comp_apply, ContinuousMap.neg_apply]
+  simp only [sub_apply, ContinuousMap.comp_apply, neg_apply]
   abel
 
 end ContCocycle

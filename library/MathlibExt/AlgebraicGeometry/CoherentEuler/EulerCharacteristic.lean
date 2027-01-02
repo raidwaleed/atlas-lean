@@ -16,12 +16,13 @@ public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
 /-!
 # Euler characteristics of sheaves of modules on schemes over a field
 
-Let `f : X ⟶ Spec K` be a scheme over a field `K` and `F` a sheaf of modules on `X`. The space
-`H f F n` is the cohomology of `F` in degree `n`, as a `K`-vector space. The condition `FinCoh f F`
-says that all these spaces are finite-dimensional and that almost all of them are zero. In this
-case, `chi f F` is the alternating sum of their dimensions.
+Let `f : X ⟶ Spec K` be a scheme over a commutative ring `K` and `F` a sheaf of modules on `X`. The
+`K`-module `H f F n` is the cohomology of `F` in degree `n`. The condition `FinCoh f F` says that
+all these modules are finitely generated and that almost all of them are zero. In this case, if `K`
+is a field, `chi f F` is the alternating sum of their dimensions.
 
-* `FinCoh.of_X₁_X₃`, `FinCoh.of_X₂_X₃`: finiteness of two terms gives finiteness of the third.
+* `FinCoh.of_X₁_X₃`, `FinCoh.of_X₂_X₃`: if `K` is Noetherian, finiteness for two terms of a short
+  exact sequence gives finiteness for the third.
 * `chi_add`: the Euler characteristic is additive in short exact sequences.
 * `nonempty_pushforward_equiv`: a sheaf without higher cohomology over the preimages of the affine
   open subsets has the same cohomology as its direct image.
@@ -39,17 +40,23 @@ open CoherentCurveLinearSeries FlasqueModules SectionExt FlatBaseChange
 
 universe u
 
-variable {X : Scheme.{u}} {K : Type u} [Field K] (f : X ⟶ Spec (.of K))
+variable {X : Scheme.{u}}
+
+/-! ### Cohomology over a commutative ring -/
+
+section Ring
+
+variable {K : Type u} [CommRing K] (f : X ⟶ Spec (.of K))
 
 -- The `K`-linear structure on sheaves of modules given by the structure morphism.
 @[instance_reducible]
 def linearOf : Linear K X.Modules := SchemeModuleLinear.modulesLinear K (Over.mk f)
 
-/-- **Cohomology of a sheaf of modules on a scheme over a field.** Let `f : X ⟶ Spec K` be a
-morphism of schemes with `K` a field, `F` a sheaf of modules on `X` and `n` a natural number. The
+/-- **Cohomology of a sheaf of modules on a scheme over a ring.** Let `f : X ⟶ Spec K` be a morphism
+of schemes with `K` a commutative ring, `F` a sheaf of modules on `X` and `n` a natural number. The
 cohomology of `F` in degree `n` is the group `Extⁿ(Zf ⊤, F)` in the category of sheaves of modules
-on `X`, where `Zf ⊤` is the sheaf of modules that represents the global sections. It is a vector
-space over `K` through `f`. -/
+on `X`, where `Zf ⊤` is the sheaf of modules that represents the global sections. It is a module
+over `K` through `f`. -/
 def H (_f : X ⟶ Spec (.of K)) (F : X.Modules) (n : ℕ) : Type u := HOn (⊤ : X.Opens) F n
 
 instance instAddCommGroupH (F : X.Modules) (n : ℕ) : AddCommGroup (H f F n) :=
@@ -62,8 +69,8 @@ instance instModuleH (F : X.Modules) (n : ℕ) : Module K (H f F n) :=
 variable {f}
 
 /-- **Linear map on cohomology induced by a morphism.** Let `f : X ⟶ Spec K` be a morphism of
-schemes with `K` a field, and `φ : F ⟶ G` a morphism of sheaves of modules on `X`. The `K`-linear
-map induced by `φ` from the cohomology of `F` in degree `n` (`H`) to that of `G`. -/
+schemes with `K` a commutative ring, and `φ : F ⟶ G` a morphism of sheaves of modules on `X`. The
+`K`-linear map induced by `φ` from the cohomology of `F` in degree `n` (`H`) to that of `G`. -/
 def H.map {F G : X.Modules} (φ : F ⟶ G) (n : ℕ) : H f F n →ₗ[K] H f G n where
   toFun x := Ext.comp (X := Zf (⊤ : X.Opens)) x (Ext.mk₀ φ) (add_zero n)
   map_add' x y := Ext.add_comp _ _ _ _
@@ -148,43 +155,35 @@ private def H.congr {F G : X.Modules} (e : F ≅ G) (n : ℕ) : H f F n ≃ₗ[K
 
 variable (f)
 
--- Global sections as a `K`-vector space.
-abbrev Sec (F : X.Modules) : ModuleCat.{u} K := (sectionsFunctor f).obj F
-
+-- The scalars act on the global sections through the functions on `X` which come from `K`.
 theorem app_smul_hom {F G : X.Modules} (c : K) (φ : F ⟶ G) (s : Γ(F, ⊤)) :
     letI := linearOf f
-    (c • φ).app ⊤ s = globalScalarMap f c • φ.app ⊤ s := by
+    (c • φ).app ⊤ s = ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop).hom c • φ.app ⊤ s := by
   have h₁ : SchemeModuleLinear.baseRingToSections K (Over.mk f) (op ⊤) c =
-      globalScalarMap f c := by
-    change (X.presheaf.map (⊤ : X.Opens).leTop.op) (globalScalarMap f c) = _
+      ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop).hom c := by
+    change (X.presheaf.map (⊤ : X.Opens).leTop.op) (((Scheme.ΓSpecIso (.of K)).inv ≫
+      f.appTop).hom c) = _
     rw [Subsingleton.elim (⊤ : X.Opens).leTop (𝟙 _), op_id, CategoryTheory.Functor.map_id]
     rfl
   rw [← h₁]
   exact φ.app_smul (SchemeModuleLinear.baseRingToSections K (Over.mk f) (op ⊤) c) s
 
--- `H⁰` is the space of global sections.
-def H.zeroEquiv (F : X.Modules) : H f F 0 ≃ₗ[K] Sec f F where
-  toFun := secAdd ⊤ F
-  invFun := (secAdd ⊤ F).symm
-  left_inv := (secAdd ⊤ F).left_inv
-  right_inv := (secAdd ⊤ F).right_inv
-  map_add' := (secAdd ⊤ F).map_add
-  map_smul' c x := by
-    let _ := linearOf f
-    have h (c : K) (x : HOn (⊤ : X.Opens) F 0) :
-        secAdd ⊤ F (c • x) = globalScalarMap f c • secAdd ⊤ F x := by
-      have h₁ : Ext.addEquiv₀ (c • x) = c • Ext.addEquiv₀ x :=
-        (Ext.linearEquiv₀ (R := K)).map_smul c x
-      change secEquiv ⊤ F (Ext.addEquiv₀ (c • x)) =
-        globalScalarMap f c • secEquiv ⊤ F (Ext.addEquiv₀ x)
-      rw [h₁, secEquiv_eq, secEquiv_eq]
-      exact app_smul_hom f c _ _
-    exact h c x
+/- The action of `K` on the cohomology in degree zero, in terms of global sections. -/
+theorem Internal.secAdd_smul (F : X.Modules) (c : K) (x : H f F 0) :
+    secAdd ⊤ F (c • x) = ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop).hom c • secAdd ⊤ F x := by
+  let _ := linearOf f
+  have h (x : HOn (⊤ : X.Opens) F 0) : secAdd ⊤ F (c • x) =
+      ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop).hom c • secAdd ⊤ F x := by
+    have h₁ : Ext.addEquiv₀ (c • x) = c • Ext.addEquiv₀ x :=
+      (Ext.linearEquiv₀ (R := K)).map_smul c x
+    change secEquiv ⊤ F (Ext.addEquiv₀ (c • x)) =
+      ((Scheme.ΓSpecIso (.of K)).inv ≫ f.appTop).hom c • secEquiv ⊤ F (Ext.addEquiv₀ x)
+    rw [h₁, secEquiv_eq, secEquiv_eq]
+    exact app_smul_hom f c _ _
+  exact h x
 
-/-! ### Finiteness and Euler characteristics -/
-
-private theorem finite_of_exact {A B C : Type*} [AddCommGroup A] [Module K A] [AddCommGroup B]
-    [Module K B] [AddCommGroup C] [Module K C] {a : A →ₗ[K] B} {b : B →ₗ[K] C}
+private theorem finite_of_exact [IsNoetherianRing K] {A B C : Type*} [AddCommGroup A] [Module K A]
+    [AddCommGroup B] [Module K B] [AddCommGroup C] [Module K C] {a : A →ₗ[K] B} {b : B →ₗ[K] C}
     (h : Function.Exact a b) [Module.Finite K A] [Module.Finite K C] : Module.Finite K B := by
   have h₁ : Module.Finite K (LinearMap.range b) := inferInstance
   have h₂ : Module.Finite K (B ⧸ LinearMap.ker b) :=
@@ -194,11 +193,89 @@ private theorem finite_of_exact {A B C : Type*} [AddCommGroup A] [Module K A] [A
     infer_instance
   exact Module.Finite.of_submodule_quotient (LinearMap.ker b)
 
-/-- **Finite-dimensional cohomology.** Let `f : X ⟶ Spec K` be a morphism of schemes with `K` a
-field and `F` a sheaf of modules on `X`. The statement that the cohomology spaces of `F` (`H`) are
-finite-dimensional over `K` in every degree and zero in all large degrees. -/
+/-- **Finite cohomology.** Let `f : X ⟶ Spec K` be a morphism of schemes with `K` a commutative ring
+and `F` a sheaf of modules on `X`. The statement that the cohomology of `F` (`H`) is a finitely
+generated module over `K` in every degree and zero in all large degrees. If `K` is a field, this
+says that the cohomology spaces are finite-dimensional and that almost all of them are zero. -/
 def FinCoh (F : X.Modules) : Prop :=
   (∀ n, Module.Finite K (H f F n)) ∧ ∃ N, ∀ n ≥ N, Subsingleton (H f F n)
+
+variable {f}
+
+theorem FinCoh.congr {F G : X.Modules} (e : F ≅ G) (h : FinCoh f F) : FinCoh f G := by
+  obtain ⟨h₁, N, hN⟩ := h
+  refine ⟨fun n ↦ ?_, N, fun n hn ↦ ?_⟩
+  · have := h₁ n
+    exact Module.Finite.equiv (H.congr e n)
+  · have := hN n hn
+    exact (H.congr (f := f) e n).symm.toEquiv.subsingleton
+
+theorem FinCoh.of_X₁_X₃ [IsNoetherianRing K] {S : ShortComplex X.Modules} (hS : S.ShortExact)
+    (h₁ : FinCoh f S.X₁) (h₃ : FinCoh f S.X₃) : FinCoh f S.X₂ := by
+  obtain ⟨h₁, N₁, hN₁⟩ := h₁
+  obtain ⟨h₃, N₃, hN₃⟩ := h₃
+  refine ⟨fun n ↦ ?_, max N₁ N₃, fun n hn ↦ ?_⟩
+  · have := h₁ n
+    have := h₃ n
+    exact finite_of_exact (H.exact₂ hS n)
+  · have := hN₁ n (le_of_max_le_left hn)
+    have := hN₃ n (le_of_max_le_right hn)
+    refine subsingleton_of_forall_eq 0 fun x ↦ ?_
+    obtain ⟨y, rfl⟩ := (H.exact₂ hS n x).1 (Subsingleton.elim _ _)
+    rw [Subsingleton.elim y 0, map_zero]
+
+theorem FinCoh.of_X₂_X₃ [IsNoetherianRing K] {S : ShortComplex X.Modules} (hS : S.ShortExact)
+    (h₂ : FinCoh f S.X₂) (h₃ : FinCoh f S.X₃) : FinCoh f S.X₁ := by
+  obtain ⟨h₂, N₂, hN₂⟩ := h₂
+  obtain ⟨h₃, N₃, hN₃⟩ := h₃
+  refine ⟨fun n ↦ ?_, max N₂ N₃ + 1, fun n hn ↦ ?_⟩
+  · obtain _ | n := n
+    · have := h₂ 0
+      exact Module.Finite.of_injective _ (H.map_zero_injective hS)
+    · have := h₂ (n + 1)
+      have := h₃ n
+      exact finite_of_exact (H.exact₁ hS n)
+  · obtain _ | n := n
+    · omega
+    have := hN₂ (n + 1) (by omega)
+    have := hN₃ n (by omega)
+    refine subsingleton_of_forall_eq 0 fun x ↦ ?_
+    obtain ⟨y, rfl⟩ := (H.exact₁ hS n x).1 (Subsingleton.elim _ _)
+    rw [Subsingleton.elim y 0, map_zero]
+
+/- The third case of the two out of three property for `FinCoh`. -/
+theorem Internal.finCoh_of_X₁_X₂ [IsNoetherianRing K] {S : ShortComplex X.Modules}
+    (hS : S.ShortExact)
+    (h₁ : FinCoh f S.X₁) (h₂ : FinCoh f S.X₂) : FinCoh f S.X₃ := by
+  obtain ⟨h₁, N₁, hN₁⟩ := h₁
+  obtain ⟨h₂, N₂, hN₂⟩ := h₂
+  refine ⟨fun n ↦ ?_, max N₁ N₂, fun n hn ↦ ?_⟩
+  · have := h₂ n
+    have := h₁ (n + 1)
+    exact finite_of_exact (H.exact₃ hS n)
+  · have := hN₂ n (le_of_max_le_right hn)
+    have := hN₁ (n + 1) (by omega)
+    refine subsingleton_of_forall_eq 0 fun x ↦ ?_
+    obtain ⟨y, rfl⟩ := (H.exact₃ hS n x).1 (Subsingleton.elim _ _)
+    rw [Subsingleton.elim y 0, map_zero]
+
+end Ring
+
+variable {K : Type u} [Field K] (f : X ⟶ Spec (.of K))
+
+-- Global sections as a `K`-vector space.
+abbrev Sec (F : X.Modules) : ModuleCat.{u} K := (sectionsFunctor f).obj F
+
+-- `H⁰` is the space of global sections.
+def H.zeroEquiv (F : X.Modules) : H f F 0 ≃ₗ[K] Sec f F where
+  toFun := secAdd ⊤ F
+  invFun := (secAdd ⊤ F).symm
+  left_inv := (secAdd ⊤ F).left_inv
+  right_inv := (secAdd ⊤ F).right_inv
+  map_add' := (secAdd ⊤ F).map_add
+  map_smul' c x := Internal.secAdd_smul f F c x
+
+/-! ### Euler characteristics -/
 
 /-- **Euler characteristic of a sheaf of modules.** Let `f : X ⟶ Spec K` be a morphism of schemes
 with `K` a field and `F` a sheaf of modules on `X`. The Euler characteristic of `F` is the sum over
@@ -220,47 +297,6 @@ theorem chi_eq_sum {F : X.Modules} {N : ℕ} (hN : ∀ n ≥ N, Subsingleton (H 
 
 theorem chi_congr {F G : X.Modules} (e : F ≅ G) : chi f F = chi f G :=
   finsum_congr fun n ↦ by rw [(H.congr e n).finrank_eq]
-
-theorem FinCoh.congr {F G : X.Modules} (e : F ≅ G) (h : FinCoh f F) : FinCoh f G := by
-  obtain ⟨h₁, N, hN⟩ := h
-  refine ⟨fun n ↦ ?_, N, fun n hn ↦ ?_⟩
-  · have := h₁ n
-    exact Module.Finite.equiv (H.congr e n)
-  · have := hN n hn
-    exact (H.congr (f := f) e n).symm.toEquiv.subsingleton
-
-theorem FinCoh.of_X₁_X₃ {S : ShortComplex X.Modules} (hS : S.ShortExact)
-    (h₁ : FinCoh f S.X₁) (h₃ : FinCoh f S.X₃) : FinCoh f S.X₂ := by
-  obtain ⟨h₁, N₁, hN₁⟩ := h₁
-  obtain ⟨h₃, N₃, hN₃⟩ := h₃
-  refine ⟨fun n ↦ ?_, max N₁ N₃, fun n hn ↦ ?_⟩
-  · have := h₁ n
-    have := h₃ n
-    exact finite_of_exact (H.exact₂ hS n)
-  · have := hN₁ n (le_of_max_le_left hn)
-    have := hN₃ n (le_of_max_le_right hn)
-    refine subsingleton_of_forall_eq 0 fun x ↦ ?_
-    obtain ⟨y, rfl⟩ := (H.exact₂ hS n x).1 (Subsingleton.elim _ _)
-    rw [Subsingleton.elim y 0, map_zero]
-
-theorem FinCoh.of_X₂_X₃ {S : ShortComplex X.Modules} (hS : S.ShortExact)
-    (h₂ : FinCoh f S.X₂) (h₃ : FinCoh f S.X₃) : FinCoh f S.X₁ := by
-  obtain ⟨h₂, N₂, hN₂⟩ := h₂
-  obtain ⟨h₃, N₃, hN₃⟩ := h₃
-  refine ⟨fun n ↦ ?_, max N₂ N₃ + 1, fun n hn ↦ ?_⟩
-  · obtain _ | n := n
-    · have := h₂ 0
-      exact Module.Finite.of_injective _ (H.map_zero_injective hS)
-    · have := h₂ (n + 1)
-      have := h₃ n
-      exact finite_of_exact (H.exact₁ hS n)
-  · obtain _ | n := n
-    · omega
-    have := hN₂ (n + 1) (by omega)
-    have := hN₃ n (by omega)
-    refine subsingleton_of_forall_eq 0 fun x ↦ ?_
-    obtain ⟨y, rfl⟩ := (H.exact₁ hS n x).1 (Subsingleton.elim _ _)
-    rw [Subsingleton.elim y 0, map_zero]
 
 private theorem alternating_sum (a b c R : ℕ → ℤ) (h : ∀ n, b n = a n + c n - R n - R (n + 1))
     (N : ℕ) :

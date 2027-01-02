@@ -35,7 +35,8 @@ namespace MetaMathlibExt
 open scoped BigOperators
 
 open WeightedComposition renaming compositionSum → compSum, compositionSum_zero → compSum_zero,
-  compositionSum_succ → compSum_succ, compositionSum_recurrence → compSum_recurrence
+  compositionSum_succ → compSum_succ, compositionSum_recurrence → compSum_recurrence,
+  compositionSum_eq_sum_prod → compSum_eq
 
 namespace pell_pellLucas_composition_sums_sqrt_two
 
@@ -316,15 +317,6 @@ private lemma compSum_weightTwo_eq (k : ℕ) :
     refine ⟨ih.2, ?_⟩
     change compSum weightTwo (k + 3) = targetTwo (k + 3)
     rw [compSum_weightTwo_recurrence k, targetTwo_rec k, ih.1, ih.2]
-
-/-- A composition sum over lists of parts, as a product over part indices. -/
-private lemma compSum_eq (w : ℕ → ℝ) (n : ℕ) :
-    compSum w n = ∑ c : Composition n, ∏ i : Fin c.length, w (c.blocksFun i) := by
-  unfold compSum
-  apply Finset.sum_congr rfl
-  intro c _
-  rw [← c.ofFn_blocksFun, List.map_ofFn, List.prod_ofFn]
-  simp only [Function.comp_apply]
 
 end pell_pellLucas_composition_sums_sqrt_two
 

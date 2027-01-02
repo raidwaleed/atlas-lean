@@ -12,5 +12,5 @@ For a number field this places all conjugate values side by side; unlike the mix
 
 ## In Mathlib
 
-- [Reindexing the embeddings of a number field by the indices of its integral basis](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/EquivReindex.lean#L33 "NumberField.equivReindex")
-- [The mixed embedding uses real coordinates and one complex coordinate per conjugate pair](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/NumberField/CanonicalEmbedding/Basic.lean#L192 "NumberField.mixedEmbedding")
+- [Reindexing the embeddings of a number field by the indices of its integral basis](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/NumberField/EquivReindex.lean#L36 "NumberField.equivReindex")
+- [The mixed embedding uses real coordinates and one complex coordinate per conjugate pair](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/NumberField/CanonicalEmbedding/Basic.lean#L195 "NumberField.mixedEmbedding")

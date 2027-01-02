@@ -5,6 +5,10 @@ Let $G = (V, E)$ be a finite simple graph with $n$ vertices and maximum degree $
 - (P1) there is no set $U \subseteq B$ of vertices that are pairwise at distance at least $2c_2 + 1$ in $G$ such that $H[U]$ is connected and $\lvert U \rvert \ge \log_\Delta n$;
 - (P2) no connected component of $G[B]$ has more than $C \log_\Delta n \cdot \Delta^{2c_2}$ vertices, where $C > 0$ is a constant that depends only on $c_1$, $c_2$ and $c_3$.
 
+## Proof sketch
+
+Argument given here; not taken from the source. For (P1), a pairwise separated set $U$ as in (P1) with at least $t=\lceil\log_\Delta n\rceil$ vertices contains a $t$-vertex subtree of $H$; there are at most $4^t$ tree shapes, each embedded into $H$ in fewer than $n \cdot \Delta^{(4c_2+2)t}$ ways. Vertices at distance at least $2c_2 + 1$ in $G$ have disjoint $c_2$-neighbourhoods, so their membership events depend on disjoint random bits; Fischer and Ghaffari use this to bound the probability that a given tree lies in $B$ by $\Delta^{-c_1 t}$ (immediate when the tree's vertices are pairwise at distance at least $2c_2 + 1$, the case (P2) uses), and a union bound over all such pairwise separated trees gives failure probability at most $n^{-c_3}$. For (P2), add the vertices of a connected component $S$ of $G[B]$ to a set $U$ greedily, each time discarding the at most $2\Delta^{2c_2}$ vertices within $2c_2$ hops of the added vertex and taking next a vertex adjacent to a discarded or chosen one. The chosen vertices are pairwise at distance at least $2c_2 + 1$, each new one is at distance exactly $2c_2 + 1$ from an earlier one, so $U$ is connected in $H[B]$, and $\lvert S \rvert \ge 2\log_\Delta n \cdot \Delta^{2c_2}$ forces $\lvert U \rvert \ge \log_\Delta n$, which (P1) excludes. (Fischer and Ghaffari's lemma has a third property, a network decomposition of each component of $G[B]$, which this page omits.)
+
 ## Remarks
 
 The source's claims beyond the statement above. Fischer and Ghaffari state (P1) for every connected component of $H[B]$ and every $c_3<c_1-4c_2-2$; their union bound gives the form above.

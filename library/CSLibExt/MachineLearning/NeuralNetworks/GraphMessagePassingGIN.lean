@@ -51,17 +51,9 @@ private theorem exists_factor_of_injOn_nonempty {α γ β : Type*}
     [Nonempty β] (s : α → γ) (S : Set α) (hs : Set.InjOn s S)
     (g : α → β) :
     ∃ φ : γ → β, ∀ x ∈ S, g x = φ (s x) := by
-  classical
-  have : Inhabited β := Classical.inhabited_of_nonempty inferInstance
-  refine ⟨fun y => if h : ∃ x ∈ S, s x = y then g h.choose else default,
-    fun x hx => ?_⟩
-  have hex : ∃ x' ∈ S, s x' = s x := ⟨x, hx, rfl⟩
-  simp only
-  rw [dite_eq_left hex]
-  have hspec := Classical.choose_spec hex
-  obtain ⟨hmem, hseq⟩ := hspec
-  have heq : Classical.choose hex = x := hs hmem hx hseq
-  simp only [heq]
+  obtain ⟨φ, hφ⟩ := (Function.factorsThrough_iff (fun x : S => g x) (f := fun x : S => s x)).mp
+    fun x y h => congrArg g (hs x.2 y.2 h)
+  exact ⟨φ, fun x hx => congrFun hφ ⟨x, hx⟩⟩
 
 /-- If `C` is countable then so are the exact 1-WL colors at every round `k`:
 `Countable C → Countable (WLColor C k)`. Colors are as in Xu, Hu, Leskovec and
@@ -69,13 +61,8 @@ Jegelka, *How Powerful are Graph Neural Networks?*, ICLR 2019. -/
 theorem countable_wlColor {C : Type u} [Countable C] (k : ℕ) :
     Countable (WLColor C k) := by
   induction k with
-  | zero =>
-    change Countable C
-    infer_instance
-  | succ k ih =>
-    have : Countable (WLColor C k) := ih
-    change Countable (WLColor C k × Multiset (WLColor C k))
-    infer_instance
+  | zero => exact ‹Countable C›
+  | succ k ih => exact (inferInstance : Countable (WLColor C k × Multiset (WLColor C k)))
 
 /-- If `X` is countable then some idealized update function `f : X → ℝ` makes,
 for every irrational `ε` (`Irrational ε`), the GIN update
@@ -94,80 +81,22 @@ theorem exists_gin_sum_universal_bounded_multiset {X : Type u} [Countable X] (N 
             g c M = φ ((1 + ε) * f c + (M.map f).sum) := by
   obtain ⟨fq, hfinj, hfinjOn⟩ :=
     Multiset.exists_rat_sum_injOn_bounded_multiset (X := X) N
-  have hsInj : Set.InjOn (fun M : Multiset X =>
-      (M.map (fun x => (fq x : ℝ))).sum) {M | M.card < N} := by
-    intro M1 hM1 M2 hM2 heq
-    simp only at heq
-    rw [Multiset.sum_map_ratCast fq M1, Multiset.sum_map_ratCast fq M2] at heq
-    have hq : (M1.map fq).sum = (M2.map fq).sum :=
-      Rat.cast_injective heq
-    have heq2 : (fun M : Multiset X => (M.map fq).sum) M1 =
-        (fun M : Multiset X => (M.map fq).sum) M2 := by
-      simp only
-      exact hq
-    exact hfinjOn hM1 hM2 heq2
-  have hfrinj : Function.Injective (fun x : X => (fq x : ℝ)) :=
-    Function.Injective.comp Rat.cast_injective hfinj
   refine ⟨fun x => (fq x : ℝ), fun ε hε => ?_⟩
   have hgin : Set.InjOn (fun p : X × Multiset X =>
-      (1 + ε) * (fq p.1 : ℝ) +
-        ((p.2.map (fun x => (fq x : ℝ))).sum))
-      {p | p.2.card < N} := by
-    intro p1 hp1 p2 hp2 heq
-    rcases p1 with ⟨c1, M1⟩
-    rcases p2 with ⟨c2, M2⟩
-    have hm1 : M1.card < N := hp1
-    have hm2 : M2.card < N := hp2
-    simp only at heq
-    by_cases h : c1 = c2
+      (1 + ε) * (fq p.1 : ℝ) + (p.2.map (fun x => (fq x : ℝ))).sum) {p | p.2.card < N} := by
+    rintro ⟨c₁, M₁⟩ h₁ ⟨c₂, M₂⟩ h₂ heq
+    simp only [Multiset.sum_map_ratCast] at heq
+    by_cases h : c₁ = c₂
     · subst h
-      have hS : (M1.map (fun x : X => (fq x : ℝ))).sum =
-          (M2.map (fun x : X => (fq x : ℝ))).sum :=
-        add_left_cancel_iff.mp heq
-      have hm1m : M1 ∈ {M : Multiset X | M.card < N} := hm1
-      have hm2m : M2 ∈ {M : Multiset X | M.card < N} := hm2
-      have heq2 : (fun M : Multiset X =>
-          (M.map (fun x => (fq x : ℝ))).sum) M1 =
-          (fun M : Multiset X =>
-          (M.map (fun x => (fq x : ℝ))).sum) M2 := by
-        simp only
-        exact hS
-      have hM : M1 = M2 := hsInj hm1m hm2m heq2
-      rw [hM]
-    · have hne : (fq c1 : ℝ) ≠ (fq c2 : ℝ) := fun he => h (hfrinj he)
-      have hd0 : (fq c1 : ℝ) - (fq c2 : ℝ) ≠ 0 := sub_ne_zero.mpr hne
-      have halg : ε * ((fq c1 : ℝ) - (fq c2 : ℝ)) =
-          ((M2.map (fun x : X => (fq x : ℝ))).sum -
-            (M1.map (fun x : X => (fq x : ℝ))).sum) +
-            ((fq c2 : ℝ) - (fq c1 : ℝ)) := by
-        linear_combination heq
-      have hS1 : (M1.map (fun x : X => (fq x : ℝ))).sum =
-          ((((M1.map fq).sum : ℚ)) : ℝ) := Multiset.sum_map_ratCast fq M1
-      have hS2 : (M2.map (fun x : X => (fq x : ℝ))).sum =
-          ((((M2.map fq).sum : ℚ)) : ℝ) := Multiset.sum_map_ratCast fq M2
-      have hd : (fq c1 : ℝ) - (fq c2 : ℝ) =
-          (((fq c1 - fq c2 : ℚ)) : ℝ) := by
-        rw [Rat.cast_sub]
-      have hr : ((M2.map (fun x : X => (fq x : ℝ))).sum -
-          (M1.map (fun x : X => (fq x : ℝ))).sum) +
-          ((fq c2 : ℝ) - (fq c1 : ℝ)) =
-          (((((M2.map fq).sum - (M1.map fq).sum) +
-            (fq c2 - fq c1) : ℚ)) : ℝ) := by
-        rw [hS1, hS2, Rat.cast_add, Rat.cast_sub, Rat.cast_sub]
-      have hdiv : ε =
-          (((M2.map (fun x : X => (fq x : ℝ))).sum -
-            (M1.map (fun x : X => (fq x : ℝ))).sum) +
-            ((fq c2 : ℝ) - (fq c1 : ℝ))) /
-            ((fq c1 : ℝ) - (fq c2 : ℝ)) :=
-        (eq_div_iff hd0).mpr halg
-      rw [hr, hd, ← Rat.cast_div] at hdiv
-      exact False.elim (hε.ne_rat _ hdiv)
-  refine ⟨hgin, ?_⟩
-  intro β _ g
-  obtain ⟨φ, hφ⟩ := exists_factor_of_injOn_nonempty
-    (fun p : X × Multiset X => (1 + ε) * (fq p.1 : ℝ) +
-      ((p.2.map (fun x => (fq x : ℝ))).sum))
-    {p | p.2.card < N} hgin (fun p => g p.1 p.2)
+      exact Prod.ext rfl (hfinjOn h₁ h₂ (Rat.cast_injective (add_left_cancel heq)))
+    · have hd : (fq c₁ : ℝ) - fq c₂ ≠ 0 :=
+        sub_ne_zero.mpr fun he => h (hfinj (Rat.cast_injective he))
+      refine (hε.ne_rat
+        (((M₂.map fq).sum - (M₁.map fq).sum + (fq c₂ - fq c₁)) / (fq c₁ - fq c₂)) ?_).elim
+      rw [Rat.cast_div, Rat.cast_add, Rat.cast_sub, Rat.cast_sub, Rat.cast_sub, eq_div_iff hd]
+      linear_combination heq
+  refine ⟨hgin, fun g => ?_⟩
+  obtain ⟨φ, hφ⟩ := exists_factor_of_injOn_nonempty _ _ hgin (fun p => g p.1 p.2)
   exact ⟨φ, fun c M hm => hφ (c, M) hm⟩
 
 /-- If `X` is countable and `n ≠ 0` (`[NeZero n]`) then some idealized update
@@ -187,49 +116,17 @@ theorem exists_gin_vec_sum_universal_bounded_multiset {X : Type u} [Countable X]
         ∀ {β : Type v} [Nonempty β] (g : X → Multiset X → β),
           ∃ φ : (Fin n → ℝ) → β, ∀ c : X, ∀ M : Multiset X, M.card < N →
             g c M = φ ((1 + ε) • f c + (M.map f).sum) := by
-  obtain ⟨fs, hgin_all⟩ :=
-    exists_gin_sum_universal_bounded_multiset (X := X) (N := N)
-  have hi0 : 0 < n := NeZero.pos n
-  set i0 : Fin n := ⟨0, hi0⟩
-  refine ⟨fun (x : X) (_ : Fin n) => fs x, fun ε hε => ?_⟩
-  obtain ⟨hginInj, hginUniv⟩ := hgin_all ε hε
-  have happ : ∀ (c : X) (M : Multiset X),
-      (((1 + ε) • ((fun x : X => fun _ : Fin n => fs x) c) +
-        ((M.map (fun x : X => fun _ : Fin n => fs x)).sum)) i0) =
-        (1 + ε) * fs c + ((M.map fs).sum) := by
-    intro c M
-    have hfv : ((fun x : X => fun _ : Fin n => fs x) c) i0 = fs c := rfl
-    rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul, hfv,
-      Multiset.sum_map_apply_eq fs (fun x : X => fun _ : Fin n => fs x) M i0
-        (fun x => rfl)]
-  have hvec : Set.InjOn (fun p : X × Multiset X =>
-      (1 + ε) • ((fun x : X => fun _ : Fin n => fs x) p.1) +
-        ((p.2.map (fun x : X => fun _ : Fin n => fs x)).sum))
-      {p | p.2.card < N} := by
-    intro p1 hp1 p2 hp2 heq
-    simp only at heq
-    have heq0 : ((((1 + ε) •
-        ((fun x : X => fun _ : Fin n => fs x) p1.1) +
-        ((p1.2.map
-          (fun x : X => fun _ : Fin n => fs x)).sum)) : Fin n → ℝ) i0) =
-        ((((1 + ε) • ((fun x : X => fun _ : Fin n => fs x) p2.1) +
-        ((p2.2.map (fun x : X => fun _ : Fin n => fs x)).sum)) :
-          Fin n → ℝ) i0) :=
-      congrArg (fun v => v i0) heq
-    rw [happ p1.1 p1.2, happ p2.1 p2.2] at heq0
-    have heq2 : (fun p : X × Multiset X =>
-        (1 + ε) * fs p.1 + ((p.2.map fs).sum)) p1 =
-        (fun p : X × Multiset X =>
-        (1 + ε) * fs p.1 + ((p.2.map fs).sum)) p2 := by
-      simp only
-      exact heq0
-    exact hginInj hp1 hp2 heq2
-  refine ⟨hvec, ?_⟩
-  intro β _ g
-  obtain ⟨φs, hφs⟩ := hginUniv g
-  refine ⟨fun v => φs (v i0), fun c M hm => ?_⟩
-  simp only
-  rw [happ c M]
-  exact hφs c M hm
+  obtain ⟨fs, hgin⟩ := exists_gin_sum_universal_bounded_multiset (X := X) (N := N)
+  let i₀ : Fin n := ⟨0, NeZero.pos n⟩
+  refine ⟨fun x _ => fs x, fun ε hε => ?_⟩
+  have happ (c : X) (M : Multiset X) :
+      ((1 + ε) • (fun _ => fs c) + (M.map fun x _ => fs x).sum : Fin n → ℝ) i₀ =
+        (1 + ε) * fs c + (M.map fs).sum := by
+    rw [Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+      Multiset.sum_map_apply_eq fs _ M i₀ fun _ => rfl]
+  refine ⟨fun p₁ h₁ p₂ h₂ heq => (hgin ε hε).1 h₁ h₂ ?_, fun g => ?_⟩
+  · simpa only [happ] using congrFun heq i₀
+  · obtain ⟨φ, hφ⟩ := (hgin ε hε).2 g
+    exact ⟨fun v => φ (v i₀), fun c M hm => (hφ c M hm).trans (congrArg φ (happ c M).symm)⟩
 
 end CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing

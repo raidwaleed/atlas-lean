@@ -85,10 +85,6 @@ theorem toCycles_cyclesDegreeMap_homologyπ_eq_zero :
   exact L.liftCycles_homologyπ_eq_zero_of_boundary k i (c.next_eq' hji)
     (-H.hom j (c.prev j)) (d_comp_component H hji)
 
-private theorem toCycles_cyclesDegreeMap_homologyπ :
-    K.toCycles j i ≫ H.cyclesDegreeMap hji ≫ L.homologyπ j = 0 :=
-  H.toCycles_cyclesDegreeMap_homologyπ_eq_zero hji
-
 /-- The original component descends to the existing local homology objects. -/
 def homologyDegreeMap : K.homology i ⟶ L.homology j :=
   (K.homologyIsCokernel j i (c.prev_eq' hji)).desc

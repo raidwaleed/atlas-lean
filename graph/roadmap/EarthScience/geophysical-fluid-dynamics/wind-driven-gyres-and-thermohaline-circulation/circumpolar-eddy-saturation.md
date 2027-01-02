@@ -25,14 +25,6 @@ Two equilibria satisfying these assumptions, each with $J>0$ and with the
 same $H,L,N,f,\lambda,\alpha_2$, have equal transport even if their surface
 wind stresses differ.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. In a separate numerical test

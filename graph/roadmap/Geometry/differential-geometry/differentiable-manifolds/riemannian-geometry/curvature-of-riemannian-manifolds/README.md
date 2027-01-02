@@ -1,5 +1,8 @@
 # Curvature of Riemannian manifolds
 
+Mathematics Subject Classification (MSC2020): 53B20.
+
+- [Local Riemannian geometry: core results](local-riemannian-geometry-core-results.md)
 - [Curvature expression of a covariant derivative on extensions](extend-curvature.md)
 - [Antisymmetry of the curvature expression](extend-curvature-antisymm.md)
 - [Ricci contraction of the curvature expression](extend-ricci.md)

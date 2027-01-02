@@ -13,7 +13,7 @@ public import Mathlib.ModelTheory.Satisfiability
 import Mathlib.ModelTheory.Encoding
 import Mathlib.Computability.Primrec.List
 import Mathlib.Data.Finset.Union
-import CSLibExt.Logics.FirstOrder.Completeness
+public import CSLibExt.Logics.FirstOrder.Completeness
 
 public section
 
@@ -2634,6 +2634,46 @@ private theorem codeFormula_relabel_empty (A : FiniteAlphabet L) (φ : L.Sentenc
   rw [Cslib.Logic.FOL.formula_relabel_eq_rename, codeFormula,
     A.boundedFormulaTokens_rename_empty, A.codeSentence_tokens]
   rfl
+
+/-- **Proof checking for first-order natural deduction over a finite language is decidable.**
+Let $L$ be a finite first-order language, presented by a numbering $A$ of its function and
+relation symbols with their arities. Code each $L$-sentence $\psi$ by its prefix-list code
+$\mathrm{code}(\psi)$ (`codeSentence`) and each finite list $\Gamma$ of $L$-sentences entrywise
+by $\mathrm{code}(\Gamma)$. There is a predicate $R((c_\Gamma, c_\psi), d)$ on pairs of a finite
+list $c_\Gamma$ of natural numbers and a natural number $c_\psi$, together with derivation codes
+$d \in \mathbb N$, that is decidable by a multi-stack machine (`TM2Decidable`), such that for every
+finite list $\Gamma$ of $L$-sentences and every $L$-sentence $\psi$, some $d$ satisfies
+$R((\mathrm{code}(\Gamma), \mathrm{code}(\psi)), d)$ if and only if $\Gamma \vdash \psi$ in
+classical first-order natural deduction (`Cslib.Logic.FOL.Derivable`), with each sentence viewed
+as a formula over $\mathbb N$.
+
+Source: Derived here from the repository page
+`graph/roadmap/Logic/modal-logic/undecidable-modal-logics/completeness-undecidability/`
+`v-consequence-recursively-axiomatizable-proof/natural-deduction-proof-checking-decidable.md`,
+whose cited source is the checked proof in this file: the derivation checker
+`checkDerivationCode`, with `primrec_checkDerivationCode` and `exists_checkDerivationCode`,
+combined with `tm2Decidable_iff_computablePred`. -/
+theorem exists_tm2Decidable_derivationCheck (A : FiniteAlphabet L) :
+    ∃ R : (List ℕ × ℕ) × ℕ → Prop, TM2Decidable R ∧
+      ∀ (Γ : List L.Sentence) (ψ : L.Sentence),
+        (∃ d, R ((Γ.map A.codeSentence, A.codeSentence ψ), d)) ↔
+          Cslib.Logic.FOL.Derivable (Γ.map fun γ => γ.relabel (Empty.elim : Empty → ℕ))
+            (ψ.relabel (Empty.elim : Empty → ℕ)) := by
+  refine ⟨fun p => A.checkDerivationCode p.1 p.2 = true, ?_, fun Γ ψ => ?_⟩
+  · refine tm2Decidable_iff_computablePred.mpr (ComputablePred.computable_iff.mpr
+      ⟨fun p => A.checkDerivationCode p.1 p.2, A.primrec_checkDerivationCode.to_comp, ?_⟩)
+    funext p
+    simp
+  · have hcode : A.codeJudgment (Γ.map fun γ => γ.relabel (Empty.elim : Empty → ℕ))
+        (ψ.relabel (Empty.elim : Empty → ℕ)) = (Γ.map A.codeSentence, A.codeSentence ψ) := by
+      simp [codeJudgment, Function.comp_def, A.codeFormula_relabel_empty]
+    change (∃ d, A.checkDerivationCode (Γ.map A.codeSentence, A.codeSentence ψ) d = true) ↔ _
+    rw [A.exists_checkDerivationCode, ← hcode]
+    constructor
+    · rintro ⟨Δ, φ, h, hd⟩
+      obtain ⟨rfl, rfl⟩ := A.codeJudgment_inj h
+      exact hd
+    · exact fun hd => ⟨_, _, rfl, hd⟩
 
 /-- Prefix the implication marker to the concatenated token lists of two sentence codes. -/
 def implicationCode (A : FiniteAlphabet L) (l r : ℕ) : ℕ :=

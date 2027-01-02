@@ -32,7 +32,7 @@ All countries face the same producer prices $P$, and a worker's choice of indust
 
 The source's claims beyond the statement above.
 
-- On the task function: positive marginal productivity gives $t_s > 0$, where $t_s$ is the derivative of $t$ with respect to $s$ (footnote 3).
+- On the task function: positive marginal productivity gives $t_s > 0$, where $t_s$ is the derivative of $t$ with respect to $s$ (footnote 3). Derived here: since $T$ is positive and twice differentiable on $D$, $t(s, i)$ is twice differentiable jointly in $(s, i)$, by composition, with derivatives taken within the domain at $i = 0$ and $i = 1$.
 - On sorting: the additive log-scale term $l$ leaves the set of maximizing industries unchanged (Section II).
 - On endowments: some results further assume that $s$ and $l$ are jointly normal (Section III).
 

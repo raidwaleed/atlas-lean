@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/regular-point-of-an-autonomous-vector-field.md"}], "id": "af_ba24cae2a7e095746e8d3061", "object": [{"location": {"declaration": "MathlibExt.Dynamics.AutonomousVectorField.IsRegularPoint"}}]}

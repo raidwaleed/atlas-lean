@@ -482,11 +482,6 @@ private theorem coinsLaw_real_compl_pi (q : unitInterval) (S : Finset ℕ) :
     (coinsLaw q).real (Set.pi (S : Set ℕ) fun _ => {false})ᶜ = 1 - (1 - q) ^ S.card := by
   rw [probReal_compl_eq_one_sub (measurableSet_pi_false S), coinsLaw_real_pi]
 
--- The results of the example as a function of the coin of the round.
-private theorem sharpResults_apply (n : ℕ) (M : ℝ) (t : Fin n) (ω : ℕ → Bool) (i : Fin 2) :
-    sharpResults n M t ω i = (fun b : Bool => (![1, if b then M else 0] : Fin 2 → ℝ) i) (ω t) :=
-  rfl
-
 -- The result of each strategy of the example is a measurable function of one coin.
 private theorem measurable_sharp (M : ℝ) (i : Fin 2) :
     Measurable fun b : Bool => (![1, if b then M else 0] : Fin 2 → ℝ) i :=

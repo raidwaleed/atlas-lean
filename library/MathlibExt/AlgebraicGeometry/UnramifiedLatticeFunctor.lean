@@ -42,12 +42,10 @@ public def wittCoefficients (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP
   have hmax : IsLocalRing.maximalIdeal (WittVector p k) = Ideal.span {(p : WittVector p k)} :=
     (WittVector.irreducible p).maximalIdeal_eq
   exact { perfect := perfect
-          uniformizer_nonzero := WittVector.p_ne_zero p k
           maximal := hmax
           residue := (Ideal.quotEquivOfEq hmax).trans WittVector.quotientPEquiv
           residue_normalized := rfl
           ramification := 1
-          ramification_positive := Nat.zero_lt_one
           ramification_ideal := (pow_one _).symm }
 
 @[expose] public noncomputable section

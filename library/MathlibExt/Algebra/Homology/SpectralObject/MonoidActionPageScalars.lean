@@ -153,8 +153,8 @@ private theorem forgotten_scalar_single
 
 end IntervalRecovery
 
-section PageRecovery
-variable {M : Type w} [CommMonoid M] {ι : Type t} [Preorder ι]
+section PageRecoveryMonoid
+variable {M : Type w} [Monoid M] {ι : Type t} [Preorder ι]
   {κ : Type k} {c : ℤ → ComplexShape κ} {r₀ : ℤ}
 
 local instance : PreservesFiniteColimits
@@ -178,6 +178,16 @@ private theorem monoidPage_recovery
     eqToIso_refl, Iso.refl_hom, SpectralObject.Hom.pageMapComponent,
     SpectralObject.Hom.EMap_id]
   rfl
+
+end PageRecoveryMonoid
+
+section PageRecovery
+variable {M : Type w} [CommMonoid M] {ι : Type t} [Preorder ι]
+  {κ : Type k} {c : ℤ → ComplexShape κ} {r₀ : ℤ}
+
+local instance : PreservesFiniteColimits
+    (forget₂ (ModuleCat.{u} (MonoidAlgebra ℤ M)) AddCommGrpCat.{u}) :=
+  Functor.preservesFiniteColimits_of_preservesHomology _
 
 unseal SpectralObject.spectralSequence in
 /-- The canonical page forget comparison sends each integral monoid generator

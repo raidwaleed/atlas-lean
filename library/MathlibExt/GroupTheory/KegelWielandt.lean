@@ -456,8 +456,7 @@ private theorem exists_hall (n : ℕ) : ∀ (F : Type) [Group F] [Finite F], Gro
   have hfac (s : ℕ) : (Nat.card F).factorization s =
       (Nat.card (F ⧸ N)).factorization s + if s = r then c else 0 := by
     rw [hcard, hc, Nat.factorization_mul Nat.card_pos.ne' (pow_ne_zero _ hr.ne_zero),
-      Finsupp.add_apply, hr.factorization_pow, Finsupp.single_apply]
-    simp only [eq_comm]
+      add_apply, hr.factorization_pow, Finsupp.single_apply]
   by_cases hrp : p = r
   · refine ⟨K, ?_⟩
     rw [hK, hH, hfac, hfac, ite_eq_left hrp, ite_eq_right fun e => hpq (hrp.trans e.symm), ← hrp,
@@ -489,11 +488,11 @@ private theorem exists_permutes {F : Type} [Group F] [Finite F] (hF : Group.IsSo
   obtain ⟨H, hH⟩ := exists_hall _ F hF le_rfl hp.out hq.out hpq
   have h0 {s : ℕ} (hs : s.Prime) (k : ℕ) : s ^ k ≠ 0 := pow_ne_zero k hs.ne_zero
   have hvp : (Nat.card H).factorization p = (Nat.card F).factorization p := by
-    rw [hH, Nat.factorization_mul (h0 hp.out _) (h0 hq.out _), Finsupp.add_apply,
+    rw [hH, Nat.factorization_mul (h0 hp.out _) (h0 hq.out _), add_apply,
       hp.out.factorization_pow, hq.out.factorization_pow, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne hpq, add_zero]
   have hvq : (Nat.card H).factorization q = (Nat.card F).factorization q := by
-    rw [hH, Nat.factorization_mul (h0 hp.out _) (h0 hq.out _), Finsupp.add_apply,
+    rw [hH, Nat.factorization_mul (h0 hp.out _) (h0 hq.out _), add_apply,
       hp.out.factorization_pow, hq.out.factorization_pow, Finsupp.single_eq_same,
       Finsupp.single_eq_of_ne hpq.symm, zero_add]
   -- Sylow subgroups `P₁` and `Q₁` of `H` are Sylow subgroups of `F`, and `H = P₁ Q₁`
@@ -634,7 +633,7 @@ private theorem permutes_syl (h : Ctx A B) (p : ℕ) [hp : Fact p.Prime] :
     exact pointwise_smul_le_pointwise_smul_iff.2 hQ
   refine permutes_of_card_le hRA hRB ?_
   have h₁ := congrArg (fun n => n.factorization p) h.card_mul
-  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply] at h₁
+  simp only [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply] at h₁
   rw [Sylow.card_eq_multiplicity, card_syl, card_syl, ← pow_add, ← h₁, pow_add]
   refine Nat.mul_le_mul_left _ ?_
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (syl_isPGroup p A).to_inf_left
@@ -732,7 +731,7 @@ private theorem exists_prime_ne (h : Ctx A B) (p : ℕ) [hp : Fact p.Prime] :
 private noncomputable def sylG (h : Ctx A B) (hpB : ¬ p ∣ Nat.card B) : Sylow p G :=
   Sylow.ofCard (syl p A) (by
     rw [card_syl, h.card_eq, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne',
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hpB, add_zero])
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hpB, add_zero])
 
 private theorem coe_sylG (h : Ctx A B) (hpB : ¬ p ∣ Nat.card B) :
     (h.sylG hpB : Subgroup G) = syl p A := Sylow.coe_ofCard _ _

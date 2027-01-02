@@ -21,6 +21,8 @@ import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Function.LocallyIntegrable
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Tactic.Finiteness
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
+import Mathlib.Topology.Baire.CompleteMetrizable
 @[expose] public section
 
 namespace MathlibExt.Analysis.ScottishBook184Wanted

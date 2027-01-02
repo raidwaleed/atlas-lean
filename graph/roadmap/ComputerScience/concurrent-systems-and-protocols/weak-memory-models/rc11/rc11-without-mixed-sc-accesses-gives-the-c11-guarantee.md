@@ -1,10 +1,6 @@
-# RC11 without mixed SC accesses gives the C11 guarantee
+# Happens-before between SC events in RC11 without mixed SC accesses
 
-Let $G$ be an execution as in [RC11-consistent executions](rc11-consistent-executions.md) in which SC accesses are to distinguished locations: for all events $a, b$ other than the initialization writes, if $a$ has mode $sc$ and accesses the same location as $b$, then $b$ has mode $sc$. Then $[E^{sc}] ; \mathtt{hb} ; [E^{sc}] \subseteq \mathtt{psc}^+$.
-
-## Depends on
-
-- [RC11-consistent executions](rc11-consistent-executions.md)
+Let $G$ be an execution as in [RC11-consistent executions](rc11-consistent-executions.md), not assumed to be consistent, in which SC accesses are to distinguished locations: for all events $a, b$ other than the initialization writes, if $a$ has mode $sc$ and accesses the same location as $b$, then $b$ has mode $sc$. Then $[E^{sc}] ; \mathtt{hb} ; [E^{sc}] \subseteq \mathtt{psc}^+$: whenever $a$ and $b$ are events of mode $sc$, accesses or fences, and $a$ happens before $b$, the pair $\langle a, b \rangle$ lies in the transitive closure of $\mathtt{psc}$.
 
 ## Sources
 

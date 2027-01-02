@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/population-structure/li-stephens-haplotype-copying-model/detailed-balance-for-hapmix-transitions.md"}], "id": "af_e2dd12b12db5ab384fb1eef9", "object": [{"location": {"declaration": "Cslib.Bioinformatics.PopulationStructure.Hapmix.stationary_mul_trans"}}]}

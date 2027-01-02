@@ -12,4 +12,4 @@ The name does not impose the extra requirement that the cone contain no line. Fo
 
 ## In Mathlib
 
-- [`PointedCone.closure`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Cone/Closure.lean#L62 "PointedCone.closure") — Taking the topological closure of a cone containing zero (`Mathlib/Analysis/Convex/Cone/Closure`).
+- [`PointedCone.closure`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Cone/Closure.lean#L63 "PointedCone.closure") — Taking the topological closure of a cone containing zero (`Mathlib/Analysis/Convex/Cone/Closure`).

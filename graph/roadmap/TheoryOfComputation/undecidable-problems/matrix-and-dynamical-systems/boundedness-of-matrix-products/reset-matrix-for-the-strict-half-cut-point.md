@@ -36,4 +36,4 @@ The following conditions are equivalent:
 ## Sources
 
 - For the automaton convention: G. Rote, *Probabilistic finite automaton emptiness is undecidable for a fixed automaton*, MFCS 2025, LIPIcs **345**, article 86, doi:10.4230/LIPIcs.MFCS.2025.86, arXiv:2412.05198v1, §1.1, p. 2 (not read; unverified).
-- For the reset construction: V. D. Blondel and J. N. Tsitsiklis, *The boundedness of all products of a pair of matrices is undecidable*, Systems & Control Letters **41**(2) (2000), doi:10.1016/S0167-6911(00)00049-9, §2, Theorems 1–2 (not read; unverified).
+- For the reset-matrix construction at cut-point 1/2: V. D. Blondel and J. N. Tsitsiklis, *The boundedness of all products of a pair of matrices is undecidable*, Systems & Control Letters 41 (2000), 135–140, §2, proof of Theorem 1, p. 137, definition of P* and footnote 1; p. 138 (read).

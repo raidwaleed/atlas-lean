@@ -222,7 +222,7 @@ private theorem isOfFinOrder_of_log_eq_zero {a : K} (ha : a ≠ 0)
   by_contra hfin
   have hu : ¬ IsOfFinOrder (Units.mk0 a ha) := fun hu ↦
     hfin (by simpa using (Units.isOfFinOrder_val (u := Units.mk0 a ha)).mpr hu)
-  obtain ⟨l, hl⟩ := (Baer.of_divisible ℚ).extension_property_addMonoidHom
+  obtain ⟨l, hl⟩ := (Baer.of_isDivisibleBy ℚ).extension_property_addMonoidHom
     (zmultiplesHom (Additive Kˣ) (Additive.ofMul (Units.mk0 a ha)))
     (injective_zpow_iff_not_isOfFinOrder.mpr hu) (Int.castAddHom ℚ)
   have h1 := h (fun x ↦ if hx : x = 0 then 0 else l (Additive.ofMul (Units.mk0 x hx)))

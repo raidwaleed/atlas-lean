@@ -1,5 +1,8 @@
 # Complex Hessian
 
+Mathematics Subject Classification (MSC2020): 31C10.
+
+- [Plurisubharmonic functions and the complex Monge–Ampère operator: core results](plurisubharmonic-functions-core-results.md)
 - [Smooth majorants of plurisubharmonic functions](smooth-majorants-of-plurisubharmonic-functions/README.md)
 - [Complex-line and Hessian tests for plurisubharmonicity](line-tests-for-plurisubharmonicity/README.md)
 - [The Levi form and its boundary inertia](levi-form-on-a-boundary/README.md)
@@ -16,10 +19,13 @@
 
 ## Tangential types under maps
 
-- [Holomorphic maps preserve the two hypersurface tangent types](holomorphic-maps-preserve-hypersurface-tangent-types.md)
+- [Tangent types of real hypersurfaces under holomorphic maps](holomorphic-maps-preserve-hypersurface-tangent-types.md)
 ## Pluriharmonic functions
 
 - [Pluriharmonic functions are locally real parts of holomorphic functions](pluriharmonic-functions-are-locally-real-parts-of-holomorphic-functions.md)
+## Holomorphic pullbacks
+
+- [Holomorphic pullbacks preserve plurisubharmonicity](holomorphic-pullbacks-preserve-plurisubharmonicity.md)
 
 ## Data on real hypersurfaces
 

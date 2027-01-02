@@ -20,7 +20,7 @@ Assume some $S_j\ne0$ for $0\le j\le a$, and choose the largest such index $d$. 
 - [Coefficient minors and the degree bound for a subresultant](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/coefficient-minors.md), `Matrix.det_succ_column` and `Matrix.det_updateCol_eq_zero`
 - `Matrix.linearIndependent_row_iff_isUnit` and `Matrix.isUnit_iff_isUnit_det`
 - [The factor theorem for a linear polynomial](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
-- [Uniqueness of a bounded-degree rational interpolant](uniqueness-at-distinct-nodes.md)
+- [Uniqueness of a bounded-degree rational interpolant](uniqueness-of-the-interpolating-rational-function.md), to identify the rational function once its values and degree bounds are verified.
 
 ## Expansion
 

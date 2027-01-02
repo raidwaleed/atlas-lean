@@ -123,11 +123,8 @@ and preserves infinity.
 The whole finite-value preimage contains no additional source point. -/
 theorem finitePreimage_subset_range (f : PointedOnePointMap X Y) :
     f.extension ⁻¹' ({∞} : Set (OnePoint Y))ᶜ ⊆ Set.range ((↑) : X → OnePoint X) := by
-  intro p hp
   rw [← OnePoint.compl_infty]
-  intro hpoint
-  have hpoint : p = ∞ := hpoint
-  subst p
+  rintro p hp (rfl : p = ∞)
   exact hp f.map_infty
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
@@ -155,12 +152,7 @@ and preserves infinity.
 Its finite values are exactly those of the continuous extension. -/
 theorem partialMap_coe (f : PointedOnePointMap X Y) (x : f.domain) :
     (f.partialMap x : OnePoint Y) = f.extension (x : X) := by
-  let q : {p : OnePoint Y // p ∈ (({∞} : Set (OnePoint Y))ᶜ)} :=
-    f.extension.restrictPreimage ({∞} : Set (OnePoint Y))ᶜ (f.domainHomeomorph x)
-  have h := (OnePoint.finitePartHomeomorph (X := Y)).apply_symm_apply q
-  change ((OnePoint.finitePartHomeomorph (X := Y)).symm q : OnePoint Y) =
-    f.extension (x : X)
-  exact congrArg Subtype.val h
+  exact congrArg Subtype.val ((OnePoint.finitePartHomeomorph (X := Y)).apply_symm_apply _)
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
 and preserves infinity.
@@ -180,12 +172,9 @@ and preserves infinity. Assume `Y` is locally compact and Hausdorff.
 
 The restriction to the finite open domain is a proper continuous map. -/
 theorem partialMap_isProperMap (f : PointedOnePointMap X Y) : IsProperMap f.partialMap := by
-  have hproper : IsProperMap f.extension := f.extension.continuous.isProperMap
-  have hrestricted := hproper.restrictPreimage ({∞} : Set (OnePoint Y))ᶜ
-  change IsProperMap ((OnePoint.finitePartHomeomorph (X := Y)).symm ∘
-    (f.extension.restrictPreimage ({∞} : Set (OnePoint Y))ᶜ) ∘ f.domainHomeomorph)
   exact (OnePoint.finitePartHomeomorph (X := Y)).symm.isProperMap.comp
-    (hrestricted.comp f.domainHomeomorph.isProperMap)
+    ((f.extension.continuous.isProperMap.restrictPreimage ({∞} : Set (OnePoint Y))ᶜ).comp
+      f.domainHomeomorph.isProperMap)
 
 end Proper
 
@@ -215,30 +204,9 @@ theorem openProperExtensionFun_preimage (U : Set X) (g : C(U, Y))
       ((↑) : X → OnePoint X) '' (Subtype.val '' (g ⁻¹' (((↑) : Y → OnePoint Y) ⁻¹' s))) := by
   ext p
   cases p using OnePoint.rec with
-  | infty =>
-      constructor
-      · intro hp
-        change openProperExtensionFun U g ∞ ∈ s at hp
-        exact (hs (by simpa only [openProperExtensionFun, OnePoint.elim_infty] using hp)).elim
-      · intro hp
-        exact (OnePoint.infty_notMem_image_coe hp).elim
+  | infty => simp [openProperExtensionFun, hs]
   | coe x =>
-      constructor
-      · intro hp
-        change openProperExtensionFun U g (x : OnePoint X) ∈ s at hp
-        by_cases hx : x ∈ U
-        · refine ⟨x, ⟨⟨x, hx⟩, ?_, rfl⟩, rfl⟩
-          change (g ⟨x, hx⟩ : OnePoint Y) ∈ s
-          simpa only [openProperExtensionFun, OnePoint.elim_some, dite_eq_left hx] using hp
-        · exact (hs (by simpa only [openProperExtensionFun, OnePoint.elim_some, dite_eq_right hx]
-            using hp)).elim
-      · rintro ⟨z, ⟨u, hu, huz⟩, hzx⟩
-        have hux : (u : X) = x := huz.trans (OnePoint.coe_injective hzx)
-        rw [← hux]
-        change openProperExtensionFun U g ((u : X) : OnePoint X) ∈ s
-        change (g u : OnePoint Y) ∈ s at hu
-        simpa only [openProperExtensionFun, OnePoint.elim_some, dite_eq_left u.property, Subtype.eta]
-          using hu
+      by_cases hx : x ∈ U <;> simp [openProperExtensionFun, hx, hs, Subtype.exists]
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
 and preserves infinity. Assume `X` is Hausdorff. Specify an open subset `U ⊆ X` and a proper
@@ -248,25 +216,16 @@ Proper compact preimages and an open domain make the infinity extension continuo
 theorem openProperExtensionFun_continuous [T2Space X]
     (U : Set X) (hU : IsOpen U) (g : C(U, Y)) (hg : IsProperMap g) :
     Continuous (openProperExtensionFun U g) := by
-  apply continuous_iff_isClosed.mpr
-  intro s hs
+  refine continuous_iff_isClosed.mpr fun s hs => ?_
   by_cases hinfty : ∞ ∈ s
-  · have hopen : IsOpen (g ⁻¹' (((↑) : Y → OnePoint Y) ⁻¹' sᶜ)) :=
-      (hs.isOpen_compl.preimage OnePoint.continuous_coe).preimage g.continuous
-    have himage : IsOpen (Subtype.val '' (g ⁻¹' (((↑) : Y → OnePoint Y) ⁻¹' sᶜ))) :=
-      hU.isOpenMap_subtype_val _ hopen
-    have hpre : IsOpen (openProperExtensionFun U g ⁻¹' sᶜ) := by
-      rw [openProperExtensionFun_preimage U g sᶜ (by intro h; exact h hinfty)]
-      exact OnePoint.isOpen_image_coe.mpr himage
-    exact isOpen_compl_iff.mp (by simpa only [preimage_compl] using hpre)
-  · have hcompact : IsCompact (((↑) : Y → OnePoint Y) ⁻¹' s) :=
-      ((OnePoint.isClosed_iff_of_notMem hinfty).mp hs).2
-    have hdomain : IsCompact (g ⁻¹' (((↑) : Y → OnePoint Y) ⁻¹' s)) :=
-      hg.isCompact_preimage hcompact
-    have himage : IsCompact (Subtype.val '' (g ⁻¹' (((↑) : Y → OnePoint Y) ⁻¹' s))) :=
-      hdomain.image continuous_subtype_val
-    rw [openProperExtensionFun_preimage U g s hinfty]
-    exact OnePoint.isClosed_image_coe.mpr ⟨himage.isClosed, himage⟩
+  · rw [← isOpen_compl_iff, ← preimage_compl,
+      openProperExtensionFun_preimage U g sᶜ (fun h => h hinfty), OnePoint.isOpen_image_coe]
+    exact hU.isOpenMap_subtype_val _
+      ((hs.isOpen_compl.preimage OnePoint.continuous_coe).preimage g.continuous)
+  · rw [openProperExtensionFun_preimage U g s hinfty, OnePoint.isClosed_image_coe]
+    have hcompact := ((OnePoint.isClosed_iff_of_notMem hinfty).mp hs).2
+    have himage := (hg.isCompact_preimage hcompact).image continuous_subtype_val
+    exact ⟨himage.isClosed, himage⟩
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
 and preserves infinity. Assume `X` is Hausdorff. Specify an open subset `U ⊆ X` and a proper
@@ -339,16 +298,11 @@ theorem ofOpenProperMap_unique [T2Space X] (U : Set X) (hU : IsOpen U)
     (g : C(U, Y)) (hg : IsProperMap g) (f : PointedOnePointMap X Y)
     (hdom : f.domain = U) (hvalue : ∀ x : U, (g x : OnePoint Y) = f.extension (x : X)) :
     f = ofOpenProperMap U hU g hg := by
-  apply ext_apply
-  intro p
-  cases p using OnePoint.rec with
-  | infty => rw [f.map_infty, (ofOpenProperMap _ _ _ _).map_infty]
-  | coe x =>
-      by_cases hx : x ∈ U
-      · rw [ofOpenProperMap_extension_coe U hU g hg ⟨x, hx⟩]
-        exact (hvalue ⟨x, hx⟩).symm
-      · have hfx : x ∉ f.domain := by simpa only [hdom] using hx
-        rw [f.outside_domain x hfx, ofOpenProperMap_extension_of_notMem U hU g hg x hx]
+  refine ext_apply fun p => OnePoint.rec f.map_infty (fun x => ?_) p
+  by_cases hx : x ∈ U
+  · rw [ofOpenProperMap_extension_coe U hU g hg ⟨x, hx⟩]
+    exact (hvalue ⟨x, hx⟩).symm
+  · rw [f.outside_domain x (by rwa [hdom]), ofOpenProperMap_extension_of_notMem U hU g hg x hx]
 
 /-- Let `X`, `Y` be topological spaces. The pointed map is continuous on the one-point extensions
 and preserves infinity. Assume `X` is Hausdorff. Assume `Y` is locally compact and Hausdorff.

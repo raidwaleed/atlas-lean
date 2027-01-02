@@ -4,7 +4,7 @@ The δ-product of two unimodal logics is the logic of all product frames of thei
 
 **Formulas.** Formulas are built from an infinite set of propositional variables and the constant $\delta$ with $\neg$, $\wedge$ and two boxes $\Box_h$ ("horizontal") and $\Box_v$ ("vertical"); $\Diamond_i = \neg\Box_i\neg$.
 
-**Product and δ-product frames.** For unimodal Kripke frames $\mathfrak{F}_h = (W_h, R_h)$ and $\mathfrak{F}_v = (W_v, R_v)$, the product frame $\mathfrak{F}_h \times \mathfrak{F}_v$ is the binary case of the [product of frames](products-and-commutators-of-modal-logics.md), with $\overline{R}_h$ acting in the first coordinate and $\overline{R}_v$ in the second. The *δ-product* $\mathfrak{F}_h \times^\delta \mathfrak{F}_v$ adds the set $D = \{(x,x) : x \in W_h \cap W_v\}$, and $\delta$ is true at a point iff the point lies in $D$. A formula is valid in a frame if it is true at every point under every valuation.
+**Product and δ-product frames.** For unimodal Kripke frames $\mathfrak{F}_h = (W_h, R_h)$ and $\mathfrak{F}_v = (W_v, R_v)$, the product frame $\mathfrak{F}_h \times \mathfrak{F}_v$ is the binary case of the [product of frames](../frame-2.md), with $\overline{R}_h$ acting in the first coordinate and $\overline{R}_v$ in the second. The *δ-product* $\mathfrak{F}_h \times^\delta \mathfrak{F}_v$ adds the set $D = \{(x,x) : x \in W_h \cap W_v\}$, and $\delta$ is true at a point iff the point lies in $D$. A formula is valid in a frame if it is true at every point under every valuation.
 
 **δ-product logics.** For a set $L$ of formulas, $\mathrm{Fr}\,L$ is the class of frames in which every formula of $L$ is valid, and $L$ is a *Kripke complete logic* if it is the set of formulas valid in every frame of some class of frames. For Kripke complete unimodal logics $L_h$, $L_v$,
 
@@ -20,7 +20,7 @@ and for classes $\mathcal{C}_h$, $\mathcal{C}_v$ of frames, $\mathrm{Log}(\mathc
 
 - [Kripke model](../../kripke-semantics/kripke-model.md)
 - [Modal formulas](../../kripke-semantics/formula.md)
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Frame](../frame-2.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

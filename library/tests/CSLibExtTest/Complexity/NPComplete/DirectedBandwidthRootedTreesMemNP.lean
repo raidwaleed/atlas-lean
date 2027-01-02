@@ -63,7 +63,7 @@ private theorem singleton_accepted :
     have hempty : (Graph singleton).toSimpleGraphInclusive.edgeSet = ∅ := by
       ext e
       induction e with
-      | h u v =>
+      | mk u v =>
         simp [Digraph.toSimpleGraphInclusive, Graph]
     rw [hempty, Nat.card_coe_set_eq, Set.ncard_empty]
   · intro v
@@ -103,7 +103,7 @@ private theorem binaryTreeYes_accepted :
           Set (Sym2 (Fin 4))) := by
       ext e
       induction e with
-      | h u v =>
+      | mk u v =>
         simp only [SimpleGraph.mem_edgeSet, Digraph.toSimpleGraphInclusive,
           SimpleGraph.fromRel_adj, Graph, Finset.coe_insert, Finset.coe_singleton,
           Set.mem_insert_iff, Set.mem_singleton_iff, Sym2.eq_iff, ne_eq, Fin.ext_iff]

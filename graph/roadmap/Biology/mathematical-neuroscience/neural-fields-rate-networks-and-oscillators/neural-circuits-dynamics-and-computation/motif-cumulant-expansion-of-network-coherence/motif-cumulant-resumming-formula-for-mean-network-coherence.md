@@ -20,7 +20,7 @@ $$\frac{\langle S_y\rangle}{S_x}=\frac1N\Big(1-\sum_{n\ge1}g^n\kappa_n\Big)^{-2}
 
 whereas the motif-moment expansion reads $\langle S_y\rangle/S_x=\frac1N\sum_{n,m\ge0}g^{n+m}\mu_{n,m}$.
 
-## Expansion
+## Proof sketch
 
 Expanding the resolvents gives $S_y/S_x=\sum_{n,m}\bar{\tilde A}^n\tilde A^m W^n(W^T)^m$: covariance is a sum over pairs of paths with a common source. Averaging gives the moment series, whose truncation at order $k_{\max}$ drops all longer paths. The cumulant recursion is the combinatorial analogue of the moment–cumulant relation: summing the composition formulas over all lengths factorizes the chain motifs into the geometric factor $(1-\sum g^n\kappa_n)^{-1}$ for each branch, leaving only the irreducible two-branch cumulants. Truncating the cumulant series therefore keeps contributions of paths of every length, predicting high-order motif frequencies from low-order ones, and approximates coherence far better than truncated moments when the network is homogeneous. For heterogeneous networks the same formula holds blockwise with subpopulation cumulants, and an analogous resummation over set partitions with Faà di Bruno coefficients extends it to $k$-th order correlations, where only a restricted family of $k$-branch motifs contributes.
 

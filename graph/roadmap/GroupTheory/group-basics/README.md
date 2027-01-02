@@ -2,6 +2,9 @@
 
 Group axioms and homomorphisms, subgroups and their lattice, cosets and index, normal subgroups, quotient groups and the isomorphism theorems, centres and centralizers, simple groups and particular groups such as cyclic, dihedral and dicyclic groups. Actions, conjugacy classes, commutators, extensions and the structure of abelian groups have their own fields.
 
+Mathematics Subject Classification (MSC2020): 20A05.
+
+- [Group laws, cancellation and products of subgroups: core results](group-laws-cancellation-core-results.md)
 - [Group](group.md)
 - [Group operations and identities](group-operations-and-identities/README.md)
 - [Subgroup](subgroup.md)

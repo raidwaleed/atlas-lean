@@ -43,7 +43,7 @@ With only the two magnitudes of an attainable pair, the same reconstruction allo
 ## Proof depends on
 
 - [Phase removal and strict radial slope separation](phase-removal-and-strict-radial-slope-separation.md)
-- [Zero derivative within a closed interval gives a constant function](../../../linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 - [A smooth compactly supported cutoff](../../../../calculus-in-normed-spaces/smooth-maps/bumps-supported-in-a-prescribed-neighbourhood/a-smooth-compactly-supported-cutoff.md)
 
 ## Sources

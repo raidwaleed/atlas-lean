@@ -89,18 +89,12 @@ private def reversedDecreasingFiltration (m : ℕ → MeasurableSpace Ω) (hm : 
     exact hm (Nat.sub_le_sub_left hij N)
   le' k := hm0 (N - k)
 
-/-- The `k`-th level of the reversed filtration is `m (N - k)`. -/
-private theorem reversedDecreasingFiltration_apply (m : ℕ → MeasurableSpace Ω)
-    (hm : Antitone m) (hm0 : ∀ n, m n ≤ m0) (N k : ℕ) :
-    (reversedDecreasingFiltration m hm hm0 N) k = m (N - k) :=
-  rfl
-
 /-- The reversed, frozen conditional expectations form a martingale with
 respect to the reversed filtration, by the tower property. -/
 private theorem martingale_reversedCondExp {g : Ω → ℝ} (m : ℕ → MeasurableSpace Ω)
     (hm : Antitone m) (hm0 : ∀ n, m n ≤ m0) (N : ℕ) :
     Martingale (fun k => μ[g | m (N - k)]) (reversedDecreasingFiltration m hm hm0 N) μ := by
-  refine ⟨fun k => stronglyMeasurable_condExp, fun i j hij => ?_⟩
+  refine ⟨fun k => stronglyMeasurable_condExp, fun {i j} hij => ?_⟩
   have hle : m (N - i) ≤ m (N - j) := hm (Nat.sub_le_sub_left hij N)
   have hle0 : m (N - j) ≤ m0 := hm0 (N - j)
   have hSF : SigmaFinite (μ.trim hle0) := inferInstance
@@ -503,7 +497,7 @@ private theorem condExp_antitone_ae_tendsto {g : Ω → ℝ} (m : ℕ → Measur
     rw [hc.limUnder_eq]
     exact hc
   refine ⟨fun ω => limUnder atTop (fun n => f n ω), hmeas_inf, ?_, hconvL⟩
-  exact memLp_one_iff_integrable.mp ((hg.uniformIntegrable_condExp hm0).memLp_of_ae_tendsto hconvL)
+  exact memLp_one_iff_integrable.mp (((hg.uniformIntegrable_condExp hm0).memLp_of_ae_tendsto hconvL) (by norm_num))
 
 /-- **Lévy's downward theorem, almost sure convergence.** Let $(\Omega, \mathcal F, \mu)$ be a
 probability space, let $\mathcal F_0 \supseteq \mathcal F_1 \supseteq \cdots$ be a decreasing

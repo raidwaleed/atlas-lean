@@ -17,14 +17,6 @@ Setting. A single photon is modelled in the two-dimensional Hilbert space $\math
 
     and is absorbed otherwise; as $N \to \infty$, $P_N \to 1$, so the object is detected without absorption with probability tending to $1$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. C. Elitzur and L. Vaidman, "Quantum mechanical interaction-free measurements", *Foundations of Physics* 23 (1993), 987–997 ([arXiv:hep-th/9305002v2](https://arxiv.org/abs/hep-th/9305002v2)), pp. 3–7.

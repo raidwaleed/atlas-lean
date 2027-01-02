@@ -12,4 +12,4 @@ Insert the intermediate points one at a time. Each triangle inequality replaces 
 
 ## In Mathlib
 
-- [The same polygon inequality for ordinary real-valued pseudometric distances](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Pseudo/Basic.lean#L30 "dist_le_Ico_sum_dist")
+- [The same polygon inequality for ordinary real-valued pseudometric distances](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/Pseudo/Basic.lean#L34 "dist_le_Ico_sum_dist")

@@ -20,6 +20,7 @@ module
 public import MathlibExt.AlgebraicGeometry.LogPairs
 
 import Mathlib.Algebra.Category.Grp.Injective
+import Mathlib.GroupTheory.Divisible
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.RingTheory.Ideal.AssociatedPrime.Basic
@@ -236,7 +237,7 @@ theorem real_relations (k : Type u) [Field k] (n : ℕ) (V : NormalVariety k n)
     rintro ⟨_, z, rfl⟩
     exact ⟨z, rfl⟩
   let g' := f.rangeRestrict.liftOfSurjective hsur ⟨g, hker⟩
-  obtain ⟨φ, hφ⟩ := (Module.Baer.of_divisible ℝ).extension_property
+  obtain ⟨φ, hφ⟩ := (Module.Baer.of_isDivisibleBy ℝ).extension_property
     (LinearMap.range f).subtype (LinearMap.range f).subtype_injective g'
   have hφa (i : ι) : φ (a i) = (b i : ℝ) := by
     have hext := congrArg (fun l => l (f.rangeRestrict (Finsupp.single i 1))) hφ

@@ -20,6 +20,17 @@ $X_{\text{proét}}$, the inverse image of the constant sheaf on $X_{\mathrm{et}}
 This is Bhatt and Scholze's Lemma 4.2.12 and the case $E = \mathbb{Q}_\ell$, $\mathcal{O}_E =
 \mathbb{Z}_\ell$, $\varpi = \ell$ of their Lemma 6.8.2 (1).
 
+## Proof sketch
+
+One argument goes as follows:
+
+- The sheaf property of $\mathcal{F}_T$, which reduces to the statement that a faithfully flat
+  ind-étale map of rings $A \to B$ makes $\operatorname{Spec} A$ carry the quotient topology of
+  $\operatorname{Spec} B$, through the constructible topology (the proof of Lemma 4.2.12);
+- For any topological space $S$, the identity
+  $\operatorname{Map}_{\mathrm{cont}}(S, \mathbb{Z}_\ell) = \varprojlim_n \operatorname{Map}_{\mathrm{cont}}(S, \mathbb{Z}/\ell^n\mathbb{Z})$,
+  by the universal property of the limit topology, which with Lemma 4.2.12 gives the stated case of Lemma 6.8.2 (1).
+
 ## Expansion
 
 The remaining identifications are:

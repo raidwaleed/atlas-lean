@@ -59,10 +59,6 @@ quote it: $\rho([(1 - \alpha)I + \alpha M]D)$ is a decreasing function of $\alph
 positive diagonal matrix $D$. Item 5 is, in their words, "an incidental implication of Results 2b and 2d and
 Definition 1" (p. 571).
 
-## Depends on
-
-- [External local stability matrix of a neutral transmission modifier](external-stability-matrix-of-a-transmission-modifier.md)
-
 ## Sources
 
 - L. Altenberg and M. W. Feldman, "Selection, generalized transmission and the evolution of modifier genes. I.

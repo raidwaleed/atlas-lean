@@ -93,8 +93,11 @@ public theorem variationalInequality_optimization {n : ℕ}
     ((∃ v, solves v) → ∀ v, solves v ↔ IsMinOn φ Set.univ v)
   have hpoint (v : {v : EuclideanSpace ℝ (Fin n) // f v ≠ ⊤}) :
       (0 : EReal) ≤ φ v ∧ (solves v ↔ φ v = 0) := by
+    have _ := hf_not_top
+    have _ := hf_convex
+    have _ := hf_lsc
     have h := Domains.Economics.FenchelYoung.fenchelYoung_inequality_eq_iff
-      f hf_not_bot hf_not_top hf_convex hf_lsc v (-F v) v.property
+      f hf_not_bot v (-F v) v.property
     simpa only [φ, solves, inner_neg_right, EReal.coe_neg, sub_eq_add_neg, neg_neg] using
       And.intro h.1 h.2.symm
   have hmin (v : {v : EuclideanSpace ℝ (Fin n) // f v ≠ ⊤}) (hv : φ v = 0) :

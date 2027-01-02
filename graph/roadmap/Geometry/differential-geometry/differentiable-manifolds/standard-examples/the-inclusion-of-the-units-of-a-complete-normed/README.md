@@ -19,4 +19,4 @@ Source: Mathlib, [`Units.contMDiff_val`](https://github.com/leanprover-community
 
 ## In Mathlib
 
-- [`Units.contMDiffSMul`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Instances/UnitsOfNormedAlgebra.lean#L86 "Units.contMDiffSMul") — Restricting a differentiable action of the algebra to its unit group preserves its regularity.
+- [`Units.contMDiffSMul`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/Instances/UnitsOfNormedAlgebra.lean#L90 "Units.contMDiffSMul") — Restricting a differentiable action of the algebra to its unit group preserves its regularity.

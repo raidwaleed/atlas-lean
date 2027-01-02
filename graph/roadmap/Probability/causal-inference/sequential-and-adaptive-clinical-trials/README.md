@@ -2,6 +2,9 @@
 
 Mathematical foundations of interim clinical-trial monitoring (canonical information-time Brownian statistics and O'Brien–Fleming alpha spending) and response-adaptive patient allocation (urn models, optimal targets, and doubly adaptive biased coin designs).
 
+Mathematics Subject Classification (MSC2020): 62L05.
+
+- [Adaptive trials, dose selection and two-stage testing: core results](adaptive-trials-dose-selection-core-results.md)
 - [Group-sequential boundaries and O'Brien–Fleming spending](group-sequential-boundaries/README.md)
 - [Response-adaptive randomization](response-adaptive-randomization/README.md)
 - [The AIPW score with fixed potential outcomes, centred at the predicted contrast](aipw-score-id-observed-sub.md)

@@ -6,26 +6,18 @@ $$|a_0|>\sum_{i=1}^n |a_i|\,(|m|+|q|)^i,$$
 
 then $f$ is irreducible in $\mathbb Q[X]$. Here there is no requirement that $|m|>|q|$.
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
-- [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md)
-
-## Proof depends on
-
-- [An annulus without roots gives an irreducibility test](annulus.md), for the **factor-value argument in its proof**, not the hypothesis on the inner radius.
-- Bonciocat–Bonciocat, proof of Proposition 1.4, p. 516: the triangle inequality excludes roots throughout the closed disk of radius $|m|+|q|$. The proof then uses the outer-root estimate from Lemma 1.1.
-
-## Expansion
-
-Formalize the outer-root estimate and its application in Bonciocat–Bonciocat, Proposition 1.4 (pp. 513, 516).
-
 ## Related results
 
 - [Cohn's irreducibility criterion](../cohn-criterion.md)
 - [A dominant leading coefficient and a single integer value](dominant-leading.md)
 - [Counting Eisenstein polynomials of bounded height](https://github.com/facebookresearch/atlas-lean/blob/e54a956697d102793857e72f8b71c23ca72d82d9/graph/roadmap/Algebra/polynomials/irreducibility-criteria-for-integer-polynomials/eisenstein-polynomials-of-bounded-height/README.md)
+
+## Proof sketch
+
+One proof uses:
+
+- [An annulus without roots gives an irreducibility test](annulus.md), for the **factor-value argument in its proof**, not the hypothesis on the inner radius.
+- Bonciocat–Bonciocat, proof of Proposition 1.4, p. 516: the triangle inequality excludes roots throughout the closed disk of radius $|m|+|q|$. The proof then uses the outer-root estimate from Lemma 1.1.
 
 ## Sources
 

@@ -11,7 +11,7 @@ where $\otimes$ is the Kronecker product of integer matrices. The equality is of
 ## Depends on
 
 - [Reduction modulo all cyclotomic factors over the integers](residues.md)
-- [Smith normal form](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/smith-normal-form.md)
+- [Smith normal form with a divisibility chain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/smith-normal-form/exists-smith-normal-form-dvd-chain.md)
 
 ## Proof depends on
 

@@ -113,7 +113,8 @@ def markoffGraph (p : ℕ) : SimpleGraph (MarkoffTriple p) where
 
 variable {p : ℕ}
 
--- The sum of the two possible values of coordinate i, with the other two held fixed.
+-- The sum of coordinate i and its Vieta replacement (see reflectCoord): 3 times the product of the
+-- other two coordinates.
 private def rootSum (x : Fin 3 → ZMod p) : Fin 3 → ZMod p :=
   ![3 * x 1 * x 2, 3 * x 0 * x 2, 3 * x 0 * x 1]
 

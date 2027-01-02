@@ -12,5 +12,5 @@ The sum is taken componentwise before passing to cycles. Additivity means that t
 
 ## In Mathlib
 
-- [Pull a scalar through the induced map in a linear category (`CategoryTheory.ShortComplex.homologyMap_smul`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Linear.lean#L189 "CategoryTheory.ShortComplex.homologyMap_smul")
-- [Compute sums of chain maps at a single degree (`HomologicalComplex.add_f_apply`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/Additive.lean#L62 "HomologicalComplex.add_f_apply")
+- [Pull a scalar through the induced map in a linear category (`CategoryTheory.ShortComplex.homologyMap_smul`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/Linear.lean#L192 "CategoryTheory.ShortComplex.homologyMap_smul")
+- [Compute sums of chain maps at a single degree (`HomologicalComplex.add_f_apply`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/Additive.lean#L63 "HomologicalComplex.add_f_apply")

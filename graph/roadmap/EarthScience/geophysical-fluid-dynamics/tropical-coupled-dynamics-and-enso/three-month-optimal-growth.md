@@ -17,7 +17,8 @@ where $\lambda_{\max}$ denotes the largest real eigenvalue. A corresponding eige
 
 - [Eigenvector of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md)
 - [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md)
-- [Monodromy matrix and Floquet multipliers](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet multipliers of a periodic linear system](../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/floquet-multipliers-of-a-periodic-linear-system.md)
 
 ## Proof depends on
 

@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Redu
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 import CSLibExt.Computability.Complexity.SatVerifierTM
+import Mathlib.Data.List.Flatten
 
 /-!
 # SAT reduces to UNSHUFFLING A SQUARE

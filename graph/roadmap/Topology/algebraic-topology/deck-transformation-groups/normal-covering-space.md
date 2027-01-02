@@ -2,11 +2,6 @@
 
 A covering map $p\colon E\to X$ is **normal** if its deck transformations act transitively on each fibre: whenever $p(e)=p(e')$, some $h\in\operatorname{Deck}(p)$ satisfies $h(e)=e'$. An empty fibre imposes no condition.
 
-## Depends on
-
-- [Deck transformation group](deck-transformation-group.md)
-- [Transitive action](../../../GroupTheory/permutation-groups/group-actions/transitive-action.md)
-
 ## Expansion
 
 Prerequisite: a covering map, defined by evenly covered neighbourhoods (Hatcher, §1.3, p. 56).

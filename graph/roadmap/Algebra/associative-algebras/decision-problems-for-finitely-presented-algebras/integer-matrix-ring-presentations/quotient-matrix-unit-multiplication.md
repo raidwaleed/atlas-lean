@@ -6,11 +6,7 @@ $$
 a_{ij}a_{k\ell}=\begin{cases}a_{i\ell}&\text{if }j=k,\\0&\text{if }j\ne k.\end{cases}
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
+## Informally uses
 
 - [The quotient generators shift the indices of the monomial differences](generator-action-on-monomial-differences.md)
 

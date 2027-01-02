@@ -77,6 +77,7 @@ private theorem exists_sum_eq_zero_of_prod_eq_zero {G κ : Type*}
   · simp at hcoeff
   · intro s _ hs
     simp [hfree s (Finset.nonempty_iff_ne_empty.mpr hs)]
+    grind
   · simp
 
 -- Use the scaled coordinate generators in the group algebra. Their orders divide

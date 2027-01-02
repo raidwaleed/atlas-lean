@@ -19,6 +19,14 @@ $$
 \int_G \overline{\chi_\rho(g)}\,\chi_\sigma(g)\,d\mu(g)=0.
 $$
 
+## Proof sketch
+
+The integral version of Teleman's averaging argument in Lemma 8.16 works as follows for irreducibles:
+for a linear map $A\colon V\to W$, the entrywise Haar average of
+$\sigma(g)A\rho(g)^{-1}$ intertwines the actions. It vanishes for non-isomorphic
+representations and equals $\operatorname{tr}(A)\,\mathrm{id}_V/\dim V$ for $\sigma=\rho$.
+Applying this to rank-one maps gives the two character integrals.
+
 ## Depends on
 
 - [Topological group](../../../Topology/topological-groups/topological-group.md)

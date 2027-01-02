@@ -10,6 +10,7 @@ module
 
 public import Cslib.Computability.Circuit.Boolean.Basic
 public import Cslib.Computability.Circuit.Composition
+public import Cslib.Foundations.Data.BitString
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fin.VecNotation

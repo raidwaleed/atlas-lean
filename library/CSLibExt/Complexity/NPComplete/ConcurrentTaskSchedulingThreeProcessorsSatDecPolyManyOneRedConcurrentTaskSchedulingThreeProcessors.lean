@@ -27,8 +27,10 @@ import MathlibExt.Computability.TuringMachine.Composition
 This module proves `satDec_polyManyOneRed_concurrentTaskSchedulingThreeProcessors`: SAT has a
 polynomial-time many-one reduction to CONCURRENT TASK SCHEDULING ON THREE PROCESSORS. The problem,
 its encoding and its sources are those of
-`CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs`. The reduction is
-derived here, from the library's reduction from SAT to PRECEDENCE CONSTRAINED SCHEDULING.
+`CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs`. The result is due to
+E. L. Lloyd (1981), credited in
+`CSLibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessorsDefs`; the reduction here
+starts from the library's reduction from SAT to PRECEDENCE CONSTRAINED SCHEDULING.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ConcurrentTaskSchedulingThreeProcessors

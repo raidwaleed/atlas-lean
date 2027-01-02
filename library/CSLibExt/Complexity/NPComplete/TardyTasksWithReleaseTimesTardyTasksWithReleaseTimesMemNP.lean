@@ -10,10 +10,9 @@ module
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.TardyTasksWithReleaseTimesDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.List.GetD
@@ -21,9 +20,13 @@ import Mathlib.Data.List.GetD
 /-!
 # Sequencing to minimize tardy tasks with release times belongs to NP
 
-`tardyTasksWithReleaseTimes_mem_NP` uses a certificate that lists at most K exceptions
-and records start and finish times for the other tasks. Those times are bounded by
-the deadlines. The exceptions can run after all the recorded intervals.
+The verifier checks well-formedness and allows at most K exceptions. It checks release times,
+deadlines and non-overlap for the remaining tasks, computing finish times from their starts and
+lengths. After these checks pass, the exceptions can run after all deadlines and releases.
+
+For a well-formed feasible instance, `complete` records the tardy task indices and caps each
+start time at its deadline. The resulting witness takes at most $3n(2n+1)+1$ bits, where $n$ is
+the length of the canonical instance encoding.
 -/
 
 @[expose] public section
@@ -31,73 +34,38 @@ the deadlines. The exceptions can run after all the recorded intervals.
 namespace MetaMathlibExt.Complexity.NPComplete.TardyTasksWithReleaseTimes
 
 open BitstringEncoding
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod size_le_self)
-open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode length_normalizeNat_le)
 
-private abbrev Bits := List Bool
 private abbrev Inst := TardyTasksWithReleaseTimesInstance
-private abbrev Job := ℕ × ℕ × ℕ
-private abbrev Cert := List ℕ × List ℕ × List ℕ × List ℕ
+private abbrev Cert := List ℕ × List ℕ
 
--- The first list contains zero and is closed under successors below the task count.
--- Thus checking all its entries visits every task, even on an untrusted certificate.
 private def Good (i : Inst) (c : Cert) : Prop :=
-  let (ids, late, s, e) := c
-  WellFormed i ∧ late.length ≤ i.2 ∧ 0 ∈ ids ∧
-    (∀ j ∈ ids, j < i.1.length → ∃ k ∈ ids, j + 1 = k) ∧
-    (∀ j ∈ ids, j < i.1.length → j ∉ late →
-      let a := i.1.getD j (0, 0, 0)
-      a.2.1 ≤ s.getD j 0 ∧ s.getD j 0 + a.1 = e.getD j 0 ∧ e.getD j 0 ≤ a.2.2 ∧
-      ∀ k ∈ ids, k < i.1.length → k ∉ late → j ≠ k →
-        e.getD j 0 ≤ s.getD k 0 ∨ e.getD k 0 ≤ s.getD j 0)
+  let job j := i.1.getD j (0, 0, 0)
+  let start j := c.2.getD j 0
+  let finish j := start j + (job j).1
+  WellFormed i ∧ c.1.length ≤ i.2 ∧
+    ∀ j ∈ List.range i.1.length, j ∉ c.1 →
+      (job j).2.1 ≤ start j ∧ finish j ≤ (job j).2.2 ∧
+      ∀ k ∈ List.range i.1.length, k ∉ c.1 → j ≠ k →
+        finish j ≤ start k ∨ finish k ≤ start j
 
-private theorem checkGood : Test fun z : Inst × Cert => Good z.1 z.2 := by
-  have z := Readable.input (Γ := Inst × Cert)
-  have jobs := z.fst.fst
-  have bound := z.fst.snd
-  have ids := z.snd.fst
-  have late := z.snd.snd.fst
-  have s := z.snd.snd.snd.fst
-  have e := z.snd.snd.snd.snd
-  have a : Readable (fun z : (Inst × Cert) × Job => z.2) := Readable.input.snd
-  have wf : Test fun z : Inst × Cert => WellFormed z.1 := by
-    unfold WellFormed
-    refine Test.and (Test.all jobs ?_) ((Test.lt (.const 0) bound).and (Test.le bound jobs.len))
-    exact (Test.lt (.const 0) a.fst).and (Test.lt (.const 0) a.snd.snd)
-  have j : Readable (fun z : (Inst × Cert) × ℕ => z.2) := Readable.input.snd
-  have k : Readable (fun z : ((Inst × Cert) × ℕ) × ℕ => z.2) := Readable.input.snd
-  have valid := Test.lt j jobs.len.lift
-  unfold Good
-  refine wf.and ((Test.le late.len bound).and ((Test.mem (.const 0) ids).and ?_))
-  refine Test.and (Test.all ids (valid.imp (Test.ex ids.lift ?_))) ?_
-  · exact Test.eq (j.lift.add (.const 1)) k
-  have job := jobs.lift.get j (0, 0, 0)
-  have sj := s.lift.get j 0
-  have ej := e.lift.get j 0
-  refine Test.all ids (valid.imp ((Test.mem j late.lift).not.imp ?_))
-  refine (Test.le job.snd.fst sj).and ((Test.eq (sj.add job.fst) ej).and
-    ((Test.le ej job.snd.snd).and ?_))
-  refine Test.all ids.lift ((Test.lt k jobs.len.lift.lift).imp
-    ((Test.mem k late.lift.lift).not.imp ((Test.eq j.lift k).not.imp ?_)))
-  exact (Test.le ej.lift (s.lift.lift.get k 0)).or (Test.le (e.lift.lift.get k 0) sj.lift)
+private instance instDecidableGood (i : Inst) (c : Cert) : Decidable (Good i c) := by
+  unfold Good WellFormed
+  infer_instance
 
-private theorem job_get (i : Inst) (j : Task i) :
-    i.1.getD j.val (0, 0, 0) = (taskLength i j, releaseTime i j, deadline i j) := by
-  rw [List.getD_eq_getElem _ _ j.isLt]
-  rfl
+attribute [local fun_prop] PolyRaw.le
+
+private theorem checkGood : PolyRaw (fun z : Inst × Cert => decide (Good z.1 z.2)) := by
+  simp only [Good, WellFormed, List.decide_forall_mem, Bool.decide_and, Bool.decide_or,
+    decide_implies, dite_eq_ite, ne_eq, ite_not]
+  fun_prop
 
 private theorem sound {i : Inst} {c : Cert} (h : Good i c) :
     WellFormed i ∧ TardyTasksWithReleaseTimesFeasible i := by
-  obtain ⟨ids, late, s, e⟩ := c
-  obtain ⟨hw, hl, hz, hc, hr⟩ := h
-  have cover (n : ℕ) (hn : n ≤ i.1.length) : n ∈ ids := by
-    induction n with
-    | zero => exact hz
-    | succ n ih =>
-      obtain ⟨k, hk, rfl⟩ := hc n (ih (by omega)) hn
-      exact hk
-  have row (j : Task i) (hj : j.val ∉ late) := hr j.val (cover _ j.isLt.le) j.isLt hj
+  obtain ⟨late, s⟩ := c
+  simp only [Good, List.mem_range] at h
+  obtain ⟨hw, hl, row⟩ := h
   have pos (j : Task i) : 0 < taskLength i j := (hw.1 _ (List.get_mem i.1 j)).1
   -- Reserve a slot of width B for each exception, after all deadlines and releases.
   let B := Finset.univ.sup fun j : Task i => deadline i j + releaseTime i j + taskLength i j
@@ -106,16 +74,15 @@ private theorem sound {i : Inst} {c : Cert} (h : Good i c) :
       (Finset.mem_univ j)
   let σ (j : Task i) := if j.val ∈ late then B + j.val * B else s.getD j.val 0
   have early (j : Task i) (hj : j.val ∉ late) :
-      releaseTime i j ≤ σ j ∧ σ j + taskLength i j = e.getD j.val 0 ∧
-      e.getD j.val 0 ≤ deadline i j := by
-    have r := row j hj
-    rw [job_get i j] at r
+      releaseTime i j ≤ σ j ∧ σ j + taskLength i j ≤ deadline i j := by
+    have r := row j.val j.isLt hj
+    rw [List.getD_eq_get i.1 _ j] at r
     rw [show σ j = s.getD j.val 0 from ite_eq_right hj]
-    exact ⟨r.1, r.2.1, r.2.2.1⟩
+    exact ⟨r.1, r.2.1⟩
   have before (j k : Task i) (hj : j.val ∉ late) (hk : k.val ∈ late) :
       σ j + taskLength i j ≤ σ k := by
-    obtain ⟨-, he, hd⟩ := early j hj
-    rw [he, show σ k = B + k.val * B from ite_eq_left hk]
+    rw [show σ k = B + k.val * B from ite_eq_left hk]
+    have := (early j hj).2
     have := big j
     omega
   have slots (j k : Task i) (hj : j.val ∈ late) (hk : k.val ∈ late) (hlt : j.val < k.val) :
@@ -134,9 +101,10 @@ private theorem sound {i : Inst} {c : Cert} (h : Good i c) :
       · exact .inr (slots k j hk hj hlt)
     · exact .inr (before k j hk hj)
     · exact .inl (before j k hj hk)
-    · rw [(early j hj).2.1, (early k hk).2.1]
+    · have r := (row j.val j.isLt hj).2.2 k.val k.isLt hk hval
+      rw [List.getD_eq_get i.1 _ j, List.getD_eq_get i.1 _ k] at r
       simp only [σ, ite_eq_right hj, ite_eq_right hk]
-      exact (row j hj).2.2.2 _ (cover _ k.isLt.le) k.isLt hk hval
+      exact r
   refine ⟨hw, σ, ⟨?_, ?_⟩, ?_, ?_⟩
   · intro j k he
     by_contra hn
@@ -160,36 +128,13 @@ private theorem sound {i : Inst} {c : Cert} (h : Good i c) :
     · intro j hj
       apply List.mem_toFinset.mpr
       by_contra hn
-      obtain ⟨-, he, hd⟩ := early j hn
-      exact (Nat.not_lt_of_ge (he.le.trans hd)) (Finset.mem_filter.mp hj).2
+      exact (Nat.not_lt_of_ge (early j hn).2) (Finset.mem_filter.mp hj).2
     · exact fun _ _ _ _ he => Fin.ext he
 
-private theorem deadline_size {x : Bits} {i : Inst} (hx : bitDecode x = some i) (j : Task i) :
-    (deadline i j).size ≤ x.length + 1 := by
-  obtain ⟨p, r, he, hp, -⟩ := decoded_pair_parts (a := i.1) (b := i.2) hx
-  let width (a : Job) := a.2.2.size - 1
-  have hb : (i.1.map width).sum ≤ p.length := by
-    apply sum_le_of_decode width _ hp
-    rintro b ⟨l, u, d⟩ h
-    obtain ⟨_, _, rfl, -, h'⟩ := decoded_pair_parts h
-    obtain ⟨_, q, rfl, -, hq⟩ := decoded_pair_parts h'
-    have hd : d.size ≤ q.length + 1 := by
-      simpa only [normalizeNat_eq_encode_decode, Option.some.inj hq,
-        BinaryNatEncoding.length_encodeNat] using length_normalizeNat_le q
-    simp only [width, List.length_append]
-    omega
-  have ht : (deadline i j).size - 1 ≤ p.length :=
-    (List.le_sum_of_mem (List.mem_map_of_mem (f := width) (List.get_mem i.1 j))).trans hb
-  rw [he, List.length_append, length_delimit]
-  omega
-
-private theorem table_get {n : ℕ} (u : Fin n → ℕ) (j : Fin n) :
-    (List.ofFn u).getD j.val 0 = u j := by
-  rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
-
-private theorem complete {x : Bits} {i : Inst} (hx : bitDecode x = some i)
-    (hw : WellFormed i) (hf : TardyTasksWithReleaseTimesFeasible i) :
-    ∃ c, Good i c ∧ (bitEncode c).length ≤ 32 * (x.length + 1) ^ 2 := by
+private theorem complete {i : Inst} (hw : WellFormed i)
+    (hf : TardyTasksWithReleaseTimesFeasible i) :
+    ∃ c, Good i c ∧ (bitEncode c).length ≤
+      3 * ((bitEncode i).length * (2 * (bitEncode i).length + 1)) + 1 := by
   obtain ⟨σ, hs, hr, ht⟩ := hf
   let bad := Finset.univ.filter fun j => deadline i j < σ j + taskLength i j
   let late := bad.toList.map Fin.val
@@ -197,57 +142,44 @@ private theorem complete {x : Bits} {i : Inst} (hx : bitDecode x = some i)
     simp [late, bad, Fin.val_inj]
   have hl : late.length ≤ i.2 := by simpa [late, bad] using ht
   let s (j : Task i) := min (σ j) (deadline i j)
-  let e (j : Task i) := min (σ j + taskLength i j) (deadline i j)
   have ontime (j : Task i) (hj : j.val ∉ late) :
-      s j = σ j ∧ e j = σ j + taskLength i j ∧ σ j + taskLength i j ≤ deadline i j := by
+      (List.ofFn s).getD j.val 0 = σ j ∧ σ j + taskLength i j ≤ deadline i j := by
     have hd := Nat.le_of_not_gt (mt (mem j).mpr hj)
-    exact ⟨min_eq_left (by omega), min_eq_left hd, hd⟩
-  let ids := List.range (i.1.length + 1)
-  refine ⟨(ids, late, List.ofFn s, List.ofFn e), ?_, ?_⟩
-  · refine ⟨hw, hl, by simp [ids], ?_, ?_⟩
-    · exact fun j _ hj => ⟨j + 1, List.mem_range.mpr (by omega), rfl⟩
-    intro n _ hn hgood
+    rw [List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
+    exact ⟨min_eq_left ((Nat.le_add_right _ _).trans hd), hd⟩
+  refine ⟨(late, List.ofFn s), ?_, ?_⟩
+  · simp only [Good, List.mem_range]
+    refine ⟨hw, hl, ?_⟩
+    intro n hn hgood
     let j : Task i := ⟨n, hn⟩
-    obtain ⟨sj, ej, dj⟩ := ontime j hgood
-    have gj : i.1.getD n (0, 0, 0) = (taskLength i j, releaseTime i j, deadline i j) :=
-      job_get i j
-    have ts : (List.ofFn s).getD n 0 = σ j := (table_get s j).trans sj
-    have te : (List.ofFn e).getD n 0 = σ j + taskLength i j := (table_get e j).trans ej
-    simp only [gj, ts, te]
-    refine ⟨hr j, by trivial, dj, ?_⟩
-    intro m _ hm hother hne
+    obtain ⟨sj, dj⟩ := ontime j hgood
+    rw [List.getD_eq_get i.1 _ j, sj]
+    refine ⟨hr j, dj, ?_⟩
+    intro m hm hother hne
     let k : Task i := ⟨m, hm⟩
-    obtain ⟨sk, ek, -⟩ := ontime k hother
-    rw [show (List.ofFn s).getD m 0 = σ k from (table_get s k).trans sk,
-      show (List.ofFn e).getD m 0 = σ k + taskLength i k from (table_get e k).trans ek]
+    rw [List.getD_eq_get i.1 _ k, (ontime k hother).1]
     have hdiff : σ j ≠ σ k := fun he => hne (congrArg Fin.val (hs.1 he))
     rcases lt_or_gt_of_ne hdiff with hlt | hlt
     · exact .inl (hs.2 k j hlt)
     · exact .inr (hs.2 j k hlt)
-  · have hn := decoded_fst_list_length_le (as := i.1) (b := i.2) hx
-    have bound (l : List ℕ) (h : l.length ≤ x.length + 1)
-        (hb : ∀ a ∈ l, a.size ≤ x.length + 1) :
-        (bitEncode l).length ≤ 3 * (x.length + 1) ^ 2 := by
-      refine (list_nat_encode_length_le _ _ hb).trans ?_
-      rw [pow_two, ← mul_assoc, mul_comm (3 * _)]
-      exact Nat.mul_le_mul h (by omega)
-    have hi := bound ids (by simpa [ids] using hn) (by
-      intro a ha
-      have := List.mem_range.mp ha
-      exact (size_le_self a).trans (by omega))
-    have hb := bound late (by have := hw.2.2; omega) (by
+  · have hn := (PolyRaw.length_le_encode_list i.1).trans (PolyRaw.length_encode_fst_le i)
+    have bound (l : List ℕ) (h : l.length ≤ i.1.length)
+        (hb : ∀ a ∈ l, (bitEncode a).length ≤ (bitEncode i).length) :=
+      (PolyRaw.length_encode_list_le _ _ hb).trans (Nat.mul_le_mul_right _ (h.trans hn))
+    have h₁ := bound late (hl.trans hw.2.2) (by
       intro a ha
       obtain ⟨j, -, rfl⟩ := List.mem_map.mp ha
-      exact (size_le_self j.val).trans (by omega))
-    have tbl (u : Task i → ℕ) (hu : ∀ j, u j ≤ deadline i j) :=
-      bound (List.ofFn u) (by rw [List.length_ofFn]; omega) (by
-        intro a ha
-        obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-        exact (Nat.size_le_size (hu j)).trans (deadline_size hx j))
-    have h₁ := tbl s (fun _ => min_le_right ..)
-    have h₂ := tbl e (fun _ => min_le_right ..)
-    simp only [length_bitEncode_prod]
-    have : 1 ≤ (x.length + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact (size_le_self j.val).trans (j.isLt.le.trans hn))
+    have h₂ := bound (List.ofFn s) (by simp) (by
+      intro a ha
+      obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
+      refine (PolyRaw.length_encode_nat_mono (min_le_right _ (deadline i j))).trans ?_
+      refine (PolyRaw.length_encode_snd_le (i.1.get j).2).trans ?_
+      refine (PolyRaw.length_encode_snd_le (i.1.get j)).trans ?_
+      exact (PolyRaw.length_encode_mem_le (List.get_mem i.1 j)).trans
+        (PolyRaw.length_encode_fst_le i))
+    simp only [length_bitEncode_prod (late, List.ofFn s)]
     omega
 
 /-- **SEQUENCING TO MINIMIZE TARDY TASKS WITH RELEASE TIMES belongs to NP.** A yes-instance has a
@@ -255,18 +187,19 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem tardyTasksWithReleaseTimes_mem_NP :
     tardyTasksWithReleaseTimesDec ∈ Cslib.Complexity.NP
     := by
-  have n := polyDecodable_nat
-  have l := polyDecodable_list n
-  have hi : PolyDecodable Inst :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod n (polyDecodable_prod n n))) n
-  have hc : PolyDecodable Cert :=
-    polyDecodable_prod l (polyDecodable_prod l (polyDecodable_prod l l))
-  refine DecodedInputTests.mem_NP_of_checks
-    (good := fun i => WellFormed i ∧ TardyTasksWithReleaseTimesFeasible i)
-    (check := Good) hi hc (Polynomial.C 32 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkGood (fun _ _ h => sound h) (fun x i hx hg => ?_)
+  have n := polyCanonical_nat
+  have d := polyDecodable_nat
+  have ci : PolyCanonical Inst :=
+    polyCanonical_prod (polyCanonical_list (polyCanonical_prod n (polyCanonical_prod n n))) n
+  have di : PolyDecodable Inst :=
+    polyDecodable_prod (polyDecodable_list (polyDecodable_prod d (polyDecodable_prod d d))) d
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ TardyTasksWithReleaseTimesFeasible i)
+    ci di (polyCanonical_prod (polyCanonical_list n) (polyCanonical_list n))
+    (polyDecodable_prod (polyDecodable_list d) (polyDecodable_list d))
+    (fun x => ?_) checkGood (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 3 * (Polynomial.X * (Polynomial.C 2 * Polynomial.X + 1)) + 1) (fun i hg => ?_)
   · cases hd : bitDecode (α := Inst) x <;> simp [tardyTasksWithReleaseTimesDec, hd]
-  · obtain ⟨c, hc, hl⟩ := complete hx hg.1 hg.2
-    exact ⟨c, hc, by simpa using hl⟩
+  · obtain ⟨c, hc, hl⟩ := complete hg.1 hg.2
+    exact ⟨c, decide_eq_true hc, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TardyTasksWithReleaseTimes

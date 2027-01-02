@@ -13,6 +13,7 @@ Relations between infinite words accepted by Büchi transducers, and the ω-rati
 - [From regular-language ω-PCP to nonregularity of continuity sets](omega-pcp-to-continuity-set-nonregularity.md)
 - [Equivalence of deterministic Büchi transducers is undecidable](equivalence-of-deterministic-buchi-transducers.md)
 - [Deterministic binary transducer with an end marker](deterministic-transducers-with-an-end-marker.md)
+- [The relation of a deterministic binary transducer with an end marker is rational](relations-of-deterministic-transducers-with-an-end-marker-are-rational.md)
 - [Recognizing the graph of a finite word substitution on two tapes](recognizing-the-graph-of-a-finite-word-substitution-on-two-tapes.md)
 - [Intersection emptiness for two deterministic substitution transducers](intersection-emptiness-for-two-deterministic-substitution-transducers.md)
 - [Intersection emptiness of deterministic transducers reduces to equivalence of deterministic Büchi transducers](intersection-emptiness-reduces-to-buchi-equivalence.md)

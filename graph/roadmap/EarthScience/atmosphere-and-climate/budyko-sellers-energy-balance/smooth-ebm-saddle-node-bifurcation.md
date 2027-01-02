@@ -10,24 +10,13 @@ $$
 
 together with the nondegeneracy condition $\alpha''(T_c) \neq 0$. Since $\alpha(T_c) < 1$, the transversality condition $\partial_Q F(T_c, Q_c) = 1 - \alpha(T_c) > 0$ holds automatically.
 
-Then there is a neighborhood $U \times V$ of $(T_c, Q_c)$ in $\mathbb{R} \times (0, \infty)$ on which the equilibrium set $\{(T, Q) \in U \times V : F(T, Q) = 0\}$ is the graph of a unique $C^2$ function $Q = \phi(T)$ satisfying $\phi(T_c) = Q_c$, $\phi'(T_c) = 0$, and
+Then there is an open interval $U$ centred at $T_c$ such that, with $V = (0, \infty)$, the equilibrium set $\{(T, Q) \in U \times V : F(T, Q) = 0\}$ is the graph of a unique $C^2$ function $Q = \phi(T)$ satisfying $\phi(T_c) = Q_c$, $\phi'(T_c) = 0$, and
 
 $$
 \phi''(T_c) = \frac{Q_c \alpha''(T_c)}{1 - \alpha(T_c)} \neq 0.
 $$
 
-Consequently, for $Q$ on the side of $Q_c$ matching the sign of $\alpha''(T_c)$ there are exactly two equilibria in $U$, one asymptotically stable ($\partial_T F < 0$) and one unstable ($\partial_T F > 0$), while on the opposite side of $Q_c$ there are no equilibria in $U$.
-
-## Depends on
-
-- [Zero-dimensional Budyko–Sellers energy-balance model](zero-dimensional-budyko-sellers-model.md)
-- [Local attraction in a scalar energy-balance model](../stability-of-nonlinear-climate-feedback/local-attraction-in-a-scalar-energy-balance-model.md)
-
-## Proof depends on
-
-- [Zero-dimensional Budyko–Sellers energy-balance model](zero-dimensional-budyko-sellers-model.md)
-- [Local attraction in a scalar energy-balance model](../stability-of-nonlinear-climate-feedback/local-attraction-in-a-scalar-energy-balance-model.md)
-- [Lyapunov's indirect method, instability](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-indirect-method/exists-unstable-of-has-fderiv-at.md)
+Consequently, there is $\epsilon > 0$ such that the following holds whenever $0 < |Q - Q_c| < \epsilon$: for $Q$ on the side of $Q_c$ matching the sign of $\alpha''(T_c)$ there are exactly two equilibria in $U$, one asymptotically stable ($\partial_T F < 0$) and one unstable ($\partial_T F > 0$), while on the opposite side of $Q_c$ there are no equilibria in $U$.
 
 ## Sources
 

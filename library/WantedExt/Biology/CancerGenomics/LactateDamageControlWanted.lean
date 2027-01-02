@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.LactateDamageControl
 public import Domains.Biology.CancerGenomics.LactateDamageControlWeakSolutionEnergyBound
+public import Domains.Biology.CancerGenomics.LactateDamageControlExistsUniqueWeakSolution
 
 /-!
 # Optimal chemotherapy and lactate-targeting controls for a brain tumour model
@@ -43,53 +44,6 @@ open MathlibExt.Analysis.PDE.CylinderSobolev (cylinder)
 @[expose] public section
 
 namespace WantedExt.Biology.CancerGenomics.LactateDamageControlWanted
-
-/-- **Existence and uniqueness of weak solutions of the lactate–damage system** (Cavalleri and
-Miranville, Theorem 2.6 (i)). Let the model `P` satisfy the hypotheses (H1)–(H9)
-(`Model.Hypotheses`), and let `χ = (χ₁, χ₂)` be a control in
-`U = [L²(0, T; H¹(Ω)) ∩ L^∞(Q)] × L^∞(Q)` (`Model.IsControl`) with `χ₂ ≥ 0` almost everywhere in
-`Q`. Then the state system has a weak solution `s` (`Model.IsWeakSolution`, the source's
-Definition 2.5, which includes `0 ≤ σ ≤ M` for some constant `M` and `β(z) ∈ L²(Q)`), and any two
-weak solutions for `χ` have the same tumour density `φ`, lactate `σ`, displacement `u` and damage
-`z` almost everywhere in `Q`.
-
-The hypothesis `χ₂ ≥ 0` is added to the printed wording of Theorem 2.6 (i), "For every `χ ∈ U`,
-the state system admits a unique solution in the sense of Definition 2.5". The lactate bound of
-`Model.IsWeakSolution` asks for some constant `M`; Definition 2.5 reads `0 ≤ σ ≤ M` with
-`M = M(M₀, S*)`.
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), 219–245, arXiv:2503.17049v1,
-Theorem 2.6 (i) and Definition 2.5. -/
-public theorem_wanted existsUnique_weakSolution {d : ℕ} (P : Model d) (hP : P.Hypotheses)
-    (χ : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (hχ : P.IsControl χ)
-    (hχ₂ : ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), 0 ≤ χ.2 y.1 y.2) :
-    (∃ s : State d, P.IsWeakSolution χ s) ∧
-      ∀ s s' : State d, P.IsWeakSolution χ s → P.IsWeakSolution χ s' →
-        ∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)),
-          s.φ y.1 y.2 = s'.φ y.1 y.2 ∧ s.σ y.1 y.2 = s'.σ y.1 y.2 ∧
-            s.u y.1 y.2 = s'.u y.1 y.2 ∧ s.z y.1 y.2 = s'.z y.1 y.2
-
-/-- **Lipschitz dependence of the lactate–damage state on the controls** (Cavalleri and
-Miranville, Theorem 2.6 (iii)). Let the model `P` satisfy the hypotheses (H1)–(H9)
-(`Model.Hypotheses`). For every `R` there is a constant `C` such that, for controls `χ, χ'` with
-`Model.ControlBound R χ`, `Model.ControlBound R χ'`, and `χ₂ ≥ 0`, `χ₂' ≥ 0` almost everywhere in
-`Q`, and weak solutions `s` for `χ` and `s'` for `χ'` (`Model.IsWeakSolution`), each of the norms
-`‖φ - φ'‖_{L^∞(0,T;L²) ∩ L²(0,T;H¹)}`, `‖σ - σ'‖_{L^∞(0,T;L²) ∩ L²(0,T;H¹)}`,
-`‖u - u'‖_{H¹(0,T;H¹)}` and `‖z - z'‖_{L^∞(0,T;L²) ∩ L²(0,T;H¹)}` is at most
-`C ‖χ - χ'‖_{L²(Q)}`, each component norm separately (`Model.DifferenceBound`).
-
-The hypotheses `χ₂ ≥ 0` and `χ₂' ≥ 0` are added to the printed wording of Theorem 2.6 (iii),
-"For every couple of controls `χ, χ̄ ∈ U_R` with associated solutions to the state system".
-
-Source: G. Cavalleri, A. Miranville, *DCDS-B* 32 (2026), 219–245, arXiv:2503.17049v1,
-Theorem 2.6 (iii). -/
-public theorem_wanted weakSolution_lipschitz_dependence {d : ℕ} (P : Model d)
-    (hP : P.Hypotheses) :
-    ∀ R : ℝ, ∃ C : ℝ, ∀ (χ χ' : (ℝ → E d → ℝ) × (ℝ → E d → ℝ)) (s s' : State d),
-      P.ControlBound R χ → P.ControlBound R χ' →
-      (∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), 0 ≤ χ.2 y.1 y.2) →
-      (∀ᵐ y ∂(volume.restrict (cylinder P.T P.dom.carrier)), 0 ≤ χ'.2 y.1 y.2) →
-      P.IsWeakSolution χ s → P.IsWeakSolution χ' s' → P.DifferenceBound C χ χ' s s'
 
 /-- **Existence of optimal chemotherapy and lactate-targeting controls** (Cavalleri and
 Miranville, Theorem 3.1). Let the model `P` satisfy the hypotheses (H1)–(H9)

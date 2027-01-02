@@ -2,6 +2,9 @@
 
 Galton–Watson processes, extinction probabilities, total progeny and the hitting-time theorem, and linear birth–death processes.
 
+Mathematics Subject Classification (MSC2020): 60J80.
+
+- [Branching processes: core results](branching-processes-core-results.md)
 - [Galton–Watson process](galton-watson-process/README.md)
 - [A sharp mean bound for multitype offspring generating functions](multitype-generating-function-bound.md)
 - [Inward derivatives of multitype offspring generating functions at one](multitype-generating-function-derivative.md)
@@ -12,6 +15,7 @@ Galton–Watson processes, extinction probabilities, total progeny and the hitti
 - [Binary offspring instance of Galton--Watson theory](binary-offspring-instance-of-galton-watson-theor/README.md)
 - [Genealogy of the Feller diffusion](genealogy-of-the-feller-diffusion/README.md)
 - [Random trees, coalescents, and superprocess limits](random-trees-coalescents-and-superprocess-limits/README.md)
+- [Branching models in science and computing](branching-models-in-applications/README.md)
 - [Supercritical growth and branching random walks](supercritical-growth-and-branching-random-walks/README.md)
 
 ## Related topics

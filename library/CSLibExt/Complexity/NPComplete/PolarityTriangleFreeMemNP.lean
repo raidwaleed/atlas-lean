@@ -10,15 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.PolarityTriangleFreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinBisectionMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.PartitionIntoTrianglesMemNP
 import CSLibExt.Complexity.NPComplete.TriangleFreeKColorabilityMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.ProdSigma
 
 /-!
 # POLARITY ON TRIANGLE-FREE GRAPHS belongs to NP
@@ -37,15 +34,11 @@ checks are on the entire input, independently of the partition.
 
 namespace MetaMathlibExt.Complexity.NPComplete.PolarityTriangleFree
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MinBisection (listed listed_eq polyListed)
 open PartitionIntoTriangles (graphCheck graphCheck_iff polyGraphCheck)
-open TriangleFreeKColorability (someArc someArc_iff polySomeArc hasTriangle noTriangle_iff
-  polyHasTriangle)
+open TriangleFreeKColorability (hasTriangle noTriangle_iff polyHasTriangle)
 
-private abbrev Bits := List Bool
 private abbrev Edges := List (ℕ × ℕ)
 
 private def Arc (E : Edges) (a b : ℕ) : Prop := (a, b) ∈ E ∨ (b, a) ∈ E
@@ -93,9 +86,9 @@ private theorem sound {n : ℕ} {E : Edges} {W : List ℕ}
           fun m => y.property ⟨m, z.val, eyz⟩, fun m => z.property ⟨m, y.val, eyz.symm⟩,
           rfl, fun e => hne (Subtype.ext (Fin.ext e))⟩⟩
 
-private theorem complete {x : Bits} {n : ℕ} {E : Edges} (hx : bitDecode x = some (n, E))
+private theorem complete {n : ℕ} {E : Edges}
     (hw : PartitionIntoTriangles.WellFormed (n, E)) (hp : IsPolar (Graph (n, E))) :
-    ∃ W : List ℕ, ¬ Conflict E W ∧ (bitEncode W).length ≤ 6 * (x.length + 1) ^ 2 := by
+    ∃ W : List ℕ, ¬ Conflict E W ∧ (bitEncode W).length ≤ (bitEncode (n, E)).length ^ 2 := by
   classical
   obtain ⟨A, hA, hB⟩ := hp
   let ends := E.map Prod.fst ++ E.map Prod.snd
@@ -119,122 +112,72 @@ private theorem complete {x : Bits} {n : ℕ} {E : Edges} (hx : bitDecode x = so
       have e₂ : ((Graph (n, E)).induce Aᶜ).Adj ⟨w, hw'⟩ ⟨v, hv⟩ := hwt
       exact hac (hB _ _ (fun e => huw (congrArg (fun p => p.val.val) e))
         (e₁.reachable.trans e₂.symm.reachable)).2
-  · have hn : n.size ≤ x.length + 1 := by
-      have h := MinimumEquivalentDigraph.size_decodeNat_le (firstFrame x)
-      rw [show decodeNat (firstFrame x) = n from Option.some.inj (decode_pair_fields hx).1] at h
-      have := length_frames x
-      omega
-    have hl : W.length ≤ 2 * x.length := by
+  · have hl : W.length ≤ 2 * (bitEncode E).length := by
       refine List.filter_sublist.length_le.trans ?_
-      simp only [ends, List.length_append, List.length_map, two_mul]
-      exact Nat.add_le_add (decoded_snd_list_length_le hx) (decoded_snd_list_length_le hx)
-    refine (list_nat_encode_length_le W (x.length + 1) ?_).trans ?_
+      simp only [ends, List.length_append, List.length_map, ← two_mul]
+      exact Nat.mul_le_mul_left 2 (PolyRaw.length_le_encode_list E)
+    refine (PolyRaw.length_encode_list_le W (bitEncode n).length ?_).trans ?_
     · intro a ha
       obtain ⟨u, rfl, -⟩ := of_decide_eq_true (List.mem_filter.mp ha).2
-      exact (Nat.size_le_size u.isLt.le).trans hn
-    · nlinarith
+      exact PolyRaw.length_encode_nat_mono u.isLt.le
+    · rw [PolyRaw.length_encode_prod]
+      exact (Nat.mul_le_mul_right _ hl).trans (by nlinarith)
 
-/-! ### Checking the input and certificate on raw bitstrings -/
+private def conflictB (E : Edges) (W : List ℕ) : Bool :=
+  let arcs := E ++ E.map Prod.swap
+  arcs.any fun e => arcs.any fun f =>
+    decide ((e.1, f.1) ∉ arcs ∧
+      ((e.1 ∈ W ∧ e.2 ∈ W ∧ f.1 ∈ W ∧ (e.2, f.1) ∉ arcs) ∨
+        (e.1 ∉ W ∧ e.2 ∉ W ∧ f.1 ∉ W ∧ e.2 = f.2 ∧ e.1 ≠ f.1)))
 
-private def joined (E a b : Bits) : Bool :=
-  someArc E fun u v => decide (decodeNat u = decodeNat a) && decide (decodeNat v = decodeNat b)
+private theorem conflictB_iff (E : Edges) (W : List ℕ) : conflictB E W = true ↔ Conflict E W := by
+  simp only [conflictB, List.any_eq_true, Prod.exists, List.mem_append, List.mem_map_swap,
+    decide_eq_true_eq, Conflict, Arc]
 
-private theorem joined_iff {E : Bits} {es : Edges} (he : bitDecode E = some es) (a b : Bits) :
-    joined E a b = true ↔ Arc es (decodeNat a) (decodeNat b) := by
-  unfold joined
-  rw [someArc_iff (Q := fun u v => u = decodeNat a ∧ v = decodeNat b) he
-    (fun _ _ => by simp)]
-  simp [Arc]
+private def verify (p : PolarityTriangleFreeInstance × List ℕ) : Bool :=
+  let es := bitEncode p.1.2
+  graphCheck (bitEncode p.1.1) es && !hasTriangle es && !conflictB p.1.2 p.2
 
-private def conflictB (E W : Bits) : Bool :=
-  someArc E fun a b => someArc E fun c d =>
-    !joined E a c && ((listed W a && listed W b && listed W c && !joined E b c) ||
-      (!listed W a && !listed W b && !listed W c && decide (decodeNat b = decodeNat d) &&
-        !decide (decodeNat a = decodeNat c)))
-
-private theorem conflictB_iff {E W : Bits} {es : Edges} {ws : List ℕ}
-    (he : bitDecode E = some es) (hw : bitDecode W = some ws) :
-    conflictB E W = true ↔ Conflict es ws := by
-  refine someArc_iff he fun a b => someArc_iff he fun c d => ?_
-  simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true', ← Bool.not_eq_true,
-    joined_iff he, listed_eq hw, decide_eq_true_eq, and_assoc]
-
-private def verify (p : Bits × Bits) : Bool :=
-  let E := afterFrame p.1
-  (bitDecode (α := PolarityTriangleFreeInstance) p.1).isSome &&
-    (bitDecode (α := List ℕ) p.2).isSome && graphCheck (firstFrame p.1) E &&
-    !hasTriangle E && !conflictB E p.2
-
-private theorem verify_iff {x w : Bits} {n : ℕ} {E : Edges} {W : List ℕ}
-    (hx : bitDecode x = some (n, E)) (hw : bitDecode w = some W) :
-    verify (x, w) = true ↔ WellFormed (n, E) ∧ ¬ Conflict E W := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
-    graphCheck_iff he, (Option.some.inj hn : decodeNat (firstFrame x) = n)]
+private theorem verify_iff {n : ℕ} {E : Edges} {W : List ℕ} :
+    verify ((n, E), W) = true ↔ WellFormed (n, E) ∧ ¬ Conflict E W := by
+  have he := bitDecode_bitEncode E
+  simp only [verify, Bool.and_eq_true, graphCheck_iff he, PolyRaw.encode_nat, decode_encodeNat]
   refine and_congr (and_congr_right fun hs => noTriangle_iff (i := (n, E, n)) he hs) ?_
-  rw [Bool.not_eq_true', ← Bool.not_eq_true, conflictB_iff he hw]
+  rw [Bool.not_eq_true', ← Bool.not_eq_true, conflictB_iff]
 
-private theorem polyJoined {E a b : Bits → Bits} (he : IsPolyTime E) (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun s => joined (E s) (a s) (b s) := by
-  unfold joined
-  exact polySomeArc he fun _ _ _ hs hu hv =>
-    combine Bool.and (polyNatEq hu (hs.comp ha)) (polyNatEq hv (hs.comp hb))
-
-private theorem polyConflictB {E W : Bits → Bits} (he : IsPolyTime E) (hw : IsPolyTime W) :
-    IsPolyTime fun s => conflictB (E s) (W s) := by
-  unfold conflictB
-  refine polySomeArc he fun _ _ _ hs ha hb => polySomeArc (hs.comp he) ?_
-  intro t c d ht hc hd
-  have e := ht.comp (hs.comp he)
-  have w := ht.comp (hs.comp hw)
-  have a := ht.comp ha
-  have b := ht.comp hb
-  have ma := polyListed w a
-  have mb := polyListed w b
-  have mc := polyListed w hc
-  exact combine Bool.and (polyNotB (polyJoined e a hc)) (combine Bool.or
-    (combine Bool.and (combine Bool.and (combine Bool.and ma mb) mc) (polyNotB (polyJoined e b hc)))
-    (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (polyNotB ma) (polyNotB mb)) (polyNotB mc)) (polyNatEq b hd))
-      (polyNotB (polyNatEq a hc))))
-
-private theorem polyVerify : IsPolyTime verify := by
-  open StreamScan in
-    have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have hx := polyFirstFrame.comp hu
-    have hw := polyAfterFrame.comp hu
-    have he := hx.comp polyAfterFrame
-    have hi : PolyDecodable PolarityTriangleFreeInstance := polyDecodable_prod polyDecodable_nat
-      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-    have hd := combine Bool.and (hi _ hx) (polyDecodable_list polyDecodable_nat _ hw)
-    have hg := combine Bool.and hd (polyGraphCheck (hx.comp polyFirstFrame) he)
-    have ht := combine Bool.and hg (polyNotB (he.comp polyHasTriangle))
-    apply KeyTheorems.PHCollapse.polyFromRaw (combine Bool.and ht (polyNotB (polyConflictB he hw)))
-    rintro ⟨x, w⟩
-    change verify (unframeBits (firstFrame (delimit (bitEncode x) ++ bitEncode w)),
-      unframeBits (afterFrame (delimit (bitEncode x) ++ bitEncode w))) = _
-    rw [firstFrame_delimit, afterFrame_delimit, unframeBits_encode, unframeBits_encode]
+private theorem polyVerify : PolyRaw verify := by
+  have hg : PolyRaw (fun i : PolarityTriangleFreeInstance =>
+      graphCheck (bitEncode i.1) (bitEncode i.2)) := by
+    refine ⟨_, polyBit (polyGraphCheck polyFirstFrame polyAfterFrame), fun i => ?_⟩
+    simp only [PolyRaw.encode_prod, firstFrame_delimit, afterFrame_delimit, PolyRaw.encode_bool]
+  have ht : PolyRaw (fun E : Edges => hasTriangle (bitEncode E)) :=
+    ⟨_, polyBit polyHasTriangle, fun _ => rfl⟩
+  refine PolyRaw.and_comp (PolyRaw.and_comp (PolyRaw.fst.comp hg)
+    (PolyRaw.not_comp ((PolyRaw.fst.comp PolyRaw.snd).comp ht))) (PolyRaw.not_comp ?_)
+  have hs : PolyRaw (@Prod.swap ℕ ℕ) := PolyRaw.pair PolyRaw.snd PolyRaw.fst
+  simp only [conflictB, ne_eq, Bool.decide_and, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **POLARITY ON TRIANGLE-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem polarityTriangleFree_mem_NP :
     polarityTriangleFreeDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 6 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := PolarityTriangleFreeInstance) x with
-  | none => simp [polarityTriangleFreeDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E⟩ := i
-    simp only [polarityTriangleFreeDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hp⟩
-      obtain ⟨W, hW, hl⟩ := complete hx hw.1 hp
-      exact ⟨bitEncode W, by simpa using hl, (verify_iff hx (bitDecode_bitEncode W)).mpr ⟨hw, hW⟩⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List ℕ) w with
-      | none => simp [verify, hw] at hv
-      | some W =>
-        obtain ⟨hs, hW⟩ := (verify_iff hx hw).mp hv
-        exact ⟨hs, sound hs.1 hW⟩
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ PolarityTriangleFreeFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    ?_ polyVerify ?_ (Polynomial.X ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := PolarityTriangleFreeInstance) x <;>
+      simp [polarityTriangleFreeDec, hx]
+  · rintro ⟨n, E⟩ W hv
+    obtain ⟨hw, hW⟩ := verify_iff.mp hv
+    exact ⟨hw, sound hw.1 hW⟩
+  · rintro ⟨n, E⟩ ⟨hw, hp⟩
+    obtain ⟨W, hW, hl⟩ := complete hw.1 hp
+    exact ⟨W, verify_iff.mpr ⟨hw, hW⟩, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.PolarityTriangleFree

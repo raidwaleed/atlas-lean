@@ -3,6 +3,8 @@
 Cyclic isogenies of prime-power degree and their factorization into chains without backtracking, the counts behind walks in isogeny graphs, the endomorphism from two equal-length paths, and short-cycle exclusion in the supersingular graph.
 
 - [Cyclic isogeny](cyclic-isogeny.md)
+- [Cyclic $N$-isogenies are the quotients by cyclic subgroups of order $N$](cyclic-isogenies-are-quotients-by-cyclic-subgroups.md)
+- [Multiplication by $N$ is not a cyclic isogeny when $N>1$ is prime to the characteristic](multiplication-by-n-is-not-cyclic.md)
 - [Chain of isogenies without backtracking](isogeny-chain-without-backtracking.md)
 - [A cyclic isogeny of prime-power degree is a chain without backtracking](cyclic-prime-power-isogeny-factors-without-backtracking.md)
 - [A chain without backtracking composes to a cyclic isogeny](non-backtracking-chain-composes-to-cyclic-isogeny.md)

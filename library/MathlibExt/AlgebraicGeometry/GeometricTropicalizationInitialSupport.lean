@@ -157,7 +157,7 @@ private lemma initialIdeal_eq_top_of_dominates (I : Ideal (CoordinateRing K n)) 
     rcases eq_or_ne a b with rfl | hab
     · have h : g.coeff a = 1 := Subtype.ext ((hg a).trans (div_self ha.1))
       simp [h]
-    · simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, hab, ↓reduceIte]
+    · simp only [AddMonoidAlgebra.coeff_single, Finsupp.single_apply, eq_comm (a := b), hab, ↓reduceIte]
       apply (IsLocalRing.residue_eq_zero_iff _).mpr
       rw [Valuation.mem_maximalIdeal_iff, hg, map_div₀, div_lt_one₀]
       · exact ha.2 b hab.symm

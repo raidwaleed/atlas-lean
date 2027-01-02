@@ -8,6 +8,9 @@ the generator theorem, and it gives $-\sum_i p_i \log p_i$ for the Bernoulli shi
 which is how Kolmogorov and Sinai proved that the Bernoulli schemes $(\tfrac13, \tfrac13, \tfrac13)$ and
 $(\tfrac12, \tfrac12)$ are not isomorphic.
 
+Mathematics Subject Classification (MSC2020): 28D20, 37A35.
+
+- [Entropy and isomorphism of measure-preserving maps: core results](entropy-and-isomorphism-of-measure-core-results.md)
 - [Measurable partition modulo null sets](is-measurable-partition.md)
 - [Entropy of a finite partition](partition-entropy.md)
 - [Entropy of a partition is nonnegative](partition-entropy-nonneg.md)
@@ -41,7 +44,7 @@ $(\tfrac12, \tfrac12)$ are not isomorphic.
 - [Entropy of the Bernoulli shift relative to the time-zero partition](entropy-rel-time-zero.md)
 - [Lower bound for the entropy of a Bernoulli shift](of-real-le-ks-entropy-shift.md)
 - [Entropy of a Bernoulli shift](ks-entropy-bernoulli-shift.md)
-- [Kolmogorov's non-isomorphism of Bernoulli schemes](not-isomorphic-bernoulli-uniform-three-t.md)
+- [Non-isomorphism of the one-sided uniform Bernoulli shifts on three and two symbols](not-isomorphic-bernoulli-uniform-three-t.md)
 - [Ornstein's isomorphism theorem](ornstein-isomorphism.md)
 - [Circle rotations have entropy zero](ks-entropy-add-circle-rotation-eq-zero.md)
 

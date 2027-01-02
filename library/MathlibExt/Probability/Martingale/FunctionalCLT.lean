@@ -249,7 +249,7 @@ theorem tendstoInDistribution_of_eventually_edist_le
   rw [tendsto_iff_forall_lipschitz_integral_tendsto]
   rintro F ⟨M, hM⟩ ⟨L, hL⟩
   have hYF := (tendsto_iff_forall_lipschitz_integral_tendsto.1 hY.tendsto) F ⟨M, hM⟩ ⟨L, hL⟩
-  simp only [ProbabilityMeasure.coe_mk] at hYF ⊢
+  simp only [Measure.coe_toProbabilityMeasure] at hYF ⊢
   obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure P
   have hYmeas := hY.forall_aemeasurable
   have hint : ∀ (W : Ω → E), AEMeasurable W P → Integrable (fun ω => F (W ω)) P := by
@@ -378,12 +378,12 @@ theorem tendstoInDistribution_skorokhod_of_tight_of_fdd
           (⟨P.map (fun ω => e (Y n ω)), inferInstance⟩ : ProbabilityMeasure _) := by
         intro n
         apply ProbabilityMeasure.toMeasure_injective
-        simp only [ProbabilityMeasure.toMeasure_map, μs, ProbabilityMeasure.coe_mk]
+        simp only [ProbabilityMeasure.toMeasure_map, μs, Measure.coe_toProbabilityMeasure]
         exact AEMeasurable.map_map_of_aemeasurable he.aemeasurable (hY n)
       have h2 : μ.map e =
           (⟨P'.map (fun ω => e (Z ω)), inferInstance⟩ : ProbabilityMeasure _) := by
         apply ProbabilityMeasure.toMeasure_injective
-        simp only [ProbabilityMeasure.toMeasure_map, μ, ProbabilityMeasure.coe_mk]
+        simp only [ProbabilityMeasure.toMeasure_map, μ, Measure.coe_toProbabilityMeasure]
         exact AEMeasurable.map_map_of_aemeasurable he.aemeasurable hZ
       change Tendsto (fun n => (μs n).map e) atTop (𝓝 (μ.map e))
       rw [funext h1, h2]
@@ -957,7 +957,7 @@ theorem martingale_compensatedBernoulli
     have hik : i ≤ k := Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
     exact ((Filtration.stronglyAdapted_natural hsm i).mono (F.mono hik)).sub
       stronglyMeasurable_const
-  refine ⟨hadapt, fun i j hij => ?_⟩
+  refine ⟨hadapt, @fun i j hij => ?_⟩
   induction j, hij using Nat.le_induction with
   | base => rw [condExp_of_stronglyMeasurable (F.le i) (hadapt i) (hSint i)]
   | succ j hij ih =>

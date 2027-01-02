@@ -17,6 +17,6 @@ Two adjacent submodules have a simple quotient over the original ring. What does
 
 ## In Mathlib
 
-- [A cover of submodules is a step with a simple quotient](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/Basic.lean#L122 "covBy_iff_quot_is_simple")
-- [Length under a local change of scalars and the residue-field degree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalRing/Length.lean#L54 "IsLocalRing.length_restrictScalars")
-- [Length after flat local extension of scalars](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/LocalRing/Length.lean#L105 "IsLocalRing.length_baseChange")
+- [A cover of submodules is a step with a simple quotient](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/SimpleModule/Basic.lean#L127 "covBy_iff_quot_is_simple")
+- [Length under a local change of scalars and the residue-field degree](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/LocalRing/Length.lean#L58 "IsLocalRing.length_restrictScalars")
+- [Length after flat local extension of scalars](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/LocalRing/Length.lean#L109 "IsLocalRing.length_baseChange")

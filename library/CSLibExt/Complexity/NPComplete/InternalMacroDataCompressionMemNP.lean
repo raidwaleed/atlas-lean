@@ -12,7 +12,7 @@ public import CSLibExt.Complexity.NPComplete.MacroDataCompressionDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.InternalMacroDataCompressionFixedPointerCost
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
@@ -37,8 +37,8 @@ noncomputable def internalMacroDataCompressionDec :
   | none => false
 
 open InternalMacroDataCompressionFixedPointerCost
-open MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyEncode)
+open MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyEncode)
 open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Computability (decodeNat)
 
@@ -53,40 +53,26 @@ public theorem internalMacroDataCompression_mem_NP :
   have hd : PolyDecodable ExternalMacroDataCompressionInstance :=
     polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list polyDecodable_nat)
       (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  let parse := bitDecode (α := ExternalMacroDataCompressionInstance)
-  let readCost := fun x => (parse x).elim 0 fun i => i.2.2.1
-  let triple := fun x => (parse x).elim (0, [], 0) fun i => (i.1, i.2.1, i.2.2.2)
-  have hCost : IsPolyTime readCost := PolyRaw.decodeElim hc hd
-    ((PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.fst) 0
-  have hTriple : IsPolyTime triple := PolyRaw.decodeElim hc hd
-    (PolyRaw.fst.pair ((PolyRaw.snd.comp PolyRaw.fst).pair
-      ((PolyRaw.snd.comp PolyRaw.snd).comp PolyRaw.snd))) (0, [], 0)
-  -- The empty bit string is not a triple. Use it to reject failed parses and zero costs.
-  let f := fun x => if decide (0 < readCost x) then bitEncode (triple x) else []
-  have hpos : IsPolyTime fun x => decide (0 < readCost x) :=
-    (((PolyRaw.const 0).pair (PolyRaw.of_bits hCost)).comp PolyRaw.natLt).isPolyTime
-  have hf : IsPolyTime f := polyIte hpos (hTriple.comp polyEncode) (polyConst [])
-  have he : internalMacroDataCompressionDec = fun x =>
-      internalMacroDataCompressionFixedPointerCostDec
-        (decodeNat (bitEncode (readCost x))) (f x) := by
-    funext x
+  -- A zero budget rejects failed parses and zero costs while keeping the cost positive.
+  let reject : ℕ × InternalMacroDataCompressionFixedPointerCostInstance := (1, 0, [], 0)
+  let pack := fun i : ExternalMacroDataCompressionInstance =>
+    if 0 < i.2.2.1 then (i.2.2.1, i.1, i.2.1, i.2.2.2) else reject
+  let parse := fun x => (bitDecode x).elim reject pack
+  have hp : PolyRaw parse := PolyRaw.of_bits
+    (PolyRaw.decodeElim hc hd (g := pack) (by unfold pack; fun_prop) reject)
+  have spec (x) : 0 < (parse x).1 ∧ internalMacroDataCompressionDec x =
+      internalMacroDataCompressionFixedPointerCostDec (decodeNat (bitEncode (parse x).1))
+        (bitEncode (parse x).2) := by
     cases hx : bitDecode (α := ExternalMacroDataCompressionInstance) x with
     | none =>
-      simp only [internalMacroDataCompressionDec, hx, f, readCost, parse, Option.elim_none]
-      rfl
+      simp [parse, hx, reject, internalMacroDataCompressionDec,
+        internalMacroDataCompressionFixedPointerCostDec, WellFormed, withCost]
     | some i =>
-      obtain ⟨k, s, h, B⟩ := i
-      by_cases hh : 0 < h
-      · simp [internalMacroDataCompressionDec, internalMacroDataCompressionFixedPointerCostDec,
-          f, readCost, triple, parse, hx, hh, withCost]
-      · simp [internalMacroDataCompressionDec, WellFormed, f, readCost, parse, hx, hh]
-        rfl
-  rw [he]
-  apply mem_NP_of_polyTime_cost (hCost.comp polyEncode) hf
-  intro x i hi
-  by_cases hh : 0 < readCost x
-  · simpa using hh
-  · simp [f, hh] at hi
-    contradiction
+      by_cases hh : 0 < i.2.2.1 <;>
+        simp [parse, hx, pack, hh, reject, internalMacroDataCompressionDec,
+          internalMacroDataCompressionFixedPointerCostDec, WellFormed, withCost]
+  rw [funext fun x => (spec x).2]
+  exact mem_NP_of_polyTime_cost ((hp.comp PolyRaw.fst).isPolyTime.comp polyEncode)
+    ((hp.comp PolyRaw.snd).isPolyTime.comp polyEncode) (fun x _ _ => by simpa using (spec x).1)
 
 end MetaMathlibExt.Complexity.NPComplete.InternalMacroDataCompression

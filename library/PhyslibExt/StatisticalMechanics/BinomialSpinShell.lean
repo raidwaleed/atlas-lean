@@ -67,16 +67,15 @@ energy is attained. Its microcanonical law gives each such configuration mass
 The Gibbs entropy for `kB > 0` is `kB * log (N.choose r)` with natural logarithm and
 `0 log 0 = 0`. At `r = 0` or `r = N` the shell is a singleton with entropy zero. For `r > N`
 the shell is empty, the energy is unattained and no probability mass function is supported
-on the shell. The lower bounds on `N` and `kB` specify the physical setting; neither is
-needed for the identities.
+on the shell. The physical setting takes `N ≥ 1` and `kB > 0`; the identities hold for all
+`N : ℕ` and `kB : ℝ`.
 
 Sources:
 * David Tong, *Statistical Physics*, §1.2 and §1.2.1, equations (1.1)–(1.2): the postulate,
   multiplicity and Boltzmann entropy.
 * Tong, §1.2.3, “An Example: The Two State System”: fixed sites, additive excitation energy
   and the binomial count; §1.3.3, equation (1.30): Gibbs entropy and the uniform-shell case. -/
-public theorem binomialSpinShell (N r : ℕ) (_hN : 1 ≤ N) (ε kB : ℝ) (hε : 0 < ε)
-    (_hkB : 0 < kB) :
+public theorem binomialSpinShell (N r : ℕ) (ε kB : ℝ) (hε : 0 < ε) :
     let E := totalEnergySites (N := N) ε
     let u := (r : ℝ) * ε
     let A := energyShell E u

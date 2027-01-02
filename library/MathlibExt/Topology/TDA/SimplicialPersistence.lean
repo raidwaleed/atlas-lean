@@ -282,11 +282,8 @@ private theorem boundaries_mono {K L : PreAbstractSimplicialComplex V} (h : K �
   Submodule.map_mono (chains_mono h (k + 1))
 
 private theorem cycles_bot (k : ℕ) : cycles (⊥ : PreAbstractSimplicialComplex V) k = ⊥ := by
-  refine eq_bot_iff.2 fun c hc => ?_
-  have hc' := (Submodule.mem_inf.1 hc).1
-  ext s
-  by_contra hs
-  exact (hc' s hs).1
+  refine eq_bot_iff.2 fun c hc => (Submodule.mem_bot _).2 <| funext fun s => ?_
+  exact of_not_not fun hs => (hc.1 s hs).1
 
 /-- The subspace that kills classes at index `j`: the boundaries of `Kⱼ` for `j ≤ m`, and
 everything after `m`. -/
@@ -296,12 +293,9 @@ private noncomputable def deathSpace (K : ℕ → PreAbstractSimplicialComplex V
 
 private theorem deathSpace_mono {K : ℕ → PreAbstractSimplicialComplex V} (hK : Monotone K)
     (m k : ℕ) {j j' : ℕ} (h : j ≤ j') : deathSpace K m k j ≤ deathSpace K m k j' := by
-  unfold deathSpace
-  split_ifs with h1 h2 h2
-  · exact boundaries_mono (hK h) k
-  · exact le_top
-  · omega
-  · exact le_rfl
+  by_cases hj' : j' ≤ m
+  · simpa only [deathSpace, hj', h.trans hj', ↓reduceIte] using boundaries_mono (hK h) k
+  · simp [deathSpace, hj']
 
 private theorem deathSpace_of_le {K : ℕ → PreAbstractSimplicialComplex V} {m k j : ℕ}
     (h : j ≤ m) : deathSpace K m k j = boundaries (K j) k := by
@@ -351,13 +345,10 @@ private theorem finrank_inf_add_le {M : Type*} [AddCommGroup M] [Module (ZMod 2)
     (Module.finrank (ZMod 2) ↥(B₁ ⊓ Z₂) : ℤ) + Module.finrank (ZMod 2) ↥(B₂ ⊓ Z₁) ≤
       Module.finrank (ZMod 2) ↥(B₂ ⊓ Z₂) + Module.finrank (ZMod 2) ↥(B₁ ⊓ Z₁) := by
   have h := Submodule.finrank_sup_add_finrank_inf_eq (B₁ ⊓ Z₂) (B₂ ⊓ Z₁)
-  have hinf : (B₁ ⊓ Z₂) ⊓ (B₂ ⊓ Z₁) = B₁ ⊓ Z₁ :=
-    le_antisymm (le_inf (inf_le_left.trans inf_le_left) (inf_le_right.trans inf_le_right))
-      (le_inf (inf_le_inf_left _ hZ) (inf_le_inf_right _ hB))
+  rw [inf_inf_inf_comm, inf_eq_left.2 hB, inf_eq_right.2 hZ] at h
   have hsup : (B₁ ⊓ Z₂) ⊔ (B₂ ⊓ Z₁) ≤ B₂ ⊓ Z₂ :=
     sup_le (inf_le_inf_right _ hB) (inf_le_inf_left _ hZ)
   have hmono := Submodule.finrank_mono hsup
-  rw [hinf] at h
   omega
 
 private theorem mu_nonneg {K : ℕ → PreAbstractSimplicialComplex V} (hK : Monotone K)
@@ -368,14 +359,6 @@ private theorem mu_nonneg {K : ℕ → PreAbstractSimplicialComplex V} (hK : Mon
   have := finrank_inf_add_le (deathSpace_mono hK m k (Nat.sub_le b 1))
     (cycles_mono (hK (Nat.sub_le a 1)) k)
   linarith
-
-private theorem sum_Ioc_telescope (F : ℕ → ℤ) {j n : ℕ} (h : j ≤ n) :
-    ∑ b ∈ Finset.Ioc j n, (F (b - 1) - F b) = F j - F n := by
-  induction n, h using Nat.le_induction with
-  | base => simp
-  | succ n hjn ih =>
-    rw [Finset.sum_Ioc_succ_top hjn, ih, Nat.add_sub_cancel]
-    ring
 
 private theorem countP_sum {ι : Type*} (P : PersistenceBar → Prop) [DecidablePred P]
     (s : Finset ι) (f : ι → Barcode) :
@@ -397,93 +380,50 @@ theorem barcodeRank_barcode {K : ℕ → PreAbstractSimplicialComplex V} (hK : M
     barcodeRank (barcode K x m k) k (x i) (x j) =
       Module.finrank (ZMod 2) (persistentHomology K k i (j - i)) := by
   classical
-  set P : PersistenceBar → Prop :=
-    fun b => b.degree = k ∧ b.birth ≤ x i ∧ (x j : WithTop ℝ) < b.death with hP
-  have hcount : ∀ a ∈ Finset.Ioc 0 m, ∀ b ∈ Finset.Ioc a (m + 1),
-      Multiset.countP P (barMultiplicity K m k a b •
-        if h : (x a : WithTop ℝ) < (if b ≤ m then (x b : WithTop ℝ) else ⊤) then
-          ({⟨k, x a, if b ≤ m then (x b : WithTop ℝ) else ⊤, h⟩} : Barcode)
-        else 0) = if a ≤ i ∧ j < b then barMultiplicity K m k a b else 0 := by
-    intro a ha b hb
-    rw [Finset.mem_Ioc] at ha hb
-    have hlt : (x a : WithTop ℝ) < (if b ≤ m then (x b : WithTop ℝ) else ⊤) := by
-      split_ifs
-      · exact WithTop.coe_lt_coe.2 (hx hb.1)
-      · exact WithTop.coe_lt_top _
-    simp only [hlt, ↓reduceDIte]
-    rw [Multiset.countP_nsmul, Multiset.countP_eq_card_filter,
-      Multiset.filter_singleton]
-    have hiff : P ⟨k, x a, if b ≤ m then (x b : WithTop ℝ) else ⊤, hlt⟩ ↔ a ≤ i ∧ j < b := by
-      simp only [hP, true_and, hx.le_iff_le]
-      refine and_congr_right fun _ => ?_
-      split_ifs with hbm
-      · rw [WithTop.coe_lt_coe, hx.lt_iff_lt]
-      · exact iff_of_true (WithTop.coe_lt_top _) (by omega)
-    by_cases hc : a ≤ i ∧ j < b
-    · have hp := hiff.2 hc
-      simp only [hp, hc, and_self, ↓reduceIte, Multiset.card_singleton, mul_one]
-    · have hp : ¬P ⟨k, x a, if b ≤ m then (x b : WithTop ℝ) else ⊤, hlt⟩ :=
-        fun h => hc (hiff.1 h)
-      simp only [hp, hc, ↓reduceIte, Multiset.empty_eq_zero, Multiset.card_zero, mul_zero]
-  have hsum : barcodeRank (barcode K x m k) k (x i) (x j) =
-      ∑ a ∈ Finset.Ioc 0 m, ∑ b ∈ Finset.Ioc a (m + 1),
-        if a ≤ i ∧ j < b then barMultiplicity K m k a b else 0 := by
-    unfold barcodeRank barcode
-    rw [← Multiset.countP_eq_card_filter, countP_sum]
-    refine Finset.sum_congr rfl fun a ha => ?_
-    rw [countP_sum]
-    exact Finset.sum_congr rfl fun b hb => hcount a ha b hb
-  have hinner : ∀ a ∈ Finset.Ioc 0 m,
-      (∑ b ∈ Finset.Ioc a (m + 1), if a ≤ i ∧ j < b then barMultiplicity K m k a b else 0) =
-        if a ≤ i then ∑ b ∈ Finset.Ioc j (m + 1), barMultiplicity K m k a b else 0 := by
-    intro a _
-    split_ifs with hai
-    · rw [Finset.sum_ite, Finset.sum_const_zero, add_zero]
-      refine Finset.sum_congr ?_ fun _ _ => rfl
-      ext b
-      simp only [Finset.mem_filter, Finset.mem_Ioc]
+  trans ∑ a ∈ Finset.Ioc 0 i, ∑ b ∈ Finset.Ioc j (m + 1), barMultiplicity K m k a b
+  · -- Filter birth and death indices together: the surviving pairs form a rectangle.
+    have hfilt : ((Finset.Ioc 0 m).sigma fun a => Finset.Ioc a (m + 1)).filter
+        (fun p => p.1 ≤ i ∧ j < p.2) = (Finset.Ioc 0 i).sigma fun _ => Finset.Ioc j (m + 1) := by
+      ext ⟨a, b⟩
+      simp only [Finset.mem_filter, Finset.mem_sigma, Finset.mem_Ioc]
       omega
-    · exact Finset.sum_eq_zero fun b _ => by simp [hai]
-  rw [hsum, Finset.sum_congr rfl hinner, Finset.sum_ite, Finset.sum_const_zero, add_zero]
-  have hfilt : (Finset.Ioc 0 m).filter (· ≤ i) = Finset.Ioc 0 i := by
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_Ioc]
-    omega
-  rw [hfilt]
-  have hz : ∀ a ∈ Finset.Ioc 0 i, ∀ b ∈ Finset.Ioc j (m + 1),
-      (barMultiplicity K m k a b : ℤ) =
-        pb K m k a (b - 1) - pb K m k a b - pb K m k (a - 1) (b - 1) + pb K m k (a - 1) b := by
-    intro a ha b hb
-    rw [Finset.mem_Ioc] at ha hb
-    rw [barMultiplicity_eq, Int.toNat_of_nonneg (mu_nonneg hK m k (by omega))]
-  have htop : ∀ a, pb K m k a (m + 1) = 0 := fun a => by simp [pb]
+    have beforeDeath (a b : ℕ) (ha : a ≤ m) :
+        (x a : WithTop ℝ) < (if b ≤ m then (x b : WithTop ℝ) else ⊤) ↔ a < b := by
+      split_ifs with hb
+      · rw [WithTop.coe_lt_coe, hx.lt_iff_lt]
+      · exact iff_of_true (WithTop.coe_lt_top _) (ha.trans_lt (lt_of_not_ge hb))
+    unfold barcodeRank barcode
+    rw [← Multiset.countP_eq_card_filter, Finset.sum_sigma', countP_sum, Finset.sum_sigma',
+      ← hfilt, Finset.sum_filter]
+    refine Finset.sum_congr rfl ?_
+    rintro ⟨a, b⟩ hab
+    simp only [Finset.mem_sigma, Finset.mem_Ioc] at hab
+    rw [dite_eq_left ((beforeDeath a b hab.1.2).2 hab.2.1), Multiset.countP_nsmul,
+      Multiset.countP_eq_card_filter, Multiset.filter_singleton]
+    simp only [true_and, hx.le_iff_le, beforeDeath j b hjm]
+    split <;> simp
+  -- Telescope in both indices, using the zero values at birth 0 and death m + 1.
   have hbot : pb K m k 0 j = 0 := by
     rw [pb_eq K m k (Nat.zero_le j), h0, cycles_bot]
     simp
-  have hmain : ((∑ a ∈ Finset.Ioc 0 i, ∑ b ∈ Finset.Ioc j (m + 1),
-      barMultiplicity K m k a b : ℕ) : ℤ) = pb K m k i j := by
-    push_cast
-    rw [Finset.sum_congr rfl fun a ha => Finset.sum_congr rfl fun b hb => hz a ha b hb]
-    have hin : ∀ a ∈ Finset.Ioc 0 i,
-        ∑ b ∈ Finset.Ioc j (m + 1),
-          (pb K m k a (b - 1) - pb K m k a b - pb K m k (a - 1) (b - 1) + pb K m k (a - 1) b) =
-        pb K m k a j - pb K m k (a - 1) j := by
-      intro a _
-      have := sum_Ioc_telescope (fun b => pb K m k a b - pb K m k (a - 1) b) (by omega : j ≤ m + 1)
-      simp only [htop, sub_zero] at this
-      rw [← this]
-      exact Finset.sum_congr rfl fun b _ => by ring
-    rw [Finset.sum_congr rfl hin]
-    have := sum_Ioc_telescope (fun a => pb K m k a j) (Nat.zero_le i)
-    have hneg : ∑ a ∈ Finset.Ioc 0 i, (pb K m k a j - pb K m k (a - 1) j) =
-        -∑ a ∈ Finset.Ioc 0 i, (pb K m k (a - 1) j - pb K m k a j) := by
-      rw [← Finset.sum_neg_distrib]
-      exact Finset.sum_congr rfl fun _ _ => by ring
-    rw [hneg, this, hbot]
-    ring
-  have hpb : pb K m k i j = Module.finrank (ZMod 2) (persistentHomology K k i (j - i)) := by
-    simp [pb, hjm]
-  exact_mod_cast hmain.trans hpb
+  have htop : ∀ a, pb K m k a (m + 1) = 0 := fun a => by simp [pb]
+  simp_rw [← Finset.Ico_add_one_add_one_eq_Ioc, ← Finset.sum_Ico_add']
+  have hbirth := Finset.sum_Ico_sub (fun a => pb K m k a j) (Nat.zero_le i)
+  rw [hbot, sub_zero] at hbirth
+  apply Nat.cast_injective (R := ℤ)
+  push_cast
+  refine Eq.trans ?_ (hbirth.trans (by simp [pb, hjm]))
+  refine Finset.sum_congr rfl fun a ha => ?_
+  have hdeath := Finset.sum_Ico_sub (fun b => pb K m k a b - pb K m k (a + 1) b)
+    (hjm.trans (Nat.le_succ m))
+  simp only [htop, sub_zero, zero_sub, neg_sub] at hdeath
+  rw [← hdeath]
+  refine Finset.sum_congr rfl fun b hb => ?_
+  rw [Finset.mem_Ico] at ha hb
+  have hab : a + 1 < b + 1 := Nat.succ_lt_succ ((ha.2.trans_le hij).trans_le hb.1)
+  rw [barMultiplicity_eq, Int.toNat_of_nonneg (mu_nonneg hK m k hab)]
+  simp only [Nat.add_sub_cancel]
+  ring
 
 /-- **Betti numbers count the bars containing a filtration value.** Let `K` be a monotone
 family of simplicial complexes on a finite vertex type with `K 0 = ⊥`, let `x : ℕ → ℝ` be

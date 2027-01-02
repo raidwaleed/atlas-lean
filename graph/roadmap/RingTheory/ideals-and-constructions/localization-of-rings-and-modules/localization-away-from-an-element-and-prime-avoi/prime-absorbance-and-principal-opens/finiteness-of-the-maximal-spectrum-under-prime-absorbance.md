@@ -1,6 +1,6 @@
 # Finiteness of the maximal spectrum under prime absorbance
 
-Let $R$ be a commutative ring with $1\ne 0$. Suppose $R$ has prime absorbance: for every prime ideal $\mathfrak p$ and every family of prime ideals $(\mathfrak q_i)_{i\in I}$, possibly infinite,
+Let $R$ be a commutative ring with $1\ne 0$. Suppose $R$ has [prime absorbance](absorbing-prime-intersections.md): for every [prime ideal](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md) $\mathfrak p$ and every family of prime ideals $(\mathfrak q_i)_{i\in I}$, possibly infinite,
 
 $$
 \bigcap_{i\in I}\mathfrak q_i\subseteq\mathfrak p
@@ -8,21 +8,13 @@ $$
 \mathfrak q_i\subseteq\mathfrak p\text{ for some }i\in I.
 $$
 
-Then $\operatorname{Max}(R)$, the set of maximal ideals of $R$, is finite. The conclusion concerns maximal ideals, not all prime ideals.
+Then $\operatorname{Max}(R)$, the set of [maximal ideals](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md) of $R$, is finite. The conclusion concerns maximal ideals, not all prime ideals.
 
-## Depends on
+The same holds for the zero ring, which has no prime ideals and no maximal ideals.
 
-- [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
-- [Maximal ideal of a commutative ring](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal.md)
-- [Ideal of a ring](../../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Prime ideal of a commutative ring](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/prime-ideal.md)
+## Proof sketch
 
-## Proof depends on
-
-- [Every maximal ideal of a commutative ring is prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
-- [When the primes below each prime form a principal open](principal-open-generizations.md), applied to the primes contained in each maximal ideal $\mathfrak m$. The only maximal ideal among them is $\mathfrak m$ itself.
-- [Quasicompactness of the maximal ideal subspace](quasicompactness-of-the-maximal-ideal-subspace.md)
-- [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md), for the cover of $\operatorname{Max}(R)$ by these relatively open singletons.
+For $R\ne0$ give $\operatorname{Max}(R)$ the subspace topology from $\operatorname{Spec}(R)$; [every maximal ideal is prime](../../../../commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/maximal-ideal-is-prime.md). Let $\mathfrak m$ be a maximal ideal. Since $R$ has prime absorbance, by [When the primes below each prime form a principal open](principal-open-generizations.md) the prime ideals contained in $\mathfrak m$ form a principal open subset of $\operatorname{Spec}(R)$. The only maximal ideal among them is $\mathfrak m$ itself, so $\{\mathfrak m\}$ is relatively open in $\operatorname{Max}(R)$. These singletons cover $\operatorname{Max}(R)$, which is quasicompact by [Quasicompactness of the maximal ideal subspace](quasicompactness-of-the-maximal-ideal-subspace.md). So finitely many of them cover it, and $\operatorname{Max}(R)$ is finite; see [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md).
 
 ## Sources
 

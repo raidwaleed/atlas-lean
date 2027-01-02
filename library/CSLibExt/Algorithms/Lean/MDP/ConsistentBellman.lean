@@ -72,31 +72,12 @@ variable {M : MDP S A ℝ} {γ : ℝ}
 -- The consistent operator contracts by `γ` in the sup metric.
 theorem consistentBellman_contracting (hM : M.Stochastic) (hγ0 : 0 ≤ γ) (hγ1 : γ < 1) :
     ContractingWith γ.toNNReal (consistentBellman M γ) := by
-  refine ⟨Real.toNNReal_lt_one.2 hγ1, LipschitzWith.of_dist_le_mul fun Q Q' => ?_⟩
-  rw [Real.coe_toNNReal γ hγ0, dist_pi_le_iff (by positivity)]
-  rintro ⟨s, a⟩
-  rw [Real.dist_eq]
-  have h : ∀ p, |Q p - Q' p| ≤ dist Q Q' := fun p => by
-    rw [← Real.dist_eq]; exact dist_le_pi_dist Q Q' p
-  have hterm : ∀ s', |(if s' = s then Q (s, a) else qMax Q s') -
-      (if s' = s then Q' (s, a) else qMax Q' s')| ≤ dist Q Q' := fun s' => by
-    split_ifs
-    · exact h (s, a)
-    · exact abs_qMax_sub_le h s'
-  have e : consistentBellman M γ Q (s, a) - consistentBellman M γ Q' (s, a) =
-      γ * ∑ s', M.prob s a s' * ((if s' = s then Q (s, a) else qMax Q s') -
-        (if s' = s then Q' (s, a) else qMax Q' s')) := by
-    simp only [consistentBellman, mul_sub, Finset.sum_sub_distrib]
-    ring
-  rw [e, abs_mul, abs_of_nonneg hγ0]
-  refine mul_le_mul_of_nonneg_left ?_ hγ0
-  calc |∑ s', M.prob s a s' * ((if s' = s then Q (s, a) else qMax Q s') -
-        (if s' = s then Q' (s, a) else qMax Q' s'))|
-      ≤ ∑ s', M.prob s a s' * dist Q Q' := by
-        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun s' _ => ?_)
-        rw [abs_mul, abs_of_nonneg (hM.1 s a s')]
-        exact mul_le_mul_of_nonneg_left (hterm s') (hM.1 s a s')
-    _ = dist Q Q' := by rw [← Finset.sum_mul, hM.2 s a, one_mul]
+  refine contractingWith_of_abs_le hγ0 hγ1 fun Q Q' d h p => abs_qValue_sub_le hM hγ0
+    (V := fun s' => if s' = p.1 then Q p else qMax Q s')
+    (W := fun s' => if s' = p.1 then Q' p else qMax Q' s') (fun s' => ?_) p.1 p.2
+  split_ifs
+  · exact h p
+  · exact abs_qMax_sub_le h s'
 
 -- The fixed point `Q_C` of the consistent operator.
 @[nolint docBlame]
@@ -129,12 +110,9 @@ private noncomputable def candidate : S × A → ℝ := fun p =>
 omit [DecidableEq S] in
 private theorem candidate_le (s : S) (a : A) :
     candidate hM hγ0 hγ1 (s, a) ≤ optimalValue M γ hM hγ0 hγ1 s := by
-  have hc := one_sub_mul_prob_pos hM hγ0 hγ1 s a
-  have hq := optimalQ_le_optimalValue hM hγ0 hγ1 s a
-  have : (optimalQ M γ hM hγ0 hγ1 (s, a) - optimalValue M γ hM hγ0 hγ1 s) /
-      (1 - γ * M.prob s a s) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by linarith) hc.le
-  simp only [candidate]
-  linarith
+  exact add_le_of_nonpos_right (div_nonpos_of_nonpos_of_nonneg
+    (sub_nonpos.2 (optimalQ_le_optimalValue hM hγ0 hγ1 s a))
+    (one_sub_mul_prob_pos hM hγ0 hγ1 s a).le)
 
 omit [DecidableEq S] in
 private theorem qMax_candidate : qMax (candidate hM hγ0 hγ1) = optimalValue M γ hM hγ0 hγ1 := by
@@ -152,36 +130,19 @@ private theorem qMax_candidate : qMax (candidate hM hγ0 hγ1) = optimalValue M 
 
 private theorem consistentBellman_candidate :
     consistentBellman M γ (candidate hM hγ0 hγ1) = candidate hM hγ0 hγ1 := by
-  funext p
-  obtain ⟨s, a⟩ := p
+  funext ⟨s, a⟩
+  have hc := (one_sub_mul_prob_pos hM hγ0 hγ1 s a).ne'
+  -- Only the transition back to `s` differs from the update using `V`.
   set V := optimalValue M γ hM hγ0 hγ1
-  set Q := optimalQ M γ hM hγ0 hγ1
-  set c := 1 - γ * M.prob s a s
-  have hc := one_sub_mul_prob_pos hM hγ0 hγ1 s a
-  have hQ : Q (s, a) = M.reward s a + γ * ∑ s', M.prob s a s' * V s' :=
-    optimalQ_eq_qValue hM hγ0 hγ1 s a
-  have hmax := qMax_candidate hM hγ0 hγ1
-  -- the sum splits into the term `s' = s` and the others, all against `V` but for the first
-  have hsum : ∑ s', M.prob s a s' *
-      (if s' = s then candidate hM hγ0 hγ1 (s, a) else qMax (candidate hM hγ0 hγ1) s') =
+  have hsum : ∑ s', M.prob s a s' * (if s' = s then candidate hM hγ0 hγ1 (s, a) else V s') =
       ∑ s', M.prob s a s' * V s' + M.prob s a s * (candidate hM hγ0 hγ1 (s, a) - V s) := by
-    rw [hmax]
-    have : ∀ s', M.prob s a s' * (if s' = s then candidate hM hγ0 hγ1 (s, a) else V s') =
-        M.prob s a s' * V s' +
-          (if s' = s then M.prob s a s * (candidate hM hγ0 hγ1 (s, a) - V s) else 0) := by
-      intro s'
-      split_ifs with h
-      · subst h; ring
-      · ring
-    rw [Finset.sum_congr rfl fun s' _ => this s', Finset.sum_add_distrib, Finset.sum_ite_eq']
-    simp only [Finset.mem_univ, ↓reduceIte]
-  simp only [consistentBellman]
-  rw [hsum]
-  have hcand : candidate hM hγ0 hγ1 (s, a) = V s + (Q (s, a) - V s) / c := rfl
-  rw [hcand, mul_add, ← add_assoc, ← hQ, add_sub_cancel_left]
-  have hc' : c ≠ 0 := hc.ne'
+    rw [← sub_eq_iff_eq_add', ← Finset.sum_sub_distrib, Finset.sum_eq_single s
+      (fun b _ hb => by simp [hb]) (by simp)]
+    simp [mul_sub]
+  simp only [consistentBellman, qMax_candidate]
+  rw [hsum, mul_add, ← add_assoc, ← qValue, ← optimalQ_eq_qValue hM hγ0 hγ1]
+  simp only [candidate]
   field_simp
-  simp only [c]
   ring
 
 /-- **The consistent Bellman operator increases action gaps.** Let $M$ be a Markov decision process
@@ -223,31 +184,26 @@ theorem consistentBellman_spec :
   have hc := consistentBellman_contracting hM hγ0 hγ1
   have heq : candidate hM hγ0 hγ1 = consistentQ M γ hM hγ0 hγ1 :=
     ContractingWith.fixedPoint_unique hc (consistentBellman_candidate hM hγ0 hγ1)
-  have hformula : ∀ s a, consistentQ M γ hM hγ0 hγ1 (s, a) - optimalValue M γ hM hγ0 hγ1 s =
+  have hpos := one_sub_mul_prob_pos hM hγ0 hγ1
+  have hle (s a) : 1 - γ * M.prob s a s ≤ 1 := by linarith [mul_nonneg hγ0 (hM.1 s a s)]
+  have hformula (s a) : consistentQ M γ hM hγ0 hγ1 (s, a) - optimalValue M γ hM hγ0 hγ1 s =
       (optimalQ M γ hM hγ0 hγ1 (s, a) - optimalValue M γ hM hγ0 hγ1 s) /
-        (1 - γ * M.prob s a s) := fun s a => by
+        (1 - γ * M.prob s a s) := by
     rw [← heq]
-    simp only [candidate]
-    ring
+    exact add_sub_cancel_left _ _
   refine ⟨hc, ContractingWith.fixedPoint_isFixedPt hc,
     fun Q h => ContractingWith.fixedPoint_unique hc h,
-    fun s a => ⟨one_sub_mul_prob_pos hM hγ0 hγ1 s a,
-      by linarith [mul_nonneg hγ0 (hM.1 s a s)], hformula s a⟩,
-    heq ▸ qMax_candidate hM hγ0 hγ1, fun s a => ?_, fun s a => ?_⟩
-  · have hpos := one_sub_mul_prob_pos hM hγ0 hγ1 s a
-    rw [← sub_eq_zero, hformula s a, div_eq_zero_iff, or_iff_left hpos.ne', sub_eq_zero]
-  · have hpos := one_sub_mul_prob_pos hM hγ0 hγ1 s a
-    have hq := optimalQ_le_optimalValue hM hγ0 hγ1 s a
+    fun s a => ⟨hpos s a, hle s a, hformula s a⟩, heq ▸ qMax_candidate hM hγ0 hγ1,
+    fun s a => ?_, fun s a => ?_⟩
+  · rw [← sub_eq_zero, hformula s a, div_eq_zero_iff, or_iff_left (hpos s a).ne', sub_eq_zero]
+  · have hq := optimalQ_le_optimalValue hM hγ0 hγ1 s a
     have hf := hformula s a
-    have hle : 1 - γ * M.prob s a s ≤ 1 := by
-      have := mul_nonneg hγ0 (hM.1 s a s)
-      linarith
     -- `(Q* - V*) / c ≤ Q* - V*` since `Q* - V* ≤ 0` and `0 < c ≤ 1`
     have hdiv : (optimalQ M γ hM hγ0 hγ1 (s, a) - optimalValue M γ hM hγ0 hγ1 s) /
         (1 - γ * M.prob s a s) ≤
           optimalQ M γ hM hγ0 hγ1 (s, a) - optimalValue M γ hM hγ0 hγ1 s := by
-      rw [div_le_iff₀ hpos]
-      nlinarith
+      rw [div_le_iff₀ (hpos s a)]
+      nlinarith [hle s a]
     linarith
 
 end Cslib.Algorithms.Lean.MarkovDecision

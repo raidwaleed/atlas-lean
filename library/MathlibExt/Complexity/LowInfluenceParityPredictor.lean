@@ -77,7 +77,7 @@ theorem low_influence_parity_predictor {n : ℕ} (f : BoolCube n → ℝ)
       (∑ S with S.card ≤ k ∧ ¬S ⊆ J, a S^2) + ∑ S with 8*I < (S.card:ℝ), a S^2 := by
     simp only [boolVariance_eq_sum_sq,sum_filter]
     rw [show K = univ.filter (fun S => S.Nonempty ∧ S.card ≤ k ∧ S ⊆ J) by
-      ext S; simp [K,Finset.nonempty_iff_ne_empty,and_comm], sum_filter]
+      ext S; simp [K,Finset.ne_empty_iff_nonempty,and_comm], sum_filter]
     simp only [← sum_add_distrib]; apply sum_le_sum; intro S _
     have nneg : 0 ≤ a S ^ 2 := sq_nonneg _
     have imp : ¬ S.card ≤ k → 8*I < (S.card:ℝ) := fun h =>
@@ -97,7 +97,7 @@ theorem low_influence_parity_predictor {n : ℕ} (f : BoolCube n → ℝ)
       (pow_le_pow_left₀ (by positivity) bound k)
   have upper := (sum_le_sum (fun U hU => maxi U hU)).trans_eq (sum_const _)
   simp only [nsmul_eq_mul] at upper
-  refine ⟨S,nonempty_iff_ne_empty.mpr (mem_erase.mp hS).1,
+  refine ⟨S,ne_empty_iff_nonempty.mp (mem_erase.mp hS).1,
     (mem_filter.mp (mem_erase.mp hS).2).2,?_,?_⟩
   · change 1 ≤ _ * a S^2; linarith [mul_le_mul_of_nonneg_right c (sq_nonneg (a S))]
   · have dist := boolDist_cubeChi_eq hf S

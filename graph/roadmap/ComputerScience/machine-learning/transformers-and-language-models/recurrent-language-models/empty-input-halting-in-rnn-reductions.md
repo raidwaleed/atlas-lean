@@ -4,6 +4,10 @@ Given the finite transition table of a deterministic single-tape Turing machine 
 
 Here a table is a [code for a single-tape machine](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/code.md): states and tape symbols are natural numbers, the start state is $0$, the blank is $0$, and a pair of a state and a symbol without an entry halts the machine. Undecidable means that the set of codes whose [machine](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/machine.md) [halts](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md) on the empty word is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), where codes are encoded through their tables.
 
+## Proof sketch
+
+Use the effective translation from a fixed machine and a variable input word to a machine started on the empty word. Compile the word into a finite sequence of states that writes it, restores the head to the original input position and enters the simulated start state. This preserves halting, including for the empty word. Chen et al. take empty-input halting as their starting problem.
+
 ## Depends on
 
 - [Codes for single-tape machines](../../../../TheoryOfComputation/turing-machines/universal-machines/codes-for-single-tape-turing-machines/code.md)

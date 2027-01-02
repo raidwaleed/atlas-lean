@@ -12,7 +12,7 @@ where the input affinities $p_{ij}$ have an effective neighborhood size (graph c
 
 **NESS stability scores.** To choose the connectivity parameter, run the embedding $N$ times from random initializations, record for each pair $(j,l)$ the number $K[j,l]$ of runs in which $l$ is among the $k$ nearest embedded neighbors of $j$, and symmetrize $K\leftarrow\max(K,K^\top)$. The local stability of cell $j$ is the $\lambda$-quantile ($\lambda=0.75$ by default) of $\{K[j,l]/N:K[j,l]>0\}$, and the global stability is the mean of the local scores; the connectivity is tuned to make the embedding stable across runs.
 
-## Expansion
+## Proof sketch
 
 With only $O(1)$ attractive neighbors per point, the attraction term of $C^*$ is local while the normalization of $q_{ij}$ acts as a repulsion among all $n^2$ pairs. Heuristically, if the embedding grows like $n^\tau$ with $\tau<1$, consecutive points cannot all stay at the spacing $\asymp n^{\tau-1}$ of a uniform scaled circle without the repulsion term outweighing the gain from attraction, so, under the scaling hypothesis, an optimal embedding must place some neighbors at much larger distances than others: the distortion diverges. Increasing the connectivity with $n$ removes the mechanism. In data, the fragmentation observed empirically shows up as low stability across random initializations.
 

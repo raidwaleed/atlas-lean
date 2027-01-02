@@ -20,3 +20,4 @@ Flagship mathematical results and companion definitions in dynamic programming a
 - [Coleman monotone Euler-operator equilibrium](coleman-monotone-euler-operator.md)
 - [Uzawa two-sector optimal growth](uzawa-two-sector-optimal-growth.md)
 - [Lucas-Stokey optimal growth with recursive preferences](lucas-stokey-recursive-utility-growth.md)
+- [Logarithmic Brock–Mirman model with Cobb–Douglas technology and full depreciation](logarithmic-brock-mirman-model.md)

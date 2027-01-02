@@ -18,7 +18,7 @@ $$Z_l^{T} \mid Y_1, \dots, Y_K \sim \mathrm{MVN}\!\left(P^{-1} b_l,\ P^{-1}\righ
 
 and the factors $Z_1, \dots, Z_d$ are a posteriori independent. Plugging in maximum-marginal-likelihood estimates of $W_k$, $\sigma_k^2$ and $\gamma$ gives the low-dimensional representation $\hat Z_l^{T} = P^{-1} b_l$. With a single modality ($K = 1$) this reduces to spatial PCA of one data matrix.
 
-## Expansion
+## Proof sketch
 
 Because $W_k^{T}W_k = I_d$, the weighted log-likelihood $-\sum_k \frac{\alpha_k}{2\sigma_k^2}\|Y_k - W_k Z\|_F^2$ is, up to constants, $\sum_l \bigl[-\tfrac12 \sum_k \frac{\alpha_k}{\sigma_k^2}\|Z_l\|^2 + Z_l \cdot \sum_k \frac{\alpha_k}{\sigma_k^2} Y_k^{T} w_{kl}\bigr]$. It separates over factors and is quadratic in each $Z_l$, so combining with the product Gaussian prior, whose log-density $-\tfrac12 \sum_l Z_l \Sigma^{-1} Z_l^{T}$ also separates over factors, and completing the square gives precision $P$ and mean $P^{-1}b_l$, with a posterior that factorises over $l$. Orthonormal loadings separate only the likelihood: with marginal $\mathrm{MVN}(0,\Sigma)$ rows that are dependent (for one spot, two factors and $Z_1 = Z_2 \sim N(0,1)$) the posterior is supported on the diagonal and is not this product, so the independence of the rows in the prior is needed. The posterior mean is a spatial smoothing of the modality-weighted projections $Y_k^{T}w_{kl}$: since $P^{-1} = \Sigma(I + c\,\Sigma)^{-1}$ with $c = \sum_k \alpha_k/\sigma_k^2$, noisier modalities (large $\sigma_k^2$) are shrunk more strongly toward the spatial prior. A shared $\Sigma$ across factors also admits a closed-form maximizer of the marginal likelihood for $W_k$ through an eigendecomposition, at $O(n^3)$ cost. Clustering $\hat Z$ then identifies spatial domains.
 

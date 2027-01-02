@@ -16,12 +16,15 @@ public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.NumberTheory.MallowsRepresentationMallowsRepAeMatchingFractionOne
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
 public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
+public import MathlibExt.NumberTheory.MallowsRepresentationTransitiveIffContFract
 public import MathlibExt.NumberTheory.MallowsRepresentation
+public import MathlibExt.NumberTheory.MallowsRepresentationAeProperties
 public import MathlibExt.NumberTheory.MallowsRepresentationDefs
 public import MathlibExt.NumberTheory.MallowsRepresentationBijOnMallowsT
 public import MathlibExt.NumberTheory.MallowsRepresentationMallowsTMallowsQSternBrocotRep
 public import MathlibExt.NumberTheory.SternBrocotRepresentation
 public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlternatingIff
+public import MathlibExt.NumberTheory.MallowsRepresentationIsEventuallyPeriodicMallowsRepIffQuadratic
 
 /-!
 # The Mallows representation of the irrational numbers (wanted statements)
@@ -29,8 +32,8 @@ public import MathlibExt.NumberTheory.MallowsRepresentationParityEventuallyAlter
 Statements from Takanori Hida, *The Mallows Representation of the Irrational Numbers*,
 INTEGERS 25 (2025), Article A78.
 
-Proved targets (`mallowsRep_ae_matchingFraction_one`) are re-exported via the module
-header above.
+Proved targets (`mallowsRep_ae_matchingFraction_one`,
+`isEventuallyPeriodic_mallowsRep_iff_quadratic`) are re-exported via the module header above.
 
 Fractions are pairs `(n, m) : ℕ × ℕ` (numerator, denominator); a vertex of the Stern–Brocot
 or Mallows tree is encoded by its path from the root (a list of letters) or by the gap
@@ -269,21 +272,6 @@ theorem mallowsTFin_small :
     mallowsTFin [.OL, .ER, .OR] = [.M] ∧ mallowsTFin [.OL, .OL] = [.L] := by
   decide
 
-/-- **Positively Poisson stable sequence.** A sequence $x = (x_0, x_1, x_2, \dots)$ with values in
-a set $A$ is positively Poisson stable if there is an index $n_0$ such that for every length
-$\ell$ there is a shift $p \ge 1$ with $x_{n_0 + p + t} = x_{n_0 + t}$ for all $t < \ell$; that
-is, every initial block of the tail $(x_{n_0}, x_{n_0 + 1}, \dots)$ occurs again at a later
-position.
-
-This is the shift-space form of the condition that the positive orbit of $x$ under the shift
-$\sigma$ meets the $\omega$-limit set of $x$. The point that recurs is $\sigma^{n_0} x$, not
-necessarily $x$ itself: for example, $(0, 1, 1, 1, \dots)$ is positively Poisson stable.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 4.2. -/
-def IsPositivelyPoissonStable {A : Type*} (x : ℕ → A) : Prop :=
-  ∃ n₀ : ℕ, ∀ ℓ : ℕ, ∃ p : ℕ, 0 < p ∧ ∀ t < ℓ, x (n₀ + p + t) = x (n₀ + t)
-
 /-- **Constant sequences are positively Poisson stable.** For every set $A$ and every $c \in A$,
 the constant sequence $(c, c, c, \dots)$ is positively Poisson stable.
 
@@ -381,18 +369,6 @@ public theorem_wanted mallowsOddIndex_gap (x : ℕ → MallowsParityLetter)
     (hx : x ∈ mallowsAdmissible) (i : ℕ) :
     mallowsOddIndex x i + 1 < mallowsOddIndex x (i + 1) ↔
       mallowsOddIndex x (i + 1) = mallowsOddIndex x i + 2
-
-/-- For irrational `α ∈ (0, 1)` and `i ≥ 1`, `φ_SBT(f_{o(i)}(α)) = pf_i(α)`. The vertex
-`f_{o(i)}(α)` is encoded by its gap, `pf_i(α)` is the label `⟨p, q⟩` inserted in the gap
-`mallowsInterval α (i - 1)`, written as the list `[p, q]`, and `o` is computed on `Q(SB(α))`.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Lemma 1 (`integers-2025-A78-lem-1`). -/
-public theorem_wanted sternBrocotPhi_oddIndex (α : ℝ) (hα : α ∈ Set.Ioo 0 1) (hirr : Irrational α)
-    (i : ℕ) :
-    sternBrocotPhi (sternBrocotInterval α (mallowsOddIndex (mallowsQ (sternBrocotRep α)) i)) =
-      [(mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).1,
-        (mallowsInsert (mallowsInterval α i).1 (mallowsInterval α i).2).2]
 
 /-- **Block-matching lemma.** Let $\alpha \in (0, 1)$ be irrational, let $x = \mathrm{SB}(\alpha)$
 be its Stern–Brocot representation, let $q = Q(x)$ be the image of $x$ under Hida's map $Q$ to
@@ -494,16 +470,6 @@ public theorem_wanted mallowsT_eq_M_iff_runEnd (α : ℝ) (hα : α ∈ Set.Ioo 
     mallowsT (mallowsQ (sternBrocotRep α)) i = .M ↔
       ∃ k, 1 ≤ k ∧ i + 1 = ∑ t ∈ Finset.range k, e t
 
-/-- **Lagrange's theorem for Mallows representations.** For every irrational $\alpha \in (0, 1)$,
-the Mallows representation $M(\alpha)$ is eventually periodic if and only if $\alpha$ is a real
-quadratic irrational, that is, algebraic of degree $2$ over $\mathbb{Q}$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Corollary 2 (`integers-2025-A78-cor-2`). -/
-public theorem_wanted isEventuallyPeriodic_mallowsRep_iff_quadratic (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α) :
-    IsEventuallyPeriodic (mallowsRep α) ↔ IsRealQuadraticIrrational α
-
 /-- **Poisson stability of the Mallows and Stern–Brocot representations.** For every irrational
 $\alpha \in (0, 1)$, the Mallows representation of $\alpha$ is positively Poisson stable if and
 only if the Stern–Brocot representation of $\alpha$ is positively Poisson stable.
@@ -542,20 +508,6 @@ public theorem_wanted transitive_mallowsRep_iff_sternBrocotRep (α : ℝ) (hα :
     (hirr : Irrational α) :
     (∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)) ↔
       ∀ w : List SternBrocotLetter, InfiniteWord.IsFactor w (sternBrocotRep α)
-
-/-- **Transitive Mallows representations and continued fractions.** Let $\alpha \in (0, 1)$ be
-irrational with continued fraction expansion $\alpha = [0; a_1, a_2, \ldots]$. The Mallows
-representation of $\alpha$ is transitive, that is, every finite word over $\{L, M, R\}$ occurs
-in it as a factor, if and only if every finite word over the positive integers occurs as a
-factor of the sequence $a_1 a_2 a_3 \cdots$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Corollary 4 (`integers-2025-A78-cor-4`). -/
-public theorem_wanted transitive_mallowsRep_iff_contFract (α : ℝ) (hα : α ∈ Set.Ioo 0 1)
-    (hirr : Irrational α)
-    (a : ℕ → ℕ) (ha : ∀ k, (GenContFract.of α).partDens.get? k = some (a k : ℝ)) :
-    (∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)) ↔
-      ∀ w : List ℕ, (∀ c ∈ w, 0 < c) → InfiniteWord.IsFactor w a
 
 /-- **Mallows representations without the letter $M$.** Let $\alpha \in (0, 1)$ be irrational,
 with continued fraction expansion $\alpha = [0; a_1, a_2, \ldots]$. The letter $M$ does not occur
@@ -645,22 +597,6 @@ public theorem_wanted parity_eventually_period_three_iff (α : ℝ) (hα : α �
           mallowsRep α (Nat.nth (fun n => mallowsRep α n = .M) (2 * k' - 1) + 1) = .L ∧
           mallowsRep α (Nat.nth (fun n => mallowsRep α n = .M) (2 * k') - 1) = .L ∧
           mallowsRep α (Nat.nth (fun n => mallowsRep α n = .M) (2 * k') + 1) = .R)
-
-/-- **Typical properties of Mallows representations.** Each of the following holds for
-Lebesgue-almost every $\alpha \in (0, 1)$, provided $\alpha$ is irrational: (i) the Mallows
-representation $M(\alpha)$ is not eventually periodic; (ii) $M(\alpha)$ is positively Poisson
-stable; (iii) $M(\alpha)$ is transitive, that is, every finite word over $\{L, M, R\}$ occurs in
-$M(\alpha)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 15 (`integers-2025-A78-prop-15`). -/
-public theorem_wanted mallowsRep_ae_properties :
-    (∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ¬ IsEventuallyPeriodic (mallowsRep α)) ∧
-    (∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      IsPositivelyPoissonStable (mallowsRep α)) ∧
-    ∀ᵐ α ∂(MeasureTheory.volume.restrict (Set.Ioo (0 : ℝ) 1)), Irrational α →
-      ∀ w : List MallowsLetter, InfiniteWord.IsFactor w (mallowsRep α)
 
 /-- **Words of frequency zero in almost every Mallows representation.** Let $w$ be a finite word
 over $\{L, M, R\}$ that contains the letter $M$ or contains both $L$ and $R$. Then for almost

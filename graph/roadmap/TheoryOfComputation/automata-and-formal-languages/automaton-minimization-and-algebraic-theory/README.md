@@ -2,6 +2,10 @@
 
 Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, Hopcroft, Brzozowski), separating words, syntactic and transition monoids, Green's relations, profinite distance and varieties of regular languages.
 
+Mathematics Subject Classification (MSC2020): 20M35, 68Q70.
+
+- [Syntactic monoids, regular languages and decomposition of automata: core results](syntactic-monoids-regular-languages-core-results.md)
+- [Algebraic automata theory: core results](algebraic-automata-theory-core-results.md)
 - [Myhill–Nerode theorem](myhill-nerode-theorem/README.md)
 - [The syntactic monoid is the transition monoid of the minimal DFA](the-syntactic-monoid-is-the-transition-monoid-of/README.md)
 - [Minimal deterministic automaton](minimal-deterministic-automaton/README.md)
@@ -22,3 +26,4 @@ Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, H
 - [Nonregularity from distinguishing contexts](distinguishing-contexts/README.md)
 - [Eilenberg's variety theorem](eilenberg-correspondence.md)
 - [Schützenberger's theorem, converse direction: aperiodic syntactic monoid implies star-free](schutzenberger-converse.md)
+- [Strictness of the quantifier alternation hierarchy of first-order logic on finite words](strictness-of-the-first-order-quantifier-alternation-hierarchy-on-words.md)

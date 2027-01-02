@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Legendre's formula with integer summands](../../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the valuation of $r!$ at primes dividing $n$.
+- [Legendre's formula for the exponent of a prime in a factorial](../../../../NumberTheory/primes-primality/divisibility-factorization/prime-powers-multiplicities-and-radicals/legendre-s-formula-for-factorials.md), for the valuation of $r!$ at primes dividing $n$.
 - [The binomial ring of $p$-adic integers](p-adic-binomial-ring.md), for the binomial coefficient of order $r$ at $1/n\in\mathbb Z_p$ when $p\nmid n$.
 
 ## Sources

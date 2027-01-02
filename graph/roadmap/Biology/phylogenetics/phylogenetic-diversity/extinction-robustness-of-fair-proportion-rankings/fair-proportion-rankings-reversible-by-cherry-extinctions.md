@@ -4,7 +4,7 @@
 
 $$FP_T(x)=\sum_{e\in P(T;\rho,x)}\frac{\lambda_e}{D_e},$$
 
-where $P(T;\rho,x)$ is the root-to-$x$ path and $D_e$ the number of leaves below $e$; so $\sum_xFP_T(x)=\sum_e\lambda_e$, the phylogenetic diversity of $X$. A *cherry* is a pair of leaves with a common parent; $c_T$ is the number of cherries. For $X'\subset X$, $\widetilde T=T_{X\setminus X'}$ is the induced subtree (merging edge lengths). The ranking $\pi_T$ of $X$ by $FP_T$ is *strict* if $FP_T$ is injective, and *reversible* with respect to $X'$ if the ranking of $\widetilde X=X\setminus X'$ by $FP_{\widetilde T}$ is exactly the opposite of its ranking by $FP_T$.
+where $P(T;\rho,x)$ is the root-to-$x$ path and $D_e$ the number of leaves below $e$. A *cherry* is a pair of leaves with a common parent; $c_T$ is the number of cherries. For $X'\subset X$, $\widetilde T=T_{X\setminus X'}$ is the induced subtree (merging edge lengths). The ranking $\pi_T$ of $X$ by $FP_T$ is *strict* if $FP_T$ is injective, and *reversible* with respect to $X'$ if the ranking of $\widetilde X=X\setminus X'$ by $FP_{\widetilde T}$ is exactly the opposite of its ranking by $FP_T$.
 
 **Theorem.**
 1. (Necessity) If $|X|\ge3$ and $\pi_T$ is strict and reversible with respect to $X'$, then $X'$ contains at least one leaf of every cherry of $T$.
@@ -14,7 +14,7 @@ where $P(T;\rho,x)$ is the root-to-$x$ path and $D_e$ the number of leaves below
 
 ## Remarks
 
-The source's claims beyond the statement above. Fischer, Francis and Wicke, Lemma 7 (Appendix): for a rooted binary phylogenetic tree $T$ with leaf set $X = \{x_1, \dots, x_n\}$ and any vector $\theta = (\theta_1, \dots, \theta_n) \in \mathbb{R}_+^n$ whose entries are all strictly positive, $T$ admits edge lengths, all strictly positive, whose induced FP indices are $\theta$, that is, $FP_T(x_i) = \theta_i$ for every $i = 1, \dots, n$. Their definition of a rooted binary phylogenetic $X$-tree also allows, as a technicality, $T$ to be a single vertex, both root and only leaf, when $|X| = 1$ (Section 2). As printed, the source's statement omits the hypothesis $n \ge 2$, without which it does not hold; the statement above includes it.
+The source's claims beyond the statement above. The Fair Proportion indices of all leaves of $T$ add up to the total edge length: $\sum_xFP_T(x)=\sum_e\lambda_e$, the phylogenetic diversity of $X$ (Section 2, p. 3, immediately before equation (1)). This is the completeness of the [fair proportion index on cluster systems](../fair-proportion-index-equals-the-shapley-value-on-cluster-systems.md), taken for the sets of leaves below the edges, each weighted by the length of its edge. Fischer, Francis and Wicke, Lemma 7 (Appendix): for a rooted binary phylogenetic tree $T$ with leaf set $X = \{x_1, \dots, x_n\}$ and any vector $\theta = (\theta_1, \dots, \theta_n) \in \mathbb{R}_+^n$ whose entries are all strictly positive, $T$ admits edge lengths, all strictly positive, whose induced FP indices are $\theta$, that is, $FP_T(x_i) = \theta_i$ for every $i = 1, \dots, n$. Their definition of a rooted binary phylogenetic $X$-tree also allows, as a technicality, $T$ to be a single vertex, both root and only leaf, when $|X| = 1$ (Section 2). As printed, the source's statement omits the hypothesis $n \ge 2$, without which it does not hold; the statement above includes it.
 
 ## Expansion
 

@@ -13,7 +13,7 @@ This criterion asks for derivatives that fit together as the base point moves, n
 
 ## In Mathlib
 
-- [All positive-order derivatives of a constant vanish](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ContDiff/Basic.lean#L38 "iteratedFDerivWithin_succ_const") (`ContDiff/Basic`)
-- [Testing higher regularity using the one-variable derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ContDiff/Deriv.lean#L92 "contDiff_succ_iff_deriv") (`ContDiff/Deriv`)
-- [Obtaining a strict derivative from positive-order regularity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ContDiff/RCLike.lean#L79 "ContDiff.hasStrictFDerivAt") (`ContDiff/RCLike`)
-- [Testing finite-dimensional operator-valued functions by evaluation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/ContDiff/FiniteDimension.lean#L54 "contDiff_clm_apply_iff") (`ContDiff/FiniteDimension`)
+- [All positive-order derivatives of a constant vanish](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/ContDiff/Basic.lean#L41 "iteratedFDerivWithin_succ_const") (`ContDiff/Basic`)
+- [Testing higher regularity using the one-variable derivative](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/ContDiff/Deriv.lean#L95 "contDiff_succ_iff_deriv") (`ContDiff/Deriv`)
+- [Obtaining a strict derivative from positive-order regularity](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/ContDiff/RCLike.lean#L81 "ContDiff.hasStrictFDerivAt") (`ContDiff/RCLike`)
+- [Testing finite-dimensional operator-valued functions by evaluation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/ContDiff/FiniteDimension.lean#L56 "contDiff_clm_apply_iff") (`ContDiff/FiniteDimension`)

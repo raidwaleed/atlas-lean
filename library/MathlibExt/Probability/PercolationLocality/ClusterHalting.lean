@@ -64,12 +64,12 @@ theorem tested_card_of_active (o : V) (ω : Sym2 V → Bool) (n : ℕ)
     | none =>
       have heq : recordAt G o ω (n+1) = s := by
         change P.run _ ω (n+1) = _
-        rw [BondProcedure.run, show P.query (P.run (emptyRecord V) ω n) = none from hq]
+        rw [BondProcedure.run]; dsimp only; rw [show P.query (P.run (emptyRecord V) ω n) = none from hq]
       exact (hactive (heq ▸ hq)).elim
     | some e =>
       have heq : recordAt G o ω (n+1) = P.step s (ω e) := by
         change P.run _ ω (n+1) = _
-        rw [BondProcedure.run, show P.query (P.run (emptyRecord V) ω n) = some e from hq]
+        rw [BondProcedure.run]; dsimp only; rw [show P.query (P.run (emptyRecord V) ω n) = some e from hq]
       have hf : e ∉ s.tested := P.fresh s e hq
       have hprev : s.tested.card = n := ih (fun hn => Option.some_ne_none e (hq.symm.trans hn))
       rw [heq, (cluster_query_step G hq (ω e)).1, Finset.card_insert_of_notMem hf, hprev]
@@ -117,6 +117,6 @@ theorem record_frozen (o : V) (ω : Sym2 V → Bool) {n m : ℕ} (hnm : n ≤ m)
   | base => rfl
   | succ k _ ih =>
     change (clusterProcedure G o).run _ ω (k+1) = _
-    rw [BondProcedure.run, show (clusterProcedure G o).run _ ω k = recordAt G o ω n from ih, hn]
+    rw [BondProcedure.run, show (clusterProcedure G o).run _ ω k = recordAt G o ω n from ih]; dsimp only; rw [hn]
 
 end MathlibExt.Probability.PercolationLocality

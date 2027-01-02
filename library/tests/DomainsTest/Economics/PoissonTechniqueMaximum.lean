@@ -136,7 +136,7 @@ private theorem poissonMax_cdf_const_three :
     ∀ q : ℝ, 0 ≤ q → (poissonMeasure 2).real {n | (Xstar n : ℝ) ≤ q} =
       Real.exp (-(((2:ℝ≥0)):ℝ) * (1 - cdf ((Measure.dirac (3:ℝ≥0)).map
         (fun x : ℝ≥0 => (x:ℝ))) q)) := by
-  exact poissonTechniqueMaximum_cdf (poissonMeasure 2) (2:ℝ≥0) (by norm_num) (fun n => n)
+  exact poissonTechniqueMaximum_cdf (poissonMeasure 2) (2:ℝ≥0) (fun n => n)
     (fun (_ : ℕ) (_ : ℕ) => (3:ℝ≥0)) (Measure.dirac (3:ℝ≥0))
     (fun q : ℝ => cdf ((Measure.dirac (3:ℝ≥0)).map (fun x : ℝ≥0 => (x:ℝ))) q)
     HasLaw.fun_id (fun _ => hasLaw_const_three) (fun q => rfl)
@@ -295,7 +295,7 @@ private theorem poissonMax_cdf_twoPoint :
   have := isProbability_ν_twoPoint
   exact poissonTechniqueMaximum_cdf
     ((poissonMeasure 2).prod (Measure.infinitePi (fun _ : ℕ => ν_twoPoint)))
-    (2:ℝ≥0) (by norm_num) Prod.fst
+    (2:ℝ≥0) Prod.fst
     (fun (k : ℕ) (ω : ℕ × (ℕ → ℝ≥0)) => ω.2 k) ν_twoPoint
     (fun q : ℝ => cdf (ν_twoPoint.map (fun x : ℝ≥0 => (x:ℝ))) q)
     hasLaw_fst_twoPoint hasLaw_eval_twoPoint (fun q => rfl)

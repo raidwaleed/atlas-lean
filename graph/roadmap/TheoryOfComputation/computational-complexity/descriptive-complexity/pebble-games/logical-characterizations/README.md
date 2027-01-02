@@ -19,7 +19,6 @@ bijective game, after seeing it in the plain game.
 - [Matching one-variable extensions of counting types](matching-one-variable-extensions.md)
 - [Counting formulas at winning positions](counting-formulas-at-winning-positions.md)
 - [First-order logic and plain play](plain-play.md)
-- [Two-variable counting logic and vertex refinement](vertex-refinement.md)
 - [Counting logic and coordinatewise tuple refinement](tuple-refinement.md)
 
 ## Sources

@@ -12,5 +12,5 @@ Each point of the original set imposes one inequality. A point outside a closed 
 
 ## In Mathlib
 
-- [`ProperCone.innerDual`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Cone/InnerDual.lean#L55 "ProperCone.innerDual") — Duality for the inner-product pairing (`Mathlib/Analysis/Convex/Cone/InnerDual`).
-- [`ProperCone.hyperplane_separation_point`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Cone/Dual.lean#L132 "ProperCone.hyperplane_separation_point") — Separating a point outside the cone by a continuous linear functional (`Mathlib/Analysis/Convex/Cone/Dual`).
+- [`ProperCone.innerDual`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Cone/InnerDual.lean#L59 "ProperCone.innerDual") — Duality for the inner-product pairing (`Mathlib/Analysis/Convex/Cone/InnerDual`).
+- [`ProperCone.hyperplane_separation_point`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Cone/Dual.lean#L133 "ProperCone.hyperplane_separation_point") — Separating a point outside the cone by a continuous linear functional (`Mathlib/Analysis/Convex/Cone/Dual`).

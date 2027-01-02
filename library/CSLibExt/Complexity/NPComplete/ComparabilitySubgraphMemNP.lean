@@ -9,13 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.ComparabilitySubgraphDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # COMPARABILITY SUBGRAPH belongs to NP
@@ -33,29 +29,28 @@ partial order whose comparable pairs are exactly those edges. Conversely, the ed
 spanning a comparability graph, each directed from the smaller endpoint to the larger one in the
 strict partial order, form such a list.
 
-The verifier checks the instance (distinct edges with distinct endpoints below `n`, no edge listed
-in both directions, `0 < K`) and the certificate on the raw bit strings, with the loops over frames
-of `Cslib.Complexity.PolynomialEncoding.FrameLoop`. Vertices are only compared, never enumerated,
-so the binary vertex count does not lengthen the certificate.
+The verifier checks the decoded instance (distinct edges with distinct endpoints below `n`, no
+edge listed in both directions, `0 < K`) and the directed pairs. It compares vertices without
+enumerating them. For a well-formed feasible instance of canonical encoding length `L`, the list
+constructed above has at most `|E|` pairs with endpoints below `n` and takes at most `3 L²` bits.
+`mem_NP_of_polyRaw` handles decoding and the passage to a verifier on bit strings.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ComparabilitySubgraph
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
 
 /-! ### Certificates on decoded instances -/
 
 -- Each pair of `D` is a listed edge, as it is or reversed.
-private def Oriented (E D : List (ℕ × ℕ)) : Prop :=
+private abbrev Oriented (E D : List (ℕ × ℕ)) : Prop :=
   ∀ o ∈ D, o ∈ E ∨ (o.2, o.1) ∈ E
 
 -- The pairs of `D` are closed under composition.
-private def CompClosed (D : List (ℕ × ℕ)) : Prop :=
+private abbrev CompClosed (D : List (ℕ × ℕ)) : Prop :=
   ∀ p ∈ D, ∀ q ∈ D, p.2 = q.1 → (p.1, q.2) ∈ D
 
 -- No pair oriented along a loopless edge list is a loop.
@@ -226,229 +221,57 @@ private theorem certificate_of_feasible {n k : ℕ} {E : List (ℕ × ℕ)}
     · rw [hflip h]
       exact ⟨h₂, h₁⟩
 
-/-! ### The check on raw bit strings -/
+/-! ### Polynomial-time verification on decoded values -/
 
--- The raw pair `e`, read on `delimit k ++ e`, is the raw pair `k` reversed, as decoded naturals.
-private def swapRaw (k e : List Bool) : Bool :=
-  decide (decodeNat (firstFrame e) = decodeNat (afterFrame k)) &&
-    decide (decodeNat (afterFrame e) = decodeNat (firstFrame k))
+private def verify (z : ComparabilitySubgraphInstance × List (ℕ × ℕ)) : Bool :=
+  let n := z.1.1
+  let E := z.1.2.1
+  let k := z.1.2.2
+  let D := z.2
+  decide (E.Nodup ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) ∧
+    (∀ e ∈ E, (e.2, e.1) ∉ E) ∧ 0 < k ∧ D.Nodup ∧ Oriented E D ∧ CompClosed D ∧ k ≤ D.length)
 
--- An edge `e`, read on `delimit E ++ e`, whose reverse is not listed in `E`.
-private def noReverseRaw (E e : List Bool) : Bool :=
-  !anyF swapRaw e E
+attribute [local fun_prop] PolyRaw.le
 
--- A pair `o`, read on `delimit E ++ o`, listed in `E` as it is (the reverse of its reverse) or
--- reversed.
-private def orientedRaw (E o : List Bool) : Bool :=
-  anyF swapRaw (delimit (afterFrame o) ++ firstFrame o) E || anyF swapRaw o E
-
--- Read on `delimit (delimit p ++ D) ++ q`: if `q` starts where `p` ends, then `(p.1, q.2)`, the
--- reverse of `(q.2, p.1)`, is listed in `D`.
-private def composeRaw (c q : List Bool) : Bool :=
-  !decide (decodeNat (afterFrame (firstFrame c)) = decodeNat (firstFrame q)) ||
-    anyF swapRaw (delimit (afterFrame q) ++ firstFrame (firstFrame c)) (afterFrame c)
-
--- Read on `delimit D ++ p`: every pair of `D` composes with `p`.
-private def rowRaw (D p : List Bool) : Bool :=
-  allF composeRaw (delimit p ++ D) D
-
--- The check on a raw instance `x` and a raw certificate `w`.
-private def checkRaw (x w : List Bool) : Bool :=
-  BanksWinner.nodupRaw false (firstFrame (afterFrame x)) &&
-    allF MinimumEquivalentDigraph.arcOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    allF noReverseRaw (firstFrame (afterFrame x)) (firstFrame (afterFrame x)) &&
-    decide (decodeNat [] < decodeNat (afterFrame (afterFrame x))) &&
-    BanksWinner.nodupRaw false w &&
-    allF orientedRaw (firstFrame (afterFrame x)) w &&
-    allF rowRaw w w &&
-    frameLt (afterFrame (afterFrame x)) (delimit [] ++ w)
-
--- The verifier: the instance and the certificate decode, and the check passes.
-private def verify (q : List Bool × List Bool) : Bool :=
-  (bitDecode (α := ComparabilitySubgraphInstance) q.1).isSome &&
-    (bitDecode (α := List (ℕ × ℕ)) q.2).isSome && checkRaw q.1 q.2
-
-/-! ### The raw check reads the decoded instance -/
-
--- The two binary fields of a raw pair.
-private theorem nat_fields {e : List Bool} {a b : ℕ} (h : bitDecode e = some (a, b)) :
-    decodeNat (firstFrame e) = a ∧ decodeNat (afterFrame e) = b :=
-  ⟨Option.some.inj (decode_pair_fields h).1, Option.some.inj (decode_pair_fields h).2⟩
-
-private theorem any_pair (L : List (ℕ × ℕ)) (a b : ℕ) :
-    (L.any fun f => decide (f.1 = a) && decide (f.2 = b)) = decide ((a, b) ∈ L) := by
-  rw [Bool.eq_iff_iff, List.any_eq_true, decide_eq_true_iff]
-  constructor
-  · rintro ⟨⟨c, d⟩, h, hcd⟩
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hcd
-    rwa [← hcd.1, ← hcd.2]
-  · intro h
-    exact ⟨(a, b), h, by simp⟩
-
--- Scanning a raw list of pairs for the reverse of `k`.
-private theorem anyF_swapRaw {E : List Bool} {L : List (ℕ × ℕ)} (hE : bitDecode E = some L)
-    (k : List Bool) :
-    anyF swapRaw k E = decide ((decodeNat (afterFrame k), decodeNat (firstFrame k)) ∈ L) := by
-  rw [anyF_decode hE (Q := fun f => decide (f.1 = decodeNat (afterFrame k)) &&
-    decide (f.2 = decodeNat (firstFrame k))), any_pair]
-  rintro e ⟨a, b⟩ he
-  simp only [swapRaw, (nat_fields he).1, (nat_fields he).2]
-
-private theorem allF_arcOkRaw {E : List Bool} {L : List (ℕ × ℕ)} (hE : bitDecode E = some L)
-    (N : List Bool) :
-    allF MinimumEquivalentDigraph.arcOkRaw N E =
-      L.all (MinimumEquivalentDigraph.arcOk (decodeNat N)) :=
-  allF_decode hE fun _ _ he => MinimumEquivalentDigraph.arcOkRaw_eq N he
-
-private theorem allF_noReverseRaw {E : List Bool} {L : List (ℕ × ℕ)}
-    (hE : bitDecode E = some L) :
-    allF noReverseRaw E E = L.all fun e => !decide ((e.2, e.1) ∈ L) := by
-  apply allF_decode hE
-  rintro e ⟨a, b⟩ he
-  rw [noReverseRaw, anyF_swapRaw hE, (nat_fields he).1, (nat_fields he).2]
-
-private theorem allF_orientedRaw {E w : List Bool} {L D : List (ℕ × ℕ)}
-    (hE : bitDecode E = some L) (hw : bitDecode w = some D) :
-    allF orientedRaw E w = D.all fun o => decide ((o.1, o.2) ∈ L) || decide ((o.2, o.1) ∈ L) := by
-  apply allF_decode hw
-  rintro o ⟨a, b⟩ ho
-  rw [orientedRaw, anyF_swapRaw hE, anyF_swapRaw hE, firstFrame_delimit, afterFrame_delimit,
-    (nat_fields ho).1, (nat_fields ho).2]
-
-private theorem allF_rowRaw {w : List Bool} {D : List (ℕ × ℕ)} (hw : bitDecode w = some D) :
-    allF rowRaw w w =
-      D.all fun p => D.all fun q => !decide (p.2 = q.1) || decide ((p.1, q.2) ∈ D) := by
-  apply allF_decode hw
-  rintro p ⟨a, b⟩ hp
-  apply allF_decode hw
-  rintro q ⟨c, d⟩ hq
-  rw [composeRaw, firstFrame_delimit, afterFrame_delimit, anyF_swapRaw hw, firstFrame_delimit,
-    afterFrame_delimit, (nat_fields hp).1, (nat_fields hp).2, (nat_fields hq).1,
-    (nat_fields hq).2]
-
--- With one more frame in front, the binary index `j` is below the frame count exactly when
--- `j ≤ |D|`.
-private theorem frameLt_cons {w : List Bool} {D : List (ℕ × ℕ)} (hw : bitDecode w = some D)
-    (j : List Bool) : frameLt j (delimit [] ++ w) = decide (decodeNat j < D.length + 1) := by
-  obtain ⟨ps, rfl, hps⟩ := MinimumEquivalentDigraph.list_frames hw
-  have h : delimit [] ++ (ps.map delimit).flatten = (([] :: ps).map delimit).flatten := rfl
-  simp only [h, frameLt, undelimitBlocks_flatten_delimit, List.length_cons, hps.length_eq]
-
-private theorem verify_iff {x w : List Bool} {n k : ℕ} {E D : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E, k)) (hw : bitDecode w = some D) :
-    verify (x, w) = true ↔ E.Nodup ∧ (∀ e ∈ E, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2) ∧
-      (∀ e ∈ E, (e.2, e.1) ∉ E) ∧ 0 < k ∧ D.Nodup ∧ Oriented E D ∧ CompClosed D ∧
-        k < D.length + 1 := by
-  obtain ⟨hN, hr⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hr
-  have hn : decodeNat (firstFrame x) = n := Option.some.inj hN
-  have hk : decodeNat (afterFrame (afterFrame x)) = k := Option.some.inj hK
-  have h0 : decodeNat [] = 0 := (decodeNat_eq_zero_iff []).mpr rfl
-  simp only [verify, checkRaw, hx, hw, Option.isSome_some, Bool.true_and,
-    BanksWinner.nodupRaw_pair hE, BanksWinner.nodupRaw_pair hw, allF_arcOkRaw hE,
-    allF_noReverseRaw hE, allF_orientedRaw hE hw, allF_rowRaw hw, frameLt_cons hw, hn, hk, h0,
-    Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, MinimumEquivalentDigraph.arcOk,
-    Bool.not_eq_true', decide_eq_false_iff_not, Bool.or_eq_true, Oriented, CompClosed,
-    Prod.mk.eta, and_assoc]
-  constructor
-  · rintro ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩
-    exact ⟨h₁, h₂, h₃, h₄, h₅, h₆, fun p hp q hq hpq => (h₇ p hp q hq).resolve_left
-      (not_not.mpr hpq), h₈⟩
-  · rintro ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩
-    refine ⟨h₁, h₂, h₃, h₄, h₅, h₆, fun p hp q hq => ?_, h₈⟩
-    · by_cases hpq : p.2 = q.1
-      · exact Or.inr (h₇ p hp q hq hpq)
-      · exact Or.inl hpq
-
-/-! ### The verifier is polynomial-time -/
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hSwap : IsPolyTime fun s => swapRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hA)) (polyNatEq (hA.comp hA) (hF.comp hF))
-  have hNoRev : IsPolyTime fun s => noReverseRaw (firstFrame s) (afterFrame s) :=
-    polyNotB (polyAnyF hSwap hA hF)
-  have hOr : IsPolyTime fun s => orientedRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyAnyF hSwap (polyPack ((hA.comp hA)) (hA.comp hF)) hF)
-      (polyAnyF hSwap hA hF)
-  have hComp : IsPolyTime fun s => composeRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.or (polyNotB (polyNatEq ((hF.comp hF).comp hA) (hA.comp hF)))
-      (polyAnyF hSwap (polyPack (hA.comp hA) ((hF.comp hF).comp hF)) (hF.comp hA))
-  have hRow : IsPolyTime fun s => rowRaw (firstFrame s) (afterFrame s) :=
-    polyAllF hComp (polyPack hA hF) hF
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hX := hF.comp hu
-  have hW := hA.comp hu
-  have hN := hX.comp hF
-  have hE := (hX.comp hA).comp hF
-  have hK := (hX.comp hA).comp hA
-  have hp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hi : PolyDecodable ComparabilitySubgraphInstance := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list hp) polyDecodable_nat)
-  have hc := combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and
-      (BanksWinner.polyNodupRaw false hE) (polyAllF MinimumEquivalentDigraph.polyArcOkRaw hN hE))
-      (polyAllF hNoRev hE hE)) (polyNatLt (polyConst []) hK))
-      (BanksWinner.polyNodupRaw false hW)) (polyAllF hOr hE hW)) (polyAllF hRow hW hW))
-    (polyFrameLt hK (polyPack (polyConst []) hW))
-  have h := combine Bool.and (combine Bool.and (hi _ hX) (polyDecodable_list hp _ hW)) hc
-  refine polyFromRaw h fun q => ?_
-  obtain ⟨x, w⟩ := q
-  have enc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [enc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify, checkRaw]
-
-/-! ### The certificate is short -/
-
--- At most `|E|` pairs with endpoints below `n` take at most `|x| (6 |x| + 3)` bits.
-private theorem length_certificate_le {x : List Bool} {n k : ℕ} {E D : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E, k)) (hl : D.length ≤ E.length)
-    (hb : ∀ o ∈ D, o.1 < n ∧ o.2 < n) :
-    (bitEncode D).length ≤ x.length * (6 * x.length + 3) := by
-  obtain ⟨Np, r, rfl, hNp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  obtain ⟨Ep, Kp, rfl, hEp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-  have hn : decodeNat Np = n := Option.some.inj hNp
-  have hS : n.size ≤ Np.length + 1 := hn ▸ MinimumEquivalentDigraph.size_decodeNat_le Np
-  have hL : E.length ≤ Ep.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
-  have hB : ∀ o ∈ D, (bitEncode o).length ≤ 3 * n.size + 1 := by
-    intro o ho
-    have h₁ := Nat.size_le_size (hb o ho).1.le
-    have h₂ := Nat.size_le_size (hb o ho).2.le
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    omega
-  have h := MinimumEquivalentDigraph.length_encode_list_le D _ hB
-  simp only [List.length_append, length_delimit]
-  set X := 2 * Np.length + 1 + (2 * Ep.length + 1 + Kp.length)
-  have h₃ : D.length * (2 * (3 * n.size + 1) + 1) ≤ X * (6 * X + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  omega
+private theorem polyVerify : PolyRaw verify := by
+  unfold verify
+  simp only [Oriented, CompClosed, ← List.dedup_eq_self, Bool.decide_and, Bool.decide_or,
+    ne_eq, decide_not, List.decide_forall_mem, decide_implies, dite_eq_ite]
+  fun_prop
 
 /-- **COMPARABILITY SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem comparabilitySubgraph_mem_NP :
     comparabilitySubgraphDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.X * (6 * Polynomial.X + 3), verify, polyVerify, fun x => ?_⟩
-  simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_ofNat, Polynomial.eval_X]
-  cases hx : bitDecode (α := ComparabilitySubgraphInstance) x with
-  | none => simp [comparabilitySubgraphDec, verify, hx]
-  | some i =>
-    obtain ⟨n, E, k⟩ := i
-    simp only [comparabilitySubgraphDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hwf, hf⟩
-      obtain ⟨D, hD, hor, hcl, hk, hl, hb⟩ := certificate_of_feasible hwf hf
-      obtain ⟨⟨hE, hes⟩, hk0, -⟩ := hwf
-      refine ⟨bitEncode D, length_certificate_le hx hl hb, ?_⟩
-      rw [verify_iff hx (bitDecode_bitEncode D)]
+  have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ ComparabilitySubgraphFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd polyDecodable_nat))
+    hc hd ?_ polyVerify ?_ (Polynomial.X * (3 * Polynomial.X)) ?_
+  · intro x
+    cases hx : bitDecode (α := ComparabilitySubgraphInstance) x <;>
+      simp [comparabilitySubgraphDec, hx]
+  · rintro ⟨n, E, k⟩ D hv
+    simp only [verify, decide_eq_true_eq] at hv
+    obtain ⟨hE, harc, hrev, hk0, hD, hor, hcl, hk⟩ := hv
+    exact feasible_of_certificate hE harc hrev hk0 hD hor hcl hk
+  · rintro ⟨n, E, k⟩ ⟨hwf, hf⟩
+    obtain ⟨D, hD, hor, hcl, hk, hl, hb⟩ := certificate_of_feasible hwf hf
+    obtain ⟨⟨hE, hes⟩, hk0, -⟩ := hwf
+    refine ⟨D, ?_, ?_⟩
+    · simp only [verify, decide_eq_true_eq]
       exact ⟨hE, fun e he => ⟨(hes e he).1, (hes e he).2.1, (hes e he).2.2.1⟩,
-        fun e he => (hes e he).2.2.2, hk0, hD, hor, hcl, Nat.lt_succ_of_le hk⟩
-    · rintro ⟨w, -, hv⟩
-      cases hw : bitDecode (α := List (ℕ × ℕ)) w with
-      | none => simp [verify, hw] at hv
-      | some D =>
-        obtain ⟨hE, harc, hrev, hk0, hD, hor, hcl, hk⟩ := (verify_iff hx hw).mp hv
-        exact feasible_of_certificate hE harc hrev hk0 hD hor hcl (Nat.le_of_lt_succ hk)
+        fun e he => (hes e he).2.2.2, hk0, hD, hor, hcl, hk⟩
+    · have hB : ∀ o ∈ D, (bitEncode o).length ≤ 3 * n.size + 1 := by
+        intro o ho
+        have h₁ := Nat.size_le_size (hb o ho).1.le
+        have h₂ := Nat.size_le_size (hb o ho).2.le
+        rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+        omega
+      have hL := hl.trans (PolyRaw.length_le_encode_list E)
+      simp only [Polynomial.eval_mul, Polynomial.eval_ofNat, Polynomial.eval_X,
+        PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
+      exact (PolyRaw.length_encode_list_le D _ hB).trans (Nat.mul_le_mul (by omega) (by omega))
 
 end MetaMathlibExt.Complexity.NPComplete.ComparabilitySubgraph

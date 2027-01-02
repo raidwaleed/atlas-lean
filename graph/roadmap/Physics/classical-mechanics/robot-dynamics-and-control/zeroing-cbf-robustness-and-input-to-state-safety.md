@@ -24,11 +24,11 @@ Here $\|d\|_\infty=\sup_{s\in\mathbb R}\|d(s)\|$ is the pointwise supremum. Forw
 
 Statement prerequisites:
 
-- [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 Proof prerequisites:
 
-- [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Background
 

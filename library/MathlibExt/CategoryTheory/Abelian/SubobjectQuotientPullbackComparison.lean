@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.CategoryTheory.Abelian.MonoSubobjectPullbackSup
+public import Mathlib.CategoryTheory.Category.GaloisConnection
 
 /-!
 # Quotients of pullbacks along a subobject

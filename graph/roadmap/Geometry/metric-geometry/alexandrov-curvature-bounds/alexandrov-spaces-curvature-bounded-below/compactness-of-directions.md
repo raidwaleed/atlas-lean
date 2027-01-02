@@ -14,7 +14,7 @@ $$
 
 ## Proof depends on
 
-- [Angular packing in the presence of a strainer](angular-packing-bound.md)
+- [Uniform angular packing by iterated separated images](uniform-angular-packing-by-iterated-separated-images.md), for the case $m=0$
 
 ## Sources
 

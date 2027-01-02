@@ -21,7 +21,7 @@ open Polynomial Finset
 
 namespace MetaMathlibExt.FiniteFieldLine
 
-variable {F : Type} [Field F]
+variable {F : Type*} [Field F]
 
 private lemma hasse_dvd (f g : F[X]) (c j : ℕ) :
     f ^ c ∣ f ^ j * hasseDeriv j (g * f ^ c) := by
@@ -53,7 +53,9 @@ private lemma hasse_quotient {f : F[X]} (hf : f ≠ 0) (a c j : ℕ) :
 
 variable [Fintype F]
 
-private lemma freeze_pow (g : F[X]) (x : F) {j : ℕ} (hj : j < Fintype.card F) (b : ℕ) :
+/-- Over a finite field of size `Q`, multiplying by `X^(Q*b)` multiplies the value of
+each Hasse derivative of order less than `Q` at a field element `x` by `x^b`. -/
+public lemma freeze_pow (g : F[X]) (x : F) {j : ℕ} (hj : j < Fintype.card F) (b : ℕ) :
     (hasseDeriv j (g * X ^ (Fintype.card F * b))).eval x =
       (hasseDeriv j g).eval x * x ^ b := by
   let q := Fintype.card F
@@ -94,7 +96,9 @@ private lemma separation {Q E r B : ℕ} (h : E * r < Q) :
   rw [hb, hc, Fin.ext he'']
 
 omit [Fintype F] in
-private lemma constraints [Finite F] {I J : Type} [Fintype I] [Fintype J] {D : ℕ}
+/-- A matrix of polynomials over a finite field with entry degrees less than `D` and
+more columns than `D` times its number of rows has a nonzero constant vector in its kernel. -/
+public lemma constraints [Finite F] {I : Type*} {J : Type*} [Fintype I] [Fintype J] {D : ℕ}
     (h : Fintype.card J * D < Fintype.card I) (u : J → I → F[X])
     (hu : ∀ j i, (u j i).natDegree < D) :
     ∃ c : I → F, c ≠ 0 ∧ ∀ j, ∑ i, C (c i) * u j i = 0 := by

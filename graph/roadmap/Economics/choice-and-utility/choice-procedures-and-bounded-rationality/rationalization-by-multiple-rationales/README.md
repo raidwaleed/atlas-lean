@@ -8,10 +8,11 @@ Choice behavior that violates the independence of irrelevant alternatives can of
 
 ## Statements
 
-- [Rationalization by multiple rationales](rationalization-by-multiple-rationales.md): the definition and the trivial bound $N$.
-- [Every choice function has a rationalization by N − 1 orders](n-minus-one-rationales-suffice.md)
+- [Rationalization by multiple rationales](rationalization-by-multiple-rationales.md): the definition.
+- [Rationalization number](rationalization-number.md): the least number of orders, with the trivial bound $N$.
+- [Every choice function on N ≥ 2 alternatives has a rationalization by N − 1 orders](n-minus-one-rationales-suffice.md)
 - [Almost every choice function needs N − 1 rationales](almost-all-choice-functions-need-n-minus-one-rationales.md)
-- [The second-best procedure needs ⌈log₂ N⌉ rationales](second-best-procedure-needs-log-n-rationales.md)
+- [On N ≥ 2 alternatives the second-best procedure needs ⌈log₂ N⌉ rationales](second-best-procedure-needs-log-n-rationales.md)
 - [The median procedure needs nearly N rationales](median-procedure-needs-nearly-n-rationales.md)
 
 ## Sources

@@ -1,5 +1,8 @@
 # Fokker–Planck equation
 
+Mathematics Subject Classification (MSC2020): 35Q84.
+
+- [Fokker–Planck equations: core results](fokker-planck-equations-core-results.md)
 - [Free energy of a Fokker–Planck density](free-energy.md)
 - [Negative probability flux of the Fokker–Planck equation](neg-flux.md)
 - [No-flux solution of the gradient-drift Fokker–Planck equation](is-no-flux-solution-on.md)
@@ -20,7 +23,7 @@
 - [Rotational drifts share the Gibbs stationary density](divergence-flux-rotational-gibbs.md)
 - [An explicit rotational drift with nonzero flux](exists-rotational-flux-ne-zero.md)
 - [Differentiation under the integral sign](integral-has-deriv-at.md)
-- [The forward equation as an equation for measures](forward-equation-as-a-measure-equation.md)
+- [Forward equation for measures](forward-equation-for-measures/README.md)
 - [Probability current and boundary mass](probability-current-and-boundary-mass.md)
 
 ## Related topics

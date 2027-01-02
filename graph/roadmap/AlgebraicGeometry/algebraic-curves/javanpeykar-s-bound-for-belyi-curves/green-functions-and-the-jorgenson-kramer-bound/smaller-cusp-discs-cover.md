@@ -10,7 +10,7 @@ Thus $x\in V_y^{r_1}$. The lifted charts above $\kappa$ cover $\pi^{-1}(B_\kappa
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 
 ## Sources
 

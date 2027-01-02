@@ -215,7 +215,7 @@ private theorem primitive_subsequence (μ : Measure ℝ) [IsFiniteMeasure μ]
           mul_one, mul_zero, not_false_eq_true])
     simp_rw [e] at hp
     exact hp.const_add c
-  · have hm := hui.memLp (ns j)
+  · have hm := hui.memLp one_ne_zero (ns j)
     refine (norm_add_le _ _).trans (add_le_add le_rfl ?_)
     refine (norm_integral_le_integral_norm _).trans
       ((setIntegral_le_integral (hm.integrable le_rfl).norm
@@ -237,7 +237,8 @@ public theorem scalar_time_compactness (hT : 0 < T) (hs : 1 < s) (htop : s ≠ �
       -(∫ t in Ioo 0 T, deriv θ t * F n t) - θ 0 * c = ∫ t in Ioo 0 T, θ t * G n t) :
     Tendsto (fun n => ∫ t, (F n t - f t) ^ 2 ∂τ) atTop (𝓝 0) := by
   have he (n) : F n =ᵐ[τ] fun t => c + ∫ r in Iio t, G n r ∂τ := by
-    have hm : MemLp (G n) s τ := (hb n).trans_lt (lt_top_iff_ne_top.mpr hC)
+    have hm : MemLp (G n) s τ :=
+      memLp_iff_eLpNorm_of_isFiniteMeasure.2 ((hb n).trans_lt (lt_top_iff_ne_top.mpr hC))
     exact scalar_primitive hT (hF n) (hm.integrable hs.le) (h n)
   apply tendsto_of_subseq_tendsto
   intro ns hns
@@ -691,7 +692,8 @@ private theorem strong_from_tests (hΩ : IsBoundedC3Domain Ω) {G : ℕ → Idx 
   obtain ⟨A, hA, htest⟩ := finite_test_bound hΩ
   let E₀ := C.toReal ^ 2 + ∑ _ : Fin 3, C.toReal ^ 2
   have hsq {v : ℝ × X → ℝ} (hv : eLpNorm v 2 Q ≤ C) : (∫ z, v z ^ 2 ∂Q) ≤ C.toReal ^ 2 := by
-    rw [square_integral (show MemLp v 2 Q from hv.trans_lt (lt_top_iff_ne_top.mpr hC))]
+    rw [square_integral ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (hv.trans_lt (lt_top_iff_ne_top.mpr hC)))]
     exact pow_le_pow_left₀ ENNReal.toReal_nonneg (ENNReal.toReal_mono hC hv) _
   have H : Tendsto (fun n => ∫ z, w n z.1 z.2 ^ 2 ∂Q) atTop (𝓝 0) := by
     refine tendsto_order.mpr ⟨fun b hb => Eventually.of_forall fun _ =>
@@ -706,15 +708,18 @@ private theorem strong_from_tests (hΩ : IsBoundedC3Domain Ω) {G : ℕ → Idx 
     rw [Finset.sum_const_zero, add_zero] at H
     filter_upwards [H.eventually (gt_mem_nhds hrb)] with n hn
     have hi := integrated_samples (u := w n) (G := G n) hΩ (h n)
-      ((hu n).trans_lt (lt_top_iff_ne_top.mpr hC))
-      (fun i => (hd n i).trans_lt (lt_top_iff_ne_top.mpr hC)) hS he
+      ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hu n).trans_lt (lt_top_iff_ne_top.mpr hC)))
+      (fun i =>
+        (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hd n i).trans_lt (lt_top_iff_ne_top.mpr hC)))
+          hS he
     refine hi.trans_lt (lt_of_le_of_lt ?_ hn)
     exact mul_le_mul_of_nonneg_left (add_le_add (mul_le_mul_of_nonneg_left
       (add_le_add (hsq (hu n)) (Finset.sum_le_sum fun i _ => hsq (hd n i))) hr.1.le) le_rfl) hA
   have ht := ENNReal.tendsto_ofReal H.sqrt
   rw [Real.sqrt_zero, ENNReal.ofReal_zero] at ht
   refine ht.congr' (Eventually.of_forall fun n => ?_)
-  have hm : MemLp (Function.uncurry (w n)) 2 Q := (hu n).trans_lt (lt_top_iff_ne_top.mpr hC)
+  have hm : MemLp (Function.uncurry (w n)) 2 Q :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hu n).trans_lt (lt_top_iff_ne_top.mpr hC))
   simp only [hm.eLpNorm_eq_integral_rpow_norm (by norm_num) (by simp), ENNReal.toReal_ofNat,
     Real.norm_eq_abs, Real.rpow_two, sq_abs, Real.sqrt_eq_rpow, one_div]
   rfl

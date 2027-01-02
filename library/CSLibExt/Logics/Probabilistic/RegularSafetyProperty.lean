@@ -49,6 +49,33 @@ theorem wordPrefix_eq {α : Type*} (w : ℕ → α) (n : ℕ) :
   unfold wordPrefix
   rfl
 
+/-- **Paths satisfying a regular safety property.** Let $M$ be a Markov decision process with
+action alphabet $\alpha_M$ and let $s$ be a state of $M$. A regular safety property $\Phi_P$ over
+an alphabet $\alpha_P$ is given by its error automaton $A^{\mathrm{err}}_P$, a complete
+deterministic finite automaton over $\alpha_P$ whose accepted finite words, the set
+$L(A^{\mathrm{err}}_P)$, are the bad prefixes; $L(\Phi_P)$ and $L^{*}(\Phi_P)$ are the infinite and
+the finite words over $\alpha_P$ with no prefix in $L(A^{\mathrm{err}}_P)$, the empty prefix
+included. For a partial map $\mathrm{proj}$ from $\alpha_M$ to $\alpha_P$, the projected action
+trace $\mathrm{tr}(\pi){\restriction}_{\alpha_P}$ of an infinite path $\pi$ of $M$ is the word
+obtained from its actions by applying $\mathrm{proj}$ and dropping the actions where it is
+undefined. This is the set of infinite paths $\pi$ of $M$ from $s$ whose projected action trace
+lies in $L(\Phi_P) \cup L^{*}(\Phi_P)$, that is, has no prefix in $L(A^{\mathrm{err}}_P)$; it is
+empty when $A^{\mathrm{err}}_P$ accepts the empty word. For an adversary $\sigma$, write
+$\Pr^{\sigma}_{M,s}$ for the probability measure on the infinite paths of $M$ from $s$ that
+$\sigma$ induces; the measure of this set is the probability $\Pr^{\sigma}_{M,s}(\Phi_P)$ of
+satisfying $\Phi_P$.
+
+Allowing an arbitrary partial map $\mathrm{proj}$, and alphabets and automata that need not be
+finite, is introduced here; the page's finite alphabets and automata, and its projection onto
+$\alpha_P \subseteq \alpha_M$ (the partial inverse of an embedding of $\alpha_P$ into the actions),
+are the intended ones.
+
+Source: as defined on the repository page `regular-safety-properties.md` in the folder
+`probabilistic-model-checking/` of
+`graph/roadmap/Logic/temporal-logic/model-checking-and-infinite-state-verification/`, which credits
+[V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated verification techniques for
+probabilistic systems*][forejt2011automated] (Section 7.1, Definitions 14, 15 and 16) (not read;
+unverified). -/
 @[expose] def safePaths {S A AP : Type*} [Fintype S] [Fintype A]
     {αP Q : Type*}
     (M : MarkovDecisionProcessWanted.MDP S A AP) (s : S)

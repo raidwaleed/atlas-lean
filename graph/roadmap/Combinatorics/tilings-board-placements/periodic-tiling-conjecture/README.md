@@ -11,3 +11,5 @@
 - [Aperiodic continuous tiling equations in high-dimensional Euclidean space](corollary-1-7.md)
 
 - [An aperiodic translational tile in dimension three and lattice minimality](aperiodic-translational-tile-dimension-three.md)
+- [Lifting a monotiling along a quotient map](lifting-a-monotiling-along-a-quotient-map.md)
+- [Exchanging one cell of a tile forces a period of the tiling set](exchanging-one-cell-of-a-tile-forces-a-period.md)

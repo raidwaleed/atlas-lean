@@ -5,14 +5,11 @@ Let $C\subseteq\mathbb R^3$ be closed and convex, and let $e$ be a unit vector. 
 ## Depends on
 
 - [Convexity as a condition on the whole set](../../convex-set.md)
+- [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-A good expansion states the one step of the proof, the limit of the points at distance $t$ from $x$ on the segments from $x$ to $a+se$ as $s\to\infty$.
+- [Recession vectors as limits of rescaled displacements](recession-vectors-as-limits-of-rescaled-displacements.md)
 
 ## Sources
 

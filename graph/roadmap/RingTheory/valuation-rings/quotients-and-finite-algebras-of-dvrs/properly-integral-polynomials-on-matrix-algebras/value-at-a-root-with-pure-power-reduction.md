@@ -4,6 +4,10 @@ Let $V$ be a discrete valuation ring with maximal ideal $\pi V$, fraction field 
 
 If $m(X)\equiv X^n\pmod{\pi}$, then $h(\alpha)/\pi^q\in O_\alpha$.
 
+## Proof sketch
+
+Write $a_0=m(0)/\pi$ and count the roots of $m$ with multiplicities. If $a_0\in\pi V$, bound the elementary symmetric polynomials of their $(n-1)$st powers to obtain a monic equation over $V$ for $\alpha^{n-1}/\pi$. Otherwise pair $\alpha^{n-1}$ with the factor indexed by the residue of $a_0$ and prove divisibility by $\pi^2$ in $O_\alpha$. Each remaining factor $\alpha^n+\pi\widetilde a$ contributes a factor of $\pi$.
+
 ## Depends on
 
 - [The lifted products in the Peruginelli and Werner construction](lifted-products-over-the-residue-field.md)

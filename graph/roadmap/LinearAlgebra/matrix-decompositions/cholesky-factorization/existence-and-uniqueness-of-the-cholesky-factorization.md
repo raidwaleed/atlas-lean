@@ -10,6 +10,14 @@ Conversely, for every real upper triangular $n \times n$ matrix $T$ whose diagon
 
 - [Schur complement of a positive-definite block matrix is positive definite](../../positive-definite-matrices/positive-definiteness-of-schur-complements/schur-complement-pos-def.md)
 
+## Proof sketch
+
+[Sylvester's criterion](../../positive-definite-matrices/sylvester-s-criterion/pos-def-iff-leading-principal-minors-pos.md): positive leading principal minors, which give $A = LU$ without pivoting with $L$ unit lower triangular and $U$ upper triangular and, by symmetry, $A = LDL^{\mathsf T}$ with $D$ diagonal and positive, so $R = D^{1/2} L^{\mathsf T}$.
+
+## Remarks
+
+The $LDL^{\mathsf H}$ decomposition of a positive definite matrix, with $L$ unit lower triangular and $D$ positive diagonal, is [`LDL.lower_conj_diag`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/LDL.lean#L116) in Mathlib, for real and complex positive definite matrices; the existence of $R$ follows from it by scaling with $D^{1/2}$, while uniqueness needs a further argument.
+
 ## Related topics
 
 - [Sylvester's criterion](../../positive-definite-matrices/sylvester-s-criterion/pos-def-iff-leading-principal-minors-pos.md)

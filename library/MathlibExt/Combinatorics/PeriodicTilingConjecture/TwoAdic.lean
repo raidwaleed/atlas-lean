@@ -611,8 +611,11 @@ private theorem RepData.case_mixed (D : RepData s N g β a)
   · rw [show c + 2 * 2 = c + 4 by omega, hgα (c + 4) (by omega) le_rfl ha4]
     exact ⟨A, by linear_combination s4⟩
 
-/-- One parity class `{p, p + 2, p + 4, p + 6}` of the window lies in the union of the zero sets
-of `α` and of `β`: the case analysis of the proof of Proposition 8.2. -/
+/-- The case analysis of the proof of Proposition 8.2. Let `D : RepData s N g β a`, let `α` be
+affine of slope `A`, let `p ≥ 1` and `r ≥ 1` have opposite parity with `p + 6 ≤ N` and
+`r + 6 ≤ N`, and let `g = α` off the zeros of `α` on `{p, …, p + 6} ∪ {r, …, r + 6}`. If each of
+`p`, `p + 2`, `p + 4`, `p + 6` is a zero of `α` or of `β`, and `1 ≤ n ≤ N` with `α n ≠ 0`, then
+`g n = α n` and `2 * A = 0`. -/
 private theorem RepData.covered (D : RepData s N g β a)
     (hα : ∀ x y : ℕ, α x = α y + (((x : ℤ) - y : ℤ) : ZMod (2 ^ s)) * A) {p r n : ℕ}
     (hrp : ((r : ℤ) - p) % 2 = 1) (hp1 : 1 ≤ p) (hpN : p + 6 ≤ N) (hr1 : 1 ≤ r)
@@ -621,10 +624,10 @@ private theorem RepData.covered (D : RepData s N g β a)
     (hn1 : 1 ≤ n) (hnN : n ≤ N) (hαn : α n ≠ 0)
     (h0 : α p = 0 ∨ β p = 0) (h1 : α (p + 2) = 0 ∨ β (p + 2) = 0)
     (h2 : α (p + 4) = 0 ∨ β (p + 4) = 0) (h3 : α (p + 6) = 0 ∨ β (p + 6) = 0) :
-    g n = α n := by
+    g n = α n ∧ 2 * A = 0 := by
   by_cases hA : 2 * A = 0 ∧ α p = 0
-  · exact D.case_alpha hα hrp hr1 hrN (fun x h1 h2 => hgα x (Or.inr ⟨h1, h2⟩)) hn1 hnN hαn
-      hA.1 hA.2
+  · exact ⟨D.case_alpha hα hrp hr1 hrN (fun x h1 h2 => hgα x (Or.inr ⟨h1, h2⟩)) hn1 hnN hαn
+      hA.1 hA.2, hA.1⟩
   by_cases hB : 2 * a = 0 ∧ β p = 0
   · exact (D.case_beta hα hrp hp1 (by omega) hr1 hrN
       (fun x h => hgα x (by omega)) hαn hA hB.1 hB.2).elim
@@ -669,12 +672,16 @@ private theorem RepData.covered (D : RepData s N g β a)
   · exact (D.case_mixed hα (c := p + 2) (by omega) (by omega)
       (fun x h1 h2 => hgα x (Or.inl ⟨by omega, by omega⟩)) hb0 hb2 hb4 ha0 ha2 ha4).elim
 
-/-- The combinatorial core of Proposition 8.2. -/
+/-- The combinatorial core of Proposition 8.2. Let `D : RepData s N g β a`, let `α` be affine of
+slope `A`, and let `g = α` off the zeros of `α` on a window `{n₀, …, n₀ + 7} ⊆ {1, …, N}`. If
+`1 ≤ n ≤ N` and `α n ≠ 0`, then `g n = α n`, and either `2 * A = 0` or `α z = β z` for every `z`;
+the second conclusion gives Proposition 8.3 below. -/
 private theorem RepData.rigidity (D : RepData s N g β a)
     (hα : ∀ x y : ℕ, α x = α y + (((x : ℤ) - y : ℤ) : ZMod (2 ^ s)) * A) {n₀ : ℕ}
     (hn₀ : 1 ≤ n₀) (hn₀' : n₀ + 7 ≤ N)
     (hgα : ∀ n : ℕ, n₀ ≤ n → n ≤ n₀ + 7 → α n ≠ 0 → g n = α n)
-    {n : ℕ} (hn1 : 1 ≤ n) (hnN : n ≤ N) (hαn : α n ≠ 0) : g n = α n := by
+    {n : ℕ} (hn1 : 1 ≤ n) (hnN : n ≤ N) (hαn : α n ≠ 0) :
+    g n = α n ∧ (2 * A = 0 ∨ ∀ z, α z = β z) := by
   by_cases H : ∃ x y : ℕ, n₀ ≤ x ∧ x ≤ n₀ + 7 ∧ n₀ ≤ y ∧ y ≤ n₀ + 7 ∧
       ((x : ℤ) - y) % 2 = 1 ∧ α x ≠ 0 ∧ α y ≠ 0 ∧ β x ≠ 0 ∧ β y ≠ 0
   · obtain ⟨x, y, hx1, hx2, hy1, hy2, hxy, hαx, hαy, hβx, hβy⟩ := H
@@ -682,8 +689,8 @@ private theorem RepData.rigidity (D : RepData s N g β a)
       rw [← hgα x hx1 hx2 hαx, D.hgβ x (by omega) (by omega) hβx]
     have ey : α y = β y := by
       rw [← hgα y hy1 hy2 hαy, D.hgβ y (by omega) (by omega) hβy]
-    have hall := aff_agree hα D.hβ ex ey hxy n
-    rw [D.hgβ n hn1 hnN (hall ▸ hαn), hall]
+    have hall := aff_agree hα D.hβ ex ey hxy
+    exact ⟨by rw [D.hgβ n hn1 hnN (hall n ▸ hαn), hall n], Or.inr hall⟩
   push Not at H
   have bad : ∀ x : ℕ, n₀ ≤ x → x ≤ n₀ + 7 → (α x = 0 ∨ β x = 0) ∨ ∀ y : ℕ, n₀ ≤ y →
       y ≤ n₀ + 7 → ((x : ℤ) - y) % 2 = 1 → α y = 0 ∨ β y = 0 := by
@@ -700,9 +707,9 @@ private theorem RepData.rigidity (D : RepData s N g β a)
     fun p r h1 h2 h3 h4 x hx => hgα x (by omega) (by omega)
   by_cases hP0 : (α n₀ = 0 ∨ β n₀ = 0) ∧ (α (n₀ + 2) = 0 ∨ β (n₀ + 2) = 0) ∧
       (α (n₀ + 4) = 0 ∨ β (n₀ + 4) = 0) ∧ (α (n₀ + 6) = 0 ∨ β (n₀ + 6) = 0)
-  · exact D.covered hα (r := n₀ + 1) (by push_cast; omega) hn₀ (by omega) (by omega) (by omega)
+  · exact (D.covered hα (r := n₀ + 1) (by push_cast; omega) hn₀ (by omega) (by omega) (by omega)
       (hg' _ _ le_rfl le_rfl (by omega) (by omega)) hn1 hnN hαn hP0.1 hP0.2.1 hP0.2.2.1
-      hP0.2.2.2
+      hP0.2.2.2).imp_right Or.inl
   · -- some point of the class of `n₀` is good, so the class of `n₀ + 1` is covered
     have hx : ∃ x : ℕ, n₀ ≤ x ∧ x ≤ n₀ + 7 ∧ ((x : ℤ) - n₀) % 2 = 0 ∧ ¬ (α x = 0 ∨ β x = 0) := by
       simp only [not_and_or] at hP0
@@ -713,12 +720,12 @@ private theorem RepData.rigidity (D : RepData s N g β a)
       · exact ⟨n₀ + 6, by omega, by omega, by push_cast; omega, h⟩
     obtain ⟨x, h1, h2, h3, h4⟩ := hx
     have hc := (bad x h1 h2).resolve_left h4
-    exact D.covered hα (p := n₀ + 1) (r := n₀) (by push_cast; omega) (by omega) (by omega)
+    exact (D.covered hα (p := n₀ + 1) (r := n₀) (by push_cast; omega) (by omega) (by omega)
       hn₀ (by omega) (hg' _ _ (by omega) (by omega) le_rfl le_rfl) hn1 hnN hαn
       (hc _ (by omega) (by omega) (by push_cast; omega))
       (hc _ (by omega) (by omega) (by push_cast; omega))
       (hc _ (by omega) (by omega) (by push_cast; omega))
-      (hc _ (by omega) (by omega) (by push_cast; omega))
+      (hc _ (by omega) (by omega) (by push_cast; omega))).imp_right Or.inl
 
 end Rigidity
 
@@ -731,9 +738,9 @@ theorem InS.rigidity (hs : 4 ≤ s₀) {g : ℕ → ZMod (2 ^ s₀)} (hg : InS s
     ∀ n : ℕ, 1 ≤ n → n ≤ N → A * n + C ≠ 0 → g n = A * n + C := by
   obtain ⟨a, b, -, D⟩ := hg.repData (by omega)
   intro n hn1 hnN hαn
-  exact D.rigidity (α := fun n : ℕ => A * (n : ZMod (2 ^ s₀)) + C) (A := A)
+  exact (D.rigidity (α := fun n : ℕ => A * (n : ZMod (2 ^ s₀)) + C) (A := A)
     (fun x y => by push_cast; ring)
-    hn₀ hn₀' h hn1 hnN hαn
+    hn₀ hn₀' h hn1 hnN hαn).1
 
 
 /-! #### Odd step determines the representation (Proposition 8.3) -/
@@ -742,92 +749,21 @@ section Rep
 
 variable {s N : ℕ} {g α β : ℕ → ZMod (2 ^ s)} {A a : ZMod (2 ^ s)}
 
-/-- A parity class `{p, …, p + 6}` of `{1, …, 8}` cannot lie in the union of the zero sets of
-`β` and of an affine function `α` injective on `{1, …, 8}` with `g = α` off the zeros of `α`. -/
-private theorem RepData.not_covered_of_injective (D : RepData s N g β a) (hN : 8 ≤ N)
-    (hinj : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 → α x ≠ α y)
-    (hgα : ∀ n : ℕ, 1 ≤ n → n ≤ N → α n ≠ 0 → g n = α n) {p r : ℕ}
-    (hrp : ((r : ℤ) - p) % 2 = 1) (hp1 : 1 ≤ p) (hp8 : p + 6 ≤ 8) (hr1 : 1 ≤ r)
-    (hr8 : r + 4 ≤ 8)
-    (h0 : α p = 0 ∨ β p = 0) (h1 : α (p + 2) = 0 ∨ β (p + 2) = 0)
-    (h2 : α (p + 4) = 0 ∨ β (p + 4) = 0) (h3 : α (p + 6) = 0 ∨ β (p + 6) = 0) : False := by
-  have z2 : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 → α x = 0 → α y ≠ 0 :=
-    fun x y h1 h2 h3 hx hy => hinj x y h1 h2 h3 (hx.trans hy.symm)
-  -- two zeros of `β` at distance two in the class of `p`
-  have hcons : ∃ x : ℕ, ((x : ℤ) - p) % 2 = 0 ∧ β x = 0 ∧ β (x + 2) = 0 := by
-    rcases h0 with ha0 | hb0
-    · exact ⟨p + 2, by push_cast; omega,
-        h1.resolve_left (z2 p _ hp1 (by omega) (by omega) ha0),
-        h2.resolve_left (z2 p _ hp1 (by omega) (by omega) ha0)⟩
-    · rcases h1 with ha2 | hb2
-      · exact ⟨p + 4, by push_cast; omega,
-          h2.resolve_left (z2 (p + 2) _ (by omega) (by omega) (by omega) ha2),
-          h3.resolve_left (z2 (p + 2) _ (by omega) (by omega) (by omega) ha2)⟩
-      · exact ⟨p, by simp, hb0, hb2⟩
-  obtain ⟨x, hxp, hx0, hx2⟩ := hcons
-  have r2 := aff_sub D.hβ (x + 2) x 2 (by push_cast; ring)
-  push_cast at r2
-  rw [hx0, hx2, zero_add] at r2
-  have h2a : 2 * a = 0 := by linear_combination -r2
-  have hβp : β p = 0 := by rw [aff_even D.hβ h2a (x := p) (y := x) (by omega), hx0]
-  have ha := D.a_ne_zero hβp
-  have hgr : ∀ y : ℕ, r ≤ y → y ≤ r + 4 → ((y : ℤ) - r) % 2 = 0 → g y = a := by
-    intro y h1 h2 h3
-    have : β y = a := by rw [aff_odd D.hβ h2a (x := y) (y := p) (by omega), hβp, zero_add]
-    rw [D.hgβ y (by omega) (by omega) (this ▸ ha), this]
-  have two : ∀ x y : ℕ, r ≤ x → x < y → y ≤ r + 4 → ((x : ℤ) - r) % 2 = 0 →
-      ((y : ℤ) - r) % 2 = 0 → α x ≠ 0 → α y ≠ 0 → False := by
-    intro x y h1 h2 h3 h4 h5 hx hy
-    apply hinj x y (by omega) h2 (by omega)
-    rw [← hgα x (by omega) (by omega) hx, ← hgα y (by omega) (by omega) hy,
-      hgr x h1 (by omega) h4, hgr y (by omega) h3 h5]
-  by_cases har : α r = 0
-  · exact two (r + 2) (r + 4) (by omega) (by omega) le_rfl (by push_cast; omega)
-      (by push_cast; omega) (z2 r _ hr1 (by omega) (by omega) har)
-      (z2 r _ hr1 (by omega) (by omega) har)
-  by_cases har2 : α (r + 2) = 0
-  · exact two r (r + 4) le_rfl (by omega) le_rfl (by simp) (by push_cast; omega) har
-      (z2 (r + 2) _ (by omega) (by omega) (by omega) har2)
-  · exact two r (r + 2) le_rfl (by omega) (by omega) (by simp) (by push_cast; omega) har har2
-
 /-- The combinatorial core of Proposition 8.3: an affine function `α`, injective on
 `{1, …, 8}`, with `g = α` off the zeros of `α`, equals the associated affine function `β`. -/
 private theorem RepData.eq_of_injective (D : RepData s N g β a)
     (hα : ∀ x y : ℕ, α x = α y + (((x : ℤ) - y : ℤ) : ZMod (2 ^ s)) * A) (hN : 8 ≤ N)
     (hinj : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 → α x ≠ α y)
     (hgα : ∀ n : ℕ, 1 ≤ n → n ≤ N → α n ≠ 0 → g n = α n) (z : ℕ) : α z = β z := by
-  by_cases H : ∃ x y : ℕ, 1 ≤ x ∧ x ≤ 8 ∧ 1 ≤ y ∧ y ≤ 8 ∧
-      ((x : ℤ) - y) % 2 = 1 ∧ α x ≠ 0 ∧ α y ≠ 0 ∧ β x ≠ 0 ∧ β y ≠ 0
-  · obtain ⟨x, y, hx1, hx2, hy1, hy2, hxy, hαx, hαy, hβx, hβy⟩ := H
-    have ex : α x = β x := by
-      rw [← hgα x hx1 (by omega) hαx, D.hgβ x hx1 (by omega) hβx]
-    have ey : α y = β y := by
-      rw [← hgα y hy1 (by omega) hαy, D.hgβ y hy1 (by omega) hβy]
-    exact aff_agree hα D.hβ ex ey hxy z
-  push Not at H
-  exfalso
-  by_cases hP : (α 1 = 0 ∨ β 1 = 0) ∧ (α 3 = 0 ∨ β 3 = 0) ∧ (α 5 = 0 ∨ β 5 = 0) ∧
-      (α 7 = 0 ∨ β 7 = 0)
-  · exact D.not_covered_of_injective hN hinj hgα (p := 1) (r := 2) (by norm_num) le_rfl
-      (by norm_num) (by norm_num) (by norm_num) hP.1 hP.2.1 hP.2.2.1 hP.2.2.2
-  · have hx : ∃ x : ℕ, 1 ≤ x ∧ x ≤ 7 ∧ ((x : ℤ) - 1) % 2 = 0 ∧ α x ≠ 0 ∧ β x ≠ 0 := by
-      simp only [not_and_or, not_or] at hP
-      rcases hP with h | h | h | h
-      · exact ⟨1, le_rfl, by norm_num, by norm_num, h⟩
-      · exact ⟨3, by norm_num, by norm_num, by norm_num, h⟩
-      · exact ⟨5, by norm_num, by norm_num, by norm_num, h⟩
-      · exact ⟨7, by norm_num, le_rfl, by norm_num, h⟩
-    obtain ⟨x, h1, h2, h3, hαx, hβx⟩ := hx
-    have hc : ∀ y : ℕ, 1 ≤ y → y ≤ 8 → ((y : ℤ) - 1) % 2 = 1 → α y = 0 ∨ β y = 0 := by
-      intro y hy1 hy2 hy3
-      by_contra hy
-      simp only [not_or] at hy
-      exact hy.2 (H x y h1 (by omega) hy1 hy2 (by omega) hαx hy.1 hβx)
-    exact D.not_covered_of_injective hN hinj hgα (p := 2) (r := 1) (by norm_num)
-      (by norm_num) le_rfl le_rfl (by norm_num) (hc 2 (by norm_num) (by norm_num) (by norm_num))
-      (hc 4 (by norm_num) (by norm_num) (by norm_num))
-      (hc 6 (by norm_num) (by norm_num) (by norm_num))
-      (hc 8 (by norm_num) le_rfl (by norm_num))
+  obtain ⟨n, hn1, hn8, hαn⟩ : ∃ n : ℕ, 1 ≤ n ∧ n ≤ 8 ∧ α n ≠ 0 := by
+    by_cases h1 : α 1 = 0
+    · exact ⟨2, by norm_num, by norm_num,
+        fun h2 => hinj 1 2 le_rfl (by norm_num) (by norm_num) (h1.trans h2.symm)⟩
+    · exact ⟨1, le_rfl, by norm_num, h1⟩
+  refine (D.rigidity hα le_rfl hN (fun m h1 h2 => hgα m h1 (by omega)) hn1 (by omega)
+    hαn).2.resolve_left (fun h2A => ?_) z
+  -- `2 * A = 0` would give `α 1 = α 3`
+  exact hinj 1 3 le_rfl (by norm_num) (by norm_num) (aff_even hα h2A (by norm_num))
 
 end Rep
 

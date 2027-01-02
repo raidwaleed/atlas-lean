@@ -32,7 +32,8 @@ private lemma power_expansion (T : E →ₗ[ℝ] E) (r : E)
     (h : LinearIndependent ℝ (krylovVec T r (n + 1))) {d : ℕ} (hd : d ≤ n) :
     (T ^ d) r = ∑ i, ⟪arnoldiVec T r (n + 1) i, (T ^ d) r⟫ • arnoldiVec T r (n + 1) i := by
   let j : Fin (n + 1) := ⟨d, by omega⟩
-  apply eq_sum_inner_smul_of_mem_span (orthonormal_arnoldiVec h)
+  apply eq_sum_inner_smul_of_mem_span (orthonormal_arnoldiVec h).2
+    (fun i _ => (orthonormal_arnoldiVec h).1 i)
   apply span_mono (Set.image_subset_range _ (Set.Iic j))
   rw [span_arnoldiVec_Iic]; exact subset_span ⟨j, Set.mem_Iic.mpr le_rfl, rfl⟩
 

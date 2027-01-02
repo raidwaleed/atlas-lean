@@ -12,4 +12,4 @@ No candidate limit is needed. Two indices can be compared as soon as both are be
 
 ## In Mathlib
 
-- [The norm test is equivalent to the metric Cauchy condition in a normed field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/CauSeqFilter.lean#L85 "isCauSeq_iff_cauchySeq")
+- [The norm test is equivalent to the metric Cauchy condition in a normed field](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/CauSeqFilter.lean#L88 "isCauSeq_iff_cauchySeq")

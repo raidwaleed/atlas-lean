@@ -1,6 +1,6 @@
 # Meyn–Tweedie geometric ergodicity theorem
 
-A $\psi$-irreducible, aperiodic Markov chain admitting a geometric Foster–Lyapunov drift toward a petite set possesses a unique invariant probability measure $\pi$ with $\pi(V) < \infty$ and converges geometrically in $V$-norm from every starting state.
+A $\psi$-irreducible, aperiodic Markov chain admitting a geometric Foster–Lyapunov drift toward a petite set possesses a unique invariant probability measure $\pi$ with $\pi(V) < \infty$ and converges geometrically in $V$-norm from every starting state at which $V$ is finite.
 
 Let $P$ be a $\psi$-irreducible and aperiodic Markov transition kernel on a measurable space $(\mathcal{X}, \mathcal{B})$ with countably generated $\mathcal{B}$. Suppose there exist a petite set $C \in \mathcal{B}$, constants $\lambda \in [0, 1)$ and $b \in [0, \infty)$, and a measurable function $V : \mathcal{X} \to [1, \infty]$ finite at some $x_0 \in \mathcal{X}$ satisfying the geometric drift condition
 
@@ -21,13 +21,15 @@ Conversely, if $P$ is $\psi$-irreducible, aperiodic, and $V$-geometrically ergod
 
 ## Depends on
 
-- [Harris recurrence on a general state space](harris-recurrence-general-state-space.md)
+- [Maximal irreducibility measure of a Markov kernel](maximal-irreducibility-measure.md)
+- [Positive Harris recurrence](positive-harris-recurrence.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
 - [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 
 ## Proof depends on
 
-- [Harris recurrence on a general state space](harris-recurrence-general-state-space.md)
+- [Positive Harris recurrence](positive-harris-recurrence.md)
+- [Invariant measure of a Harris recurrent chain](invariant-measure-of-a-harris-recurrent-chain.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
 - [Hairer–Mattingly weighted total-variation contraction theorem](hairer-mattingly-harris-ergodic-theorem.md)
 - [Foster's criterion for positive recurrence](../../foster-s-criterion-for-positive-recurrence.md)

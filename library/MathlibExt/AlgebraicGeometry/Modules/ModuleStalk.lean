@@ -11,6 +11,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Stalk
 public import Mathlib.AlgebraicGeometry.Modules.Sheaf
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Topology.Sheaves.Skyscraper
+import Mathlib.Algebra.Category.Grp.AB
 
 /-!
 # Stalks of sheaves of modules

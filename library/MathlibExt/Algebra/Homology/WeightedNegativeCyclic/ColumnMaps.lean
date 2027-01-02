@@ -94,7 +94,7 @@ def map (k : ℕ) : complex M k ⟶ complex N k :=
     have hRight : (M.complex.d n (n + 1) ≫ g.f (n + 1)) ≫ πN₁ = πM₀ ≫ (dM ≫ a₁) := by
       rw [Category.assoc, ← h₁, ← Category.assoc, ← hM, Category.assoc]
     apply (cancel_epi ((projection M k).f n)).1
-    exact Eq.trans hLeft hRight)
+    exact (Eq.trans hLeft hRight).symm)
 
 /-- The finite cochain map has precisely its original coefficient components. -/
 @[simp]

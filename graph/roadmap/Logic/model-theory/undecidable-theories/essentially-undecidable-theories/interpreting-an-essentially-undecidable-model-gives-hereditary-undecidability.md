@@ -17,12 +17,7 @@ $T_2$ be an $\mathcal L_2$-theory. If some model of $T_1$ is interpretable witho
 
 ## Expansion
 
-A good expansion states:
-
-- the computable translation of $\mathcal L_1$-sentences into $\mathcal L_2$-sentences given by the defining formulas of an interpretation, and the finite list of
-  $\mathcal L_2$-sentences saying that these formulas define an $\mathcal L_1$-structure;
-- in every model of this list, the translation of a sentence holds exactly when the sentence holds in the $\mathcal L_1$-structure defined there;
-- a decidable theory contained in $T_2$ would give a consistent decidable extension of $T_1$.
+The translation of sentences along the interpretation and the finite list of sentences saying that its formulas define an $\mathcal L_1$-structure have a page, listed under Proof depends on. The last step, from a decidable theory contained in $T_2$ to a consistent decidable extension of $T_1$, is short and needs no page. It remains to settle the new page.
 
 ## Depends on
 
@@ -33,6 +28,7 @@ A good expansion states:
 
 - [Soundness and completeness of first-order natural deduction](../../../first-order-logic/g-del-s-completeness-theorem/provable-iff-models.md)
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Translation of sentences along a parameter-free interpretation](translation-along-a-parameter-free-interpretation.md)
 
 ## Sources
 

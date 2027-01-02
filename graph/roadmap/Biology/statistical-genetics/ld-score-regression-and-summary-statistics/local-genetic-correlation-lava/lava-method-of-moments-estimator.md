@@ -12,11 +12,11 @@ where the $K$ rows of $E$ are independent $N(0, \Sigma_\sigma)$, with $\Sigma_\s
 
 $$\hat\Omega = \frac{\hat\delta^\top\hat\delta}{K} - \Sigma_\sigma$$
 
-is an unbiased estimator of $\Omega$. The local genetic correlation of phenotypes $p$ and $q$ is
+is an unbiased estimator of $\Omega$. When $\omega_{pp} > 0$ and $\omega_{qq} > 0$ (assumed here; not stated in the source), the local genetic correlation of phenotypes $p$ and $q$ is
 
 $$\rho_{pq} = \frac{\omega_{pq}}{\sqrt{\omega_{pp}\,\omega_{qq}}},$$
 
-estimated by plugging in $\hat\Omega$, and $\rho_{pq}^2$ is the proportion of local genetic variance of one phenotype explained by the other. Moreover $\hat\delta^\top\hat\delta$ has a noncentral Wishart distribution with $K$ degrees of freedom, scale matrix $\Sigma_\sigma$ and noncentrality matrix $K\Omega$, which is used to simulate null distributions for $\rho_{pq}$.
+estimated by plugging in $\hat\Omega$ when $\hat\omega_{pp} > 0$ and $\hat\omega_{qq} > 0$ (assumed here; not stated in the source), and $\rho_{pq}^2$ is the proportion of local genetic variance of one phenotype explained by the other. Moreover $\hat\delta^\top\hat\delta$ has a noncentral Wishart distribution with $K$ degrees of freedom, scale matrix $\Sigma_\sigma$ and noncentrality matrix $K\Omega$, which is used to simulate null distributions for $\rho_{pq}$.
 
 ## Depends on
 

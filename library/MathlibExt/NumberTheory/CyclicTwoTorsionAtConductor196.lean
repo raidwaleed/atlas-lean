@@ -56,8 +56,6 @@ public def ab (z : K) (k : ℕ) := -(z^(k%7)+z^((7-k%7)%7))
 private lemma phi {z : K} (prim : IsPrimitiveRoot z 7) : 1+z+z^2+z^3+z^4+z^5+z^6=0 := by
   have h := prim.geom_sum_eq_zero (by decide : 1<7)
   simpa only [Finset.sum_range_succ,Finset.sum_range_zero,zero_add,pow_zero,pow_one] using h
-private lemma rel0 {z : K} (hz : IsPrimitiveRoot z 7) : ab z 1^3-ab z 1^2-2*ab z 1+1=0 := by
-  norm_num [ab]; linear_combination (1+z-3*z^2+z^4+2*z^6-3*z^7+z^11-z^12)*(phi hz)
 private lemma rel1 {z : K} (hz : IsPrimitiveRoot z 7) : ab z 2=2-ab z 1^2 := by
   norm_num [ab]; linear_combination (-2+2*z-z^5+z^6)*(phi hz)
 private lemma rel2 {z : K} (hz : IsPrimitiveRoot z 7) : ab z 3=ab z 1^3-3*ab z 1 := by

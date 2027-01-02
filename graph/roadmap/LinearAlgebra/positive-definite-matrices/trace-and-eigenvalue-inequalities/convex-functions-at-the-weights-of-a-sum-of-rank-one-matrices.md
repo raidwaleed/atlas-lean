@@ -15,7 +15,7 @@ where $\|v_j\|$ is the Euclidean norm. The vectors need not be orthogonal, and $
 ## Proof depends on
 
 - [Peierls' inequality](../../../Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/peierls-inequality.md)
-- [Geometric multiplicities of matrix products AB and BA agree](../../eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-mul-eq-3.md)
+- [Geometric multiplicities of nonzero eigenvalues of matrix products AB and BA agree](../../eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/nonzero-eigenvalues-of-ab-and-ba/finrank-eigenspace-mul-eq-3.md)
 
 ## Expansion
 

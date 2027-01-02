@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 32A20.
 
 ## Depends on
 
-- [Multiplicative Cousin data and holomorphic splittings](../../several-complex-variables/zero-sets-of-holomorphic-functions/multiplicative-cousin-data/multiplicative-difference-data.md)
+- [Solvability of the multiplicative Cousin problem](../../several-complex-variables/zero-sets-of-holomorphic-functions/multiplicative-cousin-data/solvability-of-the-multiplicative-cousin-problem.md)
 
 ## Proof depends on
 

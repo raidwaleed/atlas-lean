@@ -2,6 +2,9 @@
 
 Exponential and linear growth rates, superpolynomial decay, growth of powers, polynomials and exponentials at infinity, exponential comparison filters, sums with exponential decay, ratio limits from bounded deviation, and logarithmic cardinality rates.
 
+Mathematics Subject Classification (MSC2020): 26A12.
+
+- [Hardy fields and Karamata’s theory of regular variation: core results](hardy-fields-and-karamata-s-theory-core-results.md)
 - [Upper exponential growth rate](upper-exponential-growth-rate/README.md)
 - [Upper linear growth rate](upper-linear-growth-rate/README.md)
 - [Superpolynomial decay](superpolynomial-decay/README.md)

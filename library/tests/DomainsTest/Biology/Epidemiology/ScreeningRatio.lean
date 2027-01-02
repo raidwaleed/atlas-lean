@@ -79,10 +79,8 @@ example : let μ := uniformOn (univ : Set (Fin 3))
   have he : (∫⁻ i, early people (fun _ => (0 : Fin 1)) 1 0 i ∂μ) = 1 / 3 := by
     rw [avg]
     norm_num [early, people, cutoff, no_test, at_zero, amount_pulse, symptom_pulse, time]
-  have hu (i : Fin 1) : μ {ω | (0 : Fin 1) = i} = ((1 : ℕ) : ℝ≥0∞)⁻¹ := by
-    simp [Subsingleton.elim i 0]
-  have h := ratio μ people (fun _ => (0 : Fin 1)) (by decide) (measurable_of_finite _)
-    measurable_const hu (indepFun_const_right _ _) 1 0 1 one_pos htotal
+  have h := ratio μ people (fun _ => (0 : Fin 1)) (measurable_of_finite _)
+    measurable_const 1 0 1 one_pos htotal
     (by rw [hb]; exact ENNReal.div_pos (by norm_num) (by norm_num))
   have hr := h.2.2.2.2.2
   rw [he, hb, ENNReal.toReal_div, ENNReal.toReal_div] at hr

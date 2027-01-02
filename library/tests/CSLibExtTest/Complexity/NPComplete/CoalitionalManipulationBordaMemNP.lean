@@ -18,34 +18,28 @@ example : coalitionalManipulationBordaDec ∈ Cslib.Complexity.NP :=
   coalitionalManipulationBorda_mem_NP
 
 -- The two ballots give scores 2, 3 and 4, so the preferred candidate 2 wins.
-example : verifyBorda (bitEncode (([([0, 1, 2], 1)], [2], 2) : CoalitionalManipulationInstance),
-    bitEncode ([([2, 1, 0], 2)] : List (List ℕ × ℕ))) = true := by
-  simp only [verifyBorda_iff, bitDecode_bitEncode, Option.some.injEq, Prod.mk.injEq]
-  exact ⟨_, _, _, _, ⟨rfl, rfl, rfl⟩, by unfold WellFormed IsRanking; decide,
-    rfl, by unfold IsRanking; decide, rfl, by decide⟩
+example : check (([([0, 1, 2], 1)], [2], 2), [[2, 1, 0]]) = true := by decide
 
--- A tie is not enough, and claiming a larger weight cannot turn it into a win.
-example : verifyBorda (bitEncode (([([0, 1, 2], 1)], [1], 2) : CoalitionalManipulationInstance),
-    bitEncode ([([2, 1, 0], 1)] : List (List ℕ × ℕ))) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verifyBorda_iff]
-  simp only [bitDecode_bitEncode, Option.some.injEq, Prod.mk.injEq]
-  rintro ⟨_, _, _, _, ⟨rfl, rfl, rfl⟩, -, rfl, -, -, h⟩
-  exact absurd (h 0 (by decide) (by decide)) (by decide)
+-- A tie is not enough.
+example : check (([([0, 1, 2], 1)], [1], 2), [[2, 1, 0]]) = false := by decide
 
-example : verifyBorda (bitEncode (([([0, 1, 2], 1)], [1], 2) : CoalitionalManipulationInstance),
-    bitEncode ([([2, 1, 0], 2)] : List (List ℕ × ℕ))) = false := by
-  simp [Bool.eq_false_iff, verifyBorda_iff, bitDecode_bitEncode]
+-- Even an otherwise winning certificate must have exactly one ballot for each weight.
+example : check (([([2, 1, 0], 1)], [2], 2), []) = false := by decide
+
+example : check (([], [2], 2), [[2, 1, 0], [2, 1, 0]]) = false := by decide
 
 -- Even an otherwise winning certificate must contain a permutation for each voter.
-example : verifyBorda (bitEncode (([], [2], 2) : CoalitionalManipulationInstance),
-    bitEncode ([([2, 2, 0], 2)] : List (List ℕ × ℕ))) = false := by
-  rw [Bool.eq_false_iff, ne_eq, verifyBorda_iff]
-  simp only [bitDecode_bitEncode, Option.some.injEq, Prod.mk.injEq]
-  rintro ⟨_, _, _, _, -, -, rfl, hr, -⟩
-  exact absurd (hr _ (List.mem_cons_self ..)) (by unfold IsRanking; decide)
+example : check (([], [2], 2), [[2, 2, 0]]) = false := by decide
 
-example : verifyBorda ([], []) = false := by
+-- The preferred candidate must be one of the three, and the votes of the instance must be
+-- permutations.
+example : check (([], [2], 3), [[2, 1, 0]]) = false := by decide
+
+example : check (([([2, 2, 0], 1)], [2], 2), [[2, 1, 0]]) = false := by decide
+
+-- The empty bit string does not decode as an instance.
+example : coalitionalManipulationBordaDec [] = false := by
   have h : bitDecode (α := CoalitionalManipulationInstance) [] = none := rfl
-  simp [Bool.eq_false_iff, verifyBorda_iff, h]
+  simp [coalitionalManipulationBordaDec, h]
 
 end MetaMathlibExt.Complexity.NPComplete.CoalitionalManipulationBorda

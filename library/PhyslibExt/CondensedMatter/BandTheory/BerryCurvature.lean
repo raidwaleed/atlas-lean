@@ -118,6 +118,11 @@ private lemma kPartial_eq_deriv {F : Type*} [NormedAddCommGroup F] [NormedSpace 
     (μ : Fin 2) (f : BrillouinPlane → F) (k : BrillouinPlane) :
     kPartial μ f k = deriv (fun t : ℝ => f (k + t • EuclideanSpace.single μ (1 : ℝ))) 0 := rfl
 
+private lemma eventually_line {p : BrillouinPlane → Prop} {k : BrillouinPlane} (μ : Fin 2)
+    (h : ∀ᶠ q in nhds k, p q) :
+    ∀ᶠ t : ℝ in nhds 0, p (k + t • EuclideanSpace.single μ (1 : ℝ)) :=
+  (Continuous.tendsto' (by fun_prop) 0 k (by simp)).eventually h
+
 private lemma hasDerivAt_line_scalar (μ : Fin 2) (f : BrillouinPlane → ℝ) (k : BrillouinPlane)
     (hf : DifferentiableAt ℝ f k) :
     HasDerivAt (fun t : ℝ => f (k + t • EuclideanSpace.single μ (1 : ℝ))) (kPartial μ f k) 0 := by
@@ -132,9 +137,6 @@ private lemma hasDerivAt_line (μ : Fin 2) (u : BrillouinPlane → Fin N → ℂ
     have := hu.hasFDerivAt.hasLineDerivAt (EuclideanSpace.single μ (1 : ℝ))
     rwa [← hu.lineDeriv_eq_fderiv] at this
   exact hasDerivAt_pi.1 h1 a
-
-private lemma star_dotProduct' (v w : Fin N → ℂ) : star (v ⬝ᵥ w) = star w ⬝ᵥ star v := by
-  simp [dotProduct, star_sum, star_mul]
 
 private lemma add_star_eq_zero_of_re_eq_zero (z : ℂ) (h : z.re = 0) : z + star z = 0 := by
   apply Complex.ext <;> simp [h]
@@ -173,11 +175,7 @@ lemma re_dotProduct_kPartial (μ : Fin 2) (u : BrillouinPlane → Fin N → ℂ)
       (fun t : ℝ => ∑ a, star (u (k + t • EuclideanSpace.single μ (1 : ℝ)) a) *
         u (k + t • EuclideanSpace.single μ (1 : ℝ)) a) 0 0 := by
     refine (hasDerivAt_const (0 : ℝ) (1 : ℂ)).congr_of_eventuallyEq ?_
-    have hc : Filter.Tendsto (fun t : ℝ => k + t • EuclideanSpace.single μ (1 : ℝ)) (nhds 0)
-        (nhds k) := by
-      have : Continuous fun t : ℝ => k + t • EuclideanSpace.single μ (1 : ℝ) := by fun_prop
-      simpa using this.tendsto 0
-    filter_upwards [hc.eventually h1] with t ht
+    filter_upwards [eventually_line μ h1] with t ht
     simpa [dotProduct] using ht
   have hz : star (u k) ⬝ᵥ kPartial μ u k + star (star (u k) ⬝ᵥ kPartial μ u k) = 0 := by
     simpa [dotProduct, Finset.sum_add_distrib, mul_comm, add_comm] using hsum.unique hconst
@@ -295,16 +293,9 @@ private lemma trace_proj_mul (u dx dy : Fin N → ℂ) (h1 : star u ⬝ᵥ u = 1
       star dx ⬝ᵥ dy - star dy ⬝ᵥ dx := by
   simp only [Matrix.mul_sub, Matrix.mul_add, Matrix.add_mul, Matrix.vecMulVec_mul_vecMulVec,
     Matrix.trace_sub, Matrix.trace_add, Matrix.trace_vecMulVec, dotProduct_smul, smul_eq_mul]
-  have e1 : u ⬝ᵥ star u = 1 := by rw [dotProduct_comm]; exact h1
-  have e2 : u ⬝ᵥ star dy = star (star u ⬝ᵥ dy) := by
-    rw [dotProduct_comm, star_dotProduct', star_star]
-  have e3 : u ⬝ᵥ star dx = star (star u ⬝ᵥ dx) := by
-    rw [dotProduct_comm, star_dotProduct', star_star]
-  have e4 : star dx ⬝ᵥ u = star (star u ⬝ᵥ dx) := by rw [star_dotProduct', star_star]
-  have e5 : star dy ⬝ᵥ u = star (star u ⬝ᵥ dy) := by rw [star_dotProduct', star_star]
-  have hx' : star (star u ⬝ᵥ dx) = -(star u ⬝ᵥ dx) := eq_neg_of_add_eq_zero_right hx
-  have hy' : star (star u ⬝ᵥ dy) = -(star u ⬝ᵥ dy) := eq_neg_of_add_eq_zero_right hy
-  rw [e1, e2, e3, e4, e5, h1, hx', hy']
+  rw [dotProduct_comm u (star u), dotProduct_comm u (star dx), dotProduct_comm u (star dy),
+    Matrix.star_dotProduct dx u, Matrix.star_dotProduct dy u, h1,
+    eq_neg_of_add_eq_zero_right hx, eq_neg_of_add_eq_zero_right hy]
   ring
 
 /-- **Berry's formula for the Berry curvature of a unit section.** If `u` is differentiable at `k`
@@ -321,15 +312,8 @@ theorem berryCurvatureComplex_vecMulVec (u : BrillouinPlane → Fin N → ℂ) (
   have hy := add_star_eq_zero_of_re_eq_zero _ (re_dotProduct_kPartial 1 u k hu h1)
   unfold berryCurvatureComplex
   rw [kPartialMatrix_vecMulVec 0 u k hu, kPartialMatrix_vecMulVec 1 u k hu,
-    trace_proj_mul _ _ _ h1.self_of_nhds hx hy]
-  have hw : star (kPartial 1 u k) ⬝ᵥ kPartial 0 u k =
-      star (star (kPartial 0 u k) ⬝ᵥ kPartial 1 u k) := by
-    rw [star_dotProduct', star_star]
-  rw [hw]
-  set z := star (kPartial 0 u k) ⬝ᵥ kPartial 1 u k
-  have : z - star z = ((2 * z.im : ℝ) : ℂ) * Complex.I := Complex.sub_conj z
-  rw [this]
-  apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im]
+    trace_proj_mul _ _ _ h1.self_of_nhds hx hy, Matrix.star_dotProduct (kPartial 1 u k)]
+  apply Complex.ext <;> simp [two_mul]
 
 /-- **Berry's formula** for the Berry curvature of a unit section: for `u` differentiable at `k`
 with unit norm near `k`, the Berry curvature of `P = |u⟩⟨u|` is `-2 Im ⟨∂ₓ u | ∂_y u⟩`.
@@ -370,12 +354,7 @@ private lemma hasDerivAt_kPartial_line (μ ν : Fin 2) (u : BrillouinPlane → F
     (ContinuousLinearMap.apply ℝ ℂ (EuclideanSpace.single μ (1 : ℝ))).hasFDerivAt.comp k
       hdiffr.hasFDerivAt
   have hline := hL.hasLineDerivAt (EuclideanSpace.single ν (1 : ℝ))
-  have hc : Filter.Tendsto (fun t : ℝ => k + t • EuclideanSpace.single ν (1 : ℝ)) (nhds 0)
-      (nhds k) := by
-    have : Continuous fun t : ℝ => k + t • EuclideanSpace.single ν (1 : ℝ) := by fun_prop
-    simpa using this.tendsto 0
-  refine HasDerivAt.congr_of_eventuallyEq ?_ (hc.eventually hev)
-  exact hline
+  exact HasDerivAt.congr_of_eventuallyEq hline (eventually_line ν hev)
 
 /-- The derivative along the axis `ν` of the complex function `q ↦ i ⟨u (q) | ∂_μ u (q)⟩` at `k`,
 for `u` of class `C²` at `k`. -/
@@ -411,17 +390,13 @@ private lemma kPartial_berryConnection (μ ν : Fin 2) (u : BrillouinPlane → F
         star (u k a) * fderiv ℝ (fderiv ℝ (fun q => u q a)) k (EuclideanSpace.single ν (1 : ℝ))
           (EuclideanSpace.single μ (1 : ℝ)))).re := by
   have hd := hasDerivAt_conn_line μ ν u k hu
-  have hc : Filter.Tendsto (fun t : ℝ => k + t • EuclideanSpace.single ν (1 : ℝ)) (nhds 0)
-      (nhds k) := by
-    have : Continuous fun t : ℝ => k + t • EuclideanSpace.single ν (1 : ℝ) := by fun_prop
-    simpa using this.tendsto 0
   have hev : ∀ᶠ q in nhds k,
       Complex.I * (star (u q) ⬝ᵥ kPartial μ u q) = (berryConnection u μ q : ℂ) := by
     filter_upwards [hu.eventually (by simp), h1.eventually_nhds] with q hq hq1
     exact berryConnection_ofReal u μ q (hq.differentiableAt (by norm_num)) hq1
   have hd' := hd.congr_of_eventuallyEq
     (f₁ := fun t : ℝ => (berryConnection u μ (k + t • EuclideanSpace.single ν (1 : ℝ)) : ℂ))
-    ((hc.eventually hev).mono fun t ht => ht.symm)
+    ((eventually_line ν hev).mono fun t ht => ht.symm)
   have hre := Complex.reCLM.hasFDerivAt.comp_hasDerivAt 0 hd'
   rw [kPartial_eq_deriv]
   simpa [Function.comp_def] using hre.deriv
@@ -439,31 +414,17 @@ theorem berryCurvature_eq_curl (u : BrillouinPlane → Fin N → ℂ) (k : Brill
   have hu1 : DifferentiableAt ℝ u k := hu.differentiableAt (by norm_num)
   rw [berryCurvature_vecMulVec u k hu1 h1, kPartial_berryConnection 1 0 u k hu h1,
     kPartial_berryConnection 0 1 u k hu h1]
-  have hsymm : ∀ a, fderiv ℝ (fderiv ℝ (fun q => u q a)) k (EuclideanSpace.single 0 (1 : ℝ))
-      (EuclideanSpace.single 1 (1 : ℝ)) =
+  have hsymm (a : Fin N) : fderiv ℝ (fderiv ℝ (fun q => u q a)) k
+      (EuclideanSpace.single 0 (1 : ℝ)) (EuclideanSpace.single 1 (1 : ℝ)) =
       fderiv ℝ (fderiv ℝ (fun q => u q a)) k (EuclideanSpace.single 1 (1 : ℝ))
         (EuclideanSpace.single 0 (1 : ℝ)) :=
-    fun a => ((contDiffAt_pi.1 hu a).isSymmSndFDerivAt (by simp)) _ _
-  have hS : ∑ a, star (u k a) * fderiv ℝ (fderiv ℝ (fun q => u q a)) k
-        (EuclideanSpace.single 0 (1 : ℝ)) (EuclideanSpace.single 1 (1 : ℝ)) =
-      ∑ a, star (u k a) * fderiv ℝ (fderiv ℝ (fun q => u q a)) k
-        (EuclideanSpace.single 1 (1 : ℝ)) (EuclideanSpace.single 0 (1 : ℝ)) :=
-    Finset.sum_congr rfl fun a _ => by rw [hsymm a]
-  set z := star (kPartial 0 u k) ⬝ᵥ kPartial 1 u k with hzdef
-  have hz : ∑ a, star (kPartial 0 u k a) * kPartial 1 u k a = z := rfl
-  have hz' : ∑ a, star (kPartial 1 u k a) * kPartial 0 u k a = star z := by
-    rw [hzdef, star_dotProduct', star_star]; rfl
+    ((contDiffAt_pi.1 hu a).isSymmSndFDerivAt (by simp)) _ _
   rw [← Complex.sub_re, ← mul_sub]
-  simp only [Finset.sum_add_distrib, hz, hz']
-  have : z + ∑ a, star (u k a) * fderiv ℝ (fderiv ℝ (fun q => u q a)) k
-        (EuclideanSpace.single 0 (1 : ℝ)) (EuclideanSpace.single 1 (1 : ℝ)) -
-      (star z + ∑ a, star (u k a) * fderiv ℝ (fderiv ℝ (fun q => u q a)) k
-        (EuclideanSpace.single 1 (1 : ℝ)) (EuclideanSpace.single 0 (1 : ℝ))) = z - star z := by
-    rw [hS]; ring
-  rw [this]
-  have h2 : z - star z = ((2 * z.im : ℝ) : ℂ) * Complex.I := Complex.sub_conj z
-  rw [h2]
-  simp [Complex.mul_re]
+  simp only [Finset.sum_add_distrib, hsymm, add_sub_add_right_eq_sub]
+  change _ = (Complex.I * (star (kPartial 0 u k) ⬝ᵥ kPartial 1 u k -
+    star (kPartial 1 u k) ⬝ᵥ kPartial 0 u k)).re
+  rw [Matrix.star_dotProduct (kPartial 1 u k)]
+  simp [two_mul]
 
 /-! ## D. Bloch Hamiltonians and isolated simple bands -/
 

@@ -17,7 +17,7 @@ public import Cslib.Computability.Automata.DA.ToNA
 # Deterministic Rabin automata
 
 We use the pair order of probabilistic model checking: the first component must be left
-behind, the second must recur. `DA.Rabin.toNARabin` exchanges the components to use
+behind, the second must recur. `DA.FiniteRabin.toNARabin` exchanges the components to use
 `NA.Rabin` for acceptance. The run itself is `DA.run`, starting before the first letter.
 
 ## References
@@ -42,11 +42,12 @@ visits to $K$ along the unique run; one such pair suffices.
 
 Source: [V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated Verification
 Techniques for Probabilistic Systems* (§7.2, Definition 21)][forejt2011automated]. -/
-structure Rabin (State Symbol : Type*) [Finite State] [Finite Symbol] extends DA State Symbol where
+structure FiniteRabin (State Symbol : Type*) [Finite State] [Finite Symbol]
+    extends DA State Symbol where
   /-- The pairs in finite-visit, infinite-visit order. -/
   accept : Set (Set State × Set State)
 
-namespace Rabin
+namespace FiniteRabin
 
 variable {State Symbol : Type*} [Finite State] [Finite Symbol]
 
@@ -55,12 +56,12 @@ Each pair $(L,K)$ becomes $(E,F)=(K,L)$ in the convention of `NA.Rabin`.
 
 Source: [V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated Verification
 Techniques for Probabilistic Systems* (§7.2, Definition 21)][forejt2011automated]. -/
-def toNARabin (a : Rabin State Symbol) : NA.Rabin State Symbol where
+def toNARabin (a : FiniteRabin State Symbol) : NA.Rabin State Symbol where
   toNA := a.toNA
   accept := Prod.swap '' a.accept
 
 /-- Acceptance is that of the underlying Rabin automaton with the pair order exchanged. -/
-instance instOmegaAcceptor : ωAcceptor (Rabin State Symbol) Symbol where
+instance instOmegaAcceptor : ωAcceptor (FiniteRabin State Symbol) Symbol where
   Accepts a := Accepts a.toNARabin
 
 /-- Every infinite input has exactly one run, beginning at the initial state and following
@@ -68,7 +69,7 @@ one transition per letter.
 
 Source: [V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated Verification
 Techniques for Probabilistic Systems* (§7.2, after Definition 21)][forejt2011automated]. -/
-theorem existsUnique_run (a : Rabin State Symbol) (w : ωSequence Symbol) :
+theorem existsUnique_run (a : FiniteRabin State Symbol) (w : ωSequence Symbol) :
     ∃! s, a.toNARabin.Run w s :=
   ⟨a.run w, toNA_run.mpr rfl, fun _ hs => (toNA_run.mp hs).symm⟩
 
@@ -78,14 +79,14 @@ arbitrarily late positions.
 
 Source: [V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated Verification
 Techniques for Probabilistic Systems* (§7.2, after Definition 21)][forejt2011automated]. -/
-theorem mem_language_iff {a : Rabin State Symbol} {w : ωSequence Symbol} :
+theorem mem_language_iff {a : FiniteRabin State Symbol} {w : ωSequence Symbol} :
     w ∈ language a ↔ ∃ p ∈ a.accept,
       (∀ᶠ n in atTop, a.run w n ∉ p.1) ∧ (∃ᶠ n in atTop, a.run w n ∈ p.2) := by
   change w ∈ language a.toNARabin ↔ _
   simp only [NA.Rabin.mem_language_iff, toNARabin, toNA_run, exists_eq_left', Set.exists_mem_image]
   exact exists_congr fun _ => and_congr_right fun _ => and_comm
 
-end Rabin
+end FiniteRabin
 end Automata.DA
 
 namespace LTL
@@ -101,7 +102,7 @@ Example 15)][forejt2011automated], for the finite-state separation and two-state
 Rabin example. -/
 theorem eventually_always_zero_rabin_not_buchi :
     let L := Word.language Eq (.eventually (.always (.atom (0 : Fin 2))))
-    (∃ a : DA.Rabin (Fin 2) (Fin 2), language a = L) ∧
+    (∃ a : DA.FiniteRabin (Fin 2) (Fin 2), language a = L) ∧
       ¬ ∃ (S : Type) (b : DA.Buchi S (Fin 2)), language b = L := by
   have h : Word.language Eq (.eventually (.always (.atom (0 : Fin 2)))) =
       ωLanguage.Example.eventuallyZero := by
@@ -113,7 +114,7 @@ theorem eventually_always_zero_rabin_not_buchi :
   dsimp only
   rw [h]
   -- After the first step the state is the last letter, so visits lag letters by one.
-  let a : DA.Rabin (Fin 2) (Fin 2) := {
+  let a : DA.FiniteRabin (Fin 2) (Fin 2) := {
     start := 1
     tr _ x := x
     accept := {({0}ᶜ, {0})} }
@@ -123,7 +124,7 @@ theorem eventually_always_zero_rabin_not_buchi :
   have shift : (∀ᶠ n in atTop, a.run w n = 0) ↔ w ∈ ωLanguage.Example.eventuallyZero := by
     rw [← map_add_atTop_eq_nat 1, eventually_map]
     rfl
-  rw [DA.Rabin.mem_language_iff]
+  rw [DA.FiniteRabin.mem_language_iff]
   simp only [a, Set.mem_singleton_iff, exists_eq_left, Set.mem_compl_iff, not_not]
   exact ⟨fun h => shift.mp h.1, fun h => ⟨shift.mpr h, (shift.mpr h).frequently⟩⟩
 

@@ -53,8 +53,8 @@ public theorem IsHamiltonianCycle.every_step_meets_larger_side {V : Type*} [Fint
   let Y := I.filter fun i ↦ c.getVert (i + 1) ∈ A
   have hx : X.card = A.card := preimage_count hc.length_eq _ (fun i hi j hj eq ↦
     hc.isCycle.getVert_injOn'
-    (show i ≤ c.length - 1 by have h := mem_range.mp hi; omega)
-    (show j ≤ c.length - 1 by have h := mem_range.mp hj; omega) eq) A
+    ((by convert (show i ≤ c.length - 1 by have h := mem_range.mp hi; omega) using 2 <;> grind))
+    ((by convert (show j ≤ c.length - 1 by have h := mem_range.mp hj; omega) using 2 <;> grind)) eq) A
   have hy : Y.card = A.card := by
     apply preimage_count hc.length_eq (fun i ↦ c.getVert (i + 1)) _ A
     intro i hi j hj h

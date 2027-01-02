@@ -2,6 +2,9 @@
 
 Gradient, accelerated, mirror, proximal and splitting methods, Newton, ellipsoid and interior-point methods, online gradient regret, lower complexity bounds and performance estimation. Numerical line-search and quasi-Newton methods are under Numerical analysis.
 
+Mathematics Subject Classification (MSC2020): 65K05.
+
+- [Algorithms for constrained optimisation: core results](algorithms-for-constrained-core-results.md)
 - [Accelerated gradient methods](accelerated-gradient-methods/README.md)
 - [Curvature of the central path in linear programming](curvature-of-the-central-path-in-linear-programm/README.md)
 - [Alternating direction method of multipliers](alternating-direction-method-of-multipliers/README.md)
@@ -18,4 +21,9 @@ Gradient, accelerated, mirror, proximal and splitting methods, Newton, ellipsoid
 - [Strongly convex online gradient descent regret](strongly-convex-online-gradient-descent-regret/README.md)
 - [Performance estimation and verifiable modeling](performance-estimation-and-verifiable-modeling/README.md)
 - [Random reshuffling output data](random-reshuffling-data.md)
+- [Numerical methods for variational and control problems](numerical-methods-for-variational-problems/README.md)
+- [Interior-point methods](interior-point-methods/README.md)
+- [Projected and reduced gradient methods](reduced-gradient-methods/README.md)
+- [Sequential quadratic programming](sequential-quadratic-programming/README.md)
+- [Nonsmooth and derivative-free optimization](nonsmooth-and-derivative-free-methods/README.md)
 - [Forward Backward Forward Step](norm-sub-sq-le-of-forward-backward-forwa.md)

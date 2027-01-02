@@ -62,6 +62,8 @@ $$
 
 The counted endpoints are pairs of rigid maps on two components. The other boundary contributions cancel by free orientation-reversing involutions (Remark 3.10). Substitution of the orientation signs and the $q$-component rule turns the cut relation into the displayed associativity sum for the count terms. The same $\partial_q$ rule cancels the additional terms from the same-weight unary correction, as in the proof of Proposition 3.15.
 
+**Nonnegative Hamiltonians.** The following conditional extension is derived here. We do not attribute this extension to the cited proposition. The same algebraic conclusion holds for $H\ge0$ instead of $H>0$, provided the other assumptions on the end, the chords and the Floer data are kept and the rigid counts are finite, with the oriented compactifications and cancellations described above. Nonnegativity alone gives neither regular Floer data, nor the model on the end, nor admissibility for all weights.
+
 ## Depends on
 
 - [Wrapped Floer cohomology via quadratic Hamiltonians and direct limits](wrapped-floer-cohomology-and-continuation-direct-limit.md)

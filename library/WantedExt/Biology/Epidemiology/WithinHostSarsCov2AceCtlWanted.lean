@@ -216,12 +216,13 @@ with ACE2 and a CTL response.** For admissible parameters, with the model's stat
   spectral radius of `F𝒱⁻¹` for the new-infection matrix `F` and the transition matrix `𝒱`. For
   `R₀ < 1` its Jacobian is Hurwitz and `E₀` is locally asymptotically stable; for
   `R₀ > 1` the Jacobian has an eigenvalue of positive real part and `E₀` is not stable.
-* At a CTL-free equilibrium `E₁`, a nonnegative one with `C = 0`, the Jacobian's `C`-row is
+* At an equilibrium with `C = 0`, with no sign condition, the Jacobian's `C`-row is
   `(0, 0, 0, 0, α\tilde I - d_C)`, so its characteristic polynomial is
   `(λ - (α\tilde I - d_C))` times the quartic of the `(T, I, V, E)` block. The Jacobian is Hurwitz
   exactly when `α\tilde I < d_C` and the quartic's coefficients `α₁, …, α₄` satisfy the
   Routh–Hurwitz conditions `αᵢ > 0`, `α₁α₂ - α₃ > 0` and `(α₁α₂ - α₃)α₃ - α₁²α₄ > 0`; it is then
-  locally asymptotically stable, while an eigenvalue of positive real part makes it unstable.
+  locally asymptotically stable. At the CTL-free equilibrium `E₁`, a nonnegative one with
+  `C = 0`, an eigenvalue of positive real part makes it unstable.
 * At a coexistence equilibrium `E*`, one with every coordinate positive, the Jacobian is Hurwitz
   exactly when the coefficients `B₁, …, B₅` of its quintic characteristic polynomial satisfy the
   five-dimensional Routh–Hurwitz conditions `B₁ > 0`, `B₅ > 0`, `B₁B₂ - B₃ > 0`,
@@ -233,11 +234,15 @@ with ACE2 and a CTL response.** For admissible parameters, with the model's stat
   has no positive root, `E*` is locally asymptotically stable for every `τ₂ ≥ 0`. If `H` has a
   positive root, there is a critical delay `τ₂^* > 0` such that `E*` is locally asymptotically
   stable for `τ₂ ∈ [0, τ₂^*)`, the characteristic function at `τ₂^*` has a purely imaginary root
-  `iω₀` with `ω₀ > 0` and `H(ω₀²) = 0`. For a selection of characteristic roots continuous at
-  `τ₂^*`, given at all real delays and equal to `iω₀` at `τ₂^*`, the derivative of its real part
-  there has the sign of `H'(ω₀²)` when it is defined; a nonzero derivative gives crossing. When the
-  only imaginary-axis roots at `τ₂^*` are `±iω₀` and `H'(ω₀²)` is nonzero, nonconstant periodic
-  solutions appear arbitrarily close to `E*` at delays arbitrarily close to `τ₂^*`.
+  `iω₀` with `ω₀ > 0` and `H(ω₀²) = 0`. For a selection of characteristic roots, given at all
+  real delays and equal to `iω₀` at `τ₂^*`, whose imaginary part tends to `ω₀` in absolute value
+  there, as it does when the selection is continuous at `τ₂^*`, the derivative of its real part
+  there has the sign of `H'(ω₀²)` when it is defined; a nonzero derivative gives crossing. When
+  the only imaginary-axis roots at `τ₂^*` are `±iω₀`, this holds for every such selection,
+  continuous or not; if moreover `H'(ω₀²)` is nonzero, nonconstant periodic solutions appear
+  arbitrarily close to `E*` at delays arbitrarily close to `τ₂^*`. They also appear when `iω₀`
+  is a simple root, `H'(ω₀²)` is nonzero, and neither `0` nor `ikω₀` for an integer `k ≥ 2` is
+  a root at `τ₂^*`; other imaginary-axis roots are then allowed.
 
 Stability is read for the model's forward solutions, whose history on `[-max τ₁ τ₂, 0]` is the
 initial datum. The source states the stability of `E₁` and of `E*` as equivalences with the
@@ -256,7 +261,9 @@ Jacobian at `E₁` as `-d_C`, dropping `α\tilde I`; the condition `α\tilde I <
 instead, as the page records. The source does not prove the equivalences' converse directions
 beyond the Routh–Hurwitz criterion for the characteristic polynomial. The source's Theorem 6 does
 not ask that `±iω₀` be the only imaginary-axis roots at `τ₂^*`. This restriction is added here:
-`H'(ω₀²) ≠ 0` concerns one frequency and does not exclude a second harmonic at the same delay. -/
+`H'(ω₀²) ≠ 0` concerns one frequency and does not exclude a second harmonic at the same delay.
+The statement at equilibria with `C = 0` without a sign condition, the condition on root
+selections and the nonresonant case are derived here, not taken from the source. -/
 public theorem_wanted withinHost_reproductionNumber_and_immuneDelay_hopf
     (P : Params) (hP : P.Admissible) :
     (field P (infectionFree P) = 0 ∧
@@ -267,7 +274,7 @@ public theorem_wanted withinHost_reproductionNumber_and_immuneDelay_hopf
       (1 < reproductionNumber P →
         (∃ μ ∈ spectrum ℂ ((jacobian P (infectionFree P)).map (algebraMap ℝ ℂ)), 0 < μ.re) ∧
           ¬ IsStable P 0 0 (infectionFree P))) ∧
-    (∀ e : Fin 5 → ℝ, field P e = 0 → e 4 = 0 → (∀ i, 0 ≤ e i) →
+    (∀ e : Fin 5 → ℝ, field P e = 0 → e 4 = 0 →
       (∀ j : Fin 5, jacobian P e 4 j = if j = 4 then P.alpha * e 1 - P.dC else 0) ∧
       (jacobian P e).charpoly =
         (X - C (P.alpha * e 1 - P.dC)) * (jacobianBlock P e).charpoly ∧
@@ -275,7 +282,8 @@ public theorem_wanted withinHost_reproductionNumber_and_immuneDelay_hopf
         RouthHurwitz4 (charCoeff (jacobianBlock P e) 1) (charCoeff (jacobianBlock P e) 2)
           (charCoeff (jacobianBlock P e) 3) (charCoeff (jacobianBlock P e) 4)) ∧
       ((jacobian P e).IsHurwitz → IsLocallyAsymptoticallyStable P 0 0 e) ∧
-      ((∃ μ ∈ spectrum ℂ ((jacobian P e).map (algebraMap ℝ ℂ)), 0 < μ.re) →
+      ((∀ i, 0 ≤ e i) →
+        (∃ μ ∈ spectrum ℂ ((jacobian P e).map (algebraMap ℝ ℂ)), 0 < μ.re) →
         ¬ IsStable P 0 0 e)) ∧
     (∀ e : Fin 5 → ℝ, field P e = 0 → (∀ i, 0 < e i) →
       ((jacobian P e).IsHurwitz ↔
@@ -294,12 +302,25 @@ public theorem_wanted withinHost_reproductionNumber_and_immuneDelay_hopf
           ∃ ω₀ : ℝ, 0 < ω₀ ∧ freqPoly P e (ω₀ ^ 2) = 0 ∧
             charFun P e τ₂s (ω₀ * Complex.I) = 0 ∧
             (∀ ξ : ℝ → ℂ, (∀ τ : ℝ, charFun P e τ (ξ τ) = 0) → ξ τ₂s = ω₀ * Complex.I →
-              ContinuousAt ξ τ₂s → ∀ r : ℝ, HasDerivAt (fun τ => (ξ τ).re) r τ₂s →
+              Tendsto (fun τ => |(ξ τ).im|) (𝓝 τ₂s) (𝓝 ω₀) →
+              ∀ r : ℝ, HasDerivAt (fun τ => (ξ τ).re) r τ₂s →
                 (0 < r ↔ 0 < deriv (freqPoly P e) (ω₀ ^ 2)) ∧
                 (r < 0 ↔ deriv (freqPoly P e) (ω₀ ^ 2) < 0)) ∧
             ((∀ z : ℂ, z.re = 0 → charFun P e τ₂s z = 0 →
                 z = ω₀ * Complex.I ∨ z = -(ω₀ * Complex.I)) →
+              ∀ ξ : ℝ → ℂ, (∀ τ : ℝ, charFun P e τ (ξ τ) = 0) → ξ τ₂s = ω₀ * Complex.I →
+                ∀ r : ℝ, HasDerivAt (fun τ => (ξ τ).re) r τ₂s →
+                  (0 < r ↔ 0 < deriv (freqPoly P e) (ω₀ ^ 2)) ∧
+                  (r < 0 ↔ deriv (freqPoly P e) (ω₀ ^ 2) < 0)) ∧
+            ((∀ z : ℂ, z.re = 0 → charFun P e τ₂s z = 0 →
+                z = ω₀ * Complex.I ∨ z = -(ω₀ * Complex.I)) →
               deriv (freqPoly P e) (ω₀ ^ 2) ≠ 0 →
+              ∀ ε : ℝ, 0 < ε → ∃ τ₂ : ℝ, |τ₂ - τ₂s| < ε ∧ ∃ x : ℝ → Fin 5 → ℝ,
+                IsForwardSolution P 0 τ₂ x ∧ (∃ p : ℝ, 0 < p ∧ Function.Periodic x p) ∧
+                (¬ ∃ c : Fin 5 → ℝ, ∀ t : ℝ, x t = c) ∧ ∀ t : ℝ, ‖x t - e‖ < ε) ∧
+            (deriv (charFun P e τ₂s) (ω₀ * Complex.I) ≠ 0 →
+              deriv (freqPoly P e) (ω₀ ^ 2) ≠ 0 → charFun P e τ₂s 0 ≠ 0 →
+              (∀ k : ℕ, 2 ≤ k → charFun P e τ₂s ((k * ω₀ : ℝ) * Complex.I) ≠ 0) →
               ∀ ε : ℝ, 0 < ε → ∃ τ₂ : ℝ, |τ₂ - τ₂s| < ε ∧ ∃ x : ℝ → Fin 5 → ℝ,
                 IsForwardSolution P 0 τ₂ x ∧ (∃ p : ℝ, 0 < p ∧ Function.Periodic x p) ∧
                 (¬ ∃ c : Fin 5 → ℝ, ∀ t : ℝ, x t = c) ∧ ∀ t : ℝ, ‖x t - e‖ < ε)))

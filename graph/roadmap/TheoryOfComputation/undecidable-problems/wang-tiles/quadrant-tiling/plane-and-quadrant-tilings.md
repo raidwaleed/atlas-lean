@@ -17,12 +17,18 @@ Encode a Wang set as a list of distinct quadruples of natural numbers in north, 
 
 ## Proof depends on
 
-- [Restriction of a plane tiling](../restrict.md): validity on the nonnegative lattice.
-- [Compactness criterion for Wang tilings](../exists-valid-iff-squares.md): equivalence of plane tilability and tilability of all centred squares.
+- [A Wang set tiles the plane exactly when it tiles the quadrant](a-wang-set-tiles-the-plane-iff-it-tiles-the-quadrant.md): correctness of the plane-to-quadrant map on well-formed codes.
+- [Quadrant instances as Wang sets of triples](quadrant-instances-as-wang-sets-of-triples.md): correctness of the quadrant-to-plane map on well-formed codes.
+- Decoding and re-encoding: a code is decoded to an optional list of quadruples, or to an optional triple of a number $k$ and two lists of Boolean rows, and results are encoded back, both primitive recursive (Mathlib, `Primrec.decode`, `Primrec.encode`, `Primrec.option_bind`, `Primrec.option_getD`).
+- Validation: a Wang code is well formed when it decodes and its quadruples are pairwise distinct, checked by comparing every pair of positions; a quadrant code is well formed when it decodes and both tables have exactly $k$ rows, each of length $k$; these are Boolean tests over bounded lists (Mathlib, `Primrec.list_all`, `Primrec.list_range`, `Primrec.list_length`, `Primrec.list_getElem?`, `Primrec.eq`, `Primrec.ite`). Malformed inputs are sent to $(0,[\,],[\,])$, the quadrant instance with no types, or to $[\,]$, the empty Wang set.
+- Plane to quadrant: with $k$ the length of the list $L$, the type $i<k$ is the $i$-th quadruple of $L$; as the quadruples are pairwise distinct, $i\mapsto L[i]$ is a bijection from $\{0,\dots,k-1\}$ onto the tile set, matching the coded types with the original tiles. The tables have entries $H[i][j]$, true when the east colour of $L[i]$ equals the west colour of $L[j]$, and $V[i][j]$, true when the north colour of $L[i]$ equals the south colour of $L[j]$, built by mapping over ranges (Mathlib, `Primrec.list_map`, `Primrec.list_range`, `Primrec.list_getElem?`, `Primrec.eq`).
+- Quadrant to plane: the triples $(a,b,c)$ with $a,b,c<k$ are listed in lexicographic order by nested ranges (Mathlib, `Primrec.list_flatMap`, `Primrec.list_range`), and the filter keeps those with $H[a][b]$ and $V[a][c]$ true, read from the input tables by Boolean lookup; as the filter depends on the input, it is a primitive recursive filter-map whose test takes the input as a parameter (Mathlib, `Primrec.listFilterMap`, `Primrec.list_getD`); each kept triple gives the quadruple $(c,b,a,a)$ in north, east, south, west order, and distinct triples give distinct quadruples.
+- Primitive recursive functions are computable (Mathlib, `Primrec.to_comp`).
+- Malformed codes are no-instances and are sent to an empty tile set or an instance with no types, which are no-instances too, as $\mathbb Z^2$ and $\mathbb N\times\mathbb N$ are nonempty (plain text).
 
 ## Expansion
 
-The component results are computability of the two finite maps, equivalence of plane and quadrant tilability for a fixed Wang set, and the correspondence between solutions of the two relations and quadrant tilings by the tiles indexed by triples.
+- Formalize the two reductions.
 
 ## Sources
 

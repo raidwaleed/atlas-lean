@@ -46,29 +46,30 @@ sequence `a` with `a k = 1 ∨ a k = -1` for every `k ≤ n` such that
 Theory*, Fiftieth Anniversary Edition, Springer, 2019, Chapter 4, pp. 81–95, attributed there to F.
 R. Keogh.
 
-Jedwab (2005, abstract; quoted from the author's copy) writes that "the determination of the best
-asymptotic merit factor is an unsolved problem in complex analysis proposed by Littlewood in the
-1960s".
+Jedwab (2005, abstract; from the author's copy) writes that Littlewood, in the 1960s, posed the
+problem of finding the best asymptotic merit factor, and that this problem of complex analysis is
+unsolved.
 
 The unrefereed preprint OpenAI, "Asymptotically minimal maxima of real Littlewood polynomials" (23
-September 2026), claims in its abstract: "We prove that the minimum possible maximum modulus on the
-unit circle of a polynomial with N consecutive real coefficients in {-1, 1} is (1 + o(1))√N, as N
-tends to infinity through all integers", and: "As a consequence, the largest binary merit factor at
-length N tends to infinity through all integer lengths, disproving Turyn's conjecture" (abstract;
+September 2026), claims in its abstract to prove that, as `N → ∞` over all integers, the smallest
+maximum modulus on the unit circle among the polynomials with `N` consecutive real coefficients in
+`{-1, 1}` is `(1 + o(1))√N`, and hence that the maximum of the merit factor over all binary
+sequences of length `N` goes to infinity as `N → ∞` over all integers, so that Turyn's conjecture
+is false (abstract;
 Corollary 8.1, §8, p. 22). The unrefereed preprint OpenAI, "Ultraflat real Littlewood polynomials"
-(5 October 2026), claims in its abstract: "For every ε ∈ (0,1) and every sufficiently large integer
-N, there is a polynomial of length N with coefficients in {-1, 1} whose modulus lies between
-(1 − ε)√N and (1 + ε)√N everywhere on the unit circle."
+(5 October 2026), claims in its abstract that, for any fixed `ε ∈ (0,1)` and each large enough
+integer `N`, coefficients in `{-1, 1}` can be chosen for a polynomial of length `N` so that its
+modulus is between `(1 − ε)√N` and `(1 + ε)√N` at every point of the unit circle.
 
 The unrefereed preprint of E. H. el Abdalaoui, arXiv:2509.04212v1 (4 September 2025, p. 3), argues
 the other way: for the polynomials of its type (1), `P_n(z) = n^(-1/2) ∑_{m=1}^n ε_m z^m` with
-`ε_m = ±1`, it writes "Therefore, Erdös's conjectures [17],[18, Problem 22],[19] holds, that is,
-there is a positive constant d such that for any polynomial P from type (1) we have ‖P‖₄ ≥ (1+d)".
-The first OpenAI preprint writes (§1, p. 3): "The theorem implies flatness in every fixed finite L^p
-modulus sense. This conflicts with nonflatness claims in preprints of el Abdalaoui [8, 10, 9]", its
+`ε_m = ±1`, it writes that Erdös's conjectures (its references [17], [18, Problem 22], [19]) are
+therefore true, in other words that a single `d > 0` gives `‖P‖₄ ≥ (1+d)` for all polynomials `P`
+of type (1). The first OpenAI preprint writes (§1, p. 3) that its theorem gives flatness in the
+`L^p` modulus sense for each fixed finite `p`, and that this is at odds with claims of nonflatness
+in preprints of el Abdalaoui (its references [8, 10, 9]), its
 [9] being arXiv:2509.04212v1, and says of the nonflatness criterion of that preprint's Theorem 1
-(Appendix A.2, p. 24): "Without any restriction preventing a dominant coefficient, this criterion is
-false."
+(Appendix A.2, p. 24) that it is false as long as no condition rules out a dominant coefficient.
 
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition, Springer, 2019, Chapter 4, pp. 81–95, Problem 4.21,

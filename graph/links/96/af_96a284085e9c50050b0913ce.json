@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/levels-and-pythagoras-numbers/fixed-length-polynomial-representation.md"}], "id": "af_96a284085e9c50050b0913ce", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/rings-and-fields/levels-and-pythagoras-numbers/fixed-length-polynomial-representation.md"}], "id": "af_96a284085e9c50050b0913ce", "object": [{"location": {"declaration": "MathlibExt.Algebra.Polynomial.SumsOfSquares.exists_sum_sq_eq_algebraMap_iff"}}]}

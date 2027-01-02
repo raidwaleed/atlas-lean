@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/numerical-analysis/numerical-linear-algebra/multigrid-methods/preconditioning-and-v-cycle-contraction/two-grid-error-bound-from-smoothing-and-approximation.md"}], "id": "af_190edb32f47e6ff36e546d94", "object": [{"location": {"declaration": "Matrix.TwoGridFamily.exists_twoGrid_error_bound"}}]}

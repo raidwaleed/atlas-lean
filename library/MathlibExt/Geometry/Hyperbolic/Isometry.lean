@@ -81,40 +81,17 @@ theorem isometry_iff_lorentzForm (f : Hyperboloid n → Hyperboloid n) :
 
 /-! ### The hyperboloid spans Lorentzian space -/
 
-private theorem standardBasis_zero : standardBasis n 0 = ((1, 0) : Minkowski n) := by
-  apply (coordEquiv n).injective
-  rw [standardBasis, Basis.map_apply, LinearEquiv.apply_symm_apply, Pi.basisFun_apply]
-  funext i
-  refine Fin.cases ?_ (fun j => ?_) i <;> simp [coordEquiv]
-
-private theorem standardBasis_succ (j : Fin n) :
-    standardBasis n j.succ = ((0, EuclideanSpace.single j 1) : Minkowski n) := by
-  apply (coordEquiv n).injective
-  rw [standardBasis, Basis.map_apply, LinearEquiv.apply_symm_apply, Pi.basisFun_apply]
-  funext i
-  refine Fin.cases ?_ (fun k => ?_) i <;>
-    simp [coordEquiv, Pi.single_apply, PiLp.single_apply, Fin.succ_inj]
-
 /-- The points of the hyperboloid span Lorentzian space `ℝ × ℝⁿ`. -/
 theorem span_range_coe :
     Submodule.span ℝ (Set.range ((↑) : Hyperboloid n → Minkowski n)) = ⊤ := by
-  set W := Submodule.span ℝ (Set.range ((↑) : Hyperboloid n → Minkowski n))
-  have hmem : ∀ x : Hyperboloid n, (x : Minkowski n) ∈ W := fun x =>
-    Submodule.subset_span ⟨x, rfl⟩
-  apply top_unique
-  rw [← (standardBasis n).span_eq, Submodule.span_le]
-  rintro _ ⟨i, rfl⟩
-  refine Fin.cases ?_ (fun j => ?_) i
-  · rw [standardBasis_zero, ← coe_origin]
-    exact hmem _
-  · rw [standardBasis_succ]
-    have he : ((0, EuclideanSpace.single j 1) : Minkowski n) =
-        (ofSpace (EuclideanSpace.single j (1 : ℝ)) : Minkowski n) -
-          √(1 + ‖EuclideanSpace.single j (1 : ℝ)‖ ^ 2) • (origin n : Minkowski n) := by
-      rw [coe_ofSpace, coe_origin]
-      ext <;> simp
-    rw [he]
-    exact W.sub_mem (hmem _) (W.smul_mem _ (hmem _))
+  refine Submodule.eq_top_iff'.mpr fun v => ?_
+  have he : v = (ofSpace v.2 : Minkowski n) +
+      (v.1 - √(1 + ‖v.2‖ ^ 2)) • (origin n : Minkowski n) := by
+    rw [coe_ofSpace, coe_origin]
+    ext <;> simp
+  rw [he]
+  exact add_mem (Submodule.subset_span ⟨_, rfl⟩)
+    (Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩))
 
 /-- Two linear maps that agree on the hyperboloid are equal. -/
 theorem linearMap_ext {L K : Minkowski n →ₗ[ℝ] Minkowski n}
@@ -180,63 +157,21 @@ theorem coe_restrictIsometryEquiv_apply {f : Minkowski n → Minkowski n}
 
 /-! ### Extension of isometries -/
 
-/-- The linear automorphism of `ℝ × ℝⁿ` adding `∑ cᵢ xᵢ` to the time coordinate. -/
-private def timeShear (c : Fin n → ℝ) : Minkowski n ≃ₗ[ℝ] Minkowski n where
-  toFun x := (x.1 + ∑ i, c i * x.2 i, x.2)
-  invFun x := (x.1 - ∑ i, c i * x.2 i, x.2)
-  left_inv x := Prod.ext (by simp) rfl
-  right_inv x := Prod.ext (by simp) rfl
-  map_add' x y := Prod.ext (by simp [mul_add, Finset.sum_add_distrib]; ring) rfl
-  map_smul' t x := Prod.ext (by simp [mul_add, Finset.mul_sum, mul_left_comm]) rfl
-
-/-- The points `origin, ofSpace e₀, …, ofSpace eₙ₋₁` of the hyperboloid. -/
-private def basisPoint (n : ℕ) : Fin (n + 1) → Hyperboloid n :=
-  Fin.cons (origin n) (fun j => ofSpace (EuclideanSpace.single j 1))
-
-/-- A basis of `ℝ × ℝⁿ` consisting of points of the hyperboloid. -/
-private def hyperboloidBasis (n : ℕ) : Basis (Fin (n + 1)) ℝ (Minkowski n) :=
-  (standardBasis n).map
-    (timeShear (fun j => (ofSpace (EuclideanSpace.single j (1 : ℝ)) : Minkowski n).1))
-
-private theorem hyperboloidBasis_apply (i : Fin (n + 1)) :
-    hyperboloidBasis n i = basisPoint n i := by
-  rw [hyperboloidBasis, Basis.map_apply]
-  refine Fin.cases ?_ (fun j => ?_) i
-  · rw [standardBasis_zero]
-    change timeShear _ ((1, 0) : Minkowski n) = (origin n : Minkowski n)
-    rw [coe_origin]
-    exact Prod.ext (by simp [timeShear]) rfl
-  · rw [standardBasis_succ]
-    change timeShear _ ((0, EuclideanSpace.single j 1) : Minkowski n) =
-      (ofSpace (EuclideanSpace.single j (1 : ℝ)) : Minkowski n)
-    exact Prod.ext (by simp [timeShear, PiLp.single_apply]) rfl
-
-/-- The linear map of `ℝ × ℝⁿ` interpolating a self-map of the hyperboloid on `basisPoint`. -/
-private def extension (f : Hyperboloid n → Hyperboloid n) : Minkowski n →ₗ[ℝ] Minkowski n :=
-  (hyperboloidBasis n).constr ℝ (fun i => (f (basisPoint n i) : Minkowski n))
-
-private theorem extension_basis (f : Hyperboloid n → Hyperboloid n) (i : Fin (n + 1)) :
-    extension f (hyperboloidBasis n i) = f (basisPoint n i) := by
-  simp [extension]
-
-private theorem isLorentzMap_extension {f : Hyperboloid n → Hyperboloid n} (hf : Isometry f) :
-    IsLorentzMap (extension f) := by
-  refine (isLorentzMap_linearMap_iff (hyperboloidBasis n) _).mpr fun i j => ?_
-  rw [extension_basis, extension_basis, hyperboloidBasis_apply, hyperboloidBasis_apply]
-  exact (isometry_iff_lorentzForm f).mp hf _ _
-
-private theorem extension_apply {f : Hyperboloid n → Hyperboloid n} (hf : Isometry f)
-    (x : Hyperboloid n) : extension f x = f x := by
-  have hL := isLorentzMap_extension hf
-  have hsurj : Function.Surjective (extension f) :=
-    LinearMap.surjective_of_injective hL.injective_of_linearMap
-  have hp := (isometry_iff_lorentzForm f).mp hf
-  refine eq_of_forall_lorentzForm_eq fun y => ?_
-  obtain ⟨z, rfl⟩ := hsurj y
-  have he : (lorentzForm (f x : Minkowski n)).comp (extension f) = lorentzForm (x : Minkowski n) :=
-    (hyperboloidBasis n).ext fun i => by
-      rw [LinearMap.comp_apply, extension_basis, hyperboloidBasis_apply]
-      exact hp x _
+/-- For every isometry `f` of the hyperboloid into itself (not assumed surjective), some linear
+Lorentz map of `ℝ × ℝⁿ` agrees with `f` on the hyperboloid. -/
+private theorem exists_linearMap_extension {f : Hyperboloid n → Hyperboloid n} (hf : Isometry f) :
+    ∃ L : Minkowski n →ₗ[ℝ] Minkowski n, IsLorentzMap L ∧ ∀ x : Hyperboloid n, L x = f x := by
+  let b := Basis.ofSpan (span_range_coe (n := n)).ge
+  choose p hp using fun i => Basis.ofSpan_subset (span_range_coe (n := n)).ge ⟨i, rfl⟩
+  let L := b.constr ℝ fun i => (f (p i) : Minkowski n)
+  have hb : ∀ i, L (b i) = f (p i) := b.constr_basis ℝ _
+  have hf' := (isometry_iff_lorentzForm f).mp hf
+  have hL : IsLorentzMap L := (isLorentzMap_linearMap_iff b L).mpr fun i j => by
+    rw [hb, hb, hf', hp, hp]
+  refine ⟨L, hL, fun x => eq_of_forall_lorentzForm_eq fun y => ?_⟩
+  obtain ⟨z, rfl⟩ := LinearMap.surjective_of_injective hL.injective_of_linearMap y
+  have he : (lorentzForm (f x : Minkowski n)).comp L = lorentzForm (x : Minkowski n) :=
+    b.ext fun i => by rw [LinearMap.comp_apply, hb, hf', hp]
   exact (hL x z).trans (LinearMap.congr_fun he z).symm
 
 /-- A Lorentz map `f` is positive as soon as it sends some future-pointing time-like vector `p`
@@ -248,21 +183,17 @@ private theorem isPositive_of_isFutureTimelike_apply
   · exact hpos
   · exact False.elim (lt_asymm hfp.2 (hneg.2 p hp).2)
 
-private theorem isPositiveLorentzMap_extension {f : Hyperboloid n → Hyperboloid n}
-    (hf : Isometry f) : IsPositiveLorentzMap (extension f) :=
-  isPositive_of_isFutureTimelike_apply (isLorentzMap_extension hf)
-    (isFutureTimelike (origin n)) (by rw [extension_apply hf]; exact isFutureTimelike _)
-
 /-- **Isometries of the hyperboloid extend uniquely.** Every isometry `f` of the hyperboloid (not
 assumed surjective) is the restriction of exactly one positive Lorentz map of `ℝ × ℝⁿ`. -/
 theorem existsUnique_positiveLorentzMap_extension {f : Hyperboloid n → Hyperboloid n}
     (hf : Isometry f) :
     ∃! F : Minkowski n → Minkowski n,
       IsPositiveLorentzMap F ∧ ∀ x : Hyperboloid n, F x = f x := by
-  refine ⟨extension f, ⟨isPositiveLorentzMap_extension hf, extension_apply hf⟩, ?_⟩
+  obtain ⟨L, hL, hLf⟩ := exists_linearMap_extension hf
+  refine ⟨L, ⟨isPositive_of_isFutureTimelike_apply hL (isFutureTimelike (origin n))
+    (by rw [hLf]; exact isFutureTimelike _), hLf⟩, ?_⟩
   rintro F ⟨hF, hFf⟩
-  exact IsLorentzMap.eq_of_eqOn_hyperboloid hF.1 (isLorentzMap_extension hf)
-    fun x => by rw [hFf, extension_apply hf]
+  exact IsLorentzMap.eq_of_eqOn_hyperboloid hF.1 hL fun x => by rw [hFf, hLf]
 
 /-- The positive Lorentz transformation extending an isometry of the hyperboloid. -/
 def extendIsometry {f : Hyperboloid n → Hyperboloid n} (hf : Isometry f) :

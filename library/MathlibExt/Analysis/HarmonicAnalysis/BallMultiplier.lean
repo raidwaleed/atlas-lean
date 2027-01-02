@@ -105,6 +105,7 @@ private theorem unbounded_at_one {n : ℕ} (hn : 2 ≤ n) :
   have hlt := hb.trans_lt (ENNReal.mul_lt_top hC.lt_top (f.eLpNorm_lt_top 1))
   have hi : Integrable (𝓕⁻ m) := by
     apply memLp_one_iff_integrable.mp
+    rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by norm_num)]
     exact hlt
   exact ball_kernel_not_integrable (EuclideanSpace.single (⟨0, by omega⟩ : Fin n) (1 : ℝ))
     (by simp) hi
@@ -1102,7 +1103,7 @@ private theorem shear_preserving {n : ℕ} (i j : Fin n) (hij : i ≠ j) (c : �
     funext x
     change x + Pi.single i (c * x j) = Matrix.toLin' (Matrix.transvection i j c) x
     suffices Pi.single i (c * x j) = (c * x j) • Pi.single i (1 : ℝ) by
-      simpa [Matrix.transvection, Matrix.toLin'_apply, Matrix.single_mulVec_eq] using this
+      simpa [Matrix.transvection, Matrix.mulVecLin_apply, Matrix.single_mulVec_eq] using this
     ext k
     by_cases h : k = i <;> simp [h]
   rw [he]

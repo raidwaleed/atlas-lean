@@ -12,4 +12,4 @@ Intervals about zero give a way to measure errors without a real-valued norm. Bo
 
 ## In Mathlib
 
-- [In an ordered semifield with the order topology and jointly continuous multiplication, inversion is continuous away from zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Order/Field.lean#L100 "IsStrictOrderedRing.toContinuousInv₀")
+- [In an ordered semifield with the order topology and jointly continuous multiplication, inversion is continuous away from zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Order/Field.lean#L100 "IsStrictOrderedRing.toContinuousInv₀")

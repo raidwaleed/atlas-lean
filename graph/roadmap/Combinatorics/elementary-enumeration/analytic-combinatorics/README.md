@@ -2,6 +2,9 @@
 
 Analytic combinatorics uses generating functions to count discrete structures and study how their counts and statistics change with size. The topics progress from the construction of series to univariate and multivariate coefficient estimates.
 
+Mathematics Subject Classification (MSC2020): 05A16.
+
+- [Asymptotic enumeration: core results](asymptotic-enumeration-core-results.md)
 - [Symbolic methods and marked parameters](symbolic-methods-and-marked-parameters/README.md)
 - [Rational and meromorphic asymptotics](rational-and-meromorphic-asymptotics/README.md)
 - [Singularity analysis](singularity-analysis/README.md)

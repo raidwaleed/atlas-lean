@@ -13,6 +13,16 @@ The case $B = 1$ is the Wright–Fisher model with $\beta = 1$. Without the gcd 
 fails: for $B = 2$ almost surely two lineages sampled in the same generation always go back to the same
 generations, so a pair coalesces at rate $1/2$ instead of $\beta^2 = 1/4$.
 
+## Proof sketch
+
+The source proof writes the one-step kernel of the configuration process
+(numbers of ancestral lines by residual age) as $A + N^{-1} C + O(N^{-2})$, where $A$ moves only the
+residual ages and $C$ carries the single coalescences; the separation-of-timescales lemma gives the limit
+$P - I + e^{t P C P}$ for $t>0$ with $P = \lim_k A^k$, which exists by the gcd condition; the stationary averaging
+lemma identifies the averaged rate as $\beta^2 \binom i2$. The transition convergence is verified for every initial configuration of the fixed finite state space, uniformly over that space; the projected-semigroup convergence criterion used in the source then gives weak convergence of the count process. One-dimensional convergence from only the sampled initial state would not by itself suffice. The corresponding statement for the ancestral
+partition, convergence of its finite-dimensional distributions to those of Kingman's coalescent at rate
+$\beta^2$, would require a separate argument and is not stated in the source.
+
 ## Depends on
 
 - [Parent choice in the m-step seed-bank model](m-step-seed-bank-model.md)
@@ -28,7 +38,9 @@ generations, so a pair coalesces at rate $1/2$ instead of $\beta^2 = 1/4$.
 - [Markov chain of weak seed-bank configurations](weak-seed-bank-configuration-chain.md)
 - [Multinomial relocation counts in the weak seed bank](weak-seed-bank-relocations.md)
 - [Mohle's separation-of-timescales lemma for finite Markov chains](../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/mohle-s-separation-of-timescales-lemma-for-finit.md)
-- [Stationary averaging of the pair landing probability in the weak seed-bank model](stationary-averaging-of-the-pair-landing-probabi.md)
+- [Stationary law of the configuration process without mergers](residual-ages-and-mergers-in-weak-seed-banks/stationary-law-of-the-configuration-process.md)
+- [One-step merger probability in the weak seed-bank model](residual-ages-and-mergers-in-weak-seed-banks/one-step-merger-probability.md)
+- [Stationary average of the merger probability in the weak seed-bank model](residual-ages-and-mergers-in-weak-seed-banks/stationary-average-of-the-merger-probability.md)
 
 - [Large multiples of a set gcd lie in its generated additive submonoid](../../../../NumberTheory/numerical-semigroups/large-multiples-of-a-set-gcd-are-generated.md)
 - [Convergence of matrix powers to the stationary distribution](../../../../Probability/markov-chains/mixing-times-and-card-shuffling/convergence-theorem-for-finite-markov-chains/tendsto-pow-apply.md)

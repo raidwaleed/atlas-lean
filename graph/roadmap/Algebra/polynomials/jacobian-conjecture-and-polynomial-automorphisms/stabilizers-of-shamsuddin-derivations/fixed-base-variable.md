@@ -14,18 +14,19 @@ $$
 
 In particular, this form does not require distinct $a_i$.
 
-## Depends on
+## Proof sketch
 
-- [Shamsuddin derivations and simplicity](shamsuddin-derivation.md)
-- [Isotropy group and coordinate images](isotropy-equations.md)
-
-## Proof depends on
+The proof uses:
 
 - [The obstruction for equal coefficients](equal-coefficient-obstruction.md), for nonconstancy of each $a_i$.
+- [Polynomials in one variable](../../univariate-polynomial-arithmetic/polynomial-ring.md), for coefficient comparison under translation.
+
+## Informally uses
+
+- [Isotropy group and coordinate images](isotropy-equations.md)
 - [Principal ideals](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 - [Constant units over a reduced ring](../../multivariate-polynomials-and-their-coefficients/units-and-nilpotents-in-multivariate-polynomials/constant-units.md)
 - [Vanishing of all partial derivatives](../../../not-yet-classified/pderiv-aeval/pderiv-all-eq-zero-iff.md), applied in the $Y$ variables over the characteristic-zero domain $K[X]$.
-- [Polynomials in one variable](../../univariate-polynomial-arithmetic/polynomial-ring.md), for coefficient comparison under translation.
 
 ## Expansion
 

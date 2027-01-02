@@ -6,7 +6,7 @@ A tile is a finite subset of $\mathbb{Z}^n$, identified with the union of its cl
 
 **Theorem.** Translational tiling of four-dimensional space with a set of three polyhypercubes is undecidable.
 
-This improves the bound of [four polyhypercubes](tiling-z4-with-4-polyhypercubes-is-undecidable.md). The source proves it by lifting the three-dimensional tile set of its four-polycube theorem to four dimensions, reading the fourth coordinate as time, which reduces the number of tiles by one.
+This improves the bound of [four polyhypercubes](tiling-z4-with-four-polyhypercubes-is-undecidable.md). The source proves it by lifting the three-dimensional tile set of its four-polycube theorem to four dimensions, reading the fourth coordinate as time, which reduces the number of tiles by one.
 
 Translational tiling is decidable in dimension $1$ and for a single tile in the plane. Whether it is undecidable for a single tile in some fixed dimension was open when the source appeared; Greenfeld and Tao had shown that, with the dimension $d \ge 3$ part of the input, it is undecidable whether a single finite tile tiles a given periodic subset of $\mathbb{Z}^d$ ([translational monotiling of periodic subsets](translational-monotiling-of-periodic-subsets-of.md)).
 

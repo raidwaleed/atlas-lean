@@ -2,9 +2,14 @@
 
 This field covers algebraic independence, transcendence bases and degree, separably generated extensions, rational function fields and Lüroth’s theorem, and differential fields and elementary integration. Algebraic extensions are under field extensions and algebraic closure; the arithmetic of global function fields is under number theory.
 
+Mathematics Subject Classification (MSC2020): 12F20.
+
+- [Transcendental field extensions: core results](transcendental-field-extensions-core-results.md)
+
 ## Algebraic independence and rational function fields
 - [Separably generated extensions](separably-generated-extensions/README.md)
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)
+- [Equality of polynomial fractions by cross multiplication](equality-of-polynomial-fractions.md)
 - [Rational functions over a commutative ring](rational-functions-over-a-commutative-ring/README.md)
 - [Reconstruction from a reduced polynomial fraction](reconstruction-from-a-reduced-polynomial-fractio/README.md)
 - [Degree of a rational function](degree-of-a-rational-function/README.md)
@@ -14,6 +19,7 @@ This field covers algebraic independence, transcendence bases and degree, separa
 - [Extending automorphisms through transcendence bases](extending-automorphisms-through-transcendence-ba/README.md)
 - [Adjoining transcendental elements](adjoining-transcendental-elements/README.md)
 - [Rational function fields](exists-alg-equiv-apply-x-eq-moebius.md)
+- [Intermediate fields of a finitely generated field extension](intermediate-fields-of-a-finitely-generated-extension.md)
 - [Lüroth’s theorem and rational function fields](luroth-and-rational-function-fields/README.md)
 - [Spaces with small product span](spaces-with-small-product-span/README.md)
 - [Algebraic intermediate fields](algebraic-intermediate-fields/README.md)

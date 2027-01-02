@@ -10,17 +10,6 @@ Let $R$ be a commutative ring with identity and let $I$ be any ideal of $R$, pos
 
 For (1) to (2), take $a\ne0$ in $\operatorname{Ann}_R(I)$. For each $x\in I$ and $s\in R$, commutativity gives $x(sa)=s(ax)=0$. For (2) to (3), take $J=Ra$, which contains $a=1a\ne0$. For (3) to (1), take $a\ne0$ in $J$. The equality $IJ=(0)$ implies $ax=0$ for every $x\in I$, so $a\in\operatorname{Ann}_R(I)$.
 
-## Depends on
-
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Annihilator of an ideal](ideal-annihilator.md)
-
-## Proof depends on
-
-- [Annihilator of an ideal](ideal-annihilator.md) — turns membership into vanishing of every product with an element of $I$.
-- [Commutative ring with identity](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) — the generator belongs to $Ra$, and every multiple of it still kills $I$.
-
 ## Remarks
 
 - This equivalence follows directly from the paper's definitions; the choice of a nonzero element from a witnessing ideal also appears in the proof of Lemma 1.10. The citation is to the arXiv preprint version.

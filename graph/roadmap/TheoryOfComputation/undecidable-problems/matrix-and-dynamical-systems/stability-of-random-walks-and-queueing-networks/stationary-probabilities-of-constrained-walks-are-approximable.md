@@ -1,22 +1,24 @@
 # Stationary probabilities of constrained random walks can be approximated
 
-There is an algorithm that, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$, a [linear Lyapunov function](linear-lyapunov-functions-for-constrained-walks.md) for it with nonnegative integer entries, a state $z \in \mathbb Z_+^d$ and a rational number $\varepsilon > 0$, computes a rational number $\rho$ with $|\rho - \pi(z)| \le \varepsilon$, where $\pi$ is the [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) of the walk.
+There is an algorithm that, given a [constrained homogeneous random walk](constrained-homogeneous-random-walks-in-the-orthant.md) in $\mathbb Z_+^d$, a [linear Lyapunov function](uniform-linear-drift-outside-the-origin.md) for it with nonnegative integer entries, a state $z \in \mathbb Z_+^d$ and a rational number $\varepsilon > 0$, computes a rational number $\rho$ with $|\rho - \pi(z)| \le \varepsilon$, where $\pi$ is the [stationary distribution](stationary-distribution-under-a-linear-lyapunov-function.md) of the walk.
 
 So each stationary probability is a computable real number, uniformly in the walk, although [its comparison with a rational number is undecidable](comparing-a-stationary-probability-is-undecidable.md).
 
 ## Depends on
 
 - [Constrained homogeneous random walks in the orthant](constrained-homogeneous-random-walks-in-the-orthant.md)
-- [Linear Lyapunov functions for constrained random walks](linear-lyapunov-functions-for-constrained-walks.md)
+- [Linear Lyapunov functions for constrained random walks](uniform-linear-drift-outside-the-origin.md)
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Proof depends on
 
+- [Exponential tail of the return time to the origin under a linear Lyapunov function](exponential-tail-of-the-return-time-under-a-linear-lyapunov-function.md)
+- [Integer linear drift witnesses and exact margin tests](integer-linear-drift-witnesses-and-exact-margin-tests.md), for the margin of the supplied vector
 - [Stationary distribution of a constrained random walk with a linear Lyapunov function](stationary-distribution-under-a-linear-lyapunov-function.md)
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 6 of Gamarnik's paper, which rests on the mixing bounds of Meyn and Tweedie for geometric Lyapunov functions, then gives a page for the exponential bound on the length of an excursion from the origin, with constants computed from the walk and its linear Lyapunov function.
+The exponential bound on the length of an excursion from the origin, with constants computed from the walk and its linear Lyapunov function, has a page of its own, listed first under Proof depends on; the truncation of the excursion formula needs no further page. It remains to compare the statement with Theorem 6 of Gamarnik's paper, which rests on the mixing bounds of Meyn and Tweedie for geometric Lyapunov functions.
 
 ## Sources
 

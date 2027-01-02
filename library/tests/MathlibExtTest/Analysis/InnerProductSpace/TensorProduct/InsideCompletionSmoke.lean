@@ -38,6 +38,11 @@ private def finiteSupportSubmodule : Submodule ℂ ComplexL2 :=
   Submodule.span ℂ (Set.range fun n : ℕ => lp.single (E := fun _ : ℕ => ℂ) 2 n 1)
 private abbrev FiniteSupportL2 := finiteSupportSubmodule
 
+-- Instance search otherwise finds another path to this norm, which it can't match with the one
+-- carried by the inner product on a submodule.
+private instance : NormedAddCommGroup FiniteSupportL2 :=
+  finiteSupportSubmodule.normedAddCommGroup
+
 private def unitVector : FiniteSupportL2 := by
   refine ⟨lp.single (E := fun _ : ℕ => ℂ) 2 0 1, ?_⟩
   exact Submodule.subset_span ⟨0, rfl⟩

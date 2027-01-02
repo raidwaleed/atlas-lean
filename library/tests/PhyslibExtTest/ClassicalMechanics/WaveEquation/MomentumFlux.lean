@@ -40,7 +40,7 @@ example (c : ℝ) :
   have hsecond : ∀ (a b : Fin 4) (y : Fin 4 → ℝ),
       pderiv a (pderiv b (fun y : Fin 4 → ℝ => y 0 - c * y 3)) y = 0 := by
     intro a b y
-    rw [hfirst, pderiv, fderiv_fun_const, Pi.zero_apply, zero_apply]
+    rw [hfirst, pderiv, fderiv_const_apply, zero_apply]
   refine ⟨by rw [hL]; exact L.contDiff, fun y => ?_⟩
   simp [hsecond]
 
@@ -63,7 +63,7 @@ example {c : ℝ} (hc : 0 < c) (i : Fin 3) (y : Fin 4 → ℝ) :
     have hfirst : pderiv b (fun y : Fin 4 → ℝ => y 0 - c * y 3) = fun _ => L (Pi.single b 1) := by
       funext z
       rw [pderiv, hL, ContinuousLinearMap.fderiv]
-    rw [hfirst, pderiv, fderiv_fun_const, Pi.zero_apply, zero_apply]
+    rw [hfirst, pderiv, fderiv_const_apply, zero_apply]
   have hC : ContDiff ℝ 2 (fun y : Fin 4 → ℝ => y 0 - c * y 3) := by
     rw [hL]
     exact L.contDiff
@@ -89,7 +89,7 @@ example (c : ℝ) (i : Fin 3) (y : Fin 4 → ℝ) :
     have hfirst : pderiv b (fun y : Fin 4 → ℝ => y 0 - c * y 3) = fun _ => L (Pi.single b 1) := by
       funext z
       rw [pderiv, hL, ContinuousLinearMap.fderiv]
-    rw [hfirst, pderiv, fderiv_fun_const, Pi.zero_apply, zero_apply]
+    rw [hfirst, pderiv, fderiv_const_apply, zero_apply]
   have hC : ContDiff ℝ 2 (fun y : Fin 4 → ℝ => y 0 - c * y 3) := by
     rw [hL]
     exact L.contDiff

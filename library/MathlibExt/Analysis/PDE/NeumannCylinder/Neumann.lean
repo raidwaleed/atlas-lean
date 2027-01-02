@@ -135,7 +135,7 @@ private theorem smooth_limit {B : ℕ → ContDiffBump (0 : Space)}
       (by norm_num) le_rfl (by norm_num) (by norm_num)
     norm_num only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat, hmass, mul_one] at h
     exact h
-  have hF (n) : MemLp (F n) 2 volume := (hc n).trans_lt hf.eLpNorm_lt_top
+  have hF (n) : MemLp (F n) 2 volume := ((MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by first | assumption | norm_num | simp | positivity | exact ENNReal.top_ne_zero | (exact ne_of_gt (by positivity)) | (exact (zero_lt_one.trans_le (by assumption)).ne') | (exact (zero_lt_one.trans_le Fact.out).ne'))).2 ((hc n).trans_lt hf.eLpNorm_lt_top))
   have hpt : ∀ᵐ x ∂volume, Tendsto (fun n => F n x) atTop (𝓝 (f x)) := by
     have ha := ContDiffBump.ae_convolution_tendsto_right_of_locallyIntegrable hr
       (.of_forall hb) (hf.locallyIntegrable (by norm_num))
@@ -188,6 +188,7 @@ private theorem shift_limit {B : ℕ → ContDiffBump (0 : Space)}
       hm.aestronglyMeasurable (p := 2) (q := 1) (r := 2)
       (by norm_num) le_rfl (by norm_num) (by norm_num)
     norm_num only [ENNReal.ofReal_one, ENNReal.ofReal_ofNat] at h
+    rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by first | assumption | norm_num | simp | positivity | exact (zero_lt_one.trans_le (by assumption)).ne' | exact (zero_lt_one.trans_le Fact.out).ne' | exact (zero_lt_one.trans (by assumption)).ne')]
     exact h.trans_lt (ENNReal.mul_lt_top hf.eLpNorm_lt_top hm.eLpNorm_lt_top)
   have hs := (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ hn f hf).mpr (smooth_limit hr hb hf)
   have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by simp⟩
@@ -779,7 +780,7 @@ private theorem limit_estimate (hΩ : IsSmoothBoundedDomain Ω) {S : ℝ}
     apply hn.trans
     rw [← ofReal_lpNorm (hu' (q n) 4)]
     exact ENNReal.ofReal_le_ofReal (Real.le_sqrt_of_sq_le (h _ (hu _)))
-  refine ⟨hle.trans_lt ENNReal.ofReal_lt_top, ?_⟩
+  refine ⟨((MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by first | assumption | norm_num | simp | positivity | exact ENNReal.top_ne_zero | (exact ne_of_gt (by positivity)) | (exact (zero_lt_one.trans_le (by assumption)).ne') | (exact (zero_lt_one.trans_le Fact.out).ne'))).2 (hle.trans_lt ENNReal.ofReal_lt_top)), ?_⟩
   have hreal := ENNReal.toReal_mono ENNReal.ofReal_ne_top hle
   rw [toReal_eLpNorm, ENNReal.toReal_ofReal (Real.sqrt_nonneg _)] at hreal
   exact (pow_le_pow_left₀ lpNorm_nonneg hreal 2).trans_eq (Real.sq_sqrt he₀)
@@ -853,8 +854,8 @@ private theorem weak_comp (hΩ : IsSmoothBoundedDomain Ω) (hv : MemLp v 2 (volu
       change ‖f n x‖ ≤ ‖a n x * b x‖
       rw [norm_mul]
       exact hle n x
-    have hi (n) : Integrable (f n) μ := memLp_one_iff_integrable.mp ((hbound n).trans_lt
-      (ENNReal.mul_lt_top (ha n).eLpNorm_lt_top hb.eLpNorm_lt_top))
+    have hi (n) : Integrable (f n) μ := memLp_one_iff_integrable.mp ((MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by first | assumption | norm_num | simp | positivity | exact ENNReal.top_ne_zero | (exact ne_of_gt (by positivity)) | (exact (zero_lt_one.trans_le (by assumption)).ne') | (exact (zero_lt_one.trans_le Fact.out).ne'))).2 ((hbound n).trans_lt
+      (ENNReal.mul_lt_top (ha n).eLpNorm_lt_top hb.eLpNorm_lt_top)))
     have ht := ENNReal.Tendsto.mul_const hl (.inr hb.eLpNorm_ne_top)
     rw [zero_mul] at ht
     have hh := tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht

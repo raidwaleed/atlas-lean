@@ -15,6 +15,7 @@ The source's claims beyond the statement above. Its proof applies Theorem 14 to 
 ## Depends on
 
 - [TBoxes of the temporal description logic TEL◯](tel-next-tbox.md)
+- [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [Linear and semilinear sets of integer vectors](semilinear-sets-of-integer-vectors.md)

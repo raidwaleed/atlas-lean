@@ -87,7 +87,7 @@ private theorem isSplitMono_coefficientMap [SmoothSingularSource (n := n) (M := 
     exact (congrArg ρ (S.normalized p α σ)).trans (LinearMap.congr_fun hρ _)
   exact ⟨⟨CochainComplex.ofHom (fun p ↦ ModuleCat.ofHom
     (X := (restrictedRealCochains (n := n) (M := M)).X p) (r p).toRatLinearMap)
-      fun p ↦ ModuleCat.hom_ext (LinearMap.ext (hd p)),
+      fun p ↦ ModuleCat.hom_ext (LinearMap.ext fun α ↦ (hd p α).symm),
     HomologicalComplex.hom_ext _ _ fun p ↦ ModuleCat.hom_ext (LinearMap.ext (hS p))⟩⟩
 
 variable [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [SmoothSingularSource (n := n) (M := M)]

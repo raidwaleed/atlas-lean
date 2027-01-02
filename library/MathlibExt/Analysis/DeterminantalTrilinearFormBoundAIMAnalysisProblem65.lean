@@ -82,7 +82,7 @@ private theorem verticalNorm_spec (p : ℝ) (hp : 2 < p) (f : 𝓢(Plane, ℂ)) 
   have hp₀ : 0 < p := by linarith
   have hp₁ := (ENNReal.ofReal_pos.mpr hp₀).ne'
   let G (w : ℝ × ℝ) := ‖f !₂[w.1, w.2]‖ ^ p
-  have hf := (f.memLp (ENNReal.ofReal p) volume).integrable_norm_rpow hp₁ ENNReal.ofReal_ne_top
+  have hf := (f.memLp (ENNReal.ofReal p) (by first | assumption | norm_num | simp | positivity | omega) volume).integrable_norm_rpow hp₁ ENNReal.ofReal_ne_top
   rw [ENNReal.toReal_ofReal hp₀.le] at hf
   have hg : Integrable G := plane_volume.integrable_comp_of_integrable hf
   have he : (fun s => ‖verticalNorm p f s‖ ^ p) = fun s => ∫ y, G (s, y) := by
@@ -101,10 +101,10 @@ private theorem verticalNorm_spec (p : ℝ) (hp : 2 < p) (f : 𝓢(Plane, ℂ)) 
       plane_volume.integral_comp (plane_volume.measurable.measurableEmbedding hi)
         (fun x : Plane => ‖f x‖ ^ p)
     rw [hv.eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
-      (f.memLp _ volume).eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
+      (f.memLp _ (by first | assumption | norm_num | simp | positivity | omega) volume).eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
       ENNReal.toReal_ofReal hp₀.le, he, ← hvol, Measure.volume_eq_prod, integral_prod G hg]
   · intro s hs
-    rw [((slopeSlice f s).memLp _ volume).eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
+    rw [((slopeSlice f s).memLp _ (by first | assumption | norm_num | simp | positivity | omega) volume).eLpNorm_eq_integral_rpow_norm hp₁ ENNReal.ofReal_ne_top,
       ENNReal.toReal_ofReal hp₀.le, ENNReal.toReal_ofReal (by positivity)]
     simp_rw [slopeSlice_apply f hs]
     rw [Measure.integral_comp_mul_left (fun y : ℝ => ‖f !₂[s, y]‖ ^ p), smul_eq_mul, abs_inv,

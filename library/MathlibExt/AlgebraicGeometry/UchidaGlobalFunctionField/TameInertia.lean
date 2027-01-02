@@ -418,7 +418,7 @@ theorem exists_mem_decompositionSubgroup_apply_eq_mul_of_irreducible {F K K' : T
       rw [ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem,
         ValuationSubring.mem_pointwise_smul_iff_inv_smul_mem]
       rfl
-    rw [mul_smul, e, hh']
+    exact (mul_smul (h'.restrictScalars K) τ₀ A).trans ((e _).trans hh')
   · intro η hη
     have hηN := hμN η hη
     obtain ⟨j, -, hj⟩ := hζ₀.eq_pow_of_pow_eq_one hη

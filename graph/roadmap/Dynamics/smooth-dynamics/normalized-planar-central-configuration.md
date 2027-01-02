@@ -10,15 +10,6 @@ $$
 
 The central configuration multiplier is fixed at $1$. The line through the first two bodies is horizontal, with no condition on which of the two is farther to the right.
 
-## Depends on
-
-- [Euclidean plane](entropy-dimension-and-lyapunov-exponents/euc-plane.md)
-- [Mutual distances](../../Analysis/ordinary-differential-equations/hyperbolic-motions-in-the-n-body-problem/r.md)
-- [Configurations without collisions](../../Analysis/ordinary-differential-equations/hyperbolic-motions-in-the-n-body-problem/without-collisions.md)
-- [Sum over a finite set](../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
-
-## Proof depends on
-
 ## Sources
 
 - Alain Albouy and Vadim Kaloshin, *Finiteness of central configurations of five bodies in the plane*, Annals of Mathematics 176 (2012), 535–588, [§1, equations (1)–(2) and Definition 1, pp. 535–536](https://annals.math.princeton.edu/wp-content/uploads/annals-v176-n1-p10-p.pdf#page=1).

@@ -64,7 +64,7 @@ private lemma norm_mul {p q r : ℝ≥0∞} [p.HolderTriple q r] {f g : α → �
     lpNorm (f * g) r μ ≤ lpNorm f p μ * lpNorm g q μ := by
   unfold lpNorm
   rw [← ENNReal.toReal_mul]
-  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.ne hg.ne)
+  exact ENNReal.toReal_mono (ENNReal.mul_ne_top hf.eLpNorm_ne_top hg.eLpNorm_ne_top)
     (eLpNorm_smul_le_mul_eLpNorm (r := r) (p := p) (q := q) hf.aestronglyMeasurable
       hg.aestronglyMeasurable)
 
@@ -74,8 +74,18 @@ private lemma norm_power {p q : ℝ≥0∞} {r : ℝ} (hr : 0 < r) (hp : p * ENN
     MemLp (fun x => ‖f x‖ ^ r) p μ ∧ lpNorm (fun x => ‖f x‖ ^ r) p μ = lpNorm f q μ ^ r := by
   have he := eLpNorm_norm_rpow (p := p) f h.aestronglyMeasurable hr
   rw [hp] at he
-  exact ⟨memLp_iff.mpr (he.trans_lt (ENNReal.rpow_lt_top_of_nonneg hr.le h.ne)),
-    by rw [lpNorm, he, ← ENNReal.toReal_rpow]; rfl⟩
+  refine ⟨?_, by rw [lpNorm, he, ← ENNReal.toReal_rpow]; rfl⟩
+  rcases eq_or_ne p 0 with rfl | hp0
+  · rw [zero_mul] at hp
+    subst hp
+    have hs : Function.support (fun x => ‖f x‖ ^ r) = Function.support f := by
+      ext x
+      simp [Real.rpow_eq_zero (norm_nonneg _) hr.ne']
+    rw [memLp_exponent_zero
+      (h.aestronglyMeasurable.norm.aemeasurable.pow_const r).aestronglyMeasurable, hs]
+    exact (memLp_exponent_zero h.aestronglyMeasurable).1 h
+  · exact (memLp_iff_eLpNorm_of_ne_zero hp0).2
+      (he.trans_lt (ENNReal.rpow_lt_top_of_nonneg hr.le h.eLpNorm_ne_top))
 
 private lemma interpolate {f : α → ℝ} (hf : MemLp f 2 μ) (hg : MemLp f 5 μ) :
     lpNorm f (5 / 2) μ ≤ lpNorm f 2 μ ^ (2 / 3 : ℝ) * lpNorm f 5 μ ^ (1 / 3 : ℝ) := by
@@ -104,7 +114,7 @@ private lemma norm_dom {p : ℝ≥0∞} {f : α → V} {g : α → ℝ} {c : ℝ
     (hf : AEStronglyMeasurable f μ) (hg : MemLp g p μ) (h : ∀ᵐ x ∂μ, ‖f x‖ ≤ c * ‖g x‖) :
     MemLp f p μ ∧ lpNorm f p μ ≤ c * lpNorm g p μ := by
   refine ⟨hg.of_le_mul hf h, ?_⟩
-  have hle := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.ne)
+  have hle := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hg.eLpNorm_ne_top)
     (eLpNorm_le_mul_eLpNorm_of_ae_le_mul hf h p)
   rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hc] at hle
 
@@ -275,7 +285,7 @@ private lemma time_product {L : ℝ} (hL : 0 ≤ L) {f g : ℝ → ℝ} (hf : Me
   refine ⟨hb.toLp w, hb.coeFn_toLp, ?_⟩
   have hd := eLpNorm_le_eLpNorm_mul_rpow_measure_univ hp hm.aestronglyMeasurable
   norm_num at hd
-  have he := ENNReal.toReal_mono (ENNReal.mul_ne_top hm.ne
+  have he := ENNReal.toReal_mono (ENNReal.mul_ne_top hm.eLpNorm_ne_top
     (ENNReal.rpow_ne_top_of_nonneg (by norm_num) (measure_ne_top _ _))) hd
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow] at he
   rw [Lp.norm_toLp, mul_right_comm, mul_assoc]

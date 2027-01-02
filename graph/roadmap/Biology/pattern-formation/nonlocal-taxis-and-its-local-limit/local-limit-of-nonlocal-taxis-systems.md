@@ -18,12 +18,12 @@ $$c_{r_m}\to c,\qquad v_{r_m}\to v\qquad\text{in }L^2\big(0,T;L^2(\Omega)\big)\ 
 
 ## Depends on
 
-- [Adhesion velocity equals averaged gradient](adhesion-velocity-equals-averaged-gradient.md)
+- [Adhesion velocity equals averaged gradient almost everywhere away from the boundary](adhesion-velocity-equals-averaged-gradient.md)
 - [Properties of the adhesion averaging operator](properties-of-the-adhesion-averaging-operator.md)
 
 ## Proof depends on
 
-- [Adhesion velocity equals averaged gradient](adhesion-velocity-equals-averaged-gradient.md)
+- [Adhesion velocity equals averaged gradient almost everywhere away from the boundary](adhesion-velocity-equals-averaged-gradient.md)
 - [Properties of the adhesion averaging operator](properties-of-the-adhesion-averaging-operator.md)
 
 ## Expansion

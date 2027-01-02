@@ -409,7 +409,7 @@ theorem length_lsmul_cokernel_ringEquiv
         (S ⧸ (LinearMap.lsmul S S (e r)).range) := by
   let _ : Algebra R S := e.toRingHom.toAlgebra
   let eAlg : R ≃ₐ[R] S :=
-    AlgEquiv.ofRingEquiv fun _ => rfl
+    AlgEquiv.ofCommutes _ fun _ => rfl
   let ecoker :
       (R ⧸ (LinearMap.lsmul R R r).range) ≃ₗ[R]
         S ⧸ (LinearMap.lsmul R S r).range :=
@@ -477,7 +477,7 @@ theorem ElementEulerFiniteLength.ringEquiv
     ElementEulerFiniteLength A A (e s) := by
   let _ : Algebra S A := e.toRingHom.toAlgebra
   let eAlg : S ≃ₐ[S] A :=
-    AlgEquiv.ofRingEquiv fun _ => rfl
+    AlgEquiv.ofCommutes _ fun _ => rfl
   let hSA := h.equiv S S s eAlg.toLinearEquiv
   have hs : algebraMap S A s = e s := by
     change e.toRingHom s = e s
@@ -495,7 +495,7 @@ theorem elementEulerCharacteristic_ringEquiv
       elementEulerCharacteristic A A (e s) (h.ringEquiv e s) := by
   let _ : Algebra S A := e.toRingHom.toAlgebra
   let eAlg : S ≃ₐ[S] A :=
-    AlgEquiv.ofRingEquiv fun _ => rfl
+    AlgEquiv.ofCommutes _ fun _ => rfl
   let hSA := h.equiv S S s eAlg.toLinearEquiv
   let hA := hSA.changeRingOfSurjective S A s e.surjective
   have hs : algebraMap S A s = e s := by

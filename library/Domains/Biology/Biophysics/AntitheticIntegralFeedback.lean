@@ -273,7 +273,8 @@ private lemma arrival_indep (h : IsJumpHold q P Y E) {n : ℕ} (y : Fin (n + 1) 
     (ψ := fun e => e ⟨n, Finset.mem_singleton_self n⟩) (by fun_prop)
     (measurable_pi_apply (X := fun _ : ↥({n} : Finset ℕ) => ℝ) ⟨n, by simp⟩)
 
-private def active (q : σ → σ → ℝ) (Y : ℕ → Ω → σ) (E : ℕ → Ω → ℝ) (n : ℕ) (s : ℝ) :=
+/-- The event that the `n`-th holding interval contains time `s`: `T_n ≤ s < T_{n+1}`. -/
+@[expose] public def active (q : σ → σ → ℝ) (Y : ℕ → Ω → σ) (E : ℕ → Ω → ℝ) (n : ℕ) (s : ℝ) :=
   {ω | jumpTime q Y E ω n ≤ s ∧ s < jumpTime q Y E ω (n + 1)}
 
 omit [MeasurableSpace σ] [MeasurableSpace Ω] in
@@ -283,18 +284,21 @@ private lemma stepTime (q : σ → σ → ℝ) (Y : ℕ → Ω → σ) (E : ℕ 
 
 variable [Countable σ] [MeasurableSingletonClass σ]
 
-private lemma timeMeas (h : IsJumpHold q P Y E) (n : ℕ) :
+/-- Jump times of a jump–hold realization are almost everywhere measurable. -/
+public lemma timeMeas (h : IsJumpHold q P Y E) (n : ℕ) :
     AEMeasurable (fun ω => jumpTime q Y E ω n) P := by
   refine Finset.aemeasurable_fun_sum _ fun i _ => ?_
   exact (h.2.2.2.1 i).aemeasurable.div
     (((measurable_of_countable (holdRate q)).comp (h.2.1 i)).aemeasurable)
 
-private lemma activeMeas (h : IsJumpHold q P Y E) (n : ℕ) (s : ℝ) :
+/-- Occupancy of a holding interval at a fixed time is null measurable. -/
+public lemma activeMeas (h : IsJumpHold q P Y E) (n : ℕ) (s : ℝ) :
     NullMeasurableSet (active q Y E n s) P :=
   (nullMeasurableSet_le (timeMeas h n) aemeasurable_const).inter
     (nullMeasurableSet_lt aemeasurable_const (timeMeas h (n + 1)))
 
-private lemma activeMassMeas (h : IsJumpHold q P Y E) (n : ℕ) (A : Set Ω) :
+/-- The mass of an event during a holding interval is a measurable function of time. -/
+public lemma activeMassMeas (h : IsJumpHold q P Y E) (n : ℕ) (A : Set Ω) :
     Measurable (fun s => P (A ∩ active q Y E n s)) := by
   let _ := h.1
   let U := fun ω => (jumpTime q Y E ω n, jumpTime q Y E ω (n + 1))
@@ -372,7 +376,8 @@ private lemma prefixBalance (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q
   unfold r
   ac_rfl
 
-private lemma fiberSum {ι : Type} [MeasurableSpace ι] [MeasurableSingletonClass ι] [Countable ι]
+/-- Integrate a nonnegative function of a countable observable by its fibres. -/
+public lemma fiberSum {ι : Type} [MeasurableSpace ι] [MeasurableSingletonClass ι] [Countable ι]
     {V : Ω → ι} (hv : Measurable V) (f : ι → ℝ≥0∞) (A : Set Ω) :
     ∫⁻ ω in A, f (V ω) ∂P = ∑' i, f i * P ({ω | V ω = i} ∩ A) := by
   rw [← lintegral_map (measurable_of_countable f) hv, lintegral_countable']
@@ -393,7 +398,11 @@ private lemma occupancyMeas (h : IsJumpHold q P Y E) (f : σ → ℝ≥0∞) (n 
   simp_rw [occupancySum h]
   exact Measurable.tsum fun _ => measurable_const.mul (activeMassMeas h n _)
 
-private lemma stepBalance (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
+/-- With positive holding rates, the expected reward `g` of jump `n + 1` on the event that it
+occurs by time `t` equals the integral over `s ∈ [0, t]` of the expected reward rate `f` on the
+event that the `n`-th holding interval contains `s`. Here `f x` sums `g x z` times the jump
+probability from `x` to `z` times the holding rate at `x`, using nonnegative extended reals. -/
+public lemma stepBalance (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
     (g : σ → σ → ℝ≥0∞) (f : σ → ℝ≥0∞)
     (hf : ∀ x, ∑' z, g x z * (ENNReal.ofReal (jumpProb q x z) * ENNReal.ofReal (holdRate q x)) =
       f x) (n : ℕ) (t : ℝ) :
@@ -415,7 +424,8 @@ private lemma stepBalance (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x
   rw [lintegral_const_mul _ (activeMassMeas h n _)]
 
 omit [Countable σ] [MeasurableSingletonClass σ] in
-private lemma monoTimes (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x) :
+/-- With positive holding rates the jump times are almost surely nondecreasing. -/
+public lemma monoTimes (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x) :
     ∀ᵐ ω ∂P, Monotone (jumpTime q Y E ω) := by
   filter_upwards [clocksPos h] with ω hω
   exact monotone_nat_of_le_succ fun n => by
@@ -454,7 +464,10 @@ private lemma stateSum (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
   rw [tsum_eq_single n fun m hmn => indicator_of_notMem (mt (hn m).mp hmn) _,
     indicator_of_mem ((hn n).mpr rfl), he]
 
-private lemma stateMeanSum (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
+/-- With positive holding rates and no explosion, the mean of a nonnegative function of the
+state at time `s ≥ 0` is the sum over `n` of its integrals over the events that the `n`-th
+holding interval contains `s`. -/
+public lemma stateMeanSum (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
     (ht : ∀ᵐ ω ∂P, Tendsto (jumpTime q Y E ω) atTop atTop) (f : σ → ℝ≥0∞)
     {s : ℝ} (hs : 0 ≤ s) :
     ∫⁻ ω, f (stateAt q Y E ω s) ∂P = ∑' n, ∫⁻ ω in active q Y E n s, f (Y n ω) ∂P := by
@@ -463,7 +476,9 @@ private lemma stateMeanSum (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q 
   · exact fun n => ((measurable_of_countable f).comp (h.2.1 n)).aemeasurable.indicator₀
       (activeMeas h n s)
 
-private lemma stateMeas (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
+/-- With positive holding rates and no explosion, the state at any fixed time `s ≥ 0` is
+a.e. measurable. -/
+public lemma stateMeas (h : IsJumpHold q P Y E) (hr : ∀ x, 0 < holdRate q x)
     (ht : ∀ᵐ ω ∂P, Tendsto (jumpTime q Y E ω) atTop atTop) {s : ℝ} (hs : 0 ≤ s) :
     AEMeasurable (fun ω => stateAt q Y E ω s) P := by
   apply aemeasurable_to_countable'

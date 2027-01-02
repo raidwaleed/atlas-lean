@@ -3787,7 +3787,7 @@ private theorem act_Fx {s t : Equiv.Perm E} (h : Commute t s) {x} (hx : x ∈ Fx
   exact single_mem k ((DFunLike.congr_fun h.eq e).trans (congrArg s he))
 
 private theorem act_fix {t : Equiv.Perm E} {x} (hx : x ∈ Fx k t) : act k t x = x :=
-  (Finsupp.mapDomain_congr fun _ he => hx he).trans Finsupp.mapDomain_id
+  (Finsupp.mapDomain_congr rfl fun _ he => hx he).trans Finsupp.mapDomain_id
 
 /-- The norm operator. -/
 private noncomputable def nrm (p : ℕ) (k : Type*) [CommRing k] {E : Type*} (t : Equiv.Perm E) :
@@ -6220,11 +6220,11 @@ private theorem top_cell {p : ℕ} [Fact p.Prime] (hS : S.Finite) (B : Subgroup 
     simp only [finsetSum_apply, Finsupp.smul_apply, mapDomain, Finsupp.single_apply, sum] at h3
     rw [Finset.sum_eq_single i, Finset.sum_eq_single (C.q B 3 s)] at h3
     · exact hs (by simpa using h3)
-    · exact fun u hu hne => ite_eq_right fun e => hne (h2 i u (by simpa using hu) e).2
+    · exact fun u hu hne => ite_eq_right fun e => hne (h2 i u (by simpa using hu) e.symm).2
     · simp
     · exact fun j _ hj => by
         rw [Finset.sum_eq_zero, smul_zero]
-        exact fun u hu => ite_eq_right fun e => hj (h2 j u (by simpa using hu) e).1
+        exact fun u hu => ite_eq_right fun e => hj (h2 j u (by simpa using hu) e.symm).1
     · simp
   by_contra h0
   obtain ⟨u, hu⟩ := ne_iff.1 h0
@@ -6892,13 +6892,13 @@ local notation "Sp" => supported F F
 
 open Classical in
 private theorem prev_single (m : Fin 3) (x w : C.X) (hw : C.pr w + ev m ∈ S) :
-    C.prev m (fun u => if w = u then (1 : F) else 0) x = if C.up m w = x then 1 else 0 := by
+    C.prev m (fun u => if u = w then (1 : F) else 0) x = if x = C.up m w then 1 else 0 := by
   unfold prev
   by_cases h : ∃ u, C.N m u x
   · rw [dite_eq_left h]
     refine if_congr ⟨?_, ?_⟩ rfl rfl
-    · rintro rfl; exact C.up_eq h.choose_spec
-    · rintro rfl; exact (C.dn_eq (C.N_up hw)).symm.trans (C.dn_eq h.choose_spec)
+    · rintro rfl; exact (C.up_eq h.choose_spec).symm
+    · rintro rfl; exact (C.dn_eq h.choose_spec).symm.trans (C.dn_eq (C.N_up hw))
   · rw [dite_eq_right h, ite_eq_right]
     rintro rfl; exact h ⟨w, C.N_up hw⟩
 
@@ -6914,9 +6914,10 @@ private theorem coef_e (Y : CB C.X →₀ F) (hY : Y ∈ Sp {b | C.Good b ∧ rk
     C.del F Y (.e i x) = (Y (.f (i + 2) x) - C.prev (i + 1) (fun w => Y (.f (i + 2) w)) x) -
       (Y (.f (i + 1) x) - C.prev (i + 2) (fun w => Y (.f (i + 1) w)) x) := by
   classical
-  refine ca_eq hY (lapply (.e i x) ∘ₗ C.del F)
-    ((lapply (.f (i + 2) x) - C.pvf (i + 1) (.f (i + 2)) x) -
-      (lapply (.f (i + 1) x) - C.pvf (i + 2) (.f (i + 1)) x)) ?_
+  refine ca_eq hY (FunLike.evalLinearMap F (CB C.X →₀ F) (.e i x) ∘ₗ C.del F)
+    ((FunLike.evalLinearMap F (CB C.X →₀ F) (.f (i + 2) x) - C.pvf (i + 1) (.f (i + 2)) x) -
+      (FunLike.evalLinearMap F (CB C.X →₀ F) (.f (i + 1) x) -
+        C.pvf (i + 2) (.f (i + 1)) x)) ?_
   rintro b ⟨hb, hr⟩
   have h0 (m) : C.prev m (fun _ => (0 : F)) x = 0 := by simp [prev]
   cases b with
@@ -6934,7 +6935,8 @@ private theorem coef_f (Y : CB C.X →₀ F) (hY : Y ∈ Sp {b | C.Good b ∧ rk
     (x : C.X) :
     C.del F Y (.f m x) = C.prev m (fun w => Y (.c w)) x - Y (.c x) := by
   classical
-  refine ca_eq hY (lapply (.f m x) ∘ₗ C.del F) (C.pvf m .c x - lapply (.c x)) ?_
+  refine ca_eq hY (FunLike.evalLinearMap F (CB C.X →₀ F) (.f m x) ∘ₗ C.del F)
+    (C.pvf m .c x - FunLike.evalLinearMap F (CB C.X →₀ F) (.c x)) ?_
   rintro b ⟨hb, hr⟩
   cases b with
   | c w =>
@@ -8645,25 +8647,10 @@ private def Btw (w w' v : Pt) : Prop := ∀ j, min (w j) (w' j) ≤ v j ∧ v j 
 
 /-- A function constant along the edges in the box spanned by `w` and `w'` is equal at `w`, `w'`. -/
 private lemma lat_const {A : Type} (d : Pt → A) {w w' : Pt}
-    (h : ∀ i v, Btw w w' v → Btw w w' (v + ev i) → d (v + ev i) = d v) : d w = d w' := by
-  induction e : ∑ i, (w i - w' i).natAbs using Nat.strong_induction_on generalizing w with | _ n ih
-  by_cases hw : w = w'
-  · rw [hw]
-  obtain ⟨i, hi⟩ := Function.ne_iff.1 hw
-  have key : ∀ x, d x = d w → (∀ j, x j = w j ∨ j = i ∧ min (w i) (w' i) ≤ x i ∧
-      (x i - w' i).natAbs < (w i - w' i).natAbs ∧ x i ≤ max (w i) (w' i)) → x i ≠ w i →
-      d w = d w' := fun x hx h1 _ => by
-    have h2 : ∀ v, Btw x w' v → Btw w w' v := fun v hv j => by have := hv j; grind
-    rw [← hx]
-    refine ih _ (e ▸ Finset.sum_lt_sum (fun j _ => ?_) ⟨i, by simp, ?_⟩)
-      (fun k v hv hv' => h k v (h2 _ hv) (h2 _ hv')) rfl <;> grind
-  rcases lt_or_gt_of_ne hi with hi | hi
-  · refine key _ (h i w (fun j => by grind) fun j => ?_) (fun j => ?_) ?_ <;>
-      simp only [Pi.add_apply, ev_apply] <;> grind
-  · have := h i (w - ev i) (fun j => by simp only [Pi.sub_apply, ev_apply]; grind)
-      (by rw [sub_add_cancel]; exact fun j => by grind)
-    rw [sub_add_cancel] at this
-    refine key _ this.symm (fun j => ?_) ?_ <;> simp only [Pi.sub_apply, ev_apply] <;> grind
+    (h : ∀ i v, Btw w w' v → Btw w w' (v + ev i) → d (v + ev i) = d v) : d w = d w' :=
+  box_conn (a := w ⊓ w') (b := w ⊔ w') (P := fun v => d w = d v)
+    (fun i v hv hv' => by rw [h i v (forall_and.2 hv) (forall_and.2 hv')])
+    ⟨inf_le_left, le_sup_left⟩ ⟨inf_le_right, le_sup_right⟩ rfl
 
 /-- A closed edge cochain on the lattice points of a box is exact. -/
 private lemma lat_pot {A : Type} [AddCommGroup A] {lo hi : Pt} (hl : lo ≤ hi) (c : Fin 3 → Pt → A)
@@ -9492,57 +9479,22 @@ private theorem exists_radical (p : ℕ) [Fact p.Prime] (G : Type) [Group G] :
 private theorem add_ev (v : Pt) (k i : Fin 3) : (v + ev k) i = if i = k then v i + 1 else v i := by
   by_cases h : i = k <;> simp [ev, h]
 
-private theorem sub_ev (v : Pt) (k i : Fin 3) : (v - ev k) i = if i = k then v i - 1 else v i := by
-  by_cases h : i = k <;> simp [ev, h]
-
 /-- A function constant along the edges between `v` and `w` has equal values there. -/
 private theorem edge_const {A : Type} (F : Pt → A) (v w : Pt)
     (hF : ∀ u k, (∀ i, u i ∈ Set.uIcc (v i) (w i)) → (∀ i, (u + ev k) i ∈ Set.uIcc (v i) (w i)) →
-      F u = F (u + ev k)) : F v = F w := by
-  suffices ∀ (m : ℕ) (u : Pt), (∀ i, u i ∈ Set.uIcc (v i) (w i)) →
-      ∑ i, (u i - w i).natAbs = m → F u = F w from this _ v (fun i => Set.left_mem_uIcc) rfl
-  simp only [Set.mem_uIcc] at hF ⊢
-  intro m
-  induction m with
-  | zero => exact fun u _ h => congrArg F (funext fun i => by
-      have := Finset.sum_eq_zero_iff.1 h i (Finset.mem_univ i); omega)
-  | succ m ih =>
-    intro u hu h
-    obtain ⟨k, hk⟩ : ∃ k, u k ≠ w k := by by_contra! hc; simp [hc] at h
-    have key (u' : Pt) (h' : ∀ i, u' i = if i = k then (if u k < w k then u k + 1 else u k - 1)
-        else u i) : (∀ i, v i ≤ u' i ∧ u' i ≤ w i ∨ w i ≤ u' i ∧ u' i ≤ v i) ∧
-        ∑ i, (u' i - w i).natAbs = m := by
-      refine ⟨fun i => by grind, ?_⟩
-      rw [Fin.sum_univ_three] at h ⊢
-      simp only [h']
-      fin_cases k <;> grind
-    rcases hk.lt_or_gt with hk | hk
-    · obtain ⟨a, b⟩ := key (u + ev k) (by grind [add_ev])
-      exact (hF u k hu a).trans (ih _ a b)
-    · obtain ⟨a, b⟩ := key (u - ev k) (by grind [sub_ev])
-      have := hF (u - ev k) k a (by simpa)
-      rw [sub_add_cancel] at this
-      exact this.symm.trans (ih _ a b)
+      F u = F (u + ev k)) : F v = F w :=
+  lat_const F fun k u h h' => (hF u k h h').symm
 
 /-- An edge cochain closed on the squares of the unit cube round `w` is exact there. -/
 private theorem cube_pot {A : Type} [AddCommGroup A] (ζ : Fin 3 → Pt → A) (w : Pt)
     (hζ : ∀ i j v, i ≠ j → Corner v w → Corner (v + ev i) w → Corner (v + ev j) w →
       Corner (v + ev i + ev j) w → ζ i v + ζ j (v + ev i) = ζ j v + ζ i (v + ev j)) :
     ∃ h : Pt → A, ∀ i v, Corner v w → Corner (v + ev i) w → ζ i v = h (v + ev i) - h v := by
-  let r (v : Pt) : Pt := fun l => max (w l - 1) (min (w l) (v l))
-  have hr (i v) : r (v + ev i) = if w i = v i + 1 then r v + ev i else r v := by
-    funext l
-    split_ifs <;> simp only [r, add_ev] <;> grind
-  obtain ⟨h, hh⟩ := LCov.lat_H1 (fun i v => if w i = v i + 1 then ζ i (r v) else 0) fun i j v => by
-    obtain rfl | hij := eq_or_ne i j
-    · rfl
-    simp only [add_ev, hij, hij.symm, hr]
-    by_cases hi : w i = v i + 1 <;> by_cases hj : w j = v j + 1 <;> simp only [hi, hj, ite_true,
-      ite_false, add_zero, zero_add]
-    refine hζ i j _ hij ?_ ?_ ?_ ?_ <;> intro l <;> simp only [add_ev, r] <;> grind
-  refine ⟨h, fun i v h1 h2 => ?_⟩
-  have h4 : r v = v := funext fun l => by have := h1 l; simp only [r]; omega
-  rw [← hh, h4, ite_eq_left (by have := h1 i; have := h2 i; grind [add_ev])]
+  have e v : Corner v w ↔ v ∈ Set.Icc (w - 1) w := by
+    simp only [Corner, Set.mem_Icc, Pi.le_def, ← forall_and, Pi.sub_apply, Pi.one_apply]
+    exact forall_congr' fun i => by omega
+  simp only [e] at hζ ⊢
+  exact lat_pot (by simp) ζ hζ
 
 /-! ### Distances -/
 
@@ -11122,7 +11074,8 @@ private theorem cycle_dual {k : Type} [Field k] {T : Set (Fin 3 × Pt)} {θ : Fi
       Finsupp.linearCombination k θ Λ ≠ 0 := by
   classical
   let D : (Fin 3 × Pt →₀ k) →ₗ[k] (Pt → k) :=
-    LinearMap.pi fun w => ∑ j, (Finsupp.lapply (j, w - ev j) - Finsupp.lapply (j, w))
+    LinearMap.pi fun w => ∑ j, (FunLike.evalLinearMap k (Fin 3 × Pt →₀ k) (j, w - ev j) -
+      FunLike.evalLinearMap k (Fin 3 × Pt →₀ k) (j, w))
   by_contra! hc
   obtain ⟨c, hc⟩ : ∃ c : Module.Dual k (Pt → k),
       (D ∘ₗ Finsupp.lmapDomain k k ((↑) : T → Fin 3 × Pt)).dualMap c =
@@ -11141,8 +11094,7 @@ private theorem cycle_dual {k : Type} [Field k] {T : Set (Fin 3 × Pt)} {θ : Fi
   have h2 : D (Finsupp.single q 1) = Pi.single (q.2 + ev q.1) 1 - Pi.single q.2 1 := by
     obtain ⟨i, v⟩ := q
     funext w
-    have (j : Fin 3) : v = w - ev j ↔ w = v + ev j := by rw [eq_sub_iff_add_eq, eq_comm]
-    simp [D, Finsupp.single_apply, Pi.single_apply, ite_and, this, eq_comm (a := v)]
+    simp [D, Finsupp.single_apply, Pi.single_apply, ite_and, sub_eq_iff_eq_add]
   rwa [h2, map_sub, Finsupp.linearCombination_single, one_smul, eq_comm] at h1
 
 private theorem not_edge {S : Set Pt} {l : Fin 3} {v : Pt} (h1 : v ∈ S) (h2 : v + ev (l + 1) ∈ S)
@@ -11821,27 +11773,10 @@ variable {S : Set Pt} {Γ : Type} [Group Γ] (C : LCov S Γ) {k : Type}
 /-- A function on a cell that agrees at neighbours is constant. -/
 private theorem cell_const (A : C.Cell) (D : C.X → k)
     (hD : ∀ i, ∀ x ∈ A.1, ∀ y ∈ A.1, C.N i x y → D x = D y) : ∀ x ∈ A.1, ∀ y ∈ A.1, D x = D y := by
-  obtain ⟨z, hz, ez⟩ := C.exists_bas A
-  have key (I : Finset (Fin 3)) : ∀ y ∈ A.1, (∀ i ∉ I, C.pr y i = C.bas A i) → D y = D z := by
-    induction I using Finset.induction_on with
-    | empty => exact fun y hy h => by rw [A.2.1 hy hz (ez ▸ funext fun i => h i (by simp))]
-    | insert i I _ ih =>
-      intro y hy h
-      by_cases hi : C.pr y i = C.bas A i
-      · exact ih y hy fun m hm => if e : m = i then e ▸ hi else h m (by simp [e, hm])
-      · have hb m := (C.image_box A).subset ⟨y, hy, rfl⟩ m
-        obtain ⟨x, hx, e⟩ : C.pr y - ev i ∈ C.pr '' A.1 := (C.image_box A).superset fun m => by
-          have := hb m
-          by_cases e : m = i
-          · subst e; rw [Pi.sub_apply, ev_same]; omega
-          · simpa [ev_ne e] using this
-        rw [← hD i x hx y hy (A.2.2.2 i x hx y hy (by rw [e, sub_add_cancel]))]
-        refine ih x hx fun m hm => ?_
-        rw [e, Pi.sub_apply]
-        by_cases e : m = i
-        · subst e; rw [ev_same]; have := hb m; omega
-        · rw [ev_ne e, h m (by simp [e, hm]), sub_zero]
-  exact fun x hx y hy => (key .univ x hx (by simp)).trans (key .univ y hy (by simp)).symm
+  obtain ⟨φ, hφ, hA⟩ := C.cell_sheet A
+  simp only [hA, Set.forall_mem_image] at hD ⊢
+  exact fun u hu v hv => box_conn (P := fun w => D (φ u) = D (φ w))
+    (fun i w hw hw' => by rw [hD i hw hw' (hφ.N i w hw hw')]) hu hv rfl
 
 variable [Field k]
 
@@ -11849,38 +11784,16 @@ variable [Field k]
 private def IsPF (η : Fin 3 → Pt → k) (B : (triv S).Cell) (P : Pt → k) : Prop :=
   ∀ i, ∀ x ∈ B.1, ∀ y ∈ B.1, (triv S).N i x y → η i x.1 = P y.1 - P x.1
 
-/-- A closed cochain has potentials on the cells: extend it to the lattice by the projection to
-the cell. -/
+/-- An edge cochain `η` with values in a field `k` that is closed on the region `S` has a potential
+on each cell `B` of the trivial cover of `S`: `lat_pot` gives one on the lattice box of `B`. -/
 private theorem exists_pf {η : Fin 3 → Pt → k} (hη : ClosedB S η) (B : (triv S).Cell) :
     ∃ P, IsPF η B P := by
-  classical
-  obtain ⟨a, J, hB⟩ := B.2.2.1
-  let r (t : Pt) : Pt := fun i => if i ∈ J ∧ a i < t i then a i + 1 else a i
-  have hS t : r t ∈ S := (triv S).cell_sub_S (hB.superset fun i => by simp only [r]; grind)
-  have hr t i : r (t + ev i) = if i ∈ J ∧ t i = a i then r t + ev i else r t := by
-    ext m
-    by_cases h : m = i
-    · subst h; split_ifs <;> simp [r, ev_same] <;> grind
-    · split_ifs <;> simp [r, ev_ne h]
-  obtain ⟨P, hP⟩ := lat_H1 (fun i t => if i ∈ J ∧ t i = a i then η i (r t) else 0) fun i j t => by
-    by_cases hij : i = j
-    · rw [hij]
-    have := hη i j (r t) hij (hS _)
-    simp only [Pi.add_apply, ev_ne hij, ev_ne (Ne.symm hij), add_zero, hr]
-    split_ifs with h1 h2 h2
-    · exact this (by simpa [hr, h1] using hS (t + ev i)) (by simpa [hr, h2] using hS (t + ev j)) (by
-        simpa [hr, h1, h2, ev_ne (Ne.symm hij)] using hS (t + ev i + ev j))
-    all_goals simp
-  refine ⟨P, fun i x hx y hy h => ?_⟩
-  have h1 m : x.1 m = a m ∨ m ∈ J ∧ x.1 m = a m + 1 := hB.subset ⟨x, hx, rfl⟩ m
-  have h : y.1 = x.1 + ev i := h
-  have h2 : (x.1 + ev i) i = a i ∨ i ∈ J ∧ (x.1 + ev i) i = a i + 1 :=
-    h ▸ hB.subset ⟨y, hy, rfl⟩ i
-  rw [Pi.add_apply, ev_same] at h2
-  have := hP i x.1
-  rw [ite_eq_left (by have := h1 i; grind),
-    show r x.1 = x.1 from funext fun m => by have := h1 m; grind] at this
-  rw [this, h]
+  have hS := ((triv S).img B).symm.subset.trans (triv S).cell_sub_S
+  obtain ⟨P, hP⟩ := lat_pot ((triv S).bas_le_top B).1 η fun i j v hij a b c d =>
+    hη i j v hij (hS a) (hS b) (hS c) (hS d)
+  refine ⟨P, fun i x hx y hy (h : y.1 = x.1 + ev i) => ?_⟩
+  rw [h]
+  exact hP i x.1 (mem_img hx) (h ▸ mem_img hy)
 
 end LCov
 

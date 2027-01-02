@@ -28,6 +28,7 @@ Here $j\in\{0,1\}$. A let binding is application of an abstraction, and sequenci
 
 - [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
 - [Expressions of Boolean PCF with exceptions](exception-expressions.md)
+- [Values of Boolean PCF with exceptions](exception-values.md)
 - [Typing of Boolean PCF with exceptions](exception-typing.md)
 - [Types of Boolean PCF](ty.md)
 - [Unit](unit.md)

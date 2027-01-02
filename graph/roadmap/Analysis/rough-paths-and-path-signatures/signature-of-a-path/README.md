@@ -17,6 +17,9 @@ Here paths are absolutely continuous and described by their velocity; Chen's ide
 piecewise-linear formula need only a locally integrable velocity, the shuffle identity is stated
 for a continuous velocity.
 
+Mathematics Subject Classification (MSC2020): 60L10.
+
+- [Iterated integrals, signature kernels and laws of random paths: core results](iterated-integrals-signature-core-results.md)
 - [Signature of a path (iterated integrals)](signature.md)
 - [Zeroth term of the signature](signature-nil.md)
 - [Recursive definition of the signature](signature-concat.md)

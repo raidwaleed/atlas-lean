@@ -106,21 +106,21 @@ theorem residue_embedding_of_specialization {σ : Type} [Algebra k R] [Algebra k
   let ρ : M →ₐ[k] Q.ResidueField := IsScalarTower.toAlgHom k M _
   let f : M →ₐ[k] K := aeval z
   have hρ : aeval (fun t : σ => ρ (X t)) = ρ := by ext; simp
-  have hle : RingHom.ker f ≤ Q := by
+  have hle : RingHom.ker f.toRingHom ≤ Q := by
     intro t htq
     by_contra hq
     have hspec := SpecPair.aeval (i := i) (j := j) (w := fun t : σ => ρ (X t)) hz t
     rw [hρ] at hspec
     exact hspec.ne_zero hi (mt Ideal.algebraMap_residueField_eq_zero.mp hq) htq
-  have heq : RingHom.ker f = Q := by
+  have heq : RingHom.ker f.toRingHom = Q := by
     apply hle.eq_or_lt.resolve_right
     intro hlt
-    have hp' : (RingHom.ker f).IsPrime := RingHom.ker_isPrime f
+    have hp' : (RingHom.ker f.toRingHom).IsPrime := RingHom.ker_isPrime f.toRingHom
     have h₁ := Ideal.height_add_one_le_of_lt_of_isPrime hlt
-    have h₂ : 1 ≤ (RingHom.ker f).height := by
+    have h₂ : 1 ≤ (RingHom.ker f.toRingHom).height := by
       rw [Order.one_le_iff_ne_zero, Ne, Ideal.height_eq_zero_iff_eq_bot]
       intro hbot
-      have hm : p ∈ RingHom.ker f := he
+      have hm : p ∈ RingHom.ker f.toRingHom := he
       rw [hbot] at hm
       exact hp hm
     rw [ht] at h₁

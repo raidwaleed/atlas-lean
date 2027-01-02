@@ -27,11 +27,11 @@ In the strongly concave case, Danskin's theorem gives $\nabla \Phi(x) = \nabla_x
 
 ## Depends on
 
-- [Extragradient and optimistic gradient descent-ascent](../../../../../GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/extragradient-and-optimistic-gradient.md)
+- [Extragradient method](../../../../../GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/extragradient-and-optimistic-gradient.md)
 
 ## Proof depends on
 
-- [Extragradient and optimistic gradient descent-ascent](../../../../../GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/extragradient-and-optimistic-gradient.md)
+- [Extragradient method](../../../../../GameTheory/noncooperative-games/adaptive-heuristics/last-iterate-convergence-in-monotone-games/extragradient-and-optimistic-gradient.md)
 
 ## Sources
 

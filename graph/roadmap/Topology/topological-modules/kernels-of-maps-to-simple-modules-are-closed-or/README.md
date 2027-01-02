@@ -12,4 +12,4 @@ If the map is nonzero its image fills the simple target, so its kernel is a maxi
 
 ## In Mathlib
 
-- [The topological closure of a submodule bundled as a closed submodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/ClosedSubmodule.lean#L188 "Submodule.closure")
+- [The topological closure of a submodule bundled as a closed submodule](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/ClosedSubmodule.lean#L200 "Submodule.closure")

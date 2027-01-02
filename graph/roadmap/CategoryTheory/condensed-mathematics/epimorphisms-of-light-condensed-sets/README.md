@@ -12,4 +12,4 @@ Think of choosing a preimage for a continuously parametrised family. A finer lig
 
 ## In Mathlib
 
-- [The functor from light profinite spaces to light condensed sets preserves epimorphisms](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/EffectiveEpi.lean#L22 "instPreservesEpimorphismsLightProfiniteLightCondSetLightProfiniteToLightCondSet")
+- [The functor from light profinite spaces to light condensed sets preserves epimorphisms](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/EffectiveEpi.lean#L25 "instPreservesEpimorphismsLightProfiniteLightCondSetLightProfiniteToLightCondSet")

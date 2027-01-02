@@ -261,8 +261,7 @@ theorem global_norm (hf : FirstAll) (hu : Unram K E)
   have _ : Algebra.IsQuadraticExtension A B := ⟨hd⟩
   have un := base_unram hu A
   have un' : Unram A B := below_unram (L := B) un
-  let g : E ≃ₐ[A] E := {t.toRingEquiv with
-    commutes' := fun z => (mem_fixedField_iff J z.val).mp z.prop t ht}
+  let g : E ≃ₐ[A] E := (AlgEquiv.ofRingEquiv t.toRingEquiv (fun z => (mem_fixedField_iff J z.val).mp z.prop t ht))
   let σ := g.restrictNormal B
   have he (x : B) : (σ x : E) = t (x : E) := g.restrictNormal_commutes B x
   have hs : σ ≠ 1 := by

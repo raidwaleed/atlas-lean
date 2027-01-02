@@ -18,6 +18,7 @@ Proved and moved to `MathlibExt.Probability.ThinShellBoundsKlartagLehec2025Varia
 module
 
 public import MathlibExt.Probability.ThinShellBoundsKlartag2007bWidthBound
+public import MathlibExt.Probability.ThinShellBoundsThinShellVarianceConstantLtTop
 import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Geometry.ThinShellCubeBound
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
@@ -26,6 +27,7 @@ public import MathlibExt.Probability.ThinShellBoundsUniformCubeIsotropicVariance
 public import MathlibExt.Probability.ThinShellBoundsKlartag2007aWidthBound
 public import MathlibExt.Probability.Geometry.ThinShellFleury2010
 public import MathlibExt.Probability.ThinShellBoundsKlartagLehec2025VarianceBound
+public import MathlibExt.Probability.ThinShellBoundsKlartagLehec2025WidthBound
 
 @[expose] public section
 
@@ -85,22 +87,5 @@ Source: Guan, arXiv:2412.09075; catalogue `constants/20a.md`. -/
 public theorem_wanted guan2024_width_bound :
     ∃ C : ℝ, 0 < C ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
       thinShellWidth n ≤ ENNReal.ofReal (C * Real.log (Real.log n))
-
-/-- **Klartag–Lehec bounded thin-shell width.** There is a real $C > 0$ such that for every
-natural number $n \ge 1$ the thin-shell width $\sigma_n \in [0, \infty]$ of dimension $n$
-satisfies $\sigma_n \le C$.
-
-Source: Klartag and Lehec, arXiv:2507.15495v1, Introduction and Theorem 1.1. -/
-public theorem_wanted klartagLehec2025_width_bound :
-    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 0 < n → thinShellWidth n ≤ ENNReal.ofReal C
-
-/-- **The thin-shell variance constant is finite.** The thin-shell variance constant, the
-supremum in $[0, \infty]$ of the normalized radius variances
-$\frac{1}{n} \int (|x|^2 - n)^2 \, d\mu(x)$ over all dimensions $n \ge 1$ and all isotropic
-log-concave probability measures $\mu$ on $\mathbb{R}^n$, is finite.
-
-Source: Klartag and Lehec, arXiv:2507.15495v1, Theorem 1.1. -/
-public theorem_wanted thinShellVarianceConstant_lt_top :
-    thinShellVarianceConstant < ⊤
 
 end MathlibExt.Probability.ThinShell

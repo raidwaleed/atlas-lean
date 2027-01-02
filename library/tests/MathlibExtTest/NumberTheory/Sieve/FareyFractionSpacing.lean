@@ -32,12 +32,12 @@ theorem fareyFractionSpacing_examples :
   constructor
   · have h := fareyFractionSpacing (Q := 3) (a := 1) (q := 2) (b := 2) (r := 3)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by norm_num)
+      (by norm_num)
     simpa only [Nat.cast_one, Nat.cast_ofNat, show (2 : ℝ) * 3 = 6 by norm_num,
       show (3 : ℝ) ^ 2 = 9 by norm_num] using h
   · have h := fareyFractionSpacing (Q := 3) (a := 1) (q := 3) (b := 1) (r := 1)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      (by decide) (by decide) (by norm_num)
+      (by norm_num)
     simpa only [Nat.cast_one, Nat.cast_ofNat, mul_one, div_one, show (3 : ℝ) ^ 2 = 9 by norm_num]
       using h
 

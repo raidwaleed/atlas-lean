@@ -105,6 +105,7 @@ theorem uniformFiber (n : ℕ) (d : ℝ) (pd : 0 < d) (f : BoolCube n → ℝ) :
       · have cf : c S = if S∈U then -d else 0 := by
           dsimp only [c]; rw [fit,transform]; split_ifs <;> grind
         by_cases mem : S∈U <;> simp [T,e,cf,mem,pd.ne']
+        grind
     · rintro ⟨T,⟨no,sz,rfl⟩,_⟩
       refine ⟨fun x ↦ ?_,by rw [transform]; simp [no],?_⟩
       · dsimp [candidate]; linarith only [mul_le_mul_of_nonneg_left (bound T x) pd.le,sz]

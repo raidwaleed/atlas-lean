@@ -119,7 +119,7 @@ private lemma degreeLimit {F E : Type*} [Field F] [NumberField F] [Field E]
     rw [absD]
     apply (Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)).mpr
     rw [← pow_mul, Nat.mul_comm m 2, pow_mul, Real.sq_sqrt (by norm_num)]
-  rw [← g, dim, sq] at bd
+  rw [NumberField.minkowskiNormBound, ← g, dim, sq] at bd
   have norm1 : (1 : ℝ) ≤ (Ideal.absNorm (I : Ideal (𝓞 E)) : ℝ) := by
     exact_mod_cast (absNorm_pos_of_nonZeroDivisors I)
   have le := norm1.trans bd
@@ -203,7 +203,7 @@ private lemma quarticClass {H : Type*} [Field H] [NumberField H] (rank : finrank
     rw [← Int.cast_abs, ← Int.natCast_natAbs, Int.cast_natCast, disc]; norm_num
   rw [classNumber_eq_one_iff]
   apply RingOfIntegers.isPrincipalIdealRing_of_isPrincipal_of_norm_le; intro I bound
-  rw [rank, cm, ab] at bound; norm_num [Nat.factorial] at bound
+  rw [NumberField.minkowskiNormBound, rank, cm, ab] at bound; norm_num [Nat.factorial] at bound
   have small : (4 / Real.pi) ^ 2 * ((24 : ℝ) / 4 ^ 4 * 15) < 3 := by
     field_simp
     nlinarith [Real.pi_gt_three, sq_nonneg (Real.pi - 3)]

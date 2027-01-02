@@ -39,7 +39,7 @@ theorem source_consumer {K : Type u} [Field K] [CharZero K]
     (h : ∀ n : ℕ, 0 < n →
       (P.roots.map (fun z => z ^ n)).sum =
         (Q.roots.map (fun z => z ^ n)).sum) : P = Q :=
-  Polynomial.eq_of_forall_sum_roots_pow_eq P Q hP hQ hPs hQs hdeg h
+  Polynomial.eq_of_forall_sum_roots_pow_eq P Q hP hQ hPs hQs hdeg fun n hn _ => h n hn
 
 /-- The source polynomial principle also reconstructs arbitrary multisets.
 The premise is the principle being compared, not an application conclusion. -/
@@ -68,7 +68,7 @@ theorem diagonal_charpoly_eq {K : Type u} [Field K] [CharZero K]
     (Matrix.diagonal a).charpoly = (Matrix.diagonal b).charpoly := by
   have hm : Finset.univ.val.map a = Finset.univ.val.map b :=
     Multiset.eq_of_card_eq_of_forall_sum_pow_eq _ _ (by simp) (by
-      intro n hn
+      intro n hn _
       simpa only [Matrix.diagonal_pow, Matrix.trace_diagonal, Finset.sum,
         Multiset.map_map, Function.comp_def, Pi.pow_apply] using h n hn)
   simpa only [Matrix.charpoly_diagonal, Finset.prod, Multiset.map_map,
@@ -109,7 +109,7 @@ theorem counting_distribution_eq {K : Type u} [Field K] [CharZero K]
   have hm : f.toMultiset = g.toMultiset :=
     Multiset.eq_of_card_eq_of_forall_sum_pow_eq _ _
       (by simpa [Function.id_def] using hmass) (by
-        intro n hn
+        intro n hn _
         simpa only [Finset.sum_multiset_map_count,
           Finsupp.toFinset_toMultiset, Finsupp.count_toMultiset,
           nsmul_eq_mul, Finsupp.sum] using h n hn)
@@ -134,7 +134,7 @@ theorem repeated_points_recovered (s : Multiset ℚ) (hmass : s.card = 5)
   have hs : s = {0, 0, 2, 2, -1} :=
     Multiset.eq_of_card_eq_of_forall_sum_pow_eq _ _
       (hmass.trans repeated_points_data.1.symm)
-      (fun n hn => (h n hn).trans (repeated_points_data.2 n hn).symm)
+      (fun n hn _ => (h n hn).trans (repeated_points_data.2 n hn).symm)
   rw [hs]
   norm_num
 

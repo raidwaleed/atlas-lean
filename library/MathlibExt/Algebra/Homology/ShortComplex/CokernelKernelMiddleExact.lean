@@ -120,9 +120,9 @@ include wb in
 cokernel descent on the left. -/
 @[reassoc]
 theorem cokernelKernelMiddle_left_naturality :
-    cokernel.map a a' fA fB wa ≫ cokernel.desc a' b' hab' =
+    cokernel.map a a' fA fB wa.symm ≫ cokernel.desc a' b' hab' =
       cokernel.desc a b hab ≫ fM :=
-  cokernel.map_desc a b hab a' b' hab' fA fB fM wa wb
+  cokernel.map_desc b' a' hab' b a hab fM fB fA wb.symm wa.symm
 
 include wc in
 /-- A map of original exact sequences preserves the original kernel
@@ -139,7 +139,7 @@ cokernel map, middle map and induced kernel map. -/
 def cokernelKernelMiddleMap :
     cokernelKernelMiddle a b c d hab hbc hcd ⟶
       cokernelKernelMiddle a' b' c' d' hab' hbc' hcd' :=
-  { τ₁ := cokernel.map a a' fA fB wa
+  { τ₁ := cokernel.map a a' fA fB wa.symm
     τ₂ := fM
     τ₃ := kernel.map d d' fD fE wd
     comm₁₂ := cokernelKernelMiddle_left_naturality

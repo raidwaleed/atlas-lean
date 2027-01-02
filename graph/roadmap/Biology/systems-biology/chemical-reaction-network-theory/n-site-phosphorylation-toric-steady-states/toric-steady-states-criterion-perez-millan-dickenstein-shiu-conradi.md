@@ -1,6 +1,6 @@
 # Toric steady states of the multisite phosphorylation system
 
-For a mass action system with $s$ species, $m$ complexes $y_1, \dots, y_m \in \mathbb{Z}^s_{\ge 0}$ and complex-to-species rate matrix $\Sigma$, Pérez Millán, Dickenstein, Shiu and Conradi (2012) say that the system has toric steady states if its steady-state ideal is a binomial ideal admitting real zeros. Condition 3.1 asks for a partition $I_1, \dots, I_d$ of the complexes and a basis $b_1, \dots, b_d$ of $\ker\Sigma$ with $\operatorname{supp}(b_j) = I_j$; it makes the steady-state ideal binomial. The criterion of Theorem 3.8 (Conditions 3.4 and 3.6) and the monomial parametrization of Theorem 3.11 are stated in [existence of positive toric steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md) and [monomial parametrization of the positive steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md). Theorem 4.3 shows that the $n$-site phosphorylation system has toric steady states with a three-dimensional steady-state locus.
+For a mass action system with $s$ species, $m$ complexes $y_1, \dots, y_m \in \mathbb{Z}^s_{\ge 0}$ and complex-to-species rate matrix $\Sigma$, Pérez Millán, Dickenstein, Shiu and Conradi (2012) say that the system has toric steady states if its steady-state ideal is a binomial ideal admitting real zeros. Condition 3.1 asks for a partition $I_1, \dots, I_d$ of the complexes and a basis $b_1, \dots, b_d$ of $\ker\Sigma$ with $\operatorname{supp}(b_j) = I_j$; it makes the steady-state ideal binomial. The criterion of Theorem 3.8 (Conditions 3.4 and 3.6) and the monomial parametrization of Theorem 3.11 are stated in [existence of positive toric steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md) and [monomial parametrization of the positive steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md). Theorem 4.3 shows that the $n$-site phosphorylation system has toric steady states with a three-dimensional steady-state locus. The page on the positive steady states linked below proves that the system has toric steady states and that its positive steady states form a three-dimensional set, the image of an injective monomial map. It proves no dimension for the whole real steady-state locus, which contains the states with $e=f=0$ and $es_{j-1}=fs_j=0$ for all $j$, a set of dimension $n+1$; for $n\ge3$ the real locus is therefore not three-dimensional.
 
 ## Depends on
 
@@ -8,13 +8,13 @@ For a mass action system with $s$ species, $m$ complexes $y_1, \dots, y_m \in \m
 - [Existence of positive toric steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md)
 - [Monomial parametrization of the positive steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md)
 - [The n-site phosphorylation network](n-site-phosphorylation-network.md)
-- [Toric steady states and explicit parametrization for n-site phosphorylation](n-site-phosphorylation-toric-steady-states-theorem.md)
+- [Toric steady states and the positive steady states of the n-site phosphorylation system](positive-steady-states-of-n-site-phosphorylation.md), for the toric steady states and the positive steady states
 
 ## Proof depends on
 
 - [Existence of positive toric steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/binomial-steady-state-ideals-and-toric-parametrization.md)
 - [Monomial parametrization of the positive steady states](../../reaction-network-structure/disguised-toric-locus/toric-steady-states/pos-solutions-eq-monomial-image.md)
-- [Toric steady states and explicit parametrization for n-site phosphorylation](n-site-phosphorylation-toric-steady-states-theorem.md)
+- [Toric steady states and the positive steady states of the n-site phosphorylation system](positive-steady-states-of-n-site-phosphorylation.md), for the toric steady states and the three-dimensional set of the positive steady states
 
 ## Expansion
 

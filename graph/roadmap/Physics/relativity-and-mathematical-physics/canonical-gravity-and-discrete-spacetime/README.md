@@ -2,6 +2,9 @@
 
 Hamiltonian general relativity and models of discrete spacetime: the ADM $3+1$ decomposition, its constraints and Dirac's deformation algebra; Temperley–Lieb recoupling, the Ashtekar–Lewandowski measure and Penrose's spin-geometry theorem; causal sets and Malament's theorem; Regge calculus. The discrete models are stated as mathematics, not as established physics. The measure and spin networks concern the kinematics of loop quantum gravity, not experimental confirmation of the theory.
 
+Mathematics Subject Classification (MSC2020): 83C27.
+
+- [Discrete gravity and Regge calculus: core results](discrete-gravity-and-regge-calculus-core-results.md)
 - [ADM 3+1 decomposition of a Lorentzian metric](adm-three-plus-one-decomposition.md)
 - [ADM Hamiltonian, constraints and the vacuum Einstein equations](adm-hamiltonian-and-momentum-constraints.md)
 - [Dirac's hypersurface-deformation algebra](dirac-hypersurface-deformation-algebra.md)

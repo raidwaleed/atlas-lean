@@ -25,7 +25,7 @@ For a finitely supported $\nu$, even if it has an atom at zero, the inverse is a
 
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md)
-- [Stieltjes inversion formula](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes inversion on an open interval](../../../../Probability/high-dimensional-probability/random-matrices/stieltjes-inversion/stieltjes-inversion-ioo.md)
 - [Rectangle uniqueness for measures on $\mathbb{R}^d$](../../../../MeasureTheory/measures/uniqueness-of-measures-on-euclidean-space/eq-of-forall-ioc-eq.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
 - [Bounded holomorphic functions on the punctured plane are constant](../../../complex-analysis/entire-functions/liouville-type-theorems/eq-on-const-of-differentiable-on-compl-z.md)

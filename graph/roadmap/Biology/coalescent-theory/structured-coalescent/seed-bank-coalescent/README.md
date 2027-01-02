@@ -20,7 +20,7 @@ and [their transition matrix](../../ancestral-lineage-counting-and-tavar-s-formu
 - [Multinomial relocation counts in the weak seed bank](weak-seed-bank-relocations.md)
 - [Markov chain of weak seed-bank configurations](weak-seed-bank-configuration-chain.md)
 - [Mean time to the most recent common ancestor grows like log log n in the seed-bank coalescent](expected-tmrca-of-the-seed-bank-coalescent-grows-like-log-log-n.md)
-- [Stationary averaging of the pair collision probability in the weak seed-bank model](stationary-averaging-of-the-pair-landing-probabi.md)
+- [Residual ages and mergers in weak seed banks](residual-ages-and-mergers-in-weak-seed-banks/README.md)
 - [Weak seed bank: Kingman coalescent with rates multiplied by 1/(E B)^2](weak-seed-bank-kingman-coalescent-with-rates-mul.md)
 
 - [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md)

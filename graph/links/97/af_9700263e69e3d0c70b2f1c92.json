@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/optimal-mixed-commitment/best-feasible-program-gives-an-optimal-commitment.md"}], "id": "af_9700263e69e3d0c70b2f1c92", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"atlas": "MathlibExt.GameTheory.exists_isGreatest_commitmentPayoffs_ge_nash", "relation": "variant"}]}}}

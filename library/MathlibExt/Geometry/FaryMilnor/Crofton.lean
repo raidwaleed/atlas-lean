@@ -42,28 +42,8 @@ section Regularity
 
 variable {r : ℝ → Space}
 
-private theorem knot_contDiff_three (hr : IsSmoothKnot r) : ContDiff ℝ 3 r :=
-  hr.smooth.of_le le_top
-
-private theorem knot_differentiable (hr : IsSmoothKnot r) : Differentiable ℝ r :=
-  (knot_contDiff_three hr).differentiable (by norm_num)
-
 private theorem knot_differentiable_deriv (hr : IsSmoothKnot r) : Differentiable ℝ (deriv r) :=
-  ((knot_contDiff_three hr).deriv' (n := 2)).differentiable (by norm_num)
-
-private theorem knot_continuous_deriv (hr : IsSmoothKnot r) : Continuous (deriv r) :=
-  (knot_differentiable_deriv hr).continuous
-
-private theorem knot_continuous_deriv_deriv (hr : IsSmoothKnot r) :
-    Continuous (deriv (deriv r)) :=
-  (((knot_contDiff_three hr).deriv' (n := 2)).deriv' (n := 1)).continuous
-
-private theorem knot_analyticAt_deriv (hr : IsSmoothKnot r) (t : ℝ) :
-    AnalyticAt ℝ (deriv r) t :=
-  hr.smooth.contDiffAt.analyticAt.deriv
-
-private theorem knot_deriv_ne_zero (hr : IsSmoothKnot r) (t : ℝ) : deriv r t ≠ 0 :=
-  hr.regular t
+  (hr.smooth.of_le le_top).differentiable_deriv_two
 
 end Regularity
 
@@ -102,8 +82,8 @@ private theorem lintegral_drops {r : ℝ → Space} (hr : IsSmoothKnot r) (N : �
   rw [lintegral_finsetSum _ fun _ _ ↦ measurable_one.indicator (measurableSet_lune _ _)]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [lintegral_indicator_one (measurableSet_lune _ _), lune,
-    sphereMeasure_lune (norm_unitTangent (knot_deriv_ne_zero hr _))
-      (norm_unitTangent (knot_deriv_ne_zero hr _))]
+    sphereMeasure_lune (norm_unitTangent (hr.regular _))
+      (norm_unitTangent (hr.regular _))]
 
 /-! ### Maxima versus drops -/
 
@@ -111,13 +91,9 @@ private theorem mem_lune_unitTangent_iff {r : ℝ → Space} (hr : IsSmoothKnot 
     (v : Metric.sphere (0 : Space) 1) :
     v ∈ lune (unitTangent r s) (unitTangent r t) ↔
       0 < inner ℝ (v : Space) (deriv r s) ∧ inner ℝ (v : Space) (deriv r t) ≤ 0 := by
-  have hs : 0 < ‖deriv r s‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (knot_deriv_ne_zero hr s))
-  have ht : 0 < ‖deriv r t‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (knot_deriv_ne_zero hr t))
-  simp only [lune, unitTangent, mem_ofPred_eq, inner_smul_right]
-  rw [mul_pos_iff_of_pos_left hs]
-  constructor
-  · rintro ⟨h1, h2⟩; exact ⟨h1, by nlinarith⟩
-  · rintro ⟨h1, h2⟩; exact ⟨h1, mul_nonpos_of_nonneg_of_nonpos ht.le h2⟩
+  have hpos (x : ℝ) : 0 < ‖deriv r x‖⁻¹ := inv_pos.2 (norm_pos_iff.2 (hr.regular x))
+  simp only [lune, unitTangent, mem_ofPred_eq, inner_smul_right, ← not_lt,
+    mul_pos_iff_of_pos_left (hpos _)]
 
 private theorem drops_eq_card {r : ℝ → Space} (hr : IsSmoothKnot r) (N : ℕ)
     (v : Metric.sphere (0 : Space) 1) :
@@ -129,29 +105,18 @@ private theorem drops_eq_card {r : ℝ → Space} (hr : IsSmoothKnot r) (N : ℕ
   simp only [indicator_apply, Pi.one_apply, mem_lune_unitTangent_iff hr]
   rw [Finset.sum_boole]
 
-private theorem deriv_height {r : ℝ → Space} (hr : IsSmoothKnot r) (v : Space) :
-    deriv (height r v) = fun t ↦ inner ℝ v (deriv r t) :=
-  funext fun t ↦ (hasDerivAt_height hr v t).deriv
-
 /-- At a strict local maximum `a` of a height of a smooth knot, the derivative of the height is
 positive just left of `a` and nonpositive on a right half-neighbourhood of `a`. -/
 private theorem exists_window_of_isStrictLocalMaxAt {r : ℝ → Space} (hr : IsSmoothKnot r)
     (v : Space) {a : ℝ} (ha : IsStrictLocalMax (height r v) a) :
     ∃ ζ > 0, (∀ t ∈ Ioo (a - ζ) a, 0 < inner ℝ v (deriv r t)) ∧
       ∀ t ∈ Ico a (a + ζ), inner ℝ v (deriv r t) ≤ 0 := by
-  have hd : Differentiable ℝ (height r v) := fun t ↦ (hasDerivAt_height hr v t).differentiableAt
-  have hc : Continuous (deriv (height r v)) := by
-    rw [deriv_height hr v]; exact continuous_const.inner (knot_continuous_deriv hr)
-  have han : AnalyticAt ℝ (deriv (height r v)) a := by
-    rw [deriv_height hr v]
-    exact ((innerSL ℝ v).analyticAt _).comp (knot_analyticAt_deriv hr a)
-  obtain ⟨ζ, hζ, h1, h2⟩ := exists_sign_window hd hc han ha
-  have hmax : IsLocalMax (height r v) a := by
-    unfold IsLocalMax IsMaxFilter
-    rw [← nhdsNE_sup_pure, eventually_sup]
-    exact ⟨ha.mono fun _ h ↦ h.le, eventually_pure.2 le_rfl⟩
-  have h0 := hmax.deriv_eq_zero
-  rw [deriv_height hr v] at h0 h1 h2
+  have hd := hasDerivAt_height hr v
+  have han := (analyticOnNhd_height hr v).deriv
+  obtain ⟨ζ, hζ, h1, h2⟩ := exists_sign_window (fun t ↦ (hd t).differentiableAt)
+    han.continuous (han a (mem_univ a)) ha
+  have h0 := ha.isLocalMax.hasDerivAt_eq_zero (hd a)
+  rw [funext fun t ↦ (hd t).deriv] at h1 h2
   refine ⟨ζ, hζ, h1, fun t ht ↦ ?_⟩
   rcases ht.1.eq_or_lt with h | h
   · rw [← h]; exact h0.le
@@ -190,9 +155,9 @@ private theorem maxCount_le_liminf_drops {r : ℝ → Space} (hr : IsSmoothKnot 
 
 private theorem continuous_unitTangentDeriv {r : ℝ → Space} (hr : IsSmoothKnot r) :
     Continuous (unitTangentDeriv r) := by
-  have hu := knot_continuous_deriv hr
-  have hw := knot_continuous_deriv_deriv hr
-  have hn : ∀ t, ‖deriv r t‖ ≠ 0 := fun t ↦ norm_ne_zero_iff.2 (knot_deriv_ne_zero hr t)
+  have hu := (knot_differentiable_deriv hr).continuous
+  have hw := hr.smooth.analyticOnNhd.deriv.deriv.continuous
+  have hn : ∀ t, ‖deriv r t‖ ≠ 0 := fun t ↦ norm_ne_zero_iff.2 (hr.regular t)
   unfold unitTangentDeriv
   exact ((hu.norm.inv₀ hn).smul hw).sub
     (((hu.inner hw).div (hu.norm.pow 3) fun t ↦ pow_ne_zero 3 (hn t)).smul hu)
@@ -202,7 +167,7 @@ private theorem totalCurvature_eq {r : ℝ → Space} (hr : IsSmoothKnot r) :
   unfold totalCurvature
   congr 1
   funext t
-  rw [norm_unitTangentDeriv (knot_deriv_ne_zero hr t)]
+  rw [norm_unitTangentDeriv (hr.regular t)]
 
 private theorem gridPoint_succ (N k : ℕ) :
     gridPoint period N (k + 1) = gridPoint period N k + period / N := by
@@ -249,14 +214,14 @@ private theorem sum_angle_le {r : ℝ → Space} (hr : IsSmoothKnot r) {M : ℝ}
     intro k
     rw [norm_sub_rev, ← intervalIntegral.integral_eq_sub_of_hasDerivAt
       (fun t _ ↦ hasDerivAt_unitTangent (knot_differentiable_deriv hr t)
-        (knot_deriv_ne_zero hr t))
+        (hr.regular t))
       (hcont.intervalIntegrable _ _)]
     exact intervalIntegral.norm_integral_le_integral_norm (hstep k)
   have hangle : ∀ k < N, InnerProductGeometry.angle (unitTangent r (gridPoint period N k))
       (unitTangent r (gridPoint period N (k + 1))) ≤ (1 + (M * period / N) ^ 2) * L k := by
     intro k hk
-    refine (angle_le_chord_add_cube (norm_unitTangent (knot_deriv_ne_zero hr _))
-      (norm_unitTangent (knot_deriv_ne_zero hr _))).trans ?_
+    refine (angle_le_chord_add_cube (norm_unitTangent (hr.regular _))
+      (norm_unitTangent (hr.regular _))).trans ?_
     set c := ‖unitTangent r (gridPoint period N k) - unitTangent r (gridPoint period N (k + 1))‖
     have hc0 : 0 ≤ c := norm_nonneg _
     have hcL := hchord k

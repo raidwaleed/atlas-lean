@@ -19,7 +19,7 @@ $$
 - [Poisson arrivals see time averages](../poisson-arrivals-see-time-averages.md): sample the number in the system just before each arrival.
 - [The memoryless property characterizes the exponential law](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md): the memoryless direction for residual service times.
 - [Competing exponential clocks](../../distributions/continuous/exponential-laws-hypoexponential-sums-competing-clocks/exponential-distribution/competing-exponential-clocks.md): the rate of the next completion while all servers are busy.
-- [Arrival times of exponential interarrivals are Erlang](../../point-processes/poisson-processes/has-law-arrival-time.md): the law of the sum of the $n+1$ intervals.
+- [Erlang law of arrival times with independent exponential interarrivals of a common rate](../../point-processes/poisson-processes/has-law-arrival-time.md): the law of the sum of the $n+1$ intervals.
 - [Erlang tail formula](../../distributions/continuous/gamma-and-chi-square-laws/gamma-distribution/incomplete-gamma-tail/gamma-measure-real-ioi-nat-cast-add-one.md): the inner finite sum with its exponential factor.
 
 ## Expansion

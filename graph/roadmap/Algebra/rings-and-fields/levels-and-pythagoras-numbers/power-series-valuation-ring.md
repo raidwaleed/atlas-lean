@@ -2,6 +2,10 @@
 
 Let $R$ be a commutative [integral domain](../domain.md) with a field of fractions $K$: a field with an injective ring map from $R$ such that every element of $K$ is a quotient of images of elements of $R$. Say that an element of $K$ lies in $R$ when it is the image of an element of $R$. If $R$ is a [valuation domain](../../../RingTheory/valuation-rings/valuation-domain-divisibility.md), that is, for all $a, b \in R$ one of $a$ and $b$ divides the other, then for every $x \in K$, at least one of $x$ and $x^{-1}$ lies in $R$; for $x = 0$, where $x^{-1} = 0$, both do. In particular, for a field $k$, the ring $k[[t]]$ of formal power series over $k$ in an indeterminate $t$ is a [discrete valuation ring](../../../RingTheory/formal-power-series/units-order-and-completion/power-series-over-a-field-are-a-dvr.md) and hence a valuation domain, so for every $x$ in its field of fractions $k((t))$, at least one of $x$ and $x^{-1}$ lies in $k[[t]]$.
 
+## Proof sketch
+
+A nonzero power series whose first nonzero coefficient is at exponent $j$ is $t^j$ times a unit: the remaining factor has nonzero constant coefficient, so the coefficients of its inverse can be determined successively. Taking a quotient of two nonzero power series thus writes $x=t^m u$ for an integer $m$ and a unit $u\in k[[t]]$. If $m\ge 0$, then $x$ belongs to $k[[t]]$; if $m<0$, then $x^{-1}=t^{-m}u^{-1}$ does.
+
 ## Sources
 
 - Mathlib, [`ValuationRing.isInteger_or_isInteger`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Valuation/ValuationRing.lean#L373-L375 "ValuationRing.isInteger_or_isInteger").

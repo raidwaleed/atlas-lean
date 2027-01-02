@@ -19,7 +19,7 @@ class defined by the Bockstein, not a mod-two class.
 ## Proof depends on
 
 - [Exactness for the integral Bockstein at two](../../../../Topology/algebraic-topology/homology-cohomology/part-01/integral-bockstein-at-two.md)
-- [Lifting a principal bundle through a central circle extension](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/circle-central-extension-lifting-obstruction.md)
+- [Vanishing of the integral circle obstruction and existence of a bundle lift](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/vanishing-of-the-integral-circle-obstruction-and-existence-of-a-bundle-lift.md)
 - [The circle lifting class of the oriented frame bundle](spin-c-lifting-class-of-the-frame-bundle.md)
 
 ## Sources

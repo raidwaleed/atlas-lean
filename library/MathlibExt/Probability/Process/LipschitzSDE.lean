@@ -397,7 +397,7 @@ private theorem exists_increment_bound {σ : ℝ → ℝ} {φ : ℝ → ℝ → 
     exact (variance_le_expectation_sq hf.aestronglyMeasurable).trans
       (integral_mono h1 (hp.const_mul a) hfp)
   have hexp : ∀ z : ℝ, Real.exp (2 * K * |z|) = Real.exp (K * |z|) ^ 2 := fun z ↦ by
-    rw [← Real.exp_nat_mul]
+    rw [← Real.exp_natCast_mul]
     push_cast
     ring_nf
   have hsub : ∀ z, |φ y z - y - σ y * z| ≤ K * |σ y| * (z ^ 2 * Real.exp (K * |z|)) :=
@@ -771,7 +771,7 @@ private theorem isProgressive_stepProcess {ξ : ℕ → Ω → ℝ} {s : ℝ≥0
       exact measurable_const
   have h1 : Measurable fun p : ℕ × Ω ↦ η p.1 p.2 := measurable_from_prod_countable_right hη
   have h2 : Measurable fun p : Set.Iic t × Ω ↦ (cell s p.1, p.2) :=
-    ((measurable_cell s).comp (measurable_subtype_coe.comp measurable_fst)).prodMk measurable_snd
+    ((measurable_cell s).comp (measurable_subtypeVal.comp measurable_fst)).prodMk measurable_snd
   convert h1.comp h2 using 1
   funext p
   have hp : ((cell s p.1 : ℕ) : ℝ≥0) * s ≤ t := (cell_mul_le s p.1).trans p.1.2
@@ -990,7 +990,7 @@ private theorem sq_lintegral_Ioc_le {f : ℝ → ℝ≥0∞} (hf : Measurable f)
   have h1 : ∫⁻ u in Ioc (0 : ℝ) t, f u ≤
       (∫⁻ u in Ioc (0 : ℝ) t, f u ^ 2) ^ (1 / (2 : ℝ)) * (t : ℝ≥0∞) ^ (1 / (2 : ℝ)) := by
     simpa using h
-  refine (pow_le_pow_left' h1 2).trans_eq ?_
+  refine (pow_le_pow_left h1 2).trans_eq ?_
   rw [mul_pow, ← ENNReal.rpow_natCast, ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul,
     ← ENNReal.rpow_mul]
   norm_num
@@ -1006,8 +1006,9 @@ private theorem eNorm_integral_comp_sub_sq_le {b : ℝ → ℝ} {K : ℝ≥0} (h
       IntegrableOn (fun u ↦ b (f u)) (Ioc (0 : ℝ) t) := by
     intro f hf hf2
     have h1 : MemLp f 2 (volume.restrict (Ioc (0 : ℝ) t)) := by
-      refine (eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
-        hf.aestronglyMeasurable).2 ?_
+      refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+        ((eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
+          hf.aestronglyMeasurable).2 ?_)
       simpa using hf2.lt_top
     have h2 : Integrable f (volume.restrict (Ioc (0 : ℝ) t)) := h1.integrable one_le_two
     refine Integrable.mono' (((integrable_const 1).add h2.abs).const_mul (K + |b 0|))
@@ -1020,7 +1021,7 @@ private theorem eNorm_integral_comp_sub_sq_le {b : ℝ → ℝ} {K : ℝ≥0} (h
       ∫⁻ u in Ioc (0 : ℝ) t, K * ‖f u - g u‖ₑ := by
     refine (eNorm_integral_le_lintegral_eNorm _).trans (lintegral_mono fun u ↦ ?_)
     simpa only [eDist_eq_eNorm_sub] using hb.edist_le_mul (f u) (g u)
-  refine (pow_le_pow_left' h1 2).trans ?_
+  refine (pow_le_pow_left h1 2).trans ?_
   refine (sq_lintegral_Ioc_le ((hf.sub hg).eNorm.const_mul _) t).trans_eq ?_
   simp_rw [mul_pow]
   rw [lintegral_const_mul' _ _ (by simp)]
@@ -1182,7 +1183,7 @@ private theorem ae_eq_of_solution (hB : IsPreBrownianReal B P) (hBF : Adapted F 
   have hres : ∀ {Z : ℝ≥0 → Ω → ℝ}, (∀ t, ∀ᵐ ω ∂P, Z t ω = rhs P F B σ b x Z t ω) → ∀ t,
       ∫⁻ ω, ‖Z t ω - rhs P F B σ b x Z t ω‖ₑ ^ 2 ∂P ≤ ENNReal.ofReal 0 := by
     intro Z hZ t
-    rw [ENNReal.ofReal_zero, le_zero_iff]
+    rw [ENNReal.ofReal_zero, nonpos_iff_eq_zero]
     rw [lintegral_congr_ae (g := fun _ ↦ 0)]
     · simp
     · filter_upwards [hZ t] with ω hω
@@ -1191,7 +1192,7 @@ private theorem ae_eq_of_solution (hB : IsPreBrownianReal B P) (hBF : Adapted F 
     intro t
     have h1 := lintegral_sub_sq_le_of_residual hB hBF hInd hσ hb x hXp hYp (hX2 t) (hY2 t)
       le_rfl le_rfl (fun r _ ↦ hres hXe r) (fun r _ ↦ hres hYe r) le_rfl
-    rw [add_zero, mul_zero, zero_mul, ENNReal.ofReal_zero, le_zero_iff] at h1
+    rw [add_zero, mul_zero, zero_mul, ENNReal.ofReal_zero, nonpos_iff_eq_zero] at h1
     exact ae_eq_of_lintegral_sub_sq_eq_zero (aemeasurable_apply hXp t) (aemeasurable_apply hYp t)
       h1
   filter_upwards [ae_all_iff.2 fun n ↦ hone (TopologicalSpace.denseSeq ℝ≥0 n)] with ω hω t
@@ -1278,9 +1279,9 @@ private theorem exists_scheme_bounds (hB : IsPreBrownianReal B P) (hBF : Adapted
   have hBm : ∀ u, Measurable (B u) := fun u ↦ (hBF u).mono (F.le u) le_rfl
   have hσm := hσ.continuous.measurable
   have hlaw := hB.hasLaw_sub t ((k : ℝ≥0) * s)
-  set v := nndist t.1 ((k : ℝ≥0) * s).1 with hv
+  set v := nnDist t.1 ((k : ℝ≥0) * s).1 with hv
   have hvs : (v : ℝ) ≤ s := by
-    have h1 : (v : ℝ) = |(t : ℝ) - k * s| := by rw [hv, coe_nndist, Real.dist_eq]; simp
+    have h1 : (v : ℝ) = |(t : ℝ) - k * s| := by rw [hv, coe_nnDist, Real.dist_eq]; simp
     rwa [h1, abs_of_nonneg hδ0]
   have hid : MemLp (fun z : ℝ ↦ z) 2 (gaussianReal 0 v) := memLp_id_gaussianReal' 2 (by simp)
   have hqv : ∫ z, z ^ 2 ∂(gaussianReal 0 v) = v := by
@@ -1570,7 +1571,7 @@ private theorem exists_solution (hB : IsPreBrownianReal B P)
       ((eventually_ge_atTop n).mono fun m hm ↦ h3 n m n hm le_rfl u hu)
   have hXt := aemeasurable_apply (P := P) hXp t
   have hrX := aemeasurable_rhs (P := P) (B := B) (σ := σ) hb x hXp t
-  refine ae_eq_of_lintegral_sub_sq_eq_zero hXt hrX (le_zero_iff.1 ?_)
+  refine ae_eq_of_lintegral_sub_sq_eq_zero hXt hrX (nonpos_iff_eq_zero.1 ?_)
   set A : ℝ≥0∞ := 6 + 4 * (ENNReal.ofReal (2 * K ^ 2 * (1 + t)) * t)
   have hA : A ≠ ∞ := by finiteness
   have hbound : ∀ n, ∫⁻ ω, ‖X t ω - rhs P F B σ b x X t ω‖ₑ ^ 2 ∂P ≤

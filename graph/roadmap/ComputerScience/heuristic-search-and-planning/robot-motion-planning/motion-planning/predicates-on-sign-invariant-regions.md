@@ -2,7 +2,8 @@
 
 Let $\varphi$ be a quantifier-free rational polynomial predicate on $\mathbb R^N$ and let
 $\mathcal F$ be the family of polynomials in its atoms. Consider a finite partition of
-$\mathbb R^N$ into connected regions such that, on each region, every $f\in\mathcal F$
+$\mathbb R^N$ into regions (connected in LaValle's construction, though connectedness is not
+needed here) such that, on each region, every $f\in\mathcal F$
 has constant sign (negative, zero or positive).
 
 For each region $R$ and any sample point $s\in R$,

@@ -39,6 +39,10 @@ of holomorphic sections over $G/K \subseteq G^{\mathbb{C}}/K^{\mathbb{C}} P_+$.
   compact group $G = K$, such as $\mathrm{SU}(2)$, $G/K$ is a point and the finite-dimensional space of sections is closed
   in both topologies.
 
+## Proof sketch
+
+The passage from one to several variables: a locally uniform limit of holomorphic functions on an open subset of $\mathbb{C}^n$ is continuous and, by the one-variable theorem on slices, holomorphic in each variable separately; Osgood's lemma in its local form, proved by the iterated one-variable Cauchy integral over the distinguished boundary of a closed polydisc inside the open set, makes it holomorphic, for the Fréchet topology.
+
 ## Expansion
 
 The following results still need pages:
@@ -56,7 +60,14 @@ The following results still need pages:
 ## Depends on
 
 - [Smooth vectors and K-finite vectors of continuous representations](../../lie-and-topological-representations/smooth-and-k-finite-vectors.md)
-- [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-spaces.md)
+- [Invariant Hermitian symmetric structure on $G/K$](hermitian-symmetric-geometry/invariant-hermitian-symmetric-structure.md), for the complex structure on $G/K$
+- [A compact Cartan subgroup in $K$](hermitian-symmetric-geometry/compact-cartan-in-k.md), for $H$
+- [Compact and noncompact roots](hermitian-symmetric-geometry/compact-and-noncompact-roots.md), for the two root types
+- [The abelian splitting of the complexified tangent space](hermitian-symmetric-geometry/abelian-tangent-splitting.md), for $\Psi$ and $\mathfrak p_\pm$
+- [The unipotent subgroups $P_+$ and $P_-$](hermitian-symmetric-geometry/unipotent-tangent-subgroups.md), for $P_\pm$ in $G^{\mathbb C}$
+- [The parabolic subgroup of the compact dual](hermitian-symmetric-geometry/compact-dual-parabolic.md), for $K^{\mathbb C}P_+$
+- [The Borel embedding in the compact dual](hermitian-symmetric-geometry/borel-embedding.md), for the open orbit $G/K$
+- [Homogeneous holomorphic bundles on the compact dual and its open orbit](hermitian-symmetric-geometry/homogeneous-holomorphic-bundles.md), for the bundle with fibre $V_\mu$
 - [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md)
 - [The symmetric algebra of a semimodule](../../../LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-algebras/symmetric-algebras-of-modules/symmetric-algebra.md)
 - [The compact-open topology](../../../Topology/function-spaces/compact-open-topology/the-compact-open-topology.md)

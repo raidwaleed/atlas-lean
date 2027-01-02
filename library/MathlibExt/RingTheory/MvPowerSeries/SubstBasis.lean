@@ -520,13 +520,13 @@ public theorem existsUnique_eq_sum_subst_mul_of_basis_residueField_tensor_quotie
   let β' : Module.Basis (Fin d) (IsLocalRing.ResidueField B)
       (MvPowerSeries (Fin n) (IsLocalRing.ResidueField B) ⧸
         Ideal.span (Set.range fun i => MvPowerSeries.map (IsLocalRing.residue B) (ρ i))) :=
-    β.map e.toLinearEquiv
+    β.map { e with map_smul' := map_smul e }
   have hβ' : ∀ j, β' j = Ideal.Quotient.mk
       (Ideal.span (Set.range fun i => MvPowerSeries.map (IsLocalRing.residue B) (ρ i)))
       (MvPowerSeries.map (IsLocalRing.residue B) (b j)) := by
     intro j
-    change e.toLinearEquiv (β j) = _
-    rw [hb j, AlgEquiv.toLinearEquiv_apply, he, one_smul]
+    change e (β j) = _
+    rw [hb j, he, one_smul]
     rfl
   obtain ⟨c, hc⟩ := SubstBasisAux.exists_eq_sum_subst_mul_of_span_quotient_eq_top ρ hρ0 b hgen f
   refine ⟨c, hc, fun c' hc' => ?_⟩

@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.Algebra.Field.Equiv
 public import Mathlib.CategoryTheory.Sites.ConstantSheaf
 public import Mathlib.Topology.Sheaves.Sheafify
+public import Mathlib.CategoryTheory.Filtered.Connected
 
 /-!
 # Constant scalars on a scheme over a field

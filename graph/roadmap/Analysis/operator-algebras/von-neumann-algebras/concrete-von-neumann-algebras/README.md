@@ -13,4 +13,4 @@ On $ℂ^2$ the commutant of the scalar matrices is the full matrix algebra. Its 
 
 ## In Mathlib
 
-- [`Algebra.IsCentral`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Central/Defs.lean#L66 "Algebra.IsCentral") — the scalar-center condition for an algebra over a commutative semiring.
+- [`Algebra.IsCentral`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Central/Defs.lean#L71 "Algebra.IsCentral") — the scalar-center condition for an algebra over a commutative semiring.

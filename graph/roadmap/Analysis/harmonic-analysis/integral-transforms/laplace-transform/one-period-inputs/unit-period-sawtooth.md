@@ -6,13 +6,9 @@ $$\mathcal Lf(s)=\frac1{s^2}-\frac{e^{-s}}{s(1-e^{-s})}.$$
 
 This is the ramp which resets to zero at each positive integer, not the ramp $t$ on the whole half-line.
 
-## Depends on
+## Proof sketch
 
-- [Laplace transform with a given value](../has-laplace.md)
-
-## Proof depends on
-
-- [One period determines the Laplace transform of a periodic input](one-period-formula.md): put $P=1$; the reset value at the endpoint does not change the integral. Integration by parts gives $\int_0^1 t e^{-st}\,dt=(1-e^{-s})/s^2-e^{-s}/s$.
+In [One period determines the Laplace transform of a periodic input](one-period-formula.md), put $P=1$; the reset value at the endpoint does not change the integral. Integration by parts gives $\int_0^1 t e^{-st}\,dt=(1-e^{-s})/s^2-e^{-s}/s$.
 
 ## Sources
 

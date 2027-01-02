@@ -31,7 +31,7 @@ private lemma exists_clock : ∃ ν : ProbabilityMeasure R₊,
   let E := expMeasure 1
   have : IsProbabilityMeasure E := isProbabilityMeasure_expMeasure one_pos
   let f := fun d : R₊ ↦ (d.val : ℝ)
-  have he : MeasurableEmbedding f := (MeasurableEmbedding.subtype_coe measurableSet_Ici).comp
+  have he : MeasurableEmbedding f := NNReal.isClosedEmbedding_coe.measurableEmbedding.comp
     (MeasurableEmbedding.subtype_coe measurableSet_Ioi)
   have hr : range f = Ioi 0 := by
     ext x; constructor

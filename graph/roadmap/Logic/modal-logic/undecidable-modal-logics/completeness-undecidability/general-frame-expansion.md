@@ -24,4 +24,4 @@ Then $F'=(W,(R'_i)_{i\in T},P)$ is a general frame for $\mathbf K_T$ with $F'\mo
 
 ## Sources
 
-- S. K. Thomason, [*Undecidability of the Completeness Problem of Modal Logic*](https://matwbn.icm.edu.pl/ksiazki/bcp/bcp9/bcp9132.pdf), in *Universal Algebra and Applications*, Banach Center Publications 9, PWN, Warsaw, 1982, pp. 341–345, p. 341 (signatures, Kripke frames and valuations) and p. 342 (general frames and the proof of the first assertion of the Proposition). The signatures here are restricted to finite sets as in the linked syntax.
+- S. K. Thomason, [*Undecidability of the Completeness Problem of Modal Logic*](https://matwbn.icm.edu.pl/ksiazki/bcp/bcp9/bcp9132.pdf), in *Universal Algebra and Applications*, Banach Center Publications 9, PWN, Warsaw, 1982, pp. 341–345, p. 341 (signatures, Kripke frames and valuations) and p. 342 (general frames and the proof of the first assertion of the Proposition). The signatures here are restricted to finite sets.

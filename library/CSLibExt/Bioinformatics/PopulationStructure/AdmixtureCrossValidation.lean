@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Bioinformatics.PopulationStructure.AdmixtureEM
 public import Mathlib.Analysis.Convex.Function
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -206,14 +207,12 @@ private theorem devianceFormula_nonneg_and_eq_zero_iff (n : Fin 3) {μ : ℝ} (h
     have hprod : 0 < μ * (2 - μ) := mul_pos h0 (by linarith)
     have hle : μ * (2 - μ) ≤ 1 := by nlinarith [sq_nonneg (μ - 1)]
     rw [hd, Fin.val_one, Nat.cast_one, neg_eq_zero]
-    refine ⟨neg_nonneg.2 (log_nonpos hprod.le hle), ⟨fun h => ?_, fun h => ?_⟩⟩
-    · have h1 : μ * (2 - μ) = 1 := by
-        rcases log_eq_zero.1 h with h' | h' | h'
-        · linarith
-        · exact h'
-        · linarith
+    refine ⟨neg_nonneg.2 (log_nonpos hprod.le hle), ?_⟩
+    rw [← log_one, Real.log_injOn_pos.eq_iff hprod (Set.mem_Ioi.2 zero_lt_one)]
+    constructor
+    · intro h
       nlinarith [sq_nonneg (μ - 1)]
-    · subst h
+    · rintro rfl
       norm_num
   · change 0 ≤ devianceFormula 2 μ ∧ (devianceFormula 2 μ = 0 ↔ μ = ((2 : Fin 3).val : ℝ))
     have hd : devianceFormula 2 μ = 2 * log (2 / μ) := by simp [devianceFormula]
@@ -314,38 +313,26 @@ theorem maskedLogLik_univ [Fintype I] [Fintype J] [Fintype K] (g : I → J → F
   simp only [maskedLogLik, admixtureLogLik, qf]
   rw [← Finset.univ_product_univ, Finset.sum_product]
 
-/-- A finite sum of nonnegative multiples of logarithms of affine functions that are positive on
-a convex set is concave on it. -/
+/-- Let `s` be a convex subset of a real vector space, `S` a finite index set, `c` and `d`
+nonnegative coefficients and each `A x` affine. If `A x` maps `s` into `(0, 1)` for every `x ∈ S`,
+the sum over `S` of `c x * log (A x p) + d x * log (1 - A x p)` is concave on `s`. -/
 private theorem concaveOn_sum_log {E ι : Type*} [AddCommGroup E] [Module ℝ E] {s : Set E}
     (hs : Convex ℝ s) (S : Finset ι) (c d : ι → ℝ) (hc : ∀ x, 0 ≤ c x) (hd : ∀ x, 0 ≤ d x)
-    (A B : ι → E → ℝ)
+    (A : ι → E → ℝ)
     (hA : ∀ x p q (a b : ℝ), a + b = 1 → A x (a • p + b • q) = a * A x p + b * A x q)
-    (hB : ∀ x p q (a b : ℝ), a + b = 1 → B x (a • p + b • q) = a * B x p + b * B x q)
-    (hApos : ∀ x ∈ S, ∀ p ∈ s, 0 < A x p) (hBpos : ∀ x ∈ S, ∀ p ∈ s, 0 < B x p) :
-    ConcaveOn ℝ s (fun p => ∑ x ∈ S, (c x * log (A x p) + d x * log (B x p))) := by
+    (hmem : ∀ x ∈ S, ∀ p ∈ s, A x p ∈ Set.Ioo (0 : ℝ) 1) :
+    ConcaveOn ℝ s (fun p => ∑ x ∈ S, (c x * log (A x p) + d x * log (1 - A x p))) := by
   refine ⟨hs, fun p hp q hq a b ha hb hab => ?_⟩
   simp only [smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_le_sum fun x hx => ?_
+  have hp' := hmem x hx p hp
+  have hq' := hmem x hx q hq
   have hl := strictConcaveOn_log_Ioi.concaveOn
-  have h1 := hl.2 (Set.mem_Ioi.2 (hApos x hx p hp)) (Set.mem_Ioi.2 (hApos x hx q hq)) ha hb hab
-  have h2 := hl.2 (Set.mem_Ioi.2 (hBpos x hx p hp)) (Set.mem_Ioi.2 (hBpos x hx q hq)) ha hb hab
-  simp only [smul_eq_mul] at h1 h2
-  rw [hA x p q a b hab, hB x p q a b hab]
-  calc a * (c x * log (A x p) + d x * log (B x p)) + b * (c x * log (A x q) + d x * log (B x q))
-      = c x * (a * log (A x p) + b * log (A x q)) + d x * (a * log (B x p) + b * log (B x q)) := by
-        ring
-    _ ≤ c x * log (a * A x p + b * A x q) + d x * log (a * B x p + b * B x q) :=
-        add_le_add (mul_le_mul_of_nonneg_left h1 (hc x)) (mul_le_mul_of_nonneg_left h2 (hd x))
-
-/-- $a x + b y > 0$ for $x, y > 0$, $a, b \ge 0$ and $a + b = 1$. -/
-private theorem combo_pos {x y a b : ℝ} (hx : 0 < x) (hy : 0 < y) (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hab : a + b = 1) : 0 < a * x + b * y := by
-  rcases ha.lt_or_eq with ha' | ha'
-  · nlinarith [mul_pos ha' hx, mul_nonneg hb hy.le]
-  · subst ha'
-    have : b = 1 := by linarith
-    subst this
-    linarith
+  have h1 := hl.2 (Set.mem_Ioi.2 hp'.1) (Set.mem_Ioi.2 hq'.1) ha hb hab
+  have h2 := hl.2 (Set.mem_Ioi.2 (sub_pos.2 hp'.2)) (Set.mem_Ioi.2 (sub_pos.2 hq'.2)) ha hb hab
+  simp only [smul_eq_mul, mul_sub, mul_one, sub_add_sub_comm, hab] at h1 h2
+  rw [hA x p q a b hab]
+  linarith only [mul_le_mul_of_nonneg_left h1 (hc x), mul_le_mul_of_nonneg_left h2 (hd x)]
 
 /-- **Biconcavity of the admixture log-likelihood of a set of entries.** For a finite set $K$ of
 ancestral populations, a genotype matrix $g$ with entries $g_{ij} \in \{0, 1, 2\}$ for individuals
@@ -378,57 +365,31 @@ theorem concaveOn_maskedLogLik [Fintype K] (g : I → J → Fin 3) (S : Finset (
     have := (g x.1 x.2).isLt
     have : ((g x.1 x.2).val : ℝ) ≤ 2 := by exact_mod_cast Nat.lt_succ_iff.1 this
     linarith
-  -- positivity of `∑ k, Q i k * F k j` and of `1 - ∑ k, Q i k * F k j`
-  have hpos : ∀ (Q : I → K → ℝ) (F : K → J → ℝ) (i : I) (j : J), (∀ k, 0 < Q i k) →
-      ∑ k, Q i k = 1 → (∀ k, 0 < F k j ∧ F k j < 1) →
-      0 < ∑ k, Q i k * F k j ∧ 0 < 1 - ∑ k, Q i k * F k j := by
-    intro Q F i j hQ hQs hF
-    have hne : (Finset.univ : Finset K).Nonempty := by
-      by_contra h
-      rw [Finset.not_nonempty_iff_eq_empty] at h
-      rw [h, Finset.sum_empty] at hQs
-      exact zero_ne_one hQs
-    refine ⟨Finset.sum_pos (fun k _ => mul_pos (hQ k) (hF k).1) hne, ?_⟩
-    have : 1 - ∑ k, Q i k * F k j = ∑ k, Q i k * (1 - F k j) := by
-      simp only [mul_sub, mul_one, Finset.sum_sub_distrib, hQs]
-    rw [this]
-    exact Finset.sum_pos (fun k _ => mul_pos (hQ k) (by linarith [(hF k).2])) hne
+  have hmem (Q : I → K → ℝ) (F : K → J → ℝ) (hQ : ∀ i k, 0 < Q i k)
+      (hQs : ∀ i, ∑ k, Q i k = 1) (hF : ∀ k j, 0 < F k j ∧ F k j < 1) (x : I × J) :
+      (∑ k, Q x.1 k * F k x.2) ∈ Set.Ioo (0 : ℝ) 1 :=
+    (convex_Ioo (𝕜 := ℝ) (0 : ℝ) 1).sum_mem (w := Q x.1) (z := fun k => F k x.2)
+      (fun k _ => (hQ x.1 k).le) (hQs x.1) (fun k _ => hF k x.2)
   refine ⟨fun F hF => ?_, fun Q hQ hQs => ?_⟩
   · have hs : Convex ℝ {Q : I → K → ℝ | (∀ i k, 0 < Q i k) ∧ ∀ i, ∑ k, Q i k = 1} := by
       intro Q hQ Q' hQ' a b ha hb hab
       refine ⟨fun i k => ?_, fun i => ?_⟩
-      · simpa using combo_pos (hQ.1 i k) (hQ'.1 i k) ha hb hab
+      · exact convex_Ioi (𝕜 := ℝ) (0 : ℝ) (hQ.1 i k) (hQ'.1 i k) ha hb hab
       · simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_add_distrib,
           ← Finset.mul_sum, hQ.2 i, hQ'.2 i, mul_one, hab]
-    exact concaveOn_sum_log hs S _ _ hc hd
-      (fun x Q => ∑ k, Q x.1 k * F k x.2) (fun x Q => 1 - ∑ k, Q x.1 k * F k x.2)
+    exact concaveOn_sum_log hs S _ _ hc hd (fun x Q => ∑ k, Q x.1 k * F k x.2)
       (fun x Q Q' a b _ => by
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
           mul_assoc, ← Finset.mul_sum])
-      (fun x Q Q' a b hab => by
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
-          mul_assoc, ← Finset.mul_sum]
-        linear_combination -hab)
-      (fun x _ Q hQ => (hpos Q F x.1 x.2 (hQ.1 x.1) (hQ.2 x.1) (fun k => hF k x.2)).1)
-      (fun x _ Q hQ => (hpos Q F x.1 x.2 (hQ.1 x.1) (hQ.2 x.1) (fun k => hF k x.2)).2)
+      (fun x _ Q hQ => hmem Q F hQ.1 hQ.2 hF x)
   · have hs : Convex ℝ {F : K → J → ℝ | ∀ k j, 0 < F k j ∧ F k j < 1} := by
       intro F hF F' hF' a b ha hb hab k j
-      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      refine ⟨combo_pos (hF k j).1 (hF' k j).1 ha hb hab, ?_⟩
-      have := combo_pos (by linarith [(hF k j).2] : 0 < 1 - F k j)
-        (by linarith [(hF' k j).2] : 0 < 1 - F' k j) ha hb hab
-      nlinarith
-    exact concaveOn_sum_log hs S _ _ hc hd
-      (fun x F => ∑ k, Q x.1 k * F k x.2) (fun x F => 1 - ∑ k, Q x.1 k * F k x.2)
+      exact convex_Ioo (𝕜 := ℝ) (0 : ℝ) 1 (hF k j) (hF' k j) ha hb hab
+    exact concaveOn_sum_log hs S _ _ hc hd (fun x F => ∑ k, Q x.1 k * F k x.2)
       (fun x F F' a b _ => by
         simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib,
           mul_left_comm _ a, mul_left_comm _ b, ← Finset.mul_sum])
-      (fun x F F' a b hab => by
-        simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_add, Finset.sum_add_distrib,
-          mul_left_comm _ a, mul_left_comm _ b, ← Finset.mul_sum]
-        linear_combination -hab)
-      (fun x _ F hF => (hpos Q F x.1 x.2 (hQ x.1) (hQs x.1) (fun k => hF k x.2)).1)
-      (fun x _ F hF => (hpos Q F x.1 x.2 (hQ x.1) (hQs x.1) (fun k => hF k x.2)).2)
+      (fun x _ F hF => hmem Q F hQ hQs hF x)
 
 private theorem isCompact_closedParams [Fintype K] : IsCompact (closedParams I J K) := by
   have hbox : IsCompact ((Set.univ.pi fun _ : I => Set.univ.pi fun _ : K => Set.Icc (0 : ℝ) 1) ×ˢ

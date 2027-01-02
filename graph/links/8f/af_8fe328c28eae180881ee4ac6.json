@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/asynchronous-shared-memory-executions/step.md"}], "id": "af_8fe328c28eae180881ee4ac6", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.AsynchronousSharedMemory.Step"}}]}

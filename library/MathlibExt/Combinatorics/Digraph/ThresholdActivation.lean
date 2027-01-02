@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import MathlibExt.Order.FixedPoints.Finset
 import Mathlib.Data.Fintype.Powerset
 import Mathlib.Order.Preorder.Finite
+import Mathlib.Order.Iterate
 
 /-!
 # Irreversible threshold activation

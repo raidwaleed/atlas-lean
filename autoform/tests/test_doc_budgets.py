@@ -9,15 +9,10 @@ from pathlib import Path
 
 # Each budget is its page's length: cut prose before raising one, and say why in the change that raises it.
 BUDGETS = {
-    "autoform_cli/README.md": 168,
-    "autoform_cli/reference/blueprint-format.md": 213,
-    "autoform_cli/reference/links.md": 26,
-    "autoform_cli/reference/open-statements.md": 39,
-    "autoform_cli/reference/runtime-and-publication.md": 50,
-    "autoform_cli/reference/search.md": 47,
-    "autoform_cli/reference/site.md": 52,
-    "autoform_cli/reference/validation-and-audit.md": 165,
-    "autoform_cli/reference/work.md": 36,
+    "autoform_cli/README.md": 15,
+    "../docs/autoform/blueprint-format.md": 174,
+    "../docs/autoform/outputs.md": 165,
+    "../docs/autoform/validation-and-audit.md": 126,
 }
 
 
@@ -35,6 +30,6 @@ def test_docs_stay_within_their_line_budgets(repo_root: Path) -> None:
 
 
 def test_every_reference_page_has_a_budget(repo_root: Path) -> None:
-    pages = sorted((repo_root / "autoform_cli/reference").glob("*.md"))
+    pages = sorted((repo_root / "../docs/autoform").glob("*.md"))
     missing = sorted(relative for path in pages if (relative := path.relative_to(repo_root).as_posix()) not in BUDGETS)
     assert not missing, f"no line budget for {missing}"

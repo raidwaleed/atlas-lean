@@ -4,6 +4,9 @@ Social choice theory studies rules that aggregate individual preferences into a 
 
 For a semester course with worked problems, start with [Social choice and rank aggregation](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/social-choice-rank-aggregation.md).
 
+Mathematics Subject Classification (MSC2020): 91B14.
+
+- [Social choice: core results](social-choice-core-results.md)
 - [Approval-based committee elections](approval-based-committee-elections/README.md)
 - [Arrow's impossibility theorem](arrow-s-impossibility-theorem/README.md)
 - [Binary voting rules on three labeled voters](binary-voting-rules-on-three-labeled-voters/README.md)
@@ -46,11 +49,10 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Each agent in the eleven-good instance has maximin share 21](eleven-good-instance-has-maximin-shares-of-21.md)
 - [The best minimum received value in the eleven-good instance is 20](eleven-good-instance-has-best-minimum-value-20.md)
 - [The universal maximin-share guarantee for goods is at most 20/21](universal-maximin-share-upper-bound-for-goods.md)
-- [Optimal metric distortion of randomized voting](optimal-metric-distortion-of-randomized-voting.md)
+- [Optimal metric distortion of randomized voting rules (open problem)](optimal-metric-distortion-of-randomized-voting-rules.md)
 - [Condorcet winning sets and the Condorcet dimension](condorcet-winning-sets-and-condorcet-dimension.md)
 - [An election with fifteen voters and fifteen candidates has Condorcet dimension 3](election-with-condorcet-dimension-3.md)
 - [Five candidates always suffice for a Condorcet winning set](five-candidates-suffice-for-a-condorcet-winning-set.md)
-- [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)
 - [Three majority voters have a Condorcet winner with probability 17/18 under uniform rankings](three-voter-cycle-law.md)

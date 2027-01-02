@@ -128,17 +128,17 @@ private lemma exists_fourier {a : ℝ} (ha : 0 < a) :
     calc _ = v (q k) := hk
       _ = y (r (q k)) := hv
       _ = y k := by simp [q, r, AddCircle.equivIoc_coe_eq hkl]
-  let b := @fourierBasis P _
+  let b := @AddCircle.fourierBasis P _
   refine ⟨b.repr.symm.trans (LinearIsometryEquiv.ofSurjective U hU), fun n => ?_⟩
   rw [← b.repr_self n, LinearIsometryEquiv.trans_apply, LinearIsometryEquiv.symm_apply_apply]
   change ⇑(Lp.compMeasurePreserving q hq (b n)) =ᵐ[_] _
   refine (Lp.coeFn_compMeasurePreserving _ hq).trans ?_
-  have hb : ⇑(b n) =ᵐ[AddCircle.haarAddCircle] fourier n := by
-    rw [show ⇑b = _ from coe_fourierBasis]
-    exact coeFn_fourierLp 2 n
+  have hb : ⇑(b n) =ᵐ[AddCircle.haarAddCircle] AddCircle.fourier n := by
+    rw [show ⇑b = _ from AddCircle.coe_fourierBasis]
+    exact AddCircle.coeFn_fourierLp 2 n
   refine (hq.quasiMeasurePreserving.ae_eq_comp hb).trans (.of_forall fun k => ?_)
-  change fourier n (-(k : AddCircle P)) = _
-  rw [← AddCircle.coe_neg, fourier_coe_apply]
+  change AddCircle.fourier n (-(k : AddCircle P)) = _
+  rw [← AddCircle.coe_neg, AddCircle.fourier_coe_apply]
   congr 1
   simp only [P, Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_ofNat,
     Complex.ofReal_neg, Complex.ofReal_intCast]

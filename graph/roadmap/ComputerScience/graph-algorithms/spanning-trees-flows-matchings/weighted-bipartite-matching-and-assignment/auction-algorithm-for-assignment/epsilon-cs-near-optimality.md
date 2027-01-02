@@ -14,6 +14,10 @@ In particular, if every cost $c(i,j)$ is a multiple of $n+1$ and $\varepsilon = 
 $\sum_i c(i,\sigma(i)) \le \sum_i c(i,\tau(i))$ for every permutation $\tau$, so $\sigma$ is
 optimal. For $n = 0$ both sums are empty.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Summing $c(i,\sigma(i))+p(\sigma(i))\le c(i,\tau(i))+p(\tau(i))+\varepsilon$ over $i$ and using that both $\sigma$ and $\tau$ are bijections, the prices cancel: $\sum_i c(i, \sigma(i)) - n\varepsilon \le \sum_i c(i, \tau(i))$. With scaled costs and $\varepsilon=1$, any positive cost difference would be at least $n+1>n$.
+
 ## Sources
 
 - D. P. Bertsekas, *Network Optimization: Continuous and Discrete Models*, Athena Scientific (1998) (not read; unverified). The proof is derived here.

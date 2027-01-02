@@ -68,6 +68,13 @@ private lemma collapseBack_inl (i : Fin (n + 1)) : collapseBack n r (inl n r i) 
 lemma collapseFront_inr (j : Fin (r + 1)) : collapseFront n r (inr n r j) = j :=
   glue_inr _ _ _ j
 
+/-- For a functor `G` from a category with at most one map between any two objects, the composite of
+the images of `f : a ⟶ b` and `g : b ⟶ c` is the image of any map `h : a ⟶ c`. -/
+@[reassoc]
+private lemma map_thin {J : Type*} [Category J] [Quiver.IsThin J] (G : J ⥤ C)
+    {a b c : J} (f : a ⟶ b) (g : b ⟶ c) (h : a ⟶ c) : G.map f ≫ G.map g = G.map h := by
+  rw [← G.map_comp, Subsingleton.elim (f ≫ g) h]
+
 /-- **Joining two chains along a map.** -/
 private lemma exists_join (R : Fin (n + 1) ⥤ C) (S : Fin (r + 1) ⥤ C)
     (g : R.obj (Fin.last n) ⟶ S.obj 0) :
@@ -81,64 +88,42 @@ private lemma exists_join (R : Fin (n + 1) ⥤ C) (S : Fin (r + 1) ⥤ C)
     { app := fun j => R.map (homOfLE (Fin.le_last _)) ≫ g ≫ S.map (homOfLE (Fin.zero_le _))
       naturality := fun i j f => by
         change R.map _ ≫ R.map _ ≫ g ≫ S.map _ = (R.map _ ≫ g ≫ S.map _) ≫ S.map _
-        rw [← Category.assoc (R.map _), ← R.map_comp, Category.assoc, Category.assoc, ← S.map_comp]
-        rfl }
+        simp only [Category.assoc]
+        rw [map_thin_assoc, map_thin] }
   let χ : Fin (n + 1 + r + 1) → Fin 2 := fun j => frontBack n r j
   have hχ : ∀ {i j : Fin (n + 1 + r + 1)}, (i ⟶ j) → χ i ≤ χ j :=
     fun f => (frontBack n r).toOrderHom.monotone f.le
   let M := mix ν χ hχ
-  have i₀ : IsIso (Functor.whiskerLeft (opFunctor (inl n r)) (fromSource ν χ hχ)) := by
-    have : ∀ i, IsIso ((Functor.whiskerLeft (opFunctor (inl n r))
-        (fromSource ν χ hχ)).app i) := fun i => by
+  have i₀ : IsIso (Functor.whiskerLeft (opFunctor (inl n r)) (fromSource ν χ hχ)) :=
+    (NatTrans.isIso_iff_isIso_app _).mpr fun i => by
       have h := frontBack_inl (n := n) (r := r) i
       change IsIso ((fromSource ν χ hχ).app (inl n r i))
       rw [fromSource_app_zero ν χ hχ h (pick_of_eq_zero h _ _).symm]
       infer_instance
-    exact NatIso.isIso_of_isIso_app _
-  have i₁ : IsIso (Functor.whiskerLeft (opFunctor (inr n r)) (toTarget ν χ hχ)) := by
-    have : ∀ i, IsIso ((Functor.whiskerLeft (opFunctor (inr n r))
-        (toTarget ν χ hχ)).app i) := fun i => by
+  have i₁ : IsIso (Functor.whiskerLeft (opFunctor (inr n r)) (toTarget ν χ hχ)) :=
+    (NatTrans.isIso_iff_isIso_app _).mpr fun i => by
       have h := frontBack_inr (n := n) (r := r) i
       change IsIso ((toTarget ν χ hχ).app (inr n r i))
       rw [toTarget_app_one ν χ hχ h (pick_of_eq_one h _ _)]
       infer_instance
-    exact NatIso.isIso_of_isIso_app _
-  let ψ₀ : opFunctor (inl n r) ⋙ p₁ ⋙ R ≅ R := NatIso.ofComponents
-    (fun i => R.mapIso (eqToIso (collapseBack_inl i))) fun f => by
-      refine (R.map_comp _ _).symm.trans (Eq.trans ?_ (R.map_comp _ _))
-      exact congrArg R.map (Subsingleton.elim _ _)
-  let ψ₁ : opFunctor (inr n r) ⋙ p₂ ⋙ S ≅ S := NatIso.ofComponents
-    (fun i => S.mapIso (eqToIso (collapseFront_inr i))) fun f => by
-      refine (S.map_comp _ _).symm.trans (Eq.trans ?_ (S.map_comp _ _))
-      exact congrArg S.map (Subsingleton.elim _ _)
-  refine ⟨M, (asIso (Functor.whiskerLeft (opFunctor (inl n r)) (fromSource ν χ hχ))).symm ≪≫
-    ψ₀, asIso (Functor.whiskerLeft (opFunctor (inr n r)) (toTarget ν χ hχ)) ≪≫ ψ₁,
-    fun b => ?_⟩
-  have hs : IsIso ((fromSource ν χ hχ).app (inl n r (Fin.last n))) :=
-    (inferInstance : IsIso ((Functor.whiskerLeft (opFunctor (inl n r))
-      (fromSource ν χ hχ)).app (Fin.last n)))
-  rw [← cancel_epi ((fromSource ν χ hχ).app (inl n r (Fin.last n)))]
-  have h1 : (fromSource ν χ hχ).app (inl n r (Fin.last n)) ≫
-      ((asIso (Functor.whiskerLeft (opFunctor (inl n r)) (fromSource ν χ hχ))).symm ≪≫
-        ψ₀).hom.app (Fin.last n) = ψ₀.hom.app (Fin.last n) := by
-    have h2 := congr(NatTrans.app $((asIso (Functor.whiskerLeft (opFunctor (inl n r))
-      (fromSource ν χ hχ))).hom_inv_id) (Fin.last n))
-    exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) h2).trans (Category.id_comp _))
-  have h3 : (fromSource ν χ hχ).app (inl n r (Fin.last n)) ≫ M.map (toBack n b) =
-      (p₁ ⋙ R).map (toBack n b) ≫ (fromSource ν χ hχ).app (inr n r b) :=
-    ((fromSource ν χ hχ).naturality (toBack n b)).symm
-  have h4 := congr(NatTrans.app $(fromSource_toTarget ν χ hχ) (inr n r b))
-  have h5 : ((fromSource ν χ hχ).app (inl n r (Fin.last n)) ≫ M.map (toBack n b)) ≫
-      (toTarget ν χ hχ).app (inr n r b) ≫ ψ₁.hom.app b =
-        (p₁ ⋙ R).map (toBack n b) ≫ ν.app (inr n r b) ≫ ψ₁.hom.app b := by
-    rw [h3, Category.assoc]
-    exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) h4))
-  refine (Category.assoc _ _ _).symm.trans (h5.trans ?_)
-  refine Eq.trans ?_ ((congrArg (· ≫ _) h1).symm.trans (Category.assoc _ _ _))
+  let ψ₀ : opFunctor (inl n r) ⋙ p₁ ⋙ R ≅ R :=
+    Functor.isoWhiskerRight (NatIso.ofComponents (F := opFunctor (inl n r) ⋙ p₁) (G := 𝟭 _)
+      fun i => eqToIso (collapseBack_inl (r := r) i)) R
+  let ψ₁ : opFunctor (inr n r) ⋙ p₂ ⋙ S ≅ S :=
+    Functor.isoWhiskerRight (NatIso.ofComponents (F := opFunctor (inr n r) ⋙ p₂) (G := 𝟭 _)
+      fun i => eqToIso (collapseFront_inr (n := n) i)) S
+  let e := asIso (Functor.whiskerLeft (opFunctor (inl n r)) (fromSource ν χ hχ))
+  refine ⟨M, e.symm ≪≫ ψ₀,
+    asIso (Functor.whiskerLeft (opFunctor (inr n r)) (toTarget ν χ hχ)) ≪≫ ψ₁, fun b => ?_⟩
+  change M.map _ ≫ (toTarget ν χ hχ).app (inr n r b) ≫ S.map _ =
+    (e.inv.app (Fin.last n) ≫ R.map _) ≫ g ≫ S.map _
+  rw [Category.assoc, ← Iso.app_inv, Iso.eq_inv_comp]
+  change (fromSource ν χ hχ).app (inl n r (Fin.last n)) ≫ _ = _
+  rw [← Category.assoc, ← (fromSource ν χ hχ).naturality, Category.assoc, ← NatTrans.comp_app_assoc,
+    fromSource_toTarget]
   change R.map _ ≫ (R.map _ ≫ g ≫ S.map _) ≫ S.map _ = R.map _ ≫ g ≫ S.map _
   simp only [Category.assoc]
-  rw [← S.map_comp, ← Category.assoc (R.map _) (R.map _), ← R.map_comp]
-  congr 2
+  rw [map_thin_assoc, map_thin]
 
 /-- The chain obtained by joining chains of monomorphisms consists of monomorphisms. -/
 private lemma mono_join {R : Fin (n + 1) ⥤ C} {S : Fin (r + 1) ⥤ C}
@@ -151,18 +136,10 @@ private lemma mono_join {R : Fin (n + 1) ⥤ C} {S : Fin (r + 1) ⥤ C}
     [Mono g] {i j : Fin (n + 1 + r + 1)} (f : i ⟶ j) : Mono (M.map f) := by
   have h₀ {a a' : Fin (n + 1)} (f : a ⟶ a') : Mono (M.map ((opFunctor (inl n r)).map f)) := by
     have := hR f
-    have h := φ₀.hom.naturality f
-    have : Mono (M.map ((opFunctor (inl n r)).map f) ≫ φ₀.hom.app a') := by
-      change Mono ((opFunctor (inl n r) ⋙ M).map f ≫ _)
-      rw [h]; infer_instance
-    exact mono_of_mono _ (φ₀.hom.app a')
+    exact NatIso.naturality_2 φ₀ f ▸ inferInstance
   have h₁ {a a' : Fin (r + 1)} (f : a ⟶ a') : Mono (M.map ((opFunctor (inr n r)).map f)) := by
     have := hS f
-    have h := φ₁.hom.naturality f
-    have : Mono (M.map ((opFunctor (inr n r)).map f) ≫ φ₁.hom.app a') := by
-      change Mono ((opFunctor (inr n r) ⋙ M).map f ≫ _)
-      rw [h]; infer_instance
-    exact mono_of_mono _ (φ₁.hom.app a')
+    exact NatIso.naturality_2 φ₁ f ▸ inferInstance
   rcases sum_cases i with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;>
     rcases sum_cases j with ⟨b, rfl⟩ | ⟨b, rfl⟩
   · exact h₀ (homOfLE f.le : a ⟶ b)
@@ -171,61 +148,40 @@ private lemma mono_join {R : Fin (n + 1) ⥤ C} {S : Fin (r + 1) ⥤ C}
       have : Mono (M.map (toBack n b) ≫ φ₁.hom.app b) := by rw [hφ]; infer_instance
       exact mono_of_mono _ (φ₁.hom.app b)
     have h3 := h₀ (homOfLE (Fin.le_last a))
-    have h4 : M.map f = M.map ((opFunctor (inl n r)).map (homOfLE (Fin.le_last a))) ≫
-        M.map (toBack n b) := (congrArg M.map (Subsingleton.elim _ _)).trans (M.map_comp _ _)
-    rw [h4]; infer_instance
+    rw [← map_thin M ((opFunctor (inl n r)).map (homOfLE (Fin.le_last a))) (toBack n b) f]
+    infer_instance
   · exact absurd f.le (not_le.mpr (inl_lt_inr b a))
   · exact h₁ (homOfLE (Nat.le_of_add_le_add_right f.le) : a ⟶ b)
 
-private lemma inlArrow_injective {a a' : Arrow (Fin (n + 1))}
-    (h : (opFunctor (inl n r)).mapArrow.obj a = (opFunctor (inl n r)).mapArrow.obj a') :
-    a = a' := by
-  have h₁ : a.left = a'.left := inl_injective n r (congrArg Comma.left h)
-  have h₂ : a.right = a'.right := inl_injective n r (congrArg Comma.right h)
-  exact interval_eq_of_endpoints (leOfHom a.hom) (leOfHom a'.hom) h₁ h₂
+/-- The map to the intervals of `[n + 1 + r]` given by the intervals of the first `n + 1` vertices
+and, for each of the last `r + 1` vertices, the interval from zero to it, is injective. -/
+private lemma frontRow_injective : Function.Injective (Sum.elim (opFunctor (inl n r)).mapArrow.obj
+    fun b => (rowInc (n + 1 + r)).obj (inr n r b)) :=
+  Function.Injective.sumElim
+    (fun a a' h => interval_eq_of_endpoints (leOfHom a.hom) (leOfHom a'.hom)
+      (inl_injective n r (congrArg Comma.left h)) (inl_injective n r (congrArg Comma.right h)))
+    (fun _ _ h => Fin.ext (Nat.add_right_cancel
+      (congrArg (fun a : Arrow (Fin (n + 1 + r + 1)) => (a.right : ℕ)) h)))
+    fun a b h => (inl_lt_inr a.right b).ne (congrArg Comma.right h)
 
-private lemma row_inr_injective {b b' : Fin (r + 1)}
-    (h : (rowInc (n + 1 + r)).obj (inr n r b) = (rowInc _).obj (inr n r b')) :
-    b = b' := by
-  have h₂ : ((inr n r b : Fin (n + 1 + r + 1)) : ℕ) = (inr n r b' : Fin _) :=
-    congrArg (fun a : Arrow (Fin (n + 1 + r + 1)) => (a.right : ℕ)) h
-  have h₃ : (b : ℕ) + (n + 1) = b' + (n + 1) := h₂
-  exact Fin.ext (by omega)
-
-private lemma inlArrow_ne_row {a : Arrow (Fin (n + 1))} {b : Fin (r + 1)}
-    (h : (opFunctor (inl n r)).mapArrow.obj a = (rowInc _).obj (inr n r b)) : False :=
-  (inl_lt_inr a.right b).ne (congrArg Comma.right h)
-
-/-- **Prescribing the objects of a diagram on the front and the last part of the first row.** -/
-private lemma exists_strictify (A : Arrow (Fin (n + 1 + r + 1)) ⥤ C) (X : Arrow (Fin (n + 1)) → C)
-    (ε : ∀ a, A.obj ((opFunctor (inl n r)).mapArrow.obj a) ≅ X a) (B : Fin (r + 1) → C)
-    (β : ∀ b, A.obj ((rowInc _).obj (inr n r b)) ≅ B b) :
-    ∃ (A' : Arrow (Fin (n + 1 + r + 1)) ⥤ C) (u : A ≅ A')
-      (hf : ∀ a, A'.obj ((opFunctor (inl n r)).mapArrow.obj a) = X a)
-      (hb : ∀ b, A'.obj ((rowInc _).obj (inr n r b)) = B b),
-      (∀ a, u.hom.app _ ≫ eqToHom (hf a) = (ε a).hom) ∧
-        ∀ b, u.hom.app _ ≫ eqToHom (hb b) = (β b).hom := by
-  have hS (j : Arrow (Fin (n + 1 + r + 1))) : ∃ (S : C) (e : A.obj j ≅ S),
-      (∀ a (h : (opFunctor (inl n r)).mapArrow.obj a = j), ∃ h' : S = X a,
-        eqToHom (congrArg A.obj h) ≫ e.hom ≫ eqToHom h' = (ε a).hom) ∧
-      ∀ b (h : (rowInc _).obj (inr n r b) = j), ∃ h' : S = B b,
-        eqToHom (congrArg A.obj h) ≫ e.hom ≫ eqToHom h' = (β b).hom := by
-    by_cases h₁ : ∃ a, (opFunctor (inl n r)).mapArrow.obj a = j
+/-- **Prescribing objects of a diagram.** Let `p` be an injective map to the objects of the source
+of a functor `A`, and let `ε a` be an isomorphism from `A (p a)` to `X a` for every `a`. Then `A` is
+isomorphic to a functor whose object at `p a` is `X a`, by an isomorphism given there by `ε a`. -/
+private lemma exists_strictify {I J : Type*} [Category J] (A : J ⥤ C) {p : I → J}
+    (hp : Function.Injective p) (X : I → C) (ε : ∀ a, A.obj (p a) ≅ X a) :
+    ∃ (A' : J ⥤ C) (u : A ≅ A') (hf : ∀ a, A'.obj (p a) = X a),
+      ∀ a, u.hom.app _ ≫ eqToHom (hf a) = (ε a).hom := by
+  have hS (j : J) : ∃ (S : C) (e : A.obj j ≅ S), ∀ a (h : p a = j), ∃ h' : S = X a,
+      eqToHom (congrArg A.obj h) ≫ e.hom ≫ eqToHom h' = (ε a).hom := by
+    by_cases h₁ : ∃ a, p a = j
     · obtain ⟨a, rfl⟩ := h₁
-      refine ⟨X a, ε a, fun a' h => ?_, fun b h => (inlArrow_ne_row h.symm).elim⟩
-      obtain rfl := inlArrow_injective h
-      exact ⟨rfl, by rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]⟩
-    · by_cases h₂ : ∃ b, (rowInc _).obj (inr n r b) = j
-      · obtain ⟨b, rfl⟩ := h₂
-        refine ⟨B b, β b, fun a h => (inlArrow_ne_row h).elim, fun b' h => ?_⟩
-        obtain rfl := row_inr_injective h
-        exact ⟨rfl, by rw [eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]⟩
-      · exact ⟨A.obj j, Iso.refl _, fun a h => (h₁ ⟨a, h⟩).elim, fun b h => (h₂ ⟨b, h⟩).elim⟩
-  choose S e hf hb using hS
-  refine ⟨A.copyObj S e, A.isoCopyObj S e, fun a => (hf _ a rfl).choose,
-    fun b => (hb _ b rfl).choose, fun a => ?_, fun b => ?_⟩
-  · exact (Category.id_comp _).symm.trans (hf _ a rfl).choose_spec
-  · exact (Category.id_comp _).symm.trans (hb _ b rfl).choose_spec
+      refine ⟨X a, ε a, fun a' h => ?_⟩
+      obtain rfl := hp h
+      exact ⟨rfl, by simp⟩
+    · exact ⟨A.obj j, Iso.refl _, fun a h => (h₁ ⟨a, h⟩).elim⟩
+  choose S e hf using hS
+  exact ⟨A.copyObj S e, A.isoCopyObj S e, fun a => (hf _ a rfl).choose,
+    fun a => (Category.id_comp _).symm.trans (hf _ a rfl).choose_spec⟩
 
 end Join
 
@@ -355,8 +311,9 @@ theorem exists_lift (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y)
   let ε : ι.mapArrow ⋙ A ≅ x.flag.obj := extendRowIso hA₁ x.isSFlag ε₀
   have hε (i : Fin (n + 1)) : ε.hom.app ((rowInc n).obj i) =
       ρ.inv.app (inl n r i) ≫ φ₀.hom.app i := extendRow_row hA₁ x.isSFlag ε₀.hom i
-  obtain ⟨A', u, hf, hb, hf', hb'⟩ := exists_strictify A x.flag.obj.obj (fun a => ε.app a)
-    (fun b => (σ.obj b).obj) (fun b => ρ.symm.app (inr n r b) ≪≫ φ₁.app b)
+  obtain ⟨A', u, hf, hf'⟩ := exists_strictify A frontRow_injective
+    (Sum.elim x.flag.obj.obj fun b => (σ.obj b).obj)
+    (Sum.rec (fun a => ε.app a) fun b => ρ.symm.app (inr n r b) ≪≫ φ₁.app b)
   -- The comparison with the flag `W`, on the chain of total objects.
   let V := extVertex x r
   let top (j : Fin (n + 1 + r + 1)) : j ⟶ inr n r (Fin.last r) :=
@@ -367,27 +324,22 @@ theorem exists_lift (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y)
     change _ ≫ F.map _ ≫ _ = F.map _ ≫ _
     rw [← Category.assoc, ← F.map_comp, ← Category.assoc, ← M.map_comp]
     rfl
-  have hθ₀ (i : Fin (n + 1)) : θ (inl n r i) = F.map (φ₀.hom.app i) ≫
-      x.iso.hom.app ((rowInc n).obj i) ≫ W.obj.map (rowToLast x i) := by
-    let f : i ⟶ Fin.last n := homOfLE (Fin.le_last i)
-    have h1 : M.map (top (inl n r i)) ≫ φ₁.hom.app (Fin.last r) =
-        φ₀.hom.app i ≫ x.row.map f ≫ (σ.obj (Fin.last r)).inc := by
-      have h2 : M.map (top (inl n r i)) = M.map (ι.map f) ≫ M.map (toBack n (Fin.last r)) :=
-        (congrArg M.map (Subsingleton.elim _ _)).trans (M.map_comp _ _)
-      rw [h2, Category.assoc, hφ', ← Category.assoc, ← Category.assoc]
-      exact congrArg (· ≫ _) (φ₀.hom.naturality f)
-    change F.map _ ≫ _ = _
-    rw [h1, F.map_comp, F.map_comp, Category.assoc, Category.assoc, (σ.obj (Fin.last r)).fac]
-    refine congrArg (_ ≫ ·) ?_
-    change _ ≫ x.iso.hom.app _ ≫ W.obj.map _ = _
-    rw [← Category.assoc, row_map_iso, Category.assoc, ← W.obj.map_comp]
-    exact congrArg (_ ≫ W.obj.map ·) (Subsingleton.elim _ _)
   have hθ₁ (b : Fin (r + 1)) : θ (inr n r b) = F.map (φ₁.hom.app b) ≫ (σ.obj b).iso.hom := by
     let f : b ⟶ Fin.last r := homOfLE (Fin.le_last b)
     have h1 : M.map (top (inr n r b)) ≫ φ₁.hom.app (Fin.last r) =
         φ₁.hom.app b ≫ (σ.map f).hom := φ₁.hom.naturality f
     change F.map _ ≫ _ = _
     rw [h1, F.map_comp, Category.assoc, (σ.map f).map_hom]
+  have hθ₀ (i : Fin (n + 1)) : θ (inl n r i) = F.map (φ₀.hom.app i) ≫
+      x.iso.hom.app ((rowInc n).obj i) ≫ W.obj.map (rowToLast x i) := by
+    let f : i ⟶ Fin.last n := homOfLE (Fin.le_last i)
+    have h1 : M.map (ι.map f) ≫ φ₀.hom.app (Fin.last n) = φ₀.hom.app i ≫ x.row.map f :=
+      φ₀.hom.naturality f
+    rw [← hθ (ι.map f), ← hθ (toBack n (Fin.last r)), hθ₁, ← F.map_comp_assoc (M.map (toBack n _)),
+      hφ', F.map_comp_assoc, (σ.obj _).fac, ← F.map_comp_assoc, h1, F.map_comp_assoc]
+    refine congrArg (_ ≫ ·) ((Category.assoc _ _ _).symm.trans ?_)
+    rw [row_map_iso, Category.assoc]
+    exact congrArg (_ ≫ ·) (map_thin _ _ _ _)
   have hγ (j : Fin (n + 1 + r + 1)) : ∃ γ : F.obj (M.obj j) ≅
       (restriction V.toOrderHom W.obj).obj ((rowInc _).obj j),
       γ.hom ≫ W.obj.map (toLast x r j) = θ j := by
@@ -398,27 +350,22 @@ theorem exists_lift (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y)
       refine ⟨F.mapIso (φ₀.app i) ≪≫ x.iso.app ((rowInc n).obj i) ≪≫ W.obj.mapIso (eqToIso e), ?_⟩
       rw [hθ₀]
       change (F.map _ ≫ x.iso.hom.app _ ≫ W.obj.map _) ≫ W.obj.map _ = _
-      rw [Category.assoc, Category.assoc, ← W.obj.map_comp]
-      exact congrArg (_ ≫ _ ≫ W.obj.map ·) (Subsingleton.elim _ _)
+      rw [Category.assoc, Category.assoc, map_thin _ _ _ (rowToLast x i)]
+      rfl
     · have e : interval (x.vertex 0) (Fin.last m) (Fin.le_last _) =
           (orderFunctor V.toOrderHom).mapArrow.obj ((rowInc _).obj (inr n r b)) :=
         interval_eq_of_endpoints _ _ (extVertex_inl x 0).symm (extVertex_inr x b).symm
       refine ⟨F.mapIso (φ₁.app b) ≪≫ (σ.obj b).iso ≪≫ W.obj.mapIso (eqToIso e), ?_⟩
       rw [hθ₁]
       change (F.map _ ≫ (σ.obj b).iso.hom ≫ W.obj.map _) ≫ W.obj.map _ = _
-      rw [Category.assoc, Category.assoc, ← W.obj.map_comp]
-      refine congrArg (_ ≫ ·) ?_
-      refine Eq.trans ?_ (Category.comp_id _)
-      refine congrArg (_ ≫ ·) (Eq.trans ?_ (W.obj.map_id _))
-      exact congrArg W.obj.map (Subsingleton.elim _ _)
+      rw [Category.assoc, Category.assoc, map_thin _ _ _ (𝟙 _), W.obj.map_id, Category.comp_id]
+      rfl
   choose γ hγ using hγ
   let Γ : M ⋙ F ≅ rowInc _ ⋙ restriction V.toOrderHom W.obj :=
       NatIso.ofComponents γ fun {i j} f => by
     have := mono_toLast x (r := r) j
     rw [← cancel_mono (W.obj.map (toLast x r j)), Category.assoc, Category.assoc, hγ]
-    refine (hθ f).trans ((hγ i).symm.trans (congrArg (_ ≫ ·) ?_))
-    refine Eq.trans ?_ (W.obj.map_comp _ _)
-    exact congrArg W.obj.map (Subsingleton.elim _ _)
+    exact (hθ f).trans ((hγ i).symm.trans (congrArg (_ ≫ ·) (map_thin _ _ _ _).symm))
   -- The flag.
   have hA' : IsSFlag P (n + 1 + r) A' := hA.of_iso hiso u
   have hVW : IsSFlag Q (n + 1 + r) (restriction V.toOrderHom W.obj) :=
@@ -434,16 +381,13 @@ theorem exists_lift (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y)
     change (F.map _ ≫ Φ.hom.app _) ≫ _ = _
     rw [hΦ, Category.assoc, Category.assoc, hγ, F.map_comp, Category.assoc]
     rfl
-  have hu {j} {X : C} {f : A'.obj j ⟶ X} {g : A.obj j ⟶ X} (h : u.hom.app j ≫ f = g) :
-      f = u.inv.app j ≫ g := by
-    rw [← h, ← Category.assoc, ← NatTrans.comp_app, u.inv_hom_id]
-    exact (Category.id_comp _).symm
-  have hfu (a) : eqToHom (hf a) = u.inv.app _ ≫ ε.hom.app a := hu (hf' a)
-  have hbu (b) : eqToHom (hb b) = u.inv.app _ ≫ ρ.inv.app (inr n r b) ≫ φ₁.hom.app b :=
-    hu (hb' b)
+  have hfu (a) : eqToHom (hf (.inl a)) = u.inv.app _ ≫ ε.hom.app a :=
+    (u.app _).eq_inv_comp.mpr (hf' (.inl a))
+  have hbu (b) : eqToHom (hf (.inr b)) = u.inv.app _ ≫ ρ.inv.app (inr n r b) ≫ φ₁.hom.app b :=
+    (u.app _).eq_inv_comp.mpr (hf' (.inr b))
   have hfront : s.res (inl n r) = x := by
     refine FlagPart.ext_row hF (OrderHom.ext _ _ (funext fun i => extVertex_inl x i))
-      (Functor.whiskerLeft ι.mapArrow u.inv ≫ ε.hom) hf (fun a => (hfu a).symm)
+      (Functor.whiskerLeft ι.mapArrow u.inv ≫ ε.hom) (fun a => hf (.inl a)) (fun a => (hfu a).symm)
       (fun b => toLast x r (inl n r b)) (rowToLast x) (mono_rowToLast x) fun b => ?_
     refine Eq.trans ?_ (hs (inl n r b)).symm
     have h1 : (Functor.whiskerLeft ι.mapArrow u.inv ≫ ε.hom).app ((rowInc n).obj b) =
@@ -454,26 +398,22 @@ theorem exists_lift (hiso : ∀ {X Y : C}, (X ≅ Y) → P X → P Y)
   let z : (flagExtensions x) _⦋r⦌ := ⟨s, hfront, fun j =>
     (vert_flagCut (P := P) (F := F) (W := W) s _).mpr (extVertex_inr x j)⟩
   have hinr {b : Fin (r + 1)} {j} (f : j ⟶ inr n r b) :
-      A'.map ((rowInc _).map f) ≫ eqToHom (hb b) =
+      A'.map ((rowInc _).map f) ≫ eqToHom (hf (.inr b)) =
         u.inv.app _ ≫ ρ.inv.app j ≫ M.map f ≫ φ₁.hom.app b := by
     rw [hbu, ← Category.assoc, u.inv.naturality, Category.assoc]
     refine congrArg (_ ≫ ·) ?_
     rw [← Category.assoc, ← Category.assoc]
     exact congrArg (· ≫ _) (ρ.inv.naturality f)
-  refine ⟨z, ObjectExtension.functor_ext (fun b => ObjectExtension.ext_of_eq (hb b) ?_ ?_)
+  refine ⟨z, ObjectExtension.functor_ext (fun b => ObjectExtension.ext_of_eq (hf (.inr b)) ?_ ?_)
     fun {b b'} f => ?_⟩
   · refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (hinr (toBack n b))).trans ?_)
     rw [hφ']
-    have h1 : u.inv.app ((rowInc _).obj (inl n r (Fin.last n))) ≫
-        ρ.inv.app (inl n r (Fin.last n)) ≫ φ₀.hom.app (Fin.last n) =
-          eqToHom (hf ((rowInc n).obj (Fin.last n))) :=
-      (congrArg (u.inv.app _ ≫ ·) (hε (Fin.last n))).symm.trans (hfu _).symm
-    have h2 : u.inv.app ((rowInc _).obj (inl n r (Fin.last n))) ≫
-        ρ.inv.app (inl n r (Fin.last n)) ≫ φ₀.hom.app (Fin.last n) ≫ (σ.obj b).inc =
-          eqToHom (hf ((rowInc n).obj (Fin.last n))) ≫ (σ.obj b).inc := by
-      rw [← h1]; simp only [Category.assoc]
-    refine (congrArg (_ ≫ ·) h2).trans ?_
-    exact (eqToHom_trans_assoc _ _ _).trans (Category.id_comp _)
+    have h1 := (hfu _).trans (congrArg (u.inv.app _ ≫ ·) (hε (Fin.last n)))
+    refine (congrArg (_ ≫ ·) (?_ : _ = eqToHom (hf (.inl _)) ≫ (σ.obj b).inc)).trans
+      ((eqToHom_trans_assoc _ _ _).trans (Category.id_comp _))
+    rw [h1]
+    simp only [Category.assoc]
+    rfl
   · refine Eq.trans ?_ ((hs (inr n r b)).symm.trans ?_)
     · rw [hθ₁, hbu, ← Category.assoc]
       exact (congrArg (· ≫ _) (F.map_comp _ _)).trans (Category.assoc _ _ _)

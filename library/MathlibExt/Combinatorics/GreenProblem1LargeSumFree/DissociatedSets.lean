@@ -96,7 +96,7 @@ private lemma Outside.ne_zero {B : Finset ℤ} {n : ℤ} (h : Outside B n) : n �
 /-! ### Riesz products -/
 
 /-- The Riesz product $x \mapsto \prod_{b \in B} (1 + v \cos(bx))$. -/
-private def rieszProd (B : Finset ℤ) (v : ℝ) (x : 𝕋) : ℝ := ∏ b ∈ B, (1 + v * (fourier b x).re)
+private def rieszProd (B : Finset ℤ) (v : ℝ) (x : 𝕋) : ℝ := ∏ b ∈ B, (1 + v * (AddCircle.fourier b x).re)
 
 private lemma continuous_rieszProd (B : Finset ℤ) (v : ℝ) : Continuous (rieszProd B v) := by
   unfold rieszProd; fun_prop
@@ -105,7 +105,7 @@ private lemma continuous_rieszProd (B : Finset ℤ) (v : ℝ) : Continuous (ries
 the integral of `rieszProd B v x` times $e^{inx}$ is one if `n = 0` and zero otherwise. -/
 private lemma integral_rieszProd_mul_fourier (B : Finset ℤ) (v : ℝ)
     (hB : AddDissociated (B : Set ℤ)) (n : ℤ) (hn : n = 0 ∨ Outside B n) :
-    (∫ x, (rieszProd B v x : ℂ) * fourier n x ∂haarAddCircle) = if n = 0 then 1 else 0 := by
+    (∫ x, (rieszProd B v x : ℂ) * AddCircle.fourier n x ∂haarAddCircle) = if n = 0 then 1 else 0 := by
   induction B using Finset.induction_on generalizing n with
   | empty => simpa [rieszProd] using AddCircle.integral_fourier (T := 2 * Real.pi) n
   | @insert b B hb ih =>
@@ -124,12 +124,12 @@ private lemma integral_rieszProd_mul_fourier (B : Finset ℤ) (v : ℝ)
       · exact ho T ht S hs (by omega)
       apply g (insert b S) (insert_subset_insert b hs) T (ht.trans (subset_insert ..))
       rw [total_insert (fun x => hb (hs x))]; omega
-    let f (k : ℤ) (x : 𝕋) := (rieszProd B v x : ℂ) * fourier k x
+    let f (k : ℤ) (x : 𝕋) := (rieszProd B v x : ℂ) * AddCircle.fourier k x
     have hc (k : ℤ) : Continuous (f k) :=
-      (Complex.continuous_ofReal.comp (continuous_rieszProd B v)).mul (fourier k).continuous
-    have he (x : 𝕋) : (rieszProd (insert b B) v x : ℂ) * fourier n x =
+      (Complex.continuous_ofReal.comp (continuous_rieszProd B v)).mul (AddCircle.fourier k).continuous
+    have he (x : 𝕋) : (rieszProd (insert b B) v x : ℂ) * AddCircle.fourier n x =
         f n x + ((v : ℂ) / 2) * (f (b + n) x + f (-b + n) x) := by
-      simp only [f, rieszProd, prod_insert hb, fourier_add, fourier_neg]
+      simp only [f, rieszProd, prod_insert hb, AddCircle.fourier_add, AddCircle.fourier_neg]
       push_cast
       rw [Complex.re_eq_add_conj]; ring
     simp_rw [he]
@@ -146,25 +146,25 @@ private lemma integral_rieszProd_mul_fourier (B : Finset ℤ) (v : ℝ)
 private lemma integral_rieszProd (B : Finset ℤ) (v : ℝ) (hB : AddDissociated (B : Set ℤ)) :
     (∫ x, rieszProd B v x ∂haarAddCircle) = 1 := by
   have h := integral_rieszProd_mul_fourier B v hB 0 (.inl rfl)
-  simp only [fourier_zero, mul_one, ite_true, integral_complex_ofReal] at h
+  simp only [AddCircle.fourier_zero, mul_one, ite_true, integral_complex_ofReal] at h
   exact_mod_cast h
 
 /-- If `|v| ≤ 1 / 2`, then `rieszProd B v x` is positive and $v \sum_{b \in B} \cos(bx)$ is at most
 its logarithm plus `|B| * (2 * v ^ 2)`. -/
 private lemma mul_sum_re_le_log_rieszProd (B : Finset ℤ) (x : 𝕋) (v : ℝ) (hv : |v| ≤ 1 / 2) :
     0 < rieszProd B v x ∧
-      v * (∑ b ∈ B, (fourier b x).re) ≤ log (rieszProd B v x) + B.card * (2 * v ^ 2) := by
-  have hab (b : ℤ) : |v * (fourier b x).re| ≤ |v| := by
+      v * (∑ b ∈ B, (AddCircle.fourier b x).re) ≤ log (rieszProd B v x) + B.card * (2 * v ^ 2) := by
+  have hab (b : ℤ) : |v * (AddCircle.fourier b x).re| ≤ |v| := by
     rw [abs_mul]
     exact mul_le_of_le_one_right (abs_nonneg _)
       ((Complex.abs_re_le_norm _).trans_eq (Circle.norm_coe _))
-  have hpos (b : ℤ) : 0 < 1 + v * (fourier b x).re := by
+  have hpos (b : ℤ) : 0 < 1 + v * (AddCircle.fourier b x).re := by
     linarith [(abs_le.mp (hab b)).1]
   refine ⟨prod_pos (fun b _ => hpos b), ?_⟩
   rw [rieszProd, log_prod (fun b _ => (hpos b).ne'), Finset.mul_sum,
     ← nsmul_eq_mul, ← sum_const, ← sum_add_distrib]
   apply sum_le_sum; intro b _
-  let t := v * (fourier b x).re
+  let t := v * (AddCircle.fourier b x).re
   have ht : 0 < 1 + t := hpos b
   have he := log_le_sub_one_of_pos (inv_pos.mpr ht)
   rw [log_inv] at he
@@ -180,7 +180,7 @@ private lemma mul_sum_re_le_log_rieszProd (B : Finset ℤ) (x : 𝕋) (v : ℝ) 
 `(log N + |B| * (2 * v ^ 2)) * z + rieszProd B v x`. -/
 private lemma mul_sum_re_le (B : Finset ℤ) (x : 𝕋) {N v : ℝ} (hN : 0 < N) (hv : |v| ≤ 1 / 2)
     {z : ℝ} (hz : 0 ≤ z) (hz' : z ≤ N) :
-    z * (v * (∑ b ∈ B, (fourier b x).re)) ≤
+    z * (v * (∑ b ∈ B, (AddCircle.fourier b x).re)) ≤
       (log N + B.card * (2 * v ^ 2)) * z + rieszProd B v x := by
   obtain ⟨h, h'⟩ := mul_sum_re_le_log_rieszProd B x v hv
   have hlog := log_le_sub_one_of_pos (div_pos h hN)
@@ -213,16 +213,16 @@ theorem card_le_of_addDissociated {s : Finset ℤ} (hs : ∀ n ∈ s, -n ∈ s) 
   have hpoint (x : 𝕋) : v * g x ≤ W * ‖H x‖ + (rieszProd B v x + rieszProd B (-v) x) := by
     have hy : ‖H x‖ ≤ N := by
       dsimp only [H, N]
-      rw [expSum, ContinuousMap.sum_apply]
-      simpa [fourier_apply, Circle.norm_coe] using
-        norm_sum_le (s := s) (f := fun n => fourier n x)
-    have hf : (expSum B x).re = ∑ b ∈ B, (fourier b x).re := by
-      rw [expSum, ContinuousMap.sum_apply, Complex.re_sum]
+      rw [expSum, sum_apply]
+      simpa [AddCircle.fourier_apply, Circle.norm_coe] using
+        norm_sum_le (s := s) (f := fun n => AddCircle.fourier n x)
+    have hf : (expSum B x).re = ∑ b ∈ B, (AddCircle.fourier b x).re := by
+      rw [expSum, sum_apply, Complex.re_sum]
     have hsym : conj (H x) = H x := by
       dsimp only [H]
-      rw [expSum, ContinuousMap.sum_apply, map_sum]
+      rw [expSum, sum_apply, map_sum]
       exact sum_nbij' Neg.neg Neg.neg hs hs (fun _ _ => neg_neg _) (fun _ _ => neg_neg _)
-        fun n _ => fourier_neg.symm
+        fun n _ => (by simpa using Eq.symm)
     have him : (H x).im = 0 := by
       have hh := congrArg Complex.im hsym; rw [Complex.conj_im] at hh; linarith
     have hab : ‖H x‖ = |(H x).re| := by

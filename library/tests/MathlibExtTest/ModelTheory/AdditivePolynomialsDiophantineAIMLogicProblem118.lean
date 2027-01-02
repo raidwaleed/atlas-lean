@@ -35,7 +35,7 @@ example : ∃ (n : ℕ) (S : Finset (MvPolynomial (Fin 1 ⊕ Fin n) (ZMod 2)[X])
     by_cases h₁ : k = 1
     · exact ⟨0, by simp [h₁]⟩
     have hne := mem_support_iff.mp hk
-    exact (hne (by simp [coeff_X_pow, coeff_X, h₂, Ne.symm h₁])).elim
+    exact (hne (by simp [coeff_X_pow, coeff_X, h₂, Ne.symm h₁]; omega)).elim
   · have h := (hS (fun _ => X ^ 3)).mpr hy
     have h₃ : 3 ∈ (X ^ 3 : (ZMod 2)[X]).support := by
       apply mem_support_iff.mpr

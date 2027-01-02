@@ -4,7 +4,7 @@ In an ordered metric Wu plane, choose two distinct intersecting axes and a point
 
 ## Depends on
 
-- [Metric Wu planes and ordered origami planes](metric-wu-planes-and-ordered-origami-planes.md)
+- [Ordered metric Wu planes](../part-01/axioms-for-metric-wu-planes-and-origami-planes/is-ordered-metric-wu-plane.md)
 - [Axis coordinate structure of an ordered metric Wu plane](wu-axis-coordinate-structure.md)
 
 ## Proof depends on

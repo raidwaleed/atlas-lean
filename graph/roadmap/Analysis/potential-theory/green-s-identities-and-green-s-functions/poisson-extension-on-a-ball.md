@@ -25,7 +25,7 @@ is harmonic in $B$ and satisfies $\lim_{x\to\xi,\,x\in B}u(x)=f(\xi)$ at every $
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Derivative of the squared distance to a point](../../hilbert-spaces/derivatives-of-the-norm/fderiv-dist-sq-apply.md)
 - [Laplacian of the squared norm](../maximum-principle-for-harmonic-functions/laplacian-norm-sq.md)
-- [Euclidean Laplacian of a radial function](../fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md)
+- [Euclidean Laplacian of a radial function](../fundamental-solutions-of-the-laplacian/euclidean-laplacian-of-a-radial-function.md)
 - [Heine–Borel theorem: compactness of closed bounded sets in a proper metric space](../../../Topology/metric-spaces/heine-borel.md)
 - [Boundedness of continuous functions on compact spaces](../../../Topology/function-spaces/continuous-functions-on-compact-spaces/continuous-maps-on-a-compact-space-are-bounded.md)
 - [Dominated convergence along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
@@ -45,4 +45,4 @@ Attach the harmonicity of the integrated ball kernel in the interior and the uni
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, §43.4, Theorem 43.32, equation (43.39), p. 923 (boundary term), and equation (43.41) with its proof, pp. 924–925, referring back to §43.3, p. 921; §43.5, Notation 43.35 and the harmonic extension preceding Proposition 43.36, p. 926.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego, June 9, 2003, §43.4, Theorem 43.32, equation (43.39), p. 923 (boundary term), and equation (43.41) with its proof, pp. 924–925, referring back to §43.3, p. 921; §43.5, Notation 43.35 and the harmonic extension preceding Proposition 43.36, p. 926.

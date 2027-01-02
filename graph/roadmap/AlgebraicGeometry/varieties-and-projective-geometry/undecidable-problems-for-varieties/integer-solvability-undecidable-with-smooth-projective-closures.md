@@ -10,7 +10,7 @@ Encode finite systems of polynomials with integer coefficients as natural number
 ## Proof depends on
 
 - [A smooth affine hypersurface with the same integer solvability as a given polynomial](integer-solvability-preserved-by-a-smooth-hypersurface.md)
-- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md)
+- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion

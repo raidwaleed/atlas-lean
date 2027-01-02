@@ -47,6 +47,14 @@ The proof given with this page follows the pages under Proof depends on. Three o
 
 It also compares the statement with Satz 1 of Faltings's article, whose proof goes through the moduli space of abelian varieties instead.
 
+## Remarks
+
+The source's claims beyond the statement above. Faltings's proof of the Mordell conjecture uses this theorem (Faltings 1983).
+
+## Proof sketch
+
+Faltings's own proof uses the moduli space $\mathcal A_{g,n}$ of principally polarized abelian varieties of dimension $g$ with level-$n$ structure, $n\ge3$, and its Satake–Baily–Borel compactification $\mathcal A_{g,n}^*$. Let $\pi:\mathcal A\to\mathcal A_{g,n}$ be the universal abelian variety. Near the boundary of $\mathcal A_{g,n}^*$, the Petersson (Faltings) metric on the Hodge line bundle $\det\pi_*\Omega^1_{\mathcal A/\mathcal A_{g,n}}$ has at most logarithmic singularities (Faltings 1983, §3; Chai–Faltings). With this bound the stable Faltings height $h_F(A)$ is compared with a projective Weil height on $\mathcal A_{g,n}^*$ (Faltings 1983, §3), and Northcott's theorem is applied there.
+
 ## Sources
 
 - Gerd Faltings, *Endlichkeitssätze für abelsche Varietäten über Zahlkörpern*, Inventiones Mathematicae 73 (1983), no. 3, 349–366, Satz 1 and Satz 6, <https://doi.org/10.1007/BF01388432>.

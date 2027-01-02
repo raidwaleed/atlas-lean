@@ -1,4 +1,4 @@
-# Positive set betweenness characterizes no-uncertainty temptation representations
+# Characterization of no-uncertainty temptation representations
 
 *Setting.* Let $B$ be a finite nonempty set of prizes, $\Delta(B)$ the set of lotteries on $B$, and $\succsim$ a preference on the set of closed nonempty subsets of $\Delta(B)$ (menus).
 

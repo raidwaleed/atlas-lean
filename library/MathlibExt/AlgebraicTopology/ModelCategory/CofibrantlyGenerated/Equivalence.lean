@@ -175,7 +175,7 @@ theorem source_hasPushouts (e : C ≌ D) [HasPushouts D] : HasPushouts C :=
 /-- Transfer `HasCoproducts.{w} D` along `e` to obtain `HasCoproducts.{w} C`. The field
 `hP.hasCoproducts` of `hP : P.IsCardinalForSmallObjectArgument κ` is a special case. -/
 theorem source_hasCoproducts (e : C ≌ D) [HasCoproducts.{w} D] : HasCoproducts.{w} C := by
-  intro J
+  refine ⟨fun J => ?_⟩
   exact Adjunction.hasColimitsOfShape_of_equivalence e.functor
 
 /-- Obtain `HasIterationOfShape κ.ord.ToType C` from `HasIterationOfShape κ.ord.ToType D` by

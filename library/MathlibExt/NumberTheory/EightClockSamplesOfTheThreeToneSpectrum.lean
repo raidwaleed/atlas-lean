@@ -124,10 +124,6 @@ private theorem rounding (i : Fin 8) : |(nums i : ℝ) / 1000 - samples i| ≤ 1
   have b : s < (14143 / 10000 : ℝ) := by nlinarith
   fin_cases i <;> rw [abs_le] <;> norm_num [nums, samples] <;> constructor <;> linarith
 
-private theorem decode (j : Fin 8) :
-    (cos (phase j), cos (2 * phase j), cos (4 * phase j)) = (col j, dbl j, ny j) := by
-  rw [first, (other j).1, (other j).2]
-
 private theorem energy : dot samples samples / 8 = 47 / 2 := by
   norm_num [dot, Fin.sum_univ_succ, samples]; ring_nf; norm_num
 

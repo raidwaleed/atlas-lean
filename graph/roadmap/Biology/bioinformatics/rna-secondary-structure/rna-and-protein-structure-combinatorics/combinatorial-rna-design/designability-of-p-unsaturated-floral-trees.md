@@ -16,7 +16,7 @@ The tree is *saturated* if every leaf has two dots.
 
 **Known results (Haleš et al.).** A saturated tree is designable iff its root has at most four children and every other vertex at most three; an unsaturated tree with a vertex having at least two two-dot children and at least one one-dot child is not designable (Theorems 2.4 and 2.5 of the source).
 
-## Expansion
+## Proof sketch
 
 These trees have unpaired nucleotides only at the greatest depth, so they avoid the non-designable configuration of a vertex with both two-dot and one-dot children, and they extend the saturated classification to an infinite unsaturated family. The proof is constructive: one shows that the natural labelling admits no maximum-size arc set other than the target. The labelling alternates pair orientation between siblings (AU versus UA, GC versus CG) and pair type between depths, and uses a single base for all unpaired leaves, which limits the arcs any competing structure can form; the proof checks that every competitor has strictly fewer arcs. Pruning a perfect floral tree to a floral subtree, and adding wobble pairs, preserve this uniqueness.
 

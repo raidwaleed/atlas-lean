@@ -12,10 +12,7 @@ public import MathlibExt.Geometry.Hyperbolic.LorentzMap
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Positivity
 
 /-!
 # The causal eigenvector of a positive Lorentz map
@@ -188,18 +185,6 @@ private theorem isCompact_coneSection : IsCompact (coneSection n) := by
     rwa [hv.1] at h
   simp [hv.1, hnorm]
 
-private theorem exists_pos_isFutureTimelike_sub {y : Minkowski n} (hy : IsFutureTimelike y)
-    (v : Minkowski n) : ∃ ε : ℝ, 0 < ε ∧ IsFutureTimelike (y - ε • v) := by
-  have hnhds : {x : Minkowski n | IsFutureTimelike x} ∈ 𝓝 y :=
-    (isOpen_setOf_isFutureTimelike n).mem_nhds hy
-  have hcont : Tendsto (fun ε : ℝ => y - ε • v) (𝓝 0) (𝓝 y) := by
-    have hc : Continuous (fun ε : ℝ => y - ε • v) := by fun_prop
-    simpa using hc.tendsto (0 : ℝ)
-  obtain ⟨δ, hδ, hδmem⟩ := Metric.eventually_nhds_iff.mp (hcont.eventually hnhds)
-  refine ⟨δ / 2, by linarith, hδmem ?_⟩
-  rw [dist_zero_right, Real.norm_eq_abs, abs_of_pos (by linarith : (0 : ℝ) < δ / 2)]
-  linarith
-
 section Linear
 
 variable {L : Minkowski n →ₗ[ℝ] Minkowski n}
@@ -252,32 +237,42 @@ private theorem exists_max_deficit (hL : IsPositiveLorentzMap L) :
       linarith [hMbound w hw]
     exact hpmax (show (w, t) ∈ P from ⟨hw, ht0, htM, ht⟩)
 
-/-- For `0 ≤ c` and any real `x`, `c / (2 * (|x| + 1)) * |x| ≤ c / 2`. -/
-private theorem div_two_mul_abs_succ_le (c x : ℝ) (hc : 0 ≤ c) :
-    c / (2 * (|x| + 1)) * |x| ≤ c / 2 := by
-  rw [div_mul_eq_mul_div₀,
-    div_le_div_iff₀ (by positivity : 0 < 2 * (|x| + 1)) (by norm_num : (0 : ℝ) < 2)]
-  nlinarith only [hc]
+/-- For a linear map `L`, suppose `Λ` bounds above every `t` for which `L w - t • w` lies
+in the closed future cone for some `w` in its time-one section. If `u` has nonpositive Lorentz
+square and positive time coordinate, then `L u - Λ • u` is not future time-like. -/
+private theorem not_isFutureTimelike_deficit {Λ : ℝ}
+    (hmax : ∀ w ∈ coneSection n, ∀ t : ℝ, ClosedFuture (L w - t • w) → t ≤ Λ)
+    {u : Minkowski n} (hu : lorentzForm u u ≤ 0) (hu1 : 0 < u.1) :
+    ¬ IsFutureTimelike (L u - Λ • u) := by
+  intro hd
+  have hc : Continuous (fun t : ℝ => L u - t • u) := by fun_prop
+  have he : ∀ᶠ t in 𝓝[>] Λ, IsFutureTimelike (L u - t • u) :=
+    nhdsWithin_le_nhds (((isOpen_setOf_isFutureTimelike n).preimage hc).mem_nhds hd)
+  obtain ⟨t, ht, hf⟩ := (eventually_mem_nhdsWithin.and he).exists
+  have hn : u.1⁻¹ • u ∈ coneSection n := by
+    refine ⟨inv_mul_cancel₀ hu1.ne', ?_⟩
+    simp only [map_smul, LinearMap.smul_apply, smul_eq_mul, ← mul_assoc]
+    exact mul_nonpos_of_nonneg_of_nonpos (mul_self_nonneg _) hu
+  apply (not_le.mpr ht) (hmax _ hn t ?_)
+  rw [map_smul, smul_comm t, ← smul_sub]
+  have hs := hf.smul (inv_pos.mpr hu1)
+  exact ⟨hs.1.le, hs.2.le⟩
 
 private theorem exists_causal_eigenvector_of_linearMap (hL : IsPositiveLorentzMap L) :
     ∃ (v : Minkowski n) (μ : ℝ), 0 < μ ∧ (IsFutureTimelike v ∨ (IsLightlike v ∧ 0 < v.1)) ∧
       L v = μ • v := by
-  obtain ⟨v, Λ, hv, hΛ, hdeficit, hmax⟩ := exists_max_deficit hL
+  obtain ⟨v, Λ, hv, -, hdeficit, hmax⟩ := exists_max_deficit hL
+  have hv1 : 0 < v.1 := by rw [hv.1]; exact one_pos
+  obtain ⟨hLv, hLv1⟩ := apply_coneSection hL hv
   set y : Minkowski n := L v - Λ • v with hydef
   have hy : ClosedFuture y := hdeficit
   by_cases hy0 : y = 0
   · have heig : L v = Λ • v := sub_eq_zero.mp hy0
-    have hΛpos : 0 < Λ := by
-      have ht := (apply_coneSection hL hv).2
-      rw [heig] at ht
-      have hcoord : (Λ • v).1 = Λ := by
-        change Λ * v.1 = Λ
-        rw [hv.1, mul_one]
-      rwa [hcoord] at ht
+    have hΛpos : 0 < Λ := by simpa [heig, hv.1] using hLv1
     refine ⟨v, Λ, hΛpos, ?_, heig⟩
     rcases lt_or_eq_of_le hv.2 with hlt | heq
-    · exact Or.inl ⟨hlt, by rw [hv.1]; exact one_pos⟩
-    · exact Or.inr ⟨heq, by rw [hv.1]; exact one_pos⟩
+    · exact Or.inl ⟨hlt, hv1⟩
+    · exact Or.inr ⟨heq, hv1⟩
   have hy1 : 0 < y.1 := by
     rcases eq_or_lt_of_le hy.2 with h0 | hpos
     · exfalso
@@ -287,12 +282,7 @@ private theorem exists_causal_eigenvector_of_linearMap (hL : IsPositiveLorentzMa
       exact Prod.ext h0.symm (norm_eq_zero.mp hn)
     · exact hpos
   rcases lt_or_eq_of_le hy.1 with hylt | hyeq
-  · -- A time-like deficit: openness of the future cone lets `Λ` increase.
-    exfalso
-    obtain ⟨ε, hε, hεfuture⟩ := exists_pos_isFutureTimelike_sub ⟨hylt, hy1⟩ v
-    have hident : y - ε • v = L v - (Λ + ε) • v := by rw [hydef, add_smul]; module
-    rw [hident] at hεfuture
-    linarith [hmax v hv (Λ + ε) ⟨hεfuture.1.le, hεfuture.2.le⟩]
+  · exact (not_isFutureTimelike_deficit hmax hv.2 hv1 ⟨hylt, hy1⟩).elim
   -- A light-like deficit.
   set w : Minkowski n := L y with hwdef
   have hw := hL.isLightlike_apply hyeq hy1
@@ -303,76 +293,21 @@ private theorem exists_causal_eigenvector_of_linearMap (hL : IsPositiveLorentzMa
   · obtain ⟨s, hspos, hs⟩ :=
       IsLightlike.exists_pos_smul_eq_of_lorentzForm_eq_zero hyeq hy1 hw.1 hw.2 hformeq
     exact ⟨y, s, hspos, Or.inr ⟨hyeq, hy1⟩, hs⟩
-  -- `lorentzForm y w < 0`: a small step from `v` along `y` lets `Λ` increase.
+  -- Moving to `v + L v = (1 + Λ) • v + y` gives the deficit `y + L y`.
+  have hsum : lorentzForm (v + L v) (v + L v) ≤ 0 := by
+    rw [lorentzForm_self, sub_nonpos]
+    exact pow_le_pow_left₀ (norm_nonneg _) ((norm_add_le v.2 (L v).2).trans
+      (add_le_add (norm_snd_le_fst hv.2 hv1.le) (norm_snd_le_fst hLv.1 hLv.2))) 2
   exfalso
-  set z : Minkowski n := w - Λ • y with hzdef
-  set a : ℝ := lorentzForm y w with hadef
-  set b : ℝ := lorentzForm z z with hbdef
-  have hformyz : lorentzForm y z = a := by
-    have h2 : lorentzForm y y = 0 := hyeq
-    rw [hzdef, map_sub, map_smul, smul_eq_mul, h2, mul_zero, sub_zero]
-  set t₁ : ℝ := (-a) / (2 * (|b| + 1))
-  set t₂ : ℝ := y.1 / (2 * (|z.1| + 1))
-  set t : ℝ := min t₁ t₂
-  have ha : a < 0 := hformlt
-  have ht₁pos : 0 < t₁ := div_pos (by linarith) (by positivity)
-  have ht₂pos : 0 < t₂ := div_pos hy1 (by positivity)
-  have htpos : 0 < t := lt_min ht₁pos ht₂pos
-  have ht₁b : t₁ * |b| ≤ -a / 2 := div_two_mul_abs_succ_le (-a) b (by linarith)
-  have ht₂z : t₂ * |z.1| ≤ y.1 / 2 := div_two_mul_abs_succ_le y.1 z.1 hy1.le
-  -- The new deficit `D = y + t • z` is future time-like.
-  set D : Minkowski n := y + t • z with hDdef
-  have hDfuture : IsFutureTimelike D := by
-    have hsq : lorentzForm D D = t * (2 * a + t * b) := by
-      rw [hDdef, lorentzForm_add_smul_self, hyeq, hformyz]
-      ring
-    have htb : t * b ≤ -a / 2 :=
-      calc t * b ≤ t * |b| := mul_le_mul_of_nonneg_left (le_abs_self b) htpos.le
-        _ ≤ t₁ * |b| := mul_le_mul_of_nonneg_right (min_le_left _ _) (abs_nonneg b)
-        _ ≤ -a / 2 := ht₁b
-    refine ⟨?_, ?_⟩
-    · change lorentzForm D D < 0
-      rw [hsq]
-      exact mul_neg_of_pos_of_neg htpos (by linarith)
-    · have hcoord : D.1 = y.1 + t * z.1 := rfl
-      have h1 : -(t * |z.1|) ≤ t * z.1 := by
-        have h := neg_abs_le (t * z.1)
-        rwa [abs_mul, abs_of_pos htpos] at h
-      have h2 : t * |z.1| ≤ y.1 / 2 :=
-        (mul_le_mul_of_nonneg_right (min_le_right _ _) (abs_nonneg z.1)).trans ht₂z
-      rw [hcoord]
-      linarith
-  -- Rescale `v + t • y` to the time-one section.
-  set Vt : Minkowski n := v + t • y with hVtdef
-  have hτ : Vt.1 = 1 + t * y.1 := by
-    change v.1 + t * y.1 = 1 + t * y.1
-    rw [hv.1]
-  have hτpos : 0 < Vt.1 := by rw [hτ]; nlinarith
-  set Vn : Minkowski n := Vt.1⁻¹ • Vt with hVndef
-  have hVn : Vn ∈ coneSection n := by
-    refine ⟨?_, ?_⟩
-    · change Vt.1⁻¹ * Vt.1 = 1
-      exact inv_mul_cancel₀ hτpos.ne'
-    · have hsqVt : lorentzForm Vt Vt ≤ 0 := by
-        rw [hVtdef, lorentzForm_add_smul_self, hyeq]
-        have hformvy : lorentzForm v y ≤ 0 :=
-          lorentzForm_nonpos_of_isLightlike hv.2 (by rw [hv.1]; norm_num) hyeq hy1
-        nlinarith [hv.2]
-      simp only [hVndef, map_smul, LinearMap.smul_apply, smul_eq_mul]
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos (sq_nonneg Vt.1⁻¹) hsqVt]
-  have hDident : D = L Vt - Λ • Vt := by
-    rw [hDdef, hzdef, hVtdef, hydef, hwdef, hydef, map_add, map_smul, map_sub, map_smul]
-    module
-  obtain ⟨ε, hε, hεfuture⟩ := exists_pos_isFutureTimelike_sub hDfuture Vt
-  have hident2 : D - ε • Vt = L Vt - (Λ + ε) • Vt := by rw [hDident, add_smul]; module
-  rw [hident2] at hεfuture
-  have hscaled : ClosedFuture (L Vn - (Λ + ε) • Vn) := by
-    have hfuture2 := hεfuture.smul (inv_pos.mpr hτpos)
-    have heq : Vt.1⁻¹ • (L Vt - (Λ + ε) • Vt) = L Vn - (Λ + ε) • Vn := by
-      rw [hVndef, map_smul, smul_sub, smul_smul, smul_smul, mul_comm (Λ + ε) Vt.1⁻¹]
-    rw [heq] at hfuture2
-    exact ⟨hfuture2.1.le, hfuture2.2.le⟩
-  linarith [hmax Vn hVn (Λ + ε) hscaled]
+  apply not_isFutureTimelike_deficit hmax hsum (add_pos hv1 hLv1)
+  have hdef : L (v + L v) - Λ • (v + L v) = y + w := by
+    rw [hwdef, hydef, map_add, map_sub, map_smul, smul_add, add_sub_add_comm]
+  rw [hdef]
+  refine ⟨?_, add_pos hy1 hw.2⟩
+  have hww : lorentzForm w w = 0 := hw.1
+  simp only [IsTimelike, map_add, LinearMap.add_apply, lorentzForm_comm w y, hyeq, hww,
+    zero_add, add_zero]
+  exact add_neg hformlt hformlt
 
 end Linear
 

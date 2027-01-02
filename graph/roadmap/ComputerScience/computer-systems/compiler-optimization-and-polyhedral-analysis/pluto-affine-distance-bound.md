@@ -16,6 +16,10 @@ An input dependence included for reuse alone has the constraint $|\delta_e(x,y)|
 
 The **objective** minimizes the unknowns of the integer program in lexicographic order, with $u_1,\ldots,u_q$ first, then $w$, then the transformation coefficients. The nonnegative-coefficient option excludes the all-zero linear part for each statement $S$ by requiring $\sum_{r=1}^{d_S}a_{S,r}\ge 1$, where $a_{S,r}$ multiplies iterator $r$ in this row. The constant term does not enter this sum.
 
+## Remarks
+
+The source's claims beyond the statement above. The source uses this bound in a tiling objective that aims at little communication, in its search for maximally permutable, tilable bands (Section 3, especially §§3.1–3.2). For a pair of reads included for reuse, the bounded distance is $|\delta_e(x,y)|$, the absolute difference of the two values of this row (§4.1).
+
 ## Depends on
 
 - [Affine loop nests and polyhedral iteration domains](affine-loop-nests-and-iteration-domains.md)

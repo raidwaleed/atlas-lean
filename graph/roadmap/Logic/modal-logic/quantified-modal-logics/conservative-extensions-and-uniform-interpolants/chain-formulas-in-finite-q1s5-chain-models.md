@@ -1,6 +1,6 @@
 # Chain formulas in the finite chain models of Q¹S5
 
-Formulas, constant-domain models and truth are as on the page [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md). Let $a$, $p_1$ and $p_2$ be pairwise distinct predicate symbols, and let $\Diamond\chi_0, \Diamond\chi_1, \dots$ be the chain formulas in $p_1$ and $p_2$ of the page [Chain formulas entailed by a ∧ φ₀ in Q¹S5](chain-formulas-entailed-by-a-and-phi-0-in-q1s5.md).
+Formulas, constant-domain models and truth are as on the pages [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md) and [Truth of one-variable modal formulas in constant-domain models](../truth-in-constant-domain-models.md). Let $a$, $p_1$ and $p_2$ be pairwise distinct predicate symbols, and let $\Diamond\chi_0, \Diamond\chi_1, \dots$ be the chain formulas in $p_1$ and $p_2$ of the page [Chain formulas entailed by a ∧ φ₀ in Q¹S5](chain-formulas-entailed-by-a-and-phi-0-in-q1s5.md).
 
 For an integer $r > 0$, the *finite chain model* $\mathfrak M_r = (W_r, R_r, D_r, I_r)$ has $W_r = D_r = \{0, \dots, r-1\}$ and $R_r = W_r \times W_r$, and its predicate symbols are true at the following pairs $(w, d)$ of a world $w$ and an element $d$, and at no others:
 
@@ -12,7 +12,8 @@ Then, for every $r > 0$, $\mathfrak M_r, 0, 0 \models \Diamond\chi_s$ for every 
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md)
+- [Truth of one-variable modal formulas in constant-domain models](../truth-in-constant-domain-models.md)
 - [Chain formulas entailed by a ∧ φ₀ in Q¹S5](chain-formulas-entailed-by-a-and-phi-0-in-q1s5.md), for the chain formulas
 
 ## Proof depends on

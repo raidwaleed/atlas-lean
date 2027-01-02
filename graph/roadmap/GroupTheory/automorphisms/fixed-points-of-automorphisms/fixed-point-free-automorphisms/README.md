@@ -13,5 +13,5 @@ The map $g\mapsto g\varphi(g)^{-1}$ measures how far $g$ is from being fixed. Eq
 
 ## In Mathlib
 
-- [`MonoidHom.FixedPointFree.commutatorMap_surjective`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FixedPointFree.lean#L48 "MonoidHom.FixedPointFree.commutatorMap_surjective") — on a finite group the injective map is also surjective.
-- [`MonoidHom.FixedPointFree.coe_eq_inv_of_involutive`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/FixedPointFree.lean#L64 "MonoidHom.FixedPointFree.coe_eq_inv_of_involutive") — a fixed-point-free involutive endomorphism of a finite group acts by inversion.
+- [`MonoidHom.FixedPointFree.commutatorMap_surjective`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/FixedPointFree.lean#L51 "MonoidHom.FixedPointFree.commutatorMap_surjective") — on a finite group the injective map is also surjective.
+- [`MonoidHom.FixedPointFree.coe_eq_inv_of_involutive`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/FixedPointFree.lean#L67 "MonoidHom.FixedPointFree.coe_eq_inv_of_involutive") — a fixed-point-free involutive endomorphism of a finite group acts by inversion.

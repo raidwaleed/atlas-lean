@@ -25,3 +25,5 @@
 - [Smoothing parameter bound from the n-th successive minimum](smoothing-parameter-successive-minimum-bound.md)
 - [Norm tail of the discrete Gaussian above the smoothing parameter](discrete-gaussian-norm-tail.md)
 - [Smoothing parameter bound from the dual first minimum](smoothing-parameter-dual-minimum-bound.md)
+- [Gaussian mass of a lattice coset above the smoothing parameter](gaussian-mass-of-a-lattice-coset-above-the-smoothing-parameter.md)
+- [Exponential moments of a Gaussian on a lattice coset](exponential-moments-of-a-gaussian-on-a-lattice-coset.md)

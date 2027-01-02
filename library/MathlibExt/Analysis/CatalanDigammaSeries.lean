@@ -56,9 +56,13 @@ private lemma add_nat_ne {z : ℂ} (hz : 0 < z.re) (n : ℕ) : z + n ≠ 0 := by
   simp at this
   linarith [Nat.cast_nonneg (α := ℝ) n]
 
-private lemma binom_ne {z : ℂ} (hz : 0 < z.re) (n : ℕ) : binom z n ≠ 0 :=
-  prod_ne_zero_iff.mpr fun j hj ↦
-    div_ne_zero (add_nat_ne hz j) (by exact_mod_cast (show 0 < j from (mem_Icc.mp hj).1).ne')
+private lemma binom_ne {z : ℂ} (hz : -1 < z.re) (n : ℕ) : binom z n ≠ 0 :=
+  prod_ne_zero_iff.mpr fun j hj ↦ by
+    have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast (mem_Icc.mp hj).1
+    refine div_ne_zero (fun h ↦ ?_) (by exact_mod_cast (show 0 < j from (mem_Icc.mp hj).1).ne')
+    have := congrArg Complex.re h
+    simp at this
+    linarith
 
 private lemma binom_shift (z : ℂ) (n : ℕ) :
     binom (z + 1) n * (z + 1) = binom z n * (z + n + 1) := by
@@ -72,27 +76,31 @@ private lemma binom_shift (z : ℂ) (n : ℕ) :
 private noncomputable def coeff (z : ℂ) (n : ℕ) : ℂ :=
   n.centralBinom / (4 ^ n * binom z n)
 
-private lemma coeff_succ {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
+private lemma coeff_succ {z : ℂ} (n : ℕ) :
     coeff z (n + 1) = coeff z n * ((n + 1 / 2) / (z + n + 1)) := by
   have hr : ((n : ℂ) + 1) * (n + 1).centralBinom =
       2 * (2 * (n : ℂ) + 1) * n.centralBinom := by exact_mod_cast Nat.succ_mul_centralBinom_succ n
   have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  have hz' : z + n + 1 ≠ 0 := by simpa [add_assoc] using add_nat_ne hz (n + 1)
+  -- If `binom z n = 0` or `z + n + 1 = 0`, both sides are `0`.
+  by_cases hb : binom z n = 0
+  · simp [coeff, binom_succ, hb]
+  by_cases hz' : z + n + 1 = 0
+  · simp [coeff, binom_succ, hz']
   simp only [coeff, binom_succ, pow_succ]
-  field_simp [hn, hz', binom_ne hz]
+  field_simp [hn, hz', hb]
   linear_combination 2 * hr
 
-private lemma coeff_norm_step {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
+private lemma coeff_norm_step {z : ℂ} (hz : 0 ≤ z.re) (n : ℕ) :
     ‖coeff z (n + 1)‖ ≤ ‖coeff z n‖ * ((n + 1 / 2) / (n + 1)) := by
   have hden := Complex.re_le_norm (z + n + 1)
   simp only [Complex.add_re, Complex.natCast_re, Complex.one_re] at hden
-  rw [coeff_succ hz, norm_mul, norm_div,
+  rw [coeff_succ, norm_mul, norm_div,
     show (n : ℂ) + 1 / 2 = ((n + 1 / 2 : ℝ) : ℂ) by push_cast; rfl,
     Complex.norm_real, Real.norm_of_nonneg (by positivity)]
   gcongr
   linarith
 
-private lemma coeff_norm_le {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
+private lemma coeff_norm_le {z : ℂ} (hz : 0 ≤ z.re) (n : ℕ) :
     ‖coeff z n‖ ≤ √(1 / (n + 1)) := by
   apply Real.le_sqrt_of_sq_le
   induction n with
@@ -125,23 +133,44 @@ private lemma catalan_term (z : ℂ) (n : ℕ) :
   have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
   rw [coeff, ← h, div_right_comm, mul_div_cancel_left₀ _ hn]
 
-private lemma weighted_term {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
+private lemma weighted_term {z : ℂ} (hz : z + 1 ≠ 0) (n : ℕ) :
     (2 * (n : ℂ) + 1) * catalan n / (4 ^ n * binom (z + 1) n) =
       (2 * (z + 1)) * (coeff z (n + 1) / (n + 1)) := by
-  have hc : ((n : ℂ) + 1) * catalan n = n.centralBinom := by
-    exact_mod_cast succ_mul_catalan_eq_centralBinom n
+  have hc : (n.centralBinom : ℂ) = ((n : ℂ) + 1) * catalan n := by
+    exact_mod_cast (succ_mul_catalan_eq_centralBinom n).symm
   have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  have hz' : z + n + 1 ≠ 0 := by simpa [add_assoc] using add_nat_ne hz (n + 1)
-  rw [coeff_succ hz, coeff, ← hc]
-  field_simp [hn, hz', binom_ne hz, binom_ne (z := z + 1) (by simp; linarith)]
-  linear_combination -(2 * (n : ℂ) + 1) * (catalan n : ℂ) * binom_shift z n
+  have hsh := binom_shift z n
+  -- If `binom z n = 0` or `z + n + 1 = 0`, then `binom (z + 1) n = 0` and both sides are `0`.
+  by_cases hb : binom z n = 0
+  · have h1 : binom (z + 1) n = 0 := by
+      rw [hb, zero_mul] at hsh
+      exact (mul_eq_zero.mp hsh).resolve_right hz
+    rw [h1, coeff_succ]
+    simp [coeff, hb]
+  by_cases hz' : z + n + 1 = 0
+  · have h1 : binom (z + 1) n = 0 := by
+      rw [hz', mul_zero] at hsh
+      exact (mul_eq_zero.mp hsh).resolve_right hz
+    rw [h1, coeff_succ, hz']
+    simp
+  have hb1 : binom (z + 1) n ≠ 0 := by
+    intro h0
+    rw [h0, zero_mul] at hsh
+    exact mul_ne_zero hb hz' hsh.symm
+  rw [coeff_succ, coeff, hc]
+  field_simp [hn, hz', hb, hb1]
+  linear_combination -(2 * (n : ℂ) + 1) * (catalan n : ℂ) * hsh
 
-private lemma term_telescope {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
+private lemma term_telescope {z : ℂ} (hz : -1 < z.re) (n : ℕ) :
     coeff z n / (n + 1) + 2 * z * (coeff z (n + 1) / (n + 1)) =
       2 * (coeff z n - coeff z (n + 1)) := by
   have hn : (n : ℂ) + 1 ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-  have hz' : z + n + 1 ≠ 0 := by simpa [add_assoc] using add_nat_ne hz (n + 1)
-  rw [coeff_succ hz]
+  have hz' : z + n + 1 ≠ 0 := by
+    intro h
+    have := congrArg Complex.re h
+    simp at this
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  rw [coeff_succ]
   field_simp [hn, hz']
   ring
 
@@ -160,15 +189,17 @@ Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 3, identity (7) (`integers-2
 public theorem tsum_catalan_div_four_pow_mul_binom {z : ℂ} (hz : 0 < z.re) :
     ∑' n : ℕ, (catalan n : ℂ) / (4 ^ n * ∏ j ∈ Finset.Icc 1 n, (z + j) / j) =
       -2 * z * (Complex.digamma z - Complex.digamma (z + 1 / 2)) := by
+  have hz0 : 0 ≤ z.re := hz.le
+  have hz1 : -1 < z.re := by linarith
   have hlim : Tendsto (coeff z) atTop (𝓝 0) :=
-    squeeze_zero_norm (coeff_norm_le hz) (by
+    squeeze_zero_norm (coeff_norm_le hz0) (by
       simpa using tendsto_one_div_add_atTop_nhds_zero_nat.sqrt)
-  have hs := summable_div_succ (coeff_norm_le hz)
+  have hs := summable_div_succ (coeff_norm_le hz0)
   have hs' := summable_div_succ (f := fun n ↦ coeff z (n + 1)) fun n ↦
-    (coeff_norm_le hz (n + 1)).trans (by push_cast; gcongr; linarith)
+    (coeff_norm_le hz0 (n + 1)).trans (by push_cast; gcongr; linarith)
   -- The partial sums telescope to twice the initial coefficient.
   have h := hs.hasSum.add (hs'.hasSum.mul_left (2 * z))
-  simp_rw [term_telescope hz] at h
+  simp_rw [term_telescope hz1] at h
   have hpartial := h.tendsto_sum_nat
   simp_rw [← mul_sum, sum_range_sub'] at hpartial
   have hvalue := tendsto_nhds_unique hpartial
@@ -176,9 +207,9 @@ public theorem tsum_catalan_div_four_pow_mul_binom {z : ℂ} (hz : 0 < z.re) :
   -- The shifted odd-weighted series evaluates the second sum.
   have hw := tsum_odd_mul_catalan_div_four_pow_mul_binom (z := z + 1) (by simp; linarith)
   change ∑' n : ℕ, (2 * (n : ℂ) + 1) * catalan n / (4 ^ n * binom (z + 1) n) = _ at hw
-  simp_rw [weighted_term hz] at hw
-  have hp (m : ℕ) : z ≠ -m := fun e ↦ add_nat_ne hz m (by rw [e]; simp)
   have hz₁ : z + 1 ≠ 0 := by simpa using add_nat_ne hz 1
+  simp_rw [weighted_term hz₁] at hw
+  have hp (m : ℕ) : z ≠ -m := fun e ↦ add_nat_ne hz m (by rw [e]; simp)
   rw [tsum_mul_left, mul_right_inj' (mul_ne_zero (by norm_num) hz₁),
     Complex.digamma_apply_add_one _ hp, show z + 1 - 1 / 2 = z + 1 / 2 by ring] at hw
   change ∑' n : ℕ, (catalan n : ℂ) / (4 ^ n * binom z n) = _

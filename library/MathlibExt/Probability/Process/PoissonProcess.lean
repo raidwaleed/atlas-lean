@@ -879,7 +879,7 @@ private lemma thinned_vector_law {Ω : Type*} [MeasurableSpace Ω]
       PoissonProcess.thinning N B (t i.succ) ω - PoissonProcess.thinning N B (t i.castSucc) ω)
       (Measure.pi fun i ↦ poissonMeasure ((p * r) * (t i.succ - t i.castSucc))) P := by
   let q : unitInterval := ⟨(p : ℝ), p.2, by exact_mod_cast hp⟩
-  have hq : unitInterval.toNNReal q = p := Subtype.ext rfl
+  have hq : unitInterval.toNNReal q = p := NNReal.eq rfl
   have hmN (s : ℝ≥0) : AEMeasurable (N s) P := by
     apply (hN.hasLaw_sub (s := 0) (t := s) bot_le).aemeasurable.congr
     filter_upwards [hN.ae_zero] with ω hω
@@ -1103,8 +1103,8 @@ theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
   have hmt' : ∀ i, MeasurableSet (t' i) := by
     intro i
     simp only [ht']
-    split_ifs
-    exacts [ht i, .univ]
+    split_ifs with hi
+    exacts [ht i hi, .univ]
   have hpi : Set.pi (s : Set ℕ) t = Set.pi (Finset.range (N + 1) : Set ℕ) t' := by
     ext x
     simp only [Set.mem_pi, Finset.mem_coe, ht']
@@ -1586,9 +1586,9 @@ private lemma integral_mul_integral_pow {h : ℝ → ℝ} (hh : Continuous h) (a
     not_false_eq_true, zero_pow, neg_zero, zero_div, zero_sub, neg_div, neg_neg]
 
 /-- On the gap event `S n ≤ t < S (n + 1)`, where `S j = partialSum x j` are the arrival times
-of the interarrival sequence `x`, the product of `h` over `S 1, …, S n` shifted by `a`; zero off
-that event. For nonnegative interarrival times the gap event is empty when `t < 0`, and for
-`t ≥ 0` it says that exactly `n` arrivals fall in `[0, t]`. -/
+of the interarrival sequence `x`, the product of `ENNReal.ofReal ∘ h` (that is, of `h` when `h ≥ 0`)
+over `S 1, …, S n` shifted by `a`; zero off that event. For nonnegative interarrival times the gap
+event is empty when `t < 0`, and for `t ≥ 0` it says that exactly `n` arrivals fall in `[0, t]`. -/
 private noncomputable def gapProd (h : ℝ → ℝ) (n : ℕ) (a t : ℝ) (x : ℕ → ℝ) : ℝ≥0∞ :=
   {x : ℕ → ℝ | partialSum x n ≤ t ∧ t < partialSum x (n + 1)}.indicator
     (fun x ↦ ∏ j : Fin n, ENNReal.ofReal (h (a + partialSum x (j + 1)))) x

@@ -10,7 +10,7 @@ $$h \le 2n - 4, \qquad t \le 3n - 6,$$
 
 and both bounds are attained for every $n \ge 3$. In particular there are finitely many sbTSTC networks on a given leaf set up to isomorphism (for $n = 1, \dots, 5$: $1, 1, 10, 444, 61\,176$).
 
-## Expansion
+## Proof sketch
 
 For the lemma, take the internal nodes of maximal time. If none is hybrid, pick one, $u$: a tree-node child of $u$ would have larger time and a hybrid child equal time, so all children of $u$ are leaves, and since $\operatorname{outdeg}(u) \ge 2$ two of them are siblings. If one is a hybrid node $v$, its two parents have the same time as $v$ and, by the tree-sibling property, one parent has a tree child, which must be a leaf $i$ by maximality; the single child $j$ of $v$ is also a leaf, and $j$ is a quasi-sibling of $i$. Tightness of the bounds is shown by a recursive family $N_3, N_4, \dots$: $N_3$ has $3$ internal tree nodes and $2$ hybrid nodes, and each step adds one leaf, $3$ internal tree nodes and $2$ hybrid nodes while preserving semi-binarity, the tree-sibling property and a time assignment, giving $t = 3(n-2)$ and $h = 2(n-2)$.
 

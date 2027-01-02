@@ -263,7 +263,8 @@ public theorem size_bound (hM : M.Assumptions) :
   intro k r hr hk
   have hs (x : SpaceTime → ℝ) (hx : eLpNorm x ⊤ Q[M] ≤ ENNReal.ofReal r) :
       lpNorm x 2 Q[M] ≤ r * B := by
-    have hm : MemLp x ⊤ Q[M] := hx.trans_lt ENNReal.ofReal_lt_top
+    have hm : MemLp x ⊤ Q[M] :=
+      (memLp_iff_eLpNorm_of_ne_zero ENNReal.top_ne_zero).2 (hx.trans_lt ENNReal.ofReal_lt_top)
     have hle : lpNorm x ⊤ Q[M] ≤ r := by
       rw [← toReal_eLpNorm, ← ENNReal.toReal_ofReal hr.le]
       exact ENNReal.toReal_mono ENNReal.ofReal_ne_top hx

@@ -12,8 +12,8 @@ Such a change of coordinates is reversible in two senses: the algebraic inverse 
 
 ## In Mathlib
 
-- [Invertibility as coming from a continuous linear equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Invertible.lean#L37 "ContinuousLinearMap.IsInvertible")
-- [Applying a family of continuous linear equivalences coordinate by coordinate](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Equiv/Pi.lean#L101 "ContinuousLinearEquiv.piCongrRight")
-- [The product equivalence built from two continuous linear equivalences](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Equiv/Prod.lean#L37 "ContinuousLinearEquiv.prodCongr")
-- [Restricting an equivalence to a submodule and its image](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Equiv/Submodule.lean#L49 "ContinuousLinearEquiv.submoduleMap")
-- [Transporting the topology and module structure along an additive equivalence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/TransferInstance.lean#L46 "AddEquiv.continuousLinearEquiv")
+- [Invertibility as coming from a continuous linear equivalence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Invertible.lean#L37 "ContinuousLinearMap.IsInvertible")
+- [Applying a family of continuous linear equivalences coordinate by coordinate](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Equiv/Pi.lean#L108 "ContinuousLinearEquiv.piCongrRight")
+- [The product equivalence built from two continuous linear equivalences](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Equiv/Prod.lean#L41 "ContinuousLinearEquiv.prodCongr")
+- [Restricting an equivalence to a submodule and its image](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Equiv/Submodule.lean#L53 "ContinuousLinearEquiv.submoduleMap")
+- [Transporting the topology and module structure along an additive equivalence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/TransferInstance.lean#L46 "AddEquiv.continuousLinearEquiv")

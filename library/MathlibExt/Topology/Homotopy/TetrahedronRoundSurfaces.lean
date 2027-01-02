@@ -88,24 +88,9 @@ private lemma roof_pos (q : Square) (h : xy q ≤ 1) : 0 ≤ roof q := by
   · constructor <;> linarith [q.2.2.1]
 
 private lemma roof_zero (q : Square) : roof q = 0 ↔ q.1 = 0 ∨ q.2 = 0 ∨ xy q = 1 := by
-  constructor
-  · intro h; unfold roof tri at h
-    rcases
-        max_cases (-(3 * q.1.val - 1))
-          (max (-(3 * q.2.val - 1)) ((3 * q.1.val - 1) + (3 * q.2.val - 1))) with
-        ⟨e, _⟩ | ⟨e, _⟩ <;>
-      rw [e] at h
-    · left; apply Subtype.ext; change q.1.val = 0; linarith
-    · rcases
-          max_cases (-(3 * q.2.val - 1)) ((3 * q.1.val - 1) + (3 * q.2.val - 1)) with
-          ⟨e, _⟩ | ⟨e, _⟩ <;>
-        rw [e] at h
-      · right; left; apply Subtype.ext; change q.2.val = 0; linarith
-      · right; right; unfold xy; linarith
-  · rintro (a | b | c)
-    · unfold roof tri; rw [a]; norm_num; grind [q.2.property.1, q.2.property.2]
-    · unfold roof tri; rw [b]; norm_num; grind [q.1.property.1, q.1.property.2]
-    · unfold roof tri; unfold xy at c; grind [q.1.property.1, q.2.property.1]
+  unfold roof tri xy
+  simp only [Subtype.ext_iff, Icc.coe_zero, max_def]
+  grind only [q.1.property.1, q.1.property.2, q.2.property.1, q.2.property.2]
 
 private def upper (q : Square) : V :=
   vec (3 * q.1.val - 1) (3 * q.2.val - 1) (roof q)
@@ -208,6 +193,13 @@ private lemma base_fiber (q : Square) : q = base q ∨ q = reversal (base q) := 
   · exact .inl rfl
   · exact .inr (rev_rev q).symm
 
+private lemma sphereVec_seam (q : Square) (h : xy q ≤ 1)
+    (e : sphereVec q = sphereVec (reversal q)) :
+    Pattern.sphere.surfacePt q = Pattern.sphere.surfacePt (reversal q) := by
+  rw [north _ h, south _ h] at e
+  have hz : roof q = -roof q := congrArg (fun w : V ↦ w 2) e
+  exact on_seam q (by linarith)
+
 private lemma sphere_kernel (q r : Square) (e : toSphere q = toSphere r) :
     Pattern.sphere.surfacePt q = Pattern.sphere.surfacePt r := by
   let lift (a : S2) : V := (gauge a.val)⁻¹ • a.val
@@ -222,26 +214,10 @@ private lemma sphere_kernel (q r : Square) (e : toSphere q = toSphere r) :
   obtain ⟨a, b, _⟩ := coordinates q; obtain ⟨c, d, _⟩ := coordinates r
   rw [eq, c] at a; rw [eq, d] at b
   have br : base q = base r := by apply Prod.ext <;> apply Subtype.ext <;> linarith
-  have hi := base_mem q
   rcases base_fiber q with u | u <;> rcases base_fiber r with v | v <;>
-    rw [← br] at v
-  · rw [u, v]
-  · have eo :=
-      congrArg (fun w : V ↦ w 2)
-        ((congrArg sphereVec u).symm.trans (eq.trans (congrArg sphereVec v)))
-    rw [north _ hi, south _ hi] at eo; change roof (base q) = -roof (base q) at eo
-    exact
-      (congrArg Pattern.sphere.surfacePt u).trans
-        ((on_seam _ (by linarith)).trans (congrArg Pattern.sphere.surfacePt v.symm))
-  · have eo :=
-      congrArg (fun w : V ↦ w 2)
-        ((congrArg sphereVec u).symm.trans (eq.trans (congrArg sphereVec v)))
-    rw [south _ hi, north _ hi] at eo; change -roof (base q) = roof (base q) at eo
-    exact
-      (congrArg Pattern.sphere.surfacePt u).trans
-        ((on_seam _ (by linarith)).symm.trans
-          (congrArg Pattern.sphere.surfacePt v.symm))
-  · rw [u, v]
+    rw [← br] at v <;> rw [u, v] at eq ⊢
+  · exact sphereVec_seam _ (base_mem q) eq
+  · exact (sphereVec_seam _ (base_mem q) eq.symm).symm
 
 private lemma sphere_surj : Surjective toSphere := by
   intro p; have ha : gauge p.val > 0 := gauge_pos (ne_zero_of_mem_unit_sphere p)
@@ -323,11 +299,9 @@ private lemma cen_bound (t : I) : |cen t| ≤ 1 := by
   constructor <;> linarith [t.2.1, t.2.2]
 
 private lemma cen_end (t : I) : |cen t| = 1 ↔ t = 0 ∨ t = 1 := by
-  rw [abs_eq (by norm_num : 0 ≤ (1 : ℝ))]; unfold cen; constructor
-  · rintro (e | e)
-    · right; apply Subtype.ext; change t.val = 1; linarith
-    · left; apply Subtype.ext; change t.val = 0; linarith
-  · rintro (rfl | rfl) <;> norm_num
+  unfold cen
+  rw [abs_eq zero_le_one, ← Icc.coe_eq_zero, ← Icc.coe_eq_one]
+  grind only
 
 private lemma cen_inj : Injective cen := by
   intro x y h; unfold cen at h
@@ -343,16 +317,8 @@ private lemma peak_nonneg (q : Square) : 0 ≤ peak q :=
 
 private lemma peak_zero (q : Square) :
     peak q = 0 ↔ (q.1 = 0 ∨ q.1 = 1) ∨ (q.2 = 0 ∨ q.2 = 1) := by
-  constructor
-  · intro h; unfold peak at h
-    rcases max_cases |cen q.1| |cen q.2| with ⟨e, _⟩ | ⟨e, _⟩ <;> rw [e] at h
-    · exact .inl ((cen_end _).mp (by linarith))
-    · exact .inr ((cen_end _).mp (by linarith))
-  · intro h; change 1 - max _ _ = 0; apply sub_eq_zero.mpr; apply le_antisymm
-    · rcases h with u | v
-      · exact ((cen_end _).mpr u).symm.le.trans (le_max_left ..)
-      · exact ((cen_end _).mpr v).symm.le.trans (le_max_right ..)
-    · exact max_le (cen_bound _) (cen_bound _)
+  rw [peak, sub_eq_zero, eq_comm, max_eq_iff, ← cen_end, ← cen_end]
+  grind only [cen_bound q.1, cen_bound q.2]
 
 def planeVec : C(Square, V) :=
   ⟨fun q ↦ vec (cen q.1) (cen q.2) (peak q), by

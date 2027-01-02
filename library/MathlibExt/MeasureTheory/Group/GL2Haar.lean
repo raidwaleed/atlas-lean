@@ -48,9 +48,6 @@ public import Mathlib.LinearAlgebra.Matrix.Transvection
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Group
-import Mathlib.Tactic.Ring
 public import Mathlib.Topology.Algebra.Group.Units
 
 import MathlibExt.MeasureTheory.Measure.IsInvInvariant
@@ -122,58 +119,35 @@ omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2)
 private def W : GL (Fin 2) F := glOf !![(0 : F), 1; 1, 0] det_W
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
-private theorem T01_mul_T01 (c : F) : T01 c * T01 c = T01 (c + c) := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [Units.val_mul, T01, coe_glOf]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+private theorem T01_mul_T01 (c : F) : T01 c * T01 c = T01 (c + c) :=
+  Units.ext (by simp [T01])
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
-private theorem T10_mul_T10 (c : F) : T10 c * T10 c = T10 (c + c) := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [Units.val_mul, T10, coe_glOf]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+private theorem T10_mul_T10 (c : F) : T10 c * T10 c = T10 (c + c) :=
+  Units.ext (by simp [T10])
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
-private theorem T01_zero : T01 (0 : F) = 1 := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [T01, coe_glOf, Units.val_one]
-  fin_cases i <;> fin_cases j <;> simp
+private theorem T01_zero : T01 (0 : F) = 1 :=
+  Units.ext Matrix.one_fin_two.symm
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
-private theorem T10_zero : T10 (0 : F) = 1 := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [T10, coe_glOf, Units.val_one]
-  fin_cases i <;> fin_cases j <;> simp
+private theorem T10_zero : T10 (0 : F) = 1 :=
+  Units.ext Matrix.one_fin_two.symm
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
 private theorem Dg_mul_T01 (h2 : (2 : F) ≠ 0) (c : F) :
-    Dg h2 one_ne_zero * T01 c = T01 (c + c) * Dg h2 one_ne_zero := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [Units.val_mul, T01, Dg, coe_glOf]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  ring
+    Dg h2 one_ne_zero * T01 c = T01 (c + c) * Dg h2 one_ne_zero :=
+  Units.ext (by simp [T01, Dg, two_mul])
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
 private theorem Dg_mul_T10 (h2 : (2 : F) ≠ 0) (c : F) :
-    Dg one_ne_zero h2 * T10 c = T10 (c + c) * Dg one_ne_zero h2 := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [Units.val_mul, T10, Dg, coe_glOf]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-  ring
+    Dg one_ne_zero h2 * T10 c = T10 (c + c) * Dg one_ne_zero h2 :=
+  Units.ext (by simp [T10, Dg, two_mul])
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
 private theorem W_mul_Dg {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) :
-    W * Dg ha hb = Dg hb ha * W := by
-  apply Matrix.GeneralLinearGroup.ext
-  intro i j
-  simp only [Units.val_mul, W, Dg, coe_glOf]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
+    W * Dg ha hb = Dg hb ha * W :=
+  Units.ext (by simp [W, Dg])
 
 omit [TopologicalSpace F] [IsTopologicalRing F] [LocallyCompactSpace (GL (Fin 2) F)] in
 private theorem Dg_mul_Dg_comm {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) (g : GL (Fin 2) F) :
@@ -207,49 +181,36 @@ private theorem mc_eq_one_of_forall_comm {z : GL (Fin 2) F}
   have : BorelSpace (GL (Fin 2) F) := ⟨rfl⟩
   change modularCharacterFun z = 1
   rw [modularCharacterFun_eq_haarScalarFactor haar z]
-  have hfun : (fun x : GL (Fin 2) F => x * z) = fun x => z * x := funext fun x => hz x
-  have h1 : Measure.map (fun x : GL (Fin 2) F => x * z) haar = haar := by
-    rw [hfun]
+  have hmap : Measure.map (· * z) haar = haar := by
+    rw [funext hz]
     exact map_mul_left_eq_self haar z
-  have hfin : IsFiniteMeasureOnCompacts
-      (Measure.map (fun x : GL (Fin 2) F => x * z) haar) :=
-    IsFiniteMeasureOnCompacts.map haar (Homeomorph.mulRight z)
-  have key : ∀ (μ' : Measure (GL (Fin 2) F)) [IsFiniteMeasureOnCompacts μ']
-      [IsMulLeftInvariant μ'],
-      μ' = haar → haarScalarFactor μ' haar = 1 := by
-    intro μ' _ _ h
-    subst h
-    exact haarScalarFactor_self _
-  exact key _ h1
+  simp only [hmap, haarScalarFactor_self]
 
 private theorem nnreal_eq_one_of_mul_self_eq_one {a : ℝ≥0} (h : a * a = 1) : a = 1 := by
-  have h' : (a : ℝ) * a = 1 := by exact_mod_cast h
-  have ha : (0 : ℝ) ≤ a := a.coe_nonneg
-  have : (a : ℝ) = 1 := by nlinarith
-  exact_mod_cast this
+  rwa [← pow_eq_one_iff_of_nonneg (show 0 ≤ a from zero_le) two_ne_zero, sq]
 
 private theorem nnreal_eq_one_of_mul_self_eq_self {a : ℝ≥0} (ha : a ≠ 0) (h : a * a = a) :
-    a = 1 := by
-  have h2 : a * a = 1 * a := by rw [one_mul]; exact h
-  exact mul_right_cancel₀ ha h2
+    a = 1 :=
+  (mul_eq_right₀ ha).mp h
 
-private theorem mc_T01 (c : F) : mc (T01 c) = 1 := by
+/-- Over a field with continuous ring operations and locally compact `GL (2, F)`,
+`T c` has modular character one if `T 0 = 1`, its square is `T (c + c)`, and
+outside characteristic two it is conjugate to that square. -/
+private theorem mc_of_doubling (T : F → GL (Fin 2) F) (c : F) (h0 : T 0 = 1)
+    (hsq : T c * T c = T (c + c))
+    (hconj : (2 : F) ≠ 0 → ∃ d, d * T c = T (c + c) * d) : mc (T c) = 1 := by
   by_cases h2 : (2 : F) = 0
-  · have hcc : c + c = 0 := by rw [← two_mul, h2, zero_mul]
-    apply nnreal_eq_one_of_mul_self_eq_one
-    rw [← map_mul, T01_mul_T01, hcc, T01_zero, map_one]
-  · apply nnreal_eq_one_of_mul_self_eq_self (mc_pos _).ne'
-    rw [← map_mul, T01_mul_T01]
-    exact (mc_eq_of_mul_eq_mul (Dg_mul_T01 h2 c)).symm
+  · apply nnreal_eq_one_of_mul_self_eq_one
+    rw [← map_mul, hsq, ← two_mul, h2, zero_mul, h0, map_one]
+  · obtain ⟨d, hd⟩ := hconj h2
+    apply nnreal_eq_one_of_mul_self_eq_self (mc_pos _).ne'
+    rw [← map_mul, hsq, mc_eq_of_mul_eq_mul hd]
 
-private theorem mc_T10 (c : F) : mc (T10 c) = 1 := by
-  by_cases h2 : (2 : F) = 0
-  · have hcc : c + c = 0 := by rw [← two_mul, h2, zero_mul]
-    apply nnreal_eq_one_of_mul_self_eq_one
-    rw [← map_mul, T10_mul_T10, hcc, T10_zero, map_one]
-  · apply nnreal_eq_one_of_mul_self_eq_self (mc_pos _).ne'
-    rw [← map_mul, T10_mul_T10]
-    exact (mc_eq_of_mul_eq_mul (Dg_mul_T10 h2 c)).symm
+private theorem mc_T01 (c : F) : mc (T01 c) = 1 :=
+  mc_of_doubling T01 c T01_zero (T01_mul_T01 c) fun h2 => ⟨_, Dg_mul_T01 h2 c⟩
+
+private theorem mc_T10 (c : F) : mc (T10 c) = 1 :=
+  mc_of_doubling T10 c T10_zero (T10_mul_T10 c) fun h2 => ⟨_, Dg_mul_T10 h2 c⟩
 
 private theorem mc_Dg {a b : F} (ha : a ≠ 0) (hb : b ≠ 0) : mc (Dg ha hb) = 1 := by
   apply nnreal_eq_one_of_mul_self_eq_one
@@ -314,22 +275,14 @@ private theorem modularCharacter_eq_one (g : GL (Fin 2) F) : modularCharacter g 
     mul_one] at hdet
   have hD0 : D 0 ≠ 0 := left_ne_zero_of_mul hdet
   have hD1 : D 1 ≠ 0 := right_ne_zero_of_mul hdet
-  have hdiag : glOf (Matrix.diagonal D) (by
-      rw [Matrix.det_diagonal, Fin.prod_univ_two]; exact mul_ne_zero hD0 hD1) = Dg hD0 hD1 := by
-    apply Matrix.GeneralLinearGroup.ext
-    intro i j
-    simp only [coe_glOf, Dg]
-    fin_cases i <;> fin_cases j <;> simp
   have hgU : g = glOf (L.map Matrix.TransvectionStruct.toMatrix).prod
-      (det_prod_toMatrix_ne_zero L) *
-      glOf (Matrix.diagonal D) (by
-        rw [Matrix.det_diagonal, Fin.prod_univ_two]; exact mul_ne_zero hD0 hD1) *
+      (det_prod_toMatrix_ne_zero L) * Dg hD0 hD1 *
       glOf (L'.map Matrix.TransvectionStruct.toMatrix).prod (det_prod_toMatrix_ne_zero L') := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, coe_glOf, coe_glOf, coe_glOf]
+    rw [Matrix.diagonal_fin_two] at hg
     exact hg
   change mc g = 1
-  rw [hgU, map_mul, map_mul, mc_glOf_prod, mc_glOf_prod, hdiag, mc_Dg, one_mul, one_mul]
+  rw [hgU, map_mul, map_mul, mc_glOf_prod, mc_glOf_prod, mc_Dg, one_mul, one_mul]
 
 end GL2HaarAux
 

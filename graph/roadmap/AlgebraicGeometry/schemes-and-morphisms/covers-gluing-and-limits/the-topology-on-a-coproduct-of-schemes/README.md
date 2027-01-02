@@ -12,4 +12,4 @@ Each summand remains a separate open piece. This is the topological part of the 
 
 ## In Mathlib
 
-- [Closure under coproducts for a source-local property when the indexing functor preserves coproducts of that shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/LimitsOver.lean#L124 "AlgebraicGeometry.IsZariskiLocalAtSource.isClosedUnderColimitsOfShape_discrete")
+- [Closure under coproducts for a source-local property when the indexing functor preserves coproducts of that shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/LimitsOver.lean#L126 "AlgebraicGeometry.IsZariskiLocalAtSource.isClosedUnderColimitsOfShape_discrete")

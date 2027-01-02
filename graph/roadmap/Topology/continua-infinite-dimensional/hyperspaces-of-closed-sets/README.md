@@ -5,3 +5,6 @@ Spaces whose points are the closed or the compact subsets of a given space, with
 Mathematics Subject Classification (MSC2020): 54B20.
 
 - [Hyperspaces of closed sets: core results](core-results.md)
+- [Compactness of the Vietoris hyperspace of nonempty closed sets](compactness-of-the-vietoris-hyperspace.md)
+- [The Fell topology on closed subsets](fell-topology-on-closed-subsets.md)
+- [Kuratowski convergence and subsequences of closed sets](kuratowski-convergence-and-subsequences.md)

@@ -29,7 +29,8 @@ $$
 - [Bryant's apply operation](../../../propositional-logic/binary-decision-diagrams/reduced-ordered-binary-decision-diagrams-canonic/apply.md)
 - [Existential quantification of a diagram](../../../propositional-logic/binary-decision-diagrams/restriction-quantification-and-satisfying-paths/exists-var.md)
 - [Variable renaming of a binary decision diagram](../../../propositional-logic/binary-decision-diagrams/variable-renaming-of-a-bdd.md)
-- [BDD encoding of a finite Kripke structure](bdd-encoding-of-a-finite-kripke-structure.md)
+- [BDD encoding of a Kripke structure](bdd-encoding-of-a-finite-kripke-structure.md)
+- [Binary decision diagram representing a set](../../../propositional-logic/binary-decision-diagrams/set-represented-by-a-bdd.md)
 - [Symbolic BDD model checker for CTL](symbolic-bdd-ctl-model-checker.md)
 
 ## Proof depends on

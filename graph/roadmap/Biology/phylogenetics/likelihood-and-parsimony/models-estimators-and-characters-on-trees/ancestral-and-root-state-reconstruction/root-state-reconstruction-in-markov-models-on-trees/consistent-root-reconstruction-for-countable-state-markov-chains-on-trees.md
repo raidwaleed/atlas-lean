@@ -26,6 +26,12 @@ $$\Delta_\epsilon=\min_{i_1\ne i_2\in\Lambda_\epsilon}\|\mathbf{P}_{h^*}(i_1,\cd
 
 where total variation distance is the supremum of absolute probability differences over events. For $n_\epsilon=1$ take $\Delta_\epsilon=1$.
 
+## Proof sketch
+
+1. Sufficiency of (a): almost surely each leaf state lies in exactly one reachable set $\mathcal{D}_i$ with $\pi(i)>0$, so a single leaf identifies the root.
+2. Sufficiency of (b): for $0<s\le h^*$ pick one descendant leaf per truncated leaf ($m=|\partial T^k(s)|$), taking short leaves themselves and independently simulating continuations to height $h^*$. Mutations above depth $s$ are not ruled out. Instead, for $\delta>0$ a second-moment bound shows that, when the root state is $i$ (with jump rate $q_i$), with probability at least $1-(1-e^{-q_i s})/\delta^2 \ge 1 - q_i s/\delta^2$ the number of depth-$s$ points in state $i$ is within $\delta m$ of $p_{ii}(s)m \ge e^{-q_i s}m$, so all but a fraction of about $q_i s + \delta$ of the lineages carry the root state (Lemma 6). Conditional on the cut states, the leaves below the matching lineages are independent draws from the row $\mathbf{P}_{h^*-s}(i,\cdot)$, and a Hoeffding bound bounds each one-sided deviation of the empirical frequency of a fixed separating set among all $m$ leaves from its conditional mean by $\delta$ except with probability at most $\exp(-2\delta^2 m/(1+\delta))$ (Lemma 7); the total-variation separation of the rows of $\mathbf{P}_{h^*}$ then yields the test and the error bound (Proposition 3). A maximum-posterior estimator does at least as well as each such randomized test, simultaneously for all $s$; beyond $h^*$ the cut size is constant.
+3. Necessity: without the big bang condition, by nesting, the truncation at some positive depth stabilizes. Cut at a smaller depth $s>0$ before its first non-root vertex. If (a) fails, all these finitely many lineages can simultaneously occupy a common reachable state under either of two supported roots, with fixed positive probabilities. Given the cut states, descendants cannot resolve this ambiguity.
+
 ## Remarks
 
 The source's claims beyond the statement above.

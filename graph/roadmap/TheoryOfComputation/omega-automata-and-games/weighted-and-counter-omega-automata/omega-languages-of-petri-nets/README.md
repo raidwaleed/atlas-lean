@@ -13,5 +13,6 @@ Infinite-word languages accepted by Petri nets, viewed as real-time Büchi autom
 - [The block coding of a one-counter language, joined with the exceptional language, is accepted with four blind counters](four-blind-counter-image-of-a-one-counter-language.md)
 - [Block coding is bijective onto its image and avoids the exceptional language](block-coding-is-bijective-onto-its-image-and-avoids-the-exceptional-language.md)
 - [Order reflection by adjoining the exceptional language](order-reflection-by-adjoining-the-exceptional-language.md)
+- [Accepting runs of real-time counter automata coded by functions](accepting-runs-of-counter-automata-coded-by-functions.md)
 - [Inclusion and equality of blind-counter ω-languages lie in Π¹₂](inclusion-of-blind-counter-languages-is-pi12.md)
 - [Inclusion and equivalence of Petri net ω-languages are Π¹₂-complete](inclusion-and-equivalence-of-petri-net-omega-languages-are-complete.md)

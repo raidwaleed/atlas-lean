@@ -1,9 +1,10 @@
 # Certainty of a Boolean query under primary keys
 
-Fix a database schema with one primary key per relation name, with facts, databases and repairs as in
-[Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md). A Boolean query $q$ assigns true
-or false to every database over the schema and is closed under isomorphism; write $db \models q$, and say that $db$
-satisfies $q$, when $q$ assigns true to $db$.
+Fix a database schema with one primary key per relation name, with facts and databases as in
+[Databases with primary keys](databases-with-primary-keys.md), and write $\mathrm{rset}(db)$ for the set of the
+[repairs](blocks-and-repairs-under-primary-keys.md) of a database $db$. A Boolean query $q$ assigns true or false to
+every database over the schema and is closed under isomorphism; write $db \models q$, and say that $db$ satisfies $q$,
+when $q$ assigns true to $db$.
 
 For a Boolean query $q$, $\mathrm{CERTAINTY}(q)$ is the decision problem whose input is a database $db$, which may
 violate its primary keys, and which asks whether every repair $r$ of $db$ satisfies $q$:
@@ -17,7 +18,8 @@ complexity is measured in the size of $db$ alone (data complexity).
 
 ## Depends on
 
-- [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
+- [Databases with primary keys](databases-with-primary-keys.md)
+- [Repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
 
 ## Proof depends on
 

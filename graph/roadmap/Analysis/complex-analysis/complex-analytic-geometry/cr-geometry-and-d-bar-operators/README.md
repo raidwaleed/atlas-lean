@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): classes 32V, 32W.
 
 - [CR structures and CR manifolds](cr-structures/README.md)
 - [Filling CR manifolds by complex analytic varieties](cr-manifolds-as-boundaries/README.md)
-- [Kohn Laplacian and other analysis on CR manifolds](kohn-laplacian-and-other-analysis-on-cr/README.md)
+- [Function spaces, sub-Laplacians and sharp inequalities on CR manifolds](kohn-laplacian-and-other-analysis-on-cr/README.md)
 - [Embedding abstract CR manifolds in complex space](embedding-abstract-cr-manifolds-in-complex-space/README.md)
 - [Finite type and minimality of CR manifolds](finite-type-and-minimality/README.md)
 - [Totally real and Levi-flat submanifolds of complex space](totally-real-and-levi-flat-submanifolds/README.md)

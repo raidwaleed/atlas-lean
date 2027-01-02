@@ -14,14 +14,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Harsanyi's aggregation theorem: social expected utility is affine in individual expected utilities under Pareto indifference
-2. Mongin's impossibility of aggregating both beliefs and tastes under the Pareto principle
-3. Chichilnisky–Heal topological obstruction to continuous anonymous unanimous aggregation for every population size on a noncontractible connected finite complex
-4. On a finite tree with an odd number of voters at vertices who prefer nearer alternatives, the median of their locations is a Condorcet winner
-5. McConway's characterisation of linear opinion pools by marginalisation
-6. Anonymity, unanimity and linearity force arithmetic averaging of real-valued opinion vectors
+- Harsanyi's aggregation theorem: social expected utility is affine in individual expected utilities under Pareto indifference: [Harsanyi's utilitarian aggregation theorem](welfare-and-rights-aggregation/harsanyi-utilitarian-aggregation-theorem.md)
+- Mongin's impossibility of aggregating both beliefs and tastes under the Pareto principle: [Mongin's consistent Bayesian aggregation impossibility](../proportional-representation-and-distortion/welfare-inequality-and-population-ethics/mongin-bayesian-aggregation.md), for finitely many states and consequences, all lottery acts, the strong Pareto principle, individual beliefs that are not all equal, and individual utilities that are linearly independent modulo constants
+- On a finite tree with an odd number of voters at vertices who prefer nearer alternatives, the median of their locations is a Condorcet winner: [On a finite tree with an odd number of voters at vertices who prefer nearer vertices, the median vertex is a Condorcet winner](median-vertex-of-a-tree-is-a-condorcet-winner.md)
+- McConway's characterisation of linear opinion pools by marginalisation: [McConway's characterization of linear opinion pools by marginalization and zero preservation on at least three outcomes](mcconway-characterization-of-linear-opinion-pools.md), for a finite set of outcomes
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Chichilnisky–Heal topological obstruction to continuous anonymous unanimous aggregation for every population size on a noncontractible connected finite complex; a part, a special case or a related result is on [Chichilnisky's topological impossibility theorem](../voting-rules-and-majority-relations/spatial-and-topological-social-choice/chichilnisky-topological-impossibility.md)
+2. Anonymity, unanimity and linearity force arithmetic averaging of real-valued opinion vectors
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

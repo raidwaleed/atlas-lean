@@ -2,6 +2,9 @@
 
 Two-, three- and four-square theorems, Jacobi-type counts, Gaussian and Hurwitz integer methods, x²+2y² and similar representations.
 
+Mathematics Subject Classification (MSC2020): 11E25.
+
+- [Sums of squares: core results](sums-of-squares-core-results.md)
 - [Geometric sums as sums of two squares](geometric-sums-as-sums-of-two-squares/README.md)
 - [Representation numbers of sums of squares](representation-numbers-of-sums-of-squares/README.md)
 - [Jacobi's two-square theorem](jacobi-s-two-square-theorem/README.md)
@@ -9,6 +12,9 @@ Two-, three- and four-square theorems, Jacobi-type counts, Gaussian and Hurwitz 
 - [Representations by x² + 2y²](representations-by-x-2y/README.md)
 - [Sums of four squares via Hurwitz continued fractions](sums-of-four-squares-via-hurwitz-continued-fract/README.md)
 - [Lagrange's four-square theorem](lagrange-four-square-theorem.md)
+- [Jacobi's formula for sums of six squares](jacobi-six-square-formula.md)
+- [Jacobi's formula for sums of eight squares](jacobi-eight-square-formula.md)
+- [Sprague's theorem on sums of distinct squares](sprague-theorem-on-distinct-squares.md)
 - [Sums of three squares](sums-of-three-squares/README.md)
 - [Sums of two squares via the Stern–Brocot tree](sums-of-two-squares-via-the-stern-brocot-tree/README.md)
 - [Landau–Ramanujan theorem](landau-ramanujan-asymptotic.md)

@@ -11,8 +11,12 @@ induction from $\pi_E$ at almost all finite places of $F$.
 
 ## Expansion
 
-Separate the inert-place conditions for a Galois-stable cuspidal $\pi_E$ and a non-stable one
-(Chapter 3, (6.4) and (6.6), respectively) from the extension to unitary cuspidal data on a Levi.
+At an unramified inert place write $A$ for the entries of the parameter over $E$ and $B$ for those of the proposed induction over $F$. Keep the following local inputs separate:
+
+- For a Galois-stable cuspidal input, identify the parameter $T$ of a descent with $T^{[\ell]}=A$ and the parameters of its twists with $\zeta^j T$ for $0\le j<\ell$.
+- For a non-stable cuspidal input, identify the self-twist with $\zeta B=B$ and the parameter of the lift with $\ell$ copies of $A$ in $B^{[\ell]}$.
+
+Here the brackets denote entrywise powers and $\zeta$ is a primitive $\ell$th root of unity. Check these identifications against Arthur and Clozel, Chapter 3, (6.4) and (6.6), respectively (not read; unverified). For unitary cuspidal data on a Levi, separately justify the concatenation of the unramified parameters of the blocks under normalized induction.
 
 ## Depends on
 
@@ -22,6 +26,8 @@ Separate the inert-place conditions for a Galois-stable cuspidal $\pi_E$ and a n
 ## Proof depends on
 
 - [Weak lifting and descent in prime degree](weak-lifting-and-descent.md), parts (d) and (e) for the two constructions
+- [Weak base change for GLₙ](weak-base-change.md), for entrywise powers at inert places
+- [A multiplicity criterion for the inert induction parameter](inert-parameter-multiplicities.md), for the inert parameter in the presence of a self-twist
 - [Jacquet–Shalika classification of automorphic representations of GLₙ](../jacquet-shalika-classification.md), for determination by almost all Hecke parameters in this class
 
 ## Sources

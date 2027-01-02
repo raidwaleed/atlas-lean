@@ -35,7 +35,7 @@ example : gateRecords scaled.program = [(0, (false, 0), 0, 0), (5, (true, 2), 0,
 
 example : acitDecision (circuitCode shared) = true := by
   rw [acitDecision_circuitCode]
-  change MvPolynomial.X 0 - MvPolynomial.X 0 = _
+  change (MvPolynomial.X 0 - MvPolynomial.X 0 : MvPolynomial (Fin 1) ℤ) = 0
   exact sub_self _
 
 /-- The shared circuit is a yes-instance of ACIT but no instance of AFIT. -/
@@ -46,7 +46,7 @@ example : afitDecision (circuitCode shared) = false := by
 
 example : acitDecision (circuitCode scaled) = false := by
   rw [← Bool.not_eq_true, acitDecision_circuitCode]
-  change ¬ MvPolynomial.C (-2) * MvPolynomial.X 0 = _
+  change ¬ (MvPolynomial.C (-2) * MvPolynomial.X 0 : MvPolynomial (Fin 1) ℤ) = 0
   simp
 
 /-- The empty bitstring describes no circuit. -/

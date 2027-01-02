@@ -21,5 +21,6 @@ numbers; and it chooses a non-Weierstrass point among them.
 - [Belyi degree](belyi-degree.md)
 - [Base change to an algebraic closure](over-algebraic-closure.md)
 - [Belyi's theorem](belyi-s-theorem-proof/README.md)
-- [Belyi covers of the modular curve $X(2)$ and their cusp charts](belyi-cover-of-x2.md)
+- [The modular curve $X(2)$ and its cusp discs](modular-curve-x2-and-its-cusp-discs.md)
+- [Belyi covers of the modular curve $X(2)$ and their cusp charts](belyi-covers-of-x2-and-their-cusp-charts.md)
 - [Javanpeykar's bound for the Faltings height of a Belyi curve](javanpeykar-faltings-height-bound.md)

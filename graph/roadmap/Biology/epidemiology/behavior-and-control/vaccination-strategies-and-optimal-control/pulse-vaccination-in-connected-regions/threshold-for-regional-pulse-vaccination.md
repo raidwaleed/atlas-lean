@@ -36,6 +36,12 @@ Then a good expansion gives pages for:
 - the attraction to the disease-free periodic orbit for $R_e<1$, by comparison with this linear system;
 - the uniform persistence for $R_e>1$, by uniform persistence theory for the Poincaré map.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+In the source's terms the threshold theorem is this (Theorem 1, Proposition 2 and Theorems 3 and 4; the points under Expansion are still to be compared). Solutions exist, are unique and non-negative, and are ultimately uniformly bounded. The disease-free subsystem has a unique globally asymptotically stable $\tau$-periodic solution $\overline S(t)$. Let $R_e$ be the spectral radius of the next-generation operator of the infected subsystem linearized along $\overline S(t)$. If $R_e<1$ the disease-free periodic orbit is globally attracting; if $R_e>1$ and the source's (A1) holds (the matrix $M(\theta)$ of the linearized infected subsystem is irreducible for some $\theta\in[0,\tau)$), the disease is uniformly persistent: there is $\delta>0$ with $\liminf_{t\to\infty}I_i(t)>\delta$ for all $i$ whenever $\beta_{ij}I_j(0)>0$ or $\epsilon_{ij}G_j(0)>0$ for some $1\le i,j\le N$.
+
 ## Sources
 
 - Cameron Browne, Robert Smith?, Lydia Bourouiba, "From regional pulse vaccination to global disease eradication: insights from a mathematical model of Poliomyelitis", Journal of Mathematical Biology 71(1) (2015), 215–253, <https://doi.org/10.1007/s00285-014-0810-y>; arXiv version (2013), <https://doi.org/10.48550/arXiv.1309.0265>, to which the locators refer: Section 2 (Theorem 1), Section 4 (reproduction number) and Section 5 (Theorems 3 and 4).

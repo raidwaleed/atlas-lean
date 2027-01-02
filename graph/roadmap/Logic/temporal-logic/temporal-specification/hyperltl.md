@@ -12,12 +12,6 @@ transition relation $s' \in \delta(s)$ and total (every state has at least one $
 with $s_{i+1} \in \delta(s_i)$. A closed HyperLTL formula therefore denotes a [hyperproperty](hyperproperty.md). For example, writing $\pi =_L \pi'$ for $\mathbf G \bigwedge_{a \in L} (a_\pi \leftrightarrow a_{\pi'})$ over a finite set $L$ of low
 propositions, observational determinism is $\forall\pi.\forall\pi'.\ \pi[0] =_{L_{\mathrm{in}}} \pi'[0] \to \pi =_{L_{\mathrm{out}}} \pi'$.
 
-## Depends on
-
-- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
-- [Hyperproperty](hyperproperty.md)
-- [Kripke structures with initial states](kripke-structures-with-initial-states.md)
-
 ## Sources
 
 - M. R. Clarkson, B. Finkbeiner, M. Koleini, K. K. Micinski, M. N. Rabe and C. Sánchez, "Temporal logics for hyperproperties", *Principles of Security and Trust (POST 2014)*, Lecture Notes in Computer Science 8414, Springer, 2014, pp. 265–284, extended version arXiv:1401.4492, <https://arxiv.org/abs/1401.4492>: Section 2 (syntax, semantics and Kripke structures) and Section 3 (the sugar $\pi =_P \pi'$ and observational determinism).

@@ -13,14 +13,12 @@ Let $F$ be a field and let $f\in F[X]$ be a nonconstant separable polynomial: $f
 
 ## Proof depends on
 
-None.
+- [Two factors of a separable polynomial have no common root](../../../../extensions-and-closure/separable-and-purely-inseparable-extensions/separable-polynomials-over-a-commutative-semirin/factors-of-a-separable-polynomial-have-no-common-root.md)
+- [The Galois action on the roots of a polynomial keeps the roots at which a base-field polynomial vanishes](galois-action-preserves-roots-of-polynomials-over-the-base.md)
 
 ## Expansion
 
-A good expansion first compares the statement with the proposition cited below, which is for the splitting field. It then states separately:
-
-- that two factors of a separable polynomial have no common root in an extension;
-- that the action of the Galois group on the roots in $E$ sends roots of a polynomial over $F$ to roots of the same polynomial.
+The two steps of the proof have pages, listed above: two factors of a separable polynomial have no common root in an extension, and the action of the Galois group on the roots of $f$ in $E$ keeps the roots of $f$ at which a polynomial over $F$ vanishes. No further steps need pages. It remains to compare the statement with the proposition cited below, which is for the splitting field.
 
 ## Related results
 

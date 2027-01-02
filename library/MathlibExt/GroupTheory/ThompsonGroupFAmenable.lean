@@ -337,8 +337,6 @@ private theorem movable_nest_nest {a b b' : ℕ} (h : b + 2 ≤ b') :
 /-- The children of the root: the cones `1^(2 * i + 1) 0`, any two of which are separated. -/
 private def child (i n : ℕ) : ℕ := unit (2 * i) n
 
-private theorem child_child (i j n : ℕ) : child i (child j n) = nest (2 * i) (2 * j + 1) n := rfl
-
 private theorem child_injective (i : ℕ) : Function.Injective (child i) := by
   have h₀ : Function.Injective zeroCone := fun a b h => by simp only [zeroCone] at h; omega
   have h₁ : Function.Injective oneCone := fun a b h => by simp only [oneCone] at h; omega

@@ -1,4 +1,4 @@
-# Generic identifiability of latent class models with fixed positive class proportions
+# Generic identifiability of latent class models with fixed positive class proportions under a size condition
 
 Let $\mathcal M(r; k_1, \dots, k_p)$ be a latent class model with $p \ge 3$ observed variables, and let $S_1 \sqcup S_2 \sqcup S_3$ be a partition of the observed variables into three nonempty parts with $\kappa_t = \prod_{j \in S_t} k_j$ and
 

@@ -36,3 +36,4 @@ The gap condition restricts only the two endpoints of a walk, not its intermedia
 - D. G. Larman, "Paths on polytopes", *Proceedings of the London Mathematical Society* (3) 20 (1970), 161–178, <https://doi.org/10.1112/plms/s3-20.1.161>. Reference 35 in the same account.
 - D. Barnette, "An upper bound for the diameter of a polytope", *Discrete Mathematics* 10 (1974), 9–13, <https://doi.org/10.1016/0012-365X(74)90016-8>. Reference 3 in the same account.
 - OpenAI, "Superpolynomial graph diameter of simple polytopes", preprint, November 24, 2026, abstract and Theorem 1.1 (Section 1), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

@@ -70,65 +70,28 @@ private abbrev Algebra := Antisymmetrization Formula (· ≤ ·)
 
 private def q (a : Formula) : Algebra := toAntisymmetrization (· ≤ ·) a
 
-private noncomputable def rep (a : Algebra) : Formula := ofAntisymmetrization (· ≤ ·) a
-
-private theorem q_rep (a : Algebra) : q (rep a) = a :=
-  toAntisymmetrization_ofAntisymmetrization (· ≤ ·) a
-
 private theorem q_le {a b : Formula} : q a ≤ q b ↔ BasicDerives (a ⟶ b) :=
   toAntisymmetrization_le_toAntisymmetrization_iff
 
-private theorem rep_q (a : Formula) :
-    BasicDerives (rep (q a) ⟶ a) ∧ BasicDerives (a ⟶ rep (q a)) := by
-  have h := q_rep (q a)
-  exact ⟨q_le.1 (le_of_eq h), q_le.1 (le_of_eq h.symm)⟩
+/-- A binary operation on formulas that is monotone in both arguments for B⁺ entailment
+induces a binary operation on equivalence classes under mutual entailment. -/
+private def liftMonotone₂ (f : Formula → Formula → Formula)
+    (hf : ∀ {a b c d : Formula}, a ≤ c → b ≤ d → f a b ≤ f c d) : Algebra → Algebra → Algebra :=
+  Quotient.map₂' f fun _ _ h _ _ k => ⟨hf h.1 k.1, hf h.2 k.2⟩
 
-private noncomputable instance algebraInf : Min Algebra := ⟨fun a b => q (rep a ⋏ rep b)⟩
-private noncomputable instance algebraSup : Max Algebra := ⟨fun a b => q (rep a ⋎ rep b)⟩
+private instance algebraLattice : Lattice Algebra where
+  inf := liftMonotone₂ Formula.conj meet_mono
+  sup := liftMonotone₂ Formula.disj join_mono
+  inf_le_left a b := Quotient.inductionOn₂' a b projection₁
+  inf_le_right a b := Quotient.inductionOn₂' a b projection₂
+  le_inf a b c := Quotient.inductionOn₃' a b c fun _ _ _ => meet_intro
+  le_sup_left a b := Quotient.inductionOn₂' a b injection₁
+  le_sup_right a b := Quotient.inductionOn₂' a b injection₂
+  sup_le a b c := Quotient.inductionOn₃' a b c fun _ _ _ => join_elim
 
-private theorem q_meet (a b : Formula) : q (a ⋏ b) = q a ⊓ q b := by
-  apply le_antisymm
-  · exact q_le.2 (meet_mono (rep_q a).2 (rep_q b).2)
-  · exact q_le.2 (meet_mono (rep_q a).1 (rep_q b).1)
-
-private theorem q_join (a b : Formula) : q (a ⋎ b) = q a ⊔ q b := by
-  apply le_antisymm
-  · exact q_le.2 (join_mono (rep_q a).2 (rep_q b).2)
-  · exact q_le.2 (join_mono (rep_q a).1 (rep_q b).1)
-
-private theorem rep_le {a b : Algebra} (h : a ≤ b) : BasicDerives (rep a ⟶ rep b) :=
-  q_le.1 (by simpa only [q_rep] using h)
-
-private noncomputable instance algebraLattice : Lattice Algebra where
-  inf a b := q (rep a ⋏ rep b)
-  sup a b := q (rep a ⋎ rep b)
-  inf_le_left a b := by
-    change q (rep a ⋏ rep b) ≤ a
-    exact (q_le.2 (projection₁ _ _)).trans (le_of_eq (q_rep a))
-  inf_le_right a b := by
-    change q (rep a ⋏ rep b) ≤ b
-    exact (q_le.2 (projection₂ _ _)).trans (le_of_eq (q_rep b))
-  le_inf a b c h k := by
-    change a ≤ q (rep b ⋏ rep c)
-    exact (le_of_eq (q_rep a).symm).trans (q_le.2 (meet_intro (rep_le h) (rep_le k)))
-  le_sup_left a b := by
-    change a ≤ q (rep a ⋎ rep b)
-    exact (le_of_eq (q_rep a).symm).trans (q_le.2 (injection₁ _ _))
-  le_sup_right a b := by
-    change b ≤ q (rep a ⋎ rep b)
-    exact (le_of_eq (q_rep b).symm).trans (q_le.2 (injection₂ _ _))
-  sup_le a b c h k := by
-    change q (rep a ⋎ rep b) ≤ c
-    exact (q_le.2 (join_elim (rep_le h) (rep_le k))).trans (le_of_eq (q_rep c))
-
-private noncomputable instance algebraDistribLattice : DistribLattice Algebra :=
-  .ofInfSupLe fun a b c => by
-    induction a using Antisymmetrization.induction_on with | _ a =>
-    induction b using Antisymmetrization.induction_on with | _ b =>
-    induction c using Antisymmetrization.induction_on with | _ c =>
-    change q a ⊓ (q b ⊔ q c) ≤ (q a ⊓ q b) ⊔ (q a ⊓ q c)
-    rw [← q_join, ← q_meet, ← q_meet, ← q_meet, ← q_join]
-    exact q_le.2 (.ax .distrib trivial a b c)
+private instance algebraDistribLattice : DistribLattice Algebra :=
+  .ofInfSupLe fun a b c => Quotient.inductionOn₃' a b c fun x y z =>
+    BasicDerives.ax .distrib trivial x y z
 
 private structure Theory where
   carrier : Set Algebra
@@ -143,14 +106,12 @@ private theorem Theory.mono (x : Theory) {a b : Formula} (h : BasicDerives (a �
 
 private theorem Theory.conj (x : Theory) (a b : Formula) :
     x.has (a ⋏ b) ↔ x.has a ∧ x.has b := by
-  change q (a ⋏ b) ∈ x.carrier ↔ q a ∈ x.carrier ∧ q b ∈ x.carrier
-  rw [q_meet]
+  change q a ⊓ q b ∈ x.carrier ↔ q a ∈ x.carrier ∧ q b ∈ x.carrier
   exact ⟨fun h => ⟨x.up inf_le_left h, x.up inf_le_right h⟩, fun h => x.meet h.1 h.2⟩
 
 private theorem Theory.disj (x : Theory) (a b : Formula) :
     x.has (a ⋎ b) ↔ x.has a ∨ x.has b := by
-  change q (a ⋎ b) ∈ x.carrier ↔ q a ∈ x.carrier ∨ q b ∈ x.carrier
-  rw [q_join]
+  change q a ⊔ q b ∈ x.carrier ↔ q a ∈ x.carrier ∨ q b ∈ x.carrier
   exact ⟨x.prime, fun h => h.elim (x.up le_sup_left) (x.up le_sup_right)⟩
 
 private theorem separate (G I : Set Algebra)
@@ -200,14 +161,14 @@ private theorem theorem_q (a : Formula) : q a ∈ theorems ↔ BasicDerives a :=
 private theorem theorems_up {a b : Algebra} (h : a ≤ b) (ha : a ∈ theorems) :
     b ∈ theorems := by
   obtain ⟨c, hc, rfl⟩ := ha
-  refine ⟨rep b, .mp hc (q_le.1 ?_), q_rep b⟩
-  simpa only [q_rep] using h
+  induction b using Antisymmetrization.induction_on with | _ b =>
+  exact ⟨b, .mp hc (q_le.1 h), rfl⟩
 
 private theorem theorems_meet {a b : Algebra} (ha : a ∈ theorems) (hb : b ∈ theorems) :
     a ⊓ b ∈ theorems := by
   obtain ⟨c, hc, rfl⟩ := ha
   obtain ⟨d, hd, rfl⟩ := hb
-  exact ⟨c ⋏ d, .adj hc hd, q_meet c d⟩
+  exact ⟨c ⋏ d, .adj hc hd, rfl⟩
 
 private def relation (x y z : Theory) : Prop :=
   ∀ a b, x.has (a ⟶ b) → y.has a → z.has b
@@ -250,8 +211,8 @@ private def canonicalData : FrameData Theory where
 private theorem below_iff (x y : Theory) : canonicalData.below x y ↔ x.carrier ⊆ y.carrier := by
   constructor
   · rintro ⟨n, hn, hr⟩ u hu
-    rw [← q_rep u] at hu ⊢
-    exact hr _ _ (hn ((theorem_q _).2 (identity _))) hu
+    induction u using Antisymmetrization.induction_on with | _ a =>
+    exact hr a a (hn ((theorem_q _).2 (identity a))) hu
   · intro h
     obtain ⟨n, hn, hr⟩ := normal_refl x
     exact ⟨n, hn, fun a b hab ha => h (hr a b hab ha)⟩
@@ -285,9 +246,7 @@ private theorem antecedents_join (x : Theory) (b : Formula) {u v : Algebra}
     (hu : u ∈ antecedents x b) (hv : v ∈ antecedents x b) : u ⊔ v ∈ antecedents x b := by
   obtain ⟨a, ha, hu⟩ := hu
   obtain ⟨c, hc, hv⟩ := hv
-  refine ⟨a ⋎ c, x.mono (.ax .join trivial a c b) ((x.conj _ _).2 ⟨ha, hc⟩), ?_⟩
-  rw [q_join]
-  exact sup_le_sup hu hv
+  exact ⟨a ⋎ c, x.mono (.ax .join trivial a c b) ((x.conj _ _).2 ⟨ha, hc⟩), sup_le_sup hu hv⟩
 
 private def product (x y : Theory) : Set Algebra :=
   {u | ∃ a b, y.has a ∧ x.has (a ⟶ b) ∧ q b ≤ u}
@@ -303,10 +262,8 @@ private theorem product_meet (x y : Theory) {u v : Algebra} (hu : u ∈ product 
   obtain ⟨c, d, hc, hcd, hv⟩ := hv
   have h₁ := x.mono (arrow_mono (projection₁ a c) (identity b)) hab
   have h₂ := x.mono (arrow_mono (projection₂ a c) (identity d)) hcd
-  refine ⟨a ⋏ c, b ⋏ d, (y.conj _ _).2 ⟨ha, hc⟩,
-    x.mono (.ax .meet trivial (a ⋏ c) b d) ((x.conj _ _).2 ⟨h₁, h₂⟩), ?_⟩
-  rw [q_meet]
-  exact inf_le_inf hu hv
+  exact ⟨a ⋏ c, b ⋏ d, (y.conj _ _).2 ⟨ha, hc⟩,
+    x.mono (.ax .meet trivial (a ⋏ c) b d) ((x.conj _ _).2 ⟨h₁, h₂⟩), inf_le_inf hu hv⟩
 
 private theorem implication_witness (x : Theory) (a b : Formula) (h : ¬x.has (a ⟶ b)) :
     ∃ y z, relation x y z ∧ y.has a ∧ ¬z.has b := by

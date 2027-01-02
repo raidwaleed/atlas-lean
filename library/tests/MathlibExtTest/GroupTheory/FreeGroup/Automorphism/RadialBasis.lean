@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.NumberTheory.Real.GoldenRatio
-import MathlibExt.GroupTheory.FreeGroup.Automorphism.RadialBasis
+public import MathlibExt.GroupTheory.FreeGroup.Automorphism.RadialBasis
 
 /-!
 # Tests for the basis of [F₂, F₂] permuted up to conjugacy by the square of an automorphism
@@ -24,7 +24,8 @@ open scoped goldenRatio
 
 namespace MathlibExtTest.GroupTheory.FreeGroup.Automorphism.RadialBasis
 
-private abbrev F := FreeGroup (Fin 2)
+/-- The free group of rank two. -/
+public abbrev F := FreeGroup (Fin 2)
 
 -- The identity fixes the class of `a`, which is not trivial in the abelianization.
 example : ¬ ∀ m : ℕ, 0 < m → ∀ w, w⁻¹ * ((1 : MulAut F) ^ m) w ∈ commutator F →
@@ -36,8 +37,8 @@ example : ¬ ∀ m : ℕ, 0 < m → ∀ w, w⁻¹ * ((1 : MulAut F) ^ m) w ∈ c
   rw [FreeGroup.lift_apply_of] at h2
   exact one_ne_zero (ofAdd_eq_one.mp h2)
 
-/- The automorphism that sends `a` to `a * b` and `b` to `a`. -/
-private def fib : MulAut F := MonoidHom.toMulEquiv
+/-- The automorphism that sends `a` to `a * b` and `b` to `a`. -/
+public def fib : MulAut F := MonoidHom.toMulEquiv
   (lift ![of 0 * of 1, of 0]) (lift ![of 1, (of 1)⁻¹ * of 0])
   (FreeGroup.ext_hom _ _ fun i => by fin_cases i <;> simp)
   (FreeGroup.ext_hom _ _ fun i => by fin_cases i <;> simp)
@@ -56,7 +57,8 @@ private theorem χ_fib (m : ℕ) (w : F) : (χ ((fib ^ m) w)).toAdd = φ ^ m * (
   | zero => simp
   | succ m ih => rw [pow_succ', MulAut.mul_apply, h, ih, pow_succ', mul_assoc]
 
-private theorem fib_aperiodic (m : ℕ) (hm : 0 < m) (w : F)
+/-- No positive power of `fib` fixes modulo the commutator subgroup an element outside it. -/
+public theorem fib_aperiodic (m : ℕ) (hm : 0 < m) (w : F)
     (h : w⁻¹ * (fib ^ m) w ∈ commutator F) : w ∈ commutator F := by
   have h1 : (χ w).toAdd = 0 := by
     have h2 := MonoidHom.mem_ker.mp (Group.Abelianization.commutator_le_ker χ h)

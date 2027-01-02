@@ -6,6 +6,7 @@ Let $X$ be a Polish space and let $\mathcal U_X$ be its [universal σ-algebra](u
 
 - [Universal σ-algebra and universally measurable maps](universal-sigma-algebra.md)
 - [Suslin schemes and their nuclei](suslin-scheme-and-nucleus.md)
+- [The Suslin operation](suslin-operation.md)
 
 ## Proof depends on
 

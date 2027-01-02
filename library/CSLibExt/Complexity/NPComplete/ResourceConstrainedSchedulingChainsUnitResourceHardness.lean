@@ -28,6 +28,7 @@ import CSLibExt.Complexity.NPComplete.ThreeProcessorUnitJobShopSatDecPolyManyOne
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import Mathlib.Data.List.Flatten
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.Order.BigOperators.Group.Finset

@@ -81,14 +81,6 @@ used to define these objects. -/
 def_wanted native_determinant_degree_theory [CompactSpace M] [T2Space M] [SecondCountableTopology M]
     [ConnectedSpace M] (S : HolomorphicSmoothInclusionSource (n := n) (M := M)) : DeterminantDegreeTheory S
 
-/-- Every actual harmonic-kernel section maps through the native scalar unit to its original smooth section. -/
-def_wanted native_harmonic_kernel_smooth_extension {r : ℕ} (B : SmoothComplexBundle n M r)
-    (h : HermitianMetric B) (A : SmoothConnection B)
-    [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A] [KernelSheafCondition B h A]
-    [SectionCalculus B 0] [SmoothSectionMultiplication B] [SmoothBundleSheafCondition B]
-    (S : HolomorphicSmoothInclusionSource (n := n) (M := M))
-    (hh : IsPluriharmonic B h A) : KernelSmoothExtensionSource B h A S
-
 /-- The literal reconstruction from a holomorphic Higgs field satisfies the three actual extraction equations. -/
 theorem_wanted native_reconstructed_higgs_pluriharmonic {r : ℕ} (B : SmoothComplexBundle n M r)
     (h : HermitianMetric B) (H : HolomorphicHiggsField B)

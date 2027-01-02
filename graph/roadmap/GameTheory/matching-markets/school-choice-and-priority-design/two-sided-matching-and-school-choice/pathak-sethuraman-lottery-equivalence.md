@@ -9,7 +9,7 @@ When schools are indifferent among students, running top trading cycles with ind
 ## Expansion
 
 - Reduce to the house allocation problem by splitting each school into $q_s$ copies with identical student rankings.
-- Construct a probability-preserving correspondence, not a literal bijection of draws since the numbers of possible draws can differ, between the realizations of school-specific orders and single orders that maps each top trading cycles outcome to the same matching.
+- Construct a probability-preserving correspondence, not a literal bijection of draws since the numbers of possible draws can differ, between the realizations of school-specific orders and single orders that maps each top trading cycles outcome to the same matching. The theorem does give a bijection after padding. Let there be $n$ students and $m\ge1$ schools, and add to the single order $m-1$ further independent uniformly random orders that are not used. Then there are $(n!)^m$ equally likely draws on both sides. By the theorem each matching comes from equally many of them on both sides, so there is a bijection between the draws that preserves the matching.
 - Use the unified approach of Pathak and Sethuraman, through partitioned random priority and partitioned random endowment, to cover all intermediate lottery structures and conclude equality of the distributions.
 
 ## Depends on

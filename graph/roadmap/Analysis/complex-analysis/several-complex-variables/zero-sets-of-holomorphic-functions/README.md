@@ -1,5 +1,9 @@
 # Zero sets of holomorphic functions
 
+Mathematics Subject Classification (MSC2020): 32A60.
+
+- [Zero sets and divisors in several variables: core results](zero-sets-and-divisors-in-several-core-results.md)
+
 ## Density and connectedness of the complement of the zero set
 
 - [Local equations of pure codimension-one analytic germs](local-equations-of-hypersurface-germs/README.md)
@@ -54,6 +58,9 @@
 ## Regular points and dimension of analytic sets
 
 - [Regular points and dimension of complex analytic sets](regular-points-and-dimension/README.md)
+## Dependence on the ambient open set
+
+- [An ambient neighborhood for a local analytic variety](an-ambient-neighborhood-for-a-local-analytic-variety.md)
 
 ## Examples of local dimension
 

@@ -6,6 +6,12 @@ $$u(x,t)=\begin{cases}\sin(3x+t)+3\sin(3x-t),&x>|t|/3,\\\sin(3x+t),&t>0,\ -t/3<x
 
 For $t>0$ the field is continuous and classical in each open region, but its first derivatives jump at $x=\pm t/3$. For negative times the entire spatial domain lies in the first region.
 
+## Proof sketch
+
+The proof uses:
+
+- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): the value constraint differentiated along the wall and the spatial-derivative constraint force both profile derivatives to vanish at their negative arguments.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=84), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §2.6.1, worked Example 2.6.7, (2.6.28)–(2.6.32), p. 73, and (2.6.33)–(2.6.34), the piecewise solution and the figure on p. 74.

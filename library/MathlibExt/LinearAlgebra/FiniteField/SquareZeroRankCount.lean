@@ -68,7 +68,7 @@ private theorem sq_zero_iff (A : Matrix (Fin n) (Fin n) K) :
 private def matrixEndEquiv (r : ℕ) :
     {A : Matrix (Fin n) (Fin n) K // A ^ 2 = 0 ∧ A.rank = r} ≃
       {f : End K (Fin n → K) // f.range ≤ f.ker ∧ finrank K f.range = r} :=
-  toLinAlgEquiv'.toEquiv.subtypeEquiv fun A => (sq_zero_iff A).and Iff.rfl
+  toLinAlgEquiv'.toEquiv.subtypeEquiv fun A => (sq_zero_iff A).and (by rw [← Matrix.finrank_range_mulVecLin]; exact Iff.rfl)
 
 private def squareZeroRankFlagEquiv (K : Type*) [Field K] (n r : ℕ) :
     {A : Matrix (Fin n) (Fin n) K // A ^ 2 = 0 ∧ A.rank = r} ≃
@@ -83,6 +83,7 @@ private theorem feasible (A : Matrix (Fin n) (Fin n) K) (hz : A ^ 2 = 0) :
     Submodule.finrank_mono ((sq_zero_iff A).mp hz)
   have hsum := f.finrank_range_add_finrank_ker
   rw [finrank_fin_fun] at hsum
+  simp only [← Matrix.finrank_range_mulVecLin]
   change 2 * finrank K f.range ≤ n
   omega
 

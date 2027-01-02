@@ -46,18 +46,9 @@ namespace WantedExt.Biology.CancerGenomics.InducedResistanceDosingWanted
 private theorem ae_deriv_primitive {f : ℝ → ℝ}
     (hf : ∀ a b, IntervalIntegrable f volume a b) :
     ∀ᵐ t ∂volume, HasDerivAt (fun t => ∫ s in (0 : ℝ)..t, f s) (f t) t := by
-  have h (n : ℕ) := (hf (-(n : ℝ)) n).ae_hasDerivAt_integral
-  filter_upwards [ae_all_iff.mpr h] with t ht
-  obtain ⟨n, hn⟩ := exists_nat_gt |t|
-  have hnn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
-  have htn := ht n
-  rw [uIcc_of_le (show -(n : ℝ) ≤ n by linarith)] at htn
-  exact htn ⟨by linarith [neg_abs_le t], (le_abs_self t).trans hn.le⟩ 0
-    ⟨by linarith, hnn⟩
-
-private theorem intervalIntegral_zero_of_eqOn {f : ℝ → ℝ} {a b : ℝ}
-    (hf : ∀ t ∈ uIcc a b, f t = 0) : ∫ s in a..b, f s = 0 := by
-  rw [intervalIntegral.integral_congr (g := fun _ => 0) hf, intervalIntegral.integral_zero]
+  have h : LocallyIntegrable f := fun t =>
+    ⟨Ioc (t - 1) (t + 1), Ioc_mem_nhds (by linarith) (by linarith), (hf _ _).1⟩
+  filter_upwards [LocallyIntegrable.ae_hasDerivAt_integral h] with t ht using ht 0
 
 private theorem bounded_intervalIntegrable {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ}
     (hC : ∀ t, |f t| ≤ C) (a b : ℝ) : IntervalIntegrable f volume a b := by
@@ -99,43 +90,27 @@ private theorem exists_dose_perturbation {L m : ℝ → ℝ} {a b C M e η : ℝ
   have hHc : Continuous H := intervalIntegral.continuous_primitive ig 0
   have hg0 (t : ℝ) : 0 ≤ g t := mul_nonneg (exp_pos _).le (hm t).1
   have hg_zero (t : ℝ) (ht : t ∉ Ioo a b) : g t = 0 := by simp [g, hm0 t ht]
-  have hHmono : Monotone H := by
-    intro a d had
-    have h := intervalIntegral.integral_nonneg (μ := volume) (f := g) had (fun s _ => hg0 s)
-    rw [← intervalIntegral.integral_interval_sub_left (ig 0 d) (ig 0 a)] at h
-    exact sub_nonneg.mp h
-  have hHleft (t : ℝ) (ht : t ≤ a) : H t = 0 := by
-    apply intervalIntegral_zero_of_eqOn
-    intro s hs
-    exact hg_zero s fun h => not_lt_of_ge (hs.2.trans (max_le ha ht)) h.1
+  have hHsub (a d : ℝ) : H d - H a = ∫ s in a..d, g s :=
+    intervalIntegral.integral_interval_sub_left (ig 0 d) (ig 0 a)
+  have hHmono : Monotone H := fun a d had => sub_nonneg.mp <| by
+    rw [hHsub]
+    exact intervalIntegral.integral_nonneg had fun s _ => hg0 s
+  have hHleft (t : ℝ) (ht : t ≤ a) : H t = 0 :=
+    intervalIntegral.integral_zero_ae <| ae_of_all _ fun s hs =>
+      hg_zero s fun h => not_lt_of_ge (hs.2.trans (max_le ha ht)) h.1
   have hHright (t : ℝ) (ht : b ≤ t) : H t = B := by
-    have h : ∫ s in b..t, g s = 0 := by
-      apply intervalIntegral_zero_of_eqOn
-      rw [uIcc_of_le ht]
-      exact fun s hs => hg_zero s (fun h => not_lt_of_ge hs.1 h.2)
-    rw [← intervalIntegral.integral_interval_sub_left (ig 0 t) (ig 0 b)] at h
-    exact sub_eq_zero.mp h
+    refine sub_eq_zero.mp ((hHsub b t).trans ?_)
+    exact intervalIntegral.integral_zero_ae <| ae_of_all _ fun s hs =>
+      hg_zero s fun h => not_lt_of_ge ((min_eq_left ht).symm.trans_le hs.1.le) h.2
   have hB : 0 < B := by
-    have hBint : B = ∫ t in a..b, g t := by
-      rw [← intervalIntegral.integral_interval_sub_left (ig 0 b) (ig 0 a)]
-      change H b = H b - H a
-      rw [hHleft a le_rfl, sub_zero]
-    have hnonneg : 0 ≤ B := hBint ▸ intervalIntegral.integral_nonneg hab.le (fun t _ => hg0 t)
-    refine lt_of_le_of_ne hnonneg fun heq => hmne ?_
-    have hz : ∫ t in Ioc a b, g t = 0 := by
-      rw [← intervalIntegral.integral_of_le hab.le, ← hBint]
-      exact heq.symm
-    have hae := (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ hg0) (ig a b).1).mp hz
-    filter_upwards [hae] with t ht
+    have hBint : B = ∫ t in a..b, g t := by rw [← hHsub, hHleft a le_rfl, sub_zero]
+    refine lt_of_le_of_ne ((hHleft a le_rfl).symm.trans_le (hHmono hab.le)) fun heq => hmne ?_
+    filter_upwards [(intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hab.le
+      (ae_of_all _ hg0) (ig a b)).mp (hBint.symm.trans heq.symm)] with t ht
     exact (mul_eq_zero.mp ht).resolve_left (exp_pos _).ne'
-  have hH (t : ℝ) : H t ∈ Icc 0 B := by
-    constructor
-    · rcases le_or_gt t a with ht | ht
-      · rw [hHleft t ht]
-      · simpa [hHleft a le_rfl] using hHmono ht.le
-    · rcases le_or_gt t b with ht | ht
-      · exact hHmono ht
-      · rw [hHright t ht.le]
+  have hH (t : ℝ) : H t ∈ Icc 0 B :=
+    ⟨(hHleft _ (min_le_right t a)).symm.trans_le (hHmono (min_le_left t a)),
+      (hHmono (le_max_left t b)).trans_eq (hHright _ (le_max_right t b))⟩
   let D (t : ℝ) := exp (A t) * (H t * (B - H t))
   have hDc : Continuous D := by fun_prop
   have hD0 (t : ℝ) (ht : t ∉ Ioo a b) : D t = 0 := by
@@ -166,23 +141,13 @@ private theorem exists_dose_perturbation {L m : ℝ → ℝ} {a b C M e η : ℝ
     · simp [δ, hD0 t ht, he.le]
   · intro t ht
     simp [δ, hD0 t ht]
-  · obtain ⟨t, ht, hHt⟩ := intermediate_value_Icc hab.le hHc.continuousOn
+  · obtain ⟨t, _, hHt⟩ := intermediate_value_Icc hab.le hHc.continuousOn
       (show B / 2 ∈ Icc (H a) (H b) by rw [hHleft a le_rfl]; exact ⟨by linarith, by linarith⟩)
-    have ht' : t ∈ Ioo a b := by
-      refine ⟨lt_of_le_of_ne ht.1 (Ne.symm ?_), lt_of_le_of_ne ht.2 ?_⟩
-      · intro h
-        rw [h, hHleft a le_rfl] at hHt
-        linarith
-      · intro h
-        change H t = B / 2 at hHt
-        rw [h] at hHt
-        change B = B / 2 at hHt
-        linarith
-    refine ⟨t, ht', ?_⟩
-    change 0 < c * (exp (A t) * (H t * (B - H t)))
-    change H t = B / 2 at hHt
-    rw [hHt]
-    exact mul_pos hc (mul_pos (exp_pos _) (mul_pos (by linarith) (by linarith)))
+    have hδt : 0 < δ t := by
+      change 0 < c * (exp (A t) * (H t * (B - H t)))
+      rw [show H t = B / 2 from hHt]
+      exact mul_pos hc (mul_pos (exp_pos _) (mul_pos (by linarith) (by linarith)))
+    exact ⟨t, by_contra fun h => hδt.ne' (by simp [δ, hD0 t h]), hδt⟩
   · intro t
     rw [show w t = c * (B - 2 * H t) * m t from rfl, abs_mul, abs_mul,
       abs_of_pos hc, abs_of_nonneg (hm t).1]
@@ -396,12 +361,8 @@ private theorem exists_clock_bounds {P : Params} (hq : fraction P ∈ Ioo 0 1) (
       0 < invariantRate P (tilt (fraction P) p z) ∧
       1 / 2 ≤ clockRate P z p ∧ tumourVolume (tilt (fraction P) p z) ≤ P.Vc := by
     have hFD : F ≤ invariantRate P z := hminF hz
-    have hD' : |rateSlope P z| ≤ |D| :=
-      (by simpa only [Real.norm_eq_abs] using hDmax z hz : |rateSlope P z| ≤ D).trans
-        (le_abs_self D)
-    have hE' : |rateCurvature P z| ≤ |E| :=
-      (by simpa only [Real.norm_eq_abs] using hEmax z hz : |rateCurvature P z| ≤ E).trans
-        (le_abs_self E)
+    have hD' : |rateSlope P z| ≤ |D| := (hDmax z hz).trans (le_abs_self D)
+    have hE' : |rateCurvature P z| ≤ |E| := (hEmax z hz).trans (le_abs_self E)
     have hp₁ : |p| ≤ 1 := by linarith
     have hdiff : |rateSlope P z * p + rateCurvature P z * p ^ 2| ≤ F / 2 := by
       calc
@@ -476,9 +437,7 @@ private theorem exists_clock_bounds {P : Params} (hq : fraction P ∈ Ioo 0 1) (
   · simpa only [mul_comm, one_mul] using (le_div_iff₀ (by linarith : 0 < K)).mp hjK
   · intro z hz
     refine ⟨firstPos z hz, ?_⟩
-    have hDj : |rateSlope P z| ≤ |D| :=
-      (by simpa only [Real.norm_eq_abs] using hDmax z hz : |rateSlope P z| ≤ D).trans
-        (le_abs_self D)
+    have hDj : |rateSlope P z| ≤ |D| := (hDmax z hz).trans (le_abs_self D)
     have hj' : j ≤ Q / (2 * (|D| + 1)) := (min_le_right _ _).trans (min_le_right _ _)
     have hh := (le_div_iff₀ (by positivity)).mp hj'
     have hQ' : Q ≤ rateCurvature P z := hminE hz
@@ -602,19 +561,11 @@ private theorem exists_time_change {R : ℝ → ℝ} (hc : Continuous R)
     ∃ τ : ℝ ≃o ℝ, (∀ t, τ t = ∫ s in (0 : ℝ)..t, R s) ∧
       ∀ t, HasDerivAt τ (R t) t := by
   let τ (t : ℝ) := ∫ s in (0 : ℝ)..t, R s
-  have hτ : Continuous τ :=
-    intervalIntegral.continuous_primitive (fun a b => hc.intervalIntegrable a b) 0
-  have hd (t : ℝ) : HasDerivAt τ (R t) t :=
-    intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable 0 t)
-      hc.aestronglyMeasurable.stronglyMeasurableAtFilter hc.continuousAt
-  have hg (a b : ℝ) (hab : a ≤ b) : (b - a) / 2 ≤ τ b - τ a := by
-    have h := intervalIntegral.integral_mono_on (μ := volume) (f := fun _ => (1 / 2 : ℝ)) hab
-      intervalIntegrable_const (hc.intervalIntegrable a b) (fun t _ => hR t)
-    rw [← intervalIntegral.integral_interval_sub_left (hc.intervalIntegrable 0 b)
-      (hc.intervalIntegrable 0 a)] at h
-    simpa [τ, intervalIntegral.integral_const, div_eq_mul_inv, mul_comm] using h
+  have hd (t : ℝ) : HasDerivAt τ (R t) t := (hc.integral_hasStrictDerivAt 0 t).hasDerivAt
+  have hτ : Differentiable ℝ τ := fun t => (hd t).differentiableAt
+  have hg := mul_sub_le_image_sub_of_le_deriv hτ (fun t => (hR t).trans_eq (hd t).deriv.symm)
   have hzero : τ 0 = 0 := by simp [τ]
-  have hmono : StrictMono τ := fun a b hab => by linarith [hg a b hab.le]
+  have hmono : StrictMono τ := fun a b hab => by linarith [hg hab.le]
   have hsurj : Function.Surjective τ := by
     intro r
     let a := min 0 (2 * r)
@@ -622,9 +573,9 @@ private theorem exists_time_change {R : ℝ → ℝ} (hc : Continuous R)
     have ha : a ≤ 0 := min_le_left _ _
     have hb : 0 ≤ b := le_max_left _ _
     have hr : r ∈ Icc (τ a) (τ b) :=
-      ⟨by linarith [hg a 0 ha, min_le_right (0 : ℝ) (2 * r)],
-        by linarith [hg 0 b hb, le_max_right (0 : ℝ) (2 * r)]⟩
-    obtain ⟨t, _, ht⟩ := intermediate_value_Icc (ha.trans hb) hτ.continuousOn hr
+      ⟨by linarith [hg ha, min_le_right (0 : ℝ) (2 * r)],
+        by linarith [hg hb, le_max_right (0 : ℝ) (2 * r)]⟩
+    obtain ⟨t, _, ht⟩ := intermediate_value_Icc (ha.trans hb) hτ.continuous.continuousOn hr
     exact ⟨t, ht⟩
   exact ⟨hmono.orderIsoOfSurjective τ hsurj, fun _ => rfl, hd⟩
 
@@ -642,59 +593,47 @@ private theorem exists_short_interval {f : ℝ → ℝ} {b ℓ : ℝ} (hℓ : 0 
     (hf : ¬ ∀ᵐ t ∂(volume.restrict (Ioo 0 b)), f t = 0) :
     ∃ a d : ℝ, 0 ≤ a ∧ a < d ∧ d < b ∧ d - a < ℓ ∧
       ¬ ∀ᵐ t ∂(volume.restrict (Ioo a d)), f t = 0 := by
-  by_contra! h
-  have H (q r : ℚ) : ∀ᵐ t ∂volume,
-      0 ≤ (q : ℝ) → (q : ℝ) < (r : ℝ) → (r : ℝ) < b → (r : ℝ) - (q : ℝ) < ℓ →
-      t ∈ Ioo (q : ℝ) (r : ℝ) → f t = 0 := by
-    by_cases hqr : 0 ≤ (q : ℝ) ∧ (q : ℝ) < (r : ℝ) ∧ (r : ℝ) < b ∧ (r : ℝ) - (q : ℝ) < ℓ
-    · have := (ae_restrict_iff' measurableSet_Ioo).mp
-        (h (q : ℝ) (r : ℝ) hqr.1 hqr.2.1 hqr.2.2.1 hqr.2.2.2)
-      filter_upwards [this] with t ht _ _ _ _
-      exact ht
-    · exact ae_of_all _ fun t hq hr hrb hlen _ => (hqr ⟨hq, hr, hrb, hlen⟩).elim
-  apply hf
-  rw [ae_restrict_iff' measurableSet_Ioo]
-  filter_upwards [ae_all_iff.mpr (fun q => ae_all_iff.mpr (H q))] with t ht htb
-  obtain ⟨q, hq, hqt⟩ := exists_rat_btwn (show max 0 (t - ℓ / 2) < t by
-    exact max_lt htb.1 (by linarith))
-  obtain ⟨r, htr, hr⟩ := exists_rat_btwn (show t < min b (t + ℓ / 2) by
-    exact lt_min htb.2 (by linarith))
-  have hq₀ := (le_max_left (0 : ℝ) (t - ℓ / 2)).trans hq.le
-  have hq' := (le_max_right (0 : ℝ) (t - ℓ / 2)).trans hq.le
-  have hr' := hr.trans_le (min_le_right b (t + ℓ / 2))
-  exact ht q r hq₀ (hqt.trans htr) (hr.trans_le (min_le_left _ _)) (by linarith) ⟨hqt, htr⟩
+  rw [ae_restrict_iff' measurableSet_Ioo] at hf
+  obtain ⟨t, ht, hpos⟩ := exists_mem_forall_mem_nhdsWithin_pos_measure hf
+  obtain ⟨htb, -⟩ := Classical.not_imp.mp ht
+  have ha : max 0 (t - ℓ / 3) < t := max_lt htb.1 (by linarith)
+  have hd : t < min ((t + b) / 2) (t + ℓ / 3) := lt_min (by linarith [htb.2]) (by linarith)
+  refine ⟨_, _, le_max_left _ _, ha.trans hd, (min_le_left _ _).trans_lt (by linarith [htb.2]),
+    by linarith [le_max_right 0 (t - ℓ / 3), min_le_right ((t + b) / 2) (t + ℓ / 3)], fun h => ?_⟩
+  rw [ae_restrict_iff' measurableSet_Ioo] at h
+  refine (hpos _ (inter_mem_nhdsWithin _ (Ioo_mem_nhds ha hd))).ne'
+    (measure_mono_null ?_ (ae_iff.mp h))
+  exact fun s hs hs' => hs.1 fun _ => hs' hs.2
 
 private theorem bounded_primitive_of_support {f : ℝ → ℝ} {a b K : ℝ}
-    (ha : 0 ≤ a) (hab : a ≤ b)
-    (h0 : ∀ t ∉ Ioo a b, f t = 0) (hf : ∀ t, |f t| ≤ K)
-    (hi : ∀ a b, IntervalIntegrable f volume a b) (t : ℝ) :
+    (hab : a ≤ b) (h0 : ∀ t ∉ Ioo a b, f t = 0) (hf : ∀ t, |f t| ≤ K) (t : ℝ) :
     |∫ s in (0 : ℝ)..t, f s| ≤ K * (b - a) := by
-  have hK : 0 ≤ K := (abs_nonneg (f t)).trans (hf t)
-  have hz (s d : ℝ) (h : ∀ τ ∈ uIcc s d, τ ∉ Ioo a b) : ∫ τ in s..d, f τ = 0 :=
-    intervalIntegral_zero_of_eqOn fun τ hτ => h0 τ (h τ hτ)
-  have hleft (s : ℝ) (hs : s ≤ a) : ∫ τ in (0 : ℝ)..s, f τ = 0 :=
-    hz 0 s fun τ hτ hτ' => not_lt_of_ge (hτ.2.trans (max_le ha hs)) hτ'.1
-  rcases le_or_gt t a with ht | ht
-  · simp [hleft t ht, mul_nonneg hK (sub_nonneg.mpr hab)]
-  let d := min t b
-  have had : a ≤ d := le_min ht.le hab
-  have hdb : d ≤ b := min_le_right _ _
-  have hdt : d ≤ t := min_le_left _ _
-  have htail : ∫ τ in d..t, f τ = 0 := by
-    rcases le_or_gt t b with h | h
-    · simp [d, min_eq_left h]
-    · apply hz
-      rw [uIcc_of_le hdt, show d = b from min_eq_right h.le]
-      exact fun τ hτ hτ' => not_lt_of_ge hτ.1 hτ'.2
-  have heq : (∫ τ in (0 : ℝ)..t, f τ) = ∫ τ in a..d, f τ := by
-    rw [← intervalIntegral.integral_interval_sub_left (hi 0 t) (hi 0 d)] at htail
-    rw [← intervalIntegral.integral_interval_sub_left (hi 0 d) (hi 0 a), hleft a le_rfl, sub_zero]
-    linarith
-  rw [heq, ← Real.norm_eq_abs]
-  exact (intervalIntegral.norm_integral_le_of_norm_le_const
-    (fun τ _ => by simpa [Real.norm_eq_abs] using hf τ)).trans (by
-      rw [abs_of_nonneg (sub_nonneg.mpr had)]
-      exact mul_le_mul_of_nonneg_left (sub_le_sub_right hdb a) hK)
+  rw [← Real.norm_eq_abs, intervalIntegral.norm_integral_eq_norm_integral_uIoc,
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_uIoc inter_subset_left
+      (fun s hs => h0 s fun h => hs.2 ⟨hs.1, h⟩), ← volume_real_Ioo_of_le hab]
+  exact (norm_setIntegral_le_of_norm_le_const
+    ((measure_mono inter_subset_right).trans_lt measure_Ioo_lt_top) fun s _ => hf s).trans
+      (mul_le_mul_of_nonneg_left (measureReal_mono inter_subset_right measure_Ioo_lt_top.ne)
+        ((abs_nonneg _).trans (hf t)))
+
+/-- Regularity of one coordinate of a state path. Let `proj`, `f`, `g` be real functions of the
+state, with `f` and `g` continuous, let the dose `u` be integrable on bounded intervals, and let `x`
+satisfy `proj (x t) = proj (x 0) + ∫₀ᵗ (f (x s) + u s * g (x s)) ds` for every `t ≥ 0`. If `X` is
+continuous and equals `x` on `[0, ∞)`, then `proj ∘ X` is absolutely continuous on `[0, t]` for
+every `t ≥ 0` and has derivative `f (X t) + u t * g (X t)` at almost every `t > 0`. -/
+private theorem ac_and_deriv_of_coordinate {x X : ℝ → ℝ × ℝ} {u : ℝ → ℝ} {proj f g : ℝ × ℝ → ℝ}
+    (hX : Continuous X) (hXX : EqOn X x (Ici 0)) (hu : ∀ a b, IntervalIntegrable u volume a b)
+    (hf : Continuous f) (hg : Continuous g)
+    (h : ∀ t, 0 ≤ t → proj (x t) = proj (x 0) + ∫ s in (0 : ℝ)..t, (f (x s) + u s * g (x s))) :
+    (∀ t, 0 ≤ t → AbsolutelyContinuousOnInterval (fun t => proj (X t)) 0 t) ∧
+      ∀ᵐ t, 0 < t → HasDerivAt (fun t => proj (X t)) (f (X t) + u t * g (X t)) t := by
+  refine ac_and_deriv_of_integral (fun a b => ((hf.comp hX).intervalIntegrable a b).add
+    ((hu a b).mul_continuousOn (hg.comp hX).continuousOn)) fun t ht => ?_
+  rw [hXX ht, hXX self_mem_Ici, h t ht]
+  congr 1
+  refine intervalIntegral.integral_congr fun s hs => ?_
+  rw [uIcc_of_le ht] at hs
+  simp only [hXX hs.1]
 
 private theorem tilt_trajectory {P : Params} {x X : ℝ → ℝ × ℝ} {u v p p' R : ℝ → ℝ}
     (hu : IsAdmissible P u) (hx : IsTrajectory P u x)
@@ -713,36 +652,12 @@ private theorem tilt_trajectory {P : Params} {x X : ℝ → ℝ × ℝ} {u v p p
   have hi := bounded_intervalIntegrable hu.measurable (C := P.M) (fun t => by
     rw [abs_of_nonneg (hu.mem_Icc t).1]
     exact (hu.mem_Icc t).2)
-  have hif (a b : ℝ) : IntervalIntegrable (fun t => firstRate P (X t) (u t)) volume a b := by
-    unfold firstRate
-    refine (ContinuousOn.intervalIntegrable ?_).add ((hi a b).mul_continuousOn ?_)
-    · unfold drift
-      fun_prop
-    · unfold doseField
-      fun_prop
-  have his (a b : ℝ) : IntervalIntegrable (fun t => secondRate P (X t) (u t)) volume a b := by
-    unfold secondRate
-    refine (ContinuousOn.intervalIntegrable ?_).add ((hi a b).mul_continuousOn ?_)
-    · unfold drift
-      fun_prop
-    · unfold doseField
-      fun_prop
-  have hf (t : ℝ) (ht : 0 ≤ t) :
-      (X t).1 = (X 0).1 + ∫ s in (0 : ℝ)..t, firstRate P (X s) (u s) := by
-    rw [hXX ht, hXX le_rfl, hx.fst_eq t ht]
-    congr 1
-    apply intervalIntegral.integral_congr
-    rw [uIcc_of_le ht]
-    exact fun s hs => congrArg (fun z => firstRate P z (u s)) (hXX hs.1).symm
-  have hs (t : ℝ) (ht : 0 ≤ t) :
-      (X t).2 = (X 0).2 + ∫ s in (0 : ℝ)..t, secondRate P (X s) (u s) := by
-    rw [hXX ht, hXX le_rfl, hx.snd_eq t ht]
-    congr 1
-    apply intervalIntegral.integral_congr
-    rw [uIcc_of_le ht]
-    exact fun s hs => congrArg (fun z => secondRate P z (u s)) (hXX hs.1).symm
-  obtain ⟨haf, hdf⟩ := ac_and_deriv_of_integral hif hf
-  obtain ⟨has, hds⟩ := ac_and_deriv_of_integral his hs
+  obtain ⟨haf, hdf⟩ := ac_and_deriv_of_coordinate (proj := Prod.fst)
+    (f := fun z => (drift P z).1) (g := fun z => (doseField P z).1) hX hXX hi
+    (by unfold drift; fun_prop) (by unfold doseField; fun_prop) hx.fst_eq
+  obtain ⟨has, hds⟩ := ac_and_deriv_of_coordinate (proj := Prod.snd)
+    (f := fun z => (drift P z).2) (g := fun z => (doseField P z).2) hX hXX hi
+    (by unfold drift; fun_prop) (by unfold doseField; fun_prop) hx.snd_eq
   let Y (t : ℝ) := tilt (fraction P) (p t) (X t)
   have hYc : Continuous Y := by unfold Y tilt; fun_prop
   have haY₁ (t : ℝ) (ht : 0 ≤ t) : AbsolutelyContinuousOnInterval (fun t => (Y t).1) 0 t := by
@@ -790,9 +705,7 @@ private theorem tilt_trajectory {P : Params} {x X : ℝ → ℝ × ℝ} {u v p p
       (hg : ∀ᵐ t, 0 < t → HasDerivAt (fun t => proj (Y t)) (R t * g (τ t)) t)
       (t : ℝ) (ht : 0 ≤ t) :
       proj (Y (τ.symm t)) = proj (Y (τ.symm 0)) + ∫ s in (0 : ℝ)..t, g s := by
-    have hτ0' : τ.symm 0 = 0 := by
-      apply τ.injective
-      rw [τ.apply_symm_apply, hτ0]
+    have hτ0' : τ.symm 0 = 0 := τ.symm_apply_eq.mpr hτ0.symm
     have ht' : 0 ≤ τ.symm t := hτ0' ▸ τ.symm.monotone ht
     rw [hτ0']
     have hi := integral_eq_of_ae_deriv ht' (hproj _ ht') hg
@@ -954,7 +867,7 @@ public theorem bangBang_before_criticalLine (P : Params) (hα : 0 < P.α)
   let J (t : ℝ) := ∫ r in (0 : ℝ)..t, J' r
   have hJc : Continuous J := intervalIntegral.continuous_primitive iJ 0
   have hJ (t : ℝ) : |J t| ≤ j := by
-    have hbnd := bounded_primitive_of_support ha hab.le hJ'0 hJ' iJ t
+    have hbnd := bounded_primitive_of_support hab.le hJ'0 hJ' t
     have hlen := (lt_div_iff₀ (by positivity : 0 < 2 * K)).mp hlength
     exact hbnd.trans (by linarith only [hlen, mul_comm (2 * K) (b - a)])
   let c := min e (k * P.M / (128 * K)) / 2
@@ -994,10 +907,11 @@ public theorem bangBang_before_criticalLine (P : Params) (hα : 0 < P.α)
   let R (σ t : ℝ) := clockRate P (Z t) (p σ t)
   have hclock (σ : ℝ) (hσ : |σ| = 1) (t : ℝ) :=
     hbounds _ (hZmem t) _ (hu.mem_Icc t) _ ((hpbound σ hσ t).trans hce)
+  have hdc (σ : ℝ) : Continuous (denom σ) := by unfold denom d; fun_prop
+  have hpc (σ : ℝ) (hσ : |σ| = 1) : Continuous (p σ) :=
+    (hδc.const_mul σ).div (hdc σ) (fun t => (hdenom0 σ hσ t).ne')
   have hRc (σ : ℝ) (hσ : |σ| = 1) : Continuous (R σ) := by
-    have hpc : Continuous (p σ) := by
-      unfold p
-      exact (hδc.const_mul σ).div (by unfold denom d; fun_prop) (fun t => (hdenom0 σ hσ t).ne')
+    have := hpc σ hσ
     unfold R clockRate
     apply Continuous.div (by unfold invariantRate tumourVolume; fun_prop) _
       (fun t => (hclock σ hσ t).1.ne')
@@ -1025,30 +939,20 @@ public theorem bangBang_before_criticalLine (P : Params) (hα : 0 < P.α)
     simpa [R, p, denom, d, sub_eq_add_neg] using hpos
   have hTpos : 0 < T := (hb₀'.trans hb₀).trans_le htT
   have hsum : 2 * T < (∫ s in (0 : ℝ)..T, R 1 s) + ∫ s in (0 : ℝ)..T, R (-1) s := by
-    have hcont : Continuous (fun s => R 1 s + R (-1) s - 2) :=
-      ((hRc 1 (by norm_num)).add (hRc (-1) (by norm_num))).sub continuous_const
-    have hg := intervalIntegral.integral_pos hTpos hcont.continuousOn
-      (fun s _ => sub_nonneg.mpr (hgains s).1)
+    have h₁ := hRc 1 (by norm_num)
+    have h₂ := hRc (-1) (by norm_num)
+    have h := intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt hTpos
+      continuousOn_const (h₁.fun_add h₂).continuousOn (fun s _ => (hgains s).1)
       ⟨t₀, ⟨ha.trans ht₀.1.le, ht₀.2.le.trans (hb.le.trans (hb₀.le.trans htT))⟩,
-        sub_pos.mpr ((hgains t₀).2 hδt₀)⟩
-    have h₁ : IntervalIntegrable (R 1) volume 0 T := (hRc 1 (by norm_num)).intervalIntegrable 0 T
-    have h₂ : IntervalIntegrable (R (-1)) volume 0 T :=
-      (hRc (-1) (by norm_num)).intervalIntegrable 0 T
-    have h₁₂ : IntervalIntegrable (fun s => R 1 s + R (-1) s) volume 0 T := h₁.add h₂
-    have hconst : IntervalIntegrable (fun _ => (2 : ℝ)) volume 0 T := intervalIntegrable_const
-    rw [intervalIntegral.integral_sub h₁₂ hconst, intervalIntegral.integral_add h₁ h₂,
-      intervalIntegral.integral_const] at hg
-    simp only [sub_zero, smul_eq_mul] at hg
-    linarith
+        (hgains t₀).2 hδt₀⟩
+    rwa [intervalIntegral.integral_const, sub_zero, smul_eq_mul, mul_comm,
+      intervalIntegral.integral_add (h₁.intervalIntegrable 0 T) (h₂.intervalIntegrable 0 T)] at h
   obtain ⟨σ, hσ, hdelay⟩ : ∃ σ : ℝ, |σ| = 1 ∧ T < ∫ s in (0 : ℝ)..T, R σ s := by
     by_cases h : T < ∫ s in (0 : ℝ)..T, R 1 s
     · exact ⟨1, abs_one, h⟩
     · exact ⟨-1, by norm_num, by linarith [le_of_not_gt h]⟩
   let W (t : ℝ) := σ * w t / denom σ t ^ 2
   let p' (t : ℝ) := L t * p σ t - (J' t + L t * J t) * p σ t ^ 2 + W t
-  have hdc : Continuous (denom σ) := by unfold denom d; fun_prop
-  have hpc : Continuous (p σ) :=
-    (hδc.const_mul σ).div hdc (fun t => (hdenom0 σ hσ t).ne')
   have hpac (t : ℝ) (ht : 0 ≤ t) : AbsolutelyContinuousOnInterval (p σ) 0 t := by
     have hdac := (hδa t ht).const_mul σ
     have hJac := (iJ 0 t).absolutelyContinuousOnInterval_intervalIntegral left_mem_uIcc
@@ -1081,6 +985,7 @@ public theorem bangBang_before_criticalLine (P : Params) (hα : 0 < P.α)
     unfold v p' W doseRemainder doseSlope growth rateSlope rateCurvature invariantRate
       tumourVolume tilt
     have hRm := (hRc σ hσ).measurable
+    have hpm := (hpc σ hσ).measurable
     fun_prop
   have hW0 (t : ℝ) (ht : t ∉ Ioo a b) : W t = 0 := by
     have hz := hw t
@@ -1103,14 +1008,12 @@ public theorem bangBang_before_criticalLine (P : Params) (hα : 0 < P.α)
       exact hu.mem_Icc t⟩
   obtain ⟨τ, hτ, hτd⟩ := exists_time_change (hRc σ hσ) (fun t => (hclock σ hσ t).2.1)
   have hτ0 : τ 0 = 0 := by rw [hτ]; simp
-  have hτ0' : τ.symm 0 = 0 := by
-    apply τ.injective
-    rw [τ.apply_symm_apply, hτ0]
+  have hτ0' : τ.symm 0 = 0 := τ.symm_apply_eq.mpr hτ0.symm
   have hτT : T < τ T := by rw [hτ]; exact hdelay
   -- Express the perturbed state and dose in their physical time.
   let y (t : ℝ) := tilt (fraction P) (p σ (τ.symm t)) (X (τ.symm t))
   have hy : IsTrajectory P (v ∘ τ.symm) y := by
-    apply tilt_trajectory hu hx hX hXX hpc hpac hpd _ _ hτ0 hτd
+    apply tilt_trajectory hu hx hX hXX (hpc σ hσ) hpac hpd _ _ hτ0 hτd
     · intro t _
       by_cases ht : t ∈ Ioo a b
       · have hz := hZX t (ht.2.trans hb).le

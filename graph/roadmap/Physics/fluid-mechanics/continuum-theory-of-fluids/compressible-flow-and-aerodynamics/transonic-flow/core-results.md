@@ -30,8 +30,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../perfect-gas-ports/README.md)
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../compressible-flow/perfect-gas-ports/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
 
 ## Sources
 

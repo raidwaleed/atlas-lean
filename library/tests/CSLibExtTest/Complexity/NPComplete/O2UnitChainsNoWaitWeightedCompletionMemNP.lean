@@ -12,40 +12,26 @@ import all CSLibExt.Complexity.NPComplete.O2UnitChainsNoWaitWeightedCompletionMe
 
 namespace MetaMathlibExt.Complexity.NPComplete.O2UnitChainsNoWaitWeightedCompletion
 
-open MetaMathlibExt.BitstringEncoding
-
 example : o2UnitChainsNoWaitWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   o2UnitChainsNoWaitWeightedCompletion_mem_NP
 
+-- Two jobs of weights `3` and `5` with the arc `(0, 1)`, cost bound `K` and start times `c`.
+private abbrev CheckTwo (K : ℕ) (c : List ℕ × List ℕ) : Prop := Check ([3, 5], [(0, 1)], K) c
+
 -- The second job runs in the opposite order after the first one finishes.
--- The two cost increments are 3 * 2 and 5 * 4.
-private def checkTwo (ids times totals : List ℕ) : Prop :=
-  inspect (bitEncode [3, 5]) (bitEncode [(0, 1)]) 26 (bitEncode ids) (bitEncode times)
-    (bitEncode [1, 2]) (bitEncode totals)
+-- The two costs are 3 * 2 and 5 * 4.
+example : CheckTwo 26 ([0, 3], [1, 2]) := by decide
 
-example : checkTwo [0, 1, 2] [0, 3] [0, 6, 26] := by
-  unfold checkTwo inspect separate sweep
-  simp [tags, bitDecode_bitEncode]
-  repeat' apply And.intro
-  all_goals decide
+-- The bound must cover both products in full.
+example : ¬ CheckTwo 25 ([0, 3], [1, 2]) := by decide
 
--- A gap in the index list fails even when the times and costs are correct.
-example : ¬ checkTwo [0, 2] [0, 3] [0, 6, 26] := by
-  unfold checkTwo inspect separate sweep
-  simp [tags, bitDecode_bitEncode]
-  decide
+-- A missing start time reads as `0`, which here repeats the start time of the first job.
+example : ¬ CheckTwo 26 ([0], [1, 2]) := by decide
 
--- Even with every index present, the last increment must cover the full product.
-example : ¬ checkTwo [0, 1, 2] [0, 3] [0, 6, 25] := by
-  intro h
-  have hjob := visit (bitDecode_bitEncode ([3, 5] : List ℕ)) h.2.2.2.2.2 ⟨1, by decide⟩
-  exact absurd hjob.2.1 (by decide)
+-- Start times that go against the arc fail even when their cost is within the bound.
+example : ¬ CheckTwo 26 ([3, 0], [2, 1]) := by decide
 
 -- A gap between the operations fails the no-wait check, even for zero weight.
-example : ¬ inspect (bitEncode [0]) [] 0 (bitEncode [0, 1]) (bitEncode [0]) (bitEncode [2])
-    (bitEncode [0, 0]) := by
-  unfold inspect separate sweep
-  simp [tags, bitDecode_bitEncode]
-  decide
+example : ¬ Check ([0], [], 0) ([0], [2]) := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.O2UnitChainsNoWaitWeightedCompletion

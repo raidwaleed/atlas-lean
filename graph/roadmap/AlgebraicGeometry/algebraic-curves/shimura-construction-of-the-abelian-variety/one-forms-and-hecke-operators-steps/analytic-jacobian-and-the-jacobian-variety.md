@@ -52,4 +52,4 @@ This node is still to be broken down. A good expansion states and links:
   $k = \mathbb{C}$ the surjection $e$ induces an isomorphism $J^{an} \to J$ that carries $g^P$ to $f^P$, with its proof from
   Abel's theorem and the Jacobi inversion theorem).
 - Shimura (1973), as cited on the page on [weight-two cusp forms as holomorphic $1$-forms](../cusp-forms-as-one-forms-on-the-modular-jacobian.md):
-  §1, p. 526 (not read; unverified), for the Jacobian variety of $\mathfrak{H}^*/\Gamma$, defined over $\mathbb{Q}$ through the standard model.
+  §1, p. 526, for the Jacobian variety of $\mathfrak{H}^*/\Gamma$, defined over $\mathbb{Q}$ through the standard model.

@@ -16,6 +16,14 @@ The forecasts need not lie in $[0, 1]$, and the statement holds for every foreca
 
 A forecast value $p \le 1/2$ is always followed by outcome $1$, so $\rho_t(p) = 1$ and $(\rho_t(p) - p)^2 = (1-p)^2 \ge 1/4$, with equality only at $p = 1/2$. A forecast value $p > 1/2$ is always followed by outcome $0$, so $(\rho_t(p) - p)^2 = p^2 > 1/4$. The weights $n_t(p)/t$ sum to $1$, so $C_t \ge 1/4$.
 
+The strict-threshold variant of the adversary also defeats the bucketed $\ell_1$ calibration error. For forecasts in $\mathbb{R}$ and the adversary setting $y_t = 1$ if $f_t < 1/2$ and $y_t = 0$ otherwise, every horizon $T \ge 1$ has
+
+$$
+\frac1T \sum_{r} \Big| \sum_{t \le T:\ f_t = r} (y_t - r) \Big| \ge \frac12,
+$$
+
+summing over the distinct forecast values $r$ used: every round contributes a signed error $y_t - f_t$ of absolute value at least $1/2$ whose sign is fixed by its bucket (forecasts below $1/2$ always see outcome $1$, forecasts at least $1/2$ always see outcome $0$), so within each bucket the errors do not cancel and the total is at least $T/2$.
+
 ## Remarks
 
 On the grid $\{0, 1/k, \ldots, 1\}$ the score above [agrees with the grid calibration score](real-calibration-score-eq-calibration-sc.md). Against the adversary that sets the outcome to $1$ exactly when the forecast is strictly below $1/2$ ([strict threshold adversary](strict-threshold-outcome.md)), the [bucketed $\ell_1$ calibration error](l1-calibration-error.md) is [at least $1/2$](half-le-l1-calibration-error-strict-thre.md). Against an adversary that sees each outcome's history but not the current randomization, randomized forecasting succeeds: for each $\varepsilon > 0$ there are a grid and a randomized forecaster whose grid score is below $\varepsilon$ with probability greater than $1 - \varepsilon$ for all large $t$ ([asymptotic calibration](../../../../GameTheory/noncooperative-games/adaptive-heuristics/exists-calibrated-forecast.md)).

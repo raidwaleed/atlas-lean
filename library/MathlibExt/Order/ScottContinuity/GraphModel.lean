@@ -124,14 +124,15 @@ theorem mem_iff_exists_finset_of_scottContinuous {f : Set ℕ → Set ℕ} (hf :
     {x : Set ℕ} {m : ℕ} : m ∈ f x ↔ ∃ e : Finset ℕ, (e : Set ℕ) ⊆ x ∧ m ∈ f e := by
   constructor
   · intro hm
-    have h := hf.map_sSup (d := (fun e : Finset ℕ => (e : Set ℕ)) '' {e | (e : Set ℕ) ⊆ x})
+    have h := UpperScottContinuous.map_sSup hf (d := (fun e : Finset ℕ =>
+        (e : Set ℕ)) '' {e | (e : Set ℕ) ⊆ x})
       ⟨_, ⟨∅, by simp, rfl⟩⟩ (directedOn_finite_subsets x)
     rw [sSup_finite_subsets] at h
     rw [h] at hm
     obtain ⟨_, ⟨_, ⟨e, he, rfl⟩, rfl⟩, hme⟩ := hm
     exact ⟨e, he, hme⟩
   · rintro ⟨e, he, hm⟩
-    exact hf.monotone he hm
+    exact UpperScottContinuous.monotone hf he hm
 
 /-- **Application in `P(ω)` is Scott-continuous in its argument.** For every `u`, the map
 `x ↦ app u x` preserves directed unions (D. Scott, *Data types as lattices*, SIAM J. Comput. 5
@@ -233,8 +234,8 @@ theorem exists_graph_app_ne : ∃ u : Set ℕ, graph (app u) ≠ u := by
   rw [h, mem_singleton_iff] at hmem
   have : n₁ = n₀ := (Nat.pair_eq_pair.1 hmem).1
   subst this
-  rw [hn₀] at hn₁
-  simp at hn₁
+  rw [hn₀, Finset.coe_empty] at hn₁
+  exact (Finset.coe_singleton (0 : ℕ) ▸ singleton_ne_empty (0 : ℕ)) hn₁.symm
 
 section Algebraic
 
@@ -275,7 +276,10 @@ section Recursion
 /-- **Self-application is Scott-continuous.** For every `u ⊆ ℕ`, the map
 `x ↦ app u (app x x)`, the function denoted by `λx. u (x x)`, is Scott-continuous. -/
 theorem scottContinuous_app_diag (u : Set ℕ) : ScottContinuous fun x => app u (app x x) :=
-  ((ScottContinuous.id.prodMk ScottContinuous.id).comp scottContinuous_app).comp
+  UpperScottContinuous.comp (f := fun x : Set ℕ => app x x)
+    (UpperScottContinuous.comp (f := fun x : Set ℕ => (x, x)) (g := fun p => app p.1 p.2)
+      (UpperScottContinuous.prodMk UpperScottContinuous.id UpperScottContinuous.id)
+      scottContinuous_app)
     (scottContinuous_app_right u)
 
 /-- **Scott's first recursion theorem in `P(ω)`.** For every `u ⊆ ℕ`, let
@@ -304,7 +308,7 @@ theorem app_graph_diag (u : Set ℕ) :
       have hsub : app (finSet n) (finSet n) ⊆ L :=
         ih (Nat.pair n m) (haN _ hnm) (finSet n) (hna.trans had)
           (fun k hk => (lt_of_mem_finSet hk).trans_le (Nat.left_le_pair n m))
-      have hm' : m ∈ app u L := (scottContinuous_app_right u).monotone hsub hmg
+      have hm' : m ∈ app u L := UpperScottContinuous.monotone (scottContinuous_app_right u) hsub hmg
       rwa [hLfix] at hm'
   apply le_antisymm
   · rintro m ⟨n, hn, hnm⟩

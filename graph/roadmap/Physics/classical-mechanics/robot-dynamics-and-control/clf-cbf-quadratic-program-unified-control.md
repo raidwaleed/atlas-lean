@@ -1,36 +1,36 @@
 # CLF–CBF quadratic program for unified stabilization and safety
 
-The CLF–CBF quadratic program (CLF–CBF–QP) unifies trajectory stabilization and safety-critical set invariance for a control-affine robot by solving a strictly convex quadratic program that enforces the control barrier condition as a hard constraint and the control Lyapunov decay condition as a softly relaxed constraint.
+Let $D \subseteq \mathbb{R}^n$ be open with $0 \in D$, and let $f : D \to \mathbb{R}^n$ and $g : D \to \mathbb{R}^{n \times m}$ be infinitely differentiable, hence locally Lipschitz, with $f(0) = 0$. They define the control system $\dot x = f(x) + g(x) u$ with $u \in \mathbb{R}^m$. For a $C^1$ function $W : D \to \mathbb{R}$ write $L_f W(x) = \nabla W(x)^\top f(x)$ and $L_g W(x) = \nabla W(x)^\top g(x)$. The data of the program are:
 
-Let $D \subseteq \mathbb{R}^n$ be open, let $f : D \to \mathbb{R}^n$ and $g : D \to \mathbb{R}^{n \times m}$ be locally Lipschitz defining $\dot x = f(x) + g(x) u$ ($u \in \mathbb{R}^m$), let $V : D \to [0, \infty)$ be a $C^1$ ES-CLF on $D$ with decay rate $c > 0$, and let $h : D \to \mathbb{R}$ be a $C^1$ Control Barrier Function defining the safe set $C = \{x \in D : h(x) \ge 0\}$ with extended class-$\mathcal{K}$ function $\alpha : \mathbb{R} \to \mathbb{R}$. Fix a symmetric positive-definite input weight $H \in \mathbb{R}^{m \times m}$, a nominal reference control $k_0 : D \to \mathbb{R}^m$, and a relaxation penalty $p > 0$.
+- a $C^1$ function $V : D \to [0, \infty)$ that is an exponentially stabilizing [control Lyapunov function](control-lyapunov-function-for-control-affine-systems.md) (ES-CLF) with decay rate $c > 0$: there are $c_1, c_2 > 0$ such that $c_1 \|x\|_2^2 \le V(x) \le c_2 \|x\|_2^2$ and $\inf_{u \in \mathbb{R}^m} (L_f V(x) + L_g V(x) u) \le -c V(x)$ for all $x \in D$, the infimum being taken in $[-\infty, \infty)$;
+- a $C^1$ function $h : D \to \mathbb{R}$, with safe set $\{x \in D : h(x) \ge 0\}$, and a strictly increasing function $\alpha : \mathbb{R} \to \mathbb{R}$ with $\alpha(0) = 0$, not assumed continuous, such that for every $x \in D$ some $u \in \mathbb{R}^m$ satisfies $L_f h(x) + L_g h(x) u \ge -\alpha(h(x))$;
+- a symmetric positive-definite matrix $H \in \mathbb{R}^{m \times m}$, a map $k_0 : D \to \mathbb{R}^m$, called the nominal control, and a real number $p > 0$.
 
-At each state $x \in D$, the **CLF–CBF quadratic program (CLF–CBF–QP)** is the strictly convex optimization problem over $(u, \delta) \in \mathbb{R}^m \times \mathbb{R}$:
-
-$$
-\min_{(u, \delta) \in \mathbb{R}^m \times \mathbb{R}} \; \frac{1}{2}(u - k_0(x))^\top H (u - k_0(x)) + \frac{1}{2} p \delta^2
-$$
-
-subject to the relaxed CLF stability inequality and the hard CBF safety inequality:
+At a state $x \in D$, the CLF–CBF quadratic program (CLF–CBF–QP) is the minimization of
 
 $$
-L_f V(x) + L_g V(x) u + c V(x) \le \delta,
+J(u, \delta) = \frac{1}{2}(u - k_0(x))^\top H (u - k_0(x)) + \frac{1}{2} p \delta^2
 $$
 
+over the set $K$ of the pairs $(u, \delta) \in \mathbb{R}^m \times \mathbb{R}$ that satisfy the relaxed Lyapunov inequality and the barrier inequality
+
 $$
-L_f h(x) + L_g h(x) u + \alpha(h(x)) \ge 0.
+L_f V(x) + L_g V(x) u + c V(x) \le \delta, \qquad L_f h(x) + L_g h(x) u + \alpha(h(x)) \ge 0.
 $$
 
-When stabilization conflicts with safety, the unconstrained slack variable $\delta \in \mathbb{R}$ relaxes the Lyapunov decay requirement while preserving hard satisfaction of the barrier inequality.
+Its solution set is the set of the points of $K$ at which $J$ attains its minimum over $K$. The program has these properties:
 
-## Depends on
+1. $J$ is strictly convex on $\mathbb{R}^m \times \mathbb{R}$;
+2. $K$ is convex and nonempty;
+3. for $u \in \mathbb{R}^m$, there is a $\delta \in \mathbb{R}$ with $(u, \delta) \in K$ if and only if $L_f h(x) + L_g h(x) u \ge -\alpha(h(x))$.
 
-- [Control Lyapunov function for control-affine systems](control-lyapunov-function-for-control-affine-systems.md)
-- [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+See [Forward invariance of the safe set under admissible locally Lipschitz feedback](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md) for the effect of the barrier inequality on the trajectories, and [Local Lipschitz continuity of the CLF–CBF quadratic program](feasibility-regularity-and-safety-of-clf-cbf-qp.md) for the program with a reciprocal control barrier function.
 
-## Proof depends on
+## Remarks
 
-- [Control Lyapunov function for control-affine systems](control-lyapunov-function-for-control-affine-systems.md)
-- [Control barrier functions keep the safe set forward invariant](../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+The solution set consists of exactly one point: $K$ is closed and nonempty, and $J$ is continuous, strictly convex and tends to $+\infty$ at infinity. By property 3, the slack variable $\delta$ relaxes the Lyapunov inequality only: when stabilization conflicts with safety, every feasible control still satisfies the barrier inequality. This is not part of the formal statement.
+
+With the other data as above, the program is defined in the same way for any open $D \subseteq \mathbb{R}^n$ and any locally Lipschitz $f : D \to \mathbb{R}^n$ and $g : D \to \mathbb{R}^{n \times m}$. Properties 1 to 3 still hold: they use neither the smoothness of $f$ and $g$ nor $0 \in D$ and $f(0) = 0$. This generality is not part of the formal statement either.
 
 ## Sources
 

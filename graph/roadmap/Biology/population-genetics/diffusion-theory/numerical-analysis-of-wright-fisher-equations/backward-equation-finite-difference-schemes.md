@@ -40,7 +40,7 @@ $$
 
 ## Proof depends on
 
-- [Consistency of the neutral Wright–Fisher stencil up to the absorbing boundaries](neutral-backward-stencil-consistency.md)
+- [Weighted consistency](weighted-consistency-and-the-surviving-boundary-error.md) for the residual bound and [hat-integral weights](hat-integral-weights-for-the-neutral-diffusion-stencil.md) for the nonnegative residual of the mean absorption time
 - [Sharp stability of the neutral Wright–Fisher Dirichlet scheme](neutral-backward-scheme-stability.md)
 - [Neutral fixation probability equals the initial frequency](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/kimura-fixation-neutral.md)
 - [The neutral mean absorption time solves the backward equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/generator-mean-absorption-time.md)

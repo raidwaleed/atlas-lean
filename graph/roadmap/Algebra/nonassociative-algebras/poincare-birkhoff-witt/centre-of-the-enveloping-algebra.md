@@ -28,10 +28,6 @@ When $\mathfrak g = \mathrm{Lie}(G)$ for a connected Lie group $G$, this identif
 - [The symmetrization map is an isomorphism](symmetrization-map.md) (bijective and compatible with the adjoint actions)
 - [Poincaré–Birkhoff–Witt theorem](pbw-graded-form.md) (that $\varphi$ is an isomorphism)
 
-## Expansion
-
-The source states the corollary without proof. A good expansion adds a page stating that the centre of $U(\mathfrak g)$ is its subalgebra of $\mathrm{ad}\,\mathfrak g$-invariant elements, and a page stating that the symmetrization map $\sigma$ maps the elements of $S(\mathfrak g)$ of degree at most $n$ onto $F_n U(\mathfrak g)$ for every $n$, with associated graded map $\varphi$.
-
 ## Sources
 
-- P. Etingof, *Lie groups and Lie algebras*, 2026.
+- P. Etingof, *Lie groups and Lie algebras*, 2026. The source states the corollary without proof.

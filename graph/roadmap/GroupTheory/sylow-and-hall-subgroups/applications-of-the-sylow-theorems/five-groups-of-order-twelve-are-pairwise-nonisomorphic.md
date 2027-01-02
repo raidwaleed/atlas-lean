@@ -10,12 +10,13 @@ Let $C_n$ denote a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 - [Semidirect product of groups](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-- [Center of a group](../../group-basics/group-center.md)
 
 ## Proof depends on
 
 - [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](../../group-basics/cyclic-groups/product-of-groups-is-cyclic-iff-coprime-cyclic.md)
 - [The center of the symmetric group of degree at least three is trivial](../../permutation-groups/symmetric-groups/center-of-symmetric-group-is-trivial.md)
+- [Center of a group](../../group-basics/group-center.md)
+- [Sign of a permutation of a finite set](../../permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md)
 
 ## Expansion
 

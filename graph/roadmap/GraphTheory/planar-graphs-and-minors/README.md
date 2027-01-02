@@ -2,6 +2,9 @@
 
 Graphs drawn in the plane and on the square lattice, crossing numbers, Euler's formula, discrete Jordan curve and turning-number theorems, and the theory of graph minors.
 
+Mathematics Subject Classification (MSC2020): 05C10.
+
+- [Planarity tests, crossing numbers and graph embeddings on surfaces: core results](planarity-tests-crossing-numbers-core-results.md)
 - [Jordan curves and boundary contours in the square lattice](square-lattice-jordan-curves/README.md)
 - [Euler's formula and cycle rank](euler-s-formula-and-cycle-rank/README.md)
 - [Euler's formula for connected plane graphs](euler-s-formula-for-connected-plane-graphs.md)
@@ -19,9 +22,9 @@ Graphs drawn in the plane and on the square lattice, crossing numbers, Euler's f
 - [Planar subgraphs of dense graphs](planar-subgraphs-of-dense-graphs/README.md)
 - [Crossing points of the regular drawing of the complete bipartite graph](legendre-regular-crossing.md)
 - [Constant-distortion L¹ embedding of planar graph metrics](planar-metrics-l1-distortion.md)
-- [Ordinary crossing formula for complete bipartite graphs](complete-bipartite-ordinary-crossing-number.md)
-- [Hill formula for the ordinary crossing number of complete graphs](complete-graph-ordinary-crossing-number.md)
-- [Hamiltonian cycle in a cubic bipartite three-connected planar graph](barnette-hamiltonian-cycle.md)
+- [Zarankiewicz's conjecture on the crossing number of complete bipartite graphs](complete-bipartite-ordinary-crossing-number.md)
+- [Guy's conjecture on the crossing number of complete graphs](complete-graph-ordinary-crossing-number.md)
+- [Barnette's conjecture on Hamiltonian cycles in cubic bipartite planar graphs](barnette-conjecture/README.md)
 - [Exponential average degree forces a complete minor](mader-clique-minor-of-average-degree.md)
 - [Polygonal drawings and crossing numbers](polygonal-drawing/README.md)
 - [The Harary–Hill conjecture for good drawings](harary-hill-crossing-number/README.md)

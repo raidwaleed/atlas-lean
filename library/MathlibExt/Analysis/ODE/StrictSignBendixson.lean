@@ -439,17 +439,15 @@ private theorem flux_vanishes {R D : Set Plane} {f g : Plane → ℝ} {γ : ℝ 
     (hflux : ∀ t, -g (γ t) * (deriv γ t).1 + f (γ t) * (deriv γ t).2 = 0) :
     (∫ p in D, planeDiv f g p) = 0 := by
   classical
-  have hsimp (t : ℝ) (ht : t ∈ Ioo 0 T) : γ t ≠ γ 0 := fun h =>
-    ht.1.ne' (hi ⟨ht.1.le, ht.2⟩ ⟨le_rfl, hT⟩ h)
   have hgreen := MetaMathlibExt.greens_theorem R D 0 T γ (-g) f hR hDR hb hD.measurableSet
-    hg.neg hf hT hc.continuous.continuousOn hcl hi hsimp hfr (fun t _ => hr t)
+    hg.neg hf hc.continuous.continuousOn hcl hi hfr (fun t _ => hr t)
     ⟨{0, T}, by simp, by simp, by
       intro u hu
       simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton] at hu
       rcases hu with rfl | rfl
       · exact left_mem_Icc.mpr hT.le
       · exact right_mem_Icc.mpr hT.le,
-      hc.contDiffOn, fun _ _ _ _ _ _ => hc.contDiffOn, fun t ht => by
+      fun _ _ _ _ _ _ => hc.contDiffOn, fun t ht => by
         obtain ⟨δ, hδ, h⟩ := hleft t ht.1
         exact ⟨hn t, δ, hδ, fun ε hε hεδ => h ε ⟨hε, hεδ⟩⟩⟩
   have hline (t : ℝ) : -g (γ t) * deriv (fun u => (γ u).1) t +

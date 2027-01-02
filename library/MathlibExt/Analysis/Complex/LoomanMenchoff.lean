@@ -608,98 +608,33 @@ private theorem looman_rectBoundary_split_x {f : ℂ → ℂ} (hf : Continuous f
     {A x B C D : ℝ} :
     loomanRectBoundary f A x C D + loomanRectBoundary f x B C D =
       loomanRectBoundary f A B C D := by
-  have hh₁ : IntervalIntegrable
-      (fun t : ℝ ↦ f (loomanPoint t C) - f (loomanPoint t D)) volume A x :=
-    (show Continuous (fun t : ℝ ↦
-      f (loomanPoint t C) - f (loomanPoint t D)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hh₂ : IntervalIntegrable
-      (fun t : ℝ ↦ f (loomanPoint t C) - f (loomanPoint t D)) volume x B :=
-    (show Continuous (fun t : ℝ ↦
-      f (loomanPoint t C) - f (loomanPoint t D)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hv₁ : IntervalIntegrable
-      (fun y : ℝ ↦ f (loomanPoint x y) - f (loomanPoint A y)) volume C D :=
-    (show Continuous (fun y : ℝ ↦
-      f (loomanPoint x y) - f (loomanPoint A y)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hv₂ : IntervalIntegrable
-      (fun y : ℝ ↦ f (loomanPoint B y) - f (loomanPoint x y)) volume C D :=
-    (show Continuous (fun y : ℝ ↦
-      f (loomanPoint B y) - f (loomanPoint x y)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
+  have hh (a b : ℝ) : IntervalIntegrable
+      (fun t : ℝ ↦ f (loomanPoint t C) - f (loomanPoint t D)) volume a b :=
+    Continuous.intervalIntegrable (by unfold loomanPoint; fun_prop) _ _
+  have hv (a b : ℝ) : IntervalIntegrable
+      (fun y : ℝ ↦ f (loomanPoint b y) - f (loomanPoint a y)) volume C D :=
+    Continuous.intervalIntegrable (by unfold loomanPoint; fun_prop) _ _
   unfold loomanRectBoundary
-  calc
-    ((∫ t in A..x, f (loomanPoint t C) - f (loomanPoint t D)) +
-          Complex.I * ∫ y in C..D, f (loomanPoint x y) - f (loomanPoint A y)) +
-        ((∫ t in x..B, f (loomanPoint t C) - f (loomanPoint t D)) +
-          Complex.I * ∫ y in C..D, f (loomanPoint B y) - f (loomanPoint x y)) =
-        ((∫ t in A..x, f (loomanPoint t C) - f (loomanPoint t D)) +
-          ∫ t in x..B, f (loomanPoint t C) - f (loomanPoint t D)) +
-          Complex.I * ((∫ y in C..D, f (loomanPoint x y) - f (loomanPoint A y)) +
-            ∫ y in C..D, f (loomanPoint B y) - f (loomanPoint x y)) := by ring
-    _ = (∫ t in A..B, f (loomanPoint t C) - f (loomanPoint t D)) +
-          Complex.I * ((∫ y in C..D, f (loomanPoint x y) - f (loomanPoint A y)) +
-            ∫ y in C..D, f (loomanPoint B y) - f (loomanPoint x y)) := by
-      rw [intervalIntegral.integral_add_adjacent_intervals hh₁ hh₂]
-    _ = _ := by
-      rw [← intervalIntegral.integral_add hv₁ hv₂]
-      congr 2
-      apply intervalIntegral.integral_congr
-      intro y _
-      ring
+  rw [add_add_add_comm, ← mul_add,
+    intervalIntegral.integral_add_adjacent_intervals (hh A x) (hh x B),
+    ← intervalIntegral.integral_add (hv A x) (hv x B)]
+  simp only [sub_add_sub_cancel']
 
 private theorem looman_rectBoundary_split_y {f : ℂ → ℂ} (hf : Continuous f)
     {A B C y D : ℝ} :
     loomanRectBoundary f A B C y + loomanRectBoundary f A B y D =
       loomanRectBoundary f A B C D := by
-  have hh₁ : IntervalIntegrable
-      (fun t : ℝ ↦ f (loomanPoint t C) - f (loomanPoint t y)) volume A B :=
-    (show Continuous (fun t : ℝ ↦
-      f (loomanPoint t C) - f (loomanPoint t y)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hh₂ : IntervalIntegrable
-      (fun t : ℝ ↦ f (loomanPoint t y) - f (loomanPoint t D)) volume A B :=
-    (show Continuous (fun t : ℝ ↦
-      f (loomanPoint t y) - f (loomanPoint t D)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hv₁ : IntervalIntegrable
-      (fun t : ℝ ↦ f (loomanPoint B t) - f (loomanPoint A t)) volume C y :=
-    (show Continuous (fun t : ℝ ↦
-      f (loomanPoint B t) - f (loomanPoint A t)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hv₂ : IntervalIntegrable
-      (fun t : ℝ ↦ f (loomanPoint B t) - f (loomanPoint A t)) volume y D :=
-    (show Continuous (fun t : ℝ ↦
-      f (loomanPoint B t) - f (loomanPoint A t)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
+  have hh (c d : ℝ) : IntervalIntegrable
+      (fun t : ℝ ↦ f (loomanPoint t c) - f (loomanPoint t d)) volume A B :=
+    Continuous.intervalIntegrable (by unfold loomanPoint; fun_prop) _ _
+  have hv (c d : ℝ) : IntervalIntegrable
+      (fun t : ℝ ↦ f (loomanPoint B t) - f (loomanPoint A t)) volume c d :=
+    Continuous.intervalIntegrable (by unfold loomanPoint; fun_prop) _ _
   unfold loomanRectBoundary
-  calc
-    ((∫ t in A..B, f (loomanPoint t C) - f (loomanPoint t y)) +
-          Complex.I * ∫ t in C..y, f (loomanPoint B t) - f (loomanPoint A t)) +
-        ((∫ t in A..B, f (loomanPoint t y) - f (loomanPoint t D)) +
-          Complex.I * ∫ t in y..D, f (loomanPoint B t) - f (loomanPoint A t)) =
-        ((∫ t in A..B, f (loomanPoint t C) - f (loomanPoint t y)) +
-          ∫ t in A..B, f (loomanPoint t y) - f (loomanPoint t D)) +
-          Complex.I * ((∫ t in C..y, f (loomanPoint B t) - f (loomanPoint A t)) +
-            ∫ t in y..D, f (loomanPoint B t) - f (loomanPoint A t)) := by ring
-    _ = ((∫ t in A..B, f (loomanPoint t C) - f (loomanPoint t y)) +
-          ∫ t in A..B, f (loomanPoint t y) - f (loomanPoint t D)) +
-          Complex.I * ∫ t in C..D, f (loomanPoint B t) - f (loomanPoint A t) := by
-      rw [intervalIntegral.integral_add_adjacent_intervals hv₁ hv₂]
-    _ = _ := by
-      rw [← intervalIntegral.integral_add hh₁ hh₂]
-      congr 2
-      funext t
-      ring
+  rw [add_add_add_comm, ← mul_add,
+    intervalIntegral.integral_add_adjacent_intervals (hv C y) (hv y D),
+    ← intervalIntegral.integral_add (hh C y) (hh y D)]
+  simp only [sub_add_sub_cancel]
 
 /-- For continuous `f`, `loomanRectBoundary f A B C D` is the boundary integral of `f` over
 the rectangle with corners `A + C * I` and `B + D * I`, written in the form used by Mathlib's
@@ -882,41 +817,17 @@ private theorem looman_rectBoundary_norm_le
   have hucont : Continuous u := by unfold u loomanPoint; fun_prop
   have hvcont : Continuous v := by unfold v loomanPoint; fun_prop
   have huLipX : ∀ p ∈ F, ∀ x ∈ Icc A B,
-      |u (x, p.2) - u p| ≤ K * |x - p.1| := by
-    intro p hp x hx
-    calc
-      |u (x, p.2) - u p| =
-          |(f (loomanPoint x p.2) - f (loomanPoint p.1 p.2)).re| := by rfl
-      _ ≤ ‖f (loomanPoint x p.2) - f (loomanPoint p.1 p.2)‖ :=
-        Complex.abs_re_le_norm _
-      _ ≤ K * |x - p.1| := hLipX p hp x hx
+      |u (x, p.2) - u p| ≤ K * |x - p.1| := fun p hp x hx ↦
+    (Complex.abs_re_le_norm _).trans (hLipX p hp x hx)
   have huLipY : ∀ p ∈ F, ∀ y ∈ Icc C D,
-      |u (p.1, y) - u p| ≤ K * |y - p.2| := by
-    intro p hp y hy
-    calc
-      |u (p.1, y) - u p| =
-          |(f (loomanPoint p.1 y) - f (loomanPoint p.1 p.2)).re| := by rfl
-      _ ≤ ‖f (loomanPoint p.1 y) - f (loomanPoint p.1 p.2)‖ :=
-        Complex.abs_re_le_norm _
-      _ ≤ K * |y - p.2| := hLipY p hp y hy
+      |u (p.1, y) - u p| ≤ K * |y - p.2| := fun p hp y hy ↦
+    (Complex.abs_re_le_norm _).trans (hLipY p hp y hy)
   have hvLipX : ∀ p ∈ F, ∀ x ∈ Icc A B,
-      |v (x, p.2) - v p| ≤ K * |x - p.1| := by
-    intro p hp x hx
-    calc
-      |v (x, p.2) - v p| =
-          |(f (loomanPoint x p.2) - f (loomanPoint p.1 p.2)).im| := by rfl
-      _ ≤ ‖f (loomanPoint x p.2) - f (loomanPoint p.1 p.2)‖ :=
-        Complex.abs_im_le_norm _
-      _ ≤ K * |x - p.1| := hLipX p hp x hx
+      |v (x, p.2) - v p| ≤ K * |x - p.1| := fun p hp x hx ↦
+    (Complex.abs_im_le_norm _).trans (hLipX p hp x hx)
   have hvLipY : ∀ p ∈ F, ∀ y ∈ Icc C D,
-      |v (p.1, y) - v p| ≤ K * |y - p.2| := by
-    intro p hp y hy
-    calc
-      |v (p.1, y) - v p| =
-          |(f (loomanPoint p.1 y) - f (loomanPoint p.1 p.2)).im| := by rfl
-      _ ≤ ‖f (loomanPoint p.1 y) - f (loomanPoint p.1 p.2)‖ :=
-        Complex.abs_im_le_norm _
-      _ ≤ K * |y - p.2| := hLipY p hp y hy
+      |v (p.1, y) - v p| ≤ K * |y - p.2| := fun p hp y hy ↦
+    (Complex.abs_im_le_norm _).trans (hLipY p hp y hy)
   let m := (1 + 4 * κ) * K * (volume.prod volume).real
     ((Icc A B ×ˢ Icc C D) \ F)
   have huY := looman_vertical_estimate hAa hbB hCc hcd hdD hCD hK hκ

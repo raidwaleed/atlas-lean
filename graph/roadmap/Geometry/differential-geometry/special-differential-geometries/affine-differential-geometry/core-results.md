@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 53A15.
 
 ## Depends on
 
-- [Affine arc length of a parabolic arc and its maximality](../../../../Biology/mathematical-neuroscience/part-02/neural-dynamics-connectivity-inference-and-network-statistics/equi-affine-geometry-of-hand-trajectories/affine-arc-length-of-a-parabolic-arc-and-its-maximality.md)
+- [Affine arc length of a parabolic arc](../../../../Biology/mathematical-neuroscience/part-02/neural-dynamics-connectivity-inference-and-network-statistics/equi-affine-geometry-of-hand-trajectories/affine-arc-length-of-a-parabolic-arc-and-its-maximality.md)
 - [Second fundamental form, shape operator, and curvatures of a surface](../../curves-and-surfaces/surfaces-and-hypersurfaces/smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/second-fundamental-form-and-gauss-map.md)
 
 ## Proof depends on
@@ -17,7 +17,7 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Affine arc length and affine curvature of a plane curve
+1. Affine arc length of a plane curve, normalised by $\det(\gamma',\gamma'')=1$, and affine curvature
 2. Nondegenerate plane curves of constant equiaffine curvature are locally arcs of conics
 3. Blaschke metric and affine normal of a locally strongly convex hypersurface
 4. Maschke–Pick–Berwald theorem on vanishing of the Fubini–Pick cubic form for nondegenerate hypersurfaces of dimension at least two

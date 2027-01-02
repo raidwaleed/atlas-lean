@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/hard-margin-and-soft-margin-svm-programs/affine-hard-margin-svm-program.md"}], "id": "af_f8bda421aedf8a865eea94ca", "object": [{"location": {"declaration": "Cslib.MachineLearning.LogisticSVM.IsAffineHardMarginSolution"}}]}

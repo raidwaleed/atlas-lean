@@ -57,7 +57,7 @@ theorem failure_le {n : ℕ} (hn : 2 ≤ n) : (1 / 4 : ℝ) ^ order n ≤ 1 / (n
   rw [Real.exp_nat_mul,Real.exp_log (by norm_num)] at hp
   have h10 : Real.exp (10 * Real.log (n:ℝ)) = (n:ℝ) ^ 10 := by
     simpa only [Nat.cast_ofNat,Real.exp_log (zero_lt_one.trans hn')] using
-      Real.exp_nat_mul (Real.log (n:ℝ)) 10
+      Real.exp_nat_mul 10 (Real.log (n:ℝ))
   rw [h10] at hp
   simpa only [one_div,inv_pow] using inv_anti₀ (show 0 < (n:ℝ) ^ 10 by positivity) hp
 

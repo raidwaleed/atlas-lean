@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/first-order-logic/term-rewriting/one-step-relation-is-a-rewrite-relation.md"}], "id": "af_126b581d49b0cafad8eb00a7", "object": [{"location": {"declaration": "FirstOrder.Language.TermRewritingWanted.TermRewritingSemantics.step_isRewriteRelation"}}]}

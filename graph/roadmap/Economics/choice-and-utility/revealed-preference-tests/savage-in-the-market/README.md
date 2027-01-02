@@ -8,7 +8,7 @@ The first-order conditions of an expected-utility maximizer tie price ratios to 
 
 ## Statements
 
-- [SARSEU characterizes subjective expected utility rationality](sarseu-characterizes-risk-averse-seu-rationality.md)
+- [The SARSEU test for subjective expected utility rationality with concave utility](sarseu-characterizes-risk-averse-seu-rationality.md)
 
 ## Background
 

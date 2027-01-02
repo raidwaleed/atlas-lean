@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
+
+- [Order and type of the Mittag-Leffler function $E_{\alpha,\beta}$](order-and-type-of-the-mittag-leffler-function.md)
+- [Complete monotonicity of $E_\alpha(-x)$ for $0 < \alpha \le 1$](complete-monotonicity-of-the-mittag-leffler-function.md)
+- [The Mittag-Leffler function $E_\alpha$ with $0 < \alpha < 1$ has infinitely many zeros, none of them real](infinitely-many-zeros-of-the-mittag-leffler-function.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Mittag-Leffler functions with one and two parameters and their elementary special cases
-2. Order and type of the Mittag-Leffler function
-3. Hankel contour integral and asymptotic expansion in sectors
-4. Laplace transform of $t^{\beta-1}E_{\alpha,\beta}(-\lambda t^\alpha)$
-5. Complete monotonicity of $E_\alpha(-x)$ for exponents between zero and one
-6. The Mittag-Leffler function $E_{\alpha,1}$ has infinitely many complex zeros when $0<\alpha<1$
-7. Wright's function and stable densities
-8. Prabhakar's three-parameter function
+2. Hankel contour integral and asymptotic expansion in sectors; [Positive-axis asymptotics of the two-parameter Mittag–Leffler function](../../mittag-leffler-functions/positive-axis-asymptotics-of-the-two-parameter-mittag-leffler-function.md) is about the positive real axis for $0<\alpha<1$
+3. Laplace transform of $t^{\beta-1}E_{\alpha,\beta}(-\lambda t^\alpha)$
+4. Wright's function and stable densities; [Series expansions and duality of stable densities](../../../../Probability/infinite-divisibility-regular-variation/stable-and-self-decomposable-laws/series-expansions-and-duality-of-stable-densities.md) is about series for the densities of strictly stable laws
+5. Prabhakar's three-parameter function
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

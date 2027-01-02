@@ -5,3 +5,5 @@ Predicting delay and throughput of shared resources: queueing networks with prod
 Mathematics Subject Classification (MSC2020): 68M20.
 
 - [Performance evaluation of computer systems: core results](core-results.md)
+- [Asymptotic throughput bounds for a closed product-form network](closed-network-asymptotic-throughput-bounds.md)
+- [Conditional mean slowdown in the M/G/1 processor-sharing queue](processor-sharing-conditional-mean-slowdown.md)

@@ -9,7 +9,7 @@ $$
 
 Here $L_n$ are the Virasoro operators on the covariant Fock space $\mathcal F(p)$, and the sum consists of finite sums. The [DDF isometry](ddf-isometry.md) identifies the quotient by these null vectors with the transverse space.
 
-This is a consistency condition within the bosonic string model. The [subcritical theorem](subcritical-open-string-no-ghost-theorem.md) and the ghosts at [level two](level-two-open-string-ghost.md) and [level one](level-one-open-string-ghost.md) concern other dimensions or intercepts.
+This is a consistency condition within the bosonic string model. The [subcritical theorem](restriction-of-critical-positivity-to-all-subcritical-physical-levels.md) and the ghosts at [level two](level-two-open-string-ghost.md) and [level one](level-one-open-string-ghost.md) concern other dimensions or intercepts.
 
 ## Depends on
 
@@ -20,11 +20,17 @@ This is a consistency condition within the bosonic string model. The [subcritica
 ## Proof depends on
 
 - [Virasoro Lie algebra](virasoro-lie-algebra.md)
-- [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
+- [Spurious vectors and a null direction split the open-string Fock space](light-cone-splitting-of-the-open-string-fock-space.md)
+- [Transverse vectors of a null direction in the open-string Fock space](transverse-vectors-of-a-null-direction.md)
+- [Spurious vectors of weight one at central charge 26](spurious-vectors-of-weight-one-at-central-charge-26.md)
+
+## Related results
+
+- [Del Giudice–Di Vecchia–Fubini operators on the covariant Fock spaces](ddf-operators-on-the-covariant-fock-spaces.md): another construction of transverse states
 
 ## Expansion
 
-Separate positivity from the characterisation of the null space. The DDF construction and the light-cone decomposition of $\mathcal F(p)$ are prerequisites for the Goddard–Thorn formulation.
+The steps have pages, listed above: the light-cone decomposition of $\mathcal F(p)$ for a null direction, the positive norm of the transverse vectors, and the separation of the spurious part of a physical state for $D=26$ and $a=1$. Positivity comes from the second step and the null space from the third one. The proof does not use the DDF operators: it identifies the quotient by the null vectors isometrically with the transverse vectors of weight one by the projection onto these vectors along the spurious ones. It does not identify this projection with the [DDF isometry](ddf-isometry.md) named in the statement. What is left: construct the DDF isometry and compare it with this projection, expand the pages on the Virasoro representation and on the state spaces, and compare the proof with the ones in the cited books.
 
 ## Sources
 

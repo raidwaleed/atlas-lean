@@ -22,7 +22,7 @@ example : Function.Bijective (fun a : Fin 1 → ZMod 2 => a 0) := by
     rw [linearIndependent_unique_iff]
     simp
   simpa using (normalBasisMap_bijective_frobenius (ZMod 2) (ZMod 2) 1
-    (Module.finrank_self (ZMod 2)) 1 hβ).1
+    (Module.finrank_self (ZMod 2)).le 1 hβ).1
 
 -- Three distinct index positions distinguish the two possible directions of rotation.
 example {F K : Type*} [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
@@ -34,6 +34,6 @@ example {F K : Type*} [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
   have hrot : ![a₀, a₁, a₂] ∘ ⇑(finRotate 3).symm = ![a₂, a₀, a₁] := by
     funext i
     fin_cases i <;> rfl
-  have h := (normalBasisMap_bijective_frobenius F K 3 hn β hβ).2 ![a₀, a₁, a₂]
+  have h := (normalBasisMap_bijective_frobenius F K 3 hn.le β hβ).2 ![a₀, a₁, a₂]
   rw [hrot] at h
   simpa [Fin.sum_univ_three, add_assoc] using h

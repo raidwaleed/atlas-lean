@@ -15,7 +15,7 @@ The rate bound counts constraints edge by edge: each of the $|G|\Delta/2$ $A$-ed
 ## Depends on
 
 - [Tensor codes on the squares of a left-right Cayley complex](square-complex-tensor-code.md)
-- [Left-right Cayley complexes](left-right-cayley-complex.md)
+- [Left-right Cayley complex](left-right-cayley-complex-2.md)
 
 ## Proof depends on
 

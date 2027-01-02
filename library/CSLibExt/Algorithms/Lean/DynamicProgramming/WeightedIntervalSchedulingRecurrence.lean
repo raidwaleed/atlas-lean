@@ -17,6 +17,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Order.Interval.Set.Disjoint
 
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mathlib.Data.Nat.Cast.Order.Ring
 import Mathlib.Data.Set.Monotone
 import Mathlib.Data.List.Sort
 

@@ -9,6 +9,7 @@ Stratified critical equations, one-way certificates at the torus boundary, minim
 - [Logarithmic minors on a critical stratum](logarithmic-minor-test-on-a-critical-stratum.md)
 - [Constructible systems for stratified critical points](constructible-systems-for-stratified-critical-points.md)
 - [Generic nondegeneracy of smooth critical points](generic-nondegeneracy-of-smooth-critical-points.md)
+- [Affine root count after a pure-power perturbation](affine-root-count-after-a-pure-power-perturbation.md)
 - [Affine Bézout bound for isolated complex solutions](affine-bezout-bound-for-isolated-solutions.md)
 - [Isolation in the full smooth critical point system](isolation-in-the-smooth-critical-system.md)
 - [Finiteness of the nondegenerate smooth critical locus](finiteness-from-isolated-smooth-critical-points.md)

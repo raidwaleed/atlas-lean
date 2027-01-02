@@ -12,5 +12,5 @@ A transitive finite action can be described by a coset space for an open stabili
 
 ## In Mathlib
 
-- The action on each fiber and its equivariant maps: [`CategoryTheory.PreGaloisCategory.functorToAction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Action.lean#L35 "CategoryTheory.PreGaloisCategory.functorToAction").
-- Equivariant maps between fibers lift to morphisms: [`CategoryTheory.PreGaloisCategory.functorToAction_full`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Galois/Full.lean#L91 "CategoryTheory.PreGaloisCategory.functorToAction_full").
+- The action on each fiber and its equivariant maps: [`CategoryTheory.PreGaloisCategory.functorToAction`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Galois/Action.lean#L38 "CategoryTheory.PreGaloisCategory.functorToAction").
+- Equivariant maps between fibers lift to morphisms: [`CategoryTheory.PreGaloisCategory.functorToAction_full`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Galois/Full.lean#L94 "CategoryTheory.PreGaloisCategory.functorToAction_full").

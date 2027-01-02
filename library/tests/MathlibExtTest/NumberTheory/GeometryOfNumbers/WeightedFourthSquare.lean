@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.GeometryOfNumbers.WeightedFourthSquare
+import Mathlib.Basic.Logic.Basic
 
 example : ∃ x y z w : ℕ, x^2+y^2+z^2+7*w^2 = 23 :=
   (Nat.universal_fourth_weight_iff (d := 7) (by decide)).mpr (by decide) 23

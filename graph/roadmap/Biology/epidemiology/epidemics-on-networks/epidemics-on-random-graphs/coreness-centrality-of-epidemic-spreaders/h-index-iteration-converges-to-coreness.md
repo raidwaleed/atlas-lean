@@ -15,7 +15,7 @@ $$\lim_{n \to \infty} h_i^{(n)} = c_i .$$
 
 So degree, H-index and coreness are the initial, first intermediate and steady states of one local iteration.
 
-## Expansion
+## Proof sketch
 
 *Monotonicity.* $h_i^{(1)} \le k_i = h_i^{(0)}$ because $\mathcal H$ of $k_i$ numbers is at most $k_i$. If $h_j^{(n)} \le h_j^{(n-1)}$ for all $j$, monotonicity of $\mathcal H$ in each argument gives $h_i^{(n+1)} \le h_i^{(n)}$. A nonincreasing sequence of nonnegative integers is eventually constant; call its limit $h_i^{(\infty)}$.
 

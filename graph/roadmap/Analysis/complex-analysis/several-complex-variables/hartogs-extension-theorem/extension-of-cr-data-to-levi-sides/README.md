@@ -2,6 +2,9 @@
 
 These pages concern uniqueness from an open boundary patch, the side of holomorphic extension selected by a Levi eigenvalue, and extension to a bounded strongly convex domain.
 
+Mathematics Subject Classification (MSC2020): 32V25.
+
+- [Holomorphic extension from CR manifolds: core results](holomorphic-extension-from-cr-core-results.md)
 - [Uniqueness from a relatively open patch of a smooth boundary](uniqueness-from-an-open-boundary-patch.md)
 - [One-sided Lewy extension of smooth CR data](one-sided-extension-by-levi-sign.md)
 - [Mixed Levi signature gives extension to a full neighborhood](extension-through-a-mixed-sign-hypersurface.md)

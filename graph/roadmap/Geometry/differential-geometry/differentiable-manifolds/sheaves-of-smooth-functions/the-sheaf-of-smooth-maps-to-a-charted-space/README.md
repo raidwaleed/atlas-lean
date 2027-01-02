@@ -19,4 +19,4 @@ Source: Mathlib, [`smoothSheaf`](https://github.com/leanprover-community/mathlib
 
 ## In Mathlib
 
-- [`smoothSheaf.eval_germ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Manifold/Sheaf/Smooth.lean#L148 "smoothSheaf.eval_germ") — Evaluation of a germ agrees with evaluation of any section representing it.
+- [`smoothSheaf.eval_germ`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Manifold/Sheaf/Smooth.lean#L148 "smoothSheaf.eval_germ") — Evaluation of a germ agrees with evaluation of any section representing it.

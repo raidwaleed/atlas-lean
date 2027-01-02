@@ -11,7 +11,7 @@ module
 public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import MathlibExt.Combinatorics.RationalSimplicialHomologyShared
-import Mathlib.Analysis.Convex.Combination
+import Mathlib.Analysis.Convex.SimplicialComplex.AffineIndependentUnion
 import Mathlib.LinearAlgebra.StdBasis
 
 /-!
@@ -210,55 +210,31 @@ private theorem mem_facePoints {K : Finset (Finset ℕ)} {σ : Finset ℕ} {x : 
   rw [← Finset.mem_coe, coe_facePoints]
   rfl
 
-/-- All coordinate unit vectors together are affinely independent. -/
-private theorem affineIndependent_range (K : Finset (Finset ℕ)) :
-    AffineIndependent ℝ ((↑) : Set.range (fun v : vertices K => Pi.single v (1 : ℝ)) →
-      (vertices K → ℝ)) :=
-  (Pi.linearIndependent_single_one (vertices K) ℝ).affineIndependent.range
-
-private theorem coe_facePoints_subset_range (K : Finset (Finset ℕ)) (σ : Finset ℕ) :
-    (facePoints K σ : Set (vertices K → ℝ)) ⊆
-      Set.range fun v : vertices K => Pi.single v (1 : ℝ) := by
-  rw [coe_facePoints]
-  exact Set.image_subset_range _ _
-
-private theorem facePoints_subset_all (K : Finset (Finset ℕ)) (σ : Finset ℕ) :
-    facePoints K σ ⊆ facePoints K (vertices K) := fun x hx => by
-  obtain ⟨v, -, rfl⟩ := mem_facePoints.1 hx
-  exact mem_facePoints.2 ⟨v, v.2, rfl⟩
-
-private theorem affineIndependent_facePoints (K : Finset (Finset ℕ)) (σ : Finset ℕ) :
-    AffineIndependent ℝ ((↑) : facePoints K σ → (vertices K → ℝ)) :=
-  (affineIndependent_range K).mono (coe_facePoints_subset_range K σ)
-
 /-- The geometric simplicial complex whose faces are the sets of coordinate unit vectors of the
 nonempty faces of a simplicial complex `K`. -/
 private noncomputable def stdComplex (K : Finset (Finset ℕ)) (hK : IsSimplicialComplex K) :
-    Geometry.SimplicialComplex ℝ (vertices K → ℝ) :=
-  Geometry.SimplicialComplex.ofErase (facePoints K '' (K : Set (Finset ℕ)))
-    (fun _ ⟨σ, _, hσ⟩ => hσ ▸ affineIndependent_facePoints K σ)
-    (by
-      classical
-      rintro _ t hts ⟨σ, hσ, rfl⟩
-      refine ⟨σ.filter fun v => ∃ hv : v ∈ vertices K, Pi.single ⟨v, hv⟩ (1 : ℝ) ∈ t,
-        hK σ hσ _ (Finset.filter_subset _ _), ?_⟩
-      ext x
-      constructor
-      · intro hx
-        obtain ⟨v, hv, rfl⟩ := mem_facePoints.1 hx
-        obtain ⟨-, hv', hvt⟩ := Finset.mem_filter.1 hv
-        exact hvt
-      · intro hx
-        obtain ⟨v, hv, rfl⟩ := mem_facePoints.1 (hts hx)
-        exact mem_facePoints.2 ⟨v, Finset.mem_filter.2 ⟨hv, v.2, hx⟩, rfl⟩)
-    (fun _ ⟨σ, _, hσ⟩ _ ⟨τ, _, hτ⟩ => by
-      subst hσ hτ
-      exact ((affineIndependent_facePoints K (vertices K)).convexHull_inter
-        (facePoints_subset_all K σ) (facePoints_subset_all K τ)).ge)
+    Geometry.SimplicialComplex ℝ (vertices K → ℝ) := by
+  classical
+  have hdown : IsLowerSet (facePoints K '' (K : Set (Finset ℕ))) := by
+    rintro _ _ hts ⟨σ, hσ, rfl⟩
+    obtain ⟨t, ht, rfl⟩ := Finset.subset_image_iff.mp hts
+    refine ⟨t.image Subtype.val, hK σ hσ _ ?_, ?_⟩
+    · exact Finset.image_subset_iff.mpr fun _ hv => (Finset.mem_filter.mp (ht hv)).2
+    · unfold facePoints
+      congr 1
+      ext v
+      simp
+  refine Geometry.SimplicialComplex.ofAffineIndependent
+    ⟨_, hdown.isRelLowerSet_sep Finset.Nonempty⟩ ?_
+  apply (Pi.linearIndependent_single_one (vertices K) ℝ).affineIndependent.range.mono
+  refine Set.iUnion₂_subset ?_
+  rintro _ ⟨⟨σ, _, rfl⟩, _⟩
+  rw [coe_facePoints]
+  exact Set.image_subset_range _ _
 
 private theorem mem_faces_stdComplex {K : Finset (Finset ℕ)} {hK : IsSimplicialComplex K}
     {s : Finset (vertices K → ℝ)} :
-    s ∈ (stdComplex K hK).faces ↔ s ∈ facePoints K '' (K : Set (Finset ℕ)) ∧ s ≠ ∅ :=
+    s ∈ (stdComplex K hK).faces ↔ s ∈ facePoints K '' (K : Set (Finset ℕ)) ∧ s.Nonempty :=
   Iff.rfl
 
 private theorem space_stdComplex (K : Finset (Finset ℕ)) (hK : IsSimplicialComplex K) :
@@ -267,16 +243,14 @@ private theorem space_stdComplex (K : Finset (Finset ℕ)) (hK : IsSimplicialCom
   rw [Geometry.SimplicialComplex.mem_space_iff, mem_realization]
   constructor
   · rintro ⟨s, hs, hx⟩
-    obtain ⟨⟨σ, hσ, rfl⟩, -⟩ := mem_faces_stdComplex.1 hs
-    refine ⟨σ, hσ, ?_, by rwa [faceRealization_def, ← coe_facePoints]⟩
-    obtain ⟨y, hy⟩ := convexHull_nonempty_iff.1 ⟨x, hx⟩
-    obtain ⟨v, hv, -⟩ := mem_facePoints.1 (Finset.mem_coe.1 hy)
-    exact ⟨v, hv⟩
+    obtain ⟨⟨σ, hσ, rfl⟩, y, hy⟩ := mem_faces_stdComplex.1 hs
+    obtain ⟨v, hv, -⟩ := mem_facePoints.1 hy
+    exact ⟨σ, hσ, ⟨v, hv⟩, by rwa [faceRealization_def, ← coe_facePoints]⟩
   · rintro ⟨σ, hσ, ⟨v, hv⟩, hx⟩
     refine ⟨facePoints K σ, mem_faces_stdComplex.2 ⟨⟨σ, hσ, rfl⟩, ?_⟩,
       by rwa [coe_facePoints, ← faceRealization_def]⟩
     have hvK : v ∈ vertices K := mem_vertices.2 ⟨σ, hσ, hv⟩
-    exact Finset.ne_empty_of_mem (mem_facePoints.2 ⟨⟨v, hvK⟩, hv, rfl⟩)
+    exact ⟨_, mem_facePoints.2 ⟨⟨v, hvK⟩, hv, rfl⟩⟩
 
 private theorem isSubdivision_stdComplex (K : Finset (Finset ℕ)) (hK : IsSimplicialComplex K) :
     IsSubdivision K (stdComplex K hK) := by
@@ -307,40 +281,20 @@ theorem isPLMap_affineMap {K : Finset (Finset ℕ)} (hK : IsSimplicialComplex K)
   obtain ⟨S, hS⟩ := exists_isSubdivision hK
   exact isPLMap_iff.2 ⟨S, hS, fun _ _ => ⟨g, fun _ _ => rfl⟩⟩
 
-/-- A linear map from the coordinate space of `K` into `ℝ^m`, which is injective when `K` has at
-most `m` vertices: it copies the coordinates of the vertices, listed in some order, to the first
-coordinates. -/
-private noncomputable def coordMap (K : Finset (Finset ℕ)) (m : ℕ) :
-    (vertices K → ℝ) →ₗ[ℝ] (Fin m → ℝ) :=
-  LinearMap.pi fun j : Fin m =>
-    if h : (j : ℕ) < Fintype.card (vertices K) then
-      LinearMap.proj ((Fintype.equivFin (vertices K)).symm ⟨j, h⟩)
-    else 0
-
-private theorem coordMap_injective {K : Finset (Finset ℕ)} {m : ℕ} (h : (vertices K).card ≤ m) :
-    Function.Injective (coordMap K m) := by
-  intro x y hxy
-  funext v
-  have hv : ((Fintype.equivFin (vertices K) v : Fin _) : ℕ) < m :=
-    lt_of_lt_of_le (Fintype.equivFin (vertices K) v).2 (by simpa using h)
-  have hlt : ((Fintype.equivFin (vertices K) v : Fin _) : ℕ) < (vertices K).card := by
-    simpa using (Fintype.equivFin (vertices K) v).2
-  have := congrFun hxy ⟨_, hv⟩
-  simpa [coordMap, hlt] using this
-
 /-- **Embeddings by coordinates.** Let $K$ be a finite abstract simplicial complex with $n$
 vertices. Then $K$ PL-embeds into $\mathbb{R}^m$ for every $m \ge n$.
 
 Source: derived here. -/
 theorem plEmbeds_of_card_vertices_le {K : Finset (Finset ℕ)} (hK : IsSimplicialComplex K)
     {m : ℕ} (h : (vertices K).card ≤ m) : PLEmbeds K m := by
+  let e := Fin.castLE h ∘ (vertices K).equivFin
+  have he : Function.Injective e := (Fin.castLE_injective h).comp (vertices K).equivFin.injective
   let g : (vertices K → ℝ) →ᵃ[ℝ] EuclideanSpace ℝ (Fin m) :=
-    ((EuclideanSpace.equiv (Fin m) ℝ).symm.toLinearEquiv.toLinearMap ∘ₗ coordMap K m).toAffineMap
-  refine plEmbeds_iff.2 ⟨fun x => g x, isPLEmbedding_iff.2 ⟨fun x y hxy => ?_,
-    isPLMap_affineMap hK g⟩⟩
-  apply Subtype.ext
-  apply coordMap_injective h
-  simpa [g] using hxy
+    ((EuclideanSpace.equiv (Fin m) ℝ).symm.toLinearEquiv.toLinearMap ∘ₗ
+      Function.ExtendByZero.linearMap ℝ ℝ e).toAffineMap
+  have hg : Function.Injective g :=
+    (EuclideanSpace.equiv (Fin m) ℝ).symm.injective.comp (Function.extend_injective he 0)
+  exact ⟨_, fun _ _ hxy => Subtype.ext (hg hxy), isPLMap_affineMap hK g⟩
 
 /-- **Embeddings into a point.** A finite abstract simplicial complex $K$ PL-embeds into
 $\mathbb{R}^0$ exactly when its geometric realization $|K|$ has at most one point.

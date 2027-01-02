@@ -36,27 +36,6 @@ variable {n : Nat}
   classical
   exact ∑ e ∈ G.edgeFinset, w e
 
-/-- Deleting one present edge subtracts its unrestricted real weight. -/
-private lemma totalEdgeWeight_deleteEdges_singleton (w : Sym2 (Fin n) → ℝ)
-    (G : SimpleGraph (Fin n)) {e : Sym2 (Fin n)} (he : e ∈ G.edgeSet) :
-    totalEdgeWeight w (G.deleteEdges {e}) = totalEdgeWeight w G - w e := by
-  classical
-  simp only [totalEdgeWeight, edgeFinset, edgeSet_deleteEdges, Set.toFinset_sdiff,
-    Set.toFinset_singleton, Finset.sdiff_singleton_eq_erase]
-  exact Finset.sum_erase_eq_sub (by simpa using he)
-
-/-- Adding an absent non-loop edge adds exactly its unrestricted real weight. -/
-private lemma totalEdgeWeight_sup_edge (w : Sym2 (Fin n) → ℝ)
-    (G : SimpleGraph (Fin n)) {u v : Fin n} (huv : u ≠ v) (hnew : ¬G.Adj u v) :
-    totalEdgeWeight w (G ⊔ edge u v) = totalEdgeWeight w G + w s(u, v) := by
-  classical
-  have hedge : (edge u v).edgeFinset = {s(u, v)} := by
-    simp [edgeFinset, edgeSet_edge_of_ne huv]
-  have hdis : Disjoint G.edgeFinset {s(u, v)} :=
-    Finset.disjoint_singleton_right.mpr (by simpa using hnew)
-  simp only [totalEdgeWeight, edgeFinset_sup, hedge, Finset.sum_union hdis,
-    Finset.sum_singleton]
-
 /-- Deleting a present edge and adding an absent non-loop edge replaces its weight. -/
 private lemma totalEdgeWeight_deleteEdges_sup_edge (w : Sym2 (Fin n) → ℝ)
     (G : SimpleGraph (Fin n)) {x y u v : Fin n}
@@ -64,10 +43,12 @@ private lemma totalEdgeWeight_deleteEdges_sup_edge (w : Sym2 (Fin n) → ℝ)
     totalEdgeWeight w (G.deleteEdges {s(x, y)} ⊔ edge u v) =
       totalEdgeWeight w G - w s(x, y) + w s(u, v) := by
   classical
-  have hnotDelete : ¬(G.deleteEdges {s(x, y)}).Adj u v :=
-    fun h ↦ hnew h.1
-  rw [totalEdgeWeight_sup_edge w _ huv hnotDelete,
-    totalEdgeWeight_deleteEdges_singleton w G hxy]
+  rw [totalEdgeWeight, totalEdgeWeight]
+  refine (Finset.sum_congr (s₂ := insert s(u, v) (G.edgeFinset.erase s(x, y))) ?_
+    fun _ _ => rfl).trans ?_
+  · ext e
+    simp [edgeSet_edge_of_ne huv, or_comm, and_comm]
+  · rw [Finset.sum_insert (by simp [hnew]), Finset.sum_erase_eq_sub (by simpa using hxy), add_comm]
 
 /-- A cut respects `A` when no edge of `A` crosses the cut. -/
 @[expose] public def RespectsCut (A : SimpleGraph (Fin n)) (S : Set (Fin n)) : Prop :=
@@ -88,20 +69,13 @@ private lemma exists_cut_edge_on_path {T A : SimpleGraph (Fin n)} {S : Set (Fin 
 private lemma not_reachable_delete_edge_of_mem_path {T : SimpleGraph (Fin n)}
     {u v x y : Fin n} (hT : T.IsAcyclic) (p : T.Walk u v) (hp : p.IsPath)
     (he : s(x, y) ∈ p.edges) : ¬(T.deleteEdges {s(x, y)}).Reachable u v := by
-  classical
   intro hreach
   obtain ⟨q, hq⟩ := hreach.exists_isPath
-  let qT : T.Path u v :=
-    ⟨Walk.mapLe (deleteEdges_le {s(x, y)}) q, hq.mapLe (deleteEdges_le {s(x, y)})⟩
-  let pT : T.Path u v := ⟨p, hp⟩
-  have heq : qT = pT := (hT.subsingleton_path u v).elim qT pT
-  have hedgeQM : s(x, y) ∈ qT.val.edges := by
-    rw [heq]
-    exact he
-  have hedgeQ : s(x, y) ∈ q.edges := by
-    simpa [qT] using hedgeQM
-  have hedgeDelete := q.edges_subset_edgeSet hedgeQ
-  simp [edgeSet_deleteEdges] at hedgeDelete
+  have hle := deleteEdges_le (G := T) {s(x, y)}
+  have h : q.mapLe hle = p := congrArg Subtype.val
+    ((hT.subsingleton_path u v).elim ⟨_, hq.mapLe hle⟩ ⟨p, hp⟩)
+  rw [← h, q.edges_mapLe_eq_edges hle] at he
+  simpa using q.edges_subset_edgeSet he
 
 private lemma exists_cut_edge_on_tree_path {T A : SimpleGraph (Fin n)} {S : Set (Fin n)}
     {u v : Fin n} (hT : T.IsTree) (hrespect : RespectsCut A S)
@@ -113,47 +87,14 @@ private lemma exists_cut_edge_on_tree_path {T A : SimpleGraph (Fin n)} {S : Set 
   exact ⟨x, y, hxy, hx, hy, hnotA,
     not_reachable_delete_edge_of_mem_path hT.isAcyclic p hp he⟩
 
-private lemma card_deleteEdges_sup_edge (G : SimpleGraph (Fin n)) {x y u v : Fin n}
-    (hxy : G.Adj x y) (huv : u ≠ v) (hnew : ¬G.Adj u v) : by
-    classical
-    exact (G.deleteEdges {s(x, y)} ⊔ edge u v).edgeFinset.card = G.edgeFinset.card := by
-  classical
-  have hdel : (G.deleteEdges {s(x, y)}).edgeFinset = G.edgeFinset.erase s(x, y) := by
-    simp only [edgeFinset, edgeSet_deleteEdges, Set.toFinset_sdiff,
-      Set.toFinset_singleton, Finset.sdiff_singleton_eq_erase]
-  have hedge : (edge u v).edgeFinset = {s(u, v)} := by
-    simp [edgeFinset, edgeSet_edge_of_ne huv]
-  have hn : s(u, v) ∉ G.edgeFinset := by simpa using hnew
-  have hdis : Disjoint (G.edgeFinset.erase s(x, y)) {s(u, v)} :=
-    Finset.disjoint_singleton_right.mpr (by simp [hn])
-  simp only [edgeFinset_sup, hdel, hedge, Finset.card_union_of_disjoint hdis,
-    Finset.card_singleton]
-  exact Finset.card_erase_add_one (by simpa using hxy)
-
 private lemma exchanged_graph_isTree {T : SimpleGraph (Fin n)} {x y u v : Fin n}
     (hT : T.IsTree) (hxy : T.Adj x y) (huv : u ≠ v) (hnew : ¬T.Adj u v)
     (hnreach : ¬(T.deleteEdges {s(x, y)}).Reachable u v) :
     (T.deleteEdges {s(x, y)} ⊔ edge u v).IsTree := by
-  classical
-  let : Nonempty (Fin n) := hT.connected.nonempty
-  let F := T.deleteEdges {s(x, y)} ⊔ edge u v
-  have hacycDelete : (T.deleteEdges {s(x, y)}).IsAcyclic :=
-    IsAcyclic.anti (deleteEdges_le {s(x, y)}) hT.isAcyclic
-  have hacycF : F.IsAcyclic := IsAcyclic.sup_edge_of_not_reachable hnreach hacycDelete
-  obtain ⟨K, hFK, _, hKtree⟩ :=
-    Connected.exists_isTree_le_of_le_of_isAcyclic (G := ⊤) (H := F)
-      connected_top le_top hacycF
-  have hcardT := hT.card_edgeFinset
-  have hcardK := hKtree.card_edgeFinset
-  have hcardF : F.edgeFinset.card = T.edgeFinset.card :=
-    card_deleteEdges_sup_edge T hxy huv hnew
-  have hcards : F.edgeFinset.card = K.edgeFinset.card := Nat.add_right_cancel
-    (show F.edgeFinset.card + 1 = K.edgeFinset.card + 1 by rw [hcardF, hcardT, hcardK])
-  have hfin := Finset.eq_of_subset_of_card_le (edgeFinset_mono hFK) hcards.ge
-  have heq : F = K := edgeFinset_inj.mp hfin
-  change F.IsTree
-  rw [heq]
-  exact hKtree
+  rw [isTree_iff_isAcyclic_and_ncard_edgeSet_add_one_eq_card] at hT ⊢
+  refine ⟨.sup_edge_of_not_reachable hnreach (hT.1.anti (deleteEdges_le _)), ?_⟩
+  rw [edgeSet_sup, edgeSet_deleteEdges, edgeSet_edge_of_ne huv, Set.union_singleton,
+    Set.ncard_exchange (by simpa using hnew) (by simpa using hxy), hT.2]
 
 /-- An edge of `G` from `S` to its complement of least weight among such edges.
 Weights can be negative and ties are allowed. -/
@@ -164,15 +105,9 @@ Weights can be negative and ties are allowed. -/
 
 private lemma le_deleteEdges_singleton_of_not_adj {A T : SimpleGraph (Fin n)} {x y : Fin n}
     (hAT : A ≤ T) (hnotA : ¬A.Adj x y) : A ≤ T.deleteEdges {s(x, y)} := by
-  rw [← edgeSet_subset_edgeSet]
-  intro e heA
-  have heT := edgeSet_mono hAT heA
-  have hene : e ≠ s(x, y) := by
-    intro heq
-    apply hnotA
-    have : s(x, y) ∈ A.edgeSet := heq ▸ heA
-    exact this
-  simp [edgeSet_deleteEdges, heT, hene]
+  intro a b hab
+  rw [deleteEdges_adj]
+  exact ⟨hAT hab, fun h => hnotA (adj_congr_of_sym2 A h |>.mp hab)⟩
 
 /-- **Cut exchange.** Suppose `A` is contained in a spanning tree `T` of `G` and no edge of
 `A` crosses the cut defined by `S`. For any light edge from `S` to its complement in `G`,

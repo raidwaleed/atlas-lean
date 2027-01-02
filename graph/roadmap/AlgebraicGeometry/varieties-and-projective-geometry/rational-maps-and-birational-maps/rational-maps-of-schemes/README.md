@@ -12,5 +12,5 @@ Shrinking the domain of a representative to a dense open does not change the rat
 
 ## In Mathlib
 
-- [Dominance of a rational map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Birational/Dominant.lean#L72 "AlgebraicGeometry.Scheme.RationalMap.IsDominant")
-- [If the source is preirreducible and the intermediate scheme nonempty, a dominant first rational map can be followed by any second rational map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Birational/Composition.lean#L154 "AlgebraicGeometry.Scheme.RationalMap.comp")
+- [Dominance of a rational map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Birational/Dominant.lean#L73 "AlgebraicGeometry.Scheme.RationalMap.IsDominant")
+- [If the source is preirreducible and the intermediate scheme nonempty, a dominant first rational map can be followed by any second rational map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Birational/Composition.lean#L150 "AlgebraicGeometry.Scheme.RationalMap.comp")

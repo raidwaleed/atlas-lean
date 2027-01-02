@@ -53,6 +53,7 @@ theorem choice_mem (h : (choice s ts).fixed = false) : choice s ts ∈ ts := by
   | nil => simp [choice] at h
   | cons t ts ih =>
     rw [choice] at h ⊢
+    dsimp only at h ⊢
     split_ifs at h ⊢ <;> first | exact List.mem_cons_self | exact List.mem_cons_of_mem _ (ih h)
 
 /-- Changing exponent information preserves the list of bases. -/

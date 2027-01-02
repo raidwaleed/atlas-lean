@@ -246,9 +246,18 @@ Let $\eta > 0$. Let $u = (u_x, u_y, 0)$ be smooth on $[0, \infty) \times \mathbb
 on all of $x, y, z, t$) with $\nabla \cdot u = 0$, and with $u$ and its first spatial derivatives
 bounded. Let $B$ be a smooth solution of
 $\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$, $\nabla \cdot B = 0$, with
-$B(\cdot, 0)$ smooth and compactly supported, and $B(\cdot, t)$, $\nabla B(\cdot, t)$ square
-integrable for every $t \ge 0$. Then $\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as
-$t \to \infty$.
+$B(\cdot, 0)$ smooth, compactly supported and horizontal ($B_z(\cdot, 0) = 0$), and
+$B(\cdot, t)$, $\nabla B(\cdot, t)$ square integrable for every $t \ge 0$, with
+$\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x$ bounded on every bounded time interval. Then
+$\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as $t \to \infty$.
+
+The hypothesis $B_z(\cdot, 0) = 0$ narrows the theorem as usually stated, because when $u$ depends
+on $z$ and $t$ a vertical component feeds the horizontal field through the term
+$B_z \, \partial_z u$, and the decay is not claimed in that case; with it, $B_z$ stays zero
+for all time. The bound on bounded time intervals is needed as well: for $u = 0$ the equation is
+the heat equation, and the sum of solutions of Tychonoff's type that start from zero at the times
+$0, 1, 2, \dots$ vanishes at $t = 0$ and has finite energy at each time, but does not decay,
+because its energy is unbounded just after each of these times.
 
 Sources:
 - Zel'dovich, Ya. B. (1956). The magnetic field in the two-dimensional motion of a conducting
@@ -270,8 +279,10 @@ public theorem_wanted zeldovich_planar_antidynamo_theorem
       deriv (fun s => B s x) t = curl (fun y => cross (u t y) (B t y)) x + η • lap (B t) x)
     (hB_div : ∀ t ≥ (0 : ℝ), ∀ x, div (B t) x = 0)
     (hB0 : HasCompactSupport (B 0))
+    (hB0_planar : ∀ x, B 0 x 2 = 0)
     (hB_L2 : ∀ t ≥ (0 : ℝ), Integrable (fun x => normSq (B t x)))
-    (hgradB_L2 : ∀ t ≥ (0 : ℝ), ∀ j : Fin 3, Integrable (fun x => normSq (pd (B t) j x))) :
+    (hgradB_L2 : ∀ t ≥ (0 : ℝ), ∀ j : Fin 3, Integrable (fun x => normSq (pd (B t) j x)))
+    (hbdd : ∀ T : ℝ, ∃ K : ℝ, ∀ t ∈ Set.Icc 0 T, (∫ x, normSq (B t x)) ≤ K) :
     Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0)
 
 /-- **Elsasser–Bullard–Gellman toroidal-velocity anti-dynamo theorem.**

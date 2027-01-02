@@ -2,21 +2,21 @@
 
 On $\mathbb P^1(\mathbb F_{2^r})$ put $\vartheta(0)=\vartheta(\infty)=\infty$ and $\vartheta(z)=z+z^{-1}$ for finite nonzero $z$. If an irreducible $f\in\mathbb F_2[X]$ of degree $n$ has a root $\alpha\in\mathbb F_{2^n}$, and $\beta\in\mathbb F_{2^{2n}}^\times$ satisfies $\vartheta(\beta)=\alpha$, then $f^Q(\beta)=0$. The direction of the graph edge is from the new root $\beta$ to the old root $\alpha$.
 
+## Proof sketch
+
+Evaluate the transform at the nonzero element $\beta$. The value is $\beta^n f(\vartheta(\beta))$; it vanishes because the latter factor evaluates at the given root. The exceptional projective values do not occur here.
+
 ## Depends on
 
 - [The binary Q-transform](the-binary-transform.md)
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md)
-- [Field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §1, for roots and minimal polynomials.
+- [Root of a polynomial](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/root-of-a-polynomial.md), with the coefficients of $f$ viewed in the larger field
 - [Functional graphs: transient depth, cycles and canonical cycle representatives](../../../../../GraphTheory/directed-graphs/functional-graphs/functional-graph-transient-depth-and-cycles.md)
 
 ## Proof depends on
 
 - [The binary Q-transform](the-binary-transform.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Expansion
-
-Evaluate the transform at the nonzero element $\beta$. The value is $\beta^n f(\vartheta(\beta))$; it vanishes because the latter factor evaluates at the given root. Keep the exceptional projective values out of this calculation.
 
 ## Sources
 

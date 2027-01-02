@@ -39,6 +39,12 @@ The inner expectation in $B_\tau$ averages over an independent draw $Z$ with $X$
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - Continuity of the logarithm on the positive half-line.
 
+## Remarks
+
+**More general data.** Let $\mathcal X$ be a measurable space, $Q$ a distribution of positive pairs $(X,Y)$ in $\mathcal X\times\mathcal X$ with both marginals equal to $P$, symmetric or not, and $f:\mathcal X\to S^{m-1}$ a measurable encoder. The limit above holds for such data, too. The source does not state this case, and the argument is derived here: rewrite the loss as $-\frac1\tau\langle f(X),f(Y)\rangle+\log\big(e^{\langle f(X),f(Y)\rangle/\tau}+\sum_ie^{\langle f(Z_i),f(Y)\rangle/\tau}\big)$, subtract $\log M$, and apply the strong law of large numbers to the average of the bounded exponentials over the negatives $Z_i$; boundedness of $f$ on the sphere justifies dominated convergence. The form of the loss with $X$ in place of $Y$ in the negative scores has the same limit, since both marginals are $P$.
+
+In this generality, too, the first term is minimized iff $f$ is perfectly aligned ($f(X)=f(Y)$ almost surely for positive pairs). If $m\ge2$ and perfectly uniform encoders exist (the pushforward of $P$ under $f$ equals the uniform measure $\sigma_{m-1}$ on the sphere), they form the exact minimizers of the second term. The case $m=1$ is a separate check, asked for on [the page on perfect uniformity](perfect-uniformity-and-the-second-limit-term.md).
+
 ## Sources
 
 - T. Wang and P. Isola, [*Understanding contrastive representation learning through alignment and uniformity on the hypersphere*](https://proceedings.mlr.press/v119/wang20k.html), ICML 2020, PMLR 119, §3, (1), p. 9931; §4, p. 9932 (symmetry); §4.2, Theorem 1, (2), p. 9934; [supplement](https://proceedings.mlr.press/v119/wang20k/wang20k-supp.pdf), §S-1.2, PDF pp. 2-3, (2), (3) and the limit calculation.

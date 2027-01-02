@@ -2,6 +2,9 @@
 
 Chemotactic search and reaction enhancement, kinetic alignment models, bistable Robin boundary problems, and predator-prey wavetrains.
 
+Mathematics Subject Classification (MSC2020): 92C17.
+
+- [Persistent random walks of cells and Keller–Segel equations: core results](persistent-random-walks-of-cells-core-results.md)
 - [Bistable reaction–diffusion with a Robin migration boundary](bistable-reaction-diffusion-with-robin-migration-boundary/README.md)
 - [Chemotactic search in shear flow](chemotactic-search-in-shear-flow/README.md)
 - [Chemotaxis-enhanced reaction rates](chemotaxis-enhanced-reaction-rates/README.md)

@@ -2,6 +2,9 @@
 
 Pointwise and mean ergodic theorems for measure-preserving maps and flows: Birkhoff, von Neumann and Kingman theorems, maximal inequalities, orbit averages in discrete and continuous time, and polynomial and bilinear ergodic averages. Recurrence, mixing and entropy stay in the parent field.
 
+Mathematics Subject Classification (MSC2020): 37A30.
+
+- [Ergodic theorems and spectral theory: core results](ergodic-theorems-and-spectral-core-results.md)
 - [Birkhoff sums and averages](birkhoff-sums-and-averages/README.md)
 - [Measure-preserving transformations](measure-preserving-transformations/README.md)
 - [A piecewise measure-preserving map with disjoint images preserves a finite measure](piecewise-measure-preserving-map-with-disjoint-images.md)

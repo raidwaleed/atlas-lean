@@ -6,12 +6,6 @@ $$\left[\hat p_1 - \hat p_2 - z\sqrt{V},\ \hat p_1 - \hat p_2 + z\sqrt{V}\right]
 
 The page assumes that the interval contains its two endpoints.
 
-## Depends on
-
-- [Wald interval](../../nonparametric-survival/survival-regression-and-large-sample-theory/large-sample-inference-for-survival-estimators/wald-interval.md)
-- [Standard normal CDF](../../central-limit-theorems/berry-esseen-theorem/kolmogorov-distance/normal-cdf.md)
-- [Quantile function of a real measure](../../distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
-
 ## Sources
 
 - D. M. Diez, M. Çetinkaya-Rundel and C. D. Barr, *OpenIntro Statistics*, 4th ed., OpenIntro, 2019 (version read: the PDF updated 12 August 2019), §5.2.3, pp. 183–184 (the critical value $z^\star$ of a confidence level), §6.2.1, p. 217 (the standard error of $\hat p_1 - \hat p_2$), and §6.2.2, pp. 217–218 (the interval, with the sample proportions in the standard error, Example 6.12).

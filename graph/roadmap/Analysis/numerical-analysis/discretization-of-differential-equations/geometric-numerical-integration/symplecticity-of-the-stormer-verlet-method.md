@@ -8,12 +8,6 @@ that is, $\Phi_h$ is a symplectic map, as the exact flow of a Hamiltonian system
 
 The method is the composition of the half kick $(p, q) \mapsto (p - \tfrac h2 \nabla U(q), q)$, the drift $(p, q) \mapsto (p, q + h M^{-1} p)$ and a second half kick. Each has a derivative of the form $\begin{pmatrix} I & S \\ 0 & I \end{pmatrix}$ or $\begin{pmatrix} I & 0 \\ S & I \end{pmatrix}$ with $S$ symmetric (the Hessian of $U$, or $M^{-1}$, times a scalar), and such matrices satisfy the identity, which is preserved under products.
 
-## Depends on
-
-- [Störmer–Verlet method](stormer-verlet-method.md)
-
-## Proof depends on
-
 ## Related topics
 
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)

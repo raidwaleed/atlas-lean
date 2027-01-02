@@ -24,7 +24,7 @@ $$N^2\rho_{t+1}=\mathrm{Bin}\bigl(N^2\rho_t,\,f^+(\rho_t)\bigr)+\mathrm{Bin}\big
 
 These values describe the mean-field approximation only. For the true process $\hat\rho_t$, Janson et al. prove (Proposition 1) that, with high probability, $p_c=o(1)$ for $0\le k\le2$ and $p_c=1-o(1)$ for $3\le k\le5$, for every $\lambda\ge0$.
 
-## Expansion
+## Remarks
 
 This is a bootstrap-type percolation (threshold activation) process on a lattice coupled to a sparse random graph, so local clusters can trigger distant ones. For small $\lambda$ the critical probability stays close to that of the purely local system. As $\lambda$ grows it decreases: long axons lower the initial activity needed for system-wide ignition. That is the mechanism the source offers for brain dynamics poised near criticality and for abrupt, roughly 100 ms recurrent phase transitions in cortical EEG. Kozma, Baars and Geld restate the theorem with $p_d=c/(Nd^\alpha)$ for a general exponent $\alpha$ and the open neighbourhood, and write the critical value as $p_c$ in the same symbol as the long-edge probability; the theorem is proved for $\alpha=1$ and the closed neighbourhood, and its threshold is in the initial activation density, with $\lambda$ fixing the long-edge density.
 

@@ -65,15 +65,14 @@ Here $f$ is differentiable at $x$ when it is finite on a neighborhood of $x$ and
 function there, has a Fréchet derivative at $x$. The gradient $\nabla f(x)$ is the vector that
 represents the derivative: $Df(x)h = \langle \nabla f(x), h \rangle$ for every $h \in E$.
 
-The hypothesis that $f$ is finite somewhere belongs to the usual statement, for proper functions,
-but the proof does not use it: if $f$ is $+\infty$ everywhere, then $f$ is differentiable at no
-point and every $\partial f(x)$ is empty.
+The source assumes $f$ is proper (finite somewhere), which is not needed here: if $f$ is
+$+\infty$ everywhere, then $f$ is differentiable at no point and every $\partial f(x)$ is empty.
 
 Source: [D. Drusvyatskiy, *Convex Analysis and Nonsmooth Optimization*
 (§3.6, Exercise 3.51, p. 74)][drusvyatskiy2020convex]. -/
 theorem differentiableAt_iff_existsUnique_mem_convexSubdifferential {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {f : E → EReal}
-    (hbot : ∀ y, f y ≠ ⊥) (_hfin : ∃ y, f y ≠ ⊤)
+    (hbot : ∀ y, f y ≠ ⊥)
     (hclosed : IsClosed {p : E × ℝ | f p.1 ≤ (p.2 : EReal)})
     (hconvex : Convex ℝ {p : E × ℝ | f p.1 ≤ (p.2 : EReal)}) (x : E) :
     (((∀ᶠ y in 𝓝 x, f y ≠ ⊤) ∧ DifferentiableAt ℝ (fun y => (f y).toReal) x) ↔

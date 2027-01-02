@@ -172,35 +172,6 @@ private theorem tilt_pow (N K j : ℕ) (hN : 1 ≤ N) (hK : 1 ≤ K) :
   push_cast
   field_simp
 
-private theorem weighted_power_tendsto_zero (N j : ℕ) (hj : 0 < j) (hjN : j < N) :
-    Filter.Tendsto (fun K : ℝ => (2 * N * K) ^ ((j : ℝ) / N) / (K * j + 1))
-      Filter.atTop (nhds 0) := by
-  have hn : 0 < (N : ℝ) := by exact_mod_cast (lt_trans hj hjN)
-  have hjpos : 0 < (j : ℝ) := by exact_mod_cast hj
-  have hexp : 0 < 1 - (j : ℝ) / N := by
-    rw [sub_pos, div_lt_one hn]
-    exact_mod_cast hjN
-  have hbase : Filter.Tendsto (fun K : ℝ => 2 * N * K) Filter.atTop Filter.atTop :=
-    (Filter.tendsto_const_mul_atTop_of_pos (by positivity)).mpr Filter.tendsto_id
-  have hpow := (tendsto_rpow_neg_atTop hexp).comp hbase
-  have hinv : Filter.Tendsto (fun K : ℝ => 1 / K) Filter.atTop (nhds 0) :=
-    by simpa only [one_div] using (tendsto_inv_atTop_zero :
-      Filter.Tendsto (fun K : ℝ => K⁻¹) Filter.atTop (nhds 0))
-  have hdenom : Filter.Tendsto (fun K : ℝ => 2 * N / ((j : ℝ) + 1 / K))
-      Filter.atTop (nhds (2 * N / j)) := by
-    have hd := (tendsto_const_nhds (x := 2 * (N : ℝ))).div
-      ((tendsto_const_nhds (x := (j : ℝ))).add hinv) (by simpa using hjpos.ne')
-    simp only [add_zero] at hd
-    convert hd using 1
-  have h := hpow.mul hdenom
-  simp only [zero_mul] at h
-  apply h.congr'
-  filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with K hK
-  have hb : 2 * (N : ℝ) * K ≠ 0 := by positivity
-  dsimp only [Function.comp_apply]
-  rw [neg_sub, Real.rpow_sub_one hb]
-  field_simp
-
 private theorem primitive_coeff (q : ℝ[X]) (K j : ℕ) (hK : 1 ≤ K)
     (hj : j ≤ q.natDegree) :
     (primitive q K).coeff (K * j + 1) = q.coeff j / (K * j + 1 : ℕ) := by
@@ -334,7 +305,7 @@ private theorem sparse_sumAbsCoeffs_le (s : Finset ℕ) (e : ℕ → ℕ) (a : �
   have hsingle : ∀ n b, (∑ i ∈ r, ‖(monomial n b : ℂ[X]).coeff i‖) ≤ ‖b‖ := by
     intro n b
     simp only [coeff_monomial, Finsupp.single_apply, apply_ite norm, norm_zero]
-    simp only [Finset.sum_ite_eq]
+    simp only [Finset.sum_ite_eq, eq_comm]
     split_ifs <;> simp
   change (∑ i ∈ r, ‖f.coeff i‖) ≤ _
   calc
@@ -356,29 +327,13 @@ private theorem sparse_numNonZeroCoeffs_le (s : Finset ℕ) (e : ℕ → ℕ) (a
     numNonZeroCoeffs
       ((∑ j ∈ s, monomial (e j) (a j)) - C c) ≤ s.card + 1 := by
   classical
-  let f := (∑ j ∈ s, monomial (e j) (a j)) - C c
-  have hs : ((Finset.range (f.natDegree + 1)).filter (fun i => f.coeff i ≠ 0)) ⊆
-      insert 0 (s.image e) := by
-    intro i hi
-    by_contra h
-    have hi0 : i ≠ 0 := by
-      intro h0
-      apply h
-      simp [h0]
-    have hsum : (∑ j ∈ s, monomial (e j) (a j)).coeff i = 0 := by
-      rw [finsetSum_coeff]
-      apply Finset.sum_eq_zero
-      intro j hj
-      rw [coeff_monomial, Finsupp.single_apply, ite_eq_right]
-      intro heq
-      apply h
-      exact Finset.mem_insert_of_mem (Finset.mem_image.mpr ⟨j, hj, heq⟩)
-    apply (Finset.mem_filter.mp hi).2
-    change ((∑ j ∈ s, monomial (e j) (a j)) - C c).coeff i = 0
-    rw [coeff_sub, hsum]
-    simp [coeff_C, hi0]
-  exact (Finset.card_le_card hs).trans
+  refine (Finset.card_le_card (t := insert 0 (s.image e)) fun i hi => ?_).trans
     ((Finset.card_insert_le _ _).trans (Nat.add_le_add_right Finset.card_image_le 1))
+  by_contra h
+  simp only [Finset.mem_insert, Finset.mem_image, not_or, not_exists, not_and] at h
+  apply (Finset.mem_filter.mp hi).2
+  rw [coeff_sub, finsetSum_coeff, coeff_C_of_ne_zero h.1, sub_zero]
+  exact Finset.sum_eq_zero fun j hj => coeff_monomial_of_ne _ (Ne.symm (h.2 j hj))
 
 private noncomputable def weight (N j K : ℕ) : ℝ :=
   ‖((X - C (1 : ℝ)) ^ N).coeff j‖ * tilt N K ^ (K * j + 1) / (K * j + 1 : ℕ)
@@ -389,60 +344,41 @@ private theorem weight_tendsto (N j : ℕ) (hN : 1 ≤ N) (hj : j ≤ N) :
   have hcast : Filter.Tendsto (fun K : ℕ => (K : ℝ)) Filter.atTop Filter.atTop :=
     tendsto_natCast_atTop_atTop
   have ht := (tilt_tendsto N hN).comp hcast
-  have hq0 : ‖((X - C (1 : ℝ)) ^ N).coeff 0‖ = 1 := by
-    rw [coeff_zero_eq_eval_zero]
-    simp
-  have hqN : ‖((X - C (1 : ℝ)) ^ N).coeff N‖ = 1 := by
-    have hd : ((X - C (1 : ℝ)) ^ N).natDegree = N := by
-      simp only [natDegree_pow, natDegree_X_sub_C, mul_one]
-    calc
-      ‖((X - C (1 : ℝ)) ^ N).coeff N‖ =
-          ‖((X - C (1 : ℝ)) ^ N).coeff ((X - C (1 : ℝ)) ^ N).natDegree‖ := by rw [hd]
-      _ = ‖((X - C (1 : ℝ)) ^ N).leadingCoeff‖ := by rw [coeff_natDegree]
-      _ = 1 := by
-        rw [((monic_X_sub_C (1 : ℝ)).pow N).leadingCoeff]
-        norm_num
   by_cases hj0 : j = 0
   · subst j
-    have hw0 : weight N 0 = (fun K : ℕ => tilt N K) := by
-      ext K
-      simp only [weight, mul_zero, zero_add, Nat.cast_one, div_one, pow_one, hq0, one_mul]
-    rw [hw0]
-    simpa only [Function.comp_def, ite_true] using ht
-  · rw [ite_eq_right hj0]
-    by_cases hjN : j = N
-    · subst j
-      rw [ite_eq_left rfl]
-      have hn : 0 < (N : ℝ) := by exact_mod_cast hN
-      have hi : Filter.Tendsto (fun K : ℕ => (K : ℝ)⁻¹) Filter.atTop (nhds 0) :=
-        tendsto_inv_atTop_zero.comp hcast
-      have hden : Filter.Tendsto (fun K : ℕ => 2 * N / ((N : ℝ) + (K : ℝ)⁻¹))
-          Filter.atTop (nhds 2) := by
-        have hd := (tendsto_const_nhds (x := 2 * (N : ℝ))).div
-          ((tendsto_const_nhds (x := (N : ℝ))).add hi) (by simpa using hn.ne')
-        simp only [add_zero, mul_div_cancel_right₀ _ hn.ne'] at hd
-        convert hd using 1
-      have h := hden.mul ht
-      simp only [mul_one] at h
-      apply h.congr'
-      filter_upwards [Filter.eventually_ge_atTop 1] with K hK
-      dsimp only [Function.comp_apply]
-      rw [weight, hqN, one_mul, tilt_pow N K N hN hK]
-      simp only [div_self hn.ne', Real.rpow_one]
-      push_cast
-      field_simp
-    · rw [ite_eq_right hjN]
-      have hpower := (weighted_power_tendsto_zero N j (Nat.pos_of_ne_zero hj0)
-        (lt_of_le_of_ne hj hjN)).comp hcast
-      have h := (tendsto_const_nhds (x := ‖((X - C (1 : ℝ)) ^ N).coeff j‖)).mul
-        (hpower.mul ht)
-      simp only [zero_mul, mul_zero] at h
-      apply h.congr'
-      filter_upwards [Filter.eventually_ge_atTop 1] with K hK
-      dsimp only [Function.comp_apply]
-      rw [weight, tilt_pow N K j hN hK]
-      push_cast
-      ring
+    exact ht.congr fun K => by simp [weight, coeff_zero_eq_eval_zero]
+  rw [ite_eq_right hj0]
+  have hn : 0 < (N : ℝ) := by exact_mod_cast hN
+  have hpow : Filter.Tendsto (fun K : ℕ => (2 * N * (K : ℝ)) ^ ((j : ℝ) / N - 1))
+      Filter.atTop (nhds (if j = N then 1 else 0)) := by
+    split_ifs with hjN
+    · simp [hjN, hn.ne']
+    · have hexp : 0 < 1 - (j : ℝ) / N := by
+        rw [sub_pos, div_lt_one hn]
+        exact_mod_cast lt_of_le_of_ne hj hjN
+      simpa only [neg_sub, Function.comp_def] using (tendsto_rpow_neg_atTop hexp).comp
+        (hcast.const_mul_atTop (by positivity : 0 < 2 * (N : ℝ)))
+  have hden : Filter.Tendsto (fun K : ℕ => 2 * N / ((j : ℝ) + (K : ℝ)⁻¹))
+      Filter.atTop (nhds (2 * N / j)) := by
+    simpa [Pi.div_def] using tendsto_const_nhds.div
+      ((tendsto_inv_atTop_zero.comp hcast).const_add (j : ℝ)) (by simpa using hj0)
+  have h := (tendsto_const_nhds (x := ‖((X - C (1 : ℝ)) ^ N).coeff j‖)).mul
+    ((hpow.mul hden).mul ht)
+  have hlim : ‖((X - C (1 : ℝ)) ^ N).coeff j‖ * ((if j = N then 1 else 0) * (2 * N / j) * 1) =
+      if j = N then 2 else 0 := by
+    split_ifs with hjN
+    · have hqN := ((monic_X_sub_C (1 : ℝ)).pow N).coeff_natDegree
+      rw [natDegree_pow, natDegree_X_sub_C, mul_one] at hqN
+      rw [hjN, hqN]
+      simp [hn.ne']
+    · simp
+  rw [hlim] at h
+  apply h.congr'
+  filter_upwards [Filter.eventually_ge_atTop 1] with K hK
+  dsimp only [Function.comp_apply]
+  rw [weight, tilt_pow N K j hN hK, Real.rpow_sub_one (by positivity)]
+  push_cast
+  field_simp
 
 private noncomputable def height (N K : ℕ) : ℝ :=
   (‖(primitive ((X - C (1 : ℝ)) ^ N) K).eval 1‖ +

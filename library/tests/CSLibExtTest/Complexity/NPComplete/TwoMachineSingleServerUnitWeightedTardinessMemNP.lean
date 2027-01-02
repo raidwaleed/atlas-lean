@@ -12,27 +12,31 @@ import all CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTard
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardiness
 
-open BitstringEncoding
-
 example : twoMachineSingleServerUnitWeightedTardinessDec ∈ Cslib.Complexity.NP :=
   twoMachineSingleServerUnitWeightedTardiness_mem_NP
 
 -- A job with setup 2, weight 3 and due date 1 costs 6 when started at zero.
-private def oneJob : List Bool := bitEncode (([(2, 3, 1)], 6) : TwoMachineSingleServerUnitInstance)
+private def oneJob : TwoMachineSingleServerUnitInstance := ([(2, 3, 1)], 6)
 
-private def record (indices costs : List ℕ) : List Bool :=
-  bitEncode ((indices, costs, [0], [0]) : List ℕ × List ℕ × List ℕ × List ℕ)
+private def record (indices costs : List ℕ) : Cert := (indices, costs, [0], [0])
 
-example : check (ctx oneJob (record [0, 1] [0, 6])) = true := by decide +kernel
+example : check oneJob (record [0, 1] [0, 6]) = true := by decide
+example : check oneJob (record [1, 0, 1] [0, 6]) = true := by decide
 
--- An understated cost, a missing terminal index and an invalid input are all rejected.
-example : check (ctx oneJob (record [0, 1] [0, 5])) = false := by decide
-example : check (ctx oneJob (record [0] [0, 6])) = false := by decide
-example : check (ctx [true] (record [0, 1] [0, 6])) = false := by decide
+-- An understated cost, a missing terminal index and an excessive final budget are rejected.
+example : check oneJob (record [0, 1] [0, 5]) = false := by decide
+example : check oneJob (record [0] [0, 6]) = false := by decide
+example : check oneJob (record [0, 1] [0, 7]) = false := by decide
+example : twoMachineSingleServerUnitWeightedTardinessDec [true] = false := by rfl
 
 -- Overlapping positive setups are not allowed, even when the jobs are on different machines.
-example : check (ctx (bitEncode (([(1, 0, 0), (1, 0, 0)], 0) : TwoMachineSingleServerUnitInstance))
-    (bitEncode (([0, 1, 2], [0, 0, 0], [0, 1], [0, 0]) : List ℕ × List ℕ × List ℕ × List ℕ))) =
+example : check ([(1, 0, 0), (1, 0, 0)], 0) ([0, 1, 2], [0, 0, 0], [0, 1], [0, 0]) =
+    false := by decide
+
+-- Empty setups can coincide, but the processing slots still require different machines.
+example : check ([(0, 1, 2), (0, 1, 2)], 0) ([0, 1, 2], [0, 0, 0], [0, 1], [0, 0]) =
+    true := by decide
+example : check ([(0, 1, 2), (0, 1, 2)], 0) ([0, 1, 2], [0, 0, 0], [0, 0], [0, 0]) =
     false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardiness

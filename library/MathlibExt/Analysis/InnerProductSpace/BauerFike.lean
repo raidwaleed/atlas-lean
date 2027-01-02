@@ -110,18 +110,18 @@ theorem norm_ringInverse_sub_smul_one_le {A : H →L[ℂ] H} [IsStarNormal A] {z
   set d := Metric.infDist z (spectrum ℂ A) with hd
   have hspec_nonempty : (spectrum ℂ A).Nonempty := spectrum.nonempty A
   have hdpos : 0 < d := by
-    have hclosed : IsClosed (spectrum ℂ A) := spectrum.isClosed A
+    have hclosed : IsClosed (spectrum ℂ A) := spectrum.isClosed _ A
     exact (hclosed.notMem_iff_infDist_pos hspec_nonempty).mp hz
   have hRnormal : IsStarNormal R := isStarNormal_ringInverse_sub hz
   haveI : IsStarNormal R := hRnormal
-  obtain ⟨t₀, ht₀, ht₀norm⟩ := spectrum.exists_nnnorm_eq_spectralRadius R
+  obtain ⟨t₀, ht₀, ht₀norm⟩ := spectrum.exists_eNorm_eq_spectralRadius R
   have hu := spectrum.notMem_iff.mp hz
   dsimp only [R] at ht₀
   rw [Ring.inverse_of_isUnit hu, ← spectrum.map_inv, hu.unit_spec,
     ← spectrum.singleton_sub_eq, ← Set.image_inv_eq_inv, Set.singleton_sub, Set.image_image] at ht₀
   obtain ⟨w, hw, ht₀w⟩ := ht₀
   have hnorm : ‖R‖₊ = ‖t₀‖₊ := by
-    have h := IsStarNormal.spectralRadius_eq_nnnorm R
+    have h := IsStarNormal.spectralRadius_eq_nnNorm R
     exact (ENNReal.coe_inj.mp (ht₀norm.trans h)).symm
   have hzw : z - w ≠ 0 := by
     intro h
@@ -135,8 +135,8 @@ theorem norm_ringInverse_sub_smul_one_le {A : H →L[ℂ] H} [IsStarNormal A] {z
     rw [← NNReal.coe_le_coe, Real.coe_toNNReal d (le_of_lt hdpos), coe_nnNorm]
     exact hdw
   have hle : ‖R‖₊ ≤ Real.toNNReal (d⁻¹) := by
-    rw [hnorm, ← ht₀w, nnnorm_inv, Real.toNNReal_inv]
-    exact (inv_le_inv₀ (nnnorm_pos.mpr hzw) (Real.toNNReal_pos.mpr hdpos)).mpr hdnn
+    rw [hnorm, ← ht₀w, nnNorm_inv, Real.toNNReal_inv]
+    exact (inv_le_inv₀ (nnNorm_pos.mpr hzw) (Real.toNNReal_pos.mpr hdpos)).mpr hdnn
   have hle' : ‖R‖ ≤ d⁻¹ := by
     rw [← NNReal.coe_le_coe] at hle
     rw [coe_nnNorm, Real.coe_toNNReal (d⁻¹) (inv_nonneg.mpr (le_of_lt hdpos))] at hle
@@ -162,7 +162,7 @@ theorem infDist_le_norm_of_mem_spectrum_add {A E : H →L[ℂ] H} [IsStarNormal 
     norm_ringInverse_sub_smul_one_le hμnot
   have hdpos : 0 < d := by
     have hspec_nonempty : (spectrum ℂ A).Nonempty := spectrum.nonempty A
-    exact ((spectrum.isClosed A).notMem_iff_infDist_pos hspec_nonempty).mp hμnot
+    exact ((spectrum.isClosed _ A).notMem_iff_infDist_pos hspec_nonempty).mp hμnot
   have hRE : ‖Ring.inverse (algebraMap ℂ (H →L[ℂ] H) μ - A) * E‖ < 1 := by
     calc ‖Ring.inverse (algebraMap ℂ (H →L[ℂ] H) μ - A) * E‖
         ≤ ‖Ring.inverse (algebraMap ℂ (H →L[ℂ] H) μ - A)‖ * ‖E‖ :=
@@ -203,7 +203,7 @@ theorem exists_mem_spectrum_norm_sub_le {A E : H →L[ℂ] H} [IsStarNormal A]
     ∃ v ∈ spectrum ℂ A, ‖μ - v‖ ≤ ‖E‖ := by
   have hbound := infDist_le_norm_of_mem_spectrum_add (A := A) (E := E) hμ
   obtain ⟨v, hv, hvd⟩ :=
-    (spectrum.isClosed A).exists_infDist_eq_dist (spectrum.nonempty A) μ
+    (spectrum.isClosed _ A).exists_infDist_eq_dist (spectrum.nonempty A) μ
   refine ⟨v, hv, ?_⟩
   rw [hvd, dist_eq_norm] at hbound
   exact hbound

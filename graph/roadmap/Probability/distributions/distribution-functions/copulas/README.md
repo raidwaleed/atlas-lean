@@ -1,5 +1,8 @@
 # Copulas
 
+Mathematics Subject Classification (MSC2020): 62H05.
+
+- [Margins, copulas and dependence in joint probability laws: core results](margins-copulas-and-dependence-core-results.md)
 - [Archimedean pseudo-inverse](generator-pseudo-inv.md)
 - [Archimedean construction from a function ψ](archimedean-copula.md)
 - [Symmetry of the Archimedean construction](archimedean-copula-comm.md)

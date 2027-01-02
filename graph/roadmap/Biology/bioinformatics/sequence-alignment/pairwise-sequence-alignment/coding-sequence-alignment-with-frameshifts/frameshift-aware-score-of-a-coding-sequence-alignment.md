@@ -1,15 +1,17 @@
 # Frameshift-aware score of a coding sequence alignment
 
-**Definitions.** A *coding DNA sequence* (CDS) is a word over $\Sigma_N=\{A,C,G,T\}$ of length $n\equiv0\pmod3$, read as $n/3$ codons ending at positions $3i$. An alignment of CDS $A,B$ is a pair $(A',B')$ of equal-length gapped copies with no all-gap column. A codon is *grouped* in the alignment if its three nucleotides occupy three consecutive columns. The codons of $A$ (and symmetrically of $B$) are partitioned into
+**Setting.** Let $\Sigma$ be an alphabet and let $(A', B')$ be an [alignment](../alignment.md) over $\Sigma$: two rows of equal length, in which each column holds a letter or a gap in each row. Let $A$ and $B$ be the words of the letters of $A'$ and of $B'$, read in order. The *codons* of a word $X$ are its factors $X_{3i-2}X_{3i-1}X_{3i}$ with $3i \le |X|$. Each codon is identified by the column of its last letter. A codon of a row is *grouped* if its three letters are in three consecutive columns. In the intended case $\Sigma = \{A, C, G, T\}$, the words $A$ and $B$ are coding DNA sequences, and no column holds two gaps.
 
-- **IM** (in-frame matching): grouped and aligned with a codon of the other CDS;
-- **FSext** (frameshift extension): grouped and aligned with three nucleotides overlapping two codons of the other CDS;
-- **InDel**: grouped and aligned with three gap symbols;
-- **FSinit** (frameshift initiation): all other codons; their nucleotides aligned with a nucleotide of the other CDS form the set **MFS**.
+**Classes.** For $(X, Y) = (A, B)$ and for $(X, Y) = (B, A)$ each codon of $X$ is in one of four classes:
 
-Codons and nucleotides are identified by the alignment column of their last nucleotide, so $\mathrm{IM}_{A\to B}=\mathrm{IM}_{B\to A}$.
+- **IM** (in-frame matching): it is grouped and faces a codon of $Y$ in the same three columns;
+- **FSext** (frameshift extension): it is grouped and faces three letters of $Y$ that are not a codon of $Y$;
+- **InDel**: it is grouped and faces three gaps;
+- **FSinit** (frameshift initiation): all other codons of $X$.
 
-**Score.** Given a symmetric amino-acid substitution score $s_{aa}$ on codons (via translation, so synonymous codons score as identical), a symmetric nucleotide score $s_{an}$, and negative costs $\texttt{gap}$, $\texttt{fs\_open}$, $\texttt{fs\_extend}$, the score of $(A',B')$ is
+The sets of the columns of these codons are $\mathrm{IM}_{X\to Y}$, $\mathrm{FSext}_{X\to Y}$, $\mathrm{InDel}_{X\to Y}$ and $\mathrm{FSinit}_{X\to Y}$. The set $\mathrm{MFS}_{X\to Y}$ consists of the columns that hold a letter of an FSinit codon of $X$ in the one row and a letter of $Y$ in the other.
+
+**Score.** Let $K$ be a division ring, for example $\mathbb{R}$. Let $s_{aa}$ be a score on pairs of amino acids and $s_{an}$ a score on pairs of letters, with values in $K$, and let $\texttt{gap}, \texttt{fs\_open}, \texttt{fs\_extend} \in K$. A map translates each triple of letters into an amino acid, and $s_{aa}$ of two triples is the score of their amino acids. The score of $(A',B')$ is
 
 $$
 \begin{aligned}
@@ -19,16 +21,17 @@ $$
 \end{aligned}
 $$
 
-where the outer sum runs over the two directions $A\to B$ and $B\to A$.
+where the outer sum runs over the two directions $A\to B$ and $B\to A$, and $X'[k-2..k]$ stands for the three letters of the row $X'$ in the columns $k-2$, $k-1$, $k$. The divisions are those of $K$, with $x/0 = 0$: if $2 = 0$ in $K$ the halves are $0$, and if $3 = 0$ the quotient $|X|/3$ is $0$.
 
-## Expansion
+## Remarks
 
-Classical frameshift-aware aligners penalize only the opening of a frameshift, so a long stretch translated in a shifted frame costs the same as a short one. This score charges every codon translated in a shifted frame (an FSext codon) a fixed extension cost while still scoring its amino-acid similarity at half weight per direction, and charges each codon broken by a frameshift an opening cost, so the alignment can distinguish a genuine short frameshift from a spurious long one. In-frame matches are counted once (both directions coincide), while frameshifted material is scored from each sequence's own reading frame, hence the factors $\tfrac12$.
+The source's claims beyond the statement above. A *coding DNA sequence* (CDS) is a word over $\Sigma_N = \{A, C, G, T\}$ whose length is a multiple of $3$. The source scores [valid alignments](../is-alignment.md) of two CDS, which have no column of two gaps, and an alignment of two CDS $A$ and $B$ always means such a valid alignment. It works with symmetric scores $s_{aa}$ and $s_{an}$ and negative costs $\texttt{gap}$, $\texttt{fs\_open}$ and $\texttt{fs\_extend}$. For two CDS the three letters that an FSext codon faces overlap two codons of the other CDS. Synonymous codons have the same amino acid, so they score as identical.
 
-## Depends on
+The sets $\mathrm{IM}_{A\to B}$ and $\mathrm{IM}_{B\to A}$ are equal. For a CDS $X$ and real scores the coefficient of $\texttt{fs\_open}$ is the number of FSinit codons of $X$, because $X$ has $|X|/3$ codons.
 
-- [Alignment](../alignment.md)
-- [Valid alignment of two sequences](../is-alignment.md)
+## Context
+
+Classical frameshift-aware aligners penalize only the opening of a frameshift, so a long stretch translated in a shifted frame has the same frameshift penalty as a short one. For valid alignments of two CDS, real scores and negative costs, this score charges every codon translated in a shifted frame (an FSext codon) a fixed extension cost while still scoring its amino-acid similarity at half weight per direction, and charges each FSinit codon an opening cost, so the alignment can distinguish a genuine short frameshift from a spurious long one. In-frame matches are counted once (both directions coincide), while frameshifted material is scored from each sequence's own reading frame, hence the factors $\tfrac12$.
 
 ## Sources
 

@@ -8,16 +8,33 @@ $$\lim_{n\to\infty}\Pr(N_n(U)=0)=\Pr(N(U)=0),\qquad\limsup_{n\to\infty}\mathbb E
 
 Then $N_n$ converges in distribution to $N$ in the vague topology.
 
+## Proof sketch
+
+The sequence is tight, because the mean counts are eventually bounded on relatively compact sets. The mean measure of a subsequential limit is at most that of $N$, so the limit almost surely does not charge the boundaries of the ring's sets, and it has the same void probabilities on the ring as $N$. By [Rényi's theorem](renyi-dissecting-ring.md), the limit with its multiplicities removed then has the law of $N$, and the bound on the mean counts shows that no multiplicity was removed.
+
 ## Expansion
 
-Show tightness of the sequence from boundedness of mean counts on relatively compact sets. Prove that any subsequential limit has the same void probabilities on the dissecting ring as N, using that the boundary of each set is a.s. not charged. Use the mean-count bound to show the limit is simple, and conclude by Renyi's theorem that the limit equals N in law.
+The vague topology on locally finite point measures; countable separating families and covers
+from a dissecting ring; tightness under local mean bounds; continuity of counts at measures
+that do not charge the boundary; mean bounds and almost surely null ring boundaries for
+subsequential limits.
 
 ## Depends on
 
-- [Poisson point process with finite intensity](../poisson-point-processes/poisson-point-process.md)
+- [Second-countable topological space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/second-countable-topological-space.md)
+- [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Counting measure of a finite tuple of points](../poisson-point-processes/counting-measure.md)
+- [Measurability of a random measure by evaluation](measurability-by-evaluation.md)
+- [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Law of a random element](../../foundations/probability-measures/probability-measure-map.md)
+- [Weak convergence of probability measures by real test functions](weak-convergence-by-real-tests.md)
 
 ## Proof depends on
 
+- [Portmanteau: convergence on sets with null boundary](portmanteau-null-boundary.md)
+- [Expected point counts with capped multiplicities](expected-capped-multiplicities.md)
+- [A nonnegative function with integral zero vanishes almost everywhere](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md)
 - [Rényi’s theorem for void tests on a dissecting ring](renyi-dissecting-ring.md)
 - [Prokhorov's theorem: tight sets of probability measures are relatively compact](../../convergence-of-measures/prokhorov-theorem-on-a-polish-space.md)
 

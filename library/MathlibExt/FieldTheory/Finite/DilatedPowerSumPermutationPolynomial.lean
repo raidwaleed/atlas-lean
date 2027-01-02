@@ -13,6 +13,7 @@ public import MathlibExt.FieldTheory.Finite.PermutationPolynomial
 import Mathlib.Data.Nat.Prime.Basic
 import MathlibExt.Algebra.ZModPermutationPolynomial
 import MathlibExt.FieldTheory.Finite.MonomialPermutationPolynomial
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # Dilated power-sum permutation polynomials over prime fields

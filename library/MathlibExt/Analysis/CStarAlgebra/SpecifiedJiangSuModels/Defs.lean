@@ -356,7 +356,7 @@ instance stageNontrivial (c : SourceChoices) (n : ℕ) : Nontrivial (Stage c n) 
 end OriginalJiangSu
 
 /-- Bounded families in the stage algebras, with the supremum norm. -/
-abbrev BoundedFamilies (c : SourceChoices) : Type := ↥(lp (OriginalJiangSu.Stage c) ∞)
+abbrev BoundedFamilies (c : SourceChoices) : Type := lp (OriginalJiangSu.Stage c) ∞
 
 /-- The submodule of bounded families `x` whose stage norms `‖x n‖` tend to `0`. -/
 def vanishing (c : SourceChoices) : Submodule ℂ (BoundedFamilies c) where
@@ -490,7 +490,7 @@ abbrev StateIndex (A : Type u) [CStarAlgebra A] [PartialOrder A] :=
 /-- The Hilbert direct sum of the GNS spaces of all states on `A`. -/
 abbrev StateHilbertSpace (A : Type u) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
     Type u :=
-  ↥(lp (fun f : StateIndex A => f.1.GNS) 2)
+  lp (fun f : StateIndex A => f.1.GNS) 2
 
 /-- The direct sum of the GNS representations of all states on `A`. -/
 def representation (A : Type u) [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A] :
@@ -566,6 +566,16 @@ instance tensorCStar {A : Type u} {D : Type v} [CStarAlgebra A] [CStarAlgebra D]
     exact isClosed_closure
   exact StarSubalgebra.cstarAlgebra t.tensor
 
+/-- The spectral order on the complex unitization of a C*-algebra `A`, not necessarily unital.
+Unlike Mathlib's order on `Unitization ℂ A`, it needs no order on `A`. -/
+scoped instance unitizationPartialOrder (A : Type u) [NonUnitalCStarAlgebra A] :
+    PartialOrder (Unitization ℂ A) :=
+  CStarAlgebra.spectralOrder _
+
+scoped instance unitizationStarOrderedRing (A : Type u) [NonUnitalCStarAlgebra A] :
+    StarOrderedRing (Unitization ℂ A) :=
+  CStarAlgebra.spectralOrderedRing _
+
 /-- A two-sided ideal in the unital spatial model for the unitization of `A` and `D`, equal to the
 closed span of products of coefficients from `A` and `D`. -/
 structure NonunitalModel (A : Type u) (D : Type v)
@@ -596,6 +606,8 @@ instance nonunitalTensorCStar {A : Type u} {D : Type v}
 end ActualSpatial
 
 universe u v
+
+open scoped ActualSpatial
 
 /-- The data `specifiedJiangSuModels` asks for: the facts `choices`; an `InductiveModel choices`;
 for all unital C*-algebras `A` and `D` with partial orders making them star-ordered rings, a

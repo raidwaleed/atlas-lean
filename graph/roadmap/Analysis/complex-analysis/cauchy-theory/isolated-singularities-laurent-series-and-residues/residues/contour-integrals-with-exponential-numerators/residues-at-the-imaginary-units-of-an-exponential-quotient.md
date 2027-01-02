@@ -16,10 +16,7 @@ $$
 ## Proof depends on
 
 - [The divided differences at the base point are the Taylor coefficients](../../isolated-singularities/iterate-dslope-self.md): the constant Taylor coefficient of each regular factor is its value at the center.
-
-## Expansion
-
-Attach the simple-pole residue rule used after canceling one linear factor at each point in §10.2 (pp. 10.4–10.5).
+- [Residue of $f/g$ at a simple zero of $g$](../residue-of-a-quotient-at-a-simple-zero.md): the residue at each of the simple zeros $i$ and $-i$ of $z^2+1$.
 
 ## Sources
 

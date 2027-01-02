@@ -14,11 +14,12 @@ public import MathlibExt.AlgebraicGeometry.BoundedDeterminantBaseChange
 /-!
 # Source-normalized bounded determinant and global Deligne construction requests
 
-For the bounded determinant, `scalarComparison` assembles the degreewise exterior and dual maps
-into the normalized tensor comparison, and `boundedTransport` transports determinants along
-derived isomorphisms. The two existence requests are `derivedScalarExtensions_exists`, for the
-left derived functor of termwise scalar extension, and `projectiveSources_exists`, for the
-invertibility of the determinant of a finite projective module.
+For the bounded determinant, `scalarComparison`, constructed in
+`MathlibExt.AlgebraicGeometry.BoundedScalarDeterminantComparison`, assembles the degreewise exterior
+and dual maps into the normalized tensor comparison. The two existence requests are
+`derivedScalarExtensions_exists`, for the left derived functor of termwise scalar extension,
+and `projectiveSources_exists`, for the invertibility of the determinant of a finite projective
+module.
 
 `globalDeterminant` asks for the resulting determinant line on the given derived object, and
 `globalDeligne` for the global Deligne line of the full subset tensor expression.
@@ -39,9 +40,6 @@ open MathlibExt.AlgebraicGeometry.BoundedDeterminantTransportModels
 open MathlibExt.AlgebraicGeometry.DeterminantScalarTensorModels
 open MathlibExt.AlgebraicGeometry.GlobalBoundedDeterminantModels
 open MathlibExt.AlgebraicGeometry.RelativeDeterminantPairings
-
-/-- Transport determinant modules on actual arbitrary-amplitude derived isomorphisms. -/
-public def_wanted boundedTransport (R : Type) [CommRing R] : TransportSystem R
 
 /-- Existence of the left derived functor of actual termwise scalar extension: unbounded
 complexes of modules have K-projective resolutions. This provides the

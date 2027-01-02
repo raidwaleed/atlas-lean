@@ -23,7 +23,7 @@ forcing $x_1 = x_2$ and hence $u_1 = u_2$. The forward direction $(1) \Rightarro
 ## Proof depends on
 
 - [Monotone and maximally monotone operators](monotone-and-maximally-monotone-operators.md)
-- [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../../hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 
 ## Sources
 

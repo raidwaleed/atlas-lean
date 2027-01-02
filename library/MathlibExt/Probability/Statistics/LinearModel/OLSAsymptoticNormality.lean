@@ -36,14 +36,16 @@ with `g (v, A) = A *ᵥ v`) sends `Q̂ₙ⁻¹ *ᵥ (√n • n⁻¹ ∑ xᵢ u�
 under `Q⁻¹`, which is `N(0, Q⁻¹ Ω Q⁻¹)` by
 `MetaMathlibExt.map_toEuclideanLin_multivariateGaussian` (`Q` is symmetric). By
 `olsSeqEstimator_eq` the discrepancy `√n (β̂ₙ - β) - Q̂ₙ⁻¹ *ᵥ (√n • n⁻¹ ∑ xᵢ uᵢ)` is `0`
-whenever `Q̂ₙ` is a unit, and `P(Q̂ₙ not a unit) → 0`, so it tends to `0` in probability;
+whenever `Q̂ₙ` is a unit. Almost surely `det Q̂ₙ → det Q ≠ 0`, so `Q̂ₙ` is a unit for all large
+`n`; hence the discrepancy tends to `0` almost surely, and therefore in probability;
 `tendstoInDistribution_of_tendstoInMeasure_sub` closes the argument.
 
 `popScoreCov` abbreviates the population HC0 meat `hc0PopMeat` of `HeteroskedasticityRobust`
 (`popScoreCov_eq_hc0PopMeat` is `rfl`), and `popScoreCov_sandwich_eq_hc0PopSandwich` identifies
 the limit covariance with `hc0PopSandwich`, whose robust Wald theorem `tendsto_coverage_hc0Wald`
 assumes asymptotic normality of a linear contrast (`hAN`); deriving that contrast form from this
-theorem is not done here.
+theorem is not done here. On the way, `popGram_transpose` shows that the population Gram matrix is
+symmetric.
 -/
 
 @[expose] public section
@@ -166,173 +168,11 @@ private lemma tendstoInMeasure_sampleGram_inv {k : Type*} [Fintype k] [Decidable
         ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b)
       atTop (fun _ => fun a b => (popGram (X 0) μ)⁻¹ a b) := by
   obtain ⟨hPair, hidentX⟩ := pairwise_indep_identDistrib_regressors hindep hident
-  have hAeInv : ∀ᵐ ω ∂μ, Tendsto
-      (fun n : ℕ => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹)
-      atTop (𝓝 (popGram (X 0) μ)⁻¹) := by
-    simpa only [olsSampleGram] using tendsto_olsSampleGram_inv_ae hPair hidentX hintGram hQ
-  have hMeas : ∀ n : ℕ, AEStronglyMeasurable
-      (fun ω => fun a b => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
-    fun n => (aemeasurable_sampleGram_inv hident n).aestronglyMeasurable
-  have hAeInvFun : ∀ᵐ ω ∂μ, Tendsto
-      (fun n : ℕ => fun a b => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b)
-      atTop (𝓝 (fun a b => (popGram (X 0) μ)⁻¹ a b)) := by
-    filter_upwards [hAeInv] with ω hω
-    refine tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b => ?_
-    exact tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hω a) b
-  exact tendstoInMeasure_of_tendsto_ae hMeas hAeInvFun
-
-private lemma tendsto_measure_not_isUnit_sampleGram {k : Type*} [Fintype k] [DecidableEq k]
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
-    (hindep : iIndepFun (fun (i : ℕ) (ω : Ω) => (X i ω, U i ω)) μ)
-    (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ)
-    (hintGram : ∀ a b, Integrable (fun ω => X 0 ω a * X 0 ω b) μ)
-    (hQ : IsUnit (popGram (X 0) μ)) :
-    Tendsto (fun n : ℕ => μ {ω | ¬IsUnit
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))}) atTop (𝓝 0) := by
-  obtain ⟨hPair, hidentX⟩ := pairwise_indep_identDistrib_regressors hindep hident
-  have hAe := tendsto_sampleGram_ae hPair hidentX hintGram
-  have hDetNe : (popGram (X 0) μ).det ≠ 0 :=
-    isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp hQ)
-  have hDet : Continuous fun A : Matrix k k ℝ => A.det := continuous_id.matrix_det
-  have hAeDet : ∀ᵐ ω ∂μ, Tendsto
-      (fun n : ℕ => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det)
-      atTop (𝓝 (popGram (X 0) μ).det) :=
-    hAe.mono fun ω hω => (hDet.tendsto _).comp hω
-  have hMeasDet : ∀ n : ℕ, AEStronglyMeasurable
-      (fun ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det) μ := fun n => by
-    have hDetMeas : Measurable (fun A : Matrix k k ℝ => A.det) := by fun_prop
-    exact (hDetMeas.comp_aemeasurable (aemeasurable_sampleGram hident n)).aestronglyMeasurable
-  have hInMeasDet : TendstoInMeasure μ
-      (fun (n : ℕ) ω => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det)
-      atTop (fun _ => (popGram (X 0) μ).det) :=
-    tendstoInMeasure_of_tendsto_ae hMeasDet hAeDet
-  have hEpsNe : edist (0 : ℝ) (popGram (X 0) μ).det ≠ 0 := by
-    intro hZero
-    rw [edist_eq_zero] at hZero
-    exact hDetNe hZero.symm
-  have hEpsPos : 0 < edist (0 : ℝ) (popGram (X 0) μ).det :=
-    lt_of_le_of_ne zero_le (Ne.symm hEpsNe)
-  have hTop : Tendsto
-      (fun n : ℕ => μ {ω | edist (0 : ℝ) (popGram (X 0) μ).det ≤
-        edist (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)).det)
-          (popGram (X 0) μ).det}) atTop (𝓝 0) :=
-    hInMeasDet _ hEpsPos
-  have hSubUnit : ∀ n : ℕ,
-      {ω | ¬IsUnit ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))} ⊆
-      {ω | (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det) = 0} := by
-    intro n ω h
-    simp only [Set.mem_ofPred_eq] at h ⊢
-    by_contra hNe
-    exact h ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hNe))
-  have hSubDet : ∀ n : ℕ,
-      {ω | (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)).det) = 0} ⊆
-      {ω | edist (0 : ℝ) (popGram (X 0) μ).det ≤
-        edist (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)).det)
-          (popGram (X 0) μ).det} := by
-    intro n ω h
-    simp only [Set.mem_ofPred_eq] at h ⊢
-    rw [h]
-  have hLe : ∀ n : ℕ, μ {ω | ¬IsUnit ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-      Matrix.vecMulVec (X i ω) (X i ω))} ≤
-      μ {ω | edist (0 : ℝ) (popGram (X 0) μ).det ≤
-        edist (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω)).det)
-          (popGram (X 0) μ).det} :=
-    fun n => le_trans (measure_mono (hSubUnit n)) (measure_mono (hSubDet n))
-  have hZero : Tendsto (fun _ : ℕ => (0 : ENNReal)) atTop (𝓝 0) := tendsto_const_nhds
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hZero hTop (fun n => zero_le)
-    hLe
-
-private lemma sqrt_smul_olsSeqEstimator_sub {k : Type*} [Fintype k] [DecidableEq k] {Ω : Type*}
-    {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ} (β : k → ℝ) (n : ℕ) (ω : Ω)
-    (h : IsUnit ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))) :
-    √(n : ℝ) • (olsSeqEstimator X (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω - β) =
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        (√(n : ℝ) • ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, U i ω • X i ω)) := by
-  rw [olsSeqEstimator_eq]
-  have hVec : ∀ x : k → ℝ,
-      (Matrix.vecMulVec x x) *ᵥ β = (x ⬝ᵥ β) • x := fun x => by
-    ext a
-    simp only [Matrix.mulVec, dotProduct, Pi.smul_apply, smul_eq_mul,
-      Finset.sum_mul, Matrix.vecMulVec_apply]
-    refine Finset.sum_congr rfl fun b _ => ?_
-    ring
-  have hSumVec : (∑ i ∈ Finset.range n, (X i ω ⬝ᵥ β) • X i ω) =
-      (∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω)) *ᵥ β := by
-    rw [Matrix.sum_mulVec]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    exact (hVec _).symm
-  have hSmulVec : ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        (X i ω ⬝ᵥ β) • X i ω) =
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) *ᵥ β := by
-    rw [hSumVec, Matrix.smul_mulVec]
-  have hSplit : (∑ i ∈ Finset.range n, (X i ω ⬝ᵥ β + U i ω) • X i ω) =
-      (∑ i ∈ Finset.range n, (X i ω ⬝ᵥ β) • X i ω) +
-        (∑ i ∈ Finset.range n, U i ω • X i ω) := by
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    exact add_smul _ _ _
-  have hDet : IsUnit (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-      Matrix.vecMulVec (X i ω) (X i ω))).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp h
-  have hMul : ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) = 1 :=
-    Matrix.nonsing_inv_mul _ hDet
-  have hInvMul : ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-      (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) *ᵥ β) = β := by
-    calc ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-            (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-              Matrix.vecMulVec (X i ω) (X i ω)) *ᵥ β)
-          = (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-              Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *
-            ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-              Matrix.vecMulVec (X i ω) (X i ω))) *ᵥ β :=
-            Matrix.mulVec_mulVec _ _ _
-        _ = (1 : Matrix k k ℝ) *ᵥ β := by rw [hMul]
-        _ = β := Matrix.one_mulVec _
-  have hOlsEq : ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        (X i ω ⬝ᵥ β + U i ω) • X i ω) =
-      β + ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, U i ω • X i ω) := by
-    rw [hSplit, smul_add, Matrix.mulVec_add]
-    have hFirst : ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-          ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-            (X i ω ⬝ᵥ β) • X i ω) = β := by
-      rw [hSmulVec]
-      exact hInvMul
-    rw [hFirst]
-  have hSub : (((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-          (X i ω ⬝ᵥ β + U i ω) • X i ω) - β) =
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ *ᵥ
-        ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, U i ω • X i ω) := by
-    rw [hOlsEq, add_sub_cancel_left]
-  rw [hSub]
-  exact (Matrix.mulVec_smul _ _ _).symm
+  refine tendstoInMeasure_of_tendsto_ae
+    (fun n => (aemeasurable_sampleGram_inv hident n).aestronglyMeasurable) ?_
+  filter_upwards [tendsto_olsSampleGram_inv_ae hPair hidentX hintGram hQ] with ω hω
+  exact tendsto_pi_nhds.mpr fun a => tendsto_pi_nhds.mpr fun b =>
+    tendsto_pi_nhds.mp (tendsto_pi_nhds.mp hω a) b
 
 private lemma s5b_eq_on_unit {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
@@ -345,68 +185,16 @@ private lemma s5b_eq_on_unit {k : Type*} [Fintype k] [DecidableEq k]
         ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) *ᵥ
         WithLp.ofLp (√(n : ℝ) • ((n : ℝ)⁻¹ •
           ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω)))) := by
-  have hSqrt := sqrt_smul_olsSeqEstimator_sub (U := U) β n ω hU
-  have hOf : WithLp.ofLp (√(n : ℝ) • ((n : ℝ)⁻¹ •
-      ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω))) =
-      √(n : ℝ) • ((n : ℝ)⁻¹ •
-        ∑ i ∈ Finset.range n, U i ω • X i ω) := by
-    simp only [WithLp.ofLp_smul, WithLp.ofLp_sum]
-  have hMat : Matrix.of (fun a b => ((n : ℝ)⁻¹ •
-      ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) =
-      ((n : ℝ)⁻¹ •
-        ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ := rfl
-  rw [hSqrt, hMat, hOf]
-
-private lemma tendstoInMeasure_ols_sub_approx {k : Type*} [Fintype k] [DecidableEq k]
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ} (β : k → ℝ)
-    (hindep : iIndepFun (fun (i : ℕ) (ω : Ω) => (X i ω, U i ω)) μ)
-    (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ)
-    (hintGram : ∀ a b, Integrable (fun ω => X 0 ω a * X 0 ω b) μ)
-    (hQ : IsUnit (popGram (X 0) μ)) :
-    TendstoInMeasure μ
-      ((fun (n : ℕ) ω => WithLp.toLp 2 ((√(n : ℝ)) •
-          (olsSeqEstimator X (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω - β))) -
-        (fun (n : ℕ) ω => WithLp.toLp 2 (Matrix.of (fun a b =>
-          ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) *ᵥ
-          WithLp.ofLp (√(n : ℝ) •
-            ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω))))))
-      atTop 0 := by
-  have hNotUnit := tendsto_measure_not_isUnit_sampleGram
-    hindep hident hintGram hQ
-  set qhat : ℕ → Ω → Matrix k k ℝ := fun n ω =>
-    (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-      Matrix.vecMulVec (X i ω) (X i ω) with hqhat
-  set fseq : ℕ → Ω → WithLp 2 (k → ℝ) := fun n ω =>
-    WithLp.toLp 2 (√(n : ℝ) • (olsSeqEstimator X
-      (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω - β)) with hfseq
-  set gseq : ℕ → Ω → WithLp 2 (k → ℝ) := fun n ω =>
-    WithLp.toLp 2 (Matrix.of (fun a b => (qhat n ω)⁻¹ a b) *ᵥ
-      WithLp.ofLp (√(n : ℝ) • ((n : ℝ)⁻¹ •
-        ∑ i ∈ Finset.range n, WithLp.toLp 2 (U i ω • X i ω)))) with hgseq
-  intro ε hε
-  have hSub : ∀ n : ℕ, {ω | ε ≤ edist ((fseq - gseq) n ω) 0} ⊆
-      {ω | ¬IsUnit (qhat n ω)} := by
-    intro n ω hmem
-    simp only [Set.mem_ofPred_eq] at hmem ⊢
-    intro hU
-    have hU' : IsUnit ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω)) := by
-      simpa [hqhat] using hU
-    have hFG : fseq n ω = gseq n ω := by
-      simp only [hfseq, hgseq, hqhat]
-      exact s5b_eq_on_unit β n ω hU'
-    have hZero : (fseq - gseq) n ω = 0 := by
-      simp only [Pi.sub_apply, hFG, sub_self]
-    rw [hZero, edist_self] at hmem
-    exact (not_le_of_gt hε) hmem
-  have hLe : (fun n : ℕ => μ {ω | ε ≤ edist ((fseq - gseq) n ω) 0}) ≤
-      (fun n : ℕ => μ {ω | ¬IsUnit (qhat n ω)}) :=
-    fun n => measure_mono (hSub n)
-  have hZero : Tendsto (fun _ : ℕ => (0 : ENNReal)) atTop (𝓝 0) :=
-    tendsto_const_nhds
-  exact tendsto_of_tendsto_of_tendsto_of_le_of_le hZero hNotUnit
-    (fun n => bot_le) hLe
+  have h : (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, (X i ω ⬝ᵥ β + U i ω) • X i ω =
+      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω)) *ᵥ β +
+        (n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, U i ω • X i ω := by
+    simp only [Matrix.smul_mulVec, Matrix.sum_mulVec, Matrix.vecMulVec_mulVec, op_smul_eq_smul,
+      add_smul, Finset.sum_add_distrib, smul_add]
+  rw [olsSeqEstimator_eq, h, Matrix.mulVec_add, Matrix.mulVec_mulVec,
+    Matrix.nonsing_inv_mul _ ((Matrix.isUnit_iff_isUnit_det _).mp hU), Matrix.one_mulVec,
+    add_sub_cancel_left, ← Matrix.mulVec_smul]
+  simp only [WithLp.ofLp_smul, WithLp.ofLp_sum]
+  rfl
 
 private lemma aemeasurable_sqrt_smul_olsSeqEstimator_sub {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
@@ -432,20 +220,16 @@ private lemma map_mulVec_inv_multivariateGaussian {k : Type*} [Fintype k] [Decid
     (multivariateGaussian (0 : EuclideanSpace ℝ k) M).map
         (fun v => WithLp.toLp 2 (Q⁻¹ *ᵥ WithLp.ofLp v)) =
       multivariateGaussian 0 (Q⁻¹ * M * Q⁻¹) := by
-  have hFun : (fun v => WithLp.toLp 2 (Q⁻¹ *ᵥ WithLp.ofLp v)) =
-      ⇑(toEuclideanLin (Q⁻¹)) := rfl
-  have hT : (Q⁻¹)ᵀ = Q⁻¹ := by
-    rw [Matrix.transpose_nonsing_inv, hQ]
-  have hZero : toEuclideanLin (Q⁻¹) (0 : EuclideanSpace ℝ k) = 0 :=
-    map_zero _
-  rw [hFun]
   have hMap := MetaMathlibExt.map_toEuclideanLin_multivariateGaussian
     (Q⁻¹) (0 : EuclideanSpace ℝ k) hM
-  rw [hZero, hT] at hMap
-  exact hMap
+  rwa [map_zero, Matrix.transpose_nonsing_inv, hQ] at hMap
 
-/-- The population Gram matrix `popGram X0 μ` is symmetric. -/
-private lemma popGram_transpose {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
+/-- **For a finite type $k$, a measurable space $\Omega$, a map $X_0 : \Omega \to \mathbb R^k$ and a
+measure $\mu$ on $\Omega$, the population Gram matrix with entries
+$Q_{ab} = \int X_0(\omega)_a X_0(\omega)_b \, d\mu(\omega)$ is symmetric.**
+
+Source: derived here. -/
+lemma popGram_transpose {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
     (X0 : Ω → (k → ℝ)) (μ : Measure Ω) : (popGram X0 μ)ᵀ = popGram X0 μ := by
   ext a b
   simp only [popGram, Matrix.transpose_apply, Matrix.of_apply]
@@ -479,42 +263,20 @@ theorem tendstoInDistribution_sqrt_mul_olsSeqEstimator_sub
       WithLp.toLp 2 (Matrix.of p.2 *ᵥ WithLp.ofLp p.1)) := by
     fun_prop
   obtain ⟨hM, hXZ⟩ := popScoreCov_posSemidef_and_clt hindep hident hintScore hmeanScore hscore2
-  have hYtend := tendstoInMeasure_sampleGram_inv
-    hindep hident hintGram hQ
-  have hYmeas : ∀ (n : ℕ), AEMeasurable (fun ω => fun a b =>
-      ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
-        Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
-    fun (n : ℕ) => aemeasurable_sampleGram_inv hident n
-  have hApprox :=
-    MeasureTheory.TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const
-      hg hXZ hYtend hYmeas
-  have hMapEq := map_mulVec_inv_multivariateGaussian (popGram_transpose (X 0) μ) hM
-  have hLaw1 : HasLaw
-      (fun ω : EuclideanSpace ℝ k =>
-        WithLp.toLp 2 ((popGram (X 0) μ)⁻¹ *ᵥ WithLp.ofLp ω))
-      (multivariateGaussian (0 : EuclideanSpace ℝ k)
-        ((popGram (X 0) μ)⁻¹ * (popScoreCov (X 0) (U 0) μ) *
-          (popGram (X 0) μ)⁻¹))
-      (multivariateGaussian 0 (popScoreCov (X 0) (U 0) μ)) :=
-    ⟨by fun_prop, hMapEq⟩
-  have hLaw2 : HasLaw
-      (id : EuclideanSpace ℝ k → EuclideanSpace ℝ k)
-      (multivariateGaussian (0 : EuclideanSpace ℝ k)
-        ((popGram (X 0) μ)⁻¹ * (popScoreCov (X 0) (U 0) μ) *
-          (popGram (X 0) μ)⁻¹))
-      (multivariateGaussian (0 : EuclideanSpace ℝ k)
-        ((popGram (X 0) μ)⁻¹ * (popScoreCov (X 0) (U 0) μ) *
-          (popGram (X 0) μ)⁻¹)) :=
-    HasLaw.id
-  have hS := MeasureTheory.TendstoInDistribution.congr_hasLaw
-    hApprox hLaw1 hLaw2
-  have hSub := tendstoInMeasure_ols_sub_approx
-    β hindep hident hintGram hQ
-  have hMeas : ∀ (n : ℕ), AEMeasurable (fun ω =>
-      WithLp.toLp 2 ((√(n : ℝ)) •
-        (olsSeqEstimator X (fun i ω => X i ω ⬝ᵥ β + U i ω) n ω - β))) μ :=
-    fun (n : ℕ) => aemeasurable_sqrt_smul_olsSeqEstimator_sub β hident n
-  exact MeasureTheory.tendstoInDistribution_of_tendstoInMeasure_sub _ _ hS hSub hMeas
+  have hS := (hXZ.continuous_comp_prodMk_of_tendstoInMeasure_const hg
+    (tendstoInMeasure_sampleGram_inv hindep hident hintGram hQ)
+    (aemeasurable_sampleGram_inv hident)).congr_hasLaw
+      ⟨by fun_prop, map_mulVec_inv_multivariateGaussian (popGram_transpose (X 0) μ) hM⟩ HasLaw.id
+  have hMeas := aemeasurable_sqrt_smul_olsSeqEstimator_sub β hident
+  refine tendstoInDistribution_of_tendstoInMeasure_sub _ _ hS (tendstoInMeasure_of_tendsto_ae
+    (fun n => ((hMeas n).sub (hS.forall_aemeasurable n)).aestronglyMeasurable) ?_) hMeas
+  -- Almost surely the sample Gram matrix is eventually invertible, and then both sides agree.
+  obtain ⟨hPair, hidentX⟩ := pairwise_indep_identDistrib_regressors hindep hident
+  filter_upwards [tendsto_sampleGram_ae hPair hidentX hintGram] with ω hω
+  have hdet := ((continuous_id.matrix_det.tendsto _).comp hω).eventually_ne
+    ((Matrix.isUnit_iff_isUnit_det _).mp hQ).ne_zero
+  exact tendsto_const_nhds.congr' (hdet.mono fun n h => (sub_eq_zero.mpr (s5b_eq_on_unit β n ω
+    ((Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr h)))).symm)
 
 /-! ### Relation to the HC0 sandwich of `HeteroskedasticityRobust` -/
 

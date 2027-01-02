@@ -15,11 +15,10 @@ Then:
 
 - [Distributed automata](distributed-automata.md)
 
-## Expansion
+## Proof depends on
 
-Compare the automaton with the monovisioned automata of the cited lemmas, whose proof first passes to trees. The proof here follows incoming edges backwards from the distinguished node.
+- [A monovisioned distributed automaton that accepts a graph accepts a directed path](monovisioned-automata-accept-a-directed-path.md), for assertion 2
 
 ## Sources
 
-- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; in the numbering of arXiv:1705.02609v2, Lemmas 6 and 7, Section 5 (not read; unverified), for the idea of a rejecting state that is entered when two different states are seen.
-- Both assertions are derived here.
+- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Read in arXiv:1705.02609v2: Section 5, which obtains from every automaton a monovisioned one that accepts the same directed paths (p. 217) and deduces assertion 2 from Lemma 7 (p. 218). Section 1 states assertion 2 as well (p. 211). The source does not write out the transitions of $\mathcal A'$.

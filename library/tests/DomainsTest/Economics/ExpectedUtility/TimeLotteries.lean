@@ -67,7 +67,7 @@ example :
     · have := Finsupp.support_smul h
       simp only [Finsupp.mem_support_iff, Finsupp.single_apply, ne_eq, ite_eq_right_iff,
         one_ne_zero, imp_false, not_not] at this
-      rw [← this]
+      rw [this]
 
 /-- A degenerate lottery is a time lottery with its prize, and its mean date is its date. -/
 example (t : Set.Ici (0 : ℝ)) :

@@ -41,92 +41,34 @@ namespace Cslib.Bioinformatics.Assembly.BlockExchangeKmers
 
 open Cslib.Bioinformatics.Assembly.DeBruijn (kmers kmers_cons)
 
-variable {α : Type*} {L : ℕ} {A B p v : List α}
+variable {α : Type*} {L : ℕ} {A B v : List α}
 
-/-- The `L`-mers starting inside `q`, or straddling the junction, see only the last `L - 1`
-letters of `p`. -/
-private theorem kmers_append_right (hL : 1 ≤ L) (hp : L - 1 ≤ p.length) (q : List α) :
-    kmers L (p ++ q) =
-      kmers L p ++ kmers L (p.drop (p.length - (L - 1)) ++ q) := by
-  induction p with
-  | nil =>
-      have hL1 : L = 1 := by simp only [List.length_nil] at hp; omega
-      subst hL1
-      simp [kmers]
-  | cons a p ih =>
-      rcases lt_or_ge (a :: p).length L with hlt | hge
-      · have hdrop : (a :: p).length - (L - 1) = 0 := by
-          simp only [List.length_cons] at hlt ⊢; omega
-        have hnil : kmers L (a :: p) = [] := by
-          have h : (a :: p).length + 1 - L = 0 := by omega
-          simp only [kmers, h, List.range_zero, List.map_nil]
-        rw [hnil, hdrop]
-        simp
-      · have hp' : L - 1 ≤ p.length := by simp only [List.length_cons] at hge; omega
-        have hdrop : (a :: p).drop ((a :: p).length - (L - 1)) =
-            p.drop (p.length - (L - 1)) := by
-          have h : (a :: p).length - (L - 1) = (p.length - (L - 1)) + 1 := by
-            simp only [List.length_cons]; omega
-          rw [h, List.drop_succ_cons]
-        have hhead : (a :: (p ++ q)).take L = (a :: p).take L := by
-          have h₁ : a :: (p ++ q) = (a :: p) ++ q := rfl
-          rw [h₁, List.take_append, Nat.sub_eq_zero_of_le hge, List.take_zero, List.append_nil]
-        have hc₁ : L ≤ (p ++ q).length + 1 := by rw [List.length_append]; omega
-        have hc₂ : L ≤ p.length + 1 := by omega
+/-- **Peeling the last block.** If `1 ≤ L` and `v` has at least `L - 1` letters, then the `L`-mers
+of `u ++ v ++ q`, in order, are the `L`-mers of `u ++ v` followed by the `L`-mers of the word made
+of the last `L - 1` letters of `v` and then `q`. -/
+private theorem kmers_peel (hL : 1 ≤ L) (hv : L - 1 ≤ v.length) (u q : List α) :
+    kmers L (u ++ v ++ q) =
+      kmers L (u ++ v) ++ kmers L (v.drop (v.length - (L - 1)) ++ q) := by
+  have key (t b : List α) (hb : b.length = L - 1) :
+      kmers L (t ++ b ++ q) = kmers L (t ++ b) ++ kmers L (b ++ q) := by
+    induction t with
+    | nil => simp [kmers, show b.length + 1 - L = 0 by omega]
+    | cons a t ih =>
+        have hhead : (a :: (t ++ b ++ q)).take L = (a :: (t ++ b)).take L :=
+          List.take_append_of_le_length (l₁ := a :: (t ++ b)) (by simp; omega)
         simp only [List.cons_append]
-        rw [kmers_cons L a (p ++ q) hc₁, kmers_cons L a p hc₂, ih hp', hhead, hdrop]
-        simp
+        rw [kmers_cons L a _ (by simp; omega), kmers_cons L a _ (by simp; omega), ih, hhead,
+          List.cons_append]
+  have h := key (u ++ v.take (v.length - (L - 1))) (v.drop (v.length - (L - 1))) (by simp; omega)
+  rwa [List.append_assoc u, List.take_append_drop] at h
 
-/-- The last `L - 1` letters of `u ++ v` are the last `L - 1` letters of `v` when `v` is long
-enough. -/
-private theorem drop_border_append (hv : L - 1 ≤ v.length) (u : List α) :
-    (u ++ v).drop ((u ++ v).length - (L - 1)) = v.drop (v.length - (L - 1)) := by
-  have h : (u ++ v).length - (L - 1) = u.length + (v.length - (L - 1)) := by
-    rw [List.length_append]; omega
-  have h₂ : u.length + (v.length - (L - 1)) - u.length = v.length - (L - 1) := by omega
-  have h₃ : List.drop (u.length + (v.length - (L - 1))) u = [] :=
-    List.drop_eq_nil_of_le (by omega)
-  rw [h, List.drop_append, h₂, h₃, List.nil_append]
-
-private theorem le_length_append_right (h : L - 1 ≤ v.length) (u : List α) :
-    L - 1 ≤ (u ++ v).length := by
-  rw [List.length_append]; omega
-
-/-- The `L`-mers of four concatenated blocks, the first three at least `L - 1` letters long,
-split into the `L`-mers of the first block and, at each junction, the `L`-mers of the last
-`L - 1` letters of a block followed by the next block. -/
-private theorem kmers_chain4 (hL : 1 ≤ L) {b₁ b₂ b₃ b₄ : List α}
-    (h₁ : L - 1 ≤ b₁.length) (h₂ : L - 1 ≤ b₂.length) (h₃ : L - 1 ≤ b₃.length) :
-    kmers L (b₁ ++ b₂ ++ b₃ ++ b₄) =
-      kmers L b₁ ++ kmers L (b₁.drop (b₁.length - (L - 1)) ++ b₂) ++
-        kmers L (b₂.drop (b₂.length - (L - 1)) ++ b₃) ++
-          kmers L (b₃.drop (b₃.length - (L - 1)) ++ b₄) := by
-  have e₁ : b₁ ++ b₂ ++ b₃ ++ b₄ = b₁ ++ (b₂ ++ b₃ ++ b₄) := by simp [List.append_assoc]
-  rw [e₁, kmers_append_right hL h₁]
-  have e₂ : b₁.drop (b₁.length - (L - 1)) ++ (b₂ ++ b₃ ++ b₄) =
-      (b₁.drop (b₁.length - (L - 1)) ++ b₂) ++ (b₃ ++ b₄) := by simp [List.append_assoc]
-  rw [e₂, kmers_append_right hL (le_length_append_right h₂ _), drop_border_append h₂]
-  have e₃ : b₂.drop (b₂.length - (L - 1)) ++ (b₃ ++ b₄) =
-      (b₂.drop (b₂.length - (L - 1)) ++ b₃) ++ b₄ := by simp [List.append_assoc]
-  rw [e₃, kmers_append_right hL (le_length_append_right h₃ _), drop_border_append h₃]
-  simp [List.append_assoc]
-
-/-- The five-block form of `kmers_chain4`. -/
-private theorem kmers_chain5 (hL : 1 ≤ L) {b₁ b₂ b₃ b₄ b₅ : List α}
-    (h₁ : L - 1 ≤ b₁.length) (h₂ : L - 1 ≤ b₂.length) (h₃ : L - 1 ≤ b₃.length)
-    (h₄ : L - 1 ≤ b₄.length) :
-    kmers L (b₁ ++ b₂ ++ b₃ ++ b₄ ++ b₅) =
-      kmers L b₁ ++ kmers L (b₁.drop (b₁.length - (L - 1)) ++ b₂) ++
-        kmers L (b₂.drop (b₂.length - (L - 1)) ++ b₃) ++
-          kmers L (b₃.drop (b₃.length - (L - 1)) ++ b₄) ++
-            kmers L (b₄.drop (b₄.length - (L - 1)) ++ b₅) := by
-  have e₁ : b₁ ++ b₂ ++ b₃ ++ b₄ ++ b₅ = b₁ ++ b₂ ++ b₃ ++ (b₄ ++ b₅) := by
-    simp [List.append_assoc]
-  rw [e₁, kmers_chain4 hL h₁ h₂ h₃]
-  have e₂ : b₃.drop (b₃.length - (L - 1)) ++ (b₄ ++ b₅) =
-      (b₃.drop (b₃.length - (L - 1)) ++ b₄) ++ b₅ := by simp [List.append_assoc]
-  rw [e₂, kmers_append_right hL (le_length_append_right h₄ _), drop_border_append h₄]
-  simp [List.append_assoc]
+/-- `kmers_peel` for a last block written as `y ++ w`: if `1 ≤ L` and `v` has at least `L - 1`
+letters, then the `L`-mers of `u ++ v ++ y ++ w`, in order, are the `L`-mers of `u ++ v` followed
+by the `L`-mers of the word made of the last `L - 1` letters of `v`, then `y`, then `w`. -/
+private theorem kmers_peel₂ (hL : 1 ≤ L) (hv : L - 1 ≤ v.length) (u y w : List α) :
+    kmers L (u ++ v ++ y ++ w) =
+      kmers L (u ++ v) ++ kmers L (v.drop (v.length - (L - 1)) ++ y ++ w) := by
+  simpa only [List.append_assoc] using kmers_peel hL hv u (y ++ w)
 
 private theorem perm_swap_middle {β : Type*} (X P Q Z : List β) :
     (X ++ P ++ Q ++ Z).Perm (X ++ Q ++ P ++ Z) := by
@@ -157,20 +99,7 @@ theorem kmers_exchange_interleaved (hL : 1 ≤ L) (hA : L - 1 ≤ A.length)
     (hB : L - 1 ≤ B.length) (c₀ x c₁ z c₂ : List α) :
     (kmers L (c₀ ++ A ++ x ++ B ++ c₁ ++ A ++ z ++ B ++ c₂)).Perm
       (kmers L (c₀ ++ A ++ z ++ B ++ c₁ ++ A ++ x ++ B ++ c₂)) := by
-  have key : ∀ y w : List α,
-      kmers L (c₀ ++ A ++ y ++ B ++ c₁ ++ A ++ w ++ B ++ c₂) =
-        kmers L (c₀ ++ A) ++
-          kmers L (A.drop (A.length - (L - 1)) ++ (y ++ B)) ++
-            kmers L (B.drop (B.length - (L - 1)) ++ (c₁ ++ A)) ++
-              kmers L (A.drop (A.length - (L - 1)) ++ (w ++ B)) ++
-                kmers L (B.drop (B.length - (L - 1)) ++ c₂) := by
-    intro y w
-    have ew : c₀ ++ A ++ y ++ B ++ c₁ ++ A ++ w ++ B ++ c₂ =
-        (c₀ ++ A) ++ (y ++ B) ++ (c₁ ++ A) ++ (w ++ B) ++ c₂ := by simp [List.append_assoc]
-    rw [ew, kmers_chain5 hL (le_length_append_right hA c₀) (le_length_append_right hB y)
-      (le_length_append_right hA c₁) (le_length_append_right hB w)]
-    simp only [drop_border_append hA, drop_border_append hB]
-  rw [key x z, key z x]
+  simp only [kmers_peel hL hB, kmers_peel₂ hL hA, kmers_peel₂ hL hB]
   exact perm_swap_blocks _ _ _ _ _
 
 /-- **Exchanging the gaps of a triple repeat.** Let a word read
@@ -186,19 +115,7 @@ unbridged copies of a triple repeat allow the exchange analogous to that of Figu
 theorem kmers_exchange_triple (hL : 1 ≤ L) (hA : L - 1 ≤ A.length) (c₀ d₁ d₂ c₃ : List α) :
     (kmers L (c₀ ++ A ++ d₁ ++ A ++ d₂ ++ A ++ c₃)).Perm
       (kmers L (c₀ ++ A ++ d₂ ++ A ++ d₁ ++ A ++ c₃)) := by
-  have key : ∀ y w : List α,
-      kmers L (c₀ ++ A ++ y ++ A ++ w ++ A ++ c₃) =
-        kmers L (c₀ ++ A) ++
-          kmers L (A.drop (A.length - (L - 1)) ++ (y ++ A)) ++
-            kmers L (A.drop (A.length - (L - 1)) ++ (w ++ A)) ++
-              kmers L (A.drop (A.length - (L - 1)) ++ c₃) := by
-    intro y w
-    have ew : c₀ ++ A ++ y ++ A ++ w ++ A ++ c₃ =
-        (c₀ ++ A) ++ (y ++ A) ++ (w ++ A) ++ c₃ := by simp [List.append_assoc]
-    rw [ew, kmers_chain4 hL (le_length_append_right hA c₀) (le_length_append_right hA y)
-      (le_length_append_right hA w)]
-    simp only [drop_border_append hA]
-  rw [key d₁ d₂, key d₂ d₁]
+  simp only [kmers_peel hL hA, kmers_peel₂ hL hA]
   exact perm_swap_middle _ _ _ _
 
 end

@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Hotelling's rule for the price path of an exhaustible resource
-2. Maximum economic yield of the Gordon–Schaefer fishery and its comparison with open access
-3. Clark–Munro golden rule for the optimal steady-state stock
-4. Most rapid approach paths for harvesting linear in effort
-5. Extinction as the optimal policy for slowly growing stocks
-6. Faustmann's optimal rotation of a forest
-7. Reed's theorem: constant escapement is optimal for a stochastic fishery
-8. Montgomery's theorem on cost-effective equilibrium of a permit market
-9. Weitzman's comparison of price and quantity regulation under uncertainty
+- Hotelling's rule for the price path of an exhaustible resource: [Exhaustible resource extraction program](resource-and-climate-theorems/exhaustible-renewable-and-climate-theorems/exhaustible-resource-extraction-program.md)
+- Clark–Munro golden rule for the optimal steady-state stock: [Clark-Munro modified golden rule for renewable resources](resource-and-climate-theorems/exhaustible-renewable-and-climate-theorems/clark-munro-golden-rule-harvesting.md)
+- Faustmann's optimal rotation of a forest: [Faustmann optimal forest rotation](resource-and-climate-theorems/exhaustible-renewable-and-climate-theorems/faustmann-optimal-rotation.md)
+- Montgomery's theorem on cost-effective equilibrium of a permit market: [Montgomery cost-effectiveness of tradable emission permits](resource-and-climate-theorems/exhaustible-renewable-and-climate-theorems/montgomery-permit-market-efficiency.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Maximum economic yield of the Gordon–Schaefer fishery and its comparison with open access; a part, a special case or a related result is on [Schaefer maximum sustainable yield and the Gordon bionomic equilibrium](../../Biology/population-dynamics/logistic-and-delayed-growth/logistic-growth-equation/schaefer-maximum-sustainable-yield-rk-4-at-k-2-and-gordon-bionomic-equ.md)
+2. Most rapid approach paths for harvesting linear in effort; a part, a special case or a related result is on [Clark-Munro modified golden rule for renewable resources](resource-and-climate-theorems/exhaustible-renewable-and-climate-theorems/clark-munro-golden-rule-harvesting.md)
+3. Extinction as the optimal policy for slowly growing stocks
+4. Reed's theorem: constant escapement is optimal for a stochastic fishery
+5. Weitzman's comparison of price and quantity regulation under uncertainty
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

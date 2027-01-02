@@ -15,6 +15,10 @@ $$|a_k z^k|>\left|\sum_{j<k}a_jz^j\right|+\left|\sum_{j=k+1}^m a_jz^j\right|.$$
 
 Consequently $Q$ has exactly $k$ zeros in the open disk $|z|<R_k$, counted with multiplicity.
 
+## Proof sketch
+
+The two tail estimates have lengths $k$ and $m-k$. In even degree at the threshold the central split can give equality, so the coefficient hypothesis is strict. In odd degree the finite-sum comparison (15) itself is strict. Apply Rouché to the central monomial on each boundary.
+
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md), for the numbers $q_j(Q)$.

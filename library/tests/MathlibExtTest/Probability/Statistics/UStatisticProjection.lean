@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.UStatistic
+import Mathlib.Logic.Equiv.Embedding
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # Tests for the Hájek projection of U-statistics

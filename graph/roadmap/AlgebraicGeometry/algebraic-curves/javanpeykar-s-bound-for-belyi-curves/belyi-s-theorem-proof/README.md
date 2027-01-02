@@ -12,6 +12,8 @@ of a composite, and the constancy of the degree.
 - [Curves and function fields](curves-and-function-fields.md)
 - [A morphism from a proper curve to a separated scheme is finite if nonconstant on each curve component](finite-morphism-from-a-proper-curve.md)
 - [A curve has a finite morphism to the projective line](finite-morphism-to-the-projective-line.md)
+- [Curve over a field](curve-over-a-field.md)
+- [Generic unramifiedness, étaleness, and separability](generic-unramifiedness-etaleness-and-separability.md)
 - [Finitely many branch points in characteristic zero](branch-points-of-a-finite-morphism-of-curves.md)
 - [Branch Value Complement](branch-value-complement.md)
 - [Branch points of a polynomial map of the projective line](branch-points-of-a-polynomial-map.md)

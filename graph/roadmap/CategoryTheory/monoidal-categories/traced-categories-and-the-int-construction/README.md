@@ -2,6 +2,9 @@
 
 Traced monoidal categories, symmetric traces and dual comparisons, the Int construction with its tensor structure and universal property, relational models of trace on relations and with disjoint-union tensor, preorders and monotone relations, and feedback invariants.
 
+Mathematics Subject Classification (MSC2020): 18M10.
+
+- [Traced, compact closed and star-autonomous categories: core results](traced-compact-closed-and-star-core-results.md)
 - [Extending traced functors along Int](extending-traced-functors-along-int/README.md)
 - [Preorders and monotone relations](preorders-and-monotone-relations/README.md)
 - [Relations with disjoint-union tensor](relations-with-disjoint-union-tensor/README.md)

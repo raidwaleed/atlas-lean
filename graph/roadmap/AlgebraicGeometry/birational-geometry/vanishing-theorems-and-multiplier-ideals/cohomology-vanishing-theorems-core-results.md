@@ -20,14 +20,14 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Bott's formula for the cohomology of differential forms on projective space
 2. Kollár's injectivity theorem
-3. Griffiths's vanishing theorem
-4. Ramanujam's vanishing theorem for numerically connected divisors of positive self-intersection on a smooth complex projective surface
-5. Raynaud's counterexample to Kodaira vanishing in positive characteristic
-6. Green–Lazarsfeld generic vanishing theorem
+3. Ramanujam's vanishing theorem for numerically connected divisors of positive self-intersection on a smooth complex projective surface
+4. Raynaud's counterexample to Kodaira vanishing in positive characteristic
+5. Green–Lazarsfeld generic vanishing theorem
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Le Potier's vanishing theorem for ample vector bundles (32L20)
+- Griffiths vanishing theorem for symmetric powers of an ample bundle twisted by its determinant (32L20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

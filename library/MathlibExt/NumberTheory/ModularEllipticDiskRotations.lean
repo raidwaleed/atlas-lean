@@ -37,10 +37,10 @@ public theorem modular_elliptic_point_disk_rotations (z : ℍ) :
     let D := fun u w : ℍ => ((w : ℂ) - u) / ((w : ℂ) - conj (u : ℂ))
     let S := ModularGroup.S
     let U := ModularGroup.S * ModularGroup.T
-    D I (S • z) = -D I z ∧ D ρ (U • z) = (ρ : ℂ) ^ 2 * D ρ z ∧
-      (D I (S • z)) ^ 2 = (D I z) ^ 2 ∧ (D ρ (U • z)) ^ 3 = (D ρ z) ^ 3 := by
+    D UpperHalfPlane.I (S • z) = -D UpperHalfPlane.I z ∧ D ρ (U • z) = (ρ : ℂ) ^ 2 * D ρ z ∧
+      (D UpperHalfPlane.I (S • z)) ^ 2 = (D UpperHalfPlane.I z) ^ 2 ∧ (D ρ (U • z)) ^ 3 = (D ρ z) ^ 3 := by
   intro D S U
-  have hI : D I (S • z) = -D I z := by
+  have hI : D UpperHalfPlane.I (S • z) = -D UpperHalfPlane.I z := by
     dsimp only [D]; rw [div_eq_iff (den_ne _ _),neg_div',div_mul_eq_mul_div,eq_div_iff (den_ne _ _)]
     rw [show (S • z : ℍ) = _ from modular_S_smul z]
     change ((-(z : ℂ))⁻¹-Complex.I)*((z:ℂ)-conj Complex.I)=

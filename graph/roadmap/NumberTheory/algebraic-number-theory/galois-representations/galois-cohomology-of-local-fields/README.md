@@ -6,6 +6,9 @@ the local Euler characteristic formula and the unramified classes), and Tate's d
 $\operatorname{Gal}(\mathbb{C}/\mathbb{R})$, following Neukirch–Schmidt–Wingberg, Chapter VII, and Milne's
 *Arithmetic Duality Theorems*, Chapter I, §2.
 
+Mathematics Subject Classification (MSC2020): 11S25.
+
+- [Galois cohomology of local fields: core results](galois-cohomology-of-local-fields-core-results.md)
 - [Galois cohomology of roots of unity over a p-adic field](cohomology-of-roots-of-unity-over-p-adic-fields.md)
 - [Cohomological dimension and finiteness for p-adic fields](cohomological-dimension-of-p-adic-fields.md)
 - [Dualizing module of a p-adic field](dualizing-module-of-a-p-adic-field.md)

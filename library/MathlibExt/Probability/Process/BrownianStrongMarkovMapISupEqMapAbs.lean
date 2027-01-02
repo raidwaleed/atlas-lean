@@ -11,7 +11,7 @@ module
 public import Mathlib.Probability.BrownianMotion.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Integral.Lebesgue.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.Indicator
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.UniformSpace.HeineCantor
 
@@ -277,64 +277,12 @@ private theorem measurable_sup {Ω : Type*} [MeasurableSpace Ω]
     {B : ℝ≥0 → Ω → ℝ} (hBm : ∀ t, Measurable (B t))
     (hcont : ∀ ω, Continuous fun t ↦ B t ω) (t : ℝ≥0) :
     Measurable fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω := by
-  obtain ⟨T, hTcount, hTsub, hTdense⟩ :=
-    TopologicalSpace.exists_countable_dense_subset (Set.Icc (0 : ℝ≥0) t)
-  have h0mem : (0 : ℝ≥0) ∈ Set.Icc (0 : ℝ≥0) t := Set.mem_Icc.mpr ⟨le_rfl, by positivity⟩
-  have : Nonempty (Set.Icc (0 : ℝ≥0) t) := ⟨⟨0, h0mem⟩⟩
-  have hTne : T.Nonempty := by
-    have h0c : (0 : ℝ≥0) ∈ closure T := hTdense h0mem
-    by_contra h
-    rw [Set.not_nonempty_iff_eq_empty.mp h] at h0c
-    simp at h0c
-  obtain ⟨xT, hxT⟩ := hTne
-  have : Nonempty T := ⟨⟨xT, hxT⟩⟩
-  have : Countable T := hTcount
-  have hTeq : ∀ ω, (⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) = ⨆ q : T, B q ω := by
-    intro ω
-    apply le_antisymm
-    · apply ciSup_le
-      intro s
-      obtain ⟨u, huT, hulim⟩ := mem_closure_iff_seq_limit.mp (hTdense s.2)
-      have hlim : Filter.Tendsto (fun n ↦ B (u n) ω) Filter.atTop (nhds (B s ω)) :=
-        ((hcont ω).tendsto s).comp hulim
-      have hbdd : BddAbove (Set.range fun q : T ↦ B q ω) := by
-        apply BddAbove.mono _ (bounded_path hcont ω t)
-        intro y hy
-        obtain ⟨q, rfl⟩ := hy
-        exact Set.mem_range_self (⟨q, hTsub q.2⟩ : Set.Icc (0 : ℝ≥0) t)
-      have hev : ∀ᶠ n in Filter.atTop, (fun n ↦ B (u n) ω) n ≤ ⨆ q : T, B q ω := by
-        apply Filter.Eventually.of_forall
-        intro n
-        exact le_ciSup hbdd ⟨u n, huT n⟩
-      exact le_of_tendsto hlim hev
-    · apply ciSup_le
-      intro q
-      exact le_ciSup (bounded_path hcont ω t) ⟨q, hTsub q.2⟩
-  have heq : (fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) = fun ω ↦ ⨆ q : T, B q ω :=
-    funext hTeq
-  rw [heq]
-  exact Measurable.iSup fun q ↦ hBm q
-
-private theorem tendsto_measure_of_eventually_mem {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsFiniteMeasure P] {A : ℕ → Set Ω} {C : Set Ω}
-    (hA : ∀ n, MeasurableSet (A n)) (hC : MeasurableSet C)
-    (h : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ A n ↔ ω ∈ C) :
-    Tendsto (fun n ↦ P (A n)) atTop (𝓝 (P C)) := by
-  classical
-  have hlim : ∀ᵐ ω ∂P, Tendsto (fun n ↦ (A n).indicator (fun _ ↦ (1 : ℝ≥0∞)) ω)
-      atTop (𝓝 (C.indicator (fun _ ↦ (1 : ℝ≥0∞)) ω)) := by
-    filter_upwards [h] with ω hω
-    apply tendsto_const_nhds.congr'
-    filter_upwards [hω] with n hn
-    simp only [Set.indicator_apply, hn]
-  have hbound (n : ℕ) : (A n).indicator (fun _ ↦ (1 : ℝ≥0∞)) ≤ᵐ[P] fun _ ↦ 1 := by
-    apply Eventually.of_forall
-    intro ω
-    by_cases hω : ω ∈ A n <;> simp [hω]
-  have hi := tendsto_lintegral_of_dominated_convergence (μ := P) (fun _ ↦ 1)
-    (fun n ↦ measurable_const.indicator (hA n)) hbound (by simp) hlim
-  simpa only [lintegral_indicator (hA _), lintegral_indicator hC, lintegral_const,
-    Measure.restrict_apply_univ, one_mul] using hi
+  obtain ⟨T, hTc, hTd⟩ := TopologicalSpace.exists_countable_dense (Set.Icc (0 : ℝ≥0) t)
+  have := hTc.to_subtype
+  have h (ω : Ω) : ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω = ⨆ s : T, B (s : Set.Icc (0 : ℝ≥0) t) ω :=
+    (hTd.ciSup' ((hcont ω).comp continuous_subtype_val)).symm
+  simp only [h]
+  exact Measurable.iSup fun s ↦ hBm _
 
 /-- For a Brownian motion `B` and a time `t > 0`, `B t` almost surely avoids any given value
 `v`. -/
@@ -364,9 +312,10 @@ private theorem joint_reflection_strict {Ω : Type*} [MeasurableSpace Ω]
   have hmR (n : ℕ) : MeasurableSet (R n) := by
     exact MeasurableSet.iUnion fun i ↦ MeasurableSet.iUnion fun _ ↦
       (measurable_firstCross hBm _ _ _).inter (measurableSet_lt (hBm _) ((hBm t).sub_const c))
-  have hL := tendsto_measure_of_eventually_mem (P := P) hmL
+  have hL := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop (μ := P)
+    (A := {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω} ∩ {ω | B t ω < b})
     ((measurableSet_lt measurable_const hS).inter (measurableSet_lt (hBm t) measurable_const))
-    (C := {ω | a < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω} ∩ {ω | B t ω < b}) (by
+    hmL (by
       filter_upwards [hB.eval_zero_ae_eq_zero, hne b] with ω hz hv
       have hd : B t ω + c ≠ a := by intro he; apply hv; dsimp [c] at he; linarith
       have h := crossing_test_eventually hcont ω ht (hz ▸ ha) (fun z ↦ B t ω + c < z)
@@ -374,8 +323,8 @@ private theorem joint_reflection_strict {Ω : Type*} [MeasurableSpace Ω]
       have hcut : B t ω + c < a ↔ B t ω < b := by dsimp [c]; constructor <;> intro he <;> linarith
       simpa only [L, Set.mem_iUnion, Finset.mem_range, Nat.lt_succ_iff, Set.mem_inter_iff,
         Set.mem_ofPred_eq, exists_prop, hcut] using h)
-  have hR := tendsto_measure_of_eventually_mem (P := P) hmR
-    (measurableSet_lt measurable_const (hBm t)) (C := {ω | 2 * a - b < B t ω}) (by
+  have hR := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop (μ := P)
+    (A := {ω | 2 * a - b < B t ω}) (measurableSet_lt measurable_const (hBm t)) hmR (by
       filter_upwards [hB.eval_zero_ae_eq_zero, hne (2 * a - b)] with ω hz hv
       have hd : B t ω - c ≠ a := by intro he; apply hv; dsimp [c] at he; linarith
       have h := crossing_test_eventually hcont ω ht (hz ▸ ha) (fun z ↦ z < B t ω - c)
@@ -394,72 +343,54 @@ private theorem joint_reflection_strict {Ω : Type*} [MeasurableSpace Ω]
     finite_crossing_symmetry hB hBm (grid_mono t n) (n + 1) (fun i hi ↦ grid_le t n hi) a c
   exact tendsto_nhds_unique (hL.congr he) hR
 
-private theorem positive_reflection_tail {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
-    (hBm : ∀ t, Measurable (B t)) (hcont : ∀ ω, Continuous fun t ↦ B t ω)
-    {t : ℝ≥0} (ht : 0 < t) {a : ℝ} (ha : 0 < a) :
-    P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a} = P {ω | a ≤ B t ω} := by
-  have : IsProbabilityMeasure P := (hB.hasLaw_eval t).isProbabilityMeasure
-  let c (n : ℕ) : ℝ := a - a / (n + 2)
-  have hpos (n : ℕ) : 0 < c n := by
-    exact sub_pos.mpr (div_lt_self ha (by have : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith))
-  have hlt (n : ℕ) : c n < a := sub_lt_self _ (div_pos ha (by positivity))
-  have hlim : Tendsto c atTop (𝓝 a) := by
-    have hn : Tendsto (fun n : ℕ ↦ (n : ℝ) + 2) atTop atTop :=
-      tendsto_atTop_add_const_right atTop 2 tendsto_natCast_atTop_atTop
-    have hm := (tendsto_inv_atTop_zero.comp hn).const_mul a
-    simpa only [c, div_eq_mul_inv, Function.comp_def, mul_zero, sub_zero] using
-      tendsto_const_nhds.sub hm
-  have hu (x : ℝ) : ∀ᶠ n in atTop, c n < x ↔ a ≤ x := by
-    by_cases hx : a ≤ x
-    · exact Eventually.of_forall fun n ↦ iff_of_true ((hlt n).trans_le hx) hx
-    · filter_upwards [hlim.eventually (Ioi_mem_nhds (lt_of_not_ge hx))] with n hn
-      exact iff_of_false (not_lt_of_ge hn.le) hx
-  have hl (x : ℝ) : ∀ᶠ n in atTop, x < c n ↔ x < a := by
-    by_cases hx : x < a
-    · filter_upwards [hlim.eventually (Ioi_mem_nhds hx)] with n hn
-      exact iff_of_true hn hx
-    · exact Eventually.of_forall fun n ↦ iff_of_false
-        (not_lt_of_ge ((hlt n).le.trans (le_of_not_gt hx))) hx
-  have hleft : ∀ᵐ ω ∂P, ∀ᶠ n in atTop,
-      ω ∈ {ω | c n < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < c n} ↔
-      ω ∈ {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a} := by
-    apply Eventually.of_forall
-    intro ω
-    filter_upwards [hu (⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω), hl (B t ω)] with n hn hm
-    exact and_congr hn hm
-  have hmS := measurable_sup hBm hcont t
-  have hL := tendsto_measure_of_eventually_mem
-    (A := fun n ↦ {ω | c n < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < c n})
-    (C := {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a})
-    (fun n ↦ (measurableSet_lt measurable_const hmS).inter
-      (measurableSet_lt (hBm t) measurable_const))
-    ((measurableSet_le measurable_const hmS).inter
-      (measurableSet_lt (hBm t) measurable_const)) hleft
-  have hR := tendsto_measure_of_eventually_mem (P := P)
-    (A := fun n ↦ {ω | c n < B t ω}) (C := {ω | a ≤ B t ω})
-    (fun n ↦ measurableSet_lt measurable_const (hBm t))
-    (measurableSet_le measurable_const (hBm t)) (Eventually.of_forall fun ω ↦ hu (B t ω))
-  have heq (n : ℕ) : P {ω | c n < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < c n} =
-      P {ω | c n < B t ω} := by
-    simpa only [two_mul, add_sub_cancel_right] using
-      joint_reflection_strict hB hBm hcont ht (hpos n) (le_refl (c n))
-  have hL' : Tendsto (fun n ↦ P {ω | c n < B t ω}) atTop
-      (𝓝 (P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a})) := by
-    simpa only [heq] using hL
-  exact tendsto_nhds_unique hL' hR
-
-private theorem measurable_abs {Ω : Type*} [MeasurableSpace Ω]
-    {B : ℝ≥0 → Ω → ℝ} (hBm : ∀ t, Measurable (B t)) (t : ℝ≥0) :
-    Measurable fun ω ↦ |B t ω| :=
-  continuous_abs.measurable.comp (hBm t)
-
 private theorem measure_neg_bt {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) (t : ℝ≥0) (a : ℝ) :
     P {ω | B t ω ≤ -a} = P {ω | a ≤ B t ω} := by
   simpa only [le_neg] using measure_neg_mem_eq (hB.toIsPreBrownianReal.hasLaw_eval t) (hBm t)
     (p := fun x ↦ a ≤ x) (measurableSet_Ici (a := a))
+
+/-- For a Brownian motion `B` with continuous paths and measurable coordinates, and for `t > 0`,
+`a > 0` and `b ≤ a`, the probability that the running maximum up to `t` is at least `a` while
+`B t < b` equals the probability that `2 * a - b ≤ B t`. -/
+private theorem joint_reflection {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
+    (hBm : ∀ t, Measurable (B t)) (hcont : ∀ ω, Continuous fun t ↦ B t ω)
+    {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 < a) (hb : b ≤ a) :
+    P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < b} = P {ω | 2 * a - b ≤ B t ω} := by
+  have : IsProbabilityMeasure P := (hB.hasLaw_eval t).isProbabilityMeasure
+  let d (n : ℕ) : ℝ := a / (n + 2)
+  have hd (n : ℕ) : 0 < d n := by positivity
+  have hda (n : ℕ) : d n < a := div_lt_self ha (by linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)])
+  have hlim : Tendsto d atTop (𝓝 0) := tendsto_const_nhds.div_atTop
+    (tendsto_atTop_add_const_right atTop 2 tendsto_natCast_atTop_atTop)
+  have hu (x y : ℝ) : ∀ᶠ n in atTop, y - d n < x ↔ y ≤ x := by
+    by_cases h : y ≤ x
+    · exact .of_forall fun n ↦ iff_of_true (by linarith [hd n]) h
+    · filter_upwards [hlim.eventually (gt_mem_nhds (sub_pos.2 (not_le.1 h)))] with n hn
+      exact iff_of_false (by linarith) h
+  have hl (x y : ℝ) : ∀ᶠ n in atTop, x < y - d n ↔ x < y := by
+    by_cases h : x < y
+    · filter_upwards [hlim.eventually (gt_mem_nhds (sub_pos.2 h))] with n hn
+      exact iff_of_true (by linarith) h
+    · exact .of_forall fun n ↦ iff_of_false (by linarith [hd n]) h
+  have hmS := measurable_sup hBm hcont t
+  have hL := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop (μ := P)
+    (As := fun n ↦ {ω | a - d n < ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < b - d n})
+    (A := {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < b})
+    ((measurableSet_le measurable_const hmS).inter (measurableSet_lt (hBm t) measurable_const))
+    (fun n ↦ (measurableSet_lt measurable_const hmS).inter
+      (measurableSet_lt (hBm t) measurable_const))
+    (.of_forall fun ω ↦ by
+      filter_upwards [hu (⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) a, hl (B t ω) b] with n hn hm
+      exact and_congr hn hm)
+  have hR := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop (μ := P)
+    (As := fun n ↦ {ω | 2 * a - b - d n < B t ω}) (A := {ω | 2 * a - b ≤ B t ω})
+    (measurableSet_le measurable_const (hBm t))
+    (fun n ↦ measurableSet_lt measurable_const (hBm t)) (.of_forall fun ω ↦ hu (B t ω) _)
+  refine tendsto_nhds_unique (hL.congr fun n ↦ ?_) hR
+  rw [joint_reflection_strict hB hBm hcont ht (sub_pos.2 (hda n)) (by linarith),
+    show 2 * (a - d n) - (b - d n) = 2 * a - b - d n by ring]
 
 /-- **The running maximum has the law of `|B_t|`.** For a Brownian motion `B` with continuous
 paths and measurable coordinates and `t > 0`, `S_t = sup_{s ≤ t} B s` has the same law as
@@ -471,128 +402,30 @@ theorem IsBrownianReal.map_iSup_eq_map_abs {Ω : Type*} [MeasurableSpace Ω]
     P.map (fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) = P.map (fun ω ↦ |B t ω|)
     := by
   have : IsProbabilityMeasure P := (hB.hasLaw_eval t).isProbabilityMeasure
-  apply Measure.ext_of_Ici
-  intro a
+  have hle (ω : Ω) (s : Set.Icc (0 : ℝ≥0) t) : B s ω ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω :=
+    le_ciSup (bounded_path hcont ω t) s
+  refine Measure.ext_of_Ici _ _ fun a ↦ ?_
   rw [Measure.map_apply (measurable_sup hBm hcont t) measurableSet_Ici,
-    Measure.map_apply (measurable_abs hBm t) measurableSet_Ici]
-  have hBtle : ∀ ω, B t ω ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω := fun ω ↦
-    le_ciSup (bounded_path hcont ω t) ⟨t, Set.mem_Icc.mpr ⟨by positivity, le_rfl⟩⟩
+    Measure.map_apply (f := fun ω ↦ |B t ω|) (by fun_prop) measurableSet_Ici]
   rcases le_or_gt a 0 with ha | ha
-  · have hR : (fun ω ↦ |B t ω|) ⁻¹' Set.Ici a = Set.univ := by
-      ext ω
-      simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_univ, iff_true]
-      exact le_trans ha (abs_nonneg _)
-    have hL : P ((fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) ⁻¹' Set.Ici a) = 1 := by
-      have hmeas : MeasurableSet ((fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) ⁻¹' Set.Ici a) :=
-        (measurable_sup hBm hcont t) measurableSet_Ici
-      rw [← prob_compl_eq_zero_iff hmeas]
-      have hsub : ((fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) ⁻¹' Set.Ici a)ᶜ
-          ⊆ {ω | B 0 ω ≠ 0} := by
-        intro ω hω
-        simp only [Set.mem_compl_iff, Set.mem_preimage, Set.mem_Ici, not_le] at hω
-        have hle : B 0 ω ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω :=
-          le_ciSup (bounded_path hcont ω t) ⟨0, Set.mem_Icc.mpr ⟨le_rfl, by positivity⟩⟩
-        simp only [Set.mem_ofPred_eq]
-        exact ne_of_lt (lt_of_le_of_lt hle (lt_of_lt_of_le hω ha))
-      have h0 : P {ω | B 0 ω ≠ 0} = 0 :=
-        ae_iff.mp hB.toIsPreBrownianReal.eval_zero_ae_eq_zero
-      exact measure_mono_null hsub h0
-    rw [hL, hR, measure_univ]
-  · have hsplit : (fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) ⁻¹' Set.Ici a
-        = (B t ⁻¹' Set.Ici a) ∪ {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a} := by
-      ext ω
-      simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_union, Set.mem_ofPred_eq]
+  · refine measure_congr ?_
+    filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
+    exact iff_of_true ((ha.trans hω.ge).trans (hle ω ⟨0, le_rfl, bot_le⟩)) (ha.trans (abs_nonneg _))
+  · -- Split both events according to whether `B t < a`.
+    have hm : MeasurableSet {ω | B t ω < a} := measurableSet_lt (hBm t) measurable_const
+    rw [← measure_inter_add_sdiff _ hm, ← measure_inter_add_sdiff ((fun ω ↦ |B t ω|) ⁻¹' _) hm]
+    congr 1
+    · refine (joint_reflection hB hBm hcont ht ha le_rfl).trans ?_
+      rw [show 2 * a - a = a by ring, ← measure_neg_bt hB hBm t a]
+      congr 1 with ω
+      change B t ω ≤ -a ↔ a ≤ |B t ω| ∧ B t ω < a
+      rw [le_abs]
       constructor
-      · intro h
-        rcases le_or_gt a (B t ω) with h' | h'
-        · exact Or.inl h'
-        · exact Or.inr ⟨h, h'⟩
-      · rintro (h | ⟨h, -⟩)
-        · exact le_trans h (hBtle ω)
-        · exact h
-    have hdisj : Disjoint (B t ⁻¹' Set.Ici a)
-        {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a} := by
-      rw [Set.disjoint_left]
-      rintro ω h1 h2
-      simp only [Set.mem_preimage, Set.mem_Ici] at h1
-      simp only [Set.mem_ofPred_eq] at h2
-      exact lt_irrefl _ (lt_of_le_of_lt h1 h2.2)
-    have hmeas2 : MeasurableSet {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a} := by
-      have h1 : MeasurableSet {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω} :=
-        (measurable_sup hBm hcont t) measurableSet_Ici
-      have h2 : MeasurableSet {ω | B t ω < a} := measurableSet_lt (hBm t) measurable_const
-      exact h1.inter h2
-    have hmid : P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω < a}
-        = P (B t ⁻¹' Set.Ici a) :=
-      positive_reflection_tail hB hBm hcont ht ha
-    have hE1 : P ((fun ω ↦ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω) ⁻¹' Set.Ici a)
-        = 2 * P (B t ⁻¹' Set.Ici a) := by
-      rw [hsplit, measure_union hdisj hmeas2, hmid, two_mul]
-    have hsplitA : (fun ω ↦ |B t ω|) ⁻¹' Set.Ici a
-        = (B t ⁻¹' Set.Ici a) ∪ (B t ⁻¹' Set.Iic (-a)) := by
-      ext ω
-      simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_union, Set.mem_Iic]
-      constructor
-      · intro h
-        rcases le_abs.mp h with h' | h'
-        · exact Or.inl h'
-        · exact Or.inr (le_neg.mp h')
-      · rintro (h | h)
-        · exact le_trans h (le_abs_self _)
-        · have h' : a ≤ -(B t ω) := by linarith
-          exact le_trans h' (neg_le_abs _)
-    have hdisjA : Disjoint (B t ⁻¹' Set.Ici a) (B t ⁻¹' Set.Iic (-a)) := by
-      rw [Set.disjoint_left]
-      rintro ω h1 h2
-      simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_Iic] at h1 h2
-      linarith
-    have hsymm : P (B t ⁻¹' Set.Iic (-a)) = P (B t ⁻¹' Set.Ici a) := measure_neg_bt hB hBm t a
-    have hE2 : P ((fun ω ↦ |B t ω|) ⁻¹' Set.Ici a) = 2 * P (B t ⁻¹' Set.Ici a) := by
-      rw [hsplitA, measure_union hdisjA ((hBm t) measurableSet_Iic), hsymm, two_mul]
-    rw [hE1, hE2]
-
-private theorem joint_reflection_measurable {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
-    (hBm : ∀ t, Measurable (B t)) (hcont : ∀ ω, Continuous fun t ↦ B t ω)
-    {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ a) :
-    P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω ≤ b} = P {ω | 2 * a - b ≤ B t ω} := by
-  let S (ω : Ω) := ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω
-  have hne := ae_eval_ne hB ht
-  have hatom (v : ℝ) : P {ω | B t ω = v} = 0 := by simpa only [ae_iff, not_not] using hne v
-  rcases ha.eq_or_lt with rfl | ha
-  · have hs : ∀ᵐ ω ∂P, 0 ≤ S ω := by
-      filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
-      exact hω ▸ le_ciSup (bounded_path hcont ω t) (⟨0, bot_le, bot_le⟩ : Set.Icc 0 t)
-    calc
-      _ = P {ω | B t ω ≤ b} := measure_congr (hs.mono fun ω h ↦ by simp [S] at h; simp [h])
-      _ = _ := by simpa only [neg_neg, mul_zero, zero_sub] using measure_neg_bt hB hBm t (-b)
-  · have hmax : P {ω | S ω = a} = 0 := by
-      have hm := congrArg (fun μ : Measure ℝ ↦ μ {a})
-        (IsBrownianReal.map_iSup_eq_map_abs hB hBm hcont ht)
-      rw [Measure.map_apply (measurable_sup hBm hcont t) (measurableSet_singleton _),
-        Measure.map_apply (measurable_abs hBm t) (measurableSet_singleton _)] at hm
-      change P (S ⁻¹' {a}) = 0
-      refine hm.trans (measure_mono_null (t := {ω | B t ω = a} ∪ {ω | B t ω = -a}) ?_ ?_)
-      · intro ω hω
-        change |B t ω| = a at hω
-        rcases le_or_gt 0 (B t ω) with h | h
-        · apply Or.inl
-          change B t ω = a
-          simpa only [abs_of_nonneg h] using hω
-        · exact Or.inr (by rw [abs_of_neg h] at hω; change B t ω = -a; linarith)
-      · exact (measure_union_null (hatom _) (hatom _))
-    have hSne : ∀ᵐ ω ∂P, S ω ≠ a := by simpa only [ae_iff, not_not] using hmax
-    calc
-      _ = P {ω | a < S ω ∧ B t ω < b} := by
-        apply measure_congr
-        filter_upwards [hSne, hne b] with ω hs ht'
-        exact and_congr ⟨fun h ↦ lt_of_le_of_ne h hs.symm, le_of_lt⟩
-          ⟨fun h ↦ lt_of_le_of_ne h ht', le_of_lt⟩
-      _ = P {ω | 2 * a - b < B t ω} := joint_reflection_strict hB hBm hcont ht ha hb
-      _ = _ := by
-        apply measure_congr
-        filter_upwards [hne (2 * a - b)] with ω h
-        exact ⟨le_of_lt, fun hv ↦ lt_of_le_of_ne hv h.symm⟩
+      · exact fun h ↦ ⟨.inr (by linarith), by linarith⟩
+      · rintro ⟨h | h, h'⟩ <;> linarith
+    · congr 1 with ω
+      exact and_congr_left fun h ↦ iff_of_true ((not_lt.1 h).trans (hle ω ⟨t, bot_le, le_rfl⟩))
+        ((not_lt.1 h).trans (le_abs_self _))
 
 /-- **Reflection principle.** For a Brownian motion `B` with continuous paths,
 `S_t = sup_{s ≤ t} B s`, `t > 0`, `a ≥ 0` and `b ≤ a`, `P(S_t ≥ a, B_t ≤ b) = P(B_t ≥ 2a - b)`
@@ -622,6 +455,14 @@ theorem IsBrownianReal.reflection_principle {Ω : Type*} [MeasurableSpace Ω]
         _ = P ((fun ω ↦ I.restrict (B · ω)) ⁻¹' s) := rfl
         _ = _ := by rw [← Measure.map_apply_of_aemeasurable h.aemeasurable hs, h.map_eq]
     · exact Eventually.of_forall hcont
-  exact joint_reflection_measurable hB' hBm hcont ht ha hba
+  rcases ha.eq_or_lt with rfl | ha
+  · refine (measure_congr (t := {ω | B' t ω ≤ b}) ?_).trans ?_
+    · filter_upwards [hB'.eval_zero_ae_eq_zero] with ω hω
+      exact and_iff_right
+        (hω.ge.trans (le_ciSup (bounded_path hcont ω t) (⟨0, bot_le, bot_le⟩ : Set.Icc 0 t)))
+    · simpa only [neg_neg, mul_zero, zero_sub] using! measure_neg_bt hB' hBm t (-b)
+  · refine (measure_congr ?_).trans (joint_reflection hB' hBm hcont ht ha hba)
+    filter_upwards [ae_eval_ne hB' ht b] with ω h
+    exact and_congr_right fun _ ↦ ⟨fun h' ↦ h'.lt_of_ne h, le_of_lt⟩
 
 end MathlibExt.Probability.BrownianStrongMarkovWanted

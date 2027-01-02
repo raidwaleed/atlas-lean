@@ -22,4 +22,8 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Decomposing a Noetherian ring into rings with connected spectrum](exists-complete-orthogonal-idempotents-f.md)
 - [Undergraduate ring theory: a reading guide](undergraduate-ring-theory-reading-guide.md)
 - [Multiplication by the coordinate ideal need not cancel](bivariate-ideal-noncancellation.md)
+- [Polynomial extensions of commutative rings](polynomial-extensions-of-rings/README.md)
+- [Commutative rings defined by factorisation conditions](atomic-domains/README.md)
+- [Polynomial rings and integer-valued polynomials](polynomial-rings-and-integer-valued-ones/README.md)
+- [Logic and commutative rings](logic-of-commutative-rings/README.md)
 - [Extension and contraction of ideals](extension-and-contraction-of-ideals/README.md)

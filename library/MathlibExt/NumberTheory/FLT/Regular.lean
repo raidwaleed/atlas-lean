@@ -192,19 +192,19 @@ theorem aux_cong1k₂ {k : Fin p} (hpri : p.Prime) (hp5 : 5 ≤ p)
 theorem auxf0k₁ (hp5 : 5 ≤ p) (b : ℤ) : ∃ i : Fin p, f0k₁ b p (i : ℕ) = 0 := by
   refine ⟨⟨3, by omega⟩, ?_⟩
   simp only [f0k₁, Nat.pred_eq_sub_one]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem auxf0k₂ (hp5 : 5 ≤ p) (a b : ℤ) : ∃ i : Fin p, f0k₂ a b (i : ℕ) = 0 := by
   refine ⟨⟨2, by omega⟩, ?_⟩
   simp only [f0k₂]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 include hpri in
 
 theorem auxf1k₂ (a : ℤ) : ∃ i : Fin p, f1k₂ a i = 0 := by
   refine ⟨⟨1, hpri.one_lt⟩, ?_⟩
   simp only [f1k₂]
-  rw [if_neg (by omega), if_neg (by omega)]
+  rw [ite_eq_right (by omega), ite_eq_right (by omega)]
 
 theorem auxk₁k₂ {k₁ k₂ : Fin p} (hpri : p.Prime) (hcong : k₂ ≡ k₁ - 1 [ZMOD p]) :
     (k₁ : ℕ) ≠ (k₂ : ℕ) := by
@@ -652,7 +652,7 @@ private theorem roots_of_unity_in_cyclo_aux {x : K} {l : ℕ} (hl : l ≠ 0) (hx
   have KEY3 := (mul_le_iff_le_one_right (Nat.totient_pos.2 (NeZero.pos p))).mp (le_trans ineq1 KEY)
   have pdiv_ne_zero : 0 < pdivlcm_w := by
     by_contra h
-    simp only [not_lt, le_zero_iff] at h
+    simp only [not_lt, nonpos_iff_eq_zero] at h
     rw [h] at pdivlcm_h
     simp only [MulZeroClass.mul_zero, Nat.lcm_eq_zero_iff] at pdivlcm_h
     rcases pdivlcm_h with h' | h'
@@ -709,7 +709,7 @@ theorem roots_of_unity_in_cyclo (hpo : Odd p) (x : K)
     obtain ⟨i, -, Hi⟩ := isPrimRoot.eq_pow_of_pow_eq_one hxp3
     refine ⟨i, 1, ?_⟩
     have hKi : ζ ^ i = -x := by
-      have h2 : hζ.toInteger.1 ^ i = -x := by
+      have h2 : (hζ.toInteger : K) ^ i = -x := by
         have h4 := congrArg (algebraMap (𝓞 K) K) Hi
         rw [map_pow] at h4
         have h5 : (algebraMap (𝓞 K) K) (-1 * ⟨x, hx⟩) = -x :=
@@ -728,8 +728,8 @@ private theorem unit_inv_conj_not_neg_zeta_runity_aux (u : (𝓞 K)ˣ) :
     algebraMap (𝓞 K) (𝓞 K ⧸ Iη) (unitsMulComplexConjInv K u).1 = 1 := by
   have := Units.coe_map_inv (N := 𝓞 K ⧸ Iη) (algebraMap (𝓞 K) (𝓞 K ⧸ Iη))
     (unitsComplexConj K u)
-  rw [unitsMulComplexConjInv_apply, Units.val_mul, _root_.map_mul, ← MonoidHom.coe_coe, ← this,
-    Units.mul_inv_eq_one, Units.coe_map, MonoidHom.coe_coe]
+  rw [unitsMulComplexConjInv_apply, Units.val_mul, _root_.map_mul, ← MonoidHom.coe_ofClass, ← this,
+    Units.mul_inv_eq_one, Units.coe_map, MonoidHom.coe_ofClass]
   have hu := hζ.integralPowerBasis.basis.sum_repr u
   let a := hζ.integralPowerBasis.basis.repr
   let φn := hζ.integralPowerBasis.dim
@@ -952,7 +952,7 @@ theorem aux0k₂ {a b : ℤ} {ζ : R} (hp5 : 5 ≤ p) (hζ : IsPrimitiveRoot ζ 
     all_goals try rfl
     simp_rw [f0k₂, ite_smul, sum_ite, filter_filter, ← Ne.eq_def,
       ne_and_eq_iff_right zero_ne_one, Finset.range_filter_eq]
-    simp only [hpri.pos, hpri.one_lt, if_true, zsmul_eq_mul, Int.cast_sub, sum_singleton,
+    simp only [hpri.pos, hpri.one_lt, ite_true, zsmul_eq_mul, Int.cast_sub, sum_singleton,
       _root_.pow_zero, mul_one, pow_one, Ne, zero_smul, sum_const_zero, add_zero]
   rw [sum_range] at key
   refine hab ?_
@@ -1076,7 +1076,7 @@ theorem ab_coprime {a b c : ℤ} (H : a ^ p + b ^ p = c ^ p) (hpzero : p ≠ 0)
     simp only [mem_insert, mem_singleton] at hx
     rcases hx with (H | H | H) <;> simpa [H]
   rw [hgcd] at Hq
-  exact hqpri.not_unit (isUnit_of_dvd_one Hq)
+  exact hqpri.not_isUnit (isUnit_of_dvd_one Hq)
 
 def f (a b : ℤ) (k₁ k₂ : ℕ) : ℕ → ℤ := fun x =>
   if x = 0 then a else if x = 1 then b else if x = k₁ then -a else if x = k₂ then -b else 0
@@ -1242,7 +1242,7 @@ theorem caseI_easier {a b c : ℤ} (hreg : IsRegularPrime p) (hp5 : 5 ≤ p)
     simp_rw [f, ite_smul, sum_ite, filter_filter, ← Ne.eq_def, ne_and_eq_iff_right h01, and_assoc,
       ne_and_eq_iff_right h1k₁, ne_and_eq_iff_right h0k₁, ne_and_eq_iff_right hk₁k₂,
       ne_and_eq_iff_right h1k₂, ne_and_eq_iff_right h0k₂, Finset.range_filter_eq]
-    simp only [hpri.out.pos, hpri.out.one_lt, if_true, zsmul_eq_mul, sum_singleton,
+    simp only [hpri.out.pos, hpri.out.one_lt, ite_true, zsmul_eq_mul, sum_singleton,
       _root_.pow_zero, mul_one, pow_one, Fin.is_lt, neg_smul, sum_neg_distrib, Ne, zero_smul,
       sum_const_zero, add_zero]
     ring
@@ -1598,9 +1598,9 @@ lemma lemma2 [Module A G] (S : systemOfUnits p G s) (hs : S.IsFundamental)
       rw [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
       have : i = j ↔ j ∉ Set.range (Fin.succAbove i) := by simp [@eq_comm _ i]
       split_ifs with hij
-      · rw [Finsupp.mapDomain_notin_range, zero_add, hij]
-        rwa [← this]
-      · obtain ⟨j, rfl⟩ := not_imp_comm.mp this.mpr hij
+      · rw [Finsupp.mapDomain_of_notMem_range, zero_add, hij]
+        exact this.mp hij.symm
+      · obtain ⟨j, rfl⟩ := not_imp_comm.mp this.mpr (Ne.symm hij)
         rw [Finsupp.mapDomain_apply_of_injective Fin.succAbove_right_injective, add_zero,
           Finsupp.comapDomain_apply]
     have := S'.isMaximal p hp G hf
@@ -1608,7 +1608,7 @@ lemma lemma2 [Module A G] (S : systemOfUnits p G s) (hs : S.IsFundamental)
       have : (Submodule.span A (Set.range S.units)).toAddSubgroup.FiniteIndex :=
         ⟨AddSubgroup.index_ne_zero_of_finite (hH := (S.isMaximal _ hp _ hf).finite)⟩
       exact (hs.maximal' _ _ _ S').not_gt <| AddSubgroup.index_strictAnti ‹_›
-    rw [SetLike.lt_iff_le_and_exists]
+    rw [lt_iff_le_and_exists_mem_notMem]
     constructor
     · rw [Submodule.span_le]
       rintro _ ⟨j, rfl⟩
@@ -1719,8 +1719,8 @@ def relativeUnitsMap (σ : K →ₐ[k] K) : RelativeUnits k K →* RelativeUnits
     ((QuotientGroup.mk' _).comp (Units.map (galRestrictHom (𝓞 k) k K (𝓞 K) σ)))
   rintro _ ⟨i, rfl⟩
   simp only [MonoidHom.mem_ker, MonoidHom.coe_comp, QuotientGroup.coe_mk', Function.comp_apply,
-    QuotientGroup.eq_one_iff, MonoidHom.mem_range, Units.ext_iff, Units.coe_map, MonoidHom.coe_coe,
-    AlgHom.commutes, exists_apply_eq_apply]
+    QuotientGroup.eq_one_iff, MonoidHom.mem_range, Units.ext_iff, Units.coe_map,
+    MonoidHom.coe_ofClass, AlgHom.commutes, exists_apply_eq_apply]
 
 lemma relativeUnitsMap_mk (σ : K →ₐ[k] K) (x : (𝓞 K)ˣ) :
     relativeUnitsMap σ (QuotientGroup.mk x) =
@@ -1809,7 +1809,7 @@ lemma isTors' [IsGalois k K] : Module.IsTorsionBySet ℤ[X]
         RelativeUnits k K)), ← QuotientGroup.mk_prod, ofMul_eq_zero, QuotientGroup.eq_one_iff]
   use Units.map (NumberField.RingOfIntegers.norm k) x
   ext
-  simp only [Units.coe_map, MonoidHom.coe_coe,
+  simp only [Units.coe_map, MonoidHom.coe_ofClass,
     NumberField.RingOfIntegers.coe_algebraMap_norm, Units.coe_prod,
     Algebra.norm_eq_prod_automorphisms]
   rw [← hKL, ← IsGalois.card_aut_eq_finrank,
@@ -2000,7 +2000,7 @@ lemma Hilbert92_aux1 (n : ℕ) (H : Fin n → Additive (𝓞 K)ˣ) (ν : (𝓞 k
   simp only [toMul_sum, toMul_zsmul, zpow_neg, Units.val_mul, Units.coe_prod, map_mul, map_prod,
     Units.coe_zpow, map_mul, map_prod, Algebra.norm_zpow]
   rw [← map_zpow, Units.coe_map_inv]
-  simp only [RingHom.toMonoidHom_eq_coe, MonoidHom.coe_coe]
+  simp only [RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass]
   have hcoe1 :
       algebraMap (𝓞 k) k (((ν ^ p) ^ a)⁻¹).1 = ((((ν : 𝓞 k) : k) ^ p) ^ a)⁻¹ := by
     change ((Units.map (algebraMap (𝓞 k) k : (𝓞 k) →* k)) _).1 = _
@@ -2069,7 +2069,7 @@ lemma u_lemma2 (u v : (𝓞 K)ˣ) (hu : u = v / (σ v : K)) :
   congr
   rw [eq_div_iff_mul_eq']
   ext
-  simp only [Units.val_mul, Units.coe_map, MonoidHom.coe_coe, map_mul,
+  simp only [Units.val_mul, Units.coe_map, MonoidHom.coe_ofClass, map_mul,
     algebraMap_galRestrictHom_apply, hu]
   exact div_mul_cancel₀ _ (by simp)
 
@@ -2184,7 +2184,7 @@ lemma almostHilbert92 (hpodd : p ≠ 2) :
   obtain ⟨S, hS⟩ := Hilbert91 p (K := K) (k := k) hp hKL σ hσ
   have NE_p_pow : (Units.map (algebraMap (𝓞 k) (𝓞 K)).toMonoidHom NE) = E ^ p := by
     ext
-    simp only [RingHom.toMonoidHom_eq_coe, Units.coe_map, MonoidHom.coe_coe,
+    simp only [RingHom.toMonoidHom_eq_coe, Units.coe_map, MonoidHom.coe_ofClass,
       RingOfIntegers.coe_eq_algebraMap, Units.val_pow_eq_pow_val, map_pow, MonoidHom.coe_toAdditive, Function.comp_apply, Module.End.pow_apply, Function.iterate_succ_apply, Function.iterate_zero_apply, AddMonoidHom.coe_toIntLinearMap]
     rw [← map_pow] at hE
     refine Hilbert92_aux2 p hp hKL σ hσ E _ hE ?_ hpodd
@@ -2248,7 +2248,7 @@ lemma almostHilbert92 (hpodd : p ≠ 2) :
                 ← mul_pow] at NE_p_pow
               apply_fun (fun u : (𝓞 K)ˣ => algebraMap (𝓞 K) K (u : 𝓞 K)) at NE_p_pow
               simp only [RingHom.toMonoidHom_eq_coe, Units.val_pow_eq_pow_val, Units.val_mul,
-                Units.coe_map_inv, MonoidHom.coe_coe, Units.val_one, map_pow, map_mul, map_one,
+                Units.coe_map_inv, MonoidHom.coe_ofClass, Units.val_one, map_pow, map_mul, map_one,
                 map_units_inv] at NE_p_pow
               have : NeZero p := ⟨hp.pos.ne'⟩
               obtain ⟨i, -, e⟩ := hν''.eq_pow_of_pow_eq_one NE_p_pow
@@ -2262,7 +2262,7 @@ lemma almostHilbert92 (hpodd : p ≠ 2) :
               ((algebraMap (𝓞 k) (𝓞 K) (ε'' : 𝓞 k) : 𝓞 K) : K) =
                 algebraMap k K (ε'' : k) := rfl
           simp only [Nat.succ_sub_succ_eq_sub, tsub_zero, ← map_pow, hε'',
-            RingHom.toMonoidHom_eq_coe, Units.coe_map, MonoidHom.coe_coe,
+            RingHom.toMonoidHom_eq_coe, Units.coe_map, MonoidHom.coe_ofClass,
             hε''coe, AlgEquiv.commutes] at hE
           replace hE : (algebraMap k K) (((ν : 𝓞 k) : k) ^ p ^ h) = 1 := by
             rwa [div_self (by simp)] at hE
@@ -2327,8 +2327,9 @@ lemma comap_span_galRestrict_eq_of_cyclic (β : B) (η : Bˣ)
     rwa [RingEquiv.toRingHom_eq_coe, Ideal.map_comap_of_equiv, map_inv] at this
   apply_fun (Ideal.span {·}) at hβ
   rw [← Ideal.span_singleton_mul_span_singleton, Ideal.span_singleton_eq_top.mpr η.isUnit,
-    ← Ideal.one_eq_top, one_mul, ← Set.image_singleton, ← Ideal.map_span] at hβ
-  change Ideal.map (galRestrict A K L B σ : B →+* B) _ = _ at hβ
+    ← Ideal.one_eq_top, one_mul, ← Set.image_singleton] at hβ
+  change Ideal.span ((galRestrict A K L B σ : B →+* B) '' {β}) = _ at hβ
+  rw [← Ideal.map_span] at hβ
   generalize σ'⁻¹ = σ'
   obtain ⟨n, rfl : σ ^ n = σ'⟩ := mem_powers_iff_mem_zpowers.mpr (hσ σ')
   rw [map_pow]
@@ -2396,7 +2397,7 @@ theorem Ideal.isPrincipal_pow_finrank_of_isPrincipal_map [IsDedekindDomain A] {I
     apply IsLocalization.ringHom_ext (nonZeroDivisors A)
     ext
     simp only [RingHom.coe_comp, RingHom.coe_coe,
-      AlgEquiv.coe_ringEquiv, Function.comp_apply, AlgEquiv.commutes,
+      AlgEquiv.coe_toRingEquiv, Function.comp_apply, AlgEquiv.commutes,
       ← IsScalarTower.algebraMap_apply]
     rw [IsScalarTower.algebraMap_apply A B L, AlgEquiv.commutes, ← IsScalarTower.algebraMap_apply]
   have : Algebra.IsSeparable (FractionRing A) (FractionRing B) :=
@@ -2489,7 +2490,7 @@ lemma monic_poly_aux :
   · rw [leadingCoeff, leadingCoeff, coeff_add]
     nth_rewrite 1 [natDegree_add_C]
     convert add_zero _ using 2
-    rw [natDegree_poly_aux hζ, coeff_C, if_neg (NeZero.pos p).ne.symm]
+    rw [natDegree_poly_aux hζ, coeff_C, ite_eq_right (NeZero.pos p).ne.symm]
   · rw [leadingCoeff_pow, ← C.map_one, leadingCoeff, natDegree_sub_C, natDegree_mul_X]
     · simp only [map_one, natDegree_C, zero_add, coeff_sub, coeff_mul_X, coeff_C,
         coeff_one, sub_zero, one_ne_zero, ↓reduceIte]
@@ -2559,7 +2560,7 @@ lemma irreducible_map_poly :
   simp only [one_div, map_add, algEquivAevalXAddC_apply, map_pow, map_sub, aeval_X, aeval_C,
     algebraMap_eq, add_sub_cancel_right]
   rw [← sub_neg_eq_add, ← (C : K →+* _).map_neg]
-  apply X_pow_sub_C_irreducible_of_prime hpri.out
+  apply irreducible_X_pow_sub_C_of_prime hpri.out
   intro b hb
   apply hu (- b * (ζ - 1))
   rw [mul_pow, (hpri.out.odd_of_ne_two hp).neg_pow, hb, neg_neg,
@@ -2713,7 +2714,7 @@ attribute [local instance] Ideal.Quotient.field in
 lemma separable_poly (I : Ideal (𝓞 K)) [I.IsMaximal] :
     Separable ((poly hp hζ u hcong).map (Ideal.Quotient.mk I)) := by
   let L := K[p√(u : K)]
-  have := Fact.mk (X_pow_sub_C_irreducible_of_prime hpri.out hu)
+  have := Fact.mk (irreducible_X_pow_sub_C_of_prime hpri.out hu)
   let J := I.map (algebraMap (𝓞 K) (𝓞 L))
   let i : 𝓞 K ⧸ I →+* 𝓞 L ⧸ J := Ideal.quotientMap _
     (algebraMap (𝓞 K) (𝓞 L)) Ideal.le_comap_map
@@ -2756,7 +2757,7 @@ lemma isUnramified (L) [Field L] [Algebra K L] [IsSplittingField K L (X ^ p - C 
   have hα : Algebra.adjoin K {(α : L)} = ⊤ := by
     rw [eq_top_iff, ← Algebra.adjoin_root_eq_top_of_isSplittingField
       ⟨ζ, (mem_primitiveRoots (NeZero.pos p)).mpr hζ⟩
-      (X_pow_sub_C_irreducible_of_prime hpri.out hu) (rootOfSplitsXPowSubC_pow (u : K) L),
+      (irreducible_X_pow_sub_C_of_prime hpri.out hu) (rootOfSplitsXPowSubC_pow (u : K) L),
       Algebra.adjoin_le_iff, Set.singleton_subset_iff]
     exact mem_adjoin_polyRoot hp hζ u hcong _ _ 0
 
@@ -2912,7 +2913,7 @@ include hp hreg in
 theorem exists_pow_eq_of_zeta_sub_one_pow_dvd_sub_one {u : (𝓞 K)ˣ}
     (hcong : (hζ.toInteger - 1 : 𝓞 K) ^ p ∣ (u : 𝓞 K) - 1) : ∃ v : K, v ^ p = u := by
   by_contra! hu
-  have hirr := X_pow_sub_C_irreducible_of_prime hpri.out hu
+  have hirr := irreducible_X_pow_sub_C_of_prime hpri.out hu
   have := Fact.mk hirr
   let L := AdjoinRoot (X ^ p - C (u : K))
   have := isSplittingField_AdjoinRoot_X_pow_sub_C
@@ -2948,7 +2949,7 @@ theorem eq_pow_prime_of_unit_of_congruent (u : (𝓞 K)ˣ)
       intro h
       replace h := Int.cast_dvd_cast (α := 𝓞 K) _ _ h
       simp only [Int.cast_natCast, ← dvd_iff_dvd_of_dvd_sub hn] at h
-      refine hζ'.zeta_sub_one_prime'.not_unit ((isUnit_pow_iff ?_).mp
+      refine hζ'.zeta_sub_one_prime'.not_isUnit ((isUnit_pow_iff ?_).mp
         (isUnit_of_dvd_unit
           ((IsCyclotomicExtension.Rat.associated_zeta_sub_one_pow_prime _ hζ').dvd.trans h)
           u.isUnit))
@@ -3006,7 +3007,7 @@ theorem isPrincipal_of_isPrincipal_pow_of_Coprime'
     (H : p.Coprime <| Fintype.card <| ClassGroup A) (I : FractionalIdeal A⁰ K)
     (hI : (↑(I ^ p) : Submodule A K).IsPrincipal) : (I : Submodule A K).IsPrincipal := by
   by_cases Izero : I = 0
-  · rw [Izero, FractionalIdeal.coe_zero]
+  · rw [Izero, FractionalIdeal.coeToSubmodule_zero]
     exact bot_isPrincipal
   rw [← Ne, ← isUnit_iff_ne_zero] at Izero
   change Submodule.IsPrincipal ((Izero.unit' : FractionalIdeal A⁰ K) : Submodule A K)
@@ -3287,7 +3288,7 @@ lemma c_div_principal (η₁ η₂ : nthRootsFinset p (1 : 𝓞 K)) :
       ((𝔠 η₁ / 𝔠 η₂ : FractionalIdeal (𝓞 K)⁰ K) : Submodule (𝓞 K) K) := by
   rw [← c_div_principal_aux, FractionalIdeal.coeIdeal_span_singleton,
     FractionalIdeal.coeIdeal_span_singleton, FractionalIdeal.spanSingleton_div_spanSingleton,
-    FractionalIdeal.coe_spanSingleton]
+    FractionalIdeal.coeToSubmodule_spanSingleton]
   exact ⟨⟨_, rfl⟩⟩
 
 noncomputable
@@ -3326,7 +3327,7 @@ lemma p_pow_dvd_c_eta_zero : 𝔭 ^ (m * p) ∣ 𝔠 η₀ := by
   classical
   rw [← one_mul (𝔠 η₀), ← p_pow_dvd_c_eta_zero_aux hp hζ e hy, dvd_gcd_mul_iff_dvd_mul,
     mul_comm _ (𝔠 η₀)]
-  rw [← Finset.prod_eq_mul_prod_diff_singleton_of_mem (Finset.mem_attach _ η₀) 𝔠,
+  rw [← Finset.prod_eq_mul_prod_sdiff_singleton_of_mem (Finset.mem_attach _ η₀) 𝔠,
     prod_c, mul_pow]
   apply dvd_mul_of_dvd_right
   rw [pow_mul]
@@ -3370,7 +3371,7 @@ lemma one_le_m : 1 ≤ m := by
   rw [← a_eta_zero_dvd_p_pow_spec, mul_comm, ← dvd_gcd_mul_iff_dvd_mul, ha, one_mul] at this
   nth_rw 1 [← pow_one 𝔭] at this
   rwa [← pow_dvd_pow_iff (p_ne_zero hζ)
-    (Ideal.prime_span_singleton_iff.mpr hζ.zeta_sub_one_prime').not_unit]
+    (Ideal.prime_span_singleton_iff.mpr hζ.zeta_sub_one_prime').not_isUnit]
 
 include hp in
 lemma exists_solution'_aux {ε₁ ε₂ : (𝓞 K)ˣ} (hx : ¬ π ∣ x)
@@ -3652,7 +3653,7 @@ lemma not_exists_solution' :
         z = ((hζ.toInteger : 𝓞 K) - 1) ^ m * z' := by
     classical
     have H : FiniteMultiplicity ((hζ.toInteger : 𝓞 K) - 1) z := FiniteMultiplicity.of_not_isUnit
-      hζ.zeta_sub_one_prime'.not_unit hz'
+      hζ.zeta_sub_one_prime'.not_isUnit hz'
     obtain ⟨z', h⟩ := pow_multiplicity_dvd ((hζ.toInteger : 𝓞 K) - 1) z
     refine ⟨_, _, ?_, ?_, h⟩
     · rwa [← Nat.cast_le (α := ENat), ← FiniteMultiplicity.emultiplicity_eq_multiplicity H,
@@ -3698,7 +3699,7 @@ lemma not_exists_Int_solution' {p : ℕ} [hpri : Fact (Nat.Prime p)] (hreg : IsR
   have := dvd_sub (dvd_pow hz hpri.out.ne_zero) (dvd_pow hy hpri.out.ne_zero)
   rw [← e, add_sub_cancel_right] at this
   replace this := (Nat.prime_iff_prime_int.mp hpri.out).dvd_of_dvd_pow this
-  apply (Nat.prime_iff_prime_int.mp hpri.out).not_unit
+  apply (Nat.prime_iff_prime_int.mp hpri.out).not_isUnit
   rw [isUnit_iff_dvd_one, ← hgcd]
   simp [dvd_gcd_iff, hz, hy, this]
 

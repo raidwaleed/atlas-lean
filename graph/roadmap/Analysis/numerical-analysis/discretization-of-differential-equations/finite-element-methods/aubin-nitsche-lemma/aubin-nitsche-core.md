@@ -2,7 +2,8 @@
 
 Let $H$ and $L$ be real inner product spaces, $B$ a bounded bilinear form on $H$, $J : H \to L$ a
 bounded linear map and $V_h \subseteq H$ a linear subspace. Let $e, z \in H$ satisfy Galerkin
-orthogonality, $B(e, w_h) = 0$ for every $w_h \in V_h$, and the adjoint problem
-$B(v, z) = \langle Je, Jv\rangle$ for every $v \in H$. Then
+orthogonality, $B(e, w_h) = 0$ for every $w_h \in V_h$, and $B(e, z) = \langle Je, Je\rangle$ (the
+adjoint problem $B(v, z) = \langle Je, Jv\rangle$ tested at $v = e$; the adjoint problem for every
+$v \in H$ is a special case). Then
 
 $$\|Je\|^2 \le \|B\|\, \|e\|\, \operatorname{dist}(z, V_h) .$$

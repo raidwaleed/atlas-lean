@@ -12,4 +12,4 @@ The unit can be undone. Passing to association classes removes changes that do n
 
 ## In Mathlib
 
-- [Negating a ring element does not change its association class — `Associated.neg_left_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Ring/Associated.lean#L30 "Associated.neg_left_iff")
+- [Negating a ring element does not change its association class — `Associated.neg_left_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Ring/Associated.lean#L30 "Associated.neg_left_iff")

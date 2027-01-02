@@ -1,10 +1,20 @@
 # Regular local rings
 
+Mathematics Subject Classification (MSC2020): 13H05.
+
+- [Regular local rings: core results](regular-local-rings-core-results.md)
 - [Regular local ring](regular-local-ring.md)
+- [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
+- [Polynomial ring graded by total degree](graded-polynomial-ring.md)
+- [Degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md)
 - [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
 - [Localization does not increase projective dimension or global dimension](localization-dimension-nonincreasing.md)
 - [Localizations of a regular local ring are regular](localization-regular.md)
 - [A regular local ring is a unique factorization domain](regular-local-ufd.md)
+- [Ext vanishing on ideal quotients bounds injective dimension](injective-dimension-from-ext-vanishing.md)
+- [Unique factorization domain](unique-factorization-domain.md)
+- [Invertible modules over the localization of a regular local ring at one element are trivial](invertible-modules-over-a-localization-of-a-regular-local-ring.md)
+- [A finitely presented module that is locally free of rank one is invertible](locally-free-rank-one-module-is-invertible.md)
 - [A regular local ring is Gorenstein](regular-local-gorenstein.md)
 - [Quotient of a regular local ring by a regular parameter is regular](quotient-span-singleton-of-not-mem-sq-of.md)
 - [Smooth algebras over a Dedekind domain at the generic points of a closed fibre](is-discrete-valuation-ring-localization.md)

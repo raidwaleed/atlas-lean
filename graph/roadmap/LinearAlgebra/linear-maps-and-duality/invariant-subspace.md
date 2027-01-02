@@ -6,6 +6,13 @@ or equivalently $T(x) \in W$ for every $x \in W$.
 
 For the operator on $W$ itself, see [Restriction to an invariant subspace](restriction-to-an-invariant-subspace.md).
 
+## Remarks
+
+The statement uses:
+
+- [Module over a semiring](../../Algebra/modules/module.md): the vector space $V$ is a module over $F$ with $(V,+)$ an abelian group.
+- [Linear map](../../Algebra/modules/linear-map.md): if $W$ is $T$-invariant, the restriction $T|_W$ is an $F$-linear endomorphism of $W$.
+
 ## Sources
 
 - The mathlib Community, *mathlib4* v4.36.0, [Module](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/Defs.lean#L54-L59) and [Subspace](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/Submodule/Basic.lean#L178-L180). The latter identifies subspaces with submodules over a division ring, here the field $F$.

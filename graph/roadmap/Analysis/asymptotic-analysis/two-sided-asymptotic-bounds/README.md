@@ -12,5 +12,5 @@ This compares sizes up to fixed factors in both directions; it does not require 
 
 ## In Mathlib
 
-- [`Asymptotics.IsTheta.trans`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Asymptotics/Theta.lean#L61 "Asymptotics.IsTheta.trans") — chaining two-sided comparisons (`Analysis/Asymptotics/Theta`).
-- [`Complex.isTheta_ofReal`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Asymptotics.lean#L23 "Complex.isTheta_ofReal") — embedding a real-valued function in the complex numbers preserves its order (`Analysis/Complex/Asymptotics`).
+- [`Asymptotics.IsTheta.trans`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Asymptotics/Theta.lean#L60 "Asymptotics.IsTheta.trans") — chaining two-sided comparisons (`Analysis/Asymptotics/Theta`).
+- [`Complex.isTheta_ofReal`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/Asymptotics.lean#L26 "Complex.isTheta_ofReal") — embedding a real-valued function in the complex numbers preserves its order (`Analysis/Complex/Asymptotics`).

@@ -60,20 +60,10 @@ theorem PermOn.iter_inj (h : PermOn N σ) (k : ℕ) {x y : ℕ} (hx : x < N) (hy
 /-- Every point returns to itself. -/
 theorem PermOn.exists_period (h : PermOn N σ) {x : ℕ} (hx : x < N) :
     ∃ p, 0 < p ∧ σ^[p] x = x := by
-  have hmaps : ∀ i ∈ Finset.range (N + 1), (fun i => σ^[i] x) i ∈ Finset.range N := by
-    intro i _
-    exact Finset.mem_range.mpr (h.iter_lt i hx)
-  obtain ⟨i, hi, j, hj, hij, e⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
-    (by simp) hmaps
-  have key : ∀ i j : ℕ, i < j → σ^[i] x = σ^[j] x → ∃ p, 0 < p ∧ σ^[p] x = x := by
-    intro i j hlt e
-    refine ⟨j - i, by omega, ?_⟩
-    have e2 : σ^[i] (σ^[j - i] x) = σ^[i] x := by
-      rw [← Function.iterate_add_apply, show i + (j - i) = j by omega]; exact e.symm
-    exact h.iter_inj i (h.iter_lt _ hx) hx e2
-  rcases Nat.lt_or_gt_of_ne hij with hlt | hlt
-  · exact key i j hlt e
-  · exact key j i hlt e.symm
+  obtain ⟨i, j, hij, e⟩ := Function.isPreperiodicPt_iff_exists_eq_iterate.mp
+    ((Set.finite_lt_nat N).subset (Set.range_subset_iff.mpr fun i => h.iter_lt i hx))
+  refine ⟨j - i, by omega, h.iter_inj i (h.iter_lt _ hx) hx ?_⟩
+  rw [← Function.iterate_add_apply, Nat.add_sub_cancel' hij.le, e]
 
 theorem reach_trans {x y z : ℕ} (h1 : y ∈ forwardOrbit σ x) (h2 : z ∈ forwardOrbit σ y) :
     z ∈ forwardOrbit σ x := by
@@ -86,15 +76,8 @@ theorem PermOn.reach_symm (h : PermOn N σ) {x y : ℕ} (hx : x < N) (hxy : y �
   obtain ⟨k, rfl⟩ := Function.mem_forwardOrbit.mp hxy
   obtain ⟨p, hp, hpx⟩ := h.exists_period hx
   refine Function.mem_forwardOrbit.mpr ⟨p * k - k, ?_⟩
-  have hk : k ≤ p * k := Nat.le_mul_of_pos_left k hp
-  have hper : ∀ m, σ^[p * m] x = x := by
-    intro m
-    induction m with
-    | zero => rfl
-    | succ m ih =>
-      rw [Nat.mul_succ, Function.iterate_add_apply, hpx, ih]
-  rw [← Function.iterate_add_apply, show p * k - k + k = p * k by omega]
-  exact hper k
+  rw [← Function.iterate_add_apply, Nat.sub_add_cancel (Nat.le_mul_of_pos_left k hp)]
+  exact Function.IsPeriodicPt.mul_const hpx k
 
 theorem PermOn.reach_lt (h : PermOn N σ) {x y : ℕ} (hx : x < N) (hxy : y ∈ forwardOrbit σ x) :
     y < N := by
@@ -165,25 +148,24 @@ theorem PermOn.swp (h : PermOn N σ) {u v : ℕ} (hu : u < N) (hv : v < N) :
   refine ⟨fun x hx => h.lt _ (hs x hx), fun x y hx hy e => ?_⟩
   exact (Equiv.swap u v).injective (h.inj _ _ (hs x hx) (hs y hy) e)
 
+/-- If the first `k` points `x, σ x, ..., σ^[k - 1] x` avoid `u` and `v`, then the `k`-th iterates
+of `swp σ u v` and of `σ` from `x` agree. -/
+private theorem iter_swp_of_avoid {u v x k : ℕ}
+    (hx : ∀ i < k, ¬ (σ^[i] x = u ∨ σ^[i] x = v)) : (swp σ u v)^[k] x = σ^[k] x := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have hk := not_or.mp (hx k k.lt_succ_self)
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply',
+      ih fun i hi => hx i (hi.trans k.lt_succ_self), swp_of_ne hk.1 hk.2]
+
 /-- The iterates of `σ` from `x` meet `u` or `v`. -/
 def Hit (σ : ℕ → ℕ) (u v x : ℕ) : Prop := ∃ k, σ^[k] x = u ∨ σ^[k] x = v
 
 theorem hit_swp_of_hit {u v x : ℕ} (hx : Hit σ u v x) : Hit (swp σ u v) u v x := by
-  obtain ⟨k, hk⟩ := hx
-  induction k generalizing x with
-  | zero =>
-    refine ⟨0, ?_⟩
-    simpa using hk
-  | succ k ih =>
-    by_cases hxu : x = u
-    · exact ⟨0, Or.inl hxu⟩
-    by_cases hxv : x = v
-    · exact ⟨0, Or.inr hxv⟩
-    rw [Function.iterate_succ_apply] at hk
-    obtain ⟨j, hj⟩ := ih hk
-    refine ⟨j + 1, ?_⟩
-    rw [Function.iterate_succ_apply, swp_of_ne hxu hxv]
-    exact hj
+  refine ⟨Nat.find hx, ?_⟩
+  rw [iter_swp_of_avoid fun i hi => Nat.find_min hx hi]
+  exact Nat.find_spec hx
 
 theorem hit_swp_iff {u v x : ℕ} : Hit (swp σ u v) u v x ↔ Hit σ u v x := by
   constructor
@@ -193,14 +175,8 @@ theorem hit_swp_iff {u v x : ℕ} : Hit (swp σ u v) u v x ↔ Hit σ u v x := b
   · exact hit_swp_of_hit
 
 theorem iter_swp_of_not_hit {u v x : ℕ} (hx : ¬ Hit σ u v x) (k : ℕ) :
-    (swp σ u v)^[k] x = σ^[k] x := by
-  induction k with
-  | zero => rfl
-  | succ k ih =>
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih,
-      swp_of_ne]
-    · intro e; exact hx ⟨k, Or.inl e⟩
-    · intro e; exact hx ⟨k, Or.inr e⟩
+    (swp σ u v)^[k] x = σ^[k] x :=
+  iter_swp_of_avoid fun i _ hi => hx ⟨i, hi⟩
 
 theorem orb_swp_of_not_hit {u v x : ℕ} (hx : ¬ Hit σ u v x) :
     orb (swp σ u v) N x = orb σ N x := by
@@ -213,95 +189,46 @@ theorem reach_swp_of_not_reach (h : PermOn N σ) {u v : ℕ} (hv : v < N)
     (hn : v ∉ forwardOrbit σ u) : v ∈ forwardOrbit (swp σ u v) u := by
   have hex : ∃ k, σ^[k] (σ v) = v := by
     obtain ⟨p, hp, hpx⟩ := h.exists_period hv
-    obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
-    exact ⟨q, by rwa [Function.iterate_succ_apply] at hpx⟩
-  classical
-  let k := Nat.find hex
-  have hk : σ^[k] (σ v) = v := Nat.find_spec hex
-  have hmin : ∀ i < k, σ^[i] (σ v) ≠ v := fun i hi => Nat.find_min hex hi
-  have hnu : ∀ i, σ^[i] (σ v) ≠ u := by
-    intro i hi
-    apply hn
-    have hvu : u ∈ forwardOrbit σ v :=
-      Function.mem_forwardOrbit.mpr ⟨i + 1, by rw [Function.iterate_succ_apply]; exact hi⟩
-    exact h.reach_symm hv hvu
-  have claim : ∀ i ≤ k, (swp σ u v)^[i + 1] u = σ^[i] (σ v) := by
-    intro i
-    induction i with
-    | zero => intro _; simp [swp_left]
-    | succ i ih =>
-      intro hi
-      rw [Function.iterate_succ_apply', ih (by omega), swp_of_ne (hnu i) (hmin i (by omega)),
-        Function.iterate_succ_apply']
-  exact Function.mem_forwardOrbit.mpr ⟨k + 1, by rw [claim k le_rfl, hk]⟩
+    refine ⟨p - 1, ?_⟩
+    rwa [← Function.iterate_succ_apply, Nat.succ_eq_add_one, Nat.sub_add_cancel hp]
+  refine Function.mem_forwardOrbit.mpr ⟨Nat.find hex + 1, ?_⟩
+  rw [Function.iterate_succ_apply, swp_left, iter_swp_of_avoid, Nat.find_spec hex]
+  rintro i hi (hu | hv')
+  · exact hn (h.reach_symm hv ⟨i + 1, hu⟩)
+  · exact Nat.find_min hex hi hv'
 
 /-- Two points of one orbit are separated by a transposition: they are then in different
 orbits. -/
 theorem not_reach_swp_of_reach (h : PermOn N σ) {u v : ℕ} (hu : u < N) (hv : v < N) (huv : u ≠ v)
     (hr : v ∈ forwardOrbit σ u) : v ∉ forwardOrbit (swp σ u v) u := by
-  classical
-  have hex : ∃ j, 0 < j ∧ σ^[j] u = v := by
+  obtain ⟨p, hp, hpu⟩ := h.exists_period hu
+  have hpos := Function.IsPeriodicPt.minimalPeriod_pos hp hpu
+  have hinj {a b : ℕ} := Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (f := σ) (x := u)
+    (m := a) (n := b)
+  -- `v = σ^[j] u` with `j` positive and below the least period of `u`
+  obtain ⟨j, hj, hjv⟩ : ∃ j < Function.minimalPeriod σ u, σ^[j] u = v := by
     obtain ⟨k, hk⟩ := Function.mem_forwardOrbit.mp hr
-    refine ⟨k, ?_, hk⟩
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · exact absurd (by simpa using hk) huv
-    · exact hk0
-  let j := Nat.find hex
-  have hj : 0 < j ∧ σ^[j] u = v := Nat.find_spec hex
-  have hmin : ∀ i < j, ¬ (0 < i ∧ σ^[i] u = v) := fun i hi => Nat.find_min hex hi
-  -- the arc `σ u, ..., σ^j u = v`
-  let Arc : ℕ → Prop := fun x => ∃ i, 1 ≤ i ∧ i ≤ j ∧ σ^[i] u = x
-  have hxu : ∀ i, 1 ≤ i → i ≤ j → σ^[i] u ≠ u := by
-    intro i hi1 hij e
-    rcases Nat.lt_or_ge i j with hlt | hge
-    · apply hmin (j - i) (by omega)
-      refine ⟨by omega, ?_⟩
-      have : σ^[j - i] (σ^[i] u) = v := by
-        rw [← Function.iterate_add_apply, show j - i + i = j by omega]; exact hj.2
-      rwa [e] at this
-    · have hij' : i = j := by omega
-      rw [hij'] at e
-      exact huv (e.symm.trans hj.2)
-  have hxv : ∀ i, 1 ≤ i → i < j → σ^[i] u ≠ v := fun i hi1 hij e => hmin i hij ⟨by omega, e⟩
-  have huA : ¬ Arc u := by
-    rintro ⟨i, hi1, hij, e⟩
-    exact hxu i hi1 hij e
-  have hvA : Arc v := ⟨j, hj.1, le_rfl, hj.2⟩
-  have hsw : PermOn N (swp σ u v) := h.swp hu hv
-  have step : ∀ z, z < N → ¬ Arc z → ¬ Arc (swp σ u v z) := by
-    intro z hz hzA hA
-    obtain ⟨i, hi1, hij, hi⟩ := hA
-    -- `σ^[i] u = σ (σ^[i-1] u)`
-    obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-    have hprev : σ (σ^[i'] u) = σ^[i' + 1] u := by rw [Function.iterate_succ_apply']
-    by_cases hzu : z = u
-    · subst hzu
-      rw [swp_left] at hi
-      -- `σ v = σ (σ^[i'] u)`
-      have e : σ v = σ (σ^[i'] z) := by rw [hprev, hi]
-      have := h.inj _ _ hv (h.iter_lt i' hu) e
-      rcases Nat.eq_zero_or_pos i' with h0 | h0
-      · subst h0; exact huv this.symm
-      · exact hxv i' h0 (by omega) this.symm
-    by_cases hzv : z = v
-    · subst hzv; exact hzA hvA
-    rw [swp_of_ne hzu hzv] at hi
-    have e : σ z = σ (σ^[i'] u) := by rw [hprev, hi]
-    have := h.inj _ _ hz (h.iter_lt i' hu) e
-    rcases Nat.eq_zero_or_pos i' with h0 | h0
-    · subst h0; exact hzu this
-    · exact hzA ⟨i', h0, by omega, this.symm⟩
+    exact ⟨_, Nat.mod_lt k hpos, Function.iterate_mod_minimalPeriod_eq.trans hk⟩
+  have hj0 : 0 < j := Nat.pos_of_ne_zero fun h0 => huv (by rw [← hjv, h0]; rfl)
+  -- the iterates of `swp σ u v` from `v` run through the arc `σ u, ..., σ^[j] u = v`
+  have harc : ∀ i, 0 < i → i ≤ j → (swp σ u v)^[i] v = σ^[i] u := by
+    rintro (_ | i) h0 hi
+    · exact absurd h0 (lt_irrefl 0)
+    rw [Function.iterate_succ_apply, swp_right, iter_swp_of_avoid, Function.iterate_succ_apply]
+    rintro a ha (e | e)
+    · exact a.succ_ne_zero ((hinj (by omega) hpos).mp e)
+    · exact absurd ((hinj (by omega) hj).mp (e.trans hjv.symm)) (by omega : a + 1 ≠ j)
+  have hper : Function.IsPeriodicPt (swp σ u v) j v := (harc j hj0 le_rfl).trans hjv
+  -- that arc omits `u`
   intro hreach
-  obtain ⟨k, hk⟩ := Function.mem_forwardOrbit.mp hreach
-  have : ∀ k, (swp σ u v)^[k] u < N ∧ ¬ Arc ((swp σ u v)^[k] u) := by
-    intro k
-    induction k with
-    | zero => exact ⟨hu, huA⟩
-    | succ k ih =>
-      rw [Function.iterate_succ_apply']
-      exact ⟨hsw.lt _ ih.1, step _ ih.1 ih.2⟩
-  have hkv : (swp σ u v)^[k] u = v := hk
-  exact (this k).2 (by rw [hkv]; exact hvA)
+  obtain ⟨m, hm⟩ := Function.mem_forwardOrbit.mp ((h.swp hu hv).reach_symm hu hreach)
+  rw [← hper.iterate_mod_apply] at hm
+  have hlt := Nat.mod_lt m hj0
+  rcases Nat.eq_zero_or_pos (m % j) with h0 | h0
+  · rw [h0] at hm
+    exact huv hm.symm
+  · rw [harc _ h0 hlt.le] at hm
+    exact h0.ne' ((hinj (hlt.trans hj) hpos).mp hm)
 
 open Classical in
 /-- The orbits of the points that never meet `u` or `v`. -/
@@ -334,16 +261,9 @@ theorem PermOn.far_disjoint (h : PermOn N σ) {u v : ℕ} (hu : u < N) (hv : v <
   intro z hz hz2
   simp only [farCls, Finset.mem_image, Finset.mem_filter, Finset.mem_range] at hz
   obtain ⟨x, ⟨hx, hxh⟩, rfl⟩ := hz
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hz2
-  rcases hz2 with e | e
-  · apply hxh
-    have : u ∈ orb σ N x := by rw [e]; exact h.mem_orb_self hu
-    obtain ⟨k, hk⟩ := Function.mem_forwardOrbit.mp (mem_orb.mp this).2
-    exact ⟨k, Or.inl hk⟩
-  · apply hxh
-    have : v ∈ orb σ N x := by rw [e]; exact h.mem_orb_self hv
-    obtain ⟨k, hk⟩ := Function.mem_forwardOrbit.mp (mem_orb.mp this).2
-    exact ⟨k, Or.inr hk⟩
+  simp only [Finset.mem_insert, Finset.mem_singleton, h.orb_eq_iff hx hu, h.orb_eq_iff hx hv,
+    Function.mem_forwardOrbit, ← exists_or] at hz2
+  exact hxh hz2
 
 theorem PermOn.card_cls_of_reach (h : PermOn N σ) {u v : ℕ} (hu : u < N) (hv : v < N)
     (hr : v ∈ forwardOrbit σ u) : nc σ N = (farCls σ N u v).card + 1 := by
@@ -362,16 +282,8 @@ theorem PermOn.card_cls_of_not_reach (h : PermOn N σ) {u v : ℕ} (hu : u < N) 
 
 theorem farCls_swp (σ : ℕ → ℕ) (N u v : ℕ) : farCls (swp σ u v) N u v = farCls σ N u v := by
   classical
-  unfold farCls
-  have : (Finset.range N).filter (fun x => ¬ Hit (swp σ u v) u v x) =
-      (Finset.range N).filter (fun x => ¬ Hit σ u v x) := by
-    ext x
-    simp only [Finset.mem_filter, hit_swp_iff]
-  rw [this]
-  apply Finset.image_congr
-  intro x hx
-  simp only [Finset.mem_coe, Finset.mem_filter] at hx
-  exact orb_swp_of_not_hit hx.2
+  simp only [farCls, hit_swp_iff]
+  exact Finset.image_congr fun x hx => orb_swp_of_not_hit (Finset.mem_filter.mp hx).2
 
 /-- **Composing with a transposition of two points of one orbit splits it**: the number of orbits
 grows by one. -/
@@ -527,40 +439,16 @@ theorem orb_conj (h : PermOn N σ) {ρ : ℕ → ℕ} (hρ : InvolOn N ρ) {x : 
 theorem nc_conj (h : PermOn N σ) {ρ : ℕ → ℕ} (hρ : InvolOn N ρ) :
     nc (conj σ ρ) N = nc σ N := by
   classical
-  unfold nc cls
-  symm
-  apply Finset.card_bij (fun O _ => O.image ρ)
-  · intro O hO
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hO
-    have hx' := Finset.mem_range.mp hx
-    refine Finset.mem_image.mpr ⟨ρ x, Finset.mem_range.mpr (hρ.lt _ hx'), ?_⟩
-    rw [orb_conj h hρ hx']
-  · intro O1 hO1 O2 hO2 e
-    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hO1
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hO2
-    have hsub : ∀ (z : ℕ), ∀ w ∈ orb σ N z, ρ (ρ w) = w := fun z w hw =>
-      hρ.inv _ (mem_orb.mp hw).1
-    have e' := congrArg (Finset.image ρ) e
-    rw [Finset.image_image, Finset.image_image] at e'
-    have h1 : (orb σ N x).image (ρ ∘ ρ) = orb σ N x := by
-      conv_rhs => rw [← Finset.image_id (s := orb σ N x)]
-      apply Finset.image_congr
-      intro w hw
-      exact hsub x w hw
-    have h2 : (orb σ N y).image (ρ ∘ ρ) = orb σ N y := by
-      conv_rhs => rw [← Finset.image_id (s := orb σ N y)]
-      apply Finset.image_congr
-      intro w hw
-      exact hsub y w hw
-    rw [h1, h2] at e'
-    exact e'
-  · intro O' hO'
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hO'
-    have hy' := Finset.mem_range.mp hy
-    refine ⟨orb σ N (ρ y), Finset.mem_image.mpr ⟨ρ y, Finset.mem_range.mpr (hρ.lt _ hy'), rfl⟩, ?_⟩
-    have := orb_conj h hρ (hρ.lt _ hy')
-    rw [hρ.inv _ hy'] at this
-    exact this.symm
+  have hinv (τ : ℕ → ℕ) (x : ℕ) : ((orb τ N x).image ρ).image ρ = orb τ N x := by
+    rw [Finset.image_image]
+    exact (Finset.image_congr fun w hw => hρ.inv w (mem_orb.mp hw).1).trans Finset.image_id
+  refine Finset.card_nbij' (Finset.image ρ) (Finset.image ρ) ?_ ?_ ?_ ?_ <;>
+    simp only [cls, Finset.coe_image, Set.MapsTo, Set.LeftInvOn, Set.RightInvOn,
+      Set.forall_mem_image, hinv, implies_true, Finset.coe_range, Set.mem_Iio]
+  · intro x hx
+    refine ⟨ρ x, hρ.lt x hx, ?_⟩
+    rw [← hinv σ, ← orb_conj h hρ (hρ.lt x hx), hρ.inv x hx]
+  · exact fun x hx => ⟨ρ x, hρ.lt x hx, orb_conj h hρ hx⟩
 
 /-- Two permutations that agree below `N` have the same orbits. -/
 theorem iter_congr (h : PermOn N σ) {σ' : ℕ → ℕ} (hs : ∀ x, x < N → σ x = σ' x) (k : ℕ) {x : ℕ}

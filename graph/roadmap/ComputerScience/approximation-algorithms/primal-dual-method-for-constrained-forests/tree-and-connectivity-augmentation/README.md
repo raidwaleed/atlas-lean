@@ -1,6 +1,9 @@
 # Tree and Connectivity Augmentation
 
 - [Weighted tree augmentation problem (WTAP)](weighted-tree-augmentation.md)
+- [Weighted tree augmentation with a finite set of links](weighted-tree-augmentation-with-finitely-many-links.md)
+- [Weighted tree augmentation and 2-edge-connectivity](weighted-tree-augmentation-and-two-edge-connectivity.md)
+- [APX-hardness of the tree augmentation problem](apx-hardness-of-tree-augmentation.md)
 - [Weighted connectivity augmentation problem (WCAP)](connectivity-augmentation.md)
 - [Frederickson-JaJa: weighted tree augmentation is 2-approximable by splitting links](frederickson-jaja-two-approx.md)
 - [Augmenting odd edge-connectivity reduces to tree augmentation](odd-cap-reduces-to-tap.md)

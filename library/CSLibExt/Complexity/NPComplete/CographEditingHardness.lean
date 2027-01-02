@@ -25,7 +25,7 @@ QUESTION: can `G` be made `P₄`-free (a cograph) by adding and deleting at most
 The edited graph is a `SimpleGraph` `H` on the same vertices; the edges added or deleted are the
 symmetric difference `symmDiff G.edgeSet H.edgeSet`. `H` is `P₄`-free when the path on four
 vertices (Mathlib's `SimpleGraph.pathGraph 4`) is not an induced subgraph of `H` (Mathlib's
-`SimpleGraph.IsIndContained`, as in `InducedPathWanted`); the `P₄`-free graphs are exactly the
+`SimpleGraph.IsIndContained`, as in `InducedPathDefs`); the `P₄`-free graphs are exactly the
 cographs.
 
 Encoding: the instance is decoded from a bitstring with the repository's
@@ -187,7 +187,7 @@ private theorem edit_spokes {C D : Options r m w} (sub : ∀ i, D i ⊆ C i) :
       ↑(spokes fun i => C i \ D i) := by
   ext e
   induction e using Sym2.ind with
-  | h x y =>
+  | mk x y =>
     cases x <;> cases y <;>
       simp [Set.mem_symmDiff, network, mem_spokes] <;> grind
 
@@ -571,7 +571,7 @@ private theorem editable_comap {V W : Type} (G : SimpleGraph W) (e : V ≃ W) (k
   have surj : Function.Surjective (Sym2.map e) := by
     intro a
     induction a using Sym2.ind with
-    | h x y => exact ⟨s(e.symm x, e.symm y), by simp⟩
+    | mk x y => exact ⟨s(e.symm x, e.symm y), by simp⟩
   rw [edgeSet_comap, edgeSet_comap, ← Set.preimage_symmDiff,
     ← Set.ncard_image_of_injective _ (Sym2.map.injective e.injective),
     Set.image_preimage_eq _ surj]

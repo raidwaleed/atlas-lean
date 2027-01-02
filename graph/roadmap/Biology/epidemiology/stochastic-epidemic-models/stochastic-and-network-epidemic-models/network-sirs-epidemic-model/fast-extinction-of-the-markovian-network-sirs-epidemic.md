@@ -1,29 +1,25 @@
-# Fast extinction of the Markovian network SIRS epidemic
+# Persistence bound for the Markovian network SIRS epidemic
 
-**Model.** Individuals are the nodes of a connected undirected graph $G$ on $N$ nodes with symmetric adjacency matrix $A$ and spectral radius $\lambda_1(A)$. Each node is in state $S$, $I$ or $R$; as a continuous-time Markov chain on $\{S,I,R\}^N$, a susceptible node is infected at rate $\beta\sum_ja_{ij}\mathbf 1\{X_j=I\}$, an infected node recovers at rate $\delta$, a recovered node loses immunity at rate $\gamma$, and (optionally) a susceptible node is vaccinated, moving to $R$, at rate $\sigma\ge 0$. All infection-free configurations form a closed class, which the chain enters in finite time almost surely. Write $Y(t)=(X_1(t),\dots,X_N(t))$ for the state of the chain and $\tau=\beta/\delta$.
+Let $G$ be a finite connected simple graph on $N$ vertices with adjacency matrix $A=(a_{ij})$, and let $\lambda_1(A)$ be the spectral radius of $A$, the largest modulus of its eigenvalues. Let $\beta,\delta,\gamma\ge 0$. In the Markovian SIRS epidemic on $G$ without vaccination, each vertex is susceptible ($S$), infected ($I$) or recovered ($R$), and the configuration $X(t)=(X_1(t),\dots,X_N(t))$ is a continuous-time Markov chain on $\{S,I,R\}^N$ in which one vertex changes its state at a time:
 
-**Proposition (persistence bound).** With $\sigma=0$, for every initial configuration and all $t\ge 0$,
+- a susceptible vertex $i$ becomes infected at rate $\beta\sum_ja_{ij}\mathbf 1\{X_j=I\}$;
+- an infected vertex recovers at rate $\delta$;
+- a recovered vertex becomes susceptible again at rate $\gamma$.
+
+Then, for every initial configuration $X(0)$ and every $t\ge 0$,
 
 $$\mathbb P\Big(\sum_i\mathbf 1\{X_i(t)=I\}>0\Big)\le\sqrt{N\sum_i\mathbf 1\{X_i(0)=I\}}\;e^{(\beta\lambda_1(A)-\delta)t}.$$
 
-**Corollary (mean extinction time).** Let $\tau^{FS}$ be the hitting time of the infection-free set. If $\beta/\delta<1/\lambda_1(A)$, then
+See [Mean extinction time of the Markovian network SIRS epidemic](mean-extinction-time-of-the-markovian-network-sirs-epidemic.md) for the case $\beta\lambda_1(A)<\delta$, [Absorption bound for the Markovian network SIRS epidemic](absorption-bound-for-the-markovian-network-sirs-epidemic.md) for the probability that some vertex is not susceptible when $\beta\lambda_1(A)<\delta$ and $-\gamma$ is not an eigenvalue of $\beta A-\delta I$, and [Fast die-out, survival probability](../../sis-extinction-times-on-finite-graphs/prob-ne-empty-le.md) for the SIS epidemic on a finite connected simple graph with recovery rate $1$ and infection rate $\beta>0$ such that $\beta\lambda_1(A)<1$.
 
-$$\mathbb E\,\tau^{FS}\le\frac{\log N+1}{\delta-\beta\lambda_1(A)} .$$
+## Proof sketch
 
-Hence along a graph sequence with $\delta-\beta\lambda_1(A_N)\ge c>0$ (for instance $k$-regular graphs, where $\lambda_1=k$), the infection dies out in time $O(\log N)$ in expectation.
+The marginal infection probabilities $P_i(t)=\mathbb P(X_i(t)=I)$ satisfy
 
-**Proposition (absorption in the all-susceptible state).** If moreover $-\gamma$ is not an eigenvalue of $\beta A-\delta I$, there is a constant $C=C(A,\beta,\delta,\gamma)>0$ with
+$$\dot P_i=\beta\sum_ja_{ij}\,\mathbb P(X_i=S,\,X_j=I)-\delta P_i\le\big((\beta A-\delta I)P\big)_i .$$
 
-$$\mathbb P\big(Y(t)\ne(S,\dots,S)\big)\le C\sqrt{N\sum_i\mathbf 1\{X_i(0)\in\{I,R\}\}}\;e^{\max\{\beta\lambda_1(A)-\delta,\,-\gamma\}\,t}.$$
-
-## Expansion
-
-The marginal infection probabilities $P_i(t)=\mathbb P(X_i(t)=I)$ satisfy an exact equation whose pair-correlation terms enter with a minus sign, so $\dot P\le(\beta A-\delta I)P$ componentwise; since $\beta A-\delta I$ is Metzler, $P(t)\le e^{t(\beta A-\delta I)}P(0)$. A union bound gives $\mathbb P(\text{some }I)\le\mathbf 1^{\mathsf T}P(t)$, and Cauchy–Schwarz with symmetric $A$ gives the $\sqrt N\,\|P(0)\|_2$ factor. Integrating $\min\{1,Ne^{-(\delta-\beta\lambda_1)t}\}$ and splitting at $t^\ast=\log N/(\delta-\beta\lambda_1)$ gives the mean-time bound. The temporary immunity class adds the rate $-\gamma$ to the decay of the probability of not being fully susceptible. This is the SIRS analogue of the fast die-out bound on the expected extinction time of network SIS epidemics.
-
-## Depends on
-
-- [Fast die-out, expected extinction time](../../sis-extinction-times-on-finite-graphs/lintegral-extinction-time-le.md)
+The off-diagonal entries of $\beta A-\delta I$ are nonnegative, so $P(t)\le e^{t(\beta A-\delta I)}P(0)$ componentwise. By a union bound, the probability that some vertex is infected at time $t$ is at most $\sum_iP_i(t)$. The matrix $A$ is symmetric and $\lambda_1(A)$ is its largest eigenvalue, so $e^{t(\beta A-\delta I)}$ has Euclidean operator norm $e^{(\beta\lambda_1(A)-\delta)t}$. The Cauchy–Schwarz inequality gives the bound, since the squared Euclidean norm of $P(0)$ is the number of vertices infected at time $0$.
 
 ## Sources
 
-- Stefania Ottaviano and Stefano Bonaccorsi, "Some aspects of the Markovian SIRS epidemic on networks and its mean-field approximation", arXiv:1912.11287 (2019), Section 2 (The Exact Model), proposition bounding the persistence probability, its corollary on the mean hitting time of the final set, and the proposition on the time to the absorbing state, <https://doi.org/10.48550/arXiv.1912.11287>.
+- Stefania Ottaviano and Stefano Bonaccorsi, "Some aspects of the Markovian SIRS epidemic on networks and its mean-field approximation", arXiv:1912.11287 (2019), Section 2 (The Exact Model), proposition bounding the persistence probability, <https://doi.org/10.48550/arXiv.1912.11287>.

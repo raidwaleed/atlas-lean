@@ -38,19 +38,42 @@ $y\mapsto p_t(x_0,y)$ that is infinitely differentiable on $\mathbb R^n$.
 - [Lie bracket of vector fields on a normed space](../../../../Analysis/calculus-in-normed-spaces/lie-brackets-of-vector-fields/the-difference-of-two-directional-changes.md)
 - [Itô integral as an element of $L^2$](../../it-integral/ito-integral-l2.md)
 - [Malliavin covariance and nondegeneracy](malliavin-nondegeneracy.md)
+- [Isonormal Gaussian process and Wiener chaoses](isonormal-gaussian-process-and-wiener-chaos.md)
+- [Malliavin derivative and Gaussian Sobolev spaces $\mathbb{D}^{k,p}$](malliavin-derivative-and-sobolev-spaces.md)
+- [Filtrations and stopping times](../../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [The usual augmentation is complete and right-continuous](../../../martingales/stopping-times-and-martingale-problems/the-usual-augmentation-is-complete-and-right-continuous.md)
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Span of a set of vectors](../../../../LinearAlgebra/bases-and-dimension/span.md)
+- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Proof depends on
 
-- [Global strong solutions of multidimensional Itô SDEs](../multidimensional-ito-sde-global-strong-solution-local-monotonicity.md)
-- [Stratonovich chain rule](../ito-stratonovich-capstone/stratonovich-chain-rule.md)
-- [Burkholder–Davis–Gundy inequalities](../continuous-semimartingales-bdg-and-girsanov/burkholder-davis-gundy-inequality.md)
+- Open input: Malliavin smoothness and the first derivative representation with the inverse variation process specified below.
+- [Propagating smallness through a finite bracket family](propagating-smallness-through-a-finite-bracket-family.md)
+- [Inverse determinant moments from directional lower tails](inverse-determinant-moments-from-directional-lower-tails.md)
+- [Multidimensional Itô formula and covariation](../../it-s-formula/multidimensional-ito-formula-and-covariation.md)
+- [Fréchet derivative of a composition](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md)
+- [Strong progressivity of strongly adapted processes with continuous paths](../../../markov-chains/martingale-problems/strong-progressivity-from-continuous-paths.md)
+- [$d$-dimensional Brownian motion](../../construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/d-dimensional-brownian-motion.md)
+- [Wiener integrals of deterministic integrands are Gaussian](../../it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md)
+- [Itô integral of a single-step integrand](../../it-integral/ito-integral-indicator-ioc.md)
+- [Finite sums of independent centred Gaussian variables](../../../distributions/continuous/gaussian-and-log-normal-laws/has-law-partial-sum.md)
+- [Additivity of the Itô integral for a pre-Brownian integrator](../../it-integral/ito-integral-add-of-is-pre-brownian-real.md)
+- [Homogeneity of the Itô integral for a pre-Brownian integrator](../../it-integral/ito-integral-smul-of-is-pre-brownian-rea.md)
 - [Schwartz density of a nondegenerate Wiener functional](malliavin-schwartz-density.md)
 
 ## Expansion
 
-- Malliavin differentiability of solutions of Stratonovich SDEs.
-- Norris's lemma.
-- Small-eigenvalue bounds for the Malliavin covariance under Hörmander's condition at $x_0$.
+The open SDE input is the following. At fixed $t$ prove $X_t\in(\mathbb D^\infty)^n$ and construct an adapted invertible matrix process $K$ with $K_0=I$, such that $X,K$ have full $1/4$-Hölder norms on $[0,t]$ with moments of all orders and, for $J_t=K_t^{-1}$,
+
+$$
+D_s^j X_t=J_t K_s V_j(X_s)\quad (1\le j\le m)
+$$
+
+as an identity in the derivative space. Require the joint process $(X,K)$ to have Itô diffusion fields $F_j(x,k)=(V_j(x),-k\,dV_j(x))$ for $j\ge1$ and drift $F_0+\tfrac12\sum_{j=1}^m dF_j F_j$, using the same definition of $F_0$. The [global strong solution theorem](../multidimensional-ito-sde-global-strong-solution-local-monotonicity.md) and [Stratonovich chain rule](../ito-stratonovich-capstone/stratonovich-chain-rule.md) are starting points, not a proof of this input.
+
+For each iterated field $U$ apply Itô's formula to $K_s U(X_s)$. Its noise fields are $K_s[V_j,U]\,(X_s)$ and its drift includes the repeated brackets. Use the [small path estimate](a-small-path-estimate-for-ito-processes-with-holder-coefficients.md) through finite bracket propagation, starting from the noise fields only. The reduced covariance is the time integral of the sum of their outer products after multiplication by $K_s$. The derivative representation gives the full covariance by congruence with $J_t$, so the directional estimates imply inverse determinant moments. Apply the density criterion only after the open smoothness input is supplied.
 
 ## Sources
 

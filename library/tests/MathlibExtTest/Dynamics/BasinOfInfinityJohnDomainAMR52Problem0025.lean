@@ -10,6 +10,7 @@ module
 
 import MathlibExt.Dynamics.BasinOfInfinityJohnDomainAMR52Problem0025
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Tests for the John property of basins of infinity

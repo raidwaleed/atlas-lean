@@ -2,6 +2,9 @@
 
 Independent sets, cliques and dominating sets in graphs, with bounds on their sizes and polynomials counting them.
 
+Mathematics Subject Classification (MSC2020): 05C69.
+
+- [Domination, independence and cliques in graphs: core results](domination-independence-and-cliques-core-results.md)
 - [Bicliques and the biclique number](bicliques-and-the-biclique-number/README.md)
 - [Caro–Wei theorem](caro-wei-theorem/README.md)
 - [Clique and triangle transversals](clique-and-triangle-transversals/README.md)

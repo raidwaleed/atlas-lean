@@ -27,14 +27,14 @@ example (i : Fin 3) : MetaMathlibExt.TruncatedSucc (1 : Equiv.Perm (Fin 3)) i i 
 
 -- Boundary: the total cycle count of the identity is the carrier cardinality.
 example : (1 : Equiv.Perm (Fin 3)).cycleType.card +
-    (Fintype.card (Fin 3) - (1 : Equiv.Perm (Fin 3)).support.card) =
+    (Fintype.card (Fin 3) - (1 : Equiv.Perm (Fin 3)).supportFinset.card) =
     Fintype.card (Fin 3) := by
   simp
 
 -- Boundary: the identity satisfies the k-cyclic predicate with the empty edge relation.
 example : MetaMathlibExt.IsKCyclicPartition (1 : Equiv.Perm (Fin 3))
     (fun _ _ => False) (Fintype.card (Fin 3)) := by
-  refine ⟨by simp, ?_⟩
+  refine ⟨by simp; congr! <;> simp [eq_comm], ?_⟩
   intro i j _ h
   exact h
 

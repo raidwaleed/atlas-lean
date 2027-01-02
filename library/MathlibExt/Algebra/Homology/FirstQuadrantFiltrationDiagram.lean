@@ -84,7 +84,7 @@ noncomputable def horizontalTotalFiltrationEvalIsoOfLE (p n : ℕ) (h : n ≤ p)
 @[simp]
 theorem horizontalTotalFiltrationEvalIsoOfLE_hom (p n : ℕ) (h : n ≤ p) :
     (horizontalTotalFiltrationEvalIsoOfLE K p n h).hom =
-      ((horizontalTotalFiltration K).ι.app p).f n := rfl
+      ((horizontalTotalFiltration K).ι.app p).f n := rfl.symm
 
 end HomologicalComplex₂
 

@@ -12,5 +12,5 @@ The condition expresses leastness in the divisibility order, not in a numerical 
 
 ## In Mathlib
 
-- [The least common multiple divides the finite product — `Finset.lcm_dvd_prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GCDMonoid/FinsetLemmas.lean#L30 "Finset.lcm_dvd_prod")
-- [Folding least common multiples over a multiset — `Multiset.lcm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GCDMonoid/Multiset.lean#L43 "Multiset.lcm")
+- [The least common multiple divides the finite product — `Finset.lcm_dvd_prod`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GCDMonoid/FinsetLemmas.lean#L30 "Finset.lcm_dvd_prod")
+- [Folding least common multiples over a multiset — `Multiset.lcm`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GCDMonoid/Multiset.lean#L45 "Multiset.lcm")

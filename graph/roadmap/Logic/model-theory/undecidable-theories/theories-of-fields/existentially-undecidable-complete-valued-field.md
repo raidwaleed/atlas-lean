@@ -27,12 +27,14 @@ This answers a question of Anscombe and Fehm on existentially undecidable hensel
 - [Adjoining a square root of p gives the prescribed quadratic residue extension](residue-after-adjoining-root-of-p.md)
 - [An existential ring formula for the valuation ring in Dittmann’s construction](existential-formula-for-valuation-ring.md)
 - [An existential ring formula for the maximal ideal in Dittmann’s construction](existential-formula-for-maximal-ideal.md)
+- [The existential theory of a residue field reduces to that of the field](existential-theory-of-a-residue-field-reduces-to-the-field.md), for the transfer from $L$ to $M$
+- [The existential theory of a quadratic extension reduces to that of the base field](existential-theory-of-a-quadratic-extension-reduces-to-the-base.md), with $n=p$, for the transfer from $M$ to $E$
 
 ## Expansion
 
 Use the finite-constant-field refinement of the quadratic-extension construction (Corollary 4.4): take an existentially decidable field $K$ of characteristic $p$ with an existentially undecidable separable quadratic extension $L/K$ such that the subfield of elements of $K$ algebraic over $\mathbb F_p$ is finite. Choose a generator $\alpha$ with $a=\alpha^2-\alpha\in K$. Use the existence of a complete discretely valued field $(F,v)$ of characteristic zero with residue field $K$ and uniformizer $p$. Lift $a$ to $b$ in its valuation ring and put $E=F(\sqrt{p(1+4b)})$. Completeness under finite extension gives completeness of $E$. The ramification lemma gives $Ev=K$; the residue lemma gives $Mv\cong L$ for $M=E(\sqrt p)$, with $M$ complete and its value group equal to $\tfrac12\mathbb Z$ when $v(p)=1$.
 
-Apply the two existential formulas to interpret $L$ as the quotient of the valuation ring of $M$ by its maximal ideal. For integral representatives, equality in the quotient means their difference belongs to the maximal ideal; inequality means their difference has an inverse in the valuation ring. Since $Mv$ is quadratic over $Ev$, $M\ne E$. Interpret $M$ quantifier-free in $E$ using coordinates in the basis $1,\sqrt p$. The resulting effective translations of existential ring sentences transfer undecidability from $L$ to $M$ and then to $E$.
+The two interpretation steps have pages, linked under Proof depends on: with the two existential formulas, the residue-field page transfers undecidability from $L\cong Mv$ to $M$; since $Mv$ is quadratic over $Ev$, $M\ne E$, so $p$ is not a square in $E$ and the quadratic-extension page transfers it from $M=E(\sqrt p)$ to $E$.
 
 To decide whether a rational-coefficient polynomial has a zero in $E$, identify $\mathbb Q_p$ with the closure of $\mathbb Q$ in $F$. Apply the fundamental equality for finite extensions of $\mathbb Q_p$, using the uniformizer $p$ and the finite constant field in $K$, to bound the degrees of finite subextensions of the relative algebraic closure of $\mathbb Q_p$ in $F$. This gives finiteness of that closure, and finiteness persists in the finite extension $E/F$. A polynomial in $\mathbb Q[X]$ has a zero in $E$ exactly when it has a zero in this finite extension of $\mathbb Q_p$ inside $E$, whose first-order theory is decidable.
 

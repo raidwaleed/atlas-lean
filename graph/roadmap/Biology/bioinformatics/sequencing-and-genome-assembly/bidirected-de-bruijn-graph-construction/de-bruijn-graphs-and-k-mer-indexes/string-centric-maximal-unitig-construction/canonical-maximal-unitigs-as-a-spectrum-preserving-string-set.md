@@ -13,13 +13,15 @@
 
 Without reverse complements and with $a = 1$, these conditions describe exactly the maximal unitigs of the edge-centric de Bruijn graph of $R$ (nodes are $(k-1)$-mers, one edge per distinct $k$-mer of $R$) when no connected component of that graph is a cycle whose nodes all have in- and out-degree one: a unitig is a path containing at least one edge, with no repeated node except possibly its first and last, whose internal nodes have in-degree and out-degree one, and the maximal unitigs partition the $k$-mers of $R$. The page assumes that no connected component of the graph is a cycle whose nodes all have in- and out-degree one.
 
+In full, again without reverse complements and with $a = 1$, the conditions hold exactly when the graph has no such isolated cycle and $U$ consists of the strings spelled by its maximal unitigs: see [String-centric characterization of maximal unitigs](../../../de-bruijn-graph-genome-assembly/is-maximal-unitig-set-iff.md). The source makes its claim without the exception for isolated cycles.
+
 ## Depends on
 
 - [De Bruijn multigraph of a string](../../../de-bruijn-graph-genome-assembly/de-bruijn-edges.md)
 
 ## Expansion
 
-Condition 1 makes $U$ a spectrum-preserving string set for the solid $k$-mers. Condition 2 forbids merging across a $(k-1)$-mer that occurs more than once in $U$, which is precisely a branching node, and also excludes two cyclic shifts of the same cycle. Condition 3 says an end of a unitig must be a source, a sink or a branching node, since otherwise the string could be extended by its unique neighbour. The string-centric form avoids bidirected-graph formalism and matches bottom-up algorithms that grow unitigs by $k$-mer membership queries.
+Condition 1 makes $U$ a spectrum-preserving string set for the solid $k$-mers. Condition 2 forbids merging across a $(k-1)$-mer that occurs more than once in $U$, which is precisely a branching node, and also excludes two cyclic shifts of the same cycle. Condition 3 requires each end of a string in $U$ to be a source, a sink or a branching node. The string-centric form avoids bidirected-graph formalism and matches bottom-up algorithms that grow unitigs by $k$-mer membership queries.
 
 ## Remarks
 

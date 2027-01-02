@@ -1,6 +1,6 @@
 # Fourth-order cumulant and excess kurtosis
 
-The fourth-order cumulant of a real random variable with finite fourth moment measures departure from Gaussian tail shape, vanishing on every Gaussian law and separating sub-Gaussian from super-Gaussian distributions.
+For a real random variable with finite fourth moment, the fourth-order cumulant is its fourth central moment minus that of a Gaussian with the same mean and variance (a point mass when the variance is zero). Even when the cumulant vanishes, the two laws need not have the same tails. In the ICA convention used here, *sub-Gaussian* and *super-Gaussian* describe the sign of the fourth cumulant, not concentration or tail decay.
 
 **Definition.** Let $Y$ be a real-valued random variable with finite fourth moment $\mathbb{E}[Y^4] < \infty$, mean $\mu = \mathbb{E}[Y]$, and variance $\sigma^2 = \operatorname{Var}(Y) = \mathbb{E}[(Y - \mu)^2]$. The **fourth-order cumulant** (or unnormalized **excess kurtosis**) of $Y$ is
 

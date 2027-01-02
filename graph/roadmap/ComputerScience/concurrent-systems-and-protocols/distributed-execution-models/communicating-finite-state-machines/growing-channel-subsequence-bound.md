@@ -11,14 +11,6 @@ $$
 Then some cyclic shift of $x$ is a subsequence of $y$: there are words $u,v$
 with $x=uv$ and $vu\preceq y$. All words may be empty.
 
-## Depends on
-
-- [Circular Subsequence](../../../../Biology/bioinformatics/rna-secondary-structure/combinatorics-of-rna-structures-permutations-and-words/de-bruijn-sequences/circular-subsequence.md)
-
-## Proof depends on
-
-- [Cancelling a shared word up to cyclic shift](cancellation-up-to-cyclic-shift.md)
-
 ## Sources
 
 - Parosh Aziz Abdulla and Bengt Jonsson, [*Undecidable verification problems for programs with unreliable channels*](https://www.it.uu.se/research/docs/fm/apv/publications/files/icalp94_ic.ps). Typeset edition: *Information and Computation* 130(1) (1996), 71–90 (not read; unverified). Read the authors' archived revised research report, using its own page numbers: §4.1, pp. 9–10, definitions and Corollary 4.3.

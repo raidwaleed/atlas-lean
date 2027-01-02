@@ -43,21 +43,27 @@ noncomputable section
 
 namespace MathlibExt.Topology.TDA
 
+private lemma basis_indices {I J K : Type*} [Field K] (v : I → J → K) :
+    ∃ b : Set I, LinearIndepOn K v b ∧ b.ncard = Module.finrank K (Submodule.span K (Set.range v)) ∧
+      Set.range v ⊆ Submodule.span K (v '' b) := by
+  obtain ⟨b, _, _, hs, hb⟩ := exists_linearIndepOn_extension (linearIndepOn_empty K v)
+    (Set.empty_subset (Set.univ : Set I))
+  rw [Set.image_univ] at hs
+  refine ⟨b, hb, ?_, hs⟩
+  rw [Submodule.span_eq_of_le _ hs (Submodule.span_mono (Set.image_subset_range ..)),
+    Set.image_eq_range, Module.finrank_eq_nat_card_basis (Module.Basis.span hb),
+    Nat.card_coe_set_eq]
+
 -- The incidence-rank theorem uses real coefficients; the simplicial matrices use rationals.
 private lemma rank_le_of_indep {I J : Type*} [Fintype J] {K L : Type*} [Field K] [Field L]
     (A : Matrix I J K) (B : Matrix I J L)
     (h : ∀ b : Set J, LinearIndepOn K A.col b → LinearIndepOn L B.col b) : A.rank ≤ B.rank := by
-  classical
-  obtain ⟨b, _, _, hs, hb⟩ := exists_linearIndepOn_extension (linearIndepOn_empty K A.col)
-    (Set.empty_subset (Set.univ : Set J))
-  rw [Set.image_univ] at hs
-  have eqA : Submodule.span K (Set.range A.col) = Submodule.span K (A.col '' b) :=
-    le_antisymm (Submodule.span_le.mpr hs) (Submodule.span_mono (Set.image_subset_range ..))
+  obtain ⟨b, hi, hb, _⟩ := basis_indices A.col
   have := Module.Finite.span_of_finite L (Set.finite_range B.col)
   have leB := Submodule.finrank_mono (Submodule.span_mono (R := L) (Set.image_subset_range B.col b))
-  rw [Matrix.rank_eq_finrank_span_cols, eqA, Set.image_eq_range, finrank_span_eq_card hb]
-  rw [Matrix.rank_eq_finrank_span_cols]
-  rwa [Set.image_eq_range, finrank_span_eq_card (h b hb)] at leB
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col, ← hb]
+  rwa [Set.image_eq_range, Module.finrank_eq_nat_card_basis (Module.Basis.span (h b hi)),
+    Nat.card_coe_set_eq] at leB
 
 private lemma rank_real {I J : Type*} [Finite I] [Fintype J] (A : Matrix I J ℚ) :
     (A.map (algebraMap ℚ ℝ)).rank = A.rank := by
@@ -107,13 +113,8 @@ private def edges (G : SimpleGraph (Fin n)) : OrderedEdge G ≃ face G 2 :=
     · rintro ⟨⟨a, b⟩, hab, _⟩ ⟨⟨c, d⟩, hcd, _⟩ he
       have eqn : ({a, b} : Finset (Fin n)) = {c, d} :=
         Finset.map_injective Fin.valEmbedding (congrArg Subtype.val he)
-      have h₁ : a = c ∨ a = d := by
-        have hh : a ∈ ({c, d} : Finset _) := eqn ▸ Finset.mem_insert_self ..
-        simpa using hh
-      have h₂ : b = c ∨ b = d := by
-        have hh : b ∈ ({c, d} : Finset _) := by rw [← eqn]; simp
-        simpa using hh
-      exact Subtype.ext (Prod.ext (by grind) (by grind))
+      simp only [← Finset.coe_inj, coe_insert, coe_singleton, Set.pair_eq_pair_iff] at eqn
+      exact Subtype.ext (by grind)
     · intro e
       obtain ⟨a, b, hab, hs⟩ := exists_lt_of_flagEdge e
       have hpair := (mem_flagFaces_map_val_iff G {a, b}).mp
@@ -263,19 +264,6 @@ public theorem flagBettiOne_balancedFlagGraph (n : ℕ) (hn : 0 < n) :
 
 /-! ### Removing edges that meet every triangle -/
 
-private lemma row_basis {I J : Type*} [Finite I] [Fintype J] (B : Matrix I J ℚ) :
-    ∃ b : Set I, b.ncard = B.rank ∧ Set.range B.row ⊆ Submodule.span ℚ (B.row '' b) := by
-  classical
-  let := Fintype.ofFinite I
-  obtain ⟨b, _, _, hs, hb⟩ := exists_linearIndepOn_extension (linearIndepOn_empty ℚ B.row)
-    (Set.empty_subset (Set.univ : Set I))
-  rw [Set.image_univ] at hs
-  refine ⟨b, ?_, hs⟩
-  have he : Submodule.span ℚ (Set.range B.row) = Submodule.span ℚ (B.row '' b) :=
-    le_antisymm (Submodule.span_le.mpr hs) (Submodule.span_mono (Set.image_subset_range ..))
-  rw [B.rank_eq_finrank_span_row, he, Set.image_eq_range, finrank_span_eq_card hb,
-    ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
-
 /-- **Every finite simple graph has a triangle-free spanning subgraph with no smaller first flag
 Betti number.**
 Every finite simple graph $G$ has a triangle-free subgraph $H$ on the same vertex set whose
@@ -294,7 +282,8 @@ public theorem exists_cliqueFree_three_flagBettiOne_ge (G : SimpleGraph (Fin n))
       Nat.card H.edgeSet + (boundaryMatrix (flagFaces G) 2).rank = Nat.card G.edgeSet := by
   classical
   let B := boundaryMatrix (flagFaces G) 2
-  obtain ⟨b, hb, hs⟩ := row_basis B
+  obtain ⟨b, _, hb, hs⟩ := basis_indices B.row
+  rw [← B.rank_eq_finrank_span_row] at hb
   let E := (edges G).symm.trans (edgeSetEquiv G)
   let f (e : face G 2) := (E e).val
   let removed := f '' b

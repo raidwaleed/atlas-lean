@@ -17,15 +17,15 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Banach manifolds, tangent bundles and submanifolds with split tangent spaces
-2. Kuiper’s contractibility theorem for the norm-topologised unitary group of a separable infinite-dimensional Hilbert space
-3. Homotopy equivalent smooth manifolds modelled on separable infinite-dimensional Hilbert space and having countable bases are diffeomorphic
-4. Every second countable manifold modelled on separable infinite-dimensional Hilbert space is homeomorphic to an open subset of that space
-5. Palais–Smale Morse theory on Hilbert manifolds
+2. Homotopy equivalent smooth manifolds modelled on separable infinite-dimensional Hilbert space and having countable bases are diffeomorphic
+3. Every second countable manifold modelled on separable infinite-dimensional Hilbert space is homeomorphic to an open subset of that space
+4. Palais–Smale Morse theory on Hilbert manifolds
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Smooth partitions of unity on separable Hilbert manifolds (58B10)
 - Failure of the Hopf–Rinow theorem on complete Hilbert manifolds (58B20)
+- Kuiper's theorem that the unitary group of an infinite-dimensional Hilbert space is contractible, with the topology on the group for which it is stated (58B05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

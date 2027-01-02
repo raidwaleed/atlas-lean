@@ -6,6 +6,12 @@ Suppose every $t \in S$ occurs as $p(s,v)$ for some $s \in S$ and $v \in V$
 (PutTwice). Fischer, Hu and Pacheco state that $p$ is then source-stable:
 for each $t \in S$ there is a $v \in V$ with $p(t,v)=t$ (not read; unverified).
 
+## Proof sketch
+
+For $t \in S$ choose $s \in S$ and $v \in V$ with $p(s,v)=t$. Then PutTwice gives
+
+$$t = p(s,v) = p(p(s,v),v) = p(t,v).$$
+
 ## Depends on
 
 - [Source stability of a lens put](lens-put-source-stability.md)

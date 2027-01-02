@@ -278,6 +278,7 @@ public theorem graphCycle_apply (G : GraphSystem k) (f : U ⟶ X) (g : Generator
     rw [Finsupp.finsetSum_apply]
     refine Finset.sum_congr rfl fun z _ => ?_
     rw [generatorCycle, Finsupp.single_apply]
+    simp [eq_comm]
   rw [hsum]
   split_ifs with hg
   · let z₀ : irreducibleComponents U.scheme.left :=
@@ -453,7 +454,7 @@ private theorem exists_image_of_cycle_ne_zero {g : Generator U X} {h : Generator
   unfold CompositionGeometry.cycle
   rw [Finsupp.finsetSum_apply]
   refine Finset.sum_eq_zero fun z _ => ?_
-  rw [Finsupp.smul_apply, generatorCycle, Finsupp.single_apply, ite_eq_right (hc z), smul_zero]
+  rw [Finsupp.smul_apply, generatorCycle, Finsupp.single_apply, ite_eq_right (hc z).symm, smul_zero]
 
 /- The composition of two generators, as finite correspondences, is the cycle given by the
 irreducible components of their composition scheme. -/
@@ -768,7 +769,7 @@ private theorem eq_smul_generatorCycle (c : Cycles U Y) (e₀ : Generator U Y)
   · rw [he, smul_eq_mul, mul_one]
   · rw [smul_zero]
     by_contra hc
-    exact he (h e hc).symm
+    exact he (h e hc)
 
 /-! ### Direct images along closed immersions -/
 
@@ -1006,7 +1007,7 @@ private theorem composeCycles_graphCycle_iso_point {W : SmoothScheme k} [IsIso W
     rw [hn, h₂, one_smul]
   · intro e _ he
     rw [Finsupp.smul_apply, Finsupp.smul_apply, generatorCycle, Finsupp.single_apply,
-      ite_eq_right (fun h => he (pullGenerator_injective σ h)), smul_zero, smul_zero]
+      ite_eq_right (Ne.symm (fun h => he (pullGenerator_injective σ h))), smul_zero, smul_zero]
   · intro hg
     rw [Finsupp.notMem_support_iff, graphCycle_apply, ite_eq_left (hall _ _)] at hg
     exact absurd hg one_ne_zero
@@ -1227,10 +1228,12 @@ private theorem composeCycles_transposeGenerator (D : CompositionSystem k) (G : 
     by_cases h₁ : g₁ = e
     · subst h₁
       simp [hg.symm]
+      grind
     · by_cases h₂ : g₂ = e
       · subst h₂
         simp [hg]
-      · rw [ite_eq_right h₁, ite_eq_right h₂, add_zero]
+        grind
+      · rw [ite_eq_right (Ne.symm h₁), ite_eq_right (Ne.symm h₂), add_zero]
         by_contra he
         rcases hsupp e he with h | h
         · exact h₁ h.symm

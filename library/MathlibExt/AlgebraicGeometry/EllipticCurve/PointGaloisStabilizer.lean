@@ -26,13 +26,13 @@ stabilizers.
 
 open scoped WeierstrassCurve.Affine
 
-universe u
+universe u v
 
 namespace WeierstrassCurve.Affine.Point
 
 section Integral
 
-variable {K L : Type u} [Field K] [Field L] [Algebra K L] [Algebra.IsIntegral K L]
+variable {K : Type u} {L : Type v} [Field K] [Field L] [Algebra K L] [Algebra.IsIntegral K L]
   [DecidableEq L] {W' : Affine K}
 
 /-- For an integral extension `L/K` (with decidable equality on `L`), a Weierstrass curve `W'`

@@ -19,6 +19,16 @@ By Theorem 1.1 of the source, there exists a finitely presented group $G$ with u
 - [A non-recursive language with infinitely many good numbers](sparse-recognizer-good-numbers.md)
 - [Immunity of almost quadratic lengths](immune-almost-quadratic-lengths.md)
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- *Construction.* The construction uses $S$-machines to simulate a Turing machine from Sapir's appendix (Theorem 14.1), see [A non-recursive language with infinitely many good numbers](sparse-recognizer-good-numbers.md).
+- *Asymptotic cones.* The group $G$ has both simply connected and non-simply connected asymptotic cones (Corollary 1.2).
+- *Conjugacy problem.* There is a finitely presented multiple HNN extension of a free group with undecidable conjugacy problem whose Dehn function is almost quadratic and is bounded by a constant times $n^3$ for all $n$ (Theorem 1.3).
+
+A finitely presented group has undecidable word problem exactly when its Dehn function is not bounded by a recursive function, so the Dehn function of $G$ exceeds every recursive function infinitely often while staying below $Cb^2$ on $B$. The set $B$ cannot be recursively enumerable, and contains no infinite recursively enumerable subset: an enumeration of an infinite part of $B$ would bound the area of diagrams and solve the word problem. Almost quadratic is the smallest possible growth here, since a Dehn function that is $o(n^2)$ on an infinite set forces the group to be hyperbolic, with linear Dehn function.
+
 ## Expansion
 
 - Prove that a finitely presented group has decidable word problem if and only if its Dehn function is bounded above by a recursive function (used without proof in Olshanskii, arXiv:1104.1476v1, §1, citing Gersten and Birget–Rips–Sapir).

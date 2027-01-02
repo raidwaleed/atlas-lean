@@ -14,6 +14,47 @@ import Mathlib.Tactic
 namespace InformationTheory
 open Real
 
+/-- **Waiting probability for two erasure receivers.**
+Two receivers wait for the same packet, which is sent once per slot; each stops waiting at its
+first successful reception. The slots are independent. In each slot both receivers lose the packet
+with probability $c$, only the first with probability $a-c$, only the second with probability
+$b-c$, and neither with probability $1-a-b+c$. These four numbers are assumed nonnegative, so
+$0≤a,b≤1$ with both ends allowed. The recursion follows the probabilities that after $n$ slots
+both receivers still wait, only the first, only the second. At least one of them still waits after
+$n$ slots with probability $a^n+b^n-c^n$, where $0^0=1$. If $a=1$ then $c=b$ and this is $1$ for
+every $n$; if $b=1$ then $c=a$ and it is again $1$ for every $n$.
+
+Derived here. For $a,b<1$ the expected completion time is in `two_receiver_completion`. -/
+public theorem two_receiver_waiting_probability (a b c : ℝ)
+    (h : 0 ≤ c ∧ 0 ≤ a - c ∧ 0 ≤ b - c ∧ 0 ≤ 1 - a - b + c) :
+    let tail := fun n : ℕ => Nat.rec (motive := fun _ => ℝ × ℝ × ℝ) (1, 0, 0)
+      (fun _ z => (c * z.1, (a - c) * z.1 + a * z.2.1, (b - c) * z.1 + b * z.2.2)) n
+    let waiting := fun n : ℕ => (tail n).1 + (tail n).2.1 + (tail n).2.2
+    (∀ n, waiting n = a ^ n + b ^ n - c ^ n) ∧
+      (a = 1 → c = b ∧ ∀ n, waiting n = 1) ∧ (b = 1 → c = a ∧ ∀ n, waiting n = 1) := by
+  intro tail waiting
+  have state n : (tail n).1 = c ^ n ∧ (tail n).2.1 = a ^ n - c ^ n ∧
+      (tail n).2.2 = b ^ n - c ^ n := by
+    induction n with
+    | zero => change (1 : ℝ) = c ^ 0 ∧ (0 : ℝ) = a ^ 0 - c ^ 0 ∧ (0 : ℝ) = b ^ 0 - c ^ 0; simp
+    | succ n ih =>
+      change c * (tail n).1 = _ ∧ (a - c) * (tail n).1 + a * (tail n).2.1 = _ ∧
+        (b - c) * (tail n).1 + b * (tail n).2.2 = _
+      rw [ih.1, ih.2.1, ih.2.2, pow_succ, pow_succ, pow_succ]
+      refine ⟨?_, ?_, ?_⟩ <;> ring
+  have total n : waiting n = a ^ n + b ^ n - c ^ n := by
+    change (tail n).1 + (tail n).2.1 + (tail n).2.2 = _
+    rw [(state n).1, (state n).2.1, (state n).2.2]; ring
+  refine ⟨total, ?_, ?_⟩
+  · intro one
+    have eq : c = b := by linarith [h.2.2.1, h.2.2.2]
+    refine ⟨eq, fun n => ?_⟩
+    rw [total, one, eq, one_pow]; ring
+  · intro one
+    have eq : c = a := by linarith [h.2.1, h.2.2.2]
+    refine ⟨eq, fun n => ?_⟩
+    rw [total, one, eq, one_pow]; ring
+
 /-- **Completion time of a common repair packet for two erasure receivers.**
 Both receivers need the packet before slot one; each stops waiting at its first successful
 reception. In each slot a repair packet serves each receiver that receives it. The two erasures
@@ -46,16 +87,8 @@ public theorem two_receiver_completion (a b : ℝ) (ha : a ∈ Set.Ico 0 1) (hb 
   have ends : lo≤hi := max_le (le_min ha.1 hb.1) (le_min (by linarith [hb.2]) (by linarith [ha.2]))
   have form (c : ℝ) (h : ok c) : (∀ n,(tail c n).1+(tail c n).2.1+(tail c n).2.2=a^n+b^n-c^n) ∧
       time c=1/(1-a)+1/(1-b)-1/(1-c) := by
-    have state n : (tail c n).1=c^n ∧ (tail c n).2.1=a^n-c^n ∧ (tail c n).2.2=b^n-c^n := by
-      induction n with
-      | zero => change (1:ℝ)=c^0 ∧ (0:ℝ)=a^0-c^0 ∧ (0:ℝ)=b^0-c^0; simp
-      | succ n ih =>
-        change c*(tail c n).1=_ ∧ (a-c)*(tail c n).1+a*(tail c n).2.1=_ ∧
-          (b-c)*(tail c n).1+b*(tail c n).2.2=_
-        rw [ih.1,ih.2.1,ih.2.2,pow_succ,pow_succ,pow_succ]
-        constructor <;> (repeat' constructor) <;> ring
-    have eq n : (tail c n).1+(tail c n).2.1+(tail c n).2.2=a^n+b^n-c^n := by
-      rw [(state n).1,(state n).2.1,(state n).2.2]; ring
+    have eq n : (tail c n).1+(tail c n).2.1+(tail c n).2.2=a^n+b^n-c^n :=
+      (two_receiver_waiting_probability a b c h).1 n
     have ca : c<1 := (sub_nonneg.mp h.2.1).trans_lt ha.2
     refine ⟨eq,?_⟩; dsimp only [time]; simp_rw [eq]
     have hsum := ((hasSum_geometric_of_lt_one ha.1 ha.2).add

@@ -135,7 +135,7 @@ theorem spectralRadius_le_one_of_rowSum_le_one [Nonempty n] {K : Matrix n n ℝ}
   let _ : NormedAlgebra ℂ (Matrix n n ℂ) := Matrix.linftyOpNormedAlgebra
   have _ : CompleteSpace (Matrix n n ℂ) := FiniteDimensional.completeSpace ℂ _
   have _ : NormOneClass (Matrix n n ℂ) := Matrix.linfty_opNormOneClass
-  refine (spectralRadius_le_nnnorm _).trans ?_
+  refine (spectralRadius_le_eNorm ℂ _).trans ?_
   have : ‖K.map (algebraMap ℝ ℂ)‖₊ ≤ 1 := by
     rw [Matrix.linfty_opNNNorm_def]
     refine Finset.sup_le fun i _ => ?_
@@ -144,13 +144,13 @@ theorem spectralRadius_le_one_of_rowSum_le_one [Nonempty n] {K : Matrix n n ℝ}
           Finset.sum_congr rfl fun j _ => by
             simp [Real.norm_of_nonneg (hnn i j)]
       _ ≤ 1 := hrow i
-  exact_mod_cast this
+  rwa [eNorm_eq_nnNorm, ENNReal.coe_le_one_iff]
 
 /-- Every real eigenvalue of a matrix with nonnegative entries and row sums at most `1` lies in
 `[-1, 1]` (Gershgorin). -/
 private theorem mem_Icc_of_mem_spectrum {K : Matrix n n ℝ} (hnn : ∀ i j, 0 ≤ K i j)
     (hrow : ∀ i, ∑ j, K i j ≤ 1) {μ : ℝ} (hμ : μ ∈ spectrum ℝ K) : μ ∈ Set.Icc (-1) 1 := by
-  rw [← Matrix.spectrum_toLin', ← Module.End.hasEigenvalue_iff_mem_spectrum] at hμ
+  rw [← Matrix.spectrum_mulVecLin, ← Module.End.hasEigenvalue_iff_mem_spectrum] at hμ
   obtain ⟨k, hk⟩ := eigenvalue_mem_ball hμ
   rw [Metric.mem_closedBall, Real.dist_eq] at hk
   have hs : ∑ j ∈ Finset.univ.erase k, ‖K k j‖ = ∑ j ∈ Finset.univ.erase k, K k j :=

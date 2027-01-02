@@ -43,8 +43,8 @@ private structure MotivicCocycle (G : Type*) [CommGroup G] where
   toFun : ∀ {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y], X.BirationalMap Y → G
   /-- The cocycle turns composition of maps over `𝕜` into multiplication. -/
   map_trans : ∀ {X Y Z : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] [Variety 𝕜 Z]
-    (φ : X.BirationalMap Y) (ψ : Y.BirationalMap Z) [φ.IsOver (Spec (.of 𝕜))]
-    [ψ.IsOver (Spec (.of 𝕜))], toFun (φ.trans ψ) = toFun φ * toFun ψ
+    (φ : X.BirationalMap Y) (ψ : Y.BirationalMap Z) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))]
+    [ψ.IsOver (Y ↘ Spec (.of 𝕜)) (Z ↘ Spec (.of 𝕜))], toFun (φ.trans ψ) = toFun φ * toFun ψ
   /-- The cocycle is trivial on pseudo-isomorphisms from a variety to itself. -/
   map_pseudoIso : ∀ {X : Scheme.{0}} [Variety 𝕜 X] (γ : X.PartialIso X), IsPseudoIso γ →
     toFun γ.toBirationalMap = 1
@@ -54,22 +54,25 @@ namespace MotivicCocycle
 variable {𝕜} {G : Type*} [CommGroup G] (c : MotivicCocycle 𝕜 G)
 
 private instance isOver_refl {X : Scheme.{0}} [Variety 𝕜 X] :
-    (BirationalMap.refl X).IsOver (Spec (.of 𝕜)) :=
-  (birationalAutOver X (Spec (.of 𝕜))).one_mem
+    (BirationalMap.refl X).IsOver (X ↘ Spec (.of 𝕜)) (X ↘ Spec (.of 𝕜)) :=
+  (birationalAutOver (X ↘ Spec (.of 𝕜))).one_mem
 
 private instance isOver_symm {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] (φ : X.BirationalMap Y)
-    [φ.IsOver (Spec (.of 𝕜))] : φ.symm.IsOver (Spec (.of 𝕜)) :=
+    [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] :
+    φ.symm.IsOver (Y ↘ Spec (.of 𝕜)) (X ↘ Spec (.of 𝕜)) :=
   inferInstanceAs (φ.inv.IsOver (Y ↘ Spec (.of 𝕜)) (X ↘ Spec (.of 𝕜)))
 
 private instance isOver_trans {X Y Z : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] [Variety 𝕜 Z]
-    (φ : X.BirationalMap Y) (ψ : Y.BirationalMap Z) [hφ : φ.IsOver (Spec (.of 𝕜))]
-    [hψ : ψ.IsOver (Spec (.of 𝕜))] : (φ.trans ψ).IsOver (Spec (.of 𝕜)) :=
+    (φ : X.BirationalMap Y) (ψ : Y.BirationalMap Z)
+    [hφ : φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))]
+    [hψ : ψ.IsOver (Y ↘ Spec (.of 𝕜)) (Z ↘ Spec (.of 𝕜))] :
+    (φ.trans ψ).IsOver (X ↘ Spec (.of 𝕜)) (Z ↘ Spec (.of 𝕜)) :=
   RationalMap.isOver_comp φ.hom hφ ψ.hom hψ
 
 /- A partial isomorphism over `𝕜` gives a birational map over `𝕜`. -/
 private theorem isOver_toBirationalMap {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
     (γ : X.PartialIso Y) (hγ : γ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))) :
-    γ.toBirationalMap.IsOver (Spec (.of 𝕜)) := by
+    γ.toBirationalMap.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜)) := by
   have : γ.toPartialMap.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜)) :=
     ⟨by
       change (γ.iso.hom ≫ γ.target.ι) ≫ _ = γ.source.ι ≫ _
@@ -85,9 +88,9 @@ private theorem map_refl {X : Scheme.{0}} [Variety 𝕜 X] : c.toFun (Birational
 
 /- A motivic cocycle sends the inverse of a birational map over `𝕜` to the inverse value. -/
 private theorem map_symm {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] (φ : X.BirationalMap Y)
-    [φ.IsOver (Spec (.of 𝕜))] : c.toFun φ.symm = (c.toFun φ)⁻¹ := by
+    [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] : c.toFun φ.symm = (c.toFun φ)⁻¹ := by
   have h := c.map_trans φ.symm φ
-  rw [BirationalMap.symm_trans_self_id, c.map_refl] at h
+  rw [BirationalMap.symm_trans_self, c.map_refl] at h
   exact eq_inv_of_mul_eq_one_left h.symm
 
 /- A motivic cocycle restricted to the Cremona group `Cr 𝕜 n`, as a group homomorphism. -/
@@ -208,14 +211,6 @@ private theorem mem_source_of_coheight_eq_one {γ : X.PartialIso Y} (hγ : IsPse
   by_contra h
   have h2 := hγ.codim_source x h
   rw [hx] at h2
-  exact absurd h2 (by norm_num)
-
-/- A point of coheight one lies in the target of a pseudo-isomorphism. -/
-private theorem mem_target_of_coheight_eq_one {γ : X.PartialIso Y} (hγ : IsPseudoIso γ) {y : Y}
-    (hy : Order.coheight y = 1) : y ∈ γ.target := by
-  by_contra h
-  have h2 := hγ.codim_target y h
-  rw [hy] at h2
   exact absurd h2 (by norm_num)
 
 /- Equal points give the specialization map between their stalks. -/
@@ -398,11 +393,11 @@ private theorem valType_of_not_mem {X : Scheme.{0}} [Variety 𝕜 X]
 /- The divisor class of a birational map: the extracted minus the contracted divisorial
 valuations, by birational type, when both sets are finite (and `0` otherwise). -/
 private noncomputable def divisorClass {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (φ : X.BirationalMap Y) : FreeAbelianGroup (BirType 𝕜) :=
+    (φ : X.BirationalMap Y) : FreeAddCommGroup (BirType 𝕜) :=
   open Classical in
   if h : (extracted φ).Finite ∧ (contracted φ).Finite then
-    ∑ w ∈ h.1.toFinset, FreeAbelianGroup.of (valType 𝕜 w) -
-      ∑ v ∈ h.2.toFinset, FreeAbelianGroup.of (valType 𝕜 v)
+    ∑ w ∈ h.1.toFinset, FreeAddCommGroup.of (valType 𝕜 w) -
+      ∑ v ∈ h.2.toFinset, FreeAddCommGroup.of (valType 𝕜 v)
   else 0
 
 open Classical in
@@ -612,8 +607,8 @@ private theorem finite_coheight_eq_one_not_mem {X : Scheme.{0}} [Variety 𝕜 X]
 /- A birational map over `𝕜` between `𝕜`-varieties contracts finitely many divisorial
 valuations. -/
 private theorem contracted_finite {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (φ : X.BirationalMap Y)
-    [φ.IsOver (Spec (.of 𝕜))] : (contracted φ).Finite := by
+    (φ : X.BirationalMap Y) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] :
+    (contracted φ).Finite := by
   obtain ⟨γ, rfl⟩ := exists_partialIso_toBirationalMap 𝕜 φ
   have hS := finite_coheight_eq_one_not_mem 𝕜 γ.source γ.dense_source.nonempty
   let t : X → Set (ValuationSubring X.functionField) := fun x =>
@@ -725,7 +720,7 @@ private theorem germ_eqToHom {T : Scheme.{0}} (U : T.Opens) {x y : T} (h : x = y
 
 /- The function-field map of a birational map over `𝕜` is a map of `𝕜`-algebras. -/
 private theorem functionFieldMap_toFunctionField {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (φ : X.BirationalMap Y) [φ.IsOver (Spec (.of 𝕜))] (a : 𝕜) :
+    (φ : X.BirationalMap Y) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] (a : 𝕜) :
     (functionFieldMap φ.hom).hom (toFunctionField 𝕜 Y a) = toFunctionField 𝕜 X a := by
   have hO := fromFunctionField_comp_of_isOver φ.hom
     (inferInstance : φ.hom.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜)))
@@ -757,7 +752,7 @@ private theorem functionFieldMap_surjective {X Y : Scheme.{0}} [Variety 𝕜 X] 
   intro t
   refine ⟨(functionFieldMap φ.symm.hom).hom t, ?_⟩
   have h := functionFieldMap_trans 𝕜 φ φ.symm
-  have e : φ.trans φ.symm = BirationalMap.refl X := BirationalMap.symm_trans_self_id φ.symm
+  have e : φ.trans φ.symm = BirationalMap.refl X := BirationalMap.self_trans_symm φ
   rw [e, functionFieldMap_refl 𝕜] at h
   have ht := congrArg (fun g => g.hom t) h
   simp only [CommRingCat.comp_apply] at ht
@@ -766,7 +761,7 @@ private theorem functionFieldMap_surjective {X Y : Scheme.{0}} [Variety 𝕜 X] 
 /- Pulling a valuation back along the function-field map of a birational map over `𝕜` keeps its
 birational type. -/
 private theorem valType_comap {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] (φ : X.BirationalMap Y)
-    [φ.IsOver (Spec (.of 𝕜))] (v : ValuationSubring X.functionField) :
+    [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] (v : ValuationSubring X.functionField) :
     valType 𝕜 (v.comap (functionFieldMap φ.hom).hom) = valType 𝕜 v := by
   have hF := functionFieldMap_toFunctionField 𝕜 φ
   have hcond : (∀ a : 𝕜, toFunctionField 𝕜 Y a ∈ v.comap (functionFieldMap φ.hom).hom) ↔
@@ -787,7 +782,7 @@ private theorem valType_comap {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 
       obtain ⟨t, ht⟩ := functionFieldMap_surjective 𝕜 φ y.1
       exact ⟨⟨t, show _ ∈ v from ht ▸ y.2⟩, Subtype.ext ht⟩
     exact resType_eq_of_algEquiv 𝕜
-      (AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective f hf) fun a => Subtype.ext (hF a))
+      (AlgEquiv.ofCommutes (RingEquiv.ofBijective f hf) fun a => Subtype.ext (hF a))
   · rw [valType_of_not_mem 𝕜 _ (fun h1 => h2 (hcond.1 h1)), valType_of_not_mem 𝕜 _ h2]
 
 /- The map on valuation subrings induced by a birational map. -/
@@ -811,7 +806,7 @@ private theorem vmap_refl {X : Scheme.{0}} [Variety 𝕜 X] (v : ValuationSubrin
 private theorem vmap_symm_vmap {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
     (φ : X.BirationalMap Y) (v : ValuationSubring X.functionField) :
     vmap φ.symm (vmap φ v) = v := by
-  have e : φ.trans φ.symm = BirationalMap.refl X := BirationalMap.symm_trans_self_id φ.symm
+  have e : φ.trans φ.symm = BirationalMap.refl X := BirationalMap.self_trans_symm φ
   rw [← vmap_trans 𝕜, e, vmap_refl 𝕜]
 
 /- The bijection of valuation subrings induced by a birational map. -/
@@ -824,14 +819,15 @@ private noncomputable def vequiv {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety �
   right_inv := vmap_symm_vmap 𝕜 φ.symm
 
 private theorem valType_vequiv {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (φ : X.BirationalMap Y) [φ.IsOver (Spec (.of 𝕜))] (v : ValuationSubring X.functionField) :
+    (φ : X.BirationalMap Y) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))]
+    (v : ValuationSubring X.functionField) :
     valType 𝕜 (vequiv 𝕜 φ v) = valType 𝕜 v :=
   valType_comap 𝕜 φ v
 
 /- The divisor class is additive along composition of birational maps over `𝕜`. -/
 private theorem divisorClass_trans {X Y Z : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] [Variety 𝕜 Z]
-    (φ : X.BirationalMap Y) (ψ : Y.BirationalMap Z) [φ.IsOver (Spec (.of 𝕜))]
-    [ψ.IsOver (Spec (.of 𝕜))] :
+    (φ : X.BirationalMap Y) (ψ : Y.BirationalMap Z) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))]
+    [ψ.IsOver (Y ↘ Spec (.of 𝕜)) (Z ↘ Spec (.of 𝕜))] :
     divisorClass 𝕜 (φ.trans ψ) = divisorClass 𝕜 φ + divisorClass 𝕜 ψ := by
   -- the divisorial valuations of `X`, `Y` and `Z`, all seen in `K(X)`
   let A : Set (ValuationSubring X.functionField) := {v | IsDivisorialOn X v}
@@ -874,15 +870,15 @@ private theorem divisorClass_trans {X Y Z : Scheme.{0}} [Variety 𝕜 X] [Variet
   have hfφ : (extracted φ).Finite ∧ (contracted φ).Finite := ⟨fφ', fφ⟩
   have hfψ : (extracted ψ).Finite ∧ (contracted ψ).Finite := ⟨fψ', fψ⟩
   have hfχ : (extracted (φ.trans ψ)).Finite ∧ (contracted (φ.trans ψ)).Finite := ⟨fχ', fχ⟩
-  have eφ : divisorClass 𝕜 φ = ∑ v ∈ h1.toFinset, FreeAbelianGroup.of (valType 𝕜 v) -
-      ∑ v ∈ h2.toFinset, FreeAbelianGroup.of (valType 𝕜 v) := by
+  have eφ : divisorClass 𝕜 φ = ∑ v ∈ h1.toFinset, FreeAddCommGroup.of (valType 𝕜 v) -
+      ∑ v ∈ h2.toFinset, FreeAddCommGroup.of (valType 𝕜 v) := by
     rw [divisorClass, dite_eq_left_of_eq_true (eq_true hfφ)]
     refine congrArg₂ (· - ·) ?_ rfl
     exact (Finset.sum_equiv (vequiv 𝕜 φ) (fun v => by
         rw [Set.Finite.mem_toFinset, Set.Finite.mem_toFinset]; exact mBA v)
       fun v _ => by rw [valType_vequiv]).symm
-  have eψ : divisorClass 𝕜 ψ = ∑ v ∈ h3.toFinset, FreeAbelianGroup.of (valType 𝕜 v) -
-      ∑ v ∈ h4.toFinset, FreeAbelianGroup.of (valType 𝕜 v) := by
+  have eψ : divisorClass 𝕜 ψ = ∑ v ∈ h3.toFinset, FreeAddCommGroup.of (valType 𝕜 v) -
+      ∑ v ∈ h4.toFinset, FreeAddCommGroup.of (valType 𝕜 v) := by
     rw [divisorClass, dite_eq_left_of_eq_true (eq_true hfψ)]
     refine congrArg₂ (· - ·) ?_ ?_
     · exact (Finset.sum_equiv (vequiv 𝕜 (φ.trans ψ)) (fun v => by
@@ -891,15 +887,15 @@ private theorem divisorClass_trans {X Y Z : Scheme.{0}} [Variety 𝕜 X] [Variet
     · exact (Finset.sum_equiv (vequiv 𝕜 φ) (fun v => by
         rw [Set.Finite.mem_toFinset, Set.Finite.mem_toFinset]; exact mBC v)
         fun v _ => by rw [valType_vequiv]).symm
-  have eχ : divisorClass 𝕜 (φ.trans ψ) = ∑ v ∈ h5.toFinset, FreeAbelianGroup.of (valType 𝕜 v) -
-      ∑ v ∈ h6.toFinset, FreeAbelianGroup.of (valType 𝕜 v) := by
+  have eχ : divisorClass 𝕜 (φ.trans ψ) = ∑ v ∈ h5.toFinset, FreeAddCommGroup.of (valType 𝕜 v) -
+      ∑ v ∈ h6.toFinset, FreeAddCommGroup.of (valType 𝕜 v) := by
     rw [divisorClass, dite_eq_left_of_eq_true (eq_true hfχ)]
     refine congrArg₂ (· - ·) ?_ rfl
     exact (Finset.sum_equiv (vequiv 𝕜 (φ.trans ψ)) (fun v => by
         rw [Set.Finite.mem_toFinset, Set.Finite.mem_toFinset]; exact mCA v)
       fun v _ => by rw [valType_vequiv]).symm
   rw [eχ, eφ, eψ]
-  exact sum_sdiff_telescope (fun v => FreeAbelianGroup.of (valType 𝕜 v)) h1 h2 h3 h4 h5 h6
+  exact sum_sdiff_telescope (fun v => FreeAddCommGroup.of (valType 𝕜 v)) h1 h2 h3 h4 h5 h6
 
 /- A pseudo-isomorphism contracts no divisorial valuation. -/
 private theorem contracted_pseudoIso {X : Scheme.{0}} [Variety 𝕜 X] (γ : X.PartialIso X)
@@ -931,7 +927,7 @@ private theorem divisorClass_pseudoIso {X : Scheme.{0}} [Variety 𝕜 X] (γ : X
 /- **The divisorial motivic cocycle.** The divisor class of birational maps, as a motivic
 cocycle. -/
 private noncomputable def divisorCocycle :
-    MotivicCocycle 𝕜 (Multiplicative (FreeAbelianGroup (BirType 𝕜)))
+    MotivicCocycle 𝕜 (Multiplicative (FreeAddCommGroup (BirType 𝕜)))
     where
   toFun φ := Multiplicative.ofAdd (divisorClass 𝕜 φ)
   map_trans φ ψ _ _ := by rw [divisorClass_trans, ofAdd_add]
@@ -939,7 +935,7 @@ private noncomputable def divisorCocycle :
 
 /- The divisor class of birational maps is a motivic cocycle. -/
 private theorem exists_divisorCocycle :
-    ∃ c : MotivicCocycle 𝕜 (Multiplicative (FreeAbelianGroup (BirType 𝕜))),
+    ∃ c : MotivicCocycle 𝕜 (Multiplicative (FreeAddCommGroup (BirType 𝕜))),
       ∀ {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y] (φ : X.BirationalMap Y),
         c.toFun φ = Multiplicative.ofAdd (divisorClass 𝕜 φ) :=
   ⟨divisorCocycle 𝕜, fun _ => rfl⟩
@@ -1066,13 +1062,14 @@ private theorem exists_birationalAutOver {X : Scheme.{0}} [Variety 𝕜 X]
     (σ : X.functionField ≅ X.functionField)
     (hσ : CommRingCat.ofHom (toFunctionField 𝕜 X) ≫ σ.hom =
       CommRingCat.ofHom (toFunctionField 𝕜 X)) :
-    ∃ f : X.birationalAutOver (Spec (.of 𝕜)), functionFieldMap f.1.hom = σ.hom :=
+    ∃ f : birationalAutOver (X ↘ Spec (.of 𝕜)), functionFieldMap f.1.hom = σ.hom :=
   ⟨⟨birOfIso 𝕜 σ hσ, isOver_ratMapOf 𝕜 σ.hom hσ⟩, functionFieldMap_ratMapOf 𝕜 σ.hom hσ⟩
 
 /- A birational map over `𝕜` has nonzero divisor class when the birational type of one of its
 contracted divisorial valuations is the type of no extracted one. -/
 private theorem divisorClass_ne_zero_of_contracted {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (φ : X.BirationalMap Y) [φ.IsOver (Spec (.of 𝕜))] {v : ValuationSubring X.functionField}
+    (φ : X.BirationalMap Y) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))]
+    {v : ValuationSubring X.functionField}
     (hv : v ∈ contracted φ) (hw : ∀ w ∈ extracted φ, valType 𝕜 w ≠ valType 𝕜 v) :
     divisorClass 𝕜 φ ≠ 0 := by
   classical
@@ -1080,11 +1077,11 @@ private theorem divisorClass_ne_zero_of_contracted {X Y : Scheme.{0}} [Variety �
     ⟨contracted_finite 𝕜 φ.symm, contracted_finite 𝕜 φ⟩
   rw [divisorClass, dite_eq_left_of_eq_true (eq_true hfin)]
   intro h
-  let e : FreeAbelianGroup (BirType 𝕜) →+ ℤ :=
-    FreeAbelianGroup.lift fun t => if t = valType 𝕜 v then 1 else 0
+  let e : FreeAddCommGroup (BirType 𝕜) →+ ℤ :=
+    FreeAddCommGroup.lift fun t => if t = valType 𝕜 v then 1 else 0
   have he := congrArg e h
   rw [map_sub, map_sum, map_sum, map_zero] at he
-  simp only [e, FreeAbelianGroup.lift_apply_of] at he
+  simp only [e, FreeAddCommGroup.lift_apply_of] at he
   have h1 : ∑ w ∈ hfin.1.toFinset, (if valType 𝕜 w = valType 𝕜 v then (1 : ℤ) else 0) = 0 :=
     Finset.sum_eq_zero fun w hw' => ite_eq_right (hw w (hfin.1.mem_toFinset.1 hw'))
   have h2 : 1 ≤ ∑ v' ∈ hfin.2.toFinset, (if valType 𝕜 v' = valType 𝕜 v then (1 : ℤ) else 0) :=
@@ -1104,17 +1101,17 @@ private theorem divisorClass_refl {X : Scheme.{0}} [Variety 𝕜 X] :
 
 /- The divisor class of the inverse of a birational map over `𝕜` is the opposite class. -/
 private theorem divisorClass_symm {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (φ : X.BirationalMap Y) [φ.IsOver (Spec (.of 𝕜))] :
+    (φ : X.BirationalMap Y) [φ.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] :
     divisorClass 𝕜 φ.symm = -divisorClass 𝕜 φ := by
   have h := divisorClass_trans 𝕜 φ φ.symm
-  have e : φ.trans φ.symm = BirationalMap.refl X := BirationalMap.symm_trans_self_id φ.symm
+  have e : φ.trans φ.symm = BirationalMap.refl X := BirationalMap.self_trans_symm φ
   rw [e, divisorClass_refl] at h
   exact eq_neg_of_add_eq_zero_right h.symm
 
 /- Conjugating by a birational map over `𝕜` does not change the divisor class. -/
 private theorem divisorClass_conj {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety 𝕜 Y]
-    (α : X.BirationalMap Y) [α.IsOver (Spec (.of 𝕜))] (g : Y.BirationalMap Y)
-    [g.IsOver (Spec (.of 𝕜))] :
+    (α : X.BirationalMap Y) [α.IsOver (X ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))]
+    (g : Y.BirationalMap Y) [g.IsOver (Y ↘ Spec (.of 𝕜)) (Y ↘ Spec (.of 𝕜))] :
     divisorClass 𝕜 (α.trans (g.trans α.symm)) = divisorClass 𝕜 g := by
   rw [divisorClass_trans, divisorClass_trans, divisorClass_symm]
   abel
@@ -1122,10 +1119,12 @@ private theorem divisorClass_conj {X Y : Scheme.{0}} [Variety 𝕜 X] [Variety �
 /- A birational automorphism over `𝕜` of a variety birational to `𝔸ⁿ` over `𝕜` with nonzero
 divisor class gives a Cremona map with nonzero divisor class. -/
 private theorem exists_cr_divisorClass_ne_zero_of {n : ℕ} {X : Scheme.{0}} [Variety 𝕜 X]
-    (α : (𝔸(Fin n; Spec (.of 𝕜))).BirationalMap X) [α.IsOver (Spec (.of 𝕜))]
-    (g : X.BirationalMap X) [g.IsOver (Spec (.of 𝕜))] (hg : divisorClass 𝕜 g ≠ 0) :
+    (α : (𝔸(Fin n; Spec (.of 𝕜))).BirationalMap X)
+    [α.IsOver (𝔸(Fin n; Spec (.of 𝕜)) ↘ Spec (.of 𝕜)) (X ↘ Spec (.of 𝕜))]
+    (g : X.BirationalMap X) [g.IsOver (X ↘ Spec (.of 𝕜)) (X ↘ Spec (.of 𝕜))]
+    (hg : divisorClass 𝕜 g ≠ 0) :
     ∃ f : Cr 𝕜 n, divisorClass 𝕜 f.1 ≠ 0 :=
-  ⟨⟨α.trans (g.trans α.symm), inferInstanceAs ((α.trans (g.trans α.symm)).IsOver _)⟩,
+  ⟨⟨α.trans (g.trans α.symm), inferInstanceAs ((α.trans (g.trans α.symm)).IsOver _ _)⟩,
     by rw [divisorClass_conj]; exact hg⟩
 
 section Affine
@@ -1154,7 +1153,7 @@ private theorem spec_defect (R : CommRingCat.{0}) [IsDomain R] [Variety 𝕜 (Sp
       (algebraMap R (Spec R).functionField).range)
     (e : (Spec R).functionField ≃ₐ[𝕜] (Spec R).functionField)
     (he : AffineDefect (algebraMap R (Spec R).functionField) e) :
-    ∃ f : (Spec R).birationalAutOver (Spec (.of 𝕜)), divisorClass 𝕜 f.1 ≠ 0 := by
+    ∃ f : birationalAutOver (Spec R ↘ Spec (.of 𝕜)), divisorClass 𝕜 f.1 ≠ 0 := by
   let σ : (Spec R).functionField ≅ (Spec R).functionField := e.toRingEquiv.toCommRingCatIso
   have hσ : CommRingCat.ofHom (toFunctionField 𝕜 (Spec R)) ≫ σ.hom =
       CommRingCat.ofHom (toFunctionField 𝕜 (Spec R)) := by
@@ -1162,7 +1161,7 @@ private theorem spec_defect (R : CommRingCat.{0}) [IsDomain R] [Variety 𝕜 (Sp
     ext a
     exact e.commutes a
   let φ := birOfIso 𝕜 σ hσ
-  have hφ : φ.IsOver (Spec (.of 𝕜)) := isOver_ratMapOf 𝕜 σ.hom hσ
+  have hφ : φ.IsOver (Spec R ↘ Spec (.of 𝕜)) (Spec R ↘ Spec (.of 𝕜)) := isOver_ratMapOf 𝕜 σ.hom hσ
   have hh : (functionFieldMap φ.hom).hom = e.toRingEquiv.toRingHom :=
     congrArg CommRingCat.Hom.hom (functionFieldMap_ratMapOf 𝕜 σ.hom hσ)
   have hi : (functionFieldMap φ.symm.hom).hom = e.symm.toRingEquiv.toRingHom :=
@@ -1313,7 +1312,7 @@ private theorem exists_divisorClass_ne_zero {n : ℕ} (hn : 4 ≤ n) [Infinite �
 /- For `n ≥ 4` and an infinite field `𝕜`, some motivic cocycle with values in the free abelian
 group on birational types is nontrivial on some element of `Cr 𝕜 n`. -/
 private theorem exists_motivicCocycle_ne_one {n : ℕ} (hn : 4 ≤ n) [Infinite 𝕜] :
-    ∃ (c : MotivicCocycle 𝕜 (Multiplicative (FreeAbelianGroup (BirType 𝕜)))) (f : Cr 𝕜 n),
+    ∃ (c : MotivicCocycle 𝕜 (Multiplicative (FreeAddCommGroup (BirType 𝕜)))) (f : Cr 𝕜 n),
       c.toFun f.1 ≠ 1 := by
   obtain ⟨c, hc⟩ := exists_divisorCocycle 𝕜
   obtain ⟨f, hf⟩ := exists_divisorClass_ne_zero 𝕜 hn

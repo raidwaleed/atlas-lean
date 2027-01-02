@@ -15,6 +15,8 @@ In particular, the signal is zero throughout each run if the machine never halts
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
+- [Saturated linear activation](saturated-linear-activation.md)
 - [Halting of a single-tape machine](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
 ## Proof depends on

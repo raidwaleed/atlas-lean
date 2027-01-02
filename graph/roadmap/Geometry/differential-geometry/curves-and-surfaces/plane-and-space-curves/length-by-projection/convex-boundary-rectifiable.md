@@ -2,6 +2,10 @@
 
 If $K\subseteq\mathbb R^2$ is compact and convex with nonempty interior, then its boundary has finite length. Boundary length is measured along a once-around traversal as the supremum, over finite partitions of the traversal interval, of the sums of Euclidean distances between successive boundary points.
 
+## Expansion
+
+Since $K$ is bounded, it lies in a closed square $Q$. The boundary of $Q$ is a simple closed curve of finite length. By the estimate for a convex body inside a Jordan region, the boundary of $K$ is at most as long as that of $Q$.
+
 ## Depends on
 
 - [Convex set](../../../../convex-geometry/convex-set.md)

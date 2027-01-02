@@ -16,13 +16,9 @@ $$
 
 If $\lambda=0$, all the displayed tail probabilities are zero and the conditional law is not asserted.
 
-## Depends on
+## Proof sketch
 
-- [Balance distribution of the M/M/s queue](mms-balance-distribution.md): defines the probability law of $N$.
-
-## Proof depends on
-
-- [Balance distribution of the M/M/s queue](mms-balance-distribution.md): above the busy-server threshold, $\pi_{s+j}=\pi_s\rho^j$. The geometric series gives the tail, and summing the positive-index tails of the conditional law gives its mean.
+By the [balance distribution](mms-balance-distribution.md), above the busy-server threshold, $\pi_{s+j}=\pi_s\rho^j$. The geometric series gives the tail, and summing the positive-index tails of the conditional law gives its mean.
 
 ## Sources
 

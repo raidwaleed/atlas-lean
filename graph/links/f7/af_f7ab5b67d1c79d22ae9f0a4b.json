@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/fluid-mechanics/hydrodynamic-stability/rotating-flow-instability/radial-equation-of-a-swirling-flow-from-axisymmetric-mode-amplitudes.md"}], "id": "af_f7ab5b67d1c79d22ae9f0a4b", "object": [{"location": {"declaration": "FluidDynamics.HydrodynamicStability.axisymmetricSwirlMode_iff_exists_axisymmetricEulerMode"}}]}

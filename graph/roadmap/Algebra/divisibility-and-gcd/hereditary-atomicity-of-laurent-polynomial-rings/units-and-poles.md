@@ -26,12 +26,7 @@ on the zero. The condition is vacuous for nonzero constants.
 - [A polynomial relation for the indeterminate over a rational subfield](../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/polynomial-relation.md), in a coordinate with a pole at the chosen point.
 - [Integral elements via finite modules](../../../RingTheory/integral-extensions/krull-cohen-seidenberg-theory/integral-element-finite-module-criterion.md)
 - [Transitivity of integrality](../../../RingTheory/integral-extensions/integrality-transitive.md)
-
-## Expansion
-
-Treat a pole at infinity separately from a finite pole $a$, where the coordinate is
-$1/(x-a)$. Account for the coefficients of the monic relations and for descent of the
-inverse to $S$ itself.
+- [Partial fractions in an algebra where the factors are invertible](../../polynomials/partial-fraction-decomposition/partial-fractions-in-an-algebra.md), for expanding $1/f$ in the coordinates at the zeros of $f$.
 
 ## Sources
 

@@ -29,6 +29,16 @@ $$
 
 That is, the zero interaction potency reference coincides with Bliss independence applied to the two fitted Hill curves.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Write $y_1(x_1) = A/(1+A)$ and $y_2(x_2) = B/(1+B)$. Then
+
+$$y^{1 \leftarrow 2}_{\mathrm{ZIP}} = \frac{B}{1+B} + \frac{1}{1+B}\cdot\frac{A}{1+A} = \frac{B(1+A) + A}{(1+A)(1+B)} = \frac{A + B + AB}{(1+A)(1+B)},$$
+
+Which is symmetric in $A$ and $B$, hence equal to $y^{2 \leftarrow 1}_{\mathrm{ZIP}}$. Expanding the Bliss expression gives $\frac{A}{1+A} + \frac{B}{1+B} - \frac{AB}{(1+A)(1+B)} = \frac{A(1+B) + B(1+A) - AB}{(1+A)(1+B)} = \frac{A + B + AB}{(1+A)(1+B)}$, the same quantity. The model therefore sits between the two classical references: it is derived from a potency argument in the manner of dose addition, yet evaluates to probabilistic independence. Here $A,B\ge0$, so the formula is defined for every dose pair.
+
 ## Sources
 
 - B. Yadav, K. Wennerberg, T. Aittokallio and J. Tang, "Searching for drug synergy in complex dose–response landscapes using an interaction potency model", Computational and Structural Biotechnology Journal 13 (2015), 504–513, Section 2.2, Eqs. (12)–(16) and Appendix A1, <https://doi.org/10.1016/j.csbj.2015.09.001>, PMCID: PMC4759128 (not read; unverified). The extension to arbitrary real exponents is proved here.

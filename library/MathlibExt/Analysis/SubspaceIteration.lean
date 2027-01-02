@@ -209,7 +209,7 @@ private theorem exists_schur_eigenvector {n p : ℕ} (hp : p ≤ n)
     exact mul_eq_zero_of_right _ hz
   have hr : Module.End.HasEigenvalue (Matrix.toLinAlgEquiv' B) (B j j) := by
     rw [Module.End.hasEigenvalue_iff_isRoot_charpoly, show (Matrix.toLinAlgEquiv' B).charpoly =
-      B.charpoly from Matrix.charpoly_toLin' B, B.charpoly_of_isUpperTriangular htri,
+      B.charpoly from Matrix.charpoly_mulVecLin B, B.charpoly_of_isUpperTriangular htri,
       Polynomial.IsRoot.def, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp)
   obtain ⟨w, hw⟩ := hr.exists_hasEigenvector
@@ -288,7 +288,7 @@ private theorem simple_dimension {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (�
     (hstrict : ∀ a b : Fin n, a.val < m → a < b → ‖μ b‖ < ‖μ a‖) (a : Fin n) (ha : a.val < m) :
     Module.finrank ℂ (Module.End.maxGenEigenspace (Matrix.toLinAlgEquiv' A) (μ a)) = 1 := by
   classical
-  have hc : (Matrix.toLinAlgEquiv' A).charpoly = A.charpoly := Matrix.charpoly_toLin' A
+  have hc : (Matrix.toLinAlgEquiv' A).charpoly = A.charpoly := Matrix.charpoly_mulVecLin A
   rw [LinearMap.finrank_maxGenEigenspace_eq, hc, ← Polynomial.count_roots, ← hsp,
     Multiset.coe_count, List.count_ofFn]
   have he : Finset.univ.filter (fun b ↦ μ b = μ a) = {a} := by
@@ -336,7 +336,7 @@ private theorem scaled_residual {n m : ℕ} (A : Matrix (Fin n) (Fin n) ℂ) (μ
     have hv : f.HasEigenvalue ν := Module.End.HasUnifEigenvalue.lt (by simp)
       (show f.HasUnifEigenvalue ν ⊤ from fun h ↦ hz (by simpa [h] using hw))
     have hroot := (f.hasEigenvalue_iff_isRoot_charpoly ν).mp hv
-    rw [show f.charpoly = A.charpoly from Matrix.charpoly_toLin' A] at hroot
+    rw [show f.charpoly = A.charpoly from Matrix.charpoly_mulVecLin A] at hroot
     have hm := (Polynomial.mem_roots A.charpoly_monic.ne_zero).mpr hroot
     rw [← hsp, Multiset.mem_coe, List.mem_ofFn'] at hm
     obtain ⟨r, rfl⟩ := hm
@@ -378,6 +378,7 @@ private theorem projected_lift {n m : ℕ} (hm : m < n) (A : Matrix (Fin n) (Fin
     exact hd ▸ S.smul_mem d (subset_span ⟨t, rfl⟩)
   have heq : LinearMap.range ((P * X).mulVecLin) = S := by
     apply Submodule.eq_of_le_of_finrank_le him
+    simp only [Matrix.finrank_range_mulVecLin]
     change Module.finrank ℂ S ≤ (P * X).rank
     rw [show (P * X).rank = p from hrank p hp]
     have hb : Module.finrank ℂ S ≤ Fintype.card (Fin p) :=

@@ -25,9 +25,8 @@ with $\sum_i n_i=600$ and $p_i=n_i/600$ for each $i$.
 
 - [Standard simplex](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/convexity-constrained-optimization-and-stability/simplex.md) for the frequency vectors $p$.
 - [Population gene diversity](../inbreeding-and-regular-systems-of-mating/gene-diversity-in-samples-of-relatives/population-gene-diversity.md) for $H$.
-- [Positive support](../../systems-biology/metabolic-networks/elementary-flux-modes/positive-support.md) for the set of alleles with $p_i>0$.
-- [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md) for $A$, the size of that support.
-- [Indicator function](../../../Algebra/algebraic-identities/indicator-one.md) for $R$: does allele $1$ belong to the support?
+- [Allelic richness of a frequency vector](allelic-richness.md) for $A(p)$.
+- [Retention of a specified allele](retention-of-a-specified-allele.md) for $R(p)=R_1(p)$, with the label fixed at the reference snapshot.
 
 ## Proof depends on
 

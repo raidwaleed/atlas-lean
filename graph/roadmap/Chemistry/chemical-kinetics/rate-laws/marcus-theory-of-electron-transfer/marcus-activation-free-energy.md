@@ -1,37 +1,30 @@
 # Marcus activation free energy
 
-In the two-parabola model the free-energy curves cross at a single configuration, and the activation free energy measured from the donor minimum is $\Delta G^\ddagger=(\Delta G^\circ+\lambda)^2/(4\lambda)$.
+Consider the Marcus two-parabola model with curvature $k > 0$, distinct centres $d_D, d_A \in \mathbb{R}$ and standard free energy change $\Delta G^\circ \in \mathbb{R}$. Let $G_D$ be the [donor free energy](marcus-donor-free-energy.md), $\lambda = \tfrac12 k(d_D - d_A)^2 > 0$ the [reorganization energy](marcus-reorganization-energy.md) and
 
-In the Marcus two-parabola model with [reorganization energy](marcus-reorganization-energy.md)
-$\lambda>0$, the equation $G_D(q)=G_A(q)$ for the [donor](marcus-donor-free-energy.md) and
-[acceptor](marcus-acceptor-free-energy.md) free energies has exactly one solution,
+$$
+d_C = \frac{d_D + d_A}{2} + \frac{\Delta G^\circ}{k(d_A - d_D)}
+$$
 
-$$d_C=\frac{\Delta G^\circ}{2\lambda}(d_A-d_D)+\frac{d_A+d_D}{2},$$
+the [crossing point of the two free-energy curves](marcus-free-energy-crossing.md). The *activation free energy* is $\Delta G^\ddagger = G_D(d_C) - G_D(d_D)$, the height of the crossing above the donor minimum. Then
 
-and the activation free energy $\Delta G^\ddagger=G_D(d_C)-G_D(d_D)$ is
+$$
+\Delta G^\ddagger = \frac{(\Delta G^\circ + \lambda)^2}{4\lambda}.
+$$
 
-$$\Delta G^\ddagger=\frac{(\Delta G^\circ+\lambda)^2}{4\lambda}=\frac\lambda4\Big(1+\frac{\Delta G^\circ}{\lambda}\Big)^2 .$$
+## Remarks
 
-Thus $\Delta G^\ddagger\ge0$, with $\Delta G^\ddagger=0$ exactly when $-\Delta G^\circ=\lambda$; for a self-exchange
-reaction ($\Delta G^\circ=0$) $\Delta G^\ddagger=\lambda/4$.
+The source's claims beyond the statement above. Another form is $\Delta G^\ddagger = \frac{\lambda}{4}\bigl(1 + \frac{\Delta G^\circ}{\lambda}\bigr)^2$. So $\Delta G^\ddagger \ge 0$, with $\Delta G^\ddagger = 0$ exactly when $-\Delta G^\circ = \lambda$. For a self-exchange reaction, with $\Delta G^\circ = 0$, one has $\Delta G^\ddagger = \lambda/4$.
+
+With electrostatic work terms $w^r, w^p$ for bimolecular reactions, $\Delta G^\circ$ is replaced by $\Delta G^\circ + w^p - w^r$, and $w^r$ is added to the barrier (Bertini et al., Eqs. 6.17–6.18).
+
+## Proof sketch
+
+Since $k(d_A - d_D)^2 = 2\lambda$, one has $d_C - d_D = \frac{d_A - d_D}{2} + \frac{\Delta G^\circ}{k(d_A - d_D)} = (d_A - d_D)\,\frac{\Delta G^\circ + \lambda}{2\lambda}$. So $\Delta G^\ddagger = \tfrac12 k(d_C - d_D)^2 = \lambda\,\frac{(\Delta G^\circ + \lambda)^2}{4\lambda^2}$ (Tokmakoff, Eq. 19.4.5).
 
 ## Context
 
-Graduate physical chemistry; the central formula of Marcus theory. With electrostatic work terms $w^r,w^p$ for bimolecular reactions, $\Delta G^\circ$ is replaced by $\Delta G^\circ+w^p-w^r$ and $w^r$ is added to the barrier.
-
-## Depends on
-
-- [Donor free energy in the Marcus model](marcus-donor-free-energy.md)
-- [Acceptor free energy in the Marcus model](marcus-acceptor-free-energy.md)
-- [Marcus reorganization energy](marcus-reorganization-energy.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-$G_A-G_D=\tfrac12m\omega_0^2[(d_A^2-d_D^2)-2q(d_A-d_D)]+\Delta G^\circ$ is affine in $q$ with nonzero slope, so it has one zero; solving and using $\lambda=\tfrac12m\omega_0^2(d_A-d_D)^2$ gives $d_C$ (Tokmakoff Eq. 19.4.4). Then $d_C-d_D=(d_A-d_D)(\Delta G^\circ+\lambda)/(2\lambda)$ and $\Delta G^\ddagger=\lambda(\Delta G^\circ+\lambda)^2/(4\lambda^2)$ (Eq. 19.4.5).
+Graduate physical chemistry; the central formula of Marcus theory.
 
 ## Sources
 

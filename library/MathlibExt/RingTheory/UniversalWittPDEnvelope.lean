@@ -81,8 +81,7 @@ private def expressionRing (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [Cha
   neg_mem' := by rintro _ ⟨a, rfl⟩; exact ⟨.neg a, rfl⟩
 
 private instance smallExpressionRing : Small.{0} (expressionRing p R) :=
-  small_of_surjective (f := fun t : Expr (WittRing p R) ↦
-    (⟨eval t, t, rfl⟩ : expressionRing p R)) (by rintro ⟨_, t, rfl⟩; exact ⟨t, rfl⟩)
+  inferInstanceAs (Small.{0} (Set.range (eval (p := p) (R := R))))
 
 private abbrev Hull (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p] :=
   Shrink.{0} (expressionRing p R)
@@ -94,34 +93,19 @@ private def coord (B : PDAlgebra p R) : Hull p R →+* B.ring :=
 private theorem coord_ext {x y : Hull p R} (h : ∀ B, coord B x = coord B y) : x = y :=
   (Shrink.ringEquiv (expressionRing p R)).injective (Subtype.ext (funext h))
 
-private def represent (t : Expr (WittRing p R)) : Hull p R :=
-  (Shrink.ringEquiv (expressionRing p R)).symm ⟨eval t, t, rfl⟩
+/-- For every element $v$ of the subring of evaluated expressions and every PD algebra $B$, the
+$B$-coordinate of the hull element corresponding to $v$ is the value of $v$ at $B$. -/
+private theorem coord_symm (v : expressionRing p R) (B : PDAlgebra p R) :
+    coord B ((Shrink.ringEquiv (expressionRing p R)).symm v) = v.val B :=
+  congrArg (fun u : expressionRing p R ↦ u.val B)
+    ((Shrink.ringEquiv (expressionRing p R)).apply_symm_apply v)
 
-private theorem coord_represent (t : Expr (WittRing p R)) (B : PDAlgebra p R) :
-    coord B (represent t) = eval t B :=
-  congrArg (fun v : expressionRing p R ↦ v.val B)
-    ((Shrink.ringEquiv (expressionRing p R)).apply_symm_apply _)
-
-private theorem represented (x : Hull p R) : ∃ t, represent t = x := by
-  let e := Shrink.ringEquiv (expressionRing p R)
-  obtain ⟨t, ht⟩ := (e x).property
-  exact ⟨t, coord_ext fun B ↦ (coord_represent t B).trans (congrFun ht B)⟩
-
-private def coefficients : WittRing p R →+* Hull p R where
-  toFun w := represent (.scalar w)
-  map_zero' := coord_ext fun B ↦ (coord_represent _ B).trans
-    ((map_zero B.scalars).trans (map_zero (coord B)).symm)
-  map_one' := coord_ext fun B ↦ (coord_represent _ B).trans
-    ((map_one B.scalars).trans (map_one (coord B)).symm)
-  map_add' x y := by
-    apply coord_ext; intro B
-    simp only [map_add, coord_represent, eval]
-  map_mul' x y := by
-    apply coord_ext; intro B
-    simp only [map_mul, coord_represent, eval]
+private def coefficients : WittRing p R →+* Hull p R :=
+  (Shrink.ringEquiv (expressionRing p R)).symm.toRingHom.comp
+    ((RingHom.pi fun B ↦ B.scalars).codRestrict _ fun w ↦ ⟨.scalar w, rfl⟩)
 
 private theorem coord_coeff (B : PDAlgebra p R) (w : WittRing p R) :
-    coord B (coefficients w) = B.scalars w := coord_represent (.scalar w) B
+    coord B (coefficients w) = B.scalars w := coord_symm _ B
 
 private def hullIdeal : Ideal (Hull p R) where
   carrier := {x | ∀ B, coord B x ∈ B.ideal}
@@ -130,30 +114,17 @@ private def hullIdeal : Ideal (Hull p R) where
   smul_mem' a x hx B := by rw [smul_eq_mul, map_mul]; exact B.ideal.mul_mem_left _ (hx B)
 
 private def hullPower (n : ℕ) (x : Hull p R) : Hull p R :=
-  represent (.divided n (represented x).choose)
+  (Shrink.ringEquiv (expressionRing p R)).symm ⟨powerFamily n fun B ↦ coord B x, by
+    obtain ⟨t, ht⟩ := (Shrink.ringEquiv (expressionRing p R) x).property
+    exact ⟨.divided n t, congrArg (powerFamily n) ht⟩⟩
 
 private theorem coord_power (n : ℕ) {x : Hull p R} (hx : x ∈ hullIdeal) (B : PDAlgebra p R) :
-    coord B (hullPower n x) = B.dividedPowers.dpow n (coord B x) := by
-  have he (D : PDAlgebra p R) : eval (represented x).choose D = coord D x := by
-    rw [← coord_represent, (represented x).choose_spec]
-  have hm D := (he D).symm ▸ hx D
-  change coord B (represent (.divided n (represented x).choose)) = _
-  rw [coord_represent]
-  change powerFamily n (eval (represented x).choose) B = _
-  delta powerFamily
-  simp only [ite_eq_left hm, he]
+    coord B (hullPower n x) = B.dividedPowers.dpow n (coord B x) :=
+  (coord_symm _ B).trans (congrFun (ite_eq_left hx) B)
 
-private theorem power_null (n : ℕ) {x : Hull p R} (hx : x ∉ hullIdeal) : hullPower n x = 0 := by
-  have hm : ¬ ∀ D, eval (represented x).choose D ∈ D.ideal := by
-    intro h; apply hx; intro D
-    rw [← (represented x).choose_spec, coord_represent]
-    exact h D
-  apply coord_ext; intro B
-  change coord B (represent (.divided n (represented x).choose)) = _
-  rw [coord_represent, map_zero]
-  change powerFamily n (eval (represented x).choose) B = 0
-  delta powerFamily
-  simp only [ite_eq_right hm, Pi.zero_apply]
+private theorem power_null (n : ℕ) {x : Hull p R} (hx : x ∉ hullIdeal) : hullPower n x = 0 :=
+  coord_ext fun B ↦ (coord_symm _ B).trans
+    ((congrFun (ite_eq_right hx) B).trans (map_zero (coord B)).symm)
 
 private theorem power_mem {n : ℕ} (hn : n ≠ 0) {x : Hull p R} (hx : x ∈ hullIdeal) :
     hullPower n x ∈ hullIdeal := fun B ↦ by
@@ -166,19 +137,15 @@ private def hullDP : DividedPowers (hullIdeal (p := p) (R := R)) where
     ((B.dividedPowers.dpow_zero (hx B)).trans (map_one (coord B)).symm)
   dpow_one hx := coord_ext fun B ↦ (coord_power 1 hx B).trans (B.dividedPowers.dpow_one (hx B))
   dpow_mem hn hx := power_mem hn hx
-  dpow_add {n x y} hx hy := by
-    apply coord_ext; intro B
+  dpow_add {n x y} hx hy := coord_ext fun B ↦ by
     simp only [coord_power n (hullIdeal.add_mem hx hy), map_add, map_sum, map_mul,
       coord_power _ hx, coord_power _ hy, B.dividedPowers.dpow_add (hx B) (hy B)]
-  dpow_mul {n a x} hx := by
-    apply coord_ext; intro B
+  dpow_mul {n a x} hx := coord_ext fun B ↦ by
     simp only [coord_power n (hullIdeal.mul_mem_left a hx), map_mul, map_pow, coord_power _ hx,
       B.dividedPowers.dpow_mul (hx B)]
-  mul_dpow hx := by
-    apply coord_ext; intro B
+  mul_dpow hx := coord_ext fun B ↦ by
     simp only [map_mul, coord_power _ hx, map_natCast, B.dividedPowers.mul_dpow (hx B)]
-  dpow_comp hn hx := by
-    apply coord_ext; intro B
+  dpow_comp hn hx := coord_ext fun B ↦ by
     simp only [coord_power _ (power_mem hn hx), coord_power _ hx, map_mul, map_natCast,
       B.dividedPowers.dpow_comp hn (hx B)]
 
@@ -194,9 +161,7 @@ private def hullAlgebra : PDAlgebra p R where
         coefficients (padicScalars p R z) ∈ hullIdeal := by
       intro z hz B
       rw [coord_coeff]; exact B.padicCompatible.ideal_comp (Ideal.mem_map_of_mem _ hz)
-    refine ⟨Ideal.map_le_iff_le_comap.mpr hm, ?_⟩
-    intro n z hz
-    apply coord_ext; intro B
+    refine ⟨Ideal.map_le_iff_le_comap.mpr hm, fun {n} z hz ↦ coord_ext fun B ↦ ?_⟩
     change coord B (hullPower n (coefficients _)) = coord B (coefficients _)
     rw [coord_power _ (hm z hz), coord_coeff, coord_coeff]
     exact B.padicCompatible.dpow_comp z hz
@@ -210,11 +175,10 @@ private def projection (B : PDAlgebra p R) : PDHom hullAlgebra B where
 private theorem projection_unique (B : PDAlgebra p R) (f : PDHom hullAlgebra B) :
     f = projection B := by
   apply PDHom.ext; apply RingHom.ext; intro x
-  obtain ⟨t, rfl⟩ := represented x
-  have h : eval t hullAlgebra = represent t := by
-    apply coord_ext; intro D
-    exact (natural t (projection D)).trans (coord_represent t D).symm
-  exact (congrArg f.hom h.symm).trans ((natural t f).trans (coord_represent t B).symm)
+  obtain ⟨t, ht⟩ := (Shrink.ringEquiv (expressionRing p R) x).property
+  have h : eval t hullAlgebra = x := coord_ext fun D ↦
+    (natural t (projection D)).trans (congrFun ht D)
+  exact (congrArg f.hom h.symm).trans ((natural t f).trans (congrFun ht B))
 
 private def envelope : UniversalEnvelope p R :=
   ⟨hullAlgebra, IsInitial.ofUniqueHom projection projection_unique⟩

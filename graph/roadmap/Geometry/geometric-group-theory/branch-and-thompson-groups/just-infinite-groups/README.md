@@ -3,7 +3,7 @@
 The pages introduce just infinite and hereditarily just infinite groups and consider torsion, linearity, intermediate growth and branch actions.
 
 - [Just infinite groups (used in the heredity questions)](is-just-infinite.md)
-- [Residually finite groups](is-residually-finite.md)
+- [Residually finite groups, defined element by element](is-residually-finite.md)
 - [Hereditarily just infinite groups](is-hereditarily-just-infinite.md)
 - [Kourovka 15.18(a): hereditarily just infinite torsion groups](fg-hereditarily-just-infinite-torsion-gr.md)
 - [Kourovka 15.18(b): linearity of hereditarily just infinite groups](fg-hereditarily-just-infinite-is-linear.md)

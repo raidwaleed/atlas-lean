@@ -5,6 +5,8 @@ Shor's order-finding algorithm and reduction of factoring: outcome distributions
 - [Shor's order-finding algorithm](shor-s-order-finding-algorithm/README.md)
 - [Shor's reduction of factoring to order finding](shor-s-reduction-of-factoring-to-order-finding/README.md)
 - [Approximate quantum Fourier transform with Gaussian-rational gates](approximate-qft-with-gaussian-rational-gates.md)
+- [Reversible simulation with explicit gate and ancilla counts](reversible-simulation-with-explicit-gate-and-ancilla-counts.md)
+- [Gate and ancilla counts for a clean comparator with a constant](clean-comparator-gate-and-ancilla-counts.md)
 - [Clean reversible comparator with a constant](clean-comparator-with-a-constant.md)
 - [Reversible modular adder](reversible-modular-adder.md)
 - [Reversible modular multiplication by a constant unit](reversible-modular-multiplication-by-a-constant-unit.md)

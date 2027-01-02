@@ -37,7 +37,7 @@ from above, and those with $K-m$ odd increase strictly to it from below.
 ## Expansion
 
 The bounds use parity relative to $m$, even when the decreasing tail starts
-at an odd offset. The [exact sampler](exact-sampling-of-the-mutation-line-count.md)
+at an odd offset. The [exact sampler](almost-sure-termination-and-law-of-a-single-uniform-line-count-sampler.md)
 uses the two parities to test a cumulative probability.
 
 For exact inversion, establish the cumulative brackets of equation (9) by adding the individual parity bounds through each nonnegative integer M, allowing a separate starting truncation for each line count. Justify the stopping and output rules of Algorithm 2: the cumulative probabilities tend to one, a uniform draw almost surely equals none of the countably many cumulative probabilities, and the converging brackets therefore certify the first crossing after finitely many coefficient evaluations almost surely.

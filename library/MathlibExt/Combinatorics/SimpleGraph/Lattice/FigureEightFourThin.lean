@@ -79,18 +79,8 @@ theorem wpc_fig8_support_locus (p : Site 2) (hp : p ∈ wpc_fig8.support) :
       (p 1 = 0 ∧ 0 ≤ p 0 ∧ p 0 ≤ 2) ∨ (p 0 = 2 ∧ 0 ≤ p 1 ∧ p 1 ≤ 2) ∨
       (p 1 = 2 ∧ 2 ≤ p 0 ∧ p 0 ≤ 4) ∨ (p 0 = 4 ∧ 2 ≤ p 1 ∧ p 1 ≤ 4) ∨
       (p 1 = 4 ∧ 2 ≤ p 0 ∧ p 0 ≤ 4) ∨ (p 0 = 2 ∧ 2 ≤ p 1 ∧ p 1 ≤ 4) := by
-  unfold wpc_fig8 at hp
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse] at hp
-  rcases hp with (h|h|h|h)|h|h|h|h
-  · obtain ⟨a, b, c⟩ := jec_hsegRight_support 2 0 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_vsegUp_support 0 0 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_hsegRight_support 0 0 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_vsegUp_support 2 0 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_hsegRight_support 2 2 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_vsegUp_support 4 2 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_hsegRight_support 4 2 2 h; push_cast at *; omega
-  · obtain ⟨a, b, c⟩ := jec_vsegUp_support 2 2 2 h; push_cast at *; omega
+  revert p
+  decide +kernel
 
 theorem wpc_fig8_off_11 : (![1, 1] : Site 2) ∉ wpc_fig8.support := by
   intro h; have := wpc_fig8_support_locus _ h
@@ -120,27 +110,8 @@ theorem wpc_support_cells (p : Site 2) (hp : p ∈ wpc_fig8.support) :
     p = (![2,1]:Site 2) ∨ p = (![0,2]:Site 2) ∨ p = (![1,2]:Site 2) ∨ p = (![2,2]:Site 2) ∨
     p = (![3,2]:Site 2) ∨ p = (![4,2]:Site 2) ∨ p = (![2,3]:Site 2) ∨ p = (![4,3]:Site 2) ∨
     p = (![2,4]:Site 2) ∨ p = (![3,4]:Site 2) ∨ p = (![4,4]:Site 2) := by
-  have toCell : ∀ a b : ℤ, p 0 = a → p 1 = b → p = (![a, b] : Site 2) := by
-    intro a b h0 h1; ext i; fin_cases i <;> simp [h0, h1]
-  -- Each of the eight segments has three sites: split on its free coordinate.
-  rcases wpc_fig8_support_locus p hp with ⟨h1, ha, hb⟩ | ⟨h0, ha, hb⟩ | ⟨h1, ha, hb⟩ |
-      ⟨h0, ha, hb⟩ | ⟨h1, ha, hb⟩ | ⟨h0, ha, hb⟩ | ⟨h1, ha, hb⟩ | ⟨h0, ha, hb⟩
-  · rcases (show p 0 = 0 ∨ p 0 = 1 ∨ p 0 = 2 by omega) with h0 | h0 | h0 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 1 = 0 ∨ p 1 = 1 ∨ p 1 = 2 by omega) with h1 | h1 | h1 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 0 = 0 ∨ p 0 = 1 ∨ p 0 = 2 by omega) with h0 | h0 | h0 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 1 = 0 ∨ p 1 = 1 ∨ p 1 = 2 by omega) with h1 | h1 | h1 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 0 = 2 ∨ p 0 = 3 ∨ p 0 = 4 by omega) with h0 | h0 | h0 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 1 = 2 ∨ p 1 = 3 ∨ p 1 = 4 by omega) with h1 | h1 | h1 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 0 = 2 ∨ p 0 = 3 ∨ p 0 = 4 by omega) with h0 | h0 | h0 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
-  · rcases (show p 1 = 2 ∨ p 1 = 3 ∨ p 1 = 4 by omega) with h1 | h1 | h1 <;>
-      rw [toCell _ _ h0 h1] <;> simp only [true_or, or_true]
+  revert p
+  decide +kernel
 
 /-- The sixteen unit edges of the two square boundaries are edges of the figure-eight walk. -/
 theorem wpc_edges_mem : ∀ e : Sym2 (Site 2),
@@ -153,41 +124,7 @@ theorem wpc_edges_mem : ∀ e : Sym2 (Site 2),
      e = s((![2,4]:Site 2),(![3,4]:Site 2)) ∨ e = s((![3,4]:Site 2),(![4,4]:Site 2)) ∨
      e = s((![2,2]:Site 2),(![2,3]:Site 2)) ∨ e = s((![2,3]:Site 2),(![2,4]:Site 2))) →
     e ∈ wpc_fig8.edges := by
-  rintro e (h|h|h|h|h|h|h|h|h|h|h|h|h|h|h|h) <;> subst h <;> unfold wpc_fig8 <;>
-    simp only [SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_copy,
-      SimpleGraph.Walk.edges_reverse, List.mem_append, List.mem_reverse]
-  · left; left
-    have := ksd_hsegRight_edge_mem' 2 0 2 0 (by norm_num) (by norm_num); simpa using this
-  · left; left
-    have := ksd_hsegRight_edge_mem' 2 0 2 1 (by norm_num) (by norm_num); simpa using this
-  · left; right; left
-    have := ksd_vsegUp_edge_mem' 0 0 2 0 (by norm_num) (by norm_num); simpa using this
-  · left; right; left
-    have := ksd_vsegUp_edge_mem' 0 0 2 1 (by norm_num) (by norm_num); simpa using this
-  · left; right; right; left
-    have := ksd_hsegRight_edge_mem' 0 0 2 0 (by norm_num) (by norm_num); simpa using this
-  · left; right; right; left
-    have := ksd_hsegRight_edge_mem' 0 0 2 1 (by norm_num) (by norm_num); simpa using this
-  · left; right; right; right
-    have := ksd_vsegUp_edge_mem' 2 0 2 0 (by norm_num) (by norm_num); simpa using this
-  · left; right; right; right
-    have := ksd_vsegUp_edge_mem' 2 0 2 1 (by norm_num) (by norm_num); simpa using this
-  · right; left
-    have := ksd_hsegRight_edge_mem' 2 2 2 2 (by norm_num) (by norm_num); simpa using this
-  · right; left
-    have := ksd_hsegRight_edge_mem' 2 2 2 3 (by norm_num) (by norm_num); simpa using this
-  · right; right; left
-    have := ksd_vsegUp_edge_mem' 4 2 2 2 (by norm_num) (by norm_num); simpa using this
-  · right; right; left
-    have := ksd_vsegUp_edge_mem' 4 2 2 3 (by norm_num) (by norm_num); simpa using this
-  · right; right; right; left
-    have := ksd_hsegRight_edge_mem' 4 2 2 2 (by norm_num) (by norm_num); simpa using this
-  · right; right; right; left
-    have := ksd_hsegRight_edge_mem' 4 2 2 3 (by norm_num) (by norm_num); simpa using this
-  · right; right; right; right
-    have := ksd_vsegUp_edge_mem' 2 2 2 2 (by norm_num) (by norm_num); simpa using this
-  · right; right; right; right
-    have := ksd_vsegUp_edge_mem' 2 2 2 3 (by norm_num) (by norm_num); simpa using this
+  rintro _ (rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl) <;> decide +kernel
 
 /-- The figure-eight walk is four-thin: any two adjacent sites of the walk are joined by a walk
 edge. -/
@@ -204,31 +141,19 @@ theorem wpc_fig8_fourThin : mci_FourThin wpc_fig8 := by
 
 theorem wpc_on_Arow0 (c : ℤ) (h1 : 0 ≤ c) (h2 : c ≤ 2) :
     (![c, 0] : Site 2) ∈ wpc_fig8.support := by
-  unfold wpc_fig8
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  left; right; right; left; exact sdc_hsegRight_mem' 0 0 2 c h1 h2
+  interval_cases c <;> decide +kernel
 
 theorem wpc_on_Arow2 (c : ℤ) (h1 : 0 ≤ c) (h2 : c ≤ 2) :
     (![c, 2] : Site 2) ∈ wpc_fig8.support := by
-  unfold wpc_fig8
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  left; left; exact sdc_hsegRight_mem' 2 0 2 c h1 h2
+  interval_cases c <;> decide +kernel
 
 theorem wpc_on_Acol0 (r : ℤ) (h1 : 0 ≤ r) (h2 : r ≤ 2) :
     (![0, r] : Site 2) ∈ wpc_fig8.support := by
-  unfold wpc_fig8
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  left; right; left; exact sdc_vsegUp_mem' 0 0 2 r h1 h2
+  interval_cases r <;> decide +kernel
 
 theorem wpc_on_Acol2 (r : ℤ) (h1 : 0 ≤ r) (h2 : r ≤ 2) :
     (![2, r] : Site 2) ∈ wpc_fig8.support := by
-  unfold wpc_fig8
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  left; right; right; right; exact sdc_vsegUp_mem' 2 0 2 r h1 h2
+  interval_cases r <;> decide +kernel
 
 /-- The singleton `{(1, 1)}` is king-saturated for the figure-eight walk: all eight king neighbors
 of `(1, 1)` lie on the walk. -/

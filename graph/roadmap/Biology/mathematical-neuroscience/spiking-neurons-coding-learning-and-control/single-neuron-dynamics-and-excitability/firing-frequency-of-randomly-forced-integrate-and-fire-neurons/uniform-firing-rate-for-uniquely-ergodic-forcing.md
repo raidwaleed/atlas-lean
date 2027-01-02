@@ -1,6 +1,6 @@
 # Uniform firing rate for uniquely ergodic forcing
 
-This page concerns an integrate-and-fire model of a pacemaker neuron whose voltage law $F$ is continuous, non-negative and positive at the reset and firing potentials, driven by a uniquely ergodic flow on a compact metric space, such as quasiperiodic input. It asks whether the long-run spike timing holds from every initial condition, not only from almost every one, and whether it holds uniformly.
+This page concerns an integrate-and-fire model of a pacemaker neuron whose voltage law $F$ is continuous, non-negative and positive at the reset and firing potentials, driven by a uniquely ergodic flow on a compact metric space, such as quasiperiodic input. It asks whether the long-run spike timing holds for every initial state of the forcing, not only for almost every one, and whether it holds uniformly.
 
 **Model.** The membrane potential $V(t)$ of a pacemaker neuron stays between a lower threshold $V_l$ and an upper (firing) threshold $V_u$, normalized to the unit interval; between spikes
 
@@ -8,9 +8,9 @@ $$\dot V(t) = F\big(\theta_0\cdot t,\, V(t)\big), \qquad V(t^+) = V_r \ \text{ w
 
 with rest potential $V_r \in [V_l, V_u)$, where $t^+$ is the right-hand limit. The forcing is driven by a continuous measure-preserving flow $\omega$ on a probability space $(\Theta, \mathcal{B}, \mu)$, written $\theta \mapsto \theta\cdot t$, and $\theta_0 \in \Theta$ is the initial state of the forcing, so the dynamics is a random dynamical system (RDS); $F: \Theta \times \mathbb{R} \to \mathbb{R}$ is bounded on $\Theta \times [0,1]$, uniformly Lipschitz in $V$ (there is $L > 0$ with $|F(\theta,V) - F(\theta,V')| \le L|V - V'|$ for all $\theta$, $V$, $V'$), and satisfies $F(\theta, V_l) \ge 0$. Identifying $[V_l, V_u)$ with the circle $\mathbb{R}/\mathbb{Z}$ makes the neuron a randomly forced circle flow; let $x_0$ be the initial potential and $t_n$ the time of the $n$-th spike from $(\theta_0, x_0)$. A flow on a compact metric space is uniquely ergodic if it has exactly one invariant probability measure; then $\mu$ is that measure and $(\Theta, \mathcal{B}, \mu, \omega)$ is ergodic.
 
-Let $N(t)$ be the number of spikes up to time $t$ from $(\theta_0, x_0)$, with $t_n = \infty$ when fewer than $n$ spikes occur. Write $\hat V_t(\theta, x)$ for the lift of the potential flow to $\mathbb{R}$ that adds $1$ at each spike, so that $N(t)$ is the number of integers in $[x_0, \hat V_t(\theta_0, x_0)]$.
+Let $N(t)$ be the number of spikes up to time $t$ from $(\theta_0, x_0)$, with $t_n = \infty$ when fewer than $n$ spikes occur. Write $\hat V_t(\theta, x)$ for the lift of the potential flow to $\mathbb{R}$ that adds $1$ at each spike, so that $N(t)$ is the number of integers in $(x_0, \hat V_t(\theta_0, x_0)]$, where at a spike time $\hat V_t$ takes its value after the reset.
 
-**Theorem.** Suppose $F \ge 0$ and $F(\theta, V_r) > 0$ for all $\theta \in \Theta$. If moreover $\Theta$ is a compact metric space, $F$ is continuous, $F(\theta, V_u) > 0$ for all $\theta$ and $\omega$ is uniquely ergodic, then there is $\rho \ge 0$ such that $N(t)/t \to \rho$ as $t \to \infty$ uniformly over all $(\theta_0, x_0) \in \Theta \times [V_l, V_u)$; equivalently $t_n/n \to 1/\rho \in (0, \infty]$ for every initial condition.
+**Theorem.** Suppose $F \ge 0$ and $F(\theta, V_r) > 0$ for all $\theta \in \Theta$. If moreover $\Theta$ is a compact metric space, $F$ is continuous, $F(\theta, V_u) > 0$ for all $\theta$ and $\omega$ is uniquely ergodic, then there is $\rho \ge 0$ such that $N(t)/t \to \rho$ as $t \to \infty$ uniformly over all $(\theta_0, x_0) \in \Theta \times [V_r, V_u)$; in particular $t_n/n \to 1/\rho \in (0, \infty]$ for each of these initial conditions. Both limits also hold for every $(\theta_0, x_0)$ with $x_0 \in [V_l, V_r)$ from which the potential reaches $V_r$ in finite time, and the first is uniform over every set of such initial conditions on which this time is bounded. From any other $(\theta_0, x_0)$ with $x_0 \in [V_l, V_r)$ the neuron never fires, so $N(t) = 0$ for all $t$ and the firing rate is $0$, also when $\rho > 0$.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ The statement also uses unique ergodicity of a continuous flow on a compact metr
 
 ## Proof depends on
 
-- [Fibred rotation number of almost-monotone lifts](fibred-rotation-number-of-almost-monotone-lifts.md): the lift of the potential flow satisfies its hypotheses, and its rotation number is the firing rate.
+- [Fibred rotation number of almost-monotone lifts](fibred-rotation-number-of-almost-monotone-lifts.md): the lift of the potential flow on $[V_r, V_u)$, rescaled to the circle $\mathbb{R}/\mathbb{Z}$, satisfies its hypotheses, and its rotation number is the firing rate.
 
 ## Expansion
 

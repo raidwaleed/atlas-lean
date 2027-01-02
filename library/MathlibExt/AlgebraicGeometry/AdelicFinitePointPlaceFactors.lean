@@ -75,10 +75,10 @@ private theorem existsCompleteAbs (F L : Type) [NormedField F] [CompleteSpace F]
       · rw [NormedDivisionRing.norm_eq_one_iff_ne_zero_of_discrete.mpr ha]
         apply AbsoluteValue.trivial_apply
         simpa only [map_zero] using (algebraMap F L).injective.ne ha
-  · let f := (gelfandRadiusNorm F L).toMulAlgebraNorm (isPowMul_gelfandRadiusNorm F L)
+  · let f := (gelfandRadiusAlgNorm F L).toMulAlgebraNorm (isPowMul_gelfandRadiusAlgNorm F L)
     let w := f.toMulRingNorm.toAbsoluteValue
     have h (a : F) : w (algebraMap F L a) = ‖a‖ := by
-      change gelfandRadiusNorm F L (algebraMap F L a) = ‖a‖
+      change gelfandRadiusAlgNorm F L (algebraMap F L a) = ‖a‖
       simp
     refine ⟨w, ?_, h⟩
     let := w.toNormedField

@@ -9,16 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFixedKDefs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsFixedKMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Flatten
 
 /-!
 # MAXIMUM LENGTH-BOUNDED DISJOINT PATHS with fixed `K ≥ 5` belongs to NP
@@ -30,307 +24,184 @@ undirected edge list, and checks the bound on the number of edges in each path.
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFixedK
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open MaximumLengthBoundedDisjointPaths
-open MaximumFixedLengthDisjointPathsFixedK (flatten_decode)
-open Cslib.Complexity.PolynomialEncoding FrameLoop FrameCount StreamScan
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open DecodedInputTests
-open MathlibExt.Combinatorics.SimpleGraph.MengerVertexWanted
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Rows := List (List ℕ)
 
-private def adjacent (E : Edges) (a b : ℕ) : Prop := (a, b) ∈ E ∨ (b, a) ∈ E
+/-! ### The check on decoded lists -/
 
-private def rowOk (K : ℕ) (E : Edges) (s t : ℕ) (r : List ℕ) : Prop :=
-  r.length < K ∧ (s :: (r ++ [t])).IsChain (adjacent E)
+-- Zipping a row with a copy offset by one vertex gives the pairs of consecutive vertices, as in the
+-- private `Check` of `CSLibExt.Complexity.NPComplete.MaximumFixedLengthDisjointPathsFixedKMemNP`.
+-- The rows must be distinct because the flattened list cannot show a repeated empty row.
+private def check (K : ℕ) (z : FixedBoundInstance × Rows) : Prop :=
+  WellFormed (withBound z.1 K) ∧ z.2.length = z.1.2.2.2.2 ∧ z.2.Nodup ∧ z.2.flatten.Nodup ∧
+    ∀ r ∈ z.2, r.length < K ∧ z.1.2.2.1 ∉ r ∧ z.1.2.2.2.1 ∉ r ∧
+      ∀ e ∈ (z.1.2.2.1 :: r).zip (r ++ [z.1.2.2.2.1]), e ∈ z.1.2.1 ∨ (e.2, e.1) ∈ z.1.2.1
 
-private def rowsOk (K : ℕ) (E : Edges) (s t : ℕ) (C : Rows) : Prop :=
-  C.Nodup ∧ C.flatten.Nodup ∧ s ∉ C.flatten ∧ t ∉ C.flatten ∧ ∀ r ∈ C, rowOk K E s t r
+private instance instDecidableWellFormed (i : MaximumLengthBoundedDisjointPathsInstance) :
+    Decidable (WellFormed i) := by
+  unfold WellFormed
+  infer_instance
 
-/-! ### Verification on decoded lists -/
+private instance instDecidableCheck (K : ℕ) (z : FixedBoundInstance × Rows) :
+    Decidable (check K z) := by
+  unfold check
+  infer_instance
 
-private def check (K : ℕ) (i : FixedBoundInstance) (C : Rows) : Prop :=
-  WellFormed (withBound i K) ∧ C.length = i.2.2.2.2 ∧ rowsOk K i.2.1 i.2.2.1 i.2.2.2.1 C
+attribute [local fun_prop] PolyRaw.le PolyRaw.zip in
+private theorem polyCheck {K : ℕ} (hK : 0 < K) : PolyRaw fun z => decide (check K z) := by
+  simp only [check, Bool.decide_and]
+  simp only [WellFormed, hK, true_and, ← List.dedup_eq_self, ne_eq, Bool.decide_and,
+    Bool.decide_or, decide_not, List.decide_forall_mem]
+  fun_prop
 
--- Executable form of the same predicate for the verifier tests.
-private def verify (K : ℕ) (q : Bits × Bits) : Bool :=
-  (bitDecode (α := FixedBoundInstance) q.1).any fun i =>
-    (bitDecode (α := Rows) q.2).any fun C =>
-      @decide (check K i C) (by
-        letI decAdj : DecidableRel (adjacent i.2.1) := fun _ _ => by
-          unfold adjacent
-          infer_instance
-        unfold check WellFormed rowsOk rowOk
-        infer_instance)
+/-! ### From rows to paths and back -/
 
--- Count canonical frames, so different encodings of the same entry are counted together.
-private theorem checksNodup {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {l : α → List β} (hb : PolyCanonical β) (hl : Reads l) :
-    Checks (fun x => (l x).Nodup) := by
-  classical
-  obtain ⟨C, hc, ec⟩ := polyCanonical_list hb
-  obtain ⟨L, hL, eL⟩ := hl
-  refine ⟨_, (polyPair (hL.comp hc) (polyConst [true, true])).comp
-    (isPolyTime_countCheck false), fun h => ?_⟩
-  simp only [Function.comp_apply, ec _ _ (eL h), FrameRows.countCheck_bitEncode,
-    decide_eq_true_eq]
+variable {n s t J K : ℕ} {E : Edges}
 
-private theorem checkPoly {K : ℕ} (hK : 0 < K) :
-    Checks (fun z : FixedBoundInstance × Rows => check K z.1 z.2) := by
-  have z := Reads.self (α := FixedBoundInstance × Rows)
-  have n := z.fst.fst
-  have E := z.fst.snd.fst
-  have s := z.fst.snd.snd.fst
-  have t := z.fst.snd.snd.snd.fst
-  have J := z.fst.snd.snd.snd.snd
-  have C := z.snd
-  have flat : Reads (fun z : FixedBoundInstance × Rows => z.2.flatten) :=
-    ⟨_, polyAfterFrame.comp (show IsPolyTime unframeBits from polyBlocks _ _ _),
-      fun h => flatten_decode (decode_pair_fields h).2⟩
-  simp only [check, WellFormed, hK, true_and, rowsOk]
-  apply Checks.and
-  · refine Checks.and (Checks.and (checksNodup (polyCanonical_prod polyCanonical_nat
-      polyCanonical_nat) E) (Checks.all E ?_)) ?_
-    · have e := (Reads.self (α := (FixedBoundInstance × Rows) × ℕ × ℕ)).snd
-      exact (Checks.lt e.fst n.lift).and ((Checks.lt e.snd n.lift).and
-        ((Checks.eq e.fst e.snd).not.and (Checks.edge E.lift e.snd e.fst).not))
-    · exact (Checks.lt s n).and ((Checks.lt t n).and ((Checks.eq s t).not.and
-        ((Checks.lt (Reads.const 0) J).and ((Decoded.Test.le J n).and
-          (Decoded.Test.le (Reads.const K) n)))))
-  apply Checks.and (Checks.lengthEq C J)
-  -- The row test also excludes repeated empty rows, which flattening alone cannot see.
-  apply Checks.and (checksNodup (polyCanonical_list polyCanonical_nat) C)
-  apply Checks.and (checksNodup polyCanonical_nat flat)
-  apply Checks.and (Checks.mem s flat).not
-  apply Checks.and (Checks.mem t flat).not
-  apply Checks.all C
-  have r := (Reads.self (α := (FixedBoundInstance × Rows) × List ℕ)).snd
-  simp only [rowOk, ← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂]
-  apply Checks.and (Checks.lt (Decoded.Readable.len r) (Reads.const K))
-  exact BusRouting.Reads.zip (BusRouting.Reads.cons s.lift r) (BusRouting.Reads.snoc r t.lift)
-    (p := fun x => adjacent x.1.1.2.1)
-    ((Checks.edge E.lift.lift Reads.self.snd.fst Reads.self.snd.snd).or
-      (Checks.edge E.lift.lift Reads.self.snd.snd Reads.self.snd.fst))
+-- In a well-formed instance, let the consecutive entries of `s`, the row `r` and `t` be joined by
+-- listed edges. Then every entry of `r` is a vertex and an end of a listed edge.
+private theorem row_vertex (hw : WellFormed (n, E, s, t, J, K)) {r : List ℕ}
+    (h : ∀ e ∈ (s :: r).zip (r ++ [t]), e ∈ E ∨ (e.2, e.1) ∈ E) {a : ℕ} (ha : a ∈ r) :
+    a < n ∧ a ∈ E.map Prod.fst ++ E.map Prod.snd := by
+  have hm : a ∈ ((s :: r).zip (r ++ [t])).map Prod.snd := by
+    rw [List.map_snd_zip (by simp)]
+    exact List.mem_append_left _ ha
+  obtain ⟨e, he, rfl⟩ := List.mem_map.mp hm
+  rcases h e he with h | h
+  · exact ⟨(hw.1.2 _ h).2.1, List.mem_append_right _ (List.mem_map_of_mem h)⟩
+  · exact ⟨(hw.1.2 _ h).1, List.mem_append_left _ (List.mem_map_of_mem (f := Prod.fst) h)⟩
 
-private theorem rows_pairwise {C : Rows} (hC : C.flatten.Nodup) {i j : Fin C.length}
-    (hij : i ≠ j) : (C.get i).Disjoint (C.get j) := by
-  have h := (List.nodup_flatten.mp hC).2
-  rcases lt_or_gt_of_ne hij with hlt | hlt
-  · exact h.rel_get_of_lt hlt
-  · exact (h.rel_get_of_lt hlt).symm
+-- In a well-formed instance, some path from `s` to `t` has exactly the internal vertices `r`, in
+-- this order, if and only if the entries of `r` are distinct and differ from `s` and `t`, and
+-- listed edges join the consecutive entries of `s`, `r` and `t`.
+private theorem exists_path_iff (hw : WellFormed (n, E, s, t, J, K)) {r : List ℕ} :
+    (∃ p : (Graph (n, E, s, t, J, K)).Path ⟨s, hw.2.1⟩ ⟨t, hw.2.2.1⟩,
+      p.val.support.map Fin.val = s :: (r ++ [t])) ↔
+    r.Nodup ∧ s ∉ r ∧ t ∉ r ∧ ∀ e ∈ (s :: r).zip (r ++ [t]), e ∈ E ∨ (e.2, e.1) ∈ E := by
+  have key : (s :: (r ++ [t])).Nodup ∧
+      (s :: (r ++ [t])).IsChain (fun a b => (a, b) ∈ E ∨ (b, a) ∈ E) ↔
+      r.Nodup ∧ s ∉ r ∧ t ∉ r ∧ ∀ e ∈ (s :: r).zip (r ++ [t]), e ∈ E ∨ (e.2, e.1) ∈ E := by
+    have := hw.2.2.2.1
+    rw [← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
+    grind
+  constructor
+  · rintro ⟨p, hp⟩
+    exact key.mp (hp ▸ ⟨p.2.support_nodup.map Fin.val_injective,
+      List.isChain_map_of_isChain Fin.val (fun _ _ h => h.2) p.val.isChain_adj_support⟩)
+  · intro hr
+    obtain ⟨hn, h⟩ := key.mpr hr
+    lift r to List (Fin n) using fun a ha => (row_vertex hw hr.2.2.2 ha).1
+    let l : List (Fin n) := ⟨s, hw.2.1⟩ :: (r ++ [⟨t, hw.2.2.1⟩])
+    have hl : l.map Fin.val = s :: (r.map Fin.val ++ [t]) := by simp [l]
+    rw [← hl] at hn h ⊢
+    have ha : l.IsChain (Graph (n, E, s, t, J, K)).Adj :=
+      ((List.isChain_map _).mp h).imp fun a b hab => ⟨by
+        rintro rfl
+        exact hab.elim (fun h => (hw.1.2 _ h).2.2.1 rfl) fun h => (hw.1.2 _ h).2.2.1 rfl, hab⟩
+    let p := (SimpleGraph.Walk.ofSupport l (by simp [l]) ha).copy rfl
+      (show l.getLast _ = ⟨t, hw.2.2.1⟩ by simp [l])
+    have hp : p.support = l := by simp [p]
+    exact ⟨⟨p, .mk' (hp ▸ hn.of_map)⟩, congrArg _ hp⟩
 
-/-! ### From certificates to paths and back -/
+-- A walk has one more edge than it has vertices between the first and the last one.
+private theorem length_eq {G : SimpleGraph (Fin n)} {u v : Fin n} {p : G.Walk u v} {r : List ℕ}
+    (h : p.support.map Fin.val = s :: (r ++ [t])) : p.length = r.length + 1 := by
+  simpa using congrArg List.length h
 
-open SimpleGraph in
-private theorem walk_interior {n : ℕ} {G : SimpleGraph (Fin n)} {u v : Fin n}
-    (w : G.Walk u v) (hne : u ≠ v) :
-    w.support.map Fin.val = u.val :: (w.support.tail.dropLast.map Fin.val ++ [v.val]) := by
-  have ht : w.support.tail ≠ [] := by
-    have hlen := w.length_support
-    have hp := w.not_nil_of_ne hne
-    have hpos : 0 < w.length := Nat.pos_of_ne_zero (fun h => hp (Walk.length_eq_zero_iff.mp h))
-    rw [← List.length_pos_iff, List.length_tail, hlen]
-    omega
-  have h := List.dropLast_append_getLast ht
-  rw [List.getLast_tail, Walk.getLast_support] at h
-  simpa only [List.map_cons, List.map_append, List.map_nil, Walk.cons_tail_support] using
-    (congrArg (fun l => (u :: l).map Fin.val) h).symm
-
-private theorem covered {E : Edges} {s t : ℕ} {r : List ℕ}
-    (h : (s :: (r ++ [t])).IsChain (adjacent E)) : r ++ [t] ⊆ E.map Prod.fst ++ E.map Prod.snd := by
-  rw [← List.cons_append, List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip] at h
-  rw [← List.map_snd_zip (l₁ := s :: r) (l₂ := r ++ [t]) (by simp)]
-  intro a ha
-  obtain ⟨⟨u, v⟩, huv, rfl⟩ := List.mem_map.mp ha
-  rcases h.2 huv with he | he
-  · exact List.mem_append_right _ (List.mem_map_of_mem (f := Prod.snd) he)
-  · exact List.mem_append_left _ (List.mem_map_of_mem (f := Prod.fst) he)
-
-private theorem row_vertex_lt {n s t J K a : ℕ} {E : Edges} {r : List ℕ}
-    (hw : WellFormed (n, E, s, t, J, K)) (hr : (s :: (r ++ [t])).IsChain (adjacent E))
-    (ha : a ∈ r) : a < n := by
-  rcases List.mem_append.mp (covered hr (List.mem_append_left _ ha)) with h | h
-  · obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
-    exact (hw.1.2 e he).1
-  · obtain ⟨e, he, rfl⟩ := List.mem_map.mp h
-    exact (hw.1.2 e he).2.1
-
-private theorem path_of_row {n s t J K : ℕ} {E : Edges} {r : List ℕ}
-    (hw : WellFormed (n, E, s, t, J, K)) (hr : rowOk K E s t r)
-    (hd : (s :: (r ++ [t])).Nodup) :
-    ∃ p : (Graph (n, E, s, t, J, K)).Path ⟨s, hw.2.1⟩ ⟨t, hw.2.2.1⟩,
-      p.val.support.map Fin.val = s :: (r ++ [t]) ∧ p.val.length ≤ K := by
-  let u : Fin n := ⟨s, hw.2.1⟩
-  let v : Fin n := ⟨t, hw.2.2.1⟩
-  have hb (a : ℕ) (ha : a ∈ r) : a < n := row_vertex_lt hw hr.2 ha
-  let l := u :: (r.attach.map (fun a => (⟨a.val, hb a.val a.property⟩ : Fin n)) ++ [v])
-  have hm : l.map Fin.val = s :: (r ++ [t]) := by simp [l, u, v, Function.comp_def]
-  have hc : l.IsChain (Graph (n, E, s, t, J, K)).Adj := by
-    have h := hr.2
-    rw [← hm, List.isChain_map] at h
-    refine h.imp fun a b hab => ⟨?_, hab⟩
-    rcases hab with he | he
-    · exact fun e => (hw.1.2 _ he).2.2.1 (congrArg Fin.val e)
-    · exact fun e => (hw.1.2 _ he).2.2.1 (congrArg Fin.val e.symm)
-  let p := SimpleGraph.Walk.ofSupport l (by simp [l]) hc
-  let w := p.copy (show l.head _ = u by simp [l]) (show l.getLast _ = v by simp [l])
-  have hs : w.support.map Fin.val = s :: (r ++ [t]) := by
-    simp only [w, SimpleGraph.Walk.support_copy, p, SimpleGraph.Walk.support_ofSupport, hm]
-  have hpath := SimpleGraph.Walk.IsPath.mk' (List.Nodup.of_map Fin.val (hs.symm ▸ hd))
-  refine ⟨⟨w, hpath⟩, hs, ?_⟩
-  change w.length ≤ K
-  have hlen := congrArg List.length hs
-  simp only [List.length_map, SimpleGraph.Walk.length_support, List.length_cons,
-    List.length_append, List.length_nil] at hlen
-  have := hr.1
-  omega
-
-private theorem feasible_of_rows {n s t J K : ℕ} {E : Edges} {C : Rows}
-    (hw : WellFormed (n, E, s, t, J, K)) (hl : C.length = J) (hc : rowsOk K E s t C) :
+-- If the rows pass the check, then the instance has the required paths.
+private theorem sound {C : Rows} (h : check K ((n, E, s, t, J), C)) :
     MaximumLengthBoundedDisjointPathsFeasible (n, E, s, t, J, K) := by
-  subst J
-  obtain ⟨hC, hflat, hs, ht, hr⟩ := hc
-  have hnd (r : List ℕ) (hm : r ∈ C) : (s :: (r ++ [t])).Nodup := by
-    have h := (List.nodup_flatten.mp hflat).1 _ hm
-    rw [List.nodup_cons, List.nodup_append']
-    refine ⟨?_, h, by simp, List.disjoint_left.mpr ?_⟩
-    · exact fun ha => (List.mem_append.mp ha).elim
-        (fun hb => hs (List.mem_flatten.mpr ⟨r, hm, hb⟩))
-        (fun hb => hw.2.2.2.1 (List.mem_singleton.mp hb))
-    · intro a ha hm'
-      exact ht (List.mem_flatten.mpr ⟨r, hm, List.mem_singleton.mp hm' ▸ ha⟩)
-  choose paths hsupport hlength using fun j : Fin C.length =>
-    path_of_row hw (hr _ (C.get_mem j)) (hnd _ (C.get_mem j))
-  refine ⟨hw.2.1, hw.2.2.1, paths, ?_, ?_, hlength⟩
-  · intro i j h
-    apply hC.get_inj_iff.mp
-    have he := congrArg (fun p : (Graph (n, E, s, t, C.length, K)).Path
-      ⟨s, hw.2.1⟩ ⟨t, hw.2.2.1⟩ => p.val.support.map Fin.val) h
-    rw [hsupport, hsupport] at he
-    exact List.append_cancel_right (List.cons.inj he).2
-  · intro i j hij a ha hb
-    have hi := List.mem_map_of_mem (f := Fin.val) ha
-    have hj := List.mem_map_of_mem (f := Fin.val) hb
-    rw [hsupport] at hi hj
-    simp only [List.mem_cons, List.mem_append, List.not_mem_nil, or_false] at hi hj
-    by_cases h : a.val = s ∨ a.val = t
-    · exact h.imp Fin.ext Fin.ext
-    · obtain ⟨hsa, hta⟩ := not_or.mp h
-      exact False.elim (List.disjoint_left.mp (rows_pairwise hflat hij)
-        ((hi.resolve_left hsa).resolve_right hta) ((hj.resolve_left hsa).resolve_right hta))
+  obtain ⟨hw, hJ, hC, hd, hr⟩ := h
+  dsimp only at hJ hC hd hr
+  subst hJ
+  obtain ⟨hn, hp⟩ := List.nodup_flatten.mp hd
+  choose P hP using fun j : Fin C.length =>
+    (exists_path_iff hw).mpr ⟨hn _ (C.get_mem j), (hr _ (C.get_mem j)).2⟩
+  refine ⟨hw.2.1, hw.2.2.1, P, fun j k h => hC.get_inj_iff.mp ?_, fun j k hne x hj hk => ?_,
+    fun j => ?_⟩
+  · simpa [h, hP k] using (hP j).symm
+  · have hdis : (C.get j).Disjoint (C.get k) :=
+      hne.lt_or_gt.elim hp.rel_get_of_lt fun h => (hp.rel_get_of_lt h).symm
+    have hj := hP j ▸ List.mem_map_of_mem (f := Fin.val) hj
+    have hk := hP k ▸ List.mem_map_of_mem (f := Fin.val) hk
+    grind [List.Disjoint]
+  · exact (length_eq (hP j)).trans_le (hr _ (C.get_mem j)).1
 
-private theorem rows_of_feasible {n s t J K : ℕ} {E : Edges}
-    (hst : s ≠ t) (hf : MaximumLengthBoundedDisjointPathsFeasible (n, E, s, t, J, K)) :
-    ∃ C : Rows, C.length = J ∧ rowsOk K E s t C := by
-  obtain ⟨hs, ht, paths, hinj, hd, hl⟩ := hf
-  let row (j : Fin J) := (paths j).val.support.tail.dropLast.map Fin.val
-  have hm (j) : (paths j).val.support.map Fin.val = s :: (row j ++ [t]) :=
-    walk_interior _ (fun e => hst (congrArg Fin.val e))
-  have hn (j) : (s :: (row j ++ [t])).Nodup :=
-    hm j ▸ (paths j).property.support_nodup.map Fin.val_injective
-  have hi (j) : (row j).Nodup ∧ s ∉ row j ∧ t ∉ row j := by
-    have h := hn j
-    rw [List.nodup_cons, List.nodup_append'] at h
-    exact ⟨h.2.1, fun h' => h.1 (List.mem_append_left _ h'),
-      fun h' => List.disjoint_left.mp h.2.2.2 h' (by simp)⟩
-  refine ⟨List.ofFn row, List.length_ofFn, List.nodup_ofFn.mpr ?_,
-    List.nodup_flatten.mpr ⟨?_, ?_⟩, ?_, ?_, ?_⟩
-  · intro i j hij
-    apply hinj
-    apply Subtype.ext
-    apply SimpleGraph.Walk.support_injective
-    apply (List.map_injective_iff.mpr Fin.val_injective)
-    rw [hm, hm, hij]
-  · exact List.forall_mem_ofFn_iff.mpr fun j => (hi j).1
-  · refine List.pairwise_ofFn.mpr fun i j hij => List.disjoint_left.mpr ?_
-    intro a ha hb
-    have hap : a ∈ (paths i).val.support.map Fin.val := by simp [hm, ha]
-    obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hap
-    have hvj : v ∈ (paths j).val.support := by
-      rw [← List.mem_map_of_injective Fin.val_injective, hm]
-      simp [hb]
-    rcases hd i j hij.ne v hv hvj with h | h
-    · exact (hi j).2.1 (by simpa [h] using hb)
-    · exact (hi j).2.2 (by simpa [h] using hb)
-  · intro h
-    obtain ⟨r, hr, ha⟩ := List.mem_flatten.mp h
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    exact (hi j).2.1 ha
-  · intro h
-    obtain ⟨r, hr, ha⟩ := List.mem_flatten.mp h
-    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hr
-    exact (hi j).2.2 ha
-  · refine List.forall_mem_ofFn_iff.mpr fun j => ⟨?_, ?_⟩
-    · have he := congrArg List.length (hm j)
-      simp only [List.length_map, SimpleGraph.Walk.length_support, List.length_cons,
-        List.length_append, List.length_nil] at he
-      have hlj : (paths j).val.length ≤ K := hl j
-      omega
-    · rw [← hm]
-      exact List.isChain_map_of_isChain Fin.val (fun _ _ h => h.2) (paths j).val.isChain_adj_support
-
-/-! ### Bounding the certificate in bits -/
-
-private theorem certificate_length {x : Bits} {n s t J K : ℕ} {E : Edges} {C : Rows}
-    (hx : bitDecode x = some (n, E, s, t, J)) (hw : WellFormed (n, E, s, t, J, K))
-    (hc : rowsOk K E s t C) :
-    (bitEncode C).length ≤ (2 * x.length) * (2 * (K * (2 * x.length + 1)) + 1) := by
-  let vertices := E.map Prod.fst ++ E.map Prod.snd
-  have key_mem (r : List ℕ) : r.headD t ∈ r ++ [t] := by cases r <;> simp
-  have hk (r) (hr : r ∈ C) : r.headD t ∈ vertices := covered (hc.2.2.2.2 r hr).2 (key_mem r)
-  have hd : (C.map (·.headD t)).Nodup := by
-    rw [List.Nodup, List.pairwise_map, List.pairwise_iff_get]
-    intro i j hij
-    have hneq : C.get i ≠ C.get j := fun h => hij.ne (hc.1.get_inj_iff.mp h)
-    have hdis := rows_pairwise hc.2.1 hij.ne
-    have hs (a : Fin C.length) : t ∉ C.get a := fun h =>
-      hc.2.2.2.1 (List.mem_flatten.mpr ⟨_, C.get_mem a, h⟩)
-    have hsi := hs i
-    have hsj := hs j
-    cases hi : C.get i <;> cases hj : C.get j <;> simp_all [List.disjoint_left]
-    all_goals grind
-  have hj := hd.length_le_of_subset (show C.map (·.headD t) ⊆ vertices from
-    fun a ha => by obtain ⟨r, hr, rfl⟩ := List.mem_map.mp ha; exact hk r hr)
-  have hC : C.length ≤ 2 * x.length := by
-    simp only [List.length_map, vertices, List.length_append] at hj
-    have he := decoded_middle_list_length_le hx
+-- In a well-formed instance with the required paths, the internal vertices of these paths form rows
+-- that pass the check, and the encoding of these rows has the stated length.
+private theorem complete (hw : WellFormed (n, E, s, t, J, K))
+    (hf : MaximumLengthBoundedDisjointPathsFeasible (n, E, s, t, J, K)) :
+    ∃ C, check K ((n, E, s, t, J), C) ∧ (bitEncode C).length ≤
+      (bitEncode (n, E, s, t, J)).length *
+        (2 * (K * (2 * (bitEncode (n, E, s, t, J)).length + 1)) + 1) := by
+  obtain ⟨hs, ht, P, hinj, hd, hl⟩ := hf
+  have hex (j) : ∃ r, (P j).val.support.map Fin.val = s :: (r ++ [t]) := by
+    obtain ⟨_, _, q, hq⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne
+      (fun e => hw.2.2.2.1 (congrArg Fin.val e)) (P j).val
+    have h := congrArg (List.map Fin.val) q.dropLast_support_concat
+    rw [List.map_append] at h
+    exact ⟨_, by rw [hq, SimpleGraph.Walk.support_cons, List.map_cons, ← h]; rfl⟩
+  choose row hr using hex
+  have spec (j) := (exists_path_iff hw).mp ⟨P j, hr j⟩
+  have hlen (j) : (row j).length < K := (length_eq (hr j)).symm.trans_le (hl j)
+  have hC : check K ((n, E, s, t, J), List.ofFn row) := by
+    refine ⟨hw, List.length_ofFn, List.nodup_ofFn.mpr fun j k h => ?_, List.nodup_flatten.mpr
+      ⟨List.forall_mem_ofFn_iff.mpr fun j => (spec j).1, List.pairwise_ofFn.mpr
+        fun j k h a hj hk => ?_⟩, List.forall_mem_ofFn_iff.mpr fun j => ⟨hlen j, (spec j).2⟩⟩
+    · exact hinj (Subtype.ext (SimpleGraph.Walk.ext_support
+        (List.map_injective_iff.mpr Fin.val_injective (by rw [hr, hr, h]))))
+    · obtain ⟨x, hx, rfl⟩ := List.mem_map.mp (by rw [hr]; simp [hj] : a ∈ (P j).val.support.map _)
+      obtain ⟨y, hy, hxy⟩ := List.mem_map.mp (by rw [hr]; simp [hk] :
+        x.val ∈ (P k).val.support.map _)
+      obtain rfl := Fin.ext hxy
+      rcases hd j k h.ne y hx hy with rfl | rfl
+      · exact (spec j).2.1 hj
+      · exact (spec j).2.2.1 hj
+  refine ⟨_, hC, ?_⟩
+  -- At most one row is empty, and the entries of the rows are distinct ends of listed edges.
+  have h₁ := hC.2.2.2.1.length_le_of_subset (l₂ := E.map Prod.fst ++ E.map Prod.snd) fun a ha => by
+    obtain ⟨r, hr, ha⟩ := List.mem_flatten.mp ha
+    exact (row_vertex hw (hC.2.2.2.2 r hr).2.2.2 ha).2
+  have h₂ := List.length_le_sum_of_one_le (((List.ofFn row).erase []).map List.length) (by
+    simp only [List.forall_mem_map, hC.2.2.1.mem_erase_iff]
+    exact fun r hr => List.length_pos_iff.mpr hr.1)
+  have h₃ := ((List.ofFn row).erase_sublist (a := [])).flatten.length_le
+  have h₄ := PolyRaw.length_le_encode_list E
+  have h₅ : (List.ofFn row).length ≤ ((List.ofFn row).erase []).length + 1 := by
+    rw [List.length_erase]
+    split <;> omega
+  simp only [List.length_flatten, List.length_append, List.length_map] at h₁ h₂ h₃
+  refine (PolyRaw.length_encode_list_le _ (K * (2 * (bitEncode (n, E, s, t, J)).length + 1))
+    (List.forall_mem_ofFn_iff.mpr fun j => ?_)).trans (Nat.mul_le_mul_right _ ?_)
+  · refine (PolyRaw.length_encode_list_le _ _ fun a ha => ?_).trans
+      (Nat.mul_le_mul_right _ (hlen j).le)
+    exact (PolyRaw.length_encode_nat_mono (row_vertex hw (spec j).2.2.2 ha).1.le).trans
+      (PolyRaw.length_encode_fst_le (n, E, s, t, J))
+  · simp only [PolyRaw.length_encode_prod]
     omega
-  obtain ⟨N, r, hx', hn, _⟩ := decoded_pair_parts hx
-  have hn' : n.size ≤ x.length := by
-    have h := MinimumEquivalentDigraph.size_decodeNat_le N
-    rw [Option.some.inj hn] at h
-    rw [hx', List.length_append, length_delimit]
-    omega
-  refine (length_bitEncode_list_le (l := C) (m := K * (2 * x.length + 1)) ?_).trans
-    (Nat.mul_le_mul_right _ hC)
-  intro l hl
-  obtain ⟨hlen, hchain⟩ := hc.2.2.2.2 l hl
-  exact (list_nat_encode_length_le l x.length fun a ha =>
-    (Nat.size_le_size (row_vertex_lt hw hchain ha).le).trans hn').trans
-      (Nat.mul_le_mul_right _ hlen.le)
 
 /-- **MAXIMUM LENGTH-BOUNDED DISJOINT PATHS belongs to NP for every fixed `K ≥ 5`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem maximumLengthBoundedDisjointPathsFixedK_mem_NP (K : ℕ) (hK : 5 ≤ K) :
     fixedBoundDec K ∈ Cslib.Complexity.NP := by
-  classical
-  have hp : 0 < K := by omega
-  have nat := polyDecodable_nat
-  have pair := polyDecodable_prod nat nat
-  have inst : PolyDecodable FixedBoundInstance := polyDecodable_prod nat
-    (polyDecodable_prod (polyDecodable_list pair) (polyDecodable_prod nat pair))
-  have cert : PolyDecodable Rows := polyDecodable_list (polyDecodable_list nat)
-  refine mem_NP_of_checks (check := check K) (good := fun i => WellFormed (withBound i K) ∧
-    MaximumLengthBoundedDisjointPathsFeasible (withBound i K)) inst cert
-    (2 * Polynomial.X * (2 * (Polynomial.C K * (2 * Polynomial.X + 1)) + 1))
-    (fun x => ?_) (checkPoly hp) (fun i C h => ?_) (fun x i hx h => ?_)
-  · cases hx : bitDecode (α := FixedBoundInstance) x <;> simp [fixedBoundDec, hx]
-  · exact ⟨h.1, feasible_of_rows h.1 h.2.1 h.2.2⟩
-  · obtain ⟨C, hl, hc⟩ := rows_of_feasible h.1.2.2.2.1 h.2
-    exact ⟨C, ⟨h.1, hl, hc⟩, by simpa using certificate_length hx h.1 hc⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (α := FixedBoundInstance) (β := Rows)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) (polyCanonical_prod cn cp)))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) (polyDecodable_prod dn dp)))
+    (polyCanonical_list (polyCanonical_list cn)) (polyDecodable_list (polyDecodable_list dn))
+    (P := fun i => WellFormed (withBound i K) ∧
+      MaximumLengthBoundedDisjointPathsFeasible (withBound i K)) (fun x => ?_)
+    (polyCheck (by omega : 0 < K))
+    (fun i C h => ⟨(of_decide_eq_true h).1, sound (of_decide_eq_true h)⟩)
+    (Polynomial.X * (2 * (Polynomial.C K * (2 * Polynomial.X + 1)) + 1)) fun i h => ?_
+  · cases h : bitDecode (α := FixedBoundInstance) x <;> simp [fixedBoundDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLengthBoundedDisjointPathsFixedK

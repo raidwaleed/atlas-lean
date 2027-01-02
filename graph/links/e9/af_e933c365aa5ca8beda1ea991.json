@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/parameterized-vertex-cover/delete-isolated-vertex.md"}], "id": "af_e933c365aa5ca8beda1ea991", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/parameterized-vertex-cover/delete-isolated-vertex.md"}], "id": "af_e933c365aa5ca8beda1ea991", "object": [{"location": {"declaration": "SimpleGraph.exists_isVertexCover_iff_induce_compl_singleton_of_degree_eq_zero"}}]}

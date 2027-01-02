@@ -9,7 +9,7 @@ Here a resolvent is a bounded inverse on $H$ of the shifted operator from its do
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the domain of the original operator is retained when adding this everywhere-defined bounded term.
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent sets $\rho(A)$ and $\rho(A_\alpha)$.
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md): the resolvent sets $\rho(A)$ and $\rho(A_\alpha)$.
 
 ## Proof depends on
 

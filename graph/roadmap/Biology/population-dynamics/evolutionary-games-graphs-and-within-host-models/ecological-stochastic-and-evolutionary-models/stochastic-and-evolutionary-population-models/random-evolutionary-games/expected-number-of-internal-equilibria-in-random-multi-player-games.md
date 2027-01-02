@@ -19,14 +19,17 @@ $f_d$ is decreasing, $f_d(1/t) = t^2 f_d(t)$, and $E(2,d) = 2\int_0^1 f_d$. In t
 
     $$\lim_{d\to\infty}\frac{\ln E(2,d)}{\ln(d-1)} = \frac12.$$
 
-For $d \ge 3$ the explicit bounds $\frac{d-1}{\pi\sqrt{2d-3}} = 2f_d(1) \le E(2,d) \le \frac{\sqrt{d-1}}{\pi}\big(1 + \ln 2 + \tfrac12\ln(d-1)\big)$ are the case $\alpha = 0$, $n = d-1$ of [Expected number of real roots of random polynomials from multiplayer games](expected-number-of-real-roots-of-random-polynomials-from-multiplayer-games.md), since $E(2,d)$ is half the expected number of real roots of $\sum_k \beta_k\binom{d-1}{k}t^k$; the stability count $SE(2,d) = E(2,d)/2$ is on [Expected number of internal equilibria in random multi-player multi-strategy games](expected-number-of-internal-equilibria-in-random-multi-player-multi-strategy-games.md).
+For $d \ge 3$ the explicit bounds $\frac{d-1}{\pi\sqrt{2d-3}} = 2f_d(1) \le E(2,d) \le \frac{\sqrt{d-1}}{\pi}\big(1 + \ln 2 + \tfrac12\ln(d-1)\big)$ are the case $\alpha = 0$, $n = d-1$ of [Explicit bounds on ultraspherical root counts](explicit-bounds-on-ultraspherical-root-counts.md), since $E(2,d)$ is half the expected number of real roots of $\sum_k \beta_k\binom{d-1}{k}t^k$; the stability count $SE(2,d) = E(2,d)/2$ is on [Expected number of internal equilibria in random multi-player multi-strategy games](expected-number-of-internal-equilibria-in-random-multi-player-multi-strategy-games.md).
 
 So, although a $d$-player game can have up to $d-1$ internal equilibria, a random one has only of order $\sqrt d$ of them up to a logarithm; the same bound counts real zeros in $(0,1)$ of a random Bernstein polynomial of degree $d-1$.
 
 ## Depends on
 
 - [Expected number of internal equilibria in random multi-player multi-strategy games](expected-number-of-internal-equilibria-in-random-multi-player-multi-strategy-games.md)
-- [Expected number of real roots of random polynomials from multiplayer games](expected-number-of-real-roots-of-random-polynomials-from-multiplayer-games.md)
+- [Asymptotic real-root count for binomial powers](asymptotic-real-root-count-for-binomial-powers.md)
+- [Asymptotic real-root count, Jacobi-type weights](asymptotic-real-root-count-jacobi-type-weights.md)
+- [Explicit bounds on ultraspherical root counts](explicit-bounds-on-ultraspherical-root-counts.md)
+- [Jacobi largest-zero bounds on the root count](jacobi-largest-zero-bounds-on-the-root-count.md)
 
 ## Expansion
 

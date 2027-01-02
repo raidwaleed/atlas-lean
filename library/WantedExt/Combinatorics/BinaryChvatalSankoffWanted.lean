@@ -40,15 +40,6 @@ Chvátal–Sankoff constant $C_{31a}$ is at least $0.788071$. -/
 def luekerLowerBound : Prop :=
   (788071 : ℝ) / 1000000 ≤ C31a
 
-/-- **Statement of the Heineman et al. lower bound.** For each $n$, let $E_n$ be the expected
-length of a longest common subsequence of two independent uniformly random binary strings of
-length $n$, and let $C$, the binary Chvátal–Sankoff constant, be the limit inferior of $E_n / n$
-as $n \to \infty$. This is the proposition $0.792665992 \le C$.
-
-Heineman et al. obtained this computer-assisted bound; the decimal is an exact rational endpoint. -/
-def heinemanLowerBound : Prop :=
-  (792665992 : ℝ) / 1000000000 ≤ C31a
-
 /-- **Statement of the reported 2026 lower bound $0.79970$.** The proposition that the binary
 Chvátal–Sankoff constant $C_{31a}$ is at least $0.79970$.
 
@@ -64,16 +55,6 @@ $E_n / n$ as $n \to \infty$. Then $0.788071 \le C$.
 Source: Lueker (2009), catalogue computer-assisted lower bound `0.788071`.
 Known literature result; its proof and certificate are not supplied here. -/
 theorem_wanted luekerLowerBound_wanted : luekerLowerBound
-
-/-- **Heineman et al. lower bound for the binary Chvátal–Sankoff constant.** For each $n$, let
-$E_n$ be the expected length of a longest common subsequence of two independent uniformly random
-binary strings of length $n$, and let $C$, the binary Chvátal–Sankoff constant, be the limit
-inferior of $E_n / n$ as $n \to \infty$. Then $0.792665992 \le C$.
-
-Source: Heineman et al., arXiv:2407.10925v1 (2024), catalogue
-computer-assisted lower bound `0.792665992`. Known literature result;
-its proof and certificate are not supplied here. -/
-theorem_wanted heinemanLowerBound_wanted : heinemanLowerBound
 
 end
 end MathlibExt.Combinatorics.BinaryChvatalSankoffWanted

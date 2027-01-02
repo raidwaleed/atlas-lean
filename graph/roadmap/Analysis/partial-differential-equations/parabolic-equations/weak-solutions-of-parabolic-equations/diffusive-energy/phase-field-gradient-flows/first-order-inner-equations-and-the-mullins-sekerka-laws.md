@@ -26,16 +26,14 @@ with the jump taken as outer minus inner value. This formal computation gives th
 
 ## Proof depends on
 
-- [Derivative of the interface profile](../../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-deriv-at-interface-profile.md)
+- [Bounded solutions of the first inner equation at a phase-field interface](bounded-solutions-of-the-first-inner-equation.md), for item 1
+- [The inner equation for the chemical potential at a phase-field interface](inner-equation-for-the-chemical-potential.md), for item 2
+- [Derivatives of a function of the scaled signed distance to an evolving hypersurface](derivatives-of-a-function-of-the-scaled-signed-distance.md), for the interface laws
 - [The interface profile solves the heteroclinic equation](../../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/has-deriv-at-deriv-interface-profile.md)
-- [The interface profile tends to the tumour phase](../../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/tendsto-interface-profile-at-top.md)
-- [The interface profile tends to the host phase](../../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/tendsto-interface-profile-at-bot.md)
-- [Value of the surface tension](../../../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/surface-tension-eq.md), for the integral of $(q')^2$
-- [Linearization of the double-well equation at the optimal profile](linearization-at-the-optimal-profile.md)
 
 ## Expansion
 
-A good expansion treats the two equations separately, and gives the terms of the expansion of $\Delta$ in the signed distance a page of their own.
+The two equations and the terms of the expansion of $\partial_t$ and $\Delta$ in the signed distance have pages, listed above. The formal computation of the interface laws compares coefficients in them; no further steps need pages.
 
 ## Sources
 

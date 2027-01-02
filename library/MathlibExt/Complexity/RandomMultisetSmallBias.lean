@@ -69,7 +69,7 @@ theorem random_multiset_is_small_bias (n m : ℕ) {ε : ℝ} (hp : 0 < ε) :
   have incl : bad = ⋃ S : A, fail S.val := by
     ext s; simp only [bad,Set.mem_ofPred_eq,Set.mem_iUnion,Subtype.exists,fail,A,
       mem_erase,mem_univ,and_true]
-    simp [nonempty_iff_ne_empty]
+    simp 
   have bound : μ.real bad ≤ 2*(2^n-1)*exp (-(m:ℝ)*ε^2/2) := by
     rw [incl]; apply (measureReal_iUnion_fintype_le _).trans
     have h := sum_le_sum (s := univ) (fun S : A => fun _ =>

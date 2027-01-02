@@ -16,9 +16,10 @@ public import MathlibExt.Probability.Distributions.GaussianDensity
 For the diffusion approximation of reporter-gene mRNA `M` and protein `P` dynamics
 (`WantedExt.Biology.ReporterDiffusionModelWanted.reporterDiffusionModel`), the Euler scheme
 approximates the transition density between consecutive observations by a bivariate normal
-density whose mean and covariance are the model's drift and squared volatility at the earlier
-observation, scaled by the time step. The approximate likelihood of a series of observations is
-the product of these densities.
+density: its mean is the earlier observation plus the mean increment, the model's drift at that
+observation times the time step, and its covariance is the model's squared volatility at that
+observation times the time step. The approximate likelihood of a series of observations is the
+product of these densities.
 
 ## Main definitions
 
@@ -50,12 +51,12 @@ $\mathrm{diag}(\sigma_M^2, \sigma_P^2)\, \Delta t_i$, all evaluated at $y_i$ and
 approximate likelihood is the product of these densities over $i$.
 
 The reporter diffusion model's parameter domain, $\tau \ge 0$ and
-$\alpha, \delta_m, \delta_p, s_M, s_P > 0$, and increasing observation times, implied by the time
-steps $\Delta t_i = t_{i+1} - t_i$, are kept as hypotheses that the formula does not use. Where a
-total jump rate $\tau(t_i) + \delta_m M$ or $\alpha M + \delta_p P$ is zero or negative (the square
-root reads a negative number as $0$), the covariance matrix is singular and the density is read as
-$0$, the convention of `MetaMathlibExt.multivariateGaussianPDFReal`; this reading is introduced
-here.
+$\alpha, \delta_m, \delta_p, s_M, s_P > 0$, and strictly increasing observation times, an assumption
+that writing the time steps as $\Delta t_i = t_{i+1} - t_i$ does not imply, are kept as hypotheses
+that the formula does not use. Where a total jump rate $\tau(t_i) + \delta_m M$ or
+$\alpha M + \delta_p P$ is zero or negative (the square root reads a negative number as $0$), the
+covariance matrix is singular and the density is read as $0$, the convention of
+`MetaMathlibExt.multivariateGaussianPDFReal`; this reading is introduced here.
 
 Source: as defined on the repository page *Euler likelihood of the reporter diffusion model*
 (`euler-likelihood-of-the-reporter-diffusion-model.md` in

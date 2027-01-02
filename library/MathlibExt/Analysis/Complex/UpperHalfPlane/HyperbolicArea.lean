@@ -39,7 +39,7 @@ the geodesics of `ℍ`, in the position where one vertex is at `∞` or one side
   `regionAbove a b h` is `∫ dx / h x` over `(a, b)`.
 * `UpperHalfPlane.volume_regionAbove_semicircleHeight`: the ideal triangle with vertices `c - r`,
   `c + r` and `∞` has area `π`.
-* `UpperHalfPlane.volume_regionAbove_semicircleHeight_cos`: for `α, β ≥ 0` with `α + β < π`, the
+* `UpperHalfPlane.volume_regionAbove_semicircleHeight_cos`: for `α, β ≥ 0` with `α + β ≤ π`, the
   triangle with vertices `∞`, `c + r e ^ {i (π - α)}` and `c + r e ^ {i β}` has area `π - α - β`;
   its angles at the two vertices other than `∞` are `α` and `β`
   (`UpperHalfPlane.angle_I_tangent_semicircle`). The vertex `c - r` (for `α = 0`) or `c + r` (for
@@ -90,8 +90,9 @@ def idealPolygon (xs : ℕ → ℝ) (m : ℕ) : Set ℍ :=
 
 /-! ### Computations in coordinates -/
 
-private lemma semicircle_deriv {c r x : ℝ} (hr : 0 < r) (hx : x ∈ Set.Ioo (c - r) (c + r)) :
+private lemma semicircle_deriv {c r x : ℝ} (hx : x ∈ Set.Ioo (c - r) (c + r)) :
     HasDerivAt (fun t => Real.arcsin ((t - c) / r)) (1 / √(r ^ 2 - (x - c) ^ 2)) x := by
+  have hr : 0 < r := by linarith [hx.1, hx.2]
   have h1 : (x - c) / r ≠ -1 := by
     intro h; rw [div_eq_iff hr.ne'] at h; linarith [hx.1]
   have h2 : (x - c) / r ≠ 1 := by
@@ -111,10 +112,10 @@ private lemma integral_semicircle {c r : ℝ} (hr : 0 < r) :
     (Real.continuous_arcsin.comp ((continuous_id.sub continuous_const).div_const r)).continuousOn
   have hint : IntervalIntegrable (fun x => 1 / √(r ^ 2 - (x - c) ^ 2)) volume (c - r) (c + r) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hle).2
-      (intervalIntegral.integrableOn_deriv_of_nonneg hcont (fun x hx => semicircle_deriv hr hx)
+      (intervalIntegral.integrableOn_deriv_of_nonneg hcont (fun x hx => semicircle_deriv hx)
         (fun x _ => by positivity))
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hcont
-    (fun x hx => semicircle_deriv hr hx) hint]
+    (fun x hx => semicircle_deriv hx) hint]
   rw [show (c + r - c) / r = 1 by rw [add_sub_cancel_left]; exact div_self hr.ne',
     show (c - r - c) / r = -1 by rw [show c - r - c = -r by ring, neg_div, div_self hr.ne'],
     Real.arcsin_one, Real.arcsin_neg_one]
@@ -175,7 +176,7 @@ private theorem hypArea_ideal_triangle {c r : ℝ} (hr : 0 < r) :
   have hcont : ContinuousOn (fun t => Real.arcsin ((t - c) / r)) (Set.Icc (c - r) (c + r)) :=
     (Real.continuous_arcsin.comp ((continuous_id.sub continuous_const).div_const r)).continuousOn
   have hint := intervalIntegral.integrableOn_deriv_of_nonneg hcont
-    (fun x hx => semicircle_deriv hr hx) (fun x _ => by positivity)
+    (fun x hx => semicircle_deriv hx) (fun x _ => by positivity)
   rw [← integral_semicircle (c := c) hr, intervalIntegral.integral_of_le hle,
     integral_Ioc_eq_integral_Ioo,
     ofReal_integral_eq_lintegral_ofReal (hint.mono_set Set.Ioo_subset_Ioc_self)]
@@ -362,10 +363,23 @@ private theorem hypArea_eq_volume {s : Set ℍ} (hs : MeasurableSet s) :
   · positivity
 
 private theorem hypArea_two_thirds_general {c r α β : ℝ} (hr : 0 < r) (hα : 0 ≤ α) (hβ : 0 ≤ β)
-    (hαβ : α + β < π) :
+    (hαβ' : α + β ≤ π) :
     hypArea (regionAboveR2 (c - r * Real.cos α) (c + r * Real.cos β) (semicircleHeight c r)) =
       ENNReal.ofReal (π - α - β) := by
   have hpi := pi_pos
+  rcases hαβ'.lt_or_eq with hαβ | hαβ
+  swap
+  · -- for `α + β = π` the interval is empty, and so is the region
+    have hx : c - r * Real.cos α = c + r * Real.cos β := by
+      rw [show α = π - β by linarith, Real.cos_pi_sub]; ring
+    have hempty : regionAboveR2 (c - r * Real.cos α) (c + r * Real.cos β)
+        (semicircleHeight c r) = ∅ := by
+      ext p
+      simp only [Set.mem_empty_iff_false, iff_false]
+      rintro ⟨⟨h1, h2⟩, -⟩
+      linarith
+    rw [hempty, show π - α - β = 0 by linarith, ENNReal.ofReal_zero]
+    simp [hypArea]
   have hlt : -Real.cos α < Real.cos β := by
     rw [← Real.cos_pi_sub]
     exact Real.cos_lt_cos_of_nonneg_of_le_pi hβ (by linarith) (by linarith)
@@ -386,7 +400,7 @@ private theorem hypArea_two_thirds_general {c r α β : ℝ} (hr : 0 < r) (hα :
     (Real.continuous_arcsin.comp ((continuous_id.sub continuous_const).div_const r)).continuousOn
   have hderiv : ∀ x ∈ Set.Ioo (c - r * Real.cos α) (c + r * Real.cos β),
       HasDerivAt (fun t => Real.arcsin ((t - c) / r)) (1 / semicircleHeight c r x) x :=
-    fun x hx => semicircle_deriv hr (hin x hx)
+    fun x hx => semicircle_deriv (hin x hx)
   have hint : IntegrableOn (fun x : ℝ => 1 / semicircleHeight c r x)
       (Set.Ioc (c - r * Real.cos α) (c + r * Real.cos β)) volume :=
     intervalIntegral.integrableOn_deriv_of_nonneg hcont hderiv
@@ -422,7 +436,7 @@ private lemma semicircle_radicand_sub_of_common_point {c₁ r₁ α₁ c₂ r₂
 /-- In the configuration of `volume_triangle_of_vertical_side`, the centre of the first semicircle
 lies to the left of that of the second. -/
 private theorem centre_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ β₂ : ℝ}
-    (hr₁ : 0 < r₁) (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (h₁ : α₁ + β₁ < π)
+    (hr₁ : 0 < r₁) (hα₁ : 0 ≤ α₁) (hβ₁ : 0 < β₁) (h₁ : α₁ + β₁ < π)
     (hAx : c₁ - r₁ * Real.cos α₁ = c₂ - r₂ * Real.cos α₂)
     (hAy : r₁ * Real.sin α₁ = r₂ * Real.sin α₂)
     (hBC : c₁ + r₁ * Real.cos β₁ = c₂ + r₂ * Real.cos β₂)
@@ -455,14 +469,14 @@ private theorem centre_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α�
 with `y = r₁ sin α₁ = r₂ sin α₂ > 0`, `r₁ r₂ sin (α₁ - α₂) = y (c₂ - c₁) > 0`, and
 `α₁ - α₂ ∈ (-π, π)`. -/
 private theorem alpha_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ β₂ : ℝ}
-    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂)
+    (hr₁ : 0 < r₁) (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hβ₂ : 0 ≤ β₂)
     (h₁ : α₁ + β₁ < π) (h₂ : α₂ + β₂ < π)
     (hAx : c₁ - r₁ * Real.cos α₁ = c₂ - r₂ * Real.cos α₂)
     (hAy : r₁ * Real.sin α₁ = r₂ * Real.sin α₂)
     (hBC : c₁ + r₁ * Real.cos β₁ = c₂ + r₂ * Real.cos β₂)
     (hCB : r₁ * Real.sin β₁ < r₂ * Real.sin β₂) : α₂ < α₁ := by
   have hpi := pi_pos
-  have hc := centre_lt_of_vertical_side hr₁ hα₁ hβ₁ h₁ hAx hAy hBC hCB
+  have hc := centre_lt_of_vertical_side hr₁ hα₁.le hβ₁ h₁ hAx hAy hBC hCB
   have hy : 0 < r₁ * Real.sin α₁ := mul_pos hr₁ (Real.sin_pos_of_pos_of_lt_pi hα₁ (by linarith))
   have hsin : r₁ * r₂ * Real.sin (α₁ - α₂) = (r₁ * Real.sin α₁) * (c₂ - c₁) := by
     have e1 : r₂ * Real.cos α₂ = c₂ - c₁ + r₁ * Real.cos α₁ := by linarith
@@ -470,17 +484,21 @@ private theorem alpha_lt_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂
         (r₁ * Real.sin α₁) * (r₂ * Real.cos α₂) - (r₁ * Real.cos α₁) * (r₂ * Real.sin α₂) := by
       rw [Real.sin_sub]; ring
     rw [e2, e1, ← hAy]; ring
+  by_contra hle; push Not at hle
+  have hr₂ : 0 < r₂ := by
+    have hs₂ : 0 < Real.sin α₂ := Real.sin_pos_of_pos_of_lt_pi (by linarith) (by linarith)
+    have : 0 < r₂ * Real.sin α₂ := by rw [← hAy]; exact hy
+    exact pos_of_mul_pos_left this hs₂.le
   have hpos : 0 < Real.sin (α₁ - α₂) := by
     have h := mul_pos hy (sub_pos.2 hc)
     rw [← hsin] at h
     exact pos_of_mul_pos_right h (mul_pos hr₁ hr₂).le
-  by_contra hle; push Not at hle
   have : Real.sin (α₁ - α₂) ≤ 0 :=
     Real.sin_nonpos_of_nonpos_of_neg_pi_le (by linarith) (by linarith)
   linarith
 
 private theorem hypArea_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ β₂ : ℝ}
-    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂)
+    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hα₁ : 0 ≤ α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 ≤ α₂) (hβ₂ : 0 ≤ β₂)
     (h₁ : α₁ + β₁ < π) (h₂ : α₂ + β₂ < π)
     (hAx : c₁ - r₁ * Real.cos α₁ = c₂ - r₂ * Real.cos α₂)
     (hAy : r₁ * Real.sin α₁ = r₂ * Real.sin α₂)
@@ -515,8 +533,8 @@ private theorem hypArea_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r�
   have hmR : ∀ (a b c r : ℝ), MeasurableSet (regionAboveR2 a b (semicircleHeight c r)) :=
     fun _ _ _ _ ↦ measurableSet_regionAboveR2 (Continuous.measurable (by
       unfold semicircleHeight; fun_prop))
-  have hA1 := hypArea_two_thirds_general (c := c₁) hr₁ hα₁.le hβ₁.le h₁
-  have hA2 := hypArea_two_thirds_general (c := c₂) hr₂ hα₂.le hβ₂.le h₂
+  have hA1 := hypArea_two_thirds_general (c := c₁) hr₁ hα₁ hβ₁.le h₁.le
+  have hA2 := hypArea_two_thirds_general (c := c₂) hr₂ hα₂ hβ₂ h₂.le
   rw [hareaμ _ (hmR _ _ _ _)] at hA1 hA2
   rw [hareaμ _ ((hmR _ _ _ _).diff (hmR _ _ _ _)),
     measure_sdiff hsub (hmR _ _ _ _).nullMeasurableSet
@@ -532,8 +550,8 @@ private lemma angle_I_I_mul_exp {β : ℝ} (hβ : 0 ≤ β) (hβπ : β < π) :
   rw [InnerProductGeometry.angle_comm, hI, Complex.angle_exp_one,
     (toIocMod_eq_self _).2 ⟨by linarith [pi_pos], by linarith⟩, abs_of_nonneg hβ]
 
-private theorem angles_triangle_of_vertical_side {α₁ α₂ β₁ β₂ : ℝ} (hα₂ : 0 < α₂) (hα₁₂ : α₂ < α₁)
-    (hα₁ : α₁ < π) (hβ₁ : 0 < β₁) (hβ₁' : β₁ < π) (hβ₂ : 0 < β₂) (hβ₂' : β₂ < π) :
+private theorem angles_triangle_of_vertical_side {α₁ α₂ β₁ β₂ : ℝ} (hα₂ : 0 ≤ α₂) (hα₁₂ : α₂ < α₁)
+    (hα₁ : α₁ < π) (hβ₁ : 0 ≤ β₁) (hβ₁' : β₁ < π) (hβ₂ : 0 ≤ β₂) (hβ₂' : β₂ < π) :
     InnerProductGeometry.angle (-(Complex.I * Complex.exp (((π - α₁) : ℝ) * Complex.I)))
         (-(Complex.I * Complex.exp (((π - α₂) : ℝ) * Complex.I))) = α₁ - α₂ ∧
       InnerProductGeometry.angle Complex.I (Complex.I * Complex.exp (β₁ * Complex.I)) = β₁ ∧
@@ -552,7 +570,7 @@ private theorem angles_triangle_of_vertical_side {α₁ α₂ β₁ β₂ : ℝ}
       (toIocMod_eq_self _).2, abs_of_neg (by linarith)]
     · ring
     · exact ⟨by linarith, by linarith⟩
-  · exact angle_I_I_mul_exp hβ₁.le hβ₁'
+  · exact angle_I_I_mul_exp hβ₁ hβ₁'
   · have heq : -Complex.I / (Complex.I * Complex.exp (β₂ * Complex.I)) =
         Complex.exp (((π - β₂) : ℝ) * Complex.I) := by
       rw [neg_div, div_mul_eq_div_div, div_self Complex.I_ne_zero, one_div, ← Complex.exp_neg,
@@ -608,15 +626,17 @@ theorem volume_regionAbove_semicircleHeight {c r : ℝ} (hr : 0 < r) :
     toR2_image_regionAbove fun x hx ↦ semicircleHeight_pos hx]
   exact hypArea_ideal_triangle hr
 
-/-- **Triangles with a vertex at `∞`.** Let `r > 0` and `α, β ≥ 0` with `α + β < π`. The triangle
+/-- **Triangles with a vertex at `∞`.** Let `r > 0` and `α, β ≥ 0` with `α + β ≤ π`. The triangle
 with vertices `∞`, `c + r e ^ {i (π - α)}` and `c + r e ^ {i β}`, bounded by the vertical lines
 over `c - r cos α` and `c + r cos β` and the semicircle with centre `c` and radius `r`, has
 hyperbolic area `π - α - β`. Its angles at the two vertices other than `∞` are `α` and `β`
 (`UpperHalfPlane.angle_I_tangent_semicircle`). For `α = 0` or `β = 0` the corresponding vertex
 `c - r` or `c + r` is ideal, so this includes the triangles with two ideal vertices, and for
-`α = β = 0` it is the ideal triangle of `UpperHalfPlane.volume_regionAbove_semicircleHeight`. -/
+`α = β = 0` it is the ideal triangle of `UpperHalfPlane.volume_regionAbove_semicircleHeight`. For
+`α + β = π` the two vertical lines coincide and both sides are `0`; the triangles proper are the
+special case `α + β < π`. -/
 theorem volume_regionAbove_semicircleHeight_cos {c r α β : ℝ} (hr : 0 < r) (hα : 0 ≤ α)
-    (hβ : 0 ≤ β) (hαβ : α + β < π) :
+    (hβ : 0 ≤ β) (hαβ : α + β ≤ π) :
     volume (regionAbove (c - r * Real.cos α) (c + r * Real.cos β) (semicircleHeight c r)) =
       ENNReal.ofReal (π - α - β) := by
   have hc : Continuous (semicircleHeight c r) := by unfold semicircleHeight; fun_prop
@@ -627,19 +647,23 @@ theorem volume_regionAbove_semicircleHeight_cos {c r α β : ℝ} (hr : 0 < r) (
       semicircleHeight_pos ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩]
   exact hypArea_two_thirds_general hr hα hβ hαβ
 
-/-- **The angles of a triangle with a vertex at `∞`.** Let `α, β ≥ 0` with `α + β < π`. The angle
+/-- **The angles of a triangle with a vertex at `∞`.** Let `α, β ≥ 0` with `α + β ≤ π`. The angle
 between the upward vertical direction `i` and `i e ^ {i β}` is `β`, and the angle between `i` and
 `-(i e ^ {i (π - α)})` is `α`. For a semicircle with centre `c ∈ ℝ` and radius `r > 0`, these
 are the directions of the semicircle at `c + r e ^ {i β}` and at `c + r e ^ {i (π - α)}`, so `β`
 and `α` are the angles at these vertices of the triangle in
 `UpperHalfPlane.volume_regionAbove_semicircleHeight_cos`. -/
-theorem angle_I_tangent_semicircle {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : α + β < π) :
+theorem angle_I_tangent_semicircle {α β : ℝ} (hα : 0 ≤ α) (hβ : 0 ≤ β) (hαβ : α + β ≤ π) :
     InnerProductGeometry.angle Complex.I (Complex.I * Complex.exp (β * Complex.I)) = β ∧
       InnerProductGeometry.angle Complex.I
         (-(Complex.I * Complex.exp (((π - α) : ℝ) * Complex.I))) = α := by
   have hpi := pi_pos
   constructor
-  · exact angle_I_I_mul_exp hβ (by linarith)
+  · rcases (show β ≤ π by linarith).lt_or_eq with hβπ | rfl
+    · exact angle_I_I_mul_exp hβ hβπ
+    · -- for `β = π` the direction is `-i`
+      rw [Complex.exp_pi_mul_I, mul_neg_one]
+      exact InnerProductGeometry.angle_self_neg_of_ne_zero Complex.I_ne_zero
   · have hne : -(Complex.I * Complex.exp (((π - α) : ℝ) * Complex.I)) ≠ 0 :=
       neg_ne_zero.2 (mul_ne_zero Complex.I_ne_zero (Complex.exp_ne_zero _))
     have heq : Complex.I / -(Complex.I * Complex.exp (((π - α) : ℝ) * Complex.I)) =
@@ -671,19 +695,19 @@ theorem volume_idealPolygon {xs : ℕ → ℝ} {m : ℕ} (hxs : ∀ i < m, xs i 
   rw [← hypArea_eq_volume hm, himg]
   exact hypArea_idealPolygonR2 hxs
 
-/-- **Triangles with a vertical side to the right of the opposite vertex.** Let `r₁, r₂ > 0`, let
+/-- **Triangles with a vertical side to the right of the opposite vertex.** Let `r₁ > 0`, let
 `α₁, β₁, α₂, β₂ > 0` with `α₁ + β₁ < π` and `α₂ + β₂ < π`. Suppose that
 `A = c₁ + r₁ e ^ {i (π - α₁)}` equals `c₂ + r₂ e ^ {i (π - α₂)}`, so that `A` lies on both
-semicircles, and that `B = c₁ + r₁ e ^ {i β₁}` and `C = c₂ + r₂ e ^ {i β₂}` have the same real
-part, with `C` above `B`. The side `BC` is then vertical, and since `α₁ + β₁ < π` it lies to the
-right of `A`; these hypotheses also force `α₂ < α₁`. Then the triangle `ABC` (the points between
-the vertical lines over `A` and `B` that lie above the first semicircle but not above the second)
-has hyperbolic area `π` minus the sum of its angles. The angles at `A`, `B` and `C` appear as the
-angles between tangent vectors of the sides there: `-(i e ^ {i (π - α₁)})` and
-`-(i e ^ {i (π - α₂)})` at `A`, `i` and `i e ^ {i β₁}` at `B`, and `-i` and `i e ^ {i β₂}` at
-`C`. -/
+semicircles (this forces `r₂ > 0`, since `r₂ sin α₂ = r₁ sin α₁ > 0`), and that
+`B = c₁ + r₁ e ^ {i β₁}` and `C = c₂ + r₂ e ^ {i β₂}` have the same real part, with `C` above `B`.
+The side `BC` is then vertical, and since `α₁ + β₁ < π` it lies to the right of `A`; these
+hypotheses also force `α₂ < α₁`. Then the triangle `ABC` (the points between the vertical lines
+over `A` and `B` that lie above the first semicircle but not above the second) has hyperbolic area
+`π` minus the sum of its angles. The angles at `A`, `B` and `C` appear as the angles between
+tangent vectors of the sides there: `-(i e ^ {i (π - α₁)})` and `-(i e ^ {i (π - α₂)})` at `A`,
+`i` and `i e ^ {i β₁}` at `B`, and `-i` and `i e ^ {i β₂}` at `C`. -/
 theorem volume_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ β₂ : ℝ}
-    (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂)
+    (hr₁ : 0 < r₁) (hα₁ : 0 < α₁) (hβ₁ : 0 < β₁) (hα₂ : 0 < α₂) (hβ₂ : 0 < β₂)
     (h₁ : α₁ + β₁ < π) (h₂ : α₂ + β₂ < π)
     (hAx : c₁ - r₁ * Real.cos α₁ = c₂ - r₂ * Real.cos α₂)
     (hAy : r₁ * Real.sin α₁ = r₂ * Real.sin α₂)
@@ -697,6 +721,12 @@ theorem volume_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ 
         InnerProductGeometry.angle Complex.I (Complex.I * Complex.exp (β₁ * Complex.I)) +
         InnerProductGeometry.angle (-Complex.I) (Complex.I * Complex.exp (β₂ * Complex.I)))) := by
   have hpi := pi_pos
+  -- `r₂ sin α₂ = r₁ sin α₁ > 0` and `sin α₂ > 0`
+  have hr₂ : 0 < r₂ := by
+    have hs₁ : 0 < Real.sin α₁ := Real.sin_pos_of_pos_of_lt_pi hα₁ (by linarith)
+    have hs₂ : 0 < Real.sin α₂ := Real.sin_pos_of_pos_of_lt_pi hα₂ (by linarith)
+    have : 0 < r₂ * Real.sin α₂ := by rw [← hAy]; exact mul_pos hr₁ hs₁
+    exact pos_of_mul_pos_left this hs₂.le
   have hc₁ : Continuous (semicircleHeight c₁ r₁) := by unfold semicircleHeight; fun_prop
   have hc₂ : Continuous (semicircleHeight c₂ r₂) := by unfold semicircleHeight; fun_prop
   have hcos : ∀ {α : ℝ}, 0 < α → α < π → Real.cos α < 1 := fun hα hαπ ↦ by
@@ -710,10 +740,10 @@ theorem volume_triangle_of_vertical_side {c₁ r₁ α₁ β₁ c₂ r₂ α₂ 
       semicircleHeight_pos ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩,
     toR2_image_regionAbove fun x hx ↦
       semicircleHeight_pos ⟨by nlinarith [hx.1], by nlinarith [hx.2]⟩]
-  have hα₁₂ := alpha_lt_of_vertical_side hr₁ hr₂ hα₁ hβ₁ hβ₂ h₁ h₂ hAx hAy hBC hCB
-  obtain ⟨a1, a2, a3⟩ := angles_triangle_of_vertical_side hα₂ hα₁₂ (by linarith) hβ₁
-    (by linarith) hβ₂ (by linarith)
-  rw [hypArea_triangle_of_vertical_side hr₁ hr₂ hα₁ hβ₁ hα₂ hβ₂ h₁ h₂ hAx hAy hBC hCB,
+  have hα₁₂ := alpha_lt_of_vertical_side hr₁ hα₁ hβ₁ hβ₂.le h₁ h₂ hAx hAy hBC hCB
+  obtain ⟨a1, a2, a3⟩ := angles_triangle_of_vertical_side hα₂.le hα₁₂ (by linarith) hβ₁.le
+    (by linarith) hβ₂.le (by linarith)
+  rw [hypArea_triangle_of_vertical_side hr₁ hr₂ hα₁.le hβ₁ hα₂.le hβ₂.le h₁ h₂ hAx hAy hBC hCB,
     a1, a2, a3]
   congr 1; ring
 

@@ -20,7 +20,7 @@ $$
 
 Then $L_k^*$ is the tree-line starting at $\ell_0$ whose path maximizes $\sum_{v \in V_L} w_k(v)$ over tree-lines $L$ starting at $\ell_0$ with paths in the support tree (the source's Theorem 2.1, via Claim 3.3 for starting tree $\ell_0$). Consequently the principal component tree-lines can be computed in linear time (the source's Section 1).
 
-## Expansion
+## Proof sketch
 
 Two projection identities drive the proof (the source's Section 3, Claims 3.1–3.3). For one tree-line, $P_L(t) = \ell_0 \cup (t \cap V_L)$: walking down the line adds a node that lies in $t$ (reducing the distance by one) or not (increasing it by one), and the best stopping point keeps exactly the initial run of path nodes contained in $t$, which, by closure of $t$ under parents, is $t \cap V_L$. For tree-lines with a common start, the projection onto their union is the union of the individual projections. Hence minimizing the total residual distance is equivalent to maximizing $\sum_i |(V_L \cup S) \cap t_i|$ with $S$ the nodes already covered by earlier components, and every new path node contributes its data multiplicity unless it is already in $S$, which is exactly the weight $w_k$.
 

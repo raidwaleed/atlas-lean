@@ -20,10 +20,12 @@ Here addition with $-\infty$ gives $-\infty$. If $B$ is an integral domain, equa
 - [Factorial-normalized iterated Leibniz rule](../iterated-leibniz-rule/iterate-mul-div.md)
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
+- [The exponential map of a locally nilpotent derivation](exponential-algebra-map.md)
+- [The degree of the polynomial exponential](polynomial-exponential-degree.md)
 
 ## Expansion
 
-The product proof identifies this degree with the polynomial degree of the finite exponential series; it needs the multiplicativity of that series and the degree rule for products over a domain.
+The [polynomial exponential homomorphism](exponential-algebra-map.md) and its [degree formula](polynomial-exponential-degree.md) reduce the product claim to the polynomial product-degree bound, with equality over a domain. The polynomial degree rule and the justification of the sum bound remain to be supplied.
 
 ## Sources
 

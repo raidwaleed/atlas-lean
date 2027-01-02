@@ -4,16 +4,9 @@ In a [finite many-to-many matching market](../../many-to-many-stability/many-to-
 
 $$\mathrm{SW}(P) \subseteq \mathcal E(P) \qquad \text{and} \qquad \mathcal B(P) \subseteq \mathcal E(P),$$
 
-where $\mathcal E(P)$ is the [fix-point set](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md), $\mathrm{SW}(P)$ the setwise stable matchings and $\mathcal B(P)$ the [bargaining set](the-individually-rational-core-and-the-bargaining-set-of-many-to-many-matching.md).
+where $\mathcal E(P)$ is the [fix-point set](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md), $\mathrm{SW}(P)$ the setwise stable matchings and $\mathcal B(P)$ the [bargaining set](../../../not-yet-classified/part-02/many-to-many-bargaining-set/is-in-bargaining-set.md).
 
-## Depends on
-
-- [The fixed-point set of the many-to-many operator](../../many-to-many-stability/fixed-point-operator-of-many-to-many-matching/fixed-point-set.md)
-- [The individually rational core and the bargaining set of many-to-many matching](the-individually-rational-core-and-the-bargaining-set-of-many-to-many-matching.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites.
+## Proof sketch
 
 Let $\mu$ be an individually rational matching not in $\mathcal E(P)$. As in the definition of $T$, individual rationality gives $\mu(f) \subseteq U(f, \mu)$ and $\mu(w) \subseteq V(w, \mu)$. Suppose $C = \mathrm{Ch}(U(f, \mu), P(f)) \ne \mu(f)$ for some firm $f$; the case of a worker is the same with the roles exchanged, and no assumption on preferences is used.
 
@@ -34,4 +27,4 @@ So $\langle W', F', \mu' \rangle$ is a setwise block, and $\mu \notin \mathrm{SW
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.2, the first statement of Theorem 6.4, and Section 12, Lemmas 12.1 and 12.2 with their proofs. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Section 6.2, the first statement of Theorem 6.4, and Section 12, Lemmas 12.1 and 12.2 with their proofs.

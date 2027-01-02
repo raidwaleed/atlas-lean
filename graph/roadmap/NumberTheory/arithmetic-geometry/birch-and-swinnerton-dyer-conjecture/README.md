@@ -2,6 +2,10 @@
 
 A graduate-to-frontier roadmap for the Birch and Swinnerton-Dyer (BSD) conjecture for elliptic curves over $\mathbb{Q}$, covering Mordell–Weil descent, exact BSD invariants, Hasse–Weil $L$-functions and parity, proved rank-$0$ and rank-$1$ cases, modern Selmer-statistics and $p$-adic BSD frontiers, and a worked congruent-number capstone.
 
+Mathematics Subject Classification (MSC2020): 11G40.
+
+- [Hasse–Weil L-functions and the conjecture of Birch and Swinnerton-Dyer: core results](hasse-weil-l-functions-core-results.md)
+
 ## Chapters
 
 - [Mordell–Weil theorem and arithmetic descent](mordell-weil-and-descent/README.md)

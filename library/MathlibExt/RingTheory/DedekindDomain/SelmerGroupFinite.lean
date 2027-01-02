@@ -70,13 +70,8 @@ private theorem exists_pow_eq {n : ℕ} {I : FractionalIdeal R⁰ K} (hI : I ≠
 private theorem valuationOfNeZeroMod_eq_one_iff {n : ℕ} (v : HeightOneSpectrum R) (x : Kˣ) :
     v.valuationOfNeZeroMod n (QuotientGroup.mk x) = 1 ↔
       (n : ℤ) ∣ count K v (spanSingleton R⁰ (x : K)) := by
-  rw [FiniteAdeleRing.count_spanSingleton_eq_neg_log_valuation R K v x, dvd_neg,
-    ← valuationOfNeZero_eq v x]
-  change _ ↔ (n : ℤ) ∣ Multiplicative.toAdd (v.valuationOfNeZero x)
-  rw [← Int.mem_zmultiples_iff, ← Multiplicative.mem_toSubgroup, ← QuotientGroup.eq_one_iff]
-  unfold HeightOneSpectrum.valuationOfNeZeroMod
-  erw [MonoidHom.comp_apply, QuotientGroup.map_mk]
-  exact map_eq_one_iff _ (MulEquiv.injective _)
+  rw [FiniteAdeleRing.count_spanSingleton_eq_neg_log_valuation R K v x, dvd_neg]
+  exact v.valuationOfNeZeroMod_mk_eq_one_iff
 
 private def Dvble (n : ℕ) (x : Kˣ) : Prop :=
   ∀ v : HeightOneSpectrum R, (n : ℤ) ∣ count K v (spanSingleton R⁰ (x : K))

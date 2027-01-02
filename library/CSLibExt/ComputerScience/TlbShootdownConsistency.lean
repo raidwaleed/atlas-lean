@@ -128,115 +128,62 @@ private theorem translate_fst_eq (table : PageTable) (cache : Cache) (bits : Nat
     (translate table cache bits access address).1 =
       Except.map (fun m : Mapping => m.frame * pageSize bits + offset bits address)
         (walk table access (vpn bits address)) := by
-  have hspec := translate_spec table cache bits access address hcache
-  dsimp only at hspec
-  obtain ⟨_, _, _, hmatch⟩ := hspec
-  cases hwalk : walk table access (vpn bits address) with
-  | error fault =>
-    simp only [hwalk] at hmatch
-    have hfst := congrArg Prod.fst hmatch
-    simp only at hfst
-    exact hfst
-  | ok mapping =>
-    simp only [hwalk] at hmatch
-    obtain ⟨hres, _, _⟩ := hmatch
-    have hfst := congrArg Prod.fst hres
-    simp only at hfst
-    exact hfst
+  have hmatch := (translate_spec table cache bits access address hcache).2.2.2
+  cases hwalk : walk table access (vpn bits address) <;> rw [hwalk] at hmatch
+  · exact congrArg Prod.fst hmatch
+  · exact congrArg Prod.fst hmatch.1
 
 private theorem reachable_agrees {nCores bits : Nat} {s : System nCores}
     (hreach : Reachable bits s) : s.Agrees := by
   induction hreach with
   | initial s hempty =>
     intro c asid page mapping hfound
-    have h : (fun page => s.tlbs c (asid, page)) page = some mapping := hfound
-    rw [hempty c] at h
-    simp at h
+    simp [hempty] at hfound
   | @step s s' _ hstep ih =>
     cases hstep with
     | @translateStep c access address _ =>
-      have hnext : (translate (s.tables (s.running c)) (s.slice c) bits access address).2.AgreesWith
-          (s.tables (s.running c)) := by
-        have hspec := translate_spec (s.tables (s.running c)) (s.slice c) bits access address
-          (ih c (s.running c))
-        dsimp only at hspec
-        exact hspec.2.2.1
-      have htables : (s.translateCore c bits access address).tables = s.tables := rfl
-      have htlbs : (s.translateCore c bits access address).tlbs =
-          Function.update s.tlbs c (fun key =>
-            if key.1 = s.running c then
-              (translate (s.tables (s.running c)) (s.slice c) bits access address).2 key.2
-            else s.tlbs c key) := rfl
+      have hnext := (translate_spec (s.tables (s.running c)) (s.slice c) bits access address
+        (ih c (s.running c))).2.2.1
       intro c' asid' page' mapping' hfound
-      simp only [htlbs] at hfound
-      simp only [htables]
+      simp only [System.translateCore] at hfound ⊢
       by_cases hc : c' = c
-      · rw [hc] at hfound
+      · subst c'
         rw [Function.update_self] at hfound
-        dsimp only at hfound
         by_cases ha : asid' = s.running c
-        · subst ha
-          simp only [↓reduceIte] at hfound
-          exact hnext hfound
-        · simp only [ha, ↓reduceIte] at hfound
-          exact ih c asid' hfound
-      · rw [Function.update_of_ne hc] at hfound
-        exact ih c' asid' hfound
+        · subst asid'
+          exact hnext (by simpa using hfound)
+        · exact ih c asid' (by simpa [ha] using hfound)
+      · exact ih c' asid' (by simpa [Function.update_of_ne hc] using hfound)
     | @shootdownStep _ _ asid page hshoot =>
       obtain ⟨htab_ne, hbase, hbytes, hentry, htlb_ne, htlb_eq, -⟩ := hshoot
       intro c' asid' page' mapping' hfound
       dsimp only at hfound
       by_cases hkey : (asid', page') = (asid, page)
-      · rw [hkey] at hfound
-        rw [htlb_eq c'] at hfound
-        simp at hfound
-      · have heq := htlb_ne c' (asid', page') hkey
-        rw [heq] at hfound
-        by_cases hasid : asid' = asid
-        · have hpage_ne : page' ≠ page := fun heq => hkey (by rw [hasid, heq])
-          rw [hasid] at hfound
-          have hold := ih c' asid hfound
-          rw [hasid]
-          have haddr_eq : (s'.tables asid).entryAddress page' =
-              (s.tables asid).entryAddress page' := by
-            unfold PageTable.entryAddress
-            rw [hbase, hbytes]
-          have haddr_ne : (s.tables asid).entryAddress page' ≠
-              (s.tables asid).entryAddress page := by
-            intro heqaddr
-            exact hpage_ne (entryAddress_injective (s.tables asid) heqaddr)
-          have hentry_eq := hentry ((s.tables asid).entryAddress page') haddr_ne
-          have hlookup_eq : (s'.tables asid).lookup page' =
-              (s.tables asid).lookup page' := by
-            unfold PageTable.lookup
-            rw [haddr_eq]
-            exact hentry_eq
-          rw [hlookup_eq]
-          exact hold
-        · have htab_eq := htab_ne asid' hasid
-          have hold := ih c' asid' hfound
-          rw [htab_eq]
-          exact hold
+      · rw [hkey, htlb_eq] at hfound
+        contradiction
+      rw [htlb_ne _ _ hkey] at hfound
+      have hold := ih c' asid' hfound
+      by_cases ha : asid' = asid
+      · subst asid'
+        have hne : (s.tables asid).entryAddress page' ≠ (s.tables asid).entryAddress page :=
+          fun heq => hkey (by rw [entryAddress_injective _ heq])
+        have heq : (s'.tables asid).lookup page' = (s.tables asid).lookup page' := by
+          unfold PageTable.lookup PageTable.entryAddress
+          rw [hbase, hbytes]
+          exact hentry _ hne
+        rwa [heq]
+      · rwa [htab_ne _ ha]
     | @switchStep _ _ c _ hswitch =>
       obtain ⟨htab, -, htlb_ne, hflush⟩ := hswitch
-      intro c' asid' page' mapping' hfound
-      dsimp only at hfound
+      intro c' asid'
+      rw [htab]
       by_cases hc : c' = c
-      · rw [hc] at hfound
-        cases hflush with
-        | inl hflushed =>
-          rw [hflushed] at hfound
-          simp at hfound
-        | inr hkept =>
-          rw [hkept] at hfound
-          have hold := ih c asid' hfound
-          rw [htab]
-          exact hold
-      · have htlb_eq := htlb_ne c' hc
-        rw [htlb_eq] at hfound
-        have hold := ih c' asid' hfound
-        rw [htab]
-        exact hold
+      · subst c'
+        rcases hflush with h | h
+        · intro page mapping hfound
+          simp [h] at hfound
+        · simpa only [h] using ih c asid'
+      · simpa only [htlb_ne _ hc] using ih c' asid'
 
 /-- **Consistency of translation lookaside buffers under shootdown.** On a machine with
 `nCores` cores, `bits` offset bits, one page table per address-space identifier and one TLB

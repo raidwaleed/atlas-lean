@@ -13,15 +13,14 @@ Indeed, the single test vector $v=(k^{-3/4})_{k\ge1}$ belongs to $\ell^2(\mathbb
 
 ## Proof depends on
 
+- [Reciprocal real powers on the natural numbers](../../sequences-and-series/convergence/convergence-tests/the-threshold-for-convergence-of-a-p-series/reciprocal-real-powers-on-the-natural-numbers.md): the $p$-series test at $p=3/2>1$ for the squared moduli $|v_k|^2=1/k^{3/2}$, $k\ge1$.
 - [Square-summable sequences lie in ℓ²](../../operator-theory/compact-and-fredholm/hilbert-schmidt-operators/mem-p-of-summable-norm-sq.md)
-
-## Expansion
-
-Attach the square-summability estimate for the test vector and the coordinate-vector inner-product formula of Example 8.38, p. 204, used to compute the divergent pairing in Example 8.42, p. 206.
+- [Bergman coefficients as inner products with monomials](../../complex-analysis/analytic-function-spaces/bergman-space/bergman-coeff-eq-inner.md): the sequence identity $\langle e_n,y\rangle=y_n$ applied to $y=v$, with coordinates numbered from $1$ here.
 
 ## Sources
 
 - John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), §8.6, Example 8.42, p. 206, for the rescaled vectors, coordinate limits and explicit test vector; opening definition and Example 8.38, p. 204, for weak convergence by inner products and the indexing of the coordinate vectors.
+- Mathlib, [`Real.summable_one_div_nat_rpow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/PSeries.lean#L315), for the series test; Hunter and Nachtergaele, *Applied Analysis*, §8.6, Example 8.38, p. 204, for the coordinate identity.
 
 ## Related topics
 

@@ -58,35 +58,18 @@ theorem append (A : Trace F c u v m) (B : Trace F d v w n) (ne : u ≠ w)
   have bv := B.start
   have au := A.start
   have bw := B.stop
-  have sources {i j l} (e : c i j) (f : d i l) : False := by
-    have := A.left e
-    have := B.left f
-    have := A.ne
-    have := dis i
-    grind
-  have targets {i j l} (e : c j i) (f : d l i) : False := by
-    have := A.right e
-    have := B.right f
-    have := B.ne
-    have := dis i
-    grind
-  have rev {i j} (e : c i j) (f : d j i) : False := by
-    have := A.left e
-    have := B.right f
-    have := dis i
-    grind
+  have uv := A.ne
+  have vw := B.ne
   refine ⟨ne, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have := A.ne; grind
-  · have := B.ne; grind
+  · grind only
+  · grind only
   · rintro i j (e | e)
     · exact A.edge e
     · exact B.edge e
-  · rintro i j (e | e) (f | f)
-    exacts [A.asymm e f, rev e f, rev f e, B.asymm e f]
-  · rintro i j l (e | e) (f | f)
-    exacts [A.next e f, (sources e f).elim, (sources f e).elim, B.next e f]
-  · rintro i j l (e | e) (f | f)
-    exacts [A.prev e f, (targets e f).elim, (targets f e).elim, B.prev e f]
+  -- The only shared vertex is a target of the first trace and a source of the second.
+  · grind only [A.asymm, B.asymm, → A.left, → B.right]
+  · grind only [A.next, B.next, → A.left, → B.left]
+  · grind only [A.prev, B.prev, → A.right, → B.right]
   · intro i; rw [exists_or, A.src, B.src]; grind
   · intro i; rw [exists_or, A.dst, B.dst]; grind
   · intro P h i hi
@@ -108,24 +91,6 @@ theorem close (S : Sphere F) (A : Trace F c u w m) (B : Trace F d u w n)
   have bw := B.stop
   have uw := A.ne
   let L (i j : V) := c i j ∨ d j i
-  have sources {i j l} (e : c i j) (f : d l i) : False := by
-    have := A.left e
-    have := B.right f
-    have := dis i
-    grind
-  have targets {i j l} (e : c j i) (f : d i l) : False := by
-    have := A.right e
-    have := B.left f
-    have := dis i
-    grind
-  have rev {i j} (e : c i j) (f : d i j) : False := by
-    have := A.left e
-    have := B.left f
-    have := A.right e
-    have := B.right f
-    have := dis i
-    have := dis j
-    grind
   have src (i : V) : (∃ j, L i j) ↔ (i = u ∨ m i) ∨ i = w ∨ n i := by
     unfold L; rw [exists_or, A.src, B.dst]
   have dst (i : V) : (∃ j, L j i) ↔ (i = u ∨ m i) ∨ i = w ∨ n i := by
@@ -134,12 +99,13 @@ theorem close (S : Sphere F) (A : Trace F c u w m) (B : Trace F d u w n)
   · rintro i j (e | e)
     · exact A.edge e
     · exact S.rev (B.edge e)
-  · rintro i j (e | e) (f | f)
-    exacts [A.asymm e f, rev e f, rev f e, B.asymm e f]
-  · rintro i j l (e | e) (f | f)
-    exacts [A.next e f, (sources e f).elim, (sources f e).elim, B.prev e f]
-  · rintro i j l (e | e) (f | f)
-    exacts [A.prev e f, (targets e f).elim, (targets f e).elim, B.next e f]
+  -- A step common to both traces would have to go from `u` to `w`, contrary to `skip`.
+  · clear src dst
+    grind only [A.asymm, B.asymm, → A.left, → B.left, → A.right, → B.right]
+  · clear src dst
+    grind only [A.next, B.prev, → A.left, → B.right]
+  · clear src dst
+    grind only [A.prev, B.next, → A.right, → B.left]
   · exact fun i j e => ⟨(dst i).mpr ((src i).mp ⟨j, e⟩), (src j).mpr ((dst j).mp ⟨i, e⟩)⟩
   · intro P h i j l k e f
     have key (a b) (g : L a b) : P u ↔ P a := by

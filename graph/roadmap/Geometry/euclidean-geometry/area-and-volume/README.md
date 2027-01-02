@@ -2,6 +2,9 @@
 
 Areas and volumes in Euclidean space, from explicit simplex formulas to volumes of simplices and solids, areas of Hippocrates' lunes, and the pizza theorem.
 
+Mathematics Subject Classification (MSC2020): 51M25.
+
+- [Length, area and volume of figures: core results](length-area-and-volume-of-figures-core-results.md)
 - [Volumes of simplices](volumes-of-simplices/README.md)
 - [Simplex volume from a base and height](simplex-volume-from-a-base-and-height/README.md)
 - [Area of a triangle and Heron’s formula](area-of-a-triangle-and-heron-s-formula/README.md)

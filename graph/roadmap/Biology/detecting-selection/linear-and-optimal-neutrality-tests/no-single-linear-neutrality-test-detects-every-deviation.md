@@ -16,7 +16,11 @@ Hence linear tests must be designed against specific alternatives, or combined.
 
 ## Depends on
 
-- [General linear neutrality tests and weight-consistent scaling](general-linear-neutrality-tests-and-weight-consistent-scaling.md)
+- [General linear neutrality test](linear-neutrality-test.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

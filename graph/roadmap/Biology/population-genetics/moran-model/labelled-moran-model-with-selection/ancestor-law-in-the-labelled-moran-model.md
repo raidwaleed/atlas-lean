@@ -12,7 +12,7 @@ $$\eta_N^N = \frac{1}{\sum_{j=0}^{N-1}(1+s_N)^j} = 1 - h^N_{N-1},$$
 
 so that $h_i^N = \mathbb P(I^N \le i)$.
 
-**Selective defining events.** Call an arrow *defining* if it emanates from $\{1,\dots,I^N\}$ and hits a line in $\{I^N+1,\dots,N\}$ that is not an external descendant of those labels; each is selective with probability $s_N/(1+s_N)$, independently. Let $Y^N$ be the number of selective defining events. Then $Y^N + 1$ is distributed as a $\mathrm{Bin}\big(N, s_N/(1+s_N)\big)$ variable conditioned to be positive, and
+**Selective defining events.** Call an arrow *defining* if it emanates from $\{1,\dots,I^N\}$ and hits a line in $\{I^N+1,\dots,N\}$ that is not an external descendant of those labels; each is selective with probability $s_N/(1+s_N)$, independently. Let $Y^N$ be the number of selective defining events. If $s_N > 0$, then $Y^N + 1$ is distributed as a $\mathrm{Bin}\big(N, s_N/(1+s_N)\big)$ variable conditioned to be positive (for $s_N = 0$ there are no selective arrows and $Y^N = 0$), and
 
 $$\mathbb P(I^N = i \mid Y^N = n) = \binom{N-i}{n}\Big/\binom{N}{n+1}, \qquad h_i^N = \sum_{n=0}^{N-1}\Big[\binom{N}{n+1} - \binom{N-i}{n+1}\Big] s_N^n\, \eta_N^N.$$
 

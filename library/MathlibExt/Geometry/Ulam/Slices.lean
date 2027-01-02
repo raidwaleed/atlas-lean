@@ -90,154 +90,122 @@ private lemma cutPair_wing {n : ℕ} {e u v x : ℝ} {f : ℝ → ℝ}
   simp only [h, id_eq, mul_pow, Prod.smul_mk, smul_eq_mul]
   congr 1 <;> ring
 
-private lemma integral_split {f : ℝ → ℝ} {l r : ℝ} (hl : r₀ ≤ l) (hr : r₀ ≤ r)
-    (hf : ContinuousOn f (Icc (-l) r)) (n : ℕ) (e u : ℝ) :
-    (∫ x in -l..r, cutPair n e u f x) = (∫ x in -r₀..r₀, cutPair n e u f x) +
-      ((∫ x in r₀..r, cutPair n e u f x) + ∫ x in r₀..l, cutPair n e u f (-x)) := by
-  have hc := continuous_cutPair hf n e u
-  have h0 := neg_le_self (Real.sqrt_nonneg u₀)
-  have h1 := neg_le_neg hl
-  have hi {s t : ℝ} (hs : -l ≤ s) (hst : s ≤ t) (ht : t ≤ r) :
-      IntervalIntegrable (cutPair n e u f) volume s t :=
-    (hc.mono (by rw [uIcc_of_le hst]; exact Icc_subset_Icc hs ht :
-      uIcc s t ⊆ Icc (-l) r)).intervalIntegrable
-  rw [intervalIntegral.integral_comp_neg (cutPair n e u f),
-    ← intervalIntegral.integral_add_adjacent_intervals (hi le_rfl h1 (h0.trans hr))
-      (hi h1 (h0.trans hr) le_rfl),
-    ← intervalIntegral.integral_add_adjacent_intervals (hi h1 h0 hr) (hi (h1.trans h0) hr le_rfl)]
-  abel
+private def wingPair (n : ℕ) (e u : ℝ) (X V : ℝ → Pair) (v : ℝ) : Pair :=
+  √(u - v) ^ n • bumpOffset.wings n id u v e (X v) (V v)
 
-private lemma wing_substitution {n : ℕ} {e u : ℝ} {X V f : ℝ → ℝ} (σ : ℝ)
-    (hc : Continuous (distanceAt X)) (hs : ContinuousOn (speedAt V) (Icc u₀ 1))
-    (hd : ∀ t ∈ Ioo u₀ 1, HasDerivAt (distanceAt X) (speedAt V t) t)
-    (hp : ∀ t ∈ Ioo u₀ 1, 0 < speedAt V t) (hx : distanceAt X u₀ = r₀)
-    (he : ∀ t ∈ Icc u₀ 1, cutPair n e u f (σ * distanceAt X t) =
-      √(u - t) ^ n • bumpOffset.column n id u t e (σ * distanceAt X t)) :
-    let g (t : ℝ) := speedAt V t • (√(u - t) ^ n •
+/-- For `u ∈ (0,1]`, a wing `w` on side `σ` with `σ ^ 2 = 1`, a profile `g` with `g (σ x) = f x`
+for `x ≥ √(1/10)`, and factors at parameters `s, t` and coordinate `σ * distanceAt X t` positive
+for all `s, t ∈ [1/10,1]`, the speed times `√(u - t) ^ n` times the moment column is integrable
+in `t` on `[1/10,1]`, and its integral is that of the cut over the wing. -/
+private lemma wing_integral {n : ℕ} {e u σ : ℝ} {X V f g : ℝ → ℝ} (w : Wing σ e X V f)
+    (hσ : σ ^ 2 = 1) (hu : u ∈ Ioc (0 : ℝ) 1) (hg : ∀ x, r₀ ≤ x → g (σ * x) = f x)
+    (hf : ∀ s ∈ Icc u₀ 1, ∀ t ∈ Icc u₀ 1,
+      0 < bumpOffset.factor id s t e (σ * distanceAt X t)) :
+    let h (t : ℝ) := speedAt V t • (√(u - t) ^ n •
       bumpOffset.column n id u t e (σ * distanceAt X t))
-    IntervalIntegrable g volume u₀ 1 ∧
-      (∫ x in r₀..distanceAt X 1, cutPair n e u f (σ * x)) = ∫ t in u₀..1, g t := by
+    IntervalIntegrable h volume u₀ 1 ∧
+      (∫ x in r₀..distanceAt X 1, cutPair n e u g (σ * x)) = ∫ t in u₀..1, h t := by
   have h01 : u₀ ≤ 1 := by norm_num
   have hdn : ContinuousOn (fun t => bumpOffset.column n id u t e (σ * distanceAt X t))
       (Icc u₀ 1) := by
     have h1 := (smooth_meanSlope bumpOffset.smooth_linear).continuous
     have h2 := (smooth_meanSlope bumpOffset.smooth_square).continuous
+    have h3 := w.continuous
+    have hne : ∀ t ∈ Icc u₀ 1, u * t ≠ 0 := fun t ht =>
+      mul_ne_zero hu.1.ne' (ne_of_gt (lt_of_lt_of_le (by norm_num : 0 < u₀) ht.1))
     unfold Offset.column Offset.factor sectionPair
-    by_cases h : u = 0
-    · simp only [h, id_eq, zero_mul, div_zero]
-      fun_prop
-    · simp only [id_eq]
-      have hne : ∀ t ∈ Icc u₀ 1, u * t ≠ 0 := fun t ht =>
-        mul_ne_zero h (ne_of_gt (lt_of_lt_of_le (by norm_num : 0 < u₀) ht.1))
-      fun_prop (disch := exact hne)
+    simp only [id_eq]
+    fun_prop (disch := exact hne)
   refine ⟨?_, ?_⟩
   · apply ContinuousOn.intervalIntegrable
     rw [uIcc_of_le h01]
-    exact hs.smul ((by fun_prop : ContinuousOn (fun t => √(u - t) ^ n) (Icc u₀ 1)).smul hdn)
+    exact w.speed.smul ((by fun_prop : ContinuousOn (fun t => √(u - t) ^ n) (Icc u₀ 1)).smul hdn)
   · have h := intervalIntegral.integral_deriv_smul_comp_of_deriv_nonneg
-      (a := u₀) (b := 1) (g := fun x => cutPair n e u f (σ * x)) (f' := speedAt V)
-      hc.continuousOn (by rwa [min_eq_left h01, max_eq_right h01])
-      (by rw [min_eq_left h01, max_eq_right h01]; exact fun t ht => (hp t ht).le)
-    rw [hx] at h
+      (a := u₀) (b := 1) (g := fun x => cutPair n e u g (σ * x)) (f' := speedAt V)
+      w.continuous.continuousOn (by rw [min_eq_left h01, max_eq_right h01]; exact w.derivative)
+      (by rw [min_eq_left h01, max_eq_right h01]; exact fun t ht => (w.positive t ht).le)
+    rw [w.start] at h
     rw [← h]
     apply intervalIntegral.integral_congr
     intro t ht
     rw [uIcc_of_le h01] at ht
-    exact congrArg (fun p : Pair => speedAt V t • p) (he t ht)
+    refine congrArg (fun p : Pair => speedAt V t • p)
+      (cutPair_wing hu ht ?_ fun s hs => hf s hs t ht)
+    rw [hg _ (w.start ▸ w.increasing.monotoneOn (left_mem_Icc.mpr h01) ht ht.1), w.graph t ht]
+    unfold Offset.height
+    linear_combination -(distanceAt X t ^ 2 * (1 / t - 1)) * hσ
 
-private def wingPair (n : ℕ) (e u : ℝ) (X V : ℝ → Pair) (v : ℝ) : Pair :=
-  √(u - v) ^ n • bumpOffset.wings n id u v e (X v) (V v)
+/-- For `u ∈ (0,1]`, wings `p` on side `1` and `q` on side `-1` of the same amplitude whose
+factors are positive on the parameter square `[1/10,1]²`, and a profile `F` continuous between
+the two tips with `F x = f x` and `F (-x) = g x` for `x ≥ √(1/10)`, the wing integrand is
+integrable on `[1/10,1]`, and the integral of the cut between the tips is that over the core
+plus that of the wing integrand. -/
+private lemma integral_split {n : ℕ} {e u : ℝ} {X V : ℝ → Pair} {f g F : ℝ → ℝ}
+    (p : Wing 1 e (fun t => (X t).1) (fun t => (V t).1) f)
+    (q : Wing (-1) e (fun t => (X t).2) (fun t => (V t).2) g) (hu : u ∈ Ioc (0 : ℝ) 1)
+    (hc : ContinuousOn F (Icc (-distanceAt (fun t => (X t).2) 1) (distanceAt (fun t => (X t).1) 1)))
+    (hf : ∀ x, r₀ ≤ x → F x = f x) (hg : ∀ x, r₀ ≤ x → F (-x) = g x)
+    (h : ∀ s ∈ Icc u₀ 1, ∀ t ∈ Icc u₀ 1, 0 < bumpOffset.factor id s t e (√t + (X t).1) ∧
+      0 < bumpOffset.factor id s t e (-(√t + (X t).2))) :
+    IntervalIntegrable (wingPair n e u X V) volume u₀ 1 ∧
+    (∫ x in -distanceAt (fun t => (X t).2) 1..distanceAt (fun t => (X t).1) 1,
+      cutPair n e u F x) =
+      (∫ x in -r₀..r₀, cutPair n e u F x) + ∫ v in u₀..1, wingPair n e u X V v := by
+  obtain ⟨ip, ep⟩ := wing_integral (n := n) (g := F) p (by norm_num) hu (by simpa using hf)
+    fun s hs t ht => by simpa only [one_mul] using! (h s hs t ht).1
+  obtain ⟨iq, eq⟩ := wing_integral (n := n) (g := F) q (by norm_num) hu (by simpa using hg)
+    fun s hs t ht => by simpa only [neg_one_mul] using! (h s hs t ht).2
+  have hw : wingPair n e u X V = _ := funext fun v => (smul_add _ _ _).trans
+    (congrArg₂ (· + ·) (smul_comm _ _ _) (smul_comm _ _ _))
+  simp only [one_mul] at ip ep
+  simp only [neg_one_mul] at iq eq
+  have h0 := neg_le_self (Real.sqrt_nonneg u₀)
+  have h1 := neg_le_neg q.beyond.le
+  have h2 := p.beyond.le
+  have hi {s t : ℝ} (hs : -distanceAt (fun t => (X t).2) 1 ≤ s) (hst : s ≤ t)
+      (ht : t ≤ distanceAt (fun t => (X t).1) 1) :
+      IntervalIntegrable (cutPair n e u F) volume s t :=
+    ((continuous_cutPair hc n e u).mono
+      (by rw [uIcc_of_le hst]; exact Icc_subset_Icc hs ht)).intervalIntegrable
+  rw [hw]
+  refine ⟨ip.add iq, ?_⟩
+  rw [← intervalIntegral.integral_add_adjacent_intervals (hi le_rfl h1 (h0.trans h2))
+      (hi h1 (h0.trans h2) le_rfl),
+    ← intervalIntegral.integral_add_adjacent_intervals (hi h1 h0 h2) (hi (h1.trans h0) h2 le_rfl),
+    ← intervalIntegral.integral_comp_neg, ep, eq]
+  refine .trans ?_ (congrArg _ (intervalIntegral.integral_add ip iq).symm)
+  abel
 
-private def sidePair (n : ℕ) (e u σ : ℝ) (X V : ℝ → ℝ) (t : ℝ) :=
-  speedAt V t • (√(u - t) ^ n • bumpOffset.column n id u t e (σ * distanceAt X t))
-
-private lemma add_sides (n : ℕ) (e u : ℝ) (X V : ℝ → Pair) :
-    wingPair n e u X V = sidePair n e u 1 (fun t => (X t).1) (fun t => (V t).1) +
-      sidePair n e u (-1) (fun t => (X t).2) (fun t => (V t).2) := by
-  funext v
-  simp only [wingPair, sidePair, Offset.wings, speedAt, distanceAt, Pi.add_apply,
-    one_mul, neg_one_mul, id_eq, smul_add]
-  exact congrArg₂ (· + ·) (smul_comm _ _ _) (smul_comm _ _ _)
-
-private lemma wing_sphere {n : ℕ} {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) :
-    IntervalIntegrable (wingPair n 0 u 0 0) volume u₀ 1 ∧
-    (∫ x in r₀..1, cutPair n 0 u sphereHeight x) +
-      (∫ x in r₀..1, cutPair n 0 u sphereHeight (-x)) = ∫ v in u₀..1, wingPair n 0 u 0 0 v := by
-  have hx : Continuous (distanceAt 0) := by unfold distanceAt; fun_prop
-  have hs : ContinuousOn (speedAt 0) (Icc u₀ 1) := by
-    unfold speedAt
-    fun_prop (disch := intro v hv; exact (mul_pos (by norm_num : (0 : ℝ) < 2)
-      (Real.sqrt_pos_of_pos ((by norm_num : 0 < u₀).trans_le hv.1))).ne')
-  have hd (t : ℝ) (ht : t ∈ Ioo u₀ 1) : HasDerivAt (distanceAt 0) (speedAt 0 t) t := by
-    unfold distanceAt speedAt
-    simpa only [Pi.zero_apply, add_zero] using
-      Real.hasDerivAt_sqrt ((by norm_num : 0 < u₀).trans ht.1).ne'
-  have hp (t : ℝ) (ht : t ∈ Ioo u₀ 1) : 0 < speedAt 0 t := by
-    have := (by norm_num : 0 < u₀).trans ht.1
-    simp only [speedAt, Pi.zero_apply, add_zero]
+/-- For every side `σ` the squared profile `1 - x ^ 2` of the unit sphere is a wing at zero
+amplitude, with zero change in the distance and in the velocity. -/
+private lemma sphere_wing (σ : ℝ) : Wing σ 0 (fun _ => 0) (fun _ => 0) sphereHeight := by
+  have hp {t : ℝ} (ht : u₀ ≤ t) : 0 < t := (by norm_num : 0 < u₀).trans_le ht
+  have hd : deriv sphereHeight = fun x => -(2 * x) := by
+    unfold sphereHeight; funext x; simp
+  constructor
+  · unfold distanceAt; fun_prop
+  · unfold speedAt
+    fun_prop (disch := intro t ht; exact (mul_pos two_pos (Real.sqrt_pos_of_pos (hp ht.1))).ne')
+  · exact fun t ht => (Real.hasDerivAt_sqrt (hp ht.1.le).ne').add (hasDerivAt_const t 0)
+  · intro t ht
+    have := hp ht.1.le
+    simp only [speedAt, add_zero]
     positivity
-  have hh (σ : ℝ) (hσ : σ ^ 2 = 1) (v : ℝ) (hv : v ∈ Icc u₀ 1) :
-      cutPair n 0 u sphereHeight (σ * distanceAt 0 v) = √(u - v) ^ n •
-        bumpOffset.column n id u v 0 (σ * distanceAt 0 v) := by
-    have hv0 := (by norm_num : 0 < u₀).trans_le hv.1
-    apply cutPair_wing hu hv
-    · simp only [distanceAt, Pi.zero_apply, add_zero, sphereHeight, Offset.height, mul_pow,
-        hσ, Real.sq_sqrt hv0.le]
-      field_simp
-      ring
-    · intro t ht
-      have ht0 := (by norm_num : 0 < u₀).trans_le ht.1
-      simp only [distanceAt, Pi.zero_apply, add_zero, Offset.factor, mul_pow, hσ,
-        Real.sq_sqrt hv0.le, mul_zero, zero_mul, sub_zero, id_eq, ne_eq, OfNat.ofNat_ne_zero,
-        not_false_eq_true, zero_pow]
-      positivity
-  have ha : distanceAt 0 u₀ = r₀ := by simp [distanceAt]
-  obtain ⟨ip, ep⟩ := wing_substitution 1 hx hs hd hp ha (hh 1 (by norm_num))
-  obtain ⟨im, em⟩ := wing_substitution (-1) hx hs hd hp ha (hh (-1) (by norm_num))
-  rw [add_sides]
-  refine ⟨ip.add im, ?_⟩
-  have hend : distanceAt 0 1 = 1 := by simp [distanceAt]
-  simp only [hend, one_mul] at ep
-  simp only [hend, neg_one_mul] at em
-  rw [ep, em]
-  simp only [Pi.add_apply, sidePair, one_mul, neg_one_mul]
-  simpa only [one_mul, neg_one_mul] using! (intervalIntegral.integral_add ip im).symm
+  · exact fun s hs t _ h => by simpa [distanceAt] using Real.sqrt_lt_sqrt (hp hs.1).le h
+  · simp [distanceAt]
+  · exact ⟨r₀ + 1, lt_add_one _, fun _ _ => rfl⟩
+  · intro t ht
+    have := hp ht.1
+    simp only [distanceAt, sphereHeight, Offset.height, add_zero, Real.sq_sqrt this.le]
+    field_simp
+    ring
+  · unfold sphereHeight; fun_prop
+  · unfold sphereHeight; fun_prop
+  · intro x _; simp [hd]
 
 namespace Meridian
 
 variable {n : ℕ} (m : Meridian n)
-
-private lemma wing_body {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) :
-    IntervalIntegrable (wingPair n m.e u m.X m.V) volume u₀ 1 ∧
-    (∫ x in r₀..m.R, cutPair n m.e u m.F x) +
-      (∫ x in r₀..m.L, cutPair n m.e u m.F (-x)) = ∫ v in u₀..1, wingPair n m.e u m.X m.V v := by
-  obtain ⟨ip, ep⟩ := wing_substitution (n := n) (e := m.e) (u := u) (f := m.F) 1
-    m.pos.continuous m.pos.speed m.pos.derivative m.pos.positive m.pos.start (by
-      intro t ht
-      rw [one_mul]
-      apply cutPair_wing hu ht
-      · have he := m.pos.increasing.monotoneOn (left_mem_Icc.mpr (by norm_num)) ht ht.1
-        rw [m.pos.start] at he
-        exact (m.on_right he).trans (m.pos.graph t ht)
-      · exact fun s hs => (by norm_num : 0 < u₀).trans (m.factors s hs t ht).1)
-  obtain ⟨im, em⟩ := wing_substitution (n := n) (e := m.e) (u := u) (f := m.F) (-1)
-    m.neg.continuous m.neg.speed m.neg.derivative m.neg.positive m.neg.start (by
-      intro t ht
-      rw [neg_one_mul]
-      apply cutPair_wing hu ht
-      · have he := m.neg.increasing.monotoneOn (left_mem_Icc.mpr (by norm_num)) ht ht.1
-        rw [m.neg.start] at he
-        rw [m.on_left (neg_le_neg he), neg_neg, m.neg.graph t ht, Offset.height, Offset.height]
-        ring
-      · exact fun s hs => (by norm_num : 0 < u₀).trans (m.factors s hs t ht).2)
-  rw [add_sides]
-  refine ⟨ip.add im, ?_⟩
-  simp only [one_mul] at ep
-  simp only [neg_one_mul] at em
-  unfold L R
-  rw [ep, em]
-  simp only [Pi.add_apply, sidePair, one_mul, neg_one_mul]
-  simpa only [one_mul, neg_one_mul] using! (intervalIntegral.integral_add ip im).symm
 
 private lemma core_difference (u : ℝ) :
     (∫ x in -r₀..r₀, cutPair n 0 u sphereHeight x) - (∫ x in -r₀..r₀, cutPair n m.e u m.F x) =
@@ -260,44 +228,43 @@ private lemma core_difference (u : ℝ) :
 private lemma extended_moments (hn : 0 < n) {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) :
     (∫ v in u₀..1, √(u - v) ^ n • bumpOffset.changeKernel n id (u, v, m.e, m.X v, m.V v)) =
       bumpOffset.core n id (u, m.e) := by
-  let f (v : ℝ) := √(u - v) ^ n • bumpOffset.changeKernel n id (u, v, m.e, m.X v, m.V v)
-  have hzero (v : ℝ) (hv : u ≤ v) : f v = 0 := by
-    simp [f, Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hv), zero_pow hn.ne']
-  change (∫ v in u₀..1, f v) = _
+  have hzero (v : ℝ) (hv : u ≤ v) :
+      √(u - v) ^ n • bumpOffset.changeKernel n id (u, v, m.e, m.X v, m.V v) = 0 := by
+    rw [Real.sqrt_eq_zero_of_nonpos (sub_nonpos.mpr hv), zero_pow hn.ne', zero_smul]
+  have h01 : u₀ ≤ 1 := by norm_num
   rcases le_total u₀ u with hu'|hu'
-  · have h : (∫ v in Ioc u₀ u, f v ∂volume.restrict (Ioc u₀ 1)) =
-        ∫ v in Ioc u₀ 1, f v := by
-      apply setIntegral_eq_integral_of_ae_compl_eq_zero
-      filter_upwards [ae_restrict_mem measurableSet_Ioc] with v hv hn'
-      exact hzero _ (le_of_not_ge fun h => hn' ⟨hv.1, h⟩)
-    rw [Measure.restrict_restrict_of_subset (Ioc_subset_Ioc_right hu.2)] at h
-    rw [intervalIntegral.integral_of_le (by norm_num : u₀ ≤ 1), ← h,
-      ← intervalIntegral.integral_of_le hu']
-    exact m.moments u ⟨hu', hu.2⟩
-  · have h : (∫ v in u₀..1, f v) = ∫ _ in u₀..1, (0 : Pair) := by
-      apply intervalIntegral.integral_congr
-      intro v hv
-      rw [uIcc_of_le (by norm_num : u₀ ≤ 1)] at hv
-      exact hzero v (hu'.trans hv.1)
-    obtain ⟨hl, hq, hs⟩ := bumpOffset.zero u (by linarith)
-    rw [h]
+  · rw [← m.moments u ⟨hu', hu.2⟩, intervalIntegral.integral_of_le h01,
+      intervalIntegral.integral_of_le hu']
+    exact setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc
+      (Ioc_subset_Ioc_right hu.2) fun v hv => hzero v (le_of_not_ge fun h => hv.2 ⟨hv.1.1, h⟩)
+  · obtain ⟨hl, hq, hs⟩ := bumpOffset.zero u (by linarith)
+    rw [intervalIntegral.integral_congr (g := fun _ => 0) fun v hv =>
+      hzero v (hu'.trans (uIcc_of_le h01 ▸ hv).1)]
     simp [Offset.core, Offset.coreGap, hl, hq, hs]
 
 private lemma equal_ball (hn : 0 < n) {u : ℝ} (hu : u ∈ Ioc (0 : ℝ) 1) :
     (∫ x in -m.L..m.R, cutPair n m.e u m.F x) =
       ∫ x in (-1 : ℝ)..1, cutPair n 0 u sphereHeight x := by
-  have hs : r₀ ≤ 1 := Real.sqrt_le_one.mpr (by norm_num)
-  rw [integral_split (l := m.L) (r := m.R) m.neg.beyond.le m.pos.beyond.le m.continuousOn,
-    integral_split hs hs (show ContinuousOn sphereHeight (Icc (-1 : ℝ) 1) by
-      unfold sphereHeight; fun_prop), (m.wing_body hu).2, (wing_sphere (n := n) hu).2]
-  have h := m.extended_moments hn hu
+  obtain ⟨im, hm⟩ := integral_split (n := n) m.pos m.neg hu m.continuousOn (fun _ => m.on_right)
+    (fun x hx => by rw [m.on_left (neg_le_neg hx), neg_neg]) fun s hs t ht =>
+      (m.factors s hs t ht).imp (by norm_num : 0 < u₀).trans (by norm_num : 0 < u₀).trans
+  obtain ⟨is, hs⟩ := integral_split (n := n) (X := 0) (V := 0) (sphere_wing 1) (sphere_wing (-1))
+    hu (by unfold sphereHeight; fun_prop) (fun _ _ => rfl) (fun x _ => by simp [sphereHeight]) (by
+      intro s hs t ht
+      have hs0 := (by norm_num : 0 < u₀).trans_le hs.1
+      have ht0 := (by norm_num : 0 < u₀).trans_le ht.1
+      constructor <;> simp only [Offset.factor, Pi.zero_apply, Prod.fst_zero, Prod.snd_zero, id_eq,
+        neg_sq, add_zero, mul_zero, zero_mul, sub_zero, ne_eq, two_ne_zero, not_false_eq_true,
+        zero_pow] <;> positivity)
   have he : (∫ v in u₀..1, wingPair n m.e u m.X m.V v) -
       (∫ v in u₀..1, wingPair n 0 u 0 0 v) = bumpOffset.core n id (u, m.e) := by
-    rw [← intervalIntegral.integral_sub (m.wing_body hu).1 (wing_sphere (n := n) hu).1, ← h]
-    apply intervalIntegral.integral_congr
-    intro v _
+    rw [← intervalIntegral.integral_sub im is, ← m.extended_moments hn hu]
     simp only [wingPair, Offset.changeKernel, Pi.zero_apply, smul_sub]
   rw [← m.core_difference u] at he
+  simp only [distanceAt, Pi.zero_apply, Prod.fst_zero, Prod.snd_zero, Real.sqrt_one,
+    add_zero] at hs
+  rw [hs]
+  refine hm.trans ?_
   rw [sub_eq_iff_eq_add.mp he]
   abel
 
@@ -322,8 +289,7 @@ private lemma ball_moments {n : ℕ} (hn : 0 < n) {u : ℝ} (hu : u ∈ Ioc (0 :
     simp_rw [he]
     change (∫ x in (-1 : ℝ)..1, f x) = 0
     have h := intervalIntegral.integral_comp_neg (a := (-1 : ℝ)) (b := 1) f
-    have hf : (fun x => f (-x)) = fun x => -f x := by funext x; simp [f]
-    rw [hf, neg_neg, intervalIntegral.integral_neg] at h
+    simp only [f, neg_mul, neg_sq, neg_neg, intervalIntegral.integral_neg] at h
     linarith
   · change (ContinuousLinearMap.snd ℝ ℝ ℝ) (∫ x in (-1 : ℝ)..1, cutPair n 0 u sphereHeight x) = _
     rw [← ContinuousLinearMap.intervalIntegral_comp_comm _ hi]

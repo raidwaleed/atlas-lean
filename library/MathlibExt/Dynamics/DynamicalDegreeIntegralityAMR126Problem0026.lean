@@ -589,7 +589,7 @@ private lemma dominant : IsDominantRationalSelfMap (N := 3) (advance X) := by
 
 private lemma next_tuple (G : Tuple) : compTuple (N := 3) (advance X) G = advance G := by
   funext i
-  fin_cases i <;> simp [compTuple, advance, right, left, bin, term]
+  fin_cases i <;> simp [compTuple, advance, right, left, bin, term, bind₁_X_right]
 
 private noncomputable def ord (p f : Poly) : ℤ := multiplicity p f
 

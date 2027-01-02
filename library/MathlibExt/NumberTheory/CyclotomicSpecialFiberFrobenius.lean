@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Ideal
 public import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.Tactic
+import Mathlib.Algebra.CharP.Quotient
 
 /-!
 # The Frobenius fibers of a ramified cyclotomic integer ring

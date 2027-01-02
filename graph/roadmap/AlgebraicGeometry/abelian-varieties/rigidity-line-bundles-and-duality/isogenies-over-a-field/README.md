@@ -10,6 +10,9 @@ $n$ on the tangent space, which gives the
 These are the field case of the page on
 [isogenies of abelian schemes](../../isogenies-of-abelian-schemes.md).
 
+Mathematics Subject Classification (MSC2020): 14K02.
+
+- [Isogenies of abelian varieties: core results](isogenies-of-abelian-varieties-core-results.md)
 - [Characterizations of isogenies of abelian varieties](characterizations-of-isogenies.md)
 - [Proof of the characterizations of isogenies](characterizations-of-isogenies-proof/README.md)
 - [A symmetric very ample line bundle on an abelian variety](symmetric-very-ample-line-bundle.md)
@@ -24,3 +27,4 @@ These are the field case of the page on
 - [Points of order dividing n over a separably closed field](points-of-order-dividing-n-over-a-separably-closed-field.md)
 - [Degree of the isogeny associated to a line bundle](degree-of-the-isogeny-associated-to-a-line-bundle.md)
 - [Tate-module criterion for descending a Néron–Severi class](tate-module-criterion-for-descending-a-neron-severi-class.md)
+- [Characteristic polynomial of an endomorphism of an abelian variety over any field](characteristic-polynomial-over-any-field.md)

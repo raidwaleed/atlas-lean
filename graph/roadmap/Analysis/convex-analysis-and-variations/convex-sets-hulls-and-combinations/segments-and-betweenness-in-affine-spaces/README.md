@@ -12,5 +12,5 @@ Unlike a vector-space formula involving a sum of points, this parametrisation ne
 
 ## In Mathlib
 
-- [`List.Wbtw`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/BetweenList.lean#L37 "List.Wbtw") — Betweenness for an ordered list of points (`Mathlib/Analysis/Convex/BetweenList`).
-- [`segment`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Segment.lean#L50 "segment") — Segments in modules as weighted sums of endpoints (`Mathlib/Analysis/Convex/Segment`).
+- [`List.Wbtw`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/BetweenList.lean#L39 "List.Wbtw") — Betweenness for an ordered list of points (`Mathlib/Analysis/Convex/BetweenList`).
+- [`segment`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Segment.lean#L54 "segment") — Segments in modules as weighted sums of endpoints (`Mathlib/Analysis/Convex/Segment`).

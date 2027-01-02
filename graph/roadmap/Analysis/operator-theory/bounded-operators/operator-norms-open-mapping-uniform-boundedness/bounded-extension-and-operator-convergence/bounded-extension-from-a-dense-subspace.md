@@ -19,4 +19,4 @@ Then there is exactly one bounded linear map $\overline{T} \colon X \to Y$ such 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.19 (bounded linear transformation), §5.2, pp. 100–101, the closed-unit-ball formula (5.3) for the operator norm, §5.2, p. 95, with the definition of a Banach space, Definition 5.1, §5.1, p. 91, in the [authors' chapter 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific (2001), Theorem 5.19 (bounded linear transformation), §5.2, pp. 100–101, the closed-unit-ball formula (5.3) for the operator norm, §5.2, p. 95, with the definition of a Banach space, Definition 5.1, §5.1, p. 91, in chapter 5.

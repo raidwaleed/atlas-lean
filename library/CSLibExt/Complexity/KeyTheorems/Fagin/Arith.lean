@@ -495,10 +495,9 @@ theorem eval_tLt' (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) {xs ys : List �
       rw [tval_cons_lt_iff (by simp [hl])]
 
 theorem eval_tLt (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) {xs ys : List ℕ} {fr : ℕ}
-    (hxs : Names (xs ++ ys) fr) (hl : xs.length = ys.length) (ρ : ℕ → Fin n) :
-    Eval S (tLt lt xs ys fr) ρ ↔ tval n (xs.map ρ) < tval n (ys.map ρ) := by
-  have _ := hxs
-  exact eval_tLt' hlt hl ρ
+    (hl : xs.length = ys.length) (ρ : ℕ → Fin n) :
+    Eval S (tLt lt xs ys fr) ρ ↔ tval n (xs.map ρ) < tval n (ys.map ρ) :=
+  eval_tLt' hlt hl ρ
 
 theorem eval_tEqL {α : Type*} {S : ℕ → List α → Prop} {xs ys : List ℕ}
     (hl : xs.length = ys.length) (ρ : ℕ → α) :
@@ -614,11 +613,9 @@ theorem eval_tEmb2' (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) {x y fr : ℕ
     exact key.symm
 
 theorem eval_tEmb2 (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) {xs : List ℕ} {x y fr : ℕ}
-    (hxs : Names xs fr) (hx : x < fr) (hy : y < fr) (hm : 2 ≤ xs.length) (ρ : ℕ → Fin n) :
-    Eval S (tEmb2 lt xs x y fr) ρ ↔ tval n (xs.map ρ) = (ρ x).val * n + (ρ y).val := by
-  have _ := hx
-  have _ := hy
-  exact eval_tEmb2' hlt ρ xs hxs.2 hm
+    (hxs : Names xs fr) (hm : 2 ≤ xs.length) (ρ : ℕ → Fin n) :
+    Eval S (tEmb2 lt xs x y fr) ρ ↔ tval n (xs.map ρ) = (ρ x).val * n + (ρ y).val :=
+  eval_tEmb2' hlt ρ xs hxs.2 hm
 
 theorem map_upds_of_lt {α : Type*} (ρ : ℕ → α) {xs : List ℕ} {fr m : ℕ} (v : List α)
     (hxs : ∀ x ∈ xs, x < fr) : xs.map (upds ρ (List.range' fr m) v) = xs.map ρ :=

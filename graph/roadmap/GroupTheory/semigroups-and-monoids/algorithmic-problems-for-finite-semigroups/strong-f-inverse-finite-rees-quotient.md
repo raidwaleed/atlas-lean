@@ -4,7 +4,7 @@ Let $M$ be a finite inverse monoid with zero. Order an inverse monoid by $s\le t
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](../decision-problems-in-semigroups/inverse-monoid-and-semigroup-presentations.md)
+- [Mutual Inverse](../decision-problems-in-semigroups/mutual-inverse.md). An inverse monoid is a monoid in which every element has exactly one mutual inverse.
 - [Group](../../group-basics/group.md)
 
 ## Proof depends on

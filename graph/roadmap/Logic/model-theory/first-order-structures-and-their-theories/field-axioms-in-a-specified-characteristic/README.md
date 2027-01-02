@@ -12,5 +12,5 @@ The field with two elements satisfies the sentence saying $1+1=0$. It therefore 
 
 ## In Mathlib
 
-- [The base field theory, formed from the ring-language sentences for the field axioms](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Algebra/Field/Basic.lean#L80 "FirstOrder.Language.Theory.field").
-- [A field with the compatible ring-language structure models these axioms exactly when it has characteristic p](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/Algebra/Field/CharP.lean#L67 "FirstOrder.Field.charP_iff_model_fieldOfChar").
+- [The base field theory, formed from the ring-language sentences for the field axioms](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/Algebra/Field/Basic.lean#L83 "FirstOrder.Language.Theory.field").
+- [A field with the compatible ring-language structure models these axioms exactly when it has characteristic p](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/Algebra/Field/CharP.lean#L70 "FirstOrder.Field.charP_iff_model_fieldOfChar").

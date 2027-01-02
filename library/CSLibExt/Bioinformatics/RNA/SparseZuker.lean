@@ -233,30 +233,26 @@ def sparseWM2 (V : ℕ → ℕ → α) (b c : α) (i len : ℕ) : α :=
 
 /-! ### Finite minima over `Fin n` -/
 
-private theorem inf_le_of {n : ℕ} {p : ℕ → Prop} [DecidablePred p] {f : ℕ → α} (a : ℕ)
-    (ha : a < n) (hp : p a) :
-    (Finset.univ.inf fun x : Fin n => if p x.val then f x.val else ⊤) ≤ f a :=
-  (Finset.inf_le (Finset.mem_univ (⟨a, ha⟩ : Fin n))).trans_eq (ite_eq_left hp)
+private theorem inf_le_of {n : ℕ} {p : Fin n → Prop} [DecidablePred p] {f : Fin n → α} (a : Fin n)
+    (hp : p a) : (Finset.univ.inf fun x => if p x then f x else ⊤) ≤ f a :=
+  (Finset.inf_le (Finset.mem_univ a)).trans_eq (ite_eq_left hp)
 
-private theorem le_inf_of {n : ℕ} {p : ℕ → Prop} [DecidablePred p] {f : ℕ → α} {y : α}
-    (h : ∀ a < n, p a → y ≤ f a) :
-    y ≤ Finset.univ.inf fun x : Fin n => if p x.val then f x.val else ⊤ :=
+private theorem le_inf_of {n : ℕ} {p : Fin n → Prop} [DecidablePred p] {f : Fin n → α} {y : α}
+    (h : ∀ a, p a → y ≤ f a) : y ≤ Finset.univ.inf fun x => if p x then f x else ⊤ :=
   Finset.le_inf fun x _ => by
     split_ifs with hx
-    · exact h x.val x.isLt hx
+    · exact h x hx
     · exact le_top
 
-private theorem add_inf_fin (x : α) {n : ℕ} {p : ℕ → Prop} [DecidablePred p] (f : ℕ → α) :
-    x + (Finset.univ.inf fun a : Fin n => if p a.val then f a.val else ⊤) =
-      Finset.univ.inf fun a : Fin n => if p a.val then x + f a.val else ⊤ := by
-  refine le_antisymm ?_ ?_
-  · exact le_inf_of (p := p) (f := fun a => x + f a) fun a ha hp =>
-      add_le_add le_rfl (inf_le_of (p := p) a ha hp)
-  · rw [Finset.apply_inf_eq_inf_comp (fun y => x + y)
-      (fun y z => (min_add_add_left x y z).symm) (add_top x)]
-    refine Finset.inf_mono_fun fun a _ => ?_
-    simp only [Function.comp_apply]
-    split_ifs <;> simp
+private theorem add_inf_fin (x : α) {n : ℕ} {p : Fin n → Prop} [DecidablePred p] (f : Fin n → α) :
+    x + (Finset.univ.inf fun a => if p a then f a else ⊤) =
+      Finset.univ.inf fun a => if p a then x + f a else ⊤ := by
+  refine le_antisymm (le_inf_of fun a hp => add_le_add le_rfl (inf_le_of a hp)) ?_
+  rw [Finset.apply_inf_eq_inf_comp (fun y => x + y)
+    (fun y z => (min_add_add_left x y z).symm) (add_top x)]
+  refine Finset.inf_mono_fun fun a _ => ?_
+  simp only [Function.comp_apply]
+  split_ifs <;> simp
 
 /-! ### The exterior table -/
 
@@ -283,10 +279,12 @@ private theorem extW_le_V {i len : ℕ} (h : 2 ≤ len) : extW V i len ≤ V i l
   rw [extW_eq, ite_eq_right (by omega)]
   exact min_le_right _ _
 
-private theorem extW_le_pred {i len : ℕ} (h : 2 ≤ len) : extW V i len ≤ extW V i (len - 1) := by
-  refine (extW_le_extWp V h).trans ?_
-  rw [extWp, ite_eq_right (by omega)]
-  exact min_le_left _ _
+private theorem extW_le_pred (i len : ℕ) : extW V i len ≤ extW V i (len - 1) := by
+  rw [extW_eq V i len]
+  split_ifs with h
+  · rw [extW_eq, ite_eq_left (by omega)]
+  · rw [extWp, ite_eq_right h]
+    exact (min_le_left _ _).trans (min_le_left _ _)
 
 private theorem extW_one (i : ℕ) : extW V i 1 = 0 := by
   rw [extW_eq, ite_eq_left le_rfl]
@@ -302,12 +300,11 @@ theorem extW_le_add (i a l : ℕ) (ha : 1 ≤ a) (hl : 1 ≤ l) :
   rcases Nat.lt_or_ge l 2 with h | h
   · obtain rfl : l = 1 := by omega
     rw [extW_one, add_zero]
-    simpa using extW_le_pred V (i := i) (len := a + 1) (by omega)
+    exact extW_le_pred V i (a + 1)
   · refine (extW_le_extWp V (by omega)).trans ?_
     rw [extWp, ite_eq_right (by omega)]
     refine (min_le_right _ _).trans ?_
-    refine (inf_le_of (p := fun x => 1 ≤ x ∧ x + 1 < a + l)
-      (f := fun x => extW V i x + extW V (i + x) (a + l - x)) a (by omega) ⟨ha, by omega⟩).trans ?_
+    refine (inf_le_of ⟨a, by omega⟩ ⟨ha, Nat.add_lt_add_left h a⟩).trans ?_
     simp only [Nat.add_sub_cancel_left, le_refl]
 
 private theorem extW_eq_V_of_isWCandidate {k len : ℕ} (hc : IsWCandidate V k len)
@@ -344,34 +341,23 @@ theorem sparseWp_eq_extWp (i len : ℕ) : sparseWp V i len = extWp V i len := by
     intro a hd h1 h2
     by_cases hc : IsWCandidate V (i + a) (len - a)
     · rw [extW_eq_V_of_isWCandidate V hc (by omega)]
-      exact (min_le_right _ _).trans (inf_le_of
-        (p := fun x => 1 ≤ x ∧ x + 1 < len ∧ IsWCandidate V (i + x) (len - x))
-        (f := fun x => extW V i x + V (i + x) (len - x)) a (by omega) ⟨h1, h2, hc⟩)
+      exact (min_le_right _ _).trans (inf_le_of ⟨a, by omega⟩ ⟨h1, h2, hc⟩)
     · rw [extW_eq_extWp_of_not V hc (by omega), extWp, ite_eq_right (by omega),
         ← min_add_add_left]
       refine le_min ?_ ?_
       · refine (min_le_left _ _).trans ?_
         have := extW_le_add V i a (len - a - 1) h1 (by omega)
         rwa [show a + (len - a - 1) = len - 1 by omega] at this
-      · rw [add_inf_fin (p := fun x => 1 ≤ x ∧ x + 1 < len - a)
-          (f := fun x => extW V (i + a) x + extW V (i + a + x) (len - a - x))]
-        refine le_inf_of (p := fun x => 1 ≤ x ∧ x + 1 < len - a)
-          (f := fun x => extW V i a + (extW V (i + a) x + extW V (i + a + x) (len - a - x)))
-          fun e he hp => ?_
+      · rw [add_inf_fin]
+        refine le_inf_of fun e hp => ?_
         refine (ih (len - (a + e)) (by omega) (a + e) rfl (by omega) (by omega)).trans ?_
         rw [show len - (a + e) = len - a - e by omega]
         exact (add_le_add (extW_le_add V i a e h1 hp.1) le_rfl).trans_eq
           (by rw [add_assoc, Nat.add_assoc])
   refine le_antisymm ?_ ?_
-  · refine le_min (min_le_left _ _) ?_
-    exact le_inf_of (p := fun x => 1 ≤ x ∧ x + 1 < len) fun a _ hp =>
-      key _ a rfl hp.1 hp.2
-  · refine le_min (min_le_left _ _) ((min_le_right _ _).trans ?_)
-    refine le_inf_of (p := fun x => 1 ≤ x ∧ x + 1 < len ∧ IsWCandidate V (i + x) (len - x))
-      (f := fun x => extW V i x + V (i + x) (len - x)) fun a ha hp => ?_
-    exact (inf_le_of (p := fun x => 1 ≤ x ∧ x + 1 < len)
-      (f := fun x => extW V i x + extW V (i + x) (len - x)) a ha ⟨hp.1, hp.2.1⟩).trans
-      (add_le_add le_rfl (extW_le_V V (by omega)))
+  · exact le_min (min_le_left _ _) (le_inf_of fun a hp => key _ a rfl hp.1 hp.2)
+  · refine le_min (min_le_left _ _) ((min_le_right _ _).trans (le_inf_of fun a hp => ?_))
+    exact (inf_le_of a ⟨hp.1, hp.2.1⟩).trans (add_le_add le_rfl (extW_le_V V (by omega)))
 
 /-- **W-candidate criterion through the sparsified recursion.** `[k, j]` is a W-candidate exactly
 when `V(k, j) < Ŵ^p(k, j)`, the criterion as it is evaluated by the sparsified recursion.
@@ -427,8 +413,7 @@ private theorem fragWM_le_fragWM2 {i len : ℕ} (h : 2 ≤ len) :
 
 private theorem fragWM2_le {i len : ℕ} (a : ℕ) (ha : 1 ≤ a) (h : a < len) :
     fragWM2 V b c i len ≤ fragWM V b c i a + fragWM V b c (i + a) (len - a) :=
-  inf_le_of (p := fun x => 1 ≤ x)
-    (f := fun x => fragWM V b c i x + fragWM V b c (i + x) (len - x)) a h ha
+  inf_le_of ⟨a, h⟩ ha
 
 /-- **Triangle inequality for multiloop fragments.** `WM(i, j) ≤ WM(i, k - 1) + WM(k, j)` for
 `i < k ≤ j`.
@@ -464,79 +449,54 @@ structure prediction", Algorithms Mol. Biol. 11 (2016), 7, Results, "Time and sp
 calculation of the MFE", Lemma 1 (recurrence for `WM²`). -/
 theorem sparseWM2_eq_fragWM2 (i len : ℕ) : sparseWM2 V b c i len = fragWM2 V b c i len := by
   set S := sparseWM2 V b c i len with hS
-  have key : ∀ d a, len - a = d → 1 ≤ a → a + 1 < len →
+  have key : ∀ d a, len - a = d → 1 ≤ a →
       S ≤ fragWM V b c i a + fragWM V b c (i + a) (len - a) := by
     intro d
     induction d using Nat.strong_induction_on with
     | _ d ih =>
-    intro a hd h1 h2
+    intro a hd h1
+    rcases Nat.lt_or_ge (a + 1) len with h2 | h2; swap
+    · rw [fragWM_of_le V b c (by omega : len - a ≤ 1), add_top]
+      exact le_top
     by_cases hc : IsWMCandidate V b c (i + a) (len - a)
     · rw [fragWM_eq_V_of_isWMCandidate V b c hc (by omega)]
-      exact (min_le_right _ _).trans (inf_le_of
-        (p := fun x => 1 ≤ x ∧ x + 1 < len ∧ IsWMCandidate V b c (i + x) (len - x))
-        (f := fun x => fragWM V b c i x + (V (i + x) (len - x) + b)) a (by omega) ⟨h1, h2, hc⟩)
+      exact (min_le_right _ _).trans (inf_le_of ⟨a, by omega⟩ ⟨h1, h2, hc⟩)
     · rw [fragWM_eq_fragWMp_of_not V b c hc (by omega), fragWMp, ite_eq_right (by omega),
         ← min_add_add_left, ← min_add_add_left]
       refine le_min ?_ (le_min ?_ ?_)
       · -- base `i + a` unpaired
-        rcases Nat.lt_or_ge (a + 2) len with h3 | h3
-        · refine (ih (len - (a + 1)) (by omega) (a + 1) rfl (by omega) (by omega)).trans ?_
-          rw [show len - (a + 1) = len - a - 1 by omega, show i + (a + 1) = i + a + 1 by omega]
-          calc fragWM V b c i (a + 1) + fragWM V b c (i + a + 1) (len - a - 1)
-              ≤ fragWM V b c i a + c + fragWM V b c (i + a + 1) (len - a - 1) :=
-                add_le_add (fragWM_le_pred V b c (i := i) (len := a + 1) (by omega)) le_rfl
-            _ = fragWM V b c i a + (fragWM V b c (i + a + 1) (len - a - 1) + c) := by
-                rw [add_assoc, add_comm c, add_assoc]
-        · rw [fragWM_of_le V b c (by omega : len - a - 1 ≤ 1), top_add, add_top]
-          exact le_top
+        refine (ih (len - (a + 1)) (by omega) (a + 1) rfl (by omega)).trans ?_
+        rw [show len - (a + 1) = len - a - 1 by omega, show i + (a + 1) = i + a + 1 by omega]
+        calc fragWM V b c i (a + 1) + fragWM V b c (i + a + 1) (len - a - 1)
+            ≤ fragWM V b c i a + c + fragWM V b c (i + a + 1) (len - a - 1) :=
+              add_le_add (fragWM_le_pred V b c (i := i) (len := a + 1) (by omega)) le_rfl
+          _ = fragWM V b c i a + (fragWM V b c (i + a + 1) (len - a - 1) + c) := by
+              rw [add_assoc, add_comm c, add_assoc]
       · -- base `j` unpaired
-        rcases Nat.lt_or_ge (a + 2) len with h3 | h3
-        · refine (min_le_left _ _).trans ?_
-          calc fragWM2 V b c i (len - 1) + c
-              ≤ fragWM V b c i a + fragWM V b c (i + a) (len - 1 - a) + c :=
-                add_le_add (fragWM2_le V b c a h1 (by omega)) le_rfl
-            _ = fragWM V b c i a + (fragWM V b c (i + a) (len - a - 1) + c) := by
-                rw [add_assoc, show len - 1 - a = len - a - 1 by omega]
-        · rw [fragWM_of_le V b c (by omega : len - a - 1 ≤ 1), top_add, add_top]
-          exact le_top
+        refine (min_le_left _ _).trans ?_
+        calc fragWM2 V b c i (len - 1) + c
+            ≤ fragWM V b c i a + fragWM V b c (i + a) (len - 1 - a) + c :=
+              add_le_add (fragWM2_le V b c a h1 (by omega)) le_rfl
+          _ = fragWM V b c i a + (fragWM V b c (i + a) (len - a - 1) + c) := by
+              rw [add_assoc, show len - 1 - a = len - a - 1 by omega]
       · -- a further split
-        rw [fragWM2, add_inf_fin (p := fun x => 1 ≤ x)
-          (f := fun x => fragWM V b c (i + a) x + fragWM V b c (i + a + x) (len - a - x))]
-        refine le_inf_of (p := fun x => 1 ≤ x)
-          (f := fun x => fragWM V b c i a +
-            (fragWM V b c (i + a) x + fragWM V b c (i + a + x) (len - a - x)))
-          fun e he hp => ?_
-        rcases Nat.lt_or_ge (a + e + 1) len with h3 | h3
-        · refine (ih (len - (a + e)) (by omega) (a + e) rfl (by omega) (by omega)).trans ?_
-          rw [show len - (a + e) = len - a - e by omega]
-          exact (add_le_add (fragWM_le_add V b c i a e h1 hp) le_rfl).trans_eq
-            (by rw [add_assoc, Nat.add_assoc])
-        · rw [fragWM_of_le V b c (by omega : len - a - e ≤ 1), add_top, add_top]
-          exact le_top
-  refine le_antisymm ?_ ?_
-  · refine le_inf_of (p := fun x => 1 ≤ x)
-      (f := fun x => fragWM V b c i x + fragWM V b c (i + x) (len - x)) fun a ha h1 => ?_
-    rcases Nat.lt_or_ge (a + 1) len with h2 | h2
-    · exact key _ a rfl h1 h2
-    · rw [fragWM_of_le V b c (by omega : len - a ≤ 1), add_top]
-      exact le_top
-  · refine le_min ?_ ?_
-    · rw [add_comm]
-      conv_rhs => rw [fragWM2, add_inf_fin (p := fun x => 1 ≤ x)
-        (f := fun x => fragWM V b c i x + fragWM V b c (i + x) (len - 1 - x))]
-      refine le_inf_of (p := fun x => 1 ≤ x)
-        (f := fun x => c + (fragWM V b c i x + fragWM V b c (i + x) (len - 1 - x)))
-        fun a ha h1 => ?_
-      refine (fragWM2_le V b c a h1 (by omega)).trans ?_
-      calc fragWM V b c i a + fragWM V b c (i + a) (len - a)
-          ≤ fragWM V b c i a + (fragWM V b c (i + a) (len - a - 1) + c) :=
-            add_le_add le_rfl (fragWM_le_pred V b c (by omega))
-        _ = c + (fragWM V b c i a + fragWM V b c (i + a) (len - 1 - a)) := by
-            rw [show len - 1 - a = len - a - 1 by omega, add_comm c, add_assoc]
-    · refine le_inf_of (p := fun x => 1 ≤ x ∧ x + 1 < len ∧ IsWMCandidate V b c (i + x) (len - x))
-        (f := fun x => fragWM V b c i x + (V (i + x) (len - x) + b)) fun a ha hp => ?_
-      exact (fragWM2_le V b c a hp.1 ha).trans
-        (add_le_add le_rfl (fragWM_le_V V b c (by omega)))
+        rw [fragWM2, add_inf_fin]
+        refine le_inf_of fun e hp => ?_
+        refine (ih (len - (a + e)) (by omega) (a + e) rfl (by omega)).trans ?_
+        rw [show len - (a + e) = len - a - e by omega]
+        exact (add_le_add (fragWM_le_add V b c i a e h1 hp) le_rfl).trans_eq
+          (by rw [add_assoc, Nat.add_assoc])
+  refine le_antisymm (le_inf_of fun a h1 => key _ a rfl h1) (le_min ?_ ?_)
+  · rw [add_comm]
+    conv_rhs => rw [fragWM2, add_inf_fin]
+    refine le_inf_of fun a h1 => (fragWM2_le V b c a h1 (by omega)).trans ?_
+    calc fragWM V b c i a + fragWM V b c (i + a) (len - a)
+        ≤ fragWM V b c i a + (fragWM V b c (i + a) (len - a - 1) + c) :=
+          add_le_add le_rfl (fragWM_le_pred V b c (by omega))
+      _ = c + (fragWM V b c i a + fragWM V b c (i + a) (len - 1 - a)) := by
+          rw [show len - 1 - a = len - a - 1 by omega, add_comm c, add_assoc]
+  · exact le_inf_of fun a hp => (fragWM2_le V b c a hp.1 a.isLt).trans
+      (add_le_add le_rfl (fragWM_le_V V b c (by omega)))
 
 /-- **WM-candidate criterion through the sparsified recursion.** On intervals of length at least
 `2`, `[k, j]` is a WM-candidate exactly when `V(k, j) + b` is below the least of `WM(k + 1, j) + c`,
@@ -704,16 +664,16 @@ def candInterior (I : ℕ → ℕ → ℕ → ℕ → α) (i len : ℕ) : α :=
       I i (i + len - 1) (i + a.val) (i + a.val + d.val - 1) + V (i + a.val) d.val
     else ⊤
 
-private theorem inf_fin_eq {n n' : ℕ} {p q : ℕ → Prop} [DecidablePred p] [DecidablePred q]
-    {f g : ℕ → α} (h : ∀ a, (a < n ∧ p a) ↔ (a < n' ∧ q a))
-    (hfg : ∀ a, a < n → p a → f a = g a) :
-    (Finset.univ.inf fun x : Fin n => if p x.val then f x.val else ⊤) =
-      Finset.univ.inf fun x : Fin n' => if q x.val then g x.val else ⊤ := by
-  refine le_antisymm (le_inf_of fun a ha hq => ?_) (le_inf_of fun a ha hp => ?_)
-  · obtain ⟨h1, h2⟩ := (h a).2 ⟨ha, hq⟩
-    exact (inf_le_of a h1 h2).trans_eq (hfg a h1 h2)
-  · obtain ⟨h1, h2⟩ := (h a).1 ⟨ha, hp⟩
-    exact (inf_le_of a h1 h2).trans_eq (hfg a ha hp).symm
+/-- Appending a closed interval: `W(i, j) ≤ W(i, k - 1) + V(k, j)` for `i ≤ k ≤ j`, that is, for a
+right part of length `l ≥ 1`, when one-base intervals cannot be closed (`V k 1 = ⊤` for all `k`). -/
+private theorem extW_le_add_V (hV1 : ∀ k, V k 1 = ⊤) (i a l : ℕ) (hl : 1 ≤ l) :
+    extW V i (a + l) ≤ extW V i a + V (i + a) l := by
+  rcases hl.eq_or_lt with rfl | hl
+  · rw [hV1, add_top]
+    exact le_top
+  rcases a.eq_zero_or_pos with rfl | ha
+  · simpa [extW_eq V i 0] using extW_le_V V hl
+  · exact (extW_le_add V i a l ha (by omega)).trans (add_le_add le_rfl (extW_le_V V hl))
 
 /-- The exterior table on prefixes agrees with any prefix recursion
 `X(0) = 0`, `X(n + 1) = min (X(n), min_{i ≤ n} X(i) + V(i, n + 1 - i))` when one-base
@@ -723,88 +683,70 @@ private theorem extW_zero_eq_of (X : ℕ → α) (hV1 : ∀ i, V i 1 = ⊤) (h0 
       (Finset.univ.inf fun i : Fin (n + 1) => X i.val + V i.val (n + 1 - i.val))) (n : ℕ) :
     extW V 0 n = X n := by
   have hanti : ∀ n, X (n + 1) ≤ X n := fun n => (hs n).trans_le (min_le_left _ _)
-  have hV : ∀ a l, 1 ≤ l → X (a + l) ≤ X a + V a l := by
-    intro a l hl
-    have h := hs (a + l - 1)
-    rw [show a + l - 1 + 1 = a + l by omega] at h
-    rw [h]
+  have hV : ∀ a l, X (a + (l + 1)) ≤ X a + V a (l + 1) := by
+    intro a l
+    rw [← Nat.add_assoc, hs]
     refine (min_le_right _ _).trans ?_
-    refine (Finset.inf_le (Finset.mem_univ (⟨a, by omega⟩ : Fin (a + l)))).trans_eq ?_
-    simp only [Nat.add_sub_cancel_left]
+    refine (Finset.inf_le (Finset.mem_univ (⟨a, by omega⟩ : Fin (a + l + 1)))).trans_eq ?_
+    simp only [Nat.add_assoc, Nat.add_sub_cancel_left]
   have hP : ∀ l a, X (a + l) ≤ X a + extW V a l := by
     intro l
     induction l using Nat.strong_induction_on with
     | _ l ih =>
     intro a
-    rcases Nat.lt_or_ge l 2 with hl | hl
-    · rw [extW_eq, ite_eq_left (by omega), add_zero]
-      rcases Nat.lt_or_ge l 1 with h1 | h1
-      · obtain rfl : l = 0 := by omega
-        exact le_rfl
-      · obtain rfl : l = 1 := by omega
-        exact hanti a
-    · rw [extW, ite_eq_right (by omega), ← min_add_add_left, ← min_add_add_left]
-      refine le_min (le_min ?_ ?_) (hV a l (by omega))
-      · refine (hanti (a + (l - 1))).trans_eq' ?_ |>.trans (ih (l - 1) (by omega) a)
-        rw [show a + (l - 1) + 1 = a + l by omega]
-      · rw [add_inf_fin (p := fun x => 1 ≤ x ∧ x + 1 < l)
-          (f := fun x => extW V a x + extW V (a + x) (l - x))]
-        refine le_inf_of (p := fun x => 1 ≤ x ∧ x + 1 < l)
-          (f := fun x => X a + (extW V a x + extW V (a + x) (l - x))) fun e he hp => ?_
-        have h1 := ih (l - e) (by omega) (a + e)
-        rw [show a + e + (l - e) = a + l by omega] at h1
-        refine h1.trans ?_
-        rw [← add_assoc]
-        exact add_le_add (ih e he a) le_rfl
-  refine le_antisymm ?_ ?_
-  · induction n using Nat.strong_induction_on with
-    | _ n ih =>
-    rcases Nat.lt_or_ge n 2 with hn | hn
-    · rw [extW_eq, ite_eq_left (by omega)]
-      rcases Nat.lt_or_ge n 1 with h1 | h1
-      · obtain rfl : n = 0 := by omega
-        exact h0.ge
-      · obtain rfl : n = 1 := by omega
-        rw [hs 0, h0]
-        refine le_min le_rfl (Finset.le_inf fun i _ => ?_)
-        rw [show i.val = 0 by omega, hV1, add_top]
-        exact le_top
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
-      rw [hs k]
-      refine le_min ((extW_le_pred V hn).trans (ih k (by omega))) ?_
-      refine Finset.le_inf fun i _ => ?_
-      rcases Nat.eq_zero_or_pos i.val with h | h
-      · rw [h, h0, zero_add, Nat.sub_zero]
-        exact extW_le_V V hn
-      · rcases Nat.lt_or_ge (i.val + 1) (k + 1) with h' | h'
-        · have h1 := extW_le_add V 0 i.val (k + 1 - i.val) h (by omega)
-          rw [show i.val + (k + 1 - i.val) = k + 1 by omega, zero_add] at h1
-          refine h1.trans (add_le_add (ih i.val (by omega)) (extW_le_V V (by omega)))
-        · rw [show k + 1 - i.val = 1 by omega, hV1, add_top]
-          exact le_top
-  · simpa [h0] using hP n 0
+    rcases l with _ | l
+    · simp [extW_eq]
+    rw [extW]
+    split_ifs with hl
+    · obtain rfl : l = 0 := by omega
+      simpa using hanti a
+    · rw [← min_add_add_left, ← min_add_add_left, add_inf_fin]
+      refine le_min (le_min ((hanti (a + l)).trans (ih l (by omega) a)) ?_) (hV a l)
+      refine le_inf_of fun e _ => ?_
+      have h1 := ih (l + 1 - e) (by omega) (a + e)
+      rw [show a + e + (l + 1 - e) = a + (l + 1) by omega] at h1
+      rw [← add_assoc (X a)]
+      exact h1.trans (add_le_add (ih e e.isLt a) le_rfl)
+  refine le_antisymm ?_ (by simpa [h0] using hP n 0)
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  rcases n with _ | n
+  · rw [extW_eq, ite_eq_left (by omega), h0]
+  rw [hs n]
+  refine le_min ((extW_le_pred V 0 (n + 1)).trans (ih n (by omega))) (Finset.le_inf fun i _ => ?_)
+  have h1 := extW_le_add_V V hV1 0 i (n + 1 - i) (by omega)
+  rw [show i.val + (n + 1 - i) = n + 1 by omega, zero_add] at h1
+  exact h1.trans (add_le_add (ih i i.isLt) le_rfl)
 
 private theorem extW_nonpos (i len : ℕ) : extW V i len ≤ 0 := by
-  induction len using Nat.strong_induction_on with
-  | _ len ih =>
-  rcases Nat.lt_or_ge len 2 with h | h
-  · rw [extW_eq, ite_eq_left (by omega)]
-  · exact (extW_le_pred V h).trans (ih (len - 1) (by omega))
+  induction len with
+  | zero => rw [extW_eq, ite_eq_left (by omega)]
+  | succ len ih => exact (extW_le_pred V i (len + 1)).trans ih
 
-private theorem fragWM_nonneg (hb : 0 ≤ b) (hc : 0 ≤ c) (i len : ℕ)
-    (hV : ∀ k l, i ≤ k → 0 ≤ V k l) : 0 ≤ fragWM V b c i len := by
+/-- A lower bound `t ≥ 0` for the closed-structure energies `V k l` with `k ≥ i` is a lower bound
+for the fragment table at start `i`, when the penalties `b` and `c` are nonnegative. -/
+private theorem le_fragWM {t : α} (ht : 0 ≤ t) (hb : 0 ≤ b) (hc : 0 ≤ c) (i len : ℕ)
+    (hV : ∀ k l, i ≤ k → t ≤ V k l) : t ≤ fragWM V b c i len := by
   induction len using Nat.strong_induction_on generalizing i with
   | _ len ih =>
   rw [fragWM]
   split_ifs with h
   · exact le_top
-  · refine le_min (add_nonneg (hV i len le_rfl) hb) (le_min ?_ (le_min ?_ ?_))
-    · exact add_nonneg (ih (len - 1) (by omega) (i + 1) fun k l hk => hV k l (by omega)) hc
-    · exact add_nonneg (ih (len - 1) (by omega) i hV) hc
-    · refine le_inf_of (p := fun x => 1 ≤ x)
-        (f := fun x => fragWM V b c i x + fragWM V b c (i + x) (len - x)) fun a ha _ => ?_
-      exact add_nonneg (ih a ha i hV)
-        (ih (len - a) (by omega) (i + a) fun k l hk => hV k l (by omega))
+  · have ih' : ∀ k l, i ≤ k → l < len → t ≤ fragWM V b c k l := fun k l hk hl =>
+      ih l hl k fun k' l' hk' => hV k' l' (hk.trans hk')
+    exact le_min (le_add_of_le_of_nonneg (hV i len le_rfl) hb)
+      (le_min (le_add_of_le_of_nonneg (ih' _ _ (by omega) (by omega)) hc)
+        (le_min (le_add_of_le_of_nonneg (ih' _ _ le_rfl (by omega)) hc)
+          (le_inf_of fun a _ => le_add_of_le_of_nonneg (ih' _ _ le_rfl a.isLt)
+            (ht.trans (ih' _ _ (by omega) (by omega))))))
+
+/-- A lower bound `t ≥ 0` for the closed-structure energies `V k l` with `k ≥ i` is a lower bound
+for the fragments with at least two branches at start `i`, when the penalties `b` and `c` are
+nonnegative. -/
+private theorem le_fragWM2 {t : α} (ht : 0 ≤ t) (hb : 0 ≤ b) (hc : 0 ≤ c) (i len : ℕ)
+    (hV : ∀ k l, i ≤ k → t ≤ V k l) : t ≤ fragWM2 V b c i len :=
+  le_inf_of fun a _ => le_add_of_le_of_nonneg (le_fragWM V b c ht hb hc i a hV)
+    (ht.trans (le_fragWM V b c ht hb hc _ _ fun k l hk => hV k l (by omega)))
 
 end Generic
 
@@ -885,18 +827,17 @@ theorem zukerV_eq_sparseWM2 (i len : ℕ) :
   rw [zukerV, zukerVW_fst]
   split_ifs with hc
   · congr 2
-    rw [sparseWM2_eq_fragWM2, fragWM2, add_inf_fin (p := fun x => 1 ≤ x)
-      (f := fun x => fragWM (zukerV pair m s E) E.multiB E.multiC (i + 1) x +
-        fragWM (zukerV pair m s E) E.multiB E.multiC (i + 1 + x) (len - 2 - x))]
-    refine inf_fin_eq (p := fun x => 1 ≤ x ∧ x + 2 < len) (q := fun x => 1 ≤ x)
-      (f := fun x => (E.multiA : WithTop ℝ) + (zukerVW pair m s E (i + 1) x).2 +
-        (zukerVW pair m s E (i + x + 1) (len - x - 2)).2)
-      (g := fun x => (E.multiA : WithTop ℝ) +
-        (fragWM (zukerV pair m s E) E.multiB E.multiC (i + 1) x +
-          fragWM (zukerV pair m s E) E.multiB E.multiC (i + 1 + x) (len - 2 - x)))
-      (fun a => by constructor <;> intro h <;> omega) fun a _ _ => ?_
-    rw [zukerVW_snd_eq_fragWM, zukerVW_snd_eq_fragWM, add_assoc,
-      show i + a + 1 = i + 1 + a by omega, show len - a - 2 = len - 2 - a by omega]
+    have hWM : ∀ a, (E.multiA : WithTop ℝ) + (zukerVW pair m s E (i + 1) a).2 +
+        (zukerVW pair m s E (i + a + 1) (len - a - 2)).2 = (E.multiA : WithTop ℝ) +
+          (fragWM (zukerV pair m s E) E.multiB E.multiC (i + 1) a +
+            fragWM (zukerV pair m s E) E.multiB E.multiC (i + 1 + a) (len - 2 - a)) := fun a => by
+      rw [zukerVW_snd_eq_fragWM, zukerVW_snd_eq_fragWM, add_assoc,
+        show i + a + 1 = i + 1 + a by omega, show len - a - 2 = len - 2 - a by omega]
+    rw [sparseWM2_eq_fragWM2, fragWM2, add_inf_fin]
+    simp only [hWM]
+    exact le_antisymm
+      (le_inf_of fun a ha => inf_le_of ⟨a, by omega⟩ ⟨ha, Nat.add_lt_of_lt_sub a.isLt⟩)
+      (le_inf_of fun a ha => inf_le_of ⟨a, by omega⟩ ha.1)
   · rfl
 
 /-- **Exterior table on prefixes.** `W(0, n)` on the interval `[0, n)` equals Zuker's exterior
@@ -968,53 +909,34 @@ theorem exists_zukerV_lt_candInterior :
     rw [hVdef, zukerV, zukerVW_fst, ite_eq_right]
     rintro ⟨-, hc⟩
     exact absurd (hcan _ _ hc) (by omega)
-  have hWM2 : ∀ i l, 2 ≤ i → 0 ≤ fragWM2 V (E₀.multiB : WithTop ℝ) E₀.multiC i l := by
-    intro i l hi
-    refine le_inf_of (p := fun x => 1 ≤ x)
-      (f := fun x => fragWM V (E₀.multiB : WithTop ℝ) E₀.multiC i x +
-        fragWM V (E₀.multiB : WithTop ℝ) E₀.multiC (i + x) (l - x)) fun a _ _ => ?_
-    have hV : ∀ j, 2 ≤ j → ∀ k l, j ≤ k → 0 ≤ V k l := fun j hj k l hk => by
-      rw [htop k l (by omega)]; exact le_top
-    exact add_nonneg (fragWM_nonneg V _ _ (by simp [E₀]) (by simp [E₀]) i a (hV i hi))
-      (fragWM_nonneg V _ _ (by simp [E₀]) (by simp [E₀]) (i + a) (l - a) (hV (i + a) (by omega)))
-  have hpos : ∀ k l, 1 ≤ k → 0 ≤ V k l := by
-    intro k l hk
-    rcases Nat.lt_or_ge k 2 with h | h
-    · obtain rfl : k = 1 := by omega
-      rw [hVdef, zukerV_eq_sparseWM2]
-      split_ifs
-      · refine le_min ?_ (le_min ?_ ?_)
-        · simp only [E₀]
-          split_ifs <;> norm_num
-        · refine Finset.le_inf fun a _ => Finset.le_inf fun d _ => ?_
-          split_ifs with hc
-          · rw [← hVdef, htop _ _ (by omega), add_top]
-            exact le_top
-          · exact le_top
-        · rw [sparseWM2_eq_fragWM2]
-          simpa [E₀] using hWM2 2 (l - 2) le_rfl
-      · exact le_top
-    · rw [htop k l h]
-      exact le_top
-  have hV13 : V 1 3 ≤ ((1 : ℝ) : WithTop ℝ) := by
-    rw [hVdef, zukerV, zukerVW_fst, ite_eq_left (by decide)]
-    exact (min_le_left _ _).trans_eq (by simp [E₀])
-  have hV14 : V 1 4 = ((5 : ℝ) : WithTop ℝ) := by
-    rw [hVdef, zukerV_eq_sparseWM2, ite_eq_left (by decide)]
-    refine min_eq_left (le_min ?_ ?_)
+  have hV1 : ∀ l, V 1 l = if 1 + 0 < 1 + l - 1 ∧ CanPair pr (List.range 6) 1 (1 + l - 1) then
+      (E₀.hairpin 1 (1 + l - 1) : WithTop ℝ) else ⊤ := by
+    intro l
+    rw [hVdef, zukerV_eq_sparseWM2, sparseWM2_eq_fragWM2, ← hVdef]
+    refine if_congr Iff.rfl (min_eq_left (le_min ?_ ?_)) rfl
     · refine Finset.le_inf fun a _ => Finset.le_inf fun d _ => ?_
       split_ifs with hc
-      · rw [← hVdef, htop _ _ (by omega), add_top]
+      · rw [htop _ _ (by omega), add_top]
         exact le_top
       · exact le_top
-    · rw [sparseWM2_eq_fragWM2]
-      refine le_trans le_top (le_of_eq ?_)
-      symm
-      refine eq_top_iff.mpr (le_add_of_nonneg_of_le (by simp [E₀]) ?_)
-      refine le_inf_of (p := fun x => 1 ≤ x)
-        (f := fun x => fragWM V (E₀.multiB : WithTop ℝ) E₀.multiC (1 + 1) x +
-          fragWM V (E₀.multiB : WithTop ℝ) E₀.multiC (1 + 1 + x) (4 - 2 - x)) fun a ha h1 => ?_
-      rw [fragWM_eq V _ _ (1 + 1 + a), ite_eq_left (by omega), add_top]
+    · exact le_add_of_nonneg_of_le (by simp [E₀]) (le_top.trans (le_fragWM2 V _ _ le_top
+        (by simp [E₀]) (by simp [E₀]) _ _ fun k l hk => (htop k l hk).ge))
+  have hpos : ∀ k l, 1 ≤ k → 0 ≤ V k l := by
+    intro k l hk
+    rcases hk.eq_or_lt with rfl | hk
+    · rw [hV1]
+      split_ifs
+      · simp only [E₀]
+        split_ifs <;> norm_num
+      · exact le_top
+    · rw [htop k l hk]
+      exact le_top
+  have hV13 : V 1 3 = ((1 : ℝ) : WithTop ℝ) := by
+    rw [hV1, ite_eq_left (by decide)]
+    simp [E₀]
+  have hV14 : V 1 4 = ((5 : ℝ) : WithTop ℝ) := by
+    rw [hV1, ite_eq_left (by decide)]
+    simp [E₀]
   have hnotW : ¬ IsWCandidate V 1 4 := by
     intro h
     have h1 : extWp V 1 4 ≤ 0 := by
@@ -1027,7 +949,7 @@ theorem exists_zukerV_lt_candInterior :
       rw [fragWMp, ite_eq_right (by omega)]
       refine (min_le_right _ _).trans ((min_le_left _ _).trans ?_)
       refine (add_le_add (fragWM_le_V V _ _ (by omega)) le_rfl).trans ?_
-      simpa [E₀] using hV13
+      simpa [E₀] using hV13.le
     have h2 := h.trans_le h1
     rw [hV14] at h2
     simp [E₀] at h2
@@ -1059,13 +981,8 @@ theorem exists_zukerV_lt_candInterior :
         · exact absurd ⟨by omega, by omega⟩ h14
         · exact le_rfl
     · exact le_top
-  · exact add_nonneg (by simp) (by
-      refine le_inf_of (p := fun x => 1 ≤ x)
-        (f := fun x => fragWM V (E₀.multiB : WithTop ℝ) E₀.multiC (0 + 1) x +
-          fragWM V (E₀.multiB : WithTop ℝ) E₀.multiC (0 + 1 + x) (6 - 2 - x)) fun a _ _ => ?_
-      exact add_nonneg (fragWM_nonneg V _ _ (by simp [E₀]) (by simp [E₀]) _ _
-          fun k l hk => hpos k l (by omega))
-        (fragWM_nonneg V _ _ (by simp [E₀]) (by simp [E₀]) _ _ fun k l hk => hpos k l (by omega)))
+  · exact add_nonneg (by simp) (le_fragWM2 V _ _ le_rfl (by simp) (by simp) _ _
+      fun k l hk => hpos k l (by omega))
 
 end Zuker
 

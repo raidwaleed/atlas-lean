@@ -4,13 +4,15 @@ For real numbers $s$, $h$ and $x$, the substitutional load at frequency $x$ is
 
 $$\ell(x) = s(1 - x)\bigl(1 + (1 - 2h)x\bigr).$$
 
-It describes a random-mating diploid population with alleles $A_1$ and $A_2$ at an autosomal locus, $A_1$ at frequency $x$, in which $A_1A_1$ and $A_1A_2$ have selective advantages $s$ and $sh$ over $A_2A_2$, measured in Malthusian parameters. The mean fitness of the population, measured from that of $A_2A_2$, is $sx^2 + 2shx(1 - x)$, and $\ell(x) = s - \bigl(sx^2 + 2shx(1 - x)\bigr)$ is the amount by which it falls short of the fitness $s$ of $A_1A_1$, the genotype taken as optimal. In particular $\ell(1) = 0$, $\ell(0) = s$, $\ell = 0$ when $s = 0$, and $\ell(x) = s(1 - x)$ when $h = 1/2$.
+It describes a random-mating diploid population with alleles $A_1$ and $A_2$ at an autosomal locus, $A_1$ at frequency $x$, in which $A_1A_1$ and $A_1A_2$ have selective advantages $s$ and $sh$ over $A_2A_2$, measured in Malthusian parameters. The mean fitness of the population, measured from that of $A_2A_2$, is $sx^2 + 2shx(1 - x)$, and $\ell(x) = s - \bigl(sx^2 + 2shx(1 - x)\bigr)$ is the fitness $s$ of $A_1A_1$, the reference genotype, minus this mean fitness. In particular $\ell(1) = 0$, $\ell(0) = s$, $\ell = 0$ when $s = 0$, and $\ell(x) = s(1 - x)$ when $h = 1/2$.
 
 ## Remarks
 
-The source's claims beyond the statement above. For a haploid population in which $A_1$ has selective advantage $s$ over $A_2$, the mean fitness falls short of that of $A_1$ by $s(1 - x)$, which is the load of that population (Kimura and Maruyama 1969, §2, (2.3), p. 102). Kimura and Crow (1969, §3, (3.1) and the paragraph after it, p. 132) read $s(1 - x)\,dt$ as the fraction of selective deaths, or substitutional load, during the time from $t$ to $t + dt$, the continuous-time form of Haldane's fraction of selective deaths in one generation.
+The source's claims beyond the statement above. For a haploid population in which $A_1$ has selective advantage $s$ over $A_2$, the fitness of $A_1$ minus the mean fitness is $s(1 - x)$, which is the load of that population (Kimura and Maruyama 1969, §2, (2.3), p. 102). Kimura and Crow (1969, §3, (3.1) and the paragraph after it, p. 132) read $s(1 - x)\,dt$, for an advantageous $A_1$ ($s > 0$), as the fraction of selective deaths, or substitutional load, during the time from $t$ to $t + dt$, the continuous-time form of Haldane's fraction of selective deaths in one generation.
 
 Other pages state related results: Haldane's deterministic total of these fractions is the [cost of a gene substitution under haploid selection](../../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/cost-of-a-gene-substitution-under-haploid-selection.md).
+
+The load can be negative: for $s = -1$, $h = 1/2$ and $x = 1/2$ it is $-1/2$. It is nonnegative for all $x \in [0, 1]$ if and only if $s \ge 0$ and $s \ge sh$, because $\ell(x) = (1 - x)\bigl(s(1 - x) + 2(s - sh)x\bigr)$. This is derived here and is not part of the definition.
 
 ## Sources
 

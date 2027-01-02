@@ -11,6 +11,10 @@ $$
 
 where bars denote coefficientwise reduction. In particular $F(\alpha)\in O_\alpha$.
 
+## Proof sketch
+
+Group the shifted factors by the residue indexing the inner product in $h$, separating the powers with exponent $n-1$. Bound linear multiplicities by $n-1$ and those of degree $d>1$ by $\lfloor n/d\rfloor$. Pass from each reduced divisibility to $f_a(\alpha)\in\pi O_\alpha$ and combine the $q$ factors.
+
 ## Depends on
 
 - [The lifted products in the Peruginelli and Werner construction](lifted-products-over-the-residue-field.md)

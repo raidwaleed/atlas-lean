@@ -23,6 +23,14 @@ $T=KJ_3/[6(1+a+b)^{n-1}]=1/[(n+1)(n+2)(1+a+b)^{n-1}]$.
 We have $T>M(a)M(b)$ exactly when $[(1+a)(1+b)/(1+a+b)]^{n-1}>(n+2)/(n+1)$,
 with equality on one side exactly when there is equality on the other.
 
+In the sampling model, let the two fresh draws be independent of each other and of the first $n$.
+The first misses on the left with probability $M(a)$, the second on the right with probability
+$M(b)$, and both happen with probability $T$. Indeed, the minimum $u$ and the range $r$ of the $n$
+draws have joint density $Kr^k$ on $0\le r\le1$, $0\le u\le1-r$. Given them, the two misses are
+independent with probabilities $(u-ar)_+$ and $(1-u-(1+b)r)_+$; integrate these and their product.
+So the two misses have positive covariance exactly when $T>M(a)M(b)$, as happens for large $a=b$,
+and they are independent exactly when $T=M(a)M(b)$.
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise III.20, p. 334, poses a tail question for sums of independent
 uniforms. Given the reduced beta-integral expressions $M$ and $T$ below, we evaluate them

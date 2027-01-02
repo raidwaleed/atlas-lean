@@ -984,6 +984,7 @@ public theorem e8_doubled_coordinate_model :
     simp only [neg_sq]
     exact (by decide +kernel : ∀ i : A, (∑ j : Fin 8, MetaMathlibExt.coord i j ^ 2) = 8) i
 
+set_option maxHeartbeats 800000 in
 /-- **Intersections of E8 root frames through one root line**
 
 In doubled coordinates an $E_8$ root has squared length eight. Up to sign, either its only

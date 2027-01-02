@@ -1,14 +1,10 @@
 # Maximin share allocations need not exist
 
-Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. For every $n \ge 3$ there are instances with $n$ agents, at most $3n + 4$ goods and additive valuations in which no complete allocation is MMS. With three agents there is an instance on nine goods in which every allocation gives some agent at most $\tfrac{39}{40}$ of her maximin share, and nine goods is the minimum for a negative example: for every $n$, every instance with $m \le n + 5$ goods admits an MMS allocation. For every $n \ge 4$ there are instances with at most $3n + 3$ goods in which every allocation gives some agent at most $1 - n^{-4}$ of her maximin share. For $n \le 2$ an MMS allocation always exists (cut and choose).
+Throughout, $N = \{1, \dots, n\}$ is a finite set of $n \ge 1$ agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$ with $v_i(g) \ge 0$. A complete allocation $X$ gives each good to one agent, agent $i$ receiving the bundle $X_i$. The [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md) $\mu_i$ of agent $i$ is the maximum, over all complete allocations $Y$, of the smallest value $v_i(Y_j)$ of a bundle of $Y$, and a complete allocation $X$ is [MMS](alpha-maximin-share-allocation.md) if $v_i(X_i) \ge \mu_i$ for every agent $i$.
 
-## Proof sketch
+For every $n \ge 3$ there are instances with $n$ agents, at most $3n + 4$ goods and nonnegative additive valuations in which no complete allocation is MMS: every complete allocation $X$ gives some agent $i$ a bundle with $v_i(X_i) < \mu_i$.
 
-The constructions use valuations of the form $v_i(g_{rc}) = B + E_{rc} + \varepsilon_i(r, c)$ on goods arranged in a matrix: a large base value forces every maximin partition to use specific row/column triples, and small perturbations make the triples optimal for different agents incompatible. For the $39/40$ instance the impossibility is certified by checking all partitions into triples. Existence for $m \le n + 5$ is proved by a structural case analysis that repeatedly assigns a bundle to one agent and recurses on a smaller instance with the same maximin shares for the others.
-
-## Depends on
-
-- [Alpha-maximin share allocation](alpha-maximin-share-allocation.md)
+See [An instance of three agents and nine goods with no maximin share allocation](maximin-share-nine-goods-three-agents.md), [Maximin share allocations with at most five more goods than agents](maximin-share-allocations-few-goods.md), [For each $n \ge 4$, instances in which every allocation gives some agent at most $1 - n^{-4}$ of her maximin share](maximin-share-gap-inverse-fourth-power.md) and [Maximin shares when all agents but one share a valuation](maximin-shares-shared-valuation.md) for further results on the existence of MMS allocations.
 
 ## Sources
 

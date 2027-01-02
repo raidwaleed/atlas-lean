@@ -1,6 +1,6 @@
 # Correlated-k quadrature and longwave flux ordering
 
-This node concerns the passage from [transmission bins for one homogeneous path](malkmus-band-transmission-bins.md) to fluxes through a column whose layers have different absorption spectra. The target is a comparison of longwave fluxes, not just a comparison of transmissions.
+This node concerns the passage from [transmission bins for one homogeneous path](malkmus-band-transmission-bins.md) to fluxes through a column whose layers have different absorption spectra. The target is a comparison of longwave fluxes, not just a comparison of transmissions, because [the transmission of the path does not order the fluxes](path-transmission-does-not-order-longwave-fluxes.md).
 
 ## Depends on
 
@@ -8,11 +8,11 @@ This node concerns the passage from [transmission bins for one homogeneous path]
 
 ## Proof depends on
 
-None.
+- [Ordering of longwave fluxes by layer optical depths](longwave-flux-ordering-by-layer-optical-depths.md), for columns that share their bins, sources and boundary intensities
 
 ## Expansion
 
-For the Malkmus construction, specify how the same cumulative-probability bins are paired across heights within each band. Separate the rank-correlation assumption from the quadrature rule. Give the layer emission terms, angular weights and boundary fluxes before summing over bands. For any monotonicity result, identify the flux component and level, the order on the input profiles and what remains fixed. Check the comparison against the emitting-layer equations rather than inferring it from path transmission.
+For the Malkmus construction, specify how the same cumulative-probability bins are paired across heights within each band. Separate the rank-correlation assumption from the quadrature rule. Then say when two such columns have layer optical depths that are ordered bin by bin, as the comparison of fluxes requires. That comparison treats isothermal layers above a black surface within one band; say what changes when a layer is not isothermal or the surface reflects.
 
 ## Sources
 

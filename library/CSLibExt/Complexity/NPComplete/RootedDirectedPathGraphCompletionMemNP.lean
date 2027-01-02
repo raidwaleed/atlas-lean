@@ -10,16 +10,12 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RootedDirectedPathGraphCompletionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionLineGraphsMemNP
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Complexity.NPComplete.PathGraphCompletionMemNP
-import CSLibExt.Complexity.NPComplete.VertexRankingMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.WalkPath
 
 /-!
@@ -34,10 +30,9 @@ nodes on the root path to its lowest node. Labels increase away from the root, w
 namespace MetaMathlibExt.Complexity.NPComplete.RootedDirectedPathGraphCompletion
 
 open _root_.SimpleGraph
-open MetaMathlibExt BitstringEncoding ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open IntervalGraphCompletionLineGraphs (Pair listed fill_bound support fills)
 open PathGraphCompletion (Before ChainOf RootPath)
-open VertexRanking (Field Test Bits)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-- A vertex, the label of its apex, and its chain: the labels on the root path to the lowest
@@ -238,46 +233,41 @@ private theorem compress {n : ℕ} {H : SimpleGraph (Fin n)} (h : IsRootedDirect
       exact ⟨o j, Finset.mem_inter.mpr ⟨(mem ..).mpr ⟨mono _ hv _ hj le, qj⟩,
         (mem ..).mpr ⟨le_rfl, own j⟩⟩⟩
 
-open MinimumEquivalentDigraph (exists_polyNodupPairs length_encode_list_le size_decodeNat_le)
-
 /-- A certificate is short if its lists have few entries and its numbers have few bits. -/
 private theorem short {M : ℕ} {F : List Pair} {L : List Row} (hF : F.length ≤ M * M)
     (fs : ∀ e ∈ F, e.1.size ≤ M ∧ e.2.size ≤ M) (hL : L.length ≤ M)
     (ls : ∀ r ∈ L, r.1.size ≤ M ∧ r.2.1.size ≤ M ∧ r.2.2.length ≤ M ∧ ∀ z ∈ r.2.2, z.size ≤ M) :
     (bitEncode (F, L)).length ≤ 16 * (M + 1) ^ 3 := by
-  have hf := (length_encode_list_le F (3 * M + 1) fun e he => by
+  have hf := (PolyRaw.length_encode_list_le F (3 * M + 1) fun e he => by
     have := fs e he
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     omega).trans (Nat.mul_le_mul_right _ hF)
-  have hl := (length_encode_list_le L (2 * M ^ 2 + 5 * M + 2) fun r hr => by
+  have hl := (PolyRaw.length_encode_list_le L (2 * M ^ 2 + 5 * M + 2) fun r hr => by
     obtain ⟨hv, ha, hC, hz⟩ := ls r hr
     have := (list_nat_encode_length_le r.2.2 M hz).trans (Nat.mul_le_mul_right _ hC)
-    change (delimit (bitEncode r.1) ++ (delimit (bitEncode r.2.1) ++ bitEncode r.2.2)).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     nlinarith).trans (Nat.mul_le_mul_right _ hL)
-  change (delimit (bitEncode F) ++ bitEncode L).length ≤ _
-  rw [List.length_append, length_delimit]
+  rw [PolyRaw.length_encode_prod]
   nlinarith
 
-/-- Every well-formed yes-instance has a certificate of polynomial length. -/
-private theorem complete {x : Bits} {n K : ℕ} {E : List Pair} (hx : bitDecode x = some (n, E, K))
-    (hw : WellFormed (n, E, K)) (hf : RootedDirectedPathGraphCompletionFeasible (n, E, K)) :
+/-- Every well-formed yes-instance has a certificate that passes the checks, lists at most `K`
+edges and has encoded length at most `16 * (m + 1) ^ 3`, where `m` is the length of the canonical
+encoding of the instance. -/
+private theorem complete {n K : ℕ} {E : List Pair} (hw : WellFormed (n, E, K))
+    (hf : RootedDirectedPathGraphCompletionFeasible (n, E, K)) :
     ∃ c : Cert, (c.1.length ≤ K ∧ Checks E c.1 c.2) ∧
-      (bitEncode c).length ≤ 16 * (2 * x.length + 1) ^ 3 := by
+      (bitEncode c).length ≤ 16 * ((bitEncode (n, E, K)).length + 1) ^ 3 := by
   obtain ⟨H, sub, budget, paths⟩ := hf
   obtain ⟨S, small, ends⟩ := support (n := n) hw
   obtain ⟨F, paid, len, fs, charge⟩ := fills S (Graph (n, E, K)) H
   obtain ⟨a, C, good⟩ := compress paths S
-  have few : S.card ≤ 2 * x.length := by
-    have := decoded_middle_list_length_le hx
+  obtain ⟨few, bits⟩ : S.card ≤ (bitEncode (n, E, K)).length ∧
+      n.size ≤ (bitEncode (n, E, K)).length := by
+    have := PolyRaw.length_le_encode_list E
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have vertex {v} (hv : v < n) : v.size ≤ 2 * x.length := by
-    obtain ⟨s, t, rfl, hs, -⟩ := decoded_pair_parts hx
-    have := Option.some.inj hs ▸ size_decodeNat_le s
-    have := Nat.size_le_size hv.le
-    rw [List.length_append, length_delimit]
-    omega
-  have label {z} (hz : z < S.card) : z.size ≤ 2 * x.length :=
+  have vertex {v} (hv : v < n) := (Nat.size_le_size hv.le).trans bits
+  have label {z} (hz : z < S.card) : z.size ≤ (bitEncode (n, E, K)).length :=
     Nat.size_le.mpr ((hz.trans_le few).trans Nat.lt_two_pow_self)
   refine ⟨(F, S.toList.map fun v => (v.val, a v, C v)), ⟨paid.trans budget, fun e he => ?_, ?_⟩,
     short (len.trans (Nat.mul_le_mul few few)) (fun e he => (fs e he).imp vertex vertex)
@@ -316,105 +306,39 @@ private instance instDecidableAccept (i : RootedDirectedPathGraphCompletionInsta
   unfold Accept WellFormed Checks
   infer_instance
 
-/-- Decode an instance and a certificate, and test the certificate. -/
-private def verify (q : Bits × Bits) : Bool :=
-  match bitDecode (α := RootedDirectedPathGraphCompletionInstance × Cert) (delimit q.1 ++ q.2) with
-  | some a => decide (Accept a.1 a.2)
-  | none => false
+attribute [local fun_prop] PolyRaw.le
 
-private theorem verify_iff (x w : Bits) :
-    verify (x, w) = true ↔ ∃ i ∈ bitDecode x, ∃ c ∈ bitDecode w, Accept i c := by
-  have h := Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq
-    (α := RootedDirectedPathGraphCompletionInstance) (β := Cert) (delimit x ++ w)
-  rw [undelimit_delimit, Option.bind_some] at h
-  rw [verify, h]
-  cases bitDecode (α := RootedDirectedPathGraphCompletionInstance) x <;>
-    cases bitDecode (α := Cert) w <;> simp
-
-section Tests
-
-variable {X : Type} [BitstringEncoding X]
-
-private theorem testPair {E : X → List Pair} {a b : X → ℕ} (e : Field E) (ha : Field a)
-    (hb : Field b) : Test fun x => (a x, b x) ∈ E x := by
-  have t : Field fun q : X × Pair => q.2 := Field.self.snd
-  simpa using e.any ((t.fst.eq ha.lift).and (t.snd.eq hb.lift))
-
-private theorem testFits {E F : X → List Pair} {x y : X → Row} (e : Field E) (f : Field F)
-    (a : Field x) (b : Field y) : Test fun q => Fits (E q) (F q) (x q) (y q) := by
-  have z : Field fun q : X × ℕ => q.2 := Field.self.snd
-  have w : Field fun q : (X × ℕ) × ℕ => q.2 := Field.self.snd
-  have before := a.snd.snd.all ((z.mem b.snd.snd.lift).imp
-    (a.snd.snd.lift.all ((w.lt z.lift).imp (w.mem b.snd.snd.lift.lift))))
-  have edge {G : X → List Pair} (g : Field G) : Test fun q => listed (G q) (x q).1 (y q).1 :=
-    (testPair g a.fst b.fst).or (testPair g b.fst a.fst)
-  have meet := b.snd.fst.mem a.snd.snd
-  have le : Test fun q => (x q).2.1 ≤ (y q).2.1 := by
-    simpa only [not_lt] using (b.snd.fst.lt a.snd.fst).not
-  exact before.and ((a.fst.eq b.fst).not.imp (le.imp
-    (((edge e).imp meet).and (meet.imp ((edge e).or (edge f))))))
-
-end Tests
-
-private theorem testAccept :
-    Test fun q : RootedDirectedPathGraphCompletionInstance × Cert => Accept q.1 q.2 := by
-  let I := RootedDirectedPathGraphCompletionInstance × Cert
-  have t : Field fun q : I => q := Field.self
-  have n := t.fst.fst.lift (γ := Pair)
-  have e := t.fst.snd.fst
-  have f := t.snd.fst
-  have l := t.snd.snd
-  have a : Field fun q : I × Pair => q.2 := Field.self.snd
-  have r : Field fun q : (I × Pair) × Row => q.2.1 := Field.self.snd.fst
-  have x : Field fun q : I × Row => q.2 := Field.self.snd
-  have y : Field fun q : (I × Row) × Row => q.2 := Field.self.snd
-  have zero : Field fun _ : I × Row => (0 : ℕ) :=
-    ⟨_, MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [], fun _ _ _ => rfl⟩
-  have distinct : Test fun q : I => q.1.2.1.Nodup := by
-    obtain ⟨_, hE, dE⟩ := e
-    obtain ⟨_, hT, spec⟩ := exists_polyNodupPairs
-    exact ⟨_, hE.comp hT, fun _ _ hs => spec _ _ (dE _ _ hs)⟩
-  have budget : Test fun q : I => q.2.1.length ≤ q.1.2.2 := by
-    obtain ⟨_, hK, dK⟩ := t.fst.snd.snd
-    obtain ⟨_, hF, dF⟩ := f
-    exact ⟨_, polyNotB (polyFrameLt hK hF), fun _ _ hs => by
-      simp [frameLt_decode (dF _ _ hs), Option.some.inj (dK _ _ hs)]⟩
-  have simple := e.all ((a.fst.lt n).and ((a.snd.lt n).and
-    ((a.fst.eq a.snd).not.and (testPair e.lift a.snd a.fst).not)))
-  have cover := e.all ((l.lift.any (r.eq a.fst.lift)).and (l.lift.any (r.eq a.snd.lift)))
-  have rows := l.all (((zero.mem x.snd.snd).and (x.snd.fst.mem x.snd.snd)).and
-    (l.lift.all (testFits e.lift.lift f.lift.lift x.lift y)))
-  exact (distinct.and simple).and (budget.and (cover.and rows))
-
-private theorem polyVerify : IsPolyTime verify := by
-  obtain ⟨T, hT, spec⟩ := testAccept
-  have raw : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have pack := polyPack (polyFirstFrame.comp raw) (polyAfterFrame.comp raw)
-  have nat := polyDecodable_nat
-  have pairs := polyDecodable_list (polyDecodable_prod nat nat)
-  have dec := polyDecodable_prod (polyDecodable_prod nat (polyDecodable_prod pairs nat))
-    (polyDecodable_prod pairs (polyDecodable_list
-      (polyDecodable_prod nat (polyDecodable_prod nat (polyDecodable_list nat)))))
-  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw
-    (IsPolyTime.combine Bool.and (dec _ pack) (pack.comp hT)) fun ⟨x, w⟩ => ?_
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode, verify]
-  cases h : bitDecode (α := RootedDirectedPathGraphCompletionInstance × Cert) (delimit x ++ w) with
-  | none => rfl
-  | some a => exact Bool.eq_iff_iff.mpr (by simpa using spec _ _ h)
+private theorem polyAccept : PolyRaw fun q : RootedDirectedPathGraphCompletionInstance × Cert =>
+    decide (Accept q.1 q.2) := by
+  classical
+  have imp (p q : Prop) [Decidable p] [Decidable q] [Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by simp [imp_iff_not_or]
+  unfold Accept WellFormed Checks Fits Before listed
+  simp only [Bool.decide_and, List.decide_forall_mem, List.decide_exists_mem, imp,
+    Bool.decide_or, ne_eq, ← List.dedup_eq_self]
+  fun_prop
 
 /-- **ROOTED DIRECTED PATH GRAPH COMPLETION belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem rootedDirectedPathGraphCompletion_mem_NP :
     rootedDirectedPathGraphCompletionDec ∈ Cslib.Complexity.NP := by
-  refine ⟨16 * (2 * Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  unfold rootedDirectedPathGraphCompletionDec
-  rcases hx : bitDecode (α := RootedDirectedPathGraphCompletionInstance) x with _ | ⟨n, E, K⟩
-  · simp [verify_iff, hx]
-  simp only [verify_iff, hx, decide_eq_true_eq, Option.mem_some_iff, exists_eq_left']
-  refine ⟨fun ⟨hw, hf⟩ => ?_, fun ⟨w, _, c, _, hw, budget, hc⟩ => ⟨hw, sound hc budget⟩⟩
-  obtain ⟨c, hc, len⟩ := complete hx hw hf
-  exact ⟨bitEncode c, by simpa using len, c, bitDecode_bitEncode c, hw, hc⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_list (polyCanonical_prod cn cn)
+  have dp := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (polyCanonical_prod cn (polyCanonical_prod cp cn))
+    (polyDecodable_prod dn (polyDecodable_prod dp dn))
+    (polyCanonical_prod cp (polyCanonical_list
+      (polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_list cn)))))
+    (polyDecodable_prod dp (polyDecodable_list
+      (polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_list dn)))))
+    (P := fun i => WellFormed i ∧ RootedDirectedPathGraphCompletionFeasible i) (fun x => ?_)
+    polyAccept (fun i c h => ?_) (16 * (Polynomial.X + 1) ^ 3) fun ⟨n, E, K⟩ ⟨hw, hf⟩ => ?_
+  · unfold rootedDirectedPathGraphCompletionDec
+    cases bitDecode (α := RootedDirectedPathGraphCompletionInstance) x <;> simp
+  · obtain ⟨hw, budget, hc⟩ := of_decide_eq_true h
+    exact ⟨hw, sound hc budget⟩
+  · obtain ⟨c, hc, len⟩ := complete hw hf
+    exact ⟨c, decide_eq_true ⟨hw, hc⟩, by simpa using len⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RootedDirectedPathGraphCompletion

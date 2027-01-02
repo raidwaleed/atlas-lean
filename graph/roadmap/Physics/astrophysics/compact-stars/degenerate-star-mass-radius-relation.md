@@ -16,7 +16,7 @@ $$
 
 where $N_{3/2} = \frac{(4\pi)^{2/3}}{5/2}\,\omega_{3/2}^{-1/3}\,\xi_1^{-1}$ is built from the $n = 3/2$ Lane–Emden constants ($\xi_1 \approx 3.65375$, $\omega_{3/2} \approx 2.71406$, $N_{3/2} \approx 0.42422$).
 
-With $\mu_e = 2$ this gives about $10\,500$ km for $0.6\,M_\odot$ and $8\,900$ km for $1.0\,M_\odot$. The model fails as the mass grows: the central Fermi momentum rises with $M$, the electrons become relativistic, and the relation turns over to the [Chandrasekhar mass](chandrasekhar-mass.md). The same formula with neutrons gives about $13.5$ km at $1.4\,M_\odot$, a Newtonian estimate only.
+With $\mu_e = 2$ this gives about $10\,500$ km for $0.6\,M_\odot$ and $8\,900$ km for $1.0\,M_\odot$. The model fails as the mass grows: the central Fermi momentum rises with $M$, the electrons become relativistic, and the relation no longer holds; in the ideal ultra-relativistic limit the mass does not depend on the central density and is the [Chandrasekhar mass](chandrasekhar-mass.md). The same formula with neutrons gives about $13.5$ km at $1.4\,M_\odot$, a Newtonian estimate only.
 
 ## Depends on
 

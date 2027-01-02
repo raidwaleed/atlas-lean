@@ -18,4 +18,6 @@ Identification and semiparametric estimation of average, conditional and distrib
 - [Empirical error process](error-process.md)
 - [Uniform assignment law](assignment-law.md)
 - [The uniform assignment law is a probability measure](assignment-law-probability.md)
-- [No-harm linear calibration of generalized Oaxaca-Blinder estimators](linearly-calibrated-oaxaca-blinder-no-harm.md)
+- [Calibrated Oaxaca-Blinder CLT and no-harm](calibrated-oaxaca-blinder-clt-and-no-harm.md)
+- [Calibrated gOB beats Guo-Basse and uncalibrated](calibrated-gob-beats-guo-basse-and-uncalibrated.md)
+- [Calibrated gOB is asymptotically logistic IPW](calibrated-gob-is-asymptotically-logistic-ipw.md)

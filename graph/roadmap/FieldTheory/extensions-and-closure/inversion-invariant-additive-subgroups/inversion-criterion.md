@@ -10,6 +10,10 @@ Then $v^{-1}\in V$ for every nonzero $v\in V$ if and only if the condition for t
 
 - If $p=2$, then $V$ is a vector subspace of $K$ over the square subfield $K^2=\{x^2:x\in K\}$, with scalar multiplication inherited from $K$.
 
+## Proof sketch
+
+The source gives two cases on pp. 292–293. In characteristic different from two, Lemma 2.4 and Theorem 2.5 give either the whole field or the anti-invariant space in a quadratic extension. In characteristic two, use $K=k(V)$ to pass from multiplication by squares of elements of $V$ to scalars in $K^2$. For the converse in this case, $v^{-1}=(v^{-1})^2v$ for nonzero $v\in V$.
+
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md), for the multiplicative inverse of a nonzero element.

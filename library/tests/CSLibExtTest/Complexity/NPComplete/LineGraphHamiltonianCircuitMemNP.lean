@@ -11,22 +11,15 @@ module
 import all CSLibExt.Complexity.NPComplete.LineGraphHamiltonianCircuitMemNP
 
 /-!
-# Tests for the line graph check
+# Tests for the line graph Hamiltonian circuit verifier
 
-The membership proof composes memberships: a certificate pairs a certificate of HAMILTONIAN
-CIRCUIT on claw-free graphs, checked by that problem's verifier, with labels exhibiting the graph
-as a line graph, checked by the new raw test, so no combined verifier exists to run. The tests run
-the raw label test on real encodings of the 4-cycle, which is the line graph of a 4-cycle: the
-labels by the edges of the root cycle pass, and labels that meet on a non-edge, miss on an edge,
-repeat, are not increasing or are too few fail, as does a string that does not decode.
+On the 4-cycle, check both tour directions with labels from a root 4-cycle, then vary the
+edge list, labels or tour. Test a malformed encoding of the label list separately.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.LineGraphHamiltonianCircuit
 
 open MetaMathlibExt.BitstringEncoding
-
--- Raw labels of the vertices.
-private abbrev labels (L : List (ℕ × ℕ)) : List Bool := bitEncode L
 
 example : lineGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP :=
   lineGraphHamiltonianCircuit_mem_NP
@@ -35,40 +28,38 @@ example : lineGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP :=
 private abbrev square : HamiltonianCycleUndirected.HamiltonianCycleUndirectedInstance :=
   (4, [(0, 1), (1, 2), (2, 3), (3, 0)])
 
+private abbrev tour : List ℕ := [0, 1, 2, 3, 0]
+
 -- The edges `{0, 1}`, `{1, 2}`, `{2, 3}`, `{0, 3}` of a root 4-cycle label the vertices.
-example : rootedRaw (bitEncode square) (labels [(0, 1), (1, 2), (2, 3), (0, 3)]) = true := by
-  rw [rootedRaw_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Rooted
-  decide
+private abbrev labels : List (ℕ × ℕ) := [(0, 1), (1, 2), (2, 3), (0, 3)]
+
+example : check (square, tour, labels) = true := by decide
+example : check (square, [0, 3, 2, 1, 0], labels) = true := by decide
+
+-- Listing an edge in both directions makes the instance malformed.
+example : check ((4, (1, 0) :: square.2), tour, labels) = false := by decide
 
 -- Vertices `0` and `2` are not adjacent, but their labels share `1`.
-example : rootedRaw (bitEncode square) (labels [(0, 1), (1, 2), (1, 3), (0, 3)]) = false := by
-  rw [Bool.eq_false_iff, ne_eq, rootedRaw_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Rooted
-  decide
+example : check (square, tour, [(0, 1), (1, 2), (1, 3), (0, 3)]) = false := by decide
 
 -- Vertices `0` and `1` are adjacent, but their labels share nothing.
-example : rootedRaw (bitEncode square) (labels [(0, 1), (2, 3), (1, 2), (0, 3)]) = false := by
-  rw [Bool.eq_false_iff, ne_eq, rootedRaw_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Rooted
-  decide
+example : check (square, tour, [(0, 1), (2, 3), (1, 2), (0, 3)]) = false := by decide
 
 -- Two vertices with the same label.
-example : rootedRaw (bitEncode square) (labels [(0, 1), (1, 2), (0, 1), (0, 3)]) = false := by
-  rw [Bool.eq_false_iff, ne_eq, rootedRaw_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Rooted
-  decide
+example : check (square, tour, [(0, 1), (1, 2), (0, 1), (0, 3)]) = false := by decide
 
 -- A label listed in decreasing order, all meetings otherwise right.
-example : rootedRaw (bitEncode square) (labels [(1, 0), (1, 2), (2, 3), (0, 3)]) = false := by
-  decide
+example : check (square, tour, [(1, 0), (1, 2), (2, 3), (0, 3)]) = false := by decide
 
 -- Too few labels.
-example : rootedRaw (bitEncode square) (labels [(0, 1), (1, 2), (2, 3)]) = false := by
-  decide
+example : check (square, tour, [(0, 1), (1, 2), (2, 3)]) = false := by decide
 
 -- A string that does not decode.
-example : rootedRaw (bitEncode square) [true] = false := by
-  decide
+example : bitDecode (α := List (ℕ × ℕ)) [true] = none := by decide
+
+-- A closed walk repeating a vertex, a tour using a non-edge and a walk that does not close.
+example : check (square, [0, 1, 2, 1, 0], labels) = false := by decide
+example : check (square, [0, 2, 1, 3, 0], labels) = false := by decide
+example : check (square, [2, 1, 2, 3, 0], labels) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.LineGraphHamiltonianCircuit

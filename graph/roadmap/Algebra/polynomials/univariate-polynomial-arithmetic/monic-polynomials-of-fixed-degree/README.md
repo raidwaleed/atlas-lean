@@ -15,4 +15,4 @@ Over the integers, both $2X+1$ and $X+2$ have degree one, but only the latter is
 
 ## In Mathlib
 
-- [Mapping monic polynomials along a coefficient homomorphism — `Polynomial.Monic.map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Polynomial/Monic.lean#L58 "Polynomial.Monic.map")
+- [Mapping monic polynomials along a coefficient homomorphism — `Polynomial.Monic.map`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Polynomial/Monic.lean#L57 "Polynomial.Monic.map")

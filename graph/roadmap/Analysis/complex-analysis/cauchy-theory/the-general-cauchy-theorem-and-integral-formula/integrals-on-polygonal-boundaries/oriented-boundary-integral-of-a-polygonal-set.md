@@ -9,7 +9,9 @@ $$
 =\sum_{a\to b}\int_0^1 f\bigl(a+t(b-a)\bigr)(b-a)\,dt.
 $$
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Closure of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): the closed polygonal set equals the closure of its interior.
 - [Interior of a subset](../../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): the interior specifies the filled side.

@@ -1,7 +1,7 @@
 # Bound for the Wronskian differential of a Belyi cover
 
 This node is still to be broken down. Let $\pi \colon Y \to X(2)$ be a
-[Belyi cover](../belyi-cover-of-x2.md) with $Y$ of genus $g \ge 1$, and let $\lVert \mathrm{Wr}
+[Belyi cover](../belyi-covers-of-x2-and-their-cusp-charts.md) with $Y$ of genus $g \ge 1$, and let $\lVert \mathrm{Wr}
 \rVert_{\mathrm{Ar}}$ be the Arakelov norm of the
 [Wronskian differential](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) of $Y$, with divisor of
 Weierstrass points $\mathcal{W}$. Then
@@ -11,7 +11,7 @@ $$\sup_{Y \setminus \operatorname{Supp} \mathcal{W}} \log \lVert \mathrm{Wr} \rV
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$ and their cusp charts](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$ and their cusp charts](../belyi-covers-of-x2-and-their-cusp-charts.md)
 - [Genus of a compact Riemann surface](../../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/genus.md)
 - [Degree of a holomorphic map](../../jacobians-and-compactified-jacobians/jacobians-of-compact-riemann-surfaces/degree.md)
 - [Arakelov metrics](../../arakelov-invariants-of-curves/arakelov-green-function-proof/arakelov-metrics.md)

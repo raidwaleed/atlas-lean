@@ -21,10 +21,9 @@ $$
 ## Proof depends on
 
 - [Total mass of the sphere measure of a Haar measure](../../../MeasureTheory/haar-measure/total-mass-of-the-sphere-measure-of-a-haar-measure.md): normalization of the angular measure.
-
-## Expansion
-
-The remaining inputs are the polar decomposition of the standard Gaussian law and monotonicity of the spherical exponential average in the radius.
+- [Polar decomposition of the standard Gaussian law](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/polar-decomposition-of-the-standard-gaussian-law.md)
+- [Independent events and random variables](../../../Probability/foundations/independence-and-zero-one-laws/independent-events-and-random-variables/integral-comp-eq-integral-integral-of-in.md): the expectation of a bounded function of two independent variables as an iterated integral.
+- [Monotonicity of the spherical exponential average in the radius](monotonicity-of-the-spherical-exponential-average.md)
 
 ## Sources
 

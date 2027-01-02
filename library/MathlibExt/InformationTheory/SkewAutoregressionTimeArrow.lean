@@ -24,6 +24,16 @@ internally dependent. Subtract its two mixed cubic moments from the observed one
 larger absolute corrected moment has the square on the input side. Their ordered ratio gives
 the signed coefficient, and the corrected moments recover the input skew moment as well.
 
+Remark, not formalized here: finite support is not needed. Let the input $X$ and the error pair
+$(U, Z)$ be independent, with any laws that are centred and have finite third absolute moments. Let
+$K = \mathbb{E}[X^3] \ne 0$, and let $r$ be the coefficient, $0 < |r| < 1$. The corrected moments are
+$C = \mathbb{E}[(X + U)^2 (r X + Z)] - \mathbb{E}[U^2 Z]$ and
+$D = \mathbb{E}[(X + U) (r X + Z)^2] - \mathbb{E}[U Z^2]$, and all these expectations are finite by
+Hölder's inequality. When the products are expanded, the terms without $X$ cancel. By independence,
+every term with both $X$ and an error has a factor $\mathbb{E}[X]$, $\mathbb{E}[U]$ or
+$\mathbb{E}[Z]$, which is zero. So $C = r K$ and $D = r^2 K$. The direction $|D| < |C|$ and the
+recovery $r = D / C$, $K = C^2 / D$ follow from these two identities alone.
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.2, p. 660 (a linear transition with additive innovations).
 Proved here: cubic direction and coefficient recovery for a skewed input and a joint error pair.

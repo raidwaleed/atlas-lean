@@ -10,6 +10,7 @@ module
 
 public import QuantumInfo.States.Mixed.Fidelity
 import QuantumInfo.ForMathlib.HermitianMat.CompoundMatrix
+import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 
 /-!
 # Super-fidelity bounds squared quantum fidelity
@@ -36,48 +37,25 @@ namespace PhyslibExt.QuantumInfo.SuperFidelity
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
 
-private lemma sum_pairs {ι : Type*} (a : ι → ℝ) (s : Finset ι) :
-    2 * (∑ t ∈ s.powersetCard 2, ∏ i ∈ t, a i) = (∑ i ∈ s, a i) ^ 2 - ∑ i ∈ s, a i ^ 2 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [Finset.powersetCard_eq_empty.mpr (by simp : (∅ : Finset ι).card < 2)]
-  | @insert j s hj ih =>
-    have nd (t : Finset ι) (ht : t ∈ s.powersetCard 1) : j ∉ t :=
-      fun h ↦ hj ((Finset.mem_powersetCard.mp ht).1 h)
-    have disj : Disjoint (s.powersetCard 2) ((s.powersetCard 1).image (insert j)) := by
-      rw [Finset.disjoint_left]
-      rintro t ht h; obtain ⟨r, _, rfl⟩ := Finset.mem_image.mp h
-      exact hj ((Finset.mem_powersetCard.mp ht).1 (Finset.mem_insert_self ..))
-    rw [Finset.powersetCard_succ_insert hj 1, Finset.sum_union disj, Finset.sum_image]
-    · have extra : (∑ t ∈ s.powersetCard 1, ∏ i ∈ insert j t, a i) = a j * ∑ i ∈ s, a i := by
-        rw [Finset.powersetCard_one, Finset.sum_map, Finset.mul_sum]
-        apply Finset.sum_congr rfl; intro i hi
-        have ne : j ≠ i := fun eq ↦ hj (eq ▸ hi)
-        simp [Finset.prod_insert, ne]
-      rw [extra, Finset.sum_insert hj, Finset.sum_insert hj]; linarith only [ih]
-    · intro u hu v hv eq
-      simpa [Finset.erase_insert (nd u hu), Finset.erase_insert (nd v hv)] using
-        congrArg (fun t : Finset ι ↦ t.erase j) eq
-
 /-- Newton's degree-two identity, using the compound spectrum without fixing its order. -/
 private lemma trace_two (A : HermitianMat d ℂ) :
     2 * (compoundHermitian A 2).trace = A.trace ^ 2 - inner ℝ A A := by
-  classical
-  let a := A.H.eigenvalues
   obtain ⟨e, he⟩ := compoundHermitian_eigenvalues A 2
-  have onePair (s : {s : Finset d // s.card = 2}) :
-      (compoundHermitian A 2).H.eigenvalues (e s) = ∏ i ∈ s.val, a i := by
-    rw [show (compoundHermitian A 2).H.eigenvalues (e s) = _ from congrFun he s]
-    exact ((s.val.orderIsoOfFin s.property).toEquiv.prod_comp (fun j : s.val ↦ a j)).trans
-      (Finset.prod_coe_sort ..)
-  have expansion : (compoundHermitian A 2).trace = ∑ s ∈ (univ : Finset d).powersetCard 2,
-      ∏ j ∈ s, a j := by
-    rw [← sum_eigenvalues_eq_trace, ← Equiv.sum_comp e]; simp_rw [onePair]
-    have mem (s : Finset d) : s ∈ (univ : Finset d).powersetCard 2 ↔ s.card = 2 := by simp
-    exact (Finset.sum_subtype _ mem (fun s ↦ ∏ j ∈ s, a j)).symm
-  have square : inner ℝ A A = ∑ i, a i ^ 2 := by
-    rw [real_inner_self_eq_norm_sq, A.norm_eq_sum_eigenvalues_sq]
-  rw [expansion, square, ← A.sum_eigenvalues_eq_trace]; exact sum_pairs a univ
+  have expansion : (compoundHermitian A 2).trace =
+      MvPolynomial.eval A.H.eigenvalues (MvPolynomial.esymm d ℝ 2) := by
+    rw [← sum_eigenvalues_eq_trace, ← Equiv.sum_comp e, MvPolynomial.esymm_eq_sum_subtype,
+      map_sum]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    simp only [map_prod, MvPolynomial.eval_X]
+    refine (congrFun he s).trans ?_
+    exact ((s.val.orderIsoOfFin s.property).toEquiv.prod_comp
+      (fun j : s.val ↦ A.H.eigenvalues j)).trans (Finset.prod_coe_sort ..)
+  have h := congrArg (MvPolynomial.eval A.H.eigenvalues) (MvPolynomial.mul_esymm_eq_sum d ℝ 2)
+  rw [show {a ∈ antidiagonal (2 : ℕ) | a.1 < 2} = {(0, 2), (1, 1)} by decide] at h
+  norm_num [MvPolynomial.psum, map_sum] at h
+  rw [expansion, real_inner_self_eq_norm_sq, A.norm_eq_sum_eigenvalues_sq,
+    ← A.sum_eigenvalues_eq_trace, h]
+  ring
 
 /-- The positive square root, taken before or after the second exterior power. -/
 private lemma compound_sqrt (A : HermitianMat d ℂ) (hA : 0 ≤ A) :
@@ -168,27 +146,15 @@ public theorem fidelity_sq_le (ρ σ : MState d) : ρ.fidelity σ ^ 2 ≤ superF
       Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq (by norm_num), Real.sqrt_mul (trace_nonneg hx)]
   rw [scaled]; exact mul_le_mul_of_nonneg_left (trace_root_bound X Y hx hy) (by norm_num)
 
-/-- For a qubit there is just one principal minor of order two: the determinant. -/
+/-- For a two-dimensional complex Hermitian matrix the second compound trace is the determinant. -/
 private lemma qubit_compound (A : HermitianMat (Fin 2) ℂ) :
-    (compoundHermitian A 2).trace = A.mat.det.re := by
-  classical
-  let s : {s : Finset (Fin 2) // s.card = 2} := ⟨univ, by simp⟩
-  have unique (t : {t : Finset (Fin 2) // t.card = 2}) : t = s :=
-    Subtype.ext (t.val.eq_univ_of_card (by simpa using t.property))
-  rw [trace_eq_re_trace]; apply congrArg Complex.re
-  change (∑ i, compoundMatrix A.mat 2 i i) = A.mat.det
-  rw [Finset.sum_eq_single s (fun t _ h ↦ (h (unique t)).elim) (by simp)]
-  have minor (f : Fin 2 → Fin 2) (hf : Function.Injective f) :
-      (A.mat.submatrix f f).det = A.mat.det :=
-    Matrix.det_submatrix_equiv_self (Equiv.ofBijective f ⟨hf, Finite.surjective_of_injective hf⟩) _
-  unfold compoundMatrix
-  apply minor
-  exact (@Finset.orderEmbOfFin (Fin 2) (AllOrdered.fintypeLinearOrderClassical _) s.val 2
-    s.property).injective
-
-private lemma det_real (A : HermitianMat d ℂ) (ha : 0 ≤ A) : (A.mat.det.re : ℂ) = A.mat.det := by
-  have h := (Complex.nonneg_iff.mp (zero_le_iff.mp ha).det_nonneg).2
-  apply Complex.ext <;> simp [h]
+    ((compoundHermitian A 2).trace : ℂ) = A.mat.det := by
+  have h := trace_two A
+  rw [← A.sum_eigenvalues_eq_trace, real_inner_self_eq_norm_sq, A.norm_eq_sum_eigenvalues_sq,
+    Fin.sum_univ_two, Fin.sum_univ_two] at h
+  rw [A.H.det_eq_prod_eigenvalues, Fin.prod_univ_two, ← RCLike.ofReal_mul,
+    RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_inj]
+  linarith only [h]
 
 /-- **Qubit equality.** For any two states of a single qubit, the super-fidelity is the squared
 root fidelity, not just an upper bound.
@@ -206,16 +172,14 @@ public theorem fidelity_sq_qubit (ρ σ : MState (Fin 2)) : ρ.fidelity σ ^ 2 =
     rw [ρ.M.sqrt.H] at h
     simp only [Matrix.det_mul] at h k
     rw [pow_two, h, ← k]; ring
-  have realSq : H.mat.det.re ^ 2 = ρ.M.mat.det.re * σ.M.mat.det.re := by
-    apply Complex.ofReal_injective; push_cast
-    rw [det_real H (sqrt_nonneg _), det_real _ ρ.nonneg, det_real _ σ.nonneg, sq]
-  have pos : 0 ≤ H.mat.det.re :=
-    (Complex.nonneg_iff.mp (zero_le_iff.mp (sqrt_nonneg _)).det_nonneg).1
-  rw [correction, superFidelity, ← twice_compound ρ, ← twice_compound σ, qubit_compound,
-    qubit_compound, qubit_compound]
-  change _ + 2 * H.mat.det.re = _ + Real.sqrt _
-  congr 1; rw [show 2 * ρ.M.mat.det.re * (2 * σ.M.mat.det.re) = (2 * H.mat.det.re) ^ 2 by
-    nlinarith only [realSq], Real.sqrt_sq (by positivity)]
+  rw [correction, superFidelity, ← twice_compound ρ, ← twice_compound σ]
+  congr 1
+  have pos := trace_nonneg (compoundHermitian_nonneg H (sqrt_nonneg _) 2)
+  rw [← Real.sqrt_sq (mul_nonneg (by norm_num : (0 : ℝ) ≤ 2) pos)]
+  congr 1
+  apply Complex.ofReal_injective
+  simp only [Complex.ofReal_pow, Complex.ofReal_mul, qubit_compound, mul_pow, sq]
+  ring
 
 /-- **Equality with a pure input.** If either density is a rank-one pure state, then the
 squared root fidelity and the super-fidelity both equal the overlap $\operatorname{tr}(\rho\sigma)$.

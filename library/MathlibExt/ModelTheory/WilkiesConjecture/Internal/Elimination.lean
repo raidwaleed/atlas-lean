@@ -127,7 +127,7 @@ private theorem nonzero_grid {c : Exps n D → ℝ} (hc : ∃ l, c l ≠ 0) :
   unfold P at h
   rw [coeff_sum, Finset.sum_eq_single_of_mem i (Finset.mem_univ _)] at h
   · exact hi (by simpa using h)
-  · intro j _ hji; simp [coeff_monomial, ha.ne hji]
+  · intro j _ hji; simp [coeff_monomial, ha.ne hji.symm]
 
 private theorem face_nonzero {c : Label n D → ℝ} {l : Label n D} (hc : c l ≠ 0) :
     ∃ b : Vec n, ∃ t : ℝ, face c (weight l) b t ≠ 0 := by

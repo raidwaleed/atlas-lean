@@ -41,7 +41,8 @@ theorem kernel_of_component [IsDomain B] {p q t : A} (i : A →ₐ[k] B)
     (hp : i p = 0) (hq : i q = 0)
     (hl : ∀ (R : Type) [_r : CommRing R] [_a : Algebra k R] (j : A →ₐ[k] R),
       j p = 0 → j q = 0 → IsUnit (j t) → ∃ f : B →ₐ[k] R, f.comp i = j)
-    {P : Ideal A} [P.IsPrime] (hP : GenericComponent p q P) (ht : t ∉ P) : P = RingHom.ker i := by
+    {P : Ideal A} [P.IsPrime] (hP : GenericComponent p q P) (ht : t ∉ P) :
+    P = RingHom.ker i.toRingHom := by
   let R := FractionRing (A ⧸ P)
   let f := IsScalarTower.toAlgHom k (A ⧸ P) R
   let π := Ideal.Quotient.mkₐ k P
@@ -53,16 +54,17 @@ theorem kernel_of_component [IsDomain B] {p q t : A} (i : A →ₐ[k] B)
     exact Ideal.Quotient.eq_zero_iff_mem
   obtain ⟨g, hg⟩ := hl R φ ((hφ p).mpr (hP.1 (Ideal.subset_span (by simp))))
     ((hφ q).mpr (hP.1 (Ideal.subset_span (by simp)))) (isUnit_iff_ne_zero.mpr ((hφ t).not.mpr ht))
-  have hle : RingHom.ker i ≤ P := by
+  have hle : RingHom.ker i.toRingHom ≤ P := by
     intro x hx
     rw [← hφ, ← hg, AlgHom.comp_apply, show i x = 0 from hx, map_zero]
-  have : (RingHom.ker i).IsPrime := RingHom.ker_isPrime _
+  have : (RingHom.ker i.toRingHom).IsPrime := RingHom.ker_isPrime _
   exact le_antisymm (generic_le_of_le hP (Ideal.span_le.mpr (Set.pair_subset_iff.mpr
     ⟨hp, hq⟩)) hle) hle
 
 /-- Independence transfers from a specialisation to a field-valued generic point. -/
 theorem independent_at_generic {σ K L : Type} [Field K] [Algebra k K] [Field L] [Algebra k L]
-    {f : A →ₐ[k] K} {g : A →ₐ[k] L} (h : RingHom.ker f ≤ RingHom.ker g)
+    {f : A →ₐ[k] K} {g : A →ₐ[k] L}
+    (h : RingHom.ker f.toRingHom ≤ RingHom.ker g.toRingHom)
     (x : σ → A) (hg : AlgebraicIndependent k (g ∘ x)) : AlgebraicIndependent k (f ∘ x) := by
   have he (F : Type) [Field F] [Algebra k F] (i : A →ₐ[k] F) :
       MvPolynomial.aeval (i ∘ x) = i.comp (MvPolynomial.aeval x) := by

@@ -411,7 +411,7 @@ private theorem height_upper [Fintype ι] {s : Finset ι}
   let e : R ≃ₐ[ℚ] MvPolynomial ι ℚ :=
     (sumAlgEquiv ℚ U s).symm.trans (renameEquiv ℚ evars)
   let g : R →ₐ[ℚ] MvPolynomial d ℚ := (toricMap ℚ T).comp e.toAlgHom
-  let Q : Ideal R := RingHom.ker g
+  let Q : Ideal R := RingHom.ker g.toRingHom
   have hQ : Q.IsPrime := RingHom.ker_isPrime _
   have hheight : Q.height = (toricIdeal ℚ T).height :=
     e.toRingEquiv.height_comap (toricIdeal ℚ T)

@@ -28,7 +28,46 @@ def ConeFree (d : Γ → Γ → ℝ) (n : ℕ) (L ρ : ℝ) (a b : Γ) : Prop :=
 namespace Stage
 
 variable (hS : Stage n L Δ τ d) (hC : SConst n L Δ τ ρ)
-include hS hC
+include hS
+
+-- At a stage, left translates of a cone-free pair are cone-free.
+private theorem translate_free {a b : Γ} (hf : ConeFree d n L ρ a b) (g : Γ) :
+    ConeFree d n L ρ (g * a) (g * b) := fun E hE y hy y' hy' => by
+  have H := hS.lhyp
+  have e := H.tw_mul g a b (g⁻¹ * y) (g⁻¹ * y')
+  rw [mul_inv_cancel_left, mul_inv_cancel_left] at e
+  rw [e]
+  exact hf _ (hE.conjS H g⁻¹) _ ((mem_ax_conjS H).2 hy) _ ((mem_ax_conjS H).2 hy')
+
+-- At a stage, `d x` changes by at most `d y z` between `y` and `z`.
+private theorem abs_dist_sub_le (x y z : Γ) : |d x z - d x y| ≤ d y z := by
+  have H := hS.lhyp.hyp
+  refine abs_le.2 ⟨?_, ?_⟩ <;> linarith [H.tri x y z, H.tri x z y, H.symm z y]
+
+-- At a stage, `pos d a b` changes by at most `d u v` between `u` and `v`.
+private theorem abs_pos_sub_le (a b u v : Γ) : |pos d a b v - pos d a b u| ≤ d u v := by
+  have h1 := abs_le.1 (hS.abs_dist_sub_le a u v)
+  have h2 := abs_le.1 (hS.abs_dist_sub_le b u v)
+  unfold pos
+  refine abs_le.2 ⟨?_, ?_⟩ <;> linarith
+
+-- At a stage, if `v` and `w` have triangle excess at most `20` over a cone-free pair `a`, `b`, then
+-- `d v w ≤ 100 * ρ + 50 + d v y + d w y'` for all `y`, `y'` in the axis set of one class.
+private theorem dist_le_of_mem_ax {a b v w y y' : Γ} {E : Subgroup Γ}
+    (hf : ConeFree d n L ρ a b) (hE : IsClass d n L E) (hy : y ∈ ax d E) (hy' : y' ∈ ax d E)
+    (hv : d a v + d v b ≤ d a b + 20) (hw : d a w + d w b ≤ d a b + 20) :
+    d v w ≤ 100 * ρ + 50 + d v y + d w y' := by
+  have H := hS.lhyp.hyp
+  have f1 := hf E hE y hy y' hy'
+  have f2 := hf E hE y' hy' y hy
+  have c := H.close hv hw
+  have p1 := abs_le.1 (hS.abs_pos_sub_le a b v y)
+  have p2 := abs_le.1 (hS.abs_pos_sub_le a b w y')
+  simp only [tw, pos] at f1 f2 p1 p2
+  rcases abs_cases (d a v - d a w) with ⟨f, f'⟩ | ⟨f, f'⟩ <;> rw [f] at c <;>
+    linarith [H.symm v b, H.symm w b, H.tri a v b, H.tri a w b]
+
+include hC
 
 -- A common lift for the two displacement bounds.
 theorem coherent_lift {a b g : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ}
@@ -56,11 +95,8 @@ theorem coherent_lift {a b g : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ}
       have h4 := hS.le_rot hC hE hr hr1 p
       have hrE := hS.rotE_le_class hC.toConst hE hr
       have h5 := hf E hE y hy y' hy'
-      have h6 : tw d (l * g * b) (l * g * a) y y' ≤ 100 * ρ := by
-        have e := H.tw_mul (l * g) b a ((l * g)⁻¹ * y) ((l * g)⁻¹ * y')
-        rw [mul_inv_cancel_left, mul_inv_cancel_left] at e
-        rw [e, tw_swap a b]
-        exact hf _ (hE.conjS H (l * g)⁻¹) _ ((mem_ax_conjS H).2 hy') _ ((mem_ax_conjS H).2 hy)
+      have h6 := hS.translate_free hf (l * g) E hE y' hy' y hy
+      rw [← tw_swap] at h6
       rw [tw_add a b, tw_add b (l * g * b), tw_add (l * g * b) (l * g * a)] at h3
       by_cases c : 11 * ρ ≤ tw d b (l * g * b) y y'
       · have r1 := hS.rotate_le hC.toConst (ρ := ρ) (by linarith) hE hy hy' c hrE
@@ -81,15 +117,9 @@ theorem coherent_lift {a b g : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ}
 omit hC in
 theorem pos_le_dc {a b : Γ} (hf : ConeFree d n L ρ a b) (u v : Γ) :
     pos d a b v - pos d a b u ≤ 50 * dc d n L ρ u v := by
-  have H := hS.lhyp
   have h := le_df (C := {E | IsClass d n L E}) (ρ := ρ) (d := d) (F := fun u => pos d a b u / 50)
-    (fun u v => by
-      have t1 := H.hyp.tri a u v
-      have t2 := H.hyp.tri b v u
-      have e := H.hyp.symm v u
-      have h3 := H.hyp.nonneg u v
-      have : pos d a b v - pos d a b u ≤ d u v := by unfold pos; linarith
-      linarith) (fun E hE u hu v hv => by
+    (fun u v => by linarith [(abs_le.1 (hS.abs_pos_sub_le a b u v)).2, hS.lhyp.hyp.nonneg u v])
+    (fun E hE u hu v hv => by
       have := hf E hE u hu v hv
       unfold tw at this
       linarith) u v
@@ -102,11 +132,7 @@ theorem shift_le {a b g : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ}
     d v (g * v) ≤ 50 * A + 30 := by
   have H := hS.lhyp
   have hρ0 : 0 ≤ ρ := by linarith [hC.L_ge, hC.Δ_ge, hC.ρ_ge]
-  have hf' : ConeFree d n L ρ (g * a) (g * b) := fun E hE y hy y' hy' => by
-    have e := H.tw_mul g a b (g⁻¹ * y) (g⁻¹ * y')
-    rw [mul_inv_cancel_left, mul_inv_cancel_left] at e
-    rw [e]
-    exact hf _ (hE.conjS H g⁻¹) _ ((mem_ax_conjS H).2 hy) _ ((mem_ax_conjS H).2 hy')
+  have hf' := hS.translate_free hf g
   have p1 := hS.pos_le_dc hf' (g * a) a
   have p2 := hS.pos_le_dc hf' b (g * b)
   rw [dc_symm H hρ0] at p1
@@ -119,16 +145,8 @@ theorem shift_le {a b g : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ}
   have t0 := H.hyp.tri a v b
   have b1 := H.hyp.between (p := g * a) (q := g * b) (m := g * v) (u := a) (u' := b) (e := 1)
     (by rw [H.inv, H.inv, H.inv]; exact hv) (by linarith) (by linarith) (by linarith)
-  have t1 := H.hyp.tri (g * a) a (g * v)
-  have t2 := H.hyp.tri (g * b) (g * v) a
-  have q1 : pos d (g * a) (g * b) (g * v) - pos d (g * a) (g * b) a ≤ d a (g * v) := by
-    have t3 := H.hyp.symm (g * v) a
-    unfold pos; linarith
-  have q2 : pos d (g * a) (g * b) b - pos d (g * a) (g * b) (g * v) ≤ d (g * v) b := by
-    have t3 := H.hyp.tri (g * a) (g * v) b
-    have t4 := H.hyp.tri (g * b) b (g * v)
-    have t5 := H.hyp.symm (g * v) b
-    unfold pos; linarith
+  have q1 := abs_le.1 (hS.abs_pos_sub_le (g * a) (g * b) a (g * v))
+  have q2 := abs_le.1 (hS.abs_pos_sub_le (g * a) (g * b) (g * v) b)
   have c := H.hyp.close (x := a) (y := b) (a := v) (b := g * v) (e := 8) (by linarith) (by linarith)
   rcases abs_cases (d a v - d a (g * v)) with ⟨f, f'⟩ | ⟨f, f'⟩ <;> rw [f] at c <;> linarith
 
@@ -138,7 +156,6 @@ theorem eq_one_of_coneFree {a b s v w : Γ} (hf : ConeFree d n L ρ a b)
   have hL := hC.L_ge
   have hΔ := hC.Δ_ge
   have hρ := hC.ρ_ge
-  have H := hS.lhyp
   by_contra hs
   have hsn : s ^ n ≠ 1 := fun h => hs (hS.torsion s v w h (by linarith) (by linarith)
     (by linarith))
@@ -147,25 +164,7 @@ theorem eq_one_of_coneFree {a b s v w : Γ} (hf : ConeFree d n L ρ a b)
     Subgroup.mem_centralizer_singleton_iff.2 (Commute.refl s)
   obtain ⟨y, hy, h1⟩ := hS.near_ax hC.toConst hE hsE hs (p := v) (by linarith)
   obtain ⟨y', hy', h2⟩ := hS.near_ax hC.toConst hE hsE hs (p := w) (by linarith)
-  have f1 := hf _ hE y hy y' hy'
-  have f2 := hf _ hE y' hy' y hy
-  have c := H.hyp.close hv hw
-  simp only [tw, pos] at f1 f2
-  have t1 := H.hyp.tri a v y
-  have t2 := H.hyp.tri a y v
-  have t3 := H.hyp.tri a w y'
-  have t4 := H.hyp.tri a y' w
-  have t5 := H.hyp.tri b v y
-  have t6 := H.hyp.tri b y v
-  have t7 := H.hyp.tri b w y'
-  have t8 := H.hyp.tri b y' w
-  have t9 := H.hyp.tri a v b
-  have t10 := H.hyp.tri a w b
-  have e1 := H.hyp.symm y v
-  have e2 := H.hyp.symm y' w
-  have e3 := H.hyp.symm v b
-  have e4 := H.hyp.symm w b
-  rcases abs_cases (d a v - d a w) with ⟨f, f'⟩ | ⟨f, f'⟩ <;> rw [f] at c <;> linarith
+  linarith [hS.dist_le_of_mem_ax hf hE hy hy' hv hw]
 
 theorem rel_long' (x : Γ) {k : Γ} (hk : k ∈ rel d n L) : k = 1 ∨ ∃ E, IsClass d n L E ∧
     ∃ y ∈ ax d E, ∃ y' ∈ ax d E, τ * n - 1300 * Δ ≤ tw d x (k * x) y y' := by
@@ -218,13 +217,8 @@ theorem comm_small {x y v g h : Γ} {B : ℝ} (hgx : d x (g * x) ≤ B) (hgy : d
     d (h * (g * v)) (g * (h * v)) ≤ 40 := by
   have H := hS.lhyp
   have hB : 0 ≤ B := (H.hyp.nonneg _ _).trans hgx
-  have bd : ∀ {k : Γ}, d y (k * y) ≤ B → |d x (k * y) - d x y| ≤ B := fun {k} hk => by
-    have t1 := H.hyp.tri x y (k * y)
-    have t2 := H.hyp.tri x (k * y) y
-    have e := H.hyp.symm (k * y) y
-    rw [abs_le]; constructor <;> linarith
-  have b1 := abs_le.1 (bd hgy)
-  have b2 := abs_le.1 (bd hhy)
+  have b1 := abs_le.1 ((hS.abs_dist_sub_le x _ _).trans hgy)
+  have b2 := abs_le.1 ((hS.abs_dist_sub_le x _ _).trans hhy)
   have t1 := H.hyp.tri x (g * v) y
   have t2 := H.hyp.tri x (h * v) y
   have t3 := H.hyp.tri x v y
@@ -270,13 +264,10 @@ theorem overlap_coneFree {a b g h : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ}
   have h1 := hS.eq_one_of_coneFree hC hf v4 w4 (by rw [disp]; linarith) (by rw [disp]; linarith)
     hvw
   rw [inv_mul_eq_one] at h1
-  refine ⟨(k * (g * l * g⁻¹))⁻¹ * (l * (h * k * h⁻¹)), mul_mem (inv_mem (mul_mem hk
-    (hN.conj_mem l hl g))) (mul_mem hl (hN.conj_mem k hk h)), ?_⟩
-  have h2 : l * (h * k * h⁻¹) * (h * g) = k * (g * l * g⁻¹) * (g * h) := by
-    calc l * (h * k * h⁻¹) * (h * g) = l * h * (k * g) := by group
-      _ = k * g * (l * h) := h1
-      _ = _ := by group
-  rw [mul_assoc, h2, inv_mul_cancel_left]
+  have e := congrArg (QuotientGroup.mk (s := rel d n L)) h1
+  simp only [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff _).2 hk,
+    (QuotientGroup.eq_one_iff _).2 hl, one_mul] at e
+  exact ⟨g * h / (h * g), QuotientGroup.eq_iff_div_mem.1 e.symm, (div_mul_cancel _ _).symm⟩
 
 -- Torsion along a cone-free segment.
 theorem torsion_coneFree {a b u : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ} (hu : u ^ n ∈ rel d n L)
@@ -296,28 +287,13 @@ theorem torsion_coneFree {a b u : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ} (hu
   have s2 := hS.shift_le hC hf k1 k2 y1 y2 y3
   set g := k * u with hg
   have hgn : g ^ n ∈ rel d n L := by
-    have hpow : ∀ m : ℕ, ∃ k' ∈ rel d n L, g ^ m = k' * u ^ m := by
-      intro m
-      induction m with
-      | zero => exact ⟨1, one_mem _, by simp⟩
-      | succ m ih =>
-        obtain ⟨k', hk', e⟩ := ih
-        refine ⟨k' * (u ^ m * k * (u ^ m)⁻¹), mul_mem hk' (hN.conj_mem k hk _), ?_⟩
-        rw [pow_succ, e, pow_succ, hg]
-        group
-    obtain ⟨k', hk', e⟩ := hpow n
-    rw [e]
-    exact mul_mem hk' hu
-  have hfin : g = 1 → u ∈ rel d n L := fun h => by
-    have : u = k⁻¹ := (inv_eq_of_mul_eq_one_right (hg.symm.trans h)).symm
-    rw [this]
-    exact inv_mem hk
-  have bd : |d x (g * y) - d x y| ≤ 50 * A + 30 := by
-    have t1 := H.hyp.tri x y (g * y)
-    have t2 := H.hyp.tri x (g * y) y
-    have e := H.hyp.symm (g * y) y
-    rw [abs_le]; constructor <;> linarith
-  rw [abs_le] at bd
+    rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow, QuotientGroup.mk_mul,
+      (QuotientGroup.eq_one_iff _).2 hk, one_mul]
+    exact (QuotientGroup.eq_one_iff _).2 hu
+  have hfin : g = 1 → u ∈ rel d n L := fun h =>
+    ((rel d n L).mul_mem_cancel_left hk).1 (hg ▸ h ▸ one_mem _)
+  have h8 := (hS.abs_dist_sub_le x _ _).trans s2
+  have bd := abs_le.1 h8
   obtain ⟨σ, hσ⟩ : ∃ σ, σ = d x (g * y) - d x y := ⟨_, rfl⟩
   -- displacements of the points inside
   have ins : ∀ v, d x v + d v y ≤ d x y + 1 → 150 * A + 900 ≤ d x v → 150 * A + 900 ≤ d v y →
@@ -331,12 +307,8 @@ theorem torsion_coneFree {a b u : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ} (hu
       (H.inv _ _ _) (H.inv _ _ _) (H.inv _ _ _) (by linarith) (by linarith) (by linarith)
     have c := H.hyp.close (x := x) (y := y) (a := v) (b := g * v) (e := 5)
       (by linarith) (by linarith)
-    have t4 := H.hyp.tri x v (g * v)
-    have t5 := H.hyp.tri x (g * v) v
-    have t6 := H.hyp.tri x v (g * (g * v))
-    have t7 := H.hyp.tri x (g * (g * v)) v
-    have e1 := H.hyp.symm (g * v) v
-    have e2 := H.hyp.symm (g * (g * v)) v
+    have t4 := abs_le.1 (hS.abs_dist_sub_le x v (g * v))
+    have t5 := abs_le.1 (hS.abs_dist_sub_le x v (g * (g * v)))
     have c1 : d v (g * v) ≤ |σ| + 10 := by
       rcases abs_cases (d x v - d x (g * v)) with ⟨f, f'⟩ | ⟨f, f'⟩ <;>
       rcases abs_cases σ with ⟨q, q'⟩ | ⟨q, q'⟩ <;> rw [f] at c <;> rw [q] <;> linarith
@@ -361,15 +333,8 @@ theorem torsion_coneFree {a b u : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ} (hu
   -- `g` belongs to no class
   have hcl : ∀ E, IsClass d n L E → g ∉ E := by
     intro E hE hgE
-    have f1 := hf E hE v ⟨g, hgE, hav⟩ w ⟨g, hgE, haw⟩
-    have f2 := hf E hE w ⟨g, hgE, haw⟩ v ⟨g, hgE, hav⟩
-    have c := H.hyp.close v4 w4
-    simp only [tw, pos] at f1 f2
-    have t9 := H.hyp.tri a v b
-    have t10 := H.hyp.tri a w b
-    have e3 := H.hyp.symm v b
-    have e4 := H.hyp.symm w b
-    rcases abs_cases (d a v - d a w) with ⟨f, f'⟩ | ⟨f, f'⟩ <;> rw [f] at c <;> linarith
+    linarith [hS.dist_le_of_mem_ax hf hE ⟨g, hgE, hav⟩ ⟨g, hgE, haw⟩ v4 w4, H.hyp.self v,
+      H.hyp.self w]
   -- a point of almost minimal displacement
   obtain ⟨z, hz⟩ := exists_lt_of_ciInf_lt (show (⨅ p, d p (g * p)) < (⨅ p, d p (g * p)) + 1 by
     linarith)
@@ -383,7 +348,7 @@ theorem torsion_coneFree {a b u : Γ} (hf : ConeFree d n L ρ a b) {A : ℝ} (hu
   obtain ⟨F, hF, y₁, hy₁, y₂, hy₂, h5⟩ := (hS.rel_long' hC z hgn).resolve_left hgn1
   have h6 := (hS.overlap_min hC hax hzL.le hF (hcl F hF) n hy₁ hy₂).1
   have h7 := hinf v
-  have h8 : |σ| ≤ 50 * A + 30 := by rw [abs_le]; constructor <;> linarith
+  rw [← hσ] at h8
   linarith
 
 end Stage

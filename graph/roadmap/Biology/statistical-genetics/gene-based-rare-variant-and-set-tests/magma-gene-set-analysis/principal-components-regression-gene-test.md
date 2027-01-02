@@ -8,7 +8,7 @@ and test $H_0 : \alpha_g = 0$, conditional on the covariates, with the $F$-test.
 
 $$z_g = \Phi^{-1}(1 - p_g),$$
 
-where $\Phi^{-1}$ is the probit function; $z_g$ is standard normal under the gene's null hypothesis and larger for stronger association.
+where $\Phi^{-1}$ is the probit function; when the errors $\varepsilon_g$ are independent and Gaussian with a common variance, so that the $F$-test is exact (assumed here; not stated in the source), $z_g$ is standard normal under the gene's null hypothesis; it is larger for stronger association.
 
 ## Expansion
 

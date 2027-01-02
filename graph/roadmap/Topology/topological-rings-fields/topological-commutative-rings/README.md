@@ -12,4 +12,4 @@ Algebraic homomorphisms are not automatically morphisms here: they must be conti
 
 ## In Mathlib
 
-- [Continuous unital ring homomorphisms as the arrows, with ordinary composition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCommRingCat.lean#L59 "TopCommRingCat.instCategory")
+- [Continuous unital ring homomorphisms as the arrows, with ordinary composition](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCommRingCat.lean#L60 "TopCommRingCat.instCategory")

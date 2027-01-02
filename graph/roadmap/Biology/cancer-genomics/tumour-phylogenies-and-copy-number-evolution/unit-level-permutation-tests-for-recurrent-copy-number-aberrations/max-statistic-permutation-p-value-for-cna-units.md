@@ -20,7 +20,9 @@ In particular, when the matrices are exchangeable under the complete null, under
 
 Yuan et al. (Definition 2; Algorithm 1, step (3); discussion of Eq. (4)) take a unit to be consecutive probes without a breakpoint. They relocate units within each sample, genome-wide or chromosome by chromosome, and reverse the tail for deletions; see [the left-tail identity](../max-window-pvalue-neg.md). They cite earlier work for family-wise control by the maximum without stating exchangeability. The theorem here assumes exchangeability and does not establish it for this scheme.
 
-## Expansion
+Their units come from the matrix of copy numbers as follows (Methods, Eqs. (1) and (2) with Definitions 1 and 2). The copy numbers are first thresholded, separately for gains and losses. A probe is aberrant if at least one sample is aberrant there. Consecutive aberrant probes are merged into regions and cut wherever the across-sample Pearson correlation of adjacent probes falls below a second threshold (assumed here, source not consulted: both columns of every compared pair have nonzero sample variance, since the correlation is undefined otherwise). The resulting runs, each with a start probe $k$ and a length $L$, are the units.
+
+## Proof sketch
 
 Comparing every unit with the maximum score over the whole permuted genome is the max-$T$ device: a family-wise error occurs only if the observed maximum ranks among the top $\lfloor u(T+1)\rfloor$ of $T+1$ exchangeable maxima, which has probability at most $u$; the $+1$ in numerator and denominator makes the Monte Carlo p-value exact rather than anti-conservative. Permuting whole units preserves the correlation between adjacent probes that per-probe permutation, as in the [GISTIC permutation null](../../gistic-permutation-null-for-copy-number-scores/permutation-null.md), destroys, and computing the null separately for each length $L$ accounts for the length dependence of background aberration rates.
 

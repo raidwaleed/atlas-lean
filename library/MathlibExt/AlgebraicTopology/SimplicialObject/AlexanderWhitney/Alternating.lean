@@ -32,7 +32,7 @@ open CategoryTheory Limits MonoidalCategory Simplicial
 
 namespace AlgebraicTopology.AlexanderWhitney
 
-variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C] [HasZeroObject C]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [MonoidalCategory C]
   [(curriedTensor C).Additive] [∀ X : C, ((curriedTensor C).obj X).Additive]
   (X Y : SimplicialObject C)
   [HomologicalComplex.HasTensor ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
@@ -60,7 +60,6 @@ noncomputable def alternatingComponent (n : ℕ) :
       HomologicalComplex.ιTensorObj ((AlgebraicTopology.alternatingFaceMapComplex C).obj X)
         ((AlgebraicTopology.alternatingFaceMapComplex C).obj Y) (p : ℕ) q n h
 
-omit [HasZeroObject C] in
 theorem alternatingComponent_eq_sum (n : ℕ) :
     alternatingComponent X Y n =
       ∑ p : Fin (n + 1),

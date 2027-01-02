@@ -16,11 +16,14 @@ Here $u$ is taken continuous, as is possible for functions in $W^{2,n}$.
 ## Proof depends on
 
 - [Dyadic iteration of the low-set fraction](dyadic-iteration-of-the-low-set-fraction.md)
+- [Measure estimates for a nonnegative solution and its distance to an upper bound on small balls](measure-estimates-for-a-solution-on-small-balls.md)
+- [A large value of a nonnegative solution forces a larger value nearby](a-large-value-forces-a-larger-value-nearby.md)
+- [Harnack inequality in nondivergence form on small balls](harnack-inequality-in-nondivergence-form-on-small-balls.md)
 - [From Harnack inequalities on small balls to connected sets](harnack-inequality-along-chains-of-balls.md)
 
 ## Expansion
 
-First check the assumptions on the lower-order coefficients against the cited corollary. The proof applies the measure estimate to $u$ and to a multiple of a constant minus $u$ on small balls.
+The steps of the proof have pages, listed above: the measure estimate for the solution and for a constant minus the solution on small balls, the growth of large values, the inequality on small balls, and the chains of balls. It remains to check the assumptions on the lower-order coefficients against the cited corollary.
 
 ## Sources
 

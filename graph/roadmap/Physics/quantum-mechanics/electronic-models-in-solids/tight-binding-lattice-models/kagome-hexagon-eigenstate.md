@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Kagome nearest-neighbour tight-binding model](kagome-nearest-neighbour-tight-binding-model.md)
+- [Kagome nearest-neighbour tight-binding model](kagome-tight-binding.md)
 
 ## Expansion
 

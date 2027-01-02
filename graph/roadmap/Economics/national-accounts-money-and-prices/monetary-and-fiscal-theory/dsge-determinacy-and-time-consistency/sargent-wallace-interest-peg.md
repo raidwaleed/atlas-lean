@@ -1,6 +1,6 @@
 # Sargent-Wallace price-level indeterminacy under a peg
 
-In a linear rational expectations model with surprise supply, deterministic money-supply feedback rules leave the distribution of output unchanged, and an interest-rate rule fixes only expected inflation, so the price level is indeterminate, while a money-supply rule that admits a bounded equilibrium pins it down.
+In a linear rational expectations model with surprise supply, deterministic money-supply feedback rules leave the distribution of output unchanged, and an interest-rate rule fixes only expected inflation, so the price level is indeterminate, while a money-supply rule that admits a bounded equilibrium pins it down. Every linear rule with bounded second moments admits one.
 
 **Setting.** Log output $y_t$, price $p_t$, money $m_t$, nominal rate $r_t$ satisfy, for $t\ge1$,
 
@@ -14,13 +14,13 @@ with $a,b_1,c_1,c_2>0$ and $(u_t,v_t,w_t)$ i.i.d. with mean zero and finite vari
 
 1. Under any money rule, $y_t-y^n$ equals the same linear function of $(u_t,v_t,w_t)$ for every choice of rule coefficients; hence the distribution of output does not depend on the rule.
 2. Under any interest rule, if $(y_t,p_t,m_t)$ is an equilibrium then so is $(y_t,p_t+\delta,m_t+\delta)$ for every $\delta\in\mathbb{R}$; the price level is indeterminate.
-3. Under a money rule that admits an equilibrium with bounded second moments, its price process is unique.
+3. Under a money rule that admits an equilibrium with bounded second moments, its price process is unique. Such an equilibrium exists if $m_t$ is linear in the exogenous history with uniformly bounded second moments, so these rules pin down the price level.
 
 ## Expansion
 
 - Subtract time-$(t-1)$ expectations from each equation: the deterministic rule terms cancel, so surprises $p_t-\mathbb{E}_{t-1}p_t$ solve a $3\times3$ linear system in current shocks independent of the rule.
 - Under an interest rule all equations involve $p$ only through differences $p_t-\mathbb{E}_{t-1}p_t$ and expected inflation, except money demand, which then just determines $m_t$; adding a constant to $p$ and $m$ preserves every equation.
-- Under a money rule, money demand gives a forward difference equation in $\mathbb{E}_{t-1}p_t$ with root $c_2/(1+c_2)<1$, whose unique bounded solution is the forward sum.
+- Under a money rule, money demand gives a forward difference equation in $\mathbb{E}_{t-1}p_t$ with root $c_2/(1+c_2)<1$, whose unique bounded solution is the forward sum. In detail, put $P_t=\mathbb{E}_{t-1}p_t$. The goods market gives $\mathbb{E}_{t-1}r_t=\frac{b_0-y^n}{b_1}+\mathbb{E}_{t-1}P_{t+1}-P_t$, so money demand becomes $(1+c_2)P_t=m_t-c_1y^n+\frac{c_2}{b_1}(b_0-y^n)+c_2\,\mathbb{E}_{t-1}P_{t+1}$. If $m_t$ has uniformly bounded second moments, the forward sum converges and has them too, and together with the surprises of the first item it gives an equilibrium. If $m_t$ does not have them, there need not be a bounded one.
 
 ## Depends on
 

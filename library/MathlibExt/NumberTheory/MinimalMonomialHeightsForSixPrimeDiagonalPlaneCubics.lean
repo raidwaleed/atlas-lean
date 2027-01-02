@@ -201,10 +201,6 @@ private lemma residue {x y : V} (hx : ∀ j, 0 < x j) (hy : ∀ j, 0 < y j)
     add_zero] at a
   linear_combination -a
 
-private lemma valueModel (i : I) (w : W) (p : P) (j : J) :
-    ((model i w j).factorization (prime p) : J) = exponent i w p j := by
-  change ((product _).factorization _ : J) = _; rw [valProd, ZMod.natCast_zmod_val]
-
 private lemma toW (b : P → J) (h : b 0 = 0) : ∃ w : W, shift w = b := by
   obtain ⟨_, w, _, e⟩ := allS (fun _ => 1) b rfl h (fun _ => one_ne_zero); exact ⟨w, e⟩
 
@@ -242,6 +238,7 @@ private lemma monoH (x y : V) (π : J ≃ J) (h : ∀ j, x j ≤ y (π j)) :
   change max _ (max _ _) ≤ _; simp only [max_le_iff]
   exact ⟨(h 0).trans (leH y _), (h 1).trans (leH y _), (h 2).trans (leH y _)⟩
 
+set_option maxHeartbeats 800000 in
 private lemma lowCheck (i : I) (w : W) :
     mn i ≤ height (model i w) ∧ (height (model i w) = mn i ↔ w = best i) := by
   have chk (i : I) :

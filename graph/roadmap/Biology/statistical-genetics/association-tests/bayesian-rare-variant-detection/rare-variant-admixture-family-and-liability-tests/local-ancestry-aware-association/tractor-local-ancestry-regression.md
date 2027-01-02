@@ -6,7 +6,7 @@ $$\operatorname{logit} \Pr(Y_i = 1) = b_0 + b_1 X_{1i} + b_2 X_{2i} + b_3 X_{3i}
 
 The coefficients $b_2$ and $b_3$ are ancestry-specific allelic effects. Association of the SNP is tested by a likelihood-ratio test of this model against the model without $X_2$ and $X_3$, a 2-degree-of-freedom test that allows the allelic effect to differ between ancestries. For a continuous phenotype the same design is used in linear regression, and for more ancestries one adds a local-ancestry dosage term and an ancestry-specific allele count per additional ancestry.
 
-## Expansion
+## Remarks
 
 The standard GWAS model is the submodel with $b_1 = 0$ and $b_2 = b_3$, using only $X_2 + X_3$. Including the local-ancestry dosage $X_1$ absorbs allele-frequency differences between ancestral backgrounds at the locus itself, so ancestry-related stratification is controlled at the genotype level rather than only through genome-wide covariates. Splitting the allele count by ancestry gains power when effects or frequencies differ between ancestries and localizes signal using the different linkage disequilibrium of each background; the price is one extra degree of freedom per ancestry, which can lower power when effects are identical. The source simulates African American cohorts with local ancestry inference about 98% accurate and finds well-calibrated false positive rates.
 

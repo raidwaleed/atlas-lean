@@ -2,6 +2,9 @@
 
 Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residual finiteness of free products; amalgamated free products, HNN extensions and Britton’s lemma, with their normal forms and embedding theorems linked in Mathlib below.
 
+Mathematics Subject Classification (MSC2020): 20E06.
+
+- [Conjugacy and torsion in group splittings with amalgams and stable letters: core results](conjugacy-and-torsion-in-group-core-results.md)
 - [Finite-quotient reduction for nontrivial reduced words](free-product-finite-quotient-reduction.md)
 - [(Residually finite)-by-finite groups are residually finite](residually-finite-by-finite.md)
 - [Free products of two finite groups are residually finite](free-product-of-finite-groups-residually-finite.md)
@@ -19,10 +22,13 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [Lower bound on the size of every finite generating set of a free product](free-product-generator-lower-bound.md)
 - [Grushko–Neumann rank formula](grushko-neumann-rank-formula.md)
 - [Kurosh subgroup theorem](kurosh-subgroup-theorem.md)
+- [A homomorphism from a free product that is injective on each factor has free kernel](free-kernel-of-a-homomorphism-injective-on-factors.md)
+- [A free normal subgroup of finite index in a free product of finitely many finite groups](free-normal-subgroup-of-finite-index.md)
 - [Amalgamated free product (pushout of groups)](amalgamated-free-product.md)
 - [A reduced word in the base of an amalgam is empty](reduced-words-in-the-base-of-an-amalgam.md)
 - [An amalgam criterion for adjoining an involution](adjoining-an-involution-to-a-subgroup.md)
 - [HNN extension of a group](hnn-extension.md)
+- [Normal form in an HNN extension](normal-form-in-an-hnn-extension.md)
 - [Britton's lemma](brittons-lemma.md)
 
 ## In Mathlib
@@ -31,4 +37,3 @@ Kurosh’s subgroup theorem, Grushko’s splitting and rank formula, and residua
 - [the factors embed in an amalgamated free product](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L583 "Monoid.PushoutI.of_injective")
 - [two factors of an amalgamated free product meet in the amalgamated subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PushoutI.lean#L647 "Monoid.PushoutI.inf_of_range_eq_base_range")
 - [the base group embeds in an HNN extension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/HNNExtension.lean#L599 "HNNExtension.of_injective")
-- [the normal form for HNN extensions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/HNNExtension.lean#L582 "HNNExtension.NormalWord.equiv")

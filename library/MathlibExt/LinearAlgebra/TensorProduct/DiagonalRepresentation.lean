@@ -46,9 +46,9 @@ private lemma diag_relation (ι : Type*) (v : ι → V) (c : ι →₀ K)
   have hj' : v j ∈ W :=
     Submodule.subset_span ⟨(⟨j, hj⟩ : s), rfl⟩
   let fiW : W →ₗ[K] K :=
-    (Finsupp.lapply (R := K) (M := K) (⟨i, hi⟩ : s)).comp hv.repr
+    (FunLike.evalLinearMap K (s →₀ K) ⟨i, hi⟩).comp hv.repr
   let fjW : W →ₗ[K] K :=
-    (Finsupp.lapply (R := K) (M := K) (⟨j, hj⟩ : s)).comp hv.repr
+    (FunLike.evalLinearMap K (s →₀ K) ⟨j, hj⟩).comp hv.repr
   obtain ⟨fi, hfi⟩ := LinearMap.exists_extend fiW
   obtain ⟨fj, hfj⟩ := LinearMap.exists_extend fjW
   have fii : fi (v i) = 1 := by
@@ -197,7 +197,7 @@ theorem eq_zero_or_exists_eq_of_sum_smul_tmul_self_eq
       linearIndependent_unique_iff.mpr (hv.ne_zero i)
     let W : Submodule K V := Submodule.span K (Set.range vi)
     let fiW : W →ₗ[K] K :=
-      (Finsupp.lapply (R := K) (M := K) ()).comp hvi.repr
+      (FunLike.evalLinearMap K (Unit →₀ K) ()).comp hvi.repr
     obtain ⟨fi, hfi⟩ := LinearMap.exists_extend fiW
     have hviW : v i ∈ W := Submodule.subset_span ⟨(), rfl⟩
     have fii : fi (v i) = 1 := by

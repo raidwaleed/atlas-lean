@@ -53,7 +53,7 @@ public theorem primitive_bound : PrimitiveBound := by
     intro g hg
     have hsup := support_bound h₂ ha g.property (fun e => hg (Subtype.ext e))
     by_contra! hlt
-    have hsq := Nat.pow_lt_pow_left (show #g.val.support - 1 < 18 * l by omega)
+    have hsq := Nat.pow_lt_pow_left (show #g.val.supportFinset - 1 < 18 * l by omega)
       (by decide : 2 ≠ 0)
     rw [mul_pow] at hsq
     omega

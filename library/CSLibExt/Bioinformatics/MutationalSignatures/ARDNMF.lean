@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Order.Filter.Extr
+import Mathlib.InformationTheory.KullbackLeibler.KLFun
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -90,71 +91,38 @@ noncomputable def updateH (φ : ℝ) (V : F → N → ℝ) (W : F → K → ℝ)
     (H : K → N → ℝ) (k : K) (n : N) : ℝ :=
   H k n * (∑ f, W f k * V f n / recon W H f n) / (∑ f, W f k + φ / lam k)
 
-private theorem weighted_log {ι : Type*} [Fintype ι] (a r : ι → ℝ)
-    (ha : ∀ i, 0 ≤ a i) (ha1 : ∑ i, a i = 1)
-    (hs : ∀ i, 0 < a i → 0 < r i)
-    (hm : 0 < ∑ i, a i * r i) :
-    ∑ i, a i * Real.log (r i) ≤ Real.log (∑ i, a i * r i) := by
-  classical
-  set m := ∑ i, a i * r i
-  have hterm : ∀ i, a i * Real.log (r i) - a i * Real.log m
-      ≤ a i * (r i / m - 1) := by
-    intro i
-    rcases (ha i).eq_or_lt with h | h
-    · simp [← h]
-    · rw [← mul_sub, ← Real.log_div (hs i h).ne' hm.ne']
-      exact mul_le_mul_of_nonneg_left
-        (Real.log_le_sub_one_of_pos (div_pos (hs i h) hm)) (ha i)
-  have hsum := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hterm i
-  simp only [mul_sub, mul_one, Finset.sum_sub_distrib] at hsum
-  simp only [← mul_div_assoc, ← Finset.sum_div, ← Finset.sum_mul, ha1, one_mul] at hsum
-  change (∑ i, a i * Real.log (r i)) - Real.log m ≤ m / m - 1 at hsum
-  rw [div_self hm.ne'] at hsum
-  linarith
-
 private theorem scalar_update {p d : ℝ} (hp : 0 ≤ p) (hd : 0 < d) :
     d * (p / d - 1) - p * Real.log (p / d) ≤ 0 := by
-  rcases hp.eq_or_lt with h | h
-  · simp [← h, hd.le]
-  · have hlog := Real.log_le_sub_one_of_pos (div_pos hd h)
-    rw [Real.log_div hd.ne' h.ne', Real.log_div h.ne' hd.ne'] at *
-    have hmul := mul_le_mul_of_nonneg_left hlog hp
-    have hcancel : p * (d / p - 1) = d - p := by field_simp
-    rw [hcancel] at hmul
-    have hcancel' : d * (p / d - 1) = p - d := by field_simp
-    rw [hcancel']
-    nlinarith
+  have h := mul_nonneg hd.le (InformationTheory.klFun_nonneg (div_nonneg hp hd.le))
+  rw [InformationTheory.klFun, mul_sub, mul_add, ← mul_assoc, mul_div_cancel₀ _ hd.ne'] at h
+  rw [mul_sub, mul_div_cancel₀ _ hd.ne']
+  linarith
 
 private theorem kl_majorize {ι : Type*} [Fintype ι] (a r : ι → ℝ) {v : ℝ}
     (hv : 0 ≤ v) (ha : ∀ i, 0 ≤ a i) (hy : 0 < ∑ i, a i)
-    (hr : ∀ i, 0 ≤ r i) (hs : ∀ i, 0 < v → 0 < a i → 0 < r i) :
+    (hs : ∀ i, 0 < v → 0 < a i → 0 < r i) :
     (v * Real.log (v / (∑ i, a i * r i)) - v + ∑ i, a i * r i) -
       (v * Real.log (v / (∑ i, a i)) - v + ∑ i, a i) ≤
-      (∑ i, a i * (r i - 1)) - v * ∑ i, (a i / (∑ j, a j)) * Real.log (r i) := by
-  classical
-  have hlin : ∑ i, a i * (r i - 1) = (∑ i, a i * r i) - ∑ i, a i := by
-    simp only [mul_sub, mul_one, Finset.sum_sub_distrib]
-  rw [hlin]
+      ∑ i, (a i * (r i - 1) - a i * Real.log (r i) / (∑ j, a j) * v) := by
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.sum_div]
+  simp only [mul_sub, mul_one, Finset.sum_sub_distrib]
   rcases hv.eq_or_lt with h | h
   · simp [← h]
-  · have hz : 0 < ∑ i, a i * r i := by
-      obtain ⟨i, hi, hai⟩ :=
-        (Finset.sum_pos_iff_of_nonneg (fun i _ => ha i)).mp hy
-      exact Finset.sum_pos' (fun i _ => mul_nonneg (ha i) (hr i))
-        ⟨i, hi, mul_pos hai (hs i h hai)⟩
-    have hnorm : ∑ i, a i / (∑ j, a j) = 1 := by
-      rw [← Finset.sum_div, div_self hy.ne']
-    have hmean : ∑ i, a i / (∑ j, a j) * r i =
-        (∑ i, a i * r i) / (∑ i, a i) := by
-      simp only [div_mul_eq_mul_div, Finset.sum_div]
-    have hlog := weighted_log (fun i => a i / (∑ j, a j)) r
-      (fun i => div_nonneg (ha i) hy.le) hnorm
-      (fun i hi => hs i h ((div_pos_iff_of_pos_right hy).mp hi))
-      (by rw [hmean]; exact div_pos hz hy)
-    rw [hmean, Real.log_div hz.ne' hy.ne'] at hlog
+  · -- Only positive weights require a positive argument of the logarithm.
+    let s := Finset.univ.filter fun i => a i ≠ 0
+    have hpos : 0 < ∑ i ∈ s, a i := by simpa only [s, Finset.sum_filter_ne_zero] using hy
+    have hmem : ∀ i ∈ s, 0 < r i := fun i hi =>
+      hs i h ((ha i).lt_of_ne (Finset.mem_filter.mp hi).2.symm)
+    have hmean (g : ι → ℝ) : s.centerMass a g = (∑ i, a i * g i) / ∑ i, a i :=
+      (Finset.centerMass_filter_ne_zero (t := Finset.univ) (w := a) g).trans (inv_mul_eq_div _ _)
+    have hz : 0 < s.centerMass a r :=
+      (convex_Ioi (0 : ℝ)).centerMass_mem (fun i _ => ha i) hpos hmem
+    have hlog := strictConcaveOn_log_Ioi.concaveOn.le_map_centerMass (p := r)
+      (fun i _ => ha i) hpos hmem
+    rw [hmean, div_pos_iff_of_pos_right hy] at hz
+    simp only [hmean, Function.comp_apply, Real.log_div hz.ne' hy.ne'] at hlog
     rw [Real.log_div h.ne' hz.ne', Real.log_div h.ne' hy.ne']
-    have := mul_le_mul_of_nonneg_left hlog hv
-    nlinarith
+    linarith only [mul_le_mul_of_nonneg_left hlog hv]
 
 private theorem column_descent {ι κ : Type*} [Fintype ι] [Fintype κ]
     {φ : ℝ} (v : ι → ℝ) (w : ι → κ → ℝ) (lam h : κ → ℝ)
@@ -165,78 +133,44 @@ private theorem column_descent {ι κ : Type*} [Fintype ι] [Fintype κ]
       (∑ f, w f k + φ / lam k)
     (∑ f, klDiv (v f) (∑ k, w f k * u k)) + φ * ∑ k, u k / lam k ≤
       (∑ f, klDiv (v f) (∑ k, w f k * h k)) + φ * ∑ k, h k / lam k := by
-  classical
+  intro u
   let y := fun f => ∑ k, w f k * h k
   let p := fun k => ∑ f, w f k * v f / y f
   let d := fun k => ∑ f, w f k + φ / lam k
   let r := fun k => p k / d k
-  have hp : ∀ k, 0 ≤ p k := fun k =>
-    Finset.sum_nonneg fun f _ => div_nonneg (mul_nonneg (hw f k) (hv f)) (hy f).le
+  have hu (k) : u k = h k * r k := mul_div_assoc _ _ _
+  have hterm (k f) : 0 ≤ w f k * v f / y f :=
+    div_nonneg (mul_nonneg (hw f k) (hv f)) (hy f).le
+  have hp : ∀ k, 0 ≤ p k := fun k => Finset.sum_nonneg fun f _ => hterm k f
   have hd : ∀ k, 0 < d k := fun k =>
     add_pos_of_nonneg_of_pos (Finset.sum_nonneg fun f _ => hw f k)
       (div_pos hφ (hlam k))
-  have hr : ∀ k, 0 ≤ r k := fun k => div_nonneg (hp k) (hd k).le
   have hs : ∀ f k, 0 < v f → 0 < w f k * h k → 0 < r k := by
     intro f k hvf hwk
-    have hwk' : 0 < w f k := (mul_pos_iff_of_pos_right (hh k)).mp hwk
-    have hpf : 0 < w f k * v f / y f := div_pos (mul_pos hwk' hvf) (hy f)
-    have hpk : 0 < p k := hpf.trans_le
-      (Finset.single_le_sum
-        (fun g _ => div_nonneg (mul_nonneg (hw g k) (hv g)) (hy g).le)
-        (Finset.mem_univ f))
-    exact div_pos hpk (hd k)
-  have hrow : ∀ f,
-      klDiv (v f) (∑ k, w f k * (h k * r k)) - klDiv (v f) (y f) ≤
-        ∑ k, h k * (w f k * (r k - 1) - (w f k * v f / y f) * Real.log (r k)) := by
-    intro f
-    have hb := kl_majorize (fun k => w f k * h k) r (hv f)
-      (fun k => mul_nonneg (hw f k) (hh k).le) (hy f) hr (hs f)
-    change klDiv (v f) (∑ k, w f k * h k * r k) - klDiv (v f) (y f) ≤ _ at hb
-    calc
-      _ = klDiv (v f) (∑ k, w f k * h k * r k) - klDiv (v f) (y f) := by
-        simp only [mul_assoc]
-      _ ≤ _ := hb
-      _ = _ := by
-        rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        dsimp [y]
-        ring
-  have hsum := Finset.sum_le_sum fun f (_ : f ∈ Finset.univ) => hrow f
+    refine div_pos ((Finset.sum_pos_iff_of_nonneg fun i _ => hterm k i).2
+      ⟨f, Finset.mem_univ f, ?_⟩) (hd k)
+    exact div_pos (mul_pos ((mul_pos_iff_of_pos_right (hh k)).mp hwk) hvf) (hy f)
+  -- Sum the row bounds, collecting the coefficient of each update ratio.
   have hbound :
-      (∑ f, klDiv (v f) (∑ k, w f k * (h k * r k))) -
-        (∑ f, klDiv (v f) (y f)) ≤
-        ∑ k, h k * ((∑ f, w f k) * (r k - 1) - p k * Real.log (r k)) := by
-    calc
-      _ ≤ ∑ f, ∑ k,
-          h k * (w f k * (r k - 1) - (w f k * v f / y f) * Real.log (r k)) := by
-        simpa only [Finset.sum_sub_distrib] using hsum
-      _ = _ := by
-        rw [Finset.sum_comm]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [← Finset.mul_sum]
-        simp only [p, Finset.sum_sub_distrib, Finset.sum_mul]
-  have hcoord : ∑ k, h k * (d k * (r k - 1) - p k * Real.log (r k)) ≤ 0 :=
-    Finset.sum_nonpos fun k _ =>
-      mul_nonpos_of_nonneg_of_nonpos (hh k).le (scalar_update (hp k) (hd k))
-  have hcombine :
-      (∑ k, h k * ((∑ f, w f k) * (r k - 1) - p k * Real.log (r k))) +
-        φ * ((∑ k, (h k * r k) / lam k) - ∑ k, h k / lam k) =
-      ∑ k, h k * (d k * (r k - 1) - p k * Real.log (r k)) := by
-    rw [← Finset.sum_sub_distrib, Finset.mul_sum, ← Finset.sum_add_distrib]
+      (∑ f, klDiv (v f) (∑ k, w f k * h k * r k)) - (∑ f, klDiv (v f) (y f)) ≤
+        ∑ k, ((∑ f, w f k) * (r k - 1) - p k * Real.log (r k)) * h k := by
+    simp only [p, Finset.sum_mul, ← Finset.sum_sub_distrib]
+    rw [Finset.sum_comm]
+    refine Fintype.sum_mono fun f => ?_
+    refine (kl_majorize (fun k => w f k * h k) r (hv f)
+      (fun k => mul_nonneg (hw f k) (hh k).le) (hy f) (hs f)).trans_eq ?_
     refine Finset.sum_congr rfl fun k _ => ?_
-    dsimp [d]
+    dsimp [y]
     ring
-  have htotal := add_le_add hbound
-    (le_refl (φ * ((∑ k, (h k * r k) / lam k) - ∑ k, h k / lam k)))
-  rw [hcombine] at htotal
-  have hfinal := htotal.trans hcoord
-  have hresult : (∑ f, klDiv (v f) (∑ k, w f k * (h k * r k))) +
-      φ * ∑ k, (h k * r k) / lam k ≤
-      (∑ f, klDiv (v f) (y f)) + φ * ∑ k, h k / lam k := by
-    linarith
-  change (∑ f, klDiv (v f) (∑ k, w f k * (h k * p k / d k))) +
-    φ * ∑ k, (h k * p k / d k) / lam k ≤ _
-  simpa only [r, mul_div_assoc] using hresult
+  -- Adding the penalty completes the denominator d in each scalar bound.
+  simp only [hu, mul_assoc] at hbound ⊢
+  rw [← sub_nonpos, add_sub_add_comm, ← mul_sub]
+  refine (add_le_add_left hbound _).trans ?_
+  rw [mul_comm φ, ← Finset.sum_sub_distrib, Finset.sum_mul, ← Finset.sum_add_distrib]
+  refine Finset.sum_nonpos fun k _ => ?_
+  calc
+    _ = h k * (d k * (r k - 1) - p k * Real.log (r k)) := by dsimp [d]; ring
+    _ ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (hh k).le (scalar_update (hp k) (hd k))
 
 /-- **The `H` update is monotone** (Tan–Févotte 2013, §IV-B, `β = 1`): it does not increase
 `D_1(V | W H) / φ + ∑ h_kn / λ_k`, for `φ > 0`, `λ > 0`, `V ≥ 0`, `W ≥ 0` with no zero row, and
@@ -293,32 +227,8 @@ theorem objectiveW_updateW_le {φ : ℝ} {V : F → N → ℝ} {H : K → N → 
   have key := objectiveH_updateH_le (F := N) (N := F) (V := fun n f => V f n)
     (W := fun n k => H k n) (lam := lam) (H := fun k f => W f k) hφ hlam
     (fun n f => hV f n) (fun n k => hH k n) hHcol (fun k f => hW f k)
-  have hrecon : ∀ (W' : F → K → ℝ) f n,
-      recon (fun n k => H k n) (fun k f => W' f k) n f = recon W' H f n := fun W' f n => by
-    unfold recon; exact Finset.sum_congr rfl fun k _ => mul_comm _ _
-  have hfit : ∀ W' : F → K → ℝ,
-      dataFit (fun n f => V f n) (fun n k => H k n) (fun k f => W' f k) = dataFit V W' H :=
-    fun W' => by
-      unfold dataFit
-      rw [Finset.sum_comm]
-      simp only [hrecon]
-  have hupd : updateH φ (fun n f => V f n) (fun n k => H k n) lam (fun k f => W f k) =
-      fun k f => updateW φ V H lam W f k := by
-    funext k f
-    unfold updateH updateW
-    simp only [hrecon]
-    congr 2
-    exact Finset.sum_congr rfl fun n _ => by ring
-  have e1 : objectiveH φ (fun n f => V f n) (fun n k => H k n) lam
-      (updateH φ (fun n f => V f n) (fun n k => H k n) lam (fun k f => W f k)) =
-      objectiveW φ V H lam (updateW φ V H lam W) := by
-    unfold objectiveH objectiveW
-    rw [hupd, hfit]
-  have e2 : objectiveH φ (fun n f => V f n) (fun n k => H k n) lam (fun k f => W f k) =
-      objectiveW φ V H lam W := by
-    unfold objectiveH objectiveW
-    rw [hfit]
-  rwa [e1, e2] at key
+  have swap (g : N → F → ℝ) : ∑ n, ∑ f, g n f = ∑ f, ∑ n, g n f := Finset.sum_comm
+  simpa only [objectiveH, objectiveW, dataFit, swap, updateH, updateW, recon, mul_comm] using key
 
 /-- The relevance update `λ_k = (‖w_k‖₁ + ‖h_k‖₁ + b) / c` (Tan–Févotte, Eq. 33, `ℓ₁` prior;
 `c = F + N + a + 1`). -/
@@ -372,18 +282,12 @@ theorem relevance_eq_floor_iff {W : F → K → ℝ} {H : K → N → ℝ} {b c 
     (hW : ∀ f k, 0 ≤ W f k) (hH : ∀ k n, 0 ≤ H k n) (k : K) :
     relevance W H b c k = b / c ↔ (∀ f, W f k = 0) ∧ ∀ n, H k n = 0 := by
   unfold relevance
-  rw [div_left_inj' hc.ne']
   have h1 : 0 ≤ ∑ f, W f k := Finset.sum_nonneg fun f _ => hW f k
   have h2 : 0 ≤ ∑ n, H k n := Finset.sum_nonneg fun n _ => hH k n
-  constructor
-  · intro h
-    have e1 : ∑ f, W f k = 0 := by linarith
-    have e2 : ∑ n, H k n = 0 := by linarith
-    exact ⟨fun f => (Finset.sum_eq_zero_iff_of_nonneg fun f _ => hW f k).1 e1 f
-        (Finset.mem_univ f),
-      fun n => (Finset.sum_eq_zero_iff_of_nonneg fun n _ => hH k n).1 e2 n (Finset.mem_univ n)⟩
-  · rintro ⟨hw, hh⟩
-    simp [hw, hh]
+  rw [div_left_inj₀ hc.ne', add_eq_right, add_eq_zero_iff_of_nonneg h1 h2,
+    Finset.sum_eq_zero_iff_of_nonneg (fun f _ => hW f k),
+    Finset.sum_eq_zero_iff_of_nonneg (fun n _ => hH k n)]
+  simp
 
 omit [Fintype N] in
 /-- **A pruned entry stays pruned**: the multiplicative update maps a zero entry of `H` to

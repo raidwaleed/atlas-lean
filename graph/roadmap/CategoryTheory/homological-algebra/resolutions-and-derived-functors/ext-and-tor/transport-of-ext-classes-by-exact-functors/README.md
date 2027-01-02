@@ -12,4 +12,4 @@ Apply the functor degreewise to complexes. Exactness preserves the quasi-isomorp
 
 ## In Mathlib
 
-- For the additive functor preserving finite limits and colimits above, its maps on Ext are bijective if it is fully faithful, preserves projectives and the source has enough projectives: [`CategoryTheory.Functor.mapExt_bijective_of_preservesProjectiveObjects`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/Ext/MapBijective.lean#L42 "CategoryTheory.Functor.mapExt_bijective_of_preservesProjectiveObjects").
+- For the additive functor preserving finite limits and colimits above, its maps on Ext are bijective if it is fully faithful, preserves projectives and the source has enough projectives: [`CategoryTheory.Functor.mapExt_bijective_of_preservesProjectiveObjects`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/DerivedCategory/Ext/MapBijective.lean#L46 "CategoryTheory.Functor.mapExt_bijective_of_preservesProjectiveObjects").

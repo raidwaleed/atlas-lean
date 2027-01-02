@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.MatchingWithConflictPairsDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
@@ -90,7 +91,7 @@ private def check (i : MatchingWithConflictPairsInstance) (U W : List ℕ) : Boo
 listed in `E` whose `2 |L|` ends are pairwise distinct, with `K ≤ |L|`, and such that each
 conflict pair has an edge that, as an unordered pair of ends, is no pair of `L`, gives a feasible
 instance. -/
-private theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
+public theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
     (hw : GraphColoring.WellFormed (i.1, i.2.1, i.1)) {L : List (ℕ × ℕ)}
     (hL : ∀ p ∈ L, p ∈ i.2.1) (hnd : (L.map Prod.fst ++ L.map Prod.snd).Nodup)
     (hK : i.2.2.2 ≤ L.length)
@@ -166,7 +167,7 @@ private theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
     have back : ∀ z ∈ Sym2.map Fin.val '' M.edgeSet, ∃ p ∈ L, z = s(p.1, p.2) := by
       rintro z ⟨y, hy, rfl⟩
       induction y using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         obtain ⟨p, hp, h | h⟩ := SimpleGraph.Subgraph.mem_edgeSet.mp hy
         · exact ⟨p, hp, by rw [Sym2.map_mk, h.1, h.2]⟩
         · exact ⟨p, hp, by rw [Sym2.map_mk, h.1, h.2, Sym2.eq_swap]⟩
@@ -179,7 +180,7 @@ private theorem feasible_of_list {i : MatchingWithConflictPairsInstance}
 /-- A well-formed, feasible instance has a list `L` of `K` pairs listed in `E` whose `2K` ends are
 pairwise distinct and such that each conflict pair has an edge that, as an unordered pair of
 ends, is no pair of `L`. -/
-private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : WellFormed i)
+public theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : WellFormed i)
     (hf : MatchingWithConflictPairsFeasible i) :
     ∃ L : List (ℕ × ℕ), L.length = i.2.2.2 ∧ (∀ p ∈ L, p ∈ i.2.1) ∧
       (L.map Prod.fst ++ L.map Prod.snd).Nodup ∧
@@ -198,7 +199,7 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
       ∃ a b : Fin n, (a : ℕ) = x ∧ (b : ℕ) = y ∧ M.Adj a b := by
     rintro x y ⟨z, hz, hzxy⟩
     induction z using Sym2.ind with
-    | h a b =>
+    | mk a b =>
       rw [Sym2.map_mk, Sym2.eq_iff] at hzxy
       rw [SimpleGraph.Subgraph.mem_edgeSet] at hz
       rcases hzxy with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -209,7 +210,7 @@ private theorem list_of_feasible {i : MatchingWithConflictPairsInstance} (hw : W
     have hsub : img ⊆ ↑(L₀.map f).toFinset := by
       rintro z ⟨y, hy, rfl⟩
       induction y using Sym2.ind with
-      | h a b =>
+      | mk a b =>
         have hab := M.adj_sub (SimpleGraph.Subgraph.mem_edgeSet.mp hy)
         simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj] at hab
         simp only [Finset.mem_coe, List.mem_toFinset, List.mem_map]

@@ -1,25 +1,22 @@
 # Consistent answers to single-atom queries
 
-Let $q$ be a Boolean query consisting of one atom $R(\vec s, \vec t)$, where $\vec s$ fills the key positions and the terms are variables or
-constants; a fact is an instance of the atom if some substitution of its variables maps the atom to the fact. For every finite instance $db$ over a
-schema with one primary key per relation, $q$ holds in every repair of $db$ if and only if some $R$-block of $db$ consists only of instances of the
-atom. In particular $\mathrm{CERTAINTY}(q)$ is expressible in first-order logic.
+Let every fact have a key. Call a set of facts consistent if no two distinct facts in it have the same key. A repair of a set $db$ of facts is a maximal (under inclusion) consistent subset of $db$, and a block of $db$ is the set of all facts of $db$ that have the key of some given fact $f \in db$. Then for every set $db$ of facts, finite or infinite, and every property of facts, every repair of $db$ contains a fact with the property if and only if some block of $db$ consists only of facts with the property.
 
-## Proof
+In particular, take a schema with one primary key per relation, and let the key of a fact be its relation name together with its values at the key positions. Let $q$ be a Boolean query consisting of one atom $R(\vec s, \vec t)$, where $\vec s$ fills the key positions and the terms are variables or constants. A fact is an instance of the atom if some substitution of constants for its variables maps the atom to the fact, and $q$ holds in a set of facts if the set contains an instance of the atom. Then $q$ holds in every repair of $db$ if and only if some block of $db$ consists only of instances of the atom; the facts of such a block have relation name $R$.
 
-A repair satisfies $q$ exactly when it contains an instance of the atom. If some block consists only of instances, every repair contains one of its
-facts. If no block qualifies, choose from every $R$-block a fact that is not an instance and one fact from every other block: this is a repair with no
-instance, so $q$ fails there. Being an instance is a conjunction of equalities (constant positions, repeated variables), so the condition is the
-first-order sentence $\exists \vec x\, \big(\exists \vec y\, R(\vec x, \vec y) \wedge \forall \vec y\, (R(\vec x, \vec y) \to \theta(\vec x, \vec y))\big)$ with $\theta$ that
-conjunction.
+## Proof sketch
 
-## Depends on
+(outline; not compared with the source's proof)
 
-- [Certainty of a Boolean query under primary keys](consistent-query-answering-under-primary-keys/certainty-of-a-boolean-query-under-primary-keys.md)
+Two distinct facts of $db$ have the same key exactly when they are in the same block. So the repairs of $db$ are the subsets of $db$ with exactly one fact from every block. If some block consists only of facts with the property, every repair contains one of its facts. If no block does, choose from every block a fact without the property: the chosen facts form a repair that contains no fact with the property.
 
-## Proof depends on
+## Remarks
 
-- [Repairs are block selections](repairs-are-block-selections.md)
+See [First-order rewriting for single-atom queries](first-order-rewriting-for-single-atom-queries.md) for a first-order sentence that expresses the block condition of a single-atom query.
+
+See [Repairs are block selections](repairs-are-block-selections.md) for the description of the repairs of a finite instance.
+
+See [Certainty of a Boolean query under primary keys](consistent-query-answering-under-primary-keys/certainty-of-a-boolean-query-under-primary-keys.md) for the decision problem of whether a Boolean query holds in every repair.
 
 ## Sources
 

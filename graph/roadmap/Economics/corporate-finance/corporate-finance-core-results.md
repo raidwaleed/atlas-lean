@@ -14,17 +14,21 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. McDonald–Siegel option to invest: threshold ratio of project value to cost
-2. Dixit's model of entry and exit with hysteresis
-3. Myers–Majluf adverse selection in equity issues and the order of financing
-4. Myers's debt overhang: underinvestment with risky debt
-5. Jensen–Meckling asset substitution by levered equity
-6. Explicit optimal dividend threshold from the two characteristic roots for a Brownian cash reserve with positive constant drift, constant volatility and exponential discounting
-7. Trade-off theory: optimal leverage with taxes and bankruptcy costs
-8. Holmström–Tirole model of credit rationing with pledgeable income
-9. Brennan–Schwartz valuation and operation of a mine
+- McDonald–Siegel option to invest: threshold ratio of project value to cost: [McDonald–Siegel option to invest: the optimal ratio of project value to cost](real-options/mcdonald-siegel-option-to-invest.md), for a value and a cost that follow geometric Brownian motions
+- Myers's debt overhang: underinvestment with risky debt: [Myers debt overhang underinvestment](insurance-and-risk-financing/corporate-finance-and-banking-theorems/myers-debt-overhang.md), with risky debt that is due after the investment
+- Myers–Majluf adverse selection in equity issues: [Myers-Majluf equity issuance under asymmetric information](insurance-and-risk-financing/corporate-finance-and-banking-theorems/myers-majluf-pecking-order.md)
+- Jensen–Meckling asset substitution by levered equity: [Jensen-Meckling agency cost of outside equity and asset substitution](insurance-and-risk-financing/corporate-finance-and-banking-theorems/jensen-meckling-outside-equity-agency.md), where asset substitution is a mean-preserving spread of the value of the firm
+- Trade-off theory: optimal leverage with taxes and bankruptcy costs: [Static trade-off between the tax advantage of debt and bankruptcy costs](insurance-and-risk-financing/corporate-finance-and-banking-theorems/static-trade-off-theory-of-debt.md), for one period, and [Leland optimal capital structure with endogenous default](insurance-and-risk-financing/corporate-finance-and-banking-theorems/leland-endogenous-default-capital.md), for perpetual debt
+- Holmström–Tirole model of credit rationing with pledgeable income: [Holmstrom-Tirole credit rationing and the equity multiplier](insurance-and-risk-financing/corporate-finance-and-banking-theorems/holmstrom-tirole-equity-multiplier.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Dixit's model of entry and exit with hysteresis
+2. The order of financing under the adverse selection of Myers and Majluf; a part, a special case or a related result is on [Myers-Majluf equity issuance under asymmetric information](insurance-and-risk-financing/corporate-finance-and-banking-theorems/myers-majluf-pecking-order.md)
+3. Explicit optimal dividend threshold from the two characteristic roots for a Brownian cash reserve with positive constant drift, constant volatility and exponential discounting
+4. Brennan–Schwartz valuation and operation of a mine
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

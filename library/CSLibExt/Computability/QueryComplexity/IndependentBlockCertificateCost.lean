@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.QueryComplexity.Measures
+public import Mathlib.Data.ZMod.Units
 import Mathlib.Tactic
 
 /-! # Pointwise certificate costs in a disjoint block composition -/

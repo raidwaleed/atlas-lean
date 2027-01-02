@@ -14,7 +14,7 @@ For a real index $0\le n\le5$, let $\theta_n$ be the unique [regular Lane–Emde
 
 - [Regular Lane–Emden solutions from the centre](lane-emden-regular-centre.md): existence, uniqueness and maximality
 - [Monotonicity and surface slope](lane-emden-surface-slope.md): the flux identity and the finite-endpoint result
-- [Euclidean Laplacian in terms of the radial profile](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/laplacian-in-terms-of-the-radial-profile.md) in dimension three
+- [Euclidean Laplacian in terms of the radial profile](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-of-a-radial-function.md) in dimension three
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](../../../Analysis/partial-differential-equations/elliptic-equations/elliptic-rigidity-extrema-and-inverse-problems/subcritical-henon-lane-emden-nonexistence.md) for $0<n<5$
 
 ## Expansion

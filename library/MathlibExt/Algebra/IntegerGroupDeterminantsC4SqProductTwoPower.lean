@@ -15,6 +15,7 @@ public import MathlibExt.LinearAlgebra.Matrix.CirculantDetFour
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 import MathlibExt.Algebra.CirculantDetFourParityValuations
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen
 
 /-!
 # Powers of two in the circulant determinant product on `C₄ × C₄`
@@ -23,9 +24,11 @@ For the sums `b` and alternating sums `c` of an integer-valued function on `C₄
 the product `D₄(b) D₄(c)` has a specified exact power of two or a higher divisibility bound
 when the entries of `b` are all even, all odd, alternating in parity, or have both
 opposite-pair sums odd. In each case a congruence on each vector determines which bound applies.
-For all-odd or alternating entries, if the determinant product is exactly divisible by
-`2^11`, the combined sum of opposite products is `2` modulo `4`; in the alternating
-case this also requires the norm product to be exactly divisible by `2^4`.
+For all-odd entries, if the determinant product is exactly divisible by `2^11`, the
+combined sum of opposite products is `2` modulo `4`. The same conclusion holds, with no
+parity condition on the entries, whenever the determinant product is exactly divisible by
+`2^11` and the norm product is exactly divisible by `2^4`. The source states this second
+part only for alternating entries; that statement is a special case.
 
 ## References
 
@@ -33,9 +36,11 @@ case this also requires the norm product to be exactly divisible by `2^4`.
   INTEGERS 24 (2024), Article A30, pp. 1–21, Lemmas 15 (pp. 11–12) and 17 (pp. 13–14).
   The proof uses Remark 1 (p. 2), Remark 2 (1) (p. 3), and Lemma 7 (pp. 5–6),
   the last via `circulantDetFour_two_power_cases` in
-  `MathlibExt.Algebra.CirculantDetFourParityValuations`. In the alternating case of Lemma 17
+  `MathlibExt.Algebra.CirculantDetFourParityValuations`. In the second part of Lemma 17
 we also use Lemma 16 (pp. 12–13), via `c4Sq_norm_beta_gamma_two_power` in
-`MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct`.
+`MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct`, and Lemma 10 (p. 8), via
+`c4Sq_circulantDetFour_product_mod_sixteen` in
+`MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen`.
   https://math.colgate.edu/~integers/y30/y30.pdf
 * Yuka Yamaguchi and Naoya Yamaguchi, *Integer group determinants for $C_2^4$*,
   The Ramanujan Journal 62 (2023), pp. 983–995, Remark 3.5 (via Lemma 7's use of Remark 4).
@@ -57,7 +62,7 @@ private theorem TwoPowerCase.dvd {d : ℤ} {m n : ℕ} {p : Prop}
 
 private theorem TwoPowerCase.mul {d e : ℤ} {m m' n n' r : ℕ} {p q : Prop}
     (hd : TwoPowerCase d m m' p) (he : TwoPowerCase e n n' q)
-    (hm : m ≤ m') (hn : n ≤ n') (hrd : r ≤ m' + n) (hre : r ≤ m + n') :
+    (hrd : r ≤ m' + n) (hre : r ≤ m + n') (hr : r ≤ m' + n') :
     TwoPowerCase (d * e) (m + n) r (p ∧ q) := by
   constructor
   · rintro ⟨hp, hq⟩
@@ -69,12 +74,18 @@ private theorem TwoPowerCase.mul {d e : ℤ} {m m' n n' r : ℕ} {p q : Prop}
   · intro hpq
     by_cases hp : p
     · have hq : ¬ q := fun hq => hpq ⟨hp, hq⟩
+      obtain ⟨t, ht⟩ := hd.exact_pow hp
       apply (pow_dvd_pow 2 hre).trans
       rw [pow_add]
-      exact mul_dvd_mul (hd.dvd hm) (he.dvd_of_not hq)
-    · apply (pow_dvd_pow 2 hrd).trans
-      rw [pow_add]
-      exact mul_dvd_mul (hd.dvd_of_not hp) (he.dvd hn)
+      exact mul_dvd_mul ⟨2 * t + 1, ht⟩ (he.dvd_of_not hq)
+    · by_cases hq : q
+      · obtain ⟨t, ht⟩ := he.exact_pow hq
+        apply (pow_dvd_pow 2 hrd).trans
+        rw [pow_add]
+        exact mul_dvd_mul (hd.dvd_of_not hp) ⟨2 * t + 1, ht⟩
+      · apply (pow_dvd_pow 2 hr).trans
+        rw [pow_add]
+        exact mul_dvd_mul (hd.dvd_of_not hp) (he.dvd_of_not hq)
 
 private theorem TwoPowerCase.neg {d : ℤ} {m n : ℕ} {p : Prop}
     (h : TwoPowerCase d m n p) : TwoPowerCase (-d) m n p := by
@@ -174,8 +185,7 @@ private theorem alternating_case {w x y z : ℤ} (h₀₂ : w ≡ y [ZMOD 2])
       (¬ (w - y ≡ 2 [ZMOD 4] ∧ x - z ≡ 2 [ZMOD 4]) →
         ¬ ((w ≡ 0 [ZMOD 2] → w ≡ y [ZMOD 4]) ∧ (x ≡ 0 [ZMOD 2] → x ≡ z [ZMOD 4])) →
         2 ^ 7 ∣ circulantDetFour ![w, x, y, z]) := by
-  have hres : w ≡ 0 [ZMOD 2] ∨ w ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-  rcases hres with hw | hw
+  obtain hw | hw : w ≡ 0 [ZMOD 2] ∨ w ≡ 1 [ZMOD 2] := Int.emod_two_eq_zero_or_one w
   · have hx : x ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at *; omega
     obtain ⟨hcase, hhigh⟩ := even_odd_even_odd_case hw hx (h₀₂.symm.trans hw) (h₁₃.symm.trans hx)
     refine ⟨hcase, fun hd he => hhigh hd (fun hh => he ⟨fun _ => hh, ?_⟩)⟩
@@ -199,23 +209,14 @@ private theorem even_even_odd_odd_case {w x y z : ℤ}
     (hz : z ≡ 1 [ZMOD 2]) :
     TwoPowerCase (circulantDetFour ![w, x, y, z]) 4 5
       ((w + y) * (x + z) ≡ 3 [ZMOD 8] ∨ (w + y) * (x + z) ≡ -3 [ZMOD 8]) := by
+  have hodd := (hw.add hy).mul (hx.add hz)
   obtain ⟨k, rfl⟩ := Int.modEq_iff_add_fac.mp hw.symm
   obtain ⟨l, rfl⟩ := Int.modEq_iff_add_fac.mp hx.symm
   obtain ⟨m, rfl⟩ := Int.modEq_iff_add_fac.mp hy.symm
   obtain ⟨n, rfl⟩ := Int.modEq_iff_add_fac.mp hz.symm
-  simp only [zero_add, add_comm (1 : ℤ)]
-  let u := (2 * k + 2 * m + 1) * (2 * l + 2 * n + 1)
-  have hu : (2 * k + (2 * m + 1)) * (2 * l + (2 * n + 1)) = u := by
-    dsimp only [u]
-    ring
-  rw [hu]
+  simp only [zero_add, add_comm (1 : ℤ), ← add_assoc] at hodd ⊢
   have h := (circulantDetFour_two_power_cases k l m n).2.2.2
   refine ⟨h.1, fun hn => h.2 ?_⟩
-  have hodd : u ≡ 1 [ZMOD 2] := by
-    have hk : 2 * k + 2 * m + 1 ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-    have hl : 2 * l + 2 * n + 1 ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-    simpa only [one_mul] using hk.mul hl
-  change u ≡ 1 [ZMOD 8] ∨ u ≡ -1 [ZMOD 8]
   simp only [Int.ModEq] at hn hodd ⊢
   omega
 
@@ -303,26 +304,26 @@ public theorem c4Sq_circulantDetFour_product_two_power (a : Fin 4 × Fin 4 → �
     have hc (i : Fin 4) := (hbc i).symm.trans (hb i)
     have h := (all_even_case (hb 0) (hb 1) (hb 2) (hb 3)).mul
       (all_even_case (hc 0) (hc 1) (hc 2) (hc 3)) (r := 12) (by decide) (by decide)
-      (by decide) (by decide)
+      (by decide)
     exact ⟨h.exact_pow, h.dvd_of_not⟩
   · intro hb
     have hc (i : Fin 4) := (hbc i).symm.trans (hb i)
     have h := (all_odd_case (hb 0) (hb 1) (hb 2) (hb 3)).1.mul
       (all_odd_case (hc 0) (hc 1) (hc 2) (hc 3)).1 (r := 11) (by decide) (by decide)
-      (by decide) (by decide)
+      (by decide)
     exact ⟨h.exact_pow, h.dvd_of_not⟩
   · intro h₀₂ h₁₃ h₀₁
     have hc₀₂ := (hbc 0).symm.trans (h₀₂.trans (hbc 2))
     have hc₁₃ := (hbc 1).symm.trans (h₁₃.trans (hbc 3))
     have hc₀₁ : ¬ c 0 ≡ c 1 [ZMOD 2] := fun h => h₀₁ ((hbc 0).trans (h.trans (hbc 1).symm))
     have h := (alternating_case h₀₂ h₁₃ h₀₁).1.mul (alternating_case hc₀₂ hc₁₃ hc₀₁).1
-      (r := 11) (by decide) (by decide) (by decide) (by decide)
+      (r := 11) (by decide) (by decide) (by decide)
     simpa only [and_assoc] using And.intro h.exact_pow h.dvd_of_not
   · intro h₀₂ h₁₃
     have hc₀₂ := ((hbc 0).add (hbc 2)).symm.trans h₀₂
     have hc₁₃ := ((hbc 1).add (hbc 3)).symm.trans h₁₃
     have h := (adjacent_case h₀₂ h₁₃).mul (adjacent_case hc₀₂ hc₁₃)
-      (r := 9) (by decide) (by decide) (by decide) (by decide)
+      (r := 9) (by decide) (by decide) (by decide)
     exact ⟨h.exact_pow, h.dvd_of_not⟩
 
 -- An exact power cannot be divisible by the next power of two.
@@ -334,18 +335,25 @@ private theorem not_dvd_succ_of_exact_pow {d : ℤ} {e : ℕ}
   have hh := mul_left_cancel₀ (pow_ne_zero e (by decide : (2 : ℤ) ≠ 0)) hk
   omega
 
--- If the product valuation lies strictly between the two matched cases, exactly one is low.
+-- If the product valuation lies below the high matched case and is not the low one, exactly
+-- one factor is low.
 private theorem TwoPowerCase.one_low_of_product {d f : ℤ} {m n e : ℕ} {p q : Prop}
-    (hd : TwoPowerCase d m n p) (hf : TwoPowerCase f m n q) (hm : m + m < e)
+    (hd : TwoPowerCase d m n p) (hf : TwoPowerCase f m n q) (hm : m + m ≠ e)
     (hn : e < n + n) (h : ∃ t : ℤ, d * f = 2 ^ e * (2 * t + 1)) :
     (p ∧ ¬ q) ∨ (q ∧ ¬ p) := by
-  have hmn : m ≤ n := by omega
   by_cases hp : p <;> by_cases hq : q
   · exfalso
-    apply not_dvd_succ_of_exact_pow
-      ((hd.mul hf hmn hmn (Nat.zero_le _) (Nat.zero_le _)).exact_pow ⟨hp, hq⟩)
-    obtain ⟨t, ht⟩ := h
-    exact (pow_dvd_pow 2 hm).trans ⟨2 * t + 1, ht⟩
+    obtain ⟨t, ht⟩ := hd.exact_pow hp
+    obtain ⟨s, hs⟩ := hf.exact_pow hq
+    have hprod : ∃ u : ℤ, d * f = 2 ^ (m + m) * (2 * u + 1) :=
+      ⟨2 * t * s + t + s, by rw [ht, hs, pow_add]; ring⟩
+    rcases Nat.lt_or_gt_of_ne hm with hlt | hlt
+    · apply not_dvd_succ_of_exact_pow hprod
+      obtain ⟨u, hu⟩ := h
+      exact (pow_dvd_pow 2 hlt).trans ⟨2 * u + 1, hu⟩
+    · apply not_dvd_succ_of_exact_pow h
+      obtain ⟨u, hu⟩ := hprod
+      exact (pow_dvd_pow 2 hlt).trans ⟨2 * u + 1, hu⟩
   · exact Or.inl ⟨hp, hq⟩
   · exact Or.inr ⟨hq, hp⟩
   · exfalso
@@ -359,10 +367,14 @@ private theorem odd_mul_mod_four {x y : ℤ} (hx : x ≡ 1 [ZMOD 2]) (hy : y ≡
   obtain ⟨l, rfl⟩ := Int.modEq_iff_add_fac.mp hy.symm
   exact Int.modEq_iff_dvd.mpr ⟨-(k * l), by ring⟩
 
-private theorem even_mul_mod_four {x y : ℤ} (hx : x ≡ 0 [ZMOD 2]) (hy : y ≡ 0 [ZMOD 2]) :
-    x * y ≡ 0 [ZMOD 4] :=
-  Int.modEq_zero_iff_dvd.mpr
-    (mul_dvd_mul (Int.modEq_zero_iff_dvd.mp hx) (Int.modEq_zero_iff_dvd.mp hy))
+/-- For integers $x,y$ of the same parity, $xy$ is congruent modulo $4$ to $0$ if $x$ is
+even and to $x+y-1$ if $x$ is odd. -/
+private theorem pair_mul_mod_four {x y : ℤ} (h : x ≡ y [ZMOD 2]) :
+    (x ≡ 0 [ZMOD 2] ∧ x * y ≡ 0 [ZMOD 4]) ∨ (x ≡ 1 [ZMOD 2] ∧ x * y ≡ x + y - 1 [ZMOD 4]) := by
+  obtain hx | hx : x ≡ 0 [ZMOD 2] ∨ x ≡ 1 [ZMOD 2] := Int.emod_two_eq_zero_or_one x
+  · refine Or.inl ⟨hx, Int.modEq_zero_iff_dvd.mpr ?_⟩
+    exact mul_dvd_mul (Int.modEq_zero_iff_dvd.mp hx) (Int.modEq_zero_iff_dvd.mp (h.symm.trans hx))
+  · exact Or.inr ⟨hx, odd_mul_mod_four hx (h.symm.trans hx)⟩
 
 -- Opposite products of an alternating vector reduce to the sum of its odd entries minus one.
 private theorem cross_mod_four_of_alternating {w x y z : ℤ}
@@ -372,44 +384,49 @@ private theorem cross_mod_four_of_alternating {w x y z : ℤ}
     ((w - y ≡ 2 [ZMOD 4] ∧ x - z ≡ 2 [ZMOD 4]) → (s ≡ 2 [ZMOD 4] ∧ q ≡ -1 [ZMOD 4])) ∧
     ((w ≡ 0 [ZMOD 2] → w ≡ y [ZMOD 4]) ∧ (x ≡ 0 [ZMOD 2] → x ≡ z [ZMOD 4]) →
       (¬ s ≡ 2 [ZMOD 4]) → q ≡ -1 [ZMOD 4]) := by
-  dsimp only
-  have hres : w ≡ 0 [ZMOD 2] ∨ w ≡ 1 [ZMOD 2] := by simp only [Int.ModEq]; omega
-  rcases hres with hw | hw
-  · have hx : x ≡ 1 [ZMOD 2] := by simp only [Int.ModEq] at hw h ⊢; omega
-    have hy' := hy.symm.trans hw
-    have hz' := hz.symm.trans hx
-    have hq := (even_mul_mod_four hw hy').add (odd_mul_mod_four hx hz')
-    simp only [zero_add] at hq
-    constructor
-    · rintro ⟨he, ho⟩
-      simp only [Int.ModEq] at *
-      exact ⟨by omega, by omega⟩
-    · intro he hs
-      have he' := he.1 hw
-      simp only [Int.ModEq] at *
-      omega
-  · have hx : x ≡ 0 [ZMOD 2] := by simp only [Int.ModEq] at hw h ⊢; omega
-    have hy' := hy.symm.trans hw
-    have hz' := hz.symm.trans hx
-    have hq := (odd_mul_mod_four hw hy').add (even_mul_mod_four hx hz')
-    simp only [add_zero] at hq
-    constructor
-    · rintro ⟨ho, he⟩
-      simp only [Int.ModEq] at *
-      exact ⟨by omega, by omega⟩
-    · intro he hs
-      have he' := he.2 hx
-      simp only [Int.ModEq] at *
-      omega
+  have hwy := pair_mul_mod_four hy
+  have hxz := pair_mul_mod_four hz
+  simp only [Int.ModEq] at *
+  constructor
+  · rintro ⟨hw, hx⟩
+    exact ⟨by omega, by omega⟩
+  · rintro ⟨hw, hx⟩ hs
+    omega
+
+-- When both pair sums are odd, the product of the two crossing factors is even.
+private theorem cross_prod_even (e0 e1 e2 e3 e4 e5 e6 e7 : ℤ)
+    (h1 : e0 + e2 + (e4 + e6) ≡ 1 [ZMOD 2]) (h2 : e1 + e3 + (e5 + e7) ≡ 1 [ZMOD 2]) :
+    ((e0 + e2) * (e5 + e7) + (e4 + e6) * (e1 + e3)) *
+      ((e0 - e2) * (e1 - e3) + (e4 - e6) * (e5 - e7)) ≡ 0 [ZMOD 2] := by
+  have h1' := (ZMod.intCast_eq_intCast_iff _ _ 2).mpr h1
+  have h2' := (ZMod.intCast_eq_intCast_iff _ _ 2).mpr h2
+  apply (ZMod.intCast_eq_intCast_iff _ _ 2).mp
+  clear h1 h2
+  push_cast at h1' h2' ⊢
+  generalize (e0 : ZMod 2) = x0 at h1' h2' ⊢
+  generalize (e1 : ZMod 2) = x1 at h1' h2' ⊢
+  generalize (e2 : ZMod 2) = x2 at h1' h2' ⊢
+  generalize (e3 : ZMod 2) = x3 at h1' h2' ⊢
+  generalize (e4 : ZMod 2) = x4 at h1' h2' ⊢
+  generalize (e5 : ZMod 2) = x5 at h1' h2' ⊢
+  generalize (e6 : ZMod 2) = x6 at h1' h2' ⊢
+  generalize (e7 : ZMod 2) = x7 at h1' h2' ⊢
+  revert x0 x1 x2 x3 x4 x5 x6 x7
+  decide
 
 /-- **Two conditions forcing $b_0 b_2 + b_1 b_3 + c_0 c_2 + c_1 c_3 \equiv 2 \pmod 4$.** Let
 $a \colon \mathbb{Z}/4 \times \mathbb{Z}/4 \to \mathbb{Z}$ have sums $b_i$, alternating sums
 $c_i$ and Gaussian integers $\beta$, $\gamma$; let $D_4$ be the $4 \times 4$ circulant
 determinant, and put $D = D_4(b) D_4(c)$, $N = \beta \bar\beta \gamma \bar\gamma$ and
 $Q = b_0 b_2 + b_1 b_3 + c_0 c_2 + c_1 c_3$. If every $b_i$ is odd and $D = 2^{11} (2t + 1)$
-for some integer $t$, then $Q \equiv 2 \pmod 4$. If $b_0 \equiv b_2$, $b_1 \equiv b_3$ and
-$b_0 \not\equiv b_1 \pmod 2$, and $D = 2^{11} (2t + 1)$ and $N = 2^4 (2s + 1)$ for some
-integers $t$ and $s$, then $Q \equiv 2 \pmod 4$.
+for some integer $t$, then $Q \equiv 2 \pmod 4$. If $D = 2^{11} (2t + 1)$ and
+$N = 2^4 (2s + 1)$ for some integers $t$ and $s$, then $Q \equiv 2 \pmod 4$.
+
+The source's Lemma 17 states the second part only when $b_0 \equiv b_2$, $b_1 \equiv b_3$ and
+$b_0 \not\equiv b_1 \pmod 2$; it is the special case of this statement. The parity condition
+is not needed: if the pair sums $b_0 + b_2$ and $b_1 + b_3$ have different parity, Lemma 10
+makes $D$ odd; if both are odd, Lemma 16 excludes $2^4 \parallel N$; if every $b_i$ is even,
+Lemma 15 excludes $2^{11} \parallel D$; and if every $b_i$ is odd, the first part applies.
 
 Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
 C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 17 (`integers-2024-A30-lem-17`). -/
@@ -420,12 +437,11 @@ public theorem c4Sq_cross_sum_mod_four_of_two_power (a : Fin 4 × Fin 4 → ℤ)
     let N := Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a)
     let Q := b 0 * b 2 + b 1 * b 3 + c 0 * c 2 + c 1 * c 3
     ((∀ i, b i ≡ 1 [ZMOD 2]) → (∃ t, D = 2 ^ 11 * (2 * t + 1)) → Q ≡ 2 [ZMOD 4]) ∧
-      (b 0 ≡ b 2 [ZMOD 2] → b 1 ≡ b 3 [ZMOD 2] → ¬ b 0 ≡ b 1 [ZMOD 2] →
-        (∃ t, D = 2 ^ 11 * (2 * t + 1)) → (∃ t, N = 2 ^ 4 * (2 * t + 1)) → Q ≡ 2 [ZMOD 4]) := by
+      ((∃ t, D = 2 ^ 11 * (2 * t + 1)) → (∃ t, N = 2 ^ 4 * (2 * t + 1)) → Q ≡ 2 [ZMOD 4]) := by
   intro b c D N Q
   have hbc (i : Fin 4) : b i ≡ c i [ZMOD 2] := c4SqB_modEq_c4SqC_two a i
-  constructor
-  · intro hb hD
+  have hone : (∀ i, b i ≡ 1 [ZMOD 2]) → (∃ t, D = 2 ^ 11 * (2 * t + 1)) → Q ≡ 2 [ZMOD 4] := by
+    intro hb hD
     have hc (i : Fin 4) := (hbc i).symm.trans (hb i)
     obtain ⟨hbCase, hbHigh⟩ := all_odd_case (hb 0) (hb 1) (hb 2) (hb 3)
     obtain ⟨hcCase, hcHigh⟩ := all_odd_case (hc 0) (hc 1) (hc 2) (hc 3)
@@ -445,22 +461,16 @@ public theorem c4Sq_cross_sum_mod_four_of_two_power (a : Fin 4 × Fin 4 → ℤ)
       exact not_dvd_succ_of_exact_pow hvw (hnext.trans hdvd)
     dsimp only [Q]
     rcases hbCase.one_low_of_product hcCase (by decide) (by decide) hD with h | h
-    · have hp : c 0 + c 2 ≡ 0 [ZMOD 4] ∧ c 1 + c 3 ≡ 0 [ZMOD 4] := by
-        by_contra hn
-        exact pairs hbCase (hcHigh h.2 hn) hD
-      obtain ⟨h₀, h₁⟩ := hp
-      have hs := h.1
-      simp only [Int.ModEq] at hq h₀ h₁ hs ⊢
+    · obtain ⟨h₀, h₁⟩ := of_not_not fun hn => pairs hbCase (hcHigh h.2 hn) hD
+      simp only [Int.ModEq] at hq h₀ h₁ h ⊢
       omega
-    · have hp : b 0 + b 2 ≡ 0 [ZMOD 4] ∧ b 1 + b 3 ≡ 0 [ZMOD 4] := by
-        by_contra hn
-        apply pairs hcCase (hbHigh h.2 hn)
-        simpa only [mul_comm (circulantDetFour c)] using hD
-      obtain ⟨h₀, h₁⟩ := hp
-      have hs := h.1
-      simp only [Int.ModEq] at hq h₀ h₁ hs ⊢
+    · obtain ⟨h₀, h₁⟩ := of_not_not fun hn =>
+        pairs hcCase (hbHigh h.2 hn) (by simpa only [mul_comm (circulantDetFour c)] using hD)
+      simp only [Int.ModEq] at hq h₀ h₁ h ⊢
       omega
-  · intro h₀₂ h₁₃ h₀₁ hD hN
+  have htwo : b 0 ≡ b 2 [ZMOD 2] → b 1 ≡ b 3 [ZMOD 2] → ¬ b 0 ≡ b 1 [ZMOD 2] →
+      (∃ t, D = 2 ^ 11 * (2 * t + 1)) → (∃ t, N = 2 ^ 4 * (2 * t + 1)) → Q ≡ 2 [ZMOD 4] := by
+    intro h₀₂ h₁₃ h₀₁ hD hN
     have hc₀₂ := (hbc 0).symm.trans (h₀₂.trans (hbc 2))
     have hc₁₃ := (hbc 1).symm.trans (h₁₃.trans (hbc 3))
     have hc₀₁ : ¬ c 0 ≡ c 1 [ZMOD 2] := fun h => h₀₁ ((hbc 0).trans (h.trans (hbc 1).symm))
@@ -495,5 +505,71 @@ public theorem c4Sq_cross_sum_mod_four_of_two_power (a : Fin 4 × Fin 4 → ℤ)
         simpa only [mul_comm (circulantDetFour c)] using hD
     rw [show Q = (b 0 * b 2 + b 1 * b 3) + (c 0 * c 2 + c 1 * c 3) by dsimp only [Q]; ring]
     exact hq.trans (by decide)
+  refine ⟨hone, fun hD hN => ?_⟩
+  have hcase : (b 0 + b 2 ≡ 1 [ZMOD 2] ∧ b 1 + b 3 ≡ 1 [ZMOD 2]) ∨
+      (b 0 ≡ b 2 [ZMOD 2] ∧ b 1 ≡ b 3 [ZMOD 2]) ∨ ¬ b 0 + b 2 ≡ b 1 + b 3 [ZMOD 2] := by
+    simp only [Int.ModEq]; omega
+  rcases hcase with ⟨ho₀, ho₁⟩ | ⟨h₀₂, h₁₃⟩ | hmix
+  · -- Both pair sums odd: Lemma 16 gives `2^7 ∥ N` or `2^8 ∣ N`, never `2^4 ∥ N`.
+    exfalso
+    have hd2 := cross_prod_even (c4SqD a 0) (c4SqD a 1) (c4SqD a 2) (c4SqD a 3)
+      (c4SqD a 4) (c4SqD a 5) (c4SqD a 6) (c4SqD a 7)
+      (by simp [b, c4SqD_eq, c4SqB_apply, Int.ModEq] at ho₀ ⊢; omega)
+      (by simp [b, c4SqD_eq, c4SqB_apply, Int.ModEq] at ho₁ ⊢; omega)
+    obtain ⟨h7, h8⟩ := (c4Sq_norm_beta_gamma_two_power a).2 ho₀ ho₁
+    obtain ⟨j, hj⟩ := hN
+    have hj' : Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a) = 2 ^ 4 * (2 * j + 1) := hj
+    have h' : ((c4SqD a 0 + c4SqD a 2) * (c4SqD a 5 + c4SqD a 7) +
+        (c4SqD a 4 + c4SqD a 6) * (c4SqD a 1 + c4SqD a 3)) *
+        ((c4SqD a 0 - c4SqD a 2) * (c4SqD a 1 - c4SqD a 3) +
+          (c4SqD a 4 - c4SqD a 6) * (c4SqD a 5 - c4SqD a 7)) ≡ 2 [ZMOD 4] ∨
+      ((c4SqD a 0 + c4SqD a 2) * (c4SqD a 5 + c4SqD a 7) +
+        (c4SqD a 4 + c4SqD a 6) * (c4SqD a 1 + c4SqD a 3)) *
+        ((c4SqD a 0 - c4SqD a 2) * (c4SqD a 1 - c4SqD a 3) +
+          (c4SqD a 4 - c4SqD a 6) * (c4SqD a 5 - c4SqD a 7)) ≡ 0 [ZMOD 4] := by
+      unfold Int.ModEq at hd2 ⊢; omega
+    rcases h' with h | h
+    · obtain ⟨k, hk⟩ := h7 h
+      norm_num at hk hj'
+      omega
+    · obtain ⟨k, hk⟩ := h8 h
+      norm_num at hk hj'
+      omega
+  · by_cases h₀₁ : b 0 ≡ b 1 [ZMOD 2]
+    · rcases (show b 0 ≡ 1 [ZMOD 2] ∨ b 0 ≡ 0 [ZMOD 2] by simp only [Int.ModEq]; omega)
+        with hb0 | hb0
+      · -- All odd: clause one.
+        have hb1 : b 1 ≡ 1 [ZMOD 2] := h₀₁.symm.trans hb0
+        have hb2 : b 2 ≡ 1 [ZMOD 2] := h₀₂.symm.trans hb0
+        have hb3 : b 3 ≡ 1 [ZMOD 2] := h₁₃.symm.trans hb1
+        refine hone (fun i => ?_) hD
+        fin_cases i
+        exacts [hb0, hb1, hb2, hb3]
+      · -- All even: Lemma 15 gives `2^8 ∥ D` or `2^12 ∣ D`, never `2^11 ∥ D`.
+        exfalso
+        have hb1 : b 1 ≡ 0 [ZMOD 2] := h₀₁.symm.trans hb0
+        have hb2 : b 2 ≡ 0 [ZMOD 2] := h₀₂.symm.trans hb0
+        have hb3 : b 3 ≡ 0 [ZMOD 2] := h₁₃.symm.trans hb1
+        obtain ⟨h8, h12⟩ := (c4Sq_circulantDetFour_product_two_power a).1 (fun i => by
+          fin_cases i
+          exacts [hb0, hb1, hb2, hb3])
+        obtain ⟨j, hj⟩ := hD
+        have hj' : circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) =
+            2 ^ 11 * (2 * j + 1) := hj
+        by_cases hc : b 0 + b 1 + b 2 + b 3 ≡ 2 [ZMOD 4] ∧ c 0 + c 1 + c 2 + c 3 ≡ 2 [ZMOD 4]
+        · obtain ⟨k, hk⟩ := h8 hc
+          norm_num at hk hj'
+          omega
+        · obtain ⟨k, hk⟩ := h12 hc
+          norm_num at hk hj'
+          omega
+    · exact htwo h₀₂ h₁₃ h₀₁ hD hN
+  · -- Pair sums of different parity: Lemma 10 makes `D` odd.
+    exfalso
+    have h16 : D ≡ 1 - 4 * Q [ZMOD 16] := c4Sq_circulantDetFour_product_mod_sixteen a hmix
+    obtain ⟨j, hj⟩ := hD
+    rw [hj] at h16
+    unfold Int.ModEq at h16
+    omega
 
 end MetaMathlibExt

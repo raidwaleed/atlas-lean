@@ -4,6 +4,10 @@ No algorithm decides whether a finite complete integer weighted automaton on inf
 
 For finite complete nondeterministic [integer weighted automata on infinite words](integer-weighted-automata-on-infinite-words.md) $\mathcal{A} = (Q, A, \sigma, q_0, F, \mathbb{Z})$ (finitely many states $Q$, a finite input alphabet $A$, a finite complete transition relation $\sigma \subseteq Q \times A \times Q \times \mathbb{Z}$, initial state $q_0 \in Q$, and final state set $F \subseteq Q$), it is undecidable (not [decidable by a multi-stack machine](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)) whether $\mathcal{A}$ is non-universal, that is, whether $L(\mathcal{A}) \neq A^\omega$: equivalently, whether there exists an infinite word $w \in A^\omega$ such that for every [run](is-run.md) $(q, z)$ of $\mathcal{A}$ on $w$ and every index $n \in \mathbb{N}$, whenever $q_{n+1} \in F$ the [prefix weight](prefix-weight.md) $z_0 + \dots + z_n$ is nonzero.
 
+## Remarks
+
+Derived here. In arXiv:1411.4796v3 the source's Corollary 3 states this without the final-state condition, which changes the problem: an automaton whose only state is not final, with weight-$0$ self-loops, accepts no word, yet every run has prefixes of weight zero.
+
 ## Depends on
 
 - [Integer weighted automata on infinite words](integer-weighted-automata-on-infinite-words.md)

@@ -85,7 +85,7 @@ theorem outcome_waitThenTake (b n p : ℕ) (i : Bool) (k : ℕ) :
       simp only [Nat.succ_lt_succ_iff, Function.iterate_succ_apply,
         show p + 1 + k = p + (k + 1) by omega, show p + 1 + n = p + (n + 1) by omega]
 
-private theorem take_strictly_better (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p) :
+private theorem take_strictly_better (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) :
     (waitThenTake b n (p + 1) (!i) 0).outcome i < takePayoff b p i i := by
   cases n with
   | zero =>
@@ -127,7 +127,7 @@ theorem exists_stopping_payoff (b n p : ℕ) (i : Bool) (s : (game b n p i).Prof
       · obtain ⟨k, hk, he⟩ := ih (p + 1) (!i) (sub 1)
         exact ⟨k + 1, Nat.succ_le_succ hk, he⟩
 
-private theorem eq_take_of_backwardInduction (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
+private theorem eq_take_of_backwardInduction (b n p : ℕ) (i : Bool) (hb : 3 ≤ b)
     (s : (game b n p i).Profile) (hs : s.IsBackwardInduction) : s = waitThenTake b n p i 0 := by
   induction n generalizing p i with
   | zero => exact leaf_profile_eq _ s
@@ -137,7 +137,7 @@ private theorem eq_take_of_backwardInduction (b n p : ℕ) (i : Bool) (hb : 3 �
       cases hs with
       | node hopt hsub =>
         have h0 := leaf_profile_eq _ (sub 0)
-        have h1 := ih (p + 1) (!i) (by omega) (sub 1) (hsub 1)
+        have h1 := ih (p + 1) (!i) (sub 1) (hsub 1)
         have ha : a = 0 := by
           by_contra h
           have ha1 : a = 1 := by
@@ -146,7 +146,7 @@ private theorem eq_take_of_backwardInduction (b n p : ℕ) (i : Bool) (hb : 3 �
             · rfl
           have hle := hopt 0
           rw [ha1, h0, h1] at hle
-          exact (take_strictly_better b n p i hb hp).not_ge hle
+          exact (take_strictly_better b n p i hb).not_ge hle
         subst a
         congr 1
         funext k
@@ -154,16 +154,17 @@ private theorem eq_take_of_backwardInduction (b n p : ℕ) (i : Bool) (hb : 3 �
         · exact h0
         · exact h1
 
-/-- **Unique pure subgame-perfect play in a finite centipede.** At any pot $p≥b≥3$, with either
-player to move and any finite number of decisions left, a profile is subgame perfect exactly
-when it takes at every decision, including those after a hypothetical pass.
+/-- **Unique pure subgame-perfect play in a finite centipede.** For any advantage $b≥3$ and any
+pot $p$, with either player to move and any finite number of decisions left, a profile is
+subgame perfect exactly when it takes at every decision, including those after a hypothetical
+pass. The intended range $p≥b$ is a special case.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016 text, Example 6.1.6 and Figure 6.4, pp. 116–118, for the concrete case with
-$b=p=4$ and $96$ decisions. The general theorem stated here is our extension. -/
-theorem isSubgamePerfect_iff (b n p : ℕ) (i : Bool) (hb : 3 ≤ b) (hp : b ≤ p)
+$b=p=4$ and $96$ decisions, a special case. The general theorem stated here is our extension. -/
+theorem isSubgamePerfect_iff (b n p : ℕ) (i : Bool) (hb : 3 ≤ b)
     (s : (game b n p i).Profile) : s.IsSubgamePerfect ↔ s = waitThenTake b n p i 0 := by
-  have uniq := eq_take_of_backwardInduction b n p i hb hp
+  have uniq := eq_take_of_backwardInduction b n p i hb
   obtain ⟨t, ht⟩ := Profile.exists_isBackwardInduction (game b n p i)
   exact ⟨fun hs => uniq s (s.isSubgamePerfect_iff_isBackwardInduction.mp hs),
     fun he => he ▸ uniq t ht ▸ ht.isSubgamePerfect⟩
@@ -179,7 +180,7 @@ theorem growingDollar_equilibrium :
     (∀ s : (game 4 96 4 false).Profile, s.IsSubgamePerfect ↔ s = waitThenTake 4 96 4 false 0) ∧
     (waitThenTake 4 96 4 false 0).outcome = (fun j => if j = false then 4 else 0) ∧
     (waitThenTake 4 96 4 false 96).outcome = (fun _ => 50) := by
-  refine ⟨isSubgamePerfect_iff 4 96 4 false (by decide) le_rfl, ?_, ?_⟩
+  refine ⟨isSubgamePerfect_iff 4 96 4 false (by decide), ?_, ?_⟩
   · rw [outcome_waitThenTake]
     funext j
     cases j <;> norm_num [takePayoff]

@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.FieldTheory.Finite.Polynomial
 public import Mathlib.RingTheory.WittVector.Basic
 public import Mathlib.Algebra.Category.CommAlgCat.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.FinitePresentation

@@ -20,6 +20,7 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-! # High-probability bounded edge losses -/
 

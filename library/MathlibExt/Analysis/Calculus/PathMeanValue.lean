@@ -28,8 +28,8 @@ on a larger open interval is needed. The cited setting, a path in a Banach space
 continuously differentiable on an open interval `(u, v)` containing `[a, b]`, is the special case
 (apply the theorem to `hg.mono hsub`).
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-(§13.2, Theorem 13.4, p. 385)][hunter2001applied] (not read; unverified) -/
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §13.2,
+Theorem 13.4, p. 385 (not read; unverified). -/
 public theorem ContDiffOn.norm_sub_le_mul_sSup_norm_deriv
     {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     {g : ℝ → Y} {a b : ℝ} (hg : ContDiffOn ℝ 1 g (Icc a b)) (hab : a ≤ b) :

@@ -18,7 +18,7 @@ The posterior probability of a recombination between heterozygous parental sites
 
 ## Expansion
 
-A $T_3$ or $T_4$ step in the Viterbi path implies a child switch error, since a child's haplotype index cannot change by recombination; $T_2$ and $T_4$ steps imply a parental switch error or a true crossover, and in sibships a parental flip shared by most siblings is read as a parental switch error. Intermediate homozygous sites have state-independent emissions, which is why only the flanking forward and backward terms enter the recombination posterior. The state space has 4 states per duo, so the cost is $O(NL)$ for $N$ nonfounders, versus exponential in the number of meioses for a direct Lander-Green computation; $\varepsilon, \delta_1, \delta_2$ are estimated with one forward-backward iteration per duo (Methods, "Duo HMM").
+A $T_3$ or $T_4$ step in the Viterbi path implies a child switch error, since a child's haplotype index cannot change by recombination; $T_2$ and $T_4$ steps imply a parental switch error or a true crossover, and in sibships a parental flip shared by most siblings is read as a parental switch error. At intermediate sites where the parent is homozygous the emissions do not depend on the parental index $j$, but they can depend on the child index $k$ when the child is heterozygous there, so these sites still enter the forward and backward terms of the recombination posterior through the child state. The state space has 4 states per duo, so the cost is $O(NL)$ for $N$ nonfounders, versus exponential in the number of meioses for a direct Lander-Green computation; $\varepsilon, \delta_1, \delta_2$ are estimated with one forward-backward iteration per duo (Methods, "Duo HMM").
 
 ## Sources
 

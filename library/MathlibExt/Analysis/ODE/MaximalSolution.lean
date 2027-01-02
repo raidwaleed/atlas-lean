@@ -69,102 +69,6 @@ theorem hasDerivAt_piecewise_union_of_eqOn
 
 namespace MathlibExt.Analysis.ODE.MaximalSolutionWanted
 
-private lemma odeMaximalLocalFlow
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} (hU : IsOpen U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    {p : ℝ × E} (hp : p ∈ U) :
-    ∃ W ∈ nhds p, ∃ ε > 0, ∀ q ∈ W, ∃ x : ℝ → E, x q.1 = q.2 ∧
-      ∀ t ∈ Ioo (q.1 - ε) (q.1 + ε),
-        (t, x t) ∈ U ∧ HasDerivAt x (f (t, x t)) t := by
-  classical
-  obtain ⟨C, s, hs, hC⟩ := hlip p hp
-  have hfp : ContinuousAt f p := hf.continuousAt (hU.mem_nhds hp)
-  have hnorm : {q | ‖f q‖ < ‖f p‖ + 1} ∈ nhds p :=
-    hfp.norm (Iio_mem_nhds (lt_add_one ‖f p‖))
-  have hw : (s ∩ U) ∩ {q | ‖f q‖ < ‖f p‖ + 1} ∈ nhds p :=
-    inter_mem (inter_mem hs (hU.mem_nhds hp)) hnorm
-  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp hw
-  let B : ℝ := ‖f p‖ + 1
-  have hB : 0 < B := by
-    dsimp [B]
-    exact add_pos_of_nonneg_of_pos (norm_nonneg _) zero_lt_one
-  let ε : ℝ := min (δ / 8) (δ / (8 * B))
-  have hε : 0 < ε := by simp [ε, hδ, hB]
-  refine ⟨ball p (δ / 8), ball_mem_nhds p (by positivity), ε, hε, ?_⟩
-  intro q hq
-  have hqt : dist q.1 p.1 < δ / 8 := by
-    calc
-      dist q.1 p.1 ≤ dist q p := by simp [Prod.dist_eq]
-      _ < δ / 8 := hq
-  have hqx : dist q.2 p.2 < δ / 8 := by
-    calc
-      dist q.2 p.2 ≤ dist q p := by simp [Prod.dist_eq]
-      _ < δ / 8 := hq
-  let a : NNReal := ⟨δ / 2, by positivity⟩
-  let r : NNReal := ⟨δ / 4, by positivity⟩
-  let L : NNReal := ⟨B, hB.le⟩
-  have hbox (t : ℝ) (ht : t ∈ Icc (q.1 - ε) (q.1 + ε))
-      (y : E) (hy : y ∈ closedBall p.2 a) : (t, y) ∈ (s ∩ U) ∩ {z | ‖f z‖ < B} := by
-    apply hball
-    rw [mem_ball, Prod.dist_eq, max_lt_iff]
-    constructor
-    · calc
-        dist t p.1 ≤ dist t q.1 + dist q.1 p.1 := dist_triangle _ _ _
-        _ < ε + δ / 8 := by
-          apply add_lt_add_of_le_of_lt _ hqt
-          rw [Real.dist_eq]
-          refine (abs_le (G := ℝ) (a := t - q.1) (b := ε)).2 ⟨?_, ?_⟩
-          · linarith [ht.1]
-          · linarith [ht.2]
-        _ ≤ δ / 4 := by dsimp [ε]; linarith [min_le_left (δ / 8) (δ / (8 * B))]
-        _ < δ := by linarith
-    · calc
-        dist y p.2 ≤ δ / 2 := by
-          change dist y p.2 ≤ δ / 2 at hy
-          exact hy
-        _ < δ := by linarith
-  have hqball : q.2 ∈ closedBall p.2 r := by
-    change dist q.2 p.2 ≤ δ / 4
-    exact hqx.le.trans (by linarith)
-  have hqtime : q.1 ∈ Icc (q.1 - ε) (q.1 + ε) := by simp [hε.le]
-  let q₀ : Icc (q.1 - ε) (q.1 + ε) := ⟨q.1, hqtime⟩
-  have hPL : IsPicardLindelof (fun t y ↦ f (t, y)) q₀ p.2 a r L C := by
-    refine IsPicardLindelof.mk ?_ ?_ ?_ ?_
-    · intro t ht
-      apply LipschitzOnWith.of_dist_le_mul
-      intro x hx y hy
-      exact hC t x y (hbox t ht x hx).1 (hbox t ht y hy).1
-    · intro y hy
-      exact hf.comp (continuous_id.prodMk continuous_const).continuousOn
-        (fun t ht ↦ (hbox t ht y hy).1.2)
-    · intro t ht y hy
-      exact le_of_lt (hbox t ht y hy).2
-    · change B * max ((q.1 + ε) - q.1) (q.1 - (q.1 - ε)) ≤ δ / 2 - δ / 4
-      rw [add_sub_cancel_left, sub_sub_cancel, max_self]
-      have he : ε ≤ δ / (8 * B) := min_le_right _ _
-      have : B * ε ≤ δ / 8 := by
-        calc
-          B * ε ≤ B * (δ / (8 * B)) := by gcongr
-          _ = δ / 8 := by field_simp
-      linarith
-  obtain ⟨α, hα⟩ := ODE.FunSpace.exists_isFixedPt_next hPL hqball
-  refine ⟨α.compProj, ?_, fun t ht ↦ ⟨?_, ?_⟩⟩
-  · change α.compProj (q₀ : ℝ) = q.2
-    rw [ODE.FunSpace.compProj_val, ← hα, ODE.FunSpace.next_apply₀]
-  · exact (hbox t (Ioo_subset_Icc_self ht) _
-      (α.compProj_mem_closedBall hPL.mul_max_le)).1.2
-  · apply HasDerivWithinAt.hasDerivAt ?_ (Icc_mem_nhds ht.1 ht.2)
-    apply (ODE.hasDerivWithinAt_picard_Icc q₀.2 hPL.continuousOn_uncurry
-      α.continuous_compProj.continuousOn
-      (fun _ _ ↦ α.compProj_mem_closedBall hPL.mul_max_le) q.2
-      (Ioo_subset_Icc_self ht)).congr_of_mem _ (Ioo_subset_Icc_self ht)
-    intro t' ht'
-    nth_rw 1 [← hα]
-    rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
-
 private structure OdeMaximalSolutionOn
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (U : Set (ℝ × E)) (f : ℝ × E → E) (I : Set ℝ) (x : ℝ → E) : Prop where
@@ -182,77 +86,121 @@ private structure OdeMaximalCandidate
   mem_domain : t₀ ∈ I
   initial : x t₀ = x₀
 
-private lemma odeMaximalLocalUnique
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E}
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    {I J : Set ℝ} {x y : ℝ → E}
+section
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {U : Set (ℝ × E)} {f : ℝ × E → E}
+  {I J : Set ℝ} {x y : ℝ → E} {t₀ : ℝ} {x₀ : E}
+
+/-- `f` is locally Lipschitz in the state variable on `U`, uniformly in time: every point of `U`
+has a neighborhood `s` and a constant `C ≥ 0` such that
+`dist (f (t, x)) (f (t, y)) ≤ C * dist x y` whenever `(t, x)` and `(t, y)` lie in `s ∩ U`. -/
+private def OdeLocallyLipschitz (U : Set (ℝ × E)) (f : ℝ × E → E) : Prop :=
+  ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p, ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
+    dist (f (t, x)) (f (t, y)) ≤ C * dist x y
+
+omit [NormedSpace ℝ E] in
+private lemma odeLocallyLipschitz_uncurry {g : ℝ → E → E} {L : NNReal}
+    (hlip : ∀ t, LipschitzWith L (g t)) : OdeLocallyLipschitz Set.univ (Function.uncurry g) :=
+  fun _ _ ↦ ⟨L, Set.univ, univ_mem, fun t x y _ _ ↦ (hlip t).dist_le_mul x y⟩
+
+private lemma odeMaximalLocalFlow [CompleteSpace E]
+    (hU : IsOpen U) (hf : ContinuousOn f U) (hlip : OdeLocallyLipschitz U f)
+    {p : ℝ × E} (hp : p ∈ U) :
+    ∃ W ∈ nhds p, ∃ ε > 0, ∀ q ∈ W, ∃ x : ℝ → E, x q.1 = q.2 ∧
+      ∀ t ∈ Ioo (q.1 - ε) (q.1 + ε),
+        (t, x t) ∈ U ∧ HasDerivAt x (f (t, x t)) t := by
+  obtain ⟨C, s, hs, hC⟩ := hlip p hp
+  have hfp : ContinuousAt f p := hf.continuousAt (hU.mem_nhds hp)
+  have hnorm : {q | ‖f q‖ < ‖f p‖ + 1} ∈ nhds p :=
+    hfp.norm (Iio_mem_nhds (lt_add_one ‖f p‖))
+  obtain ⟨δ, hδ, hball⟩ := Metric.mem_nhds_iff.mp
+    (inter_mem (inter_mem hs (hU.mem_nhds hp)) hnorm)
+  let B : ℝ := ‖f p‖ + 1
+  have hB : 0 < B := by positivity
+  let ε : ℝ := min (δ / 8) (δ / (8 * B))
+  have hε : 0 < ε := by simp [ε, hδ, hB]
+  have hε8 : ε ≤ δ / 8 := min_le_left _ _
+  refine ⟨ball p (δ / 8), ball_mem_nhds p (by positivity), ε, hε, ?_⟩
+  intro q hq
+  rw [mem_ball, Prod.dist_eq, max_lt_iff] at hq
+  let a : NNReal := ⟨δ / 2, by positivity⟩
+  let r : NNReal := ⟨δ / 4, by positivity⟩
+  let L : NNReal := ⟨B, hB.le⟩
+  have hbox (t : ℝ) (ht : t ∈ Icc (q.1 - ε) (q.1 + ε))
+      (y : E) (hy : y ∈ closedBall p.2 a) : (t, y) ∈ (s ∩ U) ∩ {z | ‖f z‖ < B} := by
+    apply hball
+    rw [mem_ball, Prod.dist_eq, max_lt_iff]
+    have htq : dist t q.1 ≤ ε := by
+      rw [Real.dist_eq, abs_le]
+      constructor <;> linarith [ht.1, ht.2]
+    have hy' : dist y p.2 ≤ δ / 2 := hy
+    exact ⟨by linarith [dist_triangle t q.1 p.1], by dsimp only; linarith⟩
+  have hqball : q.2 ∈ closedBall p.2 r := by
+    change dist q.2 p.2 ≤ δ / 4
+    linarith
+  let q₀ : Icc (q.1 - ε) (q.1 + ε) := ⟨q.1, by simp [hε.le]⟩
+  have hPL : IsPicardLindelof (fun t y ↦ f (t, y)) q₀ p.2 a r L C := by
+    refine IsPicardLindelof.mk ?_ ?_ ?_ ?_
+    · exact fun t ht ↦ LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦
+        hC t x y (hbox t ht x hx).1 (hbox t ht y hy).1
+    · exact fun y hy ↦ hf.comp (continuous_id.prodMk continuous_const).continuousOn
+        (fun t ht ↦ (hbox t ht y hy).1.2)
+    · exact fun t ht y hy ↦ le_of_lt (hbox t ht y hy).2
+    · change B * max ((q.1 + ε) - q.1) (q.1 - (q.1 - ε)) ≤ δ / 2 - δ / 4
+      rw [add_sub_cancel_left, sub_sub_cancel, max_self]
+      have he : ε ≤ δ / (8 * B) := min_le_right _ _
+      rw [le_div_iff₀ (by positivity)] at he
+      linarith
+  obtain ⟨α, hα⟩ := ODE.FunSpace.exists_isFixedPt_next hPL hqball
+  refine ⟨α.compProj, ?_, fun t ht ↦ ⟨?_, ?_⟩⟩
+  · change α.compProj (q₀ : ℝ) = q.2
+    rw [ODE.FunSpace.compProj_val, ← hα, ODE.FunSpace.next_apply₀]
+  · exact (hbox t (Ioo_subset_Icc_self ht) _
+      (α.compProj_mem_closedBall hPL.mul_max_le)).1.2
+  · apply HasDerivWithinAt.hasDerivAt ?_ (Icc_mem_nhds ht.1 ht.2)
+    apply (ODE.hasDerivWithinAt_picard_Icc q₀.2 hPL.continuousOn_uncurry
+      α.continuous_compProj.continuousOn
+      (fun _ _ ↦ α.compProj_mem_closedBall hPL.mul_max_le) q.2
+      (Ioo_subset_Icc_self ht)).congr_of_mem _ (Ioo_subset_Icc_self ht)
+    intro t' ht'
+    nth_rw 1 [← hα]
+    rw [ODE.FunSpace.compProj_of_mem ht', ODE.FunSpace.next_apply]
+
+private lemma odeMaximalLocalUnique (hlip : OdeLocallyLipschitz U f)
     (hx : OdeMaximalSolutionOn U f I x) (hy : OdeMaximalSolutionOn U f J y)
     {t : ℝ} (htI : t ∈ I) (htJ : t ∈ J) (heq : x t = y t) :
     x =ᶠ[nhds t] y := by
   obtain ⟨C, s, hs, hC⟩ := hlip (t, x t) (hx.graph_mem t htI)
-  let S : ℝ → Set E := fun u ↦ {z | (u, z) ∈ s ∩ U}
-  have hxs : ∀ᶠ u in nhds t, (u, x u) ∈ s :=
-    (continuousAt_id.prodMk (hx.hasDerivAt t htI).continuousAt) hs
-  have hys : ∀ᶠ u in nhds t, (u, y u) ∈ s := by
-    have hs' : s ∈ nhds (t, y t) := by rwa [← heq]
-    exact (continuousAt_id.prodMk (hy.hasDerivAt t htJ).continuousAt) hs'
-  apply ODE_solution_unique_of_eventually (K := C) (v := fun u z ↦ f (u, z)) (s := S)
-  · exact Filter.Eventually.of_forall fun u ↦ LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦
-      hC u a b ha hb
-  · filter_upwards [hx.isOpen.mem_nhds htI, hxs] with u hu hus
-    exact ⟨hx.hasDerivAt u hu, hus, hx.graph_mem u hu⟩
-  · filter_upwards [hy.isOpen.mem_nhds htJ, hys] with u hu hus
-    exact ⟨hy.hasDerivAt u hu, hus, hy.graph_mem u hu⟩
-  · exact heq
+  have hev {K : Set ℝ} {z : ℝ → E} (hz : OdeMaximalSolutionOn U f K z) (htK : t ∈ K)
+      (he : x t = z t) : ∀ᶠ u in nhds t, HasDerivAt z (f (u, z u)) u ∧ (u, z u) ∈ s ∩ U := by
+    rw [he] at hs
+    filter_upwards [hz.isOpen.mem_nhds htK,
+      (continuousAt_id.prodMk (hz.hasDerivAt t htK).continuousAt) hs] with u hu hus
+    exact ⟨hz.hasDerivAt u hu, hus, hz.graph_mem u hu⟩
+  exact ODE_solution_unique_of_eventually (K := C) (v := fun u z ↦ f (u, z))
+    (s := fun u ↦ {z | (u, z) ∈ s ∩ U})
+    (Filter.Eventually.of_forall fun u ↦ LipschitzOnWith.of_dist_le_mul fun a ha b hb ↦
+      hC u a b ha hb) (hev hx htI rfl) (hev hy htJ heq) heq
 
-private lemma odeMaximalUniqueOn
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E}
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    {I J : Set ℝ} {x y : ℝ → E}
+private lemma odeMaximalUniqueOn (hlip : OdeLocallyLipschitz U f)
     (hx : OdeMaximalSolutionOn U f I x) (hy : OdeMaximalSolutionOn U f J y)
     {t : ℝ} (htI : t ∈ I) (htJ : t ∈ J) (heq : x t = y t) :
     EqOn x y (I ∩ J) := by
-  let D := I ∩ J
-  have hDord : D.OrdConnected := hx.ordConnected.inter hy.ordConnected
-  have hxc : ContinuousOn x D := fun u hu ↦
+  have hxc : ContinuousOn x (I ∩ J) := fun u hu ↦
     (hx.hasDerivAt u hu.1).continuousAt.continuousWithinAt
-  have hyc : ContinuousOn y D := fun u hu ↦
+  have hyc : ContinuousOn y (I ∩ J) := fun u hu ↦
     (hy.hasDerivAt u hu.2).continuousAt.continuousWithinAt
-  let A : Set D := {u | x u = y u}
-  have hAclosed : IsClosed A := by
-    apply isClosed_eq
-    · exact continuousOn_iff_continuous_domRestrict.mp hxc
-    · exact continuousOn_iff_continuous_domRestrict.mp hyc
-  have hAopen : IsOpen A := by
-    rw [isOpen_iff_mem_nhds]
-    intro u hu
-    have hlocal := odeMaximalLocalUnique hlip hx hy u.property.1 u.property.2 hu
-    exact continuousAt_subtype_val hlocal
-  let _ : PreconnectedSpace D := Subtype.preconnectedSpace hDord.isPreconnected
-  have hAuniv : A = Set.univ := by
-    rcases isClopen_iff.mp ⟨hAclosed, hAopen⟩ with h | h
-    · exfalso
-      have htA : (⟨t, ⟨htI, htJ⟩⟩ : D) ∈ A := heq
-      rw [h] at htA
-      exact htA
-    · exact h
-  intro u hu
-  have huA : (⟨u, hu⟩ : D) ∈ A := by rw [hAuniv]; trivial
-  exact huA
+  let A : Set ↥(I ∩ J) := {u | x u = y u}
+  have hAclosed : IsClosed A := isClosed_eq (continuousOn_iff_continuous_domRestrict.mp hxc)
+    (continuousOn_iff_continuous_domRestrict.mp hyc)
+  have hAopen : IsOpen A := isOpen_iff_mem_nhds.mpr fun u hu ↦
+    continuousAt_subtype_val (odeMaximalLocalUnique hlip hx hy u.property.1 u.property.2 hu)
+  let _ : PreconnectedSpace ↥(I ∩ J) :=
+    Subtype.preconnectedSpace (hx.ordConnected.inter hy.ordConnected).isPreconnected
+  have hA := IsClopen.eq_univ ⟨hAclosed, hAopen⟩ ⟨⟨t, htI, htJ⟩, heq⟩
+  exact fun u hu ↦ (hA ▸ Set.mem_univ _ : (⟨u, hu⟩ : ↥(I ∩ J)) ∈ A)
 
-private lemma odeMaximalSolutionOnGlue
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E}
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    {I J : Set ℝ} {x y : ℝ → E}
+private lemma odeMaximalSolutionOnGlue (hlip : OdeLocallyLipschitz U f)
     (hx : OdeMaximalSolutionOn U f I x) (hy : OdeMaximalSolutionOn U f J y)
     {t : ℝ} (htI : t ∈ I) (htJ : t ∈ J) (heq : x t = y t) :
     ∃ z : ℝ → E, OdeMaximalSolutionOn U f (I ∪ J) z ∧
@@ -264,85 +212,38 @@ private lemma odeMaximalSolutionOnGlue
   refine ⟨z, ⟨hx.isOpen.union hy.isOpen, ?_, ?_, hzderiv⟩, hzx, hzy⟩
   · exact (IsPreconnected.union t htI htJ hx.ordConnected.isPreconnected
       hy.ordConnected.isPreconnected).ordConnected
-  · intro u hu
-    rcases hu with hu | hu
+  · rintro u (hu | hu)
     · simpa only [hzx hu] using hx.graph_mem u hu
     · simpa only [hzy hu] using hy.graph_mem u hu
 
-private lemma odeMaximalCandidateNonempty
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
+private lemma odeMaximalGreatestCandidate [CompleteSpace E]
     (hU : IsOpen U) (hmem : (t₀, x₀) ∈ U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y) :
-    Nonempty (OdeMaximalCandidate U f t₀ x₀) := by
-  obtain ⟨W, hW, ε, hε, hflow⟩ := odeMaximalLocalFlow hU hf hlip hmem
-  obtain ⟨x, hx₀, hx⟩ := hflow (t₀, x₀) (mem_of_mem_nhds hW)
-  exact ⟨{
-    I := Ioo (t₀ - ε) (t₀ + ε)
-    x := x
-    solution := {
-      isOpen := isOpen_Ioo
-      ordConnected := ordConnected_Ioo
-      graph_mem := fun t ht ↦ (hx t ht).1
-      hasDerivAt := fun t ht ↦ (hx t ht).2 }
-    mem_domain := by simp [hε]
-    initial := hx₀ }⟩
-
-private lemma odeMaximalGreatestCandidate
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
-    (hU : IsOpen U) (hmem : (t₀, x₀) ∈ U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y) :
+    (hlip : OdeLocallyLipschitz U f) :
     ∃ m : OdeMaximalCandidate U f t₀ x₀, ∀ c : OdeMaximalCandidate U f t₀ x₀,
       c.I ⊆ m.I := by
-  classical
   let C := OdeMaximalCandidate U f t₀ x₀
-  have hC : Nonempty C := odeMaximalCandidateNonempty hU hmem hf hlip
+  obtain ⟨W, hW, ε, hε, hflow⟩ := odeMaximalLocalFlow hU hf hlip hmem
+  obtain ⟨x', hx₀, hx'⟩ := hflow (t₀, x₀) (mem_of_mem_nhds hW)
+  let c₀ : C := ⟨Ioo (t₀ - ε) (t₀ + ε), x', ⟨isOpen_Ioo, ordConnected_Ioo,
+    fun t ht ↦ (hx' t ht).1, fun t ht ↦ (hx' t ht).2⟩, by simp [hε], hx₀⟩
   let I : Set ℝ := ⋃ c : C, c.I
-  let pick (t : ℝ) (ht : t ∈ I) : C := Classical.choose (Set.mem_iUnion.mp ht)
-  have pick_mem (t : ℝ) (ht : t ∈ I) : t ∈ (pick t ht).I :=
-    Classical.choose_spec (Set.mem_iUnion.mp ht)
-  let x : ℝ → E := fun t ↦ if ht : t ∈ I then (pick t ht).x t else x₀
+  have : Nonempty C := ⟨c₀⟩
+  choose! pick pick_mem using fun t (ht : t ∈ I) ↦ Set.mem_iUnion.mp ht
+  let x : ℝ → E := fun t ↦ (pick t).x t
   have hsubset (c : C) : c.I ⊆ I := Set.subset_iUnion (fun c : C ↦ c.I) c
-  have hxeq (c : C) : EqOn x c.x c.I := by
-    intro t ht
-    have htI := hsubset c ht
-    change (if ht' : t ∈ I then (pick t ht').x t else x₀) = c.x t
-    rw [dite_eq_left htI]
-    have huniq := odeMaximalUniqueOn hlip c.solution (pick t htI).solution
-      c.mem_domain (pick t htI).mem_domain (c.initial.trans (pick t htI).initial.symm)
-    exact (huniq ⟨ht, pick_mem t htI⟩).symm
-  have hIopen : IsOpen I := isOpen_iUnion fun c : C ↦ c.solution.isOpen
-  have hIord : I.OrdConnected := by
-    apply IsPreconnected.ordConnected
-    apply isPreconnected_iUnion
-    · exact ⟨t₀, Set.mem_iInter.2 fun c : C ↦ c.mem_domain⟩
-    · exact fun c : C ↦ c.solution.ordConnected.isPreconnected
-  have hIsolution : OdeMaximalSolutionOn U f I x := {
-    isOpen := hIopen
-    ordConnected := hIord
-    graph_mem t ht := by
-      obtain ⟨c, htc⟩ := Set.mem_iUnion.mp ht
-      rw [hxeq c htc]
-      exact c.solution.graph_mem t htc
-    hasDerivAt t ht := by
-      obtain ⟨c, htc⟩ := Set.mem_iUnion.mp ht
-      have heq : x =ᶠ[nhds t] c.x := by
-        filter_upwards [c.solution.isOpen.mem_nhds htc] with u hu
-        exact hxeq c hu
-      simpa only [hxeq c htc] using
-        (c.solution.hasDerivAt t htc).congr_of_eventuallyEq heq }
-  let c₀ : C := Classical.choice hC
-  refine ⟨{
-    I := I
-    x := x
-    solution := hIsolution
-    mem_domain := hsubset c₀ c₀.mem_domain
-    initial := (hxeq c₀ c₀.mem_domain).trans c₀.initial }, hsubset⟩
+  have hxeq (c : C) : EqOn x c.x c.I := fun t ht ↦
+    (odeMaximalUniqueOn hlip c.solution (pick t).solution c.mem_domain (pick t).mem_domain
+      (c.initial.trans (pick t).initial.symm) ⟨ht, pick_mem t (hsubset c ht)⟩).symm
+  refine ⟨⟨I, x, ⟨isOpen_iUnion fun c ↦ c.solution.isOpen, ?_, fun t ht ↦ ?_, fun t ht ↦ ?_⟩,
+    hsubset c₀ c₀.mem_domain, (hxeq c₀ c₀.mem_domain).trans c₀.initial⟩, hsubset⟩
+  · exact (isPreconnected_iUnion ⟨t₀, Set.mem_iInter.2 fun c : C ↦ c.mem_domain⟩
+      fun c : C ↦ c.solution.ordConnected.isPreconnected).ordConnected
+  · obtain ⟨c, htc⟩ := Set.mem_iUnion.mp ht
+    rw [hxeq c htc]
+    exact c.solution.graph_mem t htc
+  · obtain ⟨c, htc⟩ := Set.mem_iUnion.mp ht
+    simpa only [hxeq c htc] using (c.solution.hasDerivAt t htc).congr_of_eventuallyEq
+      ((hxeq c).eventuallyEq_of_mem (c.solution.isOpen.mem_nhds htc))
 
 /-- Let `E` be a real Banach space and `U ⊆ ℝ × E` be open. Assume `f` is continuous on `U` and
 every point of `U` has a neighborhood `s` and a constant `C ≥ 0` such that
@@ -351,13 +252,8 @@ Let `m` be a solution candidate for the initial data `(t₀, x₀)` whose interv
 candidate interval for the same equation and initial data. If every `u n` lies in `m.I`, `u n`
 tends to `b`, and `(u n, m.x (u n))` tends to `p ∈ U`, then `Ioo (b - δ) (b + δ) ⊆ m.I` for
 some `δ > 0`. -/
-private lemma odeMaximalClusterExtend
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
-    (hU : IsOpen U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
+private lemma odeMaximalClusterExtend [CompleteSpace E]
+    (hU : IsOpen U) (hf : ContinuousOn f U) (hlip : OdeLocallyLipschitz U f)
     (m : OdeMaximalCandidate U f t₀ x₀)
     (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
     {b : ℝ} {u : ℕ → ℝ} {p : ℝ × E}
@@ -365,140 +261,43 @@ private lemma odeMaximalClusterExtend
     (hgraph : Tendsto (fun n ↦ (u n, m.x (u n))) atTop (nhds p)) (hp : p ∈ U) :
     ∃ δ > 0, Ioo (b - δ) (b + δ) ⊆ m.I := by
   obtain ⟨W, hW, ε, hε, hflow⟩ := odeMaximalLocalFlow hU hf hlip hp
-  have hnear : ∀ᶠ n in atTop, u n ∈ Ioo (b - ε / 2) (b + ε / 2) :=
-    hut (Ioo_mem_nhds (by linarith) (by linarith))
-  have hW' : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W := hgraph hW
-  have hboth : ∀ᶠ n in atTop, (u n, m.x (u n)) ∈ W ∧ u n ∈ Ioo (b - ε / 2) (b + ε / 2) :=
-    Filter.Eventually.and hW' hnear
-  obtain ⟨n, hnW, hn⟩ := Filter.Eventually.exists hboth
+  obtain ⟨n, hnW, hn⟩ := ((hgraph.eventually_mem hW).and
+    (hut.eventually_mem (Ioo_mem_nhds (a := b - ε / 2) (b := b + ε / 2)
+      (by linarith) (by linarith)))).exists
   obtain ⟨z, hz₀, hz⟩ := hflow (u n, m.x (u n)) hnW
   let J := Ioo (u n - ε) (u n + ε)
-  have hunJ : u n ∈ J := by simp [J, hε]
-  have hzsol : OdeMaximalSolutionOn U f J z := {
-    isOpen := isOpen_Ioo
-    ordConnected := ordConnected_Ioo
-    graph_mem := fun t ht ↦ (hz t ht).1
-    hasDerivAt := fun t ht ↦ (hz t ht).2 }
+  have hzsol : OdeMaximalSolutionOn U f J z :=
+    ⟨isOpen_Ioo, ordConnected_Ioo, fun t ht ↦ (hz t ht).1, fun t ht ↦ (hz t ht).2⟩
   obtain ⟨w, hw, hwm, -⟩ := odeMaximalSolutionOnGlue hlip m.solution hzsol
-    (hu n) hunJ hz₀.symm
-  let c : OdeMaximalCandidate U f t₀ x₀ := {
-    I := m.I ∪ J
-    x := w
-    solution := hw
-    mem_domain := Or.inl m.mem_domain
-    initial := (hwm m.mem_domain).trans m.initial }
-  have hc : c.I ⊆ m.I := hmax c
-  refine ⟨ε / 2, by positivity, fun t ht ↦ hc (Or.inr ?_)⟩
+    (hu n) (by simp [J, hε]) hz₀.symm
+  refine ⟨ε / 2, by positivity, fun t ht ↦
+    hmax ⟨m.I ∪ J, w, hw, .inl m.mem_domain, (hwm m.mem_domain).trans m.initial⟩ (.inr ?_)⟩
   change u n - ε < t ∧ t < u n + ε
   constructor <;> linarith [ht.1, ht.2, hn.1, hn.2]
 
-private lemma odeMaximalNoRightCluster
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
-    (hU : IsOpen U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
+/-- Let `E` be a real Banach space and `U ⊆ ℝ × E` be open. Assume `f` is continuous on `U` and
+locally Lipschitz in the state variable on `U`, uniformly in time. Let `m` be a solution candidate
+for the initial data `(t₀, x₀)` whose interval contains every candidate interval for the same
+equation and initial data. Then, for every compact `K ⊆ U`, the times `t ∈ m.I` with
+`(t, m.x t) ∈ K` form a compact set. -/
+private lemma odeMaximalIsCompactTimes [CompleteSpace E]
+    (hU : IsOpen U) (hf : ContinuousOn f U) (hlip : OdeLocallyLipschitz U f)
     (m : OdeMaximalCandidate U f t₀ x₀)
     (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
-    {b : ℝ} (hb : ∀ t ∈ m.I, t ≤ b) {u : ℕ → ℝ} {p : ℝ × E}
-    (hu : ∀ n, u n ∈ m.I) (hut : Tendsto u atTop (nhds b))
-    (hgraph : Tendsto (fun n ↦ (u n, m.x (u n))) atTop (nhds p)) (hp : p ∈ U) :
-    False := by
-  obtain ⟨δ, hδ, hsub⟩ := odeMaximalClusterExtend hU hf hlip m hmax hu hut hgraph hp
-  have hvM : b + δ / 2 ∈ m.I := hsub ⟨by linarith, by linarith⟩
-  linarith [hb _ hvM]
+    {K : Set (ℝ × E)} (hK : IsCompact K) (hKU : K ⊆ U) :
+    IsCompact {t | t ∈ m.I ∧ (t, m.x t) ∈ K} := by
+  refine IsSeqCompact.isCompact fun u hu ↦ ?_
+  obtain ⟨p, hpK, φ, hφ, hp⟩ := hK.tendsto_subseq fun n ↦ (hu n).2
+  have hb : Tendsto (u ∘ φ) atTop (nhds p.1) := (continuous_fst.tendsto p).comp hp
+  obtain ⟨δ, hδ, hsub⟩ := odeMaximalClusterExtend hU hf hlip m hmax
+    (fun n ↦ (hu (φ n)).1) hb hp (hKU hpK)
+  have hbI : p.1 ∈ m.I := hsub ⟨by linarith, by linarith⟩
+  have hx := (m.solution.hasDerivAt _ hbI).continuousAt.tendsto.comp hb
+  have hpeq : p = (p.1, m.x p.1) := tendsto_nhds_unique hp (hb.prodMk_nhds hx)
+  exact ⟨p.1, ⟨hbI, by rwa [← hpeq]⟩, φ, hφ, hb⟩
 
-private lemma odeMaximalNoLeftCluster
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
-    (hU : IsOpen U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    (m : OdeMaximalCandidate U f t₀ x₀)
-    (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
-    {b : ℝ} (hb : ∀ t ∈ m.I, b ≤ t) {u : ℕ → ℝ} {p : ℝ × E}
-    (hu : ∀ n, u n ∈ m.I) (hut : Tendsto u atTop (nhds b))
-    (hgraph : Tendsto (fun n ↦ (u n, m.x (u n))) atTop (nhds p)) (hp : p ∈ U) :
-    False := by
-  obtain ⟨δ, hδ, hsub⟩ := odeMaximalClusterExtend hU hf hlip m hmax hu hut hgraph hp
-  have hvM : b - δ / 2 ∈ m.I := hsub ⟨by linarith, by linarith⟩
-  linarith [hb _ hvM]
-
-private lemma odeMaximalExitRight
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
-    (hU : IsOpen U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    (m : OdeMaximalCandidate U f t₀ x₀)
-    (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
-    (K : Set (ℝ × E)) (hK : IsCompact K) (hKU : K ⊆ U) :
-    ∃ c ∈ m.I, ∀ t ∈ m.I, c ≤ t → (t, m.x t) ∉ K := by
-  classical
-  by_cases hbd : BddAbove m.I
-  · let b := sSup m.I
-    have hb : ∀ t ∈ m.I, t ≤ b := fun t ht ↦ le_csSup hbd ht
-    by_contra hno
-    push Not at hno
-    obtain ⟨v, -, hvb, hv⟩ := exists_seq_tendsto_sSup (Set.nonempty_of_mem m.mem_domain) hbd
-    choose u hu hut huK using fun n ↦ hno (v n) (hv n)
-    have hu_tendsto : Tendsto u atTop (nhds b) :=
-      hvb.squeeze tendsto_const_nhds hut (fun n ↦ hb _ (hu n))
-    obtain ⟨p, hpK, φ, hφ, hp⟩ := hK.tendsto_subseq huK
-    apply odeMaximalNoRightCluster hU hf hlip m hmax hb
-      (u := u ∘ φ) (p := p) (fun n ↦ hu (φ n))
-      (hu_tendsto.comp hφ.tendsto_atTop)
-    · simpa only [Function.comp_def] using hp
-    · exact hKU hpK
-  · have hproj : IsCompact (Prod.fst '' K) := hK.image continuous_fst
-    obtain ⟨B, hB⟩ := hproj.bddAbove
-    rw [not_bddAbove_iff] at hbd
-    obtain ⟨c, hc, hBc⟩ := hbd B
-    refine ⟨c, hc, fun t ht hct htK ↦ ?_⟩
-    have htB : t ≤ B := hB ⟨(t, m.x t), htK, rfl⟩
-    linarith
-
-private lemma odeMaximalExitLeft
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {U : Set (ℝ × E)} {f : ℝ × E → E} {t₀ : ℝ} {x₀ : E}
-    (hU : IsOpen U) (hf : ContinuousOn f U)
-    (hlip : ∀ p ∈ U, ∃ C : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ U → (t, y) ∈ s ∩ U →
-        dist (f (t, x)) (f (t, y)) ≤ C * dist x y)
-    (m : OdeMaximalCandidate U f t₀ x₀)
-    (hmax : ∀ c : OdeMaximalCandidate U f t₀ x₀, c.I ⊆ m.I)
-    (K : Set (ℝ × E)) (hK : IsCompact K) (hKU : K ⊆ U) :
-    ∃ c ∈ m.I, ∀ t ∈ m.I, t ≤ c → (t, m.x t) ∉ K := by
-  classical
-  by_cases hbd : BddBelow m.I
-  · let b := sInf m.I
-    have hb : ∀ t ∈ m.I, b ≤ t := fun t ht ↦ csInf_le hbd ht
-    by_contra hno
-    push Not at hno
-    obtain ⟨v, -, hvb, hv⟩ := exists_seq_tendsto_sInf (Set.nonempty_of_mem m.mem_domain) hbd
-    choose u hu hut huK using fun n ↦ hno (v n) (hv n)
-    have hu_tendsto : Tendsto u atTop (nhds b) :=
-      tendsto_const_nhds.squeeze hvb (fun n ↦ hb _ (hu n)) hut
-    obtain ⟨p, hpK, φ, hφ, hp⟩ := hK.tendsto_subseq huK
-    apply odeMaximalNoLeftCluster hU hf hlip m hmax hb
-      (u := u ∘ φ) (p := p) (fun n ↦ hu (φ n))
-      (hu_tendsto.comp hφ.tendsto_atTop)
-    · simpa only [Function.comp_def] using hp
-    · exact hKU hpK
-  · have hproj : IsCompact (Prod.fst '' K) := hK.image continuous_fst
-    obtain ⟨B, hB⟩ := hproj.bddBelow
-    rw [not_bddBelow_iff] at hbd
-    obtain ⟨c, hc, hcB⟩ := hbd B
-    refine ⟨c, hc, fun t ht htc htK ↦ ?_⟩
-    have hBt : B ≤ t := hB ⟨(t, m.x t), htK, rfl⟩
-    linarith
-
-private lemma odeMaximalGlobalNotBddAbove
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
-    {f : ℝ → E → E} {t₀ : ℝ} {x₀ : E} {L : NNReal}
+private lemma odeMaximalGlobalNotBddAbove [CompleteSpace E]
+    {f : ℝ → E → E} {L : NNReal}
     (hfcont : Continuous (Function.uncurry f)) (hlip : ∀ t, LipschitzWith L (f t))
     (m : OdeMaximalCandidate Set.univ (Function.uncurry f) t₀ x₀)
     (hmax : ∀ c : OdeMaximalCandidate Set.univ (Function.uncurry f) t₀ x₀,
@@ -506,14 +305,10 @@ private lemma odeMaximalGlobalNotBddAbove
     ¬BddAbove m.I := by
   intro hbounded
   let b := sSup m.I
-  have hb : ∀ t ∈ m.I, t ≤ b := fun t ht ↦ le_csSup hbounded ht
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
-    (m.solution.isOpen.mem_nhds m.mem_domain)
-  have ht₀ε : t₀ + ε / 2 ∈ m.I := by
-    apply hball
-    rw [mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos (by positivity)]
-    linarith
-  have ht₀b : t₀ < b := by linarith [hb _ ht₀ε]
+  have hb : ∀ t ∈ m.I, t < b := fun t ht ↦ by
+    obtain ⟨u, htu, hu⟩ := (m.solution.isOpen.eventually_mem ht).exists_gt
+    exact htu.trans_le (le_csSup hbounded hu)
+  have ht₀b : t₀ < b := hb _ m.mem_domain
   have hIco : Ico t₀ b ⊆ m.I := by
     intro t ht
     obtain ⟨u, hu, htu⟩ := exists_lt_of_lt_csSup (Set.nonempty_of_mem m.mem_domain) ht.2
@@ -521,91 +316,40 @@ private lemma odeMaximalGlobalNotBddAbove
   have hfzero : Continuous (fun t : ℝ ↦ ‖f t (0 : E)‖) :=
     (hfcont.comp (continuous_id.prodMk continuous_const)).norm
   obtain ⟨M, hM⟩ := (isCompact_Icc.image hfzero).bddAbove
-  have hMbound : ∀ t ∈ Icc t₀ b, ‖f t (0 : E)‖ ≤ M := by
-    intro t ht
-    exact hM ⟨t, ht, rfl⟩
-  have hMnonneg : 0 ≤ M :=
-    (norm_nonneg (f t₀ (0 : E))).trans (hMbound t₀ ⟨le_rfl, ht₀b.le⟩)
+  have hbound : ∀ t ∈ Ico t₀ b, ∀ y, ‖f t y‖ ≤ (L : ℝ) * ‖y‖ + M := fun t ht y ↦
+    (norm_le_norm_sub_add (f t y) (f t 0)).trans (add_le_add
+      (by simpa only [dist_eq_norm, sub_zero] using (hlip t).dist_le_mul y 0)
+      (hM ⟨t, ⟨ht.1, ht.2.le⟩, rfl⟩))
+  have hMnonneg : 0 ≤ M := (norm_nonneg _).trans (hM ⟨t₀, ⟨le_rfl, ht₀b.le⟩, rfl⟩)
   let B := gronwallBound ‖x₀‖ (L : ℝ) M (b - t₀)
-  have hBnonneg : 0 ≤ B := by
-    calc
-      0 ≤ ‖x₀‖ := norm_nonneg _
-      _ = gronwallBound ‖x₀‖ (L : ℝ) M 0 := (gronwallBound_x0 _ _ _).symm
-      _ ≤ B := gronwallBound_mono (norm_nonneg _) hMnonneg L.2 (sub_nonneg.mpr ht₀b.le)
   have hstate : ∀ t ∈ Ico t₀ b, ‖m.x t‖ ≤ B := by
     intro t ht
-    have hseg : Icc t₀ t ⊆ m.I := by
-      intro u hu
-      exact hIco ⟨hu.1, hu.2.trans_lt ht.2⟩
-    have hcont : ContinuousOn m.x (Icc t₀ t) := by
-      intro u hu
-      exact (m.solution.hasDerivAt u (hseg hu)).continuousAt.continuousWithinAt
-    have hderiv : ∀ u ∈ Ico t₀ t,
-        HasDerivWithinAt m.x (f u (m.x u)) (Ici u) u := by
-      intro u hu
-      exact (m.solution.hasDerivAt u (hseg ⟨hu.1, hu.2.le⟩)).hasDerivWithinAt
-    have hderivBound : ∀ u ∈ Ico t₀ t,
-        ‖f u (m.x u)‖ ≤ (L : ℝ) * ‖m.x u‖ + M := by
-      intro u hu
-      calc
-        ‖f u (m.x u)‖ = ‖(f u (m.x u) - f u 0) + f u 0‖ := by rw [sub_add_cancel]
-        _ ≤ ‖f u (m.x u) - f u 0‖ + ‖f u 0‖ := norm_add_le _ _
-        _ ≤ (L : ℝ) * ‖m.x u‖ + M := by
-          apply add_le_add
-          · simpa only [dist_eq_norm, sub_zero] using (hlip u).dist_le_mul (m.x u) 0
-          · exact hMbound u ⟨hu.1, hu.2.le.trans ht.2.le⟩
+    have hseg : ∀ u ∈ Icc t₀ t, u ∈ Ico t₀ b := fun u hu ↦ ⟨hu.1, hu.2.trans_lt ht.2⟩
     have hgronwall := norm_le_gronwallBound_of_norm_deriv_right_le
-      (δ := ‖x₀‖) (K := (L : ℝ)) (ε := M) hcont hderiv
-      (by simp [m.initial]) hderivBound t ⟨ht.1, le_rfl⟩
+      (δ := ‖x₀‖) (K := (L : ℝ)) (ε := M)
+      (fun u hu ↦ (m.solution.hasDerivAt u
+        (hIco (hseg u hu))).continuousAt.continuousWithinAt)
+      (fun u hu ↦ (m.solution.hasDerivAt u
+        (hIco (hseg u ⟨hu.1, hu.2.le⟩))).hasDerivWithinAt)
+      (by simp [m.initial]) (fun u hu ↦ hbound u (hseg u ⟨hu.1, hu.2.le⟩) _) t ⟨ht.1, le_rfl⟩
     exact hgronwall.trans
       (gronwallBound_mono (norm_nonneg _) hMnonneg L.2 (sub_le_sub_right ht.2.le t₀))
-  let C : NNReal :=
-    ⟨(L : ℝ) * B + M, add_nonneg (mul_nonneg L.2 hBnonneg) hMnonneg⟩
-  have hxlip : LipschitzOnWith C m.x (Ico t₀ b) := by
-    apply (convex_Ico t₀ b).lipschitzOnWith_of_nnnorm_hasDerivWithin_le
-    · intro t ht
-      exact (m.solution.hasDerivAt t (hIco ht)).hasDerivWithinAt
-    · intro t ht
-      rw [← NNReal.coe_le_coe, coe_nnNorm]
-      change ‖f t (m.x t)‖ ≤ (L : ℝ) * B + M
-      calc
-        ‖f t (m.x t)‖ = ‖(f t (m.x t) - f t 0) + f t 0‖ := by rw [sub_add_cancel]
-        _ ≤ ‖f t (m.x t) - f t 0‖ + ‖f t 0‖ := norm_add_le _ _
-        _ ≤ (L : ℝ) * ‖m.x t‖ + M := by
-          apply add_le_add
-          · simpa only [dist_eq_norm, sub_zero] using (hlip t).dist_le_mul (m.x t) 0
-          · exact hMbound t ⟨ht.1, ht.2.le⟩
-        _ ≤ (L : ℝ) * B + M := by gcongr; exact hstate t ht
-  let u : ℕ → ℝ := fun n ↦ b - (b - t₀) / ((n : ℝ) + 1)
-  have hu : ∀ n, u n ∈ Ico t₀ b := by
-    intro n
-    have hden : 1 ≤ (n : ℝ) + 1 := by
-      have hn : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
-      linarith
-    have hdenpos : 0 < (n : ℝ) + 1 := lt_of_lt_of_le zero_lt_one hden
-    have hquotpos : 0 < (b - t₀) / ((n : ℝ) + 1) := div_pos (sub_pos.mpr ht₀b) hdenpos
-    have hquotle : (b - t₀) / ((n : ℝ) + 1) ≤ b - t₀ :=
-      div_le_self (sub_nonneg.mpr ht₀b.le) hden
-    constructor <;> dsimp [u] <;> linarith
-  have hut : Tendsto u atTop (nhds b) := by
-    have hzero := tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
-    have hmul : Tendsto (fun n : ℕ ↦ (b - t₀) * (1 / ((n : ℝ) + 1))) atTop (nhds 0) := by
-      simpa only [mul_zero] using tendsto_const_nhds.mul hzero
-    simpa only [u, div_eq_mul_inv, one_mul, sub_zero] using tendsto_const_nhds.sub hmul
-  have hxcauchy : CauchySeq (m.x ∘ u) :=
-    hxlip.cauchySeq_comp hut.cauchySeq (fun _ ⟨n, hn⟩ ↦ hn ▸ hu n)
-  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete hxcauchy
-  have hlocal : ∀ p ∈ (Set.univ : Set (ℝ × E)), ∃ D : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ Set.univ → (t, y) ∈ s ∩ Set.univ →
-        dist (Function.uncurry f (t, x)) (Function.uncurry f (t, y)) ≤ D * dist x y := by
-    intro p _
-    refine ⟨L, Set.univ, univ_mem, ?_⟩
-    intro t x y _ _
-    exact (hlip t).dist_le_mul x y
-  apply odeMaximalNoRightCluster isOpen_univ hfcont.continuousOn hlocal m hmax hb
-    (fun n ↦ hIco (hu n)) hut (p := (b, y))
-  · simpa only [Function.comp_apply] using hut.prodMk_nhds hy
-  · trivial
+  have hBnonneg : 0 ≤ B := (norm_nonneg _).trans (hstate t₀ ⟨le_rfl, ht₀b⟩)
+  have hxlip : LipschitzOnWith ⟨(L : ℝ) * B + M, by positivity⟩ m.x (Ico t₀ b) := by
+    refine (convex_Ico t₀ b).lipschitzOnWith_of_nnNorm_hasDerivWithin_le
+      (fun t ht ↦ (m.solution.hasDerivAt t (hIco ht)).hasDerivWithinAt) fun t ht ↦ ?_
+    have h : ‖f t (m.x t)‖ ≤ L * B + M := (hbound t ht _).trans (by gcongr; exact hstate t ht)
+    exact h
+  obtain ⟨u, -, hu, hut⟩ := exists_seq_strictMono_tendsto' ht₀b
+  have hu' : ∀ n, u n ∈ Ico t₀ b := fun n ↦ ⟨(hu n).1.le, (hu n).2⟩
+  obtain ⟨y, hy⟩ := cauchySeq_tendsto_of_complete
+    (hxlip.cauchySeq_comp hut.cauchySeq fun _ ⟨n, hn⟩ ↦ hn ▸ hu' n)
+  obtain ⟨δ, hδ, hsub⟩ := odeMaximalClusterExtend isOpen_univ hfcont.continuousOn
+    (odeLocallyLipschitz_uncurry hlip) m hmax (fun n ↦ hIco (hu' n)) hut
+    (hut.prodMk_nhds hy) trivial
+  exact (hb b (hsub ⟨by linarith, by linarith⟩)).false
+
+end
 
 /-- **Global existence and uniqueness for globally Lipschitz ODEs.** Let $E$ be a real Banach
 space, let $f : \mathbb{R} \times E \to E$ be continuous, and let $L \ge 0$ be such that
@@ -631,13 +375,7 @@ theorem ode_global_exists_of_global_lipschitz
     (hfcont : Continuous (Function.uncurry f))
     (hlip : ∀ t, LipschitzWith L (f t)) :
     ∃! x : ℝ → E, x t₀ = x₀ ∧ ∀ t, HasDerivAt x (f t (x t)) t := by
-  have hlocal : ∀ p ∈ (Set.univ : Set (ℝ × E)), ∃ D : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ Set.univ → (t, y) ∈ s ∩ Set.univ →
-        dist (Function.uncurry f (t, x)) (Function.uncurry f (t, y)) ≤ D * dist x y := by
-    intro p _
-    refine ⟨L, Set.univ, univ_mem, ?_⟩
-    intro t x y _ _
-    exact (hlip t).dist_le_mul x y
+  have hlocal := odeLocallyLipschitz_uncurry hlip
   obtain ⟨m, hmax⟩ := odeMaximalGreatestCandidate (t₀ := t₀) (x₀ := x₀)
     isOpen_univ trivial hfcont.continuousOn hlocal
   have hmUnbounded := odeMaximalGlobalNotBddAbove hfcont hlip m hmax
@@ -645,71 +383,37 @@ theorem ode_global_exists_of_global_lipschitz
   have hgcont : Continuous (Function.uncurry g) := by
     change Continuous (fun p : ℝ × E ↦ -f (-p.1) p.2)
     fun_prop
-  have hglip : ∀ t, LipschitzWith L (g t) := by
-    intro t
-    apply LipschitzWith.of_dist_le_mul
-    intro x y
+  have hglip : ∀ t, LipschitzWith L (g t) := fun t ↦ LipschitzWith.of_dist_le_mul fun x y ↦ by
     simpa only [g, dist_neg_neg] using (hlip (-t)).dist_le_mul x y
-  have hglocal : ∀ p ∈ (Set.univ : Set (ℝ × E)), ∃ D : NNReal, ∃ s ∈ nhds p,
-      ∀ t : ℝ, ∀ x y : E, (t, x) ∈ s ∩ Set.univ → (t, y) ∈ s ∩ Set.univ →
-        dist (Function.uncurry g (t, x)) (Function.uncurry g (t, y)) ≤ D * dist x y := by
-    intro p _
-    refine ⟨L, Set.univ, univ_mem, ?_⟩
-    intro t x y _ _
-    exact (hglip t).dist_le_mul x y
   obtain ⟨mr, hmaxr⟩ := odeMaximalGreatestCandidate (t₀ := -t₀) (x₀ := x₀)
-    isOpen_univ trivial hgcont.continuousOn hglocal
+    isOpen_univ trivial hgcont.continuousOn (odeLocallyLipschitz_uncurry hglip)
   have hmrUnbounded := odeMaximalGlobalNotBddAbove hgcont hglip mr hmaxr
   let J : Set ℝ := {t | -t ∈ mr.I}
-  let y : ℝ → E := fun t ↦ mr.x (-t)
-  have hJopen : IsOpen J := mr.solution.isOpen.preimage continuous_id.neg
-  have hJord : J.OrdConnected := by
-    rw [ordConnected_iff]
-    intro a ha b hb _ t ht
-    change -a ∈ mr.I at ha
-    change -b ∈ mr.I at hb
-    change -t ∈ mr.I
-    exact mr.solution.ordConnected.out hb ha ⟨neg_le_neg ht.2, neg_le_neg ht.1⟩
-  have hJmem : t₀ ∈ J := by
-    change -t₀ ∈ mr.I
-    exact mr.mem_domain
-  have hyinitial : y t₀ = x₀ := by
-    change mr.x (-t₀) = x₀
-    exact mr.initial
-  have hyderiv : ∀ t ∈ J, HasDerivAt y (f t (y t)) t := by
-    intro t ht
-    change -t ∈ mr.I at ht
-    have h := (mr.solution.hasDerivAt (-t) ht).scomp t (hasDerivAt_neg t)
-    simpa only [y, g, Function.comp_def, Function.uncurry_apply_pair, neg_neg, neg_smul,
-      one_smul] using h
-  have hysol : OdeMaximalSolutionOn Set.univ (Function.uncurry f) J y := {
-    isOpen := hJopen
+  have hJord : J.OrdConnected := ⟨fun a ha b hb t ht ↦
+    mr.solution.ordConnected.out hb ha ⟨neg_le_neg ht.2, neg_le_neg ht.1⟩⟩
+  have hysol : OdeMaximalSolutionOn Set.univ (Function.uncurry f) J fun t ↦ mr.x (-t) := {
+    isOpen := mr.solution.isOpen.preimage continuous_id.neg
     ordConnected := hJord
     graph_mem := fun _ _ ↦ trivial
-    hasDerivAt := hyderiv }
-  obtain ⟨z, hzsol, hzm, hzy⟩ := odeMaximalSolutionOnGlue hlocal m.solution hysol
-    m.mem_domain hJmem (m.initial.trans hyinitial.symm)
+    hasDerivAt := fun t ht ↦ by
+      have h := (mr.solution.hasDerivAt (-t) ht).scomp t (hasDerivAt_neg t)
+      simpa only [g, Function.comp_def, Function.uncurry_apply_pair, neg_neg, neg_smul,
+        one_smul] using h }
+  obtain ⟨z, hzsol, hzm, -⟩ := odeMaximalSolutionOnGlue hlocal m.solution hysol
+    m.mem_domain mr.mem_domain (m.initial.trans mr.initial.symm)
   have hall : ∀ t : ℝ, t ∈ m.I ∪ J := by
     intro t
-    by_cases ht : t₀ ≤ t
-    · rw [not_bddAbove_iff] at hmUnbounded
-      obtain ⟨u, hu, htu⟩ := hmUnbounded t
+    rcases le_total t₀ t with ht | ht
+    · obtain ⟨u, hu, htu⟩ := not_bddAbove_iff.mp hmUnbounded t
       exact Or.inl (m.solution.ordConnected.out m.mem_domain hu ⟨ht, htu.le⟩)
-    · rw [not_bddAbove_iff] at hmrUnbounded
-      obtain ⟨u, hu, htu⟩ := hmrUnbounded (-t)
-      have hnegu : -u ∈ J := by
-        change -(-u) ∈ mr.I
-        simpa only [neg_neg] using hu
-      exact Or.inr (hJord.out hnegu hJmem ⟨by linarith, le_of_not_ge ht⟩)
+    · obtain ⟨u, hu, htu⟩ := not_bddAbove_iff.mp hmrUnbounded (-t)
+      exact Or.inr (mr.solution.ordConnected.out mr.mem_domain hu ⟨neg_le_neg ht, htu.le⟩)
   have hzinitial : z t₀ = x₀ := (hzm m.mem_domain).trans m.initial
   have hzderiv : ∀ t, HasDerivAt z (f t (z t)) t := fun t ↦ hzsol.hasDerivAt t (hall t)
-  refine ⟨z, ⟨hzinitial, hzderiv⟩, ?_⟩
-  intro w hw
-  apply ODE_solution_unique_univ (K := L) (v := f) (s := fun _ ↦ Set.univ)
-  · exact fun t ↦ (hlip t).lipschitzOnWith
-  · exact fun t ↦ ⟨hw.2 t, trivial⟩
-  · exact fun t ↦ ⟨hzderiv t, trivial⟩
-  · exact hw.1.trans hzinitial.symm
+  exact ⟨z, ⟨hzinitial, hzderiv⟩, fun w hw ↦
+    ODE_solution_unique_univ (K := L) (v := f) (s := fun _ ↦ Set.univ)
+      (fun t ↦ (hlip t).lipschitzOnWith) (fun t ↦ ⟨hw.2 t, trivial⟩)
+      (fun t ↦ ⟨hzderiv t, trivial⟩) (hw.1.trans hzinitial.symm)⟩
 
 /-- **Solutions of locally Lipschitz ODEs that leave every compact set.** Let $E$ be a real
 Banach space, let $U \subseteq \mathbb{R} \times E$ be open, let $(t_0, x_0) \in U$, and let
@@ -749,13 +453,20 @@ theorem ode_maximal_solution_exit_compact
         (∃ c ∈ I, ∀ t ∈ I, c ≤ t → (t, x t) ∉ K) ∧
         ∃ c ∈ I, ∀ t ∈ I, t ≤ c → (t, x t) ∉ K := by
   obtain ⟨m, hmax⟩ := odeMaximalGreatestCandidate hU hmem hf hlip
-  refine ⟨m.I, m.x, m.initial, m.solution.isOpen, m.mem_domain, ?_, ?_, ?_⟩
-  · intro t₁ ht₁ t₂ ht₂
-    exact m.solution.ordConnected.out ht₁ ht₂
-  · intro t ht
-    exact ⟨m.solution.graph_mem t ht, m.solution.hasDerivAt t ht⟩
-  · intro K hK hKU
-    exact ⟨odeMaximalExitRight hU hf hlip m hmax K hK hKU,
-      odeMaximalExitLeft hU hf hlip m hmax K hK hKU⟩
+  refine ⟨m.I, m.x, m.initial, m.solution.isOpen, m.mem_domain,
+    fun t₁ ht₁ t₂ ht₂ ↦ m.solution.ordConnected.out ht₁ ht₂,
+    fun t ht ↦ ⟨m.solution.graph_mem t ht, m.solution.hasDerivAt t ht⟩, fun K hK hKU ↦ ?_⟩
+  have hT := odeMaximalIsCompactTimes hU hf hlip m hmax hK hKU
+  rcases Set.eq_empty_or_nonempty {t | t ∈ m.I ∧ (t, m.x t) ∈ K} with h | h
+  · have hempty : ∀ t ∈ m.I, (t, m.x t) ∉ K := fun t ht htK ↦
+      Set.eq_empty_iff_forall_notMem.mp h t ⟨ht, htK⟩
+    exact ⟨⟨t₀, m.mem_domain, fun t ht _ ↦ hempty t ht⟩,
+      t₀, m.mem_domain, fun t ht _ ↦ hempty t ht⟩
+  · obtain ⟨a, ha, haK⟩ := hT.exists_isGreatest h
+    obtain ⟨b, hb, hbK⟩ := hT.exists_isLeast h
+    obtain ⟨c, hac, hc⟩ := (m.solution.isOpen.eventually_mem ha.1).exists_gt
+    obtain ⟨d, hdb, hd⟩ := (m.solution.isOpen.eventually_mem hb.1).exists_lt
+    exact ⟨⟨c, hc, fun t ht hct htK ↦ (hac.trans_le hct).not_ge (haK ⟨ht, htK⟩)⟩,
+      d, hd, fun t ht htd htK ↦ (htd.trans_lt hdb).not_ge (hbK ⟨ht, htK⟩)⟩
 
 end MathlibExt.Analysis.ODE.MaximalSolutionWanted

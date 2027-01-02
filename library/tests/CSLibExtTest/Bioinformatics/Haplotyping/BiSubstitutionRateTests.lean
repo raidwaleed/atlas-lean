@@ -34,14 +34,14 @@ example : ∃ g, g ≠ hap ∧ fragment.profiledMEC g < fragment.profiledMEC hap
       show (fragment.observedReads 0).card = 1 by decide]
     norm_num
   obtain ⟨g, _, hne, hlt⟩ :=
-    (fragment.biSubstitutionRate_mecFailure (by decide) hap origin 0).1 (by decide) 0 hrate
+    (fragment.biSubstitutionRate_mecFailure hap origin 0).1 (by decide) 0 hrate
   exact ⟨g, hne, hlt⟩
 
 -- The gap contributes a factor of one. At both observed sites the only safe count is zero.
 example (p : I) : (fragment.errorLaw p).real {e | ∀ j,
     ((fragment.withErrors hap origin e).siteErrors hap origin j : ℝ) /
       (fragment.observedReads j).card ≤ 1 / 2} = (1 - (p : ℝ)) ^ 2 := by
-  rw [(fragment.biSubstitutionRate_mecFailure (by decide) hap origin p).2]
+  rw [(fragment.biSubstitutionRate_mecFailure hap origin p).2]
   have h₀ : (fragment.observedReads 0).card = 1 := by decide
   have h₁ : (fragment.observedReads 1).card = 0 := by decide
   have h₂ : (fragment.observedReads 2).card = 1 := by decide

@@ -9,3 +9,4 @@ This condition controls how many distinct objects can represent an isomorphism c
 ## Statements
 
 - [Skeletal categories: definition](statement.md) (`CategoryTheory.Skeletal`)
+- [Uniqueness of the skeleton of a category](uniqueness-of-the-skeleton.md)

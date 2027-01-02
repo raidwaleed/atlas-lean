@@ -37,8 +37,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 - [Singularity formation for the Euler equations](../../../singularity-formation-for-the-euler-equations/README.md)
 - [Vorticity growth and self-similar blow-up](../../../singularity-formation-for-the-euler-equations/vorticity-growth-and-self-similar-blowup/README.md)
 - [Active scalars and Onsager convex integration](../../../singularity-formation-for-the-euler-equations/active-scalars-and-onsager-convex-integration/README.md)
-- [Rotational fluid motion](../../../../../Physics/fluid-mechanics/rotational-fluid-motion/README.md)
-- [Point vortices, vortex patches and vortex rings](../../../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Rotational fluid motion](../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 
 ## Sources
 

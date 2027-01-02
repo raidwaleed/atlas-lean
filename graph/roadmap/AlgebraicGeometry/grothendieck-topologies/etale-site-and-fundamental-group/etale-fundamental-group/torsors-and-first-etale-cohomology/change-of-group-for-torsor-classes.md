@@ -9,6 +9,13 @@ $$f_*[P] = [P \times^M M'] \in \operatorname{Ext}^1(R, M'),$$
 where $f_* \colon \operatorname{Ext}^1(R, M) \to \operatorname{Ext}^1(R, M')$ is composition with
 $f$.
 
+## Remarks
+
+The statement uses:
+
+- [The contracted product of a torsor along a homomorphism](contracted-product-of-a-torsor.md), for
+  $P \times^M M'$
+
 ## Sources
 
 - A. Grothendieck, *Revêtements étales et groupe fondamental* (SGA 1), Lecture Notes in Mathematics

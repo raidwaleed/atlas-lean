@@ -123,10 +123,10 @@ theorem finite_optimalRevenue_prod_le_two_separateRevenue (s t : Finset ℝ≥0)
   let e : (↥s × ↥t) ↪ (ℝ≥0 × ℝ≥0) :=
     ⟨fun z => (z.1, z.2), fun _ _ h =>
       Prod.ext (Subtype.ext (congrArg Prod.fst h)) (Subtype.ext (congrArg Prod.snd h))⟩
-  have he : Measurable e := measurable_fst.subtype_coe.prodMk measurable_snd.subtype_coe
+  have he : Measurable e := measurable_fst.subtypeVal.prodMk measurable_snd.subtypeVal
   have hv : Measurable (Function.uncurry twoGoodValue) :=
-    (measurable_fst.fst.subtype_coe.mul measurable_snd.fst.subtype_coe).add
-      (measurable_fst.snd.subtype_coe.mul measurable_snd.snd.subtype_coe)
+    (measurable_fst.fst.coe_nnreal_real.mul measurable_snd.fst.subtypeVal).add
+      (measurable_fst.snd.coe_nnreal_real.mul measurable_snd.snd.subtypeVal)
   let a₀ : AllocationProbability := ⟨0, by simp⟩
   let : IsProbabilityMeasure (μ.map Subtype.val) :=
     (Measure.isProbabilityMeasure_map_iff measurable_subtype_coe.aemeasurable).2 inferInstance

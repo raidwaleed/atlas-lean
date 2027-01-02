@@ -25,4 +25,6 @@ Representations by quadratic forms: sums of two, three and four squares, binary 
 - [The anisotropic binary norm form](quadratic-norm-fibers.md)
 - [Representation counts of split quadratic forms over finite fields](split-quadratic-fibers/README.md)
 - [Index-two neighbours of a quaternary lattice](two-neighbor-exceptional-shells/README.md)
+- [Forms over local, real and general fields](forms-over-fields-and-algebraic-groups/README.md)
+- [Class numbers for integral quadratic and Hermitian lattices](class-numbers-of-integral-lattices/README.md)
 - [The unary ADC criterion](unary-adc-iff-squarefree.md)

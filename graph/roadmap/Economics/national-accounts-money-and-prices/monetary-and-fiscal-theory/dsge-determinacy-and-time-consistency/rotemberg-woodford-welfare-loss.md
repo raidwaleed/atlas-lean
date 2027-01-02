@@ -18,7 +18,7 @@ $$
 
 for these policies, where t.i.p. collects terms independent of policy, and $\kappa$ is the slope of the [New Keynesian Phillips curve](../../../macroeconomic-models/dynamic-and-stochastic-macroeconomics/new-keynesian-dsge-and-determinacy/calvo-staggered-pricing-and-nkpc.md).
 
-**Remark.** The elasticities at the steady state alone do not give a remainder of third order. Adding $|N-\bar N|^{5/2}$ to $v(N)$ changes neither the steady state nor $\sigma$ and $\eta$, but it adds a term of order $\|\xi\|^{5/2}$.
+**Remark.** The elasticities at the steady state alone do not give a remainder of third order. Adding $|N-\bar N|^{5/2}$ to $v(N)$ changes neither the steady state nor $\sigma$ and $\eta$, but it adds a term of order $\|\xi\|^{5/2}$. Less than $C^3$ is enough, however. If $u$ and $v$ are $C^2$ near the steady state with locally Lipschitz second derivatives, the remainder is still $O(\|\xi\|^3)$. If they are only $C^2$, the formula holds with the remainder $o(\|\xi\|^2)$. For Taylor's remainder is at most the squared deviation times the modulus of continuity of the second derivatives, and the discounted sum keeps this order.
 
 ## Expansion
 

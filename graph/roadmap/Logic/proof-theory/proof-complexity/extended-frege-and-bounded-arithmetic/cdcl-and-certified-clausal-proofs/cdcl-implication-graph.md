@@ -14,7 +14,7 @@ Every decision literal has in-degree $0$ (source vertex), and because every edge
 ## Depends on
 
 - [Abstract DPLL with learning](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/abstract-dpll-with-learning.md)
-- [Conflict clauses and asserting clauses](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
+- [Conflict clauses of a SAT state](../../../../propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/conflict-clauses-and-asserting-clauses.md)
 
 ## Proof depends on
 

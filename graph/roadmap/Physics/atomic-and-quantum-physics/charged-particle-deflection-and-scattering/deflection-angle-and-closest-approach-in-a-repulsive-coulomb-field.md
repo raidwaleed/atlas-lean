@@ -1,8 +1,8 @@
 # Deflection angle and closest approach in a repulsive Coulomb field
 
-A point charge approaching a fixed like charge with speed $u$ and impact parameter $p$ moves on a hyperbola and is deflected by the angle $\varphi$ with $\cot(\varphi/2) = 2p/b$, where $b$ is the closest distance of a head-on approach; its closest distance is $\tfrac{b}{2}\big(1 + \csc(\varphi/2)\big)$.
+A point charge approaching a fixed like charge with speed $u > 0$ and impact parameter $p > 0$ moves on a hyperbola and is deflected by the angle $\varphi$ with $\cot(\varphi/2) = 2p/b$, where $b$ is the closest distance of a head-on approach; its closest distance is $\tfrac{b}{2}\big(1 + \csc(\varphi/2)\big)$.
 
-Let $m > 0$, $u > 0$, $p > 0$ and $\kappa > 0$. A particle of mass $m$ moves in $\mathbb{R}^3 \setminus \{0\}$ under the repulsive central force $F(x) = \kappa\, x / |x|^3$ of a fixed point charge at the origin (potential energy $\kappa / |x|$; $\kappa = q_1 q_2 / (4\pi\varepsilon_0)$ in SI units). As $t \to -\infty$ its velocity tends to $u\, e$ for a unit vector $e$ and its path is asymptotic to a line at distance $p$ from the origin. Let
+Let $m > 0$, $u > 0$, $p > 0$ and $\kappa > 0$. A particle of mass $m$ moves in $\mathbb{R}^3 \setminus \{0\}$ under the repulsive central force $F(x) = \kappa\, x / |x|^3$ of a fixed point charge at the origin. As $t \to -\infty$ its velocity tends to $u\, e$ for a unit vector $e$ and its path is asymptotic to a line at distance $p$ from the origin. Let
 
 $$b = \frac{2\kappa}{m u^2},$$
 
@@ -14,21 +14,23 @@ the distance at which a particle aimed at the origin stops.
 
 2. The least distance from the origin is $r_{\min} = \dfrac{b}{2} + \sqrt{\dfrac{b^2}{4} + p^2} = \dfrac{b}{2}\left(1 + \csc\dfrac{\varphi}{2}\right)$, and the speed there is $u p / r_{\min} = u\sqrt{1 - b / r_{\min}}$.
 3. The map $p \mapsto \varphi$ is a decreasing bijection from $(0, \infty)$ onto $(0, \pi)$: $\varphi \to \pi$ as $p \to 0$ and $\varphi \to 0$ as $p \to \infty$.
-4. For attraction ($\kappa<0$) at the same incoming speed and impact parameter, the unsigned deflection still satisfies $\cot(\varphi/2)=2p/b$ with $b=2|\kappa|/(mu^2)$. The centre of attraction is at the **inner** focus of the occupied hyperbolic branch; the particle turns toward the centre rather than away from it. Here $b$ is a length scale, not a head-on stopping distance.
+4. For attraction ($\kappa<0$) at the same incoming speed and impact parameter, the unsigned deflection still satisfies $\cot(\varphi/2)=2p/b$ with $b=2|\kappa|/(mu^2)$. The centre of attraction is at the **inner** focus of the occupied hyperbolic branch.
 
-The scattering centre is fixed, as for a target much heavier than the particle. For a target of finite mass $M$ the same relations hold in the centre-of-mass frame with $m$ replaced by $mM/(m + M)$, $u$ the relative speed and $\varphi$ the centre-of-mass angle.
+The scattering centre is fixed, as for a target much heavier than the particle. For a target of finite mass $M$ the same relations hold for the position of the particle relative to the target, with $m$ replaced by $mM/(m+M)$ and $u$ and $p$ taken from this relative motion; $\varphi$ is then also the angle by which each velocity turns in the centre-of-mass frame.
 
-## Depends on
+## Proof sketch
 
-None.
+(outline; not compared with the source's proof)
 
-## Proof depends on
+Energy and angular momentum give $\tfrac12 m v^2 + \kappa / r = \tfrac12 m u^2$ and $|x \times \dot{x}| = u p$. The conserved eccentricity vector has magnitude $\varepsilon = \sqrt{1 + (2p/b)^2} > 1$, and the asymptotic rays of the occupied branch make the angle $\pi - \varphi$ with $\cos\big((\pi - \varphi)/2\big) = 1/\varepsilon$, which gives part 1. At the apse $\dot{r} = 0$, so $r_{\min}^2 - b\, r_{\min} - p^2 = 0$, which gives part 2.
 
-- [Eccentricity vector of a state](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/eccentricity-vector.md): with $\mu = -\kappa / m$, its conservation gives the orbit and the asymptotic directions
+A proof would use [Eccentricity vector of a state](../../classical-mechanics/gravitation-and-orbits/two-body-orbits-vis-viva-impulses-and-the-eccent/eccentricity-vector.md): with $\mu = -\kappa / m$, its conservation gives the orbit and the asymptotic directions.
 
-## Expansion
+## Remarks
 
-Energy and angular momentum give $\tfrac12 m v^2 + \kappa / r = \tfrac12 m u^2$ and $|x \times \dot{x}| = u p$. The conserved eccentricity vector has magnitude $\varepsilon = \sqrt{1 + (2p/b)^2} > 1$, and the asymptotes make the angle $\pi - \varphi$ with $\cos\big((\pi - \varphi)/2\big) = 1/\varepsilon$, which gives part 1. At the apse $\dot{r} = 0$, so $r_{\min}^2 - b\, r_{\min} - p^2 = 0$, which gives part 2. Subgoals: conservation of the eccentricity vector for an inverse-square force of either sign, and the polar equation of the orbit with $\varepsilon > 1$.
+For the force $F(x) = \kappa\, x / |x|^3$, of either sign of $\kappa$: potential energy $\kappa / |x|$; $\kappa = q_1 q_2 / (4\pi\varepsilon_0)$ in SI units. Indeed $F = -\nabla(\kappa/|x|)$.
+
+For attraction ($\kappa<0$) the particle turns toward the centre rather than away from it, since the centre is at the inner focus of the occupied branch. Here $b$ is a length scale, not a head-on stopping distance: a particle aimed at an attracting centre does not stop.
 
 ## Sources
 

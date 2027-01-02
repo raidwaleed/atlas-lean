@@ -6,15 +6,9 @@ For every finite set $N$ of agents with $|N| \ge 2$, a nomination rule $\phi : N
 
 A constant rule is trivially impartial and has anonymous ballots, so the content is the "only if" direction, which the source states as: the only impartial nomination rules with anonymous ballots are the constant rules.
 
-## Depends on
+## Proof sketch
 
-- [Nomination rules](nomination-rule.md)
-- [Impartiality of a nomination rule](impartiality.md)
-- [Anonymous ballots for a nomination rule](anonymous-ballots.md)
-
-## Proof depends on
-
-None beyond the statement prerequisites; the source's proof of Theorem 3 transfers single votes between agents and uses impartiality to show that the winner cannot change.
+The source's proof of Theorem 3 transfers single votes between agents and uses impartiality to show that the winner cannot change.
 
 ## Sources
 

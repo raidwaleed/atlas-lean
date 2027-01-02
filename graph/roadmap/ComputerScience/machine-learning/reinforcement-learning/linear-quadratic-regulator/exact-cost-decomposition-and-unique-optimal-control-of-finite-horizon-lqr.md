@@ -8,6 +8,13 @@ Let $M_0 = Q_f$ and $M_{j+1} = \mathcal{R}(M_j)$ be the Riccati cost-to-go matri
 
 $$J_T(x_0, u) = x_0^\top M_T x_0 + \sum_{t=0}^{T-1} \big(u_t + K_{T-1-t} x_t\big)^\top S_{T-1-t} \big(u_t + K_{T-1-t} x_t\big).$$
 
+## Proof sketch
+
+One proof uses:
+
+- [Completion of squares in the control](bellman-cost-eq-add.md): the one-step identity with $S = R + B^\top M B$
+- [The Bellman cost of the linear control](bellman-cost-neg-gain.md): $\mathcal{B}_M(x, -Kx) = x^\top \mathcal{R}(M) x$
+
 ## Remarks
 
 Each $S_j$ is positive definite ([The Riccati update preserves positive semidefiniteness](riccati-map-pos-semidef.md); [Positive definiteness of the LQR gain denominator](../../../../Analysis/control-theory/linear-quadratic-control/linear-quadratic-regulation/pos-def-r-add-transpose-mul-mul.md)).

@@ -15,6 +15,7 @@ import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.GroupTheory.Sylow
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Ring
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Strongly powerful subgroups

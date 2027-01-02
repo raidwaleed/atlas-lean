@@ -10,6 +10,12 @@ $$x(t) = e^{(t - a)A} x_0 + \int_a^t e^{(t - s)A} B u(s)\, ds .$$
 
 When $a = b$ the interval is the single point $a$, $x(a) = x_0$, and the statements hold with derivatives on $[a, a]$ read as vacuous conditions. Uniqueness is claimed only on $[a, b]$: two continuous extensions of $u$ to $\mathbb{R}$ give whole-line solutions that agree on $[a, b]$ but in general differ outside it. For matrices, $X = \mathbb{R}^n$, $U = \mathbb{R}^m$ and $A$, $B$ act by matrix multiplication; a single-input single-output system is the case $m = 1$ with a scalar output read off by a fixed linear map.
 
+## Proof sketch
+
+One proof uses:
+
+- [Duhamel's formula (variation of constants)](duhamel-variation-of-constants.md): the whole-line solution and its uniqueness for continuous forcing
+
 ## Sources
 
 - E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Texts in Applied Mathematics 6, Springer, 1998, <http://www.sontaglab.org/FTPDIR/sontag_mathematical_control_theory_springer98.pdf>, Appendix C, the variation of parameters formula (C.26), p. 488, for $\xi' = A(t)\xi + \nu$ on $\mathbb{K}^n$ with locally integrable $\nu$ on an interval $[\sigma_0, t]$.

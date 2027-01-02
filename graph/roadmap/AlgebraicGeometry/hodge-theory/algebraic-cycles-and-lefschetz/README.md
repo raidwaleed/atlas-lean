@@ -2,6 +2,9 @@
 
 The integral cycle class map into Hodge classes, the exponential sheaf sequence and first Chern class, the Lefschetz $(1,1)$ theorem, the Lefschetz hyperplane theorem and Picard restriction, and Grothendieck's standard conjectures on algebraic cycles.
 
+Mathematics Subject Classification (MSC2020): 14C25.
+
+- [Equivalence of cycles, Chow groups and the Abel–Jacobi map: core results](equivalence-of-cycles-chow-groups-core-results.md)
 - [Integral cycle class map and Hodge classes](integral-cycle-class-map-and-hodge-classes.md)
 - [Exponential sheaf sequence and the first Chern class](exponential-sheaf-sequence-and-first-chern-class.md)
 - [Lefschetz $(1,1)$ theorem](lefschetz-one-one-theorem.md)

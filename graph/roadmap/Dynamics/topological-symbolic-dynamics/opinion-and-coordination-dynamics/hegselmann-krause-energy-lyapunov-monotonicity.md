@@ -34,14 +34,6 @@ $$
 
 holds identically. Dropping all off-diagonal nonnegative terms and retaining the diagonal entries $A_{ii} = 1$ yields $\sum_{i=1}^n \|2 d_i\|_2^2 = 4 \sum_{i=1}^n \|x_i' - x_i\|_2^2$.
 
-## Depends on
-
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
-
-## Proof depends on
-
-- [Hegselmann–Krause bounded-confidence opinion model](hegselmann-krause-opinion.md)
-
 ## Sources
 
 - A. Bhattacharyya, M. Braverman, B. Chazelle, and H. L. Nguyen, ["On the convergence of the Hegselmann–Krause system"](https://doi.org/10.1145/2422436.2422446), *Proceedings of the 4th Conference on Innovations in Theoretical Computer Science (ITCS 2013)*, ACM, 2013, pp. 61–66, Section 4, Theorem 4.3.

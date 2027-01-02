@@ -213,9 +213,9 @@ private theorem diam_image (O : Mat K d e) (S : Set (Mat K d e)) :
     rw [diff_chart] at hr
     have he : toLin' (A - B) ≠ 0 := by
       intro hz; exact hn (sub_eq_zero.mp (Matrix.toLin'.injective (hz.trans (map_zero _).symm)))
-    exact rank_one he hr
+    exact (finrank_range_mulVecLin _).symm.trans (rank_one he hr)
   · rintro h _ ⟨A,hA,rfl⟩ _ ⟨B,hB,rfl⟩
-    rw [diff_chart]; change (A - B).rank ≤ 1
+    rw [diff_chart, show rk (toLin' (A - B)) = (A - B).rank from finrank_range_mulVecLin _]
     by_cases hh : A = B
     · simp [hh]
     · exact (h hA hB hh).le

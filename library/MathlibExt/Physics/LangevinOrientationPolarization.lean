@@ -61,16 +61,8 @@ private lemma reducedSinh_even (x : ℝ) : reducedSinh (-x) = reducedSinh x := b
   · simp [reducedSinh_eq x hx, reducedSinh_eq (-x) (neg_ne_zero.mpr hx)]
 
 private lemma reducedSinh_deriv_zero : deriv reducedSinh 0 = 0 := by
-  have hd : HasDerivAt reducedSinh (deriv reducedSinh 0) 0 :=
-    (reducedSinh_analytic 0).differentiableAt.hasDerivAt
-  have hn : HasDerivAt (fun x : ℝ => reducedSinh (-x)) (-deriv reducedSinh 0) 0 := by
-    have hd' : HasDerivAt reducedSinh (deriv reducedSinh 0) (-(0 : ℝ)) := by
-      simpa using hd
-    simpa using! hd'.comp (0 : ℝ) (hasDerivAt_id (0 : ℝ)).neg
-  have he : (fun x : ℝ => reducedSinh (-x)) = reducedSinh :=
-    funext reducedSinh_even
-  rw [he] at hn
-  have hu := hd.unique hn
+  have h := deriv_comp_neg reducedSinh 0
+  simp only [reducedSinh_even, neg_zero] at h
   linarith
 
 private lemma sinh_eq_mul_reducedSinh (x : ℝ) : sinh x = x * reducedSinh x := by
@@ -81,16 +73,15 @@ private lemma sinh_eq_mul_reducedSinh (x : ℝ) : sinh x = x * reducedSinh x := 
 
 private lemma cosh_eq_reducedSinh_add (x : ℝ) :
     cosh x = reducedSinh x + x * deriv reducedSinh x := by
-  have he : sinh = fun x : ℝ => x * reducedSinh x := funext sinh_eq_mul_reducedSinh
-  have hd := (hasDerivAt_id x).mul (reducedSinh_analytic x).differentiableAt.hasDerivAt
-  have hd' : HasDerivAt (fun x : ℝ => x * reducedSinh x)
-      (reducedSinh x + x * deriv reducedSinh x) x := by
-    simpa using! hd
-  rw [← he] at hd'
-  exact (Real.hasDerivAt_sinh x).unique hd'
+  have hd : HasDerivAt (fun x : ℝ => x * reducedSinh x)
+      (1 * reducedSinh x + x * deriv reducedSinh x) x :=
+    (hasDerivAt_id x).mul (reducedSinh_analytic x).differentiableAt.hasDerivAt
+  rw [← funext sinh_eq_mul_reducedSinh, one_mul] at hd
+  exact (Real.hasDerivAt_sinh x).unique hd
 
-private lemma langevin_eq_logDeriv (x : ℝ) :
-    langevin x = deriv reducedSinh x / reducedSinh x := by
+private lemma langevin_eq_logDeriv :
+    langevin = fun x : ℝ => deriv reducedSinh x / reducedSinh x := by
+  funext x
   by_cases hx : x = 0
   · simp [langevin, hx, reducedSinh_deriv_zero]
   · rw [langevin, ite_eq_right hx, cosh_eq_reducedSinh_add, sinh_eq_mul_reducedSinh]
@@ -98,9 +89,7 @@ private lemma langevin_eq_logDeriv (x : ℝ) :
     ring
 
 private lemma langevin_analytic (x : ℝ) : AnalyticAt ℝ langevin x := by
-  have he : langevin = fun x : ℝ => deriv reducedSinh x / reducedSinh x :=
-    funext langevin_eq_logDeriv
-  rw [he]
+  rw [langevin_eq_logDeriv]
   exact (reducedSinh_analytic x).deriv.div (reducedSinh_analytic x) (reducedSinh_ne_zero x)
 
 private lemma langevin_odd (x : ℝ) : langevin (-x) = -langevin x := by
@@ -111,24 +100,18 @@ private lemma langevin_odd (x : ℝ) : langevin (-x) = -langevin x := by
 
 private lemma angular_denominator (x : ℝ) (hx : x ≠ 0) :
     (∫ θ in (0 : ℝ)..π, exp (x * cos θ) * sin θ) = 2 * sinh x / x := by
-  have hi : IntervalIntegrable (fun θ : ℝ => exp (x * cos θ) * sin θ) volume 0 π := by
-    apply Continuous.intervalIntegrable
-    fun_prop
   have hd (θ : ℝ) : HasDerivAt (fun θ : ℝ => -exp (x * cos θ) / x)
       (exp (x * cos θ) * sin θ) θ := by
     convert (((Real.hasDerivAt_cos θ).const_mul x).exp.neg.div_const x) using 1
     field_simp
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ) hi]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
   simp [Real.sinh_eq]
   ring
 
 private lemma angular_numerator (x : ℝ) (hx : x ≠ 0) :
     (∫ θ in (0 : ℝ)..π, cos θ * exp (x * cos θ) * sin θ) =
       2 * cosh x / x - 2 * sinh x / x ^ 2 := by
-  have hi : IntervalIntegrable (fun θ : ℝ => cos θ * exp (x * cos θ) * sin θ)
-      volume 0 π := by
-    apply Continuous.intervalIntegrable
-    fun_prop
   have hd (θ : ℝ) :
       HasDerivAt (fun θ : ℝ => -exp (x * cos θ) * (cos θ / x - 1 / x ^ 2))
         (cos θ * exp (x * cos θ) * sin θ) θ := by
@@ -137,7 +120,8 @@ private lemma angular_numerator (x : ℝ) (hx : x ≠ 0) :
     simp only [Pi.neg_apply]
     field_simp
     ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ) hi]
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ)
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
   simp [Real.cosh_eq, Real.sinh_eq]
   ring
 
@@ -146,83 +130,48 @@ private lemma angular_average (x : ℝ) :
       (∫ θ in (0 : ℝ)..π, exp (x * cos θ) * sin θ) = langevin x := by
   by_cases hx : x = 0
   · subst x
-    have hi : IntervalIntegrable (fun θ : ℝ => cos θ * sin θ) volume 0 π := by
-      apply Continuous.intervalIntegrable
-      fun_prop
-    have hd (θ : ℝ) : HasDerivAt (fun θ : ℝ => -(cos θ) ^ 2 / 2)
-        (cos θ * sin θ) θ := by
-      convert ((Real.hasDerivAt_cos θ).pow 2).neg.div_const 2 using 1
+    have hd (θ : ℝ) : HasDerivAt (fun θ : ℝ => sin θ ^ 2 / 2) (cos θ * sin θ) θ := by
+      convert ((Real.hasDerivAt_sin θ).pow 2).div_const 2 using 1
       ring
-    have hn := intervalIntegral.integral_eq_sub_of_hasDerivAt (fun θ _ => hd θ) hi
-    simp at hn
+    have hn := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := π)
+      (fun θ _ => hd θ) (Continuous.intervalIntegrable (by fun_prop) _ _)
     simp [langevin, hn]
   · rw [angular_denominator x hx, angular_numerator x hx, langevin, ite_eq_right hx]
     field_simp [hx, mt Real.sinh_eq_zero.mp hx]
 
-private lemma sinh_le_mul_cosh (x : ℝ) (hx : 0 ≤ x) : sinh x ≤ x * cosh x := by
-  have hc : ContinuousOn (fun t : ℝ => t * cosh t - sinh t) (Ici 0) := by
-    fun_prop
-  have hd (t : ℝ) : HasDerivAt (fun t : ℝ => t * cosh t - sinh t) (t * sinh t) t := by
-    convert! ((hasDerivAt_id t).mul (Real.hasDerivAt_cosh t)).sub
-      (Real.hasDerivAt_sinh t) using 1
-    simp
-  have hm := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici (0 : ℝ)) hc
-    (fun t _ => (hd t).hasDerivWithinAt) (fun t ht =>
-      mul_nonneg (le_of_lt (by simpa only [interior_Ici, mem_Ioi] using ht))
-        (Real.sinh_nonneg_iff.mpr
-          (le_of_lt (by simpa only [interior_Ici, mem_Ioi] using ht))))
-  have h := hm (by simp : (0 : ℝ) ∈ Ici 0) hx hx
-  simpa using h
+private lemma sinh_le_mul_cosh (x : ℝ) (hx : 0 < x) : sinh x ≤ x * cosh x := by
+  obtain ⟨c, hc, h⟩ := exists_hasDerivAt_eq_slope sinh cosh hx
+    Real.continuous_sinh.continuousOn fun t _ => Real.hasDerivAt_sinh t
+  rw [Real.sinh_zero, sub_zero, sub_zero, eq_div_iff hx.ne'] at h
+  rw [← h, mul_comm]
+  gcongr
+  exact Real.cosh_le_cosh.mpr (abs_le_abs_of_nonneg hc.1.le hc.2.le)
 
 private lemma langevin_bounds (x : ℝ) (hx : 0 ≤ x) :
     0 ≤ langevin x ∧ langevin x < 1 := by
   rcases eq_or_lt_of_le hx with rfl | hx
   · norm_num [langevin]
   have hs := Real.sinh_pos_iff.mpr hx
-  have hn := sinh_le_mul_cosh x hx.le
-  have hex := Real.add_one_lt_exp (ne_of_gt (show 0 < 2 * x by linarith))
-  have hmul := mul_lt_mul_of_pos_right hex (Real.exp_pos (-x))
-  have he : exp (2 * x) * exp (-x) = exp x := by
-    rw [← Real.exp_add]
-    congr 1
-    ring
-  rw [he] at hmul
-  have hu : x * exp (-x) < sinh x := by
-    rw [Real.sinh_eq]
-    nlinarith
-  rw [langevin, ite_eq_right (ne_of_gt hx)]
+  rw [langevin, ite_eq_right hx.ne']
   constructor
   · rw [sub_nonneg, div_le_div_iff₀ hx hs]
-    simpa [mul_comm] using hn
-  · rw [sub_lt_iff_lt_add, div_lt_iff₀ hs]
-    have hux : exp (-x) < sinh x / x :=
-      (lt_div_iff₀ hx).mpr (by simpa [mul_comm] using hu)
-    have heq := Real.cosh_sub_sinh x
-    have hEq : (1 + 1 / x) * sinh x = sinh x + sinh x / x := by ring
-    rw [hEq]
+    simpa [mul_comm] using sinh_le_mul_cosh x hx
+  · have hu : x * exp (-x) < sinh x :=
+      (mul_lt_of_lt_one_right hx (by simpa using hx)).trans (Real.self_lt_sinh_iff.mpr hx)
+    rw [← Real.cosh_sub_sinh] at hu
+    rw [div_sub_div _ _ hs.ne' hx.ne', div_lt_one (mul_pos hs hx)]
     linarith
 
 private lemma langevin_tendsto : Tendsto langevin atTop (𝓝 1) := by
-  have hs : Tendsto sinh atTop atTop := by
-    apply tendsto_atTop_atTop_of_monotone
-      (fun a b hab => (Real.sinh_le_sinh).mpr hab)
-    intro b
-    refine ⟨max b 1, ?_⟩
-    exact le_trans (le_max_left b 1) (Real.self_lt_sinh_iff.mpr
-      (lt_of_lt_of_le (by norm_num) (le_max_right b 1))).le
-  have hi : Tendsto (fun x : ℝ => (sinh x)⁻¹) atTop (𝓝 0) :=
-    tendsto_inv_atTop_zero.comp hs
-  have hh : Tendsto (fun x : ℝ => exp (-x) / sinh x) atTop (𝓝 0) := by
-    simpa [div_eq_mul_inv] using! Real.tendsto_exp_neg_atTop_nhds_zero.mul hi
-  have hl : Tendsto (fun x : ℝ => 1 + exp (-x) / sinh x - 1 / x) atTop (𝓝 1) := by
-    simpa using! (tendsto_const_nhds.add hh).sub
-      (tendsto_inv_atTop_zero : Tendsto (fun x : ℝ => x⁻¹) atTop (𝓝 0))
-  apply hl.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
-  rw [langevin, ite_eq_right (ne_of_gt hx)]
-  have heq := Real.cosh_sub_sinh x
-  field_simp [ne_of_gt hx, ne_of_gt (Real.sinh_pos_iff.mpr hx)]
-  nlinarith
+  have hl : Tendsto (fun x : ℝ => 1 - 1 / x) atTop (𝓝 1) := by
+    simpa using tendsto_inv_atTop_zero.const_sub (1 : ℝ)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hl tendsto_const_nhds ?_ ?_
+  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
+    rw [langevin, ite_eq_right hx.ne']
+    gcongr
+    exact (one_le_div (Real.sinh_pos_iff.mpr hx)).mpr (Real.sinh_lt_cosh x).le
+  · filter_upwards [eventually_ge_atTop (0 : ℝ)] with x hx
+    exact (langevin_bounds x hx).2.le
 
 private lemma reducedSinh_second : deriv (deriv reducedSinh) 0 = 1 / 3 := by
   have he : sinh = fun x : ℝ => x ^ 1 * reducedSinh x := by
@@ -241,9 +190,7 @@ private lemma reducedSinh_second : deriv (deriv reducedSinh) 0 = 1 / 3 := by
   linarith
 
 private lemma langevin_deriv_zero : HasDerivAt langevin (1 / 3) 0 := by
-  have he : langevin = fun x : ℝ => deriv reducedSinh x / reducedSinh x :=
-    funext langevin_eq_logDeriv
-  rw [he]
+  rw [langevin_eq_logDeriv]
   simpa [reducedSinh_second, reducedSinh_zero, reducedSinh_deriv_zero] using!
     (reducedSinh_analytic 0).deriv.differentiableAt.hasDerivAt.div
       (reducedSinh_analytic 0).differentiableAt.hasDerivAt (reducedSinh_ne_zero 0)
@@ -329,44 +276,21 @@ public theorem langevin_orientation_polarization {N p₀ k T ε₀ : ℝ}
     (((fun E : ℝ => P E - N * p₀ ^ 2 / (3 * k * T) * E) =O[𝓝 0] fun E : ℝ => E ^ 3) ∧
       Tendsto (fun E : ℝ => P E / (ε₀ * E)) (𝓝[>] 0) (𝓝 (N * p₀ ^ 2 / (3 * ε₀ * k * T))))
  := by
-  dsimp only
-  let avg : ℝ → ℝ := fun E =>
-    (∫ θ in (0 : ℝ)..π, cos θ * exp (p₀ * E / (k * T) * cos θ) * sin θ) /
-      ∫ θ in (0 : ℝ)..π, exp (p₀ * E / (k * T) * cos θ) * sin θ
-  let P : ℝ → ℝ := fun E => N * p₀ * avg E
-  change (∀ E : ℝ, 0 ≤ E → avg E = langevin (p₀ * E / (k * T)) ∧
-      P E = N * p₀ * langevin (p₀ * E / (k * T))) ∧
-    (AnalyticOn ℝ langevin univ ∧ (∀ x : ℝ, langevin (-x) = -langevin x) ∧
-      (∀ x : ℝ, 0 ≤ x → 0 ≤ langevin x ∧ langevin x < 1) ∧
-      Tendsto langevin atTop (𝓝 1) ∧
-      ((fun x : ℝ => langevin x - x / 3) =O[𝓝 0] fun x : ℝ => x ^ 3)) ∧
-    (((fun E : ℝ => P E - N * p₀ ^ 2 / (3 * k * T) * E) =O[𝓝 0]
-      fun E : ℝ => E ^ 3) ∧ Tendsto (fun E : ℝ => P E / (ε₀ * E)) (𝓝[>] 0)
-      (𝓝 (N * p₀ ^ 2 / (3 * ε₀ * k * T))))
-  have ha (E : ℝ) : avg E = langevin (p₀ * E / (k * T)) :=
-    angular_average (p₀ * E / (k * T))
-  have hP : P = fun E : ℝ => N * p₀ * langevin (p₀ * E / (k * T)) := by
-    funext E
-    exact congrArg (fun a : ℝ => N * p₀ * a) (ha E)
-  refine ⟨fun E _ => ⟨ha E, congrFun hP E⟩,
+  have ha (E : ℝ) := angular_average (p₀ * E / (k * T))
+  have hkt : k * T ≠ 0 := (mul_pos hk hT).ne'
+  refine ⟨fun E _ => ⟨ha E, congrArg (N * p₀ * ·) (ha E)⟩,
     ⟨fun x _ => (langevin_analytic x).analyticWithinAt, langevin_odd,
-      langevin_bounds, langevin_tendsto, langevin_cubic⟩, ?_⟩
-  have hkt : k * T ≠ 0 := ne_of_gt (mul_pos hk hT)
-  constructor
-  · rw [hP]
-    convert! scaled_langevin_cubic (N * p₀) (p₀ / (k * T)) using 1
+      langevin_bounds, langevin_tendsto, langevin_cubic⟩, ?_, ?_⟩
+  · convert! scaled_langevin_cubic (N * p₀) (p₀ / (k * T)) using 1
     funext E
     dsimp only
-    have heq : p₀ * E / (k * T) = p₀ / (k * T) * E := by ring
-    rw [heq]
+    rw [ha, mul_div_right_comm p₀]
     congr 1
     field_simp
-  · rw [hP]
-    convert! scaled_langevin_susceptibility (N * p₀) (p₀ / (k * T)) ε₀
-      (ne_of_gt hε) using 1
+  · convert! scaled_langevin_susceptibility (N * p₀) (p₀ / (k * T)) ε₀ hε.ne' using 1
     · funext E
       dsimp only
-      rw [show p₀ * E / (k * T) = p₀ / (k * T) * E by ring]
+      rw [ha, mul_div_right_comm p₀]
     · congr 1
       field_simp
 

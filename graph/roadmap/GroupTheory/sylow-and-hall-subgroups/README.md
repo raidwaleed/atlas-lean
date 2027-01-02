@@ -2,6 +2,9 @@
 
 Sylow theory and its generalization to sets of primes: Hall π-subgroups, the classes E_π, C_π and D_π, pronormality and intersections of Hall subgroups, groups whose maximal subgroups are Hall; questions on supplements of Sylow maximal subgroups forcing solubility go to Soluble and supersoluble finite groups.
 
+Mathematics Subject Classification (MSC2020): 20D20.
+
+- [Fusion, transfer and normal complements in finite groups: core results](fusion-transfer-and-normal-core-results.md)
 - [Applications of the Sylow theorems](applications-of-the-sylow-theorems/README.md)
 - [Characteristic subgroups normal in S4-free groups](characteristic-subgroups-normal-in-s4-free-group/README.md)
 - [Coverings of Sylow subgroups by their conjugates](coverings-of-sylow-subgroups-by-their-conjugates/README.md)

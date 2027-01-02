@@ -1,9 +1,9 @@
 # Fair firing sequences of Petri nets
 
-Let $P$ and $T$ be the finite sets of places and transitions of a marked Petri net.
+Let $P$ and $T$ be the finite sets of places and transitions, not both empty, of a
+marked [Petri net](../../../../place-transition-petri-nets.md).
 Write $w(p,t)$ and $w(t,p)$ for the input and output weights at $p\in P$ of
-$t\in T$, with zero for a missing arc. In an ordinary net every present arc
-has weight one. A marking $M:P\to\mathbb N$ enables $t$
+$t\in T$, with zero for a missing arc. A marking $M:P\to\mathbb N$ enables $t$
 if $M(p)\ge w(p,t)$ for all $p$. Firing an enabled $t$ gives the marking
 $M'(p)=M(p)-w(p,t)+w(t,p)$.
 
@@ -12,22 +12,15 @@ each $t_n$ is enabled at $M_n$ and its firing gives $M_{n+1}$. The sequence is
 *fair* if, for each $t\in T$, infinitely many indices $n$ with $t$ enabled at
 $M_n$ imply infinitely many indices $m$ with $t_m=t$.
 
-For a family $\mathcal F$ of subsets of $T$, *fairness with respect to*
-$\mathcal F$ requires the following for each $A\in\mathcal F$: if some member
-of $A$ is enabled at infinitely many positions, some member of $A$, not
-necessarily the same one, fires infinitely often.
+## Remarks
 
-The non-termination problem for either condition asks whether the given net
-admits an infinite firing sequence satisfying it. In the family version the
-input also specifies $\mathcal F$.
+The source's claims beyond the statement above. In an ordinary net every present arc has weight one.
 
-## Depends on
+## Related topics
 
-- [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
-
-## Proof depends on
-
-None.
+- [Fairness of firing sequences with respect to a family of transition sets](fairness-with-respect-to-a-family.md)
+- [Fair non-termination problem for Petri nets](fair-non-termination-problem.md)
+- [Non-termination problem for fairness with respect to a family](family-fair-non-termination-problem.md)
 
 ## Sources
 

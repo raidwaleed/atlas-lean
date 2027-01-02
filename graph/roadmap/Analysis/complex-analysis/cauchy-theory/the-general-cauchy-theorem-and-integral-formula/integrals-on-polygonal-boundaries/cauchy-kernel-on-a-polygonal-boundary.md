@@ -20,7 +20,7 @@ The second case includes points in holes of $X$; there is no asserted value on a
 ## Proof depends on
 
 - [Boundary integral as a sum over triangles](boundary-integral-as-a-sum-over-triangles.md)
-- [Argument principle on a piecewise-smooth Jordan contour](../../isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 
 ## Expansion
 

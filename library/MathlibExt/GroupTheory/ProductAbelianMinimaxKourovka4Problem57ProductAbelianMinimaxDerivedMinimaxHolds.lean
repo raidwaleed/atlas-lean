@@ -25,6 +25,7 @@ import Mathlib.Algebra.Group.Subgroup.Order
 import Mathlib.Algebra.Group.Subgroup.Pointwise
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Ring
+import MathlibExt.GroupTheory.ProductLocallyCyclicTorsionFreeKourovka2Problem70
 
 /-!
 # The derived subgroup of a product of two abelian minimax groups
@@ -51,149 +52,7 @@ namespace MathlibExt.GroupTheory.ProductAbelianMinimaxKourovka4Problem57Wanted
 
 section Helpers
 
-open scoped commutatorElement
-
 variable {G : Type} [Group G]
-
-/-- Swap the order of a factorization by inverting. -/
-private lemma factor_swap {X Y : Subgroup G} (hfac : ∀ g : G, ∃ x ∈ X, ∃ y ∈ Y, g = x * y)
-    (g : G) : ∃ y ∈ Y, ∃ x ∈ X, g = y * x := by
-  obtain ⟨x, hx, y, hy, h⟩ := hfac g⁻¹
-  refine ⟨y⁻¹, Y.inv_mem hy, x⁻¹, X.inv_mem hx, ?_⟩
-  rw [← mul_inv_rev, ← h, inv_inv]
-
-/-- Conjugating `⁅a, b⁆` by an element of `X` (Itô's computation). -/
-private lemma conj_left {X : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
-    {a a₁ b b₂ a₂ : G} (ha : a ∈ X) (ha₁ : a₁ ∈ X) (ha₂ : a₂ ∈ X)
-    (h : a₁ * b * a₁⁻¹ = b₂ * a₂) : a₁ * ⁅a, b⁆ * a₁⁻¹ = ⁅a, b₂⁆ := by
-  have e1 : a₁ * ⁅a, b⁆ * a₁⁻¹ = ⁅a₁ * a * a₁⁻¹, a₁ * b * a₁⁻¹⁆ := by
-    simp only [commutatorElement_def]; group
-  have e2 : a₁ * a * a₁⁻¹ = a := by rw [hXc a₁ ha₁ a ha, mul_inv_cancel_right]
-  have e3 : ⁅a, b₂ * a₂⁆ = ⁅a, b₂⁆ * (b₂ * ⁅a, a₂⁆ * b₂⁻¹) := by
-    simp only [commutatorElement_def]; group
-  rw [e1, e2, h, e3, commutatorElement_eq_one_iff_mul_comm.mpr (hXc a ha a₂ ha₂)]
-  group
-
-/-- Conjugating `⁅a, b⁆` by an element of `Y` (Itô's computation). -/
-private lemma conj_right {Y : Subgroup G} (hYc : ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y)
-    {a b b₁ a₃ b₃ : G} (hb : b ∈ Y) (hb₁ : b₁ ∈ Y) (hb₃ : b₃ ∈ Y)
-    (h : b₁ * a * b₁⁻¹ = a₃ * b₃) : b₁ * ⁅a, b⁆ * b₁⁻¹ = ⁅a₃, b⁆ := by
-  have e1 : b₁ * ⁅a, b⁆ * b₁⁻¹ = ⁅b₁ * a * b₁⁻¹, b₁ * b * b₁⁻¹⁆ := by
-    simp only [commutatorElement_def]; group
-  have e2 : b₁ * b * b₁⁻¹ = b := by rw [hYc b₁ hb₁ b hb, mul_inv_cancel_right]
-  have e3 : ⁅a₃ * b₃, b⁆ = (a₃ * ⁅b₃, b⁆ * a₃⁻¹) * ⁅a₃, b⁆ := by
-    simp only [commutatorElement_def]; group
-  rw [e1, e2, h, e3, commutatorElement_eq_one_iff_mul_comm.mpr (hYc b₃ hb₃ b hb)]
-  group
-
-/-- Itô's theorem: if `G = XY` with `X` and `Y` abelian, then the commutators `⁅a, b⁆`
-(`a ∈ X`, `b ∈ Y`) generate a normal abelian subgroup containing the derived subgroup; in
-particular the derived subgroup of `G` is abelian. -/
-private lemma ito {X Y : Subgroup G} (hXc : ∀ x ∈ X, ∀ x' ∈ X, x * x' = x' * x)
-    (hYc : ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y) (hfac : ∀ g : G, ∃ x ∈ X, ∃ y ∈ Y, g = x * y) :
-    ∀ u ∈ commutator G, ∀ v ∈ commutator G, u * v = v * u := by
-  set S : Set G := {c | ∃ a ∈ X, ∃ b ∈ Y, c = ⁅a, b⁆}
-  -- `S` is closed under conjugation by `X` and by `Y`
-  have hconjX : ∀ a₁ ∈ X, ∀ c ∈ S, a₁ * c * a₁⁻¹ ∈ S := by
-    rintro a₁ ha₁ _ ⟨a, ha, b, hb, rfl⟩
-    obtain ⟨b₂, hb₂, a₂, ha₂, h⟩ := factor_swap hfac (a₁ * b * a₁⁻¹)
-    exact ⟨a, ha, b₂, hb₂, conj_left hXc ha ha₁ ha₂ h⟩
-  have hconjY : ∀ b₁ ∈ Y, ∀ c ∈ S, b₁ * c * b₁⁻¹ ∈ S := by
-    rintro b₁ hb₁ _ ⟨a, ha, b, hb, rfl⟩
-    obtain ⟨a₃, ha₃, b₃, hb₃, h⟩ := hfac (b₁ * a * b₁⁻¹)
-    exact ⟨a₃, ha₃, b, hb, conj_right hYc hb hb₁ hb₃ h⟩
-  have hconj : ∀ g : G, ∀ c ∈ S, g * c * g⁻¹ ∈ S := by
-    intro g c hc
-    obtain ⟨x, hx, y, hy, rfl⟩ := hfac g
-    have := hconjX x hx _ (hconjY y hy c hc)
-    simpa [mul_assoc] using this
-  -- elements of `S` commute pairwise
-  have hcomm' : ∀ c ∈ S, ∀ a₁ ∈ X, ∀ b₁ ∈ Y, c * ⁅a₁⁻¹, b₁⁻¹⁆ = ⁅a₁⁻¹, b₁⁻¹⁆ * c := by
-    rintro _ ⟨a, ha, b, hb, rfl⟩ a₁ ha₁ b₁ hb₁
-    obtain ⟨b₂, hb₂, a₂, ha₂, h₂⟩ := factor_swap hfac (a₁ * b * a₁⁻¹)
-    obtain ⟨a₃, ha₃, b₃, hb₃, h₃⟩ := hfac (b₁ * a * b₁⁻¹)
-    have k1 : a₁ * (b₁ * ⁅a, b⁆ * b₁⁻¹) * a₁⁻¹ = ⁅a₃, b₂⁆ := by
-      rw [conj_right hYc hb hb₁ hb₃ h₃, conj_left hXc ha₃ ha₁ ha₂ h₂]
-    have k2 : b₁ * (a₁ * ⁅a, b⁆ * a₁⁻¹) * b₁⁻¹ = ⁅a₃, b₂⁆ := by
-      rw [conj_left hXc ha ha₁ ha₂ h₂, conj_right hYc hb₂ hb₁ hb₃ h₃]
-    have k3 : (a₁ * b₁) * ⁅a, b⁆ * (a₁ * b₁)⁻¹ = (b₁ * a₁) * ⁅a, b⁆ * (b₁ * a₁)⁻¹ := by
-      rw [← mul_assoc] at k1 k2
-      simp only [mul_inv_rev, mul_assoc] at k1 k2 ⊢
-      rw [k1, k2]
-    rw [commutatorElement_def a₁⁻¹ b₁⁻¹, inv_inv, inv_inv]
-    have k4 : ⁅a, b⁆ * (a₁⁻¹ * b₁⁻¹ * a₁ * b₁) * ((a₁ * b₁)⁻¹ * (b₁ * a₁)) =
-        a₁⁻¹ * b₁⁻¹ * a₁ * b₁ * ⁅a, b⁆ * ((a₁ * b₁)⁻¹ * (b₁ * a₁)) := by
-      have : (b₁ * a₁)⁻¹ * ((a₁ * b₁) * ⁅a, b⁆ * (a₁ * b₁)⁻¹) * (b₁ * a₁) = ⁅a, b⁆ := by
-        rw [k3]; group
-      calc ⁅a, b⁆ * (a₁⁻¹ * b₁⁻¹ * a₁ * b₁) * ((a₁ * b₁)⁻¹ * (b₁ * a₁))
-          = ⁅a, b⁆ := by group
-        _ = (b₁ * a₁)⁻¹ * ((a₁ * b₁) * ⁅a, b⁆ * (a₁ * b₁)⁻¹) * (b₁ * a₁) := this.symm
-        _ = a₁⁻¹ * b₁⁻¹ * a₁ * b₁ * ⁅a, b⁆ * ((a₁ * b₁)⁻¹ * (b₁ * a₁)) := by group
-    exact mul_right_cancel k4
-  have hcomm : ∀ c ∈ S, ∀ c' ∈ S, c * c' = c' * c := by
-    rintro c hc _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩
-    simpa using hcomm' c hc a₁⁻¹ (X.inv_mem ha₁) b₁⁻¹ (Y.inv_mem hb₁)
-  -- The closure of `S`
-  set N := Subgroup.closure S with hN
-  have hNn : N.Normal := by
-    refine ⟨fun n hn g => ?_⟩
-    induction hn using Subgroup.closure_induction with
-    | mem c hc => exact Subgroup.subset_closure (hconj g c hc)
-    | one => simp
-    | mul x y _ _ hx hy =>
-      have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-      rw [this]; exact N.mul_mem hx hy
-    | inv x _ hx =>
-      have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-      rw [this]; exact N.inv_mem hx
-  have hNS : ∀ n ∈ N, ∀ c ∈ S, n * c = c * n := by
-    intro n hn c hc
-    have : N ≤ Subgroup.centralizer {c} := by
-      rw [hN, Subgroup.closure_le]
-      intro c' hc'
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.mp hh]
-      exact hcomm c hc c' hc'
-    have := Subgroup.mem_centralizer_iff.mp (this hn) c rfl
-    exact this.symm
-  have hNc : ∀ n ∈ N, ∀ m ∈ N, n * m = m * n := by
-    intro n hn m hm
-    have : N ≤ Subgroup.centralizer {n} := by
-      rw [hN, Subgroup.closure_le]
-      intro c hc
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff.mp hh]
-      exact hNS n hn c hc
-    exact (Subgroup.mem_centralizer_iff.mp (this hm) n rfl)
-  -- the derived subgroup lies in `N`
-  have hle : commutator G ≤ N := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g _ h _
-    have hq : ∀ a ∈ X, ∀ b ∈ Y, Commute (a : G ⧸ N) (b : G ⧸ N) := by
-      intro a ha b hb
-      have : ((⁅a, b⁆ : G) : G ⧸ N) = 1 :=
-        (QuotientGroup.eq_one_iff _).mpr (Subgroup.subset_closure ⟨a, ha, b, hb, rfl⟩)
-      change (QuotientGroup.mk' N) ⁅a, b⁆ = 1 at this
-      rw [map_commutatorElement] at this
-      exact commutatorElement_eq_one_iff_mul_comm.mp this
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hfac g
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hfac h
-    have hXq : Commute (a₁ : G ⧸ N) (a₂ : G ⧸ N) := by
-      change ((a₁ * a₂ : G) : G ⧸ N) = ((a₂ * a₁ : G) : G ⧸ N); rw [hXc a₁ ha₁ a₂ ha₂]
-    have hYq : Commute (b₁ : G ⧸ N) (b₂ : G ⧸ N) := by
-      change ((b₁ * b₂ : G) : G ⧸ N) = ((b₂ * b₁ : G) : G ⧸ N); rw [hYc b₁ hb₁ b₂ hb₂]
-    have hc : Commute ((a₁ * b₁ : G) : G ⧸ N) ((a₂ * b₂ : G) : G ⧸ N) := by
-      rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]
-      exact ((hXq.mul_right (hq a₁ ha₁ b₂ hb₂)).mul_left
-        ((hq a₂ ha₂ b₁ hb₁).symm.mul_right hYq))
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' N) ⁅_, _⁆ = 1
-    rw [map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr hc
-  intro u hu v hv
-  exact hNc u (hle hu) v (hle hv)
 
 private def ChainCondition {L : Type*} [PartialOrder L] (a b : L) : Prop :=
   WellFoundedGT (Set.Icc a b) ∨ WellFoundedLT (Set.Icc a b)
@@ -905,7 +764,7 @@ public theorem productAbelianMinimaxDerivedMinimax_holds :
     := by
       intro G _ A B h
       obtain ⟨hfac, hA, hB, hMA, hMB⟩ := h
-      have hD := ito hA hB hfac
+      have hD := ProductLocallyCyclicTorsionFreeKourovka2Problem70Wanted.ito hA hB hfac
       let D := commutator G
       let : CommGroup A := { (inferInstance : Group A) with
         mul_comm := fun a b => Subtype.ext (hA a a.2 b b.2) }

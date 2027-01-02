@@ -137,15 +137,15 @@ infectiousness.
 
 The proof does not use that `V t ≥ 0` on every day, nor that `F t = 0` before day `t₀`: no test
 before day `t₀` is positive since `V t = 0 ≤ L` there, and a sum of values `F t ≥ 0` over fewer days
-is never larger; both hypotheses are kept because the model assumes them.
+is never larger (the cited model assumes both, though neither is needed here).
 
 Source: D. B. Larremore et al., *Test sensitivity is secondary to frequency and turnaround time for
 COVID-19 screening*, Science Advances 7 (2021), eabd5393, Materials and Methods, “Testing,
 isolation, and sample-to-answer turnaround times”, and Results, Fig. 1C,
 https://doi.org/10.1126/sciadv.abd5393, for the model. -/
 theorem antitoneOn_removedFraction_isolationDay {V F : ℤ → ℝ} {t₀ : ℤ}
-    (_hV_nonneg : ∀ t, 0 ≤ V t) (hV : ∀ t < t₀, V t = 0) (hF : ∀ t, 0 ≤ F t)
-    (_hF_before : ∀ t < t₀, F t = 0) (hpos : 0 < ∑' t, F t) {D : ℕ} (φ : Fin D) (T : ℕ)
+    (hV : ∀ t < t₀, V t = 0) (hF : ∀ t, 0 ≤ F t)
+    (hpos : 0 < ∑' t, F t) {D : ℕ} (φ : Fin D) (T : ℕ)
     (ts : WithTop ℤ) :
     AntitoneOn (fun L => removedFraction F (isolationDay V φ L T ts)) (Ici 0) := by
   intro L hL L' hL' hLL'

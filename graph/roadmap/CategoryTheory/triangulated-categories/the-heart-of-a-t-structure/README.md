@@ -12,4 +12,4 @@ In the standard t-structure on a derived category, an object concentrated in deg
 
 ## In Mathlib
 
-- [An abelianness criterion for an additive subcategory of a triangulated category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Triangulated/TStructure/AbelianSubcategory.lean#L297 "CategoryTheory.Triangulated.AbelianSubcategory.abelian")
+- [An abelianness criterion for an additive subcategory of a triangulated category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Triangulated/TStructure/AbelianSubcategory.lean#L296 "CategoryTheory.Triangulated.AbelianSubcategory.abelian")

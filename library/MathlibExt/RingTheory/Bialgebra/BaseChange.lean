@@ -86,8 +86,6 @@ def cancelBaseChange : T ⊗[S] (S ⊗[R] A) ≃ₐc[T] T ⊗[R] A :=
   (BialgEquiv.ofAlgEquiv
     (AlgEquiv.ofLinearEquiv
       (TensorProduct.AlgebraTensorModule.cancelBaseChange R S T T A).symm
-      (by simp only [Algebra.TensorProduct.one_def,
-        TensorProduct.AlgebraTensorModule.cancelBaseChange_symm_tmul])
       (LinearMap.map_mul_of_map_mul_tmul
         (f := (TensorProduct.AlgebraTensorModule.cancelBaseChange R S T T A).symm.toLinearMap)
         (fun t t' a a' => by

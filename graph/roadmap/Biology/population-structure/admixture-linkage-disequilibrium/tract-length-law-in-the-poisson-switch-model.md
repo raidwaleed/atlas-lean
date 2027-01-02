@@ -16,6 +16,37 @@ $\lambda_A^2\ell e^{-\lambda_A\ell}$ for $\ell>0$, namely
 $\operatorname{Gamma}(2,\text{rate }\lambda_A)$.
 Its mean is $2/\lambda_A$, twice the count-sampled mean.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Starting at an $A$-tract entry, the number $K$ of candidate segments until
+a $B$ label has law $\mathbb P(K=k)=\alpha^{k-1}(1-\alpha)$.
+The segment lengths are independent rate-$T$ exponentials. Their sum has
+Laplace transform, for $s\ge0$,
+
+$$\sum_{k\ge1}(1-\alpha)\alpha^{k-1}
+ \left(\frac{T}{T+s}\right)^k
+ =\frac{(1-\alpha)T}{(1-\alpha)T+s},$$
+
+Or, directly, the first retained $B$ mark occurs with rate $(1-\alpha)T$.
+Stationary $B\to A$ flux is $(1-\alpha)\alpha T$.
+A position weights tracts in proportion to length, turning the density
+$\lambda_Ae^{-\lambda_A\ell}$ into
+$\ell\lambda_Ae^{-\lambda_A\ell}/\mathbb E L_A
+=\lambda_A^2\ell e^{-\lambda_A\ell}$.
+Equivalently, conditional on label $A$ at zero, the backward and forward
+distances to the tract endpoints are independent rate-$\lambda_A$
+exponentials in the stationary two-state reversible chain.
+
+The number of $A$ tracts intersecting a window of length $L$ has mean
+$\alpha+L\alpha(1-\alpha)T$; this includes a possible left-edge tract,
+whereas the start-count intensity does not. Finite-window censored lengths
+need not have the untruncated exponential law. As $\alpha\to1$, the
+$A$-tract mean diverges. At $\alpha=1$ the whole line is one unbounded
+$A$ tract; an exponential law with rate zero is not a probability law.
+At $\alpha=0$ there are no $A$ tracts to sample.
+
 ## Depends on
 
 - [Stationary Poisson-relabeling ancestry model](poisson-switch-markov-model-of-local-ancestry-al.md): rate-$T$ candidate points and independent interval labels.

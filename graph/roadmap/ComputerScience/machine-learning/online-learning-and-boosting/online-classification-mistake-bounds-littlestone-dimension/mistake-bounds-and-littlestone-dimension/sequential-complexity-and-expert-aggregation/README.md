@@ -12,10 +12,15 @@ Characterizations and algorithms for sequential prediction beyond binary mistake
 - [Sequential fat-shattering and learnability under absolute loss](sequential-fat-shattering-and-absolute-loss.md)
 - [Vovk's aggregating algorithm achieves ln N regret for mixable losses](aggregating-algorithm-for-mixable-losses.md)
 - [The aggregating algorithm's loss bound with a nonuniform prior](aggregating-algorithm-prior-bound.md)
+- [Fixed-Share transition weights](fixed-share-transition-weights.md)
 - [The Fixed-Share Markov prior on expert sequences](fixed-share-markov-prior.md)
 - [Fixed-Share weights are marginals of exponential weights on sequences](fixed-share-sequence-weights.md)
 - [Prior mass of an expert sequence under Fixed-Share](fixed-share-sequence-probability.md)
+- [Lower bound for the prior mass of an expert sequence under Fixed-Share](fixed-share-sequence-probability-lower-bound.md)
+- [The Fixed-Share penalty of an expert sequence with a given number of switches](fixed-share-penalty.md)
 - [Tuning the Fixed-Share penalty to the number of switches](fixed-share-rate-tuning.md)
+- [Value of the Fixed-Share penalty at the tuned share rate](fixed-share-penalty-at-the-tuned-rate.md)
+- [Upper bound for the Fixed-Share penalty at the tuned share rate](fixed-share-penalty-upper-bound.md)
 - [Tracking the best expert with fixed share](tracking-the-best-expert-with-fixed-share.md)
 
 ## Related topics

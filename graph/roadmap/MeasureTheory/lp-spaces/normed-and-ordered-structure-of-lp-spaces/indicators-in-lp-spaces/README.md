@@ -13,4 +13,4 @@ One description removes values of the function; the other removes mass from the 
 
 ## In Mathlib
 
-- [`MeasureTheory.indicatorConstLp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSpace/Indicator.lean#L107 "MeasureTheory.indicatorConstLp"): a constant on a measurable set of finite mass as an Lp element.
+- [`MeasureTheory.indicatorConstLp`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/LpSpace/Indicator.lean#L110 "MeasureTheory.indicatorConstLp"): a constant on a measurable set of finite mass as an Lp element.

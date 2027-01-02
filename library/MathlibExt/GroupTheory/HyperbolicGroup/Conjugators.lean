@@ -13,8 +13,8 @@ public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import MathlibExt.GroupTheory.HyperbolicGroup
 import Mathlib.Analysis.Normed.Group.Uniform
 import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Set.Card
-import Mathlib.GroupTheory.Schreier
+public import Mathlib.Data.Set.Card
+public import Mathlib.GroupTheory.Schreier
 import Mathlib.GroupTheory.Transfer
 import Mathlib.Topology.MetricSpace.IsometricSMul
 import MathlibExt.GroupTheory.GroupGrowthGenerators
@@ -149,7 +149,7 @@ variable {G : Type*} [Group G]
 
 /-- A bound on the size of a subset of a group from the values taken by a function on it and
 from a set containing each difference of two elements with equal values. -/
-private theorem encard_le_mul_of_fibres {α : Type*} {A B : Set G} {C : Set α} (f : G → α)
+public theorem encard_le_mul_of_fibres {α : Type*} {A B : Set G} {C : Set α} (f : G → α)
     (hC : MapsTo f A C) (hB : ∀ x ∈ A, ∀ y ∈ A, f x = f y → x⁻¹ * y ∈ B) :
     A.encard ≤ C.encard * B.encard := by
   classical
@@ -165,7 +165,7 @@ private theorem encard_le_mul_of_fibres {α : Type*} {A B : Set G} {C : Set α} 
     exact mul_left_cancel h₂
 
 /-- If two elements have the same commutator with `g`, then their difference commutes with `g`. -/
-private theorem commute_inv_mul_of_commutator_eq {a b g : G}
+public theorem commute_inv_mul_of_commutator_eq {a b g : G}
     (h : a * g * a⁻¹ * g⁻¹ = b * g * b⁻¹ * g⁻¹) : Commute (a⁻¹ * b) g := by
   have h' := mul_right_cancel h
   change a⁻¹ * b * g = g * (a⁻¹ * b)
@@ -176,7 +176,7 @@ private theorem commute_inv_mul_of_commutator_eq {a b g : G}
 end
 
 /-- Order the two indices supplied by the pigeonhole principle. -/
-private theorem collision {Y : Type*} [Finite Y] {N : ℕ} (h : Nat.card Y = N)
+public theorem collision {Y : Type*} [Finite Y] {N : ℕ} (h : Nat.card Y = N)
     (f : Fin (N + 1) → Y) : ∃ i j, i < j ∧ f i = f j := by
   let _ := Fintype.ofFinite Y
   obtain ⟨i, j, hij, he⟩ := Fintype.exists_ne_map_eq_of_card_lt f (by
@@ -382,7 +382,7 @@ end LinearBound
 
 /-- If every family of `n + 1` elements from a set has a repetition, the set has at most `n`
 elements. -/
-private theorem encard_le_of_collisions {α : Type*} {A : Set α} {n : ℕ}
+public theorem encard_le_of_collisions {α : Type*} {A : Set α} {n : ℕ}
     (h : ∀ f : Fin (n + 1) → α, (∀ i, f i ∈ A) → ∃ i j, i ≠ j ∧ f i = f j) :
     A.encard ≤ n := by
   by_contra! ht
@@ -580,7 +580,7 @@ variable {G : Type*} [Group G]
 
 /-- In a group with finitely many commutator values, the factorial of their number is a common
 positive exponent taking all elements into the center. -/
-private theorem commute_factorial [Finite (commutatorSet G)] (a b : G) :
+public theorem commute_factorial [Finite (commutatorSet G)] (a b : G) :
     Commute (a ^ (Nat.card (commutatorSet G)).factorial) b := by
   let N := Nat.card (commutatorSet G)
   let F : Fin (N + 1) → commutatorSet G := fun i => ⟨⁅a ^ i.val, b⁆, _, _, rfl⟩
@@ -724,7 +724,7 @@ private theorem finite_subgroup_bound (h : IsDeltaHyperbolic Γ δ) (hch : HasUn
   · intro a _ b _ he; simpa using he
 
 /-- Uniform torsion and growth conditions for centralizers. -/
-private structure CentralBounds (G : Type*) [Group G] (B : ℕ) : Prop where
+public structure CentralBounds (G : Type*) [Group G] (B : ℕ) : Prop where
   /-- A finite subgroup has at most `B` elements. -/
   small : ∀ A : Subgroup G, (A : Set G).Finite → (A : Set G).encard ≤ B
   /-- Torsion in any subgroup with infinite centralizer has at most `B` elements. -/
@@ -736,7 +736,7 @@ private structure CentralBounds (G : Type*) [Group G] (B : ℕ) : Prop where
     ∀ a : A, ¬ IsOfFinOrder a → (Subgroup.zpowers a).FiniteIndex
 
 /-- A hyperbolic group admits uniform centralizer bounds. -/
-private theorem exists_centralBounds {G ι : Type*} [Group G] [Finite ι] {P : Group.Generators G ι}
+public theorem exists_centralBounds {G ι : Type*} [Group G] [Finite ι] {P : Group.Generators G ι}
     (h : @IsDeltaHyperbolic G P.normedGroup.toPseudoMetricSpace δ) : ∃ B, CentralBounds G B := by
   let _ := P.normedGroup
   have hf : ∀ R : ℝ, {g : G | ‖g‖ ≤ R}.Finite := by
@@ -771,14 +771,16 @@ private theorem lifted_torsion {L : Subgroup G} (a : L) :
 
 /-- Under the centralizer bounds with constant `B`, any `B + 1` distinct elements generate an
 infinite group. -/
-private theorem CentralBounds.infinite_closure (h : CentralBounds G B) {x : Fin (B + 1) → G}
+public theorem CentralBounds.infinite_closure (h : CentralBounds G B) {x : Fin (B + 1) → G}
     (hi : Function.Injective x) : (Subgroup.closure (range x) : Set G).Infinite := by
   intro hf
   have ht := ((Set.le_encard_iff_exists_fin_injective _ (B + 1)).mpr
     ⟨x, fun i => Subgroup.subset_closure (mem_range_self i), hi⟩).trans (h.small _ hf)
   exact Nat.not_succ_le_self _ (ENat.natCast_le_natCast.mp ht)
 
-private theorem CentralBounds.exists_infinite_order (h : CentralBounds G B) {A : Subgroup G}
+/-- Under `CentralBounds`, an infinite subgroup with infinite centralizer has a member of
+infinite order. -/
+public theorem CentralBounds.exists_infinite_order (h : CentralBounds G B) {A : Subgroup G}
     (ha : (A : Set G).Infinite) (hc : (Subgroup.centralizer (A : Set G) : Set G).Infinite) :
     ∃ a ∈ A, ¬ IsOfFinOrder a := by
   by_contra! hh
@@ -798,7 +800,7 @@ private theorem CentralBounds.cyclic_index (h : CentralBounds G B) {a : G}
   h.index _ (infinite_double_centralizer ha) _ (fun ht => ha ((lifted_torsion _).mp ht))
 
 /-- Bound the index of the centre of an infinite-order centralizer. -/
-private theorem CentralBounds.central_index (h : CentralBounds G B) {a : G}
+public theorem CentralBounds.central_index (h : CentralBounds G B) {a : G}
     (ha : ¬ IsOfFinOrder a) :
     (Set.univ : Set (Subgroup.centralizer {a} ⧸ Subgroup.center (Subgroup.centralizer {a}))).encard
       ≤ ↑(B * B.factorial) := by
@@ -813,7 +815,7 @@ private theorem CentralBounds.central_index (h : CentralBounds G B) {a : G}
       (fun g hg => ⟨g.2, (lifted_torsion g).mp hg⟩) C.subtype_injective.injOn
 
 /-- Commuting with the generators implies commuting with their closure. -/
-private theorem centralizes_closure {I : Type*} {x : I → G} {g : G} (h : ∀ i, Commute g (x i)) :
+public theorem centralizes_closure {I : Type*} {x : I → G} {g : G} (h : ∀ i, Commute g (x i)) :
     ∀ a ∈ Subgroup.closure (range x), Commute g a := by
   have h₀ : g ∈ Subgroup.centralizer (Subgroup.closure (range x) : Set G) := by
     rw [Subgroup.centralizer_closure, Subgroup.mem_centralizer_iff]

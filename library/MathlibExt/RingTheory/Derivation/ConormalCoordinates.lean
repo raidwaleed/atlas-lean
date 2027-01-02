@@ -52,15 +52,15 @@ algebra-valued derivation on a formally smooth source mapping onto the
 extension, provided the kernel is nilpotent. The lift agrees with the
 coordinate modulo the composite kernel on elements in that kernel. -/
 theorem lift_coordinate [Algebra.FormallySmooth k A] [Algebra.FormallySmooth k B]
-    (hf : Surjective f) (hg : Surjective g) (hn : IsNilpotent (RingHom.ker g))
-    (c : RingHom.ker g →+ B) (hc : ∀ (d : D) z, c (d • z) = g d * c z) :
+    (hf : Surjective f) (hg : Surjective g) (hn : IsNilpotent (RingHom.ker (RingHomClass.toRingHom g)))
+    (c : RingHom.ker (RingHomClass.toRingHom g) →+ B) (hc : ∀ (d : D) z, c (d • z) = g d * c z) :
     ∃ δ : Derivation k A A, ∀ a (ha : g (f a) = 0),
       g (f (δ a)) = c ⟨f a, ha⟩ := by
   let s := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id k B) g hg hn
   have hs (b : B) : g (s b) = b :=
     Algebra.FormallySmooth.liftOfSurjective_apply _ _ _ _ _
-  let e (a : A) : RingHom.ker g :=
-    ⟨f a - s (g (f a)), RingHom.mem_ker.mpr (by rw [map_sub, hs, sub_self])⟩
+  let e (a : A) : RingHom.ker (RingHomClass.toRingHom g) :=
+    ⟨f a - s (g (f a)), RingHom.mem_ker.mpr (by rw [map_sub, RingHom.coe_coe, hs, sub_self])⟩
   let := (g.comp f).toAlgebra
   let : IsScalarTower k A B := IsScalarTower.of_algebraMap_eq fun r =>
     ((g.comp f).commutes r).symm
@@ -126,9 +126,9 @@ finite family in the composite kernel with dual coordinates on the extension
 kernel is weakly regular in every injective order. -/
 theorem isWeaklyRegular_of_coordinates [CharZero k] [IsNoetherianRing A]
     [IsLocalRing A] [Nontrivial B] [Algebra.FormallySmooth k A] [Algebra.FormallySmooth k B]
-    (hf : Surjective f) (hg : Surjective g) (hn : IsNilpotent (RingHom.ker g))
+    (hf : Surjective f) (hg : Surjective g) (hn : IsNilpotent (RingHom.ker (RingHomClass.toRingHom g)))
     (hv : ∀ j, g (f (v j)) = 0)
-    (c : ι → RingHom.ker g →+ B) (hc : ∀ i (d : D) z, c i (d • z) = g d * c i z)
+    (c : ι → RingHom.ker (RingHomClass.toRingHom g) →+ B) (hc : ∀ i (d : D) z, c i (d • z) = g d * c i z)
     (hd : ∀ i j, c i ⟨f (v j), hv j⟩ = if i = j then 1 else 0)
     {n : ℕ} (e : Fin n → ι) (he : Injective e) :
     RingTheory.Sequence.IsWeaklyRegular A (List.ofFn fun j => v (e j)) := by

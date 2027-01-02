@@ -207,48 +207,37 @@ private lemma who_arc (g : D) (i : Bool) (t : I) :
   · subst t; rw [arc1]; norm_num [who, node]
   · rw [arc, dite_eq_right h, dite_eq_right k]; rfl
 
+private lemma isOpen_of_arcs {s} (h : ∀ g i, IsOpen (arc c g i ⁻¹' s)) : IsOpen s :=
+  (gluing c).isOpen_preimage.mp (isOpen_sigma_iff.mpr fun e ↦ h e.1 e.2)
+
 private lemma star_open (v : D) : IsOpen {z : Space c | who c z = some v} := by
-  classical
-  apply (gluing c).isOpen_preimage.mp; apply isOpen_sigma_iff.mpr; rintro ⟨g, i⟩
-  let A : Set I := if g = v then {t | t.val < 1 / 3} else ∅
-  let B : Set I := if g * c i = v then {t | 2 / 3 < t.val} else ∅
-  have ha : IsOpen A := by
-    unfold A; split_ifs
-    · exact isOpen_lt continuous_subtype_val continuous_const
-    · exact isOpen_empty
-  have hb : IsOpen B := by
-    unfold B; split_ifs
-    · exact isOpen_lt continuous_const continuous_subtype_val
-    · exact isOpen_empty
-  convert ha.union hb using 1; ext t; change (who c (arc c g i t) = some v) ↔ _
-  rw [who_arc]; by_cases lo : t.val < 1 / 3
-  · have hi : ¬2 / 3 < t.val := by linarith
-    simp_all [A, B]
-  · by_cases hi : 2 / 3 < t.val <;> simp_all [A, B] <;>
-      simp [not_lt.mpr lo, and_comm]
+  apply isOpen_of_arcs c; intro g i
+  have lo : IsOpen {t : I | t.val < 1 / 3} := isOpen_Iio.preimage continuous_subtype_val
+  have hi : IsOpen {t : I | 2 / 3 < t.val} := isOpen_Ioi.preimage continuous_subtype_val
+  convert ((isOpen_const (p := g = v)).inter lo).union
+    ((isOpen_const (p := g * c i = v)).inter hi) using 1
+  ext t
+  simp only [mem_preimage, mem_ofPred_eq, who_arc, mem_union, mem_inter_iff]
+  by_cases h : t.val < 1 / 3
+  · have k : ¬2 / 3 < t.val := by linarith
+    simp [-one_div, h, k]
+  · by_cases k : 2 / 3 < t.val <;> simp [-one_div, h, k]
 
 private def face (e : D × Bool) : Set (Space c) :=
   {z | ∃ t : Inside, z = inside c e.1 e.2 t}
 
 private lemma face_open (e : D × Bool) : IsOpen (face c e) := by
-  apply (gluing c).isOpen_preimage.mp; apply isOpen_sigma_iff.mpr; intro f
-  by_cases h : f = e
-  · subst f; convert isOpen_Ioo (a := (0 : I)) (b := 1) using 1; ext t
-    change (∃ u, arc c e.1 e.2 t = inside c e.1 e.2 u) ↔ _; by_cases ht : t = 0
-    · subst t; rw [arc0]; simp [node, inside]
-    by_cases ht' : t = 1
-    · subst t; rw [arc1]; simp [node, inside]
-    · have hI : t ∈ Ioo (0 : I) 1 :=
-        ⟨unitInterval.pos_iff_ne_zero.mpr ht, unitInterval.lt_one_iff_ne_one.mpr ht'⟩
-      exact ⟨fun _ ↦ hI, fun _ ↦ ⟨⟨t, hI⟩, arcInterior c e.1 e.2 ⟨t, hI⟩⟩⟩
-  · convert isOpen_empty (X := I) using 1; ext t
-    change (∃ u, arc c f.1 f.2 t = inside c e.1 e.2 u) ↔ False; constructor
-    · rintro ⟨u, eq⟩; unfold arc at eq
-      split_ifs at eq <;>
-        first
-        | contradiction
-        | exact h (congrArg Prod.fst (Sum.inr.inj eq))
-    · exact False.elim
+  apply isOpen_of_arcs c; intro g i
+  convert (isOpen_const (p := (g, i) = e)).inter (isOpen_Ioo (a := (0 : I)) (b := 1)) using 1
+  ext t
+  simp only [mem_preimage, face, mem_ofPred_eq, mem_inter_iff, mem_Ioo,
+    unitInterval.pos_iff_ne_zero, unitInterval.lt_one_iff_ne_one]
+  unfold arc
+  split_ifs with ht ht'
+  · simp [node, inside, ht]
+  · simp [node, inside, ht']
+  · exact ⟨fun ⟨_, h⟩ ↦ ⟨congrArg Prod.fst (Sum.inr.inj h), ht, ht'⟩,
+      fun ⟨rfl, _⟩ ↦ ⟨_, rfl⟩⟩
 
 lemma regular : IsQuotientCoveringMap (project c) D where
   __ := projectQ c
@@ -276,7 +265,9 @@ lemma regular : IsQuotientCoveringMap (project c) D where
 
 end Drawing
 
--- The shared marking reads the inverse of a positively oriented petal.
+-- The shared marking reads the inverse of a positively oriented petal: the homomorphism records
+-- words in multiplication order, so a positive letter uses the reverse petal, and reading its
+-- inverse traverses the positive edge.
 private lemma mark_of (i : Bool) : marking (FreeGroup.of i) = (positive i)⁻¹ :=
   roseWords_of i
 
@@ -306,11 +297,9 @@ private def track :=
   (fibreLabels c).symm.permCongrHom.toMonoidHom.comp
     ((regular c).isCoveringMap.monodromyPerm hub)
 
-private def rightMul : D →* Equiv.Perm D where
-  toFun g := Equiv.mulRight g⁻¹
-  map_one' := by ext h; change h * (1 : D)⁻¹ = h; simp
-  map_mul' g
-    h := by ext k; change k * (g * h)⁻¹ = (k * h⁻¹) * g⁻¹; rw [mul_inv_rev, mul_assoc]
+private def rightMul : D →* Equiv.Perm D :=
+  MonoidHom.mk' (fun g ↦ Equiv.mulRight g⁻¹) fun g h ↦ by
+    ext k; change k * (g * h)⁻¹ = (k * h⁻¹) * g⁻¹; rw [mul_inv_rev, mul_assoc]
 
 private lemma track_pos (i : Bool) (g : D) : track c (positive i) g = g * c i := by
   change
@@ -334,6 +323,15 @@ lemma endpoint (w : Word) (g : D) :
 
 end Drawing
 
+/- Injectivity of `marking` also follows from `Drawing.endpoint` alone, without van Kampen's
+theorem: distinct rose words act differently on the covering labelled by the free group itself.
+Label the covering by `c = FreeGroup.of` and start at `1`. The lift of `c` is the identity, since
+the two homomorphisms agree on the generators, so `marking u` ends at the point labelled `u⁻¹`.
+If `marking u = marking v`, the two end points agree; `Drawing.fibreLabels` is injective, so
+`u⁻¹ = v⁻¹` and `u = v`. The tests check this proof. -/
+
+-- The proof behind `roseWords` cuts one petal away from the hub in each of two patches. Its signed
+-- argument contracts the cut petal, which leaves powers of the uncut one.
 private lemma marking_surj : Surjective marking := roseWords.surjective
 
 abbrev Total :=
@@ -393,15 +391,9 @@ instance pathConnected : PathConnectedSpace Total := by
 
 private def shift : GroupWord →* deck projection := by
   letI := quotient_cover.toContinuousConstSMul
-  refine
-    {
-      toFun := fun g ↦
-        ⟨Homeomorph.smul g, funext fun z ↦ quotient_cover.map_smul g (e := z)⟩,
-      map_one' := ?_, map_mul' := ?_ }
-  · apply Subtype.ext; apply Homeomorph.ext; intro z; change (1 : GroupWord) • z = z
-    exact one_smul _ z
-  · intro g h; apply Subtype.ext; apply Homeomorph.ext; intro z
-    change (g * h) • z = g • h • z; exact mul_smul ..
+  refine MonoidHom.mk' (fun g ↦
+    ⟨Homeomorph.smul g, funext fun z ↦ quotient_cover.map_smul g (e := z)⟩) ?_
+  exact fun g h ↦ Subtype.ext (Homeomorph.ext fun z ↦ mul_smul g h z)
 
 private lemma shift_vertex (g h : GroupWord) : shift g • vertex h = vertex (g * h) := rfl
 
@@ -483,15 +475,12 @@ theorem marked_subgroup (g : GroupWord) :
   rw [Set.image_singleton, map_pow, mark_of, pow_inv_normal]
 
 private lemma projected_inj (g : GroupWord) : Injective (projected g) := by
-  let f : C(Total, Rose) := ⟨projection, quotient_cover.continuous⟩
-  have go {z : Rose} (e : f (vertex g) = z) : Injective (FundamentalGroup.mapOfEq f e) := by
-    subst z; intro u v eq
-    rw [FundamentalGroup.mapOfEq_apply, FundamentalGroup.mapOfEq_apply] at eq
-    apply CategoryTheory.End.ext
-    apply quotient_cover.isCoveringMap.injective_path_homotopic_map (vertex g) (vertex g)
-    simpa only [Path.Homotopic.Quotient.cast_rfl_rfl] using
-      congrArg CategoryTheory.End.asHom eq
-  exact go rfl
+  intro u v eq
+  apply CategoryTheory.End.ext
+  apply quotient_cover.isCoveringMap.injective_path_homotopic_map (vertex g) (vertex g)
+  rw [projected, FundamentalGroup.mapOfEq_apply, FundamentalGroup.mapOfEq_apply] at eq
+  exact (Path.Homotopic.Quotient.cast_rfl_rfl _).symm.trans
+    ((congrArg CategoryTheory.End.asHom eq).trans (Path.Homotopic.Quotient.cast_rfl_rfl _))
 
 def upstairsBasis (g : GroupWord) :
     FreeGroup Word ≃* FundamentalGroup Total (vertex g) :=
@@ -575,16 +564,15 @@ lemma valence (g : GroupWord) :
     Nat.card { e : GroupWord × Bool // e.1 = g ∨ e.1 * letters e.2 = g } = 4 := by
   classical
   have no (j : Bool) : g * (letters j)⁻¹ ≠ g := fun e ↦
-    step_ne g j ((congrArg (· * letters j) e.symm).trans (inv_mul_cancel_right ..))
+    step_ne g j (eq_mul_inv_iff_mul_eq.mp e.symm)
   let f (e : incident g) := (decide (e.val.1 ≠ g), e.val.2)
   let E : incident g ≃ Bool × Bool :=
     { toFun := f, invFun := incidentFrom g,
       left_inv := by
-        rintro ⟨⟨v, j⟩, h⟩; by_cases z : v = g
-        · subst v; apply Subtype.ext; simp [f, incidentFrom]
-        · apply Subtype.ext
-          have eq : g * (letters j)⁻¹ = v := (eq_mul_inv_iff_mul_eq.mpr (h.resolve_left z)).symm
-          simp [f, incidentFrom, z, eq],
+        rintro ⟨⟨v, j⟩, h⟩; apply Subtype.ext
+        change v = g ∨ v * letters j = g at h
+        rw [← eq_mul_inv_iff_mul_eq] at h
+        rcases h with rfl | rfl <;> simp [f, incidentFrom, no],
       right_inv := by rintro ⟨k, j⟩; cases k <;> simp [f, incidentFrom, no] }
   exact (Nat.card_congr E).trans (by rw [Nat.card_eq_fintype_card]; decide)
 
@@ -593,11 +581,7 @@ private def invertLetters (J : Type) : FreeGroup J ≃* FreeGroup J := by
   have eq : f.comp f = MonoidHom.id _ := by
     apply FreeGroup.ext_hom; intro j
     change f (f (FreeGroup.of j)) = FreeGroup.of j; simp [f]
-  exact
-    { f with
-      invFun := f
-      left_inv := DFunLike.congr_fun eq
-      right_inv := DFunLike.congr_fun eq }
+  exact f.toMulEquiv f eq eq
 
 def bigonBasis (g : GroupWord) : FreeGroup Pairs ≃* FundamentalGroup Total (vertex g) :=
   (invertLetters _).trans ((FreeGroup.freeGroupCongr pairs).trans (upstairsBasis g))
@@ -608,7 +592,7 @@ lemma based_bigon_word (g : GroupWord) (r : Pairs) :
         (roseWords (liftRail (pairs r)))⁻¹ := by
   let v := pairs r
   have invL : invertLetters Pairs (FreeGroup.of r) = (FreeGroup.of r)⁻¹ :=
-    FreeGroup.lift_apply_of
+    FreeGroup.lift_apply_of (f := fun j : Pairs ↦ (FreeGroup.of j)⁻¹) (x := r)
   change
     projected g
         (upstairsBasis g

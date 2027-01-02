@@ -12,6 +12,8 @@ public import MathlibExt.NumberTheory.HeightOneMultipleZetaSeries
 import MathlibExt.NumberTheory.HeightOneMultipleZetaHyperharmonicSeries
 import Mathlib.Analysis.Complex.LocallyUniformLimit
 import Mathlib.NumberTheory.Harmonic.Bounds
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Expansion of the multiple Hurwitz zeta function in the order

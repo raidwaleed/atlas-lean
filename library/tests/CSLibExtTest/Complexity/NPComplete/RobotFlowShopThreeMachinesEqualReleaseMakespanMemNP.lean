@@ -27,34 +27,36 @@ example : robotFlowShopThreeMachinesEqualReleaseMakespanDec ∈ Cslib.Complexity
 private def twins : RobotFlowShopThreeMachinesEqualReleaseMakespanInstance :=
   ([(2, 2, 0), (2, 2, 0)], 1, 12)
 
-private def first : Visits := ⟨0, (0, 1), (1, 3), (3, 4), (4, 6), (6, 7)⟩
-private def second : Visits := ⟨1, (1, 2), (6, 8), (8, 9), (9, 11), (11, 12)⟩
-
-private def witness (r : Visits) : List Bool := frames [encodeVisits first, encodeVisits r]
+-- Start times of the two jobs: operation, transport, operation, transport, operation.
+private def first : Row := (0, 1, 3, 4, 6)
+private def second : Row := (1, 6, 8, 9, 11)
 
 -- Equal job data, touching robot intervals and a final completion exactly at the deadline.
-example : verify (bitEncode twins, witness second) = true := by decide +kernel
+example : check (twins, [first, second]) = true := by decide +kernel
 
 -- The second job's first transport overlaps the first job's second transport only.
-example : verify (bitEncode twins,
-    witness ⟨1, (1, 2), (3, 5), (5, 6), (7, 9), (9, 10)⟩) = false := by decide +kernel
+example : check (twins, [first, (1, 3, 5, 7, 9)]) = false := by decide +kernel
 
--- Repeating a label must not exempt two identical rows from conflict checking.
-example : verify (bitEncode twins, witness first) = false := by decide +kernel
+-- Two identical rows are not exempt from conflict checking.
+example : check (twins, [first, first]) = false := by decide +kernel
 
--- A missing job, an incorrect endpoint, and an undecodable input.
-example : verify (bitEncode twins, frames [encodeVisits first]) = false := by decide +kernel
-example : verify (bitEncode twins, witness { second with f := (11, 11) }) = false := by
-  decide +kernel
-example : verify ([], witness second) = false := by decide +kernel
+-- A missing row, a last operation before its transport ends, and a completion past the deadline.
+example : check (twins, [first]) = false := by decide +kernel
+example : check (twins, [first, (1, 6, 8, 9, 10)]) = false := by decide +kernel
+example : check (twins, [first, (1, 6, 8, 9, 12)]) = false := by decide +kernel
+
+-- An undecodable input.
+example : robotFlowShopThreeMachinesEqualReleaseMakespanDec [] = false := by
+  have h : bitDecode (α := RobotFlowShopThreeMachinesEqualReleaseMakespanInstance) [] = none := rfl
+  simp [robotFlowShopThreeMachinesEqualReleaseMakespanDec, h]
 
 -- A zero-time move inside another transport is allowed; the release date still applies.
 private def emptyMove (release : ℕ) : RobotFlowShopThreeMachinesEqualReleaseMakespanInstance :=
   ([(2, 2, 0), (0, 0, release)], 1, 7)
 
-private def withEmpty : List Bool := witness ⟨1, (1, 2), (2, 2), (2, 3), (3, 3), (3, 4)⟩
+private def withEmpty : List Row := [first, (1, 2, 2, 3, 3)]
 
-example : verify (bitEncode (emptyMove 1), withEmpty) = true := by decide +kernel
-example : verify (bitEncode (emptyMove 2), withEmpty) = false := by decide +kernel
+example : check (emptyMove 1, withEmpty) = true := by decide +kernel
+example : check (emptyMove 2, withEmpty) = false := by decide +kernel
 
 end CSLibExtTest.RobotFlowShopThreeMachinesEqualReleaseMakespan

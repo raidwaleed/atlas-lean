@@ -31,6 +31,7 @@ that repeats. The space rule instead concerns how several reservoirs share deman
 - [Attenuation step for Clark's unit hydrograph](clark-attenuation-step.md)
 - [Reservoir water balance with precipitation and evaporation](reservoir-balance-with-evaporation.md)
 - [Active storage capacity for two copies of a flow record](two-cycle-active-storage.md)
+- [Combining storage blocks with time-varying spill caps](block-transfers-with-varying-spill-caps.md)
 - [Spill-capped storage from an arbitrary initial volume](storage-from-an-arbitrary-start.md)
 - [Period map for capped storage](period-map-for-capped-storage.md)
 - [Returning starts in two consecutive storage records](returning-starts-in-two-consecutive-storage-records.md)

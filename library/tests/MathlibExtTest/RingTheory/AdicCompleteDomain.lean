@@ -44,7 +44,8 @@ example (p : ℕ) [Fact p.Prime] : IsLocalRing (ULift.{1} ℤ_[p]) := by
   let hdomain : IsDomain (ULift.{1} ℤ_[p]) :=
     { toIsCancelMulZero := hcancel, toNontrivial := inferInstance }
   have hcomplete :
-      IsAdicComplete ((IsLocalRing.maximalIdeal ℤ_[p]).map ULift.ringEquiv.symm)
+      IsAdicComplete ((IsLocalRing.maximalIdeal ℤ_[p]).map
+          (RingHomClass.toRingHom (ULift.ringEquiv.symm : ℤ_[p] ≃+* ULift.{1} ℤ_[p])))
         (ULift.{1} ℤ_[p]) :=
     (IsAdicComplete.congr_ringEquiv
       (IsLocalRing.maximalIdeal ℤ_[p]) ULift.ringEquiv.symm).mpr inferInstance

@@ -10,11 +10,8 @@ module
 
 public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianPathDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryArithmetic
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import MathlibExt.Computability.TuringMachine.Iteration
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.Chain
 import Mathlib.Data.List.FinRange
@@ -23,8 +20,8 @@ import Mathlib.Data.List.Perm.Subperm
 /-!
 # Hamiltonian path in grid graphs belongs to NP
 
-A yes-instance admits a certificate obtained by reordering the input frames into path order.
-This certificate has exactly as many bits as the input, even for noncanonical encodings. The
+For a yes-instance, reordering the decoded points into path order gives an accepted certificate
+whose canonical encoding has the same length as the canonical encoding of the instance. The
 verifier compares sites, not their encodings. It checks that the certificate lists distinct sites
 from the input, that the two lists have the same positive length, and that consecutive sites are
 neighbours. This also rules out repeated sites in the input.
@@ -76,7 +73,7 @@ private theorem graph_adj {i : Grid} (u v : Fin i.length) :
     have hne : u ≠ v := fun e => h.ne (by rw [e])
     exact ⟨hne, (lt_or_gt_of_ne hne).imp (fun hlt => ⟨hlt, h⟩) (fun hlt => ⟨hlt, h.symm⟩)⟩
 
--- Lift an ordering of the sites to indices, or to the original payloads, respectively.
+-- Lift an ordering of the sites to indices, or to the original points, respectively.
 private theorem reorder {α β : Type} {f : α → β} {xs : List α} {ys : List β}
     (h : ys.Perm (xs.map f)) : ∃ zs : List α, ys = zs.map f ∧ zs.Perm xs :=
   (congrFun (congrFun (List.eq_map_comp_perm f) ys) xs).mpr h
@@ -106,215 +103,83 @@ private theorem path_iff (i : Grid) :
       List.isChain_iff_getElem.mp (List.isChain_of_isChain_map f
         (fun a b => (graph_adj a b).mpr) hc)⟩
 
-/-! ### Comparisons on raw payloads -/
+/-! ### Checking a list of decoded points -/
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
+private def check (i w : Grid) : Bool :=
+  decide (0 < i.length ∧ w.length = i.length ∧ w.map site ⊆ i.map site ∧
+    (w.map site).Nodup ∧ (w.map site).IsChain (hypercubicLattice 2).Adj)
 
-private def coord (p : Bits) : ℤ := (decodeNat (firstFrame p) : ℤ) - decodeNat (afterFrame p)
-
-private def rawSite (p : Bits) : Site 2 := ![coord (firstFrame p), coord (afterFrame p)]
-
-private theorem sites_decode {bs : List Bits} {i : Grid}
-    (h : bs.mapM bitDecode = some i) : bs.map rawSite = i.map site := by
-  have hc {p : Bits} {a : ℕ × ℕ} (ha : bitDecode p = some a) :
-      coord p = (a.1 : ℤ) - a.2 := by
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields ha
-    rw [coord, Option.some.inj h₁, Option.some.inj h₂]
-  replace h := List.mapM_eq_some_iff_forall₂.mp h
-  induction h with
-  | nil => rfl
-  | cons h _ ih =>
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields h
-    rw [List.map_cons, List.map_cons, ih, rawSite, hc h₁, hc h₂, site]
-
-private def same (a b : Bits) := decide (rawSite b = rawSite a)
-
-private def adjacent (a b : Bits) := decide ((hypercubicLattice 2).Adj (rawSite a) (rawSite b))
-
--- Compare signed coordinates by adding the negative parts to the opposite sides.
-private theorem polyOffset (k : ℕ) {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => decide (coord (a s) + k = coord (b s)) := by
-  have h := polyNatEq (polyEncodeAdd (polyEncodeAdd (ha.comp polyFirstFrame)
-    (hb.comp polyAfterFrame)) (polyConst (encodeNat k)))
-    (polyEncodeAdd (hb.comp polyFirstFrame) (ha.comp polyAfterFrame))
-  convert h using 2 with s
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff]
-  simp [coord]
-  omega
-
-private theorem polySame : IsPolyTime fun s => same (firstFrame s) (afterFrame s) := by
-  have h := combine Bool.and
-    (polyOffset 0 (polyAfterFrame.comp polyFirstFrame) (polyFirstFrame.comp polyFirstFrame))
-    (polyOffset 0 (polyAfterFrame.comp polyAfterFrame) (polyFirstFrame.comp polyAfterFrame))
-  convert h using 2 with s
-  simp [same, rawSite, funext_iff, Fin.forall_fin_two]
-
-private theorem polyAdjacent {a b : Bits → Bits} (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => adjacent (a s) (b s) := by
-  have ax := ha.comp polyFirstFrame
-  have ay := ha.comp polyAfterFrame
-  have bx := hb.comp polyFirstFrame
-  have by' := hb.comp polyAfterFrame
-  have h := combine Bool.or
-    (combine Bool.and (combine Bool.or (polyOffset 1 ax bx) (polyOffset 1 bx ax))
-      (polyOffset 0 ay by'))
-    (combine Bool.and (polyOffset 0 ax bx)
-      (combine Bool.or (polyOffset 1 ay by') (polyOffset 1 by' ay)))
-  convert h using 2 with s
+-- Move the negative parts to the opposite sides before comparing coordinates.
+private theorem same_site (a b : (ℕ × ℕ) × (ℕ × ℕ)) :
+    decide (site a = site b) = decide (a.1.1 + b.1.2 = b.1.1 + a.1.2 ∧
+      a.2.1 + b.2.2 = b.2.1 + a.2.2) := by
   rw [Bool.eq_iff_iff]
-  simp [adjacent, rawSite, Fin.sum_univ_two]
+  simp [site, funext_iff, Fin.forall_fin_two]
   omega
 
-/-! ### Checking the ordering -/
+private theorem polyChain : PolyRaw (fun w : Grid =>
+    decide ((w.map site).IsChain (hypercubicLattice 2).Adj)) := by
+  have hz : PolyRaw (fun w : Grid => w.zip (w.drop 1)) :=
+    PolyRaw.comp (f := fun w : Grid => (w, w.drop 1)) (by fun_prop) PolyRaw.zip
+  have gap (a b c d : ℕ) : ((a : ℤ) - b - (c - (d : ℤ))).natAbs =
+      (a + d - (c + b)) + (c + b - (a + d)) := by omega
+  refine (PolyRaw.all_comp (p := fun _ p =>
+    decide ((hypercubicLattice 2).Adj (site p.1) (site p.2))) hz ?_).congr fun w => ?_
+  · simp only [hypercubicLattice_adj, Fin.sum_univ_two, site, Matrix.cons_val_zero,
+      Matrix.cons_val_one, gap]
+    fun_prop
+  · induction w with
+    | nil => rfl
+    | cons a w ih =>
+      cases w with
+      | nil => rfl
+      | cons b w => simp_all
 
--- A failed check leaves the scan stuck on a nonempty suffix.
-private def allowed (p r : Bits) : Bool :=
-  !anyF same p r && (r.isEmpty || adjacent p (firstFrame r))
-
-private def step (w : Bits) : Bits :=
-  if allowed (firstFrame w) (afterFrame w) then afterFrame w else w
-
-private def walk (w : Bits) : Bool := (step^[(bitEncode w).length + 1] w).isEmpty
-
-private theorem polyWalk : IsPolyTime walk := by
-  have hf := polyFirstFrame
-  have hr := polyAfterFrame
-  have ha := combine Bool.and (polyNotB (polyAnyF polySame hf hr))
-    (combine Bool.or (hr.comp polyIsEmpty) (polyAdjacent hf (hr.comp hf)))
-  have hs : IsPolyTime step := polyIte ha hr ⟨Turing.idComputableInPolyTime bitEncode⟩
-  refine (hs.iterate 0 fun w => ?_).comp polyIsEmpty
-  rw [length_bitEncode_bits, length_bitEncode_bits, step]
-  have := length_afterFrame_le w
-  split <;> omega
-
-private theorem any_same (p : Bits) (bs : List Bits) :
-    anyF same p (bs.map delimit).flatten = true ↔ rawSite p ∈ bs.map rawSite := by
-  simp only [anyF, undelimitBlocks_flatten_delimit, List.any_eq_true, same,
-    decide_eq_true_eq, List.mem_map]
-
-private theorem allowed_iff (p : Bits) (bs : List Bits) :
-    allowed p (bs.map delimit).flatten = true ↔ rawSite p ∉ bs.map rawSite ∧
-      ∀ q ∈ (bs.map rawSite).head?, (hypercubicLattice 2).Adj (rawSite p) q := by
-  rw [allowed, Bool.and_eq_true, Bool.not_eq_true', ← Bool.not_eq_true, any_same]
-  apply and_congr_right
-  intro _
-  cases bs with
-  | nil => simp
-  | cons q bs =>
-    have hn : delimit q ≠ [] := by simp [← List.length_eq_zero_iff, length_delimit]
-    simp [List.isEmpty_iff, hn, adjacent]
-
-private theorem walk_run (bs : List Bits) (k : ℕ) (hk : bs.length ≤ k) :
-    (step^[k] (bs.map delimit).flatten).isEmpty = true ↔
-      (bs.map rawSite).Nodup ∧ (bs.map rawSite).IsChain (hypercubicLattice 2).Adj := by
-  induction bs generalizing k with
-  | nil => simp [Function.iterate_fixed (show step [] = [] by rfl)]
-  | cons p bs ih =>
-    cases k with
-    | zero => simp at hk
-    | succ k =>
-      simp only [List.map_cons, List.flatten_cons, List.nodup_cons, List.isChain_cons]
-      rw [and_and_and_comm, ← allowed_iff]
-      by_cases h : allowed p (bs.map delimit).flatten = true
-      · rw [Function.iterate_succ_apply, step, firstFrame_delimit, afterFrame_delimit,
-          ite_eq_left h, ih k (by simpa using hk), and_iff_right h]
-      · have hs : step (delimit p ++ (bs.map delimit).flatten) =
-            delimit p ++ (bs.map delimit).flatten := by simp [step, h]
-        rw [Function.iterate_fixed hs, List.isEmpty_iff, ← List.length_eq_zero_iff,
-          List.length_append, length_delimit]
-        simp [h]
-
-private theorem walk_iff (bs : List Bits) : walk (bs.map delimit).flatten = true ↔
-    (bs.map rawSite).Nodup ∧ (bs.map rawSite).IsChain (hypercubicLattice 2).Adj := by
-  apply walk_run
-  rw [length_bitEncode_bits]
-  have := length_le_length_flatten_delimit bs
-  omega
-
-/-! ### The verifier and its linear certificate bound -/
-
--- Only the input must decode as an instance. The witness is a list of arbitrary payloads
--- interpreted by `rawSite`; every resulting site must occur in the input.
-private def verify (p : Bits × Bits) : Bool :=
-  let x := p.1
-  let w := p.2
-  (bitDecode (α := Grid) x).isSome && frameLt [] x && all2 (fun _ _ _ => true) [] w x &&
-    allF (fun c a => anyF same a c) x w && walk w
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hc := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have hi := polyDecodable_list (polyDecodable_prod hc hc)
-  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have h₀ := polyConst []
-  have hl := polyAll2 (P := fun _ _ _ => true) (h₀.comp polyIsEmpty) h₀ hw hx
-  have hs := polyAllF (P := fun c a => anyF same a c)
-    (polyAnyF polySame polyAfterFrame polyFirstFrame) hx hw
-  have h := combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (hi _ hx) (polyFrameLt h₀ hx)) hl) hs) (hw.comp polyWalk)
-  apply polyFromRaw h
-  intro p
-  rw [show bitEncode p = delimit (bitEncode p.1) ++ bitEncode p.2 from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
-
-private theorem verify_iff {x : Bits} {i : Grid} (hx : bitDecode x = some i) (ws : List Bits) :
-    verify (x, (ws.map delimit).flatten) = true ↔ 0 < i.length ∧
-      (ws.map rawSite).Perm (i.map site) ∧ (ws.map rawSite).Nodup ∧
-      (ws.map rawSite).IsChain (hypercubicLattice 2).Adj := by
-  obtain ⟨xs, hxs, hm⟩ := Option.bind_eq_some_iff.mp hx
-  have he := sites_decode hm
-  have hl : all2 (fun _ _ _ => true) [] (ws.map delimit).flatten x = true ↔
-      (ws.map rawSite).length = (i.map site).length := by
-    rw [← he]
-    simp [all2, hxs, undelimitBlocks_flatten_delimit]
-  have hs : allF (fun c a => anyF same a c) x (ws.map delimit).flatten = true ↔
-      ws.map rawSite ⊆ i.map site := by
-    rw [blocks_decode_sound hxs, ← he]
-    simp only [allF, undelimitBlocks_flatten_delimit, List.all_eq_true, any_same]
-    constructor
-    · intro h a ha
-      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp ha
-      exact h p hp
-    · exact fun h p hp => h (List.mem_map_of_mem hp)
-  simp only [verify, hx, Option.isSome_some, Bool.and_eq_true, true_and, frameLt_decode hx,
-    decide_eq_true_eq, hl, hs, walk_iff, and_assoc, show decodeNat [] = 0 from rfl]
-  refine and_congr_right fun _ => ?_
-  constructor
-  · rintro ⟨h, hs, hd, hc⟩
-    exact ⟨(hd.subperm hs).perm_of_length_le h.ge, hd, hc⟩
-  · rintro ⟨hp, h⟩
-    exact ⟨hp.length_eq, hp.subset, h⟩
+private theorem polyCheck : PolyRaw (fun z : Grid × Grid => check z.1 z.2) := by
+  have hs (w i : Grid) : decide (w.map site ⊆ i.map site) =
+      w.all (fun a => i.any fun b => decide (site b = site a)) := by
+    rw [Bool.eq_iff_iff]
+    simp only [decide_eq_true_iff, List.all_eq_true, List.any_eq_true, ← List.mem_map]
+    change (∀ a ∈ w.map site, a ∈ i.map site) ↔ _
+    exact List.forall_mem_map
+  unfold check
+  repeat' apply PolyRaw.decide_and
+  · fun_prop
+  · fun_prop
+  · simp only [hs, same_site]
+    fun_prop
+  · refine (PolyRaw.listPairwise (R := fun _ a b => !decide (site a = site b))
+      PolyRaw.snd ?_).congr fun z => ?_
+    · simp only [same_site]
+      fun_prop
+    · simp [List.Nodup, List.pairwise_map]
+  · exact PolyRaw.snd.comp polyChain
 
 /-- **HAMILTONIAN PATH IN GRID GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem gridGraphHamiltonianPath_mem_NP :
     gridGraphHamiltonianPathDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.X, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := Grid) x with
-  | none => simp [gridGraphHamiltonianPathDec, hx, verify]
-  | some i =>
-    simp only [gridGraphHamiltonianPathDec, hx, decide_eq_true_eq, path_iff, Polynomial.eval_X]
-    constructor
-    · rintro ⟨hn, s, hs, hd, hc⟩
-      obtain ⟨xs, hxs, hm⟩ := Option.bind_eq_some_iff.mp hx
-      have hperm : s.Perm (xs.map rawSite) := by rwa [sites_decode hm]
-      obtain ⟨ws, rfl, hp⟩ := reorder hperm
-      refine ⟨(ws.map delimit).flatten, ?_, (verify_iff hx ws).mpr ⟨hn, hs, hd, hc⟩⟩
-      rw [blocks_decode_sound hxs]
-      exact (hp.map delimit).flatten.length_eq.le
-    · rintro ⟨w, _, hv⟩
-      cases hw : undelimitBlocks w with
-      | none => simp [verify, all2, hw] at hv
-      | some ws =>
-        rw [blocks_decode_sound hw] at hv
-        obtain ⟨hn, hs⟩ := (verify_iff hx ws).mp hv
-        exact ⟨hn, _, hs⟩
+  have hc := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have hd := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have hcan : PolyCanonical Grid := polyCanonical_list (polyCanonical_prod hc hc)
+  have hdec : PolyDecodable Grid := polyDecodable_list (polyDecodable_prod hd hd)
+  refine mem_NP_of_polyRaw hcan hdec hcan hdec
+    (P := fun i => WellFormed i ∧ HamiltonianPathUndirectedFeasible (toHamiltonianInstance i))
+    ?_ polyCheck ?_ Polynomial.X ?_
+  · intro x
+    cases h : bitDecode (α := Grid) x <;> simp [gridGraphHamiltonianPathDec, h]
+  · intro i w hw
+    obtain ⟨hn, hl, hs, hnd, hchain⟩ := of_decide_eq_true hw
+    exact (path_iff i).mpr ⟨hn, _, (hnd.subperm hs).perm_of_length_le (by simpa using hl.ge),
+      hnd, hchain⟩
+  · intro i hi
+    obtain ⟨hn, s, hs, hnd, hchain⟩ := (path_iff i).mp hi
+    obtain ⟨w, rfl, hp⟩ := reorder hs
+    refine ⟨w, decide_eq_true ⟨hn, hp.length_eq, hs.subset, hnd, hchain⟩, ?_⟩
+    rw [Polynomial.eval_X, PolyRaw.encode_list, PolyRaw.encode_list]
+    exact ((hp.map bitEncode).map delimit).flatten.length_eq.le
 
 end MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianPath

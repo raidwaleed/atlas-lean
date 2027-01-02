@@ -1,6 +1,6 @@
 # Transfer of local moment-curve estimates to the ball weight
 
-**Lemma (Bourgain–Demeter–Guth, Lemma 7.1 as used in Lemma 8.1).** Let $n\ge2$ be an integer, $R>0$, and $g\in L^1([0,1])$ complex valued. Let $\mathcal D$ partition an interval $J\subset[0,1]$ into consecutive subintervals of length $R^{-1}$. Use the [moment-curve extension operator and ball weight](moment-curve-extension-operator.md), denoted by $E^{(n)}$ and $w_{B_R}$, and fix a [cutoff](ball-cutoff-with-band-limited-square-root.md) $\eta$. Suppose that for every ball $B'$ of radius $R$,
+**Lemma (Bourgain–Demeter–Guth, Lemma 7.1 as used in Lemma 8.1).** Let $n\ge2$ be an integer, $R>0$, and $g\in L^1([0,1])$ complex valued. Let $\mathcal D$ partition an interval $J\subset[0,1]$ into consecutive subintervals of length $R^{-1}$. Use the [moment-curve extension operator](moment-curve-extension-operator.md) and the [ball weight](moment-curve-ball-weight.md), denoted by $E^{(n)}$ and $w_{B_R}$, and fix a [cutoff](ball-cutoff-with-band-limited-square-root.md) $\eta$. Suppose that for every ball $B'$ of radius $R$,
 
 $$
 \int_{B'} |E^{(n)}_Jg(x)|^2\,dx \le C\sum_{\Delta\in\mathcal D}\int_{\mathbb R^n} |E^{(n)}_\Delta g(x)|^2\eta_{B'}(x)\,dx
@@ -17,6 +17,7 @@ where $C'$ depends only on $C$, $n$, and the fixed cutoff. In the covering argum
 ## Depends on
 
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
+- [Ball weight for moment-curve decoupling](moment-curve-ball-weight.md)
 - [A ball cutoff with band-limited square root](ball-cutoff-with-band-limited-square-root.md)
 
 ## Sources

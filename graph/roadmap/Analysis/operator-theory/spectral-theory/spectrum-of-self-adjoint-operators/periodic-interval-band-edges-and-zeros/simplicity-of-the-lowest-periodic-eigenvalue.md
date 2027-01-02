@@ -13,7 +13,7 @@ For a regular real $\ell$-periodic Sturm–Liouville equation, the lowest period
 ## Proof depends on
 
 - [Alternating pairs of periodic and antiperiodic edges order the closed bands](ordering-of-the-two-spectra-and-the-closed-bands.md): the coupled boundary type is determined by the indexed pair of edges.
-- [Common separated boundary angles range over the closed spectral gaps](equal-angle-separated-eigenvalues-in-the-gaps.md): the Dirichlet value lies in $[E_{2j-1},E_{2j}]$. In particular $E_0<E_1\le\lambda_1(0)$; a two-dimensional periodic eigenspace at $E_0$ would contain a nonzero solution vanishing at both ends, contradicting that inequality.
+- [Closed-gap traversal without affine slope poles](closed-gap-traversal-without-affine-slope-poles.md): the Dirichlet value lies in $[E_{2j-1},E_{2j}]$. In particular $E_0 < E_1\le\lambda_1(0)$; a two-dimensional periodic eigenspace at $E_0$ would contain a nonzero solution vanishing at both ends, contradicting that inequality.
 
 ## Sources
 

@@ -6,10 +6,10 @@ Mathematics Subject Classification (MSC2020): 76F55.
 
 ## Depends on
 
-- [Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
-- [The Reynolds stress is positive semidefinite](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-pos-semidef.md)
-- [Boussinesq closure of the Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress.md)
-- [A positive eddy viscosity does not give realizability](../../../ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress-realizability-fa.md)
+- [Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
+- [The Reynolds stress is positive semidefinite](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress-pos-semidef.md)
+- [Boussinesq closure of the Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress.md)
+- [A positive eddy viscosity does not give realizability](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/modeled-reynolds-stress-realizability-fa.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 
 ## Sources
 

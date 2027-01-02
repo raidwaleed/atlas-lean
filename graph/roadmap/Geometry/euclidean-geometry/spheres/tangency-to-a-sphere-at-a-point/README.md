@@ -12,4 +12,4 @@ The last condition tests every direction in the subspace, not just one line. Whe
 
 ## In Mathlib
 
-- [The affine subspace through a point perpendicular to its radius vector](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Sphere/OrthRadius.lean#L40 "EuclideanGeometry.Sphere.orthRadius")
+- [The affine subspace through a point perpendicular to its radius vector](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Sphere/OrthRadius.lean#L42 "EuclideanGeometry.Sphere.orthRadius")

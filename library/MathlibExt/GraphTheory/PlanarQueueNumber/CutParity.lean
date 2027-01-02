@@ -131,6 +131,7 @@ public theorem cut_chain_presentation {V : Type*} [Finite V] [DecidableEq V] {G 
     rw [Finset.sum_add_distrib, sum_indicator he, sum_indicator he]
     have hsum : (∑ e ∈ (edgeCut S).edgeFinset, (if e = s(x,y) then (1 : ZMod 2) else 0)) =
         if (edgeCut S).Adj x y then 1 else 0 := by simp [SimpleGraph.mem_edgeSet]
+    simp only [eq_comm (a := s(x,y))]
     rw [hsum]
     have present {u w : V} (hm : leftOf G f u w ∈ S) : G.Adj u w := by
       cases hh : leftOf G f u w with

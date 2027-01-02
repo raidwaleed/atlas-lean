@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/program-logics-and-verification/safety-verification/existential-abstraction-without-label-agreement.md"}], "id": "af_2bb9761dfc049f380c98f4d3", "object": [{"location": {"declaration": "Cslib.KripkeStructure.existsAbs_literal_counterexample"}}]}

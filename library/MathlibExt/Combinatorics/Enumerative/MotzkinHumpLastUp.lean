@@ -47,6 +47,17 @@ private theorem walk_height {n : ℕ} {h : ℤ} {p : Word n} (hp : IsMotzkinPref
     have hb := (p ⟨m, hm⟩).isLt
     omega
 
+/-- Let `w` be a walk of length `n` with heights `H`. If `a ≤ n` and `b ≤ n` are at most one apart
+(`a ≤ b + 1` and `b ≤ a + 1`), then `H a` and `H b` differ by at most one. Either index may come
+first, so this also bounds the steps of a stretch read in reverse, where each step changes sign. -/
+private theorem Walk.near {n a b : ℕ} {h : ℤ} {H : Heights} (w : Walk n h H) (ha : a ≤ n)
+    (hb : b ≤ n) (hab : a ≤ b + 1) (hba : b ≤ a + 1) : -1 ≤ H a - H b ∧ H a - H b ≤ 1 := by
+  obtain rfl | rfl | rfl : a = b + 1 ∨ a = b ∨ b = a + 1 := by omega
+  · exact w.step b ha
+  · simp
+  · have := w.step a hb
+    omega
+
 private def wordOf {n : ℕ} {h : ℤ} {H : Heights} (w : Walk n h H) : Word n :=
   fun i => ⟨(H (i.val + 1) - H i.val + 1).toNat, by
     have := w.step i.val i.isLt
@@ -249,47 +260,27 @@ private def backward (H : Heights) (n : ℕ) (k : ℤ) (i j : ℕ) : Heights :=
 private theorem forward_walk {n i j t : ℕ} {k : ℤ} {H : Heights} (hk : 1 ≤ k)
     (w : Walk n 0 H) (h : Hump n k H i j) (ht : j = i + (n - t)) (htn : t < n) :
     Walk n (2 * k) (forward H n k i t) := by
-  have hij := h.lt
   have hjn := h.bound
-  have hit : i < t := by omega
   constructor
   · simp [forward, w.start]
   · rw [forward, ite_eq_right (by omega), ite_eq_right (by omega)]
   · intro m hm
+    have := w.nonneg m hm
+    have := w.nonneg (n - (m - (i + 1))) (by omega)
     unfold forward
-    split_ifs with hmi hmt
-    · exact w.nonneg m hm
-    · have := w.nonneg (n - (m - (i + 1))) (by omega)
-      omega
-    · omega
+    split_ifs <;> omega
   · intro m hm
-    by_cases hl : m < i
-    · simpa only [forward, ite_eq_left (show m + 1 ≤ i by omega), ite_eq_left hl.le]
-        using w.step m hm
-    by_cases he : m = i
-    · subst m
-      rw [forward, ite_eq_right (by omega), ite_eq_left (by omega),
-        show n - (i + 1 - (i + 1)) = n by omega, w.finish,
-        forward, ite_eq_left le_rfl, h.before]
-      omega
-    by_cases hc : m < t
-    · have e : n - (m - (i + 1)) = (n - (m + 1 - (i + 1))) + 1 := by omega
-      have hs := w.step (n - (m + 1 - (i + 1))) (by omega)
-      rw [← e] at hs
-      simp only [forward, ite_eq_right (show ¬ m + 1 ≤ i by omega),
-        ite_eq_right (show ¬ m ≤ i by omega), ite_eq_left hc.le]
-      omega
-    by_cases he : m = t
-    · subst m
-      simp only [forward, ite_eq_right (show ¬ t + 1 ≤ i by omega),
-        ite_eq_right (show ¬ t ≤ i by omega), ite_eq_right (show ¬ t + 1 ≤ t by omega),
-        ite_eq_left le_rfl]
-      rw [show n - (t - (i + 1)) = j + 1 by omega, h.after]
-      omega
-    · simp only [forward, ite_eq_right (show ¬ m + 1 ≤ i by omega),
-        ite_eq_right (show ¬ m ≤ i by omega), ite_eq_right (show ¬ m + 1 ≤ t by omega),
-        ite_eq_right (show ¬ m ≤ t by omega), sub_self]
-      omega
+    have hs := w.step m hm
+    have hr := w.near (a := n - (m + 1 - (i + 1))) (b := n - (m - (i + 1)))
+      (by omega) (by omega) (by omega) (by omega)
+    have hmi : m = i → H m = k - 1 ∧ H (n - (m + 1 - (i + 1))) = 0 := by
+      rintro rfl
+      simp [h.before, w.finish]
+    have hmt : m = t → H (n - (m - (i + 1))) = k - 1 := by
+      rintro rfl
+      rw [show n - (m - (i + 1)) = j + 1 by omega, h.after]
+    unfold forward
+    split_ifs <;> omega
 
 private theorem forward_cut {n i j t : ℕ} {k : ℤ} {H : Heights}
     (w : Walk n 0 H) (h : Hump n k H i j) (ht : j = i + (n - t)) (htn : t < n) :
@@ -321,45 +312,27 @@ private theorem backward_walk {n i j t : ℕ} {k : ℤ} {H : Heights} (hk : 1 �
     Walk n 0 (backward H n k i j) := by
   have hit := c.lt
   have htn := c.last.bound
-  have hij : i < j := by omega
-  have hjn : j < n := by omega
   constructor
   · simp [backward, w.start]
   · rw [backward, ite_eq_right (by omega), ite_eq_right (by omega), Nat.sub_self, add_zero,
       c.next w, sub_self]
   · intro m hm
+    have := w.nonneg m hm
+    have := fun hjm : j < m => c.middle (i + 1 + (n - m)) (by omega) (by omega)
     unfold backward
-    split_ifs with hmi hmj
-    · exact w.nonneg m hm
-    · omega
-    · have := c.middle (i + 1 + (n - m)) (by omega) (by omega)
-      omega
+    split_ifs <;> omega
   · intro m hm
-    by_cases hl : m < i
-    · simpa only [backward, ite_eq_left (show m + 1 ≤ i by omega), ite_eq_left hl.le]
-        using w.step m hm
-    by_cases he : m = i
-    · subst m
-      rw [backward, ite_eq_right (by omega), ite_eq_left (show i + 1 ≤ j by omega),
-        backward, ite_eq_left le_rfl, c.before]
-      omega
-    by_cases hc : m < j
-    · simp only [backward, ite_eq_right (show ¬ m + 1 ≤ i by omega),
-        ite_eq_right (show ¬ m ≤ i by omega), ite_eq_left hc.le]
-      omega
-    by_cases he : m = j
-    · subst m
-      rw [backward, ite_eq_right (by omega), ite_eq_right (by omega),
-        show i + 1 + (n - (j + 1)) = t by omega, c.last.before,
-        backward, ite_eq_right (by omega), ite_eq_left le_rfl]
-      omega
-    · have e : i + 1 + (n - m) = (i + 1 + (n - (m + 1))) + 1 := by omega
-      have hs := w.step (i + 1 + (n - (m + 1))) (by omega)
-      rw [← e] at hs
-      simp only [backward, ite_eq_right (show ¬ m + 1 ≤ i by omega),
-        ite_eq_right (show ¬ m ≤ i by omega), ite_eq_right (show ¬ m + 1 ≤ j by omega),
-        ite_eq_right (show ¬ m ≤ j by omega)]
-      omega
+    have hs := w.step m hm
+    have hr := fun him : i < m => w.near (a := i + 1 + (n - (m + 1))) (b := i + 1 + (n - m))
+      (by omega) (by omega) (by omega) (by omega)
+    have hmi : m = i → H m = k - 1 := by
+      rintro rfl
+      exact c.before
+    have hmj : m = j → H (i + 1 + (n - (m + 1))) = 2 * k - 1 := by
+      rintro rfl
+      rw [show i + 1 + (n - (m + 1)) = t by omega, c.last.before]
+    unfold backward
+    split_ifs <;> omega
 
 private theorem backward_hump {n i j t : ℕ} {k : ℤ} {H : Heights}
     (c : Cut n k H i t) (hj : j = i + (n - t)) : Hump n k (backward H n k i j) i j := by
@@ -376,31 +349,18 @@ private theorem backward_hump {n i j t : ℕ} {k : ℤ} {H : Heights}
 private theorem backward_forward {n i j t : ℕ} {k : ℤ} {H : Heights}
     (h : Hump n k H i j) (ht : j = i + (n - t)) (htn : t < n) {m : ℕ} (hm : m ≤ n) :
     backward (forward H n k i t) n k i j m = H m := by
-  have hij := h.lt
-  by_cases hmi : m ≤ i
-  · simp [backward, forward, hmi]
-  by_cases hmj : m ≤ j
-  · simpa [backward, hmi, hmj] using (h.middle m (by omega) hmj).symm
-  · simp only [backward, ite_eq_right hmi, ite_eq_right hmj, forward,
-      ite_eq_right (show ¬ i + 1 + (n - m) ≤ i by omega),
-      ite_eq_left (show i + 1 + (n - m) ≤ t by omega),
-      show n - (i + 1 + (n - m) - (i + 1)) = m by omega]
-    omega
+  have := h.middle m
+  simp only [backward, forward, show n - (i + 1 + (n - m) - (i + 1)) = m by omega]
+  split_ifs <;> omega
 
 private theorem forward_backward {n i j t : ℕ} {k : ℤ} {H : Heights}
     (c : Cut n k H i t) (hj : j = i + (n - t)) {m : ℕ} (hm : m ≤ n) :
     forward (backward H n k i j) n k i t m = H m := by
-  have htn := c.last.bound
-  have hit := c.lt
+  have := c.last.after m
   by_cases hmi : m ≤ i
   · simp [forward, backward, hmi]
-  by_cases hmt : m ≤ t
-  · simp only [forward, ite_eq_right hmi, ite_eq_left hmt, backward,
-      ite_eq_right (show ¬ n - (m - (i + 1)) ≤ i by omega),
-      ite_eq_right (show ¬ n - (m - (i + 1)) ≤ j by omega),
-      show i + 1 + (n - (n - (m - (i + 1)))) = m by omega]
-    omega
-  · simpa [forward, hmi, hmt] using (c.last.after m (by omega) hm).symm
+  simp only [forward, backward, show i + 1 + (n - (n - (m - (i + 1)))) = m by omega]
+  split_ifs <;> omega
 
 private theorem Cut.of_heights {n : ℕ} {k : ℤ} {H G : Heights} {i t : ℕ}
     (c : Cut n k H i t) (e : ∀ m ≤ n, G m = H m) : Cut n k G i t := by

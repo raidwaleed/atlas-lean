@@ -6,6 +6,10 @@ $$v\longmapsto v^{-1}\circ\alpha$$
 
 is a bijection from the solutions of $v\bar v=R_\alpha$ in $k[G]$ to the elements of $L$ generating self-dual normal bases over $k$. The inverse in the formula is taken in the group algebra; its action on $\alpha$ is not field multiplication. The target counts generators, not their orbits modulo a cyclic shift.
 
+## Proof sketch
+
+The normal basis identifies group-algebra coordinates with elements of the extension. An invertible cyclic change gives another normal generator; compare its trace products with those of the original generator, using equation (2) of Arnault, Pickett and Vinatier. The required bridge is that the inverse change gives the identity Gram matrix exactly for the displayed solutions. Uniqueness is for an individual generator in the fixed coordinates.
+
 ## Depends on
 
 - [Self-duality of a Frobenius normal basis](trace-orthonormal-orbit.md)

@@ -28,7 +28,10 @@ If $c_0$ is small compared with $K_m$, the time $t_c$ is close to $\frac{K_m}{k_
 
 ## Proof depends on
 
-- [Gel point of a branching polymerization](../network-formation-and-swelling/gel-point-of-a-branching-polymerization.md)
+- [Integrated form of Michaelis–Menten depletion](../../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/integrated-michaelis-menten-depletion.md): with $k=k_{cat}E$ and $K=K_m$, $c$ is strictly decreasing, $\Phi(c(t))=\Phi(c_0)-k_{cat}E\,t$, and $c(t)>c_\ast$ exactly when $t<(\Phi(c_0)-\Phi(c_\ast))/(k_{cat}E)$, for $0<c_\ast<c_0$.
+- [Gel point of a branching polymerization](../network-formation-and-swelling/gel-point-of-a-branching-polymerization.md): for $\alpha\in[0,1]$, the molecule of the root is infinite with positive probability exactly when $\alpha>\alpha_c$, and otherwise finite almost surely.
+- $\alpha(t)=\alpha_0c(t)/c_0\in(0,\alpha_0]\subseteq[0,1]$, as $0<c(t)\le c_0$; and $\Phi(c_0)-\Phi(c_0\alpha_c/\alpha_0)=c_0(1-\alpha_c/\alpha_0)+K_m\log(\alpha_0/\alpha_c)$ (Mathlib, `Real.log_div`), which gives $t_c$ (plain text).
+- For the closing remark, with $r=\alpha_0/\alpha_c>1$: $t_c-\frac{K_m}{k_{cat}E}\log r=\frac{c_0(1-1/r)}{k_{cat}E}$, and $1-1/r\le\log r$ (Mathlib, `Real.one_sub_inv_le_log_of_pos`), so this difference is at most $c_0/K_m$ times the main term $\frac{K_m}{k_{cat}E}\log r$, uniformly in $r$.
 
 ## Related topics
 
@@ -36,7 +39,7 @@ If $c_0$ is small compared with $K_m$, the time $t_c$ is close to $\frac{K_m}{k_
 
 ## Expansion
 
-A good expansion separates the integral of the rate equation from the comparison with the gel point, and states the model assumptions (enzyme not depleted, uniform cleavage, no transport limitation, the fraction of intact crosslinks as the branching probability) as a definition page.
+- Formalize the statement, derived here. The model assumptions (enzyme not depleted, uniform cleavage, no transport limitation, the fraction of intact crosslinks as the branching probability) are those fixed by the statement: a constant $E$ and $\alpha(t)=\alpha_0c(t)/c_0$ in the linked branching tree model.
 
 ## Sources
 

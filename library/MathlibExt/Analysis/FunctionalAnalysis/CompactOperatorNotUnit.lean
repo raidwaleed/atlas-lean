@@ -20,7 +20,8 @@ namespace MathlibExt.Analysis.FunctionalAnalysis.CompactOperatorNotUnit
 /-!
 # A compact operator on an infinite-dimensional space is not invertible
 
-A compact operator on an infinite-dimensional normed space cannot be a unit
+A compact operator on an infinite-dimensional normed space over a complete
+nontrivially normed field (for example `ℝ` or `ℂ`, the classical case) cannot be a unit
 of the bounded-operator algebra: if it were, composing with its inverse
 would make the identity operator compact, and the identity is compact only
 on finite-dimensional spaces. Consequently `0` lies in its spectrum.
@@ -37,12 +38,15 @@ Bounded-inverse provenance for the Banach-space corollary is
 `OpenMapping.bijective_bounded_inverse` (Corollary).
 -/
 
-variable {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
+variable {𝕜 E : Type*} [NontriviallyNormedField 𝕜] [CompleteSpace 𝕜]
+  [NormedAddCommGroup E] [NormedSpace 𝕜 E]
 
 /-- **A compact operator on an infinite-dimensional space is not a unit.**
+Let `𝕜` be a complete nontrivially normed field (for example `ℝ` or `ℂ`).
 If `T` is compact and `E` is infinite-dimensional, then `T` has no
 two-sided inverse among bounded operators. (Completeness of `E` is not
-needed for this statement.) -/
+needed for this statement; completeness of `𝕜` is, through the finite
+dimensionality of a space whose identity is compact.) -/
 theorem not_isUnit_of_isCompactOperator (hInf : ¬ FiniteDimensional 𝕜 E)
     (T : E →L[𝕜] E) (hT : IsCompactOperator (T : E → E)) : ¬ IsUnit T := by
   rintro hU
@@ -57,8 +61,9 @@ theorem not_isUnit_of_isCompactOperator (hInf : ¬ FiniteDimensional 𝕜 E)
   exact hInf (FiniteDimensional.of_isCompactOperator_id hcomp)
 
 /-- **A compact operator on an infinite-dimensional Banach space is not bijective.** Let $E$ be an
-infinite-dimensional Banach space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ and let $T$ be a
-compact bounded linear operator on $E$. Then $T$ is not bijective.
+infinite-dimensional Banach space over a complete nontrivially normed field $\mathbb{K}$ (for
+example $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, the classical case) and let $T$ be a compact
+bounded linear operator on $E$. Then $T$ is not bijective.
 
 By the bounded inverse theorem, a bijective bounded operator on a Banach space has a bounded
 inverse, so this follows from the fact that a compact operator on an infinite-dimensional space
@@ -71,8 +76,9 @@ theorem not_bijective_of_isCompactOperator [CompleteSpace E]
     (ContinuousLinearMap.isUnit_iff_bijective.mpr hBij)
 
 /-- **Zero lies in the spectrum of a compact operator on an infinite-dimensional space.** Let $E$ be
-an infinite-dimensional normed space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ and let $T$ be
-a compact bounded linear operator on $E$. Then $0$ lies in the spectrum of $T$ in the algebra of
+an infinite-dimensional normed space over a complete nontrivially normed field $\mathbb{K}$ (for
+example $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, the classical case) and let $T$ be a compact
+bounded linear operator on $E$. Then $0$ lies in the spectrum of $T$ in the algebra of
 bounded linear operators on $E$; that is, $T$ has no bounded two-sided inverse. -/
 theorem zero_mem_spectrum_of_isCompactOperator (hInf : ¬ FiniteDimensional 𝕜 E)
     (T : E →L[𝕜] E) (hT : IsCompactOperator (T : E → E)) :

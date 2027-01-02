@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 76E09.
 ## Depends on
 
 - [Leray–Hopf weak solution of the incompressible Navier–Stokes equations](../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/leray-hopf-weak-solution-of-navier-stokes.md)
-- [Streamline labels and vorticity in steady planar Euler flow](../../rotational-fluid-motion/steady-planar-euler-stream-function.md)
+- [Streamline labels and vorticity in steady planar Euler flow](../../inviscid-flow/rotational-fluid-motion/steady-planar-euler-stream-function.md)
 
 ## Proof depends on
 
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Incompressible Navier–Stokes weak solutions](../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/incompressible-navier-stokes-weak-solutions/README.md)
-- [Laminar boundary layers](../../laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 
 ## Sources
 

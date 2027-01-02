@@ -25,14 +25,14 @@ namespace TwoDiscEstimatesQuarticTests
 
 example : ∑ᶠ z, MeromorphicOn.divisor (fun w => (X ^ 3 : ℂ[X]).eval w) (ball (0 : ℂ) 1) z = 3 := by
   classical
-  rw [finsum_divisor_eval_eq_card_roots_filter (pow_ne_zero 3 X_ne_zero), roots_X_pow,
+  rw [finsum_divisor_eval_eq_card_roots_filter, roots_X_pow,
     Multiset.filter_nsmul, Multiset.filter_singleton]
   simp
 
 example :
     ∑ᶠ z, MeromorphicOn.divisor (fun w => (X ^ 3 : ℂ[X]).eval w) {z : ℂ | 1 < ‖z‖} z = 0 := by
   classical
-  rw [finsum_divisor_eval_eq_card_roots_filter (pow_ne_zero 3 X_ne_zero), roots_X_pow,
+  rw [finsum_divisor_eval_eq_card_roots_filter, roots_X_pow,
     Multiset.filter_nsmul, Multiset.filter_singleton]
   simp
 

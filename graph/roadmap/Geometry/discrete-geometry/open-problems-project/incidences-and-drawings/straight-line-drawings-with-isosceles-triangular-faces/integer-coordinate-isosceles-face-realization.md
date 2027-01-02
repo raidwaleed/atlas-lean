@@ -6,7 +6,7 @@ Crossings are allowed in both drawings. The triangular triples come from the inp
 
 ## Depends on
 
-- [Isosceles drawings when crossings are allowed](existence-of-crossing-allowed-isosceles-face-drawings.md), for the drawing and its prescribed facial triples.
+- [Crossing-allowed isosceles-face drawing](crossing-allowed-isosceles-face-drawing.md), for the drawing and its prescribed facial triples.
 - Integer coordinates for both components of each vertex position.
 
 ## Proof depends on

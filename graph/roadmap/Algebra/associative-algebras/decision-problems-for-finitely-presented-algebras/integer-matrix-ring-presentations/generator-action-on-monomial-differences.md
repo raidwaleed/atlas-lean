@@ -6,14 +6,6 @@ $$
 a_{ij}\bar x=a_{i,j+1},\qquad a_{ij}\bar y=a_{i,j-1},\qquad \bar x a_{ij}=a_{i-1,j},\qquad \bar y a_{ij}=a_{i+1,j}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Reduction of three-block words in the presentation quotient](word-reductions-in-the-quotient.md)
-
 ## Sources
 
 - Martin Kassabov, "Presentations of matrix rings", Groups, Complexity, Cryptology 2 (2010), 51–57, doi:10.1515/GCC.2010.003; arXiv:0907.3701v1, Definition 4 and Lemma 5, pp. 2–3.

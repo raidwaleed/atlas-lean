@@ -28,12 +28,13 @@ Both derivatives point towards increasing $\rho=|x|$. The normal current in that
 
 ## Proof depends on
 
-- [Green's first identity](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): the boundary terms on each annulus.
-- [A smooth compactly supported cutoff](../../../Analysis/calculus-in-normed-spaces/smooth-maps/bumps-supported-in-a-prescribed-neighbourhood/a-smooth-compactly-supported-cutoff.md): nonnegative tests with arbitrarily small support.
+- [Green's first identity](../../../Analysis/potential-theory/green-s-identities-and-green-s-functions/first-green-identity.md): on each annulus $U_\pm$, bounded with smooth boundary, for $u,v\in C^2(\overline{U_\pm})$; $V_\pm$ is $C^2$ up to the boundary and a test function $\varphi$ is smooth, so products are $C^2(\overline{U_\pm})$, by the product rule $\partial_j(V\varphi)=\varphi\,\partial_jV+V\,\partial_j\varphi$. With $u=V_\pm\varphi$ and $v=x_j$ (so $\nabla v=e_j$, $\Delta v=0$) it gives $\int_{U_\pm}\partial_j(V_\pm\varphi)\,dx=\int_{\partial U_\pm}V_\pm\varphi\,\nu_j\,dS$; with $u=\varphi$ and $v=V_\pm$, harmonic, it gives $\int_{U_\pm}\nabla\varphi\cdot\nabla V_\pm\,dx=\int_{\partial U_\pm}\varphi\,\partial_\nu V_\pm\,dS$.
+- A test function vanishes near the spheres $|x|=b$ and $|x|=c$, as its support is a compact subset of $U$, so only the boundary terms on $S$ remain. The outward unit normal of $U_-$ on $S$ is $x/h$ and that of $U_+$ is $-x/h$, so $\partial_\nu=\pm\partial_\rho$ there, as $\nabla V\cdot x/|x|=\partial_\rho V$. The sphere $S$ is Lebesgue-null ([null spheres for additive Haar measures](../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-points-of-sobolev-functions/null-spheres-for-additive-haar-measures.md)), so integrals over $U$ split into integrals over $U_-$ and $U_+$ (plain text otherwise).
+- [A continuous surface density on a sphere is determined by its test integrals](surface-densities-on-a-sphere-are-determined-by-test-integrals.md): applied to $f=(V_--V_+)x_j$ for each $j$, and to $f=\sigma_-\partial_\rho V_--\sigma_+\partial_\rho V_+$, both continuous on $S$ as $V_\pm$ and their first derivatives are continuous up to $S$; as some coordinate $x_j$ is nonzero at each point of $S$, the first gives $V_-=V_+$.
 
 ## Expansion
 
-- Uniqueness of a continuous surface density from its integrals against ambient test functions.
+- Formalize the equivalence.
 
 ## Sources
 

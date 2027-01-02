@@ -92,38 +92,20 @@ theorem until_iff :
 theorem or_iff :
     Satisfies valuation run (Formula.or φ ψ) ↔
       Satisfies valuation run φ ∨ Satisfies valuation run ψ := by
-  change ¬ (¬ Satisfies valuation run φ ∧ ¬ Satisfies valuation run ψ) ↔ _
-  constructor
-  · intro h
-    refine Classical.byCases (fun hφ => Or.inl hφ) (fun hφ => ?_)
-    exact Or.inr (Classical.byContradiction fun hψ => h ⟨hφ, hψ⟩)
-  · rintro (hφ | hψ) ⟨hnφ, hnψ⟩
-    · exact hnφ hφ
-    · exact hnψ hψ
+  exact not_and_or.trans (or_congr not_not not_not)
 
 theorem imp_iff :
     Satisfies valuation run (Formula.imp φ ψ) ↔
       (Satisfies valuation run φ → Satisfies valuation run ψ) := by
-  change Satisfies valuation run (Formula.or (.not φ) ψ) ↔ _
-  rw [or_iff, not_iff]
-  constructor
-  · rintro (hnφ | hψ) hφ
-    · exact (hnφ hφ).elim
-    · exact hψ
-  · intro h
-    exact Classical.byCases (fun hφ => Or.inr (h hφ)) (fun hφ => Or.inl hφ)
+  exact or_iff.trans imp_iff_not_or.symm
 
 theorem iff_iff :
     Satisfies valuation run (Formula.iff φ ψ) ↔
       (Satisfies valuation run φ ↔ Satisfies valuation run ψ) := by
-  change Satisfies valuation run
-      (.and (Formula.imp φ ψ) (Formula.imp ψ φ)) ↔ _
-  rw [and_iff, imp_iff, imp_iff]
-  exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
+  exact (and_congr imp_iff imp_iff).trans iff_iff_implies_and_implies.symm
 
 theorem bot_iff :
     Satisfies valuation run (Formula.bot : Formula Atom) ↔ False := by
-  change ¬ True ↔ False
   exact ⟨fun h => h trivial, False.elim⟩
 
 /-- An atom at position `k` is the valuation at the `k`-th state. -/
@@ -139,94 +121,46 @@ theorem until_expansion :
       Satisfies valuation run ψ ∨
         (Satisfies valuation run φ ∧
           Satisfies valuation run (.next (.until φ ψ))) := by
+  change _ ↔ _ ∨ (_ ∧ Satisfies valuation (Semantics.shiftSeq run 1) (.until φ ψ))
+  simp only [until_iff]
+  delta SatisfiesAt
+  simp only [Semantics.shiftSeq_add, Nat.add_comm 1]
   constructor
-  · rintro ⟨k, hψ, hφ⟩
-    cases k with
-    | zero =>
-        left
-        rwa [Semantics.shiftSeq_zero] at hψ
-    | succ k =>
-        right
-        have hφ0 : Satisfies valuation run φ := by
-          have h0 := hφ 0 (Nat.zero_lt_succ k)
-          rwa [Semantics.shiftSeq_zero] at h0
-        refine ⟨hφ0, ⟨k, ?_, ?_⟩⟩
-        · rw [Semantics.shiftSeq_add]
-          have h1k : (1 + k) = k + 1 := by omega
-          rw [h1k]
-          exact hψ
-        · intro j hj
-          rw [Semantics.shiftSeq_add]
-          have h1j : (1 + j) = j + 1 := by omega
-          rw [h1j]
-          exact hφ (j + 1) (by omega)
-  · rintro (hψ | ⟨hφ, hnext⟩)
-    · refine ⟨0, ?_, fun j hj => (Nat.not_lt_zero j hj).elim⟩
-      rw [Semantics.shiftSeq_zero]
-      exact hψ
-    · obtain ⟨k, hψ, hφs⟩ := hnext
-      refine ⟨k + 1, ?_, ?_⟩
-      · rw [Semantics.shiftSeq_add] at hψ
-        have h1k : (1 + k) = k + 1 := by omega
-        rwa [h1k] at hψ
-      · intro j hj
-        cases j with
-        | zero =>
-            rw [Semantics.shiftSeq_zero]
-            exact hφ
-        | succ j =>
-            have hj' : j < k := by omega
-            have h := hφs j hj'
-            rw [Semantics.shiftSeq_add] at h
-            have h1j : (1 + j) = j + 1 := by omega
-            rw [h1j] at h
-            exact h
+  · rintro ⟨_ | k, hψ, hφ⟩
+    · exact .inl hψ
+    · exact .inr ⟨hφ 0 k.succ_pos, k, hψ, fun j hj => hφ (j + 1) (Nat.succ_lt_succ hj)⟩
+  · rintro (hψ | ⟨hφ, k, hψ, hφs⟩)
+    · exact ⟨0, hψ, by simp⟩
+    · refine ⟨k + 1, hψ, fun j hj => ?_⟩
+      rcases j with _ | j
+      · exact hφ
+      · exact hφs j (Nat.lt_of_succ_lt_succ hj)
 
 theorem eventually_iff :
     Satisfies valuation run (Formula.eventually φ) ↔
       ∃ k, SatisfiesAt valuation run k φ := by
-  constructor
-  · rintro ⟨k, hk, _⟩
-    exact ⟨k, hk⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, hk, fun _ _ => trivial⟩
+  exact exists_congr fun _ => and_iff_left (fun _ _ => trivial)
 
 theorem always_iff :
     Satisfies valuation run (Formula.always φ) ↔
       ∀ k, SatisfiesAt valuation run k φ := by
-  change ¬ Satisfies valuation run (Formula.eventually (.not φ)) ↔ _
-  rw [eventually_iff]
-  constructor
-  · intro h k
-    exact Classical.byContradiction fun hn => h ⟨k, hn⟩
-  · intro h hcon
-    obtain ⟨k, hk⟩ := hcon
-    exact hk (h k)
+  delta Formula.always
+  rw [not_iff, eventually_iff, not_exists]
+  exact forall_congr' fun _ => not_not
 
 theorem always_and :
     Satisfies valuation run (Formula.always (.and φ ψ)) ↔
       Satisfies valuation run (Formula.always φ) ∧
         Satisfies valuation run (Formula.always ψ) := by
-  rw [always_iff, always_iff, always_iff]
-  constructor
-  · intro h
-    exact ⟨fun k => (and_iff.mp (h k)).1, fun k => (and_iff.mp (h k)).2⟩
-  · rintro ⟨hφ, hψ⟩ k
-    exact and_iff.mpr ⟨hφ k, hψ k⟩
+  simp only [always_iff]
+  exact forall_and
 
 theorem eventually_or :
     Satisfies valuation run (Formula.eventually (Formula.or φ ψ)) ↔
       Satisfies valuation run (Formula.eventually φ) ∨
         Satisfies valuation run (Formula.eventually ψ) := by
-  rw [eventually_iff, eventually_iff, eventually_iff]
-  constructor
-  · rintro ⟨k, hk⟩
-    rcases or_iff.mp hk with hφ | hψ
-    · exact Or.inl ⟨k, hφ⟩
-    · exact Or.inr ⟨k, hψ⟩
-  · rintro (⟨k, hk⟩ | ⟨k, hk⟩)
-    · exact ⟨k, or_iff.mpr (Or.inl hk)⟩
-    · exact ⟨k, or_iff.mpr (Or.inr hk)⟩
+  simp only [eventually_iff]
+  exact (exists_congr fun _ => or_iff).trans exists_or
 
 end Satisfies
 
@@ -250,14 +184,8 @@ theorem forallRuns_always_atom {State Label : Type*}
     ForallRuns lts valuation s (Formula.always (.atom a)) ↔
       ∀ run, run 0 = s → Cslib.LTS.OmegaRun (lts := lts) run →
         ∀ i, valuation (run i) a := by
-  constructor
-  · intro h run hr0 hrun i
-    exact Satisfies.atomAt_iff.mp
-      (Satisfies.always_iff.mp (h run hr0 hrun) i)
-  · intro h run hr0 hrun
-    rw [Satisfies.always_iff]
-    intro i
-    exact Satisfies.atomAt_iff.mpr (h run hr0 hrun i)
+  delta ForallRuns
+  simp only [Satisfies.always_iff, Satisfies.atomAt_iff]
 
 /-- Safety from reachability: if an atom holds at every state reachable
 from `s`, it holds always on every infinite run from `s`. -/
@@ -267,10 +195,8 @@ theorem forallRuns_always_atom_of_reachable {State Label : Type*}
     (h : ∀ t, lts.CanReach s t → valuation t a) :
     ForallRuns lts valuation s (Formula.always (.atom a)) := by
   rw [forallRuns_always_atom]
-  intro run hr0 hrun i
-  apply h
-  have hreach := Cslib.LTS.canReach_omegaRun_apply hrun i
-  rwa [hr0] at hreach
+  rintro run rfl hrun i
+  exact h _ (Cslib.LTS.canReach_omegaRun_apply hrun i)
 
 /-- If every state reachable from `s` lies on some infinite run from `s`, and the atom holds
 at every position of every infinite run from `s`, then the atom holds at every state
@@ -285,10 +211,8 @@ theorem reachable_of_forallRuns_always_atom {State Label : Type*}
     (h : ForallRuns lts valuation s (Formula.always (.atom a))) :
     ∀ t, lts.CanReach s t → valuation t a := by
   intro t ht
-  obtain ⟨run, hr0, hrun, i, hi⟩ := hex t ht
-  rw [forallRuns_always_atom] at h
-  rw [← hi]
-  exact h run hr0 hrun i
+  obtain ⟨run, hr0, hrun, i, rfl⟩ := hex t ht
+  exact forallRuns_always_atom.mp h run hr0 hrun i
 
 theorem existsRun_eventually_atom {State Label : Type*}
     {lts : _root_.Cslib.LTS State Label} {valuation : State → Atom → Prop}

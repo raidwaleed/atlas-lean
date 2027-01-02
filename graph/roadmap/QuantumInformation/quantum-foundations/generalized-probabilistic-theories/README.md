@@ -2,6 +2,9 @@
 
 Decision problems about generalized probabilistic theories, the framework of state and effect spaces that contains classical and quantum theory, and about extending them consistently by transformations.
 
+Mathematics Subject Classification (MSC2020): 81P16.
+
+- [Convex geometry, symmetries and metrics of density matrices: core results](convex-geometry-symmetries-core-results.md)
 - [Generalized probabilistic theories and consistency of transformations](generalized-probabilistic-theories.md)
 - [Consistency of a finite set of GPT transformations is undecidable](consistency-of-gpt-transformations-undecidable.md)
 - [Effect probabilities](probability-mem-icc.md)

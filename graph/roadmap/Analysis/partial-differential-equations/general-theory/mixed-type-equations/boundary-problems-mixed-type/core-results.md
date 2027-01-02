@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Cauchy–Kovalevskaya theorem](../../../cauchy-kovalevskaya-theorem/README.md)
-- [Thin-airfoil theory](../../../../../Physics/fluid-mechanics/thin-airfoil-theory/README.md)
+- [Thin-airfoil theory](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/README.md)
 
 ## Sources
 

@@ -4,8 +4,11 @@ The ordinary-differential-equation method for stochastic approximation and its t
 
 - [Convergence of actor-critic algorithms with compatible features](convergence-of-actor-critic-algorithms.md)
 - [Gradient of the average cost of a finite Markov decision problem](average-cost-policy-gradient.md)
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
 - [Mean critic update and bias of TD($\lambda$) for average costs](mean-critic-update-for-average-cost-td-lambda.md)
+- [Uniform bound for the inverse of $I-\tilde P$ on mean-zero functions](uniform-bound-for-the-inverse-on-mean-zero-functions.md)
 - [Mean critic update of TD(1) with resets for average costs](mean-critic-update-for-td1-with-resets.md)
+- [Regeneration formula for the stationary mean of a reset trace](regeneration-formula-for-the-stationary-mean-of-a-reset-trace.md)
 - [Borkar-Meyn hypotheses for synchronous stochastic approximation](borkar-meyn-hypotheses.md)
 - [Block rescaling of stochastic approximation](block-rescaling-of-stochastic-approximation.md)
 - [Uniform decay of the scaled ODEs on a time window](uniform-decay-of-the-scaled-odes.md)

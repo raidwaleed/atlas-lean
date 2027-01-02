@@ -2,21 +2,29 @@
 
 Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
 
+Mathematics Subject Classification (MSC2020): 92C40.
+
+- [Enzyme kinetics, binding and molecular machines: core results](enzyme-kinetics-binding-core-results.md)
+
 ## Reading order
 
 - [Molecular foundations](molecular-foundations/README.md): amino-acid charge and titration, binding equilibria, membrane partitioning and laboratory measurements; then graduate allostery, statistical thermodynamics and nucleic-acid stability.
 - [Carbohydrate conversions](carbohydrate-conversions/README.md): reactions of single enzymes that act on sugars and related compounds.
 - [Amino acid products](amino-acid-products/README.md): enzyme steps for making heme, the catecholamines, serotonin and creatine from amino acids.
 - [Metabolism and bioenergetics](metabolism-and-bioenergetics/README.md): central pathways, carbon and redox stoichiometry, ATP accounting, oxidative phosphorylation and cellular energy charge.
+- [Fatty acid synthesis](fatty-acid-synthesis/README.md): palmitate stoichiometry, omega numbering and carboxyl-end elongation.
 - [Amino acid and sugar conversions](amino-acid-and-sugar-conversions/README.md): transamination of alanine and aspartate with 2-oxoglutarate, and the conversion of glucose to fructose through sorbitol.
 - [Food energy accounting](food-energy-accounting/README.md): the Atwater general factors for the energy of a food.
+- [Micronutrient unit equivalences](micronutrient-unit-equivalences/README.md): unit conversions for vitamin A (RAE), niacin (NE) and vitamin D (µg/IU).
 - [Molecular biophysics](molecular-biophysics/README.md): reduced aggregation kinetics and irreversibility inferred from semi-Markov waiting-time statistics.
 - [Amino acid reactions](amino-acid-reactions/README.md): reactions of single enzymes that act on amino acids.
 - [Nitrogen balance](nitrogen-balance/README.md): nitrogen intake against losses, the intake that gives zero balance, and the nitrogen-to-protein factor.
 - [Spatial biochemistry](spatial-biochemistry/README.md): narrow escape and surface capture, diffusion across a semi-permeable barrier and reaction-controlled droplet exchange.
+- [Fatty acid oxidation](fatty-acid-oxidation/README.md): β-oxidation of odd-chain saturated fatty acids and the conversion of propionyl-CoA to succinyl-CoA.
 - [Biomaterials and transport](biomaterials-and-transport/README.md): polymer networks and swelling, diffusion and release models, responsive materials, and tissue adhesion.
 - [Degradation and detoxification](degradation-and-detoxification/README.md): reactions of single enzymes that break down or remove compounds.
 - [Purine synthesis](purine-synthesis/README.md): enzyme steps of making IMP de novo and by salvage of hypoxanthine.
+- [Nucleotide synthesis](nucleotide-synthesis/README.md): enzyme steps of making AMP and GMP from IMP, reducing ribonucleotides with thioredoxin, and making dTMP with folate regeneration.
 - [Immune and nucleic-acid engineering](immune-and-nucleic-acid-engineering/README.md): non-procedural pathway concepts, model-qualified therapeutic findings and structural-nanomedicine research questions.
 - [Glycerolipid synthesis](glycerolipid-synthesis/README.md): net reactions and ATP-equivalent costs of making triacylglycerol and phosphatidylcholine.
 

@@ -2,7 +2,12 @@
 
 - [Bennett's one-step moment generating function bound](bennett-one-step-mgf-bound.md)
 - [Finite-horizon adaptive discrete process and its supermartingales](finite-horizon-adaptive-discrete-process.md)
+- [Submartingales of a finite-horizon adaptive discrete process](adaptive-discrete-submartingale.md)
+- [Martingales of a finite-horizon adaptive discrete process](adaptive-discrete-martingale.md)
+- [Product formula for the law of an adaptive history](adaptive-history-product-formula.md)
 - [Bennett's inequality and its Bernstein relaxation](bennett-inequality.md)
+- [Bernstein lower bound for the Bennett rate](bernstein-lower-bound-for-the-bennett-rate.md)
+- [Inverting the Bernstein tail bound](inverting-the-bernstein-tail-bound.md)
 - [Azuma-Hoeffding inequality for adaptive processes with bounded conditional ranges](azuma-hoeffding-bounded-conditional-ranges.md)
 - [Freedman's maximal inequality for adaptive supermartingales](freedman-maximal-inequality.md)
 - [Bennett's conditional exponential moment bound](conditional-bennett-bound.md)

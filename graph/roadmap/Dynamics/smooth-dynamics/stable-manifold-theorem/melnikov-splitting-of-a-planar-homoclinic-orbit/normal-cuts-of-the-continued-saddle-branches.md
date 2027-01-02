@@ -28,6 +28,10 @@ The stable cut $x^+(t_0,\varepsilon)$ and unstable cut $x^-(t_0,\varepsilon)$ ar
 
 ## Proof depends on
 
+- [The stable graph of a map depends smoothly on a parameter](stable-graph-with-a-smooth-parameter.md)
+- [Local stable and unstable curves of the continued saddle of a periodic forcing](local-curves-of-the-continued-saddle.md), for the saddle and its charts
+- [The transported arcs of the continued saddle cut the normal line once](transverse-cuts-of-the-transported-arcs.md), for the cuts
+- [Solutions from the local curves track the continued periodic solution](tracking-of-the-continued-periodic-solution.md), for the behaviour on the two half-lines
 - [Open solution domain and first variation](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/first-variation-of-a-nonautonomous-banach-ode.md)
 - [Smooth dependence on initial data](../../../../Analysis/ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
@@ -37,9 +41,7 @@ The stable cut $x^+(t_0,\varepsilon)$ and unstable cut $x^-(t_0,\varepsilon)$ ar
 
 ## Expansion
 
-- Smooth parameter dependence of the local stable and unstable charts.
-- Existence and smoothness of the transverse normal cuts.
-- Fixed-phase exponential tracking on each half-line.
+The charts with parameters, the transverse cuts and the tracking on each half-line have pages, listed above. It remains to compare the statement with the places cited below.
 
 ## Related topics
 

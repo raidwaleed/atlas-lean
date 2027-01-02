@@ -69,49 +69,30 @@ private theorem sum_sub_telescope (r : Y → ℝ) (p : Y → ℝ) (H : ℝ → �
   | empty => simp
   | insert a s has hmax ih =>
     have hlt : ∀ x ∈ s, rank r x < rank r a := fun x hx =>
-      lt_of_le_of_ne (hmax x hx) fun h => has (rank_injective r h ▸ hx)
-    have e1 : ∀ y ∈ s, ∑ y' ∈ insert a s with rank r y' ≤ rank r y, p y' =
-        ∑ y' ∈ s with rank r y' ≤ rank r y, p y' := fun y hy => by
-      rw [filter_insert, ite_eq_right (not_le.2 (hlt y hy))]
-    have e2 : ∀ y ∈ s, ∑ y' ∈ insert a s with rank r y' < rank r y, p y' =
-        ∑ y' ∈ s with rank r y' < rank r y, p y' := fun y hy => by
-      rw [filter_insert, ite_eq_right (not_lt.2 (hlt y hy).le)]
-    have e3 : ∑ y' ∈ insert a s with rank r y' ≤ rank r a, p y' = p a + ∑ y ∈ s, p y := by
-      rw [filter_insert, ite_eq_left le_rfl, sum_insert (by simp [has]),
-        filter_true_of_mem fun x hx => hmax x hx]
-    have e4 : ∑ y' ∈ insert a s with rank r y' < rank r a, p y' = ∑ y ∈ s, p y := by
-      rw [filter_insert, ite_eq_right (lt_irrefl _), filter_true_of_mem fun x hx => hlt x hx]
-    have hs : ∑ y ∈ s, (H (∑ y' ∈ insert a s with rank r y' ≤ rank r y, p y') -
-        H (∑ y' ∈ insert a s with rank r y' < rank r y, p y')) =
-        ∑ y ∈ s, (H (∑ y' ∈ s with rank r y' ≤ rank r y, p y') -
-          H (∑ y' ∈ s with rank r y' < rank r y, p y')) :=
-      sum_congr rfl fun y hy => by rw [e1 y hy, e2 y hy]
-    rw [sum_insert has, hs, ih, e3, e4, sum_insert has]
+      (hmax x hx).lt_of_ne fun h => has (rank_injective r h ▸ hx)
+    have hs : ∀ y ∈ s, H (∑ y' ∈ insert a s with rank r y' ≤ rank r y, p y') -
+        H (∑ y' ∈ insert a s with rank r y' < rank r y, p y') =
+        H (∑ y' ∈ s with rank r y' ≤ rank r y, p y') -
+          H (∑ y' ∈ s with rank r y' < rank r y, p y') := fun y hy => by
+      rw [filter_insert, ite_eq_right (not_le.2 (hlt y hy)), filter_insert,
+        ite_eq_right (not_lt.2 (hlt y hy).le)]
+    rw [sum_insert has, sum_congr rfl hs, ih, filter_true_of_mem (by simpa using hmax),
+      filter_insert, ite_eq_right (lt_irrefl _), filter_true_of_mem hlt]
     ring
 
 -- The distribution function of the rank under best-of-`n` is the `n`-th power of that under `μ`.
 private theorem cdf_bestOfN (μ : PMF Y) (r : Y → ℝ) {n : ℕ} [NeZero n] (y : Y) :
     cdf (bestOfN μ r n) r y = cdf μ r y ^ n := by
   set s : Finset Y := univ.filter fun y' ↦ rank r y' ≤ rank r y
-  have h1 : ∀ y' ∈ s, ∑ y'' ∈ s with rank r y'' ≤ rank r y', (μ y'').toReal = cdf μ r y' :=
-    fun y' hy' ↦ by
-      have hy'' : rank r y' ≤ rank r y := (mem_filter.1 hy').2
-      rw [cdf, filter_filter]
-      congr 1
-      ext x
-      simp only [mem_filter, mem_univ, true_and]
-      exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.trans hy'', h⟩⟩
-  have h2 : ∀ y' ∈ s, ∑ y'' ∈ s with rank r y'' < rank r y', (μ y'').toReal = cdfBelow μ r y' :=
-    fun y' hy' ↦ by
-      have hy'' : rank r y' ≤ rank r y := (mem_filter.1 hy').2
-      rw [cdfBelow, filter_filter]
-      congr 1
-      ext x
-      simp only [mem_filter, mem_univ, true_and]
-      exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.le.trans hy'', h⟩⟩
-  have ht := sum_sub_telescope r (fun y ↦ (μ y).toReal) (fun u ↦ u ^ n) s
-  rw [sum_congr rfl fun y' hy' ↦ by rw [h1 y' hy', h2 y' hy']] at ht
-  rw [cdf, sum_congr rfl fun y' _ ↦ toReal_bestOfN μ r y', ht, zero_pow (NeZero.ne n), sub_zero]
+  have h : ∀ y' ∈ s, (bestOfN μ r n y').toReal =
+      (∑ x ∈ s with rank r x ≤ rank r y', (μ x).toReal) ^ n -
+        (∑ x ∈ s with rank r x < rank r y', (μ x).toReal) ^ n := fun y' hy' ↦ by
+    have hy'' : rank r y' ≤ rank r y := (mem_filter.1 hy').2
+    rw [toReal_bestOfN, cdf, cdfBelow, filter_filter, filter_filter]
+    congr 3 <;> ext x <;> simp only [mem_filter, mem_univ, true_and]
+    exacts [⟨fun h ↦ ⟨h.trans hy'', h⟩, And.right⟩, ⟨fun h ↦ ⟨h.le.trans hy'', h⟩, And.right⟩]
+  rw [cdf, sum_congr rfl h, sum_sub_telescope r (fun y ↦ (μ y).toReal) (· ^ n) s,
+    zero_pow (NeZero.ne n), sub_zero]
   rfl
 
 -- The strict distribution function of the rank under best-of-`n` is the `n`-th power of that
@@ -210,41 +191,22 @@ theorem failure_iterate_bestOfN (μ : PMF Y) (r : Y → ℝ) {n : ℕ} [NeZero n
   rw [iterate_bestOfN μ r m]
   set p := (μ y).toReal
   have hp0 : 0 < p := ENNReal.toReal_pos hy (PMF.apply_ne_top _ _)
-  have hp1 : p ≤ 1 := ENNReal.toReal_le_of_le_ofReal zero_le_one
-    (by simpa using PMF.coe_le_one μ y)
-  -- the distribution functions at the top answer
+  have hp1 : p ≤ 1 := ENNReal.toReal_mono ENNReal.one_ne_top (μ.coe_le_one y)
+  -- the distribution function at the top answer
   have hF : cdf μ r y = 1 := by
-    have hsum : ∑ y', (μ y').toReal = 1 := by
-      rw [← ENNReal.toReal_sum fun y' _ ↦ PMF.apply_ne_top μ y']
-      simpa only [tsum_fintype, ENNReal.toReal_one] using congrArg ENNReal.toReal μ.tsum_coe
-    rw [cdf, ← hsum, sum_filter]
-    refine sum_congr rfl fun y' _ ↦ ?_
-    split_ifs with h
-    · rfl
-    · by_contra hne
-      have : μ y' ≠ 0 := fun h0 ↦ hne (by rw [h0, ENNReal.toReal_zero])
-      exact h (htop y' this)
-  have hF' : cdfBelow μ r y = 1 - p := by
-    have := cdf_eq_cdfBelow_add μ r y
-    rw [hF] at this
-    linarith
+    rw [cdf, sum_filter_of_ne fun y' _ h ↦ htop y' fun h0 ↦ h (by rw [h0, ENNReal.toReal_zero]),
+      ← ENNReal.toReal_sum fun y' _ ↦ PMF.apply_ne_top μ y',
+      ← tsum_fintype (L := .unconditional _), μ.tsum_coe, ENNReal.toReal_one]
   have hfail : 1 - (bestOfN μ r (n ^ m) y).toReal = (1 - p) ^ (n ^ m) := by
-    rw [toReal_bestOfN, hF, hF', one_pow]
-    ring
+    rw [toReal_bestOfN, eq_sub_of_add_eq (cdf_eq_cdfBelow_add μ r y).symm, hF, one_pow,
+      sub_sub_cancel]
   refine ⟨hfail, fun η hη h ↦ ?_⟩
-  rw [hfail]
-  have hq0 : 0 ≤ 1 - p := by linarith
-  calc (1 - p) ^ (n ^ m) ≤ Real.exp (-p) ^ (n ^ m) := by
-        refine pow_le_pow_left₀ hq0 ?_ _
-        linarith [Real.add_one_le_exp (-p)]
-    _ = Real.exp (-(p * (n : ℝ) ^ m)) := by
-        rw [← Real.exp_nat_mul]
+  rw [div_le_iff₀ hp0, one_div, Real.log_inv] at h
+  calc _ ≤ Real.exp (-p) ^ (n ^ m) :=
+        hfail.trans_le (pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg p) _)
+    _ ≤ η := by
+        rw [← Real.exp_nat_mul, ← Real.le_log_iff_exp_le hη]
         push_cast
-        ring_nf
-    _ ≤ Real.exp (-Real.log (1 / η)) := by
-        refine Real.exp_le_exp.2 (neg_le_neg ?_)
-        rwa [div_le_iff₀ hp0, mul_comm] at h
-    _ = η := by
-        rw [one_div, Real.log_inv, neg_neg, Real.exp_log hη]
+        linarith
 
 end Cslib.MachineLearning.IteratedBestOfN

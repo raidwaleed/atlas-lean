@@ -2,14 +2,9 @@
 
 Let $(X, \mathcal{B})$ be a measurable space, $T : X \to X$ a measurable map, and $\mu$ and $\nu$ probability measures on $(X, \mathcal{B})$ that $T$ preserves, that is, $\mu(T^{-1}A) = \mu(A)$ and $\nu(T^{-1}A) = \nu(A)$ for every $A \in \mathcal{B}$. Suppose that $T$ is ergodic for both: every $A \in \mathcal{B}$ with $T^{-1}A = A$ (an [invariant set](../../birkhoff-ergodic-theorem/is-invariant-set.md)) has $\mu(A) \in \{0, 1\}$ and $\nu(A) \in \{0, 1\}$. If $\mu \ne \nu$, then $\mu$ and $\nu$ are mutually singular: there is a set $S \in \mathcal{B}$ with $\mu(S) = 1$ and $\nu(S) = 0$.
 
-## Depends on
+## Proof sketch
 
-- [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
-- [Ergodic iff invariants Trivial](../../../ergodic-structure/ergodic-iff-invariants-trivial.md)
-
-## Proof depends on
-
-- [Birkhoff pointwise ergodic theorem (ergodic case)](../../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md): applied, for each of $\mu$ and $\nu$, to the indicator function of a set $A \in \mathcal{B}$ with $\mu(A) \ne \nu(A)$, it gives disjoint measurable sets of full $\mu$-measure and of full $\nu$-measure on which the visit frequencies of $A$ tend to $\mu(A)$ and to $\nu(A)$.
+The [Birkhoff pointwise ergodic theorem (ergodic case)](../../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md), applied, for each of $\mu$ and $\nu$, to the indicator function of a set $A \in \mathcal{B}$ with $\mu(A) \ne \nu(A)$, gives disjoint measurable sets of full $\mu$-measure and of full $\nu$-measure on which the visit frequencies of $A$ tend to $\mu(A)$ and to $\nu(A)$.
 
 ## Sources
 

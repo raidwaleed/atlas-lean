@@ -96,7 +96,7 @@ Source: Gasarch, Purtilo and Ulrich, [*NIM with Cash*](https://arxiv.org/pdf/151
 12 November 2015, Definition 3.1, second cutoff. -/
 def second (m n : ℕ) := n / (2 * m) * m + (n % (2 * m) + 1 - m)
 
-private lemma blocks {m : ℕ} (hm : 0 < m) (q i : ℕ) (hi : i < 2 * m) :
+private lemma blocks {m : ℕ} (q i : ℕ) (hi : i < 2 * m) :
     first m (2 * m * q + i) = q * m + min (i + 1) m ∧
     second m (2 * m * q + i) = q * m + (i + 1 - m) := by
   simp [first, second, Nat.mul_add_div (show 0 < 2 * m by omega), Nat.div_eq_of_lt hi,
@@ -109,41 +109,50 @@ private lemma decomp {m : ℕ} (hm : 0 < m) (n : ℕ) :
 private lemma shifts {m : ℕ} (hm : 0 < m) (n : ℕ) :
     second m (n + m) = first m n ∧ first m (n + m) = second m n + m := by
   obtain ⟨q, i, rfl, hi⟩ := decomp hm n
-  obtain ⟨hf, hs⟩ := blocks hm q i hi
+  obtain ⟨hf, hs⟩ := blocks q i hi
   rw [hf, hs]
   by_cases h : i < m
   · rw [Nat.add_assoc]
-    obtain ⟨hf', hs'⟩ := blocks hm q (i + m) (by omega)
+    obtain ⟨hf', hs'⟩ := blocks (m := m) q (i + m) (by omega)
     rw [hf', hs']; omega
   · have he : 2 * m * q + i + m = 2 * m * (q + 1) + (i - m) := by rw [Nat.mul_succ]; omega
     rw [he]
-    obtain ⟨hf', hs'⟩ := blocks hm (q + 1) (i - m) (by omega)
+    obtain ⟨hf', hs'⟩ := blocks (m := m) (q + 1) (i - m) (by omega)
     rw [hf', hs', Nat.succ_mul]; omega
 
-private lemma first_succ {m : ℕ} (hm : 0 < m) (n : ℕ) : first m (n + 1) ≤ first m n + 1 := by
+private lemma first_succ {m : ℕ} (n : ℕ) : first m (n + 1) ≤ first m n + 1 := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp [first]
   obtain ⟨q, i, rfl, hi⟩ := decomp hm n
-  rw [(blocks hm q i hi).1]
+  rw [(blocks q i hi).1]
   by_cases h : i + 1 < 2 * m
-  · rw [Nat.add_assoc, (blocks hm q (i + 1) h).1]; omega
+  · rw [Nat.add_assoc, (blocks q (i + 1) h).1]; omega
   · have he : 2 * m * q + i + 1 = 2 * m * (q + 1) + 0 := by rw [Nat.mul_succ]; omega
-    rw [he, (blocks hm (q + 1) 0 (by omega)).1, Nat.succ_mul]; omega
+    rw [he, (blocks (q + 1) 0 (by omega)).1, Nat.succ_mul]; omega
 
-private lemma first_add {m : ℕ} (hm : 0 < m) (n k : ℕ) : first m (n + k) ≤ first m n + k := by
+private lemma first_add {m : ℕ} (n k : ℕ) : first m (n + k) ≤ first m n + k := by
   induction k with
   | zero => simp
-  | succ k ih => exact le_trans (first_succ hm (n + k)) (by omega)
+  | succ k ih => exact le_trans (first_succ (n + k)) (by omega)
 
-private lemma after_payment {m n d a : ℕ} (hm : 0 < m) (hma : m ≤ a) (hn : a ≤ n)
-    (hd : a ≤ d) (hpoor : d < first m n) : d - a < second m (n - a) := by
-  have h := first_add hm ((n - a) + m) (a - m)
-  rw [show n - a + m + (a - m) = n by omega, (shifts hm (n - a)).2] at h
-  omega
+private lemma after_payment {m n d a : ℕ} (hma : m ≤ a) (hd : a ≤ d)
+    (hpoor : d < first m n) : d - a < second m (n - a) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp [first] at hpoor
+  by_cases hn : a ≤ n
+  · have h := first_add (m := m) ((n - a) + m) (a - m)
+    rw [show n - a + m + (a - m) = n by omega, (shifts hm (n - a)).2] at h
+    omega
+  · have h := first_add (m := m) 0 n
+    have h0 : first m 0 ≤ 1 := by simp [first]
+    rw [Nat.zero_add] at h
+    omega
 
 private lemma separation {m : ℕ} (hm : 0 < m) (n d e : ℕ) :
     (first m n ≤ d → e < second m n → e / m < d / m) ∧
     (d < first m n → second m n ≤ e → d / m ≤ e / m) := by
   obtain ⟨q, i, rfl, hi⟩ := decomp hm n
-  obtain ⟨hf, hs⟩ := blocks hm q i hi; rw [hf, hs]
+  obtain ⟨hf, hs⟩ := blocks q i hi; rw [hf, hs]
   have divle {x : ℕ} (h : x < (q + 1) * m) : x / m ≤ q :=
     Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul hm).mpr h)
   constructor
@@ -178,7 +187,7 @@ theorem wins_of_poverty_comparisons (R : Rules) (n d e : ℕ) :
     · intro hp hq
       have hn : R.m ≤ n := by
         by_contra! h
-        have ht := (blocks hm 0 n (by omega)).2
+        have ht := (blocks (m := R.m) 0 n (by omega)).2
         simp only [Nat.mul_zero, Nat.zero_mul, Nat.zero_add] at ht
         omega
       have hd : R.m ≤ d := by
@@ -192,7 +201,7 @@ theorem wins_of_poverty_comparisons (R : Rules) (n d e : ℕ) :
     · intro hp hq hwin
       obtain ⟨a, ha, hn, hd, hlose⟩ := (R.wins_iff ..).mp hwin
       have hma := R.min_le ha
-      apply hlose ((ih (n - a) (by omega) e (d - a)).1 (after_payment hm hma hn hd hp) ?_)
+      apply hlose ((ih (n - a) (by omega) e (d - a)).1 (after_payment hma hd hp) ?_)
       have hh := Nat.div_eq_sub_div hm (hma.trans hd)
       have hh' := Nat.div_le_div_right (c := R.m) (show d - a ≤ d - R.m by omega)
       omega

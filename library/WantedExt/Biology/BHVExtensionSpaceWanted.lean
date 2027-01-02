@@ -34,6 +34,13 @@ split of `L` has exactly one name. Without canonical names
 the distance-preimage equivalence can fail: a split of `L` would have several names, and asking
 for positive weight on each of them can be a condition that no tree satisfies.
 
+For a fixed split `A | B` of `L` with both sides nonempty, suppose we demand positive weight on
+every split of the whole leaf set that restricts to it. This is impossible as soon as two distinct
+leaves `u, v` lie outside `L`: the sides `S = A ∪ {u}` and `T = A ∪ {v}` are incompatible, since
+`S ∩ T`, `S ∩ Tᶜ`, `Sᶜ ∩ T` and `Sᶜ ∩ Tᶜ` contain `A`, `{u}`, `{v}` and `B`, respectively. With at
+most one leaf outside `L`, the sides that restrict to `A` are nested, so all of them can carry
+positive weight.
+
 Tree dimensionality reduction to `L` is the passage to the induced subtree. The source's
 Proposition 2.5 states it on distances — the additive distance matrix of the reduced tree is
 the `L × L` submatrix of the original — and that is the form used here, so that reduction is

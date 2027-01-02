@@ -72,28 +72,18 @@ private lemma read_cyl {s t : I} {z w : T} (hs : s ≠ 0) (ht : t ≠ 0)
 def realValue (q : Dyadic) : ℝ :=
   q.toRat
 
-private lemma real_unit (j : ℤ) : realValue (unit j) = (2 : ℝ) ^ j := by
-  unfold realValue; rw [rat_unit]; push_cast; rfl
-
 private lemma real_form (j z : ℤ) : realValue (form j z) = (2 : ℝ) ^ j * z := by
   unfold realValue; rw [rat_form]; push_cast; rfl
 
 private lemma real_add (p q : Dyadic) : realValue (p + q) = realValue p + realValue q :=
   by unfold realValue; rw [Dyadic.toRat_add, Rat.cast_add]
 
-private lemma real_mul (p q : Dyadic) : realValue (p * q) = realValue p * realValue q :=
-  by unfold realValue; rw [Dyadic.toRat_mul, Rat.cast_mul]
-
 private lemma real_neg (p : Dyadic) : realValue (-p) = -realValue p := by
   unfold realValue; rw [Dyadic.toRat_neg, Rat.cast_neg]
 
-private lemma real_zero : realValue 0 = 0 := by
-  unfold realValue
-  rw [Dyadic.toRat_zero, Rat.cast_zero]
+private lemma real_zero : realValue 0 = 0 := Rat.cast_zero
 
-private lemma real_one : realValue 1 = 1 := by
-  unfold realValue
-  rw [Dyadic.toRat_one, Rat.cast_one]
+private lemma real_one : realValue 1 = 1 := Rat.cast_one
 
 /-- The real number $2^j$. -/
 def scale (j : ℤ) : ℝ :=
@@ -111,10 +101,14 @@ private lemma u0 : scale 0 = 1 :=
 private lemma u1 : scale 1 = 2 :=
   zpow_one _
 
+private lemma real_unit_mul (j : ℤ) (p : Dyadic) :
+    realValue (unit j * p) = scale j * realValue p := by
+  simp [realValue, rat_unit, scale]
+
 private lemma real_move (g : Aff) (p : Dyadic) :
     realValue (g.offset + unit g.level * p) =
-      realValue g.offset + scale g.level * realValue p :=
-  by rw [real_add, real_mul, real_unit]; rfl
+      realValue g.offset + scale g.level * realValue p := by
+  rw [real_add, real_unit_mul]
 
 /-- The point $(x-q)/2^j$ of the circle $\mathbb R/\mathbb Z$. -/
 def phase (q : Dyadic) (j : ℤ) (x : ℝ) : T :=
@@ -211,21 +205,16 @@ private lemma projC : Continuous projection := by
   intro j
   apply continuousOn_iff_continuous_domRestrict.mpr
   let u (p : D j) : I :=
-    ⟨p.val.1 - j, by have h := p.property.1; change (j : ℝ) ≤ p.val.1 at h; linarith, by
-      have h := p.property.2; change p.val.1 ≤ j + 1 at h; linarith⟩
-  have eq (p : D j) : f ⟨q, p.val⟩ = cylinder (u p, phase q (j + 1) p.val.2) := by
+    ⟨p.val.1 - j, sub_nonneg.mpr p.property.1, sub_le_iff_le_add'.mpr p.property.2⟩
+  refine Continuous.congr (f := fun p : D j ↦ cylinder (u p, phase q (j + 1) p.val.2)) ?_ ?_
+  · apply cylinder.continuous.comp
+    unfold u phase
+    fun_prop
+  · intro p
     have h := strip q j (u p) p.val.2
     change projection (along q ((j : ℝ) + (p.val.1 - j)), p.val.2) = _ at h
-    rwa [add_sub_cancel] at h
-  apply
-    Continuous.congr (f := fun p : D j ↦ cylinder (u p, phase q (j + 1) p.val.2)) ?_
-      (fun p ↦ (eq p).symm)
-  apply cylinder.continuous.comp; apply Continuous.prodMk
-  · exact
-      ((continuous_fst.comp continuous_subtype_val).sub continuous_const).subtype_mk _
-  · exact
-      (AddCircle.continuous_mk' 1).comp
-        (((continuous_snd.comp continuous_subtype_val).sub continuous_const).div_const _)
+    rw [add_sub_cancel] at h
+    exact h.symm
 
 private lemma projectionQ : IsQuotientMap projection := by
   let s (p : I × ℝ) : Up := (along 0 p.1.val, 2 * p.2)
@@ -302,8 +291,7 @@ private lemma orbit {u v : Up} :
       field_simp [(uPos n).ne', (uPos ⌈h⌉).ne'] at eq
       have ro : realValue offset = realValue q + scale ⌈k⌉ * z - scale n * realValue p := by
         unfold offset
-        rw [sub_eq_add_neg, real_add, real_neg, real_mul, real_unit, real_add,
-          real_form]
+        rw [sub_eq_add_neg, real_add, real_neg, real_unit_mul, real_add, real_form]
         rfl
       rw [ro, sc]; linear_combination -eq
   · rintro ⟨g, rfl⟩; exact projection_move ..
@@ -339,37 +327,25 @@ private lemma box_open (q : Dyadic) (l : ℤ) (h x : ℝ) : IsOpen (box q l h x)
 
 private lemma box_disjoint (q : Dyadic) (l : ℤ) (h x : ℝ) (g : Aff) (z : Up)
     (hz : z ∈ box q l h x) (hz' : g • z ∈ box q l h x) : g = 1 := by
+  have shift_eq_zero {c r y : ℝ} {n : ℤ} (hr : 0 < r)
+      (hy : y ∈ Ioo (c - r / 3) (c + r / 3))
+      (hn : r * n + y ∈ Ioo (c - r / 3) (c + r / 3)) : n = 0 := by
+    have small : |(n : ℝ)| < 1 := by
+      rw [abs_lt]
+      constructor <;> apply (mul_lt_mul_iff_right₀ hr).mp <;> linarith [hy.1, hy.2, hn.1, hn.2]
+    exact Int.abs_lt_one_iff.mp (by exact_mod_cast small)
   rcases z with ⟨t, y⟩; obtain ⟨p, k, rfl⟩ := along_surj t; rw [action_line] at hz'
-  obtain ⟨⟨near, hl, hr⟩, yl, yr⟩ := hz; obtain ⟨⟨near', hL, hR⟩, yL, yR⟩ := hz'
-  change h - 1 / 3 < k at hl; change k < h + 1 / 3 at hr
-  change h - 1 / 3 < (g.level : ℝ) + k at hL; change (g.level : ℝ) + k < h + 1 / 3 at hR
-  have lv : g.level = 0 := by
-    have a : (-1 : ℝ) < g.level := by linarith
-    have b : (g.level : ℝ) < 1 := by linarith
-    have aa : (-1 : ℤ) < g.level := by exact_mod_cast a
-    have bb : g.level < 1 := by exact_mod_cast b
-    omega
+  obtain ⟨⟨near, hk⟩, hy⟩ := hz; obtain ⟨⟨near', hk'⟩, hy'⟩ := hz'
+  have lv : g.level = 0 :=
+    shift_eq_zero (c := h) (y := k) zero_lt_one hk (by rw [one_mul]; exact hk')
   have u : Near l q p := ((sector_at ..).mp near).2
   have v := ((sector_at ..).mp near').2; rw [lv, unit_zero, one_mul] at v
   obtain ⟨n, hn⟩ := u.symm.trans v
   change g.offset + p = p + form l n at hn
   have off : g.offset = form l n := by linear_combination hn
-  change x - scale l / 3 < y at yl; change y < x + scale l / 3 at yr
-  change x - scale l / 3 < realValue g.offset + scale g.level * y at yL
-  change realValue g.offset + scale g.level * y < x + scale l / 3 at yR
-  rw [off, real_form, lv, u0, one_mul] at yL yR
-  change x - scale l / 3 < scale l * n + y at yL
-  change scale l * n + y < x + scale l / 3 at yR
-  have pos := uPos l
-  have small : (n : ℝ) < 1 := by
-    by_contra! H
-    nlinarith [mul_nonneg pos.le (sub_nonneg.mpr H)]
-  have large : (-1 : ℝ) < n := by
-    by_contra! H
-    nlinarith [mul_nonneg pos.le (sub_nonneg.mpr H)]
-  have sm : n < 1 := by exact_mod_cast small
-  have la : (-1 : ℤ) < n := by exact_mod_cast large
-  have n0 : n = 0 := by omega
+  change realValue g.offset + scale g.level * y ∈ Ioo (x - scale l / 3) (x + scale l / 3) at hy'
+  rw [off, real_form, lv, u0, one_mul] at hy'
+  have n0 : n = 0 := shift_eq_zero (uPos l) hy hy'
   apply Aff.extensional
   · rw [one_coords.1, off, n0]; simp [form]
   · exact lv.trans one_coords.2.symm
@@ -491,18 +467,8 @@ private lemma opp_marks :
     MulOpposite.op (negOffset (coordinates a))⁻¹ = _ ∧
       MulOpposite.op (negOffset (coordinates b))⁻¹ = _
   rw [generators.1, generators.2]
-  have t : negOffset (trans 1) = trans (-1) :=
-    Aff.extensional
-      (by
-        rw [show (negOffset (trans 1)).offset = -(trans 1).offset from rfl,
-          (trans_coords _).1, (trans_coords _).1])
-      (by
-        rw [show (negOffset (trans 1)).level = (trans 1).level from rfl,
-          (trans_coords _).2, (trans_coords _).2])
-  have u : negOffset (rise 1) = rise 1 := by
-    apply Aff.extensional
-    · change -(rise 1).offset = (rise 1).offset; rw [(rise_coords _).1, neg_zero]
-    · rfl
+  have t : negOffset (trans 1) = trans (-1) := rfl
+  have u : negOffset (rise 1) = rise 1 := Aff.extensional (neg_zero : -(0 : Dyadic) = 0) rfl
   rw [t, u, inv_rise, inv_trans, neg_neg]; exact ⟨rfl, rfl⟩
 
 /-- The isomorphism from the fundamental group of `Base` at `projection z` to `BS`, through the

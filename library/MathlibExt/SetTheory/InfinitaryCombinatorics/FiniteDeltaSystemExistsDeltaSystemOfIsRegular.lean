@@ -58,7 +58,7 @@ private theorem exists_disjoint_subfamily {α : Type u} {κ : Cardinal.{u}}
     have hU : #U < κ :=
       (card_biUnion_lt_iff_forall_of_isRegular hreg hDsmall).2 fun s hs => by
         have : Finite s := (hfin s (hDA hs)).to_subtype
-        exact mk_lt_aleph0.trans_le hreg.aleph0_le
+        exact (mk_lt_aleph0 _).trans_le hreg.aleph0_le
     have hmeet : ∀ s ∈ A, ∃ x ∈ U, x ∈ s := by
       intro s hs
       by_contra hno

@@ -36,7 +36,12 @@ section ConditionalProduct
 
 variable {I X Y : Type*} [Fintype I] [MeasurableSpace X] [MeasurableSpace Y]
 
-private theorem measurable_conditionalPi (κ : Kernel X Y) [IsMarkovKernel κ] :
+/-- **Measurability of independent draws given the coordinates: for a Markov kernel $\kappa$ from
+$X$ to $Y$ and a finite index type $I$, the map sending $x \in X^I$ to the product measure
+$\bigotimes_{i \in I} \kappa(x_i)$ on $Y^I$ is measurable.**
+
+Source: derived here. -/
+public theorem measurable_conditionalPi (κ : Kernel X Y) [IsMarkovKernel κ] :
     Measurable (fun x : I → X => Measure.pi (fun i => κ (x i))) := by
   refine Measure.measurable_of_measurable_coe _ fun s hs => ?_
   refine MeasurableSpace.induction_on_inter

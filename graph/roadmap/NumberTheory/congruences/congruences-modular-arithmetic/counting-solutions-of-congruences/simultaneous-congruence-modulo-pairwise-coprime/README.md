@@ -12,5 +12,5 @@ A difference divisible by each of several coprime moduli is divisible by their p
 
 ## In Mathlib
 
-- [`Nat.modEq_iff_dvd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/ModEq.lean#L111 "Nat.modEq_iff_dvd") — natural congruence as divisibility of the integer difference.
-- [`Int.natCast_modEq_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/ModEq.lean#L92 "Int.natCast_modEq_iff") — comparison with congruence after casting to integers.
+- [`Nat.modEq_iff_dvd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/ModEq.lean#L114 "Nat.modEq_iff_dvd") — natural congruence as divisibility of the integer difference.
+- [`Int.natCast_modEq_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Int/ModEq.lean#L94 "Int.natCast_modEq_iff") — comparison with congruence after casting to integers.

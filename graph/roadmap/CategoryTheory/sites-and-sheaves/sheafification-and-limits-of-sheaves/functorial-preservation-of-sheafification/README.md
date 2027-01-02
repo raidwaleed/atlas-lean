@@ -12,5 +12,5 @@ This criterion makes sense without choosing an associated sheaf for each preshea
 
 ## In Mathlib
 
-- [The comparison between sheafifying and changing coefficients — `CategoryTheory.GrothendieckTopology.sheafifyCompIso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/CompatibleSheafification.lean#L51 "CategoryTheory.GrothendieckTopology.sheafifyCompIso")
-- [When the coefficient functor preserves matching limits and cover-indexed colimits, plus commutes with that functor up to isomorphism — `CategoryTheory.GrothendieckTopology.plusCompIso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/CompatiblePlus.lean#L72 "CategoryTheory.GrothendieckTopology.plusCompIso")
+- [The comparison between sheafifying and changing coefficients — `CategoryTheory.GrothendieckTopology.sheafifyCompIso`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/CompatibleSheafification.lean#L55 "CategoryTheory.GrothendieckTopology.sheafifyCompIso")
+- [When the coefficient functor preserves matching limits and cover-indexed colimits, plus commutes with that functor up to isomorphism — `CategoryTheory.GrothendieckTopology.plusCompIso`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/CompatiblePlus.lean#L75 "CategoryTheory.GrothendieckTopology.plusCompIso")

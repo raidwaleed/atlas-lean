@@ -9,14 +9,6 @@ set. Indeed, the union of a nonempty chain of consistent supersets of $\Gamma$ i
 consistent: each finite subset of the union lies in one member of the chain. The original
 $\Gamma$ bounds the empty chain.
 
-## Depends on
-
-- [Segerberg derivability for PDL](segerberg-derivability.md)
-
-## Proof depends on
-
-- [Zorn's lemma](../../../Order/ordered-sets/chains-directed-sets-and-maximality/zorns-lemma.md)
-
 ## Sources
 
 - D. Harel, D. Kozen and J. Tiuryn, *Dynamic Logic*, MIT Press, 2000, §7.1, Lemma 7.1(ii), p. 204.

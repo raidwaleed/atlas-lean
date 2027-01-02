@@ -10,21 +10,25 @@ module
 
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Nonlinear first-order propagation has an explicit remainder
 
-If `f` is twice continuously differentiable and `|f''| ≤ M` everywhere,
+If `f` is twice differentiable and `|f''| ≤ M` everywhere,
 then the first-order Taylor remainder satisfies
 `|f (x₀ + h) - f x₀ - f' x₀ * h| ≤ (M / 2) * h ^ 2`.
+The second derivative need not be continuous, so the bound for twice continuously
+differentiable `f` is a special case.
 
 ## i. Overview
 
-Taylor's theorem with the Lagrange remainder at order one gives
-`ξ` between `x₀` and `x₀ + h` with
-`f (x₀ + h) - (f x₀ + f' x₀ * h) = f'' ξ * h ^ 2 / 2`. Taking absolute
-values and using `|f'' ξ| ≤ M` gives the bound. No separate nonnegativity
-hypothesis is needed, since `|f'' ξ| ≤ M` already forces `M ≥ 0`.
+The Cauchy mean value theorem, applied on the interval between `x₀` and `x₀ + h` to
+`g t = f t - f x₀ - f' x₀ * (t - x₀)` and `(t - x₀) ^ 2`, gives `c ≠ x₀` with
+`h ^ 2 * (f' c - f' x₀) = (f (x₀ + h) - f x₀ - f' x₀ * h) * (2 * (c - x₀))`. The mean value
+inequality for `f'` gives `|f' c - f' x₀| ≤ M * |c - x₀|`; dividing by `|c - x₀| > 0` gives the
+bound. No separate nonnegativity hypothesis is needed, since `|f''| ≤ M` already forces `M ≥ 0`.
 
 ## ii. Key results
 
@@ -33,72 +37,69 @@ hypothesis is needed, since `|f'' ξ| ≤ M` already forces `M ≥ 0`.
 
 ## iii. References
 
-- `taylor_mean_remainder_lagrange_iteratedDeriv` (Mathlib).
+- `exists_ratio_hasDerivAt_eq_ratio_slope` and `Convex.norm_image_sub_le_of_norm_deriv_le`
+  (Mathlib).
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Analysis
 
+open Set
+
 /-- Nonlinear first-order propagation has an explicit remainder under
-smoothness: if `f` is twice continuously differentiable and
+smoothness: if `f` is twice differentiable and
 `|f''| ≤ M` everywhere, then the first-order Taylor remainder satisfies
-`|f (x₀ + h) - f x₀ - f' x₀ * h| ≤ (M / 2) * h ^ 2`. -/
+`|f (x₀ + h) - f x₀ - f' x₀ * h| ≤ (M / 2) * h ^ 2`. The second derivative need not be
+continuous; the bound for twice continuously differentiable `f` is the special case. -/
 theorem first_order_propagation_remainder_bound {f : ℝ → ℝ} {M : ℝ}
-    (hf : ContDiff ℝ 2 f) (hderiv2 : ∀ x, |deriv (deriv f) x| ≤ M)
-    (x₀ h : ℝ) :
+    (hf : Differentiable ℝ f) (hf' : Differentiable ℝ (deriv f))
+    (hderiv2 : ∀ x, |deriv (deriv f) x| ≤ M) (x₀ h : ℝ) :
     |f (x₀ + h) - f x₀ - deriv f x₀ * h| ≤ (M / 2) * h ^ 2 := by
-  by_cases hh : h = 0
-  · subst hh
-    simp
-  · have hx : x₀ ≠ x₀ + h := by
-      intro heq
-      apply hh
-      linarith
-    obtain ⟨ξ, _, hξeq⟩ :=
-      taylor_mean_remainder_lagrange_iteratedDeriv (n := 1) (x := x₀ + h) (x₀ := x₀)
-        hx hf.contDiffOn
-    have hdiff : DifferentiableAt ℝ f x₀ :=
-      (hf.differentiable (by simp)).differentiableAt
-    have hud : UniqueDiffWithinAt ℝ (Set.uIcc x₀ (x₀ + h)) x₀ :=
-      (uniqueDiffOn_uIcc hx).uniqueDiffWithinAt Set.left_mem_uIcc
-    have hderivWithin : derivWithin f (Set.uIcc x₀ (x₀ + h)) x₀ = deriv f x₀ :=
-      hdiff.derivWithin hud
-    have hiter1 : iteratedDerivWithin (0 + 1) f (Set.uIcc x₀ (x₀ + h)) x₀
-        = deriv f x₀ := by
-      rw [show (0 + 1 : ℕ) = 1 from rfl, iteratedDerivWithin_one]
-      exact hderivWithin
-    have htaylor : taylorWithinEval f 1 (Set.uIcc x₀ (x₀ + h)) x₀ (x₀ + h)
-        = f x₀ + deriv f x₀ * h := by
-      rw [show (1 : ℕ) = 0 + 1 from rfl, taylorWithinEval_succ,
-        taylor_within_zero_eval, hiter1]
-      simp only [smul_eq_mul]
-      congr 1
-      simp
-      ring
-    have hiter2 : iteratedDeriv (1 + 1) f ξ = deriv (deriv f) ξ := by
-      rw [iteratedDeriv_succ, iteratedDeriv_one]
-    rw [htaylor, hiter2] at hξeq
-    have hsub : (x₀ + h) - x₀ = h := by ring
-    rw [hsub, show (1 + 1 : ℕ) = 2 from rfl, Nat.factorial_two] at hξeq
-    norm_num at hξeq
-    have hgoal : f (x₀ + h) - f x₀ - deriv f x₀ * h
-        = f (x₀ + h) - (f x₀ + deriv f x₀ * h) := by ring
-    rw [hgoal, hξeq]
-    have hh2 : (0 : ℝ) ≤ h ^ 2 := sq_nonneg h
-    have habs : |deriv (deriv f) ξ * h ^ 2 / 2|
-        = |deriv (deriv f) ξ| * (h ^ 2) / 2 := by
-      rw [abs_div, abs_mul, abs_of_nonneg hh2,
-        abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
-    rw [habs]
-    have hmul : |deriv (deriv f) ξ| * (h ^ 2) ≤ M * (h ^ 2) :=
-      mul_le_mul_of_nonneg_right (hderiv2 ξ) hh2
-    have hle : |deriv (deriv f) ξ| * (h ^ 2) / 2 ≤ M * (h ^ 2) / 2 := by
-      rw [div_eq_mul_inv, div_eq_mul_inv]
-      exact mul_le_mul_of_nonneg_right hmul
-        (inv_nonneg.mpr (by norm_num : (0 : ℝ) ≤ 2))
-    have heq : M * (h ^ 2) / 2 = (M / 2) * h ^ 2 := by ring
-    rw [← heq]
-    exact hle
+  rcases eq_or_ne h 0 with rfl | hh
+  · simp
+  have hLip : ∀ y, |deriv f y - deriv f x₀| ≤ M * |y - x₀| := fun y => by
+    have := Convex.norm_image_sub_le_of_norm_deriv_le (f := deriv f) (s := univ) (x := x₀)
+      (y := y) (fun x _ => hf' x) (fun x _ => by simpa [Real.norm_eq_abs] using hderiv2 x)
+      convex_univ trivial trivial
+    simpa [Real.norm_eq_abs] using this
+  have hgd : ∀ t, HasDerivAt (fun t => f t - f x₀ - deriv f x₀ * (t - x₀))
+      (deriv f t - deriv f x₀) t := fun t => by
+    have := ((hf t).hasDerivAt.sub_const (f x₀)).sub
+      (((hasDerivAt_id t).sub_const x₀).const_mul (deriv f x₀))
+    convert this using 1
+    · funext y; simp
+    · simp
+  have hqd : ∀ t, HasDerivAt (fun t => (t - x₀) ^ 2) (2 * (t - x₀)) t := fun t => by
+    have := ((hasDerivAt_id t).sub_const x₀).pow 2
+    convert this using 1
+    · funext y; simp
+    · simp
+  have key : ∃ c, c ≠ x₀ ∧ h ^ 2 * (deriv f c - deriv f x₀) =
+      (f (x₀ + h) - f x₀ - deriv f x₀ * h) * (2 * (c - x₀)) := by
+    rcases hh.lt_or_gt with hneg | hpos
+    · obtain ⟨c, hc, hce⟩ := exists_ratio_hasDerivAt_eq_ratio_slope
+        (fun t => f t - f x₀ - deriv f x₀ * (t - x₀)) (fun t => deriv f t - deriv f x₀)
+        (a := x₀ + h) (b := x₀) (by linarith)
+        (fun t _ => (hgd t).continuousAt.continuousWithinAt) (fun t _ => hgd t)
+        (fun t => (t - x₀) ^ 2) (fun t => 2 * (t - x₀))
+        (fun t _ => (hqd t).continuousAt.continuousWithinAt) (fun t _ => hqd t)
+      refine ⟨c, hc.2.ne, ?_⟩
+      linear_combination -hce
+    · obtain ⟨c, hc, hce⟩ := exists_ratio_hasDerivAt_eq_ratio_slope
+        (fun t => f t - f x₀ - deriv f x₀ * (t - x₀)) (fun t => deriv f t - deriv f x₀)
+        (a := x₀) (b := x₀ + h) (by linarith)
+        (fun t _ => (hgd t).continuousAt.continuousWithinAt) (fun t _ => hgd t)
+        (fun t => (t - x₀) ^ 2) (fun t => 2 * (t - x₀))
+        (fun t _ => (hqd t).continuousAt.continuousWithinAt) (fun t _ => hqd t)
+      refine ⟨c, hc.1.ne', ?_⟩
+      linear_combination hce
+  obtain ⟨c, hc, he⟩ := key
+  have habs := congrArg abs he
+  rw [abs_mul, abs_mul, abs_mul, abs_of_nonneg (sq_nonneg h), abs_two] at habs
+  have hpos : 0 < |c - x₀| := abs_pos.2 (sub_ne_zero.2 hc)
+  have hL := hLip c
+  nlinarith [mul_le_mul_of_nonneg_left hL (sq_nonneg h), hpos,
+    abs_nonneg (f (x₀ + h) - f x₀ - deriv f x₀ * h)]
 
 end MathlibExt.Analysis

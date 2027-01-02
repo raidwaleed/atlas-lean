@@ -52,15 +52,6 @@ open Convexity MathlibExt.GameTheory.Regret Finset
 
 variable {X : Type*} [Fintype X] [Nonempty X]
 
-omit [Nonempty X] in
--- When `2^T ≤ N`, the actions can be labelled by the bit strings of length `T` so that every
--- string is a label.
-private theorem exists_surjective_label {T : ℕ} (h : 2 ^ T ≤ Fintype.card X) :
-    ∃ lab : X → (Fin T → Bool), Function.Surjective lab := by
-  have hcard : Fintype.card (Fin T → Bool) ≤ Fintype.card X := by simpa using h
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le hcard
-  exact ⟨Function.invFun e, Function.invFun_surjective e.injective⟩
-
 open scoped Classical in
 -- The losses for the string `w`: in round `t < T`, `0` for the actions whose label agrees with `w`
 -- at `t` and `1` for the others; `0` from round `T` on.
@@ -74,22 +65,14 @@ private noncomputable def stringLoss {T : ℕ} (lab : X → (Fin T → Bool)) (w
 private def flipAt {T : ℕ} (k : Fin T) (w : Fin T → Bool) : Fin T → Bool :=
   Function.update w k (!w k)
 
-private theorem flipAt_involutive {T : ℕ} (k : Fin T) : Function.Involutive (flipAt k) := by
-  intro w
-  ext j
-  by_cases hj : j = k
-  · subst hj
-    simp [flipAt]
-  · simp [flipAt, Function.update_of_ne hj]
+private theorem flipAt_involutive {T : ℕ} (k : Fin T) : Function.Involutive (flipAt k) :=
+  fun w => by simp [flipAt]
 
 omit [Fintype X] [Nonempty X] in
 private theorem stringLoss_eq_zero_or_one {T : ℕ} (lab : X → (Fin T → Bool)) (w : Fin T → Bool)
     (t : ℕ) (i : X) : (stringLoss lab w t i : ℝ) = 0 ∨ (stringLoss lab w t i : ℝ) = 1 := by
   unfold stringLoss
-  split_ifs
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-  · exact Or.inl rfl
+  split_ifs <;> simp
 
 omit [Fintype X] [Nonempty X] in
 -- Flipping the bit `t` keeps the losses of the rounds before `t`.
@@ -97,10 +80,7 @@ private theorem stringLoss_flipAt_of_lt {T t : ℕ} (ht : t < T) (lab : X → (F
     (w : Fin T → Bool) {s : ℕ} (hs : s < t) :
     stringLoss lab (flipAt ⟨t, ht⟩ w) s = stringLoss lab w s := by
   funext i
-  have hne : (⟨s, hs.trans ht⟩ : Fin T) ≠ ⟨t, ht⟩ := fun h => by
-    have := congrArg Fin.val h
-    simp only at this
-    omega
+  have hne : (⟨s, hs.trans ht⟩ : Fin T) ≠ ⟨t, ht⟩ := Fin.ne_of_val_ne hs.ne
   simp only [stringLoss, hs.trans ht, ↓reduceDIte, flipAt, Function.update_of_ne hne]
 
 omit [Fintype X] [Nonempty X] in
@@ -132,15 +112,9 @@ private theorem sum_roundLoss (H : Policy X) {T t : ℕ} (ht : t < T) (lab : X �
     ∑ w, roundLoss H lab w t = 2 ^ T / 2 := by
   have hperm : ∑ w, roundLoss H lab (flipAt ⟨t, ht⟩ w) t = ∑ w, roundLoss H lab w t :=
     Equiv.sum_comp (flipAt_involutive ⟨t, ht⟩).toPerm (fun w => roundLoss H lab w t)
-  have h2 : 2 * ∑ w, roundLoss H lab w t = 2 ^ T := by
-    calc 2 * ∑ w, roundLoss H lab w t
-        = ∑ w, roundLoss H lab w t + ∑ w, roundLoss H lab (flipAt ⟨t, ht⟩ w) t := by
-          rw [hperm]
-          ring
-      _ = ∑ _w : Fin T → Bool, (1 : ℝ) := by
-          rw [← sum_add_distrib]
-          exact sum_congr rfl fun w _ => roundLoss_add_roundLoss_flipAt H ht lab w
-      _ = 2 ^ T := by simp
+  have h2 : ∑ w, (roundLoss H lab w t + roundLoss H lab (flipAt ⟨t, ht⟩ w) t) = 2 ^ T := by
+    simp [roundLoss_add_roundLoss_flipAt H ht lab]
+  rw [sum_add_distrib, hperm] at h2
   linarith
 
 /-- **Short-horizon lower bound: expected loss $T/2$ with a perfect expert when $2^T \le N$.** In
@@ -177,47 +151,29 @@ theorem exists_losses_mean_expectedLoss_eq {T : ℕ} (hT : 2 ^ T ≤ Fintype.car
             (fun t i => (loss w t.val i : ℝ))) / 2 ^ T = T / 2 ∧
         (∑ w, externalRegret (fun (t : Fin T) i => (decision H (loss w) t.val).weights i)
             (fun t i => (loss w t.val i : ℝ))) / 2 ^ T = T / 2 := by
-  obtain ⟨lab, hlab⟩ := exists_surjective_label hT
-  -- an action labelled `w` loses nothing over the first `T` rounds
-  have hzero : ∀ w, ∃ i, ∀ t < T, (stringLoss lab w t i : ℝ) = 0 := fun w => by
-    obtain ⟨i, hi⟩ := hlab w
-    exact ⟨i, fun t ht => by simp [stringLoss, ht, hi]⟩
-  have hsum0 : ∀ w, ∃ i, ∑ t ∈ range T, (stringLoss lab w t i : ℝ) = 0 := fun w => by
-    obtain ⟨i, hi⟩ := hzero w
-    exact ⟨i, sum_eq_zero fun t ht => hi t (mem_range.mp ht)⟩
-  have hbest : ∀ w, bestLoss (stringLoss lab w) T = 0 := fun w => by
-    obtain ⟨i₀, hi₀⟩ := hzero w
+  -- label the actions by strings so that `e w` is an action labelled `w`
+  obtain ⟨e⟩ : Nonempty ((Fin T → Bool) ↪ X) :=
+    Function.Embedding.nonempty_of_card_le (by simpa using hT)
+  let lab := Function.invFun e
+  -- it loses nothing over the first `T` rounds
+  have hzero w t (ht : t < T) : (stringLoss lab w t (e w) : ℝ) = 0 := by
+    simp [stringLoss, ht, lab, Function.leftInverse_invFun e.injective w]
+  have hbest w : bestLoss (stringLoss lab w) T = 0 := by
     rw [bestLoss]
-    refine le_antisymm ((inf'_le _ (mem_univ i₀)).trans_eq ?_) (le_inf' _ _ fun i _ => ?_)
-    · exact sum_eq_zero fun t _ => hi₀ t.val t.isLt
+    refine le_antisymm ((inf'_le _ (mem_univ (e w))).trans_eq ?_) (le_inf' _ _ fun i _ => ?_)
+    · exact sum_eq_zero fun t _ => hzero w t.val t.isLt
     · exact sum_nonneg fun t _ => (stringLoss lab w t.val i).2.1
   -- the mean of the expected loss
-  have hexp : ∀ H : Policy X,
+  have hexp (H : Policy X) :
       (∑ w, expectedLoss (fun (t : Fin T) i => (decision H (stringLoss lab w) t.val).weights i)
-          (fun t i => (stringLoss lab w t.val i : ℝ))) / 2 ^ T = T / 2 := fun H => by
-    have h : ∑ w, expectedLoss
-        (fun (t : Fin T) i => (decision H (stringLoss lab w) t.val).weights i)
-        (fun t i => (stringLoss lab w t.val i : ℝ)) = T * (2 ^ T / 2) := by
-      calc ∑ w, expectedLoss
-            (fun (t : Fin T) i => (decision H (stringLoss lab w) t.val).weights i)
-            (fun t i => (stringLoss lab w t.val i : ℝ))
-          = ∑ t : Fin T, ∑ w, roundLoss H lab w t.val := by
-            simp only [expectedLoss, roundLoss]
-            exact sum_comm
-        _ = ∑ _t : Fin T, (2 ^ T / 2 : ℝ) :=
-            sum_congr rfl fun t _ => sum_roundLoss H t.isLt lab
-        _ = T * (2 ^ T / 2) := by simp
-    rw [h]
+          (fun t i => (stringLoss lab w t.val i : ℝ))) / 2 ^ T = T / 2 := by
+    change (∑ w, ∑ t : Fin T, roundLoss H lab w t) / 2 ^ T = _
+    rw [sum_comm, sum_congr rfl (fun t _ => sum_roundLoss H t.isLt lab),
+      sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     field_simp
-  refine ⟨stringLoss lab, stringLoss_eq_zero_or_one lab, hsum0, hbest, fun H => ⟨hexp H, ?_⟩⟩
-  have hreg : ∀ w, externalRegret
-      (fun (t : Fin T) i => (decision H (stringLoss lab w) t.val).weights i)
-      (fun t i => (stringLoss lab w t.val i : ℝ)) =
-      expectedLoss (fun (t : Fin T) i => (decision H (stringLoss lab w) t.val).weights i)
-        (fun t i => (stringLoss lab w t.val i : ℝ)) := fun w => by
-    have h := hbest w
-    rw [bestLoss] at h
-    rw [externalRegret, h, sub_zero]
+  refine ⟨stringLoss lab, stringLoss_eq_zero_or_one lab, fun w => ⟨e w, sum_eq_zero fun t ht =>
+    hzero w t (mem_range.mp ht)⟩, hbest, fun H => ⟨hexp H, ?_⟩⟩
+  have hreg w := (externalRegret_decisions H (stringLoss lab w) T).trans (sub_eq_self.mpr (hbest w))
   simp_rw [hreg]
   exact hexp H
 

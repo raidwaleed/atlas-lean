@@ -12,4 +12,4 @@ The exponent paired with four is $4/3$: their reciprocal contributions are one q
 
 ## In Mathlib
 
-- [`ENNReal.holderConjugate_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Basic/ENNReal/Holder.lean#L48 "ENNReal.holderConjugate_iff") — the reciprocal criterion for extended nonnegative exponents (`Mathlib/Basic/ENNReal/Holder`).
+- [`ENNReal.holderConjugate_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Basic/ENNReal/Holder.lean#L51 "ENNReal.holderConjugate_iff") — the reciprocal criterion for extended nonnegative exponents (`Mathlib/Basic/ENNReal/Holder`).

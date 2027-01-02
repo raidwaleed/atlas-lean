@@ -11,7 +11,7 @@ are not claimed for every loss with exponential tail.
 
 ## Depends on
 
-- [Hard-margin SVM programs](../logistic-regression-and-support-vector-machines/hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
+- [Homogeneous hard-margin SVM program](../logistic-regression-and-support-vector-machines/hard-margin-and-soft-margin-svm-programs/hard-margin-svm-programs.md)
 
 ## Proof depends on
 

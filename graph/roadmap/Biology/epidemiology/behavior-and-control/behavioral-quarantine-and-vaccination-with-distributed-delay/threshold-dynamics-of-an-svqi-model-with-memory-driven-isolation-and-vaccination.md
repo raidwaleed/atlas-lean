@@ -30,7 +30,7 @@ The source's claims beyond the statement above. Other pages state related result
 - Stability of the endemic equilibrium (the source's Proposition 5 and Theorem 6): [Stability of the endemic equilibrium for small behavioral sensitivities](exists-is-locally-asymptotically-stable.md) and [Stability of the endemic equilibrium for fast return from isolation](exists-is-locally-asymptotically-stable-2.md).
 - The uniform kernel and the reporting delay: [The characteristic function of the linearization at an endemic equilibrium](exists-char-fun-eq-det-linearization.md), [Purely imaginary root pairs of the characteristic function](crossing-fun-eq-zero-iff-pair.md) and [Crossing direction of purely imaginary roots](re-deriv-root-sign.md).
 
-## Expansion
+## Proof sketch
 
 At the disease-free state $f * I = 0$, so $g_1 = g_2 = 0$, $V = Q = 0$ and $S = b/\mu$; the next-generation matrix is scalar, $F V^{-1} = (b\beta/\mu)/(\gamma + \mu)$. Endemic equilibria satisfy $\beta \overline S + \sigma\beta \overline Q = \gamma + \mu$, and eliminating $\overline S, \overline V, \overline Q$ yields a cubic-type equation in $\overline I$ because $h$ is rational in $\overline I$, which explains up to three equilibria.
 

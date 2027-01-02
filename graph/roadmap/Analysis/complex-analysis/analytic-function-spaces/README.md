@@ -18,4 +18,8 @@ Hardy, Bergman, Dirichlet and Fock spaces and their reproducing kernels, H^∞, 
 - [F. and M. Riesz theorem](riesz-brothers-theorem.md)
 - [Fatou's theorem on radial limits](fatou-radial-limit.md)
 - [Cleared functional equations are preserved by finite sums](forall-cleared-fe-sum-smul-of-forall-cle.md)
+- [Inequalities for functions in the complex plane](inequalities-for-holomorphic-functions/README.md)
+- [Function spaces and algebras on the unit disc](spaces-and-algebras-on-the-disc/README.md)
+- [Inner functions on the unit disc](inner-functions-on-the-disc/README.md)
+- [Universal holomorphic functions](universal-functions/README.md)
 - [Hölder boundary values from derivative growth in the disc](holder-with-circle-map-of-norm-fderiv-le.md)

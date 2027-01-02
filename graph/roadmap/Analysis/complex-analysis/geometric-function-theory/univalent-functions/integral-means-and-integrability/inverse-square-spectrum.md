@@ -4,10 +4,6 @@ Let $\mathcal S$ consist of the injective holomorphic maps $f$ of the open unit 
 
 The *spectrum form of Brennan's conjecture* asserts that $B_{\mathcal S}(-2)=1$.
 
-## Depends on
-
-- [Normalized univalent functions](../hadamard-products-of-univalent-functions/class-s.md).
-
 ## Remarks
 
 **The sources' formulation.** Hedenmalm and Shimorin (Section 1) recall that Brennan's familiar conjecture amounts to $R_{CM}=2$, or equivalently to $B_{\mathcal S}(-2)=1$. Their $\beta_\varphi(t)$ is the infimum of the $\beta$ with $M_t[\varphi'](r)=O\big((1-r)^{-\beta}\big)$ as $r\to1$, where $M_t[\varphi'](r)=\frac1{2\pi}\int_{-\pi}^{\pi}|\varphi'(re^{i\theta})|^t\,d\theta$, and $B_{\mathcal S}(t)=\sup_{\varphi\in\mathcal S}\beta_\varphi(t)$ (Section 1). Bertilsson writes that Brennan's conjecture in the form (1.14) is equivalent to $\int_{|z|=r}|f'(z)|^{-2}\,d\theta=O\big((1-r)^{-1-\varepsilon}\big)$ for all $\varepsilon>0$, $f\in\mathcal S$, that is, to $B(-2)=1$ (Section 1.1).

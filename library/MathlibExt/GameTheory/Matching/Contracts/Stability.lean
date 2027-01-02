@@ -56,46 +56,27 @@ theorem iterate_isLeast_fixed (f : α → α) (hf : Monotone f) (μ : α → ℕ
     (N : ℕ) (hN : ∀ a, μ a ≤ N) (s : α) (hs : s ≤ f s) (hlow : ∀ p, f p = p → s ≤ p) :
     f (f^[N] s) = f^[N] s ∧ ∀ p, f p = p → f^[N] s ≤ p := by
   have hsucc : ∀ n, f^[n + 1] s = f (f^[n] s) := fun n => Function.iterate_succ_apply' f n s
-  have hmono : ∀ n, f^[n] s ≤ f^[n + 1] s := by
-    intro n
-    induction n with
-    | zero => exact hs
-    | succ n ih =>
-      calc f^[n + 1] s = f (f^[n] s) := hsucc n
-        _ ≤ f (f^[n + 1] s) := hf ih
-        _ = f^[n + 1 + 1] s := (hsucc (n + 1)).symm
-  have hstab : ∃ n ≤ N, f^[n + 1] s = f^[n] s := by
-    by_contra hcon
-    push Not at hcon
-    have hgrow : ∀ n ≤ N + 1, n ≤ μ (f^[n] s) := by
+  have hmono (n : ℕ) : f^[n] s ≤ f^[n + 1] s := hf.monotone_iterate_of_le_map hs n.le_succ
+  have hfix : f (f^[N] s) = f^[N] s := by
+    -- until it stops, the iteration gains at least one unit of `μ` per step
+    have hgrow : ∀ n, f (f^[n] s) = f^[n] s ∨ n ≤ μ (f^[n] s) := by
       intro n
       induction n with
-      | zero => intro _; exact Nat.zero_le _
+      | zero => exact Or.inr (Nat.zero_le _)
       | succ n ih =>
-        intro hn
-        have hlt : f^[n] s < f^[n + 1] s := lt_of_le_of_ne (hmono n) (hcon n (by omega)).symm
-        have := hμ hlt
-        have := ih (by omega)
-        omega
-    have := hgrow (N + 1) le_rfl
-    have := hN (f^[N + 1] s)
+        rcases eq_or_ne (f^[n + 1] s) (f^[n] s) with h | h
+        · exact Or.inl (by rw [h, ← hsucc, h])
+        · have h1 := hμ ((hmono n).lt_of_ne' h)
+          have h2 := ih.resolve_left (hsucc n ▸ h)
+          exact Or.inr (by omega)
+    by_contra h
+    have h1 := (hgrow N).resolve_left h
+    have h2 := hμ ((hmono N).lt_of_ne' (by rwa [hsucc]))
+    have h3 := hN (f^[N + 1] s)
     omega
-  obtain ⟨n, hnN, hn⟩ := hstab
-  have hconst : ∀ k, f^[n + k] s = f^[n] s := by
-    intro k
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [← Nat.add_assoc, hsucc, ih, ← hsucc, hn]
-  have hNn : f^[N] s = f^[n] s := by
-    obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hnN
-    exact hconst k
-  refine ⟨by rw [hNn, ← hsucc, hn], fun p hp => ?_⟩
-  have hk : ∀ k, f^[k] s ≤ p := by
-    intro k
-    induction k with
-    | zero => exact hlow p hp
-    | succ k ih => rw [hsucc, ← hp]; exact hf ih
-  exact hk N
+  refine ⟨hfix, fun p hp => ?_⟩
+  calc f^[N] s ≤ f^[N] p := hf.iterate N (hlow p hp)
+    _ = p := Function.iterate_fixed hp N
 
 end Iterate
 
@@ -123,24 +104,14 @@ variable {m}
 
 theorem step_eq_self_iff {p : Offers X} :
     m.step p = p ↔ p.1 = univ \ m.rejectH (ofDual p.2) ∧ ofDual p.2 = univ \ m.rejectD p.1 := by
-  constructor
-  · intro h
-    exact ⟨(congrArg Prod.fst h).symm, (congrArg ofDual (congrArg Prod.snd h)).symm⟩
-  · rintro ⟨h1, h2⟩
-    exact Prod.ext h1.symm (congrArg toDual h2).symm
+  rw [Prod.ext_iff, eq_comm (a := p.1), eq_comm (a := ofDual p.2)]
+  rfl
 
 /-- If `A = X ∖ rejectH B` and `B = X ∖ rejectD A`, the doctors' choice from `A` and the hospitals'
 choice from `B` equal `A ∩ B`, and this intersection is stable (Hatfield–Milgrom, Theorem 1). -/
 theorem fixed_spec {A B : Finset X} (hA : A = univ \ m.rejectH B)
     (hB : B = univ \ m.rejectD A) :
     m.chooseD A = A ∩ B ∧ m.chooseH B = A ∩ B ∧ m.IsStable (A ∩ B) := by
-  have hAB : ∀ x, x ∈ A ∨ x ∈ B := by
-    intro x
-    by_cases hx : x ∈ A
-    · exact Or.inl hx
-    · right
-      rw [hB, mem_sdiff]
-      exact ⟨mem_univ x, fun h => hx (mem_rejectD.1 h).1⟩
   have hCD : m.chooseD A = A ∩ B := by
     ext x
     have hs := @chooseD_subset _ _ _ _ m A x
@@ -154,40 +125,29 @@ theorem fixed_spec {A B : Finset X} (hA : A = univ \ m.rejectH B)
     simp only [mem_inter, mem_sdiff, mem_univ, true_and, rejectH, not_and, not_not]
     tauto
   have hYB : A ∩ B ⊆ B := inter_subset_right
-  refine ⟨hCD, hCH, ?_, ?_, ?_⟩
+  have hsub (h : H) : m.choose h B ⊆ A ∩ B := hCH ▸ choose_subset_chooseH h B
+  refine ⟨hCD, hCH, ?_, ?_, fun h Z hZ hZD => ?_⟩
   · rw [← hCD]
     exact chooseD_eq_of_chooseD_subset subset_rfl (chooseD_subset A)
   · ext x
-    rw [mem_chooseH]
-    have hsub : m.choose (m.hospital x) B ⊆ A ∩ B := hCH ▸ choose_subset_chooseH _ _
-    rw [m.choose_irc _ _ _ hsub hYB]
-    refine ⟨fun hx => hsub hx, fun hx => ?_⟩
-    rw [← hCH] at hx
-    exact mem_chooseH.1 hx
-  · intro h Z hZ hZD
-    have hZB : Z ⊆ B := by
+    rw [mem_chooseH, m.choose_irc _ _ _ (hsub _) hYB, ← mem_chooseH, hCH]
+  · have hZB : Z ⊆ B := by
       intro x hx
       by_contra hxB
-      have hxA : x ∈ A := (hAB x).resolve_right hxB
-      have hxD : x ∉ m.chooseD A := by
-        intro h'
-        rw [hCD] at h'
-        exact hxB (mem_inter.1 h').2
+      have hxA : x ∈ A := by_contra fun h => hxB (by
+        rw [hB, mem_sdiff]
+        exact ⟨mem_univ x, fun h' => h (mem_rejectD.1 h').1⟩)
       have hxc : m.doctorChoice (m.doctor x) (A ∩ B ∪ Z) = some x := mem_chooseD.1 (hZD hx)
       cases hc : m.doctorChoice (m.doctor x) A with
       | none => exact (doctorChoice_eq_none_iff.1 hc) x (doctorChoice_mem_dpref hxc) hxA
       | some y =>
-        have hyY : y ∈ A ∩ B := by
-          rw [← hCD]
-          exact (doctorChoice_eq_some_iff_mem_chooseD.1 hc).1
-        have hxy := doctorChoice_unique hxc hc (mem_union_left _ hyY) hxA
-        subst hxy
-        exact hxD (mem_chooseD.2 hc)
-    have hUB : A ∩ B ∪ Z ⊆ B := union_subset hYB hZB
-    have hsub : m.choose h B ⊆ A ∩ B := hCH ▸ choose_subset_chooseH h B
+        have hyY : y ∈ A ∩ B := hCD ▸ (doctorChoice_eq_some_iff_mem_chooseD.1 hc).1
+        obtain rfl := doctorChoice_unique hxc hc (mem_union_left _ hyY) hxA
+        exact hxB (mem_inter.1 hyY).2
     calc Z = m.choose h (A ∩ B ∪ Z) := hZ
-      _ = m.choose h B := m.choose_irc h _ _ (hsub.trans subset_union_left) hUB
-      _ = m.choose h (A ∩ B) := (m.choose_irc h _ _ hsub hYB).symm
+      _ = m.choose h B :=
+        m.choose_irc h _ _ ((hsub h).trans subset_union_left) (union_subset hYB hZB)
+      _ = m.choose h (A ∩ B) := (m.choose_irc h _ _ (hsub h) hYB).symm
 
 variable (m)
 
@@ -316,19 +276,15 @@ theorem height_le (p : Offers X) : height p ≤ 2 * Fintype.card X := by
 omit [DecidableEq X] in
 theorem height_strictMono : StrictMono (height : Offers X → ℕ) := by
   intro p q hpq
-  obtain ⟨hle, hne⟩ := lt_iff_le_and_ne.1 hpq
-  have h1 : p.1 ⊆ q.1 := (Prod.le_def.1 hle).1
-  have h2 : ofDual q.2 ⊆ ofDual p.2 := (Prod.le_def.1 hle).2
-  have c1 := card_le_card h1
-  have c2 := card_le_card h2
+  obtain ⟨⟨h1, h2⟩, hne⟩ := lt_iff_le_and_ne.1 hpq
+  have c1 := card_le_card (show p.1 ⊆ q.1 from h1)
+  have c2 := card_le_card (show ofDual q.2 ⊆ ofDual p.2 from h2)
   have cu := card_le_univ (ofDual p.2)
   unfold height
-  by_cases e1 : p.1 = q.1
-  · have e2 : ofDual q.2 ≠ ofDual p.2 := fun e => hne (Prod.ext e1 (congrArg toDual e).symm)
-    have := card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨h2, e2⟩)
-    omega
-  · have := card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨h1, e1⟩)
-    omega
+  by_contra h
+  have e1 : p.1 = q.1 := eq_of_subset_of_card_le h1 (by omega)
+  have e2 : ofDual q.2 = ofDual p.2 := eq_of_subset_of_card_le h2 (by omega)
+  exact hne (Prod.ext e1 (congrArg toDual e2).symm)
 
 variable (m)
 
@@ -352,20 +308,25 @@ theorem hospitalOffers_isLeast (hs : m.Substitutes) :
   iterate_isLeast_fixed m.step (m.stepHom hs).monotone height height_strictMono _ height_le ⊥
     bot_le (fun _ _ => bot_le)
 
-/-- Under hospital substitutes, `doctorOffers` is the greatest fixed point of `step` (HM Thm 3). -/
-theorem doctorOffers_isGreatest (hs : m.Substitutes) :
-    IsGreatest {p | m.step p = p} m.doctorOffers := by
-  have hmono : Monotone (show (Offers X)ᵒᵈ → (Offers X)ᵒᵈ from m.step) :=
-    fun a b hab => (m.stepHom hs).monotone hab
+/-- For a finite contract set `X`, iterating a monotone map of menu pairs `2 * |X|` times from the
+top pair `(X, ∅)` reaches its greatest fixed point. -/
+private theorem iterate_isGreatest_fixed (f : Offers X → Offers X) (hf : Monotone f) :
+    f (f^[2 * Fintype.card X] ⊤) = f^[2 * Fintype.card X] ⊤ ∧
+      ∀ p, f p = p → p ≤ f^[2 * Fintype.card X] ⊤ := by
   have hμ : StrictMono fun a : (Offers X)ᵒᵈ => 2 * Fintype.card X - height (ofDual a) := by
     intro a b hab
-    change 2 * Fintype.card X - height (ofDual a) < 2 * Fintype.card X - height (ofDual b)
     have := height_strictMono (show ofDual b < ofDual a from hab)
     have := height_le (ofDual a)
+    dsimp only
     omega
-  exact iterate_isLeast_fixed (show (Offers X)ᵒᵈ → (Offers X)ᵒᵈ from m.step) hmono _ hμ
+  exact iterate_isLeast_fixed (show (Offers X)ᵒᵈ → (Offers X)ᵒᵈ from f) hf.dual _ hμ
     (2 * Fintype.card X) (fun _ => Nat.sub_le _ _) (toDual ⊤)
-    (show m.step ⊤ ≤ ⊤ from le_top) (fun p _ => show ofDual p ≤ ⊤ from le_top)
+    (show f ⊤ ≤ ⊤ from le_top) (fun p _ => show ofDual p ≤ ⊤ from le_top)
+
+/-- Under hospital substitutes, `doctorOffers` is the greatest fixed point of `step` (HM Thm 3). -/
+theorem doctorOffers_isGreatest (hs : m.Substitutes) :
+    IsGreatest {p | m.step p = p} m.doctorOffers :=
+  iterate_isGreatest_fixed m.step (m.stepHom hs).monotone
 
 /-- If hospital choices satisfy substitutes, `hospitalOptimal` is stable; LAD is not required. -/
 theorem isStable_hospitalOptimal (hs : m.Substitutes) : m.IsStable m.hospitalOptimal :=
@@ -445,13 +406,11 @@ theorem doctorOptimal_spec (hs : m.Substitutes) {Z : Finset X} (hZ : m.IsStable 
     (∀ d, m.doctorChoice d (m.doctorOptimal ∪ Z) = m.doctorChoice d m.doctorOptimal) ∧
       ∀ h, m.choose h (m.doctorOptimal ∪ Z) = m.choose h Z := by
   obtain ⟨hA, hB, hZeq⟩ := fixed_of_isStable hZ
-  have hfix : m.step (m.supportD Z, toDual (m.supportH Z)) =
-      (m.supportD Z, toDual (m.supportH Z)) := step_eq_self_iff.2 ⟨hA, hB⟩
-  have hle := (doctorOffers_isGreatest hs).2 hfix
+  have hle := (doctorOffers_isGreatest hs).2
+    ((step_eq_self_iff (p := (m.supportD Z, toDual (m.supportH Z)))).2 ⟨hA, hB⟩)
   have hmax := step_eq_self_iff.1 (doctorOffers_isGreatest hs).1
   have h := optimal_of_le hmax.1 hmax.2 hA hB (Prod.le_def.1 hle).1 (Prod.le_def.1 hle).2
-  rw [hZeq] at h
-  exact h
+  rwa [hZeq] at h
 
 /-- With hospital substitutes, every hospital weakly prefers `hospitalOptimal` to any stable `Z`,
 and every doctor weakly prefers `Z` to `hospitalOptimal` (Hatfield–Milgrom, Theorem 4). -/
@@ -459,30 +418,12 @@ theorem hospitalOptimal_spec (hs : m.Substitutes) {Z : Finset X} (hZ : m.IsStabl
     (∀ h, m.choose h (m.hospitalOptimal ∪ Z) = m.choose h m.hospitalOptimal) ∧
       ∀ d, m.doctorChoice d (m.hospitalOptimal ∪ Z) = m.doctorChoice d Z := by
   obtain ⟨hA, hB, hZeq⟩ := fixed_of_isStable hZ
-  have hfix : m.step (m.supportD Z, toDual (m.supportH Z)) =
-      (m.supportD Z, toDual (m.supportH Z)) := step_eq_self_iff.2 ⟨hA, hB⟩
-  have hle := (hospitalOffers_isLeast hs).2 hfix
+  have hle := (hospitalOffers_isLeast hs).2
+    ((step_eq_self_iff (p := (m.supportD Z, toDual (m.supportH Z)))).2 ⟨hA, hB⟩)
   have hmin := step_eq_self_iff.1 (hospitalOffers_isLeast hs).1
-  have hle₁ : m.hospitalOffers.1 ⊆ m.supportD Z := (Prod.le_def.1 hle).1
-  have hle₂ : m.supportH Z ⊆ ofDual m.hospitalOffers.2 := (Prod.le_def.1 hle).2
-  obtain ⟨-, hCHm, -⟩ := fixed_spec hmin.1 hmin.2
-  obtain ⟨hCD, -, -⟩ := fixed_spec hA hB
-  rw [hZeq] at hCD
-  unfold hospitalOptimal
-  refine ⟨fun h => ?_, fun d => ?_⟩
-  · have h1 : m.hospitalOffers.1 ∩ ofDual m.hospitalOffers.2 ∪ Z ⊆ ofDual m.hospitalOffers.2 :=
-      union_subset inter_subset_right (by rw [← hZeq]; exact inter_subset_right.trans hle₂)
-    have hsub : m.choose h (ofDual m.hospitalOffers.2) ⊆
-        m.hospitalOffers.1 ∩ ofDual m.hospitalOffers.2 := hCHm ▸ choose_subset_chooseH _ _
-    rw [m.choose_irc h _ _ (hsub.trans subset_union_left) h1,
-      m.choose_irc h _ _ hsub inter_subset_right]
-  · have h1 : m.hospitalOffers.1 ∩ ofDual m.hospitalOffers.2 ∪ Z ⊆ m.supportD Z :=
-      union_subset (inter_subset_left.trans hle₁) (by
-        have := @inter_subset_left _ _ (m.supportD Z) (m.supportH Z)
-        rwa [hZeq] at this)
-    have hsub : m.chooseD (m.supportD Z) ⊆ m.hospitalOffers.1 ∩ ofDual m.hospitalOffers.2 ∪ Z := by
-      rw [hCD]; exact subset_union_right
-    rw [doctorChoice_eq_of_chooseD_subset hsub h1, ← doctorChoice_chooseD d (m.supportD Z), hCD]
+  have h := optimal_of_le hA hB hmin.1 hmin.2 (Prod.le_def.1 hle).1 (Prod.le_def.1 hle).2
+  rw [hZeq, union_comm] at h
+  exact ⟨h.2, h.1⟩
 
 /-! ### Comparison with the published sequential update -/
 
@@ -510,16 +451,7 @@ theorem hmStep_endpoints (hs : m.Substitutes) :
     exact Prod.le_def.2 ⟨(Prod.le_def.1 h).1, (Prod.le_def.1 ((m.stepHom hs).monotone h)).2⟩
   have lo := iterate_isLeast_fixed m.hmStep mono height height_strictMono _ height_le ⊥
     bot_le (fun _ _ => bot_le)
-  have bound : StrictMono fun p : (Offers X)ᵒᵈ => 2 * Fintype.card X - height (ofDual p) := by
-    intro a b hab
-    change 2 * Fintype.card X - height (ofDual a) < 2 * Fintype.card X - height (ofDual b)
-    have := height_strictMono (show ofDual b < ofDual a from hab)
-    have := height_le (ofDual a)
-    omega
-  have hi := iterate_isLeast_fixed (show (Offers X)ᵒᵈ → (Offers X)ᵒᵈ from m.hmStep)
-    (fun a b hab => mono (show ofDual b ≤ ofDual a from hab)) _ bound (2 * Fintype.card X)
-    (fun _ => Nat.sub_le _ _) (toDual ⊤) (show m.hmStep ⊤ ≤ ⊤ from le_top)
-    (fun _ _ => bot_le)
+  have hi := iterate_isGreatest_fixed m.hmStep mono
   constructor
   · exact le_antisymm (lo.2 _ (hmStep_fixed_iff.2 (hospitalOffers_isLeast hs).1))
       ((hospitalOffers_isLeast hs).2 (hmStep_fixed_iff.1 lo.1))

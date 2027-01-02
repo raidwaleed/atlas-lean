@@ -73,21 +73,7 @@ theorem letters?_eq_some_iff {m : List (Sym α)} {e : List α} :
     letters? m = some e ↔ m = e.map letter := by
   induction m generalizing e with
   | nil => cases e <;> simp [letters?]
-  | cons c m ih =>
-    cases c with
-    | start => cases e <;> simp [letters?]
-    | stop => cases e <;> simp [letters?]
-    | letter a =>
-      cases e with
-      | nil => simp [letters?]
-      | cons b e =>
-        simp only [letters?, Option.map_eq_some_iff, List.map_cons, List.cons.injEq,
-          letter.injEq]
-        constructor
-        · rintro ⟨e', he', rfl, rfl⟩
-          exact ⟨rfl, ih.mp he'⟩
-        · rintro ⟨rfl, rfl⟩
-          exact ⟨e, ih.mpr rfl, rfl, rfl⟩
+  | cons c m ih => cases c <;> cases e <;> simp [letters?, ih, and_comm]
 
 end Sym
 
@@ -107,16 +93,7 @@ theorem mem_triggers_iff_any {w : ℕ} {E : Set (List α)} [DecidablePred (· �
     {m : List (Sym α)} : m ∈ triggers w E ↔
       m = [start] ∨ m = List.replicate w stop ∨ (letters? m).any (fun e => decide (e ∈ E)) := by
   change (m = [start] ∨ m = List.replicate w stop ∨ ∃ e ∈ E, m = e.map letter) ↔ _
-  simp only [Option.any_eq_true, decide_eq_true_eq, letters?_eq_some_iff]
-  constructor
-  · rintro (h | h | ⟨e, he, rfl⟩)
-    · exact Or.inl h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr ⟨e, rfl, he⟩)
-  · rintro (h | h | ⟨e, rfl, he⟩)
-    · exact Or.inl h
-    · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr ⟨e, he, rfl⟩)
+  simp only [Option.any_eq_true, decide_eq_true_eq, letters?_eq_some_iff, and_comm]
 
 instance decidableMemTriggers [DecidableEq α] (w : ℕ) (E : Set (List α))
     [DecidablePred (· ∈ E)] : DecidablePred (· ∈ triggers w E) := fun _ =>
@@ -251,20 +228,17 @@ theorem length_eq_of_prefix_drop (hE : ∀ e ∈ E, e.length = w) {m : List (Sym
 theorem trigger_eq_of_prefix (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
     {m m' : List (Sym α)} (hm : m ∈ triggers w E) (hm' : m' ∈ triggers w E) {i : ℕ}
     (h : m <+: (padded w T).drop i) (h' : m' <+: (padded w T).drop i) : m = m' := by
-  rcases Nat.eq_zero_or_pos i with rfl | hi
-  · rw [List.drop_zero] at h h'
-    have key : ∀ {m : List (Sym α)}, m ∈ triggers w E → m <+: padded w T → m = [start] := by
-      intro m hm hp
-      by_contra hne
-      have hlen : m.length = w := (eq_start_or_length_eq hE hm).resolve_left hne
-      obtain ⟨c, m₀, rfl⟩ : ∃ c m₀, m = c :: m₀ :=
-        List.exists_cons_of_length_pos (by omega)
-      have hc : c = start := (List.cons_prefix_cons.mp hp).1
-      exact start_not_mem_of_ne hm hne (hc ▸ List.mem_cons_self)
-    rw [key hm h, key hm' h']
-  · have hl := length_eq_of_prefix_drop hE hm hi h
-    have hl' := length_eq_of_prefix_drop hE hm' hi h'
-    exact (List.prefix_of_prefix_length_le h h' (by omega)).eq_of_length (by omega)
+  have key : ∀ {m m' : List (Sym α)}, m ∈ triggers w E → m' ∈ triggers w E → m <+: m' →
+      m = m' := by
+    intro m m' hm hm' h
+    rcases eq_start_or_length_eq hE hm with rfl | hl
+    · by_contra hne
+      exact start_not_mem_of_ne hm' (Ne.symm hne) (h.subset List.mem_cons_self)
+    · refine h.eq_of_length_le ?_
+      rcases eq_start_or_length_eq hE hm' with rfl | hl'
+      · exact hw.trans_eq hl.symm
+      · exact (hl'.trans hl.symm).le
+  exact (List.prefix_or_prefix_of_prefix h h').elim (key hm hm') fun h => (key hm' hm h).symm
 
 -- An element of `E′` starts at position `i` of `#T⊣^w`.
 def IsCut (w : ℕ) (E : Set (List α)) (T : List α) (i : ℕ) : Prop :=
@@ -288,11 +262,8 @@ theorem IsCut.window (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {i : ℕ} (h 
   have hl := length_eq_of_prefix_drop hE hm hi hp
   have hle := hp.length_le
   simp only [List.length_drop, length_padded] at hle
-  refine ⟨?_, by omega⟩
-  have hmt := (List.prefix_iff_eq_take.mp hp).symm
-  rw [hl] at hmt
-  rw [hmt]
-  exact hm
+  rw [List.prefix_iff_eq_take, hl] at hp
+  exact ⟨hp ▸ hm, by omega⟩
 
 theorem IsCut.le (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {i : ℕ} (h : IsCut w E T i) :
     i ≤ T.length + 1 := by
@@ -300,6 +271,15 @@ theorem IsCut.le (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {i : ℕ} (h : Is
   · omega
   · have := (h.window hw hE hi).2
     omega
+
+-- After every position `p ≤ |T|` of `#T⊣^w` there is a first position at which an element of
+-- `E′` starts.
+private theorem exists_next_isCut {p : ℕ} (hp : p ≤ T.length) :
+    ∃ k, p < k ∧ IsCut w E T k ∧ ∀ q, p < q → q < k → ¬ IsCut w E T q := by
+  classical
+  have hex : ∃ k, p < k ∧ IsCut w E T k := ⟨T.length + 1, by omega, isCut_end⟩
+  exact ⟨Nat.find hex, (Nat.find_spec hex).1, (Nat.find_spec hex).2,
+    fun q h1 h2 hq => Nat.find_min hex h2 ⟨h1, hq⟩⟩
 
 /-! ### Slices of the padded text -/
 
@@ -327,6 +307,14 @@ private theorem exists_slice_of_infix {d l : List (Sym α)} (h : d <:+: l) :
   obtain ⟨s, t, rfl⟩ := h
   exact ⟨s.length, by simp, by simp [List.append_assoc]⟩
 
+-- If every element of `E` has length `w`, then a window of `#T⊣^w` that starts at a position
+-- `p ≥ 1`, lies inside `#T⊣^w` and is an element of `E′` has length `w`.
+private theorem eq_of_slice_mem_triggers (hE : ∀ e ∈ E, e.length = w) {p ℓ : ℕ} (hp : 0 < p)
+    (hℓ : p + ℓ ≤ T.length + w + 1) (hm : ((padded w T).drop p).take ℓ ∈ triggers w E) :
+    ℓ = w :=
+  (length_slice _ (by rwa [length_padded])).symm.trans
+    (length_eq_of_prefix_drop hE hm hp (List.take_prefix _ _))
+
 /-! ### The dictionary in terms of trigger positions -/
 
 -- The window of the padded text from `p` of length `ℓ` satisfies conditions 2–4 exactly when
@@ -345,8 +333,7 @@ theorem isPhrase_slice_iff (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {p ℓ 
     rw [hlen] at hk₀ hk₁ h4
     rw [take_slice X hk₀.le] at hpre
     rw [drop_slice, show p + (k₁ + 1) = p + k₁ + 1 by omega] at hsuf
-    have hsl := length_eq_of_prefix_drop hE hsuf (by omega) (List.take_prefix _ _)
-    rw [length_slice X (by omega)] at hsl
+    have hsl := eq_of_slice_mem_triggers hE (by omega) (by omega) hsuf
     refine ⟨⟨_, hpre, List.take_prefix _ _⟩, p + k₁ + 1, by omega, by omega,
       ⟨_, hsuf, List.take_prefix _ _⟩, ?_⟩
     intro q hpq hqk hq
@@ -358,7 +345,6 @@ theorem isPhrase_slice_iff (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {p ℓ 
     omega
   · rintro ⟨⟨m₀, hm₀, hp₀⟩, k, hpk, hkw, hk, hbetween⟩
     have hkwin := hk.window hw hE (by omega)
-    have hm₀eq : (X.drop p).take m₀.length = m₀ := (List.prefix_iff_eq_take.mp hp₀).symm
     have hm₀len : m₀.length < ℓ := by
       rcases Nat.eq_zero_or_pos p with rfl | hp
       · have : m₀ = [start] :=
@@ -372,13 +358,10 @@ theorem isPhrase_slice_iff (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {p ℓ 
     have uniq₀ : ∀ j ≤ ℓ, (X.drop p).take j ∈ triggers w E → j = m₀.length := by
       intro j hj hmem
       have := trigger_eq_of_prefix hw hE hmem hm₀ (List.take_prefix _ _) hp₀
-      have hl := congrArg List.length this
-      rw [length_slice X (by omega)] at hl
-      exact hl
+      rw [← this, length_slice X (by omega)]
     refine ⟨⟨m₀.length, by rw [hlen]; exact hm₀len, ?_, ?_⟩,
       ⟨k - p - 1, by rw [hlen]; omega, ?_, ?_⟩, ?_⟩
-    · rw [take_slice X hm₀len.le, hm₀eq]
-      exact hm₀
+    · rwa [take_slice X hm₀len.le, ← List.prefix_iff_eq_take.mp hp₀]
     · intro k' hk' hmem
       rw [hlen] at hk'
       rw [take_slice X hk'.le] at hmem
@@ -389,8 +372,7 @@ theorem isPhrase_slice_iff (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {p ℓ 
     · intro k' hk' hmem
       rw [hlen] at hk'
       rw [drop_slice] at hmem
-      have hsl := length_eq_of_prefix_drop hE hmem (by omega) (List.take_prefix _ _)
-      rw [length_slice X (by omega)] at hsl
+      have hsl := eq_of_slice_mem_triggers hE (by omega) (by omega) hmem
       omega
     · rw [hlen]
       intro i hi j hj hij hmem
@@ -399,8 +381,7 @@ theorem isPhrase_slice_iff (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {p ℓ 
       · rw [Nat.add_zero, Nat.sub_zero] at hmem
         have := uniq₀ j hj hmem
         omega
-      · have hsl := length_eq_of_prefix_drop hE hmem (by omega) (List.take_prefix _ _)
-        rw [length_slice X (by omega)] at hsl
+      · have hsl := eq_of_slice_mem_triggers hE (by omega) (by omega) hmem
         rcases hj.lt_or_eq with hjl | hjl
         · exact absurd ⟨_, hmem, List.take_prefix _ _⟩ (hbetween (p + i) (by omega) (by omega))
         · exact Or.inr ⟨hi0, hjl⟩
@@ -412,12 +393,7 @@ variable [DecidableEq α] [DecidablePred (· ∈ E)]
 theorem mem_dictionary {d : List (Sym α)} :
     d ∈ dictionary w E T ↔ d <:+: padded w T ∧ IsPhrase w E d := by
   simp only [dictionary, Finset.mem_filter, List.mem_toFinset, List.mem_flatMap, List.mem_tails,
-    List.mem_inits, List.infix_iff_prefix_suffix]
-  constructor
-  · rintro ⟨⟨t, ht, hd⟩, hp⟩
-    exact ⟨⟨t, hd, ht⟩, hp⟩
-  · rintro ⟨⟨t, hd, ht⟩, hp⟩
-    exact ⟨⟨t, ht, hd⟩, hp⟩
+    List.mem_inits, List.infix_iff_prefix_suffix, and_comm]
 
 -- The elements of the dictionary are the substrings of `#T⊣^w` that run from the start of an
 -- occurrence of an element of `E′` to the end of the next one.
@@ -440,12 +416,8 @@ theorem mem_dictionary_iff (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w) {d : Li
 
 theorem mem_suffixSet {s : List (Sym α)} :
     s ∈ suffixSet w E T ↔ w < s.length ∧ ∃ d ∈ dictionary w E T, s <:+ d := by
-  simp only [suffixSet, Finset.mem_filter, Finset.mem_biUnion, List.mem_toFinset, List.mem_tails]
-  constructor
-  · rintro ⟨⟨d, hd, hs⟩, hw⟩
-    exact ⟨hw, d, hd, hs⟩
-  · rintro ⟨hw, d, hd, hs⟩
-    exact ⟨⟨d, hd, hs⟩, hw⟩
+  simp only [suffixSet, Finset.mem_filter, Finset.mem_biUnion, List.mem_toFinset, List.mem_tails,
+    and_comm]
 
 -- The elements of `S` are the substrings of `#T⊣^w` that run from a position `p` to the end of
 -- the first occurrence of an element of `E′` that starts after `p`.
@@ -495,48 +467,29 @@ theorem suffixSet_prefix_free (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
   have hkN := (hk.window hw hE (by omega)).2
   have hkN' := (hk'.window hw hE (by omega)).2
   have hN := length_padded w T
-  set X := padded w T with hX
-  have hl : ((X.drop p).take (k + w - p)).length = k + w - p := length_slice _ (by omega)
-  have hl' : ((X.drop p').take (k' + w - p')).length = k' + w - p' :=
-    length_slice _ (by omega)
-  by_contra hne
-  have hlt : k + w - p < k' + w - p' := by
-    have := h.length_le
-    rw [hl, hl'] at this
-    rcases this.lt_or_eq with h1 | h1
-    · exact h1
-    · exact absurd (h.eq_of_length (by rw [hl, hl', h1])) hne
-  have hs_eq : (X.drop p).take (k + w - p) = (X.drop p').take (k + w - p) := by
-    have := List.prefix_iff_eq_take.mp h
-    rwa [hl, take_slice _ hlt.le] at this
-  have e1 := drop_slice X p (k + w - p) (k + w - p - w)
-  have e2 := drop_slice X p' (k + w - p) (k + w - p - w)
-  rw [hs_eq, e2, show p + (k + w - p - w) = k by omega,
-    show k + w - p - (k + w - p - w) = w by omega] at e1
-  have hcut : IsCut w E T (p' + (k + w - p - w)) := by
-    apply isCut_of_window
-    rw [e1]
-    exact (hk.window hw hE (by omega)).1
-  exact hb' _ (by omega) (by omega) hcut
+  -- The element of `E′` at the end of `s` also occurs in `s'`, at the position `p' + (k - p)`.
+  have hd := h.drop (k - p)
+  rw [drop_slice, drop_slice, show p + (k - p) = k by omega,
+    show k + w - p - (k - p) = w by omega] at hd
+  refine h.eq_of_length_le ?_
+  rw [length_slice _ (by omega), length_slice _ (by omega)]
+  by_contra hlt
+  exact hb' (p' + (k - p)) (by omega) (by omega)
+    ⟨_, (hk.window hw hE (by omega)).1, hd.trans (List.take_prefix _ _)⟩
 
 -- Lemma 3: every suffix of `#T⊣^w` longer than `w` has exactly one prefix in `S`.
 theorem existsUnique_prefix_mem_suffixSet (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
     {x : List (Sym α)} (hx : x <:+ padded w T) (hxw : w < x.length) :
     ∃! s, s ∈ suffixSet w E T ∧ s <+: x := by
-  classical
   have hN := length_padded w T
   have hxd : x = (padded w T).drop ((padded w T).length - x.length) :=
     List.suffix_iff_eq_drop.mp hx
   have hxl : x.length ≤ (padded w T).length := hx.length_le
   set p := (padded w T).length - x.length with hp_def
-  have hp : p < T.length + 1 := by omega
-  have hex : ∃ k, p < k ∧ IsCut w E T k := ⟨T.length + 1, hp, isCut_end⟩
-  obtain ⟨hpk, hk⟩ := Nat.find_spec hex
-  have hmin : ∀ q, p < q → q < Nat.find hex → ¬ IsCut w E T q :=
-    fun q h1 h2 hq => Nat.find_min hex h2 ⟨h1, hq⟩
-  have hmem : ((padded w T).drop p).take (Nat.find hex + w - p) ∈ suffixSet w E T :=
-    (mem_suffixSet_iff hw hE).mpr ⟨p, Nat.find hex, hpk, hk, hmin, rfl⟩
-  have hpre : ((padded w T).drop p).take (Nat.find hex + w - p) <+: x := by
+  obtain ⟨k, hpk, hk, hmin⟩ := exists_next_isCut (w := w) (E := E) (show p ≤ T.length by omega)
+  have hmem : ((padded w T).drop p).take (k + w - p) ∈ suffixSet w E T :=
+    (mem_suffixSet_iff hw hE).mpr ⟨p, k, hpk, hk, hmin, rfl⟩
+  have hpre : ((padded w T).drop p).take (k + w - p) <+: x := by
     rw [hxd]
     exact List.take_prefix _ _
   refine ⟨_, ⟨hmem, hpre⟩, ?_⟩
@@ -558,10 +511,9 @@ theorem eq_of_prefix_of_mem_dictionary (hw : 0 < w) (hE : ∀ e ∈ E, e.length 
     {d d' : List (Sym α)} (hd : d ∈ dictionary w E T) (hd' : d' ∈ dictionary w E T) {i : ℕ}
     (h : d <+: (padded w T).drop i) (h' : d' <+: (padded w T).drop i) : d = d' := by
   have hs := mem_suffixSet_of_mem_dictionary hw hE hd
-  have hs' := mem_suffixSet_of_mem_dictionary hw hE hd'
-  rcases List.prefix_or_prefix_of_prefix h h' with h1 | h1
-  · exact suffixSet_prefix_free hw hE hs hs' h1
-  · exact (suffixSet_prefix_free hw hE hs' hs h1).symm
+  exact (existsUnique_prefix_mem_suffixSet hw hE (List.drop_suffix _ _)
+    ((mem_suffixSet.mp hs).1.trans_le h.length_le)).unique ⟨hs, h⟩
+      ⟨mem_suffixSet_of_mem_dictionary hw hE hd', h'⟩
 
 -- An element of the dictionary occurring at position `i` runs from `i` to the end of the next
 -- occurrence of an element of `E′`.
@@ -587,7 +539,6 @@ theorem add_eq_of_consecutive (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
     (h : d <+: (padded w T).drop i) (h' : d' <+: (padded w T).drop i') (hii' : i < i')
     (hbetween : ∀ q, i < q → q < i' → ∀ d'' ∈ dictionary w E T, ¬ d'' <+: (padded w T).drop q) :
     i' + w = i + d.length := by
-  classical
   obtain ⟨-, k, hik, hkw, hk, hb⟩ := isCut_of_prefix_of_mem_dictionary hw hE hd h
   obtain ⟨hi', -⟩ := isCut_of_prefix_of_mem_dictionary hw hE hd' h'
   have hki' : k ≤ i' := by
@@ -596,12 +547,9 @@ theorem add_eq_of_consecutive (hw : 0 < w) (hE : ∀ e ∈ E, e.length = w)
   rcases hki'.lt_or_eq with hlt | heq
   · exfalso
     have hi'le := hi'.le hw hE
-    have hex : ∃ c, k < c ∧ IsCut w E T c := ⟨T.length + 1, by omega, isCut_end⟩
-    obtain ⟨hkc, hc⟩ := Nat.find_spec hex
-    have hcmin : ∀ q, k < q → q < Nat.find hex → ¬ IsCut w E T q :=
-      fun q h1 h2 hq => Nat.find_min hex h2 ⟨h1, hq⟩
-    have hmem : ((padded w T).drop k).take (Nat.find hex + w - k) ∈ dictionary w E T :=
-      (mem_dictionary_iff hw hE).mpr ⟨k, Nat.find hex, hk, hkc, hc, hcmin, rfl⟩
+    obtain ⟨c, hkc, hc, hcmin⟩ := exists_next_isCut (w := w) (E := E) (show k ≤ T.length by omega)
+    have hmem : ((padded w T).drop k).take (c + w - k) ∈ dictionary w E T :=
+      (mem_dictionary_iff hw hE).mpr ⟨k, c, hk, hkc, hc, hcmin, rfl⟩
     exact hbetween k hik hlt _ hmem (List.take_prefix _ _)
   · omega
 
@@ -669,16 +617,10 @@ theorem map_letter_append_replicate_lt_iff (hstop : ∀ a : α, (stop : Sym α) 
   | nil =>
     cases v with
     | nil => simp
-    | cons b v =>
-      cases w with
-      | zero => simp [List.cons_lt_cons_iff, hstop b]
-      | succ w => simp [List.replicate_succ, List.cons_lt_cons_iff, hstop b]
+    | cons b v => cases w <;> simp [List.replicate_succ, List.cons_lt_cons_iff, hstop b]
   | cons a u ih =>
     cases v with
-    | nil =>
-      cases w with
-      | zero => simp [List.cons_lt_cons_iff, not_lt.2 (hstop a).le]
-      | succ w => simp [List.replicate_succ, List.cons_lt_cons_iff, not_lt.2 (hstop a).le]
+    | nil => cases w <;> simp [List.replicate_succ, List.cons_lt_cons_iff, not_lt.2 (hstop a).le]
     | cons b v => simp [List.cons_lt_cons_iff, ih]
 
 theorem paddedSuffix_lt_iff (hstart : ∀ a : α, (start : Sym α) < letter a)
@@ -720,13 +662,10 @@ theorem pairwise_paddedSuffix_iff_eq_suffixArray (hstart : ∀ a : α, (start : 
     exact List.Pairwise.iff_of_mem fun ha hb =>
       paddedSuffix_lt_iff hstart hstop (bound hτ _ ha) (bound hτ _ hb)
   have hsorted : ((suffixArray T').map (suffix T')).Pairwise (· < ·) := by
-    have h := pairwise_suffix_suffixArray T'
-    rw [List.pairwise_map] at h ⊢
-    refine (h.and (suffixArray_nodup T')).imp_of_mem fun {a b} ha hb hab => ?_
-    refine lt_of_le_of_ne hab.1 fun he => hab.2 ?_
+    refine ((pairwise_suffix_suffixArray T').sortedLE.sortedLT_of_nodup
+      ((suffixArray_nodup T').map_on fun a ha b hb he => ?_)).pairwise
     have hl := congrArg List.length he
-    have ha' := mem_suffixArray_iff.mp ha
-    have hb' := mem_suffixArray_iff.mp hb
+    rw [mem_suffixArray_iff] at ha hb
     simp only [suffix_length] at hl
     omega
   constructor

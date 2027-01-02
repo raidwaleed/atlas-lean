@@ -564,7 +564,8 @@ private theorem walk_two_mul_count_tail_support {W : Type*} [DecidableEq W]
   · simp [hzu] at h ⊢
     omega
 
-/-- An incidence trail collapsed to an indexed walk, with its edge-list identity. -/
+/-- For a walk `p` between original vertices in the incidence subdivision, an indexed walk with the
+same endpoints whose edge list is the list of edge-index vertices of `p`, in order. -/
 private structure IncidenceCollapse [DecidableEq V] {u v : V}
     (p : M.incidenceGraph.Walk (Sum.inl u) (Sum.inl v)) where
   walk : M.IndexedWalk u v

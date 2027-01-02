@@ -19,9 +19,9 @@ import Mathlib.Tactic
 /-!
 # Acyclic coherent module sheaves of rank one
 
-On a scheme proper over a field, the closure of every point carries a coherent module sheaf of rank
-one that has no cohomology in positive degrees and whose group of global sections embeds into a
-finite-dimensional vector space over the field (`exists_isRankOne_acyclic`).
+On a scheme proper over a Noetherian ring, the closure of every point carries a coherent module
+sheaf of rank one that has no cohomology in positive degrees and whose group of global sections
+embeds into a finitely generated module over the ring (`exists_isRankOne_acyclic`).
 -/
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -432,11 +432,11 @@ private lemma specMap_appLE_top {A B : CommRingCat.{u}} (φ : A ⟶ B)
   rw [← Scheme.ΓSpecIso_naturality, Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
   rfl
 
-variable {𝕜 : Type u} [Field 𝕜] (f : X ⟶ Spec (.of 𝕜)) (ξ : X)
+variable {R : Type u} [CommRing R] (f : X ⟶ Spec (.of R)) (ξ : X)
 
-/-- The map from the base field to the residue field at a point. -/
-private def baseHom : 𝕜 →+* X.residueField ξ :=
-  ((Scheme.ΓSpecIso (.of 𝕜)).inv ≫ f.appTop ≫ X.evaluation ⊤ ξ trivial).hom
+/-- The map from the base ring to the residue field at a point. -/
+private def baseHom : R →+* X.residueField ξ :=
+  ((Scheme.ΓSpecIso (.of R)).inv ≫ f.appTop ≫ X.evaluation ⊤ ξ trivial).hom
 
 private lemma baseHom_mem_valueSubring (U : X.Opens) (h : ξ ∈ U) :
     (baseHom f ξ).range ≤ valueSubring ξ U h := by
@@ -454,18 +454,18 @@ private lemma fromSpecResidueField_comp :
     rw [Scheme.Hom.appTop, Scheme.Hom.app_eq_appLE]
     rfl
   rw [Category.assoc, ← h2, h1]
-  change _ = (Scheme.ΓSpecIso (.of 𝕜)).hom ≫ (Scheme.ΓSpecIso (.of 𝕜)).inv ≫ _
+  change _ = (Scheme.ΓSpecIso (.of R)).hom ≫ (Scheme.ΓSpecIso (.of R)).inv ≫ _
   rw [Iso.hom_inv_id_assoc]
 
-/-- **The valuative criterion for the values of functions.** Let `X` be proper over a field and `ξ`
-a point of `X`. Every valuation subring of the residue field at `ξ` that contains the base field
-contains, for every open cover of `X`, the values at `ξ` of the functions on some member of the
-cover that contains `ξ`. -/
+/-- **The valuative criterion for the values of functions.** Let `X` be proper over a ring and `ξ` a
+point of `X`. Every valuation subring of the residue field at `ξ` that contains the image of the
+base ring contains, for every open cover of `X`, the values at `ξ` of the functions on some member
+of the cover that contains `ξ`. -/
 private theorem exists_valueSubring_le [IsProper f] {J : Type*} (U : J → X.Opens)
     (hU : ∀ x, ∃ j, x ∈ U j) (V : ValuationSubring (X.residueField ξ))
     (hV : (baseHom f ξ).range ≤ V.toSubring) :
     ∃ (j : J) (h : ξ ∈ U j), valueSubring ξ (U j) h ≤ V.toSubring := by
-  let β : 𝕜 →+* V := (baseHom f ξ).codRestrict V.toSubring fun a => hV ⟨a, rfl⟩
+  let β : R →+* V := (baseHom f ξ).codRestrict V.toSubring fun a => hV ⟨a, rfl⟩
   have hval : ValuativeCriterion.Existence f := by
     have h1 : UniversallyClosed f := inferInstance
     rw [UniversallyClosed.eq_valuativeCriterion] at h1
@@ -514,7 +514,7 @@ private theorem exists_valueSubring_le [IsProper f] {J : Type*} (U : J → X.Ope
   exact v.2
 
 /-- The values at `ξ` of the functions on an affine open subset of a scheme locally of finite type
-over a field form a finitely generated algebra. -/
+over a ring form a finitely generated algebra. -/
 private lemma exists_generators [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAffineOpen U)
     (h : ξ ∈ U) :
     ∃ S : Finset (X.residueField ξ), (∀ x ∈ S, x ∈ valueSubring ξ U h) ∧
@@ -523,24 +523,24 @@ private lemma exists_generators [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAf
   have h1 : (f.appLE ⊤ U le_top).hom.FiniteType :=
     f.finiteType_appLE (isAffineOpen_top _) hU le_top
   algebraize [(f.appLE ⊤ U le_top).hom]
-  obtain ⟨S, hS⟩ := (inferInstance : Algebra.FiniteType Γ(Spec (.of 𝕜), ⊤) Γ(X, U)).out
+  obtain ⟨S, hS⟩ := (inferInstance : Algebra.FiniteType Γ(Spec (.of R), ⊤) Γ(X, U)).out
   refine ⟨S.image (X.evaluation U ξ h), fun x hx => ?_, ?_⟩
   · obtain ⟨r, -, rfl⟩ := Finset.mem_image.1 hx
     exact ⟨r, rfl⟩
   · rintro _ ⟨r, rfl⟩
-    have hr : r ∈ Algebra.adjoin Γ(Spec (.of 𝕜), ⊤) (S : Set Γ(X, U)) := by rw [hS]; trivial
+    have hr : r ∈ Algebra.adjoin Γ(Spec (.of R), ⊤) (S : Set Γ(X, U)) := by rw [hS]; trivial
     change X.evaluation U ξ h r ∈ _
     induction hr using Algebra.adjoin_induction with
     | mem r hr =>
       exact Subring.subset_closure (Or.inr (Finset.mem_coe.2 (Finset.mem_image_of_mem _ hr)))
     | algebraMap a =>
-      refine Subring.subset_closure (Or.inl ⟨(Scheme.ΓSpecIso (.of 𝕜)).hom a, ?_⟩)
+      refine Subring.subset_closure (Or.inl ⟨(Scheme.ΓSpecIso (.of R)).hom a, ?_⟩)
       have h2 : X.evaluation U ξ h (X.presheaf.map (homOfLE le_top).op (f.appTop a)) =
           X.evaluation ⊤ ξ trivial (f.appTop a) :=
         evaluation_res le_top h (f.appTop a)
-      have h3 : baseHom f ξ ((Scheme.ΓSpecIso (.of 𝕜)).hom a) =
+      have h3 : baseHom f ξ ((Scheme.ΓSpecIso (.of R)).hom a) =
           X.evaluation ⊤ ξ trivial (f.appTop a) := by
-        change ((Scheme.ΓSpecIso (.of 𝕜)).hom ≫ (Scheme.ΓSpecIso (.of 𝕜)).inv ≫ f.appTop ≫
+        change ((Scheme.ΓSpecIso (.of R)).hom ≫ (Scheme.ΓSpecIso (.of R)).inv ≫ f.appTop ≫
           X.evaluation ⊤ ξ trivial) a = _
         rw [Iso.hom_inv_id_assoc]
         rfl
@@ -548,9 +548,9 @@ private lemma exists_generators [LocallyOfFiniteType f] {U : X.Opens} (hU : IsAf
     | add a b _ _ ha hb => rw [map_add]; exact Subring.add_mem _ ha hb
     | mul a b _ _ ha hb => rw [map_mul]; exact Subring.mul_mem _ ha hb
 
-/-- **Existence of dominating families.** For every point `ξ` of a scheme proper over a field, there
+/-- **Existence of dominating families.** For every point `ξ` of a scheme proper over a ring, there
 is a finite nonempty family of nonzero elements of the residue field at `ξ` that is dominating over
-the base field. -/
+the image of the base ring. -/
 private theorem exists_isDominating [IsProper f] : ∃ (n : ℕ) (g : Fin n → X.residueField ξ),
     0 < n ∧ IsDominating (baseHom f ξ).range g := by
   classical
@@ -579,9 +579,9 @@ private theorem exists_isDominating [IsProper f] : ∃ (n : ℕ) (g : Fin n → 
 
 private lemma finite_span {W : Type u} [AddCommGroup W] [Module (X.residueField ξ) W] {S : Set W}
     (hS : S.Finite) :
-    @Module.Finite 𝕜 (Submodule.span (baseHom f ξ).range S) _ _
+    @Module.Finite R (Submodule.span (baseHom f ξ).range S) _ _
       (Module.compHom _ (baseHom f ξ).rangeRestrict) := by
-  let _ : Module 𝕜 (Submodule.span (baseHom f ξ).range S) :=
+  let _ : Module R (Submodule.span (baseHom f ξ).range S) :=
     Module.compHom _ (baseHom f ξ).rangeRestrict
   have h1 : Module.Finite (baseHom f ξ).range (Submodule.span (baseHom f ξ).range S) :=
     Module.Finite.iff_fg.2 (Submodule.fg_span hS)
@@ -597,14 +597,13 @@ private lemma finite_span {W : Type u} [AddCommGroup W] [Module (X.residueField 
     obtain ⟨q, rfl⟩ := (baseHom f ξ).rangeRestrict_surjective r
     exact Submodule.smul_mem _ q (ha trivial)
 
-/-- **Acyclic coherent module sheaves of rank one.** Let `f` be a proper morphism from a scheme `X`
-to the spectrum of a field `𝕜`. For every point `ξ` of `X`, there is a coherent module sheaf `G` of
-rank one on the closure of `ξ` whose cohomology vanishes in every positive degree and whose group of
-global sections embeds into a finite-dimensional vector space over `𝕜`. -/
-theorem exists_isRankOne_acyclic [IsProper f] : ∃ G : X.Modules, IsRankOne G ξ ∧
-    (∀ m : ℕ, Subsingleton (CohomologyGroup G (m + 1))) ∧
-      ∃ (V : Type u) (_ : AddCommGroup V) (_ : Module 𝕜 V) (φ : Γ(G, ⊤) →+ V),
-        Module.Finite 𝕜 V ∧ Function.Injective φ := by
+/- The sheaf of `exists_isRankOne_acyclic`, with the linearity of the embedding of its global
+sections. -/
+theorem Internal.exists_isRankOne_acyclic_smul [IsNoetherianRing R] [IsProper f] :
+    ∃ G : X.Modules, IsRankOne G ξ ∧ (∀ m : ℕ, Subsingleton (CohomologyGroup G (m + 1))) ∧
+      ∃ (V : Type u) (_ : AddCommGroup V) (_ : Module R V) (φ : Γ(G, ⊤) →+ V),
+        Module.Finite R V ∧ Function.Injective φ ∧ ∀ (a : R) (s : Γ(G, ⊤)),
+          φ (((Scheme.ΓSpecIso (.of R)).inv ≫ f.appTop).hom a • s) = a • φ s := by
   classical
   have h1 : X.IsSeparated := ⟨by rw [← terminal.comp_from f]; infer_instance⟩
   have h2 : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -624,14 +623,26 @@ theorem exists_isRankOne_acyclic [IsProper f] : ∃ G : X.Modules, IsRankOne G �
   have hv₀ : diag n (g i₀ ^ d) ≠ 0 := fun h => h0 (by
     have h5 : diag n (g i₀ ^ d) {i₀} = 0 := congrFun h {i₀}
     rwa [diag_singleton] at h5)
-  obtain ⟨φ, hφ⟩ := IsAcyclicSpan.exists_injective (E := V.toAddSubgroup) hac
+  obtain ⟨φ, hφ, hφ'⟩ := Internal.exists_injective_smul (E := V.toAddSubgroup) hac
   refine ⟨spanSheaf ξ (V : Set (Finset (Fin n) → X.residueField ξ)),
     isRankOne_spanSheaf _ hS (fun U h => span_span_of_le (hdom.le_valueSubring U h) S)
       ⟨_, self_pow_mem_powerProducts g i₀ d, rfl⟩ hv₀ ?_, hac.subsingleton, V, inferInstance,
-    Module.compHom _ (baseHom f ξ).rangeRestrict, φ, finite_span f ξ hS, hφ⟩
+    Module.compHom _ (baseHom f ξ).rangeRestrict, φ, finite_span f ξ hS, hφ,
+    fun a s => Subtype.ext (hφ' _ s)⟩
   rintro _ ⟨m, -, rfl⟩
   refine ⟨m / g i₀ ^ d, ?_⟩
   rw [← map_smul, smul_eq_mul, div_mul_cancel₀ _ h0]
+
+/-- **Acyclic coherent module sheaves of rank one.** Let `f` be a proper morphism from a scheme `X`
+to the spectrum of a Noetherian ring `R`. For every point `ξ` of `X`, there is a coherent module
+sheaf `G` of rank one on the closure of `ξ` whose cohomology vanishes in every positive degree and
+whose group of global sections embeds into a finitely generated module over `R`. -/
+theorem exists_isRankOne_acyclic [IsNoetherianRing R] [IsProper f] : ∃ G : X.Modules,
+    IsRankOne G ξ ∧ (∀ m : ℕ, Subsingleton (CohomologyGroup G (m + 1))) ∧
+      ∃ (V : Type u) (_ : AddCommGroup V) (_ : Module R V) (φ : Γ(G, ⊤) →+ V),
+        Module.Finite R V ∧ Function.Injective φ := by
+  obtain ⟨G, hG, hac, V, i₁, i₂, φ, hV, hφ, -⟩ := Internal.exists_isRankOne_acyclic_smul f ξ
+  exact ⟨G, hG, hac, V, i₁, i₂, φ, hV, hφ⟩
 
 end Proper
 

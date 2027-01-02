@@ -17,7 +17,7 @@ $$
 - [Bounded Lipschitz domain](../../../../Analysis/partial-differential-equations/elliptic-equations/regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
 - [Simple connectivity](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Weak form of the clamped biharmonic equation](weak-clamped-biharmonic-equation.md)
-- [The classical bracket and Airy stress potential](monge-ampere-bracket-and-airy-stress-function.md)
+- [Monge–Ampère bracket](monge-ampere-bracket-and-airy-stress-function.md)
 - [Order and commutation of iterated weak partials](../../../../Analysis/distributions/distributional-derivatives/higher-order-sobolev-differentiation/order-and-commutation-of-iterated-weak-partials.md)
 - [Hölder's inequality for integrals](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md)
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../../Analysis/numerical-analysis/discretization-of-differential-equations/finite-element-methods/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md)

@@ -11,7 +11,7 @@ There exists an $\alpha\in E^\times$ that is both primitive and 1-normal over $\
 ## Depends on
 
 - [The Galois field with pⁿ elements](../../../finite-field-existence.md), for the base field and its finite extension.
-- [The relative Frobenius automorphism](../../../structure-of-finite-fields/frobenius-is-an-automorphism.md) and [its powers as the Galois group](../../../structure-of-finite-fields/galois-group-is-generated-by-frobenius.md), as in the [field theory reading route](../../../../extensions-and-closure/field-theory-reading-route.md), §4.
+- [The relative Frobenius automorphism](../../../structure-of-finite-fields/frobenius-is-an-automorphism.md) and [its powers as the Galois group](../../../structure-of-finite-fields/galois-group-is-generated-by-frobenius.md), as in the field theory reading route, §4.
 - [Order of an element of a group](../../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), applied in $E^\times$.
 - [Span of a set of vectors](../../../../../LinearAlgebra/bases-and-dimension/span.md) and [finite-dimensional vector spaces](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md), over $\mathbb F_q$.
 

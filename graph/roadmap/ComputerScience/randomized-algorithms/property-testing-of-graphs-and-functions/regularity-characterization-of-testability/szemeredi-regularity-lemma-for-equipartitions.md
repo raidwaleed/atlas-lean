@@ -6,7 +6,7 @@ Taking for $\mathcal A$ the equipartition of order $1$ gives the special case: e
 
 ## Depends on
 
-- [Regular pairs and regular equipartitions](regular-pairs-and-regular-equipartitions.md): $\gamma$-regular equipartitions, their order and refinements.
+- [Regular equipartitions of a graph](regular-pairs-and-regular-equipartitions.md): $\gamma$-regular equipartitions, their order and refinements.
 
 ## Proof depends on
 

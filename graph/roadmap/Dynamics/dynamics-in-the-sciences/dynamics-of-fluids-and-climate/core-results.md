@@ -1,4 +1,4 @@
-# Dynamics of fluid flows, oceans and the atmosphere: core results
+# Point vortices, mixing and low-order models of convection and climate: core results
 
 Finite-dimensional dynamics extracted from fluid flow, ocean and atmosphere: point vortices, particle paths and mixing, truncated convection models and conceptual climate oscillators.
 
@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 37N10.
 
 ## Depends on
 
-- [Kirchhoff's equations for point vortices](../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/kirchhoff-point-vortex-equations.md)
-- [Hamiltonian form of point-vortex motion](../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
-- [Rotation and translation of two point vortices](../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/motion-of-two-point-vortices.md)
+- [Kirchhoff's equations for point vortices](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/kirchhoff-point-vortex-equations.md)
+- [Hamiltonian form of point-vortex motion](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/hamiltonian-form-of-point-vortex-motion.md)
+- [Rotation and translation of two point vortices](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/motion-of-two-point-vortices.md)
 
 ## Proof depends on
 
@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Point vortices, vortex patches and vortex rings](../../../Physics/fluid-mechanics/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 - [Budyko–Sellers energy-balance models and tipping points](../../../EarthScience/atmosphere-and-climate/budyko-sellers-energy-balance/README.md)
 - [Stommel's thermohaline box model](../../../EarthScience/geophysical-fluid-dynamics/stommel-s-thermohaline-box-model/README.md)
 - [Fluid mechanics](../../../Physics/fluid-mechanics/README.md)

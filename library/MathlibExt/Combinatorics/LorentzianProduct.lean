@@ -65,7 +65,7 @@ private lemma rename_coeff_sum {n m : ℕ} (u : Fin n → Fin m) (p : MvPolynomi
       ∑ a ∈ p.support with a.mapDomain u = b, p.coeff a := by
   classical
   conv_lhs => rw [p.as_sum, map_sum, coeff_sum]
-  simp [rename_monomial, coeff_monomial, Finset.sum_filter]
+  simp [rename_monomial, coeff_monomial, Finset.sum_filter, eq_comm (a := b)]
 
 private lemma rename_nn {n m : ℕ} (u : Fin n → Fin m) {p : MvPolynomial (Fin n) ℝ}
     (hp : NN p) : NN (rename u p) := by
@@ -85,7 +85,7 @@ private lemma fiber_surplus {n m : ℕ} (u : Fin n → Fin m) (a b : Fin n →�
     (h : b.mapDomain u k < a.mapDomain u k) : ∃ i, u i = k ∧ b i < a i := by
   have sum_fiber (x : Fin n →₀ ℕ) : x.mapDomain u k = ∑ i, if u i = k then x i else 0 := by
     rw [mapDomain_apply, sum_fintype _ _ (fun _ => by simp)]
-    simp [single_apply]
+    simp [single_apply, eq_comm (a := k)]
   rw [sum_fiber, sum_fiber] at h
   obtain ⟨i, -, hi⟩ := Finset.exists_lt_of_sum_lt h
   by_cases he : u i = k
@@ -99,9 +99,9 @@ private lemma exchange_decreases {n : ℕ} (a b : Fin n →₀ ℕ) {i j : Fin n
   simp only [degree_eq_sum, tsub_apply, Finsupp.add_apply, single_apply]
   apply Finset.sum_lt_sum
   · intro k _
-    by_cases hik : i = k <;> by_cases hjk : j = k <;> subst_vars <;> simp_all
+    by_cases hik : k = i <;> by_cases hjk : k = j <;> subst_vars <;> simp_all
     omega
-  · exact ⟨i, Finset.mem_univ _, by simp [Ne.symm hij]; omega⟩
+  · exact ⟨i, Finset.mem_univ _, by simp [hij]; omega⟩
 
 -- Move the extra unit along exchanges in the original support until it reaches a
 -- deficient fiber. Each exchange decreases the excess over the fixed target lift b.
@@ -201,14 +201,14 @@ private lemma join_mconvex {n : ℕ} {A B : Set (Fin n →₀ ℕ)} (hA : IsMCon
     refine ⟨Fin.castAdd n j, by simpa only [join_left] using hj, _, hj', _, hb, ?_⟩
     ext k
     cases k using Fin.addCases <;> simp only [join_left, join_right, Finsupp.add_apply,
-      tsub_apply, single_apply, Fin.castAdd_inj, blocks_ne, ↓reduceIte, tsub_zero, add_zero]
+      tsub_apply, single_apply, Fin.castAdd_inj, Ne.symm (blocks_ne _ _), ↓reduceIte,
+      tsub_zero, add_zero]
   | right i =>
     obtain ⟨j, hj, hj'⟩ := hB _ hb _ hb' i (by simpa only [join_right] using hi)
     refine ⟨Fin.natAdd n j, by simpa only [join_right] using hj, _, ha, _, hj', ?_⟩
     ext k
     cases k using Fin.addCases <;> simp only [join_left, join_right, Finsupp.add_apply,
-      tsub_apply, single_apply, Fin.natAdd_inj, Ne.symm (blocks_ne _ _), ↓reduceIte,
-      tsub_zero, add_zero]
+      tsub_apply, single_apply, Fin.natAdd_inj, blocks_ne, ↓reduceIte, tsub_zero, add_zero]
 
 private noncomputable abbrev separate {n : ℕ} (p q : MvPolynomial (Fin n) ℝ) :=
   rename (Fin.castAdd n) p * rename (Fin.natAdd n) q

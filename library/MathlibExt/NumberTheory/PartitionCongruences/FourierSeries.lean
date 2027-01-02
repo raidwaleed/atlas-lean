@@ -55,7 +55,7 @@ public theorem unique (ha : HasQSeries a f) (hb : HasQSeries b f) : a = b := by
   rw [← sub_eq_zero]
   ext1 n
   simpa only [ContinuousMap.coe_zero, qExpansion_zero] using
-    qExpansion_coeff_unique (0 : C(ℍ, ℂ)) (c := fun m ↦ coeff m (a - b)) one_pos hz h n
+    qExpansion_coeff_unique (f := (0 : C(ℍ, ℂ))) (c := fun m ↦ coeff m (a - b)) one_pos hz h n
 
 /-- A single power series represents at most one function on the upper half-plane. -/
 public theorem unique_fun (hf : HasQSeries a f) (hg : HasQSeries a g) : f = g :=

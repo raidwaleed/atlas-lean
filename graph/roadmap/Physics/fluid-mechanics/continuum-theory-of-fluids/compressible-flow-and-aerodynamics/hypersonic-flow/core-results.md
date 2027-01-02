@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76K05.
 
 ## Depends on
 
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
-- [Algebraic second-branch pressure ratio of the normal-shock conditions](../../../perfect-gas-ports/shock-pressure-ratio.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Algebraic second-branch pressure ratio of the normal-shock conditions](../../../compressible-flow/perfect-gas-ports/shock-pressure-ratio.md)
 
 ## Proof depends on
 
@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Ballistic atmospheric entry: velocity, heating and peak deceleration](../../../../classical-mechanics/flight-and-spaceflight/ballistic-atmospheric-entry-velocity-heating-and/README.md)
-- [Oblique shock waves](../../../oblique-shock-waves/README.md)
+- [Oblique shock waves](../../../compressible-flow/oblique-shock-waves/README.md)
 
 ## Sources
 

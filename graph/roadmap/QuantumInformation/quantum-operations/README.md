@@ -2,6 +2,9 @@
 
 Quantum operations and channels covers the physically allowed transformations of quantum states, such as isometries and completely positive maps, and impossibility results like the no-cloning theorem.
 
+Mathematics Subject Classification (MSC2020): 81P47.
+
+- [Completely positive maps, fidelity and diamond distance: core results](completely-positive-maps-fidelity-core-results.md)
 - [Quantum circuits as unitary channels](quantum-circuits-as-unitary-channels/README.md)
 - [Quantum Fourier transform](quantum-fourier-transform/README.md)
 - [Fault-tolerant quantum arithmetic](fault-tolerant-quantum-arithmetic/README.md)
@@ -10,6 +13,7 @@ Quantum operations and channels covers the physically allowed transformations of
 - [No-cloning theorem (linear form)](no-cloning-linear.md)
 
 - [Quantum channel](quantum-channel.md)
+- [Action of a qubit channel on the Bloch vector](action-of-a-qubit-channel-on-the-bloch-vector.md)
 - [Converse bounds for the capacities of a quantum channel](converse-bounds-for-the-capacities-of-a-quantum-channel.md)
 - [Monotonicity of fidelity under channels](monotonicity-of-fidelity-under-channels.md)
 - [Holevo–Helstrom theorem](holevohelstrom-theorem.md)

@@ -16,7 +16,7 @@ This is Bartlett and Mendelson's Theorem 8 in the convention of this topic: thei
 ## Background
 
 - [The contraction lemma](rademacher-complexity-coord-map-le.md): applied with a Lipschitz margin cost, it turns this into Bartlett and Mendelson's margin bound (their Theorem 7). That margin bound is a consequence of this theorem; the lemma is not a step of its proof.
-- [The margin costs of voting classifiers are no more complex than the base classifiers](rademacher-complexity-margin-costs-conve.md): the complexity term of that margin bound when the class is a convex hull, as for boosting.
+- [A Rademacher bound for Lipschitz margin costs of voting classifiers](rademacher-complexity-margin-costs-conve.md)
 
 ## Sources
 

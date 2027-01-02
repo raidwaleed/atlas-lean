@@ -85,7 +85,7 @@ variable [TopologicalSpace (X ≃ₜ X)]
 
 /-- The pair of forward and inverse maps in the product of the compact-open spaces. -/
 @[expose] def observes (X : Type*) [TopologicalSpace X] (h : X ≃ₜ X) : C(X, X) × C(X, X) :=
-  (h, h.symm)
+  ((Homeomorph.toContinuousMap h), (Homeomorph.toContinuousMap h.symm))
 
 variable (ht : IsInducing (observes X))
 
@@ -97,11 +97,11 @@ theorem plane_mem_component [T2Space E] [WeaklyLocallyCompactSpace T] [Preconnec
     plane c (f b) ∈ connectedComponent 1 := by
   have hc : Continuous (fun t => plane c (f t)) := by
     apply ht.continuous_iff.mpr
-    have h₁ : Continuous (fun t => (plane c (f t) : C(X, X))) := by
+    have h₁ : Continuous (fun t => (Homeomorph.toContinuousMap (plane c (f t)) : C(X, X))) := by
       apply ContinuousMap.continuous_of_continuous_uncurry
       exact c.continuous.comp ((family_compact f hf hg).comp
         (continuous_fst.prodMk (c.symm.continuous.comp continuous_snd)))
-    have h₂ : Continuous (fun t => ((plane c (f t)).symm : C(X, X))) := by
+    have h₂ : Continuous (fun t => (Homeomorph.toContinuousMap (plane c (f t)).symm : C(X, X))) := by
       apply ContinuousMap.continuous_of_continuous_uncurry
       exact c.continuous.comp ((family_compact (fun t => (f t).symm) hg hf).comp
         (continuous_fst.prodMk (c.symm.continuous.comp continuous_snd)))

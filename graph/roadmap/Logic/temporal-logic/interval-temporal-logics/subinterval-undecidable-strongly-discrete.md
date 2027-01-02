@@ -1,10 +1,10 @@
 # Satisfiability of the logic of subintervals over strongly discrete orders is undecidable
 
-**Theorem (Marcinkowski and Michaliszyn).** A linear order $(D, \le)$ is *strongly discrete* if every closed interval $[a, b]$ ($a \le b$) of $D$ contains only finitely many points. Let $\mathcal{D}$ be any class of strongly discrete linear orders that contains, for every $n > 0$, at least one chain of length greater than $n$. Then it is undecidable whether a formula of the [logic of subintervals](logic-of-subintervals.md) is [satisfiable in](satisfiable-in.md) $\mathcal{D}$.
+**Theorem (Marcinkowski and Michaliszyn).** A linear order $(D, \le)$ is *strongly discrete* if every closed interval $[a, b]$ ($a \le b$) of $D$ contains only finitely many points. Let $\mathcal{D}$ be any class of strongly discrete linear orders that contains, for every $n > 0$, at least one chain of length greater than $n$. Then it is undecidable whether a formula of the [logic of subintervals](formula-2.md) is [satisfiable in](satisfiable-in.md) $\mathcal{D}$.
 
 ## Depends on
 
-- [Logic of subintervals](logic-of-subintervals.md)
+- [Formula](formula-2.md), for the syntax of the logic of subintervals
 - [Satisfiable In](satisfiable-in.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

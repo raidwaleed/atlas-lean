@@ -18,14 +18,6 @@ $$
 
 The last two rules express interderivability of the premise sets $\{P,x\}$ and $\{P,x\leftrightarrow(x\leftrightarrow x)\}$; deriving $P$ in either direction requires no additional rule. Also include the axiom $\varnothing\vdash r\leftrightarrow s$ for each pair $(r,s)$ of the commutative-ring rule list $\mathcal R$. All schemata admit substitutions by terms in the expanded signature.
 
-## Depends on
-
-- [Moraschini’s commutative-ring Hilbert calculus](commutative-ring-hilbert-rules.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Tommaso Moraschini, "A computational glimpse at the Leibniz and Frege hierarchies", Annals of Pure and Applied Logic 169(1):1–20 (2018), doi:10.1016/j.apal.2017.07.003; arXiv:1908.00922v1, Definition 4.7, pp. 12–13.

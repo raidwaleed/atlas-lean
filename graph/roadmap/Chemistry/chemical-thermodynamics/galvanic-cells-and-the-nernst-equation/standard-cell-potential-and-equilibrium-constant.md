@@ -4,7 +4,7 @@ The standard cell potential determines the standard molar reaction Gibbs energy 
 
 For a cell reaction with electron number $z>0$ at temperature $T>0$, let $E^\circ_{\mathrm{cell}}$ be its
 [standard cell potential](cell-reaction-and-its-electron-number.md) (unit activities, liquid junction potential
-set to zero), let $\Delta_rG^\circ$ be its [standard molar reaction Gibbs energy](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+set to zero), let $\Delta_rG^\circ$ be its [standard molar reaction Gibbs energy](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy-2.md)
 and let $K$ be its [thermodynamic equilibrium constant](../reaction-gibbs-energy-and-equilibrium-constants/reaction-quotient-and-equilibrium-constant.md),
 all with the same standard states. Then
 
@@ -19,7 +19,7 @@ Undergraduate electrochemistry. A volt of standard potential corresponds to a ve
 ## Depends on
 
 - [Cell reaction, electron number and cell potential](cell-reaction-and-its-electron-number.md)
-- [Molar reaction Gibbs energy and its standard value](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy at zero inner potential, its standard value and the affinity](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy-2.md)
 - [Reaction quotient and thermodynamic equilibrium constant](../reaction-gibbs-energy-and-equilibrium-constants/reaction-quotient-and-equilibrium-constant.md)
 
 ## Proof depends on

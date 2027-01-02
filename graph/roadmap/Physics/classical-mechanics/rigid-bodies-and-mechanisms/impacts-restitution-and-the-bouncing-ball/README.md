@@ -1,5 +1,9 @@
 # Impacts, restitution and the bouncing ball
 
+Mathematics Subject Classification (MSC2020): 70F35.
+
+- [Impacts of rigid bodies with restitution and friction: core results](impacts-of-rigid-bodies-core-results.md)
+
 ## The two-body event map
 
 - [Velocity of the first body just after a two-body impact](impact-velocity.md)

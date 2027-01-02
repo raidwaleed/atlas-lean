@@ -5,7 +5,7 @@ No wait-free algorithm for two asynchronous processes solves equality negation u
 ## Depends on
 
 - [Equality negation](equality-negation.md)
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](../progress-conditions-for-concurrent.md)
 
 ## Proof depends on

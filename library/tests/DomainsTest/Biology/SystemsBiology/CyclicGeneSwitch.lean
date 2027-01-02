@@ -94,18 +94,8 @@ example (c : ℝ) (hc : 0 ≤ c) :
   refine ⟨he, ?_⟩
   suffices 0 < cascade (loop c) 2 0 → {q ∈ Ici 0 | field (loop c) 1 q = 0}.encard ≤ 1 by
     rwa [he] at this
-  have heven : Even {i : Fin 2 | StrictAntiOn (loop c i.val) (Ici 0)}.ncard := by
-    have hn (i : Fin 2) : ¬ StrictAntiOn (loop c i.val) (Ici 0) := by
-      intro ha
-      have hle : MonotoneOn (loop c i.val) (Ici 0) := by
-        cases i.val with
-        | zero => exact monotoneOn_id
-        | succ j => exact hm
-      exact (ha (a := 0) (b := 1) le_rfl zero_le_one zero_lt_one).not_ge
-        (hle le_rfl zero_le_one zero_le_one)
-    simp [hn]
   refine fun h => ((gamma_half_convexity_criterion_for_cyclic_odes 0 (loop c)
-    ?_ ?_ ?_ ?_ heven).2.2 ?_ ⟨1, by decide, response_weight c⟩ h).1
+    ?_ ?_ ?_ ?_).2.2 ?_ ⟨1, by decide, response_weight c⟩ h).1
   · rintro (_ | i) _
     · exact contDiffOn_id
     · exact hs
@@ -127,7 +117,7 @@ example (c : ℝ) (hc : 0 ≤ c) :
 open Domains.Biology.Ecology.ConsumerResourceInvasion (IsLyapunovStableOn)
 
 -- For decreasing regulators exp(−x), the weight is exp(x/2).
-example (n : ℕ) (hn : Even (n + 2))
+example (n : ℕ)
     (hfix : ∀ x ∈ Ici (0 : ℝ), cascade (fun _ y => Real.exp (-y)) (n + 2) x = x →
       derivWithin (cascade (fun _ y => Real.exp (-y)) (n + 2)) (Ici 0) x ≠ 1) :
     let V := field (fun _ x => Real.exp (-x)) (n + 1)
@@ -148,9 +138,10 @@ example (n : ℕ) (hn : Even (n + 2))
     rw [hw x hx, hw y hy, hw _ (convex_Ici (𝕜 := ℝ) 0 hx hy ha.le hb.le hab)]
     simpa only [smul_eq_mul, add_div, mul_div_assoc] using h
   have ha : StrictAntiOn f (Ici 0) := fun _ _ _ _ h => Real.exp_lt_exp.mpr (neg_lt_neg h)
-  have heven : Even { _i : Fin (n + 2) | StrictAntiOn f (Ici 0)}.ncard := by simpa [ha] using hn
   exact ((gamma_half_convexity_criterion_for_cyclic_odes n (fun _ => f)
     (fun _ _ => by unfold f; fun_prop) (fun _ _ _ _ => (Real.exp_pos _).le)
     (fun _ _ => .inr ha.antitoneOn)
-    (fun _ _ x hx => by rw [hd x hx, abs_neg, abs_of_pos (Real.exp_pos _)]; exact Real.exp_pos _)
-    heven).2.1 (fun _ _ => hsc.convexOn) ⟨0, by omega, hsc⟩).2 hfix
+    (fun _ _ x hx => by
+      rw [hd x hx, abs_neg, abs_of_pos (Real.exp_pos _)]
+      exact Real.exp_pos _)).2.1
+    (fun _ _ => hsc.convexOn) ⟨0, by omega, hsc⟩).2 hfix

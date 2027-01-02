@@ -3,6 +3,7 @@
 The pages here define the Dirichlet problem with data on the four open edges of a rectangle, and give its separated harmonic modes, the sine-series solution, the constant-data square and the superposition of four edge solutions.
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
+- [One-edge Dirichlet problem on a rectangle](zero-data-on-three-open-edges.md)
 - [Derivative of the real hyperbolic sine](derivative-of-real-hyperbolic-sine.md)
 - [Derivative of the real hyperbolic cosine](derivative-of-real-hyperbolic-cosine.md)
 - [A normalized sine mode for the rectangular Dirichlet problem](normalized-dirichlet-sine-mode.md)

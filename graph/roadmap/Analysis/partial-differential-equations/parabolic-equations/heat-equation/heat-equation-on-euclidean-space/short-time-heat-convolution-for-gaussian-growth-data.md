@@ -31,7 +31,7 @@ Here $\partial_x^\alpha$ takes $\alpha_i$ derivatives in coordinate $i$. In part
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, Chapter 45, (45.3), p. 949; §45.1, Proposition 45.4 and (45.5), p. 952.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, Chapter 45, (45.3), p. 949; §45.1, Proposition 45.4 and (45.5), p. 952.
 
 ## Related topics
 

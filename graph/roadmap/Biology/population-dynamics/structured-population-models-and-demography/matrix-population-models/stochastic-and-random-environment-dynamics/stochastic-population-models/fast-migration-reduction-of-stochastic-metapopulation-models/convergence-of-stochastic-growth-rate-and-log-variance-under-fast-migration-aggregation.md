@@ -16,6 +16,10 @@ When $\sigma_k>0$, $(\log N(t)-t\log\lambda_{S,k})/(\sigma_k\sqrt t)$ tends in d
 
 The source's claims beyond the statement above. Under these hypotheses the original sets $\{H_{k,\eta}\}_\eta$ are themselves ergodic for all large $k$ (Sanz and Bravo de la Parra, Appendix B, Proposition 2). In the re-scaled survival model (Sanz and Bravo de la Parra, Section 2.2; Section 3.2), primitivity of each $P^i_\eta$ makes the per-class limit of $(S_{k,\eta}P_\eta)^k$ exist, and it is $\gamma^i_\eta v^i_\eta\mathbf 1^\top$. Here $v^i_\eta$ is the stationary migration distribution of class $i$, and $\gamma^i_\eta=\exp(\sum_\alpha v^{i,\alpha}_\eta\log s^{i,\alpha}_\eta)$ is the geometric mean of the patch survivals weighted by $v^i_\eta$. The reduced system therefore uses this geometric-mean survival rather than the arithmetic mean that arises when survival acts after migration.
 
+Derived here: without primitivity the per-class limit of $(S_{k,\eta}P_\eta)^k$ can fail to exist. For one class on two patches with survival $1$ and $P=\begin{pmatrix}0&1\\1&0\end{pmatrix}$, $(S_{k,\eta}P)^k$ alternates between $I$ and $P$.
+
+**A target of this page, not a result:** show that the theorem also holds for a single patch, $r=1$, with the same hypotheses and the same conclusions, in particular the limits of $\lambda_{S,k}$ and $\sigma_k$. Then $qr=q$, and the reduced system has as many variables as the original one.
+
 ## Proof sketch
 
 Ergodicity of products of nonnegative matrices (the Furstenberg–Kesten and Cohen theory) gives existence of $\lambda_S$ and $\sigma^2$ and a central limit theorem for $\log\|x(t)\|$. Because $H_{k,\eta}\to D_\eta G$, products of the original matrices factor approximately through $G$. Continuity of the Lyapunov exponent and of the variance on ergodic sets then passes the limits to the reduced system. Survival applied at each fast step makes the limit a product of $s^{v}$ terms, which is where the geometric mean comes from.

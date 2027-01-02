@@ -1,4 +1,4 @@
-# Maximum likelihood over a finite family is Hellinger-consistent at rate exp(-n r^2)
+# Hellinger bound for maximum likelihood in a well-specified finite family
 
 Let $q_1, \dots, q_M$ ($M \ge 1$) be distributions on a countable set and let the data $x_1, \dots, x_n$ be i.i.d. from $p = q_{i^\ast}$ for some $i^\ast$. Let $\hat q$ be any maximizer of the likelihood $\prod_{j} q_i(x_j)$ over $i \in \{1,\dots,M\}$ (ties broken arbitrarily). Then for every $r \ge 0$,
 
@@ -6,7 +6,7 @@ $$
 \Pr\bigl[h(p, \hat q) > r\bigr] \le (M-1)\,e^{-n r^2},
 $$
 
-where $h$ is the Hellinger distance with $h^2 = 1 - \mathrm{BC}$.
+where $h$ is the Hellinger distance with $h^2 = 1 - \mathrm{BC}$, and $\mathrm{BC}(\mu, \nu) = \sum_x \sqrt{\mu(x) \nu(x)}$ is the Bhattacharyya coefficient of distributions $\mu, \nu$ on the set.
 
 ## Proof sketch
 

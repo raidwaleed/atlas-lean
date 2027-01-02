@@ -12,4 +12,4 @@ The exceptional set is chosen before $y$: outside it, the bound holds simultaneo
 
 ## In Mathlib
 
-- [`ContinuousMapZero.hasFiniteIntegral_of_bound`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/SpecificCodomains/ContinuousMapZero.lean#L36 "ContinuousMapZero.hasFiniteIntegral_of_bound") — the bound for continuous maps preserving zero.
+- [`ContinuousMapZero.hasFiniteIntegral_of_bound`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/SpecificCodomains/ContinuousMapZero.lean#L39 "ContinuousMapZero.hasFiniteIntegral_of_bound") — the bound for continuous maps preserving zero.

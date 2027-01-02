@@ -12,4 +12,4 @@ A set is the directed union of its finite subsets. Taking finite sets as buildin
 
 ## In Mathlib
 
-- [All κ-presentable objects generate a κ-accessible category by κ-filtered colimits](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/Dense.lean#L32 "CategoryTheory.isCardinalFilteredGenerator_isCardinalPresentable")
+- [All κ-presentable objects generate a κ-accessible category by κ-filtered colimits](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/Dense.lean#L36 "CategoryTheory.isCardinalFilteredGenerator_isCardinalPresentable")

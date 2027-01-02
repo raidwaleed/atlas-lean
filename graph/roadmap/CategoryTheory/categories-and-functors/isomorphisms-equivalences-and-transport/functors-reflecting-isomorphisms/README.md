@@ -12,4 +12,4 @@ Every functor sends an inverse to an inverse. Reflection is the converse test: i
 
 ## In Mathlib
 
-- [A functor reflecting isomorphisms and preserving monos and epis into a balanced category makes its source balanced](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/ReflectsIso/Balanced.lean#L36 "CategoryTheory.Functor.balanced_of_preserves")
+- [A functor reflecting isomorphisms and preserving monos and epis into a balanced category makes its source balanced](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/ReflectsIso/Balanced.lean#L39 "CategoryTheory.Functor.balanced_of_preserves")

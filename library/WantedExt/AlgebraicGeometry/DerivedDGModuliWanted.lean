@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.DGAlgebraCosimplicialResolution
 public import MathlibExt.AlgebraicGeometry.DerivedDGModuli
+public import MathlibExt.AlgebraicGeometry.DGCosimplicialResolution
 public import MathlibExt.AlgebraicGeometry.DerivedOpenSubstacks
 public import MathlibExt.AlgebraicGeometry.DerivedDGModuliTangentModels
 
@@ -48,10 +49,6 @@ open MathlibExt.AlgebraicGeometry.DerivedDGModuliTangentModels
 open scoped Simplicial
 
 universe u
-
-/-- Construct the genuine augmented Reedy-cofibrant DG resolution, including latching maps. -/
-def_wanted dg_cosimplicial_resolution (k : Type u) [CommRing k] (T : DGCat k) :
-  DGFrame k T
 
 /-- Strictify the actual coefficient-perfect categories with normalized coherent scalar units. -/
 def_wanted strict_perfect_scalar_system (k : Type u) [CommRing k]

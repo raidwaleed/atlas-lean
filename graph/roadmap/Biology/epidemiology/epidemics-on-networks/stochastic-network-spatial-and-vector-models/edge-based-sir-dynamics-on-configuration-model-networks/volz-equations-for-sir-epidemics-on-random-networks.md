@@ -23,7 +23,7 @@ the per-edge transmissibility times the mean excess degree $\sum_k k(k-1)p_k / \
 3. If $\theta(t) \to \theta_\infty$, the final epidemic size is $1 - g(\theta_\infty)$.
 4. For a Poisson degree distribution with mean $\lambda$, $g(x) = e^{\lambda(x - 1)}$, $\theta\,g''(\theta)/g'(\theta) = \lambda\theta$, and $R_0 = \lambda\,r/(r + \mu)$; heavier-tailed degree distributions with the same mean have larger $g''(1)$ and hence larger $R_0$.
 
-## Expansion
+## Proof sketch
 
 A degree-$k$ node remains susceptible if none of its $k$ edges has transmitted, which gives $S = \sum_k p_k \theta^k = g(\theta)$; an edge whose susceptible end has a neighbour that is infectious transmits at rate $r$, which gives $\dot\theta = -r p_I \theta$ and (1). The $g''/g'$ terms arise because the neighbour of a susceptible node reached along an edge is chosen with probability proportional to degree, and is itself still susceptible along its remaining edges; the term $-r p_I(1 - p_I)$ accounts for edges that transmit and so stop leading from a susceptible node, and $-\mu p_I$ for recovery. (2): at $\theta = 1$, $p_S = 1$ the $p_I$ equation is $\dot p_I = (r\,g''(1)/g'(1) - r - \mu)\,p_I + O(p_I^2)$. (3) is (1) in the limit, and (4) is direct computation. Degree heterogeneity therefore raises $R_0$ and accelerates early spread, while the most connected nodes are infected first, which slows the epidemic later. The reduction of the system to a single equation in $\theta$ was later given by Miller.
 

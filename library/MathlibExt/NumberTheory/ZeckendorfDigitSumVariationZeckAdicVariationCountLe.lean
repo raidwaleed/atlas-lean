@@ -12,6 +12,7 @@ public import Mathlib.Dynamics.Ergodic.MeasurePreserving
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
 public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.NumberTheory.ZeckendorfNewInformationZone
+import Mathlib.Algebra.Polynomial.Expand
 import Mathlib.Probability.Independence.Basic
 
 /-!

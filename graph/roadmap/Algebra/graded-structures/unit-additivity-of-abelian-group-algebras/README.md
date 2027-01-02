@@ -4,7 +4,6 @@ A sum of two units can fail to be invertible. Unit-additivity permits that failu
 
 ## Tests in the coefficient ring
 
-- [Unit-additive rings](unit-additive.md)
 - [Testing unit-additivity by adding one or by finite sums](testing-sums.md)
 - [The subring formed by units and nilpotents](unit-nil-subring.md)
 - [Positive characteristic of a unit-additive ring](possible-characteristics.md)

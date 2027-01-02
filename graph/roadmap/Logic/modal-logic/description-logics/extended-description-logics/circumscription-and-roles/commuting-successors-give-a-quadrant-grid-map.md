@@ -11,14 +11,6 @@ $$
 (\pi(i,j),\pi(i+1,j))\in x^{\mathcal I},\qquad (\pi(i,j),\pi(i,j+1))\in y^{\mathcal I}.
 $$
 
-## Depends on
-
-- [Interpretation](../../../alc-description-logic/interpretation.md)
-
-## Proof depends on
-
-None.
-
 ## Proof sketch
 
 Define $\pi(i,j)$ by induction on $i+j$. Along the axes, $\pi(0,j+1)$ is a $y$-successor of $\pi(0,j)$ and $\pi(i+1,0)$ an $x$-successor of $\pi(i,0)$. For $i,j>0$, let $\pi(i,j)$ be an $x$-successor of $\pi(i-1,j)$. It is also a $y$-successor of $\pi(i,j-1)$: the points $\pi(i-1,j)$ and $\pi(i,j-1)$ are a $y$-successor and an $x$-successor of $\pi(i-1,j-1)$, so by the second hypothesis every $y$-successor of $\pi(i,j-1)$ equals $\pi(i,j)$, and one exists by the first.

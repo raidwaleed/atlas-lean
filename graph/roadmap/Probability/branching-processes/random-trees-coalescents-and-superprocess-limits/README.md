@@ -22,4 +22,5 @@ Scaling limits linking branching and coalescence: the Brownian continuum random 
 - [Reciprocal clocks in the Lamperti transformation](lamperti-reciprocal-clocks.md)
 - [Exponential martingale for a continuous-state branching process](csbp-exponential-martingale.md)
 - [Laplace equation for the Lamperti transform stopped at zero](lamperti-stopped-laplace-equation.md)
+- [Coalescent models of random clusters and sample ancestry](merging-models-and-genealogies/README.md)
 - [Laplace transform of the total integrated population](csbp-total-population-laplace-transform.md)

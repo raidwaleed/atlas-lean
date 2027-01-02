@@ -34,11 +34,11 @@ example : sattolo (m := 2) (fun _ => ⟨0, by omega⟩) ≠ sattolo (fun k => �
 /-- For $52$ cards, every sequence of draws moves every card. -/
 example (d : (k : Fin 51) → Fin (k + 1)) (x : Fin 52) : sattolo d x ≠ x := by
   have hc := (sattolo_cycleType d).2 (by norm_num)
-  have hs : (sattolo d).support = Finset.univ := by
+  have hs : (sattolo d).supportFinset = Finset.univ := by
     apply Finset.eq_univ_of_card
     rw [← sum_cycleType, hc]
     simp
-  rw [← mem_support, hs]
+  rw [← mem_supportFinset_iff, hs]
   exact Finset.mem_univ x
 
 /-- For $4$ cards, the identity has probability $0$. -/

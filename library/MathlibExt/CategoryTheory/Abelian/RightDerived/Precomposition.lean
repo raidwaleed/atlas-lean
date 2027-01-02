@@ -167,7 +167,6 @@ theorem mapInjectiveResolution_iota_zero {X : C} (I : InjectiveResolution X) :
   erw [Functor.map_id]
   change (𝟙 (F.obj X) ≫ 𝟙 (F.obj X)) ≫ F.map (I.ι.f 0) = F.map (I.ι.f 0)
   simp only [Category.id_comp]
-  rfl
 
 omit [HasInjectiveResolutions C] [HasInjectiveResolutions D] in
 /-- Let `C,D,A` be abelian, `F : C → D` additive and preserving

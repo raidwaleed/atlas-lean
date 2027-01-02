@@ -6,6 +6,23 @@ $\Gamma\vdash\{P\}c\{Q\}$, including one derived with the conjunction
 rule, is locally valid. Every resource invariant here is precise, and an
 invariant may mention identifiers outside its protection list.
 
+## Remarks
+
+The sources' claims beyond the statement above.
+
+- **Reynolds's counterexample.** Precision cannot simply be dropped. Suppose
+  the [critical-region rule](derivations.md) also accepted the imprecise
+  invariant $R=\mathrm{true}$, and let $c$ be
+  $\mathbf{with}\ r\ \mathbf{when}\ \mathrm{true}\ \mathbf{do}\ \mathbf{skip}$.
+  Skipping preserves $(10\mapsto{-})\ast R$, which entails $\mathrm{emp}\ast R$.
+  The rule would give both $\{10\mapsto{-}\}c\{10\mapsto{-}\}$ and
+  $\{10\mapsto{-}\}c\{\mathrm{emp}\}$. Since no heap is both a single cell and
+  empty, conjunction would give $\{10\mapsto{-}\}c\{\mathrm{false}\}$, although
+  $c$ can terminate from the one-cell heap when $r$ is available.
+- **Which rule needs precision.** In the step-indexed operational proof for
+  atomic blocks, only the conjunction rule needs a precise invariant (Leroy,
+  slide 48). The trace semantics here still takes every invariant to be precise.
+
 ## Depends on
 
 - [Action traces of parallel heap commands](command-traces.md)

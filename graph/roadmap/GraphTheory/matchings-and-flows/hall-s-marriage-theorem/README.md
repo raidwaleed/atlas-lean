@@ -12,4 +12,4 @@ A shortage of available representatives for even one finite group of indices rul
 
 ## In Mathlib
 
-- [`SimpleGraph.exists_isMatching_of_forall_ncard_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/SimpleGraph/Hall.lean#L61 "SimpleGraph.exists_isMatching_of_forall_ncard_le") gives the bipartite graph formulation: in a locally finite bipartite graph, a matching covers the first part if each subset of that part has natural cardinality at most that of its combined neighbourhood. Mathlib’s natural cardinality of an infinite set is zero here.
+- [`SimpleGraph.exists_isMatching_of_forall_ncard_le`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Combinatorics/SimpleGraph/Hall.lean#L64 "SimpleGraph.exists_isMatching_of_forall_ncard_le") gives the bipartite graph formulation: in a locally finite bipartite graph, a matching covers the first part if each subset of that part has natural cardinality at most that of its combined neighbourhood. Mathlib’s natural cardinality of an infinite set is zero here.

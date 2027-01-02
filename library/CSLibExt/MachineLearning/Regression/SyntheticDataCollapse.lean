@@ -128,7 +128,7 @@ private lemma norm_sum_sq (δ : ℕ → E) {v : ℝ} (horth : ∀ s r, s ≠ r �
     fun i j hij => by
       dsimp only
       rw [real_inner_smul_left, real_inner_smul_right, horth _ _ (fun h => hij (Fin.ext h)),
-        mul_zero, mul_zero],
+        mul_zero, mul_zero, map_zero],
     Finset.sum_range (fun s => c s ^ 2), mul_sum]
   refine sum_congr rfl fun i _ => ?_
   rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, hv]

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/six-player-petri-games/winning-strategies-for-petri-games.md"}], "id": "af_fb53b53f5895aabad34636ec", "object": [{"location": {"declaration": "Cslib.PetriGame.IsWinningStrategy"}}]}

@@ -114,7 +114,9 @@ private theorem perrin_reverse_sum {x y z : ℂ} (hs : x + y + z = -1)
           (by linear_combination hp), step z x y (by linear_combination hs)
           (by linear_combination ht) (by linear_combination hp)]; ring
 
-private theorem perrin_double {a b c : ℂ} (hs : a + b + c = 0)
+/-- If complex numbers $a,b,c$ satisfy $a+b+c=0$, $ab+bc+ca=-1$ and $abc=1$,
+then $R_m^2=R_{2m}+2R_{-m}$ for every natural $m$, with the Perrin terms cast to $ℂ$. -/
+public theorem perrin_double {a b c : ℂ} (hs : a + b + c = 0)
     (ht : a * b + b * c + c * a = -1) (hp : a * b * c = 1) (m : ℕ) :
     (perrinSequence m : ℂ) ^ 2 = perrinSequence (2*m) + 2 * (perrinNeg m : ℂ) := by
   have ht' : a*b*(b*c) + b*c*(c*a) + c*a*(a*b) = 0 := by linear_combination a*b*c*hs

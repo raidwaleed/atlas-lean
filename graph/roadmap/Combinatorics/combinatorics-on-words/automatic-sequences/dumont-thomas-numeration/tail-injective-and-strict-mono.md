@@ -1,6 +1,6 @@
 # Tails are injective and order-preserving
 
-Let $\eta$ be a substitution, let $x$ be a
+Let $\eta \colon A \to A^*$ be a morphism, let $x$ be a
 letter, let $p \ge 1$, and let $(m_j, a_j)_{j = 0, \dots, p-1}$ and
 $(m'_j, a'_j)_{j = 0, \dots, p-1}$ be $x$-admissible sequences. Put
 $n = \sum_{j\lt p} |\eta^j(m_j)|$ and $n' = \sum_{j\lt p} |\eta^j(m'_j)|$, and let $t$ and $t'$ be the
@@ -10,4 +10,4 @@ compared as natural numbers.
 
 ## Sources
 
-- Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.12.
+- Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for ℤ*, INTEGERS 24 (2024), Article A112, Lemma 3.12, for a substitution $\eta$; the extension to an arbitrary morphism $\eta \colon A \to A^*$ is derived here.

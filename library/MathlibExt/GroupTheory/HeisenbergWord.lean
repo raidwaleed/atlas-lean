@@ -14,7 +14,8 @@ import Mathlib.Algebra.BigOperators.Group.List.Basic
 /-!
 # A word in three integral Heisenberg matrices
 
-Write the upper entries in positions $(1,2),(2,3),(1,3)$ as $x,y,z$. The coordinate $y$ counts
+The letters are $ac$, $b$ and $a^{-1}$, where $a=I+E_{12}$, $b=I+E_{23}$ and $c=I-E_{13}$. Write the
+upper entries in positions $(1,2),(2,3),(1,3)$ as $x,y,z$. The coordinate $y$ counts the
 letters $b$. As long as a suffix has at most one $b$, its $z$ is nonpositive. We track equality:
 prepending $ac$ costs one unit of $z$ before a $b$ is present, while prepending $a^{-1}$ costs
 one when a $b$ is already present.

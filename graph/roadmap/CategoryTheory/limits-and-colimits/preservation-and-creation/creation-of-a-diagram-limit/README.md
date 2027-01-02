@@ -12,4 +12,4 @@ The forgetful functor from groups to sets creates binary products. On the produc
 
 ## In Mathlib
 
-- [The universe-lift functor creates limits with small object index](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Ulift.lean#L55 "CategoryTheory.Limits.Types.instCreatesLimitsOfSizeUliftFunctor")
+- [The universe-lift functor creates limits with small object index](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Ulift.lean#L58 "CategoryTheory.Limits.Types.instCreatesLimitsOfSizeUliftFunctor")

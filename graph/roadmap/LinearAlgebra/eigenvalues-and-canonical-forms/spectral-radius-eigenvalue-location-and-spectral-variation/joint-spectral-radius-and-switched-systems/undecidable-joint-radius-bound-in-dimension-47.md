@@ -21,7 +21,7 @@ problem for $\rho(A,B)<1$.
 - [Fixed-size probabilistic automaton emptiness](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/probabilistic-automata/probabilistic-automaton-emptiness-is-undecidable.md): use four letters, seven states, one accepting state and strict cut-point $1/7$.
 - [Growth from a word above the cut-point](growth-from-a-cutpoint-crossing.md)
 - [A uniform row-sum bound for products with a reset](row-sum-bound-between-resets.md)
-- [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md): pass from bounded products to the non-strict threshold.
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md): pass from bounded products to the non-strict threshold.
 - [The unit threshold under a cyclic shift of blocks](cyclic-block-shift-at-the-unit-threshold.md)
 - [Joint spectral radius of a block upper triangular family](joint-radius-of-block-triangular-families.md)
 - [Closure of decidability under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md): complement the matrix predicate $\rho(A,B)\le1$, giving $\rho(A,B)>1$.

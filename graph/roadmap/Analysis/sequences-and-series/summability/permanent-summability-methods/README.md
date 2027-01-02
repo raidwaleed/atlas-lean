@@ -1,5 +1,8 @@
 # Permanent summability methods
 
+Mathematics Subject Classification (MSC2020): 40C05.
+
+- [Limit preservation by infinite matrices acting on sequences: core results](limit-preservation-by-infinite-core-results.md)
 - [Index sequences of density one](has-density-one.md)
 - [Asymptotically convergent sequences](asymptotically-convergent.md)
 - [Summation by a matrix method](matrix-sums.md)

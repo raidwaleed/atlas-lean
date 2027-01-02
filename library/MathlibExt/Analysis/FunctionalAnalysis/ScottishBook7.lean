@@ -54,7 +54,7 @@ private theorem smallCoordinates_tendsto : Tendsto smallCoordinates atTop (𝓝 
   simpa only [hn] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
 
 private theorem smallCoordinates_linearIndependent : LinearIndependent ℝ smallCoordinates := by
-  let L : SequenceHilbert →ₗ[ℝ] (ℕ → ℝ) := (lpSubmodule ℝ (fun _ : ℕ => ℝ) 2).subtype
+  let L : SequenceHilbert →ₗ[ℝ] (ℕ → ℝ) := FunLike.coeLinearMap ℝ SequenceHilbert
   apply LinearIndependent.of_comp L
   have he : (L ∘ smallCoordinates) = fun n : ℕ => Pi.single n (1 / ((n : ℝ) + 1)) := by
     funext n j
@@ -110,7 +110,7 @@ public theorem closedConvexSetsHomeomorphic_refuted : ¬ ScottishBookProblem7Cla
   have hne : smallCoordinates 0 ≠ 0 := by
     intro he
     have hcoord := congrArg (fun v : SequenceHilbert => v 0) he
-    norm_num [smallCoordinates, lp.single_apply_self, lp.coeFn_zero] at hcoord
+    norm_num [smallCoordinates, lp.single_apply_self] at hcoord
   let _ : Nontrivial SequenceHilbert := ⟨⟨smallCoordinates 0, 0, hne⟩⟩
   have hn : NoncompactSpace SequenceHilbert := NormedSpace.noncompactSpace ℝ SequenceHilbert
   exact (not_compactSpace_iff.mpr hn) hE

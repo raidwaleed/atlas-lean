@@ -89,7 +89,7 @@ public theorem fix_finite (n : ℕ) (hn : n ≠ 0) (f : C(TopCat.sphere.{u} n, T
   let B := e ⁻¹' A
   have fin : B.Finite := ha.preimage e.injective.injOn
   obtain ⟨G, ⟨H⟩, hg⟩ := (prescribe B fin (hu.preimage e.continuous) (preimage_mono inc)
-    (f.comp (e : C(_, _))) (fun b ↦ e b.val)).mpr (fun b ↦ ⟨PathConnectedSpace.somePath _ _⟩)
+    (f.comp (Homeomorph.toContinuousMap e : C(_, _))) (fun b ↦ e b.val)).mpr (fun b ↦ ⟨PathConnectedSpace.somePath _ _⟩)
   let g : C(TopCat.sphere.{u} n, TopCat.sphere.{u} n) := G.comp ⟨e.symm, e.symm.continuous⟩
   have outside {x : TopCat.sphere.{u} n} (hx : x ∉ U) : e.symm x ∉ e ⁻¹' U := by
     change e (e.symm x) ∉ U; rwa [e.apply_symm_apply]

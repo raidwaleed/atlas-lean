@@ -17,13 +17,16 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. Existence of the Bernstein–Sato polynomial of a holomorphic function germ
-2. Kashiwara's theorem that the roots of the Bernstein–Sato polynomial are negative rational numbers
-3. Malgrange–Kashiwara theorem relating roots of the Bernstein–Sato polynomial to eigenvalues of monodromy
-4. Brieskorn lattice and the Gauss–Manin connection of an isolated hypersurface singularity
-5. A'Campo's zeta function formula for the monodromy in terms of an embedded resolution
-6. A'Campo's theorem that the monodromy at a singular point has Lefschetz number zero
-7. Monodromy on the Milnor fibre has roots of unity as eigenvalues and Jordan blocks no larger than the number of variables
+1. Kashiwara's theorem that the roots of the Bernstein–Sato polynomial are negative rational numbers
+2. Malgrange–Kashiwara theorem relating roots of the Bernstein–Sato polynomial to eigenvalues of monodromy
+3. Brieskorn lattice and the Gauss–Manin connection of an isolated hypersurface singularity
+4. A'Campo's zeta function formula for the monodromy in terms of an embedded resolution
+5. A'Campo's theorem that the monodromy at a singular point has Lefschetz number zero
+6. Monodromy on the Milnor fibre has roots of unity as eigenvalues and Jordan blocks no larger than the number of variables
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Existence of the Bernstein–Sato polynomial of a hypersurface germ (14F10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

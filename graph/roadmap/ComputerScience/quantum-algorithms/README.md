@@ -2,6 +2,9 @@
 
 Algorithms for quantum computers and their analysis: Fourier sampling with the Deutsch–Jozsa and Bernstein–Vazirani algorithms, Grover search and the matching Ω(√N) query lower bound of Bennett, Bernstein, Brassard and Vazirani, and Shor's factoring algorithm with its classical reduction of factoring to order finding and its continued-fraction post-processing.
 
+Mathematics Subject Classification (MSC2020): 68Q12, 81P68.
+
+- [Quantum computation: core results](quantum-computation-core-results.md)
 - [Adversary output condition](adversary-output-condition/README.md)
 - [Deutsch–Jozsa and Bernstein–Vazirani algorithms](deutsch-jozsa-and-bernstein-vazirani-algorithms/README.md)
 - [Grover's algorithm](grover-s-algorithm/README.md)

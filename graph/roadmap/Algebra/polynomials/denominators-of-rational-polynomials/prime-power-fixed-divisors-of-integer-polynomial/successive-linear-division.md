@@ -18,6 +18,10 @@ $$p^{n-e(k)}\mid c_k.$$
 
 The constant term of this expansion is retained: $c_0=f(0)$.
 
+## Proof sketch
+
+Track the remainder after each monic division, beginning with $f(0)$. Evaluate the identity at $kp$. By induction the earlier terms vanish modulo $p^n$ on this class, and $G_k(kp)=p^k k!$ gives the required power in the next coefficient.
+
 ## Depends on
 
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)

@@ -16,13 +16,9 @@ $$
 
 **Model scope.** The Beer–Lambert proportionality is a limiting empirical model requiring: a collimated monochromatic beam (narrow measurement bandwidth relative to spectral linewidths); low incident radiant power; negligible scattering, multiphoton processes, excited-state populations, and photochemical reactions; no concentration- or pressure-dependent aggregation; and dilute analyte concentration so $\varepsilon$ stays constant. When absorbing species participate in a concentration-dependent chemical equilibrium, absorbance remains additive over the actual species concentrations, and is linear in total analytical concentration whenever the concentration-averaged absorptivity stays constant (for example, under fixed speciation or equal absorptivities across interconverting species). The coherent SI unit of molar decadic absorptivity is $\mathrm{m}^2\,\mathrm{mol}^{-1}$, with $1\,\mathrm{M}^{-1}\,\mathrm{cm}^{-1}$ equal to $0.1\,\mathrm{m}^2\,\mathrm{mol}^{-1}$ ($1\,\mathrm{M} = 1\,\mathrm{mol}\,\mathrm{dm}^{-3}$).
 
-## Depends on
+## Proof sketch
 
-- [Molarity of a solution](../../../../Chemistry/solutions-and-aqueous-equilibria/concentration-units-of-solutions/molarity.md)
-
-## Proof depends on
-
-- [Beer–Lambert transmission multiplies across finitely many layers](../../../../EarthScience/atmosphere-and-climate/optical-depth-and-transmission/transmission-mul-layers.md)
+The proof uses the multiplicativity of [Beer–Lambert transmission across finitely many layers](../../../../EarthScience/atmosphere-and-climate/optical-depth-and-transmission/transmission-mul-layers.md).
 
 ## Sources
 

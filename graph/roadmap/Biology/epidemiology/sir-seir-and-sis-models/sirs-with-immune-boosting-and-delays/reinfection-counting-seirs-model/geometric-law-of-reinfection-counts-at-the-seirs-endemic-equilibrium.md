@@ -25,6 +25,10 @@ $$ \phi = \frac{\gamma\omega(\mathcal R_0 - 1)}{\beta(\omega+b) - \gamma\omega},
 
 so the mean rank $1/(1-\phi) = (\beta(\omega+b) - \gamma\omega)/(\beta(\omega+b) - \gamma\omega\mathcal R_0)$.
 
+## Proof sketch
+
+Existence follows by truncating the infinite system and passing to the limit, first fixing the totals from the finite SEIRS system; uniqueness comes from a Grönwall estimate in $\ell^1$. Normalizing by $N$ removes $\mu$. At the endemic equilibrium the indexed equations are linear with the known force of infection $\beta \bar I^*$, so they form a first-order recursion in $i$: each recovered class $\bar R_{i-1}$ feeds $\bar S_i$, and the gain over the full cycle from $\bar S_{i-1}^*$ to $\bar S_i^*$ is $\phi$ for $i\ge2$. A geometric profile in $i$ means that the number of past infections is geometrically distributed, and the means follow from $\sum_i i \phi^{i-1} = (1-\phi)^{-2}$. 
+
 ## Remarks
 
 The source's claims beyond the statement above.

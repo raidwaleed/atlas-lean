@@ -25,98 +25,47 @@ marked probability is `sin² ((2k + 1)θ)`.
 
 namespace Cslib.Grover
 
-private theorem sin_arcsin_sqrt_div (m u n : ℝ) (hm : 0 ≤ m) (hu : 0 ≤ u)
-    (hn : n = m + u) (hn0 : n ≠ 0) :
-    Real.sin (Real.arcsin (Real.sqrt (m / n))) =
-      Real.sqrt m / Real.sqrt n := by
-  have hnnonneg : 0 ≤ n := by nlinarith
-  have hnpos : 0 < n := lt_of_le_of_ne hnnonneg (Ne.symm hn0)
-  have hp1 : m / n ≤ 1 := (div_le_one hnpos).2 (by nlinarith)
-  rw [Real.sin_arcsin (by linarith [Real.sqrt_nonneg (m / n)])
-    (Real.sqrt_le_one.mpr hp1), Real.sqrt_div hm]
-
-private theorem cos_arcsin_sqrt_div (m u n : ℝ) (hm : 0 ≤ m) (hu : 0 ≤ u)
-    (hn : n = m + u) (hn0 : n ≠ 0) :
-    Real.cos (Real.arcsin (Real.sqrt (m / n))) =
-      Real.sqrt u / Real.sqrt n := by
-  have hnnonneg : 0 ≤ n := by nlinarith
-  have hnpos : 0 < n := lt_of_le_of_ne hnnonneg (Ne.symm hn0)
-  have hp0 : 0 ≤ m / n := div_nonneg hm hnpos.le
-  rw [Real.cos_arcsin, Real.sq_sqrt hp0]
-  have hone : 1 - m / n = u / n := by
-    field_simp
-    nlinarith
-  rw [hone, Real.sqrt_div hu]
-
-private theorem cos_two_arcsin_sqrt_div (m u n : ℝ) (hm : 0 ≤ m)
-    (hu : 0 ≤ u) (hn : n = m + u) (hn0 : n ≠ 0) :
-    Real.cos (2 * Real.arcsin (Real.sqrt (m / n))) = (u - m) / n := by
-  rw [Real.cos_two_mul', sin_arcsin_sqrt_div m u n hm hu hn hn0,
-    cos_arcsin_sqrt_div m u n hm hu hn hn0]
-  have hnnonneg : 0 ≤ n := by nlinarith
-  have hnpos : 0 < n := lt_of_le_of_ne hnnonneg (Ne.symm hn0)
-  have hsqrtn0 : Real.sqrt n ≠ 0 := (Real.sqrt_pos.2 hnpos).ne'
-  rw [div_pow, div_pow, Real.sq_sqrt hm, Real.sq_sqrt hu,
-    Real.sq_sqrt hnnonneg]
-  field_simp
-
-private theorem sin_two_arcsin_sqrt_div (m u n : ℝ) (hm : 0 ≤ m)
-    (hu : 0 ≤ u) (hn : n = m + u) (hn0 : n ≠ 0) :
-    Real.sin (2 * Real.arcsin (Real.sqrt (m / n))) =
-      2 * Real.sqrt m * Real.sqrt u / n := by
-  rw [Real.sin_two_mul, sin_arcsin_sqrt_div m u n hm hu hn hn0,
-    cos_arcsin_sqrt_div m u n hm hu hn hn0]
-  have hnnonneg : 0 ≤ n := by nlinarith
-  have hnpos : 0 < n := lt_of_le_of_ne hnnonneg (Ne.symm hn0)
-  have hsqrtn0 : Real.sqrt n ≠ 0 := (Real.sqrt_pos.2 hnpos).ne'
-  field_simp
-  rw [Real.sq_sqrt hnnonneg]
-  ring
-
 /-- **Grover angle.** For a finite search space $\alpha$ and a marked set $M \subseteq \alpha$, the
 Grover angle of $M$ is $\theta = \arcsin \sqrt{|M| / |\alpha|}$, where the quotient
 $|M| / |\alpha|$ is taken to be $0$ when $\alpha$ is empty. -/
 noncomputable def groverAngle {α : Type*} [Fintype α] (marked : Finset α) : ℝ :=
   Real.arcsin (Real.sqrt ((marked.card : ℝ) / Fintype.card α))
 
-private theorem card_cast_eq_marked_add_unmarked {α : Type*} [Fintype α]
-    [DecidableEq α] (marked : Finset α) :
-    (Fintype.card α : ℝ) = (marked.card : ℝ) + (markedᶜ.card : ℝ) := by
-  exact_mod_cast (Finset.card_add_card_compl marked).symm
-
 theorem sin_groverAngle {α : Type*} [Fintype α]
     (marked : Finset α) (hMarked : marked.Nonempty) :
     Real.sin (groverAngle marked) =
       Real.sqrt marked.card / Real.sqrt (Fintype.card α) := by
-  classical
-  exact sin_arcsin_sqrt_div _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (card_cast_eq_marked_add_unmarked marked)
-    (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type))
+  unfold groverAngle
+  rw [Real.sin_arcsin (by linarith [Real.sqrt_nonneg (marked.card / Fintype.card α)])
+    (Real.sqrt_le_one.mpr ((div_le_one (Nat.cast_pos.mpr
+      (hMarked.card_pos.trans_le marked.card_le_univ))).mpr
+      (Nat.cast_le.mpr marked.card_le_univ))), Real.sqrt_div (Nat.cast_nonneg _)]
 
 theorem cos_groverAngle {α : Type*} [Fintype α] [DecidableEq α]
     (marked : Finset α) (hMarked : marked.Nonempty) :
     Real.cos (groverAngle marked) =
       Real.sqrt markedᶜ.card / Real.sqrt (Fintype.card α) := by
-  exact cos_arcsin_sqrt_div _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (card_cast_eq_marked_add_unmarked marked)
-    (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type))
+  unfold groverAngle
+  rw [Real.cos_arcsin, Real.sq_sqrt (by positivity),
+    one_sub_div (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type)),
+    ← Nat.cast_sub marked.card_le_univ, ← Finset.card_compl, Real.sqrt_div (Nat.cast_nonneg _)]
 
 theorem cos_two_groverAngle {α : Type*} [Fintype α] [DecidableEq α]
     (marked : Finset α) (hMarked : marked.Nonempty) :
     Real.cos (2 * groverAngle marked) =
       ((markedᶜ.card : ℝ) - marked.card) / Fintype.card α := by
-  exact cos_two_arcsin_sqrt_div _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (card_cast_eq_marked_add_unmarked marked)
-    (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type))
+  rw [Real.cos_two_mul', sin_groverAngle marked hMarked, cos_groverAngle marked hMarked, div_pow,
+    div_pow, Real.sq_sqrt (Nat.cast_nonneg _), Real.sq_sqrt (Nat.cast_nonneg _),
+    Real.sq_sqrt (Nat.cast_nonneg _), sub_div]
 
 theorem sin_two_groverAngle {α : Type*} [Fintype α] [DecidableEq α]
     (marked : Finset α) (hMarked : marked.Nonempty) :
     Real.sin (2 * groverAngle marked) =
       2 * Real.sqrt marked.card * Real.sqrt markedᶜ.card /
         Fintype.card α := by
-  exact sin_two_arcsin_sqrt_div _ _ _ (Nat.cast_nonneg _) (Nat.cast_nonneg _)
-    (card_cast_eq_marked_add_unmarked marked)
-    (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type))
+  rw [Real.sin_two_mul, sin_groverAngle marked hMarked, cos_groverAngle marked hMarked,
+    mul_assoc, div_mul_div_comm, Real.mul_self_sqrt (Nat.cast_nonneg _), mul_div_assoc',
+    ← mul_assoc]
 
 /-- **Symmetric Grover state at a given angle.** Let $\alpha$ be a finite search space and
 $M \subseteq \alpha$ a marked set with complement $M^c$. For a real number $\varphi$, this is the
@@ -130,97 +79,35 @@ noncomputable def angleAmplitude {α : Type*} [Fintype α] [DecidableEq α]
   symmetricAmplitude marked (Real.sin φ / Real.sqrt marked.card)
     (Real.cos φ / Real.sqrt markedᶜ.card)
 
-private theorem marked_update_algebra (m u n sm su θ φ : ℝ)
-    (hn : n = m + u) (hn0 : n ≠ 0) (hsm0 : sm ≠ 0) (hsu0 : su ≠ 0)
-    (hsm : sm ^ 2 = m) (hsu : su ^ 2 = u)
-    (hcos : Real.cos (2 * θ) = (u - m) / n)
-    (hsin : Real.sin (2 * θ) = 2 * sm * su / n) :
-    2 * ((u * (Real.cos φ / su) - m * (Real.sin φ / sm)) / n) +
-        Real.sin φ / sm =
-      Real.sin (φ + 2 * θ) / sm := by
-  rw [Real.sin_add, hcos, hsin]
-  field_simp
-  rw [hn, ← hsm, ← hsu]
-  ring
-
-private theorem unmarked_update_algebra (m u n sm su θ φ : ℝ)
-    (hn : n = m + u) (hn0 : n ≠ 0) (hsm0 : sm ≠ 0) (hsu0 : su ≠ 0)
-    (hsm : sm ^ 2 = m) (hsu : su ^ 2 = u)
-    (hcos : Real.cos (2 * θ) = (u - m) / n)
-    (hsin : Real.sin (2 * θ) = 2 * sm * su / n) :
-    2 * ((u * (Real.cos φ / su) - m * (Real.sin φ / sm)) / n) -
-        Real.cos φ / su =
-      Real.cos (φ + 2 * θ) / su := by
-  rw [Real.cos_add, hcos, hsin]
-  field_simp
-  rw [hn, ← hsm, ← hsu]
-  ring
-
-private theorem markedAmplitudeNext_angleAmplitude {α : Type*} [Fintype α]
-    [DecidableEq α] (marked : Finset α) (hMarked : marked.Nonempty)
-    (hUnmarked : markedᶜ.Nonempty) (φ : ℝ) :
-    markedAmplitudeNext marked
-        (Real.sin φ / Real.sqrt marked.card)
-        (Real.cos φ / Real.sqrt markedᶜ.card) =
-      Real.sin (φ + 2 * groverAngle marked) / Real.sqrt marked.card := by
-  unfold markedAmplitudeNext oracleMean
-  exact marked_update_algebra _ _ _ _ _ _ _
-    (card_cast_eq_marked_add_unmarked marked)
-    (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type))
-    (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hMarked.card_pos))
-    (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hUnmarked.card_pos))
-    (Real.sq_sqrt (Nat.cast_nonneg _)) (Real.sq_sqrt (Nat.cast_nonneg _))
-    (cos_two_groverAngle marked hMarked)
-    (sin_two_groverAngle marked hMarked)
-
-private theorem unmarkedAmplitudeNext_angleAmplitude {α : Type*} [Fintype α]
-    [DecidableEq α] (marked : Finset α) (hMarked : marked.Nonempty)
-    (hUnmarked : markedᶜ.Nonempty) (φ : ℝ) :
-    unmarkedAmplitudeNext marked
-        (Real.sin φ / Real.sqrt marked.card)
-        (Real.cos φ / Real.sqrt markedᶜ.card) =
-      Real.cos (φ + 2 * groverAngle marked) / Real.sqrt markedᶜ.card := by
-  unfold unmarkedAmplitudeNext oracleMean
-  exact unmarked_update_algebra _ _ _ _ _ _ _
-    (card_cast_eq_marked_add_unmarked marked)
-    (Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type))
-    (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hMarked.card_pos))
-    (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hUnmarked.card_pos))
-    (Real.sq_sqrt (Nat.cast_nonneg _)) (Real.sq_sqrt (Nat.cast_nonneg _))
-    (cos_two_groverAngle marked hMarked)
-    (sin_two_groverAngle marked hMarked)
-
 theorem groverStep_angleAmplitude {α : Type*} [Fintype α] [DecidableEq α]
     (marked : Finset α) (hMarked : marked.Nonempty)
     (hUnmarked : markedᶜ.Nonempty) (φ : ℝ) :
     groverStep marked (angleAmplitude marked φ) =
       angleAmplitude marked (φ + 2 * groverAngle marked) := by
+  have hm := Real.sqrt_ne_zero'.mpr (Nat.cast_pos (α := ℝ).mpr hMarked.card_pos)
+  have hu := Real.sqrt_ne_zero'.mpr (Nat.cast_pos (α := ℝ).mpr hUnmarked.card_pos)
+  have hsm := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) marked.card)
+  have hsu := Real.sq_sqrt (Nat.cast_nonneg (α := ℝ) markedᶜ.card)
+  have hn : (Fintype.card α : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (@Fintype.card_ne_zero α ‹Fintype α› hMarked.to_type)
   unfold angleAmplitude
-  rw [groverStep_symmetricAmplitude,
-    markedAmplitudeNext_angleAmplitude marked hMarked hUnmarked,
-    unmarkedAmplitudeNext_angleAmplitude marked hMarked hUnmarked]
+  rw [groverStep_symmetricAmplitude, markedAmplitudeNext, unmarkedAmplitudeNext,
+    Real.sin_add, Real.cos_add, cos_two_groverAngle marked hMarked,
+    sin_two_groverAngle marked hMarked]
+  unfold oracleMean
+  rw [← Finset.card_add_card_compl marked, Nat.cast_add] at hn ⊢
+  generalize Real.sqrt marked.card = sm at *
+  generalize Real.sqrt markedᶜ.card = su at *
+  rw [← hsm, ← hsu] at hn ⊢
+  congr 1 <;> field_simp <;> ring
 
 theorem angleAmplitude_groverAngle_eq_uniform {α : Type*} [Fintype α]
     [DecidableEq α] (marked : Finset α) (hMarked : marked.Nonempty)
     (hUnmarked : markedᶜ.Nonempty) :
     angleAmplitude marked (groverAngle marked) = uniformAmplitude α := by
-  have hsm0 : Real.sqrt (marked.card : ℝ) ≠ 0 :=
-    Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hMarked.card_pos)
-  have hsu0 : Real.sqrt (markedᶜ.card : ℝ) ≠ 0 :=
-    Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hUnmarked.card_pos)
-  rw [angleAmplitude, sin_groverAngle marked hMarked,
-    cos_groverAngle marked hMarked]
-  have hmCancel :
-      (Real.sqrt (marked.card : ℝ) / Real.sqrt (Fintype.card α)) /
-          Real.sqrt marked.card =
-        1 / Real.sqrt (Fintype.card α) := by
-    field_simp
-  have huCancel :
-      (Real.sqrt (markedᶜ.card : ℝ) / Real.sqrt (Fintype.card α)) /
-          Real.sqrt markedᶜ.card =
-        1 / Real.sqrt (Fintype.card α) := by
-    field_simp
-  rw [hmCancel, huCancel]
+  rw [angleAmplitude, sin_groverAngle marked hMarked, cos_groverAngle marked hMarked,
+    div_right_comm, div_self (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hMarked.card_pos)),
+    div_right_comm, div_self (Real.sqrt_ne_zero'.mpr (Nat.cast_pos.mpr hUnmarked.card_pos))]
   exact (uniformAmplitude_eq_symmetricAmplitude marked).symm
 
 /-- **Grover iterate.** Let $\alpha$ be a finite search space and $M \subseteq \alpha$ a marked

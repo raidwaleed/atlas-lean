@@ -175,7 +175,7 @@ private lemma frob (k : ℕ) (hk : 0 < k) : red (𝔣 k) ^ 2 = red (𝔣 (k * 2)
   ext n
   simp only [red, coeff_map, Int.coe_castRingHom, ZMod.intCast_eq_intCast_iff]
   simpa using qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    (by decide) hk (by decide) (by decide) (by decide) n
+    (by decide) hk (by decide) n
 
 private lemma liftParity (F G : ℤ⟦X⟧) (m n : ℕ)
     (h : coeff m (red F) = coeff n (red G)) :

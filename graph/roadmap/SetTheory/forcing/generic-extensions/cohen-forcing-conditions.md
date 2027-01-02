@@ -1,19 +1,15 @@
 # Cohen forcing Fn(I, 2, ℵ₀)
 
-For a set $I$, the forcing notion $\mathrm{Fn}(I, 2, \aleph_0)$ consists of the finite partial
+For a set $I$, the [forcing notion](generic-filter.md) $\mathrm{Fn}(I, 2, \aleph_0)$ consists of the finite partial
 functions from $I$ to $2 = \{0, 1\}$: functions $p$ with $\mathrm{dom}(p) \subseteq I$ finite and
 values in $2$. It is ordered by reverse inclusion, $p \le q$ iff $p \supseteq q$, and its largest
-element is the empty function. Two conditions are compatible exactly when their union is a
+element is the empty function.
+
+## Remarks
+
+The source's claims beyond the statement above. Two conditions are compatible exactly when their union is a
 function. For $I = \omega$ this is the forcing that adds one Cohen real, and for
 $I = \lambda \times \omega$ the forcing that adds $\lambda$ Cohen reals.
-
-## Depends on
-
-- [Forcing notions and generic filters](generic-filter.md)
-
-## Proof depends on
-
-None for the definition.
 
 ## Sources
 

@@ -10,6 +10,10 @@ For $n=1$ the sum is empty and $\Phi^{\mathcal{B}}_f(T)=0$. Properties of $f$ su
 
 A shape in $\mathcal{BT}^\ast_n$ is represented by a plane tree whose leaves carry no label, with the two children of each inner vertex in a fixed order; plane trees that differ by exchanging the children of vertices have the same balance value sequence and the same value of $\Phi^{\mathcal{B}}_f$.
 
+## Remarks
+
+With $f(b)=b$ the metaconcept is the [Colless index](../tree-balance-indices/colless-index.md), and with $f(b)=b^2$ it is the quadratic Colless index, see [Extremal values and moments of the quadratic Colless index](../../combinatorial-phylogenetics/quadratic-colless-index/extremal-values-and-moments-of-the-quadratic-colless-index.md); $b^2$ is strictly increasing and strictly convex on $\mathbb{R}_{\ge0}$, although not increasing on $\mathbb{R}$. The values of $\Phi^{\mathcal{B}}_f$ can be negative (for instance when $n>1$ and $f\equiv-1$), so the extremal results in this folder state the caterpillar and fully balanced conditions directly instead of appealing to the [balance and imbalance index axioms](../tree-balance-indices/axioms-of-tree-balance-indices/balance-and-imbalance-index-axioms.md), whose statistics take nonnegative values.
+
 ## Sources
 
 - Mareike Fischer, Tom Niklas Hamann, Kristina Wicke, "Metaconcepts of rooted tree balance", *Bulletin of Mathematical Biology* 87(9) (2025), 134, <https://doi.org/10.1007/s11538-025-01509-y> (preprint arXiv:2506.08614), Section 2.1: rooted trees (pp. 3–4), balance values (p. 4), the balance value sequence (p. 7) and the metaconcept of order one with $f$ defined on $\mathbb{R}_{\ge c}$, $c=0$ (p. 8).

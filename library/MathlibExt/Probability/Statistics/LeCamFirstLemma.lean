@@ -363,10 +363,10 @@ private lemma weak_iff {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)] (P Q
     ProbabilityMeasure ℝ≥0) :
     TendstoInDistribution (fun k ↦ ratio (Q (s k)) (P (s k))) atTop id (fun k ↦
       P (s k)) (ν : Measure ℝ≥0) ↔ Tendsto ((fun n ↦ law (Q n) (P n)) ∘ s) atTop (𝓝 ν) := by
-  have eq : (⟨(ν : Measure ℝ≥0).map id, by rw [Measure.map_id]; infer_instance⟩ :
-    ProbabilityMeasure ℝ≥0) = ν := ProbabilityMeasure.toMeasure_injective Measure.map_id
+  have eq : ((ν : Measure ℝ≥0).map id).toProbabilityMeasure = ν :=
+    ProbabilityMeasure.toMeasure_injective Measure.map_id
   exact ⟨fun h ↦ eq ▸ h.tendsto, fun h ↦ ⟨fun _ ↦ (ratio_meas ..).aemeasurable,
-    measurable_id.aemeasurable, eq.symm ▸ h⟩⟩
+    measurable_id.aemeasurable, by rw [eq]; exact h⟩⟩
 
 private lemma cap_le_one {S : Type*} [MeasurableSpace S] (Q P :
     Measure S) [IsProbabilityMeasure Q] [IsProbabilityMeasure P] (k : ℕ) : overlap Q P 1 (cap k) ≤

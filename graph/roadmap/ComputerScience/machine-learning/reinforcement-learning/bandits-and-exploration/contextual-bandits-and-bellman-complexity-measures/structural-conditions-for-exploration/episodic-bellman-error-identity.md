@@ -18,9 +18,7 @@ $$
 
 One-step conditioning gives $V^D_{\mu,i}=T^D_{\mu,i}V^D_{\mu,i+1}$. Write $d_i=V^M_{\mu,i}-V^N_{\mu,i}$. Subtract the two recursions, adding and subtracting $T^N_{\mu,i}V^M_{\mu,i+1}$. At $X_i$, the result is the displayed one-step Bellman error plus $\mathbb E_{N,\mu,\rho}[d_{i+1}(X_{i+1})\mid X_i]$. Take expectations and sum over $i=1,\ldots,\tau$; the differences telescope because $d_{\tau+1}=0$.
 
-## Proof depends on
-
-- One-step conditioning for a Markov process and the tower property of conditional expectation.
+The proof uses one-step conditioning for a Markov process and the tower property of conditional expectation.
 
 ## Sources
 

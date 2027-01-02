@@ -10,48 +10,46 @@ module
 
 public import CSLibExt.Complexity.NPComplete.BranchwidthDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListChecks
-import CSLibExt.Computability.Complexity.PolyTimeKit.Basic
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Data.Finset.Sort
 
 /-!
 # BRANCHWIDTH belongs to NP
 
-The certificate supplies sorted adjacency lists and a labelling of leaves by input edges.
-For each directed tree edge it supplies a cut crossed only by that edge and a short list
-covering all shared endpoints of labels on opposite sides. The cuts prove acyclicity.
-The degree sum and the specified number of vertices then force connectivity, so the cuts
-are precisely the components obtained by deleting the respective edges.
+The verifier checks well-formedness directly on the input edges. For more than one edge
+it also checks adjacency lists and a labelling of leaves by input edges. For each directed
+edge of the proposed tree it requires a cut crossed only by that edge and a list of at most
+`K` vertices covering all shared endpoints of labels on opposite sides. The cuts prove
+acyclicity. The degree sum and the number of rows then force connectivity, so each cut
+identifies the components obtained by deleting the corresponding edge.
 
-Only input edges, certificate rows and their fields are scanned. In particular we never
-iterate up to the binary vertex count or the binary width bound. A GRAPH COLORING
-certificate with as many colours as vertices checks well-formedness.
+The verifier scans only the supplied lists and their positions, never a range up to the
+binary vertex count or the binary width bound.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Branchwidth
 
 open MetaMathlibExt BitstringEncoding Computability SimpleGraph
-open MaximumLeafSpanningTree (ascending ascending_iff mem_of_pairwise)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open Decoded (pair_bound list_bound)
-open DecodedInputTests
+open Decoded (pairSize listSize pair_bound list_bound)
 
 private abbrev Edge := ℕ × ℕ
 private abbrev Row := ℕ × List ℕ
 private abbrev Label := Edge × ℕ
 private abbrev Cut := List ℕ × List ℕ
-private abbrev Cert := List Edge × ℕ × List Row × List Label × List Cut
+private abbrev Cert := List Row × List Label × List Cut
 
-/-- The adjacency lists of a loopless symmetric graph on `m` vertices. -/
-private def Rows (m : ℕ) (R : List Row) : Prop :=
-  R.length = m ∧ ascending Prod.fst R (m, []) = true ∧
-  (∀ r ∈ R, ascending id r.2 m = true ∧ (r.2.length = 1 ∨ r.2.length = 3) ∧ r.1 ∉ r.2) ∧
+/-- Rows indexed by position, listing distinct neighbours in range, with degree one or three,
+no loops and symmetric adjacency. -/
+private def Rows (R : List Row) : Prop :=
+  R.map Prod.fst = List.range R.length ∧
+  (∀ r ∈ R, r.2.Nodup ∧ (∀ v ∈ r.2, v < R.length) ∧
+    (r.2.length = 1 ∨ r.2.length = 3) ∧ r.1 ∉ r.2) ∧
   ∀ r ∈ R, ∀ s ∈ R, s.1 ∈ r.2 → r.1 ∈ s.2
 
 /-- A bijection between input edges and leaves, given by its graph. -/
@@ -70,14 +68,13 @@ private def CutOK (R : List Row) (L : List Label) (K x y : ℕ) (c : Cut) : Prop
     ((a.1.1 = b.1.1 ∨ a.1.1 = b.1.2) → a.1.1 ∈ c.2) ∧
     ((a.1.2 = b.1.1 ∨ a.1.2 = b.1.2) → a.1.2 ∈ c.2)
 
-private def Valid (es : List Edge) (K m : ℕ) (R : List Row) (L : List Label)
+private def Valid (es : List Edge) (K : ℕ) (R : List Row) (L : List Label)
     (C : List Cut) : Prop :=
-  (es ++ es).tail.tail.length = m ∧ Rows m R ∧ Labels es R L ∧
+  R.length + 2 = 2 * es.length ∧ Rows R ∧ Labels es R L ∧
   ∀ r ∈ R, ∀ s ∈ R, s.1 ∈ r.2 → ∃ c ∈ C, CutOK R L K r.1 s.1 c
 
 private def Accept (i : BranchwidthInstance) (w : Cert) : Prop :=
-  GraphColoring.Verification.ok i.1 i.1 i.2.1 w.1 = true ∧
-    (i.2.1.length ≤ 1 ∨ Valid i.2.1 i.2.2 w.2.1 w.2.2.1 w.2.2.2.1 w.2.2.2.2)
+  WellFormed i ∧ (i.2.1.length ≤ 1 ∨ Valid i.2.1 i.2.2 w.1 w.2.1 w.2.2)
 
 /-! ### The size and cuts of the tree -/
 
@@ -144,60 +141,51 @@ private noncomputable def middle (n : ℕ) (es : List Edge) {m : ℕ} (T : Simpl
 /-! ### Soundness -/
 
 open Classical in
-private theorem graph_of_rows {m : ℕ} {R : List Row} (hr : Rows m R) :
-    ∃ (T : SimpleGraph (Fin m)) (r : Fin m → Row),
-      (∀ x, r x ∈ R) ∧ (∀ x, (r x).1 = x.val) ∧ (∀ a ∈ R, ∃ x, r x = a) ∧
-      (∀ x y, T.Adj x y ↔ y.val ∈ (r x).2) ∧ (∀ x, T.degree x = (r x).2.length) := by
+private theorem graph_of_rows {R : List Row} (hr : Rows R) :
+    ∃ T : SimpleGraph (Fin R.length), (∀ x, (R.get x).1 = x.val) ∧
+      (∀ x y, T.Adj x y ↔ y.val ∈ (R.get x).2) ∧
+      (∀ x, T.degree x = (R.get x).2.length) := by
   classical
-  obtain ⟨hlen, hkeys, hrow, hsym⟩ := hr
-  obtain ⟨-, hp, hb⟩ := ascending_iff.mp hkeys
-  have hex : ∀ x : Fin m, ∃ a ∈ R, a.1 = x.val := fun x =>
-    List.mem_map.mp (mem_of_pairwise hp (by simpa using hb) (by simpa using hlen) x.isLt)
-  choose r hm hk using hex
-  have honto : ∀ a ∈ R, ∃ x, r x = a := by
-    intro a ha
-    let x : Fin m := ⟨a.1, hb a ha⟩
-    have hn : (R.map Prod.fst).Nodup := hp.imp ne_of_lt
-    exact ⟨x, (List.nodup_map_iff_inj_on (hn.of_map _)).mp hn _ (hm x) _ ha (hk x)⟩
-  let T : SimpleGraph (Fin m) := {
-    Adj x y := y.val ∈ (r x).2
+  obtain ⟨hkeys, hrow, hsym⟩ := hr
+  have hk (x : Fin R.length) : (R.get x).1 = x.val := by
+    simpa using (List.ext_getElem_iff.mp hkeys).2 x.val (by simp) (by simp)
+  let T : SimpleGraph (Fin R.length) := {
+    Adj x y := y.val ∈ (R.get x).2
     symm := by
       constructor
       intro x y h
       rw [← hk x]
-      exact hsym _ (hm x) _ (hm y) (by rwa [hk])
-    loopless := ⟨fun x h => (hrow _ (hm x)).2.2 (by rwa [hk])⟩ }
+      exact hsym _ (R.get_mem x) _ (R.get_mem y) (by rwa [hk])
+    loopless := ⟨fun x h => (hrow _ (R.get_mem x)).2.2.2 (by rwa [hk])⟩ }
   let _ : DecidableRel T.Adj := fun _ _ => Classical.propDecidable _
-  refine ⟨T, r, hm, hk, honto, fun _ _ => Iff.rfl, fun x => ?_⟩
-  obtain ⟨-, hp', hb'⟩ := ascending_iff.mp (hrow _ (hm x)).1
-  simp only [List.map_id_fun, id_eq] at hp' hb'
-  have hn : (r x).2.Nodup := hp'.imp ne_of_lt
-  have he : (T.neighborFinset x).image Fin.val = (r x).2.toFinset := by
+  refine ⟨T, hk, fun _ _ => Iff.rfl, fun x => ?_⟩
+  obtain ⟨hn, hb, -⟩ := hrow _ (R.get_mem x)
+  have he : (T.neighborFinset x).image Fin.val = (R.get x).2.toFinset := by
     ext a
     simp only [Finset.mem_image, mem_neighborFinset, List.mem_toFinset]
-    exact ⟨by rintro ⟨v, hv, rfl⟩; exact hv, fun ha => ⟨⟨a, hb' a ha⟩, ha, rfl⟩⟩
+    exact ⟨by rintro ⟨v, hv, rfl⟩; exact hv, fun ha => ⟨⟨a, hb a ha⟩, ha, rfl⟩⟩
   exact (T.card_neighborFinset_eq_degree x).symm.trans
     ((Finset.card_image_of_injective _ Fin.val_injective).symm.trans
       ((congrArg Finset.card he).trans (List.toFinset_card_of_nodup hn)))
 
 open Classical in
-private theorem valid_sound {n K m : ℕ} {es : List Edge} {R : List Row} {L : List Label}
-    {C : List Cut} (hnd : es.Nodup) (he : 1 < es.length) (h : Valid es K m R L C) :
+private theorem valid_sound {n K : ℕ} {es : List Edge} {R : List Row} {L : List Label}
+    {C : List Cut} (hnd : es.Nodup) (h : Valid es K R L C) :
     BranchwidthFeasible (n, es, K) := by
   classical
   obtain ⟨hlen, hr, ⟨htot, hlabel, hleaf, hfun⟩, hcuts⟩ := h
-  obtain ⟨T, r, hm, hk, ho, ha, hd⟩ := graph_of_rows hr
+  obtain ⟨T, hk, ha, hd⟩ := graph_of_rows hr
   have hdeg : ∀ x, T.degree x = 1 ∨ T.degree x = 3 := by
     intro x
     rw [hd]
-    exact (hr.2.2.1 _ (hm x)).2.1
-  have hex : ∀ j : Fin es.length, ∃ x : Fin m, (es.get j, x.val) ∈ L ∧ T.degree x = 1 := by
+    exact (hr.2.1 _ (R.get_mem x)).2.2.1
+  have hex : ∀ j : Fin es.length, ∃ x : Fin R.length, (es.get j, x.val) ∈ L ∧ T.degree x = 1 := by
     intro j
     obtain ⟨⟨e, a⟩, hl, rfl'⟩ := htot _ (es.get_mem j)
     obtain ⟨b, hb, hba, hlen'⟩ := (hlabel _ hl).2
-    obtain ⟨x, rfl⟩ := ho b hb
+    obtain ⟨x, rfl⟩ := List.mem_iff_get.mp hb
     change e = es.get j at rfl'
-    change (r x).1 = a at hba
+    change (R.get x).1 = a at hba
     rw [hk] at hba
     exact ⟨x, by rwa [← rfl', hba], (hd x).trans hlen'⟩
   choose τ hτ hτd using hex
@@ -206,16 +194,16 @@ private theorem valid_sound {n K m : ℕ} {es : List Edge} {R : List Row} {L : L
   have hl : ∀ x, T.degree x = 1 ↔ x ∈ Set.range τ := by
     intro x
     refine ⟨fun hx => ?_, by rintro ⟨j, rfl⟩; exact hτd j⟩
-    obtain ⟨l, hl, heq⟩ := hleaf _ (hm x) ((hd x).symm.trans hx)
+    obtain ⟨l, hl, heq⟩ := hleaf _ (R.get_mem x) ((hd x).symm.trans hx)
     obtain ⟨j, hj⟩ := List.mem_iff_get.mp (hlabel _ hl).1
     exact ⟨j, Fin.ext (((hfun _ (hτ j) _ hl).1 hj).trans (heq.trans (hk x)))⟩
   have cut : ∀ x y, T.Adj x y → ∃ c ∈ C, CutOK R L K x.val y.val c := by
     intro x y hxy
-    simpa only [hk] using hcuts _ (hm x) _ (hm y) (by rw [hk]; exact (ha x y).mp hxy)
-  have cross : ∀ (x y : Fin m) (c : Cut), CutOK R L K x.val y.val c →
+    simpa only [hk] using hcuts _ (R.get_mem x) _ (R.get_mem y) (by rw [hk]; exact (ha x y).mp hxy)
+  have cross : ∀ (x y : Fin R.length) (c : Cut), CutOK R L K x.val y.val c →
       ∀ u v, T.Adj u v → u.val ∈ c.1 → v.val ∉ c.1 → u = x ∧ v = y := by
     intro x y c hc u v huv hu hv
-    have hc' := hc.2.2.2.1 _ (hm u) _ (hm v)
+    have hc' := hc.2.2.2.1 _ (R.get_mem u) _ (R.get_mem v)
     rw [hk, hk] at hc'
     exact And.imp Fin.ext Fin.ext (hc' ((ha _ _).mp huv) hu hv)
   have hac : T.IsAcyclic := by
@@ -227,10 +215,9 @@ private theorem valid_sound {n K m : ℕ} {es : List Edge} {R : List Row} {L : L
   have ht : T.IsTree := by
     refine isTree_iff_isAcyclic_and_ncard_edgeSet_add_one_eq_card.mpr ⟨hac, ?_⟩
     have hcount := degree_count hdeg hi hl
-    simp only [List.length_tail, List.length_append] at hlen
     rw [Nat.card_fin]
     omega
-  refine Or.inr ⟨m, T, τ, ht, hdeg, hi, hl, ?_⟩
+  refine Or.inr ⟨R.length, T, τ, ht, hdeg, hi, hl, ?_⟩
   intro x y hxy
   obtain ⟨c, -, hc⟩ := cut x y hxy
   have hs := side_iff ht.connected (fun z => z.val ∈ c.1) hc.1 hc.2.1 (cross x y c hc)
@@ -249,12 +236,12 @@ private theorem valid_sound {n K m : ℕ} {es : List Edge} {R : List Row} {L : L
 
 open Classical in
 private noncomputable def row {m : ℕ} (T : SimpleGraph (Fin m)) (x : Fin m) : Row :=
-  (x.val, ((T.neighborFinset x).image Fin.val).sort (· ≤ ·))
+  (x.val, ((T.neighborFinset x).image Fin.val).toList)
 
 open Classical in
 private theorem row_length {m : ℕ} (T : SimpleGraph (Fin m)) (x : Fin m) :
     (row T x).2.length = T.degree x := by
-  rw [row, Finset.length_sort, Finset.card_image_of_injective _ Fin.val_injective,
+  rw [row, Finset.length_toList, Finset.card_image_of_injective _ Fin.val_injective,
     card_neighborFinset_eq_degree]
 
 private theorem row_mem {m : ℕ} (T : SimpleGraph (Fin m)) (x y : Fin m) :
@@ -262,7 +249,7 @@ private theorem row_mem {m : ℕ} (T : SimpleGraph (Fin m)) (x y : Fin m) :
 
 private theorem row_lt {m : ℕ} (T : SimpleGraph (Fin m)) (x : Fin m) (a : ℕ)
     (ha : a ∈ (row T x).2) : a < m := by
-  simp only [row, Finset.mem_sort, Finset.mem_image] at ha
+  simp only [row, Finset.mem_toList, Finset.mem_image] at ha
   obtain ⟨z, -, rfl⟩ := ha
   exact z.isLt
 
@@ -282,40 +269,24 @@ private noncomputable def cuts (n : ℕ) (es : List Edge) {m : ℕ} (T : SimpleG
 private theorem valid_complete {n K m : ℕ} {es : List Edge} (hw : WellFormed (n, es, K))
     {T : SimpleGraph (Fin m)} {τ : Fin es.length → Fin m}
     (h : IsBranchDecompositionOfWidth n es K T τ) :
-    m + 2 = 2 * es.length ∧ Valid es K m (List.ofFn (row T))
-      (List.ofFn fun j => (es.get j, (τ j).val)) (cuts n es T τ) := by
+    Valid es K (List.ofFn (row T)) (List.ofFn fun j => (es.get j, (τ j).val)) (cuts n es T τ) := by
   classical
   obtain ⟨ht, hd, hi, hl, hk⟩ := h
-  have hsize : m + 2 = 2 * es.length := by
-    have hcount := degree_count hd hi hl
-    have hcard := ht.ncard_edgeSet_add_one
-    rw [Nat.card_fin] at hcard
-    omega
-  have hm : m ≠ 0 := by
-    obtain ⟨x⟩ := ht.connected.nonempty
-    exact Nat.ne_of_gt (Nat.zero_lt_of_lt x.isLt)
   have heq : ∀ i j : Fin es.length, es.get i = es.get j → i = j :=
     fun _ _ => hw.1.get_inj_iff.mp
-  refine ⟨hsize, by simp only [List.length_tail, List.length_append]; omega, ?_, ?_, ?_⟩
-  · refine ⟨List.length_ofFn, ascending_iff.mpr ⟨?_, ?_, ?_⟩, ?_, ?_⟩
-    · intro he
-      exact hm (List.length_ofFn.symm.trans (congrArg List.length he))
-    · rw [List.map_ofFn, List.pairwise_ofFn]
-      intro i j hij
-      exact hij
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have hcount := degree_count hd hi hl
+    have hcard := ht.ncard_edgeSet_add_one
+    rw [Nat.card_fin] at hcard
+    rw [List.length_ofFn]
+    omega
+  · refine ⟨?_, ?_, ?_⟩
+    · exact List.ext_getElem (by simp) fun _ _ _ => by simp [row]
     · intro r hr
       obtain ⟨x, rfl⟩ := List.mem_ofFn.mp hr
-      exact x.isLt
-    · intro r hr
-      obtain ⟨x, rfl⟩ := List.mem_ofFn.mp hr
-      refine ⟨ascending_iff.mpr ⟨?_, ?_, row_lt T x⟩, by rw [row_length]; exact hd x,
+      rw [List.length_ofFn]
+      exact ⟨Finset.nodup_toList _, row_lt T x, by rw [row_length]; exact hd x,
         mt (row_mem T x x).mp (T.loopless.irrefl _)⟩
-      · intro he
-        have hzero := congrArg List.length he
-        rw [row_length, List.length_nil] at hzero
-        rcases hd x with h | h <;> omega
-      · rw [List.map_id_fun]
-        exact (Finset.sortedLT_sort ((T.neighborFinset x).image Fin.val)).pairwise
     · intro r hr s hs
       obtain ⟨x, rfl⟩ := List.mem_ofFn.mp hr
       obtain ⟨y, rfl⟩ := List.mem_ofFn.mp hs
@@ -386,68 +357,47 @@ private theorem small_nat {a M : ℕ} (h : a ≤ M) : (bitEncode a).length ≤ M
   rw [BinaryNatEncoding.length_bitEncode]
   exact (size_le_self a).trans h
 
-/-- Upper bounds for an edge, a list of vertices, and the four lists of the certificate,
-using `M` to bound both counts and the bit lengths of individual numbers. -/
+/-- Size expression over a semiring. For a well-formed, feasible instance of canonical bit
+length `M`, it bounds the encoded length of the witness constructed below, allowing `M` rows,
+`M` labels and `M * M` cuts. -/
 private def budget {A : Type} [Semiring A] (M : A) : A :=
-  let pair (a b : A) := 2 * a + 1 + b
-  let many (n a : A) := n * (2 * a + 1)
-  let e := pair M M
-  let ns := many M M
-  pair (many M e) (pair M (pair (many M (pair M ns))
-    (pair (many M (pair e M)) (many (M * M) (pair ns ns)))))
+  let ns := listSize M M
+  pairSize (listSize M (pairSize M ns))
+    (pairSize (listSize M (pairSize M M)) (listSize (M * M) (pairSize ns ns)))
 
-private theorem complete_bounded {n K : ℕ} {es : List Edge} {x : List Bool}
-    (hx : bitDecode x = some (n, es, K)) (hw : WellFormed (n, es, K))
+private theorem complete_bounded {n K : ℕ} {es : List Edge} (hw : WellFormed (n, es, K))
     (hf : BranchwidthFeasible (n, es, K)) :
-    ∃ w : Cert, Accept (n, es, K) w ∧ (bitEncode w).length ≤ budget (2 * (x.length + 1)) := by
+    ∃ w : Cert, Accept (n, es, K) w ∧
+      (bitEncode w).length ≤ budget (bitEncode (n, es, K)).length := by
   classical
-  let M := 2 * (x.length + 1)
-  have he := decoded_middle_list_length_le hx
-  have hn : n.size ≤ M := by
-    have hn : decodeNat (firstFrame x) = n := Option.some.inj (decode_pair_fields hx).1
-    rw [← hn, ← BinaryNatEncoding.length_encodeNat,
-      ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-    have := length_frames x
-    exact (Cslib.Complexity.FramedCNF.length_normalizeNat_le _).trans (by unfold M; omega)
-  have hsmall : ∀ a < n, (bitEncode a).length ≤ M := fun a ha => by
-    rw [BinaryNatEncoding.length_bitEncode]
-    exact (Nat.size_le_size ha.le).trans hn
-  have hgc : GraphColoring.GraphColoringFeasible (n, es, n) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (Cslib.Complexity.Karp.edgeGraph n es).colorable_of_fintype
-  obtain ⟨g, hg, hlen, hb⟩ := GraphColoring.Verification.complete (K := n) hw hgc
-  have heM : 2 * es.length ≤ M := by unfold M; omega
-  have hg' := list_bound (l := g) (m := M) (by omega) fun a ha =>
-    pair_bound (small_nat ((hb a ha).1.le.trans heM)) (small_nat ((hb a ha).2.le.trans heM))
-  by_cases hshort : es.length ≤ 1
-  · refine ⟨(g, 0, [], [], []), ⟨hg, .inl hshort⟩, ?_⟩
-    unfold budget
-    exact pair_bound hg' (pair_bound (small_nat (Nat.zero_le M))
-      (pair_bound (Nat.zero_le _) (pair_bound (Nat.zero_le _) (Nat.zero_le _))))
-  obtain ⟨m, T, τ, ht⟩ := hf.resolve_left hshort
-  obtain ⟨hm, hv⟩ := valid_complete hw ht
-  have hmM : m ≤ M := by omega
+  rcases hf with hshort | ⟨m, T, τ, ht⟩
+  · exact ⟨([], [], []), ⟨hw, .inl hshort⟩,
+      pair_bound (Nat.zero_le _) (pair_bound (Nat.zero_le _) (Nat.zero_le _))⟩
+  let M := (bitEncode (n, es, K)).length
+  have ⟨hn, he⟩ : (bitEncode n).length ≤ M ∧ 2 * (bitEncode es).length ≤ M := by
+    simp only [M, PolyRaw.length_encode_prod]
+    omega
+  have heM := (Nat.mul_le_mul_left 2 (PolyRaw.length_le_encode_list es)).trans he
+  have hv := valid_complete hw ht
+  have hmM : m ≤ M := by
+    have hm := hv.1
+    rw [List.length_ofFn] at hm
+    omega
   have hfin (a : Fin m) := small_nat (a.isLt.le.trans hmM)
-  have hR : (bitEncode (List.ofFn (row T))).length ≤
-      M * (2 * (2 * M + 1 + M * (2 * M + 1)) + 1) := by
-    refine list_bound (by rw [List.length_ofFn]; exact hmM) ?_
-    intro a ha
+  refine ⟨(List.ofFn (row T), List.ofFn fun j => (es.get j, (τ j).val), cuts n es T τ),
+    ⟨hw, .inr hv⟩, pair_bound (list_bound ?_ ?_) (pair_bound (list_bound ?_ ?_) (list_bound ?_ ?_))⟩
+  · simpa using hmM
+  · intro a ha
     obtain ⟨u, rfl⟩ := List.mem_ofFn.mp ha
     refine pair_bound (hfin u)
       (list_bound ?_ fun v hv => small_nat ((row_lt T u v hv).le.trans hmM))
     change (row T u).2.length ≤ M
     rw [row_length]
     exact (T.degree_lt_card_verts u).le.trans (by simpa using hmM)
-  have hL : (bitEncode (List.ofFn fun j => (es.get j, (τ j).val))).length ≤
-      M * (2 * (2 * (2 * M + 1 + M) + 1 + M) + 1) := by
-    refine list_bound (by rw [List.length_ofFn]; omega) ?_
-    intro a ha
+  · rw [List.length_ofFn]; omega
+  · intro a ha
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp ha
-    have hj := hw.2 _ (es.get_mem j)
-    exact pair_bound (pair_bound (hsmall _ hj.1) (hsmall _ hj.2.1)) (hfin _)
-  refine ⟨(g, m, List.ofFn (row T), List.ofFn fun j => (es.get j, (τ j).val), cuts n es T τ),
-    ⟨hg, .inr hv⟩, pair_bound hg' (pair_bound (small_nat hmM) (pair_bound hR (pair_bound hL ?_)))⟩
-  refine list_bound (m := M * M) (a := 2 * (M * (2 * M + 1)) + 1 + M * (2 * M + 1)) ?_ ?_
+    exact pair_bound ((PolyRaw.length_encode_mem_le (es.get_mem j)).trans (by omega)) (hfin _)
   · simpa [cuts, List.length_flatMap, List.map_const'] using Nat.mul_le_mul hmM hmM
   intro c hc
   obtain ⟨u, -, hcu⟩ := List.mem_flatMap.mp hc
@@ -462,74 +412,40 @@ private theorem complete_bounded {n K : ℕ} {es : List Edge} {x : List Bool}
   · rw [Finset.length_toList]
     exact (middle_card_le _ _ _ _ _ _).trans heM
   · intro a ha
-    exact hsmall a (Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_toList.mp ha)).1)
+    have ha' := Finset.mem_range.mp (Finset.mem_filter.mp (Finset.mem_toList.mp ha)).1
+    exact (PolyRaw.length_encode_nat_mono ha'.le).trans hn
 
 /-! ### Polynomial checks on decoded fields -/
 
--- The last neighbour is compared with the vertex count, just as the row keys are.
-private theorem Checks.neighbours {Γ : Type} [BitstringEncoding Γ]
-    {l : Γ → List ℕ} {m : Γ → ℕ} (hl : Reads l) (hm : Reads m) :
-    Checks (fun g => ascending id (l g) (m g) = true) := by
-  obtain ⟨L, hL, el⟩ := hl
-  obtain ⟨M, hM, em⟩ := hm
-  refine ⟨_, ListChecks.polyChainToRaw (P := fun _ x y => decide (decodeNat x < decodeNat y))
-    (polyNatLt (polyAfterFrame.comp polyFirstFrame) (polyAfterFrame.comp polyAfterFrame))
-    hL hL hM, ?_⟩
-  intro s g h
-  rw [ListChecks.chainToRaw_eq (Q := fun x y : ℕ => decide (x < y)) (el h) (em h)
-    fun _ _ _ _ hx hy => by rw [Option.some.inj hx, Option.some.inj hy], ListChecks.chainTo_def]
-  rfl
+attribute [local fun_prop] PolyRaw.le
 
-/-- Compile the checks compositionally. Each quantifier ranges over a decoded list. -/
-private theorem polyAccept : Checks (fun q : BranchwidthInstance × Cert => Accept q.1 q.2) := by
-  unfold Accept Valid Rows Labels CutOK
-  have treeSize (es : List Edge) (m : ℕ) : (es ++ es).tail.tail.length = m ↔
-      (es.length ≤ 1 ∧ m = 0) ∨ es.length + es.length = m + 2 := by
-    simp only [List.length_tail, List.length_append]
-    omega
-  simp only [treeSize, Prod.ext_iff]
-  repeat' first
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.colour
-    | apply Checks.ordered
-    | apply Checks.neighbours
-    | apply Checks.lengthLe
-    | apply Checks.lengthEq
-    | apply Checks.eq
-    | apply Checks.mem
-    | apply Checks.edge
-    | exact Reads.self
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Decoded.Readable.add
-    | apply Decoded.Readable.len
-    | apply Reads.const
+open Classical in
+private theorem polyAccept :
+    PolyRaw (fun q : BranchwidthInstance × Cert => decide (Accept q.1 q.2)) := by
+  simp only [Accept, WellFormed, Valid, Rows, Labels, CutOK, ← List.dedup_eq_self, ne_eq,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_not, decide_implies, dite_eq_ite, ite_not, ite_or]
+  fun_prop
 
 /-- **BRANCHWIDTH belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem branchwidth_mem_NP :
     branchwidthDec ∈ Cslib.Complexity.NP := by
   classical
-  have hi : PolyDecodable BranchwidthInstance :=
-    fun _ h => h.comp (Decodable.isSome (α := BranchwidthInstance))
-  have hc : PolyDecodable Cert := fun _ h => h.comp (Decodable.isSome (α := Cert))
-  refine DecodedInputTests.mem_NP_of_checks (good := fun i => WellFormed i ∧ BranchwidthFeasible i)
-    (check := Accept) hi hc (budget (2 * (Polynomial.X + 1))) (fun x => ?_) polyAccept
-    (fun i w ha => ?_) (fun x i hx hg => ?_)
+  refine mem_NP_of_polyRaw (α := BranchwidthInstance) (β := Cert)
+    (P := fun i => WellFormed i ∧ BranchwidthFeasible i)
+    ?canonInst ?decodeInst ?canonCert ?decodeCert (fun x => ?_) polyAccept ?_
+    (budget Polynomial.X) ?_
+  case canonInst | canonCert =>
+    repeat' first | exact polyCanonical_nat | apply polyCanonical_prod | apply polyCanonical_list
+  case decodeInst | decodeCert =>
+    repeat' first | exact polyDecodable_nat | apply polyDecodable_prod | apply polyDecodable_list
   · cases hx : bitDecode (α := BranchwidthInstance) x <;> simp [branchwidthDec, hx]
-  · obtain ⟨n, es, K⟩ := i
-    have hgood := (GraphColoring.Verification.sound ha.1).1
-    refine ⟨hgood, ?_⟩
-    by_cases h : es.length ≤ 1
-    · exact .inl h
-    · exact valid_sound hgood.1 (Nat.lt_of_not_ge h) (ha.2.resolve_left h)
-  · obtain ⟨n, es, K⟩ := i
-    obtain ⟨w, ha, hlen⟩ := complete_bounded hx hg.1 hg.2
-    exact ⟨w, ha, by simpa [budget] using hlen⟩
+  · rintro ⟨n, es, K⟩ w h
+    obtain ⟨hw, hvalid⟩ := of_decide_eq_true h
+    exact ⟨hw, hvalid.elim Or.inl (valid_sound hw.1)⟩
+  · rintro ⟨n, es, K⟩ ⟨hw, hf⟩
+    obtain ⟨w, ha, hlen⟩ := complete_bounded hw hf
+    exact ⟨w, decide_eq_true ha, by simpa [budget, pairSize, listSize] using hlen⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Branchwidth

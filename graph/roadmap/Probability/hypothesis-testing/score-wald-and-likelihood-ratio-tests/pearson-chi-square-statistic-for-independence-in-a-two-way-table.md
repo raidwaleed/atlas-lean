@@ -6,10 +6,6 @@ $$\chi^2 = n \sum_{i=1}^{r} \sum_{j=1}^{s} \frac{\left(\nu_{ij} - \nu_{i\cdot}\n
 
 that is, [Pearson's chi-square statistic](pearson-s-chi-square-goodness-of-fit-test/pearson-statistic.md) $\sum_{i,j} (\nu_{ij} - n\hat p_{ij})^2/(n\hat p_{ij})$ of the $rs$ counts $\nu_{ij}$ with $n$ observations against the cell probabilities $\hat p_{ij} = \hat p_{i\cdot}\,\hat p_{\cdot j}$, where $\hat p_{i\cdot} = \nu_{i\cdot}/n$ and $\hat p_{\cdot j} = \nu_{\cdot j}/n$ are the frequency ratios of the margins.
 
-## Depends on
-
-- [Pearson's chi-square statistic](pearson-s-chi-square-goodness-of-fit-test/pearson-statistic.md)
-
 ## Sources
 
 - H. Cramér, *Mathematical Methods of Statistics*, Princeton University Press, 1946, §30.5: the table and its totals (Table 30.5.1, p. 442), and the substitution of the margin frequency ratios into $\chi^2 = \sum_{i,j} (\nu_{ij} - np_{i\cdot}p_{\cdot j})^2/(np_{i\cdot}p_{\cdot j})$, which gives equation (30.5.1), pp. 442–443.

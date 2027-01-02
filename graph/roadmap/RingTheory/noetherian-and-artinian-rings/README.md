@@ -2,6 +2,9 @@
 
 Rings and modules with chain conditions: Noetherian and Artinian rings and modules, the Hilbert basis theorem, the Hopkins–Levitzki theorem, associated primes and primary decomposition. Krull dimension and length of modules are under local rings.
 
+Mathematics Subject Classification (MSC2020): 13E05.
+
+- [Noetherian commutative rings, primary decomposition and finite modules: core results](noetherian-commutative-rings-core-results.md)
 - [Finitely many minimal points of a Noetherian prime spectrum](finitely-many-minimal-points-of-a-noetherian-pri/README.md)
 - [Nilpotence of the nilradical in Noetherian rings](nilpotence-of-the-nilradical-in-noetherian-rings/README.md)
 - [Primary submodules](primary-submodules/README.md)
@@ -22,4 +25,7 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [Lifting finite generation from a colon and an enlarged ideal](finite-generation-from-a-colon.md)
 - [Noetherian ring](noetherian-ring.md)
 - [Noetherian modules and rings](noetherian-modules-and-rings-basics/README.md)
+- [Cohen–Macaulay rings, multiplicities and closures](cohen-macaulay-and-related-rings/README.md)
+- [Finite commutative rings](finite-commutative-rings/README.md)
+- [Polynomial functions on finite commutative rings](polynomials-over-finite-rings/README.md)
 - [Length Decomposition](length-eq-sum-prime-spectrum.md)

@@ -19,15 +19,15 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Equivalence of dessins, transitive permutation pairs up to simultaneous conjugation and connected complex covers of the projective line unramified outside $0,1,\infty$ up to isomorphism
 2. Genus of a dessin by Euler's formula
-3. The rational Galois group acts faithfully on dessins of any given genus
-4. Passport of a dessin and Galois invariance of its monodromy group
-5. Regular dessins and quotients of triangle groups
-6. Fermat curves as regular embeddings of complete bipartite graphs
+3. Passport of a dessin and Galois invariance of its monodromy group
+4. Regular dessins and quotients of triangle groups
+5. Fermat curves as regular embeddings of complete bipartite graphs
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Plane trees correspond to Shabat polynomials up to affine equivalence (11G32)
 - Weil's descent criterion and the field of moduli of a dessin (11G32)
+- The absolute Galois group acts faithfully on dessins of every given genus, and on plane trees (11G32)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

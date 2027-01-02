@@ -214,14 +214,14 @@ example : V.weakEquivalences deleting ∧ ¬ W.weakEquivalences deleting ∧
 private def dimension (j : Index) : Skeleton PairVect → ℤ :=
   Quotient.lift (rankAt j) (fun _ _ ⟨e⟩ => rankAt_iso j e)
 
-private abbrev basis (X : PairVect) : FreeAbelianGroup (Skeleton PairVect) :=
-  FreeAbelianGroup.of (toSkeleton X)
+private abbrev basis (X : PairVect) : FreeAddCommGroup (Skeleton PairVect) :=
+  FreeAddCommGroup.of (toSkeleton X)
 
-private abbrev difference : FreeAbelianGroup (Skeleton PairVect) := basis target - basis source
+private abbrev difference : FreeAddCommGroup (Skeleton PairVect) := basis target - basis source
 
 private theorem difference_evaluation :
-    FreeAbelianGroup.lift (dimension second) difference = -1 := by
-  simp only [map_sub, FreeAbelianGroup.lift_apply_of]
+    FreeAddCommGroup.lift (dimension second) difference = -1 := by
+  simp only [map_sub, FreeAddCommGroup.lift_apply_of]
   change rankAt second target - rankAt second source = -1
   norm_num [rankSecond_source, rankSecond_target]
 

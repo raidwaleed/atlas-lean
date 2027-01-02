@@ -12,4 +12,4 @@ For example, when $p=5$, the residue of $3$ maps directly to $1_K+1_K+1_K$. Taki
 
 ## In Mathlib
 
-- [`Subfield.botEquivZMod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/PrimeField.lean#L73 "Subfield.botEquivZMod") defines the isomorphism from the smallest subfield to the residue field.
+- [`Subfield.botEquivZMod`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/FieldTheory/PrimeField.lean#L76 "Subfield.botEquivZMod") defines the isomorphism from the smallest subfield to the residue field.

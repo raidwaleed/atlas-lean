@@ -14,11 +14,7 @@ public import Mathlib.Data.Finset.Defs
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Push
 
-@[expose] public section
-
 namespace MetaMathlibExt
-
-section
 
 private theorem preTrans {Alt : Type} (R : Alt → Alt → Prop)
     (h : IsPreorder Alt R) {x y z : Alt} (h1 : R x y) (h2 : R y z) : R x z := by
@@ -144,9 +140,10 @@ private theorem strict_of_trans_of_agree {Alt : Type} {R S : Alt → Alt → Pro
   ⟨hagree.1.mp (preTrans _ hR hab hbc.1), fun hca =>
     hbc.2 (preTrans _ hR (hagree.2.mpr hca) hab)⟩
 
-private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
+section Decisiveness
+
+variable {Alt Voter : Type} {electorate G : Finset Voter}
     {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter}
     (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
       IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
     (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
@@ -156,7 +153,10 @@ private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
       Dom electorate P → Dom electorate Q →
       (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
       (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
-    {u v : Alt} {w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
+
+include hUniv hPareto hIIA
+
+private theorem spreadA {u v w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
     (hD : WeakDec electorate F G u v) :
     StrongDec electorate F G u w := by
   intro P hDom hGuw
@@ -170,19 +170,7 @@ private theorem spreadA {Alt Voter : Type} {electorate : Finset Voter}
   exact strict_of_trans_of_agree (hUniv Q hDomQ).1 hSocUV.1 hSocVW
     (hIIA Q P u w hDomQ hDom hagree)
 
-private theorem spreadB {Alt Voter : Type} {electorate : Finset Voter}
-    {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter}
-    (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
-    (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P →
-      (∀ v ∈ electorate, P v a b ∧ ¬ P v b a) → F P a b ∧ ¬ F P b a)
-    (hIIA : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P → Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
-    {u v : Alt} {w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
+private theorem spreadB {u v w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
     (hD : WeakDec electorate F G u v) :
     StrongDec electorate F G w v := by
   intro P hDom hGwv
@@ -196,216 +184,71 @@ private theorem spreadB {Alt Voter : Type} {electorate : Finset Voter}
   exact strict_of_trans_of_agree (hUniv Q hDomQ).1 hSocWU.1 hSocUV
     (hIIA Q P w v hDomQ hDom hagree)
 
-private theorem transferA {Alt Voter : Type} {electorate : Finset Voter}
-    {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter}
-    (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
-    (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P →
-      (∀ v ∈ electorate, P v a b ∧ ¬ P v b a) → F P a b ∧ ¬ F P b a)
-    (hIIA : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P → Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
-    {u v w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
-    (hD : StrongDec electorate F G u v) :
-    StrongDec electorate F G u w :=
-  spreadA hUniv hPareto hIIA huv hwu hwv (d1_to_d2 hD)
-
-private theorem transferB {Alt Voter : Type} {electorate : Finset Voter}
-    {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter}
-    (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
-    (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P →
-      (∀ v ∈ electorate, P v a b ∧ ¬ P v b a) → F P a b ∧ ¬ F P b a)
-    (hIIA : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P → Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
-    {u v w : Alt} (huv : u ≠ v) (hwu : w ≠ u) (hwv : w ≠ v)
-    (hD : StrongDec electorate F G u v) :
-    StrongDec electorate F G w v :=
-  spreadB hUniv hPareto hIIA huv hwu hwv (d1_to_d2 hD)
-
-private theorem composeD1 {Alt Voter : Type} {electorate : Finset Voter}
-    {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter}
-    (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
-    (hIIA : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P → Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
-    {u z v : Alt} (huz : u ≠ z) (hzv : z ≠ v) (huv : u ≠ v)
-    (h1 : StrongDec electorate F G u z) (h2 : StrongDec electorate F G z v) :
-    StrongDec electorate F G u v := by
-  intro P hDom hGuv
-  obtain ⟨Q, hDomQ, hagree, hGuz, hGzv, _⟩ :=
-    exists_spreadProfile (outsideTop := false) huz hzv huv hDom hGuv
-  have hSocUZ := h1 Q hDomQ hGuz
-  have hSocZV := h2 Q hDomQ hGzv
-  exact strict_of_trans_of_agree (hUniv Q hDomQ).1 hSocUZ.1 hSocZV
-    (hIIA Q P u v hDomQ hDom hagree)
-
-private theorem pivotEx {Alt : Type} {a0 b0 c0 p q : Alt}
-    (hab : a0 ≠ b0) (hac : a0 ≠ c0) (hbc : b0 ≠ c0) :
-    ∃ z, z ≠ p ∧ z ≠ q := by
-  by_cases h1 : a0 ≠ p ∧ a0 ≠ q
-  · exact ⟨a0, h1⟩
-  · by_cases h2 : b0 ≠ p ∧ b0 ≠ q
-    · exact ⟨b0, h2⟩
-    · by_cases h3 : c0 ≠ p ∧ c0 ≠ q
-      · exact ⟨c0, h3⟩
-      · have e1 : a0 = p ∨ a0 = q := by
-          by_contra hc
-          push_neg at hc
-          exact h1 hc
-        have e2 : b0 = p ∨ b0 = q := by
-          by_contra hc
-          push_neg at hc
-          exact h2 hc
-        have e3 : c0 = p ∨ c0 = q := by
-          by_contra hc
-          push_neg at hc
-          exact h3 hc
-        rcases e1 with rfl | rfl <;> rcases e2 with rfl | rfl <;>
-          rcases e3 with rfl | rfl <;>
-          first | exact absurd rfl hab | exact absurd rfl hac | exact absurd rfl hbc
-
-private theorem expand {Alt Voter : Type} {electorate : Finset Voter}
-    {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter} (hG : G ⊆ electorate) (hGne : G.Nonempty)
-    (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
-    (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P →
-      (∀ v ∈ electorate, P v a b ∧ ¬ P v b a) → F P a b ∧ ¬ F P b a)
-    (hIIA : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P → Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
-    {a0 b0 c0 : Alt} (hab : a0 ≠ b0) (hac : a0 ≠ c0) (hbc : b0 ≠ c0)
-    {p q : Alt} (hpq : p ≠ q) (hD : WeakDec electorate F G p q) :
-    ∀ x y, StrongDec electorate F G x y := by
-  classical
-  obtain ⟨z, hzp, hzq⟩ := pivotEx hab hac hbc (p := p) (q := q)
-  have hDpz : StrongDec electorate F G p z :=
-    spreadA hUniv hPareto hIIA hpq hzp hzq hD
-  have hDzq : StrongDec electorate F G z q :=
-    spreadB hUniv hPareto hIIA hpq hzp hzq hD
-  have hDpq : StrongDec electorate F G p q :=
-    composeD1 hUniv hIIA (Ne.symm hzp) hzq hpq hDpz hDzq
-  have hDqz : StrongDec electorate F G q z :=
-    transferB hUniv hPareto hIIA (Ne.symm hzp) (Ne.symm hpq) (Ne.symm hzq) hDpz
-  have hDzp : StrongDec electorate F G z p :=
-    transferA hUniv hPareto hIIA hzq (Ne.symm hzp) hpq hDzq
-  have row : ∀ s, s ≠ z → StrongDec electorate F G s z := by
-    intro s hs
+private theorem expand (hG : G ⊆ electorate) (hGne : G.Nonempty)
+    {p q z : Alt} (hpq : p ≠ q) (hzp : z ≠ p) (hzq : z ≠ q)
+    (hD : WeakDec electorate F G p q) : ∀ x y, StrongDec electorate F G x y := by
+  -- Spread first to (p, z) and (z, q), then to every distinct pair involving z.
+  have toPivot (s : Alt) (hs : s ≠ z) : StrongDec electorate F G s z := by
+    have hDpz := spreadA hUniv hPareto hIIA hpq hzp hzq hD
     by_cases hsp : s = p
-    · subst hsp
-      exact hDpz
-    · by_cases hsq : s = q
-      · subst hsq
-        exact hDqz
-      · exact transferA hUniv hPareto hIIA hsq (Ne.symm hs) hzq
-          (transferB hUniv hPareto hIIA hpq hsp hsq hDpq)
-  have col : ∀ t, t ≠ z → StrongDec electorate F G z t := by
-    intro t ht
-    by_cases htp : t = p
-    · subst htp
-      exact hDzp
-    · by_cases htq : t = q
-      · subst htq
-        exact hDzq
-      · exact transferB hUniv hPareto hIIA (Ne.symm htp) hzp (Ne.symm ht)
-          (transferA hUniv hPareto hIIA hpq htp htq hDpq)
+    · exact hsp ▸ hDpz
+    · exact spreadB hUniv hPareto hIIA hzp.symm hsp hs (d1_to_d2 hDpz)
+  have fromPivot (t : Alt) (ht : t ≠ z) : StrongDec electorate F G z t := by
+    have hDzq := spreadB hUniv hPareto hIIA hpq hzp hzq hD
+    by_cases htq : t = q
+    · exact htq ▸ hDzq
+    · exact spreadA hUniv hPareto hIIA hzq ht htq (d1_to_d2 hDzq)
   intro x y
   by_cases hxy : x = y
-  · subst hxy
+  · subst y
     intro P hDom hGxx
     obtain ⟨d, hd⟩ := hGne
-    have hc := hGxx d hd
-    have hr := (hDom d (hG hd)).1.refl x
-    exact absurd hr hc.2
-  · by_cases hxz : x = z
-    · subst hxz
-      exact col y (Ne.symm hxy)
-    · by_cases hyz : y = z
-      · subst hyz
-        exact row x hxz
-      · exact composeD1 hUniv hIIA hxz (Ne.symm hyz) hxy (row x hxz) (col y hyz)
+    exact absurd ((hDom d (hG hd)).1.refl x) (hGxx d hd).2
+  by_cases hxz : x = z
+  · subst x
+    exact fromPivot y (Ne.symm hxy)
+  by_cases hyz : y = z
+  · subst y
+    exact toPivot x hxz
+  exact spreadA hUniv hPareto hIIA hxz (Ne.symm hxy) hyz (d1_to_d2 (toPivot x hxz))
 
-private theorem contract {Alt Voter : Type} {electorate : Finset Voter}
-    {F : (Voter → Alt → Alt → Prop) → (Alt → Alt → Prop)}
-    {G : Finset Voter} (hG : G ⊆ electorate)
+private theorem contract (hG : G ⊆ electorate)
     (hD : ∀ x y, StrongDec electorate F G x y)
     {a b c : Alt} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
-    (hUniv : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x)
-    (hPareto : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P →
-      (∀ v ∈ electorate, P v a b ∧ ¬ P v b a) → F P a b ∧ ¬ F P b a)
-    (hIIA : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt),
-      Dom electorate P → Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a))
     (v1 : Voter) (hv1 : v1 ∈ G) (v2 : Voter) (hv2 : v2 ∈ G) (h12 : v1 ≠ v2) :
     ∃ G', G' ⊂ G ∧ G' ⊆ electorate ∧ (∀ x y, StrongDec electorate F G' x y) ∧
       G'.Nonempty := by
   classical
-  have hde : DecidableEq Voter := fun x y => Classical.propDecidable (x = y)
-  set f : Voter → Alt → Nat := fun t x =>
-    if t = v1 then (if x = a then 0 else if x = b then 1 else if x = c then 2 else 3)
-    else if t ∈ G then (if x = b then 0 else if x = c then 1 else if x = a then 2 else 3)
-    else (if x = c then 0 else if x = a then 1 else if x = b then 2 else 3) with hf
-  have hDomQ : Dom electorate (fun v x y => f v x ≤ f v y) :=
-    ballotDom electorate f
-  have hGbc : ∀ t ∈ G, (fun x y => f t x ≤ f t y) b c ∧
-      ¬ (fun x y => f t x ≤ f t y) c b := by
+  let f : Voter → Alt → Nat := fun t x =>
+    if t = v1 then (if x = a then 0 else if x = b then 1 else 2)
+    else if t ∈ G then (if x = b then 0 else if x = c then 1 else 2)
+    else (if x = c then 0 else if x = a then 1 else 2)
+  let Q := fun v x y => f v x ≤ f v y
+  have hDomQ : Dom electorate Q := ballotDom electorate f
+  have hGbc : ∀ t ∈ G, Q t b c ∧ ¬ Q t c b := by
     intro t ht
+    apply (ballotStrict f t b c).mpr
     by_cases heq : t = v1
-    · have eb : f t b = 1 := by
-        simp only [hf, heq, (Ne.symm hab), ite_true, ite_false]
-      have ec : f t c = 2 := by
-        simp only [hf, heq, (Ne.symm hac), (Ne.symm hbc), ite_true, ite_false]
-      exact (ballotStrict f t b c).mpr (by omega)
-    · have eb : f t b = 0 := by
-        simp only [hf, heq, ht, ite_true, ite_false]
-      have ec : f t c = 1 := by
-        simp only [hf, heq, ht, (Ne.symm hbc), ite_true, ite_false]
-      exact (ballotStrict f t b c).mpr (by omega)
-  have hSoc := hD b c _ hDomQ hGbc
-  have hPreQ := (hUniv _ hDomQ).1
-  have hTot := (hUniv _ hDomQ).2 a b
-  by_cases hFab : F (fun v x y => f v x ≤ f v y) a b
+    · simp [f, heq, hab.symm, hac.symm, hbc.symm]
+    · simp [f, heq, ht, hbc.symm]
+  have hSoc := hD b c Q hDomQ hGbc
+  obtain ⟨hPreQ, hTot⟩ := hUniv Q hDomQ
+  by_cases hFab : F Q a b
   · have hD2 : WeakDec electorate F {v1} a c := by
       intro P' hDom' hE hOut
       have hagree : ∀ t ∈ electorate,
-          ((fun v x y => f v x ≤ f v y) t a c ↔ P' t a c) ∧
-          ((fun v x y => f v x ≤ f v y) t c a ↔ P' t c a) := by
+          (Q t a c ↔ P' t a c) ∧
+          (Q t c a ↔ P' t c a) := by
         intro t ht
         by_cases heq : t = v1
-        · have ea : f t a = 0 := by
-            simp only [hf, heq, ite_true]
-          have ec : f t c = 2 := by
-            simp only [hf, heq, (Ne.symm hac), (Ne.symm hbc), ite_true, ite_false]
-          exact pairAgree_of_strict (hE t (Finset.mem_singleton.mpr heq)) (by omega)
-        · have hP := hOut t ht (by rw [Finset.mem_singleton]; exact heq)
+        · exact pairAgree_of_strict (hE t (Finset.mem_singleton.mpr heq))
+            (by simp [f, heq, hac.symm, hbc.symm])
+        · have hP := hOut t ht (by simpa using heq)
+          refine (pairAgree_of_strict hP ?_).symm
           by_cases htG : t ∈ G
-          · have ec : f t c = 1 := by
-              simp only [hf, heq, htG, (Ne.symm hbc), ite_true, ite_false]
-            have ea : f t a = 2 := by
-              simp only [hf, heq, htG, hab, hac, ite_true, ite_false]
-            exact (pairAgree_of_strict hP (by omega)).symm
-          · have ec : f t c = 0 := by
-              simp only [hf, heq, htG, ite_true, ite_false]
-            have ea : f t a = 1 := by
-              simp only [hf, heq, htG, hac, ite_true, ite_false]
-            exact (pairAgree_of_strict hP (by omega)).symm
-      exact strict_of_trans_of_agree hPreQ hFab hSoc (hIIA _ P' a c hDomQ hDom' hagree)
+          · simp [f, heq, htG, hbc.symm, hab, hac]
+          · simp [f, heq, htG, hac]
+      exact strict_of_trans_of_agree hPreQ hFab hSoc (hIIA Q P' a c hDomQ hDom' hagree)
     have hEsub : ({v1} : Finset Voter) ⊆ electorate :=
       Finset.singleton_subset_iff.mpr (hG hv1)
     have hEss : ({v1} : Finset Voter) ⊂ G :=
@@ -415,52 +258,35 @@ private theorem contract {Alt Voter : Type} {electorate : Finset Voter}
         rw [Finset.mem_singleton] at hmem
         exact h12 hmem.symm⟩
     refine ⟨{v1}, hEss, hEsub, ?_, Finset.singleton_nonempty v1⟩
-    exact expand hEsub (Finset.singleton_nonempty v1) hUniv hPareto hIIA hab hac
-      hbc hac hD2
-  · have hFba : F (fun v x y => f v x ≤ f v y) b a := hTot.resolve_left hFab
-    have hstrict : F (fun v x y => f v x ≤ f v y) b a ∧
-        ¬ F (fun v x y => f v x ≤ f v y) a b := ⟨hFba, hFab⟩
+    exact expand hUniv hPareto hIIA hEsub (Finset.singleton_nonempty v1) hac hab.symm hbc hD2
+  · have hFba := (hTot a b).resolve_left hFab
     have hD2 : WeakDec electorate F (G.erase v1) b a := by
       intro P' hDom' hF hOut
       have hagree : ∀ t ∈ electorate,
-          ((fun v x y => f v x ≤ f v y) t b a ↔ P' t b a) ∧
-          ((fun v x y => f v x ≤ f v y) t a b ↔ P' t a b) := by
+          (Q t b a ↔ P' t b a) ∧
+          (Q t a b ↔ P' t a b) := by
         intro t ht
         by_cases heq : t = v1
-        · have hP := hOut t ht (by
-            intro h
-            rw [Finset.mem_erase] at h
-            exact h.1 heq)
-          have eb : f t b = 1 := by
-            simp only [hf, heq, (Ne.symm hab), ite_true, ite_false]
-          have ea : f t a = 0 := by
-            simp only [hf, heq, ite_true]
-          exact (pairAgree_of_strict hP (by omega)).symm
+        · have hP := hOut t ht (by simp [heq])
+          exact (pairAgree_of_strict hP (by simp [f, heq, hab.symm])).symm
         · by_cases htG : t ∈ G
-          · have hPm := hF t (Finset.mem_erase.mpr ⟨heq, htG⟩)
-            have eb : f t b = 0 := by
-              simp only [hf, heq, htG, ite_true, ite_false]
-            have ea : f t a = 2 := by
-              simp only [hf, heq, htG, hab, hac, ite_true, ite_false]
-            exact pairAgree_of_strict hPm (by omega)
-          · have hP := hOut t ht (by
-              intro h
-              rw [Finset.mem_erase] at h
-              exact htG h.2)
-            have eb : f t b = 2 := by
-              simp only [hf, heq, htG, hbc,
-                (Ne.symm hab), ite_true, ite_false]
-            have ea : f t a = 1 := by
-              simp only [hf, heq, htG, hac, ite_true, ite_false]
-            exact (pairAgree_of_strict hP (by omega)).symm
-      have htrans := hIIA _ P' b a hDomQ hDom' hagree
-      exact ⟨htrans.1.mp hstrict.1, fun h => hstrict.2 (htrans.2.mpr h)⟩
+          · exact pairAgree_of_strict (hF t (Finset.mem_erase.mpr ⟨heq, htG⟩))
+              (by simp [f, heq, htG, hab, hac])
+          · have hP := hOut t ht (by simp [htG])
+            exact (pairAgree_of_strict hP (by simp [f, heq, htG, hbc, hab.symm, hac])).symm
+      have htrans := hIIA Q P' b a hDomQ hDom' hagree
+      exact ⟨htrans.1.mp hFba, fun h => hFab (htrans.2.mpr h)⟩
     have hFsub : G.erase v1 ⊆ electorate := (Finset.erase_subset v1 G).trans hG
     have hFss : G.erase v1 ⊂ G := Finset.erase_ssubset hv1
     have hFne : (G.erase v1).Nonempty :=
       ⟨v2, Finset.mem_erase.mpr ⟨Ne.symm h12, hv2⟩⟩
     refine ⟨G.erase v1, hFss, hFsub, ?_, hFne⟩
-    exact expand hFsub hFne hUniv hPareto hIIA hab hac hbc (Ne.symm hab) hD2
+    exact expand hUniv hPareto hIIA hFsub hFne hab.symm hbc.symm hac.symm hD2
+
+end Decisiveness
+
+@[expose] public section
+
 /-- **Arrow's impossibility theorem for weak preferences.** Let $A$ be a type of alternatives
 containing three distinct elements, and let $E$ be a finite nonempty set of voters. A profile
 $P$ assigns to every voter $v$ a relation $P_v$ on $A$; it is admissible if, for every $v \in E$,
@@ -502,20 +328,9 @@ theorem arrowImpossibility : ∀ {Alt Voter : Type}
   intro Alt Voter electorate F hexists hNonempty hUniv hPareto hIIA hNoDict
   classical
   obtain ⟨a0, b0, c0, hab, hac, hbc⟩ := hexists
-  have hUniv' : ∀ P : Voter → Alt → Alt → Prop, Dom electorate P →
-      IsPreorder Alt (F P) ∧ ∀ x y : Alt, F P x y ∨ F P y x :=
-    fun P h => hUniv P h
-  have hPareto' : ∀ (P : Voter → Alt → Alt → Prop) (a b : Alt), Dom electorate P →
-      (∀ v ∈ electorate, P v a b ∧ ¬ P v b a) → F P a b ∧ ¬ F P b a :=
-    fun P a b h => hPareto P a b h
-  have hIIA' : ∀ (P Q : Voter → Alt → Alt → Prop) (a b : Alt), Dom electorate P →
-      Dom electorate Q →
-      (∀ v ∈ electorate, (P v a b ↔ Q v a b) ∧ (P v b a ↔ Q v b a)) →
-      (F P a b ↔ F Q a b) ∧ (F P b a ↔ F Q b a) :=
-    fun P Q a b h1 h2 h3 => hIIA P Q a b h1 h2 h3
   have hAll : ∀ x y, StrongDec electorate F electorate x y := by
     intro x y P hDom h
-    exact hPareto' P x y hDom h
+    exact hPareto P x y hDom h
   have hdict : ∀ (n : Nat) (G : Finset Voter), G ⊆ electorate →
       (∀ x y, StrongDec electorate F G x y) → G.Nonempty →
       G.card ≤ n → ∃ d, d ∈ electorate ∧ ∀ x y, StrongDec electorate F {d} x y := by
@@ -537,10 +352,10 @@ theorem arrowImpossibility : ∀ {Alt Voter : Type}
         have hGeq : G = {d} := Finset.eq_singleton_iff_unique_mem.mpr ⟨hd, huniq⟩
         subst hGeq
         exact ⟨d, hG hd, hD⟩
-      · push_neg at hcard
+      · push Not at hcard
         obtain ⟨v1, hv1, v2, hv2, h12⟩ := Finset.one_lt_card.mp hcard
         obtain ⟨G', hss, hsub, hD', hne'⟩ :=
-          contract hG hD hab hac hbc hUniv' hPareto' hIIA' v1 hv1 v2 hv2 h12
+          contract hUniv hPareto hIIA hG hD hab hac hbc v1 hv1 v2 hv2 h12
         have hlt : G'.card < G.card := Finset.card_lt_card hss
         have hle' : G'.card ≤ n := by omega
         exact ih G' hsub hD' hne' hle'

@@ -20,14 +20,6 @@ Then $D$ is the set of diagonal positions, $D = \{y(y + 3)/2 \mid y \in \mathbb 
 
 The set $D$ and the map $u$ stand for the positions on the diagonal and for the up-neighbour map in the source's properties (a.1)–(a.5) of an enumeration, here for an infinite enumeration.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Bresolin, A. Kurucz, E. Muñoz-Velasco, V. Ryzhikov, G. Sciavicco and M. Zakharyaschev, *Horn fragments of the Halpern–Shoham interval temporal logic*, ACM Transactions on Computational Logic 18(3), Article 22, 2017, doi:10.1145/3105909; read as arXiv:1604.03515v5, <https://arxiv.org/abs/1604.03515v5>, whose page numbers are used: §4.1, the enumeration of Fig. 7 (p. 14); proof of Theorem 4.3, properties (a.1)–(a.5) and Claim 4.6 with its proof (pp. 22–23).

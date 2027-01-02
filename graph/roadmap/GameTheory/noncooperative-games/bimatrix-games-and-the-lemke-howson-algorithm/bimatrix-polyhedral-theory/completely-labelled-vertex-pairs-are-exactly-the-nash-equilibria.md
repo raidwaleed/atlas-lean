@@ -20,6 +20,10 @@ $x$ or of $y$.
    than $k$ pure best responses, then for every completely labelled pair $(x, y)$, $x$ is a
    vertex (an extreme point) of $P$ and $y$ is a vertex of $Q$.
 
+## Proof sketch
+
+For a pair other than $(0,0)$, complementary labels say that each pure strategy is either unused or a best response, which is the support characterization of equilibria after rescaling by the payoffs.
+
 ## Sources
 
 - B. von Stengel, "Equilibrium computation for two-player games in strategic and extensive form", Chapter 3 of *Algorithmic Game Theory* (N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani, eds.), Cambridge University Press, 2007, Section 3.3, read in the author's copy: the polytopes (3.6) and their labels; the correspondence between the Nash equilibria and the completely labelled pairs other than $(0, 0)$, through the rescalings by the coordinate sums and by the payoffs; and, for nondegenerate games (Definition 3.2), that no point of $P$ has more than $|M|$ labels and no point of $Q$ more than $|N|$, and that only vertices reach these numbers. When both strategy sets are nonempty, entrywise positivity implies condition (3.5), so these regions are polytopes. The theorem also allows empty strategy sets; a region can then be unbounded. The proof reads the best response condition (Proposition 3.1) through the labels, as the source does; that every completely labelled pair of a nondegenerate game is a pair of vertices is derived here from those label counts.

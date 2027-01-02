@@ -6,3 +6,7 @@ of $F/K$, with respect to their valuation rings $\mathcal{O}_P$ and the cofinite
 elements are the families $\alpha = (\alpha_P)_P$ with $\alpha_P \in F$ for every place $P$
 and $\alpha_P \in \mathcal{O}_P$ for all but finitely many $P$. See [Stichtenoth, Definition
 1.5.2].
+
+## Sources
+
+- Henning Stichtenoth, *Algebraic Function Fields and Codes*, 2nd ed., Graduate Texts in Mathematics 254, Springer, 2009, Definition 1.5.2 (not read; unverified).

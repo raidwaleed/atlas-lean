@@ -1606,7 +1606,7 @@ private theorem _root_.AlgebraicCurve.TranscendenceTower.xF_mem_lSpace_poleDivis
   rw [T.poleDivisor_apply, Place.ord_restrict, Finsupp.single_apply]
   rcases eq_or_ne (w.restrict E) T.v with hw | hw
   · simp only [hw, T.hxv, ite_true, mul_one, mul_neg_one, le_refl]
-  · simp only [ite_eq_right (Ne.symm hw), mul_zero, neg_zero]
+  · simp only [ite_eq_right (Ne.symm hw), mul_zero, neg_zero, eq_comm]
     exact mul_nonneg (Int.natCast_nonneg _) (T.hxreg _ hw)
 
 private theorem _root_.AlgebraicCurve.TranscendenceTower.degree_poleDivisor_eq_finrank :
@@ -1632,7 +1632,7 @@ private theorem
       exact_mod_cast w.ramificationIndex_pos (F := E)
     have hbdd := hc w (Place.mem_fiber.mpr hw)
     nlinarith [Int.natCast_nonneg c]
-  · simp only [ite_eq_right (Ne.symm hw), mul_zero, neg_zero]
+  · simp only [ite_eq_right (Ne.symm hw), mul_zero, neg_zero, eq_comm]
     exact hreg w hw
 
 omit [FiniteDimensional E F] in
@@ -2192,7 +2192,7 @@ variable (F : Type*) [Field F] [Algebra K F] [Algebra (RatFunc K) F]
 
 section LyingOver
 
-variable [FiniteDimensional (RatFunc K) F] [Algebra.IsSeparable (RatFunc K) F]
+variable [FiniteDimensional (RatFunc K) F]
 
 private theorem nonempty_place_of_ratFunc_tower : Nonempty (Place K F) :=
   (Place.exists_restrict_eq (M := F) (placeInfty K)).nonempty

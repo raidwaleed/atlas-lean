@@ -16,6 +16,14 @@ The factors are ordered from left to right by increasing integer $g$. At $t=0$ t
 
 For $Y_M=Y$, see the limits for [a constant coefficient](../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/time-ordered-products-and-the-time-ordered-expon/tendsto-grid-prod-const.md) and [two constant pieces](../../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/time-ordered-products-and-the-time-ordered-expon/tendsto-grid-prod-piecewise.md).
 
+## Remarks
+
+**A target of this page, not a result:** for piecewise-constant $Y$ show that the time-ordered exponential is the product of the exponentials of the pieces. If $0=t_0<t_1<\dots<t_m=t$ and $Y=A_j\in\mathcal A$ on $(t_{j-1},t_j)$ for $1\le j\le m$, this product is
+
+$$e^{(t_1-t_0)A_1}\,e^{(t_2-t_1)A_2}\cdots e^{(t_m-t_{m-1})A_m},$$
+
+with the factors from left to right in the order of increasing time.
+
 ## Sources
 
 - R. C. Griffiths and S. Tavaré, Sampling theory for neutral alleles in a varying environment, *Philos. Trans. R. Soc. Lond. B* 344 (1994), 403–410, <https://pubmed.ncbi.nlm.nih.gov/7800710/> (motivation from variable population size).

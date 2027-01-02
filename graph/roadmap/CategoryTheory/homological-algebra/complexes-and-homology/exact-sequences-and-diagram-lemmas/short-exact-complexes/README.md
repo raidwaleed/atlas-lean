@@ -12,6 +12,6 @@ Exactness at the middle cannot by itself control either endpoint: adding a kerne
 
 ## In Mathlib
 
-- [Reflect short exactness through a faithful functor under the preservation hypotheses (`CategoryTheory.ShortExact.shortExact_map_iff`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/ShortExact.lean#L35 "CategoryTheory.ShortExact.shortExact_map_iff")
-- [Pull back a short complex along a map to its last object (`CategoryTheory.ShortComplex.pull`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Pullback.lean#L32 "CategoryTheory.ShortComplex.pull")
-- [Push out a short complex along a map from its first object (`CategoryTheory.ShortComplex.push`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Pushout.lean#L32 "CategoryTheory.ShortComplex.push")
+- [Reflect short exactness through a faithful functor under the preservation hypotheses (`CategoryTheory.ShortExact.shortExact_map_iff`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Abelian/ShortExact.lean#L38 "CategoryTheory.ShortExact.shortExact_map_iff")
+- [Pull back a short complex along a map to its last object (`CategoryTheory.ShortComplex.pull`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/Pullback.lean#L35 "CategoryTheory.ShortComplex.pull")
+- [Push out a short complex along a map from its first object (`CategoryTheory.ShortComplex.push`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/Pushout.lean#L35 "CategoryTheory.ShortComplex.push")

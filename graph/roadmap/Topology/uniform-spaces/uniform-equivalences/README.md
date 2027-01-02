@@ -12,4 +12,4 @@ With the ordinary distances, $x\mapsto x/(1+|x|)$ is a uniformly continuous home
 
 ## In Mathlib
 
-- [Uniform equivalences preserve and reflect completeness](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/UniformSpace/Equiv.lean#L221 "UniformEquiv.completeSpace_iff").
+- [Uniform equivalences preserve and reflect completeness](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/UniformSpace/Equiv.lean#L223 "UniformEquiv.completeSpace_iff").

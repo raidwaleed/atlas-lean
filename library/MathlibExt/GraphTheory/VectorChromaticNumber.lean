@@ -67,20 +67,17 @@ private theorem two_le_of_isVectorColoring {V : Type*} [Fintype V] (G : SimpleGr
   refine two_le_of_edge_bound hk1 ?_ (hinner i j hij)
   exact neg_one_le_inner_of_norm_eq_one (hnorm i) (hnorm j)
 
-/-- Every strict vector-coloring parameter of a graph with an edge is at least `2`. -/
-private theorem two_le_of_isStrictVectorColoring {V : Type*} [Fintype V] (G : SimpleGraph V)
-    {k : ℝ} {u : V → EuclideanSpace ℝ (Fin (Fintype.card V))}
-    (h : G.IsStrictVectorColoring k u) (hE : ∃ i j, G.Adj i j) : 2 ≤ k := by
-  obtain ⟨hk1, hnorm, hinner⟩ := h
-  obtain ⟨i, j, hij⟩ := hE
-  refine two_le_of_edge_bound hk1 ?_ (le_of_eq (hinner i j hij))
-  exact neg_one_le_inner_of_norm_eq_one (hnorm i) (hnorm j)
-
 /-- A strict vector coloring is a vector coloring. -/
 private theorem isVectorColoring_of_isStrict {V : Type*} [Fintype V] (G : SimpleGraph V)
     {k : ℝ} {u : V → EuclideanSpace ℝ (Fin (Fintype.card V))}
     (h : G.IsStrictVectorColoring k u) : G.IsVectorColoring k u :=
   ⟨h.1, h.2.1, fun i j hij => le_of_eq (h.2.2 i j hij)⟩
+
+/-- Every strict vector-coloring parameter of a graph with an edge is at least `2`. -/
+private theorem two_le_of_isStrictVectorColoring {V : Type*} [Fintype V] (G : SimpleGraph V)
+    {k : ℝ} {u : V → EuclideanSpace ℝ (Fin (Fintype.card V))}
+    (h : G.IsStrictVectorColoring k u) (hE : ∃ i j, G.Adj i j) : 2 ≤ k :=
+  two_le_of_isVectorColoring G (isVectorColoring_of_isStrict G h) hE
 
 /-- The regular simplex: with `n = Fintype.card V ≥ 2`, the centered and normalized
 standard basis vectors form a strict vector `n`-coloring of any graph on `V`. -/
@@ -96,17 +93,8 @@ private theorem exists_strictVectorColoring_card {V : Type*} [Fintype V]
       (fun i : Fin (Fintype.card V) => EuclideanSpace.single i (1 : ℝ)) :=
     EuclideanSpace.orthonormal_single
   have hfab : ∀ a b : V, inner ℝ (EuclideanSpace.single (e a) (1 : ℝ))
-      (EuclideanSpace.single (e b) (1 : ℝ)) = if a = b then (1 : ℝ) else 0 := by
-    intro a b
-    have h := orthonormal_iff_ite.mp horth (e a) (e b)
-    by_cases hab : a = b
-    · subst hab
-      rw [ite_eq_left rfl]
-      rw [ite_eq_left rfl] at h
-      exact h
-    · rw [ite_eq_right hab]
-      rw [ite_eq_right (fun hcon => hab (e.injective hcon))] at h
-      exact h
+      (EuclideanSpace.single (e b) (1 : ℝ)) = if a = b then (1 : ℝ) else 0 :=
+    orthonormal_iff_ite.mp (horth.comp e e.injective)
   have hfac : ∀ a : V, inner ℝ (EuclideanSpace.single (e a) (1 : ℝ))
       ((Fintype.card V : ℝ)⁻¹ • ∑ v, EuclideanSpace.single (e v) (1 : ℝ)) =
       (Fintype.card V : ℝ)⁻¹ := by
@@ -128,13 +116,7 @@ private theorem exists_strictVectorColoring_card {V : Type*} [Fintype V]
       (Fintype.card V : ℝ)⁻¹ • ∑ v, EuclideanSpace.single (e v) (1 : ℝ)‖ ^ 2 =
       ((Fintype.card V : ℝ) - 1) / Fintype.card V := by
     intro a
-    have hfa : ‖EuclideanSpace.single (e a) (1 : ℝ)‖ = 1 := by
-      have h := hfab a a
-      rw [ite_eq_left rfl] at h
-      rw [real_inner_self_eq_norm_sq] at h
-      have hnn := norm_nonneg (EuclideanSpace.single (e a) (1 : ℝ))
-      nlinarith [sq_nonneg (‖EuclideanSpace.single (e a) (1 : ℝ)‖ - 1)]
-    rw [norm_sub_sq_real, hfa, hfac a, ← real_inner_self_eq_norm_sq, hcc]
+    rw [norm_sub_sq_real, horth.1 (e a), hfac a, ← real_inner_self_eq_norm_sq, hcc]
     field_simp
     ring
   set s : ℝ := Real.sqrt (((Fintype.card V : ℝ) - 1) / Fintype.card V)
@@ -186,21 +168,8 @@ private theorem exists_strictVectorColoring_card {V : Type*} [Fintype V]
 private theorem exists_seq_tendsto_sInf {S : Set ℝ} (hne : S.Nonempty)
     (hbdd : BddBelow S) :
     ∃ k : ℕ → ℝ, (∀ m, k m ∈ S) ∧ Filter.Tendsto k Filter.atTop (nhds (sInf S)) := by
-  have hmem : ∀ m : ℕ, ∃ t ∈ S, t < sInf S + 1 / ((m : ℝ) + 1) := by
-    intro m
-    have hpos : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
-    exact (csInf_lt_iff hbdd hne).mp (lt_add_of_pos_right _ hpos)
-  choose k hkS hklt using hmem
-  refine ⟨k, hkS, ?_⟩
-  have hsub : Filter.Tendsto (fun m => k m - sInf S) Filter.atTop (nhds 0) := by
-    refine squeeze_zero_norm (fun m => ?_)
-      tendsto_one_div_add_atTop_nhds_zero_nat
-    have hge : sInf S ≤ k m := csInf_le hbdd (hkS m)
-    rw [Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hge)]
-    have hlt := hklt m
-    linarith
-  have h := hsub.add_const (sInf S)
-  simpa using h
+  obtain ⟨k, -, hlim, hk⟩ := _root_.exists_seq_tendsto_sInf hne hbdd
+  exact ⟨k, hk, hlim⟩
 
 /-- For a finite vertex set and the unit sphere of a finite-dimensional Euclidean space, a sequence
 of sphere-valued vertex labelings has a subsequence converging to a sphere-valued labeling. -/
@@ -234,6 +203,29 @@ private theorem tendsto_neg_one_div_sub {S : Set ℝ} {k : ℕ → ℝ} {φ : �
       (nhds ((-1 : ℝ) / (sInf S - 1))) :=
   tendsto_const_nhds.div (hklim.sub tendsto_const_nhds) hne
 
+/-- For a finite simple graph and a closed relation `R` on pairs of reals, consider real
+parameters `k > 1` admitting unit vectors in dimension `|V|` with each edge inner product
+related by `R` to `-1 / (k - 1)`. If this set is nonempty and every such parameter is at
+least `2`, its infimum is its minimum. -/
+private theorem isLeast_of_closed_edge_relation {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (R : ℝ → ℝ → Prop) (hR : IsClosed {p : ℝ × ℝ | R p.1 p.2}) :
+    let S := {k : ℝ | ∃ u : V → EuclideanSpace ℝ (Fin (Fintype.card V)),
+      1 < k ∧ (∀ v, ‖u v‖ = 1) ∧ ∀ i j, G.Adj i j → R (inner ℝ (u i) (u j)) (-1 / (k - 1))}
+    S.Nonempty → (∀ k ∈ S, 2 ≤ k) → IsLeast S (sInf S) := by
+  intro S hne hlower
+  have hbdd : BddBelow S := ⟨2, fun k hk => hlower k hk⟩
+  have hgt : 1 < sInf S := one_lt_two.trans_le (le_csInf hne hlower)
+  obtain ⟨k, hkS, hklim⟩ := exists_seq_tendsto_sInf hne hbdd
+  simp only [S, Set.mem_ofPred_eq] at hkS
+  choose u hu using hkS
+  obtain ⟨a, ha, φ, hφ, hlim⟩ := exists_tendsto_subseq_sphere u (fun m => (hu m).2.1)
+  have hbound := tendsto_neg_one_div_sub (S := S) (k := k) (φ := φ)
+    (hklim.comp hφ.tendsto_atTop) (sub_pos.mpr hgt).ne'
+  refine ⟨⟨a, hgt, ha, fun i j hij => ?_⟩, fun t ht => csInf_le hbdd ht⟩
+  have hinner := (tendsto_subseq_apply hlim i).inner (𝕜 := ℝ) (tendsto_subseq_apply hlim j)
+  exact hR.mem_of_tendsto (hinner.prodMk_nhds hbound)
+    (Filter.Eventually.of_forall fun m => (hu (φ m)).2.2 i j hij)
+
 /-- For a finite simple graph with an edge, the vector chromatic number is the minimum of its
 defining set of parameters. -/
 private theorem isLeast_vectorColoring {V : Type*} [Fintype V] (G : SimpleGraph V)
@@ -241,42 +233,10 @@ private theorem isLeast_vectorColoring {V : Type*} [Fintype V] (G : SimpleGraph 
     IsLeast {k : ℝ | ∃ u, G.IsVectorColoring k u}
       (sInf {k : ℝ | ∃ u, G.IsVectorColoring k u}) := by
   obtain ⟨u₀, hu₀⟩ := exists_strictVectorColoring_card G hE
-  have hne : {k : ℝ | ∃ u, G.IsVectorColoring k u}.Nonempty :=
-    ⟨_, _, isVectorColoring_of_isStrict G hu₀⟩
-  have hbdd : BddBelow {k : ℝ | ∃ u, G.IsVectorColoring k u} := by
-    refine ⟨1, fun k hk => ?_⟩
-    obtain ⟨w, hw⟩ := hk
-    exact le_of_lt hw.1
-  obtain ⟨k, hkS, hklim_all⟩ := exists_seq_tendsto_sInf hne hbdd
-  have hmem : ∀ m, ∃ w, G.IsVectorColoring (k m) w := fun m => hkS m
-  choose u hu using hmem
-  have hnorms : ∀ m v, ‖u m v‖ = 1 := fun m v => (hu m).2.1 v
-  obtain ⟨a, ha_norm, φ, hφ, hlim⟩ := exists_tendsto_subseq_sphere u hnorms
-  have hklim : Filter.Tendsto (fun m => k (φ m)) Filter.atTop
-      (nhds (sInf {k : ℝ | ∃ u, G.IsVectorColoring k u})) :=
-    hklim_all.comp hφ.tendsto_atTop
-  have hge2 : 2 ≤ sInf {k : ℝ | ∃ u, G.IsVectorColoring k u} :=
-    le_csInf hne (fun t ht => by
-      obtain ⟨w, hw⟩ := ht
-      exact two_le_of_isVectorColoring G hw hE)
-  have hlim_coloring : G.IsVectorColoring (sInf {k : ℝ | ∃ u, G.IsVectorColoring k u}) a := by
-    refine ⟨by linarith, ha_norm, fun i j hij => ?_⟩
-    have hi := tendsto_subseq_apply hlim i
-    have hj := tendsto_subseq_apply hlim j
-    have hinner_lim : Filter.Tendsto (fun m => inner ℝ (u (φ m) i) (u (φ m) j))
-        Filter.atTop (nhds (inner ℝ (a i) (a j))) := hi.inner hj
-    have hbound : Filter.Tendsto (fun m => (-1 : ℝ) / (k (φ m) - 1)) Filter.atTop
-        (nhds ((-1 : ℝ) / (sInf {k : ℝ | ∃ u, G.IsVectorColoring k u} - 1))) :=
-      tendsto_neg_one_div_sub hklim (by linarith)
-    have hedge : ∀ m, inner ℝ (u (φ m) i) (u (φ m) j) ≤ (-1 : ℝ) / (k (φ m) - 1) :=
-      fun m => (hu (φ m)).2.2 i j hij
-    have hsub := hinner_lim.sub hbound
-    have h0 := le_of_tendsto hsub
-      (Filter.Eventually.of_forall (fun m => sub_nonpos.mpr (hedge m)))
-    linarith
-  have hmemS : sInf {k : ℝ | ∃ u, G.IsVectorColoring k u} ∈
-      {k : ℝ | ∃ u, G.IsVectorColoring k u} := ⟨a, hlim_coloring⟩
-  exact ⟨hmemS, fun t ht => csInf_le hbdd ht⟩
+  refine isLeast_of_closed_edge_relation G (· ≤ ·) (isClosed_le continuous_fst continuous_snd)
+    ⟨_, u₀, isVectorColoring_of_isStrict G hu₀⟩ ?_
+  rintro k ⟨u, hu⟩
+  exact two_le_of_isVectorColoring G hu hE
 
 /-- For a finite simple graph with an edge, the strict vector chromatic number is the minimum of its
 defining set. -/
@@ -285,45 +245,10 @@ private theorem isLeast_strictVectorColoring {V : Type*} [Fintype V] (G : Simple
     IsLeast {k : ℝ | ∃ u, G.IsStrictVectorColoring k u}
       (sInf {k : ℝ | ∃ u, G.IsStrictVectorColoring k u}) := by
   obtain ⟨u₀, hu₀⟩ := exists_strictVectorColoring_card G hE
-  have hne : {k : ℝ | ∃ u, G.IsStrictVectorColoring k u}.Nonempty := ⟨_, u₀, hu₀⟩
-  have hbdd : BddBelow {k : ℝ | ∃ u, G.IsStrictVectorColoring k u} := by
-    refine ⟨1, fun k hk => ?_⟩
-    obtain ⟨w, hw⟩ := hk
-    exact le_of_lt hw.1
-  obtain ⟨k, hkS, hklim_all⟩ := exists_seq_tendsto_sInf hne hbdd
-  have hmem : ∀ m, ∃ w, G.IsStrictVectorColoring (k m) w := fun m => hkS m
-  choose u hu using hmem
-  have hnorms : ∀ m v, ‖u m v‖ = 1 := fun m v => (hu m).2.1 v
-  obtain ⟨a, ha_norm, φ, hφ, hlim⟩ := exists_tendsto_subseq_sphere u hnorms
-  have hklim : Filter.Tendsto (fun m => k (φ m)) Filter.atTop
-      (nhds (sInf {k : ℝ | ∃ u, G.IsStrictVectorColoring k u})) :=
-    hklim_all.comp hφ.tendsto_atTop
-  have hge2 : 2 ≤ sInf {k : ℝ | ∃ u, G.IsStrictVectorColoring k u} :=
-    le_csInf hne (fun t ht => by
-      obtain ⟨w, hw⟩ := ht
-      exact two_le_of_isStrictVectorColoring G hw hE)
-  have hlim_coloring :
-      G.IsStrictVectorColoring (sInf {k : ℝ | ∃ u, G.IsStrictVectorColoring k u}) a := by
-    refine ⟨by linarith, ha_norm, fun i j hij => ?_⟩
-    have hi := tendsto_subseq_apply hlim i
-    have hj := tendsto_subseq_apply hlim j
-    have hinner_lim : Filter.Tendsto (fun m => inner ℝ (u (φ m) i) (u (φ m) j))
-        Filter.atTop (nhds (inner ℝ (a i) (a j))) := hi.inner hj
-    have hbound : Filter.Tendsto (fun m => (-1 : ℝ) / (k (φ m) - 1)) Filter.atTop
-        (nhds ((-1 : ℝ) / (sInf {k : ℝ | ∃ u, G.IsStrictVectorColoring k u} - 1))) :=
-      tendsto_neg_one_div_sub hklim (by linarith)
-    have hedge : ∀ m, inner ℝ (u (φ m) i) (u (φ m) j) = (-1 : ℝ) / (k (φ m) - 1) :=
-      fun m => (hu (φ m)).2.2 i j hij
-    have hcongr : (fun m => inner ℝ (u (φ m) i) (u (φ m) j)) =
-        fun m => (-1 : ℝ) / (k (φ m) - 1) := funext hedge
-    have h' : Filter.Tendsto (fun m => (-1 : ℝ) / (k (φ m) - 1)) Filter.atTop
-        (nhds (inner ℝ (a i) (a j))) := by
-      rw [← hcongr]
-      exact hinner_lim
-    exact tendsto_nhds_unique h' hbound
-  have hmemS : sInf {k : ℝ | ∃ u, G.IsStrictVectorColoring k u} ∈
-      {k : ℝ | ∃ u, G.IsStrictVectorColoring k u} := ⟨a, hlim_coloring⟩
-  exact ⟨hmemS, fun t ht => csInf_le hbdd ht⟩
+  refine isLeast_of_closed_edge_relation G (· = ·) (isClosed_eq continuous_fst continuous_snd)
+    ⟨_, u₀, hu₀⟩ ?_
+  rintro k ⟨u, hu⟩
+  exact two_le_of_isStrictVectorColoring G hu hE
 
 /-- For a finite simple graph with an edge, the vector-coloring SDP attains its minimum at
 `α = -1 / (χᵥ(G) - 1)`. -/

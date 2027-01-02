@@ -18,23 +18,21 @@ $$
 \operatorname{CM}(p_0, \dots, p_n) = (-1)^{n+1}\, 2^n\, (n!)^2\, V^2 .
 $$
 
-In particular $\operatorname{CM}(p_0, \dots, p_n) = 0$ exactly when the points are affinely dependent, and otherwise its sign is $(-1)^{n+1}$. For $n = 2$ the formula is Heron's formula ([Affine.Triangle.volume_eq_sqrt_mul_sub_mul_sub_mul_sub](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Volume/Triangle.lean#L76 "Affine.Triangle.volume_eq_sqrt_mul_sub_mul_sub_mul_sub")), and for $n = 3$ it expresses the volume of a tetrahedron through its six edge lengths.
+Moreover, $\operatorname{CM}(p_0, \dots, p_n) = 0$ exactly when the points are affinely dependent, and otherwise its sign is $(-1)^{n+1}$.
 
-$n!\,V$ is the absolute value of the determinant of the matrix $A$ whose rows are $(p_i, 1)$, and the Cayley–Menger matrix arises from $A A^{\mathsf T}$ and $B B^{\mathsf T}$, where $B$ replaces the last column of $A$ by zeros, by bordering and elementary row and column operations.
+For $n = 2$ the formula is [Heron's formula](heron-formula-for-three-points.md) (in Mathlib, [Affine.Triangle.volume_eq_sqrt_mul_sub_mul_sub_mul_sub](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Volume/Triangle.lean#L76 "Affine.Triangle.volume_eq_sqrt_mul_sub_mul_sub_mul_sub"), for noncollinear points), and for $n = 3$ it expresses [the volume of a tetrahedron through its six edge lengths](tetrahedron-volume-from-six-edge-lengths.md).
 
-## Which permutations preserve the determinant?
+## Remarks
+
+$n!\,V$ is the absolute value of the determinant of the matrix $A$ whose rows are $(p_i, 1)$, and the Cayley–Menger matrix arises from $A A^{\mathsf T}$ and $B B^{\mathsf T}$, where $B$ replaces the last column of $A$ by zeros, by bordering and elementary row and column operations. See [Simplex volume and squared distances from homogeneous coordinates](simplex-volume-and-squared-distances-from-homogeneous-coordinates.md) for the entries, and [Volume of a simplex as a determinant](simplex-volume-determinant.md) for the edge vectors.
+
+### Which permutations preserve the determinant?
 
 Subtract the row for $p_0$ from the other vertex rows, then do the same to the columns. Expanding along the border gives $\operatorname{CM}=(-1)^{n+1}\det H$, where $H_{ij}=d_{0i}^2+d_{0j}^2-d_{ij}^2$ for $1\leq i,j\leq n$. By polarization $H$ is twice the Gram matrix of the edges from $p_0$. This identity does not require independent edges.
 
-Relabelling **vertices** permutes matching rows and columns, so their determinant signs cancel. This is not symmetry in all the edge variables independently. In a tetrahedron take the lengths in the order $01,02,03,12,13,23$. The assignments $(2,2,3,3,3,3)$ and $(2,3,3,3,3,2)$ have the same multiset of lengths, but $\det H$ is respectively $846$ and $896$: in the first the short edges meet, in the second they are opposite.
+Relabelling **vertices** permutes matching rows and columns, so their determinant signs cancel: [the determinant does not depend on the order of the points](cayley-menger-determinant-is-invariant-under-relabelling.md). This is not symmetry in all the edge variables independently. In a tetrahedron take the lengths in the order $01,02,03,12,13,23$. The assignments $(2,2,3,3,3,3)$ and $(2,3,3,3,3,2)$ have the same multiset of lengths, but $\det H$ is respectively $846$ and $896$: in the first the short edges meet, in the second they are opposite.
 
-## Depends on
-
-None. The Cayley–Menger determinant is defined in the statement and $V$ is the Lebesgue measure of the convex hull; the determinant formula for the volume enters only the proof.
-
-## Proof depends on
-
-- [Volume of a simplex as a determinant](simplex-volume-determinant.md): $n!\,V$ as the absolute value of a determinant.
+These remarks are not part of the formal statement.
 
 ## Sources
 

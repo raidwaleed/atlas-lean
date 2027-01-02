@@ -41,6 +41,7 @@ private lemma pair (u v : ℤ) (h : (3 : ℤ) ∣ u ^ 2 - 2 * v ^ 2) :
     ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp t.1,
       (ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp t.2⟩
 
+set_option maxHeartbeats 800000 in
 private lemma descend (a b c d : ℤ) (h : N a b c d = 0) : a = 0 ∧ b = 0 ∧ c = 0 ∧ d = 0 := by
   let m := a.natAbs + b.natAbs + c.natAbs + d.natAbs
   generalize hm : a.natAbs + b.natAbs + c.natAbs + d.natAbs = k

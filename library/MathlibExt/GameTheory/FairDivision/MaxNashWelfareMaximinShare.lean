@@ -72,36 +72,17 @@ private theorem card_sub_card_mul_maximinShare_le [Nonempty ι] {v : ι → γ �
     ((Fintype.card ι : ℝ) - #T) * maximinShare v i ≤ bundleValue v i (univ \ T) := by
   obtain ⟨B, hB⟩ := exists_forall_maximinShare_le v i
   have hμ := maximinShare_nonneg_of_nonneg hv i
-  set K : Finset ι := T.image B
-  have hK : #K ≤ #T := card_image_le
-  have hdisj : (↑(univ \ K) : Set ι).PairwiseDisjoint (bundle B) := by
-    intro k _ k' _ hkk'
-    rw [Function.onFun, disjoint_left]
-    intro g hg hg'
-    simp only [bundle, mem_filter, mem_univ, true_and] at hg hg'
-    exact hkk' (hg.symm.trans hg')
-  have hsub : (univ \ K).biUnion (bundle B) ⊆ univ \ T := by
-    intro g hg
-    obtain ⟨k, hk, hgk⟩ := mem_biUnion.mp hg
-    simp only [bundle, mem_filter, mem_univ, true_and] at hgk
-    simp only [mem_sdiff, mem_univ, true_and] at hk ⊢
-    intro hgT
-    exact hk (hgk ▸ mem_image_of_mem B hgT)
-  have h1 : ∑ k ∈ univ \ K, bundleValue v i (bundle B k) ≤ bundleValue v i (univ \ T) := by
-    unfold bundleValue
-    rw [← sum_biUnion hdisj]
-    exact sum_le_sum_of_subset_of_nonneg hsub fun g _ _ => hv i g
-  have h2 : ∑ _k ∈ univ \ K, maximinShare v i ≤ ∑ k ∈ univ \ K, bundleValue v i (bundle B k) :=
-    sum_le_sum fun k _ => hB k
-  have hcard : (#(univ \ K) : ℝ) = Fintype.card ι - #K := by
-    rw [card_sdiff_of_subset (subset_univ K), card_univ,
-      Nat.cast_sub (card_le_univ K)]
-  rw [sum_const, nsmul_eq_mul, hcard] at h2
-  have hKr : (#K : ℝ) ≤ #T := by exact_mod_cast hK
-  have h3 : ((Fintype.card ι : ℝ) - #T) * maximinShare v i ≤
-      ((Fintype.card ι : ℝ) - #K) * maximinShare v i :=
-    mul_le_mul_of_nonneg_right (by linarith) hμ
-  linarith
+  have h1 : ∑ k ∈ (T.image B)ᶜ, bundleValue v i (bundle B k) ≤ bundleValue v i (univ \ T) := by
+    unfold bundleValue bundle
+    rw [sum_fiberwise_eq_sum_filter]
+    refine sum_le_sum_of_subset_of_nonneg (fun g hg => ?_) fun g _ _ => hv i g
+    simp only [mem_filter, mem_compl, mem_sdiff, mem_univ, true_and] at hg ⊢
+    exact fun hgT => hg (mem_image_of_mem B hgT)
+  have h2 := (sum_le_sum fun k (_ : k ∈ (T.image B)ᶜ) => hB k).trans h1
+  rw [sum_const, nsmul_eq_mul, card_compl, Nat.cast_sub (card_le_univ _)] at h2
+  refine le_trans (mul_le_mul_of_nonneg_right ?_ hμ) h2
+  gcongr
+  exact card_image_le
 
 /-! ### Moving goods between agents -/
 
@@ -114,71 +95,20 @@ private def moveTo (A : γ → ι) (U : Finset γ) (i : ι) : γ → ι :=
   fun g => if g ∈ U then i else A g
 
 omit [Fintype ι] in
-private theorem mem_bundle_moveTo (A : γ → ι) (U : Finset γ) (i k : ι) (g : γ) :
-    g ∈ bundle (moveTo A U i) k ↔ (g ∈ U ∧ i = k) ∨ (g ∉ U ∧ A g = k) := by
-  rw [mem_bundle_iff_eq]
-  unfold moveTo
-  by_cases hg : g ∈ U <;> simp [hg]
-
-omit [Fintype ι] in
--- Moving the goods `U` of agent `k` to another agent `i` adds their value to `i`'s bundle.
-private theorem value_moveTo_self (v : ι → γ → ℝ) (A : γ → ι) {U : Finset γ} {i k : ι}
-    (hik : i ≠ k) (hU : U ⊆ bundle A k) :
-    value v (moveTo A U i) i = value v A i + bundleValue v i U := by
-  have hset : bundle (moveTo A U i) i = bundle A i ∪ U := by
-    ext g
-    rw [mem_bundle_moveTo, mem_union, mem_bundle_iff_eq]
-    constructor
-    · rintro (⟨hg, -⟩ | ⟨-, hg⟩)
-      · exact Or.inr hg
-      · exact Or.inl hg
-    · rintro (hg | hg)
-      · by_cases hgU : g ∈ U
-        · exact Or.inl ⟨hgU, rfl⟩
-        · exact Or.inr ⟨hgU, hg⟩
-      · exact Or.inl ⟨hg, rfl⟩
-  have hdisj : Disjoint (bundle A i) U := by
-    rw [disjoint_left]
-    intro g hgi hgU
-    exact hik (((mem_bundle_iff_eq A i g).mp hgi).symm.trans
-      ((mem_bundle_iff_eq A k g).mp (hU hgU)))
-  unfold value bundleValue
-  rw [hset, sum_union hdisj]
-
-omit [Fintype ι] in
--- Moving the goods `U` of agent `k` to another agent takes their value from `k`'s bundle.
-private theorem value_moveTo_owner (v : ι → γ → ℝ) (A : γ → ι) {U : Finset γ} {i k : ι}
-    (hik : i ≠ k) (hU : U ⊆ bundle A k) :
-    value v (moveTo A U i) k = value v A k - bundleValue v k U := by
-  have hset : bundle (moveTo A U i) k = bundle A k \ U := by
-    ext g
-    rw [mem_bundle_moveTo, mem_sdiff, mem_bundle_iff_eq]
-    constructor
-    · rintro (⟨-, h⟩ | ⟨hgU, hg⟩)
-      · exact absurd h hik
-      · exact ⟨hg, hgU⟩
-    · rintro ⟨hg, hgU⟩
-      exact Or.inr ⟨hgU, hg⟩
-  unfold value bundleValue
-  rw [hset, sum_sdiff_eq_sub hU]
-
-omit [Fintype ι] in
--- Moving the goods `U` of agent `k` to agent `i` leaves the other agents' bundles alone.
-private theorem value_moveTo_other (v : ι → γ → ℝ) (A : γ → ι) {U : Finset γ} {i k l : ι}
-    (hU : U ⊆ bundle A k) (hli : l ≠ i) (hlk : l ≠ k) :
-    value v (moveTo A U i) l = value v A l := by
-  have hset : bundle (moveTo A U i) l = bundle A l := by
-    ext g
-    rw [mem_bundle_moveTo, mem_bundle_iff_eq]
-    constructor
-    · rintro (⟨-, h⟩ | ⟨-, hg⟩)
-      · exact absurd h.symm hli
-      · exact hg
-    · intro hg
-      have hgU : g ∉ U := fun h => hlk (hg.symm.trans ((mem_bundle_iff_eq A k g).mp (hU h)))
-      exact Or.inr ⟨hgU, hg⟩
-  unfold value
-  rw [hset]
+-- Moving goods `U` of agent `k` to agent `i` adds `i`'s value for `U` to `i`'s total, takes `k`'s
+-- value for `U` from `k`'s total (both when `i = k`), and changes no other agent's total.
+private theorem value_moveTo (v : ι → γ → ℝ) {A : γ → ι} {U : Finset γ} {k : ι}
+    (hU : U ⊆ bundle A k) (i l : ι) :
+    value v (moveTo A U i) l = value v A l + (if l = i then bundleValue v l U else 0) -
+      if l = k then bundleValue v l U else 0 := by
+  have e (B : γ → ι) : value v B l = ∑ g, if B g = l then v l g else 0 := sum_filter _ _
+  have f (j : ι) : (if l = j then bundleValue v l U else 0) =
+      ∑ g, if g ∈ U ∧ l = j then v l g else 0 := by split_ifs <;> simp [bundleValue, *]
+  rw [e, e, f, f, ← sum_add_distrib, ← sum_sub_distrib]
+  refine sum_congr rfl fun g _ => ?_
+  by_cases hg : g ∈ U
+  · simp [moveTo, hg, (mem_bundle_iff_eq A k g).1 (hU hg), eq_comm]
+  · simp [moveTo, hg]
 
 omit [DecidableEq γ] in
 -- At a maximum Nash welfare allocation `A`, an allocation `B` with the same positive agents
@@ -199,6 +129,23 @@ private theorem prod_le_of_isMaxNashWelfare {v : ι → γ → ℝ} {A B : γ �
   rw [hR] at hW
   exact le_of_mul_le_mul_left hW hRpos
 
+-- With nonnegative values, moving goods `U` of agent `k` to another agent `i` who is positive
+-- keeps the set of positive agents, if `k` is positive after the move exactly when it was before.
+private theorem positiveAgents_moveTo {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v i g) {A : γ → ι}
+    {U : Finset γ} {i k : ι} (hik : i ≠ k) (hU : U ⊆ bundle A k)
+    (hi : 0 < value v A i) (hk : 0 < value v A k - bundleValue v k U ↔ 0 < value v A k) :
+    positiveAgents v (moveTo A U i) = positiveAgents v A := by
+  have hUi : 0 ≤ bundleValue v i U := sum_nonneg fun g _ => hv i g
+  ext l
+  rw [mem_positiveAgents, mem_positiveAgents, value_moveTo v hU]
+  by_cases hli : l = i
+  · subst hli
+    simp [hik, hi, add_pos_of_pos_of_nonneg hi hUi]
+  · by_cases hlk : l = k
+    · subst hlk
+      simpa [hli] using hk
+    · simp [hli, hlk]
+
 -- At a maximum Nash welfare allocation, moving goods `U` of agent `k` to a positive agent `i`,
 -- when `k` stays positive, does not raise the product of their values.
 omit [DecidableEq γ] in
@@ -208,31 +155,14 @@ private theorem mul_le_of_moveTo {v : ι → γ → ℝ} (hv : ∀ i g, 0 ≤ v 
     (value v A i + bundleValue v i U) * (value v A k - bundleValue v k U) ≤
       value v A i * value v A k := by
   classical
-  have hUi : 0 ≤ bundleValue v i U := sum_nonneg fun g _ => hv i g
   have hUk : 0 ≤ bundleValue v k U := sum_nonneg fun g _ => hv k g
   have hkpos : 0 < value v A k := by linarith
-  have hpos : positiveAgents v (moveTo A U i) = positiveAgents v A := by
-    ext l
-    rw [mem_positiveAgents, mem_positiveAgents]
-    by_cases hli : l = i
-    · rw [hli, value_moveTo_self v A hik hU]
-      exact ⟨fun _ => hi, fun _ => by linarith⟩
-    · by_cases hlk : l = k
-      · rw [hlk, value_moveTo_owner v A hik hU]
-        exact ⟨fun _ => hkpos, fun _ => hk⟩
-      · rw [value_moveTo_other v A hU hli hlk]
-  have hD : ({i, k} : Finset ι) ⊆ positiveAgents v A := by
-    intro l hl
-    rw [mem_insert, mem_singleton] at hl
-    rw [mem_positiveAgents]
-    rcases hl with hl | hl
-    · rw [hl]; exact hi
-    · rw [hl]; exact hkpos
-  have h := prod_le_of_isMaxNashWelfare hA hpos hD fun l _ hl => by
-    rw [mem_insert, mem_singleton, not_or] at hl
-    exact value_moveTo_other v A hU hl.1 hl.2
-  rwa [prod_pair hik, prod_pair hik, value_moveTo_self v A hik hU,
-    value_moveTo_owner v A hik hU] at h
+  have h := prod_le_of_isMaxNashWelfare hA
+    (positiveAgents_moveTo hv hik hU hi (iff_of_true hk hkpos)) (D := {i, k})
+    (by simp [insert_subset_iff, mem_positiveAgents, hi, hkpos]) fun l _ hl => by
+      simp only [mem_insert, mem_singleton, not_or] at hl
+      simp [value_moveTo v hU, hl]
+  simpa [prod_pair hik, value_moveTo v hU, hik, hik.symm] using h
 
 -- At a maximum Nash welfare allocation, the goods of an agent `k` with no positive value are
 -- worth nothing to a positive agent `i`, who could otherwise take them.
@@ -242,30 +172,13 @@ private theorem bundleValue_nonpos_of_moveTo {v : ι → γ → ℝ} (hv : ∀ i
     (hU : U ⊆ bundle A k) (hi : 0 < value v A i) (hk : value v A k ≤ 0) :
     bundleValue v i U ≤ 0 := by
   classical
-  have hUi : 0 ≤ bundleValue v i U := sum_nonneg fun g _ => hv i g
   have hUk : 0 ≤ bundleValue v k U := sum_nonneg fun g _ => hv k g
-  have hpos : positiveAgents v (moveTo A U i) = positiveAgents v A := by
-    ext l
-    rw [mem_positiveAgents, mem_positiveAgents]
-    by_cases hli : l = i
-    · rw [hli, value_moveTo_self v A hik hU]
-      exact ⟨fun _ => hi, fun _ => by linarith⟩
-    · by_cases hlk : l = k
-      · rw [hlk, value_moveTo_owner v A hik hU]
-        exact ⟨fun h => by linarith, fun h => by linarith⟩
-      · rw [value_moveTo_other v A hU hli hlk]
-  have hD : ({i} : Finset ι) ⊆ positiveAgents v A := by
-    rw [singleton_subset_iff, mem_positiveAgents]
-    exact hi
-  have h := prod_le_of_isMaxNashWelfare hA hpos hD fun l hlS hl => by
-    rw [mem_singleton] at hl
-    have hlk : l ≠ k := by
-      rintro rfl
-      rw [mem_positiveAgents] at hlS
-      linarith
-    exact value_moveTo_other v A hU hl hlk
-  rw [prod_singleton, prod_singleton, value_moveTo_self v A hik hU] at h
-  linarith
+  have h := prod_le_of_isMaxNashWelfare hA
+    (positiveAgents_moveTo hv hik hU hi (iff_of_false (by linarith) hk.not_gt)) (D := {i})
+    (by simpa [mem_positiveAgents] using hi) fun l hlS hl => by
+      have hlk : l ≠ k := fun h => hk.not_gt (h ▸ (mem_positiveAgents v A l).1 hlS)
+      simp [value_moveTo v hU, hlk, notMem_singleton.1 hl]
+  simpa [value_moveTo v hU, hik] using h
 
 -- At a maximum Nash welfare allocation, moving goods `U` of agent `k` to an agent `i` with no
 -- positive value cannot make `i` positive while `k`, if positive, stays positive.
@@ -277,24 +190,16 @@ private theorem false_of_moveTo {v : ι → γ → ℝ} {A : γ → ι} (hA : Is
   classical
   have hsub : insert i (positiveAgents v A) ⊆ positiveAgents v (moveTo A U i) := by
     intro l hl
-    rw [mem_insert] at hl
-    rw [mem_positiveAgents]
-    rcases hl with hl | hl
-    · rw [hl, value_moveTo_self v A hik hU]
-      exact hiU
+    rw [mem_positiveAgents, value_moveTo v hU]
+    rcases mem_insert.1 hl with rfl | hl
+    · simpa [hik] using hiU
     · rw [mem_positiveAgents] at hl
+      have hli : l ≠ i := by rintro rfl; linarith
       by_cases hlk : l = k
-      · rw [hlk] at hl ⊢
-        rw [value_moveTo_owner v A hik hU]
-        exact hk hl
-      · have hli : l ≠ i := by
-          rintro rfl
-          linarith
-        rw [value_moveTo_other v A hU hli hlk]
-        exact hl
-  have hni : i ∉ positiveAgents v A := by
-    rw [mem_positiveAgents]
-    linarith
+      · subst hlk
+        simpa [hli] using hk hl
+      · simpa [hli, hlk] using hl
+  have hni : i ∉ positiveAgents v A := by simpa [mem_positiveAgents] using hi
   have hcard := card_le_card hsub
   rw [card_insert_of_notMem hni] at hcard
   have := (hA (moveTo A U i)).1
@@ -400,22 +305,18 @@ private theorem maximinShare_nonpos_of_isMaxNashWelfare [Nonempty ι] {v : ι �
   have hkj : h k ∈ bundle A (A (h k)) := (mem_bundle_iff_eq A _ _).mpr rfl
   have hk'j : h k' ∈ bundle A (A (h k)) := (mem_bundle_iff_eq A _ _).mpr hAk.symm
   have htwo : v (A (h k)) (h k) + v (A (h k)) (h k') ≤ value v A (A (h k)) := by
-    have hsub : ({h k, h k'} : Finset γ) ⊆ bundle A (A (h k)) := by
-      intro x hx
-      rw [mem_insert, mem_singleton] at hx
-      rcases hx with hx | hx <;> rw [hx] <;> assumption
-    have := sum_le_sum_of_subset_of_nonneg hsub fun x _ _ => hv (A (h k)) x
+    have := sum_le_sum_of_subset_of_nonneg (insert_subset hkj (singleton_subset_iff.2 hk'j))
+      fun x _ _ => hv (A (h k)) x
     rwa [sum_pair hhne] at this
   have hij : i ≠ A (h k) := fun hEq => hni (hEq ▸ (mem_positiveAgents v A _).mpr hj)
-  rcases lt_or_ge 0 (value v A (A (h k)) - v (A (h k)) (h k)) with hpos | hpos
-  · exact false_of_moveTo hA hij (singleton_subset_iff.mpr hkj) hi
-      (by rw [bundleValue_singleton]; linarith [hhpos k])
-      fun _ => by rw [bundleValue_singleton]; exact hpos
-  · have hpos' : 0 < value v A (A (h k)) - v (A (h k)) (h k') := by
-      linarith [hv (A (h k)) (h k)]
-    exact false_of_moveTo hA hij (singleton_subset_iff.mpr hk'j) hi
-      (by rw [bundleValue_singleton]; linarith [hhpos k'])
-      fun _ => by rw [bundleValue_singleton]; exact hpos'
+  -- moving one of the two goods to `i` keeps their owner positive
+  obtain ⟨x, hx, hix, hpos⟩ : ∃ x ∈ bundle A (A (h k)), 0 < v i x ∧
+      0 < value v A (A (h k)) - v (A (h k)) x := by
+    rcases lt_or_ge 0 (value v A (A (h k)) - v (A (h k)) (h k)) with hpos | hpos
+    · exact ⟨_, hkj, hhpos k, hpos⟩
+    · exact ⟨_, hk'j, hhpos k', by linarith [hv (A (h k)) (h k)]⟩
+  exact false_of_moveTo hA hij (singleton_subset_iff.mpr hx) hi
+    (by rw [bundleValue_singleton]; linarith) fun _ => by rwa [bundleValue_singleton]
 
 -- For a positive agent `i` with value `a` and maximin share `μ`, `μ² ≤ μ a + (n - 1) a²`.
 private theorem sq_maximinShare_le_of_isMaxNashWelfare [Nonempty ι] {v : ι → γ → ℝ}
@@ -435,17 +336,8 @@ private theorem sq_maximinShare_le_of_isMaxNashWelfare [Nonempty ι] {v : ι →
       unfold value bundleValue
       rw [h, sum_empty]
     linarith
-  have hmaxex : ∀ j, (bundle A j).Nonempty →
-      ∃ g ∈ bundle A j, ∀ g' ∈ bundle A j, v i g' ≤ v i g :=
-    fun j hj => exists_max_image _ _ hj
-  classical
-  let gstar : ι → γ := fun j =>
-    if hj : (bundle A j).Nonempty then Classical.choose (hmaxex j hj) else g0
-  have hgstar : ∀ j, (bundle A j).Nonempty →
-      gstar j ∈ bundle A j ∧ ∀ g' ∈ bundle A j, v i g' ≤ v i (gstar j) := by
-    intro j hj
-    simp only [gstar, hj, ↓reduceDIte]
-    exact Classical.choose_spec (hmaxex j hj)
+  have : Nonempty γ := ⟨g0⟩
+  choose! gstar hgstar using fun j (hj : (bundle A j).Nonempty) => exists_max_image _ (v i) hj
   set μ := maximinShare v i with hμdef
   set a := value v A i with hadef
   let J : Finset ι := univ.filter fun j => j ≠ i ∧ (bundle A j).Nonempty ∧ μ < v i (gstar j)
@@ -499,10 +391,8 @@ private theorem sq_maximinShare_le_of_isMaxNashWelfare [Nonempty ι] {v : ι →
       exact hkJ (by simp only [J, mem_filter, mem_univ, true_and]; exact ⟨hki, hne, not_le.mp hcon⟩)
     obtain ⟨hr, hyr⟩ := rest_le_of_isMaxNashWelfare hv hA (Ne.symm hki) hi hgk hmax
     have hsplit : bundleValue v i (bundle A k) =
-        v i (gstar k) + bundleValue v i ((bundle A k).erase (gstar k)) := by
-      have h := (sum_erase_eq_sub (f := fun g => v i g) hgk).symm
-      unfold bundleValue at h ⊢
-      linarith
+        v i (gstar k) + bundleValue v i ((bundle A k).erase (gstar k)) :=
+      (add_sum_erase _ (v i) hgk).symm
     have hbk := hb_le k
     rw [hsplit] at hbk
     have hy0 := hv i (gstar k)

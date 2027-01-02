@@ -2,7 +2,6 @@
 
 ## Strict preference orders
 
-- [Strict preference orders for the Gibbard–Satterthwaite theorem](strict-total-order.md)
 
 ## Basic properties of strict total orders
 

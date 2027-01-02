@@ -25,6 +25,14 @@ and $p(1-p)K^2$. Consequently unbiasedness under a wrong working probability is 
 minimum variance over all working means. The two mean errors may cancel: neither mean needs to be
 correct individually.
 
+The Lean statement is about finite sums, but the responses need not have finite support. If the
+response in each arm has any law with finite second moment, the same identities hold with
+expectations in place of the sums. The estimator's conditional means under the two assignments
+differ by $K$. So, by the law of total variance, its variance is the sum of the within-arm noise
+terms and $p(1-p)K^2$, and its bias is $(p-h)K$. For $p\neq h$, unbiasedness and minimum variance
+over all working means are both equivalent to $K=0$. Finite second moments are needed for this: if
+the variance is infinite, it is so for all working means, and its minimum singles out none of them.
+
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise III.28, p. 337 (importance sampling).
 Proved here: the augmented contrast identities and the cancellation criterion.

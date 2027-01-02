@@ -153,7 +153,7 @@ private theorem finrank_ker_inc_transpose_le_one (hG : G.Connected) :
 /- The unoriented incidence matrix of a connected graph has rank at least `|V| - 1`. -/
 private theorem rank_inc_ge (hG : G.Connected) : Fintype.card V - 1 ≤ (M G).rank := by
   have h := LinearMap.finrank_range_add_finrank_ker (M G)ᵀ.mulVecLin
-  rw [← Matrix.rank, Matrix.rank_transpose, Module.finrank_pi] at h
+  rw [Matrix.finrank_range_mulVecLin, Matrix.rank_transpose, Module.finrank_pi] at h
   have := finrank_ker_inc_transpose_le_one hG
   omega
 
@@ -163,7 +163,7 @@ private theorem finrank_ker_inc_le_one (hG : G.Connected)
     (hcard : Fintype.card G.edgeSet = Fintype.card V) :
     Module.finrank ℝ (LinearMap.ker (M G).mulVecLin) ≤ 1 := by
   have h := LinearMap.finrank_range_add_finrank_ker (M G).mulVecLin
-  rw [← Matrix.rank, Module.finrank_pi, hcard] at h
+  rw [Matrix.finrank_range_mulVecLin, Module.finrank_pi, hcard] at h
   have := rank_inc_ge hG
   omega
 

@@ -168,6 +168,7 @@ private lemma build_test (hI : I.Acyclic) {B : C} {n : ℤ} (t : Ind.yoneda.obj 
   let A := (Ind.yoneda.mapHomologicalComplex (.up ℤ)).obj L
   let f : A ⟶ I := CochainComplex.ofHom (fun i => (S i).a) (by
     intro i
+    symm
     change _ = Ind.yoneda.map (L.d i (i + 1)) ≫ _
     rw [hd]
     exact hcomm i)

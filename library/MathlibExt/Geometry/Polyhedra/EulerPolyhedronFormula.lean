@@ -659,7 +659,12 @@ private theorem support_not_span {C : Set X} {p : X} (g : StrongDual ℝ X) (c :
 /-- Let `C, D` be convex two-dimensional boundary pieces of a convex body in three dimensions.
 Suppose they meet at `x` and their intersection lies in an affine subspace of dimension at most
 one. A linear functional takes the same value at the interior apex and throughout `C ∩ D`, is
-bounded above by that value on `C`, and is strictly smaller somewhere on `C`. -/
+bounded above by that value on `C`, and is strictly smaller somewhere on `C`.
+
+The functional that the proof constructs separates the two pieces, even if they are coplanar: it is
+also at least that value on `D`, and strictly greater somewhere on `D`. Otherwise it would be
+constant on the pyramid with apex `p` and base `D`, which has interior points. The statement
+records only the part on `C`. -/
 private theorem common_proper_support [FiniteDimensional ℝ X] (hd : Module.finrank ℝ X = 3)
     {P C D : Set X} (hP : Convex ℝ P) (hC : Convex ℝ C) (hD : Convex ℝ D)
     {p x : X} (hp : p ∈ interior P) (hx : x ∈ C ∩ D)

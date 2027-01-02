@@ -13,9 +13,11 @@ public import CSLibExt.Languages.SessionTypes.Endpoint.TypingTransport
 /-!
 # Syntax-directed typing transport under collision-free name maps
 
-The final transport theorem uses structural induction on typing. The private
-constructor lemmas receive only their induction hypotheses, not a stored
-preservation oracle.
+The transport theorem takes a name map that sends names closed at the source
+depth to names closed at the target depth, and whose induced key map is
+injective on the owned keys. The proof is by structural induction on typing:
+each case reapplies the same rule to the renamed context, and the rule's typing
+premises, if any, come from the induction hypotheses.
 -/
 
 @[expose] public section
@@ -23,151 +25,6 @@ preservation oracle.
 namespace Cslib.SessionTypes.Endpoint
 
 open PiCalculus
-
-/-- An injectivity hypothesis on the keys of `Δ.insert e c` restricts to the
-key `e` together with the keys of `Δ`. -/
-private theorem injOn_of_insert {g : Key → Key} {Δ : Context} {e : Key} {c : Capability}
-    (hi : Set.InjOn g {d | d ∈ Δ.insert e c}) : Set.InjOn g {d | d = e ∨ d ∈ Δ} :=
-  hi.mono fun _ => Finmap.mem_insert.mpr
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem rename_outName {n m : Nat} {Δ : Context} {e : Key}
-    {c : Capability} {b : Name} {s : Protocol} {p : Proc} {f : Name → Name}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendName s)
-    (ha : e.name.ClosedAt n) (hb : b.ClosedAt n)
-    (hscope : ∀ a, a.ClosedAt n → (f a).ClosedAt m)
-    (hf : Set.InjOn (Key.mapName f) {d | d ∈ Δ})
-    (hi : Set.InjOn (Key.mapName f) {d | d ∈ Δ.insert e ⟨c.rank, s⟩})
-    (hp : HasType m (Context.rekey (Key.mapName f) (Δ.insert e ⟨c.rank, s⟩) hi)
-      (mapProc f p)) :
-    HasType m (Context.rekey (Key.mapName f) Δ hf)
-      (mapProc f (.out e.name b p)) := by
-  apply HasType.outName (e := Key.mapName f e) (c := c) (s := s)
-  · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
-  · exact hs
-  · exact hscope e.name ha
-  · exact hscope b hb
-  · rw [← Context.rekey_insert hf hi (injOn_of_insert hi)]
-    exact hp
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem rename_inpName {n m : Nat} {Δ : Context} {e : Key}
-    {c : Capability} {s : Protocol} {p : Proc} {f : Name → Name}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvName s)
-    (ha : e.name.ClosedAt n)
-    (hscope : ∀ a, a.ClosedAt n → (f a).ClosedAt m)
-    (hf : Set.InjOn (Key.mapName f) {d | d ∈ Δ})
-    (hi : Set.InjOn (Key.mapName f) {d | d ∈ Δ.insert e ⟨c.rank, s⟩})
-    (hu : Set.InjOn (Key.mapName (under f))
-      {d | d ∈ Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)})
-    (hp : HasType (m + 1)
-      (Context.rekey (Key.mapName (under f))
-        (Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)) hu) (mapProc (under f) p)) :
-    HasType m (Context.rekey (Key.mapName f) Δ hf)
-      (mapProc f (.inp e.name p)) := by
-  apply HasType.inpName (e := Key.mapName f e) (c := c) (s := s)
-  · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
-  · exact hs
-  · exact hscope e.name ha
-  · rw [← Context.rekey_insert hf hi (injOn_of_insert hi),
-      ← Context.rekey_under_lift hi hu]
-    exact hp
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem rename_outEndpoint {n m k : Nat} {Δ : Context} {e d : Key}
-    {c : Capability} {t s : Protocol} {p : Proc} {f : Name → Name}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .sendEndpoint d.role k t s)
-    (hd : Δ.lookup d = some ⟨k, t⟩) (hne : e ≠ d)
-    (ha : e.name.ClosedAt n) (hb : d.name.ClosedAt n)
-    (hscope : ∀ a, a.ClosedAt n → (f a).ClosedAt m)
-    (hf : Set.InjOn (Key.mapName f) {a | a ∈ Δ})
-    (hE : Set.InjOn (Key.mapName f) {a | a ∈ Δ.erase d})
-    (hi : Set.InjOn (Key.mapName f) {a | a ∈ (Δ.erase d).insert e ⟨c.rank, s⟩})
-    (hp : HasType m
-      (Context.rekey (Key.mapName f) ((Δ.erase d).insert e ⟨c.rank, s⟩) hi)
-      (mapProc f p)) :
-    HasType m (Context.rekey (Key.mapName f) Δ hf)
-      (mapProc f (.out e.name d.name p)) := by
-  have hm := Finmap.mem_of_lookup_eq_some hd
-  apply HasType.outEndpoint (e := Key.mapName f e) (d := Key.mapName f d)
-    (c := c) (k := k) (t := t) (s := s)
-  · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
-  · exact hs
-  · exact Context.lookup_rekey.mpr ⟨d, hd, rfl⟩
-  · intro he
-    exact hne (hf (Finmap.mem_of_lookup_eq_some hc) hm he)
-  · exact hscope e.name ha
-  · exact hscope d.name hb
-  · rw [← Context.rekey_erase hm hf hE,
-      ← Context.rekey_insert hE hi (injOn_of_insert hi)]
-    exact hp
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem rename_inpEndpoint {n m k : Nat} {Δ : Context} {e : Key}
-    {c : Capability} {r : Role} {t s : Protocol} {p : Proc} {f : Name → Name}
-    (hc : Δ.lookup e = some c) (hs : c.protocol.unfold = .recvEndpoint r k t s)
-    (ha : e.name.ClosedAt n)
-    (hscope : ∀ a, a.ClosedAt n → (f a).ClosedAt m)
-    (hf : Set.InjOn (Key.mapName f) {a | a ∈ Δ})
-    (hi : Set.InjOn (Key.mapName f) {a | a ∈ Δ.insert e ⟨c.rank, s⟩})
-    (hu : Set.InjOn (Key.mapName (under f))
-      {a | a ∈ Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)})
-    (hR : Set.InjOn (Key.mapName (under f))
-      {a | a ∈ (Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert ⟨.var 0, r⟩ ⟨k, t⟩})
-    (hp : HasType (m + 1) (Context.rekey (Key.mapName (under f))
-      ((Context.lift 0 (Δ.insert e ⟨c.rank, s⟩)).insert ⟨.var 0, r⟩ ⟨k, t⟩) hR)
-      (mapProc (under f) p)) :
-    HasType m (Context.rekey (Key.mapName f) Δ hf)
-      (mapProc f (.inp e.name p)) := by
-  apply HasType.inpEndpoint (e := Key.mapName f e) (c := c) (r := r)
-    (k := k) (t := t) (s := s)
-  · exact Context.lookup_rekey.mpr ⟨e, hc, rfl⟩
-  · exact hs
-  · exact hscope e.name ha
-  · rw [← Context.rekey_insert hf hi (injOn_of_insert hi),
-      ← Context.rekey_under_lift hi hu]
-    have heq := Context.rekey_insert hu hR (injOn_of_insert hR)
-    have hfix : Key.mapName (under f) (⟨.var 0, r⟩ : Key) = ⟨.var 0, r⟩ := rfl
-    rw [hfix] at heq
-    rw [← heq]
-    exact hp
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem rename_par {m : Nat} {Δ Θ : Context} {p q : Proc} {f : Name → Name}
-    (hd : Finmap.Disjoint Δ Θ)
-    (hf : Set.InjOn (Key.mapName f) {e | e ∈ Δ})
-    (hg : Set.InjOn (Key.mapName f) {e | e ∈ Θ})
-    (hu : Set.InjOn (Key.mapName f) {e | e ∈ Δ ∪ Θ})
-    (hp : HasType m (Context.rekey (Key.mapName f) Δ hf) (mapProc f p))
-    (hq : HasType m (Context.rekey (Key.mapName f) Θ hg) (mapProc f q)) :
-    HasType m (Context.rekey (Key.mapName f) (Δ ∪ Θ) hu) (mapProc f (.par p q)) := by
-  rw [Context.rekey_union hf hg hu hd]
-  apply HasType.par ?_ hp hq
-  apply Context.disjoint_rekey hf hg
-  · exact hu.mono fun _ => Finmap.mem_union.mpr
-  · exact hd
-
-private theorem rename_nu {m : Nat} {Δ : Context} {p : Proc}
-    {f : Name → Name} {c : Capability}
-    (hf : Set.InjOn (Key.mapName f) {e | e ∈ Δ})
-    (hu : Set.InjOn (Key.mapName (under f)) {e | e ∈ Context.bind c Δ})
-    (hp : HasType (m + 1)
-      (Context.rekey (Key.mapName (under f)) (Context.bind c Δ) hu)
-      (mapProc (under f) p)) :
-    HasType m (Context.rekey (Key.mapName f) Δ hf) (mapProc f (.nu p)) := by
-  apply HasType.nu (c := c)
-  rw [← Context.rekey_bind hf hu]
-  exact hp
-
-private theorem rename_nil {n m : Nat} {Δ : Context} {f : Name → Name}
-    (hc : Δ.Completed) (hs : ∀ e ∈ Δ, e.name.ClosedAt n)
-    (hscope : ∀ a, a.ClosedAt n → (f a).ClosedAt m)
-    (hf : Set.InjOn (Key.mapName f) {e | e ∈ Δ}) :
-    HasType m (Context.rekey (Key.mapName f) Δ hf) (mapProc f .nil) := by
-  apply HasType.nil (hc.rekey hf)
-  intro e he
-  obtain ⟨d, hd, rfl⟩ := Context.mem_rekey.mp he
-  exact hscope d.name (hs d hd)
 
 /-- Capture-safe rekeying transports all finite-process endpoint typing,
 including linear payloads and actual input/ν binders. Collision freedom is
@@ -177,39 +34,62 @@ theorem HasType.rename {n m : Nat} {Δ : Context} {p : Proc} {f : Name → Name}
     (hf : Set.InjOn (Key.mapName f) {e | e ∈ Δ}) :
     HasType m (Context.rekey (Key.mapName f) Δ hf) (mapProc f p) := by
   induction h generalizing m f with
-  | nil hc hs => exact rename_nil hc hs hscope hf
+  | nil hc hs =>
+    refine .nil (hc.rekey hf) fun e he => ?_
+    obtain ⟨d, hd, rfl⟩ := Context.mem_rekey.mp he
+    exact hscope d.name (hs d hd)
   | @outName n Δ e c b s p hc hs ha hb hp ih =>
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hf
       (Finmap.mem_of_lookup_eq_some hc)
-    exact rename_outName hc hs ha hb hscope hf hi (ih hscope hi)
+    refine .outName (e := Key.mapName f e) (Context.lookup_rekey.mpr ⟨e, hc, rfl⟩) hs
+      (hscope _ ha) (hscope _ hb) ?_
+    rw [← Context.rekey_insert hf hi (hi.mono fun _ => Finmap.mem_insert.mpr)]
+    exact ih hscope hi
   | @inpName n Δ e c s p hc hs ha hp ih =>
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hf
       (Finmap.mem_of_lookup_eq_some hc)
     have hu := Context.injOn_under_lift hi
-    exact rename_inpName hc hs ha hscope hf hi hu
-      (ih (fun _ h => under_scoped hscope h) hu)
+    refine .inpName (e := Key.mapName f e) (Context.lookup_rekey.mpr ⟨e, hc, rfl⟩) hs
+      (hscope _ ha) ?_
+    rw [← Context.rekey_insert hf hi (hi.mono fun _ => Finmap.mem_insert.mpr),
+      ← Context.rekey_under_lift hi hu]
+    exact ih (fun _ h => under_scoped hscope h) hu
   | @outEndpoint n Δ e d c k t s p hc hs hd hne ha hb hp ih =>
     have hE := Context.injOn_erase hf (e := d)
-    have hm : e ∈ Δ.erase d := Finmap.mem_erase.mpr
-      ⟨hne, Finmap.mem_of_lookup_eq_some hc⟩
-    have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hE hm
-    exact rename_outEndpoint hc hs hd hne ha hb hscope hf hE hi (ih hscope hi)
+    have hem := Finmap.mem_of_lookup_eq_some hc
+    have hm := Finmap.mem_of_lookup_eq_some hd
+    have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hE
+      (Finmap.mem_erase.mpr ⟨hne, hem⟩)
+    refine .outEndpoint (e := Key.mapName f e) (d := Key.mapName f d)
+      (Context.lookup_rekey.mpr ⟨e, hc, rfl⟩) hs (Context.lookup_rekey.mpr ⟨d, hd, rfl⟩)
+      (fun he => hne (hf hem hm he)) (hscope _ ha) (hscope _ hb) ?_
+    rw [← Context.rekey_erase hm hf hE,
+      ← Context.rekey_insert hE hi (hi.mono fun _ => Finmap.mem_insert.mpr)]
+    exact ih hscope hi
   | @inpEndpoint n Δ e c r k t s p hc hs ha hp ih =>
     have hi := Context.injOn_insert_owned (c := (⟨c.rank, s⟩ : Capability)) hf
       (Finmap.mem_of_lookup_eq_some hc)
     have hu := Context.injOn_under_lift hi
     have hR := Context.injOn_under_received hi r (⟨k, t⟩ : Capability)
-    exact rename_inpEndpoint hc hs ha hscope hf hi hu hR
-      (ih (fun _ h => under_scoped hscope h) hR)
+    refine .inpEndpoint (e := Key.mapName f e) (Context.lookup_rekey.mpr ⟨e, hc, rfl⟩) hs
+      (hscope _ ha) ?_
+    rw [← Context.rekey_insert hf hi (hi.mono fun _ => Finmap.mem_insert.mpr),
+      ← Context.rekey_under_lift hi hu]
+    exact Context.rekey_insert hu hR (hR.mono fun _ => Finmap.mem_insert.mpr) ▸
+      ih (fun _ h => under_scoped hscope h) hR
   | @par n Δ Θ p q hd hp hq ihp ihq =>
     have hΔ : Set.InjOn (Key.mapName f) {e | e ∈ Δ} :=
-      hf.mono fun _ h => Finmap.mem_union.mpr (Or.inl h)
+      hf.mono fun _ h => Finmap.mem_union.mpr (.inl h)
     have hΘ : Set.InjOn (Key.mapName f) {e | e ∈ Θ} :=
-      hf.mono fun _ h => Finmap.mem_union.mpr (Or.inr h)
-    exact rename_par hd hΔ hΘ hf (ihp hscope hΔ) (ihq hscope hΘ)
+      hf.mono fun _ h => Finmap.mem_union.mpr (.inr h)
+    rw [Context.rekey_union hΔ hΘ hf hd]
+    exact .par (Context.disjoint_rekey hΔ hΘ (hf.mono fun _ => Finmap.mem_union.mpr) hd)
+      (ihp hscope hΔ) (ihq hscope hΘ)
   | @nu n Δ c p hp ih =>
     have hu := Context.injOn_under_bind hf c
-    exact rename_nu hf hu (ih (fun _ h => under_scoped hscope h) hu)
+    refine .nu (c := c) ?_
+    rw [← Context.rekey_bind hf hu]
+    exact ih (fun _ h => under_scoped hscope h) hu
 
 /-- Any ambient binder lift transports full endpoint typing without
 changing protocols, roles or resource multiplicity. -/

@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Algorithms.Lean.Geometry.ChanConditionalHull
-import all Batteries.Data.List.Basic
-import all Cslib.Algorithms.Lean.Sort.Merge
+import Cslib.Algorithms.Lean.Query.Sort.Merge.Lemmas
+import MathlibExt.Data.List.ToChunksUniform
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -45,11 +45,20 @@ example : (scanBest offer (· < ·) [3, 7, 1, 2]).ret = some 1 ∧
 example : (scanBest offer (· < ·) [7, 7]).ret = none ∧
     (scanBest offer (· < ·) [7, 7]).time = 0 := by decide
 
+/-- For a list over a linear order, `mergeSort` makes as many comparisons as its query program makes
+queries when each query `a ≤ b` is answered by the order. -/
+private theorem time_mergeSort {α : Type} [LinearOrder α] (l : List α) :
+    (mergeSort l).time =
+      (Query.mergeSort l).countQueries (Query.LEQuery.oracleOf fun a b => decide (a ≤ b)) :=
+  (congrArg time (FreeM.isMonadHom_liftM (m := TimeM ℕ)
+    (fun q => ⟨Query.LEQuery.oracleOf (fun a b => decide (a ≤ b)) q, 1⟩)
+    |>.map_listMergeSortM l Query.LEQuery.ask)).symm
+
 -- Two points are sorted with one comparison and need no orientation test.
 example : (groupHull [(2, 2), (0, 0)]).ret = #[(0, 0), (2, 2)] ∧
     (groupHull [(2, 2), (0, 0)]).time = 1 := by
-  norm_num [groupHull, List.mergeSortM, List.mergeM, Prod.Lex.toLex_le_toLex, convexHull,
-    lowerHull, upperHull, chainScan, popNonLeft]
+  norm_num [groupHull, time_mergeSort, List.split, List.mergeSort_eq_insertionSort,
+    Prod.Lex.toLex_le_toLex, convexHull, lowerHull, upperHull, chainScan, popNonLeft]
 
 /-- Three group hulls: a diagonal of a square, the other diagonal, and a single point. -/
 private noncomputable def hulls : Fin 3 → Array (ℝ × ℝ)
@@ -84,17 +93,21 @@ private noncomputable abbrev square : List (ℝ × ℝ) := [(2, 2), (0, 0), (2, 
 
 private theorem conditionalHull_triangle (S : TangentSearches) :
     (conditionalHull S triangle 4).ret = some [(0, 0), (4, 0), (0, 4)] := by
+  have hc : triangle.toChunks 4 = [triangle] :=
+    List.toChunks_flatMap_of_const_length (by norm_num) id [triangle] (by simp)
   have h : ((triangle.toChunks 4).mapM groupHull).ret = [#[(0, 0), (4, 0), (0, 4)]] := by
-    norm_num [triangle, List.toChunks, List.toChunks.go, groupHull, List.mergeSortM, List.mergeM,
-      Prod.Lex.toLex_le_toLex, convexHull, lowerHull, upperHull, chainScan, popNonLeft, cross]
+    norm_num [hc, groupHull, List.mergeSort_eq_insertionSort, Prod.Lex.toLex_le_toLex, convexHull,
+      lowerHull, upperHull, chainScan, popNonLeft, cross]
   rw [conditionalHull, ret_bind, h]
   rfl
 
 private theorem conditionalHull_square (S : TangentSearches) :
     (conditionalHull S square 4).ret = some [(0, 0), (2, 0), (2, 2), (0, 2)] := by
+  have hc : square.toChunks 4 = [square] :=
+    List.toChunks_flatMap_of_const_length (by norm_num) id [square] (by simp)
   have h : ((square.toChunks 4).mapM groupHull).ret = [#[(0, 0), (2, 0), (2, 2), (0, 2)]] := by
-    norm_num [square, List.toChunks, List.toChunks.go, groupHull, List.mergeSortM, List.mergeM,
-      Prod.Lex.toLex_le_toLex, convexHull, lowerHull, upperHull, chainScan, popNonLeft, cross]
+    norm_num [hc, groupHull, List.mergeSort_eq_insertionSort, Prod.Lex.toLex_le_toLex, convexHull,
+      lowerHull, upperHull, chainScan, popNonLeft, cross]
   rw [conditionalHull, ret_bind, h]
   rfl
 

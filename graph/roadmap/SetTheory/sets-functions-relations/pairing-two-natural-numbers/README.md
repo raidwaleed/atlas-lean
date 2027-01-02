@@ -12,4 +12,4 @@ The maximum coordinate determines a square-shaped layer; the remaining coordinat
 
 ## In Mathlib
 
-- [Transferring pairing to a type equipped with a bijection to the naturals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Equiv/Nat.lean#L58 "Equiv.prodEquivOfEquivNat").
+- [Transferring pairing to a type equipped with a bijection to the naturals](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Equiv/Nat.lean#L58 "Equiv.prodEquivOfEquivNat").

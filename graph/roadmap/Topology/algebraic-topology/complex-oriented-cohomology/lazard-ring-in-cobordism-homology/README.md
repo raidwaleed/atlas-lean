@@ -14,8 +14,8 @@ There are two natural coordinates on the same line bundles: one from ordinary co
 
 ## In Mathlib
 
-- [Gcd of the interior binomial coefficients in a prime-power row](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Choose/Lucas.lean#L203 "Choose.gcd_choose_eq_minFac_of_isPrimePow")
-- [Gcd of the interior binomial coefficients in a non-prime-power row of index greater than one](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Choose/Lucas.lean#L216 "Choose.gcd_choose_eq_one_of_not_isPrimePow")
+- [Gcd of the interior binomial coefficients in a prime-power row](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Choose/Lucas.lean#L206 "Choose.gcd_choose_eq_minFac_of_isPrimePow")
+- [Gcd of the interior binomial coefficients in a non-prime-power row of index greater than one](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Choose/Lucas.lean#L219 "Choose.gcd_choose_eq_one_of_not_isPrimePow")
 
 ## Sources
 

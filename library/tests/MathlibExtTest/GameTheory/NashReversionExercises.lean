@@ -501,6 +501,7 @@ theorem e132_six_outcome_device :
         (if prof D cL = prof x y then 1 / 2 else 0) := by
     intro x y
     simp [lot6, StdSimplex.duple, Finsupp.single_apply]
+    simp [eq_comm]
   have t1 : targetPayoff g2 lot6 id false = 9 / 2 := by
     rw [targetPayoff, sum_prof]
     simp only [hw, prof_inj, Fin.sum_univ_two, Fin.sum_univ_three]

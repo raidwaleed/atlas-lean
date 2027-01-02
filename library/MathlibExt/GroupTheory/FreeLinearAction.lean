@@ -75,6 +75,7 @@ private theorem wt_ne (hz : z ≠ 0) (i : ZMod d) : wt z i ≠ 0 := by
 private theorem coeff_pt [NeZero d] (N : ℕ) (i j : ZMod d) :
     coeff N (pt N i) j = if i = j then 1 else 0 := by
   simp [coeff, pt, Finsupp.single_apply, (ZMod.val_injective d).eq_iff]
+  simp [eq_comm]
 
 private theorem coeff_dst [NeZero d] (hv : Below N v) (z : K) (i j : ZMod d) :
     coeff N (dst N z v i) j = if i + 1 = j then wt z i else 0 := by

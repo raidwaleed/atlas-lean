@@ -123,13 +123,13 @@ theorem exists_contCocycle [CompactSpace X] [QuasiSeparatedSpace X] (x : ProEtal
   have h := (hc.pullback g (pullback.fst g p) (pullback.snd g p) pullback.condition).eq_zero_iff
   refine h.trans ⟨?_, ?_⟩
   · rintro ⟨b, hb⟩
-    refine ⟨(down.{u} n : C(ULift.{u + 1} (ZMod n), ZMod n)).comp b, fun Z a b' hab ↦ ?_⟩
+    refine ⟨(down.{u} n).toContinuousMap.comp b, fun Z a b' hab ↦ ?_⟩
     exact congrArg (fun f : C(Z, ULift.{u + 1} (ZMod n)) ↦
-      (down.{u} n : C(ULift.{u + 1} (ZMod n), ZMod n)).comp f) (hb a b' hab)
+      (down.{u} n).toContinuousMap.comp f) (hb a b' hab)
   · rintro ⟨b, hb⟩
-    refine ⟨(up.{u} n : C(ZMod n, ULift.{u + 1} (ZMod n))).comp b, fun Z a b' hab ↦ ?_⟩
+    refine ⟨(up.{u} n).toContinuousMap.comp b, fun Z a b' hab ↦ ?_⟩
     exact congrArg (fun f : C(Z, ZMod n) ↦
-      (up.{u} n : C(ZMod n, ULift.{u + 1} (ZMod n))).comp f) (hb a b' hab)
+      (up.{u} n).toContinuousMap.comp f) (hb a b' hab)
 
 -- For every cocycle with values in `ℤ/n` for a weakly étale, surjective and quasi-compact morphism
 -- to a scheme `X` there is a class of the first pro-étale cohomology of `X` with coefficients in
@@ -142,9 +142,9 @@ theorem exists_of_contCocycle {W : Scheme.{u}} (p : W ⟶ X) [WeaklyEtale p] [Su
   refine ⟨x, fun {T} g h ↦ ?_⟩
   obtain ⟨b, hb⟩ := (hx.pullback g (pullback.fst g p) (pullback.snd g p)
     pullback.condition).eq_zero_iff.1 h
-  refine ⟨(down.{u} n : C(ULift.{u + 1} (ZMod n), ZMod n)).comp b, fun Z a b' hab ↦ ?_⟩
+  refine ⟨(down.{u} n).toContinuousMap.comp b, fun Z a b' hab ↦ ?_⟩
   exact congrArg (fun f : C(Z, ULift.{u + 1} (ZMod n)) ↦
-    (down.{u} n : C(ULift.{u + 1} (ZMod n), ZMod n)).comp f) (hb a b' hab)
+    (down.{u} n).toContinuousMap.comp f) (hb a b' hab)
 
 section Field
 

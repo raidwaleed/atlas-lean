@@ -43,7 +43,7 @@ example : ¬ ∀ S op, network.elements (network.update S op) =
   intro h
   have he := h {true} (.remove, true)
   change ({true} : Set Bool) \ {true} = insert true {true} at he
-  simp at he
+  simp [Set.empty_ne_singleton] at he
 
 example : network.update {true} (.add, true) = {true} ∧
     network.update ∅ (.remove, true) = ∅ := by

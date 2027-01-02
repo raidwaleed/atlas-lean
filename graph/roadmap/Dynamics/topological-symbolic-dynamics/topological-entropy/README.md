@@ -1,5 +1,9 @@
 # Topological entropy
 
+Mathematics Subject Classification (MSC2020): 37B40, 54C70.
+
+- [Topological entropy: core results](topological-entropy-core-results.md)
+- [Entropy of continuous maps: core results](entropy-of-continuous-maps-core-results.md)
 - [Topological entropy of a self-map of a compact space](topological-entropy.md)
 - [Topological entropy does not depend on the compatible uniformity](cover-entropy-eq-topological-entropy.md)
 - [Independent-line extensions preserve subshift entropy](independent-line-extensions-preserve-entropy.md)
@@ -49,3 +53,5 @@ The direction of time matters for finiteness. In exercise E.10.50 the map is a h
 Y. Benoist and F. Paulin, [*Systèmes dynamiques élémentaires*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=95), ENS course notes, 2010 PDF, §§10.1–10.3: covers, joins and metric counts, pp. 95–97; generators, Theorem 10.9 and the remark on ball covers, p. 98; Corollary 10.10, p. 99. [E.10.50](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_sysdyn.pdf#page=102) is on p. 102, with indications on pp. 103–104.
 
 E. M. Coven and M. Keane, [*Every compact metric space that supports a positively expansive homeomorphism is finite* (arXiv:math/0608257v1)](https://arxiv.org/pdf/math/0608257v1), *IMS Lecture Notes–Monograph Series* **48** (2006), pp. 304–305: positive expansivity and the theorem on p. 304; proof on p. 305.
+
+One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

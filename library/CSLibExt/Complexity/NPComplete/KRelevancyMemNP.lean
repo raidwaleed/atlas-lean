@@ -14,6 +14,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
 import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Indexes
 import MathlibExt.Analysis.Convex.LinearProgrammingDuality
 import MathlibExt.Analysis.Convex.RationalLinearFeasibilityBound
 import Mathlib.Data.Matrix.ColumnRowPartitioned

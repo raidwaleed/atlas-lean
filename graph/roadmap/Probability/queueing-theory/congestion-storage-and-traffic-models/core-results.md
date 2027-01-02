@@ -8,7 +8,7 @@ Mathematics Subject Classification (MSC2020): 60K30.
 
 - [Erlang's loss formula](../markovian-queues/erlang-loss-formula.md)
 - [Insensitivity of the Erlang loss formula](../infinite-server-and-loss-systems/insensitivity-of-the-erlang-loss-formula.md)
-- [Stationary product form for a closed queueing network](../product-form-networks/stationary-product-form-for-a-closed-queueing-network.md)
+- [Stationary product form for a closed queueing network](../closed-network-product-form/closed-network-product-form.md)
 
 ## Proof depends on
 

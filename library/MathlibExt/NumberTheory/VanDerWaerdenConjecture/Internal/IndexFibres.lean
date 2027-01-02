@@ -66,6 +66,37 @@ private lemma monic_two_eq {F : Type} [Field F] {q : F[X]} (hq : q.Monic) (hd : 
 private lemma monic_one_eq {F : Type} [Field F] {q : F[X]} (hq : q.Monic) (hd : q.natDegree = 1) :
     q = X + C (q.coeff 0) := hq.eq_X_add_C hd
 
+/-- Over a field, if `f = q ^ k * r` with `f` and `q` monic and `f` of degree `n`, then `r` is
+monic and `k * deg q + deg r = n`. -/
+private lemma monic_cofactor_pow {F : Type} [Field F] {f q r : F[X]} {k n : ℕ} (hf : f.Monic)
+    (hd : f.natDegree = n) (hq : q.Monic) (hr : f = q ^ k * r) :
+    r.Monic ∧ k * q.natDegree + r.natDegree = n := by
+  have hrm : r.Monic := (hq.pow k).of_mul_monic_left (hr ▸ hf)
+  exact ⟨hrm, by rw [← hd, hr, (hq.pow k).natDegree_mul hrm, natDegree_pow]⟩
+
+/-- The coefficients of degrees three and two of a quartic over a field, given written out. -/
+private lemma quartic_coeffs {F : Type} [Field F] {f : F[X]} {a₃ a₂ a₁ a₀ : F}
+    (h : f = X ^ 4 + C a₃ * X ^ 3 + C a₂ * X ^ 2 + C a₁ * X + C a₀) :
+    f.coeff 3 = a₃ ∧ f.coeff 2 = a₂ := by
+  subst h
+  constructor <;> simp [coeff_X_pow]
+
+/-- The coefficients of degrees four, three and two of a quintic over a field, given written
+out. -/
+private lemma quintic_coeffs {F : Type} [Field F] {f : F[X]} {a₄ a₃ a₂ a₁ a₀ : F}
+    (h : f = X ^ 5 + C a₄ * X ^ 4 + C a₃ * X ^ 3 + C a₂ * X ^ 2 + C a₁ * X + C a₀) :
+    f.coeff 4 = a₄ ∧ f.coeff 3 = a₃ ∧ f.coeff 2 = a₂ := by
+  subst h
+  refine ⟨?_, ?_, ?_⟩ <;> simp [coeff_X_pow]
+
+/-- Under any map, the image of the set of roots of a polynomial of degree at most `d` over a field
+has at most `d` elements. -/
+private lemma ncard_image_roots_le {F α : Type} [Field F] [DecidableEq F] (m : F → α) {P : F[X]}
+    {d : ℕ} (hP : P.natDegree ≤ d) : (m '' (P.roots.toFinset : Set F)).ncard ≤ d := by
+  refine (Set.ncard_image_le (Finset.finite_toSet _)).trans ?_
+  rw [Set.ncard_coe_finset]
+  exact (Multiset.toFinset_card_le _).trans ((card_roots' P).trans hP)
+
 /-- Over a field of characteristic neither 2 nor 3, a monic singular quartic of trace zero is
 determined, up to three choices, by its coefficient of degree two. -/
 lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
@@ -76,13 +107,9 @@ lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
   let fA : F[X] := (X ^ 2 + C (t 2 / 2)) ^ 2
   let fB : F → F[X] := fun a ↦ (X + C a) ^ 3 * (X + C (-3 * a))
   let P : F[X] := C 6 * X ^ 2 + C (t 2)
-  have h6 : (6 : F) ≠ 0 := by
-    have : (6 : F) = 2 * 3 := by norm_num
-    rw [this]; exact mul_ne_zero h2 h3
-  have hP0 : P ≠ 0 := by
-    intro h
-    have := congrArg (fun g : F[X] ↦ g.coeff 2) h
-    exact h6 (by simpa [P, coeff_X_pow] using this)
+  have h6 : (6 : F) ≠ 0 := (by norm_num : (2 * 3 : F) = 6) ▸ mul_ne_zero h2 h3
+  have hP0 : P ≠ 0 := fun h ↦
+    h6 (by simpa [P, coeff_X_pow] using congrArg (fun g : F[X] ↦ g.coeff 2) h)
   have hsub : singular 4 F ∩ topFibre F 4 2 t ⊆
       {fA} ∪ fB '' (P.roots.toFinset : Set F) := by
     rintro f ⟨⟨hf, hd, q, hq, hcase⟩, ⟨-, -, h3c, htop⟩⟩
@@ -90,9 +117,7 @@ lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
     have h3c' : f.coeff 3 = 0 := h3c
     rcases hcase with ⟨hq2, ⟨r, hr⟩⟩ | ⟨hq1, ⟨r, hr⟩⟩
     · -- f = q ^ 2 * r with q of degree two
-      have hrm : r.Monic := (hq.pow 2).of_mul_monic_left (hr ▸ hf)
-      have hdeg : 2 * q.natDegree + r.natDegree = 4 := by
-        rw [← hd, hr, (hq.pow 2).natDegree_mul hrm, natDegree_pow]
+      obtain ⟨hrm, hdeg⟩ := monic_cofactor_pow hf hd hq hr
       have hqd : q.natDegree = 2 := by omega
       have hrd : r.natDegree = 0 := by omega
       have hr1 : r = 1 := eq_one_of_monic_natDegree_zero hrm hrd
@@ -104,16 +129,9 @@ lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
         rw [hr, hr1, mul_one, hqe]
         simp only [map_add, map_mul, map_pow, map_ofNat]
         ring
-      have ha : a = 0 := by
-        have := h3c'; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        exact this.resolve_left h2
-      have e2 : a ^ 2 + 2 * b = t 2 := by
-        have := h2c; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
+      obtain ⟨c3, c2⟩ := quartic_coeffs hfe
+      have ha : a = 0 := (mul_eq_zero.mp (c3.symm.trans h3c')).resolve_left h2
+      have e2 : a ^ 2 + 2 * b = t 2 := c2.symm.trans h2c
       have hb : b = t 2 / 2 := by
         rw [ha] at e2
         field_simp
@@ -122,9 +140,7 @@ lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
       rw [Set.mem_singleton_iff, hr, hr1, mul_one, hqe, ha, hb]
       simp [fA]
     · -- f = q ^ 3 * r with q of degree one
-      have hrm : r.Monic := (hq.pow 3).of_mul_monic_left (hr ▸ hf)
-      have hdeg : 3 * q.natDegree + r.natDegree = 4 := by
-        rw [← hd, hr, (hq.pow 3).natDegree_mul hrm, natDegree_pow]
+      obtain ⟨hrm, hdeg⟩ := monic_cofactor_pow hf hd hq hr
       have hrd : r.natDegree = 1 := by omega
       set a := q.coeff 0
       set e := r.coeff 0
@@ -135,16 +151,9 @@ lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
         rw [hr, hqe, hre]
         simp only [map_add, map_mul, map_pow, map_ofNat]
         ring
-      have e3 : 3 * a + e = 0 := by
-        have := h3c'; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
-      have e2 : 3 * a ^ 2 + 3 * a * e = t 2 := by
-        have := h2c; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
+      obtain ⟨c3, c2⟩ := quartic_coeffs hfe
+      have e3 : 3 * a + e = 0 := c3.symm.trans h3c'
+      have e2 : 3 * a ^ 2 + 3 * a * e = t 2 := c2.symm.trans h2c
       have he : e = -3 * a := by linear_combination e3
       right
       refine ⟨a, ?_, ?_⟩
@@ -154,20 +163,12 @@ lemma singular_fibre_four {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
         linear_combination (-1 : F) * e2
       · change (X + C a) ^ 3 * (X + C (-3 * a)) = f
         rw [hr, hqe, hre, he]
-  refine ⟨(Set.finite_singleton _).union ((Finset.finite_toSet _).image _) |>.subset hsub, ?_⟩
   have hfin : ({fA} ∪ fB '' (P.roots.toFinset : Set F)).Finite :=
     (Set.finite_singleton _).union ((Finset.finite_toSet _).image _)
-  refine (Set.ncard_le_ncard hsub hfin).trans ?_
+  refine ⟨hfin.subset hsub, (Set.ncard_le_ncard hsub hfin).trans ?_⟩
   refine (Set.ncard_union_le _ _).trans ?_
   rw [Set.ncard_singleton]
-  have h1 : (fB '' (P.roots.toFinset : Set F)).ncard ≤ 2 := by
-    refine (Set.ncard_image_le (Finset.finite_toSet _)).trans ?_
-    rw [Set.ncard_coe_finset]
-    refine (Multiset.toFinset_card_le _).trans ((card_roots' P).trans ?_)
-    have : P.natDegree ≤ 2 := by
-      simp only [P]
-      compute_degree!
-    exact this
+  have h1 := ncard_image_roots_le fB (P := P) (d := 2) (by simp only [P]; compute_degree!)
   omega
 
 /-- Over a field of characteristic neither 2 nor 5, a monic singular quintic of trace zero is
@@ -181,17 +182,11 @@ lemma singular_fibre_five {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
   let fB : F → F[X] := fun a ↦ (X + C a) ^ 3 * (X ^ 2 + C (-3 * a) * X + C (t 3 + 6 * a ^ 2))
   let PA : F[X] := C 5 * X ^ 3 + C (t 3) * X + C (t 2)
   let PB : F[X] := C 10 * X ^ 3 + C (3 * t 3) * X - C (t 2)
-  have h10 : (10 : F) ≠ 0 := by
-    have : (10 : F) = 2 * 5 := by norm_num
-    rw [this]; exact mul_ne_zero h2 h5
-  have hPA : PA ≠ 0 := by
-    intro h
-    have := congrArg (fun g : F[X] ↦ g.coeff 3) h
-    exact h5 (by simpa [PA, coeff_X_pow] using this)
-  have hPB : PB ≠ 0 := by
-    intro h
-    have := congrArg (fun g : F[X] ↦ g.coeff 3) h
-    exact h10 (by simpa [PB, coeff_X_pow] using this)
+  have h10 : (10 : F) ≠ 0 := (by norm_num : (2 * 5 : F) = 10) ▸ mul_ne_zero h2 h5
+  have hPA : PA ≠ 0 := fun h ↦
+    h5 (by simpa [PA, coeff_X_pow] using congrArg (fun g : F[X] ↦ g.coeff 3) h)
+  have hPB : PB ≠ 0 := fun h ↦
+    h10 (by simpa [PB, coeff_X_pow] using congrArg (fun g : F[X] ↦ g.coeff 3) h)
   have hsub : singular 5 F ∩ topFibre F 5 2 t ⊆
       fA '' (PA.roots.toFinset : Set F) ∪ fB '' (PB.roots.toFinset : Set F) := by
     rintro f ⟨⟨hf, hd, q, hq, hcase⟩, ⟨-, -, h4c, htop⟩⟩
@@ -199,9 +194,7 @@ lemma singular_fibre_five {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
     have h3c : f.coeff 3 = t 3 := htop 3 (by norm_num) (by norm_num)
     have h4c' : f.coeff 4 = 0 := h4c
     rcases hcase with ⟨hq2, ⟨r, hr⟩⟩ | ⟨hq1, ⟨r, hr⟩⟩
-    · have hrm : r.Monic := (hq.pow 2).of_mul_monic_left (hr ▸ hf)
-      have hdeg : 2 * q.natDegree + r.natDegree = 5 := by
-        rw [← hd, hr, (hq.pow 2).natDegree_mul hrm, natDegree_pow]
+    · obtain ⟨hrm, hdeg⟩ := monic_cofactor_pow hf hd hq hr
       have hqd : q.natDegree = 2 := by omega
       have hrd : r.natDegree = 1 := by omega
       set a := q.coeff 1
@@ -215,21 +208,10 @@ lemma singular_fibre_five {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
         rw [hr, hqe, hre]
         simp only [map_add, map_mul, map_pow, map_ofNat]
         ring
-      have e4 : 2 * a + e = 0 := by
-        have := h4c'; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
-      have e3 : a ^ 2 + 2 * b + 2 * a * e = t 3 := by
-        have := h3c; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
-      have e2 : 2 * a * b + a ^ 2 * e + 2 * b * e = t 2 := by
-        have := h2c; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
+      obtain ⟨c4, c3, c2⟩ := quintic_coeffs hfe
+      have e4 : 2 * a + e = 0 := c4.symm.trans h4c'
+      have e3 : a ^ 2 + 2 * b + 2 * a * e = t 3 := c3.symm.trans h3c
+      have e2 : 2 * a * b + a ^ 2 * e + 2 * b * e = t 2 := c2.symm.trans h2c
       have he : e = -2 * a := by linear_combination e4
       have hb : b = (t 3 + 3 * a ^ 2) / 2 := by
         rw [he] at e3
@@ -244,9 +226,7 @@ lemma singular_fibre_five {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
         linear_combination (-1 : F) * e2
       · change (X ^ 2 + C a * X + C ((t 3 + 3 * a ^ 2) / 2)) ^ 2 * (X + C (-2 * a)) = f
         rw [hr, hqe, hre, ← hb, ← he]
-    · have hrm : r.Monic := (hq.pow 3).of_mul_monic_left (hr ▸ hf)
-      have hdeg : 3 * q.natDegree + r.natDegree = 5 := by
-        rw [← hd, hr, (hq.pow 3).natDegree_mul hrm, natDegree_pow]
+    · obtain ⟨hrm, hdeg⟩ := monic_cofactor_pow hf hd hq hr
       have hrd : r.natDegree = 2 := by omega
       set a := q.coeff 0
       set b := r.coeff 1
@@ -259,21 +239,10 @@ lemma singular_fibre_five {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
         rw [hr, hqe, hre]
         simp only [map_add, map_mul, map_pow, map_ofNat]
         ring
-      have e4 : b + 3 * a = 0 := by
-        have := h4c'; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
-      have e3 : c + 3 * a * b + 3 * a ^ 2 = t 3 := by
-        have := h3c; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
-      have e2 : 3 * a * c + 3 * a ^ 2 * b + a ^ 3 = t 2 := by
-        have := h2c; rw [hfe] at this
-        simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-        norm_num at this
-        linear_combination this
+      obtain ⟨c4, c3, c2⟩ := quintic_coeffs hfe
+      have e4 : b + 3 * a = 0 := c4.symm.trans h4c'
+      have e3 : c + 3 * a * b + 3 * a ^ 2 = t 3 := c3.symm.trans h3c
+      have e2 : 3 * a * c + 3 * a ^ 2 * b + a ^ 3 = t 2 := c2.symm.trans h2c
       have hb : b = -3 * a := by linear_combination e4
       have hc : c = t 3 + 6 * a ^ 2 := by rw [hb] at e3; linear_combination e3
       right
@@ -288,18 +257,8 @@ lemma singular_fibre_five {F : Type} [Field F] (h2 : (2 : F) ≠ 0)
     ((Finset.finite_toSet _).image _).union ((Finset.finite_toSet _).image _)
   refine ⟨hfin.subset hsub, (Set.ncard_le_ncard hsub hfin).trans ?_⟩
   refine (Set.ncard_union_le _ _).trans ?_
-  have hA : (fA '' (PA.roots.toFinset : Set F)).ncard ≤ 3 := by
-    refine (Set.ncard_image_le (Finset.finite_toSet _)).trans ?_
-    rw [Set.ncard_coe_finset]
-    refine (Multiset.toFinset_card_le _).trans ((card_roots' PA).trans ?_)
-    simp only [PA]
-    compute_degree!
-  have hB : (fB '' (PB.roots.toFinset : Set F)).ncard ≤ 3 := by
-    refine (Set.ncard_image_le (Finset.finite_toSet _)).trans ?_
-    rw [Set.ncard_coe_finset]
-    refine (Multiset.toFinset_card_le _).trans ((card_roots' PB).trans ?_)
-    simp only [PB]
-    compute_degree!
+  have hA := ncard_image_roots_le fA (P := PA) (d := 3) (by simp only [PA]; compute_degree!)
+  have hB := ncard_image_roots_le fB (P := PB) (d := 3) (by simp only [PB]; compute_degree!)
   omega
 
 /-- For `n ≥ 3` and prime `ℓ > n`, a monic polynomial over `ZMod ℓ` of degree `n` with trace zero
@@ -373,48 +332,29 @@ lemma fibre_three_five {ℓ : ℕ} [hl : Fact ℓ.Prime] (hℓ : 5 < ℓ) (t : �
     (topFibre (ZMod ℓ) 5 3 t ∩ {f | 3 ≤ gi f}).ncard ≤ 5 := by
   classical
   let φ := algebraMap (ZMod ℓ) (Cl ℓ)
-  have hc : ∀ m : ℕ, 0 < m → m < ℓ → (m : Cl ℓ) ≠ 0 := by
-    intro m hm hml h
-    have h' : φ (m : ZMod ℓ) = 0 := by rw [map_natCast]; exact h
-    have h'' : (m : ZMod ℓ) = 0 := φ.injective (by rw [h', map_zero])
-    exact Nat.not_dvd_of_pos_of_lt hm hml ((CharP.cast_eq_zero_iff (ZMod ℓ) ℓ m).mp h'')
+  have hc : ∀ m : ℕ, 0 < m → m < ℓ → (m : Cl ℓ) ≠ 0 := fun m hm hml h ↦
+    Nat.not_dvd_of_pos_of_lt hm hml ((CharP.cast_eq_zero_iff (Cl ℓ) ℓ m).mp h)
   have h2 : (2 : Cl ℓ) ≠ 0 := by exact_mod_cast hc 2 (by norm_num) (by omega)
   have h5 : (5 : Cl ℓ) ≠ 0 := by exact_mod_cast hc 5 (by norm_num) (by omega)
-  have h10 : (10 : Cl ℓ) ≠ 0 := by
-    have : (10 : Cl ℓ) = 2 * 5 := by norm_num
-    rw [this]; exact mul_ne_zero h2 h5
-  have h15 : (15 : Cl ℓ) ≠ 0 := by
-    have h3 : (3 : Cl ℓ) ≠ 0 := by exact_mod_cast hc 3 (by norm_num) (by omega)
-    have : (15 : Cl ℓ) = 3 * 5 := by norm_num
-    rw [this]; exact mul_ne_zero h3 h5
+  have h10 : (10 : Cl ℓ) ≠ 0 := (by norm_num : (2 * 5 : Cl ℓ) = 10) ▸ mul_ne_zero h2 h5
+  have h3 : (3 : Cl ℓ) ≠ 0 := by exact_mod_cast hc 3 (by norm_num) (by omega)
+  have h15 : (15 : Cl ℓ) ≠ 0 := (by norm_num : (3 * 5 : Cl ℓ) = 15) ▸ mul_ne_zero h3 h5
   set τ : Cl ℓ := φ (t 3) with hτ
   let M1 : Cl ℓ → Multiset (Cl ℓ) := fun u ↦ 4 • {u} + {-4 * u}
   let M2 : Cl ℓ → Multiset (Cl ℓ) := fun u ↦ 3 • {u} + 2 • {-3 * u / 2}
   let P1 : (Cl ℓ)[X] := C 10 * X ^ 2 + C τ
   let P2 : (Cl ℓ)[X] := C 15 * X ^ 2 + C (4 * τ)
-  have hP1 : P1 ≠ 0 := by
-    intro h
-    have := congrArg (fun g : (Cl ℓ)[X] ↦ g.coeff 2) h
-    exact h10 (by simpa [P1, coeff_X_pow] using this)
-  have hP2 : P2 ≠ 0 := by
-    intro h
-    have := congrArg (fun g : (Cl ℓ)[X] ↦ g.coeff 2) h
-    exact h15 (by simpa [P2, coeff_X_pow] using this)
+  have hP1 : P1 ≠ 0 := fun h ↦
+    h10 (by simpa [P1, coeff_X_pow] using congrArg (fun g : (Cl ℓ)[X] ↦ g.coeff 2) h)
+  have hP2 : P2 ≠ 0 := fun h ↦
+    h15 (by simpa [P2, coeff_X_pow] using congrArg (fun g : (Cl ℓ)[X] ↦ g.coeff 2) h)
   let T : Set (Multiset (Cl ℓ)) := {5 • {0}} ∪ M1 '' (P1.roots.toFinset : Set (Cl ℓ)) ∪
     M2 '' (P2.roots.toFinset : Set (Cl ℓ))
   have hT : T.Finite := ((Set.finite_singleton _).union ((Finset.finite_toSet _).image _)).union
     ((Finset.finite_toSet _).image _)
   have hTc : T.ncard ≤ 5 := by
-    have h1 : (M1 '' (P1.roots.toFinset : Set (Cl ℓ))).ncard ≤ 2 := by
-      refine (Set.ncard_image_le (Finset.finite_toSet _)).trans ?_
-      rw [Set.ncard_coe_finset]
-      refine (Multiset.toFinset_card_le _).trans ((card_roots' P1).trans ?_)
-      simp only [P1]; compute_degree!
-    have h2' : (M2 '' (P2.roots.toFinset : Set (Cl ℓ))).ncard ≤ 2 := by
-      refine (Set.ncard_image_le (Finset.finite_toSet _)).trans ?_
-      rw [Set.ncard_coe_finset]
-      refine (Multiset.toFinset_card_le _).trans ((card_roots' P2).trans ?_)
-      simp only [P2]; compute_degree!
+    have h1 := ncard_image_roots_le M1 (P := P1) (d := 2) (by simp only [P1]; compute_degree!)
+    have h2' := ncard_image_roots_le M2 (P := P2) (d := 2) (by simp only [P2]; compute_degree!)
     refine (Set.ncard_union_le _ _).trans ?_
     have := (Set.ncard_union_le ({5 • {0}} : Set (Multiset (Cl ℓ)))
       (M1 '' (P1.roots.toFinset : Set (Cl ℓ))))
@@ -458,14 +398,8 @@ lemma fibre_three_five {ℓ : ℕ} [hl : Fact ℓ.Prime] (hℓ : 5 < ℓ) (t : �
       rw [Finset.sum_const, smul_eq_mul] at this
       omega
     obtain ⟨M', hM'⟩ : ∃ M', M = 3 • {u} + M' := by
-      refine ⟨M - 3 • {u}, ?_⟩
-      rw [add_tsub_cancel_of_le]
-      rw [Multiset.le_iff_count]
-      intro x
-      rw [Multiset.count_nsmul, Multiset.count_singleton]
-      split_ifs with h
-      · subst h; omega
-      · omega
+      rw [Multiset.nsmul_singleton]
+      exact Multiset.le_iff_exists_add.mp (Multiset.le_count_iff_replicate_le.mp hu)
     have hM'c : M'.card = 2 := by
       have := hMc; rw [hM', Multiset.card_add, Multiset.card_nsmul, Multiset.card_singleton] at this
       omega
@@ -491,16 +425,9 @@ lemma fibre_three_five {ℓ : ℕ} [hl : Fact ℓ.Prime] (hℓ : 5 < ℓ) (t : �
       · exact Or.inr (Or.inr (Or.inl ⟨hy, hz⟩))
       · refine Or.inr (Or.inr (Or.inr ⟨hy, hz, ?_⟩))
         by_contra hyz'
-        have hsub3 : ({u, y, z} : Finset (Cl ℓ)) ⊆ M.toFinset := by
-          intro x hx
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-          rcases hx with rfl | rfl | rfl <;> assumption
-        have hcard3 : ({u, y, z} : Finset (Cl ℓ)).card = 3 := by
-          rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-          · simpa using hyz'
-          · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-            exact ⟨Ne.symm hy, Ne.symm hz⟩
-        have := Finset.card_le_card hsub3
+        have := Finset.card_le_card (show ({u, y, z} : Finset (Cl ℓ)) ⊆ M.toFinset by
+          simp [Finset.insert_subset_iff, huM, hyM, hzM, -Multiset.mem_toFinset])
+        rw [Finset.card_eq_three.mpr ⟨u, y, z, Ne.symm hy, Ne.symm hz, hyz', rfl⟩] at this
         omega
     have hexp : f.map φ = X ^ 5 + C (-(y + z + 3 * u)) * X ^ 4 +
         C (y * z + 3 * u * (y + z) + 3 * u ^ 2) * X ^ 3 +
@@ -512,18 +439,22 @@ lemma fibre_three_five {ℓ : ℕ} [hl : Fact ℓ.Prime] (hℓ : 5 < ℓ) (t : �
         Multiset.map_cons, Multiset.prod_cons]
       simp only [map_add, map_mul, map_neg, map_pow, map_ofNat]
       ring
-    have e4 : -(y + z + 3 * u) = 0 := by
-      have := hc4; rw [hexp] at this
-      simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-      norm_num at this
-      linear_combination this
-    have e3 : y * z + 3 * u * (y + z) + 3 * u ^ 2 = τ := by
-      have := hc3; rw [hexp] at this
-      simp only [coeff_add, coeff_C_mul_X_pow, coeff_X_pow, coeff_C_mul_X, coeff_C] at this
-      norm_num at this
-      linear_combination this
+    obtain ⟨c4, c3, -⟩ := quintic_coeffs hexp
+    have e4 : -(y + z + 3 * u) = 0 := c4.symm.trans hc4
+    have e3 : y * z + 3 * u * (y + z) + 3 * u ^ 2 = τ := c3.symm.trans hc3
     have hpair : ∀ a b : Cl ℓ, ({a, b} : Multiset (Cl ℓ)) = {a} + {b} := by
       intro a b; rw [Multiset.insert_eq_cons, Multiset.singleton_add]
+    -- the case of four roots equal to `u`, with fifth root `x`
+    have four (x : Cl ℓ) (hx : M' = {u, x}) (h4 : x = -4 * u)
+        (h3 : u * x + 3 * u * (u + x) + 3 * u ^ 2 = τ) : M ∈ T := by
+      left; right
+      refine ⟨u, ?_, ?_⟩
+      · rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hP1]
+        simp only [P1, IsRoot, eval_add, eval_mul, eval_C, eval_pow, eval_X]
+        rw [h4] at h3
+        linear_combination (-1 : Cl ℓ) * h3
+      · change 4 • {u} + {-4 * u} = M
+        rw [hM', hx, hpair, ← add_assoc, ← succ_nsmul, h4]
     rcases shape with ⟨hy, hz⟩ | ⟨hy, hz⟩ | ⟨hy, hz⟩ | ⟨hy, hz, hyz'⟩
     · -- five equal roots
       rw [hy, hz] at e4
@@ -534,27 +465,12 @@ lemma fibre_three_five {ℓ : ℕ} [hl : Fact ℓ.Prime] (hℓ : 5 < ℓ) (t : �
       rw [Set.mem_singleton_iff, hM', hyz, hy, hz, hpair, hu0, ← add_assoc, ← succ_nsmul,
         ← succ_nsmul]
     · -- four equal roots
-      rw [hy] at e4 e3
-      have hz' : z = -4 * u := by linear_combination -e4
-      left; right
-      refine ⟨u, ?_, ?_⟩
-      · rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hP1]
-        simp only [P1, IsRoot, eval_add, eval_mul, eval_C, eval_pow, eval_X]
-        rw [hz'] at e3
-        linear_combination (-1 : Cl ℓ) * e3
-      · change 4 • {u} + {-4 * u} = M
-        rw [hM', hyz, hy, hpair, ← add_assoc, ← succ_nsmul, hz']
+      rw [hy] at e4 e3 hyz
+      exact four z hyz (by linear_combination -e4) e3
     · -- four equal roots, the other order
-      rw [hz] at e4 e3
-      have hy' : y = -4 * u := by linear_combination -e4
-      left; right
-      refine ⟨u, ?_, ?_⟩
-      · rw [Finset.mem_coe, Multiset.mem_toFinset, mem_roots hP1]
-        simp only [P1, IsRoot, eval_add, eval_mul, eval_C, eval_pow, eval_X]
-        rw [hy'] at e3
-        linear_combination (-1 : Cl ℓ) * e3
-      · change 4 • {u} + {-4 * u} = M
-        rw [hM', hyz, hz, Multiset.pair_comm, hpair, ← add_assoc, ← succ_nsmul, hy']
+      rw [hz] at e4 e3 hyz
+      exact four y (hyz.trans (Multiset.pair_comm _ _)) (by linear_combination -e4)
+        (by linear_combination e3)
     · -- three and two equal roots
       rw [← hyz'] at e4 e3
       have hy' : y = -3 * u / 2 := by
@@ -709,31 +625,12 @@ theorem box_index_count {n : ℕ} (B : ℕ → ℝ) (hB : ∀ i, 0 ≤ B i) (s :
           · exact hcong
         -- close by the floors
         have hlt : |((q.val.coeff j - q'.val.coeff j : ℤ) : ℝ)| < D j := by
-          have h1 := Int.floor_le (((q.val.coeff j : ℝ) + B j) / D j)
-          have h2 := Int.lt_floor_add_one (((q.val.coeff j : ℝ) + B j) / D j)
-          have h3 := Int.floor_le (((q'.val.coeff j : ℝ) + B j) / D j)
-          have h4 := Int.lt_floor_add_one (((q'.val.coeff j : ℝ) + B j) / D j)
-          rw [hfl] at h1 h2
-          have hDj := hD j
-          rw [abs_lt]
-          push_cast
-          constructor
-          · have h5 : -1 < ((q.val.coeff j : ℝ) + B j) / D j -
-              ((q'.val.coeff j : ℝ) + B j) / D j := by
-              linarith
-            rw [← sub_div, lt_div_iff₀ hDj] at h5
-            linarith
-          · have h5 : ((q.val.coeff j : ℝ) + B j) / D j - ((q'.val.coeff j : ℝ) + B j) / D j <
-              1 := by
-              linarith
-            rw [← sub_div, div_lt_iff₀ hDj] at h5
-            linarith
+          have h := Int.abs_sub_lt_one_of_floor_eq_floor hfl
+          rwa [← sub_div, add_sub_add_right_eq_sub, abs_div, abs_of_pos (hD j),
+            div_lt_one (hD j), ← Int.cast_sub] at h
         have hD' : ((∏ ℓ ∈ sf j, (ℓ : ℤ) : ℤ) : ℝ) = D j := by push_cast; rfl
         have hz := Int.eq_zero_of_abs_lt_dvd hdvd (by
-          have : ((|q.val.coeff j - q'.val.coeff j| : ℤ) : ℝ) <
-              ((∏ ℓ ∈ sf j, (ℓ : ℤ) : ℤ) : ℝ) := by
-            rw [hD']; push_cast; push_cast at hlt; exact hlt
-          exact_mod_cast this)
+          rw [← hD'] at hlt; exact_mod_cast hlt)
         linarith
     ext j
     rcases lt_or_ge j (n - 1) with hj | hj

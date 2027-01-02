@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 35M32.
 
 ## Depends on
 
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../../../Physics/fluid-mechanics/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../../../../Physics/fluid-mechanics/compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
 
 ## Proof depends on
 
@@ -30,9 +30,9 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Oblique shock waves](../../../../../Physics/fluid-mechanics/oblique-shock-waves/README.md)
-- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../../../Physics/fluid-mechanics/perfect-gas-ports/README.md)
-- [Thin-airfoil theory](../../../../../Physics/fluid-mechanics/thin-airfoil-theory/README.md)
+- [Oblique shock waves](../../../../../Physics/fluid-mechanics/compressible-flow/oblique-shock-waves/README.md)
+- [Compressible flow of a perfect gas: stagnation, nozzles and normal shocks](../../../../../Physics/fluid-mechanics/compressible-flow/perfect-gas-ports/README.md)
+- [Thin-airfoil theory](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/README.md)
 
 ## Sources
 

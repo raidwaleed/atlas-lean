@@ -405,10 +405,8 @@ theorem measurableSet_descLadderEpoch_eq (t : ℕ) :
     measurable_const).inter (Finset.measurableSet_biInter _ fun j hj => ?_))
   exact measurableSet_le measurable_const (measurable_past_sum (Finset.mem_Ioo.1 hj).2.le)
 
-theorem pastMeasurableSpace_mono : Monotone pastMeasurableSpace := fun _ t hst =>
-  iSup₂_le fun j hj => le_iSup₂ (f := fun j (_ : j ∈ Set.Iio t) =>
-    MeasurableSpace.comap (fun x : ℕ → ℝ => x j) inferInstance) j
-      (lt_of_lt_of_le (Set.mem_Iio.1 hj) hst)
+theorem pastMeasurableSpace_mono : Monotone pastMeasurableSpace := fun _ _ hst =>
+  biSup_mono fun _ hj => Set.Iio_subset_Iio hst hj
 
 open Classical in
 /-- `τ₋` is Mathlib's hitting time of `(-∞, 0)` after time `1` by the walk
@@ -431,35 +429,22 @@ theorem isStoppingTime_descLadderEpoch :
   simp_rw [descLadderEpoch_eq_hittingAfter]
   refine Adapted.isStoppingTime_hittingAfter (fun k => ?_) measurableSet_Iio
   refine (measurable_past_sum (Nat.le_succ k)).mono ?_ le_rfl
-  exact iSup₂_le fun j hj => le_iSup₂ (f := fun j (_ : j ≤ k) =>
-    MeasurableSpace.comap (fun x : ℕ → ℝ => x j) inferInstance) j
-      (Nat.lt_succ_iff.1 (Set.mem_Iio.1 hj))
+  exact biSup_mono fun _ hj => Nat.lt_succ_iff.1 hj
 
 theorem measurableSet_hasDescLadder : MeasurableSet {x : ℕ → ℝ | HasDescLadder x} := by
-  have : {x : ℕ → ℝ | HasDescLadder x} =
-      ⋃ k, {_x : ℕ → ℝ | 0 < k} ∩ {x | ∑ i ∈ range k, x i < 0} := by
-    ext x; simp [HasDescLadder]
-  rw [this]
+  simp only [HasDescLadder, Set.ofPred_exists, Set.ofPred_and]
   exact MeasurableSet.iUnion fun k => (MeasurableSet.const _).inter
     (measurableSet_lt (Finset.measurable_sum _ fun i _ => measurable_pi_apply i) measurable_const)
 
 theorem measurable_descLadderEpoch : Measurable descLadderEpoch := by
   refine measurable_to_countable' fun k => ?_
   rcases Nat.eq_zero_or_pos k with rfl | hk
-  · have : descLadderEpoch ⁻¹' {0} = {x | HasDescLadder x}ᶜ := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_compl_iff, Set.mem_ofPred_eq]
-      exact ⟨fun h0 h => (descLadderEpoch_pos h).ne' h0, descLadderEpoch_eq_zero⟩
-    rw [this]; exact measurableSet_hasDescLadder.compl
-  · have : descLadderEpoch ⁻¹' {k} = {x | HasDescLadder x ∧ descLadderEpoch x = k} := by
-      ext x
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_ofPred_eq]
-      refine ⟨fun h => ⟨?_, h⟩, fun h => h.2⟩
-      by_contra hn
-      rw [descLadderEpoch_eq_zero hn] at h
-      omega
-    rw [this]
-    exact pastMeasurableSpace_le k _ (measurableSet_descLadderEpoch_eq k)
+  · refine measurableSet_hasDescLadder.compl.congr (Set.ext fun x => ?_)
+    exact ⟨descLadderEpoch_eq_zero, fun h0 h => (descLadderEpoch_pos h).ne' h0⟩
+  · refine (pastMeasurableSpace_le k _ (measurableSet_descLadderEpoch_eq k)).congr ?_
+    refine Set.ext fun x => ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
+    by_contra hn
+    exact hk.ne ((descLadderEpoch_eq_zero hn).symm.trans h)
 
 theorem measurable_pathShift (t : ℕ) : Measurable (pathShift t) :=
   measurable_pi_iff.2 fun j => measurable_pi_apply (t + j)
@@ -467,14 +452,9 @@ theorem measurable_pathShift (t : ℕ) : Measurable (pathShift t) :=
 /-- A family `G k` of measurable maps evaluated at `k = τ₋ x` is measurable. -/
 theorem measurable_comp_descLadderEpoch {β : Type*} [MeasurableSpace β]
     {G : ℕ → (ℕ → ℝ) → β} (hG : ∀ k, Measurable (G k)) :
-    Measurable fun x => G (descLadderEpoch x) x := by
-  intro B hB
-  have : (fun x => G (descLadderEpoch x) x) ⁻¹' B =
-      ⋃ k, descLadderEpoch ⁻¹' {k} ∩ G k ⁻¹' B := by
-    ext x; simp
-  rw [this]
-  exact MeasurableSet.iUnion fun k =>
-    (measurable_descLadderEpoch (measurableSet_singleton k)).inter (hG k hB)
+    Measurable fun x => G (descLadderEpoch x) x :=
+  (measurable_from_prod_countable_right (f := Function.uncurry G) hG).comp
+    (measurable_descLadderEpoch.prodMk measurable_id)
 
 theorem measurable_iterLadder {β : Type*} [MeasurableSpace β] {φ : (ℕ → ℝ) → β}
     (hφ : Measurable φ) (i : ℕ) : Measurable (iterLadder φ i) := by
@@ -496,28 +476,12 @@ theorem measurable_excursionHeight (i : ℕ) : Measurable (excursionHeight i) :=
 theorem measurable_excursionLength (i : ℕ) : Measurable (excursionLength i) :=
   measurable_iterLadder measurable_descLadderEpoch i
 
-theorem measurable_ladderEpoch (k : ℕ) : Measurable (ladderEpoch k) := by
-  have : ladderEpoch k = fun x => ∑ i ∈ range k, excursionLength i x := rfl
-  rw [this]
-  exact Finset.measurable_sum _ fun i _ => measurable_excursionLength i
+theorem measurable_ladderEpoch (k : ℕ) : Measurable (ladderEpoch k) :=
+  Finset.measurable_sum (range k) fun i _ => measurable_excursionLength i
 
-theorem measurable_ladderCount (n : ℕ) : Measurable (ladderCount n) := by
-  refine measurable_to_countable' fun m => ?_
-  have : ladderCount n ⁻¹' {m} = {_x | m ≤ n} ∩ ({x | m ≠ 0 → ladderEpoch m x ≤ n} ∩
-      ⋂ k ∈ Finset.Ioc m n, {x | ¬ ladderEpoch k x ≤ n}) := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, ladderCount, Nat.findGreatest_eq_iff,
-      Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_iInter, Finset.mem_Ioc]
-    exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, fun k hk => c hk.1 hk.2⟩,
-      fun ⟨a, b, c⟩ => ⟨a, b, fun k h1 h2 => c k ⟨h1, h2⟩⟩⟩
-  rw [this]
-  refine (MeasurableSet.const _).inter (MeasurableSet.inter ?_
-    (Finset.measurableSet_biInter _ fun k _ =>
-      (measurable_ladderEpoch k (measurableSet_Iic (a := n))).compl))
-  by_cases hm : m = 0
-  · simp [hm]
-  · rw [show {x | m ≠ 0 → ladderEpoch m x ≤ n} = ladderEpoch m ⁻¹' Set.Iic n by ext; simp [hm]]
-    exact measurable_ladderEpoch m measurableSet_Iic
+theorem measurable_ladderCount (n : ℕ) : Measurable (ladderCount n) :=
+  measurable_findGreatest (p := fun x k => ladderEpoch k x ≤ n) (N := n) fun k _ =>
+    measurable_ladderEpoch k measurableSet_Iic
 
 /-! ## Strong Markov property at the ladder epoch on the canonical i.i.d. space -/
 
@@ -690,32 +654,20 @@ theorem mgf_half_lt_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsPr
     have : Real.exp (θ * Z ω) = Real.exp (θ / 2 * Z ω) ^ 2 := by
       rw [sq, ← Real.exp_add]; ring_nf
     rw [this]; ring
-  have hgi : Integrable g P := by
-    rw [hg]; exact ((integrable_const _).sub (hhalf.const_mul 2)).add hexp
-  have hgint : ∫ ω, g ω ∂P = 2 - 2 * mgf Z P (θ / 2) := by
-    have h1 : Integrable (fun ω => 1 - 2 * Real.exp (θ / 2 * Z ω)) P :=
-      (integrable_const _).sub (hhalf.const_mul 2)
-    simp only [hg]
-    rw [integral_add h1 hexp, integral_sub (integrable_const _) (hhalf.const_mul 2),
-      integral_const_mul]
-    simp only [mgf] at hmgf ⊢
-    rw [hmgf]; simp; ring
-  by_contra hge
-  push Not at hge
-  have hg0 : 0 ≤ g := fun ω => sq_nonneg _
-  have hzero : ∫ ω, g ω ∂P = 0 :=
-    le_antisymm (by rw [hgint]; linarith) (integral_nonneg hg0)
-  have hae : g =ᵐ[P] 0 := (integral_eq_zero_iff_of_nonneg hg0 hgi).1 hzero
-  have hZ0 : Z =ᵐ[P] 0 := by
-    filter_upwards [hae] with ω hω
-    simp only [g, Pi.zero_apply, sq_eq_zero_iff, sub_eq_zero] at hω
-    have := Real.exp_eq_one_iff _ |>.1 hω.symm
-    simp only [Pi.zero_apply]
-    rcases mul_eq_zero.1 this with h | h
-    · linarith
-    · exact h
-  rw [integral_congr_ae hZ0] at hneg
-  simp at hneg
+  have h1 : Integrable (fun ω => 1 - 2 * Real.exp (θ / 2 * Z ω)) P :=
+    (integrable_const _).sub (hhalf.const_mul 2)
+  have hgi : Integrable g P := by rw [hg]; exact h1.add hexp
+  have hpos : 0 < ∫ ω, g ω ∂P := by
+    rw [integral_pos_iff_support_of_nonneg (fun ω => sq_nonneg _) hgi, pos_iff_ne_zero,
+      ← frequently_ae_mem_iff]
+    refine (frequently_ae_ne_zero_of_integral_ne_zero hneg.ne).mono fun ω hω => ?_
+    have hne : θ / 2 * Z ω ≠ 0 := mul_ne_zero (by positivity) hω
+    exact pow_ne_zero 2 (sub_ne_zero.mpr fun h => hne ((Real.exp_eq_one_iff _).mp h.symm))
+  rw [hg, integral_add h1 hexp, integral_sub (integrable_const _) (hhalf.const_mul 2),
+    integral_const_mul] at hpos
+  unfold mgf at hmgf ⊢
+  rw [hmgf, integral_const, probReal_univ, one_smul] at hpos
+  linarith
 
 section Canonical
 
@@ -830,13 +782,10 @@ end Canonical
 theorem measurableSet_past_descLadderEpoch_preimage (t : ℕ) (B : Set ℕ) :
     MeasurableSet[pastMeasurableSpace t]
       ({x | HasDescLadder x ∧ descLadderEpoch x = t} ∩ descLadderEpoch ⁻¹' B) := by
-  have : {x | HasDescLadder x ∧ descLadderEpoch x = t} ∩ descLadderEpoch ⁻¹' B =
-      {x | HasDescLadder x ∧ descLadderEpoch x = t} ∩ {_x | t ∈ B} := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage]
-    exact ⟨fun ⟨h, hB⟩ => ⟨h, h.2 ▸ hB⟩, fun ⟨h, hB⟩ => ⟨h, h.2 ▸ hB⟩⟩
-  rw [this]
-  exact (measurableSet_descLadderEpoch_eq t).inter (MeasurableSet.const _)
+  have heq : Set.EqOn descLadderEpoch (fun _ => t) {x | HasDescLadder x ∧ descLadderEpoch x = t} :=
+    fun _ hx => hx.2
+  rw [heq.inter_preimage_eq]
+  exact (measurableSet_descLadderEpoch_eq t).inter (MeasurableSet.const (t ∈ B))
 
 theorem measurableSet_past_excursionMax_preimage (t : ℕ) {B : Set ℝ} (hB : MeasurableSet B) :
     MeasurableSet[pastMeasurableSpace t]
@@ -846,17 +795,10 @@ theorem measurableSet_past_excursionMax_preimage (t : ℕ) {B : Set ℝ} (hB : M
   have hm : Measurable[pastMeasurableSpace t] h := by
     let _ : MeasurableSpace (ℕ → ℝ) := pastMeasurableSpace t
     exact Finset.measurable_range_sup'' fun _ hj => measurable_past_sum hj
-  have : {x | HasDescLadder x ∧ descLadderEpoch x = t} ∩ excursionMax ⁻¹' B =
-      {x | HasDescLadder x ∧ descLadderEpoch x = t} ∩ h ⁻¹' B := by
-    ext x
-    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_preimage]
-    refine and_congr_right fun hx => ?_
-    have : excursionMax x = h x := by
-      obtain ⟨_, ht⟩ := hx
-      subst ht
-      rfl
-    rw [this]
-  rw [this]
+  have heq : Set.EqOn excursionMax h {x | HasDescLadder x ∧ descLadderEpoch x = t} := by
+    rintro x ⟨_, rfl⟩
+    rfl
+  rw [heq.inter_preimage_eq]
   exact (measurableSet_descLadderEpoch_eq t).inter (hm hB)
 
 section Canonical

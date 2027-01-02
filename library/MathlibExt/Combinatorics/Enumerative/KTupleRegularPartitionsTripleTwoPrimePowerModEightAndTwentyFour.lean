@@ -78,7 +78,7 @@ private theorem triple_series_mod_eight :
     simp only [A, B, φ, ← map_pow, coeff_map, Int.coe_castRingHom]
     apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
     simpa using qEulerProduct_iterated_primePower_congruence 2 3 1 1 1 Nat.prime_two
-      (by decide) (by decide) (by decide) (by decide) n
+      (by decide) (by decide) n
   have htheta : B * φ theta = A ^ 2 := by
     rw [← map_mul]
     simpa only [theta, A, map_pow] using congrArg φ

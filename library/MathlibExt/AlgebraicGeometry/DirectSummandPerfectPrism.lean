@@ -379,7 +379,7 @@ private theorem theta_complete (t : PreTilt P p) (ht : Associated t.untilt (p : 
   rw [← IsAdicComplete.congr_ringEquiv _ e, Ideal.map_span, Set.image_singleton,
     Ideal.map_span, Set.image_singleton]
   have he : e (Ideal.Quotient.mk (RingHom.ker c) ξ) = t := hξ
-  rw [he]
+  rw [RingHom.coe_coe, he]
   exact tilt_complete t h₀ hd
 
 private theorem theta_ideal (π : P) (hπ : Associated (π ^ p) (p : P))

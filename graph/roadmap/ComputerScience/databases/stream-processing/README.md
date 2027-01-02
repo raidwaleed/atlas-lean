@@ -1,6 +1,10 @@
 # Stream processing
 
-- [Streams and time-varying relations](streams-and-time-varying-relations.md)
+- [Streams over a finite schema](streams-and-time-varying-relations.md)
+- [Stream at a time instant](stream-at-a-time-instant.md)
+- [Stream up to a time instant](stream-up-to-a-time-instant.md)
+- [Time-varying relations over a finite schema](time-varying-relations.md)
+- [Time-varying relation up to a time instant](time-varying-relation-up-to-a-time-instant.md)
 - [Time-based sliding window](time-based-sliding-window.md)
 - [Tuple-based sliding window](tuple-based-sliding-window.md)
 - [Partitioned sliding window](partitioned-sliding-window.md)

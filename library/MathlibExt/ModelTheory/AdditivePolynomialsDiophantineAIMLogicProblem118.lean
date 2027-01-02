@@ -171,7 +171,6 @@ private theorem coeff_laurent_pow (n : ℕ) (k : ℤ) (hk : (n : ℤ) ≤ k) :
   | zero =>
     rw [pow_zero, ← T_zero]
     simp only [T, AddMonoidAlgebra.coeff_single, Finsupp.single_apply, Nat.cast_zero]
-    by_cases hz : k = 0 <;> simp [hz, Ne.symm]
   | succ n ih =>
     have ht (j : ℤ) (F : (ZMod p)[T;T⁻¹]) : (T j * F).coeff k = F.coeff (k - j) := by
       simpa only [map_one, one_mul] using coeff_laurent_term_mul 1 j k F
@@ -284,16 +283,19 @@ private theorem reduceLaurent_trace (n : ℤ) (c : ZMod p) :
         if ordCompl[p] m = 1 then c else 0 := by
     have hm' : ¬ (0 : ℤ) ≤ -(m : ℤ) := by omega
     simp [reduceLaurent_term, hm, Finsupp.single_apply]
+    simp [eq_comm]
   rcases Int.eq_nat_or_neg n with ⟨m, rfl | rfl⟩
   · rcases eq_or_ne m 0 with rfl | hm
     · simp only [map_add, Int.natCast_zero, neg_zero, reduceLaurent_term, le_refl, ite_true,
         Int.toNat_zero, Int.natAbs_zero, Nat.zero_div, Finsupp.add_apply, Finsupp.single_apply,
         Nat.zero_ne_one, ite_false, add_zero]
+      simp
     · simpa only [Int.natAbs_natCast] using hpos m hm
   · rcases eq_or_ne m 0 with rfl | hm
     · simp only [map_add, Int.natCast_zero, neg_zero, reduceLaurent_term, le_refl, ite_true,
         Int.toNat_zero, Int.natAbs_zero, Nat.zero_div, Finsupp.add_apply, Finsupp.single_apply,
         Nat.zero_ne_one, ite_false, add_zero]
+      simp
     · simpa only [neg_neg, Int.natAbs_neg, Int.natAbs_natCast, add_comm] using hpos m hm
 
 private def PowerWitness {p : ℕ} (A : P p) : Prop :=
@@ -472,7 +474,7 @@ private theorem shifted_comparison {F : P p} {n : ℕ} (hD : F.natDegree ≤ p ^
       rw [hG]
       change _ = Finsupp.mapDomain _ (Finsupp.mapDomain g (AddMonoidAlgebra.coeff F))
       rw [← Finsupp.mapDomain_comp]
-      apply Finsupp.mapDomain_congr
+      apply Finsupp.mapDomain_congr rfl
       intro k hk
       obtain ⟨i, rfl⟩ := hF k hk
       have hi : i ≤ n := by

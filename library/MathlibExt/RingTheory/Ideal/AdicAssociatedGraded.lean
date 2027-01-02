@@ -368,6 +368,7 @@ section Transport
 
 variable {S : Type v} [CommRing S]
 
+set_option maxHeartbeats 3200000 in
 /-- Let `R,S` be commutative rings, `e : R ≃+* S` a ring equivalence, `I : Ideal R`, and `n : ℕ`.
 Writing `J = I.map (e : R →+* S)`, this is an `e`-semilinear equivalence `I^n ≃ₛₗ[e] J^n`. It
 sends `x` to `e x`, its inverse sends `y` to `e.symm y`, and scalar multiplication satisfies
@@ -382,7 +383,7 @@ noncomputable def adicPowMapEquiv (e : R ≃+* S) (I : Ideal R) (n : ℕ) :
   exact
     { toFun := fun x ↦ ⟨e x, by
         rw [← Ideal.map_pow]
-        exact Ideal.mem_map_of_mem e x.2⟩
+        exact Ideal.mem_map_of_mem (RingHomClass.toRingHom e) x.2⟩
       invFun := fun y ↦ ⟨e.symm y, by
         rw [Ideal.symm_apply_mem_of_equiv_iff, Ideal.map_pow]
         exact y.2⟩
@@ -396,7 +397,7 @@ theorem adicPowMapEquiv_apply (e : R ≃+* S) (I : Ideal R) (n : ℕ)
     (x : (I ^ n : Ideal R)) :
     ((I.adicPowMapEquiv e n x :
       ((I.map (e : R →+* S)) ^ n : Ideal S)) : S) = e x :=
-  rfl
+  rfl.symm
 
 /-- Let `R,S` be commutative rings, `e : R ≃+* S`, `I : Ideal R`, and `n : ℕ`. For `J = I.map (e :
 R →+* S)`, the image of `(I • ⊤ : Submodule R I^n)` under `I.adicPowMapEquiv e n` is `(J • ⊤ :
@@ -466,6 +467,7 @@ noncomputable def adicGradedPieceMapEquiv (e : R ≃+* S)
       Submodule S ((I.map (e : R →+* S)) ^ n : Ideal S))
     (I.adicPowMapEquiv e n) (adicPowMapEquiv_denominator e I n)).toAddEquiv
 
+set_option maxHeartbeats 3200000 in
 @[simp]
 theorem adicGradedPieceMapEquiv_symbol (e : R ≃+* S)
     (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
@@ -473,7 +475,7 @@ theorem adicGradedPieceMapEquiv_symbol (e : R ≃+* S)
       (I.map (e : R →+* S)).adicSymbol n
         ⟨e x, by
           rw [← Ideal.map_pow]
-          exact Ideal.mem_map_of_mem e x.2⟩ :=
+          exact Ideal.mem_map_of_mem (RingHomClass.toRingHom e) x.2⟩ :=
   rfl
 
 private theorem adicGradedPieceMapEquiv_one (e : R ≃+* S)
@@ -577,6 +579,7 @@ noncomputable def adicAssociatedGradedMapEquiv (e : R ≃+* S)
   rw [hgf]
   exact f.map_mul x y
 
+set_option maxHeartbeats 3200000 in
 @[simp]
 theorem adicAssociatedGradedMapEquiv_of_symbol (e : R ≃+* S)
     (I : Ideal R) (n : ℕ) (x : (I ^ n : Ideal R)) :
@@ -587,7 +590,7 @@ theorem adicAssociatedGradedMapEquiv_of_symbol (e : R ≃+* S)
         ((I.map (e : R →+* S)).adicSymbol n
           ⟨e x, by
             rw [← Ideal.map_pow]
-            exact Ideal.mem_map_of_mem e x.2⟩) := by
+            exact Ideal.mem_map_of_mem (RingHomClass.toRingHom e) x.2⟩) := by
   change (DirectSum.congrAddEquiv
       (fun n ↦ I.adicGradedPieceMapEquiv e n))
       (DirectSum.of I.adicGradedPiece n (I.adicSymbol n x)) = _

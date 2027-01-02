@@ -1,9 +1,14 @@
 # Front-yard and back-yard hash table design
 
-In the *front-yard/back-yard* paradigm, a hash table for up to $n$ keys consists of a *front yard*: an array of $n/h$ bins, each with capacity somewhat above the mean load $h$, with each key hashed to one bin by a single hash function, and a *back yard*: a separate dynamic dictionary that stores the keys whose front-yard bin is full. Queries look in the key's bin and then in the back yard; the back yard is designed to hold only $o(n)$ keys, so it may use a less space-efficient structure. Iceberg hashing uses bins of capacity $h + \tau_h$ with $\tau_h = k\sqrt{h \log h}$ for a large constant $k$, and leaves the back yard *unmanaged*: a key placed there stays there even after space frees up in its bin.
+In the [front-yard/back-yard layout](front-yard-back-yard-layout.md), insert a previously absent key into its assigned bin if there is room. If the bin is full, insert the key into a separate dynamic dictionary, the back yard. To look up a key, check its bin first and then, if necessary, the back yard.
+
+For a table designed for up to $n>0$ keys with $r>0$ bins, set the bin capacity above the mean number $h=n/r$ of keys assigned per bin when $n$ keys are present. The design goal is to keep only $o(n)$ keys in the back yard, allowing a less space-efficient dictionary there.
+
+For $h>1$, the Iceberg hashing capacity target is $h+\tau_h$, where $\tau_h=k\sqrt{h\log h}$ for a large positive constant $k$. Its back yard is *unmanaged*: freeing space in a bin does not move keys back from the dictionary.
 
 ## Depends on
 
+- [Storage layout of a front-yard/back-yard hash table](front-yard-back-yard-layout.md)
 - [Position-stable hash tables](position-stable-hash-tables.md)
 
 ## Sources

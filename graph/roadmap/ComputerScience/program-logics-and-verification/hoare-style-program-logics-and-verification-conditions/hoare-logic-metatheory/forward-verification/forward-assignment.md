@@ -1,32 +1,69 @@
 # Forward assignment with an old-value witness
 
-Fix a first-order arithmetic language with equality and a structure for it with domain $D$; a store assigns a value in $D$ to every variable. Let $e$ be a term and $P$ a formula of this language. Here `x := e` denotes the relation pairing each store $s$ with $s[x\mapsto v]$, where $v$ is the value of $e$ in $s$: only $x$ changes. This is assignment in regular programs over first-order terms, not an IMP command, whose arithmetic expressions form a separate syntax. For a variable $z$ distinct from $x$ and occurring in neither $P$ nor $e$, a store $t$ belongs to $\mathrm{SP}_{x:=e}(P)$ exactly when
+Let $L$ be any first-order language with equality and fix an $L$-structure
+with domain $D$. Let $V$ be a set of variables with decidable equality.
+A store is a function $s:V\to D$. For $x\in V$ and $a\in D$, the store
+$s[x\mapsto a]$ assigns $a$ to $x$ and agrees with $s$ elsewhere.
+
+Let $P$ be an $L$-formula with free variables in $V$ and $e$ an $L$-term over $V$.
+Choose distinct $x,z\in V$ such that $z$ is not free in $P$ and does not occur
+in $e$. Bound occurrences of $z$ in $P$ are allowed.
+
+Write $e(s)$ for the value of $e$ in $s$. Here `x := e` denotes the relation
+pairing each store $s$ with $s[x\mapsto e(s)]$. This is assignment in regular programs over first-order terms, not an IMP command, whose arithmetic expressions form a separate syntax. Its
+[strongest postcondition](final-image.md) $\mathrm{SP}_{x:=e}(P)$ is the image
+of the stores satisfying $P$ under this relation. For every store $t$,
 
 $$
-t\models\exists z.\ P[z/x]\land x=e[z/x].
+t\in\mathrm{SP}_{x:=e}(P)\quad\Longleftrightarrow\quad
+t\models\exists z.\,\bigl(P[z/x]\land x=e[z/x]\bigr).
 $$
 
-In both the formula and the term, $[z/x]$ renames the free variable $x$ to $z$, avoiding capture. The free $x$ in the equality is the final value; the quantified $z$ ranges over $D$ and stands for the old value. The display says that a set of stores and a formula agree at every store; it is not an identity of formulas, and the quantifier cannot always be eliminated.
+Here $[z/x]$ renames free variables without capture in the
+[formula](../../../../../Logic/first-order-logic/first-order-syntax/rename.md) and the
+[term](../../../../../Logic/first-order-logic/first-order-syntax/rename-term.md)
+by the map $\rho:V\to V$ that sends $x$ to $z$ and fixes every other variable.
+The quantified $z$ represents the old value of $x$, whereas the free $x$ in the
+equality denotes the final value $t(x)$. The equivalence concerns satisfaction
+at each store, not an identity of formulas. If $D$ is empty, there is no such
+store since $x\in V$.
 
-Over the integers, from $x=4$ the assignment `x := 3` gives $\exists z.\ z=4\land x=3$, true exactly when $x=3$, and `x := x + 1` gives $\exists z.\ z=4\land x=z+1$, true exactly when $x=5$; from $0\le x\le 3$, `x := x + 1` gives $1\le x\le 4$. Substituting $x+1$ for $x$ in $x=4$ would give $x=3$ instead, and keeping $x=4$ while adding $x=3$ would give no store at all. Freshness is needed too: if $P$ is $z=0$, the formula $\exists z.\ z=0\land x=1$ says only $x=1$, while every final store of `x := 1` from $P$ also has $z=0$.
+## Remarks
 
-## Depends on
+This is not part of the formal statement. Over the integers, from $x=4$ the assignment `x := 3` gives $\exists z.\ z=4\land x=3$, true exactly when $x=3$, and `x := x + 1` gives $\exists z.\ z=4\land x=z+1$, true exactly when $x=5$; from $0\le x\le 3$, `x := x + 1` gives $1\le x\le 4$. Substituting $x+1$ for $x$ in $x=4$ would give $x=3$ instead, and keeping $x=4$ while adding $x=3$ would give no store at all. The condition on free variables matters. With $P$ given by $z=0$ and $x\ne z$ as variable names, `x := 1` leaves $z=0$, but $\exists z.\,(z=0\land x=1)$ also accepts a final store with $x=z=1$. Nor can the old-value quantifier always be eliminated: in the language of addition, equality and integer constants, `x := x + x` from the true precondition gives exactly the even integers. Fixing the other variables, each equality of linear terms in $x$ holds everywhere or at most at one integer, so every quantifier-free combination defines a finite or cofinite set of values of $x$. The even integers are neither.
 
-- [Final-state strongest postcondition](final-image.md)
-- [Renaming free variables of a formula](../../../../../Logic/first-order-logic/first-order-syntax/rename.md)
-- [Renaming free variables of a term](../../../../../Logic/first-order-logic/first-order-syntax/rename-term.md)
+## Proof sketch
 
-## Proof depends on
+For a candidate old value $a\in D$, evaluate the conjunction at $u=t[z\mapsto a]$.
+By [the semantics of renaming](../../../../../Logic/first-order-logic/first-order-syntax/realize-rename.md),
+$u\models P[z/x]$ exactly when $u\circ\rho\models P$. The stores $u\circ\rho$
+and $t[x\mapsto a]$ both give $a$ at $x$ and $t(y)$ at every $y$ distinct from
+$x$ and $z$. Since $z$ is not free in $P$, these stores agree on all its free
+variables and hence [give $P$ the same truth value](../../../../../Logic/first-order-logic/first-order-syntax/realize-congr.md).
 
-- [Truth of a renamed formula](../../../../../Logic/first-order-logic/first-order-syntax/realize-rename.md): for a final store $t$ and witness $a$, the truth of $P[z/x]$ at $t[z\mapsto a]$ is the truth of $P$ under the valuation obtained by composing that store with the renaming.
-- [Truth depends only on the free variables](../../../../../Logic/first-order-logic/first-order-syntax/realize-congr.md): since $z$ is fresh for $P$, the composed valuation agrees on the free variables of $P$ with the store $t[x\mapsto a]$.
+Likewise, $e[z/x]$ at $u$ has value $e(t[x\mapsto a])$. To see this by induction
+on $e$, note that the two evaluations agree for each variable in $e$ because
+none is $z$. At a function application, the same function acts on equal
+argument values. As $x\ne z$, we have $u(x)=t(x)$. Thus $a$ is a witness
+exactly when
 
-The same renaming preserves the value of the term: evaluating $e[z/x]$ in $t[z\mapsto a]$ gives the value of $e$ in $t[x\mapsto a]$. For an occurrence of $x$ both readings give $a$; other variables of $e$ keep their values. Function applications preserve the equality of their argument values, giving the claim by induction on $e$.
+$$
+t[x\mapsto a]\models P\qquad\text{and}\qquad t(x)=e(t[x\mapsto a]).
+$$
 
-Two facts about updating one variable connect the old and new stores. Each holds at every variable, so the stores are equal as functions: if $t=s[x\mapsto v]$ then $s=t[x\mapsto s(x)]$, and $t[x\mapsto a][x\mapsto t(x)]=t$ for every $a$.
+If $s\models P$ and $t=s[x\mapsto e(s)]$, take $a=s(x)$. Restoring $a$ gives
+$t[x\mapsto a]=s$, and $t(x)=e(s)$, so both conditions hold.
 
-Given an execution from $s$ to $t=s[x\mapsto v]$, where $v$ is the value of $e$ in $s$, take $a=s(x)$. Then $t[x\mapsto a]=s$, so the first conjunct holds because $P(s)$ does, and the second because $t(x)=v$. Conversely, given a witness $a$, put $s=t[x\mapsto a]$. The first conjunct gives $P(s)$, and the second gives $t(x)=v$ for the value $v$ of $e$ in $s$. Then $s[x\mapsto v]=t[x\mapsto a][x\mapsto t(x)]=t$, so $(s,t)$ belongs to the relation of `x := e`.
+Conversely, given such a witness $a$, put $s=t[x\mapsto a]$. Then $s\models P$
+and $e(s)=t(x)$, so the assignment sends $s$ to
+
+$$
+s[x\mapsto e(s)]=t[x\mapsto a][x\mapsto t(x)]=t.
+$$
+
+In both directions, the last update determines the value at $x$ and leaves
+every other variable unchanged.
 
 ## Sources
 
-- Frank Pfenning, [*Weakest Preconditions and Strongest Postconditions*](https://www.cs.cmu.edu/~15414/s23/s22/lectures/11-post.pdf), CMU 15-414, lecture 11 (2022), §5, “Assignment”, the rule and its three worked examples, pp. L11.7–L11.8; §6, the proof of both directions of the assignment law, which uses the store equation $\nu[x\mapsto a][x\mapsto \nu[x\mapsto a]\llbracket e(x)\rrbracket]=\nu$, pp. L11.8–L11.9.
+- Frank Pfenning, [*Weakest Preconditions and Strongest Postconditions*](https://www.cs.cmu.edu/~15414/s23/s22/lectures/11-post.pdf), CMU 15-414, lecture 11 (2022), §5, pp. L11.7–L11.8; §6, pp. L11.8–L11.9.

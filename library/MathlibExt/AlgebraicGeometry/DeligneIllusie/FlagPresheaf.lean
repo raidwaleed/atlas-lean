@@ -97,18 +97,18 @@ def separate (n : ℕ) : formsPresheaf p X n ⟶ flags S n where
 
 def augmentation : (Differential.deRham p X).presheafComplex ⟶ total S :=
   CochainComplex.ofHom (fun n => augment S n) fun n => by
-    change augment S n ≫ CochainComplex.of.d _ (differential S) n (n + 1) =
-      CochainComplex.of.d _ (Differential.deRham p X).d n (n + 1) ≫ augment S (n + 1)
+    change CochainComplex.of.d _ (Differential.deRham p X).d n (n + 1) ≫ augment S (n + 1) =
+      augment S n ≫ CochainComplex.of.d _ (differential S) n (n + 1)
     rw [CochainComplex.of_d, CochainComplex.of_d]
     ext U z
-    exact Subtype.ext (delta_aug z.val)
+    exact (Subtype.ext (delta_aug z.val)).symm
 
 def splitting : ordinary X ⟶ total S :=
   CochainComplex.ofHom (fun n => separate S n) fun n => by
-    change separate S n ≫ CochainComplex.of.d _ (differential S) n (n + 1) =
-      CochainComplex.of.d (formsPresheaf p X) (fun _ => 0) n (n + 1) ≫ separate S (n + 1)
+    change CochainComplex.of.d (formsPresheaf p X) (fun _ => 0) n (n + 1) ≫ separate S (n + 1) =
+      separate S n ≫ CochainComplex.of.d _ (differential S) n (n + 1)
     rw [CochainComplex.of_d, CochainComplex.of_d, Limits.zero_comp]
     ext U z
-    exact Subtype.ext (split_closed S z)
+    exact (Subtype.ext (split_closed S z)).symm
 
 end MathlibExt.AlgebraicGeometry.DeligneIllusie

@@ -18,10 +18,32 @@ public import Mathlib.Data.Set.Card
 /-!
 # NONDANGO: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.NondangoWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.NondangoWanted` states the problem and the encoding conventions
-that these definitions follow.
+A Nondango puzzle (Ruangwises 2023) is a rectangular grid cut into polyominoes, its regions, in
+which some cells hold a white circle. One blackens some of the circles so that:
+1. each region has one black circle, no more and no fewer;
+2. among any three consecutive circles, in a row, a column or a diagonal, both colors occur.
+
+INSTANCE: a rectangular grid partitioned into regions, some cells containing a circle.
+QUESTION: can some circles be colored black so that rules 1 and 2 hold?
+
+Three consecutive circles are circles in three consecutive cells of a row, a column, or a
+diagonal (either direction); cells without circles have no color. A region is a polyomino: its
+cells are connected through cells of the region sharing a side, as in Mathlib's grid graph
+`pathGraph h □ pathGraph w` on `Fin h × Fin w`.
+
+The instance is `(R, rows)`: the number `R` of regions, and the rows of the grid, top to bottom,
+where the entry of a cell is `(region, circle)`, its region index and whether it contains a
+circle. `WellFormed` requires at least one row and one column, rows of equal length, region
+indices below `R`, and every region `k < R` connected (in particular nonempty).
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`nondango_npComplete` in `CSLibExt.Complexity.NPComplete.Nondango` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 S. Ruangwises, "Nondango is NP-complete", arXiv:2310.11447 (2023),

@@ -65,34 +65,17 @@ Source: derived here. -/
 theorem isClosed_convex :
     IsClosed {X : NonemptyCompacts E | Convex ℝ (X : Set E)} := by
   -- Express convexity by the closed inclusion of each weighted sum of two copies of the set.
-  have h (a b : ℝ) :
-      IsClosed {X : NonemptyCompacts E |
-        ∀ x ∈ (X : Set E), ∀ y ∈ (X : Set E), a • x + b • y ∈ (X : Set E)} := by
-    let g : E × E → E := fun p => a • p.1 + b • p.2
-    have hg : Continuous g := by dsimp [g]; fun_prop
-    have hmap : Continuous (fun X : NonemptyCompacts E => (X ×ˢ X).map g hg) :=
-      hg.nonemptyCompacts_map.comp (NonemptyCompacts.continuous_prod.comp
-        (continuous_id.prodMk continuous_id))
-    convert isClosed_le hmap continuous_id using 1
-    ext X
-    change (∀ x ∈ (X : Set E), ∀ y ∈ (X : Set E), a • x + b • y ∈ (X : Set E)) ↔
-      g '' ((X : Set E) ×ˢ (X : Set E)) ⊆ (X : Set E)
-    rw [Set.image_subset_iff]
-    constructor
-    · intro hv p hp
-      exact hv p.1 hp.1 p.2 hp.2
-    · intro hv x hx y hy
-      exact hv (show (x, y) ∈ (X : Set E) ×ˢ (X : Set E) from ⟨hx, hy⟩)
-  suffices IsClosed {X : NonemptyCompacts E | ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b = 1 →
-      ∀ x ∈ (X : Set E), ∀ y ∈ (X : Set E), a • x + b • y ∈ (X : Set E)} by
-    convert this using 1
-    ext X
-    exact ⟨fun hv _ _ ha hb hab _ hx _ hy => hv hx hy ha hb hab,
-      fun hv => convex_iff_add_mem.mpr fun _ hx _ hy _ _ ha hb hab => hv _ _ ha hb hab _ hx _ hy⟩
-  simp only [Set.ofPred_forall]
-  exact isClosed_iInter fun a => isClosed_iInter fun b =>
-    isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_iInter fun _ => by
-      simpa only [Set.ofPred_forall] using h a b
+  simp only [convex_iff_pointwise_add_subset (𝕜 := ℝ), Set.ofPred_forall]
+  refine isClosed_iInter fun a => isClosed_iInter fun b =>
+    isClosed_iInter fun _ => isClosed_iInter fun _ => isClosed_iInter fun _ => ?_
+  simp_rw [← Set.image2_add, ← Set.image_smul, Set.image2_image_left, Set.image2_image_right,
+    ← Set.image_uncurry_prod]
+  let g : E × E → E := fun p => a • p.1 + b • p.2
+  have hg : Continuous g := by dsimp [g]; fun_prop
+  have hmap : Continuous (fun X : NonemptyCompacts E => (X ×ˢ X).map g hg) :=
+    hg.nonemptyCompacts_map.comp (NonemptyCompacts.continuous_prod.comp
+      (continuous_id.prodMk continuous_id))
+  exact isClosed_le (α := NonemptyCompacts E) hmap continuous_id
 
 /-- **The nonempty compact convex subsets of a compact set form a compact set.** Let $E$ be a real
 normed space and $K \subseteq E$ a compact set. Then the nonempty compact convex subsets of $K$
@@ -113,27 +96,22 @@ private def compactsProduct {K : Set E} {ι : Type} (X : ι → ConvexCompacts K
 /-- The Minkowski combination is the image of the product under the weighted sum. -/
 private noncomputable def combine {K : Set E} (hK : Convex ℝ K) {ι : Type} [Fintype ι]
     (X : ι → ConvexCompacts K) (w : StdSimplex ℝ ι) : ConvexCompacts K := by
-  let L : (ι → E) →ₗ[ℝ] E :=
-    { toFun := fun x => ∑ i, w.weights i • x i
-      map_add' := fun x y => by simp [smul_add, Finset.sum_add_distrib]
-      map_smul' := fun a x => by simp [smul_comm (w.weights _) a, Finset.smul_sum] }
-  have hLcont : Continuous L := by
-    change Continuous (fun x : ι → E => ∑ i, w.weights i • x i)
-    fun_prop
-  refine ⟨(compactsProduct X).map L hLcont, ?_, ?_⟩
+  refine ⟨(compactsProduct X).map (fun x => ∑ i, w.weights i • x i) (by fun_prop), ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩
     exact hK.sum_mem (fun i _ => w.weights_nonneg i) w.total_of_fintype
       (fun i _ => (X i).property.1 (hx i (Set.mem_univ i)))
-  · exact (convex_pi fun {i} _ => (X i).property.2).linear_image L
+  · let L : (ι → E) →ₗ[ℝ] E := ∑ i, w.weights i • LinearMap.proj i
+    have hL : ⇑L = fun x => ∑ i, w.weights i • x i := by
+      ext x; simp [L, LinearMap.sum_apply]
+    rw [NonemptyCompacts.coe_map, ← hL]
+    exact (convex_pi fun {i} _ => (X i).property.2).linear_image L
 
 private theorem continuous_combine {K : Set E} (hK : Convex ℝ K) {ι : Type} [Fintype ι]
     (X : ι → ConvexCompacts K) : Continuous (combine hK X) := by
   apply Continuous.subtype_mk
-  have hg : Continuous (Function.uncurry (fun (w : StdSimplex ℝ ι) (x : ι → E) =>
-      ∑ i, w.weights i • x i)) := by
-    change Continuous (fun p : StdSimplex ℝ ι × (ι → E) => ∑ i, p.1.weights i • p.2 i)
-    fun_prop
-  exact (continuous_const (y := compactsProduct X)).nonemptyCompacts_map' hg
+  apply (continuous_const (y := compactsProduct X)).nonemptyCompacts_map'
+  unfold Function.uncurry
+  fun_prop
 
 omit [NormedSpace ℝ E] in
 private theorem exists_dist_le {X Y : NonemptyCompacts E} {x : E} (hx : x ∈ (X : Set E)) :
@@ -147,17 +125,13 @@ private theorem exists_dist_le {X Y : NonemptyCompacts E} {x : E} (hx : x ∈ (X
 private theorem dist_sum_smul_le {ι : Type} [Fintype ι] (w : StdSimplex ℝ ι)
     (x y : ι → E) (r : ℝ) (h : ∀ i, 0 < w.weights i → dist (x i) (y i) ≤ r) :
     dist (∑ i, w.weights i • x i) (∑ i, w.weights i • y i) ≤ r := by
-  rw [dist_eq_norm, ← Finset.sum_sub_distrib]
-  calc
-    ‖∑ i, (w.weights i • x i - w.weights i • y i)‖
-      ≤ ∑ i, ‖w.weights i • x i - w.weights i • y i‖ := norm_sum_le _ _
-    _ ≤ ∑ i, w.weights i * r := by
-      refine Finset.sum_le_sum fun i _ => ?_
-      rw [← smul_sub, norm_smul, Real.norm_of_nonneg (w.weights_nonneg i), ← dist_eq_norm]
-      rcases (w.weights_nonneg i).eq_or_lt with hi | hi
-      · simp [← hi]
-      · exact mul_le_mul_of_nonneg_left (h i hi) hi.le
-    _ = r := by rw [← Finset.sum_mul, w.total_of_fintype, one_mul]
+  refine (dist_sum_sum_le_of_le _ (d := fun i => w.weights i * r) ?_).trans_eq ?_
+  · intro i _
+    rw [dist_smul₀, Real.norm_of_nonneg (w.weights_nonneg i)]
+    rcases (w.weights_nonneg i).eq_or_lt with hi | hi
+    · simp [← hi]
+    · exact mul_le_mul_of_nonneg_left (h i hi) hi.le
+  · rw [← Finset.sum_mul, w.total_of_fintype, one_mul]
 
 /-- A Minkowski combination stays close to a convex set close to each positive-weight input. -/
 private theorem dist_combine_le {K : Set E} (hK : Convex ℝ K) {ι : Type} [Fintype ι]
@@ -182,39 +156,27 @@ private theorem dist_combine_le {K : Set E} (hK : Convex ℝ K) {ι : Type} [Fin
     exact dist_sum_smul_le w (fun _ => y) x r (fun i hi =>
       (hyx i).trans ((dist_comm Y (X i)).trans_le (h i hi)))
 
-private theorem sum_bumps_pos {A : Type} [MetricSpace A] {ι : Type} [Fintype ι]
-    (c : ι → A) {r : ℝ} {x : A} (hx : ∃ i, dist x (c i) < r) :
-    0 < ∑ i, max 0 (r - dist x (c i)) := by
-  obtain ⟨i, hi⟩ := hx
-  exact Finset.sum_pos' (fun j _ => le_max_left _ _)
-    ⟨i, Finset.mem_univ i, (sub_pos.mpr hi).trans_le (le_max_right _ _)⟩
-
-/-- Normalized distance bumps at the members of a finite metric cover. -/
-private noncomputable def coverWeights {A : Type} [MetricSpace A] {ι : Type} [Fintype ι]
-    (c : ι → A) (r : ℝ) (hc : ∀ x, ∃ i, dist x (c i) < r) (x : A) : StdSimplex ℝ ι := by
-  let u : ι → ℝ := fun i => max 0 (r - dist x (c i))
-  have hu : 0 < ∑ i, u i := sum_bumps_pos c (hc x)
-  refine ⟨Finsupp.equivFunOnFinite.symm (fun i => u i / ∑ j, u j), ?_, ?_⟩
-  · intro i
-    exact div_nonneg (le_max_left _ _) hu.le
-  · rw [Finsupp.sum_fintype _ _ (by simp)]
-    change (∑ i, u i / ∑ j, u j) = 1
-    rw [← Finset.sum_div, div_self hu.ne']
-
-private theorem continuous_coverWeights {A : Type} [MetricSpace A] {ι : Type} [Fintype ι]
-    (c : ι → A) (r : ℝ) (hc : ∀ x, ∃ i, dist x (c i) < r) :
-    Continuous (coverWeights c r hc) := by
-  rw [(StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous_iff, continuous_pi_iff]
-  intro i
-  change Continuous (fun x => max 0 (r - dist x (c i)) / ∑ j, max 0 (r - dist x (c j)))
-  exact Continuous.div (by fun_prop) (by fun_prop) (fun x => (sum_bumps_pos c (hc x)).ne')
-
-private theorem dist_lt_of_coverWeights_pos {A : Type} [MetricSpace A] {ι : Type} [Fintype ι]
-    {c : ι → A} {r : ℝ} {hc : ∀ x, ∃ i, dist x (c i) < r} {x : A} {i : ι}
-    (hi : 0 < (coverWeights c r hc x).weights i) : dist x (c i) < r := by
-  by_contra! h
-  change 0 < max 0 (r - dist x (c i)) / (∑ j, max 0 (r - dist x (c j))) at hi
-  simp [max_eq_left (sub_nonpos.mpr h)] at hi
+private theorem continuous_coverWeights {A : Type} [MetricSpace A] {ι : Type} [Finite ι]
+    (c : ι → A) (r : ℝ) (hc : univ ⊆ ⋃ i, ball (c i) r) :
+    ∃ w : A → StdSimplex ℝ ι, Continuous w ∧ ∀ x i, 0 < (w x).weights i → dist x (c i) < r := by
+  let := Fintype.ofFinite ι
+  -- Normalize the distance bumps at the centers of the cover.
+  let u (x : A) (i : ι) := max 0 (r - dist x (c i))
+  have hu (x : A) : 0 < ∑ i, u x i := by
+    obtain ⟨i, hi⟩ := mem_iUnion.mp (hc (mem_univ x))
+    exact Finset.sum_pos' (fun j _ => le_max_left _ _)
+      ⟨i, Finset.mem_univ i, (sub_pos.mpr (mem_ball.mp hi)).trans_le (le_max_right _ _)⟩
+  let w (x : A) : StdSimplex ℝ ι :=
+    ⟨Finsupp.equivFunOnFinite.symm (fun i => u x i / ∑ j, u x j),
+      fun _ => div_nonneg (le_max_left _ _) (hu x).le,
+      by simp [Finsupp.sum_fintype, ← Finset.sum_div, (hu x).ne']⟩
+  refine ⟨w, (StdSimplex.isEmbedding_toFun_comp_weights ℝ ι).continuous_iff.mpr
+    (continuous_pi_iff.mpr fun i => ?_), ?_⟩
+  · change Continuous (fun x => u x i / ∑ j, u x j)
+    exact Continuous.div (by unfold u; fun_prop) (by unfold u; fun_prop) (fun x => (hu x).ne')
+  · intro x i hi
+    have h : 0 < u x i := (div_pos_iff_of_pos_right (hu x)).mp hi
+    simpa [u, lt_max_iff] using h
 
 /-- Brouwer gives an approximate fixed point by factoring through the finite cover simplex. -/
 private theorem exists_approx_fixedPoint {K : Set E} (hK : Convex ℝ K)
@@ -223,26 +185,22 @@ private theorem exists_approx_fixedPoint {K : Set E} (hK : Convex ℝ K)
     ∃ X, dist X (f X) ≤ r := by
   classical
   obtain ⟨s, -, hs, hcover⟩ := isCompact_univ.finite_cover_balls (X := ConvexCompacts K) hr
-  have hc₀ (X : ConvexCompacts K) : ∃ Y : s, dist X Y.val < r := by
-    simpa only [Set.mem_iUnion, Metric.mem_ball, exists_prop, Subtype.exists] using
-      hcover (Set.mem_univ X)
   have : Finite s := hs
   obtain ⟨k, ⟨e⟩⟩ := Finite.exists_equiv_fin s
-  cases k with
-  | zero => exact Fin.elim0 (e (hc₀ (Classical.choice inferInstance)).choose)
-  | succ k =>
-    let c (i : Fin (k + 1)) : ConvexCompacts K := (e.symm i).val
-    have hc (X : ConvexCompacts K) : ∃ i, dist X (c i) < r := by
-      obtain ⟨Y, hY⟩ := hc₀ X
-      exact ⟨e Y, by simpa [c] using hY⟩
-    let g := combine hK c
-    let w := coverWeights c r hc
-    obtain ⟨a, ha⟩ := MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint_stdSimplex
-      (w ∘ f ∘ g) ((continuous_coverWeights c r hc).comp (hf.comp (continuous_combine hK c)))
-    refine ⟨g a, dist_combine_le hK c a (f (g a)) hr.le (fun i hi => ?_)⟩
-    have hw : w (f (g a)) = a := ha
-    have hpos : 0 < (w (f (g a))).weights i := hw.symm ▸ hi
-    exact (dist_comm (c i) (f (g a))).trans_le (dist_lt_of_coverWeights_pos hpos).le
+  let c (i : Fin k) := (e.symm i).val
+  have hc : univ ⊆ ⋃ i, ball (c i) r := by
+    refine hcover.trans_eq ?_
+    simpa only [iUnion_coe_set] using
+      (e.symm.surjective.iUnion_comp (fun Y : s => ball Y.val r)).symm
+  obtain _ | k := k
+  · simp at hc
+  obtain ⟨w, hw, hpos⟩ := continuous_coverWeights c r hc
+  let g := combine hK c
+  obtain ⟨a, ha⟩ := MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint_stdSimplex
+    (w ∘ f ∘ g) (hw.comp (hf.comp (continuous_combine hK c)))
+  refine ⟨g a, dist_combine_le hK c a (f (g a)) hr.le (fun i hi => ?_)⟩
+  rw [← ha] at hi
+  exact (dist_comm ..).trans_le (hpos (f (g a)) i hi).le
 
 end
 

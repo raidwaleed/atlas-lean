@@ -19,6 +19,7 @@ import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Set.Card.Arithmetic
 import MathlibExt.Combinatorics.BinomialPowerBounds
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Edge-disjoint cycles on a common vertex set (Erdős Problem 641)

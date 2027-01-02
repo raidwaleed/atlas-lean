@@ -6,10 +6,6 @@ Let $\mu$ be the question law of an $\alpha$-anchored game with $0 < \alpha < 1$
 
 Given $(D, M) = (A, m)$, $X$ is a function of $m$ and independent noise, while $Y$ is drawn from a law that depends only on $m$, which gives the conditional independence. Summing over $M$ given $D = A$, $X = x \ne \perp$ has probability $(1 - \eta)\mu_X(x)/(1 - \eta) = \mu_X(x)$ and $X = \perp$ has probability $\alpha$, and since $\mu_{XY}(\perp, y) = \alpha\,\mu_Y(y)$ in an anchored game, $Y$ given $X$ has law $\mu_{Y \mid X}$; the case $D = B$ is symmetric.
 
-## Depends on
-
-- [Anchoring a two-prover game](anchoring-a-two-prover-game.md)
-
 ## Sources
 
 - M. Bavarian, T. Vidick and H. Yuen, "Anchored Parallel Repetition for Nonlocal Games", SIAM Journal on Computing 51(2), 2022.

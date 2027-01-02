@@ -60,6 +60,7 @@ private noncomputable def cyclicSum (m n : ℕ) (r : ZMod m) : ℤ :=
 private lemma cyclicSum_zero (m : ℕ) (r : ZMod m) :
     cyclicSum m 0 r = if (0 : ZMod m) = r then 1 else 0 := by
   rw [cyclicSum, pow_zero, AddMonoidAlgebra.one_def, coeff_single, Finsupp.single_apply]
+  simp [eq_comm]
 
 private lemma cyclicSum_succ (m n : ℕ) (r : ZMod m) :
     cyclicSum m (n + 1) r = cyclicSum m n (r + 1) - cyclicSum m n r +
@@ -99,6 +100,7 @@ private lemma cyclicSum_eq_range (m n x : ℕ) :
       (single (1 : ZMod m) (-1)) ^ j).coeff (x : ZMod m) = _
   simp only [AddMonoidAlgebra.single_pow, nsmul_one, AddMonoidAlgebra.single_mul_single,
     zero_add, coeff_single, Finsupp.single_apply]
+  simp [eq_comm]
 
 /-- Reindex the retained columns by the Euclidean quotient, ignoring only zero terms
 beyond the degree of the row. -/

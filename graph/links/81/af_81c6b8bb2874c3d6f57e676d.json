@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/six-player-petri-games/k-player-petri-games.md"}], "id": "af_81c6b8bb2874c3d6f57e676d", "object": [{"location": {"declaration": "Cslib.PetriGame.IsKPlayer"}}]}

@@ -13,10 +13,6 @@
 
 - [Hom Equiv comp conjugate Equiv](hom-equiv-comp-conjugate-equiv.md)
 
-## Internal
-
-- [Parametrized Adjunction](parametrized-adjunction.md)
-
 ## Arrow
 
 - [Lift Struct Postcomp Iso Equiv](lift-struct-postcomp-iso-equiv.md)

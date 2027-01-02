@@ -8,3 +8,4 @@ The cup products on the cohomology of a group with coefficients in modules, char
 - [The degree-zero cup product tensors invariant elements](cup-product-in-degree-zero.md)
 - [A module coinduced from the trivial subgroup has no positive cohomology](coinduced-positive-cohomology-vanishes.md)
 - [Connecting maps for the coinduced embedding are surjective](coinduced-connecting-maps-surject.md)
+- [Comparison of group cohomology pairings by coinduced shifts](comparison-by-coinduced-shifts.md)

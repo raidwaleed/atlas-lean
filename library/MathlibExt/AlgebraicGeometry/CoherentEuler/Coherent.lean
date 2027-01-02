@@ -30,7 +30,7 @@ every affine open subset `U`; it is meant for locally Noetherian schemes.
 * `IsCoh.kernel`, `IsCoh.image`, `IsCoh.cokernel`, `IsCoh.of_X₁_X₃`: on a locally Noetherian scheme,
   coherent sheaves are stable under kernels, images, cokernels and extensions.
 * `isCoh_structureModule`: the structure sheaf is coherent in this sense.
-* `IsCoh.pushforward`: direct images along closed immersions keep `IsCoh`.
+* `IsCoh.pushforward`: direct images along finite morphisms keep `IsCoh`.
 -/
 
 set_option autoImplicit false
@@ -360,24 +360,17 @@ private theorem IsQC.pushforward {F : X'.Modules} (hF : IsQC F) [IsAffineHom π]
     congr 2
     exact (ConcreteCategory.congr_hom (π.naturality (homOfLE (X.basicOpen_le f)).op) f).symm
 
-theorem IsCoh.pushforward {F : X'.Modules} (hF : IsCoh F) [IsClosedImmersion π] :
+theorem IsCoh.pushforward {F : X'.Modules} (hF : IsCoh F) [IsFinite π] :
     IsCoh ((Scheme.Modules.pushforward π).obj F) where
   isQC := hF.isQC.pushforward π
   finite U hU := by
-    obtain ⟨t, ht⟩ := (hF.finite _ (hU.preimage π)).fg_top
-    let T : Finset Γ((Scheme.Modules.pushforward π).obj F, U) := t
-    have key (x : Γ(F, π ⁻¹ᵁ U)) (hx : x ∈ Submodule.span Γ(X', π ⁻¹ᵁ U)
-        (t : Set Γ(F, π ⁻¹ᵁ U))) :
-        (show Γ((Scheme.Modules.pushforward π).obj F, U) from x) ∈
-          Submodule.span Γ(X, U) (T : Set Γ((Scheme.Modules.pushforward π).obj F, U)) := by
-      induction hx using Submodule.span_induction with
-      | mem x hx => exact Submodule.subset_span hx
-      | zero => exact Submodule.zero_mem _
-      | add x y _ _ hx hy => exact Submodule.add_mem _ hx hy
-      | smul a x _ hx =>
-        obtain ⟨r, rfl⟩ := π.app_surjective U hU a
-        exact Submodule.smul_mem _ r hx
-    exact ⟨⟨T, top_le_iff.1 fun x _ ↦ key x (ht ▸ Submodule.mem_top)⟩⟩
+    let : Algebra Γ(X, U) Γ(X', π ⁻¹ᵁ U) := (π.app U).hom.toAlgebra
+    let : Module Γ(X, U) Γ(F, π ⁻¹ᵁ U) := Module.compHom _ (π.app U).hom
+    have : IsScalarTower Γ(X, U) Γ(X', π ⁻¹ᵁ U) Γ(F, π ⁻¹ᵁ U) :=
+      .of_algebraMap_smul fun _ _ ↦ rfl
+    have : Module.Finite Γ(X, U) Γ(X', π ⁻¹ᵁ U) := π.finite_app U hU
+    have := hF.finite _ (hU.preimage π)
+    exact Module.Finite.trans (R := Γ(X, U)) Γ(X', π ⁻¹ᵁ U) Γ(F, π ⁻¹ᵁ U)
 
 end DirectImage
 

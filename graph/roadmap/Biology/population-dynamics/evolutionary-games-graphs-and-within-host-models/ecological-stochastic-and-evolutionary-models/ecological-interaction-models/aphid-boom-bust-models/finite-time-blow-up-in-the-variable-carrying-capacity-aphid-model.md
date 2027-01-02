@@ -14,15 +14,15 @@ with $0<k_{\min}<k_{\max}$ and $d>0$.
 
 **Theorem (finite-time blow-up).** Solutions of the VCM with $x_0>0$ stay nonnegative. If
 
-$$x_0>k_{\max}\left(\frac{r}{a\,k_{\min}}+1\right),$$
+$$x_0>k_{\min}+(k_{\max}-k_{\min})\exp\!\left(\frac{r^2}{2a\,k_{\min}}\right)$$
 
-then there is $T^*<\infty$ with $\limsup_{t\to T^*}x(t)=+\infty$, and the cumulative density $h$ also blows up at a finite time.
+(assumed here; source not consulted), then there is $T^*<\infty$ with $\limsup_{t\to T^*}x(t)=+\infty$, and the cumulative density $h$ also blows up at $T^*$. A condition $x_0>k_{\max}\big(\frac{r}{a\,k_{\min}}+1\big)$ is not sufficient in general.
 
 **Proposition (transient multi-peak dynamics without periodic orbits).** In the non-autonomous boom-bust model $\dot h=a(t)x$, $\dot x=(r(t)-h)x$ with positive $T$-periodic $a,r$, there is no positive $T$-periodic solution: $h$ increases strictly to a finite limit $h_\infty$, and $x(t)\to0$, so oscillations of $x$ that follow the periodic forcing are transient. The limit $h_\infty$ need not exceed $\sup r$: for $a(t)=1+\tfrac12\sin 50t$, $r(t)=0.2+0.32(1+\sin 50t)^3$ (mean $1$, supremum $2.76$) and $x_0=10^{-3}$, $h$ tends to about $2$.
 
 ## Expansion
 
-In the autonomous boom-bust model, $dx/dh=(r-h)/a$ gives the first integral $x=x_0+(rh-h^2/2)/a$. This is a single hump in $h$ with its peak at $h=r$, so the trajectory has exactly one maximum, and $x$ returns to $0$ as $h\to r+\sqrt{r^2+2ax_0}$. In the VCM, once $h>r$ the factor $(r-h)$ is negative. If at the same time $x>k(t)$, the product $(r-h)\,x\,(1-x/k)$ becomes positive and grows like $hx^2/k_{\max}$. The usual logistic damping $x-x^2/k$ has flipped sign. The stated threshold on $x_0$ keeps $x$ above $k_{\max}(r/(ak_{\min})+1)$ long enough to compare with $y'=\varepsilon y^2$, which blows up in finite time. Numerically, small $a$ leads to blow-up for essentially any positive initial density, so the multi-peak VCM is structurally unstable. A remedy is an adaptive model that switches to the boom-bust law before the blow-up time. In the non-autonomous model, $\dot h=a(t)x>0$ makes $h$ strictly increasing, which rules out periodicity. If $h$ were unbounded, $x$ would decay exponentially and $\int_0^\infty a x<\infty$ would bound $h$; so $h\to h_\infty<\infty$ and $\int_0^\infty x<\infty$, and since $|(\log x)'|=|r-h|$ is bounded, $x(t)\to0$.
+In the autonomous boom-bust model, $dx/dh=(r-h)/a$ gives the first integral $x=x_0+(rh-h^2/2)/a$. This is a single hump in $h$ with its peak at $h=r$, so the trajectory has exactly one maximum, and $x$ returns to $0$ as $h\to r+\sqrt{r^2+2ax_0}$. In the VCM, once $h>r$ the factor $(r-h)$ is negative. If at the same time $x>k(t)$, the product $(r-h)\,x\,(1-x/k)$ becomes positive and grows like $hx^2/k_{\max}$. The usual logistic damping $x-x^2/k$ has flipped sign. The stated threshold on $x_0$ keeps $x$ above $k_{\max}$ until $h$ passes $r$. After that $x$ increases and, from any fixed later time on, $\dot x\ge\varepsilon x^2$ for some $\varepsilon>0$, and $y'=\varepsilon y^2$ blows up in finite time. Numerically, small $a$ leads to blow-up for essentially any positive initial density, so the multi-peak VCM is structurally unstable. A remedy is an adaptive model that switches to the boom-bust law before the blow-up time. In the non-autonomous model, $\dot h=a(t)x>0$ makes $h$ strictly increasing, which rules out periodicity. If $h$ were unbounded, $x$ would decay exponentially and $\int_0^\infty a x<\infty$ would bound $h$; so $h\to h_\infty<\infty$ and $\int_0^\infty x<\infty$, and since $|(\log x)'|=|r-h|$ is bounded, $x(t)\to0$.
 
 ## Sources
 

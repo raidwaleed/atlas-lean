@@ -166,62 +166,45 @@ private lemma residual_le (U : Submodule ℝ ℝᵈ) (v : ℝᵈ) {w : ℝᵈ} (
 
 private abbrev Lines (U : Submodule ℝ ℝᵈ) := {p : ℙ ℝ ℝᵈ // p.submodule ≤ U}
 
-private lemma hasLines {U : Submodule ℝ ℝᵈ} (h : 0 < finrank ℝ U) : Nonempty (Lines U) := by
-  obtain ⟨v, hv, hv0⟩ := U.ne_bot_iff.mp (by
-    intro e; rw [e, finrank_bot] at h; exact (lt_irrefl _) h)
-  exact ⟨⟨Projectivization.mk ℝ v hv0, by
-    rwa [Projectivization.submodule_mk, Submodule.span_singleton_le_iff_mem]⟩⟩
+/-- Every vector in a positive-dimensional subspace lies on a line in it, even at zero. -/
+private lemma line_through {U : Submodule ℝ ℝᵈ} (h : 0 < finrank ℝ U) {v : ℝᵈ} (hv : v ∈ U) :
+    ∃ q : Lines U, v ∈ q.val.submodule := by
+  suffices ∃ w ∈ U, w ≠ 0 ∧ v ∈ ℝ ∙ w by
+    obtain ⟨w, hw, hw0, hmem⟩ := this
+    exact ⟨⟨Projectivization.mk ℝ w hw0, by
+      rwa [Projectivization.submodule_mk, Submodule.span_singleton_le_iff_mem]⟩, hmem⟩
+  by_cases hv0 : v = 0
+  · obtain ⟨w, hw⟩ := finrank_pos_iff_exists_ne_zero.mp h
+    exact ⟨w, w.property, fun e ↦ hw (Subtype.ext e), by simp [hv0]⟩
+  exact ⟨v, hv, hv0, Submodule.mem_span_singleton_self _⟩
 
 private lemma rep_mem {U : Submodule ℝ ℝᵈ} (p : Lines U) : p.val.rep ∈ U := by
   rw [← Submodule.span_singleton_le_iff_mem, ← Projectivization.submodule_eq]
   exact p.property
 
-private lemma sine_sq (v w : ℝᵈ) :
-    (sin (angle v w) * ‖v‖) ^ 2 * ‖w‖ ^ 2 = ‖v‖ ^ 2 * ‖w‖ ^ 2 - ⟪v, w⟫ ^ 2 := by
-  rw [← mul_pow, mul_assoc, sin_angle_mul_norm_mul_norm, real_inner_self_eq_norm_sq,
-    real_inner_self_eq_norm_sq, ← sq, Real.sq_sqrt]
-  have h := pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm v w) 2
-  rwa [sq_abs, mul_pow, ← sub_nonneg] at h
+/-- For lines `p` and `q`, their distance times `‖p.rep‖` is the residual norm off `q`. -/
+private lemma distLines_mul_norm (p q : ℙ ℝ ℝᵈ) :
+    distLines p q * ‖p.rep‖ = ‖q.submoduleᗮ.starProjection p.rep‖ := by
+  have hp := norm_pos_iff.mpr p.rep_ne_zero
+  have hq := norm_pos_iff.mpr q.rep_ne_zero
+  apply (sq_eq_sq₀ (mul_nonneg (sin_angle_nonneg ..) hp.le) (norm_nonneg _)).mp
+  rw [eq_sub_of_add_eq' (Submodule.norm_sq_eq_add_norm_sq_starProjection p.rep q.submodule).symm]
+  simp only [Projectivization.submodule_eq, Submodule.starProjection_singleton, norm_smul,
+    Real.norm_eq_abs, mul_pow, sin_sq, cos_angle, sq_abs, real_inner_comm q.rep,
+    RCLike.ofReal_real_eq_id, id_eq]
+  field_simp
 
 private lemma line_dist (p : ℙ ℝ ℝᵈ) (U : Submodule ℝ ℝᵈ) (hU : 0 < finrank ℝ U) :
     distLineSubspace p U = ‖Uᗮ.starProjection p.rep‖ / ‖p.rep‖ := by
-  have := hasLines hU
   have hp := norm_pos_iff.mpr p.rep_ne_zero
-  have hpy := Submodule.norm_sq_eq_add_norm_sq_starProjection p.rep U
-  have he (q : Lines U) : ⟪p.rep, q.val.rep⟫ = ⟪U.starProjection p.rep, q.val.rep⟫ := by
-    simpa [inner_sub_left, sub_eq_zero] using
-      Submodule.starProjection_inner_eq_zero p.rep _ (rep_mem q)
   have hlo (q : Lines U) : ‖Uᗮ.starProjection p.rep‖ / ‖p.rep‖ ≤ distLines p q.val := by
-    rw [div_le_iff₀ hp, distLines]
-    apply le_of_sq_le_sq _ (mul_nonneg (sin_angle_nonneg ..) hp.le)
-    apply le_of_mul_le_mul_right _ (pow_pos (norm_pos_iff.mpr q.val.rep_ne_zero) 2)
-    rw [sine_sq, he]
-    have h := pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm
-      (U.starProjection p.rep) q.val.rep) 2
-    rw [sq_abs, mul_pow] at h
-    linarith only [h, congrArg (· * ‖q.val.rep‖ ^ 2) hpy]
-  refine le_antisymm ?_ (le_ciInf hlo)
-  have hb : BddBelow (Set.range fun q : Lines U ↦ distLines p q.val) :=
-    ⟨_, Set.forall_mem_range.mpr hlo⟩
-  by_cases hz : U.starProjection p.rep = 0
-  · obtain ⟨q⟩ := hasLines hU
-    refine (ciInf_le hb q).trans ((Real.sin_le_one _).trans ?_)
-    rw [le_div_iff₀ hp, one_mul]
-    apply le_of_sq_le_sq _ (norm_nonneg _)
-    simp [Submodule.starProjection_orthogonal_val, hz]
-  let q : Lines U := ⟨Projectivization.mk ℝ _ hz, by
-    rw [Projectivization.submodule_mk, Submodule.span_singleton_le_iff_mem]
-    exact U.starProjection_apply_mem _⟩
-  refine (ciInf_le hb q).trans ?_
-  rw [le_div_iff₀ hp, distLines]
-  apply le_of_sq_le_sq _ (norm_nonneg _)
-  apply le_of_mul_le_mul_right _ (pow_pos (norm_pos_iff.mpr q.val.rep_ne_zero) 2)
-  rw [sine_sq, he]
-  obtain ⟨c, hc⟩ := Projectivization.exists_smul_eq_mk_rep ℝ _ hz
-  change (c : ℝ) • U.starProjection p.rep = q.val.rep at hc
-  rw [← hc, real_inner_smul_right, real_inner_self_eq_norm_sq, norm_smul, Real.norm_eq_abs,
-    mul_pow, sq_abs, hpy]
-  exact le_of_eq (by ring)
+    rw [div_le_iff₀ hp, distLines_mul_norm,
+      Submodule.starProjection_orthogonal_val (K := q.val.submodule)]
+    exact residual_le U _ (q.property (q.val.submodule.starProjection_apply_mem _))
+  obtain ⟨q, hq⟩ := line_through hU (U.starProjection_apply_mem p.rep)
+  refine IsLeast.csInf_eq ⟨⟨q, le_antisymm ?_ (hlo q)⟩, Set.forall_mem_range.mpr hlo⟩
+  rw [le_div_iff₀ hp, distLines_mul_norm, Submodule.starProjection_orthogonal_val (K := U)]
+  exact residual_le _ _ hq
 
 private def gap (U V : Submodule ℝ ℝᵈ) := ⨆ p : Lines U, distLineSubspace p.val V
 
@@ -230,27 +213,20 @@ private def Near (U V : Submodule ℝ ℝᵈ) (δ : ℝ) :=
 
 private lemma near_iff {U V : Submodule ℝ ℝᵈ} (hu : 0 < finrank ℝ U)
     (hv : 0 < finrank ℝ V) (δ : ℝ) : Near U V δ ↔ gap U V ≤ δ := by
-  have := hasLines hu
-  have hb : BddAbove (Set.range fun p : Lines U ↦ distLineSubspace p.val V) := by
-    refine ⟨1, Set.forall_mem_range.mpr fun p ↦ ?_⟩
-    rw [line_dist _ _ hv, div_le_iff₀ (norm_pos_iff.mpr p.val.rep_ne_zero), one_mul]
-    exact Vᗮ.norm_starProjection_apply_le _
-  constructor
-  · intro h
-    refine ciSup_le fun p ↦ ?_
+  have : Nonempty (Lines U) := (line_through hu U.zero_mem).nonempty
+  have hle (p : Lines U) (c : ℝ) : distLineSubspace p.val V ≤ c ↔
+      ‖Vᗮ.starProjection p.val.rep‖ ≤ c * ‖p.val.rep‖ := by
     rw [line_dist _ _ hv, div_le_iff₀ (norm_pos_iff.mpr p.val.rep_ne_zero)]
-    exact h _ (rep_mem p)
-  intro h v hU
-  by_cases hz : v = 0
-  · simp [hz]
-  let p : Lines U := ⟨Projectivization.mk ℝ v hz, by
-    rwa [Projectivization.submodule_mk, Submodule.span_singleton_le_iff_mem]⟩
-  have e := (le_ciSup hb p).trans h
-  rw [line_dist _ _ hv, div_le_iff₀ (norm_pos_iff.mpr p.val.rep_ne_zero)] at e
-  obtain ⟨c, hc⟩ := Projectivization.exists_smul_eq_mk_rep ℝ _ hz
-  change (c : ℝ) • v = p.val.rep at hc
-  rw [← hc, map_smul, norm_smul, norm_smul, mul_left_comm δ] at e
-  exact le_of_mul_le_mul_left e (norm_pos_iff.mpr c.ne_zero)
+  have hb : BddAbove (Set.range fun p : Lines U ↦ distLineSubspace p.val V) :=
+    ⟨1, Set.forall_mem_range.mpr fun p ↦ (hle p 1).mpr (by
+      simpa only [one_mul] using Vᗮ.norm_starProjection_apply_le p.val.rep)⟩
+  simp_rw [gap, ciSup_le_iff hb, hle]
+  refine ⟨fun h p ↦ h _ (rep_mem p), fun h v hU ↦ ?_⟩
+  obtain ⟨p, hp⟩ := line_through hu hU
+  rw [Projectivization.submodule_eq, Submodule.mem_span_singleton] at hp
+  obtain ⟨c, rfl⟩ := hp
+  rw [map_smul, norm_smul, norm_smul, mul_left_comm δ]
+  exact mul_le_mul_of_nonneg_left (h p) (norm_nonneg _)
 
 private lemma near_reverse {U V : Submodule ℝ ℝᵈ} (huv : finrank ℝ U = finrank ℝ V)
     {δ : ℝ} (hδ : 0 ≤ δ) (h : Near U V δ) : Near V U (2 * δ) := by
@@ -286,18 +262,14 @@ private lemma dist_bounds {U V : Submodule ℝ ℝᵈ} (hu : 0 < finrank ℝ U)
     0 ≤ distSubspaces U V ∧ Near U V (2 * distSubspaces U V) ∧
       ∀ δ : ℝ, 0 ≤ δ → Near U V δ → distSubspaces U V ≤ 2 * δ := by
   have hv := hu.trans_le huv
-  have hn (A B : Submodule ℝ ℝᵈ) (ha : 0 < finrank ℝ A) (hb : 0 < finrank ℝ B) :
-      0 ≤ gap A B := by
-    obtain ⟨v, h, h0⟩ := A.ne_bot_iff.mp (by
-      intro e; rw [e, finrank_bot] at ha; exact (lt_irrefl _) ha)
-    exact nonneg_of_mul_nonneg_left ((norm_nonneg _).trans
-      ((near_iff ha hb _).mpr le_rfl v h)) (norm_pos_iff.mpr h0)
+  have hn (A B : Submodule ℝ ℝᵈ) : 0 ≤ gap A B :=
+    Real.iSup_nonneg fun _ ↦ Real.iInf_nonneg fun _ ↦ sin_angle_nonneg ..
   unfold distSubspaces
   split_ifs with he
-  · have h := hn V U hv hu
+  · have h := hn V U
     exact ⟨h, near_reverse (he.antisymm huv) h ((near_iff hv hu _).mpr le_rfl),
       fun δ hδ he' ↦ (near_iff hv hu _).mp (near_reverse (huv.antisymm he) hδ he')⟩
-  · have h := hn U V hu hv
+  · have h := hn U V
     exact ⟨h, (near_iff hu hv _).mpr (by change gap U V ≤ 2 * gap U V; linarith),
       fun δ hδ he' ↦ ((near_iff hu hv _).mp he').trans (by linarith)⟩
 
@@ -685,26 +657,23 @@ private lemma select_projections (X : Submodule ℝ ℝᵈ) (v : Fin d → ℝ�
         rw [hs']
         exact e
       · exact he n j (Finset.mem_filter.mpr ⟨hj, hn⟩)
+    have bound_of_mem {S : Submodule ℝ ℝᵈ} (hiS : u i ∈ S) :
+        ‖Sᗮ.starProjection (u i)‖ ≤ exp (t - h) * ‖shrink X t (v i)‖ := by
+      rw [Submodule.starProjection_orthogonal_apply_eq_zero hiS, norm_zero]
+      positivity
     have hn : i ∉ s := fun h' ↦ (lt_irrefl _) (hi i (hs h'))
     refine ⟨insert i s, Finset.insert_subset_insert i hs, ?_, ?_,
       add_separated X v s i ht hn (le_of_not_ge e) hb⟩
     · have hl : hull u s < hull u (insert i s) := by
-        refine lt_of_le_not_ge (hull_mono u (Finset.subset_insert _ _)) fun hle ↦ e ?_
-        have hmem := hle (hull_mem u (Finset.mem_insert_self i s))
-        rw [Submodule.starProjection_orthogonal_val, Submodule.starProjection_eq_self_iff.mpr hmem,
-          sub_self, norm_zero]
-        positivity
+        exact lt_of_le_not_ge (hull_mono u (Finset.subset_insert _ _)) fun hle ↦
+          e (bound_of_mem (hle (hull_mem u (Finset.mem_insert_self i s))))
       rw [Finset.card_insert_of_notMem hn]
       exact Nat.succ_le_of_lt (hr.trans_lt (Submodule.finrank_lt_finrank_of_lt hl))
     · intro n j hj
       obtain ⟨hj, hnj⟩ := Finset.mem_filter.mp hj
       rcases Finset.mem_insert.mp hj with rfl | hj
-      · have hmem := hull_mem u (s := initial (insert j s) n)
-          (Finset.mem_filter.mpr ⟨Finset.mem_insert_self _ _, hnj⟩)
-        change ‖(hull u _)ᗮ.starProjection (u j)‖ ≤ _
-        rw [Submodule.starProjection_orthogonal_val, Submodule.starProjection_eq_self_iff.mpr hmem,
-          sub_self, norm_zero]
-        positivity
+      · exact bound_of_mem (hull_mem u (s := initial (insert j s) n)
+          (Finset.mem_filter.mpr ⟨Finset.mem_insert_self _ _, hnj⟩))
       · exact he' _ (Finset.subset_insert _ _) n j (Finset.mem_filter.mpr ⟨hj, hnj⟩)
 
 -- On a good prefix the extra contraction costs only a factor of three.

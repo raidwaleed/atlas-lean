@@ -2,6 +2,9 @@
 
 Probability measures and laws of random variables, expected value and the change of variables formula, construction of probability measures and processes (Kolmogorov extension, measures from Stieltjes functions), independence and the Borel–Cantelli lemmas, conditional expectation and regular conditional distributions, exchangeability and de Finetti's theorem, and zero–one laws for sequences (Kolmogorov, Hewitt–Savage); zero–one laws for continuous processes go to Brownian motion and stochastic calculus, tail sigma-algebras of random walks to Random walks.
 
+Mathematics Subject Classification (MSC2020): 60A05.
+
+- [Additivity, coherent betting and conditioning on events of probability zero: core results](additivity-coherent-betting-core-results.md)
 - [Probability measures](probability-measures/README.md)
 - [Probability measures on the real line from distribution functions](probability-measures-from-distribution-functions/README.md)
 - [Independence, Borel–Cantelli lemmas and zero–one laws](independence-and-zero-one-laws/README.md)
@@ -37,4 +40,5 @@ Probability measures and laws of random variables, expected value and the change
 - [Conditional expectation and Radon–Nikodym derivatives](conditional-expectation-and-radon-nikodym-deriva/README.md)
 - [Conditional independence](conditional-independence/README.md)
 - [Measurability of the Giry monad unit](measurability-of-the-giry-monad-unit/README.md)
+- [Foundations of statistical inference](foundations-of-statistical-inference/README.md)
 - [Identically distributed random variables](identically-distributed-random-variables/README.md)

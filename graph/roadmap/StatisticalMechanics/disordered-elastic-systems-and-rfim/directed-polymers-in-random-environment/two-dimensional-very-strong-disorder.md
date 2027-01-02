@@ -12,6 +12,8 @@ $$
 
 Consequently the critical inverse temperature for very strong disorder vanishes, $\bar\beta_c(2) = 0$: the gap is non-decreasing in $\beta$, so very strong disorder holds at every $\beta > 0$ at which $\lambda(\beta)$ is finite, and $0$ is a point of non-analyticity of the gap $\Delta$: by the two bounds, $\Delta(\beta)$ is positive for small $\beta > 0$ and smaller than every power of $\beta$. Because a positive gap forces the normalized partition function to vanish, the critical inverse temperature for strong disorder vanishes too, $\beta_c(2) = 0$, so strong disorder also holds there.
 
+The quenched free energy $p$ itself is not analytic at $0$ either: no convergent power series in $\beta$ equals $p(\beta)$ for all small $\beta > 0$. This statement is derived here, not taken from the source.
+
 The two bounds do not match: their exponents differ by a factor $\beta^{-2}$.
 
 The lower bound on $\Delta$ runs the fractional moment estimate with a coarse-graining over corridors at the much larger scale $n \asymp \exp(C/\beta^4)$, and with a change of measure that, for a Gaussian environment, alters its covariance by introducing negative correlations around each corridor rather than shifting its mean; for a general environment the same effect is obtained by penalizing environments with too much correlation in a block.

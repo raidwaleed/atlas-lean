@@ -14,6 +14,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Span.Defs
 import Mathlib.Algebra.CharP.Algebra
 import Mathlib.Algebra.CharP.Lemmas
+import Mathlib.Data.Nat.Prime.Factorial
 import Mathlib.GroupTheory.Nilpotent
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Matrix.DotProduct

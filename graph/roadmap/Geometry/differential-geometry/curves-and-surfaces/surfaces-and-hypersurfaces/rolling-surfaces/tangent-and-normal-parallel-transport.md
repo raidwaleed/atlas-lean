@@ -20,11 +20,13 @@ Both are linear isometries, they are the identity for $t=s$, and $U_x(t,r)\,U_x(
 
 ## Proof depends on
 
+- [Parallel fields for a moving orthogonal projection](parallel-fields-for-a-moving-orthogonal-projection.md), for the tangent equation with the prescribed initial vector.
+- [Projection onto the complementary orthogonal summand](../../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/projection-onto-the-complementary-summand.md), to apply the same criterion to $1-P$ for the normal equation.
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
 ## Expansion
 
-Compare the two definitions with the cited section. The linear equations $\dot u=\dot P u$ and $\dot v=-\dot P v$, where $P(t)$ is the orthogonal projection onto $T_{x(t)}M$, are the form in which a formal proof can use the listed theorem.
+Compare the two definitions with the cited section. The linear equations $\dot u=\dot P u$ and $\dot v=-\dot P v$, where $P(t)$ is the orthogonal projection onto $T_{x(t)}M$, describe the two transports with their respective initial conditions. Show that $P$ is smooth along $x$. To use the whole-line existence theorem on a compact segment of $I$, extend each coefficient constantly past its endpoints and justify agreement of the solutions on overlapping segments with common initial time.
 
 ## Sources
 

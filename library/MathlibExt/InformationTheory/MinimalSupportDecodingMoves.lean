@@ -60,7 +60,7 @@ theorem decompose (C : Set (Finset I)) (hc : ∀ S ∈ C, ∀ T ∈ C, S ∆ T �
     · by_cases el : Atom C S
       · exact ⟨[S],by simpa using el,by simp,by simp⟩
       · have ex : ∃ T ∈ C, T ⊂ S ∧ T.Nonempty := by
-          simpa [Atom,hS,ne,nonempty_iff_ne_empty] using el
+          simpa [Atom,hS,ne,ne_empty_iff_nonempty] using el
         obtain ⟨T,hT,lt,nt⟩ := ex
         have sub := lt.subset
         have rest : S \ T ∈ C := by
@@ -103,7 +103,7 @@ theorem optimal (C : Set (Finset I)) (hc : ∀ S ∈ C, ∀ T ∈ C, S ∆ T ∈
   have split (S : Finset I) (hs : S ∈ C) (hn : S.Nonempty) (ha : ¬Atom C S) :
       ∃ T ∈ C, T ⊂ S ∧ T.Nonempty ∧ S \ T ∈ C ∧ S \ T ⊂ S ∧ (S \ T).Nonempty := by
     obtain ⟨T,ht,sub,nt⟩ : ∃ T ∈ C, T ⊂ S ∧ T.Nonempty := by
-      simpa [Atom,hs,hn,nonempty_iff_ne_empty] using ha
+      simpa [Atom,hs,hn,ne_empty_iff_nonempty] using ha
     have eq : S ∆ T = S \ T := by ext x; simp [mem_symmDiff]; grind [sub.subset]
     have sm : S \ T ⊂ S := ssubset_iff_of_subset sdiff_subset |>.mpr (by
       obtain ⟨i,hi⟩ := nt; exact ⟨i,sub.subset hi,by simp [hi]⟩)

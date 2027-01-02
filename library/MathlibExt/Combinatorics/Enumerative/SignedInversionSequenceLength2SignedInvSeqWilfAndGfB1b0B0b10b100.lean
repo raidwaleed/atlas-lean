@@ -39,47 +39,30 @@ private structure Valid {n : ℕ} (e : Fin n → Entry) : Prop where
   distinct : ∀ i j, (e i).2 = false → (e j).2 = false → (e i).1 = (e j).1 → i = j
 private theorem valid_iff {n : ℕ} (e : Fin n → Entry) (b : Bool) :
     Valid e ↔ (∀ i, (e i).1 ≤ i) ∧ ∀ p ∈ patterns b, ¬ SignedInvSeqContains e p := by
+  rw [signedInvSeqAvoids_iff_pairs]
+  simp only [patterns, Finset.mem_insert, Finset.mem_singleton, SignedPattern2.mk.injEq,
+    compare_gt_iff_gt, compare_lt_iff_lt, compare_eq_iff_eq]
   constructor
   · intro h
-    refine ⟨h.bound, ?_⟩
-    rintro p hp ⟨i, j, hij, ho, hi, hj⟩
-    simp only [patterns, Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · have hz := h.bar i hi
-      rw [compare_gt_iff_gt] at ho
-      omega
-    · have hz := h.bar j hj
-      rw [compare_lt_iff_lt] at ho
-      omega
-    · have hz := h.bar j hj
-      rw [compare_lt_iff_lt] at ho
-      omega
-    · have he := h.distinct i j hi hj (compare_eq_iff_eq.mp ho)
-      exact (_root_.ne_of_lt hij) he
+    refine ⟨h.bound, fun i j hij => ?_⟩
+    have hi := h.bar i
+    have hj := h.bar j
+    have hd := h.distinct i j
+    grind
   · rintro ⟨bound, avoids⟩
     refine ⟨bound, ?_, ?_⟩
     · intro i hi
-      cases n with
-      | zero => exact i.elim0
-      | succ n =>
-        have h0 : (e 0).1 = 0 := Nat.le_zero.mp (bound 0)
-        by_cases he : i = 0
-        · simpa [he] using h0
-        · have hlt : (0 : Fin (n + 1)) < i := Fin.pos_iff_ne_zero.mpr he
-          by_contra hne
-          have ho : compare (e 0).1 (e i).1 = .lt := by
-            rw [compare_lt_iff_lt, h0]
-            exact Nat.pos_of_ne_zero hne
-          cases hb : (e 0).2
-          · exact avoids ⟨.lt, false, true⟩ (by simp [patterns]) ⟨0, i, hlt, ho, hb, hi⟩
-          · exact avoids ⟨.lt, true, true⟩ (by simp [patterns]) ⟨0, i, hlt, ho, hb, hi⟩
+      -- Either sign at position zero gives a forbidden pair with a positive barred entry.
+      by_contra hne
+      have hpos := Nat.pos_of_ne_zero hne
+      let z : Fin n := ⟨0, Nat.zero_lt_of_lt i.isLt⟩
+      have hlt : (e z).1 < (e i).1 := (bound z).trans_lt hpos
+      exact avoids z i (hpos.trans_le (bound i)) (by cases (e z).2 <;> simp [hlt, hi])
     · intro i j hi hj he
       by_contra hne
       rcases lt_or_gt_of_ne hne with hij | hji
-      · exact avoids ⟨.eq, false, false⟩ (by simp [patterns])
-          ⟨i, j, hij, compare_eq_iff_eq.mpr he, hi, hj⟩
-      · exact avoids ⟨.eq, false, false⟩ (by simp [patterns])
-          ⟨j, i, hji, compare_eq_iff_eq.mpr he.symm, hj, hi⟩
+      · exact avoids i j hij (by simp [he, hi, hj])
+      · exact avoids j i hji (by simp [he, hi, hj])
 private def barCount {n : ℕ} (e : Fin n → Entry) : ℕ :=
   (Finset.univ.filter fun i => (e i).2 = true).card
 private theorem barCount_le {n : ℕ} (e : Fin n → Entry) : barCount e ≤ n := by
@@ -97,38 +80,23 @@ private def append {n : ℕ} (w : {e : Fin n → Entry // Valid e}) (a : Option 
     {e : Fin (n + 1) → Entry // Valid e} := by
   let x : Entry := a.elim (0, true) fun a => (a.val.val, false)
   refine ⟨Fin.snoc w.val x, ?_, ?_, ?_⟩
-  · intro i
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · cases a with
+  · refine Fin.lastCases ?_ (fun i => by simpa using w.property.bound i)
+    cases a with
+    | none => simp [x]
+    | some a => simpa [x] using Nat.le_of_lt_succ a.val.isLt
+  · refine Fin.lastCases ?_ (fun i => by simpa using w.property.bar i)
+    cases a <;> simp [x]
+  · have fresh : x.2 = false → ∀ i, (w.val i).2 = false → (w.val i).1 ≠ x.1 := by
+      cases a with
       | none => simp [x]
-      | some a => simpa [x] using Nat.le_of_lt_succ a.val.isLt
-    · simpa using w.property.bound j
-  · intro i
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · cases a <;> simp [x]
-    · simpa using w.property.bar j
-  · intro i j hi hj he
-    cases i using Fin.lastCases with
-    | last =>
-      cases j using Fin.lastCases with
-      | last => rfl
-      | cast j =>
-        cases a with
-        | none => simp [x] at hi
-        | some a =>
-          have ha := (Finset.mem_filter.mp a.property).2 j
-          exact (ha (by simpa using hj) (by simpa [x] using he.symm)).elim
-    | cast i =>
-      cases j using Fin.lastCases with
-      | last =>
-        cases a with
-        | none => simp [x] at hj
-        | some a =>
-          have ha := (Finset.mem_filter.mp a.property).2 i
-          exact (ha (by simpa using hi) (by simpa [x] using he)).elim
-      | cast j =>
-        exact congrArg Fin.castSucc (w.property.distinct i j (by simpa using hi)
-          (by simpa using hj) (by simpa using he))
+      | some a => exact fun _ => (Finset.mem_filter.mp a.property).2
+    intro i j hi hj he
+    cases i using Fin.lastCases <;> cases j using Fin.lastCases <;>
+      simp only [Fin.snoc_last, Fin.snoc_castSucc] at hi hj he
+    · rfl
+    · exact (fresh hi _ hj he.symm).elim
+    · exact (fresh hj _ hi he).elim
+    · exact congrArg Fin.castSucc (w.property.distinct _ _ hi hj he)
 private theorem drop_append {n : ℕ} (w : {e : Fin n → Entry // Valid e}) (a : Option (Choice w)) :
     dropLast (append w a) = w := by
   apply Subtype.ext
@@ -160,13 +128,7 @@ private theorem choice_card {n : ℕ} (w : {e : Fin n → Entry // Valid e}) :
       (congrArg Fin.val he)
   have hu : unused w = Finset.univ \ used := by
     ext a
-    simp only [unused, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff,
-      used, Finset.mem_image, plain, not_exists, not_and]
-    constructor
-    · intro h i hi he
-      exact h i hi (congrArg Fin.val he)
-    · intro h i hi he
-      exact h i (by simp [hi]) (Fin.ext he)
+    simp [unused, used, plain, f, Fin.ext_iff]
   have hc : (unused w).card + plain.card = n + 1 := by
     rw [hu, ← Finset.card_image_of_injOn hinj]
     simpa [used] using Finset.card_sdiff_add_card_eq_card (Finset.subset_univ used)

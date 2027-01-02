@@ -21,4 +21,4 @@ The same first-contact argument shows that the part of $\partial H_t$ in $\mathb
 
 ## Sources
 
-- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, [published text](https://annals.math.princeton.edu/wp-content/uploads/annals-v161-n2-p07.pdf), §4, Theorem 4.1 and its proof, including equation (4.1) (pp. 898–899).
+- S. Rohde and O. Schramm, *Basic properties of SLE*, Ann. of Math. 161 (2005), 883–924, https://doi.org/10.4007/annals.2005.161.883, §4, Theorem 4.1 and its proof, including equation (4.1) (pp. 898–899).

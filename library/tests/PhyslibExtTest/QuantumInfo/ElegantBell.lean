@@ -76,8 +76,8 @@ example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSp
     expression (fun i j ↦ (inner ℂ x (a i (b j x))).re) ≤ 4 * √3 := by
   let ω : (E →L[ℂ] E) →ₗ[ℝ] ℝ := {
     toFun T := (inner ℂ x (T x)).re
-    map_add' A B := by simp
-    map_smul' r T := by simp }
+    map_add' A B := by simp [inner_add_right]
+    map_smul' r T := by simp [inner_smul_right_eq_smul] }
   apply quantum_bound ω _ _ a b ha hb hc
   · change (inner ℂ x x).re = 1; simp [inner_self_eq_norm_sq_to_K, hx]
   · intro T; change 0 ≤ (inner ℂ x ((ContinuousLinearMap.adjoint T) (T x))).re

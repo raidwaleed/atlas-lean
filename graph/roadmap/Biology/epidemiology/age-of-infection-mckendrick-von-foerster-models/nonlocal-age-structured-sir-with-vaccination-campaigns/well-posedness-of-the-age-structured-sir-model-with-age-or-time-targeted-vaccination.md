@@ -28,7 +28,7 @@ The Lipschitz constant of the source's stability estimate (Theorem 3.1, (3.14)) 
 
 For fixed campaign ages or times, continuous functionals of the state and control in the stated norms are continuous in the control on these bounded sets.
 
-## Expansion
+## Proof sketch
 
 Both policies are special cases of a general initial–boundary value problem for $n$ coupled transport equations $\partial_t u_i + \partial_x(g_i u_i) = (\alpha_i[u] + \gamma_i)\cdot u$ on $\mathbb R^+$, with nonlocal Lipschitz coupling $\alpha_i$ and boundary/interface conditions given by Lipschitz functions of traces. For that problem, under the full hypotheses of the source's Theorem 3.1, including its bounds on the velocities and on the data, local existence and uniqueness of $L^1$ solutions with $\mathrm{BV}$ bounds follow from a fixed point on characteristics with Grönwall-type stability estimates; a positivity corollary holds when the data and boundary maps are nonnegative, the total source is nonpositive, and each source component is nonnegative where that state component vanishes and the others are nonnegative. The vaccination jumps are interface conditions at the ages $\bar a_j$, or restarts at the times $\bar t_k$, which conserve $S + I + R$ and preserve nonnegativity because $\eta_j, \nu_k \in [0,1]$.
 

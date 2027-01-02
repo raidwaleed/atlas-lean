@@ -39,10 +39,12 @@ None.
 
 ## Expansion
 
-Locate the two widths, the order of the four blocks, the treatment of repeated
-row and column indices and the single-bit output in the hint definition.
+Check the word width, the storage of the input by rows with one word per
+entry, the roundings $t_1=\lfloor n^{\tau_1}\rfloor$ and $t_2=\lfloor n^{\tau_2}\rfloor$,
+the treatment of repeated indices in $I$ and $J$ and the placement of the answer
+word against the cited Lean formalization, `AchievesUMvHinted`.
 
 ## Sources
 
-- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), §5.4, unrefereed preprint.
+- Josh Alman and Virginia Vassilevska Williams, [*Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs*](https://arxiv.org/abs/2610.06783v1), arXiv:2610.06783v1 (2026), §5.4, item *uMv-hinted uMv* (four phases, output $(UN_{I,J}V)_{i,j}$ with $N_{I,J}$ the $t_1\times t_2$ submatrix of $N$ with the rows $I$ and the columns $J$, for $I\in[n]^{t_1}$ and $J\in[n]^{t_2}$), unrefereed preprint.
 - Lean formalization, anthropics/formal-math at `11b6c7e3c927df2658f513b6b68ea7f8929c62c5`, [`AchievesUMvHinted`, `3sum-apsp/PaperStatements.lean`, lines 3621–3694](https://github.com/anthropics/formal-math/blob/11b6c7e3c927df2658f513b6b68ea7f8929c62c5/3sum-apsp/PaperStatements.lean#L3621-L3694).

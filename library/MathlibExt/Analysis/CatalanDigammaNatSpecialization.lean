@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.Harmonic.Defs
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 import all MathlibExt.Analysis.CatalanDigammaSeries
 import MathlibExt.Analysis.HalfIntegerHarmonic
+import Mathlib.Analysis.PSeries
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
@@ -68,21 +69,43 @@ private theorem halfInteger_catalan_denominator (m n : ℕ) :
         rw [ih, (eq_div_iff hn).2 hc.symm, (eq_div_iff hk).2 ((mul_comm _ _).trans hb)]
         field_simp
 
-/-- **Catalan numbers over binomial and central binomial coefficients.** Let $m$ be a positive
-integer, $C_n$ the $n$th Catalan number, $H_n = \sum_{j=1}^{n} \frac{1}{j}$ the $n$th harmonic
+/-- **Catalan numbers over binomial and central binomial coefficients.** Let $m$ be a natural
+number, $C_n$ the $n$th Catalan number, $H_n = \sum_{j=1}^{n} \frac{1}{j}$ the $n$th harmonic
 number and $O_n = \sum_{j=1}^{n} \frac{1}{2j - 1}$. Then
 $$\sum_{n=0}^{\infty} \frac{C_n}{\binom{n+m}{n} \binom{2(n+m)}{n+m}} =
 \frac{m}{2} \cdot \frac{H_{m-1} - 2 O_{m-1} + 2 \log 2}{\binom{2(m-1)}{m-1}}.$$
 
+The cited identity is the special case of a positive integer $m$. For $m = 0$ the summand is
+$\frac{1}{n+1}$, so the series diverges; with the convention that a divergent series has sum $0$
+(as for `tsum`), both sides vanish because of the factor $\frac{m}{2}$.
+
 Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
 Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 12, identity (28)
 (`integers-2025-A18-thm-12`). -/
-public theorem tsum_catalan_div_choose_mul_centralBinom {m : ℕ} (hm : 0 < m) :
+public theorem tsum_catalan_div_choose_mul_centralBinom {m : ℕ} :
     ∑' n : ℕ, (catalan n : ℝ) / (((n + m).choose n : ℝ) * ((n + m).centralBinom : ℝ)) =
       (m : ℝ) / 2 *
           ((harmonic (m - 1) : ℝ) - 2 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℝ) + 1) +
             2 * Real.log 2) /
         ((m - 1).centralBinom : ℝ) := by
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · -- At `m = 0` the summand is `1 / (n + 1)`: the series is not summable and both sides are `0`.
+    have key : (fun n : ℕ => (catalan n : ℝ) / (((n + 0).choose n : ℝ) *
+        ((n + 0).centralBinom : ℝ))) = fun n : ℕ => 1 / ((n + 1 : ℕ) : ℝ) := by
+      funext n
+      have h : ((n + 1 : ℕ) : ℝ) * catalan n = n.centralBinom := by
+        exact_mod_cast succ_mul_catalan_eq_centralBinom n
+      have hc : (catalan n : ℝ) ≠ 0 := by
+        intro h0
+        rw [h0, mul_zero] at h
+        exact (Nat.centralBinom_pos n).ne' (by exact_mod_cast h.symm)
+      rw [Nat.add_zero, Nat.choose_self, Nat.cast_one, one_mul, ← h,
+        div_mul_cancel_right₀ hc, one_div]
+    have hns : ¬ Summable fun n : ℕ => 1 / ((n + 1 : ℕ) : ℝ) :=
+      (summable_nat_add_iff 1 (f := fun n : ℕ => 1 / (n : ℝ))).not.mpr
+        Real.not_summable_one_div_natCast
+    rw [key, tsum_eq_zero_of_not_summable hns]
+    simp
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
   simp only [Nat.succ_sub_one]
   let z : ℂ := (k : ℂ) + 1 / 2

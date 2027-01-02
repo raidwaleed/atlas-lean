@@ -18,10 +18,7 @@ Undecidability already holds with a single discounting function, so it is the co
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-The proof reduces the $0$-halting problem for two-counter machines, which is undecidable, to the $\tfrac12$-co-validity problem: whether some computation $\pi$ has $[\![\pi, \varphi]\!] \geq \tfrac12$. A computation encodes a run as a sequence of configurations with counter values written in unary. Discounting turns the length of a block into a value, and averaging two discounted values compares them: $(\varphi_A \oplus \neg\varphi_B) \wedge (\neg\varphi_A \oplus \varphi_B)$ has value at least $\tfrac12$ exactly when the two discounted counts agree. This lets the formula check that successive configurations follow the machine's instructions. The co-validity problem is then reduced to the complement of validity.
+- [Halting is undecidable for two-counter machines whose counters are unbounded when they do not halt](../../../TheoryOfComputation/undecidable-problems/extended-finite-automata/density-and-counting-of-counter-languages/halting-of-two-counter-machines-with-unbounded-counters.md)
 
 ## Sources
 

@@ -35,6 +35,18 @@ $(1 - 1/M)^n \ge 1/2$. Pairing $v$ with $v$ flipped at $j$ shows that the expect
 $\hat\pi$, averaged over $v$, is at least $1/4$; for a $v$ where it is at least $1/4$, a
 suboptimality with values in $[0, 1]$ is at least $1/8$ with probability at least $1/8$.
 
+## Remarks
+
+The source's claims beyond the statement above. Without realizable embedding classes the low-rank
+assumption alone does not allow guarantees independent of the number of states: for every integer
+$M \ge 1$, every $n \le M/2$ and every algorithm, there is a low-rank MDP of dimension $2$ and
+horizon $2$, with $M$ states at stage $1$, two actions, and reward $1$ at one of its two final
+states and $0$ at the other, such that, if the algorithm collects $n$ trajectories and outputs a
+policy $\hat\pi$, then with probability at least $1/8$, $\hat\pi$ is at least $1/8$-suboptimal for
+that reward (Section 2; Appendix A.2, Proposition 5 and its proof). Here the algorithm is
+arbitrary; the statement above covers those whose output takes countably many values given its
+observations.
+
 ## Sources
 
 - A. Agarwal, S. Kakade, A. Krishnamurthy and W. Sun, *FLAMBE: Structural Complexity and Representation Learning of Low Rank MDPs*, arXiv:2006.10814v2, Proposition 5 in Appendix A.2 and its proof, a low-rank MDP over $M$ states (those of stage $1$) with rank $2$ and horizon $2$; Section 2 cites it for the claim that the low-rank assumption alone, without Assumption 1, does not give performance guarantees independent of the size of the state space.

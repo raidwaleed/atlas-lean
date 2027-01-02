@@ -15,13 +15,16 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Roth's theorem on three-term progressions with the bound $N/\log\log N$ by the circle method
-2. Behrend's construction of large sets without three-term progressions
-3. Ajtai–Szemerédi corners theorem
-4. Bergelson–Leibman polynomial extension of Szemerédi's theorem
-5. Multidimensional Szemerédi theorem of Furstenberg and Katznelson
+- Behrend's construction of large sets without three-term progressions: [Behrend's construction of sets of integers without three-term arithmetic progressions](roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/behrend-construction.md)
+- Ajtai–Szemerédi corners theorem: [Ajtai–Szemerédi corners theorem](corners-theorem.md)
+- Multidimensional Szemerédi theorem of Furstenberg and Katznelson: [Multidimensional Szemerédi theorem of Furstenberg and Katznelson](multidimensional-szemeredi-theorem.md), for dense subsets of large cubes in $\mathbb Z^r$
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Roth's theorem on three-term progressions with the bound $N/\log\log N$ by the circle method; a part, a special case or a related result is on [Bourgain's quantitative upper bound for 3-AP-free sets](roth-numbers-and-three-term-progressions/bohr-sets-and-quantitative-roth/bourgain-quantitative-roth-3ap-bound.md) and on [Kelley–Meka: Roth numbers are below every power of the logarithm](roth-numbers-and-three-term-progressions/bounds-for-roth-numbers/roth-number-log-power-decay-holds.md)
+2. Bergelson–Leibman polynomial extension of Szemerédi's theorem
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

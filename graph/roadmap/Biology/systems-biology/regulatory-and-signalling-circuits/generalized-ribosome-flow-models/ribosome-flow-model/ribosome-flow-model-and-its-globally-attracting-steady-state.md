@@ -16,7 +16,7 @@ $$|x(t, a) - x(t, b)|_1 \le |a - b|_1 \qquad \text{for all } a, b \in C^n,\ t \g
 
 Hence the steady-state ribosome profile and translation rate $R = \lambda_n e_n$ are unique and depend only on the rates.
 
-## Expansion
+## Proof sketch
 
 The Jacobian of the RFM is tridiagonal with nonnegative off-diagonal entries on $C^n$ ($\partial \dot x_i/\partial x_{i-1} = \lambda_{i-1}(1 - x_i) \ge 0$, $\partial \dot x_i/\partial x_{i+1} = \lambda_i x_i \ge 0$), so the system is cooperative; Smillie's theorem for strongly cooperative tridiagonal systems states that every bounded trajectory converges to an equilibrium. On the compact invariant cube the trajectories are bounded, and uniqueness of the equilibrium follows by solving the steady-state relations backward from the exit: equal flows $\lambda_n e_n = \lambda_{i} e_i (1 - e_{i+1}) = \lambda_0 (1 - e_1)$ determine $e$ from $R$ as a continued-fraction recursion with exactly one admissible root. The $\ell_1$ non-expansion follows because the column sums of the Jacobian are nonpositive, so its $\ell_1$ matrix measure is at most zero. Mean-field predictions of translation rates from the RFM agree closely with TASEP simulations over endogenous yeast genes.
 

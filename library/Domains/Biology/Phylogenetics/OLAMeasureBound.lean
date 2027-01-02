@@ -220,50 +220,32 @@ private theorem other_child_taxa {n : ℕ} {l r l' r' : PlaneTree (Fin n)}
     (h : (PlaneTree.node l r).leaves.Nodup) (h' : (PlaneTree.node l' r').leaves.Nodup)
     (hc : taxa (.node l r) = taxa (.node l' r')) (he : taxa l = taxa l') :
     taxa r = taxa r' := by
-  have aux (a b : Finset (Fin n)) (hd : Disjoint a b) : (a ∪ b) \ a = b := by
-    ext x
-    simp only [Finset.mem_sdiff, Finset.mem_union]
-    exact ⟨fun ⟨hm, hn⟩ => hm.resolve_left hn,
-      fun hb => ⟨.inr hb, fun ha => Finset.disjoint_left.mp hd ha hb⟩⟩
-  rw [← aux _ _ (taxa_disjoint h), ← aux _ _ (taxa_disjoint h'), he]
-  change taxa l ∪ taxa r = taxa l' ∪ taxa r' at hc
-  rw [he] at hc
-  exact congrArg (· \ taxa l') hc
+  rw [← Finset.union_sdiff_cancel_left (taxa_disjoint h),
+    ← Finset.union_sdiff_cancel_left (taxa_disjoint h')]
+  exact congrArg₂ (· \ ·) hc he
+
+/-- A tree with no repeated leaves and exactly one taxon `x` is the leaf `x`. -/
+private theorem tree_of_singleton_taxa {n : ℕ} {t : PlaneTree (Fin n)} {x : Fin n}
+    (hn : t.leaves.Nodup) (h : taxa t = {x}) : t = .leaf x := by
+  cases t with
+  | leaf y => simpa [taxa] using h
+  | node l r =>
+    have hl := (taxa_nonempty l).subset_singleton_iff.mp (Finset.subset_union_left.trans h.le)
+    have hr := (taxa_nonempty r).subset_singleton_iff.mp (Finset.subset_union_right.trans h.le)
+    have hd := taxa_disjoint hn
+    simp [hl, hr] at hd
 
 private theorem same_of_clusters_eq {n : ℕ} {s t : PlaneTree (Fin n)}
     (hs : s.leaves.Nodup) (ht : t.leaves.Nodup) (hc : clusters s = clusters t) :
     Same s t := by
   induction s generalizing t with
   | leaf a =>
-    have h := taxa_eq_of_clusters_eq hc
-    cases t with
-    | leaf b =>
-      have hab : a = b := by simpa [taxa] using h
-      subst b
-      exact .leaf a
-    | node l r =>
-      obtain ⟨x, hx⟩ := taxa_nonempty l
-      obtain ⟨y, hy⟩ := taxa_nonempty r
-      have hx' : x = a := by
-        have : x ∈ taxa (.leaf a) := h.symm ▸ Finset.mem_union_left (taxa r) hx
-        simpa [taxa] using this
-      have hy' : y = a := by
-        have : y ∈ taxa (.leaf a) := h.symm ▸ Finset.mem_union_right (taxa l) hy
-        simpa [taxa] using this
-      exact (Finset.disjoint_left.mp (taxa_disjoint ht) hx (hx'.trans hy'.symm ▸ hy)).elim
+    rw [tree_of_singleton_taxa (x := a) ht (taxa_eq_of_clusters_eq hc).symm]
+    exact .leaf a
   | node l r ihl ihr =>
     cases t with
     | leaf a =>
-      have h := taxa_eq_of_clusters_eq hc
-      obtain ⟨x, hx⟩ := taxa_nonempty l
-      obtain ⟨y, hy⟩ := taxa_nonempty r
-      have hx' : x = a := by
-        have : x ∈ taxa (.leaf a) := h ▸ Finset.mem_union_left (taxa r) hx
-        simpa [taxa] using this
-      have hy' : y = a := by
-        have : y ∈ taxa (.leaf a) := h ▸ Finset.mem_union_right (taxa l) hy
-        simpa [taxa] using this
-      exact (Finset.disjoint_left.mp (taxa_disjoint hs) hx (hx'.trans hy'.symm ▸ hy)).elim
+      cases tree_of_singleton_taxa (x := a) hs (taxa_eq_of_clusters_eq hc)
     | node l' r' =>
       have htl : taxa l ∈ clusters (.node l' r') :=
         hc ▸ Finset.mem_insert_of_mem (Finset.mem_union_left _ (root_cluster l))
@@ -277,10 +259,6 @@ private theorem same_of_clusters_eq {n : ℕ} {s t : PlaneTree (Fin n)}
         intro he
         exact Finset.disjoint_left.mp (taxa_disjoint hn)
           (he.symm ▸ Finset.mem_union_right _ hx) hx
-      have hproperRight {a b : PlaneTree (Fin n)} (hn : (PlaneTree.node a b).leaves.Nodup) :
-          taxa b ≠ taxa (.node a b) := by
-        have := hproper (a := b) (b := a) (by simpa [PlaneTree.leaves, add_comm] using hn)
-        simpa [taxa, Finset.union_comm] using this
       have swap_eq (a b : PlaneTree (Fin n)) :
           clusters (.node a b) = clusters (.node b a) := by
         simp [clusters, Finset.union_comm]
@@ -392,6 +370,18 @@ private theorem restrict_nodup {n : ℕ} {t u : PlaneTree (Fin n)} {S : Finset (
           (restrict_some_taxa hR ▸ (mem_taxa r' x).2 hy)
         exact Multiset.disjoint_left.mp hd ((mem_taxa l x).1 mem_left)
           ((mem_taxa r x).1 mem_right)
+
+/-- If `t` has no repeated leaves and `taxa t ∩ S = {x}`, restricting `t` to `S` returns
+the leaf `x`. -/
+private theorem restrict_of_singleton_inter {n : ℕ} {t : PlaneTree (Fin n)} {S : Finset (Fin n)}
+    {x : Fin n} (hn : t.leaves.Nodup) (h : taxa t ∩ S = {x}) : restrict t S = some (.leaf x) := by
+  cases hr : restrict t S with
+  | none =>
+    rw [Finset.disjoint_iff_inter_eq_empty.mp (restrict_none_iff.mp hr)] at h
+    exact ((Finset.singleton_nonempty x).ne_empty h.symm).elim
+  | some u =>
+    exact congrArg some (tree_of_singleton_taxa (restrict_nodup hn hr)
+      ((restrict_some_taxa hr).trans h))
 
 private inductive SameOption {n : ℕ} :
     Option (PlaneTree (Fin n)) → Option (PlaneTree (Fin n)) → Prop
@@ -629,10 +619,12 @@ private theorem IndexedTree.pairs_swap {n : ℕ} (a : ℕ) (s t : IndexedTree n)
 private theorem Context.pairs_change {n : ℕ} (c : Context n) (s t : IndexedTree n) :
     ∃ D : Finset (ChildPair n), D.card ≤ 1 ∧
       (c.plug s).pairs ⊆ (c.plug t).pairs ∪ (s.pairs ∪ D) := by
-  induction c with
-  | hole =>
-    exact ⟨∅, by simp, fun _ h => Finset.mem_union_right _ (Finset.mem_union_left _ h)⟩
-  | left a c r ih =>
+  have extend (a : ℕ) (c : Context n) (r : IndexedTree n)
+      (ih : ∃ D : Finset (ChildPair n), D.card ≤ 1 ∧
+        (c.plug s).pairs ⊆ (c.plug t).pairs ∪ (s.pairs ∪ D)) :
+      ∃ D : Finset (ChildPair n), D.card ≤ 1 ∧
+        (IndexedTree.node a (c.plug s) r).pairs ⊆
+          (IndexedTree.node a (c.plug t) r).pairs ∪ (s.pairs ∪ D) := by
     cases c with
     | hole =>
       refine ⟨{(a, {s.root, r.root})}, by simp, ?_⟩
@@ -643,33 +635,16 @@ private theorem Context.pairs_change {n : ℕ} (c : Context n) (s t : IndexedTre
       · exact .inr (.inr he)
       · exact .inr (.inl hs)
       · exact .inl (.inr (.inr hr))
-    | left b c u =>
+    | _ =>
       obtain ⟨D, hD, hsub⟩ := ih
       exact ⟨D, hD, IndexedTree.pairs_extend_left a rfl hsub⟩
-    | right b u c =>
-      obtain ⟨D, hD, hsub⟩ := ih
-      exact ⟨D, hD, IndexedTree.pairs_extend_left a rfl hsub⟩
+  induction c with
+  | hole =>
+    exact ⟨∅, by simp, fun _ h => Finset.mem_union_right _ (Finset.mem_union_left _ h)⟩
+  | left a c r ih => exact extend a c r ih
   | right a l c ih =>
-    change ∃ D : Finset (ChildPair n), D.card ≤ 1 ∧
-      (IndexedTree.node a l (c.plug s)).pairs ⊆
-        (IndexedTree.node a l (c.plug t)).pairs ∪ (s.pairs ∪ D)
-    rw [IndexedTree.pairs_swap a l (c.plug s), IndexedTree.pairs_swap a l (c.plug t)]
-    cases c with
-    | hole =>
-      refine ⟨{(a, {s.root, l.root})}, by simp, ?_⟩
-      intro x hx
-      simp only [plug, IndexedTree.pairs, Finset.mem_insert, Finset.mem_union,
-        Finset.mem_singleton] at hx ⊢
-      rcases hx with he | hs | hl
-      · exact .inr (.inr he)
-      · exact .inr (.inl hs)
-      · exact .inl (.inr (.inr hl))
-    | left b c u =>
-      obtain ⟨D, hD, hsub⟩ := ih
-      exact ⟨D, hD, IndexedTree.pairs_extend_left a rfl hsub⟩
-    | right b u c =>
-      obtain ⟨D, hD, hsub⟩ := ih
-      exact ⟨D, hD, IndexedTree.pairs_extend_left a rfl hsub⟩
+    rw [plug, plug, IndexedTree.pairs_swap a l (c.plug s), IndexedTree.pairs_swap a l (c.plug t)]
+    exact extend a c l ih
 
 private theorem Context.taxa_subset {n : ℕ} (c : Context n) (s : IndexedTree n) :
     taxa s.erase ⊆ taxa (c.plug s).erase := by
@@ -1231,29 +1206,15 @@ private theorem missing_node {n : ℕ} {P : Finset (ChildPair n)} {a : ℕ} {l r
     exact Multiset.disjoint_left.mp (Multiset.nodup_add.mp hn).2.2 (by simp) hm
   have hdu : Disjoint (l.pairs \ P) (r.pairs \ P) :=
     hd.mono Finset.sdiff_subset Finset.sdiff_subset
-  have he : (l.pairs ∪ r.pairs) \ P = (l.pairs \ P) ∪ (r.pairs \ P) := by
-    ext x
-    simp only [Finset.mem_sdiff, Finset.mem_union]
-    exact or_and_right
-  have hn' : p ∉ (l.pairs \ P) ∪ (r.pairs \ P) :=
-    fun h => hnot ((Finset.mem_union.mp h).elim
-      (fun hl => Finset.mem_union_left _ (Finset.sdiff_subset hl))
-      (fun hr => Finset.mem_union_right _ (Finset.sdiff_subset hr)))
+  have hcard : ((l.pairs ∪ r.pairs) \ P).card = (l.pairs \ P).card + (r.pairs \ P).card := by
+    rw [Finset.union_sdiff_distrib, Finset.card_union_of_disjoint hdu]
   change (insert p (l.pairs ∪ r.pairs) \ P).card =
     (l.pairs \ P).card + (r.pairs \ P).card + if p ∈ P then 0 else 1
   by_cases hp : p ∈ P
-  · have h : insert p (l.pairs ∪ r.pairs) \ P = (l.pairs ∪ r.pairs) \ P := by
-      ext x
-      simp only [Finset.mem_sdiff, Finset.mem_insert]
-      exact ⟨fun ⟨hm, hx⟩ => ⟨hm.resolve_left fun e => hx (e.symm ▸ hp), hx⟩,
-        fun ⟨hm, hx⟩ => ⟨.inr hm, hx⟩⟩
-    rw [h, he, Finset.card_union_of_disjoint hdu, ite_eq_left hp, add_zero]
-  · have h : insert p (l.pairs ∪ r.pairs) \ P = insert p ((l.pairs ∪ r.pairs) \ P) := by
-      ext x
-      simp only [Finset.mem_sdiff, Finset.mem_insert]
-      exact ⟨fun ⟨hm, hx⟩ => hm.elim Or.inl (fun h => .inr ⟨h, hx⟩),
-        fun h => h.elim (fun e => ⟨.inl e, e.symm ▸ hp⟩) (fun ⟨h, hx⟩ => ⟨.inr h, hx⟩)⟩
-    rw [h, he, Finset.card_insert_of_notMem hn', Finset.card_union_of_disjoint hdu, ite_eq_right hp]
+  · rw [Finset.insert_sdiff_of_mem _ hp, hcard, ite_eq_left hp, add_zero]
+  · have hn' : p ∉ (l.pairs ∪ r.pairs) \ P := fun h => hnot (Finset.sdiff_subset h)
+    rw [Finset.insert_sdiff_of_notMem _ hp, Finset.card_insert_of_notMem hn', hcard,
+      ite_eq_right hp]
 
 private def Favored {n : ℕ} (P : Finset (ChildPair n)) : IndexedTree n → Prop
   | .leaf _ => True
@@ -1387,28 +1348,11 @@ private theorem restrict_first {n : ℕ} {t : PlaneTree (Fin n)} {σ : Equiv.Per
     {x : Fin n} (hn : t.leaves.Nodup) (hx : x ∈ taxa t)
     (hf : ∀ y ∈ taxa t, σ x ≤ σ y) :
     restrict t (prefixTaxa σ (σ x)) = some (.leaf x) := by
-  obtain ⟨u, hu⟩ := restrict_seen ((minRank_attained t σ).choose_spec.2.2 x hx)
-  have htax : taxa u = {x} := by
-    rw [restrict_some_taxa hu]
-    ext y
-    simp only [Finset.mem_inter, Finset.mem_singleton, mem_prefix]
-    exact ⟨fun ⟨hy, hle⟩ => σ.injective (le_antisymm hle (hf y hy)),
-      fun he => he.symm ▸ ⟨hx, le_rfl⟩⟩
-  have hleaf : u = .leaf x := by
-    cases u with
-    | leaf y =>
-      have hy : y ∈ taxa (.leaf y) := by simp [taxa]
-      rw [htax, Finset.mem_singleton] at hy
-      rw [hy]
-    | node l r =>
-      obtain ⟨a, ha⟩ := taxa_nonempty l
-      obtain ⟨b, hb⟩ := taxa_nonempty r
-      have ha' : a ∈ ({x} : Finset (Fin n)) := htax ▸ Finset.mem_union_left _ ha
-      have hb' : b ∈ ({x} : Finset (Fin n)) := htax ▸ Finset.mem_union_right _ hb
-      rw [Finset.mem_singleton] at ha' hb'
-      exact (Finset.disjoint_left.mp (taxa_disjoint (restrict_nodup hn hu)) ha
-        (ha'.trans hb'.symm ▸ hb)).elim
-  rw [hu, hleaf]
+  apply restrict_of_singleton_inter hn
+  ext y
+  simp only [Finset.mem_inter, Finset.mem_singleton, mem_prefix]
+  exact ⟨fun ⟨hy, hle⟩ => σ.injective (le_antisymm hle (hf y hy)),
+    fun he => he.symm ▸ ⟨hx, le_rfl⟩⟩
 
 private theorem quiet_agrees {n : ℕ} {T U s : IndexedTree n} {c : Context n}
     (hc : c.plug s = T) (hT : T.erase.leaves.Nodup) (hU : U.erase.leaves.Nodup)
@@ -1610,12 +1554,8 @@ private theorem disagreements_node {n : ℕ} {σ : Equiv.Perm (Fin n)}
     {T U l r : IndexedTree n} {a : ℕ} (hn : (IndexedTree.node a l r).erase.leaves.Nodup) :
     (disagreements σ T U (.node a l r)).card =
       (disagreements σ T U l).card + (disagreements σ T U r).card := by
-  have h : disagreements σ T U (.node a l r) =
-      disagreements σ T U l ∪ disagreements σ T U r := by
-    ext x
-    simp only [disagreements, IndexedTree.erase, taxa, Finset.mem_filter, Finset.mem_union]
-    exact or_and_right
-  rw [h, Finset.card_union_of_disjoint]
+  unfold disagreements
+  rw [IndexedTree.erase, taxa, Finset.filter_union, Finset.card_union_of_disjoint]
   exact (taxa_disjoint hn).mono (Finset.filter_subset _ _) (Finset.filter_subset _ _)
 
 -- A shared chain can contribute a discrepancy at each of its two lowest
@@ -1713,18 +1653,9 @@ private theorem singleton_cluster {n : ℕ} {t : PlaneTree (Fin n)} {x : Fin n}
 
 private theorem tree_of_singleton {n : ℕ} {t : PlaneTree (Fin n)} {x : Fin n}
     (h : t.leaves = {x}) : t = .leaf x := by
-  cases t with
-  | leaf y =>
-    have he : y = x := Multiset.singleton_inj.mp h
-    rw [he]
-  | node l r =>
-    have hcard := congrArg Multiset.card h
-    have hl : 0 < l.leaves.card :=
-      Nat.pos_of_ne_zero fun hz => l.leaves_ne_zero (Multiset.card_eq_zero.mp hz)
-    have hr : 0 < r.leaves.card :=
-      Nat.pos_of_ne_zero fun hz => r.leaves_ne_zero (Multiset.card_eq_zero.mp hz)
-    simp only [PlaneTree.leaves, Multiset.card_add, Multiset.card_singleton] at hcard
-    omega
+  apply tree_of_singleton_taxa (by simp [h])
+  ext y
+  rw [mem_taxa, h, Multiset.mem_singleton, Finset.mem_singleton]
 
 private theorem Context.cluster_inside {n : ℕ} (c : Context n) (s : IndexedTree n)
     {A : Finset (Fin n)} (hA : A ∈ clusters s.erase) :
@@ -1743,24 +1674,7 @@ private theorem Context.leaves_eq {n : ℕ} (c : Context n) {s t : IndexedTree n
 
 private theorem restrict_singleton_leaf {n : ℕ} {t : PlaneTree (Fin n)} {x : Fin n}
     (hn : t.leaves.Nodup) (hx : x ∈ taxa t) : restrict t {x} = some (.leaf x) := by
-  induction t with
-  | leaf a =>
-    have he : a = x := by simpa [taxa, eq_comm] using hx
-    subst a
-    simp [restrict]
-  | node l r ihl ihr =>
-    rw [restrict_node]
-    by_cases hL : x ∈ taxa l <;> by_cases hR : x ∈ taxa r
-    · exact (Finset.disjoint_left.mp (taxa_disjoint hn) hL hR).elim
-    · have hR' : restrict r {x} = none := restrict_none_iff.mpr
-        (Finset.disjoint_left.mpr fun y hy hmem => hR (Finset.mem_singleton.mp hmem ▸ hy))
-      rw [ihl (Multiset.nodup_add.mp hn).1 hL, hR']
-      rfl
-    · have hL' : restrict l {x} = none := restrict_none_iff.mpr
-        (Finset.disjoint_left.mpr fun y hy hmem => hL (Finset.mem_singleton.mp hmem ▸ hy))
-      rw [hL', ihr (Multiset.nodup_add.mp hn).2.1 hR]
-      rfl
-    · exact ((Finset.mem_union.mp hx).elim hL hR).elim
+  exact restrict_of_singleton_inter hn (Finset.inter_singleton_of_mem hx)
 
 private theorem promote_leaf {n : ℕ} (c : Context n) (s : IndexedTree n) (x : Fin n)
     (hx : x ∈ taxa s.erase) (hproper : ({x} : Finset (Fin n)) ≠ taxa s.erase)

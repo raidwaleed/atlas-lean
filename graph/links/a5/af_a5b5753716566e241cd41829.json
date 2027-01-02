@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/rotating-shallow-water-waves/lorenz-krishnamurthy-model.md"}], "id": "af_a5b5753716566e241cd41829", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/EarthScience/geophysical-fluid-dynamics/rotating-shallow-water-waves/lorenz-krishnamurthy-model.md"}], "id": "af_a5b5753716566e241cd41829", "object": [{"location": {"declaration": "EarthScience.LorenzKrishnamurthy.IsMotion"}}]}

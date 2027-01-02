@@ -1,6 +1,6 @@
 # Coordinate Bethe ansatz for the XXX Heisenberg spin chain
 
-For the periodic spin-$1/2$ isotropic XXX Heisenberg chain of length $L$, Bethe's coordinate wave function in the $M$-magnon sector is an exact eigenstate whenever its rapidities satisfy the algebraic Bethe ansatz equations.
+For the periodic spin-$1/2$ isotropic XXX Heisenberg chain of length $L$, Bethe's coordinate wave function in the $M$-magnon sector is an eigenstate if it is not zero and if its rapidities are pairwise distinct, differ from $\pm i/2$ and satisfy the Bethe ansatz equations with nonzero denominators.
 
 Consider the periodic spin-$1/2$ isotropic Heisenberg XXX chain of length $L \ge 2$ on $\mathcal{H} = (\mathbb{C}^2)^{\otimes L}$ with coupling $J \in \mathbb{R} \setminus \{0\}$ and Hamiltonian
 

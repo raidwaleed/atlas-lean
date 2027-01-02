@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/distribution-shift-and-robustness/certified-neural-network-verification/affine-bounding-parameters-of-an-activation.md"}], "id": "af_cc22e3e6a60452ffa4f6ae43", "object": [{"location": {"declaration": "Cslib.MachineLearning.Robustness.AffineRelaxation"}}]}

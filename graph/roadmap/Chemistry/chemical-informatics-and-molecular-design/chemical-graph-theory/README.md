@@ -2,6 +2,8 @@
 
 Topological indices, distance-based invariants and extremal theorems for molecular graphs and chemical trees. Spectral invariants of molecular graphs, such as graph energy, are in [Graph energy and spectral bounds](../../../GraphTheory/algebraic-graph-theory/graph-energy-and-spectral-bounds/README.md), and the Hückel theory of alternant hydrocarbons is in [Variational method, perturbation theory and Hückel theory](../../quantum-chemistry-and-spectroscopy/variational-method-perturbation-theory-and-h-cke/README.md).
 
+Mathematics Subject Classification (MSC2020): 05C92.
+
 - [Wiener's edge-contribution formula for trees](wiener-edge-contribution-formula-for-trees.md)
 - [Entringer–Jackson–Snyder extremal Wiener index theorem for trees](extremal-wiener-index-for-trees.md)
 - [Szeged index](szeged-index.md)
@@ -11,3 +13,5 @@ Topological indices, distance-based invariants and extremal theorems for molecul
 - [Hansen–Vukičević Zagreb index inequality for chemical graphs](hansen-vukicevic-zagreb-index-inequality.md)
 - [Hosoya's $Z$-index tree extremality theorem](hosoya-z-index-tree-extremality.md)
 - [Deng's extremal Estrada index theorem for trees](extremal-estrada-index-for-trees.md)
+- [Chemical graph theory: core results](chemical-graph-theory-core-results.md)
+- [Hückel orbital energies of linear and cyclic polyenes](huckel-orbital-energies-of-linear-and-cyclic-polyenes.md)

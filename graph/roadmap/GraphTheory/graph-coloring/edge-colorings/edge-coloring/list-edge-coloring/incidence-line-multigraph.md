@@ -11,4 +11,4 @@ In particular, parallel edges of $M$ give two edges in $L(M)$, one for each comm
 ## Sources
 
 - J. McDonald, [On Galvin orientations of line graphs and list-edge-colouring](https://arxiv.org/abs/1508.01820v1), §1, p. 2 (Galvin's shared-endpoint convention).
-- A. Blumenthal, [On Galvin's Theorem and Stable Matchings](https://etd.auburn.edu/handle/10415/5383), Auburn University, 2016, §1.1 (one line graph edge for each common incidence) and §2.1 (the two edges for a parallel pair).
+- A. Blumenthal, On Galvin's Theorem and Stable Matchings, Auburn University thesis, 2016, §1.1 (one line graph edge for each common incidence) and §2.1 (the two edges for a parallel pair).

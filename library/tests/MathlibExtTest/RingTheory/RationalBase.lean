@@ -14,8 +14,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests of rational bases
 
-Check integer representatives at a negative base. In the positive base 5/3, two positive
-multiples of 2 change sign in the digit set. In the negative base −3/2 none do.
+Check integer representatives at a negative base. In the positive base 5/3, the digits 2 and 4 are
+replaced by −3 and −1. In the negative base −3/2 no digit is replaced.
 -/
 
 open Polynomial

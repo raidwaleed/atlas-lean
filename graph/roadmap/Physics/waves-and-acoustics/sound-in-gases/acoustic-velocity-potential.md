@@ -22,6 +22,13 @@ $$
 
 Here the gradient, divergence and Laplacian act on space alone.
 
+## Proof sketch
+
+One proof uses:
+
+- [Parameter derivative of a fixed-interval integral](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-a-fixed-interval-integral.md): the parameter is $x$.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the velocity derivative componentwise, reversing endpoints for $t<0$.
+
 ## Sources
 
 - H. Lamb, [*Hydrodynamics*](https://archive.org/details/hydrodynamics00lamb), 6th ed. (1932), Dover printing (1945), Art. 285 (1)–(6), p. 489, and Art. 287 (1)–(4), pp. 492–493. The potential here is the negative of Lamb's; $p_1$ denotes his $\kappa s$. The differentiability assumptions specify a classical reading of his integration and elimination.

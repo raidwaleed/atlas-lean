@@ -1,8 +1,8 @@
 # Opposite radial drifts of dust and gas
 
-Consider the steady, local Keplerian drag model without vertical motion, self-gravity or viscosity. Let $\Omega>0$ be orbital frequency, $V_K>0$ circular speed, $\rho_g,\rho_d>0$ gas and dust densities, $t_s>0$ the stopping time and $2\eta\Omega V_K$ the outward gas acceleration due to pressure, with $\eta>0$. Put $\epsilon=\rho_d/\rho_g$ and $T=\Omega t_s$.
+Consider the steady, local [Keplerian drag model](dust-and-gas-with-linear-drag.md) without vertical motion, self-gravity or viscosity. Let $\Omega>0$ be orbital frequency, $V_K>0$ circular speed, $\rho_g,\rho_d>0$ gas and dust densities, $t_s>0$ the stopping time and $2\eta\Omega V_K$ the outward gas acceleration due to pressure, with $\eta>0$. Put $\epsilon=\rho_d/\rho_g$ and $T=\Omega t_s$.
 
-For $i=d,g$ let $u_i$ be the radial velocity (positive outward) and $v_i$ the azimuthal velocity relative to the Keplerian shear. The constant offsets are governed by the linear balance
+For $i=d,g$ let $u_i$ be the radial velocity (positive outward) and $v_i$ the azimuthal velocity relative to the [Keplerian shear](planar-shearing-sheet.md). The constant offsets are governed by the [linear balance](uniform-drifts-of-dust-and-gas.md)
 
 $$
 \begin{aligned}
@@ -22,19 +22,9 @@ $$
 
 In particular $u_d<0<u_g$ and $\rho_d u_d+\rho_g u_g=0$. The assertion is for this local system, not for the full nonlinear radial equations.
 
-## Depends on
+## Remarks
 
-- [Planar incompressible shearing sheet](planar-shearing-sheet.md)
-- [Dust and gas with linear drag in the Keplerian sheet](dust-and-gas-with-linear-drag.md), for the model
-- [The linear balance of uniform drifts of dust and gas](uniform-drifts-of-dust-and-gas.md), for the equations of the constant offsets
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-The equations of the model and the reduction to the linear balance have pages of their own, listed above. It remains to compare the solution with the published ones: §2.1 of the article by Youdin and Goodman cited below, and Y. Nakagawa, M. Sekiya and C. Hayashi, *Settling and growth of dust particles in a laminar phase of a low-mass solar nebula*, Icarus 67 (1986), 375–390.
+Published solutions to compare with are in §2.1 of the article by Youdin and Goodman cited below and in Y. Nakagawa, M. Sekiya and C. Hayashi, *Settling and growth of dust particles in a laminar phase of a low-mass solar nebula*, Icarus 67 (1986), 375–390.
 
 ## Sources
 

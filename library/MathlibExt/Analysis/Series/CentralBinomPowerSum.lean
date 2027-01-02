@@ -11,10 +11,20 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Combinatorics.Enumerative.Stirling
 public import Mathlib.Data.Nat.Choose.Central
-import Mathlib.Algebra.CharP.Defs
-import Mathlib.Algebra.Order.Ring.Star
-import Mathlib.Analysis.SpecificLimits.Normed
+import Mathlib.Analysis.Analytic.Binomial
 import Mathlib.Tactic.LinearCombination
+
+/-!
+# Central binomial coefficients: self-convolution and power sums
+
+Write $C_n = \binom{2n}{n}$. For every natural number $n$, we prove by induction that
+$\sum_{k=0}^n C_k C_{n-k} = 4^n$.
+
+For every natural number $m$ and real $x$ with $|x| < 1/4$, we evaluate
+$\sum_{n=0}^\infty C_n n^m x^n$ as a finite sum involving Stirling numbers of the second kind.
+We expand $n^m$ in falling factorials and use the binomial series for $(1-4x)^{-k-1/2}$
+for each order $0 \le k \le m$.
+-/
 
 @[expose] public section
 
@@ -30,13 +40,16 @@ private lemma conv_symm (N : ℕ) :
   simp only [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Prod.swap_prod_mk] at h
   simpa only [mul_comm (Nat.centralBinom (N - _)) (Nat.centralBinom _)] using h
 
-private lemma conv_symm_succ (N : ℕ) :
-    ∑ k ∈ Finset.range (N + 1), ((N - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (N - k)) =
-    ∑ k ∈ Finset.range (N + 1), (k + 1) * (Nat.centralBinom k * Nat.centralBinom (N - k)) := by
-  have h := Finset.Nat.sum_antidiagonal_swap (n := N)
-    (f := fun p => (p.1 + 1) * (Nat.centralBinom p.1 * Nat.centralBinom p.2))
-  simp only [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Prod.swap_prod_mk] at h
-  simpa only [mul_comm (Nat.centralBinom (N - _)) (Nat.centralBinom _)] using h
+/-- For natural $N$, twice the self-convolution weighted by $N-k$ for $0 \le k \le N$
+equals $N$ times the unweighted self-convolution. -/
+private lemma two_mul_conv (N : ℕ) :
+    2 * ∑ k ∈ Finset.range (N + 1), (N - k) * (Nat.centralBinom k * Nat.centralBinom (N - k)) =
+    N * ∑ k ∈ Finset.range (N + 1), Nat.centralBinom k * Nat.centralBinom (N - k) := by
+  rw [two_mul]
+  nth_rw 1 [← conv_symm N]
+  rw [← Finset.sum_add_distrib, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [← add_mul, Nat.add_sub_cancel' (Finset.mem_range_succ_iff.mp hk)]
 
 /-- **Self-convolution of the central binomial coefficients.** For $n\ge0$,
 $\sum_{k=0}^n\binom{2k}{k}\binom{2(n-k)}{n-k}=4^n$.
@@ -49,474 +62,69 @@ theorem centralBinom_self_convolution (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    have step1 : (n + 1) * ∑ k ∈ Finset.range (n + 1 + 1),
-            Nat.centralBinom k * Nat.centralBinom (n + 1 - k)
-          = 2 * ∑ k ∈ Finset.range (n + 1 + 1),
-            (n + 1 - k) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k)) := by
-      have hpt : ∀ k ∈ Finset.range (n + 1 + 1),
-          (n + 1) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k))
-          = (n + 1 - k) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k))
-            + k * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k)) := by
-        intro k hk
-        simp only [Finset.mem_range] at hk
-        have hkn : k ≤ n + 1 := by omega
-        have e : (n + 1) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k))
-            = ((n + 1 - k) + k) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k)) := by
-          rw [Nat.sub_add_cancel hkn]
-        rw [e, add_mul]
-      have e1 : (∑ i ∈ Finset.range (n + 1 + 1),
-            (n + 1) * (Nat.centralBinom i * Nat.centralBinom (n + 1 - i)))
-          = ∑ i ∈ Finset.range (n + 1 + 1),
-            ((n + 1 - i) * (Nat.centralBinom i * Nat.centralBinom (n + 1 - i))
-              + i * (Nat.centralBinom i * Nat.centralBinom (n + 1 - i))) :=
-        Finset.sum_congr rfl hpt
-      rw [Finset.mul_sum, e1, Finset.sum_add_distrib, conv_symm (n + 1), two_mul]
-    have step2 : (∑ k ∈ Finset.range (n + 1 + 1),
-            (n + 1 - k) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k)))
-          = 2 * ∑ k ∈ Finset.range (n + 1),
-            (2 * (n - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (n - k)) := by
-      rw [Finset.sum_range_succ]
-      have hlast : (n + 1 - (n + 1)) *
-          (Nat.centralBinom (n + 1) * Nat.centralBinom (n + 1 - (n + 1))) = 0 := by simp
-      rw [hlast, add_zero, Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      simp only [Finset.mem_range] at hk
-      have hkn : k ≤ n := by omega
-      have h3 : n + 1 - k = (n - k) + 1 := by omega
-      have hcb : ((n - k) + 1) * Nat.centralBinom ((n - k) + 1)
-          = 2 * (2 * (n - k) + 1) * Nat.centralBinom (n - k) :=
-        Nat.succ_mul_centralBinom_succ (n - k)
-      rw [h3]
-      calc ((n - k) + 1) * (Nat.centralBinom k * Nat.centralBinom ((n - k) + 1))
-          = Nat.centralBinom k * (((n - k) + 1) * Nat.centralBinom ((n - k) + 1)) := by ring
-        _ = Nat.centralBinom k * (2 * (2 * (n - k) + 1) * Nat.centralBinom (n - k)) := by rw [hcb]
-        _ = 2 * ((2 * (n - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (n - k))) := by ring
-    have step3 : (∑ k ∈ Finset.range (n + 1), (2 * (n - k) + 1) *
-            (Nat.centralBinom k * Nat.centralBinom (n - k)))
-          = (n + 1) * ∑ k ∈ Finset.range (n + 1),
-            Nat.centralBinom k * Nat.centralBinom (n - k) := by
-      have hpt : ∀ k ∈ Finset.range (n + 1),
-          (2 * (n - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (n - k))
-          = (n - k) * (Nat.centralBinom k * Nat.centralBinom (n - k))
-            + ((n - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (n - k)) := by
-        intro k hk
-        have e : 2 * (n - k) + 1 = (n - k) + ((n - k) + 1) := by omega
-        rw [e, add_mul]
-      have e1 : (∑ k ∈ Finset.range (n + 1), (2 * (n - k) + 1) *
-            (Nat.centralBinom k * Nat.centralBinom (n - k)))
-          = ∑ k ∈ Finset.range (n + 1), ((n - k) * (Nat.centralBinom k * Nat.centralBinom (n - k))
-            + ((n - k) + 1) * (Nat.centralBinom k * Nat.centralBinom (n - k))) :=
-        Finset.sum_congr rfl hpt
-      rw [e1, Finset.sum_add_distrib, conv_symm_succ n, Finset.mul_sum, ← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro k hk
-      simp only [Finset.mem_range] at hk
-      have e : (n - k) + (k + 1) = n + 1 := by omega
-      rw [← add_mul, e]
-    have key : (n + 1) * ∑ k ∈ Finset.range (n + 1 + 1),
-          Nat.centralBinom k * Nat.centralBinom (n + 1 - k)
-        = (n + 1) * 4 ^ (n + 1) := by
-      rw [step1, step2, step3, ih]
-      ring
-    exact mul_left_cancel₀ (by omega : (n : ℕ) + 1 ≠ 0) key
+    refine Nat.eq_of_mul_eq_mul_left (by positivity : 0 < n + 1) ?_
+    have h : ∀ k ∈ Finset.range (n + 1),
+        (n + 1 - k) * (Nat.centralBinom k * Nat.centralBinom (n + 1 - k)) =
+          4 * ((n - k) * (Nat.centralBinom k * Nat.centralBinom (n - k))) +
+            2 * (Nat.centralBinom k * Nat.centralBinom (n - k)) := fun k hk => by
+      rw [Nat.sub_add_comm (Finset.mem_range_succ_iff.mp hk)]
+      linear_combination Nat.centralBinom k * Nat.succ_mul_centralBinom_succ (n - k)
+    rw [← two_mul_conv, Finset.sum_range_succ, Finset.sum_congr rfl h, Finset.sum_add_distrib,
+      ← Finset.mul_sum, ← Finset.mul_sum, ih]
+    have hconv := two_mul_conv n
+    rw [ih] at hconv
+    simp only [Nat.sub_self, zero_mul, add_zero]
+    linear_combination 4 * hconv
 
-private lemma norm_centralBinom_le (n : ℕ) : ‖(Nat.centralBinom n : ℝ)‖ ≤ (4 : ℝ) ^ n := by
-  rw [Real.norm_eq_abs, abs_of_nonneg (Nat.cast_nonneg _)]
-  exact_mod_cast Nat.centralBinom_le_four_pow n
-
-private lemma norm4x_lt_one (x : ℝ) (hx : |x| < 1 / 4) : ‖(4 * |x| : ℝ)‖ < 1 := by
-  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  have := abs_nonneg x
-  linarith
-
-/-- If the weight satisfies `0 ≤ f n ≤ n ^ m` for every `n`, then
-`∑ centralBinom n * f n * x ^ n` is summable for `|x| < 1/4`, by comparison with
-`∑ n ^ m * (4 * |x|) ^ n`. -/
-private lemma summable_centralBinom_weight (m : ℕ) (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n)
-    (hf_le : ∀ n, f n ≤ (n : ℝ) ^ m) (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * f n * x ^ n) := by
-  have hgeo := summable_pow_mul_geometric_of_norm_lt_one m (norm4x_lt_one x hx)
-  apply Summable.of_norm
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) _ hgeo
-  intro n
-  rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs (f n), abs_of_nonneg (hf0 n),
-    Real.norm_eq_abs x]
-  have h1 : ‖(Nat.centralBinom n : ℝ)‖ * f n ≤ 4 ^ n * (n : ℝ) ^ m :=
-    mul_le_mul (norm_centralBinom_le n) (hf_le n) (hf0 n) (by positivity)
-  calc ‖(Nat.centralBinom n : ℝ)‖ * f n * |x| ^ n
-      ≤ (4 ^ n * (n : ℝ) ^ m) * |x| ^ n := mul_le_mul_of_nonneg_right h1 (by positivity)
-    _ = (n : ℝ) ^ m * (4 * |x|) ^ n := by ring
-
-private lemma summable_centralBinom_mul (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * x ^ n) := by
-  simpa using summable_centralBinom_weight 0 (fun _ => 1) (fun _ => zero_le_one)
-    (fun n => (pow_zero (n : ℝ)).ge) x hx
-
-private lemma summable_centralBinom_desc (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) :=
-  summable_centralBinom_weight k (fun n => (n.descFactorial k : ℝ)) (fun n => Nat.cast_nonneg _)
-    (fun n => by exact_mod_cast Nat.descFactorial_le_pow n k) x hx
-
-/-- Norm-summability for the Cauchy product. -/
-private lemma summable_norm_centralBinom_mul (x : ℝ) (hx : |x| < 1 / 4) :
-    Summable (fun n : ℕ => ‖(Nat.centralBinom n : ℝ) * x ^ n‖) := by
-  simpa only [Real.norm_eq_abs] using (summable_centralBinom_mul x hx).abs
-
-private lemma norm4x'_lt_one (x : ℝ) (hx : |x| < 1 / 4) : ‖(4 * x : ℝ)‖ < 1 := by
-  have h4 : ‖(4 : ℝ)‖ = 4 := by rw [Real.norm_eq_abs]; norm_num
-  rw [norm_mul, h4, Real.norm_eq_abs]
-  have := abs_nonneg x
-  linarith
-
-/-- Square of the central binomial series via Cauchy product. -/
-private lemma base_sq (x : ℝ) (hx : |x| < 1 / 4) :
-    (∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n)
-      * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n) = (1 - 4 * x)⁻¹ := by
-  have hSnorm := summable_norm_centralBinom_mul x hx
-  have hCS := tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hSnorm hSnorm
-  have hanti : ∀ n : ℕ, (∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n,
-      ((Nat.centralBinom kl.1 : ℝ) * x ^ kl.1 * ((Nat.centralBinom kl.2 : ℝ) * x ^ kl.2)))
-      = (4 * x) ^ n := by
-    intro n
-    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => (Nat.centralBinom i : ℝ) * x ^ i * ((Nat.centralBinom j : ℝ) * x ^ j)) n]
-    have hpt : ∀ k ∈ Finset.range (n + 1),
-        (Nat.centralBinom k : ℝ) * x ^ k * ((Nat.centralBinom (n - k) : ℝ) * x ^ (n - k))
-        = ((Nat.centralBinom k * Nat.centralBinom (n - k) : ℕ) : ℝ) * x ^ n := by
-      intro k hk
-      simp only [Finset.mem_range, Nat.lt_succ_iff] at hk
-      rw [Nat.cast_mul, mul_mul_mul_comm, ← pow_add, Nat.add_sub_cancel' hk]
-    rw [Finset.sum_congr rfl hpt, ← Finset.sum_mul, ← Nat.cast_sum, centralBinom_self_convolution n]
-    push_cast
-    ring
-  rw [hCS, tsum_congr (fun n => hanti n),
-    tsum_geometric_of_norm_lt_one (norm4x'_lt_one x hx)]
-
-/-- Finite partial sums split into the first two terms plus consecutive pairs. -/
-private lemma partial_pair (a : ℕ → ℝ) (J : ℕ) :
-    ∑ n ∈ Finset.range (2 * J + 2), a n
-      = a 0 + a 1 + ∑ j ∈ Finset.range J, (a (2 * j + 2) + a (2 * j + 3)) := by
-  induction J with
-  | zero => simp [Finset.sum_range_succ]
-  | succ J ih =>
-    rw [show 2 * (J + 1) + 2 = (2 * J + 2 + 1) + 1 by ring,
-      Finset.sum_range_succ, Finset.sum_range_succ, ih, Finset.sum_range_succ]
+/-- For natural $n$, $C_n = 4^n \binom{n-1/2}{n}$ over the reals. -/
+private lemma centralBinom_eq_four_pow_mul_choose (n : ℕ) :
+    (Nat.centralBinom n : ℝ) = 4 ^ n * Ring.choose ((n : ℝ) - 1 / 2) n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have hc := congrArg (Nat.cast : ℕ → ℝ) (Nat.succ_mul_centralBinom_succ n)
+    have hb := Ring.choose_add_smul_choose ((n : ℝ) - 1 / 2) n 1
+    rw [Nat.choose_one_right, nsmul_eq_mul, Nat.cast_one, Ring.choose_one_right] at hb
+    refine mul_left_cancel₀ (Nat.cast_ne_zero.2 n.succ_ne_zero : ((n + 1 : ℕ) : ℝ) ≠ 0) ?_
+    push_cast at hc hb ⊢
+    rw [hc, ih, add_sub_right_comm, mul_left_comm ((n : ℝ) + 1), hb, pow_succ]
     ring
 
-/-- Each consecutive even-odd pair is nonnegative for negative `x`. -/
-private lemma pair_nonneg (x : ℝ) (hx : |x| < 1 / 4) (hxn : x < 0) (j : ℕ) :
-    0 ≤ (Nat.centralBinom (2 * j + 2) : ℝ) * x ^ (2 * j + 2)
-      + (Nat.centralBinom (2 * j + 3) : ℝ) * x ^ (2 * j + 3) := by
-  have hxabs : |x| = -x := abs_of_neg hxn
-  have hxx : x = -|x| := by rw [hxabs, neg_neg]
-  have heven : Even (2 * j + 2) := ⟨j + 1, by ring⟩
-  have hodd : Odd (2 * j + 3) := ⟨j + 1, by ring⟩
-  have e1 : x ^ (2 * j + 2) = |x| ^ (2 * j + 2) := by
-    conv_lhs => rw [hxx]
-    exact heven.neg_pow _
-  have e2 : x ^ (2 * j + 3) = -|x| ^ (2 * j + 3) := by
-    conv_lhs => rw [hxx]
-    exact hodd.neg_pow _
-  have hC : ((2 * j + 3 : ℕ) : ℝ) * (Nat.centralBinom (2 * j + 3) : ℝ)
-      = 2 * (2 * (2 * j + 2) + 1) * (Nat.centralBinom (2 * j + 2) : ℝ) := by
-    have h := Nat.succ_mul_centralBinom_succ (2 * j + 2)
-    have e : 2 * j + 2 + 1 = 2 * j + 3 := by omega
-    rw [e] at h
-    exact_mod_cast h
-  have hcast : ((2 * j + 3 : ℕ) : ℝ) = 2 * (j : ℝ) + 3 := by push_cast; ring
-  rw [hcast] at hC
-  rw [e1, e2]
-  have hCnn : (0 : ℝ) ≤ (Nat.centralBinom (2 * j + 2) : ℝ) := Nat.cast_nonneg _
-  have h14 : (0 : ℝ) ≤ 1 / 4 - |x| := by
-    have := abs_nonneg x
-    linarith
-  have h812 : (0 : ℝ) ≤ 8 * (j : ℝ) + 12 := by positivity
-  have hprod1 : (0 : ℝ) ≤ (1 / 4 - |x|) *
-      ((8 * (j : ℝ) + 12) * (Nat.centralBinom (2 * j + 2) : ℝ)) :=
-    mul_nonneg h14 (mul_nonneg h812 hCnn)
-  have hprod2 : (0 : ℝ) ≤ 2 * |x| * (Nat.centralBinom (2 * j + 2) : ℝ) :=
-    mul_nonneg (mul_nonneg (by norm_num) (abs_nonneg _)) hCnn
-  have hG : (0 : ℝ) ≤ (2 * (j : ℝ) + 3)
-      * ((Nat.centralBinom (2 * j + 2) : ℝ) - |x| * (Nat.centralBinom (2 * j + 3) : ℝ)) := by
-    nlinarith [hC, hprod1, hprod2]
-  have hpos23 : (0 : ℝ) < 2 * (j : ℝ) + 3 := by positivity
-  have hdiff : (0 : ℝ) ≤ (Nat.centralBinom (2 * j + 2) : ℝ)
-      - |x| * (Nat.centralBinom (2 * j + 3) : ℝ) := by
-    by_contra hlt
-    push Not at hlt
-    have hneg : (2 * (j : ℝ) + 3)
-        * ((Nat.centralBinom (2 * j + 2) : ℝ) - |x| * (Nat.centralBinom (2 * j + 3) : ℝ)) < 0 :=
-      mul_neg_of_pos_of_neg hpos23 hlt
-    linarith
-  have hfactor : (Nat.centralBinom (2 * j + 2) : ℝ) * |x| ^ (2 * j + 2)
-      + (Nat.centralBinom (2 * j + 3) : ℝ) * -|x| ^ (2 * j + 3)
-      = |x| ^ (2 * j + 2)
-        * ((Nat.centralBinom (2 * j + 2) : ℝ) - |x| * (Nat.centralBinom (2 * j + 3) : ℝ)) := by
-    rw [show (2 * j + 3 : ℕ) = (2 * j + 2) + 1 by omega, pow_succ]
+/-- For natural $k,n$, the product of $C_{n+k}$ and the order-$k$ falling factorial of
+$n+k$ is $C_k k! 4^n \binom{k+n-1/2}{n}$ over the reals. -/
+private lemma centralBinom_mul_descFactorial (k n : ℕ) :
+    (Nat.centralBinom (n + k) : ℝ) * ((n + k).descFactorial k : ℕ) =
+      Nat.centralBinom k * k.factorial * 4 ^ n * Ring.choose ((k + 1 / 2 : ℝ) + n - 1) n := by
+  have h := Ring.choose_add_smul_choose ((k : ℝ) - 1 / 2) k n
+  rw [nsmul_eq_mul, Nat.add_comm k n, Nat.choose_symm_add] at h
+  rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.cast_mul,
+    centralBinom_eq_four_pow_mul_choose, centralBinom_eq_four_pow_mul_choose,
+    Nat.cast_add, pow_add, show (n : ℝ) + k - 1 / 2 = k - 1 / 2 + n by ring,
+    show (k : ℝ) + 1 / 2 + n - 1 = k - 1 / 2 + n by ring]
+  linear_combination (4 : ℝ) ^ n * 4 ^ k * k.factorial * h
+
+/-- For natural $k$ and real $x$ with $|x| < 1/4$, weighting $C_n x^n$ by the order-$k$
+falling factorial of $n$ gives a series with sum $C_k k! (x/(1-4x))^k / \sqrt{1-4x}$. -/
+private lemma hasSum_centralBinom_desc (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
+    HasSum (fun n : ℕ => (Nat.centralBinom n : ℝ) * (n.descFactorial k : ℝ) * x ^ n)
+      ((Nat.centralBinom k : ℝ) * (k.factorial : ℝ) * (x / (1 - 4 * x)) ^ k
+        * (1 / Real.sqrt (1 - 4 * x))) := by
+  have hpos : 0 < 1 - 4 * x := by linarith [le_abs_self x]
+  rw [← hasSum_nat_add_iff' k, Finset.sum_eq_zero (fun n hn => by
+    simp [Nat.descFactorial_eq_zero_iff_lt.mpr (Finset.mem_range.mp hn)]), sub_zero]
+  have h := (Real.one_div_one_sub_rpow_hasFPowerSeriesOnBall_zero (k + 1 / 2)).hasSum
+    (y := 4 * x) (by
+      rw [Metric.mem_eball, edist_zero_right, ← ofReal_norm, ENNReal.ofReal_lt_one,
+        Real.norm_eq_abs, abs_mul, abs_of_pos four_pos]
+      linarith)
+  simp only [zero_add] at h
+  convert h.mul_left (Nat.centralBinom k * k.factorial * x ^ k) using 1
+  · ext n
+    simp only [centralBinom_mul_descFactorial, FormalMultilinearSeries.ofScalars_apply_eq,
+      smul_eq_mul]
     ring
-  rw [hfactor]
-  exact mul_nonneg (pow_nonneg (abs_nonneg _) _) hdiff
-
-/-- The central binomial series is positive on `|x| < 1/4`. -/
-private lemma base_pos (x : ℝ) (hx : |x| < 1 / 4) :
-    0 < ∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n := by
-  have hS := summable_centralBinom_mul x hx
-  have h12 : (1 : ℝ) - 2 * |x| > 1 / 2 := by
-    have hab := abs_nonneg x
-    linarith
-  suffices h : (1 : ℝ) - 2 * |x| ≤ ∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n by linarith
-  by_cases hx0 : 0 ≤ x
-  · have hxabs : |x| = x := abs_of_nonneg hx0
-    rw [hxabs]
-    have hge1 : ∀ N : ℕ, 1 ≤ N →
-        (1 : ℝ) ≤ ∑ n ∈ Finset.range N, (Nat.centralBinom n : ℝ) * x ^ n := by
-      intro N hN
-      have h0 : 0 ∈ Finset.range N := Finset.mem_range.mpr (by omega)
-      have hnn : ∀ i ∈ Finset.range N, (0 : ℝ) ≤ (Nat.centralBinom i : ℝ) * x ^ i := by
-        intro i _
-        exact mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hx0 _)
-      have hle := Finset.single_le_sum hnn h0
-      have ha0 : (Nat.centralBinom 0 : ℝ) * x ^ 0 = 1 := by simp
-      rw [ha0] at hle
-      exact hle
-    have hlim := hS.hasSum.tendsto_sum_nat
-    have hev : ∀ᶠ N in Filter.atTop,
-        (1 : ℝ) ≤ ∑ n ∈ Finset.range N, (Nat.centralBinom n : ℝ) * x ^ n := by
-      rw [Filter.eventually_atTop]
-      exact ⟨1, fun N hN => hge1 N hN⟩
-    have hle := ge_of_tendsto hlim hev
-    linarith
-  · have hxn : x < 0 := lt_of_not_ge hx0
-    have hxabs : |x| = -x := abs_of_neg hxn
-    rw [hxabs]
-    have hge : ∀ J : ℕ, (Nat.centralBinom 0 : ℝ) * x ^ 0 + (Nat.centralBinom 1 : ℝ) * x ^ 1
-        ≤ ∑ n ∈ Finset.range (2 * J + 2), (Nat.centralBinom n : ℝ) * x ^ n := by
-      intro J
-      have h2 := partial_pair (fun n : ℕ => (Nat.centralBinom n : ℝ) * x ^ n) J
-      rw [h2]
-      have hnn : (0 : ℝ) ≤ ∑ j ∈ Finset.range J,
-          ((Nat.centralBinom (2 * j + 2) : ℝ) * x ^ (2 * j + 2)
-            + (Nat.centralBinom (2 * j + 3) : ℝ) * x ^ (2 * j + 3)) :=
-        Finset.sum_nonneg (fun j _ => pair_nonneg x hx hxn j)
-      linarith
-    have hlim : Filter.Tendsto
-        (fun J => ∑ n ∈ Finset.range (2 * J + 2), (Nat.centralBinom n : ℝ) * x ^ n)
-        Filter.atTop (nhds (∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n)) :=
-      hS.hasSum.tendsto_sum_nat.comp
-        ((strictMono_nat_of_lt_succ
-          (fun J => by omega : ∀ J, 2 * J + 2 < 2 * (J + 1) + 2)).tendsto_atTop)
-    have hle := ge_of_tendsto hlim (Filter.Eventually.of_forall hge)
-    have c1 : Nat.centralBinom 1 = 2 := by decide
-    have ha01 : (Nat.centralBinom 0 : ℝ) * x ^ 0 + (Nat.centralBinom 1 : ℝ) * x ^ 1
-        = 1 + 2 * x := by
-      rw [Nat.centralBinom_zero, c1]
-      push_cast
-      ring
-    rw [ha01] at hle
-    linarith
-
-/-- The central binomial generating function. -/
-private lemma base_eq (x : ℝ) (hx : |x| < 1 / 4) :
-    ∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n = 1 / Real.sqrt (1 - 4 * x) := by
-  have hpos14 : (0 : ℝ) < 1 - 4 * x := by
-    have hle := le_abs_self x
-    linarith
-  have hS := base_sq x hx
-  have hT2 : (1 / Real.sqrt (1 - 4 * x)) ^ 2 = (1 - 4 * x)⁻¹ := by
-    rw [div_pow, one_pow, Real.sq_sqrt (le_of_lt hpos14), one_div]
-  have hSpos := base_pos x hx
-  have hTpos : (0 : ℝ) < 1 / Real.sqrt (1 - 4 * x) :=
-    one_div_pos.mpr (Real.sqrt_pos.mpr hpos14)
-  have heq : (∑' n : ℕ, (Nat.centralBinom n : ℝ) * x ^ n) ^ 2
-      = (1 / Real.sqrt (1 - 4 * x)) ^ 2 := by
-    rw [pow_two, hS]
-    exact hT2.symm
-  rcases (sq_eq_sq_iff_eq_or_eq_neg.mp heq) with h | h
-  · exact h
-  · linarith
-
-/-- Pointwise shift relation: `(n+1-k) a_{n+1} = 2(2n+1) x a_n`. -/
-private lemma pw_shift (k n : ℕ) (x : ℝ) :
-    ((n : ℝ) + 1 - (k : ℝ))
-      * ((Nat.centralBinom (n + 1) : ℝ) * ((((n + 1).descFactorial k)) : ℕ) : ℝ) * x ^ (n + 1)
-    = 2 * (2 * (n : ℝ) + 1) * x
-      * ((Nat.centralBinom n : ℝ) * ((((n.descFactorial k)) : ℕ) : ℝ) * x ^ n) := by
-  have hCrec : ((n : ℝ) + 1) * (Nat.centralBinom (n + 1) : ℝ)
-      = 2 * (2 * (n : ℝ) + 1) * (Nat.centralBinom n : ℝ) := by
-    have h := Nat.succ_mul_centralBinom_succ n
-    have hc := congrArg (Nat.cast : ℕ → ℝ) h
-    push_cast at hc
-    linear_combination hc
-  by_cases h : k ≤ n + 1
-  · have hd1adj : ((n : ℝ) + 1 - (k : ℝ)) * (((n + 1).descFactorial k : ℕ) : ℝ)
-      = ((((n + 1).descFactorial (k + 1)) : ℕ) : ℝ) := by
-      have h1 : (n + 1).descFactorial (k + 1) = (n + 1 - k) * (n + 1).descFactorial k :=
-        Nat.descFactorial_succ (n + 1) k
-      have hc := congrArg (Nat.cast : ℕ → ℝ) h1
-      push_cast at hc
-      rw [Nat.cast_sub h] at hc
-      push_cast at hc
-      linear_combination -hc
-    have hd2adj : ((((n + 1).descFactorial (k + 1)) : ℕ) : ℝ)
-        = ((n : ℝ) + 1) * (((n.descFactorial k : ℕ)) : ℝ) := by
-      have h2 := Nat.succ_descFactorial_succ n k
-      have hc := congrArg (Nat.cast : ℕ → ℝ) h2
-      push_cast at hc
-      linear_combination hc
-    linear_combination (x ^ (n + 1) * ((((n.descFactorial k) : ℕ)) : ℝ)) * hCrec
-      + ((Nat.centralBinom (n + 1) : ℝ) * x ^ (n + 1)) * hd1adj
-      + ((Nat.centralBinom (n + 1) : ℝ) * x ^ (n + 1)) * hd2adj
-  · have h1 : n + 1 < k := by omega
-    have h2 : n < k := by omega
-    have z1 : (n + 1).descFactorial k = 0 := Nat.descFactorial_eq_zero_iff_lt.mpr h1
-    have z0 : n.descFactorial k = 0 := Nat.descFactorial_eq_zero_iff_lt.mpr h2
-    rw [z1, z0]
-    simp
-
-/-- Pointwise: `n (n)_k = (n)_{k+1} + k (n)_k` over `ℝ`. -/
-private lemma pw_falling (n k : ℕ) :
-    (n : ℝ) * ((((n.descFactorial k)) : ℕ) : ℝ)
-    = ((((n.descFactorial (k + 1))) : ℕ) : ℝ) + (k : ℝ) * ((((n.descFactorial k)) : ℕ) : ℝ) := by
-  by_cases h : k ≤ n
-  · have hsub : (((n - k : ℕ)) : ℝ) = (n : ℝ) - (k : ℝ) := Nat.cast_sub h
-    have hd : n.descFactorial (k + 1) = (n - k) * n.descFactorial k :=
-      Nat.descFactorial_succ n k
-    have hc := congrArg (Nat.cast : ℕ → ℝ) hd
-    push_cast at hc
-    rw [hsub] at hc
-    linear_combination -hc
-  · have h1 : n < k := by omega
-    have z0 : n.descFactorial k = 0 := Nat.descFactorial_eq_zero_iff_lt.mpr h1
-    have z1 : n.descFactorial (k + 1) = 0 :=
-      Nat.descFactorial_eq_zero_iff_lt.mpr (by omega)
-    rw [z0, z1]
-    simp
-
-/-- Recurrence for the falling-factorial-weighted sums. -/
-private lemma step_rec (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
-    ∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial (k + 1) : ℕ) : ℝ) * x ^ n
-    = (2 * x * (2 * (k : ℝ) + 1) / (1 - 4 * x))
-      * ∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n := by
-  have h14 : (1 : ℝ) - 4 * x ≠ 0 := by
-    have hle := le_abs_self x
-    have hlt : x < 1 / 4 := lt_of_le_of_lt hle hx
-    have hpos : (0 : ℝ) < 1 - 4 * x := by linarith
-    exact ne_of_gt hpos
-  have hsT := summable_centralBinom_desc k x hx
-  have hsT' := summable_centralBinom_desc (k + 1) x hx
-  have hpt : ∀ n : ℕ, (n : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)
-      = (Nat.centralBinom n : ℝ) * ((n.descFactorial (k + 1) : ℕ) : ℝ) * x ^ n
-        + (k : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) := by
-    intro n
-    have h := pw_falling n k
-    linear_combination ((Nat.centralBinom n : ℝ) * x ^ n) * h
-  have hsU : Summable (fun n : ℕ => (n : ℝ)
-      * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)) :=
-    Summable.congr (hsT'.add (hsT.mul_left (k : ℝ))) (fun n => (hpt n).symm)
-  have hshU : HasSum (fun n : ℕ => ((n + 1 : ℕ) : ℝ)
-      * ((Nat.centralBinom (n + 1) : ℝ) * (((n + 1).descFactorial k : ℕ) : ℝ) * x ^ (n + 1)))
-      (∑' n : ℕ, (n : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)) := by
-    simpa only [Finset.sum_range_one, Nat.cast_zero, zero_mul, sub_zero] using
-      (hasSum_nat_add_iff' 1).mpr hsU.hasSum
-  have hshT : HasSum (fun n : ℕ => (Nat.centralBinom (n + 1) : ℝ)
-      * (((n + 1).descFactorial k : ℕ) : ℝ) * x ^ (n + 1))
-      ((∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)
-        - (Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0) := by
-    simpa only [Finset.sum_range_one] using (hasSum_nat_add_iff' 1).mpr hsT.hasSum
-  have hLHS : HasSum (fun n : ℕ => ((n : ℝ) + 1 - (k : ℝ))
-      * ((Nat.centralBinom (n + 1) : ℝ) * (((n + 1).descFactorial k : ℕ) : ℝ)) * x ^ (n + 1))
-      ((∑' n : ℕ, (n : ℝ) * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-        - (k : ℝ) * ((∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)
-          - (Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0)) := by
-    have h1 := hshU.sub (hshT.mul_left (k : ℝ))
-    refine HasSum.congr_fun h1 (fun n => ?_)
-    have hc : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by norm_cast
-    rw [hc]
+  · rw [Real.rpow_add hpos, Real.rpow_natCast, ← Real.sqrt_eq_rpow, div_pow]
     ring
-  have hRHS : HasSum (fun n : ℕ => 2 * (2 * (n : ℝ) + 1) * x
-      * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-      (4 * x * (∑' n : ℕ, (n : ℝ) *
-          ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-        + 2 * x * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) *
-            x ^ n)) := by
-    have h1 := (hsU.hasSum.mul_left (4 * x)).add (hsT.hasSum.mul_left (2 * x))
-    refine HasSum.congr_fun h1 (fun n => ?_)
-    ring
-  have hVals : (∑' n : ℕ, (n : ℝ) *
-      ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-      - (k : ℝ) * ((∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)
-        - (Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0)
-      = 4 * x * (∑' n : ℕ, (n : ℝ) *
-          ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-        + 2 * x * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) :=
-    HasSum.unique
-      (HasSum.congr_fun hLHS (fun n => (pw_shift k n x).symm)) hRHS
-  have hk_a0 : (k : ℝ) *
-      ((Nat.centralBinom 0 : ℝ) * (((0).descFactorial k : ℕ) : ℝ) * x ^ 0) = 0 := by
-    by_cases hk0 : k = 0
-    · subst hk0
-      simp
-    · have hpos : 0 < k := Nat.pos_of_ne_zero hk0
-      have z : (0).descFactorial k = 0 := Nat.descFactorial_eq_zero_iff_lt.mpr hpos
-      rw [z]
-      simp
-  have h_alg1 : (∑' n : ℕ, (n : ℝ) *
-      ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-      * (1 - 4 * x)
-      = ((k : ℝ) + 2 * x)
-        * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) := by
-    linear_combination hVals - hk_a0
-  have hUeq : (∑' n : ℕ, (n : ℝ) *
-      ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-      = (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial (k + 1) : ℕ) : ℝ) * x ^ n)
-        + (k : ℝ) * (∑' n : ℕ,
-            (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) := by
-    have h1 := hsT'.hasSum.add (hsT.hasSum.mul_left (k : ℝ))
-    have h2 : HasSum (fun n : ℕ => (n : ℝ)
-        * ((Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n))
-        ((∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial (k + 1) : ℕ) : ℝ) * x ^ n)
-          + (k : ℝ) * (∑' n : ℕ,
-              (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n)) :=
-      HasSum.congr_fun h1 (fun n => hpt n)
-    exact (HasSum.unique h2 hsU.hasSum).symm
-  have hfin : (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial (k + 1) : ℕ) : ℝ) * x ^ n)
-      = 2 * x * (2 * (k : ℝ) + 1)
-        * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n) /
-            (1 - 4 * x) := by
-    rw [eq_div_iff h14]
-    linear_combination h_alg1 - (1 - 4 * x) * hUeq
-  rw [div_mul_eq_mul_div]
-  exact hfin
-
-/-- Closed form for the falling-factorial-weighted sums, by induction. -/
-private lemma closed_form (k : ℕ) (x : ℝ) (hx : |x| < 1 / 4) :
-    ∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial k : ℕ) : ℝ) * x ^ n
-    = (Nat.centralBinom k : ℝ) * ((k.factorial : ℕ) : ℝ) * (x / (1 - 4 * x)) ^ k
-      * (1 / Real.sqrt (1 - 4 * x)) := by
-  have h14 : (1 : ℝ) - 4 * x ≠ 0 := by
-    have hle := le_abs_self x
-    have hlt : x < 1 / 4 := lt_of_le_of_lt hle hx
-    have hpos : (0 : ℝ) < 1 - 4 * x := by linarith
-    exact ne_of_gt hpos
-  induction k with
-  | zero =>
-    simp only [Nat.descFactorial_zero, Nat.factorial_zero, Nat.centralBinom_zero,
-      pow_zero, Nat.cast_one, mul_one, one_mul]
-    exact base_eq x hx
-  | succ k ih =>
-    rw [step_rec k x hx, ih]
-    have hCB : (Nat.centralBinom (k + 1) : ℝ) * ((((k + 1).factorial) : ℕ) : ℝ)
-        = 2 * (2 * (k : ℝ) + 1) * ((Nat.centralBinom k : ℝ) * (((k.factorial) : ℕ) : ℝ)) := by
-      have h := Nat.succ_mul_centralBinom_succ k
-      have hf : (k + 1).factorial = (k + 1) * k.factorial := Nat.factorial_succ k
-      have hc := congrArg (Nat.cast : ℕ → ℝ) h
-      have hfc := congrArg (Nat.cast : ℕ → ℝ) hf
-      push_cast at hc hfc
-      linear_combination (((k.factorial : ℕ)) : ℝ) * hc
-        + (Nat.centralBinom (k + 1) : ℝ) * hfc
-    rw [hCB, pow_succ]
-    field_simp
 
 /--
 **Central binomial power sums via Stirling numbers.** For every natural number $m$ and every
@@ -542,59 +150,12 @@ theorem central_binom_power_sum_stirling
         ∑ k ∈ Finset.range (m + 1),
           (Nat.stirlingSecond m k : ℝ) * (Nat.centralBinom k : ℝ) *
             (Nat.factorial k : ℝ) * (x / (1 - 4 * x)) ^ k := by
-  have hSt : ∀ n : ℕ, (n : ℝ) ^ m
-      = ∑ j ∈ Finset.range (m + 1), ((Nat.stirlingSecond m j : ℕ) : ℝ)
-        * (((n.descFactorial j) : ℕ) : ℝ) := by
-    intro n
-    have h := Nat.pow_eq_sum_stirlingSecond_mul_descFactorial n m
-    have hc := congrArg (Nat.cast : ℕ → ℝ) h
-    push_cast at hc
-    linear_combination hc
-  have hLHS : (∑' n : ℕ, (Nat.centralBinom n : ℝ) * (n : ℝ) ^ m * x ^ n)
-      = ∑ j ∈ Finset.range (m + 1), ((Nat.stirlingSecond m j : ℕ) : ℝ)
-        * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial j : ℕ) : ℝ) * x ^ n) := by
-    have hpt : ∀ n : ℕ, (Nat.centralBinom n : ℝ) * (n : ℝ) ^ m * x ^ n
-        = ∑ j ∈ Finset.range (m + 1), ((Nat.stirlingSecond m j : ℕ) : ℝ)
-          * ((Nat.centralBinom n : ℝ) * (((n.descFactorial j) : ℕ) : ℝ) * x ^ n) := by
-      intro n
-      rw [hSt n, Finset.mul_sum, Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro j _
-      ring
-    have hmid : (∑' n : ℕ, ∑ j ∈ Finset.range (m + 1),
-          ((Nat.stirlingSecond m j : ℕ) : ℝ)
-            * ((Nat.centralBinom n : ℝ) * (((n.descFactorial j) : ℕ) : ℝ) * x ^ n))
-        = ∑ j ∈ Finset.range (m + 1), ((Nat.stirlingSecond m j : ℕ) : ℝ)
-          * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial j : ℕ) : ℝ) * x ^ n) := by
-      have hswap := Summable.tsum_finsetSum (s := Finset.range (m + 1))
-        (f := fun j n => ((Nat.stirlingSecond m j : ℕ) : ℝ)
-          * ((Nat.centralBinom n : ℝ) * (((n.descFactorial j) : ℕ) : ℝ) * x ^ n))
-        (fun j _ => (summable_centralBinom_desc j x hx).mul_left _)
-      have hpull : ∀ j ∈ Finset.range (m + 1),
-          (∑' n : ℕ, ((Nat.stirlingSecond m j : ℕ) : ℝ)
-            * ((Nat.centralBinom n : ℝ) * (((n.descFactorial j) : ℕ) : ℝ) * x ^ n))
-          = ((Nat.stirlingSecond m j : ℕ) : ℝ)
-            * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial j : ℕ) : ℝ) * x ^ n) :=
-        fun j _ => tsum_mul_left
-      calc (∑' n : ℕ, ∑ j ∈ Finset.range (m + 1),
-              ((Nat.stirlingSecond m j : ℕ) : ℝ)
-                * ((Nat.centralBinom n : ℝ) * (((n.descFactorial j) : ℕ) : ℝ) * x ^ n))
-          = ∑ j ∈ Finset.range (m + 1), ∑' n : ℕ,
-              ((Nat.stirlingSecond m j : ℕ) : ℝ)
-                * ((Nat.centralBinom n : ℝ) * (((n.descFactorial j) : ℕ) : ℝ) * x ^ n) := hswap
-        _ = ∑ j ∈ Finset.range (m + 1), ((Nat.stirlingSecond m j : ℕ) : ℝ)
-            * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial j : ℕ) : ℝ) * x ^ n) :=
-          Finset.sum_congr rfl hpull
-    exact (tsum_congr hpt).trans hmid
-  rw [hLHS]
-  have hF : ∀ j ∈ Finset.range (m + 1),
-      ((Nat.stirlingSecond m j : ℕ) : ℝ)
-        * (∑' n : ℕ, (Nat.centralBinom n : ℝ) * ((n.descFactorial j : ℕ) : ℝ) * x ^ n)
-      = 1 / Real.sqrt (1 - 4 * x) * (((Nat.stirlingSecond m j : ℕ) : ℝ)
-        * (Nat.centralBinom j : ℝ) * ((j.factorial : ℕ) : ℝ) * (x / (1 - 4 * x)) ^ j) := by
-    intro j _
-    rw [closed_form j x hx]
-    ring
-  rw [Finset.sum_congr rfl hF, ← Finset.mul_sum]
+  have h := hasSum_sum fun j (_ : j ∈ Finset.range (m + 1)) =>
+    (hasSum_centralBinom_desc j x hx).mul_left (Nat.stirlingSecond m j : ℝ)
+  rw [Finset.mul_sum]
+  refine ((h.congr_fun fun n => ?_).tsum_eq).trans (Finset.sum_congr rfl fun j _ => by ring)
+  rw [← Nat.cast_pow, Nat.pow_eq_sum_stirlingSecond_mul_descFactorial, Nat.cast_sum,
+    Finset.mul_sum, Finset.sum_mul]
+  exact Finset.sum_congr rfl fun j _ => by push_cast; ring
 
 end MetaMathlibExt

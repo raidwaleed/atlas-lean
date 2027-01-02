@@ -8,13 +8,15 @@ A random packing gives $2^{\Omega(n^c)}$ unit vectors with pairwise inner produc
 
 ## Depends on
 
-- [VSTAT oracle and statistical dimension with average correlation](vstat-oracle-statistical-dimension.md)
+- [VSTAT oracle](vstat-oracle.md)
 - [Relations between STAT and VSTAT oracles and their simulation from samples](stat-vstat-relations-and-simulation.md)
 
 ## Proof depends on
 
-- [Hidden-direction distributions matching m moments have tiny pairwise correlations](hidden-direction-correlation-bound.md)
-- [Statistical dimension lower bounds statistical query complexity](statistical-dimension-query-lower-bound.md)
+- [Pairwise correlation relative to a reference distribution](pairwise-correlation-relative-to-a-reference-distribution.md)
+- [Statistical dimension with average correlation](vstat-oracle-statistical-dimension.md)
+- [Pairwise correlations of hidden-direction distributions matching m Gaussian moments](hidden-direction-correlation-bound.md)
+- [Statistical query lower bounds from the statistical dimension](statistical-dimension-query-lower-bound.md)
 
 ## Sources
 

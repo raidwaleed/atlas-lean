@@ -9,14 +9,6 @@ Let $G$ be a [parsing expression grammar](parsing-expression-grammars.md).
 
 **Proof sketch.** By induction on the length of the input: if all expressions of a well-formed grammar handle all strings of length at most $n$, they handle all strings of length $n + 1$, by induction on step counts, using the summary property of $\rightharpoonup$ in the cases of sequence and repetition.
 
-## Depends on
-
-- [Parsing expression grammars](parsing-expression-grammars.md)
-
-## Proof depends on
-
-- [The interpretation of a parsing expression grammar is a function](the-interpretation-of-a-parsing-expression-grammar.md)
-
 ## Sources
 
 - B. Ford, "Parsing expression grammars: a recognition-based syntactic foundation", *Proceedings of the 31st ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages (POPL 2004)*, <https://bford.info/pub/lang/peg.pdf>: Section 3.5 (the abstract simulation relation with its thirteen rules and the theorem that it summarizes $\Rightarrow_G$) and Section 3.6 (the inductive set of well-formed expressions, the lemma on strings of length $n + 1$, and the theorem that a well-formed grammar is complete).

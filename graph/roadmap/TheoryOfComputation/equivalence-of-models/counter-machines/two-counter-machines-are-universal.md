@@ -2,17 +2,12 @@
 
 For every Turing machine $M$ there is a machine with two counters (registers over $\mathbb{N}$ with increment, decrement and test for zero) that, started with both counters at $0$, halts if and only if $M$ halts on the blank tape; more generally every partial computable function $f$ is computed by a two-counter machine that maps the counter value $2^x$ to $2^{f(x)}$. Consequently the halting problem for two-counter machines started with zero counters is undecidable.
 
-## Proof depends on
+## Proof sketch
 
-- [Halting is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+One proof has two steps:
 
-## Expansion
-
-This page becomes ready once:
-
-- Register machines compute exactly the partial recursive functions (proof prerequisite; not yet stated)
-- K counters are simulated by two counters holding 2^{a_1} 3^{a_2} \cdots p_k^{a_k}, with each operation implemented by multiplication and division loops (proof prerequisite; not yet stated)
-- The input-output convention 2^x ↦ 2^{f(x)} must be checked against the cited source
+- Register machines compute exactly the partial recursive functions.
+- Simulate $k$ counters with values $a_1,\ldots,a_k$ by storing $2^{a_1}3^{a_2}\cdots p_k^{a_k}$ in one counter and using the other as scratch space, where $p_i$ is the $i$-th prime, with each operation implemented by multiplication and division loops (divisibility by $p_i$ tests whether $a_i>0$).
 
 ## Sources
 

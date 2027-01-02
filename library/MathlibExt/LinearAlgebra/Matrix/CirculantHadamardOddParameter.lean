@@ -190,6 +190,7 @@ private theorem binary_half_period (s : ℕ) (b : ZMod (2 ^ (s + 1)) → ZMod 2)
       rw [← Finset.sum_filter, hfiber, Finset.sum_pair hne]
     _ = (x ^ 2).coeff (i + i) := by
       simp [x, sum_pow_char, two_mul, Finsupp.finsetSum_apply, Finsupp.single_apply, hb]
+      simp [eq_comm]
     _ = 0 := by rw [hsquare]; rfl
 
 end

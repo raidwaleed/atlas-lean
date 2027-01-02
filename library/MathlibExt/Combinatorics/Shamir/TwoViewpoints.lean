@@ -20,6 +20,7 @@ import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-! # Typicality of weights among present and absent triples -/
 

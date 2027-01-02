@@ -22,4 +22,5 @@ Minimal and special generating sets: generator numbers of almost simple and solu
 - [Spectral expansion of finite Cayley graphs](spectral-expansion-of-finite-cayley-graphs/README.md)
 - [Generating sets and finitely generated groups](generating-sets-and-finitely-generated-groups/README.md)
 - [Finite generation by descent](finite-generation-by-descent/README.md)
+- [Probabilistic group theory](probabilistic-group-theory/README.md)
 - [Schreier's lemma on subgroup generators](schreier-s-lemma-on-subgroup-generators/README.md)

@@ -203,47 +203,19 @@ private lemma decide_eq_lab (c : ℕ → Bool) (s : ℕ) :
 
 variable {A B : List D}
 
--- a list shorter than a list `A` of distinct documents misses a document of `A`
-omit [DecidableEq D] in
-private lemma exists_notMem (hA : A.Nodup) {S : List D} (hlt : S.length < A.length) :
-    ∃ a ∈ A, a ∉ S := by
-  by_contra h
-  simp only [not_exists, not_and, not_not] at h
-  have := hA.length_le_of_subset fun a ha => h a ha
-  omega
-
--- a list of distinct documents of `A` as long as `A` holds all of them
-omit [DecidableEq D] in
-private lemma mem_of_length_le {S : List D} (hS : S.Nodup) (hSA : ∀ x ∈ S, x ∈ A)
-    (hlen : A.length ≤ S.length) : ∀ a ∈ A, a ∈ S := by
-  intro a ha
-  by_contra hna
-  have hsub : a :: S ⊆ A := by
-    intro x hx
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact ha
-    · exact hSA x hx
-  have h := (List.nodup_cons.2 ⟨hna, hS⟩).length_le_of_subset hsub
-  simp only [List.length_cons] at h
-  omega
-
 -- one team-draft step before all documents are shown
 private lemma step_spec (hA : A.Nodup) (hAB : A.Perm B) (c : ℕ → Bool) (L : List (D × Bool))
     (hlt : L.length < A.length) :
     ∃ d, d ∉ L.map Prod.fst ∧ d ∈ A ∧ teamDraftStep A B c L = L ++ [(d,
       decide (L.countP (·.2) < L.countP (!·.2) ∨
         (L.countP (·.2) = L.countP (!·.2) ∧ c (L.countP (·.2)) = true)))] := by
-  obtain ⟨a, haA, haS⟩ := exists_notMem hA (S := L.map Prod.fst) (by simpa using hlt)
-  have hfa : ∃ a', A.find? (· ∉ L.map Prod.fst) = some a' := by
-    cases h : A.find? (· ∉ L.map Prod.fst) with
-    | none => exact absurd ((List.find?_eq_none.1 h) a haA) (by simpa using haS)
-    | some a' => exact ⟨a', rfl⟩
-  have hfb : ∃ b', B.find? (· ∉ L.map Prod.fst) = some b' := by
-    cases h : B.find? (· ∉ L.map Prod.fst) with
-    | none => exact absurd ((List.find?_eq_none.1 h) a (hAB.mem_iff.1 haA)) (by simpa using haS)
-    | some b' => exact ⟨b', rfl⟩
-  obtain ⟨a', ha'⟩ := hfa
-  obtain ⟨b', hb'⟩ := hfb
+  obtain ⟨a, haA, haS⟩ : ∃ a ∈ A, a ∉ L.map Prod.fst := by
+    by_contra! h
+    exact hlt.not_ge (by simpa using hA.length_le_of_subset h)
+  have hfind (E : List D) (haE : a ∈ E) : ∃ e, E.find? (· ∉ L.map Prod.fst) = some e :=
+    Option.isSome_iff_exists.1 (List.find?_isSome.2 ⟨a, haE, by simpa using haS⟩)
+  obtain ⟨a', ha'⟩ := hfind A haA
+  obtain ⟨b', hb'⟩ := hfind B (hAB.mem_iff.1 haA)
   have ha'S : a' ∉ L.map Prod.fst := by simpa using List.find?_some ha'
   have hb'S : b' ∉ L.map Prod.fst := by simpa using List.find?_some hb'
   have ha'A : a' ∈ A := List.mem_of_find?_eq_some ha'
@@ -303,11 +275,10 @@ private lemma teamDraft_labels (hA : A.Nodup) (hAB : A.Perm B) (c : ℕ → Bool
   obtain ⟨hlen, hnd, hsub, hlab⟩ := iterate_spec hA hAB c A.length le_rfl
   have hfix : teamDraftStep A B c ((teamDraftStep A B c)^[A.length] []) =
       (teamDraftStep A B c)^[A.length] [] := by
-    have hall := mem_of_length_le hnd hsub (by simp [hlen])
+    have hperm := (hnd.subperm hsub).perm_of_length_le (by simp [hlen])
     have hnone : A.find? (· ∉ ((teamDraftStep A B c)^[A.length] []).map Prod.fst) = none :=
       List.find?_eq_none.2 fun x hx => by
-        simp only [decide_eq_true_eq, not_not]
-        exact hall x hx
+        simpa only [decide_eq_true_eq, not_not] using hperm.mem_iff.2 hx
     simp only [teamDraftStep, hnone]
   have hBl : B.length = A.length := hAB.length_eq.symm
   rw [teamDraft, hBl, Function.iterate_add_apply, Function.iterate_fixed hfix, hlab]
@@ -353,14 +324,7 @@ private lemma credit_not (m : ℕ) (c : Fin m → Bool) (K : Finset ℕ) (team :
   congr 1
   ext j
   simp only [mem_filter, List.getElem?_map]
-  constructor
-  · rintro ⟨hj, h⟩
-    refine ⟨hj, ?_⟩
-    cases h' : ((List.range m).map (lab (extend c)))[j]? <;> simp_all
-  · rintro ⟨hj, h⟩
-    refine ⟨hj, ?_⟩
-    rw [h]
-    simp
+  cases ((List.range m).map (lab (extend c)))[j]? <;> simp
 
 omit [MeasurableSpace Ω] in
 -- negating every coin preserves the uniform law of the coins
@@ -373,14 +337,7 @@ private lemma measurePreserving_not (m : ℕ) :
   congr 1
   have h : (fun (c : Fin m → Bool) r => !c r) ⁻¹' {x} = {fun r => !x r} := by
     ext c
-    simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    constructor
-    · rintro rfl
-      funext r
-      simp
-    · rintro rfl
-      funext r
-      simp
+    simp [funext_iff]
   rw [h, Measure.count_singleton, Measure.count_singleton]
 
 omit [MeasurableSpace Ω] in
@@ -434,22 +391,17 @@ theorem measureReal_teamDraft_win_eq {A B : List D} (hA : A.Nodup) (hAB : A.Perm
   set S' : Set ((Fin A.length → Bool) × Finset ℕ) :=
     {p | credit A.length p.1 p.2 true < credit A.length p.1 p.2 false}
   have hS : MeasurableSet S := (Set.to_countable S).measurableSet
-  have hS' : MeasurableSet S' := (Set.to_countable S').measurableSet
   have hpre : notEquiv A.length ⁻¹' S = S' := by
     ext p
     simp only [S, S', Set.mem_preimage, Set.mem_ofPred_eq]
     change credit A.length (fun r => !p.1 r) p.2 false <
       credit A.length (fun r => !p.1 r) p.2 true ↔ _
     rw [credit_not, credit_not, Bool.not_false, Bool.not_true]
-  have h1 : P.real {ω | credit A.length (Cr ω) (K ω) false < credit A.length (Cr ω) (K ω) true} =
-      (P.map fun ω => (Cr ω, K ω)).real S := by
-    rw [measureReal_def, measureReal_def, Measure.map_apply_of_aemeasurable hpair hS]
-    rfl
-  have h2 : P.real {ω | credit A.length (Cr ω) (K ω) true < credit A.length (Cr ω) (K ω) false} =
-      (P.map fun ω => (Cr ω, K ω)).real S' := by
-    rw [measureReal_def, measureReal_def, Measure.map_apply_of_aemeasurable hpair hS']
-    rfl
-  rw [h1, h2, ← hpre, measureReal_def, measureReal_def, hg.measure_preimage hS.nullMeasurableSet]
+  have hmap (U : Set ((Fin A.length → Bool) × Finset ℕ)) :=
+    map_measureReal_apply_of_aemeasurable hpair (Set.to_countable U).measurableSet
+  have hwin := hg.measureReal_preimage hS.nullMeasurableSet
+  rw [hpre, hmap S', hmap S] at hwin
+  exact hwin.symm
 
 /-- **For two rankings of the same documents without repetition, independent fair coins for the
 first $|A|$ rounds and clicks independent of these coins, both teams of team-draft interleaving have

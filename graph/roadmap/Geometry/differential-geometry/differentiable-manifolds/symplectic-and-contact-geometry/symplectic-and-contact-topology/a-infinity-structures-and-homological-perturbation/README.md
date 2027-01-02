@@ -4,6 +4,9 @@ Stasheff associahedra, $A_\infty$-algebras and $A_\infty$-categories, the bar co
 
 Connects with [Homotopy and derived categories](../../../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/README.md) and [Splittings transferred through homotopy retracts](../../../../../../CategoryTheory/homological-algebra/split-and-zero-differential-complexes/splittings-transferred-through-homotopy-retracts/README.md).
 
+Mathematics Subject Classification (MSC2020): 18G70.
+
+- [Koszul duality for A-infinity algebras and generation of Fukaya categories: core results](koszul-duality-for-a-infinity-core-results.md)
 - [Stasheff associahedra](stasheff-associahedra.md)
 - [$A_\infty$-algebras and the Stasheff quadratic relations](a-infinity-algebra-and-stasheff-relations.md)
 - [Bar coalgebra and coderivation characterization of $A_\infty$-algebras](a-infinity-bar-construction-and-coderivations.md)

@@ -19,7 +19,7 @@ In one dimension the slope $p=f'(x)$ specifies the point of evaluation: the tran
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=41), §13.8, Definition 13.42 and Example 13.43, printed p. 418, with the domain in (13.73) on p. 417.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.8, Definition 13.42 and Example 13.43, printed p. 418, with the domain in (13.73) on p. 417.
 
 ## Related topics
 

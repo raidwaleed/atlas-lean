@@ -99,9 +99,10 @@ theorem perfect_of_extend_homotopyRetract (L : ExtensionModel f R) {M N : DGDeri
     simpa only [DGFullSubcategory.dgDifferential_eq, DGFullSubcategory.dgId_eq] using
       extend_boundary L i r h hh
   let e := Localization.Construction.wIso (a ≫ b) (weak_of_boundary _ _ hb)
+  have he : (loc D).map (a ≫ b) = e.hom := (Localization.Construction.wIso_hom _ _).symm
   refine ⟨P, (loc D).map a ≫ j, s ≫ (loc D).map b ≫ e.inv, ?_⟩
   rw [Category.assoc, ← Category.assoc j, hjs, Category.id_comp, ← Category.assoc,
-    ← Functor.map_comp]
+    ← Functor.map_comp, he]
   exact e.hom_inv_id
 
 end MathlibExt.DGPerfectExtension

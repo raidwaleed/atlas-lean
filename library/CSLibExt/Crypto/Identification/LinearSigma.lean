@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Identification.Sigma
 public import Mathlib.Algebra.Module.LinearMap.Basic
+import CSLibExt.Crypto.Framework.Averaging
 
 /-!
 # The generic linear Sigma protocol
@@ -166,22 +167,16 @@ private theorem linearSigma_specialSound :
     show t + c • target y - (t + c' • target y) = (c - c') • target y by rw [sub_smul]; abel,
     smul_smul, inv_mul_cancel₀ hd, one_smul]
 
--- For a witness `x` and a challenge `c`, the honest map `r ↦ (ψ y r, r + c • x)` is the
--- simulator's map `z ↦ (ψ y z - c • target y, z)` after the shift `r ↦ r + c • x`.
-omit [DecidableEq W] [Fintype V] in
-private theorem honest_eq_sim_comp {y : Y} {x : V} (hx : ψ y x = target y) (c : ZMod q) :
-    (fun r : V => (ψ y r, r + c • x)) =
-      (fun z : V => (ψ y z - c • target y, z)) ∘ Equiv.addRight (c • x) := by
-  funext r
-  simp only [Function.comp, Equiv.coe_addRight, map_add, LinearMap.map_smul, hx,
-    add_sub_cancel_right]
-
--- Perfect special HVZK, with uniform nonces.
+-- Perfect special HVZK: shifting a uniform nonce by `c • x` gives a uniform response.
 omit [DecidableEq W] in
 private theorem map_honest_eq_map_sim {y : Y} {x : V} (hx : ψ y x = target y) (c : ZMod q) :
     (uniformOfFintype V).map (fun r : V => (ψ y r, r + c • x)) =
       (uniformOfFintype V).map fun z : V => (ψ y z - c • target y, z) := by
-  rw [honest_eq_sim_comp ψ target hx c, ← PMF.map_comp, uniformOfFintype_map_equiv]
+  conv_rhs => rw [← uniformOfFintype_map_equiv (Equiv.addRight (c • x)), PMF.map_comp]
+  congr 1
+  funext r
+  simp only [Function.comp, Equiv.coe_addRight, map_add, LinearMap.map_smul, hx,
+    add_sub_cancel_right]
 
 private theorem linearSigma_specialHVZK :
     (linearSigma ψ target).SpecialHVZK (linearSigmaSim ψ target id) := by
@@ -228,55 +223,23 @@ private theorem dist_challengeTranscript_le [Fintype W] {K : Type*} [Fintype K] 
           exact (dist_map_le _ _ _).trans hs
     _ = 2 * ε := by ring
 
--- Statistical HVZK with sampled nonces: the honest transcripts and the uniform-challenge
--- simulation are the images of the sampled pair (nonce, challenge) under two maps that agree on
--- a uniform pair.
+-- Average the fixed-challenge bound over the verifier's uniform challenge.
 private theorem statHVZK_linearSigmaSampled [Finite W] {K : Type*} [Fintype K] [Nonempty K]
     (s : K → V) {ε : ℝ} (hs : dist ((uniformOfFintype K).map s) (uniformOfFintype V) ≤ ε) :
     (linearSigmaSampled ψ target s).StatHVZK
       (SigmaProtocol.uniformChallengeSim (linearSigmaSim ψ target s)) (2 * ε) := by
   have := Fintype.ofFinite W
   intro y x hx D
-  have hx' := (linearSigma_rel_iff ψ target y x).1 hx
-  refine (advantage_map_le_dist _ _ D).trans ?_
-  let F : V × ZMod q → W × ZMod q × V := fun rc => (ψ y rc.1, rc.2, rc.1 + rc.2 • x)
-  let H : V × ZMod q → W × ZMod q × V := fun zc => (ψ y zc.1 - zc.2 • target y, zc.2, zc.1)
-  let Q : PMF (V × ZMod q) := (uniformOfFintype (K × ZMod q)).map (Prod.map s id)
-  have hT : (linearSigmaSampled ψ target s).transcript y x = Q.map F := by
-    rw [SigmaProtocol.transcript, PMF.map_comp]
-    rfl
-  have hS : SigmaProtocol.uniformChallengeSim (linearSigmaSim ψ target s) y = Q.map H := by
-    simp only [Q, SigmaProtocol.uniformChallengeSim, linearSigmaSim, PMF.map_comp,
-      ← uniformOfFintype_map_equiv (Equiv.prodComm (ZMod q) K), ← uniformOfFintype_prod,
-      PMF.map_bind]
-    rfl
-  let e : V × ZMod q ≃ V × ZMod q :=
-    { toFun := fun rc => (rc.1 + rc.2 • x, rc.2)
-      invFun := fun zc => (zc.1 - zc.2 • x, zc.2)
-      left_inv := fun rc => by simp
-      right_inv := fun zc => by simp }
-  have hU : (uniformOfFintype (V × ZMod q)).map F = (uniformOfFintype (V × ZMod q)).map H := by
-    have hFH : F = H ∘ e := by
-      funext rc
-      simp only [F, H, e, Function.comp, Equiv.coe_fn_mk, map_add, LinearMap.map_smul, hx',
-        add_sub_cancel_right]
-    rw [hFH, ← PMF.map_comp, uniformOfFintype_map_equiv]
-  have hQ : dist Q (uniformOfFintype (V × ZMod q)) ≤ ε := by
-    have h₁ : Q = ((uniformOfFintype K).map s).bind fun r =>
-        (uniformOfFintype (ZMod q)).map fun c => (r, c) := by
-      simp only [Q, ← uniformOfFintype_prod, PMF.map_bind, PMF.map_comp, PMF.bind_map]
-      rfl
-    rw [h₁, ← uniformOfFintype_prod]
-    exact (dist_bind_le _ _ _).trans hs
-  rw [hT, hS]
-  calc _ ≤ dist (Q.map F) ((uniformOfFintype (V × ZMod q)).map F) +
-        dist ((uniformOfFintype (V × ZMod q)).map F) (Q.map H) := dist_triangle _ _ _
-    _ ≤ ε + ε := by
-        gcongr
-        · exact (dist_map_le _ _ _).trans hQ
-        · rw [hU, dist_comm]
-          exact (dist_map_le _ _ _).trans hQ
-    _ = 2 * ε := by ring
+  have h (c : ZMod q) :=
+    (advantage_map_le_dist _ _ (fun az : W × V => D (az.1, c, az.2))).trans
+      (dist_challengeTranscript_le ψ target s hs hx c)
+  have hε := (advantage_nonneg _ _).trans (h 0)
+  rw [SigmaProtocol.transcript, ← uniformOfFintype_map_equiv (Equiv.prodComm (ZMod q) K),
+    ← uniformOfFintype_prod, SigmaProtocol.uniformChallengeSim]
+  simp only [SigmaProtocol.challengeTranscript, PMF.map_bind, PMF.map_comp, advantage,
+    abs_sub_le_iff, sub_le_iff_le_add'] at h ⊢
+  exact ⟨winProb_bind_le _ _ _ hε fun c _ => (h c).1,
+    winProb_bind_le _ _ _ hε fun c _ => (h c).2⟩
 
 /-- **Linear Sigma protocols are complete, special sound and special HVZK.** Let $q$ be a prime,
 $V$ a finite $\mathbb Z_q$-vector space, $W$ a $\mathbb Z_q$-vector space with decidable

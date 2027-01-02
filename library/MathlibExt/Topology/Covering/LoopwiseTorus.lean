@@ -276,14 +276,14 @@ private lemma half_end {x z : UnitAddCircle} (hz : dbl z = x) (c : Path x x) :
     rw [← AddCircle.coe_nsmul]
     congr 1
     norm_num [nsmul_eq_mul]
-  let f := h.liftPath c (2 * b) start
+  let f := h.liftPath c.toContinuousMap (2 * b) start
   have from0 : f 0 = 2 * b := h.liftPath_zero ..
   have to1 : (AddCircle.windingNumber (.of (.mk c)) : ℝ) = f 1 - f 0 := by
     simpa using AddCircle.windingNumber_eq_div c f (h.liftPath_lifts ..)
   refine ⟨⟨fun t ↦ ↑(f t / 2 : ℝ), by fun_prop⟩, ?_, ?_, ?_⟩
   · funext t; change 2 • ((↑(f t / 2 : ℝ)) : UnitAddCircle) = c t
     rw [← AddCircle.coe_nsmul, nsmul_eq_mul]
-    convert congrFun (h.liftPath_lifts c (2 * b) start) t using 1
+    convert congrFun (h.liftPath_lifts c.toContinuousMap (2 * b) start) t using 1
     congr 1
     ring
   · change (↑(f 0 / 2) : UnitAddCircle) = z
@@ -374,12 +374,13 @@ private def closedEquiv {Y : Type*} [TopologicalSpace Y]
   toFun l := ⟨⟨l.val 0, (congrFun l.property.1 0).trans c.source⟩,
     Subtype.ext ((hp.monodromy_eq_apply_one (Γ := l.val)
       l.property.1 rfl).trans l.property.2)⟩
-  invFun a := ⟨hp.liftPath c a.val.val (c.source.trans a.val.property.symm), hp.liftPath_lifts ..,
-    (congrArg Subtype.val a.property).trans (hp.liftPath_zero ..).symm⟩
+  invFun a := ⟨hp.liftPath c.toContinuousMap a.val.val (c.source.trans a.val.property.symm),
+    hp.liftPath_lifts .., (congrArg Subtype.val a.property).trans (hp.liftPath_zero ..).symm⟩
   left_inv l :=
     Subtype.ext ((hp.eq_liftPath_iff' (congrFun l.property.1 0).symm).mpr ⟨l.property.1, rfl⟩).symm
   right_inv a :=
-    Subtype.ext (Subtype.ext (hp.liftPath_zero c a.val.val (c.source.trans a.val.property.symm)))
+    Subtype.ext (Subtype.ext (hp.liftPath_zero c.toContinuousMap a.val.val
+      (c.source.trans a.val.property.symm)))
 
 /-- **Matching closed lifts of every torus loop.**
 
@@ -635,9 +636,6 @@ private lemma pos_rep (k : Kind) (x : Cell k) : pos k (rep k x) = x := by decide
 
 private lemma pos_diff (k : Kind) (v w : Parity) :
     pos k v = pos k w ↔ pos k (v - w) = pos k 0 := by decide +revert
-
-private lemma pos_step (k : Kind) (v w : Parity) :
-    step k v (pos k w) = pos k (v + w) := by decide +revert
 
 private lemma kernels : ∀ S : Finset Parity,
     (0 : Parity) ∈ S → (∀ g ∈ S, ∀ h ∈ S, g + h ∈ S) →

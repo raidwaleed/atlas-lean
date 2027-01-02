@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/extended-description-logics/circumscription-and-roles/alci-concepts.md"}], "id": "af_7b405f6e56204bb4a6bdec4f", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/description-logics/extended-description-logics/circumscription-and-roles/alci-concepts.md"}], "id": "af_7b405f6e56204bb4a6bdec4f", "object": [{"location": {"declaration": "Cslib.Logic.Modal.ALCI.Concept"}}]}

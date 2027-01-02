@@ -31,6 +31,11 @@ $z=-(x+y+xy)/(1+x+y)$ and its random-voter probability is $(m-z^2)/(z-z^2)$. Equ
 the boundary condition would give the first name zero mass and is not admissible. The
 regression exhibits three different electorates agreeing on every named two-panel outcome.
 
+The two selections need not be independent of each other; this is derived here. It is enough that
+the rule and both selections are together independent of all votes. For each fixed pair of selected
+voters the two reported names are independent, each with the law of a single vote. So the law of the
+two reported names stays the same, even if both panels use one shared index.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, describes independent finite product sampling.
 The deficit-electorate boundary is derived here. -/

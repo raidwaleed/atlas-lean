@@ -2,6 +2,9 @@
 
 Signed, complex and vector-valued measures: construction, Hahn and Jordan decomposition, variation, Stieltjes vector measures and integration. Lyapunov’s range convexity theorem remains in Measures and measurable sets.
 
+Mathematics Subject Classification (MSC2020): 28A10.
+
+- [Decomposition and convergence of finitely additive measures: core results](decomposition-and-convergence-core-results.md)
 - [Hahn decomposition of signed measures](hahn-decomposition-of-signed-measures/README.md)
 - [Jordan decomposition of a finite signed measure](jordan-decomposition-of-signed-measures/README.md)
 - [Absolute continuity and decomposition of vector measures](absolute-continuity-and-decomposition-of-vector/README.md)
@@ -25,4 +28,5 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [Abstract measures as continuous linear maps](abstract-measures-as-continuous-linear-maps/README.md)
 - [Pointwise order on vector measures](pointwise-order-on-vector-measures/README.md)
 - [Extending a dominated vector content from a generating semiring](extending-a-dominated-vector-content-from-a-gene/README.md)
+- [Vector, group, lattice and set-valued measures](measures-with-abstract-values/README.md)
 - [The Stieltjes vector measure of a function of bounded variation](the-stieltjes-vector-measure-of-a-function-of-bo/README.md)

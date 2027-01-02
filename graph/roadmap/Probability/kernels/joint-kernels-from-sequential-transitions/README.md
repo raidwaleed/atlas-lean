@@ -12,5 +12,5 @@ The first output is retained, not discarded. It serves both as the first coordin
 
 ## In Mathlib
 
-- [`MeasureTheory.Measure.compProd`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Composition/MeasureCompProd.lean#L42 "MeasureTheory.Measure.compProd"): forming a joint measure from an initial measure and a transition kernel.
-- [`ProbabilityTheory.Kernel.compProd_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/CompProdEqIff.lean#L58 "ProbabilityTheory.Kernel.compProd_eq_iff"): comparing joint measures by almost-everywhere equality of their conditional kernels.
+- [`MeasureTheory.Measure.compProd`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/Composition/MeasureCompProd.lean#L45 "MeasureTheory.Measure.compProd"): forming a joint measure from an initial measure and a transition kernel.
+- [`ProbabilityTheory.Kernel.compProd_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/CompProdEqIff.lean#L61 "ProbabilityTheory.Kernel.compProd_eq_iff"): comparing joint measures by almost-everywhere equality of their conditional kernels.

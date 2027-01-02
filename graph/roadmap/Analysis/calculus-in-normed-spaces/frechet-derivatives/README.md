@@ -2,6 +2,9 @@
 
 The Fréchet derivative and the derivative of functions of one variable over a normed field: rules for sums, products, compositions, inverses and linear and bilinear maps, strict differentiability, mean value inequalities, tangent cones and unique differentiability, and line (Gateaux) derivatives.
 
+Mathematics Subject Classification (MSC2020): 46G05.
+
+- [Gâteaux and Fréchet differentiability of Lipschitz and convex maps: core results](gateaux-and-frechet-core-results.md)
 - [Derivatives of linear and affine maps](derivatives-of-linear-and-affine-maps/README.md)
 - [Product-valued derivatives](product-valued-derivatives/README.md)
 - [Strict product rule in a normed algebra](strict-product-rule-in-a-normed-algebra/README.md)
@@ -26,6 +29,7 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Derivatives of pointwise superposition](derivatives-of-pointwise-superposition/README.md)
 - [Directional derivatives on Banach spaces](directional-derivatives-on-banach-spaces/README.md)
 - [Derivative of a product of functions with values in a normed algebra](derivative-of-a-product-in-a-normed-algebra.md)
+- [Derivative of a quotient over normed fields](derivative-of-a-quotient-over-normed-fields.md)
 - [Derivative of the reciprocal function](derivative-of-the-reciprocal-function.md)
 - [A function with a derivative at a point is continuous there](a-function-with-a-derivative-at-a-point-is-continuous-there.md)
 - [Equal derivatives with a common initial value](equal-derivatives-with-a-common-initial-value.md)

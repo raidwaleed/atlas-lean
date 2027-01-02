@@ -15,6 +15,10 @@ $$
 
 Here $m$ counts transitions, not balls. A sequence with $m=0$ has just the start, which must then equal $t$.
 
+## Remarks
+
+The source's claims beyond the statement above. The proof of its Theorem 1 (§III.B, with Lemma 1) covers a path of length $L$ by balls of radius $\nu/5$ with $m = \lceil 5L/\nu \rceil$ transitions, and uses a bound for Bernoulli trials with success probability the volume of such a ball.
+
 ## Depends on
 
 - [Geometric RRT with uniform cube samples](geometric-rrt.md)

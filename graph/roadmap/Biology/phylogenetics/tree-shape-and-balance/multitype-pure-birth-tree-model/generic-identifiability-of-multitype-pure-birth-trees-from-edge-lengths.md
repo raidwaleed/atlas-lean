@@ -17,7 +17,7 @@ an $m$-component mixture of products of three univariate distributions (the hidd
 
 **Theorem.** Assume $\lambda_i > 0$ for all $i$, $s_{ij} > 0$ for all $i \neq j$, $\lambda_i \neq \lambda_j$ for $i \neq j$, and the $m \times m$ matrix $\big(\mathbf{1}\ \ U\mathbf{1}\ \ U^2\mathbf{1}\ \cdots\ U^{m-1}\mathbf{1}\big)$ is non-singular (all generic conditions). Then $(\boldsymbol\lambda, S)$ is identifiable up to permutation of type labels from $G_\infty$.
 
-## Expansion
+## Proof sketch
 
 By Kruskal-type uniqueness for mixtures of products (Allman–Matias–Rhodes), an $m$-component mixture of three-fold product distributions with each family of factors linearly independent is determined up to label swapping. The daughter-edge factors $F_1,\dots,F_m$ are linear combinations of the exponentials $e^{U\tau}$, and the non-singularity condition makes them linearly independent; the parent-edge factors are only shown to be pairwise linearly independent, which suffices since the Kruskal ranks then sum to $2 + m + m = 2m + 2$. Recovering each $F_j$ determines the vectors $e^{U\tau}\mathbf{1}$ for all $\tau$, hence the action of $U$ on the Krylov space spanned by $U^k \mathbf{1}$, which is all of $\mathbb{R}^m$ under the non-singularity assumption; so $U$ is determined, and $D$ and $S$ follow from $U = S - D$ with $S\mathbf{1} = 0$, with distinct $\lambda_i$ fixing the labelling.
 

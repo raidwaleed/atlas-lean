@@ -136,9 +136,8 @@ public theorem subsetPairRank (hk : k ≤ Nat.card X) :
     rw [Setoid.ker_def, Fin.ext_iff]
     exact orbitRel_pair_iff p.1 p.2 q.1 q.2
   have hsurj : Function.Surjective f := by
-    let _ := Fintype.ofFinite X
-    rw [Nat.card_eq_fintype_card] at hk
-    obtain ⟨A⟩ := nonempty_iff.mpr hk
+    obtain ⟨A⟩ := nonempty_iff.mpr (show (k : ℕ∞) ≤ ENat.card X by
+      rw [ENat.card_eq_coe_natCard]; exact_mod_cast hk)
     intro d
     obtain ⟨B, hB⟩ := (sdiff_range_iff A d.val).mpr (Nat.le_of_lt_succ d.isLt)
     exact ⟨(A, B), Fin.ext hB⟩

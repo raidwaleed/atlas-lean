@@ -10,6 +10,10 @@ The theorem is stated in the source's model (Section 5), which differs from the 
 
 This strengthens the undecidability of DTA membership for timed automata with two clocks (Finkel, Theorem 1), and holds although universality of one-clock timed automata is decidable. When the number $k$ of clocks of the deterministic automaton is fixed (and, optionally, its maximal constant), membership is decidable for one-clock inputs without $\varepsilon$-transitions (Theorem 1.1 of the source), but undecidable for two-clock inputs and for one-clock inputs with $\varepsilon$-transitions (Theorem 1.5 of the source).
 
+## Proof sketch
+
+As for register automata, the proof reduces the finiteness problem for lossy counter machines with $4$ counters (Mayr). A counter valuation $u$ is written $c_1^{u(c_1)}\cdots c_4^{u(c_4)}$, and a run $(p_0,u_0)\to\cdots\to(p_n,u_n)$ is encoded backwards as the timed word $p_n\delta_nu_n\cdots p_1\delta_1u_1\,p_0u_0$, consecutive configurations one time unit apart and every surviving unit of a counter matched with an occurrence exactly one time unit later. Read backwards, counters may only grow spontaneously, so after checking the format and prescribed counter operations, the remaining matching error is a unit without a match one time unit later, which a one-clock automaton without $\varepsilon$-transitions can guess; $A$ accepts the timed words that are not reversal encodings. If the machine reaches finitely many configurations, of size at most $k$, the encodings are recognized by a deterministic automaton with $k+1$ clocks, hence so is their complement $L(A)$. Otherwise a deterministic automaton with $k$ clocks reading the encoding of a run with a counter above $k+1$ must forget a time stamp $t$, and suitably perturbing its partner at $t+1$ produces a non-encoding that it still treats as an encoding.
+
 ## Depends on
 
 - [Timed automata over finite timed words](timed-automata-over-finite-timed-words.md)

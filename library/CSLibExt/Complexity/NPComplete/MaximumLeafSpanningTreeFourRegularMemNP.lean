@@ -10,17 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeFourRegularDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.NPClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 
 /-!
 # MAXIMUM LEAF SPANNING TREE on 4-regular graphs belongs to NP
@@ -28,20 +20,18 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 This module proves `maximumLeafSpanningTreeFourRegular_mem_NP`: MAXIMUM LEAF SPANNING TREE
 restricted to graphs that are regular of degree 4, with `0 < K ≤ |V|`, belongs to NP.
 
-The proof adds a polynomial-time test of the extra conditions to the verifier of MAXIMUM LEAF
-SPANNING TREE that `MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP` provides, in the way
-`BoundedOccurrenceThreeSat.boundedOccurrenceThreeSat_mem_NP` adds its occurrence test. The number
-`n` of vertices is written in binary, so the test never runs over the vertices; it reads the edge
-list. On a well-formed instance of MAXIMUM LEAF SPANNING TREE, the degree of a vertex `v` is the
-number of times `v` occurs as an endpoint of an edge, so the graph is regular of degree 4 exactly
-when every endpoint occurs at most 4 times and there are `2 n` edges: the `n` degrees, each at
-most 4, then sum to twice the number of edges, `4 n` (`regular_iff`). The test `sideCheck` writes
-the canonical numerals of the endpoints, one frame each, with two finite-state scans over the edges
-(`endpointCodes`), and checks with the frame-multiplicity test
-`Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` that none occurs five times; it counts
-the edges with `Cslib.Complexity.PolynomialEncoding.FrameLoop.frameCountEq` against the binary
-numeral of `2 n`, which is `false` followed by a nonempty numeral of `n`, and compares `K` with `0`
-and `n`. `dec_eq` shows that the restricted problem is MAXIMUM LEAF SPANNING TREE together with
+The proof intersects MAXIMUM LEAF SPANNING TREE, which belongs to NP by
+`MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP`, with a polynomial-time test of the extra
+conditions, and uses that NP is closed under intersection with P (`inf_mem_NP_of_mem_P`);
+`BoundedOccurrenceThreeSat.boundedOccurrenceThreeSat_mem_NP` adds its occurrence test in the same
+way. The number `n` of vertices is written in binary, so the test never runs over the vertices; it
+reads the edge list. On a well-formed instance of MAXIMUM LEAF SPANNING TREE, the degree of a vertex
+`v` is the number of times `v` occurs as an endpoint of an edge, so the graph is regular of degree 4
+exactly when every endpoint occurs at most 4 times and there are `2 n` edges: the `n` degrees, each
+at most 4, then sum to twice the number of edges, `4 n` (`regular_iff`). On the decoded instance,
+the test `check` asks that no endpoint occurs five times, that there are `2 n` edges and that
+`0 < K ≤ n`; `sideCheck` runs it on the instance that a bit string decodes to and rejects the other
+bit strings. `dec_eq` shows that the restricted problem is MAXIMUM LEAF SPANNING TREE together with
 this test.
 
 Source: derived here.
@@ -49,16 +39,9 @@ Source: derived here.
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumLeafSpanningTreeFourRegular
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity (isPolyTime_fst)
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyPair polyAppend polyCombinePair)
-open Cslib.Complexity.PolynomialEncoding.FrameMap (frameMap frameMap_frames polyFrameMap)
-open Cslib.Complexity.PolynomialEncoding.FrameCount (countCheck isPolyTime_countCheck)
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
-open MaximumLeafSpanningTree (maximumLeafSpanningTreeDec)
+open MetaMathlibExt BitstringEncoding ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open MaximumLeafSpanningTree (MaximumLeafSpanningTreeInstance maximumLeafSpanningTreeDec)
 open Cslib.Complexity.Karp (edgeGraph)
 
 /-! ### Degrees in the graph of an edge list -/
@@ -191,184 +174,31 @@ private theorem regular_iff {n K : ℕ} {es : List (ℕ × ℕ)}
     rw [degree_eq hw]
     exact (Finset.sum_eq_sum_iff_of_le fun u _ => hle' u).mp heq v (Finset.mem_univ v)
 
-/-! ### The endpoints of a raw edge list -/
-
--- A scan of a raw edge `delimit u ++ w` that writes the canonical numeral of `u`. States `0` and
--- `1` expect a frame mark, after a last payload bit `true` (or none) and `false`; state `2`
--- expects a payload bit; states `3` and `4` have read the frame of `u`, after a last bit `true`
--- (or none) and `false`.
-private def fstStep : Fin 5 → Bool → Fin 5 × List Bool
-  | 0, true => (2, [])
-  | 0, false => (3, [])
-  | 1, true => (2, [])
-  | 1, false => (4, [])
-  | 2, b => (if b then 0 else 1, [b])
-  | q, _ => (q, [])
-
-private def fstFinish (q : Fin 5) : List Bool := if q = 4 then [true] else []
-
-private theorem scan_fstStep_after (q : Fin 5) (hq : q = 3 ∨ q = 4) (w : List Bool) :
-    scan fstStep fstFinish q w = fstFinish q := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    rcases hq with rfl | rfl <;> cases c <;> exact ih
-
-private theorem scan_fstStep (u w : List Bool) (l : Bool) :
-    scan fstStep fstFinish (if l then 0 else 1) (delimit u ++ w) =
-      u ++ if u.getLast?.getD l = false then [true] else [] := by
-  induction u generalizing l with
-  | nil =>
-    cases l
-    · exact scan_fstStep_after 4 (Or.inr rfl) w
-    · exact scan_fstStep_after 3 (Or.inl rfl) w
-  | cons c u ih =>
-    have h := ih c
-    cases l <;> cases c <;> simpa [delimit, scan, fstStep, List.getLast?_cons] using h
-
-private theorem scan_fstStep_normalize (u w : List Bool) :
-    scan fstStep fstFinish 0 (delimit u ++ w) = normalizeNat u := by
-  have h := scan_fstStep u w true
-  rw [normalizeNat]
-  cases hu : u.getLast? with
-  | none => simpa [hu] using h
-  | some b => cases b <;> simpa [hu] using h
-
--- A scan of a raw edge `delimit u ++ w` that writes the canonical numeral of `w`. States `0` and
--- `1` read the frame of `u`, expecting a mark and a payload bit; states `2` and `3` copy `w`, after
--- a last bit `true` (or none) and `false`.
-private def sndStep : Fin 4 → Bool → Fin 4 × List Bool
-  | 0, true => (1, [])
-  | 0, false => (2, [])
-  | 1, _ => (0, [])
-  | _, b => (if b then 2 else 3, [b])
-
-private def sndFinish (q : Fin 4) : List Bool := if q = 3 then [true] else []
-
-private theorem scan_sndStep_copy (w : List Bool) (l : Bool) :
-    scan sndStep sndFinish (if l then 2 else 3) w =
-      w ++ if w.getLast?.getD l = false then [true] else [] := by
-  induction w generalizing l with
-  | nil => cases l <;> rfl
-  | cons c w ih =>
-    have h := ih c
-    cases l <;> cases c <;> simpa [scan, sndStep, List.getLast?_cons] using h
-
-private theorem scan_sndStep (u w : List Bool) :
-    scan sndStep sndFinish 0 (delimit u ++ w) = normalizeNat w := by
-  induction u with
-  | nil =>
-    have h := scan_sndStep_copy w true
-    rw [normalizeNat]
-    cases hw : w.getLast? with
-    | none => simpa [delimit, scan, sndStep, hw] using h
-    | some b => cases b <;> simpa [delimit, scan, sndStep, hw] using h
-  | cons c u ih => simpa [delimit, scan, sndStep] using ih
-
-/-- The canonical numerals of the endpoints of a raw edge list, one frame each: those of the first
-endpoints, then those of the second ones. -/
-private def endpointCodes (E : List Bool) : List Bool :=
-  frameMap fstStep fstFinish 0 E ++ frameMap sndStep sndFinish 0 E
-
-private theorem endpointCodes_eq {E : List Bool} {es : List (ℕ × ℕ)}
-    (h : bitDecode E = some es) :
-    endpointCodes E = (((endpoints es).map encodeNat).map delimit).flatten := by
-  change (undelimitBlocks E).bind (List.mapM bitDecode) = some es at h
-  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  rw [endpointCodes, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hps,
-    frameMap_frames, frameMap_frames, endpoints, List.map_append, List.map_append,
-    List.flatten_append]
-  clear h hps hm
-  congr 1
-  · induction hf with
-    | nil => rfl
-    | @cons p e ps es hpe _ ih =>
-      obtain ⟨uR, wR, rfl, hu, -⟩ :=
-        Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hpe
-      have hn : normalizeNat uR = encodeNat e.1 := by
-        rw [normalizeNat_eq_encode_decode, (Option.some.inj hu : decodeNat uR = e.1)]
-      simp only [List.map_cons, List.flatten_cons, scan_fstStep_normalize, hn, ih]
-  · induction hf with
-    | nil => rfl
-    | @cons p e ps es hpe _ ih =>
-      obtain ⟨uR, wR, rfl, -, hw⟩ :=
-        Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hpe
-      have hn : normalizeNat wR = encodeNat e.2 := by
-        rw [normalizeNat_eq_encode_decode, (Option.some.inj hw : decodeNat wR = e.2)]
-      simp only [List.map_cons, List.flatten_cons, scan_sndStep, hn, ih]
-
--- The multiplicity test, with five marks, on the canonical numerals of a list of numbers: every
--- number of the list occurs at most four times.
-private theorem countCheck_endpoints (L : List ℕ) :
-    countCheck false ((L.map encodeNat).map delimit).flatten [true, true, true, true, true] =
-      decide (∀ a ∈ L, L.count a ≤ 4) := by
-  have hinj : Function.Injective encodeNat := Function.LeftInverse.injective decode_encodeNat
-  rw [countCheck, undelimitBlocks_flatten_delimit, Bool.eq_iff_iff, decide_eq_true_eq]
-  simp only [List.all_map, List.all_eq_true, Function.comp_apply,
-    List.count_map_of_injective _ _ hinj, List.length_cons, List.length_nil, beq_iff_eq,
-    decide_eq_false_iff_not, not_le]
-  exact forall₂_congr fun a _ => by omega
-
--- With `p` nonempty, the numeral `false :: p` has twice the value of `p`.
-private theorem decodeNat_false_cons {p : List Bool} (hp : p ≠ []) :
-    decodeNat (false :: p) = 2 * decodeNat p := by
-  simp [Computability.decodeNat, Computability.decodeNum, Computability.decodePosNum, hp,
-    two_mul]
-
 /-! ### The test of the restriction -/
 
-/-- The conditions of the restriction on a raw instance `delimit n ++ (delimit E ++ K)`: no
-endpoint of `E` occurs five times, `E` has as many frames as the value of `false :: n`, and
-`0 < K ≤ n`. -/
-private def sideCheck (x : List Bool) : Bool :=
-  countCheck false (endpointCodes (firstFrame (afterFrame x))) [true, true, true, true, true] &&
-    frameCountEq (false :: firstFrame x) (firstFrame (afterFrame x)) &&
-    !(afterFrame (afterFrame x)).isEmpty &&
-    !decide (decodeNat (firstFrame x) < decodeNat (afterFrame (afterFrame x)))
+/-- The test of the restriction on a decoded instance `(n, E, K)`: every endpoint of `E` occurs at
+most four times, `E` has `2 n` entries, and `0 < K ≤ n`. -/
+private def check (i : MaximumLeafSpanningTreeInstance) : Bool :=
+  (endpoints i.2.1).all (fun a => decide ((endpoints i.2.1).count a < 5)) &&
+    decide (i.2.1.length = 2 * i.1) && decide (0 < i.2.2) && decide (i.2.2 < i.1 + 1)
 
-private theorem isPolyTime_sideCheck : IsPolyTime sideCheck := by
-  have hE : IsPolyTime fun x => firstFrame (afterFrame x) := polyAfterFrame.comp polyFirstFrame
-  have hK : IsPolyTime fun x => afterFrame (afterFrame x) := polyAfterFrame.comp polyAfterFrame
-  have hC : IsPolyTime fun x => endpointCodes (firstFrame (afterFrame x)) :=
-    hE.comp (polyAppend (polyFrameMap _ _ _) (polyFrameMap _ _ _))
-  exact combine Bool.and (combine Bool.and (combine Bool.and
-    ((polyPair hC (polyConst _)).comp (isPolyTime_countCheck false))
-    (polyFrameCountEq (polyAppend (polyConst [false]) polyFirstFrame :
-      IsPolyTime fun x => false :: firstFrame x) hE))
-    (polyNotB (hK.comp polyIsEmpty)))
-    (polyNotB (polyNatLt polyFirstFrame hK))
+private theorem polyCheck : PolyRaw check := by
+  unfold check endpoints
+  simp only [List.count_eq_length_filter, beq_eq_decide]
+  fun_prop
 
-/-- On the encoding of a well-formed instance of MAXIMUM LEAF SPANNING TREE, the test reads the
-endpoint counts, the number of edges and the bounds on `K`. -/
-private theorem sideCheck_eq {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, es, K)) (hw : MaximumLeafSpanningTree.WellFormed (n, es, K)) :
-    sideCheck x = (decide (∀ a ∈ endpoints es, (endpoints es).count a ≤ 4) &&
-      decide (es.length = 2 * n) && decide (0 < K) && decide (K ≤ n)) := by
-  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨hE, hK⟩ := decode_pair_fields hx₁
-  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
-  have ek : decodeNat (afterFrame (afterFrame x)) = K := Option.some.inj hK
-  have hne : firstFrame x ≠ [] := fun h => by
-    have h0 : 0 < decodeNat (firstFrame x) := en ▸ hw.1
-    rw [h] at h0
-    exact lt_irrefl 0 h0
-  have hK0 : (!(afterFrame (afterFrame x)).isEmpty) = decide (0 < K) := by
-    rw [← ek]
-    cases h : afterFrame (afterFrame x) with
-    | nil => rfl
-    | cons b t =>
-      have h0 : decodeNat (b :: t) ≠ 0 := fun h0 => by
-        simpa using (decodeNat_eq_zero_iff _).mp h0
-      simp [Nat.pos_iff_ne_zero, h0]
-  have hle : (!decide (n < K)) = decide (K ≤ n) := by
-    by_cases hkn : K ≤ n
-    · rw [decide_eq_true hkn, decide_eq_false (Nat.not_lt.mpr hkn)]
-      rfl
-    · rw [decide_eq_false hkn, decide_eq_true (Nat.lt_of_not_le hkn)]
-      rfl
-  rw [sideCheck, endpointCodes_eq hE, countCheck_endpoints, frameCountEq_decode hE,
-    decodeNat_false_cons hne, en, hK0, ek, hle]
+/-- The test `check` on the instance that a bit string decodes to; undecodable bit strings are
+rejected. -/
+private def sideCheck (x : List Bool) : Bool := (bitDecode x).elim false check
+
+private theorem isPolyTime_sideCheck : IsPolyTime sideCheck :=
+  have cp := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have dp := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  PolyRaw.decodeElim
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod (polyCanonical_list cp)
+      polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod (polyDecodable_list dp)
+      polyDecodable_nat)) polyCheck false
 
 /-! ### Membership in NP -/
 
@@ -376,29 +206,27 @@ private theorem sideCheck_eq {x : List Bool} {n K : ℕ} {es : List (ℕ × ℕ)
 private theorem dec_eq (x : List Bool) :
     maximumLeafSpanningTreeFourRegularDec x = (maximumLeafSpanningTreeDec x && sideCheck x) := by
   classical
-  unfold maximumLeafSpanningTreeFourRegularDec maximumLeafSpanningTreeDec
-  cases hx : bitDecode (α := MaximumLeafSpanningTree.MaximumLeafSpanningTreeInstance) x with
+  unfold maximumLeafSpanningTreeFourRegularDec maximumLeafSpanningTreeDec sideCheck
+  cases bitDecode (α := MaximumLeafSpanningTreeInstance) x with
   | none => rfl
   | some i =>
     obtain ⟨n, es, K⟩ := i
-    by_cases hw : MaximumLeafSpanningTree.WellFormed (n, es, K)
-    · rw [sideCheck_eq hx hw, Bool.eq_iff_iff]
-      simp only [Bool.and_eq_true, decide_eq_true_eq]
-      dsimp only [WellFormed]
-      rw [regular_iff hw]
-      tauto
-    · simp [WellFormed, hw]
+    rw [Bool.eq_iff_iff]
+    simp only [Option.elim_some, check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq,
+      Nat.lt_succ_iff]
+    constructor
+    · rintro ⟨⟨hw, hr, hK⟩, hf⟩
+      exact ⟨⟨hw, hf⟩, ⟨(regular_iff hw).1 hr, hK.1⟩, hK.2⟩
+    · rintro ⟨⟨hw, hf⟩, ⟨hr, h0⟩, hn⟩
+      exact ⟨⟨hw, (regular_iff hw).2 hr, h0, hn⟩, hf⟩
 
 /-- **MAXIMUM LEAF SPANNING TREE on 4-regular graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem maximumLeafSpanningTreeFourRegular_mem_NP :
     maximumLeafSpanningTreeFourRegularDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨p, R, hR, hiff⟩ := MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP
-  refine ⟨p, fun q => R q && sideCheck q.1,
-    polyCombinePair hR (isPolyTime_fst.comp isPolyTime_sideCheck), fun x => ?_⟩
-  rw [dec_eq, Bool.and_eq_true, hiff x]
-  exact ⟨fun ⟨⟨w, hw, hRw⟩, hs⟩ => ⟨w, hw, by simp only [hRw, hs, Bool.and_self]⟩,
-    fun ⟨w, hw, h⟩ => ⟨⟨w, hw, (Bool.and_eq_true _ _).mp h |>.1⟩,
-      (Bool.and_eq_true _ _).mp h |>.2⟩⟩
+  rw [show maximumLeafSpanningTreeFourRegularDec = maximumLeafSpanningTreeDec ⊓ sideCheck from
+    funext dec_eq]
+  exact ComplexityTheory.inf_mem_NP_of_mem_P
+    MaximumLeafSpanningTree.maximumLeafSpanningTree_mem_NP isPolyTime_sideCheck
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumLeafSpanningTreeFourRegular

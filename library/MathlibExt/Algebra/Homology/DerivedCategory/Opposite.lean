@@ -17,12 +17,13 @@ public import Mathlib.CategoryTheory.Localization.Opposite
 /-!
 # Opposite derived categories and cohomological bound reflection
 
-Let C be abelian. Degree-negating cochain reflection gives
-Cochain(C,ℤ)ᵒᵖ ≃ Cochain(Cᵒᵖ,ℤ), with degree-n homology
-canonically op(H^{−n}(K)). It preserves quasi-isomorphisms in both
-directions.
+Let C be a category with zero morphisms. Degree-negating cochain reflection gives
+Cochain(C,ℤ)ᵒᵖ ≃ Cochain(Cᵒᵖ,ℤ), and it exchanges upper and lower term bounds.
+When C also has homology, the degree-n homology of the reflection is
+canonically op(H^{−n}(K)), and reflection preserves quasi-isomorphisms in both
+directions. An abelian C is the special case used below.
 
-For independently chosen derived categories, localization gives
+For an abelian C with independently chosen derived categories, localization gives
 D(C)ᵒᵖ ≃ D(Cᵒᵖ). The forward and inverse localization comparisons
 retain the reflected cochain representatives. A derived object has
 cohomology vanishing above n exactly when its reflection has
@@ -39,24 +40,32 @@ universe u v w w'
 
 namespace DerivedCategory.Opposite
 
-variable (C : Type u) [Category.{v} C] [Abelian C]
+section CochainLevel
 
-/-- Over an abelian category `C`, degree-negating cochain reflection gives
-`H^n(R_op(K)) ≅ op(H^{-n}(K))` for any cochain complex `K` and `n : ℤ`. -/
+variable (C : Type u) [Category.{v} C] [HasZeroMorphisms C]
+
+variable [CategoryWithHomology C] in
+/-- Over a category `C` with zero morphisms and homology, degree-negating cochain reflection
+gives `H^n(R_op(K)) ≅ op(H^{-n}(K))` for any cochain complex `K` and `n : ℤ`. The case of an
+abelian category `C` is a special case. -/
 def cochainHomologyIso (K : CochainComplex C ℤ) (n : ℤ) :
     ((CochainComplex.opEquivalence C).functor.obj (op K)).homology n ≅ op (K.homology (-n)) :=
   HomologicalComplex.chainToCochainHomologyIso K.op n ≪≫ K.homologyOp (-n)
 
-/-- Over an abelian category `C`, a cochain map is a quasi-isomorphism if and only if
-its degree-negating opposite reflection is a quasi-isomorphism. -/
+variable [CategoryWithHomology C] in
+/-- Over a category `C` with zero morphisms and homology, a cochain map is a
+quasi-isomorphism if and only if its degree-negating opposite reflection is a
+quasi-isomorphism. The case of an abelian category `C` is a special case. -/
 theorem cochain_map_quasiIso_iff {X Y : (CochainComplex C ℤ)ᵒᵖ} (f : X ⟶ Y) :
     QuasiIso ((CochainComplex.opEquivalence C).functor.map f) ↔ QuasiIso f.unop :=
   (HomologicalComplex.quasiIso_cochainComplexEquivalence_map_iff
     ((HomologicalComplex.opFunctor C (ComplexShape.up ℤ)).map f)).trans
       (HomologicalComplex.quasiIso_opFunctor_map_iff f.unop)
 
-/-- Over an abelian category `C`, inverse degree reflection takes a quasi-isomorphism
-of `Cᵒᵖ`-cochain complexes to a quasi-isomorphism of `C`-cochain complexes. -/
+variable [CategoryWithHomology C] in
+/-- Over a category `C` with zero morphisms and homology, inverse degree reflection takes a
+quasi-isomorphism of `Cᵒᵖ`-cochain complexes to a quasi-isomorphism of `C`-cochain complexes.
+The case of an abelian category `C` is a special case. -/
 theorem cochain_inverse_map_quasiIso {X Y : CochainComplex Cᵒᵖ ℤ} (f : X ⟶ Y)
     (hf : QuasiIso f) : QuasiIso (((CochainComplex.opEquivalence C).inverse.map f).unop) := by
   let E := CochainComplex.opEquivalence C
@@ -70,8 +79,8 @@ theorem cochain_inverse_map_quasiIso {X Y : CochainComplex Cᵒᵖ ℤ} (f : X �
     infer_instance
   exact (cochain_map_quasiIso_iff C (E.inverse.map f)).1 h
 
-/-- Over an abelian category `C`, cochain reflection takes upper term bound `n`
-to lower term bound `-n`. -/
+/-- Over a category `C` with zero morphisms, cochain reflection takes upper term bound `n`
+to lower term bound `-n`. The case of an abelian category `C` is a special case. -/
 theorem _root_.CochainComplex.isStrictlyGE_opEquivalence_obj
     (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyLE n] :
     CochainComplex.IsStrictlyGE ((CochainComplex.opEquivalence C).functor.obj (op K)) (-n) := by
@@ -82,8 +91,8 @@ theorem _root_.CochainComplex.isStrictlyGE_opEquivalence_obj
   have hn : n < -i := by simpa only [neg_neg] using (neg_lt_neg hlt)
   exact (K.isZero_of_isStrictlyLE n (-i) hn).op
 
-/-- Over an abelian category `C`, inverse cochain reflection takes lower term bound `-n`
-to upper term bound `n`. -/
+/-- Over a category `C` with zero morphisms, inverse cochain reflection takes lower term
+bound `-n` to upper term bound `n`. The case of an abelian category `C` is a special case. -/
 theorem _root_.CochainComplex.isStrictlyLE_opEquivalence_inverse_obj
     (K : CochainComplex Cᵒᵖ ℤ) (n : ℤ) [K.IsStrictlyGE (-n)] :
     CochainComplex.IsStrictlyLE (unop ((CochainComplex.opEquivalence C).inverse.obj K)) n := by
@@ -93,7 +102,10 @@ theorem _root_.CochainComplex.isStrictlyLE_opEquivalence_inverse_obj
   have hlt : n < i := by simpa using hi
   exact (K.isZero_of_isStrictlyGE (-n) (-i) (neg_lt_neg hlt)).unop
 
-variable [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
+end CochainLevel
+
+variable (C : Type u) [Category.{v} C] [Abelian C]
+  [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} Cᵒᵖ]
 
 omit [HasDerivedCategory.{w} C] in
 /-- For an abelian category `C` with a chosen derived category of `Cᵒᵖ`, localization

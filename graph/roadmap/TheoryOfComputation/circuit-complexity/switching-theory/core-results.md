@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Existence of a minimum-literal sum of products using only prime implicants
-2. Quine–McCluskey procedure for all prime implicants
-3. Realisation of every Boolean function by a multiplexer tree and the reduction in switches obtained by sharing identical cofactors
-4. Post's criterion for functionally complete sets of gates
-5. Contact networks and their transmission functions; series–parallel networks as formulas
-6. Consensus criterion for freedom from static-one hazards in a two-level sum of products under single-input changes
-7. Minimum state count for an incompletely specified sequential machine as the size of a smallest closed cover of compatible states
+- Existence of a minimum-literal sum of products using only prime implicants: [Prime implicants and sums of products with the fewest literals](prime-implicants-and-minimal-sums.md)
+- Quine–McCluskey procedure for all prime implicants: [The Quine–McCluskey procedure for prime implicants](quine-mccluskey-procedure.md)
+- Post's criterion for functionally complete sets of gates: [Post's criterion for functional completeness](post-criterion.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Realisation of every Boolean function by a multiplexer tree and the savings, if any, in switches obtained by sharing identical cofactors; a part, a special case or a related result is on [Correctness of the Shannon expansion](../../../Logic/propositional-logic/functional-completeness/eval-bool-shannon.md)
+2. Contact networks and their transmission functions; series–parallel networks as formulas
+3. Consensus criterion for freedom from static-one hazards in a two-level sum of products under single-input changes; a part, a special case or a related result is on [Consensus repair of the multiplexer trace](../boolean-circuits/arrival-times-of-a-circuit-with-gate-delays/static-mux-hazard-under-transport-delay/repaired-trace-eq-true.md)
+4. Minimum state count for an incompletely specified sequential machine as the size of a smallest closed cover of compatible states
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

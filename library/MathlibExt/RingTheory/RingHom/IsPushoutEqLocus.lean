@@ -68,9 +68,6 @@ private def Rel (T : Type u) [CommRing T] (x y : A →+* T) : Prop :=
 
 variable {s t}
 
-private theorem rel_iff {T : Type u} [CommRing T] (x y : A →+* T) :
-    Rel s t T x y ↔ ∃ φ : B →+* T, φ.comp s = x ∧ φ.comp t = y := Iff.rfl
-
 private theorem rel_self : Rel s t B s t := ⟨RingHom.id B, RingHom.id_comp _, RingHom.id_comp _⟩
 
 private theorem Rel.map {T T' : Type u} [CommRing T] [CommRing T'] (g : T →+* T') {x y : A →+* T}
@@ -833,7 +830,7 @@ private theorem charpoly_map_algebraMap_eq_map (f : A) :
   rw [e₁]
   obtain ⟨c, θ, hcs, hct, hθl, hθr⟩ := exists_theta (t := t) hgen hequiv
   let θ' : P₂ A B ≃ₐ[B] P₁ t :=
-    AlgEquiv.ofRingEquiv (f := θ) (fun b => by
+    AlgEquiv.ofCommutes θ (fun b => by
       rw [algebraMap_P₁_apply, ← hθl b]
       rfl)
   have key := L1_algEquiv B (P₂ A B) r hr₂ (P₁ t) hr₁' θ' ((1 : B) ⊗ₜ[A] t f)
@@ -1137,7 +1134,7 @@ private theorem projective_bc (hproj : letI : Algebra A B := u.toAlgebra; Module
   let e := (Algebra.IsPushout.cancelBaseChangeAlg C C' A (C' ⊗[C] A) B).symm
   have he : ∀ x, e (bc C' u hu x) = algebraMap (C' ⊗[C] A) ((C' ⊗[C] A) ⊗[A] B) x :=
     AlgHom.congr_fun (Algebra.IsPushout.cancelBaseChange_symm_comp_lTensor C A B C')
-  exact Module.Projective.of_equiv (AlgEquiv.ofRingEquiv (f := e.toRingEquiv)
+  exact Module.Projective.of_equiv (AlgEquiv.ofCommutes e.toRingEquiv
     (R := C' ⊗[C] A) he).symm.toLinearEquiv
 
 end generic
@@ -1392,7 +1389,7 @@ private theorem exists_antipodeAlgEquiv : ∃ ι : B ≃ₐ[A] Tgt t,
       (by rw [RingHom.comp_assoc, hιt, hιs, RingHom.id_comp])
   have hinv : Function.Involutive ι := fun b => RingHom.congr_fun hιι b
   let e : B ≃+* Tgt t := (RingEquiv.ofBijective ι hinv.bijective).trans (Tgt.of t)
-  refine ⟨AlgEquiv.ofRingEquiv (f := e) (fun a => ?_), fun a => ?_, fun a => ?_⟩
+  refine ⟨AlgEquiv.ofCommutes e (fun a => ?_), fun a => ?_, fun a => ?_⟩
   · change Tgt.of t (ι (algebraMap A B a)) = algebraMap A (Tgt t) a
     rw [Tgt.algebraMap_apply]
     exact congrArg _ (RingHom.congr_fun hιs a)
@@ -1504,7 +1501,7 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
       PrimeSpectrum.ext_iff, PrimeSpectrum.comap_asIdeal]
   have hKprime : ∀ I ∈ K, I.IsPrime := fun I hI => by
     obtain ⟨𝔯, -, rfl⟩ := (hKmem I).1 hI
-    exact Ideal.comap_isPrime t 𝔯.asIdeal
+    exact Ideal.IsPrime.comap t
 
   have havoid : ¬ ((q' : Set A) ⊆ ⋃ I ∈ (↑K : Set (Ideal A)), (I : Set A)) := by
     rw [Ideal.subset_union_prime q' q' (fun I hI _ _ => hKprime I hI)]
@@ -1523,7 +1520,7 @@ private theorem L4b_exists_prime_of_comap_eq_of_isMaximal (q q' : Ideal A) [hq :
     obtain ⟨𝔐, h𝔐max, hf𝔐⟩ := exists_max_ideal_of_mem_nonunits hu
     set 𝔯 : Ideal B := 𝔐.comap ((Algebra.TensorProduct.includeRight : B →ₐ[A] (A ⧸ q) ⊗[A] B) :
       B →+* (A ⧸ q) ⊗[A] B) with h𝔯
-    have h𝔯prime : 𝔯.IsPrime := Ideal.comap_isPrime _ 𝔐
+    have h𝔯prime : 𝔯.IsPrime := Ideal.IsPrime.comap _
     have h𝔯s : 𝔯.comap (algebraMap A B) = q :=
       comap_comap_includeRight_eq B q 𝔐 h𝔐max.ne_top
     have htf : t f ∈ 𝔯 := by

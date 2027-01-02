@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/detecting-selection/linear-and-optimal-neutrality-tests/linear-neutrality-test.md"}], "id": "af_5f5b7ac8b455637ff5b3a3c1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.PopulationGenetics.Coalescent.LinearNeutralityTest.linearNeutralityTest"}}]}

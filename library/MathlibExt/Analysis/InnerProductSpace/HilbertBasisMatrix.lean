@@ -440,14 +440,14 @@ eigenvalues $E : \iota \to \mathbb{R}$, a real parameter $\hbar$, and a time $t 
 coordinate by $e^{-i E_n t / \hbar}$. -/
 noncomputable def diagUnitary {ι : Type*} (E : ι → ℝ) (ℏ t : ℝ) : ℓ²(ι, ℂ) ≃ₗᵢ[ℂ] ℓ²(ι, ℂ) where
   toFun c := ⟨fun n => Complex.exp (-Complex.I * (E n : ℂ) * (t : ℂ) / (ℏ : ℂ)) * c n, by
-    refine c.2.mono' fun n => ?_
+    refine c.memℓp.mono' fun n => ?_
     have h1 : ‖Complex.exp (-Complex.I * (E n : ℂ) * (t : ℂ) / (ℏ : ℂ))‖ = 1 := by
       have h : -Complex.I * (E n : ℂ) * (t : ℂ) / (ℏ : ℂ) =
           (((-(E n * t / ℏ) : ℝ) : ℂ) * Complex.I) := by push_cast; ring
       rw [h, Complex.norm_exp_ofReal_mul_I]
     rw [norm_mul, h1, one_mul]⟩
   invFun c := ⟨fun n => Complex.exp (-Complex.I * (E n : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ)) * c n, by
-    refine c.2.mono' fun n => ?_
+    refine c.memℓp.mono' fun n => ?_
     have h1 : ‖Complex.exp (-Complex.I * (E n : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ))‖ = 1 := by
       have h : -Complex.I * (E n : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ) =
           (((-(E n * (-t) / ℏ) : ℝ) : ℂ) * Complex.I) := by push_cast; ring
@@ -455,11 +455,11 @@ noncomputable def diagUnitary {ι : Type*} (E : ι → ℝ) (ℏ t : ℝ) : ℓ�
     rw [norm_mul, h1, one_mul]⟩
   map_add' c d := by
     ext n
-    simp only [lp.coeFn_add, Pi.add_apply]
+    simp only [lp.coe_mk, FunLike.coe_add, Pi.add_apply]
     ring
   map_smul' a c := by
     ext n
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [lp.coe_mk, FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
   left_inv c := by
     ext n
@@ -560,7 +560,7 @@ theorem continuous_diagUnitary {ι : Type*} (E : ι → ℝ) (ℏ : ℝ) (c : �
     simp only [h2, Real.rpow_two] at h
     rw [h]
     refine tsum_congr fun n => ?_
-    simp only [lp.coeFn_sub, Pi.sub_apply, diagUnitary_apply, phase]
+    simp only [FunLike.coe_sub, Pi.sub_apply, diagUnitary_apply, phase]
     rw [← sub_mul]
   have hlt : ‖diagUnitary E ℏ t c - diagUnitary E ℏ t₀ c‖ ^ 2 < ε ^ 2 := hnorm_sq.symm ▸ ht
   nlinarith [norm_nonneg (diagUnitary E ℏ t c - diagUnitary E ℏ t₀ c)]
@@ -639,7 +639,7 @@ theorem hasDerivAt_diagUnitary {ι : Type*} (E : ι → ℝ) {ℏ : ℝ} (hℏ :
     have hslope_n : (slope (fun s : ℝ => diagUnitary E ℏ s c) t s - derivVec) n =
         ((s - t)⁻¹ : ℝ) • (phase (E n) ℏ s * c n - phase (E n) ℏ t * c n) -
           (-Complex.I / (ℏ : ℂ)) * ((E n : ℂ) * (phase (E n) ℏ t * c n)) := by
-      simp only [slope_def_module, lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply,
+      simp only [slope_def_module, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
         Pi.smul_apply, derivVec, diagUnitary_apply]
       rfl
     rw [hslope_n, Complex.real_smul]
@@ -754,7 +754,7 @@ theorem basisDiagUnitary_apply_basis {ι : Type*} {H : Type*}
   apply b.repr.injective
   ext k
   simp only [basisDiagUnitary, LinearIsometryEquiv.trans_apply,
-    LinearIsometryEquiv.apply_symm_apply, diagUnitary_apply, map_smul, lp.coeFn_smul,
+    LinearIsometryEquiv.apply_symm_apply, diagUnitary_apply, map_smul, FunLike.coe_smul,
     Pi.smul_apply, smul_eq_mul, b.repr_self, lp.single_apply]
   by_cases hkn : k = n
   · subst hkn; simp

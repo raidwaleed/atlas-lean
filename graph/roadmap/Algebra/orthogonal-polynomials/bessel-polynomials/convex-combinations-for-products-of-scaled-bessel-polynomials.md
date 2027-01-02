@@ -22,12 +22,8 @@ $$
 ## Proof depends on
 
 - Berg–Vignat, (9) and Theorem 2.4 (arXiv v1, pp. 2 and 4), give the two-factor expansion with nonnegative coefficients. Section 3.5 (p. 13) applies it after normalizing the first $k-1$ input weights by their sum $1-a_k$.
-- [Two scaled Bessel polynomials as a convex combination](two-scaled-bessel-polynomials-as-a-convex-combination.md)
-
-## Expansion
-
-
-Use the two-factor convex expansion as the base case and to multiply each term of the partial expansion by the last factor. The remaining step is to formalize the induction of Berg–Vignat, §3.5, p. 13: divide the first $k-1$ input weights by $1-a_k$ as in (27), then regroup the resulting double sum over $\ell\le i\le L$, tracking nonnegativity and the unit sum of the output weights.
+- [Two scaled Bessel polynomials as a convex combination](two-scaled-bessel-polynomials-as-a-convex-combination.md), for the base case $k=2$ with $a=a_1$, $1-a=a_2$.
+- [Multiplying a convex combination of scaled Bessel polynomials by one more scaled factor](multiplying-a-convex-combination-by-a-scaled-bessel-factor.md), for the step from $k-1$ to $k$ factors: apply the case $k-1$ to the weights $a_i/(1-a_k)$ at the point $(1-a_k)u$, then multiply by $q_{n_k}(a_ku)$ with $a=a_k$.
 
 ## Related results
 

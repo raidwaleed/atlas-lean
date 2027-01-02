@@ -605,6 +605,7 @@ private theorem le_checkCap {w d r : ℕ} (hw : Small w) (hr : r < d) (caps : �
     mass w d r ≤ checkCap w d caps := by
   have hlt := mass_lt hw d r
   rw [checkCap]
+  dsimp only
   split
   case isFalse => omega
   rename_i h

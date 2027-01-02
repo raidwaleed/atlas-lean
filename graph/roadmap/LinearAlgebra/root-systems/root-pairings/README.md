@@ -12,5 +12,5 @@ At a matching index the pairing is two, so reflecting the root in itself subtrac
 
 ## In Mathlib
 
-- [`RootPairing.mk'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Basic.lean#L172 "RootPairing.mk'"): for finite injectively indexed root and coroot families in perfect duality over a characteristic-zero domain, with each matched pair evaluating to two, construct the index permutations when both families are stable under their respective reflections.
-- [`RootPairing.ofBilinear`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/OfBilinear.lean#L117 "RootPairing.ofBilinear"): building a root pairing from reflective vectors of a bilinear form.
+- [`RootPairing.mk'`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/RootSystem/Basic.lean#L179 "RootPairing.mk'"): for finite injectively indexed root and coroot families in perfect duality over a characteristic-zero domain, with each matched pair evaluating to two, construct the index permutations when both families are stable under their respective reflections.
+- [`RootPairing.ofBilinear`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/RootSystem/OfBilinear.lean#L122 "RootPairing.ofBilinear"): building a root pairing from reflective vectors of a bilinear form.

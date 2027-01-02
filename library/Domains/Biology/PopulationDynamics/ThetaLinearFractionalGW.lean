@@ -589,7 +589,7 @@ private theorem laplace_determines {P Q : ProbabilityMeasure ℝ≥0}
   let f (x : ℝ≥0) := Real.exp (-(x : ℝ))
   have hm : Measurable f := by dsimp [f]; fun_prop
   have hem := hm.measurableEmbedding (show Function.Injective f from fun x y e =>
-    Subtype.ext (neg_injective (Real.exp_injective e)))
+    NNReal.eq (neg_injective (Real.exp_injective e)))
   have hzero (R : ProbabilityMeasure ℝ≥0) : (R.map f : Measure ℝ) (Icc 0 1)ᶜ = 0 := by
     rw [ProbabilityMeasure.map_apply' _ hm.aemeasurable measurableSet_Icc.compl]
     have hpre : f ⁻¹' (Icc 0 1)ᶜ = ∅ := eq_empty_iff_forall_notMem.mpr fun x hx =>

@@ -9,15 +9,6 @@ $$
 0\le \sum_{g=0}^2 g\,p_g=p_1+2p_2\le 2.
 $$
 
-## Depends on
-
-- [Expectation under a finite weight](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/expectation.md)
-
-## Proof depends on
-
-- [Termwise comparison of finite sums](../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
-- [Expectation of a constant](../../../Probability/moments/finite-probability-moments-least-squares-and-mod/expectation-const.md)
-
 ## Sources
 
 - C. Palmer and I. Pe’er, [*Bias Characterization in Probabilistic Genotype Data and Improved Signal Detection with Multiple Imputation*](https://pmc.ncbi.nlm.nih.gov/articles/PMC4910998/), PLOS Genetics 12 (2016), e1006091, Introduction (expected allele count) and Methods, “Standard Analysis Methods”, first paragraph (dosage formula and range).

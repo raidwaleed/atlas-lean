@@ -8,4 +8,4 @@ A Lipschitz bound controls every difference quotient without forcing a derivativ
 
 ## Statements
 
-- [Lipschitz maps are differentiable almost everywhere](lipschitz-maps-are-differentiable-almost-everywh.md) (`LipschitzWith.ae_differentiableAt`)
+- [Lipschitz maps between finite-dimensional real normed spaces are differentiable almost everywhere](lipschitz-maps-are-differentiable-almost-everywh.md) (`LipschitzWith.ae_differentiableAt`)

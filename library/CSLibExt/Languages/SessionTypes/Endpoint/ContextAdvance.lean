@@ -109,22 +109,33 @@ theorem DualAdvance.mem_iff {Δ Ξ : Context} (h : DualAdvance Δ Ξ) (x : Key) 
   cases h with
   | matched hc hp hm =>
     rw [Finmap.mem_insert, Finmap.mem_insert]
-    constructor
-    · rintro (rfl | rfl | hx)
-      · exact Finmap.mem_of_lookup_eq_some hp
-      · exact Finmap.mem_of_lookup_eq_some hc
-      · exact hx
-    · intro hx
-      exact Or.inr (Or.inr hx)
+    refine ⟨?_, fun hx => Or.inr (Or.inr hx)⟩
+    rintro (rfl | rfl | hx)
+    exacts [Finmap.mem_of_lookup_eq_some hp, Finmap.mem_of_lookup_eq_some hc, hx]
 
-/-- If x is neither e nor its opposite, the dual update preserves lookup at the opposite of x. -/
-private theorem dual_update_lookup_opposite_other (Δ : Context) (e x : Key) (c : Capability)
-    (s : Protocol) (hx : x ≠ e) (hp : x ≠ e.opposite) :
+/-- Give $e$ and its opposite the rank of $c$ with protocols $s$ and its dual, respectively.
+If the new map sends $x$ to $u$, it sends the opposite of $x$ to the dual of $u$, or the old
+map already sent $x$ to $u$ and the opposite lookup is unchanged. -/
+private theorem dual_update_cases {Δ : Context} {e x : Key} {c u : Capability} {s : Protocol}
+    (hu : ((Δ.insert e ⟨c.rank, s⟩).insert e.opposite ⟨c.rank, s.dual⟩).lookup x = some u) :
     ((Δ.insert e ⟨c.rank, s⟩).insert e.opposite ⟨c.rank, s.dual⟩).lookup x.opposite =
-      Δ.lookup x.opposite := by
-  have opposite_involutive : Function.Involutive Key.opposite := Key.opposite_opposite
-  exact dual_update_lookup_other Δ e x.opposite c s
-    (mt opposite_involutive.eq_iff.mp hp) (opposite_involutive.injective.ne hx)
+      some u.dual ∨ Δ.lookup x = some u ∧
+        ((Δ.insert e ⟨c.rank, s⟩).insert e.opposite ⟨c.rank, s.dual⟩).lookup x.opposite =
+          Δ.lookup x.opposite := by
+  by_cases hx : x = e
+  · subst x
+    rw [dual_update_lookup_subject] at hu
+    cases hu
+    exact Or.inl (Finmap.lookup_insert _)
+  by_cases hp : x = e.opposite
+  · subst x
+    rw [Finmap.lookup_insert] at hu
+    cases hu
+    rw [Key.opposite_opposite, dual_update_lookup_subject]
+    simp [Capability.dual, Protocol.dual_dual]
+  · have hinv : Function.Involutive Key.opposite := Key.opposite_opposite
+    exact Or.inr ⟨(dual_update_lookup_other Δ e x c s hx hp).symm.trans hu,
+      dual_update_lookup_other Δ e _ c s (mt hinv.eq_iff.mp hp) (hinv.injective.ne hx)⟩
 
 /-- From a compatible initial interface, updating both subjects to dual
 continuations preserves compatibility independently of process typing. -/
@@ -132,23 +143,9 @@ theorem dual_update_compatible {Δ : Context} (h : Compatible Δ)
     (e : Key) (c : Capability) (s : Protocol) :
     Compatible ((Δ.insert e ⟨c.rank, s⟩).insert e.opposite ⟨c.rank, s.dual⟩) := by
   intro x u v hu hv
-  by_cases hx : x = e
-  · subst x
-    rw [dual_update_lookup_subject] at hu
-    rw [Finmap.lookup_insert] at hv
-    cases hu
-    cases hv
-    rfl
-  · by_cases hp : x = e.opposite
-    · subst x
-      rw [Finmap.lookup_insert] at hu
-      rw [Key.opposite_opposite, dual_update_lookup_subject] at hv
-      cases hu
-      cases hv
-      simp [Capability.dual, Protocol.dual_dual]
-    · rw [dual_update_lookup_other Δ e x c s hx hp] at hu
-      rw [dual_update_lookup_opposite_other Δ e x c s hx hp] at hv
-      exact h x u v hu hv
+  rcases dual_update_cases hu with h' | ⟨hx, hop⟩
+  · exact Option.some.inj (hv.symm.trans h')
+  · exact h x u v hx (hop.symm.trans hv)
 
 /-- A faithful matched update retains compatibility if the initial
 interface is compatible. -/
@@ -163,20 +160,9 @@ theorem dual_update_balanced {Δ : Context} (h : Balanced Δ)
     (e : Key) (c : Capability) (s : Protocol) :
     Balanced ((Δ.insert e ⟨c.rank, s⟩).insert e.opposite ⟨c.rank, s.dual⟩) := by
   intro x u hu
-  by_cases hx : x = e
-  · subst x
-    rw [dual_update_lookup_subject] at hu
-    cases hu
-    exact Finmap.lookup_insert _
-  · by_cases hp : x = e.opposite
-    · subst x
-      rw [Finmap.lookup_insert] at hu
-      cases hu
-      rw [Key.opposite_opposite, dual_update_lookup_subject]
-      simp [Capability.dual, Protocol.dual_dual]
-    · rw [dual_update_lookup_other Δ e x c s hx hp] at hu
-      rw [dual_update_lookup_opposite_other Δ e x c s hx hp]
-      exact h x u hu
+  rcases dual_update_cases hu with h' | ⟨hx, hop⟩
+  · exact h'
+  · exact hop.trans (h x u hx)
 
 /-- Faithful subject advancement retains balance if the initial external
 interface is balanced. -/

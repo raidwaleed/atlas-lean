@@ -14,7 +14,7 @@ import Mathlib.RingTheory.Ideal.Quotient.Operations
 @[expose] public section
 
 /-!
-# Tests for symbolic powers
+# Tests for symbolic powers of a prime ideal `P` in a commutative ring `R`
 
 Membership is tested in the localization, the zeroth symbolic power is the whole ring, the
 ordinary power lies in the symbolic power, the symbolic power is the kernel of the map from `R` to

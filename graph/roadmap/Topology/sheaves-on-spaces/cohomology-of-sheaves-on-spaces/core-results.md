@@ -16,16 +16,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Computation of sheaf cohomology by resolutions with acyclic sheaves
-2. Agreement of Čech and sheaf cohomology on paracompact Hausdorff spaces
-3. Godement resolution by products of skyscraper sheaves
-4. Isomorphism of singular cohomology with cohomology of the constant sheaf on locally contractible paracompact Hausdorff spaces
-5. Local cohomology with supports in a closed subset and its long exact sequence for the open complement
-6. Cohomology with compact supports and the exact sequence of an open set and its closed complement
-7. Leray spectral sequence of a continuous map
-8. Grothendieck's vanishing of sheaf cohomology above the Krull dimension of a noetherian space
+- Computation of sheaf cohomology by resolutions with acyclic sheaves: [Global sections of an acyclic sheaf resolution](../direct-and-inverse-images-of-sheaves/sections-of-an-acyclic-sheaf-resolution.md), for sheaves of abelian groups
+- Godement resolution by products of skyscraper sheaves: [Godement resolution of a sheaf of abelian groups](../flasque-sheaves/godement-resolution.md)
+- Local cohomology with supports in a closed subset and its long exact sequence for the open complement: [Long exact sequence of sheaf cohomology with supports in a closed subset](long-exact-sequence-of-cohomology-with-supports.md)
+- Grothendieck's vanishing of sheaf cohomology above the Krull dimension of a noetherian space: [Cohomological dimension of a Noetherian space from its irreducible components](../../../RingTheory/local-rings/graduate-commutative-algebra/local-cohomology-and-duality/cohomological-dimension-of-a-noetherian-space-from-its-irreducible-components.md), when the Krull dimension is finite
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Agreement of Čech and sheaf cohomology on paracompact Hausdorff spaces
+2. Isomorphism of singular cohomology with cohomology of the constant sheaf on locally contractible paracompact Hausdorff spaces
+3. Cohomology with compact supports and the exact sequence of an open set and its closed complement
+4. Leray spectral sequence of a continuous map; a part, a special case or a related result is on [Cohomology of a sheaf from its direct images in two degenerate cases](../direct-and-inverse-images-of-sheaves/cohomology-from-direct-images-in-two-degenerate-cases.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -1,31 +1,36 @@
 # Simple regret of a forecaster
 
-Let $K \ge 2$ arms be given, arm $i$ with a fixed probability distribution $\nu_i$ over $[0, 1]$ with expectation $\mu_i$;
-each pull of arm $i$ returns a reward with law $\nu_i$, independent of the rewards obtained before it. A forecaster is a pair of an allocation strategy and a recommendation strategy: at each round $t = 1, 2, \dots$,
-it chooses an arm $I_t$ to pull, based on the rewards of the rounds before $t$, gets to see the reward of $I_t$, and outputs
-a recommendation $J_t \in \{1, \dots, K\}$, based on the rewards of the rounds up to $t$; both choices may also use an
-external randomization. Let $\mu^* = \max_{i = 1, \dots, K} \mu_i$ and $\Delta_i = \mu^* - \mu_i$. The simple regret at
-round $n$ is
+Let $k\ge 1$ be an integer. In a [stochastic bandit](../multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md)
+with arms $0,\ldots,k-1$, let $P_i$ be the probability law on $\mathbb R$ of rewards from arm $i$.
+For each arm use the [mean](../multi-armed-bandits/canonical-bandit-model/mean.md)
 
 $$
-r_n = \mu^* - \mu_{J_n} = \Delta_{J_n},
+\mu_i=\begin{cases}
+\displaystyle\int x\,dP_i(x) & \text{if }\int |x|\,dP_i(x) < \infty,\\
+0 & \text{otherwise}.
+\end{cases}
 $$
 
-and the cumulative regret at round $n$ is $R_n = \sum_{t=1}^n (\mu^* - \mu_{I_t})$.
+Put $\mu^*=\max_i\mu_i$ and $\Delta_i=\mu^*-\mu_i$.
 
-## Depends on
+For any integer $n\ge 0$, let $h$ be a [history](../multi-armed-bandits/canonical-bandit-model/history.md)
+of $n$ arm–reward pairs and $J_n$ a recommended arm. The **simple regret** of the pair $(h,J_n)$ is
 
-- [Stochastic k-armed bandit](../multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md)
-- [Mean of an arm](../multi-armed-bandits/canonical-bandit-model/mean.md)
-- [Largest mean of a bandit](../multi-armed-bandits/canonical-bandit-model/max-mean.md)
-- [History of a bandit interaction](../multi-armed-bandits/canonical-bandit-model/history.md)
-- [Policy for a stochastic bandit](../multi-armed-bandits/canonical-bandit-model/policy.md)
-- [Stochastic k-armed bandits: canonical history law](../multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
+$$
+r_n(h,J_n)=\mu^*-\mu_{J_n}=\Delta_{J_n}.
+$$
 
-## Proof depends on
+The formula takes the recommended arm as input even when the history is empty.
 
-None.
+See [Forecaster for a stochastic bandit](stochastic-bandit-forecaster.md) for the choice of $J_n$
+and [Cumulative regret of a bandit history](cumulative-regret-of-a-history.md) for the sum of the gaps of the arms pulled.
+
+## Remarks
+
+In the bounded-reward setting with $k\ge 2$ and each $P_i$ supported on $[0,1]$, one can label
+the arms $1,\ldots,k$ instead, adding one to each arm index. These restrictions and this
+relabelling are not part of the definition.
 
 ## Sources
 
-- S. Bubeck, R. Munos and G. Stoltz, "Pure exploration in finitely-armed and continuous-armed bandits", *Theoretical Computer Science* 412(19) (2011), 1832–1852; the version read is arXiv:0802.2655v6, whose numbering and pages are used here, <https://arxiv.org/abs/0802.2655v6>: Section 2, the arms, the forecaster of Figure 1, the simple regret and the cumulative regret (pp. 4–5).
+- S. Bubeck, R. Munos and G. Stoltz, "Pure exploration in finitely-armed and continuous-armed bandits", *Theoretical Computer Science* 412(19) (2011), 1832–1852; arXiv:0802.2655v6, <https://arxiv.org/abs/0802.2655v6>, Section 2, the arms, the forecaster of Figure 1, the simple regret and the cumulative regret (pp. 4–5).

@@ -141,9 +141,6 @@ def synthesize (f : (Word n) → Bool) : Form n :=
   ⟨b, ((indices f b).sort (· ≤ ·)).map fun i => List.ofFn fun j : Fin n =>
     (j, finTwoEquiv (finFunctionFinEquiv.symm i j))⟩
 
-private theorem decode_eq (i : Fin (2 ^ n)) (j : Fin n) :
-    (indexEquiv n).symm i j = finTwoEquiv (finFunctionFinEquiv.symm i j) := rfl
-
 private theorem models_full (x : Word n) (i : Fin (2 ^ n)) :
     (∀ p ∈ List.ofFn (fun j : Fin n => (j, finTwoEquiv (finFunctionFinEquiv.symm i j))),
       x p.1 = p.2) ↔ x = (indexEquiv n).symm i := by

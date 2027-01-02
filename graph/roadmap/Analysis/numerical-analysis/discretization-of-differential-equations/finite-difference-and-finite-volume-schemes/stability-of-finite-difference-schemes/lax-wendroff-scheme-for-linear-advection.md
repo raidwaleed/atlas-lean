@@ -20,7 +20,8 @@ The second-order term is the diffusion $\tfrac{\nu^2}{2}$ times the second diffe
 
 ## Depends on
 
-- [Consistency, stability and convergence of a linear scheme](lax-richtmyer-consistency-stability-and-convergence.md)
+- [Consistency of order p of a linear scheme](consistency-of-order-p-of-a-linear-scheme.md): the order of accuracy.
+- [Stability of a linear scheme](lax-richtmyer-consistency-stability-and-convergence.md)
 - [Von Neumann stability criterion](von-neumann-stability-criterion.md)
 
 ## Proof depends on

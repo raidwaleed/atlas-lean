@@ -8,7 +8,7 @@ $\langle s, Fs, \mathrm{let}\ x = e_1\ \mathrm{in}\ e_2 \rangle \to \langle s, F
 $\langle s, Fs \circ (\mathrm{let}\ x = [-]\ \mathrm{in}\ e), v \rangle \to \langle s, Fs, e[v/x] \rangle$; dereference reads a binding of the state:
 $\langle s, Fs \circ (!\, [-]), \ell \rangle \to \langle s, Fs, n \rangle$ if $\ell \in \mathrm{dom}(s)$ and $s(\ell) = n$. Write $\langle s, Fs, e \rangle{\downarrow}$ if the machine reaches some $\langle s', \mathrm{Id}, v \rangle$. Then:
 
-1. for closed $e$ with $\mathrm{loc}(e) \subseteq \mathrm{dom}(s)$, $s, e \Downarrow$ if and only if $\langle s, \mathrm{Id}, e \rangle{\downarrow}$;
+1. for closed $e$ whose locations all lie in $\mathrm{dom}(s)$, there are $v$ and $s'$ with $s, e \Rightarrow v, s'$ if and only if $\langle s, \mathrm{Id}, e \rangle{\downarrow}$;
 2. for such a configuration, $\langle s, Fs, e \rangle{\downarrow}$ if and only if $s, e \Rightarrow v, s'$ and $\langle s', Fs, v \rangle{\downarrow}$ for some $v$ and $s'$;
 3. the relation $\langle s, Fs, e \rangle{\downarrow}$ has a direct inductive definition following the structure of $e$ and $Fs$, which allows termination properties to be proved by
    structural induction: one rule for each machine transition, with conclusion the source configuration and premise the target, and the axiom
@@ -25,6 +25,8 @@ $\mathrm{let}\ x = 0\ \mathrm{in}\ x$ and of $()\, ;\, ()$ in the empty state, w
 ## Depends on
 
 - [An ML fragment with integer references](an-ml-fragment-with-integer-references.md)
+- [Closed canonical forms of the ML fragment with integer references](closed-canonical-forms-of-the-ml-fragment-with-integer-references.md)
+- [Evaluation in the ML fragment with integer references](evaluation-in-the-ml-fragment-with-integer-references.md)
 
 ## Proof depends on
 

@@ -1,10 +1,16 @@
 # Perfect graphs
 
+Mathematics Subject Classification (MSC2020): 05C17.
+
+- [Perfect graphs: core results](perfect-graphs-core-results.md)
 - [Perfect graph](is-perfect.md)
 - [Gasparian's condition (P)](perf-ineq.md)
 - [Perfect graphs satisfy condition (P)](perfect-implies-ineq.md)
 - [Weak perfect graph theorem](lovasz-weak-perfect-graph-general.md)
 - [Lovász's weak perfect graph theorem](lovasz-weak-perfect-graph.md)
+- [Lovász's replication lemma](replication-lemma.md)
+- [Perfection of cographs](cographs-are-perfect.md)
+- [Chvátal's star cutset lemma](star-cutset-lemma.md)
 - [Adjacency-matrix graph instance](perfect-graph-instance.md)
 - [Valid adjacency-matrix instance](valid.md)
 - [Graph of a valid instance](to-simple-graph.md)

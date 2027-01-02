@@ -10,398 +10,219 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOneDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowMemNP
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # MINIMUM EDGE-COST FLOW with capacities 2 and prices 0/1 belongs to NP
 
-The certificate lists the endpoints, integral flow and price of each arc, in input order.
+The certificate lists the arcs that carry flow, each repeated once per unit of its flow. The
+verifier is a Boolean check on the decoded instance and certificate, and `mem_NP_of_polyRaw` turns
+it into a verifier on bit strings. It tests conservation only at endpoints of listed arcs and never
+enumerates the vertices, since their count is written in binary.
+
+A yes-instance has an accepted certificate of encoded length at most `2 * N * (2 * N + 1)`, where
+`N` is the length of the canonical encoding of the instance.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOne
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding Computability
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow)
 open MinimumEdgeCostFlow
   (MinimumEdgeCostFlowInstance arcs capacity price MinimumEdgeCostFlowFeasible)
-open DirectedTwoCommodityIntegralFlow (Reads Checks readSelf readConst unpack Entry Cert Field
-  total passes checkPasses balanced balanced_all amount amount_mem amount_absent valid totals)
 
 private abbrev Input := MinimumEdgeCostFlowInstance
-private abbrev Arc := ℕ × ℕ × ℕ × ℕ
+private abbrev Cert := List (ℕ × ℕ)
 
-private def arcKey (a : Arc) : ℕ × ℕ := (a.1, a.2.1)
+-- The numbers of listed arcs into `v` and out of `v`, counted with repetition.
+private def inflow (C : Cert) (v : ℕ) : ℕ := (C.map Prod.snd).count v
+private def outflow (C : Cert) (v : ℕ) : ℕ := (C.map Prod.fst).count v
 
-private abbrev source (i : Input) := i.2.2.1
-private abbrev sink (i : Input) := i.2.2.2.1
-private abbrev requirement (i : Input) := i.2.2.2.2.1
-private abbrev budget (i : Input) := i.2.2.2.2.2
+-- The total price of the arcs listed at least once, each counted once.
+private def cost (i : Input) (C : Cert) : ℕ :=
+  (i.2.1.map fun a => if (a.1, a.2.1) ∈ C then a.2.2.2 else 0).sum
 
-private def terminals (i : Input) : ℕ × ℕ × ℕ := (source i, sink i, requirement i)
+private def check (i : Input) (C : Cert) : Prop :=
+  WellFormed i ∧ (∀ e ∈ C, e ∈ arcs i ∧ C.count e ≤ 2) ∧
+    (∀ v ∈ C.map Prod.fst ++ C.map Prod.snd,
+      v ≠ i.2.2.1 → v ≠ i.2.2.2.1 → inflow C v = outflow C v) ∧
+    i.2.2.2.2.1 + outflow C i.2.2.2.1 ≤ inflow C i.2.2.2.1 ∧ cost i C ≤ i.2.2.2.2.2
 
-private def matchesArc (a : Arc) (e : Entry) : Prop :=
-  arcKey a = e.1 ∧ e.2.1 ≤ a.2.2.1 ∧ e.2.2 = a.2.2.2
-
-private def supportPrice (C : Cert) : ℕ := total C (fun e => e.2.1 ≠ 0) (fun e => e.2.2)
-
-private def accepts (i : Input) (C : Cert) : Prop :=
-  WellFormed i ∧ List.Forall₂ matchesArc i.2.1 C ∧
-    passes C (fun e => e.2.1) (terminals i) ∧ supportPrice C ≤ budget i
-
-private instance instDecidableAccepts (i : Input) (C : Cert) : Decidable (accepts i C) := by
-  letI : DecidableRel matchesArc := fun a e =>
-    inferInstanceAs (Decidable (arcKey a = e.1 ∧ e.2.1 ≤ a.2.2.1 ∧ e.2.2 = a.2.2.2))
-  letI : Decidable (List.Forall₂ matchesArc i.2.1 C) := decidable_of_iff
-    (i.2.1.length = C.length ∧ ∀ p ∈ i.2.1.zip C, matchesArc p.1 p.2) (by
-      rw [List.forall₂_iff_zip]
-      simp only [Prod.forall])
-  unfold accepts WellFormed MinimumEdgeCostFlow.WellFormed passes balanced
+private instance decidableCheck (i : Input) (C : Cert) : Decidable (check i C) := by
+  unfold check WellFormed MinimumEdgeCostFlow.WellFormed
   infer_instance
 
-private def verify (x : Bits × Bits) : Bool :=
-  match bitDecode (α := Input) x.1, bitDecode (α := Cert) x.2 with
-  | some i, some C => decide (accepts i C)
-  | _, _ => false
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum
 
-/-! ### Polynomial-time verification -/
+private theorem polyCheck : PolyRaw fun z : Input × Cert => decide (check z.1 z.2) := by
+  simp only [check, WellFormed, MinimumEdgeCostFlow.WellFormed, arcs, inflow, outflow, cost,
+    ← List.dedup_eq_self, List.count, List.countP_eq_length_filter, beq_eq_decide, ne_eq,
+    ↓List.decide_forall_mem, Bool.decide_and, Bool.decide_or, decide_implies, decide_not,
+    dite_eq_ite, ite_not]
+  fun_prop
 
-private theorem readsPair {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
-    [BitstringEncoding γ] {f : α → β} {g : α → γ} (hf : Reads f) (hg : Reads g) :
-    Reads fun a => (f a, g a) := by
-  obtain ⟨_, hp, ep⟩ := hf
-  obtain ⟨_, hq, eq⟩ := hg
-  exact ⟨_, polyPack hp hq, fun hx => unpack (ep hx) (eq hx)⟩
+/-! ### The multiplicities of a certificate form a flow -/
 
-private theorem total_arcKey_eq_count (l : List Arc) (k : ℕ × ℕ) :
-    total l (fun a => arcKey a = k) (fun _ => 1) = (l.map arcKey).count k := by
-  simpa only [List.map_map, Function.comp_def, total, arcKey, DirectedTwoCommodityIntegralFlow.key]
-    using! DirectedTwoCommodityIntegralFlow.countKey k (l.map fun a => (a.1, a.2.1, a.2.2.1))
-
-private theorem wellFormedPoly {α : Type} [BitstringEncoding α] {f : α → Input}
-    (hf : Reads f) : Checks fun a => WellFormed (f a) := by
-  have hl := hf.snd.fst
-  have hr := (readSelf (α := α × Arc)).snd
-  have h₂ := (readSelf (α := (α × Arc) × Arc))
-  have hkey {β : Type} [BitstringEncoding β] {g : β → Arc} (hg : Reads g) :
-      Reads fun z => arcKey (g z) := readsPair hg.fst hg.snd.fst
-  have tallies : Reads fun z : α × Arc => (((f z.1).2.1.map arcKey).count (arcKey z.2)) := by
-    simp only [← total_arcKey_eq_count]
-    exact (hl.inContext Arc).totalOf (P := fun z a => arcKey a = arcKey z.2)
-      ((hkey h₂.snd).pairEq (hkey h₂.fst.snd))
-      (polyConst (bitEncode (1 : ℕ)))
-      (fun b => by change 1 ≤ b.length + 1; omega) (fun _ => bitDecode_bitEncode 1)
-  have noDup := hl.all (p := fun a b => ((f a).2.1.map arcKey).count (arcKey b) = 1)
-    (tallies.eq (readConst 1))
-  have hn := hf.fst.inContext Arc
-  have ends := hl.all (p := fun a b => b.1 < (f a).1 ∧ b.2.1 < (f a).1 ∧ b.1 ≠ b.2.1)
-    ((hr.fst.lt hn).and ((hr.snd.fst.lt hn).and (hr.fst.eq hr.snd.fst).not))
-  have caps := hl.all (p := fun _ b => 0 < b.2.2.1) ((readConst 0).lt hr.snd.snd.fst)
-  have rows := hl.all (p := fun _ b => b.2.2.1 = 2 ∧ b.2.2.2 ≤ 1)
-    ((hr.snd.snd.fst.eq (readConst 2)).and (hr.snd.snd.snd.le (readConst 1)))
-  have hs := hf.snd.snd.fst
-  have ht := hf.snd.snd.snd.fst
-  have terminalsOk := (hs.lt hf.fst).and ((ht.lt hf.fst).and ((hs.eq ht).not.and
-    (((readConst 0).lt hf.snd.snd.snd.snd.fst).and ((readConst 0).lt hf.snd.snd.snd.snd.snd))))
-  simpa only [WellFormed, MinimumEdgeCostFlow.WellFormed, arcs, arcKey, List.nodup_iff_count_eq_one,
-    List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂,
-    Nat.le_one_iff_eq_zero_or_eq_one, ne_eq] using!
-    ((noDup.and ends).and (caps.and terminalsOk)).and rows
-
-private theorem acceptsPoly : Checks fun z : Input × Cert => accepts z.1 z.2 := by
-  have h := readSelf (α := Input × Cert)
-  have hrow := readSelf (α := Arc × Entry)
-  have hmatch : Checks fun z : Arc × Entry => matchesArc z.1 z.2 :=
-    (readsPair hrow.fst.fst hrow.fst.snd.fst).pairEq hrow.snd.fst |>.and
-      ((hrow.snd.snd.fst.le hrow.fst.snd.snd.fst).and
-        (hrow.snd.snd.snd.eq hrow.fst.snd.snd.snd))
-  have hi := h.fst.snd.snd
-  have hterm : Reads fun z : Input × Cert => terminals z.1 :=
-    readsPair hi.fst (readsPair hi.snd.fst hi.snd.snd.fst)
-  have hflow : Field (fun e => e.2.1) :=
-    ⟨_, polyAfterFrame.comp polyFirstFrame,
-      fun b => by
-        have h₁ := length_frames (afterFrame b)
-        have h₂ := length_afterFrame_le b
-        simp only [Function.comp_apply]
-        omega,
-      fun hx => (decode_pair_fields (decode_pair_fields hx).2).1⟩
-  have hc := readSelf (α := (Input × Cert) × Entry)
-  have hused : Checks fun z : (Input × Cert) × Entry => z.2.2.1 ≠ 0 :=
-    (hc.snd.snd.fst.eq (readConst 0)).not
-  have hprice : Reads fun z : Input × Cert => supportPrice z.2 := by
-    unfold supportPrice
-    have decodePrice {b : Bits} {e : Entry} (he : bitDecode b = some e) :
-        bitDecode (afterFrame (afterFrame b)) = some e.2.2 :=
-      (decode_pair_fields (decode_pair_fields he).2).2
-    exact h.snd.totalOf (P := fun _ e => e.2.1 ≠ 0) hused
-      (polyAfterFrame.comp polyAfterFrame)
-      (fun b => ((length_afterFrame_le (afterFrame b)).trans (length_afterFrame_le b)).trans
-        (Nat.le_succ _)) decodePrice
-  exact (wellFormedPoly h.fst).and ((h.fst.snd.fst.both h.snd hmatch).and
-    ((checkPasses h.snd hterm hflow).and (hprice.le hi.snd.snd.snd)))
-
-private theorem verifyPoly : IsPolyTime verify := by
-  obtain ⟨r, hr, er⟩ := acceptsPoly
-  have hn := polyDecodable_nat
-  have h₂ := polyDecodable_prod hn hn
-  have h₄ := polyDecodable_prod hn (polyDecodable_prod hn h₂)
-  have hi : PolyDecodable Input :=
-    polyDecodable_prod hn (polyDecodable_prod (polyDecodable_list h₄) h₄)
-  have hc : PolyDecodable Cert := polyDecodable_list (polyDecodable_prod h₂ h₂)
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hp := polyPack (polyFirstFrame.comp hu) (polyAfterFrame.comp hu)
-  apply polyFromRaw (combine Bool.and (polyDecodable_prod hi hc _ hp) (hp.comp hr))
-  rintro ⟨x, w⟩
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode]
-  rw [decode_pair_isSome]
-  simp only [undelimit_delimit, Option.isSome_some, Bool.true_and, firstFrame_delimit,
-    afterFrame_delimit]
-  cases hx : bitDecode (α := Input) x <;> cases hw : bitDecode (α := Cert) w <;>
-    simp only [hx, hw, Option.isSome_none, Option.isSome_some, Bool.false_and, Bool.true_and,
-      verify]
-  exact Bool.eq_iff_iff.2 (by rw [decide_eq_true_eq]; exact er (unpack hx hw))
-
-/-! ### Correctness of the sparse certificate -/
-
-private theorem lookupArc {i : Input} (hi : WellFormed i) {a : Arc} (ha : a ∈ i.2.1) :
-    i.2.1.find? (fun b => decide (b.1 = a.1 ∧ b.2.1 = a.2.1)) = some a := by
-  let p : Arc → Bool := fun b => decide (b.1 = a.1 ∧ b.2.1 = a.2.1)
-  have hp : (i.2.1.find? p).isSome := List.find?_isSome.mpr ⟨a, ha, by simp [p]⟩
-  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp hp
-  have he : p b = true := List.find?_some hb
-  have hk : arcKey b = arcKey a := by
-    simpa only [p, decide_eq_true_eq, arcKey, Prod.mk.injEq] using he
-  rw [hb, List.inj_on_of_nodup_map hi.1.1.1 (List.mem_of_find?_eq_some hb) ha hk]
-
-private theorem lookupArcAbsent {i : Input} {u v : ℕ} (h : (u, v) ∉ arcs i) :
-    i.2.1.find? (fun a => decide (a.1 = u ∧ a.2.1 = v)) = none := by
-  apply List.find?_eq_none.mpr
-  intro a ha hk
-  have he := of_decide_eq_true hk
-  exact h (List.mem_map.mpr ⟨a, ha, Prod.ext he.1 he.2⟩)
-
-private theorem aligned {i : Input} {C : Cert} (h : List.Forall₂ matchesArc i.2.1 C) :
-    arcs i = C.map Prod.fst := by
-  change i.2.1.map arcKey = C.map Prod.fst
-  rw [← List.forall₂_eq_eq_eq, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-  exact h.imp fun _ _ h => h.1
-
-private theorem pairedEntry {a : Arc} {l : List Arc} {C : Cert}
-    (h : List.Forall₂ matchesArc l C) (ha : a ∈ l) : ∃ e ∈ C, matchesArc a e := by
-  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ha
-  have hj' : j < C.length := h.length_eq ▸ hj
-  exact ⟨C[j], List.getElem_mem hj', h.get hj hj'⟩
-
-private theorem certValid {i : Input} {C : Cert} (hi : WellFormed i)
-    (hl : List.Forall₂ matchesArc i.2.1 C) : valid i.1 C := by
-  intro e he
-  have ha := hi.1.1.2 e.1 ((aligned hl).symm ▸ List.mem_map_of_mem he)
-  exact ⟨ha.1, ha.2.1⟩
-
-private def arcFee (e : Entry) : ℕ := if e.2.1 = 0 then 0 else e.2.2
-
-private theorem pairSpec {i : Input} {C : Cert} (hi : WellFormed i)
-    (hl : List.Forall₂ matchesArc i.2.1 C) (u v : Fin i.1) :
-    amount C (fun e => e.2.1) u v ≤ capacity i u v ∧
-      amount C arcFee u v = if amount C (fun e => e.2.1) u v = 0 then 0 else price i u v := by
-  have hm := aligned hl
-  by_cases h : (u.val, v.val) ∈ arcs i
-  · obtain ⟨a, ha, hk⟩ := List.mem_map.mp h
-    change arcKey a = (u.val, v.val) at hk
-    obtain ⟨e, he, hkey, hcap, hprice⟩ := pairedEntry hl ha
-    have nd : (C.map Prod.fst).Nodup := hm ▸ hi.1.1.1
-    have hfind := lookupArc hi ha
-    rw [show a.1 = u.val from congrArg Prod.fst hk,
-      show a.2.1 = v.val from congrArg Prod.snd hk] at hfind
-    rw [amount_mem nd _ he (hkey.symm.trans hk), amount_mem nd _ he (hkey.symm.trans hk)]
-    simp only [capacity, price, hfind, Option.map_some, Option.getD_some, arcFee, hprice, and_true]
-    exact hcap
-  · rw [hm] at h
-    simp [amount_absent _ h]
-
-private theorem sumAmounts {n : ℕ} {C : Cert} (hc : valid n C) (w : Entry → ℕ) :
-    (∑ u : Fin n, ∑ v : Fin n, amount C w u v) = (C.map w).sum := by
+-- The induction follows `totals` in `DirectedTwoCommodityIntegralFlowMemNP`.
+private theorem sum_count {n : ℕ} {C : Cert} (hC : ∀ e ∈ C, e.1 < n ∧ e.2 < n) (v : ℕ) :
+    ∑ u : Fin n, C.count (u.val, v) = inflow C v ∧
+      ∑ u : Fin n, C.count (v, u.val) = outflow C v := by
   induction C with
-  | nil => simp [amount, total]
+  | nil => simp [inflow, outflow]
   | cons e C ih =>
-    obtain ⟨hu, hv⟩ := hc e List.mem_cons_self
-    have hkey (u v : Fin n) : e.1 = (u.val, v.val) ↔
-        (⟨_, hu⟩ : Fin n) = u ∧ (⟨_, hv⟩ : Fin n) = v := by
+    obtain ⟨hu, hv⟩ := hC e List.mem_cons_self
+    obtain ⟨h₁, h₂⟩ := ih fun d hd => hC d (List.mem_cons_of_mem _ hd)
+    have k₁ (u : Fin n) : e = (u.val, v) ↔ (⟨e.1, hu⟩ : Fin n) = u ∧ e.2 = v := by
       simp [Prod.ext_iff, Fin.ext_iff]
-    simp only [amount, total, List.map_cons, List.sum_cons, Finset.sum_add_distrib] at ih ⊢
-    rw [ih (fun a ha => hc a (List.mem_cons_of_mem _ ha))]
-    simp [hkey, ite_and, Finset.sum_ite_eq]
+    have k₂ (u : Fin n) : e = (v, u.val) ↔ (⟨e.2, hv⟩ : Fin n) = u ∧ e.1 = v := by
+      simp [Prod.ext_iff, Fin.ext_iff, and_comm]
+    simp only [inflow, outflow] at h₁ h₂ ⊢
+    simp [List.count_cons, Finset.sum_add_distrib, h₁, h₂, k₁, k₂, ite_and]
 
-private theorem supportPrice_eq {i : Input} {C : Cert} (hi : WellFormed i)
-    (hl : List.Forall₂ matchesArc i.2.1 C) :
-    (∑ u : Fin i.1, ∑ v : Fin i.1, if amount C (fun e => e.2.1) u v = 0
-      then 0 else price i u v) = supportPrice C := by
-  calc
-    _ = ∑ u : Fin i.1, ∑ v : Fin i.1, amount C arcFee u v :=
-      Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun v _ => (pairSpec hi hl u v).2.symm
-    _ = _ := by
-      rw [sumAmounts (certValid hi hl)]
-      simp only [supportPrice, total, ne_eq, ite_not]
-      rfl
+-- Adapted from `inputRow` in `MinimumEdgeCostFlowMemNP`.
+private theorem lookup {i : Input} (hi : WellFormed i) {a : ℕ × ℕ × ℕ × ℕ} (ha : a ∈ i.2.1) :
+    capacity i a.1 a.2.1 = 2 ∧ price i a.1 a.2.1 = a.2.2.2 := by
+  unfold capacity price
+  cases h : i.2.1.find? (fun b => decide (b.1 = a.1 ∧ b.2.1 = a.2.1)) with
+  | none => exact absurd (List.find?_eq_none.mp h a ha) (by simp)
+  | some b =>
+    have hk := List.find?_some h
+    simp only [decide_eq_true_eq] at hk
+    obtain rfl := List.inj_on_of_nodup_map hi.1.1.1 (List.mem_of_find?_eq_some h) ha
+      (Prod.ext hk.1 hk.2)
+    exact ⟨(hi.2 b ha).1, rfl⟩
 
-private theorem flowSpec {i : Input} {C : Cert} (hi : WellFormed i)
-    (hl : List.Forall₂ matchesArc i.2.1 C) (hs : source i < i.1) (ht : sink i < i.1) :
-    let f : Fin i.1 → Fin i.1 → ℕ := amount C (fun e => e.2.1)
-    (passes C (fun e => e.2.1) (terminals i) ∧ supportPrice C ≤ budget i) ↔
-      IsFeasibleFlow (fun u v : Fin i.1 => (capacity i u v : ℝ)) ⟨source i, hs⟩ ⟨sink i, ht⟩
+private theorem capacity_eq {i : Input} (hi : WellFormed i) (e : ℕ × ℕ) :
+    capacity i e.1 e.2 = if e ∈ arcs i then 2 else 0 := by
+  split
+  · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp ‹_›
+    exact (lookup hi ha).1
+  · rw [capacity, List.find?_eq_none.mpr fun a ha hk => ‹e ∉ arcs i› (List.mem_map.mpr
+      ⟨a, ha, Prod.ext (of_decide_eq_true hk).1 (of_decide_eq_true hk).2⟩)]
+    rfl
+
+private theorem cost_eq {i : Input} {C : Cert} (hi : WellFormed i) (hC : ∀ e ∈ C, e ∈ arcs i) :
+    cost i C = ∑ u : Fin i.1, ∑ v : Fin i.1,
+      if C.count (u.val, v.val) = 0 then 0 else price i u v := by
+  have key := hi.1.1.1
+  rw [cost, ← List.sum_toFinset _ key.of_map, Finset.sum_of_injOn (fun a => (a.1, a.2.1))
+    (t := .range i.1 ×ˢ .range i.1) (g := fun e => if e ∈ C then price i e.1 e.2 else 0)]
+  · simp [Finset.sum_product, Finset.sum_range, List.count_eq_zero, ite_not]
+  · intro a ha b hb h
+    exact List.inj_on_of_nodup_map key (List.mem_toFinset.mp ha) (List.mem_toFinset.mp hb) h
+  · intro a ha
+    have h := hi.1.1.2 _ (List.mem_map_of_mem (List.mem_toFinset.mp ha))
+    simpa using And.intro h.1 h.2.1
+  · intro e _ he
+    refine ite_eq_right fun h => he ?_
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (hC e h)
+    exact ⟨a, List.mem_toFinset.mpr ha, rfl⟩
+  · intro a ha
+    simp only [(lookup hi (List.mem_toFinset.mp ha)).2]
+
+private theorem check_iff {i : Input} {C : Cert} (hi : WellFormed i) (hC : ∀ e ∈ C, e ∈ arcs i)
+    (hs : i.2.2.1 < i.1) (ht : i.2.2.2.1 < i.1) (f : Fin i.1 → Fin i.1 → ℕ)
+    (hf : ∀ u v, f u v = C.count (u.val, v.val)) :
+    check i C ↔
+      IsFeasibleFlow (fun u v : Fin i.1 => (capacity i u v : ℝ)) ⟨i.2.2.1, hs⟩ ⟨i.2.2.2.1, ht⟩
         (fun u v => (f u v : ℝ)) ∧
-      (requirement i : ℝ) ≤ (∑ u, (f u ⟨sink i, ht⟩ : ℝ)) - ∑ v, (f ⟨sink i, ht⟩ v : ℝ) ∧
-      (∑ u, ∑ v, if f u v = 0 then 0 else price i u v) ≤ budget i := by
-  dsimp only
-  have hc := certValid hi hl
-  rw [passes, balanced_all hc, ← supportPrice_eq hi hl]
-  simp only [IsFeasibleFlow, Nat.cast_nonneg, Nat.cast_le, Nat.cast_inj,
-    le_sub_iff_add_le, ← Nat.cast_sum, ← Nat.cast_add, true_and, implies_true,
-    fun u v => (pairSpec hi hl u v).1, ne_eq, Fin.ext_iff, balanced, terminals,
-    (totals hc _ _).1, (totals hc _ _).2, and_assoc]
+      (i.2.2.2.2.1 : ℝ) ≤ (∑ u, (f u ⟨i.2.2.2.1, ht⟩ : ℝ)) - ∑ w, (f ⟨i.2.2.2.1, ht⟩ w : ℝ) ∧
+      (∑ u, ∑ v, if f u v = 0 then 0 else price i u v) ≤ i.2.2.2.2.2 := by
+  have hv (e) (he : e ∈ C) : e.1 < i.1 ∧ e.2 < i.1 :=
+    (hi.1.1.2 e (hC e he)).imp_right And.left
+  have caps : (∀ e ∈ C, e ∈ arcs i ∧ C.count e ≤ 2) ↔
+      ∀ u v : Fin i.1, C.count (u.val, v.val) ≤ capacity i u v := by
+    constructor
+    · intro h u v
+      rw [capacity_eq hi (u.val, v.val)]
+      by_cases hm : (u.val, v.val) ∈ C
+      · simpa [hC _ hm] using (h _ hm).2
+      · simp [List.count_eq_zero.mpr hm]
+    · intro h e he
+      refine ⟨hC e he, ?_⟩
+      simpa [capacity_eq hi e, hC e he] using h ⟨e.1, (hv e he).1⟩ ⟨e.2, (hv e he).2⟩
+  have flows : (∀ v ∈ C.map Prod.fst ++ C.map Prod.snd,
+      v ≠ i.2.2.1 → v ≠ i.2.2.2.1 → inflow C v = outflow C v) ↔
+      ∀ v : Fin i.1, v.val ≠ i.2.2.1 → v.val ≠ i.2.2.2.1 → inflow C v = outflow C v := by
+    constructor
+    · intro h v
+      by_cases hm : v.val ∈ C.map Prod.fst ++ C.map Prod.snd
+      · exact h v hm
+      · rw [List.mem_append, not_or] at hm
+        intro _ _
+        rw [inflow, outflow, List.count_eq_zero.mpr hm.1, List.count_eq_zero.mpr hm.2]
+    · intro h v hm
+      refine h ⟨v, ?_⟩
+      rcases List.mem_append.mp hm with hm | hm <;> obtain ⟨e, he, rfl⟩ := List.mem_map.mp hm
+      · exact (hv e he).1
+      · exact (hv e he).2
+  simp only [check, caps, flows, IsFeasibleFlow, hf, hi, true_and, Nat.cast_nonneg, Nat.cast_le,
+    implies_true, le_sub_iff_add_le, ← Nat.cast_sum, ← Nat.cast_add, Nat.cast_inj,
+    fun v => (sum_count hv v).1, fun v => (sum_count hv v).2, ← cost_eq hi hC, ne_eq, Fin.ext_iff,
+    and_assoc]
 
-private theorem sound {i : Input} {C : Cert} (h : accepts i C) :
-    WellFormed i ∧ MinimumEdgeCostFlowFeasible i := by
-  obtain ⟨hi, hl, hf⟩ := h
-  have hs := hi.1.2.2.1
-  have ht := hi.1.2.2.2.1
-  exact ⟨hi, hs, ht, amount C (fun e => e.2.1), (flowSpec hi hl hs ht).mp hf⟩
-
-private def certificateEntry {i : Input} (f : Fin i.1 → Fin i.1 → ℕ) (a : Arc) : Entry :=
-  (arcKey a, if h : a.1 < i.1 ∧ a.2.1 < i.1 then min (f ⟨a.1, h.1⟩ ⟨a.2.1, h.2⟩) 2 else 0,
-    min a.2.2.2 1)
-
-private theorem complete {i : Input} (hi : WellFormed i) (hf : MinimumEdgeCostFlowFeasible i) :
-    ∃ f : Fin i.1 → Fin i.1 → ℕ, accepts i (i.2.1.map (certificateEntry f)) := by
-  obtain ⟨hs, ht, f, hflow, hvalue, hcost⟩ := hf
-  have hcap (u v : Fin i.1) : f u v ≤ capacity i u v := Nat.cast_le.mp (hflow.2.1 u v)
-  let C := i.2.1.map (certificateEntry f)
-  have row {a : Arc} (ha : a ∈ i.2.1) :
-      ∃ (hu : a.1 < i.1) (hv : a.2.1 < i.1),
-        certificateEntry f a = (arcKey a, f ⟨a.1, hu⟩ ⟨a.2.1, hv⟩, a.2.2.2) ∧
-        f ⟨a.1, hu⟩ ⟨a.2.1, hv⟩ ≤ a.2.2.1 := by
-    have hends : a.1 < i.1 ∧ a.2.1 < i.1 := by
-      obtain ⟨hu, hv, _⟩ := hi.1.1.2 (arcKey a) (List.mem_map_of_mem ha)
-      exact ⟨hu, hv⟩
-    have hb := hcap ⟨a.1, hends.1⟩ ⟨a.2.1, hends.2⟩
-    have hc : f ⟨a.1, hends.1⟩ ⟨a.2.1, hends.2⟩ ≤ a.2.2.1 := by
-      simpa only [capacity, lookupArc hi ha, Option.map_some, Option.getD_some] using hb
-    have htwo := (hi.2 a ha).1
-    have hone : a.2.2.2 ≤ 1 := Nat.le_one_iff_eq_zero_or_eq_one.mpr (hi.2 a ha).2
-    refine ⟨hends.1, hends.2, ?_, hc⟩
-    simp only [certificateEntry, dite_eq_left hends, min_eq_left (htwo ▸ hc), min_eq_left hone]
-  have hl : List.Forall₂ matchesArc i.2.1 C := by
-    rw [List.forall₂_map_right_iff, List.forall₂_same]
-    intro a ha
-    obtain ⟨_, _, he, hb⟩ := row ha
-    simp [he, matchesArc, hb]
-  have readBack (u v : Fin i.1) : amount C (fun e => e.2.1) u v = f u v := by
-    have hm := aligned hl
-    by_cases ha : (u.val, v.val) ∈ arcs i
-    · obtain ⟨a, h, hk⟩ := List.mem_map.mp ha
-      change arcKey a = (u.val, v.val) at hk
-      obtain ⟨hu, hv, he, _⟩ := row h
-      have hm' : certificateEntry f a ∈ C := List.mem_map_of_mem h
-      rw [amount_mem (hm ▸ hi.1.1.1) _ hm' (by rw [he]; exact hk), he]
-      have eu : (⟨a.1, hu⟩ : Fin i.1) = u := Fin.ext (congrArg Prod.fst hk)
-      have ev : (⟨a.2.1, hv⟩ : Fin i.1) = v := Fin.ext (congrArg Prod.snd hk)
-      simp only [eu, ev]
-    · have hb := hcap u v
-      simp only [capacity, lookupArcAbsent ha, Option.map_none, Option.getD_none] at hb
-      rw [amount_absent _ (hm ▸ ha), Nat.eq_zero_of_le_zero hb]
-  refine ⟨f, hi, hl, (flowSpec hi hl hs ht).mpr ?_⟩
-  simpa only [readBack] using And.intro hflow (And.intro hvalue hcost)
+private theorem complete {i : Input} (hi : WellFormed i) (h : MinimumEdgeCostFlowFeasible i) :
+    ∃ C, check i C := by
+  obtain ⟨hs, ht, f, hf⟩ := h
+  let g (e : ℕ × ℕ) : ℕ := if h : e.1 < i.1 ∧ e.2 < i.1 then f ⟨e.1, h.1⟩ ⟨e.2, h.2⟩ else 0
+  refine ⟨(arcs i).flatMap fun e => List.replicate (g e) e,
+    (check_iff hi (fun e he => ?_) hs ht f fun u v => ?_).mpr hf⟩
+  · obtain ⟨d, hd, he⟩ := List.mem_flatMap.mp he
+    exact (List.mem_replicate.mp he).2 ▸ hd
+  · have hg : g (u.val, v.val) = f u v := by simp [g]
+    have hcap : f u v ≤ capacity i u v := Nat.cast_le.mp (hf.1.2.1 u v)
+    rw [capacity_eq hi (u.val, v.val)] at hcap
+    rw [List.count_flatMap, List.sum_map_eq_nsmul_single (u.val, v.val) _ fun e he _ => by
+      simp [List.count_replicate, he], hi.1.1.1.count]
+    split_ifs at hcap ⊢ <;> simp_all
 
 /-! ### Certificate length and membership -/
 
-private def frameWeight (a : Arc) : ℕ := a.1.size + a.2.1.size + 2
-
-private theorem frameWeight_le {b : Bits} {a : Arc} (hb : bitDecode b = some a) :
-    frameWeight a ≤ b.length := by
-  have sizeBound {s : Bits} {n : ℕ} (hs : bitDecode s = some n) : n.size ≤ 2 * s.length := by
-    cases s with
-    | nil =>
-      have hn : n = 0 := (Option.some.inj hs).symm
-      simp [hn]
-    | cons hd tl =>
-      have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le (hd :: tl)
-      rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-        BinaryNatEncoding.length_encodeNat, Option.some.inj hs] at h
-      simp only [List.length_cons] at h ⊢
-      omega
-  obtain ⟨x, r, rfl, hx, hr⟩ := decoded_pair_parts hb
-  obtain ⟨y, z, rfl, hy, _⟩ := decoded_pair_parts hr
-  calc
-    frameWeight a ≤ 2 * x.length + 2 * y.length + 2 :=
-      Nat.add_le_add_right (Nat.add_le_add (sizeBound hx) (sizeBound hy)) 2
-    _ ≤ _ := by simp only [List.length_append, length_delimit]; omega
-
-private theorem frameLength {i : Input} (f : Fin i.1 → Fin i.1 → ℕ) (a : Arc) :
-    (delimit (bitEncode (certificateEntry f a))).length ≤ 16 * frameWeight a := by
-  have hflow : (certificateEntry f a).2.1 ≤ 2 := by
-    change (if h : a.1 < i.1 ∧ a.2.1 < i.1 then min (f ⟨a.1, h.1⟩ ⟨a.2.1, h.2⟩) 2 else 0) ≤ 2
-    split
-    · exact Nat.min_le_right _ _
-    · decide
-  have h₁ : (certificateEntry f a).2.1.size ≤ 2 := (Nat.size_le_size hflow).trans (by decide)
-  have h₂ : (certificateEntry f a).2.2.size ≤ 1 :=
-    (Nat.size_le_size (Nat.min_le_right a.2.2.2 1)).trans (by decide)
-  change (delimit (delimit (bitEncode (arcKey a)) ++
-    bitEncode (certificateEntry f a).2)).length ≤ _
-  simp only [length_delimit, List.length_append, BinaryNatEncoding.bitEncode_pair_nat_length,
-    arcKey, frameWeight]
-  omega
-
-private theorem certificateLength {i : Input} (f : Fin i.1 → Fin i.1 → ℕ) {x : Bits}
-    (hx : bitDecode x = some i) :
-    (bitEncode (i.2.1.map (certificateEntry f))).length ≤ 16 * x.length := by
-  obtain ⟨b, r, rfl, _, hr⟩ := decoded_pair_parts hx
-  obtain ⟨s, t, rfl, hs, _⟩ := decoded_pair_parts hr
-  have hsum := sum_le_of_decode frameWeight (fun _ _ h => frameWeight_le h) hs
-  have hcert (l : List Arc) :
-      (l.map fun a => (delimit (bitEncode (certificateEntry f a))).length).sum ≤
-        16 * (l.map frameWeight).sum := by
-    induction l with
-    | nil => simp
-    | cons a l ih =>
-      have h := frameLength f a
-      simp only [List.map_cons, List.sum_cons]
-      omega
-  calc
-    _ ≤ 16 * (i.2.1.map frameWeight).sum := by
-      change (((i.2.1.map (certificateEntry f)).map bitEncode).map delimit).flatten.length ≤ _
-      simpa only [List.length_flatten, List.map_map, Function.comp_def] using hcert i.2.1
-    _ ≤ 16 * s.length := Nat.mul_le_mul_left _ hsum
-    _ ≤ _ := by simp only [List.length_append, length_delimit]; omega
+private theorem length_cert {i : Input} {C : Cert} (h : check i C) :
+    (bitEncode C).length ≤ 2 * (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
+  have hs : C.Subperm (arcs i ++ arcs i) := List.subperm_ext_iff.mpr fun e he => by
+    have hc := List.count_pos_iff.mpr (h.2.1 e he).1
+    have := (h.2.1 e he).2
+    rw [List.count_append]
+    omega
+  have harcs : (bitEncode i.2.1).length ≤ (bitEncode i).length :=
+    (PolyRaw.length_encode_fst_le i.2).trans (PolyRaw.length_encode_snd_le i)
+  refine (PolyRaw.length_encode_list_le C (bitEncode i).length fun e he => ?_).trans
+    (Nat.mul_le_mul_right _ ?_)
+  · obtain ⟨a, ha, rfl⟩ := List.mem_map.mp (h.2.1 e he).1
+    have := PolyRaw.length_encode_mem_le ha
+    simp only [PolyRaw.length_encode_prod] at this harcs ⊢
+    omega
+  · have := hs.length_le
+    have := PolyRaw.length_le_encode_list i.2.1
+    simp only [arcs, List.length_append, List.length_map] at *
+    omega
 
 /-- **MINIMUM EDGE-COST FLOW belongs to NP with capacities `2` and prices `0`/`1`.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem minimumEdgeCostFlowTwoZeroOne_mem_NP :
     minimumEdgeCostFlowTwoZeroOneDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 16 * Polynomial.X, verify, verifyPoly, fun x => ?_⟩
-  cases hx : bitDecode (α := Input) x with
-  | none => simp [minimumEdgeCostFlowTwoZeroOneDec, verify, hx]
-  | some i =>
-    simp only [minimumEdgeCostFlowTwoZeroOneDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hi, hf⟩
-      obtain ⟨f, hc⟩ := complete hi hf
-      refine ⟨bitEncode (i.2.1.map (certificateEntry f)), by simpa using certificateLength f hx, ?_⟩
-      simp [verify, hx, bitDecode_bitEncode, hc]
-    · rintro ⟨w, _, hw⟩
-      cases hd : bitDecode (α := Cert) w with
-      | none => simp [verify, hx, hd] at hw
-      | some C => exact sound (by simpa [verify, hx, hd] using hw)
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have c₄ := polyCanonical_prod cn (polyCanonical_prod cn (polyCanonical_prod cn cn))
+  have d₄ := polyDecodable_prod dn (polyDecodable_prod dn (polyDecodable_prod dn dn))
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MinimumEdgeCostFlowFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list c₄) c₄))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list d₄) d₄))
+    (polyCanonical_list (polyCanonical_prod cn cn)) (polyDecodable_list (polyDecodable_prod dn dn))
+    (fun x => ?_) polyCheck (fun i C h => ?_) (2 * Polynomial.X * (2 * Polynomial.X + 1)) ?_
+  · unfold minimumEdgeCostFlowTwoZeroOneDec
+    cases bitDecode (α := Input) x <;> simp
+  · have hc := of_decide_eq_true h
+    have hi := hc.1
+    exact ⟨hi, hi.1.2.2.1, hi.1.2.2.2.1, _, (check_iff hi (fun e he => (hc.2.1 e he).1) _ _ _
+      fun _ _ => rfl).mp hc⟩
+  · rintro i ⟨hi, hf⟩
+    obtain ⟨C, h⟩ := complete hi hf
+    exact ⟨C, decide_eq_true h, by simpa using length_cert h⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOne

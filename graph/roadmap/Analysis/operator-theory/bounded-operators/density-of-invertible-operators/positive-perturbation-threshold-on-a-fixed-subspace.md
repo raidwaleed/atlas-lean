@@ -17,7 +17,9 @@ When $\kappa>0$, the infimum of the costs to make $\lambda$ an **eigenvalue** is
 - [Closed subspaces as ranges of orthogonal projections](../../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md)
 - [The inverse of an injective self-adjoint operator is self-adjoint](../../symmetric-and-closed-unbounded-operators/inverse-of-an-injective-self-adjoint-operator.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md)
+- [Spectrum of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Positive operator on a real or complex inner product space](../positive-operator-hilbert.md)
 - [Adjoint of a bounded operator between Hilbert spaces](../adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 

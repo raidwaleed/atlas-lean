@@ -90,11 +90,11 @@ noncomputable def firstEnd {k : ℕ} [NeZero k] (T : Fin k → Ω → ℝ) (ω :
   Finset.univ.inf' Finset.univ_nonempty fun i => T i ω
 
 /-- **The number of attempts made in rounds of $k$ until a round has a right attempt.** Let $k$ be a
-natural number and $W_0, W_1, \dots$ attempts, each right ($W_j = $ true) or wrong ($W_j = $ false).
-Round $n = 0, 1, \dots$ consists of the attempts $nk, \dots, nk + k - 1$ and is made when all the
-attempts of the $n$ earlier rounds are wrong. The number of attempts is $\sum_{n \ge 0} k\, \mathbf
-1\{W_j = \text{false for all } j < nk\}$, in $[0, \infty]$: for $k \ge 1$ it is infinite when no
-attempt is ever right, and it is $0$ for $k = 0$.
+natural number and $W_0, W_1, \dots$ attempts, each right ($W_j = \text{true}$) or wrong ($W_j =
+\text{false}$). Round $n = 0, 1, \dots$ consists of the attempts $nk, \dots, nk + k - 1$ and is made
+when all the attempts of the $n$ earlier rounds are wrong. The number of attempts is $\sum_{n \ge 0}
+k\, \mathbf 1\{W_j = \text{false for all } j < nk\}$, in $[0, \infty]$: for $k \ge 1$ it is infinite
+when no attempt is ever right, and it is $0$ for $k = 0$.
 
 Source: The count is constant-cost retry work with cost $k$ per round. Introduced here as notation
 for this count on a sequence of individual attempts. -/

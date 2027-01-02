@@ -81,6 +81,7 @@ private lemma coboundary_single (i : ℤ) (v : G) :
   ext j
   simp only [coboundary_apply, Finsupp.sub_apply, Finsupp.single_apply,
     show i = j + 1 ↔ i - 1 = j by omega]
+  grind
 
 private lemma coboundary_injective : Function.Injective (coboundary G) := by
   apply (injective_iff_map_eq_zero _).mpr

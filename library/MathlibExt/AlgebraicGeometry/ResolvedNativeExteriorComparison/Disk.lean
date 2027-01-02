@@ -96,18 +96,12 @@ private def action (p : ℤ) :
     DGHom k p (vertex S) (vertex S) →ₗ[k] DGHom k p U.disk U.disk where
   toFun a := (Cochain.mk fun _ _ h => U.block h a : Cochain U.disk U.disk p)
   map_add' a b := by
-    refine Cochain.ext _ _ fun i j h => ?_
-    change U.block h (a + b) = U.block h a + U.block h b
-    apply ConcreteCategory.hom_ext
-    intro x
+    refine Cochain.ext _ _ fun i j h => ConcreteCategory.hom_ext _ _ fun x => ?_
     change U.block h (a + b) x = U.block h a x + U.block h b x
     simp only [block_apply, map_add, LinearMap.add_apply, smul_add]
     exact Prod.ext rfl (add_add_add_comm _ _ _ _)
   map_smul' c a := by
-    refine Cochain.ext _ _ fun i j h => ?_
-    change U.block h (c • a) = c • U.block h a
-    apply ConcreteCategory.hom_ext
-    intro x
+    refine Cochain.ext _ _ fun i j h => ConcreteCategory.hom_ext _ _ fun x => ?_
     change U.block h (c • a) x = c • U.block h a x
     simp only [block_apply, map_smul, LinearMap.smul_apply]
     refine Prod.ext rfl ?_
@@ -150,11 +144,7 @@ private lemma action_d (p : ℤ) (a : DGHom k p (vertex S) (vertex S)) :
   refine Cochain.ext _ _ fun i j h => ?_
   obtain rfl : i + p + 1 = j := by omega
   rw [δ_v p _ rfl _ i _ _ (i + p) (i + 1) (by omega) rfl, action_v, action_v, action_v]
-  apply ModuleCat.hom_ext
-  apply LinearMap.ext
-  intro x
-  simp only [ModuleCat.hom_add, ModuleCat.hom_smul, ModuleCat.hom_comp, LinearMap.add_apply,
-    LinearMap.smul_apply, LinearMap.comp_apply]
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
   change U.block _ _ x = U.disk.d _ _ (U.block _ _ x) +
     (p + 1).negOnePow • U.block _ _ (U.disk.d _ _ x)
   rw [disk_d, disk_d, block_apply, block_apply, block_apply, dgDifferential_dgDifferential]
@@ -245,6 +235,7 @@ private def graph (u : Hom (graded M) V) :
       let X := M.toEnrichedFunctor.obj (op (vertex S))
       change X.X i at x
       rw [ModuleCat.comp_apply, ModuleCat.comp_apply, disk_d]
+      symm
       change (_, (0 : V.V (i + 1 + 1))) = (_, u.f _ (X.d _ _ (X.d _ _ x)))
       rw [← ModuleCat.comp_apply, HomologicalComplex.d_comp_d]
       exact Prod.ext rfl (map_zero (u.f (i + 1 + 1))).symm)
@@ -264,10 +255,8 @@ private lemma graph_comm (u : Hom (graded M) V) (p : ℤ)
         (V.diskModule.toEnrichedFunctor.dgMap p a) (zero_add p) := by
   refine Cochain.ext _ _ fun i j h => ?_
   rw [dgComp_v k _ _ _ i j j h (add_zero j), dgComp_v k _ _ _ i i j (add_zero i) h]
-  simp only [mul_zero, zero_mul, Int.negOnePow_zero, one_smul, Cochain.ofHom_v]
-  rw [disk_act]
-  apply ConcreteCategory.hom_ext
-  intro x
+  simp only [mul_zero, zero_mul, Int.negOnePow_zero, one_smul, Cochain.ofHom_v, disk_act]
+  refine ConcreteCategory.hom_ext _ _ fun x => ?_
   let X := M.toEnrichedFunctor.obj (op (vertex S))
   change (u.f j ((graded M).act h a x), u.f _ (X.d j (j + 1) ((graded M).act h a x))) =
     V.block h a (u.f i x, u.f _ (X.d i (i + 1) x))
@@ -278,16 +267,12 @@ private lemma graph_comm (u : Hom (graded M) V) (p : ℤ)
     block_apply]
   rfl
 
-private lemma graph_closed (u : Hom (graded M) V) :
-    (Cochain.ofHom (graph u) : DGHom k 0 (M.toEnrichedFunctor.obj (op (vertex S))) V.disk) ∈
-      dgCycles k (M.toEnrichedFunctor.obj (op (vertex S))) V.disk := by
-  rw [mem_dgCycles, dgDifferential_linearHomComplex]
-  exact δ_ofHom _
-
 private def toDisk (u : Hom (graded M) V) : M ⟶ V.diskModule :=
   DGNatTrans.ofDGApp (F := M.toEnrichedFunctor) (G := V.diskModule.toEnrichedFunctor)
     (fun _ => (Cochain.ofHom (graph u) : DGHom k 0 _ _))
-    (fun _ => graph_closed u)
+    (fun _ => by
+      rw [mem_dgCycles, dgDifferential_linearHomComplex]
+      exact δ_ofHom (graph u))
     (fun {_ _} p a => graph_comm u p a)
 
 private lemma toDisk_component (u : Hom (graded M) V) :
@@ -314,21 +299,10 @@ private lemma projection_apply (u : Hom U V) (i : ℤ) (x : U.disk.X i) :
 private lemma projection_trivial (u : Hom U V) (hu : ∀ i, Function.Surjective (u.f i)) :
     IsModuleTrivialFibration (toDisk (projection u)) := by
   intro x
-  change QuasiIso (moduleComponent (toDisk (projection u)) (op (vertex S))) ∧
-    ∀ i, Function.Surjective ((moduleComponent (toDisk (projection u)) (op (vertex S))).f i)
-  constructor
-  · constructor
-    intro i
-    rw [quasiIsoAt_iff_isIso_homologyMap]
-    exact Limits.IsZero.isIso
-      ((U.disk.exactAt_iff_isZero_homology i).mp (U.disk_exact i))
-      ((V.disk.exactAt_iff_isZero_homology i).mp (V.disk_exact i)) _
-  · intro i y
-    obtain ⟨a, ha⟩ := hu i y.1
-    obtain ⟨b, hb⟩ := hu (i + 1) y.2
-    refine ⟨(a, b), ?_⟩
-    rw [projection_apply, ha, hb]
-    rfl
+  refine ⟨⟨fun i => (quasiIsoAt_iff_exactAt _ i (U.disk_exact i)).2 (V.disk_exact i)⟩, ?_⟩
+  intro i y
+  obtain ⟨z, hz⟩ := (hu i).prodMap (hu (i + 1)) y
+  exact ⟨z, (projection_apply u i z).trans hz⟩
 
 private def firstProjection (g : M ⟶ U.diskModule) : Hom (graded M) U where
   f i := (LinearMap.fst k _ _).comp ((moduleComponent g (op (vertex S))).f i).hom
@@ -346,12 +320,8 @@ theorem exists_section (hM : IsCofibrantModule M) (u : Hom U (graded M))
   let ident : Hom (graded M) (graded M) := ⟨fun _ => LinearMap.id, fun _ _ _ => rfl⟩
   obtain ⟨g, hg⟩ := hM _ _ _ (projection_trivial u hu) (toDisk ident)
   refine ⟨firstProjection g, fun i x => ?_⟩
-  have he := (moduleEvaluationFunctor (k := k) (op (vertex S))).congr_map hg
-  rw [Functor.map_comp] at he
-  change moduleComponent g (op (vertex S)) ≫
-    moduleComponent (toDisk (projection u)) (op (vertex S)) =
-      moduleComponent (toDisk ident) (op (vertex S)) at he
-  rw [toDisk_component ident] at he
+  have he := congrArg (fun f => moduleComponent f (op (vertex S))) hg
+  rw [moduleComponent_comp, toDisk_component ident] at he
   have hx := ConcreteCategory.congr_hom (HomologicalComplex.congr_hom he i) x
   rw [HomologicalComplex.comp_f, ModuleCat.comp_apply, projection_apply] at hx
   exact congrArg (fun z : (graded M).disk.X i => z.1) hx

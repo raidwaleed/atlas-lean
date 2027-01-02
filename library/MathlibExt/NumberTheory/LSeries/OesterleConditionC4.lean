@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.StripUpperBound
 public import MathlibExt.NumberTheory.LSeries.InvRiemannZeta
 public import MathlibExt.NumberTheory.LSeries.OesterleFundamentalIdentity
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Oesterlé's condition (C4) from a symmetric-square continuation

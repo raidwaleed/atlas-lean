@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/low-degree-advantage-as-a-largest-normalized-mean.md"}], "id": "af_9ab39aa05b28602483e186ba", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.TestingProblem.isGreatest_lowDegreeAdvantage"}}]}

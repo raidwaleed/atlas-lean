@@ -20,6 +20,7 @@ $$
 ## Depends on
 
 - [Simple regret of a forecaster](simple-regret-of-a-forecaster.md)
+- [Forecaster for a stochastic bandit](stochastic-bandit-forecaster.md)
 - [Cyclic exploration policy](uniform-policy.md)
 - [Reward-stack model of a stochastic bandit](../multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)

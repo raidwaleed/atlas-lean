@@ -17,14 +17,17 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Efficient, weakly efficient and properly efficient solutions
-2. Existence of efficient points in a nonempty compact set
-3. Positive weighted sums yield efficient points; every weakly efficient point of a convex problem minimizes a nonzero nonnegatively weighted sum
-4. Geoffrion's theorem on proper efficiency and weighted sums
-5. Weighted Chebyshev scalarization with a strictly utopian reference point recovers every weakly efficient point
-6. Efficiency of a unique solution of the epsilon-constraint problem
-7. Karush–Kuhn–Tucker conditions for vector minimization
-8. Arrow–Barankin–Blackwell theorem: points supported by positive weights are dense in the efficient set of a compact convex set
-9. Equivalence of lexicographic goal programming and successive minimization of deviations subject to preserving higher-priority optima
+2. Positive weighted sums yield efficient points; every weakly efficient point of a convex problem minimizes a nonzero nonnegatively weighted sum
+3. Geoffrion's theorem on proper efficiency and weighted sums
+4. Weighted Chebyshev scalarization with a strictly utopian reference point recovers every weakly efficient point
+5. Efficiency of a unique solution of the epsilon-constraint problem
+6. Karush–Kuhn–Tucker conditions for vector minimization
+7. Arrow–Barankin–Blackwell theorem: points supported by positive weights are dense in the efficient set of a compact convex set
+8. Equivalence of lexicographic goal programming and successive minimization of deviations subject to preserving higher-priority optima
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Existence of efficient points in nonempty compact or cone-compact sets for an order induced by a closed convex pointed cone (58E17)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

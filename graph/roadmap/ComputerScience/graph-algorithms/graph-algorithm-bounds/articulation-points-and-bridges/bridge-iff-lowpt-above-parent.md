@@ -32,7 +32,7 @@ is a bridge. In a one-vertex graph there are no edges to test.
   to identify the fronds leaving the subtree of $v$ by their heads' numbers
 - [Every bridge of a connected graph is an edge of every spanning tree](every-bridge-is-in-every-spanning-tree.md),
   to exclude fronds
-- [A tree edge is a bridge iff it is the only edge leaving its subtree](tree-edge-is-bridge-iff-only-edge-leaving-subtree.md),
+- [Bridge criterion for edges of a rooted spanning tree](tree-edge-is-bridge-iff-only-edge-leaving-subtree.md),
   applied to the subtree rooted at $v$
 
 ## Sources

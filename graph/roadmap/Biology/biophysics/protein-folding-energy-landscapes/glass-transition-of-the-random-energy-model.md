@@ -16,14 +16,6 @@ $$S_{\mathrm{REM}}(E^*(T)) = k_B N \ln\gamma\, \bigl(1 - (T_g / T)^2\bigr) > 0;$
 
 for $0 < T \le T_g$, the minimizer sticks at the lower boundary $E^*(T) = E_g$ with zero entropy. Both $F_{\mathrm{REM}}$ and $F_{\mathrm{REM}}'$ are continuous at $T = T_g$, while the heat capacity has a jump discontinuity there.
 
-## Depends on
-
-- [Random energy model of heteropolymer folding](random-energy-model-of-protein-folding.md)
-
-## Proof depends on
-
-- [Random energy model of heteropolymer folding](random-energy-model-of-protein-folding.md)
-
 ## Sources
 
 - B. Derrida, "Random-energy model: An exactly solvable model of disordered systems", *Physical Review B* 24(5) (1981), 2613–2626, Sec. II (free energy and freezing transition). <https://doi.org/10.1103/PhysRevB.24.2613>

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/elasticity-and-structures/plates-and-shells/non-euclidean-plates-and-incompatibility/vanishing-divergence-of-the-airy-stress-tensor.md"}], "id": "af_967619ac486dc48f05c6b2a1", "object": [{"location": {"declaration": "Elasticity.MongeAmpereAiry.airyStress_div_eq_zero"}}]}

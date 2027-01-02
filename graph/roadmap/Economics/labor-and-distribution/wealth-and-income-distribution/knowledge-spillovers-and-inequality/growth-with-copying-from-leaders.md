@@ -9,7 +9,7 @@ Time is discrete. A firm with capital $k$ (an aggregate of physical and human ca
 
     and $\varepsilon_t(k) = |k A_t'(k)/A_t(k)|$ is the elasticity of access.
 
-- **Consumers.** A representative consumer maximizes $\sum_{t \ge 0} \rho^t c_t^{1 - \gamma}/(1 - \gamma)$, with $\rho < 1$ and $\gamma > 0$, so that consumption growing at the constant factor $x_c$ requires $1 + r = x_c^\gamma/\rho$.
+- **Consumers.** A representative consumer maximizes $\sum_{t \ge 0} \rho^t c_t^{1 - \gamma}/(1 - \gamma)$, with $0 < \rho < 1$ and $\gamma > 0$, so that consumption growing at the constant factor $x_c$ requires $1 + r = x_c^\gamma/\rho$.
 - **Access to knowledge.** Let $K_t$ be the supremum of capital across firms, $H_t$ the distribution function of $z = k/K_t$ across firms and $h_t$ its density. For $k \le K_t$,
 
     $$A_t(k) = \Bigl[K_t \Bigl(1 + \int_{k/K_t}^1 \alpha(z)\, h_t(z)\, dz\Bigr)\Bigr]^\beta,$$

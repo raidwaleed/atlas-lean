@@ -261,9 +261,9 @@ private theorem gl_sum (U : M K n) (ψ : AddChar K ℂ) (hψ : ψ ≠ 1) :
     rw [range_eq_top]; change Function.Surjective (fun v => A *ᵥ v) ↔ _
     rw [mulVec_surjective_iff_isUnit, isUnit_iff_isUnit_det, isUnit_iff_ne_zero]
   have ht (A : M K n) : stat (E Uᵀ) (E A) = valTrace U A := by
-    change LinearMap.trace K V (Uᵀ.toLin'.comp A.toLin') = _
-    rw [← Matrix.toLin'_mul, Matrix.trace_toLin'_eq]
-  have hr : finrank K (E Uᵀ).range = U.rank := U.rank_transpose
+    change LinearMap.trace K V (Uᵀ.mulVecLin.comp A.mulVecLin) = _
+    rw [← Matrix.mulVecLin_mul, Matrix.trace_mulVecLin_eq]
+  have hr : finrank K (E Uᵀ).range = U.rank := Uᵀ.finrank_range_mulVecLin.trans U.rank_transpose
   have hk := (E Uᵀ).finrank_range_add_finrank_ker
   have hn : finrank K V = n := by simp [V]
   rw [hn, hr] at hk
@@ -278,9 +278,9 @@ private theorem stabilizing_shift (U : M K n) (hu : U.rank < n) (δ : Kˣ) :
     ∃ D : M K n, D.det = δ ∧ Uᵀ * D = Uᵀ := by
   classical
   let F := Uᵀ.toLin'
+  have hr : finrank K F.range = U.rank := Uᵀ.finrank_range_mulVecLin.trans U.rank_transpose
   have hk := F.finrank_range_add_finrank_ker
-  change Uᵀ.rank + _ = _ at hk
-  rw [rank_transpose, finrank_fintype_fun_eq_card, Fintype.card_fin] at hk
+  rw [hr, finrank_fintype_fun_eq_card, Fintype.card_fin] at hk
   obtain ⟨u,huF,hun⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (show F.ker ≠ ⊥ by
     intro h; rw [h, finrank_bot] at hk; omega)
   obtain ⟨j,hj⟩ : ∃ j, u j ≠ 0 := by by_contra! h; exact hun (funext h)

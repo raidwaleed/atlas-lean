@@ -18,6 +18,30 @@ with the canonical [lineage weights](admixture-graph.md). The model excludes
 mutation, selection and shared hidden update randomness.
 It is an exact binomial model, not a diffusion approximation.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Given the entire previously generated history, the child update has conditional mean
+$q$. Hence $\eta$ is orthogonal to all previously generated increments.
+The incoming mixing edges introduce no noise, and the outgoing edge
+carries all the stated resampling variance. Repeated acyclic substitution
+gives the graph weights. With $f_2(A,B)=\mathbb E[(p_A-p_B)^2]$ and $f_3(X;A,B)=\mathbb E[(p_X-p_A)(p_X-p_B)]$, the resulting check is
+$f_3(X;A,B)=-\alpha(1-\alpha)f_2(A,B)+\mathbb E\eta^2$;
+the corresponding noiseless node has the same expression without the
+last term.
+
+Copying the same nondegenerate realized noise to both incoming edges
+would not make them orthogonal: the cross moment of $c\eta$ and $d\eta$
+is $cd\mathbb E\eta^2$, nonzero for nonzero $c,d$. This does **not** prove
+that every alternative incoming-edge representation is impossible.
+For example, with $p_A=p_B=1/2$, $\alpha=1/2$, $M=2$, $t=1$, independent
+Bernoulli$(1/2)$ variables $Y_A,Y_B$ give
+$(Y_A+Y_B)/2\sim\operatorname{Binomial}(2,1/2)/2$ with independent,
+nondegenerate incoming increments $Y_A-1/2,Y_B-1/2$.
+The child-edge convention here fixes a representation and avoids duplicating
+one noise; it is not a theorem of unique noise allocation.
+
 ## Depends on
 
 - [Admixture graph](admixture-graph.md): the parent sets and mixing proportions.

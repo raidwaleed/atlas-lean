@@ -755,14 +755,13 @@ private theorem grid_ruin_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     congr 1
     funext j
     have hlaw := (hW.toIsPreBrownianReal.hasLaw_sub (t j.succ) (t j.castSucc)).map_eq
-    have hnd : nndist (t j.succ).1 (t j.castSucc).1 = δ := by
-      have h1 : ((t j.succ).1 : ℝ) = ((j : ℝ) + 1) * δ := by simp [t, τ]
-      have h2 : ((t j.castSucc).1 : ℝ) = (j : ℝ) * δ := by simp [t, τ]
+    have hnd : nnDist (t j.succ : ℝ) (t j.castSucc : ℝ) = δ := by
+      have h1 : (t j.succ : ℝ) = ((j : ℝ) + 1) * δ := by simp [t, τ]
+      have h2 : (t j.castSucc : ℝ) = (j : ℝ) * δ := by simp [t, τ]
       ext
-      rw [coe_nndist, Real.dist_eq, h1, h2, show ((j : ℝ) + 1) * δ - j * δ = δ by ring,
+      rw [coe_nnDist, Real.dist_eq, h1, h2, show ((j : ℝ) + 1) * δ - j * δ = δ by ring,
         abs_of_nonneg δ.coe_nonneg]
-    rw [hnd] at hlaw
-    exact hlaw
+    exact hlaw.trans (congrArg (gaussianReal 0) hnd)
   have hUV : IndepFun (fun ω j ↦ U j ω) (fun ω j ↦ V j ω) P := by
     have hφ : Measurable fun f : ℝ≥0 → ℝ ↦ fun j : Fin n ↦
         (c * t j.succ - f (t j.succ)) - (c * t j.castSucc - f (t j.castSucc)) := by fun_prop

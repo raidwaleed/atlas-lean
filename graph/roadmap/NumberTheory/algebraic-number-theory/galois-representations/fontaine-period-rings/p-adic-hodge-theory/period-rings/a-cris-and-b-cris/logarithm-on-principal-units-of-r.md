@@ -30,14 +30,14 @@ See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-on
 - [The multiplicative group of the fraction field of Fontaine's ring](../ring-r-and-b-dr/multiplicative-group-of-the-fraction-field-of-fontaines-ring.md), for the description by compatible coordinates
 - [Residue and principal factors of Fontaine's unit group](../ring-r-and-b-dr/residue-and-principal-factors-of-fontaines-unit-group.md), for the splitting into factors
 - [Fontaine's logarithm](fontaine-logarithm.md), for the series and injectivity on $U_R^1$, the scaling and vanishing formulas (7.13)–(7.14), the value at $\varepsilon$ and the Frobenius formula
-- [The embedding of A_cris](a-cris.md), for the $p$-adic completion and the restriction of $\theta$ to $A_{\mathrm{cris}}$ with values in $\mathcal{O}_C$
+- [The embedding of A_cris](a-cris.md), for the $p$-adic completion and the restriction of $\theta$ to $A_{\mathrm{cris}}$ with values in $\mathcal{O}_C$; $\theta$ is $p$-adically continuous there, so $\theta(\log[x]) = \log x^{(0)}$ follows term by term on $U_R^1$, and by (7.13) on $U_R^+$
 - [Fontaine's map θ and its surjectivity](../ring-r-and-b-dr/fontaine-s-map-theta.md), for the value of $\theta$ on Teichmüller representatives
 - [The Iwasawa logarithm](p-adic-logarithm-on-c.md), for the series, scaling, surjectivity and kernel on $1 + \mathfrak{m}_C$
-- [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for perfectness of $R$ and surjectivity of the zeroth projection
+- [Fontaine's ring R and its valuation](../ring-r-and-b-dr/the-ring-r.md), for perfectness of $R$ and surjectivity of the zeroth projection; $p^m$-th roots in $R$ are unique, so injectivity on $U_R^1$ gives injectivity on $U_R^+$
 - [The element ε](../ring-r-and-b-dr/the-element-epsilon.md), for its membership in $U_R^1$ and the primitivity of its coordinates
-- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the identification of compatible systems of roots of unity using a choice of primitive roots
+- [Cyclotomic character and Tate twists](../../../../cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for the identification of compatible systems of roots of unity using a choice of primitive roots: if $\log x^{(0)} = 0$, then $(x^{(0)})^{p^m} = 1$ for some $m$, so the coordinates of $x^{p^m}$ are compatible $p^n$-th roots of unity and $x^{p^m} \in \varepsilon^{\mathbb{Z}_p}$
 - [The element t](../ring-r-and-b-dr/the-element-t.md), for the logarithm of $\varepsilon^\lambda$ with $\lambda \in \mathbb{Z}_p$ and the Galois action on $t$
-- [The residue map of B_dR^+](../ring-r-and-b-dr/b-dr-plus.md), for its kernel $\operatorname{Fil}^1 B_{\mathrm{dR}}$
+- [The residue map of B_dR^+](../ring-r-and-b-dr/b-dr-plus.md), for its kernel $\operatorname{Fil}^1 B_{\mathrm{dR}}$, which with the two exact rows gives (7.16); Fontaine–Ouyang call the proof clear and write out no argument
 
 ## Expansion
 

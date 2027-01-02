@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.AccessModel
 public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.ArborallySatisfied
-public import WantedExt.ComputerScience.BinarySearchTreePointSetsWanted
+public import CSLibExt.Algorithms.Lean.DataStructures.BinarySearchTree.PointSets
 
 /-!
 # Arborally satisfied supersets are realized by offline BST executions

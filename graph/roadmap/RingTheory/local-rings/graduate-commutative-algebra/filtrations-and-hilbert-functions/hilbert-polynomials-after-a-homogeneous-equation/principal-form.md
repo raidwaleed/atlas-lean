@@ -6,6 +6,10 @@ $$h_B(T)=dT+\frac{d(3-d)}{2}.$$
 
 The variable $T$ records the degree of a graded piece. The coefficients in this formula lie in $\mathbb Q$, regardless of the characteristic of $k$.
 
+## Proof sketch
+
+By Example (20.4) of the source (Altman and Kleiman, p. 117), $\dim_k P_n=\binom{n+2}{2}$ for $n\ge0$. Multiplication by the nonzero form gives the injective first map in the sequence $0\to P(-d)\to P\to B\to0$. The source's solution to Exercise (20.9), p. 227, subtracts the dimension in degree $n-d$ from that in degree $n$ for large $n$.
+
 ## Depends on
 
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
@@ -21,10 +25,8 @@ The variable $T$ records the degree of a graded piece. The coefficients in this 
 - [Exact pair of maps and exact sequences of groups](../../../../../Algebra/modules/exact-sequence-groups.md), applied to multiplication by $f$ and the quotient map in each degree.
 - [Length of a module](../module-length.md), for additivity on short exact sequences; over a field this is additivity of dimension.
 - [Image of a homogeneous component in a quotient of a polynomial ring](../../../../../AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings/points-of-the-hilbert-functor/piece.md), for the image of the degree-$n$ piece in the quotient.
-
-## Expansion
-
-Supply the monomial count $\dim_k P_n=\binom{n+2}{2}$ for $n\ge0$ from (20.4). Multiplication by the nonzero form gives the injective first map in the sequence $0\to P(-d)\to P\to B\to0$. The solution to (20.9) subtracts the dimension in degree $n-d$ from that in degree $n$ for large $n$.
+- [Number of multisets of a fixed size](../../../../../Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/number-of-multisets-of-a-fixed-size.md), for the number $\binom{n+2}{2}$ of monomials of degree $n$ in three variables.
+- [Products of nonzero multivariate polynomials over a semiring without zero divisors](../../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/no-zero-divisors-in-polynomial-rings.md), for the injectivity of multiplication by $f$.
 
 ## Sources
 

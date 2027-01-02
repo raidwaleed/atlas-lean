@@ -14,7 +14,9 @@ import tracemalloc
 import unittest
 from unittest.mock import patch
 
-import check_public_references as gate
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
+import check_public_references as gate  # noqa: E402
 
 
 def private_ref(prefix="D"):

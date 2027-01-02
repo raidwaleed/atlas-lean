@@ -23,6 +23,7 @@ The class consists of one rule set $\mathcal{R}_{\mathcal{M}}$ for each three-co
 - [Treewidth of a conjunctive query](../../conjunctive-queries-and-join-processing/tractable-conjunctive-queries/treewidth-of-a-conjunctive-query.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Three-counter machines with a time counter](three-counter-machine.md)
+- [Halting of a three-counter machine with a time counter](halting-of-a-three-counter-machine.md)
 - [Existential rules for the three-counter simulation](three-counter-chase-rules.md)
 
 ## Proof depends on

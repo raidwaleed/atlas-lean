@@ -9,6 +9,27 @@ $$\lvert \lambda \rvert \le 2\sqrt{p}.$$
 
 In particular $\lambda \ne p + 1$, since $p + 1 - 2\sqrt{p} = (\sqrt{p} - 1)^2 > 0$.
 
+## Proof sketch
+
+One argument goes as follows:
+
+- the Eichler–Shimura congruence relation: $X_0(N)$ has good reduction at $p$, and on the reduction $X_0(N)/\mathbb{F}_p$
+  the Hecke correspondence is $T_p = F + F^t$, with $F$ the graph of the Frobenius morphism and $F^t$ its transpose
+  (Darmon, p. 19); on the Jacobian $J_0(N)$ mod $p$ it reads $T_p = \mathrm{Frob} + \mathrm{Ver}$ with
+  $\mathrm{Frob} \circ \mathrm{Ver} = p$;
+- the Riemann hypothesis for the curve $X_0(N)/\mathbb{F}_p$, the case of curves of
+  [the Weil conjectures](../../../../../AlgebraicGeometry/arithmetic-geometry/weil-conjectures.md): every eigenvalue $\alpha$ of
+  $\mathrm{Frob}$ on the $\ell$-adic Tate module of $J_0(N)$, $\ell \ne p$, satisfies $\lvert \alpha \rvert = \sqrt{p}$ under every
+  complex embedding;
+
+Argument given here; not taken from the source.
+
+The comparison of $T_\ell(J_0(N)) \otimes_{\mathbb Z_\ell} \mathbb{C}$ with $S_2(\Gamma_0(N)) \oplus \overline{S_2(\Gamma_0(N))}$ using a fixed embedding $\mathbb Q_\ell\hookrightarrow\mathbb C$, as modules over
+the [Hecke endomorphisms](../../modular-group-slash-action-and-q-expansions/modular-curves-and-hecke-operators-of-level-n/hecke-endomorphisms-of-the-modular-jacobian.md), and the
+reduction of $J_0(N)$ at $p$, through which an eigenvalue $\lambda$ of $T_p$ on $S_2(\Gamma_0(N))$ is an eigenvalue of
+$\mathrm{Frob} + p\,\mathrm{Frob}^{-1}$ on a common eigenvector, $\lambda = \alpha + p/\alpha = \alpha + \bar{\alpha}$, so
+$\lvert \lambda \rvert \le 2\sqrt{p}$ (worked out here).
+
 ## Expansion
 
 Remaining results for $p\nmid N$ and $\ell\ne p$:

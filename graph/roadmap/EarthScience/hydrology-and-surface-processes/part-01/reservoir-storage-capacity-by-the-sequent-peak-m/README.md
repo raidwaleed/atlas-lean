@@ -1,7 +1,7 @@
 # Reservoir storage capacity by the sequent-peak method
 
-- [Spill-capped storage is capacity minus the storage deficit](storage-eq-capacity-sub-required-storage.md)
-- [Storage is feasible exactly when capacity covers the worst deficit](storage-feasible-iff.md)
+- [Spill-capped storage from a full start is capacity minus the storage deficit](storage-eq-capacity-sub-required-storage.md)
+- [Spill-capped storage from a full start is feasible exactly when capacity covers the worst deficit](storage-feasible-iff.md)
 - [Signed deficits of a release and inflow record](deficit-list.md)
 - [Sequent-peak storage deficit after t steps](required-storage-at.md)
 - [Storage deficit at the end of the horizon](terminal-storage-deficit.md)

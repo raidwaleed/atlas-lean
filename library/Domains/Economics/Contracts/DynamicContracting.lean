@@ -663,4 +663,81 @@ theorem Environment.IsImplementable.benchmark {env : Environment T n}
   obtain ⟨p, hwf, hp⟩ := h
   exact ⟨p, hwf, hp.benchmark⟩
 
+/-! ### Incentive compatibility against integrable deviations only -/
+
+/-- **Incentive compatibility against integrable deviations** of a well-formed direct mechanism:
+for every initial orthogonalized type, the truthful strategy's own payoff is integrable, and
+truth-telling is at least as good as every admissible strategy whose payoff is integrable.
+
+Unlike `IsIncentiveCompatible`, it asks nothing of the admissible strategies whose payoff is not
+integrable, in particular no bound on the positive part. It does not exclude a deviation with
+expected payoff `+∞`; it only restricts which strategies are compared.
+
+Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
+(§2, Revelation principle, p. 115)][eso2017dynamic]; the restriction to admissible strategies
+and to integrable payoffs is introduced here. -/
+def Environment.IsIntegrableDeviationIC (env : Environment T n) (mech : DirectMechanism T n) :
+    Prop :=
+  ∀ e₀ ∈ unitInterval,
+    env.HasIntegrablePayoff mech (truthful mech) e₀ ∧
+      ∀ strat : AgentStrategy T, env.IsAdmissible strat →
+        env.HasIntegrablePayoff mech strat e₀ →
+          env.expectedPayoff mech strat e₀ ≤ env.expectedPayoff mech (truthful mech) e₀
+
+/-- **Incentive compatibility against integrable deviations in the benchmark case**: the same
+conditions as `IsIntegrableDeviationIC`, with the comparison over the benchmark strategies only.
+
+Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
+(§2, Revelation principle, p. 115)][eso2017dynamic]; the restriction to admissible strategies
+and to integrable payoffs is introduced here. -/
+def Environment.IsBenchmarkIntegrableDeviationIC (env : Environment T n)
+    (mech : DirectMechanism T n) : Prop :=
+  ∀ e₀ ∈ unitInterval,
+    env.HasIntegrablePayoff mech (truthful mech) e₀ ∧
+      ∀ strat : AgentStrategy T, IsBenchmarkStrategy strat →
+        env.IsAdmissible strat → env.HasIntegrablePayoff mech strat e₀ →
+          env.expectedPayoff mech strat e₀ ≤ env.expectedPayoff mech (truthful mech) e₀
+
+/-- A decision–action rule is **implementable against integrable deviations** when some payment
+rule makes the mechanism well formed and incentive compatible against integrable deviations.
+
+Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
+(§2, Revelation principle, p. 115)][eso2017dynamic]; the restriction to integrable deviations is
+introduced here. -/
+def Environment.IsIntegrableDeviationImplementable (env : Environment T n)
+    (mech : DirectMechanism T n) : Prop :=
+  ∃ p : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ,
+    env.IsWellFormed { mech with payment := p } ∧
+      env.IsIntegrableDeviationIC { mech with payment := p }
+
+/-- **Implementability against integrable deviations in the benchmark case.**
+
+Source: [P. Eső and B. Szentes, *Dynamic Contracting: An Irrelevance Theorem*
+(§2, Revelation principle, p. 115)][eso2017dynamic]; the restriction to integrable deviations is
+introduced here. -/
+def Environment.IsBenchmarkIntegrableDeviationImplementable (env : Environment T n)
+    (mech : DirectMechanism T n) : Prop :=
+  ∃ p : (Fin (T + 1) → ℝ) → (Fin (T + 1) → ℝ) → ℝ,
+    env.IsWellFormed { mech with payment := p } ∧
+      env.IsBenchmarkIntegrableDeviationIC { mech with payment := p }
+
+/-- Incentive compatibility against integrable deviations implies its benchmark form: the
+benchmark strategies are a subset of all strategies.
+
+Source: derived here. -/
+theorem Environment.IsIntegrableDeviationIC.benchmark {env : Environment T n}
+    {mech : DirectMechanism T n} (h : env.IsIntegrableDeviationIC mech) :
+    env.IsBenchmarkIntegrableDeviationIC mech :=
+  fun e₀ he₀ => ⟨(h e₀ he₀).1, fun strat _ hadm => (h e₀ he₀).2 strat hadm⟩
+
+/-- Implementability against integrable deviations implies its benchmark form, with the same
+payment rule.
+
+Source: derived here. -/
+theorem Environment.IsIntegrableDeviationImplementable.benchmark {env : Environment T n}
+    {mech : DirectMechanism T n} (h : env.IsIntegrableDeviationImplementable mech) :
+    env.IsBenchmarkIntegrableDeviationImplementable mech := by
+  obtain ⟨p, hwf, hp⟩ := h
+  exact ⟨p, hwf, hp.benchmark⟩
+
 end Domains.Economics.DynamicContracting

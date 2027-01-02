@@ -25,6 +25,7 @@ public import MathlibExt.NumberTheory.PrimeCounting.AlmostPrimeUniformUpperBound
 public import MathlibExt.NumberTheory.PrimeCounting.DusartMertensReciprocalSumDefs
 public import MathlibExt.NumberTheory.AlmostPrimeIndexPrimesOfSemiprimeIndexCountSubSemiprimesOfPrimeIndex
 public import MathlibExt.NumberTheory.AlmostPrimeIndexInvLogSemiprimeCountAsymptotic
+public import MathlibExt.NumberTheory.AlmostPrimeIndexNthAlmostPrimeIndexSetPairAsymptotic
 
 /-!
 # Almost primes of almost prime index
@@ -137,23 +138,6 @@ public theorem_wanted semiprimes_of_prime_index_count_asymptotic :
           Real.log (Real.log x) * (Real.log (Real.log x) - Real.log (Real.log (Real.log x))) /
             Real.log x))
       =O[atTop] fun x => x * Real.log (Real.log x) / Real.log x ^ 3
-
-/-- **Size of the nth almost prime of almost prime index.** Let $j, k \ge 1$ be integers and, for
-$n \ge 1$, let $p_{j,k,n}$ be the $n$th element, in increasing order, of the set $N_{jk}$ of
-$j$-almost primes whose index in the increasing enumeration of the $j$-almost primes, counted
-from $1$, is a $k$-almost prime. Writing
-$P(n) = \frac{n (\log n)^2 \, (j-1)! \, (k-1)!}{(\log \log n)^{j+k-2}}$, we have
-$p_{j,k,n} - P(n) = O(P(n) / \log \log n)$ as $n \to \infty$ through the integers.
-
-Source: Paul Kinlaw, Megan Triplett, and William Tripp, *Almost Primes of Almost Prime Index*,
-INTEGERS 24 (2024), Article A99, Corollary 2 (`integers-2024-A99-cor-2`). -/
-public theorem_wanted nth_almostPrimeIndexSet_pair_asymptotic {j k : ℕ} (hj : 1 ≤ j)
-    (hk : 1 ≤ k) :
-    (fun n : ℕ => (Nat.nth (· ∈ almostPrimeIndexSet j [k]) (n - 1) : ℝ) -
-        n * Real.log n ^ 2 * ((j - 1).factorial * (k - 1).factorial) /
-          Real.log (Real.log n) ^ (j + k - 2))
-      =O[atTop] fun n : ℕ => n * Real.log n ^ 2 * ((j - 1).factorial * (k - 1).factorial) /
-          Real.log (Real.log n) ^ (j + k - 2) / Real.log (Real.log n)
 
 end
 

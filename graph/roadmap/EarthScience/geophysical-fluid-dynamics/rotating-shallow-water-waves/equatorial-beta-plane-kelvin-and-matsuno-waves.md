@@ -2,7 +2,7 @@
 
 On the equatorial $\beta$-plane ($f = \beta y$), meridional trapping of linearized shallow-water waves yields a discrete Hermite-function spectrum comprising eastward equatorial Kelvin waves, Yanai mixed Rossby–gravity waves, equatorial Poincare waves, and westward equatorial Rossby waves.
 
-Let $g, H, \beta > 0$, set $c = \sqrt{gH} > 0$, and define the equatorial Rossby deformation radius $L_{\mathrm{eq}} = \sqrt{c/\beta} > 0$. Consider zonally harmonic solutions ($k \in \mathbb{R}$, $\omega \in \mathbb{R} \setminus \{0\}$) decaying as $|y| \to \infty$,
+Let $g, H, \beta > 0$, set $c = \sqrt{gH} > 0$, and define the equatorial Rossby deformation radius $L_{\mathrm{eq}} = \sqrt{c/\beta} > 0$. Consider zonally harmonic solutions that are not identically zero ($k \in \mathbb{R}$, $\omega \in \mathbb{R} \setminus \{0\}$) decaying as $|y| \to \infty$,
 
 $$
 (u, v, \eta)(x, y, t) = \bigl(\hat{u}(y), \hat{v}(y), \hat{\eta}(y)\bigr)\,e^{i(kx - \omega t)},
@@ -16,13 +16,13 @@ $$
 \frac{d^2\hat{v}}{dy^2} + \left(\frac{\omega^2}{c^2} - k^2 - \frac{\beta k}{\omega} - \frac{\beta^2 y^2}{c^2}\right)\hat{v} = 0.
 $$
 
-Square-integrable solutions on $\mathbb{R}$ exist if and only if $\hat{v}(y)$ is a nonzero scalar multiple of $H_n(y/L_{\mathrm{eq}}) \exp(-y^2/(2L_{\mathrm{eq}}^2))$ for a nonnegative integer $n \in \mathbb{N}$ (where $H_n(\xi) = (-1)^n e^{\xi^2} \frac{d^n}{d\xi^n} e^{-\xi^2}$ is the $n$-th physicists' Hermite polynomial) and $\omega$ solves **Matsuno's dispersion relation**:
+A square-integrable function $\hat{v} \not\equiv 0$ on $\mathbb{R}$ is a solution if and only if $\hat{v}(y)$ is a nonzero scalar multiple of $H_n(y/L_{\mathrm{eq}}) \exp(-y^2/(2L_{\mathrm{eq}}^2))$ for a nonnegative integer $n \in \mathbb{N}$ (where $H_n(\xi) = (-1)^n e^{\xi^2} \frac{d^n}{d\xi^n} e^{-\xi^2}$ is the $n$-th physicists' Hermite polynomial) and $\omega$ solves **Matsuno's dispersion relation**:
 
 $$
 \frac{\omega^2}{c^2} - k^2 - \frac{\beta k}{\omega} = \frac{(2n + 1)\beta}{c}.
 $$
 
-For each $n \ge 1$ and $k \neq 0$, this cubic has three distinct nonzero real roots: two high-frequency equatorial inertia-gravity modes and one low-frequency westward equatorial Rossby mode (generalizing midlatitude [Rossby waves](../rossby-waves/rossby-dispersion-iff.md)); at $k = 0$, the Rossby branch reaches $\omega = 0$. For $n = 0$, the factor $(\omega + ck)(\omega^2 - c k \omega - \beta c) = 0$ has spurious root $\omega = -ck$ (which yields unbounded $\hat{u}, \hat{\eta}$), leaving the **Yanai (mixed Rossby–gravity) wave** $\omega^2 - c k \omega - \beta c = 0$.
+For each $n \ge 1$ and $k \neq 0$, this cubic has three distinct nonzero real roots: two high-frequency equatorial inertia-gravity modes and one low-frequency westward equatorial Rossby mode (generalizing midlatitude [Rossby waves](../rossby-waves/rossby-dispersion-iff.md)); at $k = 0$, the Rossby branch reaches $\omega = 0$. For $n = 0$, the relation becomes $(\omega + ck)(\omega^2 - c k \omega - \beta c) = 0$. The root $\omega = -ck$ of the first factor gives no further mode: for $k = 0$ it is the excluded value $\omega = 0$, for $k \neq 0$ with $k^2 \neq \beta/(2c)$ it yields unbounded $\hat{u}, \hat{\eta}$, and for $k^2 = \beta/(2c)$ it is also a root of the second factor and $\hat{u}, \hat{\eta}$ can be chosen decaying. This leaves the **Yanai (mixed Rossby–gravity) wave** $\omega^2 - c k \omega - \beta c = 0$.
 
 **Equatorial Kelvin wave ($v \equiv 0$).** Setting $\hat{v} \equiv 0$ gives $\omega^2 = c^2 k^2$ and $\hat{\eta}'(y) = -(\beta k / \omega) y \hat{\eta}(y)$. Decay as $|y| \to \infty$ holds if and only if $\omega = +c k$, yielding the strictly eastward, nondispersive **equatorial Kelvin wave**
 

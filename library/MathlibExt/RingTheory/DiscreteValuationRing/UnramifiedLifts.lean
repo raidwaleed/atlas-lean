@@ -232,18 +232,6 @@ private theorem surjective_quotient_of_comp_eq {𝒪 Onr : Type*} [CommRing 𝒪
     rw [← Ideal.Quotient.mk_algebraMap, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
     exact hJ
 
-private theorem surjective_quotient_pow_of_comp_eq {𝒪 Onr : Type*} [CommRing 𝒪] [CommRing Onr]
-  [Algebra 𝒪 Onr]
-    (r : ℕ) (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) (N : ℕ)
-    {W K : Type*} [CommRing W] [CommRing K]
-    (f : W →+* Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1))
-    (ρ : Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1) →+* K)
-    (hρ : ∀ y : Onr, ρ (Ideal.Quotient.mk _ y) = 0 → y ∈ Ideal.span {algebraMap 𝒪 Onr π})
-    (c : W →+* K) (hc : Function.Surjective c) (hcomp : ρ.comp f = c) :
-    Function.Surjective f :=
-  surjective_quotient_of_comp_eq r π hunr _ (N + 1)
-    (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self _) (N + 1)) f ρ hρ c hc hcomp
-
 end P8W2
 
 namespace OnrWitt

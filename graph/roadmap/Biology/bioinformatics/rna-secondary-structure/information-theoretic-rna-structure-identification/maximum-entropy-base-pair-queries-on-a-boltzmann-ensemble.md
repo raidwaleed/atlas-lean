@@ -60,6 +60,10 @@ $$
 
 The strict bounds on $f(0.469)$ and $f(0.286)$, and the statement for arbitrary probability laws and for every real $RT$, are derived here and proved in the linked Lean theorem.
 
+## Proof sketch
+
+Argument given here; not taken from the source. Because $X_{i,j}$ is a function of the structure, $H(\Omega)=H(\Omega,X_{i,j})=H(X_{i,j})+H(\Omega\mid X_{i,j})$ by the chain rule, which gives the entropy-reduction identity. Binary entropy is symmetric about $1/2$ and increasing in $\min(p,1-p)$, so the maximum-entropy pair is the one with $p_{i,j}$ closest to $1/2$, giving the most balanced split and the largest reduction. By the distinguished-structure bound, once entropy is at most $0.469$ bits a single structure carries more than $89.99\%$ of the mass. In practice the answers can be inferred from chemical probing data, which is how the framework improves target identification from probing.
+
 ## Remarks
 
 The source's claims beyond the statement above.

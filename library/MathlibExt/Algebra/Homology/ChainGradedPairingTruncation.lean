@@ -142,7 +142,7 @@ def truncationQuotientMap (h : tensorHom f₁ f₂ ≫ Q = P ≫ f₃) :
     truncationQuotient e P ⟶ truncationQuotient e Q :=
   cokernel.map (truncationPairing e P) (truncationPairing e Q)
     (tensorHom (truncLEMap f₁ e) (truncLEMap f₂ e)) f₃
-    (truncationPairing_naturality e P Q f₁ f₂ f₃ h).symm
+    (truncationPairing_naturality e P Q f₁ f₂ f₃ h)
 
 /-- Let C be an abelian monoidal category with tensor product additive in both variables. Let e be
 an embedding of down ℕ into itself which reflects the shape relation and whose image is closed

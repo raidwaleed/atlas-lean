@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/omega-automata-and-games/reactive-synthesis/six-player-petri-games/synthesis-problem-for-petri-games.md"}], "id": "af_36e7c5cff8517d59d1fc7f4b", "object": [{"location": {"declaration": "Cslib.PetriGame.HasWinningStrategy"}}]}

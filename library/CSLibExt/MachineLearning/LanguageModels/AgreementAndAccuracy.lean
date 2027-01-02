@@ -11,7 +11,6 @@ module
 public import MathlibExt.InformationTheory.CollisionSeedObstruction
 public import MathlibExt.InformationTheory.LeftoverHash
 public import MathlibExt.Probability.FiniteProbability
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -154,18 +153,14 @@ theorem accuracy_sub_agreement (m : X → ℝ) (π ρ : X → Y → ℝ) :
       ∑ p ∈ levels π, p * ∑ z ∈ levelSet π p, m z.1 * (ρ z.1 z.2 - p) := by
     have h1 : accuracy m π ρ - agreement m π =
         ∑ z : X × Y, m z.1 * π z.1 z.2 * (ρ z.1 z.2 - π z.1 z.2) := by
-      rw [accuracy, agreement, ← sum_sub_distrib, Fintype.sum_prod_type]
-      refine sum_congr rfl fun x _ => ?_
-      rw [collision, ← mul_sub, ← sum_sub_distrib, mul_sum]
-      refine sum_congr rfl fun y _ => ?_
-      ring
+      simp only [accuracy, agreement, collision, Fintype.sum_prod_type, mul_sum, ← sum_sub_distrib]
+      exact sum_congr rfl fun x _ => sum_congr rfl fun y _ => by ring
     rw [h1, ← sum_fiberwise_of_maps_to (s := univ) (t := levels π)
       (g := fun z : X × Y => π z.1 z.2) (fun z _ => mem_image_of_mem _ (mem_univ z))]
     refine sum_congr rfl fun p _ => ?_
     rw [mul_sum]
     refine sum_congr rfl fun z hz => ?_
-    have hzp : π z.1 z.2 = p := (mem_filter.mp hz).2
-    rw [hzp]
+    rw [(mem_filter.mp hz).2]
     ring
   refine ⟨hid, fun hπ => ?_⟩
   rw [hid]
@@ -198,19 +193,13 @@ real weights and for any real numbers $\rho(x, y)$, so that a question may have 
 right answers. -/
 theorem accuracy_eq_agreement (m : X → ℝ) {π ρ : X → Y → ℝ} (hπ : ∀ x y, 0 ≤ π x y)
     (hcal : IsCalibrated m π ρ) : accuracy m π ρ = agreement m π := by
-  have h := (accuracy_sub_agreement m π ρ).1
-  have h0 : ∑ p ∈ levels π, p * ∑ z ∈ levelSet π p, m z.1 * (ρ z.1 z.2 - p) = 0 := by
-    refine sum_eq_zero fun p hp => ?_
-    obtain ⟨z, _, hz⟩ := mem_image.mp hp
-    rcases (hz ▸ hπ z.1 z.2 : 0 ≤ p).eq_or_lt with h0 | hpos
-    · rw [← h0, zero_mul]
-    · have hc := hcal p hpos
-      have hs : ∑ z ∈ levelSet π p, m z.1 * (ρ z.1 z.2 - p) =
-          ∑ z ∈ levelSet π p, m z.1 * ρ z.1 z.2 - p * ∑ z ∈ levelSet π p, m z.1 := by
-        rw [mul_sum, ← sum_sub_distrib]
-        exact sum_congr rfl fun z _ => by ring
-      rw [hs, hc, sub_self, mul_zero]
-  linarith
+  rw [← sub_eq_zero, (accuracy_sub_agreement m π ρ).1]
+  refine sum_eq_zero fun p hp => ?_
+  obtain ⟨z, _, hz⟩ := mem_image.mp hp
+  rcases (hz ▸ hπ z.1 z.2 : 0 ≤ p).eq_or_lt with h0 | hpos
+  · rw [← h0, zero_mul]
+  · simp only [mul_sub, sum_sub_distrib]
+    rw [hcal p hpos, ← sum_mul, mul_comm _ p, sub_self]
 
 /-! ### One question -/
 
@@ -233,28 +222,11 @@ theorem agreement_one_question [Nonempty Y] [DecidableEq Y] (q : Y → ℝ) :
       collision q ∧
     ((∀ y, 0 ≤ q y) → ∑ y, q y = 1 → collision q ≤ univ.sup' univ_nonempty q) ∧
     univ.sup' univ_nonempty q ≤ √(collision q) := by
-  refine ⟨?_, fun h0 h1 => ?_, ?_⟩
+  refine ⟨?_, fun h0 h1 => ?_, sup'_le _ _ fun y _ => Real.le_sqrt_of_sq_le ?_⟩
   · -- two independent samples agree with probability `∑ y, q(y)²`
-    have hind : (fun z : Y × Y => if z.1 = z.2 then (1 : ℝ) else 0) =
-        fun z => ∑ y, (if z.1 = y then (1 : ℝ) else 0) * (if z.2 = y then 1 else 0) := by
-      funext z
-      rw [sum_eq_single z.1 (fun y _ hy => by simp [Ne.symm hy]) (by simp)]
-      by_cases h : z.1 = z.2 <;> simp [h, eq_comm]
-    have hone : ∀ y, expectation q (fun a => if a = y then (1 : ℝ) else 0) = q y := by
-      intro y
-      simp [expectation]
-    rw [hind, expectation_sum, collision]
-    refine sum_congr rfl fun y _ => ?_
-    exact (expectation_prod_mul q q (fun a => if a = y then (1 : ℝ) else 0)
-      (fun a => if a = y then 1 else 0)).trans (by rw [hone, sq])
+    simp [expectation, Fintype.sum_prod_type, collision, sq]
   · exact InformationTheory.collision_le_of_le q h0 h1 _ fun y => le_sup' q (mem_univ y)
-  · obtain ⟨y, _, hy⟩ := exists_mem_eq_sup' (univ_nonempty (α := Y)) q
-    rw [hy]
-    have hsq : q y ^ 2 ≤ collision q :=
-      single_le_sum (f := fun y => q y ^ 2) (fun y _ => sq_nonneg (q y)) (mem_univ y)
-    calc q y ≤ |q y| := le_abs_self _
-      _ = √(q y ^ 2) := (Real.sqrt_sq_eq_abs _).symm
-      _ ≤ √(collision q) := Real.sqrt_le_sqrt hsq
+  · exact single_le_sum (f := fun y => q y ^ 2) (fun y _ => sq_nonneg (q y)) (mem_univ y)
 
 /-! ### A model that always gives the same answer -/
 
@@ -283,31 +255,22 @@ theorem constant_answer [DecidableEq Y] {m : X → ℝ} (hm1 : ∑ x, m x = 1) (
     accuracy m (fun x y => if y = f x then 1 else 0) ρ = ∑ x, m x * ρ x (f x) ∧
     (IsCalibrated m (fun x y => if y = f x then 1 else 0) ρ ↔ ∑ x, m x * ρ x (f x) = 1) ∧
     ∀ a : ℝ, accuracy m (fun x y => if y = f x then 1 else 0) (fun _ _ => a) = a := by
-  have hacc : ∀ ρ : X → Y → ℝ,
+  have hacc (ρ : X → Y → ℝ) :
       accuracy m (fun x y => if y = f x then 1 else 0) ρ = ∑ x, m x * ρ x (f x) := by
-    intro ρ
     simp [accuracy]
   -- the sum over the answers given with probability one
-  have hgraph : ∀ g : X × Y → ℝ,
+  have hgraph (g : X × Y → ℝ) :
       ∑ z ∈ levelSet (fun x y => if y = f x then (1 : ℝ) else 0) 1, g z = ∑ x, g (x, f x) := by
-    intro g
-    rw [levelSet, sum_filter, Fintype.sum_prod_type]
-    refine sum_congr rfl fun x _ => ?_
-    simp
-  have hempty : ∀ p : ℝ, p ≠ 0 → p ≠ 1 →
+    simp [levelSet, sum_filter, Fintype.sum_prod_type]
+  have hempty (p : ℝ) (h0 : p ≠ 0) (h1 : p ≠ 1) :
       levelSet (fun x y => if y = f x then (1 : ℝ) else 0) p = ∅ := by
-    intro p h0 h1
-    rw [levelSet, filter_eq_empty_iff]
-    intro z _
-    by_cases h : z.2 = f z.1 <;> simp [h, Ne.symm h0, Ne.symm h1]
+    refine filter_eq_empty_iff.2 fun z _ => ?_
+    by_cases h : z.2 = f z.1 <;> simp [h, h0.symm, h1.symm]
   refine ⟨?_, hacc ρ, ⟨fun hcal => ?_, fun h p hp => ?_⟩, fun a => ?_⟩
   · simp [agreement, collision, hm1]
-  · have h := hcal 1 one_pos
-    rw [hgraph, hgraph, one_mul, hm1] at h
-    exact h
+  · simpa only [hgraph, one_mul, hm1] using hcal 1 one_pos
   · by_cases hp1 : p = 1
-    · subst hp1
-      rw [hgraph, hgraph, one_mul, hm1, h]
+    · rw [hp1, hgraph, hgraph, one_mul, hm1, h]
     · rw [hempty p hp.ne' hp1, sum_empty, sum_empty, mul_zero]
   · rw [hacc, ← sum_mul, hm1, one_mul]
 

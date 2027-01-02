@@ -12,7 +12,6 @@ public import Mathlib.Data.Sym.Sym2
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
 public import MathlibExt.Topology.Category.TopCat.MappingCone
-import MathlibExt.Topology.Covering.CyclicWedge
 import Mathlib.CategoryTheory.Limits.Types.Pushouts
 import Mathlib.Tactic
 
@@ -350,38 +349,22 @@ private lemma fan_eq_inner {s h v k : unitInterval} (hh : 0 < h.val) (hk : 0 < k
 
 private lemma cover_triangle {l r : ℝ} (hl : 0 ≤ l) (hlr : l ≤ r) (hr : r ≤ 1) :
     ∃ s h : unitInterval, L s h = l ∧ R s h = r := by
-  let a := min l (1 - r); have ha : 0 ≤ a := le_min hl (sub_nonneg.mpr hr)
-  have al : a ≤ l := min_le_left ..; have ar : a ≤ 1 - r := min_le_right ..
-  have ha' : 2 * a ≤ 1 := by linarith
-  let h : unitInterval := ⟨2 * a, by constructor <;> linarith⟩
-  by_cases h1 : 2 * a = 1
-  · have H : h = 1 := Subtype.ext h1; refine ⟨0, 1, ?_, ?_⟩ <;> dsimp [L, R] <;> linarith
-  · let u := (l + r - 2 * a) / (2 * (1 - 2 * a))
-    have den : 0 < 2 * (1 - 2 * a) := by linarith [lt_of_le_of_ne ha' h1]
-    have u0 : 0 ≤ u := div_nonneg (by linarith) den.le
-    have u1 : u ≤ 1 := (div_le_one den).mpr (by linarith)
-    let s : unitInterval := ⟨u, u0, u1⟩
-    have mul : 2 * s.val * (1 - 2 * a) = l + r - 2 * a := by
-      dsimp [s, u]
-      field_simp [ne_of_gt den, show 1 - 2 * a ≠ 0 by linarith]
-    refine ⟨s, h, ?_⟩; rcases le_total l (1 - r) with ha | ha
-    · have ea : a = l := min_eq_left ha
-      have hs : 2 * s.val ≤ 1 := by
-        by_contra! no
-        nlinarith [mul_pos (sub_pos.mpr no) (show 0 < 1 - 2 * a by linarith)]
-      simp only [L, R, lo, hi, max_eq_right (show 2 * s.val - 1 ≤ 0 by linarith),
-        min_eq_left hs]
-      change (1 - 2 * a) * 0 + 2 * a / 2 = l ∧ (1 - 2 * a) * (2 * s.val) + 2 * a / 2 = r
-      constructor <;> nlinarith
-    · have ea : a = 1 - r := min_eq_right ha
-      have hs : 1 ≤ 2 * s.val := by
-        by_contra! no
-        nlinarith [mul_pos (sub_pos.mpr no) (show 0 < 1 - 2 * a by linarith)]
-      simp only [L, R, lo, hi, max_eq_left (show 0 ≤ 2 * s.val - 1 by linarith),
-        min_eq_right hs]
-      change
-        (1 - 2 * a) * (2 * s.val - 1) + 2 * a / 2 = l ∧ (1 - 2 * a) * 1 + 2 * a / 2 = r
-      constructor <;> nlinarith
+  have ratio {x d : ℝ} (hx : 0 ≤ x) (hd : x ≤ d) : ∃ v ∈ Icc (0 : ℝ) 1, d * v = x :=
+    ⟨x / d, unitInterval.div_mem hx (hx.trans hd) hd,
+      mul_div_cancel_of_imp' fun h ↦ (hd.trans_eq h).antisymm hx⟩
+  rcases le_total l (1 - r) with a | a
+  · obtain ⟨v, ⟨v0, v1⟩, e⟩ := ratio (x := r - l) (d := 1 - 2 * l) (by linarith) (by linarith)
+    refine ⟨⟨v / 2, by constructor <;> linarith⟩, ⟨2 * l, by constructor <;> linarith⟩, ?_⟩
+    simp only [L, R, lo, hi, mul_div_cancel₀ v two_ne_zero, max_eq_right (sub_nonpos.mpr v1),
+      min_eq_left v1]
+    constructor <;> linarith
+  · obtain ⟨v, ⟨v0, v1⟩, e⟩ :=
+      ratio (x := l + r - 1) (d := 2 * r - 1) (by linarith) (by linarith)
+    refine ⟨⟨(1 + v) / 2, by constructor <;> linarith⟩,
+      ⟨2 * (1 - r), by constructor <;> linarith⟩, ?_⟩
+    simp only [L, R, lo, hi, mul_div_cancel₀ (1 + v) two_ne_zero, add_sub_cancel_left,
+      max_eq_left v0, min_eq_right (le_add_of_nonneg_right v0)]
+    constructor <;> linarith
 
 private lemma fan_onto : Surjective (fun z : unitInterval × unitInterval ↦ fan z.1 z.2) := by
   intro a
@@ -501,19 +484,10 @@ private lemma desc_bij : Bijective desc := by
     · subst h; by_cases hk : k = 0
       · subst k; rw [fan_zero, fan_zero] at e; rw [cylinder_zero, cylinder_zero]
         exact congrArg inclusion (pad_inj e)
-      · exact
-          False.elim
-            (no_pad (lt_of_le_of_ne k.property.1 (fun h ↦ hk (Subtype.ext h.symm))) _
-              (e.symm.trans (fan_zero s)))
-    · by_cases hk : k = 0
-      · subst k
-        exact
-          False.elim
-            (no_pad (lt_of_le_of_ne h.property.1 (fun p ↦ hh (Subtype.ext p.symm))) _
-              (e.trans (fan_zero v)))
-      · obtain ⟨rfl, h1 | rfl⟩ :=
-          fan_eq_inner (lt_of_le_of_ne h.property.1 (fun p ↦ hh (Subtype.ext p.symm)))
-            (lt_of_le_of_ne k.property.1 (fun p ↦ hk (Subtype.ext p.symm))) e
+      · exact (no_pad (unitInterval.pos_iff_ne_zero.mpr hk) _ (e.symm.trans (fan_zero s))).elim
+    · have hp := unitInterval.pos_iff_ne_zero.mpr hh; by_cases hk : k = 0
+      · subst k; exact (no_pad hp _ (e.trans (fan_zero v))).elim
+      · obtain ⟨rfl, h1 | rfl⟩ := fan_eq_inner hp (unitInterval.pos_iff_ne_zero.mpr hk) e
         · subst h; rw [cylinder_one, cylinder_one]
         · rfl
   · intro a; obtain ⟨⟨s, h⟩, rfl⟩ := fan_onto a; exact ⟨cylinder s h, desc_at s h⟩
@@ -815,25 +789,16 @@ private lemma square_turn (v : ℝ) : turn (v / 2) ^ 2 = turn v := by
 
 private lemma turn_Icc {s t : unitInterval} (e : turn s = turn t) :
     s = t ∨ (s = 0 ∧ t = 1) ∨ (s = 1 ∧ t = 0) := by
-  by_cases hs : s = 1
-  · subst s; by_cases ht : t = 1
-    · exact Or.inl ht.symm
-    · right; right
-      refine ⟨rfl, Subtype.ext ?_⟩
-      apply
-        turn_inj ⟨t.2.1, lt_of_le_of_ne t.2.2 (fun w ↦ ht (Subtype.ext w))⟩
-          (show (0 : ℝ) ∈ Ico 0 1 from ⟨le_rfl, zero_lt_one⟩)
-      exact e.symm.trans (turn_one.trans turn_zero.symm)
-  · by_cases ht : t = 1
-    · subst t; right; left; refine ⟨Subtype.ext ?_, rfl⟩
-      apply
-        turn_inj ⟨s.2.1, lt_of_le_of_ne s.2.2 (fun w ↦ hs (Subtype.ext w))⟩
-          (show (0 : ℝ) ∈ Ico 0 1 from ⟨le_rfl, zero_lt_one⟩)
-      exact e.trans (turn_one.trans turn_zero.symm)
-    · left; apply Subtype.ext
-      exact
-        turn_inj ⟨s.2.1, lt_of_le_of_ne s.2.2 (fun w ↦ hs (Subtype.ext w))⟩
-          ⟨t.2.1, lt_of_le_of_ne t.2.2 (fun w ↦ ht (Subtype.ext w))⟩ e
+  have inj {u v : unitInterval} (hu : u ≠ 1) (hv : v ≠ 1) (h : turn u = turn v) : u = v :=
+    Subtype.ext (turn_inj ⟨u.2.1, unitInterval.lt_one_iff_ne_one.mpr hu⟩
+      ⟨v.2.1, unitInterval.lt_one_iff_ne_one.mpr hv⟩ h)
+  have wrap : turn (1 : unitInterval) = turn (0 : unitInterval) :=
+    turn_one.trans turn_zero.symm
+  by_cases hs : s = 1 <;> by_cases ht : t = 1
+  · exact .inl (hs.trans ht.symm)
+  · subst s; exact .inr (.inr ⟨rfl, inj ht zero_ne_one (e.symm.trans wrap)⟩)
+  · subst t; exact .inr (.inl ⟨inj hs zero_ne_one (e.trans wrap), rfl⟩)
+  · exact .inl (inj hs ht e)
 
 private lemma fixed_root {c : Circle} {s t : J} (h : packet c s = packet c t) : s = t :=
   Subtype.ext
@@ -939,36 +904,22 @@ lemma deformation_at (v : unitInterval) (c : Circle) (t u : J)
     (hu : u.val = (1 - v.val) * t.val) : deformation (v, packet c t) = packet c u :=
   (slide_at v c t).trans (congrArg (packet c) (Subtype.ext hu.symm))
 
-private abbrev halfEdge := CyclicWedgeCover.edge () 2 0
-
 private def halfLap (c : Circle) : C(unitInterval, Circle) :=
-  ⟨fun t ↦ c * angle (halfEdge t).val.1, continuous_const.mul (angle.continuous.comp
-    (continuous_fst.comp (continuous_subtype_val.comp halfEdge.continuous)))⟩
+  ⟨fun t ↦ c * turn (t.val / 2),
+    continuous_const.mul (continuous_turn.comp (continuous_subtype_val.div_const 2))⟩
 
 private def lap (c : Circle) : C(unitInterval, Circle) :=
   ⟨fun t ↦ c ^ 2 * turn t.val,
     continuous_const.mul (continuous_turn.comp continuous_subtype_val)⟩
 
 private lemma half_proj (c : Circle) (t : unitInterval) : (halfLap c t) ^ 2 = lap c t := by
-  have h : 2 • (halfEdge t).val.1 = (t.val : UnitAddCircle) :=
-    congrArg (fun w : CyclicWedgeCover.base () ↦ w.val.1)
-      (CyclicWedgeCover.projection_edge () 2 0 t)
-  change (c * angle (halfEdge t).val.1) ^ 2 = c ^ 2 * turn t.val
-  rw [turn_angle]
-  rw [mul_pow]; congr 1
-  simp only [angle, AddCircle.homeomorphCircle_apply, ← AddCircle.toCircle_nsmul, h]
+  change (c * turn (t.val / 2)) ^ 2 = c ^ 2 * turn t.val; rw [mul_pow, square_turn]
 
 private lemma half_starts (c : Circle) : halfLap c 0 = c := by
-  change c * angle (halfEdge 0).val.1 = c
-  rw [halfEdge.source]; change c * angle (ZMod.toAddCircle (0 : ZMod 2)) = c
-  simp [angle, AddCircle.homeomorphCircle_apply]
+  change c * turn (0 / 2) = c; rw [zero_div, turn_zero, mul_one]
 
 private lemma half_ends (c : Circle) : halfLap c 1 = -c := by
-  change c * angle (halfEdge 1).val.1 = -c
-  rw [halfEdge.target]; change c * angle (ZMod.toAddCircle (0 + 1 : ZMod 2)) = -c
-  have h : ZMod.toAddCircle (1 : ZMod 2) = ((1 / 2 : ℝ) : UnitAddCircle) := by
-    simpa using (ZMod.toAddCircle_intCast (N := 2) (1 : ℤ))
-  rw [zero_add, h, ← turn_angle, turn_half, mul_neg, mul_one]
+  change c * turn (1 / 2) = -c; rw [turn_half, mul_neg, mul_one]
 
 def boundaryLap (c : Circle) : Path (Sym2.diag c) (Sym2.diag (-c)) :=
   ⟨⟨fun t ↦ Sym2.diag (halfLap c t),

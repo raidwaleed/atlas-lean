@@ -56,18 +56,13 @@ variable {d : Type*} [Fintype d] [DecidableEq d]
 
 private lemma conj_supportProj_of_support_le {A D : HermitianMat d ℂ}
     (hs : D.support ≤ A.support) : D.conj A.supportProj.mat = D := by
-  have hk : D.support ≤ A.kerProj.ker := by simpa using hs
   have hz : A.kerProj.mat * D.mat = 0 := by
     apply (Matrix.toLpLin 2 2).injective
     rw [Matrix.toLpLin_mul_same, map_zero]
-    exact LinearMap.range_le_ker_iff.mp hk
-  have hl : A.supportProj.mat * D.mat = D.mat := by
-    have h := congrArg (fun X : HermitianMat d ℂ => X.mat * D.mat) A.kerProj_add_supportProj
-    simpa only [mat_add, add_mul, hz, zero_add, mat_one, one_mul] using h
-  have hr : D.mat * A.supportProj.mat = D.mat := by
-    simpa only [Matrix.conjTranspose_mul, conjTranspose_mat] using congrArg Matrix.conjTranspose hl
+    exact LinearMap.range_le_ker_iff.mp (hs.trans_eq A.kerProj_ker.symm)
+  have hz' : D.mat * A.kerProj.mat = 0 := by simpa using congrArg Matrix.conjTranspose hz
   apply HermitianMat.ext
-  simpa only [conj_apply_mat, conjTranspose_mat, hl] using hr
+  simp [eq_sub_of_add_eq' A.kerProj_add_supportProj, mul_sub, sub_mul, hz, hz']
 
 private lemma one_add_smul_nonneg_of_abs_le (B : HermitianMat d ℂ) {s : ℝ}
     (hs : |s| ≤ 1 / (1 + ‖B‖)) : 0 ≤ 1 + s • B := by
@@ -197,22 +192,6 @@ end POVM
 
 namespace POVM
 
-/-- A finite family of positive radii has a common positive lower bound,
-including when the index type is empty. -/
-private lemma exists_common_radius {X : Type*} [Finite X] (ε : X → ℝ)
-    (hε : ∀ i, 0 < ε i) : ∃ t : ℝ, 0 < t ∧ ∀ i, t ≤ ε i := by
-  classical
-  let _ := Fintype.ofFinite X
-  let s := insert 1 (Finset.univ.image ε)
-  have hs : s.Nonempty := Finset.insert_nonempty ..
-  have hpos (r : ℝ) (hr : r ∈ s) : 0 < r := by
-    rcases Finset.mem_insert.mp hr with rfl | hr
-    · exact zero_lt_one
-    · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hr
-      exact hε i
-  refine ⟨s.min' hs, hpos _ (s.min'_mem hs), fun i ↦ s.min'_le _ ?_⟩
-  exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem ε (Finset.mem_univ i))
-
 /-- An extreme POVM admits no nonzero zero-sum perturbation that preserves
 positivity in both directions for sufficiently small steps at each outcome. -/
 private lemma perturbation_eq_zero_of_mem_extremePoints {X d : Type*}
@@ -222,7 +201,7 @@ private lemma perturbation_eq_zero_of_mem_extremePoints {X d : Type*}
     (bounds : ∀ i, ∃ ε : ℝ, 0 < ε ∧ ∀ t : ℝ, 0 ≤ t → t ≤ ε →
       0 ≤ P.mats i + t • D i ∧ 0 ≤ P.mats i - t • D i) : D = 0 := by
   choose ε hε hb using bounds
-  obtain ⟨t, ht, htε⟩ := exists_common_radius ε hε
+  obtain ⟨⟨t, (ht : 0 < t)⟩, htε⟩ := Finite.exists_ge fun i ↦ (⟨ε i, hε i⟩ : Set.Ioi (0 : ℝ))
   have hpert i := hb i t ht.le (htε i)
   let Q : POVM X d := {
     mats := P.mats + t • D

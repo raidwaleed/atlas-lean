@@ -84,8 +84,10 @@ theorem mem_inertia_iff (σ : Galois p) :
   · intro h x f hf hx
     exact h x (IntermediateField.subset_adjoin _ _ ⟨f, hf, hx⟩)
   · intro h
-    exact (IntermediateField.forall_mem_adjoin_smul_eq_self_iff
-      (F := ℚ_[p]) σ).mpr (fun x ⟨f, hf, hx⟩ ↦ h x f hf hx)
+    refine (IntermediateField.forall_mem_adjoin_smul_eq_self_iff (E := AlgebraicClosure ℚ_[p])
+      ℚ_[p] σ).mpr ?_
+    rintro x ⟨f, hf, hx⟩
+    exact h x f hf hx
 
 variable (X : Over (trait p))
 

@@ -12,4 +12,4 @@ The class group forgets the choice of a principal factor in a fractional ideal. 
 
 ## In Mathlib
 
-- [`FunctionField.classNumber`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/ClassNumber/FunctionField.lean#L49 "FunctionField.classNumber") — definition using the ideal class group.
+- [`FunctionField.classNumber`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/ClassNumber/FunctionField.lean#L52 "FunctionField.classNumber") — definition using the ideal class group.

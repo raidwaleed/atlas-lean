@@ -2,6 +2,9 @@
 
 Projections, partial isometries and Murray–von Neumann equivalence, homotopies of homomorphisms, approximation in AF algebras, and the projection monoid and Grothendieck group of operator K-theory.
 
+Mathematics Subject Classification (MSC2020): 46L80.
+
+- [Bott periodicity and exact sequences in the K-theory of C⋆-algebras: core results](bott-periodicity-and-exact-core-results.md)
 - [Spectral criterion for unitarity](spectral-criterion-for-unitarity/README.md)
 - [Normal idempotents are star projections](normal-idempotents-are-star-projections/README.md)
 - [The scalar and operator components of a unitization](the-scalar-and-operator-components-of-a-unitizat/README.md)
@@ -20,4 +23,5 @@ Projections, partial isometries and Murray–von Neumann equivalence, homotopies
 - [Idempotents and projections in unital C⋆-algebras](idempotent/README.md)
 - [Murray–von Neumann equivalence from approximate intertwiners](intertwiner/README.md)
 - [Self Adjoint](joined-one-of-is-self-adjoint.md)
+- [K-homology, KK-theory and index theory](k-homology-and-index-theory/README.md)
 - [Projections near almost idempotent self-adjoint elements](near/README.md)

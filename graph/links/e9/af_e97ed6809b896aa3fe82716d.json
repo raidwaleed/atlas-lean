@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/exists-forall-smooth-zero-scheme.md"}], "id": "af_e97ed6809b896aa3fe82716d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Modules.exists_forall_smooth_zeroScheme"}}]}

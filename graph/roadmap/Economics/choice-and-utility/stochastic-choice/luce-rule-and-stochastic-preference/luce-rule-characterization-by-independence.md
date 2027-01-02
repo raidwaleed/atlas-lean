@@ -9,11 +9,9 @@ $\rho$ is a *Luce rule* when there is a function $v : S \to (0, \infty)$, extend
 
 **Theorem.** A random choice rule that satisfies richness satisfies independence if and only if it is a Luce rule. Two values $v, \hat v$ represent the same Luce rule if and only if $\hat v = \alpha v$ for some $\alpha > 0$.
 
-## Depends on
+## Proof sketch
 
-None.
-
-## Proof depends on
+One proof uses:
 
 - [Rational density in an Archimedean ordered field](../../../../SetTheory/number-systems/archimedean-property-of-the-real-line/rational-density.md) (for the field $\mathbb R$)
 

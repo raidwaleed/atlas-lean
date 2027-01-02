@@ -21,6 +21,12 @@ exists and $l = \lambda w$.
 The statement is about a single sample path: no stationarity, independence or distributional
 assumption is made, and customers may depart in any order.
 
+## Proof sketch
+
+One proof uses:
+
+- [Area under the number-in-system path](area-under-number-in-system.md): the area $\int_0^t L(s)\,ds$ lies between the sum of the sojourn times of customers who have left by time $t$ and that of all customers who have arrived by time $t$.
+
 ## Sources
 
 - K. Sigman, *Notes on Little's Law ($l = \lambda w$)*, lecture notes, Columbia University (2009), <http://www.columbia.edu/~ks20/stochastic-I/stochastic-I-LL.pdf>, Section 1.1, Theorem 1.1 and its proof.

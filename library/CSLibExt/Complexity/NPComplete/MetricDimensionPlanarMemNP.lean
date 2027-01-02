@@ -359,4 +359,17 @@ public theorem metricDimensionPlanar_mem_NP :
   · cases hd : bitDecode (α := MetricDimensionInstance) x <;> simp [metricDimensionPlanarDec, hd]
   · simpa using complete i h
 
+/-- An instance is well formed for planar METRIC DIMENSION exactly when it is well formed for
+METRIC DIMENSION and its graph is planar. -/
+public theorem wellFormed_iff_metricDimension_and_planar (i : MetricDimensionInstance) :
+    WellFormed i ↔ MetricDimension.WellFormed i ∧ (MetricDimension.Graph i).IsPlanar :=
+  Iff.rfl
+
+/-- The planar METRIC DIMENSION decision problem accepts the encoding of `i` exactly when
+`i` is well formed for the planar problem and has a resolving set within its bound. -/
+public theorem metricDimensionPlanarDec_bitEncode_iff (i : MetricDimensionInstance) :
+    metricDimensionPlanarDec (bitEncode i) = true ↔
+      WellFormed i ∧ MetricDimension.MetricDimensionFeasible i := by
+  simp only [metricDimensionPlanarDec, bitDecode_bitEncode, decide_eq_true_eq]
+
 end MetaMathlibExt.Complexity.NPComplete.MetricDimensionPlanar

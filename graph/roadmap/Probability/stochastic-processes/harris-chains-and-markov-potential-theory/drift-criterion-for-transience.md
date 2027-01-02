@@ -12,13 +12,13 @@ Let C be the sublevel set {V <= r} and tau_C = inf{n >= 1 : X_n in C}. For the s
 
 ## Depends on
 
-- [Harris recurrence on a general state space](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/harris-recurrence-general-state-space.md)
+- [Maximal irreducibility measure of a Markov kernel](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/maximal-irreducibility-measure.md)
 - [Irreducibility, petite sets and aperiodicity](../../markov-chains/foster-lyapunov-criteria/geometric-ergodicity-of-irreducible-chains/irreducibility-petite-sets-and-aperiodicity.md)
 
 ## Proof depends on
 
 - [Optional stopping for martingales at two bounded stopping times](../../martingales/optional-stopping-theorem/expected-stopped-value-eq.md)
-- [Harris recurrence on a general state space](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/harris-recurrence-general-state-space.md)
+- [Maximal irreducibility measure of a Markov kernel](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/maximal-irreducibility-measure.md)
 
 ## Sources
 

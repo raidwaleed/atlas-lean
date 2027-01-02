@@ -18,6 +18,6 @@ Sources:
 
 ## In Mathlib
 
-- [Pair multiplication before imposing any monoid laws](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Notation/Prod.lean#L81 "Prod.mul_def")
-- [The componentwise monoid structure with absorbing zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Prod.lean#L44 "Prod.instMonoidWithZero")
-- [Projection from a pair of unit groups with a single zero adjoined](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/ProdHom.lean#L73 "MonoidWithZeroHom.fst")
+- [Pair multiplication before imposing any monoid laws](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Notation/Prod.lean#L84 "Prod.mul_def")
+- [The componentwise monoid structure with absorbing zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Prod.lean#L47 "Prod.instMonoidWithZero")
+- [Projection from a pair of unit groups with a single zero adjoined](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/ProdHom.lean#L76 "MonoidWithZeroHom.fst")

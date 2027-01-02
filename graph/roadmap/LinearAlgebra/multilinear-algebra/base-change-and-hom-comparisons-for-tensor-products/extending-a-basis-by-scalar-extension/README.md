@@ -12,4 +12,4 @@ Only the allowed coefficients change. The index of a coordinate does not need to
 
 ## In Mathlib
 
-- [`IsBaseChange.basis`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/TensorProduct/IsBaseChangeFree.lean#L32 "IsBaseChange.basis"): transporting a basis along a specified base-change map.
+- [`IsBaseChange.basis`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RingTheory/TensorProduct/IsBaseChangeFree.lean#L34 "IsBaseChange.basis"): transporting a basis along a specified base-change map.

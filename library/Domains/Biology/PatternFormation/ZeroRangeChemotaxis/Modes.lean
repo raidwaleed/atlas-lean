@@ -13,6 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Domains.Biology.PatternFormation.ZeroRangeChemotaxis.Lattice
 
+import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Tactic
 
 /-!
@@ -50,39 +51,41 @@ section Circle
 
 /-- The characters of the circle are multiplicative in the variable. -/
 theorem fourier_add_var (n : ℤ) (x y : AddCircle (1 : ℝ)) :
-    fourier n (x + y) = fourier n x * fourier n y := by
-  simp [fourier_apply, smul_add, AddCircle.toCircle_add]
+    AddCircle.fourier n (x + y) = AddCircle.fourier n x * AddCircle.fourier n y := by
+  simp [AddCircle.fourier_apply, smul_add, AddCircle.toCircle_add]
 
 /-- The characters of the circle have modulus `1`. -/
-theorem norm_fourier_apply (n : ℤ) (x : AddCircle (1 : ℝ)) : ‖fourier n x‖ = 1 := by
-  simp [fourier_apply]
+theorem norm_fourier_apply (n : ℤ) (x : AddCircle (1 : ℝ)) : ‖AddCircle.fourier n x‖ = 1 := by
+  simp [AddCircle.fourier_apply]
 
 /-- The value of a character at `-x` is the conjugate of its value at `x`. -/
 theorem fourier_neg_var (n : ℤ) (x : AddCircle (1 : ℝ)) :
-    fourier n (-x) = conj (fourier n x) := by
-  rw [← fourier_neg, fourier_apply, fourier_apply, smul_neg, neg_smul]
+    AddCircle.fourier n (-x) = conj (AddCircle.fourier n x) := by
+  rw [← AddCircle.fourier_neg, AddCircle.fourier_apply, AddCircle.fourier_apply, smul_neg, neg_smul]
 
 /-- The character of index `n : ℕ` is the `n`th power of the character of index `1`. -/
 theorem fourier_natCast_eq_pow (n : ℕ) (x : AddCircle (1 : ℝ)) :
-    fourier (n : ℤ) x = fourier 1 x ^ n := by
+    AddCircle.fourier (n : ℤ) x = AddCircle.fourier 1 x ^ n := by
   induction n with
   | zero => simp
-  | succ n ih => rw [Nat.cast_succ, fourier_add, ih, pow_succ]
+  | succ n ih => rw [Nat.cast_succ, AddCircle.fourier_add, ih, pow_succ]
 
 /-- The distance of `fourier 1 t` to `1` is at least `4 ‖t‖`. -/
-theorem norm_fourier_one_sub_one_ge (t : AddCircle (1 : ℝ)) : 4 * ‖t‖ ≤ ‖1 - fourier 1 t‖ := by
+theorem norm_fourier_one_sub_one_ge (t : AddCircle (1 : ℝ)) :
+    4 * ‖t‖ ≤ ‖1 - AddCircle.fourier 1 t‖ := by
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective t
   have h0 : ((x : ℝ) : AddCircle (1 : ℝ)) = ((x - round x : ℝ) : AddCircle (1 : ℝ)) := by
     rw [AddCircle.coe_sub, eq_comm, sub_eq_self, AddCircle.coe_eq_zero_iff]
     exact ⟨round x, by simp⟩
   have h1 : ‖((x : ℝ) : AddCircle (1 : ℝ))‖ = |x - round x| := UnitAddCircle.norm_eq
-  change 4 * ‖((x : ℝ) : AddCircle (1 : ℝ))‖ ≤ ‖1 - fourier 1 ((x : ℝ) : AddCircle (1 : ℝ))‖
+  change 4 * ‖((x : ℝ) : AddCircle (1 : ℝ))‖ ≤
+    ‖1 - AddCircle.fourier 1 ((x : ℝ) : AddCircle (1 : ℝ))‖
   rw [h1, h0]
   set r := x - round x
   have hr : |r| ≤ 1 / 2 := abs_sub_round x
-  have h2 : fourier 1 ((r : ℝ) : AddCircle (1 : ℝ)) =
+  have h2 : AddCircle.fourier 1 ((r : ℝ) : AddCircle (1 : ℝ)) =
       Complex.exp (Complex.I * (2 * π * r : ℝ)) := by
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     congr 1
     push_cast
     ring
@@ -98,10 +101,10 @@ theorem norm_fourier_one_sub_one_ge (t : AddCircle (1 : ℝ)) : 4 * ‖t‖ ≤ 
 
 /-- For real `x`, the distance of `fourier n x` to `1` is at most `2 π |n| |x|`. -/
 theorem norm_fourier_coe_sub_one_le (n : ℤ) (x : ℝ) :
-    ‖fourier n (x : AddCircle (1 : ℝ)) - 1‖ ≤ 2 * π * |(n : ℝ)| * |x| := by
-  have h2 : fourier n ((x : ℝ) : AddCircle (1 : ℝ)) =
+    ‖AddCircle.fourier n (x : AddCircle (1 : ℝ)) - 1‖ ≤ 2 * π * |(n : ℝ)| * |x| := by
+  have h2 : AddCircle.fourier n ((x : ℝ) : AddCircle (1 : ℝ)) =
       Complex.exp (Complex.I * (2 * π * n * x : ℝ)) := by
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     congr 1
     push_cast
     ring
@@ -110,20 +113,20 @@ theorem norm_fourier_coe_sub_one_le (n : ℤ) (x : ℝ) :
   rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_two, abs_of_pos Real.pi_pos]
 
 private theorem fourier_coe_re (n : ℤ) (x : ℝ) :
-    (fourier n (x : AddCircle (1 : ℝ))).re = Real.cos (2 * π * n * x) := by
-  have h2 : fourier n ((x : ℝ) : AddCircle (1 : ℝ)) =
+    (AddCircle.fourier n (x : AddCircle (1 : ℝ))).re = Real.cos (2 * π * n * x) := by
+  have h2 : AddCircle.fourier n ((x : ℝ) : AddCircle (1 : ℝ)) =
       Complex.exp ((2 * π * n * x : ℝ) * Complex.I) := by
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     congr 1
     push_cast
     ring
   rw [h2, Complex.exp_ofReal_mul_I_re]
 
 private theorem fourier_coe_im (n : ℤ) (x : ℝ) :
-    (fourier n (x : AddCircle (1 : ℝ))).im = Real.sin (2 * π * n * x) := by
-  have h2 : fourier n ((x : ℝ) : AddCircle (1 : ℝ)) =
+    (AddCircle.fourier n (x : AddCircle (1 : ℝ))).im = Real.sin (2 * π * n * x) := by
+  have h2 : AddCircle.fourier n ((x : ℝ) : AddCircle (1 : ℝ)) =
       Complex.exp ((2 * π * n * x : ℝ) * Complex.I) := by
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     congr 1
     push_cast
     ring
@@ -153,12 +156,12 @@ private theorem mFourier_sub_var (k : Fin d → ℤ) (u w : Torus d) :
 
 /-- At a point supported on the coordinate `i`, `mFourier k` is the character of index `k i`. -/
 theorem mFourier_single_var (k : Fin d → ℤ) (i : Fin d) (t : AddCircle (1 : ℝ)) :
-    mFourier k (Pi.single i t : Torus d) = fourier (k i) t := by
+    mFourier k (Pi.single i t : Torus d) = AddCircle.fourier (k i) t := by
   simp only [mFourier, ContinuousMap.coe_mk]
   rw [Finset.prod_eq_single i]
   · simp
   · intro j _ hj
-    rw [Pi.single_eq_of_ne hj, fourier_eval_zero]
+    rw [Pi.single_eq_of_ne hj, AddCircle.fourier_eval_zero]
   · simp
 
 /-- The integral of `mFourier k` over the torus is `0` for `k ≠ 0`. -/
@@ -168,8 +171,8 @@ theorem integral_mFourier {k : Fin d → ℤ} (hk : k ≠ 0) :
   set s : Torus d := Pi.single i ((1 / 2 / (k i : ℝ) : ℝ) : AddCircle (1 : ℝ))
   have h1 : mFourier k s = -1 := by
     rw [mFourier_single_var]
-    have := fourier_add_half_inv_index (T := 1) hi one_pos 0
-    rwa [zero_add, fourier_eval_zero] at this
+    have := AddCircle.fourier_add_half_inv_index (T := 1) hi one_pos 0
+    rwa [zero_add, AddCircle.fourier_eval_zero] at this
   have h2 := integral_add_right_eq_self (μ := torusVolume d) (fun u => mFourier k u) s
   simp only [mFourier_add_var, h1, mul_neg, mul_one, integral_neg] at h2
   exact self_eq_neg.1 h2.symm
@@ -302,7 +305,7 @@ private theorem torusLift_mode_add (k : Fin d → ℤ) (σ : Bool) (x : Fin d �
     · simp [Pi.single_eq_of_ne hj]
   have h2 : mFourier k (fun j => (((x + s • (Pi.single i (1 : ℝ) : Fin d → ℝ)) j : ℝ) :
       AddCircle (1 : ℝ))) = mFourier k (fun j => ((x j : ℝ) : AddCircle (1 : ℝ))) *
-        fourier (k i) (s : AddCircle (1 : ℝ)) := by
+        AddCircle.fourier (k i) (s : AddCircle (1 : ℝ)) := by
     rw [h1, mFourier_add_var, mFourier_single_var]
   cases σ
   · simp only [torusLift, mode_false, h2, Complex.mul_im, fourier_coe_re, fourier_coe_im,
@@ -322,7 +325,7 @@ theorem contDiff_torusLift_mode (k : Fin d → ℤ) (σ : Bool) {n : WithTop ℕ
     intro x
     simp only [mFourier, ContinuousMap.coe_mk]
     refine Finset.prod_congr rfl fun i _ => ?_
-    rw [fourier_coe_apply]
+    rw [AddCircle.fourier_coe_apply]
     simp
   cases σ
   · have : torusLift (mode k false) = fun x : Fin d → ℝ =>
@@ -440,7 +443,7 @@ theorem sum_mFourier_siteEmbed {k : Fin d → ℤ} {i : Fin d} (hi : ¬ (N : ℤ
     simp only [Equiv.coe_addRight, siteEmbed_add, mFourier_add_var, ← Finset.sum_mul]
     rfl
   have h2 : c ≠ 1 := by
-    simp only [c, siteEmbed_single, mFourier_single_var, fourier_coe_apply]
+    simp only [c, siteEmbed_single, mFourier_single_var, AddCircle.fourier_coe_apply]
     intro h
     rw [Complex.exp_eq_one_iff] at h
     obtain ⟨n, hn⟩ := h

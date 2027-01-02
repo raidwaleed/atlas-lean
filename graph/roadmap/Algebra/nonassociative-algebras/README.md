@@ -2,6 +2,9 @@
 
 Lie algebras and their structure and representations, free Lie algebras, Poisson algebras, and racks and quandles.
 
+Mathematics Subject Classification (MSC2020): 17A01.
+
+- [Nonassociative algebras: ideals, centres and isotopy: core results](nonassociative-algebras-ideals-core-results.md)
 - [Casimir elements of gl(3)](casimir-elements-of-gl-3/README.md)
 - [Derived brackets of differential Batalin–Vilkovisky algebras](derived-brackets-of-differential-batalin-vilkovi/README.md)
 - [Formal Maurer–Cartan solutions in dGBV algebras](formal-maurer-cartan-solutions-in-dgbv-algebras/README.md)
@@ -26,4 +29,5 @@ Lie algebras and their structure and representations, free Lie algebras, Poisson
 - [Simple Lie algebra](simple-lie-algebra.md)
 
 - [Lie coefficients and ideal filtrations](lie-coefficient-and-ideal-filtration-methods.md)
+- [Classes of nonassociative algebras](classes-of-nonassociative-algebras/README.md)
 - [Shelves](shelves/README.md)

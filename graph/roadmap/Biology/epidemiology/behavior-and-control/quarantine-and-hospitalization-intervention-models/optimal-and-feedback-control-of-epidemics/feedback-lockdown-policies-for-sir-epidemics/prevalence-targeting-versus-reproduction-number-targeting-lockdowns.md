@@ -26,7 +26,7 @@ $$C_A(\rho^*)-C_{\rm opt}\le\min_\rho C_A(\rho)-C^*,\qquad C_B(\iota^*)-C_{\rm o
 
 where $C_{\rm opt}$ is the least cost among controls with no lockdown after herd immunity, and $\rho^*=\arg\min_\rho C_A(\rho)$, $\iota^*=\arg\min_\iota C_B(\iota)$ are the minimising targets.
 
-The optimal lockdown is increasing in the force of infection $\beta si$, not in $R(t)$, so it vanishes when $i\to0$ even if $R\gg1$. Numerically the optimal policy undergoes a phase transition from suppression (short horizon or high $\kappa$) to mitigation (long horizon), and in the mitigation regime Policy B is close to the lower bound and beats Policy A: holding $R<1$ indefinitely, as spectral control prescribes, is suboptimal over long horizons.
+Two further statements are not proved here. First, that the optimal lockdown is increasing in the force of infection $\beta si$, not in $R(t)$, so that it vanishes when $i\to0$ even if $R\gg1$: neither the theorem nor the expansion derives it. Second, the comparison of the policies is numerical: in numerical experiments the optimal policy passes from suppression (short horizon or high $\kappa$) to mitigation (long horizon), and in the mitigation regime Policy B comes close to the lower bound and costs less than Policy A. These experiments suggest, but do not prove, that holding $R<1$ indefinitely, as spectral control prescribes, is suboptimal over long horizons.
 
 ## Expansion
 

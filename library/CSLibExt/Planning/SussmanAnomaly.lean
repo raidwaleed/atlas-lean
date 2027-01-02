@@ -154,7 +154,7 @@ theorem sussman_both_goals :
     decide +kernel
   · rintro k ⟨p, rfl, hc, h0, h1⟩
     rcases p with _ | ⟨u, _ | ⟨v, _ | ⟨w, q⟩⟩⟩
-    · simp [sussmanStart] at h0
+    · exact absurd h0 (by decide)
     · rw [List.isChain_cons_cons] at hc
       exact absurd ⟨h0, h1⟩ (not_both_one u hc.1)
     · rw [List.isChain_cons_cons, List.isChain_cons_cons] at hc
@@ -188,7 +188,7 @@ theorem sussman_a_on_b :
     decide +kernel
   · rintro k ⟨p, rfl, hc, h0⟩
     rcases p with _ | ⟨u, _ | ⟨v, q⟩⟩
-    · simp [sussmanStart] at h0
+    · exact absurd h0 (by decide)
     · rw [List.isChain_cons_cons] at hc
       exact absurd h0 (not_ab_one u hc.1)
     · simp
@@ -230,7 +230,7 @@ theorem sussman_b_on_c :
     decide +kernel
   · rintro k ⟨p, rfl, hc, h0⟩
     rcases p with _ | ⟨u, q⟩
-    · simp [sussmanStart] at h0
+    · exact absurd h0 (by decide)
     · simp
   · intro p hc h0 hl
     rcases p with _ | ⟨u, _ | ⟨v, q⟩⟩

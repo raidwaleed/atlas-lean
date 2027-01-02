@@ -24,7 +24,7 @@ $$
 
 Cerf and Dalmau state the result for the Perron–Frobenius eigenvector of $fM=(f(u)M(u,v))$ (Section 3, Theorem 12.1 and Corollary 12.2): under (H) the unique solution $x$ is the normalized left Perron eigenvector of $fM$, and $\lambda$ in the formulas above is its Perron eigenvalue. By the Perron–Frobenius theorem these agree with the solution and the mean fitness used here.
 
-## Expansion
+## Proof sketch
 
 This is the fitness-weighted analogue of the cycle formula for the stationary law of a Markov chain (the case $f\equiv1$, $\lambda=1$, where $x(u)=1/E_u\tau_u$). Following a lineage backwards, each generation multiplies the weight by the fitness of the current genotype and divides by the mean fitness $\lambda$; the eigenvector is the expected weighted occupation of $u$ during one excursion from $w$. Verification is direct: plugging the formula into the system and splitting the excursion at its first step reproduces the eigen-equation, and the denominator normalizes. The representation explains the combinatorial closed forms on the sharp peak landscape as generating functions of weighted excursions of the mutation chain away from the master sequence.
 

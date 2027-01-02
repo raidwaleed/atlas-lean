@@ -6,6 +6,10 @@ If a mass-action system has, for one vector of positive rate constants, a positi
 
 **Statement.** Let $\kappa^* \in \mathbb{R}^m_{>0}$ and suppose some $x^* \in \mathbb{R}^n_{>0} \cap V(h(\cdot, \kappa^*))$ has $\operatorname{rank} D_1h(x^*, \kappa^*) = n - s^*$ (respectively, additionally, $D_1h(x^*, \kappa^*)$ has $n - s^*$ eigenvalues with negative real part). Then the same holds, with some positive zero of $h(\cdot, \kappa)$, for every $\kappa$ in a norm-open neighbourhood of $\kappa^*$, and therefore for a Zariski-dense subset of $\mathbb{R}^m_{>0}$ containing $\kappa^*$. In particular, some irreducible component of $V(h(\cdot, \kappa^*))$ has dimension $s^*$ and meets the positive orthant.
 
+## Proof sketch
+
+*Proof in the source.* Proposition 3.6(a) uses the implicit function theorem to obtain a norm-open parameter neighbourhood, which is Zariski dense. Its eigenvalue clause uses the Hurwitz-determinant criterion, and its dimension clause uses the tangent-space dimension theorem cited there to Cox, Little and O'Shea, §9.6, Theorem 9.
+
 ## Depends on
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)

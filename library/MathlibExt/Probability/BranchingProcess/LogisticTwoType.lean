@@ -365,161 +365,57 @@ noncomputable def slowGenerator (m sp sm vp vm θp θm : ℝ) (f : ℝ × ℝ �
 noncomputable def fastDrift (m : ℝ) (f : ℝ × ℝ → ℝ) (x : ℝ × ℝ) : ℝ :=
   m * (1 - (x.1 + x.2)) * (x.1 * lineDeriv ℝ f x (1, 0) + x.2 * lineDeriv ℝ f x (0, 1))
 
--- `s ↦ b / (a + s + b)` has derivative `-b / (a + t + b) ^ 2` at `t` when `a + t + b ≠ 0`.
-private theorem hasDerivAt_div_fst (a b t : ℝ) (h : a + t + b ≠ 0) :
-    HasDerivAt (fun s : ℝ => b / (a + s + b)) (-(b / (a + t + b) ^ 2)) t := by
-  have h1 : HasDerivAt (fun s : ℝ => a + s + b) 1 t := by
-    simpa using ((hasDerivAt_id t).const_add a).add_const b
-  have h3 := (h1.inv h).const_mul b
-  convert h3 using 1
-  · funext s
-    simp [div_eq_mul_inv]
-  · field_simp
+-- The coordinate derivatives of the line `t ↦ y + t • e` at zero are the coordinates of `e`.
+private theorem hasDerivAt_coords (y e : ℝ × ℝ) :
+    HasDerivAt (fun t : ℝ => (y + t • e).1) e.1 0 ∧
+      HasDerivAt (fun t : ℝ => (y + t • e).2) e.2 0 :=
+  ⟨(hasDerivAt_mul_const e.1).const_add y.1, (hasDerivAt_mul_const e.2).const_add y.2⟩
 
--- `s ↦ (b + s) / (a + (b + s))` has derivative `a / (a + (b + t)) ^ 2` at `t` when
--- `a + (b + t) ≠ 0`.
-private theorem hasDerivAt_div_snd (a b t : ℝ) (h : a + (b + t) ≠ 0) :
-    HasDerivAt (fun s : ℝ => (b + s) / (a + (b + s))) (a / (a + (b + t)) ^ 2) t := by
-  have h1 : HasDerivAt (fun s : ℝ => b + s) 1 t := by
-    simpa using (hasDerivAt_id t).const_add b
-  have h2 : HasDerivAt (fun s : ℝ => a + (b + s)) 1 t := by
-    simpa using ((hasDerivAt_id t).const_add b).const_add a
-  convert h1.div h2 h using 1
+-- The derivative of the frequency along `e` at `y` when `y.1 + y.2 ≠ 0`.
+private theorem hasDerivAt_frequency (y e : ℝ × ℝ) (hy : y.1 + y.2 ≠ 0) :
+    HasDerivAt (fun t : ℝ => frequency (y + t • e))
+      ((e.2 * y.1 - e.1 * y.2) / (y.1 + y.2) ^ 2) 0 := by
+  obtain ⟨h1, h2⟩ := hasDerivAt_coords y e
+  refine (h2.div (h1.add h2) (by simpa using hy)).congr_deriv ?_
+  simp only [Pi.add_apply, zero_smul, add_zero]
+  ring
+
+-- For differentiable `φ`, the derivative of `φ ∘ frequency` along `e` where `y.1 + y.2 ≠ 0`.
+private theorem lineDeriv_comp_frequency {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) {y : ℝ × ℝ}
+    (hy : y.1 + y.2 ≠ 0) (e : ℝ × ℝ) :
+    lineDeriv ℝ (fun x => φ (frequency x)) y e =
+      deriv φ (frequency y) * ((e.2 * y.1 - e.1 * y.2) / (y.1 + y.2) ^ 2) :=
+  ((hφ (frequency y)).hasDerivAt.comp_of_eq 0 (hasDerivAt_frequency y e hy) (by simp)).deriv
+
+-- For `C²` `φ`, the second derivative of `φ ∘ frequency` along `e` where `y.1 + y.2 ≠ 0`.
+private theorem lineDeriv_lineDeriv_comp_frequency {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ)
+    {y : ℝ × ℝ} (hy : y.1 + y.2 ≠ 0) (e : ℝ × ℝ) :
+    lineDeriv ℝ (fun x => lineDeriv ℝ (fun x => φ (frequency x)) x e) y e =
+      deriv (deriv φ) (frequency y) * ((e.2 * y.1 - e.1 * y.2) / (y.1 + y.2) ^ 2) ^ 2 -
+        deriv φ (frequency y) *
+          (2 * (e.2 * y.1 - e.1 * y.2) * (e.1 + e.2) / (y.1 + y.2) ^ 3) := by
+  obtain ⟨h1, h2⟩ := hasDerivAt_coords y e
+  have hs : HasDerivAt (fun t : ℝ => (y + t • e).1 + (y + t • e).2) (e.1 + e.2) 0 := h1.add h2
+  have hs0 : (y + (0 : ℝ) • e).1 + (y + (0 : ℝ) • e).2 ≠ 0 := by simpa using hy
+  have hev : (fun t : ℝ => lineDeriv ℝ (fun x => φ (frequency x)) (y + t • e) e) =ᶠ[𝓝 0]
+      fun t => deriv φ (frequency (y + t • e)) * ((e.2 * (y + t • e).1 - e.1 * (y + t • e).2) /
+        ((y + t • e).1 + (y + t • e).2) ^ 2) := by
+    filter_upwards [hs.continuousAt.eventually_ne hs0] with t ht using
+      lineDeriv_comp_frequency (hφ.differentiable (by norm_num)) ht e
+  have hd := (hφ.differentiable_deriv_two (frequency y)).hasDerivAt.comp_of_eq 0
+    (hasDerivAt_frequency y e hy) (by simp)
+  have hq := ((h1.const_mul e.2).sub (h2.const_mul e.1)).div (hs.pow 2) (pow_ne_zero 2 hs0)
+  rw [lineDeriv, hev.deriv_eq]
+  refine (hd.mul hq).deriv.trans ?_
+  simp only [Function.comp_apply, Pi.sub_apply, Pi.div_apply, Pi.pow_apply, zero_smul, add_zero]
   field_simp
-  ring
-
--- `s ↦ c / d(s) ^ 2` has derivative `-2 c d' / d(t) ^ 3` at `t` when `d` has derivative `d'` at
--- `t` and `d(t) ≠ 0`.
-private theorem hasDerivAt_div_sq {d : ℝ → ℝ} {d' t : ℝ} (c : ℝ) (hd : HasDerivAt d d' t)
-    (h : d t ≠ 0) : HasDerivAt (fun s => c / d s ^ 2) (-(2 * c * d' / d t ^ 3)) t := by
-  have h2 : HasDerivAt (fun s => d s ^ 2) (2 * d t * d') t := by
-    have := (hasDerivAt_pow 2 (d t)).comp t hd
-    simpa [Function.comp_def, mul_comm] using this
-  convert (hasDerivAt_const t c).div h2 (pow_ne_zero 2 h) using 1
-  field_simp
-  ring
-
--- The derivative along `(1, 0)` of `φ` of the frequency.
-private theorem lineDeriv_fst {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) (y : ℝ × ℝ)
-    (hy : y.1 + y.2 ≠ 0) :
-    lineDeriv ℝ (fun x => φ (frequency x)) y (1, 0) =
-      deriv φ (y.2 / (y.1 + y.2)) * (-(y.2 / (y.1 + y.2) ^ 2)) := by
-  have hfun : (fun t : ℝ => φ (frequency (y + t • ((1 : ℝ), (0 : ℝ))))) =
-      fun t => φ (y.2 / (y.1 + t + y.2)) := by
-    funext t
-    simp only [frequency, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
-      mul_one, mul_zero, add_zero]
-  have hin : HasDerivAt (fun s : ℝ => y.2 / (y.1 + s + y.2)) (-(y.2 / (y.1 + y.2) ^ 2)) 0 := by
-    simpa using hasDerivAt_div_fst y.1 y.2 0 (by simpa using hy)
-  have hd : HasDerivAt φ (deriv φ (y.2 / (y.1 + y.2))) (y.2 / (y.1 + 0 + y.2)) := by
-    rw [add_zero]
-    exact (hφ _).hasDerivAt
-  rw [lineDeriv, hfun]
-  exact (hd.comp (0 : ℝ) hin).deriv
-
--- The derivative along `(0, 1)` of `φ` of the frequency.
-private theorem lineDeriv_snd {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) (y : ℝ × ℝ)
-    (hy : y.1 + y.2 ≠ 0) :
-    lineDeriv ℝ (fun x => φ (frequency x)) y (0, 1) =
-      deriv φ (y.2 / (y.1 + y.2)) * (y.1 / (y.1 + y.2) ^ 2) := by
-  have hfun : (fun t : ℝ => φ (frequency (y + t • ((0 : ℝ), (1 : ℝ))))) =
-      fun t => φ ((y.2 + t) / (y.1 + (y.2 + t))) := by
-    funext t
-    simp only [frequency, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
-      mul_one, mul_zero, add_zero]
-  have hin : HasDerivAt (fun s : ℝ => (y.2 + s) / (y.1 + (y.2 + s))) (y.1 / (y.1 + y.2) ^ 2) 0 := by
-    simpa using hasDerivAt_div_snd y.1 y.2 0 (by simpa using hy)
-  have hd : HasDerivAt φ (deriv φ (y.2 / (y.1 + y.2))) ((y.2 + 0) / (y.1 + (y.2 + 0))) := by
-    rw [add_zero]
-    exact (hφ _).hasDerivAt
-  rw [lineDeriv, hfun]
-  exact (hd.comp (0 : ℝ) hin).deriv
-
--- The second derivative along `(1, 0)` of `φ` of the frequency.
-private theorem lineDeriv_lineDeriv_fst {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) (y : ℝ × ℝ)
-    (hy : y.1 + y.2 ≠ 0) :
-    lineDeriv ℝ (fun x => lineDeriv ℝ (fun x => φ (frequency x)) x (1, 0)) y (1, 0) =
-      deriv (deriv φ) (y.2 / (y.1 + y.2)) * (y.2 / (y.1 + y.2) ^ 2) ^ 2 +
-        deriv φ (y.2 / (y.1 + y.2)) * (2 * y.2 / (y.1 + y.2) ^ 3) := by
-  have hd1 : Differentiable ℝ φ := hφ.differentiable (by norm_num)
-  have hd2 : Differentiable ℝ (deriv φ) := hφ.differentiable_deriv_two
-  have hev : (fun t : ℝ => lineDeriv ℝ (fun x => φ (frequency x))
-      (y + t • ((1 : ℝ), (0 : ℝ))) (1, 0)) =ᶠ[𝓝 0]
-      fun t => deriv φ (y.2 / (y.1 + t + y.2)) * (-(y.2 / (y.1 + t + y.2) ^ 2)) := by
-    have hcont : ContinuousAt (fun t : ℝ => y.1 + t + y.2) 0 := by fun_prop
-    filter_upwards [hcont.eventually_ne (by simpa using hy)] with t ht
-    have hpt : y + t • ((1 : ℝ), (0 : ℝ)) = (y.1 + t, y.2) := by
-      ext <;> simp
-    rw [hpt, lineDeriv_fst hd1 (y.1 + t, y.2) ht]
-  have hu : HasDerivAt (fun s : ℝ => y.2 / (y.1 + s + y.2)) (-(y.2 / (y.1 + y.2) ^ 2)) 0 := by
-    simpa using hasDerivAt_div_fst y.1 y.2 0 (by simpa using hy)
-  have hdd : HasDerivAt (deriv φ) (deriv (deriv φ) (y.2 / (y.1 + y.2)))
-      (y.2 / (y.1 + 0 + y.2)) := by
-    rw [add_zero]
-    exact (hd2 _).hasDerivAt
-  have hv : HasDerivAt (fun s : ℝ => y.1 + s + y.2) 1 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).const_add y.1).add_const y.2
-  have h2 : HasDerivAt (fun s : ℝ => -(y.2 / (y.1 + s + y.2) ^ 2))
-      (2 * y.2 / (y.1 + y.2) ^ 3) 0 := by
-    have := (hasDerivAt_div_sq y.2 hv (by simpa using hy)).neg
-    simp only [add_zero, mul_one, neg_neg] at this
-    exact this
-  have h1 := hdd.comp (0 : ℝ) hu
-  have h3 : HasDerivAt
-      (fun t : ℝ => deriv φ (y.2 / (y.1 + t + y.2)) * -(y.2 / (y.1 + t + y.2) ^ 2))
-      (deriv (deriv φ) (y.2 / (y.1 + y.2)) * (-(y.2 / (y.1 + y.2) ^ 2)) *
-          -(y.2 / (y.1 + 0 + y.2) ^ 2) +
-        deriv φ (y.2 / (y.1 + 0 + y.2)) * (2 * y.2 / (y.1 + y.2) ^ 3)) 0 :=
-    h1.mul h2
-  rw [lineDeriv, hev.deriv_eq, h3.deriv]
-  simp only [add_zero]
-  ring
-
--- The second derivative along `(0, 1)` of `φ` of the frequency.
-private theorem lineDeriv_lineDeriv_snd {φ : ℝ → ℝ} (hφ : ContDiff ℝ 2 φ) (y : ℝ × ℝ)
-    (hy : y.1 + y.2 ≠ 0) :
-    lineDeriv ℝ (fun x => lineDeriv ℝ (fun x => φ (frequency x)) x (0, 1)) y (0, 1) =
-      deriv (deriv φ) (y.2 / (y.1 + y.2)) * (y.1 / (y.1 + y.2) ^ 2) ^ 2 +
-        deriv φ (y.2 / (y.1 + y.2)) * (-(2 * y.1 / (y.1 + y.2) ^ 3)) := by
-  have hd1 : Differentiable ℝ φ := hφ.differentiable (by norm_num)
-  have hd2 : Differentiable ℝ (deriv φ) := hφ.differentiable_deriv_two
-  have hev : (fun t : ℝ => lineDeriv ℝ (fun x => φ (frequency x))
-      (y + t • ((0 : ℝ), (1 : ℝ))) (0, 1)) =ᶠ[𝓝 0]
-      fun t => deriv φ ((y.2 + t) / (y.1 + (y.2 + t))) * (y.1 / (y.1 + (y.2 + t)) ^ 2) := by
-    have hcont : ContinuousAt (fun t : ℝ => y.1 + (y.2 + t)) 0 := by fun_prop
-    filter_upwards [hcont.eventually_ne (by simpa using hy)] with t ht
-    have hpt : y + t • ((0 : ℝ), (1 : ℝ)) = (y.1, y.2 + t) := by
-      ext <;> simp
-    rw [hpt, lineDeriv_snd hd1 (y.1, y.2 + t) ht]
-  have hu : HasDerivAt (fun s : ℝ => (y.2 + s) / (y.1 + (y.2 + s))) (y.1 / (y.1 + y.2) ^ 2) 0 := by
-    simpa using hasDerivAt_div_snd y.1 y.2 0 (by simpa using hy)
-  have hdd : HasDerivAt (deriv φ) (deriv (deriv φ) (y.2 / (y.1 + y.2)))
-      ((y.2 + 0) / (y.1 + (y.2 + 0))) := by
-    rw [add_zero]
-    exact (hd2 _).hasDerivAt
-  have hv : HasDerivAt (fun s : ℝ => y.1 + (y.2 + s)) 1 0 := by
-    simpa using ((hasDerivAt_id (0 : ℝ)).const_add y.2).const_add y.1
-  have h2 : HasDerivAt (fun s : ℝ => y.1 / (y.1 + (y.2 + s)) ^ 2)
-      (-(2 * y.1 / (y.1 + y.2) ^ 3)) 0 := by
-    have := hasDerivAt_div_sq y.1 hv (by simpa using hy)
-    simp only [add_zero, mul_one] at this
-    exact this
-  have h1 := hdd.comp (0 : ℝ) hu
-  have h3 : HasDerivAt
-      (fun t : ℝ => deriv φ ((y.2 + t) / (y.1 + (y.2 + t))) * (y.1 / (y.1 + (y.2 + t)) ^ 2))
-      (deriv (deriv φ) (y.2 / (y.1 + y.2)) * (y.1 / (y.1 + y.2) ^ 2) *
-          (y.1 / (y.1 + (y.2 + 0)) ^ 2) +
-        deriv φ ((y.2 + 0) / (y.1 + (y.2 + 0))) * (-(2 * y.1 / (y.1 + y.2) ^ 3))) 0 :=
-    h1.mul h2
-  rw [lineDeriv, hev.deriv_eq, h3.deriv]
-  simp only [add_zero]
   ring
 
 /-- **The drift of order `K` does not move the frequency.** For a differentiable `φ`,
 `fastDrift m` vanishes on `x ↦ φ (frequency x)` at every `x` with `x₊ + x₋ ≠ 0`. -/
 theorem fastDrift_frequency (m : ℝ) {φ : ℝ → ℝ} (hφ : Differentiable ℝ φ) {x : ℝ × ℝ}
     (hx : x.1 + x.2 ≠ 0) : fastDrift m (fun y => φ (frequency y)) x = 0 := by
-  rw [fastDrift, lineDeriv_fst hφ x hx, lineDeriv_snd hφ x hx]
+  simp only [fastDrift, lineDeriv_comp_frequency hφ hx]
   ring
 
 /-- **Katzenberger's computation for the frequency** (Dai Pra and Kern 2026, end of the proof of
@@ -533,10 +429,9 @@ theorem slowGenerator_comp_frequency (m sp sm vp vm θp θm : ℝ) {φ : ℝ →
       gillespieWrightFisherGenerator m sp sm vp vm θp θm φ w := by
   have hd1 : Differentiable ℝ φ := hφ.differentiable (by norm_num)
   have hy : (1 - w, w).1 + (1 - w, w).2 ≠ 0 := by simp
-  rw [slowGenerator, lineDeriv_fst hd1 _ hy, lineDeriv_snd hd1 _ hy,
-    lineDeriv_lineDeriv_fst hφ _ hy, lineDeriv_lineDeriv_snd hφ _ hy,
-    gillespieWrightFisherGenerator]
-  simp only [sub_add_cancel, one_pow, div_one]
+  simp only [slowGenerator, gillespieWrightFisherGenerator, lineDeriv_comp_frequency hd1 hy,
+    lineDeriv_lineDeriv_comp_frequency hφ hy]
+  simp only [frequency, sub_add_cancel, one_pow, div_one]
   ring
 
 /-! ### Moment duality -/

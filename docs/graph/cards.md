@@ -36,7 +36,9 @@ one in its annotation, whose file stays put. In the same PR:
 - move the page's listing to its new folder's `README.md`;
 - if a module or folder changes place, update its placement in `graph/taxonomy/` (a move
   into a card in the same topic changes none);
-- if you move, rename or delete a folder, update any placement whose `"folder"` key names it.
+- if you move, rename or delete a folder, update any placement whose `"folder"` key names it:
+  `check_pages.py` refuses a key whose folder has no folder page, is a card or is another
+  topic's, as the next sync would stop on it.
 
 To regroup an overfull folder, first merge the tool's `--base` (`origin/main` by default),
 then use `scripts/graph/regroup_folder.py` (`--help` / docstring for modes; run once per PR

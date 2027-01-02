@@ -32,7 +32,7 @@ In the source the alphabet is that of the amino acids, with Theorem 1 for any al
 
 The source counts the steps above as $O(L)$ operations for each $B_{i,j}$ (the $S_{i,j}$ above) and $O(|x||x'|L)$ for each evaluation (Eqs. (10)–(11)), leaving out the precomputation of $E$; each step is one step of the recurrence (10), one per term of (11).
 
-## Expansion
+## Proof sketch
 
 The kernel is symmetric, as $A(z - z') = A(z' - z)$ by the hypothesis and each $K_l$ is symmetric. For strings $x^{(1)}, \dots, x^{(m)}$ of length at least $L$ and reals $c_1, \dots, c_m$, the integrability of each $t \mapsto B(i - t)\,B(j - t)$ lets the finite sums pass under the integral:
 

@@ -14,9 +14,8 @@ public import CSLibExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowDef
 /-!
 # DIRECTED TWO-COMMODITY INTEGRAL FLOW with s₁ = s₂, t₁ = t₂, restricted arcs: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.DirectedTwoCommodityIntegralFlowCommonTerminalsWanted` use, moved
-here so that their proofs can import them.
+This module defines the instances and the decision problem of DIRECTED TWO-COMMODITY INTEGRAL FLOW
+with `s₁ = s₂`, `t₁ = t₂` and commodity-restricted arcs.
 
 INSTANCE: a directed graph `G = (V, A)`, specified vertices `s₁ = s₂` and `t₁ = t₂`, a capacity
 `c(a) ∈ ℤ⁺` for each `a ∈ A`, requirements `R₁, R₂ ∈ ℤ⁺`, and, for some arcs, a restriction to

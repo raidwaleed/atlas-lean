@@ -12,4 +12,4 @@ The algebraic condition makes the projection well-defined. Its continuity says t
 
 ## In Mathlib
 
-- [Closed range of a continuous idempotent on a module whose additive group is topological and has closed points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Idempotent.lean#L101 "ContinuousLinearMap.IsIdempotentElem.isClosed_range")
+- [Closed range of a continuous idempotent on a module whose additive group is topological and has closed points](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/ContinuousLinearMap/Idempotent.lean#L104 "ContinuousLinearMap.IsIdempotentElem.isClosed_range")

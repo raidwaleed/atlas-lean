@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/additive-number-theory/additive-indecomposability-of-the-primes/not-eventually-prime-sumset-of-finite.md"}], "id": "af_7efb3d9bd2702072eab2d00b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Set.not_eventually_prime_sumset_of_finite"}}]}

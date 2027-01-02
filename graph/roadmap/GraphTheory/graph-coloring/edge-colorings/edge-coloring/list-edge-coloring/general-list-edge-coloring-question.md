@@ -12,7 +12,7 @@ The lists are on edges, not vertices. Parallel edges are distinct and must recei
 
 - [Edge-indexed multigraph](../../../../paths-cycles-connectivity/eulerian-circuits/edge-indexed-multigraph.md)
 - [Chromatic index of a loopless multigraph](../multigraph-chromatic-index.md)
-- [List chromatic index of a loopless multigraph](../multigraph-list-chromatic-index.md)
+- [List chromatic index of a loopless multigraph](../exists-list-chromatic-index.md)
 
 ## Remarks
 

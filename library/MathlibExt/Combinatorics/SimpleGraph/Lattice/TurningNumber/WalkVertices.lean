@@ -47,46 +47,22 @@ theorem pos_zero (d : Fin n → Fin 4) : pos d 0 = 0 := by
 theorem pos_succ (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (k : Fin n) :
     pos d (k + 1) = pos d k + stepOf (d k) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := Nat.exists_eq_succ_of_ne_zero (NeZero.ne n)
-  by_cases hk : k = Fin.last m
-  · have hzero : (k + 1 : Fin (m + 1)) = 0 := by
-      apply Fin.ext
-      rw [Fin.val_add_one, ite_eq_left hk]; rfl
-    have hfilter : (Finset.univ.filter (· < k)) = Finset.univ.erase k := by
-      apply Finset.ext
-      intro i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
-      constructor
-      · intro hi; exact ne_of_lt hi
-      · intro hne
-        have hik : i ≤ k := by rw [hk]; exact Fin.le_last i
-        exact lt_of_le_of_ne hik hne
-    rw [hzero, pos_zero]
-    have : pos d k = ∑ i ∈ Finset.univ.erase k, stepOf (d i) := by
-      rw [pos, hfilter]
-    rw [this, add_comm]
-    rw [Finset.add_sum_erase Finset.univ (fun i => stepOf (d i)) (Finset.mem_univ k)]
+  have hprefix : insert k (univ.filter (· < k)) = univ.filter (· ≤ k) := by
+    ext i
+    simp only [mem_insert, mem_filter, mem_univ, true_and]
+    exact le_iff_eq_or_lt.symm
+  conv_rhs =>
+    rw [pos, add_comm, ← sum_insert (f := fun i => stepOf (d i)) (by simp), hprefix]
+  cases k using Fin.lastCases with
+  | last =>
+    rw [Fin.last_add_one, pos_zero, filter_true_of_mem (fun i _ => Fin.le_last i)]
     exact hclosed.symm
-  · have hval : ((k + 1 : Fin (m + 1)) : ℕ) = k.val + 1 := by
-      rw [Fin.val_add_one, ite_eq_right hk]
-    have hfilter : (Finset.univ.filter (· < (k + 1))) = insert k (Finset.univ.filter (· < k)) := by
-      apply Finset.ext
-      intro i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
-      constructor
-      · intro hi
-        rw [Fin.lt_def, hval] at hi
-        rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | h
-        · exact Or.inr (Fin.lt_def.2 h)
-        · exact Or.inl (Fin.ext h)
-      · intro h
-        rw [Fin.lt_def, hval]
-        rcases h with heq | hlt
-        · rw [heq]; exact Nat.lt_succ_self _
-        · exact Nat.lt_succ_of_lt (Fin.lt_def.1 hlt)
-    have hnotmem : k ∉ Finset.univ.filter (· < k) := by
-      simp [Finset.mem_filter]
-    rw [pos, hfilter, Finset.sum_insert hnotmem, add_comm]
-    rfl
+  | cast i =>
+    rw [pos]
+    refine Finset.sum_congr (filter_congr ?_) (fun _ _ => rfl)
+    intro j _
+    rw [Fin.lt_def, Fin.le_def, Fin.val_add_one, ite_eq_right (ne_of_lt i.castSucc_lt_last),
+      Nat.lt_succ_iff]
 
 /-- Vertex recursion of a closed walk read backwards from vertex `M`. -/
 theorem pos_pred (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (M : Fin n) :
@@ -119,32 +95,22 @@ theorem lexmax_corner (d : Fin n → Fin 4)
       rw [hk, Prod.Lex.lt_iff]; rcases hs with rfl | rfl <;> simp
     exact absurd (hmax k (Finset.mem_univ k)) (not_le.2 hlt)
   have hout : d M = 2 ∨ d M = 3 := by
-    have hcases := stepOf_coords (d M)
-    by_contra hcon
-    rw [not_or] at hcon
-    rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · exact hnotabove (M + 1) (1, 0) (Or.inl rfl) (by rw [hsucc, hs])
-    · exact hnotabove (M + 1) (0, 1) (Or.inr rfl) (by rw [hsucc, hs])
-    · exact hcon.1 he
-    · exact hcon.2 he
+    rcases stepOf_coords (d M) with ⟨-, hs⟩ | ⟨-, hs⟩ | ⟨he, -⟩ | ⟨he, -⟩
+    · exact (hnotabove (M + 1) _ (Or.inl hs) hsucc).elim
+    · exact (hnotabove (M + 1) _ (Or.inr hs) hsucc).elim
+    · exact Or.inl he
+    · exact Or.inr he
   have hin : d (M - 1) = 0 ∨ d (M - 1) = 1 := by
-    have hcases := stepOf_coords (d (M - 1))
-    by_contra hcon
-    rw [not_or] at hcon
-    rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · exact hcon.1 he
-    · exact hcon.2 he
-    · exact hnotabove (M - 1) (1, 0) (Or.inl rfl) (by rw [hpred, hs]; ext <;> simp)
-    · exact hnotabove (M - 1) (0, 1) (Or.inr rfl) (by rw [hpred, hs]; ext <;> simp)
+    rcases stepOf_coords (d (M - 1)) with ⟨he, -⟩ | ⟨he, -⟩ | ⟨-, hs⟩ | ⟨-, hs⟩
+    · exact Or.inl he
+    · exact Or.inr he
+    · apply (hnotabove (M - 1) _ (Or.inl rfl)).elim
+      rw [hpred, hs]; ext <;> simp
+    · apply (hnotabove (M - 1) _ (Or.inr rfl)).elim
+      rw [hpred, hs]; ext <;> simp
   have hrf := hreflexfree (M - 1)
   rw [sub_add_cancel] at hrf
-  rcases hin with h0 | h1
-  · exfalso
-    rcases hout with h2 | h3
-    · rw [h0, h2] at hrf; rcases hrf with h | h <;> revert h <;> decide
-    · rw [h0, h3] at hrf; rcases hrf with h | h <;> revert h <;> decide
-  · rcases hout with h2 | h3
-    · exact ⟨h1, h2⟩
-    · exfalso; rw [h1, h3] at hrf; rcases hrf with h | h <;> revert h <;> decide
+  rcases hin with hi | hi <;> rcases hout with ho | ho <;>
+    rw [hi, ho] at hrf ⊢ <;> revert hrf <;> decide
 
 end StatMech.Onsager.NoDoubleWind

@@ -14,42 +14,38 @@ import all CSLibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJo
 
 namespace MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobs
 
-open BitstringEncoding
-
 example : mpmOpenShopTwoMachinesUnitChainsLateJobsDec ∈ Cslib.Complexity.NP :=
   mpmOpenShopTwoMachinesUnitChainsLateJobs_mem_NP
 
--- A job finishing exactly on its due date need not be listed as late.
-example : accepts (([[0]], [1], [], 0), 1, [0], [], [[0]], [[0]]) := by
-  simp [accepts, shape, stages, arcs, operations, each, cell, List.range_succ]
+-- A job finishing exactly on its due date is not late.
+example : Valid ([[0]], [1], [], 0) [[(0, 0)]] := by decide
 
--- Omitting a late job is not allowed, even with a spare unit of the budget.
-example : ¬ accepts (([[0]], [0], [], 1), 1, [0], [], [[0]], [[0]]) := by
-  simp [accepts, shape, stages, arcs, operations, each, cell, List.range_succ]
+-- A late job is counted against the budget.
+example : ¬ Valid ([[0]], [0], [], 0) [[(0, 0)]] := by decide
 
-example : accepts (([[0]], [0], [], 1), 1, [0], [0], [[0]], [[0]]) := by
-  simp [accepts, shape, stages, arcs, operations, each, cell, List.range_succ]
+example : Valid ([[0]], [0], [], 1) [[(0, 0)]] := by decide
 
--- Repeating an index cannot hide a collision on the second job.
-example : ¬ shape ([[0]], [1, 1], [], 0) (2, [0, 0], [], [[0], [0]], [[0], [0]]) := by
-  simp [shape, List.range_succ]
+-- Two jobs with the same due date cannot share a slot of one machine; each position is checked.
+example : ¬ Valid ([[0]], [1, 1], [], 0) [[(0, 0)], [(0, 0)]] := by decide
 
 -- The two jobs can run simultaneously on distinct machines, unless linked by precedence.
-example : operations ([[0, 1]], [1, 1], [], 0) [0, 1] [] [[0], [0]] [[0], [1]] := by
-  simp [operations, each, cell]
+example : Valid ([[0, 1]], [1, 1], [], 0) [[(0, 0)], [(0, 1)]] := by decide
 
-example : ¬ operations ([[0, 1]], [1, 1], [(0, 1)], 0) [0, 1] [] [[0], [0]] [[0], [1]] := by
-  simp [operations, each, cell]
+example : ¬ Valid ([[0, 1]], [1, 1], [(0, 1)], 0) [[(0, 0)], [(0, 1)]] := by decide
 
--- Duplicate arcs and duplicate machine sets are detected by position, not by value.
-example : ¬ arcs [0, 1] [1, 2] [(0, 1), (0, 1)] := by
-  simp [arcs, each]
+-- Duplicate arcs and duplicate machine sets are rejected.
+example : Valid ([[0]], [1, 2], [(0, 1)], 0) [[(0, 0)], [(1, 0)]] := by decide
 
-example : ¬ stages [0, 1] [[0, 1], [1, 0, 1]] := by
-  simp [stages, each]
+example : ¬ Valid ([[0]], [1, 2], [(0, 1), (0, 1)], 0) [[(0, 0)], [(1, 0)]] := by decide
 
-example (x : List Bool) : verify (x, [true]) = false := by
-  have h : bitDecode (α := Cert) [true] = none := by decide
-  simp [verify, h]
+example : Valid ([[0, 1], [1]], [2], [], 0) [[(0, 0), (1, 1)]] := by decide
+
+example : ¬ Valid ([[0, 1], [1, 0, 1]], [2], [], 0) [[(0, 0), (1, 1)]] := by decide
+
+-- Two operations of one job cannot run at the same time, even on distinct machines.
+example : ¬ Valid ([[0, 1], [1]], [2], [], 0) [[(0, 0), (0, 1)]] := by decide
+
+-- Absent entries are read as start time zero on machine zero.
+example : Valid ([[0]], [1], [], 0) [] := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopTwoMachinesUnitChainsLateJobs

@@ -21,6 +21,6 @@ Source: Mathlib, [signed weights before normalisation](https://github.com/leanpr
 
 ## In Mathlib
 
-- [The empty sign set selects the insphere](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L357 "Affine.Simplex.insphere")
-- [Centre of the sphere for a given sign set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L368 "Affine.Simplex.excenter")
-- [Radius of the sphere for a given sign set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L413 "Affine.Simplex.exradius")
+- [The empty sign set selects the insphere](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L350 "Affine.Simplex.insphere")
+- [Centre of the sphere for a given sign set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L361 "Affine.Simplex.excenter")
+- [Radius of the sphere for a given sign set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Incenter/Basic.lean#L406 "Affine.Simplex.exradius")

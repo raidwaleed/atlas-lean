@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/classical-dataflow-analyses/definitions-reaching-a-point-of-a-program.md"}], "id": "af_0887dcaf31453aead7c4cf87", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.ReachingDefinitions.Reaches"}}]}

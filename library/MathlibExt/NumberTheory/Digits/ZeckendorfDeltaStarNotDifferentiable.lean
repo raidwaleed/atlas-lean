@@ -417,7 +417,7 @@ public theorem not_differentiableAt_zeckendorfDeltaStar {L L' : List ℕ}
     simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hb.le hb').const_mul K
   have hratio : ∀ᶠ n in atTop, C * (2 * K) * (Q' 0 / Q 0) ^ n < Q 0 := by
     have h := (tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hb.le ha.le)
-      ((div_lt_one ha).mpr (first_weight_lt hp hQ hQ'))).const_mul (C * (2 * K))
+      ((div_lt_one ha).mpr (hp.first_weight_lt hQ hQ'))).const_mul (C * (2 * K))
     rw [mul_zero] at h
     exact h.eventually (gt_mem_nhds ha)
   obtain ⟨N, hN⟩ := eventually_atTop.mp ((((htend 0 zero_le_one).eventually hC.bound).and

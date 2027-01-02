@@ -184,50 +184,6 @@ private theorem product_bound_iff_multiplier_bound {n : ℕ}
   rw [MvPolynomial.totalDegree_mul_of_isDomain ha hq]
   simp [ha, hq]
 
-private theorem inequality_agrees (n k : ℕ) (P : Finset (MvPolynomial (Fin n) Real))
-    (d : ℕ) (p s : MvPolynomial (Fin n) Real) (c : Real)
-    (a q : Fin k → MvPolynomial (Fin n) Real) :
-    Cslib.Logic.SoS.InequalityDerivation P d p c s a q ↔
-      MultiplierBoundDerivation P d p c s a q := by
-  rw [Cslib.Logic.SoS.inequalityDerivation_iff]
-  unfold MultiplierBoundDerivation IsSOSBounded
-  simp only [neg_sub]
-  constructor
-  · rintro ⟨⟨hs, hd⟩, h, heq⟩
-    refine ⟨⟨hs, hd⟩, fun i => ⟨(h i).1, (h i).2.1, ?_⟩, heq⟩
-    exact (product_bound_iff_multiplier_bound (a i) (q i) d).mp (h i).2.2
-  · rintro ⟨⟨hs, hd⟩, h, heq⟩
-    refine ⟨⟨hs, hd⟩, fun i => ⟨(h i).1, (h i).2.1, ?_⟩, heq⟩
-    exact (product_bound_iff_multiplier_bound (a i) (q i) d).mpr (h i).2.2
-
-private theorem mixed_agrees (n k m : ℕ) (P : Finset (MvPolynomial (Fin n) Real))
-    (f : Fin m → MvPolynomial (Fin n) Real) (d : ℕ)
-    (p s : MvPolynomial (Fin n) Real) (c : Real)
-    (a q : Fin k → MvPolynomial (Fin n) Real)
-    (g : Fin m → MvPolynomial (Fin n) Real)
-    (h : Fin n → MvPolynomial (Fin n) Real) :
-    Cslib.Logic.SoS.MixedDerivation P f d p c s a q g h ↔
-      MultiplierBoundMixedDerivation P f d p c s a q g h := by
-  rw [Cslib.Logic.SoS.mixedDerivation_iff]
-  unfold MultiplierBoundMixedDerivation IsSOSBounded
-  constructor
-  · rintro ⟨⟨hs, hd⟩, ha, hg, hh, heq⟩
-    refine ⟨⟨hs, hd⟩, fun i => ⟨(ha i).1, (ha i).2.1, ?_⟩, hg, hh, heq⟩
-    exact (product_bound_iff_multiplier_bound _ _ _).mp (ha i).2.2
-  · rintro ⟨⟨hs, hd⟩, ha, hg, hh, heq⟩
-    refine ⟨⟨hs, hd⟩, fun i => ⟨(ha i).1, (ha i).2.1, ?_⟩, hg, hh, heq⟩
-    exact (product_bound_iff_multiplier_bound _ _ _).mpr (ha i).2.2
-
-private theorem refutation_agrees (n k : ℕ) (P : Finset (MvPolynomial (Fin n) Real))
-    (d : ℕ) (s : MvPolynomial (Fin n) Real)
-    (a q : Fin k → MvPolynomial (Fin n) Real) :
-    Cslib.Logic.SoS.InequalityRefutation P d s a q ↔
-      MultiplierBoundRefutation P d s a q := by
-  rw [MultiplierBoundRefutation, ← inequality_agrees,
-    Cslib.Logic.SoS.inequalityRefutation_iff,
-    Cslib.Logic.SoS.inequalityDerivation_iff]
-  simp only [map_zero, sub_zero]
-
 /-- **Multiplier-bound and product-bound SoS certificates agree.**
 The page's SoS certificate model holds: the multiplier-bound inequality, refutation and mixed forms
 agree with the proved product-bound model, with the page's degree, monomial-size, split-multiplier
@@ -238,11 +194,17 @@ them (ECCC TR19-106, revision 3, 2020 numbering), https://doi.org/10.1561/040000
 Section 2.2, identity (3), https://doi.org/10.4230/LIPIcs.STACS.2018.11. -/
 public theorem sosCertificateModel_holds : sosCertificateModel := by
   unfold sosCertificateModel
-  refine ⟨fun n k P d p s c a q => inequality_agrees n k P d p s c a q, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro n k P d s a q
-    exact refutation_agrees n k P d s a q
-  · intro n k m P f d p s c a q g h
-    exact mixed_agrees n k m P f d p s c a q g h
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intros
+    simp only [Cslib.Logic.SoS.inequalityDerivation_iff, MultiplierBoundDerivation,
+      IsSOSBounded, neg_sub, product_bound_iff_multiplier_bound]
+  · intros
+    simp only [Cslib.Logic.SoS.inequalityRefutation_iff, MultiplierBoundRefutation,
+      MultiplierBoundDerivation, IsSOSBounded, neg_sub, map_zero, sub_zero,
+      product_bound_iff_multiplier_bound]
+  · intros
+    simp only [Cslib.Logic.SoS.mixedDerivation_iff, MultiplierBoundMixedDerivation,
+      IsSOSBounded, product_bound_iff_multiplier_bound]
   · intro n k s t d
     exact Cslib.Logic.SoS.degree_le_iff
   · intro n k P d s a q h
@@ -253,11 +215,7 @@ public theorem sosCertificateModel_holds : sosCertificateModel := by
     exact Cslib.Logic.SoS.totalDegree_split_multiplier_le hf hsPos hsNeg hdPos hdNeg
   · refine ⟨MvPolynomial.totalDegree_X (0 : Fin 2), ?_, ?_⟩
     · rw [MvPolynomial.totalDegree_X (0 : Fin 2)]
-    · have h1 : (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) Real) ≠ 0 :=
-        MvPolynomial.X_ne_zero (1 : Fin 2)
-      have h0 : (MvPolynomial.X (0 : Fin 2) : MvPolynomial (Fin 2) Real) ≠ 0 :=
-        MvPolynomial.X_ne_zero (0 : Fin 2)
-      rw [MvPolynomial.totalDegree_mul_of_isDomain h1 h0, MvPolynomial.totalDegree_X,
-        MvPolynomial.totalDegree_X]
+    · rw [MvPolynomial.totalDegree_mul_of_isDomain (MvPolynomial.X_ne_zero _)
+        (MvPolynomial.X_ne_zero _), MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_X]
 
 end MathlibExt.Logic.SumsOfSquaresProofSystemWanted

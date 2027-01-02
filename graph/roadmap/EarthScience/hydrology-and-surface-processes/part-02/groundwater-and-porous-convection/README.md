@@ -6,3 +6,4 @@ Exact results for unconfined seepage, transient flow to a pumped well, and the o
 - [Dupuit–Boussinesq equation for a moving water table](dupuit-boussinesq-water-table-equation.md)
 - [Theis Confined-Aquifer Similarity Solution](theis-confined-aquifer-similarity-solution.md)
 - [Horton–Rogers–Lapwood Porous Convection Threshold](horton-rogers-lapwood-porous-convection.md)
+- [Energy method for the nonlinear stability of a porous layer heated from below](energy-method-for-a-porous-layer-heated-from-below.md)

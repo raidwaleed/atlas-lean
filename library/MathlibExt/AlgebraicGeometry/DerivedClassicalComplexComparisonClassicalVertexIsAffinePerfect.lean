@@ -447,8 +447,9 @@ private theorem exists_retract_cellModule
     ∃ P : FiniteCellDG (coefficientCategory N (ordinaryAlgebras.obj A)),
       Nonempty (Retract (Q.obj (V.functor.obj M)) (Q.obj (V.functor.obj (cellModule P)))) := by
   obtain ⟨P, i, r, h⟩ := hM
-  let G := Localization.Construction.lift _ (isInvertedBy_realization V)
-  exact ⟨P, ⟨(⟨i, r, h⟩ : Retract _ _).map G⟩⟩
+  let e := Localization.fac _ (isInvertedBy_realization V) (moduleQ fun y => canonicalEvaluation y)
+  exact ⟨P, ⟨((Retract.ofIso (e.app M).symm).trans ((⟨i, r, h⟩ : Retract _ _).map _)).trans
+    (Retract.ofIso (e.app (cellModule P)))⟩⟩
 
 variable (P : FiniteCellDG (coefficientCategory N (ordinaryAlgebras.obj A)))
 

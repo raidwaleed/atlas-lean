@@ -11,7 +11,6 @@ module
 public import CSLibExt.Coding.LinearCode
 public import MathlibExt.Probability.BernoulliProductTail
 public import Mathlib.Algebra.BigOperators.Expect
-import Mathlib.GroupTheory.Coset.Basic
 import Mathlib.Tactic
 
 /-!
@@ -127,23 +126,15 @@ private theorem fail_iff (H : Matrix (Fin h) (Fin n) F) (b : Fin n → Bool) {c 
 private theorem killed (x : Fin n → F) (hx : x ≠ 0) (h : ℕ) :
     ((univ.filter (fun H : Matrix (Fin h) (Fin n) F ↦ syndrome H x = 0)).card : ℝ) /
       Fintype.card (Matrix (Fin h) (Fin n) F) = 1 / (Fintype.card F : ℝ) ^ h := by
-  classical
   let L : Matrix (Fin h) (Fin n) F →+ (Fin h → F) :=
     { toFun := fun H ↦ H *ᵥ x, map_zero' := zero_mulVec _, map_add' := fun A B ↦ add_mulVec A B x }
-  have onto : Function.Surjective L := by
-    obtain ⟨j,hj⟩ := Function.ne_iff.mp hx
-    change x j ≠ 0 at hj
-    exact fun y ↦ ⟨vecMulVec y (Pi.single j (x j)⁻¹), by
-      simp [L, vecMulVec_mulVec, single_dotProduct, hj]⟩
-  let k := Fintype.card L.ker
-  have fib (y : Fin h → F) : Fintype.card {H // L H = y} = k :=
-    Fintype.card_congr (AddMonoidHom.fiberEquivKerOfSurjective onto y)
-  have total : Fintype.card (Matrix (Fin h) (Fin n) F) = Fintype.card F ^ h * k := by
-    rw [← Fintype.card_congr (Equiv.sigmaFiberEquiv L), Fintype.card_sigma]; simp [fib]
-  change ((univ.filter fun H ↦ L H = 0).card : ℝ) / _ = _
-  rw [← Fintype.card_subtype, fib, total]; push_cast
-  have hk : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Fintype.card_ne_zero (α := L.ker))
-  field_simp
+  obtain ⟨j, hj⟩ := Function.ne_iff.mp hx
+  change x j ≠ 0 at hj
+  have onto : Function.Surjective L := fun y ↦ ⟨vecMulVec y (Pi.single j (x j)⁻¹), by
+    simp [L, vecMulVec_mulVec, single_dotProduct, hj]⟩
+  rw [← Fintype.card_subtype, div_eq_div_iff (by positivity) (by positivity), one_mul]
+  norm_cast
+  simpa [Nat.card_eq_fintype_card] using! AddSubgroup.card_ker_mul_card_of_surjective onto
 
 /-- **Uniform check-matrix failure bound for one mask.** Fix $s$ erased positions $S$ of a
 length-$n$ word over a finite field of order $q$. For uniform $h\times n$ check matrices, the

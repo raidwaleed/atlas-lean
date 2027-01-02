@@ -14,22 +14,28 @@ Because $E_F$ is not generally additive—its additivity is equivalent to additi
 
 ## Expansion
 
-This is an asymptotic operational identity; a complete proof decomposes into the following planned leaves:
+This is an asymptotic operational identity. Its proof has three parts.
 
-- **Asymptotic continuity of entanglement of formation:** Prove Nielsen's / Winter's tight continuity bound $|E_F(\rho) - E_F(\sigma)| \le \sqrt{\varepsilon} \log_2 \min(d_A, d_B) + (1 + \sqrt{\varepsilon}) h_2(\frac{\sqrt{\varepsilon}}{1 + \sqrt{\varepsilon}})$ (Winter 2016, Corollary 4) using Uhlmann's theorem and Alicki–Fannes–Winter.
-- **Direct dilution protocol ($E_C(\rho) \le E_F^\infty(\rho)$):** Given an optimal pure-state decomposition $\rho^{\otimes k} = \sum_j p_j |\psi_j\rangle\langle\psi_j|$, sample typical sequences of indices $j^m$ and apply pure-state BBPS dilution conditionally on each index sequence to prepare $\rho^{\otimes k m}$ at ebit rate $\frac{1}{k} E_F(\rho^{\otimes k}) + o(1)$.
-- **Converse ($E_C(\rho) \ge E_F^\infty(\rho)$):** Combine LOCC monotonicity of $E_F$ ($E_F(\Gamma_n(\Phi_{K_n})) \le \log_2 K_n$) with asymptotic continuity of $E_F$ on $\Gamma_n(\Phi_{K_n}) \approx \rho^{\otimes n}$ to conclude $\lim_{n \to \infty} \frac{1}{n} E_F(\rho^{\otimes n}) \le R$.
+- **Asymptotic continuity of entanglement of formation:** Let $\rho,\sigma$ be density operators on $\mathcal{H}_A \otimes \mathcal{H}_B$, let $d = \min(d_A, d_B)$ be the smaller of the two dimensions and let $h_2$ be the binary entropy in bits. If $\frac{1}{2}\|\rho - \sigma\|_1 \le t \le 1$ and $u = \sqrt{t(2 - t)}$, then $|E_F(\rho) - E_F(\sigma)| \le u \log_2 d + (1 + u)\, h_2(\frac{u}{1 + u})$ (Winter 2016, Corollary 4). In particular, $\|\rho - \sigma\|_1 \le \varepsilon \le 1$ implies $|E_F(\rho) - E_F(\sigma)| \le \sqrt{\varepsilon} \log_2 d + (1 + \sqrt{\varepsilon}) h_2(\frac{\sqrt{\varepsilon}}{1 + \sqrt{\varepsilon}})$: here $t = \varepsilon/2$, so $u \le \sqrt{\varepsilon}$, and the bound increases with $u$. For the proof, Uhlmann's theorem gives purifications of $\rho$ and $\sigma$ with overlap at least $1 - t$, hence at trace distance at most $u$. A measurement of the purifying system turns the purification of $\sigma$ into an optimal decomposition of $\sigma$, and the purification of $\rho$ into some decomposition of $\rho$. The two resulting states are classical on the register of outcomes, and the classical-register case of the Alicki–Fannes–Winter bound compares their conditional entropies.
+- **Direct dilution protocol ($E_C(\rho) \le E_F^\infty(\rho)$):** For every $k \ge 1$ there is an optimal finite pure-state decomposition $\rho^{\otimes k} = \sum_j p_j |\psi_j\rangle\langle\psi_j|$. Sample typical sequences of indices $j^m$ and apply pure-state BBPS dilution conditionally on each index sequence, with one common supply of ebits, to prepare $\rho^{\otimes k m}$ at ebit rate $\frac{1}{k} E_F(\rho^{\otimes k}) + o(1)$ per copy of $\rho$. In terms of the cost this is $k E_C(\rho) = E_C(\rho^{\otimes k}) \le E_F(\rho^{\otimes k})$; let $k \to \infty$. The steps are on the page [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md).
+- **Converse ($E_C(\rho) \ge E_F^\infty(\rho)$):** Let $R$ be an achievable rate, with LOCC channels $\Gamma_n$ and $K_n = 2^{\lceil Rn \rceil}$ such that $\frac{1}{2}\|\Gamma_n(\Phi_{K_n}) - \rho^{\otimes n}\|_1 \to 0$. Combine LOCC monotonicity of $E_F$ ($E_F(\Gamma_n(\Phi_{K_n})) \le \log_2 K_n$) with asymptotic continuity of $E_F$ on $\Gamma_n(\Phi_{K_n}) \approx \rho^{\otimes n}$, where the smaller dimension is $d^n$, to conclude $\lim_{n \to \infty} \frac{1}{n} E_F(\rho^{\otimes n}) \le R$. This holds for every achievable $R$, so $E_F^\infty(\rho) \le E_C(\rho)$. The page [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md) argues in the same way with Nielsen's estimate for small distances, which is also enough.
 
 ## Depends on
 
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
+- [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Proof depends on
 
 - [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
 - [Entanglement monotones, LOCC monotonicity and asymptotic continuity](entanglement-monotones-and-locc-monotonicity.md)
 - [Alicki–Fannes–Winter tight continuity bound for conditional entropy](../entropic-inequalities-and-recovery/alicki-fannes-winter-continuity-bound.md)
+- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md)
+- [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md)
+- [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md)
+- [Uhlmann's theorem](../../quantum-states-distances-and-entropy/uhlmann-s-theorem.md)
 
 ## Sources
 

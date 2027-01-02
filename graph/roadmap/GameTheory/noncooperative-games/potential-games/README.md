@@ -2,6 +2,9 @@
 
 A game has an exact potential when one function on strategy profiles tracks every player's unilateral change of cost. Its minimisers are pure Nash equilibria and improvement paths are finite. Rosenthal's theorem makes every congestion game a potential game, and in fair cost-sharing network design the potential sandwiches the network cost within a factor $H(k)$, so the price of stability is at most $H(k)$. Improvement paths in exact potential games are listed here too. For finitely many players with finite nonempty strategy sets, the minimiser and improvement-path results are also stated in their finite-game form.
 
+Mathematics Subject Classification (MSC2020): 91A14.
+
+- [Pure equilibria, shared resource costs and exact potentials in games: core results](pure-equilibria-shared-resource-core-results.md)
 - [Pure Nash equilibrium](is-pure-nash.md)
 - [Exact potential](is-exact-potential.md)
 - [Improving move](improving-move.md)

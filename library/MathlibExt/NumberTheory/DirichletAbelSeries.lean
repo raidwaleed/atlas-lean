@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.LSeries.DirichletContinuation
+import Mathlib.Analysis.Analytic.Uniqueness
 import MathlibExt.NumberTheory.LSeries.AbelContinuation
 import Mathlib.NumberTheory.DirichletCharacter.Bounds
 import Mathlib.Analysis.Complex.Convex

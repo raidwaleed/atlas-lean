@@ -12,5 +12,5 @@ Changing representatives multiplies each local maximum by the absolute value of 
 
 ## In Mathlib
 
-- [`Height.mulHeight_smul_eq_mulHeight`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Basic.lean#L331 "Height.mulHeight_smul_eq_mulHeight") — invariance of tuple height under nonzero scaling.
-- [`Height.mulHeight_eval_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/MvPolynomial.lean#L299 "Height.mulHeight_eval_le") — an upper bound after evaluation of homogeneous polynomials.
+- [`Height.mulHeight_smul_eq_mulHeight`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Height/Basic.lean#L335 "Height.mulHeight_smul_eq_mulHeight") — invariance of tuple height under nonzero scaling.
+- [`Height.mulHeight_eval_le`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Height/MvPolynomial.lean#L303 "Height.mulHeight_eval_le") — an upper bound after evaluation of homogeneous polynomials.

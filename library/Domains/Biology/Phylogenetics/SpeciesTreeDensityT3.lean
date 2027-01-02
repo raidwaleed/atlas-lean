@@ -443,9 +443,7 @@ singularities and boundaries", arXiv (2018). Examples (Models T1 and T3), Sectio
 Proposition 4.2. <https://doi.org/10.48550/arXiv.1806.08458> (not read; unverified) -/
 theorem t3_hasLaw {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {P : Measure Ω} {Q : Measure Ω'} [IsProbabilityMeasure Q]
-    (_hP : IsProbabilityMeasure P)
     {n : ℕ} {t : ℝ} (ht : 0 ≤ t) {X : Fin n → Ω → Fin 3}
-    (_hX : ∀ i, Measurable (X i)) (_hInd : iIndepFun X P)
     (hp : ∀ i j, P.real {ω | X i ω = j} =
       geneTreeProb (triple t) (· = tripleTree (![{0, 1}, {0, 2}, {1, 2}] j)))
     {Z Y : Ω' → ℝ} (hZ : HasLaw Z (gaussianReal 0 1) Q)

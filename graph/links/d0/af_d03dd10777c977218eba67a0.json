@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/nonlinear-controllability-and-stabilisation/attainable-turning-rates-of-a-car-like-robot.md"}], "id": "af_d03dd10777c977218eba67a0", "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.CarLike.exists_steering_iff"}}]}

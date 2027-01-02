@@ -2,6 +2,9 @@
 
 Properties of morphisms and of objects and their stability under composition, base change and limits: special epimorphisms, subobjects and subfunctors, generators and separators, lifting properties, weak factorization systems and the small object argument, and closure of classes of objects under limits, colimits and extensions.
 
+Mathematics Subject Classification (MSC2020): 18A20.
+
+- [Monomorphisms, epimorphisms and other classes of morphisms: core results](monomorphisms-epimorphisms-core-results.md)
 - [Curriculum guide](curriculum/README.md)
 - [Lifting properties and weak factorization systems](lifting-properties-and-factorization-systems/README.md)
 - [Cell complexes and the small object argument](cell-complexes-and-small-object-argument/README.md)
@@ -25,3 +28,4 @@ Properties of morphisms and of objects and their stability under composition, ba
 - [Small classes of objects](small-classes-of-objects/README.md)
 - [Kernel objects of a morphism class](kernel-objects-of-a-morphism-class/README.md)
 - [Object properties at suprema of subobjects](object-properties-at-suprema-of-subobjects/README.md)
+- [Isomorphism in a category: a morphism f: c → d with a morphism g: d → c such that g f = 1_c and f g = 1_d](../categories-and-functors/isomorphisms-equivalences-and-transport/isomorphisms-between-objects/statement.md)

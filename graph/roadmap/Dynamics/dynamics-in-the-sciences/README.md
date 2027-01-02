@@ -5,7 +5,7 @@ Models and theorems by which dynamical systems serve other fields: mechanics, fl
 Mathematics Subject Classification (MSC2020): class 37N.
 
 - [Periodic pendulum motion and chaotic orbits in the three-body problem](dynamics-in-mechanics/README.md)
-- [Dynamics of fluid flows, oceans and the atmosphere](dynamics-of-fluids-and-climate/README.md)
+- [Point vortices, mixing and low-order models of convection and climate](dynamics-of-fluids-and-climate/README.md)
 - [Buckling, flutter and stick-slip oscillations of mechanical structures](dynamics-of-solids/README.md)
 - [Laser thresholds, black hole geodesics and the kicked quantum rotor](dynamics-in-physics/README.md)
 - [Dynamics of populations, epidemics and neurons](dynamics-in-biology/README.md)

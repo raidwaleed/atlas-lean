@@ -2,13 +2,7 @@
 
 Let $K$ be a field and let $A$ be a $2\times2$ matrix over $K$ with $A_{11}+A_{22}=0$. If $A$ is not a multiple of the $2\times2$ identity matrix, then there is an invertible $2\times2$ matrix $S$ over $K$ such that both diagonal entries of $S^{-1}AS$ vanish.
 
-## Depends on
-
-- [Field](../../../rings-and-fields/field.md)
-
-## Proof depends on
-
-None.
+In the prescribed-diagonal theorem, this is the case $d=(0,0)$ with $P=S^{-1}$ in $PAP^{-1}$.
 
 ## Sources
 

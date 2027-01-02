@@ -113,25 +113,14 @@ private theorem evalMod_evalBDeRhamPlus {x : 𝔸ₚ} (hx : x ∈ 𝕀) (f : �
 
 private theorem evalMod_natCast_pow (m k : ℕ) :
     evalMod p m ((p : 𝔹⁺) ^ k) = Ideal.Quotient.mk (𝕀 ^ m) ((p : 𝔸ₚ) ^ k) := by
-  rw [map_pow, map_pow]
-  exact congrArg (· ^ k)
-    ((map_natCast (evalMod p m) p).trans (map_natCast (Ideal.Quotient.mk (𝕀 ^ m)) p).symm)
+  simp only [map_pow, map_natCast]
 
 /-- `p^m (A (ξ/p)^i) = A ξ^i p^(m - i)` in `W(𝓞_ℂ_[p]♭)[1/p]` for `i ≤ m`. -/
 private theorem natCast_pow_mul_xiDivP_pow {m i : ℕ} (hi : i ≤ m) (A : 𝔸ₚ) :
     (p : 𝔸ₚ) ^ m * (A * xiDivP p ^ i) =
       A * algebraMap 𝔸 𝔸ₚ (xi p) ^ i * (p : 𝔸ₚ) ^ (m - i) := by
-  obtain ⟨q, hq⟩ : ∃ q, algebraMap ℚ_[p] 𝔸ₚ (p : ℚ_[p])⁻¹ = q := ⟨_, rfl⟩
-  obtain ⟨Ξ, hΞ⟩ : ∃ Ξ, algebraMap 𝔸 𝔸ₚ (xi p) = Ξ := ⟨_, rfl⟩
-  have hpq : ((p : 𝔸ₚ) * q) ^ i = 1 := by
-    rw [← hq, natCast_mul_algebraMap_inv p hp.out.ne_zero, one_pow]
-  have hxi : xiDivP p = Ξ * q := by
-    rw [← hq, ← hΞ]
-    rfl
-  have hm : (p : 𝔸ₚ) ^ m = (p : 𝔸ₚ) ^ (m - i) * (p : 𝔸ₚ) ^ i := by
-    rw [← pow_add, Nat.sub_add_cancel hi]
-  rw [hxi, hΞ]
-  linear_combination (A * Ξ ^ i * q ^ i) * hm + (A * Ξ ^ i * (p : 𝔸ₚ) ^ (m - i)) * hpq
+  rw [← natCast_mul_xiDivP, mul_pow, mul_left_comm, mul_assoc A,
+    mul_right_comm ((p : 𝔸ₚ) ^ i), ← pow_add, Nat.add_sub_cancel' hi]
 
 /-- Modulo `(ker θ)^m`, `p^m` times an element of `A_max` is the image of an element of
 `W(𝓞_ℂ_[p]♭)`. -/
@@ -183,9 +172,8 @@ theorem eq_zero_of_forall_eq_pow_mul_mem_aMax (x : 𝔹⁺)
 
 private theorem untiltRoot_add_pow (x : PreTilt 𝓞_ℂ_[p] p) (j m : ℕ) :
     x.untiltRoot (m + j) ^ p ^ m = x.untiltRoot j := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [Nat.add_right_comm, pow_succ', pow_mul, PreTilt.untiltRoot_succ_pow, ih]
+  rw [PreTilt.untiltRoot, Function.iterate_add_apply]
+  exact PreTilt.untilt_iterate_frobeniusEquiv_symm_pow _ m
 
 private theorem untiltRoot_mul (x y : PreTilt 𝓞_ℂ_[p] p) (n : ℕ) :
     (x * y).untiltRoot n = x.untiltRoot n * y.untiltRoot n := by
@@ -260,34 +248,18 @@ private theorem exists_logTeichmuller_eq_add {ε₀ : PreTilt 𝓞_ℂ_[p] p} (h
 /-- Natural numbers `b k` with `b (k + 1) ≡ b k` modulo `p ^ k` converge in `ℤ_p`. -/
 private theorem exists_sub_mem_span_pow (b : ℕ → ℕ) (hb : ∀ k, b (k + 1) ≡ b k [MOD p ^ k]) :
     ∃ a : ℤ_[p], ∀ k, a - (b k : ℤ_[p]) ∈ span {(p : ℤ_[p]) ^ k} := by
-  have hmem : ∀ k m, k ≤ m → (b m : ℤ_[p]) - (b k : ℤ_[p]) ∈ span {(p : ℤ_[p]) ^ k} := by
-    intro k m hkm
-    have hmod : b m ≡ b k [MOD p ^ k] := by
-      induction m, hkm using Nat.le_induction with
-      | base => rfl
-      | succ m hkm ih => exact ((hb m).of_dvd (pow_dvd_pow p hkm)).trans ih
-    obtain ⟨c, hc⟩ := Nat.modEq_iff_dvd.mp hmod
-    refine Ideal.mem_span_singleton'.mpr ⟨-(c : ℤ_[p]), ?_⟩
-    have := congrArg (fun z : ℤ => (z : ℤ_[p])) hc
-    push_cast at this
-    linear_combination this
-  have hp1 : (1 : ℝ) < p := by exact_mod_cast hp.out.one_lt
-  have hcs : CauchySeq (fun k => (b k : ℤ_[p])) := by
-    rw [Metric.cauchySeq_iff']
-    intro r hr
-    obtain ⟨N, hN⟩ := exists_pow_lt_of_lt_one hr (inv_lt_one_of_one_lt₀ hp1)
-    refine ⟨N, fun n hn => ?_⟩
-    rw [dist_eq_norm]
-    calc ‖(b n : ℤ_[p]) - b N‖ ≤ (p : ℝ) ^ (-(N : ℤ)) :=
-          (PadicInt.norm_le_pow_iff_mem_span_pow _ _).mpr (hmem N n hn)
-      _ = (p : ℝ)⁻¹ ^ N := by rw [zpow_neg, zpow_natCast, inv_pow]
-      _ < r := hN
-  obtain ⟨a, ha⟩ := cauchySeq_tendsto_of_complete hcs
+  have hc : AdicCompletion.IsAdicCauchy (IsLocalRing.maximalIdeal ℤ_[p]) ℤ_[p]
+      (fun k => (b k : ℤ_[p])) := by
+    rw [AdicCompletion.isAdicCauchy_iff]
+    intro k
+    rw [SModEq.sub_mem, Ideal.smul_eq_mul, Ideal.mul_top, PadicInt.maximalIdeal_eq_span_p,
+      Ideal.span_singleton_pow, ← PadicInt.ker_toZModPow, RingHom.mem_ker, map_sub,
+      map_natCast, map_natCast, sub_eq_zero, ZMod.natCast_eq_natCast_iff]
+    exact (hb k).symm
+  obtain ⟨a, ha⟩ := IsPrecomplete.prec inferInstance hc
   refine ⟨a, fun k => ?_⟩
-  rw [← PadicInt.norm_le_pow_iff_mem_span_pow]
-  exact le_of_tendsto (ha.sub_const (b k : ℤ_[p])).norm
-    (Filter.eventually_atTop.mpr ⟨k, fun m hm =>
-      (PadicInt.norm_le_pow_iff_mem_span_pow _ _).mpr (hmem k m hm)⟩)
+  simpa only [SModEq.sub_mem, Ideal.smul_eq_mul, Ideal.mul_top, PadicInt.maximalIdeal_eq_span_p,
+    Ideal.span_singleton_pow] using (ha k).symm
 
 /-- The image in `B_dR^+` of an element of `ℤ_p` lies in `A_max`. -/
 private theorem algebraMap_padicInt_mem_aMax (c : ℤ_[p]) :
@@ -309,10 +281,8 @@ theorem exists_logTeichmuller_eq_mul {ε₀ : PreTilt 𝓞_ℂ_[p] p} (h₀ : ε
   have hcompat : ∀ k, b (k + 1) ≡ b k [MOD p ^ k] := by
     intro k
     have hP := isPrimitiveRoot_untiltRoot p h₀ hgen k
-    have hfin : IsOfFinOrder (ε₀.untiltRoot k) :=
-      isOfFinOrder_iff_pow_eq_one.mpr ⟨p ^ k, pow_pos hp.out.pos k, hP.pow_eq_one⟩
     rw [hP.eq_orderOf]
-    apply hfin.pow_eq_pow_iff_modEq.mp
+    apply (hP.isOfFinOrder (pow_ne_zero _ hp.out.ne_zero)).pow_eq_pow_iff_modEq.mp
     rw [hb k, ← PreTilt.untiltRoot_succ_pow ε k, ← hb (k + 1),
       ← PreTilt.untiltRoot_succ_pow ε₀ k, ← pow_mul, ← pow_mul, mul_comm]
   obtain ⟨a, ha⟩ := exists_sub_mem_span_pow p b hcompat

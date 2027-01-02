@@ -9,10 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.CubeNim
-import all MathlibExt.Combinatorics.CubeNim
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.FinCases
 
 /-!
 # Misère vertex Nim on a cube
@@ -28,7 +26,7 @@ vertex. The theorem `cubeVertexNim_misere_pPositions` gives the list of cases fo
 * Balaji R. Kadam and A. J. Shaiju, *Variations of the Nim Game Played on a Cube*,
   INTEGERS 25 (2025), Article G2, pp. 1–14, Theorem 6 (pp. 7–8) and Theorem 2 (pp. 4–5).
 * `MathlibExt.Combinatorics.CubeNim`: the normal-play balancing and exclusion properties from
-  `cubeVertexNim_pPositions`, and its helper `cubeVertexNim_pPositions.eq_opposite`, are reused.
+  `cubeVertexNim_pPositions` are reused.
 * `MathlibExt.Combinatorics.MisereCubeRotationNim`: the outcome induction follows the structure
   of `cubeRotationNim_misere_pPositions.classification`.
 -/
@@ -43,13 +41,6 @@ private def Balanced (p : Position) : Prop := p 0 = p 3 ∧ p 1 = p 4 ∧ p 2 = 
 
 private def Losing (p : Position) : Prop :=
   (∑ i, p i) = 1 ∨ (Balanced p ∧ 4 ≤ ∑ i, p i)
-
-private theorem balanced_axis_eq {p : Position} (hp : Balanced p) {i j : Fin 6}
-    (h : i.val % 3 = j.val % 3) : p i = p j := by
-  have hfaces : ∀ i j : Fin 6, i.val % 3 = j.val % 3 → i = j ∨ i = j + 3 := by decide
-  rcases hfaces i j h with rfl | rfl
-  · rfl
-  · exact (cubeVertexNim_pPositions.eq_opposite hp j).symm
 
 private theorem move_total_lt {p q : Position} (hm : CubeVertexMove p q) :
     (∑ i, q i) < ∑ i, p i := by
@@ -82,100 +73,50 @@ private theorem losing_no_move {p q : Position} (hp : Losing p) (hm : CubeVertex
     · exact cubeVertexNim_pPositions.1 p q hbp hm hbq
 
 private theorem exists_move {p : Position} (hp : 0 < ∑ i, p i) : ∃ q, CubeVertexMove p q := by
-  have hne : p ≠ 0 := by
-    rintro rfl
-    simp at hp
-  obtain ⟨i, hi⟩ := Function.ne_iff.mp hne
+  obtain ⟨i, -, hi⟩ := Finset.sum_pos_iff.mp hp
   -- Choose a vertex containing the positive face `i` and empty just that face.
-  let face (a : Fin 6) := if i.val % 3 = a.val then i else a
-  have haxis (a : Fin 6) (ha : a.val % 3 = a.val) : (face a).val % 3 = a.val := by
-    dsimp [face]
-    split <;> assumption
-  have hsel : i = face 0 ∨ i = face 1 ∨ i = face 2 := by
-    rcases (show i.val % 3 = 0 ∨ i.val % 3 = 1 ∨ i.val % 3 = 2 by omega) with h | h | h
-    · exact Or.inl (by simp [face, h])
-    · exact Or.inr (Or.inl (by simp [face, h]))
-    · exact Or.inr (Or.inr (by simp [face, h]))
-  refine ⟨Function.update p i 0, face 0, face 1, face 2, haxis 0 rfl, haxis 1 rfl,
-    haxis 2 rfl, update_le_iff.mpr ⟨Nat.zero_le _, fun _ _ => le_rfl⟩,
-    Function.update_ne_self_iff.mpr (Ne.symm hi), ?_⟩
-  · intro k hkx hky hkz
-    rw [Function.update_of_ne]
-    rintro rfl
-    rcases hsel with h | h | h <;> contradiction
+  have vertex : ∀ i : Fin 6, ∃ x y z : Fin 6, x.val % 3 = 0 ∧ y.val % 3 = 1 ∧ z.val % 3 = 2 ∧
+      ∀ k, k ≠ x → k ≠ y → k ≠ z → k ≠ i := by decide
+  obtain ⟨x, y, z, hx, hy, hz, hout⟩ := vertex i
+  exact ⟨Function.update p i 0, x, y, z, hx, hy, hz,
+    update_le_iff.mpr ⟨Nat.zero_le _, fun _ _ => le_rfl⟩,
+    Function.update_ne_self_iff.mpr hi.ne,
+    fun k hkx hky hkz => Function.update_of_ne (hout k hkx hky hkz) _ _⟩
 
 private theorem move_to_losing {p : Position} (hp : 0 < ∑ i, p i) (hn : ¬ Losing p) :
     ∃ q, CubeVertexMove p q ∧ Losing q := by
   -- Start with normal-play balancing, allowing it to do nothing when already balanced.
-  obtain ⟨b, hb, hstep⟩ : ∃ b, Balanced b ∧ (b = p ∨ CubeVertexMove p b) := by
+  obtain ⟨b, ⟨hb₀, hb₁, hb₂⟩, x, y, z, hx, hy, hz, hle, hfix⟩ : ∃ b, Balanced b ∧
+      ∃ x y z : Fin 6, x.val % 3 = 0 ∧ y.val % 3 = 1 ∧ z.val % 3 = 2 ∧ b ≤ p ∧
+        ∀ k, k ≠ x → k ≠ y → k ≠ z → b k = p k := by
     by_cases h : Balanced p
-    · exact ⟨p, h, Or.inl rfl⟩
-    · obtain ⟨b, hm, hb⟩ := cubeVertexNim_pPositions.2 p h
-      exact ⟨b, hb, Or.inr hm⟩
+    · exact ⟨p, h, 0, 1, 2, rfl, rfl, rfl, le_rfl, fun _ _ _ _ => rfl⟩
+    · obtain ⟨b, ⟨x, y, z, hx, hy, hz, hle, _, hfix⟩, hb⟩ := cubeVertexNim_pPositions.2 p h
+      exact ⟨b, hb, x, y, z, hx, hy, hz, hle, hfix⟩
+  suffices ∃ q ≤ p, (∀ k, k ≠ x → k ≠ y → k ≠ z → q k = p k) ∧ Losing q by
+    obtain ⟨q, hqp, hkeep, hq⟩ := this
+    exact ⟨q, ⟨x, y, z, hx, hy, hz, hqp, fun h => hn (h ▸ hq), hkeep⟩, hq⟩
   by_cases hlarge : 4 ≤ ∑ i, b i
-  · have hlose : Losing b := Or.inr ⟨hb, hlarge⟩
-    exact ⟨b, hstep.resolve_left (fun h => hn (h ▸ hlose)), hlose⟩
-  have hsmall : (∑ i, b i) = 0 ∨ (∑ i, b i) = 2 := by
-    rw [Fin.sum_univ_six] at hlarge ⊢
-    obtain ⟨ha, hb, hc⟩ := hb
-    omega
-  obtain ⟨x, y, z, hx, hy, hz, hle, hfix⟩ : ∃ x y z : Fin 6,
-      x.val % 3 = 0 ∧ y.val % 3 = 1 ∧ z.val % 3 = 2 ∧ b ≤ p ∧
-      ∀ k, k ≠ x → k ≠ y → k ≠ z → b k = p k := by
-    rcases hstep with rfl | ⟨x, y, z, hx, hy, hz, hle, _, hfix⟩
-    · exact ⟨0, 1, 2, rfl, rfl, rfl, le_rfl, fun _ _ _ _ => rfl⟩
-    · exact ⟨x, y, z, hx, hy, hz, hle, hfix⟩
-  suffices ∃ q : Position, q ≤ p ∧ (∑ i, q i) = 1 ∧
-      ∀ k, k ≠ x → k ≠ y → k ≠ z → q k = p k by
-    obtain ⟨q, hqp, hq, hkeep⟩ := this
-    refine ⟨q, ⟨x, y, z, hx, hy, hz, hqp, ?_, hkeep⟩, Or.inl hq⟩
-    rintro rfl
-    exact hn (Or.inl hq)
-  rcases hsmall with hzero | htwo
+  · exact ⟨b, hle, hfix, Or.inr ⟨⟨hb₀, hb₁, hb₂⟩, hlarge⟩⟩
+  by_cases hzero : ∑ i, b i = 0
   · -- The untouched faces are empty, so keep one token on any positive face of `p`.
-    obtain ⟨i, hi⟩ : ∃ i, 0 < p i := by
-      by_contra! h
-      simp [show ∀ i, p i = 0 from fun i => Nat.eq_zero_of_le_zero (h i)] at hp
-    let q : Position := Pi.single i 1
-    have hqp : q ≤ p := by
-      intro j
-      by_cases h : j = i
-      · subst j
-        simpa [q] using Nat.succ_le_of_lt hi
-      · simp [q, Pi.single_eq_of_ne h]
-    refine ⟨q, hqp, by simp [q], fun k hkx hky hkz => ?_⟩
-    have hbk : b k = 0 := (Finset.sum_eq_zero_iff_of_nonneg (fun _ _ => Nat.zero_le _)).mp
-      hzero k (Finset.mem_univ _)
-    have hpk : p k = 0 := (hfix k hkx hky hkz).symm.trans hbk
+    obtain ⟨i, -, hi⟩ := Finset.sum_pos_iff.mp hp
+    have hqp : Pi.single i 1 ≤ p := update_le_iff.mpr ⟨hi, fun _ _ => Nat.zero_le _⟩
+    refine ⟨Pi.single i 1, hqp, fun k hkx hky hkz => ?_, Or.inl (by simp)⟩
+    have hpk := (hfix k hkx hky hkz).symm.trans (Finset.sum_eq_zero_iff.mp hzero k (by simp))
     exact le_antisymm (hqp k) (hpk ▸ Nat.zero_le _)
-  · -- The balanced position has two opposite unit heaps. Empty the selected one.
-    have hbx : b x = b 0 := balanced_axis_eq hb hx
-    have hby : b y = b 1 := balanced_axis_eq hb hy
-    have hbz : b z = b 2 := balanced_axis_eq hb hz
-    have hsum : b x + b y + b z = 1 := by
-      rw [hbx, hby, hbz]
-      rw [Fin.sum_univ_six] at htwo
-      obtain ⟨ha, hb, hc⟩ := hb
-      omega
-    obtain ⟨i, hi, hbi⟩ : ∃ i, (i = x ∨ i = y ∨ i = z) ∧ b i = 1 := by
-      by_cases hx' : b x = 1
-      · exact ⟨x, Or.inl rfl, hx'⟩
-      by_cases hy' : b y = 1
-      · exact ⟨y, Or.inr (Or.inl rfl), hy'⟩
-      · exact ⟨z, Or.inr (Or.inr rfl), by omega⟩
-    let q := Function.update b i 0
-    have hqb : q ≤ b :=
-      update_le_iff.mpr ⟨Nat.zero_le _, fun _ _ => le_rfl⟩
-    refine ⟨q, hqb.trans hle, ?_, fun k hkx hky hkz => ?_⟩
-    · dsimp only [q]
-      rw [Finset.sum_update_of_mem (Finset.mem_univ i), zero_add]
-      rw [Finset.sum_eq_sum_sdiff_singleton_add (Finset.mem_univ i) b, hbi] at htwo
-      omega
-    · have hki : k ≠ i := by
-        rintro rfl
-        rcases hi with h | h | h <;> contradiction
-      dsimp only [q]
-      rw [Function.update_of_ne hki, hfix k hkx hky hkz]
+  · -- The balanced position has two opposite unit heaps. Empty the selected faces.
+    refine ⟨fun k => if k = x ∨ k = y ∨ k = z then 0 else b k, fun k => ?_,
+      fun k hkx hky hkz => by simp [*], Or.inl ?_⟩
+    · dsimp only
+      split
+      exacts [Nat.zero_le _, hle k]
+    · rw [Fin.sum_univ_six] at hlarge hzero ⊢
+      have hx' : x = 0 ∨ x = 3 := by omega
+      have hy' : y = 1 ∨ y = 4 := by omega
+      have hz' : z = 2 ∨ z = 5 := by omega
+      rcases hx' with rfl | rfl <;> rcases hy' with rfl | rfl <;> rcases hz' with rfl | rfl <;>
+        simp <;> omega
 
 private theorem classification (P : Set Position)
     (hP : ∀ p, p ∈ P ↔ (∃ q, CubeVertexMove p q) ∧ ∀ q, CubeVertexMove p q → q ∉ P)
@@ -214,34 +155,21 @@ public theorem cubeVertexNim_misere_pPositions (P : Set (Fin 6 → ℕ))
     (p : Fin 6 → ℕ) (hC : ∀ k, p k ≤ p 5) (ha : p 0 ≤ p 3) (hb : p 1 ≤ p 4) (hab : p 0 ≤ p 1) :
     p ∈ P ↔ (p 0 = p 3 ∧ p 1 = p 4 ∧ p 2 = p 5 ∧ 2 ≤ p 5) ∨ p = ![0, 0, 0, 0, 0, 1] ∨
       p = ![0, 1, 1, 0, 1, 1] ∨ p = ![1, 1, 1, 1, 1, 1] := by
-  rw [classification P hP]
-  simp only [Losing, Balanced, Fin.sum_univ_six]
+  have hvec (v : Fin 6 → ℕ) : p = v ↔
+      p 0 = v 0 ∧ p 1 = v 1 ∧ p 2 = v 2 ∧ p 3 = v 3 ∧ p 4 = v 4 ∧ p 5 = v 5 := by
+    simp [funext_iff, Fin.forall_fin_succ]
+  simp only [classification P hP, Losing, Balanced, Fin.sum_univ_six, hvec, Matrix.cons_val]
   constructor
-  · rintro (hsingle | ⟨⟨ha', hb', hc'⟩, htotal⟩)
-    · right; left
-      have ht : 0 < p 5 := by
-        have := hC 2
-        have := hC 3
-        have := hC 4
-        omega
-      funext k
-      fin_cases k <;> dsimp <;> omega
+  · have h₂ := hC 2
+    have h₃ := hC 3
+    have h₄ := hC 4
+    rintro (hsingle | ⟨⟨ha', hb', hc'⟩, htotal⟩)
+    · exact Or.inr (Or.inl (by omega))
     · by_cases hlarge : 2 ≤ p 5
       · exact Or.inl ⟨ha', hb', hc', hlarge⟩
-      · have h₁ := hC 0
-        have h₂ := hC 1
-        have h₃ : p 1 = 1 := by omega
-        by_cases h₄ : p 0 = 0
-        · right; right; left
-          funext k
-          fin_cases k <;> dsimp <;> omega
-        · right; right; right
-          funext k
-          fin_cases k <;> dsimp <;> omega
-  · rintro (⟨ha', hb', hc', hlarge⟩ | rfl | rfl | rfl)
-    · exact Or.inr ⟨⟨ha', hb', hc'⟩, by omega⟩
-    · decide
-    · decide
-    · decide
+      · by_cases hzero : p 0 = 0
+        · exact Or.inr (Or.inr (Or.inl (by omega)))
+        · exact Or.inr (Or.inr (Or.inr (by omega)))
+  · rintro (h | h | h | h) <;> omega
 
 end MetaMathlibExt

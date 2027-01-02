@@ -22,7 +22,7 @@ This generalizes Harnack's inequality for harmonic functions from the Laplacian 
 ## Proof depends on
 
 - [Moser iteration for all small powers of a positive solution](moser-iteration-for-powers-of-a-positive-solution.md)
-- [The logarithm of a positive solution has bounded energy](logarithm-of-a-positive-solution.md)
+- [Exponential logarithmic oscillation tails without a lower-bound parameter](exponential-logarithmic-oscillation-tails-without-a-lower-bound-parameter.md)
 - [A bound from small powers and a weak estimate of the logarithm](bound-from-small-powers-and-the-logarithm.md)
 - [Krylov–Safonov Harnack inequality on balls](krylov-safonov-harnack-inequality-on-balls.md)
 - [From Harnack inequalities on small balls to connected sets](harnack-inequality-along-chains-of-balls.md)

@@ -18,7 +18,7 @@ is a realizing stable coefficient.
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the monodromy of the system on $(y,y')$ over one period, which defines the stable class.
+- [Monodromy matrix of a periodic linear system](../../../../ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md): the monodromy of the system on $(y,y')$ over one period, which defines the stable class.
 
 ## Proof depends on
 

@@ -109,16 +109,18 @@ private theorem exists_nonpos (n : ℕ) (hn : Odd n) : ∃ x, partialSum n x ≤
   exact ⟨-a, by linarith⟩
 
 /-- **Odd Taylor polynomials of the exponential have exactly one real zero.** For every odd
-positive integer $n$, the polynomial $1+x+x^2/2!+\cdots+x^n/n!$ has exactly one real zero.
+natural number $n$, the polynomial $1+x+x^2/2!+\cdots+x^n/n!$ has exactly one real zero. An odd
+$n$ is automatically positive, so the source's statement for odd positive integers $n$ is this
+result.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Real functions; Polynomials,
 rational functions in real analysis), `benchmark/level1/ma_proofbench_l1_19.lean` at
 openbmb/ma-proofbench@31bab4c.
 -/
 public theorem existsUnique_sum_pow_div_factorial_eq_zero_of_odd
-    (n : ℕ) (hnpos : 0 < n) (hnodd : Odd n) :
+    (n : ℕ) (hnodd : Odd n) :
     ∃! x : ℝ, (∑ k ∈ Finset.range (n + 1), x ^ k / (Nat.factorial k)) = 0 := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnpos.ne'
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnodd.pos.ne'
   have hmono := strictMono_of_hasDerivAt_pos (hasDerivAt_partialSum_succ m)
     (partialSum_pos_of_odd_succ m hnodd)
   obtain ⟨a, ha⟩ := exists_nonpos (m + 1) hnodd

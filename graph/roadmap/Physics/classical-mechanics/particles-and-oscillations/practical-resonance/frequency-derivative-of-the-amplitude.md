@@ -6,19 +6,16 @@ $$
 C'(\omega)=\frac{-2F_0\omega\,(2p^2+\omega^2-\omega_0^2)}{m\bigl((2p\omega)^2+(\omega_0^2-\omega^2)^2\bigr)^{3/2}}.
 $$
 
-## Depends on
+## Proof sketch
+
+In the convention of the [amplitude formula](../forced-damped-oscillator-and-resonance/damped-oscillator-amplitude.md), the numerator is the driving force per unit mass, $F_0/m$. With positive damping the sum-of-squares denominator [does not vanish](../forced-damped-oscillator-and-resonance/steady-state-denominator-ne-zero-iff.md). Differentiate the amplitude formula as a function of frequency by the [chain rule](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), and use the [power law](../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md) with exponent $-1/2$ on the positive denominator inside the square root.
+
+## Remarks
+
+The statement uses:
 
 - [Particular steady-state response of the forced mass–spring–damper](../forced-damped-oscillator-and-resonance/particular-response.md): $C(\omega)$ is the amplitude of this response.
-- [Damping rate of the forced-oscillator convention](../forced-damped-oscillator-and-resonance/atlas-damping.md)
-- [Natural angular frequency of the forced-oscillator convention](../forced-damped-oscillator-and-resonance/atlas-natural-frequency.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): here the derivative is in $\omega$, not in time.
-
-## Proof depends on
-
-- [Amplitude of the forced damped oscillator's steady state](../forced-damped-oscillator-and-resonance/damped-oscillator-amplitude.md): the numerator in its convention is the driving force per unit mass, $F_0/m$.
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): differentiate the amplitude formula as a function of frequency.
-- [For k > 0, the denominator vanishes only at undamped exact resonance](../forced-damped-oscillator-and-resonance/steady-state-denominator-ne-zero-iff.md): with positive damping the sum-of-squares denominator does not vanish.
-- [Derivatives and integrals of power laws](../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): use exponent $-1/2$ on the positive denominator inside the square root.
 
 ## Sources
 

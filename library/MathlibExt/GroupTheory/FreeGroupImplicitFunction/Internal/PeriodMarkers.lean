@@ -12,6 +12,7 @@ public import Mathlib.GroupTheory.FreeGroup.Basic
 import Mathlib.Data.Nat.Find
 import Mathlib.GroupTheory.FreeGroup.CyclicallyReduced
 import MathlibExt.GroupTheory.FreeGroupImplicitFunction.Internal.FreeGroupLemmas
+import Mathlib.Data.List.TakeDrop
 
 /-!
 # Positions in words made of long powers

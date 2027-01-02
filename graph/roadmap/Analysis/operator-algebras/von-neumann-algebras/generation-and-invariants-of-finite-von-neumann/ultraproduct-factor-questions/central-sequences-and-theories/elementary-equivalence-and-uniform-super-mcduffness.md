@@ -10,14 +10,14 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
+Use [Super McDuff II$_1$ factors](../super-mcduff-properties/super-mcduff-factors.md).
 
 Uniform super McDuffness means the property defined in Goldbring, Jekel, Kunnawalkam Elayavalli and Pi, [Uniformly super McDuff II_1 factors](https://doi.org/10.1007/s00208-024-02959-w), Mathematische Annalen 391 (2025), 2757–2781.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Super McDuff II$_1$ factors](../super-mcduff-properties/super-mcduff-factors.md)
 - [Uniform super McDuffness](uniform-super-mcduffness.md)
 
 ## Proof depends on

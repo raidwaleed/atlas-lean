@@ -18,7 +18,7 @@ $$ \bar T = \frac{c}{P}, \qquad \int_0^\infty \bar i(a)\, da = \frac{Q}{P\,[K(N\
 
 and $\bar i(a)$ proportional to $e^{-\sigma a}$. The equilibrium value $\bar T$ does not depend on $\tau$.
 
-## Expansion
+## Proof sketch
 
 At equilibrium $\bar i(a) = \bar i(0) e^{-\sigma a}$, so the normalization gives $\int_0^\infty \beta \bar i = \bar i(0)$ and $\int_0^\infty \bar i = \bar i(0)/\sigma$, while $\bar V = (N/c)\int\beta\bar i$. The boundary condition then reads $\bar i(0) = \bar T(\beta_1 N/c + \beta_2)\bar i(0)$, forcing $\bar T = c/P$. Substituting into the uninfected-cell balance gives a linear equation for $\int \bar i$, whose solution is positive exactly when $Q > 0$. The model is recast as a non-densely defined abstract Cauchy problem on $\mathbb{R}^3 \times L^1$ after rescaling time and age by $\tau$, which makes $\tau$ a smooth bifurcation parameter.
 

@@ -12,6 +12,6 @@ The construction starts with a closed subscheme over $X$ and takes its kernel id
 
 ## In Mathlib
 
-- [Ideals on affine opens that agree under localization to basic opens](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/IdealSheaf/Basic.lean#L63 "AlgebraicGeometry.Scheme.IdealSheafData")
-- [The subscheme defined by a quasi-coherent ideal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/IdealSheaf/Subscheme.lean#L452 "AlgebraicGeometry.Scheme.IdealSheafData.subscheme")
-- [The ideal defining the subscheme on an irreducible component of a Noetherian scheme](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/IdealSheaf/IrreducibleComponent.lean#L48 "AlgebraicGeometry.Scheme.irreducibleComponentIdeal")
+- [Ideals on affine opens that agree under localization to basic opens](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/IdealSheaf/Basic.lean#L69 "AlgebraicGeometry.Scheme.IdealSheafData")
+- [The subscheme defined by a quasi-coherent ideal](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/IdealSheaf/Subscheme.lean#L454 "AlgebraicGeometry.Scheme.IdealSheafData.subscheme")
+- [The ideal defining the subscheme on an irreducible component of a Noetherian scheme](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/IdealSheaf/IrreducibleComponent.lean#L52 "AlgebraicGeometry.Scheme.irreducibleComponentIdeal")

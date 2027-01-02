@@ -12,4 +12,4 @@ The identity of $Y$ is an element of the group at $Y$. Postcomposing it recovers
 
 ## In Mathlib
 
-- [Limit preservation of an abelian-group-valued representable (`preservesLimits_preadditiveYoneda_obj`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Preadditive/Yoneda/Limits.lean#L46 "CategoryTheory.preservesLimits_preadditiveYoneda_obj")
+- [Limit preservation of an abelian-group-valued representable (`preservesLimits_preadditiveYoneda_obj`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Preadditive/Yoneda/Limits.lean#L48 "CategoryTheory.preservesLimits_preadditiveYoneda_obj")

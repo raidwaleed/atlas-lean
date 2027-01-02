@@ -3,3 +3,4 @@
 - [Exact deterministic competitive ratio of ski rental](exact-deterministic-ratio-of-ski-rental.md)
 - [Every deterministic ski-rental strategy is a rent-then-buy threshold](rent-then-buy-normal-form.md)
 - [Optimal randomized competitive ratio of discrete ski rental](optimal-randomized-ski-rental.md)
+- [The optimal strict competitive ratio of randomized ski rental in continuous time against an oblivious adversary is $e/(e-1)$](randomized-ski-rental-in-continuous-time.md)

@@ -12,6 +12,6 @@ For a chain of sets built by inclusions, continuity at the first infinite ordina
 
 ## In Mathlib
 
-- [Preservation of the colimits at limit stages — `CategoryTheory.Limits.PreservesWellOrderContinuousOfShape`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Preorder.lean#L36 "CategoryTheory.Limits.PreservesWellOrderContinuousOfShape")
-- [Existence of the colimits needed for iteration — `CategoryTheory.Limits.HasIterationOfShape`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Preorder/HasIterationOfShape.lean#L35 "CategoryTheory.Limits.HasIterationOfShape")
-- [The canonical cocone of a principal segment — `PrincipalSeg.cocone`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Preorder/PrincipalSeg.lean#L27 "PrincipalSeg.cocone")
+- [Preservation of the colimits at limit stages — `CategoryTheory.Limits.PreservesWellOrderContinuousOfShape`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/Preorder.lean#L39 "CategoryTheory.Limits.PreservesWellOrderContinuousOfShape")
+- [Existence of the colimits needed for iteration — `CategoryTheory.Limits.HasIterationOfShape`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/Preorder/HasIterationOfShape.lean#L38 "CategoryTheory.Limits.HasIterationOfShape")
+- [The canonical cocone of a principal segment — `PrincipalSeg.cocone`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/Preorder/PrincipalSeg.lean#L30 "PrincipalSeg.cocone")

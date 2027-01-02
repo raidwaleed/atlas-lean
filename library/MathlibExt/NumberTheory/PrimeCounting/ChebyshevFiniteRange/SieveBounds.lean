@@ -71,7 +71,7 @@ private lemma fastLog2_eq (k z : ℕ) : fastLog2 k z = z.log2 := by
   | zero => rfl
   | succ k ih =>
     rw [fastLog2]
-    split
+    dsimp only; split
     · rename_i h
       rw [ih]
       have hz : 0 < z := lt_of_lt_of_le (by positivity) h

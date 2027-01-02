@@ -348,6 +348,7 @@ private theorem isLinearlyRecurrentSeq_combination_mod_primePow_of_forall_not_dv
         apply Subtype.ext
         exact (neg_eq_zero.mp h.symm)
       simp [hu, hne]
+      grind
   let W : ℕ → ℕ → Matrix (↥T) (↥T) (ZMod (p ^ a)) :=
     Nat.rec (fun _ => 1) (fun _ G j => A (j % p) * G (j / p))
   have word (s j n : ℕ) (hj : j < p ^ s) : W s j *ᵥ V n = V (p ^ s * n + j) := by

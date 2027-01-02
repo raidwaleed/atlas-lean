@@ -18,7 +18,7 @@ Otherwise it is *discordant*.
 
 Hence a network has injectivity under all weakly monotonic kinetics if and only if it is concordant.
 
-## Expansion
+## Proof sketch
 
 If $f(c^*) = f(c)$ with $\sigma = c^* - c \in S \setminus \{0\}$, set $\alpha_{y\to y'} = \mathscr{K}_{y\to y'}(c^*) - \mathscr{K}_{y\to y'}(c)$; then $L\alpha = f(c^*) - f(c) = 0$, and weak monotonicity forces exactly the sign conditions 1–2 between $\alpha$ and $\sigma$, contradicting concordance. Conversely, a discordance witness $(\alpha,\sigma)$ is realized by constructing rate functions whose differences along $\sigma$ equal $\alpha$ while remaining weakly monotonic. Concordance is a purely sign-pattern condition on the network, so it can be decided combinatorially without reference to rate constants.
 

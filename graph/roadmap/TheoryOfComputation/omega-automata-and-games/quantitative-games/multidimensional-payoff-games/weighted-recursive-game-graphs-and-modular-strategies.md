@@ -6,6 +6,10 @@ A configuration is a stack of boxes together with a node or a return. At a node 
 
 A *modular strategy* of player 1 consists of local strategies $\tau_i$, one for each module, where $\tau_i$ chooses the next transition of $A_i$ from the local history alone, and so not from the calling context; player 2 plays general strategies on the global game graph. Player 1 wins a play when its lim-inf mean payoff ($\mathrm{MeanPayoff}^-$ of the [classical quantitative objectives](../classical-quantitative-objectives.md), taken in each dimension) is $\ge 0$ in every dimension. In the *modular winning strategy problem* one must decide whether some modular strategy of player 1 makes him win the play from the starting node against every strategy of player 2.
 
+## Remarks
+
+The source's claims beyond the statement above. The global game graph is isomorphic to a pushdown game graph computable in polynomial time (Section 4, p. 20, the last sentence of the paragraph on the global game graph).
+
 ## Depends on
 
 - [Shortest-path, mean-payoff, total-payoff, energy and discounted-payoff objectives](../classical-quantitative-objectives.md)

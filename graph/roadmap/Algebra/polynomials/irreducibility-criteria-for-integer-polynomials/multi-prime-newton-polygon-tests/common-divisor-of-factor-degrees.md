@@ -25,7 +25,7 @@ In particular, $\gcd(n/d_{p_1},\ldots,n/d_{p_k})=1$ is sufficient for irreducibi
 
 ## Proof depends on
 
-- Dumas’s product theorem, recalled in Bonciocat (v2, p. 22), and [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §8, for Gauss’s lemma. For each prime, a factor degree is a sum of primitive widths and hence is divisible by their gcd.
+- Dumas’s product theorem, recalled in Bonciocat (v2, p. 22), and [content decomposition](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/content-decomposition.md) with [divisibility by a primitive polynomial](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-divisor-over-the-fraction-field.md), for Gauss’s lemma. See also §8 of *Undergraduate ring theory: a reading guide*. For each prime, a factor degree is a sum of primitive widths and hence is divisible by their gcd.
 - Bonciocat, proof of Theorem B, equation (1) (v2, p. 24): for divisors $d_1,\ldots,d_k$ of $n$, their least common multiple equals $n/\gcd(n/d_1,\ldots,n/d_k)$. Bonciocat refers to Mott’s Lemma 3.11 for this identity.
 
 ## Expansion

@@ -29,13 +29,13 @@ Let $\Phi_b(\tau; x) = \frac{\partial \phi_b(\tau; x)}{\partial x} \in \mathbb{R
 
 ## Depends on
 
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 - [Passive safety and abort-invariant relative orbit sets for microgravity proximity operations](passive-safety-and-abort-invariant-relative-orbit-sets.md)
 - [Control barrier functions under input saturation](control-barrier-functions-under-input-saturation.md)
 
 ## Proof depends on
 
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 - [Control barrier functions under input saturation](control-barrier-functions-under-input-saturation.md)
 
 ## Background

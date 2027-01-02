@@ -1,6 +1,6 @@
 # Sites, arrangements and subdivisions
 
-- TOPP 2: [Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
+- [TOPP 2: Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
 - [Euclidean Voronoi diagram of lines in space](voronoi-diagram-of-lines-in-space.md)
 - [Euclidean Voronoi diagram of segments in space](voronoi-diagram-of-segments-in-space.md)
 - [Complexity of the Voronoi diagram of lines in space](complexity-of-the-voronoi-diagram-of-lines-in-space.md) (TOPP 3)
@@ -23,7 +23,8 @@
 - [Dynamic planar convex hull with logarithmic amortized updates](dynamic-planar-convex-hull-with-logarithmic-amortized-updates.md) (TOPP 12)
 - [Worst-case logarithmic updates on a dynamic planar convex hull](worst-case-logarithmic-updates-on-a-dynamic-planar-convex-hull.md) (TOPP 12)
 - [Logarithmic line-stabbing on a dynamic planar convex hull](logarithmic-line-stabbing-on-a-dynamic-planar-convex-hull.md) (TOPP 12)
-- TOPP 13: [Point location in three-dimensional subdivisions](point-location-in-three-dimensional-subdivisions.md)
+- [Point location in a three-dimensional subdivision](point-location-in-a-three-dimensional-subdivision.md) (TOPP 13)
+- [Linear-space logarithmic-time point location in three dimensions](linear-space-logarithmic-time-point-location-in-three-dimensions.md) (TOPP 13)
 - [Binary space partition of disjoint planar segments](binary-space-partition-of-disjoint-planar-segments.md) (TOPP 14)
 - [Disjoint planar segments admit a binary space partition of size O(n log n / log log n)](binary-space-partitions-of-size-n-log-n-over-log-log-n.md) (TOPP 14)
 - [Disjoint planar segments can require binary space partitions of size Ω(n log n / log log n)](lower-bound-on-binary-space-partitions-of-segments.md) (TOPP 14)
@@ -31,7 +32,7 @@
 - [Output size of a convex hull computation](output-size-of-a-convex-hull-computation.md) (TOPP 15)
 - [Chan's output-sensitive hull algorithm in fixed dimension](chan-s-output-sensitive-hull-algorithm-in-fixed-dimension.md) (TOPP 15)
 - [Output-sensitive convex hulls in dimension four and above](output-sensitive-convex-hulls-in-dimension-four-and-above.md) (TOPP 15)
-- TOPP 19: [Vertical decomposition in dimension five and above](vertical-decomposition-in-dimension-five-and-above.md)
-- TOPP 20: [Spanning trees of minimum stabbing number](spanning-trees-of-minimum-stabbing-number.md)
+- [TOPP 19: Vertical decomposition in dimension five and above](vertical-decomposition-in-dimension-five-and-above.md)
+- [TOPP 20: Spanning trees of minimum stabbing number](spanning-trees-of-minimum-stabbing-number.md)
 - [Dynamic planar nearest-neighbor queries](dynamic-planar-nearest-neighbor-queries.md) (TOPP 63)
 - [Logarithmic dynamic planar nearest-neighbor queries](logarithmic-dynamic-planar-nearest-neighbor-queries.md) (TOPP 63)

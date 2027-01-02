@@ -55,7 +55,7 @@ import MathlibExt.Analysis.Fourier.AddCircle.FejerTheorem
 For a continuous `2π`-periodic `f : ℝ → ℂ`, the Cesàro means
 `σ_N f = (S_0 f + ⋯ + S_N f) / (N + 1)` of the symmetric Fourier partial sums
 `S_N f x = ∑_{|n| ≤ N} f̂ₙ e^{inx}` converge to `f` uniformly on `ℝ` (`fejer`; L. Fejér, 1900).
-The coefficients `f̂ₙ` are Mathlib's `fourierCoeffOn Real.two_pi_pos f n`.
+The coefficients `f̂ₙ` are Mathlib's `AddCircle.fourierCoeffOn Real.two_pi_pos f n`.
 
 ## Proof
 
@@ -65,10 +65,10 @@ converge to it uniformly. A continuous `2π`-periodic `f` descends to a continuo
 `AddCircle (2 * π)`
 (`MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable.liftPeriodicContinuousMap`), with
 `F x = f x` at every real `x` and the same Fourier coefficients
-(`fourierCoeff_liftPeriodicContinuousMap`). The circle character `fourier n` at a real point `x`
-is `e^{inx}`, so the real-line partial sums and Cesàro means of `f` are those of `F` at `x`
-(`fourierPartialSum_eq_partialFourierSum`, `fourierCesaroMean_eq_cesaroFourierMean`), and the
-circle theorem pulls back along `x ↦ (x : AddCircle (2 * π))`.
+(`fourierCoeff_liftPeriodicContinuousMap`). The circle character `AddCircle.fourier n` at a
+real point `x` is `e^{inx}`, so the real-line partial sums and Cesàro means of `f` are those of
+`F` at `x` (`fourierPartialSum_eq_partialFourierSum`, `fourierCesaroMean_eq_cesaroFourierMean`),
+and the circle theorem pulls back along `x ↦ (x : AddCircle (2 * π))`.
 
 ## Implementation notes
 
@@ -93,10 +93,10 @@ open Filter Topology
 
 set_option linter.dupNamespace false in
 /-- The symmetric Fourier partial sum of `f : ℝ → ℂ` on the period `[0, 2π]`:
-`S_N(f)(x) = ∑_{n = -N}^{N} f̂_n · e^{inx}`, with `f̂_n = fourierCoeffOn _ f n`. -/
+`S_N(f)(x) = ∑_{n = -N}^{N} f̂_n · e^{inx}`, with `f̂_n = AddCircle.fourierCoeffOn _ f n`. -/
 noncomputable def fourierPartialSum (f : ℝ → ℂ) (N : ℕ) (x : ℝ) : ℂ :=
   ∑ n ∈ Finset.Icc (-(N : ℤ)) N,
-    fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * (x : ℂ))
+    AddCircle.fourierCoeffOn Real.two_pi_pos f n * Complex.exp (Complex.I * (n : ℂ) * (x : ℂ))
 
 set_option linter.dupNamespace false in
 /-- The Cesàro mean of the first `N + 1` Fourier partial sums:
@@ -109,9 +109,10 @@ open MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable
 section Bridge
 
 set_option linter.dupNamespace false in
-/-- The circle character `fourier n` at a real point `x` of `AddCircle (2 * π)` is `e^{inx}`. -/
+/-- The circle character `AddCircle.fourier n` at a real point `x` of `AddCircle (2 * π)` is
+`e^{inx}`. -/
 theorem fourier_coe_two_pi (n : ℤ) (x : ℝ) :
-    (fourier n (x : AddCircle (2 * Real.pi)) : ℂ) = Complex.exp (Complex.I * n * x) := by
+    (AddCircle.fourier n (x : AddCircle (2 * Real.pi)) : ℂ) = Complex.exp (Complex.I * n * x) := by
   rw [fourier_coe_apply]
   congr 1
   push_cast

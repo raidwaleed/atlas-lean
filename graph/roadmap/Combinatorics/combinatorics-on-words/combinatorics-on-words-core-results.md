@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Existence of finite test sets for languages of words: [Finite test sets for languages of words](finite-test-sets.md), for languages over a finite alphabet
+- Lyndon–Schützenberger equation in a free monoid: [The Lyndon–Schützenberger equation in a free monoid](finite-words/lyndon-and-primitive-words/lyndon-schutzenberger-equation.md)
+- Morse–Hedlund theorem on ultimately periodic sequences: [The Morse–Hedlund theorem on factor complexity](morphic-sturmian-words/factor-complexity-of-infinite-words/morse-hedlund-theorem.md), for words that are infinite to the right
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Critical factorisation theorem
-2. Existence of finite test sets for languages of words
-3. Lyndon–Schützenberger equation in a free monoid
-4. Runs theorem bounding maximal repetitions by the length
-5. Bean–Ehrenfeucht–McNulty and Zimin characterisation of unavoidable patterns
-6. Morse–Hedlund theorem on ultimately periodic sequences
-7. Cassaigne's theorem on differences of a linearly bounded factor complexity
-8. Abelian squares and Keränen's infinite word over four letters
-9. Balanced aperiodic binary words of minimal factor complexity and their representation by irrational rotations
+2. Runs theorem bounding maximal repetitions by the length
+3. Bean–Ehrenfeucht–McNulty and Zimin characterisation of unavoidable patterns; a part, a special case or a related result is on [Zimin-word criterion for local finiteness of nil-semigroups](../../GroupTheory/semigroups-and-monoids/word-problems-in-semigroup-varieties/zimin-word-criterion-for-local-finiteness-of-nil-semigroups.md)
+4. Cassaigne's theorem on differences of a linearly bounded factor complexity; a part, a special case or a related result is on [First difference of the factor complexity of a binary word](automatic-sequences/meta-automatic-sequences/word-factor-complexity-succ-eq-add-right.md)
+5. Abelian squares and Keränen's infinite word over four letters; it is mentioned, without a proof, on [Erdős Problem 192 on three-term progressions in unit-step walks, as a statement](../additive-combinatorics/progressions-dense-sets/roth-numbers-and-three-term-progressions/three-term-progressions-in-unit-step-walks/unit-step-walk-three-apiff-holds.md)
+6. Balanced aperiodic binary words of minimal factor complexity and their representation by irrational rotations; a part, a special case or a related result is on [Sturmian words](morphic-sturmian-words/sturmian-words/is-sturmian.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

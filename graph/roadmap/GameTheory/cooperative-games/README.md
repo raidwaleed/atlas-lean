@@ -2,12 +2,18 @@
 
 Cooperative game theory studies games in which coalitions of players can make binding agreements, and solution concepts such as the core and the Shapley value for dividing a coalition's worth.
 
+Mathematics Subject Classification (MSC2020): 91A12.
+
+- [Cooperative games: core results](cooperative-games-core-results.md)
 - [Finite coalitional games and the Shapley value](finite-coalitional-games-and-shapley-value.md): a fourteen-week route from blocking coalitions to voting power and its computational cost.
 - [Shapley value](shapley-value/README.md)
+- [Non-atomic continuum games](non-atomic-continuum-games/README.md)
 - [Weighted graph games](weighted-graph-games/README.md)
 - [Envy-freeness as a comparison of sums](is-ef-iff-sum-ite-le.md)
 - [Bondareva–Shapley theorem](bondareva-shapley-theorem/README.md)
 - [Solution concepts of graph games (Deng-Papadimitriou)](solution-concepts-of-graph-games.md)
+- [The kernel and the bargaining set of a cooperative game](kernel-and-bargaining-set.md)
+- [The Myerson value of a game with a communication graph](myerson-value.md)
 - [Fair division of indivisible goods](fair-division-of-indivisible-goods/README.md)
 - [Nash bargaining solution](nash-bargaining-solution/README.md)
 - [Cores and Approximate Cores](approximate-cores/README.md)
@@ -16,6 +22,7 @@ Cooperative game theory studies games in which coalitions of players can make bi
 - [Economic network formation](economic-network-formation/README.md)
 - [Fisher Markets and Gross Substitutes](fisher-markets-and-gross-substitutes/README.md)
 - [Multicast Cost Sharing](multicast-cost-sharing/README.md)
+- [Rules for sharing costs, settling claims and dividing goods without envy](sharing-costs-and-resources-fair-division/README.md)
 - [The Nucleolus and NTU Games](nucleolus-and-ntu-games/README.md)
 
 ## Coalitions and institutions: who may deviate?

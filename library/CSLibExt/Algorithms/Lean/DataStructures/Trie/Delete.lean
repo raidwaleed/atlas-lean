@@ -44,14 +44,7 @@ def isEmptyNode {α : Type u} {β : Type v} : Trie α β → Bool
 $t$ is the node with no value and no children, that is, the empty trie. -/
 theorem isEmptyNode_eq_true_iff {α : Type u} {β : Type v}
     {t : Trie α β} : isEmptyNode t = true ↔ t = .node none [] := by
-  cases t with
-  | node value children =>
-      cases value with
-      | none =>
-          cases children with
-          | nil => simp [isEmptyNode]
-          | cons head children => simp [isEmptyNode]
-      | some result => simp [isEmptyNode]
+  rcases t with ⟨_ | v, _ | ⟨c, cs⟩⟩ <;> simp [isEmptyNode]
 
 private theorem lookup_eq_none_of_isEmptyNode {α : Type u} {β : Type v}
     [DecidableEq α] {t : Trie α β} (h : isEmptyNode t = true)
@@ -63,17 +56,7 @@ private theorem lookup_eq_none_of_isEmptyNode {α : Type u} {β : Type v}
 private theorem lookup_filter_key {α : Type u} {β : Type v}
     [DecidableEq α] {key : α} {children : List (α × Trie α β)} :
     (children.filter (fun entry => entry.1 != key)).lookup key = none := by
-  induction children with
-  | nil => rfl
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      by_cases h : k' = key
-      · subst k'
-        simp [List.filter, ih]
-      · have hb : (k' != key) = true := by simp [h]
-        have hb2 : (key == k') = false := by
-          simp [show key ≠ k' from fun hh => h hh.symm]
-        simp [List.filter, List.lookup, hb, hb2, ih]
+  simp [ne_comm]
 
 private theorem lookup_filter_of_ne {α : Type u} {β : Type v}
     [DecidableEq α] {k key : α} (hk : k ≠ key)
@@ -82,18 +65,7 @@ private theorem lookup_filter_of_ne {α : Type u} {β : Type v}
       children.lookup k := by
   induction children with
   | nil => rfl
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      by_cases h : k' = key
-      · subst k'
-        have hb2 : (k == key) = false := by simp [hk]
-        simp [List.filter, List.lookup, hb2, ih]
-      · have hb : (k' != key) = true := by simp [h]
-        by_cases hk' : k = k'
-        · subst k'
-          simp [List.filter, List.lookup, hb]
-        · have hb2 : (k == k') = false := by simp [hk']
-          simp [List.filter, List.lookup, hb, hb2, ih]
+  | cons head children ih => grind [List.lookup]
 
 /--
 **Setting a child in a trie's child list.** Let $L$ be a list of pairs $(k, c)$ of a key $k$
@@ -128,19 +100,7 @@ theorem lookup_setChild_self {α : Type u} {β : Type v}
     (children : List (α × Trie α β)) :
     (setChild key child children).lookup key =
       if isEmptyNode child then none else some child := by
-  induction children with
-  | nil =>
-      by_cases he : isEmptyNode child = true <;> simp [setChild, he]
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      by_cases h : k' = key
-      · subst k'
-        by_cases he : isEmptyNode child = true
-        · simp [setChild, he, lookup_filter_key]
-        · simp [setChild, he]
-      · have hb : (key == k') = false := by
-          simp [show key ≠ k' from fun hh => h hh.symm]
-        simp [setChild, h, List.lookup, hb, ih]
+  fun_induction setChild key child children <;> grind [List.lookup, lookup_filter_key]
 
 /-- **Setting a child leaves the other children unchanged.** Let $L$ be a list of letter–trie
 pairs, $c$ a trie and $a \ne b$ letters, and let $L'$ be obtained from $L$ by setting the child
@@ -150,71 +110,21 @@ theorem lookup_setChild_of_ne {α : Type u} {β : Type v}
     [DecidableEq α] {k key : α} (hk : k ≠ key) (child : Trie α β)
     (children : List (α × Trie α β)) :
     (setChild key child children).lookup k = children.lookup k := by
-  induction children with
-  | nil =>
-      have hb : (k == key) = false := by simp [hk]
-      by_cases he : isEmptyNode child = true <;>
-        simp [setChild, he, List.lookup, hb]
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      by_cases h : k' = key
-      · subst k'
-        have hb : (k == key) = false := by simp [hk]
-        by_cases he : isEmptyNode child = true
-        · simp [setChild, he, List.lookup, hb, lookup_filter_of_ne hk]
-        · simp [setChild, he, List.lookup, hb, lookup_filter_of_ne hk]
-      · by_cases hk' : k = k'
-        · subst k'
-          simp [setChild, h, List.lookup]
-        · have hb : (k == k') = false := by simp [hk']
-          simp [setChild, h, List.lookup, hb, ih]
+  fun_induction setChild key child children <;> grind [List.lookup, lookup_filter_of_ne hk]
 
 private theorem mem_of_lookup_eq_some {α : Type u} {β : Type v}
     [DecidableEq α] {key : α} {child : Trie α β}
     {children : List (α × Trie α β)}
     (h : children.lookup key = some child) : (key, child) ∈ children := by
-  induction children with
-  | nil => simp [List.lookup] at h
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      by_cases hk : key = k'
-      · subst k'
-        have hb : (key == key) = true := by simp
-        simp [List.lookup, hb] at h
-        cases h
-        exact List.mem_cons_self
-      · have hb : (key == k') = false := by simp [hk]
-        simp [List.lookup, hb] at h
-        exact List.mem_cons_of_mem _ (ih h)
+  obtain ⟨l₁, l₂, rfl, -⟩ := List.lookup_eq_some_iff.mp h
+  simp
 
 private theorem mem_setChild {α : Type u} {β : Type v}
     [DecidableEq α] {key : α} {child : Trie α β}
     {children : List (α × Trie α β)} {entry : α × Trie α β}
     (he : entry ∈ setChild key child children) :
     entry = (key, child) ∨ entry ∈ children := by
-  induction children with
-  | nil =>
-      by_cases hempty : isEmptyNode child = true
-      · simp [setChild, hempty] at he
-      · simp [setChild, hempty] at he
-        exact Or.inl he
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      by_cases h : k' = key
-      · subst k'
-        by_cases hempty : isEmptyNode child = true
-        · rw [setChild.eq_2, ite_eq_left rfl, ite_eq_left hempty] at he
-          exact Or.inr (List.mem_cons_of_mem _ (List.mem_filter.mp he).1)
-        · rw [setChild.eq_2, ite_eq_left rfl, ite_eq_right hempty] at he
-          rcases List.mem_cons.mp he with rfl | he
-          · exact Or.inl rfl
-          · exact Or.inr (List.mem_cons_of_mem _ (List.mem_filter.mp he).1)
-      · rw [setChild.eq_2, ite_eq_right h] at he
-        rcases List.mem_cons.mp he with rfl | he
-        · exact Or.inr List.mem_cons_self
-        · rcases ih he with h1 | h1
-          · exact Or.inl h1
-          · exact Or.inr (List.mem_cons_of_mem _ h1)
+  fun_induction setChild key child children <;> grind
 
 private theorem mem_fst_setChild {α : Type u} {β : Type v}
     [DecidableEq α] {x key : α} {child : Trie α β}
@@ -231,38 +141,8 @@ private theorem nodup_fst_setChild {α : Type u} {β : Type v}
     {children : List (α × Trie α β)}
     (hkeys : (children.map Prod.fst).Nodup) :
     ((setChild key child children).map Prod.fst).Nodup := by
-  induction children with
-  | nil =>
-      by_cases hempty : isEmptyNode child = true <;> simp [setChild, hempty]
-  | cons head children ih =>
-      rcases head with ⟨k', c'⟩
-      have hcons : (k' :: children.map Prod.fst).Nodup := hkeys
-      have hnot : k' ∉ children.map Prod.fst := (List.nodup_cons.mp hcons).1
-      have htail : (children.map Prod.fst).Nodup := (List.nodup_cons.mp hcons).2
-      by_cases h : k' = key
-      · subst k'
-        have hFiltNodup :
-            ((children.filter (fun e => e.1 != key)).map Prod.fst).Nodup :=
-          (List.filter_sublist.map Prod.fst).nodup htail
-        by_cases hempty : isEmptyNode child = true
-        · rw [setChild.eq_2, ite_eq_left rfl, ite_eq_left hempty]
-          exact hFiltNodup
-        · have hNotMem :
-              key ∉ (children.filter (fun e => e.1 != key)).map Prod.fst := by
-            intro hm
-            obtain ⟨entry, he, hf⟩ := List.mem_map.mp hm
-            have h2 := (List.mem_filter.mp he).2
-            simp [hf] at h2
-          rw [setChild.eq_2, ite_eq_left rfl, ite_eq_right hempty]
-          simp only [List.map_cons, List.nodup_cons]
-          exact ⟨hNotMem, hFiltNodup⟩
-      · rw [setChild.eq_2, ite_eq_right h]
-        simp only [List.map_cons, List.nodup_cons]
-        refine ⟨?_, ih htail⟩
-        intro hm
-        rcases mem_fst_setChild hm with h1 | h1
-        · exact h h1
-        · exact hnot h1
+  fun_induction setChild key child children <;>
+    grind [mem_fst_setChild, List.filter_sublist, List.Nodup.sublist]
 
 /-- **Setting a child preserves the child-list part of validity.** Let $L$ be a list of
 letter–trie pairs whose letters are pairwise distinct and whose tries are all valid, let $c$
@@ -340,19 +220,10 @@ trie obtained from $t$ by deleting $k$ finds no value. -/
 theorem lookup_delete_self {α : Type u} {β : Type v} [DecidableEq α]
     (trie : Trie α β) (keys : List α) :
     (trie.delete keys).lookup keys = none := by
-  induction keys generalizing trie with
-  | nil =>
-      cases trie
-      rfl
-  | cons key keys ih =>
-      cases trie with
-      | node current children =>
-          cases hlookup : children.lookup key with
-          | none => simp [delete, lookup, hlookup]
-          | some child =>
-              simp only [delete, hlookup]
-              rw [lookup_node_setChild_cons]
-              exact ih child
+  fun_induction Trie.delete trie keys with
+  | case1 => rfl
+  | case2 key keys current children hlookup => simp [lookup, hlookup]
+  | case3 key keys current children child hlookup ih => rwa [lookup_node_setChild_cons]
 
 /-- **Deletion does not affect other keys.** For every trie $t$ and all keys $k \ne k'$, looking
 up $k$ in the trie obtained from $t$ by deleting $k'$ gives the same result as looking up $k$

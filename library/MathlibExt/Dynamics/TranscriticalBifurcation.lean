@@ -15,7 +15,6 @@ public import MathlibExt.Dynamics.EquilibriumStability
 import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import MathlibExt.Analysis.Calculus.HadamardLemma
-import MathlibExt.Analysis.Calculus.ImplicitSolution
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.ScalarAutonomous
 import MathlibExt.Analysis.ODE.ScalarStability
@@ -105,21 +104,6 @@ private theorem unstable_of_pos {F : ℝ → ℝ} {a b d : ℝ} (hab : a ≠ b) 
 private abbrev window (r : ℝ) := Ioo (-r) r
 private abbrev box (r : ℝ) := window r ×ˢ window r
 
-private theorem box_basis {P : ℝ × ℝ → Prop} (h : ∀ᶠ p in 𝓝 (0, 0), P p) :
-    ∃ r > 0, ∀ p ∈ box r, P p := by
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp h
-  refine ⟨r, hr, fun p hp => hball p ?_⟩
-  rw [Metric.mem_ball, Prod.dist_eq, max_lt_iff]
-  simp only [Real.dist_eq, sub_zero, abs_lt]
-  exact ⟨hp.1, hp.2⟩
-
-private theorem window_basis {P : ℝ → Prop} (h : ∀ᶠ x in 𝓝 0, P x) :
-    ∃ r > 0, ∀ x ∈ window r, P x := by
-  obtain ⟨r, hr, hball⟩ := Metric.eventually_nhds_iff_ball.mp h
-  refine ⟨r, hr, fun x hx => hball x ?_⟩
-  rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_lt]
-  exact hx
-
 private noncomputable def dx (f : ℝ × ℝ → ℝ) (p : ℝ × ℝ) := fderiv ℝ f p (1, 0)
 
 private theorem dx_has {f : ℝ × ℝ → ℝ} {x μ : ℝ} (h : DifferentiableAt ℝ f (x, μ)) :
@@ -187,49 +171,33 @@ private theorem factor_jets {r : ℝ} (hr : 0 < r) {f g : ℝ × ℝ → ℝ}
     filter_upwards [isOpen_Ioo.mem_nhds h₀] with x hx using (slice_product hg he hx h₀).deriv
   simpa only [curvature, two_mul] using ht.deriv
 
-private theorem implicit_branch {r : ℝ} (hr : 0 < r) {g : ℝ × ℝ → ℝ}
-    (hg : ContDiffOn ℝ 1 g (box r)) (hz : g (0, 0) = 0) (hk : dx g (0, 0) ≠ 0)
+private theorem implicit_branch {g : ℝ × ℝ → ℝ} (hG : ContDiffAt ℝ 1 g (0, 0))
+    (hz : g (0, 0) = 0) (hk : dx g (0, 0) ≠ 0)
     {A : ℝ} (hm : HasDerivAt (fun μ => g (0, μ)) A 0) :
     ∃ φ : ℝ → ℝ, φ 0 = 0 ∧ ContDiffAt ℝ 1 φ 0 ∧ HasDerivAt φ (-A / dx g (0, 0)) 0 ∧
       (∀ᶠ μ in 𝓝 0, g (φ μ, μ) = 0) ∧ (∀ᶠ p in 𝓝 (0, 0), g p = 0 ↔ p.1 = φ p.2) := by
-  have h₀ : 0 ∈ window r := ⟨neg_lt_zero.mpr hr, hr⟩
-  have hB := (isOpen_Ioo.prod isOpen_Ioo).mem_nhds (show (0, 0) ∈ box r from ⟨h₀, h₀⟩)
-  have hG := (hg _ ⟨h₀, h₀⟩).contDiffAt hB
   -- Normalize the state partial to the identity for the implicit function theorem.
   let F (p : ℝ × ℝ) := g p.swap / dx g (0, 0)
-  have hF : ContDiffAt ℝ 1 F (0, 0) := by
-    apply ContDiffAt.div_const
-    exact hG.comp (0, 0) (show ContDiffAt ℝ 1 (fun p : ℝ × ℝ => (p.2, p.1)) (0, 0)
-      by fun_prop)
-  have hs : HasDerivAt (fun x => F (0, x)) 1 0 := by
-    simpa only [F, Prod.swap_prod_mk, div_self hk] using
-      (dx_has (hG.differentiableAt one_ne_zero)).div_const (dx g (0, 0))
-  have hi : (fderiv ℝ F (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ).IsInvertible := by
-    refine ⟨ContinuousLinearEquiv.refl ℝ ℝ, ?_⟩
-    exact (hasFDerivAt_iff_hasDerivAt.mpr hs).unique
-      ((hF.differentiableAt one_ne_zero).hasFDerivAt.comp 0 (hasFDerivAt_prodMk_right 0 0))
-  let φ := hF.implicitFunction one_ne_zero hi
-  have hφ : ContDiffAt ℝ 1 φ 0 := hF.contDiffAt_implicitFunction one_ne_zero hi
-  have hφ₀ : φ 0 = 0 := hF.implicitFunction_apply_self one_ne_zero hi
-  have hroot : ∀ᶠ μ in 𝓝 0, g (φ μ, μ) = 0 := by
-    simpa [F, φ, hz, hk] using hF.eventually_apply_implicitFunction one_ne_zero hi
-  have hiff : ∀ᶠ p in 𝓝 ((0, 0) : ℝ × ℝ), F p = F (0, 0) ↔ φ p.1 = p.2 :=
-    hF.eventually_apply_eq_iff_implicitFunction one_ne_zero hi
-  refine ⟨φ, hφ₀, hφ, ?_, hroot, ?_⟩
-  · apply MathlibExt.Analysis.Calculus.hasDerivAt_of_implicit (F := fun x μ => g (x, μ))
-      (Fx := fun x μ => dx g (x, μ)) (s₀ := 0) (x := φ) (a := A) (by
-        rw [hφ₀]; filter_upwards [hB] with p hp
-        exact dx_has (((hg p hp).contDiffAt
-          ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds hp)).differentiableAt one_ne_zero))
-      (by simpa only [hφ₀] using dx_cont hG) (by simpa only [hφ₀] using hk)
-        hφ.continuousAt (by simpa only [hφ₀, hz] using hroot) (by simpa only [hφ₀] using hm)
-      |>.congr_deriv
-    rw [hφ₀]
+  have hF : ContDiffAt ℝ 1 F (0, 0) :=
+    (hG.comp (0, 0) (contDiffAt_snd.prodMk contDiffAt_fst)).div_const _
+  have hD := (hF.differentiableAt one_ne_zero).hasFDerivAt
+  have he : fderiv ℝ F (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ = .id ℝ ℝ := by
+    apply ContinuousLinearMap.ext_ring
+    have hs := (hD.comp 0 (hasFDerivAt_prodMk_right 0 0)).hasDerivAt
+    exact (hs.unique ((dx_has (hG.differentiableAt one_ne_zero)).div_const _)).trans (div_self hk)
+  have hi : (fderiv ℝ F (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ).IsInvertible :=
+    ⟨ContinuousLinearEquiv.refl ℝ ℝ, he.symm⟩
+  refine ⟨hF.implicitFunction one_ne_zero hi, hF.implicitFunction_apply_self one_ne_zero hi,
+    hF.contDiffAt_implicitFunction one_ne_zero hi, ?_, ?_, ?_⟩
+  · apply (hF.hasStrictFDerivAt_implicitFunction one_ne_zero hi).hasFDerivAt.hasDerivAt.congr_deriv
+    rw [he, ContinuousLinearMap.inverse_id, neg_div]
+    have ht := (hD.comp (f := fun μ : ℝ => (μ, (0 : ℝ))) 0 (hasFDerivAt_prodMk_left 0 0)).hasDerivAt
+    exact congrArg Neg.neg (ht.unique (hm.div_const (dx g (0, 0))))
+  · simpa [F, hz, hk] using hF.eventually_apply_implicitFunction one_ne_zero hi
   · have hsw : Tendsto (Prod.swap : ℝ × ℝ → ℝ × ℝ) (𝓝 (0, 0)) (𝓝 (0, 0)) :=
       continuous_swap.continuousAt
-    filter_upwards [hsw.eventually hiff] with p hp
-    change g p / dx g (0, 0) = g (0, 0) / dx g (0, 0) ↔ φ p.2 = p.1 at hp
-    simpa [hz, hk] using hp.trans eq_comm
+    filter_upwards [hsw.eventually (hF.eventually_apply_eq_iff_implicitFunction one_ne_zero hi)]
+      with p hp using by simpa [F, hz, hk] using hp.trans eq_comm
 
 private theorem ratio_limit {u : ℝ → ℝ} {d : ℝ} (hu : HasDerivAt u d 0) (hz : u 0 = 0) :
     Tendsto (fun μ => u μ / μ) (𝓝[≠] 0) (𝓝 d) := by
@@ -342,11 +310,16 @@ public theorem transcritical_bifurcation
               (fun x => IsIntegralCurveOn x (fun _ y => f (y, μ)) (Ici 0)) 0 (Ioo (-r) r)) ∧
           ¬ IsLyapunovStable
             (fun x => IsIntegralCurveOn x (fun _ y => f (y, μ)) (Ici 0)) (φ μ) univ))) := by
-  obtain ⟨r, hr, hrU⟩ := box_basis (P := fun p => p ∈ U) (hU.mem_nhds h0U)
+  have hw : (𝓝 (0 : ℝ)).HasBasis (0 < ·) window :=
+    Metric.nhds_basis_ball.congr (fun _ => Iff.rfl) fun r _ => by
+      rw [Real.ball_eq_Ioo, zero_sub, zero_add]
+  have hb : (𝓝 ((0, 0) : ℝ × ℝ)).HasBasis (0 < ·) box := by
+    rw [nhds_prod_eq]; exact hw.prod_self
+  obtain ⟨r, hr, hrU⟩ := hb.mem_iff.mp (hU.mem_nhds h0U)
   have hr₀ : 0 ∈ window r := ⟨neg_lt_zero.mpr hr, hr⟩
-  have hB := (isOpen_Ioo.prod isOpen_Ioo).mem_nhds (show (0, 0) ∈ box r from ⟨hr₀, hr₀⟩)
-  have hfB := hf.mono (show box r ⊆ U from fun p hp => hrU p hp)
-  have hz (μ : ℝ) (hμ : μ ∈ window r) := htriv μ (hrU (0, μ) ⟨hr₀, hμ⟩)
+  have hB := hb.mem_of_mem hr
+  have hfB := hf.mono hrU
+  have hz (μ : ℝ) (hμ : μ ∈ window r) := htriv μ (hrU ⟨hr₀, hμ⟩)
   obtain ⟨g, hg, hfg⟩ := factor hr hfB hz
   obtain ⟨hlin, hcurv⟩ := factor_jets hr hg hfg
   have hg₀ : g (0, 0) = 0 := (hlin 0 hr₀).symm.trans hfx
@@ -358,28 +331,28 @@ public theorem transcritical_bifurcation
     rw [show mixed f = deriv (fun μ => g (0, μ)) 0 from heq.deriv_eq.symm]
     exact ((hG.differentiableAt one_ne_zero).comp (f := fun μ : ℝ => ((0 : ℝ), μ)) 0
       (by fun_prop)).hasDerivAt
-  obtain ⟨φ, hφ₀, hφC, hφD, hroot, hiff⟩ := implicit_branch hr hg hg₀ hk hm
-  obtain ⟨δ, hδ, hrect⟩ := box_basis (hiff.and hB)
+  obtain ⟨φ, hφ₀, hφC, hφD, hroot, hiff⟩ := implicit_branch hG hg₀ hk hm
+  obtain ⟨δ, hδ, hrect⟩ := hb.eventually_iff.mp (hiff.and hB)
   have hδ₀ : 0 ∈ window δ := ⟨neg_lt_zero.mpr hδ, hδ⟩
-  have hsub {x : ℝ} (hx : x ∈ window δ) : x ∈ window r := (hrect (x, 0) ⟨hx, hδ₀⟩).2.1
+  have hsub {x : ℝ} (hx : x ∈ window δ) : x ∈ window r := (@hrect (x, 0) ⟨hx, hδ₀⟩).2.1
   have hφsmall : ∀ᶠ μ in 𝓝 0, φ μ ∈ window δ :=
     hφC.continuousAt.eventually (isOpen_Ioo.mem_nhds (by rwa [hφ₀] : φ 0 ∈ window δ))
   have hsign := oriented_slopes (A := mixed f) hfxmu hG hg₀ hφ₀ hk hm hφD
-  have hδn : ∀ᶠ μ in 𝓝 0, μ ∈ window δ := isOpen_Ioo.mem_nhds hδ₀
-  obtain ⟨ε, hε, hall⟩ := window_basis (hδn.and
+  have hδn : ∀ᶠ μ in 𝓝 0, μ ∈ window δ := hw.mem_of_mem hδ
+  obtain ⟨ε, hε, hall⟩ := hw.eventually_iff.mp (hδn.and
     (hφsmall.and (hroot.and ((hφC.eventually (by simp)).and hsign))))
   have hφroot (μ : ℝ) (hμ : μ ∈ window ε) : f (φ μ, μ) = 0 := by
-    obtain ⟨hμδ, hφδ, hgz, -⟩ := hall μ hμ
+    obtain ⟨hμδ, hφδ, hgz, -⟩ := hall hμ
     rw [hfg (φ μ, μ) ⟨hsub hφδ, hsub hμδ⟩, hgz, mul_zero]
   have hφne (μ : ℝ) (hμ : μ ∈ window ε) (hn : μ ≠ 0) : φ μ ≠ 0 := by
-    have h := ((hall μ hμ).2.2.2.2 hn).2
+    have h := ((hall hμ).2.2.2.2 hn).2
     intro he
     simp [he] at h
   have hcase (μ : ℝ) (hμ : μ ∈ window ε) (hn : μ ≠ 0) :
       (μ * mixed f < 0 → Sink (fun x => f (x, μ)) 0 ∧ ¬ StableAt (fun x => f (x, μ)) (φ μ)) ∧
       (0 < μ * mixed f → ¬ StableAt (fun x => f (x, μ)) 0 ∧ Sink (fun x => f (x, μ)) (φ μ)) := by
     let F (x : ℝ) := f (x, μ)
-    obtain ⟨hμδ, hφδ, hgz, _, hs⟩ := hall μ hμ
+    obtain ⟨hμδ, hφδ, hgz, _, hs⟩ := hall hμ
     have hμr := hsub hμδ
     have hφr := hsub hφδ
     have hd₀ : HasDerivAt F (g (0, μ)) 0 := by
@@ -391,28 +364,21 @@ public theorem transcritical_bifurcation
       exact fun x hx => ⟨ordConnected_Ioo.uIcc_subset hr₀ hφr hx, hμr⟩
     exact exchange (F := F) (hφne μ hμ hn).symm (hz μ hμr) (hφroot μ hμ) hd₀ hdφ hFc
       (hs hn).1 (hs hn).2
+  simp only [Sink, AttractsNear, zero_sub, zero_add] at hcase
   have hpos {μ : ℝ} (hμ : μ ∈ Ioo 0 ε) : μ ∈ window ε := ⟨by linarith [hμ.1], hμ.2⟩
   have hneg {μ : ℝ} (hμ : μ ∈ Ioo (-ε) 0) : μ ∈ window ε := ⟨hμ.1, hμ.2.trans hε⟩
-  refine ⟨δ, hδ, ε, hε, φ, hφ₀, fun μ hμ => (hall μ hμ).2.2.2.1.contDiffWithinAt,
-    hφD.differentiableAt, ?_, fun μ hμ => ⟨hrU _ ⟨hsub (hall μ hμ).2.1, hsub (hall μ hμ).1⟩,
-      hφroot μ hμ⟩, fun μ hμ => (hall μ hμ).2.1, hφne, ?_, ?_, ?_⟩
+  refine ⟨δ, hδ, ε, hε, φ, hφ₀, fun μ hμ => (hall hμ).2.2.2.1.contDiffWithinAt,
+    hφD.differentiableAt, ?_, fun μ hμ => ⟨hrU ⟨hsub (hall hμ).2.1, hsub (hall hμ).1⟩,
+      hφroot μ hμ⟩, fun μ hμ => (hall hμ).2.1, hφne, ?_, ?_, ?_⟩
   · change deriv φ 0 = -2 * mixed f / curvature f
     rw [hφD.deriv, hcurv]; field_simp
   · intro x hx μ hμ hzero
-    obtain ⟨hi, hb⟩ := hrect (x, μ) ⟨hx, (hall μ hμ).1⟩
+    obtain ⟨hi, hb⟩ := @hrect (x, μ) ⟨hx, (hall hμ).1⟩
     have hm := (hfg (x, μ) hb).symm.trans hzero
     exact (mul_eq_zero.mp hm).imp_right hi.mp
-  · intro hA
-    constructor
-    · intro μ hμ
-      simpa only [Sink, AttractsNear, zero_sub, zero_add] using
-        (hcase μ (hpos hμ) hμ.1.ne').1 (mul_neg_of_pos_of_neg hμ.1 hA)
-    · intro μ hμ
-      exact (hcase μ (hneg hμ) hμ.2.ne).2 (mul_pos_of_neg_of_neg hμ.2 hA)
-  · intro hA
-    constructor
-    · intro μ hμ
-      exact (hcase μ (hpos hμ) hμ.1.ne').2 (mul_pos hμ.1 hA)
-    · intro μ hμ
-      simpa only [Sink, AttractsNear, zero_sub, zero_add] using
-        (hcase μ (hneg hμ) hμ.2.ne).1 (mul_neg_of_neg_of_pos hμ.2 hA)
+  · exact fun hA =>
+      ⟨fun μ hμ => (hcase μ (hpos hμ) hμ.1.ne').1 (mul_neg_of_pos_of_neg hμ.1 hA),
+       fun μ hμ => (hcase μ (hneg hμ) hμ.2.ne).2 (mul_pos_of_neg_of_neg hμ.2 hA)⟩
+  · exact fun hA =>
+      ⟨fun μ hμ => (hcase μ (hpos hμ) hμ.1.ne').2 (mul_pos hμ.1 hA),
+       fun μ hμ => (hcase μ (hneg hμ) hμ.2.ne).1 (mul_neg_of_neg_of_pos hμ.2 hA)⟩

@@ -34,40 +34,31 @@ open MathlibExt.RingTheory.DerivedAdicCompleteness
 
 attribute [local instance] HasDerivedCategory.standard
 
-private theorem complete_hom_zero (A : Type) [CommRing A] (x : A)
-    (h : IsCompleteAt A (ringObject A) x)
-    (g : localizedModule A x ⟶ ModuleCat.of A (ULift.{1} A)) : g = 0 := by
-  let S := DerivedCategory.singleFunctor (ModuleCat.{1} A) 0
-  have hz := h 0 ((shiftFunctorZero _ ℤ).hom.app _ ≫ S.map g)
-  have hg : S.map g = 0 := by
-    rw [← cancel_epi ((shiftFunctorZero _ ℤ).hom.app (localizationObject A x)), comp_zero]
-    exact hz
-  apply S.map_injective
-  simpa using hg
+/-- If a commutative ring $A$ is derived complete at $x ∈ A$, every morphism from
+$A[1/x]$ to $A$ in the derived category, both in degree zero, vanishes. -/
+private theorem complete_hom_zero (A : Type) [inst : CommRing A] (x : A)
+    (h : IsCompleteAt A (ringObject A) x) (g : localizationObject A x ⟶ ringObject A) :
+    g = 0 := by
+  rw [← cancel_epi ((shiftFunctorZero _ ℤ).hom.app (localizationObject A x)), comp_zero]
+  exact h 0 _
 
 /-- Let `A` be a commutative ring and `M` an `A`-module. If `x : A` acts as the identity on
 `M`, then every element of the submonoid `Submonoid.powers x` acts as a unit on `M`. -/
 private theorem isUnit_algebraMap_powers_of_smul_eq_self (A : Type) [CommRing A] (M : Type*)
     [AddCommGroup M] [Module A M] (x : A) (hx : ∀ m : M, x • m = m)
     (s : Submonoid.powers x) : IsUnit (algebraMap A (Module.End A M) (s : A)) := by
-  have he : algebraMap A (Module.End A M) x = 1 := by
-    ext m
-    exact hx m
-  have hunit : IsUnit (algebraMap A (Module.End A M) x) := by
-    rw [he]
-    exact isUnit_one
+  have he : algebraMap A (Module.End A M) x = 1 := LinearMap.ext hx
   obtain ⟨n, hn⟩ := s.property
-  rw [← hn, map_pow]
-  exact hunit.pow n
+  rw [← hn, map_pow, he, one_pow]
+  exact isUnit_one
 
 private theorem complete_regular (A : Type) [CommRing A] (x : A)
     (h : IsCompleteAt A (ringObject A) x) : IsRegular (1 - x) := by
   let U := (LinearMap.mulLeft A (1 - x)).ker
   have hx (a : U) : x • a = a := by
     have ha : (1 - x) * (a : A) = 0 := a.property
-    apply Subtype.ext
-    change x * (a : A) = (a : A)
-    linear_combination -ha
+    rw [one_sub_mul, sub_eq_zero] at ha
+    exact Subtype.ext ha.symm
   have hu := isUnit_algebraMap_powers_of_smul_eq_self A U x hx
   have hz (a : U) : (a : A) = 0 := by
     let l : Localization.Away x →ₗ[A] A := U.subtype.comp
@@ -76,20 +67,13 @@ private theorem complete_regular (A : Type) [CommRing A] (x : A)
       ((ULift.moduleEquiv : ULift.{1} A ≃ₗ[A] A).symm.toLinearMap.comp
         (l.comp (ULift.moduleEquiv : ULift.{1} (Localization.Away x) ≃ₗ[A]
           Localization.Away x).toLinearMap))
-    have hg := complete_hom_zero A x h g
-    have ha := congrArg (fun k => (k.hom (ULift.up 1)).down) hg
-    change l 1 = 0 at ha
-    have h1 : (1 : Localization.Away x) =
-        LocalizedModule.mk (1 : A) (1 : Submonoid.powers x) := by
-      rw [← map_one (algebraMap A (Localization.Away x)), ← Localization.mk_one_eq_algebraMap]
-      rfl
-    simp only [l, LinearMap.comp_apply, Submodule.subtype_apply, h1] at ha
-    simpa using ha
-  constructor
-  · exact isLeftRegular_of_non_zero_divisor _ fun a ha => hz ⟨a, ha⟩
-  · refine isRightRegular_of_non_zero_divisor _ fun a ha => hz ⟨a, ?_⟩
-    change (1 - x) * a = 0
-    simpa [mul_comm] using ha
+    let F := DerivedCategory.singleFunctor (ModuleCat.{1} A) 0
+    have hg : g = 0 := F.map_eq_zero_iff.mp (complete_hom_zero A x h (F.map g))
+    have ha := congrArg (fun k => (k.hom (ULift.up (algebraMap A (Localization.Away x) 1))).down) hg
+    change l (LocalizedModule.mk (1 : A) (1 : Submonoid.powers x)) = 0 at ha
+    simpa [l] using ha
+  rw [isRegular_iff_mem_nonZeroDivisors, mem_nonZeroDivisors_iff_left]
+  exact fun a ha => hz ⟨a, ha⟩
 
 private theorem complete_unit (A : Type) [CommRing A] (x : A)
     (h : IsCompleteAt A (ringObject A) x) : IsUnit (1 - x) := by
@@ -109,14 +93,10 @@ private theorem complete_unit (A : Type) [CommRing A] (x : A)
   have hx (c : C) : x • c = c := by
     obtain ⟨a, rfl⟩ := (ModuleCat.epi_iff_surjective (cokernel.π f)).mp inferInstance c
     have hc := congrArg (fun k => k.hom a) (cokernel.condition f)
-    have hfa : f.hom a = a - x • a := by
-      apply ULift.ext
-      change (1 - x) * a.down = a.down - x * a.down
-      ring
+    have hfa : f.hom a = a - x • a := ULift.ext (one_sub_mul x a.down)
     change q.hom (f.hom a) = 0 at hc
-    rw [hfa] at hc
-    rw [map_sub, map_smul] at hc
-    exact (sub_eq_zero.mp hc).symm
+    rw [hfa, map_sub, map_smul, sub_eq_zero] at hc
+    exact hc.symm
   have hu := isUnit_algebraMap_powers_of_smul_eq_self A C x hx
   let l : Localization.Away x →ₗ[A] C :=
     LocalizedModule.lift (Submonoid.powers x) (q.hom.comp e.symm.toLinearMap) hu
@@ -127,21 +107,13 @@ private theorem complete_unit (A : Type) [CommRing A] (x : A)
   have hg : F.map g ≫ hS.singleδ = 0 := by
     let adj := (shiftEquiv' (DerivedCategory (ModuleCat.{1} A)) (-1 : ℤ) 1
       (by decide)).toAdjunction
-    have hh := h (-1) ((adj.homEquiv (localizationObject A x) (ringObject A)).symm
-      (F.map g ≫ hS.singleδ))
-    have hh' := congrArg (adj.homEquiv (localizationObject A x) (ringObject A)) hh
-    have hzero : (adj.homEquiv (localizationObject A x) (ringObject A)) 0 = 0 := by
-      rw [Adjunction.homEquiv_unit]
-      simp [adj]
-    exact (Equiv.apply_symm_apply _ _).symm.trans (hh'.trans hzero)
+    have hs := (isCompleteAt_iff_subsingleton A _ x).mp h (-1)
+    exact ((adj.homEquiv (localizationObject A x) (ringObject A)).subsingleton_congr.mp hs).elim _ _
   obtain ⟨k, hk⟩ := hS.singleTriangle.coyoneda_exact₃ hS.singleTriangle_distinguished
     (F.map g) hg
-  have hk0 : k = 0 := by
-    rw [← cancel_epi ((shiftFunctorZero _ ℤ).hom.app (localizationObject A x)), comp_zero]
-    exact h 0 ((shiftFunctorZero _ ℤ).hom.app _ ≫ k)
   have hg0 : g = 0 := by
-    apply F.map_injective
-    simpa [hk0] using hk
+    apply F.map_eq_zero_iff.mp
+    simpa [complete_hom_zero A x h k] using hk
   have hpi (a : ULift.{1} A) : (q.hom) a = 0 := by
     have ha := congrArg (fun k => k.hom (ULift.up (algebraMap A (Localization.Away x) a.down))) hg0
     change l (algebraMap A (Localization.Away x) a.down) = 0 at ha
@@ -185,13 +157,20 @@ private def deltaIdeal (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A] [DeltaRi
       (m.mul_mem_right _ (m.pow_mem_of_mem ha.1 p (Fact.out : p.Prime).pos)))
       (m.mul_mem_left _ ha.2)⟩
 
-private theorem delta_mul_mem (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
-    [DeltaRing p A] (m : Ideal A) (hp : (p : A) ∈ m) (a b : A)
-    (ha : a ∈ m) (hb : b ∈ m) : DeltaRing.delta p (a * b) ∈ m := by
-  rw [DeltaRing.delta_mul]
-  exact m.add_mem (m.add_mem (m.mul_mem_right _ (m.pow_mem_of_mem ha p (Fact.out : p.Prime).pos))
-    (m.mul_mem_right _ (m.pow_mem_of_mem hb p (Fact.out : p.Prime).pos)))
-    (m.mul_mem_right _ (m.mul_mem_right _ hp))
+/-- In a commutative δ-ring $A$ for a prime $p$, if an ideal $m$ contains $p$ and $b$,
+then for every $a ∈ A$, $δ(ab) ∈ m$ if and only if $a^p δ(b) ∈ m$. -/
+private theorem delta_mul_mem_iff (p : ℕ) [hp : Fact p.Prime] {A : Type} [inst : CommRing A]
+    [δ : DeltaRing p A] (m : Ideal A) (hpm : (p : A) ∈ m) (a : A) {b : A} (hb : b ∈ m) :
+    DeltaRing.delta p (a * b) ∈ m ↔ a ^ p * DeltaRing.delta p b ∈ m := by
+  rw [DeltaRing.delta_mul, m.add_mem_iff_left (m.mul_mem_right _ (m.mul_mem_right _ hpm)),
+    m.add_mem_iff_left (m.mul_mem_right _ (m.pow_mem_of_mem hb p hp.out.pos))]
+
+/-- In a commutative δ-ring $A$ for a prime $p$, if an ideal $m$ contains $p$, then
+both $a$ and $δ(a)$ belong to $m$ for every $a ∈ m^2$. -/
+private theorem mul_self_le_deltaIdeal (p : ℕ) [hp : Fact p.Prime] {A : Type} [inst : CommRing A]
+    [δ : DeltaRing p A] (m : Ideal A) (hpm : (p : A) ∈ m) : m * m ≤ deltaIdeal p A m :=
+  Ideal.mul_le.mpr fun a ha _ hb => ⟨m.mul_mem_left a hb,
+    (delta_mul_mem_iff p m hpm a hb).mpr (m.mul_mem_right _ (m.pow_mem_of_mem ha p hp.out.pos))⟩
 
 private theorem frobenius_mem_deltaIdeal (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
     [DeltaRing p A] (m : Ideal A) (hp : (p : A) ∈ m) (a : A)
@@ -199,7 +178,7 @@ private theorem frobenius_mem_deltaIdeal (p : ℕ) [Fact p.Prime] (A : Type) [Co
   rw [DeltaRing.frobenius_apply]
   apply (deltaIdeal p A m).add_mem
   · exact (deltaIdeal p A m).pow_mem_of_mem ha p (Fact.out : p.Prime).pos
-  · exact ⟨m.mul_mem_left _ ha.2, delta_mul_mem p A m hp _ _ hp ha.2⟩
+  · exact mul_self_le_deltaIdeal p m hp (Ideal.mul_mem_mul hp ha.2)
 
 private theorem delta_natCast (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
     [DeltaRing p A] (n : ℕ) : DeltaRing.delta p (n : A) =
@@ -248,17 +227,6 @@ public theorem exists_delta_notMem (p : ℕ) [Fact p.Prime] (A : Type) [CommRing
     intro a ha
     exact frobenius_mem_deltaIdeal p A m hp a (hD ha)
   exact prime_notMem_deltaIdeal p A m hm hp ((sup_le hD hφ) hprime)
-
-private theorem delta_mem_of_mem_mul (p : ℕ) [Fact p.Prime] (A : Type) [CommRing A]
-    [DeltaRing p A] (m J : Ideal A) (hp : (p : A) ∈ m) (hJ : J ≤ m)
-    (a : A) (ha : a ∈ m * J) : DeltaRing.delta p a ∈ m := by
-  have h : a ∈ deltaIdeal p A m := by
-    refine Submodule.mul_induction_on (C := fun x => x ∈ deltaIdeal p A m) ha ?_ ?_
-    · intro x hx y hy
-      exact ⟨m.mul_mem_left _ (hJ hy), delta_mul_mem p A m hp x y hx (hJ hy)⟩
-    · intro x y hx hy
-      exact (deltaIdeal p A m).add_mem hx hy
-  exact h.2
 
 private theorem cartier_atPrime (A : Type) [CommRing A] (J : Ideal A)
     (hJ : IsCartierIdeal J) (m : Ideal A) [m.IsMaximal] :
@@ -317,19 +285,8 @@ public theorem rigidity_from_jacobson (p : ℕ) [Fact p.Prime] (A : Type) [CommR
     exact hloc (Ideal.mem_map_of_mem g ha)
   obtain ⟨s, hs, hsa⟩ :=
     (IsLocalization.algebraMap_mem_map_algebraMap_iff m.primeCompl S (m * J) a).mp hga
-  have hdsa := delta_mem_of_mem_mul p A m J hpm hJm (s * a) hsa
-  have ha' : a ∈ m := hJm (hK ha)
-  have hmid : a ^ p * DeltaRing.delta p s ∈ m :=
-    m.mul_mem_right _ (m.pow_mem_of_mem ha' p (Fact.out : p.Prime).pos)
-  have hlast : (p : A) * DeltaRing.delta p s * DeltaRing.delta p a ∈ m :=
-    m.mul_mem_right _ (m.mul_mem_right _ hpm)
-  have heq : DeltaRing.delta p (s * a) -
-      (a ^ p * DeltaRing.delta p s + (p : A) * DeltaRing.delta p s * DeltaRing.delta p a) =
-      s ^ p * DeltaRing.delta p a := by
-    rw [DeltaRing.delta_mul]
-    ring
-  have hd : s ^ p * DeltaRing.delta p a ∈ m :=
-    heq ▸ m.sub_mem hdsa (m.add_mem hmid hlast)
+  have hdsa := mul_self_le_deltaIdeal p m hpm (Ideal.mul_mono le_rfl hJm hsa)
+  have hd := (delta_mul_mem_iff p m hpm s (hJm (hK ha))).mp hdsa.2
   have hmp : m.IsPrime := inferInstance
   exact hda ((hmp.mem_or_mem hd).resolve_left (fun h => hs (hmp.mem_of_pow_mem p h)))
 

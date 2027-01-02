@@ -75,18 +75,18 @@ theorem exists_augmentedExactComparison
         ((Category.assoc _ _ _).trans
           ((congrArg (fun t => f ≫ t) hκ).trans (comp_zero))))
   let a₁ : P.X 1 ⟶ Q.X 1 := h₀.descToInjective (a₀ ≫ Q.d 0 1) hz
-  have ha₁ : a₀ ≫ Q.d 0 1 = P.d 0 1 ≫ a₁ := (h₀.comp_descToInjective _ _).symm
+  have ha₁ : P.d 0 1 ≫ a₁ = a₀ ≫ Q.d 0 1 := h₀.comp_descToInjective _ _
   let succ : ∀ (n : ℕ)
       (p : Σ' (g : P.X n ⟶ Q.X n) (g' : P.X (n + 1) ⟶ Q.X (n + 1)),
-        g ≫ Q.d n (n + 1) = P.d n (n + 1) ≫ g'),
+        P.d n (n + 1) ≫ g' = g ≫ Q.d n (n + 1)),
       Σ' g'' : P.X (n + 2) ⟶ Q.X (n + 2),
-        p.2.1 ≫ Q.d (n + 1) (n + 2) = P.d (n + 1) (n + 2) ≫ g'' := by
+        P.d (n + 1) (n + 2) ≫ g'' = p.2.1 ≫ Q.d (n + 1) (n + 2) := by
     intro n p
     rcases p with ⟨g, g', hg⟩
     let : Injective (Q.X (n + 2)) := hQ (n + 2)
     have hz' : P.d n (n + 1) ≫ (g' ≫ Q.d (n + 1) (n + 2)) = 0 := by
-      rw [← Category.assoc, ← hg, Category.assoc, Q.d_comp_d, comp_zero]
-    exact ⟨(hP n).descToInjective _ hz', ((hP n).comp_descToInjective _ _).symm⟩
+      rw [← Category.assoc, hg, Category.assoc, Q.d_comp_d, comp_zero]
+    exact ⟨(hP n).descToInjective _ hz', (hP n).comp_descToInjective _ _⟩
   let a := CochainComplex.mkHom P Q a₀ a₁ ha₁ succ
   refine ⟨a, ?_⟩
   apply HomologicalComplex.Hom.ext

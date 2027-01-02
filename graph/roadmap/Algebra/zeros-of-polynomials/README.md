@@ -2,6 +2,9 @@
 
 Location, counting and multiplicity of the zeros of polynomials: real-rootedness, stability, interlacing, root bounds and Sturm sequences.
 
+Mathematics Subject Classification (MSC2020): 12D10.
+
+- [Location of the zeros of real and complex polynomials: core results](location-of-the-zeros-of-real-core-results.md)
 - [Subspace polynomials over finite fields](subspace-polynomials-over-finite-fields/README.md)
 - [L1 norm and root bounds for polynomials](l1-norm-and-root-bounds-for-polynomials/README.md)
 - [Parity-change bound on real zeros](parity-change-bound-on-real-zeros/README.md)

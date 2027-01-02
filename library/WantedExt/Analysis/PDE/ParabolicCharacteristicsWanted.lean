@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Analysis.Calculus.HigherPartials
-public import WantedExt.Geometry.WeinsteinConjecture3DWanted
+public import MathlibExt.Geometry.WeinsteinConjecture3DDefs
 
 /-!
 # Transport along parabolic characteristics

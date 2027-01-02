@@ -838,7 +838,7 @@ private theorem thetaSeries_euler :
       simp [UpperHalfPlane.cuspFunction, Pi.zero_comp, Function.Periodic.cuspFunction_zero]
     rw [hz, Pi.zero_def]
     exact analyticAt_const
-  have h := UpperHalfPlane.qExpansion_coeff_unique (0 : C(UpperHalfPlane, ℂ)) one_pos han
+  have h := UpperHalfPlane.qExpansion_coeff_unique (f := (0 : C(UpperHalfPlane, ℂ))) one_pos han
     zero_sum n
   have hz : ((coeff n D : ℤ) : ℂ) = 0 := by
     simpa only [ContinuousMap.coe_zero, UpperHalfPlane.qExpansion_zero, map_zero] using h

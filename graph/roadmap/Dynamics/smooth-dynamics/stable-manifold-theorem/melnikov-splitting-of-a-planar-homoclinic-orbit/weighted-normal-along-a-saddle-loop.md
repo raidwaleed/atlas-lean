@@ -35,16 +35,17 @@ If $\xi$ is bounded on that half-line, $w(s)y(s)$ tends to zero at its infinite 
 
 ## Proof depends on
 
+- [Decay of the weighted normal along a planar saddle loop](decay-of-the-weighted-normal-along-a-saddle-loop.md)
+- [Bounded solutions of the adjoint equation along a planar saddle loop](bounded-solutions-of-the-adjoint-equation-along-a-saddle-loop.md)
+- [Trace identity for the planar determinant](../../../../LinearAlgebra/linear-maps-and-duality/trace-of-a-linear-map/trace-identity-for-the-planar-determinant.md), for the transport law
 - [Smooth normal cuts of the continued saddle branches](normal-cuts-of-the-continued-saddle-branches.md): the unperturbed local stable and unstable charts.
 - [Product rule](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md)
 - [Uniqueness for homogeneous linear equations](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Derivative of an interval integral at the upper endpoint](../../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md), for the derivative of the weight $w$
 
 ## Expansion
 
-- Characterization of the bounded adjoint line.
-- Forward decay estimate for $\psi$.
-- Backward decay estimate for $\psi$.
-- The determinant–trace identity for planar linear maps.
+The two decay estimates, the characterization of the bounded adjoint line and the determinant–trace identity have pages, listed first above. The transport law follows from the identity by the product rule. It remains to compare the transport equation and the weight with the places cited below.
 
 ## Sources
 

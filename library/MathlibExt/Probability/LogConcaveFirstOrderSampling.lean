@@ -39,7 +39,8 @@ potential the output law is the pushforward of the seed probability measure.
 The Gibbs measure is the exponential tilt of Euclidean volume by $-V$. For an
 admissible potential, the lower Hessian bound along each ray, together with $V(0)=0$
 and $\nabla V(0)=0$, gives $V(x) \ge \|x\|^2/2$. Gaussian domination makes
-$\exp(-V)$ integrable, so the tilt is a probability measure.
+$\exp(-V)$ integrable, so the partition function $\int e^{-V(x)}\,dx$ is positive and finite,
+and the tilt is a probability measure.
 -/
 
 public section
@@ -149,6 +150,23 @@ theorem Admissible.isProbabilityMeasure_gibbsMeasure {V : Point d → ℝ} (hV :
     IsProbabilityMeasure (gibbsMeasure V) :=
   isProbabilityMeasure_tilted (μ := (volume : Measure (Point d))) (f := fun x ↦ -V x)
     hV.integrable_exp_neg
+
+/-- **The Gibbs partition function of an admissible potential is positive and finite.** Let
+$V : \mathbb R^d \to \mathbb R$ be admissible: $C^2$, with $V(0) = 0$, $\nabla V(0) = 0$, and
+$\|v\|^2 \le \langle v, \nabla^2 V(x)\,v\rangle \le 2\|v\|^2$ for all $x, v$, where
+$\nabla^2 V(x)\,v$ is the derivative of $\nabla V$ at $x$ applied to $v$; that is,
+$I \preceq \nabla^2 V(x) \preceq 2I$ for every $x$. Then its partition function with respect to
+Euclidean volume, $Z_V = \int_{\mathbb R^d} e^{-V(x)}\,dx$, satisfies $0 < Z_V < \infty$. Here
+$Z_V$ is the lower Lebesgue integral of $e^{-V}$, with values in $[0, \infty]$, so finiteness is
+part of the conclusion. When $d = 0$, Euclidean volume is the unit point mass at $0$ and
+$Z_V = 1$. -/
+theorem Admissible.lintegral_exp_neg_pos_and_lt_top {V : Point d → ℝ} (hV : Admissible V) :
+    0 < ∫⁻ x, ENNReal.ofReal (Real.exp (-V x)) ∧
+      ∫⁻ x, ENNReal.ofReal (Real.exp (-V x)) < ∞ := by
+  have hI := hV.integrable_exp_neg
+  refine ⟨?_, hI.lintegral_lt_top⟩
+  rw [← ofReal_integral_eq_lintegral_ofReal hI (ae_of_all _ fun x ↦ (Real.exp_pos _).le)]
+  exact ENNReal.ofReal_pos.mpr (integral_exp_pos hI)
 
 /-- The first-order oracle at `x` returns exactly $(V(x), \nabla V(x))$. -/
 def firstOrderReply (V : Point d → ℝ) (x : Point d) : Reply d :=

@@ -15,7 +15,7 @@ Let $\mu_n$ be probability measures on $\mathbb{R}$ with Stieltjes transforms $S
 ## Proof depends on
 
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md)
-- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes inversion on an open interval](../../stieltjes-inversion/stieltjes-inversion-ioo.md)
 
 ## Sources
 

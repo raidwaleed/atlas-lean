@@ -15,6 +15,10 @@ $$P_{i-1} = (1-2r)^2 \sigma_{i-1}^2 + \frac{r(1-r)}{N}, \quad K_i = \frac{P_{i-1
 
 and the Rauch–Tung–Striebel backward recursion gives the smoothed laws $x_i \mid y_1, \dots, y_L$. Blocks without reads ($d_i = 0$) have $K_i = 0$.
 
+## Proof sketch
+
+Each of the $N x_i$ carriers of the first allele switches parental origin across the boundary with probability $r$, and likewise for the others, which gives the discrete transition. If the individuals' origins in block $i$ are independent fair coins, each still is after an independent flip with probability $r$, so $\mathrm{Bin}(N,\tfrac12)$ is stationary; each individual's origin is a reversible two-state chain, and the count chain is likewise reversible. In the Gaussian version the stationary variance $V$ solves $V = (1-2r)^2 V + r(1-r)/N$, so $V = r(1-r)/(N(1 - (1-2r)^2)) = 1/(4N)$. The continuous model removes the $O(N^2 L)$ cost of forward–backward recursions over $N + 1$ discrete states, so inference time no longer depends on the pool size; Edwards and Gifford (MULTIPOOL) use the discrete chain for small pools and the Kalman version for large ones.
+
 ## Depends on
 
 - [Binomial probability mass function](../../../../../cancer-genomics/detection-power-for-somatic-mutations/binom-pmf.md): the switch counts, the stationary law and the read counts

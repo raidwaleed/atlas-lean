@@ -28,7 +28,7 @@ The inverse sends $D$ to the set of elements of $D$ whose orders are not divisib
 - [The maximal nilpotent overgroup of a subgroup of order prime to p](the-maximal-nilpotent-overgroup-of-a-p-prime-subgroup.md)
 - [Characterizations of finite nilpotent groups](../../commutators-and-engel-conditions/criteria-for-nilpotency/finite-nilpotent-groups/characterizations-of-finite-nilpotent-groups.md)
 - [Schur–Zassenhaus theorem: existence of complements](schur-zassenhaus-existence-of-complements.md)
-- [Normalizer indices for lifts of coprime characteristic subgroups](normalizer-indices-for-coprime-lifts.md)
+- [The image of a lifted Hall subgroup normalizer](the-image-of-a-lifted-hall-subgroup-normalizer.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)
 - [Lagrange's theorem](../../group-basics/lagrange-theorem.md)
 - [A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)

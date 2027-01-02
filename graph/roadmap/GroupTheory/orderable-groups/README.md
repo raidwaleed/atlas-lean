@@ -2,6 +2,9 @@
 
 Left-, right- and bi-orderable groups: spaces of orders, generalized torsion, unique product groups, relatively convex subgroups, orderability of homeomorphism groups and amalgams, and decision problems for orderable groups.
 
+Mathematics Subject Classification (MSC2020): 06F15, 20F60.
+
+- [Positive cones, lattice orders and group actions on the line: core results](positive-cones-lattice-orders-core-results.md)
 - [Bounded cohomology of left-orderable groups](bounded-cohomology-of-left-orderable-groups/README.md)
 - [Conjugacy in extensions of ordered groups](conjugacy-in-extensions-of-ordered-groups/README.md)
 - [Convex subgroups of ordered groups](convex-subgroups-of-ordered-groups/README.md)
@@ -11,6 +14,9 @@ Left-, right- and bi-orderable groups: spaces of orders, generalized torsion, un
 - [Isolated orders on free groups](isolated-orders-on-free-groups/README.md)
 - [Left-orderable skew braces](left-orderable-skew-braces/README.md)
 - [Order types of linearly ordered groups](order-types-of-linearly-ordered-groups/README.md)
+- [Positive cones of left-invariant and bi-invariant linear orders on a group](positive-cones-of-invariant-linear-orders.md)
+- [Levi's theorem on orderable abelian groups](levi-theorem-on-orderable-abelian-groups.md)
+- [Torsion and distributivity in lattice-ordered groups](torsion-and-distributivity-in-lattice-ordered-groups.md)
 - [Orderability of amalgamated free products](orderability-of-amalgamated-free-products/README.md)
 - [Orderability of homeomorphism groups](orderability-of-homeomorphism-groups/README.md)
 - [Ordered groups with three conjugacy classes](ordered-groups-with-three-conjugacy-classes/README.md)

@@ -33,6 +33,6 @@
 ## Orthogonalizing positive definite matrices
 
 - [Orthogonalizing matrices](orthogonalizes.md)
-- [Sums of Gram matrices orthogonalize](orthogonalizes-of-eq-add.md)
+- [The sum of two Gram matrices with complementary null spaces orthogonalizes these null spaces](orthogonalizes-of-eq-add.md)
 - [Orthogonalizing matrices are sums of Gram matrices](orthogonalizes-iff.md)
 - [A congruence plus a Gram matrix orthogonalizes](orthogonalizes-transpose-mul-mul-add.md)

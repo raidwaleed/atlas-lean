@@ -12,12 +12,6 @@ The source's claims beyond the statement above. The biases, and so the length, t
 
 The rule $\sigma$ depends on the biases and on $X$: the code is a distribution over the pairs $(X, \sigma)$, a fingerprint code in the sense of Tardos's Definition 1.1.
 
-## Depends on
-
-- [Tardos weight](../differential-privacy/tardos-weight.md)
-- [Tardos score](../differential-privacy/tardos-score.md)
-- [Tardos accusation](../differential-privacy/tardos-accuses.md)
-
 ## Sources
 
 - G. Tardos, "Optimal probabilistic fingerprint codes", *Journal of the ACM* 55(2), Article 10, 2008, DOI [10.1145/1346330.1346335](https://doi.org/10.1145/1346330.1346335); author's copy <https://www.renyi.hu/~tardos/fingerprint.pdf>: Section 2.1 (the construction of $F_{nc\varepsilon}$, with the weights $U_{ji}$ and the threshold $Z = 20ck$), and Section 1.2, Definition 1.1 (fingerprint codes as distributions over pairs $(X, \sigma)$).

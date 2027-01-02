@@ -287,9 +287,7 @@ $$\begin{aligned}
 
 If two steady states $(x, y, c, d, e, f)$ and $(x', y', c', d', e', f')$ have all concentrations
 positive and the same totals $A = x + y + c + d$, $B = c + f$ and $C = d + e$, then they are equal:
-for given totals there is at most one steady state with all concentrations positive. The page
-states that, without the reaction $X + Y \to 2Y$, some parameters give three positive steady
-states; this theorem shows that, for given totals, there is at most one.
+for given totals there is at most one steady state with all concentrations positive.
 
 Source: Derived here from the repository page
 [Bistability from autophosphorylation at a single site](https://github.com/facebookresearch/atlas-lean/blob/59c15124e53acaaffcf98f9888fad4b827fa182e/graph/roadmap/Biology/systems-biology/autophosphorylation-dynamics-of-lck/bistability-from-autophosphorylation-at-a-single-site.md),

@@ -18,7 +18,7 @@ The source's claims beyond the statement above. The ideal $\Delta$ is generated 
 
 ## Proof depends on
 
-- [In a wreath product with abelian base, a nontrivial base element has the base group as centralizer](centralizer-of-a-base-element-in-a-wreath-product.md): membership in $N$ as the equation $[y, b_1] = 1$.
+- [Centralizer of an element of the base factor in a restricted wreath product](centralizer-of-a-base-element-in-a-wreath-product.md): membership in $N$ as the equation $[y, b_1] = 1$.
 
 ## Expansion
 

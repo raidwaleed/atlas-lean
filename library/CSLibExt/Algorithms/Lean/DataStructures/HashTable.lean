@@ -159,18 +159,12 @@ public theorem lookup_insert_of_ne {α : Type u} {β : Type v} {hash : α → Na
     [DecidableEq α] (key other : α) (value : β) (table : HashTable α β hash)
     (different : other ≠ key) :
     lookup other (insert key value table) = lookup other table := by
-  by_cases sameBucket : bucketIndex table other = bucketIndex table key
-  · change AList.lookup other
-      (Function.update table.buckets (bucketIndex table key)
-        (AList.insert key value (table.buckets (bucketIndex table key)))
-        (bucketIndex table other)) = AList.lookup other (table.buckets (bucketIndex table other))
-    rw [sameBucket]
-    simp [different]
-  · change AList.lookup other
-      (Function.update table.buckets (bucketIndex table key)
-        (AList.insert key value (table.buckets (bucketIndex table key)))
-        (bucketIndex table other)) = AList.lookup other (table.buckets (bucketIndex table other))
-    simp [sameBucket]
+  change AList.lookup other (Function.update table.buckets (bucketIndex table key) _
+    (bucketIndex table other)) = AList.lookup other (table.buckets (bucketIndex table other))
+  rw [Function.update_apply]
+  split_ifs with sameBucket
+  · exact (AList.lookup_insert_ne different).trans (sameBucket ▸ rfl)
+  · rfl
 
 /-- **Insertion preserves validity of a hash table.** If a hash table is valid, then the table
 obtained from it by inserting a key $k$ with value $v$ (adding a new binding for $k$, or
@@ -178,24 +172,16 @@ replacing the existing one) is again valid. -/
 public theorem valid_insert {α : Type u} {β : Type v} {hash : α → Nat} [DecidableEq α]
     (key : α) (value : β) (table : HashTable α β hash) (valid : Valid table) :
     Valid (insert key value table) := by
-  change ∀ (index : Fin table.bucketCount) (other : α),
-    (AList.lookup other
-      (Function.update table.buckets (bucketIndex table key)
-        (AList.insert key value (table.buckets (bucketIndex table key))) index)).isSome →
-      bucketIndex table other = index
-  intro index other present
-  by_cases updated : index = bucketIndex table key
-  · subst index
+  intro (index : Fin table.bucketCount) other present
+  change (AList.lookup other
+    (Function.update table.buckets (bucketIndex table key) _ index)).isSome at present
+  rw [Function.update_apply] at present
+  split_ifs at present with updated
+  · subst updated
     by_cases sameKey : other = key
-    · subst other
-      rfl
-    · have oldPresent : (AList.lookup other (table.buckets (bucketIndex table key))).isSome := by
-        simpa [sameKey] using present
-      exact valid (bucketIndex table key) other oldPresent
-  · have oldPresent : (AList.lookup other (table.buckets index)).isSome := by
-      rw [Function.update_of_ne updated] at present
-      exact present
-    exact valid index other oldPresent
+    · exact congrArg (bucketIndex table) sameKey
+    · exact valid _ other (by rwa [AList.lookup_insert_ne sameKey] at present)
+  · exact valid index other present
 
 private theorem lookup_entries {α : Type u} {β : Type v} {hash : α → Nat}
     [DecidableEq α] (table : HashTable α β hash) (valid : Valid table) (key : α)
@@ -205,21 +191,15 @@ private theorem lookup_entries {α : Type u} {β : Type v} {hash : α → Nat}
   induction indices with
   | nil => simp
   | cons index rest inductionHypothesis =>
-      rw [List.flatMap_cons, List.dlookup_append]
-      change (AList.lookup key (table.buckets index)).or
-          (List.dlookup key (rest.flatMap fun i => (table.buckets i).entries)) = _
-      rw [inductionHypothesis]
+      rw [List.flatMap_cons, List.dlookup_append, inductionHypothesis]
+      change (AList.lookup key (table.buckets index)).or _ = _
       by_cases selected : bucketIndex table key = index
       · subst index
-        simp only [List.mem_cons, true_or, ite_true]
-        change (lookup key table).or
-          (if bucketIndex table key ∈ rest then lookup key table else none) = lookup key table
+        change (lookup key table).or _ = _
         cases lookup key table <;> simp
       · have absent : AList.lookup key (table.buckets index) = none := by
           by_contra present
-          have isSome : (AList.lookup key (table.buckets index)).isSome :=
-            Option.isSome_iff_ne_none.mpr present
-          exact selected (valid index key isSome)
+          exact selected (valid index key (Option.isSome_iff_ne_none.mpr present))
         simp [absent, selected]
 
 /-- **Lookup agrees with the abstraction.** For every valid hash table $T$ and every key $k$,
@@ -240,15 +220,12 @@ public theorem abstraction_insert {α : Type u} {β : Type v} {hash : α → Nat
     [DecidableEq α] (key : α) (value : β) (table : HashTable α β hash)
     (valid : Valid table) :
     abstraction (insert key value table) = Finmap.insert key value (abstraction table) := by
-  apply Finmap.ext_lookup
-  intro other
-  rw [lookup_abstraction other (insert key value table) (valid_insert key value table valid)]
+  refine Finmap.ext_lookup fun other => ?_
+  rw [lookup_abstraction other _ (valid_insert key value table valid)]
   by_cases same : other = key
-  · subst other
-    rw [lookup_insert, Finmap.lookup_insert]
-  · rw [lookup_insert_of_ne key other value table same]
-    rw [Finmap.lookup_insert_of_ne _ same]
-    exact (lookup_abstraction other table valid).symm
+  · rw [same, lookup_insert, Finmap.lookup_insert]
+  · rw [lookup_insert_of_ne key other value table same, Finmap.lookup_insert_of_ne _ same,
+      lookup_abstraction other table valid]
 
 end HashTable
 

@@ -1,9 +1,11 @@
 # Lean and Mathlib bumps
 
 ATLAS builds on fixed versions of Lean, Mathlib, CSLib and Physlib. In a *bump*, a maintainer
-moves all four together to the next final release `vX.Y.Z` they have all tagged, never a
-release candidate. To update your own pull request after one, go to
-[Contributors and agents](#contributors-and-agents); the rest is for the bump's owner.
+moves all four together to the next final release `vX.Y.Z`, never a release candidate. Each
+library is pinned at its tag `vX.Y.Z` or, if that one doesn't work with the others, at
+[a tag that fixes it](#when-a-release-tag-doesnt-work). To update your own pull request after
+a bump, go to [Contributors and agents](#contributors-and-agents); the rest is for the bump's
+owner.
 
 The new pins miss `ci.yml`'s cache: the first CI build is cold and can approach its
 360-minute limit. Changes on `main` can conflict or fail on the new toolchain.
@@ -22,7 +24,8 @@ the PR draft or hold a change request until step 6 so it cannot land early.
 2. **Pre-land compatible fixes** (explicit arguments, qualified names, binder
    type ascriptions, `noncomputable`) as ordinary PRs to `main` to shrink the
    bump diff.
-3. **Open the bump** once every pinned dependency tags `vX.Y.Z`, unless the
+3. **Open the bump** once every pinned dependency has tagged `vX.Y.Z` or an allowed
+   [tag that fixes it](#when-a-release-tag-doesnt-work), unless the
    [weekly workflow](github-ci.md#when-each-workflow-runs) has already opened it. Its first
    commit must be the unchanged output of
    `python3 scripts/bump/pinned_bump.py prepare vX.Y.Z`; put remaining fixes in later commits.
@@ -62,6 +65,34 @@ the PR draft or hold a change request until step 6 so it cannot land early.
    If `main` conflicts first, repeat step 4.
 7. **After merge,** failing PRs wait for authors to merge `main` and fix; post
    common fixes on the bump PR.
+
+## When a release tag doesn't work
+
+Sometimes a library's `vX.Y.Z` doesn't work with the others, and the library makes a second tag
+that fixes it. Physlib's `v4.37.1`, for example, can't be imported together with Mathlib's; its
+`v4.37.1-mathlib-compatible` can. To pin such a tag:
+
+1. **Allow it on `main` first,** in a pull request of its own: add the library, its repository
+   and the tag to `ALLOWED_FIX_TAGS`, both in `scripts/bump/pinned_bump.py` and in
+   `scripts/check_lake_surface.py`. The bump can't do this itself: the guard, which checks
+   every change to the pins, reads `main`'s list, and refuses a pull request that changes both
+   its code and the pins.
+2. **Prepare the bump by hand,** naming the tag. The weekly workflow passes no `--dep-tag`; if
+   it opens a bump to the same release, close that one.
+
+   ```sh
+   python3 scripts/bump/pinned_bump.py prepare vX.Y.Z --dep-tag Physlib=vX.Y.Z-mathlib-compatible
+   ```
+
+The guard refuses every tag that isn't on the list, such as a beta, a nightly or a fix that
+nobody added. Choose the tag in the bump itself: once `main` is at `vX.Y.Z`, no library moves to
+another tag or commit until the next bump.
+
+If a library later moves or deletes the tag that `main` is pinned at, the guard can't check the
+pinned commit against it any more. Until the next bump, it then fails every pull request that
+changes `lean-toolchain`, `lakefile.toml` or `lake-manifest.json` and, if the tag is deleted,
+every one that changes another file a bump rewrites, such as `README.md`. This is on purpose:
+ask the library to restore the tag, or make the next bump.
 
 ## Contributors and agents
 

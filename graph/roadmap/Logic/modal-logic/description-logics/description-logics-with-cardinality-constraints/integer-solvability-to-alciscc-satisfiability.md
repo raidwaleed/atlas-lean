@@ -19,17 +19,19 @@ So [Hilbert's tenth problem over $\mathbb Z$](../../../../TheoryOfComputation/un
 ## Proof depends on
 
 - [Integer zeros of a polynomial as solutions of a system of products in positive integers](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/integer-zeros-as-products-of-positive-integers.md)
-- [Inverse-role constraints for multiplying concept cardinalities](alciscc-cardinality-product-constraints.md)
-- [Inverse-role multiplication constraints force the product cardinality](alciscc-product-constraints-cardinality.md)
-- [Realizing the inverse-role product constraints for given concept extensions](realizing-the-product-constraints.md)
-- [Concept inclusions as constraint expressions in ALCSCC++](concept-inclusions-as-constraint-expressions.md)
+- [The ALCISCC++ concept of a system of products](concept-of-a-system-of-products.md), for the concept $E_f$
+- [A finite model of the product concept gives a solution in nonnegative integers](solutions-from-a-model-of-the-product-concept.md)
+- [Finite models of the product concept from solutions in positive integers](models-of-the-product-concept-from-positive-solutions.md)
 
 ## Expansion
 
-A good expansion first compares the statement with the reduction announced before Theorem 9 in the paper of Baader, Bednarczyk and Rudolph, then gives the construction of $E_f$, the integer zero obtained from an interpretation, and the interpretation obtained from an integer zero as separate steps.
+The construction of $E_f$, the integer zero obtained from an interpretation and the interpretation obtained from an integer zero have pages, listed above, for systems of products. It remains to compare the statement with the reduction announced before Theorem 9 in the paper of Baader, Bednarczyk and Rudolph.
+
+The proceedings state the reduction from Hilbert's tenth problem just after Example 8, without specifying the solution domain or giving the full construction. The proof in their reference [5] starts from integer solvability. Example 8 illustrates [multiplication using inverse roles](alciscc-cardinality-product-constraints.md), whose [product identity](alciscc-product-constraints-cardinality.md) is a separate result. Addition of concept cardinalities is allowed by the Presburger syntax in Definition 1. The comparison needs a refereed source that spells out the integer-domain reduction.
 
 ## Sources
 
 - F. Baader, B. Bednarczyk and S. Rudolph, *Satisfiability and Query Answering in Description Logics with Global and Local Cardinality Constraints*, in ECAI 2020, Frontiers in Artificial Intelligence and Applications 325, IOS Press, 2020, 616–623, <https://doi.org/10.3233/FAIA200146>, §5, the paragraph before Theorem 9, p. 620 (not read; unverified), for the statement of the reduction.
+- The authors' technical report [arXiv:2002.06072v1](https://arxiv.org/abs/2002.06072v1), reference [5] of the proceedings, §5, proof of Theorem 23, p. 22: consulted only to identify the source problem as integer solvability in the full proof; not a refereed source. The introduction of the proceedings, p. 617, refers to [5] for the full proofs.
 
 The construction and its proof are derived here.

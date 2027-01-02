@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitCubicPlanarBipartiteBiconnectedDefs
 import CSLibExt.Complexity.NPComplete.ExactHittingSetSatDecPolyManyOneRedExactHittingSet
 import CSLibExt.Computability.Complexity.Basic
@@ -2495,17 +2496,18 @@ private theorem move_plane {V U : Type} {G : SimpleGraph V} {H : SimpleGraph U} 
 private def coded (p : Program) : HamiltonianCycleUndirectedInstance :=
   if safe p then output p else (0, [])
 
+open Classical in
 private theorem good_output (p : Program) (hp : 0 < p.length)
     (hpl : ∀ h : Balanced p, (layout h).graph.IsPlanar) :
-    WellFormed (coded p) ∧ HamiltonianCycleUndirectedFeasible (coded p) ↔
-      ([], []) ∈ run p ([], []) := by
-  classical
-  unfold coded
-  split
-  case isFalse h =>
-    have hh : ([], []) ∉ run p ([], []) := fun hr => h ((safe_iff p).mpr (balanced_of_run hr))
-    simp [HamiltonianCycleUndirectedFeasible, hh]
-  rename_i h
+    (([], []) ∉ run p ([], []) ∧ coded p = (0, [])) ∨
+      (HamiltonianCycleUndirected.WellFormed (coded p) ∧ 3 ≤ (coded p).1 ∧
+        (Graph (coded p)).IsRegularOfDegree 3 ∧ (Graph (coded p)).IsPlanar ∧
+        (Graph (coded p)).IsBipartite ∧
+        (([], []) ∈ run p ([], []) ↔ (Graph (coded p)).IsHamiltonian)) := by
+  by_cases h : safe p
+  case neg =>
+    exact .inl ⟨fun hr => h ((safe_iff p).mpr (balanced_of_run hr)), ite_eq_right h⟩
+  rw [show coded p = output p from ite_eq_left h]
   have hb := (safe_iff p).mp h
   let _ : Fintype (Peg p) := Fintype.ofSurjective (fun i => (numbering p i).1) fun x => by
     obtain ⟨j, hj⟩ := (numbering p).surjective (x, 0)
@@ -2520,24 +2522,22 @@ private theorem good_output (p : Program) (hp : 0 < p.length)
     omega
   rw [← graph_correct hb hp]
   let e := outputIso hb
-  constructor
-  · exact fun h => move_tour e h.2.2
-  · intro hh
-    have hc := move_tour e.symm hh
-    have hdeg : (Graph (output p)).IsRegularOfDegree 3 := by
-      intro v
-      rw [← e.degree_eq v]
-      exact (layout hb).cubic _
-    have hconn := hamiltonian_two hc (by simpa using hcard)
-    exact ⟨⟨⟨output_valid hp, hconn, hdeg, move_plane e (hpl hb)⟩,
-      Colorable.of_hom e.toHom (layout hb).bipartite⟩, hcard, hc⟩
+  have hdeg : (Graph (output p)).IsRegularOfDegree 3 := by
+    intro v
+    rw [← e.degree_eq v]
+    exact (layout hb).cubic _
+  exact .inr ⟨output_valid hp, hcard, hdeg, move_plane e (hpl hb),
+    Colorable.of_hom e.toHom (layout hb).bipartite, move_tour e.symm, move_tour e⟩
 
+open Classical in
 private theorem reduction_of_drawings (hd : ∀ (p : Program) (h : Balanced p),
     (layout h).graph.IsPlanar) :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec := by
-  classical
-  apply Cslib.Complexity.PolyManyOneRed.trans ExactHittingSet.satDec_polyManyOneRed_exactHittingSet
+    ∃ F : List Bool → HamiltonianCycleUndirectedInstance, PolyRaw F ∧ ∀ x,
+      (Cslib.CookLevin.satDec x = false ∧ F x = (0, [])) ∨
+        (HamiltonianCycleUndirected.WellFormed (F x) ∧ 3 ≤ (F x).1 ∧
+          (Graph (F x)).IsRegularOfDegree 3 ∧ (Graph (F x)).IsPlanar ∧ (Graph (F x)).IsBipartite ∧
+          (Cslib.CookLevin.satDec x = true ↔ (Graph (F x)).IsHamiltonian)) := by
+  obtain ⟨f, hf, he⟩ := ExactHittingSet.satDec_polyManyOneRed_exactHittingSet
   have hc : PolyRaw compile := rawValid.ite (snd.comp rawProgram) (const _)
   have hg : PolyRaw coded := rawSafe.ite rawOutput (const (0, []))
   have hp := decodeElim (polyCanonical_prod polyCanonical_nat
@@ -2545,19 +2545,20 @@ private theorem reduction_of_drawings (hd : ∀ (p : Program) (h : Balanced p),
     (FrameLoop.polyDecodable_prod FrameLoop.polyDecodable_nat
       (FrameLoop.polyDecodable_list (FrameLoop.polyDecodable_list FrameLoop.polyDecodable_nat)))
     (hc.comp hg) (0, [])
-  refine ⟨_, hp.comp MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode, ?_⟩
+  refine ⟨_, (of_bits hf).comp (of_bits hp), ?_⟩
   intro x
-  simp only [exactHittingSetDec, hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec,
-    Function.comp_apply, bitDecode_bitEncode]
-  cases he : bitDecode (α := ExactHittingSetInstance) x with
-  | none => simp [HamiltonianCycleUndirectedFeasible]
+  rw [he, exactHittingSetDec]
+  cases bitDecode (α := ExactHittingSetInstance) (f x) with
+  | none => exact .inl ⟨rfl, rfl⟩
   | some i =>
     have hi : 0 < (compile i).length := by unfold compile; split <;> simp [program]
-    rw [Option.elim_some, Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq,
-      good_output (compile i) hi (hd _)]
-    by_cases hw : ExactHittingSet.WellFormed i
-    · simp [compile, valid_iff, hw, program_correct i hw]
-    · simp [compile, valid_iff, hw, run, turn, side, visit]
+    have hs : ([], []) ∈ run (compile i) ([], []) ↔
+        ExactHittingSet.WellFormed i ∧ ExactHittingSetFeasible i := by
+      by_cases hw : ExactHittingSet.WellFormed i
+      · simp [compile, valid_iff, hw, program_correct i hw]
+      · simp [compile, valid_iff, hw, run, turn, side, visit]
+    rw [decide_eq_true_eq, decide_eq_false_iff_not, ← hs]
+    exact good_output (compile i) hi (hd _)
 
 /-! ### Coordinates in the connector -/
 
@@ -3871,6 +3872,19 @@ private theorem layout_planar (p : Program) (h : Balanced p) : (layout h).graph.
     all_goals first | have he := coincident_spans hw hs hu | have he := coincident_walls hw hs hu
     all_goals unfold Same; grind
 
+open Classical in
+/-- A polynomial-time map sends every bit string `x` either to a well-formed instance of
+HAMILTONIAN CIRCUIT with at least three vertices whose graph is cubic, planar and bipartite and is
+Hamiltonian exactly when `x` is a yes-instance of SAT, or, for some no-instances `x` of SAT, to
+`(0, [])`. -/
+public theorem exists_polyRaw_satDec_iff_isHamiltonian :
+    ∃ F : List Bool → HamiltonianCycleUndirectedInstance, PolyRaw F ∧ ∀ x,
+      (Cslib.CookLevin.satDec x = false ∧ F x = (0, [])) ∨
+        (HamiltonianCycleUndirected.WellFormed (F x) ∧ 3 ≤ (F x).1 ∧
+          (Graph (F x)).IsRegularOfDegree 3 ∧ (Graph (F x)).IsPlanar ∧ (Graph (F x)).IsBipartite ∧
+          (Cslib.CookLevin.satDec x = true ↔ (Graph (F x)).IsHamiltonian)) :=
+  reduction_of_drawings layout_planar
+
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on 2-connected cubic planar bipartite graphs.** The
 reduction is polynomial-time and preserves the decision on every bit string.
 
@@ -3878,8 +3892,17 @@ For the underlying NP-hardness result: Akiyama, Nishizeki and Saito (1980); Gare
 (1979), [GT37]. -/
 public theorem satDec_polyManyOneRed_hamiltonianCircuitCubicPlanarBipartiteBiconnected :
     Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec :=
-  reduction_of_drawings layout_planar
+      Cslib.CookLevin.satDec hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec := by
+  classical
+  obtain ⟨F, hF, h⟩ := exists_polyRaw_satDec_iff_isHamiltonian
+  refine ⟨_, (hF.comp ⟨bitEncode, MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode,
+    fun _ => rfl⟩).isPolyTime, fun x => ?_⟩
+  simp only [hamiltonianCircuitCubicPlanarBipartiteBiconnectedDec, bitDecode_bitEncode]
+  rcases h x with ⟨hx, hF⟩ | ⟨hw, h3, hr, hp, hb, hx⟩
+  · simp [hx, hF, HamiltonianCycleUndirectedFeasible]
+  · rw [Bool.eq_iff_iff, hx, decide_eq_true_eq]
+    exact ⟨fun hc => ⟨⟨⟨hw, hamiltonian_two hc (by simpa using h3), hr, hp⟩, hb⟩, h3, hc⟩,
+      fun hc => hc.2.2⟩
 
 /-! ### Other targets that agree on the outputs -/
 

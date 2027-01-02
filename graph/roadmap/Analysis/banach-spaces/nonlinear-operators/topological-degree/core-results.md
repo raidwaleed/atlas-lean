@@ -1,6 +1,6 @@
 # Topological degree for nonlinear operators: core results
 
-Integers that count the solutions of a nonlinear equation in a region with sign and do not change under homotopy: Brouwer's degree in finite dimension and its extensions to compact, monotone-type and Fredholm perturbations.
+Integers that count the solutions of a nonlinear equation in a region with sign: Brouwer's degree in finite dimension and its extensions to compact, monotone-type and Fredholm perturbations. For Brouwer degree the signed count at a regular value is invariant under admissible homotopies that keep the target off the boundary image. Extensions require their own admissibility and, where needed, orientation hypotheses.
 
 Mathematics Subject Classification (MSC2020): 47H11.
 
@@ -21,9 +21,13 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Homotopy invariance and the Leray–Schauder continuation principle
 4. Leray–Schauder formula for the index of an isolated zero with invertible derivative
 5. Borsuk’s odd-degree theorem for an odd map on the closure of a bounded symmetric neighbourhood of zero with no boundary zeros
-6. Leray's product formula and the Jordan–Brouwer separation theorem
+6. Leray's product formula for the degree of a composition
 7. Browder–Skrypnik degree for operators of class $(S_+)$ on a reflexive space
 8. Mawhin's coincidence degree for $Lx=Nx$ with $L$ Fredholm of index zero
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Jordan–Brouwer separation theorem (57N50)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -13,12 +13,12 @@ import all CSLibExt.Complexity.NPComplete.RightTrominoTilingMemNP
 /-!
 # TILING A REGION WITH RIGHT TROMINOES NP membership tests
 
-For the region made of the three cells of one right tromino, the check on the fields of an encoded
-certificate accepts one tile at `(0, 0)` in rotation 3, with 3 cells, 1 tile and the indices
-`[0, 1, 2]`, and rejects the same certificate with rotation 0, with rotation 4, or with a list of
-indices that is not a list of frames. The verifier that NP membership provides accepts some
-certificate within the polynomial length bound for that region, and no certificate within that
-bound for the region made of a single cell, whose number of cells is not a multiple of three.
+For the region made of the three cells of one right tromino, the check on decoded certificates
+accepts one tile at `(0, 0)` in rotation 3, and rejects the same tile in rotation 0 or 4, or listed
+twice. It also rejects the tile in rotation 3 for the list of cells that has `(1, 0)` twice and not
+`(0, 1)`. The verifier that NP membership provides accepts some certificate within the polynomial
+length bound for the first region, and no certificate within that bound for the region made of a
+single cell, whose number of cells is not a multiple of three.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.RightTrominoTilingMemNP
@@ -29,26 +29,25 @@ open MetaMathlibExt.Complexity.NPComplete.RightTrominoTiling
 -- The three cells of the right tromino at the origin without its upper right cell.
 private def oneTromino : RightTrominoTilingInstance := [(0, 0), (1, 0), (0, 1)]
 
--- One tile at `(0, 0)` in rotation 3 covers `oneTromino`: the field check accepts.
-example : checkFields (bitEncode oneTromino) (bitEncode [((3 : ℕ), ((0 : ℕ), (0 : ℕ)))])
-    (bitEncode (3 : ℕ)) (bitEncode (1 : ℕ)) (bitEncode [(0 : ℕ), 1, 2]) = true := by
-  decide +kernel
+-- One tile at `(0, 0)` in rotation 3 covers `oneTromino`: the check accepts.
+example : check oneTromino [(3, (0, 0))] = true := by
+  simp [check, cells, blockCells_eq, oneTromino]
 
--- Rotation 0 leaves out the cell `(0, 0)`: the field check rejects.
-example : checkFields (bitEncode oneTromino) (bitEncode [((0 : ℕ), ((0 : ℕ), (0 : ℕ)))])
-    (bitEncode (3 : ℕ)) (bitEncode (1 : ℕ)) (bitEncode [(0 : ℕ), 1, 2]) = false := by
-  decide +kernel
+-- Rotation 0 leaves out the cell `(0, 0)`: the check rejects.
+example : check oneTromino [(0, (0, 0))] = false := by
+  simp [check, cells, blockCells_eq, oneTromino]
 
--- Rotation 4 is out of range: the field check rejects.
-example : checkFields (bitEncode oneTromino) (bitEncode [((4 : ℕ), ((0 : ℕ), (0 : ℕ)))])
-    (bitEncode (3 : ℕ)) (bitEncode (1 : ℕ)) (bitEncode [(0 : ℕ), 1, 2]) = false := by
-  decide +kernel
+-- Rotation 4 is out of range: the check rejects.
+example : check oneTromino [(4, (0, 0))] = false := by
+  simp [check, cells, blockCells_eq, oneTromino]
 
--- The bit string `[true]` is not a list of frames, so it is no list of indices: the field check
--- rejects.
-example : checkFields (bitEncode oneTromino) (bitEncode [((3 : ℕ), ((0 : ℕ), (0 : ℕ)))])
-    (bitEncode (3 : ℕ)) (bitEncode (1 : ℕ)) [true] = false := by
-  decide +kernel
+-- The tile listed twice has six cells: the check rejects.
+example : check oneTromino [(3, (0, 0)), (3, (0, 0))] = false := by
+  simp [check, cells, blockCells_eq, oneTromino]
+
+-- A region with a repeated cell is not well formed: the check rejects.
+example : check [(0, 0), (1, 0), (1, 0)] [(3, (0, 0))] = false := by
+  simp [check, cells, blockCells_eq]
 
 private theorem oneTromino_accepted :
     rightTrominoTilingDec (bitEncode oneTromino) = true := by

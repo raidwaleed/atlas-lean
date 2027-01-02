@@ -11,13 +11,17 @@ ideal $\mathfrak{a}$ of $K$
 
 $$w_d\bigl(P(\mathfrak{a}, \mathcal{N})\bigr) = P\bigl(\mathfrak{a}\,\mathcal{N}_d^{-1},\ \bar{\mathcal{N}}_d\,\mathcal{N}_{N/d}\bigr).$$
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- The subgroup of order $d$ of $\mathfrak{a}\mathcal{N}^{-1}/\mathfrak{a}$ is $\mathfrak{a}\mathcal{N}_d^{-1}/\mathfrak{a}$.
+- The points of order dividing $d$ of $\mathbb{C}/\mathfrak{a}$ are $d^{-1}\mathfrak{a}/\mathfrak{a}$, and
+  $d^{-1}\mathfrak{a} + \mathfrak{a}\mathcal{N}^{-1} = \mathfrak{a}\mathcal{N}_d^{-1}(\bar{\mathcal{N}}_d\,\mathcal{N}_{N/d})^{-1}$.
+
 ## Expansion
 
-A good expansion compares the formula with Chapter II, §1, p. 235 of the source below, and then states:
-
-- the subgroup of order $d$ of $\mathfrak{a}\mathcal{N}^{-1}/\mathfrak{a}$ is $\mathfrak{a}\mathcal{N}_d^{-1}/\mathfrak{a}$;
-- the points of order dividing $d$ of $\mathbb{C}/\mathfrak{a}$ are $d^{-1}\mathfrak{a}/\mathfrak{a}$, and
-  $d^{-1}\mathfrak{a} + \mathfrak{a}\mathcal{N}^{-1} = \mathfrak{a}\mathcal{N}_d^{-1}(\bar{\mathcal{N}}_d\,\mathcal{N}_{N/d})^{-1}$.
+The two facts on lattices that the formula needs, the subgroup of order $d$ of $\mathfrak{a}\mathcal{N}^{-1}/\mathfrak{a}$ and the sum $d^{-1}\mathfrak{a} + \mathfrak{a}\mathcal{N}^{-1}$, have a page, listed under Proof depends on. It remains to compare the formula with Chapter II, §1, p. 235 of the source below, and to settle the new page.
 
 ## Depends on
 
@@ -26,6 +30,7 @@ A good expansion compares the formula with Chapter II, §1, p. 235 of the source
 
 ## Proof depends on
 
+- [The d-parts of the cyclic subgroup of a Heegner point](d-parts-of-the-cyclic-subgroup-of-a-heegner-point.md)
 - [Ideals with quotient $\mathbb{Z}/N\mathbb{Z}$ when the prime factors of $N$ split](ideals-with-cyclic-quotient-of-order-n.md), for the factorisation of $\mathcal{N}$
 
 ## Sources

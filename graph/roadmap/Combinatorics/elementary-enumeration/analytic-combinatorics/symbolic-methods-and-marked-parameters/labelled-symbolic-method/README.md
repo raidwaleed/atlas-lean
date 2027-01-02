@@ -10,6 +10,7 @@ Relabelling and product constructions on labelled objects, exponential generatin
 - [Order-preserving expansion of labels](label-expansion.md)
 - [Labelled product of two classes](labelled-product.md)
 - [Counts in a labelled product](labelled-product-count.md)
+- [Labelled sequences of fixed length](labelled-sequences-of-fixed-length.md)
 - [Sequence construction on a labelled class](labelled-sequence-construction.md)
 - [Exponential generating function for labelled sequences of fixed length](labelled-sequence-fixed-length-egf.md)
 - [Exponential generating function for labelled sequences](labelled-sequence-egf.md)

@@ -39,6 +39,12 @@ then unique, including its formerly unknown root value. If all edge slope defect
 vanish modulo the prime, the fiber is empty unless all intercept defects vanish,
 in which case every prescribed root value has a unique extension.
 
+More generally, the result holds for any choice of one access computation from the root to
+each state, with integer slope and intercept given by its affine composite, as long as the
+root itself gets the empty computation. Whichever computation was chosen, every compatible
+labeling sends a state to the image of the root value under its composite. The formal statement
+is the case in which the chosen maps fit together along the edges, as described above.
+
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic transitions, pp. 3–4,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture

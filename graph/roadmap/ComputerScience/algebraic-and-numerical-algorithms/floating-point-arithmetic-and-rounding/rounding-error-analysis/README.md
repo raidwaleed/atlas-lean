@@ -3,6 +3,10 @@
 Rounding error analysis bounds the error of an algorithm run in floating point, from the model $\mathrm{fl}(a \mathbin{\mathrm{op}} b) = (a \mathbin{\mathrm{op}} b)(1 + \delta)$, $|\delta| \le u$, of [floating-point rounding](../floating-point-rounding/README.md). Its central notion is backward stability: an algorithm is backward stable if its computed result is the exact result for slightly perturbed data. The error of a backward stable algorithm is then at most its backward error times the [condition number](../../../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/README.md) of the problem.
 
 A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative to $\sum_i |x_i y_i|$, so a floating-point matrix product satisfies $|\mathrm{fl}(AB) - AB| \le \gamma_n |A|\,|B|$ entrywise. The same analysis applied to the Doolittle formulas shows that Gaussian elimination computes the exact LU factors of $A + E$ with $|E| \le \gamma_n |\hat L|\,|\hat U|$: with the two triangular solves, the computed solution of $Ax = b$ solves $(A + F)\hat x = b$ with $|F| \le (3\gamma_n + \gamma_n^2)|\hat L|\,|\hat U|$, so Gaussian elimination is backward stable when $|\hat L|\,|\hat U|$ is not much larger than $A$, which partial pivoting achieves in practice. For Cholesky factorization $|L|\,|L^T|$ is always bounded by the largest diagonal entry of $A$, so no pivoting is needed. The statements follow J. W. Demmel's Math 221 notes, which give the bounds to first order in the machine precision; the exact $\gamma_n$ forms are those of N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., SIAM, 2002.
+
+Mathematics Subject Classification (MSC2020): 65G50.
+
+- [Rounding error analysis: core results](rounding-error-analysis-core-results.md)
 - [Forward error of the floating-point dot product](abs-dot-fl-sub-le.md)
 - [Forward error of floating-point matrix multiplication](abs-mat-mul-fl-sub-le.md)
 - [Floating-point dot product](dot-fl.md)
@@ -43,7 +47,8 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 
 - [Forward error bounded by condition times backward error](forward-error-bounded-by-condition-times-backward-error.md)
 - [Forward error, backward error and conditioning interface](forward-error-backward-error-and-conditioning-interface.md)
-- [Mixed forward–backward error](mixed-forward-backward-error.md)
+- [A feasible-input criterion for mixed forward–backward error](a-feasible-input-criterion-for-mixed-forwardbackward-error.md)
+- [The zero-tolerance faces of mixed error](the-zero-tolerance-faces-of-mixed-error.md)
 
 ## Compensated summation and iterative refinement
 
@@ -53,6 +58,9 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 - [Accumulation of local errors from an exact first term](summation-from-an-exact-first-term.md)
 - [Forward error of recursive summation with gradual underflow](recursive-summation-with-gradual-underflow.md)
 - [Forward error of Sum2](sum2-error.md)
+- [The sum of the rounding errors of recursive summation](rounding-errors-of-recursive-summation.md)
+- [The Dot2 algorithm with a fused multiply-add](dot2-with-a-fused-multiply-add.md)
+- [Error bound for Dot2 with a fused multiply-add](error-bound-for-dot2-with-a-fused-multiply-add.md)
 - [Forward error of Dot2](dot2-error.md)
 - [Forward error of DotK](dotk-error.md)
 - [Floating-point summation error bound in any order](floating-point-summation-error-bound-in-any-order.md)

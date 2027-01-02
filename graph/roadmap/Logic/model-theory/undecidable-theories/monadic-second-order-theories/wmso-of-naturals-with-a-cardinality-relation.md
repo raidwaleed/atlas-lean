@@ -6,6 +6,10 @@ Adding to weak monadic second-order logic of $(\mathbb{N},<)$ any cardinality re
 
 Here $\mathcal{F}$ is the set of finite subsets of $\mathbb{N}$, and set quantifiers range over $\mathcal{F}$. Special cases stated in the source: $R = \mathrm{EqCard}$ (Proposition 3.1), and every unary cardinality relation $R$ with $\mathcal{I}(R)$ not ultimately periodic (Proposition 3.2).
 
+## Proof sketch
+
+For $\mathrm{EqCard}$: $z = x + y$ iff $x \leq z$ and $|(x,z]| = |[0,y)|$, and for $x, y, z \geq 1$, $z = xy$ iff some finite $A \subseteq [0,z]$ contains $0$ and $z$, has $|A| = |[0,x]|$, and consecutive elements $a_1 < a_2$ of $A$ satisfy $|[a_1,a_2)| = |[0,y)|$. Hence first-order arithmetic $\mathrm{FO}(\mathbb{N},+,\times)$ interprets into the theory, and its undecidability transfers. For a unary non-definable $R$, the formula $\forall Z\,(Z \cap (X \cup Y) = \emptyset \to (R(X \cup Z) \leftrightarrow R(Y \cup Z)))$ defines $\mathrm{EqCard}$. For general $n$, an analogue of the Michaux–Villemaire theorem (Theorem 3.4) yields a unary cardinality relation definable in $(\mathbb{N},<,R)$ but not in $(\mathbb{N},<)$. 
+
 ## Depends on
 
 - [Cardinality relations on finite sets of naturals](cardinality-relations-on-finite-sets.md)

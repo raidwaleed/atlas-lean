@@ -24,7 +24,9 @@ Here $\Diamond$ varies the world while retaining the individual, and $\exists$ v
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md)
+- [Truth of one-variable modal formulas in constant-domain models](../truth-in-constant-domain-models.md)
+- [One-variable first-order modal logic Q¹S5](../one-variable-first-order-modal-logic-q1s5.md)
 
 ## Sources
 

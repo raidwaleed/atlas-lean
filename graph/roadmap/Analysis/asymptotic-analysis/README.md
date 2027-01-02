@@ -16,4 +16,5 @@ Asymptotic expansions and methods: Euler–Maclaurin and Watson's lemma, Laplace
 - [Master theorem for divide-and-conquer recurrences](master-theorem-for-divide-and-conquer-recurrence/README.md)
 - [Taylor's law for integer sequences](taylor-s-law-for-integer-sequences/README.md)
 - [Oscillation of half-line differential equations](oscillation-of-half-line-differential-equations/README.md)
+- [Boundary layers, multiple scales, canards and formal series](asymptotic-solutions-of-differential-equations/README.md)
 - [Oscillator averaging and turning points](oscillator-averaging-and-turning-points/README.md)

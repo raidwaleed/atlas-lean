@@ -11,7 +11,6 @@ module
 public import CSLibExt.Algorithms.Lean.Numerical.FloatingPoint
 public import CSLibExt.Algorithms.Lean.Numerical.StochasticRoundingError
 public import Mathlib.Probability.Distributions.Bernoulli
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.Data.Int.Interval
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
@@ -93,11 +92,8 @@ private theorem uniform_threshold (p : ↥(Set.Icc (0 : ℝ) 1)) :
   have hs : Set.Iio (p : ℝ) ∩ Set.Icc (0 : ℝ) 1 = Set.Ico 0 (p : ℝ) := by
     ext z
     simp only [Set.mem_inter_iff, Set.mem_Iio, Set.mem_Icc, Set.mem_Ico]
-    constructor
-    · rintro ⟨hzp, hz0, _⟩
-      exact ⟨hz0, hzp⟩
-    · rintro ⟨hz0, hzp⟩
-      exact ⟨hzp, hz0, hzp.le.trans p.property.2⟩
+    have := p.property.2
+    grind
   rw [hs, measureReal_def, Real.volume_Ico]
   simp [p.property.1]
 
@@ -163,20 +159,14 @@ private theorem law_spec (F : Set ℝ) (x lower upper : ℝ)
     rw [law, he₁, he₂, bernoulliMeasure_self_eq_dirac]
   refine ⟨hp, by unfold law; infer_instance, round_map x lower upper, ?_, ?_, hdirac, ?_⟩
   · rw [law, bernoulliMeasure_def, ae_add_measure_iff]
-    constructor
-    · apply Measure.ae_smul_measure
+    constructor <;> apply Measure.ae_smul_measure <;>
       simp only [ae_dirac_eq, Filter.eventually_pure]
-      exact ⟨h.2.1.1, Or.inr trivial⟩
-    · apply Measure.ae_smul_measure
-      simp only [ae_dirac_eq, Filter.eventually_pure]
-      exact ⟨h.1.1.1, Or.inl trivial⟩
+    · exact ⟨h.2.1.1, Or.inr trivial⟩
+    · exact ⟨h.1.1.1, Or.inl trivial⟩
   · intro hx
-    have hne : lower ≠ upper := by
-      intro he
-      apply hx
-      have hex : x = lower := le_antisymm (by simpa [he] using hu) hl
-      simpa [hex] using h.1.1.1
-    exact law_real_singletons h hne
+    refine law_real_singletons h fun he => hx ?_
+    rw [le_antisymm (hu.trans he.ge) hl]
+    exact h.1.1.1
   · by_cases he : lower = upper
     · have hx : x = lower := le_antisymm (by simpa [he] using hu) hl
       rw [law, he, bernoulliMeasure_self_eq_dirac, integral_dirac]
@@ -190,34 +180,19 @@ private theorem isClosed_of_nearest (F : Set ℝ)
     (hn : ∀ y : ℝ, ∃ r ∈ F, ∀ s ∈ F, |r - y| ≤ |s - y|) : IsClosed F := by
   refine isClosed_of_closure_subset fun c hc => ?_
   obtain ⟨r, hr, hn'⟩ := hn c
-  have he : |r - c| = 0 := by
-    apply le_antisymm _ (abs_nonneg _)
-    refine le_of_forall_pos_le_add fun ε hε => ?_
-    obtain ⟨s, hs, hd⟩ := Metric.mem_closure_iff.mp hc ε hε
-    rw [Real.dist_eq, abs_sub_comm] at hd
-    linarith [hn' s hs]
-  have he' : r = c := sub_eq_zero.mp (abs_eq_zero.mp he)
-  simpa [← he'] using hr
+  by_contra h
+  have hrc : 0 < |r - c| := abs_pos.mpr (sub_ne_zero.mpr fun he => h (he ▸ hr))
+  obtain ⟨s, hs, hd⟩ := Metric.mem_closure_iff.mp hc _ hrc
+  rw [Real.dist_eq, abs_sub_comm] at hd
+  exact (hn' s hs).not_gt hd
 
-private theorem pair_of_nearest (F : Set ℝ)
-    (hn : ∀ y : ℝ, ∃ r ∈ F, ∀ s ∈ F, |r - y| ≤ |s - y|)
-    (x a b : ℝ) (ha : a ∈ F) (hb : b ∈ F) (hax : a ≤ x) (hxb : x ≤ b) :
-    ∃ lower upper : ℝ, IsRoundingPair F x lower upper ∧ a ≤ lower ∧ upper ≤ b := by
-  let S := F ∩ Set.Iic x
-  let T := F ∩ Set.Ici x
-  have hS : S.Nonempty := ⟨a, ha, hax⟩
-  have hT : T.Nonempty := ⟨b, hb, hxb⟩
-  have hSA : BddAbove S := ⟨x, fun _ h => h.2⟩
-  have hTB : BddBelow T := ⟨x, fun _ h => h.2⟩
-  have hlx : sSup S ≤ x := csSup_le hS (fun _ h => h.2)
-  have hxu : x ≤ sInf T := le_csInf hT (fun _ h => h.2)
-  have hFc := isClosed_of_nearest F hn
-  have hlF : sSup S ∈ F := ((hFc.inter isClosed_Iic).csSup_mem hS hSA).1
-  have huF : sInf T ∈ F := ((hFc.inter isClosed_Ici).csInf_mem hT hTB).1
-  exact ⟨sSup S, sInf T,
-    ⟨⟨⟨hlF, hlx⟩, fun _ h => le_csSup hSA h⟩,
-      ⟨⟨huF, hxu⟩, fun _ h => csInf_le hTB h⟩⟩,
-    le_csSup hSA ⟨ha, hax⟩, csInf_le hTB ⟨hb, hxb⟩⟩
+/-- If a closed set `F` has an element at most `x` and an element at least `x`, then the supremum
+of its elements at most `x` and the infimum of those at least `x` form a rounding pair for `x`. -/
+private theorem pair_of_closed {F : Set ℝ} (hc : IsClosed F) {x a b : ℝ}
+    (ha : a ∈ F) (hb : b ∈ F) (hax : a ≤ x) (hxb : x ≤ b) :
+    IsRoundingPair F x (sSup (F ∩ Set.Iic x)) (sInf (F ∩ Set.Ici x)) :=
+  ⟨(hc.inter isClosed_Iic).isGreatest_csSup ⟨a, ha, hax⟩ ⟨x, fun _ h => h.2⟩,
+    (hc.inter isClosed_Ici).isLeast_csInf ⟨b, hb, hxb⟩ ⟨x, fun _ h => h.2⟩⟩
 
 private theorem relative_endpoint (x r B : ℝ) (hx : x ≠ 0)
     (h : |r - x| ≤ B * |x|) : ∃ δ : ℝ, r = x * (1 + δ) ∧ |δ| ≤ B := by
@@ -253,20 +228,16 @@ private theorem unbounded_spec (t : ℕ) (ht : 1 ≤ t) (x : ℝ) :
   · obtain ⟨δ, hδ, hfl⟩ := exists_fl_eq_mul_one_add (p := t) x
     exact ⟨δ, hfl, hδ⟩
   · obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt |x| (by norm_num : (1 : ℝ) < 2)
-    have h1 : |(1 : ℤ)| < 2 ^ t := by
-      have h2 : (2 : ℤ) ≤ 2 ^ t := by
-        simpa using pow_le_pow_right₀ (by norm_num : (1 : ℤ) ≤ 2) ht
-      rw [abs_one]
-      omega
+    have h1 : |(1 : ℤ)| < 2 ^ t := abs_one.trans_lt (one_lt_pow₀ (by decide) (by omega))
     have hb : IsFloat t ((2 : ℝ) ^ n) := ⟨1, n, h1, by simp⟩
     have ha : IsFloat t (-(2 : ℝ) ^ n) := ⟨-1, n, by simpa using h1, by simp⟩
-    obtain ⟨lower, upper, hpair, -, -⟩ := pair_of_nearest {r : ℝ | IsFloat t r}
-      (fun z => ⟨fl t z, isFloat_fl ht z,
-        fun _ hs => abs_fl_sub_le_of_isFloat ht z hs⟩)
-      x _ _ ha hb (by linarith [neg_abs_le x]) (by linarith [le_abs_self x])
+    have hc := isClosed_of_nearest {r : ℝ | IsFloat t r} fun z =>
+      ⟨fl t z, isFloat_fl ht z, fun _ hs => abs_fl_sub_le_of_isFloat ht z hs⟩
+    have hpair := pair_of_closed hc (x := x) ha hb
+      (by linarith [neg_abs_le x]) (by linarith [le_abs_self x])
     obtain ⟨hl, hu⟩ :=
       _root_.Cslib.Algorithms.Lean.Numerical.StochasticRounding.abs_sub_le ht (toNeighbors hpair)
-    exact ⟨lower, upper, hpair, endpoints_of_abs (by positivity) hl hu⟩
+    exact ⟨_, _, hpair, endpoints_of_abs (by positivity) hl hu⟩
 
 private theorem bounded_finite (t : ℕ) (qmin qmax : ℤ) :
     Set.Finite {r : ℝ | IsFloatIn t qmin qmax r} := by
@@ -285,7 +256,6 @@ private theorem bounded_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ) (hq : qm
       IsRoundingPair {r : ℝ | IsFloatIn t qmin qmax r} x lower upper ∧
       ∀ r : ℝ, r = lower ∨ r = upper →
         ∃ δ : ℝ, r = x * (1 + δ) ∧ |δ| ≤ 2 * (2 : ℝ) ^ (-(t : ℤ)) := by
-  let F := {r : ℝ | IsFloatIn t qmin qmax r}
   have h1 : (1 : ℤ) ≤ 2 ^ t := one_le_pow₀ (by norm_num)
   have hm : |(2 : ℤ) ^ t - 1| < 2 ^ t := by
     rw [abs_of_nonneg (by omega)]
@@ -294,13 +264,8 @@ private theorem bounded_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ) (hq : qm
     ⟨2 ^ t - 1, qmax, hm, hq, le_rfl, by push_cast; ring⟩
   have ha : IsFloatIn t qmin qmax (-(((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax)) :=
     ⟨-(2 ^ t - 1), qmax, by rwa [abs_neg], hq, le_rfl, by push_cast; ring⟩
-  have hfin : F.Finite := bounded_finite t qmin qmax
-  have hS : (F ∩ Set.Iic x).Nonempty :=
-    ⟨-(((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax), ha, show _ ≤ x by linarith [neg_abs_le x]⟩
-  have hT : (F ∩ Set.Ici x).Nonempty :=
-    ⟨((2 : ℝ) ^ t - 1) * (2 : ℝ) ^ qmax, hb, show x ≤ _ by linarith [le_abs_self x]⟩
-  have hpair : IsRoundingPair F x (sSup (F ∩ Set.Iic x)) (sInf (F ∩ Set.Ici x)) :=
-    ⟨hS.isGreatest_csSup (hfin.inter_of_left _), hT.isLeast_csInf (hfin.inter_of_left _)⟩
+  have hpair := pair_of_closed (bounded_finite t qmin qmax).isClosed (x := x) ha hb
+    (by linarith [neg_abs_le x]) (by linarith [le_abs_self x])
   obtain ⟨hl, hu⟩ := _root_.Cslib.Algorithms.Lean.Numerical.StochasticRounding.abs_sub_le_of_normal
     ht hlo hhi (toNeighbors hpair)
   exact ⟨_, _, hpair, endpoints_of_abs (by positivity) hl hu⟩
@@ -317,10 +282,7 @@ private theorem subnormal_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ)
   dsimp only
   let η : ℝ := (2 : ℝ) ^ qmin
   have hη : 0 < η := two_zpow_pos qmin
-  have ht2 : (1 : ℤ) < 2 ^ t := by
-    calc
-      1 < (2 : ℤ) ^ 1 := by norm_num
-      _ ≤ 2 ^ t := pow_le_pow_right₀ (by norm_num) ht
+  have ht2 : (1 : ℤ) < 2 ^ t := one_lt_pow₀ (by decide) (by omega)
   have hηF : IsFloatIn t qmin qmax η := ⟨1, qmin, by simpa, le_rfl, hq, by simp [η]⟩
   have h0F : IsFloatIn t qmin qmax (0 : ℝ) :=
     ⟨0, qmin, by simp, le_rfl, hq, by simp⟩
@@ -334,17 +296,10 @@ private theorem subnormal_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ)
       η ≤ (2 : ℝ) ^ e := zpow_le_zpow_right₀ (by norm_num) he
       _ ≤ (m : ℝ) * 2 ^ e := by nlinarith [two_zpow_pos (K := ℝ) e]
   have hpair : IsRoundingPair {r : ℝ | IsFloatIn t qmin qmax r} (η / 2) 0 η := by
-    constructor
-    · refine ⟨⟨h0F, by change 0 ≤ η / 2; linarith⟩, ?_⟩
-      rintro r ⟨hr, hle⟩
-      by_contra h
-      have hpos : 0 < r := lt_of_not_ge h
-      have := hmin.2 ⟨hr, hpos⟩
-      change r ≤ η / 2 at hle
-      linarith
-    · refine ⟨⟨hηF, by change η / 2 ≤ η; linarith⟩, ?_⟩
-      rintro r ⟨hr, hle⟩
-      exact hmin.2 ⟨hr, lt_of_lt_of_le (by linarith) hle⟩
+    refine ⟨⟨⟨h0F, (half_pos hη).le⟩, ?_⟩, ⟨⟨hηF, (half_lt_self hη).le⟩, ?_⟩⟩
+    · rintro r ⟨hr, hle⟩
+      exact le_of_not_gt fun h => (half_lt_self hη).not_ge ((hmin.2 ⟨hr, h⟩).trans hle)
+    · exact fun r hr => hmin.2 ⟨hr.1, (half_pos hη).trans_le hr.2⟩
   obtain ⟨hupper, hlower⟩ := law_real_singletons hpair hη.ne
   have hhalf : (η / 2 - 0) / (η - 0) = 1 / 2 := by
     field_simp
@@ -360,10 +315,7 @@ private theorem subnormal_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ)
   · intro ht'
     have he : (2 : ℝ) ^ (-(t : ℤ)) ≤ (2 : ℝ) ^ (-2 : ℤ) :=
       zpow_le_zpow_right₀ (by norm_num) (by omega)
-    have he' : 2 * (2 : ℝ) ^ (-(t : ℤ)) ≤ 1 / 2 := by
-      calc
-        _ ≤ 2 * (2 : ℝ) ^ (-2 : ℤ) := by linarith
-        _ = 1 / 2 := by norm_num
+    rw [show (2 : ℝ) ^ (-2 : ℤ) = 1 / 4 by norm_num] at he
     linarith
 
 private theorem midpoint (lower upper x : ℝ) :

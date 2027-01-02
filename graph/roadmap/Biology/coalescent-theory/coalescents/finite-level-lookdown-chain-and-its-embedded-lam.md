@@ -18,6 +18,26 @@ $$Q_n(\pi,\pi')=\begin{cases}1,&\pi'\text{ merges exactly two blocks of }\pi,\\-
 
 The empty sample and the one-block partition are absorbing. In particular the two-lineage merger time in the continued coalescent has law $\operatorname{Exp}(1)$; within the observed interval its survival probability at $0\le v\le T$ is $e^{-v}$. There are no simultaneous multiple mergers. The genealogy of the first $n$ levels is independent of the ambient size $N\ge n$, and restriction to a smaller sampled prefix gives that prefix's genealogy.
 
+## Proof for the shifting convention
+
+Initially the distinct ancestral levels are exactly $1,\ldots,n$. If they are $1,\ldots,m$, an arrow with $j>m$ leaves them unchanged. An arrow with $j\le m$ merges precisely the blocks at levels $i$ and $j$ and shifts the higher ancestral levels down, leaving the occupied prefix $1,\ldots,m-1$. Thus the prefix property holds throughout the backward construction. It concerns distinct ancestral levels, not the number of original sample labels within each block.
+
+Time reversal on the fixed deterministic interval $[0,T]$ preserves the joint law of the independent homogeneous Poisson clocks. With $m$ blocks, each unordered pair occupies exactly one pair of current levels $i<j\le m$ and has merger rate one. The total merger rate is $\binom m2$, and the next pair is uniform. The resulting finite-state partition chain therefore has generator $Q_n$. Arrows targeted above $n$ never affect this backward construction, giving the common-clock identification between ambient sizes for the shifting model. Restricting sampled labels commutes with their ancestral maps.
+
+## Genealogy-only bridge to the non-shifting convention
+
+Etheridge's Definition 2.1 instead overwrites level $j$ with the type at level $i$ and leaves all other levels in place. Its backward parent map is
+
+$$b_{ij}(\ell)=\begin{cases}i,&\ell=j,\\\ell,&\ell\ne j.\end{cases}$$
+
+This finite binary lookdown is also consistent under restriction to the first $n$ levels: arrows targeted above $n$ do nothing there, and parents are always lower. Its total reproduction-clock rate is $\binom N2$, so the finite-type graphical process is nonexplosive. The occupied ancestral levels need not form a prefix. An arrow from an unoccupied lower level into an occupied level moves an ancestral block without merging any blocks.
+
+Nevertheless, every pair of distinct ancestral blocks at occupied levels $i<j$ merges through exactly its rate-one $i\to j$ clock. All other arrows either leave the partition unchanged or only relocate a block. On the finite augmented state space recording ancestral positions, the total rate into each specified pair-merge partition is one, independently of the positions. This is the finite-CTMC lumpability criterion, and gives the same partition generator $Q_n$ and singleton initial state. Hence the two conventions have the same partition-valued genealogy **in law**, with the same right-continuous backward-time convention.
+
+This is not identity of their ancestral positions, type paths, or partition paths under identical arrows. For example, start three ancestral labels at levels $(1,2,3)$ and cross two arrows $1\to2$ backward. The shifting construction gives $(1,1,2)$ and then $(1,1,1)$; the non-shifting construction gives $(1,1,3)$ twice. Their partition laws agree, but this common-clock coupling does not identify the paths.
+
+Multiplying all binary clock rates by $c\ge0$ multiplies the partition generator by $c$. Thus the pure Kingman measure $\Lambda=c\delta_0$ gives rate $c$ per block pair, rate zero for larger mergers, and a constant genealogy when $c=0$. In particular $\Lambda=\delta_0$ gives the required Kingman bridge. This scaling assertion does not cover a measure with mass on $(0,1]$.
+
 ## Remarks
 
 The source's claims beyond the statement above.
@@ -53,3 +73,5 @@ Etheridge (§2, p. 8, Definition 2.1 and Remark 2.2) uses a different rule: at r
 - A. Etheridge, [*Diffusion Process Models in Mathematical Genetics*](https://www.stats.ox.ac.uk/~etheridg/popgen/notes.pdf), University of Oxford, [Hilary term 2007](https://www.stats.ox.ac.uk/~etheridg/popgen/), §2, p. 8, Definition 2.1, Remark 2.2 and the next two paragraphs, for the non-shifting convention and its genealogy.
 
 The main result in the right-continuous form above, including agreement at fixed times, the empty sample and restriction under common clocks, is derived here.
+
+The explicit parent-map/lumpability comparison above is a finite-state derivation connecting the two conventions.

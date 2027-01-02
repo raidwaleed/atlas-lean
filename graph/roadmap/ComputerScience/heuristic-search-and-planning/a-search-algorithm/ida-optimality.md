@@ -7,14 +7,6 @@ equal to the least $f = g + h$ value that exceeded the previous threshold. Every
 $C^*$, the thresholds strictly increase until a solution is found, and IDA* terminates and returns a
 solution of cost $C^*$.
 
-## Depends on
-
-- [Deterministic search problem](../search-problems-and-uninformed-search/deterministic-search-problem.md)
-
-## Proof depends on
-
-None.
-
 ## Related topics
 
 - [Consistent heuristic](consistent.md)

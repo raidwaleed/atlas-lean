@@ -23,9 +23,9 @@ Both counts are of **distinct** roots. Rank counts roots in $C$, whereas the sig
 
 The rank and the difference of the two signs are invariant under congruence over the ordered coefficient field, as in Reminder 1.6.1(h).
 
-## Expansion
+## Related results
 
-Sum the real and conjugate-pair contributions to the rank and signature in Schweighofer, Theorem 1.6.5, pp. 26–27.
+- [Hermite's signature theorem](../../../not-yet-classified/hermite-trace-form-signature.md), the signature over the real numbers
 
 ## Sources
 

@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Shelah's composition theorem for monadic theories of ordered sums
-2. Decidability of the monadic second-order theory of every countable ordinal
-3. Decidability of the monadic second-order theory of the rational order
-4. Second-order characterisable structures and cardinals
-5. Existential second-order sentences satisfy compactness and the Löwenheim–Skolem theorem
-6. Magidor's theorem that the least supercompact cardinal is the Löwenheim–Skolem–Tarski number of second-order logic
-7. Magidor's theorem that the least extendible cardinal is the compactness number of second-order logic
+- Shelah's composition theorem for monadic theories of ordered sums: [Shelah's composition method for monadic theories of order](../../model-theory/ws1s-syntax-semantics-and-g-del-numbering/shelah-monadic-theory-of-order.md)
+- Decidability of the monadic second-order theory of every countable ordinal: [Shelah's composition method for monadic theories of order](../../model-theory/ws1s-syntax-semantics-and-g-del-numbering/shelah-monadic-theory-of-order.md)
+- Decidability of the monadic second-order theory of the rational order: [The monadic second-order theory of the rational order is decidable](monadic-theory-of-the-rational-order-is-decidable.md)
+- Existential second-order sentences satisfy compactness and the Löwenheim–Skolem theorem: [Compactness theorem for existential second-order sentences](compactness-for-existential-second-order-sentences.md) and [Löwenheim–Skolem theorem for existential second-order sentences](lowenheim-skolem-for-existential-second-order-sentences.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Second-order characterisable structures and cardinals
+2. Magidor's theorem that the least supercompact cardinal is the Löwenheim–Skolem–Tarski number of second-order logic
+3. Magidor's theorem that the least extendible cardinal is the compactness number of second-order logic
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

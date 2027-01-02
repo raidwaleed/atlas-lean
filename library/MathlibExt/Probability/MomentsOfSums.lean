@@ -699,7 +699,7 @@ theorem moments_and_variances {p : ℝ} (hp : 2 ≤ p) :
   have hYm : ∀ j, Measurable (Y j) := fun j => (hX j).pow_const 2
   have hYnn : ∀ j ω, 0 ≤ Y j ω := fun j ω => sq_nonneg _
   have hYmem : ∀ j, MemLp (Y j) (ENNReal.ofReal (p / 2)) μ := fun j => by
-    have h := (hmem j).norm_rpow_div 2
+    have h := (hmem j).norm_rpow_div (q := 2) (Or.inr two_ne_zero) ENNReal.ofNat_ne_top
     have e : ENNReal.ofReal p / 2 = ENNReal.ofReal (p / 2) := by
       rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 2), ENNReal.ofReal_ofNat]
     rw [e] at h

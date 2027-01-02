@@ -165,7 +165,8 @@ example :
     obtain ⟨P, hP⟩ := (exists_add_squareZero_iff_similar_neg T hs).1 hsum
     have hm (v : T.eigenspace (-1)) : P v.val ∈ T.eigenspace 1 := by
       rw [Module.End.mem_eigenspace_iff, one_smul]
-      have hv := Module.End.mem_eigenspace_iff.mp v.property
+      have hv : jordanMatrix *ᵥ v.val = -v.val := by
+        simpa using Module.End.mem_eigenspace_iff.mp v.property
       have he := LinearMap.congr_fun hP (P v.val)
       simpa [LinearEquiv.conj_apply, hv] using he.symm
     let f : T.eigenspace (-1) →ₗ[ℚ] T.eigenspace 1 :=

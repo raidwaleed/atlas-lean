@@ -9,14 +9,6 @@ A *special non-logical axiom* is a sequent $p, q \to r$ or $p / q \to r$ with pr
 
 Cut is not a rule of $\mathbf{L} + \mathcal A$. The right-division fragment $\mathbf{L}_{/} + \mathcal A$ has only the types built from primitive types by $/$, the axioms for these types, and all the rules above except the two for $\backslash$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Kanovich, S. Kuznetsov and A. Scedrov, *Reconciling Lambek's restriction, cut-elimination and substitution in the presence of exponential modalities*, Journal of Logic and Computation 30(1) (2020) 239–256, <https://doi.org/10.1093/logcom/exaa010> (not read; unverified). Read as arXiv:1608.02254v2, <https://arxiv.org/abs/1608.02254v2>, whose numbering is used: §1.1, p. 2 (types, sequents and the division rules, and one-division fragments as restrictions of the rules), §1.3, p. 3 (Lambek's restriction, which gives $\mathbf{L}$) and §8, pp. 16–17 (special non-logical axioms, the calculus $\mathbf{L} + \mathcal A$ with Buszkowski's rules $(\mathrm{red}_1)$ and $(\mathrm{red}_2)$, and the fragment $\mathbf{L}_{/}$).

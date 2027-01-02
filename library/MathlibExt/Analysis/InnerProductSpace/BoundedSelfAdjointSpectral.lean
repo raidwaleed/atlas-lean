@@ -566,7 +566,7 @@ private theorem spectralMulExtend_memLp
     (T : E →L[ℂ] E) (hT : IsSelfAdjoint T) (i : spectralMulIndexSet T hT)
     (f : Lp ℂ 2 (spectralMulMeasure T hT (i : E))) :
     MemLp (spectralMulExtend T hT i f) 2 (spectralMulSumMeasure T hT) := by
-  rw [memLp_iff, spectralMulExtend_eLpNorm]
+  rw [MeasureTheory.memLp_iff_eLpNorm_of_ne_zero (by norm_num), spectralMulExtend_eLpNorm]
   exact Lp.eLpNorm_lt_top f
 
 set_option maxHeartbeats 800000 in
@@ -757,7 +757,7 @@ private theorem spectralMulGlobalCoordinate_measurable
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
     (T : E →L[ℂ] E) (hT : IsSelfAdjoint T) :
     Measurable (spectralMulGlobalCoordinate T hT) := by
-  exact measurable_subtype_coe.comp measurable_snd
+  exact measurable_subtypeVal.comp measurable_snd
 
 private theorem spectralMulGlobalCoordinate_memLp
     {E : Type u} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
@@ -919,7 +919,7 @@ theorem boundedSelfAdjoint_spectral_multiplication
       ∀ x, ∀ᵐ a ∂μ, U (T x) a = (φ a : ℂ) * U x a := by
   refine ⟨spectralMulSpace T hT, spectralMulMeasurableSpace T hT,
     spectralMulSumMeasure T hT, (fun x => (x.2 : ℂ).re), ?_, spectralMulEquiv T hT, ?_⟩
-  · exact Complex.measurable_re.comp (measurable_subtype_coe.comp measurable_snd)
+  · exact Complex.measurable_re.comp (measurable_subtypeVal.comp measurable_snd)
   · intro x
     filter_upwards [spectralMulGlobalLpOperator_ae T hT (spectralMulEquiv T hT x)]
       with a ha

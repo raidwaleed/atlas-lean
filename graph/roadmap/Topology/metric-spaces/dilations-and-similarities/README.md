@@ -16,5 +16,5 @@ A single factor must work for every pair. If one finite, positive distance doubl
 
 ## In Mathlib
 
-- [A bijection that scales extended distances](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/DilationEquiv.lean#L46 "DilationEquiv")
-- [Similarity as proportionality of pairwise distances in indexed families](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Similarity.lean#L42 "Similar")
+- [A bijection that scales extended distances](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/DilationEquiv.lean#L46 "DilationEquiv")
+- [Similarity as proportionality of pairwise distances in indexed families](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/MetricSpace/Similarity.lean#L46 "Similar")

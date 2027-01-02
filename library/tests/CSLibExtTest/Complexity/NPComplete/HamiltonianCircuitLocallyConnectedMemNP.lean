@@ -16,39 +16,27 @@ import all CSLibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnectedMemN
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnected
 
-open MetaMathlibExt BitstringEncoding
-
 private def triangle : List (ℕ × ℕ) := [(0, 1), (1, 2), (2, 0)]
 private def square : List (ℕ × ℕ) := [(0, 1), (1, 2), (2, 3), (3, 0)]
 
--- Check the inputs and witness payloads passed to the two component verifiers, without
--- depending on their private certificate formats.
-private def pathFixture (q : List Bool × List Bool) : Bool :=
-  q == (bitEncode (3, triangle, 2, 0), bitEncode ([2, 1, 0] : List ℕ)) ||
-    q == (bitEncode (4, square, 3, 0), bitEncode ([3, 2, 1, 0] : List ℕ))
+-- In each neighbourhood of the triangle the lower-numbered neighbour can be the root.
+private def table : List (List ℕ) := List.replicate 3 [0, 1, 2]
 
-private def cliqueFixture (q : List Bool × List Bool) : Bool :=
-  q == (bitEncode (3, triangle, 3), [true])
+-- Edge (2, 0) closes the path. Edge (0, 1) has the wrong endpoints, and index 3 is out of range.
+example : check (3, triangle) (2, [2, 1, 0], table) = true := by decide +kernel
+example : check (3, triangle) (0, [2, 1, 0], table) = false := by decide +kernel
+example : check (3, triangle) (3, [2, 1, 0], table) = false := by decide +kernel
 
-private def check (x w : List Bool) : Bool :=
-  verify (fun _ => 100) (fun _ => 100) pathFixture cliqueFixture (x, w)
+-- Equal ranks do not witness descent, even on a locally connected graph.
+example : check (3, triangle) (2, [2, 1, 0], []) = false := by decide +kernel
 
-private def witness (j : ℕ) (path : List ℕ) : List Bool :=
-  delimit (bitEncode j) ++ (delimit (bitEncode path) ++ [true])
+private def table4 : List (List ℕ) := List.replicate 4 [0, 1, 2, 3]
 
--- Edge (2, 0) supplies the endpoints for the path verifier on the triangle.
-example : check (bitEncode (3, triangle)) (witness 2 [2, 1, 0]) = true := by decide +kernel
+-- The diagonal connects the square's neighbourhoods but does not supply the step (3, 1).
+example : check (4, square) (3, [3, 2, 1, 0], table4) = false := by decide +kernel
+example : check (4, square ++ [(0, 2)]) (3, [3, 2, 1, 0], table4) = true := by decide +kernel
+example : check (4, square ++ [(0, 2)]) (3, [3, 1, 2, 0], table4) = false := by decide +kernel
 
--- Edge (0, 1) supplies the wrong endpoints for this path certificate.
-example : check (bitEncode (3, triangle)) (witness 0 [2, 1, 0]) = false := by decide +kernel
-
--- An out-of-range edge index is rejected even if both component checks return true.
-example : verify (fun _ => 100) (fun _ => 100) (fun _ => true) (fun _ => true)
-    (bitEncode (3, triangle), witness 3 [2, 1, 0]) = false := by decide +kernel
-
--- The path fixture accepts the square, but the local connectivity fixture rejects it.
-example : check (bitEncode (4, square)) (witness 3 [3, 2, 1, 0]) = false := by decide +kernel
-
-example : check [] (witness 2 [2, 1, 0]) = false := by decide +kernel
+example : hamiltonianCircuitLocallyConnectedDec [] = false := by rfl
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitLocallyConnected

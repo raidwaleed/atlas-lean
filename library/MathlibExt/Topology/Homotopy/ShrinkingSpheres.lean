@@ -29,32 +29,22 @@ private lemma onto_open {X : Type*} [TopologicalSpace X] (U V : Opens X)
     (all : U ⊔ V = ⊤) (uconn : IsPathConnected (U : Set X)) (vconn : IsSimplyConnected (V : Set X))
     (over : IsPathConnected ((U : Set X) ∩ V)) (z : U) :
     Surjective (FundamentalGroup.map (ContinuousMap.subtypeVal (U : Set X)) z) := by
-  classical
   obtain ⟨a, au, av⟩ := over.nonempty
   let O : Bool → Opens X | false => U | true => V
   have mem (i : Bool) : a ∈ O i := by cases i <;> assumption
   have cov : IsOpenCover O := by simpa [IsOpenCover, iSup_bool_eq, O, sup_comm] using all
-  have con (i j : Bool) : IsPathConnected ((O i : Set X) ∩ O j) := by
-    cases i <;> cases j <;> simp only [O, inter_self] <;>
-      first | exact uconn | exact over | exact vconn.isPathConnected | rwa [inter_comm]
+  have con (i j : Bool) (hne : i ≠ j) : IsPathConnected ((O i : Set X) ∩ O j) := by
+    cases i <;> cases j <;> try contradiction
+    · exact over
+    · rw [inter_comm]; exact over
   let inc := ContinuousMap.subtypeVal (U : Set X)
   let aU : U := ⟨a, au⟩
-  have surj : Surjective (FundamentalGroup.map inc aU) := by
-    intro g; obtain ⟨p, hp⟩ := Path.Homotopic.Quotient.mk_surjective g.asHom
-    obtain ⟨w, hw⟩ :=
-      FundamentalGroup.exists_prod_loops_of_openCover O mem cov (fun i j _ ↦ con i j) p
-    have hmem (l : Σ i, Path (⟨a, mem i⟩ : O i) ⟨a, mem i⟩) :
-        FundamentalGroup.map (ContinuousMap.subtypeVal (O l.1 : Set X)) ⟨a, mem l.1⟩
-          (fromPath (.mk l.2)) ∈ (FundamentalGroup.map inc aU).range := by
-      rcases l with ⟨i, q⟩; cases i
-      · exact ⟨_, rfl⟩
-      · have _ : SimplyConnectedSpace V := vconn
-        have eq : fromPath (.mk q) = (1 : FundamentalGroup V ⟨a, av⟩) := Subsingleton.elim ..
-        rw [eq, map_one]; exact Subgroup.one_mem _
-    change g ∈ (FundamentalGroup.map inc aU).range
-    have eq : _ = g := hw.trans (congrArg fromPath hp)
-    exact eq ▸ Subgroup.list_prod_mem (FundamentalGroup.map inc aU).range (l := w.map _)
-      (List.forall_mem_map.mpr fun l _ ↦ hmem l)
+  have h := MonoidHom.range_eq_top.mpr (vanKampen_surjective O mem cov con)
+  have hv : (FundamentalGroup.map (ContinuousMap.subtypeVal (V : Set X)) ⟨a, av⟩).range = ⊥ := by
+    have : SimplyConnectedSpace V := vconn
+    exact MonoidHom.range_eq_bot_iff.mpr (Subsingleton.elim ..)
+  erw [Monoid.CoprodI.range_eq_iSup, iSup_bool_eq, hv, bot_sup_eq] at h
+  have surj : Surjective (FundamentalGroup.map inc aU) := MonoidHom.range_eq_top.mp h
   let c := (uconn.joinedIn a au z z.2).joined_subtype.somePath
   let E := fundamentalGroupMulEquivOfPath (c.map inc.continuous)
   intro g; obtain ⟨k, hk⟩ := surj (E.symm g)
@@ -458,7 +448,7 @@ def origin : Space := model (vertex south)
 @[simp] theorem origin_val : origin.val = 0 := decode_vertex
 
 def inclusion (n : ℕ) : C(sphere (0 : EuclideanSpace ℝ (Fin 3)) 1, Space) :=
-  (model : C(Axes south, Space)).comp (arm south n)
+  (Homeomorph.toContinuousMap model : C(Axes south, Space)).comp (arm south n)
 def project (n : ℕ) : C(Space, (sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)) :=
   ⟨fun x ↦ (model.symm x).val n, (continuous_apply n).comp
     (continuous_subtype_val.comp model.symm.continuous)⟩

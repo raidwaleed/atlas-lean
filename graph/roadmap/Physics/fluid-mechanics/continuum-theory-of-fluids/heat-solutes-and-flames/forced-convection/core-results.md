@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76R05.
 
 ## Depends on
 
-- [Mean velocity of Hagen–Poiseuille flow](../../../laminar-flow-ports/pipe-mean-velocity-eq.md)
-- [Blasius similarity reduction for the flat-plate boundary layer](../../../laminar-boundary-layers/blasius-similarity-reduction.md)
+- [Mean velocity of Hagen–Poiseuille flow](../../../viscous-flow/laminar-flow-ports/pipe-mean-velocity-eq.md)
+- [Blasius similarity reduction for the flat-plate boundary layer](../../../boundary-layers-and-turbulence/laminar-boundary-layers/blasius-similarity-reduction.md)
 
 ## Proof depends on
 
@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Range-guarded empirical heat-transfer correlations](../../../../thermodynamics-and-heat-transfer/range-guarded-empirical-heat-transfer-correlatio/README.md)
 - [Engineering thermodynamics and heat transfer](../../../../thermodynamics-and-heat-transfer/README.md)
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 
 ## Sources
 

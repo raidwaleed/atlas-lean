@@ -7,10 +7,16 @@ and let $\beta = (\alpha_0 + \alpha_2)^2 - (\alpha_1 + \alpha_3)^2$ and
 $\gamma = (\alpha_0 - \alpha_2)^2 + (\alpha_1 - \alpha_3)^2$, with complex conjugates $\bar\beta$
 and $\bar\gamma$. Let $D_4(x_0, x_1, x_2, x_3)$ be the determinant of the $4 \times 4$
 circulant matrix with first row $(x_0, x_1, x_2, x_3)$.
-Let $P$ be the set of positive primes $p \equiv 5 \pmod 8$. Suppose that $b_0 + b_2$ and
-$b_1 + b_3$ are odd, that $D_4(b) D_4(c) = 2^8 (2t + 1)$ for some integer $t$, and that
+Let $P$ be the set of positive primes $p \equiv 5 \pmod 8$. Suppose that
+$D_4(b) D_4(c) = 2^8 (2t + 1)$ for some integer $t$, and that
 $\beta\bar\beta \gamma\bar\gamma = 2^7 (2t' + 1)$ for some integer $t'$. Then there are $p \in P$
 and $m \in \mathbb{Z}$ with $D_4(b) D_4(c) \beta\bar\beta \gamma\bar\gamma = 2^{15} p (2m + 1)$.
+
+The source's Lemma 19 also assumes that $b_0 + b_2$ and $b_1 + b_3$ are odd; it is the special
+case of this statement. That assumption is not needed, because the two exact powers of two
+force it: if both pair sums are even, Lemma 16 excludes
+$2^7 \parallel \beta\bar\beta \gamma\bar\gamma$, and if their parities differ, Lemma 10 makes
+$D_4(b) D_4(c)$ odd.
 
 ## Sources
 

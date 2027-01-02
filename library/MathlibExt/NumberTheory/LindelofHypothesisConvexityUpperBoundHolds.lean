@@ -17,9 +17,7 @@ import Mathlib.Analysis.Complex.Hadamard
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 import Mathlib.Analysis.PSeriesComplex
 import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 /-!
 # Convexity bound for the Lindelöf growth exponent
@@ -76,278 +74,39 @@ private theorem cosh_le_exp_abs (x : ℝ) : Real.cosh x ≤ Real.exp |x| := by
   have h2 : Real.exp (-x) ≤ Real.exp |x| := Real.exp_le_exp.mpr (neg_le_abs x)
   linarith
 
-/-- `cosh (x / 2) ^ 2 ≤ cosh x`. -/
-private theorem cosh_half_sq_le (x : ℝ) : Real.cosh (x / 2) ^ 2 ≤ Real.cosh x := by
-  have h := Real.cosh_two_mul (x / 2)
-  have h2 := Real.cosh_sq (x / 2)
-  have h3 := Real.one_le_cosh x
-  rw [show 2 * (x / 2) = x by ring] at h
-  nlinarith
+/-- For every complex `w`: `‖cos (π w / 2)‖ ≤ exp (2 |im w|)`. -/
+private theorem norm_cos_pi_mul_half_le (w : ℂ) :
+    ‖Complex.cos (↑Real.pi * w / 2)‖ ≤ Real.exp (2 * |w.im|) := by
+  refine (norm_cos_le_cosh _).trans ((cosh_le_exp_abs _).trans (Real.exp_le_exp.mpr ?_))
+  have hi : (↑Real.pi * w / 2 : ℂ).im = Real.pi * w.im / 2 := by simp
+  rw [hi, abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_two]
+  nlinarith [Real.pi_le_four, abs_nonneg w.im]
 
-/-- On the line `re w = 1/2`: `‖Γ(w)‖ cosh(π im w / 2) ≤ 2`. -/
-private theorem norm_Gamma_mul_cosh_half_le {w : ℂ} (hw : w.re = 1 / 2) :
-    ‖Complex.Gamma w‖ * Real.cosh (Real.pi * w.im / 2) ≤ 2 := by
-  have h1 : 1 - w = (starRingEnd ℂ) w := by
-    apply Complex.ext
-    · simp [hw]; norm_num
-    · simp
-  have hrefl := Complex.Gamma_mul_Gamma_one_sub w
-  rw [h1, Complex.Gamma_conj] at hrefl
-  have hsin : Complex.sin (↑Real.pi * w) = ↑(Real.cosh (Real.pi * w.im)) := by
-    have : ↑Real.pi * w = (↑(Real.pi * w.im) : ℂ) * I + ↑Real.pi / 2 := by
-      apply Complex.ext
-      · simp [hw]; ring
-      · simp
-    rw [this, Complex.sin_add_pi_div_two, Complex.cos_mul_I, Complex.ofReal_cosh]
-  have hn := congrArg norm hrefl
-  rw [norm_mul, Complex.norm_conj, hsin, norm_div, Complex.norm_real, Complex.norm_real,
-    Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos Real.pi_pos,
-    abs_of_pos (Real.cosh_pos _)] at hn
-  have hc := Real.cosh_pos (Real.pi * w.im)
-  have hsq : ‖Complex.Gamma w‖ ^ 2 * Real.cosh (Real.pi * w.im) = Real.pi := by
-    rw [sq, hn]; field_simp
-  have hhalf := cosh_half_sq_le (Real.pi * w.im)
-  have hpi := Real.pi_le_four
-  have hG := norm_nonneg (Complex.Gamma w)
-  have hch := Real.cosh_pos (Real.pi * w.im / 2)
-  have key : (‖Complex.Gamma w‖ * Real.cosh (Real.pi * w.im / 2)) ^ 2 ≤ 4 := by
-    calc (‖Complex.Gamma w‖ * Real.cosh (Real.pi * w.im / 2)) ^ 2
-        = ‖Complex.Gamma w‖ ^ 2 * Real.cosh (Real.pi * w.im / 2) ^ 2 := by ring
-      _ ≤ ‖Complex.Gamma w‖ ^ 2 * Real.cosh (Real.pi * w.im) := by gcongr
-      _ = Real.pi := hsq
-      _ ≤ 4 := hpi
-  nlinarith [mul_nonneg hG hch.le]
+/-- On the strip `-1/2 ≤ re s ≤ 3/2`: `‖s - 1‖ ≤ 3 (1 + |im s|)`. -/
+private theorem norm_sub_one_le {s : ℂ} (hs₀ : -(1 / 2) ≤ s.re) (hs₁ : s.re ≤ 3 / 2) :
+    ‖s - 1‖ ≤ 3 * (1 + |s.im|) := by
+  have := norm_le_abs_re_add_abs_im (s - 1)
+  simp only [sub_re, one_re, sub_im, one_im, sub_zero] at this
+  have : |s.re - 1| ≤ 5 / 2 := abs_le.mpr ⟨by linarith, by linarith⟩
+  linarith [abs_nonneg s.im]
 
-/-- On the line `re z = 1/2`: `‖Γ(z) cos(π z / 2)‖ ≤ 2`. -/
-private theorem norm_Gamma_mul_cos_le_of_re_eq_half {z : ℂ} (hz : z.re = 1 / 2) :
-    ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ ≤ 2 := by
-  rw [norm_mul]
-  have hc := norm_cos_le_cosh (↑Real.pi * z / 2)
-  have him : (↑Real.pi * z / 2 : ℂ).im = Real.pi * z.im / 2 := by simp
-  rw [him] at hc
-  calc ‖Complex.Gamma z‖ * ‖Complex.cos (↑Real.pi * z / 2)‖
-      ≤ ‖Complex.Gamma z‖ * Real.cosh (Real.pi * z.im / 2) := by gcongr
-    _ ≤ 2 := norm_Gamma_mul_cosh_half_le hz
-
-/-- On the line `re z = 3/2`: `‖Γ(z) cos(π z / 2)‖ ≤ 1 + 2 |im z|`. -/
-private theorem norm_Gamma_mul_cos_le_of_re_eq_three_half {z : ℂ} (hz : z.re = 3 / 2) :
-    ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ ≤ 1 + 2 * |z.im| := by
-  set w := z - 1 with hw
-  have hwre : w.re = 1 / 2 := by simp [hw, hz]; norm_num
-  have hwim : w.im = z.im := by simp [hw]
-  have hw0 : w ≠ 0 := by
-    intro h; rw [h] at hwre; simp at hwre
-  have hz' : z = w + 1 := by simp [hw]
-  have hG : Complex.Gamma z = w * Complex.Gamma w := by
-    rw [hz', Complex.Gamma_add_one w hw0]
-  have hc := norm_cos_le_cosh (↑Real.pi * z / 2)
-  have him : (↑Real.pi * z / 2 : ℂ).im = Real.pi * w.im / 2 := by simp [hwim]
-  rw [him] at hc
-  have hwn : ‖w‖ ≤ 1 / 2 + |z.im| := by
-    calc ‖w‖ ≤ |w.re| + |w.im| := Complex.norm_le_abs_re_add_abs_im w
-      _ = 1 / 2 + |z.im| := by rw [hwre, hwim]; norm_num
-  have hK := norm_Gamma_mul_cosh_half_le hwre
-  have hK0 : 0 ≤ ‖Complex.Gamma w‖ * Real.cosh (Real.pi * w.im / 2) :=
-    mul_nonneg (norm_nonneg _) (Real.cosh_pos _).le
-  rw [norm_mul, hG, norm_mul]
-  calc ‖w‖ * ‖Complex.Gamma w‖ * ‖Complex.cos (↑Real.pi * z / 2)‖
-      ≤ ‖w‖ * (‖Complex.Gamma w‖ * Real.cosh (Real.pi * w.im / 2)) := by
-        rw [mul_assoc]; gcongr
-    _ ≤ (1 / 2 + |z.im|) * 2 := by
-        apply mul_le_mul hwn hK hK0 (by positivity)
-    _ = 1 + 2 * |z.im| := by ring
-
-/-- `‖Γ(1/2 + η + it) cos (π (1/2 + η + it) / 2)‖ ≤ C |t| ^ η` for `0 ≤ η ≤ 1` and `|t| ≥ 1`,
-by the three-lines theorem on `1/2 ≤ re z ≤ 3/2` with a Gaussian factor localising at
-height `t`. -/
-private theorem norm_Gamma_mul_cos_le {η : ℝ} (hη0 : 0 ≤ η) (hη1 : η ≤ 1) :
-    ∃ C : ℝ, ∀ t : ℝ, 1 ≤ |t| →
-      ‖Complex.Gamma (((1 / 2 + η : ℝ) : ℂ) + t * Complex.I) *
-        Complex.cos (Real.pi * (((1 / 2 + η : ℝ) : ℂ) + t * Complex.I) / 2)‖ ≤ C * |t| ^ η := by
-  -- a bound for the real Gamma function on `[1/2, 3/2]`
-  obtain ⟨B, hB⟩ : ∃ B, ∀ σ ∈ Set.Icc (1 / 2 : ℝ) (3 / 2), ‖Real.Gamma σ‖ ≤ B := by
-    apply isCompact_Icc.exists_bound_of_continuousOn
-    intro σ hσ
-    apply ContinuousAt.continuousWithinAt
-    apply (Real.differentiableAt_Gamma _).continuousAt
-    intro m hm
-    have h0 : (0 : ℝ) < σ := by linarith [hσ.1]
-    have h1 : (-(m : ℝ)) ≤ 0 := by simp
+/-- For `re w > 0` and `w ≠ 1`, the functional equation gives
+`‖ζ(1 - w)‖ ≤ 2 ‖Γ(w) cos (π w / 2)‖ ‖ζ(w)‖`. -/
+private theorem norm_zeta_one_sub_le {w : ℂ} (hw : 0 < w.re) (hw' : w ≠ 1) :
+    ‖riemannZeta (1 - w)‖ ≤
+      2 * ‖Complex.Gamma w * Complex.cos (↑Real.pi * w / 2)‖ * ‖riemannZeta w‖ := by
+  have hwn : ∀ n : ℕ, w ≠ -n := by
+    rintro n rfl
+    simp only [neg_re, natCast_re] at hw
+    linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hbase : ‖(2 : ℂ) * (2 * ↑Real.pi) ^ (-w)‖ ≤ 2 := by
+    rw [norm_mul, show (2 : ℂ) * ↑Real.pi = ((2 * Real.pi : ℝ) : ℂ) by push_cast; ring,
+      Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), neg_re, Complex.norm_two]
+    have := Real.rpow_le_one_of_one_le_of_nonpos
+      (by linarith [Real.pi_gt_three] : 1 ≤ 2 * Real.pi) (by linarith : -w.re ≤ 0)
     linarith
-  have hB0 : 0 ≤ B := (norm_nonneg _).trans (hB 1 ⟨by norm_num, by norm_num⟩)
-  set a : ℝ := 2 * Real.exp (1 / 4) with ha_def
-  set b : ℝ := 4 * Real.exp (9 / 4) with hb_def
-  have ha0 : 0 ≤ a := by positivity
-  have hb0 : 0 ≤ b := by positivity
-  refine ⟨a + b, fun t₀ ht₀ => ?_⟩
-  have ht₀pos : 0 < |t₀| := lt_of_lt_of_le one_pos ht₀
-  set L := Real.log |t₀| with hL
-  have hL0 : 0 ≤ L := Real.log_nonneg ht₀
-  set F : ℂ → ℂ := fun z => Complex.Gamma z * Complex.cos (↑Real.pi * z / 2) *
-    Complex.exp (-(z - 1 / 2) * ↑L) * Complex.exp ((z - ↑t₀ * I) ^ 2) with hF
-  have hw1 : ∀ z : ℂ, ‖Complex.exp (-(z - 1 / 2) * ↑L)‖ = Real.exp (-(z.re - 1 / 2) * L) := by
-    intro z; rw [Complex.norm_exp]; congr 1; simp
-  have hw2 : ∀ z : ℂ,
-      ‖Complex.exp ((z - ↑t₀ * I) ^ 2)‖ = Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) := by
-    intro z; rw [Complex.norm_exp]; congr 1; simp [sq]
-  have hFn : ∀ z : ℂ, ‖F z‖ = ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ *
-      Real.exp (-(z.re - 1 / 2) * L) * Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) := by
-    intro z; simp only [hF, norm_mul, hw1, hw2]
-  -- differentiability on the right half-plane
-  have hdiff : DifferentiableOn ℂ F {z : ℂ | 0 < z.re} := by
-    intro z hz
-    apply DifferentiableAt.differentiableWithinAt
-    have hG : DifferentiableAt ℂ Complex.Gamma z := by
-      apply Complex.differentiableAt_Gamma
-      intro m hm
-      have h0 : (0 : ℝ) < z.re := hz
-      rw [hm] at h0
-      simp at h0
-      linarith [(Nat.cast_nonneg m : (0 : ℝ) ≤ m)]
-    have h2 : DifferentiableAt ℂ (fun z : ℂ => Complex.cos (↑Real.pi * z / 2)) z := by fun_prop
-    have h3 : DifferentiableAt ℂ (fun z : ℂ => Complex.exp (-(z - 1 / 2) * ↑L)) z := by fun_prop
-    have h4 : DifferentiableAt ℂ (fun z : ℂ => Complex.exp ((z - ↑t₀ * I) ^ 2)) z := by fun_prop
-    exact ((hG.mul h2).mul h3).mul h4
-  have hd : DiffContOnCl ℂ F (Complex.HadamardThreeLines.verticalStrip (1 / 2) (3 / 2)) := by
-    refine diffContOnCl_verticalStrip (by norm_num) (hdiff.mono fun z hz => ?_)
-    simp only [Complex.HadamardThreeLines.verticalClosedStrip, Set.mem_preimage,
-      Set.mem_Icc] at hz
-    change 0 < z.re
-    linarith [hz.1]
-  -- boundedness on the closed strip
-  have hBdd : BddAbove ((norm ∘ F) '' Complex.HadamardThreeLines.verticalClosedStrip
-      (1 / 2) (3 / 2)) := by
-    refine ⟨B * Real.exp (9 / 4) * Real.exp (2 * |t₀| + 1), ?_⟩
-    rintro y ⟨z, hz, rfl⟩
-    simp only [Complex.HadamardThreeLines.verticalClosedStrip, Set.mem_preimage,
-      Set.mem_Icc] at hz
-    simp only [Function.comp, hFn]
-    have hre0 : 0 < z.re := by linarith [hz.1]
-    have h1 : ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ ≤
-        B * Real.exp (2 * |z.im|) := by
-      rw [norm_mul]
-      have hg := MetaMathlibExt.norm_Gamma_le_Gamma_re hre0
-      have hgB : Real.Gamma z.re ≤ B := by
-        have := hB z.re ⟨hz.1, hz.2⟩
-        exact (le_abs_self _).trans (by simpa [Real.norm_eq_abs] using this)
-      have hc := norm_cos_le_cosh (↑Real.pi * z / 2)
-      have him : (↑Real.pi * z / 2 : ℂ).im = Real.pi * z.im / 2 := by simp
-      rw [him] at hc
-      have hc2 : Real.cosh (Real.pi * z.im / 2) ≤ Real.exp (2 * |z.im|) := by
-        refine (cosh_le_exp_abs _).trans (Real.exp_le_exp.mpr ?_)
-        rw [abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_two]
-        have := Real.pi_le_four
-        have := abs_nonneg z.im
-        nlinarith
-      exact mul_le_mul (hg.trans hgB) (hc.trans hc2) (norm_nonneg _) hB0
-    have h2 : Real.exp (-(z.re - 1 / 2) * L) ≤ 1 := by
-      rw [Real.exp_le_one_iff]
-      have : 0 ≤ z.re - 1 / 2 := by linarith [hz.1]
-      nlinarith
-    have h3 : Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2) ≤
-        Real.exp (9 / 4) * Real.exp (-(z.im - t₀) ^ 2) := by
-      rw [← Real.exp_add]; apply Real.exp_le_exp.mpr; nlinarith [hz.1, hz.2]
-    have h4 : Real.exp (2 * |z.im|) * Real.exp (-(z.im - t₀) ^ 2) ≤
-        Real.exp (2 * |t₀| + 1) := by
-      rw [← Real.exp_add]; apply Real.exp_le_exp.mpr
-      have := abs_sub_abs_le_abs_sub z.im t₀
-      have hu := sq_abs (z.im - t₀)
-      nlinarith [abs_nonneg (z.im - t₀), sq_nonneg (|z.im - t₀| - 1)]
-    calc ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ *
-          Real.exp (-(z.re - 1 / 2) * L) * Real.exp (z.re ^ 2 - (z.im - t₀) ^ 2)
-        ≤ (B * Real.exp (2 * |z.im|)) * 1 *
-            (Real.exp (9 / 4) * Real.exp (-(z.im - t₀) ^ 2)) := by
-          gcongr
-      _ = B * Real.exp (9 / 4) * (Real.exp (2 * |z.im|) * Real.exp (-(z.im - t₀) ^ 2)) := by
-          ring
-      _ ≤ B * Real.exp (9 / 4) * Real.exp (2 * |t₀| + 1) := by gcongr
-  -- the bounds on the two boundary lines
-  have ha : ∀ z ∈ re ⁻¹' {(1 / 2 : ℝ)}, ‖F z‖ ≤ a := by
-    intro z hz
-    simp only [Set.mem_preimage, Set.mem_singleton_iff] at hz
-    rw [hFn, hz]
-    have h1 := norm_Gamma_mul_cos_le_of_re_eq_half hz
-    have h3 : Real.exp ((1 / 2 : ℝ) ^ 2 - (z.im - t₀) ^ 2) ≤ Real.exp (1 / 4) := by
-      apply Real.exp_le_exp.mpr; nlinarith [sq_nonneg (z.im - t₀)]
-    calc ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ * Real.exp (-(1 / 2 - 1 / 2) * L) *
-          Real.exp ((1 / 2 : ℝ) ^ 2 - (z.im - t₀) ^ 2)
-        = ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ *
-            Real.exp ((1 / 2 : ℝ) ^ 2 - (z.im - t₀) ^ 2) := by simp
-      _ ≤ 2 * Real.exp (1 / 4) := by gcongr
-  have hb : ∀ z ∈ re ⁻¹' {(3 / 2 : ℝ)}, ‖F z‖ ≤ b := by
-    intro z hz
-    simp only [Set.mem_preimage, Set.mem_singleton_iff] at hz
-    rw [hFn, hz]
-    have h1 := norm_Gamma_mul_cos_le_of_re_eq_three_half hz
-    have hexpL : Real.exp (-(3 / 2 - 1 / 2) * L) = |t₀|⁻¹ := by
-      rw [show -(3 / 2 - 1 / 2 : ℝ) * L = -L by ring, Real.exp_neg, hL, Real.exp_log ht₀pos]
-    rw [hexpL]
-    set u := |z.im - t₀| with hu
-    have hu0 : 0 ≤ u := abs_nonneg _
-    have hu2 : (z.im - t₀) ^ 2 = u ^ 2 := (sq_abs _).symm
-    have htri : |z.im| ≤ |t₀| + u := by
-      have := abs_sub_abs_le_abs_sub z.im t₀
-      linarith
-    have hnum : 1 + 2 * |z.im| ≤ |t₀| * (3 + 2 * u) := by nlinarith
-    have hexp : (3 + 2 * u) * Real.exp (-u ^ 2) ≤ 4 := by
-      have h := Real.add_one_le_exp (u ^ 2)
-      have hpos := Real.exp_pos (u ^ 2)
-      have hmul : Real.exp (-u ^ 2) * Real.exp (u ^ 2) = 1 := by
-        rw [← Real.exp_add]; simp
-      have hpos' := Real.exp_pos (-u ^ 2)
-      nlinarith [sq_nonneg (2 * u - 1 / 2)]
-    rw [hu2]
-    have hsplit : Real.exp ((3 / 2 : ℝ) ^ 2 - u ^ 2) = Real.exp (9 / 4) * Real.exp (-u ^ 2) := by
-      rw [← Real.exp_add]; congr 1; ring
-    rw [hsplit]
-    have hinv : 0 < |t₀|⁻¹ := inv_pos.mpr ht₀pos
-    calc ‖Complex.Gamma z * Complex.cos (↑Real.pi * z / 2)‖ * |t₀|⁻¹ *
-          (Real.exp (9 / 4) * Real.exp (-u ^ 2))
-        ≤ (|t₀| * (3 + 2 * u)) * |t₀|⁻¹ * (Real.exp (9 / 4) * Real.exp (-u ^ 2)) := by
-          gcongr; exact h1.trans hnum
-      _ = Real.exp (9 / 4) * ((3 + 2 * u) * Real.exp (-u ^ 2)) := by
-          field_simp
-      _ ≤ Real.exp (9 / 4) * 4 := by gcongr
-      _ = b := by rw [hb_def]; ring
-  -- apply the three lines theorem at `z₀ = 1/2 + η + i t₀`
-  set z₀ : ℂ := ((1 / 2 + η : ℝ) : ℂ) + t₀ * I with hz₀_def
-  have hz₀re : z₀.re = 1 / 2 + η := by simp [hz₀_def]
-  have hz₀im : z₀.im = t₀ := by simp [hz₀_def]
-  have hz₀ : z₀ ∈ Complex.HadamardThreeLines.verticalClosedStrip (1 / 2) (3 / 2) := by
-    simp only [Complex.HadamardThreeLines.verticalClosedStrip, Set.mem_preimage, Set.mem_Icc,
-      hz₀re]
-    constructor <;> linarith
-  have h3l := Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip'
-    (by norm_num) hz₀ hd hBdd ha hb
-  have hθ : (z₀.re - 1 / 2) / (3 / 2 - 1 / 2) = η := by rw [hz₀re]; ring
-  rw [hθ] at h3l
-  have hamgm : a ^ (1 - η) * b ^ η ≤ (1 - η) * a + η * b :=
-    Real.geom_mean_le_arith_mean2_weighted (by linarith) hη0 ha0 hb0 (by ring)
-  have hab : (1 - η) * a + η * b ≤ a + b := by nlinarith
-  rw [hFn, hz₀re, hz₀im] at h3l
-  have hlast : Real.exp (0 : ℝ) ≤ Real.exp ((1 / 2 + η) ^ 2 - (t₀ - t₀) ^ 2) := by
-    apply Real.exp_le_exp.mpr; nlinarith
-  rw [Real.exp_zero] at hlast
-  have hrpow : |t₀| ^ η = Real.exp (L * η) := by
-    rw [Real.rpow_def_of_pos ht₀pos]
-  have hexpη : Real.exp (-(1 / 2 + η - 1 / 2) * L) * Real.exp (L * η) = 1 := by
-    rw [← Real.exp_add]; ring_nf; simp
-  set H := ‖Complex.Gamma z₀ * Complex.cos (↑Real.pi * z₀ / 2)‖ with hH
-  have hH0 : 0 ≤ H := norm_nonneg _
-  have hE := Real.exp_pos (-(1 / 2 + η - 1 / 2) * L)
-  have hE' := Real.exp_pos (L * η)
-  have step : H * Real.exp (-(1 / 2 + η - 1 / 2) * L) ≤ a + b := by
-    calc H * Real.exp (-(1 / 2 + η - 1 / 2) * L)
-        = H * Real.exp (-(1 / 2 + η - 1 / 2) * L) * 1 := by ring
-      _ ≤ H * Real.exp (-(1 / 2 + η - 1 / 2) * L) *
-            Real.exp ((1 / 2 + η) ^ 2 - (t₀ - t₀) ^ 2) := by gcongr
-      _ ≤ a ^ (1 - η) * b ^ η := h3l
-      _ ≤ a + b := hamgm.trans hab
-  rw [hrpow]
-  calc H = H * Real.exp (-(1 / 2 + η - 1 / 2) * L) * Real.exp (L * η) := by
-        rw [mul_assoc, hexpη, mul_one]
-    _ ≤ (a + b) * Real.exp (L * η) := by gcongr
-
+  rw [riemannZeta_one_sub hwn hw', mul_assoc _ (Complex.Gamma w), norm_mul, norm_mul]
+  gcongr
 
 private theorem gaussian_rpow_le {q : ℝ} (hq2 : q ≤ 2) (v : ℝ) :
     (1 + |v|) ^ q * Real.exp (-v ^ 2) ≤ 2 := by
@@ -507,11 +266,7 @@ private theorem norm_entireZeta_exponential :
   refine ⟨max M (max 30 (60 * B)), by positivity, fun s hs₀ hs₁ => ?_⟩
   by_cases him : 1 ≤ |s.im|
   · have hs : s ≠ 1 := by rintro rfl; norm_num at him
-    have hnorm : ‖s - 1‖ ≤ 3 * (1 + |s.im|) := by
-      have := norm_le_abs_re_add_abs_im (s - 1)
-      simp only [sub_re, one_re, sub_im, one_im, sub_zero] at this
-      have : |s.re - 1| ≤ 5 / 2 := abs_le.mpr ⟨by linarith, by linarith⟩
-      linarith [abs_nonneg s.im]
+    have hnorm := norm_sub_one_le hs₀ hs₁
     have hpoly : (1 + |s.im|) ^ 2 ≤ Real.exp (2 * |s.im|) := by
       have h := Real.add_one_le_exp |s.im|
       calc (1 + |s.im|) ^ 2 ≤ (Real.exp |s.im|) ^ 2 := by gcongr; linarith
@@ -533,40 +288,24 @@ private theorem norm_entireZeta_exponential :
       have hw₀ : 3 / 4 ≤ w.re := by simp [hw]; linarith
       have hw₁ : w.re ≤ 3 / 2 := by simp [hw]; linarith
       have hwim : |w.im| = |s.im| := by simp [hw]
-      have hwn : ∀ n : ℕ, w ≠ -n := by
-        intro n hn
-        have := congrArg Complex.re hn
-        simp only [neg_re, natCast_re] at this
-        linarith [Nat.cast_nonneg (α := ℝ) n]
       have hwne : w ≠ 1 := by
         intro hn
         have := congrArg Complex.im hn
         simp [hw] at this
         norm_num [this] at him
-      have hfe := riemannZeta_one_sub hwn hwne
+      have hfe := norm_zeta_one_sub_le (by linarith) hwne
       rw [show 1 - w = s by rw [hw]; ring] at hfe
-      have hbase : ‖(2 : ℂ) * (2 * ↑Real.pi) ^ (-w)‖ ≤ 2 := by
-        rw [norm_mul, show (2 : ℂ) * ↑Real.pi = ((2 * Real.pi : ℝ) : ℂ) by push_cast; ring,
-          Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), neg_re, Complex.norm_two]
-        have := Real.rpow_le_one_of_one_le_of_nonpos
-          (by linarith [Real.pi_gt_three] : 1 ≤ 2 * Real.pi) (by linarith : -w.re ≤ 0)
-        linarith
       have hΓ : ‖Complex.Gamma w‖ ≤ B :=
         (MetaMathlibExt.norm_Gamma_le_Gamma_re (by linarith)).trans
           ((le_abs_self _).trans (by simpa using hB w.re ⟨hw₀, hw₁⟩))
-      have hcos : ‖Complex.cos (↑Real.pi * w / 2)‖ ≤ Real.exp (2 * |s.im|) := by
-        refine (norm_cos_le_cosh _).trans ((cosh_le_exp_abs _).trans ?_)
-        apply Real.exp_le_exp.mpr
-        have hi : (↑Real.pi * w / 2 : ℂ).im = Real.pi * w.im / 2 := by simp
-        rw [hi, abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_two, hwim]
-        nlinarith [Real.pi_le_four, abs_nonneg s.im]
+      have hcos := norm_cos_pi_mul_half_le w
+      rw [hwim] at hcos
       have hζ := norm_zeta_le_linear (by linarith : 1 / 4 ≤ w.re) hw₁ (by rwa [hwim])
       rw [hwim] at hζ
       have hbound : ‖riemannZeta s‖ ≤ 20 * B * (1 + |s.im|) * Real.exp (2 * |s.im|) := by
-        rw [hfe, norm_mul, norm_mul, norm_mul]
-        calc ‖(2 : ℂ) * (2 * ↑Real.pi) ^ (-w)‖ * ‖Complex.Gamma w‖ *
-              ‖Complex.cos (↑Real.pi * w / 2)‖ * ‖riemannZeta w‖
-            ≤ 2 * B * Real.exp (2 * |s.im|) * (10 * (1 + |s.im|)) := by gcongr
+        rw [norm_mul] at hfe
+        calc ‖riemannZeta s‖
+            ≤ 2 * (B * Real.exp (2 * |s.im|)) * (10 * (1 + |s.im|)) := hfe.trans (by gcongr)
           _ = _ := by ring
       calc ‖s - 1‖ * ‖riemannZeta s‖
           ≤ (3 * (1 + |s.im|)) *
@@ -614,7 +353,8 @@ private theorem norm_Gamma_cos_one_add {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ
     ∃ G : ℝ, 0 < G ∧ ∀ w : ℂ, w.re = 1 + δ →
       ‖Complex.Gamma w * Complex.cos (↑Real.pi * w / 2)‖ ≤
         G * (1 + |w.im|) ^ (1 / 2 + δ) := by
-  obtain ⟨C, hC⟩ := norm_Gamma_mul_cos_le (η := 1 / 2 + δ) (by linarith) (by linarith)
+  obtain ⟨C, hC⟩ :=
+    MetaMathlibExt.norm_Gamma_mul_cos_le (η := 1 / 2 + δ) (by linarith) (by linarith)
   set G := max C (|Real.Gamma (1 + δ)| * Real.exp 2) + 1 with hG
   have hG₀ : 0 < G := by positivity
   refine ⟨G, hG₀, fun w hw => ?_⟩
@@ -635,12 +375,8 @@ private theorem norm_Gamma_cos_one_add {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ
       have := MetaMathlibExt.norm_Gamma_le_Gamma_re (s := w) (by rw [hw]; linarith)
       rw [hw] at this
       exact this.trans (le_abs_self _)
-    have hc : ‖Complex.cos (↑Real.pi * w / 2)‖ ≤ Real.exp 2 := by
-      refine (norm_cos_le_cosh _).trans ((cosh_le_exp_abs _).trans ?_)
-      apply Real.exp_le_exp.mpr
-      have hi : (↑Real.pi * w / 2 : ℂ).im = Real.pi * w.im / 2 := by simp
-      rw [hi, abs_div, abs_mul, abs_of_pos Real.pi_pos, abs_two]
-      nlinarith [Real.pi_le_four, abs_nonneg w.im]
+    have hc : ‖Complex.cos (↑Real.pi * w / 2)‖ ≤ Real.exp 2 :=
+      (norm_cos_pi_mul_half_le w).trans (Real.exp_le_exp.mpr (by linarith))
     rw [norm_mul]
     calc ‖Complex.Gamma w‖ * ‖Complex.cos (↑Real.pi * w / 2)‖
         ≤ |Real.Gamma (1 + δ)| * Real.exp 2 := by gcongr
@@ -655,53 +391,30 @@ private theorem entireZeta_boundary_bounds {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ 
   obtain ⟨G, hG, hΓ⟩ := norm_Gamma_cos_one_add hδ₀ hδ₁
   set C := max (6 * G * Z) (3 * Z) + 1 with hC
   have hC₀ : 0 < C := by positivity
-  have hnorm : ∀ s : ℂ, -δ ≤ s.re → s.re ≤ 1 + δ → ‖s - 1‖ ≤ 3 * (1 + |s.im|) := by
-    intro s hs₀ hs₁
-    have := norm_le_abs_re_add_abs_im (s - 1)
-    simp only [sub_re, one_re, sub_im, one_im, sub_zero] at this
-    have : |s.re - 1| ≤ 2 := abs_le.mpr ⟨by linarith, by linarith⟩
-    linarith [abs_nonneg s.im]
   refine ⟨C, hC₀, ?_, ?_⟩
   · intro s hs
     have hsne : s ≠ 1 := by intro h; have := congrArg Complex.re h; simp [hs] at this; linarith
     set w := 1 - s with hw
     have hwre : w.re = 1 + δ := by simp [hw, hs]
     have hwim : |w.im| = |s.im| := by simp [hw]
-    have hwn : ∀ n : ℕ, w ≠ -n := by
-      intro n hn
-      have := congrArg Complex.re hn
-      simp only [hwre, neg_re, natCast_re] at this
-      linarith [Nat.cast_nonneg (α := ℝ) n]
     have hwne : w ≠ 1 := by
       intro hn
       have := congrArg Complex.re hn
       simp only [hwre, one_re] at this
       linarith
-    have hfe := riemannZeta_one_sub hwn hwne
+    have hfe := norm_zeta_one_sub_le (by rw [hwre]; linarith) hwne
     rw [show 1 - w = s by rw [hw]; ring] at hfe
-    have hbase : ‖(2 : ℂ) * (2 * ↑Real.pi) ^ (-w)‖ ≤ 2 := by
-      rw [norm_mul, show (2 : ℂ) * ↑Real.pi = ((2 * Real.pi : ℝ) : ℂ) by push_cast; ring,
-        Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), neg_re, Complex.norm_two]
-      have := Real.rpow_le_one_of_one_le_of_nonpos
-        (by linarith [Real.pi_gt_three] : 1 ≤ 2 * Real.pi) (by rw [hwre]; linarith : -w.re ≤ 0)
-      linarith
     have hΓw := hΓ w hwre
     rw [hwim] at hΓw
     have hζs : ‖riemannZeta s‖ ≤ 2 * G * Z * (1 + |s.im|) ^ (1 / 2 + δ) := by
-      rw [hfe, show (2 : ℂ) * (2 * ↑Real.pi) ^ (-w) * Complex.Gamma w *
-          Complex.cos (↑Real.pi * w / 2) * riemannZeta w =
-          ((2 : ℂ) * (2 * ↑Real.pi) ^ (-w)) *
-            (Complex.Gamma w * Complex.cos (↑Real.pi * w / 2)) * riemannZeta w by ring,
-        norm_mul, norm_mul]
-      calc ‖(2 : ℂ) * (2 * ↑Real.pi) ^ (-w)‖ *
-            ‖Complex.Gamma w * Complex.cos (↑Real.pi * w / 2)‖ * ‖riemannZeta w‖
-          ≤ 2 * (G * (1 + |s.im|) ^ (1 / 2 + δ)) * Z := by gcongr; exact hζ w hwre
+      calc ‖riemannZeta s‖ ≤ 2 * (G * (1 + |s.im|) ^ (1 / 2 + δ)) * Z :=
+            hfe.trans (by gcongr; exact hζ w hwre)
         _ = _ := by ring
     rw [entireZeta_eq hsne, norm_mul]
     calc ‖s - 1‖ * ‖riemannZeta s‖
         ≤ (3 * (1 + |s.im|)) * (2 * G * Z * (1 + |s.im|) ^ (1 / 2 + δ)) := by
           gcongr
-          exact hnorm s (by rw [hs]) (by rw [hs]; linarith)
+          exact norm_sub_one_le (by linarith) (by linarith)
       _ = 6 * G * Z * (1 + |s.im|) ^ (3 / 2 + δ) := by
           rw [show (3 / 2 : ℝ) + δ = 1 + (1 / 2 + δ) by ring,
             Real.rpow_add (by positivity) (1 : ℝ) (1 / 2 + δ), Real.rpow_one]
@@ -715,7 +428,7 @@ private theorem entireZeta_boundary_bounds {δ : ℝ} (hδ₀ : 0 < δ) (hδ₁ 
     rw [entireZeta_eq hsne, norm_mul, Real.rpow_one]
     calc ‖s - 1‖ * ‖riemannZeta s‖ ≤ (3 * (1 + |s.im|)) * Z := by
           gcongr
-          · exact hnorm s (by rw [hs]; linarith) (by rw [hs])
+          · exact norm_sub_one_le (by linarith) (by linarith)
           · exact hζ s hs
       _ = 3 * Z * (1 + |s.im|) := by ring
       _ ≤ C * (1 + |s.im|) := by

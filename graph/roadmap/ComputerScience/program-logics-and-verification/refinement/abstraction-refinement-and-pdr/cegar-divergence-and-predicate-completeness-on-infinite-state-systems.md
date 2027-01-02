@@ -18,7 +18,7 @@ Restricting interpolation to a language of bounded numeric constants (and splitt
 ## Proof depends on
 
 - [Boolean and Cartesian predicate abstraction](predicate-abstraction-boolean-and-cartesian.md)
-- [Existential abstraction preserves ACTL*](../../safety-verification/existential-abstraction-preserves-actl.md)
+- [ACTL* preservation under existential abstraction](../../safety-verification/existential-abstraction-preserves-actl.md)
 - [Safety by inductive invariants](../../safety-verification/safety-by-inductive-invariants.md)
 
 ## Sources

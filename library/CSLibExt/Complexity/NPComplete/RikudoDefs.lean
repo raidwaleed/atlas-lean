@@ -16,9 +16,44 @@ public import MathlibExt.Computability.Complexity
 /-!
 # RIKUDO: definitions
 
+Nguyen and Perrot (2022), Section 2, set Rikudo on the hexagonal grid whose cells have a corner on
+top (pointy orientation). Let `C` be the set of its cells. The cells of a set `τ ⊂ C` are the
+vertices of a graph `G_τ` without loops, in which two cells are joined when they have a common
+edge; `τ` is called connected if `G_τ` is. The data of a game are a finite connected set `τ` of
+`n = |τ|` cells and
+* numbers from `{1, …, n}` that already stand in some of the cells, none of them twice: an
+  injective map `m` into `{1, …, n}`, defined on a part of `τ`;
+* some pairs of cells with a common edge, given as links: a set `p` of adjacent pairs.
+
+A solution writes each of the numbers `1, …, n` into one cell of `τ`, so it is a bijection `s` from
+`τ` to `{1, …, n}`. Let `↔_s` be the symmetric relation between cells whose numbers differ by
+exactly `1`. The solution has to satisfy:
+* cells related by `↔_s` always have a common edge, so the cells of `τ`, taken in the order of
+  their numbers, form a Hamiltonian path of `G_τ`;
+* the numbers that already stand there are kept: `s(c) = m(c)` wherever `m` is defined;
+* the two cells of every given link are related by `↔_s`: `p ⊆ ↔_s`.
+
+RIKUDO asks whether a game admits a solution. Theorem 1 shows it NP-hard; the authors remark that
+it clearly lies in NP.
+
 A finite board is listed in nonnegative axial coordinates. A solution numbers the cells from
 one to the board size, respecting the given numbers and links. Successive numbers must occupy
 adjacent cells. `rikudoDec` rejects malformed boards and inputs that fail to decode.
+
+Cells are given in axial coordinates of the pointy hexagonal grid: in `ℤ²`, cell `(q, r)` shares
+an edge with exactly the six cells `(q ± 1, r)`, `(q, r ± 1)`, `(q + 1, r - 1)` and
+`(q - 1, r + 1)`. Every finite instance can be translated into non-negative coordinates, which
+preserves adjacency, so cells are pairs of natural numbers and `HexAdj` compares them in `ℤ²`.
+The map `s` is a function on cells whose restriction to `τ` is a bijection onto `{1, ..., n}`;
+`↔_s ⊆` adjacency is stated as: cells of `τ` with consecutive numbers share an edge.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`.
+
+`rikudo_npComplete` in `CSLibExt.Complexity.NPComplete.RikudoNPComplete` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 V.-H. Nguyen and K. Perrot, "Rikudo is NP-complete", Theoretical Computer Science 910 (2022),

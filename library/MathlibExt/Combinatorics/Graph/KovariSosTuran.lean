@@ -30,33 +30,26 @@ open Finset Fintype
 private theorem kst_degree_sum {m n : ℕ} (G : SimpleGraph (Fin m ⊕ Fin n))
     [DecidableRel G.Adj] (hG : G ≤ completeBipartiteGraph (Fin m) (Fin n)) :
     ∑ u : Fin m, G.degree (.inl u) = #G.edgeFinset := by
-  let left : Finset (Fin m ⊕ Fin n) :=
-    Finset.univ.map ⟨Sum.inl, Sum.inl_injective⟩
-  let right : Finset (Fin m ⊕ Fin n) :=
-    Finset.univ.map ⟨Sum.inr, Sum.inr_injective⟩
+  let left : Finset (Fin m ⊕ Fin n) := Finset.univ.map .inl
+  let right : Finset (Fin m ⊕ Fin n) := Finset.univ.map .inr
   have hK := SimpleGraph.IsBipartiteWith.completeBipartiteGraph (Fin m) (Fin n)
   have hB₀ : G.IsBipartiteWith (Set.range Sum.inl) (Set.range Sum.inr) :=
     ⟨hK.disjoint, fun {_ _} hadj ↦ hK.mem_of_adj (hG hadj)⟩
   have hB : G.IsBipartiteWith (left : Set _) (right : Set _) := by
     simpa [left, right] using hB₀
-  simpa [left] using SimpleGraph.isBipartiteWith_sum_degrees_eq_card_edges hB
+  simpa [left] using! SimpleGraph.isBipartiteWith_sum_degrees_eq_card_edges hB
 
 private theorem kst_card_right_neighbors {m n : ℕ} (G : SimpleGraph (Fin m ⊕ Fin n))
     [DecidableRel G.Adj] (hG : G ≤ completeBipartiteGraph (Fin m) (Fin n)) (u : Fin m) :
     #{w : Fin n | G.Adj (.inl u) (.inr w)} = G.degree (.inl u) := by
-  let emb : Fin n ↪ Fin m ⊕ Fin n := ⟨Sum.inr, Sum.inr_injective⟩
   let neighbors : Finset (Fin n) := {w | G.Adj (.inl u) (.inr w)}
-  have hneighbors : G.neighborFinset (.inl u) = neighbors.map emb := by
+  have hneighbors : G.neighborFinset (.inl u) = neighbors.map .inr := by
     ext v
     cases v with
     | inl v =>
-        simp only [SimpleGraph.mem_neighborFinset, Finset.mem_map, emb, neighbors]
-        constructor
-        · intro hadj
-          simpa using hG hadj
-        · rintro ⟨_, _, h⟩
-          simp at h
-    | inr w => simp [SimpleGraph.mem_neighborFinset, emb, neighbors]
+      have hnot : ¬ G.Adj (.inl u) (.inl v) := fun h ↦ by simpa using hG h
+      simp [hnot]
+    | inr w => simp [neighbors]
   rw [← SimpleGraph.card_neighborFinset_eq_degree, hneighbors, Finset.card_map]
 
 private theorem kst_common_left_neighbors_le {m n s t : ℕ}
@@ -71,217 +64,95 @@ private theorem kst_common_left_neighbors_le {m n s t : ℕ}
   obtain ⟨A, hA, hcardA⟩ := Finset.exists_subset_card_eq hscommon
   apply hfree
   rw [SimpleGraph.completeBipartiteGraph_isContained_iff]
-  let inlEmb : Fin m ↪ Fin m ⊕ Fin n := ⟨Sum.inl, Sum.inl_injective⟩
-  let inrEmb : Fin n ↪ Fin m ⊕ Fin n := ⟨Sum.inr, Sum.inr_injective⟩
-  refine ⟨A.map inlEmb, T.map inrEmb, ?_, ?_, ?_⟩
-  · simp [hcardA]
-  · simp [hT]
-  · intro x hx y hy
-    change x ∈ A.map inlEmb at hx
-    change y ∈ T.map inrEmb at hy
-    simp only [Finset.mem_map] at hx hy
-    obtain ⟨u, hu, rfl⟩ := hx
-    obtain ⟨w, hw, rfl⟩ := hy
-    have hucommon := hA hu
-    have hucommon' : ∀ w ∈ T, G.Adj (.inl u) (.inr w) := by
-      simpa only [common, Finset.mem_filter, Finset.mem_univ, true_and] using hucommon
-    exact hucommon' w hw
+  refine ⟨A.map .inl, T.map .inr, by simp [hcardA], by simp [hT], ?_⟩
+  intro x hx y hy
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_map.mp hx
+  obtain ⟨w, hw, rfl⟩ := Finset.mem_map.mp hy
+  exact (Finset.mem_filter.mp (hA hu)).2 w hw
 
 private theorem kst_sum_choose_degree_le {m n s t : ℕ}
     (G : SimpleGraph (Fin m ⊕ Fin n)) [DecidableRel G.Adj]
     (hG : G ≤ completeBipartiteGraph (Fin m) (Fin n)) (hs : 1 ≤ s)
     (hfree : (completeBipartiteGraph (Fin s) (Fin t)).Free G) :
     ∑ u : Fin m, (G.degree (.inl u)).choose t ≤ (s - 1) * n.choose t := by
-  let N (u : Fin m) : Finset (Fin n) := {w | G.Adj (.inl u) (.inr w)}
+  let R (u : Fin m) (T : Finset (Fin n)) := ∀ w ∈ T, G.Adj (.inl u) (.inr w)
   let subsets : Finset (Finset (Fin n)) := Finset.univ.powersetCard t
-  have hdegree (u : Fin m) : #(N u) = G.degree (.inl u) := by
-    exact kst_card_right_neighbors G hG u
-  calc
-    ∑ u : Fin m, (G.degree (.inl u)).choose t =
-        ∑ u : Fin m, #((N u).powersetCard t) := by
-      simp only [Finset.card_powersetCard, hdegree]
-    _ = ∑ u : Fin m, ∑ T ∈ subsets, if T ⊆ N u then 1 else 0 := by
-      apply Finset.sum_congr rfl
-      intro u _
-      rw [Finset.sum_boole]
-      congr 1
-      ext T
-      simp [subsets, and_comm]
-    _ = ∑ T ∈ subsets, ∑ u : Fin m, if T ⊆ N u then 1 else 0 := Finset.sum_comm
-    _ = ∑ T ∈ subsets, #{u : Fin m | ∀ w ∈ T, G.Adj (.inl u) (.inr w)} := by
-      apply Finset.sum_congr rfl
-      intro T _
-      rw [Finset.sum_boole]
-      apply congrArg Finset.card
-      ext u
-      simp [N, Finset.subset_iff]
-    _ ≤ ∑ _T ∈ subsets, (s - 1) := by
-      apply Finset.sum_le_sum
-      intro T hT
-      apply kst_common_left_neighbors_le G hs hfree T
-      simpa [subsets] using (Finset.mem_powersetCard.mp hT).2
-    _ = (s - 1) * n.choose t := by
-      simp [subsets, Finset.card_powersetCard, Nat.mul_comm]
-
-/-- For all natural numbers $x$ and $t$, the product of the truncated differences $x - i$ over
-$0 \le i < t$, cast to `ℝ`, equals $t! \binom{x}{t}$. -/
-private theorem kst_prod_sub_cast_eq (x t : ℕ) :
-    ∏ i ∈ Finset.range t, ((x - i : ℕ) : ℝ) = (t.factorial : ℝ) * (x.choose t : ℝ) := by
-  rw [← Nat.cast_prod, ← Nat.descFactorial_eq_prod_range,
-    Nat.descFactorial_eq_factorial_mul_choose]
-  push_cast
-  rfl
+  have hrow (u : Fin m) : (G.degree (.inl u)).choose t = #(subsets.bipartiteAbove R u) := by
+    rw [← kst_card_right_neighbors G hG u, ← Finset.card_powersetCard]
+    congr 1
+    ext T
+    simp [subsets, R, Finset.subset_iff, and_comm]
+  simp_rw [hrow]
+  rw [Finset.sum_card_bipartiteAbove_eq_sum_card_bipartiteBelow]
+  refine (Finset.sum_le_card_nsmul _ _ (s - 1) ?_).trans_eq ?_
+  · exact fun T hT ↦ kst_common_left_neighbors_le G hs hfree T (Finset.mem_powersetCard.mp hT).2
+  · simp [subsets, Finset.card_powersetCard, Nat.mul_comm]
 
 private theorem kst_shift_pow_mul_choose_le {d n t : ℕ} (hdn : d ≤ n) :
-    ((d + 1 - t : ℕ) : ℝ) ^ t * (n.choose t : ℝ) ≤
-      ((n + 1 - t : ℕ) : ℝ) ^ t * (d.choose t : ℝ) := by
-  by_cases htd : t ≤ d
-  · have htn : t ≤ n := htd.trans hdn
-    have hfactor (i : ℕ) (hi : i ∈ Finset.range t) :
-        ((d + 1 - t : ℕ) : ℝ) * (n - i : ℕ) ≤
-          ((n + 1 - t : ℕ) : ℝ) * (d - i : ℕ) := by
-      have hit : i < t := Finset.mem_range.mp hi
-      have hid : i ≤ d := hit.le.trans htd
-      have hin : i ≤ n := hid.trans hdn
-      rw [Nat.cast_sub (by omega : t ≤ d + 1), Nat.cast_sub (by omega : t ≤ n + 1),
-        Nat.cast_sub hin, Nat.cast_sub hid]
-      push_cast
-      have hdn' : (d : ℝ) ≤ n := by exact_mod_cast hdn
-      have hit' : (i : ℝ) + 1 ≤ t := by exact_mod_cast hit
-      have hmul : 0 ≤ ((n : ℝ) - d) * ((t : ℝ) - 1 - i) :=
-        mul_nonneg (by linarith) (by linarith)
-      nlinarith
-    have hprod :
-        ∏ i ∈ Finset.range t, ((d + 1 - t : ℕ) : ℝ) * (n - i : ℕ) ≤
-          ∏ i ∈ Finset.range t, ((n + 1 - t : ℕ) : ℝ) * (d - i : ℕ) :=
-      Finset.prod_le_prod₀ (fun _ _ ↦ by positivity) hfactor
-    rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib] at hprod
-    simp only [Finset.prod_const, Finset.card_range, kst_prod_sub_cast_eq n t,
-      kst_prod_sub_cast_eq d t] at hprod
-    have hfactorial : (0 : ℝ) < t.factorial := by positivity
-    nlinarith
-  · have : d + 1 - t = 0 := by omega
-    have ht : 0 < t := by omega
-    rw [this, Nat.cast_zero, zero_pow (Nat.ne_of_gt ht), zero_mul]
-    positivity
+    (d + 1 - t) ^ t * n.choose t ≤ (n + 1 - t) ^ t * d.choose t := by
+  -- Compare the factors of the descending factorials by their offset from the last factor.
+  have hfactor (i : ℕ) (hi : i ∈ Finset.range t) :
+      (d + 1 - t) * (n - i) ≤ (n + 1 - t) * (d - i) := by
+    have hit := Finset.mem_range.mp hi
+    by_cases htd : t ≤ d
+    · rw [show n - i = n + 1 - t + (t - 1 - i) by omega,
+        show d - i = d + 1 - t + (t - 1 - i) by omega, Nat.mul_add, Nat.mul_add,
+        Nat.mul_comm (d + 1 - t) (n + 1 - t)]
+      exact Nat.add_le_add le_rfl (Nat.mul_le_mul_right _ (by omega))
+    · simp [show d + 1 - t = 0 by omega]
+  have hprod := Finset.prod_le_prod hfactor
+  simp only [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range,
+    ← Nat.descFactorial_eq_prod_range, Nat.descFactorial_eq_factorial_mul_choose] at hprod
+  rw [Nat.mul_left_comm _ t.factorial, Nat.mul_left_comm _ t.factorial] at hprod
+  exact Nat.le_of_mul_le_mul_left hprod (Nat.factorial_pos t)
 
 private theorem kst_shifted_moment_le {m n s t : ℕ}
     (G : SimpleGraph (Fin m ⊕ Fin n)) [DecidableRel G.Adj]
     (htn : t ≤ n) (hs : 1 ≤ s)
     (hG : G ≤ completeBipartiteGraph (Fin m) (Fin n))
     (hfree : (completeBipartiteGraph (Fin s) (Fin t)).Free G) :
-    ∑ u : Fin m, ((G.degree (.inl u) + 1 - t : ℕ) : ℝ) ^ t ≤
-      ((s - 1 : ℕ) : ℝ) * ((n + 1 - t : ℕ) : ℝ) ^ t := by
-  let x (u : Fin m) : ℝ := ((G.degree (.inl u) + 1 - t : ℕ) : ℝ)
-  let y : ℝ := ((n + 1 - t : ℕ) : ℝ)
-  have hdegree (u : Fin m) : G.degree (.inl u) ≤ n := by
-    rw [← kst_card_right_neighbors G hG u]
-    simpa using Finset.card_le_card
-      (Finset.filter_subset (fun w : Fin n ↦ G.Adj (.inl u) (.inr w)) Finset.univ)
-  have hterm (u : Fin m) :
-      x u ^ t * (n.choose t : ℝ) ≤ y ^ t * (G.degree (.inl u)).choose t := by
-    exact kst_shift_pow_mul_choose_le (hdegree u)
-  have hterms :
-      (∑ u : Fin m, x u ^ t) * (n.choose t : ℝ) ≤
-        y ^ t * ∑ u : Fin m, ((G.degree (.inl u)).choose t : ℝ) := by
-    calc
-      (∑ u : Fin m, x u ^ t) * (n.choose t : ℝ) =
-          ∑ u : Fin m, x u ^ t * (n.choose t : ℝ) := by rw [Finset.sum_mul]
-      _ ≤ ∑ u : Fin m, y ^ t * (G.degree (.inl u)).choose t := by
-        exact Finset.sum_le_sum fun u _ ↦ hterm u
-      _ = y ^ t * ∑ u : Fin m, ((G.degree (.inl u)).choose t : ℝ) := by
-        rw [Finset.mul_sum]
-  have hcount := kst_sum_choose_degree_le G hG hs hfree
-  have hcount' :
-      (∑ u : Fin m, ((G.degree (.inl u)).choose t : ℝ)) ≤
-        ((s - 1 : ℕ) : ℝ) * (n.choose t : ℝ) := by
-    exact_mod_cast hcount
-  have hcombined := hterms.trans (mul_le_mul_of_nonneg_left hcount' (by positivity : 0 ≤ y ^ t))
-  have hchoose : (0 : ℝ) < n.choose t := by exact_mod_cast Nat.choose_pos htn
-  dsimp only [x, y] at hcombined ⊢
-  nlinarith
+    ∑ u : Fin m, (G.degree (.inl u) + 1 - t) ^ t ≤ (s - 1) * (n + 1 - t) ^ t := by
+  refine Nat.le_of_mul_le_mul_right ?_ (Nat.choose_pos htn)
+  rw [Nat.mul_comm (s - 1), Nat.mul_assoc]
+  refine le_trans ?_ (Nat.mul_le_mul_left _ (kst_sum_choose_degree_le G hG hs hfree))
+  rw [Finset.sum_mul, Finset.mul_sum]
+  refine Finset.sum_le_sum fun u _ ↦ kst_shift_pow_mul_choose_le ?_
+  rw [← kst_card_right_neighbors G hG u]
+  simpa using Finset.card_le_univ {w : Fin n | G.Adj (.inl u) (.inr w)}
 
 private theorem kst_excess_pow_le {m n s t : ℕ}
     (G : SimpleGraph (Fin m ⊕ Fin n)) [DecidableRel G.Adj]
     (ht : 0 < t) (htn : t ≤ n) (hs : 1 ≤ s)
     (hG : G ≤ completeBipartiteGraph (Fin m) (Fin n))
-    (hfree : (completeBipartiteGraph (Fin s) (Fin t)).Free G)
-    (hedge : ((t : ℝ) - 1) * m < (#G.edgeFinset : ℝ)) :
-    ((#G.edgeFinset : ℝ) - ((t : ℝ) - 1) * m) ^ t ≤
-      ((s : ℝ) - 1) * ((n : ℝ) - t + 1) ^ t * (m : ℝ) ^ (t - 1) := by
-  let x (u : Fin m) : ℝ := ((G.degree (.inl u) + 1 - t : ℕ) : ℝ)
-  let shiftSum : ℕ := ∑ u : Fin m, (G.degree (.inl u) + 1 - t)
-  have hpoint (u : Fin m) :
-      G.degree (.inl u) ≤ G.degree (.inl u) + 1 - t + (t - 1) := by omega
-  have hsumNat :
-      #G.edgeFinset ≤ shiftSum + (t - 1) * m := by
-    calc
-      #G.edgeFinset = ∑ u : Fin m, G.degree (.inl u) := (kst_degree_sum G hG).symm
-      _ ≤ ∑ u : Fin m, ((G.degree (.inl u) + 1 - t) + (t - 1)) := by
-        exact Finset.sum_le_sum (s := Finset.univ) fun u _ ↦ hpoint u
-      _ = shiftSum + (t - 1) * m := by
-        rw [Finset.sum_add_distrib]
-        simp [shiftSum, Nat.mul_comm]
-  have hxsum : (shiftSum : ℝ) = ∑ u : Fin m, x u := by
-    simp [shiftSum, x]
-  have hsumReal :
-      (#G.edgeFinset : ℝ) ≤ (∑ u : Fin m, x u) + ((t - 1 : ℕ) : ℝ) * m := by
-    rw [← hxsum]
-    exact_mod_cast hsumNat
-  have ht1 : 1 ≤ t := ht
-  rw [Nat.cast_sub ht1] at hsumReal
-  push_cast at hsumReal
-  have hqsum :
-      (#G.edgeFinset : ℝ) - ((t : ℝ) - 1) * m ≤ ∑ u : Fin m, x u := by
-    linarith
-  have hqnonneg : 0 ≤ (#G.edgeFinset : ℝ) - ((t : ℝ) - 1) * m := by linarith
-  have hmean := pow_sum_le_card_mul_sum_pow
-    (s := (Finset.univ : Finset (Fin m))) (f := x) (fun _ _ ↦ by positivity) (t - 1)
-  have htadd : t - 1 + 1 = t := Nat.sub_add_cancel ht1
-  simp only [htadd, Finset.card_univ, Fintype.card_fin] at hmean
-  have hmoment := kst_shifted_moment_le G htn hs hG hfree
-  have hmoment' :
-      ∑ u : Fin m, x u ^ t ≤ ((s : ℝ) - 1) * ((n : ℝ) - t + 1) ^ t := by
-    have hsCast : ((s - 1 : ℕ) : ℝ) = (s : ℝ) - 1 := by
-      rw [Nat.cast_sub hs]
-      norm_num
-    have hnCast : ((n + 1 - t : ℕ) : ℝ) = (n : ℝ) - t + 1 := by
-      rw [Nat.cast_sub (by omega : t ≤ n + 1)]
-      push_cast
-      ring
-    simpa only [x, hsCast, hnCast] using hmoment
-  have hmean' := hmean.trans
-    (mul_le_mul_of_nonneg_left hmoment' (by positivity : 0 ≤ (m : ℝ) ^ (t - 1)))
-  exact (pow_le_pow_left₀ hqnonneg hqsum t).trans <| by
-    simpa [mul_assoc, mul_left_comm, mul_comm] using hmean'
+    (hfree : (completeBipartiteGraph (Fin s) (Fin t)).Free G) :
+    (#G.edgeFinset - (t - 1) * m) ^ t ≤ (s - 1) * (n + 1 - t) ^ t * m ^ (t - 1) := by
+  let x (u : Fin m) := G.degree (.inl u) + 1 - t
+  have hsum : #G.edgeFinset - (t - 1) * m ≤ ∑ u, x u := by
+    rw [Nat.sub_le_iff_le_add, ← kst_degree_sum G hG]
+    have hpoint (u : Fin m) : G.degree (.inl u) ≤ x u + (t - 1) := by
+      dsimp [x]
+      omega
+    simpa [Finset.sum_add_distrib, Nat.mul_comm] using
+      (Finset.sum_le_sum (s := Finset.univ) fun u _ ↦ hpoint u)
+  have hmean := pow_sum_le_card_mul_sum_pow (s := Finset.univ) (f := x)
+    (fun _ _ ↦ Nat.zero_le _) (t - 1)
+  simp only [Nat.sub_add_cancel ht, Finset.card_univ, Fintype.card_fin, Nat.cast_id] at hmean
+  rw [Nat.mul_comm _ (m ^ (t - 1))]
+  exact ((Nat.pow_le_pow_left hsum t).trans hmean).trans
+    (Nat.mul_le_mul_left _ (kst_shifted_moment_le G htn hs hG hfree))
 
 private theorem kst_root_bound {a b c q : ℝ} {t : ℕ}
-    (ht : 0 < t) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 < c) (hq : 0 ≤ q)
+    (ht : 0 < t) (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hq : 0 ≤ q)
     (h : q ^ t ≤ a * b ^ t * c ^ (t - 1)) :
     q ≤ Real.rpow a (1 / (t : ℝ)) * b * Real.rpow c (1 - 1 / (t : ℝ)) := by
-  have htne : t ≠ 0 := Nat.ne_of_gt ht
-  have ht1 : 1 ≤ t := ht
-  have htCast : (t : ℝ) ≠ 0 := by positivity
   have hExp : ((t - 1 : ℕ) : ℝ) * (t : ℝ)⁻¹ = 1 - 1 / (t : ℝ) := by
-    rw [Nat.cast_sub ht1]
-    push_cast
+    rw [Nat.cast_sub ht, Nat.cast_one]
     field_simp
-  calc
-    q = Real.rpow (q ^ t) ((t : ℝ)⁻¹) :=
-      (Real.pow_rpow_inv_natCast hq htne).symm
-    _ ≤ Real.rpow (a * b ^ t * c ^ (t - 1)) ((t : ℝ)⁻¹) :=
-      Real.rpow_le_rpow (by positivity) h (by positivity)
-    _ = Real.rpow a ((t : ℝ)⁻¹) * b * Real.rpow c (1 - 1 / (t : ℝ)) := by
-      change (a * b ^ t * c ^ (t - 1)) ^ ((t : ℝ)⁻¹) =
-        a ^ ((t : ℝ)⁻¹) * b * c ^ (1 - 1 / (t : ℝ))
-      rw [Real.mul_rpow (x := a * b ^ t) (y := c ^ (t - 1))
-          (z := (t : ℝ)⁻¹)
-          (mul_nonneg ha (by positivity)) (by positivity),
-        Real.mul_rpow (x := a) (y := b ^ t) (z := (t : ℝ)⁻¹) ha (by positivity),
-        Real.pow_rpow_inv_natCast hb htne,
-        ← Real.rpow_natCast_mul hc.le, hExp]
-    _ = Real.rpow a (1 / (t : ℝ)) * b * Real.rpow c (1 - 1 / (t : ℝ)) := by
-      rw [one_div]
+  have hroot := Real.rpow_le_rpow (by positivity) h (by positivity : 0 ≤ (t : ℝ)⁻¹)
+  rw [Real.pow_rpow_inv_natCast hq ht.ne', Real.mul_rpow (by positivity) (by positivity),
+    Real.mul_rpow ha (by positivity), Real.pow_rpow_inv_natCast hb ht.ne',
+    ← Real.rpow_natCast_mul hc, hExp] at hroot
+  simpa only [one_div] using! hroot
 
 /-- For natural numbers $m, n, s, t$ with $s \ge 1$ and $t \le n$, the real expression
 $(s - 1)^{1/t} (n - t + 1) m^{1 - 1/t}$ is nonnegative, using Lean's real division convention
@@ -304,23 +175,18 @@ private theorem kst_fixed_graph_bound {m n s t : ℕ}
     (#G.edgeFinset : ℝ) ≤
       Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - (t : ℝ) + 1) *
         Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) + ((t : ℝ) - 1) * (m : ℝ) := by
-  have hfirst := kst_main_term_nonneg m hs htn
-  by_cases hm : m = 0
-  · subst m
-    have hedge : #G.edgeFinset = 0 := by
-      simpa only [Fintype.sum_empty] using (kst_degree_sum G hG).symm
-    rw [hedge, Nat.cast_zero]
-    norm_num at hfirst ⊢
-    exact hfirst
-  · have hmReal : (0 : ℝ) < m := by exact_mod_cast Nat.pos_of_ne_zero hm
-    by_cases hedge : (#G.edgeFinset : ℝ) ≤ ((t : ℝ) - 1) * m
-    · linarith
-    · have hedge' : ((t : ℝ) - 1) * m < (#G.edgeFinset : ℝ) := lt_of_not_ge hedge
-      have hpow := kst_excess_pow_le G ht htn hs hG hfree hedge'
-      have ha : 0 ≤ (s : ℝ) - 1 := sub_nonneg.2 (by exact_mod_cast hs)
-      have hb : 0 ≤ (n : ℝ) - t + 1 := by linarith [(Nat.cast_le (α := ℝ)).2 htn]
-      have hroot := kst_root_bound ht ha hb hmReal (by linarith) hpow
-      linarith
+  -- Cast only after bounding the truncated excess, which is nonnegative even for an empty graph.
+  have hpow := (Nat.cast_le (α := ℝ)).mpr (kst_excess_pow_le G ht htn hs hG hfree)
+  simp only [Nat.cast_pow, Nat.cast_mul] at hpow
+  have hroot := kst_root_bound ht (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+    (Nat.cast_nonneg _) (Nat.cast_nonneg _) hpow
+  rw [Nat.cast_sub hs, Nat.cast_sub (by omega : t ≤ n + 1), Nat.cast_add, Nat.cast_one,
+    add_sub_right_comm] at hroot
+  have hedge : #G.edgeFinset ≤ #G.edgeFinset - (t - 1) * m + (t - 1) * m :=
+    Nat.sub_le_iff_le_add.mp le_rfl
+  refine (Nat.cast_le.mpr hedge).trans ?_
+  rw [Nat.cast_add, Nat.cast_mul, Nat.cast_sub ht, Nat.cast_one]
+  exact add_le_add_left hroot _
 
 /-- **Kővári–Sós–Turán bound.** Let $m, n, s, t$ be natural numbers with $s \ge 1$ and
 $1 \le t \le n$. Let $z(m, n; s, t)$ be the Zarankiewicz number, the largest number of edges in a

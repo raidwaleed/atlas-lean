@@ -1,4 +1,4 @@
-# A holomorphic function not identically zero has finitely many zeros in a disc
+# A function holomorphic near a closed disc and not identically zero in the disc has finitely many zeros there
 
 Let
 $P \in \mathbb{C}$ and $r \in \mathbb{R}$, write $D(P,r)$ for the open disc and

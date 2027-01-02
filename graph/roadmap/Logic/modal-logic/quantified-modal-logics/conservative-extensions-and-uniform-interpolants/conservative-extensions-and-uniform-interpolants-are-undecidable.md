@@ -2,7 +2,7 @@
 
 For the one-variable first-order modal logics $\mathsf{Q^1S5}$ and $\mathsf{Q^1K}$ with constant domains, deciding whether one formula is a (strong) conservative extension of another, and whether a formula has a uniform interpolant in a given signature, is undecidable, whereas the existence of ordinary interpolants is decidable.
 
-**Theorem (Kurucz, Wolter and Zakharyaschev).** For the logics of the page on [one-variable first-order modal logics](../one-variable-first-order-modal-logics-q1k-and.md):
+**Theorem (Kurucz, Wolter and Zakharyaschev).** For the logics of the pages on [$\mathsf{Q^1K}$](../one-variable-first-order-modal-logics-q1k-and.md) and [$\mathsf{Q^1S5}$](../one-variable-first-order-modal-logic-q1s5.md):
 
 1. the conservative extension problem and the strong conservative extension problem in $\mathsf{Q^1S5}$ are undecidable, and the uniform interpolant existence problem in $\mathsf{Q^1S5}$ is undecidable (Theorem 5.1);
 2. the same three problems are undecidable in $\mathsf{Q^1K}$ (Theorem 7.5).
@@ -11,7 +11,11 @@ The inputs are the two formulas (for the (S)CEP) or a formula and a finite signa
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [One-variable first-order modal logic Q¹K](../one-variable-first-order-modal-logics-q1k-and.md)
+- [One-variable first-order modal logic Q¹S5](../one-variable-first-order-modal-logic-q1s5.md)
+- [Conservative extension problem for one-variable modal formulas](conservative-extension-problem.md)
+- [Strong conservative extension problem for one-variable modal formulas](strong-conservative-extension-problem.md)
+- [Uniform interpolant existence problem for one-variable modal formulas](uniform-interpolant-existence-problem.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

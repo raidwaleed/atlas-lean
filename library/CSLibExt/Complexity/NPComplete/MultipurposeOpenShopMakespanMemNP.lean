@@ -10,347 +10,158 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopMakespanDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Order.Interval.Set.Disjoint
 
 /-!
 # Membership of multipurpose open shop makespan in NP
 
-The certificate gives a table of (machine, start, finish) triples. An auxiliary list of
-indices, checked to contain zero and to be closed under successor up to both dimensions,
-lets the verifier run nested loops over the table using only framed list scans. Neither the
-number of machines nor the makespan bound is used as a loop bound. The verifier checks the
-finish times by binary addition and compares intervals by endpoints, including empty intervals.
+A certificate is a table of pairs (machine, start time), with rows indexed by the jobs and columns
+by the stages; missing pairs count as zero. The check runs over the positions of the listed jobs
+and stages. Neither the number of machines nor the makespan bound is used as a loop bound. Finish
+times are computed by binary addition, and intervals, including empty ones, are compared by their
+endpoints.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopMakespan
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop Decoded
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_prod)
-open Cslib.Complexity.FramedCNF (normalizeNat_eq_encode_decode length_normalizeNat_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 open MultipurposeFlowShopThreeJobs (Job Stage processingTime)
 open MultipurposeFlowShopPrecedenceMakespan (completionTime StagesWellFormed)
+open MultipurposeOpenShopPrecedenceMakespan (IsMPMOpenShopSchedule)
 
-/-! ### Tests on decoded data
-
-A reader may return any representation that decodes to the desired value. In particular,
-indexing a list need not canonicalize the number stored there. A test must run in polynomial
-time even on malformed words, but its specification only concerns successful decodes.
--/
-
-section
-
-variable {A : Type} [BitstringEncoding A]
-
-private theorem testSet {f g : A → List ℕ} (hf : Readable f) (hg : Readable g) :
-    Test (fun a => (f a).toFinset = (g a).toFinset) := by
-  have sub {u v : A → List ℕ} (hu : Readable u) (hv : Readable v) :
-      Test (fun a => (u a).toFinset ⊆ (v a).toFinset) := by
-    simpa only [Finset.subset_iff, List.mem_toFinset] using
-      Test.all (R := fun a b => b ∈ v a) hu (Test.mem Readable.input.snd hv.lift)
-  simpa only [le_antisymm_iff] using (sub hf hg).and (sub hg hf)
-
-private theorem testDisjoint {a b c d : A → ℕ} (ha : Readable a) (hb : Readable b)
-    (hc : Readable c) (hd : Readable d) :
-    Test (fun x => Disjoint (Finset.Ico (a x) (b x)) (Finset.Ico (c x) (d x))) := by
-  simp only [← Finset.disjoint_coe, Finset.coe_Ico, Set.Ico_disjoint_Ico, ← not_lt,
-    max_lt_iff, lt_min_iff]
-  exact (((Test.lt ha hb).and (Test.lt hc hb)).and ((Test.lt ha hd).and (Test.lt hc hd))).not
-
-end
-
-/-! ### The schedule checks -/
+/-! ### The check on decoded data -/
 
 private abbrev Shop := MultipurposeOpenShopMakespanInstance
-private abbrev Table := List (List (ℕ × ℕ × ℕ))
-private abbrev Certificate := List ℕ × Table
+private abbrev Table := List (List (ℕ × ℕ))
 
--- A total interpretation of the table. Even a short row gives a candidate schedule,
--- with missing triples interpreted as zero; all its operations still have to pass the tests.
-private def cell (t : Table) (j s : ℕ) := (t.getD j []).getD s (0, 0, 0)
+-- The machine and the start time of stage `s` of job `j`. Even a short row gives a candidate
+-- schedule, with missing pairs read as zero; all its operations still have to pass the check.
+private def cell (t : Table) (j s : ℕ) : ℕ × ℕ := (t.getD j []).getD s (0, 0)
 
-private def Covers (l : List ℕ) (n : ℕ) : Prop :=
-  0 ∈ l ∧ ∀ k ∈ l, k < n → ∃ b ∈ l, k + 1 = b
+-- The start time plus the processing time.
+private def finish (i : Shop) (t : Table) (j s : ℕ) : ℕ :=
+  (cell t j s).2 + (i.2.2.1.getD j []).getD s 0
 
-private def On (l : List ℕ) (n : ℕ) (P : ℕ → Prop) : Prop := ∀ k ∈ l, k < n → P k
+-- The instance is well formed, every operation runs on a machine of its stage and finishes by the
+-- bound, and two different operations of one job, or on one machine, occupy disjoint intervals.
+private def Check (i : Shop) (t : Table) : Prop :=
+  WellFormed i ∧
+    (∀ j ∈ List.range i.2.2.1.length, ∀ s ∈ List.range i.2.1.length,
+      (cell t j s).1 ∈ i.2.1.getD s [] ∧ finish i t j s ≤ i.2.2.2) ∧
+    ∀ j ∈ List.range i.2.2.1.length, ∀ s ∈ List.range i.2.1.length,
+      ∀ k ∈ List.range i.2.2.1.length, ∀ u ∈ List.range i.2.1.length,
+        ¬(j = k ∧ s = u) → j = k ∨ (cell t j s).1 = (cell t k u).1 →
+          Disjoint (Finset.Ico (cell t j s).2 (finish i t j s))
+            (Finset.Ico (cell t k u).2 (finish i t k u))
 
-private def Each (i : Shop) (l : List ℕ) (P : ℕ → ℕ → Prop) : Prop :=
-  On l i.2.2.1.length fun j => On l i.2.1.length (P j)
-
-private def Shape (i : Shop) (l : List ℕ) : Prop :=
-  (0 < i.2.1.length ∧ (∀ M ∈ i.2.1, ∀ k ∈ M, k < i.1) ∧
-    On l i.2.1.length fun s => On l i.2.1.length fun u =>
-      (i.2.1.getD s []).toFinset = (i.2.1.getD u []).toFinset → s = u) ∧
-  (∀ M ∈ i.2.1, 0 < M.length) ∧ ∀ job ∈ i.2.2.1, job.length = i.2.1.length
-
-private def Fits (i : Shop) (t : Table) (j s : ℕ) : Prop :=
-  (cell t j s).1 ∈ i.2.1.getD s [] ∧
-  (cell t j s).2.1 + (i.2.2.1.getD j []).getD s 0 = (cell t j s).2.2 ∧
-  (cell t j s).2.2 ≤ i.2.2.2
-
-private def Compatible (t : Table) (j s k u : ℕ) : Prop :=
-  (j = k → ¬s = u → Disjoint (Finset.Ico (cell t j s).2.1 (cell t j s).2.2)
-    (Finset.Ico (cell t k u).2.1 (cell t k u).2.2)) ∧
-  (¬(j = k ∧ s = u) → (cell t j s).1 = (cell t k u).1 →
-    Disjoint (Finset.Ico (cell t j s).2.1 (cell t j s).2.2)
-      (Finset.Ico (cell t k u).2.1 (cell t k u).2.2))
-
-private def Accept (i : Shop) (c : Certificate) : Prop :=
-  Covers c.1 i.2.2.1.length ∧ Covers c.1 i.2.1.length ∧ Shape i c.1 ∧
-  Each i c.1 (Fits i c.2) ∧ Each i c.1 fun j s => Each i c.1 (Compatible c.2 j s)
-
-section
-
-variable {A B : Type} [BitstringEncoding A] [BitstringEncoding B]
-  {l : A → List ℕ} {f : A → List B} {i : A → Shop} {t : A → Table} {j s k u : A → ℕ}
-
-private theorem testCovers (hl : Readable l) (hf : Readable f) :
-    Test (fun a => Covers (l a) (f a).length) := by
-  unfold Covers
-  apply Test.and (Test.mem (Readable.const 0) hl)
-  apply Test.all hl
-  apply Test.imp (Test.lt Readable.input.snd hf.lift.len)
-  apply Test.ex hl.lift
-  exact Test.eq (Readable.input.fst.snd.add (.const 1)) Readable.input.snd
-
-private theorem testOn {P : A → ℕ → Prop} (hl : Readable l) (hf : Readable f)
-    (hp : Test (fun z : A × ℕ => P z.1 z.2)) :
-    Test (fun a => On (l a) (f a).length (P a)) := by
-  unfold On
-  apply Test.all hl
-  exact (Test.lt Readable.input.snd hf.lift.len).imp hp
-
-private theorem testEach {P : A → ℕ → ℕ → Prop} (hi : Readable i) (hl : Readable l)
-    (hp : Test (fun z : (A × ℕ) × ℕ => P z.1.1 z.1.2 z.2)) :
-    Test (fun a => Each (i a) (l a) (P a)) := by
-  unfold Each
-  apply testOn hl hi.snd.snd.fst
-  apply testOn hl.lift hi.snd.fst.lift
-  exact hp
-
-private theorem testShape (hi : Readable i) (hl : Readable l) :
-    Test (fun a => Shape (i a) (l a)) := by
-  have stages := hi.snd.fst
-  unfold Shape
-  refine Test.and (.and (Test.lt (.const 0) stages.len) (.and ?_ ?_)) (.and ?_ ?_)
-  · apply Test.all stages
-    apply Test.all Readable.input.snd
-    exact Test.lt Readable.input.snd hi.fst.lift.lift
-  · apply testOn hl stages
-    apply testOn hl.lift stages.lift
-    exact (testSet (stages.lift.lift.get Readable.input.fst.snd [])
-      (stages.lift.lift.get Readable.input.snd [])).imp
-        (Test.eq Readable.input.fst.snd Readable.input.snd)
-  · apply Test.all stages
-    exact Test.lt (.const 0) Readable.input.snd.len
-  · apply Test.all hi.snd.snd.fst
-    exact Test.eq Readable.input.snd.len stages.lift.len
-
-private theorem readCell (ht : Readable t) (hj : Readable j) (hs : Readable s) :
-    Readable (fun a => cell (t a) (j a) (s a)) :=
-  (ht.get hj []).get hs (0, 0, 0)
-
-private theorem testFits (hi : Readable i) (ht : Readable t) (hj : Readable j) (hs : Readable s) :
-    Test (fun a => Fits (i a) (t a) (j a) (s a)) := by
-  have v := readCell ht hj hs
-  exact (Test.mem v.fst (hi.snd.fst.get hs [])).and
-    ((Test.eq (v.snd.fst.add ((hi.snd.snd.fst.get hj []).get hs 0)) v.snd.snd).and
-      (Test.le v.snd.snd hi.snd.snd.snd))
-
-private theorem testCompatible (ht : Readable t) (hj : Readable j) (hs : Readable s)
-    (hk : Readable k) (hu : Readable u) :
-    Test (fun a => Compatible (t a) (j a) (s a) (k a) (u a)) := by
-  have v := readCell ht hj hs
-  have w := readCell ht hk hu
-  have sep := testDisjoint v.snd.fst v.snd.snd w.snd.fst w.snd.snd
-  have jobs := Test.eq hj hk
-  have stages := Test.eq hs hu
-  exact (jobs.imp (stages.not.imp sep)).and
-    ((jobs.and stages).not.imp ((Test.eq v.fst w.fst).imp sep))
-
-end
-
-private theorem testAccept : Test (fun z : Shop × Certificate => Accept z.1 z.2) := by
-  have r : Readable (fun z : Shop × Certificate => z) := Readable.input
-  have l := r.snd.fst
-  unfold Accept
-  refine Test.and (testCovers l r.fst.snd.snd.fst)
-    (.and (testCovers l r.fst.snd.fst) (.and (testShape r.fst l) (.and ?_ ?_)))
-  · apply testEach r.fst l
-    exact testFits r.fst.lift.lift r.snd.snd.lift.lift Readable.input.fst.snd Readable.input.snd
-  · apply testEach r.fst l
-    apply testEach r.fst.lift.lift l.lift.lift
-    exact testCompatible r.snd.snd.lift.lift.lift.lift Readable.input.fst.fst.fst.snd
-      Readable.input.fst.fst.snd Readable.input.fst.snd Readable.input.snd
+private instance (i : Shop) (t : Table) : Decidable (Check i t) := by
+  unfold Check WellFormed StagesWellFormed
+  infer_instance
 
 /-! ### Correctness -/
 
-private theorem on_iff {l : List ℕ} {n : ℕ} (h : Covers l n) {P : ℕ → Prop} :
-    On l n P ↔ ∀ k : Fin n, P k := by
-  have mem : ∀ k : ℕ, k < n → k ∈ l := by
-    intro k
-    induction k with
-    | zero => exact fun _ => h.1
-    | succ k ih =>
-      intro hk
-      have lt : k < n := Nat.lt_of_succ_lt hk
-      obtain ⟨b, hb, e⟩ := h.2 k (ih lt) lt
-      exact e.symm ▸ hb
-  exact ⟨fun p k => p k (mem k k.isLt) k.isLt, fun p k _ hk => p ⟨k, hk⟩⟩
+-- If the table lists the machines `a` and the start times `σ` of all operations, then it passes the
+-- check exactly when the instance is well formed and `σ` and `a` form a schedule in which every job
+-- is completed by the bound.
+private theorem check_iff {i : Shop} {t : Table} {σ : Job i → Stage i → ℕ}
+    {a : Job i → Stage i → Fin i.1} (h : ∀ j s : Fin _, cell t j s = ((a j s).val, σ j s)) :
+    Check i t ↔ WellFormed i ∧ IsMPMOpenShopSchedule i.1 i.2.1 (processingTime i) σ a ∧
+      ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2 := by
+  have range {n : ℕ} {P : ℕ → Prop} : (∀ k ∈ List.range n, P k) ↔ ∀ k : Fin n, P k := by
+    simp [Fin.forall_iff]
+  simp only [Check, range, finish, h, List.getD_eq_getElem _ _ (Fin.isLt _),
+    IsMPMOpenShopSchedule, completionTime, Finset.sup_le_iff, Finset.mem_univ, true_implies,
+    processingTime, List.get_eq_getElem, forall_and, and_assoc, Fin.val_inj, ne_eq, Prod.mk.injEq]
+  refine and_congr_right fun _ => and_congr_right fun _ => ?_
+  rw [and_comm, ← and_assoc]
+  refine and_congr_left fun _ => ⟨fun p => ⟨?_, ?_⟩, ?_⟩
+  · exact fun j s u e => p j s j u (e ·.2) (.inl rfl)
+  · exact fun j s k u e he => p j s k u e (.inr he)
+  · rintro ⟨p, q⟩ j s k u e (rfl | he)
+    · exact p j s u (e ⟨rfl, ·⟩)
+    · exact q j s k u e he
 
-private theorem each_iff {i : Shop} {l : List ℕ} (hj : Covers l i.2.2.1.length)
-    (hs : Covers l i.2.1.length) {P : ℕ → ℕ → Prop} :
-    Each i l P ↔ ∀ (j : Job i) (s : Stage i), P j s := by
-  simp only [Each, on_iff hj, on_iff hs]
-
-private theorem shape_iff {i : Shop} {l : List ℕ} (hs : Covers l i.2.1.length) :
-    Shape i l ↔ WellFormed i := by
-  have nodup (ms : List (List ℕ)) :
-      (∀ s u : Fin ms.length, (ms.getD s []).toFinset = (ms.getD u []).toFinset → s.val = u.val) ↔
-        (ms.map List.toFinset).Nodup := by
-    simp only [List.nodup_iff_injective_getElem, Function.Injective, List.getElem_map,
-      List.getD_eq_getElem _ _ (Fin.isLt _), Fin.ext_iff]
-    constructor
-    · intro h s u
-      exact h ⟨s, by simpa using s.isLt⟩ ⟨u, by simpa using u.isLt⟩
-    · intro h s u
-      exact @h ⟨s, by simp⟩ ⟨u, by simp⟩
-  simp only [Shape, on_iff hs, nodup, List.length_pos_iff, WellFormed, StagesWellFormed]
-
-private theorem sound {i : Shop} {c : Certificate} (h : Accept i c) :
+private theorem sound {i : Shop} {t : Table} (h : Check i t) :
     WellFormed i ∧ MultipurposeOpenShopMakespanFeasible i := by
-  obtain ⟨hj, hs, shape, fit, pairs⟩ := h
-  have hw := (shape_iff hs).mp shape
-  simp only [each_iff hj hs] at fit pairs
-  let σ (j : Job i) (s : Stage i) := (cell c.2 j s).2.1
-  have mem (j : Job i) (s : Stage i) : (cell c.2 j s).1 ∈ i.2.1.get s := by
-    simpa only [List.getD_eq_getElem _ _ s.isLt, List.get_eq_getElem] using (fit j s).1
-  let a (j : Job i) (s : Stage i) : Fin i.1 :=
-    ⟨_, hw.1.2.1 _ (List.get_mem _ s) _ (mem j s)⟩
-  have finish (j : Job i) (s : Stage i) : σ j s + processingTime i j s = (cell c.2 j s).2.2 := by
-    simpa only [σ, processingTime, List.getD_eq_getElem _ _ j.isLt, List.get_eq_getElem] using
-      (fit j s).2.1
-  refine ⟨hw, σ, a, ⟨mem, ?_, ?_⟩, ?_⟩
-  · intro j s u hsu
-    rw [finish, finish]
-    exact (pairs j s j u).1 rfl (fun e => hsu (Fin.ext e))
-  · intro j s k u hne he
-    rw [finish, finish]
-    exact (pairs j s k u).2 (fun e => hne (Prod.ext (Fin.ext e.1) (Fin.ext e.2)))
-      (congrArg Fin.val he)
-  · intro j
-    apply Finset.sup_le
-    intro s _
-    rw [finish]
-    exact (fit j s).2.2
+  have mem (j : Job i) (s : Stage i) : (cell t j s).1 < i.1 := by
+    have := (h.2.1 j (List.mem_range.mpr j.isLt) s (List.mem_range.mpr s.isLt)).1
+    rw [List.getD_eq_getElem _ _ s.isLt] at this
+    exact h.1.1.2.1 _ (List.getElem_mem _) _ this
+  obtain ⟨hw, hs⟩ := (check_iff (σ := fun j s => (cell t j s).2) (a := fun j s => ⟨_, mem j s⟩)
+    fun _ _ => rfl).mp h
+  exact ⟨hw, _, _, hs⟩
 
-private def schedule (i : Shop) (σ : Job i → Stage i → ℕ) (a : Job i → Stage i → Fin i.1) :
-    Table := List.ofFn fun j => List.ofFn fun s => (a j s, σ j s, σ j s + processingTime i j s)
-
-private theorem cell_schedule (i : Shop) (σ : Job i → Stage i → ℕ) (a : Job i → Stage i → Fin i.1)
-    (j : Job i) (s : Stage i) : cell (schedule i σ a) j s =
-      ((a j s).val, σ j s, σ j s + processingTime i j s) := by
-  simp [cell, schedule, List.getD_eq_getElem?_getD, j.isLt, s.isLt]
-
-private theorem complete {i : Shop} (hw : WellFormed i) {σ : Job i → Stage i → ℕ}
-    {a : Job i → Stage i → Fin i.1}
-    (ha : MultipurposeOpenShopPrecedenceMakespan.IsMPMOpenShopSchedule i.1 i.2.1
-      (processingTime i) σ a) (hk : ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2)
-    {n : ℕ} (hn : i.2.2.1.length ≤ n) (hr : i.2.1.length ≤ n) :
-    Accept i (List.range (n + 1), schedule i σ a) := by
-  have cover (m : ℕ) (hm : m ≤ n) : Covers (List.range (n + 1)) m := by
-    refine ⟨List.mem_range.mpr (by omega), fun k _ h => ⟨k + 1, List.mem_range.mpr ?_, rfl⟩⟩
+-- For a well-formed instance with a schedule that meets the bound, the certificate built here lists
+-- the machine and the start time of every operation. The length bound holds because each of these
+-- machines is below the number of machines and each of these start times is at most the bound.
+private theorem complete {i : Shop} (hw : WellFormed i)
+    (hf : MultipurposeOpenShopMakespanFeasible i) : ∃ t, Check i t ∧ (bitEncode t).length ≤
+      (bitEncode i).length * (2 * ((bitEncode i).length * (2 * (bitEncode i).length + 1)) + 1) := by
+  obtain ⟨σ, a, ha, hk⟩ := hf
+  refine ⟨List.ofFn fun j => List.ofFn fun s => ((a j s).val, σ j s),
+    (check_iff fun j s => ?_).mpr ⟨hw, ha, hk⟩, ?_⟩
+  · simp [cell, List.getD_eq_getElem?_getD]
+  · have hi : (bitEncode i).length = 2 * i.1.size + 1 + (2 * (bitEncode i.2.1).length + 1 +
+        (2 * (bitEncode i.2.2.1).length + 1 + i.2.2.2.size)) := by
+      simp [PolyRaw.length_encode_prod]
+    have hr := PolyRaw.length_le_encode_list i.2.1
+    have hn := PolyRaw.length_le_encode_list i.2.2.1
+    refine (PolyRaw.length_encode_list_le _ _ fun row hrow => ?_).trans
+      (Nat.mul_le_mul_right _ (by simp; omega))
+    obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hrow
+    refine (PolyRaw.length_encode_list_le _ _ fun c hc => ?_).trans
+      (Nat.mul_le_mul_right _ (by simp; omega))
+    obtain ⟨s, rfl⟩ := List.mem_ofFn.mp hc
+    have hm := Nat.size_le_size (a j s).isLt.le
+    have ht := Nat.size_le_size ((Nat.le_add_right _ _).trans
+      (Finset.sup_le_iff.mp (hk j) s (Finset.mem_univ s)))
+    simp only [PolyRaw.length_encode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have hj := cover _ hn
-  have hs := cover _ hr
-  simp only [Accept, each_iff hj hs, shape_iff hs]
-  refine ⟨hj, hs, hw, ?_, ?_⟩
-  · intro j s
-    simp only [Fits, cell_schedule, List.getD_eq_getElem _ _ s.isLt,
-      List.getD_eq_getElem _ _ j.isLt]
-    exact ⟨ha.1 j s, rfl, (Finset.sup_le_iff.mp (hk j)) s (Finset.mem_univ s)⟩
-  · intro j s k u
-    simp only [Compatible, cell_schedule]
-    constructor
-    · intro e hsu
-      obtain rfl := Fin.ext e
-      exact ha.2.1 _ _ _ (fun h => hsu (congrArg Fin.val h))
-    · intro hne he
-      exact ha.2.2 j s k u (by simpa only [Ne, Prod.mk.injEq, Fin.ext_iff] using hne) (Fin.ext he)
 
-/-! ### Certificate length and the bitstring verifier -/
+/-! ### Membership in NP -/
 
--- The two list dimensions count frames, but the bounds on machines and times count bits.
-private theorem input_bounds {x : List Bool} {i : Shop} (hx : bitDecode x = some i) :
-    i.2.2.1.length ≤ x.length ∧ i.2.1.length ≤ x.length ∧
-    i.1.size ≤ x.length + 1 ∧ i.2.2.2.size ≤ x.length + 1 := by
-  have size (p : List Bool) (n : ℕ) (h : bitDecode p = some n) : n.size ≤ p.length + 1 := by
-    rw [← show decodeNat p = n from Option.some.inj h, ← BinaryNatEncoding.length_encodeNat,
-      ← normalizeNat_eq_encode_decode]
-    exact length_normalizeNat_le p
-  obtain ⟨m, ms, jobs, K⟩ := i
-  obtain ⟨p, r, rfl, hp, hr⟩ := decoded_pair_parts hx
-  obtain ⟨q, s, rfl, hq, hs⟩ := decoded_pair_parts hr
-  obtain ⟨u, v, rfl, hu, hv⟩ := decoded_pair_parts hs
-  have := decoded_list_length_le hq
-  have := decoded_list_length_le hu
-  have := size _ _ hp
-  have := size _ _ hv
-  simp only [List.length_append, length_delimit]
-  omega
+attribute [local fun_prop] PolyRaw.le
 
-open Polynomial in
-private noncomputable def budget : Polynomial ℕ :=
-  let indices := (X + 1) * (2 * (X + 1) + 1)
-  let triple := 5 * (X + 1) + 2
-  let row := X * (2 * triple + 1)
-  2 * indices + 1 + X * (2 * row + 1)
+-- Two lists describe the same machine set when each contains the entries of the other.
+private theorem polyStages : PolyRaw fun i : Shop => decide ((i.2.1.map List.toFinset).Nodup) := by
+  refine (PolyRaw.listPairwise (h := fun i : Shop => i.2.1)
+    (R := fun _ M N => !(M.all (· ∈ N) && N.all (· ∈ M))) (by fun_prop) (by fun_prop)).congr
+      fun i => ?_
+  simp [List.Nodup, List.pairwise_map, Finset.ext_iff, iff_def, forall_and,
+    Classical.or_iff_not_imp_left]
 
-private theorem short {x : List Bool} {i : Shop} (hx : bitDecode x = some i)
-    (σ : Job i → Stage i → ℕ) (a : Job i → Stage i → Fin i.1)
-    (hk : ∀ j, completionTime (processingTime i) σ j ≤ i.2.2.2) :
-    (bitEncode (List.range (x.length + 1), schedule i σ a)).length ≤ budget.eval x.length := by
-  obtain ⟨hj, hs, hm, ht⟩ := input_bounds hx
-  have hl := bounded_nat_list_encode_length_le (List.range (x.length + 1)) (x.length + 1)
-    (by simp) (fun _ h => List.mem_range.mp h)
-  simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_one, Polynomial.eval_ofNat, schedule]
-  refine pair_bound hl (list_bound (by simpa using hj) ?_)
-  intro row hrow
-  obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hrow
-  refine list_bound (by simpa using hs) ?_
-  intro triple htriple
-  obtain ⟨s, rfl⟩ := List.mem_ofFn.mp htriple
-  have he : σ j s + processingTime i j s ≤ i.2.2.2 :=
-    Finset.sup_le_iff.mp (hk j) s (Finset.mem_univ s)
-  have := (Nat.size_le_size (a j s).isLt.le).trans hm
-  have := (Nat.size_le_size he).trans ht
-  have := (Nat.size_le_size (Nat.le_add_right (σ j s) (processingTime i j s))).trans this
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  omega
+private theorem polyCheck : PolyRaw fun z : Shop × Table => decide (Check z.1 z.2) := by
+  have disj (a b c d : ℕ) : Disjoint (Finset.Ico a b) (Finset.Ico c d) ↔
+      (b ≤ a ∨ b ≤ c) ∨ d ≤ a ∨ d ≤ c := by
+    rw [← Finset.disjoint_coe, Finset.coe_Ico, Finset.coe_Ico, Set.Ico_disjoint_Ico,
+      min_le_iff, le_max_iff, le_max_iff]
+  have stages := PolyRaw.comp (f := fun z : Shop × Table => z.1) (by fun_prop) polyStages
+  simp only [Check, WellFormed, StagesWellFormed, cell, finish, disj, Bool.decide_and,
+    List.decide_forall_mem]
+  simp only [Decidable.imp_iff_not_or, not_not, Bool.decide_or, decide_not]
+  fun_prop
 
 /-- **`OMPM||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem multipurposeOpenShopMakespan_mem_NP :
     multipurposeOpenShopMakespanDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hn := polyDecodable_nat
-  have nums := polyDecodable_list (polyDecodable_list hn)
-  have hi : PolyDecodable Shop := polyDecodable_prod hn (polyDecodable_prod nums
-    (polyDecodable_prod nums hn))
-  have hc : PolyDecodable Certificate := polyDecodable_prod (polyDecodable_list hn)
-    (polyDecodable_list (polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hn))))
-  refine DecodedInputTests.mem_NP_of_checks (check := Accept)
-    (good := fun i => WellFormed i ∧ MultipurposeOpenShopMakespanFeasible i)
-    hi hc budget (fun x => ?_) testAccept (fun _ _ h => sound h) ?_
-  · cases hx : bitDecode (α := Shop) x <;> simp [multipurposeOpenShopMakespanDec, hx]
-  · rintro x i hx ⟨hw, σ, a, ha, hk⟩
-    obtain ⟨hj, hs, -⟩ := input_bounds hx
-    exact ⟨_, complete hw ha hk hj hs, short hx σ a hk⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cl := polyCanonical_list (polyCanonical_list cn)
+  have dl := polyDecodable_list (polyDecodable_list dn)
+  refine mem_NP_of_polyRaw (α := Shop) (β := Table)
+    (polyCanonical_prod cn (polyCanonical_prod cl (polyCanonical_prod cl cn)))
+    (polyDecodable_prod dn (polyDecodable_prod dl (polyDecodable_prod dl dn)))
+    (polyCanonical_list (polyCanonical_list (polyCanonical_prod cn cn)))
+    (polyDecodable_list (polyDecodable_list (polyDecodable_prod dn dn)))
+    (P := fun i => WellFormed i ∧ MultipurposeOpenShopMakespanFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => sound (of_decide_eq_true h))
+    (.X * (2 * (.X * (2 * .X + 1)) + 1)) fun i h => ?_
+  · cases h : bitDecode (α := Shop) x <;> simp [multipurposeOpenShopMakespanDec, h]
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopMakespan

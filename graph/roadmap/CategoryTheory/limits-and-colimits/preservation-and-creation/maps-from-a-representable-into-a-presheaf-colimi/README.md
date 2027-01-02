@@ -12,4 +12,4 @@ Yoneda identifies a map from $yX$ with one section over $X$. Presheaf colimits a
 
 ## In Mathlib
 
-- [Relative comparison for a family of presheaves over a fixed presheaf — `CategoryTheory.CostructuredArrow.toOverCompYonedaColimit`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Comma/Presheaf/Colimit.lean#L42 "CategoryTheory.CostructuredArrow.toOverCompYonedaColimit")
+- [Relative comparison for a family of presheaves over a fixed presheaf — `CategoryTheory.CostructuredArrow.toOverCompYonedaColimit`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Comma/Presheaf/Colimit.lean#L42 "CategoryTheory.CostructuredArrow.toOverCompYonedaColimit")

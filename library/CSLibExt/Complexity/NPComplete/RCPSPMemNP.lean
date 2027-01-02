@@ -10,359 +10,138 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RCPSPDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Data.List.Perm.Subperm
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Max
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Resource-constrained project scheduling belongs to NP
 
-The certificate supplies a topological ordering, the start times and a table of cumulative
-resource demands. There is one row per job start, not one per time unit: any nonempty set of
-simultaneously active jobs was already active at its latest start. Each row is checked by
-local binary additions. The ordering also serves as the list of indices for the checks.
+The certificate supplies a topological ordering of the jobs and their start times. The total
+demand of the active jobs is checked at the start of each job, not at every time unit: any
+nonempty set of simultaneously active jobs was already active at its latest start.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.RCPSP
 
-open MetaMathlibExt ComplexityTheory BitstringEncoding Computability
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
-open DecodedInputTests
-open Decoded (Readable Test)
 
-private abbrev Word := List Bool
+/-! ### The certificate and its check -/
 
-/-! ### The certificate and its local tests -/
+-- An ordering of the jobs, and the start time of each job.
+private abbrev Cert := List ℕ × List ℕ
 
-private abbrev Cert := ℕ × List ℕ × List ℕ × List (List ℕ)
-private abbrev Input := RCPSPInstance × Cert
+-- The jobs active at time `t` under the start times `s`.
+private def active (i : RCPSPInstance) (s : List ℕ) (t : ℕ) : List ℕ :=
+  (List.range i.1.length).filter fun j =>
+    decide (s.getD j 0 ≤ t) && decide (t < s.getD j 0 + (i.1.getD j (0, 0)).1)
 
-private def finish (i : RCPSPInstance) (s : List ℕ) (j : ℕ) :=
-  s.getD j 0 + (i.1.getD j (0, 0)).1
+-- The total resource demand of the jobs in `l`.
+private def demand (i : RCPSPInstance) (l : List ℕ) : ℕ :=
+  (l.map fun j => (i.1.getD j (0, 0)).2).sum
 
-private def load (i : RCPSPInstance) (s : List ℕ) (t j : ℕ) :=
-  if s.getD j 0 ≤ t ∧ t < finish i s j then (i.1.getD j (0, 0)).2 else 0
+-- The ordering lists every job once and puts the first job of each precedence pair before the
+-- second, whose start is no earlier than the end of the first. Every job ends by the deadline, and
+-- the jobs active at its start demand at most the capacity.
+private def check (i : RCPSPInstance) (c : Cert) : Bool :=
+  decide (c.1.length = i.1.length) && decide (c.2.length = i.1.length) &&
+    (i.2.1.all fun p => decide (p.1 < i.1.length) && decide (p.2 < i.1.length) &&
+      decide (c.1.idxOf p.1 < c.1.idxOf p.2) &&
+      decide (c.2.getD p.1 0 + (i.1.getD p.1 0).1 ≤ c.2.getD p.2 0)) &&
+    (List.range i.1.length).all fun k => decide (k ∈ c.1) &&
+      decide (c.2.getD k 0 + (i.1.getD k (0, 0)).1 ≤ i.2.2.2) &&
+      decide (demand i (active i c.2 (c.2.getD k 0)) ≤ i.2.2.1)
 
-private def orderTest (n : ℕ) (o : List ℕ) : Prop :=
-  o.length = n ∧ (0 < n → ∃ k ∈ o, k = 0) ∧
-    ∀ j ∈ o, j + 1 < n → ∃ k ∈ o, k = j + 1
-
-private def edgeTest (i : RCPSPInstance) (o s : List ℕ) : Prop :=
-  ∀ p ∈ i.2.1, finish i s p.1 ≤ s.getD p.2 0 ∧
-    ∃ a ∈ o, ∃ b ∈ o, a < b ∧ o.getD a 0 = p.1 ∧ o.getD b 0 = p.2
-
--- The row entries need only be upper bounds. Even a short row (zero-padded by `getD`)
--- cannot hide positive demand: the inequalities propagate to the last column.
-private def rowTest (i : RCPSPInstance) (n : ℕ) (o s : List ℕ) (rows : List (List ℕ)) : Prop :=
-  ∀ k ∈ o, finish i s k ≤ i.2.2.2 ∧ (rows.getD k []).getD n 0 ≤ i.2.2.1 ∧
-    ∀ j ∈ o, (rows.getD k []).getD j 0 + load i s (s.getD k 0) j ≤
-      (rows.getD k []).getD (j + 1) 0
-
-private def valid (i : RCPSPInstance) (c : Cert) : Prop :=
-  i.1.length = c.1 ∧ c.2.2.1.length = c.1 ∧ orderTest c.1 c.2.1 ∧
-    edgeTest i c.2.1 c.2.2.1 ∧ rowTest i c.1 c.2.1 c.2.2.1 c.2.2.2
-
--- A job contributes its demand exactly while active.
-private theorem select {Γ : Type} [BitstringEncoding Γ] {p : Γ → Prop} [DecidablePred p]
-    {a : Γ → ℕ} (hp : Checks p) (ha : Reads a) :
-    Reads (fun g => if p g then a g else 0) := by
-  obtain ⟨_, hu, eu⟩ := hp
-  obtain ⟨_, hv, ev⟩ := ha
-  obtain ⟨_, hz, ez⟩ := Reads.const (α := Γ) (0 : ℕ)
-  refine ⟨_, polyIte hu hv hz, ?_⟩
-  intro x g hx
-  by_cases h : p g <;> simp only [eu hx, h, ite_true, ite_false, ev hx, ez hx]
-
-private theorem checkOrder : Checks (fun z : Input => orderTest z.2.1 z.2.2.1) := by
-  have c := (Reads.self (α := Input)).snd
-  have o := c.snd.fst
-  unfold orderTest
-  apply Checks.and (Checks.lengthEq o c.fst)
-  apply Checks.and
-  · apply Checks.imp (Checks.lt (Reads.const 0) c.fst)
-    apply Checks.any o
-    exact Checks.eq Reads.self.snd (Reads.const 0)
-  · apply Checks.all o
-    have j := (Reads.self (α := Input × ℕ)).snd
-    apply Checks.imp (Checks.lt (Readable.add j (Reads.const 1)) c.fst.lift)
-    apply Checks.any o.lift
-    exact Checks.eq Reads.self.snd (Readable.add j.lift (Reads.const 1))
-
-private theorem checkEdges : Checks (fun z : Input => edgeTest z.1 z.2.2.1 z.2.2.2.1) := by
-  have x := Reads.self (α := Input)
-  have p := (Reads.self (α := Input × (ℕ × ℕ))).snd
-  have o := x.snd.snd.fst
-  have s := x.snd.snd.snd.fst
-  unfold edgeTest
-  apply Checks.all x.fst.snd.fst
-  apply Checks.and
-  · have dur := (Readable.get x.fst.fst.lift p.fst (0, 0)).fst
-    exact Test.le (Readable.add (Readable.get s.lift p.fst 0) dur) (Readable.get s.lift p.snd 0)
-  · apply Checks.any o.lift
-    apply Checks.any o.lift.lift
-    have z := Reads.self (α := ((Input × (ℕ × ℕ)) × ℕ) × ℕ)
-    apply Checks.and (Checks.lt z.fst.snd z.snd)
-    exact (Checks.eq (Readable.get o.lift.lift.lift z.fst.snd 0) p.fst.lift.lift).and
-      (Checks.eq (Readable.get o.lift.lift.lift z.snd 0) p.snd.lift.lift)
-
-private theorem checkRows : Checks (fun z : Input =>
-    rowTest z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2) := by
-  have x := Reads.self (α := Input)
-  have k := (Reads.self (α := Input × ℕ)).snd
-  have o := x.snd.snd.fst
-  have s := x.snd.snd.snd.fst
-  have row := Readable.get x.snd.snd.snd.snd.lift k []
-  have time := Readable.get s.lift k 0
-  unfold rowTest
-  apply Checks.all o
-  apply Checks.and (Test.le (Readable.add time (Readable.get x.fst.fst.lift k (0, 0)).fst)
-    x.fst.snd.snd.snd.lift)
-  apply Checks.and (Test.le (row.get x.snd.fst.lift 0) x.fst.snd.snd.fst.lift)
-  apply Checks.all o.lift
-  have j := (Reads.self (α := (Input × ℕ) × ℕ)).snd
-  have job := Readable.get x.fst.fst.lift.lift j (0, 0)
-  have start := Readable.get s.lift.lift j 0
-  have active := Checks.and (Test.le start time.lift) (Checks.lt time.lift (start.add job.fst))
-  exact Test.le ((row.lift.get j 0).add (select active job.snd))
-    (row.lift.get (Readable.add j (Reads.const 1)) 0)
-
-private theorem checkValid : Checks (fun z : Input => valid z.1 z.2) := by
-  have x := Reads.self (α := Input)
-  exact (Checks.lengthEq x.fst.fst x.snd.fst).and
-    ((Checks.lengthEq x.snd.snd.snd.fst x.snd.fst).and (checkOrder.and (checkEdges.and checkRows)))
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum in
+private theorem polyCheck : PolyRaw fun z : RCPSPInstance × Cert => check z.1 z.2 := by
+  unfold check demand active
+  fun_prop
 
 /-! ### Soundness -/
 
-private theorem orderTest_iff {n : ℕ} {o : List ℕ} : orderTest n o ↔ o.Perm (List.range n) := by
-  constructor
-  · rintro ⟨hlen, hz, hs⟩
-    have sub : List.range n ⊆ o := by
-      intro j hj
-      replace hj := List.mem_range.mp hj
-      induction j with
-      | zero => simpa using hz hj
-      | succ j ih => simpa using hs j (ih (by omega)) hj
-    exact ((List.subperm_of_subset List.nodup_range sub).perm_of_length_le (by simp [hlen])).symm
-  · intro h
-    simp [orderTest, h.length_eq, h.mem_iff]
+-- If the jobs active at each start demand at most the capacity, then so do any distinct jobs that
+-- are active at one time `t`: all of them are active at the latest of their starts.
+private theorem demand_le {i : RCPSPInstance} {s l : List ℕ} {t : ℕ}
+    (hs : ∀ k < i.1.length, demand i (active i s (s.getD k 0)) ≤ i.2.2.1) (hd : l.Nodup)
+    (ha : ∀ j ∈ l, j < i.1.length ∧ s.getD j 0 ≤ t ∧ t < s.getD j 0 + (i.1.getD j (0, 0)).1) :
+    demand i l ≤ i.2.2.1 := by
+  obtain rfl | hl := eq_or_ne l []
+  · exact Nat.zero_le _
+  obtain ⟨k, hk, hmax⟩ := l.toFinset.exists_max_image (fun j => s.getD j 0) (by simpa using hl)
+  obtain ⟨hki, hkt, -⟩ := ha k (List.mem_toFinset.mp hk)
+  obtain ⟨m, hm, hsub⟩ := List.subperm_of_subset (l₂ := active i s (s.getD k 0)) hd fun j hj => by
+    simpa [active] using ⟨(ha j hj).1, hmax j (by simpa using hj), hkt.trans_lt (ha j hj).2.2⟩
+  exact ((hm.map _).sum_eq.symm.trans_le
+    ((hsub.map _).sum_le_sum fun _ _ => Nat.zero_le _)).trans (hs k hki)
 
-private theorem edge_sound {i : RCPSPInstance} {o s : List ℕ} (ho : o.Perm (List.range i.1.length))
-    (he : edgeTest i o s) : WellFormed i := by
-  have len : o.length = i.1.length := by simp [ho.length_eq]
-  have pos (j : ℕ) (hj : j ∈ o) (v : ℕ) (hv : o.getD j 0 = v) :
-      v < i.1.length ∧ o.idxOf v = j := by
-    have hj' : j < o.length := len.symm ▸ List.mem_range.mp (ho.mem_iff.mp hj)
-    rw [List.getD_eq_getElem _ _ hj'] at hv
-    subst v
-    exact ⟨List.mem_range.mp (ho.mem_iff.mp (List.getElem_mem hj')),
-      (ho.nodup_iff.mpr List.nodup_range).idxOf_getElem j hj'⟩
-  have edges (p) (hp : p ∈ i.2.1) :
-      p.1 < i.1.length ∧ p.2 < i.1.length ∧ o.idxOf p.1 < o.idxOf p.2 := by
-    obtain ⟨a, ha, b, hb, hab, ea, eb⟩ := (he p hp).2
-    obtain ⟨h₁, e₁⟩ := pos a ha _ ea
-    obtain ⟨h₂, e₂⟩ := pos b hb _ eb
-    exact ⟨h₁, h₂, by rw [e₁, e₂]; exact hab⟩
-  intro p hp
-  obtain ⟨h₁, h₂, hlt⟩ := edges p hp
-  exact ⟨h₁, h₂, fun e => hlt.ne (congrArg (fun j => o.idxOf j) e),
-    o, ho, fun q hq => (edges q hq).2.2⟩
-
-private def safe (i : RCPSPInstance) (s : List ℕ) : Prop :=
-  ∀ t < i.2.2.2, ¬ ∃ active : List ℕ, active.Nodup ∧
-    (∀ j ∈ active, j < i.1.length ∧ s.getD j 0 ≤ t ∧ t < finish i s j) ∧
-    i.2.2.1 < (active.map (fun j => (i.1.getD j (0, 0)).2)).sum
-
-private def total (i : RCPSPInstance) (s : List ℕ) (t m : ℕ) :=
-  ∑ j ∈ Finset.range m, load i s t j
-
--- At the latest start of a nonempty active set, all its members contribute to the sum.
-private theorem safe_of_starts {i : RCPSPInstance} {s : List ℕ}
-    (hs : ∀ k < i.1.length, total i s (s.getD k 0) i.1.length ≤ i.2.2.1) : safe i s := by
-  rintro t _ ⟨l, hd, ha, hbad⟩
-  have ne : l.toFinset.Nonempty := by
-    cases l with
-    | nil => simp at hbad
-    | cons j l => exact ⟨j, by simp⟩
-  obtain ⟨k, hk, hmax⟩ := l.toFinset.exists_max_image (fun j => s.getD j 0) ne
-  obtain ⟨hki, hkt, _⟩ := ha k (List.mem_toFinset.mp hk)
-  apply hbad.not_ge
-  rw [← List.sum_toFinset _ hd]
-  calc
-    _ = ∑ j ∈ l.toFinset, load i s (s.getD k 0) j := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hfinish := (ha j (List.mem_toFinset.mp hj)).2.2
-      exact (ite_eq_left (And.intro (hmax j hj) (lt_of_le_of_lt hkt hfinish))).symm
-    _ ≤ total i s (s.getD k 0) i.1.length := Finset.sum_le_sum_of_subset fun j hj =>
-      Finset.mem_range.mpr (ha j (List.mem_toFinset.mp hj)).1
-    _ ≤ _ := hs k hki
-
-private theorem sound {i : RCPSPInstance} {c : Cert} (h : valid i c) :
+private theorem sound {i : RCPSPInstance} {c : Cert} (h : check i c = true) :
     WellFormed i ∧ RCPSPFeasible i := by
-  rcases c with ⟨n, o, s, rows⟩
-  obtain ⟨rfl, hlen, ho, he, hr⟩ := h
-  have hp := orderTest_iff.mp ho
-  have mem (j : ℕ) (hj : j < i.1.length) := hp.mem_iff.mpr (List.mem_range.mpr hj)
-  refine ⟨edge_sound hp he, s, hlen, fun j hj => (hr j (mem j hj)).1,
-    fun p h => (he p h).1, safe_of_starts ?_⟩
-  intro k hk
-  obtain ⟨_, hb, step⟩ := hr k (mem k hk)
-  suffices ∀ m ≤ i.1.length, total i s (s.getD k 0) m ≤ (rows.getD k []).getD m 0 from
-    (this _ le_rfl).trans hb
-  intro m hm
-  induction m with
-  | zero => simp [total]
-  | succ m ih =>
-    rw [total, Finset.sum_range_succ]
-    exact (Nat.add_le_add_right (ih (by omega)) _).trans (step m (mem m hm))
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range] at h
+  obtain ⟨⟨⟨ho, hs⟩, he⟩, hk⟩ := h
+  have hp : c.1.Perm (List.range i.1.length) :=
+    ((List.subperm_of_subset List.nodup_range fun j hj =>
+      (hk j (List.mem_range.mp hj)).1.1).perm_of_length_le (by simp [ho])).symm
+  exact ⟨fun p h => ⟨(he p h).1.1.1, (he p h).1.1.2, fun e => (he p h).1.2.ne (e ▸ rfl), c.1, hp,
+    fun q h => (he q h).1.2⟩, c.2, hs, fun j hj => (hk j hj).1.2, fun p h => (he p h).2,
+    fun t _ ⟨l, hd, ha, hl⟩ => hl.not_ge (demand_le (fun k h => (hk k h).2) hd ha)⟩
 
-/-! ### Constructing a certificate -/
+/-! ### Completeness -/
 
-private theorem total_le {i : RCPSPInstance} {s : List ℕ}
-    (hd : ∀ j < i.1.length, finish i s j ≤ i.2.2.2) (hs : safe i s)
-    (t m : ℕ) (hm : m ≤ i.1.length) : total i s t m ≤ i.2.2.1 := by
-  let a := (Finset.range m).filter fun j => s.getD j 0 ≤ t ∧ t < finish i s j
-  have ha (j) (hj : j ∈ a.toList) : j < i.1.length ∧ s.getD j 0 ≤ t ∧ t < finish i s j := by
-    obtain ⟨hj, h⟩ := Finset.mem_filter.mp (Finset.mem_toList.mp hj)
-    exact ⟨lt_of_lt_of_le (Finset.mem_range.mp hj) hm, h⟩
-  have eq : total i s t m = (a.toList.map fun j => (i.1.getD j (0, 0)).2).sum := by
-    rw [← List.sum_toFinset _ a.nodup_toList, Finset.toList_toFinset]
-    exact (Finset.sum_filter _ _).symm
-  rw [eq]
-  by_contra! h
-  have ne : a.Nonempty := by
-    by_contra! hempty
-    simp [hempty] at h
-  obtain ⟨j, hj⟩ := ne
-  have hj' := ha j (Finset.mem_toList.mpr hj)
-  exact hs t (lt_of_lt_of_le hj'.2.2 (hd j hj'.1)) ⟨_, a.nodup_toList, ha, h⟩
-
-private def table (i : RCPSPInstance) (s : List ℕ) :=
-  (List.range i.1.length).map fun k =>
-    (List.range (i.1.length + 1)).map (total i s (s.getD k 0))
-
-private theorem table_entry {i : RCPSPInstance} {s : List ℕ} {k m : ℕ}
-    (hk : k < i.1.length) (hm : m ≤ i.1.length) :
-    ((table i s).getD k []).getD m 0 = total i s (s.getD k 0) m := by
-  unfold table
-  rw [List.getD_eq_getElem _ [] (n := k) (by simpa using hk), List.getElem_map,
-    List.getElem_range, List.getD_eq_getElem _ _ (by simpa using hm), List.getElem_map,
-    List.getElem_range]
-
+-- A well-formed feasible instance has an accepted certificate whose encoding has length at most
+-- `3 N (2 N + 1) + 1`, where `N` is the length of the encoding of the instance.
 private theorem complete {i : RCPSPInstance} (hw : WellFormed i) (hf : RCPSPFeasible i) :
-    ∃ o s : List ℕ, valid i (i.1.length, o, s, table i s) ∧
-      ∀ t m, m ≤ i.1.length → total i s t m ≤ i.2.2.1 := by
+    ∃ c : Cert, check i c = true ∧ (bitEncode c).length ≤
+      3 * ((bitEncode i).length * (2 * (bitEncode i).length + 1)) + 1 := by
   obtain ⟨s, hlen, hd, he, hs⟩ := hf
   obtain ⟨o, ho, before⟩ : ∃ o : List ℕ, o.Perm (List.range i.1.length) ∧
       ∀ p ∈ i.2.1, o.idxOf p.1 < o.idxOf p.2 := by
     by_cases h : ∃ p, p ∈ i.2.1
-    · obtain ⟨p, hp⟩ := h
-      exact (hw p hp).2.2.2
-    · exact ⟨_, List.Perm.refl _, fun p hp => (h ⟨p, hp⟩).elim⟩
-  have bound := total_le (i := i) (s := s) hd hs
-  refine ⟨o, s, ⟨rfl, hlen, orderTest_iff.mpr ho, ?_, ?_⟩, bound⟩
-  · have pos (j) (hj : j < i.1.length) : o.idxOf j ∈ o ∧ o.getD (o.idxOf j) 0 = j := by
-      have hj' := List.idxOf_lt_length_iff.mpr (ho.mem_iff.mpr (List.mem_range.mpr hj))
-      refine ⟨ho.mem_iff.mpr (List.mem_range.mpr (by simpa [ho.length_eq] using hj')), ?_⟩
-      rw [List.getD_eq_getElem _ _ hj', List.getElem_idxOf]
-    intro p hp
-    have ha := pos _ (hw p hp).1
-    have hb := pos _ (hw p hp).2.1
-    exact ⟨he p hp, _, ha.1, _, hb.1, before p hp, ha.2, hb.2⟩
-  · intro k hk
-    have hk' := List.mem_range.mp (ho.mem_iff.mp hk)
-    refine ⟨hd k hk', ?_, ?_⟩
-    · rw [table_entry hk' le_rfl]
-      exact bound _ _ le_rfl
-    · intro j hj
-      have hj' := List.mem_range.mp (ho.mem_iff.mp hj)
-      rw [table_entry hk' hj'.le, table_entry hk' hj', total, total, Finset.sum_range_succ]
-
-/-! ### Size of the canonical certificate -/
-
--- The binary sizes of the capacity and deadline are bounded even for noncanonical inputs.
-private theorem field_sizes {x : Word} {i : RCPSPInstance} (hx : bitDecode x = some i) :
-    i.2.2.1.size ≤ x.length + 1 ∧ i.2.2.2.size ≤ x.length + 1 := by
-  obtain ⟨p, r, rfl, _, hr⟩ := decoded_pair_parts hx
-  obtain ⟨q, u, rfl, _, hu⟩ := decoded_pair_parts hr
-  obtain ⟨c, d, rfl, hc, hd⟩ := decoded_pair_parts hu
-  have size (w : Word) (n : ℕ) (h : bitDecode w = some n) : n.size ≤ w.length + 1 := by
-    have he : decodeNat w = n := Option.some.inj h
-    have hw := Cslib.Complexity.FramedCNF.length_normalizeNat_le w
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, he,
-      BinaryNatEncoding.length_encodeNat] at hw
-    exact hw
-  refine ⟨(size c i.2.2.1 hc).trans ?_, (size d i.2.2.2 hd).trans ?_⟩ <;>
-    simp only [List.length_append, length_delimit] <;> omega
-
-private theorem table_size {x : Word} {i : RCPSPInstance} {s : List ℕ}
-    (hx : bitDecode x = some i) (hb : ∀ t m, m ≤ i.1.length → total i s t m ≤ i.2.2.1) :
-    (bitEncode (table i s)).length ≤
-      x.length * (2 * ((x.length + 1) * (2 * (x.length + 1) + 1)) + 1) := by
-  have hn := decoded_fst_list_length_le hx
-  have hc := (field_sizes hx).1
-  let b := (x.length + 1) * (2 * (x.length + 1) + 1)
-  have hr (r) (h : r ∈ table i s) : (bitEncode r).length ≤ b := by
-    obtain ⟨k, _, rfl⟩ := List.mem_map.mp h
-    refine (list_nat_encode_length_le _ (x.length + 1) ?_).trans
-      (Nat.mul_le_mul_right _ (by simpa using hn))
-    intro y hy
-    obtain ⟨m, hm, rfl⟩ := List.mem_map.mp hy
-    exact (Nat.size_le_size (hb _ _ (Nat.le_of_lt_succ (List.mem_range.mp hm)))).trans hc
-  exact (length_bitEncode_list_le hr).trans (Nat.mul_le_mul_right _ (by simpa [table] using hn))
-
-open Polynomial in
-private noncomputable def budget : Polynomial ℕ :=
-  let width := C 2 * (X + 1) + 1
-  C 2 * X + 1 + (C 2 * (X * (C 2 * X + 1)) + 1 +
-    (C 2 * (X * width) + 1 + X * (C 2 * ((X + 1) * width) + 1)))
-
-private theorem cert_size {x : Word} {i : RCPSPInstance} {o s : List ℕ}
-    (hx : bitDecode x = some i) (hv : valid i (i.1.length, o, s, table i s))
-    (hb : ∀ t m, m ≤ i.1.length → total i s t m ≤ i.2.2.1) :
-    (bitEncode (i.1.length, o, s, table i s)).length ≤ budget.eval x.length := by
-  have hn := decoded_fst_list_length_le hx
-  have hn' : i.1.length.size ≤ x.length := (size_le_self _).trans hn
-  have ho : o.Perm (List.range i.1.length) := orderTest_iff.mp hv.2.2.1
-  have hlen : s.length = i.1.length := hv.2.1
-  have ord := bounded_nat_list_encode_length_le o x.length (by simpa [ho.length_eq] using hn)
-    (fun _ h => lt_of_lt_of_le (List.mem_range.mp (ho.mem_iff.mp h)) hn)
-  have starts : (bitEncode s).length ≤ x.length * (2 * (x.length + 1) + 1) := by
-    refine (list_nat_encode_length_le s _ ?_).trans (Nat.mul_le_mul_right _ (hlen.le.trans hn))
-    intro y hy
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hy
-    have hj' : j ∈ o := ho.mem_iff.mpr (List.mem_range.mpr (hlen ▸ hj))
-    have endBy : finish i s j ≤ i.2.2.2 := (hv.2.2.2.2 j hj').1
-    rw [finish, List.getD_eq_getElem _ _ hj] at endBy
-    exact (Nat.size_le_size (le_trans (Nat.le_add_right _ _) endBy)).trans (field_sizes hx).2
-  have rows := table_size hx hb
-  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, budget,
-    Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-    Polynomial.eval_one]
-  omega
-
-/-! ### Rejecting malformed inputs and witnessing NP membership -/
+    · exact (hw _ h.choose_spec).2.2.2
+    · exact ⟨_, .refl _, fun p hp => (h ⟨p, hp⟩).elim⟩
+  have hol : o.length = i.1.length := by simpa using ho.length_eq
+  refine ⟨(o, s), ?_, ?_⟩
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range]
+    refine ⟨⟨⟨hol, hlen⟩, fun p hp => ⟨⟨⟨(hw p hp).1, (hw p hp).2.1⟩, before p hp⟩, he p hp⟩⟩,
+      fun k hk => ⟨⟨ho.mem_iff.mpr (List.mem_range.mpr hk), hd k hk⟩, ?_⟩⟩
+    by_contra! h
+    have ha (j) (hj : j ∈ active i s (s.getD k 0)) : j < i.1.length ∧ s.getD j 0 ≤ s.getD k 0 ∧
+        s.getD k 0 < s.getD j 0 + (i.1.getD j (0, 0)).1 := by simpa [active] using hj
+    obtain ⟨j, hj⟩ := List.exists_mem_of_ne_nil (active i s (s.getD k 0)) fun e =>
+      Nat.not_lt_zero _ (e ▸ h)
+    exact hs _ ((ha j hj).2.2.trans_le (hd j (ha j hj).1)) ⟨_, List.nodup_range.filter _, ha, h⟩
+  · have hn := PolyRaw.length_le_encode_list i.1
+    have hi : (bitEncode i).length = 2 * (bitEncode i.1).length + 1 +
+        (2 * (bitEncode i.2.1).length + 1 + (2 * i.2.2.1.size + 1 + i.2.2.2.size)) := by
+      simp [PolyRaw.encode_prod]
+    have h₁ := bounded_nat_list_encode_length_le o (bitEncode i).length (by omega) fun j hj => by
+      have := List.mem_range.mp (ho.mem_iff.mp hj)
+      omega
+    have h₂ : (bitEncode s).length ≤ (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
+      refine (list_nat_encode_length_le s _ fun a ha => ?_).trans
+        (Nat.mul_le_mul_right _ (by omega))
+      obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ha
+      have := hd j (hlen ▸ hj)
+      rw [List.getD_eq_getElem _ _ hj] at this
+      exact (Nat.size_le_size ((Nat.le_add_right _ _).trans this)).trans (by omega)
+    rw [PolyRaw.encode_pair, List.length_append, length_delimit]
+    omega
 
 /-- **RESOURCE-CONSTRAINED PROJECT SCHEDULING belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem rcpsp_mem_NP : rcpspDec ∈ Cslib.Complexity.NP := by
-  have nat := polyDecodable_nat
-  have ns := polyDecodable_list nat
-  have pairs := polyDecodable_list (polyDecodable_prod nat nat)
-  have hi : PolyDecodable RCPSPInstance :=
-    polyDecodable_prod pairs (polyDecodable_prod pairs (polyDecodable_prod nat nat))
-  have hc : PolyDecodable Cert :=
-    polyDecodable_prod nat (polyDecodable_prod ns (polyDecodable_prod ns (polyDecodable_list ns)))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ RCPSPFeasible i)
-    hi hc budget (fun x => ?_) checkValid (fun _ _ h => sound h) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := RCPSPInstance) x <;> simp [rcpspDec, hx]
-  · obtain ⟨o, s, hv, hb⟩ := complete hg.1 hg.2
-    exact ⟨_, hv, cert_size hx hv hb⟩
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_list (polyCanonical_prod cn cn)
+  have dp := polyDecodable_list (polyDecodable_prod dn dn)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ RCPSPFeasible i)
+    (polyCanonical_prod cp (polyCanonical_prod cp (polyCanonical_prod cn cn)))
+    (polyDecodable_prod dp (polyDecodable_prod dp (polyDecodable_prod dn dn)))
+    (polyCanonical_prod (polyCanonical_list cn) (polyCanonical_list cn))
+    (polyDecodable_prod (polyDecodable_list dn) (polyDecodable_list dn))
+    (fun x => ?_) polyCheck (fun _ _ => sound)
+    (3 * (Polynomial.X * (2 * Polynomial.X + 1)) + 1) fun i h => by simpa using complete h.1 h.2
+  cases hx : bitDecode (α := RCPSPInstance) x <;> simp [rcpspDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.RCPSP

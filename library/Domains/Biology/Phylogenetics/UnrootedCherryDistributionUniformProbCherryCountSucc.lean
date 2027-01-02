@@ -10,6 +10,7 @@ module
 public import Domains.Biology.ComputationalBiology.CherryDistribution
 import all Domains.Biology.ComputationalBiology.CherryDistribution
 import all MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
+import CSLibExt.Bioinformatics.Phylogenetics.Splits
 import Batteries.Tactic.OpenPrivate
 import Mathlib.Tactic.Ring
 
@@ -27,15 +28,13 @@ its leaf belongs to no cherry.
 namespace WantedExt.Biology.Phylogenetics.UnrootedCherryDistributionWanted
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
-open MathlibExt.Biology.Phylogenetics.TreeCount
 open WantedExt.Biology.ComputationalBiology.CherryDistributionWanted
 open scoped Nat
 
 open private cherry_iff_cluster classCherryCount classesWith_eq
   from Domains.Biology.ComputationalBiology.CherryDistribution
 
-open private eq_union_or_subset_of_subset_union exists_drawing leafSet clusterFinset
-  leafSet_node leafSet_nonempty nodup_disjoint mem_clusterFinset_sub exists_root_nbr
+open private eq_union_or_subset_of_subset_union exists_root_nbr
   two_children cluster_mem cluster_label cluster_nonempty cluster_injective exists_child_toward
   beyond_of_child ancestor_unique adj_unique_of_degree_one degree_label label_ne_root
   from MathlibExt.Combinatorics.Enumerative.UnrootedBinaryTreeCount
@@ -43,37 +42,10 @@ open private eq_union_or_subset_of_subset_union exists_drawing leafSet clusterFi
 private abbrev Hierarchy {α : Type} [DecidableEq α] (S : Finset α) :=
   {H : Finset (Finset α) // IsBinaryHierarchy S H}
 
-private theorem card_clusters {α : Type} [DecidableEq α] (t : PlaneTree α)
-    (ht : t.leaves.Nodup) : (clusterFinset t).card = 2 * (leafSet t).card - 1 := by
-  induction t with
-  | leaf x => simp [clusterFinset, leafSet, PlaneTree.leaves]
-  | node l r ihl ihr =>
-    obtain ⟨hl, hr, hd⟩ := nodup_disjoint ht
-    have hdisj : Disjoint (clusterFinset l) (clusterFinset r) := by
-      rw [Finset.disjoint_left]
-      intro C hC hC'
-      obtain ⟨x, hx⟩ := (mem_clusterFinset_sub l C hC).1
-      exact Finset.disjoint_left.mp hd ((mem_clusterFinset_sub l C hC).2 hx)
-        ((mem_clusterFinset_sub r C hC').2 hx)
-    have hlt := (leafSet_nonempty l).card_pos
-    have hrt := (leafSet_nonempty r).card_pos
-    have hcard := Finset.card_union_of_disjoint hd
-    have htop : leafSet l ∪ leafSet r ∉ clusterFinset l ∪ clusterFinset r := by
-      rw [Finset.mem_union]
-      rintro (h | h)
-      · have := Finset.card_le_card (mem_clusterFinset_sub l _ h).2
-        omega
-      · have := Finset.card_le_card (mem_clusterFinset_sub r _ h).2
-        omega
-    simp only [clusterFinset, leafSet_node, Finset.card_insert_of_notMem htop,
-      Finset.card_union_of_disjoint hdisj, ihl hl, ihr hr, hcard]
-    omega
-
 private theorem card_hierarchy {α : Type} [DecidableEq α] {S : Finset α}
     (H : Hierarchy S) : H.1.card = 2 * S.card - 1 := by
-  obtain ⟨t, ht, hH⟩ := exists_drawing _ S H.1 rfl H.2
-  have hs : leafSet t = S := by simp [leafSet, ht]
-  rw [← hH, card_clusters t (ht ▸ S.nodup), hs]
+  exact Nat.eq_sub_of_add_eq
+    (Cslib.Bioinformatics.Phylogenetics.Splits.IsBinaryHierarchy.card_add_one H.2)
 
 -- An edge in the tree oriented away from a leaf corresponds to its downstream cluster.
 -- Insertion enlarges precisely the old clusters containing the marked cluster.
@@ -289,23 +261,28 @@ private theorem graft_injective {α : Type} [DecidableEq α] {S : Finset α}
   subst D
   rfl
 
+/-- For a finite index type and a family of finite site sets of constant size `n`,
+there are `n` times as many marked indices as indices. -/
+private theorem card_markings {ι α : Type} [Finite ι] (sites : ι → Finset α) {n : ℕ}
+    (hc : ∀ i, (sites i).card = n) :
+    Nat.card (Σ i, {x // x ∈ sites i}) = n * Nat.card ι := by
+  let : Fintype ι := Fintype.ofFinite ι
+  rw [Nat.card_sigma, Nat.card_eq_fintype_card (α := ι), mul_comm, ← Finset.card_univ]
+  refine Finset.sum_const_nat fun i _ => ?_
+  rw [Nat.card_eq_fintype_card, Fintype.card_coe, hc]
+
 private noncomputable def graftEquiv {α : Type} [Fintype α] [DecidableEq α]
     {S : Finset α} {a : α} (ha : a ∉ S) (hS : S.Nonempty) :
     Marked S ≃ Hierarchy (insert a S) := by
   classical
   refine Equiv.ofBijective (graft ha) ((graft_injective ha).bijective_of_nat_card_le ?_)
   have hs := hS.card_pos
-  have hcard : Nat.card (Marked S) = Nat.card (Hierarchy S) * (2 * S.card - 1) := by
-    rw [Nat.card_sigma]
-    have hf (H : Hierarchy S) : Nat.card {C // C ∈ H.1} = 2 * S.card - 1 := by
-      rw [Nat.card_eq_fintype_card, Fintype.card_coe, card_hierarchy]
-    simp_rw [hf]
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact congrArg (· * (2 * S.card - 1)) (Nat.card_eq_fintype_card (α := Hierarchy S)).symm
+  have hcard : Nat.card (Marked S) = (2 * S.card - 1) * Nat.card (Hierarchy S) :=
+    card_markings (fun H : Hierarchy S => H.1) card_hierarchy
   rw [hcard, nat_card_binaryHierarchy S hS,
     nat_card_binaryHierarchy (insert a S) (by simp), Finset.card_insert_of_notMem ha]
   have he : 2 * (S.card + 1) - 3 = (2 * S.card - 2) + 1 := by omega
-  rw [he, Nat.doubleFactorial_add_one, mul_comm]
+  rw [he, Nat.doubleFactorial_add_one]
   have : 2 * S.card - 2 + 1 = 2 * S.card - 1 := by omega
   rw [this]
   exact le_rfl
@@ -320,6 +297,17 @@ private def large {α : Type} [DecidableEq α] (S : Finset α) (H : Finset (Fins
 
 private def score {α : Type} [DecidableEq α] {S : Finset α} (H : Hierarchy S) :=
   (small H.1).card + (large S H.1).card
+
+/-- If `L` and `R` are disjoint with union `S` and `b ∈ S`, then `L` is the singleton
+`{b}` exactly when `R` is `S` with `b` erased. -/
+private theorem singleton_iff_erase_of_partition {α : Type} [DecidableEq α]
+    {L R S : Finset α} {b : α} (hd : Disjoint L R) (hU : L ∪ R = S) (hb : b ∈ S) :
+    L = {b} ↔ R = S.erase b := by
+  constructor
+  · intro h
+    rw [← Finset.sdiff_singleton_eq_erase, ← h, ← hU, Finset.union_sdiff_cancel_left hd]
+  · intro h
+    rw [← Finset.sdiff_erase_self hb, ← h, ← hU, Finset.union_sdiff_cancel_right hd]
 
 private theorem rootCherry_iff {α : Type} [Fintype α] [DecidableEq α]
     (T : UnrootedBinaryTree α) {r b : α} (hb : b ≠ r) (hn : 4 ≤ Fintype.card α) :
@@ -378,46 +366,8 @@ private theorem rootCherry_iff {α : Type} [Fintype α] [DecidableEq α]
       rcases hall w hw hwd with rfl | rfl
       · exact Or.inl ⟨hx, hwb⟩
       · exact Or.inr ⟨hx, hwb⟩
-  have hleft : L = {b} ↔ R = S.erase b := by
-    constructor
-    · intro he
-      have hnot : b ∉ R := Finset.disjoint_left.mp hd (he ▸ Finset.mem_singleton_self b)
-      rw [← hU, he]
-      ext x
-      simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_singleton]
-      aesop
-    · intro he
-      rw [he] at hd
-      apply Finset.Subset.antisymm
-      · intro x hx
-        apply Finset.mem_singleton.mpr
-        by_contra hne
-        exact Finset.disjoint_left.mp hd hx
-          (Finset.mem_erase.mpr ⟨hne, hU ▸ Finset.mem_union_left _ hx⟩)
-      · apply Finset.singleton_subset_iff.mpr
-        rcases Finset.mem_union.mp (hU ▸ hbS) with h | h
-        · exact h
-        · simp [he] at h
-  have hright : R = {b} ↔ L = S.erase b := by
-    constructor
-    · intro he
-      have hnot : b ∉ L := Finset.disjoint_left.mp hd.symm (he ▸ Finset.mem_singleton_self b)
-      rw [← hU, he]
-      ext x
-      simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_singleton]
-      aesop
-    · intro he
-      rw [he] at hd
-      apply Finset.Subset.antisymm
-      · intro x hx
-        apply Finset.mem_singleton.mpr
-        by_contra hne
-        exact Finset.disjoint_left.mp hd.symm hx
-          (Finset.mem_erase.mpr ⟨hne, hU ▸ Finset.mem_union_right _ hx⟩)
-      · apply Finset.singleton_subset_iff.mpr
-        rcases Finset.mem_union.mp (hU ▸ hbS) with h | h
-        · simp [he] at h
-        · exact h
+  have hleft := singleton_iff_erase_of_partition hd hU hbS
+  have hright := singleton_iff_erase_of_partition hd.symm ((Finset.union_comm R L).trans hU) hbS
   change _ ↔ S.erase b ∈ clusterSet T r
   constructor
   · rintro ⟨w, hw, hbw⟩
@@ -434,16 +384,9 @@ private theorem rootCherry_iff {α : Type} [Fintype α] [DecidableEq α]
     · rwa [← hright.mp (by simp [R, ← h, cluster_label T hb])]
   · intro h
     have hc := Finset.card_erase_of_mem hbS
-    have hLsub : L ⊆ S := hU ▸ Finset.subset_union_left
-    have hRsub : R ⊆ S := hU ▸ Finset.subset_union_right
-    have hLlt := Finset.card_lt_card (show L ⊂ S from
-      Finset.ssubset_iff_subset_ne.mpr ⟨hLsub, fun he =>
-        (cluster_nonempty T r hur).ne_empty (disjoint_self.mp
-          (hd.mono_left (he ▸ hRsub)))⟩)
-    have hRlt := Finset.card_lt_card (show R ⊂ S from
-      Finset.ssubset_iff_subset_ne.mpr ⟨hRsub, fun he =>
-        (cluster_nonempty T r hlr).ne_empty (disjoint_self.mp
-          (hd.mono_right (he ▸ hLsub)))⟩)
+    have hsum : S.card = L.card + R.card := hU ▸ Finset.card_union_of_disjoint hd
+    have hLpos : 0 < L.card := (cluster_nonempty T r hlr).card_pos
+    have hRpos : 0 < R.card := (cluster_nonempty T r hur).card_pos
     rcases eq_union_or_subset_of_subset_union (isBinaryHierarchy_clusterSet T r)
         h hL hR hd (hU ▸ Finset.erase_subset b S) with he | hle | hle
     · rw [hU] at he
@@ -464,11 +407,8 @@ private theorem large_complement {α : Type} [DecidableEq α] {S D : Finset α}
     (show (S \ D).card = 1 by rw [Finset.card_sdiff_of_subset hsub]; omega)
   have hx' : x ∈ S \ D := hx ▸ Finset.mem_singleton_self x
   have hxs := (Finset.mem_sdiff.mp hx').1
-  have hxd := (Finset.mem_sdiff.mp hx').2
-  refine ⟨x, hxs, Finset.eq_of_subset_of_card_le (fun y hy => ?_) ?_⟩
-  · exact Finset.mem_erase.mpr ⟨fun he => hxd (he ▸ hy), hsub hy⟩
-  · rw [Finset.card_erase_of_mem hxs]
-    omega
+  refine ⟨x, hxs, ?_⟩
+  rw [← Finset.sdiff_singleton_eq_erase, ← hx, Finset.sdiff_sdiff_eq_self hsub]
 
 private theorem cherryCount_clusters {α : Type} [Fintype α] [DecidableEq α]
     (T : UnrootedBinaryTree α) (r : α) (hn : 4 ≤ Fintype.card α) :
@@ -486,12 +426,7 @@ private theorem cherryCount_clusters {α : Type} [Fintype α] [DecidableEq α]
     have hEq := congrArg (fun A : Finset α => A.erase r) he
     change (insert r (S \ D)).erase r = (insert r (S \ E)).erase r at hEq
     have hEq' : S \ D = S \ E := by simpa [hr] using hEq
-    ext x
-    have hx := Finset.ext_iff.mp hEq' x
-    simp only [Finset.mem_sdiff] at hx
-    by_cases hxs : x ∈ S
-    · exact not_iff_not.mp (by simpa [hxs] using hx)
-    · exact iff_of_false (fun h => hxs (hd h)) (fun h => hxs (he' h))
+    rw [← Finset.sdiff_sdiff_eq_self hd, hEq', Finset.sdiff_sdiff_eq_self he']
   have hdisj : Disjoint (small H) ((large S H).image f) := by
     refine Finset.disjoint_left.mpr fun D hd he => hr ?_
     obtain ⟨E, _, rfl⟩ := Finset.mem_image.mp he
@@ -503,28 +438,13 @@ private theorem cherryCount_clusters {α : Type} [Fintype α] [DecidableEq α]
         (∀ z ∈ ({x, y} : Finset α), T.G.Adj (T.label z : T.V) v) ↔
           T.G.Adj (T.label x : T.V) v ∧ T.G.Adj (T.label y : T.V) v := by
       simp
-    have hroot (b : α) (hbr : b ≠ r) :
-        ({r, b} : Finset α) ∈ (large S H).image f ↔ S.erase b ∈ H := by
+    have hf_erase {b : α} (hb : b ∈ S) : f (S.erase b) = {r, b} := by
+      simp only [f, Finset.sdiff_erase_self hb]
+    have hroot (b : α) (hbr : b ≠ r) (h : S.erase b ∈ H) :
+        ({r, b} : Finset α) ∈ (large S H).image f := by
       have hb : b ∈ S := by simp [S, hbr]
-      have hc (x : α) (hx : x ∈ S) : f (S.erase x) = {r, x} := by
-        ext y
-        simp only [f, Finset.mem_insert, Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
-        aesop
-      constructor
-      · intro h
-        obtain ⟨D, hD, hEq⟩ := Finset.mem_image.mp h
-        obtain ⟨hDH, hcard⟩ := Finset.mem_filter.mp hD
-        obtain ⟨x, hx, rfl⟩ := large_complement (hH.2.1 D hDH).2 hcard
-        rw [hc x hx] at hEq
-        have hx' : x ≠ r := fun h => hr (h ▸ hx)
-        have he : x = b := by
-          have hm : x ∈ ({r, b} : Finset α) := hEq ▸ (by simp)
-          simpa [hx'] using hm
-        exact he ▸ hDH
-      · intro h
-        exact Finset.mem_image.mpr ⟨S.erase b, Finset.mem_filter.mpr
-          ⟨h, by rw [Finset.card_erase_of_mem hb]; have := S.card_pos.mpr ⟨b, hb⟩; omega⟩,
-          hc b hb⟩
+      exact Finset.mem_image.mpr ⟨S.erase b, Finset.mem_filter.mpr
+        ⟨h, Finset.card_erase_add_one hb⟩, hf_erase hb⟩
     constructor
     · rintro ⟨hcard, hch⟩
       obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp hcard
@@ -532,12 +452,12 @@ private theorem cherryCount_clusters {α : Type} [Fintype α] [DecidableEq α]
       obtain ⟨hx, hy⟩ := (hpair x y v).mp hv
       by_cases hxr : x = r
       · subst x
-        exact Finset.mem_union_right _ ((hroot y hxy.symm).mpr
+        exact Finset.mem_union_right _ (hroot y hxy.symm
           ((rootCherry_iff T hxy.symm hn).mp ⟨v, hx, hy⟩))
       by_cases hyr : y = r
       · subst y
         rw [Finset.pair_comm]
-        exact Finset.mem_union_right _ ((hroot x hxr).mpr
+        exact Finset.mem_union_right _ (hroot x hxr
           ((rootCherry_iff T hxr hn).mp ⟨v, hy, hx⟩))
       exact Finset.mem_union_left _ (Finset.mem_filter.mpr
         ⟨(cherry_iff_cluster T r x y hxr hyr hxy hn).mp ⟨v, hx, hy⟩, hcard⟩)
@@ -554,11 +474,7 @@ private theorem cherryCount_clusters {α : Type} [Fintype α] [DecidableEq α]
         obtain ⟨hEH, hc⟩ := Finset.mem_filter.mp hE
         obtain ⟨b, hb, rfl⟩ := large_complement (hH.2.1 E hEH).2 hc
         have hbr : b ≠ r := fun he => hr (he ▸ hb)
-        have hEq : f (S.erase b) = {r, b} := by
-          ext x
-          simp only [f, Finset.mem_insert, Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
-          aesop
-        rw [hEq]
+        rw [hf_erase hb]
         obtain ⟨v, hv⟩ := (rootCherry_iff T hbr hn).mpr hEH
         exact ⟨Finset.card_pair hbr.symm, v, (hpair r b v).mpr hv⟩
   change Nat.card {D : Finset α // _} = (small H).card + (large S H).card
@@ -596,11 +512,7 @@ private theorem large_excludes {α : Type} [DecidableEq α] {S : Finset α}
   have hDs := (H.2.2.1 D hd).2
   have hCs := (H.2.2.1 C hC).2
   obtain ⟨x, hx, rfl⟩ := hx
-  have hdiff : S \ S.erase x = {x} := by
-    ext y
-    simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
-    aesop
-  rw [hdiff]
+  rw [Finset.sdiff_erase_self hx]
   constructor
   · intro h
     rcases H.2.2.2.2.1 C hC (S.erase x) hd with he | he | he
@@ -611,14 +523,9 @@ private theorem large_excludes {α : Type} [DecidableEq α] {S : Finset α}
         ⟨he, fun hn => h hn.ge⟩)
       omega
     · right
-      have hsub : C ⊆ {x} := by
-        intro y hy
-        apply Finset.mem_singleton.mpr
-        by_contra hne
-        exact Finset.disjoint_left.mp he hy (Finset.mem_erase.mpr ⟨hne, hCs hy⟩)
-      obtain ⟨y, hy⟩ := (H.2.2.1 C hC).1
-      exact Finset.Subset.antisymm hsub (Finset.singleton_subset_iff.mpr
-        (Finset.mem_singleton.mp (hsub hy) ▸ hy))
+      apply (H.2.2.1 C hC).1.subset_singleton_iff.mp
+      rw [← Finset.sdiff_erase_self hx]
+      exact Finset.subset_sdiff.mpr ⟨hCs, he⟩
   · rintro (he | he) h
     · exact Finset.notMem_erase x S (h (he.symm ▸ hx))
     · exact Finset.notMem_erase x S (h (he.symm ▸ Finset.mem_singleton_self x))
@@ -679,11 +586,7 @@ private theorem paired_disjoint {α : Type} [DecidableEq α] {S : Finset α}
   have hd' := (Finset.mem_filter.mp hd).1
   have heH := (Finset.mem_filter.mp he).1
   obtain ⟨y, hy, hyE⟩ := large_complement (H.2.2.1 E heH).2 (Finset.mem_filter.mp he).2
-  have hdiff : S \ E = {y} := by
-    rw [hyE]
-    ext z
-    simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
-    aesop
+  have hdiff : S \ E = {y} := by rw [hyE, Finset.sdiff_erase_self hy]
   rw [hdiff] at he'
   rcases Finset.mem_insert.mp he' with h | h
   · have hcard := congrArg Finset.card h
@@ -711,11 +614,7 @@ private theorem paired_subset_pendant {α : Type} [DecidableEq α] {S : Finset �
   · obtain ⟨D, hd, h⟩ := Finset.mem_biUnion.mp h
     obtain ⟨x, hx, rfl⟩ := large_complement
       (H.2.2.1 D (Finset.mem_filter.mp hd).1).2 (Finset.mem_filter.mp hd).2
-    have hdiff : S \ S.erase x = {x} := by
-      ext y
-      simp only [Finset.mem_sdiff, Finset.mem_erase, Finset.mem_singleton]
-      aesop
-    rw [hdiff] at h
+    rw [Finset.sdiff_erase_self hx] at h
     rcases Finset.mem_insert.mp h with rfl | h
     · simp [pendant]
     · obtain rfl := Finset.mem_singleton.mp h
@@ -725,32 +624,20 @@ private theorem card_paired {α : Type} [DecidableEq α] {S : Finset α}
     (H : Hierarchy S) (hs : 3 ≤ S.card) : (paired S H.1).card = 2 * score H := by
   have hc₁ : (pairedSmall H.1).card = 2 * (small H.1).card := by
     rw [pairedSmall, Finset.card_biUnion]
-    · calc
-        _ = ∑ D ∈ small H.1, 2 := by
-          apply Finset.sum_congr rfl
-          intro D hd
-          rw [Finset.card_image_of_injOn (fun _ _ _ _ h => Finset.singleton_injective h)]
-          exact (Finset.mem_filter.mp hd).2
-        _ = _ := by simp [mul_comm]
+    · rw [mul_comm]
+      refine Finset.sum_const_nat fun D hd => ?_
+      rw [Finset.card_image_of_injective _ Finset.singleton_injective]
+      exact (Finset.mem_filter.mp hd).2
     · intro D hD E hE hne
-      refine Finset.disjoint_left.mpr fun C hC hC' => ?_
-      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hC
-      obtain ⟨y, hy, he⟩ := Finset.mem_image.mp hC'
-      exact Finset.disjoint_left.mp (small_disjoint H hD hE hne) hx
-        (Finset.singleton_injective he ▸ hy)
+      exact (Finset.disjoint_image Finset.singleton_injective).mpr (small_disjoint H hD hE hne)
   have hc₂ : (pairedLarge S H.1).card = 2 * (large S H.1).card := by
     rw [pairedLarge, Finset.card_biUnion]
-    · calc
-        _ = ∑ D ∈ large S H.1, 2 := by
-          apply Finset.sum_congr rfl
-          intro D hd
-          have hsub := (H.2.2.1 D (Finset.mem_filter.mp hd).1).2
-          have hcard := (Finset.mem_filter.mp hd).2
-          have hdif : (S \ D).card = 1 := by
-            rw [Finset.card_sdiff_of_subset hsub]
-            omega
-          exact Finset.card_pair (fun he => by rw [← he] at hdif; omega)
-        _ = _ := by simp [mul_comm]
+    · rw [mul_comm]
+      refine Finset.sum_const_nat fun D hd => ?_
+      obtain ⟨hD, hc⟩ := Finset.mem_filter.mp hd
+      obtain ⟨x, hx, rfl⟩ := large_complement (H.2.2.1 D hD).2 hc
+      rw [Finset.sdiff_erase_self hx]
+      exact Finset.card_pair (fun he => by rw [he, Finset.card_singleton] at hs; omega)
     · exact fun D hD E hE hne => (hne (large_unique H hs hD hE)).elim
   rw [paired, Finset.card_union_of_disjoint (paired_disjoint H hs), hc₁, hc₂, score]
   omega
@@ -785,6 +672,19 @@ private theorem graft_filter_card {α : Type} [DecidableEq α] {S C : Finset α}
   by_cases h : p C
   · rw [ite_eq_left h, Finset.card_insert_of_notMem hfiltered, himage, ite_eq_left h]
   · rw [ite_eq_right h, himage, ite_eq_right h, Nat.add_zero]
+
+/-- For a decidable predicate `p` with at most one witness in `s`, the filtered cardinality
+is the indicator of any decidable proposition `q` equivalent to existence of such a witness. -/
+private theorem card_filter_indicator {α : Type} {s : Finset α} {p : α → Prop}
+    [DecidablePred p] {q : Prop} [Decidable q] (hq : q ↔ ∃ x ∈ s, p x)
+    (hu : ∀ x ∈ s, p x → ∀ y ∈ s, p y → x = y) :
+    (s.filter p).card = if q then 1 else 0 := by
+  have hpos : 0 < (s.filter p).card ↔ q := by rw [Finset.card_pos, Finset.filter_nonempty_iff, hq]
+  split
+  · refine Nat.le_antisymm (Finset.card_le_one.mpr ?_) (hpos.mpr ‹q›)
+    simp only [Finset.mem_filter, and_imp]
+    exact hu
+  · exact Nat.eq_zero_of_not_pos (mt hpos.mp ‹¬q›)
 
 -- Track the clusters of each of the two relevant sizes through insertion.
 private theorem graft_score {α : Type} [DecidableEq α] {S C : Finset α} {a : α}
@@ -821,16 +721,9 @@ private theorem graft_score {α : Type} [DecidableEq α] {S C : Finset α} {a : 
     have hd' := (Finset.mem_filter.mp (Finset.mem_filter.mp hd).1).2
     obtain ⟨_, rfl, he⟩ := Finset.mem_filter.mp he
     omega
-  have hself : (H.1.filter fun D => D = C ∧ C.card = 1).card =
-      if C.card = 1 then 1 else 0 := by
-    by_cases hc : C.card = 1
-    · have he : (H.1.filter fun D => D = C ∧ C.card = 1) = {C} := by
-        ext D
-        simp only [Finset.mem_filter, hc, and_true, Finset.mem_singleton]
-        exact ⟨And.right, fun h => ⟨h ▸ hC, h⟩⟩
-      rw [he]
-      simp [hc]
-    · simp [hc]
+  have hself (n : ℕ) : (H.1.filter fun D => D = C ∧ C.card = n).card =
+      if C.card = n then 1 else 0 := by
+    by_cases hc : C.card = n <;> simp [hc, Finset.filter_eq', hC]
   have hlg' : (H.1.filter fun D => (liftCluster a C D).card + 1 = (insert a S).card) =
       (large S H.1).filter (C ⊆ ·) := by
     ext D
@@ -854,7 +747,7 @@ private theorem graft_score {α : Type} [DecidableEq α] {S C : Finset α} {a : 
       ((small H.1).filter fun D => ¬ C ⊆ D).card +
       (if C.card = 1 then 1 else 0) + (if C.card = 2 then 1 else 0) := by
     change ((insertLeaf a C H.1).filter (fun D => D.card = 2)).card = _
-    rw [graft_filter_card H ha hC _ (by simp), hsm, Finset.card_union_of_disjoint hdisj, hself]
+    rw [graft_filter_card H ha hC _ (by simp), hsm, Finset.card_union_of_disjoint hdisj, hself 1]
   have h₃ : (large (insert a S) (insertLeaf a C H.1)).card =
       ((large S H.1).filter (C ⊆ ·)).card + (if C = S then 1 else 0) := by
     change ((insertLeaf a C H.1).filter (fun D => D.card + 1 = (insert a S).card)).card = _
@@ -879,50 +772,19 @@ private theorem graft_score {α : Type} [DecidableEq α] {S C : Finset α} {a : 
     refine Finset.disjoint_left.mpr fun D hd he => ?_
     obtain ⟨_, rfl, _⟩ := Finset.mem_filter.mp he
     exact lt_irrefl _ (Finset.mem_filter.mp hd).2
-  have hself₂ : (H.1.filter fun D => D = C ∧ C.card = 2).card =
-      if C.card = 2 then 1 else 0 := by
-    by_cases hc : C.card = 2
-    · have he : (H.1.filter fun D => D = C ∧ C.card = 2) = {C} := by
-        ext D
-        simp only [Finset.mem_filter, hc, and_true, Finset.mem_singleton]
-        exact ⟨And.right, fun h => ⟨h ▸ hC, h⟩⟩
-      rw [he]
-      simp [hc]
-    · simp [hc]
   have hsc := Finset.card_filter_add_card_filter_not (s := small H.1) (p := fun D => C ⊆ D)
-  rw [hsplit, Finset.card_union_of_disjoint hsdisj, hself₂] at hsc
+  rw [hsplit, Finset.card_union_of_disjoint hsdisj, hself 2] at hsc
   have hlc := Finset.card_filter_add_card_filter_not (s := large S H.1) (p := fun D => C ⊆ D)
   have hsm_loss : ((small H.1).filter fun D => C ⊂ D).card =
       if C ∈ pairedSmall H.1 then 1 else 0 := by
-    have hiff : ((small H.1).filter fun D => C ⊂ D).Nonempty ↔ C ∈ pairedSmall H.1 := by
-      rw [pairedSmall_iff H hC]
-      simp [Finset.Nonempty]
-    by_cases hc : C ∈ pairedSmall H.1
-    · obtain ⟨D, hd⟩ := hiff.mpr hc
-      have he : (small H.1).filter (fun D => C ⊂ D) = {D} := by
-        refine Finset.eq_singleton_iff_unique_mem.mpr ⟨hd, fun E he => ?_⟩
-        by_contra hne
-        obtain ⟨x, hx⟩ := (H.2.2.1 C hC).1
-        exact Finset.disjoint_left.mp
-          (small_disjoint H (Finset.mem_filter.mp he).1 (Finset.mem_filter.mp hd).1 hne)
-          ((Finset.mem_filter.mp he).2.le hx) ((Finset.mem_filter.mp hd).2.le hx)
-      simp [he, hc]
-    · have he := Finset.not_nonempty_iff_eq_empty.mp (fun h => hc (hiff.mp h))
-      simp [he, hc]
+    apply card_filter_indicator (pairedSmall_iff H hC)
+    intro D hd hCD E he hCE
+    by_contra hne
+    obtain ⟨x, hx⟩ := (H.2.2.1 C hC).1
+    exact Finset.disjoint_left.mp (small_disjoint H hd he hne) (hCD.le hx) (hCE.le hx)
   have hlg_loss : ((large S H.1).filter fun D => ¬ C ⊆ D).card =
       if C ∈ pairedLarge S H.1 then 1 else 0 := by
-    have hiff : ((large S H.1).filter fun D => ¬ C ⊆ D).Nonempty ↔
-        C ∈ pairedLarge S H.1 := by
-      rw [pairedLarge_iff H hC]
-      simp [Finset.Nonempty]
-    by_cases hc : C ∈ pairedLarge S H.1
-    · obtain ⟨D, hd⟩ := hiff.mpr hc
-      have he : (large S H.1).filter (fun D => ¬ C ⊆ D) = {D} :=
-        Finset.eq_singleton_iff_unique_mem.mpr ⟨hd, fun E he =>
-          large_unique H hs (Finset.mem_filter.mp he).1 (Finset.mem_filter.mp hd).1⟩
-      simp [he, hc]
-    · have he := Finset.not_nonempty_iff_eq_empty.mp (fun h => hc (hiff.mp h))
-      simp [he, hc]
+    exact card_filter_indicator (pairedLarge_iff H hC) fun _ hd _ _ he _ => large_unique H hs hd he
   rw [hsm_loss] at hsc
   rw [hlg_loss] at hlc
   have hpend : C ∈ pendant S ↔ C = S ∨ C.card = 1 := by
@@ -980,7 +842,7 @@ private theorem card_pendant {α : Type} [DecidableEq α] {S : Finset α}
     simp at this
     omega
   rw [pendant, Finset.card_insert_of_notMem hn,
-    Finset.card_image_of_injOn (fun _ _ _ _ h => Finset.singleton_injective h)]
+    Finset.card_image_of_injective _ Finset.singleton_injective]
 
 private theorem card_increasingSites {α : Type} [DecidableEq α] {S : Finset α}
     (H : Hierarchy S) (hs : 3 ≤ S.card) :
@@ -1049,30 +911,16 @@ private theorem card_fiber_succ {α : Type} [Finite α] [DecidableEq α]
         (S.card + 1 - 2 * (k - 1)) * Nat.card (Fiber S (k - 1)) := by
   classical
   let : Fintype α := Fintype.ofFinite α
-  rw [Nat.card_congr (markedFiberEquiv ha hs k hk), Nat.card_sum, Nat.card_sigma, Nat.card_sigma]
-  have h₁ (H : Fiber S k) : Nat.card {C // C ∈ H.1.1 \ increasingSites H.1} =
-      S.card - 2 + 2 * k := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe, card_otherSites H.1 hs, H.2]
-  have h₂ (H : Fiber S (k - 1)) : Nat.card {C // C ∈ increasingSites H.1} =
-      S.card + 1 - 2 * (k - 1) := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_coe, card_increasingSites H.1 hs, H.2]
-  simp_rw [h₁, h₂]
-  rw [Finset.sum_const, Finset.sum_const, Finset.card_univ, Finset.card_univ,
-    nsmul_eq_mul, nsmul_eq_mul]
-  change Fintype.card (Fiber S k) * (S.card - 2 + 2 * k) +
-      Fintype.card (Fiber S (k - 1)) * (S.card + 1 - 2 * (k - 1)) = _
-  rw [← Nat.card_eq_fintype_card (α := Fiber S k),
-    ← Nat.card_eq_fintype_card (α := Fiber S (k - 1))]
-  ac_rfl
+  rw [Nat.card_congr (markedFiberEquiv ha hs k hk), Nat.card_sum]
+  congr 1
+  · refine card_markings (fun H : Fiber S k => H.1.1 \ increasingSites H.1) fun H => ?_
+    rw [card_otherSites H.1 hs, H.2]
+  · refine card_markings (fun H : Fiber S (k - 1) => increasingSites H.1) fun H => ?_
+    rw [card_increasingSites H.1 hs, H.2]
 
 private def mapHierarchy {α β : Type} [DecidableEq α] [DecidableEq β]
     (f : α ↪ β) {S : Finset α} (H : Hierarchy S) : Hierarchy (S.map f) := by
   let g := (Finset.mapEmbedding f).toEmbedding
-  have hDisj {D E : Finset α} (h : Disjoint D E) : Disjoint (g D) (g E) := by
-    refine Finset.disjoint_left.mpr fun x hx hy => ?_
-    obtain ⟨y, hyD, hyEq⟩ := Finset.mem_map.mp hx
-    obtain ⟨z, hzE, hzEq⟩ := Finset.mem_map.mp hy
-    exact Finset.disjoint_left.mp h hyD (f.injective (hyEq.trans hzEq.symm) ▸ hzE)
   have hm (D : Finset α) : g D ∈ H.1.map g ↔ D ∈ H.1 := Finset.mem_map' g
   refine ⟨H.1.map g, (hm S).mpr H.2.1, ?_, ?_, ?_, ?_⟩
   · intro D hD
@@ -1089,13 +937,13 @@ private def mapHierarchy {α β : Type} [DecidableEq α] [DecidableEq β]
     rcases H.2.2.2.2.1 D hD E hE with h | h | h
     · exact Or.inl (Finset.map_subset_map.mpr h)
     · exact Or.inr (Or.inl (Finset.map_subset_map.mpr h))
-    · exact Or.inr (Or.inr (hDisj h))
+    · exact Or.inr (Or.inr ((Finset.disjoint_map f).mpr h))
   · intro A hA hcard
     obtain ⟨D, hD, rfl⟩ := Finset.mem_map.mp hA
     change 1 < (D.map f).card at hcard
     have hc : 1 < D.card := by simpa using hcard
     obtain ⟨E, hE, F, hF, hd, hu⟩ := H.2.2.2.2.2 D hD hc
-    exact ⟨g E, (hm E).mpr hE, g F, (hm F).mpr hF, hDisj hd,
+    exact ⟨g E, (hm E).mpr hE, g F, (hm F).mpr hF, (Finset.disjoint_map f).mpr hd,
       by simp [g, ← Finset.map_union, hu]⟩
 
 private noncomputable def mapHierarchyEquiv {α β : Type} [Fintype α] [Fintype β]
@@ -1113,21 +961,10 @@ private theorem score_map {α β : Type} [DecidableEq α] [DecidableEq β]
     (f : α ↪ β) {S : Finset α} (H : Hierarchy S) :
     score (mapHierarchy f H) = score H := by
   let g := (Finset.mapEmbedding f).toEmbedding
-  have hcard (E : Finset α) : (g E).card = E.card := Finset.card_map _
-  have hfilter (p : ℕ → Prop) [DecidablePred p] :
-      ((H.1.map g).filter fun D => p D.card) =
-        (H.1.filter fun D => p D.card).map g := by
-    ext D
-    simp only [Finset.mem_filter, Finset.mem_map]
-    constructor
-    · rintro ⟨⟨E, hE, rfl⟩, hp⟩
-      exact ⟨E, ⟨hE, hcard E ▸ hp⟩, rfl⟩
-    · rintro ⟨E, ⟨hE, hp⟩, rfl⟩
-      exact ⟨⟨E, hE, rfl⟩, (hcard E).symm ▸ hp⟩
   change ((H.1.map g).filter fun D => D.card = 2).card +
     ((H.1.map g).filter fun D => D.card + 1 = (S.map f).card).card = _
-  rw [Finset.card_map, hfilter (· = 2), hfilter (fun c => c + 1 = S.card),
-    Finset.card_map, Finset.card_map]
+  have hcard (E : Finset α) : (g E).card = E.card := Finset.card_map _
+  simp only [Finset.filter_map, Function.comp_def, Finset.card_map, hcard]
   rfl
 
 private theorem card_classes_eq {n k : ℕ} (hn : 4 ≤ n) (r : Fin n) :

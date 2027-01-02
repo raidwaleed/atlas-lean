@@ -30,7 +30,7 @@ Hence, to first order, detected events plotted by (total-intensity deviation, $|
 
 No alteration here raises the share of $B$. The two heterozygote BAF bands $\tfrac12 \pm |\Delta\mathrm{BAF}|$ seen in the data are the two orientations of a site: $\tfrac12 - |\Delta\mathrm{BAF}|$ as here, and $\tfrac12 + |\Delta\mathrm{BAF}|$ at a site whose $B$ allele lies on the homologue that is kept or gained, where the roles of the alleles swap.
 
-## Expansion
+## Proof sketch
 
 The table follows by counting allele copies in the mixture: normal cells contribute one $A$ and one $B$; altered cells contribute the post-event counts; weight these by $1-c$ and $c$. For example, under loss the $B$ count is $(1-c)\cdot 1 + c \cdot 0 = 1-c$ and the total is $2-c$, so $\mathrm{BAF} = (1-c)/(2-c)$ and $|\Delta\mathrm{BAF}| = 1/2 - (1-c)/(2-c) = c/(2(2-c))$. Inverting the appropriate row converts a measured imbalance into a clonal cell fraction once the event type is known; this is how cell fractions of detected alterations are estimated. Copy-neutral LOH is the most detectable event per unit cell fraction because it moves one allele's share by $c/2$ without diluting the total.
 

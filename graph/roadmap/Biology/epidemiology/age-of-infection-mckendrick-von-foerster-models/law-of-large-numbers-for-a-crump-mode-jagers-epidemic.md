@@ -26,7 +26,8 @@ where $n$ solves the same linear McKendrick–von Foerster equation with the exp
 
 ## Depends on
 
-- [Decorated age-of-infection model and compartment counts](decorated-age-of-infection-model-and-compartment-counts.md)
+- [Solution of the Kermack–McKendrick age-of-infection model](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/is-solution-2.md)
+- [Decorated compartment size](../sir-seir-and-sis-models/kermack-mckendrick-sir-model/compartment-size.md)
 
 ## Proof depends on
 

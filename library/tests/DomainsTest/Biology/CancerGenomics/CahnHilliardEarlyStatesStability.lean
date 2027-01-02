@@ -77,7 +77,7 @@ example (hΩ : volume Ω = ⊤) (hT : 0 < T) :
   have hmem : ¬ MemL2Q Ω T (fun _ _ => 1) := by
     intro h
     change MemLp (fun _ : ℝ × E n => (1 : ℝ)) 2 _ at h
-    simpa [hvol] using (memLp_const_iff (by norm_num) (by simp)).mp h
+    simpa [hvol] using (memLp_const_iff (by simp)).mp h
   exact ⟨timeDualComponent_eq_top true hmem,
     spatialTrajectoryNorm_neumannH2_eq_top (fun ⟨_, _, hw⟩ => hmem hw.1)⟩
 

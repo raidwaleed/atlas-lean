@@ -50,8 +50,8 @@ private lemma changeBase {Y : Type*} [TopologicalSpace Y] (f : C(X, Y)) {a b : X
   rw [eq]; exact e'.bijective.comp (h.comp e.symm.bijective)
 
 private lemma twoAtOverlap (U V : Set X) (ou : IsOpen U) (ov : IsOpen V) (cover : U ∪ V = univ)
-    (pu : IsPathConnected U) (sv : IsSimplyConnected V) (sw : IsSimplyConnected (U ∩ V))
-    (b : ↥(U ∩ V)) : Bijective (map (ContinuousMap.subtypeVal U) (inclusionInterLeft U V b)) := by
+    (sv : IsSimplyConnected V) (sw : IsSimplyConnected (U ∩ V)) (b : ↥(U ∩ V)) :
+    Bijective (map (ContinuousMap.subtypeVal U) (inclusionInterLeft U V b)) := by
   let l := map (inclusionSub U) (inclusionInterLeft U V b)
   let r := map (inclusionSub V) (inclusionInterRight U V b)
   let φ := Monoid.Coprod.lift l r
@@ -67,37 +67,16 @@ private lemma twoAtOverlap (U V : Set X) (ou : IsOpen U) (ov : IsOpen V) (cover 
   constructor
   · have e : φ.comp Monoid.Coprod.inl = l := Monoid.Coprod.lift_comp_inl ..
     change Injective l; rw [← e]; exact inj.comp Monoid.Coprod.inl_injective
-  · let D : Bool → Opens X := fun i ↦ if i then ⟨U, ou⟩ else ⟨V, ov⟩
-    have hc : IsOpenCover D := by
-      apply IsOpenCover.mk; apply top_unique; intro y _
-      rcases (show y ∈ U ∪ V from cover ▸ mem_univ y) with h | h
-      · exact Opens.mem_iSup.mpr ⟨true, h⟩
-      · exact Opens.mem_iSup.mpr ⟨false, h⟩
-    have hb (i : Bool) : b.val ∈ D i := by
-      cases i
-      · exact b.property.2
-      · exact b.property.1
-    have pc (i j : Bool) : IsPathConnected ((D i : Set X) ∩ D j) := by
-      cases i <;> cases j
-      · simpa [D] using sv.isPathConnected
-      · simpa [D, inter_comm V U] using sw.isPathConnected
-      · exact sw.isPathConnected
-      · simpa [D] using pu
-    intro g; obtain ⟨w, rfl⟩ := vanKampen_surjective D hb hc (fun i j _ => pc i j) g
-    let j : (i : Bool) → FundamentalGroup (D i) ⟨b.val, hb i⟩ →* FundamentalGroup X b.val :=
-      fun i ↦ map (ContinuousMap.subtypeVal _) _
-    change ∃ q, l q = Monoid.CoprodI.lift j w
-    induction w using Monoid.CoprodI.induction_left with
-    | one => exact ⟨1, (map_one _).trans (map_one _).symm⟩
-    | @mul i c w ih =>
-      obtain ⟨q, eq⟩ := ih
-      rw [map_mul, Monoid.CoprodI.lift_of, ← eq]
-      cases i
-      · have : Subsingleton (FundamentalGroup (D false) ⟨b.val, hb false⟩) :=
-          inferInstanceAs (Subsingleton (FundamentalGroup V _))
-        rw [Subsingleton.elim c 1, map_one]; exact ⟨q, (one_mul _).symm⟩
-      · let a : FundamentalGroup U (inclusionInterLeft U V b) := c
-        exact ⟨a * q, map_mul l a q⟩
+  · let D : Bool → Opens X := fun i ↦ cond i ⟨U, ou⟩ ⟨V, ov⟩
+    have hs := vanKampen_surjective D (Bool.forall_bool.mpr ⟨b.2.2, b.2.1⟩)
+      (.mk <| by ext x; simp [D, Bool.exists_bool, or_comm, ← Set.ext_iff.mp cover x]) (by
+        rintro (_ | _) (_ | _) h
+        exacts [absurd rfl h, inter_comm U V ▸ sw.isPathConnected, sw.isPathConnected,
+          absurd rfl h])
+    refine MonoidHom.range_eq_top.mp <| top_unique <| (MonoidHom.range_eq_top.mpr hs).ge.trans <|
+      Monoid.CoprodI.lift_range_le _ _ <| Bool.forall_bool.mpr ⟨?_, le_rfl⟩
+    rintro _ ⟨q, rfl⟩; rw [show q = 1 from Subsingleton.elim (α := FundamentalGroup V _) q 1]
+    exact ⟨1, (map_one l).trans (map_one r).symm⟩
 
 /-- **Adjoining a simply connected open set without changing the fundamental group.**
 Suppose two open sets $U,V$ cover a space. If $U$ is path-connected and both $V$ and
@@ -114,7 +93,7 @@ theorem two_open (U V : Set X) (ou : IsOpen U) (ov : IsOpen V) (cover : U ∪ V 
   obtain ⟨b, hb⟩ := sw.nonempty
   have := isPathConnected_iff_pathConnectedSpace.mp pu
   exact changeBase _ (PathConnectedSpace.somePath _ x)
-    (twoAtOverlap U V ou ov cover pu sv sw ⟨b, hb⟩)
+    (twoAtOverlap U V ou ov cover sv sw ⟨b, hb⟩)
 
 private lemma sc_preimage {S A : Set X} (h : A ⊆ S) (sc : IsSimplyConnected A) :
     IsSimplyConnected ((Subtype.val : S → X) ⁻¹' A) := by

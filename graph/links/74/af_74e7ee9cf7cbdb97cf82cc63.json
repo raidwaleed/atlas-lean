@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/social-choice/fair-division-frontiers/approximate-maximin-share-allocations/maximin-shares-shared-valuation.md"}], "id": "af_74e7ee9cf7cbdb97cf82cc63", "object": [{"location": {"declaration": "MathlibExt.GameTheory.FairDivision.Indivisible.exists_maximinShare_allocation_of_shared_valuation"}}]}

@@ -62,7 +62,9 @@ private theorem conj_mem_inertiaSubgroupIn_of_smul {K K' : Type*} [Field K] [Fie
   have hsD := Subgroup.map_subtype_le _ hs
   have hD : u⁻¹ * s * u ∈ A.decompositionSubgroup K := by
     change (u⁻¹ * s * u) • A = A
-    rw [mul_smul, mul_smul, show s • u • A = u • A from hsD, inv_smul_smul]
+    rw [mul_assoc]
+    exact (mul_smul u⁻¹ (s * u) A).trans
+      (inv_smul_eq_iff.mpr ((mul_smul s u A).trans (show s • u • A = u • A from hsD)))
   refine (mem_inertiaSubgroupIn_iff_forall_pow_eq_one (F := F) A hA hD).mpr
     fun ζ n hn hnA hζ => ?_
   have hn' : (n : K') ≠ 0 := fun h0 => hnA (by

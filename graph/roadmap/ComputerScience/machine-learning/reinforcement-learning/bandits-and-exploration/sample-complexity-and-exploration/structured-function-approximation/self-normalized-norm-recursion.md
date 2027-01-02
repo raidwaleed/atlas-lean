@@ -16,15 +16,23 @@ With $Z = Z_{t-1}$, $x = x_t$, $\eta = \eta_t$ and $u = \sum_{i < t} x_i \eta_i$
 
 ## Depends on
 
-None.
+- [Positive definite matrix](../../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
 
 ## Proof depends on
 
 - [Sherman–Morrison applied to the candidate marker](../../../../../../Biology/statistical-genetics/mixed-models-and-correction-for-confounding/proximal-contamination-in-mixed-model-associatio/inv-add-smul-vec-mul-vec-mul-vec.md), for $Z'^{-1} x$
+- [Woodbury identity for positive definite matrices](../../../../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/woodbury.md), with $B = Z^{-1}$, $H = x^{\mathsf T}$ and $R = 1$, for $Z'^{-1} u$
+- [The inverse of a positive definite matrix is positive definite](../../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def-inv.md)
+- [Positive definite matrices are positive semidefinite](../../../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def-pos-semidef.md)
+- [Cauchy–Schwarz inequality for a positive semidefinite form](../../../../../../LinearAlgebra/positive-definite-matrices/determinant-inequalities/hadamard-s-inequality-and-determinant-bounds-for/dot-product-mul-vec-sq-le.md), with $Y = Z^{-1}$, for $|c| \le \omega\, \lVert u \rVert_{Z^{-1}}$
 
 ## Expansion
 
-A good expansion computes $Z'^{-1} x$ and $Z'^{-1} u$ by the formula of Sherman and Morrison.
+Expand $\lVert u + \eta x \rVert_{Z'^{-1}}^2$ with $Z'^{-1} x = Z^{-1} x / (1 + \omega^2)$ and $Z'^{-1} u = Z^{-1} u - c\, Z^{-1} x / (1 + \omega^2)$. For the inequality drop the term $-c^2 / (1 + \omega^2)$ and use $\omega^2 / (1 + \omega^2) \le \min\{1, \omega^2\}$.
+
+## Related topics
+
+- [Quadratic form of an action in the inverse Gram matrix](../../multi-armed-bandits/linear-bandits/elliptical-quadratic.md): in the application to a noise sum, $\omega^2$ is this quadratic form for $x_t$.
 
 ## Sources
 

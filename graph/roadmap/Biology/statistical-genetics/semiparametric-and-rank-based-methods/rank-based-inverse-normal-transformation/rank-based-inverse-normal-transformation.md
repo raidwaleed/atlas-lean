@@ -1,22 +1,24 @@
 # Rank-based inverse normal transformation
 
-Let $W_1, \dots, W_n$ be observations of a continuous phenotype, with $\operatorname{rank}(W_i) \in \{1, \dots, n\}$ (no ties), $\Phi$ the standard normal distribution function and $c \in [0, 1/2]$ an offset. The rank-based inverse normal transformation is
+Let $n \ge 1$, let $W_1, \dots, W_n$ be observations in a linearly ordered set, for example real numbers, and let
+
+$$\operatorname{rank}(W_i) = 1 + \#\{k : W_k < W_i\}$$
+
+be the rank of $W_i$. Without ties the ranks are $1, \dots, n$ in increasing order of the observations, and tied observations share the smallest rank of their group. Let $\Phi$ be the standard normal distribution function, and let $\Phi^{-1}(u) = \inf\{x \in \mathbb{R} : u \le \Phi(x)\}$ for $u \in (0, 1)$ and $\Phi^{-1}(u) = 0$ for $u \notin (0, 1)$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md). For a real number $c$, the offset, the rank-based inverse normal transformation of $W_i$ is
 
 $$\mathrm{INT}(W_i) = \Phi^{-1}\!\left(\frac{\operatorname{rank}(W_i) - c}{n + 1 - 2c}\right),$$
 
-conventionally with the Blom offset $c = 3/8$.
+where the quotient is read as $0$ if $n + 1 = 2c$.
 
-**Properties.**
+See [Range of the fractional ranks](range-of-the-fractional-ranks.md) and [Normal distribution function at the transformed values](normal-distribution-function-at-the-transformed-values.md) for the arguments of $\Phi^{-1}$, [Transformed values of opposite ranks](transformed-values-of-opposite-ranks.md) and [Sum of the transformed values of a sample without ties](sum-of-the-transformed-values.md) for the symmetry of the transformed sample, and [Asymptotic normality of the rank-based inverse normal transformation of a fixed observation in an i.i.d. sample from a continuous distribution](asymptotic-normality-of-the-transformation.md) for large samples.
 
-1. For every $c \in [0, 1/2]$ the fractional ranks $(r - c)/(n + 1 - 2c)$, $r = 1, \dots, n$, lie strictly in $(0, 1)$, so all transformed values are finite.
-2. The transformed sample is symmetric: the values for ranks $r$ and $n + 1 - r$ are negatives of each other, so $\sum_i \mathrm{INT}(W_i) = 0$.
-3. If the $W_i$ are independent with a common continuous distribution function $F_W$, then $F_W(W_i)$ is uniform on $(0, 1)$, the empirical distribution function $F_n$ converges uniformly to $F_W$, and $\mathrm{INT}(W_i)$ is asymptotically standard normal whatever $F_W$ is.
+## Remarks
 
-Different offsets give $Z$-scores that are nearly linear transformations of one another, so the choice of $c$ has little effect on association tests.
+The intended case is a sample of a continuous phenotype without ties, with an offset $c \in [0, 1/2]$, conventionally the Blom offset $c = 3/8$.
 
-## Expansion
+Without ties and for offsets in $[0, 1/2]$, different offsets give $Z$-scores that are nearly linear transformations of one another, so for the score test with an intercept and no other covariate the choice of $c$ usually has little effect.
 
-For $r = 1$ the fractional rank is $(1-c)/(n+1-2c) > 0$, and for $r = n$ it is $(n-c)/(n+1-2c) < 1$ because $c < 1$. Symmetry holds since $\frac{(n+1-r) - c}{n+1-2c} = 1 - \frac{r - c}{n+1-2c}$ and $\Phi^{-1}(1-u) = -\Phi^{-1}(u)$. Asymptotic normality combines the probability integral transform, the Glivenko–Cantelli theorem and continuity of $\Phi^{-1}$ on $(0,1)$.
+These remarks are not part of the definition.
 
 ## Sources
 

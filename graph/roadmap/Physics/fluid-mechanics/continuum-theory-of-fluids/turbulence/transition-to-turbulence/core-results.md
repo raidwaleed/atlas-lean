@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76F06.
 
 ## Depends on
 
-- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
+- [Cylindrical Poiseuille flow solves the Navier-Stokes equations](../../../viscous-flow/laminar-flow-ports/pipe-poiseuille-flow-navier-stokes.md)
 
 ## Proof depends on
 
@@ -28,8 +28,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../laminar-flow-ports/README.md)
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../../viscous-flow/laminar-flow-ports/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 
 ## Sources
 

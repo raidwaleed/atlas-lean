@@ -3,6 +3,8 @@
 Strongest polynomial invariants, moment invariants of probabilistic loops and separating invariants of affine programs, and when they can be computed or decided.
 
 - [Moment invariant ideal of a probabilistic loop](moment-invariant-ideal.md)
+- [Moment invariant ideal of a probabilistic loop with convergent moments](moment-invariant-ideal-with-convergent-moments.md)
+- [The moment invariant ideal is finitely generated](moment-invariant-ideal-is-finitely-generated.md)
 - [Uncomputability of moment invariant ideals](moment-ideal-hardness/README.md)
 - [Half Space](half-space.md)
 - [Has Algebraic Coeffs](has-algebraic-coeffs.md)

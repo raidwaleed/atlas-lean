@@ -17,6 +17,7 @@ import Mathlib.NumberTheory.Divisors
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Ring.GeomSum
 
 namespace MetaMathlibExt
 

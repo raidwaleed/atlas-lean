@@ -28,6 +28,8 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 
 ## Proof depends on
 
+- [Zero boundary values give a quasicontinuous extension vanishing outside the open set](zero-boundary-values-give-a-quasicontinuous-extension.md): the "only if" direction.
+- [A quasicontinuous extension vanishing quasieverywhere outside the open set gives zero boundary values](quasicontinuous-extension-vanishing-outside-gives-zero-boundary-values.md): the "if" direction, applied to $v$, whose restriction to $\Omega$ equals $u$ almost everywhere.
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md): quasiuniform convergence of the zero-extended test functions yields continuity on good complements.
 - [Meyers–Serrin theorem (H = W)](../../../function-spaces/sobolev-spaces-and-variational-foundations/meyers-serrin-density-theorem.md): compactly supported Sobolev approximants inside the open set can be smoothed there.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): controls the gradient terms when the capacitary cutoffs are removed.
@@ -36,8 +38,7 @@ of real $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everyw
 
 ## Expansion
 
-
-For necessity, zero-extend the smooth approximants (Kinnunen, §1.9, Remark 1.26, p. 23) and apply the [quasiuniform subsequence theorem](../../quasicontinuity-of-sobolev-functions/quasiuniformly-convergent-sobolev-subsequence.md). The pointwise limit agrees almost everywhere with the whole-space Sobolev limit, is continuous on the complements where convergence is uniform, and vanishes outside $\Omega$ off the exceptional set (Kinnunen, §4.3, Corollary 4.25, p. 107, and §4.5, Theorem 4.33, pp. 114–115). For sufficiency, use the [interior support of the cutoff truncation](compact-support-after-a-capacitary-cutoff.md). Supply the reduction to bounded, nonnegative, compactly supported representatives and the estimates for convergence in the Sobolev norm (Kinnunen, §4.5, Theorem 4.34, proof steps (1) and (3), pp. 115–117).
+The two directions have pages, listed above, derived here along the outline of Kinnunen's proof (zero extension of smooth approximants and the quasiuniform subsequence for necessity; the capacitary cutoff, the reduction to bounded, nonnegative, compactly supported functions and the Sobolev-norm estimates for sufficiency). It remains to compare them with Theorems 4.33 and 4.34 of Kinnunen's notes.
 
 ## Sources
 

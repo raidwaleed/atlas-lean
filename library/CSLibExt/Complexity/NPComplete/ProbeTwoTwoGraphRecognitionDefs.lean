@@ -34,8 +34,10 @@ at most `k` independent sets and `ℓ` cliques. A graph is `(k, ℓ)` if it has 
 `(k, ℓ)` unpartitioned probe problems: they are NP-complete if `k + ℓ ≥ 3`, and polynomial
 otherwise." This is the case `k = ℓ = 2`. ISGCI cites the authors' 2013 conference paper on
 generalized split probe problems. Recognizing `(2,2)`-graphs themselves is polynomial
-(Brandstädt; Feder et al.). Membership in NP: the probe partition, the added edges and the
-`(2,2)`-partition are a polynomial-size certificate.
+(Brandstädt; Feder et al.). Membership in NP, although the vertex count `n` is written in binary:
+an isolated vertex can always be a probe in the first independent set, so the probe partition,
+the added edges and the `(2,2)`-partition on the at most `2|E|` non-isolated vertices are a
+certificate of size polynomial in the length of the edge list.
 
 `IsTwoTwoGraph H` asks for a labelling `c : Fin n → Fin 4` whose classes `0` and `1` are
 independent sets and whose classes `2` and `3` are cliques of `H` (Mathlib's

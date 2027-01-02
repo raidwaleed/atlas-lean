@@ -28,6 +28,23 @@ private theorem full_support (n : ℕ) [NeZero n] :
   ext i
   simp [PMF.mem_support_iff]
 
+-- The mass formula applies to the third marginal even on an infinite alphabet.
+example {Ω : Type} (p : PMF Ω) (X Y Z : Ω → ℕ) (h : IsRecoverableTriple p X Y Z)
+    (x z : ℕ) (hx : x ∈ (p.map X).support) (hz : z ∈ (p.map Z).support) :
+    p.map X x = p.map Z z := by
+  obtain ⟨m, _, ux, nx, _, _, uz, nz⟩ := h.common_uniform_support
+  rw [ux.2 _ hx, uz.2 _ hz, nx, nz]
+
+-- A fair bit and a constant cannot belong to the same recoverable triple.
+example (Z : Fin 2 → ℕ) : ¬IsRecoverableTriple (PMF.uniformFintype (Fin 2)) id
+    (Function.const _ (0 : ℕ)) Z := by
+  intro h
+  obtain ⟨m, _, _, nx, _, ny, _, _⟩ := h.common_uniform_support
+  have he := nx.trans ny.symm
+  rw [PMF.map_id, PMF.map_const, PMF.support_pure, Set.ncard_singleton, full_support,
+    Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin] at he
+  exact absurd he (by decide)
+
 -- The two variables may be identical, not just independent copies.
 example (n : ℕ) [NeZero n] :
     HasTwoTripleExtension ((PMF.uniformFintype (Fin n)).map fun i ↦ (i, i)) := by

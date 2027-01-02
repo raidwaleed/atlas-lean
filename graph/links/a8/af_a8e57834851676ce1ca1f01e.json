@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/shared-memory-objects/asynchronous-shared-memory-executions/initial.md"}], "id": "af_a8e57834851676ce1ca1f01e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Distributed.AsynchronousSharedMemory.Model.initial"}}]}

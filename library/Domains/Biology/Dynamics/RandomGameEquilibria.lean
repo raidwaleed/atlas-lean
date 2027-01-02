@@ -422,7 +422,8 @@ private theorem ae_count_signVariations {Ω : Type*} [MeasurableSpace Ω] {μ : 
   have hβ : ∀ k < n + 1, a k ω - b k ω ≠ 0 := fun k hk => hω1 k (mem_range.mpr hk)
   have hQ : payoffPoly (n + 1) (fun k => a k ω - b k ω) ≠ 0 :=
     payoffPoly_ne_zero (by omega) (hβ 0 (by omega))
-  obtain ⟨i, hi⟩ := exists_signVariations_eq_roots_countP_pos_add_two_mul hQ
+  obtain ⟨i, hi⟩ := exists_signVariations_eq_roots_countP_pos_add_two_mul
+    (payoffPoly (n + 1) fun k => a k ω - b k ω)
   refine ⟨hβ, _, i, encard_eq_countP (a := fun k => a k ω) (b := fun k => b k ω) (by omega) hQ
     (fun t _ => hω2 t), ?_⟩
   rw [← signVariations_payoffPoly (by omega) hβ, hi]

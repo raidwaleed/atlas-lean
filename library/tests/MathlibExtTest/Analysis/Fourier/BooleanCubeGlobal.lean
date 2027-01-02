@@ -20,7 +20,7 @@ open MeasureTheory StatMech
 open scoped BigOperators
 
 local notation "biasedLaw(" p ")" =>
-  bernoulliProductMeasure (Subtype.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))) : NNReal)
+  bernoulliProductMeasure (NNReal.mk (p : ℝ) (le_of_lt (And.left (Subtype.property p))))
     (le_of_lt (And.right (Subtype.property p)))
 
 private noncomputable def quarter : Set.Ioo (0 : ℝ) 1 := ⟨1 / 4, by norm_num⟩
@@ -33,7 +33,7 @@ private def score (b : Bool) : ℝ := if b then 1 else 0
 -- Enumerate both one-bit configurations directly using the existing law's singleton masses.
 private theorem integral_one_bit (p : Set.Ioo (0 : ℝ) 1) (f : BoolCube 1 → ℝ) :
     (∫ y : BoolCube 1, f y ∂biasedLaw(p)) = p * f (fun _ => true) + (1 - p) * f (fun _ => false) := by
-  let q : NNReal := ⟨p, p.property.1.le⟩
+  let q : NNReal := .mk p p.property.1.le
   have hq : q ≤ 1 := p.property.2.le
   change (∫ y : BoolCube 1, f y ∂bernoulliProductMeasure q hq) = _
   have hf : Integrable f (bernoulliProductMeasure q hq) := Integrable.of_finite
@@ -54,7 +54,7 @@ private theorem integral_one_bit (p : Set.Ioo (0 : ℝ) 1) (f : BoolCube 1 → �
 
 private theorem integral_biased_const {n : ℕ} (p : Set.Ioo (0 : ℝ) 1) (c : ℝ) :
     (∫ _ : BoolCube n, c ∂biasedLaw(p)) = c := by
-  let q : NNReal := ⟨p, p.property.1.le⟩
+  let q : NNReal := .mk p p.property.1.le
   have hq : q ≤ 1 := p.property.2.le
   change (∫ _ : BoolCube n, c ∂bernoulliProductMeasure q hq) = c
   let _ : IsProbabilityMeasure (bernoulliProductMeasure (E := Fin n) q hq) := inferInstance

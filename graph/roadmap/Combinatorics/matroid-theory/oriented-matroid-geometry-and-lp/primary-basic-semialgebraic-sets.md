@@ -22,14 +22,6 @@ With $r = s = t = 0$ the set $V(\Omega)$ is all of $\mathbb{R}^n$, and the colle
 
 The source's claims beyond the statement above. The finite set $\{0, 1\}$ and the open interval $(0, 1)$ are primary basic semialgebraic subsets of $\mathbb{R}$, while the closed interval $[0, 1]$ is a basic semialgebraic set that is not primary (Richter-Gebert 1995, §2.2, p. 4). The realization space of a chirotope is a primary semialgebraic set: it is cut out by fixing some matrix entries and prescribing the signs of determinants (Richter-Gebert 1995, §2.2, p. 4). Richter-Gebert and Ziegler make the same observation for realization spaces of polytopes (Richter-Gebert and Ziegler 1995, §1, p. 3 of the arXiv version). Richter-Gebert and Ziegler write the strict inequalities as $g_j > 0$, which describes the same sets after replacing $g_j$ by $-g_j$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Jürgen Richter-Gebert, "Mnëv's universality theorem revisited", *Séminaire Lotharingien de Combinatoire* 34 (1995), Article B34h, §2.2, pp. 3–4, <https://www.mat.univie.ac.at/~slc/s/s34berlin.html>.

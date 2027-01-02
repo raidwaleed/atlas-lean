@@ -9,6 +9,10 @@ holds in $\mathbb C[[z_1,\dots,z_d]]$.
 ## Depends on
 
 - [Boundary-value problem for a constant-coefficient recurrence](kernel-boundary-value-problem.md)
+- [Kernel polynomial of a constant-coefficient recurrence](kernel-polynomial.md)
+- [Interior series of a boundary-value problem](interior-series.md)
+- [Known series of a boundary-value problem](known-series.md)
+- [Unknown series of a boundary-value problem](unknown-series.md)
 
 ## Sources
 

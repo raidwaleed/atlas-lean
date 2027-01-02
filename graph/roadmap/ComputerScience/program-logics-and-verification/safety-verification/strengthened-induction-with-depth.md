@@ -14,7 +14,7 @@ Then the system is $P$-safe. Without the restriction to loop-free paths in the s
 
 ## Proof depends on
 
-- [Induction over loop-free paths decides safety](induction-over-loop-free-paths-decides-safety.md)
+- [Induction over loop-free paths decides safety in finite systems](induction-over-loop-free-paths-decides-safety.md)
 
 ## Related topics
 

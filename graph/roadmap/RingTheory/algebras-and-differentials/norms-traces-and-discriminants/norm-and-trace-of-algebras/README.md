@@ -21,6 +21,7 @@ Multiplication by an element gives a linear endomorphism of the algebra. Its tra
 ## Computing in a field extension
 
 - [Trace from the roots of the minimal polynomial](trace-from-minimal-polynomial.md)
+- [Trace from the next-to-leading coefficient of the minimal polynomial](trace-from-next-to-leading-coefficient.md)
 - [Trace as a sum over the embeddings of a separable extension](trace-sum-of-embeddings.md)
 - [Norm as a product over the embeddings of a separable extension](norm-product-of-embeddings.md)
 

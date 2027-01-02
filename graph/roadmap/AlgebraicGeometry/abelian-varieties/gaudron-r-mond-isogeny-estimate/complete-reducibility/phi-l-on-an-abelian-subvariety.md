@@ -15,6 +15,14 @@ L^{-1})$, as $\imath$ is a homomorphism. In 2, the kernel is that of $\phi_{\ima
 finite as $\imath^* L$ is ample (item 2 of the dual abelian variety: $\phi_{\imath^* L}$ is then an
 isogeny with kernel $K(\imath^* L)$).
 
+## Proof sketch
+
+For item 1 take $f=\imath$ in the identity $\phi_{f^* L} = f^\vee \circ \phi_L \circ f$ for a homomorphism $f \colon B \to A$ of
+  abelian varieties: the Mumford bundle of $f^* L$ on $B \times B$ is the pull-back by $f \times f$
+  of that of $L$, as $m \circ (f \times f) = f \circ m$ for the respective addition maps $m$, and the defining property of $f^\vee$ in item
+  3 of the dual abelian variety, with the uniqueness in its universal property (item 1), identifies
+  the homomorphisms these families define.
+
 ## Expansion
 
 

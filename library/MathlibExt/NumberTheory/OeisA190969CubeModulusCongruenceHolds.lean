@@ -84,11 +84,16 @@ private def shift (r f : R[X]) : R[X] := δ f - r * (1 - X) * f
 private def L (r f : R[X]) : R[X] :=
   shift r (shift r (shift r f)) - 4 * q * shift r f - 2 * δ q * f
 
+private lemma shift_zero_eq (f : R[X]) : shift 0 f = δ f := by simp [shift]
+
+private lemma shift_prod (r s f g : R[X]) :
+    shift (r + s) (f * g) = shift r f * g + f * shift s g := by
+  simp only [shift, δ, derivative_mul]
+  ring
+
 private lemma shift_mul (r f g : R[X]) :
     shift r (f * g) = δ f * g + f * shift r g := by
-  unfold shift δ
-  rw [derivative_mul]
-  ring
+  simpa only [zero_add, shift_zero_eq] using shift_prod 0 r f g
 
 private lemma L_term {r f l : R[X]} (h : shift r f = l * f) :
     L r f = (l ^ 3 + 3 * l * δ l + δ (δ l) - 4 * q * l - 2 * δ q) * f := by
@@ -101,26 +106,28 @@ private lemma L_term {r f l : R[X]} (h : shift r f = l * f) :
   simp only [map_add, derivative_mul]
   ring
 
-private lemma shift_zero_eq (f : R[X]) : shift 0 f = δ f := by simp [shift]
+private lemma δ_mul (f g : R[X]) : δ (f * g) = δ f * g + f * δ g := by
+  simpa only [shift_zero_eq] using shift_mul 0 f g
+
+private lemma shift_add (r f g : R[X]) :
+    shift r (f + g) = shift r f + shift r g := by
+  simp only [shift, δ, map_add]
+  ring
 
 private lemma δ_pow {f l : R[X]} (hf : δ f = l * f) (k : ℕ) :
     δ (f ^ k) = k * l * f ^ k := by
   induction k with
   | zero => simp [δ]
   | succ k ih =>
-    rw [pow_succ, Nat.cast_succ, ← shift_zero_eq, shift_mul, shift_zero_eq, ih, hf]
+    rw [pow_succ, Nat.cast_succ, δ_mul, ih, hf]
     ring
 
 private lemma δ_term {G H g h : R[X]} (hG : δ G = g * G) (hH : δ H = h * H)
     {n k : ℕ} (hk : k ≤ n) (r : R[X]) :
     shift r (term n k G H) =
       (((n : R[X]) - (k : R[X])) * g + (k : R[X]) * h - r * (1 - X)) * term n k G H := by
-  have mul (a b : R[X]) : δ (a * b) = δ a * b + a * δ b := by
-    unfold δ
-    rw [derivative_mul]
-    ring
   unfold shift term
-  rw [mul, mul, δ_pow hG, δ_pow hH, Nat.cast_sub hk]
+  rw [δ_mul, δ_mul, δ_pow hG, δ_pow hH, Nat.cast_sub hk]
   have hz : δ ((Nat.centralBinom k : R[X]) ^ 3 * 256 ^ (n - k)) = 0 := by
     simp [δ, derivative_pow]
   rw [hz]
@@ -128,15 +135,11 @@ private lemma δ_term {G H g h : R[X]} (hG : δ G = g * G) (hH : δ H = h * H)
 
 private lemma L_sum (r G H : R[X]) (m n : ℕ) :
     L r (∑ k ∈ range m, term n k G H) = ∑ k ∈ range m, L r (term n k G H) := by
-  have add (a b : R[X]) : shift r (a + b) = shift r a + shift r b := by
-    simp only [shift, δ, map_add]
-    ring
   induction m with
   | zero => simp [L, shift, δ]
   | succ m ih =>
     rw [sum_range_succ, sum_range_succ, ← ih]
-    unfold L
-    simp only [add]
+    simp only [L, shift_add]
     ring
 
 -- The recurrence for the central binomial coefficient cancels adjacent terms.
@@ -207,20 +210,9 @@ private def b₃ (r f : R[X]) := shift r (b₂ r f) - 6 * q * shift r f
 private def b₄ (r f : R[X]) := shift r (b₃ r f) - 6 * q * b₂ r f
 private def L₅ (r f : R[X]) := shift r (b₄ r f) - 4 * q * b₃ r f
 
-private lemma shift_prod (r s f g : R[X]) :
-    shift (r + s) (f * g) = shift r f * g + f * shift s g := by
-  simp only [shift, δ, derivative_mul]
-  ring
-
-private lemma shift_add (r f g : R[X]) :
-    shift r (f + g) = shift r f + shift r g := by
-  simp only [shift, δ, map_add]
-  ring
-
 private lemma shift_nat (r f : R[X]) (n : ℕ) :
     shift r (n * f) = n * shift r f := by
-  simp [shift, δ]
-  ring
+  simp [shift_mul, δ]
 
 private def top (r f : R[X]) := shift r (shift r f) - 2 * q * f
 
@@ -450,6 +442,13 @@ private lemma initial_unique {f : R[X]} {n d : ℕ} {r : R[X]}
     rw [mul_zero]
     exact hode k fun i hi => ih i hi (by omega)
 
+private lemma scaled_ext {f g : R[X]} {a b : R} {m : ℕ} (df : f.natDegree ≤ m)
+    (dg : g.natDegree ≤ m) (h : ∀ k ≤ m, (C a * f - C b * g).coeff k = 0) :
+    C a * f = C b * g := by
+  apply (ext_iff_natDegree_le ((natDegree_C_mul_le _ _).trans df)
+    ((natDegree_C_mul_le _ _).trans dg)).mpr
+  simpa only [coeff_sub, sub_eq_zero] using h
+
 -- The differential equation fixes the coefficients through degree 2n up to a
 -- common scalar. Reflection then determines the remaining coefficients.
 private lemma fifth_unique {n : ℕ} {r f g : R[X]}
@@ -465,20 +464,15 @@ private lemma fifth_unique {n : ℕ} {r f g : R[X]}
     · intro k hk
       rw [← fifth_coeff hk, hz, coeff_zero]
     · simp [u, mul_comm]
-  apply sub_eq_zero.mp
-  change u = 0
-  ext k
-  rw [coeff_zero]
-  by_cases hk : k ≤ 2 * n
-  · exact hi k hk
-  by_cases hk' : k ≤ 2 * n + 2 * n
-  · have hr : reflect (2 * n + 2 * n) u = u := by
-      unfold u
-      rw [reflect_sub, reflect_C_mul, reflect_C_mul, rf, rg]
-    rw [← hr, coeff_reflect, revAt_le hk']
-    exact hi _ (by omega)
-  · simp [u, coeff_C_mul, coeff_eq_zero_of_natDegree_lt (df.trans_lt (lt_of_not_ge hk')),
-      coeff_eq_zero_of_natDegree_lt (dg.trans_lt (lt_of_not_ge hk'))]
+  refine scaled_ext df dg fun k hk => ?_
+  change u.coeff k = 0
+  by_cases h : k ≤ 2 * n
+  · exact hi k h
+  have hr : reflect (2 * n + 2 * n) u = u := by
+    unfold u
+    rw [reflect_sub, reflect_C_mul, reflect_C_mul, rf, rg]
+  rw [← hr, coeff_reflect, revAt_le hk]
+  exact hi _ (by omega)
 
 private lemma normalized {f g : R[X]} (h : C (g.coeff 0) * f = C (f.coeff 0) * g)
     (h1 : eval 1 f = eval 1 g) (hu : IsUnit (eval 1 f)) (h0 : IsUnit (f.coeff 0)) :
@@ -500,56 +494,45 @@ private lemma scale_unit (h : IsUnit (2 : R)) (m : ℕ) : IsUnit ((256 : R) ^ m)
   rw [show (256 : R) = 2 ^ 8 by ring]
   exact (h.pow _).pow _
 
+private lemma cancel_ode_factor (h2 : IsUnit (2 : R)) {r f : R[X]} (h : 4 * L r f = 0) :
+    L r f = 0 := by
+  have h4 : IsUnit (4 : R[X]) := by
+    simpa [map_ofNat, show (4 : R[X]) = 2 ^ 2 by ring] using (h2.map C).pow 2
+  exact h4.mul_right_eq_zero.mp h
+
+private lemma prime_odes (hp : 2 < p) (hn : 2 * n + 1 = p) :
+    L 0 (left n : (ZMod p)[X]) = 0 ∧ L 0 (mid n : (ZMod p)[X]) = 0 := by
+  have he : 2 * (n : (ZMod p)[X]) + 1 = 0 := by
+    simpa using congrArg (Nat.cast : ℕ → (ZMod p)[X]) hn
+  have hz : (2 * (n : (ZMod p)[X]) + 1) ^ 3 = 0 := by simp [he]
+  have h2 := (two_ne hp).isUnit
+  refine ⟨cancel_ode_factor h2 (left_ode n hz), ?_⟩
+  simpa only [he] using cancel_ode_factor h2 (mid_ode n hz)
+
 private lemma mod_prime (hp : 2 < p) (hn : 2 * n + 1 = p) :
     (left n : (ZMod p)[X]) = mid n := by
   have h2 := (two_ne hp).isUnit
-  have h4 : IsUnit (4 : (ZMod p)[X]) := by
-    simpa [map_ofNat, show (4 : (ZMod p)[X]) = 2 ^ 2 by ring] using (h2.map C).pow 2
-  have he : (2 * (n : (ZMod p)[X]) + 1) = 0 := by
-    have hh : (p : (ZMod p)[X]) = 0 := by
-      rw [← map_natCast (C : ZMod p →+* (ZMod p)[X]), ZMod.natCast_self, map_zero]
-    simpa using (congrArg (Nat.cast : ℕ → (ZMod p)[X]) hn).trans hh
-  have hc := mid_ode n (show (2 * (n : (ZMod p)[X]) + 1) ^ 3 = 0 by rw [he]; simp)
-  have ha := left_ode n (show (2 * (n : (ZMod p)[X]) + 1) ^ 3 = 0 by rw [he]; simp)
-  rw [he] at hc
+  obtain ⟨ha, hc⟩ := prime_odes hp hn
   have h₁ := at_one (R := ZMod p) n
   refine normalized ?_ (h₁.1.trans h₁.2.2.symm) (h₁.1.symm ▸ scale_unit h2 n)
     (by rw [left_zero]; exact scale_unit h2 n)
   let u : (ZMod p)[X] := C ((mid n : (ZMod p)[X]).coeff 0) * left n -
     C ((left n : (ZMod p)[X]).coeff 0) * mid n
-  have hz : L 0 u = 0 := by
-    unfold u
-    rw [L_linear, h4.mul_left_cancel (ha.trans (mul_zero _).symm),
-      h4.mul_left_cancel (hc.trans (mul_zero _).symm)]
-    ring
-  have hi : ∀ k ≤ 2 * n, u.coeff k = 0 := by
-    refine initial_unique (d := 3) (r := 0) (by simp [u, mul_comm]) ?_ ?_
-    · intro k hk hkp
-      simpa using (mul_ne_zero (two_ne hp) (small_ne k hk (by omega : k < p))).isUnit
-    · intro k hk
-      rw [← third_coeff hk, hz, coeff_zero]
+  have hz : L 0 u = 0 := by simp [u, L_linear, ha, hc]
   obtain ⟨da, _, dc⟩ := degree_bounds (R := ZMod p) n
-  apply sub_eq_zero.mp
-  change u = 0
-  ext k
-  rw [coeff_zero]
-  by_cases hk : k ≤ 2 * n
-  · exact hi _ hk
-  · simp [u, coeff_C_mul, coeff_eq_zero_of_natDegree_lt (da.trans_lt (lt_of_not_ge hk)),
-      coeff_eq_zero_of_natDegree_lt (dc.trans_lt (lt_of_not_ge hk))]
+  apply scaled_ext da dc
+  refine initial_unique (f := u) (d := 3) (r := 0) (by simp [u, mul_comm]) ?_ ?_
+  · intro k hk hkp
+    simpa using (mul_ne_zero (two_ne hp) (small_ne k hk (by omega : k < p))).isUnit
+  · intro k hk
+    rw [← third_coeff hk, hz, coeff_zero]
 
 private abbrev reduce (p : ℕ) : ZMod (p ^ 3) →+* ZMod p :=
   ZMod.castHom (dvd_pow_self p (by decide : 3 ≠ 0)) _
 
 private lemma lift_unit {a : ZMod (p ^ 3)} (ha : reduce p a ≠ 0) : IsUnit a := by
-  have hp := Fact.out (p := p.Prime)
-  have : NeZero p := ⟨hp.ne_zero⟩
-  rw [← ZMod.natCast_zmod_val a, ZMod.isUnit_iff_coprime]
-  apply hp.coprime_pow_of_not_dvd
-  intro h
-  apply ha
-  rw [← ZMod.natCast_zmod_val a, map_natCast, ZMod.natCast_eq_zero_iff]
-  exact h
+  rw [← ZMod.natCast_zmod_val a, ZMod.isUnit_natCast_iff_not_dvd_pow Fact.out (by omega)]
+  rwa [← ZMod.natCast_eq_zero_iff, ← map_natCast (reduce p), ZMod.natCast_zmod_val]
 
 private lemma map_series {S : Type*} [CommRing S] (φ : R →+* S) (G H : R[X]) (n : ℕ) :
     (series n G H).map φ = series n (G.map φ) (H.map φ) := by
@@ -563,18 +546,14 @@ private lemma two_unit (hp : 2 < p) : IsUnit (2 : ZMod (p ^ 3)) :=
 private lemma product_identity (hp : 2 < p) (hn : 2 * n + 1 = p) :
     (mid n * mid n : (ZMod (p ^ 3))[X]) = left n * right n := by
   have h2 := two_unit hp
-  have h4 : IsUnit (4 : (ZMod (p ^ 3))[X]) := by
-    simpa [map_ofNat, show (4 : (ZMod (p ^ 3))[X]) = 2 ^ 2 by ring] using (h2.map C).pow 2
   let r : (ZMod (p ^ 3))[X] := 2 * (n : (ZMod (p ^ 3))[X]) + 1
   have hr : r = (p : (ZMod (p ^ 3))[X]) := by
     unfold r
     simpa using congrArg (Nat.cast : ℕ → (ZMod (p ^ 3))[X]) hn
-  have he : r ^ 3 = 0 := by
-    rw [hr, ← Nat.cast_pow, ← map_natCast (C : ZMod (p ^ 3) →+* (ZMod (p ^ 3))[X]),
-      ZMod.natCast_self, map_zero]
-  have ha := h4.mul_left_cancel ((left_ode n he).trans (mul_zero _).symm)
-  have hb := h4.mul_left_cancel ((right_ode n he).trans (mul_zero _).symm)
-  have hc := h4.mul_left_cancel ((mid_ode n he).trans (mul_zero _).symm)
+  have he : r ^ 3 = 0 := by rw [hr, ← Nat.cast_pow, CharP.cast_eq_zero]
+  have ha := cancel_ode_factor h2 (left_ode n he)
+  have hb := cancel_ode_factor h2 (right_ode n he)
+  have hc := cancel_ode_factor h2 (mid_ode n he)
   have h₁ := at_one (R := ZMod (p ^ 3)) n
   refine normalized ?_ (by simp only [eval_mul, h₁.1, h₁.2.1, h₁.2.2])
     (by rw [eval_mul, h₁.2.2]; exact (scale_unit h2 n).mul (scale_unit h2 n)) ?_
@@ -587,10 +566,8 @@ private lemma product_identity (hp : 2 < p) (hn : 2 * n + 1 = p) :
     · intro k hk hkp
       apply lift_unit
       change reduce p (2 * k - (r + r).coeff 0) ≠ 0
-      rw [hr, coeff_add, ← map_natCast (C : ZMod (p ^ 3) →+* (ZMod (p ^ 3))[X]) p,
-        coeff_C_zero]
-      simp only [map_sub, map_add, map_natCast, ZMod.natCast_self, add_zero, sub_zero,
-        map_mul, map_ofNat]
+      rw [hr, coeff_add, natCast_coeff_zero, map_sub, map_add, map_natCast, ZMod.natCast_self,
+        add_zero, sub_zero, map_mul, map_ofNat, map_natCast]
       exact mul_ne_zero (two_ne hp) (small_ne k hk (by omega))
     · rw [reflect_mul _ _ dc dc, reflect_mid]
     · rw [reflect_mul _ _ da db, reflect_left, ← reflect_left, reflect_reflect, mul_comm]
@@ -625,14 +602,7 @@ private lemma raise_order {f : R[X]} {t : R} (ht : 2 * t * (1 - t) ≠ 0)
 private lemma regular_unique (hp : 2 < p) (hn : 2 * n + 1 = p) {x : ZMod p}
     (hx : 2 * x * (1 - x) ≠ 0) (h₀ : eval x (left n) = 0)
     (h₁ : eval x (δ (left n)) = 0) (h₂ : eval x (δ (δ (left n))) = 0) : False := by
-  have hz : 2 * (n : (ZMod p)[X]) + 1 = 0 := by
-    simpa using (congrArg (Nat.cast : ℕ → (ZMod p)[X]) hn).trans
-      (show (p : (ZMod p)[X]) = 0 by
-        rw [← map_natCast (C : ZMod p →+* (ZMod p)[X]), ZMod.natCast_self, map_zero])
-  have hu : IsUnit (4 : (ZMod p)[X]) := by
-    simpa [map_ofNat, show (4 : (ZMod p)[X]) = 2 ^ 2 by ring] using
-      ((two_ne hp).isUnit.map C).pow 2
-  have he := hu.mul_left_cancel ((left_ode n (by rw [hz]; simp)).trans (mul_zero _).symm)
+  have he := (prime_odes hp hn).1
   simp only [L, shift_zero_eq, sub_eq_zero] at he
   let f : (ZMod p)[X] := left n
   have aux (k : ℕ) (hk : k < p) : low (k + 1) (taylor x f) ∧
@@ -651,13 +621,10 @@ private lemma regular_unique (hp : 2 < p) (hn : 2 * n + 1 = p) {x : ZMod p}
         simpa using small_ne (k + 1) (by omega) hk
       exact ⟨raise_order hx hu' ha hb, raise_order hx hu' hb hc, raise_order hx hu' hc hd⟩
   have z : taylor x f = 0 := by
-    ext j
-    rw [coeff_zero]
-    by_cases hj : j < p
-    · exact (aux j hj).1 _ (by omega)
-    · apply coeff_eq_zero_of_natDegree_lt
-      rw [natDegree_taylor]
-      exact (degree_bounds (R := ZMod p) n).1.trans_lt (by omega)
+    apply leadingCoeff_eq_zero.mp
+    apply (aux (2 * n) (by omega)).1 (taylor x f).natDegree
+    rw [natDegree_taylor]
+    exact Nat.lt_succ_of_le (degree_bounds (R := ZMod p) n).1
   have h := (taylor_eq_zero _ _).mp z
   have hh := left_zero (R := ZMod p) n
   change (f.coeff 0) = _ at hh
@@ -697,10 +664,8 @@ private lemma derivatives {G H u v : R[X]}
   have h₁ := hd 0
   rw [h₀] at h₁
   refine ⟨h₁, ?_⟩
-  have dm (a b : R[X]) : δ (a * b) = δ a * b + a * δ b := by
-    rw [← shift_zero_eq, shift_mul, shift_zero_eq]
   have da (a b : R[X]) : δ (a + b) = δ a + δ b := by simp [δ, mul_add]
-  rw [h₁, da, dm, dm v, h₁, hd 1]
+  rw [h₁, da, δ_mul, δ_mul v, h₁, hd 1]
   ring
 
 private lemma special_moment {t : R} (ht : 16 * t ^ 2 = t - 1) (he : t ^ n = 1) (i : ℕ) :
@@ -925,12 +890,10 @@ private lemma root_sum (hp : 7 < p) (hn : 2 * n + 1 = p) {u : ZMod (p ^ 3)}
     apply sum_subset (range_mono (by omega))
     intro k hk hk'
     simp only [mem_range] at hk hk'
-    have hd : p ∣ Nat.centralBinom k := by
-      rw [Nat.centralBinom, two_mul]
-      exact (Fact.out (p := p.Prime)).dvd_choose_add hk hk (by omega)
     have hz : (Nat.centralBinom k : ZMod (p ^ 3)) ^ 3 = 0 := by
-      rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
-      exact pow_dvd_pow_of_dvd hd 3
+      apply cube_zero
+      rw [map_natCast, ZMod.natCast_eq_zero_iff, Nat.centralBinom, two_mul]
+      exact (Fact.out (p := p.Prime)).dvd_choose_add hk hk (by omega)
     rw [rootTerm, hz, mul_zero, zero_mul]
   rw [← tail, ← special_value hp hn ht, left, series, eval_finsetSum, mul_sum]
   exact sum_congr rfl fun k hk =>

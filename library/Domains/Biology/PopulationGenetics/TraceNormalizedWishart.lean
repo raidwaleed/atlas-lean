@@ -15,6 +15,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Analysis.Analytic.IsolatedZeros
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Complex.ExponentialBounds
@@ -26,8 +27,10 @@ import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 import Mathlib.Analysis.SpecialFunctions.PolynomialExp
 import Mathlib.Analysis.SpecialFunctions.Stirling
+import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.LinearAlgebra.Vandermonde
 import Mathlib.MeasureTheory.Integral.Indicator
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.Topology.Algebra.MvPolynomial
 import MathlibExt.Analysis.Matrix.DeterminantDerivative
@@ -727,8 +730,6 @@ private theorem Kop_norm_le {k : ℝ → ℝ → ℝ} (hk : GoodK k) {C : ℝ} (
   refine (BoundedContinuousFunction.norm_le (by positivity)).mpr fun x => ?_
   rw [Kop_apply hk]
   exact kint_le h f x
-
-private theorem Kop_congr {k k' : ℝ → ℝ → ℝ} (h : k = k') : Kop k = Kop k' := by rw [h]
 
 private theorem GoodK.lin {k l : ℝ → ℝ → ℝ} (hk : GoodK k) (hl : GoodK l) (c : ℝ) :
     GoodK fun x y => k x y + c * l x y := by
@@ -2086,7 +2087,7 @@ private theorem rank_gen {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] 
     {φ : ι → V →L[ℝ] ℝ} {φ0 : V →L[ℝ] ℝ} {v : ι → V} {v0 : V} (h1 : Tendsto φ l (𝓝 φ0))
     (h2 : Tendsto v l (𝓝 v0)) :
     Tendsto (fun i => (φ i).smulRight (v i)) l (𝓝 (φ0.smulRight v0)) := by
-  have h3 := ((ContinuousLinearMap.smulRightL ℝ V V).continuous.tendsto φ0).comp h1
+  have h3 := ((StrongDual.smulRightL ℝ V V).continuous.tendsto φ0).comp h1
   exact ((isBoundedBilinearMap_apply (𝕜 := ℝ) (E := V) (F := V →L[ℝ] V)).continuous.tendsto
     (_, v0)).comp (h3.prodMk_nhds h2)
 

@@ -54,148 +54,31 @@ public theorem perTokenPerplexity_uniform {V : Type*} [Fintype V] [Nonempty V]
     (huniform : ∀ (c : List {token : V // token ≠ stop}) (w : V),
       q (c.map Subtype.val) w = (Fintype.card V : ℝ≥0∞)⁻¹) :
     perTokenPerplexity q stop (.inr sentences) = some (Fintype.card V : ℝ≥0∞) := by
-  have hspec := perTokenPerplexity_spec q stop (.inr sentences)
-  have hNlen : (heldOutTokenSample stop (.inr sentences)).length =
-      (sentences.map fun sentence => sentence.length + 1).sum := hspec.1
-  have hsum : (sentences.map fun sentence => sentence.length + 1).sum ≠ 0 := by
-    intro h0
-    rw [List.sum_eq_zero_iff_forall_eq_nat] at h0
+  obtain ⟨hlen, -, hscore⟩ := perTokenPerplexity_spec q stop (.inr sentences)
+  let sample := heldOutTokenSample stop (.inr sentences)
+  have hN : sample.length ≠ 0 := by
+    intro hz
     obtain ⟨s, hs⟩ := List.exists_mem_of_ne_nil sentences hsentences
-    have hmem : s.length + 1 ∈ sentences.map (fun sentence => sentence.length + 1) := by
-      rw [List.mem_map]
-      exact ⟨s, hs, rfl⟩
-    have hcontra := h0 _ hmem
-    omega
-  have hN : (heldOutTokenSample stop (.inr sentences)).length ≠ 0 := by
-    rw [hNlen]
-    exact hsum
-  have hall : ∀ p ∈ heldOutTokenSample stop (.inr sentences),
-      q p.1 p.2 = (Fintype.card V : ℝ≥0∞)⁻¹ := by
+    exact Nat.succ_ne_zero s.length (List.sum_eq_zero_iff_forall_eq_nat.mp
+      (hlen.symm.trans hz) _ (List.mem_map_of_mem hs))
+  have hall : ∀ p ∈ sample, q p.1 p.2 = (Fintype.card V : ℝ≥0∞)⁻¹ := by
     intro p hp
-    have hD : heldOutTokenSample stop (.inr sentences) =
-        sentences.flatMap (fun sentence =>
-          tokenStreamSample (sentence.map Subtype.val ++ [stop])) := rfl
-    rw [hD, List.mem_flatMap] at hp
-    obtain ⟨s, hs, hps⟩ := hp
-    have hT : tokenStreamSample (s.map Subtype.val ++ [stop]) =
-        List.ofFn (fun j : Fin (s.map Subtype.val ++ [stop]).length =>
-          ((s.map Subtype.val ++ [stop]).take j.val,
-           (s.map Subtype.val ++ [stop]).get j)) := rfl
-    rw [hT, List.mem_ofFn] at hps
-    obtain ⟨j, hj⟩ := hps
-    have hp1 : p.1 = (s.map Subtype.val ++ [stop]).take j.val := by
-      rw [← hj]
-    have hle : j.val ≤ s.length := by
-      have hjlt := j.isLt
-      have hlen : (s.map Subtype.val ++ [stop]).length = s.length + 1 := by simp
-      omega
-    have htake : (s.map Subtype.val ++ [stop]).take j.val =
-        (s.take j.val).map Subtype.val := by
-      have h1 : (s.map Subtype.val ++ [stop]).take j.val =
-          (s.map Subtype.val).take j.val := by
-        apply List.take_append_of_le_length
-        rw [List.length_map]
-        exact hle
-      rw [h1, ← List.map_take]
-    rw [hp1, htake]
-    exact huniform (s.take j.val) p.2
-  have huni : ∀ i : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      q ((heldOutTokenSample stop (.inr sentences)).get i).1
-        ((heldOutTokenSample stop (.inr sentences)).get i).2 =
-      (Fintype.card V : ℝ≥0∞)⁻¹ := fun i => hall _ (List.get_mem _ i)
-  have hcard : 0 < Fintype.card V := Fintype.card_pos
-  have hainv_ne0 : (Fintype.card V : ℝ≥0∞)⁻¹ ≠ 0 :=
-    ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
-  have hL_eq : (∏ i : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      q ((heldOutTokenSample stop (.inr sentences)).get i).1
-        ((heldOutTokenSample stop (.inr sentences)).get i).2) =
-      ∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-        (Fintype.card V : ℝ≥0∞)⁻¹ := by
-    apply Finset.prod_congr rfl
-    intro i _
-    exact huni i
-  have hLne0 : (∏ i : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      q ((heldOutTokenSample stop (.inr sentences)).get i).1
-        ((heldOutTokenSample stop (.inr sentences)).get i).2) ≠ 0 := by
-    rw [hL_eq]
-    intro h0
-    rw [Finset.prod_eq_zero_iff] at h0
-    obtain ⟨i, _, hi⟩ := h0
-    exact hainv_ne0 hi
-  have hLpos : 0 < ∏ i : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      q ((heldOutTokenSample stop (.inr sentences)).get i).1
-        ((heldOutTokenSample stop (.inr sentences)).get i).2 :=
-    pos_iff_ne_zero.mpr hLne0
-  have hPPL := (hspec.2.2 hN).2.2.1 hLpos
-  have hLle1 : (∏ i : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      q ((heldOutTokenSample stop (.inr sentences)).get i).1
-        ((heldOutTokenSample stop (.inr sentences)).get i).2) ≤ 1 :=
-    Finset.prod_le_one (fun i _ => PMF.coe_le_one _ _)
-  have hLnetop : (∏ i : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      q ((heldOutTokenSample stop (.inr sentences)).get i).1
-        ((heldOutTokenSample stop (.inr sentences)).get i).2) ≠ ∞ :=
-    ne_top_of_le_ne_top (by simp) hLle1
-  have hLne02 : (∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      (Fintype.card V : ℝ≥0∞)⁻¹) ≠ 0 := by
-    rw [← hL_eq]
-    exact hLne0
-  have hLnetop2 : (∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      (Fintype.card V : ℝ≥0∞)⁻¹) ≠ ∞ := by
-    rw [← hL_eq]
-    exact hLnetop
-  have hai_toReal : ((Fintype.card V : ℝ≥0∞)⁻¹).toReal =
-      ((Fintype.card V : ℝ))⁻¹ := by
-    rw [ENNReal.toReal_inv, ENNReal.toReal_natCast]
-  have hL_toReal : (∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      (Fintype.card V : ℝ≥0∞)⁻¹).toReal =
-      (((Fintype.card V : ℝ))⁻¹) ^
-        (heldOutTokenSample stop (.inr sentences)).length := by
-    rw [ENNReal.toReal_prod, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-      hai_toReal]
-  have hLpos_toReal : 0 < (∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      (Fintype.card V : ℝ≥0∞)⁻¹).toReal :=
-    ENNReal.toReal_pos hLne02 hLnetop2
-  have hL_ofReal : ENNReal.ofReal (∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      (Fintype.card V : ℝ≥0∞)⁻¹).toReal =
-      ∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-        (Fintype.card V : ℝ≥0∞)⁻¹ :=
-    ENNReal.ofReal_toReal hLnetop2
-  have hrpow : (∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-      (Fintype.card V : ℝ≥0∞)⁻¹) ^
-        (-1 / ((heldOutTokenSample stop (.inr sentences)).length : ℝ)) =
-      ENNReal.ofReal (((∏ _ : Fin (heldOutTokenSample stop (.inr sentences)).length,
-        (Fintype.card V : ℝ≥0∞)⁻¹).toReal) ^
-        (-1 / ((heldOutTokenSample stop (.inr sentences)).length : ℝ))) := by
-    conv_lhs => rw [← hL_ofReal]
-    rw [ENNReal.ofReal_rpow_of_pos hLpos_toReal]
-  have hkr_pos : 0 < (Fintype.card V : ℝ) := by exact_mod_cast hcard
-  have hx_pos : 0 < ((Fintype.card V : ℝ))⁻¹ := inv_pos.mpr hkr_pos
-  have hNne : ((heldOutTokenSample stop (.inr sentences)).length : ℝ) ≠ 0 := by
-    exact_mod_cast hN
-  have hreal : ((((Fintype.card V : ℝ))⁻¹) ^
-      (heldOutTokenSample stop (.inr sentences)).length) ^
-        (-1 / ((heldOutTokenSample stop (.inr sentences)).length : ℝ)) =
-      (Fintype.card V : ℝ) := by
-    have h1 : ((((Fintype.card V : ℝ))⁻¹) ^
-        (heldOutTokenSample stop (.inr sentences)).length : ℝ) =
-        (((Fintype.card V : ℝ))⁻¹) ^
-          (((heldOutTokenSample stop (.inr sentences)).length : ℝ)) :=
-      (Real.rpow_natCast _ _).symm
-    rw [h1]
-    have h2 : ((((Fintype.card V : ℝ))⁻¹) ^
-        (((heldOutTokenSample stop (.inr sentences)).length : ℝ))) ^
-          (-1 / ((heldOutTokenSample stop (.inr sentences)).length : ℝ)) =
-        (((Fintype.card V : ℝ))⁻¹) ^
-          (((heldOutTokenSample stop (.inr sentences)).length : ℝ) *
-            (-1 / ((heldOutTokenSample stop (.inr sentences)).length : ℝ))) :=
-      (Real.rpow_mul (le_of_lt hx_pos) _ _).symm
-    rw [h2]
-    have h3 : ((heldOutTokenSample stop (.inr sentences)).length : ℝ) *
-        (-1 / ((heldOutTokenSample stop (.inr sentences)).length : ℝ)) = -1 := by
-      field_simp
-    rw [h3]
-    rw [Real.rpow_neg (le_of_lt hx_pos) 1, Real.rpow_one, inv_inv]
-  rw [hPPL, hL_eq, hrpow, hL_toReal, hreal, ENNReal.ofReal_natCast]
+    simp only [sample, heldOutTokenSample, List.mem_flatMap, tokenStreamSample,
+      List.mem_ofFn] at hp
+    obtain ⟨s, _, j, rfl⟩ := hp
+    have hj : j.val ≤ (s.map Subtype.val).length := by
+      simpa [Nat.lt_succ_iff] using j.isLt
+    simp only [List.take_append_of_le_length hj, ← List.map_take]
+    exact huniform _ _
+  have hL : ∏ i : Fin sample.length, q (sample.get i).1 (sample.get i).2 =
+      (Fintype.card V : ℝ≥0∞) ^ (-(sample.length : ℝ)) :=
+    (Finset.prod_congr rfl fun i _ => hall _ (List.get_mem sample i)).trans
+      (by simp [ENNReal.rpow_neg, ENNReal.inv_pow])
+  have hpos : 0 < (Fintype.card V : ℝ≥0∞) ^ (-(sample.length : ℝ)) :=
+    ENNReal.rpow_pos (Nat.cast_pos.mpr Fintype.card_pos) (ENNReal.natCast_ne_top _)
+  have hexp : -(sample.length : ℝ) * (-1 / sample.length) = 1 := by
+    field_simp
+  rw [(hscore hN).2.2.1 (hL ▸ hpos), hL, ← ENNReal.rpow_mul, hexp, ENNReal.rpow_one]
 
 end Cslib.MachineLearning.InformationTheory
 

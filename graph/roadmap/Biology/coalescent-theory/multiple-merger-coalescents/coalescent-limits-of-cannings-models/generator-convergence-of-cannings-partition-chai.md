@@ -12,6 +12,12 @@ Then $Q_n$ is a rate matrix on the partitions of $[n]$, and the one-generation t
 
 $$\frac{1}{c_N} (\Pi_N - I) \to Q_n \qquad \text{entrywise}.$$
 
+## Proof sketch
+
+Off-diagonal entries converge by the hypothesis. The diagonal converges because $1 - \Pi_N(\xi, \xi) = \sum_{\pi} P_N(\pi)$ over the non-singleton $\pi$.
+
+The rows of $Q_n$ sum to $0$ and its off-diagonal entries are nonnegative.
+
 ## Depends on
 
 - [One-generation sampling identity for Cannings partitions](../cannings-models/exact-one-generation-sampling-identity-for-canni.md)

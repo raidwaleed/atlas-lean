@@ -15,4 +15,6 @@ Biological engineers work in both directions: predict a reading from a physical 
 - [Exponential relaxation of the two-reservoir contrast](exponential-relaxation-of-two-reservoir-contrast.md)
 - [Inferring tracer conductance from two absorbance contrasts](conductance-from-two-calibrated-absorbance-contrasts.md)
 - [Background-corrected integrated fluorescence](background-corrected-integrated-bead-fluorescence.md)
+- [Constant offsets in background-corrected fluorescence](constant-offsets-in-background-corrected-fluorescence.md)
+- [Bias of the background-corrected integrated fluorescence](bias-of-background-corrected-integrated-fluorescence.md)
 - [Uncertainty from a finite fluorescence background estimate](uncertainty-of-background-corrected-integrated-fluorescence.md)

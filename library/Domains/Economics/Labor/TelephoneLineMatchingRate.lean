@@ -220,24 +220,25 @@ theorem matchingFunction_concave_constantReturns :
         Tendsto (fun v => P.p * contactFunction (P.α * P.u) (P.γ * v)) (𝓝[>] 0) (𝓝 0) ∧
         Tendsto (fun v => contactFunction (P.α * P.u) (P.γ * v)) atTop (𝓝 (P.α * P.u)) ∧
         Tendsto (fun u => contactFunction (P.α * u) (P.γ * P.v)) atTop (𝓝 (P.γ * P.v)) := by
-  -- one variable of the form `A - B / (x + M)`
-  have key : ∀ {K k c : ℝ}, 0 < K → 0 < k → 0 < c →
-      StrictMonoOn (fun x => K * contactFunction (k * x) c) (Ioi 0) ∧
-        ConcaveOn ℝ (Ioi 0) (fun x => K * contactFunction (k * x) c) := by
-    intro K k c hK hk hc
-    have heq : EqOn (fun x => K * c - K * c ^ 2 / k / (x + c / k))
-        (fun x => K * contactFunction (k * x) c) (Ioi 0) := fun x hx =>
-      (mul_contactFunction_scaled K hk hc hx).symm
+  -- for `K, k, c > 0`, `f x = K Φ(k x, c)` is strictly increasing and concave on `x > 0`
+  have key : ∀ {K k c : ℝ} {f : ℝ → ℝ}, 0 < K → 0 < k → 0 < c →
+      (∀ x, f x = K * contactFunction (k * x) c) →
+      StrictMonoOn f (Ioi 0) ∧ ConcaveOn ℝ (Ioi 0) f := by
+    intro K k c f hK hk hc hf
+    have heq : EqOn (fun x => K * c - K * c ^ 2 / k / (x + c / k)) f (Ioi 0) := fun x hx =>
+      (mul_contactFunction_scaled K hk hc hx).symm.trans (hf x).symm
     exact ⟨(strictMonoOn_sub_div (by positivity) (by positivity)).congr heq,
       (concaveOn_sub_div (by positivity) (by positivity)).congr heq⟩
-  refine ⟨⟨fun b hb => ?_, fun a ha => ?_, fun t ht a ha b hb => contactFunction_smul ht ha hb⟩,
-    fun P => ?_⟩
-  · simpa only [one_mul] using key one_pos one_pos hb
-  · have h := key one_pos one_pos ha
-    simp only [one_mul] at h
-    have heq : EqOn (fun x => contactFunction x a) (contactFunction a) (Ioi 0) := fun x _ =>
-      contactFunction_comm x a
-    exact ⟨h.1.congr heq, h.2.congr heq⟩
+  -- for `c > 0`, `K Φ(k x, c)` tends to `0` as `x → 0⁺`
+  have zero : ∀ (K k : ℝ) {c : ℝ}, 0 < c →
+      Tendsto (fun x => K * contactFunction (k * x) c) (𝓝[>] 0) (𝓝 0) := by
+    intro K k c hc
+    have h : ContinuousAt (fun x => K * (k * x * c / (k * x + c))) 0 :=
+      continuousAt_const.mul (ContinuousAt.div (by fun_prop) (by fun_prop) (by simpa using hc.ne'))
+    simpa [contactFunction] using h.tendsto.mono_left nhdsWithin_le_nhds
+  refine ⟨⟨fun b hb => key one_pos one_pos hb fun x => by simp,
+    fun a ha => key one_pos one_pos ha fun x => by simp [contactFunction_comm a],
+    fun t ht a ha b hb => contactFunction_smul ht ha hb⟩, fun P => ?_⟩
   have hu := P.u_pos
   have hv := P.v_pos
   have hα := P.α_pos
@@ -245,46 +246,13 @@ theorem matchingFunction_concave_constantReturns :
   have hp := P.p_pos
   have hαu : 0 < P.α * P.u := mul_pos hα hu
   have hγv : 0 < P.γ * P.v := mul_pos hγ hv
-  refine ⟨fun v₀ hv₀ => ?_, key hp hα hγv, ?_, ?_, ?_, fun t ht => ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨fun v₀ hv₀ => ?_, key hp hα hγv fun _ => rfl,
+    key hp hγ hαu fun x => by rw [contactFunction_comm],
+    key hp hu hγv fun x => by rw [mul_comm x],
+    key hp hv hαu fun x => by rw [mul_comm x, contactFunction_comm], fun t ht => ?_,
+    zero _ _ hγv, by simpa only [contactFunction_comm (P.α * P.u)] using zero P.p P.γ hαu, ?_, ?_⟩
   · rw [((Process.matchingRate_steadyState P).2 v₀ hv₀).2, contactFunction, mul_div_assoc]
-  · have h := key hp hγ hαu
-    have heq : EqOn (fun x => P.p * contactFunction (P.γ * x) (P.α * P.u))
-        (fun v => P.p * contactFunction (P.α * P.u) (P.γ * v)) (Ioi 0) := fun x _ => by
-      simp only [contactFunction_comm (P.γ * x)]
-    exact ⟨h.1.congr heq, h.2.congr heq⟩
-  · have h := key hp hu hγv
-    have heq : EqOn (fun x => P.p * contactFunction (P.u * x) (P.γ * P.v))
-        (fun a => P.p * contactFunction (a * P.u) (P.γ * P.v)) (Ioi 0) := fun x _ => by
-      simp only [mul_comm P.u x]
-    exact ⟨h.1.congr heq, h.2.congr heq⟩
-  · have h := key hp hv hαu
-    have heq : EqOn (fun x => P.p * contactFunction (P.v * x) (P.α * P.u))
-        (fun g => P.p * contactFunction (P.α * P.u) (g * P.v)) (Ioi 0) := fun x _ => by
-      dsimp only
-      rw [mul_comm P.v x, contactFunction_comm (x * P.v)]
-    exact ⟨h.1.congr heq, h.2.congr heq⟩
-  · have e1 : P.α * (t * P.u) = t * (P.α * P.u) := by ring
-    have e2 : P.γ * (t * P.v) = t * (P.γ * P.v) := by ring
-    rw [e1, e2, contactFunction_smul ht hαu hγv]
-    ring
-  · have hc : ContinuousAt (fun u => P.p * contactFunction (P.α * u) (P.γ * P.v)) 0 := by
-      unfold contactFunction
-      exact continuousAt_const.mul
-        ((by fun_prop : ContinuousAt (fun u => P.α * u * (P.γ * P.v)) 0).div (by fun_prop)
-          (by simp only [mul_zero, zero_add]; exact hγv.ne'))
-    have h : Tendsto (fun u => P.p * contactFunction (P.α * u) (P.γ * P.v)) (𝓝 0)
-        (𝓝 (P.p * contactFunction (P.α * 0) (P.γ * P.v))) := hc.tendsto
-    rw [show P.p * contactFunction (P.α * 0) (P.γ * P.v) = 0 by simp [contactFunction]] at h
-    exact h.mono_left nhdsWithin_le_nhds
-  · have hc : ContinuousAt (fun v => P.p * contactFunction (P.α * P.u) (P.γ * v)) 0 := by
-      unfold contactFunction
-      exact continuousAt_const.mul
-        ((by fun_prop : ContinuousAt (fun v => P.α * P.u * (P.γ * v)) 0).div (by fun_prop)
-          (by simp only [mul_zero, add_zero]; exact hαu.ne'))
-    have h : Tendsto (fun v => P.p * contactFunction (P.α * P.u) (P.γ * v)) (𝓝 0)
-        (𝓝 (P.p * contactFunction (P.α * P.u) (P.γ * 0))) := hc.tendsto
-    rw [show P.p * contactFunction (P.α * P.u) (P.γ * 0) = 0 by simp [contactFunction]] at h
-    exact h.mono_left nhdsWithin_le_nhds
+  · rw [mul_left_comm P.α, mul_left_comm P.γ, contactFunction_smul ht hαu hγv, mul_left_comm]
   · refine (tendsto_sub_div_atTop (P.α * P.u) ((P.α * P.u) ^ 2 / P.γ) (P.α * P.u / P.γ)).congr' ?_
     filter_upwards [eventually_gt_atTop 0] with v hv'
     rw [contactFunction_comm, contactFunction_scaled hγ hαu hv']

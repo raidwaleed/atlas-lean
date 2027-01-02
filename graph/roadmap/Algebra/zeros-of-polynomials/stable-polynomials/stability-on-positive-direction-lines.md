@@ -8,14 +8,9 @@ $$
 
 has no zero in the open upper half-plane. An identically zero restriction does not pass the test.
 
-## Depends on
+## Proof sketch
 
-- [Stable polynomials](is-stable.md)
-- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-
-## Proof depends on
-
-- Real and imaginary parts of a complex number, and evaluation of a polynomial after affine substitution.
+The proof uses real and imaginary parts of a complex number, and evaluation of a polynomial after affine substitution.
 
 ## Sources
 

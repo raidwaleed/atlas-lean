@@ -141,6 +141,7 @@ theorem isSimpleRing_tensorProduct
       have hterm : ∀ j ∈ s, j ≠ i → (Finsupp.single j (1 : k)) i • c j = 0 := by
         intro j _ hji
         simp only [Finsupp.single_apply, hji, ite_false, zero_smul]
+        simp_all [eq_comm]
       rw [Finset.sum_eq_single i hterm (fun h' => (h' hi).elim)] at h3
       rw [Finsupp.single_eq_same, one_smul] at h3
       exact h3

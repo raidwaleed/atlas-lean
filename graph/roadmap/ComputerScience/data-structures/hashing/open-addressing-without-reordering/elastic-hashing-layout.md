@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Open-addressing insertion without reordering](oa-without-reordering-model.md)
+- [Open-addressed hash table without reordering](oa-without-reordering-model.md)
 - [An injection of index pairs with cost $O(i j^2)$](pairing-injection-with-quadratic-weight.md)
 
 ## Sources

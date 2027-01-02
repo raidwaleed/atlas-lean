@@ -25,6 +25,7 @@ The theorem states that this pair solves the freezing problem; uniqueness of the
 ## Proof depends on
 
 - [Neumann similarity solution of the one-phase Stefan problem](../../../Analysis/partial-differential-equations/one-phase-stefan-problem/neumann-similarity-solution-of-the-one-phase-stefan-problem.md), for the solution of the melting problem
+- [Bounds for the front parameter of the one-phase Stefan problem](../../../Analysis/partial-differential-equations/one-phase-stefan-problem/small-stefan-number-bounds-for-the-front-parameter.md), for item 3
 
 ## Related results
 
@@ -32,7 +33,8 @@ The theorem states that this pair solves the freezing problem; uniqueness of the
 
 ## Expansion
 
-A good expansion starts by finding a source that treats freezing with this solution, and by comparing the statement with it at an exact place. It then has a page for the correspondence between the melting and the freezing problem, and one for the behaviour of $\lambda$ for small Stefan numbers.
+- A source that treats freezing with this solution, for a comparison of the statement with it at an exact place.
+- The correspondence between the melting and the freezing problem.
 
 ## Sources
 

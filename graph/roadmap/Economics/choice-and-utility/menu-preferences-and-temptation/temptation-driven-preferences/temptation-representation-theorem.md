@@ -27,7 +27,7 @@ None beyond the definitions on this page.
 - [Temptation representations satisfy approximate improvements are chosen](temptation-representations-satisfy-aic.md)
 - [Under AIC a temptation-free menu has no positive-state maximizer outside its best commitments](aic-forbids-positive-state-maximizers-outside-best-commitments.md)
 - [Theorem of the alternative for mixed strict and weak linear inequalities](theorem-of-the-alternative-for-mixed-strict-and-weak-inequalities.md)
-- [Desire for commitment characterizes weak temptation representations](weak-temptation-representation-characterization.md)
+- [Characterization of weak temptation representations](weak-temptation-representation-characterization.md)
 
 The source's sufficiency argument:
 

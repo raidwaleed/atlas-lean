@@ -35,16 +35,8 @@ namespace Equiv.Perm
 variable {Index : Type u}
 
 private theorem fixedSet_invariant (σ : Equiv.Perm Index) (s : Set Index)
-    (hfix : ∀ x ∈ s, σ x = x) : ∀ x, σ x ∈ s ↔ x ∈ s := by
-  intro x
-  constructor
-  · intro hx
-    have he : σ (σ x) = σ x := hfix (σ x) hx
-    have hx' : σ x = x := σ.injective he
-    exact hx' ▸ hx
-  · intro hx
-    rw [hfix x hx]
-    exact hx
+    (hfix : ∀ x ∈ s, σ x = x) (x : Index) : σ x ∈ s ↔ x ∈ s :=
+  ⟨fun hx => σ.injective (hfix (σ x) hx) ▸ hx, fun hx => (hfix x hx).symm ▸ hx⟩
 
 private theorem support_not_fixedSet (σ : Equiv.Perm Index) (s : Set Index)
     (hfix : ∀ x ∈ s, σ x = x) : ∀ x, σ x ≠ x → x ∉ s :=
@@ -57,34 +49,21 @@ public def inactiveRestriction (σ : Equiv.Perm Index) (s : Set Index)
     Equiv.Perm {x : Index // x ∉ s} :=
   σ.subtypePerm (fun x => not_congr (fixedSet_invariant σ s hfix x))
 
-private theorem inactiveRestriction_apply_computed (σ : Equiv.Perm Index) (s : Set Index)
-    (hfix : ∀ x ∈ s, σ x = x)
-    (x : {x : Index // x ∉ s}) :
-    (inactiveRestriction σ s hfix x).val = σ x.val := rfl
-
 /-- The restricted permutation has the SAME original value on every
 literal inactive point. -/
 public theorem inactiveRestriction_apply (σ : Equiv.Perm Index) (s : Set Index)
     (hfix : ∀ x ∈ s, σ x = x)
     (x : {x : Index // x ∉ s}) :
-    (inactiveRestriction σ s hfix x).val = σ x.val :=
-  inactiveRestriction_apply_computed σ s hfix x
-
-private theorem inactiveRestriction_extends_computed (σ : Equiv.Perm Index) (s : Set Index)
-    [DecidablePred (· ∈ s)] (hfix : ∀ x ∈ s, σ x = x) :
-    Equiv.Perm.ofSubtype (inactiveRestriction σ s hfix) = σ := by
-  have hp : ∀ x : Index, σ x ∉ s ↔ x ∉ s :=
-    fun x => not_congr (fixedSet_invariant σ s hfix x)
-  exact Equiv.Perm.ofSubtype_subtypePerm
-    (α := Index) (p := fun x : Index => x ∉ s) (f := σ)
-    hp (support_not_fixedSet σ s hfix)
+    (inactiveRestriction σ s hfix x).val = σ x.val := by
+  rfl
 
 /-- Extending the actual inactive restriction by the identity recovers
 the WHOLE original permutation. -/
 public theorem inactiveRestriction_extends (σ : Equiv.Perm Index) (s : Set Index)
     [DecidablePred (· ∈ s)] (hfix : ∀ x ∈ s, σ x = x) :
     Equiv.Perm.ofSubtype (inactiveRestriction σ s hfix) = σ :=
-  inactiveRestriction_extends_computed σ s hfix
+  ofSubtype_subtypePerm (p := (· ∉ s)) (fun x => not_congr (fixedSet_invariant σ s hfix x))
+    (support_not_fixedSet σ s hfix)
 
 variable [Fintype Index] [DecidableEq Index]
 
@@ -112,18 +91,13 @@ public def paddedInactivePermutation (σ : Equiv.Perm Index) (s : Set Index)
     Equiv.Perm (InactivePaddedIndex s) :=
   Equiv.sumCongr (inactiveRestriction σ s hfix) (1 : Equiv.Perm (Fin 5))
 
-private theorem paddedInactivePermutation_eq_computed (σ : Equiv.Perm Index) (s : Set Index)
-    (hfix : ∀ x ∈ s, σ x = x) :
-    paddedInactivePermutation σ s hfix =
-      Equiv.sumCongr (inactiveRestriction σ s hfix) (1 : Equiv.Perm (Fin 5)) := rfl
-
 /-- The whole padded permutation retains its original restriction and
 the literal identity on the five added coordinates. -/
 public theorem paddedInactivePermutation_eq (σ : Equiv.Perm Index) (s : Set Index)
     (hfix : ∀ x ∈ s, σ x = x) :
     paddedInactivePermutation σ s hfix =
-      Equiv.sumCongr (inactiveRestriction σ s hfix) (1 : Equiv.Perm (Fin 5)) :=
-  paddedInactivePermutation_eq_computed σ s hfix
+      Equiv.sumCongr (inactiveRestriction σ s hfix) (1 : Equiv.Perm (Fin 5)) := by
+  rfl
 
 end PurePaddedPermutation
 
@@ -133,10 +107,8 @@ public theorem paddedInactivePermutation_even (σ : Equiv.Perm Index) (s : Set I
     [DecidablePred (· ∈ s)] (hfix : ∀ x ∈ s, σ x = x)
     (heven : Equiv.Perm.sign σ = 1) :
     paddedInactivePermutation σ s hfix ∈ alternatingGroup (InactivePaddedIndex s) := by
-  rw [mem_alternatingGroup]
-  change Equiv.Perm.sign
-    (Equiv.sumCongr (inactiveRestriction σ s hfix) (1 : Equiv.Perm (Fin 5))) = 1
-  rw [sign_sumCongr, inactiveRestriction_sign, heven, map_one, mul_one]
+  rw [mem_alternatingGroup, paddedInactivePermutation_eq, sign_sumCongr,
+    inactiveRestriction_sign, heven, map_one, mul_one]
 
 /-- This genuine finite alternating group is perfect by its existing
 commutator theorem. No finite general-linear commutator claim is used. -/

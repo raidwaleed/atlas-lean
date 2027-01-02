@@ -64,13 +64,11 @@ theorem weak_of_pushout_of_original_K_left
   hAcyclic _ ((K.rlp.llp).of_isPushout square.flip hi)
 
 omit [HasFiniteLimits C] [HasFiniteColimits C] in
-include hRight in
-/-- A pullback of an original I-right map remains weak by the necessary right-class law. -/
-theorem weak_of_pullback_of_original_I_right
+/-- A pullback of an original I-right map remains weak whenever every I-right map is weak. This
+inclusion is also necessary. The right-class law `I.rlp = K.rlp ⊓ W` is a special case. -/
+theorem weak_of_pullback_of_original_I_right (hRight : I.rlp ≤ W)
     {A B X Y : C} {i : A ⟶ B} {a : A ⟶ X} {b : B ⟶ Y} {j : X ⟶ Y}
-    (square : IsPullback i a b j) (hj : I.rlp j) : W i := by
-  have hi : I.rlp i := (I.rlp).of_isPullback square.flip hj
-  have h : (K.rlp ⊓ W) i := by rwa [← hRight]
-  exact h.2
+    (square : IsPullback i a b j) (hj : I.rlp j) : W i :=
+  hRight _ ((I.rlp).of_isPullback square.flip hj)
 
 end HomotopicalAlgebra.OriginalGeneratedModel

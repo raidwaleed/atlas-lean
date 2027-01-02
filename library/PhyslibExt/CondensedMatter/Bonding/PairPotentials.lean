@@ -105,25 +105,27 @@ lemma lennardJones_eq_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
   rw [show 12 = 6 * 2 from rfl, pow_mul, lj_upow_six σ r₀ hσ hr₀]
   ring
 
+/-- For real `ε`, `σ` and `r ≠ 0`, the Lennard-Jones potential
+`φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ'(r) = (24ε/r)((σ/r)^6 - 2(σ/r)^12)`. -/
+private lemma hasDerivAt_lj (ε σ : ℝ) {r : ℝ} (hr : r ≠ 0) :
+    HasDerivAt (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6))
+      (24 * ε / r * ((σ / r) ^ 6 - 2 * (σ / r) ^ 12)) r := by
+  have hd := (hasDerivAt_const r σ).fun_div (hasDerivAt_id' r) hr
+  refine (((hd.fun_pow 12).fun_sub (hd.fun_pow 6)).const_mul (4 * ε)).congr_deriv ?_
+  simp only [show 12 - 1 = 11 from rfl, show 6 - 1 = 5 from rfl]
+  field_simp
+  ring
+
 /-- Lennard-Jones equilibrium condition: for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the
 potential `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has `φ'(r₀) = 0`. -/
 
 lemma lennardJones_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     HasDerivAt (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)) 0 r₀ := by
-  have hr0 : r₀ ≠ 0 := by
-    rw [hr₀]
-    exact ne_of_gt (mul_pos (Real.rpow_pos_of_pos (by norm_num) _) hσ)
-  have hd := (hasDerivAt_const r₀ σ).div (hasDerivAt_id' r₀) hr0
-  have h := ((hd.pow 12).sub (hd.pow 6)).const_mul (4 * ε)
-  have hD : ((4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r₀) ^ 11 * ((0 * r₀ - σ * 1) / r₀ ^ 2)) -
-      (((6 : ℕ) : ℝ) * (σ / r₀) ^ 5 * ((0 * r₀ - σ * 1) / r₀ ^ 2)))) = 0 := by
-    have hu6 := lj_upow_six σ r₀ hσ hr₀
-    have hu11 : (σ / r₀) ^ 11 = (σ / r₀) ^ 5 * (σ / r₀) ^ 6 := by ring
-    rw [hu11, hu6]
-    push_cast
-    ring
-  exact h.congr_deriv hD
+  have hr0 : r₀ ≠ 0 := hr₀ ▸ (mul_pos (Real.rpow_pos_of_pos two_pos _) hσ).ne'
+  refine (hasDerivAt_lj ε σ hr0).congr_deriv ?_
+  rw [show 12 = 6 * 2 from rfl, pow_mul, lj_upow_six σ r₀ hσ hr₀]
+  ring
 
 /-- Lennard-Jones stiffness: for real `ε`, `σ > 0` and `r₀ = 2^(1/6) σ`, the potential
 `φ(r) = 4ε((σ/r)^12 - (σ/r)^6)` has bond stiffness `S₀ = φ''(r₀) = 72 ε / (2^(1/3) σ²)`. -/
@@ -132,76 +134,24 @@ lemma lennardJones_second_deriv_at_min (ε σ r₀ : ℝ) (hσ : 0 < σ)
     (hr₀ : r₀ = Real.rpow 2 (1 / 6) * σ) :
     HasDerivAt (deriv (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6)))
       (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) r₀ := by
-  have hr0pos : 0 < r₀ := by
-    rw [hr₀]
-    exact mul_pos (Real.rpow_pos_of_pos (by norm_num) _) hσ
-  have hr0 : r₀ ≠ 0 := ne_of_gt hr0pos
-  have hr02 : r₀ ^ 2 ≠ 0 := pow_ne_zero 2 hr0
-  -- Step 1: differentiate the explicit first-derivative function at r₀.
-  have hD1 : HasDerivAt
-      (fun r => (4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
-        (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2))))
-      (72 * ε / (Real.rpow 2 (1 / 3) * σ ^ 2)) r₀ := by
-    have h0r : HasDerivAt (fun r => 0 * r) (0 * 1) r₀ :=
-      (hasDerivAt_id' r₀).const_mul 0
-    have hσ1 : HasDerivAt (fun _ => σ * 1) 0 r₀ := hasDerivAt_const r₀ (σ * 1)
-    have hN : HasDerivAt (fun r => 0 * r - σ * 1) (0 * 1 - 0) r₀ := h0r.sub hσ1
-    have hDden : HasDerivAt (fun r => r ^ 2) ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1) r₀ :=
-      (hasDerivAt_id' r₀).pow 2
-    have hF : HasDerivAt (fun r => (0 * r - σ * 1) / r ^ 2)
-        (((0 * 1 - 0) * r₀ ^ 2 - (0 * r₀ - σ * 1) * ((((2 : ℕ) : ℝ)) * r₀ ^ (2 - 1) * 1)) /
-          (r₀ ^ 2) ^ 2) r₀ :=
-      hN.div hDden hr02
-    have hd := (hasDerivAt_const r₀ σ).div (hasDerivAt_id' r₀) hr0
-    have h_T1 := ((hd.pow 11).const_mul ((12 : ℕ) : ℝ)).mul hF
-    have h_T2 := ((hd.pow 5).const_mul ((6 : ℕ) : ℝ)).mul hF
-    refine ((h_T1.sub h_T2).const_mul (4 * ε)).congr_deriv ?_
-    have hu6 := lj_upow_six σ r₀ hσ hr₀
-    have hu10 : (σ / r₀) ^ 10 = (σ / r₀) ^ 4 * (σ / r₀) ^ 6 := by ring
-    have hu11 : (σ / r₀) ^ 11 = (σ / r₀) ^ 5 * (σ / r₀) ^ 6 := by ring
-    trans 144 * ε * ((σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2)
-    · simp only [Pi.pow_apply, Pi.div_apply]
-      push_cast
-      rw [hu10, hu11, hu6]
-      ring
-    have hF0simp : ((0 * r₀ - σ * 1) / r₀ ^ 2) = -σ / r₀ ^ 2 := by
-      rw [div_eq_div_iff hr02 hr02]
-      ring
-    have hcore : (σ / r₀) ^ 4 * ((0 * r₀ - σ * 1) / r₀ ^ 2) ^ 2 = σ ^ 6 / r₀ ^ 8 := by
-      rw [hF0simp, div_pow, div_pow, neg_sq]
-      rw [show (r₀ ^ 2) ^ 2 = r₀ ^ 4 from by ring]
-      have e1 : (4 + 2 : ℕ) = 6 := rfl
-      have e2 : (4 + 4 : ℕ) = 8 := rfl
-      rw [div_mul_div_comm, ← pow_add, ← pow_add, e1, e2]
-    have hr08 : r₀ ^ 8 = 2 * Real.rpow 2 (1 / 3) * σ ^ 8 := by
-      change r₀ = (2 : ℝ) ^ (1 / 6 : ℝ) * σ at hr₀
-      rw [hr₀, mul_pow, ← Real.rpow_mul_natCast (by norm_num : (0 : ℝ) ≤ 2),
-        show (1 / 6 : ℝ) * (8 : ℕ) = 1 + 1 / 3 by norm_num,
-        Real.rpow_add (by norm_num : (0 : ℝ) < 2), Real.rpow_one]
-      rfl
-    have hBpos : 0 < Real.rpow 2 (1 / 3) := Real.rpow_pos_of_pos (by norm_num) _
-    have hσ' : σ ≠ 0 := ne_of_gt hσ
-    have hBσ2 : Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
-      mul_ne_zero (ne_of_gt hBpos) (pow_ne_zero 2 hσ')
-    have h8 : (2 : ℝ) * Real.rpow 2 (1 / 3) * σ ^ 8 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hBpos)) (pow_ne_zero 8 hσ')
-    have h2d : (2 : ℝ) * Real.rpow 2 (1 / 3) * σ ^ 2 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (by norm_num) (ne_of_gt hBpos)) (pow_ne_zero 2 hσ')
-    have hinner : σ ^ 6 / (2 * Real.rpow 2 (1 / 3) * σ ^ 8) =
-        1 / (2 * Real.rpow 2 (1 / 3) * σ ^ 2) := by
-      rw [div_eq_div_iff h8 h2d]
-      ring
-    rw [hcore, hr08, hinner, mul_one_div, div_eq_div_iff h2d hBσ2]
+  have hr0pos : 0 < r₀ := hr₀ ▸ mul_pos (Real.rpow_pos_of_pos two_pos _) hσ
+  have hd := (hasDerivAt_const r₀ σ).fun_div (hasDerivAt_id' r₀) hr0pos.ne'
+  have hu := lj_upow_six σ r₀ hσ hr₀
+  have hr2 : r₀ ^ 2 = Real.rpow 2 (1 / 3) * σ ^ 2 := by
+    change r₀ = (2 : ℝ) ^ (1 / 6 : ℝ) * σ at hr₀
+    rw [hr₀, mul_pow, ← Real.rpow_mul_natCast zero_le_two]
+    norm_num
+  -- Differentiate the first derivative from `hasDerivAt_lj`, which holds near `r₀`.
+  have h := ((hasDerivAt_const r₀ (24 * ε)).fun_div (hasDerivAt_id' r₀) hr0pos.ne').fun_mul
+    ((hd.fun_pow 6).fun_sub ((hd.fun_pow 12).const_mul 2))
+  refine (h.congr_deriv ?_).congr_of_eventuallyEq
+    ((eventually_gt_nhds hr0pos).mono fun r hr => (hasDerivAt_lj ε σ hr.ne').deriv)
+  trans 24 * ε / r₀ ^ 2 * (26 * ((σ / r₀) ^ 6) ^ 2 - 7 * (σ / r₀) ^ 6)
+  · simp only [show 12 - 1 = 11 from rfl, show 6 - 1 = 5 from rfl]
+    field_simp
     ring
-  -- Step 2: `deriv φ` agrees with the explicit function near `r₀`.
-  have heq : (deriv (fun r => 4 * ε * ((σ / r) ^ 12 - (σ / r) ^ 6))) =ᶠ[nhds r₀]
-      (fun r => (4 * ε) * ((((12 : ℕ) : ℝ) * (σ / r) ^ 11 * ((0 * r - σ * 1) / r ^ 2)) -
-        (((6 : ℕ) : ℝ) * (σ / r) ^ 5 * ((0 * r - σ * 1) / r ^ 2)))) := by
-    have hpos : ∀ᶠ r in nhds r₀, (0 : ℝ) < r := eventually_gt_nhds hr0pos
-    refine hpos.mono fun r hr => ?_
-    have hd := (hasDerivAt_const r σ).div (hasDerivAt_id' r) (ne_of_gt hr)
-    exact (((hd.pow 12).sub (hd.pow 6)).const_mul (4 * ε)).deriv
-  exact hD1.congr_of_eventuallyEq heq
+  · rw [hu, ← hr2]
+    ring
 
 /-! ## B. One-dimensional Madelung constant -/
 
@@ -228,21 +178,11 @@ lemma bondModulusEstimate_lennardJones (ε σ : ℝ) (hσ : 0 < σ) :
       72 * ε / (Real.sqrt 2 * σ ^ 3) := by
   clear hσ
   have hBA : Real.rpow 2 (1 / 3) * Real.rpow 2 (1 / 6) = Real.sqrt 2 := by
-    have h : (2 : ℝ) ^ (1 / 3 : ℝ) * (2 : ℝ) ^ (1 / 6 : ℝ) = (2 : ℝ) ^ (1 / 2 : ℝ) := by
-      have h13 : (1 / 3 : ℝ) + (1 / 6 : ℝ) = 1 / 2 := by norm_num
-      rw [← Real.rpow_add (by norm_num : (0 : ℝ) < 2), h13]
-    have h2 : (2 : ℝ) ^ (1 / 2 : ℝ) = Real.sqrt 2 := (Real.sqrt_eq_rpow 2).symm
-    have hB : Real.rpow 2 (1 / 3) = (2 : ℝ) ^ (1 / 3 : ℝ) := rfl
-    have hA : Real.rpow 2 (1 / 6) = (2 : ℝ) ^ (1 / 6 : ℝ) := rfl
-    rw [hB, hA, h, h2]
-  simp only [bondModulusEstimate]
-  rw [div_div]
-  have hden : (Real.rpow 2 (1 / 3) * σ ^ 2) * (Real.rpow 2 (1 / 6) * σ) =
-      Real.sqrt 2 * σ ^ 3 := by
-    have hring : (Real.rpow 2 (1 / 3) * σ ^ 2) * (Real.rpow 2 (1 / 6) * σ) =
-        (Real.rpow 2 (1 / 3) * Real.rpow 2 (1 / 6)) * σ ^ 3 := by ring
-    rw [hring, hBA]
-  rw [hden]
+    rw [Real.sqrt_eq_rpow]
+    refine (Real.rpow_add two_pos _ _).symm.trans ?_
+    norm_num
+  rw [bondModulusEstimate, div_div, ← hBA]
+  ring
 
 /-! ## D. Born-Lande lattice energy -/
 

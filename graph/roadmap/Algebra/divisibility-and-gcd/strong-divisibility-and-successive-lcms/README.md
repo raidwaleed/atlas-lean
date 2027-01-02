@@ -16,6 +16,7 @@ The lcm of the first $n$ terms records the common multiples of that prefix. For 
 - [A gcd with a product divides the product of the gcds](gcd-with-a-product.md)
 - [Extending a factorization from proper divisors](extending-a-factorization-from-proper-divisors.md)
 - [Relative primality at incomparable divisor indices](incomparable-indices.md)
+- [When prefix products are least common multiples of divisor products](prefix-products-and-incomparable-factors.md)
 - [The prefix lcm criterion for strong divisibility](reconstruction.md)
 - [Cyclotomic polynomials as successive monic lcm quotients](cyclotomic-quotients.md)
 

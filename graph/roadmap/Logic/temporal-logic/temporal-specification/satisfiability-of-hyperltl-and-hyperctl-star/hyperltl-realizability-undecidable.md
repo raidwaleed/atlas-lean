@@ -10,6 +10,10 @@ The source also shows that the synthesis problem for universal HyperLTL, the $\f
 
 Both results are in Section 3 of the source. By contrast, realizability is PSPACE-complete for the $\exists^*$ fragment (Corollary 1), decidable for $\exists^*\forall^1$ (Theorem 4) and for the linear $\forall^*$ fragment (Theorem 3), undecidable for $\exists^*\forall^{>1}$, and the $\forall^1$ case is LTL realizability.
 
+## Proof sketch
+
+For the universal fragment, the trace-dependence predicate restricts each output to its designated input history. The split-input reduction encodes LTL synthesis for two processes, one observing only $a$ and producing $c$, the other observing only $b$ and producing $d$. Undecidability follows from the undecidability of distributed LTL synthesis for architectures with information forks (Finkbeiner and Schewe, LICS 2005), together with its application to this split-input architecture.
+
 ## Depends on
 
 - [HyperLTL](../hyperltl.md)

@@ -17,11 +17,11 @@ The factors are indexed by the positive divisors of $n$, not by all indices from
 
 - [The unique divisor factors of a strong divisibility sequence](unique-divisor-factors.md)
 - [Relative primality at incomparable divisor indices](incomparable-indices.md)
-- Nowicki, §2 (pp. 4–5), uses the common-factor rule for lcms and the relatively-prime product rules of Proposition 1.1 (p. 3) to compare successive prefixes with divisor products.
+- [When prefix products are least common multiples of divisor products](prefix-products-and-incomparable-factors.md)
 
 ## Expansion
 
-Formalize both implications of the prefix-lcm test in Nowicki, Theorem 2.1 (pp. 4–5).
+Check the source for the two directions and for the distinction between equality and association. In the forward direction compare the prefix products of the unique divisor factors with the chosen lcms. In the converse direction the products of the successive quotients telescope, so the finite criterion applies at each prefix.
 
 ## Related results
 

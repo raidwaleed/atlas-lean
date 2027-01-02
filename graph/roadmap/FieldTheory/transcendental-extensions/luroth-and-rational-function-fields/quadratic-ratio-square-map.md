@@ -8,7 +8,7 @@ If $h_2=0$, an affine change at the output takes $R$ to $x^2$. If $h_2\ne 0$, th
 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Rational function fields](../exists-alg-equiv-apply-x-eq-moebius.md)
-- [Field theory reading route](../../extensions-and-closure/field-theory-reading-route.md), under **Prerequisites**.
+- [Characteristic of a field](../../extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md), as in the prerequisites of the field theory reading route
 
 ## Proof depends on
 

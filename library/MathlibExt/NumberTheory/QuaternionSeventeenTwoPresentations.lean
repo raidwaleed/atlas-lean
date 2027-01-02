@@ -27,14 +27,14 @@ private def f (v : A) : B :=
   ⟨v.re,v.imI,(2*v.imJ-17*v.imK)/3,(v.imJ+2*v.imK)/3⟩
 private def g (v : B) : A :=
   ⟨v.re,v.imI,(2*v.imJ+17*v.imK)/7,(-v.imJ+2*v.imK)/7⟩
-private def eqv : A ≃ₐ[ℚ] B where
-  toFun := f
-  invFun := g
-  left_inv v := by ext <;> dsimp [f,g] <;> ring
-  right_inv v := by ext <;> dsimp [f,g] <;> ring
-  map_mul' x y := by ext <;> simp [f] <;> ring
-  map_add' x y := by ext <;> simp [f] <;> ring
-  commutes' r := by ext <;> simp [f]
+private def eqv : A ≃ₐ[ℚ] B := AlgEquiv.ofRingEquiv
+  { toFun := f
+    invFun := g
+    left_inv v := by ext <;> dsimp [f,g] <;> ring
+    right_inv v := by ext <;> dsimp [f,g] <;> ring
+    map_mul' x y := by ext <;> simp [f] <;> ring
+    map_add' x y := by ext <;> simp [f] <;> ring }
+  (fun r => by ext <;> simp [f])
 
 private lemma valt {p : ℕ} [Fact p.Prime] (n : ℤ) (hn : ¬(p:ℤ)∣n) :
     padicValRat p n=0 ∧ residueUnitPart p n=n := by

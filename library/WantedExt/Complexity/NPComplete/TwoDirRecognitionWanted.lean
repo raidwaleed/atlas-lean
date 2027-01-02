@@ -65,7 +65,6 @@ bitstrings decoding to malformed instances, are no-instances.
 This module no longer states anything: membership in NP is proved in
 `CSLibExt.Complexity.NPComplete.TwoDirRecognitionMemNP`, and the polynomial-time many-one reduction
 from SAT (`Cslib.CookLevin.satDec`) in `CSLibExt.Complexity.NPComplete.TwoDirRecognitionHardness`.
-`IndependentSetTwoDirWanted` still imports it for the definitions in `TwoDirRecognitionDefs`.
 -/
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition

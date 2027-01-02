@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Principal elements of a multiplicative lattice (Dilworth)
-2. Noether lattices, irredundant primary decompositions and uniqueness of their associated primes
-3. Krull intersection for powers of a proper element in a local Noether lattice
-4. Krull's principal ideal theorem in Noether lattices
-5. Localisation of a Noether lattice at a prime element
-6. Regular local Noether lattices, and Bogart's theorem on the distributive ones
-7. Uniqueness of the isolated primary components of a reduced primary decomposition in a Noether lattice
+- Principal elements of a multiplicative lattice (Dilworth): [Principal elements of a multiplicative lattice](principal-elements.md)
+- Noether lattices, irredundant primary decompositions and uniqueness of their associated primes: [Primary decomposition in a Noether lattice](primary-decomposition.md)
+- Uniqueness of the isolated primary components of a reduced primary decomposition in a Noether lattice: [Isolated primary components in a Noether lattice](isolated-primary-components.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Krull intersection for powers of a proper element in a local Noether lattice
+2. Krull's principal ideal theorem in Noether lattices
+3. Localisation of a Noether lattice at a prime element
+4. Regular local Noether lattices, and Bogart's theorem on the distributive ones
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

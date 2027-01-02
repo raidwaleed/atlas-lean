@@ -31,7 +31,7 @@ $$
 \frac{\mathcal{R}_0^T}{\mathcal{R}_0^N} = \frac{b_T \beta_T T_S}{b_N \beta_N N_S} \cdot \frac{\lambda_T (Y_T + h)}{\lambda_T (Y_T + h) + \gamma_T Y_T}.
 $$
 
-## Expansion
+## Proof sketch
 
 Follow one virion: it persists for mean time $1/\omega$, infecting normal cells at rate $\beta_N N_S$ and tumour cells at rate $\beta_T T_S$. An infected normal cell is removed only by lysis when $Y_V = 0$, so it releases $b_N$ virions; an infected tumour cell lyses before immune killing with probability $\lambda_T / (\lambda_T + \gamma_T Y_T/(h + Y_T))$ and then releases $b_T$ virions. Every infection cycle passes through $V$, so the virion-to-virion reproduction number is the sum of the two routes, and the virus invades the virus-free state iff $\mathcal{R}_0 > 1$. The delayed antiviral response vanishes at the virus-free state and so does not enter $\mathcal{R}_0$, although it shapes the post-invasion dynamics (oscillations, clearance). Allowing some infection of normal cells raises $\mathcal{R}_0$ through $\mathcal{R}_0^N$ and can sustain viral replication near the tumour, at the cost of lower specificity.
 

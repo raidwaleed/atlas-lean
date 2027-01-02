@@ -14,6 +14,7 @@ public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.NumberTheory.DiophantineApproximation.Basic
 import Mathlib.Tactic
+import Mathlib.Data.ZMod.Units
 
 /-!
 # Rational approximants and geometric sums

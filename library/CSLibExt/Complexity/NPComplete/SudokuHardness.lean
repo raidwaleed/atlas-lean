@@ -13,8 +13,9 @@ public import CSLibExt.Complexity.NPComplete.Sudoku
 import CSLibExt.Complexity.NPComplete.ExactCoverBy3SetsSatDecPolyManyOneRedExactCoverBy3Sets
 import CSLibExt.Computability.Complexity.Basic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.Data.List.Perm.Subperm
@@ -715,9 +716,6 @@ private theorem correct (x : Input) :
 section
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
-private theorem rawNot {p : α → Bool} (hp : PolyRaw p) : PolyRaw (fun a => !p a) :=
-  PolyRaw.boolOp (fun b _ => !b) hp (PolyRaw.const false)
-
 private theorem rawAny {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
     (hp : PolyRaw (fun z : α × β => p z.1 z.2)) : PolyRaw (fun a => (l a).any (p a)) := by
   let f (a : α) (b : β) := if p a b then [true] else []
@@ -732,18 +730,10 @@ private theorem rawAny {l : α → List β} {p : α → β → Bool} (hl : PolyR
 
 private theorem rawAll {l : α → List β} {p : α → β → Bool} (hl : PolyRaw l)
     (hp : PolyRaw (fun z : α × β => p z.1 z.2)) : PolyRaw (fun a => (l a).all (p a)) := by
-  refine (rawNot (rawAny (p := fun a b => !p a b) hl (rawNot hp))).congr fun a => ?_
+  refine (PolyRaw.not_comp (rawAny (p := fun a b => !p a b) hl (PolyRaw.not_comp hp))).congr
+    fun a => ?_
   apply Bool.eq_iff_iff.mpr
   simp
-
-private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a = g a)) := (hf.pair hg).comp PolyRaw.natEq
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) := (hf.pair hg).comp PolyRaw.natLt
-
-private theorem rawMod {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a % g a) := (hf.pair hg).comp BinaryNatArith.natMod_raw
 
 end
 
@@ -755,52 +745,54 @@ private theorem rawDistinct : PolyRaw distinct := by
   apply rawAll PolyRaw.zipIdx
   apply rawAll (PolyRaw.fst.comp PolyRaw.zipIdx)
   exact PolyRaw.boolOp Bool.or
-    (rawNot (rawEq (PolyRaw.fst.comp PolyRaw.snd_fst) PolyRaw.snd_fst))
-    (rawEq (PolyRaw.fst.comp PolyRaw.snd_snd) PolyRaw.snd_snd)
+    (PolyRaw.not_comp (BinaryNatGcd.eq2 (PolyRaw.fst.comp PolyRaw.snd_fst) PolyRaw.snd_fst))
+    (BinaryNatGcd.eq2 (PolyRaw.fst.comp PolyRaw.snd_snd) PolyRaw.snd_snd)
 
+open BinaryNatGcd in
 private theorem rawValid : PolyRaw validInput := by
   have u : PolyRaw (fun x : Input => 3 * x.1) := (PolyRaw.const 3).natMul PolyRaw.fst
   unfold validInput
-  apply PolyRaw.boolOp Bool.and (rawNot (rawLt rawWidth u))
+  apply PolyRaw.boolOp Bool.and (PolyRaw.not_comp (lt2 rawWidth u))
   apply rawAll PolyRaw.snd
   apply PolyRaw.boolOp Bool.and
   · exact PolyRaw.boolOp Bool.and
-      (rawEq (PolyRaw.snd.comp PolyRaw.length) (PolyRaw.const 3)) (PolyRaw.snd.comp rawDistinct)
+      (eq2 (PolyRaw.snd.comp PolyRaw.length) (PolyRaw.const 3)) (PolyRaw.snd.comp rawDistinct)
   · apply rawAll PolyRaw.snd
-    exact rawLt PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).comp u)
+    exact lt2 PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).comp u)
 
 private theorem rawHit {α : Type} [BitstringEncoding α] {x : α → Input} {a b : α → ℕ}
     (hx : PolyRaw x) (ha : PolyRaw a) (hb : PolyRaw b) :
     PolyRaw (fun z => hit (x z) (a z) (b z)) := by
   unfold hit
   apply rawAny ((hx.comp PolyRaw.snd).comp PolyRaw.zipIdx)
-  apply PolyRaw.boolOp Bool.and (rawEq PolyRaw.snd_snd (PolyRaw.fst.comp ha))
+  apply PolyRaw.boolOp Bool.and (BinaryNatGcd.eq2 PolyRaw.snd_snd (PolyRaw.fst.comp ha))
   apply rawAny PolyRaw.snd_fst
-  exact rawEq PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).comp hb)
+  exact BinaryNatGcd.eq2 PolyRaw.snd ((PolyRaw.fst.comp PolyRaw.fst).comp hb)
 
 private theorem rawSide {α : Type} [BitstringEncoding α] {t : α → ℕ} (ht : PolyRaw t) :
     PolyRaw (fun z => side (t z)) := ((ht.natMul ht).natAdd (PolyRaw.const 1)).natMul ht
 
+open BinaryNatGcd in
 private theorem rawClue {α : Type} [BitstringEncoding α] {x : α → Input} {a b i j : α → ℕ}
     (hx : PolyRaw x) (ha : PolyRaw a) (hb : PolyRaw b) (hi : PolyRaw i) (hj : PolyRaw j) :
     PolyRaw (fun z => clue (x z) (a z) (b z) (i z) (j z)) := by
   have ht := hx.comp rawWidth
   have one : PolyRaw (fun _ : α => (1 : ℕ)) := PolyRaw.const 1
   have zero : PolyRaw (fun _ : α => (0 : ℕ)) := PolyRaw.const 0
-  have r := rawEq hi hb
-  have c := PolyRaw.boolOp (· == ·) (rawEq hj zero)
-    (PolyRaw.boolOp Bool.and (rawNot r) (rawHit hx ha hb))
-  have within := rawLt hb ((PolyRaw.const 3).natMul (hx.comp PolyRaw.fst))
+  have r := eq2 hi hb
+  have c := PolyRaw.boolOp (· == ·) (eq2 hj zero)
+    (PolyRaw.boolOp Bool.and (PolyRaw.not_comp r) (rawHit hx ha hb))
+  have within := lt2 hb ((PolyRaw.const 3).natMul (hx.comp PolyRaw.fst))
   have h : PolyRaw (fun z => allowed (x z) (a z) (b z) (i z) (j z)) := by
     simpa only [allowed, decide_eq_true_eq] using PolyRaw.boolOp Bool.and
-      (PolyRaw.boolOp Bool.or r (rawEq hi (rawMod (hb.natAdd one) ht)))
+      (PolyRaw.boolOp Bool.or r (eq2 hi (mod2 (hb.natAdd one) ht)))
       (within.ite c (PolyRaw.const true))
   have left := (((ha.natMul ht).natAdd hi).natAdd one).natMul ht
   have right := (((hb.natMul ht).natAdd hj).natAdd one).natMul ht
   have digit := (((left.natMul (rawSide ht)).natAdd right).natAdd one)
-  have active := PolyRaw.boolOp Bool.and (rawLt ha ht) (rawLt hb ht)
-  have localCell := PolyRaw.boolOp Bool.and (rawLt hi ht) (rawLt hj ht)
-  have fixedCell := PolyRaw.boolOp Bool.and r (rawEq hj ha)
+  have active := PolyRaw.boolOp Bool.and (lt2 ha ht) (lt2 hb ht)
+  have localCell := PolyRaw.boolOp Bool.and (lt2 hi ht) (lt2 hj ht)
+  have fixedCell := PolyRaw.boolOp Bool.and r (eq2 hj ha)
   simpa only [clue, tag, Bool.and_eq_true, decide_eq_true_eq] using
     active.ite (localCell.ite (h.ite zero digit) zero) (fixedCell.ite one zero)
 
@@ -822,6 +814,7 @@ private theorem rawIndices :
   rw [Polynomial.eval_mul]
   exact Nat.mul_le_mul hn hn
 
+open BinaryNatGcd in
 private theorem rawPuzzle : PolyRaw puzzle := by
   have hs := rawSide rawWidth
   apply PolyRaw.pair hs
@@ -831,7 +824,7 @@ private theorem rawPuzzle : PolyRaw puzzle := by
   have hx : PolyRaw (fun z : (Input × ℕ) × ℕ => z.1.1) := PolyRaw.fst.comp PolyRaw.fst
   have hr : PolyRaw (fun z : (Input × ℕ) × ℕ => z.1.2) := PolyRaw.fst.comp PolyRaw.snd
   have n := hx.comp hs
-  exact rawClue hx (hr.natDiv n) (PolyRaw.snd.natDiv n) (rawMod hr n) (rawMod PolyRaw.snd n)
+  exact rawClue hx (hr.natDiv n) (PolyRaw.snd.natDiv n) (mod2 hr n) (mod2 PolyRaw.snd n)
 
 open FrameLoop in
 private theorem reduction : Cslib.Complexity.PolyManyOneRed exactCoverBy3SetsDec sudokuDec := by

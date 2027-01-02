@@ -11,6 +11,7 @@ module
 public import Domains.Biology.ComputationalBiology.TopologicalRNAStructuresSingularExpansion.Internal.Specialization
 public import Mathlib.Algebra.Polynomial.Derivative
 import Domains.Biology.ComputationalBiology.TopologicalRNAStructuresSingularExpansion.Internal.ComplexSeries
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.ImplicitContDiff
 import Mathlib.Analysis.Complex.Polynomial.Basic
 

@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Successive quotients of the principal unit filtration of a finite local ring as vector spaces over the residue field: [Quotients of the principal unit filtration of a local ring](principal-unit-filtration-quotients.md)
+- Gilmer's classification of finite commutative rings with cyclic unit group: [Gilmer's theorem on finite commutative rings with cyclic unit group](finite-rings-with-cyclic-unit-group.md)
+- Commutative rings of order $p^2$ and $p^3$: [Commutative rings with identity of order $p^2$ and $p^3$](commutative-rings-of-order-p-squared-and-p-cubed.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Canonical decomposition of a finite ring by the prime-power factors of its characteristic
 2. Galois rings, their uniqueness and their automorphism groups
 3. Every finite local ring is a quotient of a polynomial ring over a Galois ring
 4. Classification of finite chain rings
-5. Successive quotients of the principal unit filtration of a finite local ring as vector spaces over the residue field
-6. Gilmer's classification of finite commutative rings with cyclic unit group
-7. Commutative rings of order $p^2$ and $p^3$
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

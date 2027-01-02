@@ -32,5 +32,5 @@ with outward normal derivatives in $y$ and boundary surface measure $dS$.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego, June 9, 2003, Chapter 43, Corollary 43.6, equations (43.11)–(43.12), p. 902; Theorem 43.5, p. 899.
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego, June 9, 2003, Chapter 43, Corollary 43.6, equations (43.11)–(43.12), p. 902; Theorem 43.5, p. 899.
 - John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, June 18, 2014, §1.10.3, p. 16 (outward unit normal in boundary graph coordinates).

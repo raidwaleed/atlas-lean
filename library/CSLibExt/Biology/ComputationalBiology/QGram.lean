@@ -132,14 +132,6 @@ private theorem state_length {α : Type*} (v L : List α) : (state v L).length =
   simp only [state, List.length_drop, List.length_append]
   omega
 
-private theorem state_append {α : Type*} (v A B : List α) :
-    state (state v A) B = state v (A ++ B) := by
-  have hd : (v ++ A ++ B).drop A.length = (v ++ A).drop A.length ++ B :=
-    List.drop_append_of_le_length (by simp)
-  simp only [state]
-  rw [← hd, List.drop_drop]
-  simp only [List.append_assoc, List.length_append]
-
 private theorem grams_append {α : Type*} (p : ℕ) (v A B : List α) (hv : v.length = p) :
     kmers (p + 1) (v ++ (A ++ B)) =
       kmers (p + 1) (v ++ A) ++ kmers (p + 1) (state v A ++ B) := by
@@ -215,24 +207,21 @@ private theorem grams_rotation {α : Type*} (p : ℕ) (u A B : List α)
     grams_append p (state u A) B A (by simpa only [state_length] using hu), hclosed]
   exact List.perm_append_comm
 
-private theorem vertex_state {α : Type*} (p : ℕ) (v L : List α) (hv : v.length = p)
-    (i : ℕ) (hi : i ≤ L.length) :
-    ((v ++ L).drop i).take p = state v (L.take i) := by
-  have ht : (v ++ L).take (i + p) = v ++ L.take i := by
-    rw [List.take_append, List.take_of_length_le (by omega)]
-    congr 2
+/-- Let `a ≤ b` and `b + (q - 1) ≤ s.length`. In the walk of `s`, the letters `L[a, b)` of
+`L = s.drop (q - 1)` lead from the vertex `v_a` to the vertex `v_b`. -/
+private theorem state_slice {α : Type*} (q : ℕ) (s : List α) (a b : ℕ) (hab : a ≤ b)
+    (hb : b + (q - 1) ≤ s.length) :
+    state (vertexAt q s a) (((s.drop (q - 1)).drop a).take (b - a)) = vertexAt q s b := by
+  have hl : (((s.drop (q - 1)).drop a).take (b - a)).length = b - a := by
+    simp only [List.length_take, List.length_drop]
     omega
-  rw [state, List.length_take, Nat.min_eq_left hi, ← ht, List.drop_take]
-  congr 1
-  omega
+  rw [state, hl, vertexAt, List.drop_drop, Nat.add_comm (q - 1) a, ← List.drop_drop,
+    ← List.take_add, List.drop_take, Nat.add_sub_cancel, List.drop_drop, Nat.add_sub_of_le hab,
+    vertexAt]
 
 private theorem slice_join {α : Type*} (L : List α) (a b : ℕ) (hab : a ≤ b) :
     (L.drop a).take (b - a) ++ L.drop b = L.drop a := by
-  have hd : L.drop b = (L.drop a).drop (b - a) := by
-    rw [List.drop_drop]
-    congr 1
-    omega
-  rw [hd, List.take_append_drop]
+  simpa only [Nat.add_sub_of_le hab] using List.drop_take_append_drop L a (b - a)
 
 private theorem five_slices {α : Type*} (L : List α) (a b c d : ℕ)
     (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) :
@@ -251,13 +240,6 @@ private theorem grams_exchange_prefix {α : Type*} (p : ℕ) (v A B C D E : List
   exact (grams_exchange p (state v A) B C D E
     (by simpa only [state_length] using hv) hC hD).append_left _
 
-private theorem take_slice {α : Type*} (L : List α) (a b : ℕ) (hab : a ≤ b) :
-    L.take b = L.take a ++ (L.drop a).take (b - a) := by
-  have hb : b = a + (b - a) := by omega
-  rw [hb, List.take_add]
-  congr 2
-  omega
-
 private theorem transpose_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List α)
     (a b c d : ℕ) (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d)
     (hd : d + (q - 1) ≤ s.length)
@@ -268,28 +250,18 @@ private theorem transpose_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List �
   let v := s.take p
   let L := s.drop p
   have hv : v.length = p := by simp only [v, List.length_take]; omega
-  have hdL : d ≤ L.length := by simp only [L, List.length_drop]; omega
-  have hvk (i : ℕ) (hi : i ≤ L.length) : vertexAt q s i = state v (L.take i) := by
-    change (s.drop i).take p = state v (L.take i)
-    rw [← List.take_append_drop p s]
-    exact vertex_state p v L hv i hi
   let A := L.take a
   let B := (L.drop a).take (b - a)
   let C := (L.drop b).take (c - b)
   let D := (L.drop c).take (d - c)
   let E := L.drop d
-  have hc : state (state (state v A) B) C = state v A := by
-    have h := hac.symm
-    rw [hvk a (by omega), hvk c (by omega), take_slice L b c hbc,
-      take_slice L a b hab, ← state_append, ← state_append] at h
-    exact h
-  have hdc : state (state v A) D = state (state v A) B := by
-    have h := hbd.symm
-    rw [hvk b (by omega), hvk d hdL, take_slice L c d hcd,
-      take_slice L b c hbc, take_slice L a b hab, ← state_append,
-      ← state_append, ← state_append] at h
-    change state (state (state (state v A) B) C) D = state (state v A) B at h
-    simpa only [hc] using h
+  have hA : state v A = vertexAt q s a := state_slice q s 0 a (Nat.zero_le a) (by omega)
+  have hB : state (state v A) B = vertexAt q s b := by
+    rw [hA, state_slice q s a b hab (by omega)]
+  have hC : state (state (state v A) B) C = state v A := by
+    rw [hB, state_slice q s b c hbc (by omega), hA, hac]
+  have hD : state (state v A) D = state (state v A) B := by
+    rw [hB, hA, hac, state_slice q s c d hcd hd, hbd]
   have ho : s = v ++ (A ++ (B ++ (C ++ (D ++ E)))) := by
     rw [← List.take_append_drop p s]
     congr 1
@@ -299,7 +271,7 @@ private theorem transpose_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List �
     rfl
   have hq' : q = p + 1 := by omega
   rw [ht, ho, hq']
-  exact grams_exchange_prefix p v A B C D E hv hc hdc
+  exact grams_exchange_prefix p v A B C D E hv hC hD
 
 private theorem rotate_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List α)
     (k : ℕ) (hk : k + (q - 1) ≤ s.length)
@@ -309,23 +281,17 @@ private theorem rotate_perm {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s : List α)
   let v := s.take p
   let L := s.drop p
   have hv : v.length = p := by simp only [v, List.length_take]; omega
-  have hkL : k ≤ L.length := by simp only [L, List.length_drop]; omega
-  have hvk (i : ℕ) (hi : i ≤ L.length) : vertexAt q s i = state v (L.take i) := by
-    change (s.drop i).take p = state v (L.take i)
-    rw [← List.take_append_drop p s]
-    exact vertex_state p v L hv i hi
+  have hvk : state v (L.take k) = vertexAt q s k := state_slice q s 0 k (Nat.zero_le k) hk
   have hc : state (state v (L.take k)) (L.drop k) = v := by
-    rw [state_append, List.take_append_drop]
-    have h := hclosed.symm
-    have hlen : L.length = s.length - (q - 1) := List.length_drop
-    rw [← hlen] at h
-    rw [hvk 0 (by omega), hvk L.length (by omega), List.take_zero, List.take_length] at h
-    simpa only [state, List.length_nil, List.append_nil, List.drop_zero] using h
+    have h := state_slice q s k (s.length - (q - 1)) (by omega) (by omega)
+    rw [List.take_of_length_le (by simp only [List.length_drop]; omega), ← hclosed] at h
+    rw [hvk]
+    exact h
   have ho : s = v ++ (L.take k ++ L.drop k) := by
     simp only [List.take_append_drop]
     exact (List.take_append_drop p s).symm
   have ht : rotate q s k = state v (L.take k) ++ (L.drop k ++ L.take k) := by
-    rw [rotate, hvk k hkL, List.append_assoc]
+    rw [rotate, hvk, List.append_assoc]
   have hq' : q = p + 1 := by omega
   rw [ht, ho, hq']
   exact grams_rotation p v (L.take k) (L.drop k) hv hc
@@ -386,35 +352,24 @@ private theorem endpoint_balance {V : Type*} [DecidableEq V] (W : List V)
     by_cases hl : (v :: W).getLast hW = x <;> by_cases hv : v = x <;>
       simpa [List.count_cons, hl, hv] using h
 
+/-- Two nonempty walks `S` and `T` with the same steps up to order start at the same vertex, unless
+`S` is closed. -/
 private theorem start_or_closed {V : Type*} (S T : List V) (hS : S ≠ []) (hT : T ≠ [])
     (hp : (S.zip S.tail).Perm (T.zip T.tail)) :
-    S.head hS = T.head hT ∨
-      (S.head hS = S.getLast hS ∧ T.head hT = T.getLast hT) := by
+    S.head hS = T.head hT ∨ S.head hS = S.getLast hS := by
   classical
-  by_cases he : S.head hS = T.head hT
-  · exact Or.inl he
-  · right
-    have hout : S.dropLast.Perm T.dropLast := by
-      simpa only [walk_map_fst] using hp.map Prod.fst
-    have hin : S.tail.Perm T.tail := by
-      simpa only [walk_map_snd] using hp.map Prod.snd
-    have hs := endpoint_balance S hS (S.head hS)
-    have ht := endpoint_balance T hT (S.head hS)
-    have ho := hout.count_eq (S.head hS)
-    have hi := hin.count_eq (S.head hS)
-    have hs' := endpoint_balance S hS (T.head hT)
-    have ht' := endpoint_balance T hT (T.head hT)
-    have ho' := hout.count_eq (T.head hT)
-    have hi' := hin.count_eq (T.head hT)
-    constructor
-    · by_cases hc : S.getLast hS = S.head hS
-      · exact hc.symm
-      · simp only [hc, ite_false, ite_true, (Ne.symm he)] at hs ht
-        split_ifs at ht <;> omega
-    · by_cases hc : T.getLast hT = T.head hT
-      · exact hc.symm
-      · simp only [hc, ite_false, ite_true, he] at hs' ht'
-        split_ifs at hs' <;> omega
+  by_cases he : T.head hT = S.head hS
+  · exact Or.inl he.symm
+  by_cases hc : S.getLast hS = S.head hS
+  · exact Or.inr hc.symm
+  have hs := endpoint_balance S hS (S.head hS)
+  have ht := endpoint_balance T hT (S.head hS)
+  have ho := (hp.map Prod.fst).count_eq (S.head hS)
+  have hi := (hp.map Prod.snd).count_eq (S.head hS)
+  rw [walk_map_fst, walk_map_fst] at ho
+  rw [walk_map_snd, walk_map_snd] at hi
+  simp only [hc, he, ite_false, ite_true] at hs ht
+  omega
 
 private theorem transpose_prefix {α : Type*} (q : ℕ) (s : List α) (a b c d : ℕ)
     (hab : a ≤ b) (hbc : b ≤ c) (hcd : c < d) (hd : d + (q - 1) ≤ s.length) :
@@ -564,7 +519,7 @@ private theorem composition_related {α : Type*} (q : ℕ) (hq : 2 ≤ q) (s t :
     rw [zip_tail_kmers q (by omega) s, zip_tail_kmers q (by omega) t]
     exact hp.map kmerEdge
   rcases start_or_closed W Z (List.ne_nil_of_length_pos (by omega))
-    (List.ne_nil_of_length_pos (by omega)) hpe with hstart | ⟨hclosed, _⟩
+    (List.ne_nil_of_length_pos (by omega)) hpe with hstart | hclosed
   · rw [List.head_eq_getElem, List.head_eq_getElem, hgetW, hgetZ] at hstart
     exact related_same_start q hq s t hs ht hp hstart
   · have hlast : W.length - 1 = s.length - (q - 1) := by omega

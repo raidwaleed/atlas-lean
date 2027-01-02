@@ -15,7 +15,7 @@ $$\dot x_i = f_p(x_i, z_p, t)\quad (x_i\in G_p), \qquad \dot z_p = g_p\big(z_p, 
 
 where $X_p$ stacks the states of $G_p$. If each $x \mapsto f_p(x, v(t), t)$ is contracting for every input $v(t) \in \mathbb{R}^d$ (uniformly), then the nodes within each group $G_p$ converge globally exponentially to each other, whatever the medium dynamics $g_p$ and inter-group couplings $\phi_p$.
 
-## Expansion
+## Proof sketch
 
 The proof uses partial contraction: the virtual system $\dot y = f(y, z(t), t)$, with the actual medium trajectory $z(t)$ treated as an exogenous input, is contracting in $y$ and has every $x_i(t)$ as a particular solution. Contraction makes all its solutions converge exponentially to one another, so all $x_i$ do, without needing any property of $z$ beyond existence. Applying the same argument inside each group $G_p$ with $z_p(t)$ as the exogenous input yields item 3 (the source's Theorem 4 applied within each group).
 
@@ -23,4 +23,4 @@ The proof uses partial contraction: the virtual system $\dot y = f(y, z(t), t)$,
 
 ## Sources
 
-- Giovanni Russo and Jean-Jacques E. Slotine, "Global convergence of quorum-sensing networks", Phys. Rev. E 82 (2010) 041919, arXiv:1003.5704, Section 2, Theorems 1-3, and Section 3, Theorems 4-5 (Theorem 6 omitted; see Expansion), <https://doi.org/10.1103/PhysRevE.82.041919>, <https://doi.org/10.48550/arXiv.1003.5704>.
+- Giovanni Russo and Jean-Jacques E. Slotine, "Global convergence of quorum-sensing networks", Phys. Rev. E 82 (2010) 041919, arXiv:1003.5704, Section 2, Theorems 1-3, and Section 3, Theorems 4-5 (Theorem 6 omitted; see Proof sketch), <https://doi.org/10.1103/PhysRevE.82.041919>, <https://doi.org/10.48550/arXiv.1003.5704>.

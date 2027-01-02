@@ -12,4 +12,4 @@ The singletons generate the σ-algebra of all subsets of $\mathbb N$: each subse
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/MeasurableSpace/Card`: bounding the number of sets that a family generates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/MeasurableSpace/Card.lean#L206 "MeasurableSpace.cardinal_measurableSet_le")
+- [`Mathlib/MeasureTheory/MeasurableSpace/Card`: bounding the number of sets that a family generates](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/MeasurableSpace/Card.lean#L205 "MeasurableSpace.cardinal_measurableSet_le")

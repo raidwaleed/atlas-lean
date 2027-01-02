@@ -12,6 +12,12 @@ $$
 \Pi(e) = \Pi(0) + \int_0^e D(y)\, dy \qquad \text{for every } e \in [0,1] .
 $$
 
+## Proof sketch
+
+Fix $e \in (0,1) \setminus N$ at which $\Pi$ is differentiable. The envelope step compares two functions that touch at $e$: the payoff $t \mapsto W(t, e)$ of reporting $e$, and the equilibrium payoff $\Pi$. By assumption 1, $W(t, e) \le W(t, t) = \Pi(t)$ for every $t \in [0,1]$, with equality at $t = e$. The derivative of $t \mapsto W(t, e) = U(t, e) - P(e)$ at $t = e$ is $D(e)$, so, as touching differentiable functions have equal derivatives, $\Pi'(e) = D(e)$, and $D = \Pi'$ almost everywhere on $[0,1]$ since $\Pi$ is Lipschitz, hence absolutely continuous and differentiable almost everywhere.
+
+The fundamental theorem of calculus for absolutely continuous functions gives $\Pi(e) - \Pi(0) = \int_0^e \Pi' = \int_0^e D$. (The envelope step and the recovery of the payoff from its derivative follow the source's proof of Proposition 1, which uses its Lemma 3 for the Lipschitz property and Theorem 1 of Milgrom and Segal.)
+
 ## Remarks
 
 The source's claims beyond the statement above. Eső and Szentes, after the proof of Proposition 1 (Section 3.1): by Proposition 1, once the decision–action rule is fixed, the constraints of incentive compatibility fix, up to an additive constant, the conditional expected payments given $\varepsilon_0$, both in the benchmark case and in the original model.

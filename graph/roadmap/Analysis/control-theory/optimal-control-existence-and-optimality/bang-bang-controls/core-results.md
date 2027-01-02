@@ -18,7 +18,7 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. LaSalle's bang–bang principle for linear systems
-2. Neustadt's existence theorem without convexity for systems linear in the state
+2. Neustadt's existence theorem without convexity for systems $x'=A(t)x+b(t,u)$, whose state matrix is independent of the control
 3. Feldbaum switch bound for normal single-input linear time-optimal systems with real eigenvalues and interval controls
 4. Fuller's problem and its optimal control with infinitely many switchings
 5. Local bang–bang structure with at most one switch for a planar scalar-input minimum-time system where the control field and its bracket with the drift are linearly independent

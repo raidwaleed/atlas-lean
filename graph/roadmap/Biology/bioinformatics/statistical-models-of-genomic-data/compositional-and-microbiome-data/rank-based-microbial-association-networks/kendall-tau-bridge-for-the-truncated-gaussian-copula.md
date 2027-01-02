@@ -24,6 +24,10 @@ $$\hat\tau_{jk} = \frac{2}{n(n-1)} \sum_{1 \le i < i' \le n} \operatorname{sign}
 
 Equivalently, $\mathbb E(\hat\tau_{jk})=F(\sigma_{jk};\delta_j,\delta_k)$, where the expected sample tau-a equals the population tau-a (`ProbabilityTheory.integral_sampleKendallTau`).
 
+## Proof sketch
+
+Because $f_j$ is strictly increasing, $\operatorname{sign}(x_{ji} - x_{ji'}) = \operatorname{sign}\{f_j(u_{ji}) - f_j(u_{ji'})\}$ whenever both observations are non-zero, so for such comparisons only latent Gaussian ranks matter; pairs with one or two zeros contribute according to the truncation events $\{f_j(u_j) \le \delta_j\}$. Grouping non-tied pairs by which observation wins in each coordinate and requiring each winning latent level to exceed its cutoff writes each term as an orthant probability of a four-dimensional Gaussian vector built from scaled latent differences and latent levels, which yields the two four-dimensional cdfs by exchangeability.
+
 ## Remarks
 
 The source's claims beyond the statement above. For fixed finite thresholds, $F$ is strictly increasing in $\sigma$ on $(-1,1)$, so it has an inverse on its image (`strictMonoOn_bridge`).

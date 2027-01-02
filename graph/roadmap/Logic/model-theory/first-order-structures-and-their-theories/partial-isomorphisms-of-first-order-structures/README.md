@@ -12,4 +12,4 @@ A back-and-forth construction enlarges a partial isomorphism alternately on the 
 
 ## In Mathlib
 
-- [Extending a finitely generated partial isomorphism between countably generated structures](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/ModelTheory/PartialEquiv.lean#L498 "FirstOrder.Language.equiv_between_cg").
+- [Extending a finitely generated partial isomorphism between countably generated structures](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/ModelTheory/PartialEquiv.lean#L505 "FirstOrder.Language.equiv_between_cg").

@@ -21,6 +21,10 @@ A non-zero $S_n$-submodule gives a non-trivial model iff it contains $\mathrm{sp
 
 For $n=2$: $\mathrm{CI}_2$ and $\mathrm{GM}_2=\mathrm{EI}_2=\mathcal L_2$. For $n=3$, the $n>4$ list plus the cyclic group-based model $\mathrm{span}(L_\sigma:\sigma\in C_3)$ and its sum with $\mathrm{EI}_3$ (dimensions $2$ and $4$). For $n=4$, the $n>4$ list plus the Klein-group model K3ST, $\mathrm{span}(L_\sigma:\sigma\in V_4)$ (dimension $3$), and K3ST+F81, its sum with $\mathrm{EI}_4$ (dimension $6$). Here $C_3=A_3$ and $V_4$ consists of the identity and the three double transpositions.
 
+## Proof sketch
+
+By equivalence of uniformization stability with Jordan closure of the minimal subspace it suffices to classify $S_n$-submodules of $\mathcal L_n$ containing $\{n\}$ that are Jordan algebras. Using an $S_n$-invariant inner product (sum of products of corresponding off-diagonal entries), submodules decompose orthogonally. For $n>3$, write $A\odot B=AB+BA$ and $\mathcal L$ for the minimal subspace. Explicit Jordan products of the generators, such as $R_i\odot R_j=-(R_i+R_j)$ and, for the row analogues $C_i=\sum_{j\ne i}L_{ij}$, $C_i\odot C_j=C_i+C_j-n(L_{ij}+L_{ji})$ for $i\ne j$ and $C_i\odot C_i=-2(n-1)C_i$, show which combinations close: $\mathrm{EI}_n$ and $\mathrm{DS}_n$ are matrix algebras, $\mathrm{Symm}_n$ is Jordan but not Lie, and the antisymmetric module $\{n-2,1^2\}$ is Lie but not Jordan. Lemmas then force $\mathrm{Symm}_n\subseteq\mathcal L$ whenever $\{n-2,2\}$ is present ($n>4$) and $\mathrm{DS}_n\subseteq\mathcal L$ whenever $\{n-2,1^2\}$ is present ($n>3$), leaving only the listed subspaces; small $n$ admit the extra cyclic and Klein-group modules.
+
 ## Sources
 
 - L. Cooper, J. Sumner, "Uniformization stable Markov models and their Jordan algebraic structure", arXiv:2105.03558 (2021), <https://doi.org/10.48550/arXiv.2105.03558>. Section 4 (Definitions 4.1, 4.2; Theorem 4.4; Lemmas 4.5, 4.6, 4.11–4.14; Theorem 4.15).

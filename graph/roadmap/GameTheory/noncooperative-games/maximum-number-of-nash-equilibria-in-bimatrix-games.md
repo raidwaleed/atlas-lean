@@ -31,7 +31,7 @@ For the next four steps assume a nondegenerate bimatrix game with bounded best-r
 For the counts of Nash equilibria below, exclude the artificial pair.
 
 - Prove that every nondegenerate $5\times5$ game has at most $31$ Nash equilibria (Ickstadt, Theobald and von Stengel, 2025, Theorem 5, with the computer calculations of Theorems 6 and 7).
-- Prove that there is a family of nondegenerate $n\times n$ games with $\Theta((1+\sqrt{2})^n/\sqrt n)$ Nash equilibria, and a $6\times6$ game with $75$ (used without proof in Ickstadt, Theobald and von Stengel, 2025, §1, citing von Stengel, 1999, *New maximal numbers of equilibria in bimatrix games*).
+- For every integer $n\ge1$, construct a nondegenerate $n\times n$ game $G_n$ such that the number of Nash equilibria of $G_n$ is $\Theta((1+\sqrt{2})^n/\sqrt n)$ as $n\to\infty$, and construct a $6\times6$ game with $75$ (a family of games with this growth and the $6\times6$ game are used without proof in Ickstadt, Theobald and von Stengel, 2025, §1, citing von Stengel, 1999, *New maximal numbers of equilibria in bimatrix games*).
 
 ## Sources
 

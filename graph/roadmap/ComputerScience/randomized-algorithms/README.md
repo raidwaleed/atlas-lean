@@ -2,6 +2,9 @@
 
 Algorithms whose identity is their use of randomness or whose analysis averages over random inputs: expected running time under input distributions, Fisher-Yates shuffling, the hiring problem, Karger's minimum cut, Freivalds' matrix-product check and MinHash similarity sketches.
 
+Mathematics Subject Classification (MSC2020): 68W20.
+
+- [Randomised algorithms: core results](randomised-algorithms-core-results.md)
 - [Average-case running time](average-case-running-time/README.md)
 - [Balls into bins](balls-into-bins/README.md)
 - [Fisher–Yates shuffle](fisher-yates-shuffle/README.md)
@@ -26,3 +29,6 @@ Algorithms whose identity is their use of randomness or whose analysis averages 
 - [Likelihood of merges of fair queues](fair-queue-merge-likelihood/README.md)
 - [Match statistics of random permutations](permutation-agreement-load-spectrum/README.md)
 - [Probabilities of uniformly random schedules of ready jobs](uniform-ready-task-diamond-test/README.md)
+- [Randomised algorithms: core results](randomised-algorithms-core-results.md)
+- [A random walk of $4m(n-1)$ steps decides undirected connectivity with one-sided error](random-walk-decides-undirected-connectivity.md)
+- [Exhaustive enumeration of pairwise independent seeds over a finite field](derandomisation-by-pairwise-independent-seeds.md)

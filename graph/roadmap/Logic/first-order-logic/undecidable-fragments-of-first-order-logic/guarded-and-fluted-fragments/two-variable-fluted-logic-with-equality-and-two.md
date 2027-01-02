@@ -19,7 +19,8 @@ Both problems remain undecidable for sentences that also lie in the guarded frag
 - [Grid tiling system](grid-tiling-system.md)
 - [Tiling of the natural-number grid](natural-number-grid-tiling.md)
 - [Periodic tiling of the natural-number grid](periodic-natural-number-grid-tiling.md)
-- [Grid tilings from square completion](grid-tilings-from-square-completion.md)
+- [Successors with square completion give grids and pullback tilings](successors-with-square-completion-give-grids-and-pullback-tilings.md)
+- [Closing a cyclic diagonal yields two independent periods on a finite grid image](closing-a-cyclic-diagonal-yields-two-independent-periods-on-a-finite-grid-image.md)
 
 ## Expansion
 

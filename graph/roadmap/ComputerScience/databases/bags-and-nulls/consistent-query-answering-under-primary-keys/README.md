@@ -4,7 +4,9 @@ Repairs of a database that may violate its primary keys, the problem of deciding
 every repair, and the classification of its complexity for self-join-free Boolean conjunctive queries by the attack
 graph.
 
-- [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
+- [Databases with primary keys](databases-with-primary-keys.md)
+- [Blocks under primary keys](blocks-under-primary-keys.md)
+- [Repairs under primary keys](blocks-and-repairs-under-primary-keys.md)
 - [Certainty of a Boolean query under primary keys](certainty-of-a-boolean-query-under-primary-keys.md)
 - [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
 - [Grounding a variable preserves attack-graph acyclicity](acyclic-attacks-after-grounding.md)

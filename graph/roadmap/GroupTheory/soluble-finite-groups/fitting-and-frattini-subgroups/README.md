@@ -2,6 +2,10 @@
 
 Products of normal nilpotent subgroups, the self-centralizing Fitting subgroup in the soluble case, and nilpotence modulo the Frattini subgroup.
 
+Mathematics Subject Classification (MSC2020): 20D25.
+
+- [The socle, layer and generalised Fitting subgroup of a finite group: core results](the-socle-layer-and-generalised-core-results.md)
+
 ## The centralizer of the Fitting subgroup
 
 The prerequisites for the self-centralizing property separate the existence of minimal normal subgroups from their [elementary abelian structure in finite soluble groups](../derived-series-and-solvability/minimal-normal-subgroups-of-finite-solvable-groups-are-elementary-abelian.md) and the nilpotence criterion for central extensions.

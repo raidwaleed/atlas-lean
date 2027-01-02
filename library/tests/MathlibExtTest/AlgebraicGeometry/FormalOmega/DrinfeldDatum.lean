@@ -71,5 +71,5 @@ example {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K] [Algebra 𝒪 K] {π 
     {B B' : Type} [CommRing B] [Algebra 𝒪 B] [CommRing B'] [Algebra 𝒪 B']
     (f : B →ₐ[𝒪] B') (d : CerednikDrinfeld.FormalOmega.DeligneDatum (K := K) π B)
     (M' M : FullLattice 𝒪 K) (h : (d.map π f).EdgeNondegAt π ⊥ M' M) :
-    d.EdgeNondegAt π (RingHom.ker f) M' M :=
+    d.EdgeNondegAt π (RingHom.ker (f : B →+* B')) M' M :=
   CerednikDrinfeld.FormalOmega.DrinfeldDatum.QuadAway.edgeNondegAt_of_map f d ⊥ M' M h

@@ -12,4 +12,4 @@ In a real vector space, a balanced set containing $x$ contains the entire segmen
 
 ## In Mathlib
 
-- [Closing a set under the balanced-set condition](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/LocallyConvex/BalancedCoreHull.lean#L78 "balancedHull")
+- [Closing a set under the balanced-set condition](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/LocallyConvex/BalancedCoreHull.lean#L80 "balancedHull")

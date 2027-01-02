@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.BinomialHarmonicExpansion
 public import MathlibExt.NumberTheory.FermatQuotient
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Algebra.Field.ZMod
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 import Mathlib.Algebra.Polynomial.BigOperators
 import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Degree.Lemmas

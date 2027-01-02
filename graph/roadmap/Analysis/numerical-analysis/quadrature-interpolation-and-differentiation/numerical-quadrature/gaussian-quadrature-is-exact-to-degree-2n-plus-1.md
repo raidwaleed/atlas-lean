@@ -4,15 +4,11 @@ The [Gaussian quadrature](gaussian-quadrature.md) with $n + 1$ nodes for a weigh
 
 $$\int_a^b f(x)\, w(x)\, dx = \sum_{i=0}^{n} A_i f(x_i) \qquad (\deg f \le 2n + 1).$$
 
-Dividing $f$ by the orthogonal polynomial $q$ whose zeros are the nodes gives $f = qp + r$ with $\deg p, \deg r \le n$; the term $qp$ integrates to $0$ against $w$ and vanishes at the nodes, and the rule is exact for $r$. For example, the two-point rule $\int_{-1}^{1} f(x)\, dx \approx f(-1/\sqrt{3}) + f(1/\sqrt{3})$, whose nodes are the zeros of the Legendre polynomial $P_2$, is exact for cubic polynomials.
+Dividing $f$ by the orthogonal polynomial $q$ whose zeros are the nodes gives $f = qp + r$ with $\deg p, \deg r \le n$; the term $qp$ integrates to $0$ against $w$ and vanishes at the nodes, and the rule is exact for $r$.
 
-## Depends on
+## Remarks
 
-- [Gaussian quadrature](gaussian-quadrature.md)
-
-## Proof depends on
-
-- [Interpolatory quadrature rules](interpolatory-quadrature.md)
+The source's claims beyond the statement above. The two-point rule $\int_{-1}^{1} f(x)\, dx \approx f(-1/\sqrt{3}) + f(1/\sqrt{3})$, whose nodes are the zeros of the Legendre polynomial $P_2$, is exact for cubic polynomials.
 
 ## Sources
 

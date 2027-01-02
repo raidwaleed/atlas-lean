@@ -1,31 +1,20 @@
 # Change of measure for the extended log-likelihood ratio
 
-An expectation under $Q$, restricted to where the extended log-likelihood ratio $T$ of $P$ against $Q$ exceeds $-\infty$, equals the expectation under $P$ weighted by $\exp(-T)$, and symmetrically with $P$ and $Q$ exchanged.
-
-Let $\mathcal X$ be a measurable space and let $P$ and $Q$ be [probability measures](../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathcal X$. Let $\mu$ be a σ-finite measure on $\mathcal X$ with $P \ll \mu$ and $Q \ll \mu$, such as $\mu = P + Q$, and let $p$ and $q$ be Radon–Nikodym derivatives of $P$ and $Q$ with respect to $\mu$: measurable functions $\mathcal X \to [0, \infty)$ with $P(E) = \int_E p \, d\mu$ and $Q(E) = \int_E q \, d\mu$ for every measurable set $E \subseteq \mathcal X$. Fix a base $b > 1$, and write $\log$ for the logarithm to base $b$ and $\exp(t) = b^t$, with $\exp(-\infty) = 0$ and $\exp(+\infty) = +\infty$. The extended log-likelihood ratio of $P$ against $Q$, for these choices of $\mu$, $p$ and $q$, is the function $T : \mathcal X \to [-\infty, +\infty]$ given by
+Let $\mathcal X$ be a measurable space and let $P$ and $Q$ be [probability measures](../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathcal X$. Let $\mu$ be a σ-finite measure on $\mathcal X$, and let $p$ and $q$ be densities of $P$ and $Q$ with respect to $\mu$: measurable functions $\mathcal X \to [0, \infty)$ with $P(E) = \int_E p \, d\mu$ and $Q(E) = \int_E q \, d\mu$ for every measurable set $E \subseteq \mathcal X$, so that $P \ll \mu$ and $Q \ll \mu$. Fix a base $b > 1$, and write $\log$ for the logarithm to base $b$ and $\exp(t) = b^t$, with $\exp(-\infty) = 0$ and $\exp(+\infty) = +\infty$. The extended log-likelihood ratio of $P$ against $Q$, for these choices of $\mu$, $p$ and $q$, is the function $T : \mathcal X \to [-\infty, +\infty]$ given by
 
 $$T(x) = \begin{cases} \log \dfrac{p(x)}{q(x)}, & p(x) > 0 \text{ and } q(x) > 0, \\ +\infty, & p(x) > 0 \text{ and } q(x) = 0, \\ -\infty, & p(x) = 0 \text{ and } q(x) > 0, \\ 0, & p(x) = q(x) = 0. \end{cases}$$
 
-Then for every measurable function $h : \mathcal X \to [0, +\infty]$,
+Then for every function $h : \mathcal X \to [0, +\infty]$, measurable or not,
 
 $$\mathbb E_Q\big[h \, 1\{T > -\infty\}\big] = \mathbb E_P\big[h \exp(-T)\big] \qquad \text{and} \qquad \mathbb E_P\big[h \, 1\{T < +\infty\}\big] = \mathbb E_Q\big[h \exp(T)\big],$$
 
-where $\mathbb E_P$ and $\mathbb E_Q$ are the integrals against $P$ and $Q$ of functions with values in $[0, +\infty]$, and products in $[0, +\infty]$ take $0 \cdot (+\infty) = 0$.
-
-The page assumes that $\mu$ is σ-finite and that $h$ is measurable with values in $[0, +\infty]$.
+where $\mathbb E_P$ and $\mathbb E_Q$ are the integrals against $P$ and $Q$ of functions with values in $[0, +\infty]$, and products in $[0, +\infty]$ take $0 \cdot (+\infty) = 0$. For a function $f : \mathcal X \to [0, +\infty]$ that need not be measurable, $\mathbb E_P[f]$ is the supremum of $\mathbb E_P[g]$ over the measurable simple functions $g \le f$, and likewise for $Q$ and for $\mu$; for a measurable $f$ this is the usual integral.
 
 ## Remarks
 
-The source's claims beyond the statement above. "When $P \ll Q$ it is clear that $T(x) = \log \frac{dP}{dQ}(x)$ for $P$- and $Q$-almost every $x$" (Section 14.2, p. 281 of the copy read).
+An example of such a measure $\mu$ is $\mu = P + Q$. Derived here: $P + Q$ is a finite measure with $P \ll P + Q$ and $Q \ll P + Q$, so the Radon–Nikodym theorem gives densities of $P$ and $Q$ with respect to it, which may be taken with values in $[0, \infty)$.
 
-## Depends on
-
-- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
-- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
-
-## Proof depends on
-
-- [Integrating against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
+The source's claims beyond the statement above. When $P \ll Q$, $T(x) = \log \frac{dP}{dQ}(x)$, with $\log 0 = -\infty$, for $P$-almost every and for $Q$-almost every $x$ (Section 14.2, p. 281 of the prepublication copy).
 
 ## Sources
 

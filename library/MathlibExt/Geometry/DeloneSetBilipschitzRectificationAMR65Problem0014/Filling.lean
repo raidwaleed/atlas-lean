@@ -14,6 +14,7 @@ import MathlibExt.Geometry.DeloneSetBilipschitzRectificationAMR65Problem0014.Pol
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Tactic
+import Mathlib.Data.Fintype.Order
 
 /-!
 # Filling polygonal circles

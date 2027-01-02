@@ -18,13 +18,7 @@ $$
 
 Because $\operatorname{Sel}^{(n)}(E/K)$ is finite for every $n \ge 1$, the quotient $E(K)/nE(K)$ is finite.
 
-## Depends on
-
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), for the finitely generated group $E(K)$
-
-## Proof depends on
-
-- [Mordell Weil](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$
+The quotient is also finite by the [Mordell–Weil theorem](../../../../AlgebraicGeometry/elliptic-curves/descent-selmer-and-tate-shafarevich/mordell-weil.md), since $G / nG$ is finite for every finitely generated abelian group $G$.
 
 ## Informally uses
 

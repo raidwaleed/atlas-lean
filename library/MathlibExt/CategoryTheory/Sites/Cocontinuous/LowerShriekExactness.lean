@@ -27,6 +27,7 @@ public import MathlibExt.CategoryTheory.Sites.Presheaf.StructuredArrowCompletion
 
 import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 import Mathlib.CategoryTheory.Sites.Limits
+import Mathlib.CategoryTheory.Functor.KanExtension.Preserves
 
 /-!
 # Exactness of lower shriek on abelian sheaves

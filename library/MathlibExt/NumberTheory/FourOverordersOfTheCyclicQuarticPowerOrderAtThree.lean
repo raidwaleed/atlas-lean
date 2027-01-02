@@ -83,9 +83,6 @@ private lemma kv_grid (v : V ℚ) (h : grid v) : ∃ x : O, toK x = kv v := by
   choose z Z using h;
   exact ⟨ov z, by ext <;> simp [ov, kv, toK, castB, Z]⟩
 
-private lemma gridInt {v : V ℚ} (h : grid v) : IsIntegral ℤ (kv v) := by
-  obtain ⟨x, X⟩ := kv_grid v h; exact X ▸ liftint x
-
 private lemma fieldModel : IsField K := by
   have hF : IsField F :=
     QuadraticAlgebra.isField_iff_not_isSquare_discr.mpr

@@ -15,7 +15,7 @@ $\pi_1(\mathrm{Spin}(2),1)\cong\mathbb Z$.
 
 - [Reflections from Clifford vectors](../clifford-structure-and-classification/twisted-adjoint-representation-and-reflections.md)
 - [Fundamental group of the unit circle](../../../../Topology/algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
-- [Homotopy invariance of homotopy groups](../../../../Topology/algebraic-topology/homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [Homotopy invariance of homotopy groups](../../../../Topology/not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 
 ## Sources
 

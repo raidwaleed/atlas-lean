@@ -23,13 +23,16 @@ The equivalence classes correspond bijectively to the eight points $u\in J(\math
 ## Proof depends on
 
 - [Genus of a smooth proper curve](../../../../AlgebraicGeometry/algebraic-curves/jacobians-and-compactified-jacobians/jacobians-of-curves/genus.md), for the genus of the smooth plane quartic, which is three.
-- The complex correspondence uses divisor classes of order two and Riemann–Roch on the curve (Proposition 2.1).
+- [Complex quadratic spans of a smooth plane quartic](complex-quadratic-spans-of-a-smooth-plane-quartic.md)
+- [The real conic of a quadratic span](the-real-conic-of-a-quadratic-span.md)
+- [Doubling on the other coset of a torus](doubling-on-the-other-coset-of-a-torus.md)
 - The boundary map from conjugation-invariant divisor classes to the real Brauer group detects the sign in a real representation. On the real Jacobian its kernel is the identity component (§3).
 - The real Jacobian has two components and the identity component is a product of three circles (§3).
+- A differentiable nonnegative function has zero derivative at any zero. The real Brauer obstruction of an invariant line bundle class vanishes exactly when the class has a real line bundle representative.
 
 ## Expansion
 
-Separate the correspondence over $\mathbb C$ from the descent to signed representations. Identify the classes giving a sum of real squares by the sign test before counting the points killed by two outside the identity component. Do not impose a real zero.
+A nonzero real zero of $f$ would be singular by nonnegativity, so the quartic has no real projective point. Check the real Jacobian and obstruction statements against the sources in this case. Under the complex correspondence a real triple gives an invariant span. The conic sign test selects exactly the classes outside the kernel of the obstruction. Apply the doubling count with $h=0$ and $g=3$ to the other component; equivalence by complex span counts each class just once.
 
 ## Sources
 

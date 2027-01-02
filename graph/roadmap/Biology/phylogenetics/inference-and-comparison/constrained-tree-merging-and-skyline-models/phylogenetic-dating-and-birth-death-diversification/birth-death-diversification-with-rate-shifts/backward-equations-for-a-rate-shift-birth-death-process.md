@@ -14,7 +14,7 @@ $$E(t) = \frac{\mu\big(1 - e^{-(\lambda - \mu)t}\big)}{\lambda - \mu\, e^{-(\lam
 
 the probability that a single lineage alive at time $t$ before the present has no living descendants.
 
-## Expansion
+## Proof sketch
 
 Condition on the first event in a short interval $dt$ (backward from $t$): with probability $\mu\,dt$ the lineage goes extinct, with probability $\lambda\,dt$ it splits and both daughters must die out ($E^2$), with probability $\eta\,dt$ it shifts regime, and otherwise nothing happens. This yields the Riccati equation for $E$; the equation for $D$ follows the same way, except that an unobserved split is allowed only if one daughter leaves no sampled descendant (factor $2\lambda E$) and a shift on an observed branch would contradict the mapped history. For $\eta = 0$ the Riccati equation $E' = \mu - (\lambda + \mu)E + \lambda E^2 = (1 - E)(\mu - \lambda E)$ has fixed points $1$ and $\mu/\lambda$, and separation of variables with $E(0) = 0$ gives the displayed formula, which tends to $\min(1, \mu/\lambda)$ as $t \to \infty$. Published multi-rate models such as MEDUSA, split-BiSSE and BAMM set $\eta\Phi = 0$ in the $E$ equation, ignoring shifts on unobserved lineages; the source shows this matters only at shift frequencies 100–1000 times larger than those estimated from the empirical trees examined.
 

@@ -3797,7 +3797,7 @@ private theorem exists_card_le_of_isStandardEtale {R : Type u} {S : Type v} [Com
   have hex : ∀ x ∈ s, ∃ g : Localization.Away f →ₐ[R] Ω,
       ∀ a, g (algebraMap S (Localization.Away f) a) = x a := fun x hx => by
     have hu : IsUnit (x f) := isUnit_iff_ne_zero.2 (hs x hx)
-    refine ⟨⟨IsLocalization.Away.lift f hu, fun r => ?_⟩,
+    refine ⟨{ IsLocalization.Away.lift f hu with commutes' := fun r => ?_ },
       fun a => IsLocalization.Away.lift_eq f hu a⟩
     rw [IsScalarTower.algebraMap_apply R S (Localization.Away f)]
     exact (IsLocalization.Away.lift_eq f hu _).trans
@@ -7322,9 +7322,9 @@ private def prodPushMapCech {V V' : 𝒮} (φ : V ⟶ V') :
         RingHom.coe_comp, Function.comp_apply]
       have e : sch.map (prod.map φ (𝟙 W.unop)) ≫ sch.map prod.snd = sch.map prod.snd := by
         rw [← sch.map_comp]; simp
-      conv_rhs => rw [← e]
-      rw [Scheme.Hom.comp_appTop]
-      rfl)).hom ≫ (SheafOfModules.pushforwardComp _ _).inv
+      have e' := congrArg Scheme.Hom.appTop e
+      rw [Scheme.Hom.comp_appTop] at e'
+      exact ConcreteCategory.congr_hom e' x)).hom ≫ (SheafOfModules.pushforwardComp _ _).inv
 
 private theorem prodPushMapCech_comp {V V' V'' : 𝒮} (φ : V ⟶ V') (ψ : V' ⟶ V'') :
     prodPushMapCech (sch := sch) (h𝒪 := h𝒪) (φ ≫ ψ) = prodPushMapCech ψ ≫ prodPushMapCech φ := by
@@ -10772,7 +10772,15 @@ private def derivedChartAdj {O : ∀ S : Scheme.{u}, EtaleStructureSource S}
         𝟙 (etaleStructureRing O U.scheme).obj) :
     chartModuleRestriction R ⊣ SheafOfModules.pushforward.{u} ψ :=
   letI := R.continuous
-  SheafOfModules.pushforwardPushforwardAdj adj R.ringMap ψ H₁ H₂
+  SheafOfModules.pushforwardPushforwardAdj adj R.ringMap ψ
+    (by
+      apply Sheaf.hom_ext
+      ext U : 2
+      exact (Category.id_comp _).trans (NatTrans.congr_app H₁ U))
+    (by
+      apply Sheaf.hom_ext
+      ext U : 2
+      exact (Category.assoc _ _ _).trans (NatTrans.congr_app H₂ U))
 
 end AllPerfectTestsYoneda
 

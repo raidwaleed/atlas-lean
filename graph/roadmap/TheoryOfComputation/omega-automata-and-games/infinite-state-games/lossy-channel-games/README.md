@@ -6,4 +6,5 @@ Games on lossy channel systems, unbounded FIFO channels that may lose messages, 
 - [Testing for unbounded channel lengths with alternating reset markers](alternating-markers-for-repeated-channel-tests.md)
 - [Core verification in stochastic lossy channel games is undecidable](core-verification-in-lossy-channel-games-is-und.md)
 - [Lossy channel games under incomplete information](lossy-channel-games-under-incomplete-information.md)
+- [Parity games on lossy channel systems are undecidable](parity-games-on-lossy-channel-systems-are-undecidable.md)
 - [Weak parity games on lossy channel systems are undecidable](weak-parity-games-on-lossy-channel-systems-are-undecidable.md)

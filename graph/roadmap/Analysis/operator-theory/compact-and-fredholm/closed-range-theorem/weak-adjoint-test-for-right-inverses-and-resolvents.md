@@ -16,7 +16,7 @@ Put $m=\inf\{\|T^*v\|:v\in D(T^*),\ \|v\|=1\}$. A bounded operator passing the t
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): inner products are linear in their second argument; closed operators and adjoints.
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md): the graph norm.
-- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the resolvent set and the resolvent.
+- [Resolvent set of an operator with a domain](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/resolvent-set-of-an-operator-with-a-domain.md): the resolvent set and the resolvent.
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Orthogonal complement in a Hilbert space](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
 

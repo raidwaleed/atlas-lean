@@ -349,10 +349,6 @@ private def L (s : Steiner op) (o a : X) := s.mirror o * s.mirror a
 private def P (s : Steiner op) (o a b : X) : Equiv.Perm X :=
   ⟨turn op o a b, turn op o b a, undo_turn s o a b, undo_turn s o b a⟩
 
-private lemma idem (s : Steiner op) (x : X) : op x x = x := by
-  apply Function.Involutive.injective (f := op (op x x)) (s.cancel (op x x))
-  rw [← s.dist x x x, s.swap (op x x) x]
-
 private lemma L_apply (s : Steiner op) (o a x : X) : s.L o a x = op o (op a x) := rfl
 
 private lemma L_origin (s : Steiner op) (o : X) : s.L o o = 1 :=

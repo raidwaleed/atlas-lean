@@ -133,13 +133,9 @@ decreasing_by exact p.semilength_outsidePart_lt ‹_›
 
 private instance (p : DyckWord) : Decidable (HillFree p) := hillFreeDecidable p
 
-private theorem semilength_pos_of_ne_zero {p : DyckWord} (h : p ≠ 0) : 0 < p.semilength := by
-  apply Nat.pos_of_ne_zero
-  intro hs
-  apply h
-  rw [← DyckWord.toList_eq_nil]
-  apply List.length_eq_zero_iff.mp
-  have he := p.two_mul_semilength_eq_length
+/-- A Dyck word has positive semilength exactly when it is nonempty. -/
+private theorem semilength_pos_iff {p : DyckWord} : 0 < p.semilength ↔ p ≠ 0 := by
+  rw [← DyckWord.toList_ne_nil, ← List.length_pos_iff, ← p.two_mul_semilength_eq_length]
   omega
 
 private theorem hillFree_zero : HillFree 0 := by
@@ -153,79 +149,49 @@ private theorem hillFree_iff {p : DyckWord} (h : p ≠ 0) :
 
 private abbrev DyckN (n : ℕ) := {p : DyckWord // p.semilength = n}
 private abbrev HillFreeN (n : ℕ) := {p : DyckN n // HillFree p.val}
-private abbrev Decomp (n : ℕ) :=
-  {t : Fin n × DyckWord × DyckWord //
-    t.2.1.semilength = t.1.val + 1 ∧
-      t.2.2.semilength = n - (t.1.val + 1) ∧ HillFree t.2.2}
 
-private noncomputable def hillFreeSuccEquivDecomp (n : ℕ) : HillFreeN (n + 1) ≃ Decomp n := by
-  let f : HillFreeN (n + 1) → Decomp n := fun x => by
-    let p := x.val.val
-    have hp : p ≠ 0 := fun h => by
-      have hs := x.val.property
-      change p.semilength = n + 1 at hs
-      rw [h, DyckWord.semilength_zero] at hs
-      omega
-    have hf := (hillFree_iff hp).mp x.property
-    have hi : 0 < p.insidePart.semilength := semilength_pos_of_ne_zero hf.1
-    have hsum := p.semilength_insidePart_add_semilength_outsidePart_add_one hp
+/-- A Dyck word of semilength `n + 1` is nonempty. -/
+private theorem dyckN_succ_ne_zero {n : ℕ} (p : DyckN (n + 1)) : p.val ≠ 0 :=
+  semilength_pos_iff.mp (by rw [p.property]; omega)
+
+/-- Suppose `P` holds for a Dyck word of semilength `n + 1` exactly when its inside part
+has semilength at least `k` and its outside part is hill-free. Splitting at the first return
+then indexes the pairs of parts by the excess `i` of the inside semilength over `k`. -/
+private noncomputable def hillFreeOutsideEquivSigma (n k : ℕ) (P : DyckN (n + 1) → Prop)
+    (hP : ∀ p, P p ↔ k ≤ p.val.insidePart.semilength ∧ HillFree p.val.outsidePart) :
+    {p // P p} ≃ Σ i : Fin (n + 1 - k), DyckN (i.val + k) × HillFreeN (n - (i.val + k)) := by
+  let join : (Σ i : Fin (n + 1 - k), DyckN (i.val + k) × HillFreeN (n - (i.val + k))) →
+      {p // P p} := fun ⟨i, a, q⟩ => by
+    let p : DyckN (n + 1) := ⟨a.val.nest + q.val.val, by
+      rw [DyckWord.semilength_add, DyckWord.semilength_nest, a.property, q.val.property]
+      omega⟩
+    exact ⟨p, (hP p).mpr (by simp [p, a.property, q.property])⟩
+  refine (Equiv.ofBijective join ⟨?_, ?_⟩).symm
+  · rintro ⟨i, a, q⟩ ⟨j, b, r⟩ h
+    have he : a.val.nest + q.val.val = b.val.nest + r.val.val :=
+      congrArg (fun p => p.val.val) h
+    have hab : a.val = b.val := by simpa using congrArg DyckWord.insidePart he
+    have hqr : q.val.val = r.val.val := by simpa using congrArg DyckWord.outsidePart he
+    have hij : i = j := by
+      have hs := congrArg DyckWord.semilength hab
+      rw [a.property, b.property] at hs
+      exact Fin.ext (Nat.add_right_cancel hs)
+    subst j
+    rw [show a = b from Subtype.ext hab, show q = r from Subtype.ext (Subtype.ext hqr)]
+  · intro x
+    have hp := dyckN_succ_ne_zero x.val
+    obtain ⟨hi, hfree⟩ := (hP x.val).mp x.property
+    have hsum := x.val.val.semilength_insidePart_add_semilength_outsidePart_add_one hp
     rw [x.val.property] at hsum
-    let i : Fin n := ⟨p.insidePart.semilength - 1, by omega⟩
-    exact ⟨(i, p.insidePart, p.outsidePart), by dsimp [i]; omega,
-      by dsimp [i]; omega, hf.2⟩
-  apply Equiv.ofBijective f
-  constructor
-  · intro x y hxy
-    apply Subtype.ext
-    apply Subtype.ext
-    have hx : x.val.val ≠ 0 := fun h => by
-      have hs := x.val.property
-      rw [h, DyckWord.semilength_zero] at hs
-      omega
-    have hy : y.val.val ≠ 0 := fun h => by
-      have hs := y.val.property
-      rw [h, DyckWord.semilength_zero] at hs
-      omega
-    have hv := congrArg (fun z => z.val) hxy
-    have hi : x.val.val.insidePart = y.val.val.insidePart := congrArg (fun z => z.2.1) hv
-    have ho : x.val.val.outsidePart = y.val.val.outsidePart := congrArg (fun z => z.2.2) hv
-    rw [← x.val.val.nest_insidePart_add_outsidePart hx,
-      ← y.val.val.nest_insidePart_add_outsidePart hy, hi, ho]
-  · rintro ⟨⟨i, a, q⟩, hase, hqse, hqfree⟩
-    let p : DyckWord := a.nest + q
-    have ha : a ≠ 0 := fun h => by
-      rw [h, DyckWord.semilength_zero] at hase
-      omega
-    have hp : p ≠ 0 := by simp [p]
-    have hfree : HillFree p := (hillFree_iff hp).mpr ⟨by
-      simpa [p] using ha, by simpa [p] using hqfree⟩
-    let x : HillFreeN (n + 1) := ⟨⟨p, by
-      simp only [p, DyckWord.semilength_add, DyckWord.semilength_nest, hase, hqse]
-      omega⟩, hfree⟩
-    refine ⟨x, ?_⟩
-    apply Subtype.ext
-    apply Prod.ext
-    · apply Fin.ext
-      simp only [f, x, p]
-      simp [DyckWord.insidePart_add, hase]
-    · apply Prod.ext
-      · simp only [f, x, p]
-        simp [DyckWord.insidePart_add]
-      · simp only [f, x, p]
-        simp [DyckWord.outsidePart_add]
-
-private noncomputable def decompEquivSigma (n : ℕ) :
-    Decomp n ≃ Σ i : Fin n, DyckN (i.val + 1) × HillFreeN (n - (i.val + 1)) where
-  toFun t := ⟨t.val.1, ⟨⟨t.val.2.1, t.property.1⟩,
-    ⟨⟨t.val.2.2, t.property.2.1⟩, t.property.2.2⟩⟩⟩
-  invFun t := ⟨(t.1, t.2.1.val, t.2.2.val.val),
-    t.2.1.property, t.2.2.val.property, t.2.2.property⟩
-  left_inv t := by rfl
-  right_inv t := by rcases t with ⟨i, a, q⟩; rfl
+    let i : Fin (n + 1 - k) := ⟨x.val.val.insidePart.semilength - k, by omega⟩
+    refine ⟨⟨i, ⟨x.val.val.insidePart, (Nat.sub_add_cancel hi).symm⟩,
+      ⟨⟨x.val.val.outsidePart, by dsimp [i]; omega⟩, hfree⟩⟩, ?_⟩
+    exact Subtype.ext (Subtype.ext (x.val.val.nest_insidePart_add_outsidePart hp))
 
 private noncomputable def hillFreeSuccEquiv (n : ℕ) :
     HillFreeN (n + 1) ≃ Σ i : Fin n, DyckN (i.val + 1) × HillFreeN (n - (i.val + 1)) :=
-  (hillFreeSuccEquivDecomp n).trans (decompEquivSigma n)
+  hillFreeOutsideEquivSigma n 1 (fun p => HillFree p.val) fun p => by
+    rw [hillFree_iff (dyckN_succ_ne_zero p), ← semilength_pos_iff, Nat.lt_iff_add_one_le]
 
 private def fineCatalanTail (n : ℕ) : ℚ :=
   ∑ i : Fin n, (catalan (i.val + 1) : ℚ) * fineNumber (n - (i.val + 1))
@@ -299,53 +265,32 @@ private def RecoversOne (p : DyckWord) : Prop :=
 
 private theorem nonzero_length_two {p : DyckWord} (h : p ≠ 0) : 2 ≤ p.toList.length := by
   rw [← p.two_mul_semilength_eq_length]
-  have := semilength_pos_of_ne_zero h
+  have := semilength_pos_iff.mpr h
   omega
 
-private theorem take_two_eq_of_insidePart_eq_zero {p : DyckWord} (hp : p ≠ 0)
-    (hi : p.insidePart = 0) : p.toList.take 2 = [U, D] := by
-  rw [← p.nest_insidePart_add_outsidePart hp, hi]
-  rfl
+/-- A nonempty Dyck word starts with an up step. -/
+private theorem nonzero_has_prefix_U {p : DyckWord} (hp : p ≠ 0) : [U] <+: p.toList := by
+  have he := List.cons_head_tail (DyckWord.toList_ne_nil.mpr hp)
+  rw [p.head_eq_U] at he
+  exact ⟨p.toList.tail, he⟩
 
-private theorem take_two_eq_of_insidePart_ne_zero {p : DyckWord} (hp : p ≠ 0)
-    (hi : p.insidePart ≠ 0) : p.toList.take 2 = [U, U] := by
-  rw [← p.nest_insidePart_add_outsidePart hp]
-  change (U :: p.insidePart.toList ++ [D] ++ p.outsidePart.toList).take 2 = [U, U]
-  cases hlist : p.insidePart.toList with
-  | nil => exact (hi (DyckWord.toList_eq_nil.mp hlist)).elim
-  | cons s t =>
-      have hs := p.insidePart.head_eq_U (by simp [hlist])
-      simp only [hlist, List.head_cons] at hs
-      subst s
-      rfl
+/-- The steps of a nonempty Dyck word split at the first return. -/
+private theorem toList_firstReturn {p : DyckWord} (hp : p ≠ 0) :
+    p.toList = U :: p.insidePart.toList ++ [D] ++ p.outsidePart.toList :=
+  congrArg DyckWord.toList (p.nest_insidePart_add_outsidePart hp).symm
 
 private theorem heights_of_insidePart_eq_zero {p : DyckWord} (hp : p ≠ 0)
     (hi : p.insidePart = 0) :
     dyckStepHeight p.toList 1 = 1 ∧ dyckStepHeight p.toList 2 = 0 := by
-  have ht := take_two_eq_of_insidePart_eq_zero hp hi
-  constructor
-  · have ht1 : p.toList.take 1 = [U] := by
-      calc
-        _ = (p.toList.take 2).take 1 := by rw [List.take_take]; rfl
-        _ = [U] := by rw [ht]; decide
-    rw [dyckStepHeight_eq, ht1]
-    decide
-  · rw [dyckStepHeight_eq, ht]
-    decide
+  rw [toList_firstReturn hp, hi]
+  exact ⟨rfl, rfl⟩
 
 private theorem heights_of_insidePart_ne_zero {p : DyckWord} (hp : p ≠ 0)
     (hi : p.insidePart ≠ 0) :
     dyckStepHeight p.toList 1 = 1 ∧ dyckStepHeight p.toList 2 = 2 := by
-  have ht := take_two_eq_of_insidePart_ne_zero hp hi
-  constructor
-  · have ht1 : p.toList.take 1 = [U] := by
-      calc
-        _ = (p.toList.take 2).take 1 := by rw [List.take_take]; rfl
-        _ = [U] := by rw [ht]; decide
-    rw [dyckStepHeight_eq, ht1]
-    decide
-  · rw [dyckStepHeight_eq, ht]
-    decide
+  obtain ⟨t, ht⟩ := nonzero_has_prefix_U hi
+  rw [toList_firstReturn hp, ← ht]
+  exact ⟨rfl, rfl⟩
 
 private theorem dyckStepHeight_eq_zero_of_length_le (p : DyckWord) {j : ℕ}
     (h : p.toList.length ≤ j) : dyckStepHeight p.toList j = 0 := by
@@ -477,89 +422,40 @@ private theorem recoversOne_decomp (a q : DyckWord) :
     · exact recoversOne_append a q (fun h => hinside (h ▸ DyckWord.insidePart_zero))
         hinside hrec
 
-private theorem recoversOne_iff_hillFree_outside (a q : DyckWord) :
-    RecoversOne (a.nest + q) ↔ HillFree q := by
-  rw [recoversOne_decomp]
-  by_cases hq : q = 0
-  · subst q
-    simp [hillFree_zero]
-  · rw [hillFree_iff hq]
-    have hr : RecoversOne q ↔ HillFree q.outsidePart := by
-      have heq := q.nest_insidePart_add_outsidePart hq
-      have ih := recoversOne_iff_hillFree_outside q.insidePart q.outsidePart
-      constructor
-      · intro h
-        apply ih.mp
-        rw [heq]
-        exact h
-      · intro h
-        rw [← heq]
-        exact ih.mpr h
-    simp [hq, hr]
-termination_by q.semilength
-decreasing_by exact q.semilength_outsidePart_lt hq
+/-- A nonempty Dyck word satisfies the 1-Naples recovery condition iff its outside part
+is hill-free. -/
+private theorem recoversOne_iff_hillFree_outside {p : DyckWord} (hp : p ≠ 0) :
+    RecoversOne p ↔ HillFree p.outsidePart := by
+  conv_lhs => rw [← p.nest_insidePart_add_outsidePart hp, recoversOne_decomp]
+  by_cases ho : p.outsidePart = 0
+  · simp [ho, hillFree_zero]
+  · rw [hillFree_iff ho, recoversOne_iff_hillFree_outside ho]
+    simp [ho]
+termination_by p.semilength
+decreasing_by exact p.semilength_outsidePart_lt hp
 
-private theorem nonzero_has_prefix_U {p : DyckWord} (hp : p ≠ 0) : [U] <+: p.toList := by
-  cases hlist : p.toList with
-  | nil => exact (hp (DyckWord.toList_eq_nil.mp hlist)).elim
-  | cons s t =>
-      have hs := p.head_eq_U (by simp [hlist])
-      simp only [hlist, List.head_cons] at hs
-      subst s
-      exact ⟨t, rfl⟩
-
-private theorem hillFree_suffix_DD (q : DyckWord) (hfree : HillFree q) :
-    q = 0 ∨ [D, D] <:+ q.toList := by
-  by_cases hq : q = 0
-  · exact Or.inl hq
-  have hf := (hillFree_iff hq).mp hfree
-  by_cases ho : q.outsidePart = 0
-  · right
-    have hne := DyckWord.toList_ne_nil.mpr hf.1
-    have he := List.dropLast_append_getLast hne
-    rw [q.insidePart.getLast_eq_D] at he
-    refine ⟨U :: q.insidePart.toList.dropLast, ?_⟩
-    have hlist := congrArg DyckWord.toList (q.nest_insidePart_add_outsidePart hq)
-    change (U :: q.insidePart.toList ++ [D]) ++ q.outsidePart.toList = q.toList at hlist
-    rw [ho] at hlist
-    change (U :: q.insidePart.toList ++ [D]) ++ [] = q.toList at hlist
-    rw [List.append_nil] at hlist
-    rw [← hlist]
-    simpa [List.append_assoc] using congrArg (fun l => U :: (l ++ [D])) he
-  · obtain _ | ⟨t, ht⟩ := hillFree_suffix_DD q.outsidePart hf.2
-    · exact (ho ‹q.outsidePart = 0›).elim
-    · right
-      refine ⟨q.insidePart.nest.toList ++ t, ?_⟩
-      rw [List.append_assoc, ht]
-      exact congrArg DyckWord.toList (q.nest_insidePart_add_outsidePart hq)
-termination_by q.semilength
-decreasing_by exact q.semilength_outsidePart_lt hq
-
+/-- A Dyck word of semilength at least two with hill-free outside part ends in two down steps. -/
 private theorem suffix_DD_of_hillFree_outside (p : DyckWord) (hlen : 2 ≤ p.semilength)
     (hfree : HillFree p.outsidePart) : [D, D] <:+ p.toList := by
-  have hp : p ≠ 0 := fun h => by rw [h, DyckWord.semilength_zero] at hlen; omega
-  have hsum := p.semilength_insidePart_add_semilength_outsidePart_add_one hp
-  have hlist := congrArg DyckWord.toList (p.nest_insidePart_add_outsidePart hp)
-  change (U :: p.insidePart.toList ++ [D]) ++ p.outsidePart.toList = p.toList at hlist
+  have hp : p ≠ 0 := semilength_pos_iff.mp (by omega)
+  rw [← p.nest_insidePart_add_outsidePart hp]
   by_cases ho : p.outsidePart = 0
-  · have hi : p.insidePart ≠ 0 := fun h => by
-      rw [h, ho] at hsum
-      norm_num at hsum
-      omega
-    have hne := DyckWord.toList_ne_nil.mpr hi
-    have he := List.dropLast_append_getLast hne
+  · have hsum := p.semilength_insidePart_add_semilength_outsidePart_add_one hp
+    rw [ho, DyckWord.semilength_zero] at hsum
+    have hi : p.insidePart ≠ 0 := semilength_pos_iff.mp (by omega)
+    have he := List.dropLast_append_getLast (DyckWord.toList_ne_nil.mpr hi)
     rw [p.insidePart.getLast_eq_D] at he
+    rw [ho, add_zero]
     refine ⟨U :: p.insidePart.toList.dropLast, ?_⟩
-    rw [ho] at hlist
-    change (U :: p.insidePart.toList ++ [D]) ++ [] = p.toList at hlist
-    rw [List.append_nil] at hlist
-    rw [← hlist]
-    simpa [List.append_assoc] using congrArg (fun l => U :: (l ++ [D])) he
-  · obtain _ | ⟨t, ht⟩ := hillFree_suffix_DD p.outsidePart hfree
-    · exact (ho ‹p.outsidePart = 0›).elim
-    · refine ⟨p.insidePart.nest.toList ++ t, ?_⟩
-      rw [List.append_assoc, ht]
-      exact hlist
+    simpa [DyckWord.nest, List.append_assoc] using congrArg (fun l => U :: (l ++ [D])) he
+  · obtain ⟨hi, hf⟩ := (hillFree_iff ho).mp hfree
+    have hlen' : 2 ≤ p.outsidePart.semilength := by
+      have := semilength_pos_iff.mpr hi
+      have := p.outsidePart.semilength_insidePart_add_semilength_outsidePart_add_one ho
+      omega
+    exact List.suffix_append_of_suffix (suffix_DD_of_hillFree_outside p.outsidePart hlen' hf)
+termination_by p.semilength
+decreasing_by exact p.semilength_outsidePart_lt hp
 
 private def EligibleOne (n : ℕ) (p : DyckN (n + 1)) : Prop :=
   [U] <+: p.val.toList ∧ [D, D] <:+ p.val.toList ∧
@@ -570,112 +466,20 @@ private def EligibleOne (n : ℕ) (p : DyckN (n + 1)) : Prop :=
 
 private theorem eligibleOne_iff_hillFree_outside {n : ℕ} (hn : 1 ≤ n) (p : DyckN (n + 1)) :
     EligibleOne n p ↔ HillFree p.val.outsidePart := by
-  have hp : p.val ≠ 0 := fun h => by
-    have hs := p.property
-    rw [h, DyckWord.semilength_zero] at hs
-    omega
+  have hp := dyckN_succ_ne_zero p
   have hlength : p.val.toList.length = 2 * (n + 1) := by
     rw [← p.val.two_mul_semilength_eq_length, p.property]
-  have hrec : RecoversOne p.val ↔ HillFree p.val.outsidePart := by
-    have heq := p.val.nest_insidePart_add_outsidePart hp
-    have h := recoversOne_iff_hillFree_outside p.val.insidePart p.val.outsidePart
-    constructor
-    · intro hr
-      apply h.mp
-      rw [heq]
-      exact hr
-    · intro hf
-      rw [← heq]
-      exact h.mpr hf
-  constructor
-  · intro h
-    apply hrec.mp
-    intro i hi hd hneg
-    obtain ⟨j, hj, htime, hend, hpos⟩ :=
-      h.2.2 i (by rw [hlength] at hi; exact hi) hd hneg
-    exact ⟨j, hj, htime, by rwa [hlength], hpos⟩
-  · intro h
-    refine ⟨nonzero_has_prefix_U hp, suffix_DD_of_hillFree_outside p.val (by
-      rw [p.property]
-      omega) h, ?_⟩
-    have hr := hrec.mpr h
-    intro i hi hd hneg
-    obtain ⟨j, hj, htime, hend, hpos⟩ := hr i (by rw [hlength]; exact hi) hd hneg
-    exact ⟨j, hj, htime, by rwa [hlength] at hend, hpos⟩
+  have hrec := recoversOne_iff_hillFree_outside hp
+  rw [EligibleOne, ← hlength]
+  refine ⟨fun h => hrec.mp h.2.2, fun h => ⟨nonzero_has_prefix_U hp, ?_, hrec.mpr h⟩⟩
+  exact suffix_DD_of_hillFree_outside p.val (by rw [p.property]; omega) h
 
 private abbrev EligibleN (n : ℕ) := {p : DyckN (n + 1) // EligibleOne n p}
-private abbrev EligibleDecomp (n : ℕ) :=
-  {t : Fin (n + 1) × DyckWord × DyckWord //
-    t.2.1.semilength = t.1.val ∧
-      t.2.2.semilength = n - t.1.val ∧ HillFree t.2.2}
-
-private noncomputable def eligibleEquivDecomp {n : ℕ} (hn : 1 ≤ n) :
-    EligibleN n ≃ EligibleDecomp n := by
-  let f : EligibleN n → EligibleDecomp n := fun x => by
-    let p := x.val.val
-    have hp : p ≠ 0 := fun h => by
-      have hs := x.val.property
-      change p.semilength = n + 1 at hs
-      rw [h, DyckWord.semilength_zero] at hs
-      omega
-    have hf := (eligibleOne_iff_hillFree_outside hn x.val).mp x.property
-    have hsum := p.semilength_insidePart_add_semilength_outsidePart_add_one hp
-    rw [x.val.property] at hsum
-    let i : Fin (n + 1) := ⟨p.insidePart.semilength, by omega⟩
-    exact ⟨(i, p.insidePart, p.outsidePart), rfl, by dsimp [i]; omega, hf⟩
-  apply Equiv.ofBijective f
-  constructor
-  · intro x y hxy
-    apply Subtype.ext
-    apply Subtype.ext
-    have hx : x.val.val ≠ 0 := fun h => by
-      have hs := x.val.property
-      rw [h, DyckWord.semilength_zero] at hs
-      omega
-    have hy : y.val.val ≠ 0 := fun h => by
-      have hs := y.val.property
-      rw [h, DyckWord.semilength_zero] at hs
-      omega
-    have hv := congrArg (fun z => z.val) hxy
-    have hi : x.val.val.insidePart = y.val.val.insidePart := congrArg (fun z => z.2.1) hv
-    have ho : x.val.val.outsidePart = y.val.val.outsidePart := congrArg (fun z => z.2.2) hv
-    rw [← x.val.val.nest_insidePart_add_outsidePart hx,
-      ← y.val.val.nest_insidePart_add_outsidePart hy, hi, ho]
-  · rintro ⟨⟨i, a, q⟩, hase, hqse, hqfree⟩
-    let p : DyckWord := a.nest + q
-    have hp : p ≠ 0 := by simp [p]
-    let px : DyckN (n + 1) := ⟨p, by
-      simp only [p, DyckWord.semilength_add, DyckWord.semilength_nest, hase, hqse]
-      have := i.isLt
-      omega⟩
-    have heligible : EligibleOne n px := (eligibleOne_iff_hillFree_outside hn px).mpr (by
-      change HillFree p.outsidePart
-      simpa [p] using hqfree)
-    let x : EligibleN n := ⟨px, heligible⟩
-    refine ⟨x, ?_⟩
-    apply Subtype.ext
-    apply Prod.ext
-    · apply Fin.ext
-      simp only [f, x, px, p]
-      simp [DyckWord.insidePart_add, hase]
-    · apply Prod.ext
-      · simp only [f, x, px, p]
-        simp [DyckWord.insidePart_add]
-      · simp only [f, x, px, p]
-        simp [DyckWord.outsidePart_add]
-
-private noncomputable def eligibleDecompEquivSigma (n : ℕ) :
-    EligibleDecomp n ≃ Σ i : Fin (n + 1), DyckN i.val × HillFreeN (n - i.val) where
-  toFun t := ⟨t.val.1, ⟨⟨t.val.2.1, t.property.1⟩,
-    ⟨⟨t.val.2.2, t.property.2.1⟩, t.property.2.2⟩⟩⟩
-  invFun t := ⟨(t.1, t.2.1.val, t.2.2.val.val),
-    t.2.1.property, t.2.2.val.property, t.2.2.property⟩
-  left_inv t := by rfl
-  right_inv t := by rcases t with ⟨i, a, q⟩; rfl
 
 private noncomputable def eligibleEquivSigma {n : ℕ} (hn : 1 ≤ n) :
     EligibleN n ≃ Σ i : Fin (n + 1), DyckN i.val × HillFreeN (n - i.val) :=
-  (eligibleEquivDecomp hn).trans (eligibleDecompEquivSigma n)
+  hillFreeOutsideEquivSigma n 0 (EligibleOne n) fun p => by
+    simpa using eligibleOne_iff_hillFree_outside hn p
 
 private def hillFreeCount (n : ℕ) : ℕ := Fintype.card (HillFreeN n)
 

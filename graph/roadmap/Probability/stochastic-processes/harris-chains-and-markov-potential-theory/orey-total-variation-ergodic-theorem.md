@@ -15,6 +15,8 @@ Define total variation for signed measures and the split chain built from a smal
 ## Depends on
 
 - [Harris recurrence on a general state space](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/harris-recurrence-general-state-space.md)
+- [Positive Harris recurrence](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/positive-harris-recurrence.md)
+- [Invariant measure of a Harris recurrent chain](../../markov-chains/foster-lyapunov-criteria/quantitative-mcmc-and-couplings/harris-ergodicity-and-conductance/invariant-measure-of-a-harris-recurrent-chain.md)
 - [Irreducibility, petite sets and aperiodicity](../../markov-chains/foster-lyapunov-criteria/geometric-ergodicity-of-irreducible-chains/irreducibility-petite-sets-and-aperiodicity.md)
 
 ## Proof depends on

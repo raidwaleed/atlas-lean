@@ -6,7 +6,8 @@ $$\prod_{n\ge1}(1+a_n)=\exp\!\left(\sum_{n\ge1}\operatorname{Log}(1+a_n)\right)\
 
 ## Depends on
 
-- [Convergence and absolute convergence of a complex product](convergence-of-complex-partial-products.md): absolute convergence refers to the positive comparison product.
+- [Absolute convergence of a complex product](absolute-convergence-of-a-complex-product.md): absolute convergence refers to the positive comparison product.
+- [Convergence of a complex product](convergence-of-a-complex-product.md): the value of the product is the limit of its partial products.
 - [Principal logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-logarithm.md): the logarithm is the principal one, with value zero at one.
 - [Normal convergence of a series of functions on a set](../../sequences-and-series/convergence/uniform-convergence/normal-convergence-of-series-of-functions/converges-normally-on.md): on a one-point set, normal convergence is precisely summability of the absolute values of the scalar terms.
 

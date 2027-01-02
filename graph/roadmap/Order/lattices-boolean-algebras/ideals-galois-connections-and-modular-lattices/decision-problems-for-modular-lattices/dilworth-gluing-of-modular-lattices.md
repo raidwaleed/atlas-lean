@@ -6,16 +6,17 @@ Take disjoint copies of $A$ and $B$ and identify each $u\in F$ with $h(u)\in I$,
 
 This relation is a partial order and makes the resulting set a modular lattice.
 
-## Depends on
+## Proof sketch
 
-- [Modular lattice](../modularity-of-a-lattice/modular-lattice.md)
-- [Partially ordered set](../../../ordered-sets/preorders-partial-orders-and-bounds/partial-order.md)
+By [order duality](../../../ordered-sets/order-constructions-on-types/order-duality-on-a-type/order-duality-on-a-type.md), reversing the orders exchanges the two sides.
+
+The proof uses `Order.PFilter.inf_mem` and `Order.Ideal.sup_mem` for the operations on the common part, and `sup_inf_assoc_of_le` for the modular identity in each piece.
+
+## Remarks
+
+The statement uses:
+
 - `Order.PFilter`, `Order.Ideal`, `OrderIso` and `Relation.TransGen` for the filter, ideal, identification and chain relation.
-
-## Proof depends on
-
-- [Order duality on a type](../../../ordered-sets/order-constructions-on-types/order-duality-on-a-type/order-duality-on-a-type.md): reversing the orders exchanges the two sides.
-- `Order.PFilter.inf_mem` and `Order.Ideal.sup_mem` for the operations on the common part, and `sup_inf_assoc_of_le` for the modular identity in each piece.
 
 ## Sources
 

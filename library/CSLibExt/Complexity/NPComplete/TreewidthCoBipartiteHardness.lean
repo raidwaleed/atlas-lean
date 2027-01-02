@@ -15,6 +15,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
+import Mathlib.Data.Fin.Tuple.Sort
 import MathlibExt.Combinatorics.SimpleGraph.TreeDecomposition
 import MathlibExt.Combinatorics.SimpleGraph.TreeHelly
 import Mathlib.Order.SuccPred.Fin

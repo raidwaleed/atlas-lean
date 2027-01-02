@@ -12,7 +12,7 @@ For every $T>0$ and $0\le s<2(b-a)/\gamma^2$,
 
 $$\sup_{0\le t\le T}\mathbb E[(1-y(t))^{-s}]<\infty.$$
 
-Section 3.5 obtains these estimates from the transition series in Theorem 4.1 of its reference [15], with uniform convergence of the transition series for $t\ge t_0>0$; the bound near $t=0$ needs separate control for the fixed interior start. The supremum is outside the expectation: the bounds concern the moments at individual times, uniformly over the time interval.
+Section 3.5 obtains these estimates from the transition series in Theorem 4.1 of its reference [15], with uniform convergence of the transition series for $t\ge t_0>0$; the bound near $t=0$ needs separate control for the fixed interior start. To control the series, Section 3.5 uses asymptotic estimates for the Jacobi polynomials: their polynomial growth is dominated by the exponential spectral factors uniformly for $t\ge t_0>0$, but this argument alone does not control times tending to $0$. The supremum is outside the expectation: the bounds concern the moments at individual times, uniformly over the time interval.
 
 ## Depends on
 

@@ -39,6 +39,9 @@ Three worked examples:
 - [Maintaining the graph](graph/maintaining.md): declarations sync, held and
   duplicate rows, Mathlib-credited pages, graph-sync batches, merges of the
   data files, branches from before they were split, rolling back.
+- Autoform's [page format](autoform/blueprint-format.md),
+  [checks](autoform/validation-and-audit.md) and [output](autoform/outputs.md): how the
+  command-line tool reads the graph, checks it and passes it on to scripts and websites.
 
 ## Contributing
 
@@ -61,7 +64,6 @@ Three worked examples:
 - [Version bumps](infra/version-bumps.md): moving Lean and its libraries.
 - [What limits the pace](infra/scaling.md): shared files, reviews, builds,
   GitHub limits, and working safely.
-- Website: [web/README.md](../web/README.md).
 
 ## Using the library
 
@@ -76,7 +78,7 @@ Three worked examples:
   **held page** holds its declaration back.
 - **Article id** (`af_…`): permanent page name used by PRs and tasks.
 - **Card:** reader-facing group of pages ([Cards](graph/cards.md)).
-- **Task:** statement to write or prove, or graph node to expand
+- **Task:** graph node to expand, or result to formalize
   ([Picking work](contributing/picking-work.md)).
 - **Graph-sync batch:** PR syncing the wiki with merged Lean
   ([Graph-sync batches](graph/maintaining.md#graph-sync-batches)).

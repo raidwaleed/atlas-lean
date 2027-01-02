@@ -88,7 +88,7 @@ private lemma test_cols {D : Type*} [AddCommGroup D] (f : (V → A) →+ D)
           rw [← map_sum, ← map_sum, LinearMap.sum_single_apply]
        _ = 0 := by
          apply sum_eq_zero; rintro ⟨e, he⟩ _; induction e using Sym2.ind with
-         | h u v => rw [single_edge G he, map_add]; exact h u v he _
+         | mk u v => rw [single_edge G he, map_add]; exact h u v he _
 
 private def sign (c : Fin 2) (a : A) := if c = 0 then a else -a
 

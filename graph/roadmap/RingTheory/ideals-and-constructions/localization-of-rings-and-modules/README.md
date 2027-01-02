@@ -2,6 +2,9 @@
 
 Localizations of commutative rings at submonoids, at prime ideals and away from an element, fraction rings and total quotient rings, numerators and denominators, saturation, and localizations of ring extensions, of products, of polynomial rings and of graded algebras.
 
+Mathematics Subject Classification (MSC2020): 13B30.
+
+- [Localisation of commutative rings and local-global principles: core results](localisation-of-commutative-rings-core-results.md)
 - [The canonical algebra isomorphism between localizations at the same submonoid](the-canonical-algebra-isomorphism-between-locali/README.md)
 - [Localization of ideals and submodules](localization-of-ideals-and-submodules/README.md)
 - [Lifting a homomorphism through a localization](lift-from-localization.md)
@@ -21,3 +24,6 @@ Localizations of commutative rings at submonoids, at prime ideals and away from 
 - [Reduced fractions over a unique factorization domain](reduced-fractions-over-a-unique-factorization-do/README.md)
 - [Replacing denominators in a finite product by coordinate projections](replacing-denominators-in-a-finite-product-by-co/README.md)
 - [Coefficient localization of a multivariate polynomial ring](coefficient-localization-of-a-multivariate-polyn/README.md)
+- [Localisation of commutative rings and local-global principles: core results](localisation-of-commutative-rings-core-results.md)
+- [Exactness and bijectivity of linear maps over a commutative ring can be checked at its maximal ideals](exactness-is-a-local-property.md)
+- [Maximal ideals of the semilocalization of a commutative ring at finitely many prime ideals](semilocalization-at-finitely-many-primes.md)

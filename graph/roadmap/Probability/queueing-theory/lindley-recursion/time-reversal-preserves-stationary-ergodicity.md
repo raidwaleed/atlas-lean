@@ -10,7 +10,9 @@ The reversal map $R$ given by $(Rz)_i=z_{-i}$ is a measurable involution and sat
 
 ## Depends on
 
-- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md): the invertible left shift and the invariant-event characterization on two-sided paths.
+- [Stationary sequences of real random variables](stationary-sequences.md): stationarity of a two-sided sequence.
+- [Stationary ergodic sequences and their shifts](stationary-ergodic-sequences-and-their-shifts.md): the invariant-event characterization on two-sided paths.
+- [Shift representation of a two-sided sequence of real random variables](shift-representation-of-a-two-sided-sequence.md): the invertible left shift.
 
 ## Sources
 

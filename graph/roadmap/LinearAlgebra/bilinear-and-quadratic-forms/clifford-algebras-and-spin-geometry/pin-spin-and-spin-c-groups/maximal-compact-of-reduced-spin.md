@@ -13,6 +13,10 @@ $$
 where both factors on the right are Euclidean spin groups and the two signs
 in each pair are scalar Clifford units. This includes $p=q=1$.
 
+## Proof sketch
+
+For $p+q\ge3$ verify the connected semisimple finite-cover hypotheses, then identify the inverse image of the maximal compact block subgroup and the kernel of the product of compact spin factors. For $p=q=1$ use the separate cover $\mathbb R^\times\to\mathbb R_{>0}$, $u\mapsto u^2$, with compact kernel $\{1,-1\}$.
+
 ## Depends on
 
 - [Pin, Spin and reduced Spin groups](pin-spin-and-spinc-groups-definitions.md)

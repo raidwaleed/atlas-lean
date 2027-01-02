@@ -12,32 +12,22 @@ import all CSLibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeighted
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeightedCompletion
 
-open MetaMathlibExt.BitstringEncoding
-
 example : singleMachineUnitChainsUnitLagWeightedCompletionDec ∈ Cslib.Complexity.NP :=
   singleMachineUnitChainsUnitLagWeightedCompletion_mem_NP
 
 -- The first job has zero weight but still forces a gap before the second one.
-example : verify (bitEncode (([0, 5], [[0, 1]], 1, 15) : Inst),
-    bitEncode (([0, 1, 2], [0, 2], [0, 0, 15]) : List ℕ × List ℕ × List ℕ)) = true := by
-  rw [verify_iff (bitDecode_bitEncode _)]
-  change check [0, 5] [0, 1] [[0, 1]] 1 15 (values (bitEncode [0, 1, 2]))
-    (values (bitEncode [0, 2])) (values (bitEncode [0, 0, 15]))
-  simp only [values_eq (bitDecode_bitEncode _)]
-  simp [check, distinct, visit]
+example : check (([0, 5], [[0, 1]], 1, 15), [0, 2]) = true := by decide
 
--- Recomputing the sum does not make consecutive starts legal.
-example : ¬ check [0, 5] [0, 1] [[0, 1]] 1 15 [0, 1, 2] [0, 1] [0, 0, 10] := by
-  simp [check, distinct, visit]
+-- Within the budget, consecutive starts are still not legal.
+example : check (([0, 5], [[0, 1]], 1, 15), [0, 1]) = false := by decide
 
--- Neither dropping the expensive job's index nor understating the last subtotal works.
-example : ¬ check [0, 5] [] [] 1 0 [0, 2] [0, 2] [0, 0, 0] := by
-  simp [check, distinct, visit]
+-- Neither leaving out the expensive job's start nor lowering the budget works.
+example : check (([0, 5], [], 1, 0), [0]) = false := by decide
 
-example : ¬ check [0, 5] [] [] 1 14 [0, 1, 2] [0, 2] [0, 0, 14] := by
-  simp [check, distinct, visit]
+example : check (([0, 5], [], 1, 0), [0, 2]) = false := by decide
 
-example : check [] [] [[]] 1 0 [0] [] [0] := by
-  simp [check, distinct, visit]
+example : check (([0, 5], [], 1, 14), [0, 2]) = false := by decide
+
+example : check (([], [[]], 1, 0), []) = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeightedCompletion

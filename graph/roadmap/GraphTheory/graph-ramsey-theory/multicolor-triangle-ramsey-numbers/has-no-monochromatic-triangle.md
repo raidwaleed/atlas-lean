@@ -9,3 +9,5 @@ more than one block of a vertex partition.
 ## Sources
 
 - R. E. Greenwood and A. M. Gleason, *Combinatorial Relations and Chromatic Graphs*, Canad. J. Math. 7 (1955), [§1, p. 1, setup preceding Theorem 1](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BF0DEBC881488344266BCD77CBBCD86B/S0008414X00030091a.pdf#page=1), specialized to forbidden cliques of size three. The paper does not use a block partition.
+- OpenAI's ten-proofs formal development at revision 94bc0feb, unrefereed.
+- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read, so we have not checked the statement against it.

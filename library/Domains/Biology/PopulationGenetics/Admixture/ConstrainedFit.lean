@@ -149,7 +149,7 @@ private theorem ker_gram_eq_ker {m n : Type*} [Fintype m] [Fintype n]
 private theorem rank_gram_eq {m n : Type*} [Fintype m] [Fintype n]
     {W : Matrix m m ℝ} (hW : W.PosDef) (B : Matrix m n ℝ) :
     (Bᵀ * W * B).rank = B.rank := by
-  dsimp only [Matrix.rank]
+  rw [← Matrix.finrank_range_mulVecLin, ← Matrix.finrank_range_mulVecLin B]
   refine add_left_injective (Module.finrank ℝ (LinearMap.ker B.mulVecLin)) ?_
   dsimp only
   trans Module.finrank ℝ (LinearMap.range (Bᵀ * W * B).mulVecLin) +
@@ -167,8 +167,8 @@ private theorem exists_normal_eq_sol {m n : Type*} [Fintype m] [Fintype n]
   have hrank : Module.finrank ℝ (LinearMap.range (Bᵀ * W * B).mulVecLin) =
       Module.finrank ℝ (LinearMap.range Bᵀ.mulVecLin) := by
     have h1 := rank_gram_eq hW B
-    rw [← rank_transpose B] at h1
-    exact h1
+    rwa [← rank_transpose B, ← Matrix.finrank_range_mulVecLin,
+      ← Matrix.finrank_range_mulVecLin Bᵀ] at h1
   have heq := Submodule.eq_of_le_of_finrank_eq hle hrank
   have hmem : (Bᵀ * W) *ᵥ f ∈ LinearMap.range (Bᵀ * W * B).mulVecLin := by
     rw [heq, ← mulVec_mulVec]

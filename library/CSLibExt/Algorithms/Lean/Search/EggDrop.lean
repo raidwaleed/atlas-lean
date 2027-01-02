@@ -118,73 +118,44 @@ private lemma le_floors (s : DecisionTree) :
   induction s with
   | answer b =>
     intro k d a m _ h
-    have h1 := h a (by simp)
-    have h2 := h (a + m) (by simp)
-    simp only [result] at h1 h2
+    have : a = a + m := (h a (by simp)).symm.trans (h (a + m) (by simp))
     omega
   | drop f s₁ s₂ ih₁ ih₂ =>
-    intro k d a m hv h
-    obtain ⟨hk, hd, hv₁, hv₂⟩ := hv
-    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-    obtain ⟨d', rfl⟩ : ∃ d', d = d' + 1 := ⟨d - 1, by omega⟩
+    rintro (_ | k) (_ | d) a m ⟨hk, hd, hv₁, hv₂⟩ h
+    all_goals try omega
     simp only [Nat.add_sub_cancel] at hv₁ hv₂
     rw [floors_succ_succ]
-    by_cases hfa : f < a
-    · have := ih₂ (k' + 1) d' a m hv₂ fun θ hθ => by
-        have := h θ hθ
-        simp only [mem_Icc] at hθ
-        simpa [result, show ¬ θ ≤ f by omega] using this
-      omega
-    by_cases hfm : a + m ≤ f
-    · have := ih₁ k' d' a m hv₁ fun θ hθ => by
-        have := h θ hθ
-        simp only [mem_Icc] at hθ
-        simpa [result, show θ ≤ f by omega] using this
-      omega
-    have h₁ := ih₁ k' d' a (f - a) hv₁ fun θ hθ => by
+    simp only [mem_Icc, result] at h
+    have left : min (a + m) f - a ≤ floors d k := by
+      by_cases ha : f < a
+      · omega
+      refine ih₁ _ _ a _ hv₁ fun θ hθ => ?_
       simp only [mem_Icc] at hθ
-      have := h θ (by simp only [mem_Icc]; omega)
-      simpa [result, show θ ≤ f by omega] using this
-    have h₂ := ih₂ (k' + 1) d' (f + 1) (a + m - (f + 1)) hv₂ fun θ hθ => by
+      simpa [show θ ≤ f by omega] using h θ (by omega)
+    by_cases hf : a + m ≤ f
+    · omega
+    have right := ih₂ _ _ (max a (f + 1)) (a + m - max a (f + 1)) hv₂ fun θ hθ => by
       simp only [mem_Icc] at hθ
-      have := h θ (by simp only [mem_Icc]; omega)
-      simpa [result, show ¬ θ ≤ f by omega] using this
+      simpa [show ¬ θ ≤ f by omega] using h θ (by omega)
     omega
 
 -- A correct tree on an interval of `m + 1` thresholds exists when `m ≤ floors d k`.
 private lemma exists_tree (d : ℕ) :
     ∀ k a m, m ≤ floors d k → ∃ s : DecisionTree, s.Valid k d ∧
       ∀ θ ∈ Icc a (a + m), s.result θ = θ := by
-  induction d with
-  | zero =>
-    intro k a m hm
-    rw [floors_zero_left] at hm
-    refine ⟨answer a, trivial, fun θ hθ => ?_⟩
-    simp only [mem_Icc] at hθ
-    simp only [result]
-    omega
-  | succ d ih =>
-    intro k a m hm
-    rcases Nat.eq_zero_or_pos m with rfl | hm0
-    · refine ⟨answer a, trivial, fun θ hθ => ?_⟩
-      simp only [mem_Icc] at hθ
-      simp only [result]
-      omega
-    obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := by
-      rcases k with _ | k'
-      · rw [floors_zero_right] at hm; omega
-      · exact ⟨k', rfl⟩
+  induction d <;> rintro (_ | k) a m hm
+  all_goals try
+    simp only [floors_zero_left, floors_zero_right, Nat.le_zero] at hm
+    exact ⟨answer a, trivial, by simp [result, hm]⟩
+  case succ.succ d ih =>
     rw [floors_succ_succ] at hm
-    set j := min (m - 1) (floors d k')
-    obtain ⟨s₁, hv₁, h₁⟩ := ih k' a j (min_le_right _ _)
-    obtain ⟨s₂, hv₂, h₂⟩ := ih (k' + 1) (a + j + 1) (m - j - 1) (by omega)
-    refine ⟨drop (a + j) s₁ s₂, ⟨by omega, by omega, by simpa using hv₁, by simpa using hv₂⟩,
-      fun θ hθ => ?_⟩
-    simp only [mem_Icc] at hθ
-    simp only [result]
-    split_ifs with hθj
-    · exact h₁ θ (by simp only [mem_Icc]; omega)
-    · exact h₂ θ (by simp only [mem_Icc]; omega)
+    let j := min m (floors d k)
+    obtain ⟨s₁, hv₁, h₁⟩ := ih k a j (min_le_right _ _)
+    obtain ⟨s₂, hv₂, h₂⟩ := ih (k + 1) (a + j + 1) (m - j - 1) (by omega)
+    refine ⟨drop (a + j) s₁ s₂, ⟨by omega, by omega, hv₁, hv₂⟩, fun θ hθ => ?_⟩
+    simp only [mem_Icc] at hθ h₁ h₂
+    rw [result]
+    split <;> [apply h₁; apply h₂] <;> omega
 
 /-- **For all natural numbers $k$, $d$ and $n$, some strategy with $k$ eggs and $d$ drops finds, in
 a building of $n$ floors, the lowest floor from which an egg breaks, or that no floor breaks it,
@@ -202,10 +173,7 @@ Derived here: the statement for decision trees. -/
 theorem exists_decisionTree_iff (k d n : ℕ) :
     (∃ s : DecisionTree, s.Valid k d ∧ ∀ θ ∈ Finset.Icc 1 (n + 1), s.result θ = θ) ↔
       n ≤ ∑ j ∈ Finset.Icc 1 k, d.choose j := by
-  rw [show n + 1 = 1 + n by ring]
-  constructor
-  · rintro ⟨s, hv, h⟩
-    exact le_floors s k d 1 n hv h
-  · exact exists_tree d k 1 n
+  rw [Nat.add_comm n]
+  exact ⟨fun ⟨s, hv, h⟩ => le_floors s k d 1 n hv h, exists_tree d k 1 n⟩
 
 end Cslib.Algorithms.Lean.EggDrop

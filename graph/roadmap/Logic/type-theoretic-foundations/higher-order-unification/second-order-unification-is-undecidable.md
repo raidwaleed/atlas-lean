@@ -8,6 +8,10 @@ The hypothesis on the signature is needed: Spies and Forster's reduction uses co
 
 The theorem sharpens the undecidability of third-order unification (Huet; Lucchesi). First-order unification is decidable. Second-order unification with only unary function symbols as constants (monadic second-order unification) is decidable (Farmer; Levy and Veanes also credit Zhezherun).
 
+## Proof sketch
+
+Goldfarb reduces Hilbert's tenth problem, the solvability of Diophantine equations, to second-order unification. Spies and Forster adapt his proof to their calculus and simplify it (Section 5): with $S := g\, a$ for the constants $g$ and $a$, a number $n$ is encoded by the Goldfarb numeral $\lambda x.\, S^n x$, and each equation of a system of elementary Diophantine equations ($x = 1$, $x + y = z$, $x \cdot y = z$) becomes a unification constraint on second-order variables, with an additional equation for each variable forcing its solutions to encode numbers. They encode multiplication by one equation, where Goldfarb's reduction uses two. This gives a reduction to systems of second-order equations (their Theorem 5.23) and then to single equations (Corollary 5.25).
+
 ## Depends on
 
 - [Higher-order unification and its order](higher-order-unification-and-its-order.md)

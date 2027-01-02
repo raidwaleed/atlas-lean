@@ -268,33 +268,18 @@ private theorem branches_disjoint {A : Type*} {T : SimpleGraph A} (hT : T.IsTree
 
 private theorem hierarchy_finset_union {V I : Type*} [Fintype V] {G : SimpleGraph V}
     (D : G.TreeDecomposition) {k : ℕ} (hD : D.HasWidthAtMost k) (t : D.ι)
-    (S : I → Set V) (K : Finset I) (hS : ∀ i ∈ K, Hierarchy G (k + 1) (S i))
-    (hU : ∀ i ∈ K, Uniform D t (S i))
-    (hd : ∀ i ∈ K, ∀ j ∈ K, i ≠ j → Disjoint (S i) (S j)) :
+    (S : I → Set V) (K : Finset I)
+    (hS : ∀ i, Hierarchy G (k + 1) (S i) ∧ Uniform D t (S i))
+    (hd : ∀ i j, i ≠ j → Disjoint (S i) (S j)) :
     Hierarchy G (k + 1) (⋃ i ∈ K, S i) ∧ Uniform D t (⋃ i ∈ K, S i) := by
   classical
   induction K using Finset.induction_on with
-  | empty =>
-    simp only [Finset.notMem_empty, Set.iUnion_of_empty, Set.iUnion_empty]
-    exact ⟨Or.inl rfl, uniform_empty D t⟩
+  | empty => simp [Hierarchy, uniform_empty]
   | insert a K ha ih =>
-    have hi := ih (fun i hi => hS i (Finset.mem_insert_of_mem hi))
-      (fun i hi => hU i (Finset.mem_insert_of_mem hi))
-      (fun i hi j hj hij => hd i (Finset.mem_insert_of_mem hi) j
-        (Finset.mem_insert_of_mem hj) hij)
-    have heq : (⋃ i ∈ insert a K, S i) = S a ∪ ⋃ i ∈ K, S i := by
-      ext x
-      simp
-    rw [heq]
-    have hUa := hU a (Finset.mem_insert_self a K)
-    have hUnion := uniform_union hUa hi.2
-    refine ⟨hierarchy_union (hS a (Finset.mem_insert_self a K)) hi.1 ?_
-      (uniform_cutRank D hD hUnion), hUnion⟩
-    apply Set.disjoint_left.mpr
-    intro x hxa hxK
-    obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp hxK
-    exact Set.disjoint_left.mp (hd a (Finset.mem_insert_self a K) i
-      (Finset.mem_insert_of_mem hi) (fun h => ha (h ▸ hi))) hxa hxi
+    rw [Finset.set_biUnion_insert]
+    have hU := uniform_union (hS a).2 ih.2
+    exact ⟨hierarchy_union (hS a).1 ih.1 (Set.disjoint_iUnion₂_right.mpr fun i hi =>
+      hd a i fun h => ha (h ▸ hi)) (uniform_cutRank D hD hU), hU⟩
 
 private theorem hierarchy_region {V : Type*} [Fintype V] {G : SimpleGraph V}
     (D : G.TreeDecomposition) {k : ℕ} (hD : D.HasWidthAtMost k)
@@ -302,123 +287,45 @@ private theorem hierarchy_region {V : Type*} [Fintype V] {G : SimpleGraph V}
     (U : Set D.ι) (t : D.ι) (ht : t ∈ U) (hU : ConstOff D.T t U) :
     Hierarchy G (k + 1) (f ⁻¹' U) := by
   classical
-  let _ := D.finite
-  let _ := Fintype.ofFinite D.ι
-  have aux : ∀ n : ℕ, ∀ U : Set D.ι, U.ncard = n → ∀ t : D.ι, t ∈ U →
-      ConstOff D.T t U → Hierarchy G (k + 1) (f ⁻¹' U) := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | ind n ih =>
-      intro U hn t ht hU
-      let S : V ⊕ D.ι → Set V
-        | .inl v => if f v = t then {v} else ∅
-        | .inr c => if D.T.Adj t c ∧ c ∈ U then f ⁻¹' Branch D.T c t else ∅
-      have hS : ∀ i, Hierarchy G (k + 1) (S i) := by
-        intro i
-        cases i with
-        | inl v =>
-          dsimp only [S]
-          split_ifs
-          · exact hierarchy_singleton G v (by omega)
-          · exact Or.inl rfl
-        | inr c =>
-          dsimp only [S]
-          split_ifs with hc
-          · have hsub := branch_subset_region D.isTree hU hc.2 hc.1.symm
-            have hproper : Branch D.T c t ⊂ U := by
-              refine Set.ssubset_iff_subset_ne.mpr ⟨hsub, ?_⟩
-              intro heq
-              apply branch_not_parent D.isTree hc.1.symm
-              rw [heq]
-              exact ht
-            have hlt := Set.ncard_lt_ncard hproper (Set.toFinite U)
-            exact ih (Branch D.T c t).ncard (hlt.trans_eq hn) (Branch D.T c t) rfl c
-              Reachable.rfl (constOff_branch_left D.T c t)
-          · exact Or.inl rfl
-      have hSep : ∀ i, Uniform D t (S i) := by
-        intro i
-        cases i with
-        | inl v =>
-          dsimp only [S]
-          split_ifs with hv
-          · exact uniform_singleton D (hv ▸ hf v)
-          · exact uniform_empty D t
-        | inr c =>
-          dsimp only [S]
-          split_ifs
-          · exact uniform_preimage D f hf t (Branch D.T c t)
-              (constOff_branch_right D.T c t)
-          · exact uniform_empty D t
-      have hdis : ∀ i j : V ⊕ D.ι, i ≠ j → Disjoint (S i) (S j) := by
-        intro i j hij
-        cases i with
-        | inl v =>
-          cases j with
-          | inl w =>
-            dsimp only [S]
-            split_ifs
-            · exact Set.disjoint_singleton.mpr (fun h => hij (congrArg Sum.inl h))
-            all_goals simp
-          | inr c =>
-            dsimp only [S]
-            split_ifs with hv hc
-            · apply Set.disjoint_left.mpr
-              intro x hx hxB
-              have hxv : x = v := hx
-              subst x
-              exact branch_not_parent D.isTree hc.1.symm (hv ▸ hxB)
-            all_goals simp
-        | inr c =>
-          cases j with
-          | inl v =>
-            dsimp only [S]
-            split_ifs with hc hv
-            · apply Set.disjoint_left.mpr
-              intro x hxB hx
-              have hxv : x = v := hx
-              subst x
-              exact branch_not_parent D.isTree hc.1.symm (hv ▸ hxB)
-            all_goals simp
-          | inr d =>
-            dsimp only [S]
-            split_ifs with hc hd
-            · exact (branches_disjoint D.isTree hc.1 hd.1
-                (fun h => hij (congrArg Sum.inr h))).preimage f
-            all_goals simp
-      have hcover : (⋃ i, S i) = f ⁻¹' U := by
-        ext x
-        constructor
-        · intro hx
-          obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
-          cases i with
-          | inl v =>
-            dsimp only [S] at hi
-            split_ifs at hi with hv
-            · have hxv : x = v := hi
-              subst x
-              change f v ∈ U
-              simpa only [hv] using ht
-            · exact False.elim hi
-          | inr c =>
-            dsimp only [S] at hi
-            split_ifs at hi with hc
-            · exact branch_subset_region D.isTree hU hc.2 hc.1.symm hi
-            · exact False.elim hi
-        · intro hx
-          by_cases hxt : f x = t
-          · apply Set.mem_iUnion.mpr
-            exact ⟨.inl x, by simp [S, hxt]⟩
-          · obtain ⟨c, htc, hxc⟩ := exists_branch D.isTree hxt
-            have hcU := (branch_region_iff D.isTree hU htc.symm hxc).mpr hx
-            apply Set.mem_iUnion.mpr
-            refine ⟨.inr c, ?_⟩
-            have hc : D.T.Adj t c ∧ c ∈ U := ⟨htc, hcU⟩
-            simpa only [S, ite_eq_left hc, Set.mem_preimage] using hxc
-      have hAll := (hierarchy_finset_union D hD t S Finset.univ
-        (fun i _ => hS i) (fun i _ => hSep i) (fun i _ j _ hij => hdis i j hij)).1
-      have hAll' : Hierarchy G (k + 1) (⋃ i, S i) := by simpa using hAll
-      simpa only [hcover] using hAll'
-  exact aux U.ncard U rfl t ht hU
+  have := D.finite
+  have := Fintype.ofFinite D.ι
+  induction U using WellFoundedLT.induction generalizing t with
+  | ind U ih =>
+    let S : V ⊕ D.ι → Set V
+      | .inl v => if f v = t then {v} else ∅
+      | .inr c => if D.T.Adj t c ∧ c ∈ U then f ⁻¹' Branch D.T c t else ∅
+    have hS : ∀ i, Hierarchy G (k + 1) (S i) ∧ Uniform D t (S i) := by
+      rintro (v | c) <;> dsimp only [S] <;> split_ifs with h
+      · exact ⟨hierarchy_singleton G v (by omega), uniform_singleton D (h ▸ hf v)⟩
+      · exact ⟨Or.inl rfl, uniform_empty D t⟩
+      · have hlt : Branch D.T c t ⊂ U :=
+          (Set.ssubset_iff_of_subset (branch_subset_region D.isTree hU h.2 h.1.symm)).mpr
+            ⟨t, ht, branch_not_parent D.isTree h.1.symm⟩
+        exact ⟨ih _ hlt c Reachable.rfl (constOff_branch_left D.T c t),
+          uniform_preimage D f hf t _ (constOff_branch_right D.T c t)⟩
+      · exact ⟨Or.inl rfl, uniform_empty D t⟩
+    have hvc {v : V} {c : D.ι} (hv : f v = t) (hc : D.T.Adj t c) :
+        v ∉ f ⁻¹' Branch D.T c t := fun h => branch_not_parent D.isTree hc.symm (hv ▸ h)
+    have hdis : ∀ i j, i ≠ j → Disjoint (S i) (S j) := by
+      rintro (v | c) (w | d) hij <;> dsimp only [S] <;> split_ifs with h h' <;>
+        try simp only [Set.disjoint_empty, Set.empty_disjoint]
+      · exact Set.disjoint_singleton.mpr fun he => hij (congrArg Sum.inl he)
+      · exact (Set.disjoint_singleton_right.mpr (hvc h h'.1)).symm
+      · exact Set.disjoint_singleton_right.mpr (hvc h' h.1)
+      · exact (branches_disjoint D.isTree h.1 h'.1 fun he => hij (congrArg Sum.inr he)).preimage f
+    have hcover : (⋃ i, S i) = f ⁻¹' U := by
+      refine (Set.iUnion_subset ?_).antisymm fun x hx => Set.mem_iUnion.mpr ?_
+      · rintro (v | c) <;> dsimp only [S] <;> split_ifs with h
+        · simpa [h] using ht
+        · exact Set.empty_subset _
+        · exact Set.preimage_mono (branch_subset_region D.isTree hU h.2 h.1.symm)
+        · exact Set.empty_subset _
+      · by_cases hxt : f x = t
+        · exact ⟨.inl x, by simp [S, hxt]⟩
+        · obtain ⟨c, htc, hxc⟩ := exists_branch D.isTree hxt
+          have hcU := (branch_region_iff D.isTree hU htc.symm hxc).mpr hx
+          exact ⟨.inr c, by simpa [S, htc, hcU] using hxc⟩
+    simpa [hcover] using (hierarchy_finset_union D hD t S Finset.univ hS hdis).1
 
 private theorem hierarchy_hasRankWidthAtMost {V : Type*} [Fintype V]
     {G : SimpleGraph V} {k : ℕ} (h : Hierarchy G k Set.univ) : G.HasRankWidthAtMost k := by

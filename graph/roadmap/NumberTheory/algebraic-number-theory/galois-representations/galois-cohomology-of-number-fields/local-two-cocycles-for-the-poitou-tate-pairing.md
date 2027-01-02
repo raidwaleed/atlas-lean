@@ -15,7 +15,9 @@ $$
 - [Galois groups with restricted ramification and their modules](galois-groups-with-restricted-ramification.md): the group $G_S$, its local maps, the $S$-units and the dual module.
 - [Tate–Shafarevich groups of Galois modules](tate-shafarevich-groups.md)
 - [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md)
-- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md): use evaluation on the coefficient modules and the cochain differential rule.
+- [Cup products for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/continuous-cochains.md): use evaluation on the coefficient modules and the cochain differential rule.
+- [Discrete Hom module for the evaluation pairing](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/hom-module.md)
+- [Coboundary rule for a continuous pairing](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/continuous-coboundary.md)
 
 ## Proof depends on
 

@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Combinatorics.Coding.AnchoredLineIsolation
 public import MathlibExt.ModelTheory.WilkiesConjecture.Internal.RegularCurves
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Perturbations and semialgebraic root selectors

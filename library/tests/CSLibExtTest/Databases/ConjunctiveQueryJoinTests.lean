@@ -56,7 +56,7 @@ example : query.reconstruct
   decide
 
 example : answers data query = {[3, 7, 2, 3]} := by
-  rw [answers_eq_projected_join _ _ (by decide) (by decide)]
+  rw [answers_eq_projected_join _ _ (by decide)]
   ext x
   constructor
   · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩

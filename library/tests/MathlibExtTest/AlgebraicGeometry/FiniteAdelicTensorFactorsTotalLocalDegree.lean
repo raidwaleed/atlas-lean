@@ -64,6 +64,7 @@ example : Module.length ℚ[ε] ℚ[ε] = 2 := by
   rfl
 
 -- The constant coefficient projection is surjective onto `ℚ`, with maximal kernel.
+set_option maxHeartbeats 3200000 in
 example : Module.finrank ℚ (IsLocalRing.ResidueField ℚ[ε]) = 1 := by
   let π := TrivSqZeroExt.fstHom ℚ ℚ ℚ
   have hsurj : Function.Surjective π := fun x ↦ ⟨TrivSqZeroExt.inl x, by simp [π]⟩

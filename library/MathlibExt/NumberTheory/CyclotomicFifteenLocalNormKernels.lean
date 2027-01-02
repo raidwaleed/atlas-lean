@@ -30,6 +30,11 @@ import Mathlib.Tactic
 open NumberField Ideal Polynomial IsDedekindDomain IntermediateField IsCyclotomicExtension
 open scoped NumberField.LiesOver IntermediateField Pointwise
 namespace Padic
+
+-- `CyclotomicField n ℚ` has two scalar actions of `ℚ`, which agree only after unfolding.
+-- Keep the one from its algebra structure, which general statements on Galois groups use.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
+
 private noncomputable abbrev K :=
   CyclotomicField 15 ℚ
 

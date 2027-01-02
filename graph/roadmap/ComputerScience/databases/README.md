@@ -2,6 +2,9 @@
 
 Relational algebra, functional dependencies, normal forms and lossless decomposition, and transaction concurrency control (conflict serializability, two-phase locking).
 
+Mathematics Subject Classification (MSC2020): 68P15.
+
+- [Database theory: core results](database-theory-core-results.md)
 - [Conflict serializability](conflict-serializability/README.md)
 - [Functional dependencies](functional-dependencies/README.md)
 - [Information retrieval and ranking](information-retrieval-and-ranking/README.md)
@@ -24,4 +27,5 @@ Relational algebra, functional dependencies, normal forms and lossless decomposi
 - [Reasoning about dependencies](dependency-reasoning/README.md)
 - [Document spanners](document-spanners/README.md)
 - [Data exchange](data-exchange/README.md)
+- [Mathematical models of data](models-of-data/README.md)
 - [Shapley values of database facts](shapley-value-of-facts/README.md)

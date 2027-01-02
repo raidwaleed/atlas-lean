@@ -12,27 +12,12 @@ $a \in \mathrm{dom}(x)$ there is a $b \in \mathrm{dom}(y)$ such that the constra
 $(x,y)$ allows the pair $(a,b)$. This includes self-arcs. If the arc list is empty,
 the conclusion holds vacuously.
 
-## Depends on
+## Proof sketch
 
-- [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
-- [Node consistency](node-consistent.md)
-- [Strong k-consistency of a binary CSP](strongly-kconsistent.md)
-- [Arc consistency](../ac-3-algorithm/arc-consistent.md)
-
-## Proof depends on
-
-- [k-consistency](kconsistent.md)
-- [Partial solution](is-partial-solution.md)
-
-## Expansion
-
-Check that node consistency supplies support on every listed self-arc and makes each
+Argument given here; not taken from the source. Node consistency supplies support on every listed self-arc and makes each
 single-variable assignment within its domain a partial solution. For distinct endpoints,
-check that extending this assignment by $2$-consistency supplies support on the listed
+extending this assignment by $2$-consistency supplies support on the listed
 arc without assuming symmetry or a reverse arc.
-
-Compare the definitions of node, arc and strong $2$-consistency with those in
-V. Kumar, *Algorithms for constraint-satisfaction problems: a survey*, AI Magazine 13(1) (1992), 32–44, p. 36 (not read; unverified).
 
 ## Related topics
 

@@ -24,10 +24,10 @@ example {n : ℕ} [NeZero n] (A : Matrix (Fin n) (Fin n) ℂ) :
     (∀ k : ℕ, 0 < k → spectralRadius ℂ A ≤ (‖A^k‖₊ : ℝ≥0∞) ^ (1 / (k : ℝ))) ∧
     (Tendsto (fun k : ℕ => A^k) atTop (𝓝 0) → spectralRadius ℂ A < 1) := by
   have h (k : ℕ) := spectrum.spectralRadius_le_pow_nnNorm_pow_one_div ℂ A k
-  refine ⟨by simpa using h 0, ?_,
+  refine ⟨by simpa [eNorm_eq_nnNorm] using h 0, ?_,
     (Matrix.tendsto_pow_atTop_nhds_zero_iff_spectralRadius_lt_one A).mp⟩
   intro k hk; obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
-  simpa using h k
+  simpa [eNorm_eq_nnNorm] using h k
 
 end
 

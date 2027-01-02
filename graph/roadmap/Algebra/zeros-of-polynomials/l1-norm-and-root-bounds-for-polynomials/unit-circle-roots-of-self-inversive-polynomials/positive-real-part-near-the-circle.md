@@ -20,7 +20,7 @@ are allowed.
 ## Proof depends on
 
 - [The logarithmic derivative of a split polynomial](logarithmic-derivative-over-roots.md), applied over $\mathbb C$.
-- [The fundamental theorem of algebra](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for splitting over $\mathbb C$.
+- [The fundamental theorem of algebra](../../real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md) and [The factor theorem for a linear polynomial](../../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md), for splitting over $\mathbb C$.
 - [Conjugate reversal preserves individual root multiplicities](reflection-and-root-multiplicity.md)
 - [Root multiplicities sum to the degree](../../../../Analysis/complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/sum-root-multiplicity-eq-nat-degree.md)
 - [The contribution of a unit-circle root inside the disk](unit-root-real-part.md)

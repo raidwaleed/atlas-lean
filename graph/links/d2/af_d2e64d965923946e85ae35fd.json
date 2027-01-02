@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/one-round-mpc-bounds/entropy-of-a-uniform-matching-relation.md"}], "id": "af_d2e64d965923946e85ae35fd", "object": [{"location": {"declaration": "Cslib.Databases.Matching.entropy_matchingRelation"}}]}

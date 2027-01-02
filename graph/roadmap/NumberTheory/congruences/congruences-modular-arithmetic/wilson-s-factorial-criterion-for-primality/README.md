@@ -12,4 +12,4 @@ Modulo a prime, inverse pairs contribute one to the product of the nonzero resid
 
 ## In Mathlib
 
-- [`ZMod.cast_descFactorial`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/ZMod/Factorial.lean#L35 "ZMod.cast_descFactorial") — a descending-factorial identity in the residue ring.
+- [`ZMod.cast_descFactorial`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/ZMod/Factorial.lean#L39 "ZMod.cast_descFactorial") — a descending-factorial identity in the residue ring.

@@ -12,5 +12,5 @@ Composition acts on hom-objects, not just on sets of arrows. Only the monoidal s
 
 ## In Mathlib
 
-- [Use the braiding of the enriching monoidal category to construct the opposite enrichment](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Enriched/Opposite.lean#L42 "CategoryTheory.EnrichedCategory.opposite")
-- [Transport a hom-object along isomorphisms at both endpoints in an enriched ordinary category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Enriched/HomCongr.lean#L44 "CategoryTheory.Iso.eHomCongr")
+- [Use the braiding of the enriching monoidal category to construct the opposite enrichment](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Enriched/Opposite.lean#L46 "CategoryTheory.EnrichedCategory.opposite")
+- [Transport a hom-object along isomorphisms at both endpoints in an enriched ordinary category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Enriched/HomCongr.lean#L47 "CategoryTheory.Iso.eHomCongr")

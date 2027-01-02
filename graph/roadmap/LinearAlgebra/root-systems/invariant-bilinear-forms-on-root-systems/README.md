@@ -12,5 +12,5 @@ Over the reals, a mirror reflection preserves dot products without fixing each v
 
 ## In Mathlib
 
-- [`RootPairing.RootForm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Finite/CanonicalBilinear.lean#L84 "RootPairing.RootForm"): the canonical bilinear form on weights.
-- [`RootPairing.rootForm_nondegenerate`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/Finite/Nondegenerate.lean#L261 "RootPairing.rootForm_nondegenerate"): the canonical root form is nondegenerate for an anisotropic root system with finite index set over an integral domain.
+- [`RootPairing.RootForm`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/RootSystem/Finite/CanonicalBilinear.lean#L90 "RootPairing.RootForm"): the canonical bilinear form on weights.
+- [`RootPairing.rootForm_nondegenerate`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/RootSystem/Finite/Nondegenerate.lean#L267 "RootPairing.rootForm_nondegenerate"): the canonical root form is nondegenerate for an anisotropic root system with finite index set over an integral domain.

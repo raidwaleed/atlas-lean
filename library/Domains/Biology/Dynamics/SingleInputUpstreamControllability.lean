@@ -247,30 +247,14 @@ divides every annihilator. -/
 private theorem dvd_of_window {q : ℝ[X]} (hq : q.Monic) {z : ℕ → ℝ} (hqz : act q z = 0)
     (h0 : ∀ t < q.natDegree - 1, z t = 0) (hm : z (q.natDegree - 1) ≠ 0) {R : ℝ[X]}
     (hR : act R z = 0) : q ∣ R := by
-  have hgz : act (EuclideanDomain.gcd q R) z = 0 := by
-    rw [EuclideanDomain.gcd_eq_gcd_ab, act_add_poly, mul_comm q, mul_comm R, act_mul, act_mul,
-      hqz, hR, act_zero_fn, act_zero_fn, add_zero]
-  have hg0 : EuclideanDomain.gcd q R ≠ 0 := fun h =>
-    hq.ne_zero (EuclideanDomain.gcd_eq_zero_iff.1 h).1
-  have hlt := lt_natDegree_of_window hg0 hgz h0 hm
-  obtain ⟨h, hh⟩ := EuclideanDomain.gcd_dvd_left q R
-  have hh0 : h ≠ 0 := by
-    rintro rfl
-    exact hq.ne_zero (by rw [hh, mul_zero])
-  have hdeg : h.natDegree = 0 := by
-    have := congrArg natDegree hh
-    rw [natDegree_mul hg0 hh0] at this
-    omega
-  have hc : h.coeff 0 ≠ 0 := by
-    intro hc
-    apply hh0
-    rw [eq_C_of_natDegree_eq_zero hdeg, hc, C_0]
-  have hqg : q ∣ EuclideanDomain.gcd q R := by
-    rw [eq_C_of_natDegree_eq_zero hdeg] at hh
-    refine ⟨C (h.coeff 0)⁻¹, ?_⟩
-    nth_rewrite 2 [hh]
-    rw [mul_assoc, ← C_mul, mul_inv_cancel₀ hc, C_1, mul_one]
-  exact hqg.trans (EuclideanDomain.gcd_dvd_right q R)
+  apply (modByMonic_eq_zero_iff_dvd hq).mp
+  by_contra hne
+  -- The remainder is another annihilator, but its degree is too small for the window.
+  rw [← modByMonic_add_div R q, act_add_poly, act_eq_zero_of_dvd (dvd_mul_right q _) hqz,
+    add_zero] at hR
+  have := lt_natDegree_of_window hne hR h0 hm
+  have := natDegree_lt_natDegree hne (degree_modByMonic_lt R hq)
+  omega
 
 /-! ### Annihilators along a forest of shift recurrences -/
 
@@ -356,10 +340,11 @@ private theorem anc_props (hpar : ∀ k, 0 < depth k → depth (par k) + 1 = dep
     intro k hk
     have hk0 : 0 < depth k := by omega
     have hp := hpar k hk0
-    obtain ⟨hp1, hp2, hp3, hp4, hp5⟩ := ih (par k) (by omega)
+    obtain ⟨hp1, hp2, hp3, hp4, -⟩ := ih (par k) (by omega)
     set Pp := ancProd depth par dp (par k) with hPp
     have hmonP : Pp.Monic := monic_prod_of_monic _ _ fun m _ => hmon _
-    rw [ancProd_child dp hpar hk0, ← hPp, hmonP.natDegree_mul (hmon k)]
+    have hprod := hmonP.natDegree_mul (hmon k)
+    rw [ancProd_child dp hpar hk0, ← hPp]
     set d := (dp k).natDegree with hd
     set Dp := Pp.natDegree with hDp
     have hd1 := hdeg k
@@ -388,26 +373,10 @@ private theorem anc_props (hpar : ∀ k, 0 < depth k → depth (par k) + 1 = dep
       intro i hi
       rw [hA _ (by have := Finset.mem_range.1 hi; omega), mul_zero]
     have hPk : act (Pp * dp k) (ξ k) = 0 := by rw [act_mul, hrk, hp2]
-    refine ⟨by omega, hPk, fun t ht => hA t (by omega), by rw [← hB]; congr 1; omega, ?_⟩
-    intro R hR
-    have hRp : act R (ξ (par k)) = 0 := by rw [← hrk, act_comm, hR, act_zero_fn]
-    obtain ⟨R', rfl⟩ := hp5 R hRp
-    set z := act Pp (ξ k) with hz
-    have hz1 : act (dp k) z = 0 := by rw [hz, act_comm, hrk, hp2]
-    have hz2 : act R' z = 0 := by rw [hz, ← act_mul, mul_comm, hR]
-    have hz0 : ∀ t, t < d - 1 → z t = 0 := by
-      intro t ht
-      rw [hz, act_apply, Finset.sum_eq_zero]
-      intro i hi
-      rw [hA _ (by have := Finset.mem_range.1 hi; omega), mul_zero]
-    have hzd : z (d - 1) = 1 := by
-      rw [hz, act_apply, Finset.sum_range_succ, Finset.sum_eq_zero, zero_add, ← hDp,
-        hmonP.coeff_natDegree, one_mul, ← hB]
-      · congr 1
-        omega
-      · intro i hi
-        rw [hA _ (by have := Finset.mem_range.1 hi; omega), mul_zero]
-    exact mul_dvd_mul_left _ (dvd_of_window (hmon k) hz1 hz0 (by rw [hzd]; exact one_ne_zero) hz2)
+    have hw : (Pp * dp k).natDegree - 1 = Dp - 1 + d := by omega
+    refine ⟨by omega, hPk, fun t ht => hA t (by omega), hw.symm ▸ hB, fun R hR => ?_⟩
+    exact dvd_of_window (hmonP.mul (hmon k)) hPk (fun t ht => hA t (by omega))
+      (by rw [hw, hB]; exact one_ne_zero) hR
 
 /-- **Independence along a forest.** For these same initialized monic recurrences of
 positive order with depth decreasing by one to the parent, if the nodal denominators
@@ -654,14 +623,16 @@ private theorem nodalStateMatrix_of_last {N : ℕ} {ddeg : Fin N → ℕ}
   rw [nodalStateMatrix, Matrix.of_apply]
   split_ifs <;> first | rfl | (exfalso; omega)
 
+/-- A unit row at an index `j < n` selects coordinate `j` of a real vector of length `n`. -/
+private theorem sum_unit_row {n j : ℕ} (hj : j < n) (y : Fin n → ℝ) :
+    ∑ b : Fin n, (if (b : ℕ) = j then (1 : ℝ) else 0) * y b = y ⟨j, hj⟩ := by
+  have eq (b : Fin n) : b.val = j ↔ b = ⟨j, hj⟩ := by rw [Fin.ext_iff]
+  simp [eq]
+
 private theorem sum_shift_row {N : ℕ} {ddeg : Fin N → ℕ} {k : Fin N} (a : Fin (ddeg k))
     (h : (a : ℕ) + 1 < ddeg k) (y : Fin (ddeg k) → ℝ) :
-    ∑ b : Fin (ddeg k), (if (b : ℕ) = a + 1 then (1 : ℝ) else 0) * y b = y ⟨a + 1, h⟩ := by
-  rw [Finset.sum_eq_single ⟨a + 1, h⟩]
-  · simp
-  · intro b _ hb
-    rw [ite_eq_right (fun hb' => hb (Fin.ext hb')), zero_mul]
-  · simp
+    ∑ b : Fin (ddeg k), (if (b : ℕ) = a + 1 then (1 : ℝ) else 0) * y b = y ⟨a + 1, h⟩ :=
+  sum_unit_row h y
 
 /-! ### Full rank from a nonzero square minor -/
 
@@ -685,15 +656,25 @@ private theorem companion_mulVec_of_lt {k : Fin N} (x : Fin (ddeg k) → ℝ) (a
   simp_rw [nodalStateMatrix_of_lt den a h]
   exact sum_shift_row a h x
 
-private theorem companion_shift (k : Fin N) (v : Fin (ddeg k) → ℝ) (hk : 0 < ddeg k) :
-    ∀ (a : ℕ) (ha : a < ddeg k) (t : ℕ),
-      (nodalStateMatrix den k ^ t *ᵥ v) ⟨a, ha⟩ = (nodalStateMatrix den k ^ (t + a) *ᵥ v) ⟨0, hk⟩
+/-- For a real matrix `M` on a finite index type and a nonempty list of rows where
+all but the last read the next coordinate, the response from any `v` at position `a`
+at time `t` is the response at the first position at time `t + a`. -/
+private theorem pow_mulVec_of_shift {ι : Type*} [fin : Fintype ι] [dec : DecidableEq ι]
+    {m : ℕ} (hm : 0 < m) (row : Fin m → ι) (M : Matrix ι ι ℝ) (v : ι → ℝ)
+    (step : ∀ x (a : Fin m) (h : a.val + 1 < m), (M *ᵥ x) (row a) = x (row ⟨a + 1, h⟩)) :
+    ∀ (a : ℕ) (ha : a < m) (t : ℕ), (M ^ t *ᵥ v) (row ⟨a, ha⟩) =
+      (M ^ (t + a) *ᵥ v) (row ⟨0, hm⟩)
   | 0, _, _ => rfl
   | a + 1, ha, t => by
-    have h1 := companion_mulVec_of_lt den (nodalStateMatrix den k ^ t *ᵥ v) ⟨a, by omega⟩ ha
-    rw [Matrix.mulVec_mulVec, ← pow_succ'] at h1
-    refine h1.symm.trans ?_
-    rw [companion_shift k v hk a (by omega) (t + 1), show t + 1 + a = t + (a + 1) by omega]
+    have h := step (M ^ t *ᵥ v) ⟨a, by omega⟩ ha
+    rw [Matrix.mulVec_mulVec, ← pow_succ'] at h
+    rw [← h, pow_mulVec_of_shift hm row M v step a (by omega) (t + 1),
+      Nat.add_right_comm t 1 a, Nat.add_assoc]
+
+private theorem companion_shift (k : Fin N) (v : Fin (ddeg k) → ℝ) (hk : 0 < ddeg k) :
+    ∀ (a : ℕ) (ha : a < ddeg k) (t : ℕ),
+      (nodalStateMatrix den k ^ t *ᵥ v) ⟨a, ha⟩ = (nodalStateMatrix den k ^ (t + a) *ᵥ v) ⟨0, hk⟩ :=
+  pow_mulVec_of_shift hk id _ v (companion_mulVec_of_lt den)
 
 /-- The controller canonical form is controllable for every choice of coefficients. -/
 private theorem companion_rank (k : Fin N) (hk : 0 < ddeg k) :
@@ -739,20 +720,10 @@ private theorem companion_rank (k : Fin N) (hk : 0 < ddeg k) :
 private theorem companion_pow_row (k : Fin N) (hk : 0 < ddeg k) :
     ∀ j < ddeg k, ∀ a : Fin (ddeg k),
       (nodalStateMatrix den k ^ j) ⟨0, hk⟩ a = if (a : ℕ) = j then 1 else 0 := by
-  intro j
-  induction j with
-  | zero =>
-    intro _ a
-    rw [pow_zero, Matrix.one_apply]
-    simp only [Fin.ext_iff, eq_comm]
-  | succ j ih =>
-    intro hj a
-    rw [pow_succ, Matrix.mul_apply, Finset.sum_eq_single ⟨j, by omega⟩]
-    · rw [ih (by omega), ite_eq_left rfl, one_mul,
-        nodalStateMatrix_of_lt den ⟨j, by omega⟩ hj]
-    · intro b _ hb
-      rw [ih (by omega), ite_eq_right (fun h => hb (Fin.ext h)), zero_mul]
-    · simp
+  intro j hj a
+  have h := companion_shift den k (Pi.single a 1) hk j hj 0
+  rw [pow_zero, Matrix.one_mulVec, zero_add, Matrix.mulVec_single_one] at h
+  simpa [Matrix.col, Pi.single_apply, Fin.ext_iff, eq_comm] using h.symm
 
 end Companion
 
@@ -800,12 +771,9 @@ private theorem observability_det_zero (hord : ∀ i, 0 < ddeg i) (k : Fin N) :
     ext a j
     simp only [Matrix.submatrix_apply, id, reachabilityMatrix, Matrix.of_apply,
       ← Matrix.transpose_pow, Matrix.mul_apply, Matrix.transpose_apply, outputRow_zero hord]
-    rw [Finset.sum_eq_single ⟨0, hord k⟩]
-    · rw [companion_pow_row _ k (hord k) j j.isLt, Matrix.one_apply]
-      simp [Fin.ext_iff]
-    · intro b _ hb
-      rw [ite_eq_right (fun h => hb (Fin.ext h)), mul_zero]
-    · simp
+    simp_rw [mul_comm _ (if _ then (1 : ℝ) else 0)]
+    rw [sum_unit_row (hord k), companion_pow_row _ k (hord k) j j.isLt, Matrix.one_apply]
+    simp [Fin.ext_iff]
   rw [h1, Matrix.det_one]
   exact one_ne_zero
 
@@ -832,17 +800,10 @@ private theorem witM_mulVec (hord : ∀ i, 0 < ddeg i) (x : (Σ i : Fin N, Fin (
       nodalInputMatrix k a 0 * (if 0 < depth A D k then x ⟨par A D k, ⟨0, hord _⟩⟩ else 0) := by
   rw [witM, networkStateMatrix_mulVec, Matrix.one_mul]
   congr 2
-  have hrow : ∀ k', ∑ b : Fin (ddeg k'),
-      nodalOutputRow (denR ddeg) (numE ndeg 0) k' 0 b * x ⟨k', b⟩ = x ⟨k', ⟨0, hord k'⟩⟩ := by
-    intro k'
-    simp_rw [outputRow_zero hord]
-    rw [Finset.sum_eq_single ⟨0, hord k'⟩]
-    · simp
-    · intro b _ hb
-      rw [ite_eq_right (fun h => hb (Fin.ext h)), zero_mul]
-    · simp
-  simp_rw [hrow]
-  exact forestA_sum k (fun k' => x ⟨k', ⟨0, hord k'⟩⟩)
+  simp_rw [outputRow_zero hord]
+  rw [forestA_sum]
+  congr 1
+  exact sum_unit_row (hord _) (fun b => x ⟨par A D k, b⟩)
 
 private theorem witM_mulVec_of_lt (hord : ∀ i, 0 < ddeg i) (x : (Σ i : Fin N, Fin (ddeg i)) → ℝ)
     (k : Fin N) (a : Fin (ddeg k)) (h : (a : ℕ) + 1 < ddeg k) :
@@ -868,14 +829,9 @@ private theorem witM_pow_succ (t : ℕ) (v : (Σ i : Fin N, Fin (ddeg i)) → �
 
 private theorem witM_shift (hord : ∀ i, 0 < ddeg i) (k : Fin N) :
     ∀ (a : ℕ) (ha : a < ddeg k) (t : ℕ),
-      (witM A D ddeg ndeg ^ t *ᵥ witB D ddeg) ⟨k, ⟨a, ha⟩⟩ = witSeq A D ddeg ndeg hord k (t + a)
-  | 0, _, _ => rfl
-  | a + 1, ha, t => by
-    have h1 := witM_mulVec_of_lt (A := A) (D := D) (ndeg := ndeg) hord
-      (witM A D ddeg ndeg ^ t *ᵥ witB D ddeg) k ⟨a, by omega⟩ ha
-    rw [← witM_pow_succ] at h1
-    refine h1.symm.trans ?_
-    rw [witM_shift hord k a (by omega) (t + 1), show t + 1 + a = t + (a + 1) by omega]
+      (witM A D ddeg ndeg ^ t *ᵥ witB D ddeg) ⟨k, ⟨a, ha⟩⟩ = witSeq A D ddeg ndeg hord k (t + a) :=
+  pow_mulVec_of_shift (hord k) (fun a => ⟨k, a⟩) (witM A D ddeg ndeg) (witB D ddeg)
+    (fun x => witM_mulVec_of_lt hord x k)
 
 private theorem witM_shift' (hord : ∀ i, 0 < ddeg i) (k : Fin N) (b : Fin (ddeg k)) (t : ℕ) :
     (witM A D ddeg ndeg ^ t *ᵥ witB D ddeg) ⟨k, b⟩ = witSeq A D ddeg ndeg hord k (t + b) :=

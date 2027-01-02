@@ -106,7 +106,7 @@ public def endomorphisms (M : RightModule k T) :
       dgHomComplex (LargeScalar k) (liftModule C M) (liftModule C M) :=
   CochainComplex.ofHom (fun n ↦ ModuleCat.ofHom (endoAt C M n)) (by
     intro n
-    exact ModuleCat.hom_ext (LinearMap.ext fun η ↦ endo_d C (M := M) (n := n) η.down))
+    exact ModuleCat.hom_ext (LinearMap.ext fun η ↦ (endo_d C (M := M) (n := n) η.down).symm))
 
 /-- Evaluation of a lifted endomorphism at a lifted test is the lift of its original cochain,
 in every degree. -/

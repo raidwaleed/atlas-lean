@@ -6,15 +6,6 @@ $$f^*(x) = \inf_{y \in D_x} f(x, y),$$
 
 is lower semianalytic.
 
-## Depends on
-
-- [Analytic sets](analytic-set.md)
-- [Lower semianalytic functions](../semianalytic-functions/lower-semianalytic-functions.md)
-
-## Proof depends on
-
-- [Borel images and preimages of analytic sets](borel-images-and-preimages-of-analytic-sets.md)
-
 ## Proof
 
 Fix $c \in \mathbb R$. For $x \in \mathrm{proj}_X(D)$, $f^*(x) < c$ holds exactly when $f(x, y) < c$ for some $y \in D_x$, so

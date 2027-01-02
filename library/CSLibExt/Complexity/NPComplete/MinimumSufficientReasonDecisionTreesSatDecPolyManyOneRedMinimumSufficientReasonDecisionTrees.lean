@@ -924,10 +924,6 @@ private theorem sndU {I : Type} {x : I → Bits} {e : I → Edge} (h : W x (fun 
     U x (fun i => (e i).2) := by
   simpa [rawEdge] using h.map polyAfterFrame
 
-private theorem edgeW {I : Type} {x : I → Bits} {e : I → Edge} (h1 : U x (fun i => (e i).1))
-    (h2 : U x (fun i => (e i).2)) :
-    W x (fun i => rawEdge (e i)) :=
-  h1.pack h2
 private theorem u_flat (l : List Edge) : u l.length = l.flatMap (fun _ => [true]) := by
   induction l with
   | nil => rfl

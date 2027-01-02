@@ -1,5 +1,8 @@
 # Automated deduction
 
+Mathematics Subject Classification (MSC2020): 03B35, 68V15.
+
+- [Machine proof: resolution, tableaux and proof assistants: core results](machine-proof-resolution-tableaux-core-results.md)
 - [Critical pair lemma](critical-pair-lemma.md)
 - [Critical pairs of a term rewriting system](critical-pairs-of-a-term-rewriting-system.md)
 - [Term rewriting systems](term-rewriting-systems.md)
@@ -10,6 +13,9 @@
 - [Herbrand models suffice for clause sets](herbrand-models-suffice-for-clause-sets.md)
 - [Lifting lemma for first-order resolution](lifting-lemma-for-first-order-resolution.md)
 - [Refutational completeness of first-order resolution](refutational-completeness-of-first-order-resolution.md)
+- [Linear resolution for first-order clauses](linear-resolution.md)
+- [The set-of-support strategy for first-order resolution](set-of-support-resolution.md)
+- [Wu's pseudo-remainder test](wu-pseudo-remainder-test.md)
 - [Ordered resolution with selection](ordered-resolution-with-selection.md)
 - [Lifting lemma for ordered resolution with selection](lifting-lemma-for-ordered-resolution-with-selection.md)
 - [Ground instances of a saturated clause set are saturated](ground-instances-of-saturated-clause-sets-are-saturated.md)
@@ -35,7 +41,7 @@
 - [Term Rewriting Semantics](term-rewriting-semantics.md)
 - [Herbrand's theorem](herbrand-s-theorem.md)
 
-Herbrand's theorem reduces the unsatisfiability of a first-order sentence to that of a finite set of ground instances of its quantifier-free matrix, the step behind the Herbrand-model and resolution results above.
+Herbrand's theorem reduces the unsatisfiability of a universal first-order sentence, such as a sentence after Skolemization, in a language with at least one ground term, to the joint unsatisfiability, as first-order sentences, of finitely many ground instances of its quantifier-free matrix. An arbitrary sentence can first be brought to this form: over nonempty structures it has an equivalent prenex form, whose Skolemization is a universal sentence that has a nonempty model exactly when the given sentence has one; a new constant is added if the resulting language has no ground term. Without equality the unsatisfiability of these instances is a question of propositional logic, and this is the step behind the Herbrand-model and resolution results above.
 
 - [Decidable fragments of first-order logic](decidable-fragments-of-first-order-logic/README.md)
 - [de Nivelle–de Rijke: ordered resolution decides the guarded fragment](de-nivelle-de-rijke-resolution-guarded.md)

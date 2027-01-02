@@ -337,6 +337,21 @@ private theorem measurableSet_chainSet {Ω : Type*} [MeasurableSpace Ω] (L a : 
       ((measurable_nrm_section ((hG j).comp measurable_fst) hT)
         (measurableSet_singleton 0).compl)
 
+/-- If `r` is the finite restriction of `m` to `S` and has zero diffuse mass, it charges a
+subset `B` of `S` exactly when `B` contains an atom of `m`. -/
+private theorem restrict_ne_zero_iff_atom {m r : Measure (SpaceTime d)} {S B : Set (SpaceTime d)}
+    (hr : r = m.restrict S) (hfin : r univ ≠ ⊤) (hdiff : diffuseMass r = 0) (hB : B ⊆ S) :
+    r B ≠ 0 ↔ ∃ q ∈ atoms m, q ∈ B := by
+  subst r
+  constructor
+  · intro h
+    obtain ⟨q, hqB, hq⟩ := exists_atom_of_ne_zero hfin hdiff h
+    rw [Measure.restrict_eq_self _ (Set.singleton_subset_iff.2 (hB hqB))] at hq
+    exact ⟨q, hq, hqB⟩
+  · rintro ⟨q, hq, hqB⟩
+    rw [Measure.restrict_eq_self _ hB]
+    exact fun h => hq (measure_mono_null (Set.singleton_subset_iff.2 hqB) h)
+
 /- Unfolding the chain sets for a sample whose restricted processes are finite and atomic. -/
 private theorem mem_chainSet_iff {Ω : Type*} (L a H : ℝ) (G : ℕ → Ω → Measure (SpaceTime d))
     (η : ℕ → Ω → Measure (SpaceTime d)) (ω : Ω)
@@ -346,29 +361,15 @@ private theorem mem_chainSet_iff {Ω : Type*} (L a H : ℝ) (G : ℕ → Ω → 
       ((ω, p) ∈ chainSet L a G j ↔ p.1 ∈ typeAtLeast L a (fun i => atoms (η i ω)) j p.2)
   | 0, _, _ => Iff.rfl
   | j + 1, p, hp => by
-    have key : ∀ q : SpaceTime d, q.2 ≤ H → (G j ω {q} ≠ 0 ↔ q ∈ atoms (η (j + 1) ω)) := by
-      intro q hq
-      rw [hG j, Measure.restrict_apply (measurableSet_singleton q),
-        Set.inter_eq_left.2 (Set.singleton_subset_iff.2 hq)]
-      rfl
-    have ih := fun q (hq : q.2 ≤ H) => mem_chainSet_iff L a H G η ω hG hfin hdiff j q hq
-    change (p.1 ∈ cube d L ∧ nrm (G j ω) {q | (ω, q) ∈ chainSet L a G j ∧ q.2 ≤ p.2 ∧
-      torusDist L p.1 q.1 ≤ a * (p.2 - q.2)} ≠ 0) ↔ (p.1 ∈ cube d L ∧
-      ∃ q ∈ atoms (η (j + 1) ω), q.2 ≤ p.2 ∧
-        q.1 ∈ typeAtLeast L a (fun i => atoms (η i ω)) j q.2 ∧
-          torusDist L p.1 q.1 ≤ a * (p.2 - q.2))
+    simp only [chainSet, typeAtLeast, mem_ofPred_eq]
     refine and_congr Iff.rfl ?_
-    rw [Ne, nrm_apply_eq_zero_iff (hfin j), ← Ne]
-    constructor
-    · intro h
-      obtain ⟨q, hqS, hq⟩ := exists_atom_of_ne_zero (hfin j) (hdiff j) h
-      obtain ⟨hq1, hq2, hq3⟩ := hqS
-      exact ⟨q, (key q (hq2.trans hp)).1 hq, hq2, (ih q (hq2.trans hp)).1 hq1, hq3⟩
-    · rintro ⟨q, hq, hq2, hq1, hq3⟩
-      have hmem : q ∈ {q' : SpaceTime d | (ω, q') ∈ chainSet L a G j ∧ q'.2 ≤ p.2 ∧
-          torusDist L p.1 q'.1 ≤ a * (p.2 - q'.2)} := ⟨(ih q (hq2.trans hp)).2 hq1, hq2, hq3⟩
-      exact ((pos_iff_ne_zero.2 ((key q (hq2.trans hp)).2 hq)).trans_le
-        (measure_mono (Set.singleton_subset_iff.2 hmem))).ne'
+    rw [Ne, nrm_apply_eq_zero_iff (hfin j), ← Ne,
+      restrict_ne_zero_iff_atom (hG j) (hfin j) (hdiff j)]
+    · refine exists_congr fun q => and_congr Iff.rfl ?_
+      rw [mem_ofPred_eq, and_left_comm]
+      exact and_congr_right fun hq => and_congr
+        (mem_chainSet_iff L a H G η ω hG hfin hdiff j q (hq.trans hp)) Iff.rfl
+    · exact fun _ hq => hq.2.1.trans hp
 
 /- The measurable form of "a type-`(k+1)` event succeeds before `t`". -/
 private theorem hit_iff {Ω : Type*} (L a H : ℝ) (G : ℕ → Ω → Measure (SpaceTime d))
@@ -378,23 +379,11 @@ private theorem hit_iff {Ω : Type*} (L a H : ℝ) (G : ℕ → Ω → Measure (
     nrm (G k ω) {p | p.2 < t ∧ (ω, p) ∈ chainSet L a G k} ≠ 0 ↔
       ∃ p ∈ atoms (η (k + 1) ω), p.2 < t ∧
         p.1 ∈ typeAtLeast L a (fun i => atoms (η i ω)) k p.2 := by
-  have key : ∀ q : SpaceTime d, q.2 ≤ H → (G k ω {q} ≠ 0 ↔ q ∈ atoms (η (k + 1) ω)) := by
-    intro q hq
-    rw [hG k, Measure.restrict_apply (measurableSet_singleton q),
-      Set.inter_eq_left.2 (Set.singleton_subset_iff.2 hq)]
-    rfl
-  have ih := fun q (hq : q.2 ≤ H) => mem_chainSet_iff L a H G η ω hG hfin hdiff k q hq
-  rw [Ne, nrm_apply_eq_zero_iff (hfin k), ← Ne]
-  constructor
-  · intro h
-    obtain ⟨q, hqS, hq⟩ := exists_atom_of_ne_zero (hfin k) (hdiff k) h
-    obtain ⟨hq2, hq1⟩ := hqS
-    exact ⟨q, (key q (hq2.le.trans ht)).1 hq, hq2, (ih q (hq2.le.trans ht)).1 hq1⟩
-  · rintro ⟨q, hq, hq2, hq1⟩
-    have hmem : q ∈ {p : SpaceTime d | p.2 < t ∧ (ω, p) ∈ chainSet L a G k} :=
-      ⟨hq2, (ih q (hq2.le.trans ht)).2 hq1⟩
-    exact ((pos_iff_ne_zero.2 ((key q (hq2.le.trans ht)).2 hq)).trans_le
-      (measure_mono (Set.singleton_subset_iff.2 hmem))).ne'
+  rw [Ne, nrm_apply_eq_zero_iff (hfin k), ← Ne,
+    restrict_ne_zero_iff_atom (hG k) (hfin k) (hdiff k)]
+  · exact exists_congr fun p => and_congr Iff.rfl (and_congr_right fun hp =>
+      mem_chainSet_iff L a H G η ω hG hfin hdiff k p (hp.le.trans ht))
+  · exact fun _ hp => hp.1.le.trans ht
 
 /- Void probabilities of a Poisson point process. -/
 private theorem poissonPointProcess_eq_zero (ν : Measure E) [IsFiniteMeasure ν] {B : Set E}
@@ -486,6 +475,25 @@ private theorem ae_good (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
   filter_upwards [hg.ae_eq_mk, h1, h2] with ω hω1 hω2 hω3
   exact ⟨hω1, hω2, hω3⟩
 
+/-- In dimension `d ≥ 1` with positive side and speed at `N`, the waiting time is below
+`t > 0` iff no hit occurs before any natural time or a hit occurs before `t`. -/
+private theorem waitingTime_lt_set {Ω : Type*} (hd : 1 ≤ d) {N : ℕ} (hL : 0 < torusSide d N)
+    {α : ℕ → ℝ} (ha : 0 < α N) (η : ℕ → ℕ → Ω → Measure (SpaceTime d)) (k : ℕ)
+    {t : ℝ} (ht : 0 < t) :
+    let hit := fun s : ℝ => {ω | ∃ p ∈ atoms (η N (k + 1) ω), p.2 < s ∧
+      p.1 ∈ typeAtLeast (torusSide d N) (α N) (fun i => atoms (η N i ω)) k p.2}
+    {ω | waitingTime α η N (k + 1) ω < t} = (⋃ n : ℕ, hit n)ᶜ ∪ hit t := by
+  ext ω
+  rw [mem_union, mem_compl_iff, mem_iUnion, not_exists, mem_ofPred_eq, waitingTime,
+    firstTime_lt_iff hd hL ha k ht]
+  refine or_congr ?_ Iff.rfl
+  constructor
+  · rintro h n ⟨p, hp, -, hpk⟩
+    exact h ⟨p, hp, hpk⟩
+  · rintro h ⟨p, hp, hpk⟩
+    obtain ⟨n, hn⟩ := exists_nat_gt p.2
+    exact h n ⟨p, hp, hn, hpk⟩
+
 /- The waiting times are almost measurable. -/
 private theorem aemeasurable_waitingTime (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀ N, 0 < α N)
     (hμ : ∀ N i, 1 ≤ i → 0 < μ N i) (hM : IsSpatialMutationModel P d μ η) {N : ℕ} (hN : 1 ≤ N)
@@ -526,22 +534,19 @@ private theorem aemeasurable_waitingTime (hd : 1 ≤ d) {α : ℕ → ℝ} (hα 
         exact ht.trans (firstTime_nonneg _)
       rw [this]
       exact nullMeasurableSet_empty
-    · have : (fun ω => waitingTime α η N (k + 1) ω) ⁻¹' Iio t = (⋃ n : ℕ, hit n)ᶜ ∪ hit t := by
-        ext ω
-        simp only [mem_preimage, mem_Iio, mem_union, mem_compl_iff, mem_iUnion, not_exists]
-        rw [waitingTime, firstTime_lt_iff hd hL (hα N) k ht]
-        refine or_congr ?_ Iff.rfl
-        constructor
-        · rintro h n ⟨p, hp, -, hpk⟩
-          exact h ⟨p, hp, hpk⟩
-        · rintro h ⟨p, hp, hpk⟩
-          obtain ⟨n, hn⟩ := exists_nat_gt p.2
-          exact h n ⟨p, hp, hn, hpk⟩
-      rw [this]
+    · change NullMeasurableSet {ω | waitingTime α η N (k + 1) ω < t} P
+      rw [waitingTime_lt_set hd hL (hα N) η k ht]
       exact (NullMeasurableSet.iUnion fun n : ℕ => hnull n).compl.union (hnull t)
   have hnm : NullMeasurable (fun ω => waitingTime α η N (k + 1) ω) P :=
     measurable_of_Iio (δ := NullMeasurableSpace Ω P) hIio
   exact hnm.aemeasurable
+
+/-- For `B ⊆ S`, the void event on `B` is the preimage of a zero count under restriction to `S`. -/
+private theorem void_eq_preimage {Ω : Type*} (f : Ω → Measure E) {B S : Set E} (h : B ⊆ S) :
+    {ω | f ω B = 0} = (fun ω => (f ω).restrict S) ⁻¹' ((fun m : Measure E => m B) ⁻¹' {0}) := by
+  ext ω
+  change f ω B = 0 ↔ (f ω).restrict S B = 0
+  rw [Measure.restrict_eq_self _ h]
 
 /- Void probabilities of the mutation processes. -/
 private theorem prob_void (hμ : ∀ N i, 1 ≤ i → 0 < μ N i) (hM : IsSpatialMutationModel P d μ η)
@@ -550,13 +555,7 @@ private theorem prob_void (hμ : ∀ N i, 1 ≤ i → 0 < μ N i) (hM : IsSpatia
     P {ω | η N i ω B = 0} = ENNReal.ofReal (Real.exp
       (-(horizonIntensity d (torusSide d N) (μ N i) ((H + 1 : ℕ) : ℝ) B).toReal)) := by
   have hg := aemeasurable_restrict hμ hM hN hi H
-  have hset : {ω | η N i ω B = 0} = (fun ω => (η N i ω).restrict
-      {q : SpaceTime d | q.2 ≤ ((H + 1 : ℕ) : ℝ)}) ⁻¹'
-        ((fun m : Measure (SpaceTime d) => m B) ⁻¹' {0}) := by
-    ext ω
-    change η N i ω B = 0 ↔ (η N i ω).restrict _ B = 0
-    rw [Measure.restrict_apply hB, Set.inter_eq_left.2 hBH]
-  rw [hset, ← Measure.map_apply_of_aemeasurable hg
+  rw [void_eq_preimage (η N i) hBH, ← Measure.map_apply_of_aemeasurable hg
     ((Measure.measurable_coe hB) (measurableSet_singleton 0)), hM.poisson N i hi,
     poissonPointProcess_eq_zero _ hB]
 
@@ -565,13 +564,7 @@ private theorem nullMeasurableSet_void (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
     {B : Set (SpaceTime d)} (hB : MeasurableSet B) (hBH : B ⊆ {q | q.2 ≤ ((H + 1 : ℕ) : ℝ)}) :
     NullMeasurableSet {ω | η N i ω B = 0} P := by
   have hg := aemeasurable_restrict hμ hM hN hi H
-  have hset : {ω | η N i ω B = 0} = (fun ω => (η N i ω).restrict
-      {q : SpaceTime d | q.2 ≤ ((H + 1 : ℕ) : ℝ)}) ⁻¹'
-        ((fun m : Measure (SpaceTime d) => m B) ⁻¹' {0}) := by
-    ext ω
-    change η N i ω B = 0 ↔ (η N i ω).restrict _ B = 0
-    rw [Measure.restrict_apply hB, Set.inter_eq_left.2 hBH]
-  rw [hset]
+  rw [void_eq_preimage (η N i) hBH]
   exact hg.nullMeasurable ((Measure.measurable_coe hB) (measurableSet_singleton 0))
 
 /- On almost every sample, a set before a horizon has positive mass iff it contains an atom. -/
@@ -581,18 +574,9 @@ private theorem ae_atom_iff (hμ : ∀ N i, 1 ≤ i → 0 < μ N i)
       (η N (j + 1) ω B ≠ 0 ↔ ∃ q ∈ B, q ∈ atoms (η N (j + 1) ω)) := by
   filter_upwards [ae_good hμ hM hN] with ω hω
   intro H j B hBH
-  have hS : MeasurableSet {q : SpaceTime d | q.2 ≤ ((H + 1 : ℕ) : ℝ)} :=
-    measurableSet_le measurable_snd measurable_const
-  constructor
-  · intro h
-    have h' : (η N (j + 1) ω).restrict {q : SpaceTime d | q.2 ≤ ((H + 1 : ℕ) : ℝ)} B ≠ 0 := by
-      rwa [Measure.restrict_apply' hS, Set.inter_eq_left.2 hBH]
-    obtain ⟨q, hqB, hq⟩ := exists_atom_of_ne_zero (hω H j).2.1 (hω H j).2.2 h'
-    refine ⟨q, hqB, fun h0 => hq ?_⟩
-    exact measure_mono_null (fun x hx => hx) (le_antisymm
-      ((Measure.restrict_apply_le _ _).trans h0.le) (by simp))
-  · rintro ⟨q, hqB, hq⟩
-    exact ((pos_iff_ne_zero.2 hq).trans_le (measure_mono (Set.singleton_subset_iff.2 hqB))).ne'
+  have h := restrict_ne_zero_iff_atom rfl (hω H j).2.1 (hω H j).2.2 hBH
+  rw [Measure.restrict_eq_self _ hBH] at h
+  exact h.trans (exists_congr fun _ => and_comm)
 
 private theorem torusSide_pow {N : ℕ} (hd : 1 ≤ d) : torusSide d N ^ d = N :=
   Real.rpow_inv_natCast_pow (Nat.cast_nonneg N) (by omega)
@@ -667,18 +651,8 @@ private theorem prob_waitingTime_one_lt (hd : 1 ≤ d) {α : ℕ → ℝ} (hα :
         _ = P {ω | η N 1 ω (cube d L ×ˢ Iio ((n + 1 : ℕ) : ℝ)) = 0} := measure_congr (hvoid _)
         _ = _ := by rw [hpv _ (by positivity)]; push_cast; rfl
     exact le_antisymm (ge_of_tendsto' (tendsto_ofReal_exp_neg hc) hle) (by positivity)
-  have hset : {ω | waitingTime α η N 1 ω < t} = (⋃ n : ℕ, hit n)ᶜ ∪ hit t := by
-    ext ω
-    simp only [mem_union, mem_compl_iff, mem_iUnion, not_exists]
-    change firstTime L (α N) _ (0 + 1) < t ↔ _
-    rw [firstTime_lt_iff hd hL (hα N) 0 ht]
-    refine or_congr ?_ Iff.rfl
-    constructor
-    · rintro h n ⟨p, hp, -, hpk⟩
-      exact h ⟨p, hp, hpk⟩
-    · rintro h ⟨p, hp, hpk⟩
-      obtain ⟨n, hn⟩ := exists_nat_gt p.2
-      exact h n ⟨p, hp, hn, hpk⟩
+  have hset : {ω | waitingTime α η N 1 ω < t} = (⋃ n : ℕ, hit n)ᶜ ∪ hit t :=
+    waitingTime_lt_set hd hL (hα N) η 0 ht
   have hnm : NullMeasurableSet (hit t)ᶜ P :=
     (nullMeasurableSet_void hμ hM hN le_rfl ⌈t⌉₊ (hBm t) (hBH t)).congr (hvoid t).symm
   have hhit : P (hit t) = ENNReal.ofReal (1 - Real.exp (-((N : ℝ) * μ N 1 * t))) := by
@@ -728,6 +702,12 @@ private theorem map_waitingTime_one (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀
     rw [this, prob_waitingTime_one_lt hd hα hμ hM hN (div_pos hx hc), ite_eq_left hx.le,
       mul_div_cancel₀ _ hc.ne', one_mul]
 
+/-- For nonnegative width `ρ` with `M * ρ = L`, each of the `M` grid intervals lies in `[0,L)`. -/
+private theorem gridInterval_subset {M : ℕ} {ρ L : ℝ} (hρ : 0 ≤ ρ) (hMρ : (M : ℝ) * ρ = L)
+    (i : Fin M) : Ico ((i : ℝ) * ρ) (((i : ℝ) + 1) * ρ) ⊆ Ico 0 L := by
+  have hi : (i : ℝ) + 1 ≤ M := by exact_mod_cast i.isLt
+  exact Ico_subset_Ico (by positivity) ((mul_le_mul_of_nonneg_right hi hρ).trans_eq hMρ)
+
 /- The horizon intensity of a grid cell. -/
 private theorem horizonIntensity_box_toReal {N : ℕ} (hN : 1 ≤ N) {c H u h : ℝ}
     (hc : 0 ≤ c) {M : ℕ} (hM1 : 1 ≤ M) (m : Fin d → Fin M) (hu : 0 ≤ u) (hh : 0 < h)
@@ -738,15 +718,8 @@ private theorem horizonIntensity_box_toReal {N : ℕ} (hN : 1 ≤ N) {c H u h : 
   have hL := torusSide_pos (d := d) hN
   have hρ : 0 < torusSide d N / M := div_pos hL (by exact_mod_cast hM1)
   rw [horizonIntensity_prod _ c H (fun _ => measurableSet_Ico) measurableSet_Ico]
-  have hbox : ∀ l, Ico ((m l : ℝ) * (torusSide d N / M)) (((m l : ℝ) + 1) * (torusSide d N / M)) ∩
-      Ico 0 (torusSide d N) =
-        Ico ((m l : ℝ) * (torusSide d N / M)) (((m l : ℝ) + 1) * (torusSide d N / M)) := by
-    intro l
-    refine Set.inter_eq_left.2 (Ico_subset_Ico (by positivity) ?_)
-    have hml : (m l : ℝ) + 1 ≤ M := by exact_mod_cast (m l).isLt
-    calc ((m l : ℝ) + 1) * (torusSide d N / M) ≤ M * (torusSide d N / M) :=
-          mul_le_mul_of_nonneg_right hml hρ.le
-      _ = torusSide d N := by field_simp
+  have hMρ : (M : ℝ) * (torusSide d N / M) = torusSide d N := by field_simp
+  have hbox := fun l => Set.inter_eq_left.2 (gridInterval_subset hρ.le hMρ (m l))
   have htime : Ico u (u + h) ∩ Icc 0 H = Ico u (u + h) :=
     Set.inter_eq_left.2 (Ico_subset_Icc_self.trans (Icc_subset_Icc hu huH))
   simp only [hbox, htime, Real.volume_Ico]
@@ -818,26 +791,20 @@ private theorem prob_bad_le (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀ N, 0 < 
     box m ×ˢ Ico ((i : ℝ) * h + 2 * (j : ℝ) * h) ((i : ℝ) * h + 2 * (j : ℝ) * h + h)
   set Hh : ℕ := ⌈((n : ℝ) + 2 * k + 2) * h⌉₊ with hHh
   have hceil := Nat.le_ceil (((n : ℝ) + 2 * k + 2) * h)
-  have hRH : ∀ m i j, i < n + 2 → j < k →
-      R m i j ⊆ {q : SpaceTime d | q.2 ≤ ((Hh + 1 : ℕ) : ℝ)} := by
-    intro m i j hi hj q hq
-    have h1 := hq.2.2
+  have hslot : ∀ i j : ℕ, i < n + 2 → j < k →
+      (i : ℝ) * h + 2 * (j : ℝ) * h + h ≤ ((Hh + 1 : ℕ) : ℝ) := by
+    intro i j hi hj
     have hi' : (i : ℝ) ≤ n + 1 := by exact_mod_cast (by omega : i ≤ n + 1)
     have hj' : (j : ℝ) + 1 ≤ k := by exact_mod_cast hj
-    have e1 := mul_le_mul_of_nonneg_right hi' hh.le
-    have e2 := mul_le_mul_of_nonneg_right hj' hh.le
-    change q.2 ≤ ((Hh + 1 : ℕ) : ℝ)
     push_cast
-    nlinarith
+    linarith [mul_le_mul_of_nonneg_right hi' hh.le, mul_le_mul_of_nonneg_right hj' hh.le]
+  have hRH : ∀ m i j, i < n + 2 → j < k →
+      R m i j ⊆ {q : SpaceTime d | q.2 ≤ ((Hh + 1 : ℕ) : ℝ)} :=
+    fun _ i j hi hj _ hq => hq.2.2.le.trans (hslot i j hi hj)
   have hRm : ∀ m i j, MeasurableSet (R m i j) := fun m i j =>
     (MeasurableSet.univ_pi fun _ => measurableSet_Ico).prod measurableSet_Ico
-  have hbox_cube : ∀ m, box m ⊆ cube d L := by
-    intro m x hx l _
-    have hxl := hx l (mem_univ l)
-    have hml : (m l : ℝ) + 1 ≤ M := by exact_mod_cast (m l).isLt
-    refine ⟨le_trans (by positivity) hxl.1, hxl.2.trans_le ?_⟩
-    calc ((m l : ℝ) + 1) * ρ ≤ M * ρ := mul_le_mul_of_nonneg_right hml hρpos.le
-      _ = L := hMρ
+  have hbox_cube : ∀ m, box m ⊆ cube d L :=
+    fun m _ hx l hl => gridInterval_subset hρpos.le hMρ (m l) (hx l hl)
   have hbox_dist : ∀ m, ∀ x ∈ box m, ∀ y ∈ box m, torusDist L x y ≤ α N * h := by
     intro m x hx y hy
     refine (torusDist_le_of_abs_le hd hρpos.le fun l => ?_).trans hρ
@@ -850,27 +817,16 @@ private theorem prob_bad_le (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀ N, 0 < 
   set T : ℝ := ((n + 1 : ℕ) : ℝ) * h with hT
   have hTpos : 0 < T := by positivity
   have hTH : T ≤ ((Hh + 1 : ℕ) : ℝ) := by
-    have hk' : (2 : ℝ) ≤ k := by exact_mod_cast hk
-    have e1 := mul_le_mul_of_nonneg_right hk' hh.le
-    rw [hT]
-    push_cast
-    nlinarith
+    simpa [hT, add_mul] using hslot n 0 (by omega) (by omega)
   let A0 : Set Ω := {ω | η N 1 ω (cube d L ×ˢ Iio T) = 0}
   have hBH0 : cube d L ×ˢ Iio T ⊆ {q : SpaceTime d | q.2 ≤ ((Hh + 1 : ℕ) : ℝ)} :=
     fun q hq => (le_of_lt hq.2).trans hTH
-  have hae := (ae_atom_iff hμ hM hN).and (ae_no_negative hμ hM hN)
-  have hZ := ae_iff.1 hae
   have hsub : {ω | ¬ (waitingTime α η N 1 ω ≤ waitingTime α η N k ω ∧
-      waitingTime α η N k ω < waitingTime α η N 1 ω + 2 * k * h)} ⊆
-      A0 ∪ Bad ∪ {ω | ¬ ((∀ H j : ℕ, ∀ B : Set (SpaceTime d),
-        B ⊆ {q | q.2 ≤ ((H + 1 : ℕ) : ℝ)} →
-          (η N (j + 1) ω B ≠ 0 ↔ ∃ q ∈ B, q ∈ atoms (η N (j + 1) ω))) ∧
-        η N 1 ω {q : SpaceTime d | q.2 < 0} = 0)} := by
-    intro ω hω
+      waitingTime α η N k ω < waitingTime α η N 1 ω + 2 * k * h)} ≤ᵐ[P] A0 ∪ Bad := by
+    filter_upwards [ae_atom_iff hμ hM hN, ae_no_negative hμ hM hN] with ω hgood hnegω
+    intro hω
     by_contra hcon
-    simp only [mem_union, not_or] at hcon
-    obtain ⟨⟨hA0, hBad⟩, hZω⟩ := hcon
-    obtain ⟨hgood, hnegω⟩ := not_not.1 hZω
+    obtain ⟨hA0, hBad⟩ := not_or.mp hcon
     set pts : ℕ → Set (SpaceTime d) := fun i => atoms (η N i ω) with hpts
     have hA0' : η N (0 + 1) ω (cube d L ×ˢ Iio T) ≠ 0 := hA0
     obtain ⟨p0, hp0B, hp0⟩ := (hgood Hh 0 _ hBH0).1 hA0'
@@ -891,26 +847,17 @@ private theorem prob_bad_le (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀ N, 0 < 
       rw [hi_def, Nat.floor_lt (div_nonneg hp2 hh.le), div_lt_iff₀ hh]
       push_cast
       linarith
-    have hi1 : (i : ℝ) * h ≤ p.2 := by
-      have := Nat.floor_le (div_nonneg hp2 hh.le)
-      rwa [le_div_iff₀ hh] at this
-    have hi2 : p.2 < (i : ℝ) * h + h := by
-      have := Nat.lt_floor_add_one (p.2 / h)
-      rw [div_lt_iff₀ hh] at this
-      linarith
+    have mem_cell {x w : ℝ} (hx : 0 ≤ x) (hw : 0 < w) :
+        x ∈ Ico (↑⌊x / w⌋₊ * w) ((↑⌊x / w⌋₊ + 1) * w) :=
+      ⟨(le_div_iff₀ hw).mp (Nat.floor_le (div_nonneg hx hw.le)),
+        (div_lt_iff₀ hw).mp (Nat.lt_floor_add_one _)⟩
+    have hi1 : (i : ℝ) * h ≤ p.2 := (mem_cell hp2 hh).1
     let m : Fin d → Fin M := fun l => ⟨⌊p.1 l / ρ⌋₊, by
       have hpl := hpc l (mem_univ l)
       rw [Nat.floor_lt (div_nonneg hpl.1 hρpos.le), div_lt_iff₀ hρpos, hMρ]
       exact hpl.2⟩
-    have hpm : p.1 ∈ box m := by
-      intro l _
-      have hpl := hpc l (mem_univ l)
-      have h1 := Nat.floor_le (div_nonneg hpl.1 hρpos.le)
-      have h2 := Nat.lt_floor_add_one (p.1 l / ρ)
-      rw [le_div_iff₀ hρpos] at h1
-      rw [div_lt_iff₀ hρpos] at h2
-      exact ⟨h1, h2⟩
-    have hpR0 : p ∈ R m i 0 := ⟨hpm, by push_cast; linarith, by push_cast; linarith⟩
+    have hpm : p.1 ∈ box m := fun l hl => mem_cell (hpc l hl).1 hρpos
+    have hpR0 : p ∈ R m i 0 := ⟨hpm, by simpa [hi_def, add_mul] using mem_cell hp2 hh⟩
     have hc0 : η N 1 ω (R m i 0) ≠ 0 :=
       ((pos_iff_ne_zero.2 hp).trans_le (measure_mono (Set.singleton_subset_iff.2 hpR0))).ne'
     have hRj : ∀ j, j < k → ∃ q ∈ pts (j + 1), q ∈ R m i j := by
@@ -941,12 +888,8 @@ private theorem prob_bad_le (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀ N, 0 < 
       (horizonIntensity d L (μ N (j + 1)) ((Hh + 1 : ℕ) : ℝ) (R m i j)).toReal =
         μ N (j + 1) * ρ ^ d * h := by
     intro m i j hi hj
-    have hi' : (i : ℝ) ≤ n + 1 := by exact_mod_cast (by omega : i ≤ n + 1)
-    have hj' : (j : ℝ) + 1 ≤ k := by exact_mod_cast hj
-    have e1 := mul_le_mul_of_nonneg_right hi' hh.le
-    have e2 := mul_le_mul_of_nonneg_right hj' hh.le
     exact horizonIntensity_box_toReal hN (hμ N (j + 1) (by omega)).le hM1 m (by positivity)
-      hh (by push_cast; nlinarith)
+      hh (hslot i j hi hj)
   have hterm : ∀ m, ∀ i ∈ Finset.range (n + 2), ∀ j ∈ Finset.Ico 1 k,
       P ({ω | η N 1 ω (R m i 0) ≠ 0} ∩ {ω | η N (j + 1) ω (R m i j) = 0}) ≤
         ENNReal.ofReal (μ N 1 * ρ ^ d * h * Real.exp (-(μ N (j + 1) * ρ ^ d * h))) := by
@@ -999,10 +942,8 @@ private theorem prob_bad_le (hd : 1 ≤ d) {α : ℕ → ℝ} (hα : ∀ N, 0 < 
   have hPA0 : P A0 = ENNReal.ofReal (Real.exp (-((N : ℝ) * μ N 1 * T))) := by
     rw [prob_void hμ hM hN le_rfl Hh ((measurableSet_cube L).prod measurableSet_Iio) hBH0,
       horizonIntensity_cube_Iio_toReal hd hN hμ1.le hTpos hTH]
-  calc _ ≤ P (A0 ∪ Bad ∪ _) := measure_mono hsub
-    _ ≤ P A0 + P Bad + _ :=
-      (measure_union_le _ _).trans (add_le_add_left (measure_union_le _ _) _)
-    _ = P A0 + P Bad := by rw [hZ, add_zero]
+  calc _ ≤ P (A0 ∪ Bad) := measure_mono_ae hsub
+    _ ≤ P A0 + P Bad := measure_union_le _ _
     _ ≤ _ := add_le_add (le_of_eq hPA0) hPBad
 
 /- Choice of the spatial grid: `M = ⌈D L / (a h)⌉` cells per side. -/

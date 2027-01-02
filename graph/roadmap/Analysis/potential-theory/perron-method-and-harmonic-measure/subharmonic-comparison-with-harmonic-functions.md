@@ -21,7 +21,7 @@ Let $\Omega\subseteq\mathbb R^n$ be bounded and open, with $n\ge 1$. Suppose tha
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UCSD lecture notes, June 9, 2003, §43.1, Definition 43.19, p. 910; Remark 43.20, p. 911; Corollaries 43.24 and 43.26, p. 913; §43.5, comparison preceding (43.44), p. 926.
+- Bruce K. Driver, *Analysis Tools with Applications*, UCSD lecture notes, June 9, 2003, §43.1, Definition 43.19, p. 910; Remark 43.20, p. 911; Corollaries 43.24 and 43.26, p. 913; §43.5, comparison preceding (43.44), p. 926.
 
 ## Related topics
 

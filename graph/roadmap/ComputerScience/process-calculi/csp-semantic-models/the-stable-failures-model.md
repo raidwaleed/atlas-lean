@@ -1,20 +1,27 @@
 # The stable failures model of CSP
 
-With $\Sigma^{*\checkmark} = \Sigma^* \cup \{ s ^\frown \langle \checkmark \rangle \mid s \in \Sigma^* \}$ and $\Sigma^{\checkmark} = \Sigma \cup \{\checkmark\}$, the *stable failures model* $\mathcal{F}$ consists of the pairs $(T, F)$ with $T \subseteq \Sigma^{*\checkmark}$ and $F \subseteq \Sigma^{*\checkmark} \times \mathcal{P}(\Sigma^{\checkmark})$ that satisfy:
+Let $\Sigma$ be any alphabet of ordinary events and $\checkmark$ a termination signal not in $\Sigma$. Put $E=\Sigma\cup\{\checkmark\}$. A word is *admissible* if it consists of a finite sequence of ordinary events, possibly empty, optionally followed by $\checkmark$. Denote the set of these words by $W=\Sigma^{*\checkmark}$ and write $s\langle a\rangle$ for the word obtained by appending $a$ to $s$.
 
-- T1: $T$ is nonempty and prefix closed;
-- T2: $(s, X) \in F$ implies $s \in T$;
-- F2: $(s, X) \in F$ and $Y \subseteq X$ imply $(s, Y) \in F$;
-- F3: $(s, X) \in F$ and $s ^\frown \langle a \rangle \notin T$ for every $a \in Y$ imply $(s, X \cup Y) \in F$;
-- F4: $s ^\frown \langle \checkmark \rangle \in T$ implies $(s, \Sigma) \in F$;
-- T3: $s ^\frown \langle \checkmark \rangle \in T$ implies $(s ^\frown \langle \checkmark \rangle, X) \in F$ for every $X \subseteq \Sigma^{\checkmark}$.
+The *stable failures model* $\mathcal F$ consists of pairs $(T,F)$ of a trace set $T\subseteq E^*$ and a failure relation $F\subseteq E^*\times\mathcal P(E)$ satisfying the conditions below. Here $s$ ranges over $E^*$ and $X,Y$ over subsets of $E$. Refusal sets need not be finite and may contain the termination signal.
 
-A process $P$ of a labelled transition system is represented in $\mathcal{F}$ by $(\mathrm{traces}(P), \mathrm{failures}(P))$, and the refinement order is $(T, F) \sqsubseteq_F (T', F')$ if and only if $T \supseteq T'$ and $F \supseteq F'$.
+- T1: $T$ is a nonempty, prefix-closed subset of $W$.
+- T2: If $(s,X)\in F$, then $s\in T$.
+- F2: If $(s,X)\in F$ and $Y\subseteq X$, then $(s,Y)\in F$.
+- F3: If $(s,X)\in F$ and $s\langle a\rangle\notin T$ for every $a\in Y$, then $(s,X\cup Y)\in F$.
+- F4: If $s\langle\checkmark\rangle\in T$, then $(s,\Sigma)\in F$.
+- T3: If $s\langle\checkmark\rangle\in T$, then $(s\langle\checkmark\rangle,X)\in F$ for every $X\subseteq E$.
 
-## Depends on
+See also the [stable failures denotation of a state](stable-failures-denotation-of-a-state.md).
 
-- [Traces, failures and divergences of a process](traces-failures-and-divergences-of-a-process.md)
-- [The traces model of CSP](the-traces-model.md)
+## Remarks
+
+The source's claims beyond the statement above.
+
+The refinement order is separate from the conditions on a pair. For $(T,F),(T',F')\in\mathcal F$, `Cslib.LTS.CSPStableFailures.le_iff` gives
+
+$$
+(T,F)\sqsubseteq_F(T',F')\quad\Longleftrightarrow\quad T'\subseteq T\ \land\ F'\subseteq F.
+$$
 
 ## Sources
 

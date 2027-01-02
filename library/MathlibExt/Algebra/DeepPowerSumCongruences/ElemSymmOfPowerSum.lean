@@ -48,6 +48,15 @@ theorem polyElemSymm_zero {A : Type*} [CommRing A] {P : A[X]} (hP : P.Monic) :
     polyElemSymm P 0 = 1 := by
   simp [polyElemSymm, hP.coeff_natDegree]
 
+/-- **Elementary symmetric functions vanish above the degree.** Let $P$ be a polynomial of degree
+$d$ over a commutative ring, with $d = 0$ for $P = 0$. Then $e_n(P) = 0$ for every $n > d$.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
+theorem polyElemSymm_of_natDegree_lt {A : Type*} [CommRing A] {P : A[X]} {n : ℕ}
+    (h : P.natDegree < n) : polyElemSymm P n = 0 := by
+  simp [polyElemSymm, Nat.not_le.mpr h]
+
 -- The list `[p_0, …, p_n]` of the first power sums of a polynomial, built by Newton's identities
 -- from the list for `n - 1`; `polyPowerSum` reads its last entry.
 noncomputable def polyPowerSumList {A : Type*} [CommRing A] (P : A[X]) : ℕ → List A
@@ -72,6 +81,16 @@ Congruences*, INTEGERS 24 (2024), Article A46, Sections 2.1 and 3.2 (Newton's id
 Macdonald I.2.11'). -/
 noncomputable def polyPowerSum {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) : A :=
   (polyPowerSumList P n).getD n 0
+
+/-- **The zeroth power sum of a polynomial is its degree.** For every polynomial $P$ over a
+commutative ring $A$, the power sum $p_0(P)$ equals the degree of $P$ as a natural number
+(taken to be $0$ for $P = 0$), viewed as an element of $A$.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2, Notation. -/
+theorem polyPowerSum_zero {A : Type*} [CommRing A] (P : A[X]) :
+    polyPowerSum P 0 = P.natDegree :=
+  rfl
 
 -- The list of power sums `[p_0, …, p_n]` has `n + 1` entries.
 theorem polyPowerSumList_length {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
@@ -120,6 +139,16 @@ theorem polyPowerSum_succ {A : Type*} [CommRing A] (P : A[X]) (n : ℕ) :
     polyPowerSumList_length P n, Nat.sub_self]
   refine congrArg _ (Finset.sum_congr rfl fun i _ => ?_)
   rw [polyPowerSumList_getD P n (n - i) (Nat.sub_le n i)]
+
+/-- **The first power sum is the first elementary symmetric function.** For every polynomial $P$
+over a commutative ring, $p_1(P) = e_1(P)$.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Section 3.2 (Newton's identities). -/
+theorem polyPowerSum_one {A : Type*} [CommRing A] (P : A[X]) :
+    polyPowerSum P 1 = polyElemSymm P 1 := by
+  rw [polyPowerSum_succ]
+  simp
 
 end
 

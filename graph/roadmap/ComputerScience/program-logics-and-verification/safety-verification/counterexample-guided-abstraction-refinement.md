@@ -4,7 +4,7 @@ Let $M$ be a finite Kripke structure, $h$ a surjection onto the states of an abs
 
 ## Proof depends on
 
-- [Existential abstraction preserves ACTL*](existential-abstraction-preserves-actl.md)
+- [ACTL* preservation under existential abstraction](existential-abstraction-preserves-actl.md)
 
 ## Sources
 

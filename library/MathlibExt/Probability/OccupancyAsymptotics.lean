@@ -58,20 +58,13 @@ lemma sum_choose_mul_choose_mul_eq_choose_mul_sum (a : ℕ) (f : ℕ → ℝ) (v
     (∑ i ∈ range (v + 1), (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = (v.choose a : ℝ) *
     ∑ i ∈ range (v - a + 1), ((v - a).choose i : ℝ) * f i := by
   by_cases le : a ≤ v
-  · rw [show v + 1 = a + (v - a + 1) by omega, sum_range_add]
-    have lo : (∑ i ∈ range a, (v.choose i : ℝ) * ((i.choose a : ℝ) * f (i - a))) = 0 := by
-      apply sum_eq_zero
-      intro i hi
-      rw [Nat.choose_eq_zero_of_lt (mem_range.mp hi)]
-      simp
-    rw [lo, zero_add, mul_sum]
+  · rw [show v + 1 = a + (v - a + 1) by omega, sum_range_add, sum_eq_zero fun i hi ↦ by
+      simp [Nat.choose_eq_zero_of_lt (mem_range.mp hi)], zero_add, mul_sum]
     apply sum_congr rfl
     intro i _
-    rw [Nat.add_sub_cancel_left]
     have e := Nat.choose_mul (n := v) (k := a + i) (s := a) (by omega)
-    rw [Nat.add_sub_cancel_left] at e
-    exact_mod_cast (show (v.choose (a + i) : ℝ) * ((a + i).choose a * f i) = (v.choose a : ℝ) *
-        ((v - a).choose i * f i) by rw [← mul_assoc, ← Nat.cast_mul, e, Nat.cast_mul, mul_assoc])
+    rw [Nat.add_sub_cancel_left] at e ⊢
+    rw [← mul_assoc, ← mul_assoc, ← Nat.cast_mul, e, Nat.cast_mul]
   · rw [Nat.choose_eq_zero_of_lt (by omega : v < a), Nat.cast_zero, zero_mul]
     apply sum_eq_zero
     intro i hi
@@ -85,23 +78,14 @@ $i - a$ is truncated subtraction.
 Source: derived here. -/
 lemma sum_choose_mul_binomInvCoeff (a v : ℕ) :
     (∑ i ∈ range (v + 1), (v.choose i : ℝ) * binomInvCoeff a i) = if v = a then 1 else 0 := by
-  rw [show (∑ i ∈ range (v + 1), (v.choose i : ℝ) * binomInvCoeff a i) = _ from
-    sum_choose_mul_choose_mul_eq_choose_mul_sum a (fun i ↦ (-1 : ℝ) ^ i) v]
-  have sum (k : ℕ) : (∑ i ∈ range (k + 1), (k.choose i : ℝ) * (-1 : ℝ) ^ i) = (1 +
-      (-1 : ℝ)) ^ k := by
-    rw [add_comm (1 : ℝ), add_pow]
-    apply sum_congr rfl
-    intro i _
-    simp
-    ring
-  rw [sum]
-  by_cases eq : v = a
-  · subst v
-    simp
-  · rw [ite_eq_right eq]
-    rcases lt_or_gt_of_ne eq with h | h
-    · simp [Nat.choose_eq_zero_of_lt h]
-    · simp [zero_pow (show v - a ≠ 0 by omega)]
+  refine (sum_choose_mul_choose_mul_eq_choose_mul_sum a (fun i ↦ (-1 : ℝ) ^ i) v).trans ?_
+  have h := congrArg (Int.cast : ℤ → ℝ) (Int.alternating_sum_range_choose (n := v - a))
+  push_cast at h
+  simp_rw [mul_comm _ ((-1 : ℝ) ^ _), h]
+  rcases lt_trichotomy v a with h | rfl | h
+  · simp [Nat.choose_eq_zero_of_lt h, h.ne]
+  · simp
+  · simp [Nat.sub_ne_zero_of_lt h, h.ne']
 
 /-- For natural numbers $a$ and $j$, $\bigl|\binom{j}{a}(-1)^{j-a}\bigr| \le 2^j$, where $j - a$ is
 truncated subtraction.
@@ -120,13 +104,8 @@ Source: derived here. -/
 lemma sum_choose_mul_binomInvCoeff_of_le (a x m : ℕ) (le : x ≤ m) :
     (∑ i ∈ range (m + 1), (x.choose i : ℝ) * binomInvCoeff a i) = if x = a then 1 else 0 := by
   rw [← sum_choose_mul_binomInvCoeff]
-  symm
-  apply sum_subset (range_mono (Nat.succ_le_succ le))
-  intro i _ hi
-  have h : x < i := by
-    rw [mem_range] at hi
-    omega
-  simp [Nat.choose_eq_zero_of_lt h]
+  exact eventually_constant_sum (fun i hi ↦ by simp [Nat.choose_eq_zero_of_lt hi])
+    (Nat.succ_le_succ le)
 
 /-- **Terms of the exponential series.** For a real number $x$ and a natural number $j$,
 `expTerm x j` is $x^j / j!$; by `NormedSpace.expSeries_div_hasSum_exp` these terms sum to $e^x$.
@@ -212,51 +191,29 @@ lemma tendsto_pow_mul_sub_div_pow {t : ℕ → ℕ} {c : ℝ}
     (ht : Tendsto (fun n ↦ centeredCoverTime n (t n)) atTop (𝓝 c)) (j : ℕ) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ j * (((n - j : ℕ) : ℝ) /
         n) ^ (t n)) atTop (𝓝 ((Real.exp (-c)) ^ j)) := by
-  let L (n : ℕ) := j * Real.log n + (t n : ℝ) * Real.log (1 - (j : ℝ) / n)
-  have main := ht.const_mul (-(j : ℝ))
-  have err := (time_small ht).const_mul (2 * (j : ℝ) ^ 2)
-  rw [mul_zero] at err
-  have lim : Tendsto L atTop (𝓝 (-(j : ℝ) * c)) := by
-    have lo := main.sub err
-    rw [sub_zero] at lo
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' lo main _ _ <;>
-      filter_upwards [eventually_gt_atTop (2 * j)] with n hn
-    all_goals have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-    all_goals have half : 2 * (j : ℝ) < n := by exact_mod_cast hn
-    all_goals
-      have den : 0 < 1 - (j : ℝ) / n := by
-        rw [sub_pos, div_lt_one p]
-        linarith [Nat.cast_nonneg (α := ℝ) j]
-    · have lo := Real.one_sub_inv_le_log_of_pos den
-      have b : -(j : ℝ) / n - 2 * (j : ℝ) ^ 2 / (n : ℝ) ^ 2 ≤ 1 - (1 - (j : ℝ) / n)⁻¹ := by
-        have q : 0 < (n : ℝ) - j := by
-          linarith [Nat.cast_nonneg (α := ℝ) j]
-        rw [show 1 - (j : ℝ) / n = ((n : ℝ) - j) / n by field_simp, inv_div]
-        field_simp
-        nlinarith only [mul_nonneg (sq_nonneg (j : ℝ)) (sub_nonneg.mpr half.le)]
-      change - (j : ℝ) * centeredCoverTime n (t n) - (2 * (j : ℝ) ^ 2) * ((t n : ℝ) / n ^ 2) ≤ L n
-      unfold centeredCoverTime L
-      linear_combination mul_le_mul_of_nonneg_left (b.trans lo) (Nat.cast_nonneg (α := ℝ) (t n))
-    · have z := Real.log_le_sub_one_of_pos den
-      change L n ≤ -(j : ℝ) * centeredCoverTime n (t n)
-      unfold L centeredCoverTime
-      linear_combination mul_le_mul_of_nonneg_left z (Nat.cast_nonneg (α := ℝ) (t n))
-  have v := Real.continuous_exp.continuousAt.tendsto.comp lim
-  have ex : Real.exp (-(j : ℝ) * c) = (Real.exp (-c)) ^ j := by
-    rw [← Real.exp_nat_mul]
-    congr 1
-    ring
-  rw [ex] at v
+  have lt {n : ℕ} (hn : j < n) : (j : ℝ) / n < 1 :=
+    (div_lt_one (Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn))).mpr (Nat.cast_lt.mpr hn)
+  have den := ((tendsto_const_div_atTop_nhds_zero_nat (j : ℝ)).const_sub 1).inv₀ (by norm_num)
+  have err := (time_small ht).mul (den.const_mul ((j : ℝ) ^ 2))
+  rw [zero_mul] at err
+  have rem : Tendsto (fun n : ℕ ↦ (t n : ℝ) * (j / n + Real.log (1 - j / n))) atTop (𝓝 0) := by
+    refine squeeze_zero_norm' ?_ err
+    filter_upwards [eventually_gt_atTop j] with n hn
+    have b := Real.abs_log_sub_add_sum_range_le ((abs_of_nonneg (by positivity)).trans_lt (lt hn)) 1
+    rw [sum_range_one, Nat.cast_zero, zero_add, zero_add, pow_one, div_one,
+      abs_of_nonneg (by positivity : 0 ≤ (j : ℝ) / n)] at b
+    rw [norm_mul, Real.norm_natCast, Real.norm_eq_abs]
+    exact (mul_le_mul_of_nonneg_left b (Nat.cast_nonneg (t n))).trans_eq (by ring)
+  have v := (Real.continuous_exp.tendsto _).comp ((ht.const_mul (-(j : ℝ))).add rem)
+  rw [add_zero, neg_mul_comm, Real.exp_nat_mul] at v
   apply v.congr'
   filter_upwards [eventually_gt_atTop j] with n hn
   have p : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt hn)
-  have pos : 0 < 1 - (j : ℝ) / n := by
-    rw [sub_pos, div_lt_one p]
-    exact_mod_cast hn
-  change Real.exp (L n) = _
-  unfold L
-  rw [Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log p, Real.exp_log pos,
-    Nat.cast_sub hn.le, sub_div, div_self p.ne']
+  rw [Nat.cast_sub hn.le, sub_div, div_self p.ne', ← Real.exp_log (sub_pos.mpr (lt hn)),
+    ← Real.exp_nat_mul, ← Real.exp_log (pow_pos p j), ← Real.exp_add, Real.log_pow]
+  simp only [Function.comp_apply, centeredCoverTime]
+  congr 1
+  ring
 
 /-- Let $c$ be a real number and $t : \mathbb{N} \to \mathbb{N}$ with $t(n)/n - \log n \to c$ as
 $n \to \infty$. Then for every natural number $j$,
@@ -285,18 +242,11 @@ lemma missingMoment_le_expTerm {n t j : ℕ} (hn : 0 < n) :
     missingMoment n t j ≤ expTerm (Real.exp (-centeredCoverTime n t)) j := by
   by_cases fit : j ≤ n
   · have p : 0 < (n : ℝ) := Nat.cast_pos.mpr hn
-    have one : ((n - j : ℕ) : ℝ) / n ≤ Real.exp (-(j : ℝ) / n) := by
-      apply le_trans _ (Real.add_one_le_exp _)
-      rw [Nat.cast_sub fit]
-      apply le_of_eq
-      field_simp
-      ring
-    have ch : (n.choose j : ℝ) ≤ (n : ℝ) ^ j / j.factorial := by
-      rw [le_div_iff₀ (by positivity), mul_comm, ← Nat.cast_mul,
-        ← Nat.descFactorial_eq_factorial_mul_choose]
-      exact_mod_cast Nat.descFactorial_le_pow ..
-    apply (mul_le_mul ch (pow_le_pow_left₀ (by positivity) one t) (by positivity)
-        (by positivity)).trans_eq
+    have one : ((n - j : ℕ) : ℝ) / n ≤ Real.exp (-(j / n)) := by
+      rw [Nat.cast_sub fit, sub_div, div_self p.ne']
+      exact Real.one_sub_le_exp_neg _
+    apply (mul_le_mul (Nat.choose_le_pow_div j n) (pow_le_pow_left₀ (by positivity) one t)
+        (by positivity) (by positivity)).trans_eq
     unfold expTerm
     rw [← Real.exp_nat_mul, ← Real.exp_nat_mul, ← show Real.exp (j * Real.log n) =
       (n : ℝ) ^ j by rw [Real.exp_nat_mul, Real.exp_log p], div_mul_eq_mul_div, ← Real.exp_add]
@@ -314,15 +264,8 @@ Source: derived here. -/
 lemma tendsto_div_zero_of_div_sqrt {k : ℕ → ℕ} {a : ℝ}
     (hk : Tendsto (fun n ↦ (k n : ℝ) / Real.sqrt n) atTop (𝓝 a)) :
     Tendsto (fun n ↦ (k n : ℝ) / n) atTop (𝓝 0) := by
-  have h := hk.mul (tendsto_inv_atTop_zero.comp
-    (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop))
-  rw [mul_zero] at h
-  apply h.congr
-  intro n
-  change _ / Real.sqrt n * (Real.sqrt n)⁻¹ = _
-  conv_rhs => rw [← Real.sq_sqrt (Nat.cast_nonneg n)]
-  simp only [div_eq_mul_inv, ← inv_pow]
-  ring
+  have h := hk.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
+  exact h.congr fun n ↦ by simp [div_div]
 
 /-- Let $k, l : \mathbb{N} \to \mathbb{N}$ with $k(n)/n \to 0$ and $l(n)/n \to 0$ as $n \to \infty$.
 Then $2 (k(n) + l(n)) < n$ for all sufficiently large $n$.
@@ -355,18 +298,10 @@ lemma weierstrass_product_bounds {ι : Type*} (s : Finset ι) (u : ι → ℝ)
     have ⟨xp, xl⟩ := h x (mem_insert_self ..)
     have sub (i) (hi : i ∈ s) := h i (mem_insert_of_mem hi)
     obtain ⟨vp, vl, err⟩ := ih sub
-    dsimp only at *
-    rw [sum_insert hx, prod_insert hx]
-    let v := 1 - ∏ i ∈ s, (1 - u i)
-    let S := ∑ i ∈ s, u i
-    change 0 ≤ v at vp
-    change v ≤ S at vl
-    change S - v ≤ S ^ 2 at err
-    rw [show 1 - (1 - u x) * (∏ i ∈ s, (1 - u i)) = u x + (1 - u x) * v by dsimp [v]; ring]
-    change _ ∧ _ ≤ u x + S ∧ _ ≤ (u x + S) ^ 2
-    have sp := vp.trans vl
-    refine ⟨add_nonneg xp (mul_nonneg (by linarith) vp), ?_, ?_⟩ <;> nlinarith only [vl, err,
-        mul_nonneg xp vp, mul_nonneg xp (sub_nonneg.mpr vl), sq_nonneg (u x), mul_nonneg xp sp]
+    simp only [sum_insert hx, prod_insert hx]
+    refine ⟨?_, ?_, ?_⟩ <;> nlinarith only [xp, vl, err, mul_nonneg xp vp,
+      mul_nonneg (sub_nonneg.mpr xl) vp, mul_nonneg xp (sub_nonneg.mpr vl), sq_nonneg (u x),
+      mul_nonneg xp (vp.trans vl)]
 
 /-- **A derivative of the exponential series.** For every real number $x$, the series
 $\sum_{j \ge 0} j\, x^j / j!$ converges to $x e^x$.
@@ -418,12 +353,8 @@ lemma eventually_norm_missingAtomTerm_le_expTerm {t : ℕ → ℕ} {c : ℝ}
   apply (mul_le_mul (missingMoment_le_expTerm np) (abs_binomInvCoeff_le ..) (abs_nonneg _)
     (by unfold expTerm; positivity)).trans
   unfold expTerm
-  rw [mul_pow, div_mul_eq_mul_div]
-  apply div_le_div_of_nonneg_right _ (by positivity)
-  rw [mul_comm]
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  apply pow_le_pow_left₀ (by positivity)
-  apply Real.exp_monotone
+  rw [mul_pow, div_mul_eq_mul_div, mul_comm]
+  gcongr
   linarith
 
 /-- **Limit of a quantity squeezed between exponentials.** Let $T(k)$ and $M(n, k)$ be real numbers

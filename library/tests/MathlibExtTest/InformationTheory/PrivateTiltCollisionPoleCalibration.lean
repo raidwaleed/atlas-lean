@@ -20,4 +20,18 @@ open MathlibExt.InformationTheory.PrivateTiltCollisionPoleCalibration
 
 example : meter (1/2) (1/2) 2 3 1 1=23/8 := by norm_num [meter]
 
+-- Five equally spaced doses at each label identify every parameter, whatever the start `a i` and
+-- the dose unit `r i`.
+example {I : Type*} [Fintype I] (o : I) (p P h H g G f F : I → ℝ)
+    (box : ∀ i, p i ∈ Set.Ioo (0 : ℝ) 1 ∧ P i ∈ Set.Ioo (0 : ℝ) 1)
+    (gain : ∀ i, 0 < h i ∧ 0 < H i ∧ 0 < g i ∧ 0 < G i)
+    (unit : (∑ i, p i) = 1 ∧ (∑ i, P i) = 1) (a r : I → ℝ) (start : ∀ i, 0 ≤ a i)
+    (pos : ∀ i, 0 < r i)
+    (obs : ∀ i, ∀ j : Fin 5, meter (∑ i, (p i) ^ 2) (p i) (h i) (g i) (f i) (a i + j * r i) =
+      meter (∑ i, (P i) ^ 2) (P i) (H i) (G i) (F i) (a i + j * r i)) :
+    p = P ∧ h = H ∧ g = G ∧ f = F :=
+  (recover_of_distinct_doses o p P h H g G f F box gain unit (fun i j ↦ a i + j * r i)
+    (fun i j k e ↦ Fin.ext (by exact_mod_cast mul_right_cancel₀ (pos i).ne' (add_left_cancel e)))
+    (fun i j ↦ add_nonneg (start i) (mul_nonneg (Nat.cast_nonneg _) (pos i).le))).mp obs
+
 end PrivateTiltCollisionPoleCalibrationTest

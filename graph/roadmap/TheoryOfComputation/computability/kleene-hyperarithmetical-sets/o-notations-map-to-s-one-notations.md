@@ -17,11 +17,11 @@ translate the subordinate notations.
 
 ## Proof depends on
 
-None.
+- [A computable map from Kleene notations to S-one notations under an s-m-n hypothesis](computable-map-from-kleene-to-s-one-notations.md), which gives the map once its hypothesis is established
 
 ## Expansion
 
-A good expansion states the map and its properties exactly and gives a proof, or brings the step in from a source read first-hand.
+The map is stated exactly and proved on the page listed under Proof depends on, under one hypothesis: the s-m-n property of Moschovakis's enumeration $e\mapsto\{e\}$, for every partial computable $F\colon\mathbb N^2\rightharpoonup\mathbb N$ a total computable $g$ with $\{g(c)\}(y)\simeq F(c,y)$. A good expansion gives this property of his enumeration a page; it is the remaining prerequisite.
 
 ## Sources
 

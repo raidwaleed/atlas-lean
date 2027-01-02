@@ -2,6 +2,10 @@
 
 Topology applied to data: nerves and the Čech and Vietoris–Rips complexes of a point cloud at every scale, persistence modules, barcodes, interleaving and matching distances with their stability theorems, zero-dimensional persistence, and Mapper; single-linkage clustering itself is in Computer Science's unsupervised learning.
 
+Mathematics Subject Classification (MSC2020): 55N31, 62R40.
+
+- [Persistent homology and topological data analysis: core results](persistent-homology-and-topological-core-results.md)
+- [Topological data analysis: core results](topological-data-analysis-core-results.md)
 - [Simplicial complexes from point clouds](simplicial-complexes-from-point-clouds/README.md)
 - [Persistence modules and barcodes](persistence-modules-and-barcodes/README.md)
 - [Persistent homology of simplicial filtrations](persistent-homology-of-simplicial-filtrations/README.md)

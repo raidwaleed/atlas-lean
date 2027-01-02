@@ -22,6 +22,7 @@ The source's claims beyond the statement above. The source observes that for eac
 ## Depends on
 
 - [Counter machines with terminal states](counter-machines-with-terminal-states.md)
+- [Configurations of a counter machine](configurations-of-a-counter-machine.md)
 
 ## Proof depends on
 

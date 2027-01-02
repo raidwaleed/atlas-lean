@@ -2,6 +2,9 @@
 
 Complex characters and representations used to study finite groups: class functions and orthogonality, irreducible character bases, character degrees and values, McKay conjecture, rational groups, permutation characters, blocks of defect zero, Frobenius group determinant, convolution on finite groups, and Burnside's p^a q^b theorem; general representation theory of algebras and Lie groups belongs to RepresentationTheory.
 
+Mathematics Subject Classification (MSC2020): 20C15.
+
+- [Characters of finite groups in characteristic zero: core results](characters-of-finite-groups-core-results.md)
 - [Blocks of defect zero](blocks-of-defect-zero/README.md)
 - [Brauer's splitting field theorem](brauer-s-splitting-field-theorem/README.md)
 - [Burnside's p^a q^b theorem](burnside-s-p-a-q-b-theorem/README.md)

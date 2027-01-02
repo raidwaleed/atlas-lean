@@ -9,21 +9,24 @@ Linear stability analysis of the stationary state of the mean-field system of Br
 - [Delayed mean-field Fokker–Planck system of Brunel's sparse excitatory–inhibitory network](brunel-network-mean-field-fokker-planck-system.md)
 - [Stationary states of Brunel's sparse excitatory–inhibitory network](brunel-network-stationary-states.md)
 - [Rescaled form of Brunel's mean-field system around a stationary state](brunel-network-rescaled-fokker-planck-system.md)
+- [Linearization of Brunel's mean-field system around a stationary state](brunel-network-linearization-around-a-stationary-state.md)
 
 ## Proof depends on
 
 - [Rescaled form of Brunel's mean-field system around a stationary state](brunel-network-rescaled-fokker-planck-system.md)
 - [Stationary states of Brunel's sparse excitatory–inhibitory network](brunel-network-stationary-states.md)
+- [Linearization of Brunel's mean-field system around a stationary state](brunel-network-linearization-around-a-stationary-state.md)
+- [Eigenmodes of the linearized Brunel system depend on the delay only through its Laplace transform](brunel-network-eigenmodes-and-the-delay-laplace-transform.md)
 
 ## Expansion
 
 The source locates the curves numerically and describes the states beyond them from numerical integration of the nonlinear system and from network simulations, so this node states what the source reports. A good expansion splits it into the following pages, each stated precisely and proved from the source's equations, and keeps the numerical findings as reported results:
 
-1. A definition page for the linearization of the rescaled system around $(Q_0, 0)$: the first-order system for $(Q_1, n_1)$ with operator $\mathcal{L}[Q] = \frac12 Q'' + (yQ)'$, source term $n_1(t - D)\big(G Q_0' + \frac{H}{2} Q_0''\big)$ and the linearized boundary conditions, as in Brunel 2000, Appendix A.3, Eqs. (37)–(39).
-2. A lemma on eigenmodes $Q_1 = e^{\lambda t} \hat Q_1(y, \lambda)$, $n_1 = e^{\lambda t}$ of that linear system: the ODE of Eq. (40), the particular solution of Eq. (42), the homogeneous solutions in terms of confluent hypergeometric functions of Eqs. (43)–(44) with the Wronskian of Eq. (45), and the integrability condition at $y \to -\infty$ (Appendix A.3). The boundary conditions printed after Eq. (40) repeat $y_\theta$ where the reset conditions at $y_r$ are meant and print $H e^{-\lambda \tau}$ where Eq. (39) gives $H e^{-\lambda D}$; an expansion should restate them from Eqs. (38)–(39).
-3. A theorem that eigenmodes exist exactly for the roots of the eigenvalue equation of Eq. (46), with its form on a Hopf line $\lambda = i\omega_c$ (Eq. (47)); the large-frequency asymptotics of Eqs. (48)–(51) behind the fast branch as a separate statement (Appendix A.3).
-4. The same eigenvalue theorem for independently distributed delays, where $e^{-\lambda D}$ in Eq. (46) becomes $\int P(D) e^{-\lambda D}\, dD$ (Appendix A.4, Sec. 5.2).
-5. The numerical phase diagrams (Sec. 5.1, Fig. 2; Sec. 5.2, Fig. 4; frequencies in Fig. 3) and the comparison with simulations for $C_E = 1000$, $J = 0.1$ mV, $D = 1.5$ ms (Sec. 6, Fig. 7), as reported results.
+Two of these pages are on the graph: the [linearization around $(Q_0, 0)$](brunel-network-linearization-around-a-stationary-state.md), stated for a single delay and for a delay law $\pi$ with bounded support (the source's Eqs. (37)–(39) and Appendix A.4 (not read; unverified)), and the [reduction of its eigenmodes](brunel-network-eigenmodes-and-the-delay-laplace-transform.md), in which the delay enters only through $\Pi(\lambda) = \int e^{-\lambda s}\, \pi(ds)$, so that the distributed-delay case is the single-delay eigenmode problem with $e^{-\lambda D}$ replaced by $\Pi(\lambda)$. Still to add:
+
+1. A lemma solving the [eigenmode problem](brunel-network-eigenmodes-and-the-delay-laplace-transform.md) for $Q_1 = e^{\lambda t} \hat Q_1(y, \lambda)$, $n_1 = e^{\lambda t}$ (the source's Eq. (40) (not read; unverified)): the particular solution of Eq. (42), the homogeneous solutions in terms of confluent hypergeometric functions of Eqs. (43)–(44) with the Wronskian of Eq. (45), and the integrability condition at $y \to -\infty$ (Appendix A.3) (not read; unverified). The boundary conditions printed after Eq. (40) repeat $y_\theta$ where the reset conditions at $y_r$ are meant and print $H e^{-\lambda \tau}$ where Eq. (39) gives $H e^{-\lambda D}$; the eigenmode page restates them from the linearization.
+2. A theorem that eigenmodes with $\operatorname{Re} \lambda \ge 0$, $\lambda \ne 0$, exist exactly for the roots of the eigenvalue equation of Eq. (46) in that region, with its form on a Hopf line $\lambda = i\omega_c$ (Eq. (47)); the large-frequency asymptotics of Eqs. (48)–(51) behind the fast branch as a separate statement (Appendix A.3) (not read; unverified). With the reduction above, the same theorem with $\Pi(\lambda)$ in place of $e^{-\lambda D}$ covers independently distributed delays (Appendix A.4, Sec. 5.2) (not read; unverified).
+3. The numerical phase diagrams (Sec. 5.1, Fig. 2; Sec. 5.2, Fig. 4; frequencies in Fig. 3) and the comparison with simulations for $C_E = 1000$, $J = 0.1$ mV, $D = 1.5$ ms (Sec. 6, Fig. 7) (not read; unverified), as reported results.
 
 ## Sources
 

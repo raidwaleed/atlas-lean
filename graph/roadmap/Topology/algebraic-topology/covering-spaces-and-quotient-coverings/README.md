@@ -1,5 +1,6 @@
 # Covering spaces and quotient coverings
 
+- [Covering map](covering-map.md)
 - [Is Covering Map](is-covering-map.md)
 - [Is Covering Map](is-covering-map-2.md)
 - [Prod Map](prod-map.md)
@@ -35,3 +36,22 @@
 - [The character of a double cover](character-of-a-double-cover.md)
 - [Connected double covers and nonzero characters](connected-double-covers-and-nonzero-characters.md)
 - [Sheets of a path-connected cover correspond to cosets of the image subgroup](number-of-sheets-equals-index-of-image-subgroup.md)
+- [Homology with coefficients in the fibres of a universal cover is the homology of the cover](local-coefficient-homology-of-a-universal-cover.md)
+
+## Lifting properties
+
+- [Path lifting for covering maps](path-lifting.md)
+- [Unique lifting property of covering maps](unique-lifting.md)
+- [A sufficient condition for a unique based lift](lifting-criterion.md)
+- [A covering space of a locally path-connected space is locally path-connected](covering-of-locally-path-connected-space.md)
+
+## Classification of covering spaces
+
+- [Isomorphism of covering spaces](covering-space-isomorphism.md)
+- [Every subgroup of the fundamental group is realized by a covering space](../../not-yet-classified/exists-covering-map-range-eq.md)
+- [Based path-connected covering spaces with the same subgroup are isomorphic](based-covering-isomorphism-criterion.md)
+- [The image subgroups over a fibre form a conjugacy class](../../not-yet-classified/basepoint-conjugacy/fiber-ranges-eq-conjugates.md)
+- [Classification of based path-connected covering spaces by subgroups](galois-correspondence-based-coverings.md)
+- [Classification of path-connected covering spaces by conjugacy classes of subgroups](galois-correspondence-unbased-coverings.md)
+- [A simply connected covering space covers every path-connected covering space](simply-connected-cover-covers-path-connected-covers.md)
+- [Uniqueness of the simply connected covering space](universal-cover-unique.md)

@@ -5951,10 +5951,9 @@ private lemma irr (b : Bool) (a : Item) (ok : valid b a) :
           ite_eq_right (Nat.succ_ne_zero m), Nat.add_sub_cancel]
       rwa [h] at e
   have card : Nat.card (K b) = p b := by rw [Nat.card_eq_fintype_card, ZMod.card]
-  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-      (by omega : 0 < g.natDegree),
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime,
     hdg, card]
-  constructor
+  refine ⟨by omega, ?_, ?_⟩
   · apply AdjoinRoot.mk_eq_zero.mp; change f (X ^ ((p b) ^ a.deg) - X) = 0
     rw [map_sub, map_pow]; change x ^ ((p b) ^ a.deg) - x = 0
     rw [← powL a.deg le_rfl, finish, readX]; exact sub_self _

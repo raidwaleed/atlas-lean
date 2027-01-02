@@ -20,6 +20,8 @@ If under the alternative the calls are independent with common success probabili
 
 **The source's claims beyond the statement above.** For a panel of $103$ variants per time point, Abbosh et al. (2017), section "ctDNA profiling in the metastatic setting", raise the detection thresholds and report a predicted false-positive rate of $0.0011$ per variant, which they convert into a $10.7\%$ risk of one false-positive variant and a $0.5\%$ risk of two at each time point.
 
+The same tail controls sensitivity in the other direction. A rule demanding $k$ positives has detection probability at most the expected number of positive assays divided by $k$ (Markov's inequality), so raising $k$ to buy specificity costs detection of the lowest-burden samples: with per-assay sensitivity above $99\%$ at variant allele fractions above $0.1\%$, the two-variant rule remains sensitive for samples carrying at least two trackable clonal variants above that allele fraction (both are detected with probability above $98\%$ by the union bound). This helps explain why clonal variants dominate panel design and subclonal clusters are tracked with several variants each.
+
 ## Sources
 
 - C. Abbosh, N. J. Birkbak, G. A. Wilson, M. Jamal-Hanjani, T. Constantin, R. Salari, J. Le Quesne, D. A. Moore, S. Veeriah, R. Rosenthal et al., "Phylogenetic ctDNA analysis depicts early-stage lung cancer evolution", Nature 545 (2017) 446-451, Methods, "Plasma SNV calling algorithm", Extended Data Fig. 1b, and the reported rates for the 103-assay panel, <https://doi.org/10.1038/nature22364> (PMC5812436).

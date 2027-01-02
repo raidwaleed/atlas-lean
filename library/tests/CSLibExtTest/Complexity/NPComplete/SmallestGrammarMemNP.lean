@@ -20,11 +20,7 @@ open MetaMathlibExt.Complexity.NPComplete.SmallestGrammar
 -- A two-letter definition and three references spell six letters at cost five.
 private def shared : Table := [[[0, 1], [0, 1], [0, 1]], [[0], [1]]]
 
-example : verify (bitEncode (([0, 1, 0, 1, 0, 1], 5) : SmallestGrammarInstance),
-    bitEncode shared) = true := by
-  simp only [verify, bitDecode_bitEncode, Option.elim_some]
-  decide
-
+example : check (([0, 1, 0, 1, 0, 1], 5), shared) = true := by decide
 example : check (([0, 1, 0, 1, 0, 1], 4), shared) = false := by decide
 
 -- A circular explanation and a missing referenced word both fail.
@@ -38,15 +34,14 @@ example : check (([1], 2), [[[], [1]], []]) = true := by decide
 
 /-- The verifier matches the noncanonical spelling of 2 from
 `CSLibExtTest.Complexity.NPComplete.AdditionChainSequenceMemNP` with a canonical certificate. -/
-example : verify (delimit (delimit [false]) ++ [true], bitEncode ([[[2]]] : Table)) = true := by
-  have h : bitDecode (α := SmallestGrammarInstance) (delimit (delimit [false]) ++ [true]) =
-      some ([2], 1) := rfl
-  simp only [verify, h, bitDecode_bitEncode, Option.elim_some]
-  decide
+example :
+    let x := delimit (delimit [false]) ++ [true]
+    let y := bitEncode ([[[2]]] : Table)
+    (bitDecode (delimit x ++ y)).elim false check = true := by decide
 
-example : verify (bitEncode (([], 0) : SmallestGrammarInstance), [true]) = false := by
-  have h : bitDecode (α := Table) [true] = none := rfl
-  simp [verify, h]
+example :
+    let x := bitEncode (([], 0) : SmallestGrammarInstance)
+    (bitDecode (delimit x ++ [true])).elim false check = false := by decide
 
 example : smallestGrammarDec ∈ Cslib.Complexity.NP := smallestGrammar_mem_NP
 

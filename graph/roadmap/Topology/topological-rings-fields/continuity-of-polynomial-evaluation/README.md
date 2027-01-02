@@ -12,4 +12,4 @@ A polynomial requires only finitely many additions and multiplications of consta
 
 ## In Mathlib
 
-- [Continuous evaluation in a family of variables over a commutative topological semiring](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/MvPolynomial.lean#L31 "MvPolynomial.continuous_eval")
+- [Continuous evaluation in a family of variables over a commutative topological semiring](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/MvPolynomial.lean#L31 "MvPolynomial.continuous_eval")

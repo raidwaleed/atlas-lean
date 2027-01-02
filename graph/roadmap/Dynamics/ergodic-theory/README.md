@@ -2,6 +2,9 @@
 
 Ergodic theory studies measure-preserving transformations and their statistical behaviour: ergodic averages, recurrence, mixing and the structure of measure-preserving actions.
 
+Mathematics Subject Classification (MSC2020): 28D05, 37A05.
+
+- [Measure-preserving transformations: core results](measure-preserving-transformations-core-results.md)
 - [Empirical measures of orbit segments](empirical-measures-of-orbit-segments/README.md)
 - [Ergodic transformations](ergodic-transformations/README.md)
 - [Ergodicity of circle maps](ergodicity-of-circle-maps/README.md)
@@ -30,4 +33,5 @@ Ergodic theory studies measure-preserving transformations and their statistical 
 - [Ergodicity and the invariant σ-algebra](ergodic-structure/README.md)
 - [Smooth Borel model of a transformation](smooth-borel-model-of-a-transformation.md)
 - [Smooth torus realization with a full-support invariant measure](smooth-torus-realization-with-full-support.md)
+- [Group actions, nonsingular maps and ties with other fields](group-actions-and-connections/README.md)
 - [Positive-density realization by a torus homeomorphism](positive-density-realization-by-a-torus-homeomorphism.md)

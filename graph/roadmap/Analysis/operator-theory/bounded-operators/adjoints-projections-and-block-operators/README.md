@@ -2,6 +2,9 @@
 
 Adjoints of bounded operators between Hilbert spaces and their restrictions to invariant subspaces, orthogonal projections and their products, continuous families of projections, direct sums, inflations and block decompositions of operators, and matrix entries in orthonormal bases.
 
+Mathematics Subject Classification (MSC2020): 47A05.
+
+- [Closed range, one-sided invertibility and adjoints of densely defined operators: core results](closed-range-one-sided-core-results.md)
 - [Direct sums of operators](direct-sums-of-operators/README.md)
 - [Operators on Hilbert tensor products](operators-on-hilbert-tensor-products/README.md)
 - [Matrix entries of a linear operator in an orthonormal basis](orthonormal-basis-matrix-entries.md)

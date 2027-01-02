@@ -40,7 +40,9 @@ See also the Hugging Face dataset openbmb/MA-ProofBench. Changes made: converted
 onto it and placed the declarations in namespace
 `MathlibExt.Analysis.Calculus.MidpointConvexContinuousConvexWanted`; replaced `import Mathlib`
 by `public import Mathlib` under the module system.
-This move supplies a proof and narrows the imports to the modules used.
+This move supplies a proof and narrows the imports to the modules used. It also deletes the
+hypothesis `a < b`, which the proof does not need: the benchmark statement is the special case of
+a nonempty interval.
 -/
 module
 
@@ -63,10 +65,11 @@ open Set
 
 namespace MathlibExt.Analysis.Calculus.MidpointConvexContinuousConvexWanted
 
-/-- **Continuous midpoint-convex functions are convex.** Let $a < b$ be real numbers and let
+/-- **Continuous midpoint-convex functions are convex.** Let $a, b$ be real numbers and let
 $\varphi : \mathbb{R} \to \mathbb{R}$ be continuous on $(a, b)$ and satisfy
 $\varphi\bigl(\frac{x+y}{2}\bigr) \le \frac{\varphi(x) + \varphi(y)}{2}$ for all $x, y \in (a, b)$.
-Then $\varphi$ is convex on $(a, b)$.
+Then $\varphi$ is convex on $(a, b)$. No order between $a$ and $b$ is assumed; the benchmark
+statement, with $a < b$, is the special case of a nonempty interval.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level I (Real functions; Functions of
 one variable), `benchmark/level1/ma_proofbench_l1_61.lean` at openbmb/ma-proofbench@31bab4c.

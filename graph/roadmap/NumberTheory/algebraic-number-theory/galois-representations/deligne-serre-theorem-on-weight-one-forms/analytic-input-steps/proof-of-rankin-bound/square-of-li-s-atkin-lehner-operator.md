@@ -20,18 +20,6 @@ $$
 
 The character value is taken modulo $M$, not modulo $N$.
 
-## Depends on
-
-- [Cusp forms of type $(k,\varepsilon)$ on $\Gamma_0(N)$](type-submodule.md)
-- [Atkin–Lehner data](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/atkin-lehner-involutions/atkin-lehner-datum.md)
-- [Atkin–Lehner slash operator](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/atkin-lehner-involutions/al-slash.md)
-
-## Proof depends on
-
-- [The transformation law for cusp forms of type $(k,\varepsilon)$](mem-type-submodule.md)
-- [Determinant of an Atkin–Lehner matrix](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/atkin-lehner-involutions/det-mat.md)
-- [Slash action of a positive scalar matrix](../../../../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/the-fricke-involution-on-modular-forms-of-level/slash-scalar-nat-cast.md)
-
 ## Sources
 
 - W. Stein, *Newforms and Euler Products*, Math 252 lecture notes, 10 November 2003, §11.1, p. 94 (slash normalization)

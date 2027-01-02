@@ -4,6 +4,7 @@ Infinite Galois extensions with the Krull topology and the correspondence with c
 
 - [Absolute Galois Group Map](absolute-galois-group-map/README.md)
 - [Infinite Galois theory](infinite-galois-theory/README.md)
+- [The image of restriction between absolute Galois groups](image-of-restriction-between-absolute-galois-groups.md)
 - [Elements fixed by the full Galois group](elements-fixed-by-the-full-galois-group.md)
 - [The closure of a Galois subgroup is the fixing group of its fixed field](topological-closure-eq-fixing-subgroup-f.md)
 - [The fixed field of an automorphism of an algebraically closed field with finite orbits](fixed-field-of-an-automorphism-with-finite-orbits.md)

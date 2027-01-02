@@ -126,7 +126,7 @@ private lemma productAlg {F : Type*} [Field F] (ps : Fin 4 → F[X]) (h : Pairwi
         Ideal.prod_eq_iInf_of_pairwise_isCoprime (s := Finset.univ) (J := I) (fun i _ j _ h =>
         cop h)
   let φ := (Ideal.quotEquivOfEq e).trans (Ideal.quotientInfRingEquivPiQuotient I cop)
-  refine ⟨{ φ with commutes' := fun a => ?_ }⟩
+  refine ⟨(AlgEquiv.ofRingEquiv φ (fun a => ?_))⟩
   ext i; rfl
 private noncomputable def factors (v : Bool) : Fin 4 → K[X] := if v then
   ![X^2-C 2,X^2+C 2,X^2+C 2*X+C 2,X^2-C 2*X+C 2] else ![X-1,X+1,X^2+1,X^4+1]

@@ -23,7 +23,7 @@ The map $X_t \mapsto e^{i t \cdot}$ extends to an isometric isomorphism between 
 
 ## Depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 - [Multivariate cross-spectral density matrix and complex coherency](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/multivariate-cross-spectral-density-matrix.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [A norm-preserving semilinear map](../../../../Analysis/banach-spaces/normed-spaces/linear-isometries-of-normed-spaces/a-norm-preserving-semilinear-map.md)
@@ -31,7 +31,7 @@ The map $X_t \mapsto e^{i t \cdot}$ extends to an isometric isomorphism between 
 
 ## Proof depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 - [Multivariate cross-spectral density matrix and complex coherency](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/multivariate-cross-spectral-density-matrix.md)
 - [Isometric extension along maps with dense range](isometric-extension-along-maps-with-dense-range.md)
 - [Inner product of two indicators in $L^2$](inner-product-of-two-indicators-in-l2.md)

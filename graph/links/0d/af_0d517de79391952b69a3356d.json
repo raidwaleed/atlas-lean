@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/hashing/open-addressing-without-reordering/oa-insertion-algorithm.md"}], "id": "af_0d517de79391952b69a3356d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.OpenAddressing.WithoutReordering.InsertionAlgorithm"}}]}

@@ -14,7 +14,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 open Matrix MathlibExt.Analysis.InnerProductSpace.NumericalRadius Matrix.Aluthge
-open scoped Matrix.Norms.L2Operator MatrixOrder
+open scoped ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace AluthgeNumericalRadiusTest
 

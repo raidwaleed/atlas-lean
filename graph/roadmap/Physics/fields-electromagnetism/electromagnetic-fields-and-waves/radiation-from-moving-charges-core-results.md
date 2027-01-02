@@ -21,7 +21,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Frank–Tamm formula for Cherenkov radiation
 4. Dyadic Green's function of free space
 5. Stratton–Chu representation of a radiating electromagnetic field
-6. Far-field pattern of a radiating solution and its uniqueness by Rellich's lemma
+6. Rellich's lemma: the far-field pattern determines a radiating solution in a connected exterior domain uniquely
 7. Limiting absorption principle for the time-harmonic Maxwell equations
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:

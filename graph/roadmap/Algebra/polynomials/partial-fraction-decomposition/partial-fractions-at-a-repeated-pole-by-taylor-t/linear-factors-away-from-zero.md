@@ -22,7 +22,7 @@ Each $s_i$ represents the first $m_0$ coefficients of $1/(t-a_i)^{m_i}$. Truncat
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Polynomial fractions with regular denominators](../../../../FieldTheory/transcendental-extensions/rational-functions-over-a-commutative-ring/total-fractions.md), here over a field, for $N/D$.
-- [Binomial coefficients by recursion](../../../zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/binomial-coefficient-recursion.md)
+- [Binomial coefficients by recursion](../../../../Combinatorics/binomial-coefficients/binomial-coefficients-and-pascal-s-identity/binomial-coefficient-recursion.md)
 
 ## Proof depends on
 

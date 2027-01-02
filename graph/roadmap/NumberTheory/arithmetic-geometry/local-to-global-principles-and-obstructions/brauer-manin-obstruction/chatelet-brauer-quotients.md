@@ -26,8 +26,7 @@ $T$ to the class of the same $T$ in $V_L/W_L$.
 
 ## Expansion
 
-- The smooth projective conic bundle model with singular geometric fibres indexed by $D$.
-- The Galois action on the geometric Picard group of this model in a basis of a section, a fibre and one component above each point of $D$.
+- The Galois action on the geometric Picard group of the conic bundle model in a basis of a section, a fibre and one component above each point of $D$.
 - The first cohomology of this Picard lattice with its restriction maps.
 - Compatibility of the Hochschild–Serre edge map with finite extension of the ground field.
 
@@ -39,6 +38,7 @@ $T$ to the class of the same $T$ in $V_L/W_L$.
 
 ## Proof depends on
 
+- [Conic bundle model of a Châtelet surface](conic-bundle-model-of-a-chatelet-surface.md)
 - [Unramified Brauer group and birational invariance](../hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
 - [Hochschild–Serre algebraic Brauer isomorphism](../hasse-principle-and-brauer-groups/hochschild-serre-algebraic-brauer-isomorphism.md)
 - [Shapiro's lemma for profinite groups](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/shapiro-s-lemma.md)

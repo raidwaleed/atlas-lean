@@ -8,19 +8,9 @@ $$
 
 Here $W^*W=WW^*=I_H$, where $*$ denotes the adjoint and $I_H$ the identity on $H$. No invertibility of $Z$ is required.
 
-## Depends on
+## Proof sketch
 
-- [Linear map](../../../../../Algebra/modules/linear-map.md)
-- [Adjoint of a bounded operator between Hilbert spaces](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
-- [Positive operator on a real or complex inner product space](../../../../../Analysis/operator-theory/bounded-operators/positive-operator-hilbert.md)
-
-## Proof depends on
-
-- [Existence of an orthonormal basis in finite dimension](../../../../../Analysis/hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md)
-- [Matrix entries in an orthonormal basis](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/orthonormal-basis-matrix-entries.md)
-- [Polar decomposition of a complex square matrix](exists-unitary-group-pos-semidef.md): the matrix of $Z^*$.
-- [Positivity in an orthonormal basis](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/pos-semidef-to-matrix-iff.md): positivity of $P$.
-- [Adjoint of a composition of bounded operators](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/adjoint-comp.md): order of the factors.
+Apply the [polar decomposition of a complex square matrix](exists-unitary-group-pos-semidef.md) to the matrix of $Z^*$. [Positivity in an orthonormal basis](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/pos-semidef-to-matrix-iff.md) gives the positivity of $P$, and the [adjoint of a composition](../../../../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/adjoint-comp.md) the order of the factors.
 
 ## Sources
 

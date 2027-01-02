@@ -6,7 +6,7 @@ $$
 \lambda_2(M) \le \frac{\lambda}{1 - \lambda}.
 $$
 
-Consequently, if the links of all $(d-2)$-faces have second eigenvalue at most $\lambda_{d-2}$ and all intermediate links are connected, then by induction downward every link of an $i$-face has second eigenvalue at most $\lambda_i$, where $\lambda_{i-1} = \lambda_i / (1 - \lambda_i)$. In particular, $\lambda_{d-2} \le \lambda/(1 + (d-1)\lambda)$ implies that $X$ is a one-sided $\lambda$-local spectral expander.
+Consequently, if the links of all $(d-2)$-faces have second eigenvalue at most $\lambda_{d-2}$ and all intermediate links are connected, then by induction downward, for every $-1 \le i \le d-2$ with $(d-2-i)\,\lambda_{d-2} < 1$, every link of an $i$-face has second eigenvalue at most $\lambda_i$, where $\lambda_i = \lambda_{i+1}/(1 - \lambda_{i+1})$ for $i < d-2$, that is, $\lambda_i = \lambda_{d-2}/(1 - (d-2-i)\,\lambda_{d-2})$. This covers every $i$ when $\lambda_{d-2} < 1/(d-1)$. In particular, for $0 \le \lambda < 1$, $\lambda_{d-2} \le \lambda/(1 + (d-1)\lambda)$ implies that $X$ is a one-sided $\lambda$-local spectral expander.
 
 ## Proof sketch
 

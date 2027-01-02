@@ -9,6 +9,9 @@ The source's claims beyond the statement above. Let $F$ be non-archimedean. When
 ## Depends on
 
 - [Witt towers of enhanced oscillator representations form an abelian group](anisotropic-representatives-and-inverses-in-enhanced-witt-towers.md)
+- [The inverse limit of the groups of Witt towers](inverse-limit-of-the-groups-of-witt-towers.md)
+- [The Kudla homomorphism](kudla-homomorphism.md)
+- [The kernel of the Kudla homomorphism has order two](kernel-of-the-kudla-homomorphism.md), for the nonzero element of the kernel
 
 ## Proof depends on
 
@@ -16,7 +19,10 @@ None (definition).
 
 ## Expansion
 
-A good expansion adds, as separate pages, the direct prerequisites of $t^\circ_U$: the inverse limit $W_\infty$ of the groups $W_U$ with its natural maps to each $W_U$; the Kudla homomorphism $\xi_\infty$; and the statement that $\ker \xi_\infty$ has order $2$ for non-archimedean $F$ and for real or complex symmetric bilinear spaces.
+For non-archimedean $F$ the direct prerequisites of $t^\circ_U$ have pages, listed above: the inverse limit $W_\infty$ with its natural maps to each $W_U$, the Kudla homomorphism $\xi_\infty$, and the statement of the source that its kernel has order $2$. What is left:
+
+- the expansion of the page on the kernel, with the group $K$ of the source and the comparison of the source's homomorphism with the one defined on the page on the Kudla homomorphism;
+- the same three definitions and statements for real and complex symmetric bilinear spaces $U$. The pages listed above do not cover archimedean $F$.
 
 ## Sources
 

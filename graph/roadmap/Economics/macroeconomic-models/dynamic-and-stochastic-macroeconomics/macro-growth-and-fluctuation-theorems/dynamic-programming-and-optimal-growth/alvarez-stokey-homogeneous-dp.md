@@ -12,6 +12,8 @@ Let $\mathcal{H}$ be the space of continuous functions $v:X\to\mathbb{R}$ homoge
 
 **Theorem (Alvarez and Stokey 1998).** $T$ maps $\mathcal{H}$ into itself and is a contraction of modulus $\beta\gamma^\theta$. Its unique fixed point $v^*$ equals the supremum function of the sequence problem, plans attaining the maximum in the Bellman equation at every date are optimal, and $T^mv\to v^*$ in $\|\cdot\|$ for every $v\in\mathcal{H}$.
 
+For $X=\{0\}$ there is no unit sphere, but the statements hold trivially with the norm $0$: homogeneity gives $F(0,0)=0$ and $\mathcal{H}=\{0\}$, and the only feasible plan, which stays at $0$, is optimal.
+
 ## Depends on
 
 - [Reduced-form dynamic optimization model](reduced-form-dynamic-optimization-model.md)

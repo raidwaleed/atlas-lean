@@ -15,7 +15,7 @@ The key structural facts are, for every list $P$ of pairs and every integer $k$:
 1. (Safe reduction) If some tree-child cherry picking sequence for $\mathcal T$ begins with $P$, $\{x,y\}$ is a trivial cherry of $\mathcal T/P$ and $y$ is not forbidden after $P$, then some tree-child cherry picking sequence for $\mathcal T$ begins with $P$ followed by $(x,y)$ and has weight at most that of every tree-child cherry picking sequence for $\mathcal T$ that begins with $P$ (Proposition 8 and Section 3.1).
 2. (Kernel for branching) If some tree-child cherry picking sequence for $\mathcal T$ that begins with $P$ has weight at most $k$, and $\mathcal T/P$ has no trivial cherries, then $\mathcal T/P$ has at most $4k$ distinct cherries (Proposition 9).
 
-## Expansion
+## Proof sketch
 
 The algorithm applies trivial-cherry reductions until none remain. It then branches on every ordered pair $(x,y)$ from the at most $4k$ cherries, giving at most $8k$ children. Each branching step on a non-trivial cherry increases the weight, so the search tree has depth at most $k$ and at most $(8k)^k$ leaves. Each node of the search tree costs $O(nt\log t)$ with suitable cherry bookkeeping. Unlike earlier exact methods, which handled only two trees or bounded $t$, the parameter here is the reticulation number alone; the number of trees enters polynomially. With pruning of dominated pairs and parallel search, instances with up to 100 input trees can be solved on a desktop machine.
 

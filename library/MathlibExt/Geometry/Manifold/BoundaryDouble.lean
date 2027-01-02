@@ -124,16 +124,16 @@ theorem isOpen_iff {s : Set (BoundaryDouble I M)} :
 /-- For every charted space `M`, the inclusion of `M` into its double as the first copy is
 continuous. -/
 theorem continuous_inl : Continuous (inl I : M → BoundaryDouble I M) :=
-  continuous_def.mpr fun _ hs ↦ (isOpen_iff.mp hs).1
+  continuous_quot_mk.comp _root_.continuous_inl
 
 /-- For every charted space `M`, the inclusion of `M` into its double as the second copy is
 continuous. -/
 theorem continuous_inr : Continuous (inr I : M → BoundaryDouble I M) :=
-  continuous_def.mpr fun _ hs ↦ (isOpen_iff.mp hs).2
+  continuous_quot_mk.comp _root_.continuous_inr
 
 /-- For every charted space `M`, the fold map from the double of `M` to `M` is continuous. -/
 theorem continuous_fold : Continuous (fold : BoundaryDouble I M → M) :=
-  continuous_def.mpr fun _ hs ↦ isOpen_iff.mpr ⟨hs, hs⟩
+  continuous_quot_lift _ (continuous_id.sumElim continuous_id)
 
 /-- The inclusion of `M` into its double as the first copy is a topological embedding. -/
 theorem isEmbedding_inl : IsEmbedding (inl I : M → BoundaryDouble I M) :=

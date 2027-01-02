@@ -48,10 +48,9 @@ example :
         exact (by decide +kernel : ∀ x : ZMod 2, x ^ 3 + x + 1 ≠ 0) x
     · change Irreducible (factors 3)
       have h : (factors 3).natDegree = 4 := degrees 3
-      apply (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [h]; decide)).mpr
+      apply Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
       rw [h, Nat.card_zmod]
-      constructor
+      refine ⟨by decide, ?_, ?_⟩
       · use X ^ 12 + X ^ 9 + X ^ 8 + X ^ 6 + X ^ 4 + X ^ 3 + X ^ 2 + X
         change X ^ 16 - X = (X ^ 4 + X + 1) * _
         linear_combination ((-1) * X ^ 1 + (-1) * X ^ 2 + (-1) * X ^ 3 + (-1) * X ^ 4 + (-1) * X

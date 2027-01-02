@@ -28,6 +28,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Algebra.Order.BigOperators.ProdDivSubOne
 import MathlibExt.Data.Int.CardIntervalMod
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # No covering system of divisor form for a non-intersecting integer

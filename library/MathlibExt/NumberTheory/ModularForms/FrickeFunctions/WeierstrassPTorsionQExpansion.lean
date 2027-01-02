@@ -71,14 +71,14 @@ private lemma qN_ne_zero (N : ℕ) (τ : ℂ) : qN N τ ≠ 0 := Complex.exp_ne_
 
 private lemma qN_pow_self {N : ℕ} (hN : N ≠ 0) (τ : ℂ) : qN N τ ^ N = cexp (2 * π * I * τ) := by
   have : (N : ℂ) ≠ 0 := by exact_mod_cast hN
-  rw [qN, ← Complex.exp_nat_mul]
+  rw [qN, ← Complex.exp_natCast_mul]
   congr 1
   field_simp
 
 private lemma cexp_two_pi_I_mul_torsionPt {N : ℕ} (hN : N ≠ 0) (a₁ a₂ : ℕ) (τ : ℂ) :
     cexp (2 * π * I * ((a₁ * τ + a₂) / N)) = zetaN N ^ a₂ * qN N τ ^ a₁ := by
   have : (N : ℂ) ≠ 0 := by exact_mod_cast hN
-  rw [zetaN, qN, ← Complex.exp_nat_mul, ← Complex.exp_nat_mul, ← Complex.exp_add]
+  rw [zetaN, qN, ← Complex.exp_natCast_mul, ← Complex.exp_natCast_mul, ← Complex.exp_add]
   congr 1
   field_simp
   ring
@@ -499,7 +499,7 @@ private theorem qExpansion_wpNorm_coeff {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (
     rw [← wpNorm_eq ha₁ ha₂ h0] at h
     refine h.congr_fun fun m ↦ ?_
     simp only [smul_eq_mul, Function.Periodic.qParam, qN, Complex.ofReal_natCast]
-  exact (qExpansion_coeff_unique f' hN hfan hf n).symm
+  exact (qExpansion_coeff_unique (f := f') hN hfan hf n).symm
 
 private theorem qExpansion_wpNorm_coeff_mem_kN {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) (n : ℕ) :

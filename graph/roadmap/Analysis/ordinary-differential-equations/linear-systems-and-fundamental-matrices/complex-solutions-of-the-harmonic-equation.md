@@ -21,7 +21,7 @@ In particular, for $k\ne0$ the functions $e^{ikx}$ and $e^{-ikx}$ are linearly i
 
 - [Complex derivative of sine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-sine.md) and [of cosine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/complex-derivative-of-cosine.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md), for $x\mapsto e^{ikx}$ and the other compositions
-- [Zero derivative within a closed interval gives a constant function](eq-of-has-deriv-within-at-zero.md), applied to the real and the imaginary part
+- [A function with zero derivative within a closed interval is constant on that interval](eq-of-has-deriv-within-at-zero.md), applied to the real and the imaginary part
 - [Sum of squares of complex sine and cosine](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/identities-for-complex-sine-and-cosine/sum-of-squares-of-complex-sine-and-cosine.md), for the uniqueness of $A$ and $B$
 
 ## Expansion

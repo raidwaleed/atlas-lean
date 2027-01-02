@@ -289,7 +289,7 @@ example (φ : ℝ) : (M₀.IsEvolutionarilyStable φ ↔ φ = 1 / 5) ∧ (M₀.I
     assumptions (by
       refine ContDiffOn.div (by fun_prop) (by fun_prop) fun z hz => ?_
       exact (pow_pos (by linarith [mem_Ici.mp hz] : (0 : ℝ) < 1 + z) 2).ne')
-    ⟨1, by norm_num, by norm_num [M₀]⟩ (by
+    (by
       refine ContDiffOn.div (by fun_prop) (by fun_prop) fun z hz => ?_
       exact (by linarith [mem_Ici.mp hz] : (0 : ℝ) < 1 + z).ne')
     (by norm_num [M₀]) (by norm_num [M₀]) low_roots

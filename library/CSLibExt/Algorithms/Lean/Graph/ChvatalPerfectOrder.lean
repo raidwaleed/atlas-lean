@@ -272,7 +272,7 @@ private lemma climb_full {G : SimpleGraph V} [DecidableRel G.Adj] {r : V → ℕ
       · exact Nat.le_trans (Nat.le_succ _) (floor _ xm)
     have step :=  ih (insert_subset_iff.mpr ⟨us, sub⟩) (insert_clique cl adj) floor' (Nat.le_trans
       (Nat.le_succ _) bound)
-    change (climb G S f (k + 1) K).card = _; rw [climb]; split
+    change (climb G S f (k + 1) K).card = _; rw [climb]; dsimp only; split
     · change (climb G S f k (insert u K)).card = _; rw [step, card_insert_of_notMem out]; omega
     · rename_i no; exact (no rich).elim
 

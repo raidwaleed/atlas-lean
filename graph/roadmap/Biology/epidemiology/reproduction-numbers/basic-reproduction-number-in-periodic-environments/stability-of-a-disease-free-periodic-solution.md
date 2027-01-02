@@ -18,7 +18,7 @@ If $\mathcal R_0 < 1$, then the disease-free periodic solution is asymptotically
 ## Depends on
 
 - [Next-generation operator and reproduction number in a periodic environment](next-generation-operator-in-a-periodic-environment.md)
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Monodromy matrix of a periodic linear system](../../../../Analysis/ordinary-differential-equations/periodic-linear-systems-and-floquet-theory/monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
 
 ## Proof depends on
 

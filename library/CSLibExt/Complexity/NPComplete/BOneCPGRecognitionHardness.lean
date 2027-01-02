@@ -24,7 +24,8 @@ import CSLibExt.Computability.Complexity.SatVerifierTM
 # SAT reduces to B₁-CPG GRAPH RECOGNITION
 
 This module proves `satDec_polyManyOneRed_bOneCPGRecognition`: SAT has a polynomial-time many-one
-reduction to B₁-CPG GRAPH RECOGNITION. The reduction is derived here.
+reduction to B₁-CPG GRAPH RECOGNITION. The result is due to Champseix, Galby, Munaro and Ries
+(2021), Theorem 9, credited at the end of this file.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.BOneCPGRecognition

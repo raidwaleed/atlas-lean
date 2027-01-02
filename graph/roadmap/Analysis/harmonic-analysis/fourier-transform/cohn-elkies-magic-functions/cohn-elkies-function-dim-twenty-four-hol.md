@@ -2,9 +2,19 @@
 
 This settles [A Cohn–Elkies function in dimension 24](cohn-elkies-function-dim-twenty-four.md) in the affirmative: its statement holds.
 
-Cohn, Kumar, Miller, Radchenko and Viazovska constructed the analogous radial
-Schwartz function on $\mathbb{R}^{24}$ with $f(0) = \hat f(0) = 1$, $f(x) \le 0$ for $|x| \ge 2$ and $\hat f \ge 0$, proving
-that the Leech lattice gives the densest sphere packing in dimension 24.
+There is a radial real Schwartz function $f$ on $\mathbb{R}^{24}$ with $f(0) = \hat f(0) = 1$, $f(x) \le 0$ for every $x$
+with $|x| \ge 2$, and $\hat f(\xi)$ real and nonnegative for every $\xi$, where
+$\hat f(\xi) = \int f(x) e^{-2\pi i\langle x, \xi\rangle}\,dx$. Cohn, Kumar, Miller, Radchenko and Viazovska constructed
+such a function, the auxiliary function that the Cohn–Elkies linear programming bound needs in dimension 24 for the
+radius $2$. The result is only that such a function exists: neither that bound, nor the density of the Leech lattice
+packing, nor its optimality is part of it.
+
+## Remarks
+
+The source's claims beyond the statement above. With this function Cohn, Kumar, Miller, Radchenko and Viazovska prove that
+the Leech lattice gives the densest sphere packing in dimension 24 (*The sphere packing problem in dimension 24*,
+Theorem 1.1). See
+[Sphere packing in dimensions 8 and 24: optimal densities hold](../../../../Geometry/discrete-geometry/packings-and-coverings/euclidean-sphere-packings/sphere-packing-in-dimensions-8-and-24/sphere-packing-density-eight-twenty-four-2.md).
 
 ## Sources
 

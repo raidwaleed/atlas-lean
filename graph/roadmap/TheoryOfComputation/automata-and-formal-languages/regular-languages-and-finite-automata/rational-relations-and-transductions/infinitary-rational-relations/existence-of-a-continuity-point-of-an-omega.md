@@ -9,6 +9,16 @@ $C(F_{\mathcal{T}_z})$ is nonempty, in the sense of [infinitary rational relatio
 Undecidability of this problem was proved earlier by Carton, Finkel and Simonnet; the theorem gives its exact complexity. By
 contrast, whether an ω-rational function is continuous (on its whole domain) is decidable (Prieur).
 
+## Proof sketch
+
+*Membership for a functional transducer.* For $X_{k,n} = \{x \in \mathrm{Dom}(F) \mid \forall y \in \mathrm{Dom}(F)\ [d(x, y) < 2^{-k} \Rightarrow d(F(x), F(y)) < 2^{-n}]\}$,
+with the first differing letter indexed from zero in the prefix metric, a point $x$ is in $C(F)$ iff $\forall n\, \exists k\ x \in X_{k,n}$. Whether $F$ maps the cylinder of $x$'s first $k + 1$ letters,
+intersected with the domain, into a single cylinder of length $n + 1$ is decidable from $x$'s prefix with Büchi automata, and
+membership in the regular domain is arithmetical, so $C(F) \ne \emptyset$ is an existential function quantifier over an
+arithmetical formula. *Hardness* reduces the infinite PCP in a regular ω-language, adapting a construction of Carton, Finkel
+and Simonnet: the function is built over the alphabet $\{1, \dots, n, a, b\}$ so that its continuity points correspond to
+solutions of the instance.
+
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)

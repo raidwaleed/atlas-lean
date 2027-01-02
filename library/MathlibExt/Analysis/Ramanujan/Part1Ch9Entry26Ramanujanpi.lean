@@ -106,256 +106,23 @@ theorem chapter9DilogSinTerm_eq_entry24 (rho angle : ℝ) (j : ℕ) :
     chapter9DilogSinTerm rho angle j =
       Entry24Dougall.chapter9DilogSinTerm rho angle j := rfl
 
-private lemma chapter9DilogInvSqSummable :
-    Summable (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ (2 : ℕ))) :=
-  Real.summable_one_div_nat_pow.mpr (by norm_num)
-
 private lemma chapter9OddInvSqSummable :
-    Summable (fun j : ℕ => (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ))) := by
-  have hinj : Function.Injective (fun j : ℕ => 2 * j + 1) := by
-    intro a b h
-    have h2 : 2 * a + 1 = 2 * b + 1 := h
-    omega
-  have h := chapter9DilogInvSqSummable.comp_injective hinj
-  simpa [Function.comp_def] using h
-
-private lemma chapter9DilogTermNormBound {rho t : ℝ} (hrho0 : 0 ≤ rho) (hrho1 : rho ≤ 1)
-    (k : ℕ) (ht : |t| ≤ 1) :
-    ‖rho ^ k * t / (k : ℝ) ^ 2‖ ≤ 1 / (k : ℝ) ^ 2 := by
-  rw [Real.norm_eq_abs, abs_div, abs_mul, abs_of_nonneg (pow_nonneg hrho0 k),
-    abs_of_nonneg (sq_nonneg (k : ℝ))]
-  exact div_le_div_of_nonneg_right
-    ((mul_le_of_le_one_left (abs_nonneg t) (pow_le_one₀ hrho0 hrho1)).trans ht) (sq_nonneg _)
-
-private lemma chapter9DilogCosOddSummable (rho angle : ℝ) (hrho0 : 0 ≤ rho)
-    (hrho1 : rho ≤ 1) :
-    Summable (fun j : ℕ => chapter9DilogCosTerm rho angle (2 * j)) :=
-  Summable.of_norm_bounded chapter9OddInvSqSummable
-    (fun j => chapter9DilogTermNormBound hrho0 hrho1 (2 * j + 1) (Real.abs_cos_le_one _))
-
-private lemma chapter9DilogSinOddSummable (rho angle : ℝ) (hrho0 : 0 ≤ rho)
-    (hrho1 : rho ≤ 1) :
-    Summable (fun j : ℕ => chapter9DilogSinTerm rho angle (2 * j)) :=
-  Summable.of_norm_bounded chapter9OddInvSqSummable
-    (fun j => chapter9DilogTermNormBound hrho0 hrho1 (2 * j + 1) (Real.abs_sin_le_one _))
-
-private lemma chapter9EvenInvSqSummable :
-    Summable (fun k : ℕ => (1 : ℝ) / (((2 * k : ℕ) : ℝ) ^ (2 : ℕ))) := by
-  have hinj : Function.Injective (fun k : ℕ => 2 * k) := by
-    intro a b h
-    have h2 : 2 * a = 2 * b := h
-    omega
-  have h := chapter9DilogInvSqSummable.comp_injective hinj
-  simpa only [Function.comp_def] using h
-
-private lemma chapter9EvenTsumEq :
-    (∑' k : ℕ, (1 : ℝ) / (((2 * k : ℕ) : ℝ) ^ (2 : ℕ))) =
-      (1 / 4 : ℝ) * (∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2) := by
-  have hterm : ∀ k : ℕ,
-      (1 : ℝ) / (((2 * k : ℕ) : ℝ) ^ (2 : ℕ)) =
-        (1 / 4 : ℝ) * ((1 : ℝ) / (k : ℝ) ^ 2) := by
-    intro k
-    by_cases hk : k = 0
-    · subst hk
-      norm_num
-    · have hkpos : (0 : ℝ) < (k : ℝ) := by
-        exact_mod_cast Nat.pos_of_ne_zero hk
-      have h2k : ((2 * k : ℕ) : ℝ) = 2 * (k : ℝ) := by
-        push_cast
-        ring
-      rw [h2k]
-      field_simp
-      ring
-  simp only [hterm]
-  rw [tsum_mul_left]
+    Summable (fun j : ℕ => (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ))) :=
+  hasSum_zeta_two.summable.comp_injective
+    ((add_left_injective 1).comp (mul_right_injective₀ (two_ne_zero' ℕ)))
 
 private lemma chapter9OddZetaTwo :
     (∑' j : ℕ, (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ))) =
       Real.pi ^ 2 / 8 := by
-  have hz_eq : (∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2) = Real.pi ^ 2 / 6 :=
-    hasSum_zeta_two.tsum_eq
-  have hsplit :
-      (∑' k : ℕ, (1 : ℝ) / (((2 * k : ℕ) : ℝ) ^ (2 : ℕ))) +
-        (∑' k : ℕ, (1 : ℝ) / (((2 * k + 1 : ℕ) : ℝ) ^ (2 : ℕ))) =
-        ∑' n : ℕ, (1 : ℝ) / (n : ℝ) ^ 2 := by
-    have h := tsum_even_add_odd
-      (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2)
-      chapter9EvenInvSqSummable chapter9OddInvSqSummable
-    simpa only using h
-  have heven := chapter9EvenTsumEq
-  rw [hz_eq] at hsplit
-  rw [heven, hz_eq] at hsplit
-  linarith [Real.pi_pos]
-
-private lemma chapter9UnitExpImpOne (y phi : ℝ) (hy0 : 0 ≤ y)
-    (hY : (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) = 1) : y = 1 := by
-  have hnorm : ‖(y : ℂ) * Complex.exp (Complex.I * (phi : ℂ))‖ = 1 := by
-    rw [hY, norm_one]
-  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hy0,
-    Complex.norm_exp_I_mul_ofReal, mul_one] at hnorm
-  exact hnorm
-
-private lemma chapter9ExpEqOneImpAngleZero (phi : ℝ)
-    (hphi0 : -Real.pi < phi) (hphi1 : phi ≤ Real.pi)
-    (hExp : Complex.exp (Complex.I * (phi : ℂ)) = 1) : phi = 0 := by
-  have hre : (Complex.exp (Complex.I * (phi : ℂ))).re = (1 : ℂ).re :=
-    congrArg Complex.re hExp
-  have hcomm : Complex.I * (phi : ℂ) = (phi : ℂ) * Complex.I :=
-    mul_comm _ _
-  rw [hcomm, Complex.exp_ofReal_mul_I_re, Complex.one_re] at hre
-  have h1 : -(2 * Real.pi) < phi := by
-    have hpi : 0 < Real.pi := Real.pi_pos
-    linarith
-  have h2 : phi < 2 * Real.pi := by
-    have hpi : 0 < Real.pi := Real.pi_pos
-    linarith
-  exact (Real.cos_eq_one_iff_of_lt_of_lt h1 h2).mp hre
-
-private lemma chapter9PolarEqOne {r angle : ℝ} (hr : 0 ≤ r)
-    (hlo : -Real.pi < angle) (hhi : angle ≤ Real.pi)
-    (h : (r : ℂ) * Complex.exp (Complex.I * (angle : ℂ)) = 1) :
-    r = 1 ∧ angle = 0 := by
-  have hr1 := chapter9UnitExpImpOne r angle hr h
-  refine ⟨hr1, chapter9ExpEqOneImpAngleZero angle hlo hhi ?_⟩
-  simpa only [hr1, Complex.ofReal_one, one_mul] using h
-
-private lemma chapter9CosTermZero (theta : ℝ) (j : ℕ) :
-    chapter9DilogCosTerm 0 theta (2 * j) = 0 := by
-  simp only [chapter9DilogCosTerm]
-  have hk : 2 * j + 1 ≠ 0 := by omega
-  rw [zero_pow hk, zero_mul, zero_div]
-
-private lemma chapter9SinTermZero (theta : ℝ) (j : ℕ) :
-    chapter9DilogSinTerm 0 theta (2 * j) = 0 := by
-  simp only [chapter9DilogSinTerm]
-  have hk : 2 * j + 1 ≠ 0 := by omega
-  rw [zero_pow hk, zero_mul, zero_div]
-
-private lemma chapter9CosTermOneZero (j : ℕ) :
-    chapter9DilogCosTerm 1 0 (2 * j) =
-      (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ)) := by
-  simp only [chapter9DilogCosTerm]
-  have hcos : Real.cos ((((2 * j + 1 : ℕ) : ℝ)) * 0) = 1 := by
-    rw [mul_zero, Real.cos_zero]
-  rw [hcos, one_pow, one_mul]
-
-private lemma chapter9SinTermOneZero (j : ℕ) :
-    chapter9DilogSinTerm 1 0 (2 * j) = 0 := by
-  simp only [chapter9DilogSinTerm]
-  have hsin : Real.sin ((((2 * j + 1 : ℕ) : ℝ)) * 0) = 0 := by
-    rw [mul_zero, Real.sin_zero]
-  rw [hsin, mul_zero, zero_div]
-
-private lemma chapter9CosTsumZero (theta : ℝ) :
-    (∑' j : ℕ, chapter9DilogCosTerm 0 theta (2 * j)) = 0 := by
-  have h : ∀ j : ℕ, chapter9DilogCosTerm 0 theta (2 * j) = 0 :=
-    fun j => chapter9CosTermZero theta j
-  rw [tsum_congr h, tsum_zero]
-
-private lemma chapter9SinTsumZero (theta : ℝ) :
-    (∑' j : ℕ, chapter9DilogSinTerm 0 theta (2 * j)) = 0 := by
-  have h : ∀ j : ℕ, chapter9DilogSinTerm 0 theta (2 * j) = 0 :=
-    fun j => chapter9SinTermZero theta j
-  rw [tsum_congr h, tsum_zero]
-
-private lemma chapter9CosTsumOneZero :
-    (∑' j : ℕ, chapter9DilogCosTerm 1 0 (2 * j)) = Real.pi ^ 2 / 8 := by
-  have h : ∀ j : ℕ, chapter9DilogCosTerm 1 0 (2 * j) =
-      (1 : ℝ) / (((2 * j + 1 : ℕ) : ℝ) ^ (2 : ℕ)) :=
-    fun j => chapter9CosTermOneZero j
-  rw [tsum_congr h]
-  exact chapter9OddZetaTwo
-
-private lemma chapter9SinTsumOneZero :
-    (∑' j : ℕ, chapter9DilogSinTerm 1 0 (2 * j)) = 0 := by
-  have h : ∀ j : ℕ, chapter9DilogSinTerm 1 0 (2 * j) = 0 :=
-    fun j => chapter9SinTermOneZero j
-  rw [tsum_congr h, tsum_zero]
-
-private lemma chapter9BoundaryLogZero : chapter9BoundaryLog 0 = 0 := by
-  simp only [chapter9BoundaryLog, ite_true]
-
-private lemma chapter9BoundaryLogOne : chapter9BoundaryLog 1 = 0 := by
-  have h1 : (1 : ℝ) ≠ 0 := one_ne_zero
-  simp only [chapter9BoundaryLog, h1, ite_false, Real.log_one]
-
-private lemma chapter9CosEqZeroLeft (x y theta phi : ℝ) (hy0 : 0 ≤ y)
-    (hphi0 : -Real.pi < phi) (hphi1 : phi ≤ Real.pi)
-    (hrelation :
-      (x : ℂ) * Complex.exp (Complex.I * (theta : ℂ)) +
-          (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) +
-          ((x * y : ℝ) : ℂ) *
-            Complex.exp (Complex.I * ((theta + phi : ℝ) : ℂ)) = 1)
-    (hx : x = 0) :
-    (∑' j : ℕ, chapter9DilogCosTerm x theta (2 * j)) +
-        (∑' j : ℕ, chapter9DilogCosTerm y phi (2 * j)) =
-      Real.pi ^ 2 / 8 -
-        (1 / 2 : ℝ) * chapter9BoundaryLog x * chapter9BoundaryLog y +
-        (1 / 2 : ℝ) * theta * phi := by
-  subst hx
-  simp only [Complex.ofReal_zero, zero_mul, zero_add, add_zero] at hrelation
-  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hy0 hphi0 hphi1 hrelation
-  rw [chapter9CosTsumZero, chapter9CosTsumOneZero, chapter9BoundaryLogZero,
-    chapter9BoundaryLogOne]
-  ring
-
-private lemma chapter9SinEqZeroLeft (x y theta phi : ℝ) (hy0 : 0 ≤ y)
-    (hphi0 : -Real.pi < phi) (hphi1 : phi ≤ Real.pi)
-    (hrelation :
-      (x : ℂ) * Complex.exp (Complex.I * (theta : ℂ)) +
-          (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) +
-          ((x * y : ℝ) : ℂ) *
-            Complex.exp (Complex.I * ((theta + phi : ℝ) : ℂ)) = 1)
-    (hx : x = 0) :
-    (∑' j : ℕ, chapter9DilogSinTerm x theta (2 * j)) +
-        (∑' j : ℕ, chapter9DilogSinTerm y phi (2 * j)) =
-      -(1 / 2 : ℝ) * phi * chapter9BoundaryLog x -
-        (1 / 2 : ℝ) * theta * chapter9BoundaryLog y := by
-  subst hx
-  simp only [Complex.ofReal_zero, zero_mul, zero_add, add_zero] at hrelation
-  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hy0 hphi0 hphi1 hrelation
-  rw [chapter9SinTsumZero, chapter9SinTsumOneZero, chapter9BoundaryLogZero,
-    chapter9BoundaryLogOne]
-  ring
-
-private lemma chapter9CosEqZeroRight (x y theta phi : ℝ) (hx0 : 0 ≤ x)
-    (htheta0 : -Real.pi < theta) (htheta1 : theta ≤ Real.pi)
-    (hrelation :
-      (x : ℂ) * Complex.exp (Complex.I * (theta : ℂ)) +
-          (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) +
-          ((x * y : ℝ) : ℂ) *
-            Complex.exp (Complex.I * ((theta + phi : ℝ) : ℂ)) = 1)
-    (hy : y = 0) :
-    (∑' j : ℕ, chapter9DilogCosTerm x theta (2 * j)) +
-        (∑' j : ℕ, chapter9DilogCosTerm y phi (2 * j)) =
-      Real.pi ^ 2 / 8 -
-        (1 / 2 : ℝ) * chapter9BoundaryLog x * chapter9BoundaryLog y +
-        (1 / 2 : ℝ) * theta * phi := by
-  subst hy
-  simp only [Complex.ofReal_zero, zero_mul, mul_zero, add_zero] at hrelation
-  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hx0 htheta0 htheta1 hrelation
-  rw [chapter9CosTsumOneZero, chapter9CosTsumZero, chapter9BoundaryLogOne,
-    chapter9BoundaryLogZero]
-  ring
-
-private lemma chapter9SinEqZeroRight (x y theta phi : ℝ) (hx0 : 0 ≤ x)
-    (htheta0 : -Real.pi < theta) (htheta1 : theta ≤ Real.pi)
-    (hrelation :
-      (x : ℂ) * Complex.exp (Complex.I * (theta : ℂ)) +
-          (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) +
-          ((x * y : ℝ) : ℂ) *
-            Complex.exp (Complex.I * ((theta + phi : ℝ) : ℂ)) = 1)
-    (hy : y = 0) :
-    (∑' j : ℕ, chapter9DilogSinTerm x theta (2 * j)) +
-        (∑' j : ℕ, chapter9DilogSinTerm y phi (2 * j)) =
-      -(1 / 2 : ℝ) * phi * chapter9BoundaryLog x -
-        (1 / 2 : ℝ) * theta * chapter9BoundaryLog y := by
-  subst hy
-  simp only [Complex.ofReal_zero, zero_mul, mul_zero, add_zero] at hrelation
-  obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hx0 htheta0 htheta1 hrelation
-  rw [chapter9SinTsumOneZero, chapter9SinTsumZero, chapter9BoundaryLogOne,
-    chapter9BoundaryLogZero]
-  ring
+  have heven : HasSum (fun k : ℕ => (1 : ℝ) / (((2 * k : ℕ) : ℝ) ^ 2))
+      ((1 / 4 : ℝ) * (Real.pi ^ 2 / 6)) := by
+    convert hasSum_zeta_two.mul_left (1 / 4 : ℝ) using 1
+    funext k
+    rw [Nat.cast_mul, mul_pow, div_mul_div_comm]
+    norm_num
+  have h := HasSum.even_add_odd (f := fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2)
+    heven chapter9OddInvSqSummable.hasSum
+  linarith [h.unique hasSum_zeta_two]
 
 private def chapter9ComplexOddDilogTerm (z : ℂ) (j : ℕ) : ℂ :=
   z ^ (2 * j + 1) / ((((2 * j + 1 : ℕ)) : ℂ) ^ 2)
@@ -1481,21 +1248,13 @@ private lemma e26_odd_dilog_term_im (r angle : ℝ) (j : ℕ) :
   simp only [chapter9DilogSinTerm, Complex.mul_im, Complex.ofReal_re,
     Complex.ofReal_im, zero_mul, add_zero, Complex.exp_ofReal_mul_I_im]
 
-private lemma e26_odd_dilog_re (r angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
-    (chapter9ComplexOddDilog (e26_polar r angle)).re =
-      ∑' j : ℕ, chapter9DilogCosTerm r angle (2 * j) := by
-  have hsum := chapter9ComplexOddDilogSummable _ (e26_norm_polar_le_one angle hr0 hr1)
-  change (∑' j : ℕ, chapter9ComplexOddDilogTerm (e26_polar r angle) j).re = _
-  rw [Complex.re_tsum hsum]
-  exact tsum_congr fun j => e26_odd_dilog_term_re r angle j
-
-private lemma e26_odd_dilog_im (r angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
-    (chapter9ComplexOddDilog (e26_polar r angle)).im =
-      ∑' j : ℕ, chapter9DilogSinTerm r angle (2 * j) := by
-  have hsum := chapter9ComplexOddDilogSummable _ (e26_norm_polar_le_one angle hr0 hr1)
-  change (∑' j : ℕ, chapter9ComplexOddDilogTerm (e26_polar r angle) j).im = _
-  rw [Complex.im_tsum hsum]
-  exact tsum_congr fun j => e26_odd_dilog_term_im r angle j
+private lemma e26_odd_dilog_hasSum (r angle : ℝ) (hr0 : 0 ≤ r) (hr1 : r ≤ 1) :
+    HasSum (fun j : ℕ => chapter9DilogCosTerm r angle (2 * j))
+        (chapter9ComplexOddDilog (e26_polar r angle)).re ∧
+      HasSum (fun j : ℕ => chapter9DilogSinTerm r angle (2 * j))
+        (chapter9ComplexOddDilog (e26_polar r angle)).im := by
+  simp only [← e26_odd_dilog_term_re, ← e26_odd_dilog_term_im, ← Complex.hasSum_iff]
+  exact (chapter9ComplexOddDilogSummable _ (e26_norm_polar_le_one angle hr0 hr1)).hasSum
 
 private lemma e26_landen_polar_pair (x y theta phi : ℝ)
     (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1)
@@ -1544,58 +1303,15 @@ private lemma e26_landen_polar_pair (x y theta phi : ℝ)
   rw [hWu] at hclosed
   exact hclosed
 
-private lemma e26_cos_main (x y theta phi : ℝ)
-    (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1)
-    (htheta0 : -Real.pi < theta) (htheta1 : theta ≤ Real.pi)
-    (hphi0 : -Real.pi < phi) (hphi1 : phi ≤ Real.pi)
-    (hrelation :
-      (x : ℂ) * Complex.exp (Complex.I * (theta : ℂ)) +
-          (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) +
-          ((x * y : ℝ) : ℂ) *
-            Complex.exp (Complex.I * ((theta + phi : ℝ) : ℂ)) = 1)
-    (hx : x ≠ 0) (hy : y ≠ 0) :
-    (∑' j : ℕ, chapter9DilogCosTerm x theta (2 * j)) +
-        (∑' j : ℕ, chapter9DilogCosTerm y phi (2 * j)) =
-      Real.pi ^ 2 / 8 -
-        (1 / 2 : ℝ) * chapter9BoundaryLog x * chapter9BoundaryLog y +
-        (1 / 2 : ℝ) * theta * phi := by
-  have hxpos : 0 < x := lt_of_le_of_ne hx0 hx.symm
-  have hypos : 0 < y := lt_of_le_of_ne hy0 hy.symm
-  have hcomplex := e26_landen_polar_pair x y theta phi hx0 hx1 hy0 hy1 hx hy hrelation
-  have hre := congrArg Complex.re hcomplex
-  rw [Complex.add_re, e26_odd_dilog_re x theta hx0 hx1,
-    e26_odd_dilog_re y phi hy0 hy1, Complex.sub_re,
-    e26_log_polar x theta hxpos htheta0 htheta1,
-    e26_log_polar y phi hypos hphi0 hphi1] at hre
-  rw [chapter9BoundaryLog_eq_log x, chapter9BoundaryLog_eq_log y]
-  norm_num [Complex.mul_re, Complex.add_re, pow_two] at hre
-  linear_combination hre
-
-private lemma e26_sin_main (x y theta phi : ℝ)
-    (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1)
-    (htheta0 : -Real.pi < theta) (htheta1 : theta ≤ Real.pi)
-    (hphi0 : -Real.pi < phi) (hphi1 : phi ≤ Real.pi)
-    (hrelation :
-      (x : ℂ) * Complex.exp (Complex.I * (theta : ℂ)) +
-          (y : ℂ) * Complex.exp (Complex.I * (phi : ℂ)) +
-          ((x * y : ℝ) : ℂ) *
-            Complex.exp (Complex.I * ((theta + phi : ℝ) : ℂ)) = 1)
-    (hx : x ≠ 0) (hy : y ≠ 0) :
-    (∑' j : ℕ, chapter9DilogSinTerm x theta (2 * j)) +
-        (∑' j : ℕ, chapter9DilogSinTerm y phi (2 * j)) =
-      -(1 / 2 : ℝ) * phi * chapter9BoundaryLog x -
-        (1 / 2 : ℝ) * theta * chapter9BoundaryLog y := by
-  have hxpos : 0 < x := lt_of_le_of_ne hx0 hx.symm
-  have hypos : 0 < y := lt_of_le_of_ne hy0 hy.symm
-  have hcomplex := e26_landen_polar_pair x y theta phi hx0 hx1 hy0 hy1 hx hy hrelation
-  have him := congrArg Complex.im hcomplex
-  rw [Complex.add_im, e26_odd_dilog_im x theta hx0 hx1,
-    e26_odd_dilog_im y phi hy0 hy1, Complex.sub_im,
-    e26_log_polar x theta hxpos htheta0 htheta1,
-    e26_log_polar y phi hypos hphi0 hphi1] at him
-  rw [chapter9BoundaryLog_eq_log x, chapter9BoundaryLog_eq_log y]
-  norm_num [Complex.mul_im, Complex.add_im, pow_two] at him
-  linear_combination him
+private lemma chapter9PolarEqOne {r angle : ℝ} (hr : 0 ≤ r)
+    (hlo : -Real.pi < angle) (hhi : angle ≤ Real.pi)
+    (h : e26_polar r angle = 1) : r = 1 ∧ angle = 0 := by
+  have hr1 : r = 1 := by
+    simpa only [e26_norm_polar, abs_of_nonneg hr, norm_one] using congrArg norm h
+  subst r
+  have hlog := e26_log_polar 1 angle zero_lt_one hlo hhi
+  rw [h, Complex.log_one] at hlog
+  exact ⟨rfl, by simpa using congrArg Complex.im hlog.symm⟩
 
 /-- **Ramanujan's Landen-type identity in terms of the Entry 24 series.** For real $\rho$ and
 $\alpha$ and $k \ge 1$ let $c_k(\rho, \alpha) = \rho^k \cos(k\alpha) / k^2$ and
@@ -1629,33 +1345,22 @@ theorem ramanujan_part1_ch9_entry26_ramanujanpi_entry24_terms
       (∑' j : ℕ, Entry24Dougall.chapter9DilogSinTerm x theta (2 * j)) +
           (∑' j : ℕ, Entry24Dougall.chapter9DilogSinTerm y phi (2 * j)) =
         -(1 / 2 : ℝ) * phi * Real.log x - (1 / 2 : ℝ) * theta * Real.log y := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [chapter9DilogCosTerm_eq_entry24] using
-      chapter9DilogCosOddSummable x theta hx0 hx1
-  · simpa only [chapter9DilogCosTerm_eq_entry24] using
-      chapter9DilogCosOddSummable y phi hy0 hy1
-  · simpa only [chapter9DilogSinTerm_eq_entry24] using
-      chapter9DilogSinOddSummable x theta hx0 hx1
-  · simpa only [chapter9DilogSinTerm_eq_entry24] using
-      chapter9DilogSinOddSummable y phi hy0 hy1
-  · by_cases hx : x = 0
-    · simpa only [chapter9DilogCosTerm_eq_entry24, chapter9BoundaryLog_eq_log] using
-        chapter9CosEqZeroLeft x y theta phi hy0 hphi0 hphi1 hrelation hx
-    · by_cases hy : y = 0
-      · simpa only [chapter9DilogCosTerm_eq_entry24, chapter9BoundaryLog_eq_log] using
-          chapter9CosEqZeroRight x y theta phi hx0 htheta0 htheta1 hrelation hy
-      · simpa only [chapter9DilogCosTerm_eq_entry24, chapter9BoundaryLog_eq_log] using
-          e26_cos_main x y theta phi hx0 hx1 hy0 hy1 htheta0 htheta1 hphi0 hphi1
-            hrelation hx hy
-  · by_cases hx : x = 0
-    · simpa only [chapter9DilogSinTerm_eq_entry24, chapter9BoundaryLog_eq_log] using
-        chapter9SinEqZeroLeft x y theta phi hy0 hphi0 hphi1 hrelation hx
-    · by_cases hy : y = 0
-      · simpa only [chapter9DilogSinTerm_eq_entry24, chapter9BoundaryLog_eq_log] using
-          chapter9SinEqZeroRight x y theta phi hx0 htheta0 htheta1 hrelation hy
-      · simpa only [chapter9DilogSinTerm_eq_entry24, chapter9BoundaryLog_eq_log] using
-          e26_sin_main x y theta phi hx0 hx1 hy0 hy1 htheta0 htheta1 hphi0 hphi1
-            hrelation hx hy
+  simp only [← chapter9DilogCosTerm_eq_entry24, ← chapter9DilogSinTerm_eq_entry24]
+  obtain ⟨hcx, hsx⟩ := e26_odd_dilog_hasSum x theta hx0 hx1
+  obtain ⟨hcy, hsy⟩ := e26_odd_dilog_hasSum y phi hy0 hy1
+  refine ⟨hcx.summable, hcy.summable, hsx.summable, hsy.summable, ?_⟩
+  rw [hcx.tsum_eq, hcy.tsum_eq, hsx.tsum_eq, hsy.tsum_eq, ← Complex.add_re, ← Complex.add_im]
+  rcases hx0.eq_or_lt with rfl | hx
+  · simp only [Complex.ofReal_zero, zero_mul, zero_add, add_zero] at hrelation
+    obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hy0 hphi0 hphi1 hrelation
+    simp [e26_polar, chapter9ComplexOddDilogZero, chapter9ComplexOddDilogOne, pow_two]
+  rcases hy0.eq_or_lt with rfl | hy
+  · simp only [Complex.ofReal_zero, zero_mul, mul_zero, add_zero] at hrelation
+    obtain ⟨rfl, rfl⟩ := chapter9PolarEqOne hx0 htheta0 htheta1 hrelation
+    simp [e26_polar, chapter9ComplexOddDilogZero, chapter9ComplexOddDilogOne, pow_two]
+  rw [e26_landen_polar_pair x y theta phi hx0 hx1 hy0 hy1 hx.ne' hy.ne' hrelation,
+    e26_log_polar x theta hx htheta0 htheta1, e26_log_polar y phi hy hphi0 hphi1]
+  constructor <;> norm_num [Complex.mul_re, Complex.mul_im, pow_two] <;> ring
 
 /-- **Ramanujan's Landen-type dilogarithm identity (Entry 26).** For real $\rho$ and $\alpha$
 write $C(\rho, \alpha) = \sum_{j \ge 0} \rho^{2j+1} \cos((2j+1)\alpha) / (2j+1)^2$ and

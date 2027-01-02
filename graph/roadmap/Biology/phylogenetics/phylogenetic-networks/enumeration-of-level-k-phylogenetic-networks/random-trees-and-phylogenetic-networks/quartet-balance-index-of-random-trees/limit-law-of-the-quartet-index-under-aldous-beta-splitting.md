@@ -18,7 +18,7 @@ $$ Y_Q \overset{d}{=} \tau^4 Y_Q' + (1 - \tau)^4 Y_Q'' + \frac{3\beta + 6}{24(7\
 
 where $\tau \sim \mathrm{Beta}(\beta + 1, \beta + 1)$ and $Y_Q', Y_Q'' \sim \mathcal{Q}$, with $\tau, Y_Q', Y_Q''$ independent.
 
-## Expansion
+## Proof sketch
 
 Dividing the recursion for $QIB$ by $n^4$ and centering gives $Y_n^Q = (L_n/n)^4 Y_{L_n}^Q + (1 - L_n/n)^4 Y_{n-L_n}^Q + C_n(L_n)$ with an explicit toll function $C_n$ that is a polynomial in $L_n$ and $n$ plus a vanishing remainder; as $L_n/n \to \tau$, $C_n(L_n) \to \frac{3\beta+6}{24(7\beta+18)}(\tau^4 + (1-\tau)^4 - 1) + \frac{1}{4}\tau^2(1-\tau)^2$, using $\binom{m}{4} \approx m^4/24$ and $\binom{L}{2}\binom{n-L}{2} \approx L^2 (n-L)^2 / 4$. Rösler's contraction method applies: the map sending a law $\mu$ to the law of the right-hand side is a contraction on the space of mean-zero, finite-variance laws under $d_2$, because $\mathbb{E}[\tau^8 + (1-\tau)^8] < 1$; a recursive inequality for $d_2(Y_n^Q, Y_Q)$ then forces it to $0$, once $\mathbb{E}(Y_n^Q)^2$ is shown to be uniformly bounded.
 

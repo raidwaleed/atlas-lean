@@ -94,74 +94,22 @@ $\mathrm{erase}(x, t)$, the AVL deletion of $x$ from $t$. -/
 public def delete [LinearOrder α] (x : α) (tree : Tree α) : Tree α :=
   erase x tree
 
-/-! ## Membership and `All` -/
+/-! ## Membership and order at a node -/
 
-private theorem all_balance {p : α → Prop} {key : α} {left right : Tree α}
-    (hLeft : All p left) (hKey : p key) (hRight : All p right) :
-    All p (balance left key right) := by
-  rw [all_iff_forall_mem]
-  intro y hy
-  rw [mem_balance] at hy
-  rcases hy with hy | rfl | hy
-  · exact (all_iff_forall_mem.mp hLeft) y hy
-  · exact hKey
-  · exact (all_iff_forall_mem.mp hRight) y hy
+private theorem mem_node_iff {y key : α} {cached : Nat} {left right : Tree α} :
+    y ∈ Tree.node cached left key right ↔ y ∈ left ∨ y = key ∨ y ∈ right :=
+  Iff.rfl
 
-private theorem all_of_mem_subset {p : α → Prop} {small big : Tree α}
-    (hSubset : ∀ y, y ∈ small → y ∈ big) (hBig : All p big) : All p small :=
-  all_iff_forall_mem.mpr
-    (fun y hy => (all_iff_forall_mem.mp hBig) y (hSubset y hy))
-
-/-! ## Height bounds for `balance` -/
-
-/--
-If two old children were balanced against each other and each new child has
-shrunk by at most one, rebalancing the new children recovers at least the old
-maximum height. This is the arithmetic heart of "deletion shrinks the height
-by at most one": with no rotation the rebuilt node gains the `+1` of
-`mkNode`, and with a rotation the tall side cannot be the side that shrank
-past the old maximum.
--/
-private theorem max_old_le_height_balance {key : α} {newLeft newRight : Tree α}
-    {oldLeft oldRight : Nat}
-    (hCacheLeft : CacheCorrect newLeft) (hCacheRight : CacheCorrect newRight)
-    (hLeftLe : height newLeft ≤ oldLeft) (hLeftShrink : oldLeft ≤ height newLeft + 1)
-    (hRightLe : height newRight ≤ oldRight)
-    (hRightShrink : oldRight ≤ height newRight + 1)
-    (hBalLeft : oldLeft ≤ oldRight + 1) (hBalRight : oldRight ≤ oldLeft + 1) :
-    max oldLeft oldRight ≤ height (balance newLeft key newRight) := by
-  by_cases hTallLeft : height newRight + 1 < height newLeft
-  · have hWeak : max (height newLeft) (height newRight) ≤
-        height (balance newLeft key newRight) :=
-      le_height_balance hCacheLeft hCacheRight
-    omega
-  · by_cases hTallRight : height newLeft + 1 < height newRight
-    · have hWeak : max (height newLeft) (height newRight) ≤
-          height (balance newLeft key newRight) :=
-        le_height_balance hCacheLeft hCacheRight
-      omega
-    · rw [balance_eq_mkNode_of_le (by omega) (by omega)]
-      simp only [height_mkNode]
-      omega
+private theorem ordered_node_iff [LT α] {key : α} {cached : Nat} {left right : Tree α} :
+    Ordered (.node cached left key right) ↔ Ordered left ∧ Ordered right ∧
+      (∀ y ∈ left, y < key) ∧ ∀ y ∈ right, key < y := by
+  rw [← all_iff_forall_mem, ← all_iff_forall_mem]
+  exact Iff.rfl
 
 /-! ## The minimum key and `eraseMin` -/
 
-@[simp] private theorem minD_empty {default : α} : minD default (.empty : Tree α) = default :=
+private theorem deleteMin_apply (tree : Tree α) : deleteMin tree = eraseMin tree :=
   rfl
-
-private theorem minD_node {default key : α} {cached : Nat} {left right : Tree α} :
-    minD default (.node cached left key right) = minD key left :=
-  rfl
-
-private theorem eraseMin_node_empty {cached : Nat} {key : α} {right : Tree α} :
-    eraseMin (.node cached .empty key right) = right := by
-  simp [eraseMin]
-
-private theorem eraseMin_node_node {cached cachedLeft : Nat} {key leftKey : α}
-    {leftLeft leftRight right : Tree α} :
-    eraseMin (.node cached (.node cachedLeft leftLeft leftKey leftRight) key right) =
-      balance (eraseMin (.node cachedLeft leftLeft leftKey leftRight)) key right := by
-  simp [eraseMin]
 
 /--
 **The leftmost key lies in the tree.** For every nonempty binary tree $T$ with cached heights
@@ -171,33 +119,12 @@ public theorem minD_mem {default : α} {tree : Tree α} (hTree : tree ≠ .empty
     minD default tree ∈ tree := by
   induction tree generalizing default with
   | empty => exact absurd rfl hTree
-  | node cached left key right ihLeft _ =>
-    rw [minD_node]
-    cases left with
-    | empty => exact Or.inr (Or.inl rfl)
-    | node cachedLeft leftLeft leftKey leftRight =>
-      exact Or.inl (ihLeft (default := key) (by simp))
+  | node cached left key right ihLeft _ => cases left <;> grind [minD, mem_node_iff]
 
 /-- Removing the minimum does not introduce any new keys. -/
 private theorem mem_of_mem_eraseMin {y : α} {tree : Tree α}
     (hy : y ∈ eraseMin tree) : y ∈ tree := by
-  induction tree with
-  | empty => simp [eraseMin] at hy
-  | node cached left key right ihLeft _ =>
-    cases left with
-    | empty =>
-      rw [eraseMin_node_empty] at hy
-      exact Or.inr (Or.inr hy)
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [eraseMin_node_node, mem_balance] at hy
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-
-private theorem all_eraseMin {p : α → Prop} {tree : Tree α} (hTree : All p tree) :
-    All p (eraseMin tree) :=
-  all_of_mem_subset (fun _ hy => mem_of_mem_eraseMin hy) hTree
+  fun_induction eraseMin tree <;> grind [mem_node_iff, mem_balance]
 
 /-- **Removing the minimum keeps cached heights correct.** Let $t$ be a binary tree with a cached
 height at each node whose cached heights are correct: each node stores one more than the larger of
@@ -206,42 +133,15 @@ of the tree obtained from $t$ by removing its leftmost key, rebalancing on the w
 again correct. -/
 public theorem cacheCorrect_eraseMin {tree : Tree α} (hTree : CacheCorrect tree) :
     CacheCorrect (eraseMin tree) := by
-  induction tree with
-  | empty => trivial
-  | node cached left key right ihLeft _ =>
-    obtain ⟨hLeft, hRight, -⟩ := hTree
-    cases left with
-    | empty =>
-      rw [eraseMin_node_empty]
-      exact hRight
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [eraseMin_node_node]
-      exact cacheCorrect_balance (ihLeft hLeft) hRight
+  fun_induction eraseMin tree <;> grind [CacheCorrect, cacheCorrect_balance]
 
 /-- **Removing the leftmost key does not increase the height of an AVL tree.** If $t$ is a tree
 whose cached heights are correct, then the cached height of the tree obtained from $t$ by removing
 its leftmost key is at most the cached height of $t$. -/
 public theorem height_eraseMin_le {tree : Tree α} (hTree : CacheCorrect tree) :
     height (eraseMin tree) ≤ height tree := by
-  induction tree with
-  | empty => simp [eraseMin]
-  | node cached left key right ihLeft _ =>
-    obtain ⟨hLeft, hRight, hCached⟩ := hTree
-    cases left with
-    | empty =>
-      rw [eraseMin_node_empty]
-      simp only [height_node, height_empty] at hCached ⊢
-      omega
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [eraseMin_node_node]
-      have hBound : height
-            (balance (eraseMin (.node cachedLeft leftLeft leftKey leftRight)) key right) ≤
-          max (height (eraseMin (.node cachedLeft leftLeft leftKey leftRight)))
-            (height right) + 1 :=
-        height_balance_le (cacheCorrect_eraseMin hLeft) hRight
-      have hIH := ihLeft hLeft
-      simp only [height_node] at hCached hBound hIH ⊢
-      omega
+  fun_induction eraseMin tree <;>
+    grind [CacheCorrect, height_node, height_empty, height_balance_le, cacheCorrect_eraseMin]
 
 /-- **Rebuilding a node whose children shrank by at most one.** Let the node with cached height
 $c$, left subtree $l$, key $k$ and right subtree $r$ have correct cached heights and be balanced.
@@ -265,11 +165,14 @@ private theorem le_height_and_balanced_balance {cached : Nat} {key newKey : α}
   obtain ⟨-, -, hBalA, hBalB⟩ := hBal
   refine ⟨?_, fun hBalNewLeft hBalNewRight =>
     balanced_balance hCacheLeft hCacheRight hBalNewLeft hBalNewRight (by omega) (by omega)⟩
-  have hMax : max (height left) (height right) ≤ height (balance newLeft newKey newRight) :=
-    max_old_le_height_balance hCacheLeft hCacheRight hLeftLe hLeftShrink hRightLe hRightShrink
-      hBalA hBalB
+  have hWeak := le_height_balance (key := newKey) hCacheLeft hCacheRight
   rw [height_node]
-  omega
+  -- After a rotation the taller new child still has the old maximum height; without one,
+  -- the rebuilt node is one higher than its taller child.
+  by_cases h : height newRight + 1 < height newLeft ∨ height newLeft + 1 < height newRight
+  · omega
+  · rw [balance_eq_mkNode_of_le (by omega) (by omega), height_mkNode]
+    omega
 
 /-- **Removing the leftmost key lowers the height of an AVL tree by at most one.** If $t$ is a
 tree whose cached heights are correct and which is balanced, then the cached height of $t$ is at
@@ -277,20 +180,11 @@ most one more than the cached height of the tree obtained from $t$ by removing i
 public theorem le_height_eraseMin {tree : Tree α}
     (hCache : CacheCorrect tree) (hBal : Balanced tree) :
     height tree ≤ height (eraseMin tree) + 1 := by
-  induction tree with
-  | empty => simp [eraseMin]
-  | node cached left key right ihLeft _ =>
-    have ⟨hCacheL, hCacheR, hCached⟩ := hCache
-    have ⟨hBalL, _⟩ := hBal
-    cases left with
-    | empty =>
-      rw [eraseMin_node_empty]
-      simp only [height_node, height_empty] at hCached ⊢
-      omega
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [eraseMin_node_node]
-      exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_eraseMin hCacheL) hCacheR
-        (height_eraseMin_le hCacheL) (ihLeft hCacheL hBalL) (Nat.le_refl _) (Nat.le_succ _)).1
+  fun_induction eraseMin tree with
+  | case3 _ _ _ _ _ _ _ ih =>
+    exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_eraseMin hCache.1) hCache.2.1
+      (height_eraseMin_le hCache.1) (ih hCache.1 hBal.1) le_rfl (Nat.le_succ _)).1
+  | _ => grind [CacheCorrect, height_node, height_empty]
 
 /-- **Removing the minimum preserves AVL balance.** Let $t$ be a binary tree with a cached height
 at each node whose cached heights are correct, and which is balanced: at every node the cached
@@ -299,20 +193,12 @@ leftmost key, rebalancing on the way back up, is again balanced. -/
 public theorem balanced_eraseMin {tree : Tree α}
     (hCache : CacheCorrect tree) (hBal : Balanced tree) :
     Balanced (eraseMin tree) := by
-  induction tree with
-  | empty => trivial
-  | node cached left key right ihLeft _ =>
-    have ⟨hCacheL, hCacheR, _⟩ := hCache
-    have ⟨hBalL, hBalR, _⟩ := hBal
-    cases left with
-    | empty =>
-      rw [eraseMin_node_empty]
-      exact hBalR
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [eraseMin_node_node]
-      exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_eraseMin hCacheL) hCacheR
-        (height_eraseMin_le hCacheL) (le_height_eraseMin hCacheL hBalL) (Nat.le_refl _)
-        (Nat.le_succ _)).2 (ihLeft hCacheL hBalL) hBalR
+  fun_induction eraseMin tree with
+  | case3 _ _ _ _ _ _ _ ih =>
+    exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_eraseMin hCache.1) hCache.2.1
+      (height_eraseMin_le hCache.1) (le_height_eraseMin hCache.1 hBal.1) le_rfl
+      (Nat.le_succ _)).2 (ih hCache.1 hBal.1) hBal.2.1
+  | _ => grind [Balanced]
 
 /--
 **Removing the leftmost key preserves search-tree order.** Let $T$ be a binary tree with cached
@@ -321,17 +207,8 @@ obtained from $T$ by removing its leftmost key and rebalancing on the way back u
 -/
 public theorem ordered_eraseMin [LinearOrder α] {tree : Tree α}
     (hTree : Ordered tree) : Ordered (eraseMin tree) := by
-  induction tree with
-  | empty => trivial
-  | node cached left key right ihLeft _ =>
-    obtain ⟨hOrdL, hOrdR, hAllL, hAllR⟩ := hTree
-    cases left with
-    | empty =>
-      rw [eraseMin_node_empty]
-      exact hOrdR
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [eraseMin_node_node]
-      exact ordered_balance (ihLeft hOrdL) hOrdR (all_eraseMin hAllL) hAllR
+  fun_induction eraseMin tree <;>
+    grind [ordered_node_iff, ordered_balance, all_iff_forall_mem, mem_of_mem_eraseMin]
 
 /-- **Keys left after removing the minimum exceed it.** Let $t$ be a binary tree with keys from a
 linearly ordered type and a cached height at each node, and suppose $t$ is ordered: at every node,
@@ -341,23 +218,11 @@ value if $t$ is empty. Then every key of the tree obtained from $t$ by removing 
 rebalancing on the way back up, is strictly greater than $m$. -/
 public theorem all_minD_lt_eraseMin_of_ordered [LinearOrder α] {default : α} {tree : Tree α}
     (hTree : Ordered tree) : All (minD default tree < ·) (eraseMin tree) := by
+  rw [all_iff_forall_mem]
   induction tree generalizing default with
-  | empty => trivial
+  | empty => simp [eraseMin]
   | node cached left key right ihLeft _ =>
-    obtain ⟨hOrdL, hOrdR, hAllL, hAllR⟩ := hTree
-    cases left with
-    | empty =>
-      rw [minD_node, eraseMin_node_empty]
-      exact hAllR
-    | node cachedLeft leftLeft leftKey leftRight =>
-      rw [minD_node, eraseMin_node_node]
-      have hMinMem : minD key (.node cachedLeft leftLeft leftKey leftRight) ∈
-          (.node cachedLeft leftLeft leftKey leftRight : Tree α) :=
-        minD_mem (by simp)
-      have hMinKey : minD key (.node cachedLeft leftLeft leftKey leftRight) < key :=
-        (all_iff_forall_mem.mp hAllL) _ hMinMem
-      refine all_balance (ihLeft (default := key) hOrdL) hMinKey ?_
-      exact All_mono (fun _ ha => lt_trans hMinKey ha) _ hAllR
+    cases left <;> grind [minD, eraseMin, ordered_node_iff, mem_balance, minD_mem]
 
 /-- **The inorder traversal begins with the leftmost key.** Let $t$ be a nonempty tree with
 cached heights and $m$ its leftmost key. Then the inorder traversal of $t$ is $m$ followed by the
@@ -372,37 +237,12 @@ public theorem inorder_eq_minD_cons_eraseMin {default : α} {tree : Tree α}
   | empty => exact absurd rfl hTree
   | node cached left key right ihLeft _ =>
     cases left with
-    | empty => simp [minD_node, eraseMin_node_empty]
+    | empty => simp [minD, eraseMin]
     | node cachedLeft leftLeft leftKey leftRight =>
-      have hIH : inorder (.node cachedLeft leftLeft leftKey leftRight : Tree α) =
-          minD key (.node cachedLeft leftLeft leftKey leftRight) ::
-            inorder (eraseMin (.node cachedLeft leftLeft leftKey leftRight)) :=
-        ihLeft (default := key) (by simp)
-      simp only [inorder_node, minD_node, eraseMin_node_node, inorder_balance, hIH,
-        List.cons_append]
+      rw [inorder_node, ihLeft (default := key) (by simp)]
+      simp [minD, eraseMin, inorder_balance]
 
 /-! ## Deletion -/
-
-private theorem erase_node_eq_left_empty [LinearOrder α] {x key : α} {cached : Nat}
-    {right : Tree α} (hLeft : ¬ x < key) (hRight : ¬ key < x) :
-    erase x (.node cached .empty key right) = right := by
-  simp [erase, hLeft, hRight]
-
-private theorem erase_node_eq_right_empty [LinearOrder α] {x key : α} {cached : Nat}
-    {left : Tree α} (hLeft : ¬ x < key) (hRight : ¬ key < x) :
-    erase x (.node cached left key .empty) = left := by
-  cases left <;> simp [erase, hLeft, hRight]
-
-private theorem erase_node_eq_both_node [LinearOrder α] {x key leftKey rightKey : α}
-    {cached cachedLeft cachedRight : Nat}
-    {leftLeft leftRight rightLeft rightRight : Tree α}
-    (hLeft : ¬ x < key) (hRight : ¬ key < x) :
-    erase x (.node cached (.node cachedLeft leftLeft leftKey leftRight) key
-        (.node cachedRight rightLeft rightKey rightRight)) =
-      balance (.node cachedLeft leftLeft leftKey leftRight)
-        (minD key (.node cachedRight rightLeft rightKey rightRight))
-        (eraseMin (.node cachedRight rightLeft rightKey rightRight)) := by
-  simp [erase, deleteMin, hLeft, hRight]
 
 /-- **Deletion keeps cached heights correct.** Let $t$ be a binary tree with keys from a linearly
 ordered type and a cached height at each node whose cached heights are correct: each node stores
@@ -411,79 +251,17 @@ $0$. Then for every key $x$, the cached heights of the tree obtained from $t$ by
 rebalancing along the search path, are again correct. -/
 public theorem cacheCorrect_erase [LinearOrder α] {x : α} {tree : Tree α}
     (hTree : CacheCorrect tree) : CacheCorrect (erase x tree) := by
-  induction tree with
-  | empty => trivial
-  | node cached left key right ihLeft ihRight =>
-    obtain ⟨hLeft, hRight, -⟩ := hTree
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true]
-      exact cacheCorrect_balance (ihLeft hLeft) hRight
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true]
-        exact cacheCorrect_balance hLeft (ihRight hRight)
-      · cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          exact hRight
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            exact hLeft
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight]
-            exact cacheCorrect_balance hLeft (cacheCorrect_eraseMin hRight)
+  fun_induction erase x tree <;>
+    grind [CacheCorrect, cacheCorrect_balance, cacheCorrect_eraseMin, deleteMin_apply]
 
 /-- **Deletion does not increase the height of an AVL tree.** Let $\alpha$ be a linearly ordered
 type, $x \in \alpha$, and $t$ a tree whose cached heights are correct. Then the cached height of
 the tree obtained by deleting $x$ from $t$ is at most the cached height of $t$. -/
 public theorem height_erase_le [LinearOrder α] {x : α} {tree : Tree α}
     (hTree : CacheCorrect tree) : height (erase x tree) ≤ height tree := by
-  induction tree with
-  | empty => simp [erase]
-  | node cached left key right ihLeft ihRight =>
-    obtain ⟨hLeft, hRight, hCached⟩ := hTree
-    by_cases hXLeft : x < key
-    · have hBound : height (balance (erase x left) key right) ≤
-          max (height (erase x left)) (height right) + 1 :=
-        height_balance_le (cacheCorrect_erase hLeft) hRight
-      have hIH := ihLeft hLeft
-      simp only [erase, hXLeft, ite_true, height_node]
-      omega
-    · by_cases hXRight : key < x
-      · have hBound : height (balance left key (erase x right)) ≤
-            max (height left) (height (erase x right)) + 1 :=
-          height_balance_le hLeft (cacheCorrect_erase hRight)
-        have hIH := ihRight hRight
-        simp only [erase, hXLeft, ite_false, hXRight, ite_true, height_node]
-        omega
-      · cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          simp only [height_node, height_empty] at hCached ⊢
-          omega
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            simp only [height_node, height_empty] at hCached ⊢
-            omega
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight]
-            have hBound : height
-                  (balance (.node cachedLeft leftLeft leftKey leftRight)
-                    (minD key (.node cachedRight rightLeft rightKey rightRight))
-                    (eraseMin (.node cachedRight rightLeft rightKey rightRight))) ≤
-                max (height (.node cachedLeft leftLeft leftKey leftRight))
-                  (height (eraseMin
-                    (.node cachedRight rightLeft rightKey rightRight))) + 1 :=
-              height_balance_le hLeft (cacheCorrect_eraseMin hRight)
-            have hRightLe : height
-                  (eraseMin (.node cachedRight rightLeft rightKey rightRight)) ≤
-                height (.node cachedRight rightLeft rightKey rightRight) :=
-              height_eraseMin_le hRight
-            simp only [height_node] at hCached hBound hRightLe ⊢
-            omega
+  fun_induction erase x tree <;>
+    grind [CacheCorrect, height_node, height_empty, height_balance_le, cacheCorrect_erase,
+      cacheCorrect_eraseMin, height_eraseMin_le, deleteMin_apply]
 
 /-- **Deletion lowers the height of an AVL tree by at most one.** Let $\alpha$ be a linearly
 ordered type, $x \in \alpha$, and $t$ a balanced tree whose cached heights are correct. Then the
@@ -492,35 +270,18 @@ $x$ from $t$. -/
 public theorem le_height_erase [LinearOrder α] {x : α} {tree : Tree α}
     (hCache : CacheCorrect tree) (hBal : Balanced tree) :
     height tree ≤ height (erase x tree) + 1 := by
-  induction tree with
-  | empty => simp [erase]
-  | node cached left key right ihLeft ihRight =>
-    have ⟨hCacheL, hCacheR, hCached⟩ := hCache
-    have ⟨hBalL, hBalR, _⟩ := hBal
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true]
-      exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_erase hCacheL) hCacheR
-        (height_erase_le hCacheL) (ihLeft hCacheL hBalL) (Nat.le_refl _) (Nat.le_succ _)).1
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true]
-        exact (le_height_and_balanced_balance hCache hBal hCacheL (cacheCorrect_erase hCacheR)
-          (Nat.le_refl _) (Nat.le_succ _) (height_erase_le hCacheR) (ihRight hCacheR hBalR)).1
-      · cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          simp only [height_node, height_empty] at hCached ⊢
-          omega
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            simp only [height_node, height_empty] at hCached ⊢
-            omega
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight]
-            exact (le_height_and_balanced_balance hCache hBal hCacheL
-              (cacheCorrect_eraseMin hCacheR) (Nat.le_refl _) (Nat.le_succ _)
-              (height_eraseMin_le hCacheR) (le_height_eraseMin hCacheR hBalR)).1
+  fun_induction erase x tree with
+  | case2 _ _ _ _ _ ih =>
+    exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_erase hCache.1) hCache.2.1
+      (height_erase_le hCache.1) (ih hCache.1 hBal.1) le_rfl (Nat.le_succ _)).1
+  | case3 _ _ _ _ _ _ ih =>
+    exact (le_height_and_balanced_balance hCache hBal hCache.1 (cacheCorrect_erase hCache.2.1)
+      le_rfl (Nat.le_succ _) (height_erase_le hCache.2.1) (ih hCache.2.1 hBal.2.1)).1
+  | case6 =>
+    exact (le_height_and_balanced_balance hCache hBal hCache.1 (cacheCorrect_eraseMin hCache.2.1)
+      le_rfl (Nat.le_succ _) (height_eraseMin_le hCache.2.1)
+      (le_height_eraseMin hCache.2.1 hBal.2.1)).1
+  | _ => grind [CacheCorrect, height_node, height_empty]
 
 /-- **Deletion preserves AVL balance.** Let $t$ be a binary tree with keys from a linearly ordered
 type and a cached height at each node, whose cached heights are correct, and which is balanced: at
@@ -530,77 +291,26 @@ the tree obtained from $t$ by deleting $x$, rebalancing along the search path, i
 public theorem balanced_erase [LinearOrder α] {x : α} {tree : Tree α}
     (hCache : CacheCorrect tree) (hBal : Balanced tree) :
     Balanced (erase x tree) := by
-  induction tree with
-  | empty => trivial
-  | node cached left key right ihLeft ihRight =>
-    have ⟨hCacheL, hCacheR, _⟩ := hCache
-    have ⟨hBalL, hBalR, _⟩ := hBal
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true]
-      exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_erase hCacheL) hCacheR
-        (height_erase_le hCacheL) (le_height_erase hCacheL hBalL) (Nat.le_refl _)
-        (Nat.le_succ _)).2 (ihLeft hCacheL hBalL) hBalR
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true]
-        exact (le_height_and_balanced_balance hCache hBal hCacheL (cacheCorrect_erase hCacheR)
-          (Nat.le_refl _) (Nat.le_succ _) (height_erase_le hCacheR)
-          (le_height_erase hCacheR hBalR)).2 hBalL (ihRight hCacheR hBalR)
-      · cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          exact hBalR
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            exact hBalL
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight]
-            exact (le_height_and_balanced_balance hCache hBal hCacheL
-              (cacheCorrect_eraseMin hCacheR) (Nat.le_refl _) (Nat.le_succ _)
-              (height_eraseMin_le hCacheR) (le_height_eraseMin hCacheR hBalR)).2 hBalL
-              (balanced_eraseMin hCacheR hBalR)
+  fun_induction erase x tree with
+  | case2 _ _ _ _ _ ih =>
+    exact (le_height_and_balanced_balance hCache hBal (cacheCorrect_erase hCache.1) hCache.2.1
+      (height_erase_le hCache.1) (le_height_erase hCache.1 hBal.1) le_rfl (Nat.le_succ _)).2
+      (ih hCache.1 hBal.1) hBal.2.1
+  | case3 _ _ _ _ _ _ ih =>
+    exact (le_height_and_balanced_balance hCache hBal hCache.1 (cacheCorrect_erase hCache.2.1)
+      le_rfl (Nat.le_succ _) (height_erase_le hCache.2.1)
+      (le_height_erase hCache.2.1 hBal.2.1)).2 hBal.1 (ih hCache.2.1 hBal.2.1)
+  | case6 =>
+    exact (le_height_and_balanced_balance hCache hBal hCache.1 (cacheCorrect_eraseMin hCache.2.1)
+      le_rfl (Nat.le_succ _) (height_eraseMin_le hCache.2.1)
+      (le_height_eraseMin hCache.2.1 hBal.2.1)).2 hBal.1 (balanced_eraseMin hCache.2.1 hBal.2.1)
+  | _ => grind [Balanced]
 
 /-- Deletion does not introduce any new keys. -/
 private theorem mem_of_mem_erase [LinearOrder α] {x y : α} {tree : Tree α}
     (hy : y ∈ erase x tree) : y ∈ tree := by
-  induction tree with
-  | empty => simp [erase] at hy
-  | node cached left key right ihLeft ihRight =>
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true, mem_balance] at hy
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true, mem_balance] at hy
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inl hy)
-        · exact Or.inr (Or.inr (ihRight hy))
-      · cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight] at hy
-          exact Or.inr (Or.inr hy)
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight] at hy
-            exact Or.inl hy
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight, mem_balance] at hy
-            rcases hy with hy | hy | hy
-            · exact Or.inl hy
-            · rw [hy]
-              exact Or.inr (Or.inr (minD_mem
-                (tree := (.node cachedRight rightLeft rightKey rightRight :
-                  Tree α)) (by simp)))
-            · exact Or.inr (Or.inr (mem_of_mem_eraseMin hy))
-
-private theorem all_erase [LinearOrder α] {p : α → Prop} {x : α} {tree : Tree α}
-    (hTree : All p tree) : All p (erase x tree) :=
-  all_of_mem_subset (fun _ hy => mem_of_mem_erase hy) hTree
+  fun_induction erase x tree <;>
+    grind [mem_node_iff, mem_balance, minD_mem, mem_of_mem_eraseMin, deleteMin_apply]
 
 /--
 **AVL deletion preserves search-tree order.** Let $T$ be a binary tree with cached heights over
@@ -610,48 +320,16 @@ tree obtained by deleting $x$ from $T$ with rebalancing is again ordered as a se
 -/
 public theorem ordered_erase [LinearOrder α] {x : α} {tree : Tree α}
     (hTree : Ordered tree) : Ordered (erase x tree) := by
-  induction tree with
-  | empty => trivial
-  | node cached left key right ihLeft ihRight =>
-    obtain ⟨hOrdL, hOrdR, hAllL, hAllR⟩ := hTree
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true]
-      exact ordered_balance (ihLeft hOrdL) hOrdR (all_erase hAllL) hAllR
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true]
-        exact ordered_balance hOrdL (ihRight hOrdR) hAllL (all_erase hAllR)
-      · cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          exact hOrdR
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            exact hOrdL
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight]
-            have hMinMem : minD key (.node cachedRight rightLeft rightKey rightRight) ∈
-                (.node cachedRight rightLeft rightKey rightRight : Tree α) :=
-              minD_mem (by simp)
-            have hKeyMin : key < minD key (.node cachedRight rightLeft rightKey rightRight) :=
-              (all_iff_forall_mem.mp hAllR) _ hMinMem
-            refine ordered_balance hOrdL (ordered_eraseMin hOrdR)
-              (All_mono (fun _ ha => lt_trans ha hKeyMin) _ hAllL) ?_
-            exact all_minD_lt_eraseMin_of_ordered (default := key) hOrdR
+  fun_induction erase x tree <;>
+    grind [ordered_node_iff, ordered_balance, all_iff_forall_mem, mem_of_mem_erase, minD_mem,
+      ordered_eraseMin, all_minD_lt_eraseMin_of_ordered, deleteMin_apply]
 
 private theorem mem_eraseMin_or_eq_minD {default y : α} {tree : Tree α}
     (hy : y ∈ tree) : y ∈ eraseMin tree ∨ y = minD default tree := by
   by_cases hEmpty : tree = .empty
-  · subst hEmpty
-    simp at hy
-  · have hInorder : inorder tree = minD default tree :: inorder (eraseMin tree) :=
-      inorder_eq_minD_cons_eraseMin hEmpty
-    have hyInorder : y ∈ inorder tree := mem_inorder.mpr hy
-    rw [hInorder, List.mem_cons] at hyInorder
-    rcases hyInorder with hyEq | hyInorder
-    · exact Or.inr hyEq
-    · exact Or.inl (mem_inorder.mp hyInorder)
+  · simp [hEmpty] at hy
+  · rw [← mem_inorder, inorder_eq_minD_cons_eraseMin (default := default) hEmpty] at hy
+    simpa [mem_inorder, or_comm] using hy
 
 /--
 **AVL deletion keeps every other key.** Let $T$ be a binary tree with cached heights whose keys
@@ -661,47 +339,8 @@ $T$ is assumed.
 -/
 public theorem mem_erase_of_mem [LinearOrder α] {x y : α} {tree : Tree α}
     (hy : y ∈ tree) (hxy : y ≠ x) : y ∈ erase x tree := by
-  induction tree with
-  | empty => simp at hy
-  | node cached left key right ihLeft ihRight =>
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true, mem_balance]
-      rcases hy with hy | hy | hy
-      · exact Or.inl (ihLeft hy)
-      · exact Or.inr (Or.inl hy)
-      · exact Or.inr (Or.inr hy)
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true, mem_balance]
-        rcases hy with hy | hy | hy
-        · exact Or.inl hy
-        · exact Or.inr (Or.inl hy)
-        · exact Or.inr (Or.inr (ihRight hy))
-      · have hxEq : x = key := le_antisymm (le_of_not_gt hXRight) (le_of_not_gt hXLeft)
-        cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          rcases hy with hy | hy | hy
-          · exact False.elim hy
-          · exact absurd (hy.trans hxEq.symm) hxy
-          · exact hy
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            rcases hy with hy | hy | hy
-            · exact hy
-            · exact absurd (hy.trans hxEq.symm) hxy
-            · exact False.elim hy
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight, mem_balance]
-            rcases hy with hy | hy | hy
-            · exact Or.inl hy
-            · exact absurd (hy.trans hxEq.symm) hxy
-            · rcases mem_eraseMin_or_eq_minD (default := key)
-                (tree := (.node cachedRight rightLeft rightKey rightRight :
-                  Tree α)) hy with h | h
-              · exact Or.inr (Or.inr h)
-              · exact Or.inr (Or.inl h)
+  fun_induction erase x tree <;>
+    grind [mem_node_iff, mem_empty, mem_balance, mem_eraseMin_or_eq_minD, deleteMin_apply]
 
 /--
 **Deletion removes the deleted key from an ordered AVL tree.** Let $T$ be a binary tree with
@@ -710,45 +349,8 @@ $x$ does not occur in the tree obtained by deleting $x$ from $T$.
 -/
 public theorem not_mem_erase_self [LinearOrder α] {x : α} {tree : Tree α}
     (hTree : Ordered tree) : x ∉ erase x tree := by
-  induction tree with
-  | empty => simp [erase]
-  | node cached left key right ihLeft ihRight =>
-    obtain ⟨hOrdL, hOrdR, hAllL, hAllR⟩ := hTree
-    by_cases hXLeft : x < key
-    · simp only [erase, hXLeft, ite_true, mem_balance]
-      rintro (hx | hx | hx)
-      · exact ihLeft hOrdL hx
-      · exact ne_of_lt hXLeft hx
-      · exact lt_asymm hXLeft ((all_iff_forall_mem.mp hAllR) x hx)
-    · by_cases hXRight : key < x
-      · simp only [erase, hXLeft, ite_false, hXRight, ite_true, mem_balance]
-        rintro (hx | hx | hx)
-        · exact lt_asymm hXRight ((all_iff_forall_mem.mp hAllL) x hx)
-        · exact ne_of_gt hXRight hx
-        · exact ihRight hOrdR hx
-      · have hxEq : x = key := le_antisymm (le_of_not_gt hXRight) (le_of_not_gt hXLeft)
-        subst x
-        cases left with
-        | empty =>
-          rw [erase_node_eq_left_empty hXLeft hXRight]
-          intro hx
-          exact lt_irrefl key ((all_iff_forall_mem.mp hAllR) key hx)
-        | node cachedLeft leftLeft leftKey leftRight =>
-          cases right with
-          | empty =>
-            rw [erase_node_eq_right_empty hXLeft hXRight]
-            intro hx
-            exact lt_irrefl key ((all_iff_forall_mem.mp hAllL) key hx)
-          | node cachedRight rightLeft rightKey rightRight =>
-            rw [erase_node_eq_both_node hXLeft hXRight, mem_balance]
-            rintro (hx | hx | hx)
-            · exact lt_irrefl key ((all_iff_forall_mem.mp hAllL) key hx)
-            · have hMinMem : minD key (.node cachedRight rightLeft rightKey rightRight) ∈
-                  (.node cachedRight rightLeft rightKey rightRight : Tree α) :=
-                minD_mem (by simp)
-              exact ne_of_lt ((all_iff_forall_mem.mp hAllR) _ hMinMem) hx
-            · exact lt_irrefl key
-                ((all_iff_forall_mem.mp hAllR) key (mem_of_mem_eraseMin hx))
+  fun_induction erase x tree <;>
+    grind [ordered_node_iff, mem_empty, mem_balance, minD_mem, mem_of_mem_eraseMin, deleteMin_apply]
 
 /--
 **Keys of an ordered AVL tree after deletion.** Let $T$ be a binary tree with cached heights

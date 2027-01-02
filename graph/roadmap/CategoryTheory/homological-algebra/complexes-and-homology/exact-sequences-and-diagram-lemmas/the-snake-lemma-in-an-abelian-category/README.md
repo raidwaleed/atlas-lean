@@ -12,4 +12,4 @@ To move from the last kernel to the first cokernel one lifts across the upper ro
 
 ## In Mathlib
 
-- [Construct the connecting linear map from explicit lifts for module rows (`SnakeLemma.δ`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Module/SnakeLemma.lean#L109 "SnakeLemma.δ")
+- [Construct the connecting linear map from explicit lifts for module rows (`SnakeLemma.δ`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Module/SnakeLemma.lean#L116 "SnakeLemma.δ")

@@ -16,12 +16,16 @@ import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModFour
 /-!
 # A prime factor `p ≡ −3 mod 8` of `ββ̄γγ̄` in the even case for `C₄ × C₄`
 
-`c4Sq_norm_beta_gamma_prime_factor`: if `b₀ + b₂ ≡ b₁ + b₃ ≡ 0 (mod 2)`,
-`ββ̄γγ̄ = 2⁴ (2t + 1)` and `b₀b₂ + b₁b₃ + c₀c₂ + c₁c₃ ≡ 2 (mod 4)`, then
-`ββ̄γγ̄ = 2⁴ p (2m + 1)` for a prime `p ≡ −3 (mod 8)` and an integer `m`.
+`c4Sq_norm_beta_gamma_prime_factor`: if `ββ̄γγ̄ = 2⁴ (2t + 1)` and
+`b₀b₂ + b₁b₃ + c₀c₂ + c₁c₃ ≡ 2 (mod 4)`, then `ββ̄γγ̄ = 2⁴ p (2m + 1)` for a prime
+`p ≡ −3 (mod 8)` and an integer `m`. The congruences `b₀ + b₂ ≡ b₁ + b₃ ≡ 0 (mod 2)` of the even
+case are not assumed: they follow from `ββ̄γγ̄ = 2⁴ (2t + 1)`. Lemma 18 of the reference, which
+assumes them, is the special case.
 
-The proof writes both norms as differences of squares (Lemma 3 of the reference). The parity
-hypotheses make the four quantities there even; halving them gives
+The proof writes both norms as differences of squares (Lemma 3 of the reference). Each norm is a
+product of two sums of two squares; if `b₀ + b₂ + b₁ + b₃` were odd, `ββ̄γγ̄` would be odd, and
+if `b₀ + b₂` and `b₁ + b₃` were both odd, `2⁶` would divide `ββ̄γγ̄`. So both are even, which
+makes the four quantities in Lemma 3 even; halving them gives
 `2t + 1 = (B² - 4E²)(B'² - 4F²)`, so `B`, `B'` are odd and `2t + 1 ≡ 1 + 4(E + F) (mod 8)`.
 Lemma 5 of the reference turns the hypothesis on `b₀b₂ + b₁b₃ + c₀c₂ + c₁c₃` into
 `d₀d₂ + d₄d₆ + d₁d₃ + d₅d₇` odd, and since `B` is odd, `E + F` has the same parity; hence
@@ -65,16 +69,78 @@ private theorem sq_sub_four_mul_sq_mod_eight {B E : ℤ} (h : Odd (B ^ 2 - 4 * E
   have hE : E * (E + 1) = E ^ 2 + E := by ring
   exact ⟨k - j, by omega⟩
 
-/-- The odd part of `ββ̄γγ̄`, in terms of the differences `d₀, …, d₇`: under the parity
-hypotheses of the even case, it is `5` modulo `8` when the cross-term sum is odd. -/
+/-- If the product of the two norms in Lemma 3 of the reference is `2⁴` times an odd integer, then
+`u + v` and `s + t` are even. Here `u', v', s', t'` have the parities of `u, v, s, t`. Both norms
+factor into two sums of two squares; if `u + v + s + t` is odd, all four factors are odd, and if
+`u + v` and `s + t` are both odd, then `2⁶` divides the product. -/
+private theorem parity_of_norm (u v s t u' v' s' t' n : ℤ) (hu : u' % 2 = u % 2)
+    (hv : v' % 2 = v % 2) (hs : s' % 2 = s % 2) (ht : t' % 2 = t % 2)
+    (hN : ((u ^ 2 + v ^ 2 + s ^ 2 + t ^ 2) ^ 2 - 4 * (u * s + v * t) ^ 2) *
+        ((u' ^ 2 + v' ^ 2 + s' ^ 2 + t' ^ 2) ^ 2 - 4 * (u' * t' - v' * s') ^ 2) =
+          2 ^ 4 * (2 * n + 1)) :
+    (u + v) % 2 = 0 ∧ (s + t) % 2 = 0 := by
+  have hF : (u ^ 2 + v ^ 2 + s ^ 2 + t ^ 2) ^ 2 - 4 * (u * s + v * t) ^ 2 =
+      ((u + s) ^ 2 + (v + t) ^ 2) * ((u - s) ^ 2 + (v - t) ^ 2) := by ring
+  have hG : (u' ^ 2 + v' ^ 2 + s' ^ 2 + t' ^ 2) ^ 2 - 4 * (u' * t' - v' * s') ^ 2 =
+      ((u' + t') ^ 2 + (v' - s') ^ 2) * ((u' - t') ^ 2 + (v' + s') ^ 2) := by ring
+  rw [hF, hG, show (2 : ℤ) ^ 4 = 16 by norm_num] at hN
+  have oo : ∀ x y : ℤ, x % 2 = 1 → y % 2 = 1 → ∃ k, x ^ 2 + y ^ 2 = 2 * (2 * k + 1) := by
+    intro x y hx hy
+    obtain ⟨a, rfl⟩ : ∃ a, x = 2 * a + 1 := ⟨x / 2, by omega⟩
+    obtain ⟨b, rfl⟩ : ∃ b, y = 2 * b + 1 := ⟨y / 2, by omega⟩
+    exact ⟨a ^ 2 + a + b ^ 2 + b, by ring⟩
+  have ee : ∀ x y : ℤ, x % 2 = 0 → y % 2 = 0 → ∃ g, x ^ 2 + y ^ 2 = 4 * g := by
+    intro x y hx hy
+    obtain ⟨a, rfl⟩ : ∃ a, x = 2 * a := ⟨x / 2, by omega⟩
+    obtain ⟨b, rfl⟩ : ∃ b, y = 2 * b := ⟨y / 2, by omega⟩
+    exact ⟨a ^ 2 + b ^ 2, by ring⟩
+  have mx : ∀ x y : ℤ, (x + y) % 2 = 1 → Odd (x ^ 2 + y ^ 2) := by
+    intro x y h
+    obtain ⟨k, hk⟩ : ∃ k, x + y = 2 * k + 1 := ⟨(x + y) / 2, by omega⟩
+    refine ⟨2 * k ^ 2 + 2 * k - x * y, ?_⟩
+    have e : x ^ 2 + y ^ 2 = (x + y) ^ 2 - 2 * (x * y) := by ring
+    rw [e, hk]
+    ring
+  by_cases hsum : (u + v + s + t) % 2 = 1
+  · exfalso
+    have h1 := mx (u + s) (v + t) (by omega)
+    have h2 := mx (u - s) (v - t) (by omega)
+    have h3 := mx (u' + t') (v' - s') (by omega)
+    have h4 := mx (u' - t') (v' + s') (by omega)
+    have hodd : Odd (16 * (2 * n + 1)) := by
+      rw [← hN]
+      exact (h1.mul h2).mul (h3.mul h4)
+    rw [Int.odd_iff] at hodd
+    omega
+  · by_contra hgoal
+    have key : ∃ M, ((u + s) ^ 2 + (v + t) ^ 2) * ((u - s) ^ 2 + (v - t) ^ 2) *
+        (((u' + t') ^ 2 + (v' - s') ^ 2) * ((u' - t') ^ 2 + (v' + s') ^ 2)) = 64 * M := by
+      by_cases hus : (u + s) % 2 = 1
+      · obtain ⟨k, hk⟩ := oo (u + s) (v + t) hus (by omega)
+        obtain ⟨l, hl⟩ := oo (u - s) (v - t) (by omega) (by omega)
+        obtain ⟨g, hg⟩ := ee (u' + t') (v' - s') (by omega) (by omega)
+        obtain ⟨g', hg'⟩ := ee (u' - t') (v' + s') (by omega) (by omega)
+        exact ⟨(2 * k + 1) * (2 * l + 1) * g * g', by rw [hk, hl, hg, hg']; ring⟩
+      · obtain ⟨g, hg⟩ := ee (u + s) (v + t) (by omega) (by omega)
+        obtain ⟨g', hg'⟩ := ee (u - s) (v - t) (by omega) (by omega)
+        obtain ⟨k, hk⟩ := oo (u' + t') (v' - s') (by omega) (by omega)
+        obtain ⟨l, hl⟩ := oo (u' - t') (v' + s') (by omega) (by omega)
+        exact ⟨(2 * k + 1) * (2 * l + 1) * g * g', by rw [hk, hl, hg, hg']; ring⟩
+    obtain ⟨M, hM⟩ := key
+    rw [hN] at hM
+    omega
+
+/-- The odd part of `ββ̄γγ̄`, in terms of the differences `d₀, …, d₇`: it is `5` modulo `8` when
+the cross-term sum is odd. The parities of the even case follow from `hN` (`parity_of_norm`). -/
 private theorem odd_part_mod_eight (d0 d1 d2 d3 d4 d5 d6 d7 t : ℤ)
-    (h₀ : (d0 + d2 + (d4 + d6)) % 2 = 0) (h₁ : (d1 + d3 + (d5 + d7)) % 2 = 0)
     (hN : (((d0 + d2) ^ 2 + (d4 + d6) ^ 2 + (d1 + d3) ^ 2 + (d5 + d7) ^ 2) ^ 2 -
           4 * ((d0 + d2) * (d1 + d3) + (d4 + d6) * (d5 + d7)) ^ 2) *
         (((d0 - d2) ^ 2 + (d4 - d6) ^ 2 + (d1 - d3) ^ 2 + (d5 - d7) ^ 2) ^ 2 -
           4 * ((d0 - d2) * (d5 - d7) - (d4 - d6) * (d1 - d3)) ^ 2) = 2 ^ 4 * (2 * t + 1))
     (hc : (d0 * d2 + d4 * d6 + d1 * d3 + d5 * d7) % 2 = 1) :
     (2 * t + 1) % 8 = 5 := by
+  obtain ⟨h₀, h₁⟩ := parity_of_norm (d0 + d2) (d4 + d6) (d1 + d3) (d5 + d7)
+    (d0 - d2) (d4 - d6) (d1 - d3) (d5 - d7) t (by omega) (by omega) (by omega) (by omega) hN
   generalize hcr : d0 * d2 + d4 * d6 + d1 * d3 + d5 * d7 = cr at hc
   generalize hA : (d0 + d2) ^ 2 + (d4 + d6) ^ 2 + (d1 + d3) ^ 2 + (d5 + d7) ^ 2 = A at hN
   generalize hD : (d0 + d2) * (d1 + d3) + (d4 + d6) * (d5 + d7) = D at hN
@@ -140,15 +206,18 @@ open C4SqNormBetaGammaPrimeFactor in
 function on $C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$, with associated integers $b_i$, $c_i$
 $(0 \le i \le 3)$ and Gaussian integers $\beta$, $\gamma$, write $\beta\bar\beta$ and
 $\gamma\bar\gamma$ for the norms of $\beta$ and $\gamma$, and let $P$ be the set of primes
-$p \equiv -3 \pmod 8$. Suppose that $b_0 + b_2 \equiv b_1 + b_3 \equiv 0 \pmod 2$, that
+$p \equiv -3 \pmod 8$. Suppose that
 $\beta\bar\beta\gamma\bar\gamma = 2^4(2t + 1)$ for some integer $t$, and that
 $b_0b_2 + b_1b_3 + c_0c_2 + c_1c_3 \equiv 2 \pmod 4$. Then
 $\beta\bar\beta\gamma\bar\gamma = 2^4 p(2m + 1)$ for some $p \in P$ and some integer $m$.
 
+The source also assumes $b_0 + b_2 \equiv b_1 + b_3 \equiv 0 \pmod 2$ (the even case). This
+follows from $\beta\bar\beta\gamma\bar\gamma = 2^4(2t + 1)$, so it is not assumed here, and
+Lemma 18 of the source is the special case.
+
 Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
 C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 18 (`integers-2024-A30-lem-18`). -/
 public theorem c4Sq_norm_beta_gamma_prime_factor (a : Fin 4 × Fin 4 → ℤ)
-    (h₀ : c4SqB a 0 + c4SqB a 2 ≡ 0 [ZMOD 2]) (h₁ : c4SqB a 1 + c4SqB a 3 ≡ 0 [ZMOD 2])
     (hN : ∃ t, Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a) = 2 ^ 4 * (2 * t + 1))
     (hQ : c4SqB a 0 * c4SqB a 2 + c4SqB a 1 * c4SqB a 3 +
       c4SqC a 0 * c4SqC a 2 + c4SqC a 1 * c4SqC a 3 ≡ 2 [ZMOD 4]) :
@@ -160,13 +229,8 @@ public theorem c4Sq_norm_beta_gamma_prime_factor (a : Fin 4 × Fin 4 → ℤ)
     obtain ⟨hβ, hγ⟩ := c4Sq_norm_beta_gamma_eq_sq_sub a
     have hcross := ((c4SqD_cross_terms_mod_four a).1).trans hQ
     rw [hβ, hγ] at ht
-    unfold Int.ModEq at h₀ h₁ hcross
-    simp only [c4SqB] at h₀ h₁
-    refine odd_part_mod_eight _ _ _ _ _ _ _ _ t ?_ ?_ ht (by omega)
-    · simp [c4SqD]
-      omega
-    · simp [c4SqD]
-      omega
+    unfold Int.ModEq at hcross
+    exact odd_part_mod_eight _ _ _ _ _ _ _ _ t ht (by omega)
   -- The odd part is a sum of two squares, since `ββ̄γγ̄` is the norm of `βγ`.
   obtain ⟨r, s, hrs⟩ : ∃ r s : ℤ, r ^ 2 + s ^ 2 = 2 * t + 1 := by
     have hnorm := Zsqrtd.norm_mul (c4SqBeta a) (c4SqGamma a)

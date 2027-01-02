@@ -4,11 +4,11 @@ There is an explicit dynamic Boolean data structure problem, the multiphase prob
 
 ## Proof sketch
 
-Each phase of the multiphase problem is a batch of operations of a dynamic problem whose queries return one bit. With $t_u$ polylogarithmic and $w = \Theta(\lg n)$, the hypothesis $t_u = n^{o(1)}$ of Ko's bound holds and $\log(t_u w) = O(\log\log n)$, so $t_{tot} = \Omega((\log n/\log(t_u w))^2) = \Omega((\log n/\log\log n)^2)$.
+Each phase of the multiphase problem is a batch of operations of a dynamic problem whose queries return one bit. With $t_u$ polylogarithmic, where we may take $t_u \ge 1$, and $w = \Theta(\lg n)$, the hypotheses $t_u = n^{o(1)}$ and $t_u w \ge 2$ of Ko's bound hold for large $n$, and $\log(t_u w) = O(\log\log n)$, so $t_{tot} = \Omega((\log n/\log(t_u w))^2) = \Omega((\log n/\log\log n)^2)$.
 
 ## Depends on
 
-- [Pătraşcu's multiphase problem](multiphase-problem.md)
+- [Ko's single-bit normalization of the multiphase problem](ko-multiphase-normalization.md)
 - [Amortized update and query cost of a dynamic cell-probe structure](../dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)
 
 ## Proof depends on

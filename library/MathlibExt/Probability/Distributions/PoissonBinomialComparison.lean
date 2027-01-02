@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Distributions.PoissonBinomial
 import Mathlib.Tactic
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Binomial comparison through the curvature of a test function

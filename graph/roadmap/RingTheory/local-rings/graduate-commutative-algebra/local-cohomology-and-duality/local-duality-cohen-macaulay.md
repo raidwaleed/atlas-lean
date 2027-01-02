@@ -56,7 +56,7 @@ A good expansion of this node links, under Depends on, each notion its statement
 ## Proof depends on
 
 - [Depth is the first nonvanishing local cohomology](depth-via-local-cohomology.md)
-- [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
+- [Grothendieck's vanishing theorem](vanishing-beyond-module-support-by-cutting-prime-factors.md)
 - [Matlis duality](matlis-duality.md)
 - [Local duality theorem](matlis-and-local-duality.md)
 

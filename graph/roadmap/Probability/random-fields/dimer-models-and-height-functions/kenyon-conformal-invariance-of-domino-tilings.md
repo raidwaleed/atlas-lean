@@ -20,7 +20,7 @@ converges as $\varepsilon \downarrow 0$ to a finite limit that is conformally in
 
 Break this conformal-invariance theorem into intermediate results:
 
-1. **Contour integral representation of mixed height moments:** Express the mixed centered moment $\mathbb{E}[\prod_{j=1}^k (h_\varepsilon(z_j^\varepsilon) - \bar{h}_\varepsilon(z_j^\varepsilon))]$ for pairwise distinct $z_1, \dots, z_k$ as a $k$-fold sum over disjoint lattice paths from $\partial P_\varepsilon$ to $z_j^\varepsilon$ of determinantal edge correlations via Kenyon's local-statistics theorem.
+1. **Choice of paths:** For the distinct interior points, choose disjoint paths from the boundary to the approximating corners whose separation and boundary behavior allow the coupling estimates in the contour limit.
 2. **Passage from discrete sums to continuum contour integrals:** Use the off-diagonal asymptotics of $C_\varepsilon = K_\varepsilon^{-1}$ on disjoint paths to prove convergence of the $k$-fold lattice sums to finite $k$-fold contour integrals of the limiting kernels $F_0, F_1$.
 3. **Vanishing of higher cyclic contractions ($k \ge 3$):** Show that cyclic determinant terms of length $m \ge 3$ cancel upon summing over the four sublattice orientations, leaving only pairwise (Wick) contractions expressed via the continuum Dirichlet Green's function $G_U(z_i, z_j)$.
 4. **Harmonicity of the limiting mean height:** Compute the first-order boundary-angle contribution to $\mathbb{E}[h_\varepsilon(z^\varepsilon)]$ via the single-edge coupling kernel and identify its limit with the harmonic extension of the boundary turning angle.
@@ -35,6 +35,7 @@ Break this conformal-invariance theorem into intermediate results:
 
 - [Asymptotics of Kenyon's inverse Kasteleyn coupling function on Temperleyan domains](kenyon-discrete-harmonic-coupling-function-asymptotics.md)
 - [Kenyon's determinantal local-statistics theorem for planar bipartite dimers](kenyon-local-statistics-and-inverse-kasteleyn-formula.md)
+- [Finite path formula for mixed centered domino heights](finite-dimer-height-path-moments.md) for the lattice sum at fixed mesh, with unit weights and boundary starts.
 - [Thurston height function of a planar bipartite dimer configuration](thurston-dimer-height-function.md)
 - [Conformal invariance of the planar Dirichlet inner product and Green's function](../gaussian-free-field/conformal-invariance-of-dirichlet-inner-product-and-green-function.md)
 - [Kenyon’s off-diagonal coupling limit with a source at a flat horizontal boundary](kenyon-flat-boundary-coupling-limit.md)

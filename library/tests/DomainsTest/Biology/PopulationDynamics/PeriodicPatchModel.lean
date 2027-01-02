@@ -98,8 +98,8 @@ example {N : ℕ} [NeZero N] (c m ω : ℝ) (hω : ω ≠ 0) :
   unfold spectralRadius
   rw [quasispectrum_eq_spectrum_union_zero, spectrum.scalar_eq, Set.union_singleton, iSup_insert,
     iSup_singleton]
-  simp only [nnNorm_zero, ENNReal.coe_zero, zero_le, sup_of_le_right, ENNReal.coe_toReal,
-    coe_nnNorm, Complex.norm_real, Real.norm_eq_abs, Real.abs_exp, Real.log_exp]
+  simp only [eNorm_zero, zero_le, sup_of_le_right, toReal_eNorm, Complex.norm_real,
+    Real.norm_eq_abs, Real.abs_exp, Real.log_exp]
   field_simp [Real.pi_ne_zero]
 
 end DomainsTest.Biology.PopulationDynamics.PeriodicPatchModel

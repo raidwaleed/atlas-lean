@@ -95,22 +95,14 @@ theorem touch_cases (hP : IsAltPath E M P) (hM : IsMatching E M) {e : ℕ × ℕ
       (P.getD k 0 = P.getD i 0 ∨ P.getD (k + 1) 0 = P.getD i 0) →
       e = (P.getD k 0, P.getD (k + 1) 0) ∨ e = (P.getD (k + 1) 0, P.getD k 0) := by
     intro k hk hin hki
-    rcases hin with h | h
-    · left
-      exact hM.eq_of_touch he h (x := P.getD i 0) hx (by simpa [eq_comm] using hki)
-    · right
-      exact hM.eq_of_touch he h (x := P.getD i 0) hx (by simpa [eq_comm, or_comm] using hki)
-  obtain ⟨j, hj⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-  rcases hj with rfl | rfl
+    exact hin.imp (fun h => hM.eq_of_touch he h hx (by simpa [eq_comm] using hki))
+      (fun h => hM.eq_of_touch he h hx (by simpa [eq_comm, or_comm] using hki))
+  obtain ⟨j, rfl | rfl⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
   · rcases j with _ | j
     · exact absurd ⟨e, he, by simpa using hx⟩ hP.head
-    · refine ⟨j, by omega, ?_⟩
-      have hin := (hP.alt (2 * j + 1) (by omega)).mpr (by omega)
-      exact key _ (by omega) hin (Or.inr (by congr 1))
+    · exact ⟨j, by omega, key _ (by omega) ((hP.alt _ (by omega)).mpr (by omega)) (Or.inr rfl)⟩
   · by_cases hlast : 2 * j + 1 + 1 < P.length
-    · refine ⟨j, by omega, ?_⟩
-      have hin := (hP.alt (2 * j + 1) hlast).mpr (by omega)
-      exact key _ hlast hin (Or.inl rfl)
+    · exact ⟨j, by omega, key _ hlast ((hP.alt _ hlast).mpr (by omega)) (Or.inl rfl)⟩
     · have h1 : P.length = 2 * j + 2 := by omega
       exact absurd ⟨e, he, by rw [h1]; simpa using hx⟩ (hP.last (by omega))
 
@@ -123,14 +115,10 @@ theorem covered_of_index (hP : IsAltPath E M P) {k : ℕ} (hk1 : 1 ≤ k)
         (e.1 = P.getD b 0 ∨ e.2 = P.getD b 0) := by
     intro a ha hin b hb
     rcases hin with h | h
-    · refine ⟨_, h, fun hn => hn (getD_mem (by omega)), ?_⟩
-      rcases hb with rfl | rfl <;> simp
-    · refine ⟨_, h, fun hn => hn (getD_mem ha), ?_⟩
-      rcases hb with rfl | rfl <;> simp
-  obtain ⟨j, hj⟩ : ∃ j, k = 2 * j ∨ k = 2 * j + 1 := ⟨k / 2, by omega⟩
-  rcases hj with rfl | rfl
-  · exact pick (2 * j - 1) (by omega) ((hP.alt _ (by omega)).mpr (by omega)) _ (by omega)
-  · exact pick (2 * j + 1) (by omega) ((hP.alt _ (by omega)).mpr (by omega)) _ (by omega)
+    · exact ⟨_, h, fun hn => hn (getD_mem (by omega)), by rcases hb with rfl | rfl <;> simp⟩
+    · exact ⟨_, h, fun hn => hn (getD_mem ha), by rcases hb with rfl | rfl <;> simp⟩
+  have hq : 2 * ((k - 1) / 2) + 1 + 1 < P.length := by omega
+  exact pick _ hq ((hP.alt _ hq).mpr (by omega)) k (by omega)
 
 -- The entries of `M` meeting `P` cover exactly `p_1, …, p_{2q}` with `q = ⌊(|P| - 1)/2⌋`,
 -- so there are `q` of them.
@@ -140,43 +128,30 @@ theorem length_filter_touch (hP : IsAltPath E M P) (hM : IsMatching E M) :
   have hT : IsMatching E T := hM.sublist List.filter_sublist
   have hmem : ∀ x, x ∈ verts T ↔ x ∈ (P.drop 1).take (2 * ((P.length - 1) / 2)) := by
     intro x
+    have hget (k : ℕ) (hk : k < 2 * ((P.length - 1) / 2)) :
+        ((P.drop 1).take (2 * ((P.length - 1) / 2))).getD k 0 = P.getD (k + 1) 0 := by
+      simp [List.getD_eq_getElem?_getD, hk]
     rw [mem_verts, mem_iff_getD]
-    simp only [List.length_take, List.length_drop, List.getD_eq_getElem?_getD,
-      List.getElem?_take, List.getElem?_drop]
+    simp only [List.length_take, List.length_drop]
     constructor
     · rintro ⟨e, heT, hex⟩
-      have heM : e ∈ M := (List.mem_filter.mp heT).1
-      have hP' : e.1 ∈ P ∨ e.2 ∈ P := by
-        simpa using (List.mem_filter.mp heT).2
+      obtain ⟨heM, hP'⟩ := List.mem_filter.mp heT
       obtain ⟨i, hi, hix⟩ : ∃ i < P.length, e.1 = P.getD i 0 ∨ e.2 = P.getD i 0 := by
-        rcases hP' with h | h
-        · obtain ⟨i, hi, hix⟩ := mem_iff_getD.mp h; exact ⟨i, hi, Or.inl hix.symm⟩
-        · obtain ⟨i, hi, hix⟩ := mem_iff_getD.mp h; exact ⟨i, hi, Or.inr hix.symm⟩
-      obtain ⟨j, hj, hje | hje⟩ := hP.touch_cases hM heM hi hix <;> subst hje
-      · rcases hex with rfl | rfl
-        · refine ⟨2 * j, by omega, ?_⟩
-          simp only [show 2 * j < 2 * ((P.length - 1) / 2) by omega, ite_true]
-          rw [← List.getD_eq_getElem?_getD]; congr 1; omega
-        · refine ⟨2 * j + 1, by omega, ?_⟩
-          simp only [show 2 * j + 1 < 2 * ((P.length - 1) / 2) by omega, ite_true]
-          rw [← List.getD_eq_getElem?_getD]; congr 1; omega
-      · rcases hex with rfl | rfl
-        · refine ⟨2 * j + 1, by omega, ?_⟩
-          simp only [show 2 * j + 1 < 2 * ((P.length - 1) / 2) by omega, ite_true]
-          rw [← List.getD_eq_getElem?_getD]; congr 1; omega
-        · refine ⟨2 * j, by omega, ?_⟩
-          simp only [show 2 * j < 2 * ((P.length - 1) / 2) by omega, ite_true]
-          rw [← List.getD_eq_getElem?_getD]; congr 1; omega
+        have hP' : e.1 ∈ P ∨ e.2 ∈ P := by simpa using hP'
+        rw [mem_iff_getD, mem_iff_getD] at hP'
+        grind
+      obtain ⟨j, hj, rfl | rfl⟩ := hP.touch_cases hM heM hi hix <;> rcases hex with rfl | rfl
+      · exact ⟨2 * j, by omega, hget _ (by omega)⟩
+      · exact ⟨2 * j + 1, by omega, hget _ (by omega)⟩
+      · exact ⟨2 * j + 1, by omega, hget _ (by omega)⟩
+      · exact ⟨2 * j, by omega, hget _ (by omega)⟩
     · rintro ⟨k, hk, rfl⟩
-      have hk' : k < 2 * ((P.length - 1) / 2) := by omega
-      simp only [hk', ite_true]
-      rw [← List.getD_eq_getElem?_getD]
-      obtain ⟨e, he, hmemP, hek⟩ := hP.covered_of_index (k := 1 + k) (by omega) (by omega)
+      rw [hget k (by omega)]
+      obtain ⟨e, he, hmemP, hek⟩ := hP.covered_of_index (k := k + 1) (by omega) (by omega)
+      have hmem := getD_mem (P := P) (show k + 1 < P.length by omega)
       refine ⟨e, List.mem_filter.mpr ⟨he, ?_⟩, hek⟩
-      have hmem := getD_mem (P := P) (show 1 + k < P.length by omega)
-      rcases hek with h | h
-      · simp only [Bool.or_eq_true, memV_eq_true, h, hmem, true_or]
-      · simp only [Bool.or_eq_true, memV_eq_true, h, hmem, or_true]
+      simp only [Bool.or_eq_true, memV_eq_true]
+      exact hek.imp (fun h => by rwa [h]) fun h => by rwa [h]
   have hnd : ((P.drop 1).take (2 * ((P.length - 1) / 2))).Nodup :=
     (hP.nodup.sublist (List.drop_sublist _ _)).sublist (List.take_sublist _ _)
   have hlen := ((List.perm_ext_iff_of_nodup hT.nodup_verts hnd).mpr hmem).length_eq
@@ -197,7 +172,7 @@ theorem isMatching_flipPath (hP : IsAltPath E M P) (hM : IsMatching E M) :
     · obtain ⟨j, hj, rfl⟩ := mem_pairsOf.mp hp
       exact hP.adj (2 * j) hj
   · rw [flipPath_eq, List.pairwise_append]
-    refine ⟨hM.pairwise.sublist List.filter_sublist, ?_, ?_⟩
+    refine ⟨hM.pairwise.sublist List.filter_sublist, ?_, fun e he f hf => ?_⟩
     · unfold pairsOf
       rw [List.pairwise_map]
       refine List.Pairwise.imp_of_mem ?_ (List.pairwise_lt_range (n := P.length / 2))
@@ -205,18 +180,12 @@ theorem isMatching_flipPath (hP : IsAltPath E M P) (hM : IsMatching E M) :
       simp only [List.mem_range] at ha hb
       have h := fun i j (hi : i < P.length) (hj : j < P.length) =>
         (nodup_getD_inj hP.nodup hi hj).not.mpr
-      unfold Disj
-      refine ⟨h _ _ (by omega) (by omega) (by omega), h _ _ (by omega) (by omega) (by omega),
-        h _ _ (by omega) (by omega) (by omega), h _ _ (by omega) (by omega) (by omega)⟩
-    · intro e he f hf
-      obtain ⟨-, he⟩ := List.mem_filter.mp he
-      simp only [Bool.not_or, Bool.and_eq_true, Bool.not_eq_eq_eq_not, Bool.not_true,
-        ] at he
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> exact h _ _ (by omega) (by omega) (by omega)
+    · obtain ⟨-, he⟩ := List.mem_filter.mp he
       obtain ⟨hf1, hf2⟩ := mem_of_mem_pairsOf hf
-      have h1 : e.1 ∉ P := by simpa using he.1
-      have h2 : e.2 ∉ P := by simpa using he.2
+      simp only [Bool.not_or, Bool.and_eq_true, Bool.not_eq_true', memV_eq_false] at he
       unfold Disj
-      refine ⟨?_, ?_, ?_, ?_⟩ <;> rintro h <;> simp_all
+      grind
 
 /-- **Size after flipping.** For a matching $M$ of $E$ and an alternating path
 $P = [p_0, \dots, p_t]$ from an uncovered vertex, the flipped matching has $|M| + 1$ edges when

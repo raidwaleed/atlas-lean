@@ -10,11 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwoDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.BanksWinnerMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Fin.Tuple.Sort
 
@@ -31,11 +30,9 @@ import Mathlib.Data.Fin.Tuple.Sort
 namespace MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwo
 
 open RegisterSufficiency (RegisterSufficiencyInstance RegisterSufficiencyFeasible Graph)
-open MetaMathlibExt BitstringEncoding Computability
-open DecodedInputTests
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open MinimumEquivalentDigraph (size_decodeNat_le)
 
 -- The vertex count is written in binary, so even a permutation of the vertices can take
 -- exponentially many bits. The certificate therefore gives timestamps and live values only for
@@ -45,35 +42,9 @@ open MinimumEquivalentDigraph (size_decodeNat_le)
 -- count. The listed operands need only bound their number from below.
 private abbrev Cert := ℕ × ℕ × List ℕ × List (ℕ × ℕ × List ℕ)
 
-/-- A form of the out-degree check using only bounded quantifiers and equality. -/
+/-- Each tail in the arc list occurs at most twice, counting repetitions. -/
 private def Degree (E : List (ℕ × ℕ)) : Prop :=
-  ∀ a ∈ E, ∀ b ∈ E, ∀ c ∈ E, b.1 = a.1 → c.1 = a.1 →
-    b.2 = a.2 ∨ c.2 = a.2 ∨ b.2 = c.2
-
-private theorem degree_iff {E : List (ℕ × ℕ)} (h : E.Nodup) :
-    Degree E ↔ ∀ a ∈ E, E.countP (fun b => b.1 = a.1) ≤ 2 := by
-  have aux (a : ℕ × ℕ) (ha : a ∈ E) :
-      (∀ b ∈ E, ∀ c ∈ E, b.1 = a.1 → c.1 = a.1 → b.2 = a.2 ∨ c.2 = a.2 ∨ b.2 = c.2) ↔
-        E.countP (fun b => b.1 = a.1) ≤ 2 := by
-    let F := E.filter fun b => b.1 = a.1
-    have mem (b) : b ∈ F.toFinset ↔ b ∈ E ∧ b.1 = a.1 := by simp [F]
-    have ea := Finset.card_erase_of_mem ((mem a).2 ⟨ha, rfl⟩)
-    rw [List.countP_eq_length_filter, ← List.toFinset_card_of_nodup (h.filter _),
-      show F.toFinset.card ≤ 2 ↔ (F.toFinset.erase a).card ≤ 1 by omega, Finset.card_le_one]
-    simp only [Finset.mem_erase, mem]
-    constructor
-    · rintro g b ⟨hb, hbe, hba⟩ c ⟨hc, hce, hca⟩
-      rcases g b hbe c hce hba hca with he | he | he
-      · exact (hb (Prod.ext hba he)).elim
-      · exact (hc (Prod.ext hca he)).elim
-      · exact Prod.ext (hba.trans hca.symm) he
-    · intro g b hb c hc hba hca
-      by_cases h₁ : b = a
-      · exact Or.inl (congrArg Prod.snd h₁)
-      by_cases h₂ : c = a
-      · exact Or.inr (Or.inl (congrArg Prod.snd h₂))
-      exact Or.inr (Or.inr (congrArg Prod.snd (g b ⟨h₁, hb, hba⟩ c ⟨h₂, hc, hca⟩)))
-  exact forall_congr' fun a => forall_congr' (aux a)
+  ∀ a ∈ E, E.countP (fun b => b.1 = a.1) ≤ 2
 
 /-- Vertex, timestamp, and an upper bound by inclusion on the live values after the step.
 The same vertex may be mentioned more than once but must always have the same timestamp. -/
@@ -241,7 +212,7 @@ private theorem check_sound {c : Cert} (hc : Check (n, E, K) c) :
     induction path with
     | single h => exact top _ _ h
     | tail _ h ih => exact lt_trans (top _ _ h) ih
-  refine ⟨⟨⟨hnd, hE, fun v h => lt_irrefl _ (acyc v v h), hk⟩, (degree_iff hnd).mp hdeg⟩,
+  refine ⟨⟨⟨hnd, hE, fun v h => lt_irrefl _ (acyc v v h), hk⟩, hdeg⟩,
     schedule hE q inj top ?_⟩
   intro v
   by_cases hv : Has v
@@ -346,7 +317,7 @@ private theorem check_complete (hw : WellFormed (n, E, K))
     exact he
   have prev := held v S hzero (fun j => (hs j).2.1)
   refine ⟨(H.card, Hᶜ.card, vals H, R), ?_, ?_⟩
-  · refine ⟨hnd, (degree_iff hnd).mpr hdeg, hk, hc, ho, len H,
+  · refine ⟨hnd, hdeg, hk, hc, ho, len H,
       H.nodup_toList.map Fin.val_injective, ?_, ?_, ?_, ?_, ?_⟩
     · intro x hx
       obtain ⟨u, hu, rfl⟩ := (mem _ _).mp hx
@@ -398,54 +369,32 @@ end Schedule
 
 /-! ### Checking bounded quantifiers on the input and the certificate -/
 
--- The public frame loops run with the entire enclosing context as their parameter. A field
--- reader need not canonicalize its result, since correctness only involves successful decodes.
+attribute [local fun_prop] PolyRaw.le
 
-section Verification
-
-variable {α : Type} [enc : BitstringEncoding α]
-
-/-- Distinctness of a read list of numbers can be tested in polynomial time; the test compares
-the numbers, not their possibly noncanonical encodings. -/
-private theorem testNodupNat {L : α → List ℕ} (hl : Reads L) : Checks (fun a => (L a).Nodup) := by
-  obtain ⟨f, hf, ef⟩ := hl
-  exact ⟨_, BanksWinner.polyNodupRaw true hf, fun h => by
-    simp only [BanksWinner.nodupRaw_nat (ef h), decide_eq_true_iff]⟩
-
-/-- Distinctness of a read list of arcs can be tested in polynomial time; the test compares the
-arcs, not their possibly noncanonical encodings. -/
-private theorem testNodupArcs {L : α → List (ℕ × ℕ)} (hl : Reads L) :
-    Checks (fun a => (L a).Nodup) := by
-  obtain ⟨f, hf, ef⟩ := hl
-  exact ⟨_, BanksWinner.polyNodupRaw false hf, fun h => by
-    simp only [BanksWinner.nodupRaw_pair (ef h), decide_eq_true_iff]⟩
-
-private theorem testCheck :
-    Checks (fun x : RegisterSufficiencyInstance × Cert => Check x.1 x.2) := by
-  unfold Check Degree RowsOK
-  repeat' first
-    | apply Checks.and | apply Checks.all | apply Checks.any | apply Checks.or
-    | apply Checks.not | apply Checks.imp | apply testNodupNat | apply testNodupArcs
-    | apply Checks.lengthLe | apply Checks.lengthEq | apply Checks.eq | apply Checks.lt
-    | apply Decoded.Reads.le | apply Decoded.Reads.add
-    | apply Reads.fst | apply Reads.snd | exact Reads.self | apply Reads.const
-
-end Verification
+open Classical in
+/-- On the canonical encoding of an instance paired with a candidate certificate, a
+polynomial-time map returns the encoded Boolean result of `Check`. -/
+private theorem polyCheck :
+    PolyRaw (fun x : RegisterSufficiencyInstance × Cert => decide (Check x.1 x.2)) := by
+  simp only [Check, Degree, RowsOK, ← List.dedup_eq_self, List.countP_eq_length_filter,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_not, decide_implies, dite_eq_ite, ← Bool.cond_decide, Bool.cond_true_right]
+  fun_prop
 
 /-! ### Certificate length and membership -/
 
-private theorem short_bits {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)} {c : Cert}
-    (hx : bitDecode x = some (n, E, K)) (hs : Short n E.length c) :
-    (bitEncode c).length ≤ 64 * (x.length + 1) ^ 3 := by
+/-- If `c` satisfies `Short` for `n` vertices and `E.length` arcs, its encoding has length
+at most `64 * (m + 1) ^ 3`, where `m` is the encoded length of `(n, E, K)`. -/
+private theorem short_bits {n : ℕ} {E : List (ℕ × ℕ)} {c : Cert} (K : ℕ)
+    (hs : Short n E.length c) :
+    (bitEncode c).length ≤ 64 * ((bitEncode (n, E, K)).length + 1) ^ 3 := by
   obtain ⟨d, f, D, R⟩ := c
   obtain ⟨hd, hf, hD, hD', hR, hR'⟩ := hs
   dsimp only at hd hf hD hD' hR hR'
-  have hm := decoded_middle_list_length_le hx
-  have hn : n.size ≤ x.length := by
-    obtain ⟨a, b, rfl, ha, -⟩ := decoded_pair_parts hx
-    have h := size_decodeNat_le a
-    rw [show decodeNat a = n from Option.some.inj ha] at h
-    rw [List.length_append, length_delimit]
+  generalize hx : bitEncode (n, E, K) = x
+  have ⟨hn, hm⟩ : n.size ≤ x.length ∧ E.length ≤ x.length := by
+    have := PolyRaw.length_le_encode_list E
+    simp only [← hx, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
   let B := 2 * x.length * (2 * x.length + 1)
   have small (L : List ℕ) (hl : L.length ≤ 2 * E.length) (hv : ∀ u ∈ L, u < n) :
@@ -475,20 +424,19 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem registerSufficiencyOutDegreeTwo_mem_NP :
     registerSufficiencyOutDegreeTwoDec ∈ Cslib.Complexity.NP := by
   classical
-  have hi : PolyDecodable RegisterSufficiencyInstance := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod polyDecodable_nat
-      polyDecodable_nat)) polyDecodable_nat)
-  have hc : PolyDecodable Cert := by
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ RegisterSufficiencyFeasible i)
+    ?canonI ?decodeI ?canonC ?decodeC (fun x => ?_) polyCheck (fun i c h => ?_)
+    (Polynomial.C 64 * (Polynomial.X + 1) ^ 3) (fun i hg => ?_)
+  case canonI | canonC =>
+    repeat' first | apply polyCanonical_prod | apply polyCanonical_list | exact polyCanonical_nat
+  case decodeI | decodeC =>
     repeat' first | apply polyDecodable_prod | apply polyDecodable_list | exact polyDecodable_nat
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ RegisterSufficiencyFeasible i)
-    hi hc (Polynomial.C 64 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    testCheck (fun i c h => ?_) (fun x i hx hg => ?_)
   · cases hx : bitDecode (α := RegisterSufficiencyInstance) x <;>
       simp [registerSufficiencyOutDegreeTwoDec, hx]
   · obtain ⟨n, E, K⟩ := i
-    exact check_sound h
+    exact check_sound (of_decide_eq_true h)
   · obtain ⟨n, E, K⟩ := i
     obtain ⟨c, hc, hs⟩ := check_complete hg.1 hg.2
-    exact ⟨c, hc, by simpa using short_bits hx hs⟩
+    exact ⟨c, decide_eq_true hc, by simpa using short_bits (E := E) K hs⟩
 
 end MetaMathlibExt.Complexity.NPComplete.RegisterSufficiencyOutDegreeTwo

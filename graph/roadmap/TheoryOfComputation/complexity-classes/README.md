@@ -2,6 +2,10 @@
 
 Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, L, NL, the polynomial hierarchy, FPT and W[1]), polynomial-time encodings and reductions, simulation overheads, Blum measures, and inclusions and collapses among deterministic and nondeterministic classes (Savitch, Immerman–Szelepcsényi, Karp–Lipton, Ladner, Mahaney). Randomized, counting, circuit and quantum classes have their own fields.
 
+Mathematics Subject Classification (MSC2020): 03D15, 68Q15.
+
+- [Time and space bounds via tiered recursion and linear logic: core results](time-and-space-bounds-via-tiered-core-results.md)
+- [Separations, closure properties and sparse languages in complexity theory: core results](separations-closure-properties-core-results.md)
 - [Blum complexity measures](blum-complexity-measures/README.md)
 - [Machine models and simulation overheads](machine-models-and-simulation-overheads/README.md)
 - [Polynomially bounded functions](polynomially-bounded-functions/README.md)

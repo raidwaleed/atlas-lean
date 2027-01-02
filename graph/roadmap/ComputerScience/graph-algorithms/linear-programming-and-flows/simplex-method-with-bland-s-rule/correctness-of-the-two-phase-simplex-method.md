@@ -35,6 +35,7 @@ The source's claims beyond the statement above. The source calls the repetition 
 - [Bland's anti-cycling theorem for the simplex method](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/bland-anti-cycling-theorem.md): both phases stop after finitely many pivots, at an optimal basis or with an unboundedness certificate.
 - [Simplex optimality, unboundedness, and improvement criteria](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/simplex-optimality-and-unboundedness-criteria.md): the final basis of each phase certifies optimality or unboundedness.
 - [Elementary row operations and pivots preserve the solutions of a linear system](pivot-preserves-the-solutions-of-a-linear-system.md): the sign changes of step 1.
+- [Basis of artificial variables in the Phase I auxiliary program](artificial-variables-as-a-feasible-basis.md): the basis at which Phase I starts is feasible.
 - [A negative Phase I optimum shows infeasibility](negative-phase-i-optimum-shows-infeasibility.md)
 - [Driving the artificial variables out of an optimal Phase I basis](driving-artificial-variables-out-of-the-basis.md)
 

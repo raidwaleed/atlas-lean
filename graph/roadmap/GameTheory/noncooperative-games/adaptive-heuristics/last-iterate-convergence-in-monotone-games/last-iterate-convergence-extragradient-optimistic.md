@@ -16,12 +16,16 @@ By the summability bound, some iterate among the first $T$ has $\lVert z_{t+1/2}
 
 ## Depends on
 
-- [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
-- [Gap function and tangent residual for monotone variational inequalities](gap-function-and-tangent-residual.md)
+- [Extragradient method](extragradient-and-optimistic-gradient.md)
+- [Optimistic gradient descent-ascent](optimistic-gradient-descent-ascent.md)
+- [Gap function of a variational inequality](gap-function-and-tangent-residual.md)
+- [Tangent residual of an operator](tangent-residual-of-an-operator.md)
 - [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
 
 ## Proof depends on
 
+- [Bound of the gap function by the tangent residual](bound-of-the-gap-function-by-the-tangent-residual.md)
+- [Unilateral improvements and the gap function](unilateral-improvements-and-the-gap-function.md)
 - [Monotonicity of the tangent residual along extragradient iterates](tangent-residual-monotone-extragradient.md)
 - [Last iterates of p-SCLI methods converge no faster than 1/sqrt(T)](last-iterate-lower-bound-sqrt-t.md)
 

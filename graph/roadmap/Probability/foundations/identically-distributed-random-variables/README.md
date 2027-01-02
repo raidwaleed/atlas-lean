@@ -12,4 +12,4 @@ The samples need not be defined on the same outcome space. A measurable event in
 
 ## In Mathlib
 
-- [`ProbabilityTheory.IdentDistrib.prodMk`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/IdentDistribIndep.lean#L39 "ProbabilityTheory.IdentDistrib.prodMk"): independent pairs have equal joint laws if their respective coordinates have equal laws and the first source measure is finite.
+- [`ProbabilityTheory.IdentDistrib.prodMk`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/IdentDistribIndep.lean#L42 "ProbabilityTheory.IdentDistrib.prodMk"): independent pairs have equal joint laws if their respective coordinates have equal laws and the first source measure is finite.

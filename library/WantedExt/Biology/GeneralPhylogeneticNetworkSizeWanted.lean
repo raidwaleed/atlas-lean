@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.GeneralPhylogeneticNetworkCountWanted
+public import Domains.Biology.Phylogenetics.GeneralNetworkAsymptotics.NetworkMatrix
 
 /-!
 # Vertex count and finiteness of general phylogenetic networks

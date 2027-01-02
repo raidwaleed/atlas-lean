@@ -12,7 +12,7 @@ Translating both inputs by $a^{-1}$ reduces the measurement to one from the iden
 
 ## In Mathlib
 
-- [The group and pseudometric data behind the distance formula](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Defs.lean#L229 "SeminormedGroup") (`Analysis/Normed/Group/Defs`)
-- [Continuity of the extended norm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Continuity.lean#L41 "continuous_eNorm") (`Analysis/Normed/Group/Continuity`)
-- [A neighbourhood estimate for an additive group difference](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Lemmas.lean#L35 "eventually_norm_sub_lt") (`Analysis/Normed/Group/Lemmas`)
-- [Recognising isometric homomorphisms by norm preservation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Uniform.lean#L120 "MonoidHomClass.isometry_iff_norm") (`Analysis/Normed/Group/Uniform`)
+- [The group and pseudometric data behind the distance formula](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Defs.lean#L237 "SeminormedGroup") (`Analysis/Normed/Group/Defs`)
+- [Continuity of the extended norm](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Continuity.lean#L41 "continuous_eNorm") (`Analysis/Normed/Group/Continuity`)
+- [A neighbourhood estimate for an additive group difference](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Lemmas.lean#L38 "eventually_norm_sub_lt") (`Analysis/Normed/Group/Lemmas`)
+- [Recognising isometric homomorphisms by norm preservation](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Uniform.lean#L123 "MonoidHomClass.isometry_iff_norm") (`Analysis/Normed/Group/Uniform`)

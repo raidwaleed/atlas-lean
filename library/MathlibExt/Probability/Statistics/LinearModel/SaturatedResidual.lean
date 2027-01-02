@@ -29,7 +29,7 @@ open Matrix MeasureTheory ProbabilityTheory
 private theorem matrix_eq_zero_of_rank_eq_zero {m : Type*} [Fintype m]
     {A : Matrix m m ℝ} (h : A.rank = 0) : A = 0 := by
   classical
-  have hfin : Module.finrank ℝ ↥A.mulVecLin.range = 0 := h
+  have hfin : Module.finrank ℝ ↥A.mulVecLin.range = 0 := (by simpa only [Matrix.finrank_range_mulVecLin] using h)
   have hbot : A.mulVecLin.range = ⊥ := (Submodule.finrank_eq_zero).mp hfin
   have hmap : A.mulVecLin = 0 := (LinearMap.range_eq_bot).mp hbot
   apply Matrix.ext_of_mulVec_single

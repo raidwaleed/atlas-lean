@@ -3870,7 +3870,8 @@ private theorem c_vol_D (n : ℕ) : 1 ≤ (n.factorial : ℝ≥0∞) * volume (c
       rw [Measure.addHaar_image_linearMap, LinearMap.det_toLin', Matrix.det_diagonal,
         Finset.abs_prod]
       simp [c_abs_sg]
-    simp [h3]
+    simp only [h3]
+    simp
   rw [h0] at h1
   have h4 : (n.factorial : ℝ≥0∞) * ENNReal.ofReal ((2 * Real.Gamma (1 / 1 + 1)) ^
       Fintype.card (Fin n) / Real.Gamma (Fintype.card (Fin n) / 1 + 1)) = 2 ^ n := by

@@ -98,7 +98,7 @@ public lemma polynomial_second {G : ℝ} (hG : 0 < G) (T t : ℝ) :
   rw [← he, energy, ← SchwartzMap.integral_norm_sq_fourier]
   have hle : -(1 / 2 : ℝ) ≤ 1 / 2 := by norm_num
   have hi : Integrable (fun x : ℝ ↦ ‖𝓕 (packet T G t) x‖ ^ 2) :=
-    ((𝓕 (packet T G t)).memLp ↑(2 : ℕ)).integrable_norm_pow (by decide)
+    ((𝓕 (packet T G t)).memLp ↑(2 : ℕ) (by simp)).integrable_norm_pow (by decide)
   have hf : Continuous f := (continuous_polynomial T).norm.pow 2
   refine le_trans (intervalIntegral.integral_mono_on hle
     ((hf.comp (show Continuous (fun x : ℝ ↦ t + G * x) by fun_prop)).intervalIntegrable _ _)
@@ -119,7 +119,7 @@ private lemma fourier_sq (f : 𝓢(ℝ, ℂ)) {B : ℝ} (hB : 0 < B)
     intro x hx
     rw [hs x (lt_of_not_ge fun h ↦ hx (abs_le.mp h)), norm_zero]
   have hsq : Integrable (fun x ↦ ‖f x‖ ^ 2) :=
-    (f.memLp ↑(2 : ℕ)).integrable_norm_pow (by decide)
+    (f.memLp ↑(2 : ℕ) (by simp)).integrable_norm_pow (by decide)
   have hbound (c : ℝ) : 2 * c * m ≤ (∫ x : ℝ, ‖f x‖ ^ 2) + 2 * B * c ^ 2 := by
     have hc : IntegrableOn (fun _ : ℝ ↦ c ^ 2) S :=
       integrableOn_const (by rw [Real.volume_Icc]; exact ENNReal.ofReal_ne_top)

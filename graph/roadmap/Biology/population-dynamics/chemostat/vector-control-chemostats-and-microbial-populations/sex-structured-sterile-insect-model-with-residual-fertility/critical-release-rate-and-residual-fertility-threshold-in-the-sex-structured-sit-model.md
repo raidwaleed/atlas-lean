@@ -10,7 +10,7 @@ $$
 \end{aligned}
 $$
 
-Define the basic offspring numbers $\mathcal N_F=(1-r)\rho/\mu_F$ and $\mathcal N_M=r\rho/\mu_M$, both assumed $>1$. Without releases the population converges to the wild equilibrium $(M_w^*,F_w^*)=\frac{\ln\mathcal N_F}{\beta(\mathcal N_F+\mathcal N_M)}(\mathcal N_M,\mathcal N_F)$.
+Define the basic offspring numbers $\mathcal N_F=(1-r)\rho/\mu_F$ and $\mathcal N_M=r\rho/\mu_M$, both assumed $>1$. Without releases every solution with $F(0)>0$ (assumed here; source not consulted) converges to the wild equilibrium $(M_w^*,F_w^*)=\frac{\ln\mathcal N_F}{\beta(\mathcal N_F+\mathcal N_M)}(\mathcal N_M,\mathcal N_F)$; a solution with $F(0)=0$ keeps $F\equiv 0$, and its males die out.
 
 **Constant releases.** Fix $M_S\equiv M_S^*=\Lambda/\mu_S$. Positive equilibria satisfy $F^*/M^*=\mathcal N_F/\mathcal N_M$.
 

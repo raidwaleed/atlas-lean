@@ -58,7 +58,8 @@ theorem planted_intersection_collision {m : ℕ} (hm : 0 < m) {p : ℝ} (hp : 0 
     simp only [card_empty,pow_zero,Nat.sub_zero,one_mul] at add
     have e : (∑ Q : Finset (Fin m), if Q = ∅ then 0 else p^Q.card*(1-p)^(m-Q.card)) =
         ∑ Q ∈ univ.erase (∅ : Finset (Fin m)), p^Q.card*(1-p)^(m-Q.card) := by
-      rw [sum_ite]; simp [filter_ne']
+      rw [← sum_erase_add _ _ (mem_univ ∅), ite_eq_left rfl, add_zero]
+      exact sum_congr rfl fun Q hQ => ite_eq_right (ne_of_mem_erase hQ)
     rw [e]; linarith
   have eval : collision = (1-(1-p)^m) / (m*p) := by
     dsimp only [collision]; rw [Finset.sum_comm]

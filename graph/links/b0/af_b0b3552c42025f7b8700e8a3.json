@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/reinforcement-learning/bandits-and-exploration/best-arm-identification/cumulative-regret-of-a-history.md"}], "id": "af_b0b3552c42025f7b8700e8a3", "object": [{"location": {"declaration": "Cslib.MachineLearning.SimpleRegret.cumulativeRegret"}}]}

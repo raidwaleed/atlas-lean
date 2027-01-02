@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Sequentially open sets and sequential spaces
-2. Fréchet–Urysohn spaces, where closures are reached by convergent sequences
-3. Franklin's theorem that the sequential spaces are the quotients of metrisable spaces
-4. Hereditarily quotient maps and Fréchet–Urysohn spaces as their images of metrisable spaces
-5. Transfinite sequential closure and the sequential order of a space
-6. The Arens space, sequential but not Fréchet–Urysohn
-7. Products of a sequential space with a locally compact sequential Hausdorff space are sequential
-8. Countable tightness of sequential spaces
+- Sequentially open sets and sequential spaces: [Franklin's theorem on sequential spaces and metrisable spaces](franklin-theorem-on-sequential-spaces.md), in its first paragraph
+- Fréchet–Urysohn spaces, where closures are reached by convergent sequences: [Detecting closure by sequences in a Fréchet–Urysohn space](../../../../Analysis/operator-theory/sequences-detect-closure.md)
+- Franklin's theorem that the sequential spaces are the quotients of metrisable spaces: [Franklin's theorem on sequential spaces and metrisable spaces](franklin-theorem-on-sequential-spaces.md)
+- The Arens space, sequential but not Fréchet–Urysohn: [The Arens space of iterated convergent sequences](arens-space.md)
+- Countable tightness of sequential spaces: [Countable tightness and sequential spaces](countable-tightness-of-sequential-spaces.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Hereditarily quotient maps and Fréchet–Urysohn spaces as their images of metrisable spaces
+2. Transfinite sequential closure and the sequential order of a space
+3. Products of a sequential space with a locally compact sequential Hausdorff space are sequential
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

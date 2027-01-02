@@ -367,7 +367,7 @@ private theorem cq_range_finite (x : ℝ) (hx : Irrational x) (a b c : ℤ) (ha 
   have hcoeff (i : ℕ) : p.coeff i = triA a b c x n * (if i = 2 then 1 else 0)
       + triB a b c x n * (if 1 = i then 1 else 0) + if i = 0 then triC a b c x n else 0 := by
     simp only [hp, Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
-      Polynomial.coeff_X, Polynomial.coeff_C]
+      Polynomial.coeff_X, eq_comm, Polynomial.coeff_C]
   have hp0 : p.map (Int.castRingHom ℝ) ≠ 0 := by
     rw [Polynomial.map_ne_zero_iff (RingHom.injective_int _)]
     exact fun h => hA0 (by simpa [hcoeff] using congrArg (fun q => q.coeff 2) h)

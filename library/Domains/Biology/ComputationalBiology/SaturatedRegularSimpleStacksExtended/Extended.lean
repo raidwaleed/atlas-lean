@@ -247,8 +247,8 @@ private theorem noCross_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D �
   simp only
   omega
 
-theorem degree_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {v : ℕ} (hv : v < b)
-    (_hav : a ≤ v) : degree (reflect a b D) v = degree D (a + b - 1 - v) := by
+theorem degree_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {v : ℕ} (hv : v < b) :
+    degree (reflect a b D) v = degree D (a + b - 1 - v) := by
   classical
   unfold degree
   refine Finset.card_bij (fun p _ => (a + b - 1 - p.2, a + b - 1 - p.1)) ?_ ?_ ?_
@@ -315,7 +315,7 @@ theorem reflect_esatC {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : ESatC a b D) :
   obtain ⟨hsub, hnc, hdeg, hadd⟩ := h
   refine ⟨reflect_subset_box hsub, noCross_reflect hsub hnc, fun v => ?_, ?_⟩
   · by_cases hv : a ≤ v ∧ v < b
-    · rw [degree_reflect hsub hv.2 hv.1, ← capE_reflect hv.2 hv.1]
+    · rw [degree_reflect hsub hv.2, ← capE_reflect hv.2 hv.1]
       exact hdeg _
     · have h0 : degree (reflect a b D) v = 0 := by
         rw [degree_eq_zero_iff]
@@ -329,8 +329,8 @@ theorem reflect_esatC {a b : ℕ} {D : Finset (ℕ × ℕ)} (h : ESatC a b D) :
   · intro u v hu huv hvb hnotmem hdu hdv
     have hu' : a ≤ a + b - 1 - v := by omega
     have hv' : a + b - 1 - u < b := by omega
-    rw [degree_reflect hsub (show u < b by omega) hu] at hdu
-    rw [degree_reflect hsub hvb (show a ≤ v by omega)] at hdv
+    rw [degree_reflect hsub (show u < b by omega)] at hdu
+    rw [degree_reflect hsub hvb] at hdv
     have hdu' : degree D (a + b - 1 - u) < capE a b (a + b - 1 - u) := by
       rw [capE_reflect (show u < b by omega) hu]
       exact hdu

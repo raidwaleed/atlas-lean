@@ -13,6 +13,7 @@ public import Mathlib.Probability.Moments.SubGaussian
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.ProductMeasure
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # Hoeffding's tail bound for U-statistics
@@ -33,8 +34,9 @@ For `m = 0` or `m > n` the bound is `1`.
   over all permutations `σ` of the sample is `n!` times the U-statistic
   (`sum_perm_comp_embedding`), so `U(x)` is the average of `W(x ∘ σ)` over the permutations.
 * By convexity of `exp` and the permutation invariance of the product measure, the moment
-  generating function of `U - θ` is at most that of `W - θ`. The blocks are independent, so by
-  Hoeffding's lemma (`hasSubgaussianMGF_of_mem_Icc`) `U - θ` is sub-Gaussian with variance proxy
+  generating function of `U - θ` is at most that of `W - θ`, a product over the independent
+  blocks (`integral_exp_mul_uStatistic_sub_le`). So by Hoeffding's lemma
+  (`hasSubgaussianMGF_of_mem_Icc`) `U - θ` is sub-Gaussian with variance proxy
   `(b - a)² / (4 k)`, and the tail follows (`HasSubgaussianMGF.measure_ge_le`).
 
 ## References
@@ -102,6 +104,127 @@ private theorem inv_mul_sum_mem_Icc {ι : Type*} [Fintype ι] {s a b : ℝ}
     exact Finset.sum_le_sum fun i _ => (hv i).1
   · rw [inv_mul_le_iff₀ hs0, ← hsum]
     exact Finset.sum_le_sum fun i _ => (hv i).2
+
+/-- **Hoeffding's comparison for U-statistics: for a probability law $\mu$, a measurable kernel
+$h$ of degree $m$ with $1 \le m \le n$, and reals $c$, $s$ and $B$ with $s\, h(y) \le B$ for
+every $y$, the U-statistic $U$ of $h$ on $n$ independent draws from $\mu$ satisfies
+$\mathbb{E}[e^{s(U - c)}] \le \big(\mathbb{E}[e^{(s/k)(h(Y) - c)}]\big)^k$, where $Y$ is made of
+$m$ independent draws from $\mu$ and $k = \lfloor n/m \rfloor$.**
+
+Source: derived here, from the comparison with independent blocks in the proof of Hoeffding's
+inequality for U-statistics in this module, with an upper bound on $s\, h$ in place of a range
+of $h$. -/
+theorem integral_exp_mul_uStatistic_sub_le {m n : ℕ} (μ : Measure α) [IsProbabilityMeasure μ]
+    {h : (Fin m → α) → ℝ} (hh : Measurable h) (hm : 1 ≤ m) (hmn : m ≤ n) (c s : ℝ) {B : ℝ}
+    (hB : ∀ y, s * h y ≤ B) :
+    ∫ x, exp (s * (uStatistic h x - c)) ∂(Measure.pi fun _ : Fin n => μ) ≤
+      (∫ z, exp (s / (n / m : ℕ) * (h z - c)) ∂(Measure.pi fun _ : Fin m => μ)) ^ (n / m) := by
+  set P := Measure.pi fun _ : Fin n => μ
+  set k := n / m with hk
+  have hk0 : (0 : ℝ) < k := by exact_mod_cast Nat.div_pos hmn (by omega)
+  -- `k` blocks of `m` indices among the first `k m`, and the average `W` of `h` over the blocks.
+  let g : (Σ _ : Fin k, Fin m) ↪ Fin n := (Equiv.sigmaEquivProd (Fin k) (Fin m)).toEmbedding.trans
+    (finProdFinEquiv.toEmbedding.trans (Fin.castLEEmb (Nat.div_mul_le_self n m)))
+  let W : (Fin n → α) → ℝ := fun x => (k : ℝ)⁻¹ * ∑ j, h (fun l => x (g ⟨j, l⟩))
+  have hmW : Measurable W := Measurable.const_mul (Finset.measurable_sum _ fun j _ =>
+    hh.comp (measurePreserving_coordinates μ ((Function.Embedding.sigmaMk j).trans g)).measurable) _
+  have hn : (0 : ℝ) < n.factorial := by exact_mod_cast n.factorial_pos
+  have hU : ∀ x, uStatistic h x = (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), W (x ∘ σ) := by
+    intro x
+    have hj : ∀ j : Fin k, ∑ σ : Equiv.Perm (Fin n), h (fun l => (x ∘ σ) (g ⟨j, l⟩)) =
+        n.factorial * uStatistic h x :=
+      fun j => sum_perm_comp_embedding h x ((Function.Embedding.sigmaMk j).trans g)
+    simp only [W, ← Finset.mul_sum]
+    rw [Finset.sum_comm]
+    simp only [hj, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have hσ : ∀ σ : Equiv.Perm (Fin n), MeasurePreserving (fun x : Fin n → α => x ∘ σ) P P :=
+    fun σ => measurePreserving_coordinates μ (σ : Fin n ≃ Fin n).toEmbedding
+  have hmU : Measurable fun x : Fin n → α => uStatistic h x := by
+    simp only [hU]
+    exact (Finset.measurable_sum _ fun σ _ => hmW.comp (hσ σ).measurable).const_mul _
+  -- The exponents are bounded above.
+  have hsW : ∀ x, s * W x ≤ B := fun x => by
+    calc s * W x = (k : ℝ)⁻¹ * ∑ j, s * h (fun l => x (g ⟨j, l⟩)) := by
+          simp only [W, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun j _ => by ring
+      _ ≤ (k : ℝ)⁻¹ * ∑ _j : Fin k, B :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ => hB _) (inv_nonneg.2 hk0.le)
+      _ = B := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+          field_simp
+  have hsU : ∀ x, s * uStatistic h x ≤ B := fun x => by
+    calc s * uStatistic h x = (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), s * W (x ∘ σ) := by
+          simp only [hU x, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun σ _ => by ring
+      _ ≤ (n.factorial : ℝ)⁻¹ * ∑ _σ : Equiv.Perm (Fin n), B :=
+          mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun σ _ => hsW _) (inv_nonneg.2 hn.le)
+      _ = B := by
+          rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin,
+            nsmul_eq_mul]
+          field_simp
+  have hF : Measurable fun x => exp (s * (W x - c)) := by fun_prop
+  have hint : ∀ σ : Equiv.Perm (Fin n), Integrable (fun x => exp (s * (W (x ∘ σ) - c))) P :=
+    fun σ => Integrable.of_bound (hF.comp (hσ σ).measurable).aestronglyMeasurable
+      (exp (B - s * c)) (ae_of_all _ fun x => by
+        rw [Real.norm_of_nonneg (exp_pos _).le]
+        exact exp_le_exp.2 (by linarith [hsW (x ∘ σ)]))
+  have hmeasU : Measurable fun x : Fin n → α => exp (s * (uStatistic h x - c)) := by fun_prop
+  have hintU : Integrable (fun x => exp (s * (uStatistic h x - c))) P :=
+    Integrable.of_bound hmeasU.aestronglyMeasurable (exp (B - s * c)) (ae_of_all _ fun x => by
+        rw [Real.norm_of_nonneg (exp_pos _).le]
+        exact exp_le_exp.2 (by linarith [hsU x]))
+  have hw : ∑ _σ : Equiv.Perm (Fin n), (n.factorial : ℝ)⁻¹ = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have hpt : ∀ x, exp (s * (uStatistic h x - c)) ≤
+      (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), exp (s * (W (x ∘ σ) - c)) := by
+    intro x
+    have hsum : s * (uStatistic h x - c) =
+        ∑ σ : Equiv.Perm (Fin n), (n.factorial : ℝ)⁻¹ • (s * (W (x ∘ σ) - c)) := by
+      rw [hU x]
+      simp only [smul_eq_mul, mul_sub, Finset.sum_sub_distrib, ← Finset.mul_sum,
+        Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+      field_simp
+    rw [hsum, Finset.mul_sum]
+    exact convexOn_exp.map_sum_le (fun _ _ => by positivity) hw fun _ _ => Set.mem_univ _
+  have hinv : ∀ σ : Equiv.Perm (Fin n),
+      ∫ x, exp (s * (W (x ∘ σ) - c)) ∂P = ∫ x, exp (s * (W x - c)) ∂P := fun σ =>
+    integral_comp_of_measurePreserving_aesm (hσ σ) hF.aestronglyMeasurable
+  -- The block average: `k` independent variables.
+  let ν := Measure.pi fun _ : Fin k => Measure.pi fun _ : Fin m => μ
+  have hΨ : MeasurePreserving (fun (x : Fin n → α) (j : Fin k) (l : Fin m) => x (g ⟨j, l⟩)) P ν
+      := by
+    have h2 : MeasurePreserving (MeasurableEquiv.piCurry fun (_ : Fin k) (_ : Fin m) => α)
+        (Measure.pi fun _ => μ) ν := by
+      refine ⟨(MeasurableEquiv.piCurry _).measurable, ?_⟩
+      rw [← Measure.infinitePi_eq_pi, Measure.infinitePi_map_piCurry (μ := fun _ _ => μ),
+        Measure.infinitePi_eq_pi]
+      simp only [Measure.infinitePi_eq_pi, ν]
+    exact h2.comp (measurePreserving_coordinates μ g)
+  have hG : Measurable fun y : Fin k → Fin m → α =>
+      exp (s * ((k : ℝ)⁻¹ * ∑ j, h (y j) - c)) := by fun_prop
+  calc ∫ x, exp (s * (uStatistic h x - c)) ∂P
+      ≤ ∫ x, (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), exp (s * (W (x ∘ σ) - c)) ∂P :=
+        integral_mono hintU ((integrable_finsetSum _ fun σ _ => hint σ).const_mul _) hpt
+    _ = ∫ x, exp (s * (W x - c)) ∂P := by
+        rw [integral_const_mul, integral_finsetSum _ fun σ _ => hint σ]
+        simp only [hinv, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
+          Fintype.card_fin, nsmul_eq_mul]
+        field_simp
+    _ = ∫ y, exp (s * ((k : ℝ)⁻¹ * ∑ j, h (y j) - c)) ∂ν :=
+        integral_comp_of_measurePreserving_aesm hΨ hG.aestronglyMeasurable
+    _ = ∫ y, ∏ j, exp (s / k * (h (y j) - c)) ∂ν := by
+        refine integral_congr_ae (ae_of_all _ fun y => ?_)
+        simp only
+        rw [← exp_sum]
+        congr 1
+        rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
+          Fintype.card_fin, nsmul_eq_mul]
+        field_simp
+    _ = ∏ _j : Fin k, ∫ z, exp (s / k * (h z - c)) ∂(Measure.pi fun _ : Fin m => μ) :=
+        integral_fintype_prod_eq_prod (fun _ z => exp (s / k * (h z - c)))
+    _ = _ := by rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- **Hoeffding's tail bound for U-statistics.** Let $\mu$ be a probability measure on a
 measurable space $\alpha$, let $m$ and $n$ be natural numbers, and let
@@ -171,41 +294,6 @@ theorem measureReal_uStatistic_sub_ge_le {m n : ℕ} (μ : Measure α)
   have hmgf : ∀ s : ℝ, mgf (fun x => uStatistic h x - θ) P s ≤
       exp ((b - a) ^ 2 / (4 * k) * s ^ 2 / 2) := by
     intro s
-    have hF : Measurable fun x => exp (s * (W x - θ)) := by fun_prop
-    have hint : ∀ σ : Equiv.Perm (Fin n), Integrable (fun x => exp (s * (W (x ∘ σ) - θ))) P :=
-      fun σ => integrable_exp_mul_of_mem_Icc
-        (((hmW.comp (hσ σ).measurable).sub_const θ).aemeasurable) (ae_of_all _ fun x =>
-          ⟨sub_le_sub_right (hW (x ∘ σ)).1 θ, sub_le_sub_right (hW (x ∘ σ)).2 θ⟩)
-    have hw : ∑ _σ : Equiv.Perm (Fin n), (n.factorial : ℝ)⁻¹ = 1 := by
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-      field_simp
-    have hpt : ∀ x, exp (s * (uStatistic h x - θ)) ≤
-        (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), exp (s * (W (x ∘ σ) - θ)) := by
-      intro x
-      have hsum : s * (uStatistic h x - θ) =
-          ∑ σ : Equiv.Perm (Fin n), (n.factorial : ℝ)⁻¹ • (s * (W (x ∘ σ) - θ)) := by
-        rw [hU x]
-        simp only [smul_eq_mul, mul_sub, Finset.sum_sub_distrib, ← Finset.mul_sum,
-          Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-        field_simp
-      rw [hsum, Finset.mul_sum]
-      exact convexOn_exp.map_sum_le (fun _ _ => by positivity) hw fun _ _ => Set.mem_univ _
-    have hinv : ∀ σ : Equiv.Perm (Fin n),
-        ∫ x, exp (s * (W (x ∘ σ) - θ)) ∂P = ∫ x, exp (s * (W x - θ)) ∂P := fun σ =>
-      integral_comp_of_measurePreserving_aesm (hσ σ) hF.aestronglyMeasurable
-    -- The block average: `k` independent variables, each sub-Gaussian by Hoeffding's lemma.
-    let ν := Measure.pi fun _ : Fin k => Measure.pi fun _ : Fin m => μ
-    have hΨ : MeasurePreserving (fun (x : Fin n → α) (j : Fin k) (i : Fin m) => x (g ⟨j, i⟩)) P ν
-        := by
-      have h2 : MeasurePreserving (MeasurableEquiv.piCurry fun (_ : Fin k) (_ : Fin m) => α)
-          (Measure.pi fun _ => μ) ν := by
-        refine ⟨(MeasurableEquiv.piCurry _).measurable, ?_⟩
-        rw [← Measure.infinitePi_eq_pi, Measure.infinitePi_map_piCurry (μ := fun _ _ => μ),
-          Measure.infinitePi_eq_pi]
-        simp only [Measure.infinitePi_eq_pi, ν]
-      exact h2.comp (measurePreserving_coordinates μ g)
-    have hG : Measurable fun y : Fin k → Fin m → α =>
-        exp (s * ((k : ℝ)⁻¹ * ∑ j, h (y j) - θ)) := by fun_prop
     have hfac : ∫ z, exp (s / k * (h z - θ)) ∂(Measure.pi fun _ : Fin m => μ) ≤
         exp ((b - a) ^ 2 / 4 * (s / k) ^ 2 / 2) := by
       have hH := (hasSubgaussianMGF_of_mem_Icc (μ := Measure.pi fun _ : Fin m => μ)
@@ -216,32 +304,19 @@ theorem measureReal_uStatistic_sub_ge_le {m n : ℕ} (μ : Measure α)
         norm_num
       rw [hc] at hH
       exact hH
+    have hB : ∀ y, s * h y ≤ |s| * (|a| + |b|) := fun y => by
+      have hy : |h y| ≤ |a| + |b| := abs_le.2 ⟨by linarith [(hab y).1, neg_abs_le a, abs_nonneg b],
+        by linarith [(hab y).2, le_abs_self b, abs_nonneg a]⟩
+      calc s * h y ≤ |s * h y| := le_abs_self _
+        _ = |s| * |h y| := abs_mul _ _
+        _ ≤ |s| * (|a| + |b|) := mul_le_mul_of_nonneg_left hy (abs_nonneg s)
     calc mgf (fun x => uStatistic h x - θ) P s = ∫ x, exp (s * (uStatistic h x - θ)) ∂P := rfl
-      _ ≤ ∫ x, (n.factorial : ℝ)⁻¹ * ∑ σ : Equiv.Perm (Fin n), exp (s * (W (x ∘ σ) - θ)) ∂P :=
-          integral_mono (integrable_exp_mul_of_mem_Icc (hmU.sub_const θ).aemeasurable
-            (ae_of_all _ hUmem)) ((integrable_finsetSum _ fun σ _ => hint σ).const_mul _) hpt
-      _ = ∫ x, exp (s * (W x - θ)) ∂P := by
-          rw [integral_const_mul, integral_finsetSum _ fun σ _ => hint σ]
-          simp only [hinv, Finset.sum_const, Finset.card_univ, Fintype.card_perm,
-            Fintype.card_fin, nsmul_eq_mul]
-          field_simp
-      _ = ∫ y, exp (s * ((k : ℝ)⁻¹ * ∑ j, h (y j) - θ)) ∂ν :=
-          integral_comp_of_measurePreserving_aesm hΨ hG.aestronglyMeasurable
-      _ = ∫ y, ∏ j, exp (s / k * (h (y j) - θ)) ∂ν := by
-          refine integral_congr_ae (ae_of_all _ fun y => ?_)
-          simp only
-          rw [← exp_sum]
-          congr 1
-          rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-            Fintype.card_fin, nsmul_eq_mul]
-          field_simp
-      _ = ∏ _j : Fin k, ∫ z, exp (s / k * (h z - θ)) ∂(Measure.pi fun _ : Fin m => μ) :=
-          integral_fintype_prod_eq_prod (fun _ z => exp (s / k * (h z - θ)))
-      _ ≤ ∏ _j : Fin k, exp ((b - a) ^ 2 / 4 * (s / k) ^ 2 / 2) :=
-          Finset.prod_le_prod₀ (fun _ _ => integral_nonneg fun _ => (exp_pos _).le)
-            fun _ _ => hfac
+      _ ≤ (∫ z, exp (s / k * (h z - θ)) ∂(Measure.pi fun _ : Fin m => μ)) ^ k :=
+          integral_exp_mul_uStatistic_sub_le μ hh hm hmn θ s hB
+      _ ≤ exp ((b - a) ^ 2 / 4 * (s / k) ^ 2 / 2) ^ k :=
+          pow_le_pow_left₀ (integral_nonneg fun _ => (exp_pos _).le) hfac k
       _ = exp ((b - a) ^ 2 / (4 * k) * s ^ 2 / 2) := by
-          rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, ← exp_nat_mul]
+          rw [← exp_nat_mul]
           congr 1
           field_simp
   -- The tail.

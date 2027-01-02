@@ -19,7 +19,7 @@ The [free-decay inequality for a conducting ball](magnetic-free-decay-poincare.m
 
 ## Proof depends on
 
-- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md), for $\nabla\times A=B$
+- [Biot–Savart law for velocity recovery from vorticity in three dimensions](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md), for $\nabla\times A=B$
 - [Poisson equation for a compactly supported volume source](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/newtonian-potentials-of-volume-sources/poisson-equation-for-a-compactly-supported-volume-source.md), for $-\Delta A=J$
 - [Newton's shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md), for the means of $1/|x-y|$ and of $A$ over spheres
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md) and [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md), for the exchange of a spherical mean with the integral over $y$

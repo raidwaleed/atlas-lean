@@ -22,6 +22,7 @@ public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsIteratedDeriv
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsUnitWindow
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsHasSumLogDerivZero
 public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsLogDerivAPointPartialFraction
+public import MathlibExt.NumberTheory.SelbergClassDerivativeAPointsExistsNoAPointLeft
 
 /-!
 # a-points of derivatives of functions in the Selberg class
@@ -40,6 +41,9 @@ identically and every point is a `0`-point); they are stated under the hypothesi
 `a ≠ 0` or `F` has a nonzero Dirichlet coefficient `a(n)` with `n ≥ 2`, the setting of the
 proofs (the paper's own proof of Lemma 1 treats `a ≠ 0` and cites Šimenas, who works with
 nonconstant `F`, for `a = 0`).
+
+Proved and moved to `MathlibExt.NumberTheory.SelbergClassDerivativeAPointsExistsNoAPointLeft`:
+`exists_no_aPoint_left`.
 
 Proved targets (`logDeriv_aPoint_partialFraction`) are re-exported via the module header
 above.
@@ -86,22 +90,6 @@ theorem aPointCount_of_nonpos (F : SelbergClassFunction) (k : ℕ) (a : ℂ) (E�
 end SelbergClassFunction
 
 open SelbergClassFunction
-
-/-- **No $a$-points of derivatives far to the left (Lemma 3).** Let $F$ be a function in the
-Selberg class with Dirichlet coefficients $a(n)$, let $k \ge 1$, and let $a \in \mathbb{C}$ be such
-that $a \ne 0$ or $a(n) \ne 0$ for some $n \ge 2$. Then there are real numbers $E_2 \le 0$ and
-$\tau$ such that the $k$-th derivative $F^{(k)}$ satisfies $F^{(k)}(s) \ne a$ for every
-$s \in \mathbb{C}$ with $\operatorname{Re} s \le E_2$ and $|\operatorname{Im} s| \ge \tau$.
-
-For $F = 1$ and $a = 0$ every point is a $0$-point, so the hypothesis on $a$ cannot be dropped.
-
-Source: M. P. Chaudhary, Salem Guiben, Kamel Mazhouda and Mohammed Mekkaoui, *On the a-Points
-of the kth Derivative of an L-Function in the Selberg Class*, INTEGERS 24 (2024), Article A11,
-Lemma 3 (`integers-2024-A11-lem-3`). -/
-public theorem_wanted SelbergClassFunction.exists_no_aPoint_left (F : SelbergClassFunction)
-    (k : ℕ) (hk : 1 ≤ k) (a : ℂ) (hF : a ≠ 0 ∨ ∃ n, 2 ≤ n ∧ F.coeff n ≠ 0) :
-    ∃ E₂ : ℝ, E₂ ≤ 0 ∧ ∃ τ : ℝ, ∀ s : ℂ, s.re ≤ E₂ → τ ≤ |s.im| →
-      iteratedDeriv k F.toFun s ≠ a
 
 /-- **Asymptotic count of a-points of derivatives in the Selberg class.** Let $F$ be a function in
 the Selberg class with conductor $Q$, Gamma-factor scalings $\lambda_1, \dots, \lambda_r$ and

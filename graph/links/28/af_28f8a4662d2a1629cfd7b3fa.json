@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/sat-solving/dpll-conflict-driven-clause-learning-and-solver-states/existence-of-an-asserting-learning-scheme.md"}], "id": "af_28f8a4662d2a1629cfd7b3fa", "object": [{"location": {"declaration": "MathlibExt.Logic.UnitResolutionSATStatesWanted.exists_assertingLearningScheme"}}]}

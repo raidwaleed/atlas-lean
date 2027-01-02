@@ -9,8 +9,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Geometry.LiouvilleArnold
+public import MathlibExt.Geometry.WeinsteinConjecture3DDefs
 public import WantedExt.Geometry.DarbouxWanted
-public import WantedExt.Geometry.WeinsteinConjecture3DWanted
 
 /-!
 # Canonical symplectic structure on a cotangent bundle

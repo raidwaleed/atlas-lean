@@ -207,7 +207,8 @@ lemma aug_comm (r : ℤ) :
 
 /-- The given augmentation as a cochain map. -/
 def aug : total x y ⟶ dgHomComplex k y.unop x :=
-  CochainComplex.ofHom (fun r => ModuleCat.ofHom (diagonalAugmentation C x y r)) (aug_comm x y)
+  CochainComplex.ofHom (fun r => ModuleCat.ofHom (diagonalAugmentation C x y r))
+    (fun r => (aug_comm x y r).symm)
 
 /-- The linear splitting in column zero is a map of complexes. -/
 def sectionMap : dgHomComplex k y.unop x ⟶ total x y :=
@@ -217,6 +218,7 @@ def sectionMap : dgHomComplex k y.unop x ⟶ total x y :=
       apply ModuleCat.hom_ext
       apply LinearMap.ext
       intro z
+      symm
       change (total x y).d r (r + 1) (put x y 0 r r (by simp) ((extraBase x y).f r z)) =
         put x y 0 (r + 1) (r + 1) (by simp)
           ((extraBase x y).f (r + 1) ((dgHomComplex k y.unop x).d _ _ z))

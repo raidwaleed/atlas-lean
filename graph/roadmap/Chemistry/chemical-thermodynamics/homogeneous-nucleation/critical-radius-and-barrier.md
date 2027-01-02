@@ -88,6 +88,10 @@ Since $\gamma^{3}>0$ and $\Delta G_v^{2}>0$, this value is positive. $\blacksqua
 - The source writes the interfacial energy as $\gamma$ in the expression for $W$ and as $\sigma$ in its later formulas. Here both are written $\gamma$.
 - The sign convention $\Delta G_v<0$ expresses bulk preference for the new phase relative to the host.
 
+## Remarks
+
+If $\Delta G_v\ge0$ with $\gamma>0$, the model has no positive critical-radius maximum: at $\Delta G_v=0$ the real quotient $-2\gamma/\Delta G_v$ is undefined, and for $\Delta G_v>0$ it gives a negative radius outside the physical domain.
+
 ## Sources
 
 - [University of Cambridge DoITPoMS, Avoidance of Crystallization in Biological Systems teaching and learning package, "Nucleation and crystallization"](https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php): displayed formulas for $W$, the critical radius $r^{*}$ and the barrier $W^{*}$. The source writes $\sigma$ for $\gamma$ in its later formulas; this page uses $\gamma$ throughout.

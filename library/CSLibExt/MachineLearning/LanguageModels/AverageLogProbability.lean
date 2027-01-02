@@ -230,30 +230,19 @@ Source: derived here. -/
 theorem average_eventually_ge {q : ℕ → ℝ} {ε : ℝ} {n : ℕ}
     (hq : ∀ k, n ≤ k → -ε ≤ log (q k)) (δ : ℝ) (hδ : 0 < δ) :
     ∀ᶠ N : ℕ in atTop, -ε - δ ≤ (∑ k ∈ range N, log (q k)) / N := by
-  set C := ∑ i ∈ range n, (log (q i) + ε) with hC
-  -- for `N ≥ n`, the sum is at least `C - ε N`
-  have hsum : ∀ N, n ≤ N → C - ε * N ≤ ∑ i ∈ range N, log (q i) := by
-    intro N hN
-    have hsplit : ∑ i ∈ range N, (log (q i) + ε) =
-        C + ∑ i ∈ Ico n N, (log (q i) + ε) := by
-      rw [hC, sum_range_add_sum_Ico _ hN]
-    have hrest : 0 ≤ ∑ i ∈ Ico n N, (log (q i) + ε) :=
-      sum_nonneg fun i hi => by linarith [hq i (mem_Ico.1 hi).1]
-    have : ∑ i ∈ range N, (log (q i) + ε) = ∑ i ∈ range N, log (q i) + ε * N := by
-      rw [sum_add_distrib, sum_const, card_range, nsmul_eq_mul]; ring
-    linarith
-  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (|C| / δ)
-  filter_upwards [eventually_ge_atTop (max (max n N₀) 1)] with N hN
-  have hNn : n ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hN
-  have hN0 : N₀ ≤ N := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hN
-  have hN1 : (1 : ℝ) ≤ N := by exact_mod_cast le_trans (le_max_right _ _) hN
-  have hNpos : (0 : ℝ) < N := by linarith
+  -- the sum of the first `n` terms `log (q i) + ε`, divided by `N`, tends to `0`
+  have hlim := (tendsto_const_div_atTop_nhds_zero_nat
+    (∑ i ∈ range n, (log (q i) + ε))).eventually_const_lt (neg_lt_zero.2 hδ)
+  filter_upwards [hlim, eventually_ge_atTop n, eventually_gt_atTop 0] with N hN hnN hN0
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast hN0
+  -- the later terms are nonnegative
+  have hrest : 0 ≤ ∑ i ∈ Ico n N, (log (q i) + ε) :=
+    sum_nonneg fun i hi => by linarith [hq i (mem_Ico.1 hi).1]
+  have hsplit := sum_range_add_sum_Ico (fun i => log (q i) + ε) hnN
+  rw [sum_add_distrib (s := range N), sum_const, card_range, nsmul_eq_mul] at hsplit
+  rw [lt_div_iff₀ hNpos] at hN
   rw [le_div_iff₀ hNpos]
-  have hCN : |C| < δ * N := by
-    have h1 : |C| / δ < N := lt_of_lt_of_le hN₀ (by exact_mod_cast hN0)
-    rwa [div_lt_iff₀ hδ, mul_comm] at h1
-  have := hsum N hNn
-  nlinarith [neg_abs_le C]
+  linarith
 
 /-- **For an answer of two tokens of probability $1/2$ and an answer of six tokens of probability
 $7/10$, the sum of the log-probabilities prefers the first, $2\log(1/2) > 6\log(7/10)$ since
@@ -289,11 +278,7 @@ theorem two_orders :
     rw [lengthScore, h2]; simp
   have hp : ((7 : ℝ) / 10) ^ 6 < (1 / 2) ^ 2 := by norm_num
   refine ⟨?_, ?_, h1, h2, h3, h4, hp⟩
-  · rw [h1, h2]
-    have := log_lt_log (by positivity) hp
-    rw [log_pow, log_pow] at this
-    push_cast at this
-    linarith
+  · simpa only [h1, h2, log_pow, Nat.cast_ofNat] using log_lt_log (by positivity) hp
   · rw [h3, h4]
     exact log_lt_log (by norm_num) (by norm_num)
 

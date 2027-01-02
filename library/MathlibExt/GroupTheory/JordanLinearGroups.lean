@@ -147,16 +147,6 @@ private theorem jl_norm_unitary_mul_left (n : ℕ)
   CStarRing.norm_coe_unitary_mul
     ⟨((g : Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ), hg⟩ x
 
-/-- Bridge (right): right multiplication by a unitary coercion is isometric. -/
-private theorem jl_norm_unitary_mul_right (n : ℕ)
-    (g : Matrix.GeneralLinearGroup (Fin n) ℂ)
-    (hg : ((g : Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ)
-      ∈ unitary (Matrix (Fin n) (Fin n) ℂ)) (x : Matrix (Fin n) (Fin n) ℂ) :
-    ‖x * ((g : Matrix.GeneralLinearGroup (Fin n) ℂ) :
-      Matrix (Fin n) (Fin n) ℂ)‖ = ‖x‖ :=
-  CStarRing.norm_mul_coe_unitary x
-    ⟨((g : Matrix.GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ), hg⟩
-
 /-- Bridge: conjugation by a unitary coercion is isometric. -/
 private theorem jl_norm_conj (n : ℕ)
     (g : Matrix.GeneralLinearGroup (Fin n) ℂ)

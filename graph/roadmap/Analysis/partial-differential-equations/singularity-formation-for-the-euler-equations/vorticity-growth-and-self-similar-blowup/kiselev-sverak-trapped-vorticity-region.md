@@ -43,12 +43,14 @@ $$
 
 ## Proof depends on
 
+- [On the diagonal near the lowest boundary point the vertical velocity exceeds the horizontal one](kiselev-sverak-diagonal-velocity-comparison.md)
 - [Sector velocity asymptotics at the lowest boundary point of odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
+- [Global existence and uniqueness for globally Lipschitz ODEs](../../../ordinary-differential-equations/existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-global-exists-of-global-lipschitz.md), for the trajectories of the flow
 
 ## Expansion
 
-- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_2(x, t) > u_1(x, t)$, while $\sqrt2\,b(t)<\delta$, whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1, (4.7), p. 1215).
+The comparison of the two velocity components on the diagonal, and the sign of $u_1$ below it, have a page of their own, listed first under Proof depends on. The trapping argument along the trajectories, with a Grönwall bound at the two vertical sides, needs no further page. It remains to compare the statement with the proof of Theorem 1.1 in the source.
 
 ## Sources
 

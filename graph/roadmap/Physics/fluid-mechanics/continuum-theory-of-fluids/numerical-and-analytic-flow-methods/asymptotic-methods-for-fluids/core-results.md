@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76M45.
 
 ## Depends on
 
-- [Prandtl two-dimensional laminar boundary-layer equations](../../../laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
-- [Stokes flow past a sphere](../../../stokes-settling-velocity/stokes-flow-past-a-sphere.md)
-- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
+- [Prandtl two-dimensional laminar boundary-layer equations](../../../boundary-layers-and-turbulence/laminar-boundary-layers/prandtl-laminar-boundary-layer-equations.md)
+- [Stokes flow past a sphere](../../../viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Nondimensionalization of the incompressible Navier–Stokes equations and Reynolds-number scaling](../../../boundary-layers-and-turbulence/laminar-boundary-layers/navier-stokes-nondimensionalization-and-reynolds-number.md)
 - [Whitham modulation equations for nonlinear water waves](../../../../free-boundary-water-waves/stokes-waves-and-asymptotic-regimes/whitham-modulation-equations-for-water-waves.md)
 
 ## Proof depends on
@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Asymptotic analysis](../../../../../Analysis/asymptotic-analysis/README.md)
-- [Laminar boundary layers](../../../laminar-boundary-layers/README.md)
+- [Laminar boundary layers](../../../boundary-layers-and-turbulence/laminar-boundary-layers/README.md)
 
 ## Sources
 

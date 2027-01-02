@@ -22,7 +22,7 @@ $$\frac{\psi''(u)\,\psi(u)}{\psi'(u)^2} = \kappa \quad\text{constant on } [0,1],
 
 and the constant is $\kappa = (n-1)/n$ (so $\kappa = 0$ for $\mathrm{Bin}(1,p)$), $1$, $(r+1)/r$ for the three families respectively.
 
-## Expansion
+## Proof sketch
 
 If $\psi''\psi/\psi'^2 = \kappa$ then $\psi''/\psi' = \kappa\,\psi'/\psi$; integrating gives $\psi' = \alpha\psi^\kappa$. For $\kappa = 1$ this with $\psi(1) = 1$ gives $\psi(u) = e^{\alpha(u-1)}$. For $\kappa \ne 1$, separation of variables yields $\psi(u) = [\alpha(1-\kappa)(u-1) + 1]^{1/(1-\kappa)}$. When $\kappa < 1$, nonnegativity of all derivatives at $0$ forces $1/(1-\kappa)$ to be a positive integer and $\alpha(1-\kappa) \le 1$, giving $(1-p+pu)^n$ (the degenerate case $p = 1$ is the $n$-regular graph, $\psi = u^n$). When $\kappa > 1$ the expression is $\big((1-p)/(1-pu)\big)^r$ with $p < 1$.
 

@@ -30,14 +30,6 @@ $$
 
 where $?\Gamma$ is obtained by prefixing every occurrence in $\Gamma$ with $?$; in particular it may be empty. A sequent is derivable if it has such a proof tree, and cut-free derivable if it has one omitting the cut rule.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. Lazić and S. Schmitz, "Nonelementary Complexities for Branching VASS, MELL, and Extensions", ACM Transactions on Computational Logic 16(3), article 20 (2015), arXiv:1401.6785v3, §§2.1.1, 2.1.2, and 2.2.

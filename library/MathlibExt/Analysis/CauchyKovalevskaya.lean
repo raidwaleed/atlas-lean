@@ -114,8 +114,9 @@ private lemma pathCoeff_bound {n : ℕ} (c : X [×n]→L[ℝ] Y) (m : Fin n → 
 private def pathCoeff {n : ℕ} (c : X [×n]→L[ℝ] Y) : C(I, X) [×n]→L[ℝ] C(I, Y) :=
   (pathCoeffMap c).mkContinuous ‖c‖ (pathCoeff_bound c)
 
-/- The lifted Taylor series converges in the uniform norm around a constant path. -/
-private theorem analyticAt_path_comp [CompleteSpace Y] (g : C(X, Y)) {a : X}
+/- The lifted Taylor series converges in the uniform norm around a constant path. No completeness
+of `Y` is needed: a uniform tail bound replaces the completeness of `C(I, Y)`. -/
+private theorem analyticAt_path_comp (g : C(X, Y)) {a : X}
     (hg : AnalyticAt ℝ g a) :
     AnalyticAt ℝ (fun y : C(I, X) => g.comp y) (ContinuousMap.const I a) := by
   obtain ⟨p, r, h⟩ := hg
@@ -123,14 +124,27 @@ private theorem analyticAt_path_comp [CompleteSpace Y] (g : C(X, Y)) {a : X}
   have hr : r ≤ q.radius := h.r_le.trans (FormalMultilinearSeries.radius_le_of_le
     (fun n => (pathCoeffMap (p n)).mkContinuous_norm_le (norm_nonneg _) _))
   refine ⟨q, r, hr, h.r_pos, fun {y} hy => ?_⟩
-  have hsum := ((q.summable_norm_apply (Metric.eball_subset_eball hr hy)).of_norm).hasSum
-  convert hsum using 1
-  ext s
-  apply HasSum.unique _ ((ContinuousMap.evalCLM ℝ s).hasSum hsum)
-  change HasSum (fun n => p n fun _ => y s) (g (a + y s))
-  apply h.hasSum
-  rw [mem_eball_zero_iff] at hy ⊢
-  exact lt_of_le_of_lt (ENNReal.coe_le_coe.mpr (show ‖y s‖₊ ≤ ‖y‖₊ from y.norm_coe_le_norm s)) hy
+  have hnorm : Summable fun n => ‖q n fun _ => y‖ :=
+    q.summable_norm_apply (Metric.eball_subset_eball hr hy)
+  have hpt : ∀ s : I, HasSum (fun n => (q n fun _ => y) s) (g (a + y s)) := fun s => by
+    change HasSum (fun n => p n fun _ => y s) (g (a + y s))
+    apply h.hasSum
+    rw [mem_eball_zero_iff] at hy ⊢
+    exact lt_of_le_of_lt (ENNReal.coe_le_coe.mpr (show ‖y s‖₊ ≤ ‖y‖₊ from y.norm_coe_le_norm s)) hy
+  rw [HasSum, tendsto_iff_norm_sub_tendsto_zero]
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun t => ?_)
+    (tendsto_tsum_compl_atTop_zero fun n => ‖q n fun _ => y‖)
+  apply (ContinuousMap.norm_le _ (tsum_nonneg fun _ => norm_nonneg _)).mpr
+  intro s
+  have hc : HasSum (fun i : {x // x ∉ t} => (q i fun _ => y) s)
+      (g (a + y s) - ∑ i ∈ t, (q i fun _ => y) s) :=
+    (Finset.hasSum_compl_iff (f := fun i => (q i fun _ => y) s)
+      (a := g (a + y s) - ∑ i ∈ t, (q i fun _ => y) s) t).mpr (by rw [sub_add_cancel]; exact hpt s)
+  have hb := hc.norm_le_of_bounded (hnorm.comp_injective Subtype.val_injective).hasSum
+    (fun i => (q i fun _ => y).norm_coe_le_norm s)
+  refine le_trans (le_of_eq ?_) hb
+  rw [norm_sub_rev]
+  simp [ContinuousMap.sum_apply]
 
 private abbrev clip (t : ℝ) : I := projIcc 0 1 zero_le_one t
 
@@ -175,15 +189,14 @@ private lemma analytic_implicit {A B : Type} [NormedAddCommGroup A] [NormedSpace
     hd.implicitFunction_apply_self (by simp) pinv,
     hd.eventually_apply_eq_iff_implicitFunction (by simp) pinv⟩
 
-omit [NormedSpace ℝ X] in
-private lemma eventually_scaled {P : X × ℝ → Prop} {a : X}
+omit [NormedAddCommGroup X] [NormedSpace ℝ X] in
+private lemma eventually_scaled [TopologicalSpace X] {P : X × ℝ → Prop} {a : X}
     (h : ∀ᶠ p in 𝓝 (a, (0 : ℝ)), P p) :
     ∀ᶠ p : X × ℝ in 𝓝 (a, (0 : ℝ)), ∀ s : I, P (p.1, p.2 * s) := by
-  obtain ⟨r, hr, H⟩ := Metric.eventually_nhds_iff_ball.mp h
-  filter_upwards [Metric.ball_mem_nhds (a, (0 : ℝ)) hr] with p hp s
-  apply H
-  rw [← ball_prod_same] at hp ⊢
-  refine ⟨hp.1, ?_⟩
+  obtain ⟨u, hu, v, hv, huv⟩ := mem_nhds_prod_iff.mp h
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hv
+  filter_upwards [prod_mem_nhds hu (Metric.ball_mem_nhds (0 : ℝ) hr)] with p hp s
+  refine huv ⟨hp.1, hball ?_⟩
   have ht := hp.2
   simp only [Metric.mem_ball, Real.dist_eq, sub_zero] at ht ⊢
   rw [abs_mul, abs_of_nonneg s.2.1]
@@ -275,7 +288,7 @@ private lemma analytic_flow [CompleteSpace X] {a : X} (g : C(X, X)) (hg : Analyt
 private lemma characteristics [CompleteSpace X] (F : X × ℝ × ℝ → X)
     (f : X × ℝ × ℝ → ℝ) (u₀ : X → ℝ)
     (hF : AnalyticOnNhd ℝ F univ) (hf : AnalyticOnNhd ℝ f univ)
-    (hi : AnalyticOnNhd ℝ u₀ univ) (a : X) :
+    (a : X) (hi : AnalyticAt ℝ u₀ a) :
     ∃ (Y : X × ℝ → X) (Z : X × ℝ → ℝ),
       AnalyticAt ℝ Y (a, 0) ∧ AnalyticAt ℝ Z (a, 0) ∧
       ∀ᶠ p : X × ℝ in 𝓝 (a, (0 : ℝ)), Y (p.1, 0) = p.1 ∧ Z (p.1, 0) = u₀ p.1 ∧
@@ -289,7 +302,7 @@ private lemma characteristics [CompleteSpace X] (F : X × ℝ × ℝ → X)
   let initial (x : X) := (x, (0 : ℝ), u₀ x)
   let param (p : X × ℝ) := (initial p.1, p.2)
   have hp : AnalyticAt ℝ param (a, 0) := by
-    exact (analyticAt_fst.prod (analyticAt_const.prod ((hi a trivial).comp analyticAt_fst))).prod
+    exact (analyticAt_fst.prod (analyticAt_const.prod (hi.comp analyticAt_fst))).prod
       analyticAt_snd
   obtain ⟨Φ, hΦ, hflow⟩ := analytic_flow g (hV (initial a))
   let W := Φ ∘ param
@@ -363,8 +376,8 @@ private lemma directional_eq (L : X × ℝ →L[ℝ] ℝ) (b : X) (c : ℝ) :
 /- The graph of any solution contains the characteristic through each of its initial points. -/
 private lemma agree_along_characteristic [CompleteSpace X] {F : X × ℝ × ℝ → X}
     {f : X × ℝ × ℝ → ℝ} {v : X × ℝ → ℝ} {y : ℝ → X} {z : ℝ → ℝ}
-    (hF : AnalyticOnNhd ℝ F univ) (hf : AnalyticOnNhd ℝ f univ)
-    (h0 : v (y 0, 0) = z 0) (hv : AnalyticAt ℝ v (y 0, 0))
+    (h0 : v (y 0, 0) = z 0) (hF : AnalyticAt ℝ F (y 0, 0, z 0))
+    (hf : AnalyticAt ℝ f (y 0, 0, z 0)) (hv : AnalyticAt ℝ v (y 0, 0))
     (hPDE : ∀ᶠ p in 𝓝 (y 0, (0 : ℝ)),
       fderiv ℝ v p (-F (p.1, p.2, v p), 1) = f (p.1, p.2, v p))
     (hODE : ∀ᶠ t in 𝓝 (0 : ℝ), HasDerivAt y (-F (y t, t, z t)) t ∧
@@ -373,7 +386,8 @@ private lemma agree_along_characteristic [CompleteSpace X] {F : X × ℝ × ℝ 
   let graph (p : X × ℝ) := (p.1, p.2, v p)
   let G (p : X × ℝ) := (-F (graph p), (1 : ℝ))
   let V (q : X × ℝ × ℝ) := (-F q, (1 : ℝ), f q)
-  have hG : AnalyticAt ℝ G (y 0, 0) := ((hF _ trivial).comp (f := graph)
+  have hF' : AnalyticAt ℝ F (y 0, 0, v (y 0, 0)) := by rw [h0]; exact hF
+  have hG : AnalyticAt ℝ G (y 0, 0) := (hF'.comp (f := graph)
     (analyticAt_fst.prod (analyticAt_snd.prod hv))).neg.prod analyticAt_const
   obtain ⟨β, hβ0, ε, hε, hβ⟩ :=
     hG.contDiffAt.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ 0
@@ -394,7 +408,7 @@ private lemma agree_along_characteristic [CompleteSpace X] {F : X × ℝ × ℝ 
   have hγ : ∀ᶠ t in 𝓝 (0 : ℝ), HasDerivAt γ (V (γ t)) t :=
     hODE.mono fun t ht => ht.1.prodMk ((hasDerivAt_id' t).prodMk ht.2)
   have he₀ : graph (β 0) = γ 0 := by simp [graph, γ, hβ0, h0]
-  have hV : AnalyticAt ℝ V (γ 0) := (hF _ trivial).neg.prod (analyticAt_const.prod (hf _ trivial))
+  have hV : AnalyticAt ℝ V (γ 0) := hF.neg.prod (analyticAt_const.prod hf)
   obtain ⟨K, S, hS, hL⟩ := (hV.contDiffAt (n := 1)).exists_lipschitzOnWith
   have hB : ∀ᶠ t in 𝓝 0, (graph ∘ β) t ∈ S := hgraph.self_of_nhds.continuousAt.eventually
     (by change S ∈ 𝓝 (graph (β 0)); rwa [he₀])
@@ -444,7 +458,7 @@ public theorem cauchy_kovalevskaya {d : ℕ}
           fderiv ℝ v p ((0 : E d), (1 : ℝ)) =
             fderiv ℝ v p (F (p.1, p.2, v p), (0 : ℝ)) + f (p.1, p.2, v p)) →
         ∀ p ∈ U, u p = v p) := by
-  obtain ⟨Y, Z, hY, hZ, hchar⟩ := characteristics F f u₀ _hF _hf _hu₀ x₀
+  obtain ⟨Y, Z, hY, hZ, hchar⟩ := characteristics F f u₀ _hF _hf x₀ (_hu₀ x₀ trivial)
   have atZero : Tendsto (fun x : E d => (x, (0 : ℝ))) (𝓝 x₀) (𝓝 (x₀, (0 : ℝ))) :=
     tendsto_id.prodMk_nhds tendsto_const_nhds
   have hY0 : ∀ᶠ x in 𝓝 x₀, Y (x, 0) = x := (atZero.eventually hchar).mono fun _ h => h.1
@@ -516,7 +530,8 @@ public theorem cauchy_kovalevskaya {d : ℕ}
     have hinitial : v (y 0, 0) = z 0 := by
       change v (Y (q.1, 0), 0) = Z (q.1, 0)
       rw [hv0 _ hzero.1, hzero.2.2.2.1, hzero.2.2.2.2.1]
-    have hvG := agree_along_characteristic (y := y) (z := z) _hF _hf hinitial (hv _ hzero.1)
+    have hvG := agree_along_characteristic (y := y) (z := z) hinitial
+      (_hF _ trivial) (_hf _ trivial) (hv _ hzero.1)
       (by filter_upwards [ho.mem_nhds hzero.1] with p hp using (directional_eq _ _ _).mp (hvP p hp))
       (by filter_upwards [Metric.ball_mem_nhds (0 : ℝ) hδ] with s hs using (Ht s hs).2.2.2.2.2)
     have hvline : AnalyticOnNhd ℝ (fun s => v (Q (q.1, s))) (Metric.ball (0 : ℝ) δ) := by

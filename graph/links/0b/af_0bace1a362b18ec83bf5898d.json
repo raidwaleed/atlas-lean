@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/pcf-and-computational-adequacy/effectful-extensions-of-boolean-pcf/exception-values.md"}], "id": "af_0bace1a362b18ec83bf5898d", "object": [{"location": {"declaration": "Cslib.Languages.LambdaCalculus.BooleanPCFExceptions.Expr.IsValue"}}]}

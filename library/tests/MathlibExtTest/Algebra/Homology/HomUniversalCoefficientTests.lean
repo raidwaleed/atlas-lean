@@ -15,6 +15,7 @@ public import Mathlib.LinearAlgebra.FreeModule.PID
 public import Mathlib.Data.ZMod.Basic
 public meta import Mathlib.Tactic.NormNum
 public meta import Lean.Elab.Tactic.Omega
+import Mathlib.Algebra.EuclideanDomain.Int
 
 /-!
 # Full-product universal coefficients for finite integer complexes

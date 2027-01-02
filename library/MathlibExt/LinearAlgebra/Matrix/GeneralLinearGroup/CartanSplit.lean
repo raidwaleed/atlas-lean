@@ -78,38 +78,16 @@ theorem units_map_conj (A : Subalgebra F (Matrix (Fin 2) (Fin 2) F))
     (A.map (MulSemiringAction.toAlgEquiv F (Matrix (Fin 2) (Fin 2) F) (ConjAct.toConjAct g) :
         Matrix (Fin 2) (Fin 2) F →ₐ[F] Matrix (Fin 2) (Fin 2) F)).toSubsemiring.toSubmonoid.units =
       A.toSubsemiring.toSubmonoid.units.map (MulAut.conj g).toMonoidHom := by
-  ext h
-  rw [Submonoid.mem_units_iff, Subgroup.mem_map]
-  constructor
-  · rintro ⟨⟨a, ha, hah⟩, ⟨b, hb, hbh⟩⟩
-    refine ⟨g⁻¹ * h * g, (Submonoid.mem_units_iff _ _).2 ⟨?_, ?_⟩, ?_⟩
-    · have : ((g⁻¹ * h * g : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = a := by
-        have hah' : (g : Matrix (Fin 2) (Fin 2) F) * a *
-            ((g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-            ((h : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by
-          rw [← toAlgEquiv_toConjAct_apply]; exact hah
-        rw [Units.val_mul, Units.val_mul, ← hah']
-        simp only [← mul_assoc, Units.inv_mul, one_mul]
-        simp only [mul_assoc, Units.inv_mul, mul_one]
-      rw [this]; exact ha
-    · have : (((g⁻¹ * h * g)⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = b := by
-        rw [show (g⁻¹ * h * g)⁻¹ = g⁻¹ * h⁻¹ * g by group]
-        have hbh' : (g : Matrix (Fin 2) (Fin 2) F) * b *
-            ((g⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-            ((h⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) := by
-          rw [← toAlgEquiv_toConjAct_apply]; exact hbh
-        rw [Units.val_mul, Units.val_mul, ← hbh']
-        simp only [← mul_assoc, Units.inv_mul, one_mul]
-        simp only [mul_assoc, Units.inv_mul, mul_one]
-      rw [this]; exact hb
-    · simp [MulAut.conj_apply, mul_assoc]
-  · rintro ⟨k, hk, rfl⟩
-    obtain ⟨hk1, hk2⟩ := (Submonoid.mem_units_iff _ _).1 hk
-    refine ⟨⟨_, hk1, rfl⟩, ⟨_, hk2, ?_⟩⟩
-    change MulSemiringAction.toAlgEquiv F (Matrix (Fin 2) (Fin 2) F) (ConjAct.toConjAct g)
-      ((k⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = _
-    rw [toAlgEquiv_toConjAct_apply]
-    simp [MulAut.conj_apply, mul_assoc]
+  let φ := MulSemiringAction.toAlgEquiv F (Matrix (Fin 2) (Fin 2) F) (ConjAct.toConjAct g)
+  have mem (k : GL (Fin 2) F) : (k : Matrix (Fin 2) (Fin 2) F) ∈ A.map φ.toAlgHom ↔
+      ((MulAut.conj g).symm k : Matrix (Fin 2) (Fin 2) F) ∈ A := by
+    refine (Set.mem_image_equiv (f := φ.toEquiv)).trans ?_
+    have h := toAlgEquiv_toConjAct_apply g⁻¹ k
+    rw [inv_inv] at h
+    exact iff_of_eq (congrArg (· ∈ A) h)
+  ext k
+  rw [Subgroup.mem_map_equiv, Submonoid.mem_units_iff, Submonoid.mem_units_iff, ← map_inv]
+  exact and_congr (mem k) (mem k⁻¹)
 
 /-- **The image of a Cartan subalgebra under an automorphism.** The image of a Cartan subalgebra
 of $M_2(F)$ under an $F$-algebra automorphism of $M_2(F)$ is a Cartan subalgebra. -/
@@ -203,7 +181,7 @@ the inverse of `Matrix.diagonalAlgHom` onto its range (`Matrix.diag_diagonal`), 
 noncomputable def diagonalSubalgebraEquiv : diagonalSubalgebra F ≃ₐ[F] F × F :=
   (AlgEquiv.ofLeftInverse (g := Matrix.diag)
       (f := Matrix.diagonalAlgHom (n := Fin 2) (α := F) F) Matrix.diag_diagonal).symm.trans
-    (AlgEquiv.ofRingEquiv (f := RingEquiv.piFinTwo fun _ => F) fun _ => rfl)
+    (AlgEquiv.ofRingEquiv (RingEquiv.piFinTwo fun _ => F) fun _ => rfl)
 
 variable (F) in
 /-- The diagonal subalgebra of $M_2(F)$ has dimension $2$. -/
@@ -229,32 +207,17 @@ theorem toSubmodule_eq_span_pair {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)}
     (hA : Module.finrank F A = 2) {e : Matrix (Fin 2) (Fin 2) F} (he : e ∈ A)
     (he' : ∀ c : F, e ≠ algebraMap F _ c) :
     Subalgebra.toSubmodule A = Submodule.span F {1, e} := by
-  have hli : LinearIndependent F ![(1 : Matrix (Fin 2) (Fin 2) F), e] := by
-    refine LinearIndependent.pair_iff.2 fun s t hst => ?_
-    by_cases ht : t = 0
-    · subst ht
-      rw [zero_smul, add_zero, smul_eq_zero] at hst
-      exact ⟨hst.resolve_right one_ne_zero, rfl⟩
-    · exfalso
-      apply he' (-(s / t))
-      rw [Algebra.algebraMap_eq_smul_one]
-      have : e = t⁻¹ • (t • e) := by rw [smul_smul, inv_mul_cancel₀ ht, one_smul]
-      rw [this, eq_neg_of_add_eq_zero_right hst, smul_neg, smul_smul, neg_smul]
-      congr 2
-      field_simp
-  have hspan : Submodule.span F {1, e} ≤ Subalgebra.toSubmodule A := by
-    rw [Submodule.span_le]
-    rintro _ (rfl | rfl)
-    · exact A.one_mem
-    · exact he
+  have hli : LinearIndependent F ![(1 : Matrix (Fin 2) (Fin 2) F), e] :=
+    (LinearIndependent.pair_iff' one_ne_zero).2 fun c hc =>
+      he' c (by rw [Algebra.algebraMap_eq_smul_one, hc])
   symm
-  refine Submodule.eq_of_le_of_finrank_le hspan ?_
-  rw [Subalgebra.finrank_toSubmodule, hA]
-  have := finrank_span_eq_card hli
-  rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
-    Set.singleton_union] at this
-  rw [this]
-  simp
+  refine Submodule.eq_of_le_of_finrank_le (Submodule.span_le.2 ?_) ?_
+  · rintro _ (rfl | rfl)
+    exacts [A.one_mem, he]
+  · have h := finrank_span_eq_card hli
+    rw [Matrix.range_cons, Matrix.range_cons, Matrix.range_empty, Set.union_empty,
+      Set.singleton_union] at h
+    rw [Subalgebra.finrank_toSubmodule, hA, h, Fintype.card_fin]
 
 /-- **A two-dimensional subalgebra is generated by any non-scalar element.** If a subalgebra $A$
 of $M_2(F)$ has dimension $2$ over $F$ and $e \in A$ is not a scalar matrix, then $A$ is the
@@ -341,6 +304,16 @@ theorem isCartanSubalgebra_diagonalSubalgebra :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, hx1, hx2, hy1, hy2, mul_comm]
 
+/-- An idempotent $e \in M_2(F)$ other than $0$ and $1$ is not a scalar matrix. -/
+theorem ne_algebraMap_of_idempotent {e : Matrix (Fin 2) (Fin 2) F} (h : e * e = e) (h0 : e ≠ 0)
+    (h1 : e ≠ 1) (c : F) : e ≠ algebraMap F _ c := by
+  rintro rfl
+  have hc : IsIdempotentElem c :=
+    (algebraMap F (Matrix (Fin 2) (Fin 2) F)).injective (by rw [map_mul, h])
+  rcases IsIdempotentElem.iff_eq_zero_or_one.1 hc with rfl | rfl
+  · exact h0 (map_zero _)
+  · exact h1 (map_one _)
+
 /-- **Idempotent $2 \times 2$ matrices.** An idempotent $e \in M_2(F)$ other than $0$ and $1$ is
 conjugate to $\begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$: some $P \in \mathrm{GL}_2(F)$
 satisfies $e P = P \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$. -/
@@ -348,7 +321,8 @@ theorem exists_mul_eq_mul_of_idempotent {e : Matrix (Fin 2) (Fin 2) F} (h : e * 
     (h0 : e ≠ 0) (h1 : e ≠ 1) :
     ∃ P : GL (Fin 2) F,
       e * (P : Matrix (Fin 2) (Fin 2) F) = (P : Matrix (Fin 2) (Fin 2) F) * !![1, 0; 0, 0] := by
-  rw [Matrix.eta_fin_two e] at h h0 h1 ⊢
+  have hne := ne_algebraMap_of_idempotent h h0 h1 (e 0 0)
+  rw [Matrix.eta_fin_two e] at h hne ⊢
   set a := e 0 0
   set b := e 0 1
   set c := e 1 0
@@ -358,65 +332,25 @@ theorem exists_mul_eq_mul_of_idempotent {e : Matrix (Fin 2) (Fin 2) F} (h : e * 
   have e2 : a * b + b * d = b := by simpa using congrFun (congrFun h 0) 1
   have e3 : c * a + d * c = c := by simpa using congrFun (congrFun h 1) 0
   have e4 : c * b + d * d = d := by simpa using congrFun (congrFun h 1) 1
-  have htr : a + d = 1 := by
-    by_contra htr
-    have hb : b = 0 := by
-      have : b * (a + d - 1) = 0 := by linear_combination e2
-      exact (mul_eq_zero.1 this).resolve_right (sub_ne_zero.2 htr)
-    have hc : c = 0 := by
-      have : c * (a + d - 1) = 0 := by linear_combination e3
-      exact (mul_eq_zero.1 this).resolve_right (sub_ne_zero.2 htr)
-    rw [hb, hc] at e1 e4
-    have ha : a * (a - 1) = 0 := by linear_combination e1
-    have hd : d * (d - 1) = 0 := by linear_combination e4
-    rcases mul_eq_zero.1 ha with ha | ha <;> rcases mul_eq_zero.1 hd with hd | hd
-    · exact h0 (by rw [hb, hc, ha, hd]; ext i j; fin_cases i <;> fin_cases j <;> rfl)
-    · exact htr (by linear_combination ha + hd)
-    · exact htr (by linear_combination ha + hd)
-    · exact h1 (by
-        rw [hb, hc, sub_eq_zero.1 ha, sub_eq_zero.1 hd, Matrix.one_fin_two])
-  have hd : d = 1 - a := by linear_combination htr
-  have hbc : b * c = a * (1 - a) := by linear_combination e1
-  by_cases hb : b = 0
-  · have ha : a * (1 - a) = 0 := by rw [← hbc, hb, zero_mul]
-    rcases mul_eq_zero.1 ha with ha | ha
-    · refine ⟨mkOfDetNeZero !![0, 1; 1, -c] (by simp [Matrix.det_fin_two]), ?_⟩
-      rw [val_mkOfDetNeZero, Matrix.mul_fin_two, Matrix.mul_fin_two, hb, ha, hd]
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, of_apply, cons_val', cons_val_zero,
-          cons_val_one, cons_val_fin_one] <;>
-        first | ring1 | linear_combination c * ha | linear_combination ha | linear_combination -ha
-    · have ha : a = 1 := by linear_combination -ha
-      refine ⟨mkOfDetNeZero !![1, 0; c, 1] (by simp [Matrix.det_fin_two]), ?_⟩
-      rw [val_mkOfDetNeZero, Matrix.mul_fin_two, Matrix.mul_fin_two, hb, ha, hd]
-      ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, of_apply, cons_val', cons_val_zero,
-          cons_val_one, cons_val_fin_one] <;>
-        first | ring1 | linear_combination -ha | linear_combination ha |
-          linear_combination -c * ha
-  · refine ⟨mkOfDetNeZero !![b, -b; 1 - a, a] (by simp [Matrix.det_fin_two]; ring_nf; exact hb),
-      ?_⟩
-    rw [val_mkOfDetNeZero, Matrix.mul_fin_two, Matrix.mul_fin_two, hd]
+  -- a vector `v = (p, q)` that is not an eigenvector: `P` has the columns `e v` and `v - e v`
+  obtain ⟨p, q, hpq⟩ : ∃ p q : F, (a * p + b * q) * q - p * (c * p + d * q) ≠ 0 := by
+    by_contra! H
+    have hc : c = 0 := by simpa using H 1 0
+    have hb : b = 0 := by simpa using H 0 1
+    have hd : a = d := by simpa [hb, hc, sub_eq_zero] using H 1 1
+    refine hne ?_
     ext i j
-    fin_cases i <;> fin_cases j <;>
-        simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, of_apply, cons_val', cons_val_zero,
-          cons_val_one, cons_val_fin_one] <;>
-      first | ring1 | linear_combination hbc | linear_combination -hbc
-
-
-/-- An idempotent $e \in M_2(F)$ other than $0$ and $1$ is not a scalar matrix. -/
-theorem ne_algebraMap_of_idempotent {e : Matrix (Fin 2) (Fin 2) F} (h : e * e = e) (h0 : e ≠ 0)
-    (h1 : e ≠ 1) (c : F) : e ≠ algebraMap F _ c := by
-  rintro rfl
-  rw [← map_mul] at h
-  have hc : c * (c - 1) = 0 := by
-    have := (algebraMap F (Matrix (Fin 2) (Fin 2) F)).injective h
-    linear_combination this
-  rcases mul_eq_zero.1 hc with hc | hc
-  · exact h0 (by rw [hc, map_zero])
-  · exact h1 (by rw [sub_eq_zero.1 hc, map_one])
+    fin_cases i <;> fin_cases j <;> simp [Matrix.algebraMap_matrix_apply, hb, hc, hd]
+  refine ⟨mkOfDetNeZero !![a * p + b * q, p - (a * p + b * q); c * p + d * q, q - (c * p + d * q)]
+    (by rw [Matrix.det_fin_two_of]; convert hpq using 1; ring), ?_⟩
+  rw [val_mkOfDetNeZero, Matrix.mul_fin_two, Matrix.mul_fin_two]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, of_apply,
+    cons_val', cons_val_zero, cons_val_one, cons_val_fin_one]
+  · linear_combination p * e1 + q * e2
+  · linear_combination -p * e1 - q * e2
+  · linear_combination p * e3 + q * e4
+  · linear_combination -p * e3 - q * e4
 
 /-- **Subalgebras with a nontrivial idempotent are conjugate to the diagonal one.** A subalgebra
 $A$ of $M_2(F)$ of dimension $2$ containing an idempotent $e \neq 0, 1$ is $P D P^{-1}$ for the
@@ -499,91 +433,41 @@ algebra over a field into a product of finite separable field extensions. -/
 theorem _root_.Matrix.IsCartanSubalgebra.nonempty_algEquiv_prod_or_isField
     {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)} (hA : Matrix.IsCartanSubalgebra A) :
     Nonempty (A ≃ₐ[F] F × F) ∨ IsField A := by
-  classical
   obtain ⟨hc, hs, hr⟩ := hA
   let _ : CommRing A := { (inferInstance : Ring A) with
     mul_comm := fun a b => Subtype.ext (hc a a.2 b b.2) }
-  -- a non-scalar element `x` of `A`
-  obtain ⟨x, hxA, hx⟩ : ∃ x ∈ A, ∀ c : F, x ≠ algebraMap F _ c := by
-    by_contra! h
-    have hle : Subalgebra.toSubmodule A ≤ Subalgebra.toSubmodule (⊥ : Subalgebra F _) :=
-      fun y hy => by
-        obtain ⟨c, rfl⟩ := h y hy
-        exact (⊥ : Subalgebra F (Matrix (Fin 2) (Fin 2) F)).algebraMap_mem c
-    have := Submodule.finrank_mono hle
-    rw [Subalgebra.finrank_toSubmodule, Subalgebra.finrank_toSubmodule, hr,
-      Subalgebra.finrank_bot] at this
-    omega
-  set t := x.trace
-  set d := x.det
-  let X : A := ⟨x, hxA⟩
+  by_cases hF : ∀ a : A, a ≠ 0 → ∃ b, a * b = 1
+  · exact .inr ⟨⟨0, 1, zero_ne_one⟩, mul_comm, fun {a} => hF a⟩
+  -- a nonzero non-unit `a` has determinant zero and nonzero trace `t`, and `a / t` is idempotent
+  push Not at hF
+  obtain ⟨a, ha0, ha⟩ := hF
+  left
+  set t := (a : Matrix (Fin 2) (Fin 2) F).trace
+  set d := (a : Matrix (Fin 2) (Fin 2) F).det
   let alg := algebraMap F A
-  have hCH : X * X = alg t * X - alg d := mk_mul_self_eq_trace_det hxA
-  have hXne : ∀ c : F, X ≠ alg c := fun c h => hx c (congrArg Subtype.val h)
-  by_cases hroot : ∃ r : F, r * r - t * r + d = 0
-  · obtain ⟨r, hr0⟩ := hroot
-    have hR : alg r * alg r - alg t * alg r + alg d = 0 := by
-      rw [← map_mul, ← map_mul, ← map_sub, ← map_add, hr0, map_zero]
-    by_cases hrs : r = t - r
-    · -- a double root: `X - r` is a nonzero nilpotent
-      exfalso
-      have hT : alg t = 2 * alg r := by
-        rw [two_mul, ← map_add]; congr 1; linear_combination -hrs
-      have hY : (X - alg r) * (X - alg r) = 0 := by
-        linear_combination hCH + X * hT - hR - (alg r) * hT
-      have : X - alg r = 0 :=
-        eq_zero_of_mul_self_eq_zero_of_isSeparable (hs.isSeparable' (X - alg r)) hY
-      exact hXne r (sub_eq_zero.1 this)
-    · -- two distinct roots: an idempotent `e ≠ 0, 1`
-      left
-      have hrs' : r - (t - r) ≠ 0 := sub_ne_zero.2 hrs
-      set I := (r - (t - r))⁻¹
-      have hI : alg I * (alg r - alg (t - r)) = 1 := by
-        rw [← map_sub, ← map_mul, inv_mul_cancel₀ hrs', map_one]
-      let E : A := alg I * (X - alg (t - r))
-      have hE : E * E = E := by
-        simp only [E, map_sub] at hI ⊢
-        linear_combination (alg I) ^ 2 * hCH - (alg I) ^ 2 * hR +
-          (alg I) * (X - (alg t - alg r)) * hI
-      have hE0 : E ≠ 0 := by
-        intro h
-        apply hXne (t - r)
-        exact sub_eq_zero.1 ((IsUnit.of_mul_eq_one _ hI).mul_right_eq_zero.1 h)
-      have hE1 : E ≠ 1 := by
-        intro h
-        apply hXne r
-        have : X - alg (t - r) = alg r - alg (t - r) := by
-          have h2 : alg I * (X - alg (t - r)) = alg I * (alg r - alg (t - r)) := by
-            rw [hI]; exact h
-          have hI0 : IsUnit (alg I) := IsUnit.of_mul_eq_one _ hI
-          exact hI0.mul_left_cancel h2
-        exact sub_left_injective this
-      obtain ⟨P, hP⟩ := exists_eq_map_diagonalSubalgebra hr E.2
-        (congrArg Subtype.val hE) (fun h => hE0 (Subtype.ext h)) (fun h => hE1 (Subtype.ext h))
-      exact ⟨(Subalgebra.equivOfEq _ _ hP).trans
-        ((AlgEquiv.subalgebraMap _ _).symm.trans (diagonalSubalgebraEquiv F))⟩
-  · -- no root: `A` is a field
-    right
-    push Not at hroot
-    refine ⟨⟨0, 1, zero_ne_one⟩, mul_comm, fun {a} ha => ?_⟩
-    obtain ⟨u, v, ha'⟩ : ∃ u v : F, a = alg u + alg v * X :=
-      exists_eq_algebraMap_add_mul hr hxA hx a
-    set N := u * u + u * v * t + v * v * d
-    have hN : N ≠ 0 := by
-      by_cases hv : v = 0
-      · intro h
-        apply ha
-        have hu : u = 0 := by simpa [N, hv] using h
-        rw [ha', hu, hv, map_zero, zero_mul, add_zero]
-      · intro h
-        apply hroot (-u / v)
-        field_simp
-        linear_combination h
-    refine ⟨alg N⁻¹ * (alg (u + v * t) - alg v * X), ?_⟩
-    have hNinv : alg N⁻¹ * alg N = 1 := by rw [← map_mul, inv_mul_cancel₀ hN, map_one]
-    rw [ha']
-    simp only [N, map_add, map_mul] at hNinv ⊢
-    linear_combination hNinv - (alg N⁻¹) * (alg v) ^ 2 * hCH
+  have hCH : a * a = alg t * a - alg d := mk_mul_self_eq_trace_det a.2
+  have hinv {c : F} (hc : c ≠ 0) : alg c⁻¹ * alg c = 1 := by
+    rw [← map_mul, inv_mul_cancel₀ hc, map_one]
+  have hd : d = 0 := by
+    by_contra hd
+    apply ha (alg d⁻¹ * (alg t - a))
+    linear_combination hinv hd - alg d⁻¹ * hCH
+  rw [hd, map_zero, sub_zero] at hCH
+  have ht : t ≠ 0 := by
+    intro ht
+    apply ha0
+    exact eq_zero_of_mul_self_eq_zero_of_isSeparable (hs.isSeparable' a)
+      (by rw [hCH, ht, map_zero, zero_mul])
+  let E := alg t⁻¹ * a
+  have hE : E * E = E := by
+    dsimp only [E]
+    linear_combination alg t⁻¹ ^ 2 * hCH + alg t⁻¹ * a * hinv ht
+  have hE0 : E ≠ 0 := fun h => ha0 ((IsUnit.of_mul_eq_one _ (hinv ht)).mul_right_eq_zero.1 h)
+  have hE1 : E ≠ 1 := fun h => ha (alg t⁻¹) ((mul_comm _ _).trans h)
+  obtain ⟨P, hP⟩ := exists_eq_map_diagonalSubalgebra hr E.2 (congrArg Subtype.val hE)
+    (fun h => hE0 (Subtype.ext h)) (fun h => hE1 (Subtype.ext h))
+  exact ⟨(Subalgebra.equivOfEq _ _ hP).trans
+    ((AlgEquiv.subalgebraMap _ _).symm.trans (diagonalSubalgebraEquiv F))⟩
 
 end Matrix.GeneralLinearGroup
 

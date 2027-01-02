@@ -44,3 +44,4 @@ Conversely, suppose $p(n)<a_n$ eventually for every real polynomial $p$. Given a
 - F. Santos, "A counterexample to the Hirsch conjecture", arXiv:1006.2814v3 (2011), Section 1 (Lemma 1.1, Conjecture 1.3), <https://doi.org/10.48550/arXiv.1006.2814>.
 - Background on Cartesian products: I. Gleason and I. Hubard, “Products of abstract polytopes”, *Journal of Combinatorial Theory, Series A* 157 (2018), 287–320, <https://doi.org/10.1016/j.jcta.2018.02.002>; [arXiv:1603.03585v1](https://arxiv.org/abs/1603.03585v1), abstract.
 - OpenAI, "Superpolynomial graph diameter of simple polytopes", preprint, November 24, 2026, abstract and Theorem 1.1 (Section 1), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Superpolynomial-graph-diameter-of-simple-polytopes-November-24-2026/paper.pdf>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

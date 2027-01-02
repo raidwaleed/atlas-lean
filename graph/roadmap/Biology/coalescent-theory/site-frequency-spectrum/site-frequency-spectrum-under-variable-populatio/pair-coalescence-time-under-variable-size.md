@@ -2,6 +2,12 @@
 
 With a positive relative size $\eta$ whose reciprocal is locally integrable on $[0, \infty)$, and clock $R(t) = \int_0^t \eta(s)^{-1}\, ds$, the [cumulative coalescence intensity](cum-rate.md) $R_\eta$, as in the variable-size coalescent (the linked inverse-instantaneous-coalescence-rate page writes $R$ for the survival function instead; here $R$ is the clock and the survival function is $e^{-R}$), the coalescence time $T_2$ of two lineages satisfies $P(T_2 > t) = e^{-R(t)}$ for all $t \ge 0$, and its hazard rate $f(t)/P(T_2 > t)$, with the density $f$ below, is $1/\eta(t)$ for almost every $t \ge 0$. When $R(\infty) = \infty$, $T_2$ is almost surely finite and absolutely continuous, and its [inverse instantaneous coalescence rate](../../inverse-instantaneous-coalescence-rate/iicr-of-a-pairwise-coalescence-time.md) equals $\eta$ almost everywhere; when $R(\infty) < \infty$, the law of $T_2$ is defective and that definition does not apply. Allowing $R(\infty) < \infty$: $P(T_2 = \infty) = e^{-R(\infty)}$, which is positive exactly when $R(\infty) < \infty$; $T_2$ has the subprobability density $f(t) = \eta(t)^{-1}e^{-R(t)}$ on $[0, \infty)$ (for almost every $t$), whose total mass is $P(T_2 < \infty) = 1 - e^{-R(\infty)}$; when $R(\infty) < \infty$, the law of $T_2$ conditional on $\{T_2 < \infty\}$ has the probability density $f(t)/(1 - e^{-R(\infty)})$ and hazard rate $f(t)/(e^{-R(t)} - e^{-R(\infty)})$; and $E[T_2] = \int_0^\infty e^{-R(t)}\, dt$, finite or infinite (Griffiths and Tavaré 1994; Bhaskar and Song 2014, where the pair coalescence rate is $1/\eta(t)$ and eq. (1) gives the density of the first coalescence).
 
+## Proof sketch
+
+The subprobability density follows from local absolute continuity of $R$ (Lebesgue differentiation of $\int 1/\eta$).
+
+The layer-cake formula gives the expectation, namely the [first-coalescence quantity in survival-integral form](first-coal-mean-eq-integral.md) for $m = 2$.
+
 ## Depends on
 
 - [Inverse instantaneous coalescence rate of a pairwise coalescence time](../../inverse-instantaneous-coalescence-rate/iicr-of-a-pairwise-coalescence-time.md)

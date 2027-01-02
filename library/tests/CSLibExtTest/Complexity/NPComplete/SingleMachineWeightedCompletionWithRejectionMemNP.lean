@@ -24,9 +24,9 @@ example : singleMachineWeightedCompletionWithRejectionDec ∈ Cslib.Complexity.N
 
 private def jobs : List (ℕ × ℕ × ℕ) := [(2, 3, 9), (1, 0, 2)]
 
-private def input (k : ℕ) := bitEncode (jobs, k)
+private def input (k : ℕ) := (jobs, k)
 
-private def witness (ids flags starts costs : List ℕ) := bitEncode (ids, flags, starts, costs)
+private def witness (ids flags starts costs : List ℕ) := (ids, flags, starts, costs)
 
 -- Accept the first job for a cost of six, reject the second for two.
 private def mixed := witness [0, 1] [1, 0] [0, 0] [0, 6, 8]
@@ -41,14 +41,11 @@ example : verify (input 6, witness [0, 1] [1, 1] [0, 1] [0, 6, 6]) = false := by
 example : verify (input 6, witness [0, 0] [1, 1] [0, 1] [0, 6, 6]) = false := by decide +kernel
 
 -- The noncanonical three-zero encoding of eight is also accepted.
-example : verify (delimit (bitEncode jobs) ++ [false, false, false], mixed) = true := by
-  decide +kernel
+example : (bitDecode (delimit (bitEncode jobs) ++ [false, false, false])).any
+    (fun i => verify (i, mixed)) = true := by decide +kernel
 
-example : verify ([], mixed) = false := by decide +kernel
-example : verify (bitEncode (([], 0) : SingleMachineWeightedCompletionWithRejectionInstance),
-    witness [] [] [] [0]) = true := by decide +kernel
-example : verify
-    (bitEncode (([(0, 1, 0)], 0) : SingleMachineWeightedCompletionWithRejectionInstance),
-      witness [0] [0] [0] [0, 0]) = false := by decide +kernel
+example : (bitDecode []).any (fun i => verify (i, mixed)) = false := by decide +kernel
+example : verify (([], 0), witness [] [] [] [0]) = true := by decide +kernel
+example : verify (([(0, 1, 0)], 0), witness [0] [0] [0] [0, 0]) = false := by decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.SingleMachineWeightedCompletionWithRejectionMemNP

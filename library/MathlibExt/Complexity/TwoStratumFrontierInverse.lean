@@ -38,6 +38,13 @@ boundary of pooled second moment at fixed pooled mean first moves that latter st
 through its width, then the former. Both segments are attained by endpoint laws.
 Their three vertices identify both supports and $p$, without separate stratum means.
 
+Here $p$ is the weight on $[a,b]$, and $a+b<c+d$ puts the larger midpoint in the stratum $[c,d]$.
+Each stratum can carry arbitrary probability mass on its own interval, not only the finitely
+supported laws of the formal statement. Under the same hypotheses, allowing all Borel
+probability laws concentrated on the respective intervals leaves the frontier and its inverse
+unchanged (not formalised here): integrate $x^2 \le (a+b)x-ab$ on $[a,b]$ and the analogous
+inequality on $[c,d]$; the same endpoint laws still attain the bound.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Figure 11.1, p. 353, shows real test functions used to compare
 distributions. Identification of two interval supports from an attainable mean and second-moment

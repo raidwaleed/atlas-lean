@@ -8,6 +8,14 @@ $$
 
 Then $\mu_t=\tilde\mu_t$ for every $t\in[0,T]$.
 
+Moreover, for a single such family $(\mu_t)_{t\in[0,T]}$, every $t\in[0,T]$ and every $z$ in the upper half-plane, the point $z-tG_t(z)$ lies in the upper half-plane and
+
+$$
+G_t(z)=G_0\bigl(z-tG_t(z)\bigr).
+$$
+
+None of the measures needs a density.
+
 ## Depends on
 
 - [Stieltjes transform of a probability measure](stieltjes-transform-and-inversion.md), for the Cauchy transform, which is minus the Stieltjes transform
@@ -15,7 +23,7 @@ Then $\mu_t=\tilde\mu_t$ for every $t\in[0,T]$.
 ## Proof depends on
 
 - [Lipschitz Picard–Lindelöf flow confined to a ball](../../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/local-existence-and-uniqueness-for-the-chordal-l/picard-exists-ball-family-lipschitz.md), for the characteristics
-- [Stieltjes inversion formula](stieltjes-perron-inversion-and-weak-convergence.md), for the measure determined by its transform
+- [Stieltjes inversion on an open interval](../../stieltjes-inversion/stieltjes-inversion-ioo.md), for the measure determined by its transform
 
 ## Proof sketch
 
@@ -29,10 +37,10 @@ The same holds for $\tilde G_t$. The two arguments of $G_0$ lie at height at lea
 
 ## Expansion
 
-A good expansion states on separate pages: that $(t,z)\mapsto G_t(z)$ is continuously differentiable on $[0,T]\times\mathbb C_+$ with $\partial_tG_t=-G_t\,\partial_zG_t$; the functional equation $G_t(z)=G_0(z-tG_t(z))$ of the sketch, or the forward identity $G_t(z_0+tG_0(z_0))=G_0(z_0)$ for $(\operatorname{Im}z_0)^2\ge2T$; and the conclusion that $G_0$ determines $G_t$, hence $\mu_t$.
+A good expansion states on separate pages: that $(t,z)\mapsto G_t(z)$ is continuously differentiable on $[0,T]\times\mathbb C_+$ with $\partial_tG_t=-G_t\,\partial_zG_t$; the functional equation stated above, or the forward identity $G_t(z_0+tG_0(z_0))=G_0(z_0)$ for $(\operatorname{Im}z_0)^2\ge2T$; and the conclusion that $G_0$ determines $G_t$, hence $\mu_t$.
 
 ## Sources
 
 - The main result is derived here.
 - G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge Studies in Advanced Mathematics 118, Cambridge University Press (2010), [Cambridge University Press](https://doi.org/10.1017/CBO9780511801334), Chapter 4, Section 4.3, Lemma 4.3.15, for the corresponding step in the proof of Proposition 4.3.10, by characteristics run forward in time; read in the [authors' draft](http://cims.nyu.edu/~zeitouni/cupbook.pdf).
-- S. Andraus and M. Katori, [*Characterizations of the hydrodynamic limit of the Dyson model*](https://arxiv.org/abs/1602.00449v1), RIMS Kôkyûroku Bessatsu B59 (2016), 157–173, Theorem I.2(ii), (1.10), for the functional equation when $\mu_t$ has a density.
+- S. Andraus and M. Katori, [*Characterizations of the hydrodynamic limit of the Dyson model*](https://arxiv.org/abs/1602.00449v1), RIMS Kôkyûroku Bessatsu B59 (2016), 157–173, Theorem I.1 and §III, proof of Theorem I.2(ii), for the characteristic equation, and Theorem I.2(ii), (1.10), for the functional equation when $\mu_t$ has a density. The proof above uses the characteristic entirely in the half-plane.

@@ -6,5 +6,8 @@ Orientations of smooth manifolds and the outward-first orientation they induce o
 - [Inward Differential](inward-differential.md)
 - [Is Outward](is-outward.md)
 - [Is Smooth Orientation](is-smooth-orientation.md)
-- [Outward-first orientation of a smooth boundary](outward-first-boundary-orientation-2.md)
-- [Stokes theorem on manifolds with boundary](outward-first-boundary-orientation.md)
+- [Outward-first orientation in half-space coordinates](outward-first-boundary-orientation.md)
+
+## Related topics
+
+- [Outward-first orientation of the boundary](../stokes-theorem-on-manifolds-with-boundary/outward-first-boundary-orientation.md)

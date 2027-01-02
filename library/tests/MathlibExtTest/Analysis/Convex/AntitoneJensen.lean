@@ -28,9 +28,6 @@ private theorem convexOn_inv_Ioc : ConvexOn ℝ (Ioc 0 2) fun x : ℝ => x⁻¹ 
   have h := (convexOn_zpow (𝕜 := ℝ) (-1)).subset Ioc_subset_Ioi_self (convex_Ioc 0 2)
   simpa only [zpow_neg, zpow_one] using h
 
-private theorem antitoneOn_inv_Ioc : AntitoneOn (fun x : ℝ => x⁻¹) (Ioc 0 2) :=
-  fun _ hx _ _ hxy => inv_anti₀ hx.1 hxy
-
 /-- The time average of `t ↦ 1 + t` over `[0, 1]` is `3 / 2`. -/
 private theorem integral_one_add : ∫ t in (0 : ℝ)..1, (1 + t) = 3 / 2 := by
   rw [intervalIntegral.integral_add intervalIntegrable_const
@@ -59,7 +56,7 @@ theorem inv_three_halves_le_log_two : (3 / 2 : ℝ)⁻¹ ≤ log 2 := by
     change 1 + t ≠ 0
     linarith
   have h := mul_le_intervalIntegral_comp_of_convexOn_antitoneOn_Ioc (f := fun x : ℝ => x⁻¹)
-    (R := fun t => 1 + t) (b := 2) (T := 1) one_pos convexOn_inv_Ioc antitoneOn_inv_Ioc
+    (R := fun t => 1 + t) (b := 2) (T := 1) zero_le_one convexOn_inv_Ioc
     (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
     ((by fun_prop : Continuous fun t : ℝ => 1 + t).intervalIntegrable 0 1) hfi
   rw [integral_one_add, integral_inv_one_add] at h
@@ -86,8 +83,8 @@ example : (2 : ℝ) * 2⁻¹ ≤ log 3 := by
     change 1 + t ≠ 0
     linarith
   have h := mul_le_intervalIntegral_comp_of_convexOn_antitoneOn_Ioc (f := fun x : ℝ => x⁻¹)
-    (R := fun t => 1 + t) (b := 3) (T := 2) two_pos hconv
-    (fun _ hx _ _ hxy => inv_anti₀ hx.1 hxy) (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
+    (R := fun t => 1 + t) (b := 3) (T := 2) zero_le_two hconv
+    (fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
     ((by fun_prop : Continuous fun t : ℝ => 1 + t).intervalIntegrable 0 2) hfi
   have h1 : ∫ t in (0 : ℝ)..2, (1 + t) = 4 := by
     rw [intervalIntegral.integral_add intervalIntegrable_const

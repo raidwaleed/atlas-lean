@@ -16,7 +16,7 @@ be the *projected cone*. When it is pointed (for instance when all reactions are
 - Step 2, cone projection: projecting the flux cone eliminates the reactions of the columns in $H$, by the *block elimination method* [49], which gives an inequality description of the projected cone from the extreme rays of an auxiliary cone, the *projection cone*, here $W=\{w\in\mathbb{R}^{2m+p+q}\mid H^T\cdot w=0,\ w\ge 0\}$ (7), with $H^T$ the transpose of $H$; the extreme rays $\{r_1, r_2, \ldots, r_k\}$ of $W$ are enumerated by the double description method [50], and the projected cone is $P_X(C)=\{x\in\mathbb{R}^p\mid R\cdot G\cdot x\le 0\}$ (8), where $R=(r_1 \ldots r_k)^T$ (9).
 - Step 3, finding the ProCEMs: to finish, the projected cone's extreme rays, that is, the ProCEMs, are listed.
 
-## Expansion
+## Proof sketch
 
 Take a ProCEM $u$ and $v \in C$ with $P_X(v) = u$. Write $v = \sum_k c_k e_k$ with EMs $e_k$ and $c_k > 0$; by linearity $u = \sum_k c_k P_X(e_k)$. Each $P_X(e_k)$ lies in $P_X(C)$, and $u$ spans an extreme ray, so every nonzero $c_kP_X(e_k)$ is a nonnegative multiple of $u$; since $u \ne 0$ some $P_X(e_k)$ is nonzero, hence a positive multiple of $u$, and $u$ is a PEM up to scaling.
 

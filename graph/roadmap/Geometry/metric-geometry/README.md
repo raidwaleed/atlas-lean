@@ -11,4 +11,6 @@ Geometry of general metric spaces: curvature bounds via comparison, length space
 - [Metric embeddings and distortion](metric-embeddings/README.md)
 - [Weightings of finite metric spaces](finite-metric-weightings/README.md)
 - [A weak Hessian upper bound along every prescribed RCD geodesic](weak-hessian-upper-bound-along-every-geodesic.md)
+- [Analysis on metric measure spaces](metric-measure-spaces/README.md)
+- [Distance geometry](distance-geometry/README.md)
 - [Alexandrov lower curvature bounds](alexandrov-curvature-bounds/README.md)

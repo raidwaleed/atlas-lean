@@ -25,10 +25,8 @@ private theorem labels_functional : ∀ l r s, (r, l) ∈ rules → (s, l) ∈ r
 
 -- Repeating an identical rule still assigns a single expression to its label.
 example : IsLexing [(char 'a', 4), (char 'a', 4)] ['a', '?'] [(['a'], 4)] ['?'] := by
-  apply (lex_eq_iff_isLexing ?_).mp
-  · decide +kernel
-  · simp
-    grind
+  apply lex_eq_iff_isLexing.mp
+  decide +kernel
 
 -- Length beats the earlier short rule. Among equivalent expressions the earlier
 -- rule wins even when its label is larger.
@@ -55,10 +53,10 @@ private theorem partial_result :
 
 example {ts rest} (h : IsLexing rules ['a', 'b', 'a', '?', 'a'] ts rest) :
     (ts, rest) = ([(['a', 'b'], 9), (['a'], 4)], ['?', 'a']) :=
-  isLexing_unique labels_functional h ((lex_eq_iff_isLexing labels_functional).mp partial_result)
+  isLexing_unique h (lex_eq_iff_isLexing.mp partial_result)
 
 example : lex rules ['a', 'b'] = ([(['a', 'b'], 9)], []) := by
-  rw [lex_eq_iff_isLexing labels_functional, isLexing_nil_remainder_iff,
+  rw [lex_eq_iff_isLexing, isLexing_nil_remainder_iff,
     isMaximalMunchTokenization_cons_iff, isMaximalMunchTokenization_nil_iff,
     isMaximalMunchToken_iff]
   decide

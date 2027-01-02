@@ -69,8 +69,8 @@ example (ε : (three 1).Vertex → ℤˣ) :
     let w := [(d, true), (i, false), (d', true), (i, false)]
     let z := coordinates D ε (Additive.ofMul (Group.Abelianization.of
       (PresentedGroup.mk (relators D ε) (FreeGroup.mk w))))
-    D.componentCount = 2 ∧ FreeAbelianGroup.coeff (label D d) z = 2 ∧
-      FreeAbelianGroup.coeff (label D i) z = -2 := by
+    D.componentCount = 2 ∧ FreeAddCommGroup.coeff (label D d) z = 2 ∧
+      FreeAddCommGroup.coeff (label D i) z = -2 := by
   intro D d d' i w z
   have e : label D d' = label D d := congrArg Sum.inl (Quotient.sound (connected 1 (2, 1))).symm
   have h : label D d ≠ label D i := Sum.inl_ne_inr

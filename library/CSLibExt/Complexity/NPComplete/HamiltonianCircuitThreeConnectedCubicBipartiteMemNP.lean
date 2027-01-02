@@ -9,17 +9,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartiteDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Verifying a Hamiltonian circuit in a 3-connected cubic bipartite graph
 
-The certificate gives a two-colouring and a numbered tour. Removing two vertices from the
-cycle leaves at most two arcs. When both are nonempty, connectivity is equivalent to the
-existence of an edge between them. Thus even the connectivity check uses only a fixed number
-of nested loops over explicit lists, never a loop up to an unchecked binary vertex count.
+The certificate lists the vertices along a tour and the vertices of one colour. For every two
+vertices, equal or not, a search in the graph without them must reach every remaining vertex from
+every other. Since the tour lists each vertex once, all loops run over explicit lists, never up to
+an unchecked binary vertex count.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartite
@@ -27,509 +28,286 @@ namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedC
 open SimpleGraph
 open HamiltonianCycleUndirected (HamiltonianCycleUndirectedInstance Graph
   HamiltonianCycleUndirectedFeasible)
+open MetaMathlibExt BitstringEncoding Cslib.Complexity.PolynomialEncoding FrameLoop
 
-/-! ### The two arcs of a punctured tour -/
+/-! ### The check on decoded data -/
 
-variable {n : ℕ} {G : SimpleGraph (Fin n)} {f : Equiv.Perm (Fin n)}
+private abbrev Rows := List (ℕ × ℕ)
+private abbrev Cert := List ℕ × List ℕ
 
-private def Step (n i j : ℕ) : Prop := i + 1 = j ∨ (i + 1 = n ∧ j = 0)
+private def edge (es : Rows) (u v : ℕ) : Bool := decide (u ≠ v ∧ ((u, v) ∈ es ∨ (v, u) ∈ es))
 
-private def Tour (G : SimpleGraph (Fin n)) (f : Equiv.Perm (Fin n)) : Prop :=
-  ∀ i j, Step n i.val j.val → G.Adj (f i) (f j)
+private def Circuit (es : Rows) (t : List ℕ) : Prop :=
+  ∀ e ∈ t.zip (t.tail ++ t.take 1), edge es e.1 e.2
 
-private def Crosses (G : SimpleGraph (Fin n)) (f : Equiv.Perm (Fin n)) : Prop :=
-  ∀ a b : Fin n, a < b → (∃ x, a < x ∧ x < b) → (∃ y, y < a ∨ b < y) →
-    ∃ x y, (a < x ∧ x < b) ∧ (y < a ∨ b < y) ∧ G.Adj (f x) (f y)
+private def Cubic (es : Rows) (t : List ℕ) : Prop :=
+  ∀ v ∈ t, (t.filter (edge es v)).length = 3
 
-private theorem tour_iff (hn : 3 < n) : G.IsHamiltonian ↔ ∃ f, Tour G f := by
-  rw [isHamiltonian_iff_cycleGraph_isContained (by simp; omega), Fintype.card_fin]
-  have sub (i j : Fin n) : (j - i).val = 1 ↔ Step n i.val j.val := by
-    unfold Step
-    rcases lt_or_ge j i with h | h
-    · rw [Fin.coe_sub_iff_lt.mpr h]
-      omega
-    · rw [Fin.sub_val_of_le h]
-      omega
-  constructor
-  · rintro ⟨c⟩
-    refine ⟨Equiv.ofBijective c (Finite.injective_iff_bijective.mp c.injective'), ?_⟩
-    exact fun i j h => c.toHom.map_rel' (cycleGraph_adj'.mpr (.inr ((sub i j).mpr h)))
-  · rintro ⟨e, he⟩
-    refine ⟨⟨⟨e, ?_⟩, e.injective⟩⟩
-    intro i j h
-    rcases cycleGraph_adj'.mp h with h | h
-    · exact (he j i ((sub j i).mp h)).symm
-    · exact he i j ((sub i j).mp h)
+private def rest (t : List ℕ) (u v : ℕ) : List ℕ := t.filter fun w => decide (w ≠ u ∧ w ≠ v)
 
-private theorem crosses_of_connected (hc : G.IsVertexConnected 3) : Crosses G f := by
-  classical
-  rintro a b hab ⟨x, hx⟩ ⟨y, hy⟩
-  let S : Finset (Fin n) := {f a, f b}
-  have hS : S.card < 3 := by
-    unfold S
-    rw [Finset.card_pair (f.injective.ne hab.ne)]
-    decide
-  let T := (S : Set (Fin n))ᶜ
-  have valid (z : Fin n) : f z ∈ T ↔ z ≠ a ∧ z ≠ b := by simp [T, S]
-  let X : T := ⟨f x, (valid x).mpr (by omega)⟩
-  let Y : T := ⟨f y, (valid y).mpr (by omega)⟩
-  have hr := (hc.2 S hS).preconnected X Y
-  let inside (z : T) := a < f.symm z ∧ f.symm z < b
-  by_contra h
-  have step (u v : T) (he : (G.induce T).Adj u v) (hu : inside u) : inside v := by
-    have hv := (valid (f.symm v)).mp (by simp)
-    by_contra hn
-    apply h
-    refine ⟨f.symm u, f.symm v, hu, ?_, ?_⟩
-    · unfold inside at hn
-      omega
-    · simpa using (induce_adj.mp he)
-  have carry {u v : T} (p : (G.induce T).Walk u v) : inside u → inside v := by
-    induction p with
-    | nil => exact id
-    | cons he _ ih => exact ih ∘ step _ _ he
-  have hi := hr.elim fun p => carry p (by simpa [inside, X] using hx)
-  simp only [inside, Y, Equiv.symm_apply_apply] at hi
-  omega
+/-- One round of a search in `r`: the entries of `r` that lie in `s` or are joined by an entry of
+`es` to an entry of `s`. -/
+private def grow (es : Rows) (r s : List ℕ) : List ℕ :=
+  r.filter fun v => s.any fun u => decide (v = u) || edge es v u
 
-/-- On each interval avoiding the deleted indices an edge-invariant label is constant. -/
-private theorem interval_const (P : Fin n → Prop) (a b i j : Fin n)
-    (step : ∀ u v : Fin n, u ≠ a → u ≠ b → v ≠ a → v ≠ b →
-      Step n u.val v.val → (P u ↔ P v))
-    (h : i ≤ j) (ha : a < i ∨ j < a) (hb : b < i ∨ j < b) : P i ↔ P j := by
-  by_cases hij : i = j
-  · rw [hij]
-  let k : Fin n := ⟨j.val - 1, by omega⟩
-  have hk : k.val = j.val - 1 := rfl
-  exact (interval_const P a b i k step (by omega) (by omega) (by omega)).trans
-    (step k j (by omega) (by omega) (by omega) (by omega) (.inl (by omega)))
-termination_by j.val
-decreasing_by omega
+private def Robust (es : Rows) (t : List ℕ) : Prop :=
+  ∀ u ∈ t, ∀ v ∈ t, ∀ a ∈ rest t u v, ∀ b ∈ rest t u v,
+    b ∈ (grow es (rest t u v))^[t.length] [a]
 
-private theorem punctured (ht : Tour G f) (hc : Crosses G f) (hn : 3 < n)
-    (a b : Fin n) (hab : a ≤ b) :
-    (G.induce (↑({f a, f b} : Finset (Fin n)) : Set (Fin n))ᶜ).Connected := by
-  classical
-  let S : Finset (Fin n) := {f a, f b}
-  let T := (S : Set (Fin n))ᶜ
-  have valid (z : Fin n) : f z ∈ T ↔ z ≠ a ∧ z ≠ b := by simp [T, S]
-  have hS : S.card < (Finset.univ : Finset (Fin n)).card := by
-    have hi := Finset.card_insert_le (f a) ({f b} : Finset (Fin n))
-    simp only [Finset.card_univ, Fintype.card_fin, S, Finset.card_singleton] at *
-    omega
-  obtain ⟨z, -, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hS
-  let : Nonempty T := ⟨⟨z, hz⟩⟩
-  change (G.induce T).Connected
-  refine ⟨?_⟩
-  intro u v
-  let P (i : Fin n) := ∃ h : f i ∈ T, (G.induce T).Reachable u ⟨f i, h⟩
-  have link (i j : Fin n) (hia : i ≠ a) (hib : i ≠ b) (hja : j ≠ a) (hjb : j ≠ b)
-      (he : G.Adj (f i) (f j)) : P i ↔ P j := by
-    have hi := (valid i).mpr ⟨hia, hib⟩
-    have hj := (valid j).mpr ⟨hja, hjb⟩
-    have e : (G.induce T).Adj ⟨f i, hi⟩ ⟨f j, hj⟩ := he
-    exact ⟨fun ⟨_, h⟩ => ⟨hj, h.trans e.reachable⟩, fun ⟨_, h⟩ => ⟨hi, h.trans e.symm.reachable⟩⟩
-  have step (i j : Fin n) (hia : i ≠ a) (hib : i ≠ b) (hja : j ≠ a) (hjb : j ≠ b)
-      (he : Step n i.val j.val) : P i ↔ P j := link i j hia hib hja hjb (ht i j he)
-  have middle (i j : Fin n) (hi : a < i ∧ i < b) (hj : a < j ∧ j < b) : P i ↔ P j := by
-    rcases le_total i j with h | h
-    · exact interval_const P a b i j step h (by omega) (by omega)
-    · exact (interval_const P a b j i step h (by omega) (by omega)).symm
-  have outer (i j : Fin n) (hi : i < a ∨ b < i) (hj : j < a ∨ b < j) : P i ↔ P j := by
-    wlog h : i ≤ j generalizing i j
-    · exact (this j i hj hi (by omega)).symm
-    by_cases h' : j < a ∨ b < i
-    · exact interval_const P a b i j step h (by omega) (by omega)
-    let l : Fin n := ⟨0, by omega⟩
-    let r : Fin n := ⟨n - 1, by omega⟩
-    have hl : l.val = 0 := rfl
-    have hr : r.val = n - 1 := rfl
-    exact ((interval_const P a b l i step (by omega) (by omega) (by omega)).symm.trans
-      (step r l (by omega) (by omega) (by omega) (by omega) (.inr ⟨by omega, hl⟩)).symm).trans
-      (interval_const P a b j r step (by omega) (by omega) (by omega)).symm
-  have bridge (i j : Fin n) (hi : a < i ∧ i < b) (hj : j < a ∨ b < j) : P i ↔ P j := by
-    obtain ⟨x, y, hx, hy, he⟩ := hc a b (by omega) ⟨i, hi⟩ ⟨j, hj⟩
-    exact ((middle i x hi hx).trans (link x y (by omega) (by omega) (by omega) (by omega)
-      he)).trans (outer y j hy hj)
-  have split (w : T) : (a < f.symm w ∧ f.symm w < b) ∨ (f.symm w < a ∨ b < f.symm w) := by
-    have := (valid (f.symm w)).mp (by simp)
-    omega
-  have eq : P (f.symm u) ↔ P (f.symm v) := by
-    rcases split u with hu | hu <;> rcases split v with hv | hv
-    · exact middle _ _ hu hv
-    · exact bridge _ _ hu hv
-    · exact (bridge _ _ hv hu).symm
-    · exact outer _ _ hu hv
-  have result := eq.mp (by simp [P])
-  simpa [P] using result
-
-private theorem connected_of_crosses (ht : Tour G f) (hc : Crosses G f) (hn : 3 < n) :
-    G.IsVertexConnected 3 := by
-  refine ⟨by simpa using hn, fun S hs => ?_⟩
-  have pair (u v : Fin n) : (G.induce (↑({u, v} : Finset (Fin n)) : Set (Fin n))ᶜ).Connected := by
-    obtain ⟨a, rfl⟩ := f.surjective u
-    obtain ⟨b, rfl⟩ := f.surjective v
-    rcases le_total a b with h | h
-    · exact punctured ht hc hn a b h
-    · rw [Finset.pair_comm]
-      exact punctured ht hc hn b a h
-  have : S.card = 0 ∨ S.card = 1 ∨ S.card = 2 := by omega
-  rcases this with h | h | h
-  · rw [Finset.card_eq_zero.mp h, Finset.coe_empty, Set.compl_empty]
-    exact G.induceUnivIso.connected_iff.mpr ((tour_iff hn).mpr ⟨f, ht⟩).connected
-  · obtain ⟨u, rfl⟩ := Finset.card_eq_one.mp h
-    have hpair : ({u, u} : Finset (Fin n)) = {u} := Finset.insert_eq_of_mem (by simp)
-    exact (congrArg (fun W : Finset (Fin n) => (G.induce (W : Set (Fin n))ᶜ).Connected)
-      hpair).mp (pair u u)
-  · obtain ⟨u, v, -, rfl⟩ := Finset.card_eq_two.mp h
-    exact pair u v
-
-/-! ### The certificate, on decoded data -/
-
-private abbrev Row := ℕ × ℕ
-private abbrev Rows := List Row
-private abbrev Cert := Rows × Rows
-
-private def numbered (f : Equiv.Perm (Fin n)) : Rows := List.ofFn fun i => (i.val, (f i).val)
-
-private def Ordered (n : ℕ) (p : Rows) : Prop :=
-  List.Forall₂ (fun r s : Row => r.1 = n ∨ r.1 < s.1) ((n, 0) :: p) (p ++ [(n, 0)])
-
-private def Permutation (n : ℕ) (p : Rows) : Prop :=
-  p.length = n ∧ Ordered n p ∧ (∀ r ∈ p, r.1 < n ∧ r.2 < n) ∧
-    ∀ r ∈ p, ∀ s ∈ p, r.2 = s.2 → r.1 = s.1
-
-private def Edge (es : Rows) (r s : Row) : Prop :=
-  r.2 ≠ s.2 ∧ ∃ e ∈ es, (e.1 = r.2 ∧ e.2 = s.2) ∨ (e.1 = s.2 ∧ e.2 = r.2)
-
-private def Circuit (es p : Rows) : Prop :=
-  ∀ r ∈ p, ∀ s ∈ p,
-    ((r.1 < s.1 ∧ ¬ ∃ t ∈ p, r.1 < t.1 ∧ t.1 < s.1) ∨
-      (s.1 = 0 ∧ ¬ ∃ t ∈ p, r.1 < t.1)) → Edge es r s
-
-private def Chords (es p : Rows) : Prop :=
-  ∀ a ∈ p, ∀ b ∈ p, a.1 < b.1 → (∃ x ∈ p, a.1 < x.1 ∧ x.1 < b.1) →
-    (∃ y ∈ p, y.1 < a.1 ∨ b.1 < y.1) →
-    ∃ x ∈ p, ∃ y ∈ p, (a.1 < x.1 ∧ x.1 < b.1) ∧ (y.1 < a.1 ∨ b.1 < y.1) ∧ Edge es x y
-
-private def Cubic (es p : Rows) : Prop :=
-  ∀ r ∈ p, ∃ x ∈ p, ∃ y ∈ p, ∃ z ∈ p,
-    x.2 ≠ y.2 ∧ x.2 ≠ z.2 ∧ y.2 ≠ z.2 ∧
-      ∀ s ∈ p, (Edge es r s ↔ s.2 = x.2 ∨ s.2 = y.2 ∨ s.2 = z.2)
+private def Permutation (n : ℕ) (t : List ℕ) : Prop := t.length = n ∧ t.Nodup ∧ ∀ v ∈ t, v < n
 
 private def Check (i : HamiltonianCycleUndirectedInstance) (c : Cert) : Prop :=
-  3 < i.1 ∧ GraphColoring.Verification.ok i.1 2 i.2 c.1 = true ∧
-    Permutation i.1 c.2 ∧ Circuit i.2 c.2 ∧ Chords i.2 c.2 ∧ Cubic i.2 c.2
+  HamiltonianCycleUndirected.WellFormed i ∧ 3 < i.1 ∧ Permutation i.1 c.1 ∧ Circuit i.2 c.1 ∧
+    Robust i.2 c.1 ∧ Cubic i.2 c.1 ∧ ∀ e ∈ i.2, ¬(e.1 ∈ c.2 ↔ e.2 ∈ c.2)
 
-private theorem ordered_iff_chain {p : Rows} (hb : ∀ r ∈ p, r.1 < n ∧ r.2 < n) :
-    Ordered n p ↔ ((p ++ [(n, 0)]).map Prod.fst).IsChain (· < ·) := by
-  have rel (r s : Row) (hr : r ∈ p) : (r.1 = n ∨ r.1 < s.1) ↔ r.1 < s.1 := by
-    have := (hb r hr).1
-    omega
-  rw [Ordered, ← List.isChain_cons_append_singleton_iff_forall₂, List.isChain_map]
-  cases p with
-  | nil => simp
-  | cons r p =>
-    simp only [List.cons_append, List.isChain_cons_cons, true_or, true_and]
-    clear hb
-    induction p generalizing r with
-    | nil => simp [rel r (n, 0) (by simp)]
-    | cons s p ih =>
-      rw [List.cons_append, List.isChain_cons_cons, List.isChain_cons_cons, rel r s (by simp)]
-      exact and_congr_right' (ih s (fun u v hu => rel u v (by simp [hu])))
+/-! ### Its meaning in the graph -/
 
-private theorem ordered_iff {p : Rows} (hb : ∀ r ∈ p, r.1 < n ∧ r.2 < n) :
-    Ordered n p ↔ (p.map Prod.fst).Pairwise (· < ·) := by
-  rw [ordered_iff_chain hb, List.isChain_iff_pairwise, List.map_append, List.pairwise_append]
-  simp only [List.map_singleton, List.pairwise_singleton, true_and, List.forall_mem_map,
-    List.mem_singleton, forall_eq]
-  exact and_iff_left (fun r hr => (hb r hr).1)
+variable {n : ℕ} {G : SimpleGraph (Fin n)} {es : Rows} {l : List (Fin n)}
 
-private theorem perm_iff {p : Rows} :
-    Permutation n p ↔ ∃ e : Equiv.Perm (Fin n), p = numbered e := by
+private theorem edge_iff {u v : Fin n} : edge es u v ↔ (Graph (n, es)).Adj u v := by
+  simp [edge, Graph, Cslib.Complexity.Karp.edgeGraph, Fin.ext_iff]
+
+private theorem circuit_iff {a : Fin n} : Circuit es ((a :: l).map Fin.val) ↔
+    ((a :: l) ++ [a]).IsChain (Graph (n, es)).Adj := by
+  rw [List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
+  have h : ((a :: l).map Fin.val).tail ++ ((a :: l).map Fin.val).take 1 =
+    (l ++ [a]).map Fin.val := by simp
+  rw [Circuit, h, List.zip_map]
+  simp only [List.forall_mem_map, Prod.map_fst, Prod.map_snd, edge_iff]
+  simp
+
+/-- A graph on `n > 3` vertices is Hamiltonian exactly when a list of `n` distinct vertices is a
+chain of adjacent vertices that closes up. -/
+private theorem hamiltonian_iff (hn : 3 < n) : G.IsHamiltonian ↔ ∃ a l,
+    (a :: l).Nodup ∧ (a :: l).length = n ∧ ((a :: l) ++ [a]).IsChain G.Adj := by
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr (by omega)
   constructor
-  · rintro ⟨hl, ho, hb, hi⟩
-    have hp := (ordered_iff hb).mp ho
-    have hsub : p.map Prod.fst ⊆ List.range n := by
-      intro x hx
-      obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx
-      exact List.mem_range.mpr (hb r hr).1
-    have heq := List.Perm.eq_of_pairwise' hp List.pairwise_lt_range
-      ((List.subperm_of_subset (hp.imp ne_of_lt) hsub).perm_of_length_le (by simp [hl]))
-    let row (i : Fin n) := p[i.val]'(by omega)
-    have hr (i : Fin n) : row i ∈ p := List.getElem_mem _
-    have key (i : Fin n) : (row i).1 = i.val := by
-      have h : i.val < (p.map Prod.fst).length := by simp [hl]
-      simpa [row] using List.getElem_of_eq heq h
-    let g (i : Fin n) : Fin n := ⟨(row i).2, (hb _ (hr i)).2⟩
-    have inj : Function.Injective g := by
-      intro i j h
-      exact Fin.ext ((key i).symm.trans ((hi _ (hr i) _ (hr j) (congrArg Fin.val h)).trans (key j)))
-    refine ⟨Equiv.ofBijective g (Finite.injective_iff_bijective.mp inj), ?_⟩
-    refine List.ext_get (by simp [numbered, hl]) fun i h _ => ?_
-    simp only [numbered, List.get_eq_getElem, List.getElem_ofFn]
-    exact Prod.ext (key ⟨i, by omega⟩) rfl
-  · rintro ⟨e, rfl⟩
-    have hb : ∀ r ∈ numbered e, r.1 < n ∧ r.2 < n := by
-      simp [numbered]
-    refine ⟨by simp [numbered], (ordered_iff hb).mpr ?_, hb, ?_⟩
-    · have h : (numbered e).map Prod.fst = List.range n := by
-        apply List.ext_get (by simp [numbered])
-        simp [numbered]
-      rw [h]
-      exact List.pairwise_lt_range
-    · simp [numbered, ← Fin.ext_iff]
+  · intro h
+    obtain ⟨u, v, p, hadj, hp, -⟩ := isHamiltonian_iff_exists_adj_and_isHamiltonian.mp h
+    refine ⟨u, p.support.tail, ?_⟩
+    rw [p.cons_tail_support]
+    refine ⟨hp.isPath.support_nodup, by simpa using hp.length_support, ?_⟩
+    simpa [Walk.support_concat] using (p.concat hadj.symm).isChain_adj_support
+  · rintro ⟨a, l, hd, hl, hc⟩
+    obtain ⟨hc, -, ha⟩ := List.isChain_append.mp hc
+    let p := Walk.ofSupport (a :: l) (by simp) hc
+    have hs : p.support = a :: l := Walk.support_ofSupport _ _
+    have hp : p.length + 1 = n := by rw [← p.length_support, hs, hl]
+    refine Walk.IsHamiltonian.isHamiltonian_of_adj (p := p) ?_ ?_ (by omega)
+    · rw [Walk.isHamiltonian_iff_isPath_and_length_eq, Walk.isPath_def, hs]
+      exact ⟨hd, by rw [Fintype.card_fin]; omega⟩
+    · exact (ha _ (List.getLast_mem_getLast? _) _ (by simp)).symm
 
-private theorem ex_row {P : Row → Prop} :
-    (∃ r ∈ numbered f, P r) ↔ ∃ i : Fin n, P (i.val, (f i).val) := by
-  simp [numbered, List.mem_ofFn]
+private theorem mem_search {S : Set (Fin n)} {r : List ℕ} (hr : ∀ x, x ∈ r ↔ ∃ b : S, b.1.1 = x)
+    (a : S) (k : ℕ) (x : ℕ) : x ∈ (grow es r)^[k] [a.1.1] ↔
+      ∃ b : S, b.1.1 = x ∧ ∃ p : ((Graph (n, es)).induce S).Walk b a, p.length ≤ k := by
+  induction k generalizing x with
+  | zero =>
+    simp only [Function.iterate_zero, id, List.mem_singleton]
+    constructor
+    · rintro rfl
+      exact ⟨a, rfl, .nil, le_rfl⟩
+    · rintro ⟨b, rfl, p, hp⟩
+      rw [Walk.eq_of_length_eq_zero (Nat.le_zero.mp hp)]
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', grow, List.mem_filter, hr]
+    simp only [List.any_eq_true, ih, Bool.or_eq_true, decide_eq_true_eq]
+    constructor
+    · rintro ⟨⟨b, rfl⟩, _, ⟨c, rfl, p, hp⟩, h | h⟩
+      · obtain rfl : b = c := Subtype.ext (Fin.ext h)
+        exact ⟨b, rfl, p, by omega⟩
+      · exact ⟨b, rfl, .cons (edge_iff.mp h) p, Nat.succ_le_succ hp⟩
+    · rintro ⟨b, rfl, p, hp⟩
+      refine ⟨⟨b, rfl⟩, ?_⟩
+      cases p with
+      | nil => exact ⟨_, ⟨a, rfl, .nil, by simp⟩, .inl rfl⟩
+      | @cons _ c _ h q => exact ⟨_, ⟨c, rfl, q, by simpa using hp⟩, .inr (edge_iff.mpr h)⟩
 
-private theorem all_rows {P : Row → Prop} :
-    (∀ r ∈ numbered f, P r) ↔ ∀ i : Fin n, P (i.val, (f i).val) :=
-  List.forall_mem_ofFn_iff
-
-variable {es : Rows}
-
-private theorem edge_iff {i j : Fin n} {a b : ℕ} :
-    Edge es (a, i.val) (b, j.val) ↔ (Graph (n, es)).Adj i j := by
-  simp only [Edge, Graph, Cslib.Complexity.Karp.edgeGraph, fromRel_adj, ne_eq, Fin.ext_iff]
+private theorem robust_iff (hn : 3 < n) (hl : l.length = n) (hm : ∀ v, v ∈ l) :
+    Robust es (l.map Fin.val) ↔ ∀ u v : Fin n,
+      ((Graph (n, es)).induce (↑({u, v} : Finset (Fin n)) : Set (Fin n))ᶜ).Connected := by
+  simp only [Robust, List.forall_mem_map, hm, true_imp_iff, List.length_map, hl]
+  refine forall₂_congr fun u v => ?_
+  set S : Set (Fin n) := (↑({u, v} : Finset (Fin n)))ᶜ
+  have hr (x : ℕ) : x ∈ rest (l.map Fin.val) u v ↔ ∃ b : S, b.1.1 = x := by
+    constructor
+    · intro h
+      obtain ⟨⟨a, -, rfl⟩, h⟩ : (∃ a ∈ l, a.val = x) ∧ x ≠ u.val ∧ x ≠ v.val := by
+        simpa [rest] using h
+      exact ⟨⟨a, by simpa [S, Fin.ext_iff] using h⟩, rfl⟩
+    · rintro ⟨⟨a, ha⟩, rfl⟩
+      simpa [rest, S, hm, Fin.ext_iff] using ha
+  have hS : Nonempty S := by
+    obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card (s := {u, v}) (t := .univ)
+      (Finset.card_le_two.trans_lt (by simp; omega))
+    exact ⟨x, hx⟩
+  simp only [connected_iff, hS, and_true, Preconnected, hr, forall_exists_index,
+    forall_apply_eq_imp_iff, mem_search hr]
   constructor
-  · rintro ⟨hne, ⟨u, v⟩, he, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
-    · exact ⟨hne, .inl he⟩
-    · exact ⟨hne, .inr he⟩
-  · rintro ⟨hne, h | h⟩
-    · exact ⟨hne, _, h, .inl ⟨rfl, rfl⟩⟩
-    · exact ⟨hne, _, h, .inr ⟨rfl, rfl⟩⟩
+  · intro h a b
+    obtain ⟨c, hc, p, -⟩ := h b a
+    exact Subtype.ext (Fin.ext hc) ▸ p.reachable
+  · intro h a b
+    classical
+    obtain ⟨p, hp⟩ := (h b a).exists_isPath
+    exact ⟨b, rfl, p, hp.length_lt.le.trans ((Fintype.card_subtype_le _).trans (by simp))⟩
 
-private theorem circuit_iff : Circuit es (numbered f) ↔ Tour (Graph (n, es)) f := by
-  simp only [Circuit, all_rows, ex_row, edge_iff, Tour]
-  refine forall_congr' fun i => forall_congr' fun j => imp_congr_left ?_
-  unfold Step
-  constructor
-  · rintro (⟨h, h'⟩ | ⟨h, h'⟩)
-    · left
-      by_contra hn
-      exact h' ⟨⟨i.val + 1, by omega⟩, by simp; omega⟩
-    · right
-      refine ⟨?_, h⟩
-      by_contra hn
-      exact h' ⟨⟨i.val + 1, by omega⟩, by simp⟩
-  · rintro (h | ⟨h, h'⟩)
-    · exact .inl ⟨by omega, fun ⟨_, h₁, h₂⟩ => by omega⟩
-    · exact .inr ⟨h', fun ⟨_, h₁⟩ => by omega⟩
-
-private theorem chords_iff : Chords es (numbered f) ↔ Crosses (Graph (n, es)) f := by
-  simp only [Chords, all_rows, ex_row, edge_iff, Crosses, Fin.lt_def]
+private theorem connected_iff_pairs (hn : 3 < n) (hG : G.Connected) : G.IsVertexConnected 3 ↔
+    ∀ u v : Fin n, (G.induce (↑({u, v} : Finset (Fin n)) : Set (Fin n))ᶜ).Connected := by
+  refine ⟨fun h u v => h.2 _ (Finset.card_le_two.trans_lt (by omega)), fun h =>
+    ⟨by simpa using hn, fun S hS => ?_⟩⟩
+  obtain hS | hS | hS : S.card = 0 ∨ S.card = 1 ∨ S.card = 2 := by omega
+  · rw [Finset.card_eq_zero.mp hS, Finset.coe_empty, Set.compl_empty]
+    exact G.induceUnivIso.connected_iff.mpr hG
+  · obtain ⟨u, rfl⟩ := Finset.card_eq_one.mp hS
+    rw [← Finset.pair_eq_singleton]
+    exact h u u
+  · obtain ⟨u, v, -, rfl⟩ := Finset.card_eq_two.mp hS
+    exact h u v
 
 open Classical in
-private theorem cubic_iff : Cubic es (numbered f) ↔ (Graph (n, es)).IsRegularOfDegree 3 := by
-  simp only [Cubic, all_rows, ex_row, edge_iff, ← Fin.ext_iff, IsRegularOfDegree,
-    ← card_neighborFinset_eq_degree, Finset.card_eq_three, Finset.ext_iff,
-    mem_neighborFinset, Finset.mem_insert, Finset.mem_singleton]
-  conv_rhs => rw [f.surjective.forall]
-  refine forall_congr' fun r => ?_
-  conv_rhs => rw [f.surjective.exists]
-  refine exists_congr fun x => ?_
-  conv_rhs => rw [f.surjective.exists]
-  refine exists_congr fun y => ?_
-  conv_rhs => rw [f.surjective.exists]
-  refine exists_congr fun z => ?_
-  simp only [ne_eq, ← Fin.ext_iff]
-  refine and_congr_right' (and_congr_right' (and_congr_right' ?_))
-  conv_rhs => rw [f.surjective.forall]
+private theorem cubic_iff (hd : l.Nodup) (hm : ∀ v, v ∈ l) :
+    Cubic es (l.map Fin.val) ↔ (Graph (n, es)).IsRegularOfDegree 3 := by
+  simp only [Cubic, List.forall_mem_map, hm, true_imp_iff, IsRegularOfDegree]
+  refine forall_congr' fun v => ?_
+  rw [List.filter_map, List.length_map, ← card_neighborFinset_eq_degree,
+    ← List.toFinset_card_of_nodup (hd.filter _)]
+  refine Eq.congr_left (congrArg _ (Finset.ext fun w => ?_))
+  simp [hm, edge_iff]
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding
+private theorem mem_all (hd : l.Nodup) (hl : l.length = n) (v : Fin n) : v ∈ l := by
+  rw [← List.mem_toFinset, Finset.eq_univ_of_card l.toFinset (by
+    rw [List.toFinset_card_of_nodup hd, hl, Fintype.card_fin])]
+  exact Finset.mem_univ v
+
+/-- If every vertex has a neighbour, the order is at most twice the length of the edge list. -/
+private theorem order_le (hr : ∀ v : Fin n, ∃ w, (Graph (n, es)).Adj v w) :
+    n ≤ 2 * es.length := by
+  have h : List.range n ⊆ es.map Prod.fst ++ es.map Prod.snd := by
+    intro v hv
+    obtain ⟨w, hw⟩ := hr ⟨v, List.mem_range.mp hv⟩
+    simp only [← edge_iff, edge, decide_eq_true_eq] at hw
+    simp only [List.mem_append, List.mem_map]
+    exact hw.2.imp (fun h => ⟨_, h, rfl⟩) fun h => ⟨_, h, rfl⟩
+  simpa [two_mul] using (List.subperm_of_subset List.nodup_range h).length_le
 
 private theorem check_sound {i : HamiltonianCycleUndirectedInstance} {c : Cert} (h : Check i c) :
     WellFormed i ∧ HamiltonianCycleUndirectedFeasible i := by
+  classical
   obtain ⟨n, es⟩ := i
-  obtain ⟨cs, p⟩ := c
-  obtain ⟨hn, hcol, hp, ht, hc, hr⟩ := h
-  change 3 < n at hn
-  obtain ⟨hw, hb⟩ := GraphColoring.Verification.sound hcol
-  obtain ⟨e, rfl⟩ := perm_iff.mp hp
-  have tour := circuit_iff.mp ht
-  exact ⟨⟨⟨by omega, hw⟩, connected_of_crosses tour (chords_iff.mp hc) hn, cubic_iff.mp hr, hb⟩,
-    by omega, (tour_iff hn).mpr ⟨e, tour⟩⟩
+  obtain ⟨t, s⟩ := c
+  obtain ⟨hw, hn, ⟨hl, hd, hb⟩, ht, hc, hr, hs⟩ := h
+  dsimp only at *
+  lift t to List (Fin n) using hb
+  rw [List.length_map] at hl
+  replace hd := hd.of_map
+  have hm := mem_all hd hl
+  have hH : (Graph (n, es)).IsHamiltonian := by
+    cases t with
+    | nil => simp at hl; omega
+    | cons a l => exact (hamiltonian_iff hn).mpr ⟨a, l, hd, hl, circuit_iff.mp ht⟩
+  refine ⟨⟨hw, (connected_iff_pairs hn hH.connected).mpr ((robust_iff hn hl hm).mp hc), ?_, ?_⟩,
+    hn.le, hH⟩
+  · convert (cubic_iff hd hm).mp hr
+  · refine (Coloring.mk (fun v : Fin n => decide (v.val ∈ s)) fun {u v} h he => ?_).colorable
+    rw [decide_eq_decide] at he
+    exact (of_decide_eq_true (edge_iff.mpr h)).2.elim (fun h => hs _ h he) fun h => hs _ h he.symm
 
-/-- Every vertex occurs as an endpoint, so the binary order cannot dwarf the edge list. -/
-private theorem order_bound (hn : 3 < n) (ht : Tour (Graph (n, es)) f) : n ≤ 2 * es.length := by
-  have cover : List.range n ⊆ es.map Prod.fst ++ es.map Prod.snd := by
-    intro v hv
-    obtain ⟨i, hi⟩ := f.surjective ⟨v, List.mem_range.mp hv⟩
-    obtain ⟨j, hj⟩ : ∃ j : Fin n, Step n i.val j.val := by
-      by_cases h : i.val + 1 < n
-      · exact ⟨⟨_, h⟩, .inl rfl⟩
-      · exact ⟨⟨0, by omega⟩, .inr ⟨by omega, rfl⟩⟩
-    have he := ht i j hj
-    rw [hi] at he
-    change _ ∧ ((v, (f j).val) ∈ es ∨ ((f j).val, v) ∈ es) at he
-    rcases he.2 with h | h
-    · exact List.mem_append.mpr (.inl (List.mem_map.mpr ⟨_, h, rfl⟩))
-    · exact List.mem_append.mpr (.inr (List.mem_map.mpr ⟨_, h, rfl⟩))
-  simpa [two_mul] using (List.subperm_of_subset List.nodup_range cover).length_le
-
-private theorem check_complete {x : List Bool} {i : HamiltonianCycleUndirectedInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : HamiltonianCycleUndirectedFeasible i) :
-    ∃ c : Cert, Check i c ∧ (bitEncode c).length ≤ 60 * (x.length + 1) ^ 2 := by
+private theorem check_complete {i : HamiltonianCycleUndirectedInstance} (hw : WellFormed i)
+    (hf : HamiltonianCycleUndirectedFeasible i) : ∃ c : Cert, Check i c ∧
+      (bitEncode c).length ≤ 3 * (i.1 * (2 * i.1 + 1)) + 1 := by
+  classical
   obtain ⟨n, es⟩ := i
-  obtain ⟨⟨-, he⟩, hc, hr, hb⟩ := hw
+  obtain ⟨hw, hc, hr, ⟨C⟩⟩ := hw
   have hn : 3 < n := by simpa using hc.card_gt
-  obtain ⟨cs, hcs, hl, hbcs⟩ := GraphColoring.Verification.complete (n := n) (es := es)
-    (K := 2) he hb
-  obtain ⟨e, ht⟩ := (tour_iff (G := Graph (n, es)) hn).mp hf.2
-  refine ⟨(cs, numbered e), ⟨hn, hcs, perm_iff.mpr ⟨e, rfl⟩, circuit_iff.mpr ht,
-    chords_iff.mpr (crosses_of_connected hc), cubic_iff.mpr hr⟩, ?_⟩
-  have hlen := decoded_snd_list_length_le hx
-  have horder := order_bound hn ht
-  have h₁ := GraphColoring.Verification.witness_length_le cs (2 * es.length) hbcs
-  have h₂ := GraphColoring.Verification.witness_length_le (numbered e) n (by simp [numbered])
-  rw [hl] at h₁
-  rw [show (numbered e).length = n by simp [numbered]] at h₂
-  change (delimit (bitEncode cs) ++ bitEncode (numbered e)).length ≤ _
-  rw [List.length_append, length_delimit]
-  have : n ≤ 2 * x.length := by omega
-  nlinarith [Nat.mul_self_le_mul_self hlen, Nat.mul_self_le_mul_self this]
+  obtain ⟨a, l, hd, hl, ht⟩ := (hamiltonian_iff hn).mp hf.2
+  have hm := mem_all hd hl
+  have len (t : List (Fin n)) (ht : t.length ≤ n) :
+      (bitEncode (t.map Fin.val)).length ≤ n * (2 * n + 1) := by
+    refine (PolyRaw.length_encode_list_le _ n ?_).trans (Nat.mul_le_mul_right _ (by simpa using ht))
+    simp only [List.forall_mem_map, BinaryNatEncoding.length_bitEncode]
+    exact fun v _ => (Cslib.Complexity.PolyTimeKit.size_le_self _).trans v.isLt.le
+  let s := (a :: l).filter fun v => C v = 0
+  refine ⟨((a :: l).map Fin.val, s.map Fin.val),
+    ⟨hw, hn, ⟨by simpa using hl, hd.map Fin.val_injective, by simp⟩, circuit_iff.mpr ht,
+      (robust_iff hn hl hm).mpr ((connected_iff_pairs hn hf.2.connected).mp hc),
+      (cubic_iff hd hm).mpr (by convert hr), ?_⟩, ?_⟩
+  · intro e he
+    obtain ⟨hu, hv, hne, -⟩ := hw.2.2 e he
+    have hC := C.valid (edge_iff (u := ⟨e.1, hu⟩) (v := ⟨e.2, hv⟩).mp
+      (decide_eq_true ⟨hne, .inl he⟩))
+    have mem (v : Fin n) : v.val ∈ s.map Fin.val ↔ C v = 0 := by
+      simp only [s, List.mem_map, List.mem_filter, decide_eq_true_eq, hm, true_and, Fin.val_inj,
+        exists_eq_right]
+    rw [mem ⟨e.1, hu⟩, mem ⟨e.2, hv⟩]
+    omega
+  · have h₁ := len _ hl.le
+    have h₂ := len s ((List.length_filter_le _ _).trans hl.le)
+    rw [PolyRaw.length_encode_prod]
+    dsimp only
+    omega
 
-/-! ### Compiling bounded tests to frame loops
+/-! ### Membership in NP -/
 
-A field carries a raw string decoding to the indicated value; it need not be canonical.
-A test need only be correct when its environment decodes, but its machine must run in
-polynomial time on *all* bit strings. A nested loop extends the environment with one row.
--/
+attribute [local fun_prop] PolyRaw.zip PolyRaw.tail
 
-open FrameLoop StreamScan DecodedInputTests
+private theorem polyRaw_edge {α : Type} [BitstringEncoding α] {es : α → Rows} {u v : α → ℕ}
+    (he : PolyRaw es) (hu : PolyRaw u) (hv : PolyRaw v) :
+    PolyRaw fun x => edge (es x) (u x) (v x) := by
+  simp only [edge, Bool.decide_or, Bool.decide_and, decide_not, ne_eq]
+  fun_prop
 
-section Tests
+attribute [local fun_prop] polyRaw_edge
 
-variable {A : Type} [BitstringEncoding A]
+private theorem polyRaw_search {α : Type} [BitstringEncoding α] {es : α → Rows}
+    {r t : α → List ℕ} {a : α → ℕ} (he : PolyRaw es) (hr : PolyRaw r) (ht : PolyRaw t)
+    (ha : PolyRaw a) : PolyRaw fun x => (grow (es x) (r x))^[(t x).length] [a x] := by
+  obtain ⟨p, hp⟩ := (PolyRaw.singleton ha).length_bound
+  obtain ⟨q, hq⟩ := hr.length_bound
+  refine PolyRaw.iterate_ctx (g := fun x s => grow (es x) (r x) s) (.singleton ha) ht ?_ (p + q)
+    fun x k _ => ?_
+  · unfold grow
+    fun_prop
+  · rw [Polynomial.eval_add]
+    cases k with
+    | zero => exact (hp x).trans (Nat.le_add_right _ _)
+    | succ k =>
+      rw [Function.iterate_succ_apply']
+      exact ((Cslib.Complexity.PolyTimeKit.length_bitEncode_sublist List.filter_sublist).trans
+        (hq x)).trans (Nat.le_add_left _ _)
 
-private theorem Checks.colours {m : A → ℕ} {es cs : A → Rows} (hm : Reads m) (he : Reads es)
-    (hc : Reads cs) :
-    Checks (fun a => GraphColoring.Verification.ok (m a) 2 (es a) (cs a) = true) := by
-  obtain ⟨_, hi, ei⟩ := hm.pair (he.pair (Reads.const (2 : ℕ)))
-  obtain ⟨_, hw, ew⟩ := hc
-  refine ⟨_, (polyPair hi hw).comp GraphColoring.Verification.isPolyTime_gcCheck, fun h => ?_⟩
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, ei h, ew h]
-
-private theorem Checks.tourEdge {es : A → Rows} {r t : A → Row} (he : Reads es) (hr : Reads r)
-    (ht : Reads t) : Checks (fun a => Edge (es a) (r a) (t a)) := by
-  simpa [Edge, joins, ← Prod.ext_iff, and_or_left, exists_or] using Checks.joins he hr.snd ht.snd
-
-private theorem Checks.permutation {m : A → ℕ} {p : A → Rows} (hm : Reads m) (hp : Reads p) :
-    Checks (fun a => Permutation (m a) (p a)) := by
-  unfold Permutation
-  apply Checks.and (Checks.lengthEq hp hm)
-  have hb : Checks (fun a => ∀ r ∈ p a, r.1 < m a ∧ r.2 < m a) := by
-    apply Checks.all hp
-    exact (Checks.lt Reads.self.snd.fst hm.lift).and (Checks.lt Reads.self.snd.snd hm.lift)
-  -- The shared order check rejects the empty list. Otherwise the endpoint bounds
-  -- rule out the sentinel among the rows, so it suffices to compare successive keys.
-  have ho := (Checks.lengthEq hp (Reads.const 0)).or (Checks.ordered (d := (0 : ℕ)) hp hm)
-  simp only [← and_assoc]
-  apply Checks.and
-  · convert ho.and hb using 1
-    funext a
-    apply propext
-    refine and_congr_left fun h => ?_
-    rw [ordered_iff_chain h, List.isChain_map]
-    cases p a with
-    | nil => simp
-    | cons r l =>
-      rw [List.isChain_cons_append_singleton_iff_forall₂, List.forall₂_iff_zip]
-      simp only [List.length_cons, Nat.succ_ne_zero, false_or]
-      change _ ↔ (_ && _) = true
-      simp
-  · apply Checks.all hp
-    apply Checks.all hp.lift
-    exact (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.snd).imp
-      (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst)
-
-variable {edges p : A → Rows}
-
-private theorem Checks.circuit (he : Reads edges) (hp : Reads p) :
-    Checks (fun a => Circuit (edges a) (p a)) := by
-  unfold Circuit
-  apply Checks.all hp
-  apply Checks.all hp.lift
-  have r : Reads (fun a : (A × Row) × Row => a.1.2) := Reads.self.fst.snd
-  have s : Reads (fun a : (A × Row) × Row => a.2) := Reads.self.snd
-  have t : Reads (fun a : ((A × Row) × Row) × Row => a.2) := Reads.self.snd
-  refine Checks.imp (Checks.or ((Checks.lt r.fst s.fst).and (Checks.not ?_))
-    ((Checks.eq s.fst (Reads.const 0)).and (Checks.not ?_))) (Checks.tourEdge he.lift.lift r s)
-  · apply Checks.any hp.lift.lift
-    exact (Checks.lt r.fst.lift t.fst).and (Checks.lt t.fst s.fst.lift)
-  · apply Checks.any hp.lift.lift
-    exact Checks.lt r.fst.lift t.fst
-
-private theorem Checks.chords (he : Reads edges) (hp : Reads p) :
-    Checks (fun a => Chords (edges a) (p a)) := by
-  unfold Chords
-  apply Checks.all hp
-  apply Checks.all hp.lift
-  have i : Reads (fun a : (A × Row) × Row => a.1.2.1) := Reads.self.fst.snd.fst
-  have j : Reads (fun a : (A × Row) × Row => a.2.1) := Reads.self.snd.fst
-  have x : Reads (fun a : ((A × Row) × Row) × Row => a.2) := Reads.self.snd
-  have y : Reads (fun a : (((A × Row) × Row) × Row) × Row => a.2) := Reads.self.snd
-  refine (Checks.lt i j).imp (Checks.imp ?_ (Checks.imp ?_ ?_))
-  · apply Checks.any hp.lift.lift
-    exact (Checks.lt i.lift x.fst).and (Checks.lt x.fst j.lift)
-  · apply Checks.any hp.lift.lift
-    exact (Checks.lt x.fst i.lift).or (Checks.lt j.lift x.fst)
-  · apply Checks.any hp.lift.lift
-    apply Checks.any hp.lift.lift.lift
-    exact ((Checks.lt i.lift.lift x.fst.lift).and (Checks.lt x.fst.lift j.lift.lift)).and
-      (((Checks.lt y.fst i.lift.lift).or (Checks.lt j.lift.lift y.fst)).and
-        (Checks.tourEdge he.lift.lift.lift.lift x.lift y))
-
-private theorem Checks.cubic (he : Reads edges) (hp : Reads p) :
-    Checks (fun a => Cubic (edges a) (p a)) := by
-  unfold Cubic
-  apply Checks.all hp
-  apply Checks.any hp.lift
-  apply Checks.any hp.lift.lift
-  apply Checks.any hp.lift.lift.lift
-  have r : Reads (fun a : A × Row => a.2) := Reads.self.snd
-  have x : Reads (fun a : (A × Row) × Row => a.2.2) := Reads.self.snd.snd
-  have y : Reads (fun a : ((A × Row) × Row) × Row => a.2.2) := Reads.self.snd.snd
-  have z : Reads (fun a : (((A × Row) × Row) × Row) × Row => a.2.2) := Reads.self.snd.snd
-  have s : Reads (fun a : ((((A × Row) × Row) × Row) × Row) × Row => a.2) := Reads.self.snd
-  apply Checks.and (Checks.eq x.lift.lift y.lift).not
-  apply Checks.and (Checks.eq x.lift.lift z).not
-  apply Checks.and (Checks.eq y.lift z).not
-  apply Checks.all hp.lift.lift.lift.lift
-  have edge := Checks.tourEdge he.lift.lift.lift.lift.lift r.lift.lift.lift.lift s
-  have neighbour := (Checks.eq s.snd x.lift.lift.lift).or
-    ((Checks.eq s.snd y.lift.lift).or (Checks.eq s.snd z.lift))
-  simpa only [iff_iff_implies_and_implies] using (edge.imp neighbour).and (neighbour.imp edge)
-
-end Tests
-
-private theorem tests_check : Checks (fun a : HamiltonianCycleUndirectedInstance × Cert =>
-    Check a.1 a.2) := by
-  have h := Reads.self (α := HamiltonianCycleUndirectedInstance × Cert)
-  have m := h.fst.fst
-  have e := h.fst.snd
-  have p := h.snd.snd
-  exact (Checks.lt (Reads.const 3) m).and <| (Checks.colours m e h.snd.fst).and <|
-    (Checks.permutation m p).and <| (Checks.circuit e p).and <|
-    (Checks.chords e p).and (Checks.cubic e p)
+attribute [local fun_prop] polyRaw_search
 
 /-- **HAMILTONIAN CIRCUIT on 3-connected cubic bipartite graphs belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem hamiltonianCircuitThreeConnectedCubicBipartite_mem_NP :
     hamiltonianCircuitThreeConnectedCubicBipartiteDec ∈ Cslib.Complexity.NP := by
   classical
-  have rows := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have input := polyDecodable_prod polyDecodable_nat rows
-  have cert := polyDecodable_prod rows rows
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
-    (check := Check) input cert (Polynomial.C 60 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
-    tests_check (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  have hV : PolyRaw fun z : HamiltonianCycleUndirectedInstance × Cert =>
+      decide (Check z.1 z.2) := by
+    unfold Check HamiltonianCycleUndirected.WellFormed Permutation Circuit Robust Cubic rest
+    simp only [← List.dedup_eq_self, iff_iff_and_or_not_and_not, ↓List.decide_forall_mem,
+      ↓Bool.decide_and, ↓Bool.decide_or, decide_not, ne_eq, Bool.decide_eq_true]
+    fun_prop
+  have hC := polyCanonical_list polyCanonical_nat
+  have hD := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
+    (polyCanonical_prod polyCanonical_nat
+      (polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)))
+    (polyDecodable_prod polyDecodable_nat
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+    (polyCanonical_prod hC hC) (polyDecodable_prod hD hD) (fun x => ?_) hV
+    (fun _ _ h => check_sound (of_decide_eq_true h))
+    (Polynomial.C 30 * (Polynomial.X + 1) ^ 2) fun i ⟨hw, hf⟩ => ?_
   · cases hx : bitDecode (α := HamiltonianCycleUndirectedInstance) x <;>
       simp [hamiltonianCircuitThreeConnectedCubicBipartiteDec, hx]
-  · obtain ⟨c, hc, hl⟩ := check_complete hx hg.1 hg.2
-    exact ⟨c, hc, by simpa using hl⟩
+  · obtain ⟨c, hc, hlen⟩ := check_complete hw hf
+    refine ⟨c, decide_eq_true hc, hlen.trans ?_⟩
+    have h₁ : i.1 ≤ 2 * i.2.length := order_le fun v =>
+      (degree_pos_iff_exists_adj _ v).mp (hw.2.2.1 v ▸ Nat.succ_pos 2)
+    have h₂ := (PolyRaw.length_le_encode_list i.2).trans (PolyRaw.length_encode_snd_le i)
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
+      Polynomial.eval_X, Polynomial.eval_one]
+    nlinarith
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitThreeConnectedCubicBipartite

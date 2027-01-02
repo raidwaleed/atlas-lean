@@ -90,7 +90,7 @@ theorem distribution {A B : Type*} (l : List A) (r : List B)
     | zero => by_cases z : a+b=0 <;> simp [patterns,z] <;> grind
     | succ n ih =>
       have L := ih (a-1) b; have R := ih a (b-1); constructor
-      · simp only [patterns,List.nodup_append]; split_ifs <;> simp_all [List.nodup_map_iff]; grind
+      · simp only [patterns,List.nodup_append]; split_ifs <;> simp_all [List.nodup_map_iff]
       · intro w; cases w with
         | nil => simp [patterns]
         | cons c w => cases c <;> simp only [patterns,List.mem_append,List.length_cons]

@@ -467,7 +467,8 @@ public theorem energy_interpolation [IsFiniteMeasure ν] {ρ : X → ℝ} (hΩ :
     change lpNorm ψ 3 ν ≤ ε * ‖slope Ω (q n)‖ + C * ‖value Ω (q n)‖
     rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae hg, eLpNorm_congr_ae he]
     exact h ψ hψ
-  have hm : MemLp (value Ω p) 3 ν := hbound.trans_lt ENNReal.ofReal_lt_top
+  have hm : MemLp (value Ω p) 3 ν :=
+    (memLp_iff_eLpNorm_of_pos (by norm_num)).2 (hbound.trans_lt ENNReal.ofReal_lt_top)
   refine ⟨hm, ?_⟩
   simpa only [ENNReal.toReal_ofReal (show 0 ≤ ε * ‖slope Ω p‖ + C * ‖value Ω p‖ by positivity),
     toReal_eLpNorm] using ENNReal.toReal_mono ENNReal.ofReal_ne_top hbound

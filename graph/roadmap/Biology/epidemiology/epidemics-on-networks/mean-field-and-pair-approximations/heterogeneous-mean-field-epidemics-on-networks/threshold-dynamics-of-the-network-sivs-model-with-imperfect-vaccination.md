@@ -15,7 +15,7 @@ In the band $R_0 < 1 \le \tilde R_0$ with some $R_1(k) > 1$, the outcome can dep
 
 ## Depends on
 
-- [Network SIVS model with imperfect vaccination and backward bifurcation](network-sivs-model-with-imperfect-vaccination-and-backward-bifurcation.md)
+- [Network SIVS model with imperfect vaccination](network-sivs-model-with-imperfect-vaccination-and-backward-bifurcation.md)
 
 ## Expansion
 

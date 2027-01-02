@@ -21,19 +21,17 @@ and, for all parameter values, $A(S_j;S_0)$ does not depend on $d$.
 
 The source's version assumes more: $a>d$, so that individuals paired as *CC* do better than those paired as *DD*, and each of the five payoff values lies in the open interval (0, 1) (Sect. 1, with Table 1). It writes the three sums in (12) as $\frac{a_0^{\,n-j}-a^{2(n-j)}}{a_0-a^2}$, $\frac{a_0^{\,j-i}-(bc)^{j-i}}{a_0-bc}$ and $\frac{a_0^{\,i}-d^{2i}}{a_0-d^2}$, and (13) symmetrically, quotients that, it says, stand for sums of geometric series defined for every choice of payoff values (Sect. 2, after Eq. (11)).
 
-The source prints the formula against $S_0$, its Eq. (14), without the conditions $a_0 \ne a^2$ and $a_0 \ne bc$, although it divides by $a_0 - a^2$ and by $a_0 - bc$ (Sect. 3). It treats $a_0 = a^2$ separately, where the results on geometric series do not apply, with its Eq. (21) (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Expansion gives the value there. That remark concerns quotients that are geometric sums, as in (12) and (13), and not those of Eq. (14).
-
-## Proof sketch
-
-Track one individual through the states (alive with partner, alive alone, dead). For a pair of behaviours $XY$ the one-step transition matrix is upper triangular with diagonal entries equal to the pair survival probability ($a^2$, $bc$ or $d^2$), $a_0$ and $1$; these are its eigenvalues, and diagonalizing gives closed-form matrix powers, for example the first row of $A_{CC}^k$ is $\big(a^{2k},\ a(1-a)\frac{a_0^k - a^{2k}}{a_0-a^2},\ \cdot\big)$. For $j \ge i$ the game is the product $A_{CC}^{\,n-j}A_{DC}^{\,j-i}A_{DD}^{\,i}$, and $A(S_j;S_i)$ is the sum of the first two entries of its first row. The four terms are the four disjoint ways to survive: the partner also survives the whole game, or the partner dies during the $CC$, the mixed, or the $DD$ phase, after which the individual survives alone at rate $a_0$. In the mixed phase the individual (playing $D$) survives with probability $c$ while its cooperating partner dies with probability $1-b$, giving the factor $c(1-b)$. Setting $i = 0$ removes the $DD$ phase and yields the formula against $S_0$; note that $n$ and $j$ separate, so the optimal $j$ against $S_0$ is independent of $n$ once $n$ is large enough.
-
-## Expansion
+The source prints the formula against $S_0$, its Eq. (14), without the conditions $a_0 \ne a^2$ and $a_0 \ne bc$, although it divides by $a_0 - a^2$ and by $a_0 - bc$ (Sect. 3). It treats $a_0 = a^2$ separately, where the results on geometric series do not apply, with its Eq. (21) (Sect. 3.2). The formula also needs $a_0 \ne bc$, a case the source never treats; the Remarks gives the value there. That remark concerns quotients that are geometric sums, as in (12) and (13), and not those of Eq. (14).
 
 Derived here, not stated in the source: without its conditions the formula against $S_0$ is undefined, while the formula for $j \ge i$ at $i = 0$ gives $A(S_j;S_0)$ for all parameter values:
 
 $$A(S_j;S_0) = a^{2(n-j)}(bc)^{j} + a(1-a)\,a_0^{\,j}\sum_{k=0}^{n-j-1}a_0^{\,k}a^{2(n-j-1-k)} + c(1-b)\,a^{2(n-j)}\sum_{k=0}^{j-1}a_0^{\,k}(bc)^{j-1-k}.$$
 
 For example, with $n = 2$, $j = 0$, $a = 1/2$ and $a_0 = a^2 = 1/4$, the individual survives both steps with probability $A(S_0;S_0) = a^3 + a(1-a)\,a_0 = 3/16$, while the formula against $S_0$ divides by $a_0 - a^2 = 0$. At $a_0 = a^2$ the geometric-sum form is the source's Eq. (21), $A(S_j;S_0) = a^{2n}\big[\frac{a^2-c}{a^2-bc}\big(\frac{bc}{a^2}\big)^{j} + (n-j)\frac{1-a}{a} + \frac{c-bc}{a^2-bc}\big]$ when $a^2 \ne bc$.
+
+## Proof sketch
+
+Track one individual through the states (alive with partner, alive alone, dead). For a pair of behaviours $XY$ the one-step transition matrix is upper triangular with diagonal entries equal to the pair survival probability ($a^2$, $bc$ or $d^2$), $a_0$ and $1$; these are its eigenvalues, and diagonalizing gives closed-form matrix powers, for example the first row of $A_{CC}^k$ is $\big(a^{2k},\ a(1-a)\frac{a_0^k - a^{2k}}{a_0-a^2},\ \cdot\big)$. For $j \ge i$ the game is the product $A_{CC}^{\,n-j}A_{DC}^{\,j-i}A_{DD}^{\,i}$, and $A(S_j;S_i)$ is the sum of the first two entries of its first row. The four terms are the four disjoint ways to survive: the partner also survives the whole game, or the partner dies during the $CC$, the mixed, or the $DD$ phase, after which the individual survives alone at rate $a_0$. In the mixed phase the individual (playing $D$) survives with probability $c$ while its cooperating partner dies with probability $1-b$, giving the factor $c(1-b)$. Setting $i = 0$ removes the $DD$ phase and yields the formula against $S_0$; note that $n$ and $j$ separate, so the optimal $j$ against $S_0$ is independent of $n$ once $n$ is large enough.
 
 ## Sources
 

@@ -20,12 +20,16 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Edelstein's theorem on strictly distance-decreasing maps of a compact metric space
 2. Boyd–Wong and Meir–Keeler fixed-point theorems
-3. Kannan's fixed-point theorem for Kannan contractions and Ćirić's theorem for quasi-contractions
+3. Ćirić's fixed-point theorem for quasi-contractions
 4. Goebel–Kirk theorem for asymptotically nonexpansive maps in uniformly convex spaces
 5. Bruck's theorem on common fixed points of commuting nonexpansive maps
 6. Alspach's fixed-point-free isometry of a weakly compact convex set in $L^1$
 7. Maurey's theorem that reflexive subspaces of $L^1$ have the fixed point property for nonexpansive maps
 8. Petryshyn's approximation-proper maps and solvability by projection methods
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Kannan’s fixed-point theorem on complete metric spaces and the converse by testing all Kannan contractions (54H25)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

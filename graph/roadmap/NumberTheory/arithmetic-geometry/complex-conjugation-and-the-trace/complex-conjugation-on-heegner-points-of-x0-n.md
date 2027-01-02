@@ -11,6 +11,22 @@ $$x_1^\tau = w_N(x_1^{\sigma'}) \qquad \text{for some } \sigma' \in \operatornam
 Gross states this for the Heegner points $x_n$ of every conductor $n$ prime to $N$, over the ring class field $K_n$;
 this page is the case $n = 1$.
 
+## Proof sketch
+
+The action of $\tau$ on the CM curves $\mathbb{C}/\mathfrak{a}$, by complex conjugation of the lattice, which sends the
+defining isogeny $\mathbb{C}/\mathcal{O}_K \to \mathbb{C}/\mathcal{N}^{-1}$ of $x_1$ to
+$\mathbb{C}/\mathcal{O}_K \to \mathbb{C}/\bar{\mathcal{N}}^{-1}$;
+
+Argument given here; not taken from the source.
+
+The identification of this conjugate with the dual of a Galois translate of $x_1$: the translate
+$\mathbb{C}/\mathcal{N} \to \mathbb{C}/\mathcal{O}_K$, induced by the identity, has dual
+$\mathbb{C}/\mathcal{O}_K \to \mathbb{C}/\mathcal{N}$, $z \mapsto Nz$, which is
+$\mathbb{C}/\mathcal{O}_K \to \mathbb{C}/\bar{\mathcal{N}}^{-1}$ after the target lattice is divided by $N$, as
+$\mathcal{N}\bar{\mathcal{N}} = N\mathcal{O}_K$; and $\mathbb{C}/\mathcal{N} \to \mathbb{C}/\mathcal{O}_K$ is $x_1^{\sigma'}$ for the
+element $\sigma'$ of $\operatorname{Gal}(K_1/K)$ given by the inverse Artin symbol of $\mathcal{N}$ by the main theorem of complex
+multiplication. Gross, *Heegner points on $X_0(N)$*, §5, is cited for the identity by Gross (1991).
+
 ## Depends on
 
 - [Heegner points are rational over the Hilbert class field](../heegner-points-on-x0-n/rationality-of-heegner-points.md), for $x_1$ and $K_1$

@@ -63,7 +63,7 @@ private theorem isSeparable_fractionRing {A K L B : Type*} [CommRing A] [Field K
       algebraMap B (FractionRing B) (algebraMap A B a) :=
     (FractionRing.algEquiv B L).symm.commutes _
   simp only [RingHom.comp_apply, RingEquiv.coe_toRingHom]
-  rw [h1, ← IsScalarTower.algebraMap_apply A K L, IsScalarTower.algebraMap_apply A B L, h2,
+  rw [RingHom.coe_coe, h1, ← IsScalarTower.algebraMap_apply A K L, IsScalarTower.algebraMap_apply A B L, RingHom.coe_coe, h2,
     ← IsScalarTower.algebraMap_apply A (FractionRing A) (FractionRing B),
     ← IsScalarTower.algebraMap_apply A B (FractionRing B)]
 

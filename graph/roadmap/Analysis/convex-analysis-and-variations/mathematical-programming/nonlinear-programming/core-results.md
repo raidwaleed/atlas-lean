@@ -22,9 +22,12 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Local exactness of the $\ell^1$ penalty for a smooth constrained local minimum satisfying the Mangasarian–Fromovitz qualification
 4. Logarithmic barrier method for inequality constraints and convergence of its minimizers
 5. Local convexification by the augmented Lagrangian for equality constraints under second-order sufficiency
-6. Local linear convergence of the method of multipliers
-7. Global convergence of projected gradient steps with an Armijo rule to stationary points
-8. Finite active-set identification by projected gradient descent converging to a strictly complementary solution on a polyhedron with steps bounded away from zero
+6. Global convergence of projected gradient steps with an Armijo rule to stationary points
+7. Finite active-set identification by projected gradient descent converging to a strictly complementary solution on a polyhedron with steps bounded away from zero
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Local linear convergence of multiplier updates for smooth equality constraints with independent gradients, second-order sufficiency and sufficiently large fixed penalty (49M29)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

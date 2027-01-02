@@ -14,7 +14,7 @@ For a real point $x$, there exists a disk about $x$ and a holomorphic function t
 ## Proof depends on
 
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): a disk whose closure stays away from the support has uniformly bounded reciprocal kernels and derivatives there. Since the total mass is finite, the same integral defines a holomorphic function throughout that disk.
-- [Stieltjes inversion formula](../../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md): if the two restrictions agree with one holomorphic function across $x$, the upper and lower values approach the same limit uniformly on a smaller closed interval. Inversion on a subinterval containing $x$ with non-atomic endpoints then gives zero mass.
+- [Stieltjes inversion on an open interval](../../../../Probability/high-dimensional-probability/random-matrices/stieltjes-inversion/stieltjes-inversion-ioo.md): if the two restrictions agree with one holomorphic function across $x$, the upper and lower values approach the same limit uniformly on a smaller closed interval. Inversion on a subinterval containing $x$ with non-atomic endpoints then gives zero mass.
 
 ## Sources
 

@@ -16,6 +16,12 @@ $$
 \mathbb{E}\Bigl[\max_{1 \le i \le n} X_i\Bigr] \le \mathbb{E}\Bigl[\max_{1 \le i \le n} Y_i\Bigr].
 $$
 
+## Proof sketch
+
+One proof uses:
+
+- [Kahane's Gaussian interpolation inequality](kahane-gaussian-interpolation-inequality.md): exchange the roles of $X$ and $Y$ there, so that the interpolation runs from $X$ to an independent copy of $Y$, and apply the identity to $f_\beta(z)=\beta^{-1}\log\sum_i e^{\beta z_i}$, $\beta>0$. Since the Hessian has zero row sums, the covariance differences in the sum can be replaced by $-\tfrac12\bigl(\mathbb E[(Y_i-Y_j)^2]-\mathbb E[(X_i-X_j)^2]\bigr)$.
+
 ## Remarks
 
 The source's claims beyond the statement above. The cited comparison (Vershynin, Theorem 7.2.11) (not read; unverified) also has a form for separable centered Gaussian processes: for such processes $(X_t)_{t \in T}$ and $(Y_t)_{t \in T}$ on an arbitrary nonempty index set $T$, if $\mathbb{E}[(X_s - X_t)^2] \le \mathbb{E}[(Y_s - Y_t)^2]$ for all $s, t \in T$, then $\mathbb{E}[\sup_{t \in T} X_t] \le \mathbb{E}[\sup_{t \in T} Y_t]$.

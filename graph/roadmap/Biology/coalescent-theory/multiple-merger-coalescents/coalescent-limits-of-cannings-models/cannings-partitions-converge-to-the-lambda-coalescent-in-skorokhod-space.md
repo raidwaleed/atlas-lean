@@ -24,13 +24,12 @@ For $\Lambda = \delta_0$ this is the convergence to [Kingman's coalescent](../ki
 - [Probability of a simultaneous double merger](../cannings-models/double-merge-prob.md)
 - [One-generation sampling identity for Cannings partitions](../cannings-models/exact-one-generation-sampling-identity-for-canni.md)
 - [Generator convergence of Cannings ancestral partition chains under pattern limits](generator-convergence-of-cannings-partition-chai.md)
+- [Under the Möhle–Sagitov conditions, merger-pattern probabilities converge to the Λ-coalescent rates](merger-pattern-limits-under-mohle-sagitov.md)
 - [Markov chains on a finite set with converging generators converge in Skorokhod space](../../../../Probability/convergence-of-measures/skorokhod-space/chains-with-converging-generators-converge-in-skorokhod-space.md)
 
 ## Expansion
 
 First compare the statement with the convergence theorem in M. Möhle and S. Sagitov, A classification of coalescent processes for haploid exchangeable population models, *Ann. Probab.* 29 (2001), 1547–1562, <https://doi.org/10.1214/aop/1015345761>, Theorem 2.1 (not read; unverified), the place given on the page on the [Möhle–Sagitov limit of the lineage count](tendsto-lineage-matrix-pow.md), and with S. Sagitov, The general coalescent with asynchronous mergers of ancestral lines, *J. Appl. Probab.* 36 (1999), 1116–1125 (not read; unverified), where the place is to be found.
-
-A good expansion obtains the limits of the probabilities of all merger patterns in one generation by inclusion and exclusion from the probabilities that $k$ children share a parent, and applies the general theorem on chains with converging generators.
 
 ## Related topics
 

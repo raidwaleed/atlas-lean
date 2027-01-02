@@ -143,7 +143,7 @@ theorem cyclic_iff_exists_lanczos_basis [FiniteDimensional ℝ E]
     have off (i j : Fin (n + 1)) (h : j.val + 1 < i.val ∨ i.val + 1 < j.val) :
         ⟪b i, T (b j)⟫ = 0 := by
       rw [hb, hb]; change hessenberg T r _ i j = 0
-      exact h.elim (hessenberg_eq_zero li) (hessenberg_eq_zero_of_isSymmetric hT li)
+      exact h.elim hessenberg_eq_zero (hessenberg_eq_zero_of_isSymmetric hT)
     have tr (i j : Fin (n + 1)) (h : j < i) : coord b T r i j = 0 :=
       gramSchmidtOrthonormalBasis_inv_triangular hdim f h
     refine ⟨b, h₀, off, fun j ↦ ?_⟩

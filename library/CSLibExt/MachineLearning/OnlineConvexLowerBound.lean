@@ -70,53 +70,30 @@ noncomputable def regret (T : ℕ) (A : ∀ t : ℕ, (Fin t → Bool) → ℝ) (
   (∑ t : Fin T, BooleanCube.cubeVal (σ t) * G * playAt T A σ t) +
     G * (D / 2) * |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
 
-/-- The constant-one sum over sign sequences. -/
-private theorem sum_one_sign (T : ℕ) :
-    ∑ _σ : Fin T → Bool, (1 : ℝ) = (2 : ℝ) ^ T := by
-  simp
-
 /-- The comparator minimum over `|x| ≤ D / 2`: no feasible `x` beats
 `-(D / 2) * G * |S|`. This evaluates the comparator term in `regret`. -/
 theorem comparator_lower_bound (D G S x : ℝ) (hG : 0 ≤ G)
     (hx : |x| ≤ D / 2) : -(D / 2) * G * |S| ≤ S * G * x := by
-  have h1 : -(|S| * G * |x|) ≤ S * G * x := by
-    have h := neg_abs_le (S * G * x)
-    rwa [abs_mul, abs_mul, abs_of_nonneg hG] at h
-  have h2 : |S| * G * |x| ≤ |S| * G * (D / 2) :=
-    mul_le_mul_of_nonneg_left hx (mul_nonneg (abs_nonneg S) hG)
-  have h3 : -(D / 2) * G * |S| = -(|S| * G * (D / 2)) := by ring
-  rw [h3]
-  exact (neg_le_neg h2).trans h1
+  have h := neg_abs_le (S * G * x)
+  rw [abs_mul, abs_mul, abs_of_nonneg hG] at h
+  linarith [mul_le_mul_of_nonneg_left hx (mul_nonneg (abs_nonneg S) hG)]
 
 /-- The comparator bound is attained: some feasible `x` achieves
 `-(D / 2) * G * |S|`. -/
 theorem comparator_attained (D G S : ℝ) (hD : 0 ≤ D) :
     ∃ x : ℝ, |x| ≤ D / 2 ∧ S * G * x = -(D / 2) * G * |S| := by
-  by_cases hS : 0 ≤ S
-  · refine ⟨-(D / 2), ?_, ?_⟩
-    · rw [abs_neg, abs_of_nonneg (div_nonneg hD zero_le_two)]
-    · rw [abs_of_nonneg hS]
-      ring
-  · refine ⟨D / 2, ?_, ?_⟩
-    · rw [abs_of_nonneg (div_nonneg hD zero_le_two)]
-    · rw [abs_of_neg (lt_of_not_ge hS)]
-      ring
+  have hD2 : |D / 2| ≤ D / 2 := (abs_of_nonneg (div_nonneg hD zero_le_two)).le
+  rcases abs_cases S with ⟨hS, -⟩ | ⟨hS, -⟩ <;> rw [hS]
+  · exact ⟨-(D / 2), (abs_neg _).trans_le hD2, by ring⟩
+  · exact ⟨D / 2, hD2, by ring⟩
 
 /-- The online play is unchanged by flipping the current coordinate. -/
 theorem playAt_flip (T : ℕ) (A : ∀ t : ℕ, (Fin t → Bool) → ℝ)
     (σ : Fin T → Bool) (t : Fin T) :
     playAt T A (BooleanCube.flipCoord σ t) t = playAt T A σ t := by
-  simp only [playAt]
-  congr 1
-  funext i
-  have hne : Fin.castLE (le_of_lt (Fin.isLt t)) i ≠ t := by
-    intro hcon
-    have hval : (Fin.castLE (le_of_lt (Fin.isLt t)) i).val = t.val :=
-      congrArg Fin.val hcon
-    have h2 : (Fin.castLE (le_of_lt (Fin.isLt t)) i).val = i.val := rfl
-    rw [h2] at hval
-    exact absurd hval (ne_of_lt (Fin.isLt i))
-  exact BooleanCube.flipCoord_apply_of_ne σ hne
+  rw [playAt, playAt]
+  exact congrArg (A t.val) (funext fun i =>
+    BooleanCube.flipCoord_apply_of_ne σ (Fin.ne_of_lt (Fin.lt_def.2 i.isLt)))
 
 /-- A sum that changes sign under the coordinate flip is zero; reindexing
 is by `BooleanCube.sum_comp_flipCoord`. -/
@@ -124,16 +101,9 @@ private theorem sum_eq_zero_of_flip (T : ℕ) (t : Fin T)
     (f : (Fin T → Bool) → ℝ)
     (hterm : ∀ σ : Fin T → Bool, f (BooleanCube.flipCoord σ t) = -f σ) :
     ∑ σ : Fin T → Bool, f σ = 0 := by
-  have hreindex : (∑ σ : Fin T → Bool, f (BooleanCube.flipCoord σ t))
-      = ∑ σ : Fin T → Bool, f σ :=
-    BooleanCube.sum_comp_flipCoord f t
-  have hLHS : (∑ σ : Fin T → Bool, f (BooleanCube.flipCoord σ t))
-      = -∑ σ : Fin T → Bool, f σ := by
-    rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl (fun σ _ => hterm σ)
-  have hneg : -(∑ σ : Fin T → Bool, f σ)
-      = ∑ σ : Fin T → Bool, f σ := hLHS.symm.trans hreindex
-  exact eq_zero_of_neg_eq hneg
+  have h := BooleanCube.sum_comp_flipCoord f t
+  simp only [hterm, Finset.sum_neg_distrib] at h
+  exact eq_zero_of_neg_eq h
 
 /-- The algorithm's own play has mean zero against the signs: for each
 round, reindexing by the coordinate-`t` flip (`BooleanCube.flipCoord`,
@@ -165,55 +135,20 @@ theorem oco_lower_bound (T : ℕ) (A : ∀ t : ℕ, (Fin t → Bool) → ℝ)
     ∃ σ : Fin T → Bool,
       (D * G / 2) * Real.sqrt ((T : ℝ) / 3)
         ≤ regret T A D G σ := by
-  have hPreg : ∀ σ : Fin T → Bool, regret T A D G σ
-      = (∑ t : Fin T, BooleanCube.cubeVal (σ t) * G * playAt T A σ t) +
-        G * (D / 2) * |∑ t : Fin T, BooleanCube.cubeVal (σ t)| :=
-    fun σ => rfl
-  have hsumP : (∑ σ : Fin T → Bool, ∑ t : Fin T,
-      BooleanCube.cubeVal (σ t) * G * playAt T A σ t) = 0 := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_eq_zero (fun t _ => ?_)
-    have hfactor : (∑ σ : Fin T → Bool,
-          BooleanCube.cubeVal (σ t) * G * playAt T A σ t)
-        = G * (∑ σ : Fin T → Bool,
-          BooleanCube.cubeVal (σ t) * playAt T A σ t) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun σ _ => by ring)
-    rw [hfactor, online_play_expectation_zero T A t, mul_zero]
-  have hsumC : (∑ σ : Fin T → Bool,
-        G * (D / 2) * |∑ t : Fin T, BooleanCube.cubeVal (σ t)|)
-      = G * (D / 2)
-        * (∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) := by
-    rw [← Finset.mul_sum]
-  have hnonneg : 0 ≤ G * (D / 2) :=
-    mul_nonneg (le_of_lt hG) (div_nonneg (le_of_lt hD) zero_le_two)
-  have htot : (∑ σ : Fin T → Bool, regret T A D G σ)
-      = G * (D / 2)
-        * (∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) := by
-    simp only [hPreg, Finset.sum_add_distrib, hsumP, zero_add, hsumC]
-  have hmean : (2 : ℝ) ^ T * ((D * G / 2) * Real.sqrt ((T : ℝ) / 3))
-      ≤ ∑ σ : Fin T → Bool, regret T A D G σ := by
-    rw [htot]
-    have hmul := mul_le_mul_of_nonneg_left (MetaMathlibExt.khintchine_lower T) hnonneg
-    have heq : (2 : ℝ) ^ T * ((D * G / 2) * Real.sqrt ((T : ℝ) / 3))
-        = G * (D / 2) * ((2 : ℝ) ^ T * Real.sqrt ((T : ℝ) / 3)) := by
-      ring
-    rw [heq]
-    exact hmul
-  have hcard : (∑ _σ : Fin T → Bool, (D * G / 2) * Real.sqrt ((T : ℝ) / 3))
-      = (2 : ℝ) ^ T * ((D * G / 2) * Real.sqrt ((T : ℝ) / 3)) := by
-    have h1 : (∑ _σ : Fin T → Bool, (D * G / 2) * Real.sqrt ((T : ℝ) / 3))
-        = ((D * G / 2) * Real.sqrt ((T : ℝ) / 3))
-          * ∑ _σ : Fin T → Bool, (1 : ℝ) := by
-      rw [Finset.mul_sum]
-      exact Finset.sum_congr rfl (fun σ _ => (mul_one _).symm)
-    rw [h1, sum_one_sign, mul_comm]
-  have hle : (∑ _σ : Fin T → Bool, (D * G / 2) * Real.sqrt ((T : ℝ) / 3))
-      ≤ ∑ σ : Fin T → Bool, regret T A D G σ := by
-    rw [hcard]
-    exact hmean
-  obtain ⟨σ, _, hσ⟩ := Finset.exists_le_of_sum_le
-    ⟨fun _ => true, Finset.mem_univ _⟩ hle
+  have hsum : ∑ σ : Fin T → Bool, regret T A D G σ =
+      G * (D / 2) * ∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)| := by
+    delta regret
+    rw [Finset.sum_add_distrib, Finset.sum_comm, Finset.mul_sum]
+    simp only [mul_right_comm _ G, ← Finset.sum_mul, online_play_expectation_zero, zero_mul,
+      Finset.sum_const_zero, zero_add]
+  obtain ⟨σ, _, hσ⟩ := Finset.exists_le_of_sum_le (s := Finset.univ)
+    (f := fun _ => D * G / 2 * Real.sqrt ((T : ℝ) / 3)) (g := regret T A D G)
+    ⟨fun _ => true, Finset.mem_univ _⟩ (by
+      rw [hsum]
+      refine le_trans (le_of_eq ?_)
+        (mul_le_mul_of_nonneg_left (MetaMathlibExt.khintchine_lower T) (by positivity))
+      simp
+      ring)
   exact ⟨σ, hσ⟩
 
 end Cslib.MachineLearning.OnlineConvexLowerBound

@@ -41,4 +41,5 @@ Univariate and multivariate polynomials and formal power series as algebraic obj
 - [Evaluating after substitution in the first variable](evaluating-after-fixing-the-first-variable.md)
 - [Functions polynomial of bounded degree along lines are polynomial functions](exists-mv-polynomial-eval-eq-of-forall-l.md)
 - [Presentations of finite-dimensional algebras by polynomial relations](finite-basis-presentation/README.md)
+- [Polynomials and equations over fields](polynomials-over-fields/README.md)
 - [Polynomial derivations of a three-species Lotka–Volterra system](lotka-volterra-darboux/README.md)

@@ -20,13 +20,13 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Invariant Riemannian metrics for proper actions
 2. Palais's theorem integrating a finite-dimensional Lie algebra of complete vector fields to a group action
 3. Abels’s global slice theorem for proper actions of almost connected Lie groups on paracompact proper spaces with paracompact orbit space
-4. Zimmer’s cocycle superrigidity for ergodic probability-preserving actions of higher-rank simple Lie groups
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Palais's slice theorem for proper actions of Lie groups (22F05)
 - Myers–Steenrod theorem that the isometry group of a connected Riemannian manifold is a Lie group (53C30)
 - Ferrand–Obata rigidity for compact connected manifolds of dimension at least three with noncompact conformal group (53C18)
+- Zimmer's cocycle superrigidity theorem for higher-rank lattices, and the question of cocycle superrigidity for actions of higher-rank simple Lie groups (37A20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

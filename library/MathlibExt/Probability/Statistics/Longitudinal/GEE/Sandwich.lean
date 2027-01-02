@@ -249,7 +249,7 @@ theorem tendstoInDistribution_inv_sqrt_smul_sum_of_lindeberg {U : ℕ → Ω →
     apply NNReal.eq
     rw [Real.coe_toNNReal _ hq.le]
     exact hσ2.symm
-  simp only [ProbabilityMeasure.coe_mk, hlaw]
+  simp only [Measure.coe_toProbabilityMeasure, hlaw]
   convert hLF f using 3 with n
   congr 1
   ext ω

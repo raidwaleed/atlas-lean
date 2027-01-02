@@ -134,16 +134,8 @@ lemma reducedSingularHomologyObjIso_hom_ι (R : C) (n : ℕ) (X : TopCat.{w}) :
     (reducedSingularHomologyObjIso C R n X).hom ≫
         kernel.ι ((singularHomologyAugmentation C R n).app X) =
       (reducedSingularHomologyι C R n).app X := by
-  rw [← cancel_epi (reducedSingularHomologyObjIso C R n X).inv]
-  simp only [Iso.inv_hom_id_assoc]
-  change kernel.ι (((evaluation TopCat.{w} C).obj X).map
-      (singularHomologyAugmentation C R n)) =
-    (PreservesKernel.iso ((evaluation TopCat.{w} C).obj X)
-        (singularHomologyAugmentation C R n)).inv ≫
-      ((evaluation TopCat.{w} C).obj X).map
-        (kernel.ι (singularHomologyAugmentation C R n))
-  exact (PreservesKernel.iso_inv_ι ((evaluation TopCat.{w} C).obj X)
-    (singularHomologyAugmentation C R n)).symm
+  delta reducedSingularHomologyObjIso PreservesKernel.iso
+  exact IsLimit.conePointUniqueUpToIso_hom_comp _ (limit.isLimit _) WalkingParallelPair.zero
 
 /-- Zeroth singular homology of a point is canonically the coefficient object. -/
 noncomputable def singularHomologyPUnitZeroIso (R : C) :
@@ -193,30 +185,8 @@ lemma reducedSingularHomologyZeroCanonicalKernelIso_hom_ι (R : C) (X : TopCat.{
     (reducedSingularHomologyZeroCanonicalKernelIso C R X).hom ≫
       kernel.ι (X.singularHomology₀ε R) =
         (reducedSingularHomologyι C R 0).app X := by
-  let f := (singularHomologyAugmentation C R 0).app X
-  let g : (pointSingularHomologyFunctor C R 0).obj X ⟶ R :=
-    (TopCat.of PUnit).singularHomology₀ε R
-  let ι := (reducedSingularHomologyι C R 0).app X
-  have hgIso : IsIso g := by
-    change IsIso ((TopCat.of PUnit).singularHomology₀ε R)
-    infer_instance
-  have hgMono : Mono g := by
-    have := hgIso
-    infer_instance
-  have hι : ι ≫ f = 0 := by
-    change (reducedSingularHomologyι C R 0).app X ≫ (singularHomologyAugmentation C R 0).app X = 0
-    exact NatTrans.congr_app (reducedSingularHomologyι_comp_augmentation C R 0) X
-  let fork : KernelFork f := KernelFork.ofι ι hι
-  have hFork : IsLimit fork :=
-    kernel.isoKernel (l := ι) (i := reducedSingularHomologyObjIso C R 0 X)
-      (h := reducedSingularHomologyObjIso_hom_ι C R 0 X)
-  have hEq : X.singularHomology₀ε R = f ≫ g :=
-    (singularHomologyAugmentation_app_comp_singularHomology₀ε C R X).symm
-  have := hgMono
-  have hForkComp := isKernelCompMono hFork g hEq
-  change (IsLimit.conePointUniqueUpToIso hForkComp (limit.isLimit _)).hom ≫
-      kernel.ι (X.singularHomology₀ε R) = (reducedSingularHomologyι C R 0).app X
-  exact IsLimit.conePointUniqueUpToIso_hom_comp hForkComp (limit.isLimit _) WalkingParallelPair.zero
+  delta reducedSingularHomologyZeroCanonicalKernelIso
+  exact IsLimit.conePointUniqueUpToIso_hom_comp _ (limit.isLimit _) WalkingParallelPair.zero
 
 instance isIso_singularHomologyAugmentationAppZero_of_pathConnectedSpace
     (R : C) (X : TopCat.{w}) [PathConnectedSpace X] :
@@ -247,11 +217,8 @@ instance isIso_singularHomologyAugmentationAppZero_of_pathConnectedSpace
 
 theorem isZero_reducedSingularHomologyZero_of_pathConnectedSpace
     (R : C) (X : TopCat.{w}) [PathConnectedSpace X] :
-    IsZero (reducedSingularHomology C R 0 X) := by
-  have : IsIso ((singularHomologyAugmentation C R 0).app X) := inferInstance
-  have hker : IsZero (kernel ((singularHomologyAugmentation C R 0).app X)) :=
-    isZero_kernel_of_mono ((singularHomologyAugmentation C R 0).app X)
-  exact hker.of_iso (reducedSingularHomologyObjIso C R 0 X)
+    IsZero (reducedSingularHomology C R 0 X) :=
+  (isZero_kernel_of_mono _).of_iso (reducedSingularHomologyObjIso C R 0 X)
 
 theorem singularHomology_map_eq_of_homotopy {X Y : TopCat.{w}} {f g : X ⟶ Y}
     (H : TopCat.Homotopy f g) (R : C) (n : ℕ) :
@@ -299,23 +266,11 @@ theorem reducedSingularHomology_map_eq_of_homotopy
     (H : TopCat.Homotopy f g) (R : C) (n : ℕ) :
     (reducedSingularHomologyFunctor C R n).map f =
       (reducedSingularHomologyFunctor C R n).map g := by
-  have : Mono (kernel.ι ((singularHomologyAugmentation C R n).app Y)) := inferInstance
-  have : Mono (reducedSingularHomologyObjIso C R n Y).hom := inferInstance
   have : Mono ((reducedSingularHomologyι C R n).app Y) := by
-    rw [(reducedSingularHomologyObjIso_hom_ι C R n Y).symm]
+    rw [← reducedSingularHomologyObjIso_hom_ι]
     infer_instance
-  apply (cancel_mono ((reducedSingularHomologyι C R n).app Y)).mp
-  calc (reducedSingularHomologyFunctor C R n).map f ≫
-          (reducedSingularHomologyι C R n).app Y
-      = (reducedSingularHomologyι C R n).app X ≫
-          ((singularHomologyFunctor C n).obj R).map f :=
-        (reducedSingularHomologyι C R n).naturality f
-    _ = (reducedSingularHomologyι C R n).app X ≫
-          ((singularHomologyFunctor C n).obj R).map g := by
-        rw [singularHomology_map_eq_of_homotopy C H R n]
-    _ = (reducedSingularHomologyFunctor C R n).map g ≫
-          (reducedSingularHomologyι C R n).app Y :=
-        ((reducedSingularHomologyι C R n).naturality g).symm
+  rw [← cancel_mono ((reducedSingularHomologyι C R n).app Y), NatTrans.naturality,
+    NatTrans.naturality, singularHomology_map_eq_of_homotopy C H]
 
 noncomputable def reducedSingularHomologyMapIso (n : ℕ)
     {X Y : TopCat.{w}} (f : X ⟶ Y) (g : Y ⟶ X)
@@ -392,27 +347,18 @@ lemma reducedSingularHomologyFunctorIso_hom (R : C) (n : ℕ) (hn : n ≠ 0) :
 theorem isZero_reducedSingularHomology_punit (R : C) (n : ℕ) :
     IsZero (reducedSingularHomology C R n (TopCat.of PUnit)) := by
   have : IsIso ((singularHomologyAugmentation C R n).app (TopCat.of PUnit)) := by
-    change IsIso (((singularHomologyFunctor C n).obj R).map
-      (TopCat.isTerminalPUnit.from (TopCat.of PUnit)))
-    rw [TopCat.isTerminalPUnit.hom_ext
-      (TopCat.isTerminalPUnit.from (TopCat.of PUnit)) (𝟙 _)]
+    change IsIso (((singularHomologyFunctor C n).obj R).map (TopCat.isTerminalPUnit.from _))
+    rw [TopCat.isTerminalPUnit.hom_ext (TopCat.isTerminalPUnit.from _) (𝟙 _)]
     infer_instance
-  have hker : IsZero (kernel
-      ((singularHomologyAugmentation C R n).app (TopCat.of PUnit))) :=
-    (isZero_zero C).of_iso
-      (kernel.ofMono ((singularHomologyAugmentation C R n).app (TopCat.of PUnit)))
-  exact hker.of_iso
-    (reducedSingularHomologyObjIso C R n (TopCat.of PUnit))
+  exact (isZero_kernel_of_mono _).of_iso (reducedSingularHomologyObjIso C R n _)
 
 theorem isZero_singularHomology_of_contractible (R : C) (n : ℕ) (hn : n ≠ 0)
     (X : Type w) [TopologicalSpace X] [ContractibleSpace X] :
     IsZero (((singularHomologyFunctor C n).obj R).obj (TopCat.of X)) := by
   obtain ⟨e⟩ := ContractibleSpace.hequiv (X := X) (Y := PUnit)
-  have iso : ((singularHomologyFunctor C n).obj R).obj (TopCat.of X) ≅
-      ((singularHomologyFunctor C n).obj R).obj (TopCat.of PUnit) :=
-    singularHomologyMapIso C n (TopCat.ofHom e.toFun) (TopCat.ofHom e.invFun)
-      e.left_inv.some e.right_inv.some R
-  exact (isZero_singularHomology_punit C R n hn).of_iso iso
+  exact (isZero_singularHomology_punit C R n hn).of_iso
+    (singularHomologyMapIso C n (TopCat.ofHom e.toFun) (TopCat.ofHom e.invFun)
+      e.left_inv.some e.right_inv.some R)
 
 /-- The augmentation `Hₙ(X) → Hₙ(point)` is an iso when `X` is contractible. -/
 instance isIso_singularHomologyAugmentationApp_of_contractibleSpace
@@ -481,36 +427,8 @@ theorem reducedSingularHomologyKernelIsoOfContractibleTarget_hom_ι (R : C) (n :
     (reducedSingularHomologyKernelIsoOfContractibleTarget C R n f).hom ≫
       kernel.ι (((singularHomologyFunctor C n).obj R).map f) =
       (reducedSingularHomologyι C R n).app A := by
-  let p := ((singularHomologyFunctor C n).obj R).map f
-  let g := (singularHomologyAugmentation C R n).app X
-  let h := (singularHomologyAugmentation C R n).app A
-  let ι := (reducedSingularHomologyι C R n).app A
-  have hgIso : IsIso g := inferInstance
-  have hgMono : Mono g := by
-    have := hgIso
-    infer_instance
-  have hι : ι ≫ h = 0 := by
-    change (reducedSingularHomologyι C R n).app A ≫ (singularHomologyAugmentation C R n).app A = 0
-    exact NatTrans.congr_app (reducedSingularHomologyι_comp_augmentation C R n) A
-  let fork : KernelFork h := KernelFork.ofι ι hι
-  have hFork : IsLimit fork :=
-    kernel.isoKernel (l := ι) (i := reducedSingularHomologyObjIso C R n A)
-      (h := reducedSingularHomologyObjIso_hom_ι C R n A)
-  have hpg : p ≫ g = h := by
-    have hNat := (singularHomologyAugmentation C R n).naturality f
-    simp only [pointSingularHomologyFunctor, Category.comp_id] at hNat
-    exact hNat
-  have hZero : ι ≫ p = 0 := by
-    have := hgMono
-    have ha : (ι ≫ p) ≫ g = ι ≫ (p ≫ g) := by rw [Category.assoc]
-    have hb : ι ≫ (p ≫ g) = ι ≫ h := congrArg (fun t => ι ≫ t) hpg
-    have hc : (ι ≫ p) ≫ g = 0 := ha.trans (hb.trans hι)
-    have hd : (ι ≫ p) ≫ g = 0 ≫ g := hc.trans zero_comp.symm
-    exact (cancel_mono g).mp hd
-  have hForkP : IsLimit (KernelFork.ofι ι hZero) :=
-    isKernelOfComp g h hFork hZero hpg
-  change (IsLimit.conePointUniqueUpToIso hForkP (limit.isLimit _)).hom ≫ kernel.ι p = ι
-  exact IsLimit.conePointUniqueUpToIso_hom_comp hForkP (limit.isLimit _) WalkingParallelPair.zero
+  delta reducedSingularHomologyKernelIsoOfContractibleTarget
+  exact IsLimit.conePointUniqueUpToIso_hom_comp _ (limit.isLimit _) WalkingParallelPair.zero
 
 noncomputable def singularHomologyZeroIso_of_contractible (R : C) (X : Type w)
     [TopologicalSpace X] [ContractibleSpace X] :
@@ -519,18 +437,8 @@ noncomputable def singularHomologyZeroIso_of_contractible (R : C) (X : Type w)
 
 theorem isZero_reducedSingularHomology_of_contractible (R : C) (n : ℕ)
     (X : Type w) [TopologicalSpace X] [ContractibleSpace X] :
-    IsZero (reducedSingularHomology C R n (TopCat.of X)) := by
-  by_cases hn0 : n = 0
-  · subst hn0
-    have : PathConnectedSpace (TopCat.of X) := inferInstance
-    exact isZero_reducedSingularHomologyZero_of_pathConnectedSpace C R (TopCat.of X)
-  · have hn : n ≠ 0 := hn0
-    have hOrd : IsZero (((singularHomologyFunctor C n).obj R).obj (TopCat.of X)) :=
-      isZero_singularHomology_of_contractible C R n hn X
-    have iso : reducedSingularHomology C R n (TopCat.of X) ≅
-        ((singularHomologyFunctor C n).obj R).obj (TopCat.of X) :=
-      (reducedSingularHomologyFunctorIso C R n hn).app (TopCat.of X)
-    exact hOrd.of_iso iso
+    IsZero (reducedSingularHomology C R n (TopCat.of X)) :=
+  (isZero_kernel_of_mono _).of_iso (reducedSingularHomologyObjIso C R n (TopCat.of X))
 
 /-- The functorial kernel sequence defining reduced homology. -/
 noncomputable def reducedSingularHomologyShortComplex (R : C) (n : ℕ) :
@@ -540,10 +448,8 @@ noncomputable def reducedSingularHomologyShortComplex (R : C) (n : ℕ) :
     (reducedSingularHomologyι_comp_augmentation C R n)
 
 lemma reducedSingularHomologyShortComplex_exact (R : C) (n : ℕ) :
-    (reducedSingularHomologyShortComplex C R n).Exact := by
-  change (ShortComplex.mk (kernel.ι (singularHomologyAugmentation C R n))
-    (singularHomologyAugmentation C R n) (kernel.condition _)).Exact
-  exact ShortComplex.exact_kernel (singularHomologyAugmentation C R n)
+    (reducedSingularHomologyShortComplex C R n).Exact :=
+  ShortComplex.exact_kernel (singularHomologyAugmentation C R n)
 
 /-- The reduced-homology kernel sequence evaluated at a space. -/
 noncomputable def reducedSingularHomologyShortComplexObj (R : C) (n : ℕ) (X : TopCat.{w}) :
@@ -709,11 +615,9 @@ noncomputable def singularHomologyℤContractibleZeroIso (X : Type) [Topological
 
 theorem isZero_reducedSingularHomologyℤ_of_contractible (n : ℕ) (X : Type)
     [TopologicalSpace X] [ContractibleSpace X] :
-    IsZero (reducedSingularHomologyℤ n (TopCat.of X)) := by
-  have hGen : IsZero
-      (reducedSingularHomology AddCommGrpCat.{0} (AddCommGrpCat.of ℤ) n (TopCat.of X)) :=
-    isZero_reducedSingularHomology_of_contractible AddCommGrpCat.{0} (AddCommGrpCat.of ℤ) n X
-  exact hGen.of_iso (reducedSingularHomologyℤObjIso n (TopCat.of X)).symm
+    IsZero (reducedSingularHomologyℤ n (TopCat.of X)) :=
+  (isZero_reducedSingularHomology_of_contractible AddCommGrpCat.{0} _ n X).of_iso
+    (reducedSingularHomologyℤObjIso n (TopCat.of X)).symm
 
 /-- The integral singular chain-complex functor `TopCat ⥤ ChainComplex Ab ℕ`. -/
 noncomputable abbrev singularChainℤFunctor : TopCat.{0} ⥤ ChainComplex AddCommGrpCat.{0} ℕ :=

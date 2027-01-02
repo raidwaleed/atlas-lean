@@ -16,6 +16,10 @@ complete, as with $\mathbb N$ with its usual discrete metric, $\mathbb R$ and $[
 A standard enumeration of the rationals for $\mathbb R$, and of the rationals in
 $[0,1]$ for the interval, gives the usual representations of those spaces.
 
+## Remarks
+
+Derived here, beyond the statement above: the convergence clause matters only when $(X, d)$ is not complete. For example, $\mathbb Q$ with its usual metric is a computable metric space, and a sequence of rationals with $|\alpha(p(n)) - \sqrt 2| < 2^{-n-1}$ for all $n$ meets the distance condition but has no limit in $\mathbb Q$.
+
 ## Depends on
 
 - [Computable metric space](computable-metric-space.md)

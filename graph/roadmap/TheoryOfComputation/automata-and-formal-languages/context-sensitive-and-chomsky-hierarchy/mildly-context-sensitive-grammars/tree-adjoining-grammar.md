@@ -21,6 +21,22 @@ The trees of $I \cup A$ are the *elementary trees*. A derivation step performs, 
 
 A tree is *completed* when it has no frontier node marked for substitution, no foot, and no node carrying an obligatory-adjunction constraint. The *tree set* $T(G)$ consists of the completed trees derived by zero or more steps from an initial tree whose root is labelled $S$, and the *string language* $L(G)$ is the set of their yields, the terminals read from left to right, with $\varepsilon$-leaves contributing nothing.
 
+## Remarks
+
+The source's claims beyond the statement above. Without substitution and without constraints one recovers the original tree-adjoining grammars. Adding substitution does not change the class of string languages (Joshi and Schabes 1997, Section 2).
+
+**Example** (Joshi and Schabes 1997, Example 2.2, Section 10.3 and Figure 10.9). Let $\alpha$ be the initial tree $S(e)$, whose root is unrestricted. Let $\beta$ be the auxiliary tree whose root $S_{NA}$ has children $a$, $S$ and $d$, where the middle $S$ is unrestricted and has children $b$, $S^{*}_{NA}$ and $c$, and $S^{*}_{NA}$ is the foot. The tree $\alpha$ is itself completed and yields $e$. Adjoining $\beta$ at the root of $\alpha$ gives $abecd$, and adjoining again at the unrestricted inner $S$ gives $aabbeccdd$. The derived trees obtained by $k \ge 0$ adjunctions yield exactly the strings $a^k b^k e c^k d^k$, so $L(G) = \{a^n b^n e c^n d^n : n \ge 0\}$, a language that is not context-free.
+
+**Established properties** (Joshi and Schabes 1997, Section 2.3 and the remark after Example 2.2). The class of tree-adjoining languages (TALs) strictly contains the context-free languages and is strictly contained in the indexed languages. TALs are semilinear and form a full abstract family of languages. They satisfy a pumping lemma, are recognized exactly by embedded pushdown automata, and, for each fixed grammar, can be recognized in $O(n^6)$ time. The language $\{a^n b^n c^n d^n e^n : n \ge 1\}$ is not a TAL. The path set of $T(G)$ is a context-free language.
+
+## Depends on
+
+- [Context-free languages](../../context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. K. Joshi and Y. Schabes, "Tree-adjoining grammars", in G. Rozenberg and A. Salomaa (eds.), *Handbook of Formal Languages*, Vol. 3: *Beyond Words*, Springer, 1997, 69–123, [doi:10.1007/978-3-642-59126-6_2](https://doi.org/10.1007/978-3-642-59126-6_2); readable copy of the chapter: [CiteSeerX](https://citeseerx.ist.psu.edu/document?doi=4856f0b70e93ec66273fb812c57e0ac08d41b000&repid=rep1&type=pdf). Section 2: Definition 2.1 (the quintuple, initial and auxiliary trees, root and foot labels, substitution nodes), the definitions of adjoining and substitution and the remark that substitution does not change the formal properties; Section 2.1 (adjoining constraints SA, NA, OA); Section 2.3 (tree set from S-rooted initial trees, string language, and the list of established properties: CFL ⊊ TAL ⊊ indexed languages, semilinearity, full AFL, embedded pushdown automata, pumping lemma, O(n⁶) parsing, context-free path sets); Example 2.2, Section 10.3 and Figure 10.9 (the example including its zero-step derivation), and the remark after Example 2.2 that {aⁿbⁿcⁿdⁿeⁿ} is not a tree-adjoining language.

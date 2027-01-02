@@ -9,6 +9,10 @@ $$
 \int_{B_r(x)}|p_j(z)-p_j(x)|\,d\mu(z)=0.
 $$
 
+**The continuous case, derived here.** Let $R_n$ be the probability of misclassifying the test label by the label of the nearest among $n$ training features. If all $p_j$ are continuous at $\mu$-almost every point, then the limit $R=\lim_n R_n$ exists, has the value above and satisfies the bounds above; for $M=2$ the upper one reads $R\le2R^*(1-R^*)$. The nearest neighbor of $X$ converges to $X$ almost surely in a separable space, so the neighbor's posterior converges to that of $X$. The limiting conditional risk is $1-\sum_k p_k(x)^2$. Bound it pointwise using $\sum_{k\ne k^*}p_k^2\ge(1-p_{k^*})^2/(M-1)$, where $k^*$ is a most likely label, integrate and apply the Cauchy–Schwarz (Jensen) inequality to get the upper bound in terms of $R^*$; the lower bound is Bayes optimality.
+
+**A target of this page, not a result:** the same conclusion under the Lebesgue point condition.
+
 ## Expansion
 
 The two regularity conditions need separate arguments.

@@ -41,14 +41,6 @@ It is recorded as a proposition only and is not asserted. -/
 def nagataConjecture10 : Prop :=
   seshadriConstant10 = 1 / Real.sqrt 10
 
-/-- **Harbourne–Roé lower bound for the ten-point Seshadri constant.**
-The generic ten-point Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, is at least
-$177/560$.
-
-Source: Harbourne--Roé (2009), nef divisor bound `177/560`. -/
-theorem_wanted harbourneRoe2009LowerBound_wanted :
-    (177 / 560 : ℝ) ≤ seshadriConstant10
-
 /-- **Eckl's 2011 lower bound for the ten-point Seshadri constant.**
 The generic ten-point Seshadri constant of $\mathbb{P}^2$, in the affine-chart model, is at least
 $117/370$.

@@ -12,6 +12,10 @@ Then $\mathrm{Log}(\mathcal{C}_h \times^\delta \mathcal{C}_v)$ is not recursivel
 
 The frames $\mathfrak{H}_k$ (successor chain on $k$ with a spy point) and $k$-fans are defined on the [δ-products](delta-products-of-modal-logics.md) page.
 
+## Proof sketch
+
+The proof modifies the grid-and-faulty-runs encoding from the source’s earlier reduction into a reduction of counter machine reachability (whether a run reaches a given terminal state; $\Sigma^0_1$-hard) to satisfiability in $\mathcal{C}_h \times^\delta \mathcal{C}_v$: a fresh variable marks where the vertical grid generation may stop, so the grid can be finite. Hence satisfiability is $\Sigma^0_1$-hard, so validity, which is non-satisfiability of the negation, is $\Pi^0_1$-hard and the logic is not recursively enumerable.
+
 ## Depends on
 
 - [Delta-products of modal logics](delta-products-of-modal-logics.md)

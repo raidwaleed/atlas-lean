@@ -161,7 +161,7 @@ public theorem seedAutomaton_dumontThomasRep {A : Type*} (η : A → List A) (u 
       simp only [List.length_append, List.length_singleton, ← hlen] at hle
       have hidx : N < (morphIterate η k [u 0]).length := hle
       rw [seedAutomaton_zero_cons,
-        ← morphIterate_getElem_eq_substitutionAutomaton_tail η hu.1 k hkpos (u 0) s hs,
+        ← morphIterate_getElem_eq_substitutionAutomaton_tail η k (u 0) s (fun _ => hs),
         ← dtWord_length, ← hlen, List.getElem?_eq_getElem hidx]
       congr 1
       rw [List.getElem_of_eq (hper.iterate_right_seed k hk)]
@@ -178,7 +178,7 @@ public theorem seedAutomaton_dumontThomasRep {A : Type*} (η : A → List A) (u 
           congrArg List.length hpre
       have hidx : L - N < L := by omega
       rw [seedAutomaton_one_cons,
-        ← morphIterate_getElem_eq_substitutionAutomaton_tail η hu.1 k hkpos (u (-1)) s hs,
+        ← morphIterate_getElem_eq_substitutionAutomaton_tail η k (u (-1)) s (fun _ => hs),
         ← dtWord_length, ← hlen, List.getElem?_eq_getElem hidx]
       congr 1
       rw [List.getElem_of_eq (hper.iterate_left_seed k hk)]

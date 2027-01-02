@@ -8,6 +8,10 @@ $$
 
 where $K_k$ and $K_l$ are the [binary Krawtchouk polynomials](binary-krawtchouk-polynomials.md) of degrees $k$ and $l$ for words of length $n$, polynomials with rational coefficients, given by the same formula for every natural $k$, including $k > n$, and evaluated at the integers $i = 0, 1, \ldots, n$, where $K_k(i) = \sum_{j=0}^{k} (-1)^j \binom{i}{j}\binom{n-i}{k-j}$ with ordinary binomial coefficients ([Binary Krawtchouk values at weights](eval-binary-krawtchouk-nat-cast.md)); $\binom{n}{i}$ and $\binom{n}{k}$ are binomial coefficients, so that $\binom{n}{k} = 0$ for $k > n$; and $\delta_{kl}$ is $1$ if $k = l$ and $0$ otherwise. The statement includes $n = 0$ and indices $k$ and $l$ above $n$.
 
+## Proof sketch
+
+For $x,y,y'\in\mathbb F_2^n$, with $|x|$ denoting Hamming weight, grouping the terms of $\sum_{|y|=k}(-1)^{x\cdot y}$ by overlap with $x$ gives $K_k(|x|)$. Thus $\sum_x K_k(|x|)K_l(|x|) = \sum_{|y| = k, |y'| = l}\sum_x (-1)^{x\cdot(y + y')}$, and the inner sum is $2^n$ if $y = y'$ and $0$ otherwise. Grouping $x$ by weight gives orthogonality; for the binary normalization, $\binom ni K_k(i)=\binom nk K_i(k)$ follows by double counting for $0\le i,k\le n$, and the recurrence follows from $\sum_k K_k(i) z^k = (1 - z)^i(1 + z)^{n-i}$.
+
 ## Remarks
 
 The source's claims beyond the statement above. For their Krawtchouk polynomials $K_n(x; p, N)$ of (1.10.1), Koekoek and Swarttouw give the recurrence relation (1.10.3), p. 46,

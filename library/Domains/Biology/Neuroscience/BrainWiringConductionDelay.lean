@@ -145,6 +145,9 @@ private theorem fraction_bound {p w k : ℝ} (hp : p ∈ Ioo 0 1) (hw : w ∈ Io
   simpa only [one_mul] using (div_le_iff₀ (mul_pos (Real.rpow_pos_of_pos hw.1 _)
     (Real.rpow_pos_of_pos hy _))).mp hh
 
+-- In the theorem below `p = (1 - θ) / (1 + θ)` is the nonwire share of the volume. So at the
+-- minimum the total volume is `(1 + θ) / (1 - θ)` times the nonwire volume. For `n = 0` the delay
+-- is zero at every `p` in `(0, 1)`, and then every such `p` is a minimizer.
 /-- **Minimum local conduction delay.** For natural neuron count `n`, positive synapse volume
 `vₛ` and speed coefficient `β`, and `0 < θ < 1`, the nonwire fraction `(1-θ)/(1+θ)` is
 admissible and minimizes the branching-model delay over all fractions in `(0,1)`.

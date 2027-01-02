@@ -2,6 +2,10 @@
 
 Green’s identities relate the Laplacian inside a region to normal derivatives on its boundary. Subtracting a harmonic correction from the free-space kernel gives a representation in terms of the Laplacian and the boundary values alone.
 
+Mathematics Subject Classification (MSC2020): 31B10, 35J08.
+
+- [Layer potentials and boundary integral equations in space: core results](layer-potentials-and-boundary-core-results.md)
+- [Green functions, Poisson kernels and representation formulas: core results](green-functions-poisson-kernels-core-results.md)
 - [Continuous derivatives up to the boundary](differentiability-up-to-the-boundary.md)
 - [Divergence theorem for fields continuously differentiable up to the boundary](divergence-theorem-up-to-the-boundary.md)
 - [Green's first identity](first-green-identity.md)

@@ -10,14 +10,11 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
-
 No separability or finiteness hypotheses beyond those in the question are assumed.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
 
 ## Proof depends on
 

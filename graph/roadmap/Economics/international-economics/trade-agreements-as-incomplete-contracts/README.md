@@ -8,7 +8,7 @@ Noncooperative policy already handles domestic externalities efficiently and dis
 
 ## Statements
 
-- [An agreement on subsidies alone cannot improve on noncooperation](contracting-on-subsidies-alone-cannot-help.md): the main statement.
+- [Agreements on subsidies alone in the Horn–Maggi–Staiger model](contracting-on-subsidies-alone-cannot-help.md): the main statement.
 - [Subsidy constraints and the terms of trade](subsidy-constraints-and-the-terms-of-trade.md)
 - [Horn–Maggi–Staiger model](horn-maggi-staiger-model.md): the model.
 - [Efficient and noncooperative policies](efficient-and-noncooperative-trade-policies.md)

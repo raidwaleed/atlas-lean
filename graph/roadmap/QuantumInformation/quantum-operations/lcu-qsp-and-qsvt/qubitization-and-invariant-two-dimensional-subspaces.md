@@ -24,15 +24,15 @@ where $Y=\left(\begin{smallmatrix}0&-i\\ i&0\end{smallmatrix}\right)$ is the Pau
 
 For any two mutually orthogonal normalized eigenstates, including ones with the same eigenvalue, their invariant subspaces are orthogonal.
 
-## Expansion
+## Proof sketch
 
-Statement prerequisites:
+Assume $|a_\lambda|<1$. Since $U |0_\lambda\rangle = \Pi U |0_\lambda\rangle + (I - \Pi) U |0_\lambda\rangle = a_\lambda |0_\lambda\rangle + \sqrt{1 - a_\lambda^2} |0_\lambda^\perp\rangle$ and $\Pi |0_\lambda\rangle = |0_\lambda\rangle$, $\Pi |0_\lambda^\perp\rangle = 0$, applying $2\Pi - I$ gives $W|0_\lambda\rangle = a_\lambda |0_\lambda\rangle - \sqrt{1 - a_\lambda^2} |0_\lambda^\perp\rangle$. Next, because $U^2 = I$, $U|0_\lambda^\perp\rangle = \frac{1}{\sqrt{1-a_\lambda^2}}(|0_\lambda\rangle - a_\lambda U|0_\lambda\rangle) = \sqrt{1 - a_\lambda^2} |0_\lambda\rangle - a_\lambda |0_\lambda^\perp\rangle$; applying $2\Pi - I$ yields $W|0_\lambda^\perp\rangle = \sqrt{1 - a_\lambda^2} |0_\lambda\rangle + a_\lambda |0_\lambda^\perp\rangle$. Hence the column matrix in $(|0_\lambda\rangle, |0_\lambda^\perp\rangle)$ is $\begin{pmatrix} a_\lambda & \sqrt{1-a_\lambda^2} \\ -\sqrt{1-a_\lambda^2} & a_\lambda \end{pmatrix}$, a planar rotation by $-\arccos(a_\lambda)$ whose $k$-th power has top-left entry $\cos(k\arccos(a_\lambda)) = T_k(a_\lambda)$.
 
-- [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
+The proof uses [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md).
 
-Proof prerequisites:
+## Remarks
 
-- [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
+The statement uses [Block encoding](../../../ComputerScience/quantum-algorithms/factoring-and-order-finding-by-shors-algorithm/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md).
 
 ## Sources
 

@@ -12,5 +12,5 @@ This formulation tests every common refinement, so it need not choose pairwise f
 
 ## In Mathlib
 
-- [Interpreting descent data as coalgebras (`coalgebraEquivalence`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Descent/DescentDataAsCoalgebra.lean#L143 "CategoryTheory.Pseudofunctor.DescentDataAsCoalgebra.coalgebraEquivalence")
-- [Comparing two descriptions of descent data (`descentDataEquivalence`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/Descent/DescentDataPrime.lean#L319 "CategoryTheory.Pseudofunctor.DescentData'.descentDataEquivalence")
+- [Interpreting descent data as coalgebras (`coalgebraEquivalence`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Descent/DescentDataAsCoalgebra.lean#L147 "CategoryTheory.Pseudofunctor.DescentDataAsCoalgebra.coalgebraEquivalence")
+- [Comparing two descriptions of descent data (`descentDataEquivalence`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/Descent/DescentDataPrime.lean#L322 "CategoryTheory.Pseudofunctor.DescentData'.descentDataEquivalence")

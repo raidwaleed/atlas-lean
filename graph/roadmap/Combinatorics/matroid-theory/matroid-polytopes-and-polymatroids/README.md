@@ -2,6 +2,9 @@
 
 Polyhedral combinatorics of matroids and submodular functions: matroid independence and base polytopes, Edmonds' matroid polytope and matroid intersection polytope theorems, polymatroids and base polyhedra, Edmonds' polymatroid greedy and polymatroid intersection theorems, submodular flows and the Edmonds–Giles integrality theorem, and matroid polytope separation via submodular function minimization.
 
+Mathematics Subject Classification (MSC2020): 52B40.
+
+- [Matroid polytopes, their subdivisions and discrete convexity: core results](matroid-polytopes-core-results.md)
 - [Matroid independence and base polytopes](matroid-independence-and-base-polytopes.md)
 - [Edmonds' matroid polytope theorem](edmonds-matroid-polytope-theorem.md)
 - [Edmonds' matroid intersection polytope theorem](edmonds-matroid-intersection-polytope.md)

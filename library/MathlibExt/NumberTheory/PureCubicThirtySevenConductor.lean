@@ -160,8 +160,6 @@ private lemma ec (x : O) : elem (co x)=x := co.symm_apply_apply x
 private lemma ex (x : O) : ∃ v,elem v=x := ⟨_,ec x⟩
 private lemma addE (x y : V) : elem (x+y)=elem x+elem y := by
   apply Subtype.ext; change w _ _ _=w _ _ _+w _ _ _; simp [w]; ring
-private lemma subE (x y : V) : elem (x-y)=elem x-elem y := by
-  apply Subtype.ext; change w _ _ _=w _ _ _-w _ _ _; simp [w]; ring
 private def mulV (x y : V) : V :=
   ![x 0*y 0-x 1*y 1+12*(x 1*y 2+x 2*y 1)+8*x 2*y 2,
     x 0*y 1+x 1*y 0-x 1*y 1+4*x 2*y 2,

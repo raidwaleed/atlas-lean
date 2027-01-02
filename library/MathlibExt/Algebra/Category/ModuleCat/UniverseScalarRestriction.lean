@@ -129,12 +129,18 @@ def tensorIso (M N : ModuleCat.{max u v} (LiftedRing.{u,v} R)) : (toOriginal.{u,
   (toOriginal.{u,v} R).obj N ≅ (toOriginal.{u,v} R).obj (M ⊗ N) :=
   ModuleCat.RingEquivUniverse.tensorIso.{u,max u v,0} (scalarEquiv.{u,v} R) M N
 
+/-- The forward tensor formula: `tensorIso` sends `m ⊗ₜ[R] n` to the pure tensor of the same
+elements over the lifted ring. This is the special case of
+`ModuleCat.RingEquivUniverse.tensorIso_hom_tmul` for the ring equivalence `scalarEquiv R`. -/
 @[simp]
 theorem tensorIso_hom_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u,v} R))
     (m : (toOriginal.{u,v} R).obj M) (n : (toOriginal.{u,v} R).obj N) :
     (tensorIso.{u,v} R M N).hom (m ⊗ₜ[R] n) = m ⊗ₜ[(LiftedRing.{u,v} R)] n :=
   ModuleCat.RingEquivUniverse.tensorIso_hom_tmul (scalarEquiv.{u,v} R) M N m n
 
+/-- The inverse tensor formula: the inverse of `tensorIso` sends a pure tensor over the lifted ring
+to the pure tensor of the same elements over `R`. This is the special case of
+`ModuleCat.RingEquivUniverse.tensorIso_inv_tmul` for the ring equivalence `scalarEquiv R`. -/
 @[simp]
 theorem tensorIso_inv_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u,v} R)) (m : M) (n : N) :
     (tensorIso.{u,v} R M N).inv (m ⊗ₜ[(LiftedRing.{u,v} R)] n) =
@@ -142,6 +148,10 @@ theorem tensorIso_inv_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u,v} R)) (m :
         (show (toOriginal.{u,v} R).obj N from n) :=
   ModuleCat.RingEquivUniverse.tensorIso_inv_tmul (scalarEquiv.{u,v} R) M N m n
 
+/-- Naturality of `tensorIso` in both modules: for maps `f` and `g` over the lifted ring, tensoring
+their restrictions over `R` commutes with the comparison to the restriction of `f ⊗ₘ g`. This is the
+special case of `ModuleCat.RingEquivUniverse.tensorIso_naturality` for the ring equivalence
+`scalarEquiv R`. -/
 @[reassoc]
 theorem tensorIso_naturality {M N M' N' : ModuleCat.{max u v} (LiftedRing.{u,v} R)} (f : M ⟶ M') (g : N ⟶ N') :
     ((toOriginal.{u,v} R).map f ⊗ₘ (toOriginal.{u,v} R).map g) ≫ (tensorIso.{u,v} R M' N').hom =

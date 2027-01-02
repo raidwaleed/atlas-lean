@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76F05.
 
 ## Depends on
 
-- [Reynolds stress](../../../ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
+- [Reynolds stress](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/reynolds-stress.md)
 - [Fjortoft's obstruction to one-way spectral band transfer](../../../../../EarthScience/geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/fjortoft-one-way-spectral-band-transfer-obstruction.md)
 
 ## Proof depends on
@@ -30,7 +30,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Ensemble-averaged momentum: the exact mean momentum equation](../../../ensemble-averaged-momentum-the-exact-mean-moment/README.md)
+- [Ensemble-averaged momentum: the exact mean momentum equation](../../../boundary-layers-and-turbulence/ensemble-averaged-momentum-the-exact-mean-moment/README.md)
 - [Potential vorticity and baroclinic instability](../../../../../EarthScience/geophysical-fluid-dynamics/potential-vorticity-and-baroclinic-instability/README.md)
 - [Random fields](../../../../../Probability/random-fields/README.md)
 

@@ -17,7 +17,7 @@ If $\Gamma$ has rank $1$, the same paper shows more: $(k((t^\Gamma)), \operatorn
 ## Proof depends on
 
 
-- [Polynomial rings over integral domains are existentially undecidable](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
+- [Hilbert's tenth problem over polynomial rings over integral domains is undecidable](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
 - [Total residue defines the Hahn coefficient field](hahn-coefficient-field-definable.md)
 - [Polynomial from the nonpositive integer-indexed Hahn coefficients](hahn-negative-coefficient-polynomial.md)
 - [Total residue evaluates the polynomial encoded by a Hahn series](hahn-residue-polynomial-evaluation.md)
@@ -26,7 +26,7 @@ If $\Gamma$ has rank $1$, the same paper shows more: $(k((t^\Gamma)), \operatorn
 
 The coefficient-field formula, the construction of $p_a$, and its evaluation by total residue are recorded separately. The remaining reduction step is the effective translation of solvability in $k[T]$ of a finite system of equations with coefficients in $\mathbb{Z}[T]$ into the truth of an $\exists\forall$ sentence of $L_{\mathrm{res},t}$, for both Hahn and Puiseux series. This includes representing every polynomial unknown by a series and expressing the universal evaluation test with no extra quantifier alternation. The test uses Lemma 2.2.2: over an infinite field $k$, a polynomial is identically zero exactly when it vanishes at every element of $k$, since a nonzero polynomial has only finitely many roots. This reduction does not cover finite $k$.
 
-Kartas uses Denef's undecidability of Hilbert's tenth problem over $k[T]$ with coefficients in $\mathbb{Z}[T]$. The existing polynomial-ring page states existential undecidability with $T$ named. The translation from that formulation also requires inequations: for infinite $k$, a polynomial $g$ is nonzero exactly when $g(y)\ne 0$ for some $y\in k$, so the evaluation witness belongs in the existential block.
+Kartas uses Denef's undecidability of Hilbert's tenth problem over $k[T]$ with coefficients in $\mathbb{Z}[T]$. The [polynomial-ring page](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md) states it in this form, for finite systems of equations with coefficients built from $0$, $1$ and $T$, and derives from it that the existential theory with $T$ named is undecidable. A translation that starts from the existential theory also requires inequations: for infinite $k$, a polynomial $g$ is nonzero exactly when $g(y)\ne 0$ for some $y\in k$, so the evaluation witness belongs in the existential block.
 
 The rank-one argument has two remaining interpretation steps. The first is the parameter-free interpretation in $L_{\mathrm{res}}$ of the coefficient field with quantification over its finite subsets, also for Puiseux series. It uses the fact that the residue zero sets in Lemma 2.3.2 are finite or equal to the whole field and that every finite subset has a code, as shown in Lemma 2.3.3. The second is the interpretation of $(\mathbb{N},+,\cdot)$ in weak monadic second-order logic over an infinite field. Kartas states it as Lemma 2.3.4 and refers to Cherlin for its proof.
 

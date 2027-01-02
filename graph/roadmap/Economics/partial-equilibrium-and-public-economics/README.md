@@ -2,6 +2,9 @@
 
 Single markets in isolation: supply and demand, existence of partial equilibrium, elasticities, price controls, the incidence and deadweight loss of taxes, and the correction of externalities and provision of public goods (Pigouvian taxes, the Coase theorem, the Samuelson condition). Markets with market power are under imperfect competition.
 
+Mathematics Subject Classification (MSC2020): 91B24.
+
+- [Price theory and markets: core results](price-theory-and-markets-core-results.md)
 - [Coase theorem](coase-theorem/README.md)
 - [Deadweight loss of a tax](deadweight-loss-of-a-tax/README.md)
 - [Equivalence of buyer and seller taxes](equivalence-of-buyer-and-seller-taxes/README.md)
@@ -11,4 +14,6 @@ Single markets in isolation: supply and demand, existence of partial equilibrium
 - [Samuelson condition for public goods](samuelson-condition-for-public-goods/README.md)
 - [Supply, demand and partial equilibrium](supply-demand-and-partial-equilibrium/README.md)
 - [Tax incidence](tax-incidence/README.md)
+- [Welfare economics](welfare-economics/README.md)
+- [Public goods](public-goods/README.md)
 - [Public economics, taxation and regulation theorems](public-economics-and-welfare-theorems/README.md)

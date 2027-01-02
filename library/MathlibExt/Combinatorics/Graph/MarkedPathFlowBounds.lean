@@ -124,41 +124,23 @@ private theorem lWalk_proj {tail head : E → V} {lam : E → Bool} {s : V} :
   | a :: W, o, d, hw => by
     obtain ⟨hta, hrest⟩ := walk_cons_pair hw
     have ih := lWalk_proj W _ d hrest
-    rcases a with e | e | u
-    · rw [← hta]
-      exact walk_cons_mk rfl ih
-    · rw [← hta]
-      exact walk_cons_mk rfl ih
-    · rw [← hta]
-      exact ih
+    rw [← hta]
+    rcases a with e | e | u <;> first | exact ih | exact walk_cons_mk rfl ih
 
--- The arcs of a walk ending in layer `false` are low copies.
+-- A walk ending in layer `false` starts there and uses only low copies.
 private theorem lWalk_low {tail head : E → V} {lam : E → Bool} {s : V} :
     ∀ (W : List (E ⊕ E ⊕ Unit)) (o : V × Bool) (v : V),
       IsArcWalk (lTail tail s) (lHead head lam s) o (v, false) W →
-        ∀ a ∈ W, ∃ e, a = .inl e
-  | [], _, _, _ => by simp
+        o.2 = false ∧ ∀ a ∈ W, ∃ e, a = .inl e
+  | [], _, _, hw => ⟨congrArg Prod.snd (hw.1 rfl), by simp⟩
   | a :: W, o, v, hw => by
-    obtain ⟨-, hrest⟩ := walk_cons_pair hw
-    have ih := lWalk_low W _ v hrest
-    have hlow : (lHead head lam s a).2 = false := by
-      cases W with
-      | nil =>
-        have h := hrest.1 rfl
-        rw [h]
-      | cons a' W' =>
-        obtain ⟨e', he'⟩ := ih a' List.mem_cons_self
-        have h := arcWalk_tail_head hrest
-        rw [he'] at h
-        rw [← h]
-        rfl
-    intro a'' ha''
-    rcases List.mem_cons.mp ha'' with rfl | hmem
-    · rcases a'' with e | e | u
-      · exact ⟨e, rfl⟩
-      · simp [lHead] at hlow
-      · simp [lHead] at hlow
-    · exact ih a'' hmem
+    obtain ⟨hta, hrest⟩ := walk_cons_pair hw
+    obtain ⟨hlow, ih⟩ := lWalk_low W _ v hrest
+    rw [← hta, List.forall_mem_cons]
+    rcases a with e | e | u
+    · exact ⟨rfl, ⟨e, rfl⟩, ih⟩
+    · simp [lHead] at hlow
+    · simp [lHead] at hlow
 
 -- A walk from layer `false` to layer `true` that avoids the bypass uses the low copy of an
 -- arc entering layer `true`.
@@ -304,32 +286,12 @@ omit [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E] in
 private theorem count_filterMap_lArc [BEq E] [LawfulBEq E] [BEq (E ⊕ E ⊕ Unit)]
     [LawfulBEq (E ⊕ E ⊕ Unit)] (W : List (E ⊕ E ⊕ Unit)) (e : E) :
     (W.filterMap lArc).count e = W.count (.inl e) + W.count (.inr (.inl e)) := by
+  let _ : DecidableEq E := instDecidableEqOfLawfulBEq
   induction W with
   | nil => simp
   | cons a W ih =>
-    rcases a with e' | e' | u
-    · rw [List.filterMap_cons_some (show lArc (Sum.inl e') = some e' from rfl), List.count_cons,
-        List.count_cons, List.count_cons, ih]
-      by_cases h : e' = e
-      · subst h
-        simp
-        omega
-      · have h2 : (Sum.inl e' : E ⊕ E ⊕ Unit) ≠ Sum.inl e := fun h' => h (Sum.inl_injective h')
-        simp [h, h2]
-    · rw [List.filterMap_cons_some
-        (show lArc (Sum.inr (Sum.inl e') : E ⊕ E ⊕ Unit) = some e' from rfl), List.count_cons,
-        List.count_cons, List.count_cons, ih]
-      by_cases h : e' = e
-      · subst h
-        simp
-        omega
-      · have h2 : (Sum.inr (Sum.inl e') : E ⊕ E ⊕ Unit) ≠ Sum.inr (Sum.inl e) :=
-          fun h' => h (Sum.inl_injective (Sum.inr_injective h'))
-        simp [h, h2]
-    · rw [List.filterMap_cons_none
-        (show lArc (Sum.inr (Sum.inr u) : E ⊕ E ⊕ Unit) = none from rfl), List.count_cons,
-        List.count_cons, ih]
-      simp
+    rcases a with e' | e' | u <;>
+      simp [List.filterMap_cons, lArc, List.count_cons, ih] <;> omega
 
 -- The same for the volumes of a family of walks.
 omit [Fintype V] [DecidableEq V] [Fintype E] in
@@ -507,13 +469,8 @@ private theorem le_maximumFirstHitFlow {tail head : E → V} {s t : V} {x : E �
     unfold markedPathWeight
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_congr rfl fun i _ => ?_
-    by_cases hg : (p i).any (fun e => decide (e ∈ M)) = true
-    · have hd : dest i = none := ite_eq_left hg
-      rw [hd, ite_eq_left hg]
-      simp
-    · have hd : dest i = some s := ite_eq_right hg
-      rw [hd, ite_eq_right hg]
-      simp
+    unfold dest
+    split <;> simp
   rw [← hval]
   exact value_le_maximumArcFlowValue hx (by simp) hfeas
 
@@ -528,12 +485,13 @@ private theorem sub_maximumAvoidingFlow_le {tail head : E → V} {s t : V} (hst 
   obtain ⟨I, inst, p, w, hp, hw, hvol, rfl⟩ := hz
   let _ : Fintype I := inst
   let wb : I → ℝ := fun i => if (p i).any (fun e => decide (e ∈ M)) then 0 else w i
-  have hwb : ∀ i, 0 ≤ wb i := by
+  obtain ⟨hwb, hwb_le⟩ : (∀ i, 0 ≤ wb i) ∧ ∀ i, wb i ≤ w i := by
+    rw [← forall_and]
     intro i
-    simp only [wb]
-    split_ifs
-    · exact le_rfl
-    · exact hw i
+    unfold wb
+    split
+    · exact ⟨le_rfl, hw i⟩
+    · exact ⟨hw i, le_rfl⟩
   have hbM : ∀ e, ¬ e ∉ M → edgeVolume p wb e = 0 := by
     intro e he
     rw [not_not] at he
@@ -557,11 +515,7 @@ private theorem sub_maximumAvoidingFlow_le {tail head : E → V} {s t : V} (hst 
     · change edgeVolume p wb e.1 ≤ x e.1
       rw [← hvol]
       unfold edgeVolume
-      refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
-      simp only [wb]
-      split_ifs
-      · exact hw i
-      · exact le_rfl
+      exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hwb_le i) (Nat.cast_nonneg _)
     · rw [hbal]
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [ite_eq_right (Ne.symm hvt), ite_eq_right (Ne.symm hvs)]
@@ -711,19 +665,13 @@ private theorem sub_maximumAvoidingFlow_mem {tail head : E → V} {s t : V} (hst
         g' v := by
     intro v
     rw [← hg'g, bal_subtype (fun e => e ∉ M) g hgM v]
-  have hgnn : ∀ e, 0 ≤ g e := by
+  obtain ⟨hgnn, hgle⟩ : (∀ e, 0 ≤ g e) ∧ ∀ e, g e ≤ x e := by
+    rw [← forall_and]
     intro e
-    by_cases he : e ∈ M
-    · simp [g, he]
-    · simp only [g, he, dite_false]
-      exact hg0 _
-  have hgle : ∀ e, g e ≤ x e := by
-    intro e
-    by_cases he : e ∈ M
-    · simp only [g, he, dite_true]
-      exact hx e
-    · simp only [g, he, dite_false]
-      exact hgx ⟨e, he⟩
+    unfold g
+    split_ifs with he
+    · exact ⟨le_rfl, hx e⟩
+    · exact ⟨hg0 _, hgx ⟨e, he⟩⟩
   have hgc' : ∀ v, v ≠ s → v ≠ t → (incidenceMatrix tail head).mulVec g v = 0 :=
     fun v hvs hvt => by rw [hgbal]; exact hgc v hvs hvt
   have hAs : -((incidenceMatrix tail head).mulVec g s) = A := by rw [hgbal]; exact hA
@@ -770,7 +718,7 @@ private theorem sub_maximumAvoidingFlow_mem {tail head : E → V} {s t : V} (hst
     intro j hcj
     have hWj := hW j
     rw [hcj] at hWj
-    have hall := lWalk_low (W j) _ t hWj
+    have hall := (lWalk_low (W j) _ t hWj).2
     rw [Bool.eq_false_iff]
     intro hany
     obtain ⟨e, hmem, he⟩ := List.any_eq_true.mp hany

@@ -17,6 +17,10 @@ $$
 
     and vanishes quadratically near onset as $\lambda_{\max}(g) \sim c\,(g - 1)^2$ ($c > 0$) as $g \downarrow 1$.
 
+## Proof sketch
+
+With $C=C_\phi$ and $\Delta_0=\Delta_0^*(g)$, differentiate $\ddot{\Delta} = \Delta - g^2 C(\Delta; \Delta_0)$ using Price's identity $\partial_\Delta C = C_{\phi'}$ to prove $\mathcal{H}\dot{\Delta} = 0$, deduce $E_0 < 0$ via Sturm–Liouville nodal counting, leaving the near-threshold Pöschl–Teller asymptotics separate.
+
 ## Depends on
 
 

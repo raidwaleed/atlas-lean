@@ -22,7 +22,7 @@ The estimate is unverified over the full rational interval. The auxiliary bound 
 
 ## Proof depends on
 
-- [Belyi covers of the modular curve $X(2)$ and their cusp charts](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$ and their cusp charts](../belyi-covers-of-x2-and-their-cusp-charts.md)
 - [Bound for the Arakelov–Green function of a Belyi cover](../green-functions-and-the-jorgenson-kramer-bound/green-function-bound-for-belyi-covers.md)
 
 ## Expansion

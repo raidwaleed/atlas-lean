@@ -10,8 +10,17 @@ where $V^{\perp}$ is the orthogonal complement of $V$ for the [symplectic produc
 a subspace of dimension $n + k$ containing $V$. Consequently $|S| = 2^{n-k}$, $|N(S)| = 4 \cdot 2^{n+k}$ and
 $|N(S)/S| = 4^{k+1}$.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+- **Counting without generators.** Let $S$ be an abelian subgroup of the $n$-qubit Pauli group that
+  has order $2^r$ and does not contain $-I$; then $0 \le r \le n$. Up to the four phases
+  $\pm 1, \pm i$, exactly $2^{2n-r}$ Pauli operators commute with every element of $S$, the identity
+  among them (Gottesman 2010, §3.4, immediately after (62)). This is the count above with $r = n - k$.
+
 ## Sources
 
 - D. Gottesman, *Stabilizer codes and quantum error correction*, PhD thesis, California Institute of Technology (1997), arXiv:quant-ph/9705052, Section 3.2 ("$N(S)$ contains $4 \cdot 2^{n+k}$ elements").
 - J. Preskill, *Lecture Notes for Physics 229: Quantum Information and Computation*, Chapter 7 "Quantum Error Correction" (Caltech, 1998; https://www.preskill.caltech.edu/ph229/notes/chap7.pdf), Section 7.9.4 (the normalizer has $n + k$ independent generators).
-- D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 3.4 ($|N(S)| = 4 \cdot 2^{n+k}$ and $|N(S)/S| = 4^{k+1}$).
+- D. Gottesman, *An introduction to quantum error correction and fault-tolerant quantum computation*, Proceedings of Symposia in Applied Mathematics 68 (2010), arXiv:0904.2557, Section 3.4 ($|N(S)| = 4 \cdot 2^{n+k}$ and $|N(S)/S| = 4^{k+1}$); for the count in the remark: arXiv:0904.2557v1, §3.4, the order of the centralizer immediately after (62).

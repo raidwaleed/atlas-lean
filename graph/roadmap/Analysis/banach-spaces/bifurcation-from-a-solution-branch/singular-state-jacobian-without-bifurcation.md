@@ -21,7 +21,7 @@ To eliminate the parameter, multiply the first equation by $y$ and the second by
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 13](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=22), §13.4, Example 13.25, printed pp. 399–400.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 13, §13.4, Example 13.25, printed pp. 399–400.
 
 ## Related topics
 

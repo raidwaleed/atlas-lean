@@ -1,5 +1,8 @@
 # Finite element method in one dimension
 
+Mathematics Subject Classification (MSC2020): 65L60.
+
+- [Nodal superconvergence and variational time stepping with polynomials: core results](nodal-superconvergence-core-results.md)
 - [Length of a mesh element](width.md)
 - [Slope of a P1 function on a mesh element](element-slope.md)
 - [Clamped ramp function of a mesh element](ramp.md)

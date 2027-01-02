@@ -6,6 +6,8 @@ Private-value single-sided and double auctions, including multi-unit demand and 
 
 **Theorem (Jackson and Swinkels 2005).** Each of these auction games has a Bayesian equilibrium in distributional strategies. In the double auctions there is such an equilibrium in which trade occurs with positive probability.
 
+**Negative values and costs.** In a double auction the values and costs may also be negative, if negative offers are allowed to the same extent. Let the supports be bounded subsets of $[-c,\infty)$, let the offers be the numbers $\ge-c$, and suppose that raising all offers by $c$ changes neither the quantities nor the resolution of ties and raises the price by $c$. This is so in the $k$-double auction. If one adds $c$ to all marginal values, marginal costs and offers, the net gains of all traders stay the same, and the theorem applies. This argument says nothing about auctions in which values can be negative and offers cannot.
+
 ## Expansion
 
 - Approximate each game by games with finite bid grids, which have equilibria by standard fixed-point arguments.

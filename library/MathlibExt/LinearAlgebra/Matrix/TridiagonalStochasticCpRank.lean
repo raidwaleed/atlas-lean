@@ -213,9 +213,8 @@ private theorem rank_cert {n r : ℕ} {V : Matrix (Fin n) (Fin r) ℝ}
     (hi : ∀ x : Fin r → ℝ, V *ᵥ x = 0 → x = 0) : (V * Vᵀ).rank = r := by
   have hker : LinearMap.ker V.mulVecLin = ⊥ := LinearMap.ker_eq_bot'.mpr hi
   have hr := V.mulVecLin.finrank_range_add_finrank_ker
-  rw [hker, finrank_bot, add_zero, Module.finrank_fin_fun] at hr
-  rw [rank_self_mul_transpose]
-  exact hr
+  rw [hker, finrank_bot, add_zero, Module.finrank_fin_fun, finrank_range_mulVecLin] at hr
+  rw [rank_self_mul_transpose, hr]
 
 /-- **A rank-sized nonnegative bidiagonal factor for a semidefinite tridiagonal matrix.**
 
@@ -268,7 +267,7 @@ public theorem cp_rank_eq_rank {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1))
   have hpos : 0 < A.rank := by
     by_contra! h
     have hzero : LinearMap.range A.mulVecLin = ⊥ :=
-      Submodule.finrank_eq_zero.mp (Nat.eq_zero_of_le_zero h)
+      Submodule.finrank_eq_zero.mp (A.finrank_range_mulVecLin.trans (Nat.eq_zero_of_le_zero h))
     have hmem : (1 : Fin (n + 1) → ℝ) ∈ LinearMap.range A.mulVecLin :=
       ⟨1, mulVec_one_of_mem_doublyStochastic hs⟩
     rw [hzero, Submodule.mem_bot] at hmem

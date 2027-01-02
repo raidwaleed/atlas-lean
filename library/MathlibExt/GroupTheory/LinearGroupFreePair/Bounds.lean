@@ -39,6 +39,7 @@ public theorem norm_of_rank (A B : Mat n K) (h : (A * B).rank = B.rank) :
     apply Submodule.eq_of_le_of_finrank_eq (LinearMap.ker_le_ker_comp _ _)
     have h₁ := B.toLin'.finrank_range_add_finrank_ker
     have h₂ := (A.toLin'.comp B.toLin').finrank_range_add_finrank_ker
+    simp only [← Matrix.finrank_range_mulVecLin] at h
     change Module.finrank K (A * B).toLin'.range = Module.finrank K B.toLin'.range at h
     rw [toLin'_mul] at h
     omega

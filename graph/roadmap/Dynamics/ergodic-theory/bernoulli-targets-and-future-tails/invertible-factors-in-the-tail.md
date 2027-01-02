@@ -12,9 +12,7 @@ The pulled-back event algebra lies in the future tail $\mathfrak D_T$. If $T$ is
 
 ## Expansion
 
-- The pullback identity for target events at every time $n$.
-- Inclusion of the factor algebra in the future tail.
-- Triviality modulo null sets of every invertible factor of an exact system.
+The three steps, the pullback identity for target events at every time $n$, the inclusion of the factor algebra in the future tail and the triviality modulo null sets of every invertible factor of an exact system, are short and need no page; their proofs are in the change that wrote this section. It remains to settle the pages on the future tail and on the largest invertible subalgebra, on which the proof rests.
 
 ## Depends on
 

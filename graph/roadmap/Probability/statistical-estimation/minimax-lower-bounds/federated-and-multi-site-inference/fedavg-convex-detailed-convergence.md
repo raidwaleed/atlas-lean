@@ -10,7 +10,7 @@ $$
 
 The stronger bound with $B^2\|\nabla f(x)\|^2$ in place of $2\beta B^2(f(x)-f(x^\star))$ also suffices, by smoothness of $f$.
 
-In each round $r\in\{1,\ldots,R\}$, FedAvg draws a uniform size-$S$ subset $\mathcal S_r$ of the clients conditional on the preceding rounds. Each selected client starts at $x^{r-1}$ and performs $K$ local stochastic-gradient steps with step size $\eta_l$; write $y^r_{i,K}$ for its final local point. The server sets $x^r=x^{r-1}+(\eta_g/S)\sum_{i\in\mathcal S_r}(y^r_{i,K}-x^{r-1})$, where $\eta_g$ is the global step size. For nonnegative weights $w_1,\ldots,w_{R+1}$ with positive sum, the output $\bar x^R$ is $x^{r-1}$ with conditional probability $w_r/\sum_{j=1}^{R+1}w_j$ given the server iterates. For $\eta_g\ge1$, define the nonnegative $M$ by
+In each round $r\in\{1,\ldots,R\}$, FedAvg draws a uniform size-$S$ subset $\mathcal S_r$ of the clients conditional on the preceding rounds. Each selected client starts at $x^{r-1}$ and performs $K$ local stochastic-gradient steps with step size $\eta_l$; write $y^r_{i,K}$ for its final local point. The server sets $x^r=x^{r-1}+(\eta_g/S)\sum_{i\in\mathcal S_r}(y^r_{i,K}-x^{r-1})$, where $\eta_g$ is the global step size. For nonnegative weights $w_1,\ldots,w_{R+1}$ with positive sum, the output $\bar x^R$ is obtained by drawing an index $r\in\{1,\ldots,R+1\}$ with conditional probability $w_r/\sum_{j=1}^{R+1}w_j$ given the server iterates and returning $x^{r-1}$. For $\eta_g\ge1$, define the nonnegative $M$ by
 
 $$
 M^2=\sigma^2\left(1+\frac{S}{\eta_g^2}\right)+K\left(1-\frac SN\right)G^2.

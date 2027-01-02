@@ -30,7 +30,7 @@ The source's algorithm takes as input a distorted metric of a circular network $
 
 The source compares the radius condition with the tree case: [DMR11, Section 4] showed that for trees the accuracy radius has to grow linearly with the depth, and the example that follows shows that it also has to grow linearly with the maximum incompatibility (Section 1.2, "Statement of results", before Example 1).
 
-## Expansion
+## Proof sketch
 
 Derived here, not stated in the source: for $x=y$ the set $\mathcal{S}|_{x,x}$ is empty, as no split separates a taxon from itself, so the source's assumption "for all $x,y\in\mathcal{X}$" is read for distinct taxa, as in the setting above. With $|X|\ge2$ and that separation, $\mathcal{S}$ is nonempty, so $\epsilon_N$, $\Delta_N$ and $\Omega_N$ are a minimum and maxima over nonempty finite sets.
 

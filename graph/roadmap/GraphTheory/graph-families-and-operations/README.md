@@ -2,6 +2,10 @@
 
 Graph products, line graphs and other constructions, together with special families such as expanders and the hypercubic lattice.
 
+Mathematics Subject Classification (MSC2020): 05C75, 05C76.
+
+- [Forbidden induced subgraphs and decompositions of hereditary graph classes: core results](forbidden-induced-subgraphs-core-results.md)
+- [Cartesian and strong factorisations and recognition of line graphs: core results](cartesian-and-strong-factorisations-core-results.md)
 - [Tree metrics and the four-point condition](tree-metrics-and-the-four-point-condition/README.md)
 - [Unit ball graphs](unit-ball-graphs/README.md)
 - [Bipartite graphs](bipartite-graphs/README.md)
@@ -13,8 +17,12 @@ Graph products, line graphs and other constructions, together with special famil
 - [Simplex graphs](simplex-graphs/README.md)
 - [Graphs that are line graphs](is-line-graph.md)
 - [Lexicographic product of graphs](lex-product.md)
+- [Krausz's characterisation of finite line graphs](krausz-line-graphs.md)
+- [Weichsel's theorem on connected components of a tensor product of graphs](weichsel-tensor-product.md)
+- [The chromatic number of a Cartesian product of two graphs](chromatic-number-cartesian-product.md)
 - [Median graph](median-graph.md)
 - [Logical structure of graph classes](logical-structure-of-graph-classes/README.md)
+- [Open conjectures](open-conjectures/README.md)
 - [Clique trees of chordal graphs](chordal-clique-tree/README.md)
 - [Cographs and twin decompositions](cograph-decomposition/README.md)
 - [Unions of comparability graphs](comparability-union/README.md)
@@ -25,4 +33,5 @@ Graph products, line graphs and other constructions, together with special famil
 - [Threshold graphs](threshold-graph/README.md)
 - [Transitive orientations of comparability graphs](transitive-orientation/README.md)
 - [Complete multipartite graphs](complete-multipartite-graphs/README.md)
+- [Interval graphs, boxicity and planar contact models](interval-graphs-and-contact-models/README.md)
 - [Cycle graphs on a finite cyclic vertex set](cycle-graphs-on-a-finite-cyclic-vertex-set/README.md)

@@ -12,4 +12,4 @@ Fullness would lift f at once. Here different pieces of a cover can carry differ
 
 ## In Mathlib
 
-- [The companion local faithfulness condition tests equality after a covering refinement — `CategoryTheory.Functor.IsLocallyFaithful`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/LocallyFullyFaithful.lean#L92 "CategoryTheory.Functor.IsLocallyFaithful")
+- [The companion local faithfulness condition tests equality after a covering refinement — `CategoryTheory.Functor.IsLocallyFaithful`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/LocallyFullyFaithful.lean#L92 "CategoryTheory.Functor.IsLocallyFaithful")

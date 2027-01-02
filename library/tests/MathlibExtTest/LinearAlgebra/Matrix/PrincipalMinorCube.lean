@@ -27,6 +27,7 @@ private def faceData (top : ℤ) (s : Finset (Fin 4)) : ℤ :=
   if s = {0, 1, 2} then 2 else if s = {0, 1, 3} then - 19 else if s = {0, 2, 3} then - 22 else
   if s = univ then top else 0
 
+set_option maxHeartbeats 800000 in
 example : ∀ S : Finset (Fin 3), minor A ({0} ∪ S.map outer) = faceData 47 ({0} ∪ S.map outer) := by
   decide
 

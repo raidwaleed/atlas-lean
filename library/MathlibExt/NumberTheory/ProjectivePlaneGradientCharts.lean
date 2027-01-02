@@ -138,7 +138,7 @@ Curves*](https://www.jmilne.org/math/Books/EC2.pdf), second edition, I, Exercise
 13. The coordinate-change formula is derived here.
 -/
 public theorem projective_plane_gradient_tangent_in_every_chart {n : ℕ}
-    (f : MvPolynomial (Fin 3) K) (hf : f.IsHomogeneous n) (_pos : 0 < n) (x : Fin 3 → K)
+    (f : MvPolynomial (Fin 3) K) (hf : f.IsHomogeneous n) (x : Fin 3 → K)
     (_hx : x ≠ 0) (on : eval x f = 0) :
     let g {m : ℕ} (F : MvPolynomial (Fin m) K) (z : Fin m → K) (i : Fin m) :=
       eval z (pderiv i F)

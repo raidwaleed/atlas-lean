@@ -1,22 +1,22 @@
 # Minimally adequate teacher for a regular language
 
-Fix a known finite alphabet $\Sigma$. The target is an unknown regular language
+Fix a known finite alphabet $\Sigma$. The target is an unknown [regular language](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/regular-languages.md)
 $U\subseteq\Sigma^*$, where $\Sigma^*$ denotes the finite words over $\Sigma$.
-A teacher for $U$ is *minimally adequate* if it answers both kinds of query as follows:
+A *minimally adequate teacher* for $U$ consists of two functions, one for each kind of query:
+each query has one fixed answer.
 
 - For a **membership query** on a word $w\in\Sigma^*$, the answer is yes if $w\in U$ and no otherwise.
-- For an **equivalence query** describing a regular language $V$ over $\Sigma$, the answer is
-  yes if $V=U$. Otherwise the teacher returns any word belonging to exactly one of $U$ and $V$.
-  Such a word is a *counterexample*.
+- For an **equivalence query** on a regular language $V$ over $\Sigma$, the answer is
+  yes if $V=U$. Otherwise it is a word belonging to exactly one of $U$ and $V$.
+  Any such word is allowed; it is a *counterexample*.
 
-In the automaton presentation of an equivalence query, the description is a deterministic
-finite automaton $M$ over $\Sigma$, and $V$ is its accepted language $L(M)$.
+## Remarks
 
-## Depends on
+One can also impose the reply rule separately on each call, without requiring the same counterexample on repeated queries. For example, over $\{a\}$ with $U=\varnothing$, a teacher may answer successive proposals of $V=\{a,aa\}$ alternately with $a$ and $aa$. Both words distinguish the languages. The two functions above describe the special case in which replies are fixed. This is not part of the formal statement.
 
-- [Deterministic automata on words](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa.md)
-- [Language of a deterministic automaton](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa-accepts.md)
-- [Regular languages](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/regular-languages.md)
+An equivalence query can be presented by a
+[deterministic automaton](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa.md) $M$ over $\Sigma$ with finitely many states;
+then $V$ is its [accepted language](../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/dfa-accepts.md) $L(M)$. This is not part of the formal statement.
 
 ## Sources
 

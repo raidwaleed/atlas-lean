@@ -12,7 +12,7 @@ import CSLibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphsSatDecPolyM
 import CSLibExt.Computability.Complexity.DenseToBinary
 
 /-!
-# Tests for SAT to HAMILTONIAN CIRCUIT on chordal graphs
+# Tests for SAT to HAMILTONIAN CIRCUIT on chordal and split graphs
 
 As in the test of `PartitionIntoHamiltonianSubgraphsUndirectedBounded`, use a single
 polynomial-time map for all the cases. The empty conjunction exercises the one-vertex
@@ -32,6 +32,21 @@ example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
   refine ⟨f, hf, ?_, ?_, ?_, fun x hx => (h x).symm.trans (satDec_of_decodeCNF_eq_none hx)⟩
   · rw [← h, satDec_encodeCNF]
     exact ⟨fun _ => false, by simp⟩
+  · rw [← h, satDec_encodeCNF]
+    exact ⟨fun _ => false, by simp⟩
+  · rw [← h, Bool.eq_false_iff, ne_eq, satDec_encodeCNF]
+    simp [CNFSat]
+
+open MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphs
+
+/-- The split-graph reduction distinguishes the empty conjunction from an empty clause and
+rejects the image of every malformed SAT string. -/
+example : ∃ f : List Bool → List Bool, Cslib.Complexity.IsPolyTime f ∧
+    hamiltonianCircuitSplitGraphsDec (f (encodeCNF [])) = true ∧
+    hamiltonianCircuitSplitGraphsDec (f (encodeCNF [[]])) = false ∧
+    ∀ x, decodeCNF x = none → hamiltonianCircuitSplitGraphsDec (f x) = false := by
+  obtain ⟨f, hf, h⟩ := satDec_polyManyOneRed_hamiltonianCircuitSplitGraphs
+  refine ⟨f, hf, ?_, ?_, fun x hx => (h x).symm.trans (satDec_of_decodeCNF_eq_none hx)⟩
   · rw [← h, satDec_encodeCNF]
     exact ⟨fun _ => false, by simp⟩
   · rw [← h, Bool.eq_false_iff, ne_eq, satDec_encodeCNF]

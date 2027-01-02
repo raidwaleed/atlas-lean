@@ -2,6 +2,10 @@
 
 This chapter develops unstable-to-stable homotopy and Serre's finiteness theorem for spheres: suspension, Serre fibration long exact sequences, the complex Hopf fibration, Blakers–Massey excision, Freudenthal suspension and sharpness, Eilenberg–MacLane cohomology operations, and Serre mod-class theory.
 
+Mathematics Subject Classification (MSC2020): 55Q10.
+
+- [Stable homotopy groups: core results](stable-homotopy-groups-core-results.md)
+
 ## Pages
 
 - [Suspension homomorphism on homotopy groups](suspension-homomorphism.md)

@@ -29,10 +29,12 @@
 - [Site likelihood under a discrete mixture of rates](discrete-rate-column-likelihood.md)
 - [Alignment likelihood with independent rate categories at the sites](independent-rate-categories.md)
 
-- [Rational pruning bounds for Jukes–Cantor site likelihoods](rational-jukes-cantor-pruning-bounds.md)
+- [Pruning is monotone for arbitrary nonnegative transition weights](pruning-is-monotone-for-arbitrary-nonnegative-transition-weights.md)
+- [Strict rational site likelihood bounds for positive Jukes–Cantor lengths](strict-rational-site-likelihood-bounds-for-positive-jukescantor-lengths.md)
 - [Rounded log-likelihood enclosure from site intervals](rounded-log-likelihood-from-site-intervals.md)
 - [Likelihood comparison by disjoint log-likelihood intervals](disjoint-log-likelihood-intervals.md)
 - [A certified four-site Jukes–Cantor comparison](four-site-jukes-cantor-comparison.md)
+- [Rounded site terms for four equality patterns](rounded-site-terms-for-four-equality-patterns.md)
 - [Certified likelihood comparison for a three-taxon Jukes–Cantor example](certified-likelihood-comparison-for-a-3-taxon-ju.md)
 
 ## Column likelihoods on a phylogenetic tree with branch lengths

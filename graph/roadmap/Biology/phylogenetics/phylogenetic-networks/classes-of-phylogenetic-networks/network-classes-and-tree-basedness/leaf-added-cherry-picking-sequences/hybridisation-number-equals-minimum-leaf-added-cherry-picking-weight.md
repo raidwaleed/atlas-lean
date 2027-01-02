@@ -12,6 +12,10 @@ is a **cherry-picking sequence** for $\mathcal{P}$ if picking the pairs in order
 
 $$h(\mathcal{P}) = s_+(\mathcal{P}).$$
 
+## Proof sketch
+
+After omitting picks that change no tree, reading a cherry-picking sequence backwards builds a network: the last element is the root leaf, and each pair $(x_i,y_i)$ either inserts $x_i$ as a sibling of $y_i$ (first occurrence of $x_i$ in the reversed order) or adds an edge from a subdivision of the pendant edge of $y_i$ to a new or existing reticulation immediately above $x_i$. The condition $x_i \notin \{y_{i+1},\dots,y_s\}$ (condition (P) in the source) guarantees the result is tree-child, every tree of $\mathcal{P}$ is displayed because each step undoes a cherry pick, and the resulting network has hybridisation number $h(N) \le s + 1 - |X| = w(\sigma)$ (Lemma 3.1); the weight bounds $h(N) = \sum_v (d^-(v) - 1)$, not the number of reticulation edges. Conversely, a tree-child network displaying $\mathcal{P}$ always has a cherry or reticulated cherry whose reduction yields such a sequence. In a minimum network with reticulation stacks contracted, hanging an auxiliary leaf from a subdivision of one outgoing edge per parent having only reticulation children makes the network tree-child without changing its hybridisation number, and at most $h(\mathcal P)\le h_{\mathrm{tc}}(\mathcal{P})$ such leaves are needed, since each such parent accounts for at least two incoming reticulation edges. For two binary trees $h(\mathcal{P})$ equals the size of a maximum acyclic agreement forest minus one, whereas the leaf-added sequences give a different characterisation for any number of (non-binary) trees.
+
 ## Remarks
 
 The source's claims beyond the statement above. Its other results on these trees are stated on pages of their own:

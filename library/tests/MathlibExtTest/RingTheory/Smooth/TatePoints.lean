@@ -48,8 +48,8 @@ example (p : ℕ) [Fact p.Prime] :
     tendsto_pow_atTop_nhds_zero_of_norm_lt_one (by
       rw [Prod.norm_def, max_self]
       exact Padic.norm_p_lt_one)
-  have hε : RingHom.ker (aeval 0 : MvPolynomial Unit ℚ →ₐ[ℚ] ℚ) ≠ ⊥ := fun h ↦ by
-    have : (X () : MvPolynomial Unit ℚ) ∈ RingHom.ker (aeval 0 : MvPolynomial Unit ℚ →ₐ[ℚ] ℚ) :=
+  have hε : RingHom.ker (RingHomClass.toRingHom (aeval 0 : MvPolynomial Unit ℚ →ₐ[ℚ] ℚ)) ≠ ⊥ := fun h ↦ by
+    have : (X () : MvPolynomial Unit ℚ) ∈ RingHom.ker (RingHomClass.toRingHom (aeval 0 : MvPolynomial Unit ℚ →ₐ[ℚ] ℚ)) :=
       aeval_X _ _
     rw [h, Ideal.mem_bot] at this
     exact X_ne_zero () this

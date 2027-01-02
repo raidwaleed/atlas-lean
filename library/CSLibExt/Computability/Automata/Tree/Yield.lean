@@ -47,10 +47,9 @@ is `0`. Every other node is a leaf that carries a terminal. Terminals of grammar
 
 ## References
 
-* Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
-  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (2008),
-  Theorem 2.4.3 (derivation trees and yields of context-free word grammars),
-  <https://inria.hal.science/hal-03367725> (not read; unverified).
+* [Hubert Comon, Max Dauchet, Rémi Gilleron, Florent Jacquemard, Denis Lugiez, Christof Löding,
+  Sophie Tison and Marc Tommasi, *Tree Automata Techniques and Applications* (Theorem 2.4.3,
+  derivation trees and yields of context-free word grammars)][comon2008tree] (not read; unverified)
 -/
 
 @[expose] public section
@@ -209,10 +208,10 @@ recognizable set of ground terms over a finite ranked alphabet, and give each co
 alphabet a letter or no letter. Then the set of the yields of the terms in `K` is a context-free
 language.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 2.4.3,
-<https://inria.hal.science/hal-03367725> (not read; unverified). Constants without a letter are
-the convention chosen here for the empty word. -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 2.4.3)][comon2008tree]
+(not read; unverified). Constants without a letter are the convention chosen here for the empty
+word. -/
 theorem IsRecognizable.isContextFree_treeYield {K : Set (L.Term Empty)} (hK : IsRecognizable K)
     (letter : L.Functions 0 → Option T) :
     _root_.Language.IsContextFree (treeYield letter '' K : Set (List T)) := by
@@ -387,9 +386,9 @@ theorem treeYield_image_isDerivationTree (A : g.NT) :
 /-- **Derivation trees yield the language of the grammar.** For a context-free grammar, the set of
 the yields of its derivation trees is its language.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 2.4.3,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 2.4.3)][comon2008tree]
+(not read; unverified). -/
 theorem treeYield_image_derivationTrees (g : ContextFreeGrammar T) :
     treeYield (derivationLetter g) '' derivationTrees g = g.language :=
   treeYield_image_isDerivationTree g.initial
@@ -399,9 +398,9 @@ its derivation trees is recognizable over the finite ranked alphabet of their no
 uses an automaton whose states are the initial nonterminal and the symbols that occur in
 productions.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 2.4.3,
-<https://inria.hal.science/hal-03367725> (not read; unverified). -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 2.4.3)][comon2008tree]
+(not read; unverified). -/
 theorem BottomUpTreeAutomaton.isRecognizable_derivationTrees (g : ContextFreeGrammar T) :
     IsRecognizable (derivationTrees g) := by
   let occ : Set (_root_.Symbol T g.NT) :=
@@ -453,10 +452,10 @@ context-free if and only if there are a finite ranked alphabet, an assignment th
 its constants a letter or no letter, and a recognizable set of ground terms over it whose yields
 are exactly the words of the language.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 2.4.3,
-<https://inria.hal.science/hal-03367725> (not read; unverified). Constants without a letter are
-the convention chosen here for the empty word. -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 2.4.3)][comon2008tree]
+(not read; unverified). Constants without a letter are the convention chosen here for the empty
+word. -/
 theorem isContextFree_iff_exists_treeYield (W : _root_.Language T) :
     W.IsContextFree ↔
       ∃ (L : FirstOrder.Language.{0, 0}) (_ : Finite (Symbol L))
@@ -498,10 +497,10 @@ into the alphabet is used to compare them; the renaming need not be injective. T
 `K = {f(a), g(a)}`: every derivation tree whose root has one child has the initial nonterminal and
 the number `1` as its root label, which cannot be renamed both `f` and `g`.
 
-Source: H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
-M. Tommasi, *Tree Automata Techniques and Applications* (2008), Theorem 2.4.3,
-<https://inria.hal.science/hal-03367725> (not read; unverified). The comparison up to a renaming of
-the labels and the set `K` are chosen here. -/
+Source: [H. Comon, M. Dauchet, R. Gilleron, F. Jacquemard, D. Lugiez, C. Löding, S. Tison and
+M. Tommasi, *Tree Automata Techniques and Applications* (Theorem 2.4.3)][comon2008tree]
+(not read; unverified). The comparison up to a renaming of the labels and the set `K` are chosen
+here. -/
 theorem exists_isRecognizable_forall_derivationTrees_ne :
     ∃ (L : FirstOrder.Language.{0, 0}) (_ : Finite (Symbol L)) (K : Set (L.Term Empty)),
       BottomUpTreeAutomaton.IsRecognizable K ∧

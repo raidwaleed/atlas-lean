@@ -168,54 +168,6 @@ private def openNormalInflatedOneCocycle
   (openNormalQuotientInvariantsIncl X H).hom
     (z (openNormalQuotientProj H g))
 
-omit [IsTopologicalGroup G] in
-private theorem openNormalInflatedOneCocycle_cocycle
-    (X : TopRep k G) (H : OpenNormalSubgroup G)
-    (z : groupCohomology.cocycles₁
-      (openNormalQuotientInvariantsRep X H)) (g h : G) :
-    openNormalInflatedOneCocycle X H z (g * h) =
-      X.ρ g (openNormalInflatedOneCocycle X H z h) +
-        openNormalInflatedOneCocycle X H z g := by
-  let A := openNormalQuotientInvariantsRep X H
-  let q := openNormalQuotientProj H
-  change (z (q (g * h))).1 = X.ρ g (z (q h)).1 + (z (q g)).1
-  rw [map_mul]
-  have hz := (groupCohomology.mem_cocycles₁_iff z).1 z.2 (q g) (q h)
-  exact congrArg Subtype.val hz
-
-private theorem openNormalInflatedOneCocycle_continuous
-    (X : TopRep k G) (H : OpenNormalSubgroup G)
-    (z : groupCohomology.cocycles₁
-      (openNormalQuotientInvariantsRep X H)) :
-    Continuous (fun p : G × G =>
-      X.ρ p.1
-        (openNormalInflatedOneCocycle X H z (p.1⁻¹ * p.2))) := by
-  let Q := G ⧸ H.toSubgroup
-  let A := openNormalQuotientInvariantsTopRep X H
-  let i := openNormalQuotientInvariantsIncl X H
-  let q := openNormalQuotientProj H
-  let _ : DiscreteTopology Q :=
-    QuotientGroup.discreteTopology H.toOpenSubgroup.isOpen
-  have hfinite : Continuous (fun p : Q × Q =>
-      i.hom (A.ρ p.1 (z (p.1⁻¹ * p.2)))) := by
-    exact i.hom.continuous.comp continuous_of_discreteTopology
-  have hquot : Continuous (fun p : G × G => (q p.1, q p.2)) :=
-    (q.continuous_toFun.comp continuous_fst).prodMk
-      (q.continuous_toFun.comp continuous_snd)
-  have heq : (fun p : G × G =>
-      X.ρ p.1
-        (openNormalInflatedOneCocycle X H z (p.1⁻¹ * p.2))) =
-      (fun p : Q × Q => i.hom (A.ρ p.1 (z (p.1⁻¹ * p.2)))) ∘
-        (fun p : G × G => (q p.1, q p.2)) := by
-    funext p
-    change X.ρ p.1 (i.hom (z (q (p.1⁻¹ * p.2)))) =
-      i.hom (A.ρ (q p.1) (z ((q p.1)⁻¹ * q p.2)))
-    rw [map_mul, map_inv]
-    exact (TopRep.hom_comm_apply i p.1
-      (z ((q p.1)⁻¹ * q p.2))).symm
-  rw [heq]
-  exact hfinite.comp hquot
-
 set_option backward.isDefEq.respectTransparency false in
 private theorem openNormalMappedCycle_inhomogeneous
     (X : TopRep k G) (H : OpenNormalSubgroup G)
@@ -273,35 +225,6 @@ private theorem openNormalMappedCycle_inhomogeneous
   rw [hv]
   rfl
 
-private theorem openNormalMappedCycle_eq_oneCocycleMor
-    (X : TopRep k G) (H : OpenNormalSubgroup G)
-    (z : groupCohomology.cocycles₁
-      (openNormalQuotientInvariantsRep X H)) :
-    ContinuousCohomology.cocyclesMap
-        (openNormalQuotientProj H)
-        (openNormalQuotientInvariantsIncl X H) 1
-        (groupCohomology.homogenizeCycles
-          (openNormalQuotientInvariantsRep X H) 1
-          ((groupCohomology.isoCocycles₁
-            (openNormalQuotientInvariantsRep X H)).inv z)) =
-      ContinuousCohomology.oneCocycleMor X
-        (openNormalInflatedOneCocycle X H z)
-        (openNormalInflatedOneCocycle_cocycle X H z)
-        (openNormalInflatedOneCocycle_continuous X H z)
-        (ULift.up (1 : k)) := by
-  let targetCycle := ContinuousCohomology.cocyclesMap
-    (openNormalQuotientProj H)
-    (openNormalQuotientInvariantsIncl X H) 1
-    (groupCohomology.homogenizeCycles
-      (openNormalQuotientInvariantsRep X H) 1
-      ((groupCohomology.isoCocycles₁
-        (openNormalQuotientInvariantsRep X H)).inv z))
-  exact (ContinuousCohomology.oneCocycleMor_apply_one_eq_of_eq_inhomogeneousOneCocycle
-    X targetCycle (openNormalInflatedOneCocycle X H z)
-    (openNormalInflatedOneCocycle_cocycle X H z)
-    (openNormalInflatedOneCocycle_continuous X H z)
-    (fun g => (openNormalMappedCycle_inhomogeneous X H z g).symm)).symm
-
 /-- Degree-one inflation from an open normal quotient is injective.
 
 The proof is genuinely degree one.  A zero inflated class yields an explicit
@@ -316,20 +239,26 @@ theorem openNormalH1Inflation_injective
     intro x hx
     induction x using groupCohomology.H1_induction_on with
     | h z =>
-        let c := openNormalInflatedOneCocycle X H z
-        let hc := openNormalInflatedOneCocycle_cocycle X H z
-        let hcont := openNormalInflatedOneCocycle_continuous X H z
-        have hclass : ContinuousCohomology.oneCohomClassMor X c hc hcont
-            (ULift.up (1 : k)) = 0 := by
-          change ContinuousCohomology.π X 1
-              (ContinuousCohomology.oneCocycleMor X c hc hcont
-                (ULift.up (1 : k))) = 0
-          rw [← openNormalMappedCycle_eq_oneCocycleMor X H z]
-          rw [← openNormalH1Inflation_π X H z]
-          exact hx
-        obtain ⟨a, ha⟩ :=
-          ContinuousCohomology.exists_coefficient_of_oneCohomClassMor_apply_one_eq_zero
-            X c hc hcont hclass
+        let A := openNormalQuotientInvariantsRep X H
+        let y := cocyclesMap (openNormalQuotientProj H) (openNormalQuotientInvariantsIncl X H) 1
+          (groupCohomology.homogenizeCycles A 1 ((groupCohomology.isoCocycles₁ A).inv z))
+        let c := inhomogeneousOneCocycle X y
+        have hc : ∀ g h, c (g * h) = X.ρ g (c h) + c g := inhomogeneousOneCocycle_cocycle X y
+        have hcont : Continuous (fun p : G × G => X.ρ p.1 (c (p.1⁻¹ * p.2))) := by
+          have h : Continuous c := inhomogeneousOneCocycle_continuous X y
+          refine ((h.comp continuous_snd).sub (h.comp continuous_fst)).congr ?_
+          intro p
+          change c p.2 - c p.1 = _
+          rw [sub_eq_iff_eq_add, ← hc, mul_inv_cancel_left]
+        have hclass : oneCohomClassMor X c hc hcont (ULift.up (1 : k)) = 0 := by
+          change π X 1 (oneCocycleMor X c hc hcont (ULift.up (1 : k))) = 0
+          rw [oneCocycleMor_apply_one_eq_of_eq_inhomogeneousOneCocycle X y c hc hcont
+            (fun _ => rfl)]
+          exact (openNormalH1Inflation_π X H z).symm.trans hx
+        obtain ⟨a, hboundary⟩ :=
+          exists_coefficient_of_oneCohomClassMor_apply_one_eq_zero X c hc hcont hclass
+        have ha (g : G) : openNormalInflatedOneCocycle X H z g = X.ρ g a - a :=
+          (openNormalMappedCycle_inhomogeneous X H z g).symm.trans (hboundary g)
         have ha_fixed : ∀ h : H.toSubgroup, X.ρ h a = a := by
           intro h
           apply sub_eq_zero.mp

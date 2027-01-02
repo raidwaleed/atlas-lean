@@ -135,7 +135,7 @@ private theorem exists_algEquiv_comp_eq {M : Type*} [Field M] [Algebra K M]
   haveI : IsScalarTower K M Ω :=
     IsScalarTower.of_algebraMap_eq fun x => (σ.commutes x).symm
   haveI : Algebra.IsAlgebraic M Ω := Algebra.IsAlgebraic.tower_top (K := K) M
-  obtain ⟨φ, hφ⟩ := IsAlgClosed.surjective_restrictDomain_of_isAlgebraic
+  obtain ⟨φ, hφ⟩ := IsAlgClosed.surjective_domRestrict_of_isAlgebraic
     (K := K) (L := M) (M := Ω) (E := Ω) τ
   haveI : IsAlgClosure K Ω := ⟨inferInstance, inferInstance⟩
   refine ⟨AlgEquiv.ofBijective φ (AlgHom.normal_bijective K Ω Ω φ),
@@ -208,16 +208,16 @@ private theorem exists_algHom_realizing_equivariant_pointsMap_pi_fields
 
   let ψfac : ∀ j, L (ix j) →ₐ[K] M j := fun j => homOfRangeLe (base j) (β j) (hrange j)
   have hψfac : ∀ j, (base j).comp (ψfac j) = β j := fun j => comp_homOfRangeLe _ _ _
-  refine ⟨Pi.algHom K M (fun j => (ψfac j).comp (Pi.evalAlgHom K L (ix j))), fun χ => ?_⟩
+  refine ⟨AlgHom.pi (fun j => (ψfac j).comp (Pi.evalAlgHom K L (ix j))), fun χ => ?_⟩
 
   obtain ⟨j, χ₀, hχ⟩ := exists_factor_algHom χ
   obtain ⟨γ, hγ⟩ := exists_algEquiv_comp_eq (base j) χ₀
   have heval : (Pi.evalAlgHom K M j).comp
-      (Pi.algHom K M fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
+      (AlgHom.pi fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
       = (ψfac j).comp (Pi.evalAlgHom K L (ix j)) :=
     AlgHom.ext fun _ => rfl
   have hcomp : χ.comp
-      (Pi.algHom K M fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
+      (AlgHom.pi fun j' => (ψfac j').comp (Pi.evalAlgHom K L (ix j')))
       = γ.toAlgHom.comp ((β j).comp (Pi.evalAlgHom K L (ix j))) := by
     rw [hχ, AlgHom.comp_assoc, heval, ← hγ,
       AlgHom.comp_assoc γ.toAlgHom (base j) ((ψfac j).comp (Pi.evalAlgHom K L (ix j))),

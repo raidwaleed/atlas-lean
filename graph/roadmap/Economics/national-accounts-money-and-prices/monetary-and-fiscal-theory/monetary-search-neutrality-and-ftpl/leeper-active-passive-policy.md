@@ -1,6 +1,6 @@
 # Leeper active and passive policy regimes
 
-In a linear model with an interest-rate rule and a tax rule responding to debt, one active and one passive policy give a unique bounded equilibrium; two passive policies give indeterminacy, and two active ones give no bounded equilibrium unless initial debt and the shocks satisfy a fiscal compatibility condition.
+In a linear model with an interest-rate rule and a tax rule responding to debt, one active and one passive policy give a unique bounded equilibrium, and only such a pair does so for all initial debts and shocks; two passive policies give indeterminacy, and two active ones give no bounded equilibrium unless initial debt and the shocks satisfy a fiscal compatibility condition.
 
 **Setting.** Discount factor $\beta\in(0,1)$; inflation $\pi_t$ is non-predetermined and real debt $b_{t-1}$ is predetermined. Linearizing the Fisher relation under the rule $R_t=\alpha\pi_t+\theta_t$ and the budget under the tax rule $\tau_t=\gamma b_{t-1}+\psi_t$ gives
 
@@ -15,6 +15,8 @@ with $c\neq0$ and bounded i.i.d. shocks $\theta_t,e_t$. Monetary policy is *acti
 1. active monetary with passive fiscal, or passive monetary with active fiscal, gives a unique bounded equilibrium;
 2. both passive gives a continuum of bounded equilibria;
 3. With both policies active, the monetary equation fixes a unique bounded inflation path. A bounded equilibrium exists only if the initial debt and the shocks satisfy the resulting forward fiscal solvency condition; absent that compatibility (generically), there is no bounded equilibrium.
+
+So, apart from the boundary cases, there is a unique bounded equilibrium for every initial debt and all admissible shocks exactly when one policy is active and the other passive. When both are active, at most one initial debt admits a bounded equilibrium for given shocks: inflation is the same for all initial debts, so the difference of two debt paths grows like $|\beta^{-1}-\gamma|^t$. For this debt the bounded equilibrium is unique.
 
 ## Expansion
 

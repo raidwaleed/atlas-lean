@@ -21,6 +21,13 @@ sheaf, in Mathlib's convention for the class of a short exact sequence
    $\varphi(p \cdot m) = \varphi(p) \cdot \alpha(m)$, the image of $[P]$ under the map
    $\operatorname{Ext}^1(R, M) \to \operatorname{Ext}^1(R, M')$ induced by $\alpha$ is $[P']$.
 
+## Remarks
+
+The statement uses:
+
+- Torsors under a sheaf of modules, for morphisms of
+  torsors and the twist
+
 ## Sources
 
 - The Stacks Project, <https://stacks.math.columbia.edu>, at commit

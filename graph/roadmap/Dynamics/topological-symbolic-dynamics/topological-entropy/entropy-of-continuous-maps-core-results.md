@@ -1,6 +1,6 @@
 # Entropy of continuous maps: core results
 
-Topological entropy as an invariant of a continuous self-map of a space: definitions by open covers and by separated sets on noncompact metric spaces, behaviour under products, factors and hyperspaces, and maps forced to have zero entropy.
+Topological entropy of a continuous self-map: an invariant of conjugacy on compact spaces by open covers, and an extension by separated sets that depends on the metric on noncompact spaces. Behaviour under products, factors and hyperspaces, and maps forced to have zero entropy.
 
 Mathematics Subject Classification (MSC2020): 54C70.
 
@@ -23,7 +23,7 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Circle homeomorphisms and continuous monotone self-maps of a compact interval have zero topological entropy
 6. Infinite entropy on the Vietoris hyperspace of nonempty closed sets induced by a positive-entropy map of a compact metric space
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Bowen's inequality for the entropy of an extension in terms of the entropy of fibres (37B40)
 

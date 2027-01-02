@@ -13,4 +13,4 @@ Narrow-sense heritability estimated from unrelated individuals of a recently adm
 - [Ancestry Variance Ratio](ancestry-variance-ratio.md)
 - [Plugin Heritability](plugin-heritability.md)
 - [Heritability explained by local ancestry in a two-way admixed population](local-ancestry-heritability-identity.md)
-- [Causal-variant $F_{ST}$ as a heritability-weighted average over variant classes](causal-weighted-fst-across-variant-classes.md)
+- [Causal-variant $F_{ST}$ split over variant classes](causal-weighted-fst-across-variant-classes.md)

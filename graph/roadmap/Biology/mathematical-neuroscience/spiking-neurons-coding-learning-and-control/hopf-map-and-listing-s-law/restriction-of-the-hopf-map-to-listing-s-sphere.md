@@ -13,7 +13,7 @@ the gaze direction after rotation $a$. *Listing's sphere* is the great 2-sphere 
 3. more generally, let $\gamma$ be the geodesic (great circle) of Listing's sphere $S_L^2$ through two distinct points of $S_L^+$, let $p \in S_L^1$ be its first point on the equator and $m$ its point of maximal latitude, and write it canonically as $\gamma(t) = \cos t\,p + \sin t\,m = e^{tv}p$ with $v = m\bar p \in S_E^2$; then $\chi(e^{tv}p) = R_v^{2t}(-i)$, so $\chi$ maps $\gamma$ onto the circle obtained by rotating $-i$ about the axis $v$;
 4. the restriction $\chi : S_L^+ \to S_E^2 \setminus \{-i\}$ is a diffeomorphism.
 
-## Expansion
+## Proof sketch
 
 For a unit imaginary quaternion $p$ the one-parameter subgroup $e^{tp}$ acts on imaginary quaternions as rotation about $p$ by angle $2t$, so $\chi(e^{tp}) = R_p^{2t} i$. When $p \perp i$, rotating $i$ about $p$ traces the great circle through $i$ and $p\,i$, giving the formula in (2); at $t = \pi/2$, $e^{tp} = p$ and $p\,i\,\bar p = -p\,i\,p = i\,p\,p = -i$, since $p$ and $i$ anticommute and $p^2 = -1$. Thus the whole equator collapses to $-i$ and both poles go to $i$, while the open hemisphere $0 \le t < \pi/2$ covers every other gaze direction exactly once. Statement (4) is the geometric content of Donders' and Listing's laws: for every gaze direction other than straight backward there is exactly one admissible eye orientation, the one reached from the primary position by a single rotation about an axis in Listing's plane. The paper uses this to describe microsaccades and drifts as curves on $S_L^+$ and their images under $\chi$.
 

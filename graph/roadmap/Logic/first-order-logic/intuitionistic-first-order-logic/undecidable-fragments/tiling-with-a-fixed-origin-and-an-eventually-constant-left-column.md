@@ -30,14 +30,6 @@ where $\mathbb{N}^+ = \{1, 2, \dots\}$.
 
 The tiling problem with a fixed origin and an eventually constant left column is the following decision problem: given $T = \{t_0, t_1, \dots, t_n\}$, does there exist a $T$-tiling satisfying (T1), (T2), (T3) and (T4).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Section 3 and Section 7 of arXiv:2505.00531v2.

@@ -14,7 +14,10 @@ For each client the welfare is $\pi_j$ minus the minimum capped connection cost,
 
 ## Proof depends on
 
-- [Basic utility games are exact potential games with price of stability 1](basic-utility-games-are-exact-potential-games-with-price-of-stability-1.md)
+- [Social value as an exact potential of a basic utility game](basic-utility-games-are-exact-potential-games-with-price-of-stability-1.md)
+- [Finite improvement property of basic utility games](finite-improvement-property-of-basic-utility-games.md)
+- [Profiles of greatest social value in a basic utility game are pure Nash equilibria](profiles-of-greatest-social-value-in-a-basic-utility-game-are-pure-nash-equilibria.md)
+- [Pure Nash equilibrium of greatest social value in a basic utility game](pure-nash-equilibrium-of-greatest-social-value-in-a-basic-utility-game.md)
 - [Price of anarchy at most 2 for monotone valid utility games](price-of-anarchy-at-most-2-for-monotone-valid-utility-games.md)
 
 ## Sources

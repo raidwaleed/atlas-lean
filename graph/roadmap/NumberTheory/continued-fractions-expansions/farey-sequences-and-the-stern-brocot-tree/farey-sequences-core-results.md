@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Recurrence computing the next term in the Farey sequence of order $n$ from two consecutive terms
-2. Ford circles at distinct reduced fractions have disjoint interiors and are tangent exactly when the absolute cross-determinant is one
-3. Asymptotic number $3n^2/\pi^2$ of the fractions in the Farey sequence of order $n$
-4. Every positive rational appears exactly once in the Stern–Brocot tree
-5. Minkowski's question mark function, continuous, strictly increasing and singular
-6. Hall's theorem on the moments of the gaps in a Farey sequence
+- Recurrence computing the next term in the Farey sequence of order $n$ from two consecutive terms: [Next Farey term](next-term.md)
+- Ford circles at distinct reduced fractions have disjoint interiors and are tangent exactly when the absolute cross-determinant is one: [Ford circles](ford-circles.md)
+- Asymptotic number $3n^2/\pi^2$ of the fractions in the Farey sequence of order $n$: [Asymptotic number of Farey fractions](asymptotic-number-of-farey-fractions.md)
+- Minkowski's question mark function, continuous, strictly increasing and singular: [Minkowski's question mark function](minkowski-question-mark-function.md), on the interval from $0$ to $1$
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Every positive rational appears exactly once in the Stern–Brocot tree; a part, a special case or a related result is on [Stern–Brocot tree: labels, order and paths](../part-01/mallows-representation-of-irrational-numbers/stern-brocot-tree-label-unique-order-pat.md)
+2. Hall's theorem on the moments of the gaps in a Farey sequence
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

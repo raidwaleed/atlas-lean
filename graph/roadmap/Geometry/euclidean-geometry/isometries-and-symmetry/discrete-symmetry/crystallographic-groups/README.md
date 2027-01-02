@@ -2,6 +2,9 @@
 
 Begin with crystallographic actions, translation lattices and point groups. The subsequent articles cover affine rigidity, lattice estimates, extensions and the classification of wallpaper and space groups.
 
+Mathematics Subject Classification (MSC2020): 20H15.
+
+- [Crystallographic and other geometric groups: core results](crystallographic-and-other-core-results.md)
 - [Is Crystallographic](is-crystallographic.md)
 - [Translation Subgroup](translation-subgroup.md)
 - [Translation Lattice](translation-lattice.md)

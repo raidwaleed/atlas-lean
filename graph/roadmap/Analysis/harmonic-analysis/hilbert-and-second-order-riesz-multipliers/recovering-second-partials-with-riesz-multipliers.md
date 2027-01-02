@@ -34,4 +34,4 @@ Attach the square-integrable derivative criterion preceding Definition 11.38, p.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §11.9, Example 11.44, p. 316](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=30), states the Riesz symbol, its bound and recovery identity. For its $L^2$ derivative interpretation see [the paragraph before Definition 11.38, p. 313, and Example 11.39, p. 314](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=27); Proposition 11.25(b), (11.20), pp. 301–302, gives the derivative rule on Schwartz tests.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §11.9, Example 11.44, p. 316, states the Riesz symbol, its bound and recovery identity. For its $L^2$ derivative interpretation see the paragraph before Definition 11.38, p. 313, and Example 11.39, p. 314; Proposition 11.25(b), (11.20), pp. 301–302, gives the derivative rule on Schwartz tests.

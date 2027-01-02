@@ -12,7 +12,8 @@ on the triangle $R=\{s,a\ge0,\ s+a\le1\}$. The edge $L=\{s+a=1\}$ of $R$ consist
 
 ## Remarks
 
-**The source’s claims beyond the statement above.** Without decay there is a second, die-out threshold $\kappa^*$ with slow extinction along a line of equilibria. Without decay, any mixture of susceptible and aware individuals with no infection is an equilibrium. The disease-free set is therefore a line, and the stability of each of its points depends on the fraction of aware individuals through the condition $\beta s+\beta_a a<\delta$ (Juher, Kiss and Saldaña, Sections 2–5, mean-field system and Theorem 4.2).
+**The source’s claims beyond the statement above.** Without decay there is a second, die-out threshold $\kappa^*$ with slow extinction along a line of equilibria. Without decay, any mixture of susceptible and aware individuals with no infection is an equilibrium. The disease-free set is therefore a line. Its points with $\beta s+\beta_a a<\delta$ are locally stable and those with $\beta s+\beta_a a>\delta$ are unstable; the source also counts the threshold point $(s_0^*,1-s_0^*)$ among the unstable ones (Theorem 4.2(b), $L_1$), while the statement above leaves it between the two continua (Juher, Kiss and Saldaña, Sections 2–5, mean-field system and Theorem 4.2).
+
 ## Sources
 
 - David Juher, Istvan Z. Kiss and Joan Saldana, "Analysis of an epidemic model with awareness decay on regular random networks", arXiv:1406.3075 (2014), Sections 2–5 (mean-field system), Section 4, Theorem 4.2, <https://doi.org/10.48550/arXiv.1406.3075>.

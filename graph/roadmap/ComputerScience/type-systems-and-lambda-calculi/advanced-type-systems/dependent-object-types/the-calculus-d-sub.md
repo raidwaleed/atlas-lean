@@ -23,6 +23,10 @@ The variables that a rule leaves out can be those of $\Gamma$ and of the terms a
 
 The subtyping problem asks, given $\Gamma$, $S$ and $U$, whether $\Gamma \vdash S <: U$ is derivable; the typing problem asks, given $\Gamma$, $t$ and $T$, whether $\Gamma \vdash t : T$ is derivable.
 
+## Remarks
+
+By the two selection rules and transitivity (Trans), a variable $x$ whose type has bounds $\{A : S .. U\}$ makes $S <: x.A <: U$, so $S <: U$ even when the bounds are unrelated (bad bounds); this is what makes transitivity hard to eliminate. The source gives an equivalent normal form of the subtyping rules without Trans, in which bad bounds become one explicit rule, and identifies decidable fragments without that rule (kernel and strong kernel $D_{<:}$).
+
 ## Sources
 
 - Jason Z. S. Hu and Ondřej Lhoták, "Undecidability of $D_{<:}$ and its decidable fragments", *Proceedings of the ACM on Programming Languages* 4(POPL), 30 pages, 2020, <https://doi.org/10.1145/3371077>; read as arXiv:1908.05294v1, <https://arxiv.org/abs/1908.05294v1>: the definition of $D_{<:}$ (the figure "Definition of $D_{<:}$" and the definition that follows it), in the section "Definitions of $F_{<:}$ and $D_{<:}$" of that version, after Amin, Grütter, Odersky, Rompf and Stucki.

@@ -56,19 +56,12 @@ matrix is one of the (real) eigenvalues of the associated Hermitian matrix. -/
 private lemma exists_eigenvalue_of_mem_aroots (hA : A.IsSymm) {μ : ℂ}
     (hμ : μ ∈ A.charpoly.aroots ℂ) :
     ∃ i : Fin n, μ = ((isHermitian_hermitianMatrix A hA).eigenvalues i : ℂ) := by
-  have hB : (hermitianMatrix A).charpoly = A.charpoly.map (Int.castRingHom ℂ) :=
-    Matrix.charpoly_map A (Int.castRingHom ℂ)
-  have heval : (hermitianMatrix A).charpoly.eval μ = 0 := by
-    rw [hB, Polynomial.eval_map]
-    rw [Polynomial.mem_aroots] at hμ
-    rw [Polynomial.aeval_def] at hμ
-    exact hμ.2
-  rw [(isHermitian_hermitianMatrix A hA).charpoly_eq] at heval
-  rw [Polynomial.eval_prod] at heval
-  rw [Finset.prod_eq_zero_iff] at heval
-  obtain ⟨i, _, hi⟩ := heval
-  rw [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C] at hi
-  exact ⟨i, sub_eq_zero.mp hi⟩
+  have hroots : μ ∈ (hermitianMatrix A).charpoly.roots := by
+    rw [hermitianMatrix, Matrix.charpoly_map]
+    exact hμ
+  rw [(isHermitian_hermitianMatrix A hA).roots_charpoly_eq_eigenvalues, Multiset.mem_map] at hroots
+  obtain ⟨i, _, hi⟩ := hroots
+  exact ⟨i, hi.symm⟩
 
 /-- The polynomial `∑ i, coeffᵢ(charpoly A) * (X ^ 2 + q) ^ i * X ^ (n - i)`.
 Its roots are the solutions of `X ^ 2 - μ X + q = 0` as `μ` ranges over the
@@ -109,20 +102,9 @@ private lemma aeval_auxPoly (q : ℕ) {α μ : ℂ} (h : α ^ 2 - μ * α + q = 
 private lemma natDegree_auxPoly_term_le (q i : ℕ) :
     (C (A.charpoly.coeff i) * (X ^ 2 + C (q : ℤ)) ^ i * X ^ (n - i)).natDegree ≤
       2 * i + (n - i) := by
-  have h2 : (X ^ 2 + C (q : ℤ) : ℤ[X]).natDegree ≤ 2 :=
-    le_of_eq (Polynomial.natDegree_X_pow_add_C (n := 2) (r := (q : ℤ)))
-  calc (C (A.charpoly.coeff i) * (X ^ 2 + C (q : ℤ)) ^ i * X ^ (n - i)).natDegree
-      ≤ (C (A.charpoly.coeff i)).natDegree + ((X ^ 2 + C (q : ℤ)) ^ i).natDegree +
-          (X ^ (n - i)).natDegree := by
-        refine (Polynomial.natDegree_mul_le).trans ?_
-        refine Nat.add_le_add_right Polynomial.natDegree_mul_le _
-    _ ≤ 0 + 2 * i + (n - i) := by
-        gcongr
-        · simp
-        · exact (Polynomial.natDegree_pow_le).trans
-            ((Nat.mul_le_mul_left i h2).trans_eq (Nat.mul_comm i 2))
-        · simp
-    _ = 2 * i + (n - i) := by rw [Nat.zero_add]
+  refine Polynomial.natDegree_mul_le.trans (Nat.add_le_add ?_ (natDegree_X_pow_le _))
+  refine (natDegree_C_mul_le _ _).trans ?_
+  rw [natDegree_pow, natDegree_X_pow_add_C, Nat.mul_comm]
 
 private lemma auxPoly_natDegree_le (q : ℕ) : (auxPoly A q).natDegree ≤ 2 * n := by
   unfold auxPoly
@@ -188,62 +170,22 @@ absolute value `√q`. -/
 private lemma norm_eq_sqrt_of_quadratic {q : ℕ} {μ β : ℂ} (hμ : ∃ r : ℝ, μ = (r : ℂ))
     (hbound : ‖μ‖ ≤ 2 * Real.sqrt q) (hβ : β ^ 2 - μ * β + q = 0) :
     ‖β‖ = Real.sqrt q := by
-  obtain ⟨r, hr⟩ := hμ
-  subst hr
-  have hβc : (star β) ^ 2 - (r : ℂ) * star β + (q : ℂ) = 0 := by
-    have h := congrArg star hβ
-    simpa using h
-  have hprod : (β - star β) * (β + star β - (r : ℂ)) = 0 := by
-    linear_combination hβ - hβc
-  have hfinish : Complex.normSq β = (q : ℝ) → ‖β‖ = Real.sqrt q := by
-    intro hns
-    have hnorm : ‖β‖ = Real.sqrt (Complex.normSq β) :=
-      (RCLike.sqrt_normSq_eq_norm (z := β)).symm
-    rw [hnorm, hns]
-  rcases mul_eq_zero.mp hprod with hcase | hcase
-  · have hβeq : β = star β := sub_eq_zero.mp hcase
-    have him : β.im = 0 := by
-      have h := congrArg Complex.im hβeq
-      simp at h
-      linarith
-    have hβreal : β = (β.re : ℂ) := by
-      apply Complex.ext
-      · simp
-      · simp [him]
-    have hβr : β ^ 2 - (r : ℂ) * β + (q : ℂ) = 0 := hβ
-    rw [hβreal] at hβr
-    have hs : β.re ^ 2 - r * β.re + (q : ℝ) = 0 := by
-      have h2 : ((β.re ^ 2 - r * β.re + (q : ℝ) : ℝ) : ℂ) = 0 := by
-        push_cast
-        exact hβr
-      exact_mod_cast h2
-    have hrbound : |r| ≤ 2 * Real.sqrt q := by
-      have hnormr : ‖(r : ℂ)‖ = |r| := by simp
-      rwa [hnormr] at hbound
-    have hr2 : r ^ 2 ≤ 4 * (q : ℝ) := by
-      have hsq : (Real.sqrt (q : ℝ)) ^ 2 = (q : ℝ) := Real.sq_sqrt (by positivity)
-      nlinarith [Real.sqrt_nonneg (q : ℝ), abs_nonneg r, sq_nonneg (|r| - 2 * Real.sqrt q),
-        sq_abs r]
-    have hsq : (β.re - r / 2) ^ 2 = r ^ 2 / 4 - (q : ℝ) := by linear_combination hs
-    have h0 : (β.re - r / 2) ^ 2 = 0 :=
-      le_antisymm (by linarith [hsq, hr2, sq_nonneg (β.re - r / 2)]) (sq_nonneg _)
-    have hsr : β.re = r / 2 := by
-      have h := pow_eq_zero_iff (two_ne_zero) |>.mp h0
-      linarith
-    have hsq2 : β.re ^ 2 = (q : ℝ) := by nlinarith [hs, hsr, hsq, h0]
-    apply hfinish
-    rw [Complex.normSq_apply, him]
-    simp only [mul_zero, add_zero]
-    linear_combination hsq2
-  · have hstar_eq : star β = (r : ℂ) - β := by linear_combination hcase
-    have hprodq : β * star β = (q : ℂ) := by
-      rw [hstar_eq]
-      linear_combination -hβ
-    apply hfinish
-    have h : ((Complex.normSq β : ℝ) : ℂ) = (q : ℂ) := by
-      rw [Complex.normSq_eq_conj_mul_self, mul_comm]
-      exact hprodq
-    exact_mod_cast h
+  obtain ⟨r, rfl⟩ := hμ
+  have hre : β.re ^ 2 - β.im ^ 2 - r * β.re + q = 0 := by
+    simpa [pow_two] using congrArg Complex.re hβ
+  have him : (2 * β.re - r) * β.im = 0 := by
+    simpa [pow_two, sub_mul, two_mul, add_mul, mul_comm β.im β.re] using congrArg Complex.im hβ
+  have hreal : 2 * β.re = r := by
+    rcases mul_eq_zero.mp him with h | h
+    · exact sub_eq_zero.mp h
+    · rw [h] at hre
+      have hr := pow_le_pow_left₀ (norm_nonneg _) hbound 2
+      rw [Complex.norm_real, Real.norm_eq_abs, sq_abs, mul_pow, Real.sq_sqrt (by positivity)] at hr
+      have hs : (2 * β.re - r) ^ 2 ≤ 0 := by linear_combination 4 * hre + hr
+      exact sub_eq_zero.mp (sq_eq_zero_iff.mp (hs.antisymm (sq_nonneg _)))
+  rw [Complex.norm_def, Complex.normSq_apply]
+  apply congrArg Real.sqrt
+  linear_combination β.re * hreal - hre
 
 end isWeilNumber_of_ramanujan
 
@@ -276,13 +218,7 @@ theorem isWeilNumber_of_ramanujan {n q : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
   have hIntZ : IsIntegral ℤ α :=
     ⟨isWeilNumber_of_ramanujan.auxPoly A q,
       isWeilNumber_of_ramanujan.auxPoly_monic A q, hQeval⟩
-  have hIntQ : IsIntegral ℚ α :=
-    ⟨(isWeilNumber_of_ramanujan.auxPoly A q).map (algebraMap ℤ ℚ),
-      (isWeilNumber_of_ramanujan.auxPoly_monic A q).map _,
-      by
-        change aeval α ((isWeilNumber_of_ramanujan.auxPoly A q).map (algebraMap ℤ ℚ)) = 0
-        rw [isWeilNumber_of_ramanujan.aeval_map_auxPoly A q α]
-        exact hQeval⟩
+  have hIntQ : IsIntegral ℚ α := hIntZ.tower_top
   refine ⟨hIntZ, ?_⟩
   intro β hβ
   rw [Polynomial.mem_aroots] at hβ

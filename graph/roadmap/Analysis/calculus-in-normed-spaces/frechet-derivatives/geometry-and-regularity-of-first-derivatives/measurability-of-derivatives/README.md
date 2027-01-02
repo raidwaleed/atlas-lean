@@ -12,4 +12,4 @@ A pointwise derivative need not vary continuously. Measurability still lets one 
 
 ## In Mathlib
 
-- [Measurability along a fixed direction for continuous functions](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/LineDeriv/Measurable.lean#L44 "measurable_lineDeriv") (`LineDeriv/Measurable`)
+- [Measurability along a fixed direction for continuous functions](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/LineDeriv/Measurable.lean#L47 "measurable_lineDeriv") (`LineDeriv/Measurable`)

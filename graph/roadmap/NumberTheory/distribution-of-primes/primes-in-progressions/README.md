@@ -2,6 +2,9 @@
 
 Dirichlet density, PNT for progressions, Siegel–Walfisz, Bombieri–Vinogradov, Brun–Titchmarsh, prime races.
 
+Mathematics Subject Classification (MSC2020): 11N13.
+
+- [Primes in arithmetic progressions: core results](primes-in-arithmetic-progressions-core-results.md)
 - [Discrepancy of sequences in residue classes](discrepancy-of-sequences-in-residue-classes/README.md)
 - [Prime number theorem for arithmetic progressions](prime-number-theorem-for-arithmetic-progressions/README.md)
 - [Bombieri–Vinogradov theorem](bombieri-vinogradov-theorem/README.md)

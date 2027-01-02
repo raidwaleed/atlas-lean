@@ -36,4 +36,13 @@ example :
   have ha : (((1 : ℤ) : ℂ) + 1 / 2) = 3 / 2 := by norm_num
   simpa only [hr, ha] using hyperharmonicEulerSum_half_half_mem_pi_mul 1 (-2) 1 (-1) (by decide)
 
+-- The order and the shift can be any complex numbers.
+example : Summable (fun n : ℕ => generalizedHyperharmonic (n + 2) 2 (1 / 2 + Complex.I) /
+    (((n + 2 : ℕ) : ℂ) + Complex.I) ^ (1 : ℤ)) :=
+  summable_hyperharmonicEulerSum 2 _ _ (by norm_num)
+
+-- With order `-1`, depth `0` and exponent `0` the terms are `1`, `-1`, `0`, `0`, ….
+example (a : ℂ) : hyperharmonicEulerSum 0 (-1) 0 a = 0 :=
+  hyperharmonicEulerSum_eq_zero 0 _ _ le_rfl (by norm_num)
+
 end MathlibExtTest.NumberTheory.HyperharmonicEulerSumsHyperharmonicEulerSumHalfHalfMemPiMul

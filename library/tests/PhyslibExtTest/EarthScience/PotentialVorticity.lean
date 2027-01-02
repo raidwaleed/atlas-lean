@@ -46,7 +46,7 @@ example (x : X) (hx : 0 < x 3) :
   · refine ertel {y | 0 < y 3} (isOpen_lt continuous_const (continuous_apply _))
       2 3 0 0 1 p b id contDiffOn_const contDiffOn_const contDiffOn_const
       (by unfold p; fun_prop) (by unfold b; fun_prop) (fun _ _ => contDiffAt_id)
-      (by simp) hx ?_ ?_ ?_ ?_ ?_
+      hx ?_ ?_ ?_ ?_ ?_
     all_goals
       intro y _
       norm_num [D, pderiv, b, hp y, (ht y).fderiv, Pi.single_apply, fderiv_one]

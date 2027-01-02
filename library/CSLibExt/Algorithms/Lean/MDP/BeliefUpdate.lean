@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.MDP.PartiallyObservable
+public import CSLibExt.Algorithms.Lean.MDP.NoisierObservations
 import MathlibExt.Probability.FiniteStatisticalDistance
 import MathlibExt.Probability.Statistics.Bayesian.FinitePosterior
 
@@ -34,6 +35,10 @@ say when it is a probability distribution.
   probability distribution, the predictive probabilities form a distribution on observations.
 * `POMDP.beliefUpdate_nonneg`, `POMDP.sum_beliefUpdate`: the updated belief is a probability
   distribution.
+* `POMDP.sum_beliefStep`, `POMDP.beliefStep_eq_smul`, `POMDP.beliefStep_nonneg`,
+  `POMDP.beliefStep_eq_zero`: the unnormalized next belief `NoisierObservations.beliefStep` has
+  total mass $\Pr(o \mid b, a)$, it is $\Pr(o \mid b, a)\, \tau(b, a, o)$ when this is positive,
+  it is nonnegative, and it is $0$ when the predictive probability is $0$.
 
 ## References
 
@@ -117,5 +122,54 @@ Source: derived here, from the normalization of a finite Bayes posterior (sum_fi
 theorem POMDP.sum_beliefUpdate {a : A} {o : O} (h : 0 < M.predictiveProb b a o) :
     ∑ s', M.beliefUpdate b a o h s' = 1 :=
   sum_finitePosterior (π := fun s' => M.obs a s' o) (L := fun s' => ∑ s, M.prob s a s' * b s) h.ne'
+
+/-! ### The unnormalized next belief -/
+
+omit [Fintype O] in
+/-- **For a POMDP with finitely many states, real transition probabilities $P(s' \mid s, a)$ and
+observation probabilities $Z(o \mid s', a)$, a real vector $b$ on the states, an action $a$ and an
+observation $o$, the unnormalized next belief
+$s' \mapsto \sum_s b(s) P(s' \mid s, a) Z(o \mid s', a)$ has total mass $\Pr(o \mid b, a)$.**
+
+Source: derived here. -/
+theorem POMDP.sum_beliefStep (M : POMDP S A O ℝ) (b : S → ℝ) (a : A) (o : O) :
+    ∑ s', NoisierObservations.beliefStep M b a o s' = M.predictiveProb b a o := by
+  simp only [NoisierObservations.beliefStep, POMDP.predictiveProb, mul_sum]
+  exact sum_congr rfl fun s' _ => sum_congr rfl fun s _ => by ring
+
+omit [Fintype O] in
+/-- **For a POMDP with finitely many states, real transition probabilities $P(s' \mid s, a)$ and
+observation probabilities $Z(o \mid s', a)$, if the predictive probability of $o$ after $a$ from a
+real vector $b$ on the states is positive, the unnormalized next belief
+$s' \mapsto \sum_s b(s) P(s' \mid s, a) Z(o \mid s', a)$ is $\Pr(o \mid b, a)\, \tau(b, a, o)$.**
+
+Source: derived here. -/
+theorem POMDP.beliefStep_eq_smul (M : POMDP S A O ℝ) (b : S → ℝ) (a : A) (o : O)
+    (h : 0 < M.predictiveProb b a o) :
+    NoisierObservations.beliefStep M b a o = M.predictiveProb b a o • M.beliefUpdate b a o h := by
+  funext s'
+  simp only [NoisierObservations.beliefStep, POMDP.beliefUpdate, Pi.smul_apply, smul_eq_mul]
+  rw [mul_div_cancel₀ _ h.ne', mul_sum]
+  exact sum_congr rfl fun s _ => by ring
+
+/-- **For a stochastic POMDP with finitely many states and observations, every nonnegative vector
+$b$ on the states has a nonnegative unnormalized next belief
+$s' \mapsto \sum_s b(s) P(s' \mid s, a) Z(o \mid s', a)$ after every action $a$ and observation
+$o$.**
+
+Source: derived here. -/
+theorem POMDP.beliefStep_nonneg (hM : M.Stochastic) (hb : ∀ s, 0 ≤ b s) (a : A) (o : O) (s' : S) :
+    0 ≤ NoisierObservations.beliefStep M b a o s' :=
+  sum_nonneg fun s _ => mul_nonneg (mul_nonneg (hb s) (hM.1.1 s a s')) (hM.2.1 a s' o)
+
+/-- **For a stochastic POMDP with finitely many states and observations, if the predictive
+probability of $o$ after $a$ from a nonnegative vector $b$ on the states is $0$, the unnormalized
+next belief $s' \mapsto \sum_s b(s) P(s' \mid s, a) Z(o \mid s', a)$ is $0$.**
+
+Source: derived here. -/
+theorem POMDP.beliefStep_eq_zero (hM : M.Stochastic) (hb : ∀ s, 0 ≤ b s) (a : A) (o : O)
+    (h : M.predictiveProb b a o = 0) : NoisierObservations.beliefStep M b a o = 0 :=
+  funext fun s' => (sum_eq_zero_iff_of_nonneg fun y _ => M.beliefStep_nonneg hM hb a o y).1
+    ((M.sum_beliefStep b a o).trans h) s' (mem_univ s')
 
 end Cslib.Algorithms.Lean.MarkovDecision

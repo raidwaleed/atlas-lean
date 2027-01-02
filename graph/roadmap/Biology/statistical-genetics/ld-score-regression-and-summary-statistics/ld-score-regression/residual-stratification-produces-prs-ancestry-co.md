@@ -14,6 +14,12 @@ $$\mathbb E_\beta\bigl[\operatorname{Cov}_{\mathrm{pop}}(\mathrm{PRS},A)\bigr]=b
 
 In particular, with no residual stratification ($b=0$) the expected covariance is $0$; if $b\ne0$ and $\sum_jc_j\Delta_j\ne0$ (for example $c_j=\Delta_j$ with some $\Delta_j\ne0$), the score covaries with ancestry in expectation although no selection acts on the trait.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Bilinearity: for fixed effects, $\operatorname{Cov}_{\mathrm{pop}}(\mathrm{PRS},A)=\sum_j\hat\beta_j\Delta_j$; taking expectation over $\beta$ with $\mathbb E\beta_j=0$ leaves $b\sum_jc_j\Delta_j$.
+
 ## Depends on
 
 - [Expected value of a random variable](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)

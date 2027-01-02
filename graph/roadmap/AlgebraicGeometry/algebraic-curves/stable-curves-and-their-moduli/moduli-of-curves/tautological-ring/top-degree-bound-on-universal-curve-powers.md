@@ -32,6 +32,6 @@ by the relative-maps argument from the nonvanishing needed for the socle theorem
 
 ## Sources
 
-- E. Looijenga, *On the tautological ring of $\mathcal{M}_g$*, Theorem 1.1, for the dimension bound on fibre powers. DOI: 10.1007/BF01884306.
-- C. Faber, *A conjectural description of the tautological ring of the moduli space of curves*, in *Moduli of Curves and Abelian Varieties*, Aspects of Mathematics E33, Vieweg, 1999, pp. 109–129, Theorem 1. DOI: 10.1007/978-3-322-90172-9_6.
-- T. Graber and R. Vakil, *Relative virtual localization and vanishing of tautological classes on moduli spaces of curves*, Theorem 1.1, for the unmarked relative-maps argument. DOI: 10.1215/S0012-7094-05-13011-3.
+- E. Looijenga, *On the tautological ring of $\mathcal{M}_g$*, Theorem 1.1, for the dimension bound on fibre powers (not read; unverified). DOI: 10.1007/BF01884306.
+- C. Faber, *A conjectural description of the tautological ring of the moduli space of curves*, in *Moduli of Curves and Abelian Varieties*, Aspects of Mathematics E33, Vieweg, 1999, pp. 109–129, Theorem 1 (not read; unverified). DOI: 10.1007/978-3-322-90172-9_6.
+- T. Graber and R. Vakil, *Relative virtual localization and vanishing of tautological classes on moduli spaces of curves*, Theorem 1.1, for the unmarked relative-maps argument (not read; unverified). DOI: 10.1215/S0012-7094-05-13011-3.

@@ -13,6 +13,6 @@ A representable presheaf already has a presentation: take a single stage, the ob
 
 ## In Mathlib
 
-- [Maps out of a colimit of representables — `CategoryTheory.colimitYonedaHomEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Indization/LocallySmall.lean#L43 "CategoryTheory.colimitYonedaHomEquiv")
-- [Presentations of parallel maps — `CategoryTheory.IndParallelPairPresentation`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Indization/ParallelPair.lean#L37 "CategoryTheory.IndParallelPairPresentation")
-- [Representables distinguish morphisms of ind-objects — `CategoryTheory.Ind.isSeparating_range_yoneda`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Generator/Indization.lean#L30 "CategoryTheory.Ind.isSeparating_range_yoneda")
+- [Maps out of a colimit of representables — `CategoryTheory.colimitYonedaHomEquiv`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Indization/LocallySmall.lean#L46 "CategoryTheory.colimitYonedaHomEquiv")
+- [Presentations of parallel maps — `CategoryTheory.IndParallelPairPresentation`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Indization/ParallelPair.lean#L37 "CategoryTheory.IndParallelPairPresentation")
+- [Representables distinguish morphisms of ind-objects — `CategoryTheory.Ind.isSeparating_range_yoneda`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Generator/Indization.lean#L33 "CategoryTheory.Ind.isSeparating_range_yoneda")

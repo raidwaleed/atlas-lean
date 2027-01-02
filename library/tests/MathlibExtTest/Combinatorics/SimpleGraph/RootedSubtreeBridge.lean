@@ -80,7 +80,7 @@ example : paw.IsBridge s(0, 1) := by
     ((mem_iff 0 1).mpr (by decide))).mpr ?_
   ext e
   induction e with
-  | h x y =>
+  | mk x y =>
     rw [mem_edgeSet, between_adj, Set.mem_compl_iff, Set.mem_compl_iff, mem_iff, mem_iff,
       Set.mem_singleton_iff, sup_adj, edge_adj]
     revert x y

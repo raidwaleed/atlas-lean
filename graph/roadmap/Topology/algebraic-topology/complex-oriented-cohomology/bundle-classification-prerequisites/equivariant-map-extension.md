@@ -9,9 +9,11 @@ map $P\to Y$.
 
 ## Expansion
 
-Separate the correspondence with sections of the associated bundle from
-the relative section extension theorem for Serre fibrations. Treat both
-weak equivalence hypotheses, as in Mitchell's proof of Corollary 6.2.
+The correspondence with sections of the associated bundle and the relative
+extension of sections of Serre fibrations, for both weak equivalence
+hypotheses, have pages, listed under Proof depends on. With them the
+statement follows at once. It remains to compare the argument with
+Mitchell's proof of Corollary 6.2.
 
 ## Depends on
 
@@ -23,6 +25,8 @@ weak equivalence hypotheses, as in Mitchell's proof of Corollary 6.2.
 
 ## Proof depends on
 
+- [Equivariant maps are sections of the associated bundle](equivariant-maps-and-sections-of-associated-bundles.md)
+- [Serre fibrations and lifts relative to a subcomplex](../../homotopy-theory/serre-fibrations/relative-lifting-for-cw-pairs.md)
 - [Fibre bundle projections are Serre fibrations](../../../not-yet-classified/serre-lifting/is-serre-fibration-proj.md)
 
 ## Sources

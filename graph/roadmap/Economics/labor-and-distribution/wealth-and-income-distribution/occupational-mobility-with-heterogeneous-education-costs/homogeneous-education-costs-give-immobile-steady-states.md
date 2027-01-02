@@ -1,5 +1,5 @@
 
-# Homogeneous education costs give immobile steady states
+# Equal positive education costs give immobile steady states
 
 In the [two-occupation economy with random education costs](two-occupation-economy-with-random-education-costs.md), suppose every child has the same education cost $x^* > 0$, so $\underline x = \bar x = x^*$. Then:
 

@@ -10,28 +10,35 @@ $$
 \end{aligned}
 $$
 
-with $\varphi$ as in the one-strain model (unique stable RBC level $x^*$). For each strain let
+with $n,k\ge1$, the parameters $\beta_i,r_i,\mu_{m_i},\alpha_{j,i},\gamma_{j,i}>0$ and $u\ge0$ as in the one-strain model, $\mu_{g_i}>0$, $\delta_i\ge0$, and $\varphi$ as in the one-strain model (unique stable RBC level $x^*$). Stability is meant for start states in the nonnegative orthant. For each strain let
 
 $$
 \mathcal R_0^i = \frac{r_i\beta_ix^*}{\mu_{m_i}+u\beta_ix^*}\,\frac{\gamma_{1,i}\cdots\gamma_{k,i}}{\alpha_{1,i}\cdots\alpha_{k,i}},\qquad
-\bar x_i = \frac{\mu_{m_i}}{\beta_i\Big[r_i\frac{\gamma_{1,i}\cdots\gamma_{k,i}}{\alpha_{1,i}\cdots\alpha_{k,i}}-u\Big]},\qquad \mathcal T_0^i = \frac{x^*}{\bar x_i},
+\bar x_i = \frac{\mu_{m_i}}{\beta_i\Big[r_i\frac{\gamma_{1,i}\cdots\gamma_{k,i}}{\alpha_{1,i}\cdots\alpha_{k,i}}-u\Big]},\qquad \mathcal T_0^i = \frac{\beta_i x^*}{\mu_{m_i}}\Big[r_i\frac{\gamma_{1,i}\cdots\gamma_{k,i}}{\alpha_{1,i}\cdots\alpha_{k,i}}-u\Big],
 $$
 
-and $\mathcal R_0=\max_i\mathcal R_0^i$.
+and $\mathcal R_0=\max_i\mathcal R_0^i$. The level $\bar x_i$ is used only when the bracket is positive; then $\mathcal T_0^i = x^*/\bar x_i$. One has $\mathcal T_0^i > 1$ exactly when $\mathcal R_0^i > 1$.
 
 **Theorem (competitive exclusion).**
 
 1. The disease-free equilibrium is globally asymptotically stable iff $\mathcal R_0\le 1$.
 2. If $\mathcal R_0>1$ it is unstable, and every strain with $\mathcal R_0^i>1$ has a single-strain endemic equilibrium with $x=\bar x_i$ and all other strains absent.
-3. Assume $\mathcal R_0>1$ and the generic condition $\mathcal T_0^i\ne\mathcal T_0^j$ for $i\ne j$, and index strains so that $\mathcal T_0^1>\mathcal T_0^2\ge\dots\ge\mathcal T_0^n$. Then the endemic equilibrium of strain 1 is asymptotically stable and the other single-strain endemic equilibria are unstable. If moreover $u\beta_1\varphi(\bar x_1)\le\mu_{m_1}\alpha^*$ with $\alpha^*=-\max_{[0,x^*]}\varphi'$, the strain-1 equilibrium is globally asymptotically stable on the nonnegative orthant minus the $x$-axis and the face $y_1=m_1=g_1=0$: the strain that drives healthy red blood cells lowest wins and all others go extinct.
+3. Assume $\mathcal R_0>1$ and the generic condition $\mathcal T_0^i\ne\mathcal T_0^j$ for $i\ne j$, and index strains so that $\mathcal T_0^1>\mathcal T_0^2\ge\dots\ge\mathcal T_0^n$. Then the endemic equilibrium of strain 1 is asymptotically stable if it is so in the model with strain 1 alone, and the other single-strain endemic equilibria are unstable. If moreover $u\beta_1\varphi(\bar x_1)\le\mu_{m_1}\alpha^*$ with $\alpha^*=-\max_{[0,x^*]}\varphi'$, the strain-1 equilibrium is globally asymptotically stable on the set of the states in the nonnegative orthant with $m_1>0$ or $y_{j,1}>0$ for some $j$: the strain that drives healthy red blood cells lowest wins and all others go extinct.
+
+The signs of $\mu_{g_i}$ and $\delta_i$ are assumed here. The condition for the asymptotic stability in item 3, the set of start states there, $\mathcal T_0^i$ for the strains whose bracket is not positive, and in the Expansion the conditions and the statement on the healthy-cell level are derived here.
 
 ## Expansion
 
-Each strain $i$ can persist only if the healthy-cell level exceeds its break-even density $\bar x_i$, so the strain with the smallest $\bar x_i$ (largest $\mathcal T_0^i$, the "most virulent" one) depletes the shared resource below every competitor's threshold, as in chemostat competition. The proof combines the one-strain Volterra function for strain 1 with linear functions $\beta_ix^*\langle e_{i,\omega},(-A_i)^{-1}z_i\rangle$ for the others: using $\mathcal T_0^1\bar x_1=x^*$, the derivative of $V=\mathcal T_0^1V_{EE}(x,z_1)+a\sum_{i\ge2}V_{DFE}(z_i)$ is $\mathcal T_0^1\Phi(x,z_1)+a\sum_{i\ge2}\beta_ix\,m_i(\mathcal T_0^i-\mathcal T_0^1)\le 0$, and LaSalle's principle concludes. In the nongeneric case of ties a continuum of stable endemic equilibria appears.
+A strain whose bracket is not positive dies out. Each other strain $i$ can persist only if the healthy-cell level does not stay below its break-even density $\bar x_i$ by a fixed amount. So, in the situation of item 3 and for the start states there, the strain with the smallest $\bar x_i$ (largest $\mathcal T_0^i$, the "most virulent" one) depletes the shared resource below the threshold of every competitor that has one, as in chemostat competition: the healthy-cell level comes below it again and again, and it stays below it from some time on whenever the solution tends to the endemic equilibrium of strain 1, for instance under the condition for the global stability in item 3. The proof combines the one-strain Volterra function for strain 1 with linear functions $\beta_ix^*\langle e_{i,\omega},(-A_i)^{-1}z_i\rangle$ for the others: using $\mathcal T_0^1\bar x_1=x^*$, the derivative of $V=\mathcal T_0^1V_{EE}(x,z_1)+a\sum_{i\ge2}V_{DFE}(z_i)$ is $\mathcal T_0^1\Phi(x,z_1)+a\sum_{i\ge2}\beta_ix\,m_i(\mathcal T_0^i-\mathcal T_0^1)$. Under the condition of item 3 it is at most $0$ while $0<x\le x^*$, which for the start states of item 3 holds from some time on, and LaSalle's principle concludes. In the nongeneric case of ties for the largest $\mathcal T_0^i$, when it exceeds $1$, a continuum of endemic equilibria with the same $x$ appears; they are stable if $u\beta_i\varphi(\bar x_i)\le\mu_{m_i}\alpha^*$ for every tied strain $i$.
 
 ## Depends on
 
-- [Global threshold dynamics of the k-stage malaria intrahost model](global-threshold-dynamics-of-the-k-stage-malaria-intrahost-model.md)
+- [The k-stage malaria intrahost model](k-stage-malaria-intrahost-model.md): the production $\varphi$ and the model of a single strain
+
+## Proof depends on
+
+- [Global stability of the disease-free equilibrium in the k-stage malaria intrahost model](global-threshold-dynamics-of-the-k-stage-malaria-intrahost-model.md): the linear functions for the strains that die out
+- [Global stability of the endemic equilibrium in the k-stage malaria intrahost model](global-stability-of-the-endemic-equilibrium.md): the function $V_{EE}$ for strain 1
 
 ## Sources
 

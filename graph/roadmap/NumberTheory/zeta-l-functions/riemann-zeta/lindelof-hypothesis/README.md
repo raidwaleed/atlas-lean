@@ -11,7 +11,7 @@
 - [Bourgain Upper Bound](bourgain-upper-bound.md)
 - [Zero Lower Bound](zero-lower-bound.md)
 - [The Lindelöf hypothesis, as a statement](conjecture-holds.md)
-- [Conjecture iff C62a eq zero holds](conjecture-iff-c62a-eq-zero-holds.md)
+- [The Lindelöf hypothesis and the vanishing of the growth exponent (proof target)](conjecture-iff-c62a-eq-zero-holds.md)
 - [Convexity Upper Bound holds](convexity-upper-bound-holds.md)
 - [Hardy Littlewood Upper Bound holds](hardy-littlewood-upper-bound-holds.md)
 - [Bourgain Upper Bound holds](bourgain-upper-bound-holds.md)

@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Partizan games, their sum, negative and partial order
-2. Fundamental theorem on canonical forms: dominated and reversible options
-3. Numbers as games, the simplicity rule, and surreal numbers as an ordered field
-4. Number avoidance and number translation theorems
-5. Conway's temperature theory: thermographs and the mean value theorem
-6. First-player win by strategy stealing in Hex on a finite rhombus with equally long sides
-7. Red–blue Hackenbush stalks and dyadic rationals
-8. All-small games and atomic weight
+- Partizan games, their sum, negative and partial order: [Sums and comparison of short partizan games](short-partizan-games.md), for short games, which are built recursively in finitely many steps
+- Fundamental theorem on canonical forms: dominated and reversible options: [Canonical forms of short partizan games](canonical-forms.md), for the same short games
+- First-player win by strategy stealing in Hex on a finite rhombus with equally long sides: [Strategy stealing in Hex](hex-strategy-stealing.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Numbers as games, the simplicity rule, and surreal numbers as an ordered field
+2. Number avoidance and number translation theorems
+3. Conway's temperature theory: thermographs and the mean value theorem
+4. Red–blue Hackenbush stalks and dyadic rationals
+5. All-small games and atomic weight
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

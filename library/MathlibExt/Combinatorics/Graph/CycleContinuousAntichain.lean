@@ -157,10 +157,6 @@ private theorem zero_of_chords {x : Edge → Bit} (hx : Balanced x)
     (h : ∀ i, x (chord i) = 0) (e : Edge) : x e = 0 := by
   have leaf (v : Vertex) : x (star v 0) + x (star v 1) + x (star v 2) = 0 := by
     simpa only [total, Fin.sum_univ_three] using hx v
-  have left (a b c : Bit) (ha : a + b + c = 0) (hb : b = 0) (hc : c = 0) : a = 0 := by
-    simpa [hb, hc] using ha
-  have middle (a b c : Bit) (ha : a + b + c = 0) (hb : a = 0) (hc : c = 0) : b = 0 := by
-    simpa [hb, hc] using ha
   have right (a b c : Bit) (ha : a + b + c = 0) (hb : a = 0) (hc : b = 0) : c = 0 := by
     simpa [hb, hc] using ha
   have e0 : x 0 = 0 := h 0
@@ -552,11 +548,7 @@ private theorem include_injective {n : ℕ} (i : Block n) : Function.Injective (
     exact congrArg Prod.snd (he.trans hf.symm)
   · have he := (include_join_iff i e j k).mp hp
     have hf := (include_join_iff i f j k).mp (h.symm.trans hp)
-    have hn : j.castSucc ≠ j.succ := by
-      intro hn
-      have hval := congrArg Fin.val hn
-      change j.val = j.val + 1 at hval
-      omega
+    have hn : j.castSucc ≠ j.succ := Fin.castSucc_lt_succ.ne
     rcases he with ⟨he, rfl⟩ | ⟨he, rfl⟩ <;>
       rcases hf with ⟨hf, rfl⟩ | ⟨hf, rfl⟩
     · rfl
@@ -639,24 +631,8 @@ private theorem path_touches {n : ℕ} (i : Block n) (v : Vertex) (a : PathEdge 
     · simp [pathEnds, Touches, Ne.symm hj, hj]
   | inr p =>
     rcases p with ⟨j, k⟩
-    have hnj : j.castSucc ≠ j.succ := fun h => by
-      have hh := congrArg Fin.val h
-      change j.val = j.val + 1 at hh
-      omega
-    have hneq : (pathEnds (.inr (j, k))).1 ≠ (pathEnds (.inr (j,k))).2 :=
-      fun he => hnj (congrArg Prod.fst he)
-    have touch : Touches (pathEnds (.inr (j, k))) (i, v) ↔
-        (pathEnds (.inr (j, k))).1 = (i, v) ∨ (pathEnds (.inr (j, k))).2 = (i, v) := by
-      unfold Touches
-      constructor
-      · rintro (⟨h, _⟩ | ⟨_, h⟩)
-        · exact Or.inl h
-        · exact Or.inr h
-      · rintro (h | h)
-        · exact Or.inl ⟨h, fun he => hneq (h.trans he.symm)⟩
-        · exact Or.inr ⟨fun he => hneq (he.trans h.symm), h⟩
-    rw [touch]
-    simp only [pathEnds, Prod.mk.injEq, include_join_iff]
+    have hnj : j.castSucc ≠ j.succ := Fin.castSucc_lt_succ.ne
+    simp only [Touches, ne_eq, pathEnds, Prod.mk.injEq, include_join_iff]
     by_cases hh : i = j.castSucc
     · subst i
       have hport := other_not_port (right_isPort j.castSucc) k
@@ -667,7 +643,8 @@ private theorem path_touches {n : ℕ} (i : Block n) (v : Vertex) (a : PathEdge 
           Alive j.castSucc (otherEnd (rightPort j.castSucc) (star (rightPort j.castSucc) k)) :=
         ⟨fun _ he => hport (he.symm ▸ left_isPort _),
           fun _ he => hport (he.symm ▸ right_isPort _)⟩
-      simp only [hnj, Ne.symm hnj, false_and, true_and, or_false]
+      simp only [hnj, Ne.symm hnj, false_and, true_and, not_false_eq_true, and_true, and_false,
+        or_false]
       constructor
       · rintro rfl
         exact ⟨hal, (touches_star _ _).mp hi⟩
@@ -682,7 +659,7 @@ private theorem path_touches {n : ℕ} (i : Block n) (v : Vertex) (a : PathEdge 
         have hal : Alive j.succ (otherEnd (leftPort j.succ) (star (leftPort j.succ) k)) :=
           ⟨fun _ he => hport (he.symm ▸ left_isPort _),
           fun _ he => hport (he.symm ▸ right_isPort _)⟩
-        simp only [hnj, Ne.symm hnj, false_and, true_and, false_or]
+        simp only [hnj, Ne.symm hnj, false_and, true_and, not_false_eq_true, false_or]
         constructor
         · rintro rfl
           exact ⟨hal, (touches_star _ _).mp hi⟩
@@ -767,43 +744,23 @@ private theorem sum_total (x : Edge → Bit) : ∑ v, total x v = 0 := by
 private theorem every_block_balanced {n : ℕ} {x : PathEdge n → Bit}
     (h : ∀ i v, Alive i v → total (x ∘ includeEdge i) v = 0) (i : Block n) :
     Balanced (x ∘ includeEdge i) := by
-  have go (k : ℕ) : ∀ (i : Block n), i.val = k → Balanced (x ∘ includeEdge i) := by
-    induction k with
-    | zero =>
-      intro i hi
-      have h₁ (v : Vertex) (hv : v ≠ rightPort i) : total (x ∘ includeEdge i) v = 0 :=
-        h i v ⟨fun hl => by omega, fun _ => hv⟩
-      have hs := sum_total (x ∘ includeEdge i)
-      rw [Finset.sum_eq_single (rightPort i) (fun v _ hv => h₁ v hv)
-        (fun hv => (hv (Finset.mem_univ _)).elim)] at hs
-      intro v
-      by_cases hv : v = rightPort i
-      · exact hv.symm ▸ hs
-      · exact h₁ v hv
-    | succ k ih =>
-      intro i hi
-      have hl : HasLeft i := by omega
-      let j := prev i hl
-      have hji : j.succ = i := prev_succ i hl
-      have hj : j.castSucc.val = k := by
-        change i.val - 1 = k
-        omega
-      have hleft : total (x ∘ includeEdge i) (leftPort i) = 0 := by
-        rw [← hji]
-        simpa only [total, Function.comp_apply, include_left, include_right] using
-          ih j.castSucc hj (rightPort j.castSucc)
-      have hv (v : Vertex) (hn : v ≠ rightPort i) : total (x ∘ includeEdge i) v = 0 := by
-        by_cases he : v = leftPort i
-        · exact he.symm ▸ hleft
-        · exact h i v ⟨fun _ => he, fun _ => hn⟩
-      have hs := sum_total (x ∘ includeEdge i)
-      rw [Finset.sum_eq_single (rightPort i) (fun v _ hn => hv v hn)
-        (fun hn => (hn (Finset.mem_univ _)).elim)] at hs
-      intro v
-      by_cases he : v = rightPort i
-      · exact he.symm ▸ hs
-      · exact hv v he
-  exact go i.val i rfl
+  have finish (i : Block n) (hv : ∀ v ≠ rightPort i, total (x ∘ includeEdge i) v = 0) :
+      Balanced (x ∘ includeEdge i) := by
+    intro v
+    by_cases he : v = rightPort i
+    · rw [he, ← Fintype.sum_eq_single (rightPort i) hv]
+      exact sum_total _
+    · exact hv v he
+  induction i using Fin.induction with
+  | zero => exact finish 0 fun v hv => h 0 v ⟨by simp [HasLeft], fun _ => hv⟩
+  | succ j ih =>
+    apply finish
+    intro v hv
+    by_cases he : v = leftPort j.succ
+    · subst v
+      simpa only [total, Function.comp_apply, include_left, include_right] using
+        ih (rightPort j.castSucc)
+    · exact h _ v ⟨fun _ => he, fun _ => hv⟩
 
 private def Compatible {n : ℕ} {A : Type*} (y : Block n → Edge → A) : Prop :=
   ∀ (j : Junction n) (k : Fin 3),
@@ -1397,10 +1354,7 @@ private theorem forward_matches {n : ℕ} (q : Junction n)
     (hjoin : ∀ k : Fin 3,
       includeEdge q.castSucc (g (star v k)) = includeEdge q.succ (h (star w k))) :
     v = rightPort q.castSucc ∧ w = leftPort q.succ := by
-  have hne : q.castSucc ≠ q.succ := fun he => by
-    have hval := congrArg Fin.val he
-    change q.val = q.val + 1 at hval
-    omega
+  have hne : q.castSucc ≠ q.succ := Fin.castSucc_lt_succ.ne
   have matching (k : Fin 3) : ∃ l : Fin 3,
       g (star v k) = star (rightPort q.castSucc) l ∧
         h (star w k) = star (leftPort q.succ) l := by
@@ -1468,16 +1422,9 @@ private theorem map_path_length {m n : ℕ} {f : PathEdge m → PathEdge n}
       intro hn
       have heq : g j.castSucc '' Set.range (star (rightPort j.castSucc)) =
           g j.succ '' Set.range (star (leftPort j.succ)) := by
-        ext e
-        constructor
-        · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
-          refine ⟨_, ⟨k, rfl⟩, (include_injective (p j.castSucc) ?_).symm⟩
-          rw [hn]
-          exact (hn ▸ hjoin k)
-        · rintro ⟨_, ⟨k, rfl⟩, rfl⟩
-          refine ⟨_, ⟨k, rfl⟩, include_injective (p j.castSucc) ?_⟩
-          rw [hn]
-          exact (hn ▸ hjoin k)
+        rw [← Set.range_comp, ← Set.range_comp]
+        rw [hn] at hjoin
+        exact congrArg Set.range (funext fun k => include_injective _ (hjoin k))
       apply port_pair_ne j
       apply ports_eq_of_signature (right_isPort _) (left_isPort _)
       calc
@@ -1501,30 +1448,18 @@ private theorem map_path_length {m n : ℕ} {f : PathEdge m → PathEdge n}
     obtain ⟨q, h₁, h₂, _, _⟩ := hj j
     rw [h₁, h₂]
     rfl
-  let first : Junction m := ⟨0, by omega⟩
-  have beginning (i : Block m) (hi : i.val = 0) : (p i).val = 0 := by
-    obtain ⟨q, h₁, _, h, _⟩ := hj first
-    have he : first.castSucc = i := Fin.ext hi.symm
-    rw [← he, h₁]
-    change q.val = 0
-    have h17 : rightPort q.castSucc = 17 := h.symm
-    by_contra hn
-    unfold rightPort at h17
-    have hq : q.castSucc.val ≠ 0 := hn
-    rw [ite_eq_right hq] at h17
-    exact (by decide : (3 : Vertex) ≠ 17) h17
-  have index (k : ℕ) : ∀ i : Block m, i.val = k → (p i).val = k := by
-    induction k with
-    | zero => exact beginning
-    | succ k ih =>
-      intro i hi
-      have hl : HasLeft i := by omega
-      let j := prev i hl
-      have he : j.succ = i := prev_succ i hl
-      have hv : j.castSucc.val = k := by
-        change i.val - 1 = k
-        omega
-      rw [← he, step j, ih j.castSucc hv]
+  have index (i : Block m) : (p i).val = i.val := by
+    induction i using Fin.induction with
+    | zero =>
+      obtain ⟨q, h₁, _, h, _⟩ := hj 0
+      rw [Fin.castSucc_zero] at h₁
+      rw [h₁, Fin.val_zero]
+      have h17 : rightPort q.castSucc = 17 := h.symm
+      by_contra hn
+      unfold rightPort at h17
+      rw [ite_eq_right hn] at h17
+      exact (by decide : (3 : Vertex) ≠ 17) h17
+    | succ j ih => rw [step, ih]; rfl
   let last : Junction m := ⟨m + 1, by omega⟩
   obtain ⟨q, _, h₂, _, h⟩ := hj last
   have hend : leftPort last.succ = 17 := ite_eq_left (show last.succ.val = m + 2 from rfl)
@@ -1534,7 +1469,7 @@ private theorem map_path_length {m n : ℕ} {f : PathEdge m → PathEdge n}
     unfold leftPort at h17
     rw [ite_eq_right hn] at h17
     exact (by decide : (0 : Vertex) ≠ 17) h17
-  have hh := index (m + 2) last.succ rfl
+  have hh : (p last.succ).val = m + 2 := index last.succ
   rw [h₂, hv] at hh
   omega
 

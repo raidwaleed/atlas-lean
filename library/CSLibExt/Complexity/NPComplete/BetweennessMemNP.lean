@@ -10,11 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.BetweennessDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # BETWEENNESS belongs to NP
@@ -23,30 +21,24 @@ A certificate is a list `C` of pairs `(v, p)`, giving positions `p` to elements 
 `check i C` asks that every triple `(a, b, c)` of the instance has entries below `n` that are
 pairwise distinct, that `C` gives each of `a`, `b`, `c` a position, and that every position `C`
 gives `b` lies strictly between every position it gives `a` and every position it gives `c`.
-Positions are only compared, and only the elements that occur in triples are listed, so the
-certificate stays short when `n` is large. The positions need not be distinct, and an element may
-be listed more than once.
+Positions need not be distinct, and an element may be listed more than once.
 
-* `check_sound`, `check_complete`: a passing certificate gives a well-formed, feasible instance,
-  whose ordering lists `0, …, n - 1` sorted by the position of the first pair of `C` for each
-  element (`0` for an element without one); a well-formed feasible instance passes the
-  certificate of an ordering, which lists each element of each triple at its index in the
-  ordering and has at most `27 (|x| + 1)²` bits on an encoding `x`
-  (`length_certificateOf_le_of_decode`).
-* `checkPoly`: the decoded-input tests run the comparisons and the nested searches over `C`
-  in polynomial time on every encoding.
-* `betweenness_mem_NP`: BETWEENNESS belongs to NP.
+* `check_sound`: sorting `0, …, n - 1` by the first position assigned to each element in a
+  passing certificate (defaulting to `0`) gives a satisfying ordering of a well-formed instance.
+* `check_complete`, `length_certificateOf_le`: for a well-formed instance with a satisfying
+  permutation of `0, …, n - 1`, listing each entry of each triple at its index in the permutation
+  gives a passing certificate of at most `(3 |x|)²` bits, where `x` is the canonical instance
+  encoding. This construction need not list elements absent from the triples.
+* `checkPoly`: the comparisons and nested searches on decoded inputs are raw polynomial-time.
+* `betweenness_mem_NP`: BETWEENNESS belongs to NP by `mem_NP_of_polyRaw`.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.Betweenness
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open DecodedInputTests
-open ConjunctiveBooleanQuery (length_encode_pairs_le)
-open MinimumEquivalentDigraph (size_decodeNat_le)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
 /-! ### The check on decoded instances -/
 
@@ -208,108 +200,53 @@ private theorem check_complete {i : BetweennessInstance} (hw : WellFormed i) {or
       · exact Or.inl hqb
     · exact Or.inl hpa
 
-/-! ### Polynomial-time tests on decoded inputs -/
+/-! ### Polynomial-time verification and the length of the constructed witness -/
 
-private theorem checkPoly : Checks (fun z : BetweennessInstance × Certificate =>
-    check z.1 z.2 = true) := by
-  simp only [check, List.all_eq_true]
-  apply Checks.all Reads.self.fst.snd
-  -- The input now carries the triple being checked, alongside the instance and certificate.
-  let Context := (BetweennessInstance × Certificate) × ℕ × ℕ × ℕ
-  have h := Reads.self (α := Context)
-  have hn := h.fst.fst.fst
-  have hC := h.fst.snd
-  have ha := h.snd.fst
-  have hb := h.snd.snd.fst
-  have hc := h.snd.snd.snd
-  have hasPos {v : Context → ℕ} (hv : Reads v) :
-      Checks (fun x => listed x.1.2 (v x) = true) := by
-    simp only [listed, List.any_eq_true, decide_eq_true_eq]
-    apply Checks.any hC
-    exact Checks.eq Reads.self.snd.fst hv.lift
-  simp only [tripleCheck, tripleOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-    decide_eq_false_iff_not, and_assoc]
-  apply Checks.and (Checks.lt ha hn)
-  apply Checks.and (Checks.lt hb hn)
-  apply Checks.and (Checks.lt hc hn)
-  apply Checks.and (Checks.eq ha hb).not
-  apply Checks.and (Checks.eq ha hc).not
-  apply Checks.and (Checks.eq hb hc).not
-  apply Checks.and (hasPos ha)
-  apply Checks.and (hasPos hb)
-  apply Checks.and (hasPos hc)
-  simp only [ordered, between, List.all_eq_true, Bool.or_eq_true, Bool.and_eq_true,
-    Bool.not_eq_true', decide_eq_false_iff_not, decide_eq_true_eq]
-  apply Checks.all hC
-  apply Checks.or (Checks.eq Reads.self.snd.fst ha.lift).not
-  apply Checks.all hC.lift
-  apply Checks.or (Checks.eq Reads.self.snd.fst hb.lift.lift).not
-  apply Checks.all hC.lift.lift
-  apply Checks.or (Checks.eq Reads.self.snd.fst hc.lift.lift.lift).not
-  have rows := Reads.self (α := ((Context × ℕ × ℕ) × ℕ × ℕ) × ℕ × ℕ)
-  have hp := rows.fst.fst.snd.snd
-  have hq := rows.fst.snd.snd
-  have hr := rows.snd.snd
-  exact ((Checks.lt hp hq).and (Checks.lt hq hr)).or ((Checks.lt hr hq).and (Checks.lt hq hp))
+private theorem checkPoly : PolyRaw (fun z : BetweennessInstance × Certificate =>
+    check z.1 z.2) := by
+  unfold check tripleCheck tripleOk listed ordered between
+  fun_prop
 
-/-! ### The certificate is short -/
-
-private theorem length_certificateOf (T : List (ℕ × ℕ × ℕ)) (ord : List ℕ) :
-    (certificateOf T ord).length = 3 * T.length := by
-  induction T with
-  | nil => rfl
-  | cons t T ih =>
-    simp only [certificateOf, List.flatMap_cons, List.length_append, List.length_cons,
-      List.length_nil] at ih ⊢
-    omega
-
-/-- **The certificate is short.** The certificate of an ordering of the elements of a well-formed
-instance is at most `27 (|x| + 1)²` bits long on an encoding `x`. -/
-private theorem length_certificateOf_le_of_decode {x : List Bool} {i : BetweennessInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) {ord : List ℕ}
-    (hperm : ord.Perm (List.range i.1)) :
-    (bitEncode (certificateOf i.2 ord)).length ≤ 27 * (x.length + 1) ^ 2 := by
-  obtain ⟨n, T⟩ := i
-  obtain ⟨Np, Tp, rfl, hNp, hTp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have en : decodeNat Np = n := Option.some.inj hNp
-  have hT : T.length ≤ Tp.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hTp
-  dsimp only at hw hperm ⊢
-  have hsize : ∀ p ∈ certificateOf T ord, p.1.size ≤ n.size ∧ p.2.size ≤ n.size := by
-    intro p hp
+/-- For a well-formed instance with canonical encoding `x` and any permutation of `0, …, n - 1`,
+`certificateOf` constructs a list whose encoding has at most `(3 |x|)²` bits. -/
+private theorem length_certificateOf_le {i : BetweennessInstance} (hw : WellFormed i)
+    {ord : List ℕ} (hperm : ord.Perm (List.range i.1)) :
+    (bitEncode (certificateOf i.2 ord)).length ≤ (3 * (bitEncode i).length) ^ 2 := by
+  refine (PolyRaw.length_encode_list_le _ (3 * i.1.size + 1) ?_).trans ?_
+  · intro p hp
     obtain ⟨hp₂, t, ht, hv⟩ := mem_certificateOf hp
     obtain ⟨han, hbn, hcn, -⟩ := hw t ht
-    have hvn : p.1 < n := by
+    have hvn : p.1 < i.1 := by
       rcases hv with h | h | h <;> rw [h] <;> assumption
-    have hidx : ord.idxOf p.1 < n := by
-      have := List.idxOf_lt_length_of_mem (hperm.mem_iff.2 (List.mem_range.2 hvn))
-      rwa [hperm.length_eq, List.length_range] at this
-    exact ⟨Nat.size_le_size hvn.le, hp₂ ▸ Nat.size_le_size hidx.le⟩
-  have hl := length_encode_pairs_le _ _ _ hsize
-  have hsn := size_decodeNat_le Np
-  rw [en] at hsn
-  rw [length_certificateOf] at hl
-  simp only [List.length_append, length_delimit]
-  have h₁ : 3 * T.length * (4 * n.size + 2 * n.size + 3) ≤
-      3 * Tp.length * (6 * (Np.length + 1) + 3) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith
+    have hidx : ord.idxOf p.1 ≤ i.1 :=
+      List.idxOf_le_length.trans (hperm.length_eq.trans List.length_range).le
+    rw [BinaryNatEncoding.bitEncode_pair_nat_length, hp₂]
+    have := Nat.size_le_size hvn.le
+    have := Nat.size_le_size hidx
+    omega
+  · have hlen : (certificateOf i.2 ord).length = 3 * i.2.length := by
+      simp [certificateOf, List.length_flatMap, Nat.mul_comm]
+    rw [hlen, PolyRaw.length_encode_prod i, BinaryNatEncoding.length_bitEncode, pow_two]
+    have := PolyRaw.length_le_encode_list i.2
+    exact Nat.mul_le_mul (by omega) (by omega)
 
 /-- **BETWEENNESS belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
 in polynomial time. -/
 public theorem betweenness_mem_NP :
     betweennessDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have hi : PolyDecodable BetweennessInstance :=
-    polyDecodable_prod hn (polyDecodable_list (polyDecodable_prod hn hp))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ BetweennessFeasible i)
-    (check := fun i C => check i C = true) hi (polyDecodable_list hp)
-    (Polynomial.C 27 * (Polynomial.X + 1) ^ 2) (fun x => ?_) checkPoly
-    (fun _ _ h => check_sound h) (fun x i hx hg => ?_)
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have dn := polyDecodable_nat
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ BetweennessFeasible i)
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cn cp)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dn dp)))
+    (polyCanonical_list cp) (polyDecodable_list dp) (fun x => ?_) checkPoly
+    (fun _ _ h => check_sound h) ((Polynomial.C 3 * Polynomial.X) ^ 2) ?_
   · cases hx : bitDecode (α := BetweennessInstance) x <;> simp [betweennessDec, hx]
-  · obtain ⟨hw, ord, hperm, hord⟩ := hg
+  · rintro i ⟨hw, ord, hperm, hord⟩
     exact ⟨certificateOf i.2 ord, check_complete hw hord,
-      by simpa using length_certificateOf_le_of_decode hx hw hperm⟩
+      by simpa using length_certificateOf_le hw hperm⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Betweenness

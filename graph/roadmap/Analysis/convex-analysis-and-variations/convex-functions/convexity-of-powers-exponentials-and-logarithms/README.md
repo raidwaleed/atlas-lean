@@ -12,5 +12,5 @@ The graph lies below every chord joining two different points on it. Taking loga
 
 ## In Mathlib
 
-- [`NNReal.strictConcaveOn_rpow`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/SpecificFunctions/Pow.lean#L37 "NNReal.strictConcaveOn_rpow") — Concavity of a nonnegative base raised to a real exponent between zero and one (`Mathlib/Analysis/Convex/SpecificFunctions/Pow`).
-- [`strictConcaveOn_log_Ioi`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/SpecificFunctions/Basic.lean#L66 "strictConcaveOn_log_Ioi") — Strict concavity of the real logarithm on the positive ray (`Mathlib/Analysis/Convex/SpecificFunctions/Basic`).
+- [`NNReal.strictConcaveOn_rpow`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/SpecificFunctions/Pow.lean#L37 "NNReal.strictConcaveOn_rpow") — Concavity of a nonnegative base raised to a real exponent between zero and one (`Mathlib/Analysis/Convex/SpecificFunctions/Pow`).
+- [`strictConcaveOn_log_Ioi`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/SpecificFunctions/Basic.lean#L69 "strictConcaveOn_log_Ioi") — Strict concavity of the real logarithm on the positive ray (`Mathlib/Analysis/Convex/SpecificFunctions/Basic`).

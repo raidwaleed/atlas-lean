@@ -26,6 +26,17 @@ namespace MetaMathlibExt.ConstantBlockGather
 
 open Multiset
 
+/-- **Constant blocks.** A multiset $b$ of natural numbers is a constant block if it is nonempty
+and all its elements are equal, that is, if $b$ consists of $c$ copies of a single number $x$ for
+some $x$ and some $c > 0$.
+
+On the page the blocks are made of positive integers; allowing the element $0$ is introduced here.
+
+Source: as stated on the repository page `ncard-constant-block-partitions-eq-doubl.md` in the
+folder `colored-partitions-and-euler-type-identities/` of
+`graph/roadmap/Combinatorics/integer-partitions/partition-identities/`, which credits Beimar J.
+Naranjo and José L. Ramírez, *On Colored Partitions and Euler-Type Identities*, INTEGERS 26
+(2026), Article A20 (Theorem 4) (not read; unverified). -/
 @[expose] public def IsConstant (b : Multiset ℕ) : Prop :=
   ∃ x c : ℕ, 0 < c ∧ b = replicate c x
 

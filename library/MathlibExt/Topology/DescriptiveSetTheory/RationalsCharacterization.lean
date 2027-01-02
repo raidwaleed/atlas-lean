@@ -11,9 +11,7 @@ module
 public import Mathlib.Topology.Perfect
 public import Mathlib.Topology.Instances.Rat
 import Mathlib.Order.CompletePartialOrder
-import Mathlib.Topology.Algebra.Module.PerfectSpace
-import Mathlib.Topology.Baire.LocallyCompactRegular
-import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Real.Cardinality
 import Mathlib.Topology.GDelta.MetrizableSpace
 import Mathlib.Topology.Metrizable.Uniformity
 import Mathlib.Topology.UniformSpace.Uniformizable
@@ -32,72 +30,20 @@ open Set Filter
 
 namespace MathlibExt.Topology.DescriptiveSetTheory.RationalsCharacterizationWanted
 
-/-- A nonempty open set in a perfect T1 pseudometric space is infinite. -/
-private theorem infinite_of_nonempty_open {Z : Type*} [PseudoMetricSpace Z] [T1Space Z]
-    [PerfectSpace Z] {U : Set Z} (hne : U.Nonempty) (hU : IsOpen U) : U.Infinite := by
-  by_contra hfin
-  rw [Set.not_infinite] at hfin
-  obtain ⟨x, hxU⟩ := hne
-  have hfin' : (U \ {x}).Finite := hfin.subset Set.sdiff_subset
-  have hclosed : IsClosed (U \ {x}) := hfin'.isClosed
-  have hsingle : ({x} : Set Z) = U ∩ (U \ {x})ᶜ := by
-    ext y
-    simp only [Set.mem_singleton_iff, Set.mem_inter_iff, Set.mem_compl_iff,
-      Set.mem_sdiff]
-    constructor
-    · intro h
-      subst h
-      exact ⟨hxU, fun h => h.2 rfl⟩
-    · intro h
-      by_contra hne'
-      exact h.2 ⟨h.1, hne'⟩
-  have hopen : IsOpen ({x} : Set Z) := by
-    rw [hsingle]
-    exact hU.inter (isOpen_compl_iff.mpr hclosed)
-  have hbot : nhdsWithin x {x}ᶜ = ⊥ := by
-    have hle : nhdsWithin x {x}ᶜ ≤ principal ({x} : Set Z) ⊓ principal ({x} : Set Z)ᶜ :=
-      inf_le_inf (le_principal_iff.mpr (hopen.mem_nhds rfl)) le_rfl
-    rw [inf_principal, Set.inter_compl_self, principal_empty] at hle
-    exact le_bot_iff.mp hle
-  exact Filter.not_neBot.mpr hbot (PerfectSpace.not_isolated x)
-
 /-- A nonempty clopen set in a perfect T1 pseudometric space is infinite. -/
 private theorem infinite_of_nonempty_clopen {Z : Type*} [PseudoMetricSpace Z] [T1Space Z]
     [PerfectSpace Z] {U : Set Z} (hne : U.Nonempty) (hU : IsClopen U) : U.Infinite :=
-  infinite_of_nonempty_open hne hU.isOpen
-
-/-- Singletons in ℝ are nowhere dense. -/
-private theorem nowhereDense_singleton_real {d : ℝ} : IsNowhereDense ({d} : Set ℝ) := by
-  have := PerfectSpace.not_isolated d
-  change interior (closure {d}) = ∅
-  rw [isClosed_singleton.closure_eq]
-  exact interior_singleton d
+  hne.elim fun x hx => infinite_of_mem_nhds x (hU.isOpen.mem_nhds hx)
 
 /-- There are arbitrarily small positive radii avoiding all distances from a point
 in a countable pseudometric space. -/
 private theorem exists_radius_avoid {Z : Type*} [PseudoMetricSpace Z] [Countable Z]
     (x : Z) {δ : ℝ} (hδ : 0 < δ) :
     ∃ r : ℝ, 0 < r ∧ r < δ ∧ ∀ y : Z, dist y x ≠ r := by
-  by_contra hnone
-  have hnone' : ∀ r : ℝ, 0 < r → r < δ → ∃ y : Z, dist y x = r := by
-    intro r hr hrd
-    by_contra hc
-    rw [not_exists] at hc
-    exact hnone ⟨r, hr, hrd, hc⟩
-  have hsub : Set.Ioo (0 : ℝ) δ ⊆ Set.range (fun y : Z => dist y x) := by
-    intro r hr
-    rw [Set.mem_Ioo] at hr
-    obtain ⟨y, hy⟩ := hnone' r hr.1 hr.2
-    exact Set.mem_range.mpr ⟨y, hy⟩
-  have hmeagre : IsMeagre (Set.range (fun y : Z => dist y x)) := by
-    rw [← Set.iUnion_singleton_eq_range]
-    apply isMeagre_iUnion
-    intro y
-    apply IsNowhereDense.isMeagre
-    show IsNowhereDense ({dist y x} : Set ℝ)
-    exact nowhereDense_singleton_real
-  exact not_isMeagre_of_isOpen isOpen_Ioo (nonempty_Ioo.mpr hδ)
-    (IsMeagre.mono hsub hmeagre)
+  have hsub : ¬Set.Ioo 0 δ ⊆ Set.range fun y : Z => dist y x := fun h =>
+    (Cardinal.Real.Ioo_countable_iff.mp ((Set.countable_range _).mono h)).not_gt hδ
+  obtain ⟨r, ⟨hr0, hrδ⟩, hr⟩ := Set.not_subset.mp hsub
+  exact ⟨r, hr0, hrδ, fun y hy => hr ⟨y, hy⟩⟩
 
 /-- Every neighborhood of a point in a countable T2 pseudometric space contains an
 arbitrarily small clopen ball around the point. -/
@@ -126,26 +72,8 @@ private theorem exists_clopen_ball {Z : Type*} [PseudoMetricSpace Z]
   exact Metric.isClosed_closedBall
 
 /-- The rationals have no isolated points. -/
-private theorem perfectSpace_rat : PerfectSpace ℚ := by
-  refine ⟨preperfect_iff_nhds.mpr ?_⟩
-  intro x _ U hU
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU
-  have hxy : (x : ℝ) < (x : ℝ) + ε := lt_add_of_pos_right (x : ℝ) hε
-  obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn hxy
-  have hdist : dist r x < ε := by
-    have hpos : (0 : ℝ) < (r : ℝ) - (x : ℝ) := sub_pos.mpr hr1
-    have hlt : (r : ℝ) - (x : ℝ) < ε := by linarith
-    have heq : dist r x = (r : ℝ) - (x : ℝ) := by
-      rw [Rat.dist_eq, abs_of_pos hpos]
-    rw [heq]
-    exact hlt
-  have hmem : r ∈ U := hball (Metric.mem_ball.mpr hdist)
-  have hne : r ≠ x := by
-    intro hcon
-    have hcast : (r : ℝ) = (x : ℝ) := by rw [hcon]
-    rw [hcast] at hr1
-    exact lt_irrefl _ hr1
-  exact ⟨r, ⟨hmem, mem_univ r⟩, hne⟩
+private theorem perfectSpace_rat : PerfectSpace ℚ :=
+  perfectSpace_iff_forall_not_isolated.mpr fun _ => inferInstance
 
 /-- A block pairs corresponding clopen sets with optional matched points. -/
 private structure Block (X Y : Type*) where
@@ -471,31 +399,7 @@ private def Block.swap {X Y : Type*} (b : Block X Y) : Block Y X :=
 /-- The matched pair of a swapped block is the swapped pair. -/
 private theorem Block.swap_pt {X Y : Type*} (b : Block X Y) (p : Y) (q : X) :
     (Block.swap b).pt = some (p, q) ↔ b.pt = some (q, p) := by
-  cases hb : b.pt with
-  | none =>
-    constructor
-    · intro h
-      have h2 : b.pt.map Prod.swap = some (p, q) := h
-      rw [hb, Option.map_none] at h2
-      exact absurd h2.symm (Option.some_ne_none _)
-    · intro h
-      exact absurd h.symm (Option.some_ne_none _)
-  | some v =>
-    obtain ⟨a, c⟩ := v
-    constructor
-    · intro h
-      have h2 : b.pt.map Prod.swap = some (p, q) := h
-      rw [hb, Option.map_some] at h2
-      have h3 : (c, a) = (p, q) := Option.some_inj.mp h2
-      rw [Prod.mk.injEq] at h3
-      obtain ⟨hcap, hacq⟩ := h3
-      rw [hacq, hcap]
-    · intro h
-      have h3 : (a, c) = (q, p) := Option.some_inj.mp h
-      rw [Prod.mk.injEq] at h3
-      obtain ⟨haq, hcp⟩ := h3
-      change b.pt.map Prod.swap = some (p, q)
-      rw [hb, Option.map_some, Prod.swap_prod_mk, haq, hcp]
+  rcases b with ⟨_, _, _ | _, _⟩ <;> simp [Block.swap, Prod.ext_iff, and_comm]
 
 /-- Swapping twice is the identity. -/
 private theorem Block.swap_swap {X Y : Type*} (b : Block X Y) :
@@ -729,25 +633,6 @@ private theorem exists_shrinkXS {X Y : Type*}
       exists_splitS hgood hb hpt hxb hy hz hzx N
     exact ⟨s', hgood', href, hper, ⟨y, hmatch⟩, hbnd⟩
 
-/-- Shrink step on the `Y` side, via the `X` step on swapped blocks. -/
-private theorem exists_shrinkYS {X Y : Type*}
-    [PseudoMetricSpace X] [PseudoMetricSpace Y] [T2Space X] [T2Space Y]
-    [Countable X] [Countable Y] [PerfectSpace X] [PerfectSpace Y]
-    {s : Set (Block X Y)} (hgood : IsGoodS s) (ystar : Y) (N : ℕ) :
-    ∃ s' : Set (Block X Y), IsGoodS s' ∧
-      (∀ c' ∈ s', ∃ c ∈ s, c'.UX ⊆ c.UX ∧ c'.UY ⊆ c.UY) ∧
-      (∀ b ∈ s, ∀ p q, b.pt = some (p, q) → ∃ b' ∈ s', b'.pt = some (p, q)) ∧
-      (∃ s_, ∃ b' ∈ s', b'.pt = some (s_, ystar) ∧ b'.bound = N) ∧
-      (∀ b' ∈ s', ∀ p q, b'.pt = some (p, q) → b' ∈ s ∨ b'.bound = N) := by
-  have hgoodSwap : IsGoodS (Block.swap '' s) := isGoodS_swap hgood
-  obtain ⟨t', hgood', href', hper', hmatch', hbnd'⟩ :=
-    exists_shrinkXS hgoodSwap ystar N
-  obtain ⟨s_, d', hd', hpt', hbN'⟩ := hmatch'
-  exact ⟨Block.swap '' t', isGoodS_swap hgood', refine_of_swap href', persist_of_swap hper',
-    ⟨s_, Block.swap d', Set.mem_image_of_mem _ hd',
-      (Block.swap_pt d' s_ ystar).mpr hpt', hbN'⟩,
-    new_match_bound_of_swap hbnd'⟩
-
 /-- Shrink a list of `X`-points with a common bound. -/
 private theorem exists_shrink_listXS {X Y : Type*}
     [PseudoMetricSpace X] [PseudoMetricSpace Y] [T2Space X] [T2Space Y]
@@ -793,30 +678,11 @@ private theorem exists_shrink_listYS {X Y : Type*}
       (∀ b ∈ s, ∀ p q, b.pt = some (p, q) → ∃ b' ∈ s', b'.pt = some (p, q)) ∧
       (∀ y ∈ L, ∃ x, ∃ b' ∈ s', b'.pt = some (x, y) ∧ b'.bound = N) ∧
       (∀ b' ∈ s', ∀ p q, b'.pt = some (p, q) → b' ∈ s ∨ b'.bound = N) := by
-  induction L generalizing s with
-  | nil =>
-    refine ⟨s, hgood, ?_, ?_, ?_, ?_⟩
-    · intro c' hc'
-      exact ⟨c', hc', Subset.rfl, Subset.rfl⟩
-    · intro b hb p q hpt
-      exact ⟨b, hb, hpt⟩
-    · intro y hy
-      simp only [List.mem_nil_iff] at hy
-    · intro b' hb' _ _ _
-      exact Or.inl hb'
-  | cons y ys IH =>
-    obtain ⟨s1, hgood1, href1, hper1, hmatch1, hbnd1⟩ := IH hgood
-    obtain ⟨s2, hgood2, href2, hper2, hmatch2, hbnd2⟩ :=
-      exists_shrinkYS hgood1 y N
-    obtain ⟨x0, b0, hb0, hpt0, hbN0⟩ := hmatch2
-    refine ⟨s2, hgood2, refine_trans href1 href2, persist_trans hper1 hper2, ?_,
-      new_match_bound_trans hbnd1 hbnd2⟩
-    intro z hz
-    rw [List.mem_cons] at hz
-    rcases hz with rfl | hmem
-    · exact ⟨x0, b0, hb0, hpt0, hbN0⟩
-    · obtain ⟨s_, b1, hb1, hpt1, hbN1⟩ := hmatch1 z hmem
-      exact ⟨s_, bound_preserveXS hgood1 hper2 hbnd2 hb1 hpt1 hbN1⟩
+  obtain ⟨t, hgood', href, hper, hmatch, hbnd⟩ := exists_shrink_listXS (isGoodS_swap hgood) L N
+  refine ⟨Block.swap '' t, isGoodS_swap hgood', refine_of_swap href, persist_of_swap hper,
+    fun y hy => ?_, new_match_bound_of_swap hbnd⟩
+  obtain ⟨x, d, hd, hpt, hdN⟩ := hmatch y hy
+  exact ⟨x, d.swap, Set.mem_image_of_mem _ hd, (d.swap_pt x y).mpr hpt, hdN⟩
 
 /-- One full stage: match the first `N+1` points on each side with bound `N`. -/
 private theorem exists_stageXS {X Y : Type*}

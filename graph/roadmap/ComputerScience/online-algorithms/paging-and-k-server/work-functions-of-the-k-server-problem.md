@@ -10,7 +10,9 @@ where the minimum is over the configurations $Y$ with a server at $r_t$.
 
 Each $w_t$ is $1$-Lipschitz for the matching distance, $|w_t(X) - w_t(Y)| \le d(X, Y)$ ([page](abs-work-fn-sub-le-match-dist.md)), and the offline optimum after $t$ requests is $\min_X w_t(X)$ ([page](opt-cost-eq-of-real-min-work-fn.md)).
 
-The source's claims beyond the statement above. The work function records the least cost of serving the requests, including final relocation. The algorithm and its update rule are separate from this definition (Section 2), as is its competitive bound (Section 1; see [The work function algorithm is $(2k-1)$-competitive](../work-function-analysis-of-k-server/wfa-is-2k-minus-1-competitive.md)).
+The source's claims beyond the statement above. The work function records the least cost of serving the requests, including final relocation.
+
+The update rule and the algorithm are separate from this definition (Section 2). For a request $r$ write $(w \wedge r)(X) = \min_{Y \ni r} \big( w(Y) + d(Y, X) \big)$, so that $w_t = w_{t-1} \wedge r_t$. If $w$ is $1$-Lipschitz, the update keeps the values of $w$ on the configurations with a server at $r$, and these values determine all others. The *work function algorithm* starts in $A_0 = C_0$. At the request $r_t$ it updates $w_{t-1}$ to $w_t$ and moves from $A_{t-1}$ to a configuration $A_t$ with a server at $r_t$ that minimizes $d(A_{t-1}, A_t) + w_t(A_t)$ among all such configurations. Ties may be resolved in any way. Its competitive bound is a separate result (Section 1; see [The work function algorithm is $(2k-1)$-competitive](../work-function-analysis-of-k-server/wfa-is-2k-minus-1-competitive.md)).
 
 ## Sources
 

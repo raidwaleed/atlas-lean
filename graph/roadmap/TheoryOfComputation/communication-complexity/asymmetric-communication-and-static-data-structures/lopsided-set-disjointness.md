@@ -1,8 +1,14 @@
 # Lopsided set disjointness
 
-For integers $N, B \ge 1$, *lopsided set disjointness* $\mathrm{LSD}_{N,B}$ (Pătraşcu, Section 1.2) gives Alice a set $S$ of exactly $N$ elements of the universe $[N] \times [B]$, Bob an arbitrary $T \subseteq [N] \times [B]$, and has value $1$ iff $S \cap T = \emptyset$; Alice has $\binom{NB}{N}$ possible inputs. Its restriction *blocked* $\mathrm{LSD}_{N,B}$ (Pătraşcu, Section 3) splits the universe into the $N$ blocks $\{i\} \times [B]$ and promises that $S$ contains exactly one element of every block, so Alice has $B^N$ possible inputs ($N \log_2 B$ bits) while Bob still has $2^{NB}$ ($NB$ bits). General $\mathrm{LSD}_{N,B}$ reduces to blocked $\mathrm{LSD}$ with $O(N)$ additional communication (Pătraşcu, Lemma 9).
+Let $N$ and $B$ be natural numbers and $[N] = \{1, \dots, N\}$, $[B] = \{1, \dots, B\}$. *Lopsided set disjointness* $\mathrm{LSD}_{N,B}$ is the communication problem in which Alice holds a set $S$ of exactly $N$ elements of the universe $[N] \times [B]$, Bob holds an arbitrary set $T \subseteq [N] \times [B]$, and the value is $1$ if $S \cap T = \emptyset$ and $0$ otherwise. For $N = 0$ Alice's only set is $\emptyset$, and the value is $1$. For $B = 0 < N$ Alice has no possible input.
+
+See also [Blocked lopsided set disjointness](blocked-lopsided-set-disjointness.md), [Reduction of lopsided set disjointness to blocked instances](reduction-of-lopsided-set-disjointness-to-blocked-instances.md) and [Communication lower bound for lopsided set disjointness](lsd-tradeoff.md).
+
+## Remarks
+
+The source's claims beyond the statement above. Alice has $\binom{NB}{N}$ possible inputs, and Bob has $2^{NB}$. These counts are not part of the formal definition.
 
 ## Sources
 
-- Mihai Pătraşcu, "Unifying the Landscape of Cell-Probe Lower Bounds", SIAM Journal on Computing 40(3) (2011); FOCS (2008), arXiv:1010.3783.
+- Mihai Pătraşcu, "Unifying the Landscape of Cell-Probe Lower Bounds", SIAM Journal on Computing 40(3) (2011); FOCS (2008), arXiv:1010.3783, Section 1.2.
 - Peter Bro Miltersen, Noam Nisan, Shmuel Safra, Avi Wigderson, "On Data Structures and Asymmetric Communication Complexity", Journal of Computer and System Sciences 57(1) (1998).

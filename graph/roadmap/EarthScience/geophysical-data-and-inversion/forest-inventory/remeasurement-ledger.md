@@ -10,14 +10,6 @@ For this endpoint account, **survivor growth** is final minus initial volume on 
 
 A repeat census describes two dates; it supplies no yield curve or harvest schedule by itself. For a sampled stand, a second inventory also needs its own coverage and a design appropriate to paired or independent plots.
 
-## Depends on
-
-- [Which stems belong to a fixed-area plot?](fixed-area-plot-tally.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Roesch, Green and Scott (1989), [“New Compatible Estimators for Survivor Growth and Ingrowth from Remeasured Horizontal Point Samples,” pp. 281–282, opening accounting equation and tree-category definitions](https://research.fs.usda.gov/download/treesearch/629.pdf). The exercise uses the stock-change bookkeeping, **not** the paper's horizontal-point estimators.

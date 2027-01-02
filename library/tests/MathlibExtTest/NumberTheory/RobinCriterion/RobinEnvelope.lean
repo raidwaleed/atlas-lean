@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.RobinCriterion.RobinEnvelope
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-! # Removing double zeros at the two imaginary units -/
 

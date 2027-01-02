@@ -147,11 +147,12 @@ theorem smul_toValuationSubring : (σ • v).toValuationSubring = σ • v.toVal
 instance : MulAction (F ≃ₐ[K] F) (Place K F) where
   one_smul v := by
     ext1
-    rw [smul_toValuationSubring, one_smul]
+    rw [smul_toValuationSubring]
+    exact (ValuationSubring.pointwiseMulAction (G := F ≃ₐ[K] F)).one_smul _
   mul_smul σ τ v := by
     ext1
     simp only [smul_toValuationSubring]
-    rw [mul_smul]
+    exact (ValuationSubring.pointwiseMulAction (G := F ≃ₐ[K] F)).mul_smul _ _ _
 
 theorem ord_smul (f : F) : (σ • v).ord (σ f) = v.ord f :=
   ord_congrRingEquiv σ.toRingEquiv σ.commutes v f

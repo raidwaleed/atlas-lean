@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.RingTheory.DividedPowers.Basic
 public import Mathlib.RingTheory.Ideal.Operations
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.RingTheory.Ideal.BigOperators
@@ -37,6 +38,31 @@ Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions a
 Congruences*, INTEGERS 24 (2024), Article A46, Section 2.2. -/
 @[expose] public def IsDividedPowerIdeal {A : Type*} [CommSemiring A] (I : Ideal A) : Prop :=
   ∀ a ∈ I, ∀ k : ℕ, 1 ≤ k → ∃ c ∈ I, a ^ k = (k.factorial : A) * c
+
+/-- **The zero ideal is a divided-power ideal.** In every commutative ring, the zero ideal is a
+divided-power ideal.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Section 2.2 (the definition). -/
+public theorem isDividedPowerIdeal_bot {A : Type*} [CommRing A] :
+    IsDividedPowerIdeal (⊥ : Ideal A) := by
+  intro a ha k hk
+  rw [Ideal.mem_bot] at ha
+  refine ⟨0, Ideal.zero_mem _, ?_⟩
+  rw [ha, zero_pow (Nat.one_le_iff_ne_zero.mp hk), mul_zero]
+
+/-- **Ideals with divided powers are divided-power ideals.** Let $I$ be an ideal of a commutative
+ring $A$. If $I$ carries a divided-power structure $(\gamma_k)_{k \ge 0}$ in the usual sense, then
+$I$ is a divided-power ideal: for every $a \in I$ and every $k \ge 1$ there is $c \in I$ with
+$a^k = k!\, c$.
+
+Source: S. Anni, A. Ghitza and A. Medvedovsky, *Elementary Symmetric Functions and Deep Power-Sum
+Congruences*, INTEGERS 24 (2024), Article A46, Section 2.2 (the maps `γ_k(a) = a ^ k / k!`). -/
+public theorem DividedPowers.isDividedPowerIdeal {A : Type*} [CommRing A] {I : Ideal A}
+    (hI : DividedPowers I) : IsDividedPowerIdeal I := by
+  intro a ha k hk
+  exact ⟨hI.dpow k a, hI.dpow_mem (Nat.one_le_iff_ne_zero.mp hk) ha,
+    (hI.factorial_mul_dpow_eq_pow ha).symm⟩
 
 /-- **The $p$-th power criterion for divided-power ideals.** Let $p$ be a prime and let $A$ be a
 commutative ring in which every natural number not divisible by $p$ is a unit (a

@@ -25,6 +25,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from unittest.mock import patch
 
+from scripts import clean_git_environment  # noqa: F401
 from scripts.graph import card_moves, cards, fragments, graph_folder
 from scripts.graph import generate_wiki as wiki
 
@@ -3683,16 +3684,35 @@ class FolderHandover(unittest.TestCase):
         self.site(first, then, before)
 
     def test_a_double_departure_is_refused(self) -> None:
-        # 20 is retired at g/p for 50; the page and the folder of g/p both move away as 50.
+        # 20 is retired at g/p for 50; the page and the folder of g/p both move away as 50, in either order.
         g = self.g
-        rows = ({"statement": af(20), "page": f"{g}/p", "replaced_by": af(50)},
-                {"page": f"{g}/p", "to": f"{g}/q", "article_id": af(50)},
-                {"folder": f"{g}/p", "to": f"{g}/f", "article_id": af(50)})
-        self.assertIn(f"{cards.MOVES}: {g}/p moved both as a page and as a folder; an address has one owner",
-                      self.checked(*rows))
-        with self.assertRaisesRegex(load_hook().CardDataError, f"{g}/p is the last address of the retired statement "
-                                    f"{af(20)}, and moved both as a page and as a folder; an address has one owner"):
-            self.site(*rows)
+        retire = {"statement": af(20), "page": f"{g}/p", "replaced_by": af(50)}
+        page = {"page": f"{g}/p", "to": f"{g}/q", "article_id": af(50)}
+        folder = {"folder": f"{g}/p", "to": f"{g}/f", "article_id": af(50)}
+        for rows in ((retire, page, folder), (retire, folder, page)):
+            with self.subTest(rows=rows):
+                self.assertIn(f"{cards.MOVES}: {g}/p moved both as a page and as a folder; an address has one owner",
+                              self.checked(*rows))
+                with self.assertRaisesRegex(load_hook().CardDataError, f"{g}/p is the last address of the retired "
+                                            f"statement {af(20)}, and moved both as a page and as a folder; an address "
+                                            "has one owner"):
+                    self.site(*rows)
+
+    def test_a_double_departure_with_no_retirement_is_refused(self) -> None:
+        # The page 21 and the folder 50 both move away from g/x, where nothing was retired, in either order.
+        g = self.g
+        page = {"page": f"{g}/x", "to": f"{g}/y", "article_id": af(21)}
+        folder = {"folder": f"{g}/x", "to": f"{g}/z", "article_id": af(50)}
+        owner = f"{g}/x moved both as a page and as a folder; an address has one owner"
+        for rows in ((page, folder), (folder, page)):
+            with self.subTest(rows=rows):
+                self.assertEqual(self.checked(*rows), [f"{cards.MOVES}: {owner}"])
+                with self.assertRaisesRegex(load_hook().CardDataError, owner):
+                    self.site(*rows)
+        # Each from an address of its own, both take them.
+        apart = (page, {**folder, "folder": f"{g}/w"})
+        self.assertEqual(self.checked(*apart), [])
+        self.site(*apart)
 
     def test_arrivals_keep_their_order(self) -> None:
         # 20 is retired at g/p for 21; 24 moves from g/r into the vacant g/p, and 21 is retired at g/q for 24 later.

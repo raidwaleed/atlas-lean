@@ -8,7 +8,7 @@ $$\operatorname{cost}_{\widetilde R}(S)+\operatorname{cost}_{\overline R}(S)=4n+
 
 so the better of the two references prints $S$ with cost at most $2n$. Moreover the base complement $\varphi$ ($A\leftrightarrow T$, $C\leftrightarrow G$) is a bijection of $\{A,C,G,T\}^n$ with $\operatorname{cost}_{\widetilde R}(S)+\operatorname{cost}_{\widetilde R}(\varphi(S))=4n+1$ for every homopolymer-free $S$.
 
-## Expansion
+## Proof sketch
 
 Split the cost into per-character waiting times: $X_1$ is the position of $s_1$ in one period of $R$ ($1\le X_1\le4$), and for $i\ge2$, $X_i$ is the cyclic distance from $s_{i-1}$ to $s_i$ along $R$, which lies in $\{1,2,3\}$ when $s_i\ne s_{i-1}$. Reversing the cyclic order turns a forward distance $k\in\{1,2,3\}$ into $4-k$ and a starting position $k$ into $5-k$, so the per-character costs under $\widetilde R$ and $\overline R$ add to $4$ for $i\ge2$ and to $5$ for $i=1$; summing gives $4n+1$. Complementing both the strand and the reference leaves the cost unchanged and maps $\widetilde R$ to $\overline R$, which gives the bijection statement. For uniformly random homopolymer-free strands, the cost under $(ACGT)^*$ is a sum of independent uniform steps with mean close to $2n$; choosing per strand the cheaper of the two references reflects this sum about $2n$, and this is the first of two ideas behind the batched upper bound.
 

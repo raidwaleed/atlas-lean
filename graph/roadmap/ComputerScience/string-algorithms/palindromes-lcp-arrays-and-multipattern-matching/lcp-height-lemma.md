@@ -10,6 +10,10 @@ $$
 
 that is, $h(i + 1) \ge h(i) - 1$ with subtraction truncated at zero.
 
+## Proof sketch
+
+The case $h(i)\le1$ is immediate. If $j$ immediately precedes $i$ in suffix order and they share a prefix of length $h(i)\ge2$, then $j + 1$ precedes $i + 1$ and shares a prefix of length $h(i) - 1$; the immediate predecessor of $i+1$ shares at least as much.
+
 ## Sources
 
 - T. Kasai, G. Lee, H. Arimura, S. Arikawa and K. Park, "Linear-Time Longest-Common-Prefix Computation in Suffix Arrays and Its Applications", Combinatorial Pattern Matching (CPM 2001), LNCS 2089, Springer, 2001.

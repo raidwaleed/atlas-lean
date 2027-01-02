@@ -12,6 +12,10 @@ $$
 
 Written as formulas, as in the source, the union is a disjunction and $P\cap B$ is $B\land P$.
 
+## Proof sketch
+
+In the image of a composition, the witness to the composed relation supplies the intermediate store. A witness for a union belongs to one of the two branches, and a test leaves its store unchanged.
+
 ## Expansion
 
 Statement prerequisites:

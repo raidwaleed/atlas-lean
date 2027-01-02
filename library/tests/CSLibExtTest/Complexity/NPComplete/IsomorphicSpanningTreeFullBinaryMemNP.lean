@@ -17,25 +17,27 @@ namespace MetaMathlibExt.Complexity.NPComplete.IsomorphicSpanningTreeFullBinary
 example : isomorphicSpanningTreeFullBinaryDec ∈ Cslib.Complexity.NP :=
   isomorphicSpanningTreeFullBinary_mem_NP
 
--- Zero must be covered even if there are no pattern edges.
-example : Good ((1, [], 1, []), [], [(0, 0)]) := by
-  simp [Good, Linked, GraphColoring.Verification.ok, GraphColoring.Verification.recs,
-    GraphColoring.Verification.allPairs]
+-- Entry `v` of a table holds the image and the depth of the pattern vertex `v`.
+example : Good (1, [], 1, []) [(0, 0)] := by decide
 
-example : ¬ Good ((1, [], 1, []), [], []) := by
-  simp [Good]
+-- Zero must be covered even if there are no pattern edges.
+example : ¬ Good (1, [], 1, []) [] := by decide
 
 -- The middle vertex of the pattern goes to the last vertex of the host.
 private abbrev triple : IsomorphicSpanningTree.IsomorphicSpanningTreeInstance :=
   (3, [(2, 0), (1, 2)], 3, [(0, 1), (1, 2)])
 
-example : Good (triple, [(2, 0), (1, 2)], [(0, 0), (1, 2), (2, 1)]) := by
-  refine ⟨by decide, rfl, rfl, ?_, ?_, ?_, ?_, Or.inr ?_⟩ <;> simp [Shape, Linked]
+example : Good triple [(0, 0), (2, 1), (1, 2)] := by decide
 
 -- Identifying the two leaves preserves edges but fails injectivity.
-example : ¬ Good (triple, [(2, 0), (1, 2)], [(0, 0), (1, 2), (2, 0)]) := by
-  rintro ⟨_, _, _, _, _, _, h, _⟩
-  exact absurd (h (0, 0) (by simp) (2, 0) (by simp)).1 (by decide)
+example : ¬ Good triple [(0, 0), (2, 1), (0, 2)] := by decide
+
+-- The depths must lead every vertex to zero.
+example : ¬ Good triple [(0, 0), (2, 1), (1, 1)] := by decide
+
+-- A triangle with an isolated vertex has the right number of edges but is not connected.
+example : ¬ ∃ d₁ < 4, ∃ d₂ < 4, ∃ d₃ < 4, Good (4, [(1, 2), (2, 3), (3, 1)], 4,
+    [(1, 2), (2, 3), (3, 1)]) [(0, 0), (1, d₁), (2, d₂), (3, d₃)] := by decide
 
 -- A four-vertex path has two degree-two vertices, not one.
 example : ¬ Shape [(0, 1), (1, 2), (2, 3)] [0, 1, 2, 3] := by

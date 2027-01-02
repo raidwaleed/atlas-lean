@@ -11,6 +11,7 @@ module
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSupport.SearchModel
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Partial products of abundances

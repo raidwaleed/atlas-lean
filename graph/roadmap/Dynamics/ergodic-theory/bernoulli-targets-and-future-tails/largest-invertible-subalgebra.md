@@ -6,10 +6,7 @@ The map $U$ is injective, and $\mathfrak D_T$ is a sub-σ-algebra with $U\mathfr
 
 ## Expansion
 
-- Injectivity of pullback on event classes.
-- Invariance of the future tail under pullback: $U\mathfrak D_T=\mathfrak D_T$.
-- Maximality among sub-σ-algebras that $U$ maps onto themselves.
-- Equality of the tail and the whole algebra for automorphisms modulo null sets.
+The four steps, injectivity of pullback on event classes, the invariance $U\mathfrak D_T=\mathfrak D_T$, maximality among the sub-σ-algebras that $U$ maps onto themselves, and the equality of the tail and the whole algebra for automorphisms modulo null sets, are short and need no page; their proofs are in the change that wrote this section. It remains to settle the page on the future tail, on which the statement rests.
 
 ## Depends on
 

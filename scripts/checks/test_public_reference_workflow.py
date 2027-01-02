@@ -15,6 +15,9 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+import clean_git_environment  # noqa: E402,F401
+
 WORKFLOW = ROOT / ".github/workflows/public-references.yml"
 REPOSITORY = "example/repository"
 BASE, HEAD, SCANNER = "a" * 40, "b" * 40, "c" * 40

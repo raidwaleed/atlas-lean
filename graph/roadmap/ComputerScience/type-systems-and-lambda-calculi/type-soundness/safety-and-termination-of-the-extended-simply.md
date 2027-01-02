@@ -1,25 +1,29 @@
-# Safety and termination of the extended simply typed lambda calculus
+# Termination of call-by-value evaluation of closed terms in the extended simply typed lambda calculus
 
-Extend the simply typed lambda calculus with the unit type and $\langle\rangle$, binary products with pairing $\langle e_1, e_2 \rangle$ and
-projections $e \cdot l$, $e \cdot r$, binary sums with injections $l \cdot e$, $r \cdot e$ and case analysis, and $\mathbf{let}$. Booleans are the sum
-$\mathrm{unit} + \mathrm{unit}$, with conditionals given by case analysis, and $\mathbf{let}\ x\ \mathbf{be}\ e_1\ \mathbf{in}\ e_2$ evaluates $e_1$ to a value and
-substitutes it for $x$. Use the eager (call-by-value) dynamics, in which pairs and injections are values only when their components
-are values. Then:
+Fix a set of base types. The *extended simply typed lambda calculus* has the base types, function types, the unit type with $\langle\rangle$, binary products with pairing $\langle e_1, e_2 \rangle$ and
+projections $e \cdot l$, $e \cdot r$, binary sums with injections $l \cdot e$, $r \cdot e$ and case analysis, a type of booleans with the constants $\mathsf{true}$ and $\mathsf{false}$ and conditionals, and
+$\mathbf{let}$. Its terms are the well-typed ones. The *values* are the abstractions, $\langle\rangle$, $\mathsf{true}$, $\mathsf{false}$, the pairs whose two components are values and the injections of a value.
+One-step reduction $e \mapsto e'$ follows the eager (call-by-value) dynamics from left to right; in particular $\mathbf{let}\ x\ \mathbf{be}\ e_1\ \mathbf{in}\ e_2$ evaluates $e_1$ to a value and substitutes it for $x$, and
+nothing is reduced under a binder or in a branch of a conditional or a case analysis.
 
-- **Preservation.** If $e : \tau$ and $e \mapsto e'$, then $e' : \tau$.
-- **Progress.** If $e : \tau$ is closed, then either $e$ is a value or $e \mapsto e'$ for some $e'$.
-- **Termination.** Every closed well-typed term reaches a value in finitely many steps.
+Every closed term $e$ of type $\tau$ reaches a value in finitely many steps: there is a value $v$ of type $\tau$ such that $e \mapsto^* v$, where $\mapsto^*$ stands for zero or more steps.
 
-Termination follows from strong normalization: every term of the simply typed lambda calculus with products is strongly normalizable,
-by Tait's reducibility method, and strong normalization also holds with sums. Alternatively, encode $U + V$ in System F as
-$\Pi X.\, (U \to X) \to (V \to X) \to X$, under which each case reduction is simulated by $\beta$-reductions, and use strong normalization of
-System F. Call-by-value evaluation is one particular reduction sequence, so it terminates.
+See [Types of the extended simply typed lambda calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/extended-simply-typed-lambda-calculus/intrinsically-typed-lambda-calculus-with-unit-pr/ty.md) and
+[Intrinsically typed terms of the extended simply typed lambda calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/extended-simply-typed-lambda-calculus/intrinsically-typed-lambda-calculus-with-unit-pr/tm.md) for the syntax,
+[Values of the extended simply typed lambda calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/extended-simply-typed-lambda-calculus/call-by-value-dynamics-for-the-extended-simply-t/value.md) and
+[Small-step call-by-value reduction in the extended calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/extended-simply-typed-lambda-calculus/call-by-value-dynamics-for-the-extended-simply-t/step.md) for the dynamics and for preservation, and
+[Progress for closed terms](../simply-typed-lambda-calculus-semantics-typing-normalization/extended-simply-typed-lambda-calculus/call-by-value-dynamics-for-the-extended-simply-t/progress.md) for progress.
 
-## Proof depends on
+## Remarks
 
-- [Progress for closed STLC terms](../simply-typed-lambda-calculus-semantics-typing-normalization/operational-semantics-of-the-simply-typed-lambda/progress.md)
-- [Termination of the call-by-value simply typed lambda calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/normalization-of-the-simply-typed-lambda-calculu/terminates-closed.md)
-- [Strong normalization of System F](../normalization-and-logical-relations/strong-normalization-of-system-f.md)
+The source's claims beyond the statement above. In Harper's book the booleans can be defined as the sum $\mathrm{unit} + \mathrm{unit}$, with conditionals given by case analysis.
+
+The theorem covers the calculus in which the booleans are the sum $\mathrm{unit} + \mathrm{unit}$: its terms are the terms above in which the type of booleans and its constants and conditional do not occur. For it, termination also follows from strong normalization: every term of the simply typed lambda calculus with products is strongly normalizable, by Tait's reducibility method, and strong normalization also holds with sums. Alternatively, encode $U + V$ in System F as $\Pi X.\, (U \to X) \to (V \to X) \to X$, under which each case reduction is simulated by $\beta$-reductions, and use [strong normalization of System F](../normalization-and-logical-relations/strong-normalization-of-system-f.md). Call-by-value evaluation is one particular reduction sequence, so it terminates.
+
+## Proof sketch
+
+The proof is by Tait's reducibility method. See [Tait reducibility for closed terms of the extended calculus](../simply-typed-lambda-calculus-semantics-typing-normalization/extended-simply-typed-lambda-calculus/termination-of-the-extended-simply-typed-lambda/reducible.md) for the definition, by recursion on the type, of the reducible closed terms.
+Every reducible closed term reaches a value. By induction on the term, replacing every free variable of a term, all at once, by a reducible closed term of the same type as the variable gives a reducible closed term. A closed term has no free variables, so it is reducible.
 
 ## Sources
 

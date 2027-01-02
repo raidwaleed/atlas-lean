@@ -2,7 +2,7 @@
 
 A cut of a branching process is one of its reachable markings, the future of a cut is the part of the process that lies after or beside it, and a transition's last known cut is the set of places that are initially marked or produced by one of its causal predecessors, and consumed by none of them.
 
-Let $N_0$ be a safe net in which every transition produces at least one place, that is, $\mathit{post}(t) \ne \varnothing$ for every transition $t$, and let $B = (N, \pi)$ be one of its [branching processes](petri-games-and-winning-strategies.md), where $N = (\mathcal P_B, \mathcal T_B, \mathit{pre}_B, \mathit{post}_B, \mathit{In}_B)$, with causality $\le$ and concurrency as defined there. Write $x < y$ when $x \le y$ and $x \ne y$, and $x \parallel y$ when $x$ and $y$ are concurrent.
+Let $N_0$ be a safe net in which every transition produces at least one place, that is, $\mathit{post}(t) \ne \varnothing$ for every transition $t$, and let $B = (N, \pi)$ be one of its [branching processes](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/branching-processes-of-a-petri-net.md), where $N = (\mathcal P_B, \mathcal T_B, \mathit{pre}_B, \mathit{post}_B, \mathit{In}_B)$, with causality $\le$ and concurrency as in [Occurrence nets](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/occurrence-nets.md). Write $x < y$ when $x \le y$ and $x \ne y$, and $x \parallel y$ when $x$ and $y$ are concurrent.
 
 - A *cut* of $B$ is a reachable marking of $N$.
 - For a cut $C$, the *future* $\mathrm{Fut}(B, C)$ is the net whose places and transitions are the nodes $x$ of $N$ with $p \le x$ or $p \parallel x$ for every $p \in C$, whose preset and postset maps are those of $N$ restricted to these transitions, and whose initial marking is $C$; it carries the restriction of $\pi$.
@@ -16,7 +16,9 @@ Every transition is assumed to produce a place because a place consumed by a tra
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri nets with possibly infinitely many places and transitions](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/petri-nets-with-possibly-infinite-node-sets.md)
+- [Occurrence nets](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/occurrence-nets.md)
+- [Branching processes of a Petri net](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/branching-processes-of-a-petri-net.md)
 
 ## Sources
 

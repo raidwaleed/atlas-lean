@@ -17,9 +17,35 @@ public import Mathlib.Combinatorics.SimpleGraph.Prod
 /-!
 # NORINORI: definitions
 
+A Norinori board (Biro and Schmidt 2017) is a grid of `m × n` squares cut into regions, each of
+them a connected polyomino. To solve it, make squares black so that:
+1. every black square shares a side with exactly one other black square;
+2. every region has exactly two black squares.
+
+By their Theorem 1, deciding whether a board has a solution is NP-complete.
+
+INSTANCE: an `m × n` grid partitioned into connected regions.
+QUESTION: can squares be made black so that rules 1 and 2 hold?
+
 Each entry of the rectangular board identifies a region. The language requires all regions
 to be connected and asks for two black squares per region, each with one black neighbour.
 A pair of neighbours need not lie in the same region.
+
+Representation. The grid is given row by row, each square carrying the label of its region; a
+region is the set of squares with one label, so the instance size is proportional to the area
+plus the binary length of the labels. Squares are `Fin m × Fin n`, neighbors when adjacent in
+Mathlib's grid graph `pathGraph m □ pathGraph n`; `WellFormed` requires every region to be
+connected (`SimpleGraph.Preconnected` of the subgraph the grid graph induces on it). A choice of
+black squares is a function `ℕ → ℕ → Bool` read on the grid.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`norinori_npComplete` in `CSLibExt.Complexity.NPComplete.Norinori` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 M. Biro and C. Schmidt, "Computational complexity and bounds for Norinori and LITS", Proc. 33rd

@@ -26,8 +26,8 @@ In two space dimensions the kernel of the same initial-velocity problem has supp
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf#page=210), UCSD lecture notes, June 9, 2003, §47.6.2, distributional limit for the sine kernel and its support for odd dimensions, pp. 988–989.
-- B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=729), UCSD lecture notes, June 9, 2003, §33.4, Figures 33.1–33.2, discussion of sharp propagation and Proposition 33.5, pp. 715–717.
+- B. K. Driver, *Analysis Tools with Applications*, Part 2, UCSD lecture notes, June 9, 2003, §47.6.2, distributional limit for the sine kernel and its support for odd dimensions, pp. 988–989.
+- B. K. Driver, *Analysis Tools with Applications*, Part 1, UCSD lecture notes, June 9, 2003, §33.4, Figures 33.1–33.2, discussion of sharp propagation and Proposition 33.5, pp. 715–717.
 
 ## Related topics
 

@@ -33,9 +33,14 @@ example : check chain [(0, 0, 1, 0), (0, 2, 3, 1)] = false := by decide
 example : check (1, [1, 1], [], 1) [(0, 0, 1, 0), (1, 0, 1, 0)] = false := by decide
 example : check (1, [1], [(0, 0)], 2) [(0, 0, 1, 0)] = false := by decide
 
--- No task needs a slot. Malformed input or certificate frames still fail.
-example : verify (bitEncode ((1, [], [], 0) : UetUctSchedulingInstance), []) = true := by decide
-example : verify ([], []) = false := by decide
-example : verify (bitEncode chain, [true]) = false := by decide
+-- Task numbers must cover the entire range in order, even when it is empty.
+example : check chain [(0, 0, 1, 0)] = false := by decide
+example : check chain [(1, 1, 2, 0), (0, 0, 1, 0)] = false := by decide
+example : check (1, [], [], 0) [] = true := by decide
+
+-- An empty input or an incomplete certificate frame prevents decoding the pair.
+example : bitDecode (α := UetUctSchedulingInstance × List Row) (delimit []) = none := by decide
+example : bitDecode (α := UetUctSchedulingInstance × List Row)
+    (delimit (bitEncode chain) ++ [true]) = none := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.UetUctScheduling

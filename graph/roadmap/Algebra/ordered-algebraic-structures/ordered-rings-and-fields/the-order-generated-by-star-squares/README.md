@@ -12,4 +12,4 @@ Over the complex numbers with conjugation, a star square is the squared modulus 
 
 ## In Mathlib
 
-- [Compatibility with the ordinary ring order in the commutative case — `StarOrderedRing.toIsOrderedRing`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Ring/Star.lean#L38 "StarOrderedRing.toIsOrderedRing")
+- [Compatibility with the ordinary ring order in the commutative case — `StarOrderedRing.toIsOrderedRing`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Ring/Star.lean#L41 "StarOrderedRing.toIsOrderedRing")

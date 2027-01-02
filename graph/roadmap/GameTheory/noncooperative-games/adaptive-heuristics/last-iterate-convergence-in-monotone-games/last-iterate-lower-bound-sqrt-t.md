@@ -13,8 +13,10 @@ Restrict to bilinear games $\min_x \max_y x^\top M y$, on which such methods act
 
 ## Depends on
 
-- [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
-- [Gap function and tangent residual for monotone variational inequalities](gap-function-and-tangent-residual.md)
+- [Extragradient method](extragradient-and-optimistic-gradient.md)
+- [Optimistic gradient descent-ascent](optimistic-gradient-descent-ascent.md)
+- [Gap function of a variational inequality](gap-function-and-tangent-residual.md)
+- [Unilateral improvements and the gap function](unilateral-improvements-and-the-gap-function.md)
 - [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
 - [Averaged extragradient iterates converge at rate O(1/T)](mirror-prox-averaged-rate.md)
 

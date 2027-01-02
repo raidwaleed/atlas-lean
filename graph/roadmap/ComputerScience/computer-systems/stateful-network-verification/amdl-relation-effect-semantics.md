@@ -16,7 +16,7 @@ Once in error, further actions leave the state and the output so far unchanged. 
 
 ## Depends on
 
-- [Stateful networks of middleboxes](stateful-networks-of-middleboxes.md)
+- [Stateful networks of middleboxes](stateful-network.md)
 
 ## Proof depends on
 

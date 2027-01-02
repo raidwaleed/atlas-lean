@@ -12,6 +12,7 @@ public import MathlibExt.InformationTheory.MeasureConditionalMutualInformation
 import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 import Mathlib.InformationTheory.KullbackLeibler.ChainRule
 import Mathlib.Probability.Kernel.Composition.Lemmas
+import MathlibExt.Probability.Kernel.CompProdMap
 
 
 /-!
@@ -276,21 +277,6 @@ private theorem conditional_bound {Z S A B : Type*}
         rw [← Measure.compProd_map measurable_fst, ← Kernel.fst_eq, Kernel.fst_prod]
   simpa only [← hA, ← hfactor] using fork_bound Q.fst Q.condKernel.fst Q.condKernel.snd
 
-private theorem map_compProd_swap {Z S A : Type*}
-    [MeasurableSpace Z] [MeasurableSpace S] [MeasurableSpace A]
-    (ρ : Measure (S × Z)) [IsFiniteMeasure ρ]
-    (κ : Kernel (S × Z) A) [IsMarkovKernel κ] :
-    (ρ ⊗ₘ κ).map (Prod.map Prod.swap id) =
-      (ρ.map Prod.swap) ⊗ₘ (κ.comap Prod.swap measurable_swap) := by
-  apply Measure.ext_prod
-  intro s t hs ht
-  rw [Measure.map_apply (measurable_swap.prodMap measurable_id) (hs.prod ht)]
-  change (ρ ⊗ₘ κ) ((Prod.swap ⁻¹' s) ×ˢ t) = _
-  rw [Measure.compProd_apply_prod (measurable_swap hs) ht,
-    Measure.compProd_apply_prod hs ht,
-    setLIntegral_map hs ((κ.comap Prod.swap measurable_swap).measurable_coe ht) measurable_swap]
-  simp only [Kernel.comap_apply, Prod.swap_swap]
-
 private theorem conditional_zero_swap {Z S A B : Type*}
     [MeasurableSpace Z] [MeasurableSpace S] [MeasurableSpace A] [MeasurableSpace B]
     [StandardBorelSpace A] [StandardBorelSpace B] [Nonempty A] [Nonempty B]
@@ -307,7 +293,8 @@ private theorem conditional_zero_swap {Z S A B : Type*}
   have hf : Q' = (Q.fst.map Prod.swap) ⊗ₘ (κ ×ₖ η) := by
     change Q.map (Prod.map Prod.swap id) = _
     conv_lhs => rw [hfactor]
-    rw [map_compProd_swap, Kernel.comap_prod]
+    rw [Measure.map_prodMap_compProd_of_leftInverse _ measurable_swap measurable_swap
+      Prod.swap_leftInverse, Kernel.comap_prod]
   have hfst : Q'.fst = Q.fst.map Prod.swap := by rw [hf, Measure.fst_compProd]
   rw [InformationTheory.conditionalMutualInformation_eq_klDiv_of_disintegration Q'
     (κ ×ₖ η) (by rw [hfst]; exact hf), Kernel.fst_prod, Kernel.snd_prod]

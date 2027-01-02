@@ -10,8 +10,8 @@ Let $C$ be a unital complex C-star algebra, and use the notation of [Stable inve
 
 ## Expansion
 
-A good expansion adds a page for the path of rotations that joins $\operatorname{diag}(uv, 1)$ to $\operatorname{diag}(u, v)$, and one for the fact
-that $\mathrm{GL}_n(\mathbb{C})$ is path-connected.
+- Settle the lemma page on invertible complex matrices linked under `## Proof depends on`, then formalize the statement.
+- For equal-size $u, v$, let $R(t)$ be the two-block rotation through $t$; $\operatorname{diag}(u, I)\,R(t)\,\operatorname{diag}(v, I)\,R(t)^{-1}$ joins $\operatorname{diag}(uv, I)$ to $\operatorname{diag}(u, v)$ as $t$ runs from $0$ to $\pi/2$.
 
 ## Depends on
 
@@ -19,7 +19,14 @@ that $\mathrm{GL}_n(\mathbb{C})$ is path-connected.
 
 ## Proof depends on
 
-None.
+- [The invertible complex matrices of a fixed size form a path-connected set](invertible-complex-matrices-form-a-path-connected-group.md), for paths in $\mathrm{GL}_N(\mathbb C)$ from $1$ to permutation matrices.
+- [Zero Extend Star Alg Hom](../../matrices-over-c-star-algebras/padding/zero-extend-star-alg-hom.md), for the zero padding $Z$ as a multiplicative linear map, so that $1+Z(u-1)$ is multiplicative and sends inverses to inverses.
+- [Zero Extend Star Alg Hom isometry](../../matrices-over-c-star-algebras/padding/zero-extend-star-alg-hom-isometry.md), for continuity of the padding.
+- [Reverse of a path](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/inverse-path.md), for symmetry of the relation.
+- [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md), for the quotient by $\mathrm{GL}_\infty(C)_0$ and its cosets.
+- Continuity of multiplication and of inversion on the invertible elements of a Banach algebra (plain text; Mathlib, `continuous_mul`, `NormedRing.inverse_continuousAt`), and concatenation of paths (plain text; Mathlib, `Path.trans`).
+- The entrywise scalar map $M_N(\mathbb C)\to M_N(C)$, $\lambda\mapsto\lambda1$, is a unital multiplicative map, hence sends inverses to inverses, and it is continuous as a linear map from a finite-dimensional space (plain text; Mathlib, `Matrix.map_one`, `Matrix.map_mul`, `LinearMap.continuous_of_finiteDimensional`).
+- Conjugation by a permutation matrix reindexes rows and columns simultaneously, and block matrices multiply blockwise (plain text; Mathlib, `Matrix.reindex`, `Matrix.fromBlocks_multiply`).
 
 ## Sources
 

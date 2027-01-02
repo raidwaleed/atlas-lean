@@ -12,7 +12,6 @@ public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 public import MathlibExt.Geometry.SegmentVisibilityShared
 import Mathlib.Data.Fin.VecNotation
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -91,49 +90,25 @@ private theorem cast_orient (a b c : ℤ × ℤ) :
 
 private theorem straddle {a b c d x : ℝ × ℝ} (hx : x ∈ segment ℝ c d)
     (hz : orient a b x = 0) : orient a b c * orient a b d ≤ 0 := by
-  obtain ⟨u, v, hu, hv, huv, rfl⟩ := hx
-  have h : u * orient a b c + v * orient a b d = 0 := by
-    rw [← hz]
-    simp only [orient, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-    rw [show v = 1 - u by linarith]
-    ring
-  by_contra! hpos
-  rcases mul_pos_iff.mp hpos with hpos | hneg
-  · rcases lt_or_eq_of_le hu with hu' | rfl
-    · exact (add_pos_of_pos_of_nonneg (mul_pos hu' hpos.1) (mul_nonneg hv hpos.2.le)).ne' h
-    · simp [show v = 1 by linarith, hpos.2.ne'] at h
-  · rcases lt_or_eq_of_le hu with hu' | rfl
-    · exact (add_neg_of_neg_of_nonpos (mul_neg_of_pos_of_neg hu' hneg.1)
-        (mul_nonpos_of_nonneg_of_nonpos hv hneg.2.le)).ne h
-    · simp [show v = 1 by linarith, hneg.2.ne] at h
+  rw [segment_eq_image'] at hx
+  obtain ⟨t, ht, rfl⟩ := hx
+  have h : (0 : ℝ) ∈ segment ℝ (orient a b c) (orient a b d) := by
+    rw [segment_eq_image']
+    exact ⟨t, ht, by rw [← hz]; simp [orient]; ring⟩
+  rw [segment_eq_uIcc, Set.mem_uIcc] at h
+  exact h.elim (fun h ↦ mul_nonpos_of_nonpos_of_nonneg h.1 h.2)
+    (fun h ↦ mul_nonpos_of_nonneg_of_nonpos h.2 h.1)
 
 private theorem line_zero {a b x : ℝ × ℝ} (hx : x ∈ segment ℝ a b) : orient a b x = 0 := by
-  obtain ⟨u, v, _, _, huv, rfl⟩ := hx
-  rw [show v = 1 - u by linarith]
-  simp only [orient, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul]
-  ring
+  rw [segment_eq_image'] at hx
+  obtain ⟨t, _, rfl⟩ := hx
+  simp [orient]; ring
 
 private theorem weights {x y : ℝ} (h : x * y < 0) :
     0 < y / (y - x) ∧ 0 < -x / (y - x) ∧ y / (y - x) + -x / (y - x) = 1 := by
-  rcases mul_neg_iff.mp h with ⟨hx, hy⟩ | ⟨hx, hy⟩
-  · have hn := sub_neg.mpr (hy.trans hx)
-    exact ⟨div_pos_of_neg_of_neg hy hn, div_pos_of_neg_of_neg (neg_neg_of_pos hx) hn,
-      by rw [← add_div, ← sub_eq_add_neg, div_self hn.ne]⟩
-  · have hp := sub_pos.mpr (hx.trans hy)
-    exact ⟨div_pos hy hp, div_pos (neg_pos.mpr hx) hp,
-      by rw [← add_div, ← sub_eq_add_neg, div_self hp.ne']⟩
-
--- Opposite strict signs in both tests give an interior intersection by interpolation.
-private theorem crossing {a b c d : ℝ × ℝ} (h : orient a b c * orient a b d < 0)
-    (k : orient c d a * orient c d b < 0) :
-    ¬ Disjoint (openSegment ℝ a b) (segment ℝ c d) := by
-  obtain ⟨ha, hb, hab⟩ := weights k
-  obtain ⟨hc, hd, hcd⟩ := weights h
-  apply Set.not_disjoint_iff.mpr
-  refine ⟨_, ⟨_, _, ha, hb, hab, rfl⟩, _, _, hc.le, hd.le, hcd, ?_⟩
-  rw [show orient c d b - orient c d a = -(orient a b d - orient a b c) by unfold orient; ring]
-  ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
-    div_neg, div_mul_eq_mul_div, neg_div] <;> unfold orient <;> ring
+  rw [mul_neg_iff] at h
+  rw [← add_div, ← sub_eq_add_neg, div_self (by grind), div_pos_iff, div_pos_iff]
+  grind
 
 -- 0,1: base; 2,3: median; 4,5 and 6,7: left pair; 8,9 and 10,11: right pair.
 private def pos : Fin 12 → ℤ × ℤ :=
@@ -152,6 +127,20 @@ private theorem cast_test (i j k l : Fin 12) :
     (test i j k l : ℝ) = orient (vertices i) (vertices j) (vertices k) *
       orient (vertices i) (vertices j) (vertices l) := by
   simp only [test, vertices, Int.cast_mul, cast_orient]
+
+/-- If both integer orientation products are negative, the open segment from vertex `i` to `j`
+meets the closed segment from vertex `l` to `m`. -/
+private theorem crossing {i j l m : Fin 12} (h : test i j l m < 0) (k : test l m i j < 0) :
+    ¬ Disjoint (openSegment ℝ (vertices i) (vertices j)) (segment ℝ (vertices l) (vertices m)) := by
+  rw [← Int.cast_lt_zero (R := ℝ), cast_test] at h k
+  generalize vertices i = a, vertices j = b, vertices l = c, vertices m = d at *
+  obtain ⟨ha, hb, hab⟩ := weights k
+  obtain ⟨hc, hd, hcd⟩ := weights h
+  apply Set.not_disjoint_iff.mpr
+  refine ⟨_, ⟨_, _, ha, hb, hab, rfl⟩, _, _, hc.le, hd.le, hcd, ?_⟩
+  rw [show orient c d b - orient c d a = -(orient a b d - orient a b c) by unfold orient; ring]
+  ext <;> simp only [Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd, smul_eq_mul,
+    div_neg, div_mul_eq_mul_div, neg_div] <;> unfold orient <;> ring
 
 private theorem disjoint_family : IsDisjointSegmentFamily (m := 6) vertices := by
   constructor
@@ -252,12 +241,7 @@ private theorem visible {i j : Fin 12} (h : SegAdj (m := 6) vertices i j) : j �
     decide +kernel
   by_contra hn
   obtain ⟨hne, k, h₁, h₂⟩ := check i j h.1 hn
-  have neg {a b c d} (ht : test a b c d < 0) :
-      orient (vertices a) (vertices b) (vertices c) *
-      orient (vertices a) (vertices b) (vertices d) < 0 := by
-    rw [← cast_test]
-    exact_mod_cast ht
-  exact crossing (neg h₁) (neg h₂) (h.2.resolve_left hne k)
+  exact crossing h₁ h₂ (h.2.resolve_left hne k)
 
 private theorem degree {π : Order12} (hv : VisibleCycle π) (i : Fin 12) :
     ∑ j ∈ neighbours i, link π i j = 2 := by
@@ -270,12 +254,16 @@ private theorem degree {π : Order12} (hv : VisibleCycle π) (i : Fin 12) :
 
 private theorem link_edge {π : Order12} {i j : Fin 12} (h : 0 < link π i j) :
     ∃ t, (π t = i ∧ π (finRotate 12 t) = j) ∨ (π t = j ∧ π (finRotate 12 t) = i) := by
-  by_cases he : step π i = j
-  · exact ⟨π.symm i, Or.inl ⟨π.apply_symm_apply i, he⟩⟩
-  · have h' : step π j = i := by
-      by_contra hn
-      simp [link, he, Equiv.symm_apply_eq, Ne.symm hn] at h
-    exact ⟨π.symm j, Or.inr ⟨π.apply_symm_apply j, h'⟩⟩
+  simp [link, Equiv.symm_apply_eq, apply_ite (fun n : ℕ ↦ 0 < n)] at h
+  exact h.elim (fun he ↦ ⟨π.symm i, Or.inl ⟨π.apply_symm_apply i, he⟩⟩)
+    (fun he ↦ ⟨π.symm j, Or.inr ⟨π.apply_symm_apply j, he.symm⟩⟩)
+
+/-- If the consecutive indices at `t` in the order `π` are `i` and `j` in either order,
+the edge at `t` is the closed segment between those vertices. -/
+private theorem edge_eq_segment {π : Order12} {t i j : Fin 12}
+    (h : (π t = i ∧ π (finRotate 12 t) = j) ∨ (π t = j ∧ π (finRotate 12 t) = i)) :
+    edge (vertices ∘ π) t = segment ℝ (vertices i) (vertices j) := by
+  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp only [edge, Function.comp_apply, segment_symm]
 
 -- The two diagonals of either outer trapezoid cannot both be polygon edges.
 private theorem no_cross {π : Order12} (hs : IsSimplePolygon (vertices ∘ π))
@@ -285,16 +273,9 @@ private theorem no_cross {π : Order12} (hs : IsSimplePolygon (vertices ∘ π))
   by_contra! h
   obtain ⟨t, ht⟩ := link_edge (Nat.pos_of_ne_zero h.1)
   obtain ⟨u, hu⟩ := link_edge (Nat.pos_of_ne_zero h.2)
-  have e (v a b : Fin 12) (hv : (π v = a ∧ π (finRotate 12 v) = b) ∨
-      (π v = b ∧ π (finRotate 12 v) = a)) :
-      edge (vertices ∘ π) v = segment ℝ (vertices a) (vertices b) := by
-    rcases hv with ⟨h, h'⟩ | ⟨h, h'⟩ <;> simp only [edge, Function.comp_apply, h, h', segment_symm]
   have hd := (hs.2.2 t u (by grind)).2.2 (by grind) (by grind)
-  rw [e t i j ht, e u k l hu] at hd
-  apply crossing (a := vertices i) (b := vertices j) (c := vertices k) (d := vertices l)
-    _ _ (hd.mono_left (openSegment_subset_segment ℝ _ _))
-  · rw [← cast_test]; exact_mod_cast h₁
-  · rw [← cast_test]; exact_mod_cast h₂
+  rw [edge_eq_segment ht, edge_eq_segment hu] at hd
+  exact crossing h₁ h₂ (hd.mono_left (openSegment_subset_segment ℝ _ _))
 
 /-! ## Rays that must meet the boundary -/
 
@@ -303,16 +284,11 @@ private theorem no_cross {π : Order12} (hs : IsSimplePolygon (vertices ∘ π))
 private theorem ray_exit {K : Set (ℝ × ℝ)} (hK : IsCompact K) (g : ℝ → ℝ × ℝ)
     (f : ℝ × ℝ → ℝ) (hg : Continuous g) (hf : Continuous f) (hfg : ∀ t, f (g t) = t)
     (h : g 0 ∈ K) : ∃ t : ℝ, 0 ≤ t ∧ g t ∈ frontier K := by
-  have hm {t} (ht : g t ∈ K) : t ∈ (f '' K) ∩ g ⁻¹' K := ⟨⟨_, ht, hfg t⟩, ht⟩
-  obtain ⟨t, ht, hmax⟩ := ((hK.image hf).inter_right (hK.isClosed.preimage hg)).exists_isMaxOn
-    ⟨_, hm h⟩ continuous_id.continuousOn
-  refine ⟨t, hmax (hm h), subset_closure ht.2, ?_⟩
-  intro hi
-  obtain ⟨ε, hε, hball⟩ := Metric.isOpen_iff.mp (isOpen_interior.preimage hg) t hi
-  have hh : t + ε / 2 ∈ Metric.ball t ε := by
-    rw [Metric.mem_ball, Real.dist_eq, add_sub_cancel_left, abs_of_pos (by positivity)]
-    linarith
-  exact (show t < t + ε / 2 by linarith).not_ge (hmax (hm (interior_subset (hball hh))))
+  have he := Function.LeftInverse.isClosedEmbedding hfg hf hg
+  obtain ⟨t, ht, hmax⟩ := (he.isCompact_preimage hK).exists_isGreatest ⟨0, h⟩
+  refine ⟨t, hmax h, hg.frontier_preimage_subset K ⟨subset_closure ht, fun hi ↦ ?_⟩⟩
+  have hle : g ⁻¹' K ⊆ Set.Iic t := fun _ hu ↦ hmax hu
+  simpa using interior_mono hle hi
 
 -- The endpoints must straddle the ray's line. The orientation of the starting point
 -- relative to the edge must not have the same strict sign as its rate along the ray.
@@ -323,21 +299,17 @@ private abbrev hits (p d : ℤ × ℤ) (i j : Fin 12) : Prop :=
 private theorem hits_of_mem {p d : ℤ × ℤ} {t : ℝ} {i j : Fin 12} (ht : 0 ≤ t)
     (hx : point p + t • point d ∈ segment ℝ (vertices i) (vertices j)) : hits p d i j := by
   have add : point (p + d) = point p + point d := by ext <;> simp [point]
-  constructor
-  · apply (Int.cast_nonpos (R := ℝ)).mp
-    rw [Int.cast_mul, cast_orient, cast_orient, add]
-    apply straddle hx
+  constructor <;> apply (Int.cast_nonpos (R := ℝ)).mp <;>
+    simp only [Int.cast_mul, Int.cast_sub, cast_orient, add]
+  · apply straddle hx
     simp [orient]; ring
-  · apply (Int.cast_nonpos (R := ℝ)).mp
-    rw [Int.cast_mul, Int.cast_sub, cast_orient, cast_orient, add]
-    have hz := line_zero hx
+  · have hz := line_zero hx
     have aux (a b x y : ℝ × ℝ) : orient a b (x + t • y) =
         orient a b x + t * (orient a b (x + y) - orient a b x) := by simp [orient]; ring
-    rw [aux] at hz
-    simp only [vertices] at hz
-    generalize orient (point (pos i)) (point (pos j)) (point p) = a at *
-    generalize orient (point (pos i)) (point (pos j)) (point p + point d) = b at *
-    nlinarith [mul_nonneg ht (sq_nonneg (b - a)), congrArg (fun z ↦ z * (b - a)) hz]
+    rw [aux, ← eq_neg_iff_add_eq_zero, vertices, vertices] at hz
+    conv_lhs => lhs; rw [hz]
+    rw [neg_mul, mul_assoc, ← sq]
+    exact neg_nonpos.mpr (mul_nonneg ht (sq_nonneg _))
 
 private theorem ray_link {π : Order12} (hv : VisibleCycle π)
     (hc : IsCircumscribing (m := 6) vertices π) (k : Fin 6) (p d : ℤ × ℤ)
@@ -350,12 +322,9 @@ private theorem ray_link {π : Order12} (hv : VisibleCycle π)
     rcases hseg k with ⟨t, he⟩ | hi
     · apply hK.isClosed.frontier_subset
       rw [hb]
-      apply Set.mem_iUnion.mpr
-      refine ⟨t, ?_⟩
-      change ({π t, π (finRotate 12 t)} : Set (Fin 12)) = {first k, last k} at he
-      rcases Set.pair_eq_pair_iff.mp he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;>
-        simpa only [edge, Function.comp_apply, h₁, h₂, segment_symm] using
-          openSegment_subset_segment ℝ _ _ hp
+      refine Set.mem_iUnion.mpr ⟨t, ?_⟩
+      rw [edge_eq_segment (Set.pair_eq_pair_iff.mp he)]
+      exact openSegment_subset_segment ℝ _ _ hp
     · exact interior_subset (hi hp)
   let f := fun x : ℝ × ℝ ↦ (x.1 - (point p).1) * (point d).1 + (x.2 - (point p).2) * (point d).2
   have left (t : ℝ) : f (point p + t • point d) = t := by

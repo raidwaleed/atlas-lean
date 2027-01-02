@@ -82,18 +82,12 @@ private lemma supp_frame (x : ι → Ket d) : (support x).mat * (frame x).mat = 
   refine Eq.trans ?_ (HermitianMat.cfc_id (frame x))
   apply HermitianMat.cfc_congr_of_nonneg (frame_pos x); intro a _; by_cases h : a = 0 <;> simp [h]
 private lemma complement_pos (x : ι → Ket d) : 0 ≤ 1 - support x := by
-  change 0 ≤ 1 - (frame x).cfc (fun a ↦ if a = 0 then 0 else 1)
-  have one : (1 : HermitianMat d ℂ) = (frame x).cfc (fun _ ↦ 1) := by
-    rw [HermitianMat.cfc_const]; simp
-  rw [one, ← HermitianMat.cfc_sub_apply]; apply HermitianMat.cfc_nonneg_of_nonneg (frame_pos x)
-  intro a _; split_ifs <;> norm_num
+  rw [support, ← HermitianMat.supportProj_eq_cfc, ← (frame x).kerProj_add_supportProj,
+    add_sub_cancel_right]; exact HermitianMat.projector_nonneg _
 private lemma unused (x : ι → Ket d) : (1 - (support x).mat) * X x = 0 := by
-  apply Matrix.self_mul_conjTranspose_eq_zero.mp
-  rw [conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc (X x)]
-  have z : (1 - (support x).mat) * (frame x).mat = 0 := by
-    rw [Matrix.sub_mul, Matrix.one_mul, supp_frame, sub_self]
-  change (1 - (support x).mat) * ((frame x).mat * _) = _
-  rw [← Matrix.mul_assoc, z, Matrix.zero_mul]
+  apply (Matrix.mul_self_mul_conjTranspose_eq_zero (X x) _).mp
+  change (1 - (support x).mat) * (frame x).mat = 0
+  rw [Matrix.sub_mul, Matrix.one_mul, supp_frame, sub_self]
 private lemma extract (x : ι → Ket d) : (support x).mat * X x = X x := by
   have e := unused x; rw [Matrix.sub_mul, Matrix.one_mul, sub_eq_zero] at e; exact e.symm
 

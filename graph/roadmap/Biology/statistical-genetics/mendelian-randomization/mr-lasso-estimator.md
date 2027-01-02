@@ -10,6 +10,8 @@ over all real slopes and intercepts; the minimizer need not be unique. Report th
 
 The source's claims beyond the statement above. On the unpenalized case, Rees et al. (“Lasso penalization”, after Eq. (7)) write that when $\lambda=0$, “the parameters in Eq (7) are not identified.” Slob and Burgess (§2.4, after Eq. (6)) describe increasing the tuning parameter “step-by-step until one step before there is more heterogeneity in the ratio estimates for variants included in the analysis than expected by chance alone.” On the outlier-robust methods they write (§2.4, first paragraph): “They provide consistent estimates under the same assumptions as the IVW method for the set of genetic variants that are not identified as outliers.”
 
+Without the penalty the model has $J + 1$ parameters for $J$ observations and is not identified; the $\ell_1$ penalty encourages zero intercepts but does not guarantee correct selection: a variant with a nonzero fitted intercept is omitted from the refit even if it is valid.
+
 ## Sources
 
 - E. A. W. Slob and S. Burgess, *A comparison of robust Mendelian randomization methods using summary data*, Genet. Epidemiol. 44 (2020), 313–329. <https://doi.org/10.1002/gepi.22295> (PMCID: PMC7317850) Methods, "Outlier-robust methods", Equations (5) and (6).

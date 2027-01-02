@@ -14,5 +14,5 @@ Reflection gives the best approximation by an object of the smaller category in 
 
 ## In Mathlib
 
-- [Invertibility of the counit for a fully faithful right adjoint — `CategoryTheory.Adjunction.counit_isIso_of_R_fully_faithful`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/FullyFaithful.lean#L92 "CategoryTheory.Adjunction.counit_isIso_of_R_fully_faithful")
-- [Colimit preservation under a fully faithful adjunction — `CategoryTheory.Adjunction.preservesColimitsOfShape_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/FullyFaithfulLimits.lean#L38 "CategoryTheory.Adjunction.preservesColimitsOfShape_iff")
+- [Invertibility of the counit for a fully faithful right adjoint — `CategoryTheory.Adjunction.counit_isIso_of_R_fully_faithful`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Adjunction/FullyFaithful.lean#L96 "CategoryTheory.Adjunction.counit_isIso_of_R_fully_faithful")
+- [Colimit preservation under a fully faithful adjunction — `CategoryTheory.Adjunction.preservesColimitsOfShape_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Adjunction/FullyFaithfulLimits.lean#L41 "CategoryTheory.Adjunction.preservesColimitsOfShape_iff")

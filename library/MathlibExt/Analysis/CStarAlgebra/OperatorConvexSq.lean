@@ -21,7 +21,8 @@ Amer. Math. Soc., 2010, pp. 73–140), Definition 2.1 and Section 2.1, a real fu
 self-adjoint `A, B` and `0 ≤ t ≤ 1`, and *operator monotone* when `A ≤ B` implies `f(A) ≤ f(B)`.
 
 This file proves the elementary endpoint `f(t) = t²` of the Loewner–Heinz family
-(Carlen, Theorem 2.6, the case `p = 2`), in every star-ordered real algebra, from the identity
+(Carlen, Theorem 2.6, the case `p = 2`), in every star-ordered real algebra, not necessarily
+unital (so in particular in every nonunital C⋆-algebra), from the identity
 `t a² + (1 - t) b² - (t a + (1 - t) b)² = t (1 - t) (a - b)²`. It also records the classical
 counterexample showing that `t ↦ t²` is *not* operator monotone, although it is monotone on
 `[0, ∞)`: operator monotonicity is a much stronger property than scalar monotonicity.
@@ -32,7 +33,8 @@ Mathlib already proves the rest of the basic theory in C⋆-algebras: `CFC.monot
 monotone) and `CStarAlgebra.convexOn_ringInverse` (`t ↦ t⁻¹` is operator convex). Physlib proves
 the convex half, `t ↦ t ^ p` operator convex on positive elements of a nontrivial C⋆-algebra for
 `p ∈ [1, 2]`, as `LownerHeinzCore.power_Icc_one_two_operatorConvexOn_Ici`; the result here is
-not subsumed by it, since it holds on all self-adjoint elements of any star-ordered real algebra.
+not subsumed by it, since it holds on all self-adjoint elements of any star-ordered real algebra,
+unital or not.
 -/
 
 @[expose] public section
@@ -43,41 +45,43 @@ namespace MathlibExt.Analysis.CStarAlgebra.OperatorConvexSq
 
 section General
 
-variable {A : Type*} [Ring A] [Algebra ℝ A]
-
-/-- **Convex-combination identity for squares.** In any real algebra,
+/-- **Convex-combination identity for squares.** In any real algebra, not necessarily unital or
+associative (a nonunital, nonassociative ring with a compatible `ℝ`-module structure),
 `t a² + (1 - t) b² - (t a + (1 - t) b)² = t (1 - t) (a - b)²`. It is the algebraic heart of
 the operator convexity of `t ↦ t²` (Carlen, *Trace inequalities and quantum entropy*, 2009
 draft, Section 2.1). -/
-theorem smul_sq_add_smul_sq_sub_sq (a b : A) (t : ℝ) :
+theorem smul_sq_add_smul_sq_sub_sq {A : Type*} [NonUnitalNonAssocRing A] [Module ℝ A]
+    [IsScalarTower ℝ A A] [SMulCommClass ℝ A A] (a b : A) (t : ℝ) :
     t • (a * a) + (1 - t) • (b * b) - (t • a + (1 - t) • b) * (t • a + (1 - t) • b) =
       (t * (1 - t)) • ((a - b) * (a - b)) := by
   simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_smul_comm]
   module
 
+variable {A : Type*} [NonUnitalRing A] [Module ℝ A] [IsScalarTower ℝ A A] [SMulCommClass ℝ A A]
 variable [StarRing A] [PartialOrder A] [StarOrderedRing A] [StarModule ℝ A]
 
-/-- **The square is operator convex.** For self-adjoint elements `a, b` of a star-ordered real
-algebra and `0 ≤ t ≤ 1`, `(t a + (1 - t) b)² ≤ t a² + (1 - t) b²`. This is the case `p = 2` of the
-operator convexity part of the Loewner–Heinz theorem (E. A. Carlen, *Trace inequalities and
-quantum entropy: an introductory course*, lecture-notes draft of May 3, 2009, Theorem 2.6), stated
-for every star-ordered real algebra rather than only for matrices. -/
-theorem sq_convex_comb_le {a b : A} (ha : IsSelfAdjoint a) (hb : IsSelfAdjoint b) {t : ℝ}
+/-- **The square is operator convex.** For elements `a, b` of a star-ordered real algebra, not
+necessarily unital, whose difference `a - b` is self-adjoint, and `0 ≤ t ≤ 1`,
+`(t a + (1 - t) b)² ≤ t a² + (1 - t) b²`. The special case of self-adjoint `a, b` is the case
+`p = 2` of the operator convexity part of the Loewner–Heinz theorem (E. A. Carlen, *Trace
+inequalities and quantum entropy: an introductory course*, lecture-notes draft of May 3, 2009,
+Theorem 2.6), stated here for every star-ordered real algebra rather than only for matrices. -/
+theorem sq_convex_comb_le {a b : A} (hab : IsSelfAdjoint (a - b)) {t : ℝ}
     (ht₀ : 0 ≤ t) (ht₁ : t ≤ 1) :
     (t • a + (1 - t) • b) * (t • a + (1 - t) • b) ≤ t • (a * a) + (1 - t) • (b * b) := by
   rw [← sub_nonneg, smul_sq_add_smul_sq_sub_sq]
   set s : ℝ := Real.sqrt (t * (1 - t))
   have hs : s * s = t * (1 - t) := Real.mul_self_sqrt (mul_nonneg ht₀ (by linarith))
   have hc : star (s • (a - b)) = s • (a - b) := by
-    rw [star_smul, star_trivial, star_sub, ha.star_eq, hb.star_eq]
+    rw [star_smul, star_trivial, hab.star_eq]
   have key := star_mul_self_nonneg (s • (a - b))
   rw [hc, smul_mul_smul_comm, hs] at key
   exact key
 
 /-- **The square is operator convex, as a convex function.** The map `a ↦ a²` is convex, for the
-star order, on the convex set of self-adjoint elements of a star-ordered real algebra
-(E. A. Carlen, *Trace inequalities and quantum entropy: an introductory course*, lecture-notes
-draft of May 3, 2009, Definition 2.1 and Theorem 2.6 with `p = 2`). -/
+star order, on the convex set of self-adjoint elements of a star-ordered real algebra, not
+necessarily unital (E. A. Carlen, *Trace inequalities and quantum entropy: an introductory
+course*, lecture-notes draft of May 3, 2009, Definition 2.1 and Theorem 2.6 with `p = 2`). -/
 theorem convexOn_mul_self :
     ConvexOn ℝ {a : A | IsSelfAdjoint a} (fun a => a * a) := by
   refine ⟨?_, ?_⟩
@@ -85,7 +89,7 @@ theorem convexOn_mul_self :
     exact ((IsSelfAdjoint.all s).smul hx).add ((IsSelfAdjoint.all t).smul hy)
   · intro x hx y hy s t hs ht hst
     obtain rfl : t = 1 - s := by linarith
-    exact sq_convex_comb_le hx hy hs (by linarith)
+    exact sq_convex_comb_le (hx.sub hy) hs (by linarith)
 
 end General
 

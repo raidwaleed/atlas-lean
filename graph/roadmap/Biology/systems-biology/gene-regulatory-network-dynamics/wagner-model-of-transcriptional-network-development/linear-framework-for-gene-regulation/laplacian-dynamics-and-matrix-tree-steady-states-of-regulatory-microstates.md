@@ -24,7 +24,7 @@ A graph is strongly connected iff it has a spanning tree rooted at every vertex,
 
 **Non-strongly connected graphs.** Each terminal strongly connected component $\mathcal T_1, \dots, \mathcal T_t$ (one with no edges leaving it) contributes a basis vector of $\ker \mathcal L(G)$, obtained by applying the tree formula within that component and setting all other entries to $0$; every steady state is a linear combination of these, and microstates outside terminal components have zero steady-state probability.
 
-## Expansion
+## Proof sketch
 
 Detailed balance makes the flux across each reversible pair vanish separately, so $u^*_j = (a/b)\, u^*_i$ along each edge; multiplying along a path gives the product formula, and consistency around cycles is the Kolmogorov cycle condition. Away from equilibrium, the directed matrix-tree theorem identifies the cofactors of $\mathcal L(G)$ with rooted spanning-tree polynomials, and the vector of these cofactors lies in the kernel because the columns of $\mathcal L(G)$ sum to zero. Equilibrium imposes history independence (any path gives the same weight); non-equilibrium steady states depend on all spanning trees and thus on the entire graph, which is why irreversible steps (polymerase initiation, nucleosome remodelling, chromatin-mark turnover) can produce gene-regulation functions unattainable at equilibrium. Sequences and trees of reversible edges always satisfy detailed balance even if the edges are individually dissipative.
 

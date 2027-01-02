@@ -153,8 +153,7 @@ private theorem spectralRadius_one_sub_smul_eq (A : Matrix ι ι ℝ) (lmin lmax
     rw [hμr, show (1 : ℂ) - (α : ℂ) * (μ.re : ℂ) = ((1 - α * μ.re : ℝ) : ℂ) by push_cast; ring,
       Complex.norm_real, Real.norm_eq_abs]
     simp
-  have hcoe : ∀ z : ℂ, (‖z‖₊ : ℝ≥0∞) = ENNReal.ofReal ‖z‖ := fun z =>
-    (ENNReal.ofReal_eq_coe_nnreal (norm_nonneg z)).symm
+  have hcoe : ∀ z : ℂ, ‖z‖ₑ = ENNReal.ofReal ‖z‖ := fun z => (ofReal_norm z).symm
   rw [spectralRadius_eq_of_unital, hspec, iSup_image]
   apply le_antisymm
   · refine iSup₂_le fun μ hμ => ?_
@@ -167,9 +166,9 @@ private theorem spectralRadius_one_sub_smul_eq (A : Matrix ι ι ℝ) (lmin lmax
     · exact abs_le_max_abs_abs (by nlinarith) (by nlinarith)
   · rw [ENNReal.ofReal_max]
     refine max_le ?_ ?_
-    · have := le_iSup₂ (f := fun μ (_ : μ ∈ spectrum ℂ B) => (‖1 - (α : ℂ) * μ‖₊ : ℝ≥0∞)) _ hmin
+    · have := le_iSup₂ (f := fun μ (_ : μ ∈ spectrum ℂ B) => ‖1 - (α : ℂ) * μ‖ₑ) _ hmin
       rwa [hcoe, hnorm _ hmin, Complex.ofReal_re] at this
-    · have := le_iSup₂ (f := fun μ (_ : μ ∈ spectrum ℂ B) => (‖1 - (α : ℂ) * μ‖₊ : ℝ≥0∞)) _ hmax
+    · have := le_iSup₂ (f := fun μ (_ : μ ∈ spectrum ℂ B) => ‖1 - (α : ℂ) * μ‖ₑ) _ hmax
       rwa [hcoe, hnorm _ hmax, Complex.ofReal_re] at this
 
 /-- **Convergence of Richardson's iteration.** Take a real $n \times n$ matrix $A$ whose

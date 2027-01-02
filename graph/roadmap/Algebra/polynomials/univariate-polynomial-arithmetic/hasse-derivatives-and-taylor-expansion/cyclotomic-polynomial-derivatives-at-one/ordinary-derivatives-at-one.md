@@ -10,20 +10,20 @@ $$\frac{\Phi_n^{(k)}(1)}{\Phi_n(1)}=\mathcal B_k\bigl(L_1(n),\ldots,L_k(n)\bigr)
 
 For $k=0$ the Bell polynomial has no arguments, and both sides are $1$.
 
-## Depends on
+## Proof sketch
+
+Apply the exponential Bell identity to the logarithmic derivatives as in Theorem 3.4 (v2, p. 13), including the zeroth order.
+
+The statement and its proof use:
 
 - [Jordan totient formula for cyclotomic logarithmic derivatives at one](cyclotomic-logarithmic-jordan-sum.md), for the cyclotomic polynomial and the arithmetic quantities $L_m(n)$.
 - [Complete Bell polynomials](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-autonomous-functions/complete-bell-polynomial.md), using $x_i=L_{i+1}(n)$ in its zero-based sequence convention.
-- [Comparing repeated ordinary differentiation with a Hasse derivative](../iterated-ordinary-derivative.md), for the ordinary derivative convention (not divided by $k!$).
-
-## Proof depends on
-
 - [Jordan totient formula for cyclotomic logarithmic derivatives at one](cyclotomic-logarithmic-jordan-sum.md), to evaluate each derivative of $\log\Phi_n$ at $1$.
+
+## Informally uses
+
+- [Comparing repeated ordinary differentiation with a Hasse derivative](../iterated-ordinary-derivative.md), for the ordinary derivative convention (not divided by $k!$).
 - [Faà di Bruno's formula for Taylor coefficients](../../../../../NumberTheory/zeta-l-functions/multiple-zeta-values/fa-di-bruno-s-formula-and-nested-sums-of-recipro/taylor-coeff-comp-eq-sum-partitions.md), applied to the exponential of $\log\Phi_n$ near $1$. This is the specialization (2.13) in Herrera-Poyatos–Moree, v2 p. 9; positivity at $1$ follows from their Lemma 2.2, p. 5.
-
-## Expansion
-
-Apply the exponential Bell identity to the logarithmic derivatives as in Theorem 3.4 (v2, p. 13), including the zeroth order.
 
 ## Sources
 

@@ -121,7 +121,7 @@ theorem integral_step_sq : ∫ ω, step c ω ^ 2 ∂(coin (1 / (1 + c ^ 2))) = 1
 
 theorem proc_martingale : Martingale (proc c) oneStep (coin (1 / (1 + c ^ 2))) := by
   have := isProbabilityMeasure_coin (p_mem hc).1 (p_mem hc).2
-  refine ⟨fun n ↦ ?_, fun i j hij ↦ ?_⟩
+  refine ⟨fun n ↦ ?_, fun {i j} hij ↦ ?_⟩
   · by_cases hn : n = 0
     · subst hn
       have e : proc c 0 = fun _ ↦ 0 := by funext ω; simp [proc]

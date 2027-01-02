@@ -22,7 +22,11 @@ In the extended model, paused particles are deposited into the membrane, $(P_i, 
 
     $$Q_i \sim \mathrm{Poisson}(q_0\rho^i),\quad P_i \sim \mathrm{Poisson}\Big(\frac{k_1}{k_2+k_3}q_0\rho^i\Big),\quad D_i \sim \mathrm{Poisson}\Big(\frac{k_1k_3\tau}{k_2+k_3}q_0\rho^i\Big),$$
 
-    so means and variances decay geometrically along the axon with loss ratio $\rho \approx \exp\big(-\frac{\delta k_1 k_3}{(k_2+k_3)v}\big)$ per section; the mean velocity of non-deposited particles tends to $\frac{k_2+k_3}{k_1+k_2+k_3}v$.
+    so means and variances decay geometrically along the axon with loss ratio $\rho \approx \exp\big(-\frac{\delta k_1 k_3}{(k_2+k_3)v}\big)$ per section; for $k_1, k_2 > 0$ the mean velocity of non-deposited particles tends to $\frac{k_2+k_3}{k_1+k_2+k_3}v$.
+
+## Remarks
+
+The source's Proposition 3.1 prints $X_t \sim \mathrm{Poisson}(vt)$; its proof writes $X_t = \delta n_t$ with $n_t$ a Poisson process of rate $r = v/\delta$, which gives item 1 as stated above.
 
 ## Expansion
 

@@ -29,10 +29,6 @@ The source also restates the theorem in terms of a basis: for a totally ordered 
 - [Ordered Basis](../../not-yet-classified/basis/ordered-basis.md) (the ordered monomials form a basis of $U(\mathfrak g)$)
 - [A basis of a module gives a monomial basis of its symmetric algebra](../../../LinearAlgebra/multilinear-algebra/tensor-symmetric-powers-algebras-and-finite-tensor-families/tensor-algebras/symmetric-algebras-of-modules/monomial-basis.md) (the monomials form a basis of $S(\mathfrak g)$)
 
-## Expansion
-
-A good expansion links the page of the ATLAS declaration `UniversalEnvelopingAlgebra.PBW.degreeFiltration_eq_orderedDegreeSpan`, which states that for an ordered basis the ordered monomials of degree at most $n$ span $F_n U(\mathfrak g)$.
-
 ## Sources
 
 - P. Etingof, *Lie groups and Lie algebras*, 2026.

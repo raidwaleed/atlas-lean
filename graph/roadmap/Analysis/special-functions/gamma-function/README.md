@@ -2,6 +2,9 @@
 
 The gamma, digamma and trigamma functions: series and integral representations, factorial series, growth bounds against exponentials, and Ramanujan's digamma identities.
 
+Mathematics Subject Classification (MSC2020): 33B15.
+
+- [The gamma function and its relatives: core results](the-gamma-function-and-its-core-results.md)
 - [A gamma integral with a power in the exponential](a-gamma-integral-with-a-power-in-the-exponential/README.md)
 - [Meromorphic continuation of the gamma function](meromorphic-continuation-of-the-gamma-function/README.md)
 - [The real archimedean gamma factor](the-real-archimedean-gamma-factor/README.md)

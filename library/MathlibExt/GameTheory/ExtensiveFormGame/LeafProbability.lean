@@ -95,31 +95,73 @@ noncomputable def ownReach {i : ι} (β : BehaviorStrategy A i) (T : List (OwnMo
     ℝ≥0∞ :=
   (T.map fun x => β x.1 x.2).prod
 
+/-- **For a player $i$ of a finite extensive-form game and a behavior strategy $\beta$ of $i$,
+the probability that $\beta$ chooses every move of the empty list of own moves is $1$.**
+
+Source: derived here. -/
 @[simp]
 theorem ownReach_nil {i : ι} (β : BehaviorStrategy A i) : ownReach β [] = 1 := rfl
 
+/-- **For a player $i$ of a finite extensive-form game and a behavior strategy $\beta$ of $i$,
+the probability that $\beta$ chooses every move of a list of own moves headed by a move $(I, a)$
+is the probability $\beta(I)(a)$ times that of the rest of the list.**
+
+Source: derived here. -/
 @[simp]
 theorem ownReach_cons {i : ι} (β : BehaviorStrategy A i) (x : OwnMove A i)
     (T : List (OwnMove A i)) : ownReach β (x :: T) = β x.1 x.2 * ownReach β T := by
   simp [ownReach]
 
+/-- **For a player $i$ of a finite extensive-form game and a behavior strategy $\beta$ of $i$,
+the probability that $\beta$ chooses every move of the concatenation of two lists of own moves
+is the product of the probabilities of the two lists.**
+
+Source: derived here. -/
 theorem ownReach_append {i : ι} (β : BehaviorStrategy A i) (T T' : List (OwnMove A i)) :
     ownReach β (T ++ T') = ownReach β T * ownReach β T' := by
   simp [ownReach]
+
+/-- **For a player $i$ of a finite extensive-form game and a behavior strategy $\beta$ of $i$,
+the probability that $\beta$ chooses every move of a list of own moves is at most $1$:** it is
+a product of probabilities, each at most $1$.
+
+Source: derived here. -/
+theorem ownReach_le_one {i : ι} (β : BehaviorStrategy A i) (T : List (OwnMove A i)) :
+    ownReach β T ≤ 1 := by
+  rw [ownReach]
+  calc (T.map fun x => β x.1 x.2).prod ≤ 1 ^ (T.map fun x => β x.1 x.2).length :=
+        List.prod_le_pow_length _ _ fun x hx => by
+          obtain ⟨y, -, rfl⟩ := List.mem_map.1 hx
+          exact PMF.coe_le_one _ _
+    _ = 1 := one_pow _
 
 /-- A pure plan of `i` agrees with every move of a list of own moves. -/
 def Consistent {i : ι} (s : PureStrategy A i) (T : List (OwnMove A i)) : Prop :=
   ∀ x ∈ T, s x.1 = x.2
 
+/-- **For a player $i$ of a finite extensive-form game, every pure plan of $i$ agrees with every
+move of the empty list of own moves.**
+
+Source: derived here. -/
 @[simp]
 theorem consistent_nil {i : ι} (s : PureStrategy A i) : Consistent s [] := by
   simp [Consistent]
 
+/-- **For a player $i$ of a finite extensive-form game, a pure plan $s$ of $i$ agrees with every
+move of a list of own moves headed by a move $(I, a)$ exactly when $s(I) = a$ and $s$ agrees with
+every move of the rest of the list.**
+
+Source: derived here. -/
 @[simp]
 theorem consistent_cons {i : ι} (s : PureStrategy A i) (x : OwnMove A i)
     (T : List (OwnMove A i)) : Consistent s (x :: T) ↔ s x.1 = x.2 ∧ Consistent s T := by
   simp [Consistent]
 
+/-- **For a player $i$ of a finite extensive-form game, a pure plan of $i$ agrees with every move
+of the concatenation of two lists of own moves exactly when it agrees with every move of each of
+the two lists.**
+
+Source: derived here. -/
 theorem consistent_append {i : ι} (s : PureStrategy A i) (T T' : List (OwnMove A i)) :
     Consistent s (T ++ T') ↔ Consistent s T ∧ Consistent s T' := by
   simp only [Consistent, List.mem_append]
@@ -144,15 +186,28 @@ the realization probability of that own sequence. -/
 noncomputable def seqMass {i : ι} (μ : MixedStrategy A i) (T : List (OwnMove A i)) : ℝ≥0∞ :=
   μ.toOuterMeasure {s | Consistent s T}
 
+/-- **For a player $i$ of a finite extensive-form game and a mixed strategy $\mu$ of $i$, the mass
+that $\mu$ gives to the pure plans agreeing with the empty list of own moves is $1$.**
+
+Source: derived here. -/
 @[simp]
 theorem seqMass_nil {i : ι} (μ : MixedStrategy A i) : seqMass μ [] = 1 := by
   simp [seqMass, PMF.toOuterMeasure_apply]
 
+/-- **For a player $i$ of a finite extensive-form game and a mixed strategy $\mu$ of $i$, the mass
+that $\mu$ gives to the pure plans agreeing with a list of own moves is at most $1$.**
+
+Source: derived here. -/
 theorem seqMass_le_one {i : ι} (μ : MixedStrategy A i) (T : List (OwnMove A i)) :
     seqMass μ T ≤ 1 := by
   rw [seqMass, PMF.toOuterMeasure_apply, ← μ.tsum_coe]
   exact tsum_le_tsum fun s => Set.indicator_le_self _ _ s
 
+/-- **For a player $i$ of a finite extensive-form game and a mixed strategy $\mu$ of $i$, the mass
+that $\mu$ gives to the pure plans agreeing with the concatenation of two lists of own moves is at
+most the mass it gives to those agreeing with the first list.**
+
+Source: derived here. -/
 theorem seqMass_append_le {i : ι} (μ : MixedStrategy A i) (T T' : List (OwnMove A i)) :
     seqMass μ (T ++ T') ≤ seqMass μ T :=
   μ.toOuterMeasure.mono fun s hs => ((consistent_append s T T').1 hs).1
@@ -161,6 +216,11 @@ theorem seqMass_append_le {i : ι} (μ : MixedStrategy A i) (T T' : List (OwnMov
 noncomputable def pureBehavior (π : ∀ i, PureStrategy A i) : ∀ i, BehaviorStrategy A i :=
   fun i h => PMF.pure (π i h)
 
+/-- **In a finite extensive-form game, the law of the terminal history under a profile of pure
+plans is its law under the same plans played as behavior strategies, each choosing its action
+with probability one.**
+
+Source: derived here. -/
 theorem pureDistribution_eq (t : ExtensiveFormGame ι I A) (π : ∀ i, PureStrategy A i) :
     t.pureDistribution π = t.behaviorDistribution (pureBehavior π) :=
   rfl

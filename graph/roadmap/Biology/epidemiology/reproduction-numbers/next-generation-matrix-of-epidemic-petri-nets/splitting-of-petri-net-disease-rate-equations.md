@@ -25,13 +25,9 @@ $$
 
 The source's Lemma 1 prints "For a Petri net satisfying the assumption (G1), the rate equation of a disease compartment $x_i \in S_I$ can be written as follows", with the same formula and without the covering condition. This page adds the condition, without which the formula fails.
 
-## Depends on
+## Remarks
 
-None.
-
-## Proof depends on
-
-None.
+Derived here. Without the covering condition the formula is false: take $S_I = \{x_1\}$, a transition $z_1 \colon x_1 \to \emptyset$ with rate $r_1$ in $T_I$, and a transition $z_2 \colon \emptyset \to x_1$ with rate $r_2$ in no module (by (G1) it is not in $T_S$, by (G2) not in $T_{IP}$, and it is not in $T_I$ since it has no input from $S_I$). Then (G1)–(G4) hold, but $x_1' = r_2 - r_1 x_1$ while $\mathcal F_1 - \mathcal V_1 = -r_1 x_1$.
 
 ## Sources
 

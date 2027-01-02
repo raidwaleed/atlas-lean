@@ -145,7 +145,7 @@ theorem eq_of_forall_adicThickening_comp_eq_of_isAdicComplete_of_isClosedImmersi
   have : IsIso j :=
     isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmersion_proj
       I (j ≫ f) f N (j ≫ ιX) inferInstance (by rw [Category.assoc, hιXf]) N ιX hιX hιXf j rfl
-      jn hjn hjn' hiso
+      jn hjn hiso
   have hEq : j ≫ ψ = j ≫ ψ' := (hE j).mpr ⟨𝟙 E, Category.id_comp j⟩
   exact (cancel_epi j).mp hEq
 

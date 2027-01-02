@@ -12,5 +12,5 @@ The outer index partitions the pairs into disjoint fibers. Commutativity permits
 
 ## In Mathlib
 
-- [Reindexing a product over all choices of coordinates — `Finset.prod_univ_pi`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Pi.lean#L34 "Finset.prod_univ_pi")
-- [Changing a product index along a bijection on its preimage — `Finset.prod_preimage_of_bij`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/BigOperators/Group/Finset/Preimage.lean#L41 "Finset.prod_preimage_of_bij")
+- [Reindexing a product over all choices of coordinates — `Finset.prod_univ_pi`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/BigOperators/Group/Finset/Pi.lean#L36 "Finset.prod_univ_pi")
+- [Changing a product index along a bijection on its preimage — `Finset.prod_preimage_of_bij`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/BigOperators/Group/Finset/Preimage.lean#L44 "Finset.prod_preimage_of_bij")

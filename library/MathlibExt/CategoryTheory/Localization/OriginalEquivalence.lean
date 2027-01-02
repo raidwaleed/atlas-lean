@@ -42,18 +42,26 @@ theorem originalInverse_projection (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W'.IsInvertedBy (e.inverse ⋙ W.Q)) :
     W'.Q ⋙ originalInverse e W W' h = e.inverse ⋙ W.Q := Construction.fac _ _
 
-/-- Every whole original source morphism has its strict image under the given Ho lift. -/
+/-- Every whole original source morphism has its strict image under the given Ho lift, along the
+object equalities of `originalForward_projection`. -/
 theorem originalForward_map_projected (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W.IsInvertedBy (e.functor ⋙ W'.Q))
     {X Y : C} (f : X ⟶ Y) :
-    (originalForward e W W' h).map (W.Q.map f) = W'.Q.map (e.functor.map f) :=
+    (originalForward e W W' h).map (W.Q.map f) =
+      eqToHom (Functor.congr_obj (originalForward_projection e W W' h) X) ≫
+        W'.Q.map (e.functor.map f) ≫
+          eqToHom (Functor.congr_obj (originalForward_projection e W W' h) Y).symm :=
   Functor.congr_hom (originalForward_projection e W W' h) f
 
-/-- Every original target morphism has its strict image under the given inverse Ho lift. -/
+/-- Every original target morphism has its strict image under the given inverse Ho lift, along the
+object equalities of `originalInverse_projection`. -/
 theorem originalInverse_map_projected (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W'.IsInvertedBy (e.inverse ⋙ W.Q))
     {X Y : D} (f : X ⟶ Y) :
-    (originalInverse e W W' h).map (W'.Q.map f) = W.Q.map (e.inverse.map f) :=
+    (originalInverse e W W' h).map (W'.Q.map f) =
+      eqToHom (Functor.congr_obj (originalInverse_projection e W W' h) X) ≫
+        W.Q.map (e.inverse.map f) ≫
+          eqToHom (Functor.congr_obj (originalInverse_projection e W W' h) Y).symm :=
   Functor.congr_hom (originalInverse_projection e W W' h) f
 
 /-- The actual original forward/inverse roundtrip preserves its full projected source functor. -/
@@ -109,41 +117,47 @@ def originalCounitIso (e : C ≌ D) (W : MorphismProperty C) (W' : MorphismPrope
     (originalInverse e W W' h' ⋙ originalForward e W W' h) (𝟭 W'.Localization)
     (Functor.isoWhiskerRight e.counitIso W'.Q)
 
-/-- The complete actual projected unit is the original given source component. -/
+/-- The complete actual projected unit is the original given source component, along the object
+equality of `originalForwardInverse_projection`. -/
 theorem originalUnitIso_hom_projected (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W.IsInvertedBy (e.functor ⋙ W'.Q))
     (h' : W'.IsInvertedBy (e.inverse ⋙ W.Q)) (X : C) :
-    (originalUnitIso e W W' h h').hom.app (W.Q.obj X) = W.Q.map (e.unitIso.hom.app X) := by
+    (originalUnitIso e W W' h h').hom.app (W.Q.obj X) = W.Q.map (e.unitIso.hom.app X) ≫
+      eqToHom (Functor.congr_obj (originalForwardInverse_projection e W W' h h') X).symm := by
   rw [originalUnitIso, liftNatIso_hom, liftNatTrans_app]
-  change (𝟙 _ ≫ W.Q.map (e.unitIso.hom.app X)) ≫ 𝟙 _ = _
-  exact (congrArg (fun f => f ≫ 𝟙 _) (Category.id_comp _)).trans (Category.comp_id _)
+  simp [Lifting.iso]
 
-/-- The full projected unit inverse is the original given inverse source component. -/
+/-- The full projected unit inverse is the original given inverse source component, along the
+object equality of `originalForwardInverse_projection`. -/
 theorem originalUnitIso_inv_projected (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W.IsInvertedBy (e.functor ⋙ W'.Q))
     (h' : W'.IsInvertedBy (e.inverse ⋙ W.Q)) (X : C) :
-    (originalUnitIso e W W' h h').inv.app (W.Q.obj X) = W.Q.map (e.unitIso.inv.app X) := by
+    (originalUnitIso e W W' h h').inv.app (W.Q.obj X) =
+      eqToHom (Functor.congr_obj (originalForwardInverse_projection e W W' h h') X) ≫
+        W.Q.map (e.unitIso.inv.app X) := by
   rw [originalUnitIso, liftNatIso_inv, liftNatTrans_app]
-  change (𝟙 _ ≫ W.Q.map (e.unitIso.inv.app X)) ≫ 𝟙 _ = _
-  exact (congrArg (fun f => f ≫ 𝟙 _) (Category.id_comp _)).trans (Category.comp_id _)
+  simp [Lifting.iso]
 
-/-- The complete actual projected counit is the original given target component. -/
+/-- The complete actual projected counit is the original given target component, along the object
+equality of `originalInverseForward_projection`. -/
 theorem originalCounitIso_hom_projected (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W.IsInvertedBy (e.functor ⋙ W'.Q))
     (h' : W'.IsInvertedBy (e.inverse ⋙ W.Q)) (X : D) :
-    (originalCounitIso e W W' h h').hom.app (W'.Q.obj X) = W'.Q.map (e.counitIso.hom.app X) := by
+    (originalCounitIso e W W' h h').hom.app (W'.Q.obj X) =
+      eqToHom (Functor.congr_obj (originalInverseForward_projection e W W' h h') X) ≫
+        W'.Q.map (e.counitIso.hom.app X) := by
   rw [originalCounitIso, liftNatIso_hom, liftNatTrans_app]
-  change (𝟙 _ ≫ W'.Q.map (e.counitIso.hom.app X)) ≫ 𝟙 _ = _
-  exact (congrArg (fun f => f ≫ 𝟙 _) (Category.id_comp _)).trans (Category.comp_id _)
+  simp [Lifting.iso]
 
-/-- The full projected counit inverse is the original given inverse target component. -/
+/-- The full projected counit inverse is the original given inverse target component, along the
+object equality of `originalInverseForward_projection`. -/
 theorem originalCounitIso_inv_projected (e : C ≌ D) (W : MorphismProperty C)
     (W' : MorphismProperty D) (h : W.IsInvertedBy (e.functor ⋙ W'.Q))
     (h' : W'.IsInvertedBy (e.inverse ⋙ W.Q)) (X : D) :
-    (originalCounitIso e W W' h h').inv.app (W'.Q.obj X) = W'.Q.map (e.counitIso.inv.app X) := by
+    (originalCounitIso e W W' h h').inv.app (W'.Q.obj X) = W'.Q.map (e.counitIso.inv.app X) ≫
+      eqToHom (Functor.congr_obj (originalInverseForward_projection e W W' h h') X).symm := by
   rw [originalCounitIso, liftNatIso_inv, liftNatTrans_app]
-  change (𝟙 _ ≫ W'.Q.map (e.counitIso.inv.app X)) ≫ 𝟙 _ = _
-  exact (congrArg (fun f => f ≫ 𝟙 _) (Category.id_comp _)).trans (Category.comp_id _)
+  simp [Lifting.iso]
 
 /-- The original equivalence triangle holds on every actual source localization object. -/
 theorem originalForward_triangle (e : C ≌ D) (W : MorphismProperty C)
@@ -154,17 +168,17 @@ theorem originalForward_triangle (e : C ≌ D) (W : MorphismProperty C)
         𝟙 (originalForward e W W' h) := by
   apply natTrans_ext W.Q W
   intro X
+  have ho : (originalForward e W W' h).obj (W.Q.obj X) = W'.Q.obj (e.functor.obj X) :=
+    Functor.congr_obj (originalForward_projection e W W' h) X
+  have ht : W'.Q.map (e.functor.map (e.unitIso.hom.app X)) ≫
+      W'.Q.map (e.counitIso.hom.app (e.functor.obj X)) = 𝟙 _ :=
+    (W'.Q.map_comp _ _).symm.trans
+      ((congrArg W'.Q.map (e.functor_unit_comp X)).trans (W'.Q.map_id _))
   change (originalForward e W W' h).map ((originalUnitIso e W W' h h').hom.app (W.Q.obj X)) ≫
-    (originalCounitIso e W W' h h').hom.app (W'.Q.obj (e.functor.obj X)) = 𝟙 _
-  have hu := congrArg (originalForward e W W' h).map
-    (originalUnitIso_hom_projected e W W' h h' X)
-  have hm := originalForward_map_projected e W W' h (e.unitIso.hom.app X)
-  have hc := originalCounitIso_hom_projected e W W' h h' (e.functor.obj X)
-  refine (congrArg (fun f => f ≫ (originalCounitIso e W W' h h').hom.app
-    (W'.Q.obj (e.functor.obj X))) (hu.trans hm)).trans ?_
-  refine (congrArg (fun f => W'.Q.map (e.functor.map (e.unitIso.hom.app X)) ≫ f) hc).trans ?_
-  exact (W'.Q.map_comp _ _).symm.trans
-    ((congrArg W'.Q.map (e.functor_unit_comp X)).trans (W'.Q.map_id _))
+    (originalCounitIso e W W' h h').hom.app ((originalForward e W W' h).obj (W.Q.obj X)) = 𝟙 _
+  rw [originalUnitIso_hom_projected, Functor.map_comp, originalForward_map_projected,
+    NatTrans.congr (originalCounitIso e W W' h h').hom ho, originalCounitIso_hom_projected]
+  simp [eqToHom_map, reassoc_of% ht]
 
 /-- The whole localization equivalence retains the given original inverse, unit and counit. -/
 def originalEquivalence (e : C ≌ D) (W : MorphismProperty C) (W' : MorphismProperty D)

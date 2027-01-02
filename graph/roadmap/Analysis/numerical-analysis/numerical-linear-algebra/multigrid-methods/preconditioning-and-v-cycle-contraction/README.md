@@ -4,7 +4,10 @@ Spectral equivalence and preconditioned conjugate gradient bounds, incomplete Ch
 
 - [Spectral equivalence of SPD operators and preconditioned condition number](spectral-equivalence-and-preconditioned-condition-number.md)
 - [Existence and regular splitting of incomplete Cholesky for symmetric M-matrices](incomplete-cholesky-existence-for-m-matrices.md)
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md)
+- [Family of two-grid problems](family-of-two-grid-problems.md)
+- [Hackbusch's smoothing property](hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's approximation property](hackbusch-approximation-property.md)
+- [Two-grid error bound from the smoothing and approximation properties](two-grid-error-bound-from-smoothing-and-approximation.md)
 - [Mesh-independent two-grid multigrid contraction theorem](two-grid-mesh-independent-contraction.md)
 - [Symmetric variational V-cycle](symmetric-variational-v-cycle.md)
 - [Two-grid splitting of the V-cycle error operator](two-grid-splitting-of-the-v-cycle-error.md)
@@ -15,6 +18,7 @@ Spectral equivalence and preconditioned conjugate gradient bounds, incomplete Ch
 - [Work of one V-cycle on a geometrically growing hierarchy](work-of-one-v-cycle-on-a-geometric-hierarchy.md)
 - [Stable lifts with a prescribed relative error](stable-lifts-with-relative-error.md)
 - [A lower bound on the adjoint gives a linear right inverse of controlled norm](right-inverse-from-a-lower-bound-on-the-adjoint.md)
+- [Gram factors with a common extremal direction](gram-factors-with-a-common-extremal-direction.md)
 - [Sharp bounds for local corrections with grouped interactions](grouped-interaction-bounds-for-local-corrections.md)
 - [Abstract additive Schwarz condition-number bound for domain decomposition](additive-schwarz-domain-decomposition-bound.md)
 

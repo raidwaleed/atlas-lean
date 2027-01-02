@@ -15,8 +15,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 # The case `m, n > 1` of the quotient, the exponents `2` and `3`, and the exponent `1`
 
 For `m, n > 1` the center is infinite and cyclic. The group `⟨a, b | a ^ 2 = b ^ 3⟩` is not abelian.
-For the exponents `1` and `2` the group is infinite cyclic with generator `b`, and `a ^ 1 = b ^ 2`
-does not generate the center.
+For the exponents `1` and `2`, where `a = b ^ 2`, the element `a` does not generate the center.
 -/
 
 open Monoid.Coprod Multiplicative PresentedGroup

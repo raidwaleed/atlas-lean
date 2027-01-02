@@ -29,15 +29,15 @@ local notation "C₂[" τ "]" => AddSubgroup.zmultiples (Submodule.Quotient.mk (
 
 -- The isomorphism from i to i + 1 is induced by the identity map on representatives.
 private theorem translation_orbit :
-    ∃ γ : SL(2, ℤ), γ ∈ CongruenceSubgroup.Gamma0 2 ∧ (1 : ℝ) +ᵥ I = γ • I := by
+    ∃ γ : SL(2, ℤ), γ ∈ CongruenceSubgroup.Gamma0 2 ∧ (1 : ℝ) +ᵥ UpperHalfPlane.I = γ • UpperHalfPlane.I := by
   rw [← modular_T_smul]
   have hT : ModularGroup.T ∈ CongruenceSubgroup.Gamma0 2 :=
     CongruenceSubgroup.Gamma0_mem.mpr (by decide)
-  obtain ⟨e, hrep, -, he, hinv⟩ := (gamma0_preserves_standard_cyclic_pair (by decide) I hT).2
+  obtain ⟨e, hrep, -, he, hinv⟩ := (gamma0_preserves_standard_cyclic_pair (by decide) UpperHalfPlane.I hT).2
   have hid (z : ℂ) : e.symm (Submodule.Quotient.mk z) = Submodule.Quotient.mk z := by
     apply e.injective
     rw [e.apply_symm_apply, hrep, ModularGroup.denom_apply]
-    change Submodule.Quotient.mk z = Submodule.Quotient.mk (((0 : ℤ) * (I : ℂ) + (1 : ℤ)) * z)
+    change Submodule.Quotient.mk z = Submodule.Quotient.mk (((0 : ℤ) * (UpperHalfPlane.I : ℂ) + (1 : ℤ)) * z)
     simp
   apply exists_gamma0_of_standard_cyclic_pair_iso (by decide : 0 < 2)
   refine ⟨e.symm, ?_, hinv, he⟩
@@ -48,12 +48,12 @@ private noncomputable def halfI : ℍ := ⟨Complex.I / 2, by norm_num⟩
 
 -- Even the unmarked lattices are inequivalent: only the square lattice is stable under i.
 private theorem square_not_half :
-    ¬ ∃ e : A[I] ≃+ A[halfI], (C₂[I]).map e.toAddMonoidHom = C₂[halfI] ∧
+    ¬ ∃ e : A[UpperHalfPlane.I] ≃+ A[halfI], (C₂[UpperHalfPlane.I]).map e.toAddMonoidHom = C₂[halfI] ∧
     ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω e ∧ ContMDiff 𝓘(ℂ) 𝓘(ℂ) ω e.symm := by
   intro hiso
   obtain ⟨γ, -, hγ⟩ := exists_gamma0_of_standard_cyclic_pair_iso (by decide : 0 < 2) hiso
-  have hhom := (PeriodPair.isHomothetic_ofTau_iff I halfI).mpr ⟨γ, hγ⟩
-  have hsq : Complex.I ∈ (P[I]).endomorphismRing := by
+  have hhom := (PeriodPair.isHomothetic_ofTau_iff UpperHalfPlane.I halfI).mpr ⟨γ, hγ⟩
+  have hsq : Complex.I ∈ (P[UpperHalfPlane.I]).endomorphismRing := by
     intro z hz
     obtain ⟨m, n, rfl⟩ := PeriodPair.mem_lattice_ofTau.mp hz
     refine PeriodPair.mem_lattice_ofTau.mpr ⟨-n, m, ?_⟩

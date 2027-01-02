@@ -175,6 +175,19 @@ private theorem any_le_eq (x : Option (ℝ≥0 × Bool)) (g : ℝ≥0) :
     · simp [h, not_lt.2 h]
     · simp [h, lt_of_not_ge h]
 
+-- An arrival that is not better leaves the open costs unchanged.
+private theorem enqO_of_not_better (allow : Bool) (o : State → Option ℝ≥0)
+    (r : State → Option (ℝ≥0 × Bool)) (j : State) (c : ℝ≥0) (h : better r j c = false) :
+    enqO allow o r j c = o := by
+  funext u
+  simp [enqO, h]
+
+-- An arrival that is not better leaves the table unchanged.
+private theorem enqR_of_not_better (allow : Bool) (r : State → Option (ℝ≥0 × Bool)) (j : State)
+    (c : ℝ≥0) (h : better r j c = false) : enqR allow r j c = r := by
+  funext u
+  simp [enqR, h]
+
 -- Adding a child in graph mode, described on the abstract frontier.
 private theorem rep_enqueue (allow : Bool) {nodes : List (Node P)}
     {reached : List (State × ℝ≥0 × Bool)} {o : State → Option ℝ≥0}
@@ -183,108 +196,58 @@ private theorem rep_enqueue (allow : Bool) {nodes : List (Node P)}
       (enqR allow r n.state n.cost) := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hF
   obtain ⟨s, b, g⟩ := n
-  have hwf := hn
   rw [Frontier.enqueue_graph]
   simp only [h4 s, Option.any_map, any_le_eq]
   by_cases hb : better r s g = true
   · have hb' : ((r s).all fun p => decide (g < p.1)) = true := hb
-    simp only [hb', Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     have hsh : (!allow && (r s).any fun p => p.2) = shut allow r s := rfl
-    rw [hsh]
+    simp only [hb', hsh, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
     -- the table
     have hfind : ∀ u, List.find? (fun e => decide (e.1 = u))
         ((s, g, shut allow r s) :: reached.filter (fun e => decide (e.1 ≠ s))) =
           (enqR allow r s g u).map fun p => (u, p.1, p.2) := by
       intro u
       by_cases hu : u = s
-      · subst hu
-        simp [enqR, hb]
+      · simp [enqR, hb, hu]
       · rw [List.find?_cons_of_neg (by simp [Ne.symm hu]), List.find?_filter]
-        simp only [enqR, hu, false_and, ↓reduceIte]
-        rw [← h4 u]
+        simp only [enqR, hu, false_and, ↓reduceIte, ← h4 u]
         congr 1
         funext e
-        by_cases he : e.1 = u
-        · simp [he, hu]
-        · simp [he]
+        by_cases he : e.1 = u <;> simp [he, hu]
     by_cases hc : shut allow r s = true
     · -- the state stays closed: the open list is unchanged
-      simp only [hc, ↓reduceIte]
-      rw [hc] at hfind
-      have hoS : o s = none := by
-        cases hos : o s with
-        | none => rfl
-        | some c =>
-          have := h5 s c hos
-          simp [shut, this] at hc
-      have hO : enqO allow o r s g = o := by
-        funext u
-        simp [enqO, hc]
-      rw [hO]
+      simp only [hc, ↓reduceIte] at hfind ⊢
+      rw [show enqO allow o r s g = o from funext fun u => by simp [enqO, hc]]
       refine ⟨h1, h2, h3, hfind, fun u c hu => ?_⟩
-      have hus : u ≠ s := fun h => by
-        rw [h, hoS] at hu
-        exact Option.some_ne_none c hu.symm
-      simp only [enqR, hus, false_and, ↓reduceIte]
-      exact h5 u c hu
+      have hus : u ≠ s := by
+        rintro rfl
+        simp [shut, h5 u c hu] at hc
+      simpa [enqR, hus] using h5 u c hu
     · simp only [Bool.not_eq_true] at hc
-      simp only [hc, Bool.false_eq_true, ↓reduceIte]
-      rw [hc] at hfind
-      refine ⟨?_, ?_, ?_, hfind, ?_⟩
+      simp only [hc, Bool.false_eq_true, ↓reduceIte] at hfind ⊢
+      refine ⟨?_, fun n hn' => ?_, fun u c hu => ?_, hfind, fun u c hu => ?_⟩
       · -- states stay distinct
-        rw [List.pairwise_append]
-        refine ⟨?_, by simp, ?_⟩
-        · exact h1.filter _
-        · intro a ha c hc'
-          simp only [List.mem_singleton] at hc'
-          subst hc'
-          obtain ⟨-, ha2⟩ := List.mem_filter.1 ha
-          obtain ⟨t, _, _⟩ := a
-          simpa using ha2
-      · intro n hn
-        rcases List.mem_append.1 hn with hn | hn
-        · obtain ⟨hn1, hn2⟩ := List.mem_filter.1 hn
-          obtain ⟨t, b', g'⟩ := n
-          have hts : t ≠ s := by simpa using hn2
-          obtain ⟨ho, hw⟩ := h2 _ hn1
-          refine ⟨?_, hw⟩
-          simp only [enqO, hts, false_and, ↓reduceIte]
-          exact ho
-        · simp only [List.mem_singleton] at hn
-          subst hn
-          refine ⟨?_, hwf⟩
-          change (if s = s ∧ better r s g = true ∧ shut allow r s = false then some g else o s) =
-            some g
-          rw [ite_eq_left ⟨rfl, hb, hc⟩]
-      · intro u c hu
-        by_cases hus : u = s
-        · subst hus
-          exact ⟨⟨u, b, g⟩, List.mem_append_right _ (List.mem_singleton_self _), rfl⟩
-        · simp only [enqO, hus, false_and, ↓reduceIte] at hu
-          obtain ⟨n, hn, hns⟩ := h3 u c hu
-          refine ⟨n, List.mem_append_left _ (List.mem_filter.2 ⟨hn, ?_⟩), hns⟩
-          obtain ⟨t, _, _⟩ := n
-          simp only at hns
-          subst hns
-          simpa using hus
-      · intro u c hu
-        by_cases hus : u = s
-        · subst hus
-          simp only [enqO, enqR, hb, hc, and_self, ↓reduceIte, Option.some.injEq] at hu ⊢
+        refine List.pairwise_append.2 ⟨h1.filter _, by simp, fun a ha c hc' => ?_⟩
+        obtain rfl := List.mem_singleton.1 hc'
+        simpa using (List.mem_filter.1 ha).2
+      · rcases List.mem_append.1 hn' with hn' | hn'
+        · obtain ⟨hn1, hn2⟩ := List.mem_filter.1 hn'
+          have hts : n.state ≠ s := by simpa using hn2
+          simpa [enqO, hts] using h2 n hn1
+        · obtain rfl := List.mem_singleton.1 hn'
+          exact ⟨ite_eq_left ⟨rfl, hb, hc⟩, hn⟩
+      · by_cases hus : u = s
+        · exact ⟨_, List.mem_append_right _ (List.mem_singleton_self _), hus.symm⟩
+        · obtain ⟨n, hn, rfl⟩ := h3 u c (by simpa [enqO, hus] using hu)
+          exact ⟨n, List.mem_append_left _ (List.mem_filter.2 ⟨hn, by simpa using hus⟩), rfl⟩
+      · by_cases hus : u = s
+        · simp only [enqO, enqR, hus, hb, hc, and_self, ↓reduceIte, Option.some.injEq] at hu ⊢
           rw [hu]
-        · simp only [enqO, hus, false_and, ↓reduceIte] at hu
-          simp only [enqR, hus, false_and, ↓reduceIte]
-          exact h5 u c hu
+        · simpa [enqR, hus] using h5 u c (by simpa [enqO, hus] using hu)
   · simp only [Bool.not_eq_true] at hb
     have hb' : ((r s).all fun p => decide (g < p.1)) = false := hb
-    simp only [hb', Bool.not_false, ↓reduceIte]
-    have hO : enqO allow o r s g = o := by
-      funext u
-      simp [enqO, hb]
-    have hR : enqR allow r s g = r := by
-      funext u
-      simp [enqR, hb]
-    rw [hO, hR]
+    simp only [hb', Bool.not_false, ↓reduceIte, enqO_of_not_better allow o r s g hb,
+      enqR_of_not_better allow r s g hb]
     exact ⟨h1, h2, h3, h4, h5⟩
 
 -- Adding a list of children, described on the abstract frontier.
@@ -326,18 +289,15 @@ private theorem rep_erase {nodes : List (Node P)} {reached : List (State × ℝ�
     · exact (List.pairwise_iff_getElem.1 h1 idx j hidx hj hlt).symm
   refine ⟨h1.sublist (List.eraseIdx_sublist _ _), fun n' hn' => ?_, fun u c hu => ?_,
     fun u => ?_, fun u c hu => ?_⟩
-  · have := h2 n' (List.mem_of_mem_eraseIdx hn')
-    rw [Function.update_of_ne (hne n' hn')]
-    exact this
+  · rw [Function.update_of_ne (hne n' hn')]
+    exact h2 n' (List.mem_of_mem_eraseIdx hn')
   · by_cases hus : u = n.state
     · subst hus
-      rw [Function.update_self] at hu
-      exact (Option.some_ne_none c hu.symm).elim
+      simp only [Function.update_self, reduceCtorEq] at hu
     · rw [Function.update_of_ne hus] at hu
       obtain ⟨n', hn', rfl⟩ := h3 u c hu
-      refine ⟨n', ?_, rfl⟩
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.1 hn'
-      refine List.mem_eraseIdx_iff_getElem.2 ⟨j, hj, fun hji => hus ?_, rfl⟩
+      refine ⟨_, List.mem_eraseIdx_iff_getElem.2 ⟨j, hj, fun hji => hus ?_, rfl⟩, rfl⟩
       subst hji
       rw [hni]
   · rw [List.find?_map]
@@ -350,16 +310,10 @@ private theorem rep_erase {nodes : List (Node P)} {reached : List (State × ℝ�
     by_cases hus : u = n.state
     · subst hus
       simp [hrn]
-    · rw [Function.update_of_ne hus]
-      cases hru : r u with
-      | none => rfl
-      | some p =>
-        simp only [Option.map_some, Option.some.injEq]
-        exact ite_eq_right hus
+    · cases hru : r u <;> simp [hus, hru]
   · by_cases hus : u = n.state
     · subst hus
-      rw [Function.update_self] at hu
-      exact (Option.some_ne_none c hu.symm).elim
+      simp only [Function.update_self, reduceCtorEq] at hu
     · rw [Function.update_of_ne hus] at hu ⊢
       exact h5 u c hu
 
@@ -558,25 +512,19 @@ private theorem rep_initial (allow : Bool) :
   rw [Frontier.initial_graph]
   refine ⟨List.pairwise_singleton _ _, fun n hn => ?_, fun u c hu => ?_, fun u => ?_,
     fun u c hu => ?_⟩
-  · simp only [List.mem_singleton] at hn
-    subst hn
+  · obtain rfl := List.mem_singleton.1 hn
     exact ⟨Function.update_self _ _ _, wf_root⟩
   · by_cases hu' : u = P.initial
-    · subst hu'
-      exact ⟨_, List.mem_singleton_self _, rfl⟩
-    · rw [Function.update_of_ne hu'] at hu
-      exact (Option.some_ne_none c hu.symm).elim
+    · exact ⟨_, List.mem_singleton_self _, hu'.symm⟩
+    · simp only [Function.update_of_ne hu', reduceCtorEq] at hu
   · by_cases hu' : u = P.initial
-    · subst hu'
-      simp
-    · rw [Function.update_of_ne hu']
-      simp [Ne.symm hu']
+    · simp [hu']
+    · simp [hu', Ne.symm hu']
   · by_cases hu' : u = P.initial
     · subst hu'
       rw [Function.update_self] at hu ⊢
       rw [← Option.some.inj hu]
-    · rw [Function.update_of_ne hu'] at hu
-      exact (Option.some_ne_none c hu.symm).elim
+    · simp only [Function.update_of_ne hu', reduceCtorEq] at hu
 
 -- An abstract run of `N` steps from the root followed by the selection of a goal: the search
 -- removes exactly `N + 1` nodes.
@@ -610,20 +558,6 @@ end Graph
 
 /-! ### The family -/
 
--- An arrival that is not better leaves the open costs unchanged.
-private theorem enqO_of_not_better {State : Type*} [DecidableEq State] (allow : Bool)
-    (o : State → Option ℝ≥0) (r : State → Option (ℝ≥0 × Bool)) (j : State) (c : ℝ≥0)
-    (h : better r j c = false) : enqO allow o r j c = o := by
-  funext u
-  simp [enqO, h]
-
--- An arrival that is not better leaves the table unchanged.
-private theorem enqR_of_not_better {State : Type*} [DecidableEq State] (allow : Bool)
-    (r : State → Option (ℝ≥0 × Bool)) (j : State) (c : ℝ≥0) (h : better r j c = false) :
-    enqR allow r j c = r := by
-  funext u
-  simp [enqR, h]
-
 -- The addition at a state depends only on the entries of that state.
 private theorem enq_congr {State : Type*} [DecidableEq State] (allow : Bool)
     {o o' : State → Option ℝ≥0} {r r' : State → Option (ℝ≥0 × Bool)} {j : State} (c : ℝ≥0)
@@ -636,183 +570,101 @@ private theorem step_reopenFamily (m : ℕ) (k a : Fin (m + 2)) :
     (reopenFamily m).step k a = if (1 ≤ a.1 ∧ a.1 < k.1) ∨ (k.1 = 1 ∧ a.1 = 0) then a else k :=
   rfl
 
--- Expanding a state of the family, entry by entry, along a list of distinct actions.
+-- Processing a list `L` of distinct actions at a state `k` of the family, closed at cost `g`: every
+-- state of `L` to which `k` has a move gets an arrival, and every other entry stays.
 private theorem foldl_family (m : ℕ) (allow : Bool) (k : Fin (m + 2)) (g : ℝ≥0) :
     ∀ (L : List (Fin (m + 2))), L.Nodup →
       ∀ X : (Fin (m + 2) → Option ℝ≥0) × (Fin (m + 2) → Option (ℝ≥0 × Bool)),
         X.2 k = some (g, true) →
-        ∀ u, (L.foldl (fun X a =>
+        ∀ u, Prod.map (· u) (· u) (L.foldl (fun X a =>
             (enqO allow X.1 X.2 ((reopenFamily m).step k a) (g + (reopenFamily m).stepCost k a),
               enqR allow X.2 ((reopenFamily m).step k a) (g + (reopenFamily m).stepCost k a)))
-            X).1 u =
-          (if u ∈ L then
-            (if (1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0) then
-              enqO allow X.1 X.2 u (g + (reopenFamily m).stepCost k u) u else X.1 u)
-            else X.1 u) ∧
-          (L.foldl (fun X a =>
-            (enqO allow X.1 X.2 ((reopenFamily m).step k a) (g + (reopenFamily m).stepCost k a),
-              enqR allow X.2 ((reopenFamily m).step k a) (g + (reopenFamily m).stepCost k a)))
-            X).2 u =
-          (if u ∈ L then
-            (if (1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0) then
-              enqR allow X.2 u (g + (reopenFamily m).stepCost k u) u else X.2 u)
-            else X.2 u) := by
+            X) =
+          if u ∈ L ∧ ((1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0)) then
+            (enqO allow X.1 X.2 u (g + (reopenFamily m).stepCost k u) u,
+              enqR allow X.2 u (g + (reopenFamily m).stepCost k u) u)
+          else (X.1 u, X.2 u) := by
   intro L
   induction L with
-  | nil => intro _ X _ u; exact ⟨rfl, rfl⟩
+  | nil => simp
   | cons a L ih =>
     intro hnd X hk u
     obtain ⟨haL, hnd'⟩ := List.nodup_cons.1 hnd
-    rw [List.foldl_cons]
+    rw [List.foldl_cons, step_reopenFamily]
     by_cases hv : (1 ≤ a.1 ∧ a.1 < k.1) ∨ (k.1 = 1 ∧ a.1 = 0)
-    · have hak : a ≠ k := by
-        intro h
-        subst h
+    · have hka : k ≠ a := by
+        rintro rfl
         omega
-      have hs : (reopenFamily m).step k a = a := ite_eq_left hv
-      rw [hs]
-      have hk' : (enqO allow X.1 X.2 a (g + (reopenFamily m).stepCost k a),
-          enqR allow X.2 a (g + (reopenFamily m).stepCost k a)).2 k = some (g, true) := by
-        change enqR allow X.2 a _ k = _
-        unfold enqR
-        rw [ite_eq_right (fun h => hak.symm h.1)]
-        exact hk
-      obtain ⟨h1, h2⟩ := ih hnd' _ hk' u
-      rw [h1, h2]
+      rw [ite_eq_left hv, ih hnd' _ (by simp [enqR, hka, hk])]
       by_cases hua : u = a
       · subst hua
-        rw [ite_eq_right haL, ite_eq_right haL, ite_eq_left (List.mem_cons_self),
-          ite_eq_left (List.mem_cons_self), ite_eq_left hv, ite_eq_left hv]
-        exact ⟨rfl, rfl⟩
-      · have hX1 : enqO allow X.1 X.2 a (g + (reopenFamily m).stepCost k a) u = X.1 u := by
-          unfold enqO
-          rw [ite_eq_right (fun h => hua h.1)]
-        have hX2 : enqR allow X.2 a (g + (reopenFamily m).stepCost k a) u = X.2 u := by
-          unfold enqR
-          rw [ite_eq_right (fun h => hua h.1)]
-        have hmem : (u ∈ a :: L) ↔ u ∈ L := by simp [hua]
-        by_cases huL : u ∈ L
-        · rw [ite_eq_left huL, ite_eq_left huL, ite_eq_left (hmem.2 huL),
-            ite_eq_left (hmem.2 huL)]
-          by_cases hvu : (1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0)
-          · rw [ite_eq_left hvu, ite_eq_left hvu, ite_eq_left hvu, ite_eq_left hvu]
-            exact enq_congr allow _ hX1 hX2
-          · rw [ite_eq_right hvu, ite_eq_right hvu, ite_eq_right hvu, ite_eq_right hvu]
-            exact ⟨hX1, hX2⟩
-        · rw [ite_eq_right huL, ite_eq_right huL, ite_eq_right (fun h => huL (hmem.1 h)),
-            ite_eq_right (fun h => huL (hmem.1 h))]
-          exact ⟨hX1, hX2⟩
-    · have hs : (reopenFamily m).step k a = k := ite_eq_right hv
-      rw [hs]
-      have hb : better X.2 k (g + (reopenFamily m).stepCost k a) = false := by
-        unfold better
-        rw [hk]
-        simp only [Option.all_some, decide_eq_false_iff_not, not_lt]
-        exact le_self_add
-      rw [enqO_of_not_better allow X.1 X.2 k _ hb, enqR_of_not_better allow X.2 k _ hb]
-      obtain ⟨h1, h2⟩ := ih hnd' X hk u
-      rw [h1, h2]
+        rw [ite_eq_right (fun h => haL h.1), ite_eq_left ⟨List.mem_cons_self, hv⟩]
+      · simp [hua, enqO, enqR, better, shut]
+    · have hb : better X.2 k (g + (reopenFamily m).stepCost k a) = false := by simp [better, hk]
+      rw [ite_eq_right hv, enqO_of_not_better allow X.1 X.2 k _ hb,
+        enqR_of_not_better allow X.2 k _ hb, ih hnd' X hk]
       by_cases hua : u = a
       · subst hua
-        rw [ite_eq_right haL, ite_eq_right haL, ite_eq_left (List.mem_cons_self),
-          ite_eq_left (List.mem_cons_self), ite_eq_right hv, ite_eq_right hv]
-        exact ⟨rfl, rfl⟩
-      · have hmem : (u ∈ a :: L) ↔ u ∈ L := by simp [hua]
-        by_cases huL : u ∈ L
-        · rw [ite_eq_left huL, ite_eq_left huL, ite_eq_left (hmem.2 huL),
-            ite_eq_left (hmem.2 huL)]
-          exact ⟨rfl, rfl⟩
-        · rw [ite_eq_right huL, ite_eq_right huL, ite_eq_right (fun h => huL (hmem.1 h)),
-            ite_eq_right (fun h => huL (hmem.1 h))]
-          exact ⟨rfl, rfl⟩
+        rw [ite_eq_right (fun h => haL h.1), ite_eq_right (fun h => hv h.2)]
+      · simp [hua]
 
--- Expanding a state of the family, entry by entry.
+-- The entries of a state `u` after the state `k` of the family is expanded at cost `g`: `k` is
+-- closed, a state to which `k` has a move gets an arrival, and every other entry stays.
 private theorem absExpand_family (m : ℕ) (allow : Bool) (o : Fin (m + 2) → Option ℝ≥0)
     (r : Fin (m + 2) → Option (ℝ≥0 × Bool)) (k : Fin (m + 2)) (g : ℝ≥0) (u : Fin (m + 2)) :
-    (absExpand (P := reopenFamily m) allow o r k g).1 u =
-        (if u = k then none
-        else if (1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0) then
-          enqO allow o r u (g + (reopenFamily m).stepCost k u) u else o u) ∧
-      (absExpand (P := reopenFamily m) allow o r k g).2 u =
-        (if u = k then some (g, true)
-        else if (1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0) then
-          enqR allow r u (g + (reopenFamily m).stepCost k u) u else r u) := by
-  have h := foldl_family m allow k g (FinEnum.toList (Fin (m + 2)))
-    (FinEnum.nodup_toList) (Function.update o k none, Function.update r k (some (g, true)))
+    let Y := absExpand (P := reopenFamily m) allow o r k g
+    (u.1 = k.1 → Y.1 u = none ∧ Y.2 u = some (g, true)) ∧
+    ((1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0) →
+      Y.1 u = enqO allow o r u (g + (reopenFamily m).stepCost k u) u ∧
+        Y.2 u = enqR allow r u (g + (reopenFamily m).stepCost k u) u) ∧
+    (u.1 ≠ k.1 → ¬ ((1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0)) →
+      Y.1 u = o u ∧ Y.2 u = r u) := by
+  intro Y
+  have h : (Y.1 u, Y.2 u) = _ := foldl_family m allow k g (FinEnum.toList (Fin (m + 2)))
+    FinEnum.nodup_toList (Function.update o k none, Function.update r k (some (g, true)))
     (Function.update_self _ _ _) u
-  have hmem : u ∈ FinEnum.toList (Fin (m + 2)) := FinEnum.mem_toList u
-  rw [ite_eq_left hmem, ite_eq_left hmem] at h
-  unfold absExpand
-  rw [h.1, h.2]
-  by_cases huk : u = k
-  · subst huk
-    have : ¬ ((1 ≤ u.1 ∧ u.1 < u.1) ∨ (u.1 = 1 ∧ u.1 = 0)) := by omega
-    have e1 : (if u = u then (none : Option ℝ≥0) else
-        (if (1 ≤ u.1 ∧ u.1 < u.1) ∨ (u.1 = 1 ∧ u.1 = 0) then
-          enqO allow o r u (g + (reopenFamily m).stepCost u u) u else o u)) = none :=
-      ite_eq_left rfl
-    have e2 : (if u = u then some (g, true) else
-        (if (1 ≤ u.1 ∧ u.1 < u.1) ∨ (u.1 = 1 ∧ u.1 = 0) then
-          enqR allow r u (g + (reopenFamily m).stepCost u u) u else r u)) = some (g, true) :=
-      ite_eq_left rfl
-    rw [e1, e2, ite_eq_right this, ite_eq_right this]
-    exact ⟨Function.update_self _ _ _, Function.update_self _ _ _⟩
-  · rw [ite_eq_right huk, ite_eq_right huk]
-    by_cases hv : (1 ≤ u.1 ∧ u.1 < k.1) ∨ (k.1 = 1 ∧ u.1 = 0)
-    · rw [ite_eq_left hv, ite_eq_left hv, ite_eq_left hv, ite_eq_left hv]
-      exact enq_congr allow _ (Function.update_of_ne huk _ _) (Function.update_of_ne huk _ _)
-    · rw [ite_eq_right hv, ite_eq_right hv, ite_eq_right hv, ite_eq_right hv]
-      exact ⟨Function.update_of_ne huk _ _, Function.update_of_ne huk _ _⟩
+  refine ⟨fun hu => ?_, fun hv => ?_, fun hu hv => ?_⟩
+  · obtain rfl := Fin.ext hu
+    rw [ite_eq_right (by omega)] at h
+    simpa only [Function.update_self, Prod.mk.injEq] using h
+  · have hu : u ≠ k := by
+      rintro rfl
+      omega
+    rw [ite_eq_left ⟨FinEnum.mem_toList u, hv⟩] at h
+    simpa only [Prod.mk.injEq, enq_congr allow _ (Function.update_of_ne hu none o)
+      (Function.update_of_ne hu (some (g, true)) r)] using h
+  · have hu' : u ≠ k := fun h => hu (congrArg Fin.val h)
+    rw [ite_eq_right (fun h => hv h.2)] at h
+    simpa only [Function.update_of_ne hu', Prod.mk.injEq] using h
 
 -- An arrival at a state with no entry opens it.
 private theorem enq_none {State : Type*} [DecidableEq State] (allow : Bool)
     (o : State → Option ℝ≥0) (r : State → Option (ℝ≥0 × Bool)) (j : State) (c : ℝ≥0)
     (h : r j = none) : enqO allow o r j c j = some c ∧ enqR allow r j c j = some (c, false) := by
-  have hb : better r j c = true := by unfold better; rw [h]; rfl
-  have hs : shut allow r j = false := by unfold shut; rw [h]; exact Bool.and_false _
-  refine ⟨?_, ?_⟩
-  · unfold enqO
-    rw [ite_eq_left ⟨rfl, hb, hs⟩]
-  · unfold enqR
-    rw [ite_eq_left ⟨rfl, hb⟩, hs]
+  simp [-ENNReal.some_eq_coe, enqO, enqR, better, shut, h]
+  rfl
 
 -- An arrival strictly better than the entry of a state that is open or may be reopened.
 private theorem enq_lt_open {State : Type*} [DecidableEq State] (allow : Bool)
     (o : State → Option ℝ≥0) (r : State → Option (ℝ≥0 × Bool)) (j : State) (c x : ℝ≥0)
     (b : Bool) (h : r j = some (x, b)) (hc : c < x) (hcl : (!allow && b) = false) :
     enqO allow o r j c j = some c ∧ enqR allow r j c j = some (c, false) := by
-  have hb : better r j c = true := by
-    unfold better; rw [h]; exact decide_eq_true hc
-  have hs : shut allow r j = false := by unfold shut; rw [h]; exact hcl
-  refine ⟨?_, ?_⟩
-  · unfold enqO
-    rw [ite_eq_left ⟨rfl, hb, hs⟩]
-  · unfold enqR
-    rw [ite_eq_left ⟨rfl, hb⟩, hs]
+  simp [-ENNReal.some_eq_coe, enqO, enqR, better, shut, h, hc, hcl]
+  rfl
 
 -- An arrival strictly better than the entry of a closed state that is not reopened.
 private theorem enq_lt_shut {State : Type*} [DecidableEq State] (allow : Bool)
     (o : State → Option ℝ≥0) (r : State → Option (ℝ≥0 × Bool)) (j : State) (c x : ℝ≥0)
     (b : Bool) (h : r j = some (x, b)) (hc : c < x) (hcl : (!allow && b) = true) :
     enqO allow o r j c j = o j ∧ enqR allow r j c j = some (c, true) := by
-  have hb : better r j c = true := by
-    unfold better; rw [h]; exact decide_eq_true hc
-  have hs : shut allow r j = true := by unfold shut; rw [h]; exact hcl
-  refine ⟨?_, ?_⟩
-  · unfold enqO
-    rw [ite_eq_right (fun h' => by rw [hs] at h'; exact Bool.noConfusion h'.2.2)]
-  · unfold enqR
-    rw [ite_eq_left ⟨rfl, hb⟩, hs]
+  simp [enqO, enqR, better, shut, h, hc, hcl]
 
 -- An arrival that is not better than the entry of a state.
 private theorem enq_ge {State : Type*} [DecidableEq State] (allow : Bool)
     (o : State → Option ℝ≥0) (r : State → Option (ℝ≥0 × Bool)) (j : State) (c x : ℝ≥0)
     (b : Bool) (h : r j = some (x, b)) (hc : x ≤ c) :
     enqO allow o r j c j = o j ∧ enqR allow r j c j = r j := by
-  have hb : better r j c = false := by
-    unfold better; rw [h]; exact decide_eq_false (not_lt.2 hc)
-  rw [enqO_of_not_better allow o r j c hb, enqR_of_not_better allow r j c hb]
-  exact ⟨rfl, rfl⟩
+  simp [enqO, enqR, better, h, hc.not_gt]
 
 -- The cost of a move down to a state `j ≥ 1`.
 private theorem stepCost_down (m : ℕ) {k j : Fin (m + 2)} (h : 1 ≤ j.1 ∧ j.1 < k.1) :
@@ -835,12 +687,6 @@ private theorem heur_out (m : ℕ) {k : Fin (m + 2)} (h : ¬ (1 ≤ k.1 ∧ k.1 
     reopenHeuristic m k = 0 :=
   ite_eq_right h
 
--- A power of two with a positive exponent is twice the previous one.
-private theorem two_pow_pred {a : ℕ} (h : 1 ≤ a) : 2 ^ a = 2 * 2 ^ (a - 1) := by
-  rw [← pow_succ']
-  congr 1
-  omega
-
 /-! ### The zero heuristic -/
 
 -- The abstract frontier of the search with the heuristic `0` after it has expanded the start and
@@ -862,43 +708,23 @@ private theorem zc_first (m : ℕ) (hm : 1 ≤ m) (allow : Bool) :
       (Function.update (fun _ => none) (reopenFamily m).initial (some (0, false)))
       (reopenFamily m).initial 0) := by
   intro u
-  obtain ⟨h1, h2⟩ := absExpand_family m allow
+  obtain ⟨hs, hd, ho⟩ := absExpand_family m allow
     (Function.update (fun _ => none) (reopenFamily m).initial (some 0))
     (Function.update (fun _ => none) (reopenFamily m).initial (some (0, false)))
     (reopenFamily m).initial 0 u
   have hinit : ((reopenFamily m).initial : Fin (m + 2)).1 = m + 1 := rfl
-  rw [hinit] at h1 h2
-  refine ⟨fun hu1 hu2 => ?_, fun hu => ?_, fun hu0 hj => ?_, fun hu0 _ => ?_⟩
-  · have hne : u ≠ (reopenFamily m).initial := fun h => by
-      rw [h, hinit] at hu2
-      omega
-    have hv : (1 ≤ u.1 ∧ u.1 < m + 1) ∨ (m + 1 = 1 ∧ u.1 = 0) := Or.inl ⟨hu1, hu2⟩
-    rw [ite_eq_right hne, ite_eq_left hv] at h1 h2
-    have hr : Function.update (fun _ => (none : Option (ℝ≥0 × Bool))) (reopenFamily m).initial
-        (some (0, false)) u = none := by rw [Function.update_of_ne hne]
-    obtain ⟨e1, e2⟩ := enq_none allow
-      (Function.update (fun _ => none) (reopenFamily m).initial (some 0))
-      (Function.update (fun _ => none) (reopenFamily m).initial (some (0, false))) u
-      (0 + (reopenFamily m).stepCost (reopenFamily m).initial u) hr
-    rw [h1, h2, e1, e2, stepCost_down m (k := (reopenFamily m).initial) (by rw [hinit]; omega),
-      hinit, zero_add]
+  rw [hinit] at hs hd ho
+  have hne (hu : u.1 < m + 1) : u ≠ (reopenFamily m).initial := fun h => by simp [h] at hu
+  refine ⟨fun hu1 hu2 => ?_, fun hu => ?_, fun hu0 hj => by omega, fun hu0 _ => ?_⟩
+  · obtain ⟨h1, h2⟩ := hd (by omega)
     have hp := Nat.pow_le_pow_right Nat.zero_lt_two (show u.1 + 1 ≤ m + 1 by omega)
-    have e : 2 ^ (m + 1) - 2 ^ (u.1 + 1) + (m + 1 - u.1) =
-        m + 1 - u.1 + 2 ^ (m + 1) - 2 ^ (u.1 + 1) := by omega
-    rw [e]
-    exact ⟨rfl, rfl⟩
-  · have hu' : u = (reopenFamily m).initial := Fin.ext (by rw [hinit]; omega)
-    rw [ite_eq_left hu'] at h1 h2
-    rw [h1, h2, hu', hinit, Nat.sub_self, Nat.cast_zero]
-    exact ⟨rfl, rfl⟩
-  · omega
-  · have hne : u ≠ (reopenFamily m).initial := fun h => by
-      rw [h, hinit] at hu0
-      omega
-    have hv : ¬ ((1 ≤ u.1 ∧ u.1 < m + 1) ∨ (m + 1 = 1 ∧ u.1 = 0)) := by omega
-    rw [ite_eq_right hne, ite_eq_right hv] at h1 h2
-    rw [h1, h2, Function.update_of_ne hne, Function.update_of_ne hne]
-    exact ⟨rfl, rfl⟩
+    rw [h1, h2, stepCost_down m (by rw [hinit]; omega), hinit, zero_add,
+      show 2 ^ (m + 1) - 2 ^ (u.1 + 1) + (m + 1 - u.1) =
+        m + 1 - u.1 + 2 ^ (m + 1) - 2 ^ (u.1 + 1) by omega]
+    exact enq_none allow _ _ u _ (Function.update_of_ne (hne hu2) _ _)
+  · simpa [show m + 1 - u.1 = 0 by omega] using hs (by omega)
+  · have := ho (by omega) (by omega)
+    rwa [Function.update_of_ne (hne (by omega)), Function.update_of_ne (hne (by omega))] at this
 
 -- One step of the search with the heuristic `0` after the state `j ≥ 2`: the state `j - 1` is
 -- expanded.
@@ -911,74 +737,52 @@ private theorem zc_step (m : ℕ) (allow : Bool) {j : ℕ} (hj2 : 2 ≤ j) (hjm 
       ((m + 2 - j : ℕ) : ℝ≥0)) := by
   set k : Fin (m + 2) := ⟨j - 1, by omega⟩ with hkdef
   have hk1 : k.1 = j - 1 := rfl
-  have hpj := two_pow_pred (show 1 ≤ j by omega)
+  have hpj := Nat.two_pow_pred_mul_two (show 0 < j by omega)
   refine ⟨?_, fun u c hu hne => ?_, fun u => ?_⟩
   · have := (hX k).1 (by omega) (by omega)
     rw [this.1, hk1, show j - 1 + 1 = j by omega,
       show m + 1 - (j - 1) + 2 ^ j - 2 ^ j = m + 2 - j by omega]
   · rcases Nat.lt_or_ge u.1 j with hlt | hge
     · rcases Nat.eq_zero_or_pos u.1 with h0 | hpos
-      · rw [((hX u).2.2.2 h0 hj2).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim
+      · simp only [((hX u).2.2.2 h0 hj2).1, reduceCtorEq] at hu
       · have hne' : u.1 ≠ j - 1 := fun h => hne (Fin.ext h)
         rw [((hX u).1 hpos hlt).1, Option.some.injEq] at hu
         rw [← hu, add_zero, add_zero, Nat.cast_lt]
         have := Nat.pow_le_pow_right Nat.zero_lt_two (show u.1 + 1 ≤ j - 1 by omega)
         omega
-    · rw [((hX u).2.1 hge).1] at hu
-      exact (Option.some_ne_none c hu.symm).elim
-  · obtain ⟨h1, h2⟩ := absExpand_family m allow X.1 X.2 k ((m + 2 - j : ℕ) : ℝ≥0) u
-    rw [hk1] at h1 h2
+    · simp only [((hX u).2.1 hge).1, reduceCtorEq] at hu
+  · obtain ⟨hs, hd, ho⟩ := absExpand_family m allow X.1 X.2 k ((m + 2 - j : ℕ) : ℝ≥0) u
+    rw [hk1] at hs hd ho
     refine ⟨fun hu1 hu2 => ?_, fun hu => ?_, fun hu0 hj => ?_, fun hu0 hj => ?_⟩
     · -- a state below `j - 1` gets a better arrival
-      have hne : u ≠ k := fun h => by rw [h, hk1] at hu2; omega
-      have hv : (1 ≤ u.1 ∧ u.1 < j - 1) ∨ (j - 1 = 1 ∧ u.1 = 0) := Or.inl ⟨hu1, hu2⟩
-      rw [ite_eq_right hne, ite_eq_left hv] at h1 h2
-      have hold := (hX u).1 hu1 (by omega)
+      obtain ⟨h1, h2⟩ := hd (by omega)
       have hp1 := Nat.pow_le_pow_right Nat.zero_lt_two (show u.1 + 1 ≤ j - 1 by omega)
+      have hp0 := Nat.two_pow_pos u.1
       have hcost : ((m + 2 - j : ℕ) : ℝ≥0) + (reopenFamily m).stepCost k u =
           ((m + 1 - u.1 + 2 ^ (j - 1) - 2 ^ (u.1 + 1) : ℕ) : ℝ≥0) := by
         rw [stepCost_down m (by rw [hk1]; omega), hk1, ← Nat.cast_add]
         congr 1
         omega
-      obtain ⟨e1, e2⟩ := enq_lt_open allow X.1 X.2 u
-        (((m + 2 - j : ℕ) : ℝ≥0) + (reopenFamily m).stepCost k u) _ false hold.2
-        (by
-          rw [hcost, Nat.cast_lt]
-          have : 0 < 2 ^ (j - 1) := by positivity
-          generalize 2 ^ j = J at *
-          generalize 2 ^ (j - 1) = A at *
-          generalize 2 ^ (u.1 + 1) = U at *
-          omega) (Bool.and_false _)
-      rw [h1, h2, e1, e2, hcost]
-      exact ⟨rfl, rfl⟩
+      rw [h1, h2, hcost]
+      exact enq_lt_open allow X.1 X.2 u _ _ false ((hX u).1 hu1 (by omega)).2
+        (by rw [Nat.cast_lt]; omega) (Bool.and_false _)
     · rcases Nat.lt_or_ge u.1 j with hlt | hge
       · -- the state `j - 1` itself
-        have hu' : u = k := Fin.ext (by rw [hk1]; omega)
-        rw [ite_eq_left hu'] at h1 h2
-        rw [h1, h2, hu', hk1, show m + 1 - (j - 1) = m + 2 - j by omega]
-        exact ⟨rfl, rfl⟩
-      · have hne : u ≠ k := fun h => by rw [h, hk1] at hge; omega
-        have hv : ¬ ((1 ≤ u.1 ∧ u.1 < j - 1) ∨ (j - 1 = 1 ∧ u.1 = 0)) := by omega
-        rw [ite_eq_right hne, ite_eq_right hv] at h1 h2
+        rw [show m + 1 - u.1 = m + 2 - j by omega]
+        exact hs (by omega)
+      · obtain ⟨h1, h2⟩ := ho (by omega) (by omega)
         rw [h1, h2]
         exact (hX u).2.1 hge
     · -- the goal is reached from the state `1`
-      have hne : u ≠ k := fun h => by rw [h, hk1] at hu0; omega
-      have hv : (1 ≤ u.1 ∧ u.1 < j - 1) ∨ (j - 1 = 1 ∧ u.1 = 0) := Or.inr ⟨hj, hu0⟩
-      rw [ite_eq_right hne, ite_eq_left hv] at h1 h2
-      have hold := (hX u).2.2.2 hu0 hj2
+      obtain ⟨h1, h2⟩ := hd (Or.inr ⟨hj, hu0⟩)
       have hcost : ((m + 2 - j : ℕ) : ℝ≥0) + (reopenFamily m).stepCost k u =
           ((2 ^ (m + 1) + 2 * m + 1 : ℕ) : ℝ≥0) := by
         rw [stepCost_goal m (by rw [hk1]; exact hj) hu0, ← Nat.cast_add]
         congr 1
         omega
-      obtain ⟨e1, e2⟩ := enq_none allow X.1 X.2 u _ hold.2
-      rw [h1, h2, e1, e2, hcost]
-      exact ⟨rfl, rfl⟩
-    · have hne : u ≠ k := fun h => by rw [h, hk1] at hu0; omega
-      have hv : ¬ ((1 ≤ u.1 ∧ u.1 < j - 1) ∨ (j - 1 = 1 ∧ u.1 = 0)) := by omega
-      rw [ite_eq_right hne, ite_eq_right hv] at h1 h2
+      rw [h1, h2, hcost]
+      exact enq_none allow X.1 X.2 u _ ((hX u).2.2.2 hu0 hj2).2
+    · obtain ⟨h1, h2⟩ := ho (by omega) (by omega)
       rw [h1, h2]
       exact (hX u).2.2.2 hu0 hj2
 
@@ -1111,8 +915,7 @@ theorem reopenFamily_facts (m : ℕ) :
       unfold lowCost
       rw [ite_eq_right (by omega)]
       have := Nat.pow_le_pow_right Nat.zero_lt_two (show s.1 + 1 ≤ m + 1 by omega)
-      generalize 2 ^ (s.1 + 1) = A at *
-      generalize 2 ^ (m + 1) = M at *
+      have hs0 := Nat.two_pow_pos s.1
       omega
     · rw [heur_out m hs]
       positivity
@@ -1152,15 +955,10 @@ private theorem reach_first (m : ℕ) (allow : Bool) (h : Fin (m + 2) → ℝ≥
       (Function.update (fun _ => none) (reopenFamily m).initial (some 0),
         Function.update (fun _ => none) (reopenFamily m).initial (some (0, false))) Y := by
   refine Reach.step _ 0 ?_ (fun hg => ?_) (fun u c hu hne => ?_) hY
-  · change Function.update (fun _ => (none : Option ℝ≥0)) (reopenFamily m).initial (some 0)
-      (reopenFamily m).initial = some 0
-    exact Function.update_self _ _ _
+  · simp only [Function.update_self]
   · have := congrArg Fin.val (show (reopenFamily m).initial = 0 from hg)
     simp at this
-  · change Function.update (fun _ => (none : Option ℝ≥0)) (reopenFamily m).initial (some 0) u =
-      some c at hu
-    rw [Function.update_of_ne hne] at hu
-    exact (Option.some_ne_none c hu.symm).elim
+  · simp only [Function.update_of_ne hne, reduceCtorEq] at hu
 
 -- A run of the abstract search on the family that ends with the goal as its unique open state of
 -- least score.
@@ -1225,11 +1023,10 @@ private theorem zb_step (m : ℕ) {j : ℕ} (hjm : j < m)
       ((m - j + 2 ^ (m + 1) - 2 ^ (j + 2) : ℕ) : ℝ≥0)) := by
   set k : Fin (m + 2) := ⟨j + 1, by omega⟩ with hkdef
   have hk1 : k.1 = j + 1 := rfl
-  have hpm : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := by rw [pow_succ]; ring
+  have hpm : 2 ^ (m + 2) = 2 * 2 ^ (m + 1) := pow_succ' 2 (m + 1)
+  have hpj2 : 2 ^ (j + 2) = 2 * 2 ^ (j + 1) := pow_succ' 2 (j + 1)
   have hpj : 2 ^ (j + 2) ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-  have hp4 : 4 ≤ 2 ^ (j + 2) := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (j + 2) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
+  have hp4 : 2 ^ 2 ≤ 2 ^ (j + 2) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
   refine ⟨?_, fun u c hu hne => ?_, fun u => ?_⟩
   · have := (hX k).2.1 (by omega) (by omega)
     rw [this.1, hk1, show m + 1 - (j + 1) = m - j by omega]
@@ -1237,83 +1034,56 @@ private theorem zb_step (m : ℕ) {j : ℕ} (hjm : j < m)
     rcases Nat.eq_zero_or_pos u.1 with h0 | hpos
     · -- the goal
       rcases Nat.eq_zero_or_pos j with hj0 | hj1
-      · rw [((hX u).2.2.2.1 h0 hj0).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim
+      · simp only [((hX u).2.2.2.1 h0 hj0).1, reduceCtorEq] at hu
       · rw [((hX u).2.2.2.2 h0 hj1).1, Option.some.injEq] at hu
         rw [← hu, heur_out m (by omega), add_zero, ← Nat.cast_add, Nat.cast_lt]
-        generalize 2 ^ (m + 2) = A at *
-        generalize 2 ^ (m + 1) = M at *
-        generalize 2 ^ (j + 1 + 1) = J at *
-        generalize 2 ^ (j + 2) = J' at *
         omega
     · rcases Nat.lt_or_ge j u.1 with hlt | hge
       · rcases Nat.lt_or_ge m u.1 with hum | hum
-        · rw [((hX u).1 (by omega)).1] at hu
-          exact (Option.some_ne_none c hu.symm).elim
+        · simp only [((hX u).1 (by omega)).1, reduceCtorEq] at hu
         · have hne' : u.1 ≠ j + 1 := fun h => hne (Fin.ext h)
           rw [((hX u).2.1 hlt hum).1, Option.some.injEq] at hu
           rw [← hu, heur_mid m ⟨hpos, hum⟩, ← Nat.cast_add, ← Nat.cast_add, Nat.cast_lt]
-          have hu4 : 2 ^ (u.1 + 1) ≤ 2 ^ (m + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-          have hu5 : 2 ^ (j + 2) ≤ 2 ^ (u.1 + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-          rw [show j + 1 + 1 = j + 2 by omega]
-          generalize 2 ^ (m + 1) = M at *
-          generalize 2 ^ (j + 2) = J at *
-          generalize 2 ^ (u.1 + 1) = U at *
           omega
-      · rw [((hX u).2.2.1 hpos hge).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim
-  · obtain ⟨h1, h2⟩ := absExpand_family m false X.1 X.2 k
+      · simp only [((hX u).2.2.1 hpos hge).1, reduceCtorEq] at hu
+  · obtain ⟨hs, hd, ho⟩ := absExpand_family m false X.1 X.2 k
       ((m - j + 2 ^ (m + 1) - 2 ^ (j + 2) : ℕ) : ℝ≥0) u
-    rw [hk1] at h1 h2
-    by_cases huk : u = k
-    · -- the expanded state is closed
-      rw [ite_eq_left huk] at h1 h2
-      have hu1 : u.1 = j + 1 := by rw [huk]
-      refine ⟨fun h => by omega, fun h _ => by omega, fun _ _ => ⟨h1, _, h2⟩, fun h => by omega,
-        fun h => by omega⟩
-    · rw [ite_eq_right huk] at h1 h2
-      have hne : u.1 ≠ j + 1 := fun h => huk (Fin.ext h)
-      refine ⟨fun hu => ?_, fun hu1 hu2 => ?_, fun hu1 hu2 => ?_, fun _ h => by omega,
-        fun hu0 _ => ?_⟩
-      · rw [ite_eq_right (by omega)] at h1 h2
-        rw [h1, h2]
-        exact (hX u).1 hu
-      · rw [ite_eq_right (by omega)] at h1 h2
-        rw [h1, h2]
-        exact (hX u).2.1 (by omega) hu2
+    rw [hk1] at hs hd ho
+    refine ⟨fun hu => ?_, fun hu1 hu2 => ?_, fun hu1 hu2 => ?_, fun _ h => by omega,
+      fun hu0 _ => ?_⟩
+    · obtain ⟨h1, h2⟩ := ho (by omega) (by omega)
+      rw [h1, h2]
+      exact (hX u).1 hu
+    · obtain ⟨h1, h2⟩ := ho (by omega) (by omega)
+      rw [h1, h2]
+      exact (hX u).2.1 (by omega) hu2
+    · rcases Nat.eq_or_lt_of_le hu2 with heq | hu3
+      · -- the expanded state is closed
+        exact ⟨(hs heq).1, _, (hs heq).2⟩
       · -- a closed state below stays closed
-        have hv : (1 ≤ u.1 ∧ u.1 < j + 1) ∨ (j + 1 = 1 ∧ u.1 = 0) := Or.inl ⟨hu1, by omega⟩
-        rw [ite_eq_left hv] at h1 h2
-        obtain ⟨ho, x, hx⟩ := (hX u).2.2.1 hu1 (by omega)
+        obtain ⟨h1, h2⟩ := hd (by omega)
+        obtain ⟨hX1, x, hX2⟩ := (hX u).2.2.1 hu1 (by omega)
+        rw [h1, h2]
         by_cases hlt : ((m - j + 2 ^ (m + 1) - 2 ^ (j + 2) : ℕ) : ℝ≥0) +
             (reopenFamily m).stepCost k u < x
-        · obtain ⟨e1, e2⟩ := enq_lt_shut false X.1 X.2 u _ x true hx hlt rfl
-          rw [h1, h2, e1, e2]
-          exact ⟨ho, _, rfl⟩
-        · obtain ⟨e1, e2⟩ := enq_ge false X.1 X.2 u _ x true hx (not_lt.1 hlt)
-          rw [h1, h2, e1, e2]
-          exact ⟨ho, x, hx⟩
-      · rcases Nat.eq_zero_or_pos j with hj0 | hj1
-        · -- the goal is reached from the state `1`
-          subst hj0
-          have hv : (1 ≤ u.1 ∧ u.1 < 0 + 1) ∨ (0 + 1 = 1 ∧ u.1 = 0) := Or.inr ⟨rfl, hu0⟩
-          rw [ite_eq_left hv] at h1 h2
-          have hold := (hX u).2.2.2.1 hu0 rfl
-          have hcost : ((m - 0 + 2 ^ (m + 1) - 2 ^ (0 + 2) : ℕ) : ℝ≥0) +
-              (reopenFamily m).stepCost k u = ((2 ^ (m + 2) + 2 * m - 3 : ℕ) : ℝ≥0) := by
-            rw [stepCost_goal m hk1 hu0, ← Nat.cast_add]
-            congr 1
-            generalize 2 ^ (m + 2) = A at *
-            generalize 2 ^ (m + 1) = M at *
-            norm_num at hp4 hpj ⊢
-            omega
-          obtain ⟨e1, e2⟩ := enq_none false X.1 X.2 u _ hold.2
-          rw [h1, h2, e1, e2, hcost]
-          exact ⟨rfl, rfl⟩
-        · have hv : ¬ ((1 ≤ u.1 ∧ u.1 < j + 1) ∨ (j + 1 = 1 ∧ u.1 = 0)) := by omega
-          rw [ite_eq_right hv] at h1 h2
-          rw [h1, h2]
-          exact (hX u).2.2.2.2 hu0 hj1
+        · obtain ⟨e1, e2⟩ := enq_lt_shut false X.1 X.2 u _ x true hX2 hlt rfl
+          exact ⟨e1.trans hX1, _, e2⟩
+        · obtain ⟨e1, e2⟩ := enq_ge false X.1 X.2 u _ x true hX2 (not_lt.1 hlt)
+          exact ⟨e1.trans hX1, x, e2.trans hX2⟩
+    · rcases Nat.eq_zero_or_pos j with hj0 | hj1
+      · -- the goal is reached from the state `1`
+        subst hj0
+        obtain ⟨h1, h2⟩ := hd (Or.inr ⟨rfl, hu0⟩)
+        have hcost : ((m - 0 + 2 ^ (m + 1) - 2 ^ (0 + 2) : ℕ) : ℝ≥0) +
+            (reopenFamily m).stepCost k u = ((2 ^ (m + 2) + 2 * m - 3 : ℕ) : ℝ≥0) := by
+          rw [stepCost_goal m hk1 hu0, ← Nat.cast_add]
+          congr 1
+          omega
+        rw [h1, h2, hcost]
+        exact enq_none false X.1 X.2 u _ ((hX u).2.2.2.1 hu0 rfl).2
+      · obtain ⟨h1, h2⟩ := ho (by omega) (by omega)
+        rw [h1, h2]
+        exact (hX u).2.2.2.2 hu0 hj1
 
 -- The search without reopening expands the states `j + 1, …, m` one after the other.
 private theorem zb_run (m : ℕ) (hm : 1 ≤ m) :
@@ -1408,35 +1178,15 @@ private theorem expand_mid (m : ℕ) {q y : ℕ} (hi2 : 2 ≤ q) (him : q ≤ m 
   set k : Fin (m + 2) := ⟨q, by omega⟩
   have hk1 : k.1 = q := rfl
   intro u
-  obtain ⟨h1, h2⟩ := absExpand_family m true X.1 X.2 k (y : ℝ≥0) u
-  rw [hk1] at h1 h2
-  by_cases huk : u = k
-  · rw [ite_eq_left huk] at h1 h2
-    have hu1 : u.1 = q := by rw [huk]
-    exact ⟨fun _ => ⟨h1, h2⟩, fun _ h => by omega, fun h h' => by omega, fun h => by omega,
-      fun h => by omega, fun h => by omega⟩
-  · rw [ite_eq_right huk] at h1 h2
-    have hne : u.1 ≠ q := fun h => huk (Fin.ext h)
-    refine ⟨fun h => absurd h hne, fun hu1 hu2 => ?_, fun h h' => by omega, fun hu0 _ => ?_,
-      fun _ h => by omega, fun hu => ?_⟩
-    · have hv : (1 ≤ u.1 ∧ u.1 < q) ∨ (q = 1 ∧ u.1 = 0) := Or.inl ⟨by omega, hu2⟩
-      rw [ite_eq_left hv] at h1 h2
-      have hcost : (y : ℝ≥0) + (reopenFamily m).stepCost k u = ((y + cDown q u.1 : ℕ) : ℝ≥0) := by
-        rw [stepCost_cDown m (by rw [hk1]; omega), hk1, Nat.cast_add]
-      rw [h1, h2, hcost]
-      rcases ((hB u).1 (by omega) hu2).2 with hn | ⟨c, b, hc, hlt⟩
-      · obtain ⟨e1, e2⟩ := enq_none true X.1 X.2 u _ hn
-        rw [e1, e2]
-        exact ⟨rfl, rfl⟩
-      · obtain ⟨e1, e2⟩ := enq_lt_open true X.1 X.2 u _ c b hc hlt rfl
-        rw [e1, e2]
-        exact ⟨rfl, rfl⟩
-    · have hv : ¬ ((1 ≤ u.1 ∧ u.1 < q) ∨ (q = 1 ∧ u.1 = 0)) := by omega
-      rw [ite_eq_right hv] at h1 h2
-      exact ⟨h1, h2⟩
-    · have hv : ¬ ((1 ≤ u.1 ∧ u.1 < q) ∨ (q = 1 ∧ u.1 = 0)) := by omega
-      rw [ite_eq_right hv] at h1 h2
-      exact ⟨h1, h2⟩
+  obtain ⟨hs, hd, ho⟩ := absExpand_family m true X.1 X.2 k (y : ℝ≥0) u
+  rw [hk1] at hs hd ho
+  refine ⟨hs, fun hu1 hu2 => ?_, fun h h' => by omega, fun hu0 _ => ho (by omega) (by omega),
+    fun _ h => by omega, fun hu => ho (by omega) (by omega)⟩
+  obtain ⟨h1, h2⟩ := hd (by omega)
+  rw [h1, h2, stepCost_cDown m (by rw [hk1]; omega), hk1, ← Nat.cast_add]
+  rcases ((hB u).1 (by omega) hu2).2 with hn | ⟨c, b, hc, hlt⟩
+  · exact enq_none true X.1 X.2 u _ hn
+  · exact enq_lt_open true X.1 X.2 u _ c b hc hlt rfl
 
 -- Before the state `q` is removed, it is the unique open state of least score.
 private theorem pre_select (m : ℕ) {q y : ℕ} (hi1 : 1 ≤ q) (him : q ≤ m) {X : St m}
@@ -1452,33 +1202,23 @@ private theorem pre_select (m : ℕ) {q y : ℕ} (hi1 : 1 ≤ q) (him : q ≤ m)
   · exact (hP u).2.2.2 hlt c hu
   · rcases Nat.eq_zero_or_pos u.1 with h0 | hpos
     · rcases (hP u).2.2.1 h0 with ⟨hn, _⟩ | ⟨c', hc', _, hle⟩
-      · rw [hn] at hu
-        exact (Option.some_ne_none c hu.symm).elim
+      · simp only [hn, reduceCtorEq] at hu
       · rw [hc', Option.some.injEq] at hu
         rw [← hu, heur_out m (by omega), add_zero, Nat.cast_lt]
         have hp := Nat.pow_le_pow_right Nat.zero_lt_two (show q + 1 ≤ m + 1 by omega)
-        have hp2 : 2 ^ (q + 1) = 2 * 2 ^ q := by rw [pow_succ]; ring
+        have hq := Nat.two_pow_pos q
         unfold hNat bGoal at *
-        generalize 2 ^ (q + 1) = A at *
-        generalize 2 ^ (m + 1) = M at *
-        generalize 2 ^ q = Q at *
         omega
-    · rw [((hP u).2.1 hpos (by omega)).1] at hu
-      exact (Option.some_ne_none c hu.symm).elim
+    · simp only [((hP u).2.1 hpos (by omega)).1, reduceCtorEq] at hu
 
 -- The conditions before the state `q ≥ 2` include those for processing its children.
 private theorem pre_base (m : ℕ) {q y : ℕ} (hi2 : 2 ≤ q) {X : St m} (hP : Pre m q y X) :
     BaseC m q y X := by
   intro u
   refine ⟨(hP u).2.1, (hP u).2.2.1, fun hu c hc => lt_of_le_of_lt ?_ ((hP u).2.2.2 hu c hc)⟩
+  have hp : 2 ^ 2 ≤ 2 ^ q := Nat.pow_le_pow_right Nat.zero_lt_two hi2
   rw [Nat.cast_le]
   unfold hNat
-  have hp2 : 2 ^ (q + 1) = 2 * 2 ^ q := by rw [pow_succ]; ring
-  have hp : 4 ≤ 2 ^ q := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ q := Nat.pow_le_pow_right Nat.zero_lt_two hi2
-  generalize 2 ^ (q + 1) = A at *
-  generalize 2 ^ q = Q at *
   omega
 
 -- After the children `1, …, l` of `q`, the child `l + 1` is about to be removed.
@@ -1487,25 +1227,17 @@ private theorem chain_pre (m : ℕ) {q y l : ℕ} (hl : l + 1 ≤ q - 1) (him : 
     Pre m (l + 1) (y + cDown q (l + 1)) X' := by
   intro u
   have hpi : 2 ^ (l + 2) ≤ 2 ^ q := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-  have hpl : 2 ^ (l + 2) = 2 * 2 ^ (l + 1) := by rw [pow_succ]; ring
-  have hL1 : 2 ≤ 2 ^ (l + 1) := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ (l + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
+  have hpl : 2 ^ (l + 2) = 2 * 2 ^ (l + 1) := pow_succ' 2 (l + 1)
+  have hL1 : 2 ^ 1 ≤ 2 ^ (l + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
   refine ⟨fun hu => ?_, fun hu1 hu2 => ?_, fun hu0 => ?_, fun hu c hc => ?_⟩
   · have := (hM u).2.1 (by omega) (by omega)
     rw [hu] at this
     exact this
   · obtain ⟨ho, hr⟩ := (hM u).2.2.1 hu1 (by omega)
     refine ⟨ho, Or.inr ⟨_, true, hr, ?_⟩⟩
+    have hpu' := Nat.two_pow_pos u.1
     rw [Nat.cast_lt]
-    have hpu : 2 ^ (u.1 + 1) ≤ 2 ^ (l + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-    have hpu' : 0 < 2 ^ (u.1 + 1) := by positivity
     unfold cDown
-    rw [show l + 1 + 1 = l + 2 by omega]
-    generalize 2 ^ q = Q at *
-    generalize 2 ^ (l + 2) = L2 at *
-    generalize 2 ^ (l + 1) = L1 at *
-    generalize 2 ^ (u.1 + 1) = U at *
     omega
   · rcases Nat.eq_zero_or_pos l with hl0 | hl1
     · obtain ⟨h1, h2⟩ := (hM u).2.2.2.1 hu0 hl0
@@ -1514,45 +1246,24 @@ private theorem chain_pre (m : ℕ) {q y l : ℕ} (hl : l + 1 ≤ q - 1) (him : 
       · exact Or.inl hn
       · refine Or.inr ⟨c, hc1, hc2, ?_⟩
         subst hl0
-        have hp4 : 4 ≤ 2 ^ q := by
-          calc 4 = 2 ^ 2 := by norm_num
-            _ ≤ 2 ^ q := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
         unfold cDown at *
-        norm_num at hpi hpl ⊢
-        generalize 2 ^ q = Q at *
         omega
     · obtain ⟨h1, h2⟩ := (hM u).2.2.2.2.1 hu0 hl1
       refine Or.inr ⟨_, h1, h2, ?_⟩
       unfold cDown
-      rw [show l + 1 + 1 = l + 2 by omega]
-      generalize 2 ^ q = Q at *
-      generalize 2 ^ (l + 2) = L2 at *
-      generalize 2 ^ (l + 1) = L1 at *
       omega
   · rcases Nat.lt_or_ge u.1 q with hui | hui
     · obtain ⟨h1, -⟩ := (hM u).2.1 (by omega) hui
       rw [h1, Option.some.injEq] at hc
       rw [← hc, heur_hNat m ⟨by omega, by omega⟩, ← Nat.cast_add, Nat.cast_lt]
-      have hpu : 2 ^ (u.1 + 1) ≤ 2 ^ q := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
-      have hpu' : 2 ^ (l + 2) ≤ 2 ^ (u.1 + 1) := Nat.pow_le_pow_right Nat.zero_lt_two (by omega)
       unfold cDown hNat
-      rw [show l + 1 + 1 = l + 2 by omega]
-      generalize 2 ^ q = Q at *
-      generalize 2 ^ (l + 2) = L2 at *
-      generalize 2 ^ (l + 1) = L1 at *
-      generalize 2 ^ (u.1 + 1) = U at *
       omega
     · rcases Nat.eq_or_lt_of_le hui with heq | hgt
-      · rw [((hM u).1 heq.symm).1] at hc
-        exact (Option.some_ne_none c hc.symm).elim
+      · simp only [((hM u).1 heq.symm).1, reduceCtorEq] at hc
       · rw [((hM u).2.2.2.2.2 hgt).1] at hc
         refine lt_of_le_of_lt ?_ ((hB u).2.2 hgt c hc)
         rw [Nat.cast_le]
         unfold cDown hNat
-        rw [show l + 1 + 1 = l + 2 by omega]
-        generalize 2 ^ q = Q at *
-        generalize 2 ^ (l + 2) = L2 at *
-        generalize 2 ^ (l + 1) = L1 at *
         omega
 
 -- After the child `l + 1` of `q` has been processed.
@@ -1597,36 +1308,20 @@ private theorem e_one (m : ℕ) (hm : 1 ≤ m) {y : ℕ} {X : St m} (hP : Pre m 
   set k : Fin (m + 2) := ⟨1, by omega⟩
   have hk1 : k.1 = 1 := rfl
   intro u
-  obtain ⟨h1, h2⟩ := absExpand_family m true X.1 X.2 k (y : ℝ≥0) u
-  rw [hk1] at h1 h2
-  by_cases huk : u = k
-  · rw [ite_eq_left huk] at h1 h2
-    have hu1 : u.1 = 1 := by rw [huk]
-    refine ⟨fun _ _ => ⟨h1, ?_⟩, fun h => by omega, fun h => by omega⟩
-    rw [h2, hu1, Nat.add_sub_cancel]
-  · rw [ite_eq_right huk] at h1 h2
-    have hne : u.1 ≠ 1 := fun h => huk (Fin.ext h)
-    refine ⟨fun h h' => by omega, fun hu0 => ?_, fun hu => ?_⟩
-    · have hv : (1 ≤ u.1 ∧ u.1 < 1) ∨ (1 = 1 ∧ u.1 = 0) := Or.inr ⟨rfl, hu0⟩
-      rw [ite_eq_left hv] at h1 h2
-      have hcost : (y : ℝ≥0) + (reopenFamily m).stepCost k u =
-          ((y + 1 - 1 + bGoal m : ℕ) : ℝ≥0) := by
-        rw [stepCost_goal m hk1 hu0, Nat.add_sub_cancel]
-        unfold bGoal
-        push_cast
-        ring
-      rw [h1, h2, hcost]
-      rcases (hP u).2.2.1 hu0 with ⟨_, hn⟩ | ⟨c, _, hc2, hle⟩
-      · obtain ⟨e1, e2⟩ := enq_none true X.1 X.2 u _ hn
-        rw [e1, e2]
-        exact ⟨rfl, rfl⟩
-      · obtain ⟨e1, e2⟩ := enq_lt_open true X.1 X.2 u ((y + 1 - 1 + bGoal m : ℕ) : ℝ≥0) _
-          false hc2 (by rw [Nat.cast_lt]; norm_num at hle; omega) rfl
-        rw [e1, e2]
-        exact ⟨rfl, rfl⟩
-    · have hv : ¬ ((1 ≤ u.1 ∧ u.1 < 1) ∨ (1 = 1 ∧ u.1 = 0)) := by omega
-      rw [ite_eq_right hv] at h1 h2
-      exact ⟨h1, h2⟩
+  obtain ⟨hs, hd, ho⟩ := absExpand_family m true X.1 X.2 k (y : ℝ≥0) u
+  rw [hk1] at hs hd ho
+  refine ⟨fun hu1 hu2 => ?_, fun hu0 => ?_, fun hu => ho (by omega) (by omega)⟩
+  · rw [show y + 1 - u.1 = y by omega]
+    exact hs (by omega)
+  · obtain ⟨h1, h2⟩ := hd (Or.inr ⟨rfl, hu0⟩)
+    have hcost : (y : ℝ≥0) + (reopenFamily m).stepCost k u =
+        ((y + 1 - 1 + bGoal m : ℕ) : ℝ≥0) := by
+      rw [stepCost_goal m hk1 hu0, Nat.add_sub_cancel, ← Nat.cast_add]
+      rfl
+    rw [h1, h2, hcost]
+    rcases (hP u).2.2.1 hu0 with ⟨_, hn⟩ | ⟨c, _, hc2, hle⟩
+    · exact enq_none true X.1 X.2 u _ hn
+    · exact enq_lt_open true X.1 X.2 u _ _ false hc2 (by rw [Nat.cast_lt]; omega) rfl
 
 -- What processing the state `l` takes: `2 ^ (l - 1)` steps from `Pre` to `Post`.
 private def Processes (m l : ℕ) : Prop :=
@@ -1719,14 +1414,10 @@ theorem bestFirst_reopen (m : ℕ) (hm : 1 ≤ m) :
       (Function.update (fun _ => none) (reopenFamily m).initial (some 0),
         Function.update (fun _ => none) (reopenFamily m).initial (some (0, false))) := by
     intro u
-    have hinit : ((reopenFamily m).initial : Fin (m + 2)).1 = m + 1 := rfl
-    refine ⟨fun hu1 hu2 => ?_, fun hu0 => Or.inl ?_, fun hu => by omega⟩
-    · have hne : u ≠ (reopenFamily m).initial := fun h => by rw [h, hinit] at hu2; omega
-      dsimp only
-      exact ⟨Function.update_of_ne hne _ _, Or.inl (Function.update_of_ne hne _ _)⟩
-    · have hne : u ≠ (reopenFamily m).initial := fun h => by rw [h, hinit] at hu0; omega
-      dsimp only
-      exact ⟨Function.update_of_ne hne _ _, Function.update_of_ne hne _ _⟩
+    have hne (hu : u.1 < m + 1) : u ≠ (reopenFamily m).initial := fun h => by simp [h] at hu
+    refine ⟨fun _ hu => ?_, fun hu => Or.inl ?_, fun hu => by omega⟩
+    · simp only [Function.update_of_ne (hne hu), true_or, and_self]
+    · simp only [Function.update_of_ne (hne (show u.1 < m + 1 by omega)), and_self]
   have h₁ := expand_mid m (q := m + 1) (y := 0) (by omega) le_rfl hB
   obtain ⟨X', hR, hM⟩ := chain m (by omega) le_rfl
     (fun l hl1 hli => processes m hm l hl1 (by omega)) hB h₁ m (by omega)
@@ -1737,10 +1428,8 @@ theorem bestFirst_reopen (m : ℕ) (hm : 1 ≤ m) :
     (fun u c hu hne => by
       have hu1 : 1 ≤ u.1 := Nat.one_le_iff_ne_zero.2 (fun h => hne (Fin.ext h))
       rcases Nat.lt_or_ge m u.1 with hum | hum
-      · rw [((hM u).1 (by omega)).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim
-      · rw [((hM u).2.2.1 hu1 hum).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim)
+      · simp only [((hM u).1 (by omega)).1, reduceCtorEq] at hu
+      · simp only [((hM u).2.2.1 hu1 hum).1, reduceCtorEq] at hu)
   have hN : 2 ^ m - 1 + 1 + 1 = 2 ^ m + 1 := by
     have : 0 < 2 ^ m := by positivity
     omega
@@ -1793,10 +1482,8 @@ theorem bestFirst_noReopen (m : ℕ) (hm : 1 ≤ m) :
     (fun u c hu hne => by
       have hu1 : 1 ≤ u.1 := Nat.one_le_iff_ne_zero.2 (fun h => hne (Fin.ext h))
       rcases Nat.lt_or_ge m u.1 with hum | hum
-      · rw [((hYm u).1 (by omega)).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim
-      · rw [((hYm u).2.2.1 hu1 hum).1] at hu
-        exact (Option.some_ne_none c hu.symm).elim)
+      · simp only [((hYm u).1 (by omega)).1, reduceCtorEq] at hu
+      · simp only [((hYm u).2.2.1 hu1 hum).1, reduceCtorEq] at hu)
   exact ⟨hex, sol, hc, hsucc⟩
 
 /-- **On the family, best-first graph search with the heuristic $0$, with or without reopening and
@@ -1836,8 +1523,7 @@ theorem bestFirst_zeroHeuristic (m : ℕ) (hm : 1 ≤ m) (reopen : Bool) :
     (fun _ _ _ => (add_zero _).symm) (reach_first m reopen _ hY) h0.1
     (fun u c hu hne => by
       have hu1 : 1 ≤ u.1 := Nat.one_le_iff_ne_zero.2 (fun h => hne (Fin.ext h))
-      rw [((hY1 u).2.1 hu1).1] at hu
-      exact (Option.some_ne_none c hu.symm).elim)
+      simp only [((hY1 u).2.1 hu1).1, reduceCtorEq] at hu)
   refine ⟨hex, sol, ?_, hsucc⟩
   rw [hc, (reopenFamily_facts m).2.2.2]
   rfl

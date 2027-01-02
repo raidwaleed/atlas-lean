@@ -26,6 +26,7 @@ import MathlibExt.Analysis.Complex.InjectiveDiskMapExtremalDeriv
 import MathlibExt.Analysis.Complex.InjectiveHolomorphic
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 import MathlibExt.Analysis.Normed.Module.Connected
+import Mathlib.Topology.ExtendFrom
 
 /-!
 # Cardy's conformal crossing functional in Carleson's triangular coordinates

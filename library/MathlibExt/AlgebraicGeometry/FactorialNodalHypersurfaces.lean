@@ -667,9 +667,9 @@ private lemma eq_lead_of_spread_zero (s : R →+* Polynomial R) (hs : Function.I
   ext i
   rw [Polynomial.coeff_monomial, Finsupp.single_apply]
   split_ifs with heq
-  · rw [← heq]; rfl
+  · rw [heq]; rfl
   · unfold spread at hx
-    rcases lt_or_gt_of_ne heq with h | h
+    rcases lt_or_gt_of_ne (Ne.symm heq) with h | h
     · exact Polynomial.coeff_eq_zero_of_natDegree_lt h
     · exact Polynomial.coeff_eq_zero_of_lt_natTrailingDegree (by omega)
 
@@ -704,7 +704,7 @@ private lemma coeff_scale (p : Forms) (n : ℕ) :
     (scale q p).coeff n = q (homogeneousComponent n p) := by
   conv_lhs => rw [← sum_homogeneousComponent p, map_sum, Polynomial.finsetSum_coeff]
   simp only [scale_pure q (homogeneousComponent_isHomogeneous _ p), Polynomial.coeff_monomial,
-    Finsupp.single_apply, Finset.sum_ite_eq']
+    Finsupp.single_apply, Finset.sum_ite_eq]
   split_ifs with h
   · rfl
   · rw [homogeneousComponent_eq_zero n p (by simpa using h), map_zero]

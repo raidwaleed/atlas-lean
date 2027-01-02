@@ -1,13 +1,14 @@
 # Truth conditions of the hooked arrows in models on associative frames
 
-Let $(X, R, V)$ be a model on an [associative frame](../is-associative.md) $(X, R)$, in which $\varphi \circ \psi$ is true at $x$ if and only if $Rxyz$ for some $y$ at which $\varphi$ is true and some $z$ at which $\psi$ is true, and let $\varphi \hookrightarrow \psi$ and $\psi \hookleftarrow \varphi$ be the [hooked arrows](hooked-arrows-and-box.md) of formulas $\varphi$ and $\psi$. Then, for every $x \in X$:
+Let $(X, R, V)$ be a model on an [associative frame](../is-associative.md) $(X, R)$, in which $\varphi \circ \psi$ is true at $x$ if and only if $Rxyz$ for some $y$ at which $\varphi$ is true and some $z$ at which $\psi$ is true, and let $\varphi \hookrightarrow \psi$ and $\psi \hookleftarrow \varphi$ be the [right hooked arrow](right-hooked-arrow.md) and the [left hooked arrow](left-hooked-arrow.md) of formulas $\varphi$ and $\psi$. Then, for every $x \in X$:
 
 - $\varphi \hookrightarrow \psi$ is true at $x$ if and only if, for all $y, z \in X$ with $Rxyz$, if $\varphi$ is true at $y$, then $\psi$ is true at $z$;
 - $\psi \hookleftarrow \varphi$ is true at $x$ if and only if, for all $y, z \in X$ with $Rxyz$, if $\varphi$ is true at $z$, then $\psi$ is true at $y$.
 
 ## Depends on
 
-- [The hooked arrows and the box defined from the binary diamond](hooked-arrows-and-box.md)
+- [The right hooked arrow defined from the binary diamond](right-hooked-arrow.md)
+- [The left hooked arrow defined from the binary diamond](left-hooked-arrow.md)
 - [Is Associative](../is-associative.md)
 - [Frame](../frame.md)
 - [Satisfies binary Diamond](../satisfies-binary-diamond.md)

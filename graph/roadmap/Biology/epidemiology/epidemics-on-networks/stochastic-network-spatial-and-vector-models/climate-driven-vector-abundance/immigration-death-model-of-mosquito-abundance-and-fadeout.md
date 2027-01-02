@@ -14,7 +14,7 @@ with no first term at $n = 0$ and a right derivative at $t = 0$. (For $\mu > 0$ 
 3. the probability of having no adult mosquitoes satisfies $P_t\{0\}\to e^{-\lambda/\mu}$;
 4. at every rainfall $R'$ and temperature $T'$, and for every factor $\kappa(T')$ that does not depend on rainfall, the Ross–Macdonald-type basic reproduction number $R_0 = \kappa(T') M$, proportional to the vector abundance $M$ and evaluated at the climatic equilibrium mean $\lambda(R', T')/\mu(T')$ of $M$ (the mean of the limit Poisson law), is $R_0 = (\kappa(T')/\mu(T'))\, \lambda(R', T')$: it depends on rainfall only through $\lambda$.
 
-## Expansion
+## Proof sketch
 
 Each of the $m_0$ initial adults is still alive at time $t$ independently with probability $e^{-\mu t}$, which gives the binomial factor. Recruits arrive as a Poisson process of rate $\lambda$, and a recruit born at time $s \le t$ is alive at $t$ with probability $e^{-\mu(t-s)}$; thinning a Poisson process gives a Poisson number of survivors with mean $\int_0^t \lambda e^{-\mu (t-s)} ds = (\lambda/\mu)(1 - e^{-\mu t})$, which gives the exponential factor. As $t \to \infty$ the first factor tends to $1$ and the second to the Poisson generating function $e^{(\lambda/\mu)(z-1)}$. Rainfall changes the breeding-site supply and so $\lambda$, while temperature enters both $\lambda$ and $\mu$; the vector fadeout probability is only an approximate proxy for pathogen fadeout because the transmission model on top of it is deterministic. In the same framework the temperature dependence of $R_0$ is dominated by the probability that a mosquito survives the extrinsic incubation period, giving a transmission optimum around 32–33 °C for both *P. falciparum* and *P. vivax*.
 

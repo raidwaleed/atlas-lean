@@ -15,10 +15,15 @@ The set of $\Sigma_2$ sentences, of the form $\exists\forall$, true in all finit
 
 - [The ∃∀-theory of finite structures in a finite relational language is hereditarily undecidable](theory-of-all-finite-graphs/sigma-2-theory-of-finite-relational-structures.md)
 - [Transfer of hereditary undecidability along Σₖ-elementary definability](theory-of-all-finite-graphs/nies-transfer-lemma.md)
+- [Finite relational structures are Σ₁-elementarily definable in finite simple graphs](theory-of-all-finite-graphs/finite-relational-structures-definable-in-finite-graphs.md), for the coding graph
 
 ## Expansion
 
-Nies's Theorem 2.1 and Transfer Lemma 3.1 are stated on the linked prerequisite pages; Corollary 4.5 follows by building Nies's $\Sigma_1$-coding graph (which uses only even cycles) as a finite oriented bipartite graph $(\mathrm{Le}, \mathrm{Ri}, E)$ in F-BiGraphs, distinct from the equality-free symmetric simple-graph case of Theorem 4.2. A good expansion states the $\Sigma_1$-elementary definability of finite $L$-structures in F-BiGraphs.
+Nies's Theorem 2.1 and Transfer Lemma 3.1 are stated on the linked prerequisite pages; Corollary 4.5 follows by building Nies's $\Sigma_1$-coding graph (which uses only even cycles) as a finite oriented bipartite graph $(\mathrm{Le}, \mathrm{Ri}, E)$ in F-BiGraphs, distinct from the equality-free symmetric simple-graph case of Theorem 4.2. A good expansion states the $\Sigma_1$-elementary definability of finite $L$-structures in F-BiGraphs. Its steps, for a finite relational language $L$ and the graph $G_A$ by which Nies codes a finite $L$-structure $A$ in a [finite simple graph](theory-of-all-finite-graphs/finite-relational-structures-definable-in-finite-graphs.md):
+
+- Prove that for every finite relational language $L$ the class of finite $L$-structures is $\Sigma_1$-elementarily definable, without parameters, in the class of finite simple graphs via $A \mapsto G_A$ (Nies, 1996, proof of Theorem 4.2). The [page on this coding](theory-of-all-finite-graphs/finite-relational-structures-definable-in-finite-graphs.md) treats symbols of positive arity. For a symbol $R$ of arity $0$ let $G_A$ have one more vertex, for the empty tuple. It is marked by the two cycles for tuples of $R$ if $R$ holds in $A$, and by the two cycles for tuples of the complement of $R$ if not, and no chain leads from it to an element of $A$. The formula for $R$ says that some vertex lies on the two cycles for $R$, and the formula for its complement says this for the other two cycles.
+- Prove that $G_A$ can be built as a bipartite graph with the elements of $A$ and the vertices for the tuples in the left domain $\mathrm{Le}$ (Nies, 1996, proof of Corollary 4.5). All cycles that mark a vertex are even, and each chain from the vertex of a tuple to one of its entries has even length. The vertex of an empty tuple and its two cycles form a component of their own, with this vertex on the left.
+- Prove that the class of finite $L$-structures is [$\Sigma_1$-elementarily definable](theory-of-all-finite-graphs/sigma-k-elementary-definability.md) in F-BiGraphs via the bipartite graphs $G_A$ (Nies, 1996, proof of Corollary 4.5).
 
 ## Sources
 

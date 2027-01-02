@@ -176,28 +176,18 @@ private lemma roots {x y z : ℝ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z)
   have hax : a < 1 - x := by
     dsimp [a]; apply (div_lt_iff₀ (by positivity)).mpr
     nlinarith [Real.sqrt_nonneg D]
-  have hp : A * a ^ 2 - B * a + C = 0 := by
-    have he : (2 * A) * a = B - Real.sqrt D := by dsimp [a]; field_simp
-    have he2 := congrArg (· ^ 2) (show Real.sqrt D = B - 2 * A * a by linarith [he])
-    rw [Real.sq_sqrt hd] at he2
-    have he3 : A * (A * a ^ 2 - B * a + C) = 0 := by
-      dsimp [D] at he2
-      linear_combination -he2 / 4
-    exact (mul_eq_zero.mp he3).resolve_left (ne_of_gt hA)
+  have hdisc : discrim A (-B) C = Real.sqrt D * Real.sqrt D := by
+    rw [Real.mul_self_sqrt hd, discrim, neg_sq]
+  have hp := (quadratic_eq_zero_iff hA.ne' hdisc a).mpr (Or.inr (by rw [neg_neg]))
   let b := x / (1 - a); let c := 1 - z / a; have ha0 : 0 < a := lt_trans hz hza
-  have ha1 : 0 < 1 - a := by linarith
-  have hb0 : 0 < b := div_pos hx ha1
-  have hb1 : b < 1 := by dsimp [b]; apply (div_lt_one ha1).mpr; linarith
-  have hc0 : 0 < c := by
-    dsimp [c]; have hh : z / a < 1 := (div_lt_one ha0).mpr hza
-    linarith
-  refine
-    ⟨a, b, c,
-      ⟨⟨ha0, by linarith⟩, ⟨hb0, hb1⟩, ⟨hc0, by dsimp [c]; linarith [div_pos hz ha0]⟩,
-        ?_, ?_, ?_⟩⟩
-  · dsimp [b]; field_simp
+  have hxa := lt_sub_comm.mp hax
+  have ha1 := hx.trans hxa
+  have hb1 : b < 1 := (div_lt_one ha1).mpr hxa
+  have hc0 : 0 < c := sub_pos.mpr ((div_lt_one ha0).mpr hza)
+  refine ⟨a, b, c, ⟨ha0, sub_pos.mp ha1⟩, ⟨div_pos hx ha1, hb1⟩,
+    ⟨hc0, sub_lt_self _ (div_pos hz ha0)⟩, (mul_div_cancel₀ _ ha1.ne').symm, ?_, ?_⟩
   · dsimp [b, c]; field_simp; dsimp [A, B, C] at hp; linear_combination hp
-  · dsimp [c]; field_simp; ring
+  · dsimp [c]; rw [sub_sub_cancel, div_mul_cancel₀ _ ha0.ne']
 
 /-! ## B. Hollow columns and their full complex Gram matrix -/
 
@@ -206,11 +196,10 @@ private lemma inner3 (v w : E) :
   rw [EuclideanSpace.inner_eq_star_dotProduct]
   simp [dotProduct, Fin.sum_univ_three, mul_comm]
 
-private lemma energy (v : E) (hn : ‖v‖ = 1) :
-    Complex.normSq (v 0) + Complex.normSq (v 1) + Complex.normSq (v 2) = 1 := by
-  have e := congrArg Complex.re (inner3 v v); rw [inner_self_eq_norm_sq_to_K, hn] at e
-  simpa [Complex.sq_norm, Complex.mul_re, Complex.normSq_apply, Complex.star_def] using
-    e.symm
+private lemma energy (v : E) :
+    Complex.normSq (v 0) + Complex.normSq (v 1) + Complex.normSq (v 2) = 1 ↔ ‖v‖ = 1 := by
+  rw [← sq_eq_sq₀ (norm_nonneg v) zero_le_one, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
+  simp only [Complex.sq_norm, one_pow]
 
 private lemma zeroBorn (b : OrthonormalBasis Q ℂ E) (v : E) (j : Q) :
     Quantum.FiniteState.bornProb b v j = 0 ↔ b.repr v j = 0 := by
@@ -222,9 +211,9 @@ private lemma necessary (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1) (he : HasLab
         (overlapSq (ψ 0) (ψ 2)) := by
   obtain ⟨e, he⟩ := he; let v : Q → E := fun i ↦ e.repr (ψ i)
   have hv (i : Q) : v i i = 0 := (zeroBorn ..).mp (he i)
-  have n (i : Q) := energy (v i) (by simp [v, hn]); have n0 := n 0; have n1 := n 1
-  have n2 := n 2; rw [hv 0] at n0; rw [hv 1] at n1; rw [hv 2] at n2
-  simp only [map_zero, zero_add, add_zero] at n0 n1 n2
+  have n (i : Q) := (energy (v i)).mpr (by simp [v, hn])
+  have n0 := n 0; have n1 := n 1; have n2 := n 2
+  simp only [hv, map_zero, zero_add, add_zero] at n0 n1 n2
   have g (i j : Q) : ⟪ψ i, ψ j⟫_ℂ = ⟪v i, v j⟫_ℂ := (e.repr.inner_map_map ..).symm
   let a := Complex.normSq (v 0 1); let b := Complex.normSq (v 1 2)
   let c := Complex.normSq (v 2 0)
@@ -243,10 +232,6 @@ private lemma necessary (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1) (he : HasLab
 private def col (x y z : ℂ) : E :=
   WithLp.toLp 2 ![x, y, z]
 
-private lemma gram3 (x y z a b c : ℂ) :
-    ⟪col x y z, col a b c⟫_ℂ = star x * a + star y * b + star z * c :=
-  inner3 ..
-
 /-- Three zero-diagonal columns carrying the prescribed complex off-diagonal inner products. -/
 private def hollow (a b : ℝ) (g12 g23 g13 : ℂ) : Q → E :=
   ![col 0 (Real.sqrt a) (Real.sqrt (1 - a)),
@@ -259,55 +244,28 @@ private lemma suff (ψ : Q → E) (hn : ∀ i, ‖ψ i‖ = 1) {a b c : ℝ}
     HasLabelledExclusion ψ := by
   rcases hh with ⟨ha, hb, hc, hx, hy, hz⟩; let g (i j : Q) := ⟪ψ i, ψ j⟫_ℂ
   let v := hollow a b (g 0 1) (g 1 2) (g 0 2)
-  have ea : (Real.sqrt a) ^ 2 = a := Real.sq_sqrt ha.1.le
-  have ef : (Real.sqrt (1 - a)) ^ 2 = 1 - a := Real.sq_sqrt (sub_nonneg.mpr ha.2.le)
-  have ek : (Real.sqrt (1 - b)) ^ 2 = 1 - b := Real.sq_sqrt (sub_nonneg.mpr hb.2.le)
-  have a0 : (Real.sqrt a : ℂ) ≠ 0 := by exact_mod_cast (Real.sqrt_pos.mpr ha.1).ne'
-  have f0 : (Real.sqrt (1 - a) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr (sub_pos.mpr ha.2)).ne'
-  have k0 : (Real.sqrt (1 - b) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr (sub_pos.mpr hb.2)).ne'
-  have ne (x : ℝ) : Complex.normSq (x : ℂ) = x ^ 2 := by
-    simp [Complex.normSq_apply, pow_two]
-  have n1 : Complex.normSq (g 0 1 / (Real.sqrt (1 - a) : ℂ)) = b := by
-    rw [Complex.normSq_div, ne, ef]; apply (div_eq_iff (sub_pos.mpr ha.2).ne').mpr
-    exact hx.trans (mul_comm ..)
-  have n2 : Complex.normSq (g 1 2 / (Real.sqrt (1 - b) : ℂ)) = c := by
-    rw [Complex.normSq_div, ne, ek]; apply (div_eq_iff (sub_pos.mpr hb.2).ne').mpr
-    exact hy.trans (mul_comm ..)
-  have n3 : Complex.normSq (g 0 2 / (Real.sqrt a : ℂ)) = 1 - c := by
-    rw [Complex.normSq_div, ne, ea]; apply (div_eq_iff ha.1.ne').mpr; exact hz
+  have ha' := sub_pos.mpr ha.2
+  have hb' := sub_pos.mpr hb.2
   have norms (i : Q) : ‖v i‖ = 1 := by
-    have h :
-      Complex.normSq (v i 0) + Complex.normSq (v i 1) + Complex.normSq (v i 2) = 1 := by
-      fin_cases i <;> simp [v, hollow, col, ne, ea, ef, ek, n1, n2, n3]
-    apply (sq_eq_sq₀ (norm_nonneg _) zero_le_one).mp
-    rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]
-    simp only [Complex.sq_norm, one_pow]; exact h
-  have eq01 : ⟪v 0, v 1⟫_ℂ = g 0 1 := by
-    change ⟪col .., col ..⟫_ℂ = _; rw [gram3]
-    simp; field_simp
-  have eq12 : ⟪v 1, v 2⟫_ℂ = g 1 2 := by
-    change ⟪col .., col ..⟫_ℂ = _; rw [gram3]
-    simp; field_simp
-  have eq02 : ⟪v 0, v 2⟫_ℂ = g 0 2 := by
-    change ⟪col .., col ..⟫_ℂ = _; rw [gram3]
-    simp; field_simp
-  have dg (i : Q) : ⟪v i, v i⟫_ℂ = g i i := by
-    simp [g, inner_self_eq_norm_sq_to_K, hn, norms]
-  have flip {i j : Q} (h : ⟪v i, v j⟫_ℂ = g i j) : ⟪v j, v i⟫_ℂ = g j i := by
-    simpa only [g, inner_conj_symm] using congrArg (starRingEnd ℂ) h
+    apply (energy _).mp
+    unfold overlapSq at hx hy hz
+    fin_cases i <;>
+      simp [v, hollow, col, g, Complex.normSq_ofReal, hx, hy, hz,
+        Real.mul_self_sqrt ha.1.le, Real.mul_self_sqrt ha'.le, Real.mul_self_sqrt hb'.le,
+        mul_div_cancel_left₀ _ ha'.ne', mul_div_cancel_left₀ _ hb'.ne',
+        mul_div_cancel_right₀ _ ha.1.ne']
+  have upper {i j : Q} (hij : i < j) : ⟪ψ i, ψ j⟫_ℂ = ⟪v i, v j⟫_ℂ := by
+    have nz {r : ℝ} (hr : 0 < r) : (Real.sqrt r : ℂ) ≠ 0 :=
+      Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr hr).ne'
+    rw [inner3 (v i)]
+    fin_cases i <;> fin_cases j <;> norm_num at hij
+    all_goals simp [v, hollow, col, g, mul_div_cancel₀ _ (nz ha.1),
+      mul_div_cancel₀ _ (nz ha'), mul_div_cancel₀ _ (nz hb')]
   have same (i j : Q) : ⟪ψ i, ψ j⟫_ℂ = ⟪v i, v j⟫_ℂ := by
-    symm; fin_cases i <;> fin_cases j
-    · exact dg 0
-    · exact eq01
-    · exact eq02
-    · exact flip eq01
-    · exact dg 1
-    · exact eq12
-    · exact flip eq02
-    · exact flip eq12
-    · exact dg 2
+    rcases lt_trichotomy i j with h | rfl | h
+    · exact upper h
+    · simp [inner_self_eq_norm_sq_to_K, hn, norms]
+    · simpa only [inner_conj_symm] using congrArg (starRingEnd ℂ) (upper h)
   obtain ⟨U, hU⟩ := LinearIsometryEquiv.exists_apply_eq_of_inner_eq ψ v same
   refine ⟨⟨U⟩, fun i ↦ (zeroBorn ..).mpr ?_⟩; change U (ψ i) i = 0; rw [hU]
   fin_cases i <;> rfl

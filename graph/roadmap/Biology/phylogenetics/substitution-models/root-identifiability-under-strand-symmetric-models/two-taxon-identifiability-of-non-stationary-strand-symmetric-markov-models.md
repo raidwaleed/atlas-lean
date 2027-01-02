@@ -20,7 +20,7 @@ Then $\pi^m$, $P^{ma}$ and $P^{mb}$ are uniquely determined by the joint distrib
 
 The source's claims beyond the statement above. Kaehler, arXiv:1610.05057v2, Example 3.1: notably, a counterexample shows that with two taxa, a strand-symmetric model that is stationary and non-reversible cannot be identified. The version cited here is an arXiv preprint.
 
-## Expansion
+## Proof sketch
 
 Strand-symmetric matrices satisfy $P=SPS$, and so do their transposes and inverses. Hence
 

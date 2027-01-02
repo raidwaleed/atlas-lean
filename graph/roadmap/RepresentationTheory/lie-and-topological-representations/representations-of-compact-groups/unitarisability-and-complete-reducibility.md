@@ -12,6 +12,17 @@ $$
 The representation is completely reducible: $V$ is a direct sum of irreducible
 subrepresentations, with the empty sum allowed for $V=0$.
 
+## Proof sketch
+
+For a positive definite Hermitian form $B$ and Haar probability measure $\mu$ on $G$,
+the form
+
+$$
+(v,w)\longmapsto\int_G B(\rho(g)v,\rho(g)w)\,d\mu(g)
+$$
+
+is invariant under every $\rho(h)$ and strictly positive on $(v,v)$ for $v\ne 0$.
+
 ## Depends on
 
 - [Topological group](../../../Topology/topological-groups/topological-group.md)

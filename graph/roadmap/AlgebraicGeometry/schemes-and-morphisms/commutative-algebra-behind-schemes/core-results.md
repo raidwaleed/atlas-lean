@@ -16,15 +16,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Openness of the flat locus of a finite module over a finite type algebra over a Noetherian ring
-2. Upper semicontinuity on the source of the local dimension of the fibre of a finite type morphism of Noetherian schemes
-3. Regular functions on a normal Noetherian scheme extend across codimension two
-4. Descent of finitely presented algebras and modules to a Noetherian base
-5. Generic freeness over a domain for finite modules over a finitely generated algebra
-6. Openness of the regular, normal and Cohen–Macaulay loci of a finitely generated algebra over a field
-7. A bounded finite free complex computing all base changes of cohomology locally on the base for a flat coherent sheaf on a projective Noetherian family
+- Openness of the flat locus of a finite module over a finite type algebra over a Noetherian ring: [Openness of the flat locus of a finitely presented module](../../abelian-varieties/flatness-and-etaleness-criteria-steps/openness-of-the-flat-locus-finite-presentation.md)
+- Regular functions on a normal Noetherian scheme extend across codimension two: [Extension of regular functions across codimension two on normal locally Noetherian schemes](extension-of-regular-functions-across-codimension-two.md)
+- Descent of finitely presented algebras and modules to a Noetherian base: [Finitely presented algebras descend along direct limits](../../../RingTheory/ideals-and-constructions/finitely-presented-algebras-over-a-direct-limit/exists-finite-presentation-tensor-produc.md), for algebras, where the ring is the directed union of its finitely generated subrings, and [Descent of finitely presented modules to a Noetherian subring of the base](descent-of-finitely-presented-modules.md), for modules
+- Generic freeness over a domain for finite modules over a finitely generated algebra: [Generic freeness of finite modules over finitely generated algebras](generic-freeness.md), for a Noetherian domain
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Upper semicontinuity on the source of the local dimension of the fibre of a finite type morphism of Noetherian schemes
+2. Openness of the regular, normal and Cohen–Macaulay loci of a finitely generated algebra over a field
+3. A bounded finite free complex computing all base changes of cohomology locally on the base for a flat coherent sheaf on a projective Noetherian family
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -10,7 +10,7 @@ Normalize payoffs to positive integers and apply the integer perturbation. Encod
 
 - [Exact rational Nash equilibria of bimatrix games are polynomially verifiable](exact-rational-nash-equilibria-of-bimatrix-games-are-polynomially-verifiable.md)
 - [END-OF-THE-LINE is total](../../../../TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/exists-solution.md)
-- [Equilibrium search problems](../../equilibrium-search-problems.md)
+- [BIMATRIX: Nash equilibria of a two-player game](../../equilibrium-search-problems/bimatrix.md)
 
 ## Proof depends on
 

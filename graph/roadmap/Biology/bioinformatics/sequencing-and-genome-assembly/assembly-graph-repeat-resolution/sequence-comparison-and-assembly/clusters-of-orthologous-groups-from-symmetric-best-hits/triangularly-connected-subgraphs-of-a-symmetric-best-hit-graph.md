@@ -11,6 +11,18 @@ A *triangle* of a graph is a set of three pairwise adjacent vertices, and its ed
 3. Two distinct subgraphs of $G$ that are each maximal among the triangularly connected subgraphs of $G$ have no edge and no triangle in common.
 4. Every triangle of $G$ is a triangle of exactly one COG.
 
+## Proof sketch
+
+The vertex bound holds because each genome contributes at most $p$ genes. An edge needs genes
+from two different genomes and a triangle genes from three, which gives the edge and triangle
+bounds; as $g$ grows with $p$ fixed, they are quadratic and cubic in $g$. Requiring triangles
+rather than single edges guards against spurious best hits: three genes from three genomes that
+are pairwise best matches can provide evidence of orthology, and a COG grows by adding triangles
+that share a side with it. If two distinct maximal triangularly connected subgraphs shared an edge, their
+union would still be triangularly connected (paths through the shared edge join them; taking a shortest chain removes any nonconsecutive shared edges), contradicting
+maximality; this gives edge-disjointness, and since a triangle is determined by its edges, triangle
+disjointness follows.
+
 ## Remarks
 
 Section 2.1 gives bounds with one factor of $p$ for edges and triangles and discusses growth with $g$ for fixed $p$. The factors $p^2$ and $p^3$ above hold without assuming that best matches are unique. The source's EdgeSearch algorithm for finding the COGs is on [its own page](edgesearch-algorithm-for-maximal-triangularly-connected-subgraphs.md).

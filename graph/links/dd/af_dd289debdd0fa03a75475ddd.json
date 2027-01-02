@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/harmonic-analysis/fourier-decoupling/moment-curve-weighted-norm.md"}], "id": "af_dd289debdd0fa03a75475ddd", "object": [{"location": {"declaration": "MomentCurve.weightedLpNorm"}}]}

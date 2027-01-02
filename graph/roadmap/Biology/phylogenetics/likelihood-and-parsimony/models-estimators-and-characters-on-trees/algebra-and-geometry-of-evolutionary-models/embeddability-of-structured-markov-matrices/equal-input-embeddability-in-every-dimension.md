@@ -24,7 +24,7 @@ $$
 
 Moreover, a generator $Q$ with $Q^2 = -cQ$, $c > 0$, has $0$ as a simple eigenvalue iff $Q$ is an equal-input generator with parameter sum $c$.
 
-## Expansion
+## Proof sketch
 
 Since $A = M_C - \mathbb{1} = C - c\mathbb{1}$ satisfies $A^2 = -cA$, the power series of $\log(\mathbb{1} + A)$ collapses to a multiple of $A$ whenever the spectral radius $c$ of $A$ is below $1$, giving the displayed generator; its off-diagonal entries $-\frac{\log(1-c)}{c} c_j$ are nonnegative. For $c \ge 1$ the eigenvalue $1 - c \le 0$ appears with multiplicity $d - 1$; for even $d$ this multiplicity is odd, contradicting the necessary condition on negative eigenvalues, so no generator of any type exists. For odd $d$ the multiplicity is even, and a negative eigenvalue can be produced by a generator with complex-conjugate eigenvalue pairs $\mu \pm i\pi$, which is how the extra cases arise.
 

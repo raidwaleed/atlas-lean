@@ -5,7 +5,9 @@ hold over intervals. The consistency problem below uses real time and allows
 diamonds in rule heads. The stable model problem uses rational time and default
 negation instead.
 
-- [Time intervals and metric ranges in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Time intervals in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Time points of an interval in real-time datalogMTL](datalogmtl-interval-time-points.md)
+- [Metric ranges in real-time datalogMTL](datalogmtl-metric-ranges.md)
 - [Propositional metric atoms of real-time datalogMTL](datalogmtl-propositional-atoms.md)
 - [Truth of a propositional metric atom on the real line](datalogmtl-real-time-truth.md)
 - [Inputs for propositional datalogMTL with diamonds in rule heads](datalogmtl-diamond-inputs.md)

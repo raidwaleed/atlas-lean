@@ -21,6 +21,23 @@ $$
 ## Proof depends on
 
 - [Deviation of the empirical estimates of an MDP at random visit counts](deviation-of-estimates-at-visit-counts.md)
+- [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
+- [Binary-divergence tail bound for an empirical transition law](../../markov-decision-processes/transition-tail-by-binary-divergence.md)
+- [Exponent factor for finite-state transition concentration](../../markov-decision-processes/transition-concentration-factor.md)
+
+## Proof outline
+
+The binary-divergence tail bound is Weissman et al., equation (7). The remaining concentration step is to pass from (7) to (8): Propositions 4.1 and 4.2 supply the binary-divergence comparisons in equations (17)–(18), and Proposition 4.3 supplies the monotonicity of the linked factor $\varphi$ in equation (19): $\varphi$ decreases on $[0,1/2]$. For a law $p$ on a finite state set $E$ of size $m$, set $p(B)=\sum_{x\in B}p(x)$ and $\pi_p=\max_{B\subseteq E}\min\{p(B),1-p(B)\}$. Equation (8) gives $(2^m-2)\exp(-n\varphi(\pi_p)\varepsilon^2/4)$ as an upper bound on the probability that the empirical law from $n$ independent draws differs from $p$ by at least $\varepsilon>0$ in $\ell_1$ distance. Proposition 4.3 and $\varphi(1/2)=2$ then give $\varphi(\pi_p)\ge2$ and the distribution-free bound $(2^m-2)\exp(-n\varepsilon^2/2)$. The [L¹ deviation inequality for the empirical distribution](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le.md) is this last bound with $2^m$ in place of $2^m-2$.
+
+For a fixed state-action pair and a fixed positive count $n$, use the distribution-free bound with $m=S$ at $\varepsilon=\sqrt{(2/n)\log(2^S\cdot20SAt^7/\delta)}$. It gives transition failure probability at most $\delta/(20SAt^7)$, and this threshold is no greater than the radius $\sqrt{(14S/n)\log(2At/\delta)}$. The linked two-sided Hoeffding inequality at $\varepsilon_r=\sqrt{\log(120SAt^7/\delta)/(2n)}$ gives reward failure probability at most $\delta/(60SAt^7)$, and the threshold is no greater than the radius $\sqrt{(7/(2n))\log(2SAt/\delta)}$.
+
+For adaptive visits, realize each pair's observations as prefixes of streams with the required independent, identically distributed reward and next-state samples in their respective marginals, as in [Equality of the independent-table and online trajectory laws](equality-of-the-independent-table-and-online-trajectory-laws.md). On the event that the pair has been visited exactly $n$ times before step $t$, its estimates equal the estimates from the first $n$ draws. Bound the intersection of this count event with estimation failure by the unconditional failure probability for that prefix; conditioning on the count need not preserve the sample law. The linked deviation bound at random visit counts states the outcome for both estimates, with $2^S$ in place of $2^S-2$. At the two thresholds above, its sums over $1\le n\le t-1$ are $(t-1)\delta/(20SAt^7)$ for the transitions and $(t-1)\delta/(60SAt^7)$ for the rewards of a pair.
+
+With no visits, both estimates are zero (Jaksch, Ortner and Auer, Figure 1), so the reward error is at most $1$ and the transition error is exactly $1$, while both radii exceed $1$. A union bound over the $SA$ pairs and positive counts $1\le n\le t-1$ gives at most $(t-1)\delta/(15t^7)<\delta/(15t^6)$, also covering the empty union at $t=1$.
+
+## Remarks
+
+The source's claims beyond the statement above. Jaksch, Ortner and Auer, Section 4.2, equation (9), use the confidence estimate at episode starts to control the failed-confidence contribution to regret at the $\sqrt{T}$ scale. That regret estimate is downstream of the confidence lemma and is not proved here.
 
 ## Related topics
 

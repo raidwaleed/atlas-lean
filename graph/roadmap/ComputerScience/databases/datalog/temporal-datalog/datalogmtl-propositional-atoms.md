@@ -2,7 +2,7 @@
 
 A propositional metric atom is a finite expression built by the following
 rules. Write $P$ for a nullary predicate, using natural numbers as predicate
-names. Each occurrence of $I$ denotes a [metric range](datalogmtl-time-intervals.md).
+names. Each occurrence of $I$ denotes a [metric range](datalogmtl-metric-ranges.md).
 
 - $P$ and the truth constant $\top$ are atoms.
 - For an atom $A$, the future and past boxes $\Box_{+,I} A$, $\Box_{-,I} A$ and
@@ -15,7 +15,7 @@ additional constructor of metric atoms.
 
 ## Depends on
 
-- [Time intervals and metric ranges in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Metric ranges in real-time datalogMTL](datalogmtl-metric-ranges.md)
 
 ## Proof depends on
 

@@ -32,8 +32,8 @@ private theorem exactSource
     (ψ : Γ ⟶ X) (hψ : ψ ≫ f = γ)
     (ψn : ∀ n : ℕ, adicThickening γ I n ⟶ adicThickening f I n)
     (hψn : ∀ n : ℕ, ψn n ≫ adicThickeningι f I n = adicThickeningι γ I n ≫ ψ)
-    (hψn' : ∀ n : ℕ, ψn n ≫ adicThickeningToBase f I n = adicThickeningToBase γ I n)
+    (_hψn' : ∀ n : ℕ, ψn n ≫ adicThickeningToBase f I n = adicThickeningToBase γ I n)
     (hiso : ∀ n : ℕ, IsIso (ψn n)) :
     IsIso ψ :=
   AlgebraicGeometry.isIso_of_forall_isIso_adicThickening_of_isAdicComplete_of_isClosedImmersion_proj
-    I γ f N ιΓ hιΓ hιΓγ N' ιX hιX hιXf ψ hψ ψn hψn hψn' hiso
+    I γ f N ιΓ hιΓ hιΓγ N' ιX hιX hιXf ψ hψ ψn hψn hiso

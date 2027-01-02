@@ -109,15 +109,14 @@ private theorem geometricGrothendieck : IsGrothendieckAbelian.{1} (GeometricModu
   let ψ : S ⟶ (e.inverse.sheafPushforwardContinuous RingCat.{1} K J).obj R := 𝟙 S
   apply IsGrothendieckAbelian.of_equivalence (C := SheafOfModules.{1} S)
   refine SheafOfModules.pushforwardPushforwardEquivalence e φ ψ ?_ ?_
-  · ext1
-    funext U
-    change R.obj.map (e.inverse.map (e.counit.app U.unop)).op =
+  · refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+    change 𝟙 _ ≫ R.obj.map (e.inverse.map (e.counit.app U.unop)).op =
       𝟙 _ ≫ R.obj.map (e.unitInv.app (e.inverse.obj U.unop)).op
-    rw [Category.id_comp, e.unitInv_app_inverse]
-  · ext1
-    funext U
-    change R.obj.map (e.unitInv.app U.unop).op ≫ 𝟙 _ ≫ R.obj.map (e.unit.app U.unop).op = 𝟙 _
-    rw [Category.id_comp, ← Functor.map_comp, ← op_comp, e.unitIso_hom_inv_id_app U.unop]
+    rw [e.unitInv_app_inverse]
+    rfl
+  · refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun U ↦ ?_))
+    change (R.obj.map (e.unitInv.app U.unop).op ≫ 𝟙 _) ≫ R.obj.map (e.unit.app U.unop).op = 𝟙 _
+    rw [Category.comp_id, ← Functor.map_comp, ← op_comp, e.unitIso_hom_inv_id_app U.unop]
     exact R.obj.map_id U
 
 private theorem hasRepresentative (K : GeometricDerived A) :

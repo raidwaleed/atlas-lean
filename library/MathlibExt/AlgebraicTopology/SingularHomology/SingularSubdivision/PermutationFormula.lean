@@ -170,6 +170,7 @@ private lemma lifted_weight (p : Equiv.Perm (Fin (n + 1))) (j i : Fin (n + 1)) :
   have e (x : Fin (n + 1)) : p x = i ↔ x = p.symm i := p.eq_symm_apply.symm
   simp only [Finsupp.single_apply, e, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq',
     Finset.mem_Ici]
+  simp_all [eq_comm]
 
 private lemma std_weight (p : Equiv.Perm (Fin (n + 1))) (a : Convexity.StdSimplex ℝ (Fin (n + 1)))
     (i : Fin (n + 1)) :
@@ -204,6 +205,7 @@ theorem parameter_vertex (p : Equiv.Perm (Fin (n + 1))) (j i : Fin (n + 1)) :
   rw [parameter_weights, Convexity.StdSimplex.weights_single]
   simp only [Finsupp.single_apply, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq,
     Finset.mem_univ, ite_true]
+  simp
 
 /-- **Before applying the singular simplex all flag parametrizations are distinct.**
 For permutations $p$ and $q$ of $0,\dots,n$, equality of their affine flag maps

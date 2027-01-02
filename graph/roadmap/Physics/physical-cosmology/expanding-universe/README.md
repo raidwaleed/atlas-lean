@@ -2,6 +2,9 @@
 
 How much has the universe expanded since a distant galaxy emitted the light we receive today? Start with the homogeneous dust solution, compare the clock and radial-distance integrals, then predict the flux of a distant source. Curvature and early-universe inflation are further applications of the same scale-factor language.
 
+Mathematics Subject Classification (MSC2020): 83F05.
+
+- [Relativistic cosmology: core results](relativistic-cosmology-core-results.md)
 - [Newtonian derivation of the Friedmann equation](newtonian-derivation-of-the-friedmann-equation.md)
 - [Cosmological continuity and density scaling at constant $w$](continuity-and-density-scaling.md)
 - [Pressure in the Friedmann acceleration equation](friedmann-acceleration-with-pressure.md)

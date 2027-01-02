@@ -21,6 +21,7 @@ import MathlibExt.Algebra.Polynomial.FoldedWronskian
 import MathlibExt.AlgebraicGeometry.SecantConjecture.ConeExpansion
 import MathlibExt.AlgebraicGeometry.SecantConjecture.PolynomialWronskian
 import MathlibExt.Analysis.Calculus.Wronskian
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Evaluation determinants vanishing at points of an arc

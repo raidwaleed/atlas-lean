@@ -53,171 +53,17 @@ def cutsEdge (x : V → Bool) : Sym2 V → Bool :=
 @[simp]
 theorem cutsEdge_mk (x : V → Bool) (a b : V) : cutsEdge x s(a, b) = decide (x a ≠ x b) := rfl
 
-private lemma ite_cutsEdge_mk (x : V → Bool) (a b : V) :
-    (if cutsEdge x s(a, b) then (1:ℝ) else 0) = if x a ≠ x b then 1 else 0 := by
-  simp
-
-private lemma cut_indicator_eq (x : V → Bool) (a b : V) :
-    (if x a ≠ x b then (1:ℝ) else 0)
-      = (if x a then (1:ℝ) else 0) + (if x b then (1:ℝ) else 0)
-        - 2 * ((if x a then (1:ℝ) else 0) * (if x b then (1:ℝ) else 0)) := by
-  cases ha : x a <;> cases hb : x b
-  all_goals simp_all
-  norm_num
-
 variable [Fintype V]
 
 /-- The number of edges of `G` cut by the assignment `x`. -/
 def cutCount (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → Bool) : ℕ :=
   (G.edgeFinset.filter fun e => cutsEdge x e).card
 
-private lemma ne_of_mem_edgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] {a b : V}
-    (he : s(a, b) ∈ G.edgeFinset) : a ≠ b :=
-  G.ne_of_adj ((SimpleGraph.mem_edgeSet G).1 (SimpleGraph.mem_edgeFinset.1 he))
-
 private lemma cutCount_eq_sum (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → Bool) :
-    (cutCount G x : ℝ) = ∑ e ∈ G.edgeFinset, (if cutsEdge x e then (1:ℝ) else 0) := by
-  unfold cutCount
-  rw [Finset.card_filter, Nat.cast_sum]
-  apply Finset.sum_congr rfl
-  intro e _
-  split_ifs <;> simp
+    (cutCount G x : ℝ) = ∑ e ∈ G.edgeFinset, (if cutsEdge x e then (1:ℝ) else 0) :=
+  Finset.natCast_card_filter _ _
 
 variable [DecidableEq V]
-
-/-- For a finite type `V` with decidable equality and a finset `s : Finset V`, the sum over all
-assignments `x : V → Bool` of the product of the real-valued indicators of `x k` for `k ∈ s`
-equals `2 ^ (|V| - |s|)`, the number of assignments that are `true` on every element of `s`. -/
-private lemma sum_prod_indicator (s : Finset V) :
-    (∑ x : V → Bool, ∏ k ∈ s, (if x k then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - s.card) := by
-  let f : V → Bool → ℝ := fun k b => if k ∈ s then (if b then 1 else 0) else 1
-  have hterm : ∀ x : V → Bool, ∏ k ∈ s, (if x k then (1:ℝ) else 0) = ∏ k, f k (x k) := by
-    intro x
-    simp only [f]
-    rw [Fintype.prod_ite_mem]
-  rw [Finset.sum_congr rfl (fun x _ => hterm x)]
-  rw [← Fintype.prod_sum f]
-  have hinner : ∀ k : V, (∑ b : Bool, f k b) = (if k ∈ sᶜ then 2 else 1) := by
-    intro k
-    simp only [f]
-    by_cases hk : k ∈ s <;> simp [hk]
-  rw [Finset.prod_congr rfl (fun k _ => hinner k)]
-  rw [Fintype.prod_ite_mem, Finset.prod_const, Finset.card_compl]
-
-private lemma sum_single_indicator (i : V) :
-    (∑ x : V → Bool, (if x i then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - 1) := by
-  simpa [Finset.prod_singleton, Finset.card_singleton] using sum_prod_indicator {i}
-
-private lemma sum_pair_indicator (i j : V) (hij : i ≠ j) :
-    (∑ x : V → Bool, (if x i then (1:ℝ) else 0) * (if x j then (1:ℝ) else 0))
-      = 2 ^ (Fintype.card V - 2) := by
-  simpa [Finset.prod_pair hij, Finset.card_pair hij] using sum_prod_indicator {i, j}
-
-private lemma sum_cut_indicator (a b : V) (hab : a ≠ b) :
-    (∑ x : V → Bool, (if x a ≠ x b then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - 1) := by
-  have hn2 : 2 ≤ Fintype.card V := Fintype.one_lt_card_iff.2 ⟨a, b, hab⟩
-  have hrewrite : ∀ x : V → Bool, (if x a ≠ x b then (1:ℝ) else 0)
-      = (if x a then (1:ℝ) else 0) + (if x b then (1:ℝ) else 0)
-        - 2 * ((if x a then (1:ℝ) else 0) * (if x b then (1:ℝ) else 0)) :=
-    fun x => cut_indicator_eq x a b
-  rw [Finset.sum_congr rfl (fun x _ => hrewrite x)]
-  rw [Finset.sum_sub_distrib]
-  rw [Finset.sum_add_distrib]
-  rw [sum_single_indicator a, sum_single_indicator b]
-  have hmul : (∑ x : V → Bool, 2 * ((if x a then (1:ℝ) else 0) * (if x b then (1:ℝ) else 0)))
-      = 2 * (∑ x : V → Bool, (if x a then (1:ℝ) else 0) * (if x b then (1:ℝ) else 0)) := by
-    rw [Finset.mul_sum]
-  rw [hmul, sum_pair_indicator a b hab]
-  have hpow : (2:ℝ) * 2 ^ (Fintype.card V - 2) = 2 ^ (Fintype.card V - 1) := by
-    have h1 : Fintype.card V - 2 + 1 = Fintype.card V - 1 := by omega
-    conv_rhs => rw [← h1]
-    rw [pow_succ, mul_comm]
-  linarith
-
-omit [Fintype V] in
-private lemma flip_edge_indicator (x : V → Bool) (e : V × V)
-    (hne : e.1 ≠ e.2) (v : V) :
-    (if (Function.update x v (!x v)) e.1 ≠ (Function.update x v (!x v)) e.2 then (1:ℝ) else 0)
-      = (if v = e.1 ∨ v = e.2 then 1 - (if x e.1 ≠ x e.2 then (1:ℝ) else 0)
-          else (if x e.1 ≠ x e.2 then (1:ℝ) else 0)) := by
-  by_cases hv1 : v = e.1
-  · by_cases hv2 : v = e.2
-    · exfalso
-      exact hne (hv1.symm.trans hv2)
-    · subst hv1
-      simp only [hv2, true_or, ite_true]
-      have h1 : (Function.update x e.1 (!x e.1)) e.1 = (!x e.1) :=
-        Function.update_self e.1 (!x e.1) x
-      have h2 : (Function.update x e.1 (!x e.1)) e.2 = x e.2 :=
-        Function.update_of_ne (fun h => hv2 h.symm) _ _
-      rw [h1, h2]
-      cases ha : x e.1 <;> cases hb : x e.2
-      all_goals simp_all
-  · by_cases hv2 : v = e.2
-    · subst hv2
-      simp only [hv1, or_true, ite_true]
-      have h1 : (Function.update x e.2 (!x e.2)) e.1 = x e.1 :=
-        Function.update_of_ne (fun h => hv1 h.symm) _ _
-      have h2 : (Function.update x e.2 (!x e.2)) e.2 = (!x e.2) :=
-        Function.update_self e.2 (!x e.2) x
-      rw [h1, h2]
-      cases ha : x e.1 <;> cases hb : x e.2
-      all_goals simp_all
-    · simp only [hv1, hv2, false_or, ite_false]
-      have h1 : (Function.update x v (!x v)) e.1 = x e.1 :=
-        Function.update_of_ne (fun h => hv1 h.symm) _ _
-      have h2 : (Function.update x v (!x v)) e.2 = x e.2 :=
-        Function.update_of_ne (fun h => hv2 h.symm) _ _
-      rw [h1, h2]
-
-private lemma sum_flip_indicator (x : V → Bool) (e : V × V)
-    (hne : e.1 ≠ e.2) :
-    (∑ v : V, (if (Function.update x v (!x v)) e.1 ≠ (Function.update x v (!x v)) e.2
-        then (1:ℝ) else 0))
-      = (Fintype.card V : ℝ) * (if x e.1 ≠ x e.2 then (1:ℝ) else 0)
-        + 2 * (1 - 2 * (if x e.1 ≠ x e.2 then (1:ℝ) else 0)) := by
-  set c : ℝ := (if x e.1 ≠ x e.2 then (1:ℝ) else 0) with hc
-  set K : ℝ := 1 - 2 * c with hK
-  have hdiff : ∀ v : V,
-      (if (Function.update x v (!x v)) e.1 ≠ (Function.update x v (!x v)) e.2 then (1:ℝ) else 0)
-        = c + (if v = e.1 ∨ v = e.2 then K else 0) := by
-    intro v
-    rw [flip_edge_indicator x e hne v]
-    by_cases hv : v = e.1 ∨ v = e.2
-    · simp only [hv, ite_true]
-      rw [hK]
-      ring
-    · simp only [hv, ite_false, add_zero]
-      rw [hc]
-  rw [Finset.sum_congr rfl (fun v _ => hdiff v)]
-  rw [Finset.sum_add_distrib]
-  have hsumc : (∑ _v : V, c) = (Fintype.card V : ℝ) * c := by
-    rw [Finset.sum_const, nsmul_eq_mul]
-    rw [Finset.card_univ]
-  rw [hsumc]
-  have hsumK : (∑ v : V, (if v = e.1 ∨ v = e.2 then K else 0)) = 2 * K := by
-    let s : Finset V := {e.1, e.2}
-    have hcard : s.card = 2 := Finset.card_pair hne
-    have hmem : ∀ v : V, v ∈ s ↔ (v = e.1 ∨ v = e.2) := by
-      intro v
-      simp [s]
-    have hsub : (∑ v : V, (if v = e.1 ∨ v = e.2 then K else 0))
-        = ∑ v ∈ s, (if v = e.1 ∨ v = e.2 then K else 0) := by
-      apply (Finset.sum_subset (Finset.subset_univ s) _).symm
-      intro v _ hvs
-      have hnot : ¬ (v = e.1 ∨ v = e.2) := by
-        intro hcon
-        exact hvs ((hmem v).mpr hcon)
-      simp [hnot]
-    rw [hsub]
-    have hall : ∀ v ∈ s, (if v = e.1 ∨ v = e.2 then K else 0) = K := by
-      intro v hvs
-      have hcon : v = e.1 ∨ v = e.2 := (hmem v).mp hvs
-      simp [hcon]
-    rw [Finset.sum_congr rfl hall]
-    rw [Finset.sum_const, hcard, nsmul_eq_mul]
-    norm_num
-  rw [hsumK]
 
 /-- Each edge is cut by exactly half of the assignments. -/
 private lemma sum_cutsEdge (G : SimpleGraph V) [DecidableRel G.Adj] {e : Sym2 V}
@@ -225,18 +71,39 @@ private lemma sum_cutsEdge (G : SimpleGraph V) [DecidableRel G.Adj] {e : Sym2 V}
     (∑ x : V → Bool, (if cutsEdge x e then (1:ℝ) else 0)) = 2 ^ (Fintype.card V - 1) := by
   induction e using Sym2.ind with
   | _ a b =>
-    simp only [ite_cutsEdge_mk]
-    exact sum_cut_indicator a b (ne_of_mem_edgeFinset G he)
+    have hab : a ≠ b := SimpleGraph.not_isDiag_of_mem_edgeFinset he
+    -- Flipping one endpoint pairs assignments that cut this edge with those that do not.
+    have hflip : Function.Involutive fun x : V → Bool => Function.update x a (!x a) :=
+      fun x => by simp
+    have hterm (x : V → Bool) : 1 - (if cutsEdge x s(a, b) then (1:ℝ) else 0) =
+        if cutsEdge (Function.update x a (!x a)) s(a, b) then 1 else 0 := by
+      cases ha : x a <;> cases hb : x b <;> simp [hab.symm, ha, hb]
+    have h := (Finset.sum_congr rfl fun x _ => hterm x).trans (Equiv.sum_comp hflip.toPerm
+      fun x : V → Bool => if cutsEdge x s(a, b) then (1:ℝ) else 0)
+    have hpow := mul_pow_sub_one (Fintype.card_pos_iff.2 ⟨a⟩ : 0 < Fintype.card V).ne' (2:ℝ)
+    rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fun,
+      Fintype.card_bool, nsmul_one, Nat.cast_pow, Nat.cast_ofNat] at h
+    linarith
 
 private lemma sum_flip_cutsEdge (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → Bool)
     {e : Sym2 V} (he : e ∈ G.edgeFinset) :
     (∑ v : V, (if cutsEdge (Function.update x v (!x v)) e then (1:ℝ) else 0))
-      = (Fintype.card V : ℝ) * (if cutsEdge x e then (1:ℝ) else 0)
-        + 2 * (1 - 2 * (if cutsEdge x e then (1:ℝ) else 0)) := by
+      = (Fintype.card V - 4) * (if cutsEdge x e then (1:ℝ) else 0) + 2 := by
   induction e using Sym2.ind with
   | _ a b =>
-    simp only [ite_cutsEdge_mk]
-    exact sum_flip_indicator x (a, b) (ne_of_mem_edgeFinset G he)
+    have hab : a ≠ b := SimpleGraph.not_isDiag_of_mem_edgeFinset he
+    set c : ℝ := if cutsEdge x s(a, b) then 1 else 0 with hc
+    -- Only the two endpoint flips change the indicator, each by (1 - c) - c.
+    have hterm (v : V) : (if cutsEdge (Function.update x v (!x v)) s(a, b) then (1:ℝ) else 0) =
+        c + (if v = a then 1 - 2 * c else 0) + (if v = b then 1 - 2 * c else 0) := by
+      rcases eq_or_ne v a with rfl | ha
+      · cases h : x v <;> cases h' : x b <;> norm_num [hc, hab, hab.symm, h, h']
+      · rcases eq_or_ne v b with rfl | hb
+        · cases h : x a <;> cases h' : x v <;> norm_num [hc, hab, hab.symm, h, h']
+        · simp [hc, ha, hb, ha.symm, hb.symm]
+    simp only [hterm, Finset.sum_add_distrib, Fintype.sum_ite_eq', Finset.sum_const,
+      Finset.card_univ, nsmul_eq_mul]
+    ring
 
 /-- Expected cut size of a uniform random assignment is half the
 edges: the total over all assignments is `2 ^ (|V| - 1) * |E|`. -/
@@ -255,33 +122,15 @@ half the edges. -/
 theorem locally_optimal_cut_ge (G : SimpleGraph V) [DecidableRel G.Adj] (x : V → Bool)
     (hlocal : ∀ v : V, cutCount G x ≥ cutCount G (Function.update x v (!x v))) :
     G.edgeFinset.card ≤ 2 * cutCount G x := by
-  have hswap : (∑ v : V, (cutCount G (Function.update x v (!x v)) : ℝ))
-      = ∑ e ∈ G.edgeFinset, ∑ v : V,
-          (if cutsEdge (Function.update x v (!x v)) e then (1:ℝ) else 0) := by
-    rw [Finset.sum_congr rfl (fun v _ => cutCount_eq_sum G (Function.update x v (!x v)))]
-    rw [Finset.sum_comm]
-  have hexpand : (∑ e ∈ G.edgeFinset, ((Fintype.card V : ℝ) * (if cutsEdge x e then (1:ℝ) else 0)
-      + 2 * (1 - 2 * (if cutsEdge x e then (1:ℝ) else 0))))
-      = (Fintype.card V : ℝ) * cutCount G x + 2 * (G.edgeFinset.card : ℝ)
-        - 4 * cutCount G x := by
-    rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← cutCount_eq_sum]
-    have h2 : ∀ e ∈ G.edgeFinset, (2 : ℝ) * (1 - 2 * (if cutsEdge x e then (1:ℝ) else 0))
-        = 2 - 4 * (if cutsEdge x e then (1:ℝ) else 0) := by
-      intro e _
-      ring
-    rw [Finset.sum_congr rfl h2, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-      ← Finset.mul_sum, ← cutCount_eq_sum]
-    ring
-  have hS : (∑ v : V, (cutCount G (Function.update x v (!x v)) : ℝ))
-      = (Fintype.card V : ℝ) * cutCount G x + 2 * (G.edgeFinset.card : ℝ)
-        - 4 * cutCount G x := by
-    rw [hswap, Finset.sum_congr rfl (fun e he => sum_flip_cutsEdge G x he), hexpand]
-  have hlocal_sum : (∑ v : V, (cutCount G (Function.update x v (!x v)) : ℝ))
-      ≤ (Fintype.card V : ℝ) * cutCount G x := by
-    have hle : (∑ v : V, (cutCount G (Function.update x v (!x v)) : ℝ))
-        ≤ ∑ _v : V, (cutCount G x : ℝ) :=
-      Finset.sum_le_sum fun v _ => by exact_mod_cast hlocal v
-    rwa [Finset.sum_const, nsmul_eq_mul, Finset.card_univ] at hle
+  have hS : (∑ v : V, (cutCount G (Function.update x v (!x v)) : ℝ)) =
+      (Fintype.card V - 4) * cutCount G x + 2 * G.edgeFinset.card := by
+    simp only [cutCount_eq_sum]
+    rw [Finset.sum_comm, Finset.sum_congr rfl fun e he => sum_flip_cutsEdge G x he,
+      Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul, mul_comm (2:ℝ)]
+  have hle : (∑ v : V, (cutCount G (Function.update x v (!x v)) : ℝ)) ≤
+      Fintype.card V * cutCount G x := by
+    simpa using Finset.sum_le_card_nsmul Finset.univ _ (cutCount G x : ℝ)
+      fun v _ => Nat.cast_le.2 (hlocal v)
   have hreal : (G.edgeFinset.card : ℝ) ≤ 2 * cutCount G x := by linarith
   exact_mod_cast hreal
 

@@ -66,14 +66,17 @@ structure IsUltrametricFn {X : Type*} (u : X → X → ℝ) : Prop extends IsMet
 space `({p, q}, (0 δ; δ 0))` of Carlsson and Mémoli, JMLR 11 (2010), Thm. 18 (I). -/
 def twoPointDist (δ : ℝ) : Bool → Bool → ℝ := fun a b => if a = b then 0 else δ
 
-theorem isMetricFn_twoPointDist {δ : ℝ} (hδ : 0 < δ) : IsMetricFn (twoPointDist δ) where
-  symm a b := by unfold twoPointDist; by_cases h : a = b <;> simp [h, eq_comm]
-  self a := by simp [twoPointDist]
-  pos a b h := by simp [twoPointDist, h, hδ]
-  triangle a b c := by
-    unfold twoPointDist
-    by_cases hab : a = b <;> by_cases hbc : b = c <;> by_cases hac : a = c <;>
-      simp_all <;> linarith
+/-- On a type with decidable equality, for `0 < c`, the function equal to `0` on the diagonal and
+to `c` off it is a metric. -/
+private theorem isMetricFn_ite {X : Type*} [DecidableEq X] {c : ℝ} (hc : 0 < c) :
+    IsMetricFn fun x y : X => if x = y then 0 else c where
+  symm x y := by simp only [eq_comm]
+  self x := by simp
+  pos x y h := by simpa [h]
+  triangle x y z := by split_ifs <;> simp_all <;> linarith
+
+theorem isMetricFn_twoPointDist {δ : ℝ} (hδ : 0 < δ) : IsMetricFn (twoPointDist δ) :=
+  isMetricFn_ite hδ
 
 /-- **Candidate hierarchical clustering methods.** An assignment of a function `X → X → ℝ` to
 every dissimilarity on every finite type; `IsHCMethod` asks that metrics be sent to ultrametrics
@@ -115,14 +118,9 @@ is at least `s` and `r < s`, then `r`-equivalent points are equal (Carlsson and 
 (2010), Remark 19 on condition (III): the dendrogram is the partition into singletons for
 `t < sep(X, d)`). -/
 theorem eq_of_slEquiv_of_lt {d : X → X → ℝ} {r s : ℝ} (hs : ∀ a b, a ≠ b → s ≤ d a b)
-    (hrs : r < s) {x y : X} (h : SLEquiv d r x y) : x = y := by
-  induction h with
-  | rel a b hab =>
-    by_contra hne
-    linarith [hs a b hne]
-  | refl a => rfl
-  | symm a b _ ih => exact ih.symm
-  | trans a b c _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+    (hrs : r < s) {x y : X} (h : SLEquiv d r x y) : x = y :=
+  EqvGen.eqvGen_le (r' := Eq)
+    (fun a b hab => by_contra fun hne => (hab.trans_lt hrs).not_ge (hs a b hne)) x y h
 
 /-- **Single linkage never merges below the separation.** If every distance between distinct
 points is at least `s`, then `u*(x, y) ≥ s` for `x ≠ y` (the fact that `T*` satisfies condition
@@ -140,25 +138,9 @@ theorem isUltrametricFn_slDist [Finite X] {d : X → X → ℝ} (hd : IsMetricFn
     IsUltrametricFn (slDist d) where
   symm := slDist_comm d
   self := slDist_self d
-  pos x y hxy := by
-    by_contra h
-    have h0 : SLEquiv d 0 x y := (slEquiv_iff_slDist_le le_rfl).2 (not_lt.1 h)
-    have hsep : ∀ a b, a ≠ b → (0 : ℝ) < d a b := hd.pos
-    induction h0 with
-    | rel a b hab =>
-      by_cases hab' : a = b
-      · exact hxy hab'
-      · linarith [hsep a b hab']
-    | refl a => exact hxy rfl
-    | symm a b _ ih => exact ih (fun h => hxy h.symm) (by rwa [slDist_comm])
-    | trans a b c h₁ h₂ ih₁ ih₂ =>
-      by_cases hab : a = b
-      · subst hab
-        exact ih₂ hxy h
-      · exact ih₁ hab (by
-          have := slDist_nonneg d a b
-          have := (slEquiv_iff_slDist_le le_rfl).1 h₁
-          linarith)
+  pos x y hxy := not_le.1 fun h => hxy <| EqvGen.eqvGen_le (r' := Eq)
+    (fun a b hab => by_contra fun hne => (hd.pos a b hne).not_ge hab) x y
+    ((slEquiv_iff_slDist_le le_rfl).2 h)
   triangle x y z := (slDist_le_max d x y z).trans
     (max_le (le_add_of_nonneg_right (slDist_nonneg d y z))
       (le_add_of_nonneg_left (slDist_nonneg d x y)))
@@ -175,16 +157,11 @@ theorem slDist_axioms :
       CMConditionII (fun _ _ d => slDist d) ∧ CMConditionIII (fun _ _ d => slDist d) := by
   refine ⟨fun X _ d hd => isUltrametricFn_slDist hd, fun δ hδ => ?_, ?_, ?_⟩
   · funext a b
-    by_cases hab : a = b
-    · subst hab
-      simp [slDist_self, twoPointDist]
-    · refine le_antisymm ?_ ?_
-      · calc slDist (twoPointDist δ) a b ≤ twoPointDist δ a b :=
-              slDist_le (by simp [twoPointDist, hab, hδ.le])
-          _ = twoPointDist δ a b := rfl
-      · have : twoPointDist δ a b = δ := by simp [twoPointDist, hab]
-        rw [this]
-        exact le_slDist_of_sep (fun c e hce => by simp [twoPointDist, hce]) hab
+    rcases eq_or_ne a b with rfl | hab
+    · simp [slDist_self, twoPointDist]
+    · have h : ∀ c e, c ≠ e → twoPointDist δ c e = δ := fun c e hce => by simp [twoPointDist, hce]
+      exact le_antisymm (slDist_le (hδ.le.trans_eq (h a b hab).symm))
+        ((h a b hab).trans_le (le_slDist_of_sep (fun c e hce => (h c e hce).ge) hab))
   · intro X Y _ _ dX dY _ _ φ hφ x x'
     refine le_csInf (slDist_set_nonempty dX x x') fun r ⟨hr, h⟩ => ?_
     exact csInf_le (slDist_set_bddBelow dY (φ x) (φ x')) ⟨hr, h.map φ hφ⟩
@@ -219,50 +196,26 @@ theorem eq_slDist_of_axioms {T : HCMethod} (hT : IsHCMethod T) (h1 : CMCondition
   funext x x'
   refine le_antisymm (hA x x') (not_lt.1 fun hlt => ?_)
   set r := T X d x x' with hr_def
-  have hr0 : 0 ≤ r := by
-    by_cases hxx : x = x'
-    · subst hxx
-      rw [hr_def, hu.self]
-    · exact (hu.pos x x' hxx).le
+  have hr0 : 0 ≤ r := by simpa [hr_def, hu.self, hu.symm x' x] using hu.ultra x x' x
   have hnot : ¬ SLEquiv d r x x' := fun h =>
     absurd (csInf_le (slDist_set_bddBelow d x x') ⟨hr0, h⟩) (not_le.2 hlt)
   have e : Equivalence (SLEquiv d r) := Relation.EqvGen.is_equivalence _
-  have : Fintype X := Fintype.ofFinite X
-  -- A scale `c > r` below every distance between `r`-inequivalent points.
-  obtain ⟨c, hrc, hc⟩ : ∃ c, r < c ∧ ∀ a b, ¬ SLEquiv d r a b → c ≤ d a b := by
-    let F := (Finset.univ : Finset (X × X)).filter fun p => ¬ SLEquiv d r p.1 p.2
-    have hF : F.Nonempty := ⟨(x, x'), Finset.mem_filter.2 ⟨Finset.mem_univ _, hnot⟩⟩
-    obtain ⟨p, hpF, hpmin⟩ := F.exists_min_image (fun p => d p.1 p.2) hF
-    refine ⟨d p.1 p.2, ?_, fun a b hab =>
-      hpmin (a, b) (Finset.mem_filter.2 ⟨Finset.mem_univ _, hab⟩)⟩
-    by_contra hle
-    exact (Finset.mem_filter.1 hpF).2 (EqvGen.rel _ _ (not_lt.1 hle))
+  -- The least distance `c` between `r`-inequivalent points; it exceeds `r`.
+  obtain ⟨p, hp, hpmin⟩ := {p : X × X | ¬ SLEquiv d r p.1 p.2}.exists_min_image
+    (fun p => d p.1 p.2) (Set.toFinite _) ⟨(x, x'), hnot⟩
+  set c := d p.1 p.2
+  have hrc : r < c := not_le.1 fun h => hp (EqvGen.rel _ _ h)
   let Q := Quot (SLEquiv d r)
   let dQ : Q → Q → ℝ := fun z z' => if z = z' then 0 else c
-  have hc0 : 0 < c := hr0.trans_lt hrc
-  have hdQ : IsMetricFn dQ :=
-    { symm := fun z z' => by
-        simp only [dQ]
-        by_cases h : z = z' <;> simp [h, eq_comm]
-      self := fun z => by simp [dQ]
-      pos := fun z z' h => by simp [dQ, h, hc0]
-      triangle := fun z z' z'' => by
-        simp only [dQ]
-        by_cases h₁ : z = z' <;> by_cases h₂ : z' = z'' <;> by_cases h₃ : z = z'' <;>
-          simp_all <;> linarith }
+  have hdQ : IsMetricFn dQ := isMetricFn_ite (hr0.trans_lt hrc)
   have hmk : ∀ a b, Quot.mk (SLEquiv d r) a = Quot.mk _ b ↔ SLEquiv d r a b := fun a b =>
     ⟨fun h => e.eqvGen_iff.1 (Quot.eqvGen_exact h), fun h => Quot.sound h⟩
   have hφ : ∀ a b, dQ (Quot.mk _ a) (Quot.mk _ b) ≤ d a b := by
     intro a b
-    by_cases hab : SLEquiv d r a b
-    · have : dQ (Quot.mk _ a) (Quot.mk _ b) = 0 := by simp [dQ, (hmk a b).2 hab]
-      rw [this]
-      by_cases h : a = b
-      · rw [h, hd.self]
-      · exact (hd.pos a b h).le
-    · have : dQ (Quot.mk _ a) (Quot.mk _ b) = c := by simp [dQ, mt (hmk a b).1 hab]
-      rw [this]
-      exact hc a b hab
+    simp only [dQ, hmk]
+    split_ifs with hab
+    · linarith [hd.triangle a b a, hd.self a, hd.symm a b]
+    · exact hpmin (a, b) hab
   have hII := h2 X Q d dQ hd hdQ (Quot.mk _) hφ x x'
   have hne : Quot.mk (SLEquiv d r) x ≠ Quot.mk _ x' := mt (hmk x x').1 hnot
   have hIII := h3 Q dQ hdQ _ _ hne c fun z z' h => by simp [dQ, h]

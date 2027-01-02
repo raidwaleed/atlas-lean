@@ -33,7 +33,8 @@ transmissions first brings the epidemic, with a probability bounded below, to a 
 function is small. For the simple graph, a lopsided local lemma shows that, for all large `n`, the
 matchings that contain these first pairs are simple with a probability bounded below.
 
-The docstring of the theorem names the source of the statement. The proof is derived here.
+The result is due to Janson, Luczak and Windridge (2014), Theorems 2.9 and 2.10, named in the
+docstring of the theorem; it is formalized here.
 -/
 
 @[expose] public section

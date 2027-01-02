@@ -16,13 +16,16 @@ The source's claims beyond the statement above. As the source recalls, Tripakis 
 ## Proof depends on
 
 - [A timed language that needs n clocks exactly when a given automaton is not universal](universality-to-clock-minimization.md)
+- [Universality of timed automata with two clocks over finite timed words is undecidable](universality-with-two-clocks-over-finite-timed-words-is-undecidable.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-This page becomes ready once:
+The undecidability of universality for timed automata with $n\ge2$ clocks over finite timed words, in the model with positive delays and diagonal-free constraints, has a page, listed second under Proof depends on, and with it the statement follows. That page is provisional: its proof is derived there and rests on planned pages. What remains open:
 
-- Undecidability of universality for timed automata with $n$ clocks over finite timed words, for every $n \ge 2$ (proof prerequisite; not yet stated)
+- the [undecidability of halting for deterministic channel machines](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/metric-temporal-logic-and-mitl-synthesis/halting-for-deterministic-channel-machines-is-undecidable.md), from which the reduction starts;
+- the [equivalence of halting computations with unit-delay runs](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/metric-temporal-logic-and-mitl-synthesis/unit-delay-runs-of-channel-machines.md), which is still to be expanded;
+- the proof that [n pairs of letters one time unit apart need n clocks](timed-words-with-n-unit-gaps-need-n-clocks.md).
 
 ## Sources
 

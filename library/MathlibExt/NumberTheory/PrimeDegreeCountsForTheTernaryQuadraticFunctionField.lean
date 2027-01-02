@@ -13,13 +13,15 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.Finite.Extension
 import MathlibExt.NumberTheory.HasseDavenport
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 /-! # Split and inert polynomial primes for a ternary quadratic function field
 
-The elementary Euler-product coefficient and minimal-polynomial fiber arguments below are
-adapted from the ATLAS Hasse–Davenport module. The quadratic-character norm comparison is
-adapted from the ATLAS polynomial quadratic reciprocity module. The character and the degree
-counts here are specific to this quadratic extension.
+The Euler-product recurrence is `HasseDavenport.monic_sum_recurrence`. The minimal-polynomial
+fiber arguments below are adapted from the same ATLAS Hasse–Davenport module. The
+quadratic-character norm comparison is a ternary case of the one in the ATLAS polynomial quadratic
+reciprocity module. The character and the degree counts here are specific to this quadratic
+extension.
 -/
 
 namespace MetaMathlibExt
@@ -28,7 +30,7 @@ open Polynomial IntermediateField Module
 open scoped IntermediateField
 section EulerProduct
 
-open Finset UniqueFactorizationMonoid
+open Finset
 
 variable {F R : Type*} [Field F] [Finite F]
 
@@ -48,195 +50,6 @@ private noncomputable def monics (F : Type*) [Field F] [Finite F] (n : ℕ) : Fi
 -- Sum of the weights of monic polynomials of degree `n`.
 private noncomputable def monicSum [CommSemiring R] (W : F[X] → R) (n : ℕ) : R :=
   ∑ p ∈ monics F n, W p
-
--- Prime-power coefficient, grouped by the degrees of the monic irreducibles.
-private noncomputable def primePowerSum [CommSemiring R] (W : F[X] → R) (n : ℕ) : R := by
-  classical
-  exact ∑ d ∈ n.divisors, ∑ p ∈ (monics F d).filter Irreducible, (d : R) * W p ^ (n / d)
-
-private noncomputable def primes (F : Type*) [Field F] [Finite F] (n : ℕ) : Finset F[X] := by
-  classical
-  exact (range (n + 1)).biUnion fun d ↦ (monics F d).filter Irreducible
-
-private lemma mem_primes {n : ℕ} {p : F[X]} :
-    p ∈ primes F n ↔ Irreducible p ∧ p.Monic ∧ p.natDegree ≤ n := by
-  classical
-  simp only [primes, mem_biUnion, mem_range, mem_filter, mem_monics]
-  constructor
-  · rintro ⟨d, hd, ⟨hm, rfl⟩, hp⟩
-    exact ⟨hp, hm, by omega⟩
-  · rintro ⟨hp, hm, hd⟩
-    exact ⟨_, by omega, ⟨hm, rfl⟩, hp⟩
-
-open Classical in
-private lemma primePowerSum_eq_sum_primes [CommSemiring R] (W : F[X] → R) {k n : ℕ}
-    (hk : 0 < k) (hkn : k ≤ n) :
-    primePowerSum W k = ∑ p ∈ primes F n, if p.natDegree ∣ k then
-      (p.natDegree : R) * W p ^ (k / p.natDegree) else 0 := by
-  classical
-  rw [primePowerSum, ← sum_filter]
-  have hmem (d : ℕ) : d ∣ k ↔ d ∈ k.divisors := by simp [hk.ne']
-  simp_rw [hmem]
-  rw [← sum_fiberwise_eq_sum_filter]
-  apply sum_congr rfl
-  intro d hd
-  have hdn : d ≤ n := (Nat.le_of_dvd hk (Nat.mem_divisors.mp hd).1).trans hkn
-  have hs : (monics F d).filter Irreducible = (primes F n).filter (fun p ↦ p.natDegree = d) := by
-    ext p
-    simp only [mem_filter, mem_primes, mem_monics]
-    grind
-  rw [hs]
-  apply sum_congr rfl
-  intro p hp
-  rw [(mem_filter.mp hp).2]
-
-omit [Finite F] in
-private lemma weight_pow [CommSemiring R] {W : F[X] → R} (h1 : W 1 = 1)
-    (hmul : ∀ {p q}, p.Monic → q.Monic → W (p * q) = W p * W q)
-    {p : F[X]} (hp : p.Monic) (e : ℕ) : W (p ^ e) = W p ^ e := by
-  induction e with
-  | zero => simpa using h1
-  | succ e ih => rw [pow_succ, pow_succ (W p), hmul (hp.pow e) hp, ih]
-
-open Classical in
-private lemma mul_monicSum_eq_sum_multiples [CommSemiring R] (W : F[X] → R)
-    (hmul : ∀ {p q}, p.Monic → q.Monic → W (p * q) = W p * W q)
-    {u : F[X]} (hu : u.Monic) {n : ℕ} (hun : u.natDegree ≤ n) :
-    W u * monicSum W (n - u.natDegree) = ∑ f ∈ monics F n, if u ∣ f then W f else 0 := by
-  classical
-  rw [monicSum, mul_sum, ← sum_filter]
-  apply sum_bij (fun g _ ↦ u * g)
-  · intro g hg
-    obtain ⟨hm, hd⟩ := mem_monics.mp hg
-    exact mem_filter.mpr ⟨mem_monics.mpr ⟨hu.mul hm, by rw [hu.natDegree_mul hm, hd]; omega⟩,
-      dvd_mul_right ..⟩
-  · intro a ha b hb hab
-    exact mul_left_cancel₀ hu.ne_zero hab
-  · intro f hf
-    obtain ⟨hf, g, rfl⟩ := mem_filter.mp hf
-    obtain ⟨hm, hd⟩ := mem_monics.mp hf
-    have hg := hu.of_mul_monic_left hm
-    rw [hu.natDegree_mul hg] at hd
-    exact ⟨g, mem_monics.mpr ⟨hg, by omega⟩, rfl⟩
-  · intro g hg
-    exact (hmul hu (mem_monics.mp hg).1).symm
-
-open Classical in
-omit [Finite F] in
-private lemma pow_dvd_iff_le_count [DecidableEq F[X]] {f p : F[X]} (hf : f ≠ 0)
-    (hi : Irreducible p) (hm : p.Monic) (e : ℕ) :
-    p ^ e ∣ f ↔ e ≤ (normalizedFactors f).count p := by
-  rw [pow_dvd_iff_le_emultiplicity, emultiplicity_eq_count_normalizedFactors hi hf,
-    hm.normalize_eq_self]
-  exact_mod_cast Iff.rfl
-
-open Classical in
-private lemma natDegree_sum {f : F[X]} (hf : f.Monic) [DecidableEq F[X]] :
-    (∑ p ∈ primes F f.natDegree, (normalizedFactors f).count p * p.natDegree) = f.natDegree := by
-  classical
-  have hsub : (normalizedFactors f).toFinset ⊆ primes F f.natDegree := by
-    intro p hp
-    obtain ⟨hi, hm, hd⟩ :=
-      (Polynomial.mem_normalizedFactors_iff hf.ne_zero).mp (Multiset.mem_toFinset.mp hp)
-    exact mem_primes.mpr ⟨hi, hm, Polynomial.natDegree_le_of_dvd hd hf.ne_zero⟩
-  calc
-    _ = ∑ p ∈ (normalizedFactors f).toFinset, (normalizedFactors f).count p * p.natDegree := by
-      symm
-      apply sum_subset hsub
-      intro p _ hp
-      rw [Multiset.count_eq_zero.mpr (fun hm ↦ hp (Multiset.mem_toFinset.mpr hm)), zero_mul]
-    _ = ((normalizedFactors f).map natDegree).sum := by
-      simpa [nsmul_eq_mul] using (sum_multiset_map_count (normalizedFactors f) natDegree).symm
-    _ = _ := by
-      rw [← natDegree_multiset_prod _ (zero_notMem_normalizedFactors _),
-        prod_normalizedFactors_eq hf.ne_zero, hf.normalize_eq_self]
-
-private lemma sum_multiples {M : Type*} [AddCommMonoid M] {c d n : ℕ}
-    (hd : 0 < d) (hcn : c * d ≤ n) (x : M) :
-    (∑ k ∈ Icc 1 n, if d ∣ k ∧ k / d ≤ c then x else 0) = c • x := by
-  classical
-  rw [← sum_filter, sum_const]
-  have hs : (Icc 1 n).filter (fun k ↦ d ∣ k ∧ k / d ≤ c) = (Icc 1 c).image (· * d) := by
-    ext k
-    simp only [mem_filter, mem_Icc, mem_image]
-    constructor
-    · rintro ⟨⟨hk, _⟩, hdk, hkc⟩
-      have he := Nat.div_mul_cancel hdk
-      refine ⟨k / d, ⟨?_, hkc⟩, he⟩
-      exact Nat.div_pos (Nat.le_of_dvd hk hdk) hd
-    · rintro ⟨e, ⟨he, hec⟩, rfl⟩
-      exact ⟨⟨Nat.mul_pos he hd, (Nat.mul_le_mul_right d hec).trans hcn⟩,
-        dvd_mul_left .., by simpa [hd] using hec⟩
-  rw [hs, card_image_of_injective _ (fun _ _ h ↦ Nat.eq_of_mul_eq_mul_right hd h)]
-  simp
-
-open Classical in
-private lemma coeff_term [CommSemiring R] (W : F[X] → R) (h1 : W 1 = 1)
-    (hmul : ∀ {p q}, p.Monic → q.Monic → W (p * q) = W p * W q)
-    {k n : ℕ} (hk : 0 < k) (hkn : k ≤ n) :
-    primePowerSum W k * monicSum W (n - k) = ∑ p ∈ primes F n, ∑ f ∈ monics F n,
-      if p.natDegree ∣ k ∧ p ^ (k / p.natDegree) ∣ f then (p.natDegree : R) * W f else 0 := by
-  classical
-  rw [primePowerSum_eq_sum_primes W hk hkn, sum_mul]
-  apply sum_congr rfl
-  intro p hp
-  obtain ⟨hi, hm, _⟩ := mem_primes.mp hp
-  by_cases hd : p.natDegree ∣ k
-  · have he : (p ^ (k / p.natDegree)).natDegree = k :=
-      (hm.natDegree_pow _).trans (Nat.div_mul_cancel hd)
-    simp only [hd, ite_true, true_and]
-    rw [mul_assoc, ← weight_pow h1 hmul hm]
-    have h := mul_monicSum_eq_sum_multiples W hmul (hm.pow (k / p.natDegree)) (he ▸ hkn)
-    rw [he] at h
-    rw [h, mul_sum]
-    exact sum_congr rfl (fun f _ ↦ by split_ifs <;> simp)
-  · simp [hd]
-
--- The degree-weighted sum is the convolution of the prime-power and monic coefficients.
-private lemma coeff_identity [CommSemiring R] (W : F[X] → R) (h1 : W 1 = 1)
-    (hmul : ∀ {p q}, p.Monic → q.Monic → W (p * q) = W p * W q) (n : ℕ) :
-    (n : R) * monicSum W n = ∑ k ∈ Icc 1 n, primePowerSum W k * monicSum W (n - k) := by
-  classical
-  symm
-  calc
-    _ = ∑ k ∈ Icc 1 n, ∑ p ∈ primes F n, ∑ f ∈ monics F n,
-          if p.natDegree ∣ k ∧ p ^ (k / p.natDegree) ∣ f then (p.natDegree : R) * W f else 0 :=
-      sum_congr rfl fun k hk ↦ coeff_term W h1 hmul (mem_Icc.mp hk).1 (mem_Icc.mp hk).2
-    _ = ∑ f ∈ monics F n, ∑ p ∈ primes F n, ∑ k ∈ Icc 1 n,
-          if p.natDegree ∣ k ∧ p ^ (k / p.natDegree) ∣ f then (p.natDegree : R) * W f else 0 := by
-      rw [sum_comm]
-      apply Eq.trans _ sum_comm
-      exact sum_congr rfl fun _ _ ↦ sum_comm
-    _ = ∑ f ∈ monics F n, (n : R) * W f := by
-      apply sum_congr rfl
-      intro f hf
-      obtain ⟨hfm, rfl⟩ := mem_monics.mp hf
-      have aux (p : F[X]) (hp : p ∈ primes F f.natDegree) := by
-        obtain ⟨hi, hm, _⟩ := mem_primes.mp hp
-        have hpow :=
-          (pow_dvd_iff_le_count hfm.ne_zero hi hm ((normalizedFactors f).count p)).mpr le_rfl
-        have hdeg := Polynomial.natDegree_le_of_dvd hpow hfm.ne_zero
-        rw [hm.natDegree_pow] at hdeg
-        exact sum_multiples hi.natDegree_pos hdeg ((p.natDegree : R) * W f)
-      calc
-        _ = ∑ p ∈ primes F f.natDegree,
-            (normalizedFactors f).count p • ((p.natDegree : R) * W f) := by
-          apply sum_congr rfl
-          intro p hp
-          obtain ⟨hi, hm, _⟩ := mem_primes.mp hp
-          simpa only [pow_dvd_iff_le_count hfm.ne_zero hi hm] using aux p hp
-        _ = _ := by
-          simp only [nsmul_eq_mul, ← mul_assoc, ← Nat.cast_mul, ← sum_mul, ← Nat.cast_sum,
-            natDegree_sum hfm]
-    _ = _ := (mul_sum ..).symm
-
-private lemma monicSum_zero [CommSemiring R] (W : F[X] → R) : monicSum W 0 = W 1 := by
-  classical
-  have h : monics F 0 = {1} := by
-    ext p
-    rw [mem_monics, mem_singleton]
-    exact ⟨fun ⟨hm, hd⟩ ↦ hm.natDegree_eq_zero.mp hd, by rintro rfl; simp⟩
-  simp [monicSum, h]
 
 -- The lower coefficients of a monic polynomial of degree n are free coordinates.
 private lemma monicSum_eq_sum_coeffs {F : Type*} [Field F] [Fintype F] [CommSemiring R]
@@ -312,34 +125,7 @@ private lemma sum_divisors_irreducible_pow_eq_sum_minpoly [Finite F] {R : Type*}
     _ = _ := Finset.sum_fiberwise_of_maps_to (fun x _ ↦ hdeg x) (fun x ↦ w (m x))
 
 end Fibers
-private lemma quadraticChar_norm (K : Type*) {L : Type*} [Field K] [Fintype K] [DecidableEq K]
-    [Field L] [Fintype L] [DecidableEq L] [Algebra K L] (hK : ringChar K ≠ 2) (a : L) :
-    quadraticChar K (Algebra.norm K a) = quadraticChar L a := by
-  rcases eq_or_ne a 0 with rfl | ha
-  · rw [Algebra.norm_zero, quadraticChar_zero, quadraticChar_zero]
-  have hL : ringChar L ≠ 2 := (Algebra.ringChar_eq K L) ▸ hK
-  have hd : Fintype.card K - 1 ∣ Fintype.card L - 1 := by
-    simpa only [← Nat.card_eq_fintype_card, Nat.card_units] using
-      Subgroup.card_dvd_of_injective (Units.map (algebraMap K L).toMonoidHom)
-        (Units.map_injective (algebraMap K L).injective)
-  let d := (Fintype.card L - 1) / (Fintype.card K - 1)
-  have hexp : d * (Fintype.card K / 2) = Fintype.card L / 2 := by
-    have h : d * (2 * (Fintype.card K / 2)) = 2 * (Fintype.card L / 2) := by
-      rw [Nat.two_mul_odd_div_two (FiniteField.odd_card_of_char_ne_two hK),
-        Nat.two_mul_odd_div_two (FiniteField.odd_card_of_char_ne_two hL)]
-      exact Nat.div_mul_cancel hd
-    rw [Nat.mul_left_comm] at h
-    omega
-  have heuler : Algebra.norm K a ^ (Fintype.card K / 2) = 1 ↔ a ^ (Fintype.card L / 2) = 1 := by
-    rw [← (algebraMap K L).injective.eq_iff, map_pow, map_one,
-      FiniteField.algebraMap_norm_eq_pow, ← pow_mul]
-    simp only [Nat.card_eq_fintype_card]
-    change a ^ (d * (Fintype.card K / 2)) = 1 ↔ _
-    rw [hexp]
-  rw [quadraticChar_eq_pow_of_char_ne_two hK (Algebra.norm_ne_zero_iff.mpr ha),
-    quadraticChar_eq_pow_of_char_ne_two hL ha]
-  simp only [heuler]
-variable {F E R : Type*} [Field F] [Field E] [Algebra F E] [FiniteDimensional F E] [CommRing R]
+variable {F E : Type*} [Field F] [Field E] [Algebra F E] [FiniteDimensional F E]
 
 private lemma div_degree_minpoly (x : E) :
     finrank F E / (minpoly F x).natDegree = finrank F⟮x⟯ E := by
@@ -383,16 +169,40 @@ private lemma ch_eq (a : F₃) : quadraticChar F₃ a = ch a := by
 private noncomputable def weight (f : Pol) : ℤ :=
   (-1) ^ f.natDegree * ch (f.eval 0 * f.eval 1 * f.eval (-1))
 
-private lemma wm {f g : Pol} (F : f.Monic) (G : g.Monic) :
-    weight (f * g) = weight f * weight g := by
-  rw [weight, F.natDegree_mul G, pow_add];
-  simp only [eval_mul];
-  rw [show
-      (eval 0 f * eval 0 g) * (eval 1 f * eval 1 g) * (eval (-1) f * eval (-1) g) =
-        (eval 0 f * eval 1 f * eval (-1) f) * (eval 0 g * eval 1 g * eval (-1) g)
-      by ring,
-    cm];
-  dsimp [weight]; ring
+-- Over a finite extension of the field of order three, the norm preserves the quadratic character.
+private lemma quadraticChar_norm {E : Type*} [Field E] [Fintype E] [DecidableEq E] [Algebra F₃ E]
+    (a : E) : quadraticChar F₃ (Algebra.norm F₃ a) = quadraticChar E a := by
+  have h₃ : ringChar F₃ ≠ 2 := by rw [ringChar.eq F₃ 3]; decide
+  have hE : ringChar E ≠ 2 := (Algebra.ringChar_eq F₃ E) ▸ h₃
+  apply (quadraticChar_isQuadratic F₃).eq_of_eq_coe (quadraticChar_isQuadratic E) hE
+  rw [quadraticChar_eq_pow_of_char_ne_two' hE, ← map_intCast (algebraMap F₃ E),
+    quadraticChar_eq_pow_of_char_ne_two' h₃, map_pow, FiniteField.algebraMap_norm_eq_pow, ← pow_mul]
+  simp only [Nat.card_eq_fintype_card, ZMod.card]
+  have := FiniteField.odd_card_of_char_ne_two hE
+  congr 1; omega
+
+-- In a finite extension of the field of order three, the quadratic character of `x ^ 3 - x` in
+-- terms of the norms of `a - x` for `a = 0, 1, -1`.
+private lemma quadraticChar_cubic {E : Type*} [Field E] [Fintype E] [DecidableEq E] [Algebra F₃ E]
+    (x : E) : quadraticChar E (x ^ 3 - x) = (-1) ^ finrank F₃ E *
+      ch (Algebra.norm F₃ (algebraMap F₃ E 0 - x) * Algebra.norm F₃ (algebraMap F₃ E 1 - x) *
+        Algebra.norm F₃ (algebraMap F₃ E (-1) - x)) := by
+  have G : x ^ 3 - x = algebraMap F₃ E (-1) *
+      ((algebraMap F₃ E 0 - x) * (algebraMap F₃ E 1 - x) * (algebraMap F₃ E (-1) - x)) := by
+    simp; ring
+  rw [← quadraticChar_norm, G]
+  simp only [map_mul, Algebra.norm_algebraMap, map_pow, ch_eq]
+  simp only [← cm]; rfl
+
+-- For `x` in a finite extension `E` of the field of order three, the weight of the minimal
+-- polynomial of `x`, raised to the degree of `E` over `F₃(x)`, is the character of `x ^ 3 - x`.
+private lemma weight_minpoly_pow {E : Type*} [Field E] [Fintype E] [DecidableEq E] [Algebra F₃ E]
+    (x : E) : weight (minpoly F₃ x) ^ (finrank F₃ E / (minpoly F₃ x).natDegree) =
+      quadraticChar E (x ^ 3 - x) := by
+  have D := Nat.mul_div_cancel' (Polynomial.Irreducible.natDegree_dvd_finrank
+    (minpoly.irreducible (IsIntegral.of_finite F₃ x)) (Normal.splits (F := F₃) inferInstance x))
+  rw [quadraticChar_cubic, weight, mul_pow, ← pow_mul, D, ← ch_eq, ← ch_eq, ← map_pow]
+  simp only [norm_sub_eq_pow_minpoly_eval, mul_pow]
 
 private lemma vals (p : Pol) : weight p = 0 ∨ weight p = 1 ∨ weight p = -1 := by
   have A :
@@ -460,22 +270,23 @@ private lemma small (n : ℕ) :
     have H := eval_eq_sum_degreeLTEquiv Y t; simpa [f] using H
   change weight (X ^ n + f) = _; simp only [weight, D, eval_add, eval_pow, eval_X, E]
 
-private lemma signed (n : ℕ) (N : 0 < n) :
-    primePowerSum weight n = if Even n then -2 * (-3 : ℤ) ^ (n / 2) else 0 := by
-  have W : weight 1 = 1 := by simp [weight, ch]
-  have T := coeff_identity weight W wm
-  have A : monicSum weight 0 = 1 := (monicSum_zero _).trans W;
-  have B : monicSum weight 1 = 0 := by rw [small]; decide +kernel
+-- A sequence satisfying the coefficient recurrence for the monic sums `1, 0, 3, 0, 0, …` of
+-- `weight` has this closed form at every positive index.
+private lemma signed (B : ℕ → ℤ) (T : ∀ n : ℕ, (n : ℤ) * monicSum weight n =
+    ∑ k ∈ Icc 1 n, B k * monicSum weight (n - k)) (n : ℕ) (N : 0 < n) :
+    B n = if Even n then -2 * (-3 : ℤ) ^ (n / 2) else 0 := by
+  have A : monicSum weight 0 = 1 := by simp [small, ch]
+  have A₁ : monicSum weight 1 = 0 := by rw [small]; decide +kernel
   have C : monicSum weight 2 = 3 := by rw [small]; decide +kernel
   induction n using Nat.strong_induction_on with
   | ind n ih =>
     match n with
-    | 1 => have H := T 1; simpa [A, B] using H.symm
+    | 1 => have H := T 1; simpa [A, A₁] using H.symm
     | 2 =>
       have H := T 2; rw [show Icc 1 2 = ({ 1, 2 } : Finset ℕ) by decide] at H;
-      simp [A, B, C] at H; simpa using H.symm
+      simp [A, A₁, C] at H; simpa using H.symm
     | n + 3 =>
-      have Z : ∑ k ∈ Icc 1 n, primePowerSum weight k * monicSum weight (n + 3 - k) = 0 := by
+      have Z : ∑ k ∈ Icc 1 n, B k * monicSum weight (n + 3 - k) = 0 := by
         apply sum_eq_zero; intro i I;
         rw [show n + 3 - i = (n - i) + 3 by have := (mem_Icc.mp I).2; omega, vanish, mul_zero]
       have H := T (n + 3);
@@ -484,13 +295,33 @@ private lemma signed (n : ℕ) (N : 0 < n) :
       have h0 : n + 3 - (n + 3) = 0 := by omega
       have h1 : n + 3 - (n + 2) = 1 := by omega
       have h2 : n + 3 - (n + 1) = 2 := by omega
-      simp only [h0, h1, h2, A, B, C, mul_zero, mul_one, zero_add, add_zero] at H
+      simp only [h0, h1, h2, A, A₁, C, mul_zero, mul_one, zero_add, add_zero] at H
       rw [ih (n + 1) (by omega) (by omega)] at H;
       have E : Even (n + 3) ↔ Even (n + 1) := by simp only [Nat.even_iff]; omega
       rw [show (n + 3) / 2 = (n + 1) / 2 + 1 by omega, pow_succ];
       by_cases even : Even (n + 1) <;> simp only [E, even, ite_true, ite_false] at H ⊢ <;>
           rw [show n + 2 + 1 = n + 3 by omega] at H <;>
         omega
+
+-- The character sum, by the Hasse–Davenport recurrence for the monic sums of `weight`.
+private lemma finiteSum (E : Type*) [Field E] [Fintype E] [DecidableEq E] [Algebra F₃ E] :
+    ∑ x : E, quadraticChar E (x ^ 3 - x) =
+      if Even (finrank F₃ E) then -2 * (-3 : ℤ) ^ (finrank F₃ E / 2) else 0 := by
+  let W : (F₃ → F₃) →* ℤ :=
+    { toFun g := ch (g 0 * g 1 * g (-1))
+      map_one' := rfl
+      map_mul' g h := by rw [← cm]; simp only [Pi.mul_apply]; congr 1; ring }
+  obtain ⟨B, hB, hE⟩ := HasseDavenport.monic_sum_recurrence W (monics F₃) fun _ _ ↦ mem_monics
+  have hW (n : ℕ) : monicSum weight n =
+      (-1) ^ n * ∑ p ∈ monics F₃ n, W (fun t ↦ p.eval t) := by
+    rw [monicSum, mul_sum]
+    exact sum_congr rfl fun p hp ↦ by rw [weight, (mem_monics.mp hp).2]; rfl
+  rw [← signed (fun k ↦ (-1) ^ k * B k) (fun n ↦ ?_) _ finrank_pos, hE E, mul_sum]
+  · exact sum_congr rfl fun x _ ↦ quadraticChar_cubic x
+  · simp only [hW]
+    rw [mul_left_comm, hB, mul_sum]
+    refine sum_congr rfl fun k hk ↦ ?_
+    rw [← pow_mul_pow_sub (-1 : ℤ) (mem_Icc.mp hk).2]; ring
 
 private lemma actualWeight {f : Pol} (F : f.Monic) (I : Irreducible f) :
     (weight f = 1 ↔
@@ -507,22 +338,10 @@ private lemma actualWeight {f : Pol} (F : f.Monic) (I : Irreducible f) :
     (minpoly.eq_of_irreducible_of_monic I (AdjoinRoot.aeval_eq f |>.trans AdjoinRoot.mk_self)
         F).symm
   have D : finrank F₃ E = f.natDegree := finrank_quotient_span_eq_natDegree (f := f)
-  have N (a : F₃) : Algebra.norm F₃ (algebraMap F₃ E a - x) = f.eval a := by
-    rw [norm_sub_eq_pow_minpoly_eval, V, D, Nat.div_self I.natDegree_pos, pow_one]
-  have G :
-    (algebraMap F₃ E 0 - x) * (algebraMap F₃ E 1 - x) * (algebraMap F₃ E (-1) - x) =
-      -(x ^ 3 - x) :=
-    by simp; ring
-  have H := congrArg (Algebra.norm F₃) G; simp only [map_mul, N] at H;
-  rw [show -(x ^ 3 - x) = algebraMap F₃ E (-1) * (x ^ 3 - x) by simp, map_mul,
-    Algebra.norm_algebraMap, D] at H
-  have W :
-    Algebra.norm F₃ (x ^ 3 - x) = (-1) ^ f.natDegree * (f.eval 0 * f.eval 1 * f.eval (-1)) :=
-    by rw [H, ← mul_assoc, ← pow_add]; simp [← two_mul, pow_mul]
-  have Q := quadraticChar_norm F₃ (L := E) (by rw [ringChar.eq F₃ 3]; decide) (x ^ 3 - x);
-  rw [W, map_mul, map_pow, ch_eq, ch_eq] at Q
   have V : weight f = quadraticChar E (AdjoinRoot.mk f (X ^ 3 - X)) := by
-    rw [map_sub, map_pow, AdjoinRoot.mk_X]; exact Q
+    have H := weight_minpoly_pow x
+    rw [V, D, Nat.div_self I.natDegree_pos, pow_one] at H
+    rw [map_sub, map_pow, AdjoinRoot.mk_X]; exact H
   rw [V]; constructor
   · by_cases Z : (AdjoinRoot.mk f (X ^ 3 - X)) = 0
     · simp [Z]
@@ -552,7 +371,11 @@ private lemma splitRec (n : ℕ) (N : 0 < n) :
         (d : ℤ) * ((count d 1 : ℤ) + (if Even (n / d) then 1 else -1) * (count d (-1) : ℤ)) =
       if Even n then -2 * (-3) ^ (n / 2) else 0 :=
   by
-  rw [← signed n N]; symm; apply sum_congr rfl; intro d D; rw [← mul_sum]; congr 1;
+  classical
+  let E := GaloisField 3 n; let _ : Fintype E := Fintype.ofFinite _
+  have H := sum_divisors_irreducible_pow_eq_sum_minpoly F₃ E weight
+  simp_rw [weight_minpoly_pow] at H; rw [finiteSum, GaloisField.finrank _ N.ne'] at H
+  rw [← H]; symm; apply sum_congr rfl; intro d D; rw [← mul_sum]; congr 1;
   exact
     groupBy d _
       (Nat.div_pos (Nat.le_of_dvd N (Nat.mem_divisors.mp D).1) (Nat.pos_of_mem_divisors D))
@@ -636,32 +459,15 @@ private lemma numeric :
       Prod.ext (by omega) (by omega), Prod.ext (by omega) (by omega),
       Prod.ext (by omega) (by omega), Prod.ext (by omega) (by omega)⟩
 
-private lemma finiteSum (E : Type*) [Field E] [Fintype E] [DecidableEq E] [Algebra F₃ E] :
-    ∑ x : E, quadraticChar E (x ^ 3 - x) = primePowerSum weight (finrank F₃ E) := by
-  classical
-  rw [primePowerSum, sum_divisors_irreducible_pow_eq_sum_minpoly]; apply sum_congr rfl;
-  intro x _; let f := minpoly F₃ x; let d := f.natDegree; let n := finrank F₃ E;
-  let j := n / d
-  have D : d * j = n :=
-    Nat.mul_div_cancel'
-      (Polynomial.Irreducible.natDegree_dvd_finrank
-        (minpoly.irreducible (IsIntegral.of_finite F₃ x)) (Normal.splits inferInstance x))
-  have N (a : F₃) : Algebra.norm F₃ (algebraMap F₃ E a - x) = (f.eval a) ^ j :=
-    norm_sub_eq_pow_minpoly_eval x a
-  have G :
-    (algebraMap F₃ E 0 - x) * (algebraMap F₃ E 1 - x) * (algebraMap F₃ E (-1) - x) =
-      -(x ^ 3 - x) :=
-    by simp; ring
-  have H := congrArg (Algebra.norm F₃) G; simp only [map_mul, N] at H;
-  rw [show -(x ^ 3 - x) = algebraMap F₃ E (-1) * (x ^ 3 - x) by simp, map_mul,
-    Algebra.norm_algebraMap] at H
-  have W :
-    Algebra.norm F₃ (x ^ 3 - x) = ((-1) ^ d * (f.eval 0 * f.eval 1 * f.eval (-1))) ^ j := by
-    rw [mul_pow, ← pow_mul, D, mul_pow, mul_pow, H, ← mul_assoc, ← pow_add];
-    change _ = (-1 : F₃) ^ (n + n) * _; rw [← two_mul, pow_mul]; norm_num
-  rw [← quadraticChar_norm F₃ (by rw [ringChar.eq F₃ 3]; decide), W, map_pow, map_mul,
-    map_pow, ch_eq, ch_eq];
-  rfl
+-- If `Q` characterizes the weight `s` among monic irreducibles, then `count d s` is the number of
+-- monic irreducibles of degree `d` satisfying `Q`.
+private lemma ncard_eq_count {d : ℕ} {s : ℤ} {Q : Pol → Prop}
+    (h : ∀ f : Pol, f.Monic → Irreducible f → (weight f = s ↔ Q f)) :
+    {f : Pol | f.Monic ∧ f.natDegree = d ∧ Irreducible f ∧ Q f}.ncard = count d s := by
+  rw [count, ← Set.ncard_coe_finset]; congr 1; ext f
+  simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, irr, mem_monics]
+  exact ⟨fun ⟨M, D, I, W⟩ ↦ ⟨⟨⟨M, D⟩, I⟩, (h f M I).mpr W⟩,
+    fun ⟨⟨⟨M, D⟩, I⟩, W⟩ ↦ ⟨M, D, I, (h f M I).mp W⟩⟩
 
 end TernaryPrimeCounts
 open TernaryPrimeCounts Polynomial Module
@@ -702,20 +508,9 @@ public theorem ternary_quadratic_prime_degree_counts :
             (plus 4, minus 4) = (6, 12) ∧
               (plus 5, minus 5) = (24, 24) ∧
                 (plus 6, minus 6) = (60, 56) ∧ (plus 7, minus 7) = (156, 156) := by
-  classical
   intro plus minus
-  have P (d : ℕ) : plus d = count d 1 := by
-    unfold plus count; rw [← Set.ncard_coe_finset]; congr 1; ext f;
-    simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, irr, mem_monics];
-    constructor
-    · rintro ⟨M, D, I, W⟩; exact ⟨⟨⟨M, D⟩, I⟩, (actualWeight M I).1.mpr W⟩
-    · rintro ⟨⟨⟨M, D⟩, I⟩, W⟩; exact ⟨M, D, I, (actualWeight M I).1.mp W⟩
-  have M (d : ℕ) : minus d = count d (-1) := by
-    unfold minus count; rw [← Set.ncard_coe_finset]; congr 1; ext f;
-    simp only [Set.mem_ofPred_eq, Finset.mem_coe, Finset.mem_filter, irr, mem_monics];
-    constructor
-    · rintro ⟨M, D, I, W⟩; exact ⟨⟨⟨M, D⟩, I⟩, (actualWeight M I).2.mpr W⟩
-    · rintro ⟨⟨⟨M, D⟩, I⟩, W⟩; exact ⟨M, D, I, (actualWeight M I).2.mp W⟩
+  have P (d : ℕ) : plus d = count d 1 := ncard_eq_count fun _ M I ↦ (actualWeight M I).1
+  have M (d : ℕ) : minus d = count d (-1) := ncard_eq_count fun _ M I ↦ (actualWeight M I).2
   simp_rw [P, M];
   exact ⟨splitRec, fun n N ↦ by simpa only [partition] using allRec n N, numeric⟩
 
@@ -727,6 +522,6 @@ public theorem ternary_cubic_minus_linear_character_sum (E : Type*) [Field E] [F
     [DecidableEq E] [Algebra (ZMod 3) E] :
     let n := Module.finrank (ZMod 3) E;
     ∑ x : E, quadraticChar E (x ^ 3 - x) = if Even n then -2 * (-3 : ℤ) ^ (n / 2) else 0 :=
-  (finiteSum E).trans (signed _ Module.finrank_pos)
+  finiteSum E
 
 end MetaMathlibExt

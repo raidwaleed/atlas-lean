@@ -23,15 +23,19 @@ The tangential term is zero at $w=\pm u$; no azimuth is needed there.
 
 ## Proof depends on
 
-- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/finite-energy-legendre-polynomial-basis.md): the polynomial differential equation.
-- [Radial and unit-sphere parts of the Euclidean Laplacian](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md): the angular operator on zonal functions.
+- [Generating function of the Legendre polynomials and the Newton kernel](../../../Analysis/harmonic-analysis/spherical-harmonics/generating-function-of-the-legendre-polynomials.md): the expansion of the Newton kernel.
+- [Circle integral for solid zonal harmonics](../../../Analysis/harmonic-analysis/spherical-harmonics/circle-integral-for-solid-zonal-harmonics.md): the derivative of each term and its bound.
 - [Interchange of limits and derivatives at interior points](../../../Analysis/real-functions/differential-calculus/interchange-of-limits-and-derivatives/has-deriv-at-of-tendsto-uniformly-on-icc.md): differentiation along the dipole moment.
 - [The Weierstrass bound for an indexed family](../../../Analysis/sequences-and-series/convergence/uniform-convergence/uniform-convergence-from-a-summable-majorant/the-weierstrass-bound-for-an-indexed-family.md): uniform convergence on compact source balls.
 
+## Related results
+
+- [Legendre polynomial eigenmodes](../../../Analysis/operator-theory/compact-and-fredholm/spectrum-of-compact-operators/finite-energy-legendre-eigenproblems/finite-energy-legendre-polynomial-basis.md): the differential equation of the polynomials.
+- [Radial and unit-sphere parts of the Euclidean Laplacian](../../../Analysis/potential-theory/fundamental-solutions-of-the-laplacian/euclidean-laplacian-in-curvilinear-coordinates/radial-and-unit-sphere-parts-of-the-euclidean-laplacian.md): with that equation, another way to see that the solid zonal harmonics are harmonic.
+
 ## Expansion
 
-- The Legendre generating function for the Newton kernel.
-- The circle integral representation of the regular solid zonal harmonics.
+The Legendre generating function for the Newton kernel and the circle integral for the regular solid zonal harmonics have pages, listed above. No further steps need pages.
 
 ## Sources
 

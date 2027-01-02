@@ -14,6 +14,29 @@ The four items are:
 3. The linear program for total variation distance.
 4. The linear program for relative $\ell_\infty$ distance.
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. **Maximal bias is at most the earthmover distance:** the bias between $S$ and $T$ is at most the $d$-earthmover distance between them
+   (Dwork et al., Theorem 3.3, inequality (9)). Its proof applies the fixed-classifier bound to each classifier in the maximum, since
+   $\mu_S(0) - \mu_T(0)$ is at most the total variation distance between the two outcome distributions.
+2. **Maximal bias equals earthmover distance:** if furthermore $d(x, y) \le 1$ for all $x, y$, the bias is at least, hence equal to, the $d$-earthmover
+   distance between $S$ and $T$ (Dwork et al., Theorem 3.3, inequality (10)). The fixed-classifier bound gives only the upper bound. The proof
+   of Dwork et al. writes the bias as a linear program with $|\mu_x(0)-\mu_y(0)|\le d(x,y)$, drops the constraints $\mu_x(0) + \mu_x(1) = 1$ (which, since $d \le 1$, does not change
+   its value), passes to the dual program by strong linear-programming duality, and identifies the dual optimum, a minimum-cost flow from $S$
+   to $T$, with the $d$-earthmover distance by the flow formulation of Lemma 3.2.
+3. **Linear program for total variation distance:** for finitely many individuals and outcomes and a loss that is linear in the outcome
+   probabilities, computing a loss-minimizing classifier subject to the Lipschitz condition with total variation distance is a linear program
+   of size polynomial in the numbers of individuals and outcomes (Dwork et al., Lemma 2.1).
+4. **Linear program for the relative $\ell_\infty$ distance:** linear inequalities suffice for the Lipschitz condition $D_\infty(M(x), M(y)) \le d(x, y)$
+   (Dwork et al., Lemma 2.2). Here $D_\infty(P, Q)$, the relative $\ell_\infty$ distance of equation (6), is the least $b \ge 0$ such that
+   $P(a) \le e^b Q(a)$ and $Q(a) \le e^b P(a)$ for every outcome $a$, and $+\infty$ when no finite $b$ works. Equivalently, it is the largest
+   $\lvert \log(P(a)/Q(a)) \rvert$ over the outcomes, where an outcome with $P(a) = Q(a) = 0$ is ignored and an outcome where exactly one of
+   $P(a)$ and $Q(a)$ is zero gives $+\infty$. Deterministic classifiers are allowed: two equal point masses are at distance $0$, two different
+   ones at distance $+\infty$. Each constraint $D_\infty(M(x), M(y)) \le d(x, y)$ is the family of linear inequalities
+   $M(x)(a) \le e^{d(x, y)} M(y)(a)$ and $M(y)(a) \le e^{d(x, y)} M(x)(a)$ over the outcomes $a$.
+
 ## Depends on
 
 

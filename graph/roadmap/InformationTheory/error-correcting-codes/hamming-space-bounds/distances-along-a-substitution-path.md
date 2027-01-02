@@ -12,18 +12,9 @@ In particular, let any subset of the indices $0,\ldots,L$ be retained in increas
 
 For $x=y$, including words of length zero, the path consists of $u_0$ only.
 
-## Depends on
+## Proof sketch
 
-- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
-- [Hamming distance of two words](triangle-inequality-for-hamming-distance.md), for the definition of $d_H$
-
-## Proof depends on
-
-This node has no further prerequisites; the proof compares the words position by position.
-
-## Expansion
-
-An expansion fixes how the path is formalized: the words $u_k$ as functions that take the symbol of $y$ at $i_1,\ldots,i_k$ and the symbol of $x$ at all other positions. First compare the definition of $d_H$ with the cited article.
+The word $u_k$ has the symbol of $y$ at the positions $i_1,\ldots,i_k$ and the symbol of $x$ at all other positions. Compare $u_p$ and $u_q$ position by position. They agree outside $i_{p+1},\ldots,i_q$. At these positions $u_p$ has the symbol of $x$ and $u_q$ has the symbol of $y$, which are different. So the positions where they differ form the [finite set](../../../SetTheory/finite-sets/finite-set.md) $\{i_{p+1},\ldots,i_q\}$, and it has $q-p$ elements because the list has no repetition. The case $q=p+1$ gives the single steps, and $u_L=y$ because the list contains every position where $x$ and $y$ differ.
 
 ## Related results
 

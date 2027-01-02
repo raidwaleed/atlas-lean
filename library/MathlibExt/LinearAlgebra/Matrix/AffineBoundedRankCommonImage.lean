@@ -288,7 +288,7 @@ public theorem Matrix.exists_common_image_of_hyperplane_directions {K : Type*} [
   obtain ⟨A, hA⟩ := hne
   obtain ⟨W, hdim, hW⟩ := common_range hr.2 U ⟨e A, (hmem A).2 hA⟩ (by
     rintro _ ⟨B, hB, rfl⟩
-    exact hbound B hB) (by
+    exact B.finrank_range_mulVecLin.trans_le (hbound B hB)) (by
     intro H hH
     rw [hslice, e.finrank_map_eq]
     exact hdir H hH)

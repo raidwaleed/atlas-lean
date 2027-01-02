@@ -12,5 +12,5 @@ A finite limit imposes finitely many compatibility equations. Filteredness lets 
 
 ## In Mathlib
 
-- [The AB5 condition for types](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Abelian/GrothendieckAxioms/Types.lean#L28 "CategoryTheory.Limits.instAB5Type")
-- [A converse criterion for filteredness — `CategoryTheory.isFiltered_of_nonempty_limit_colimit_to_colimit_limit`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Filtered/OfColimitCommutesFiniteLimit.lean#L30 "CategoryTheory.isFiltered_of_nonempty_limit_colimit_to_colimit_limit")
+- [The AB5 condition for types](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Abelian/GrothendieckAxioms/Types.lean#L28 "CategoryTheory.Limits.instAB5Type")
+- [A converse criterion for filteredness — `CategoryTheory.isFiltered_of_nonempty_limit_colimit_to_colimit_limit`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Filtered/OfColimitCommutesFiniteLimit.lean#L30 "CategoryTheory.isFiltered_of_nonempty_limit_colimit_to_colimit_limit")

@@ -63,30 +63,23 @@ open Cslib.Bioinformatics.Sketching.MinHash (minHash uniformOn_minHash_collision
 -- The near bound: `1 - δ ≤ 1 - (1 - p ^ k) ^ L` when `log (1 / δ) ≤ L p ^ k`.
 private theorem one_sub_le_bandingProb {L k : ℕ} {p δ : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (hδ : 0 < δ) (hL : Real.log (1 / δ) ≤ L * p ^ k) : 1 - δ ≤ bandingProb L k p := by
-  have hpk1 : p ^ k ≤ 1 := pow_le_one₀ hp0 hp1
-  have h1 : 0 ≤ 1 - p ^ k := by linarith
-  have h2 : 1 - p ^ k ≤ Real.exp (-p ^ k) := by linarith [Real.add_one_le_exp (-p ^ k)]
-  have h3 : (1 - p ^ k) ^ L ≤ Real.exp (-(L * p ^ k)) := by
-    calc (1 - p ^ k) ^ L ≤ Real.exp (-p ^ k) ^ L := pow_le_pow_left₀ h1 h2 L
-      _ = Real.exp (-(L * p ^ k)) := by
-        rw [← Real.exp_nat_mul]
-        congr 1
-        ring
-  have h4 : Real.exp (-(L * p ^ k)) ≤ δ := by
-    calc Real.exp (-(L * p ^ k)) ≤ Real.exp (-Real.log (1 / δ)) :=
-          Real.exp_le_exp.2 (by linarith)
-      _ = δ := by rw [one_div, Real.log_inv, neg_neg, Real.exp_log hδ]
+  have hbase : 0 ≤ 1 - p ^ k := sub_nonneg.2 (pow_le_one₀ hp0 hp1)
+  rw [one_div, Real.log_inv] at hL
   unfold bandingProb
-  linarith
+  apply sub_le_sub_left
+  calc
+    (1 - p ^ k) ^ L ≤ Real.exp (-p ^ k) ^ L :=
+      pow_le_pow_left₀ hbase (Real.one_sub_le_exp_neg _) L
+    _ = Real.exp (-(L * p ^ k)) := by rw [← Real.exp_nat_mul, mul_neg]
+    _ ≤ δ := (Real.le_log_iff_exp_le hδ).1 (by simpa using neg_le_neg hL)
 
 -- The union bound over the bands: `1 - (1 - p ^ k) ^ L ≤ L p ^ k`, by Bernoulli's inequality.
 private theorem bandingProb_le_mul {L k : ℕ} {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     bandingProb L k p ≤ L * p ^ k := by
   have hpk1 : p ^ k ≤ 1 := pow_le_one₀ hp0 hp1
   have h := one_add_mul_le_pow (a := -p ^ k) (by linarith) L
+  rw [← sub_eq_add_neg] at h
   unfold bandingProb
-  have he : (1 + -p ^ k) = 1 - p ^ k := by ring
-  rw [he] at h
   linarith
 
 -- Charikar's triangle inequality for `1 - Pr[h(x) = h(y)]`, by the union bound.
@@ -95,15 +88,9 @@ private theorem one_sub_collision_triangle {Ω X Y : Type*} [MeasurableSpace Ω]
     (hmeas : ∀ x y, MeasurableSet {ω | h ω x = h ω y}) (x y z : X) :
     1 - (μ {ω | h ω x = h ω z}).toReal ≤
       (1 - (μ {ω | h ω x = h ω y}).toReal) + (1 - (μ {ω | h ω y = h ω z}).toReal) := by
-  have hsub : {ω | h ω x = h ω z}ᶜ ⊆ {ω | h ω x = h ω y}ᶜ ∪ {ω | h ω y = h ω z}ᶜ := by
-    intro ω hω
-    simp only [Set.mem_compl_iff, Set.mem_ofPred_eq, Set.mem_union] at hω ⊢
-    by_contra hc
-    simp only [not_or, not_not] at hc
-    exact hω (hc.1.trans hc.2)
-  have hle : μ.real {ω | h ω x = h ω z}ᶜ ≤
-      μ.real {ω | h ω x = h ω y}ᶜ + μ.real {ω | h ω y = h ω z}ᶜ :=
-    (measureReal_mono hsub).trans (measureReal_union_le _ _)
+  have hsub : {ω | h ω x = h ω z}ᶜ ⊆ {ω | h ω x = h ω y}ᶜ ∪ {ω | h ω y = h ω z}ᶜ :=
+    Set.compl_inter _ _ ▸ Set.compl_subset_compl.2 fun _ hω => hω.1.trans hω.2
+  have hle := (measureReal_mono (μ := μ) hsub).trans (measureReal_union_le _ _)
   rw [probReal_compl_eq_one_sub (hmeas x z), probReal_compl_eq_one_sub (hmeas x y),
     probReal_compl_eq_one_sub (hmeas y z)] at hle
   simpa only [measureReal_def] using hle
@@ -170,32 +157,19 @@ theorem banded_lsh_parameters_and_triangle_inequality {Ω X Y U : Type*} [Measur
     have hp₂1 : p₂ < 1 := lt_of_lt_of_le hlt hp₁
     set c := max (Real.log (1 / δ)) 0 with hc
     have hc0 : 0 ≤ c := le_max_right _ _
-    have hq0 : 0 ≤ p₂ / p₁ := div_nonneg hp₂ hp₁0.le
-    have hq1 : p₂ / p₁ < 1 := (div_lt_one hp₁0).2 hlt
     -- Choose `k` with `c (p₂ / p₁) ^ k + p₂ ^ k < δ'`.
     have hlim : Tendsto (fun k : ℕ => c * (p₂ / p₁) ^ k + p₂ ^ k) atTop (𝓝 0) := by
-      have h1 := (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).const_mul c
-      have h2 := tendsto_pow_atTop_nhds_zero_of_lt_one hp₂ hp₂1
-      simpa using h1.add h2
+      simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (div_nonneg hp₂ hp₁0.le)
+        ((div_lt_one hp₁0).2 hlt)).const_mul c).add (tendsto_pow_atTop_nhds_zero_of_lt_one hp₂ hp₂1)
     obtain ⟨k, hk⟩ := (hlim.eventually (gt_mem_nhds hδ')).exists
     have hpk : 0 < p₁ ^ k := pow_pos hp₁0 k
     refine ⟨k, ⌈Real.log (1 / δ) / p₁ ^ k⌉₊, rfl, fun x y hxy => ?_, fun x y hxy => ?_⟩
-    · have hL : Real.log (1 / δ) ≤ (⌈Real.log (1 / δ) / p₁ ^ k⌉₊ : ℝ) * p₁ ^ k := by
-        have := Nat.le_ceil (Real.log (1 / δ) / p₁ ^ k)
-        rwa [div_le_iff₀ hpk] at this
-      exact (one_sub_le_bandingProb hp₁0.le hp₁ hδ hL).trans
+    · exact (one_sub_le_bandingProb hp₁0.le hp₁ hδ ((div_le_iff₀ hpk).1 (Nat.le_ceil _))).trans
         (bandCandidate_near hs hp₁0.le _ _ hxy)
     · set L := ⌈Real.log (1 / δ) / p₁ ^ k⌉₊ with hLdef
-      have hLle : (L : ℝ) ≤ c / p₁ ^ k + 1 := by
-        rcases le_or_gt 0 (Real.log (1 / δ) / p₁ ^ k) with h0 | h0
-        · have h1 := Nat.ceil_lt_add_one h0
-          have h2 : Real.log (1 / δ) / p₁ ^ k ≤ c / p₁ ^ k :=
-            div_le_div_of_nonneg_right (le_max_left _ _) hpk.le
-          linarith
-        · have h1 : L = 0 := Nat.ceil_eq_zero.2 h0.le
-          have h2 : 0 ≤ c / p₁ ^ k := div_nonneg hc0 hpk.le
-          rw [h1, Nat.cast_zero]
-          linarith
+      have hLle : (L : ℝ) ≤ c / p₁ ^ k + 1 :=
+        (Nat.cast_le.2 (Nat.ceil_mono (div_le_div_of_nonneg_right (le_max_left _ 0) hpk.le))).trans
+          (Nat.ceil_lt_add_one (div_nonneg hc0 hpk.le)).le
       have hfar := bandCandidate_far hs hp₂1.le L k hxy
       have hunion := bandingProb_le_mul (L := L) (k := k) hp₂ hp₂1.le
       have hmul : (L : ℝ) * p₂ ^ k ≤ c * (p₂ / p₁) ^ k + p₂ ^ k := by

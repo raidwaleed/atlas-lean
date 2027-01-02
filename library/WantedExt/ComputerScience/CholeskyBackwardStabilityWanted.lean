@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.Numerical.CholeskyBackwardError
+public import CSLibExt.ComputerScience.CholeskyBackwardStabilityExistsIsFlCholeskyOfForallMemSpectrumLt
 public import CSLibExt.ComputerScience.CholeskyBackwardStabilityExistsTransposeMulEqAddAbsLeGamma
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
@@ -27,7 +28,8 @@ error of a factorization that runs to completion is proved as
 `exists_transpose_mul_eq_add_abs_le_gamma`.
 
 * `exists_isFlCholesky_of_forall_mem_spectrum_lt`: Demmel's sufficient condition, on the smallest
-  eigenvalue of the matrix scaled to unit diagonal.
+  eigenvalue of the matrix scaled to unit diagonal, proved in
+  `CSLibExt.ComputerScience.CholeskyBackwardStabilityExistsIsFlCholeskyOfForallMemSpectrumLt`.
 * `exists_isFlCholesky_of_mul_condition_le_one`: Wilkinson's sufficient condition, on the
   condition number.
 
@@ -42,38 +44,6 @@ error of a factorization that runs to completion is proved as
 namespace Cslib.Algorithms.Lean.FloatingPoint.CholeskyBackwardError
 
 open Matrix Cslib.Algorithms.Lean.FloatingPoint.DotProductError
-
-/-- **Demmel's condition for floating-point Cholesky factorization to succeed.** Let $n$ and $p$
-be natural numbers, let $u = 2^{-p}$, suppose that $(n + 1) u < 1/2$, and let
-$\gamma_{n+1} = (n + 1) u / (1 - (n + 1) u)$. Let $\mathrm{fl}$ round each real number to nearest,
-ties to even, to a binary floating-point number with a $p$-bit significand and unbounded exponent.
-Let $A = (a_{ij})$ be a real symmetric positive definite $n \times n$ matrix, let
-$D = \operatorname{diag}(a_{11}^{1/2}, \dots, a_{nn}^{1/2})$ and let $H = D^{-1} A D^{-1}$.
-Suppose that every real eigenvalue of $H$ is greater than
-$n \gamma_{n+1} / (1 - \gamma_{n+1})$.
-
-Then Cholesky factorization of $A$ in this arithmetic runs to completion without taking the square
-root of a nonpositive pivot: there is a real $n \times n$ matrix $\hat R = (\hat r_{ij})$ such
-that, with indices $1, \dots, n$ and, for $i \le j$, with $s_{ij}$ the number obtained from
-$a_{ij}$ by subtracting the rounded products $\mathrm{fl}(\hat r_{ki} \hat r_{kj})$ for
-$k = 1, \dots, i - 1$, one at a time in increasing order of $k$, rounding with $\mathrm{fl}$ after
-each subtraction: $\hat r_{ij} = 0$ for $i > j$, and for every $j$, $s_{jj} > 0$,
-$\hat r_{jj} = \mathrm{fl}(\sqrt{s_{jj}})$ and $\hat r_{ij} = \mathrm{fl}(s_{ij} / \hat r_{ii})$
-for $i < j$.
-
-Source: [J. W. Demmel, *On floating point errors in Cholesky* (Lemma 2.1, pp. 2–3, and Theorem 3.2,
-p. 6)][demmel1989cholesky] states that the factorization succeeds when every eigenvalue of the
-matrix scaled to unit diagonal exceeds $\varepsilon \chi (n^2 + n)$, where
-$\chi = (1 - (n - 1) \varepsilon)^{-1}$ and $\varepsilon$ bounds the relative error of each
-operation (here $u$); its argument keeps only the terms of first order in $\varepsilon$. The source
-does not prove this threshold, or its own, exactly in this arithmetic. -/
-public theorem_wanted exists_isFlCholesky_of_forall_mem_spectrum_lt {n p : ℕ}
-    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef)
-    (hu : ((n : ℝ) + 1) * 2 ^ (-(p : ℤ)) < 1 / 2)
-    (hH : ∀ μ ∈ spectrum ℝ
-        (diagonal (fun i => (√(A i i))⁻¹) * A * diagonal (fun i => (√(A i i))⁻¹)),
-      (n : ℝ) * gamma p (n + 1) / (1 - gamma p (n + 1)) < μ) :
-    ∃ R : Matrix (Fin n) (Fin n) ℝ, IsFlCholesky p A R
 
 /-- **Wilkinson's condition for floating-point Cholesky factorization to succeed.** Let $n$ and
 $p$ be natural numbers and let $u = 2^{-p}$. Let $\mathrm{fl}$ round each real number to nearest,

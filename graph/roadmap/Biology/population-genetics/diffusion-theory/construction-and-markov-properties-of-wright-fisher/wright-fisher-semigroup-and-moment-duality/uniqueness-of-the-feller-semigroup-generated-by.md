@@ -2,6 +2,14 @@
 
 Let $(Q_t)$ be a strongly continuous positive contraction semigroup on $C[0, 1]$ whose generator $B$ extends $(\mathcal{L}_0, \text{polynomials})$, with $\mathcal{L}_0 = \frac{1}{2} x(1 - x) \frac{d^2}{dx^2}$. Then $Q_t = P_t$, the neutral Wright–Fisher semigroup.
 
+## Proof
+
+Let $A$ be the generator of $(P_t)$ and let $\lambda > 0$. By [the necessity half of the Hille–Yosida theorem](../../../../../Probability/markov-chains/markov-processes-from-transition-semigroups/laplace-resolvent-of-contraction-semigroups.md), $\lambda - B$ is injective and $(\lambda - B)^{-1}$ is the Laplace transform of $(Q_t)$, a bounded operator on $C[0, 1]$. The same holds for $A$ and $(P_t)$. Since [the polynomials form a core](polynomials-form-a-core-for-the-neutral-wf-semig.md) for $A$, the functions $(\lambda - \mathcal{L}_0)p$ with $p$ a polynomial are [dense](../../../../../Analysis/operator-theory/dense-range-test-for-a-generator-core.md) in $C[0, 1]$. Both $A$ and $B$ extend $\mathcal{L}_0$, so both inverses send $(\lambda - \mathcal{L}_0)p$ to $p$. They therefore agree on $C[0, 1]$, and $B = A$ is the closure of $\mathcal{L}_0$ on the polynomials.
+
+For $f \in C[0, 1]$ and $x \in [0, 1]$, the bounded continuous functions $t \mapsto Q_t f(x)$ and $t \mapsto P_t f(x)$ now have the same Laplace transform at every $\lambda > 0$, so [they are equal](../../../../../Analysis/harmonic-analysis/integral-transforms/uniqueness-of-laplace-and-mellin-transforms/uniqueness-on-a-real-laplace-ray.md). The sufficiency half of the Hille–Yosida theorem is not used.
+
+As a check, take for $(Q_t)$ the limit semigroup of the [Bernstein operators](wf-step-apply.md). It satisfies the hypotheses, and [$P_t$ is defined as this limit](wf-semigroup.md), so the statement returns the same semigroup.
+
 ## Depends on
 
 - [Strongly continuous contraction semigroups, generators and cores](../../../../../Analysis/operator-theory/strongly-continuous-contraction-semigroups.md)

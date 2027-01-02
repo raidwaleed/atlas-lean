@@ -15,6 +15,7 @@ The source's claims beyond the statement above. Gutiérrez-Basulto et al. (its r
 ## Depends on
 
 - [TBoxes of the temporal description logic TEL◯](tel-next-tbox.md)
+- [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [Linear and semilinear sets of integer vectors](semilinear-sets-of-integer-vectors.md)
 

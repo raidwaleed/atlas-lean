@@ -10,6 +10,9 @@ fair with respect to $\mathcal F$ instead.
 
 - [Place/transition Petri nets](../../../../place-transition-petri-nets.md)
 - [Fair firing sequences of Petri nets](fair-firing-sequences.md)
+- [Fairness of firing sequences with respect to a family of transition sets](fairness-with-respect-to-a-family.md)
+- [Fair non-termination problem for Petri nets](fair-non-termination-problem.md)
+- [Non-termination problem for fairness with respect to a family](family-fair-non-termination-problem.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
 
 ## Proof depends on

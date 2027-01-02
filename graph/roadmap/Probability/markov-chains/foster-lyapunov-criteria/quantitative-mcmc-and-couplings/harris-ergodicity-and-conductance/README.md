@@ -3,7 +3,13 @@
 Small sets, Harris recurrence, geometric Foster–Lyapunov drift, explicit weighted-norm and Rosenthal convergence bounds, general-state Cheeger and s-conductance inequalities, and quantitative ergodicity for Metropolis–Hastings and Gibbs samplers.
 
 - [Small sets and minorization conditions](small-sets-and-minorization-condition.md)
+- [Maximal irreducibility measure of a Markov kernel](maximal-irreducibility-measure.md)
+- [Return time of a path to a set](return-time-to-a-set.md)
+- [Number of visits of a path to a set](number-of-visits-to-a-set.md)
 - [Harris recurrence on a general state space](harris-recurrence-general-state-space.md)
+- [Harris recurrence and almost surely finite return times](harris-recurrence-and-finite-return-times.md)
+- [Positive Harris recurrence](positive-harris-recurrence.md)
+- [Invariant measure of a Harris recurrent chain](invariant-measure-of-a-harris-recurrent-chain.md)
 - [Geometric Foster–Lyapunov drift condition](foster-lyapunov-geometric-drift-condition.md)
 - [Meyn–Tweedie geometric ergodicity theorem](meyn-tweedie-geometric-ergodicity.md)
 - [Hairer–Mattingly weighted total-variation contraction theorem](hairer-mattingly-harris-ergodic-theorem.md)

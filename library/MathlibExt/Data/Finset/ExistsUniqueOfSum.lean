@@ -36,19 +36,9 @@ theorem existsUnique_of_sum_comp {α β : Type*} (s : Finset α) (T : Finset β)
     (Q : β → Prop) (hQ : ∃! b, b ∈ T ∧ Q b) : ∃! a, a ∈ s ∧ Q (i a) := by
   classical
   have h := hsum fun b => if Q b then 1 else 0
-  simp only [Finset.sum_boole] at h
-  obtain ⟨b, hb, hb'⟩ := hQ
-  have hT : T.filter Q = {b} := by
-    ext b'
-    rw [mem_filter, mem_singleton]
-    exact ⟨fun h' => hb' b' h', fun h' => h' ▸ hb⟩
-  rw [hT, card_singleton] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.1
-    (by exact_mod_cast h : #(s.filter fun a => Q (i a)) = 1)
-  have hm : ∀ a', a' ∈ s ∧ Q (i a') ↔ a' = a := fun a' => by
-    have h' := @mem_filter _ (fun a => Q (i a)) _ s a'
-    rw [ha, mem_singleton] at h'
-    exact h'.symm
-  exact ⟨a, (hm a).2 rfl, fun a' ha' => (hm a').1 ha'⟩
+  simp only [sum_boole, Int.natCast_inj] at h
+  have hT : #(T.filter Q) = 1 := by
+    simpa only [card_eq_one_iff_existsUnique, mem_filter] using hQ
+  simpa only [card_eq_one_iff_existsUnique, mem_filter] using h.trans hT
 
 end Finset

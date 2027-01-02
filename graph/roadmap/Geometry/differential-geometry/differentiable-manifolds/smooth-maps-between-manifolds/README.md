@@ -2,6 +2,9 @@
 
 Maps between charted spaces are studied through their regularity in local coordinates.
 
+Mathematics Subject Classification (MSC2020): 58C25.
+
+- [Constant rank, transverse fibre products and Riemannian submersions: core results](constant-rank-transverse-fibre-core-results.md)
 - [Smooth map between manifolds](smooth-map-between-manifolds/README.md)
 - [Smoothness of atlas charts](smoothness-of-atlas-charts/README.md)
 - [Composition of smooth maps](composition-of-smooth-maps/README.md)
@@ -23,3 +26,4 @@ Maps between charted spaces are studied through their regularity in local coordi
 - [Diffeomorphisms detected by real functions](cont-mdiff-and-cont-mdiff-symm-iff.md)
 - [A diffeomorphism from real functions](to-diffeomorph-of-cont-mdiff-comp.md)
 - [Coe to Diffeomorph Of Cont MDiff Comp](coe-to-diffeomorph-of-cont-mdiff-comp.md)
+- [Unital homomorphisms between algebras of smooth real functions on finite-dimensional Hausdorff second-countable smooth manifolds without boundary are induced by smooth maps](algebra-homomorphisms-of-smooth-functions.md)

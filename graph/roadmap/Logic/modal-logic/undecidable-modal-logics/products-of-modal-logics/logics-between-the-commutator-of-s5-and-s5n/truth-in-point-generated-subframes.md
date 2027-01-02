@@ -6,7 +6,7 @@ $$
 \mathfrak{M}, x \models \varphi \quad \text{if and only if} \quad \mathfrak{M}_x, x \models \varphi.
 $$
 
-Here $n$-modal formulas, models on $n$-frames and truth at a point are as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md).
+Here $n$-modal formulas are the [indexed unary modal formulas](../../formula-3.md) with the modalities $0,\dots,n-1$. A model on an $n$-frame is the frame with a valuation, and truth at a point is [satisfaction in a Kripke model](../../../kripke-semantics/satisfies.md), where the relation $R_i$ is used for the $i$-th modality.
 
 ## Remarks
 
@@ -15,7 +15,9 @@ The source's claims beyond the statement above. Kurucz's chapter on representabl
 ## Depends on
 
 - [Point-generated subframes of an n-frame](point-generated-subframes.md)
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
+- [Indexed unary modal formulas](../../formula-3.md)
+- [Kripke frames for normal polymodal logics](../../kripke-completeness-undecidability/kripke-frames-for-polymodal-logics.md)
+- [Satisfaction in a Kripke model](../../../kripke-semantics/satisfies.md), for truth at a point
 
 ## Proof depends on
 

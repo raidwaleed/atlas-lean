@@ -30,6 +30,10 @@ $$
 In particular the sink has positive size even when $a<0$. Without immigration
 ($m_1=m_2=0$), the same branch has value $B(0)=\max(a,0)/\kappa_2$, zero when $a\le 0$.
 
+## Proof sketch
+
+For $0<m_1<r_{\max,1}$, solve the first equilibrium equation for $N_1>0$, then substitute into the second and take the positive root of the quadratic in $N_2$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

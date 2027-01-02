@@ -18,14 +18,6 @@ An algebra $(A, \wedge, \vee, \top, \bot, \neg, \cdot, \backslash, /)$ is a *dis
 
 The definition is Definition 5 of the source (p. 46:5), which explains the name: the equation $x \wedge \neg x = \bot$ mirrors the disjointness of a set and its complement, and the source calls it the disjointive equation (p. 46:5). The residuation law is the one that Definition 4 states for GBI-algebras (p. 46:4).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. Galatos, P. Jipsen, S. B. Knudstorp and R. Ramanayake, "The logic of bunched implications is undecidable", in *41st Annual Symposium on Logic in Computer Science (LICS 2026)*, Leibniz International Proceedings in Informatics 380, Schloss Dagstuhl, 2026, article 46, pp. 46:1–46:23, <https://doi.org/10.4230/LIPIcs.LICS.2026.46>; read in the published open-access version, whose page numbers are used: Section 2, Definition 4 (p. 46:4) and Definition 5 with the paragraph before it (pp. 46:4–46:5).

@@ -20,7 +20,7 @@ The page on [affine entropic constraints](affine-entropic-constraints-are-undeci
 
 ## Related topics
 
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md), whose "if" direction uses this statement for each of the two triples.
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md), whose "if" direction uses this statement for each of the two triples.
 
 ## Sources
 

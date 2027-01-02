@@ -12,14 +12,6 @@ $$A_{n+1} = F(A_n) := f(T - A_n), \qquad D_n = T - A_n.$$
 
 **Proof sketch.** Since $f$ is nondecreasing, $A \mapsto f(T - A)$ is nonincreasing, so $g(A) = A - f(T - A)$ is continuous and strictly increasing on $[0, T]$ with $g(0) = -f(T) < 0$ and $g(T) = T - f(0) > 0$. By the intermediate value theorem and strict monotonicity, $g$ has a unique root $A^* \in (0, T)$, proving (1). By the chain rule, $F'(A^*) = -f'(T - A^*) = -f'(D^*)$, so $|F'(A^*)| < 1$ iff $f'(D^*) < 1$ and $F'(A^*) < -1$ iff $f'(D^*) > 1$, proving (2).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. B. Nolasco and R. W. Dahlen, "A graphic method for the study of alternation in cardiac action potentials", *Journal of Applied Physiology* 25(2) (1968), 191–196, <https://doi.org/10.1152/jappl.1968.25.2.191>.

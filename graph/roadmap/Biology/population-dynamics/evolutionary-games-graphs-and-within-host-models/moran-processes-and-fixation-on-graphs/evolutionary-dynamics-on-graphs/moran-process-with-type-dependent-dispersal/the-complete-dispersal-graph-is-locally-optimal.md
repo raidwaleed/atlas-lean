@@ -13,6 +13,7 @@ so complete-graph mutants are favoured against residents that miss one edge. In 
 ## Depends on
 
 - [Moran process on two dispersal graphs](moran-process-on-two-dispersal-graphs.md)
+- [Neutral fixation probability on two dispersal graphs](neutral-fixation-probability-on-two-dispersal-graphs.md)
 
 ## Proof depends on
 

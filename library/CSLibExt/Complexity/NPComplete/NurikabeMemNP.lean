@@ -16,7 +16,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.SetTheory.Cardinal.NatCard
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # NURIKABE belongs to NP
@@ -43,6 +43,11 @@ private structure Mark where
   depth : ℕ
   slot : ℕ
   total : ℕ
+
+private structure Entry where
+  r : ℕ
+  c : ℕ
+  a : Mark
 
 private def Mark.Small (a : Mark) (n : ℕ) : Prop :=
   a.tag ≤ n ∧ a.depth ≤ n ∧ a.slot ≤ n ∧ a.total ≤ n
@@ -73,6 +78,18 @@ private structure Valid (G : SimpleGraph V) (m : V → Mark) : Prop where
   prev : ∀ x, (m x).slot = 0 ∨ ∃ y, (m x).tag = (m y).tag ∧ (m y).slot + 1 = (m x).slot
   next : ∀ x, (m x).slot + 1 = (m x).total ∨
     ∃ y, (m x).tag = (m y).tag ∧ (m x).slot + 1 = (m y).slot
+
+-- The conditions on a whole board come before the proofs, so that Lean need not check those
+-- first.
+private abbrev Painted (i : NurikabeInstance) (p : Filling) (b : Bool) :=
+  {x : Cell i // p x.1 x.2 = b}
+
+private structure Marked (i : NurikabeInstance) (p : Filling) (m : Cell i → Mark) : Prop where
+  colour : ∀ x, (m x).tag = 0 ↔ p x.1 x.2 = true
+  clue : ∀ x, (m x).Clue (label i x)
+  valid : ∀ b, Valid (Area i p b) (fun x => m x.val)
+  square : ∀ r c, r + 1 < rows i → c + 1 < cols i →
+    ¬ (p r c = true ∧ p r (c + 1) = true ∧ p (r + 1) c = true ∧ p (r + 1) (c + 1) = true)
 
 private theorem Valid.constant (h : Valid G m) {x y : V} (r : G.Reachable x y) :
     (m x).tag = (m y).tag := by
@@ -207,16 +224,6 @@ private theorem makeMarks [Finite V] (G : SimpleGraph V) (t : G.ConnectedCompone
 
 end Components
 
-private abbrev Painted (i : NurikabeInstance) (p : Filling) (b : Bool) :=
-  {x : Cell i // p x.1 x.2 = b}
-
-private structure Marked (i : NurikabeInstance) (p : Filling) (m : Cell i → Mark) : Prop where
-  colour : ∀ x, (m x).tag = 0 ↔ p x.1 x.2 = true
-  clue : ∀ x, (m x).Clue (label i x)
-  valid : ∀ b, Valid (Area i p b) (fun x => m x.val)
-  square : ∀ r c, r + 1 < rows i → c + 1 < cols i →
-    ¬ (p r c = true ∧ p r (c + 1) = true ∧ p (r + 1) c = true ∧ p (r + 1) (c + 1) = true)
-
 variable {i : NurikabeInstance} {p : Filling}
 
 private theorem Marked.solves {m : Cell i → Mark} (h : Marked i p m) : Solves i p := by
@@ -291,7 +298,9 @@ private theorem paintMarks (h : Solves i p) (b : Bool) :
   have col : (m v).tag = 0 ↔ b = true := by
     change (m x).tag = 0 ↔ _
     rw [ht]
-    simp [t]
+    cases b with
+    | true => exact iff_of_true rfl rfl
+    | false => exact iff_of_false (Nat.succ_ne_zero _) Bool.false_ne_true
   have le : Nat.card V ≤ Nat.card (Cell i) :=
     Nat.card_le_card_of_injective _ Subtype.val_injective
   obtain ⟨a, d, j, n⟩ := bound v
@@ -313,11 +322,6 @@ private theorem marked_of_solves (h : Solves i p) :
   exact e.symm ▸ valid b
 
 /-! ### Local tests on records -/
-
-private structure Entry where
-  r : ℕ
-  c : ℕ
-  a : Mark
 
 private def record (m : Cell i → Mark) (x : Cell i) : Entry := ⟨x.1, x.2, m x⟩
 
@@ -513,8 +517,12 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
   let w := (Finset.univ : Finset (Cell i)).toList.map (writeEntry ∘ record m)
   refine ⟨w, ⟨hw, ?_⟩, ?_⟩
   · have eq : table w = Set.range (record m) := by
-      ext e
-      simp [table, w, Set.mem_range, readEntry, writeEntry]
+      refine Set.ext fun e => ⟨?_, ?_⟩
+      · rintro ⟨_, hq, rfl⟩
+        obtain ⟨v, _, rfl⟩ := List.mem_map.mp hq
+        exact ⟨v, rfl⟩
+      · rintro ⟨v, rfl⟩
+        exact ⟨_, List.mem_map_of_mem (Finset.mem_toList.mpr (Finset.mem_univ v)), rfl⟩
     rw [eq]
     exact hm.complete hw (fun _ => rfl)
   have cells : rows i * cols i ≤ x.length := by
@@ -525,8 +533,9 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
   have hr := (Nat.le_mul_of_pos_right _ hw.2.1).trans cells
   have hc := (Nat.le_mul_of_pos_left _ hw.1).trans cells
   have cap : Nat.card (Cell i) ≤ x.length := by
-    simpa [Cell, Nat.card_prod] using cells
-  have len : w.length ≤ x.length := by simpa [w, Nat.card_eq_fintype_card] using cap
+    rwa [Nat.card_prod, Nat.card_fin, Nat.card_fin]
+  have len : w.length ≤ x.length := by
+    rwa [List.length_map, Finset.length_toList, Finset.card_univ, ← Nat.card_eq_fintype_card]
   have bound := length_bitEncode_list_le (l := w) (m := 11 * x.length + 5) (by
     intro e he
     obtain ⟨v, _, rfl⟩ := List.mem_map.mp he
@@ -542,7 +551,8 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
       BinaryNatEncoding.length_bitEncode]
     omega)
   refine (bound.trans (Nat.mul_le_mul_right _ len)).trans ?_
-  nlinarith
+  ring_nf
+  omega
 
 /-! ### Polynomial-time checks on records -/
 
@@ -575,6 +585,8 @@ public theorem nurikabe_mem_NP :
     exact ⟨ha.1, ha.2.sound (fun _ => rfl)⟩
   · rintro i ⟨hw, p, hs⟩
     obtain ⟨w, ha, hl⟩ := complete (bitDecode_bitEncode i) hw hs
-    exact ⟨w, decide_eq_true ha, by simpa using hl⟩
+    exact ⟨w, decide_eq_true ha, by simpa only [Polynomial.eval_mul,
+      Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X,
+      Polynomial.eval_one] using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Nurikabe

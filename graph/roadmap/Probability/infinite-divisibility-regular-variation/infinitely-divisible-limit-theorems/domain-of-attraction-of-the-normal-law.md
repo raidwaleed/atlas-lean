@@ -1,6 +1,6 @@
 # Characterization of the domain of attraction of the normal law
 
-A nondegenerate random variable lies in the domain of attraction of the normal law exactly when its truncated second moment is slowly varying; then its mean exists, and centring by it gives explicit norming constants.
+A nondegenerate random variable lies in the domain of attraction of the normal law exactly when its truncated second moment is slowly varying at infinity; then its mean exists, and centring by it gives explicit norming constants.
 
 **Theorem (Lévy, Feller, Khintchine).** Let $X,X_1,X_2,\dots$ be independent identically distributed real random variables whose law is not a point mass, with partial sums $S_n$, and let $U(x)=E[X^2\mathbf 1\{|X|\le x\}]$ for $x>0$. The following are equivalent:
 
@@ -18,7 +18,7 @@ If $EX^2<\infty$, then $a_n=\sqrt{n\operatorname{Var}X}$ works.
 
 ## Expansion
 
-The equivalence of 2 and 3 is a Karamata-type lemma relating a truncated moment to the tail through integration by parts. Condition 3 implies $P(|X|>x)=o(x^{-2}U(x))$ with $U$ slowly varying, hence $E|X|<\infty$; both conditions are invariant under replacing $X$ by $X-EX$, so one may assume $EX=0$. For 1 implies 3, apply the Gnedenko-Kolmogorov criterion with zero Lévy measure: $nP(|X|>\varepsilon a_n)\to0$ and $nU(\varepsilon a_n)/a_n^2\to1$. Conversely, choose $a_n$ with $n\tilde U(a_n)/a_n^2\to1$ (possible since $\tilde U$ is slowly varying) and verify the conditions of the criterion; the truncated means are $o(a_n/n)$ by condition 3. Pages needed: the truncated-moment versus tail lemma and the zero-Lévy-measure case of the general criterion.
+The equivalence of 2 and 3 is a Karamata-type lemma relating a truncated moment to the tail through integration by parts. Condition 3 implies $P(|X|>x)=o(x^{-2}U(x))$ with $U$ slowly varying, hence $E|X|<\infty$; both conditions are invariant under replacing $X$ by $X-EX$, so for the converse one may assume $EX=0$. For 1 implies 3 the mean is not yet known to exist. If $0<EX^2<\infty$, then 3 holds, since $x^2P(|X|>x)\le E[X^2\mathbf 1\{|X|>x\}]\to0$ and $U(x)\to EX^2$. Let $EX^2=\infty$. Since neither the law of $X$ nor the limit is a point mass, $a_n\to\infty$ and $a_{n+1}/a_n\to1$. The Gnedenko-Kolmogorov criterion with zero Lévy measure gives, for every $\varepsilon>0$, $nP(|X|>\varepsilon a_n)\to0$ and $n\bigl(U(\varepsilon a_n)-E[X\mathbf 1\{|X|\le\varepsilon a_n\}]^2\bigr)/a_n^2\to1$. The squared truncated mean is $o(U(\varepsilon a_n))$, because $U(x)\to\infty$: for fixed $M$ it is at most $\bigl(M+\sqrt{U(x)P(|X|>M)}\bigr)^2$ with $x=\varepsilon a_n\ge M$. So $nU(\varepsilon a_n)/a_n^2\to1$. With $\varepsilon=1$ this is 3 along $x=a_n$, and it extends to all $x\to\infty$ because $a_{n+1}/a_n\to1$. Conversely, with $EX=0$, choose $a_n$ with $n\tilde U(a_n)/a_n^2\to1$ (possible since $\tilde U$ is slowly varying) and verify the conditions of the criterion; the truncated means are $o(a_n/n)$ by condition 3. Pages needed: the truncated-moment versus tail lemma and the zero-Lévy-measure case of the general criterion.
 
 ## Depends on
 

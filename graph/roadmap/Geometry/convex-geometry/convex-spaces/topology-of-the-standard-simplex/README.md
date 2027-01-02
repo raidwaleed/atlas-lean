@@ -19,5 +19,5 @@ Openness can be tested by pulling a set back to each finite source simplex. This
 
 ## In Mathlib
 
-- [Boundedness of the weight vectors of a finite real simplex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean#L30 "Convexity.StdSimplex.isBounded_range_toFun_comp_weights")
-- [The continuity criterion for an unbundled affine function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/ConvexSpace/ModuleTopology.lean#L36 "Convexity.StdSimplex.continuous_of_isAffineMap")
+- [Boundedness of the weight vectors of a finite real simplex](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/ConvexSpace/CompactSpaceStdSimplex.lean#L33 "Convexity.StdSimplex.isBounded_range_toFun_comp_weights")
+- [The continuity criterion for an unbundled affine function](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/ConvexSpace/ModuleTopology.lean#L39 "Convexity.StdSimplex.continuous_of_isAffineMap")

@@ -4,14 +4,6 @@ Let $T$ be a finite nonempty task set with a strict partial order $\prec$, sched
 
 $$I\le (m-1)\sum_{i=1}^{k}p(u_i).$$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - R. L. Graham, “Bounds on Multiprocessing Timing Anomalies”, SIAM Journal on Applied Mathematics 17(2), March 1969 journal version, pp. 416–429, §3, proof of Theorem 1, p. 420, inequality (2).

@@ -1,8 +1,9 @@
 # Is Scheme Theoretically Dominant pullback fst fraction Ring
 
-Let `R` be a domain with fraction field `K` and `f : X ⟶ Spec R` a flat morphism. Then the
-projection `X ×_{Spec R} Spec K ⟶ X` from the generic fibre is scheme-theoretically dominant: its
-kernel ideal sheaf is zero, i.e. its scheme-theoretic image is all of `X`.
+Let `R` be a ring with fraction field `K` (so `R` is a domain) and `f : X ⟶ Spec R` a flat
+morphism. Then the projection `X ×_{Spec R} Spec K ⟶ X` from the generic fibre is
+scheme-theoretically dominant: its kernel ideal sheaf is zero, i.e. its scheme-theoretic image is
+all of `X`.
 
 This is the density step in the argument of B. Conrad, *Minimal models for elliptic curves*,
 Example 2.5, p. 2 ("`R`-flatness forces the `K`-fibers to be dense"), strengthened to

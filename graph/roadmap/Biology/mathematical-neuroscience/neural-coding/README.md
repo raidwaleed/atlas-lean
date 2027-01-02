@@ -5,9 +5,11 @@ The population spike-triggered average is a conditional mean. For the
 see the separate [consistency theorem for elliptical stimuli](../consistency-of-the-spike-triggered-average/tendsto-spike-triggered-average.md).
 
 - [The stimulus law given a spike in a linear–nonlinear model](ln-spike-conditioned-stimulus-law.md)
-- [Reflection symmetry of the stimulus given a spike](spike-conditioned-reflection.md)
+- [Filter-line reflection fixes the spike-conditioned law](filter-line-reflection-fixes-the-spike-conditioned-law.md)
+- [Orthogonal spike moment cancels under reflection](orthogonal-spike-moment-cancels-under-reflection.md)
 - [Filter recovery by the spike-triggered average under spherical symmetry](spherical-spike-triggered-average.md)
-- [Whitening and the spike-triggered average for elliptical stimuli](elliptical-spike-triggered-average.md)
+- [Whitening every invertible elliptical representation](whitening-every-invertible-elliptical-representation.md)
+- [Transport of spike-triggered averages through an elliptical whitening](transport-of-spike-triggered-averages-through-an-elliptical-whitening.md)
 - [Convergence rate of the spike-triggered average for Gaussian stimuli](paninski-consistency-and-convergence-rates-of-spike-triggered-average.md)
 - [Neural data analysis and model fitting](neural-data-analysis-and-model-fitting/README.md)
 - [Spike-train point processes](spike-train-point-processes/README.md)

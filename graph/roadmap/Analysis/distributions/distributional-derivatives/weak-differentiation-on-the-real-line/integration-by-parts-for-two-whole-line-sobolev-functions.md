@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, [*Applied Analysis*, ch. 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=20), World Scientific, 2001, §10.4, Proposition 10.20, (10.31), and its proof, pp. 263–264; Definition 10.17, p. 262, for the weak derivatives.
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, ch. 10, World Scientific, 2001, §10.4, Proposition 10.20, (10.31), and its proof, pp. 263–264; Definition 10.17, p. 262, for the weak derivatives.

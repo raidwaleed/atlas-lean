@@ -32,6 +32,10 @@ $$
 ## Depends on
 
 - [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
+- [Domains of the standard model of PCF](standard-model-domains.md)
+- [The standard interpretation of PCF with the parallel conditional](standard-interpretation.md)
+- [The operational preorder of PCF with the parallel conditional](operational-preorder.md)
+- [Operational equivalence of PCF with the parallel conditional](operational-equivalence.md)
 
 ## Proof depends on
 

@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Computability.Distributed.ChangRoberts
 public import Mathlib.Data.Nat.Log
+public import Mathlib.Data.Set.Finite.Basic
 import CSLibExt.Computability.Distributed.ChangRobertsMessageComplexity
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 import Mathlib.Algebra.Group.Action.Defs

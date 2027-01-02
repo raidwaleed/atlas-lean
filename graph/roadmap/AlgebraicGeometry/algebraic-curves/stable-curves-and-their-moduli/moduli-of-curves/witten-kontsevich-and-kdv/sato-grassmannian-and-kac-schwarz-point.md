@@ -4,9 +4,9 @@ In Sato's infinite-dimensional Grassmannian $\mathrm{Gr}$, the point $W_{\mathrm
 
 Let $\mathcal{H} = \mathbb{C}((z^{-1}))$ be the formal Laurent space with polarization $\mathcal{H}_+ = \mathbb{C}[z]$ and $\mathcal{H}_- = z^{-1}\mathbb{C}\llbracket z^{-1} \rrbracket$. Define the Kac–Schwarz operator
 
-$$A := \frac{1}{2z} \frac{d}{dz} - \frac{1}{4 z^2} + z$$
+$$A := -\frac{1}{z} \frac{d}{dz} + \frac{1}{2 z^2} + z$$
 
-(satisfying $[z^2, A] = -1$). Consider the basis $\{\Phi_m(z)\}_{m \ge 0}$ appearing in the determinantal expansion of Kontsevich's matrix integral $Z_K(\Lambda)$, normalized so that $\Phi_m(z) = z^m(1 + O(z^{-3}))$ and $\Phi_0(z)$ is the normalized asymptotic expansion of $\sqrt{\frac{z}{\pi}} e^{\frac{2}{3}z^3} \operatorname{Ai}(z^2)$ as $z \to \infty$. Then:
+(satisfying $[z^2, A] = 2$). Consider the basis $\{\Phi_m(z)\}_{m \ge 0}$ appearing in the determinantal expansion of Kontsevich's matrix integral $Z_K(\Lambda)$, normalized so that $\Phi_m(z) = z^m(1 + O(z^{-3}))$ and $\Phi_0(z)$ is the normalized asymptotic expansion of $2^{1/3}\sqrt{2\pi z}\, e^{z^3/3} \operatorname{Ai}(2^{-2/3}z^2)$ as $z \to \infty$. Then:
 
 1. the subspace $W_{\mathrm{Airy}} := \operatorname{span}_{\mathbb{C}}\{\Phi_0(z), \Phi_1(z), \dots\} \subset \mathcal{H}$ lies in the big cell of the Sato Grassmannian and is uniquely determined by the two invariance conditions
 

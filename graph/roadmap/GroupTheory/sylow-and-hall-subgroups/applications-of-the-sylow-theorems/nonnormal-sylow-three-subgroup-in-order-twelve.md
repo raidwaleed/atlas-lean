@@ -16,6 +16,9 @@ Let $G$ be a group of order $12$, and let $P$ be a [Sylow $3$-subgroup](../sylow
 - [The kernel of the action on cosets is the normal core](../../permutation-groups/group-actions/kernel-of-action-on-cosets-is-normal-core.md)
 - [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md)
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../permutation-groups/symmetric-groups/order-of-alternating-group.md)
+- [A unique Sylow p-subgroup is normal](../sylow-theorems/a-unique-sylow-subgroup-is-normal.md)
+- [A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
+- [Sign of a permutation of a finite set](../../permutation-groups/symmetric-groups/sign-of-a-permutation/sign-of-a-permutation.md)
 
 ## Expansion
 

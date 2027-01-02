@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Data.List.Perm.Basic
 import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Ring.Nat
 import Mathlib.Data.List.Chain
 import Mathlib.Data.List.Nodup
 
@@ -102,47 +101,17 @@ private lemma canon_count_inverse (S : List (ℕ × ℕ)) (hN : (S.map Prod.fst)
     have hDnil : D = [] := List.sublist_nil.mp (by simpa [expandSym] using hD)
     simp [canonSym, hDnil]
   | cons q S' ih =>
-    have hN' : (S'.map Prod.fst).Nodup := (List.nodup_cons.mp hN).2
-    have hqnotin : q.1 ∉ S'.map Prod.fst := (List.nodup_cons.mp hN).1
-    have hflat : expandSym (q :: S') =
-        List.replicate q.2 q.1 ++ expandSym S' := by
-      simp [expandSym]
-    rw [hflat] at hD
+    obtain ⟨hq, hN'⟩ := List.nodup_cons.mp hN
     obtain ⟨D₁, D₂, rfl, h₁, h₂⟩ := List.sublist_append_iff.mp hD
-    have hD₁ : D₁ = List.replicate D₁.length q.1 := by
-      apply List.eq_replicate_of_mem
-      intro b hb
-      exact (List.mem_replicate.mp (h₁.subset hb)).2
-    have hD₂ : canonSym S' D₂.count = D₂ := ih hN' _ h₂
-    have hE'no : q.1 ∉ expandSym S' :=
-      fun hmem => hqnotin (mem_map_fst_of_mem_flatMap_replicate S' Prod.snd q.1 hmem)
-    have hD₂count0 : D₂.count q.1 = 0 :=
-      List.count_eq_zero_of_not_mem (fun hmem => hE'no (h₂.subset hmem))
-    have hcount1 : (D₁ ++ D₂).count q.1 = D₁.length := by
-      have e : D₁.count q.1 = D₁.length := by
-        conv_lhs => rw [hD₁]
-        rw [List.count_replicate_self]
-      rw [List.count_append, hD₂count0, add_zero, e]
-    have hRep : List.replicate ((D₁ ++ D₂).count q.1) q.1 = D₁ := by
-      rw [hcount1]; exact hD₁.symm
-    have hR' : canonSym S' (D₁ ++ D₂).count = canonSym S' D₂.count := by
-      change (S'.flatMap fun p => List.replicate ((D₁ ++ D₂).count p.1) p.1) =
-        (S'.flatMap fun p => List.replicate (D₂.count p.1) p.1)
-      apply List.flatMap_congr
-      intro p hpS'
-      have hne : p.1 ≠ q.1 := fun heq => hqnotin (heq ▸ List.mem_map_of_mem hpS')
-      have h0 : D₁.count p.1 = 0 := by
-        have hneg : ¬((q.1 == p.1) = true) :=
-          fun hc => hne (beq_iff_eq.mp hc).symm
-        rw [hD₁, List.count_replicate]
-        simp [hneg]
-      have hcc : (D₁ ++ D₂).count p.1 = D₂.count p.1 := by
-        rw [List.count_append, h0, zero_add]
-      rw [hcc]
-    change canonSym (q :: S') (D₁ ++ D₂).count = D₁ ++ D₂
-    have e1 : canonSym (q :: S') (D₁ ++ D₂).count =
-        List.replicate ((D₁ ++ D₂).count q.1) q.1 ++ canonSym S' (D₁ ++ D₂).count := rfl
-    rw [e1, hRep, hR', hD₂]
+    obtain ⟨n, -, rfl⟩ := List.sublist_replicate_iff.mp h₁
+    have hD₂ : D₂.count q.1 = 0 := List.count_eq_zero_of_not_mem fun hmem =>
+      hq (mem_map_fst_of_mem_flatMap_replicate S' Prod.snd q.1 (h₂.subset hmem))
+    have hS' : canonSym S' (List.replicate n q.1 ++ D₂).count = canonSym S' D₂.count := by
+      refine List.flatMap_congr fun p hp => ?_
+      have hne : q.1 ≠ p.1 := fun heq => hq (heq ▸ List.mem_map_of_mem hp)
+      simp [List.count_replicate, hne]
+    have hn : (List.replicate n q.1 ++ D₂).count q.1 = n := by simp [hD₂]
+    exact congrArg₂ (· ++ ·) (congrArg (List.replicate · q.1) hn) (hS'.trans (ih hN' D₂ h₂))
 
 /-- Counts of the canonical realization vanish off the support. -/
 private lemma count_canon_support (S : List (ℕ × ℕ)) (c : ℕ → ℕ) (a : ℕ)
@@ -227,131 +196,22 @@ private lemma transfer_perfect (S T : List (ℕ × ℕ)) (hNS : (S.map Prod.fst)
   have hRperm : (canonSym S c).Perm (canonSym T c) := hperm.flatMap_right _
   simp only [hEperm.count_eq, (hperm.map Prod.fst).mem_iff, hRperm.sum_eq]
 
-/-- A repeated part size with a nonempty middle yields two distinct sublist witnesses. -/
-private lemma dup_runs_witnesses (L₁ : List (ℕ × ℕ)) (x z : ℕ × ℕ) (L' : List (ℕ × ℕ))
-    (y : ℕ × ℕ) (R : List (ℕ × ℕ))
-    (hpos : ∀ p ∈ ([x] ++ z :: L' ++ [y]), 0 < p.1 ∧ 0 < p.2)
-    (hxy : x.1 = y.1) (hxz : x.1 ≠ z.1) :
-    ∃ (m : ℕ) (D₁ D₂ : List ℕ), 0 < m ∧
-      m < (expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R)).sum ∧ D₁ ≠ D₂ ∧
-      D₁.Sublist (expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R)) ∧
-      D₂.Sublist (expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R)) ∧
-      D₁.sum = m ∧ D₂.sum = m := by
-  have hBx1 : 0 < x.1 := (hpos x (by simp)).1
-  have hBz2 : 0 < z.2 := (hpos z (by simp)).2
-  have hBx2 : 0 < x.2 := (hpos x (by simp)).2
-  have hBy1 : 0 < y.1 := (hpos y (by simp)).1
-  have hBy2 : 0 < y.2 := (hpos y (by simp)).2
-  have hBcons : expandSym (z :: L') =
-      z.1 :: (List.replicate (z.2 - 1) z.1 ++ expandSym L') := by
-    have hz2 : z.2 = (z.2 - 1) + 1 := by omega
-    have e2 : (List.replicate z.2 z.1 ++ expandSym L') =
-        z.1 :: (List.replicate (z.2 - 1) z.1 ++ expandSym L') := by
-      nth_rewrite 1 [hz2]
-      rw [List.replicate_succ, List.cons_append]
-    exact e2
-  refine ⟨x.1 + (expandSym (z :: L')).sum, [x.1] ++ expandSym (z :: L'),
-    expandSym (z :: L') ++ [x.1], ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · omega
-  · -- m < total sum
-    have hE : expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R) =
-        expandSym L₁ ++
-          ((List.replicate x.2 x.1 ++ expandSym (z :: L')) ++
-            (List.replicate y.2 y.1 ++ expandSym R)) := by
-      simp [expandSym, List.flatMap_append, List.append_assoc]
-    have hEsum : (expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R)).sum =
-        (expandSym L₁).sum +
-          ((x.2 * x.1 + (expandSym (z :: L')).sum) +
-            (y.2 * y.1 + (expandSym R).sum)) := by
-      rw [hE]
-      simp only [List.sum_append, List.sum_replicate, Nat.nsmul_eq_mul,
-        List.append_assoc, add_assoc]
-    rw [hEsum]
-    obtain ⟨u, hu⟩ : ∃ u, x.2 = u + 1 := ⟨x.2 - 1, by omega⟩
-    obtain ⟨v, hv⟩ : ∃ v, y.2 = v + 1 := ⟨y.2 - 1, by omega⟩
-    have hX : x.1 ≤ x.2 * x.1 := by
-      rw [hu, add_mul, one_mul]
-      omega
-    have hY : 1 ≤ y.2 * y.1 := by
-      rw [hv, add_mul, one_mul]
-      have h1 : 0 ≤ v * y.1 := Nat.zero_le _
-      omega
-    omega
-  · -- D₁ ≠ D₂
-    intro hcon
-    rw [hBcons] at hcon
-    simp only [List.cons_append] at hcon
-    exact hxz (List.cons_eq_cons.mp hcon).1
-  · -- D₁ sublist
-    have hE : expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R) =
-        (expandSym L₁ ++ List.replicate x.2 x.1) ++
-          (expandSym (z :: L') ++
-            (List.replicate y.2 y.1 ++ expandSym R)) := by
-      simp [expandSym, List.flatMap_append, List.append_assoc]
-    have h1 : [x.1].Sublist (List.replicate x.2 x.1) := by
-      change (List.replicate 1 x.1).Sublist _
-      exact (List.replicate_sublist_replicate _).mpr hBx2
-    rw [hE]
-    exact List.Sublist.append
-      (h1.trans (List.sublist_append_right _ _))
-      (List.sublist_append_left _ _)
-  · -- D₂ sublist
-    have hE : expandSym (L₁ ++ [x] ++ z :: L' ++ [y] ++ R) =
-        (expandSym L₁ ++ (List.replicate x.2 x.1 ++ expandSym (z :: L'))) ++
-          (List.replicate y.2 y.1 ++ expandSym R) := by
-      simp [expandSym, List.flatMap_append, List.append_assoc]
-    have h1y : [y.1].Sublist (List.replicate y.2 y.1) := by
-      change (List.replicate 1 y.1).Sublist _
-      exact (List.replicate_sublist_replicate _).mpr hBy2
-    rw [hE]
-    refine List.Sublist.append ?_ ?_
-    · exact (List.sublist_append_right _ _).trans (List.sublist_append_right _ _)
-    · have e : [x.1] = [y.1] := by rw [hxy]
-      rw [e]
-      exact h1y.trans (List.sublist_append_left _ _)
-  · -- sums
-    simp
-  · simp [add_comm]
-
-/-- Either first components are distinct, or a repeated value with middle occurs. -/
-private lemma nodup_or_dup_pattern (C : List (ℕ × ℕ))
-    (hCadj : (C.map Prod.fst).IsChain (· ≠ ·)) :
-    (C.map Prod.fst).Nodup ∨
-    ∃ L₁ x z L' y R, C = L₁ ++ [x] ++ z :: L' ++ [y] ++ R ∧
-      x.1 = y.1 ∧ x.1 ≠ z.1 := by
-  induction C with
+/-- A list whose adjacent entries are distinct either has no repeated entry or has a sublist
+`[a, b, a]` with `a ≠ b`. -/
+private lemma nodup_or_dup_pattern (L : List ℕ) (hL : L.IsChain (· ≠ ·)) :
+    L.Nodup ∨ ∃ a b, a ≠ b ∧ [a, b, a].Sublist L := by
+  induction L with
   | nil => exact Or.inl List.nodup_nil
-  | cons x C' ih =>
-    by_cases hxmem : x.1 ∈ C'.map Prod.fst
-    · obtain ⟨y, hyC', hyx⟩ := List.mem_map.mp hxmem
-      obtain ⟨L, R, hLR⟩ := List.append_of_mem hyC'
-      cases L with
-      | nil =>
-        exfalso
-        have hmap : (x :: C').map Prod.fst = x.1 :: y.1 :: (R.map Prod.fst) := by
-          rw [hLR]; simp
-        rw [hmap] at hCadj
-        have h2 := (List.isChain_cons_cons.mp hCadj).1
-        rw [hyx] at h2
-        exact h2 rfl
-      | cons z L' =>
-        refine Or.inr ⟨[], x, z, L', y, R, ?_, ?_, ?_⟩
-        · simp [hLR]
-        · exact hyx.symm
-        · have hmap : (x :: C').map Prod.fst =
-              x.1 :: z.1 :: ((L'.map Prod.fst) ++ y.1 :: R.map Prod.fst) := by
-            rw [hLR]; simp [List.map_append]
-          rw [hmap] at hCadj
-          exact (List.isChain_cons_cons.mp hCadj).1
-    · have hCadj' : (C'.map Prod.fst).IsChain (· ≠ ·) := by
-        have ht := hCadj.tail
-        simpa using ht
-      cases ih hCadj' with
-      | inl hN => exact Or.inl (List.nodup_cons.mpr ⟨hxmem, hN⟩)
-      | inr h =>
-        obtain ⟨L₁, xx, z, L', y, R, hC, hxy, hxz⟩ := h
-        refine Or.inr ⟨x :: L₁, xx, z, L', y, R, ?_, hxy, hxz⟩
-        simp [hC]
+  | cons a L ih =>
+    by_cases ha : a ∈ L
+    · cases L with
+      | nil => simp at ha
+      | cons b L =>
+        have hab : a ≠ b := (List.isChain_cons_cons.mp hL).1
+        have haL : a ∈ L := List.mem_of_ne_of_mem hab ha
+        exact Or.inr ⟨a, b, hab, ((List.singleton_sublist.mpr haL).cons_cons b).cons_cons a⟩
+    · exact (ih hL.tail).imp (fun hN => List.nodup_cons.mpr ⟨ha, hN⟩)
+        fun ⟨x, y, hxy, h⟩ => ⟨x, y, hxy, h.cons a⟩
 
 /-- A perfect expansion has globally distinct first components. -/
 private lemma perfect_imp_nodup (C : List (ℕ × ℕ))
@@ -360,19 +220,22 @@ private lemma perfect_imp_nodup (C : List (ℕ × ℕ))
     (hperf : ∀ m : ℕ, 0 < m → m < (expandSym C).sum →
       ∃! D : List ℕ, D.Sublist (expandSym C) ∧ D.sum = m) :
     (C.map Prod.fst).Nodup := by
-  by_contra hN
-  obtain ⟨L₁, x, z, L', y, R, hC, hxy, hxz⟩ :=
-    (nodup_or_dup_pattern C hCadj).resolve_left hN
-  have hpos : ∀ p ∈ ([x] ++ z :: L' ++ [y]), 0 < p.1 ∧ 0 < p.2 := by
-    intro p hp
-    apply hCpos
-    rw [hC]
-    simp only [List.mem_append, List.mem_cons] at hp ⊢
-    tauto
-  obtain ⟨m, D₁, D₂, hm0, hmn, hne, hs1, hs2, he1, he2⟩ :=
-    dup_runs_witnesses L₁ x z L' y R hpos hxy hxz
-  rw [← hC] at hmn hs1 hs2
-  exact hne (ExistsUnique.unique (hperf m hm0 hmn) ⟨hs1, he1⟩ ⟨hs2, he2⟩)
+  refine (nodup_or_dup_pattern _ hCadj).resolve_right ?_
+  rintro ⟨a, b, hab, h⟩
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp (h.subset List.mem_cons_self)
+  have hpos := (hCpos p hp).1
+  -- One copy of each run value gives a sublist of the expansion.
+  have hE : [p.1, b, p.1].Sublist (expandSym C) := h.trans <| by
+    rw [List.map_eq_flatMap]
+    exact canon_sublist C (fun _ => 1) fun q hq => (hCpos q hq).2
+  obtain ⟨l, hl⟩ := hE.exists_perm_append
+  have hsum := hl.sum_eq
+  simp only [List.sum_append, List.sum_cons, List.sum_nil] at hsum
+  -- `[p.1, b]` and `[b, p.1]` are different sublists with the same sum.
+  have heq := (hperf (p.1 + b) (by omega) (by omega)).unique
+    ⟨.trans (List.sublist_append_left [p.1, b] [p.1]) hE, by simp⟩
+    ⟨.trans (List.sublist_cons_self p.1 [b, p.1]) hE, by simp [add_comm]⟩
+  exact hab (List.cons_eq_cons.mp heq).1
 
 /--
 **Perfect compositions are permuted perfect partitions.** Call a list $L$ of positive integers

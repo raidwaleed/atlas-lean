@@ -10,6 +10,8 @@ From the machine, effectively construct a class automaton whose accepted words a
 
 For the tree result, use the automata produced by this reduction: all their accepted words are nonempty because every trace ends with a separate end marker. Represent each nonempty word by a rooted path, with its positions ordered from root to leaf and with the same data equivalence relation. A regular word test lifts effectively to a regular tree test on paths: a bottom-up automaton stores the state transformation induced by the suffix below and including the current node, composes it with the transition for the next label when moving to its parent, and tests the result at the root. Apply this lifting to the synchronized input-output language of the transducer and to the marked class condition. Reject nonpaths in the transducer. This preserves nonemptiness.
 
+Bojańczyk and Lasota note that emptiness can be shown undecidable directly by encoding runs of two-counter machines in data words, since the class condition sees the whole relabeled word around each marked class; they do not write out that encoding. An alternative route uses the main theorem of Bojańczyk and Lasota, which translates every unary XPath query over data trees into a class automaton, restricted here to paths, combined with the undecidability of XPath satisfiability over data words (Benedikt, Fan and Geerts).
+
 ## Depends on
 
 - [Class automata on data words and trees](class-automata-on-data-words-and-trees.md)

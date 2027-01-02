@@ -1170,7 +1170,7 @@ theorem map_comp (g : B →ₐc[R] C) (f : A →ₐc[R] B) :
   apply BialgHom.ext; intro φ; apply CartierDual.ext; intro a; rfl
 
 noncomputable def congr (e : A ≃ₐc[R] B) : CartierDual R B ≃ₐc[R] CartierDual R A :=
-  BialgEquiv.ofBialgHom (map (e : A →ₐc[R] B)) (map (e.symm : B →ₐc[R] A))
+  BialgEquiv.ofBialgHom (map (BialgHomClass.toBialgHom e : A →ₐc[R] B)) (map (BialgHomClass.toBialgHom e.symm : B →ₐc[R] A))
     (by apply BialgHom.ext; intro φ; apply CartierDual.ext; intro a
         change φ (e.symm (e a)) = φ a
         rw [BialgEquiv.symm_apply_apply])
@@ -1179,7 +1179,7 @@ noncomputable def congr (e : A ≃ₐc[R] B) : CartierDual R B ≃ₐc[R] Cartie
         rw [BialgEquiv.apply_symm_apply])
 
 @[simp] theorem congr_apply (e : A ≃ₐc[R] B) (φ : CartierDual R B) (a : A) :
-    congr e φ a = φ (e a) := rfl
+    congr e φ a = φ (e a) := rfl.symm
 
 @[simp] theorem congr_symm_apply (e : A ≃ₐc[R] B) (φ : CartierDual R A) (b : B) :
     (congr e).symm φ b = φ (e.symm b) := rfl

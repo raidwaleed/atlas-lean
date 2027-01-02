@@ -1,4 +1,4 @@
-# Acceptance of every word with probability one half is undecidable for uniform resolvers
+# Acceptance of every word with probability at least one half is undecidable for uniform resolvers
 
 There is no algorithm that decides, given a binary nondeterministic finite automaton $\mathcal A$, whether the probabilistic automaton of its [uniform resolver](memoryless-stochastic-resolvers.md) accepts every word with probability at least $\frac12$. This holds already if only automata are given for which every word is accepted with positive probability.
 

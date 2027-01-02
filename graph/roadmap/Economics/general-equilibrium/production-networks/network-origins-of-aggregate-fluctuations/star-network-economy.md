@@ -18,15 +18,6 @@ $$v = \frac{\alpha}{n}\Bigl(\mathbf 1 + \frac{1-\alpha}{\alpha}\, n e_1\Bigr) = 
 
 ∎
 
-## Depends on
-
-- [Cobb–Douglas input–output economy](cobb-douglas-input-output-economy.md)
-- [Influence vector](influence-vector.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Acemoglu, V. M. Carvalho, A. Ozdaglar and A. Tahbaz-Salehi, "The network origins of aggregate fluctuations", *Econometrica* 80(5):1977–2016, 2012, <https://doi.org/10.3982/ECTA9623>: Example 1 and its continuations (Figure 2), pp. 1980–1981, 1988 and 1990–1991.

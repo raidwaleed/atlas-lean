@@ -2,6 +2,9 @@
 
 Kähler classes, the Kähler cone and its numerical characterization by currents and analytic cycles, the K3 lattice, hyperkähler complex structures, the Beauville–Bogomolov–Fujiki form and periods of hyperkähler manifolds; Hodge decomposition on Kähler manifolds stays in the parent.
 
+Mathematics Subject Classification (MSC2020): 14J42.
+
+- [Hyperkähler manifolds, the Fujiki relation and Lagrangian fibrations: core results](hyperkahler-manifolds-the-fujiki-core-results.md)
 - [Currents on compact complex manifolds and Kähler currents in big nef classes](analytic-currents/README.md)
 - [Numerical characterization of the Kähler cone by analytic cycles](analytic-cycle-pairings/README.md)
 - [Beauville–Bogomolov–Fujiki form of a hyperkähler manifold](beauville-bogomolov-forms/README.md)

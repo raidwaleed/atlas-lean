@@ -10,14 +10,24 @@ For a Zeno execution with elapsed time $Z < T$ the first statement holds too, bu
 
 - [Hybrid automata and their executions](hybrid-automata-and-their-executions.md), for finite executions
 - [Infinite and Zeno executions of a hybrid automaton](infinite-and-zeno-executions.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md): sum the durations over the indices of the dwells.
+- [Closed order intervals](../../../../Order/intervals-and-graded-orders/intervals-as-sets/closed-order-intervals/closed-order-intervals.md)
 
 ## Proof depends on
 
-- [An execution is not Zeno exactly if it jumps finitely often in bounded time](finitely-many-jumps-in-bounded-time.md)
+- [A finite execution to each occupied state](a-finite-execution-to-each-occupied-state.md): apply the finite-execution hypothesis separately to each state occupied at $t\le T$.
+- [An execution is not Zeno exactly if it jumps finitely often in bounded time](finitely-many-jumps-in-bounded-time.md): use the implication from condition 2 to condition 3 and the conclusion under a positive dwell time.
+- [Sum over the empty range](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-zero.md): the empty block prefix has duration zero.
+- [Last term of a sum over a range](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-range-succ.md): each dwell ends at a partial sum of the durations.
+- [The supremum of initial partial sums](../../../../Topology/infinite-sums/extended-nonnegative-series-as-suprema-of-partia/the-supremum-of-initial-partial-sums.md): the elapsed time $Z$ is the supremum of these partial sums.
+- [Least upper bound of a subset](../../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md): every dwell endpoint is at most $Z$.
 
 ## Expansion
 
-A good expansion shows that a time step can be cut at any time of its duration, and that every state occupied by an infinite execution is therefore the end of a finite execution.
+Formalize the finite prefix with its elapsed duration, not only its
+endpoint. For a Zeno execution exclude occupation strictly after $Z$;
+the safety argument at $Z$ itself applies whenever a block witnesses
+occupation there.
 
 ## Sources
 

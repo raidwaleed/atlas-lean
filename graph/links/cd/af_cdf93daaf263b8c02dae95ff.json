@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/microbiology/bacterial-growth-and-continuous-culture/microbial-growth/gompertz-asymptotes-and-shape-parameters.md"}], "id": "af_cdf93daaf263b8c02dae95ff", "object": [{"location": {"declaration": "Domains.Biology.Dynamics.GompertzGrowthCurve.gompertzCurve_spec"}}]}

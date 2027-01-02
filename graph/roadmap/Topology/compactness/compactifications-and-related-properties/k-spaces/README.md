@@ -5,3 +5,5 @@ Spaces whose topology is determined by their compact subsets, the natural settin
 Mathematics Subject Classification (MSC2020): 54D50.
 
 - [Compactly generated spaces: core results](core-results.md)
+- [Hausdorff k-spaces and quotients of sums of compact Hausdorff spaces](hausdorff-k-spaces-and-quotients-of-sums.md)
+- [Finite products of $k_\omega$-spaces](finite-products-of-k-omega-spaces.md)

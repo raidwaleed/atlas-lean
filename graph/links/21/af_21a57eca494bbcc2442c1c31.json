@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/matchings-and-flows/network-flows/minimal-t-joins-as-edge-disjoint-paths.md"}], "id": "af_21a57eca494bbcc2442c1c31", "object": [{"location": {"declaration": "MathlibExt.Combinatorics.Optimization.TJoin.minimal_tJoin_path_partition"}}]}

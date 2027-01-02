@@ -21,7 +21,9 @@ $$
 
 The formula gives nonnegative coefficients, and setting $u=0$ in the expansion gives their sum as $1$, since $q_s(0)=1$ for every $s$.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over the real numbers, for the dilation and expansion.
 

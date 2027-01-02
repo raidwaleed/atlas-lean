@@ -28,7 +28,7 @@ follow Erickson (Chapter 6, Exercises 4 and 5).
 - [Tarjan's biconnectivity algorithm](biconnectivity-algorithm.md)
 - [The biconnectivity algorithm runs in linear time and space](biconnectivity-algorithm-linear-time.md)
 - [Every bridge of a connected graph is an edge of every spanning tree](every-bridge-is-in-every-spanning-tree.md)
-- [A tree edge is a bridge iff it is the only edge leaving its subtree](tree-edge-is-bridge-iff-only-edge-leaving-subtree.md)
+- [Bridge criterion for edges of a rooted spanning tree](tree-edge-is-bridge-iff-only-edge-leaving-subtree.md)
 - [The LOWPT test for a nonroot articulation point](nonroot-articulation-point-iff-lowpt.md)
 - [A tree edge is a bridge iff the child's LOWPT exceeds the parent's number](bridge-iff-lowpt-above-parent.md)
 - [Biconnected components as classes of edges](biconnected-edge-classes.md)

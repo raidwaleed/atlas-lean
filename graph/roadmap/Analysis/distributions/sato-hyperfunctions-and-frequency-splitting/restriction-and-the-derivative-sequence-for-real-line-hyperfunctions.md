@@ -14,6 +14,8 @@ $$
 
 using $U$ on the left and $V$ on the right, is complex linear and independent of $U$ under the canonical neighborhood identifications. These maps make $\mathcal B$ a presheaf: $\rho_{I,I}$ is the identity and $\rho_{J,K}\circ\rho_{I,J}=\rho_{I,K}$ for open $K\subseteq J\subseteq I$.
 
+The map is well defined for two reasons. First, $I=U\cap\mathbb R$ is closed in $U$ and $I\setminus J$ is closed in $I$. So $I\setminus J$ is closed in $U$, and $V$ is open. Second, $V\subseteq U$, so every function holomorphic on $U$ restricts to one on $V$. If two representatives on $U\setminus I=V\setminus J$ differ by a function that extends holomorphically to $U$, this difference therefore also extends to $V$, and both represent the same class in $\mathcal B(J)$.
+
 Let $\mathrm{LC}(I)$ be the complex vector space of locally constant functions $c:I\to\mathbb C$. The class $\iota_I(c)$ is represented on the neighborhood $\{z:\operatorname{Re}z\in I\}$, away from the real axis, by
 
 $$

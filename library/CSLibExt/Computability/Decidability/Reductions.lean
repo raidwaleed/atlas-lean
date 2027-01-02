@@ -113,15 +113,10 @@ theorem manyOneReducible_accepts_halts : ManyOneReducible Accepts Halts := by
   refine ⟨fun p ↦ (Code.comp z p.1, p.2), ?_, fun p ↦ ?_⟩
   · exact (Primrec.pair (Code.primrec₂_comp.comp (Primrec.const z) Primrec.fst)
       Primrec.snd).to_comp
-  · simp only [Accepts, Halts, eval_comp, hz, Part.bind_dom]
-    constructor
-    · intro h
-      exact ⟨Part.dom_iff_mem.mpr ⟨0, h⟩, by rw [Part.get_eq_of_mem h]; simp⟩
-    · rintro ⟨hd, hz0⟩
-      have h0 : (p.1.eval p.2).get hd = 0 := by
-        by_contra hne
-        simp [hne] at hz0
-      exact h0 ▸ Part.get_mem hd
+  · simp only [Accepts, Halts, eval_comp, hz, Part.dom_iff_mem, Part.mem_bind_iff]
+    refine ⟨fun h ↦ ⟨0, 0, h, by simp⟩, fun ⟨y, a, ha, hy⟩ ↦ ?_⟩
+    split_ifs at hy with h0
+    exacts [h0 ▸ ha, absurd hy (Part.notMem_none y)]
 
 /-- **Halting reduces to acceptance.** Say a partial recursive code $c$ accepts a natural number
 $n$ when $c$ halts on input $n$ with output $0$. Halting many-one reduces to acceptance: there is
@@ -135,12 +130,8 @@ theorem manyOneReducible_halts_accepts : ManyOneReducible Halts Accepts := by
   · exact (Primrec.pair (Code.primrec₂_comp.comp (Primrec.const _) Primrec.fst)
       Primrec.snd).to_comp
   · simp only [Accepts, Halts, eval_comp]
-    constructor
-    · intro h
-      exact Part.mem_bind_iff.mpr ⟨_, Part.get_mem h, Part.mem_some 0⟩
-    · intro h
-      obtain ⟨x, hx, -⟩ := Part.mem_bind_iff.mp h
-      exact Part.dom_iff_mem.mpr ⟨x, hx⟩
+    refine Part.dom_iff_mem.trans (Part.mem_bind_iff.trans ?_).symm
+    simp
 
 /-- **Halting is undecidable.** No multi-stack Turing machine decides, for pairs $(c, n)$ of a
 partial recursive code and a natural number, whether $c$ halts on $n$. -/
@@ -192,23 +183,15 @@ theorem not_isRegular_unaryLang_squares :
     exact ⟨N, by simp⟩
   obtain ⟨a, b, c, hxabc, hab, hb, hpump⟩ :=
     M.pumping_lemma hx (by simp only [List.length_replicate]; exact Nat.le_mul_self N)
-  have hlen : a.length + b.length + c.length = N * N := by
-    have := congrArg List.length hxabc
-    simp only [List.length_replicate, List.length_append] at this
-    omega
+  have hlen := congrArg List.length hxabc
   have hmem : a ++ (b ++ b) ++ c ∈ M.accepts := by
-    apply hpump
-    refine Language.mem_mul.mpr ⟨a ++ (b ++ b), Language.mem_mul.mpr ⟨a, rfl, b ++ b, ?_, rfl⟩,
-      c, rfl, rfl⟩
-    refine Language.mem_kstar.mpr ⟨[b, b], by simp, fun y hy ↦ ?_⟩
-    rcases List.mem_pair.mp hy with rfl | rfl <;> exact Set.mem_singleton _
+    refine hpump (Language.append_mem_mul (Language.append_mem_mul rfl ?_) rfl)
+    simpa using Language.join_mem_kstar (l := {b}) (L := [b, b]) (by simp; rfl)
   rw [hM] at hmem
   obtain ⟨m, hm⟩ := hmem
-  simp only [List.length_append] at hm
+  simp only [List.length_replicate, List.length_append] at hlen hm
   have hb1 : 1 ≤ b.length := List.length_pos_iff.mpr hb
   -- `N² < N² + |b| ≤ N² + N < (N + 1)²`
-  have hlo : N * N < m * m := by omega
-  have hhi : m * m < (N + 1) * (N + 1) := by nlinarith
   have h1 : N < m := by nlinarith
   have h2 : m < N + 1 := by nlinarith
   omega
@@ -254,15 +237,9 @@ theorem exists_code_regularRedFun :
 theorem dom_regularRedFun (q : Code × ℕ) :
     {x | (regularRedFun q x).Dom} = {x | (∃ m, x = m * m) ∨ Halts q} := by
   ext x
-  simp only [Set.mem_ofPred_eq, regularRedFun, Halts]
-  have hsq : Nat.sqrt x * Nat.sqrt x = x ↔ ∃ m, x = m * m := by
-    rw [← Nat.exists_mul_self]
-    exact ⟨fun ⟨m, h⟩ ↦ ⟨m, h.symm⟩, fun ⟨m, h⟩ ↦ ⟨m, h.symm⟩⟩
-  by_cases h : Nat.sqrt x * Nat.sqrt x = x
-  · simp only [h, ↓reduceIte, Part.some_dom, true_iff]
-    exact Or.inl (hsq.mp h)
-  · simp only [h, ↓reduceIte, Part.map_Dom]
-    exact ⟨Or.inr, fun h' ↦ h'.resolve_left fun hm ↦ h (hsq.mpr hm)⟩
+  have hsq : Nat.sqrt x * Nat.sqrt x = x ↔ ∃ m, x = m * m :=
+    Nat.exists_mul_self x |>.symm.trans (by simp only [eq_comm])
+  by_cases h : Nat.sqrt x * Nat.sqrt x = x <;> simp [regularRedFun, Halts, h, ← hsq]
 
 /-- **Halting reduces to regularity of halting sets.** There is a computable map $f$ from pairs
 $(c, n)$ of a partial recursive code and a natural number to partial recursive codes such that for
@@ -281,12 +258,9 @@ theorem manyOneReducible_halts_regularDomain : ManyOneReducible Halts RegularDom
       ext x
       simp only [PFun.dom_eq, Set.mem_ofPred_eq, Code.eval_curry, hU]
       exact Part.dom_iff_mem.symm
-    simp only [RegularDomainCode, hdom]
     by_cases hq : Halts q
-    · simp only [hq, or_true, Set.ofPred_true, true_iff]
-      exact isRegular_unaryLang_univ
-    · simp only [hq, or_false, false_iff]
-      exact not_isRegular_unaryLang_squares
+    · simpa [RegularDomainCode, hdom, hq] using isRegular_unaryLang_univ
+    · simpa [RegularDomainCode, hdom, hq] using not_isRegular_unaryLang_squares
 
 /-- **Regularity of halting sets is undecidable.** For a partial recursive code $c$, let
 $\operatorname{dom}(c) \subseteq \mathbb{N}$ be the set of inputs on which $c$ halts. The

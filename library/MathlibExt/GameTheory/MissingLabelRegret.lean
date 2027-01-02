@@ -94,6 +94,11 @@ prediction vectors differ by a constant across rounds. Thus the collection of au
 identifies the prediction vector up to an additive constant over real vectors; the bounds on
 probabilities can determine that constant.
 
+The statement takes common outside losses $L,a,b$. The equivalence also holds when the two logs
+have different ones. For each log, with predictions $p$, and all completions $S,T$ with
+$|S|=|T|=k$, the regret at $S$ minus that at $T$ is $2(\sum_{i\in T}p_i-\sum_{i\in S}p_i)$. So the
+outside losses of each log cancel before the two logs are compared.
+
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 18.3.4, p. 317, defines regret.
 The identifiability of forecasts from audit contrasts is proved here. -/

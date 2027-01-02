@@ -1099,65 +1099,27 @@ private theorem nerveTuple_middle_face (n : ℕ) (t : Fin (n + 1) → G)
   apply (nerveTupleEquiv G n).injective
   rw [Equiv.apply_symm_apply]
   funext j
-  have hF : ((nerveTupleEquiv G (n + 1)).symm t) =
-      ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-        (fun l => MulOpposite.op (t l)) := rfl
-  rw [hF]
-  have hi : i = k.castSucc.succ := by
-    apply Fin.ext
-    change i.val = (k.castSucc.succ).val
-    rw [Fin.val_succ, Fin.val_castSucc, hk]
-  subst hi
-  have hle1 : ((k.castSucc.succ.succAbove ⟨j.val, by omega⟩).val ≤
-      (k.castSucc.succ.succAbove ⟨j.val + 1, by omega⟩).val) := by
-    have h : (⟨j.val, by omega⟩ : Fin (n + 1)) ≤ ⟨j.val + 1, by omega⟩ := by
-      simp
-    exact Fin.le_def.mp (Fin.succAbove_le_succAbove_iff.mpr h)
-  have hle2 : ((k.castSucc.succ.succAbove ⟨j.val + 1, by omega⟩).val ≤
-      n + 1) := by
-    have h := (k.castSucc.succ.succAbove ⟨j.val + 1, by omega⟩).isLt
-    omega
-  have hδmap : ((((nerveOppData G).δ (k.castSucc.succ))
-      (ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-        (fun l => MulOpposite.op (t l)))).map' j.val (j.val + 1)) =
-      ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-        (fun l => MulOpposite.op (t l))).map'
-        (k.castSucc.succ.succAbove ⟨j.val, by omega⟩).val
-        (k.castSucc.succ.succAbove ⟨j.val + 1, by omega⟩).val
-        hle1 hle2) := rfl
+  have hi : i = k.castSucc.succ := Fin.ext hk
+  subst i
+  have hle1 : (k.castSucc.succ.succAbove j.castSucc).val ≤
+      (k.castSucc.succ.succAbove j.succ).val :=
+    Fin.le_def.mp (Fin.succAbove_le_succAbove_iff.mpr (Nat.le_succ j.val))
+  have hle2 : (k.castSucc.succ.succAbove j.succ).val ≤ n + 1 := by omega
   change MulOpposite.unop
-      ((((nerveOppData G).δ (k.castSucc.succ))
-        (ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-          (fun l => MulOpposite.op (t l)))).map' j.val (j.val + 1)) =
-    tupleMulAt G n t k j
-  rw [hδmap]
-  clear hδmap
+      ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
+        (fun l => MulOpposite.op (t l))).map' (k.castSucc.succ.succAbove j.castSucc).val
+          (k.castSucc.succ.succAbove j.succ).val hle1 hle2) = tupleMulAt G n t k j
+  have below (s : Fin (n + 1)) (h : s.val ≤ k.val) :
+      (k.castSucc.succ.succAbove s).val = s.val := by
+    rw [Fin.succAbove_succ_of_le k.castSucc s (Fin.le_def.mpr h), Fin.val_castSucc]
+  have above (s : Fin (n + 1)) (h : k.val < s.val) :
+      (k.castSucc.succ.succAbove s).val = s.val + 1 := by
+    rw [Fin.succAbove_succ_of_lt k.castSucc s (Fin.lt_def.mpr h), Fin.val_succ]
+  -- Rewrite the endpoints in the bounds as well as in the dependent map'.
+  revert hle1 hle2
   by_cases hj1 : j.val < k.val
-  · have ha : k.castSucc.succ.succAbove (⟨j.val, by omega⟩ : Fin (n + 1)) =
-        Fin.castSucc (⟨j.val, by omega⟩ : Fin (n + 1)) := by
-      apply Fin.succAbove_succ_of_le
-      simp only [Fin.le_def, Fin.val_castSucc]
-      omega
-    have hb : k.castSucc.succ.succAbove (⟨j.val + 1, by omega⟩ : Fin (n + 1)) =
-        Fin.castSucc (⟨j.val + 1, by omega⟩ : Fin (n + 1)) := by
-      apply Fin.succAbove_succ_of_le
-      simp only [Fin.le_def, Fin.val_castSucc]
-      omega
-    revert hle1 hle2
-    generalize hS1v : ((k.castSucc.succ.succAbove ⟨j.val, by omega⟩).val) = s1
-    generalize hS2v : ((k.castSucc.succ.succAbove ⟨j.val + 1, by omega⟩).val) = s2
+  · rw [below j.castSucc hj1.le, below j.succ hj1]
     intro _ _
-    have e1 : s1 = j.val :=
-      hS1v.symm.trans ((congrArg Fin.val ha).trans (Fin.val_castSucc _))
-    subst e1
-    have e2 : s2 = j.val + 1 :=
-      hS2v.symm.trans ((congrArg Fin.val hb).trans (Fin.val_castSucc _))
-    subst e2
-    change MulOpposite.unop
-        ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-          (fun l => MulOpposite.op (t l))).map' j.val (j.val + 1) (by omega)
-          (by omega)) =
-      tupleMulAt G n t k j
     rw [ComposableArrows.mkOfObjOfMapSucc_map_succ _ _ j.val (by omega),
       MulOpposite.unop_op]
     simp only [tupleMulAt]
@@ -1166,31 +1128,8 @@ private theorem nerveTuple_middle_face (n : ℕ) (t : Fin (n + 1) → G)
   · by_cases hj2 : j.val = k.val
     · have hjk : k = j := Eq.symm (Fin.ext hj2)
       subst hjk
-      have ha : k.castSucc.succ.succAbove (⟨k.val, by omega⟩ : Fin (n + 1)) =
-          Fin.castSucc (⟨k.val, by omega⟩ : Fin (n + 1)) := by
-        apply Fin.succAbove_succ_of_le
-        simp only [Fin.le_def, Fin.val_castSucc]
-        omega
-      have hb : k.castSucc.succ.succAbove (⟨k.val + 1, by omega⟩ : Fin (n + 1)) =
-          Fin.succ (⟨k.val + 1, by omega⟩ : Fin (n + 1)) := by
-        apply Fin.succAbove_succ_of_lt
-        simp only [Fin.lt_def, Fin.val_castSucc]
-        omega
-      revert hle1 hle2
-      generalize hS1v : ((k.castSucc.succ.succAbove ⟨k.val, by omega⟩).val) = s1
-      generalize hS2v : ((k.castSucc.succ.succAbove ⟨k.val + 1, by omega⟩).val) = s2
+      rw [below k.castSucc (by simp), above k.succ (by simp)]
       intro _ _
-      have e1 : s1 = k.val :=
-        hS1v.symm.trans ((congrArg Fin.val ha).trans (Fin.val_castSucc _))
-      subst e1
-      have e2 : s2 = k.val + 1 + 1 :=
-        hS2v.symm.trans ((congrArg Fin.val hb).trans (Fin.val_succ _))
-      subst e2
-      change MulOpposite.unop
-          ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-            (fun l => MulOpposite.op (t l))).map' k.val (k.val + 1 + 1)
-            (by omega) (by omega)) =
-        tupleMulAt G n t k k
       rw [ComposableArrows.map'_comp _ k.val (k.val + 1) (k.val + 1 + 1)
         (by omega) (by omega) (by omega),
         ComposableArrows.mkOfObjOfMapSucc_map_succ _ _ k.val (by omega),
@@ -1199,32 +1138,9 @@ private theorem nerveTuple_middle_face (n : ℕ) (t : Fin (n + 1) → G)
       simp only [tupleMulAt]
       rw [Fin.contractNth_apply_of_eq _ _ _ _ rfl]
       rfl
-    · have ha : k.castSucc.succ.succAbove (⟨j.val, by omega⟩ : Fin (n + 1)) =
-          Fin.succ (⟨j.val, by omega⟩ : Fin (n + 1)) := by
-        apply Fin.succAbove_succ_of_lt
-        simp only [Fin.lt_def, Fin.val_castSucc]
-        omega
-      have hb : k.castSucc.succ.succAbove (⟨j.val + 1, by omega⟩ : Fin (n + 1)) =
-          Fin.succ (⟨j.val + 1, by omega⟩ : Fin (n + 1)) := by
-        apply Fin.succAbove_succ_of_lt
-        simp only [Fin.lt_def, Fin.val_castSucc]
-        omega
-      revert hle1 hle2
-      generalize hS1v : ((k.castSucc.succ.succAbove ⟨j.val, by omega⟩).val) = s1
-      generalize hS2v : ((k.castSucc.succ.succAbove ⟨j.val + 1, by omega⟩).val) = s2
+    · have hlt : k.val < j.val := by omega
+      rw [above j.castSucc hlt, above j.succ (Nat.lt_succ_of_le hlt.le)]
       intro _ _
-      have e1 : s1 = j.val + 1 :=
-        hS1v.symm.trans ((congrArg Fin.val ha).trans (Fin.val_succ _))
-      subst e1
-      have e2 : s2 = j.val + 1 + 1 :=
-        hS2v.symm.trans ((congrArg Fin.val hb).trans (Fin.val_succ _))
-      subst e2
-      change MulOpposite.unop
-          ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-            (fun l => MulOpposite.op (t l))).map' (j.val + 1) (j.val + 1 + 1)
-            (by omega) (by omega)) =
-        tupleMulAt G n t k j
-      have hlt : k.val < j.val := by omega
       rw [ComposableArrows.mkOfObjOfMapSucc_map_succ _ _ (j.val + 1) (by omega),
         MulOpposite.unop_op]
       simp only [tupleMulAt]
@@ -1245,129 +1161,42 @@ private theorem nerveTuple_degen (n : ℕ) (t : Fin n → G) (i : Fin (n + 1)) :
   apply (nerveTupleEquiv G (n + 1)).injective
   rw [Equiv.apply_symm_apply]
   funext j
-  have hF : ((nerveTupleEquiv G n).symm t) =
-      ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-        (fun l => MulOpposite.op (t l)) := rfl
-  rw [hF]
-  have hle1 : ((i.predAbove ⟨j.val, by omega⟩).val ≤
-      (i.predAbove ⟨j.val + 1, by omega⟩).val) := by
-    have h : (⟨j.val, by omega⟩ : Fin (n + 2)) ≤ ⟨j.val + 1, by omega⟩ := by
-      simp
-    exact Fin.le_def.mp ((Fin.predAbove_right_monotone i) h)
-  have hle2 : ((i.predAbove ⟨j.val + 1, by omega⟩).val ≤ n) := by
-    have h := (i.predAbove ⟨j.val + 1, by omega⟩).isLt
-    omega
-  have hσmap : ((((nerveOppData G).σ i)
-      (ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-        (fun l => MulOpposite.op (t l)))).map' j.val (j.val + 1)) =
-      ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-        (fun l => MulOpposite.op (t l))).map'
-        (i.predAbove ⟨j.val, by omega⟩).val
-        (i.predAbove ⟨j.val + 1, by omega⟩).val
-        hle1 hle2) := rfl
+  have hle1 : (i.predAbove j.castSucc).val ≤ (i.predAbove j.succ).val :=
+    Fin.le_def.mp (Fin.predAbove_right_monotone i (Nat.le_succ j.val))
+  have hle2 : (i.predAbove j.succ).val ≤ n := by omega
   change MulOpposite.unop
-      ((((nerveOppData G).σ i)
-        (ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-          (fun l => MulOpposite.op (t l)))).map' j.val (j.val + 1)) =
-    tupleInsAt G n t i j
-  rw [hσmap]
-  clear hσmap
+      ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
+        (fun l => MulOpposite.op (t l))).map' (i.predAbove j.castSucc).val
+          (i.predAbove j.succ).val hle1 hle2) = tupleInsAt G n t i j
+  have below (s : Fin (n + 2)) (h : s.val ≤ i.val) : (i.predAbove s).val = s.val := by
+    rw [Fin.predAbove_of_le_castSucc i s (Fin.le_def.mpr h), Fin.coe_castPred]
+  have above (s : Fin (n + 2)) (h : i.val < s.val) : (i.predAbove s).val = s.val - 1 := by
+    rw [Fin.predAbove_of_castSucc_lt i s (Fin.lt_def.mpr h), Fin.val_pred]
+  revert hle1 hle2
   by_cases hj1 : j.val < i.val
-  · have hside1 : (⟨j.val, by omega⟩ : Fin (n + 2)) ≤ i.castSucc := by
-      simp only [Fin.le_def, Fin.val_castSucc]
-      omega
-    have ha := Fin.predAbove_of_le_castSucc i _ hside1
-    have hside2 : (⟨j.val + 1, by omega⟩ : Fin (n + 2)) ≤ i.castSucc := by
-      simp only [Fin.le_def, Fin.val_castSucc]
-      omega
-    have hb := Fin.predAbove_of_le_castSucc i _ hside2
-    revert hle1 hle2
-    generalize hS1v : ((i.predAbove ⟨j.val, by omega⟩).val) = s1
-    generalize hS2v : ((i.predAbove ⟨j.val + 1, by omega⟩).val) = s2
+  · rw [below j.castSucc hj1.le, below j.succ hj1]
     intro _ _
-    have e1 : s1 = j.val :=
-      hS1v.symm.trans ((congrArg Fin.val ha).trans (Fin.coe_castPred _ _))
-    subst e1
-    have e2 : s2 = j.val + 1 :=
-      hS2v.symm.trans ((congrArg Fin.val hb).trans (Fin.coe_castPred _ _))
-    subst e2
-    change MulOpposite.unop
-        ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-          (fun l => MulOpposite.op (t l))).map' j.val (j.val + 1) (by omega)
-          (by omega)) =
-      tupleInsAt G n t i j
-    have hInsBelow : tupleInsAt G n t i j =
-        t ⟨j.val, by have := i.isLt; omega⟩ := by
-      simp only [tupleInsAt]
-      rw [Fin.insertNth_apply_below (Fin.lt_def.mpr hj1)]
-      simp
-      congr 1
     rw [ComposableArrows.mkOfObjOfMapSucc_map_succ _ _ j.val (by omega),
-      MulOpposite.unop_op, hInsBelow]
+      MulOpposite.unop_op, tupleInsAt, Fin.insertNth_apply_below (Fin.lt_def.mpr hj1)]
+    simp
+    congr 1
   · by_cases hj2 : j.val = i.val
     · have hji : i = j := Eq.symm (Fin.ext hj2)
       subst hji
-      have hside1 : (⟨i.val, by omega⟩ : Fin (n + 2)) ≤ i.castSucc := by
-        simp only [Fin.le_def, Fin.val_castSucc]
-        omega
-      have ha := Fin.predAbove_of_le_castSucc i _ hside1
-      have hside2 : i.castSucc < (⟨i.val + 1, by omega⟩ : Fin (n + 2)) := by
-        simp only [Fin.lt_def, Fin.val_castSucc]
-        omega
-      have hb := Fin.predAbove_of_castSucc_lt i _ hside2
-      revert hle1 hle2
-      generalize hS1v : ((i.predAbove ⟨i.val, by omega⟩).val) = s1
-      generalize hS2v : ((i.predAbove ⟨i.val + 1, by omega⟩).val) = s2
+      rw [below i.castSucc (by simp), above i.succ (by simp)]
       intro _ _
-      have e1 : s1 = i.val :=
-        hS1v.symm.trans ((congrArg Fin.val ha).trans (Fin.coe_castPred _ _))
-      subst e1
-      have e2 : s2 = i.val :=
-        hS2v.symm.trans ((congrArg Fin.val hb).trans (Fin.val_pred _ _))
-      subst e2
-      change MulOpposite.unop
-          ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-            (fun l => MulOpposite.op (t l))).map' i.val i.val (by omega)
-            (by omega)) =
-        tupleInsAt G n t i i
-      have hInsAt : tupleInsAt G n t i i = 1 := by
-        simp only [tupleInsAt]
-        rw [Fin.insertNth_apply_same]
-      rw [ComposableArrows.map'_self _ _ (by omega), hInsAt]
+      rw [ComposableArrows.map'_self _ _ (by omega), tupleInsAt, Fin.insertNth_apply_same]
       exact MulOpposite.unop_one
-    · have hside1 : i.castSucc < (⟨j.val, by omega⟩ : Fin (n + 2)) := by
-        simp only [Fin.lt_def, Fin.val_castSucc]
+    · have hlt : i.val < j.val := by omega
+      have hs : (i.predAbove j.succ).val = j.val - 1 + 1 := by
+        rw [above j.succ (Nat.lt_succ_of_le hlt.le), Fin.val_succ]
         omega
-      have ha := Fin.predAbove_of_castSucc_lt i _ hside1
-      have hside2 : i.castSucc < (⟨j.val + 1, by omega⟩ : Fin (n + 2)) := by
-        simp only [Fin.lt_def, Fin.val_castSucc]
-        omega
-      have hb := Fin.predAbove_of_castSucc_lt i _ hside2
-      revert hle1 hle2
-      generalize hS1v : ((i.predAbove ⟨j.val, by omega⟩).val) = s1
-      generalize hS2v : ((i.predAbove ⟨j.val + 1, by omega⟩).val) = s2
+      rw [above j.castSucc hlt, hs]
       intro _ _
-      have e1 : s1 = j.val - 1 :=
-        hS1v.symm.trans ((congrArg Fin.val ha).trans (Fin.val_pred _ _))
-      subst e1
-      have h2 : (i.predAbove ⟨j.val + 1, by omega⟩).val = j.val + 1 - 1 := by
-        rw [hb, Fin.val_pred _ (by simp)]
-      have e2 : s2 = j.val - 1 + 1 := by omega
-      subst e2
-      change MulOpposite.unop
-          ((ComposableArrows.mkOfObjOfMapSucc (fun _ => SingleObj.star Gᵐᵒᵖ)
-            (fun l => MulOpposite.op (t l))).map' (j.val - 1) (j.val - 1 + 1)
-            (by omega) (by omega)) =
-        tupleInsAt G n t i j
-      have hInsAbove : tupleInsAt G n t i j =
-          t ⟨j.val - 1, by have := j.isLt; omega⟩ := by
-        have hlt : i < j := Fin.lt_def.mpr (by omega : i.val < j.val)
-        simp only [tupleInsAt]
-        rw [Fin.insertNth_apply_above hlt]
-        simp
-        congr 1
       rw [ComposableArrows.mkOfObjOfMapSucc_map_succ _ _ (j.val - 1) (by omega),
-        MulOpposite.unop_op, hInsAbove]
+        MulOpposite.unop_op, tupleInsAt, Fin.insertNth_apply_above (Fin.lt_def.mpr hlt)]
+      simp
+      congr 1
 
 /-- The bar-to-nerve comparison commutes with every face.
 

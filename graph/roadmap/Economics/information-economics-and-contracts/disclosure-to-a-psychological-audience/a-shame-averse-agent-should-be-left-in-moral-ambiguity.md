@@ -21,6 +21,8 @@ The proof uses the optimal-support part of [the method of posterior covers](meth
 ## Depends on
 
 - [An agent with psychological preferences](agent-with-psychological-preferences.md)
+- [Information policies](information-policies.md)
+- [Optimal information policies](optimal-information-policy.md)
 
 ## Proof depends on
 

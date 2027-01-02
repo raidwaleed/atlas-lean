@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76G25.
 
 ## Depends on
 
-- [General Kutta–Joukowski circulation lift theorem](../../../thin-airfoil-theory/kutta-joukowski-lift-theorem.md)
-- [Thin-airfoil boundary-value problem](../../../thin-airfoil-theory/thin-airfoil-boundary-problem.md)
-- [Lift coefficient and zero-lift angle of a thin cambered airfoil](../../../thin-airfoil-theory/thin-airfoil-lift-coefficient.md)
+- [General Kutta–Joukowski circulation lift theorem](../../../inviscid-flow/thin-airfoil-theory/kutta-joukowski-lift-theorem.md)
+- [Thin-airfoil boundary-value problem](../../../inviscid-flow/thin-airfoil-theory/thin-airfoil-boundary-problem.md)
+- [Lift coefficient and zero-lift angle of a thin cambered airfoil](../../../inviscid-flow/thin-airfoil-theory/thin-airfoil-lift-coefficient.md)
 
 ## Proof depends on
 
@@ -30,11 +30,11 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Thin-airfoil theory](../../../thin-airfoil-theory/README.md)
+- [Thin-airfoil theory](../../../inviscid-flow/thin-airfoil-theory/README.md)
 - [Unsteady aerodynamics and flutter](../../../../elasticity-and-structures/unsteady-aerodynamics-and-flutter/README.md)
-- [Turbomachine rotors and actuator disks](../../../rotor-ports/README.md)
+- [Turbomachine rotors and actuator disks](../../../turbomachinery/rotor-ports/README.md)
 - [Aircraft performance: drag polar, power required and range](../../../../classical-mechanics/flight-and-spaceflight/aircraft-performance-drag-polar-power-required-a/README.md)
-- [Rotational fluid motion](../../../rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../../inviscid-flow/rotational-fluid-motion/README.md)
 
 ## Sources
 

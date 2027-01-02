@@ -10,6 +10,16 @@ $$
 
 A *Bayes correlated equilibrium* (BCE) of $(G, S)$ is an obedient decision rule.
 
+## Remarks
+
+The source's claims beyond the statement above. The *outcome* induced by $\sigma$ is $\nu : \Theta \to \Delta(A)$,
+
+$$
+\nu(a \mid \theta) = \sum_{t \in T} \sigma(a \mid t, \theta)\, \pi(t \mid \theta),
+$$
+
+and a BCE outcome of $(G, S)$ is an outcome induced by some BCE of $(G, S)$ (Section 4 of the source below).
+
 ## Sources
 
 - D. Bergemann and S. Morris, "Bayes correlated equilibrium and the comparison of information structures in games", *Theoretical Economics* 11(2) (2016), 487–522, <https://doi.org/10.3982/te1808>: Section 2.1 (basic game, information structure, decision rule (1)), and Definitions 1 and 2.

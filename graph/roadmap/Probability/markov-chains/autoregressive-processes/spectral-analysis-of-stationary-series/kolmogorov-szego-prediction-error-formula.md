@@ -23,7 +23,7 @@ The remaining results are the prediction identity $\sigma^2 = D(F)$, invariance 
 
 ## Depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 - [Wiener–Masani–Wilson multivariate spectral factorization theorem](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/wiener-masani-wilson-spectral-factorization.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md)
@@ -32,7 +32,7 @@ The remaining results are the prediction identity $\sigma^2 = D(F)$, invariance 
 
 ## Proof depends on
 
-- [Autocovariance of the causal AR(1) process](../autocovariance-of-a-causal-ar1-process.md)
+- [Autocovariance of the causal AR(1) process](../causal-ar1-autocovariance.md)
 - [Wiener–Masani–Wilson multivariate spectral factorization theorem](../../../../InformationTheory/signal-processing/multivariate-connectivity-and-spectral-granger/wiener-masani-wilson-spectral-factorization.md)
 - [Cramér spectral representation of stationary processes](cramer-spectral-representation-of-stationary-processes.md)
 - [Distance to a subspace as the norm of the projection residual](../../../../Analysis/hilbert-spaces/derivatives-of-the-norm/inf-dist-eq-norm-sub-star-projection.md)

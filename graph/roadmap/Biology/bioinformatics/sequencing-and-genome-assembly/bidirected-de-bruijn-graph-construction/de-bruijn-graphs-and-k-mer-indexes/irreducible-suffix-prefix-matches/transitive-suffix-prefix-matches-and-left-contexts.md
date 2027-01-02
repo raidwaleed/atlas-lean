@@ -14,7 +14,7 @@ i.e. $\mathrm{LC}(s, \ell')$ is a suffix of $\mathrm{LC}(r, \ell'')$.
 
 **Corollary.** Among the SPMs with a fixed right read $t$, listed by decreasing match length, the first is irreducible, and each later one is transitive exactly when some stored left context of an earlier irreducible SPM is a suffix of its own left context.
 
-## Expansion
+## Proof sketch
 
 If $\langle r, t, \ell''\rangle$ is transitive through $s$, the overlap with $t$ starts later in $s$ than in $r$, so $s$'s part to the left of the $t$-overlap lies inside $r$'s part to the left of it; choosing the longest such $s$-match makes the witnessing SPM irreducible. Conversely, the suffix condition places $s$ inside $r$ followed by $t$, producing both required SPMs. Enumerating SPMs by a bottom-up traversal of the lcp-interval tree of the sorted read suffixes, which emits matches for each right read from longest to shortest, a dictionary of reversed left contexts (a blind trie) classifies each SPM in time proportional to the compared symbols. The traversal makes at most $3g - d$ calls over buckets of total size $g$, for $O(g + z)$ time with $z$ processed SPMs. After also discarding redundant matches between reads and reverse complements and internally contained reads, the non-redundant irreducible SPMs are exactly the arcs of the assembly string graph.
 

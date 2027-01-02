@@ -6,6 +6,10 @@ $$f^Q(X)=X^n f(X+X^{-1}).$$
 
 The substitution takes place in Laurent polynomials; multiplying by $X^n$ clears the negative powers. The result has degree $2n$ and is self-reciprocal: reversing its coefficients through degree $2n$ leaves it unchanged. This is different from the ordinary reciprocal $h^*(X)=X^{\deg h}h(X^{-1})$ of a nonzero polynomial.
 
+## Proof sketch
+
+The outer power clears all negative exponents, the leading monomial produces the term of degree twice the input degree, and the substituted argument is unchanged under inversion.
+
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
@@ -14,10 +18,6 @@ The substitution takes place in Laurent polynomials; multiplying by $X^n$ clears
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Represent the two substitutions separately. The outer power clears all negative exponents, the leading monomial produces the term of degree twice the input degree, and the substituted argument is unchanged under inversion.
 
 ## Sources
 

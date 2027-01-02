@@ -12,4 +12,4 @@ A bound independent of the evaluation point controls the tails of the derivative
 
 ## In Mathlib
 
-- [Uniform summation from a summable majorant](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/InfiniteSum/TsumUniformlyOn.lean#L35 "HasSumUniformlyOn.of_norm_le_summable") (`Mathlib/Topology/Algebra/InfiniteSum/TsumUniformlyOn`)
+- [Uniform summation from a summable majorant](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/InfiniteSum/TsumUniformlyOn.lean#L38 "HasSumUniformlyOn.of_norm_le_summable") (`Mathlib/Topology/Algebra/InfiniteSum/TsumUniformlyOn`)

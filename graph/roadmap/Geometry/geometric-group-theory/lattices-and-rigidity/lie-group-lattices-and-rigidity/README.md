@@ -2,6 +2,9 @@
 
 The pages introduce lattices, covolumes and arithmeticity and discuss density, strong rigidity, superrigidity and normal subgroups.
 
+Mathematics Subject Classification (MSC2020): 22D50.
+
+- [Deformations of lattice representations and commensurator superrigidity: core results](deformations-of-lattice-core-results.md)
 - [Lattices in locally compact and Lie groups](lattices-in-locally-compact-and-lie-groups.md)
 - [Groups with lattices are unimodular](groups-with-lattices-are-unimodular.md)
 - [Lattices are commensurable to products of irreducible lattices](lattices-decompose-into-irreducible-lattices.md)

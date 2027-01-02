@@ -73,13 +73,13 @@ private lemma rank_cast {ι : Type*} [Finite ι] (A : Matrix ι (Fin n) ℤ) :
     rintro _ ⟨v, -, rfl⟩
     exact ((Pi.basisFun ℝ ι).mem_span_iff_repr_mem ℤ _).2 fun i ↦ ⟨v i, rfl⟩
   have hd : DiscreteTopology (span ℤ (f '' T)) := DiscreteTopology.of_continuous_injective
-    (f := Submodule.inclusion hle) (continuous_subtype_val.subtype_mk _)
+    (f := Submodule.inclusion hle) (continuous_subtypeVal.subtype_mk _)
     (Submodule.inclusion_injective hle)
   have hr := Real.finrank_eq_int_finrank_of_discrete hd
   have he : f '' T = Set.range (A.map (Int.cast : ℤ → ℝ)).col := by
     change f '' Set.range A.col = _
     rw [← Set.range_comp]; rfl
-  rw [Matrix.rank_eq_finrank_span_cols, Matrix.rank_eq_finrank_span_cols, ← he]
+  rw [← Matrix.finrank_span_range_col, ← Matrix.finrank_span_range_col (A.map _), ← he]
   refine ((span ℤ T).equivMapOfInjective f hi).finrank_eq.trans ?_
   rw [map_span]
   exact hr.symm
@@ -116,7 +116,7 @@ private lemma perp_rank (σ : Cone n) (hr : IsRational σ) :
   have e := (LinearMap.ker A.mulVecLin).finrank_quotient_add_finrank
   rw [A.mulVecLin.quotKerEquivRange.finrank_eq] at e
   rw [hker, coneDimension, hspan, ← B.rank_eq_finrank_span_row, ← rank_cast A, add_comm]
-  simpa only [Matrix.rank, finrank_pi, Fintype.card_fin] using e
+  simpa only [← Matrix.finrank_range_mulVecLin, finrank_pi, Fintype.card_fin] using e
 
 private lemma face_dim_lt {δ σ : Cone n} (h : δ.IsFaceOf σ) (hne : δ ≠ σ) :
     coneDimension δ < coneDimension σ := by

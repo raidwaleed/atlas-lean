@@ -194,7 +194,8 @@ theorem spectralRadius_lt_one_iff_roots (A : Matrix ι ι ℂ) :
   · intro h
     by_cases hs : (spectrum ℂ A).Nonempty
     · refine spectrum.spectralRadius_lt_of_forall_lt_of_nonempty hs (r := 1) fun z hz => ?_
-      exact_mod_cast h z (Matrix.mem_spectrum_iff_isRoot_charpoly.mp hz)
+      rw [← ofReal_norm]
+      exact ENNReal.ofReal_lt_one.mpr (h z (Matrix.mem_spectrum_iff_isRoot_charpoly.mp hz))
     · rw [Set.not_nonempty_iff_eq_empty] at hs
       simp [spectralRadius_eq_of_unital, hs]
 

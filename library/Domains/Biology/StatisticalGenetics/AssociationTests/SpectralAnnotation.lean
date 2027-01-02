@@ -145,6 +145,7 @@ theorem leading {a : ℝ} (ha : 0 < a) {u : ι → ℝ} (hu : u ≠ 0) :
     rw [← smul_vecMulVec]
     exact rank_vecMulVec_le _ _
   have nr : 0 < R.rank := by
+    rw [← Matrix.finrank_range_mulVecLin]
     apply Module.finrank_pos_iff_exists_ne_zero.mpr
     refine ⟨⟨R *ᵥ u, u, rfl⟩, fun h ↦ ?_⟩
     exact smul_ne_zero pos.ne' hu ((act u).symm.trans (congrArg Subtype.val h))

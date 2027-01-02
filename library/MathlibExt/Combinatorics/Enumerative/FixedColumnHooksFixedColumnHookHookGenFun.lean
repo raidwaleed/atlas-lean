@@ -415,9 +415,7 @@ private theorem qualifies_of_shape {n m k d : ℕ} {h : ℤ} (hm : 1 ≤ m)
   have hhook : partitionHookLength p (d + 1) m = k := by
     rw [partitionHookLength, hrow, hcol]
     omega
-  have hcard : p.parts.card ≤ n := by
-    simpa [p.parts_sum] using
-      (Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx))
+  have hcard : p.parts.card ≤ n := p.card_parts_le
   have hcolle : partitionColLen p m ≤ p.parts.card :=
     Multiset.card_le_card (Multiset.filter_le _ _)
   apply mem_filter.mpr
@@ -522,9 +520,7 @@ private theorem exists_shape {n m k d : ℕ} {h : ℤ} (hm : 1 ≤ m)
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
     obtain ⟨hym, hya⟩ := hvbounds y hy
     omega
-  have hcard : p.parts.card ≤ n := by
-    simpa [p.parts_sum] using
-      (Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) (fun _ hx => p.parts_pos hx))
+  have hcard : p.parts.card ≤ n := p.card_parts_le
   have hc_card : c₀.card ≤ p.parts.card := by
     apply (Multiset.card_le_card (Multiset.filter_le _ _)).trans
     rw [hparts]

@@ -510,78 +510,26 @@ private def LF {σ : Type*} [Fintype σ] (M : RealExponentNetwork S σ) : Prop :
     ∀ η : (S → ℝ) → ℝ, ∑ r, α r * (η (M.prod r) - η (M.src r)) = 0
 
 omit [Fintype S] in
-/-- A directed reaction path from `y` to `y'` gives weights on the reactions whose reaction
-vectors add up to `y' - y` and whose complex differences add up to `η y' - η y` for every `η`. -/
-private theorem exists_path_weights (M : RealExponentNetwork S ρ) {y y' : S → ℝ}
-    (h : Relation.ReflTransGen M.Reacts y y') :
-    ∃ α : ρ → ℝ, ∑ r, α r • M.reactionVector r = y' - y ∧
-      ∀ η : (S → ℝ) → ℝ, ∑ r, α r * (η (M.prod r) - η (M.src r)) = η y' - η y := by
+/-- **Potentials of functions on complexes.** If `M` has deficiency zero in linear form, then for
+every function `η` on complexes some linear functional takes the value `η y' - η y` at `y' - y`
+whenever a directed reaction path of `M` leads from `y` to `y'`. -/
+private theorem exists_dual_of_lf {M : RealExponentNetwork S ρ} (hM : LF M)
+    (η : (S → ℝ) → ℝ) : ∃ φ : Module.Dual ℝ (S → ℝ), ∀ y y',
+      Relation.ReflTransGen M.Reacts y y' → φ (y' - y) = η y' - η y := by
   classical
+  have hg : Fintype.linearCombination ℝ (fun r => η (M.prod r) - η (M.src r)) ∈
+      (LinearMap.ker (Fintype.linearCombination ℝ M.reactionVector)).dualAnnihilator :=
+    (Submodule.mem_dualAnnihilator _).2 fun α hα => hM α hα η
+  rw [← LinearMap.range_dualMap_eq_dualAnnihilator_ker] at hg
+  obtain ⟨φ, hφ⟩ := hg
+  refine ⟨φ, fun y y' h => ?_⟩
   induction h with
-  | refl => exact ⟨0, by simp, fun η => by simp⟩
+  | refl => simp
   | tail _ hbc ih =>
-    obtain ⟨α, h₁, h₂⟩ := ih
-    obtain ⟨r, hr₁, hr₂⟩ := hbc
-    refine ⟨α + Pi.single r 1, ?_, fun η => ?_⟩
-    · simp only [Pi.add_apply, add_smul, Finset.sum_add_distrib, h₁]
-      rw [Finset.sum_eq_single r (fun b _ hb => by simp [hb]) (by simp)]
-      simp only [Pi.single_eq_same, one_smul, RealExponentNetwork.reactionVector, hr₁, hr₂]
-      abel
-    · simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib, h₂]
-      rw [Finset.sum_eq_single r (fun b _ hb => by simp [hb]) (by simp)]
-      simp only [Pi.single_eq_same, one_mul, hr₁, hr₂]
-      ring
-
-omit [Fintype S] in
-/-- **Independence of the reaction vectors leaving a complex.** Let `M` have deficiency zero in
-linear form, and let `a i (p i - y)` be weighted vectors from a complex `y` to complexes `p i`
-that `M` reaches from `y`. If they add up to `0`, then so do the weighted differences
-`a i (η (p i) - η y)` for every function `η` on complexes. -/
-private theorem sum_mul_sub_eq_zero_of_lf {M : RealExponentNetwork S ρ} (hM : LF M)
-    {ι : Type*} [Fintype ι] {y : S → ℝ} {p : ι → S → ℝ} {a : ι → ℝ}
-    (hp : ∀ i, a i ≠ 0 → Relation.ReflTransGen M.Reacts y (p i))
-    (hsum : ∑ i, a i • (p i - y) = 0) (η : (S → ℝ) → ℝ) :
-    ∑ i, a i * (η (p i) - η y) = 0 := by
-  have hex : ∀ i, ∃ α : ρ → ℝ, a i ≠ 0 →
-      ∑ r, α r • M.reactionVector r = p i - y ∧
-        ∀ η : (S → ℝ) → ℝ, ∑ r, α r * (η (M.prod r) - η (M.src r)) = η (p i) - η y := by
-    intro i
-    by_cases hi : a i = 0
-    · exact ⟨0, fun h => absurd hi h⟩
-    · obtain ⟨α, h₁, h₂⟩ := exists_path_weights M (hp i hi)
-      exact ⟨α, fun _ => ⟨h₁, h₂⟩⟩
-  choose α hα using hex
-  let β : ρ → ℝ := fun r => ∑ i, a i * α i r
-  have hβ : ∑ r, β r • M.reactionVector r = 0 := by
-    have e : ∀ i, a i • ∑ r, α i r • M.reactionVector r = a i • (p i - y) := by
-      intro i
-      by_cases hi : a i = 0
-      · simp [hi]
-      · rw [((hα i) hi).1]
-    simp only [β, Finset.sum_smul, mul_smul]
-    rw [Finset.sum_comm]
-    simp only [← Finset.smul_sum, e, hsum]
-  have hη := hM β hβ η
-  have e2 : ∀ i, a i * ∑ r, α i r * (η (M.prod r) - η (M.src r)) = a i * (η (p i) - η y) := by
-    intro i
-    by_cases hi : a i = 0
-    · simp [hi]
-    · rw [((hα i) hi).2]
-  simp only [β, Finset.sum_mul, mul_assoc] at hη
-  rw [Finset.sum_comm] at hη
-  simpa only [← Finset.mul_sum, e2] using hη
-
-/-- The indicator form of `sum_mul_sub_eq_zero_of_lf`: for every `y' ≠ y` the weights `a i`
-with `p i = y'` add up to `0`. -/
-private theorem sum_filter_eq_zero_of_lf {M : RealExponentNetwork S ρ} (hM : LF M)
-    {ι : Type*} [Fintype ι] {y : S → ℝ} {p : ι → S → ℝ} {a : ι → ℝ}
-    (hp : ∀ i, a i ≠ 0 → Relation.ReflTransGen M.Reacts y (p i))
-    (hsum : ∑ i, a i • (p i - y) = 0) {y' : S → ℝ} (hy' : y' ≠ y) :
-    ∑ i ∈ univ.filter (fun i => p i = y'), a i = 0 := by
-  have h := sum_mul_sub_eq_zero_of_lf hM hp hsum (fun z => if z = y' then 1 else 0)
-  simp only [ite_eq_right hy'.symm, sub_zero, mul_ite, mul_one, mul_zero] at h
-  rw [Finset.sum_filter]
-  exact h
+    obtain ⟨r, rfl, rfl⟩ := hbc
+    have hr : φ (M.prod r - M.src r) = η (M.prod r) - η (M.src r) := by
+      simpa [RealExponentNetwork.reactionVector] using LinearMap.congr_fun hφ (Pi.single r 1)
+    rw [← sub_add_sub_cancel, map_add, hr, ih, sub_add_sub_cancel]
 
 /-- Complex balance of `(M, k)` at the point `c`: at every complex the rates of the reactions
 leaving it and of those entering it have the same sum. -/
@@ -598,20 +546,15 @@ private theorem sum_mul_prod_eq_of_isCB {M : RealExponentNetwork S ρ} {k : ρ �
     {c : S → ℝ} (h : IsCB M k c) (g : (S → ℝ) → ℝ) :
     ∑ r, k r * mono c (M.src r) * g (M.prod r) = ∑ r, k r * mono c (M.src r) * g (M.src r) := by
   let T : Finset (S → ℝ) := univ.image M.src ∪ univ.image M.prod
-  rw [← Finset.sum_fiberwise_of_maps_to (s := univ) (t := T) (g := M.prod)
-      (fun r _ => Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ r))),
-    ← Finset.sum_fiberwise_of_maps_to (s := univ) (t := T) (g := M.src)
-      (fun r _ => Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ r)))]
-  refine Finset.sum_congr rfl fun z _ => ?_
-  have e₁ : ∑ r ∈ univ.filter (fun r => M.prod r = z), k r * mono c (M.src r) * g (M.prod r) =
-      (∑ r ∈ univ.filter (fun r => M.prod r = z), k r * mono c (M.src r)) * g z := by
+  have e : ∀ p : ρ → S → ℝ, (∀ r, p r ∈ T) → ∑ r, k r * mono c (M.src r) * g (p r) =
+      ∑ z ∈ T, (∑ r ∈ univ.filter (fun r => p r = z), k r * mono c (M.src r)) * g z := by
+    intro p hp
+    rw [← Finset.sum_fiberwise_of_maps_to (s := univ) (t := T) (g := p) fun r _ => hp r]
+    refine Finset.sum_congr rfl fun z _ => ?_
     rw [Finset.sum_mul]
     exact Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.1 hr).2]
-  have e₂ : ∑ r ∈ univ.filter (fun r => M.src r = z), k r * mono c (M.src r) * g (M.src r) =
-      (∑ r ∈ univ.filter (fun r => M.src r = z), k r * mono c (M.src r)) * g z := by
-    rw [Finset.sum_mul]
-    exact Finset.sum_congr rfl fun r hr => by rw [(Finset.mem_filter.1 hr).2]
-  rw [e₁, e₂, h z]
+  rw [e M.prod (by simp [T]), e M.src (by simp [T])]
+  exact Finset.sum_congr rfl fun z _ => by rw [h z]
 
 /-- Complex balance at `c` makes the weighted field of `z ↦ c^z` restricted to a set `P` of
 complexes vanish, when every reaction has both ends in `P` or both outside. -/
@@ -665,17 +608,13 @@ private theorem reflTransGen_src_iff_prod {M : RealExponentNetwork S ρ}
   ⟨fun h => h.tail ⟨r, rfl, rfl⟩, fun h => h.trans (hM r)⟩
 
 omit [Fintype S] [Fintype ρ] in
--- The same argument as main's `ReactionNetwork.IsWeaklyReversible.reflTransGen_symm`
+-- The same statement as main's `ReactionNetwork.IsWeaklyReversible.reflTransGen_symm`
 -- (`DeficiencyZero/API`), for complexes in `ℝ^S`.
 /-- In a weakly reversible network, reachability is symmetric. -/
 private theorem reflTransGen_symm {M : RealExponentNetwork S ρ} (hM : M.IsWeaklyReversible)
     {y y' : S → ℝ} (h : Relation.ReflTransGen M.Reacts y y') :
-    Relation.ReflTransGen M.Reacts y' y := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih =>
-    obtain ⟨r, rfl, rfl⟩ := hbc
-    exact (hM r).trans ih
+    Relation.ReflTransGen M.Reacts y' y :=
+  (Relation.reflTransGen_swap.2 h).lift' id fun _ _ ⟨r, h₁, h₂⟩ => h₁ ▸ h₂ ▸ hM r
 
 /-- The weighted field of the indicator of `y` is the net reaction vector of `y`. -/
 private theorem wField_indicator (N : RealExponentNetwork S ρ) (k : ρ → ℝ) (y : S → ℝ) :
@@ -685,6 +624,20 @@ private theorem wField_indicator (N : RealExponentNetwork S ρ) (k : ρ → ℝ)
   refine Finset.sum_congr rfl fun r _ => ?_
   by_cases h : N.src r = y
   · simp [h, RealExponentNetwork.reactionVector]
+  · simp [h]
+
+/-- Suppose that for every reaction `y → z` of `N` a linear functional `φ` takes at `z - y` the
+value `1` if `z = y'` and `0` otherwise. Then its value at the net reaction vector of `y` is the
+sum of the rate constants of the reactions `y → y'`. -/
+private theorem dual_wField_indicator {φ : Module.Dual ℝ (S → ℝ)} {N : RealExponentNetwork S ρ}
+    (k : ρ → ℝ) {y y' : S → ℝ}
+    (hφ : ∀ r, N.src r = y → φ (N.prod r - y) = if N.prod r = y' then 1 else 0) :
+    φ (wField N k (fun z => if z = y then 1 else 0)) =
+      ∑ r ∈ univ.filter (fun r => N.src r = y ∧ N.prod r = y'), k r := by
+  rw [wField_indicator, map_sum, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun r _ => ?_
+  by_cases h : N.src r = y
+  · simp [h, hφ r h]
   · simp [h]
 
 /-- A positive-rate network reacts from `y` to `y'` exactly when the rate constants of its
@@ -707,6 +660,30 @@ private def Good {σ : Type*} [Fintype σ] (M : RealExponentNetwork S σ) : Prop
   M.IsWeaklyReversible ∧ LF M ∧
     ∀ k : σ → ℝ, (∀ r, 0 < k r) → ∃ c : S → ℝ, (∀ s, 0 < c s) ∧ IsCB M k c
 
+/-- **Reachable sets are closed.** Let `(M, k)` be good and `M'` have deficiency zero in linear
+form, both with positive rate constants, and let the two systems have the same weighted field for
+every weight supported on the complexes that `M` reaches from `b`. Then `M'` has no reaction from
+such a complex to one that `M` does not reach from `b`. -/
+private theorem reflTransGen_prod_of_src {σ : Type*} [Fintype σ] {M : RealExponentNetwork S ρ}
+    {M' : RealExponentNetwork S σ} (hM : Good M) (hM' : LF M') {k : ρ → ℝ} {k' : σ → ℝ}
+    (hk : ∀ r, 0 < k r) (hk' : ∀ r, 0 < k' r) {b : S → ℝ}
+    (hW : ∀ u : (S → ℝ) → ℝ, (∀ z, u z ≠ 0 → Relation.ReflTransGen M.Reacts b z) →
+      wField M' k' u = wField M k u) {r : σ}
+    (hr : Relation.ReflTransGen M.Reacts b (M'.src r)) :
+    Relation.ReflTransGen M.Reacts b (M'.prod r) := by
+  classical
+  obtain ⟨c, hc, hcb⟩ := hM.2.2 k hk
+  let u : (S → ℝ) → ℝ := fun z => if Relation.ReflTransGen M.Reacts b z then mono c z else 0
+  have hu0 : ∀ z, 0 ≤ u z := fun z => by
+    dsimp only [u]
+    split_ifs
+    exacts [(mono_pos hc z).le, le_rfl]
+  have h0 : wField M' k' u = 0 := (hW u fun z hz => by_contra fun h => hz (ite_eq_right h)).trans
+    (wField_restrict_eq_zero hcb (reflTransGen_src_iff_prod hM.1 b))
+  by_contra hP
+  exact (mono_pos hc _).ne'
+    ((ite_eq_left hr).symm.trans (src_eq_zero_of_wField_eq_zero hM' hk' hu0 h0 (ite_eq_right hP)))
+
 /-- **Equal rate sums.** A good system and a deficiency-zero system with the same weighted fields
 have the same rate-constant sums on every pair of distinct complexes. -/
 private theorem sum_eq_of_good {σ : Type*} [Fintype σ] {M : RealExponentNetwork S ρ}
@@ -716,50 +693,14 @@ private theorem sum_eq_of_good {σ : Type*} [Fintype σ] {M : RealExponentNetwor
     ∑ r ∈ univ.filter (fun r => M.src r = y ∧ M.prod r = y'), k r =
       ∑ r ∈ univ.filter (fun r => M'.src r = y ∧ M'.prod r = y'), k' r := by
   classical
-  obtain ⟨c, hc, hcb⟩ := hM.2.2 k hk
-  let P : (S → ℝ) → Prop := Relation.ReflTransGen M.Reacts y
-  let u : (S → ℝ) → ℝ := fun z => if P z then mono c z else 0
-  have hu0 : ∀ z, 0 ≤ u z := fun z => by
-    simp only [u]
-    split_ifs
-    · exact (mono_pos hc z).le
-    · exact le_rfl
-  have hupos : 0 < u y := by
-    simp only [u, P, Relation.ReflTransGen.refl, ite_true]
-    exact mono_pos hc y
-  have hW' : wField M' k' u = 0 := by
-    rw [hW]
-    exact wField_restrict_eq_zero hcb (reflTransGen_src_iff_prod hM.1 y)
-  have hreach : ∀ r', M'.src r' = y → P (M'.prod r') := by
-    intro r' hr'
-    by_contra hP
-    have h0 := src_eq_zero_of_wField_eq_zero hM' hk' hu0 hW' (r := r')
-      (by simp only [u, hP, ite_false])
-    rw [hr'] at h0
-    exact hupos.ne' h0
-  have hw := hW (fun z => if z = y then 1 else 0)
-  rw [wField_indicator, wField_indicator] at hw
-  have key := sum_filter_eq_zero_of_lf hM.2.1 (ι := ρ ⊕ σ) (y := y)
-    (p := Sum.elim M.prod M'.prod)
-    (a := Sum.elim (fun r => if M.src r = y then k r else 0)
-      (fun r => if M'.src r = y then -k' r else 0)) ?_ ?_ hyy'.symm
-  · rw [Finset.sum_filter, Fintype.sum_sum_type] at key
-    rw [Finset.sum_filter, Finset.sum_filter]
-    refine sub_eq_zero.1 (Eq.trans ?_ key)
-    rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
-    congr 1 <;> refine Finset.sum_congr rfl fun r _ => ?_ <;>
-      simp only [Sum.elim_inl, Sum.elim_inr] <;> split_ifs <;> simp_all
-  · rintro (r | r) hr
-    · simp only [Sum.elim_inl, ne_eq, ite_eq_right_iff, Classical.not_imp] at hr
-      exact Relation.ReflTransGen.single ⟨r, hr.1, rfl⟩
-    · simp only [Sum.elim_inr, ne_eq, ite_eq_right_iff, Classical.not_imp] at hr
-      exact hreach r hr.1
-  · rw [Fintype.sum_sum_type]
-    simp only [Sum.elim_inl, Sum.elim_inr]
-    have e : ∀ r, (if M'.src r = y then -k' r else 0) • (M'.prod r - y) =
-        -((if M'.src r = y then k' r else 0) • (M'.prod r - y)) := fun r => by
-      split_ifs <;> simp
-    simp only [e, Finset.sum_neg_distrib, hw, add_neg_cancel]
+  obtain ⟨φ, hφ⟩ := exists_dual_of_lf hM.2.1 fun z => if z = y' then 1 else 0
+  have hw := congrArg φ (hW fun z => if z = y then 1 else 0)
+  rw [dual_wField_indicator (y' := y') k' fun r hr => ?_,
+    dual_wField_indicator (y' := y') k fun r hr => ?_] at hw
+  · exact hw.symm
+  · rw [hφ _ _ (.single ⟨r, hr, rfl⟩), ite_eq_right hyy', sub_zero]
+  · rw [hφ _ _ (reflTransGen_prod_of_src hM hM' hk hk' (fun u _ => hW u) (hr ▸ .refl)),
+      ite_eq_right hyy', sub_zero]
 
 omit [Fintype S] in
 /-- The weighted field is linear in the rate constants. -/
@@ -794,29 +735,12 @@ private theorem reflTransGen_of_reacts_of_eq_off {ρ₁ ρ₂ : Type*} [Fintype 
     {M' : RealExponentNetwork S ρ₂} {k' : ρ₂ → ℝ} (hM' : Good M') (hk' : ∀ r, 0 < k' r)
     (hM'N : ∀ u, wField M' k' u = wField N κ' u) {z t : S → ℝ} (hzt : M'.Reacts z t) :
     Relation.ReflTransGen M.Reacts z t := by
-  classical
-  obtain ⟨c, hc, hcb⟩ := hM.2.2 k hk
   -- For a base point `b` whose class avoids `y₀`, `M'` cannot leave the class of `b`.
   have hfwd : ∀ b, ¬ Relation.ReflTransGen M.Reacts b y₀ →
       ∀ r, Relation.ReflTransGen M.Reacts b (M'.src r) →
-        Relation.ReflTransGen M.Reacts b (M'.prod r) := by
-    intro b hb r hr
-    let P : (S → ℝ) → Prop := Relation.ReflTransGen M.Reacts b
-    let u : (S → ℝ) → ℝ := fun v => if P v then mono c v else 0
-    have hu0 : ∀ v, 0 ≤ u v := fun v => by
-      simp only [u]
-      split_ifs
-      · exact (mono_pos hc v).le
-      · exact le_rfl
-    have hW : wField M' k' u = 0 := by
-      rw [hM'N, wField_congr N fun r' hr' => hκ r' fun h => hr' (by simp [u, P, h, hb]),
-        ← hMN]
-      exact wField_restrict_eq_zero hcb (reflTransGen_src_iff_prod hM.1 b)
-    by_contra hP
-    have h0 := src_eq_zero_of_wField_eq_zero hM'.2.1 hk' hu0 hW (r := r)
-      (by simp only [u, P, hP, ite_false])
-    simp only [u, P, hr, ite_true] at h0
-    exact (mono_pos hc _).ne' h0
+        Relation.ReflTransGen M.Reacts b (M'.prod r) := fun b hb r =>
+    reflTransGen_prod_of_src hM hM'.2.1 hk hk' fun u hu => by
+      rw [hM'N, wField_congr N fun r' hr' => hκ r' fun h => hb (h ▸ hu _ hr'), ← hMN]
   obtain ⟨r, rfl, rfl⟩ := hzt
   by_cases hz : Relation.ReflTransGen M.Reacts (M'.src r) y₀
   · by_cases ht : Relation.ReflTransGen M.Reacts (M'.prod r) y₀
@@ -881,18 +805,6 @@ private theorem reflTransGen_of_goodRealizable {ρ₁ ρ₂ : Type*} [Fintype ρ
   exact Relation.ReflTransGen.lift' id (key A σ₁ inferInstance L₁ l₁ hL₁ hl₁ (hA ▸ hL₁N)) z t
     (h₁ z t hzt)
 
-/-- Summing `g r (η (prod r) - η y)` over the reactions with source `y`, for the indicator `η`
-of `y' ≠ y`, gives the sum of `g` over the reactions `y → y'`. -/
-private theorem sum_ite_mul_sub_eq_sum_filter {τ : Type*} [Fintype τ]
-    (L : RealExponentNetwork S τ) (g : τ → ℝ) {y y' : S → ℝ} (η : (S → ℝ) → ℝ)
-    (hη : ∀ z, η z = if z = y' then 1 else 0) (hyy' : y ≠ y') :
-    ∑ r, (if L.src r = y then g r else 0) * (η (L.prod r) - η y) =
-      ∑ r ∈ univ.filter (fun r => L.src r = y ∧ L.prod r = y'), g r := by
-  rw [Finset.sum_filter]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  rw [hη, hη, ite_eq_right hyy', sub_zero]
-  split_ifs <;> simp_all
-
 omit [Fintype S] [Fintype ρ] in
 /-- Two positive rate vectors can be extrapolated a little beyond the first:
 `(1 + t) κ - t κ'` stays positive for some `t > 0`. -/
@@ -926,47 +838,22 @@ private theorem reacts_of_reacts_of_goodRealizable {ρ₁ ρ₂ : Type*} [Fintyp
       (1 + t) • wField M k (fun z => if z = y then 1 else 0) +
         (-t) • wField M' k' (fun z => if z = y then 1 else 0) := by
     rw [hM''N, wField_linear, hMN, hM'N]
-  rw [wField_indicator, wField_indicator, wField_indicator] at hw
-  let p : σ ⊕ (ρ₁ ⊕ ρ₂) → S → ℝ := Sum.elim M''.prod (Sum.elim M.prod M'.prod)
-  let a : σ ⊕ (ρ₁ ⊕ ρ₂) → ℝ := Sum.elim (fun r => if M''.src r = y then k'' r else 0)
-    (Sum.elim (fun r => if M.src r = y then -((1 + t) * k r) else 0)
-      (fun r => if M'.src r = y then t * k' r else 0))
-  have hp : ∀ i, a i ≠ 0 → Relation.ReflTransGen M.Reacts y (p i) := by
-    rintro (r | r | r) hr <;> simp only [a, p, Sum.elim_inl, Sum.elim_inr, ne_eq,
-      ite_eq_right_iff, Classical.not_imp] at hr ⊢
-    · exact reflTransGen_of_goodRealizable hN hκ hκ'' hM hk hMN hM'' hk'' hM''N
-        ⟨r, hr.1, rfl⟩
-    · exact Relation.ReflTransGen.single ⟨r, hr.1, rfl⟩
-    · exact reflTransGen_of_goodRealizable hN hκ hκ' hM hk hMN hM' hk' hM'N ⟨r, hr.1, rfl⟩
-  have hsum : ∑ i, a i • (p i - y) = 0 := by
-    simp only [Fintype.sum_sum_type, a, p, Sum.elim_inl, Sum.elim_inr]
-    have e₁ : ∀ r, (if M.src r = y then -((1 + t) * k r) else 0) • (M.prod r - y) =
-        -((1 + t) • ((if M.src r = y then k r else 0) • (M.prod r - y))) :=
-      fun r => by split_ifs <;> simp [mul_smul]
-    have e₂ : ∀ r, (if M'.src r = y then t * k' r else 0) • (M'.prod r - y) =
-        -((-t) • ((if M'.src r = y then k' r else 0) • (M'.prod r - y))) :=
-      fun r => by split_ifs <;> simp [mul_smul]
-    simp only [e₁, e₂, Finset.sum_neg_distrib, ← Finset.smul_sum, hw]
-    abel
-  let η : (S → ℝ) → ℝ := fun z => if z = y' then 1 else 0
-  have key := sum_mul_sub_eq_zero_of_lf hM.2.1 hp hsum η
-  simp only [Fintype.sum_sum_type, a, p, Sum.elim_inl, Sum.elim_inr] at key
-  have e₁ : ∀ r, (if M.src r = y then -((1 + t) * k r) else 0) =
-      if M.src r = y then (-(1 + t)) * k r else 0 := fun r => by split_ifs <;> ring
-  simp only [e₁] at key
-  rw [sum_ite_mul_sub_eq_sum_filter M'' k'' η (fun _ => rfl) hyy',
-    sum_ite_mul_sub_eq_sum_filter M (fun r => (-(1 + t)) * k r) η (fun _ => rfl) hyy',
-    sum_ite_mul_sub_eq_sum_filter M' (fun r => t * k' r) η (fun _ => rfl) hyy',
-    ← Finset.mul_sum, ← Finset.mul_sum] at key
-  have hpos' : 0 < ∑ r ∈ univ.filter (fun r => M'.src r = y ∧ M'.prod r = y'), k' r :=
-    (reacts_iff_sum_pos hk' y y').1 h'
+  obtain ⟨φ, hφ⟩ := exists_dual_of_lf hM.2.1 fun z => if z = y' then 1 else 0
+  have hφ' : ∀ z, Relation.ReflTransGen M.Reacts y z → φ (z - y) = if z = y' then 1 else 0 :=
+    fun z hz => by rw [hφ y z hz, ite_eq_right hyy', sub_zero]
+  have key := congrArg φ hw
+  rw [map_add, map_smul, map_smul,
+    dual_wField_indicator (y' := y') k'' fun r hr => hφ' _
+      (reflTransGen_of_goodRealizable hN hκ hκ'' hM hk hMN hM'' hk'' hM''N ⟨r, hr, rfl⟩),
+    dual_wField_indicator (y' := y') k fun r hr => hφ' _ (.single ⟨r, hr, rfl⟩),
+    dual_wField_indicator (y' := y') k' fun r hr => hφ' _
+      (reflTransGen_of_goodRealizable hN hκ hκ' hM hk hMN hM' hk' hM'N ⟨r, hr, rfl⟩)] at key
+  have hpos' := (reacts_iff_sum_pos hk' y y').1 h'
   have hnn'' : 0 ≤ ∑ r ∈ univ.filter (fun r => M''.src r = y ∧ M''.prod r = y'), k'' r :=
     Finset.sum_nonneg fun r _ => (hk'' r).le
   by_contra hn
-  have h0 : ∑ r ∈ univ.filter (fun r => M.src r = y ∧ M.prod r = y'), k r = 0 := by
-    have := (reacts_iff_sum_pos hk y y').not.1 hn
-    exact le_antisymm (not_lt.1 this) (Finset.sum_nonneg fun r _ => (hk r).le)
-  rw [h0, mul_zero, zero_add] at key
+  have h0 := not_lt.1 ((reacts_iff_sum_pos hk y y').not.1 hn)
+  simp only [smul_eq_mul] at key
   nlinarith
 
 /-- The mass-action field regrouped by pairs of complexes `(y, y')`: each pair contributes the
@@ -1208,11 +1095,8 @@ private theorem mem_reactionCone_of_isRealizableBy {S : Type*} [Fintype S] {ρ �
   have hmem : v ∈ C := by
     have hlim : Filter.Tendsto (fun t : ℝ => t⁻¹ • wField N (fun _ => 1) u + v)
         Filter.atTop (nhds v) := by
-      have : Filter.Tendsto (fun t : ℝ => t⁻¹ • wField N (fun _ => 1) u) Filter.atTop
-          (nhds 0) := by
-        have h0 := (tendsto_inv_atTop_zero (𝕜 := ℝ)).smul_const (wField N (fun _ => 1) u)
-        rwa [zero_smul] at h0
-      simpa using this.add_const v
+      simpa using ((tendsto_inv_atTop_zero (𝕜 := ℝ)).smul_const
+        (wField N (fun _ => 1) u)).add_const v
     refine hC.mem_of_tendsto hlim (Filter.eventually_atTop.2 ⟨1, fun t ht => ?_⟩)
     have ht0 : 0 < t := lt_of_lt_of_le one_pos ht
     have hκt : ∀ r'', 0 < (1 : ℝ) * 1 + t * (if r'' = r then 1 else 0) := fun r'' => by
@@ -1230,11 +1114,8 @@ private theorem mem_reactionCone_of_isRealizableBy {S : Type*} [Fintype S] {ρ �
     refine Submodule.span_eq_bot.2 ?_
     rintro _ ⟨r', rfl⟩
     simp [RealExponentNetwork.reactionVector, hall r'.1 r'.2]
-  have : v = 0 := by
-    have := hmem
-    rw [hzero, Submodule.mem_bot] at this
-    exact this
-  exact hne (sub_eq_zero.1 this).symm
+  rw [hzero, Submodule.mem_bot] at hmem
+  exact hne (sub_eq_zero.1 hmem).symm
 
 /-! ### Realizations of mass-action systems: basic facts -/
 

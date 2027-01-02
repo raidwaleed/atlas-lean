@@ -90,7 +90,7 @@ private theorem ofReal_re_of_mem_spectrum {lam α θ : ℝ} {z : ℂ}
 operator is perfect. -/
 theorem perfect_spectrum {lam α : ℝ} (hα : Irrational α) (θ : ℝ) :
     Perfect (spectrum ℂ (schrOp (amoPot lam α θ))) := by
-  refine ⟨spectrum.isClosed _, fun z hz ↦ ?_⟩
+  refine ⟨(spectrum.isClosed _ _), fun z hz ↦ ?_⟩
   by_contra hacc
   rw [accPt_iff_frequently, Filter.not_frequently] at hacc
   obtain ⟨r, hr, h⟩ := Metric.eventually_nhds_iff.mp hacc
@@ -189,7 +189,7 @@ theorem ten_martini_problem (α coupling θ : ℝ)
     refine ⟨lp.single 2 0 1, 0, fun h ↦ ?_⟩
     have h2 := congrArg (fun u : EllTwo ↦ u 0) h
     simp at h2
-  refine ⟨schrOp (amoPot coupling α θ), fun u n ↦ ?_, spectrum.nonempty _, spectrum.isCompact _,
+  refine ⟨schrOp (amoPot coupling α θ), fun u n ↦ ?_, spectrum.nonempty _, (spectrum.isCompact _ _),
     perfect_spectrum hα θ, isTotallyDisconnected_spectrum hcoupling hα θ⟩
   rw [schrOp_apply (abs_amoPot_le coupling α θ), amoPot, amoV]
   push_cast

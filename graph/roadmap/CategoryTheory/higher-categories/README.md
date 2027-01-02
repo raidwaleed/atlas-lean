@@ -2,6 +2,9 @@
 
 Bicategories and 2-categories: lax, oplax and pseudofunctors, their transformations and modifications, coherence, adjunctions, mates and Kan extensions inside a bicategory, spans and the bicategorical Yoneda embedding. Quasi-categories and other simplicial models are in algebraic topology.
 
+Mathematics Subject Classification (MSC2020): 18N10.
+
+- [Bicategories, double categories and strict 2-categories: core results](bicategories-double-categories-core-results.md)
 - [Bicategories, 2-categories and an entry to ∞-categories: a graduate reading guide](curriculum/README.md)
 - [Higher-category development route](development-route/README.md)
 - [Naturality of the left unitor in a bicategory](naturality-of-the-left-unitor-in-a-bicategory.md)
@@ -27,4 +30,5 @@ Bicategories and 2-categories: lax, oplax and pseudofunctors, their transformati
 - [Products of bicategories](products-of-bicategories/README.md)
 - [Reversing the 1-cells of a bicategory](reversing-the-1-cells-of-a-bicategory/README.md)
 - [Squares of functors with a comparison transformation](squares-of-functors-with-a-comparison-transforma/README.md)
+- [Higher-dimensional category theory](higher-dimensional-category-theory/README.md)
 - [Strictly unitary pseudofunctors](strictly-unitary-pseudofunctors/README.md)

@@ -579,7 +579,8 @@ theorem integrable_birkhoffLimit (hT : MeasurePreserving T μ μ) (hf : Integrab
           hT hf n).aestronglyMeasurable)
       (aemeasurable_birkhoffLimit hT hf).aestronglyMeasurable
       (tendsto_birkhoffAverage_ae hT hf)
-  exact lt_of_le_of_lt hbound (memLp_one_iff_integrable.mpr hf).eLpNorm_lt_top
+  exact (memLp_iff_eLpNorm_of_ne_zero one_ne_zero).mpr
+    (lt_of_le_of_lt hbound (memLp_one_iff_integrable.mpr hf).eLpNorm_lt_top)
 
 omit [MeasurableSpace α] [IsFiniteMeasure μ] in
 theorem birkhoffAverage_sub_birkhoffLimit (n : ℕ) (hn : 1 ≤ n) (x : α) :

@@ -8,9 +8,6 @@ $$\hat 0 \not\approx \hat 1 * T(x, y, \hat 0, \hat 1) \;\vdash_{\mathcal{R}_G}\;
 
 is valid if and only if every nonempty word over $\{0, 1\}$ belongs to $L(G)$.
 
-When $s(\hat 0) \ne s(\hat 1)$, a structure $(s, h)$ encodes at
-most one word, which is read off by following the second fields from $s(x)$ for as many steps as there are cells.
-
 ## Depends on
 
 - [Entailment problem of a binary Greibach grammar](entailment-problem-of-a-greibach-grammar.md)
@@ -21,12 +18,15 @@ most one word, which is read off by following the second fields from $s(x)$ for 
   for the heaps that satisfy each side
 - [Heap segment encoding a binary word](heap-segment-encoding-a-binary-word.md),
   for a structure with $s(\hat 0) \ne s(\hat 1)$ that encodes a given nonempty word, which exists as there are infinitely many locations
+- [Unique decoding of a binary heap segment](unique-decoding-of-a-binary-heap-segment.md)
 
 ## Expansion
 
-A good expansion checks the statement against the proof of Theorem 6 of the source named on the page of the entailment problem, and
-gives a page to the fact that a structure with $s(\hat 0) \ne s(\hat 1)$ encodes at most one word.
+Every nonempty binary word $a_1\cdots a_m$ has an encoding with distinct letter locations. Since there are infinitely many locations, choose pairwise distinct non-bottom locations $b_0,b_1,\ell_1,\ldots,\ell_{m+1}$. Set $s(\hat 0)=b_0$, $s(\hat 1)=b_1$, $s(x)=\ell_1$ and $s(y)=\ell_{m+1}$. Take exactly the cells $h(\ell_i)=(b_{a_i},\ell_{i+1})$ for $1\le i\le m$. This is the required heap segment.
 
 ## Sources
 
-The main result is derived here. The entailment problem is that of the page on the [entailment problem of a binary Greibach grammar](entailment-problem-of-a-greibach-grammar.md), which names its source.
+- Mnacho Echenim, Radu Iosif and Nicolas Peltier, "Unifying Decidable Entailments in Separation Logic with Inductive
+  Definitions", in *Automated Deduction – CADE 28*, Lecture Notes in Computer Science 12699, pp. 183–199, Springer, 2021,
+  <https://doi.org/10.1007/978-3-030-79876-5_11>; arXiv:2012.14361v2 (the report version): the proof of Theorem 6 of
+  that version.

@@ -20,6 +20,9 @@ namespace WantedExt.Logic.QuadraticCompositumProTwoGaloisWanted
 
 open MathlibExt.GroupTheory.FreeProPFixedSubgroupKourovka12Problem70Wanted
 
+-- The rational scalar action of a subfield would otherwise be preferred to that of the algebra `L`,
+-- for which the Krull topology is defined.
+attribute [-instance] SubfieldClass.instSMulRat in
 /-- **The compositum of all quadratic fields is a pro-$2$ Galois extension of the rationals.**
 Fix an algebraic closure $\Omega$ of $\mathbb{Q}$. Let $\mathbb{Q}^{(2)}$ be the compositum
 of all intermediate fields $F$ in $\Omega$ with $[F:\mathbb{Q}] \le 2$. Then

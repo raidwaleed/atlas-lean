@@ -697,8 +697,8 @@ private lemma continuousOn_d2G : ContinuousOn (fun p : ℝ × EE n => d2G p.1 p.
     (Ioi 0 ×ˢ univ) := by
   have h1 : Continuous (fun p : ℝ × EE n => ip n p.2) := (ip n).continuous.comp continuous_snd
   have h2 : Continuous (fun p : ℝ × EE n =>
-      ContinuousLinearMap.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ) (ip n p.2) (ip n p.2)) :=
-    ((ContinuousLinearMap.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).continuous.comp h1).clm_apply h1
+      StrongDual.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ) (ip n p.2) (ip n p.2)) :=
+    ((StrongDual.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).continuous.comp h1).clm_apply h1
   have h3 : ContinuousOn (fun p : ℝ × EE n => G p.1 p.2 / (4 * p.1 ^ 2)) (Ioi 0 ×ˢ univ) := by
     refine ContinuousOn.div continuousOn_G (by fun_prop) fun p hp => ?_
     have : (0 : ℝ) < p.1 := hp.1
@@ -1989,8 +1989,8 @@ private abbrev Bil (n : ℕ) := EE n →L[ℝ] EE n →L[ℝ] ℝ
 
 /-- the derivative of `z ↦ ⟪z, ·⟫⟪z, ·⟫` -/
 private noncomputable def dS (z : EE n) : EE n →L[ℝ] Bil n :=
-  ((ContinuousLinearMap.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)) (ip n z)).comp (ip n) +
-  ((ContinuousLinearMap.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).flip (ip n z)).comp (ip n)
+  ((StrongDual.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)) (ip n z)).comp (ip n) +
+  ((StrongDual.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).flip (ip n z)).comp (ip n)
 
 private lemma dS_apply (z v : EE n) :
     dS z v = (ip n z).smulRight (ip n v) + (ip n v).smulRight (ip n z) := by
@@ -1998,7 +1998,7 @@ private lemma dS_apply (z v : EE n) :
 
 private lemma hasFDerivAt_S (z : EE n) :
     HasFDerivAt (fun z : EE n => (ip n z).smulRight (ip n z)) (dS z) z := by
-  have h := (ContinuousLinearMap.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).hasFDerivAt_of_bilinear
+  have h := (StrongDual.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).hasFDerivAt_of_bilinear
     (ip n).hasFDerivAt (ip n).hasFDerivAt (x := z)
   refine h.congr_fderiv ?_
   ext v a b
@@ -2084,9 +2084,9 @@ private lemma continuous_d3G {t : ℝ} (ht : 0 < t) : Continuous (d3G t : EE n �
   unfold d3G
   refine Continuous.sub (Continuous.add ?_ ?_) ?_
   · exact (h3.div_const _).smul continuous_dS
-  · exact ((ContinuousLinearMap.smulRightL ℝ (EE n) (Bil n)).continuous.comp
+  · exact ((StrongDual.smulRightL ℝ (EE n) (Bil n)).continuous.comp
       (h4.const_smul (1 / (4 * t ^ 2)))).clm_apply h2
-  · exact ((ContinuousLinearMap.smulRightL ℝ (EE n) (Bil n)).continuous.comp
+  · exact ((StrongDual.smulRightL ℝ (EE n) (Bil n)).continuous.comp
       (h4.const_smul (1 / (2 * t)))).clm_apply (continuous_const (y := ip n))
 
 section
@@ -6969,7 +6969,7 @@ private lemma green (H : o.Sol T U U1 U2 h h1 F) {s τ : ℝ} (hs : s ∈ Ioc 0 
   have sm : ∀ {p q : EE n → EE n →L[ℝ] ℝ}, ContinuousOn p (closure Ω) →
       ContinuousOn q (closure Ω) → ContinuousOn (fun y => (p y).smulRight (q y)) (closure Ω) := by
     intro p q hp hq
-    exact (ContinuousLinearMap.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).continuous₂.comp_continuousOn
+    exact (StrongDual.smulRightL ℝ (EE n) (EE n →L[ℝ] ℝ)).continuous₂.comp_continuousOn
       (hp.prodMk hq)
   have key := o.flux
     (X := fun y => o.k0 τ y x • U1 s y - U s y • o.k1 τ y x + o.k0 τ y x • h s y)
@@ -8528,7 +8528,7 @@ private theorem exists_sys {κ T K Lg : ℝ} (hT : 0 < T) {u0 v0 w0 : EE n → �
       c1 := U.c1
       c2 := U.c2
       ch := (cuu.smul V.c1).neg
-      ch1 := ((((ContinuousLinearMap.smulRightL ℝ (EE n)
+      ch1 := ((((StrongDual.smulRightL ℝ (EE n)
         (EE n →L[ℝ] ℝ)).continuous.comp_continuousOn U.c1).clm_apply V.c1).add
         (cuu.smul V.c2)).neg
       cF := cF.sub cuu
@@ -12429,7 +12429,7 @@ private theorem main (hn : 1 ≤ n) (hΩ : IsSmoothBoundedDomain Ω) (f : ℝ �
           c1 := c1u
           c2 := c2u
           ch := (c0u.smul c1v).neg
-          ch1 := ((((ContinuousLinearMap.smulRightL ℝ (EE n)
+          ch1 := ((((StrongDual.smulRightL ℝ (EE n)
             (EE n →L[ℝ] ℝ)).continuous.comp_continuousOn c1u).clm_apply c1v).add
             (c0u.smul c2v)).neg
           cF := (continuousOn_const.sub cf).sub c0u

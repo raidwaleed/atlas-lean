@@ -83,7 +83,6 @@ variable {C D : Type*} [Category* C] [Abelian C] [Category* D] [Abelian D]
   {E : DerivedCategory C ⥤ DerivedCategory D} [E.CommShift ℤ]
   (η : ∀ i : ℤ, Q ⋙ E ⋙ DerivedCategory.homologyFunctor D i ≅
     HomologicalComplex.homologyFunctor C (.up ℤ) i ⋙ F)
-  {A B : CochainComplex C ℤ}
 
 private theorem shift_agree {X Y : DerivedCategory D} (f g : X ⟶ Y)
     (h : ∀ i, (DerivedCategory.homologyFunctor D i).map f =
@@ -124,38 +123,6 @@ private theorem boundary_square {S T : ShortComplex (CochainComplex C ℤ)}
     ← factor_delta_assoc (η i) hS, ← shiftedFactor_map, ← assoc, eq,
     assoc, factor_delta, factor_map_assoc]
 
-variable [F.Full]
-
-private def recoverMap (w : E.obj (Q.obj A) ⟶ E.obj (Q.obj B)) (i : ℤ) :
-    A.homology i ⟶ B.homology i :=
-  F.preimage ((η i).inv.app A ≫ (DerivedCategory.homologyFunctor D i).map w ≫
-    (η i).hom.app B)
-
-omit [F.Faithful] [E.CommShift ℤ] in
-@[reassoc]
-private theorem recoverMap_spec (w : E.obj (Q.obj A) ⟶ E.obj (Q.obj B)) (i : ℤ) :
-    (DerivedCategory.homologyFunctor D i).map w ≫ (η i).hom.app B =
-      (η i).hom.app A ≫ F.map (recoverMap η w i) := by
-  rw [recoverMap, F.map_preimage, Iso.hom_inv_id_app_assoc]
-
-omit [E.CommShift ℤ] in
-private theorem recoverMap_eq (w : E.obj (Q.obj A) ⟶ E.obj (Q.obj B))
-    (f : A ⟶ B) (i : ℤ) :
-    homologyMap f i = recoverMap η w i ↔
-      (DerivedCategory.homologyFunctor D i).map (E.map (Q.map f)) =
-      (DerivedCategory.homologyFunctor D i).map w := by
-  rw [← cancel_mono ((η i).hom.app B), recoverMap_spec η w]
-  change _ ↔ (E ⋙ DerivedCategory.homologyFunctor D i).map (Q.map f) ≫ _ = _
-  rw [factor_map, cancel_epi, F.map_injective.eq_iff]
-
-omit [E.CommShift ℤ] in
-private theorem recoverMap_comp {Z : CochainComplex C ℤ}
-    (u : E.obj (Q.obj A) ⟶ E.obj (Q.obj B)) (v : E.obj (Q.obj B) ⟶ E.obj (Q.obj Z)) (i : ℤ) :
-    recoverMap η (u ≫ v) i = recoverMap η u i ≫ recoverMap η v i := by
-  apply F.map_injective
-  rw [F.map_comp, ← cancel_epi ((η i).hom.app A), ← recoverMap_spec, ← recoverMap_spec_assoc,
-    ← recoverMap_spec, Functor.map_comp, assoc]
-
 end Transport
 
 section Field
@@ -178,22 +145,28 @@ private theorem realize_triangle (hS : S.ShortExact) (hT : T.ShortExact)
     ∃ b : S.X₂ ≅ T.X₂, S.f ≫ b.hom = e.hom ≫ T.f ∧ b.hom ≫ T.g = S.g ≫ g.hom ∧
       ∀ i, (DerivedCategory.homologyFunctor D i).map w.hom₂ =
         (DerivedCategory.homologyFunctor D i).map (E.map (Q.map b.hom)) := by
+  let H := DerivedCategory.homologyFunctor D
+  choose v hv using fun i : ℤ ↦ F.map_surjective
+    ((η i).inv.app S.X₂ ≫ (H i).map w.hom₂ ≫ (η i).hom.app T.X₂)
   have strict {A B : CochainComplex (ModuleCat.{0} K) ℤ} (f : A ⟶ B) (i : ℤ) :
-      homologyMap f i = recoverMap η (E.map (Q.map f)) i :=
-    (recoverMap_eq η _ f i).mpr rfl
-  have hf (i : ℤ) : homologyMap S.f i ≫ recoverMap η w.hom₂ i =
-      homologyMap e.hom i ≫ homologyMap T.f i := by
-    have he := (recoverMap_eq η w.hom₁ e.hom i).mpr (ha i).symm
-    rw [he, strict S.f, strict T.f, ← recoverMap_comp, ← recoverMap_comp]
-    exact congrArg (fun k ↦ recoverMap η k i) w.comm₁
-  have hg (i : ℤ) : recoverMap η w.hom₂ i ≫ homologyMap T.g i =
-      homologyMap S.g i ≫ homologyMap g.hom i := by
-    have he := (recoverMap_eq η w.hom₃ g.hom i).mpr (hc i).symm
-    rw [he, strict S.g, strict T.g, ← recoverMap_comp, ← recoverMap_comp]
-    exact congrArg (fun k ↦ recoverMap η k i) w.comm₂.symm
-  obtain ⟨b, h₁, h₂, hb⟩ := lift_homology_sequence hS hT e g (recoverMap η w.hom₂)
-    hf hg (boundary_square η hS hT e.hom g.hom w ha hc)
-  exact ⟨b, h₁, h₂, fun i ↦ ((recoverMap_eq η w.hom₂ b.hom i).mp (hb i)).symm⟩
+      F.map (homologyMap f i) = (η i).inv.app A ≫ (H i).map (E.map (Q.map f)) ≫
+        (η i).hom.app B := (NatIso.naturality_1 (η i) f).symm
+  have squares (i : ℤ) : homologyMap S.f i ≫ v i = homologyMap e.hom i ≫ homologyMap T.f i ∧
+      v i ≫ homologyMap T.g i = homologyMap S.g i ≫ homologyMap g.hom i := by
+    constructor
+    all_goals
+      apply F.map_injective
+      simp only [F.map_comp, hv, strict]
+      simp only [H, ← ha i, ← hc i, assoc, Iso.hom_inv_id_app_assoc, ← Functor.map_comp_assoc,
+        cancel_epi, cancel_mono]
+    · exact congrArg (H i).map w.comm₁
+    · exact congrArg (H i).map w.comm₂.symm
+  obtain ⟨b, h₁, h₂, hb⟩ := lift_homology_sequence hS hT e g v
+    (fun i ↦ (squares i).1) (fun i ↦ (squares i).2) (boundary_square η hS hT e.hom g.hom w ha hc)
+  refine ⟨b, h₁, h₂, fun i ↦ ?_⟩
+  have h := hv i
+  rw [← hb, strict, cancel_epi, cancel_mono] at h
+  exact h.symm
 
 end Field
 
@@ -234,21 +207,7 @@ def sheafTriangle : Pretriangulated.Triangle (FourierMukai.D (Spec (.of K))) :=
   (derivedPushforward f ⋙ derivedPullback a).mapTriangle.obj
     (triangleOfSES (S.sheafExact p))
 
-private theorem inv_first : (S.triangle p).inv.hom₁ = (S.comparison (p + 1)).inv := by
-  apply (cancel_epi (S.comparison (p + 1)).hom).mp
-  rw [Iso.hom_inv_id, ← S.triangle_first]
-  exact congrArg (fun x ↦ x.hom₁) (S.triangle p).hom_inv_id
-
-private theorem inv_middle : (S.triangle p).inv.hom₂ = (S.comparison p).inv := by
-  apply (cancel_epi (S.comparison p).hom).mp
-  rw [Iso.hom_inv_id, ← S.triangle_middle]
-  exact congrArg (fun x ↦ x.hom₂) (S.triangle p).hom_inv_id
-
-private theorem inv_last : (S.triangle p).inv.hom₃ = (S.gradedComparison p).inv := by
-  apply (cancel_epi (S.gradedComparison p).hom).mp
-  rw [Iso.hom_inv_id, ← S.triangle_last]
-  exact congrArg (fun x ↦ x.hom₃) (S.triangle p).hom_inv_id
-
+open Pretriangulated.Triangle in
 /-- For two filtered presentations of the same tuple over a field with the same
 subset presentations, fix a morphism of the pushed sheaf triangles at index `p`.
 Suppose strict isomorphisms at `p + 1` and on the graded quotient realize its first
@@ -271,23 +230,18 @@ theorem lift_step (w : S.sheafTriangle p ⟶ T.sheafTriangle p)
         ((S.comparison p).hom ≫ w.hom₂ ≫ (T.comparison p).inv) =
           (DerivedCategory.homologyFunctor _ i).map ((derivedTilde (.of K)).map (Q.map b.hom)) := by
   let v := (S.triangle p).hom ≫ w ≫ (T.triangle p).inv
-  have h₁ : v.hom₁ = (S.comparison (p + 1)).hom ≫ w.hom₁ ≫ (T.comparison (p + 1)).inv := by
-    rw [← S.triangle_first, ← T.inv_first]
-    rfl
-  have h₂ : v.hom₂ = (S.comparison p).hom ≫ w.hom₂ ≫ (T.comparison p).inv := by
-    rw [← S.triangle_middle, ← T.inv_middle]
-    rfl
-  have h₃ : v.hom₃ = (S.gradedComparison p).hom ≫ w.hom₃ ≫ (T.gradedComparison p).inv := by
-    rw [← S.triangle_last, ← T.inv_last]
-    rfl
+  rw [← S.triangle_first p, ← (Iso.inv_eq_inv (π₁.mapIso (T.triangle p))
+    (T.comparison (p + 1))).mpr (T.triangle_first p)] at ha
+  rw [← S.triangle_last p, ← (Iso.inv_eq_inv (π₃.mapIso (T.triangle p))
+    (T.gradedComparison p)).mpr (T.triangle_last p)] at hc
+  rw [← S.triangle_middle p, ← (Iso.inv_eq_inv (π₂.mapIso (T.triangle p))
+    (T.comparison p)).mpr (T.triangle_middle p)]
   let ff := tilde.fullyFaithfulFunctor (R := CommRingCat.of K)
   have := ff.faithful
   have := ff.full
   let inst := derivedTildeShift (.of K)
-  obtain ⟨b, hf, hg, hb⟩ := realize_triangle (K := K) (tildeHomology (.of K))
-    (S.coefficientExact p) (T.coefficientExact p) e g v
-    (by intro i; rw [h₁]; exact ha i) (by intro i; rw [h₃]; exact hc i)
-  exact ⟨b, hf, hg, fun i ↦ by rw [← h₂]; exact hb i⟩
+  exact realize_triangle (K := K) (tildeHomology (.of K))
+    (S.coefficientExact p) (T.coefficientExact p) e g v ha hc
 
 end FilteredKoszulSource
 

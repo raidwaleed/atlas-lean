@@ -8,7 +8,9 @@ $$
 
 Here the derivative is ordinary differentiation, with the zeroth iterate the identity. At a point $z\in\mathbb C$ that is neither a zero nor a pole of $f$, write $L_k(f)(z)$ for the evaluation of this rational function. The notation $(\log f)^{(k)}$ denotes $L_k(f)$ without choosing any logarithm branch.
 
-## Depends on
+More generally, $L_k(f)$ is defined in the same way for a rational function $f$ over any field $K$, where the derivative of a quotient $p/q$ of polynomials is $(p'q-pq')/q^2$. For $f=0$ the quotient $f'/f$ is read as $0$, and for $k=0$ the definition is read as that of $L_1$. The general form is defined here.
+
+## Informally uses
 
 - [Polynomials in one variable](../../polynomial-ring.md)
 - [Complex derivative at a point](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-riemann-equations/complex-derivative.md)

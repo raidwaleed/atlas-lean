@@ -567,7 +567,7 @@ private theorem weights [IsFiniteMeasure μ] {f : ℕ → α → ℝ} {g : α �
       rw [Measure.restrict_univ] at h
       exact (root_size (hf n).2 (hf n).1).2.trans_le (ENNReal.ofReal_le_ofReal
         (Real.sqrt_le_sqrt h))
-  have hv := hui.memLp_of_ae_tendsto ha
+  have hv := hui.memLp_of_ae_tendsto ha two_ne_zero
   let w (n) := (hr n).toLp _
   have he (n) : ⇑(w n) =ᵐ[μ] u n := (hr n).coeFn_toLp
   refine ⟨w, hv.toLp _, he, hv.coeFn_toLp, ?_⟩

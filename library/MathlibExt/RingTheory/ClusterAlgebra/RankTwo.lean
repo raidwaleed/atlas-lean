@@ -91,23 +91,31 @@ lemma rankTwoSeq_add_two_of_odd {b c : ℕ} {x y : K} {k : ℕ} (hk : k % 2 = 1)
     rankTwoSeq b c x y (k + 2) = (rankTwoSeq b c x y (k + 1) ^ b + 1) / rankTwoSeq b c x y k := by
   simp [rankTwoSeq_add_two, hk]
 
-/-- If the recurrence is periodic at two consecutive places and the exponent pattern is
-`d`-periodic, then it is periodic from there on. -/
-private lemma rankTwoSeq_periodic_of_base {b c : ℕ} {x y : K} (d : ℕ)
-    (hexp : ∀ k, (if (k + d) % 2 = 0 then c else b) = if k % 2 = 0 then c else b)
-    (h0 : rankTwoSeq b c x y d = x) (h1 : rankTwoSeq b c x y (d + 1) = y) :
-    ∀ k, rankTwoSeq b c x y (k + d) = rankTwoSeq b c x y k := by
-  have key : ∀ k, rankTwoSeq b c x y (k + d) = rankTwoSeq b c x y k ∧
-      rankTwoSeq b c x y (k + 1 + d) = rankTwoSeq b c x y (k + 1) := by
-    intro k
-    induction k with
-    | zero => exact ⟨by simpa using h0, by simpa [Nat.add_comm] using h1⟩
-    | succ k ih =>
-      refine ⟨ih.2, ?_⟩
-      have e : k + 1 + 1 + d = (k + d) + 2 := by omega
-      rw [e, rankTwoSeq_add_two, rankTwoSeq_add_two, hexp k,
-        show k + d + 1 = k + 1 + d by omega, ih.2, ih.1]
-  exact fun k => (key k).1
+/-- One step of the recurrence, given values `p` of `z (k + 1)` and `q` of the nonzero term `z k`:
+if `p ^ e + 1 = r * q`, with `e = c` for even `k` and `e = b` for odd `k`, then `z (k + 2) = r`. -/
+private lemma rankTwoSeq_step {b c : ℕ} {x y p q r : K} {k : ℕ} (hk : rankTwoSeq b c x y k ≠ 0)
+    (h1 : rankTwoSeq b c x y (k + 1) = p) (h0 : rankTwoSeq b c x y k = q)
+    (h : p ^ (if k % 2 = 0 then c else b) + 1 = r * q) : rankTwoSeq b c x y (k + 2) = r := by
+  rw [rankTwoSeq_add_two, div_eq_iff hk, h1, h0, h]
+
+/-- For the recurrence started at `x, y`, assume all terms are nonzero, the exponent pattern (`c` at
+even and `b` at odd places) is `(n + 2)`-periodic, `z n = p`, `z (n + 1) = q`, `q ^ e + 1 = x * p`
+and `x ^ e' + 1 = y * q`, where `e`, `e'` are the exponents at `n`, `n + 1`. Then
+`z (k + (n + 2)) = z k` for every `k`. -/
+private lemma rankTwoSeq_periodic_of_step {b c : ℕ} {x y p q : K} (n : ℕ)
+    (hz : ∀ k, rankTwoSeq b c x y k ≠ 0)
+    (hexp : ∀ k, (if (k + (n + 2)) % 2 = 0 then c else b) = if k % 2 = 0 then c else b)
+    (hp : rankTwoSeq b c x y n = p) (hq : rankTwoSeq b c x y (n + 1) = q)
+    (h0 : q ^ (if n % 2 = 0 then c else b) + 1 = x * p)
+    (h1 : x ^ (if (n + 1) % 2 = 0 then c else b) + 1 = y * q) (k : ℕ) :
+    rankTwoSeq b c x y (k + (n + 2)) = rankTwoSeq b c x y k := by
+  have hx := rankTwoSeq_step (hz n) hq hp h0
+  induction k using Nat.twoStepInduction with
+  | zero => simpa using hx
+  | one => exact Nat.add_comm (n + 2) 1 ▸ rankTwoSeq_step (hz (n + 1)) hx hq h1
+  | more k ih0 ih1 =>
+    rw [show k + 2 + (n + 2) = k + (n + 2) + 2 by omega, rankTwoSeq_add_two, rankTwoSeq_add_two,
+      hexp k, show k + (n + 2) + 1 = k + 1 + (n + 2) by omega, ih1, ih0]
 
 /-- **Cluster variables of type `A₂`.** For the coefficient-free cluster algebra `A(1, 1)`
 with initial cluster `(x, y)`, the next three cluster variables are the Laurent polynomials
@@ -121,19 +129,11 @@ theorem rankTwoSeq_one_one_laurent {x y : K} (hz : ∀ k, rankTwoSeq 1 1 x y k �
       rankTwoSeq 1 1 x y 4 = (x + 1) / y := by
   have hx : x ≠ 0 := hz 0
   have hy : y ≠ 0 := hz 1
-  have e2 : rankTwoSeq 1 1 x y 2 = (y + 1) / x := by
-    rw [rankTwoSeq_add_two_of_even (k := 0) rfl]
-    simp
-  have e3 : rankTwoSeq 1 1 x y 3 = (x + y + 1) / (x * y) := by
-    rw [rankTwoSeq_add_two_of_odd (k := 1) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]),
-      rankTwoSeq_one, e2]
-    field_simp
-    ring
-  have e4 : rankTwoSeq 1 1 x y 4 = (x + 1) / y := by
-    rw [rankTwoSeq_add_two_of_even (k := 2) rfl, div_eq_div_iff (hz _) hy, e3, e2]
-    field_simp
-    ring
-  exact ⟨e2, e3, e4⟩
+  have e2 : rankTwoSeq 1 1 x y 2 = (y + 1) / x :=
+    rankTwoSeq_step (hz 0) rfl rfl (by simp [hx])
+  have e3 : rankTwoSeq 1 1 x y 3 = (x + y + 1) / (x * y) :=
+    rankTwoSeq_step (hz 1) e2 rfl (by simp; field_simp; ring)
+  exact ⟨e2, e3, rankTwoSeq_step (hz 2) e3 e2 (by simp; field_simp; ring)⟩
 
 /-- **Five-periodicity in type `A₂`.** The cluster variables of the coefficient-free cluster
 algebra `A(1, 1)` repeat with period `5 = h + 2`, `h = 3` the Coxeter number of `A₂`
@@ -146,14 +146,8 @@ theorem rankTwoSeq_one_one_periodic {x y : K} (hz : ∀ k, rankTwoSeq 1 1 x y k 
   have hx : x ≠ 0 := hz 0
   have hy : y ≠ 0 := hz 1
   obtain ⟨-, e3, e4⟩ := rankTwoSeq_one_one_laurent hz
-  have e5 : rankTwoSeq 1 1 x y 5 = x := by
-    rw [rankTwoSeq_add_two_of_odd (k := 3) rfl, div_eq_iff (hz _), e4, e3]
-    field_simp
-    ring
-  have e6 : rankTwoSeq 1 1 x y 6 = y := by
-    rw [rankTwoSeq_add_two_of_even (k := 4) rfl, div_eq_iff (hz _), e5, e4]
-    field_simp
-  exact rankTwoSeq_periodic_of_base 5 (fun _ => by simp) e5 e6 k
+  exact rankTwoSeq_periodic_of_step 3 hz (fun _ => by simp) e3 e4 (by simp; field_simp; ring)
+    (by simp; field_simp) k
 
 /-- **Cluster variables of type `B₂`.** For the coefficient-free cluster algebra `A(1, 2)`
 with initial cluster `(x, y)`, the next four cluster variables are `(y² + 1) / x`,
@@ -167,23 +161,13 @@ theorem rankTwoSeq_one_two_laurent {x y : K} (hz : ∀ k, rankTwoSeq 1 2 x y k �
       rankTwoSeq 1 2 x y 5 = (x + 1) / y := by
   have hx : x ≠ 0 := hz 0
   have hy : y ≠ 0 := hz 1
-  have e2 : rankTwoSeq 1 2 x y 2 = (y ^ 2 + 1) / x := by
-    rw [rankTwoSeq_add_two_of_even (k := 0) rfl]
-    simp
-  have e3 : rankTwoSeq 1 2 x y 3 = (x + y ^ 2 + 1) / (x * y) := by
-    rw [rankTwoSeq_add_two_of_odd (k := 1) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]),
-      rankTwoSeq_one, e2]
-    field_simp
-    ring
-  have e4 : rankTwoSeq 1 2 x y 4 = (x ^ 2 + y ^ 2 + 2 * x + 1) / (x * y ^ 2) := by
-    rw [rankTwoSeq_add_two_of_even (k := 2) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]), e3, e2]
-    field_simp
-    ring
-  have e5 : rankTwoSeq 1 2 x y 5 = (x + 1) / y := by
-    rw [rankTwoSeq_add_two_of_odd (k := 3) rfl, div_eq_div_iff (hz _) hy, e4, e3]
-    field_simp
-    ring
-  exact ⟨e2, e3, e4, e5⟩
+  have e2 : rankTwoSeq 1 2 x y 2 = (y ^ 2 + 1) / x :=
+    rankTwoSeq_step (hz 0) rfl rfl (by simp [hx])
+  have e3 : rankTwoSeq 1 2 x y 3 = (x + y ^ 2 + 1) / (x * y) :=
+    rankTwoSeq_step (hz 1) e2 rfl (by simp; field_simp; ring)
+  have e4 : rankTwoSeq 1 2 x y 4 = (x ^ 2 + y ^ 2 + 2 * x + 1) / (x * y ^ 2) :=
+    rankTwoSeq_step (hz 2) e3 e2 (by simp; field_simp; ring)
+  exact ⟨e2, e3, e4, rankTwoSeq_step (hz 3) e4 e3 (by simp; field_simp; ring)⟩
 
 /-- **Six-periodicity in type `B₂`.** The cluster variables of the coefficient-free cluster
 algebra `A(1, 2)` repeat with period `6 = h + 2`, `h = 4` the Coxeter number of `B₂`
@@ -195,15 +179,8 @@ theorem rankTwoSeq_one_two_periodic {x y : K} (hz : ∀ k, rankTwoSeq 1 2 x y k 
   have hx : x ≠ 0 := hz 0
   have hy : y ≠ 0 := hz 1
   obtain ⟨-, -, e4, e5⟩ := rankTwoSeq_one_two_laurent hz
-  have e6 : rankTwoSeq 1 2 x y 6 = x := by
-    rw [rankTwoSeq_add_two_of_even (k := 4) rfl, div_eq_iff (hz _), e5, e4]
-    field_simp
-    ring
-  have e7 : rankTwoSeq 1 2 x y 7 = y := by
-    rw [rankTwoSeq_add_two_of_odd (k := 5) rfl, div_eq_iff (hz _), e6, e5]
-    field_simp
-  refine rankTwoSeq_periodic_of_base 6 (fun j => ?_) e6 e7 k
-  simp [Nat.add_mod]
+  exact rankTwoSeq_periodic_of_step 4 hz (fun _ => by simp [Nat.add_mod]) e4 e5
+    (by simp; field_simp; ring) (by simp; field_simp) k
 
 /-- **Cluster variables of type `G₂`.** For the coefficient-free cluster algebra `A(1, 3)`
 with initial cluster `(x, y)`, the next six cluster variables are the Laurent polynomials
@@ -220,32 +197,18 @@ theorem rankTwoSeq_one_three_laurent {x y : K} (hz : ∀ k, rankTwoSeq 1 3 x y k
       rankTwoSeq 1 3 x y 7 = (x + 1) / y := by
   have hx : x ≠ 0 := hz 0
   have hy : y ≠ 0 := hz 1
-  have e2 : rankTwoSeq 1 3 x y 2 = (y ^ 3 + 1) / x := by
-    rw [rankTwoSeq_add_two_of_even (k := 0) rfl]
-    simp
-  have e3 : rankTwoSeq 1 3 x y 3 = (x + y ^ 3 + 1) / (x * y) := by
-    rw [rankTwoSeq_add_two_of_odd (k := 1) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]),
-      rankTwoSeq_one, e2]
-    field_simp
-    ring
+  have e2 : rankTwoSeq 1 3 x y 2 = (y ^ 3 + 1) / x :=
+    rankTwoSeq_step (hz 0) rfl rfl (by simp [hx])
+  have e3 : rankTwoSeq 1 3 x y 3 = (x + y ^ 3 + 1) / (x * y) :=
+    rankTwoSeq_step (hz 1) e2 rfl (by simp; field_simp; ring)
   have e4 : rankTwoSeq 1 3 x y 4 =
-      (x ^ 3 + 3 * x ^ 2 + 3 * x * y ^ 3 + 3 * x + y ^ 6 + 2 * y ^ 3 + 1) / (x ^ 2 * y ^ 3) := by
-    rw [rankTwoSeq_add_two_of_even (k := 2) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]), e3, e2]
-    field_simp
-    ring
-  have e5 : rankTwoSeq 1 3 x y 5 = (x ^ 2 + 2 * x + y ^ 3 + 1) / (x * y ^ 2) := by
-    rw [rankTwoSeq_add_two_of_odd (k := 3) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]), e4, e3]
-    field_simp
-    ring
-  have e6 : rankTwoSeq 1 3 x y 6 = (x ^ 3 + 3 * x ^ 2 + 3 * x + y ^ 3 + 1) / (x * y ^ 3) := by
-    rw [rankTwoSeq_add_two_of_even (k := 4) rfl, div_eq_div_iff (hz _) (by simp [hx, hy]), e5, e4]
-    field_simp
-    ring
-  have e7 : rankTwoSeq 1 3 x y 7 = (x + 1) / y := by
-    rw [rankTwoSeq_add_two_of_odd (k := 5) rfl, div_eq_div_iff (hz _) hy, e6, e5]
-    field_simp
-    ring
-  exact ⟨e2, e3, e4, e5, e6, e7⟩
+      (x ^ 3 + 3 * x ^ 2 + 3 * x * y ^ 3 + 3 * x + y ^ 6 + 2 * y ^ 3 + 1) / (x ^ 2 * y ^ 3) :=
+    rankTwoSeq_step (hz 2) e3 e2 (by simp; field_simp; ring)
+  have e5 : rankTwoSeq 1 3 x y 5 = (x ^ 2 + 2 * x + y ^ 3 + 1) / (x * y ^ 2) :=
+    rankTwoSeq_step (hz 3) e4 e3 (by simp; field_simp; ring)
+  have e6 : rankTwoSeq 1 3 x y 6 = (x ^ 3 + 3 * x ^ 2 + 3 * x + y ^ 3 + 1) / (x * y ^ 3) :=
+    rankTwoSeq_step (hz 4) e5 e4 (by simp; field_simp; ring)
+  exact ⟨e2, e3, e4, e5, e6, rankTwoSeq_step (hz 5) e6 e5 (by simp; field_simp; ring)⟩
 
 /-- **Eight-periodicity in type `G₂`.** The cluster variables of the coefficient-free cluster
 algebra `A(1, 3)` repeat with period `8 = h + 2`, `h = 6` the Coxeter number of `G₂`
@@ -257,15 +220,8 @@ theorem rankTwoSeq_one_three_periodic {x y : K} (hz : ∀ k, rankTwoSeq 1 3 x y 
   have hx : x ≠ 0 := hz 0
   have hy : y ≠ 0 := hz 1
   obtain ⟨-, -, -, -, e6, e7⟩ := rankTwoSeq_one_three_laurent hz
-  have e8 : rankTwoSeq 1 3 x y 8 = x := by
-    rw [rankTwoSeq_add_two_of_even (k := 6) rfl, div_eq_iff (hz _), e7, e6]
-    field_simp
-    ring
-  have e9 : rankTwoSeq 1 3 x y 9 = y := by
-    rw [rankTwoSeq_add_two_of_odd (k := 7) rfl, div_eq_iff (hz _), e8, e7]
-    field_simp
-  refine rankTwoSeq_periodic_of_base 8 (fun j => ?_) e8 e9 k
-  simp [Nat.add_mod]
+  exact rankTwoSeq_periodic_of_step 6 hz (fun _ => by simp [Nat.add_mod]) e6 e7
+    (by simp; field_simp; ring) (by simp; field_simp) k
 
 /-- **Exchange matrix of `A(b, c)`.** The matrix `[[0, b], [-c, 0]]`, whose mutations alternate
 between it and its negative (Fomin, Williams and Zelevinsky, *Introduction to cluster algebras,
@@ -329,10 +285,6 @@ private lemma seedMutation_one_rankTwo (b c : ℕ) (u v : K) :
   · simp [rankTwoMatrix]
   · simp [rankTwoMatrix, ← h]
 
-private lemma mutateSeq_append (w₁ w₂ : List (Fin 2)) (s : (Fin 2 → K) × Matrix (Fin 2) (Fin 2) ℤ) :
-    mutateSeq (w₁ ++ w₂) s = mutateSeq w₂ (mutateSeq w₁ s) := by
-  simp [mutateSeq, List.foldl_append]
-
 /-- **Bridge: seed mutation in rank two is the rank-two recurrence.** Starting from the seed
 `((x, y), [[0, b], [-c, 0]])` and mutating alternately in directions `0` and `1`, `m` times
 each, gives the seed whose cluster is `(z (2m), z (2m + 1))` for `z = rankTwoSeq b c x y`, with
@@ -346,8 +298,9 @@ theorem mutateSeq_rankTwoMatrix (b c : ℕ) (x y : K) (m : ℕ) :
   induction m with
   | zero => simp [mutateSeq]
   | succ m ih =>
-    rw [List.replicate_succ', List.flatten_append, mutateSeq_append, ih]
-    simp only [List.flatten_cons, List.flatten_nil, List.append_nil, mutateSeq, List.foldl_cons,
+    rw [mutateSeq] at ih
+    rw [List.replicate_succ', List.flatten_append, mutateSeq, List.foldl_append, ih]
+    simp only [List.flatten_cons, List.flatten_nil, List.append_nil, List.foldl_cons,
       List.foldl_nil]
     rw [seedMutation_zero_rankTwo, seedMutation_one_rankTwo]
     have e1 : 2 * (m + 1) = 2 * m + 2 := by ring

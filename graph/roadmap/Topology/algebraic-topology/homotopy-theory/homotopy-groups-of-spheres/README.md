@@ -1,5 +1,8 @@
 # Homotopy groups of spheres
 
+Mathematics Subject Classification (MSC2020): 55Q40.
+
+- [Stable and unstable homotopy groups of spheres: core results](stable-and-unstable-homotopy-groups-core-results.md)
 - [The fundamental group of the circle is infinite cyclic](pi1-circle-mul-equiv-int.md)
 - [The sixth homotopy group of the 3-sphere](pi6-sphere-three-mul-equiv-zmod-twelve.md)
 - [Homotopy groups of a product of spaces](homotopy-group-of-product.md)

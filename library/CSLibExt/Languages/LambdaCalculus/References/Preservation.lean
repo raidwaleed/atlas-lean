@@ -53,19 +53,8 @@ theorem rename {Γ Δ S : List (Ty Base)} {t : Term Base} {T : Ty Base}
     (hρ : ∀ x A, Γ[x]? = some A → Δ[ρ x]? = some A) :
     HasType Δ S (t.rename ρ) T := by
   induction h generalizing Δ ρ with
-  | var hx => exact .var (hρ _ _ hx)
-  | lam _ ih =>
-      refine .lam (ih ?_)
-      intro x A hx
-      cases x with
-      | zero => exact hx
-      | succ x => exact hρ x A hx
-  | app _ _ ihf iha => exact .app (ihf hρ) (iha hρ)
-  | unit => exact .unit
-  | loc hl => exact .loc hl
-  | ref _ ih => exact .ref (ih hρ)
-  | deref _ ih => exact .deref (ih hρ)
-  | assign _ _ ih₁ ih₂ => exact .assign (ih₁ hρ) (ih₂ hρ)
+  | lam _ ih => exact .lam (ih fun | 0, _, hx => hx | x + 1, _, hx => hρ x _ hx)
+  | _ => constructor <;> solve_by_elim
 
 /-- **Weakening of typing.** If a term $t$ has type $T$ in a variable context $\Gamma$ under a
 store typing $S$, then for every type $A$, the term obtained from $t$ by shifting each free de
@@ -86,18 +75,8 @@ theorem subst {Γ Δ S : List (Ty Base)} {t : Term Base} {T : Ty Base}
     HasType Δ S (t.subst σ) T := by
   induction h generalizing Δ σ with
   | var hx => exact hσ _ _ hx
-  | @lam _ _ T₁ _ _ _ ih =>
-      refine .lam (ih ?_)
-      intro x A hx
-      cases x with
-      | zero => exact .var hx
-      | succ x => exact (hσ x A hx).weaken T₁
-  | app _ _ ihf iha => exact .app (ihf hσ) (iha hσ)
-  | unit => exact .unit
-  | loc hl => exact .loc hl
-  | ref _ ih => exact .ref (ih hσ)
-  | deref _ ih => exact .deref (ih hσ)
-  | assign _ _ ih₁ ih₂ => exact .assign (ih₁ hσ) (ih₂ hσ)
+  | lam _ ih => exact .lam (ih fun | 0, _, hx => .var hx | x + 1, _, hx => (hσ x _ hx).weaken _)
+  | _ => constructor <;> solve_by_elim
 
 /-- **Substitution lemma for the lambda calculus with references.** Let $\Gamma$ be a variable
 context and $S$ a store typing. If a term $t$ has type $T$ under $S$ and the context that extends
@@ -108,14 +87,8 @@ variable of $t$ by one) gives a term of type $T$ under $\Gamma$ and $S$.
 This is TAPL Lemma 13.5.4 in de Bruijn form. -/
 theorem instantiate {Γ S : List (Ty Base)} {body s : Term Base} {A T : Ty Base}
     (hbody : HasType (A :: Γ) S body T) (hs : HasType Γ S s A) :
-    HasType Γ S (body.instantiate s) T := by
-  refine hbody.subst ?_
-  intro x B hx
-  cases x with
-  | zero =>
-      cases hx
-      exact hs
-  | succ x => exact .var hx
+    HasType Γ S (body.instantiate s) T :=
+  hbody.subst fun | 0, _, hx => Option.some.inj hx ▸ hs | _ + 1, _, hx => .var hx
 
 /-- **Store-typing weakening.** Let $\Gamma$ be a variable context and let $S$ and $S'$ be store
 typings such that $S$ is a prefix of $S'$. If a term $t$ has type $T$ under $\Gamma$ and $S$,
@@ -126,18 +99,10 @@ lists. -/
 theorem extendStore {Γ S S' : List (Ty Base)} {t : Term Base} {T : Ty Base}
     (h : HasType Γ S t T) (hS : S <+: S') : HasType Γ S' t T := by
   induction h with
-  | var hx => exact .var hx
-  | lam _ ih => exact .lam (ih hS)
-  | app _ _ ihf iha => exact .app (ihf hS) (iha hS)
-  | unit => exact .unit
-  | @loc _ S l _ hl =>
-      obtain ⟨rest, rfl⟩ := hS
-      refine .loc ?_
-      rw [List.getElem?_append_left (List.getElem?_eq_some_iff.mp hl).1]
-      exact hl
-  | ref _ ih => exact .ref (ih hS)
-  | deref _ ih => exact .deref (ih hS)
-  | assign _ _ ih₁ ih₂ => exact .assign (ih₁ hS) (ih₂ hS)
+  | loc hl =>
+    obtain ⟨_, rfl⟩ := hS
+    exact .loc ((List.getElem?_append_left (List.getElem?_eq_some_iff.mp hl).1).trans hl)
+  | _ => constructor <;> solve_by_elim
 
 end HasType
 
@@ -200,61 +165,23 @@ theorem preservation {Γ S : List (Ty Base)} {t t' : Term Base} {μ μ' : Store 
     {T : Ty Base} (ht : HasType Γ S t T) (hμ : StoreTyped Γ S μ) (hstep : Step t μ t' μ') :
     ∃ S', S <+: S' ∧ HasType Γ S' t' T ∧ StoreTyped Γ S' μ' := by
   induction hstep generalizing T with
-  | appLeft _ ih =>
-      cases ht with
-      | app hf ha =>
-          obtain ⟨S', hS, hf', hμ'⟩ := ih hf hμ
-          exact ⟨S', hS, .app hf' (ha.extendStore hS), hμ'⟩
-  | appRight _ _ ih =>
-      cases ht with
-      | app hf ha =>
-          obtain ⟨S', hS, ha', hμ'⟩ := ih ha hμ
-          exact ⟨S', hS, .app (hf.extendStore hS) ha', hμ'⟩
-  | appAbs _ =>
-      cases ht with
-      | app hf ha =>
-          cases hf with
-          | lam hbody => exact ⟨S, List.prefix_refl S, hbody.instantiate ha, hμ⟩
-  | ref _ ih =>
-      cases ht with
-      | ref ht =>
-          obtain ⟨S', hS, ht', hμ'⟩ := ih ht hμ
-          exact ⟨S', hS, .ref ht', hμ'⟩
-  | @refValue v μ hval =>
-      cases ht with
-      | @ref _ _ _ T₀ hv =>
-          refine ⟨S ++ [T₀], List.prefix_append S [T₀], .loc ?_, hμ.append hval hv⟩
-          rw [hμ.length_eq]
-          simp
-  | deref _ ih =>
-      cases ht with
-      | deref ht =>
-          obtain ⟨S', hS, ht', hμ'⟩ := ih ht hμ
-          exact ⟨S', hS, .deref ht', hμ'⟩
-  | derefLoc hl =>
-      cases ht with
-      | deref ht =>
-          cases ht with
-          | loc hlS =>
-              obtain ⟨v, hv, _, hvT⟩ := hμ.exists_of_getElem? hlS
-              rw [hl] at hv
-              cases hv
-              exact ⟨S, List.prefix_refl S, hvT, hμ⟩
-  | assignLeft _ ih =>
-      cases ht with
-      | assign ht₁ ht₂ =>
-          obtain ⟨S', hS, ht₁', hμ'⟩ := ih ht₁ hμ
-          exact ⟨S', hS, .assign ht₁' (ht₂.extendStore hS), hμ'⟩
-  | assignRight _ _ ih =>
-      cases ht with
-      | assign ht₁ ht₂ =>
-          obtain ⟨S', hS, ht₂', hμ'⟩ := ih ht₂ hμ
-          exact ⟨S', hS, .assign (ht₁.extendStore hS) ht₂', hμ'⟩
-  | assignLoc hval _ =>
-      cases ht with
-      | assign ht₁ ht₂ =>
-          cases ht₁ with
-          | loc hlS => exact ⟨S, List.prefix_refl S, .unit, hμ.set hlS hval ht₂⟩
+  | appAbs _ => match ht with
+    | .app (.lam hbody) ha => exact ⟨S, List.prefix_refl S, hbody.instantiate ha, hμ⟩
+  | refValue hval => match ht with
+    | .ref hv => exact ⟨_, List.prefix_append S _, .loc (by simp [hμ.length_eq]), hμ.append hval hv⟩
+  | derefLoc hl => match ht with
+    | .deref (.loc hlS) =>
+      obtain ⟨_, hv, _, hvT⟩ := hμ.exists_of_getElem? hlS
+      exact ⟨S, List.prefix_refl S, Option.some.inj (hv.symm.trans hl) ▸ hvT, hμ⟩
+  | assignLoc hval _ => match ht with
+    | .assign (.loc hlS) ht₂ => exact ⟨S, List.prefix_refl S, .unit, hμ.set hlS hval ht₂⟩
+  | _ =>
+    -- For a congruence step, weaken the unchanged subterms to the resulting store typing.
+    rename_i ih
+    cases ht
+    obtain ⟨S', hS, ht', hμ'⟩ := ih (by assumption) hμ
+    refine ⟨S', hS, ?_, hμ'⟩
+    constructor <;> solve_by_elim [HasType.extendStore]
 
 /-- **Preservation for multi-step evaluation.** Let $\Gamma$ be a variable context and $S$ a
 store typing. If a term $t$ has type $T$ under $\Gamma$ and $S$, the store $\mu$ is well typed
@@ -266,16 +193,15 @@ theorem Steps.preservation {Γ S : List (Ty Base)} {t t' : Term Base}
     (ht : HasType Γ S t T) (hμ : StoreTyped Γ S μ) :
     ∃ S', S <+: S' ∧ HasType Γ S' t' T ∧ StoreTyped Γ S' μ' := by
   suffices key : ∀ c : Term Base × Store Base,
-      Relation.ReflTransGen (fun (c c' : Term Base × Store Base) => Step c.1 c.2 c'.1 c'.2)
-        (t, μ) c →
+      Relation.ReflTransGen (fun c c' => Step c.1 c.2 c'.1 c'.2) (t, μ) c →
       ∃ S', S <+: S' ∧ HasType Γ S' c.1 T ∧ StoreTyped Γ S' c.2 from key _ h
   intro c hc
   induction hc with
   | refl => exact ⟨S, List.prefix_refl S, ht, hμ⟩
   | tail _ hstep ih =>
-      obtain ⟨S₁, hS₁, ht₁, hμ₁⟩ := ih
-      obtain ⟨S₂, hS₂, ht₂, hμ₂⟩ := References.preservation ht₁ hμ₁ hstep
-      exact ⟨S₂, hS₁.trans hS₂, ht₂, hμ₂⟩
+    obtain ⟨S₁, hS₁, ht₁, hμ₁⟩ := ih
+    obtain ⟨S₂, hS₂, h₂⟩ := References.preservation ht₁ hμ₁ hstep
+    exact ⟨S₂, hS₁.trans hS₂, h₂⟩
 
 /-- **Type safety.** Let $S$ be a store typing, $T$ a type, $t$ a term of type $T$ in the
 empty variable context under $S$, and $\mu$ a store that is well typed under $S$ in the empty

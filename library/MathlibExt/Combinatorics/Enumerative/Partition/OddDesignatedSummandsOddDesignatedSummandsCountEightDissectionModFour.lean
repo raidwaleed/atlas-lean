@@ -39,7 +39,7 @@ private lemma F_pow_four (k : ℕ) (hk : 0 < k) : F k ^ 4 = F (2 * k) ^ 2 := by
   simp only [← map_pow, coeff_map, Int.coe_castRingHom]
   apply (ZMod.intCast_eq_intCast_iff _ _ 4).mpr
   simpa [Nat.mul_comm] using qEulerProduct_iterated_primePower_congruence 2 2 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
+    Nat.prime_two hk (by decide) n
 
 private lemma isUnit_F (k : ℕ) (hk : 0 < k) : IsUnit (F k) := by
   apply IsUnit.map (PowerSeries.map (Int.castRingHom (ZMod 4)))

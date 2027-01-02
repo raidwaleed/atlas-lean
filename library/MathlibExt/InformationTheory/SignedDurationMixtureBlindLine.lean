@@ -14,21 +14,20 @@ import Mathlib.Tactic
 
 namespace InformationTheory
 
-/-- **Even every signed duration gap misses a line of geometric mixture laws.**
-Draw a latent pair from a four-cell table. Conditional on it, the two durations are
-independent geometric waiting times starting at one. Their mean numbers of failures are
-$a$ or $b$ on the left and $c$ or $d$ on the right, with $0<a<b$ and $0<c<d$. The two profiles
-below give the masses at positive and negative displacements, each including zero. All profiles
-match precisely along a checkerboard line whose four displacements are not equal in magnitude.
-Every strictly positive law has another strictly positive law on this line with the same total.
-Recording also the chance that the left clock stops immediately identifies the table.
+/-- **The blind line of signed duration gaps, for clocks that may stop at once.**
+Draw a latent pair from a four-cell table $p$ with positive entries. Conditional on it, the two
+durations are independent geometric waiting times starting at one. Their mean numbers of failures
+are $a$ or $b$ on the left and $c$ or $d$ on the right, with $0≤a<b$ and $0≤c<d$. A clock with
+mean $0$ always stops at its first trial. The two profiles give the masses of the signed gap at
+positive and negative displacements, each including zero, with $0^0=1$. A real table $q$ has the
+same profiles as $p$ exactly when $q=p+t(D_0,-D_1,-D_2,D_3)$ for some real $t$, where
+$D_0=1+a+c$, $D_1=1+a+d$, $D_2=1+b+c$ and $D_3=1+b+d$. Some $q≠p$ with positive entries and the
+same total as $p$ has the same profiles. Among all $q$ with these profiles, only $q=p$ gives the
+same chance that the left clock stops immediately.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Exercise I.4, p. 175, poses an entropy extremum for geometric waiting times.
-Proved here: the ambiguity of the signed gap of a latent pair and its one-sided resolution.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
-public theorem signed_duration_mixture_blind_line (a b c d : ℝ) (ap : 0 < a) (ab : a < b)
-    (cp : 0 < c) (cd : c < d) (p : Fin 4 → ℝ) (pos : ∀ i, 0 < p i) :
+Derived here. For $a,c>0$ this is `signed_duration_mixture_blind_line`. -/
+public theorem signed_duration_mixture_blind_line_of_nonneg (a b c d : ℝ) (ap : 0 ≤ a) (ab : a < b)
+    (cp : 0 ≤ c) (cd : c < d) (p : Fin 4 → ℝ) (pos : ∀ i, 0 < p i) :
     let D := (![1+a+c,1+a+d,1+b+c,1+b+d] : Fin 4 → ℝ)
     let r := fun x : ℝ => x/(1+x)
     let profile := fun (p : Fin 4 → ℝ) (n : ℕ) => let f := fun i => p i/D i
@@ -38,10 +37,10 @@ public theorem signed_duration_mixture_blind_line (a b c d : ℝ) (ap : 0 < a) (
     (∀ q,profile q=profile p ↔ ∃ t,q=line t) ∧
       (∃ q : Fin 4 → ℝ,(∀ i,0<q i) ∧ q 0+q 1+q 2+q 3=p 0+p 1+p 2+p 3 ∧
         q≠p ∧ profile q=profile p) ∧ ∀ q,profile q=profile p → (first q=first p ↔ q=p) := by
-  intro D r profile first line; have bp := ap.trans ab; have dp := cp.trans cd
+  intro D r profile first line; have bp := ap.trans_lt ab; have dp := cp.trans_lt cd
   have den (i : Fin 4) : 0<D i := by fin_cases i <;> dsimp [D] <;> positivity
-  have inc (u v : ℝ) (hu : 0<u) (uv : u<v) : r u<r v := by
-    have hv := hu.trans uv; apply (div_lt_div_iff₀ (by positivity) (by positivity)).mpr
+  have inc (u v : ℝ) (hu : 0≤u) (uv : u<v) : r u<r v := by
+    have hv := hu.trans_lt uv; apply (div_lt_div_iff₀ (by positivity) (by positivity)).mpr
     linarith only [uv]
   have left := inc a b ap ab; have right := inc c d cp cd
   have full (q : Fin 4 → ℝ) : profile q=profile p ↔ ∃ t,q=line t := by
@@ -94,5 +93,31 @@ public theorem signed_duration_mixture_blind_line (a b c d : ℝ) (ap : 0 < a) (
       have tt := (mul_eq_zero.mp zero).resolve_right (mul_pos (sub_pos.mpr cd) (sub_pos.mpr ab)).ne'
       subst t; funext i; fin_cases i <;> simp [line]
     · intro h; rw [h]
+
+/-- **Even every signed duration gap misses a line of geometric mixture laws.**
+Draw a latent pair from a four-cell table. Conditional on it, the two durations are
+independent geometric waiting times starting at one. Their mean numbers of failures are
+$a$ or $b$ on the left and $c$ or $d$ on the right, with $0<a<b$ and $0<c<d$. The two profiles
+below give the masses at positive and negative displacements, each including zero. All profiles
+match precisely along a checkerboard line whose four displacements are not equal in magnitude.
+Every strictly positive law has another strictly positive law on this line with the same total.
+Recording also the chance that the left clock stops immediately identifies the table.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Exercise I.4, p. 175, poses an entropy extremum for geometric waiting times.
+Proved here: the ambiguity of the signed gap of a latent pair and its one-sided resolution.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem signed_duration_mixture_blind_line (a b c d : ℝ) (ap : 0 < a) (ab : a < b)
+    (cp : 0 < c) (cd : c < d) (p : Fin 4 → ℝ) (pos : ∀ i, 0 < p i) :
+    let D := (![1+a+c,1+a+d,1+b+c,1+b+d] : Fin 4 → ℝ)
+    let r := fun x : ℝ => x/(1+x)
+    let profile := fun (p : Fin 4 → ℝ) (n : ℕ) => let f := fun i => p i/D i
+      (r a^n*(f 0+f 1)+r b^n*(f 2+f 3),r c^n*(f 0+f 2)+r d^n*(f 1+f 3))
+    let first := fun q : Fin 4 → ℝ => (q 0+q 1)/(1+a)+(q 2+q 3)/(1+b)
+    let line := fun t : ℝ => (![p 0+t*D 0,p 1-t*D 1,p 2-t*D 2,p 3+t*D 3] : Fin 4 → ℝ)
+    (∀ q,profile q=profile p ↔ ∃ t,q=line t) ∧
+      (∃ q : Fin 4 → ℝ,(∀ i,0<q i) ∧ q 0+q 1+q 2+q 3=p 0+p 1+p 2+p 3 ∧
+        q≠p ∧ profile q=profile p) ∧ ∀ q,profile q=profile p → (first q=first p ↔ q=p) :=
+  signed_duration_mixture_blind_line_of_nonneg a b c d ap.le ab cp.le cd p pos
 
 end InformationTheory

@@ -6,4 +6,6 @@ Arithmetic of classical number families: Bernoulli, Euler and Genocchi numbers, 
 - [Euler, Genocchi and poly-Bernoulli numbers](euler-genocchi-poly-bernoulli/README.md)
 - [Harmonic numbers and harmonic sums](harmonic-numbers/README.md)
 - [Binomial coefficients and factorials](binomial-coefficients/README.md)
+- [Arithmetic of integer polynomials](arithmetic-of-integer-polynomials/README.md)
+- [Integral matrices and arithmetic determinants](integral-and-arithmetical-matrices/README.md)
 - [Catalan and Fuss–Catalan numbers](catalan-numbers/README.md)

@@ -12,4 +12,4 @@ At a boundary point outside the set, the condition only asks that values fit tog
 
 ## In Mathlib
 
-- [Extending a derivative to the closure using a limit on a convex open set](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Extend.lean#L39 "hasFDerivWithinAt_closure_of_tendsto_fderiv") (`FDeriv/Extend`)
+- [Extending a derivative to the closure using a limit on a convex open set](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/FDeriv/Extend.lean#L38 "hasFDerivWithinAt_closure_of_tendsto_fderiv") (`FDeriv/Extend`)

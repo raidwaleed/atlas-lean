@@ -1,7 +1,5 @@
 # Landweber iteration stopped by the discrepancy principle
 
-This node is still to be broken down: its proof uses the operator-convergence prerequisites described under Expansion.
-
 Let $A : X \to Y$ be a bounded linear operator between real Hilbert spaces with $\|A\| \le 1$. For data $y^\delta \in Y$ the *Landweber iteration* is
 
 $$x^\delta_0 = 0, \qquad x^\delta_{k+1} = x^\delta_k + A^*\bigl(y^\delta - A x^\delta_k\bigr) \qquad (k \ge 0),$$
@@ -24,24 +22,19 @@ $$\|x^\delta_k-x^\dagger\|^2-\|x^\delta_{k-1}-x^\dagger\|^2 \le 2(\delta-\|r_k\|
 
 For $1 \le k \le k(\delta)-1$, the residual $r_k$ after the step satisfies $\|r_k\|>\tau\delta>\delta$, giving monotonicity as in Jin's slide 29. This does not assert a decrease on the step entering the stopping index. For convergence along $\delta_j \to 0$, either $k(\delta_j)$ stays bounded along a subsequence, and then the bounded linear maps $R_k : y \mapsto x_k$ and the stopping condition force the limit to solve $A x = y^\dagger$, or $k(\delta_j) \to \infty$, and then monotonicity bounds the next-to-last iterate by a fixed earlier iterate and gives $x^{\delta_j}_{k(\delta_j)-1}\to x^\dagger$. The final update $A^*(y^{\delta_j}-Ax^{\delta_j}_{k(\delta_j)-1})$ tends to zero, so the stopped iterate has the same limit (slide 32).
 
-## Expansion
-
-A good expansion supplies the operator-theoretic prerequisites for residual convergence and exact-data convergence in the general bounded case, rather than relying only on the compact spectral theorem linked below. It separates the residual monotonicity and convergence argument (Jin, slides 26–27), the error monotonicity for $k < k(\delta)$ (slides 28–29), and the two-case consistency proof (slides 30–32), with each result's hypotheses stated before it is used.
-
-- Prove that if $A \colon X \to Y$ is an injective [bounded linear operator](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md) between real [Hilbert spaces](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) with dense range and $\|A\| \le 1$, then the exact-data Landweber iterates $R_k y^\dagger = \sum_{j=0}^{k-1} (I - A^* A)^j A^* y^\dagger$ converge to $x^\dagger$ as $k \to \infty$ for every $y^\dagger = A x^\dagger$ (Jin, 2024, Lecture 6, slide 20).
-- Prove that $\sup_{\lambda \in [0, 1]} \lambda (1 - \lambda)^k \le (k + 1)^{-1}$ for every integer $k \ge 0$ (stated without proof in Jin, 2024, Lecture 6, slide 22).
-- Prove that for a bounded linear operator $A \colon X \to Y$ between real Hilbert spaces with $\|A\| \le 1$ and every integer $k \ge 0$, the linear reconstruction operator $R_k = \sum_{j=0}^{k-1} (I - A^* A)^j A^*$ satisfies $\|R_k\| \le \sqrt{k}$ (Jin, 2024, Lecture 6, slide 23).
-
 ## Depends on
 
 - [Singular value expansion of a compact operator](singular-value-expansion-of-a-compact-operator.md), for the filter-factor form of the iterates in the compact case.
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 
-- [Uniform boundedness principle](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md), for the convergence of the exact-data iterates $R_k y^\dagger \to x^\dagger$ from convergence on a dense set of data.
-- [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md), which gives the spectral step when $A$ is compact; the general bounded case requires the operator-convergence prerequisites described under Expansion.
+- [Scalar decay bound for the Landweber residual polynomial](landweber-scalar-decay-bound.md)
+- [Exact-data convergence of Landweber iteration in real Hilbert spaces](landweber-exact-data-convergence.md)
+- [Norm bound for the Landweber reconstruction operator](landweber-reconstruction-norm.md)
+- [Spectral theorem for compact self-adjoint operators (range decomposition form)](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/spectral-theorem-range-decomposition.md), for the spectral expansion when $A$ is compact.
 - [Residual monotonicity and convergence of Landweber iteration](landweber-residual-monotonicity-and-convergence.md)
 - [Error monotonicity inequality for Landweber iteration before discrepancy stopping](landweber-error-monotonicity.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)

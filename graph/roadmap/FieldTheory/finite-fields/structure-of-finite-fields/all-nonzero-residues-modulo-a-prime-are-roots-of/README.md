@@ -12,4 +12,4 @@ There are $p-1$ units in $(\mathbb Z/p\mathbb Z)^\times$. By Lagrange's theorem 
 
 ## In Mathlib
 
-- [Field operations on residues modulo a prime](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Field/ZMod.lean#L30 "ZMod.instField")
+- [Field operations on residues modulo a prime](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Field/ZMod.lean#L30 "ZMod.instField")

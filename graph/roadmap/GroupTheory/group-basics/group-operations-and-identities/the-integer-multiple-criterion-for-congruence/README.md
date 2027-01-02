@@ -16,4 +16,4 @@ Think of adding $p$ as taking one step. In a monoid one can compare two forward 
 
 ## In Mathlib
 
-- [The form with unequal quotient classes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/QuotientGroup/ModEq.lean#L34 "AddCommGroup.not_modEq_iff_ne_mod_zmultiples")
+- [The form with unequal quotient classes](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/QuotientGroup/ModEq.lean#L34 "AddCommGroup.not_modEq_iff_ne_mod_zmultiples")

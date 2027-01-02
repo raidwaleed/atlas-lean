@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Normed.Module.Ray
 
 /-!
 # Uniform convexity in finite dimensions, and minimizing sequences

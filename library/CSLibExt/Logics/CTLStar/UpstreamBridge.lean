@@ -25,7 +25,7 @@ witnessed label at each step. This file gives the equivalent presentation using
 canonical `Cslib.LTS.OmegaExecution`, whose values pair ω-sequences of states and
 labels, and proves the two presentations agree (`stateSat_iff_upstream`, `pathSat_iff_upstream`).
 
-The proof is by induction on a joint size measure of state and path formulas:
+The proof is by mutual structural recursion on state and path formulas:
 the two statements are proved together, since state satisfaction depends on path
 satisfaction (through `E`/`A`) and path satisfaction depends on state
 satisfaction (through the `.state` embedding). The run/execution conversion
@@ -62,31 +62,6 @@ universe u
 
 variable {State Label Atom : Type*} {lts : _root_.Cslib.LTS State Label}
   {valuation : State → Atom → Prop}
-
-/-! ## Sizes of CTL* formulas -/
-
-mutual
-
-/-- The size of a CTL* state formula, counting both connectives and embedded
-path formulas (used for the joint induction in `bridge_aux`). -/
-private def StateFormula.size : StateFormula Atom → ℕ
-  | .atom _ => 1
-  | .top => 1
-  | .not φ => StateFormula.size φ + 1
-  | .and φ ψ => StateFormula.size φ + StateFormula.size ψ + 1
-  | .exists π => PathFormula.pathSize π + 1
-  | .forall π => PathFormula.pathSize π + 1
-
-/-- The size of a CTL* path formula, counting both connectives and embedded
-state formulas (used for the joint induction in `bridge_aux`). -/
-private def PathFormula.pathSize : PathFormula Atom → ℕ
-  | .state φ => StateFormula.size φ + 1
-  | .not π => PathFormula.pathSize π + 1
-  | .and π ρ => PathFormula.pathSize π + PathFormula.pathSize ρ + 1
-  | .next π => PathFormula.pathSize π + 1
-  | .until π ρ => PathFormula.pathSize π + PathFormula.pathSize ρ + 1
-
-end
 
 /-! ## Canonical labeled-execution semantics -/
 
@@ -125,169 +100,33 @@ end
 
 /-! ## The bridge -/
 
-/-- Joint induction step for the bridge: state-run and labeled-execution
-satisfaction agree for all state formulas of size at most `n` and all path
-formulas of path size at most `n`. -/
-private theorem bridge_aux (n : ℕ) :
-    (∀ φ : StateFormula Atom, StateFormula.size φ ≤ n → ∀ {s : State},
-      StateSat lts valuation φ s ↔
-        UpstreamStateSat (lts) valuation φ s) ∧
-    (∀ π : PathFormula Atom, PathFormula.pathSize π ≤ n → ∀ {run : ℕ → State},
-      LTS.OmegaRun (lts := lts) run →
-        (PathSat lts valuation π run ↔
-          UpstreamPathSat (lts) valuation π ⟨run⟩)) := by
-  induction n with
-  | zero =>
-    constructor
-    · intro φ
-      cases φ <;> intro hsize s <;>
-        simp only [StateFormula.size] at hsize <;> omega
-    · intro π
-      cases π <;> intro hsize run hrun <;>
-        simp only [PathFormula.pathSize] at hsize <;> omega
-  | succ n ih =>
-    obtain ⟨ihS, ihP⟩ := ih
-    constructor
-    · intro φ
-      cases φ with
-      | atom a =>
-        intro _ s
-        exact Iff.rfl
-      | top =>
-        intro _ s
-        exact Iff.rfl
-      | not φ =>
-        intro hsize s
-        change (¬ StateSat lts valuation φ s) ↔
-          (¬ UpstreamStateSat (lts) valuation φ s)
-        exact not_congr (ihS φ (by
-          have h := hsize
-          simp only [StateFormula.size] at h
-          omega) (s := s))
-      | and φ ψ =>
-        intro hsize s
-        change (StateSat lts valuation φ s ∧ StateSat lts valuation ψ s) ↔
-          (UpstreamStateSat (lts) valuation φ s ∧
-            UpstreamStateSat (lts) valuation ψ s)
-        exact and_congr (ihS φ (by
-          have h := hsize
-          simp only [StateFormula.size] at h
-          omega) (s := s))
-          (ihS ψ (by
-            have h := hsize
-            simp only [StateFormula.size] at h
-            omega) (s := s))
-      | «exists» π =>
-        intro hsize s
-        change (∃ run, run 0 = s ∧ LTS.OmegaRun (lts := lts) run ∧ PathSat lts valuation π run) ↔
-          (∃ oss μs, oss 0 = s ∧ (lts).OmegaExecution oss μs ∧
-            UpstreamPathSat (lts) valuation π oss)
-        constructor
-        · rintro ⟨run, h0, hrun, hpath⟩
-          obtain ⟨μs, hμs⟩ := LTS.omegaExecution_of_omegaRun hrun
-          exact ⟨⟨run⟩, μs, h0, hμs,
-            (ihP π (by
-              have h := hsize
-              simp only [StateFormula.size] at h
-              omega) hrun).mp hpath⟩
-        · rintro ⟨oss, μs, h0, hex, hpath⟩
-          refine ⟨fun i => oss i, h0, LTS.omegaRun_of_omegaExecution hex, ?_⟩
-          exact (ihP π (by
-            have h := hsize
-            simp only [StateFormula.size] at h
-            omega) (LTS.omegaRun_of_omegaExecution hex)).mpr hpath
-      | «forall» π =>
-        intro hsize s
-        change (∀ run, run 0 = s → LTS.OmegaRun (lts := lts) run → PathSat lts valuation π run) ↔
-          (∀ oss μs, oss 0 = s → (lts).OmegaExecution oss μs →
-            UpstreamPathSat (lts) valuation π oss)
-        constructor
-        · intro hall oss μs h0 hex
-          exact (ihP π (by
-            have h := hsize
-            simp only [StateFormula.size] at h
-            omega) (LTS.omegaRun_of_omegaExecution hex)).mp
-            (hall _ h0 (LTS.omegaRun_of_omegaExecution hex))
-        · intro hall run h0 hrun
-          obtain ⟨μs, hμs⟩ := LTS.omegaExecution_of_omegaRun hrun
-          exact (ihP π (by
-            have h := hsize
-            simp only [StateFormula.size] at h
-            omega) hrun).mpr (hall ⟨run⟩ μs h0 hμs)
-    · intro π
-      cases π with
-      | state φ =>
-        intro hsize run hrun
-        change StateSat lts valuation φ (run 0) ↔
-          UpstreamStateSat (lts) valuation φ
-            ((⟨run⟩ : ωSequence State) 0)
-        exact ihS φ (by
-          have h := hsize
-          simp only [PathFormula.pathSize] at h
-          omega)
-      | not π =>
-        intro hsize run hrun
-        change (¬ PathSat lts valuation π run) ↔
-          (¬ UpstreamPathSat (lts) valuation π ⟨run⟩)
-        exact not_congr (ihP π (by
-          have h := hsize
-          simp only [PathFormula.pathSize] at h
-          omega) hrun)
-      | and π ρ =>
-        intro hsize run hrun
-        change (PathSat lts valuation π run ∧ PathSat lts valuation ρ run) ↔
-          (UpstreamPathSat (lts) valuation π ⟨run⟩ ∧
-            UpstreamPathSat (lts) valuation ρ ⟨run⟩)
-        exact and_congr
-          (ihP π (by
-            have h := hsize
-            simp only [PathFormula.pathSize] at h
-            omega) hrun)
-          (ihP ρ (by
-            have h := hsize
-            simp only [PathFormula.pathSize] at h
-            omega) hrun)
-      | next π =>
-        intro hsize run hrun
-        change PathSat lts valuation π (Semantics.shiftSeq run 1) ↔
-          UpstreamPathSat (lts) valuation π
-            ((⟨run⟩ : ωSequence State).drop 1)
-        rw [← LTS.shiftSeq_eq_drop run 1]
-        exact ihP π (by
-          have h := hsize
-          simp only [PathFormula.pathSize] at h
-          omega) (LTS.omegaRun_shift hrun 1)
-      | «until» π ρ =>
-        intro hsize run hrun
-        change (∃ k, PathSat lts valuation ρ (Semantics.shiftSeq run k) ∧
-              ∀ j, j < k → PathSat lts valuation π (Semantics.shiftSeq run j)) ↔
-            (∃ k, UpstreamPathSat (lts) valuation ρ
-                ((⟨run⟩ : ωSequence State).drop k) ∧
-              ∀ j, j < k → UpstreamPathSat (lts) valuation π
-                ((⟨run⟩ : ωSequence State).drop j))
-        refine exists_congr fun k => ?_
-        have hdrop : ∀ j, (⟨run⟩ : ωSequence State).drop j = ⟨Semantics.shiftSeq run j⟩ :=
-          fun j => (LTS.shiftSeq_eq_drop run j).symm
-        rw [hdrop k]
-        refine and_congr
-          (ihP ρ (by
-            have h := hsize
-            simp only [PathFormula.pathSize] at h
-            omega) (LTS.omegaRun_shift hrun k)) ?_
-        refine forall_congr' fun j => ?_
-        rw [hdrop j]
-        refine imp_congr_right fun _ => ?_
-        exact ihP π (by
-          have h := hsize
-          simp only [PathFormula.pathSize] at h
-          omega) (LTS.omegaRun_shift hrun j)
+mutual
 
 /-- **CTL* state-sequence/execution bridge, state formulas.** CTL* state satisfaction
 over `lts` agrees with satisfaction quantified over canonical `OmegaExecution`s. -/
 theorem stateSat_iff_upstream (φ : StateFormula Atom) (s : State) :
     StateSat lts valuation φ s ↔
-      UpstreamStateSat (lts) valuation φ s :=
-  (bridge_aux (StateFormula.size φ)).1 φ (le_refl _)
+      UpstreamStateSat (lts) valuation φ s := by
+  cases φ with
+  | atom | top => exact Iff.rfl
+  | not φ => exact not_congr (stateSat_iff_upstream φ s)
+  | and φ ψ => exact and_congr (stateSat_iff_upstream φ s) (stateSat_iff_upstream ψ s)
+  | «exists» π =>
+    constructor
+    · rintro ⟨run, h0, hrun, hpath⟩
+      obtain ⟨μs, hμs⟩ := LTS.omegaExecution_of_omegaRun hrun
+      exact ⟨⟨run⟩, μs, h0, hμs, (pathSat_iff_upstream π hrun).mp hpath⟩
+    · rintro ⟨oss, μs, h0, hex, hpath⟩
+      have hrun := LTS.omegaRun_of_omegaExecution hex
+      exact ⟨_, h0, hrun, (pathSat_iff_upstream π hrun).mpr hpath⟩
+  | «forall» π =>
+    constructor
+    · intro hall oss μs h0 hex
+      have hrun := LTS.omegaRun_of_omegaExecution hex
+      exact (pathSat_iff_upstream π hrun).mp (hall _ h0 hrun)
+    · intro hall run h0 hrun
+      obtain ⟨μs, hμs⟩ := LTS.omegaExecution_of_omegaRun hrun
+      exact (pathSat_iff_upstream π hrun).mpr (hall ⟨run⟩ μs h0 hμs)
 
 /-- **CTL* state-sequence/execution bridge, path formulas.** CTL* path
 satisfaction on a state run agrees with the canonical labeled-execution
@@ -295,8 +134,21 @@ presentation on the same state sequence. -/
 theorem pathSat_iff_upstream (π : PathFormula Atom) {run : ℕ → State}
     (hrun : LTS.OmegaRun (lts := lts) run) :
     PathSat lts valuation π run ↔
-      UpstreamPathSat (lts) valuation π ⟨run⟩ :=
-  (bridge_aux (PathFormula.pathSize π)).2 π (le_refl _) hrun
+      UpstreamPathSat (lts) valuation π ⟨run⟩ := by
+  have hdrop (σ : PathFormula Atom) (j : ℕ) :=
+    Iff.of_eq (congrArg (UpstreamPathSat lts valuation σ) (LTS.shiftSeq_eq_drop run j))
+  cases π with
+  | state φ => exact stateSat_iff_upstream φ (run 0)
+  | not π => exact not_congr (pathSat_iff_upstream π hrun)
+  | and π ρ => exact and_congr (pathSat_iff_upstream π hrun) (pathSat_iff_upstream ρ hrun)
+  | next π => exact (pathSat_iff_upstream π (LTS.omegaRun_shift hrun 1)).trans (hdrop π 1)
+  | «until» π ρ =>
+    exact exists_congr fun k => and_congr
+      ((pathSat_iff_upstream ρ (LTS.omegaRun_shift hrun k)).trans (hdrop ρ k))
+      (forall₂_congr fun j _ =>
+        (pathSat_iff_upstream π (LTS.omegaRun_shift hrun j)).trans (hdrop π j))
+
+end
 
 end CTLStar
 end Cslib

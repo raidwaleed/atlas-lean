@@ -37,7 +37,7 @@ and the probability that the virus dies out from $I(0) = j_1$ infected hosts and
 
 Background from the source, not part of the linked statement: Milliken (Section 3 of the arXiv version) shows that $\mathcal R_0$ is also the threshold of the deterministic SIV system, whose disease-free equilibrium is globally asymptotically stable iff $\mathcal R_0\le 1$.
 
-## Expansion
+## Proof sketch
 
 The threshold part is the multitype branching dichotomy. If $\mathbf F(\mathbf 0)>\mathbf 0$, the Jacobian $D\mathbf F$ is monotone on $[0,1]^k$ and $D\mathbf F(\mathbf 1)$ is primitive, then the extinction vector is $\mathbf 1$ when the process is not supercritical. Otherwise it is the unique fixed point of $\mathbf F$ in $[\mathbf 0,\mathbf 1)$. The paper uses $\mathcal R_0$ as the criticality index here; the spectral radius of the mean matrix exceeds $1$ iff $\mathcal R_0>1$. Solving the second fixed-point equation for $q_2$ and substituting into the first gives a cubic with root $q_1 = 1$. Dividing it out leaves a quadratic whose smaller root is the expression above, and that root lies in $(0,1)$ exactly in the supercritical regime. The approximation is accurate only when $\bar S$ is large. For small disease-free populations the frozen-susceptible assumption fails, and the Markov chain's extinction probability must be estimated by simulation.
 

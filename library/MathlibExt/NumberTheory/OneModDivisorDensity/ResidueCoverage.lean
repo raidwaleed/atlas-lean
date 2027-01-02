@@ -73,8 +73,6 @@ private theorem collision_energy {ι : Type*} {m : ℕ} [NeZero m] (s : Finset �
       simpa only [eq_comm (a := r i) (b := r j)] using orth (hr i hi) (hr j hj)
     _ = _ := by rw [← sum_filter, sum_const, nsmul_eq_mul, mul_comm]
 
-private theorem card_reduced (m : ℕ) : (reduced m).card = m.totient := rfl
-
 open scoped Classical in
 private theorem missing_energy {ι : Type*} {m : ℕ} [NeZero m] (s : Finset ι) (r : ι → ℕ)
     (hr : ∀ i ∈ s, r i ∈ reduced m) :

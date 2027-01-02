@@ -12,4 +12,4 @@ It is equality as subobjects of the same middle object that matters. An abstract
 
 ## In Mathlib
 
-- [Detect exactness by vanishing of homology when it exists (`CategoryTheory.ShortComplex.exact_iff_isZero_homology`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/ShortComplex/Exact.lean#L56 "CategoryTheory.ShortComplex.exact_iff_isZero_homology")
+- [Detect exactness by vanishing of homology when it exists (`CategoryTheory.ShortComplex.exact_iff_isZero_homology`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/ShortComplex/Exact.lean#L59 "CategoryTheory.ShortComplex.exact_iff_isZero_homology")

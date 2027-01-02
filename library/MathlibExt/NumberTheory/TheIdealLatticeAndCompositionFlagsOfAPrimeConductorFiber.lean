@@ -52,7 +52,7 @@ private lemma same (B : Module.Basis (Fin (n + 1)) ℤ (𝓞 K)) (B0 : B 0 = 1)
     simp only [Ne.symm (Fin.succ_ne_zero i),
       ite_false,smul_zero,zero_add,zsmul_eq_mul] at G
     exact congrArg (Int.cast : ℤ → ZMod p) (mul_left_cancel₀ (by
-      exact_mod_cast (Fact.out : p.Prime).ne_zero : (p:ℤ)≠0) G)
+      exact_mod_cast (Fact.out : p.Prime).ne_zero : (p:ℤ)≠0) (by simpa using G))
 private noncomputable def fiberMap (B : Module.Basis (Fin (n + 1)) ℤ (𝓞 K)) (B0 : B 0 = 1) :
     O (K := K) p →+* D p n := by
   choose m w h using existsPar (K := K) p

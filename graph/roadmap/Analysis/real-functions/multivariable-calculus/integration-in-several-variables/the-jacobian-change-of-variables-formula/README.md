@@ -12,4 +12,4 @@ The determinant scales volume locally. Injectivity on the integration set ensure
 
 ## In Mathlib
 
-- [The one-dimensional integrability criterion using the absolute derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/JacobianOneDim.lean#L59 "MeasureTheory.integrableOn_image_iff_integrableOn_abs_deriv_smul") (`MeasureTheory/Function/JacobianOneDim`)
+- [The one-dimensional integrability criterion using the absolute derivative](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/Function/JacobianOneDim.lean#L58 "MeasureTheory.integrableOn_image_iff_integrableOn_abs_deriv_smul") (`MeasureTheory/Function/JacobianOneDim`)

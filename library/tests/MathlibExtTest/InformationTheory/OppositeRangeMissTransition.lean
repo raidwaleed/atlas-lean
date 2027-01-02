@@ -13,7 +13,8 @@ import Mathlib.Tactic
 
 open InformationTheory MeasureTheory
 
--- For k = 0 and a = b = 1, the reduced expressions satisfy M² = T.
+-- For k = 0 and a = b = 1, the reduced expressions satisfy M² = T: with two draws, extending
+-- their range by its own length on either side makes the two opposite misses independent.
 example : let J := fun j : ℕ => ∫ x in (0:ℝ)..1,x^0*(1-x)^j
     let M := 2*J 2/(2*(1+1)^(0+1:ℕ)); let T := 2*J 3/(6*(1+1+1)^(0+1:ℕ))
     M*M=T := by

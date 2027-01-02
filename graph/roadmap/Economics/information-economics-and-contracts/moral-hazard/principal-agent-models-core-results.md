@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Grossman–Hart two-step solution: cheapest implementation of each action
-2. Holmström's informativeness principle
-3. Mirrlees's example: first-best approximated by rare severe punishment
-4. Validity of the first-order approach under the monotone likelihood ratio and convex distribution conditions of Rogerson
-5. Holmström–Milgrom theorem: linear contracts with exponential utility and Brownian output
-6. Multitask model: weaker incentives when one task is hard to measure
-7. Holmström’s moral hazard in teams: impossibility of implementing interior efficient effort with differentiable output-only payments balancing the budget in a deterministic team with positive marginal products
-8. Career concerns: effort induced by learning about ability
-9. Sannikov's continuous-time contract with the continuation value as state
+- Holmström's informativeness principle: [Holmström's sufficient statistic principle](classical-moral-hazard-and-teams/holmstrom-sufficient-statistic-principle.md)
+- Validity of the first-order approach under the monotone likelihood ratio and convex distribution conditions of Rogerson: [Mirrlees–Rogerson first-order approach theorem](classical-moral-hazard-and-teams/mirrlees-rogerson-first-order-approach.md)
+- Holmström–Milgrom theorem: linear contracts with exponential utility and Brownian output: [Holmström–Milgrom linear contracts under Brownian moral hazard](classical-moral-hazard-and-teams/holmstrom-milgrom-brownian-linear-contracts.md)
+- Holmström’s moral hazard in teams: impossibility of implementing interior efficient effort with differentiable output-only payments balancing the budget in a deterministic team with positive marginal products: [Holmström's moral hazard in teams theorem](classical-moral-hazard-and-teams/holmstrom-moral-hazard-in-teams.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Grossman–Hart two-step solution: cheapest implementation of each action; a part, a special case or a related result is on [Every distribution is implementable, and the cheapest contract is unique](flexible-moral-hazard/every-distribution-is-implementable-at-least-cost.md)
+2. Mirrlees's example: first-best approximated by rare severe punishment
+3. Multitask model: weaker incentives when one task is hard to measure
+4. Career concerns: effort induced by learning about ability
+5. Sannikov's continuous-time contract with the continuation value as state; a part, a special case or a related result is on [DeMarzo-Sannikov optimal contract in continuous-time agency](../../corporate-finance/insurance-and-risk-financing/corporate-finance-and-banking-theorems/demarzo-sannikov-dynamic-security.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

@@ -12,7 +12,7 @@ Thus exact measurements along a single vertical line determine the coefficient o
 
 ## Depends on
 
-- [Stieltjes inversion formula](../../../Probability/high-dimensional-probability/random-matrices/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md), for the transform of a finite positive measure.
+- [Stieltjes inversion on an open interval](../../../Probability/high-dimensional-probability/random-matrices/stieltjes-inversion/stieltjes-inversion-ioo.md), for the transform of a finite positive measure.
 - [Real power of a real number](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-powers/rpow.md)
 
 ## Proof depends on

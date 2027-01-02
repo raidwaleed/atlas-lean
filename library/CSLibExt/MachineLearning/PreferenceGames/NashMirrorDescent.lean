@@ -609,7 +609,7 @@ theorem klDiv_nashMirrorDescent_le {P : Y → Y → ℝ} (hP : ∀ y y', P y y' 
   have hpow : (1 - η * τ) ^ T ≤ 1 / T := by
     calc (1 - η * τ) ^ T ≤ Real.exp (-(η * τ)) ^ T :=
           pow_le_pow_left₀ (by linarith) (Real.one_sub_le_exp_neg _) T
-      _ = Real.exp (T * -(η * τ)) := (Real.exp_nat_mul _ T).symm
+      _ = Real.exp (T * -(η * τ)) := (Real.exp_natCast_mul T _).symm
       _ = 1 / T := by
           rw [hητ, show (T : ℝ) * -(Real.log T / T) = -Real.log T by field_simp,
             Real.exp_neg,

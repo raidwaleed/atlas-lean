@@ -15,6 +15,10 @@ This page is about the expected number of secondary cases caused by one case at 
 
 - [Branching approximation of the SEIRS epidemic](branching-approximation-of-the-seirs-epidemic.md)
 
+## Remarks
+
+The source's claims beyond the statement above. $R_0$ does not depend on $\rho$, so it is the same for the SEIR ($\rho=0$), SEIRS ($\rho>0$) and SEIS ($\rho\to\infty$) models (Section 3.3, remarks with Theorem 3.4) (not read; unverified).
+
 ## Sources
 
 - Tom Britton, Désiré Ouédraogo, "SEIRS epidemics in growing populations", arXiv:1703.09581 (2017): Section 2 (population and Markovian SEIRS model, event rates), Section 3.3, Theorem 3.4 (basic reproduction number). <https://doi.org/10.48550/arXiv.1703.09581> Published version: Mathematical Biosciences (2018), as *SEIRS epidemics with disease fatalities in growing populations*, <https://doi.org/10.1016/j.mbs.2017.11.006>.

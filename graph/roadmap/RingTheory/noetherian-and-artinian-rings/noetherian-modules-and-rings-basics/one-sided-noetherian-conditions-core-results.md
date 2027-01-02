@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page, which gives the statement and its hypotheses; where an item follows from its page in one more step, the item says how:
 
-1. Example of a ring noetherian on one side only
-2. Hilbert basis theorem for skew polynomial rings with an automorphism of the coefficients
-3. Resco–Small example of a finitely generated noetherian algebra that is not noetherian after extension of the base field
-4. Fully bounded noetherian rings and Gabriel's correspondence between primes and indecomposable injectives
-5. Jacobson's conjecture on the powers of the radical for fully bounded noetherian rings (Cauchon and Jategaonkar)
-6. Stafford's bound for the number of generators of a module by local data
-7. Descent of left noetherianity to a subring over which the larger ring is generated as a left module by finitely many centralising elements
+- Example of a ring noetherian on one side only: [A right Noetherian triangular matrix ring that is not left Noetherian](a-right-noetherian-ring-that-is-not-left-noetherian.md)
+- Hilbert basis theorem for skew polynomial rings with an automorphism of the coefficients: [Hilbert basis theorem for skew polynomial rings of automorphism type](hilbert-basis-theorem-for-skew-polynomial-rings.md), for left Noetherian coefficient rings with identity; for right Noetherian ones apply it to the opposite ring, which is a skew polynomial ring over the opposite coefficient ring with the inverse automorphism
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Resco–Small example of a finitely generated noetherian algebra that is not noetherian after extension of the base field
+2. Fully bounded noetherian rings and Gabriel's correspondence between primes and indecomposable injectives
+3. Jacobson's conjecture on the powers of the radical for fully bounded noetherian rings (Cauchon and Jategaonkar)
+4. Stafford's bound for the number of generators of a module by local data
+5. Descent of left noetherianity to a subring over which the larger ring is generated as a left module by finitely many centralising elements; a part, a special case or a related result is on [Eakin–Nagata theorem](../../modules/eakin-nagata.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

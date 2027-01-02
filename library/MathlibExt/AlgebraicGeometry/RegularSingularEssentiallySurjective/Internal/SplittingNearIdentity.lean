@@ -175,7 +175,7 @@ private theorem norm_fderiv_dbarIter_le {C ε D : ℝ} (hε0 : 0 ≤ ε) (hC0 : 
   induction n generalizing z i j with
   | zero =>
     change ‖fderiv ℝ (fun _ : ℂ => (1 : Matrix (Fin r) (Fin r) ℂ) i j) z‖ ≤ _
-    rw [fderiv_fun_const, Pi.zero_apply, norm_zero]
+    rw [fderiv_const_apply, norm_zero]
     positivity
   | succ n ih =>
     set g : ℂ → ℂ := fun w => (dbarIter β n w * β w) i j with hgdef
@@ -213,7 +213,7 @@ private theorem norm_fderiv_dbarIter_le {C ε D : ℝ} (hε0 : 0 ≤ ε) (hC0 : 
         filter_upwards [Metric.isClosed_closedBall.isOpen_compl.mem_nhds hw] with y hy
         simp only [hgdef]
         rw [hsupp y hy, mul_zero, Matrix.zero_apply]
-      rw [hev.fderiv_eq, fderiv_fun_const, Pi.zero_apply]
+      rw [hev.fderiv_eq, fderiv_const_apply]
     rw [dbarIter_succ, fderiv_fun_neg, norm_neg]
     refine (ContinuousLinearMap.opNorm_le_bound _ (M := C * M) (by positivity) fun v => ?_).trans ?_
     · rw [fderiv_cauchyGreenTransform_apply hgs hgC z v, mul_assoc]

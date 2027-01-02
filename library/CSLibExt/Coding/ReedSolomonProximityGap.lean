@@ -151,7 +151,8 @@ private theorem exists_rows_det_ne_zero {K ι κ : Type*} [Field K] [Finite ι] 
     [DecidableEq κ] (M : Matrix ι κ K) (hM : ∀ v, M *ᵥ v = 0 → v = 0) :
     ∃ f : κ → ι, (M.submatrix f id).det ≠ 0 := by
   have hrank : M.rank = Fintype.card κ := by
-    rw [Matrix.rank, LinearMap.finrank_range_of_inj ((injective_iff_map_eq_zero _).mpr hM),
+    rw [← Matrix.finrank_range_mulVecLin,
+      LinearMap.finrank_range_of_inj ((injective_iff_map_eq_zero _).mpr hM),
       Module.finrank_pi]
   obtain ⟨g, hg, -, hli⟩ := Submodule.exists_fun_fin_finrank_span_eq K (Set.range M.row)
   choose f hf using hg

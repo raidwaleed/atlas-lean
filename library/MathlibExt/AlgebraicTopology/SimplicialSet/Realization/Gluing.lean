@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.SimplicialSet.Realization.Deformation
 public import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
+import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # Gluing equivalences of realizations along skeleta

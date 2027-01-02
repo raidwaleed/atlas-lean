@@ -120,11 +120,13 @@ def cesaroLinearMap : CesaroSpace 𝕜 →ₗ[𝕜] CesaroSpace 𝕜 where
   toFun x := ⟨cesaroMean (x : ℕ → 𝕜), memℓp_cesaroMean x⟩
   map_add' x y := by
     ext n
+    change cesaroMean (⇑(x + y)) n = cesaroMean ⇑x n + cesaroMean ⇑y n
     simp only [cesaroMean, lp.coeFn_add, Pi.add_apply]
     rw [Finset.sum_add_distrib, add_div]
   map_smul' c x := by
     ext n
-    simp only [cesaroMean, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    change cesaroMean (⇑(c • x)) n = c * cesaroMean ⇑x n
+    simp only [cesaroMean, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
     rw [← Finset.mul_sum, mul_div_assoc]
 
 /-- **The Cesàro operator is bounded by 2.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and

@@ -25,9 +25,9 @@ variable {k A B D : Type*} [Field k] [CharZero k] [CommRing A] [CommRing B] [Com
   [Nontrivial B] [Algebra.FormallySmooth k A] [Algebra.FormallySmooth k B]
 
 example (f : A →ₐ[k] D) (g : D →ₐ[k] B)
-    (hf : Surjective f) (hg : Surjective g) (hn : RingHom.ker g ^ 2 = ⊥)
+    (hf : Surjective f) (hg : Surjective g) (hn : RingHom.ker (RingHomClass.toRingHom g) ^ 2 = ⊥)
     (a : A) (ha : g (f a) = 0)
-    (c : RingHom.ker g →+ B) (hc : ∀ (d : D) z, c (d • z) = g d * c z)
+    (c : RingHom.ker (RingHomClass.toRingHom g) →+ B) (hc : ∀ (d : D) z, c (d • z) = g d * c z)
     (hd : c ⟨f a, ha⟩ = 1) :
     RingTheory.Sequence.IsWeaklyRegular A [a] := by
   simpa [List.ofFn_succ] using Derivation.isWeaklyRegular_of_coordinates

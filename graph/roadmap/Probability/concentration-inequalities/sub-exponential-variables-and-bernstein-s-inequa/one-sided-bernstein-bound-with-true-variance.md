@@ -21,6 +21,7 @@ $$
 
 ## Proof depends on
 
+- [Maximal Bernstein inequality for partial sums](maximal-bernstein-inequality-for-partial-sums.md): if $\sigma^2>0$, take $Y_i=\mu-Z_{i+1}$ for $0\le i\lt n$, $Y_i=0$ for $i\ge n$, $M=1$, $V=n\sigma^2$ and $x=u$; the case $k=n$, divided by $n$, gives the bound. If $\sigma^2=0$, then $\bar Z=\mu$ almost surely, so the probability is $0$.
 - [Bennett's one-step moment generating function bound](../adaptive-martingale-tail-bounds/bennett-one-step-mgf-bound.md)
 - [Joint law of a finite independent family of random variables](../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
@@ -30,9 +31,9 @@ $$
 
 ## Expansion
 
-It remains to check Bennett's exponential moment bound for the centered variables
-$\mu-Z_i$, the coefficient $1/3$ in the linear term after choosing the exponential
-parameter, and the case of zero variance.
+A direct proof for $\sigma^2>0$, without the maximal inequality, uses Bennett's exponential
+moment bound for the centered variables $\mu-Z_i$ and Markov's inequality, with a choice of
+the exponential parameter that gives the coefficient $1/3$ in the linear term.
 
 ## Related results
 

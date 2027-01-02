@@ -34,88 +34,31 @@ private lemma hSS (α β : ℕ → ℝ) (S : ℕ → PowerSeries ℝ)
     (hS : ∀ m, S m = PowerSeries.mk (Jcoeff α β m)) (n j : ℕ) :
     PowerSeries.coeff j (S n * S (n + 1)) =
       ∑ i : Fin (j + 1), Jcoeff α β (n + 1) ↑i * Jcoeff α β n (j - ↑i) := by
-  have hFin : (∑ i : Fin (j + 1), Jcoeff α β (n + 1) ↑i * Jcoeff α β n (j - ↑i))
-      = ∑ k ∈ Finset.range (j + 1), Jcoeff α β (n + 1) k * Jcoeff α β n (j - k) :=
-    Fin.sum_univ_eq_sum_range
-      (fun a => Jcoeff α β (n + 1) a * Jcoeff α β n (j - a)) (j + 1)
-  have h0 := Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun a b => Jcoeff α β n a * Jcoeff α β (n + 1) b) j
-  rw [Nat.succ_eq_add_one] at h0
-  rw [hS n, hS (n + 1), PowerSeries.coeff_mul]
+  rw [mul_comm (S n), hS n, hS (n + 1), PowerSeries.coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_range]
   simp only [PowerSeries.coeff_mk]
-  refine h0.trans ?_
-  rw [hFin]
-  conv_lhs =>
-    rw [← Finset.sum_range_reflect
-      (fun k => Jcoeff α β n k * Jcoeff α β (n + 1) (j - k)) (j + 1)]
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [Finset.mem_range] at hk
-  have e1 : j + 1 - 1 - k = j - k := by omega
-  have e2 : j - (j - k) = k := by omega
-  simp only [e1, e2]
-  exact mul_comm _ _
 
 private lemma hSeq (α β : ℕ → ℝ) (S : ℕ → PowerSeries ℝ)
     (hS : ∀ m, S m = PowerSeries.mk (Jcoeff α β m)) (n : ℕ) :
     S n * (1 - PowerSeries.C (α n) * PowerSeries.X -
       PowerSeries.C (β (n + 1)) * PowerSeries.X ^ 2 * S (n + 1)) = 1 := by
-  have eA : S n * (PowerSeries.C (α n) * PowerSeries.X)
-      = PowerSeries.C (α n) * (PowerSeries.X * S n) := by ring
-  have eD : S n * (PowerSeries.C (β (n + 1)) * PowerSeries.X ^ 2 * S (n + 1))
-      = PowerSeries.C (β (n + 1)) * (PowerSeries.X ^ 2 * (S n * S (n + 1))) := by ring
-  have eMain : S n * (1 - PowerSeries.C (α n) * PowerSeries.X -
-        PowerSeries.C (β (n + 1)) * PowerSeries.X ^ 2 * S (n + 1))
-      = S n - PowerSeries.C (α n) * (PowerSeries.X * S n)
-        - PowerSeries.C (β (n + 1)) * (PowerSeries.X ^ 2 * (S n * S (n + 1))) := by
-    rw [sub_sub, mul_sub, mul_add, mul_one, eA, eD, sub_add_eq_sub_sub]
-  have hcoeff : ∀ K, PowerSeries.coeff K (S n * (1 - PowerSeries.C (α n) * PowerSeries.X -
-        PowerSeries.C (β (n + 1)) * PowerSeries.X ^ 2 * S (n + 1)))
-      = Jcoeff α β n K - α n * PowerSeries.coeff K (PowerSeries.X * S n)
-        - β (n + 1) * PowerSeries.coeff K (PowerSeries.X ^ 2 * (S n * S (n + 1))) := by
-    intro K
-    rw [eMain, map_sub, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul]
-    nth_rewrite 1 [hS n]
-    rw [PowerSeries.coeff_mk]
-  rw [PowerSeries.ext_iff]
-  intro K
-  rw [hcoeff K]
-  cases K with
-  | zero =>
-    rw [PowerSeries.coeff_zero_X_mul]
-    have hX20 : PowerSeries.coeff 0 (PowerSeries.X ^ 2 * (S n * S (n + 1))) = 0 := by
-      have eX2 : PowerSeries.X ^ 2 * (S n * S (n + 1))
-          = PowerSeries.X * (PowerSeries.X * (S n * S (n + 1))) := by ring
-      rw [eX2, PowerSeries.coeff_zero_X_mul]
-    rw [hX20, hJ0]
-    simp
-  | succ K =>
-    cases K with
-    | zero =>
-      have hJn0 : PowerSeries.coeff 0 (S n) = Jcoeff α β n 0 := by
-        rw [hS n, PowerSeries.coeff_mk]
-      have hX10 : PowerSeries.coeff (0 + 1) (PowerSeries.X ^ 2 * (S n * S (n + 1))) = 0 := by
-        have eX2 : PowerSeries.X ^ 2 * (S n * S (n + 1))
-            = PowerSeries.X * (PowerSeries.X * (S n * S (n + 1))) := by ring
-        rw [eX2, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_zero_X_mul]
-      rw [PowerSeries.coeff_succ_X_mul, hJn0, hX10, hJsucc α β n 0]
-      simp [hJ0]
-    | succ j =>
-      have eX2 : PowerSeries.X ^ 2 * (S n * S (n + 1))
-          = PowerSeries.X * (PowerSeries.X * (S n * S (n + 1))) := by ring
-      have hJn1 : PowerSeries.coeff (j + 1) (S n) = Jcoeff α β n (j + 1) := by
-        rw [hS n, PowerSeries.coeff_mk]
-      rw [PowerSeries.coeff_succ_X_mul, hJn1, eX2,
-        PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_succ_X_mul,
-        hSS α β S hS n j, hJsucc α β n (j + 1)]
-      have e : ∀ i : Fin (j + 1), (j + 1) - 1 - ↑i = j - ↑i := by
-        intro i
-        have := i.isLt
-        omega
-      simp only [e]
-      have hne : ((j + 1) + 1 : ℕ) ≠ 0 := by omega
-      simp only [PowerSeries.coeff_one, hne, ↓reduceIte]
-      ring
+  have hcoeff (k : ℕ) : PowerSeries.coeff k (S n) = Jcoeff α β n k := by
+    rw [hS n, PowerSeries.coeff_mk]
+  calc
+    _ = S n - PowerSeries.X * (PowerSeries.C (α n) * S n +
+        PowerSeries.C (β (n + 1)) * (PowerSeries.X * (S n * S (n + 1)))) := by ring
+    _ = 1 := by
+      apply PowerSeries.ext
+      intro k
+      rw [map_sub, hcoeff, PowerSeries.coeff_one]
+      cases k with
+      | zero => simp [hJ0]
+      | succ k =>
+        rw [PowerSeries.coeff_succ_X_mul, map_add, PowerSeries.coeff_C_mul,
+          PowerSeries.coeff_C_mul, hcoeff, hJsucc, ite_eq_right (Nat.succ_ne_zero k), sub_eq_zero]
+        cases k with
+        | zero => simp
+        | succ j => rw [PowerSeries.coeff_succ_X_mul, hSS α β S hS n j, Nat.add_sub_cancel]
 
 private lemma hCsmul (L : Polynomial ℝ →ₗ[ℝ] ℝ) (a : ℝ) (q : Polynomial ℝ) :
     L (Polynomial.C a * q) = a * L q := by

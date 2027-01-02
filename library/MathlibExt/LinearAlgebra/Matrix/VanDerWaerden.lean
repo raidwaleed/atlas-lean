@@ -19,6 +19,7 @@ import Mathlib.Analysis.Complex.Polynomial.GaussLucas
 import Mathlib.Analysis.Complex.Convex
 import Mathlib.Topology.Algebra.MvPolynomial
 import Mathlib.Analysis.MeanInequalities
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 open Matrix
 
@@ -1191,9 +1192,9 @@ private lemma vdw_ell_coeff_single {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
     by_cases hii : i = i₀
     · subst hii
       simp
-    · have hne : Finsupp.single i 1 ≠ Finsupp.single i₀ 1 := by
+    · have hne : Finsupp.single i₀ 1 ≠ Finsupp.single i 1 := by
         intro hcon
-        exact hii ((Finsupp.single_left_inj one_ne_zero).mp hcon)
+        exact hii ((Finsupp.single_left_inj one_ne_zero).mp hcon).symm
       simp [hne, hii]
   simp only [hterm]
   exact Fintype.sum_ite_eq' i₀ (fun x => A x j)
@@ -1285,7 +1286,7 @@ private lemma vdw_expBij_iff (n : ℕ) (x : Fin n → Fin n) :
       rw [Finsupp.finsetSum_apply] at h1
       simp only [Finsupp.single_apply] at h1
       rw [Finset.card_eq_sum_ones, Finset.sum_filter]
-      exact h1
+      simpa only [eq_comm (a := i)] using h1
     refine ⟨?_, ?_⟩
     · intro a b hab
       have ha : a ∈ Finset.univ.filter (fun j => x j = x a) :=
@@ -1315,7 +1316,7 @@ private lemma vdw_expBij_iff (n : ℕ) (x : Fin n → Fin n) :
       (fun h => absurd (Finset.mem_univ _) h) |>.trans ?_
     · have hne' : ⇑e j ≠ i :=
         fun hcon => hne (by rw [← hcon, Equiv.symm_apply_apply])
-      simp [hne']
+      simp [Ne.symm hne']
     · simp
 
 private lemma vdw_coeff_ones_prodColForms_eq_permanent (n : ℕ)
@@ -1327,6 +1328,7 @@ private lemma vdw_coeff_ones_prodColForms_eq_permanent (n : ℕ)
           else 0 := by
     intro x
     rw [vdw_term_eq_monomial, MvPolynomial.coeff_monomial]
+    exact if_congr eq_comm rfl rfl
   simp only [vdw_p, Matrix.permanent]
   rw [Finset.prod_univ_sum]
   simp only [Fintype.piFinset_univ]

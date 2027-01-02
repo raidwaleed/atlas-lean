@@ -22,6 +22,7 @@ The source's claims beyond the statement above. Adding functional roles leaves t
 
 - [Concept](../../../alc-description-logic/concept.md)
 - [ALCI concepts](../circumscription-and-roles/alci-concepts.md)
+- [Interpretation of ALCI concepts](../circumscription-and-roles/interpretation-of-alci-concepts.md)
 - [Interpretation](../../../alc-description-logic/interpretation.md)
 - [TBox](../../../alc-description-logic/tbox.md)
 - [Models TBox](../../../alc-description-logic/models-tbox.md)

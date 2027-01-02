@@ -229,7 +229,11 @@ theorem homEquiv_constantSheafPullbackIso_inv {Y X : Scheme.{0}} (α : Y ≅ X)
 
 end Isomorphism
 
-variable {Y X : Scheme.{0}} [HasExt.{2} (Coefficients X)] [HasExt.{2} (Coefficients Y)]
+-- `HasExt.{2}` always holds for the étale coefficient sheaves (`HasExt.standard`), so it is not
+-- taken as a hypothesis here. Since `HasExt` is a `Prop`, callers with their own instance agree.
+attribute [local instance] HasExt.standard
+
+variable {Y X : Scheme.{0}}
 
 /-- **Pullback on étale cohomology.** For `g : Y ⟶ X` and a map of coefficient sheaves
 `c : g⁻¹ F ⟶ G`, the map `Ext^n(ℤ, F) → Ext^n(ℤ, G)` from the étale cohomology of `F` on `X` to

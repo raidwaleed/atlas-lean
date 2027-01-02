@@ -1,9 +1,13 @@
-# Jensen's inequality for a convex antitone function of a path in `(0, b)`
+# Jensen's inequality for a convex function of a path in `(0, b]`
 
-Let `f` be
-convex and antitone on `(0, b]`, let `T > 0`, and let `R t ∈ (0, b]` for every `t ∈ [0, T]`.
-If `R` and `f ∘ R` are interval integrable on `[0, T]`, then
+Let `f` be convex on
+`(0, b]`, let `T ≥ 0`, and let `R t ∈ (0, b]` for every `t ∈ (0, T)`. If `R` and `f ∘ R` are
+interval integrable on `[0, T]`, then
 `T * f ((∫ t in 0..T, R t) / T) ≤ ∫ t in 0..T, f (R t)`.
+
+`f` need not be antitone, `T = 0` is allowed (both sides vanish), and `R` is constrained only on
+the open interval `(0, T)`. The source's statement, for `f` convex and antitone, `T > 0` and
+`R t ∈ (0, b]` on `[0, T]`, is a special case.
 
 ## Sources
 

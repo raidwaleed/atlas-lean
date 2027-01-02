@@ -2,6 +2,9 @@
 
 Places, adeles and ideles, ray class groups, Artin map, Hilbert class fields, Neukirch–Uchida-type Galois characterization.
 
+Mathematics Subject Classification (MSC2020): 11R37.
+
+- [Global class field theory: core results](global-class-field-theory-core-results.md)
 - [Adeles and ideles](adeles-and-ideles/README.md)
 - [Artin conductors](artin-conductors/README.md)
 - [Hilbert class field](hilbert-class-field/README.md)
@@ -22,4 +25,5 @@ Places, adeles and ideles, ray class groups, Artin map, Hilbert class fields, Ne
 - [Hasse norm theorem for cyclic extensions](hasse-norm-theorem.md)
 - [Chebotarev density theorem](chebotarev-density-theorem.md)
 - [Densities of degree-one primes in fixed fields of Galois extensions](frobenius-density/README.md)
+- [Density theorems for primes](density-theorems-for-primes/README.md)
 - [Rational nth powers and the local–global principle](local-global-pow/README.md)

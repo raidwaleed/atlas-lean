@@ -25,7 +25,11 @@ A walk is a nonempty sequence $t = ((u_0, s_0), \dots, (u_n, s_n))$ of vertex si
 
 ## Remarks
 
-The declaration `bijOn_walkMap_of_forall_tail_ne` proves that, under the hypotheses of the theorem above, if moreover no word $x$ of $K \cup \bar K$ has $\mathrm{suf}(x) = \overline{\mathrm{suf}(x)}$, then $F_W$ is a bijection from the maximal unitigs of $G_{\mathrm{dbl}}(K)$ onto the maximal unitigs of $G_{\mathrm{bid}}(K)$.
+No unitig of $G_{\mathrm{bid}}(K)$, maximal or not, has a spelling that equals its own reverse complement (Supplement, B.2, Lemma B.9). Otherwise the list of words of such a unitig would have even length, because $k$ is odd and no word of odd length equals its reverse complement, and its two middle words would be reverse complements of each other. The edge between them would then be an inverted loop at a side of degree $1$, but an inverted loop counts twice in the degree.
+
+Under the hypotheses of the theorem above, take a palindromic maximal unitig of $G_{\mathrm{dbl}}(K)$ and split its list of words in the middle. $F_W$ maps the two halves to maximal unitigs of $G_{\mathrm{bid}}(K)$ that are reversals of each other. The first has a lonely inverted loop at its last endpoint side, the second at its first endpoint side. The spellings of the two halves overlap in $k-1$ letters of the spelling of the whole.
+
+The declaration `bijOn_walkMap_of_forall_tail_ne` proves that, under the hypotheses of the theorem above, if moreover no word $x$ of $K \cup \bar K$ has $\mathrm{suf}(x) = \overline{\mathrm{suf}(x)}$, then $F_W$ is a bijection from the maximal unitigs of $G_{\mathrm{dbl}}(K)$ onto the maximal unitigs of $G_{\mathrm{bid}}(K)$. The condition on suffixes covers both orientations of every word of $K$. For $x \in K \cup \bar K$ with $F(x) = (u, s)$, the side $(u, 1 - s)$, at which a walk leaves $x$, carries an inverted loop exactly when $\mathrm{suf}(x) = \overline{\mathrm{suf}(x)}$. So under this condition $G_{\mathrm{bid}}(K)$ has no inverted loop, and the classes $D_{\text{pal}}$, $B_{\text{last-loop}}$ and $B_{\text{first-loop}}$ are empty.
 
 ## Sources
 

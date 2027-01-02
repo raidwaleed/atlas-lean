@@ -2,6 +2,9 @@
 
 Ordered semirings, rings and fields: positivity and monotonicity of multiplication, order-induced absolute values, positive and nonnegative elements as algebraic structures, positive cones and ring orderings, ordered modules and algebras, and star-ordered rings.
 
+Mathematics Subject Classification (MSC2020): 06F25.
+
+- [Totally ordered rings, function rings and ordered modules: core results](field-orderings-function-rings-core-results.md)
 - [The linear equivalence with a lexicographic type synonym](the-linear-equivalence-with-a-lexicographic-type/README.md)
 - [Ordered fields and semifields](ordered-fields-and-semifields/README.md)
 - [Proper preorderings and zero support over a field](orderings-of-rings-and-their-support/README.md)

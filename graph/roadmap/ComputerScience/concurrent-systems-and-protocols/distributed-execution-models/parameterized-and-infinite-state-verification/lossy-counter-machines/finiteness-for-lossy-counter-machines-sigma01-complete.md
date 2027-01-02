@@ -13,6 +13,10 @@ The two problems are complementary: if $\mathrm{Post}^\ast(\sigma_0)$ is infinit
 
 The same source shows that uniform finiteness (finiteness from every configuration) is $\Pi^0_2$-complete.
 
+## Proof sketch
+
+For hardness, a Minsky machine $M$ is put on a budget: an extra counter $B$ balances every increment and decrement, and an increment that would exceed the budget leads instead to a terminal location $\ell_{\mathrm{bankrupt}}$. The new machine starts at $\ell_1$, increments $B$ once when entering $\ell_{\mathrm{init}}$, runs the budgeted machine, and from $\ell_{\mathrm{bankrupt}}$ moves the total of all counters back into $B$, resets the others and returns to $\ell_1$. Along an unbounded lossy run the budget values at successive visits of $\ell_1$ grow by at most $1$ at a time and take every value; whenever the budget reaches a new maximum, the preceding round was loss-free and so simulated a run of $M$ of that size. Hence $M$ has an unbounded run from $\langle \ell_{\mathrm{init}}, \vec{0} \rangle$ if and only if the new machine has an unbounded lossy run. Existence of an unbounded reliable run of a Minsky machine from its all-zero start is $\Pi^0_1$-complete, so finiteness is $\Sigma^0_1$-hard.
+
 ## Depends on
 
 - [Lossy counter machines](lossy-counter-machines.md)

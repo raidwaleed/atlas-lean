@@ -83,23 +83,6 @@ private theorem differentiableAt_comp_ofComplex {u : ℍ →
     DifferentiableAt ℂ (u ∘ ofComplex) (τ : ℂ) :=
   UpperHalfPlane.mdifferentiableAt_iff.1 (hu τ)
 
-private theorem eq_zero_of_mul_eq_zero {u v : ℍ → ℂ} (hu : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) u)
-    (hv : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) v) (huv : ∀ τ : ℍ, u τ * v τ = 0) {τ₀ : ℍ} (hv0 : v τ₀ ≠ 0) :
-    u = 0 := by
-  have hvc : ContinuousAt (v ∘ ofComplex) (τ₀ : ℂ) :=
-      (differentiableAt_comp_ofComplex hv τ₀).continuousAt
-  have hv0' : (v ∘ ofComplex) (τ₀ : ℂ) ≠ 0 := by simpa [Function.comp, ofComplex_apply] using hv0
-  have hu0 : (u ∘ ofComplex) =ᶠ[𝓝 (τ₀ : ℂ)] 0 := by
-    filter_upwards [hvc.eventually_ne hv0'] with z hz
-    have := huv (ofComplex z)
-    simp only [Function.comp_apply, Pi.zero_apply] at hz ⊢
-    exact (mul_eq_zero.1 this).resolve_right hz
-  have hEq := ((UpperHalfPlane.mdifferentiable_iff.1 hu).analyticOnNhd
-    isOpen_upperHalfPlaneSet).eqOn_zero_of_preconnected_of_eventuallyEq_zero
-    (convex_halfSpace_im_gt 0).isPreconnected τ₀.im_pos hu0
-  funext τ
-  simpa [Function.comp, ofComplex_apply] using hEq τ.im_pos
-
 private theorem mdifferentiable_disc : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (Δ : ℍ → ℂ) := by
   rw [← CuspForm.coe_discriminant]; exact CuspForm.discriminant.holo'
 

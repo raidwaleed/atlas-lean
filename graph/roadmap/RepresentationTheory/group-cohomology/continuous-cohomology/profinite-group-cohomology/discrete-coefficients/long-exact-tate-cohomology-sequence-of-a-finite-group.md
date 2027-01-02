@@ -16,6 +16,12 @@ $$
 is exact: for every integer $n$ it is exact at $\hat H^n(G, B)$, at $\hat H^n(G, C)$ and at $\hat H^{n+1}(G, A)$, where
 $f_*$ and $g_*$ are the maps that $f$ and $g$ induce on Tate cohomology.
 
+## Proof sketch
+
+One proof uses:
+
+- [Tate cohomology groups of a finite group](../../../tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md): apply the snake lemma to the short exact sequence of Tate complexes to obtain the connecting maps. Mathlib supplies `TateCohomology.δ` and exactness at $\hat H^n(G,C)$ and $\hat H^{n+1}(G,A)$ through `TateCohomology.exact₃` and `TateCohomology.exact₁`, respectively.
+
 ## Sources
 
 - J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic edition, version 2.3

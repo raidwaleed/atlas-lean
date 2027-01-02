@@ -18,38 +18,34 @@ example : multipurposeOpenShopTwoMachinesChainsMakespanDec ∈ Cslib.Complexity.
   multipurposeOpenShopTwoMachinesChainsMakespan_mem_NP
 
 -- Touching endpoints are allowed, including on a chain on the same machine.
-example : accepts ((2, [[0, 1]], [[2], [1]], 3), [(0, 1)])
-    ([0, 1, 2], [0, 1], [[(0, 0, 2)], [(0, 2, 3)]]) := by
-  simp [accepts, closed, covers, stagesOk, arcsOk, scheduleOk, each, pairOk, apart, slot, List.getD]
+example : check ((2, [[0, 1]], [[2], [1]], 3), [(0, 1)]) ([0, 1], [[(0, 0)], [(0, 2)]]) := by
+  decide
 
 -- An empty interval can lie strictly inside an occupied interval.
-example : pairOk [] 0 0 1 0 (0, 1, 1) (0, 0, 3) := by
-  unfold pairOk apart
+example : check ((2, [[0]], [[0], [3]], 3), []) ([], [[(0, 1)], [(0, 0)]]) := by
   decide
 
--- The chain is binding even on different machines.
-example : ¬ pairOk [(0, 1)] 0 0 1 0 (0, 0, 2) (1, 1, 3) := by
-  unfold pairOk apart
+-- The chain is binding even on different machines: without its arc the schedule passes.
+example : ¬ check ((2, [[0, 1]], [[2], [2]], 3), [(0, 1)]) ([0, 1], [[(0, 0)], [(1, 1)]]) := by
   decide
 
--- Repeating an arc fails the check on positions, despite increasing ranks.
-example : ¬ arcsOk [0, 1, 2] [0, 1] [[0], [0]] [(0, 1), (0, 1)] := by
-  unfold arcsOk each
+example : check ((2, [[0, 1]], [[2], [2]], 3), []) ([0, 1], [[(0, 0)], [(1, 1)]]) := by
+  decide
+
+-- Repeating an arc fails the check, despite increasing ranks.
+example : ¬ arcsOk 2 [0, 1] [(0, 1), (0, 1)] := by
   decide
 
 -- Zero processing times do not allow a directed cycle.
-example : ¬ arcsOk [0, 1, 2] [0, 1] [[0], [0]] [(0, 1), (1, 0)] := by
-  unfold arcsOk each
+example : ¬ arcsOk 2 [0, 1] [(0, 1), (1, 0)] := by
   decide
 
 -- Machine lists are compared as sets, not as encodings or sequences.
-example : ¬ stagesOk [0, 1, 2] [[0, 1], [1, 0, 1]] [] := by
-  unfold stagesOk each
+example : ¬ check ((2, [[0, 1], [1, 0, 1]], [], 0), []) ([], []) := by
   decide
 
--- An index list cannot omit the middle job.
-example : ¬ closed [0, 2] := by
-  unfold closed
+-- Two operations of one job cannot overlap, even on different machines.
+example : ¬ check ((2, [[0], [1]], [[2, 1]], 3), []) ([], [[(0, 0), (1, 1)]]) := by
   decide
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopTwoMachinesChainsMakespan

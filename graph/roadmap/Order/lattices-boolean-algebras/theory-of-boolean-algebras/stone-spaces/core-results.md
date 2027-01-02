@@ -14,14 +14,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Stone duality: the category of Boolean algebras is dual to the category of Stone spaces
-2. Ideals of a Boolean algebra correspond to open subsets of its Stone space
-3. A Boolean algebra is complete exactly when its Stone space is extremally disconnected
-4. Gleason's theorem that projective compact Hausdorff spaces are the extremally disconnected ones, and projective covers
-5. The Cantor cube is the Stone space of a free Boolean algebra
-6. Parovichenko's theorem characterising $\beta\omega \setminus \omega$ under the continuum hypothesis
+- Ideals of a Boolean algebra correspond to open subsets of its Stone space: [Ideals of a Boolean algebra and open subsets of its Stone space](ideals-and-open-subsets.md)
+- A Boolean algebra is complete exactly when its Stone space is extremally disconnected: [Complete Boolean algebras and extremally disconnected Stone spaces](completeness-and-extremal-disconnectedness.md)
+- The Cantor cube is the Stone space of a free Boolean algebra: [The Cantor cube as the Stone space of a free Boolean algebra](cantor-cube-and-free-boolean-algebras.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Stone duality: the category of Boolean algebras is dual to the category of Stone spaces; a part, a special case or a related result is on [A Boolean ring as the ring of clopen subsets of its spectrum](../../../../Algebra/rings-and-fields/boolean-rings-basics/boolean-ring-as-ring-of-clopen-sets.md)
+2. Gleason's theorem that projective compact Hausdorff spaces are the extremally disconnected ones, and projective covers; the first half is mentioned, without a proof, on the folder page [Category of Stonean spaces](../../../../Topology/categorical-topology/category-of-stonean-spaces/README.md)
+3. Parovichenko's theorem characterising $\beta\omega \setminus \omega$ under the continuum hypothesis
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

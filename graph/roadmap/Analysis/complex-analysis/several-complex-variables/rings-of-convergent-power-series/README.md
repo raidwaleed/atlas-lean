@@ -1,5 +1,8 @@
 # Rings of convergent power series
 
+Mathematics Subject Classification (MSC2020): 32B05.
+
+- [Analytic algebras and preparation theorems: core results](analytic-algebras-and-preparation-core-results.md)
 - [Holomorphic Germs At](holomorphic-germs-at.md)
 - [Holomorphic Germs At zero](holomorphic-germs-at-zero.md)
 - [Equiv At Zero](equiv-at-zero.md)

@@ -39,14 +39,11 @@ example : (1 : Fin 2) ∉ selected (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0) 
   rw [mem_selected]
   intro htop
   have hmem : (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) ∈
-      RingHom.ker (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0) := by
+      RingHom.ker (RingHomClass.toRingHom (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0)) := by
     rw [RingHom.mem_ker]
     change (Pi.single (1 : Fin 2) (1 : ℚ) : ∀ _ : Fin 2, ℚ) 0 = 0
     exact Pi.single_eq_of_ne (by decide) _
-  have h1 : (1 : ℚ) ∈
-      Ideal.map (Pi.evalRingHom _ 1)
-        (RingHom.ker (Pi.evalAlgHom ℚ (fun _ : Fin 2 => ℚ) 0)) :=
-    Ideal.mem_map_of_mem (Pi.evalRingHom _ (1 : Fin 2)) hmem
+  have h1 := Ideal.mem_map_of_mem (Pi.evalRingHom (fun _ : Fin 2 => ℚ) (1 : Fin 2)) hmem
   rw [htop] at h1
   exact one_ne_zero ((Submodule.mem_bot _).mp h1)
 

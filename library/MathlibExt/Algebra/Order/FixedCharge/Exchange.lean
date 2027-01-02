@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Abel
 
 /-!
 # Consolidating two affine purchases with activation charges
@@ -22,12 +22,13 @@ nonnegative baseline purchase on the first side may already incur its activation
 
 @[expose] public section
 namespace FixedCharge
-variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
 /-- **A setup fee applies exactly to a strictly positive purchase.**
 
 Source: fixed-charge cost convention for finite lot sizing. -/
-def fee (k x : K) := if 0 < x then k else 0
+def fee {K : Type*} [Zero K] [LT K] [DecidableLT K] (k x : K) := if 0 < x then k else 0
+
+variable {K : Type*} [Ring K] [LinearOrder K] [IsStrictOrderedRing K]
 
 -- The zero cases matter: moving onto an inactive purchase might otherwise incur a new fee.
 /-- **Endpoint exchange for two purchases.** For `0 ≤ d`, `0 ≤ s`, `0 ≤ q`, fees `0 ≤ k`, `0 ≤ l`
@@ -48,9 +49,17 @@ theorem exchange {d s q k l a b : K} (hd : 0 ≤ d) (hs : 0 ≤ s) (hq : 0 ≤ q
   have ds := add_pos_of_nonneg_of_pos hd sp
   by_cases cheap : a ≤ b
   · left; simp only [fee,ite_eq_left ds,ite_eq_left qp,ite_eq_left (add_pos ds qp),mul_add]
-    linarith [mul_le_mul_of_nonneg_right cheap hq]
+    rw [← sub_nonneg]
+    convert add_nonneg hl (sub_nonneg.mpr (mul_le_mul_of_nonneg_right cheap hq)) using 1
+    abel
   · right; have shift := mul_le_mul_of_nonneg_right (le_of_not_ge cheap) hs
     simp only [fee,ite_eq_left ds,ite_eq_left qp,ite_eq_left (add_pos sp qp),mul_add]
-    split <;> linarith
+    split
+    · rw [← sub_nonneg]
+      convert sub_nonneg.mpr shift using 1
+      abel
+    · rw [← sub_nonneg]
+      convert add_nonneg hk (sub_nonneg.mpr shift) using 1
+      abel
 
 end FixedCharge

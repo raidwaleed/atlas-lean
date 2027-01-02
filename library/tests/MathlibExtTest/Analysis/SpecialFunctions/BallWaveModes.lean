@@ -48,3 +48,23 @@ example : DirichletWall 1 (fun _ _ => 0) ∧ NeumannWall 1 (fun _ _ => 0) :=
 
 example (a c : ℝ) : ¬ IsBallProductMode a c (fun _ => 0) (fun _ => 0) :=
   fun h => by simpa using h.ne_zero
+
+variable {a c : ℝ} {T : ℝ → ℝ} {v : R3 → ℝ} (h : IsBallProductMode a c T v)
+include h
+
+-- Each separated equation still applies at a zero of its own factor.
+example {t : ℝ} {x : R3} (hx : x ∈ ball (0 : R3) a) (ht : T t = 0) (hv : v x = 0) :
+    deriv (deriv T) t = 0 ∧ Δ v x = 0 := by
+  obtain ⟨_, space, time⟩ := h.exists_separation_constant
+  exact ⟨by simpa [ht] using time t, by simpa [hv] using space x hx⟩
+
+example (hd : DirichletWall a (fun t x => T t * v x)) :
+    ∀ x ∈ sphere (0 : R3) a, v x = 0 := by
+  obtain ⟨_, _, _, _, wall, _⟩ := h.exists_eigenfunction_with_wall_data
+  exact wall hd
+
+example (hn : NeumannWall a (fun t x => T t * v x)) :
+    (∃ x ∈ ball (0 : R3) a, v x ≠ 0) ∧ ∀ x ∈ sphere (0 : R3) a,
+      HasDerivWithinAt (fun r : ℝ => v ((r / a) • x)) 0 (Icc 0 a) a := by
+  obtain ⟨_, hv, _, _, _, wall⟩ := h.exists_eigenfunction_with_wall_data
+  exact ⟨hv, wall hn⟩

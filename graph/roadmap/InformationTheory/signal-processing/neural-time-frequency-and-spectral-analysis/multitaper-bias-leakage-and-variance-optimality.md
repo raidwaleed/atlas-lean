@@ -1,8 +1,8 @@
 # Bias-leakage optimality and variance reduction of the multitaper estimator
 
-Among all $K$-taper orthonormal spectral estimators of length $N$, Thomson's uniform Slepian estimator uniquely minimizes worst-case broadband leakage outside $[-W, W]$ while reducing white-noise estimator variance by a factor of $K$.
+Among the spectral estimators that average the direct spectra of $K$ orthonormal tapers of length $N$ with equal weights, Thomson's estimator with the leading $K$ Slepian tapers is the only one with the least broadband leakage outside $[-W, W]$ in the worst case over all continuous spectral densities with a given positive bound, and on circularly symmetric complex Gaussian white noise its variance is $1/K$ times that of one taper.
 
-**Theorem (Thomson 1982; Bronez 1992).** Let $\{x_n\}_{n=0}^{N-1}$ be a sample from a zero-mean weakly stationary process with bounded continuous spectral density $0 \le S(f) \le M$ on $[-1/2, 1/2]$, fix $W \in (0, 1/2)$ and $1 \le K \le N$, and let $\hat{S}^{\mathrm{mt}}(f) = \frac{1}{K}\sum_{k=0}^{K-1} |J_k(f)|^2$ be the uniform Thomson multitaper estimator with spectral window $\bar{U}_K(\nu) = \frac{1}{K}\sum_{k=0}^{K-1} |U_k(\nu)|^2$. Then:
+**Theorem (Thomson 1982; Bronez 1992).** Let $\{x_n\}_{n=0}^{N-1}$ be a sample from a zero-mean weakly stationary process with bounded continuous spectral density $0 \le S(f) \le M$ on $[-1/2, 1/2]$, fix $W \in (0, 1/2)$ and $1 \le K \le N$, and let $\hat{S}^{\mathrm{mt}}(f) = \frac{1}{K}\sum_{k=0}^{K-1} |J_k(f)|^2$ be the uniform Thomson multitaper estimator with spectral window $\bar{U}_K(\nu) = \frac{1}{K}\sum_{k=0}^{K-1} |U_k(\nu)|^2$, where $U_k$ is the $k$-th [discrete prolate spheroidal wave function](discrete-prolate-spheroidal-wave-functions.md) of the Slepian tapers $v^{(0)}(N, W), \dots, v^{(N-1)}(N, W)$. Then:
 
 1. **Exact expectation and minimal broadband leakage:** For every $f \in [-1/2, 1/2]$,
 
@@ -29,12 +29,14 @@ For real white Gaussian noise $x_n \stackrel{\text{i.i.d.}}{\sim} \mathcal{N}(0,
 ## Depends on
 
 - [Thomson's multitaper spectral estimator](thomson-multitaper-spectral-estimator.md)
+- [Discrete prolate spheroidal wave functions](discrete-prolate-spheroidal-wave-functions.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
 - [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 
 ## Proof depends on
 
 - [Thomson's multitaper spectral estimator](thomson-multitaper-spectral-estimator.md)
+- [Discrete prolate spheroidal wave functions](discrete-prolate-spheroidal-wave-functions.md)
 - [Variational spectral-concentration optimality and tridiagonal commutation of DPSS](slepian-spectral-concentration-optimality.md)
 - [Chi-square distribution](../../../Probability/distributions/continuous/gamma-and-chi-square-laws/chi-square-distribution/chi-square-measure.md)
 

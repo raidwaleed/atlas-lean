@@ -16,6 +16,10 @@ The inputs are *periodic with period* $T_0 > 0$ when $\mathbf r(t + T_0) = \math
 
 None.
 
+## Proof sketch
+
+The bound for a silent window and the contraction in the proof sketch of [Spiking network ergodicity, fixed or Markov input](spiking-network-ergodicity-fixed-or-markov-input.md) hold for every admissible path of the input rates. So they also apply to periodic inputs, with the same $\varepsilon$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Deterministic network models, such as leaky integrate-and-fire neurons without noise, violate the assumptions of Theorems 1 and 2; the assumptions could also fail if some strong input overrules the noise and leads to a firing probability 1 in some time interval, which corresponds to an infinite instantaneous firing rate (Discussion, "Deterministic network models and chaos"; Methods, "Scope of theoretical results").

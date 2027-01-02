@@ -30,15 +30,15 @@ open CategoryTheory Limits Topology.PairedLevel
 
 /-- The sum of the coefficients of the actual representable generators. -/
 def sumCoefficient (n : ℕ) (x : PL) : (obj n).obj x →+ ℤ :=
-  FreeAbelianGroup.lift fun _ => 1
+  FreeAddCommGroup.lift fun _ => 1
 
 /-- The coefficient of the first level point. -/
 def mainCoefficient (n : ℕ) (x : PL) : (obj n).obj x →+ ℤ :=
-  FreeAbelianGroup.lift fun a => if a.1 then 0 else 1
+  FreeAddCommGroup.lift fun a => if a.1 then 0 else 1
 
 /-- The coefficient of the second level point. -/
 def otherCoefficient (n : ℕ) (x : PL) : (obj n).obj x →+ ℤ :=
-  FreeAbelianGroup.lift fun a => if a.1 then 1 else 0
+  FreeAddCommGroup.lift fun a => if a.1 then 1 else 0
 
 /-- A canonical arrow from the branch of the target point at a lower level. -/
 def pointArrow (n : ℕ) (x : PL) (h : n ≤ x.level) : (⟨n, x.branch⟩ : PL) ⟶ x := by
@@ -51,27 +51,27 @@ def pointArrow (n : ℕ) (x : PL) (h : n ≤ x.level) : (⟨n, x.branch⟩ : PL)
 
 /-- One actual generator whenever the level lies below or at the target. -/
 def pointGenerator (n : ℕ) (x : PL) (h : n ≤ x.level) : (obj n).obj x :=
-  FreeAbelianGroup.of ⟨x.branch, pointArrow n x h⟩
+  FreeAddCommGroup.of ⟨x.branch, pointArrow n x h⟩
 
 /-- The first generator at a strictly lower level. -/
 def mainGenerator (n : ℕ) (x : PL) (h : n < x.level) : (obj n).obj x :=
-  FreeAbelianGroup.of ⟨false, homOfLE (le_of_level_lt h)⟩
+  FreeAddCommGroup.of ⟨false, homOfLE (le_of_level_lt h)⟩
 
 /-- The second generator at a strictly lower level. -/
 def otherGenerator (n : ℕ) (x : PL) (h : n < x.level) : (obj n).obj x :=
-  FreeAbelianGroup.of ⟨true, homOfLE (le_of_level_lt h)⟩
+  FreeAddCommGroup.of ⟨true, homOfLE (le_of_level_lt h)⟩
 
 private theorem sumCoefficient_of (n : ℕ) (x : PL) (a : Basis n x) :
-    sumCoefficient n x (FreeAbelianGroup.of a) = 1 :=
-  FreeAbelianGroup.lift_apply_of (fun _ : Basis n x => (1 : ℤ)) a
+    sumCoefficient n x (FreeAddCommGroup.of a) = 1 :=
+  FreeAddCommGroup.lift_apply_of (fun _ : Basis n x => (1 : ℤ)) a
 
 private theorem mainCoefficient_of (n : ℕ) (x : PL) (a : Basis n x) :
-    mainCoefficient n x (FreeAbelianGroup.of a) = (if a.1 then 0 else 1) :=
-  FreeAbelianGroup.lift_apply_of (fun b : Basis n x => if b.1 then (0 : ℤ) else 1) a
+    mainCoefficient n x (FreeAddCommGroup.of a) = (if a.1 then 0 else 1) :=
+  FreeAddCommGroup.lift_apply_of (fun b : Basis n x => if b.1 then (0 : ℤ) else 1) a
 
 private theorem otherCoefficient_of (n : ℕ) (x : PL) (a : Basis n x) :
-    otherCoefficient n x (FreeAbelianGroup.of a) = (if a.1 then 1 else 0) :=
-  FreeAbelianGroup.lift_apply_of (fun b : Basis n x => if b.1 then (1 : ℤ) else 0) a
+    otherCoefficient n x (FreeAddCommGroup.of a) = (if a.1 then 1 else 0) :=
+  FreeAddCommGroup.lift_apply_of (fun b : Basis n x => if b.1 then (1 : ℤ) else 0) a
 
 @[simp]
 theorem sumCoefficient_pointGenerator (n : ℕ) (x : PL) (h : n ≤ x.level) :
@@ -81,17 +81,17 @@ theorem sumCoefficient_pointGenerator (n : ℕ) (x : PL) (h : n ≤ x.level) :
 /-- The total coefficient is the sum of the two branch coefficients. -/
 theorem sumCoefficient_eq (n : ℕ) (x : PL) (z : (obj n).obj x) :
     sumCoefficient n x z = mainCoefficient n x z + otherCoefficient n x z := by
-  let total : FreeAbelianGroup (Basis n x) →+ ℤ := sumCoefficient n x
-  let first : FreeAbelianGroup (Basis n x) →+ ℤ := mainCoefficient n x
-  let second : FreeAbelianGroup (Basis n x) →+ ℤ := otherCoefficient n x
-  change FreeAbelianGroup (Basis n x) at z
+  let total : FreeAddCommGroup (Basis n x) →+ ℤ := sumCoefficient n x
+  let first : FreeAddCommGroup (Basis n x) →+ ℤ := mainCoefficient n x
+  let second : FreeAddCommGroup (Basis n x) →+ ℤ := otherCoefficient n x
+  change FreeAddCommGroup (Basis n x) at z
   change total z = first z + second z
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero total, map_zero first, map_zero second, add_zero]
   | of a =>
-    have hfirst : first (FreeAbelianGroup.of a) = (if a.1 then 0 else 1) :=
+    have hfirst : first (FreeAddCommGroup.of a) = (if a.1 then 0 else 1) :=
       mainCoefficient_of n x a
-    have hsecond : second (FreeAbelianGroup.of a) = (if a.1 then 1 else 0) :=
+    have hsecond : second (FreeAddCommGroup.of a) = (if a.1 then 1 else 0) :=
       otherCoefficient_of n x a
     refine Eq.trans (sumCoefficient_of n x a) ?_
     rw [hfirst, hsecond]
@@ -111,8 +111,8 @@ theorem eq_zero_above (n : ℕ) (x : PL) (h : x.level < n) (z : (obj n).obj x) :
     z = 0 := by
   have : IsEmpty (Basis n x) := ⟨fun a =>
     (not_le_of_gt h) (level_le_of_le a.2.le)⟩
-  change FreeAbelianGroup (Basis n x) at z
-  change z = (0 : FreeAbelianGroup (Basis n x))
+  change FreeAddCommGroup (Basis n x) at z
+  change z = (0 : FreeAddCommGroup (Basis n x))
   exact Subsingleton.elim _ _
 
 /-- At the top level the target branch is the unique representable generator. -/
@@ -135,15 +135,15 @@ theorem basis_eq_top (n : ℕ) (x : PL) (h : n = x.level) (a : Basis n x) :
 theorem expand_top (n : ℕ) (x : PL) (h : n = x.level) (z : (obj n).obj x) :
     z = sumCoefficient n x z • pointGenerator n x (by omega) := by
   have hle : n ≤ x.level := Nat.le_of_eq h
-  let total : FreeAbelianGroup (Basis n x) →+ ℤ := sumCoefficient n x
-  let generator : FreeAbelianGroup (Basis n x) := pointGenerator n x hle
-  change FreeAbelianGroup (Basis n x) at z
+  let total : FreeAddCommGroup (Basis n x) →+ ℤ := sumCoefficient n x
+  let generator : FreeAddCommGroup (Basis n x) := pointGenerator n x hle
+  change FreeAddCommGroup (Basis n x) at z
   change z = total z • generator
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero total, zero_zsmul]
   | of a =>
-    have ha : FreeAbelianGroup.of a = generator :=
-      congrArg FreeAbelianGroup.of (basis_eq_top n x h a)
+    have ha : FreeAddCommGroup.of a = generator :=
+      congrArg FreeAddCommGroup.of (basis_eq_top n x h a)
     have hc : total generator = 1 := sumCoefficient_pointGenerator n x hle
     rw [ha, hc, one_zsmul]
   | neg a ha => rw [map_neg total, neg_zsmul, ← ha]
@@ -153,18 +153,18 @@ theorem expand_top (n : ℕ) (x : PL) (h : n = x.level) (z : (obj n).obj x) :
 theorem expand_below (n : ℕ) (x : PL) (h : n < x.level) (z : (obj n).obj x) :
     z = mainCoefficient n x z • mainGenerator n x h +
       otherCoefficient n x z • otherGenerator n x h := by
-  let first : FreeAbelianGroup (Basis n x) →+ ℤ := mainCoefficient n x
-  let second : FreeAbelianGroup (Basis n x) →+ ℤ := otherCoefficient n x
-  let mainGen : FreeAbelianGroup (Basis n x) := mainGenerator n x h
-  let otherGen : FreeAbelianGroup (Basis n x) := otherGenerator n x h
-  change FreeAbelianGroup (Basis n x) at z
+  let first : FreeAddCommGroup (Basis n x) →+ ℤ := mainCoefficient n x
+  let second : FreeAddCommGroup (Basis n x) →+ ℤ := otherCoefficient n x
+  let mainGen : FreeAddCommGroup (Basis n x) := mainGenerator n x h
+  let otherGen : FreeAddCommGroup (Basis n x) := otherGenerator n x h
+  change FreeAddCommGroup (Basis n x) at z
   change z = first z • mainGen + second z • otherGen
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero => simp only [map_zero first, map_zero second, zero_zsmul, zero_add]
   | of a =>
-    have hfirst : first (FreeAbelianGroup.of a) = (if a.1 then 0 else 1) :=
+    have hfirst : first (FreeAddCommGroup.of a) = (if a.1 then 0 else 1) :=
       mainCoefficient_of n x a
-    have hsecond : second (FreeAbelianGroup.of a) = (if a.1 then 1 else 0) :=
+    have hsecond : second (FreeAddCommGroup.of a) = (if a.1 then 1 else 0) :=
       otherCoefficient_of n x a
     rw [hfirst, hsecond]
     rcases a with ⟨b, f⟩
@@ -185,7 +185,7 @@ theorem expand_below (n : ℕ) (x : PL) (h : n < x.level) (z : (obj n).obj x) :
       rw [zero_zsmul, one_zsmul, zero_add]
   | neg a ha =>
     simp only [map_neg first, map_neg second, neg_zsmul, ← neg_add]
-    exact congrArg (fun w : FreeAbelianGroup (Basis n x) => -w) ha
+    exact congrArg (fun w : FreeAddCommGroup (Basis n x) => -w) ha
   | add z w hz hw =>
     simp only [map_add first, map_add second, add_zsmul]
     exact Eq.trans (congrArg₂ (· + ·) hz hw) (add_add_add_comm _ _ _ _)
@@ -195,29 +195,29 @@ theorem d_apply (n : ℕ) (x : PL) (h : n + 1 ≤ x.level) (z : (obj (n + 1)).ob
     (d n).app x z = sumCoefficient (n + 1) x z •
       (mainGenerator n x (by omega) - otherGenerator n x (by omega)) := by
   have hn : n < x.level := by omega
-  let diff : FreeAbelianGroup (Basis (n + 1) x) →+ FreeAbelianGroup (Basis n x) :=
+  let diff : FreeAddCommGroup (Basis (n + 1) x) →+ FreeAddCommGroup (Basis n x) :=
     ((d n).app x).hom
-  let total : FreeAbelianGroup (Basis (n + 1) x) →+ ℤ := sumCoefficient (n + 1) x
-  let delta : FreeAbelianGroup (Basis n x) := mainGenerator n x hn - otherGenerator n x hn
-  change FreeAbelianGroup (Basis (n + 1) x) at z
+  let total : FreeAddCommGroup (Basis (n + 1) x) →+ ℤ := sumCoefficient (n + 1) x
+  let delta : FreeAddCommGroup (Basis n x) := mainGenerator n x hn - otherGenerator n x hn
+  change FreeAddCommGroup (Basis (n + 1) x) at z
   change diff z = total z • delta
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero => rw [map_zero diff, map_zero total, zero_zsmul]
   | of a =>
     rcases a with ⟨b, f⟩
     have hm : mainArrow n b ≫ f = homOfLE (le_of_level_lt hn) := Subsingleton.elim _ _
     have ho : otherArrow n b ≫ f = homOfLE (le_of_level_lt hn) := Subsingleton.elim _ _
-    have hm' : FreeAbelianGroup.of (⟨false, mainArrow n b ≫ f⟩ : Basis n x) =
+    have hm' : FreeAddCommGroup.of (⟨false, mainArrow n b ≫ f⟩ : Basis n x) =
         mainGenerator n x hn :=
-      congrArg (fun g : main n ⟶ x => FreeAbelianGroup.of (⟨false, g⟩ : Basis n x)) hm
-    have ho' : FreeAbelianGroup.of (⟨true, otherArrow n b ≫ f⟩ : Basis n x) =
+      congrArg (fun g : main n ⟶ x => FreeAddCommGroup.of (⟨false, g⟩ : Basis n x)) hm
+    have ho' : FreeAddCommGroup.of (⟨true, otherArrow n b ≫ f⟩ : Basis n x) =
         otherGenerator n x hn :=
-      congrArg (fun g : other n ⟶ x => FreeAbelianGroup.of (⟨true, g⟩ : Basis n x)) ho
-    have ht : total (FreeAbelianGroup.of ⟨b, f⟩) = 1 :=
+      congrArg (fun g : other n ⟶ x => FreeAddCommGroup.of (⟨true, g⟩ : Basis n x)) ho
+    have ht : total (FreeAddCommGroup.of ⟨b, f⟩) = 1 :=
       sumCoefficient_of (n + 1) x ⟨b, f⟩
-    have hd : diff (FreeAbelianGroup.of ⟨b, f⟩) =
-        FreeAbelianGroup.of (⟨false, mainArrow n b ≫ f⟩ : Basis n x) -
-          FreeAbelianGroup.of (⟨true, otherArrow n b ≫ f⟩ : Basis n x) :=
+    have hd : diff (FreeAddCommGroup.of ⟨b, f⟩) =
+        FreeAddCommGroup.of (⟨false, mainArrow n b ≫ f⟩ : Basis n x) -
+          FreeAddCommGroup.of (⟨true, otherArrow n b ≫ f⟩ : Basis n x) :=
       d_of n x b f
     rw [ht, one_zsmul]
     exact Eq.trans hd (congrArg₂ (· - ·) hm' ho')
@@ -229,12 +229,12 @@ theorem mainCoefficient_d (n : ℕ) (x : PL) (h : n + 1 ≤ x.level)
     (z : (obj (n + 1)).obj x) :
     mainCoefficient n x ((d n).app x z) = sumCoefficient (n + 1) x z := by
   have hn : n < x.level := by omega
-  let diff : FreeAbelianGroup (Basis (n + 1) x) →+ FreeAbelianGroup (Basis n x) :=
+  let diff : FreeAddCommGroup (Basis (n + 1) x) →+ FreeAddCommGroup (Basis n x) :=
     ((d n).app x).hom
-  let first : FreeAbelianGroup (Basis n x) →+ ℤ := mainCoefficient n x
-  let mainGen : FreeAbelianGroup (Basis n x) := mainGenerator n x hn
-  let otherGen : FreeAbelianGroup (Basis n x) := otherGenerator n x hn
-  change FreeAbelianGroup (Basis (n + 1) x) at z
+  let first : FreeAddCommGroup (Basis n x) →+ ℤ := mainCoefficient n x
+  let mainGen : FreeAddCommGroup (Basis n x) := mainGenerator n x hn
+  let otherGen : FreeAddCommGroup (Basis n x) := otherGenerator n x hn
+  change FreeAddCommGroup (Basis (n + 1) x) at z
   let coefficient : ℤ := sumCoefficient (n + 1) x z
   have hm : first mainGen = 1 :=
     mainCoefficient_of n x ⟨false, homOfLE (le_of_level_lt hn)⟩
@@ -272,8 +272,8 @@ theorem lift_sum_zero (n : ℕ) (x : PL) (z : (obj n).obj x)
             otherCoefficient n x z • otherGenerator n x hn := expand_below n x hn z
         _ = _ := by rw [hb, zsmul_sub, neg_zsmul, sub_eq_add_neg]
     have hnext : n + 1 ≤ x.level := by omega
-    let generator : FreeAbelianGroup (Basis (n + 1) x) := pointGenerator (n + 1) x hnext
-    let total : FreeAbelianGroup (Basis (n + 1) x) →+ ℤ := sumCoefficient (n + 1) x
+    let generator : FreeAddCommGroup (Basis (n + 1) x) := pointGenerator (n + 1) x hnext
+    let total : FreeAddCommGroup (Basis (n + 1) x) →+ ℤ := sumCoefficient (n + 1) x
     let coefficient : ℤ := mainCoefficient n x z
     have hc : total generator = 1 := sumCoefficient_pointGenerator (n + 1) x hnext
     have ht : total (coefficient • generator) = coefficient := by
@@ -295,13 +295,13 @@ theorem lift_sum_zero (n : ℕ) (x : PL) (z : (obj n).obj x)
 /-- The literal augmentation is the total-coefficient map. -/
 theorem augmentation_apply (x : PL) (z : (obj 0).obj x) :
     augmentation.app x z = sumCoefficient 0 x z := by
-  let aug : FreeAbelianGroup (Basis 0 x) →+ ℤ := (augmentation.app x).hom
-  let total : FreeAbelianGroup (Basis 0 x) →+ ℤ := sumCoefficient 0 x
+  let aug : FreeAddCommGroup (Basis 0 x) →+ ℤ := (augmentation.app x).hom
+  let total : FreeAddCommGroup (Basis 0 x) →+ ℤ := sumCoefficient 0 x
   have hh : aug = total := by
-    refine FreeAbelianGroup.lift_ext aug total ?_
+    refine FreeAddCommGroup.lift_ext aug total ?_
     rintro ⟨b, f⟩
-    have ha : aug (FreeAbelianGroup.of ⟨b, f⟩) = 1 := augmentation_of x b f
-    have ht : total (FreeAbelianGroup.of ⟨b, f⟩) = 1 :=
+    have ha : aug (FreeAddCommGroup.of ⟨b, f⟩) = 1 := augmentation_of x b f
+    have ht : total (FreeAddCommGroup.of ⟨b, f⟩) = 1 :=
       sumCoefficient_of 0 x ⟨b, f⟩
     exact ha.trans ht.symm
   exact DFunLike.congr_fun hh z
@@ -313,8 +313,8 @@ instance augmentation_epi : Epi augmentation := by
   apply (AddCommGrpCat.epi_iff_surjective (augmentation.app x)).2
   intro a
   let coefficient : ℤ := a
-  let generator : FreeAbelianGroup (Basis 0 x) := pointGenerator 0 x (Nat.zero_le _)
-  let total : FreeAbelianGroup (Basis 0 x) →+ ℤ := sumCoefficient 0 x
+  let generator : FreeAddCommGroup (Basis 0 x) := pointGenerator 0 x (Nat.zero_le _)
+  let total : FreeAddCommGroup (Basis 0 x) →+ ℤ := sumCoefficient 0 x
   refine ⟨coefficient • generator, ?_⟩
   refine Eq.trans (augmentation_apply x (coefficient • generator)) ?_
   change total (coefficient • generator) = coefficient

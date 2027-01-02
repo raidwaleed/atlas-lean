@@ -29,7 +29,7 @@ Let $V : \mathbb{R} \to \mathbb{R}$ be a $C^4$ (or real-analytic) admissible con
 ## Proof depends on
 
 - [Stieltjes transform of a probability measure](../spectral-laws-and-dyson-bm/stieltjes-transform-and-inversion.md)
-- [Stieltjes inversion formula](../spectral-laws-and-dyson-bm/stieltjes-perron-inversion-and-weak-convergence.md)
+- [Stieltjes inversion on an open interval](../../stieltjes-inversion/stieltjes-inversion-ioo.md)
 - [Frostman theorem and Euler–Lagrange characterization of the equilibrium measure](frostman-variational-characterization-equilibrium-measure.md)
 
 ## Sources

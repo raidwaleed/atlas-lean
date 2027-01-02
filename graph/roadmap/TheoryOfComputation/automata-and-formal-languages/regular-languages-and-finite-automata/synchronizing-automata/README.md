@@ -11,6 +11,7 @@ best upper bounds known are cubic.
 - [Cubic upper bounds on the reset threshold](cubic-upper-bounds-on-reset-thresholds.md)
 - [The Černý conjecture](the-cerny-conjecture.md)
 - [Reset threshold of an automaton with a zero state](reset-threshold-with-a-zero-state.md)
+- [Automata with a zero state attaining the reset bound](zero-state-automata-attaining-the-reset-bound.md)
 - [Reset threshold of commutative automata](reset-threshold-of-commutative-automata.md)
 - [Reset threshold of weakly acyclic automata](reset-threshold-of-weakly-acyclic-automata.md)
 - [Automata in which every long word is a reset word](reset-words-of-definite-automata.md)

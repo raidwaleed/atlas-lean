@@ -4,6 +4,7 @@
 - [A trace-reconstruction lower bound with varying deletion probability](varying-noise-sample-lower-bound.md)
 
 - [Binary deletion experiment and trace sample budgets](deletion-experiment.md)
+  (its Remarks pose the polynomial-sample question for trace reconstruction)
 - [Length trace Of Mask le](length-trace-of-mask-le.md)
 - [Mask Law apply](mask-law-apply.md)
 - [Trace Law apply](trace-law-apply.md)

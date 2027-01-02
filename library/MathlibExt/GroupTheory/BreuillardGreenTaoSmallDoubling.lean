@@ -60,7 +60,7 @@ private lemma exists_isApproximateSubgroup {G : Type*} [Group G] [DecidableEq G]
   obtain ⟨X, hX, hmin⟩ := Finset.exists_min_image (A.powerset.erase ∅)
     (fun X => ((X * A).card : ℝ) / X.card) ⟨A, hAmem⟩
   obtain ⟨hX0, hXA⟩ : X.Nonempty ∧ X ⊆ A := by
-    simpa [Finset.nonempty_iff_ne_empty] using hX
+    simpa [Finset.ne_empty_iff_nonempty] using hX
   have hXpos : (0 : ℝ) < X.card := by exact_mod_cast hX0.card_pos
   have hXA1 : ((X * A).card : ℝ) ≤ K * X.card :=
     (div_le_iff₀ hXpos).1 ((hmin A hAmem).trans ((div_le_iff₀ hA0).2 hAA))

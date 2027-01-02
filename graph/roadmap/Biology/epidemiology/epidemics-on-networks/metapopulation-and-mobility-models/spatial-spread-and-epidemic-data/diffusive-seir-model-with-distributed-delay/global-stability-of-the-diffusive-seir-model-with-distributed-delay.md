@@ -8,7 +8,7 @@ $$\begin{aligned}
 \partial_t I - k_I\Delta I &= \alpha E - (\mu + c + \gamma)I,
 \end{aligned}$$
 
-and $\partial_t R - k_R\Delta R = \gamma I - \mu R$ (decoupled). Here $b$ is recruitment, $\mu$ natural death, $\alpha$ the rate of becoming infectious, $c$ disease death, $\gamma$ recovery, $k_\bullet > 0$ diffusion coefficients and $g \ge 0$ a delay kernel on $[0,h]$ with $\int_0^h g = 1$. The incidence $f : \mathbb R_+^2 \to \mathbb R_+$ is continuously differentiable in the interior of $\mathbb R_+^2$, satisfies $f(0,I) = f(S,0) = 0$ for $S, I \ge 0$, and
+and $\partial_t R - k_R\Delta R = \gamma I - \mu R$ (decoupled). Here $b > 0$ is recruitment, $\mu > 0$ natural death, $\beta > 0$ the transmission coefficient, $\alpha > 0$ the rate of becoming infectious, $c \ge 0$ disease death, $\gamma \ge 0$ recovery, $k_\bullet > 0$ diffusion coefficients and $g \ge 0$ a delay kernel on $[0,h]$ with $\int_0^h g = 1$. The incidence $f : \mathbb R_+^2 \to \mathbb R_+$ is continuously differentiable in the interior of $\mathbb R_+^2$, satisfies $f(0,I) = f(S,0) = 0$ for $S, I \ge 0$, and
 - $(H_1)$ $f$ is strictly increasing in $S \ge 0$ for fixed $I > 0$ and increasing in $I > 0$ for fixed $S \ge 0$;
 - $(H_2)$ $\phi(S,I) = f(S,I)/I$ is bounded and decreasing in $I > 0$ for fixed $S \ge 0$, and $k(S) = \lim_{I\to0^+}\phi(S,I)$ is a continuous increasing function of $S \ge 0$.
 
@@ -19,17 +19,23 @@ This covers bilinear, saturated and Beddington–DeAngelis-type incidences.
 $$R_0 = \frac{\beta\alpha\,k(S_0)}{(\mu+\alpha)(\mu+\gamma+c)}, \qquad k(S_0) = \partial_I f(S_0, 0).$$
 
 1. The disease-free equilibrium $(S_0, 0, 0)$ is globally asymptotically stable if and only if $R_0 \le 1$.
-2. If $R_0 > 1$, there is a unique spatially homogeneous endemic equilibrium $(S^*, E^*, I^*)$, it is the only equilibrium besides the disease-free one, and it is globally asymptotically stable for initial histories carrying infection, that is, those whose solution does not have $E = I = 0$ on $\Omega$ for all $t \ge 0$. The restriction is needed: a solution with $E = I = 0$ for all $t \ge 0$ (for instance one whose initial $E$ and $I$ vanish identically) stays infection-free and converges to the disease-free equilibrium. Theorem 3.3 of the source states global stability without this restriction and so has the same gap.
+2. If $R_0 > 1$, there is a unique spatially homogeneous endemic equilibrium $(S^*, E^*, I^*)$, it is the only equilibrium besides the disease-free one, and it is globally asymptotically stable for initial histories carrying infection, that is, those whose solution does not have $E = I = 0$ on $\Omega$ for all $t \ge 0$. The restriction is needed: a solution with $E = I = 0$ for all $t \ge 0$ (for instance one whose initial histories of $E$ and $I$ vanish identically) stays infection-free and converges to the disease-free equilibrium.
 
-Diffusion and the distributed delay therefore do not change the threshold or the global outcome of the ODE SEIR model.
+Diffusion and the distributed delay therefore do not change the threshold or the global outcome of the ODE SEIR model, if infection is judged by whether it occurs at some $t\ge0$.
+
+## Remarks
+
+The source's claim beyond the statement above (not read; unverified): Theorem 3.3 of the source states the global stability of item 2 without the restriction to initial histories carrying infection, and so has the gap that item 2 names.
+
+Derived here: the first sentence of the theorem and item 1 also hold if $b$, $\beta$ or $\alpha$ is $0$; then $R_0=0$. For $\beta=0$ first $E$ and then $I$ tends to $0$. For $\alpha=0$ first $I$ and then $E$ tends to $0$, since $f(S,I)\le k(S)I$. For $b=0$, $S\to0$ uniformly and $k(0)=0$, so the incidence is at most a small multiple of the largest value of $I$ over the delay.
 
 ## Proof sketch
 
-Well-posedness writes the system as an abstract retarded equation $u' = Au + F(u_t)$ with $A$ the Neumann Laplacian and uses the analytic semigroup $T(t)$ in the mild formulation $u(t) = T(t)\phi(0) + \int_0^t T(t-s)F(u_s)\,ds$; boundedness follows from the equation for $S + E + I$. For stability, integrate over $\Omega$ a Volterra-type Lyapunov functional. A solution carrying infection has $E, I > 0$ on $\bar\Omega$ from some time on (strong maximum principle), so the endemic functional is defined from then on. At the endemic state use a functional of the form
+Well-posedness writes the system as an abstract retarded equation $u' = Au + F(u_t)$ with $u = (S, E, I)$ and $A = \operatorname{diag}(k_S, k_E, k_I)\,\Delta$ under the Neumann condition, and uses the analytic semigroup $T(t)$ in the mild formulation $u(t) = T(t)u(0) + \int_0^t T(t-s)F(u_s)\,ds$; boundedness follows from the maximum principle for $S$, the equation for the integral of $S + E + I$ over $\Omega$ and the smoothing of $T(t)$. The condition $\mu > 0$ is needed: for $\mu = 0$ and a constant $S(0) \ge 0$, the solution $S = S(0) + bt$, $E = I = 0$ is unbounded, and $S_0$ is not defined. For stability, integrate over $\Omega$ a Volterra-type Lyapunov functional. A solution carrying infection has $E, I > 0$ on $\bar\Omega$ from some time on (strong maximum principle), so the endemic functional is defined from then on. At the endemic state use a functional of the form
 
 $$\int_\Omega\Big[S - S^* - \int_{S^*}^S\frac{f(S^*,I^*)}{f(\sigma,I^*)}d\sigma + E - E^* - E^*\ln\frac{E}{E^*} + \frac{\mu+\alpha}{\alpha}\Big(I - I^* - I^*\ln\frac{I}{I^*}\Big) + \text{delay terms}\Big]dx,$$
 
-where the delay terms are $\beta f(S^*,I^*)\int_0^h g(\tau)\int_{t-\tau}^t \Phi\big(f(S^*,I(s))/f(S^*,I^*)\big)\,ds\,d\tau$ with $\Phi(u) = u - 1 - \ln u$. Diffusion contributes only non-positive terms such as $-k_S S^*\int_\Omega |\nabla S|^2/S^2$ via Green's formula and the Neumann condition, and $(H_1)$–$(H_2)$ make the remaining reaction terms non-positive. LaSalle's invariance principle finishes both cases.
+where the delay terms are $\beta f(S^*,I^*)\int_0^h g(\tau)\int_{t-\tau}^t \Phi\big(I(x,s)/I^*\big)\,ds\,d\tau$ with $\Phi(u) = u - 1 - \ln u$. Diffusion contributes only non-positive terms such as $-k_S\int_\Omega f(S^*,I^*)\,\partial_S f(S,I^*)\,|\nabla S|^2/f(S,I^*)^2\,dx$ via Green's formula and the Neumann condition, and $(H_1)$–$(H_2)$ make the remaining reaction terms non-positive. LaSalle's invariance principle finishes both cases.
 
 ## Sources
 

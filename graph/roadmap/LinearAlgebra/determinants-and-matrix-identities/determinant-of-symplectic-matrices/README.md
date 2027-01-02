@@ -12,4 +12,4 @@ The condition $AJA^{\mathsf T} = J$ says that $A$ preserves the standard symplec
 
 ## In Mathlib
 
-- [`SymplecticGroup.mem_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/SymplecticGroup.lean#L118 "SymplecticGroup.mem_iff"): the matrix identity defining membership in the symplectic group.
+- [`SymplecticGroup.mem_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/SymplecticGroup.lean#L121 "SymplecticGroup.mem_iff"): the matrix identity defining membership in the symplectic group.

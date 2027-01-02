@@ -202,7 +202,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {F : Filtratio
 private theorem martingale_min [IsFiniteMeasure P] {X : ℝ≥0 → Ω → E} (hX : Martingale X F P)
     (T : ℝ≥0) :
     Martingale (fun t ↦ X (min t T)) F P := by
-  refine ⟨fun t ↦ ((hX.1 (min t T)).mono (F.mono (min_le_left t T))), fun s t hst ↦ ?_⟩
+  refine ⟨fun t ↦ ((hX.1 (min t T)).mono (F.mono (min_le_left t T))), fun {s t} hst ↦ ?_⟩
   by_cases hsT : s ≤ T
   · have h : min s T = s := min_eq_left hsT
     simp only [h]
@@ -216,7 +216,7 @@ private theorem martingale_min [IsFiniteMeasure P] {X : ℝ≥0 → Ω → E} (h
 
 private theorem martingale_clm {X : ℝ≥0 → Ω → ℝ} (hX : Martingale X F P)
     (L : ℝ →L[ℝ] E) : Martingale (fun t ω ↦ L (X t ω)) F P := by
-  refine ⟨fun t ↦ L.continuous.comp_stronglyMeasurable (hX.1 t), fun s t hst ↦ ?_⟩
+  refine ⟨fun t ↦ L.continuous.comp_stronglyMeasurable (hX.1 t), fun {s t} hst ↦ ?_⟩
   have h1 := L.comp_condExp_comm (m := (F s : MeasurableSpace Ω)) (hX.integrable t)
   filter_upwards [h1, hX.condExp_ae_eq hst] with ω h1 h2
   have h3 : P[fun ω ↦ L (X t ω) | F s] ω = L (P[X t | F s] ω) := h1.symm
@@ -446,7 +446,7 @@ private theorem martingale_brownian {Ω : Type*} {mΩ : MeasurableSpace Ω} {P :
     (hind : ∀ s t, s ≤ t →
       Indep (MeasurableSpace.comap (fun ω ↦ W t ω - W s ω) inferInstance) (F s) P) :
     Martingale W F P := by
-  refine ⟨fun t ↦ (hadapt t).stronglyMeasurable, fun s t hst ↦ ?_⟩
+  refine ⟨fun t ↦ (hadapt t).stronglyMeasurable, fun {s t} hst ↦ ?_⟩
   have hint : ∀ u, Integrable (W u) P := fun u ↦
     (hBr.isGaussianProcess.hasGaussianLaw_eval u).integrable
   have hmeas : ∀ u, Measurable (W u) := fun u ↦ (hadapt u).mono (F.le u) le_rfl

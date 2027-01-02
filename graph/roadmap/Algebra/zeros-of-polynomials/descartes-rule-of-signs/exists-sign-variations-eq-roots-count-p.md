@@ -1,8 +1,10 @@
 # Descartes' rule of signs with parity
 
-For a nonzero real polynomial $P$, the number of
-sign changes of the coefficients of $P$, zero coefficients disregarded, equals the number of
-positive roots of $P$ counted with multiplicity plus $2m$ for some natural number $m$.
+For a real polynomial $P$, the number of sign
+changes of the coefficients of $P$, zero coefficients disregarded, equals the number of positive
+roots of $P$ counted with multiplicity plus $2m$ for some natural number $m$. For $P = 0$ both
+numbers are $0$; the rule for a nonzero polynomial, as stated in the source below, is a special
+case.
 
 ## Sources
 

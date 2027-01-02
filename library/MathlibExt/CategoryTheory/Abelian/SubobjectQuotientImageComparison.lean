@@ -11,6 +11,7 @@ module
 
 public import MathlibExt.CategoryTheory.Abelian.CokernelComparisonOfEpi
 public import MathlibExt.CategoryTheory.Abelian.MonoSubobjectPullbackSup
+public import Mathlib.CategoryTheory.Category.GaloisConnection
 
 /-!
 # Quotients of image subobjects

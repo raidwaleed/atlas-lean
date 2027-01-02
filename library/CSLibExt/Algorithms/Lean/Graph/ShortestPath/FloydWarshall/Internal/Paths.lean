@@ -23,11 +23,8 @@ namespace Cslib.Algorithms.Lean.FloydWarshall.Internal
 
 lemma weightedPath_pair {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     {source target : Fin n} (hedge : weight source target ≠ ⊤) :
-    IsWeightedPath weight source target [source, target] := by
-  simpa [IsWeightedPath] using
-    (List.isChainFromTo_pair_iff (r := fun left right => weight left right ≠ ⊤)
-      (a := source) (b := target) (a' := source) (b' := target)).mpr
-      ⟨hedge, rfl, rfl⟩
+    IsWeightedPath weight source target [source, target] :=
+  List.isChainFromTo_pair_iff.mpr ⟨hedge, rfl, rfl⟩
 
 lemma pathWeight_cons_of_ne_nil {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     (source : Fin n) {path : List (Fin n)} (hne : path ≠ []) :
@@ -48,16 +45,11 @@ private lemma pathWeight_append_tail_of_join {n : Nat}
   | cons first rest induction =>
       cases rest with
       | nil =>
-          have hhead : first = right.head hright := by simpa using hjoin
-          have hrightEq : first :: right.tail = right := by
-            rw [hhead, List.cons_head_tail hright]
-          simp [pathWeight, hrightEq]
+          obtain rfl : first = right.head hright := by simpa using hjoin
+          simp [pathWeight, List.cons_head_tail hright]
       | cons second rest =>
-          have htailJoin : (second :: rest).getLast (by simp) = right.head hright := by
-            simpa [List.getLast_cons] using hjoin
-          have hinduction := induction (by simp) htailJoin
-          simpa [pathWeight, add_assoc] using
-            congrArg (fun value => weight first second + value) hinduction
+          simpa [pathWeight, add_assoc] using congrArg (weight first second + ·)
+            (induction (by simp) (by simpa [List.getLast_cons] using hjoin))
 
 lemma pathWeight_append_tail {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     {source pivot target : Fin n} {left right : List (Fin n)}
@@ -86,8 +78,7 @@ private lemma pathWeight_ne_top_of_isChain {n : Nat}
       | nil => simp [pathWeight]
       | cons second rest =>
           obtain ⟨hedge, htail⟩ := List.isChain_cons_cons.mp hchain
-          exact WithTop.add_ne_top.mpr
-            ⟨hedge, induction htail⟩
+          exact WithTop.add_ne_top.mpr ⟨hedge, induction htail⟩
 
 lemma pathWeight_ne_top {n : Nat} (weight : Fin n → Fin n → WithTop Int)
     {source target : Fin n} {path : List (Fin n)}
@@ -97,9 +88,8 @@ lemma pathWeight_ne_top {n : Nat} (weight : Fin n → Fin n → WithTop Int)
 
 lemma internalVerticesBelow_mono {n : Nat} {path : List (Fin n)} {k l : Nat}
     (hkl : k ≤ l) (hpath : InternalVerticesBelow k path) :
-    InternalVerticesBelow l path := by
-  intro vertex hvertex
-  exact (hpath vertex hvertex).trans_le hkl
+    InternalVerticesBelow l path :=
+  fun vertex hvertex => (hpath vertex hvertex).trans_le hkl
 
 lemma internalVerticesBelow_append_tail {n : Nat} {k : Nat}
     {weight : Fin n → Fin n → WithTop Int} {source pivot target : Fin n}
@@ -110,98 +100,53 @@ lemma internalVerticesBelow_append_tail {n : Nat} {k : Nat}
     (hrightBound : InternalVerticesBelow k right)
     (hpivot : pivot.val < k) :
     InternalVerticesBelow k (left ++ right.tail) := by
-  cases left with
-  | nil => exact False.elim (hleft.ne_nil rfl)
-  | cons first leftTail =>
-      cases right with
-      | nil => exact False.elim (hright.ne_nil rfl)
-      | cons rightFirst rightTail =>
-          have hfirst : first = source := by simpa using hleft.head_eq
-          have hrightFirst : rightFirst = pivot := by simpa using hright.head_eq
-          subst first
-          subst rightFirst
-          cases leftTail with
-          | nil => simpa [InternalVerticesBelow] using hrightBound
-          | cons second leftRest =>
-              cases rightTail with
-              | nil => simpa [InternalVerticesBelow] using hleftBound
-              | cons rightSecond rightRest =>
-                  have hlast : (second :: leftRest).getLast (by simp) = pivot := by
-                    simpa [List.getLast_cons] using hleft.getLast_eq
-                  intro vertex hvertex
-                  change vertex ∈
-                    ((second :: leftRest) ++ (rightSecond :: rightRest)).dropLast at hvertex
-                  rw [List.dropLast_append_of_ne_nil (by simp), List.mem_append] at hvertex
-                  rcases hvertex with hleftMem | hrightMem
-                  · have hdecomp : second :: leftRest =
-                        (second :: leftRest).dropLast ++ [pivot] := by
-                      simpa [hlast] using
-                        (List.dropLast_append_getLast (l := second :: leftRest) (by simp)).symm
-                    rw [hdecomp, List.mem_append] at hleftMem
-                    simp only [List.mem_singleton] at hleftMem
-                    rcases hleftMem with hleftInternal | rfl
-                    · exact hleftBound vertex (by simpa [InternalVerticesBelow] using hleftInternal)
-                    · exact hpivot
-                  · exact hrightBound vertex (by
-                      simpa [InternalVerticesBelow] using hrightMem)
+  obtain ⟨leftTail, rfl⟩ : ∃ l, left = source :: l :=
+    ⟨left.tail, by rw [← hleft.head_eq, List.cons_head_tail]⟩
+  obtain ⟨rightTail, rfl⟩ : ∃ l, right = pivot :: l :=
+    ⟨right.tail, by rw [← hright.head_eq, List.cons_head_tail]⟩
+  intro vertex hvertex
+  by_cases hr : rightTail = []
+  · exact hleftBound vertex (by simpa [hr] using hvertex)
+  · rw [List.tail_cons, List.cons_append, List.tail_cons, List.dropLast_append_of_ne_nil hr,
+      List.mem_append] at hvertex
+    rcases hvertex with hvertex | hvertex
+    · by_cases hp : vertex = pivot
+      · exact hp ▸ hpivot
+      · refine hleftBound vertex (List.mem_dropLast_of_mem_of_ne_getLast hvertex ?_)
+        have hlast := hleft.getLast_eq
+        rw [List.getLast_cons (List.ne_nil_of_mem hvertex)] at hlast
+        exact fun h => hp (h.trans hlast)
+    · exact hrightBound vertex hvertex
 
 lemma internalVertex_ne_source {n : Nat} {weight : Fin n → Fin n → WithTop Int}
     {source target vertex : Fin n} {path : List (Fin n)}
     (hpath : IsWeightedPath weight source target path) (hnodup : path.Nodup)
     (hvertex : vertex ∈ path.tail.dropLast) : vertex ≠ source := by
-  cases path with
-  | nil => exact False.elim (hpath.ne_nil rfl)
-  | cons first rest =>
-      have hfirst : first = source := by simpa using hpath.head_eq
-      have hvertexRest : vertex ∈ rest :=
-        List.mem_of_mem_dropLast hvertex
-      intro heq
-      subst vertex
-      rw [← hfirst] at hvertexRest
-      exact (List.nodup_cons.mp hnodup).1 hvertexRest
+  rintro rfl
+  obtain ⟨rest, rfl⟩ : ∃ l, path = vertex :: l :=
+    ⟨path.tail, by rw [← hpath.head_eq, List.cons_head_tail]⟩
+  exact (List.nodup_cons.mp hnodup).1 (List.mem_of_mem_dropLast hvertex)
 
 lemma internalVertex_ne_target {n : Nat} {weight : Fin n → Fin n → WithTop Int}
     {source target vertex : Fin n} {path : List (Fin n)}
     (hpath : IsWeightedPath weight source target path) (hnodup : path.Nodup)
     (hvertex : vertex ∈ path.tail.dropLast) : vertex ≠ target := by
-  cases path with
-  | nil => exact False.elim (hpath.ne_nil rfl)
-  | cons first rest =>
-      have hrest : rest ≠ [] := by
-        intro hnil
-        subst rest
-        simp at hvertex
-      have hlast : rest.getLast hrest = target := by
-        simpa [List.getLast_cons hrest] using hpath.getLast_eq
-      have htailNodup : rest.Nodup := (List.nodup_cons.mp hnodup).2
-      have hsplit : (rest.dropLast ++ [rest.getLast hrest]).Nodup := by
-        simpa [List.dropLast_append_getLast hrest] using htailNodup
-      intro heq
-      subst vertex
-      rw [← hlast] at hvertex
-      exact (List.nodup_append.mp hsplit).2.2 _ hvertex _ (by simp) rfl
+  rintro rfl
+  have hdrop : vertex ∈ path.dropLast := List.mem_of_mem_tail (by rwa [List.tail_dropLast])
+  rw [← List.dropLast_append_getLast hpath.ne_nil, hpath.getLast_eq] at hnodup
+  exact (List.nodup_append.mp hnodup).2.2 _ hdrop _ (by simp) rfl
 
 lemma internal_mem_of_mem_of_ne_endpoints {n : Nat}
     {weight : Fin n → Fin n → WithTop Int} {source target vertex : Fin n}
     {path : List (Fin n)} (hpath : IsWeightedPath weight source target path)
     (hmem : vertex ∈ path) (hsource : vertex ≠ source) (htarget : vertex ≠ target) :
     vertex ∈ path.tail.dropLast := by
-  cases path with
-  | nil => contradiction
-  | cons first rest =>
-      have hfirst : first = source := by simpa using hpath.head_eq
-      have hmemRest : vertex ∈ rest := by
-        simp only [List.mem_cons] at hmem
-        rcases hmem with hfirstMem | hrestMem
-        · exact False.elim (hsource (hfirstMem ▸ hfirst))
-        · exact hrestMem
-      have hrest : rest ≠ [] := by
-        intro hnil
-        subst rest
-        contradiction
-      have hlast : rest.getLast hrest = target := by
-        simpa [List.getLast_cons hrest] using hpath.getLast_eq
-      apply List.mem_dropLast_of_mem_of_ne_getLast hmemRest
-      simpa [hlast] using htarget
+  obtain ⟨rest, rfl⟩ : ∃ l, path = source :: l :=
+    ⟨path.tail, by rw [← hpath.head_eq, List.cons_head_tail]⟩
+  have hrest : vertex ∈ rest := (List.mem_cons.mp hmem).resolve_left hsource
+  refine List.mem_dropLast_of_mem_of_ne_getLast hrest ?_
+  have hlast := hpath.getLast_eq
+  rw [List.getLast_cons (List.ne_nil_of_mem hrest)] at hlast
+  exact fun h => htarget (h.trans hlast)
 
 end Cslib.Algorithms.Lean.FloydWarshall.Internal

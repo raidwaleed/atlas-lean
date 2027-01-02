@@ -47,6 +47,7 @@ private def marked : List Q := [
   (42,1,1),(42,1,42),(42,42,1),(42,42,42)]
 private def points := marked.map proj
 
+set_option maxHeartbeats 800000 in
 /-- **Four-square progressions over the field with forty-three elements.**
 Every nonzero projective quadruple whose squares are in progression has a unique representative
 with first coordinate one. On this chart Conrad's projection is a bijection to the projective

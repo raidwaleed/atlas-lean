@@ -91,27 +91,12 @@ theorem eval_eqPolynomial (z : σ ⊕ σ → R) :
 omit [Fintype σ] in
 private theorem degreeOf_X_le_ite [DecidableEq σ] (v j : σ) :
     (X j : MvPolynomial σ R).degreeOf v ≤ if v = j then 1 else 0 := by
-  split_ifs with h
-  · subst h
-    rcases subsingleton_or_nontrivial R with hR | hR
-    · simp [Subsingleton.elim (X v : MvPolynomial σ R) 0]
-    · simp
-  · simp [degreeOf_X_of_ne h]
+  simpa [degreeOf_def, Multiset.count_singleton] using Multiset.le_iff_count.mp (degrees_X' j) v
 
 omit [Fintype σ] in
 private theorem degreeOf_one_sub_X_le_ite [DecidableEq σ] (v j : σ) :
     (1 - X j : MvPolynomial σ R).degreeOf v ≤ if v = j then 1 else 0 :=
   (degreeOf_sub_le v 1 (X j)).trans (max_le (by simp) (degreeOf_X_le_ite v j))
-
-omit [Fintype σ] in
-private theorem degreeOf_factor_le [DecidableEq σ] (v a b : σ) :
-    (X a * X b + (1 - X a) * (1 - X b) : MvPolynomial σ R).degreeOf v ≤
-      (if v = a then 1 else 0) + (if v = b then 1 else 0) := by
-  refine (degreeOf_add_le v _ _).trans (max_le ?_ ?_)
-  · exact (degreeOf_mul_le v _ _).trans
-      (add_le_add (degreeOf_X_le_ite v a) (degreeOf_X_le_ite v b))
-  · exact (degreeOf_mul_le v _ _).trans
-      (add_le_add (degreeOf_one_sub_X_le_ite v a) (degreeOf_one_sub_X_le_ite v b))
 
 /-- **The equality polynomial is multilinear.** For a commutative ring $R$ and a finite type
 $\sigma$, the equality polynomial
@@ -126,7 +111,10 @@ $\widetilde{\beta}_{k'_i}$ is a multilinear polynomial: of degree at most one in
 theorem degreeOf_eqPolynomial_le_one (v : σ ⊕ σ) : (eqPolynomial R σ).degreeOf v ≤ 1 := by
   classical
   refine (degreeOf_prod_le v _ _).trans ?_
-  refine (Finset.sum_le_sum fun i _ => degreeOf_factor_le v (Sum.inl i) (Sum.inr i)).trans ?_
+  refine (Finset.sum_le_sum fun i _ => (degreeOf_add_le v _ _).trans <| max_le
+    ((degreeOf_mul_le v _ _).trans <| add_le_add (degreeOf_X_le_ite v _) (degreeOf_X_le_ite v _))
+    ((degreeOf_mul_le v _ _).trans <| add_le_add (degreeOf_one_sub_X_le_ite v _)
+      (degreeOf_one_sub_X_le_ite v _))).trans ?_
   rw [Finset.sum_add_distrib]
   rcases v with k | k <;> simp
 
@@ -162,73 +150,31 @@ theorem eval_eqPolynomial_snoc {s : ℕ} (r : Fin (s + 1) → R) (b : Fin s → 
   simp only [Sum.elim_inl, Sum.elim_inr, Fin.snoc_castSucc, Fin.snoc_last, Fin.init]
   cases c <;> simp [bit]
 
--- The Lagrange basis polynomial of a cube point `b`: the equality polynomial at `y = b`.
-private noncomputable def lagrange (b : σ → Bool) : MvPolynomial σ R :=
-  aeval (Sum.elim X fun i => C (bit R (b i))) (eqPolynomial R σ)
-
-private theorem lagrange_eq (b : σ → Bool) :
-    (lagrange b : MvPolynomial σ R) =
-      ∏ i : σ, (X i * C (bit R (b i)) + (1 - X i) * (1 - C (bit R (b i)))) := by
-  simp [lagrange, eqPolynomial, map_prod]
-
-private theorem eval_lagrange (r : σ → R) (b : σ → Bool) :
-    eval r (lagrange b) = eval (Sum.elim r fun i => bit R (b i)) (eqPolynomial R σ) := by
-  rw [lagrange_eq, eval_eqPolynomial]
-  simp [map_prod]
-
-private theorem degreeOf_lagrange_le (b : σ → Bool) (v : σ) :
-    (lagrange b : MvPolynomial σ R).degreeOf v ≤ 1 := by
-  classical
-  rw [lagrange_eq]
-  refine (degreeOf_prod_le v _ _).trans ?_
-  have h : ∀ j, (X j * C (bit R (b j)) + (1 - X j) * (1 - C (bit R (b j))) :
-      MvPolynomial σ R).degreeOf v ≤ if v = j then 1 else 0 := by
-    intro j
-    refine (degreeOf_add_le v _ _).trans (max_le ?_ ?_)
-    · refine (degreeOf_mul_le v _ _).trans ?_
-      simpa using degreeOf_X_le_ite (R := R) v j
-    · refine (degreeOf_mul_le v _ _).trans ?_
-      have h1 := degreeOf_one_sub_X_le_ite (R := R) v j
-      have h2 : (1 - C (bit R (b j)) : MvPolynomial σ R).degreeOf v = 0 := by
-        rw [← C_1, ← C_sub, degreeOf_C]
-      omega
-  refine (Finset.sum_le_sum fun j _ => h j).trans ?_
-  simp
-
-private theorem bit_eq_zero_or_eq_one (b : Bool) : bit R b = 0 ∨ bit R b = 1 := by
-  cases b <;> simp [bit]
-
-omit [Fintype σ] in
-private theorem bit_comp_injective [Nontrivial R] {b c : σ → Bool}
-    (h : (fun i => bit R (b i)) = fun i => bit R (c i)) : b = c := by
-  funext i
-  have hi := congrFun h i
-  cases hb : b i <;> cases hc : c i <;> simp_all [bit]
-
--- The interpolating polynomial `∑_b f(b) eq(X, b)`.
-private noncomputable def interp [DecidableEq σ] (f : (σ → Bool) → R) : MvPolynomial σ R :=
-  ∑ b : σ → Bool, C (f b) * lagrange b
-
-private theorem degreeOf_interp_le [DecidableEq σ] (f : (σ → Bool) → R) (v : σ) :
-    (interp f).degreeOf v ≤ 1 := by
-  refine (degreeOf_sum_le v _ _).trans (Finset.sup_le fun b _ => ?_)
-  exact (degreeOf_C_mul_le _ v _).trans (degreeOf_lagrange_le b v)
-
-private theorem eval_interp_bit [IsDomain R] [DecidableEq σ] (f : (σ → Bool) → R)
-    (c : σ → Bool) : eval (fun i => bit R (c i)) (interp f) = f c := by
-  classical
-  simp only [interp, map_sum, map_mul, eval_C, eval_lagrange]
-  rw [Finset.sum_eq_single c]
-  · rw [eval_eqPolynomial_eq_ite (fun i => bit_eq_zero_or_eq_one _)
-      (fun i => bit_eq_zero_or_eq_one _)]
-    simp
-  · intro b _ hbc
-    have hne : (fun i => bit R (c i)) ≠ fun i => bit R (b i) :=
-      fun h => hbc (bit_comp_injective h).symm
-    rw [eval_eqPolynomial_eq_ite (fun i => bit_eq_zero_or_eq_one _)
-      (fun i => bit_eq_zero_or_eq_one _)]
-    simp [hne]
-  · simp
+/-- For a commutative ring $R$, a finite type $\sigma$ with decidable equality and a function
+$f : \{0, 1\}^\sigma \to R$, there is a polynomial $Q$ of degree at most one in each variable that
+agrees with $f$ on $\{0, 1\}^\sigma$ and satisfies
+$Q(r) = \sum_b \widetilde{\mathrm{eq}}(r, b) f(b)$ for every $r \in R^\sigma$. -/
+private theorem exists_multilinear_extension [DecidableEq σ] (f : (σ → Bool) → R) :
+    ∃ Q : MvPolynomial σ R, (∀ v, Q.degreeOf v ≤ 1) ∧
+      (∀ c, eval (fun i => bit R (c i)) Q = f c) ∧ ∀ r, eval r Q =
+        ∑ b : σ → Bool, eval (Sum.elim r fun i => bit R (b i)) (eqPolynomial R σ) * f b := by
+  have hQE (r : σ → R) : eval r (∑ b, C (f b) * ∏ i, if b i then X i else 1 - X i) =
+      ∑ b : σ → Bool, eval (Sum.elim r fun i => bit R (b i)) (eqPolynomial R σ) * f b := by
+    simp only [map_sum, map_mul, eval_C, map_prod, eval_eqPolynomial]
+    refine Finset.sum_congr rfl fun b _ => (mul_comm _ _).trans ?_
+    congr! 2 with i
+    cases h : b i <;> simp [bit, h]
+  refine ⟨_, fun v => ?_, fun c => ?_, hQE⟩
+  · refine (degreeOf_sum_le v _ _).trans (Finset.sup_le fun b _ =>
+      (degreeOf_C_mul_le _ v _).trans ((degreeOf_prod_le v _ _).trans ?_))
+    refine (Finset.sum_le_sum (g := fun j => if v = j then 1 else 0) fun j _ => ?_).trans (by simp)
+    cases b j
+    · exact degreeOf_one_sub_X_le_ite v j
+    · exact degreeOf_X_le_ite v j
+  · have h (b : σ → Bool) (i : σ) : bit R (c i) * bit R (b i) +
+        (1 - bit R (c i)) * (1 - bit R (b i)) = if c i = b i then 1 else 0 := by
+      cases c i <;> cases b i <;> simp [bit]
+    simp [hQE, eval_eqPolynomial, h, Finset.prod_ite_zero, ← funext_iff]
 
 omit [Fintype σ] in
 /-- **Existence and uniqueness of the multilinear extension.** Let $R$ be an integral domain and
@@ -247,9 +193,9 @@ theorem existsUnique_degreeOf_le_one_eval_eq [IsDomain R] [Finite σ] (f : (σ �
       (∀ i, P.degreeOf i ≤ 1) ∧ ∀ b, eval (fun i => bit R (b i)) P = f b := by
   have := Fintype.ofFinite σ
   classical
-  refine ⟨interp f, ⟨degreeOf_interp_le f, eval_interp_bit f⟩, fun P ⟨hP, hf⟩ => ?_⟩
-  exact multilinear_eq_of_eval_on_cube P (interp f) hP (degreeOf_interp_le f) fun x => by
-    rw [hf, eval_interp_bit]
+  obtain ⟨Q, hQ, hQf, -⟩ := exists_multilinear_extension f
+  exact ⟨Q, ⟨hQ, hQf⟩, fun P ⟨hP, hf⟩ =>
+    multilinear_eq_of_eval_on_cube P Q hP hQ fun x => by rw [hf, hQf]⟩
 
 /-- **Multilinear extensions through the equality polynomial.** Let $R$ be an integral domain and
 $\sigma$ a finite type, and read the Boolean values true and false as $1$ and $0$ in $R$. Let
@@ -271,10 +217,7 @@ theorem eval_eq_sum_eval_eqPolynomial_mul [IsDomain R] [DecidableEq σ] {f : (σ
     (hf : ∀ b, eval (fun i => bit R (b i)) P = f b) (r : σ → R) :
     eval r P =
       ∑ b : σ → Bool, eval (Sum.elim r fun i => bit R (b i)) (eqPolynomial R σ) * f b := by
-  have hPQ : P = interp f := multilinear_eq_of_eval_on_cube P (interp f) hP
-    (degreeOf_interp_le f) fun x => by rw [hf, eval_interp_bit]
-  rw [hPQ]
-  simp only [interp, map_sum, map_mul, eval_C, eval_lagrange]
-  exact Finset.sum_congr rfl fun b _ => mul_comm _ _
+  obtain ⟨Q, hQ, hQf, hQE⟩ := exists_multilinear_extension f
+  rw [multilinear_eq_of_eval_on_cube P Q hP hQ fun x => by rw [hf, hQf], hQE]
 
 end MvPolynomial

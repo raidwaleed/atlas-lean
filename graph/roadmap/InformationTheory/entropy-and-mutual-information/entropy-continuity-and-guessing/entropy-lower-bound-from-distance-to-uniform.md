@@ -20,6 +20,12 @@ $$
 
 Both subtractions are taken in the real numbers, not truncated at $0$.
 
+## Proof sketch
+
+Suppose $n\ge4$ and $\delta\le1/n^2$. Let $S$ be the set of outcomes with $p(x) \le 2^{-(n-1)}$. Every outcome outside $S$ has $p(x) \ge 2 \cdot 2^{-n}$, so it contributes at least $p(x)/2$ to $\sum_x |p(x) - 2^{-n}|$, which is $2\delta$; hence $p(S^c) \le 4\delta \le 4/n^2$. Every positive-mass outcome in $S$ has surprisal at least $n - 1$, so $H(p) \ge (1 - 4/n^2)(n - 1) \ge n - 4/n - 1 \ge n - 2$ for $n \ge 4$.
+
+Argument given here; not taken from the source. A sharper form holds for every $n$: $H(p) \ge (n - 1)(1 - 2\delta)$. The mass of outcomes with $p(x) > 2^{-(n-1)}$ is at most $2\delta$, because on that set $p$ exceeds the uniform mass by at least half of $p$. Every other positive-mass outcome has surprisal at least $n - 1$, so for $n\ge1$ $H(p) \ge (n-1)(1 - 2\delta)$. For $n=0$ the bound holds since $H(p)=\delta=0$. With $n\ge1$ and $\delta \le 1/n^2$, $(n-1)(1 - 2/n^2) \ge n - 2$ for $n \ge 1$, so the conclusion extends to every $n \ge 1$.
+
 ## Remarks
 
 Other pages give the half-sum form of $\delta$: by
@@ -28,6 +34,8 @@ and [Total variation norm of discrete laws is the l1 distance of their masses](.
 $\delta = \frac{1}{2} \sum_{x} |p(x) - 2^{-n}|$, half the sum of the absolute differences of the
 atom masses. This half sum is the statistical distance that Liu and Pass use (arXiv:2009.11514v1,
 Section 2.5, p. 9).
+
+Two related facts follow from the chain rule $H(X, Y) = H(X) + H(Y \mid X)$: truncating a distribution on $\{0,1\}^m$ to its first $k \le m$ bits lowers its entropy by at most $m - k$, since the dropped bits have conditional entropy at most $m - k$; and appending $k$ independent uniform bits raises it by exactly $k$.
 
 ## Sources
 

@@ -4,13 +4,13 @@ Linear spaces, lattices and algebras of continuous, differentiable and holomorph
 
 Mathematics Subject Classification (MSC2020): class 46E.
 
-- [Pointwise order and Dedekind completion for continuous functions](lattices-of-continuous-functions/README.md)
+- [Pointwise order and lattice structure of function spaces](lattices-of-continuous-functions/README.md)
 - [Locally convex spaces of continuous, smooth and holomorphic functions](topological-vector-spaces-of-functions/README.md)
 - [Hölder, Lipschitz and other sup-norm spaces of functions](banach-spaces-of-continuous-functions/README.md)
-- [Reproducing kernels in Paley–Wiener, Hardy and Dirichlet spaces](hilbert-spaces-of-analytic-functions/README.md)
+- [Paley–Wiener, de Branges, Hardy and other Hilbert function spaces](hilbert-spaces-of-analytic-functions/README.md)
 - [Ideals in function rings and the recovery of spaces and manifolds](rings-of-continuous-and-smooth-functions/README.md)
-- [Banach lattices of signed measures and weak compactness](spaces-of-measures/README.md)
+- [Banach spaces and lattices of measures](spaces-of-measures/README.md)
 - [Weak upper gradients and Sobolev norms on doubling metric spaces](sobolev-spaces-on-metric-measure-spaces/README.md)
 - [Discrete Sobolev spaces](discrete-sobolev-spaces/README.md)
 - [Bochner spaces and functions with values in Banach spaces](spaces-of-vector-valued-functions/README.md)
-- [Holomorphic extension to the bidual and smooth approximation on Banach spaces](functions-on-infinite-dimensional-spaces/README.md)
+- [Smooth and holomorphic functions of infinitely many variables](functions-on-infinite-dimensional-spaces/README.md)

@@ -11,7 +11,6 @@ public import PhyslibExt.Mechanics.BeamStiffness
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
 
 /-!
 # Supported continuous-beam assembly
@@ -130,63 +129,21 @@ noncomputable def supportedStiffness (EI1 L1 EI2 L2 : ℝ) :
 theorem spanOneGather_mulVec (d : Fin 6 → ℝ) :
     spanOneGather *ᵥ d = ![d 0, d 1, d 2, d 3] := by
   ext i
-  fin_cases i
-  · simp only [spanOneGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (1:ℝ) * d 0 + 0 * d 1 + 0 * d 2 + 0 * d 3 + 0 * d 4 + 0 * d 5 = d 0
-    simp
-  · simp only [spanOneGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 1 * d 1 + 0 * d 2 + 0 * d 3 + 0 * d 4 + 0 * d 5 = d 1
-    simp
-  · simp only [spanOneGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 0 * d 1 + 1 * d 2 + 0 * d 3 + 0 * d 4 + 0 * d 5 = d 2
-    simp
-  · simp only [spanOneGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 0 * d 1 + 0 * d 2 + 1 * d 3 + 0 * d 4 + 0 * d 5 = d 3
-    simp
+  fin_cases i <;> simp [spanOneGather, mulVec, dotProduct, Fin.sum_univ_six]
 
 /-- Span 2 gather picks the shared middle coordinates and the
 last two. -/
 theorem spanTwoGather_mulVec (d : Fin 6 → ℝ) :
     spanTwoGather *ᵥ d = ![d 2, d 3, d 4, d 5] := by
   ext i
-  fin_cases i
-  · simp only [spanTwoGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 0 * d 1 + 1 * d 2 + 0 * d 3 + 0 * d 4 + 0 * d 5 = d 2
-    simp
-  · simp only [spanTwoGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 0 * d 1 + 0 * d 2 + 1 * d 3 + 0 * d 4 + 0 * d 5 = d 3
-    simp
-  · simp only [spanTwoGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 0 * d 1 + 0 * d 2 + 0 * d 3 + 1 * d 4 + 0 * d 5 = d 4
-    simp
-  · simp only [spanTwoGather, mulVec, dotProduct, Fin.sum_univ_six]
-    change (0:ℝ) * d 0 + 0 * d 1 + 0 * d 2 + 0 * d 3 + 0 * d 4 + 1 * d 5 = d 5
-    simp
+  fin_cases i <;> simp [spanTwoGather, mulVec, dotProduct, Fin.sum_univ_six]
 
 /-- The support injection places the free rotations with zero
 deflections. -/
 theorem supportInjection_mulVec (w : Fin 3 → ℝ) :
     supportInjection *ᵥ w = ![0, w 0, 0, w 1, 0, w 2] := by
   ext i
-  fin_cases i
-  · simp only [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
-    change (0:ℝ) * w 0 + 0 * w 1 + 0 * w 2 = (0:ℝ)
-    simp
-  · simp only [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
-    change (1:ℝ) * w 0 + 0 * w 1 + 0 * w 2 = w 0
-    simp
-  · simp only [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
-    change (0:ℝ) * w 0 + 0 * w 1 + 0 * w 2 = (0:ℝ)
-    simp
-  · simp only [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
-    change (0:ℝ) * w 0 + 1 * w 1 + 0 * w 2 = w 1
-    simp
-  · simp only [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
-    change (0:ℝ) * w 0 + 0 * w 1 + 0 * w 2 = (0:ℝ)
-    simp
-  · simp only [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
-    change (0:ℝ) * w 0 + 0 * w 1 + 1 * w 2 = w 2
-    simp
+  fin_cases i <;> simp [supportInjection, mulVec, dotProduct, Fin.sum_univ_three]
 
 /-! ## B. Transported element results -/
 
@@ -209,12 +166,8 @@ theorem continuousBeamStiffness_quad_form_split
           ⬝ᵥ (beamStiffness EI1 L1 *ᵥ ![d 0, d 1, d 2, d 3]))
         + (![d 2, d 3, d 4, d 5]
           ⬝ᵥ (beamStiffness EI2 L2 *ᵥ ![d 2, d 3, d 4, d 5])) := by
-  rw [continuousBeamStiffness_mulVec_gather, dotProduct_add]
-  congr 1
-  · rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
-    rw [spanOneGather_mulVec]
-  · rw [Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
-    rw [spanTwoGather_mulVec]
+  simp only [continuousBeamStiffness_mulVec_gather, dotProduct_add,
+    Matrix.dotProduct_transpose_mulVec, spanOneGather_mulVec, spanTwoGather_mulVec, dotProduct_comm]
 
 /-! ## C. Supported stiffness and rigid modes -/
 
@@ -228,39 +181,10 @@ theorem supportedStiffness_quad_form_factor (EI1 L1 EI2 L2 : ℝ)
         + (EI2 / L2 ^ 3) * (12 * ((L2 / 2) * (w 1 + w 2)) ^ 2
           + L2 ^ 2 * (w 1 - w 2) ^ 2) := by
   unfold supportedStiffness
-  have hS : ((supportInjectionᵀ * continuousBeamStiffness EI1 L1 EI2 L2 * supportInjection) *ᵥ w)
-      = supportInjectionᵀ
-        *ᵥ (continuousBeamStiffness EI1 L1 EI2 L2
-          *ᵥ (supportInjection *ᵥ w)) := by
-    rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-  rw [hS, Matrix.dotProduct_transpose_mulVec, dotProduct_comm]
-  rw [supportInjection_mulVec]
-  rw [continuousBeamStiffness_quad_form_split]
-  have e1 : (![(![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 0,
-      (![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 1,
-      (![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 2,
-      (![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 3] : Fin 4 → ℝ)
-      = ![0, w 0, 0, w 1] := by
-    ext i
-    fin_cases i <;> rfl
-  have e2 : (![(![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 2,
-      (![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 3,
-      (![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 4,
-      (![0, w 0, 0, w 1, 0, w 2] : Fin 6 → ℝ) 5] : Fin 4 → ℝ)
-      = ![0, w 1, 0, w 2] := by
-    ext i
-    fin_cases i <;> rfl
-  rw [e1, e2]
-  rw [beamStiffness_quad_form_factor, beamStiffness_quad_form_factor]
-  have r1 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 0 = (0:ℝ) := rfl
-  have r2 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 1 = w 0 := rfl
-  have r3 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 2 = (0:ℝ) := rfl
-  have r4 : (![0, w 0, 0, w 1] : Fin 4 → ℝ) 3 = w 1 := rfl
-  have s1 : (![0, w 1, 0, w 2] : Fin 4 → ℝ) 0 = (0:ℝ) := rfl
-  have s2 : (![0, w 1, 0, w 2] : Fin 4 → ℝ) 1 = w 1 := rfl
-  have s3 : (![0, w 1, 0, w 2] : Fin 4 → ℝ) 2 = (0:ℝ) := rfl
-  have s4 : (![0, w 1, 0, w 2] : Fin 4 → ℝ) 3 = w 2 := rfl
-  simp only [r1, r2, r3, r4, s1, s2, s3, s4, sub_zero, zero_add]
+  rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, Matrix.dotProduct_transpose_mulVec,
+    dotProduct_comm, supportInjection_mulVec, continuousBeamStiffness_quad_form_split,
+    beamStiffness_quad_form_factor, beamStiffness_quad_form_factor]
+  simp
 
 /-- With positive flexural rigidities and span lengths, the
 supported stiffness is positive definite: the three simple
@@ -329,14 +253,9 @@ theorem supportedStiffness_existsUnique
     {EI1 L1 EI2 L2 : ℝ}
     (hS : (supportedStiffness EI1 L1 EI2 L2).PosDef)
     (f : Fin 3 → ℝ) :
-    ∃! w : Fin 3 → ℝ, supportedStiffness EI1 L1 EI2 L2 *ᵥ w = f := by
-  have hU : IsUnit (supportedStiffness EI1 L1 EI2 L2) := hS.isUnit
-  have hinj : Function.Injective (supportedStiffness EI1 L1 EI2 L2).mulVec :=
-    Matrix.mulVec_injective_of_isUnit hU
-  have hsurj : Function.Surjective (supportedStiffness EI1 L1 EI2 L2).mulVec :=
-    Matrix.mulVec_surjective_iff_isUnit.mpr hU
-  obtain ⟨w0, hw0⟩ := hsurj f
-  exact ⟨w0, hw0, fun w' hw' => hinj (hw'.trans hw0.symm)⟩
+    ∃! w : Fin 3 → ℝ, supportedStiffness EI1 L1 EI2 L2 *ᵥ w = f :=
+  Function.Bijective.existsUnique ⟨Matrix.mulVec_injective_of_isUnit hS.isUnit,
+    Matrix.mulVec_surjective_iff_isUnit.mpr hS.isUnit⟩ f
 
 /-- The assembled (unsupported) stiffness kills rigid
 translation. -/
@@ -344,14 +263,8 @@ theorem continuousBeamStiffness_mulVec_translation
     (EI1 L1 EI2 L2 : ℝ) :
     continuousBeamStiffness EI1 L1 EI2 L2 *ᵥ ![1, 0, 1, 0, 1, 0]
       = 0 := by
-  have hG1 : spanOneGather *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ) = ![1, 0, 1, 0] := by
-    rw [spanOneGather_mulVec]
-    rfl
-  have hG2 : spanTwoGather *ᵥ (![1, 0, 1, 0, 1, 0] : Fin 6 → ℝ) = ![1, 0, 1, 0] := by
-    rw [spanTwoGather_mulVec]
-    rfl
-  rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, beamStiffness_mulVec_translation,
-    beamStiffness_mulVec_translation, Matrix.mulVec_zero, Matrix.mulVec_zero, add_zero]
+  rw [continuousBeamStiffness_mulVec_gather, spanOneGather_mulVec, spanTwoGather_mulVec]
+  simp [beamStiffness_mulVec_translation]
 
 /-- The assembled (unsupported) stiffness kills rigid rotation
 about the left end: with only the left deflection supported,
@@ -371,15 +284,7 @@ theorem continuousBeamStiffness_mulVec_rotation
       = L1 • ![1, 0, 1, 0] + ![0, 1, L2, 1] := by
     rw [spanTwoGather_mulVec]
     ext i
-    fin_cases i
-    · change L1 = L1 * 1 + 0
-      ring
-    · change (1:ℝ) = L1 * 0 + 1
-      ring
-    · change L1 + L2 = L1 * 1 + L2
-      ring
-    · change (1:ℝ) = L1 * 0 + 1
-      ring
+    fin_cases i <;> simp
   have hK : continuousBeamStiffness EI1 L1 EI2 L2
       *ᵥ (![0, 1, L1, 1, L1 + L2, 1] : Fin 6 → ℝ) = 0 := by
     rw [continuousBeamStiffness_mulVec_gather, hG1, hG2, beamStiffness_mulVec_rotation,
@@ -426,15 +331,9 @@ lemma gather_continuousBeamNodalData {L1 L2 : ℝ} {y1 y2 : ℝ → ℝ}
     spanOneGather *ᵥ continuousBeamNodalData L1 L2 y1 y2 = beamEndData L1 y1
       ∧ spanTwoGather *ᵥ continuousBeamNodalData L1 L2 y1 y2
         = beamEndData L2 y2 := by
-  constructor
-  · ext i
-    fin_cases i <;>
-      simp [spanOneGather, continuousBeamNodalData, beamEndData, Matrix.mulVec,
-        dotProduct, Fin.sum_univ_six]
-  · ext i
-    fin_cases i <;>
-      simp [spanTwoGather, continuousBeamNodalData, beamEndData, Matrix.mulVec,
-        dotProduct, Fin.sum_univ_six, hv, hθ]
+  rw [spanOneGather_mulVec, spanTwoGather_mulVec]
+  constructor <;> ext i <;> fin_cases i <;>
+    simp [continuousBeamNodalData, beamEndData, hv, hθ]
 
 /-- The exact slopes inject to the global nodal data under
 simple supports. -/
@@ -444,10 +343,9 @@ private lemma supportInjection_mulVec_nodalSlopes
     supportInjection
         *ᵥ ![iteratedDeriv 1 y1 0, iteratedDeriv 1 y1 L1, iteratedDeriv 1 y2 L2]
       = continuousBeamNodalData L1 L2 y1 y2 := by
+  rw [supportInjection_mulVec]
   ext i
-  fin_cases i <;>
-    simp [supportInjection, continuousBeamNodalData, Matrix.mulVec,
-      dotProduct, Fin.sum_univ_three, hs0, hs1, hs2]
+  fin_cases i <;> simp [continuousBeamNodalData, hs0, hs1, hs2]
 
 /-- The exact nodal slopes of two quartic span solutions
 solve the supported finite-element system, for positive

@@ -12,6 +12,7 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.RingTheory.ZMod.LocalRing
 import MathlibExt.NumberTheory.WieferichOrder
+import Mathlib.Algebra.Field.ZMod
 
 /-! # Squared prime factors of generalized Fermat numbers with exponent base two -/
 

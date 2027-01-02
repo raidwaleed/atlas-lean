@@ -31,7 +31,7 @@ not settle alphabets of at most eight letters, and it states that equivalence of
 
 - [Values of scalar multiples and powers of subword histories](extended-subword-history-eval.md) — the constant value of the zero multiple.
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) — Diophantine representation without a bound on the number of unknowns.
-- [Hilbert's tenth problem over the natural numbers with nine unknowns](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md) — undecidability for nine nonnegative integer unknowns.
+- [Hilbert's tenth problem over the natural numbers with nine unknowns](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-n-with-nine-unknowns.md) — undecidability for nine nonnegative integer unknowns.
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) — preservation of decidability under computable preimages.
 
 ## Expansion

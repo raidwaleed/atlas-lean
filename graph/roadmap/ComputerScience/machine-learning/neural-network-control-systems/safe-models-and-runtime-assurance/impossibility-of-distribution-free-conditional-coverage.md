@@ -8,7 +8,7 @@ $$
 \Pr_{(X_1, Y_1), \dots, (X_n, Y_n), (X, Y) \stackrel{\mathrm{i.i.d.}}{\sim} P}\bigl(Y \in C_n(X) \mid X = x\bigr) \ge 1 - \alpha.
 $$
 
-Then for every $P \in \mathcal{P}$ and $P_X$-almost every non-atomic point $x_0 \in \mathbb{R}^d$, the expected Lebesgue measure of $C_n(x_0)$ is infinite: $\mathbb{E}_{P^n}[\operatorname{Leb}(C_n(x_0))] = +\infty$ (indeed, more strongly, for $P_X$-almost every non-atom $x_0$ and Lebesgue-almost every $y \in \mathbb{R}$, $\Pr(y \in C_n(x_0)) \ge 1 - \alpha$).
+Then for every $P \in \mathcal{P}$ and $P_X$-almost every non-atomic point $x_0 \in \mathbb{R}^d$, the expected Lebesgue measure of $C_n(x_0)$ is infinite: $\mathbb{E}_{P^n}[\operatorname{Leb}(C_n(x_0))] = +\infty$ (indeed, more strongly, for $P_X$-almost every non-atom $x_0$ and Lebesgue-almost every $y \in \mathbb{R}$, $\Pr(y \in C_n(x_0)) \ge 1 - \alpha$ (not in the version read)).
 
 Thus distribution-free finite-sample validity in conformal prediction is fundamentally a marginal (or group-conditional / localized) property rather than an exact pointwise conditional one.
 
@@ -23,4 +23,4 @@ Thus distribution-free finite-sample validity in conformal prediction is fundame
 ## Sources
 
 - J. Lei and L. Wasserman, *Distribution-free prediction bands for non-parametric regression*, Journal of the Royal Statistical Society: Series B 76(1) (2014), 71–96, Lemma 1. <https://doi.org/10.1111/rssb.12021>
-- R. F. Barber, E. J. Candès, A. Ramdas, and R. J. Tibshirani, *The limits of distribution-free conditional predictive inference*, Information and Inference: A Journal of the IMA 10(2) (2021), 455–482, Theorem 1. <https://doi.org/10.1093/imaiai/iaaa017>
+- R. F. Barber, E. J. Candès, A. Ramdas, and R. J. Tibshirani, *The limits of distribution-free conditional predictive inference*, Information and Inference: A Journal of the IMA 10(2) (2021), 455–482, Proposition 1 (read as arXiv:1903.04684, version dated 16 April 2020, §2.2). <https://doi.org/10.1093/imaiai/iaaa017>

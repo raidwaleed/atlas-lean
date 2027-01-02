@@ -258,14 +258,11 @@ private theorem arcCapacity_networkArcs (n k : ℕ) (hk : 0 < k) (v : List (Fin 
 
 /-! ### The operation count -/
 
-private theorem length_product' {α β : Type*} (l₁ : List α) (l₂ : List β) :
-    (List.product l₁ l₂).length = l₁.length * l₂.length := by
-  simp [List.product, List.length_flatMap, List.map_const', List.sum_replicate]
-
 private theorem searchWork_le {N : ℕ} (capacity : Fin N → Fin N → ℕ) (flow : Flow N)
     (sink : Fin N) : searchWork capacity flow sink ≤ 3 * N ^ 2 + N := by
   unfold searchWork
-  simp only [length_product', List.length_finRange]
+  simp only [show ((List.finRange N).product (List.finRange N)).length = _ from
+    List.length_product .., List.length_finRange]
   set graph := (residualGraph capacity flow).transpose
   have h1 : (BreadthFirstSearch.bfs graph sink).order.length ≤ N := by
     simpa using (BreadthFirstSearch.order_nodup graph sink).length_le_card
@@ -421,39 +418,19 @@ private theorem flow_assignment {n k : ℕ} (hk : 0 < k) (v : List (Fin k))
     exact h
   -- so every block sends one unit to the sink
   have hsink : ∀ b, F (.inr (.inr (.inl b))) (.inr (.inr (.inr ()))) = 1 := by
-    have htot : ∑ b, F (.inr (.inr (.inl b))) (.inr (.inr (.inr ()))) = (k ^ (n - 1) : ℕ) := by
-      simp_rw [← hblock]
-      rw [Finset.sum_comm]
-      simp_rw [hword]
-      exact hsrc
-    intro b
-    by_contra hb
-    have hlt : ∑ b, F (.inr (.inr (.inl b))) (.inr (.inr (.inr ()))) < ∑ _b : Block n k, (1 : ℤ) :=
-      Finset.sum_lt_sum (fun b _ => hbt b) ⟨b, Finset.mem_univ _, lt_of_le_of_ne (hbt b) hb⟩
-    simp only [Finset.sum_const, Finset.card_univ, Block, Fintype.card_fin, nsmul_eq_mul,
-      mul_one] at hlt
-    rw [htot] at hlt
-    exact lt_irrefl _ hlt
+    refine fun b => (Finset.sum_eq_sum_iff_of_le fun b _ => hbt b).1 ?_ b (Finset.mem_univ b)
+    simp_rw [← hblock]
+    rw [Finset.sum_comm]
+    simp_rw [hword]
+    simpa using hsrc
   refine ⟨fun b => ?_, fun w b b' hb hb' => ?_⟩
   · have hsum := (hblock b).trans (hsink b)
-    by_contra hnone
-    push Not at hnone
-    have hle : ∀ w, F (.inr (.inl w)) (.inr (.inr (.inl b))) ≤ 0 := by
-      intro w
-      have h1 := hnone w
-      have h2 : F (.inr (.inl w)) (.inr (.inr (.inl b))) ≤ 1 := by
-        rw [← hsum]
-        exact Finset.single_le_sum (fun w _ => hnn w b) (Finset.mem_univ w)
-      omega
-    have : ∑ w, F (.inr (.inl w)) (.inr (.inr (.inl b))) ≤ 0 :=
-      Finset.sum_nonpos fun w _ => hle w
-    omega
+    obtain ⟨w, hw, hne⟩ := Finset.exists_ne_zero_of_sum_ne_zero (hsum.trans_ne one_ne_zero)
+    have h1 := hnn w b
+    have h2 := Finset.single_le_sum (fun w _ => hnn w b) hw
+    exact ⟨w, by omega⟩
   · by_contra hne
-    have h2 : F (.inr (.inl w)) (.inr (.inr (.inl b))) + F (.inr (.inl w)) (.inr (.inr (.inl b'))) ≤
-        ∑ b'', F (.inr (.inl w)) (.inr (.inr (.inl b''))) := by
-      rw [← Finset.sum_pair (f := fun b'' => F (.inr (.inl w)) (.inr (.inr (.inl b'')))) hne]
-      exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
-        fun b'' _ _ => hnn w b''
+    have h2 := Finset.add_le_sum (fun b _ => hnn w b) (Finset.mem_univ b) (Finset.mem_univ b') hne
     rw [hword w, hb, hb'] at h2
     have := hsw w
     omega
@@ -491,15 +468,8 @@ private theorem matchingFlow_feasible {n k : ℕ} (hk : 0 < k) (v : List (Fin k)
   have hflow : ∀ x y, flow (nodeIndex n k x) (nodeIndex n k y) = matchingFlow σ x y := by
     intro x y
     simp [flow]
-  have hσe : ∀ w, ∑ b, (if σ b = w then (1 : ℤ) else 0) = 1 := by
-    intro w
-    obtain ⟨b, rfl⟩ := hσ.2 w
-    rw [Finset.sum_eq_single b]
-    · simp
-    · intro b' _ hb'
-      have : σ b' ≠ σ b := fun h => hb' (hσ.1 h)
-      simp [this]
-    · simp
+  have hσe : ∀ w, ∑ b, (if σ b = w then (1 : ℤ) else 0) = 1 := fun w =>
+    (hσ.sum_comp fun w' => if w' = w then (1 : ℤ) else 0).trans (by simp)
   refine ⟨⟨fun i j => ?_, fun i j => ?_, fun i hi1 hi2 => ?_⟩, ?_⟩
   · obtain ⟨x, rfl⟩ := (nodeIndex n k).surjective i
     obtain ⟨y, rfl⟩ := (nodeIndex n k).surjective j
@@ -594,12 +564,10 @@ private theorem gapsAtMost_of_everyWindowContains {α : Type*} {a : α} {L : ℕ
   intro start _
   have hpos : 0 < w.length := Nat.lt_of_le_of_lt (Nat.zero_le _) start.2
   obtain ⟨j, hj⟩ := h ⟨(start.val + 1) % w.length, Nat.mod_lt _ hpos⟩
-  rw [circularSymbol_mod_add] at hj
+  rw [circularSymbol_mod_add, add_assoc, add_comm 1] at hj
   have hex : ∃ d, 0 < d ∧ circularSymbol w (start.val + d) = some a :=
-    ⟨j.val + 1, by omega, by
-      rw [show start.val + (j.val + 1) = start.val + 1 + j.val by omega]; exact hj⟩
-  have hmin : Nat.find hex ≤ j.val + 1 := Nat.find_min' hex ⟨by omega, by
-    rw [show start.val + (j.val + 1) = start.val + 1 + j.val by omega]; exact hj⟩
+    ⟨j.val + 1, by omega, hj⟩
+  have hmin : Nat.find hex ≤ j.val + 1 := Nat.find_min' hex ⟨by omega, hj⟩
   refine ⟨Nat.find hex, (Nat.find_spec hex).1, ?_, (Nat.find_spec hex).2,
     fun i hi1 hi2 hc => Nat.find_min hex hi2 ⟨hi1, hc⟩⟩
   have := j.2
@@ -614,44 +582,26 @@ private theorem closedDetour_map {n k : ℕ} (base : Fin (n - 1) → Option (Fin
     (hhead : D.head?.map (List.take (n - 1)) = some (List.ofFn base))
     (hlast : D.getLast?.map List.tail = some (List.ofFn base)) :
     ClosedDetour n k base (D.map (toEdge n)) := by
-  refine ⟨by simpa using hne, ?_, ?_, ?_, ?_⟩
+  have hT : edgeTail n ∘ toEdge n = toEdge (k := k) (n - 1) ∘ List.take (n - 1) := by
+    funext x j
+    simp [edgeTail, toEdge]
+  have hH : edgeHead n ∘ toEdge n = toEdge (k := k) (n - 1) ∘ List.tail := by
+    funext x j
+    simp [edgeHead, toEdge]
+  have hbase : toEdge (n - 1) (List.ofFn base) = base := by
+    funext j
+    simp [toEdge]
+  refine ⟨by simpa using hne, ?_, ?_, ?_, fun edge he => ?_⟩
   · rw [List.isChain_map]
-    refine List.IsChain.imp_of_mem_imp ?_ hchain
-    intro x y hx hy hxy
-    funext j
-    have hy' := (hmem y hy).1
-    simp only [edgeHead, edgeTail, toEdge, List.getD_eq_getElem?_getD]
-    have h1 : x[j.val + 1]? = x.tail[j.val]? := by rw [List.getElem?_tail]
-    have h2 : y[j.val]? = y.dropLast[j.val]? := by
-      rw [List.getElem?_dropLast]
-      have := j.2
-      simp [show j.val < y.length - 1 by omega]
-    rw [h1, h2, hxy]
-  · rw [List.head?_map, Option.map_map]
-    obtain ⟨x, hx⟩ := Option.ne_none_iff_exists'.1 (fun h => hne (List.head?_eq_none_iff.1 h))
-    rw [hx] at hhead ⊢
-    simp only [Option.map_some, Option.some.injEq] at hhead ⊢
-    funext j
-    simp only [Function.comp_apply, edgeTail, toEdge, List.getD_eq_getElem?_getD]
-    have : x[j.val]? = (x.take (n - 1))[j.val]? := by simp [j.2]
-    rw [this, hhead, List.getElem?_ofFn]
-    simp [j.2]
-  · rw [List.getLast?_map, Option.map_map]
-    obtain ⟨x, hx⟩ := Option.ne_none_iff_exists'.1 (fun h => hne (List.getLast?_eq_none_iff.1 h))
-    rw [hx] at hlast ⊢
-    simp only [Option.map_some, Option.some.injEq] at hlast ⊢
-    funext j
-    simp only [Function.comp_apply, edgeHead, toEdge, List.getD_eq_getElem?_getD]
-    have : x[j.val + 1]? = x.tail[j.val]? := by rw [List.getElem?_tail]
-    rw [this, hlast, List.getElem?_ofFn]
-    simp [j.2]
-  · intro edge hedge
-    obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hedge
+    refine hchain.imp_of_mem_imp fun x y _ hy hxy => ?_
+    exact (congrFun hH x).trans (.trans (by simp [hxy, List.dropLast_eq_take, (hmem y hy).1])
+      (congrFun hT y).symm)
+  · rw [List.head?_map, Option.map_map, hT, ← Option.map_map, hhead, Option.map_some, hbase]
+  · rw [List.getLast?_map, Option.map_map, hH, ← Option.map_map, hlast, Option.map_some, hbase]
+  · obtain ⟨x, hx, rfl⟩ := List.mem_map.1 he
     obtain ⟨hlen, hnone⟩ := hmem x hx
     obtain ⟨j, hj, hjx⟩ := List.getElem_of_mem hnone
-    refine ⟨⟨j, by omega⟩, ?_⟩
-    simp only [toEdge, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, hjx]
-    rfl
+    exact ⟨⟨j, hlen ▸ hj⟩, by simp [toEdge, hj, hjx]⟩
 
 private theorem some_getD_circularSymbol {α : Type*} {v : List α} (hv : v ≠ []) (x : ℕ) (d : α) :
     some ((circularSymbol v x).getD d) = circularSymbol v x := by
@@ -802,20 +752,10 @@ public theorem exists_extension_with_spread_symbols :
   choose choice hchoice using hex
   have hpickex : ∀ b, ∃ e : Fin k, headWord (m + 1) k hk v (b.val * k + e.val) = choice b := by
     intro b
-    have hc : cap (m + 1) k hk v (.inr (.inl (choice b))) (.inr (.inr (.inl b))) =
-        (Finset.univ.filter fun e : Fin k =>
-          headWord (m + 1) k hk v (b.val * k + e.val) = choice b).card := by
-      rw [cap_eq]
     have h := hfeas.2.1 (nodeIndex _ _ (.inr (.inl (choice b))))
       (nodeIndex _ _ (.inr (.inr (.inl b))))
-    have h1 : flow (nodeIndex _ _ (.inr (.inl (choice b))))
-        (nodeIndex _ _ (.inr (.inr (.inl b)))) = 1 := hchoice b
-    rw [hcapN, hc, h1] at h
-    have hpos : 0 < (Finset.univ.filter fun e : Fin k =>
-        headWord (m + 1) k hk v (b.val * k + e.val) = choice b).card := by
-      have := Nat.one_le_cast.1 h
-      omega
-    obtain ⟨e, he⟩ := Finset.card_pos.1 hpos
+    rw [hcapN, cap_eq, show flow _ _ = 1 from hchoice b] at h
+    obtain ⟨e, he⟩ := Finset.card_pos.1 (Nat.one_le_cast.1 h)
     exact ⟨e, (Finset.mem_filter.1 he).2⟩
   choose pick hpick using hpickex
   have hchoice_inj : Function.Injective choice := by
@@ -898,7 +838,8 @@ public theorem exists_extension_with_spread_symbols :
       rfl
   · -- the operation count
     unfold choiceWork
-    simp only [length_product', List.length_finRange]
+    simp only [show ((List.finRange _).product (List.finRange _)).length = _ from
+      List.length_product .., List.length_finRange]
     have hK : 1 ≤ k ^ m := Nat.one_le_pow _ _ hk
     have h1 := runWork_le (arcCapacity arcs) source sink
       (sourceCapacity (arcCapacity arcs) source + 1) (zeroFlow _)

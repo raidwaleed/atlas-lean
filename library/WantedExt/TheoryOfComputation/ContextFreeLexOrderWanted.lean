@@ -14,6 +14,13 @@ public import CSLibExt.Computability.Languages.ContextFree.Encoded
 public import CSLibExt.Computability.Languages.ContextFree.PrefixGrammar
 public import CSLibExt.Computability.Languages.LexOrder
 public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphic
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphicRightLinearPrefixGrammar
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableHasLexOrderTypeEta
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDensePrefixGrammar
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsPrefixGrammar
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableHasLexOrderTypeEtaPrefixGrammar
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableLexIsomorphicRightLinear
+public import CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDense
 
 set_option autoImplicit false
 
@@ -31,24 +38,29 @@ inputs.
 
 ## Main statements
 
-* `Cslib.Decidability.not_tm2Decidable_isLexDense`,
-  `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta`: it is undecidable whether
-  $(L(G), <_\ell)$ is dense, and whether its order type is $\eta$ (Theorem 3.3 of the source).
+* `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta`: it is undecidable whether the order
+  type of $(L(G), <_\ell)$ is $\eta$ (Theorem 3.3 of the source).
 * `Cslib.Decidability.not_tm2Decidable_isLexDense_prefixGrammar`,
-  `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar`: both stay undecidable
-  as promise problems restricted to prefix grammars.
+  `Cslib.Decidability.not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar`: whether
+  $(L(G), <_\ell)$ is dense, and whether its order type is $\eta$, stay undecidable as promise
+  problems restricted to prefix grammars.
 * `Cslib.Decidability.not_tm2Decidable_isPrefixGrammar`: whether a grammar is a prefix grammar
   is undecidable (Remark 2.1 of the source, credited to Boasson).
-* `Cslib.Decidability.not_tm2Decidable_lexIsomorphic_rightLinear`,
-  `Cslib.Decidability.not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar`: for a
-  context-free grammar $G$ and a right-linear grammar $G'$, it is undecidable whether
-  $(L(G), <_\ell)$ and $(L(G'), <_\ell)$ are isomorphic, also on prefix grammars (Theorem 3.4 of
-  the source).
+* `Cslib.Decidability.not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar`: for a
+  context-free prefix grammar $G$ and a right-linear prefix grammar $G'$, it is undecidable whether
+  $(L(G), <_\ell)$ and $(L(G'), <_\ell)$ are isomorphic (Theorem 3.4 of the source). Without the
+  restriction to prefix grammars this is proved, as
+  `Cslib.Decidability.not_tm2Decidable_lexIsomorphic_rightLinear`.
 * `Cslib.Decidability.not_tm2Decidable_lexIsomorphic`: it is undecidable whether the
   lexicographic orders of the languages of two context-free grammars have the same order type.
 * `Cslib.Decidability.tm2Decidable_lexIsomorphic_rightLinear`: for right-linear grammars,
   isomorphism of the lexicographic orders is decidable (a result of Thomas that the source
   recalls).
+
+Proved and moved to
+`CSLibExt.TheoryOfComputation.ContextFreeLexOrderNotTm2DecidableIsLexDense`:
+`Cslib.Decidability.not_tm2Decidable_isLexDense`, the undecidability of whether
+$(L(G), <_\ell)$ is dense.
 
 ## References
 
@@ -64,124 +76,6 @@ inputs.
 namespace Cslib.Decidability
 
 open Cslib.Language
-
-/-- **Density of context-free lexicographic orders is undecidable.** Let words over $\{0,1\}$ be
-lists of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with
-$0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ over $\{0,1\}$ given
-as an encoded grammar, with $L(G)$ the language that $G$ generates from its start nonterminal,
-whether $(L(G), <_\ell)$ is dense: whether $L(G)$ has at least two words and between any two words
-$u <_\ell v$ of $L(G)$ lies a third.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_isLexDense :
-    ¬TM2Decidable fun g : EncodedCFG Bool ↦ IsLexDense g.language
-
-/-- **Order type η of context-free lexicographic orders is undecidable.** Let words over $\{0,1\}$
-be lists of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with
-$0 < 1$). No multi-stack Turing machine decides, for a context-free grammar $G$ over $\{0,1\}$ given
-as an encoded grammar, with $L(G)$ the language that $G$ generates from its start nonterminal,
-whether the order type of $(L(G), <_\ell)$ is $\eta$, the order type of the rationals: whether
-$(L(G), <_\ell)$ is isomorphic to $(\mathbb{Q}, <)$.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_hasLexOrderTypeEta :
-    ¬TM2Decidable fun g : EncodedCFG Bool ↦ HasLexOrderTypeEta g.language
-
-/-- **Density stays undecidable on prefix grammars.** Let words over $\{0,1\}$ be lists of booleans,
-$0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$). No predicate
-$q$ of encoded grammars that a multi-stack Turing machine decides satisfies
-$q(G) \iff (L(G), <_\ell)$ is dense for every encoded grammar $G$ over $\{0,1\}$ that is a prefix
-grammar (that is, the language generated from each nonterminal of $G$ is prefix-free), with $L(G)$
-the language that $G$ generates from its start nonterminal. The machine halts on every input; its
-answers on grammars that are not prefix grammars are unconstrained.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, stated there for context-free (prefix)
-grammars, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_isLexDense_prefixGrammar :
-    ¬∃ q : EncodedCFG Bool → Prop, TM2Decidable q ∧
-      ∀ g : EncodedCFG Bool, IsPrefixGrammar g.toCFG → (q g ↔ IsLexDense g.language)
-
-/-- **Order type η stays undecidable on prefix grammars.** Let words over $\{0,1\}$ be lists of
-booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$). No
-predicate $q$ of encoded grammars that a multi-stack Turing machine decides satisfies $q(G) \iff$
-the order type of $(L(G), <_\ell)$ is $\eta$, that is, $(L(G), <_\ell)$ is isomorphic to
-$(\mathbb{Q}, <)$, for every encoded grammar $G$ over $\{0,1\}$ that is a prefix grammar (that is,
-the language generated from each nonterminal of $G$ is prefix-free), with $L(G)$ the language that
-$G$ generates from its start nonterminal. The machine halts on every input; its answers on grammars
-that are not prefix grammars are unconstrained.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.3, stated there for context-free (prefix)
-grammars, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_hasLexOrderTypeEta_prefixGrammar :
-    ¬∃ q : EncodedCFG Bool → Prop, TM2Decidable q ∧
-      ∀ g : EncodedCFG Bool, IsPrefixGrammar g.toCFG → (q g ↔ HasLexOrderTypeEta g.language)
-
-/-- **Being a prefix grammar is undecidable.** No multi-stack Turing machine decides, for a
-context-free grammar $G$ over $\{0,1\}$ given as an encoded grammar, whether $G$ is a prefix
-grammar: whether, for every nonterminal $A$ of $G$, the language generated from $A$ is prefix-free.
-The nonterminals of an encoded grammar are all the natural numbers; one without productions
-generates the empty language, which is prefix-free.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Remark 2.1, in the numbering of that version. The source
-credits the result to Boasson, names no alphabet and does not prove it. -/
-public theorem_wanted not_tm2Decidable_isPrefixGrammar :
-    ¬TM2Decidable fun g : EncodedCFG Bool ↦ IsPrefixGrammar g.toCFG
-
-/-- **Isomorphism with a right-linear grammar's lexicographic order is undecidable.** Let words over
-$\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true, ordered lexicographically
-($<_\ell$, with $0 < 1$). No predicate $q$ of pairs of encoded grammars that a multi-stack Turing
-machine decides satisfies $q(G, G') \iff (L(G), <_\ell) \cong (L(G'), <_\ell)$ for every pair of
-encoded grammars $G, G'$ over $\{0,1\}$ with $G'$ right-linear (that is, in the right-hand side of
-each production of $G'$, every symbol except possibly the last one is a terminal), where $L(G)$ and
-$L(G')$ are the languages that $G$ and $G'$ generate from their start nonterminals, and $\cong$
-means isomorphic. The machine halts on every input; its answers on pairs whose second grammar is not
-right-linear are unconstrained.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.4, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_lexIsomorphic_rightLinear :
-    ¬∃ q : EncodedCFG Bool × EncodedCFG Bool → Prop, TM2Decidable q ∧
-      ∀ g g' : EncodedCFG Bool, IsRightLinear g'.toCFG →
-        (q (g, g') ↔ LexIsomorphic g.language g'.language)
-
-/-- **Isomorphism with a right-linear grammar's lexicographic order is undecidable on prefix
-grammars.** Let words over $\{0,1\}$ be lists of booleans, $0$ being false and $1$ being true,
-ordered lexicographically ($<_\ell$, with $0 < 1$). No predicate $q$ of pairs of encoded grammars
-that a multi-stack Turing machine decides satisfies
-$q(G, G') \iff (L(G), <_\ell) \cong (L(G'), <_\ell)$ for every pair of encoded grammars $G, G'$ over
-$\{0,1\}$ such that $G$ is a prefix grammar and $G'$ is a right-linear prefix grammar (a prefix
-grammar: the language generated from each nonterminal is prefix-free; a right-linear grammar: in the
-right-hand side of each production, every symbol except possibly the last one is a terminal), where
-$L(G)$ and $L(G')$ are the languages that $G$ and $G'$ generate from their start nonterminals, and
-$\cong$ means isomorphic. The machine halts on every input; its answers on other pairs are
-unconstrained.
-
-Source: Z. Ésik, *An undecidable property of context-free linear orders*, *Information
-Processing Letters* 111(3), 2011, pp. 107–109, doi:10.1016/j.ipl.2010.10.018; read as
-arXiv:1004.1736v1 (*An undecidable property of context-free languages*),
-<https://arxiv.org/abs/1004.1736v1>: Theorem 3.4, stated there for a context-free (prefix)
-grammar and a right linear (prefix) grammar, in the numbering of that version. -/
-public theorem_wanted not_tm2Decidable_lexIsomorphic_rightLinear_prefixGrammar :
-    ¬∃ q : EncodedCFG Bool × EncodedCFG Bool → Prop, TM2Decidable q ∧
-      ∀ g g' : EncodedCFG Bool, IsPrefixGrammar g.toCFG → IsRightLinear g'.toCFG →
-        IsPrefixGrammar g'.toCFG → (q (g, g') ↔ LexIsomorphic g.language g'.language)
 
 /-- **Isomorphism of regular lexicographic orders is decidable.** Let words over $\{0,1\}$ be lists
 of booleans, $0$ being false and $1$ being true, ordered lexicographically ($<_\ell$, with $0 < 1$).

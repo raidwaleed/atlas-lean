@@ -16,6 +16,7 @@ import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Data.Nat.Dist
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # Sparse unions of comparability graphs

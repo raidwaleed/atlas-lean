@@ -12,24 +12,13 @@ $$
 \lim_{x\downarrow0}\frac{\operatorname{arcosh}(1+x)}{\sqrt{x}}=\sqrt{2}.
 $$
 
-## Depends on
+See [Real logarithm](../exponentials-logarithms-and-powers/real-logarithm/log.md) and [Real square root](../exponentials-logarithms-and-powers/real-square-root/sqrt.md) for the two functions in the formula for $\operatorname{arcosh}$.
 
-- [The preimage criterion for filter limits](../../../../Order/filters/filter-bases/the-preimage-criterion-for-filter-limits/the-preimage-criterion-for-filter-limits.md)
-- [Real logarithm](../exponentials-logarithms-and-powers/real-logarithm/log.md)
-- [Real square root](../exponentials-logarithms-and-powers/real-square-root/sqrt.md)
+## Proof sketch
 
-## Proof depends on
+For $x>0$ one has $u>0$, $\cosh u=1+x$ and $\sinh u=\sqrt{x(2+x)}$, by [Hyperbolic sine of the inverse hyperbolic cosine](hyperbolic-sine-of-the-inverse-hyperbolic-cosine.md). By [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), $\sinh u=u\cosh\xi$ for some $\xi\in(0,u)$, and $1\le\cosh\xi\le\cosh u=1+x$. Hence $u/\sqrt x=\sqrt{2+x}/\cosh\xi$ lies between the two bounds. Both bounds tend to $\sqrt2$ as $x\downarrow0$.
 
-- [Hyperbolic sine of the inverse hyperbolic cosine](hyperbolic-sine-of-the-inverse-hyperbolic-cosine.md)
-- [Complex hyperbolic sine](../exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-hyperbolic-sine.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md).
-- For real $s$ the functions $\sinh s=(e^s-e^{-s})/2$ and $\cosh s=(e^s+e^{-s})/2$ are each the derivative of the other. The logarithm is increasing on positive arguments and inverts the exponential there.
-- The nonnegative square root is continuous and multiplicative on nonnegative reals. A function trapped between two functions with the same right limit has that limit.
-
-## Expansion
-
-Check the nonnegative branch in the logarithmic formula. Apply the mean value theorem to $\sinh$ between zero and $u$, then bound the intermediate hyperbolic cosine by its endpoint values. Take the limit only after dividing the bounds by $\sqrt{x}$.
+For real $s$ the functions $\sinh s=(e^s-e^{-s})/2$ and $\cosh s=(e^s+e^{-s})/2$ are each the derivative of the other. The logarithm is increasing on positive arguments and inverts the exponential there. The nonnegative square root is continuous and multiplicative on nonnegative reals. A function trapped between two functions with the same right limit has that limit.
 
 ## Sources
 

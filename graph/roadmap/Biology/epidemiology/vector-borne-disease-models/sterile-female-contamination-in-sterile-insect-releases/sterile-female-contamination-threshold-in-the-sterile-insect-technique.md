@@ -26,7 +26,7 @@ The source's claims beyond the statement above. Under the hypotheses of part 2, 
 
 If $\epsilon_F\Lambda_{\mathrm{tot}} > \Lambda_F^{\mathrm{crit}}$, the system has a wild-insect-free equilibrium at which the virus persists in humans and in the released sterile females alone.
 
-## Expansion
+## Proof sketch
 
 Equilibria with $A \ne 0$ satisfy $\frac{\phi r\gamma}{\mu_S}\frac{M + \varepsilon M_S^*}{M + M_S^*} = \gamma + \mu_{A,1} + \mu_{A,2}A$ with $M = (1-r)\gamma A/\mu_M$. This reduces to a quadratic in $A$ whose discriminant vanishes exactly at $M_S^* = \Lambda_M^{\mathrm{crit}}/\mu_{M_S}$. The system is cooperative, so monotone-systems theory turns the equilibrium structure into the stated basins. At the trivial disease-free equilibrium, the only vectors are sterile females at density $\epsilon_F\Lambda_{\mathrm{tot}}/\mu_S$. The next-generation matrix scales linearly with that density, and comparing it with the wild female density $r\gamma A^*/\mu_S$ that gives $\mathcal R_0^2$ yields the threshold $\Lambda_F^{\mathrm{crit}}$.
 

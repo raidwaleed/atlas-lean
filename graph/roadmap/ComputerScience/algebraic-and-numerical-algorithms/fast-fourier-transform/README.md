@@ -1,5 +1,8 @@
 # Fast Fourier transform
 
+Mathematics Subject Classification (MSC2020): 65T50.
+
+- [Fast Fourier transform algorithms: core results](fast-fourier-transform-algorithms-core-results.md)
 - [Near-square-root logarithmic cost for formal convolution over the integers](integer-coefficient-circuits-for-formal-convolution.md)
 - [Discrete Fourier sum](dft-sum.md)
 - [Even–odd splitting of the DFT sum](dft-sum-two-mul.md)

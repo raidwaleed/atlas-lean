@@ -12,11 +12,12 @@ One quartet for each internal edge is enough if the choices fit together. For ev
 
 ## Proof depends on
 
+- [One quartet per internal edge with consistent representatives determines a binary tree](consistent-edge-quartets-determine-a-binary-tree.md)
 - [Depth and short quartets of a binary tree](depth-and-short-quartets-of-a-binary-tree.md)
 
 ## Expansion
 
-First find the place of the statement in the literature. A good expansion removes a leaf of a pair of neighboring leaves and uses induction on $n$.
+The induction on $n$, which removes a leaf of a pair of neighbouring leaves, has a page of its own, for any consistent choice of one representative in each subtree, listed first under Proof depends on. No further steps need pages. It remains to find the place of the statement in the literature.
 
 ## Related topics
 

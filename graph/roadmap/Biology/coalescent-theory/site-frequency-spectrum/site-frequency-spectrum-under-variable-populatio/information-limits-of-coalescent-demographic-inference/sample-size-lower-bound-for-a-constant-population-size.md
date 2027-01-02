@@ -14,7 +14,7 @@ $$L\,(n-1) \gtrsim \eta^{-2}.$$
 
 Adding individuals to a tree helps only through the $n-1$ coalescence times it contributes, exactly as additional independent loci do.
 
-## Expansion
+## Proof sketch
 
 Rescaling all coalescence times of a tree by the population size shows the tree under $H_2$ is the tree under $H_1$ stretched by the factor $1+\eta$. Each of the $n-1$ independent exponential inter-coalescence times contributes the same Hellinger affinity $\int \sqrt{f_\lambda f_{\lambda/(1+\eta)}} = 2\sqrt{1+\eta}/(2+\eta)$, independently of its rate. Affinities multiply over the $n-1$ intervals and the $L$ trees; the total-variation bound via Hellinger distance and the inequality $1 - x^{m} \le m(1-x)$ with $1 - 2\sqrt{1+\eta}/(2+\eta) \le \eta^2/8$ give the stated bounds.
 

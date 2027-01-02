@@ -40,6 +40,11 @@ private lemma castTest (b c : ℤ) (M : ℕ) (a : ℤ) :
     valQ b c (a : ZMod M) = 0 ↔ (M : ℤ) ∣ valQ b c a := by
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]; simp [valQ]
 
+private lemma rootRepresentative {b c : ℤ} {N : ℕ} (x : Sol b c N) :
+    ∃ a : ℤ, (a : ZMod N) = x.val ∧ (N : ℤ) ∣ valQ b c a := by
+  obtain ⟨a, ha⟩ := ZMod.intCast_surjective x.val
+  exact ⟨a, ha, (castTest b c N a).mp (ha ▸ x.property)⟩
+
 private lemma unitCriterion (p k : ℕ) (hp : p.Prime) (s : ZMod (p ^ (k + 1))) :
     ZMod.castHom (dvd_pow_self p (Nat.succ_ne_zero k)) (ZMod p) s ≠ 0 → IsUnit s := by
   have _quadraticResiduePowerPositive : NeZero (p ^ (k + 1)) := ⟨pow_ne_zero _ hp.ne_zero⟩
@@ -76,8 +81,8 @@ private lemma simpleLift (b c : ℤ) (p : ℕ) (hp : p.Prime)
     · rw [pow_one, ha]; exact x.property
     · exact (map_intCast (π 0) a).trans ha
   | succ k ih =>
-    intro x; obtain ⟨y, hy⟩ := ih x; obtain ⟨a, ha⟩ := ZMod.intCast_surjective y.val
-    have div := (castTest b c _ a).mp (ha ▸ y.property); obtain ⟨q, hq⟩ := div
+    intro x; obtain ⟨y, hy⟩ := ih x
+    obtain ⟨a, ha, q, hq⟩ := rootRepresentative y
     have eq : (a : ZMod p) = x.val :=
       (map_intCast (π k) a).symm.trans
         ((congrArg (π k) ha).trans (congrArg Subtype.val hy))
@@ -109,49 +114,15 @@ private noncomputable def crtSol (b c : ℤ) {m n : ℕ} (h : m.Coprime n) :
     valQ b c x = 0 ↔ valQ b c (e x).1 = 0 ∧ valQ b c (e x).2 = 0 := by
     rw [← map_eq_zero_iff e e.injective]; change e (x ^ 2 + b * x + c) = 0 ↔ _
     simp only [map_add, map_mul, map_pow, map_intCast]; exact Prod.ext_iff
-  exact
-    {
-      toFun := fun x =>
-        (⟨_, ((test x.val).mp x.property).1⟩, ⟨_, ((test x.val).mp x.property).2⟩),
-      invFun := fun ⟨x, y⟩ =>
-        ⟨e.symm (x.val, y.val),
-          (test _).mpr (by rw [e.apply_symm_apply]; exact ⟨x.property, y.property⟩)⟩,
-      left_inv := fun x => Subtype.ext (e.symm_apply_apply x.val),
-      right_inv := fun ⟨x, y⟩ =>
-        Prod.ext (Subtype.ext (congrArg Prod.fst (e.apply_symm_apply (x.val, y.val))))
-          (Subtype.ext (congrArg Prod.snd (e.apply_symm_apply (x.val, y.val)))) }
+  exact (e.toEquiv.subtypeEquiv test).trans Equiv.subtypeProdEquivProd
 
 private lemma primeProduct (b c : ℤ) (N : ℕ) (hN : N ≠ 0) :
     Nat.card (Sol b c N) =
       ∏ p ∈ N.primeFactors, Nat.card (Sol b c (p ^ N.factorization p)) := by
-  let f : ArithmeticFunction ℕ :=
-    ⟨fun n => if n = 0 then 0 else Nat.card (Sol b c n), by simp⟩
-  have mult : f.IsMultiplicative := by
-    constructor
-    · have one : Nat.card (Sol b c 1) = 1 :=
-        Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨⟨0, Subsingleton.elim ..⟩⟩⟩
-      simpa [f] using one
-    · intro m n h
-      by_cases hm : m = 0
-      · subst m; simp [f]
-      by_cases hn : n = 0
-      · subst n; simp [f]
-      simpa [f, hm, hn] using (Nat.card_congr (crtSol b c h)).trans (Nat.card_prod _ _)
-  have eq :=
-    mult.map_prod (fun p => p ^ N.factorization p) N.primeFactors
-      (by
-        intro p hp q hq ne
-        exact
-          ((Nat.coprime_primes (Nat.prime_of_mem_primeFactors hp)
-                      (Nat.prime_of_mem_primeFactors hq)).mpr
-                  ne).pow_left
-              _ |>.pow_right
-            _)
-  rw [← Nat.prod_primeFactors_pow_factorization hN] at eq
-  change (if N = 0 then 0 else _) = _ at eq
-  rw [ite_eq_right_iff.mpr (fun h => (hN h).elim)] at eq
-  refine eq.trans (Finset.prod_congr rfl ?_); intro p hp
-  simp [f, (Nat.prime_of_mem_primeFactors hp).ne_zero]
+  have one : Nat.card (Sol b c 1) = 1 :=
+    Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, ⟨⟨0, Subsingleton.elim ..⟩⟩⟩
+  exact Nat.multiplicative_factorization (fun n => Nat.card (Sol b c n))
+    (fun _ _ h => (Nat.card_congr (crtSol b c h)).trans (Nat.card_prod _ _)) one hN
 
 private abbrev lin (d : ℤ) : ℤ :=
   if d % 4 = 1 then -1 else 0
@@ -167,6 +138,14 @@ private lemma discrQ (d : ℤ) : (lin d) ^ 2 - 4 * con d = delta d := by
 
 private lemma emptyCard {T : Type*} (h : T → False) : Nat.card T = 0 := by
   let _quadraticFiberEmpty : IsEmpty T := ⟨h⟩; exact Nat.card_of_isEmpty
+
+private lemma ramifiedCount {b c : ℤ} {p : ℕ} (one : Nat.card (Sol b c p) = 1)
+    (bad : Sol b c (p ^ 2) → False) (k : ℕ) :
+    Nat.card (Sol b c (p ^ (k + 1))) = if k = 0 then 1 else 0 := by
+  cases k with
+  | zero => simpa using one
+  | succ j =>
+    exact emptyCard fun x => bad (project (pow_dvd_pow p (by omega : 2 ≤ j + 1 + 1)) b c x)
 
 private lemma oddPrimeBound (d : ℤ) (sf : Squarefree d) (p : ℕ) (hp : p.Prime)
     (odd : p ≠ 2) : ¬(p : ℤ) ^ 2 ∣ delta d := by
@@ -225,8 +204,8 @@ private lemma oddLocal (d : ℤ) (sf : Squarefree d) (p : ℕ) (hp : p.Prime) (o
       apply Nat.card_eq_one_iff_exists.mpr; refine ⟨⟨0, by simp [dz]⟩, ?_⟩; intro y
       exact Subtype.ext (eq_zero_of_pow_eq_zero (y.property.trans dz))
     have bad (x : Sol b c (p ^ 2)) : False := by
-      obtain ⟨u, hu⟩ := ZMod.intCast_surjective x.val
-      obtain ⟨v, hv⟩ := (castTest b c _ u).mp (hu ▸ x.property); push_cast at hv
+      obtain ⟨u, -, v, hv⟩ := rootRepresentative x
+      push_cast at hv
       have rad : (2 * u + b) ^ 2 - D = 4 * valQ b c u := by
         rw [show D = b ^ 2 - 4 * c from (discrQ d).symm]; dsimp [valQ]; ring
       have pd := (ZMod.intCast_zmod_eq_zero_iff_dvd D p).mp dz
@@ -237,14 +216,7 @@ private lemma oddLocal (d : ℤ) (sf : Squarefree d) (p : ℕ) (hp : p.Prime) (o
       obtain ⟨t, ht⟩ := pr.dvd_of_dvd_pow dd; apply oddPrimeBound d sf p hp odd
       refine ⟨t ^ 2 - 4 * v, ?_⟩; change D = _
       linear_combination -rad - 4 * hv + (2 * u + b + (p : ℤ) * t) * ht
-    refine ⟨?_, by simp [sz]⟩; intro k
-    cases k with
-    | zero => simpa [sz] using one
-    | succ j =>
-      simp only [sz, Int.zero_ne_one, ite_false, Nat.succ_ne_zero, and_false]
-      exact
-        emptyCard
-          (fun x => bad (project (pow_dvd_pow p (by omega : 2 ≤ j + 1 + 1)) b c x))
+    simpa [sz] using ramifiedCount one bad
   · have sn : s ≠ 0 := fun h => dz ((legendreSym.eq_zero_iff p D).mp (hs ▸ h))
     have simple : ∀ x : Sol b c p, 2 * x.val + b ≠ 0 := by
       intro x h
@@ -339,25 +311,11 @@ private lemma dyadicLocal (d : ℤ) (sf : Squarefree d) :
         (by decide : ¬IsUnit (2 : ℤ))
           (sf 2 ((show (4 : ℤ) ∣ d from Int.dvd_of_emod_eq_zero hz)))
     have bad (x : Sol b c (2 ^ 2)) : False := by
-      obtain ⟨a, ha⟩ := ZMod.intCast_surjective x.val
-      obtain ⟨v, hdiv⟩ := (castTest b c _ a).mp (ha ▸ x.property)
+      obtain ⟨a, -, v, hdiv⟩ := rootRepresentative x
       have hv : a ^ 2 + -d = 4 * v := by simpa [valQ, be, ce] using hdiv
-      have ee : a = 2 * (a / 2) ∨ a = 2 * (a / 2) + 1 := by omega
-      rcases ee with e | e
-      · have ex : d = 4 * ((a / 2) ^ 2 - v) := by
-          linear_combination (a + 2 * (a / 2)) * e - hv
-        omega
-      · have ex : d = 4 * ((a / 2) ^ 2 + a / 2 - v) + 1 := by
-          linear_combination (a + (2 * (a / 2) + 1)) * e - hv
-        omega
-    refine ⟨?_, by simp [sz]⟩; intro k
-    cases k with
-    | zero => simpa [sz] using one
-    | succ j =>
-      simp only [sz, Int.zero_ne_one, ite_false, Nat.succ_ne_zero, and_false]
-      exact
-        emptyCard
-          (fun x => bad (project (pow_dvd_pow 2 (by omega : 2 ≤ j + 1 + 1)) b c x))
+      have := Int.sq_emod_four a
+      omega
+    simpa [sz] using ramifiedCount one bad
 
 private lemma allPrimes (d : ℤ) (sf : Squarefree d) (p : ℕ) (hp : p.Prime) :
     let b := lin d

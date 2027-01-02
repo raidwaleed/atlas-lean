@@ -12,5 +12,5 @@ For example, the constant real sequence $x_n=1$ is bounded, so it belongs to $�
 
 ## In Mathlib
 
-- [Identification with the full product for a finite index type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/LpEquiv.lean#L56 "Equiv.lpPiLp") (`Analysis/Normed/Lp/LpEquiv`)
-- [A uniformly bounded family of coordinate operators acts on ℓᵖ](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Lp/lpHolder.lean#L45 "lp.mapCLM") (`Analysis/Normed/Lp/lpHolder`)
+- [Identification with the full product for a finite index type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Lp/LpEquiv.lean#L58 "Equiv.lpPiLp") (`Analysis/Normed/Lp/LpEquiv`)
+- [A uniformly bounded family of coordinate operators acts on ℓᵖ](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Lp/lpHolder.lean#L47 "lp.mapCLM") (`Analysis/Normed/Lp/lpHolder`)

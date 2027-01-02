@@ -32,6 +32,11 @@ None.
 
 For a non-probabilistic loop the analogue is the invariant ideal, the set of polynomials vanishing on every reachable valuation; the paper shows that moment invariants generalize it: for a non-probabilistic loop, where the expected value of a monomial is the monomial itself, the moment invariant ideal is the invariant ideal under this identification (Lemma 5.5). Ideal membership is decidable from a basis via Gröbner bases, so an algorithm computing bases would decide whether a given polynomial is a moment invariant.
 
+## Related results
+
+- [Moment invariant ideal of a probabilistic loop with convergent moments](moment-invariant-ideal-with-convergent-moments.md)
+- [The moment invariant ideal is finitely generated](moment-invariant-ideal-is-finitely-generated.md)
+
 ## Sources
 
 - Julian Müllner, Marcel Moosbrugger and Laura Kovács, "Strong Invariants Are Hard: On the Hardness of Strongest Polynomial Invariants for (Probabilistic) Programs", Proceedings of the ACM on Programming Languages 8(POPL), pp. 882–910, 2024, <https://doi.org/10.1145/3632872>; Section 2.1 (program models), Definitions 5.1 and 5.2 and Lemma 5.5 of arXiv:2307.10902v2, <https://arxiv.org/abs/2307.10902v2>.

@@ -8,5 +8,7 @@ Continuous-time substitution models whose Markov matrices can be written as the 
 - [Is Jordan Algebra](is-jordan-algebra.md)
 - [Is Uniformization Stable](is-uniformization-stable.md)
 - [Uniformization stability is equivalent to a Jordan algebra](uniformization-stability-is-equivalent-to-a-jordan-algebra.md)
-- [Time-reversible models are uniformization stable](time-reversible-models-are-uniformization-stable.md)
+- [Jordan algebra of transposed commutants](jordan-algebra-of-transposed-commutants.md)
+- [Jordan algebra of time-reversible zero row sum matrices](jordan-algebra-of-time-reversible-matrices.md)
+- [Uniformization stability of time-reversible models](time-reversible-models-are-uniformization-stable.md)
 - [Classification of uniformization stable models with full permutation symmetry](classification-of-uniformization-stable-models-with-full-permutation-symmetry.md)

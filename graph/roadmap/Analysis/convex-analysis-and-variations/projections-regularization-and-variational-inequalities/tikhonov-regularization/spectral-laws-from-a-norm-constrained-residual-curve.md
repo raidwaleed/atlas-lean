@@ -4,7 +4,7 @@ For a bounded operator $A:\mathcal H\to\mathcal K$ between complex Hilbert space
 
 $$F(p)=\min_{\|x\|^2\le p}\|Ax-y\|^2,\qquad p\ge0.$$
 
-The curve determines exactly the scalar spectral probability $\mu$ of $T=AA^*$ at $y$. This concerns only squared singular values seen by the datum, not multiplicities on unseen summands or the singular vectors of $A$. Except for the constant curve $F\equiv1$, **any open interval of budgets on which the curve is nonconstant** suffices for uniqueness among all compactly supported probabilities on $[0,\infty)$.
+The curve determines exactly the scalar spectral probability $\mu$ of $T=AA^*$ at $y$: two pairs $(A_1,y_1)$ and $(A_2,y_2)$ as above, possibly on different Hilbert spaces, have the same curve if and only if they have the same $\mu$. This concerns only squared singular values seen by the datum, not multiplicities on unseen summands or the singular vectors of $A$. The curve is constant, $F\equiv1$, exactly when $A^*y=0$, that is, when $\mu$ is the point mass at $0$. Except for this constant curve, **any open interval of budgets on which the curve is nonconstant** suffices for uniqueness among all compactly supported probabilities on $[0,\infty)$: if the curves of two pairs agree on such an interval, both pairs have the same $\mu$.
 
 ## Depends on
 
@@ -13,8 +13,8 @@ The curve determines exactly the scalar spectral probability $\mu$ of $T=AA^*$ a
 ## Proof depends on
 
 - [Tikhonov functional](tikhonov-functional.md): the penalized functional $\|Ax-y\|^2+\lambda\|x\|^2$ whose minimizers trace the curve.
-- [Existence and uniqueness of the Tikhonov minimizer](exists-unique-tikhonov-minimizer.md): the minimizer $x_\lambda=A^*(T+\lambda I)^{-1}y$ for each $\lambda>0$.
-- [Quadratic identity for the Tikhonov functional at a normal-equation solution](tikhonov-functional-add-of-normal-equati.md): constrained optimality of $x_\lambda$ at its own budget.
+- [Existence and uniqueness of the Tikhonov minimizer](exists-unique-tikhonov-minimizer.md): exactly one minimizer $x_\lambda$ for each $\lambda>0$.
+- [Quadratic identity for the Tikhonov functional at a normal-equation solution](tikhonov-functional-add-of-normal-equati.md): the vector $A^*(T+\lambda I)^{-1}y$ solves the normal equations $(A^*A+\lambda I)x=A^*y$, so the identity gives $x_\lambda=A^*(T+\lambda I)^{-1}y$ and the constrained optimality of $x_\lambda$ at its own budget.
 - [Compactly supported measures are determined by their moments](../../../harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/ext-of-forall-integral-pow-eq-of-compl-i.md): the final identification of $\mu$ from its moments.
 
 ## Related topics
@@ -27,7 +27,7 @@ A good expansion links pages for:
 
 - The budget and residual of the Tikhonov minimizer: $P(\lambda)=\int t(t+\lambda)^{-2}\,d\mu(t)$ and $R(\lambda)=\lambda^2\int(t+\lambda)^{-2}\,d\mu(t)$, with $F(P(\lambda))=R(\lambda)$ for $\lambda>0$.
 - The limiting residual $\mu(\{0\})$ and the plateau of $F$ from the budget $\int_{(0,\infty)}t^{-1}\,d\mu$ onward.
-- The slope identity $F'(p)=-\lambda$ at $p=P(\lambda)$, and the Stieltjes transform $\int(t+\lambda)^{-1}\,d\mu=(F(p)+\lambda p)/\lambda$.
+- The slope identity $F'(p)=-\lambda$ at $p=P(\lambda)$ when $A^*y\ne0$, and the Stieltjes transform $\int(t+\lambda)^{-1}\,d\mu=(F(p)+\lambda p)/\lambda$ at the same $p$ in every case. If $A^*y=0$, then $P(\lambda)=0$ for every $\lambda>0$ and $F\equiv1$, so the slope identity fails.
 - Identification of a compactly supported law from its Stieltjes transform on an open interval of positive parameters.
 
 ## Sources

@@ -16,18 +16,22 @@ The system has no limit cycles and every trajectory in $\mathbb{R}^2_+$ converge
 
 **Theorem.**
 
-1. $S$ is the separatrix between the basins of $P_N$ and $P_I$. $\hat S$ is the graph of a smooth, strictly increasing function $y = s(x)$, $x \ge 0$, with $s(0) = 0$; initial states with $y_0 < s(x_0)$ converge to $P_N$ and those with $y_0 > s(x_0)$ converge to $P_I$. The left branch of $S$ is a heteroclinic connection from $P_0$ to $P_C$.
-2. $s$ satisfies the integral equation
+1. $S$ is the separatrix between the basins of $P_N$ and $P_I$. $\hat S$ is the graph of a strictly increasing function $y = s(x)$, $x \ge 0$, continuous on $[0, \infty)$ with $s(0) = 0$ and smooth for $x > 0$; for $0 < \delta < 1$, $s(x)$ is asymptotic to a positive multiple of $x^\delta$ as $x \to 0^+$, so $s$ has no finite right derivative at $0$; initial states with $y_0 < s(x_0)$ converge to $P_N$ and those with $y_0 > s(x_0)$ converge to $P_I$. The left branch of $S$ is a heteroclinic connection from $P_0$ to $P_C$.
+2. For $x > 0$, $s$ satisfies the integral equation
 
 $$
 s(x) = s^*(x) \exp\left( \delta \int_A^x \frac{(\alpha - 1) s(\bar x) - (\beta - 1)\bar x}{\bar x (1 - \bar x - \alpha s(\bar x))}\, d\bar x \right), \qquad s^*(x) = B \left(\frac{x}{A}\right)^{\delta},
 $$
 
-and $s^*$ is a uniform approximation of $s$ that is exact when $\delta = 1$. (The source's (3) prints the numerator as $(\beta - 1)s(\bar x) - (\alpha - 1)\bar x$; the orbit equation gives the form above, and with the printed one $s = s^*$ does not solve the equation at $\delta = 1$ unless $\alpha = \beta$.)
+and $s^*(A) = s(A) = B$, with $s = s^*$ when $\delta = 1$. (The source's (3) prints the numerator as $(\beta - 1)s(\bar x) - (\alpha - 1)\bar x$; the orbit equation gives the form above, and with the printed one $s = s^*$ does not solve the equation at $\delta = 1$ unless $\alpha = \beta$.)
 3. For fixed $x > 0$: $s$ is strictly decreasing in $\alpha$, strictly increasing in $\beta$, and strictly decreasing in $\delta$ for $x < A$ but strictly increasing for $x > A$. (The source's Theorem 1, item 3c, prints the reverse monotonicity in $\delta$; the form here is the one the limits in item 4 force: $s(x) \to B$ as $\delta \to 0$, while as $1/\delta \to 0$, $s(x) \to 0$ for $x < A$ and $s(x) \to \infty$ for $x > A$, as $s^*(x) = B(x/A)^\delta$ also shows.)
-4. As $\delta \to 0$, $\hat S \to \{P_0\} \cup \{(x, B) : x > 0\}$; as $1/\delta \to 0$, $\hat S \to \{P_0\} \cup \{(A, y) : y > 0\}$.
+4. As $\delta \to 0$, $\hat S \to \{P_0\} \cup \{(x, B) : x > 0\}$, in the pointwise sense of item 3; as $1/\delta \to 0$, $\hat S \to \{P_0\} \cup \{(A, y) : y > 0\}$, in the sense that $s^{-1}(0) = 0$ and $s^{-1}(y) \to A$ for each fixed $y > 0$. Pointwise, for each fixed $x > 0$, $s(x) \to B$ as $\delta \to 0$, and as $1/\delta \to 0$, $s(x) \to 0$ for $x < A$, $s(A) = B$ and $s(x) \to \infty$ for $x > A$.
 
 Consequently, the **precariousness** of a native density $x_0$ (the minimal invader density that drives the system into the basin of $P_I$) equals $s(x_0)$.
+
+## Remarks
+
+The source's claims beyond the statement above. The source also calls $s^*$ a uniform approximation of $s$, without saying on which domain or in which sense.
 
 ## Expansion
 

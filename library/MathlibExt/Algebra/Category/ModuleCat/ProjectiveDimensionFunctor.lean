@@ -19,16 +19,21 @@ public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 /-!
 # Projective-dimension transport through exact module functors
 
-Let R,S be rings with independent scalar and module universes. Assume R can be represented in
-its module universe vR. An additive functor F:R-Mod_{vR}→S-Mod_{vS} preserving finite limits,
-finite colimits and projective objects carries pd(M)≤n to pd(FM)≤n. It also carries strict
-bounds, including pd(M)<0, which denotes the zero object.
+Let R,S be rings with independent scalar and module universes, and assume R-Mod_{vR} has
+enough projectives. A functor F:R-Mod_{vR}→S-Mod_{vS} preserving monomorphisms, finite colimits
+and projective objects carries pd(M)≤n to pd(FM)≤n. It also carries strict bounds, including
+pd(M)<0, which denotes the zero object. F need not be additive: preserving finite colimits, it
+preserves the zero object and zero morphisms. An additive functor preserving finite limits,
+finite colimits and projective objects, with R representable in vR (which gives enough
+projectives), is a special case.
 
-For an equivalence of module categories, assume each ring is representable in its respective
-module universe and the forward functor is additive. Exactness and projective
-preservation follow from the equivalence. Applying the transport in both directions identifies
-each strict and non-strict dimension bound and gives pd(E(M))=pd(M) in ℕ∞ with its extra bottom
-value for zero objects. No commutativity assumption on the rings is required.
+For an equivalence of module categories, assume only that R-Mod_{vR} has enough projectives. The
+equivalence carries this to S-Mod_{vS}, and exactness and projective preservation follow from the
+equivalence; neither additivity of the forward functor nor representability of either ring is
+needed, so equivalences between representable rings with an additive forward functor are a
+special case. Applying the transport in both directions identifies each strict and non-strict
+dimension bound and gives pd(E(M))=pd(M) in ℕ∞ with its extra bottom value for zero objects. No
+commutativity assumption on the rings is required.
 -/
 
 @[expose] public section
@@ -43,44 +48,58 @@ namespace ModuleCat
 
 section ExactFunctor
 
-variable {R : Type uR} {S : Type uS} [Ring R] [Ring S] [Small.{vR} R]
-variable (F : ModuleCat.{vR} R ⥤ ModuleCat.{vS} S) [F.Additive]
-variable [PreservesFiniteLimits F] [PreservesFiniteColimits F] [F.PreservesProjectiveObjects]
+variable {R : Type uR} {S : Type uS} [Ring R] [Ring S] [EnoughProjectives (ModuleCat.{vR} R)]
+variable (F : ModuleCat.{vR} R ⥤ ModuleCat.{vS} S)
+variable [F.PreservesMonomorphisms] [PreservesFiniteColimits F] [F.PreservesProjectiveObjects]
 
-/-- Let R,S be rings in independent universes uR,uS, with module universes vR,vS. Assume R can be
-represented in vR, and F:R-Mod_{vR}→S-Mod_{vS} is additive, preserves finite limits and finite
-colimits, and sends projective objects to projective objects. For M in R-Mod_{vR}, n∈ℕ and
-pd(M)≤n, one has pd(FM)≤n. The finite-limit and finite-colimit hypotheses preserve short exact
-projective presentations, and projective preservation carries their middle terms to
-projectives. -/
+/-- Let R,S be rings in independent universes uR,uS, with module universes vR,vS. Assume
+R-Mod_{vR} has enough projectives, and F:R-Mod_{vR}→S-Mod_{vS} preserves monomorphisms and finite
+colimits and sends projective objects to projective objects. For M in R-Mod_{vR}, n∈ℕ and
+pd(M)≤n, one has pd(FM)≤n. An epimorphism from a projective object onto M, with its kernel, is a
+short exact projective presentation. F keeps it short exact, as it preserves the kernel
+inclusion's monomorphism and the cokernel, and projective preservation carries its middle term
+to a projective. F need not be additive. An additive F that preserves finite limits and finite
+colimits, with R representable in vR, is a special case. -/
 theorem hasProjectiveDimensionLE_map
     (M : ModuleCat.{vR} R) (n : ℕ) (hM : HasProjectiveDimensionLE M n) :
     HasProjectiveDimensionLE (F.obj M) n := by
+  have : F.PreservesZeroMorphisms := F.preservesZeroMorphisms_of_preserves_initial_object
   induction n generalizing M with
   | zero =>
       have hP : Projective M := (projective_iff_hasProjectiveDimensionLE_zero M).mpr hM
       exact (projective_iff_hasProjectiveDimensionLE_zero (F.obj M)).mp
         (F.projective_obj_of_projective hP)
   | succ n ih =>
-      let T := M.projectiveShortComplex
-      have hT : T.ShortExact := M.shortExact_projectiveShortComplex
+      let T : ShortComplex (ModuleCat.{vR} R) :=
+        ShortComplex.mk (kernel.ι (Projective.π M)) (Projective.π M) (kernel.condition _)
+      have hT : T.ShortExact :=
+        ShortComplex.ShortExact.mk' (ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel _))
+          (inferInstance : Mono (kernel.ι (Projective.π M)))
+          (inferInstance : Epi (Projective.π M))
       have hKernel : HasProjectiveDimensionLE T.X₁ n :=
-        (hT.hasProjectiveDimensionLT_X₃_iff n inferInstance).mp hM
+        (hT.hasProjectiveDimensionLT_X₃_iff n
+          (inferInstance : Projective (Projective.over M))).mp hM
       have hMappedKernel : HasProjectiveDimensionLE (F.obj T.X₁) n :=
         ih T.X₁ hKernel
-      have hMappedRow : (T.map F).ShortExact := hT.map_of_exact F
+      have hMappedRow : (T.map F).ShortExact :=
+        ShortComplex.ShortExact.mk'
+          (hT.exact.map_of_epi_of_preservesCokernel F hT.epi_g inferInstance)
+          (F.map_mono T.f) (F.map_epi T.g)
       have hMappedProjective : Projective (T.map F).X₂ :=
-        F.projective_obj_of_projective (inferInstance : Projective T.X₂)
+        F.projective_obj_of_projective (inferInstance : Projective (Projective.over M))
       exact (hMappedRow.hasProjectiveDimensionLT_X₃_iff n hMappedProjective).mpr hMappedKernel
 
-/-- Let R,S be rings in independent universes uR,uS, with module universes vR,vS. Assume R can be
-represented in vR, and F:R-Mod_{vR}→S-Mod_{vS} is additive, preserves finite limits and finite
-colimits, and sends projective objects to projective objects. For M in R-Mod_{vR}, n∈ℕ and
-pd(M)<n, one has pd(FM)<n. At n=0 the source object is zero and additivity carries it to zero.
-At n=d+1 this is the corresponding non-strict bound pd(M)≤d. -/
+/-- Let R,S be rings in independent universes uR,uS, with module universes vR,vS. Assume
+R-Mod_{vR} has enough projectives, and F:R-Mod_{vR}→S-Mod_{vS} preserves monomorphisms and finite
+colimits and sends projective objects to projective objects. For M in R-Mod_{vR}, n∈ℕ and
+pd(M)<n, one has pd(FM)<n. At n=0 the source object is zero, and F carries it to zero because
+preserving finite colimits makes it preserve the initial object and zero morphisms. At n=d+1
+this is the corresponding non-strict bound pd(M)≤d. An additive F that preserves finite limits
+and finite colimits, with R representable in vR, is a special case. -/
 theorem hasProjectiveDimensionLT_map
     (M : ModuleCat.{vR} R) (n : ℕ) (hM : HasProjectiveDimensionLT M n) :
     HasProjectiveDimensionLT (F.obj M) n := by
+  have : F.PreservesZeroMorphisms := F.preservesZeroMorphisms_of_preserves_initial_object
   cases n with
   | zero =>
       let : HasProjectiveDimensionLT M 0 := hM
@@ -93,17 +112,20 @@ end ExactFunctor
 section AdditiveEquivalence
 
 variable {R : Type uR} {S : Type uS} [Ring R] [Ring S]
-variable [Small.{vR} R] [Small.{vS} S]
+variable [EnoughProjectives (ModuleCat.{vR} R)]
 variable (E : ModuleCat.{vR} R ≌ ModuleCat.{vS} S)
-variable [E.functor.Additive]
 
-/-- Let R,S be rings in universes uR,uS, representable in their respective module universes vR,vS.
-Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence whose forward functor is additive.
-For M in R-Mod_{vR} and n∈ℕ, pd(E(M))<n if and only if pd(M)<n. The forward and inverse
-equivalences preserve exact sequences and projectives, and the equivalence unit identifies the
-twice-transported module with M. -/
+/-- Let R,S be rings in universes uR,uS, with module universes vR,vS, and assume R-Mod_{vR} has
+enough projectives. Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence.
+For M in R-Mod_{vR} and n∈ℕ, pd(E(M))<n if and only if pd(M)<n. The equivalence carries enough
+projectives to S-Mod_{vS}, the forward and inverse functors preserve monomorphisms, finite
+colimits and projectives, and the equivalence unit identifies the twice-transported module with
+M. Rings representable in their module universes, with an additive forward functor, are a
+special case. -/
 theorem hasProjectiveDimensionLT_equivalence_iff (M : ModuleCat.{vR} R) (n : ℕ) :
     HasProjectiveDimensionLT (E.functor.obj M) n ↔ HasProjectiveDimensionLT M n := by
+  have : EnoughProjectives (ModuleCat.{vS} S) :=
+    (Equivalence.enoughProjectives_iff E).mp inferInstance
   constructor
   · intro hM
     have hInverse : HasProjectiveDimensionLT (E.inverse.obj (E.functor.obj M)) n :=
@@ -113,19 +135,21 @@ theorem hasProjectiveDimensionLT_equivalence_iff (M : ModuleCat.{vR} R) (n : ℕ
   · intro hM
     exact hasProjectiveDimensionLT_map E.functor M n hM
 
-/-- Let R,S be rings in universes uR,uS, representable in their respective module universes vR,vS.
-Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence whose forward functor is additive.
+/-- Let R,S be rings in universes uR,uS, with module universes vR,vS, and assume R-Mod_{vR} has
+enough projectives. Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence.
 For M in R-Mod_{vR} and n∈ℕ, pd(E(M))≤n if and only if pd(M)≤n. This is the strict-bound
-comparison at n+1, with the same module and equivalence data. -/
+comparison at n+1, with the same module and equivalence data. Rings representable in their
+module universes, with an additive forward functor, are a special case. -/
 theorem hasProjectiveDimensionLE_equivalence_iff (M : ModuleCat.{vR} R) (n : ℕ) :
     HasProjectiveDimensionLE (E.functor.obj M) n ↔ HasProjectiveDimensionLE M n :=
   hasProjectiveDimensionLT_equivalence_iff E M (n + 1)
 
-/-- Let R,S be rings in universes uR,uS, representable in their respective module universes vR,vS.
-Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence whose forward functor is additive.
+/-- Let R,S be rings in universes uR,uS, with module universes vR,vS, and assume R-Mod_{vR} has
+enough projectives. Let E:R-Mod_{vR}≅S-Mod_{vS} be an equivalence.
 For M in R-Mod_{vR}, the numeric projective dimensions satisfy pd(E(M))=pd(M). The equality is
 in the extended naturals with an extra bottom value, so it retains finite dimensions, infinite
-dimension and the zero-object bottom value. -/
+dimension and the zero-object bottom value. Rings representable in their module universes, with
+an additive forward functor, are a special case. -/
 theorem projectiveDimension_equivalence (M : ModuleCat.{vR} R) :
     projectiveDimension (E.functor.obj M) = projectiveDimension M := by
   simp only [projectiveDimension]

@@ -1,5 +1,8 @@
 # Incomplete exponential sums
 
+Mathematics Subject Classification (MSC2020): 11L26.
+
+- [Exponential sums over short or arbitrary intervals: core results](exponential-sums-over-short-core-results.md)
 - [Partial-fraction bound for the cosecant](one-div-sin-pi-lt.md)
 - [Bound for a sum of reciprocal sines](sum-one-div-abs-sin-lt.md)
 - [Bound for a weighted sum of absolute sines](sum-abs-sin-mul-div-lt.md)

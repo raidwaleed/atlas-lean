@@ -165,9 +165,6 @@ private theorem change {I : Type*} [DecidableEq I] (i : I) (S A : Finset I) :
     by_cases on : i ∈ S <;> simp_all [flip]
   · simpa [flip,m] using add A m
 
-private theorem sign {I : Type*} [DecidableEq I] (S A : Finset I) : chi S A=1 ∨ chi S A= -1 := by
-  dsimp [chi]; exact neg_one_pow_eq_or ..
-
 private theorem cancel {I : Type*} [Fintype I] [DecidableEq I] (S : Finset I) (s : S.Nonempty) :
     (∑ A : Finset I,chi S A)=0 := by
   obtain ⟨i,m⟩:=s; have eq:=Equiv.sum_comp (seqv i) (chi S)
@@ -202,7 +199,7 @@ theorem geometry (n : Nat) :
   classical
   intro Mask B
   let U:= (univ : Finset (Finset (Fin (n+2)))).erase ∅
-  have mem x : x ∈ U ↔ x.Nonempty := by simp [U,nonempty_iff_ne_empty]
+  have mem x : x ∈ U ↔ x.Nonempty := by simp [U]
   have size : Fintype.card (Finset (Fin (n+2)))=4*2^n := by
     simp [Fintype.card_finset,pow_succ]; ring
   have char (s a : Finset (Fin (n+2))) : chi s a=if Odd ((s∩a).card) then -1 else 1 := by

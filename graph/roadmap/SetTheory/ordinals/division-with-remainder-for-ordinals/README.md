@@ -12,4 +12,4 @@ For $a=\omega+1$ and $b=\omega$, one full block of type $\omega$ is followed by 
 
 ## In Mathlib
 
-- [The remainder is strictly less than the nonzero divisor](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/SetTheory/Ordinal/Arithmetic.lean#L735 "Ordinal.mod_lt").
+- [The remainder is strictly less than the nonzero divisor](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/SetTheory/Ordinal/Arithmetic.lean#L731 "Ordinal.mod_lt").

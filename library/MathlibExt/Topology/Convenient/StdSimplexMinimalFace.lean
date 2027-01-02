@@ -113,15 +113,7 @@ theorem exists_support_face_mono (p : StdSimplex ℝ (Fin (n + 1))) :
     have h2 : e (σ b) = f b := hσ b
     have heq : f a = f b := by rw [← h1, ← h2, hab]
     exact hf heq
-  have hσ_surj : Function.Surjective σ := by
-    intro j
-    have hj : e j ∈ s := by
-      have hrange : e j ∈ Set.range (⇑e) := ⟨j, rfl⟩
-      rw [he_range] at hrange
-      exact Finset.mem_coe.mp hrange
-    rw [hs_def] at hj
-    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp hj
-    exact ⟨i, e.injective (by rw [hσ i, hi])⟩
+  have hσ_surj : Function.Surjective σ := Finite.injective_iff_surjective.mp hσ_inj
   set φ : SimplexCategory.mk k ⟶ SimplexCategory.mk n :=
     SimplexCategory.Hom.mk e.toOrderHom with hφ
   have hφ_inj : Function.Injective ⇑φ.toOrderHom := by
@@ -162,112 +154,25 @@ theorem supportFace_eq
     (hq₂ : ∀ i, 0 < q₂.weights i)
     (hmap₂ : Convexity.StdSimplex.map (fun i => φ₂.toOrderHom i) q₂ = p) :
     ∃ hkk : k₁ = k₂, ∀ i, φ₁.toOrderHom i = φ₂.toOrderHom (hkk ▸ i) := by
-  classical
   have hφ₁inj : Function.Injective (fun i => φ₁.toOrderHom i) :=
     SimplexCategory.mono_iff_injective.mp hmono₁
   have hφ₂inj : Function.Injective (fun i => φ₂.toOrderHom i) :=
     SimplexCategory.mono_iff_injective.mp hmono₂
-  have hkk : k₁ = k₂ := by
+  have hrange : Set.range φ₁.toOrderHom = Set.range φ₂.toOrderHom := by
     have hr₁ : Set.range (fun i => φ₁.toOrderHom i) = {i | p.weights i ≠ 0} :=
       Convexity.StdSimplex.range_eq_support_of_strictly_positive hφ₁inj hq₁ hmap₁
     have hr₂ : Set.range (fun i => φ₂.toOrderHom i) = {i | p.weights i ≠ 0} :=
       Convexity.StdSimplex.range_eq_support_of_strictly_positive hφ₂inj hq₂ hmap₂
-    have himg₁ : Finset.image (fun i => φ₁.toOrderHom i) Finset.univ =
-        p.weights.support := by
-      ext y
-      simp only [Finset.mem_image, Finset.mem_univ, true_and,
-        Finsupp.mem_support_iff]
-      constructor
-      · rintro ⟨i, rfl⟩
-        have : φ₁.toOrderHom i ∈ Set.range (fun i => φ₁.toOrderHom i) := ⟨i, rfl⟩
-        rw [hr₁] at this
-        simpa using this
-      · intro hy
-        have : y ∈ Set.range (fun i => φ₁.toOrderHom i) := by
-          rw [hr₁]
-          simpa using hy
-        obtain ⟨i, hi⟩ := this
-        exact ⟨i, hi⟩
-    have himg₂ : Finset.image (fun i => φ₂.toOrderHom i) Finset.univ =
-        p.weights.support := by
-      ext y
-      simp only [Finset.mem_image, Finset.mem_univ, true_and,
-        Finsupp.mem_support_iff]
-      constructor
-      · rintro ⟨i, rfl⟩
-        have : φ₂.toOrderHom i ∈ Set.range (fun i => φ₂.toOrderHom i) := ⟨i, rfl⟩
-        rw [hr₂] at this
-        simpa using this
-      · intro hy
-        have : y ∈ Set.range (fun i => φ₂.toOrderHom i) := by
-          rw [hr₂]
-          simpa using hy
-        obtain ⟨i, hi⟩ := this
-        exact ⟨i, hi⟩
-    have hc₁ : (Finset.image (fun i => φ₁.toOrderHom i) Finset.univ).card = k₁ + 1 := by
-      rw [Finset.card_image_of_injective _ (fun a b hab => hφ₁inj hab)]
-      simp
-    have hc₂ : (Finset.image (fun i => φ₂.toOrderHom i) Finset.univ).card = k₂ + 1 := by
-      rw [Finset.card_image_of_injective _ (fun a b hab => hφ₂inj hab)]
-      simp
-    rw [himg₁] at hc₁
-    rw [himg₂] at hc₂
-    omega
+    exact hr₁.trans hr₂.symm
+  have hkk : k₁ = k₂ := by
+    have hcard := congrArg Set.ncard hrange
+    rw [Set.ncard_range_of_injective hφ₁inj, Set.ncard_range_of_injective hφ₂inj,
+      Nat.card_fin, Nat.card_fin] at hcard
+    exact Nat.succ.inj hcard
   subst hkk
-  -- Both underlying maps are strictly monotone enumerations of the same support
-  -- finset, so `orderEmbOfFin_unique` identifies both with the canonical
-  -- enumeration, forcing pointwise equality.
-  have hmono₁' : Monotone (fun i => φ₁.toOrderHom i) := φ₁.toOrderHom.monotone
-  have hmono₂' : Monotone (fun i => φ₂.toOrderHom i) := φ₂.toOrderHom.monotone
-  have hstrict₁ : StrictMono (fun i => φ₁.toOrderHom i) :=
-    hmono₁'.strictMono_of_injective hφ₁inj
-  have hstrict₂ : StrictMono (fun i => φ₂.toOrderHom i) :=
-    hmono₂'.strictMono_of_injective hφ₂inj
-  have hmem₁ : ∀ x, (fun i => φ₁.toOrderHom i) x ∈ p.weights.support := by
-    intro x
-    have hr : Set.range (fun i => φ₁.toOrderHom i) = {i | p.weights i ≠ 0} :=
-      Convexity.StdSimplex.range_eq_support_of_strictly_positive hφ₁inj hq₁ hmap₁
-    have hmem : φ₁.toOrderHom x ∈ Set.range (fun i => φ₁.toOrderHom i) := ⟨x, rfl⟩
-    rw [hr, Set.mem_ofPred_eq, ← Finsupp.mem_support_iff] at hmem
-    exact hmem
-  have hcard : (p.weights.support).card = k₁ + 1 := by
-    have himg : Finset.image (fun i => φ₁.toOrderHom i) Finset.univ =
-        p.weights.support := by
-      ext y
-      simp only [Finset.mem_image, Finset.mem_univ, true_and,
-        Finsupp.mem_support_iff]
-      constructor
-      · rintro ⟨i, rfl⟩
-        have : φ₁.toOrderHom i ∈ Set.range (fun i => φ₁.toOrderHom i) := ⟨i, rfl⟩
-        have hr : Set.range (fun i => φ₁.toOrderHom i) = {i | p.weights i ≠ 0} :=
-          Convexity.StdSimplex.range_eq_support_of_strictly_positive hφ₁inj hq₁ hmap₁
-        rw [hr] at this
-        simpa using this
-      · intro hy
-        have : y ∈ Set.range (fun i => φ₁.toOrderHom i) := by
-          rw [Convexity.StdSimplex.range_eq_support_of_strictly_positive hφ₁inj hq₁ hmap₁]
-          simpa using hy
-        obtain ⟨i, hi⟩ := this
-        exact ⟨i, hi⟩
-    have hc : (Finset.image (fun i => φ₁.toOrderHom i) Finset.univ).card = k₁ + 1 := by
-      rw [Finset.card_image_of_injective _ (fun a b hab => hφ₁inj hab)]
-      simp
-    rw [himg] at hc
-    exact hc
-  have e1 : (fun i => φ₁.toOrderHom i) =
-      fun i => (p.weights.support).orderEmbOfFin hcard i :=
-    Finset.orderEmbOfFin_unique hcard hmem₁ hstrict₁
-  have hmem₂ : ∀ x, (fun i => φ₂.toOrderHom i) x ∈ p.weights.support := by
-    intro x
-    have hr : Set.range (fun i => φ₂.toOrderHom i) = {i | p.weights i ≠ 0} :=
-      Convexity.StdSimplex.range_eq_support_of_strictly_positive hφ₂inj hq₂ hmap₂
-    have hmem : φ₂.toOrderHom x ∈ Set.range (fun i => φ₂.toOrderHom i) := ⟨x, rfl⟩
-    rw [hr, Set.mem_ofPred_eq, ← Finsupp.mem_support_iff] at hmem
-    exact hmem
-  have e2 : (fun i => φ₂.toOrderHom i) =
-      fun i => (p.weights.support).orderEmbOfFin hcard i :=
-    Finset.orderEmbOfFin_unique hcard hmem₂ hstrict₂
-  exact ⟨rfl, fun i => by rw [congrFun e1 i, congrFun e2 _]⟩
+  have hstrict₁ := φ₁.toOrderHom.monotone.strictMono_of_injective hφ₁inj
+  have hstrict₂ := φ₂.toOrderHom.monotone.strictMono_of_injective hφ₂inj
+  exact ⟨rfl, congrFun (hstrict₁.eq_of_range_eq hstrict₂ hrange)⟩
 
 /-- New-carrier mono face with strictly positive image is an isomorphism.
 

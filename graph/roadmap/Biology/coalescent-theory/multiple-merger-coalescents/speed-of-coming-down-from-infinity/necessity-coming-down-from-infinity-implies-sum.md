@@ -12,6 +12,52 @@ $$\sum_{b=2}^{\infty}\gamma_b^{-1}<\infty.$$
 Equivalently, divergence of that sum implies that the coalescent has
 infinitely many blocks at every positive time almost surely.
 
+## Proof sketch
+
+First suppose the nonzero measure is supported on $[0,1/2]$. A chain
+started above $2^l$ for an integer $l\ge1$ first enters $\{1,\ldots,2^l\}$ in its upper half
+$\{2^{l-1}+1,\ldots,2^l\}$ with probability at least $1/2$.
+To see this, at a pre-jump count $b>2^l$, pair a lower-half landing
+$i+1$, $0\le i<2^{l-1}$, with the upper-half landing $i'+1$, where
+$i'=2^l-1-i$. Their rate integrands are
+$\binom bi x^{b-i-2}(1-x)^i$ and
+$\binom b{i'}x^{b-i'-2}(1-x)^{i'}$, respectively. The second is at least
+the first: $\binom bi\le\binom b{i'}$ and
+$((1-x)/x)^{i'-i}\ge1$ for $0<x\le1/2$, with the inequality at zero
+read by continuity. Integrate, sum the pairs, and condition on the count
+just before first entrance. A chain started in that upper half visits it
+with probability one.
+
+For a restriction started at $n=2^m$, let $D_l$ denote the event that
+some visited count lies in $\{2^{l-1}+1,\ldots,2^l\}$. Let $L_n(j)$
+be the smallest visited count at least $j$, for $2\le j\le n$.
+The absorption-time drift identity gives
+$\mathbb E T_n=\sum_{j=2}^n\mathbb E[\gamma_{L_n(j)}^{-1}]$.
+On $D_{l+1}$, $L_n(j)\le2^{l+1}$ for
+$2^{l-1}<j\le2^l$. Hence, for $m\ge2$,
+
+$$\mathbb E T_{2^m}\ge\frac18\sum_{l=1}^{m-1}
+ \frac{2^{l+1}}{\gamma_{2^{l+1}}}.$$
+
+For a nondecreasing positive $\gamma$, divergence of
+$\sum_b\gamma_b^{-1}$ implies divergence of the displayed dyadic sum:
+$\sum_{j=2^r}^{2^{r+1}-1}\gamma_j^{-1}\le2^r/\gamma_{2^r}$.
+Thus $\mathbb E T_\infty=\infty$, and the entrance/absorption dichotomy
+shows that this truncated-measure coalescent stays infinite.
+
+For general $\Lambda$, put $\mu=\Lambda|_{[0,1/2]}$ and
+$\nu=\Lambda|_{(1/2,1]}$. Nonnegative merger rates give
+$\gamma_b^\mu\le\gamma_b^\Lambda$. If $\mu\ne0$, a divergent inverse-drift
+sum for $\Lambda$ is therefore divergent for $\mu$, so the preceding
+argument applies. If $\mu=0$, its coalescent simply never merges; no real
+reciprocal $1/0$ is used to infer divergence.
+The additional Poisson events from $\nu$ have finite rate
+$c=\int_{(1/2,1]}x^{-2}\Lambda(dx)\le4\Lambda([0,1])$.
+For any fixed $t>0$, with probability $e^{-ct}>0$ there is no such event
+before $t$, and the full coalescent still has infinitely many blocks at $t$.
+Its dichotomy, using $\Lambda(\{1\})=0$, implies that it stays infinite
+almost surely. This proves the contrapositive.
+
 ## Depends on
 
 - [Block-count drift](../block-count-drift-of-coalescents/block-drift.md)

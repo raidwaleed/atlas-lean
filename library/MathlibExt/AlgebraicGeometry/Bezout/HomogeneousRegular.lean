@@ -78,7 +78,7 @@ private theorem mem_of_mul_mem_of_constantCoeff_ne_zero {σ K : Type*} [Field K]
     simp [hcoeff, hb]
   have hcomp : homogeneousComponent n (p - r) = homogeneousComponent n p := by
     ext b
-    simp only [coeff_homogeneousComponent, coeff_sub, hcoeff]
+    simp only [coeff_homogeneousComponent, AddMonoidAlgebra.coeff_sub, hcoeff]
     split_ifs with h1 h2 <;> simp_all
   have h2 : u * (p - r) ∈ J := by
     rw [mul_sub]

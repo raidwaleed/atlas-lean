@@ -305,6 +305,14 @@ public theorem wellPosed_iff_and_estimates
       exact Subtype.ext (inner_self_eq_zero.mp h1.symm)
   · rintro ⟨⟨α, hα, ha⟩, hnd, ⟨β, hβ, hb⟩⟩ f g
     obtain ⟨u, p, hs, -, -⟩ := exists_solution_estimates a b hα hβ ha hnd hb f g
-    exact ⟨(u, p), hs, fun z hz => eq_of_isSolution hα hβ ha hb hz hs⟩
+    refine ⟨(u, p), hs, fun z hz => eq_of_isSolution (fun x hx => ?_) (fun x hx => ?_) hz hs⟩
+    · by_contra hne
+      have h := ha x
+      rw [hx, ContinuousLinearMap.opNorm_zero] at h
+      exact (not_lt_of_ge h) (mul_pos hα (norm_pos_iff.mpr hne))
+    · by_contra hne
+      have h := hb x
+      rw [hx, ContinuousLinearMap.opNorm_zero] at h
+      exact (not_lt_of_ge h) (mul_pos hβ (norm_pos_iff.mpr hne))
 
 end MathlibExt.Analysis.InnerProductSpace.BabuskaBrezzi

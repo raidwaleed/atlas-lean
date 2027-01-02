@@ -19,7 +19,7 @@ Sources:
 
 ## In Mathlib
 
-- [Central elements as a multiplication-closed subset without an identity requirement](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Subsemigroup/Center.lean#L43 "Subsemigroup.center")
-- [The underlying set of central elements](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Center.lean#L119 "Set.center")
-- [An absorbing zero is central](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Center.lean#L25 "Set.zero_mem_center")
-- [The centre of the unit group and the units of the centre in a group with zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Center.lean#L24 "Subgroup.centerUnitsEquivUnitsCenter")
+- [Central elements as a multiplication-closed subset without an identity requirement](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/Subsemigroup/Center.lean#L43 "Subsemigroup.center")
+- [The underlying set of central elements](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Group/Center.lean#L124 "Set.center")
+- [An absorbing zero is central](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Center.lean#L28 "Set.zero_mem_center")
+- [The centre of the unit group and the units of the centre in a group with zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Center.lean#L24 "Subgroup.centerUnitsEquivUnitsCenter")

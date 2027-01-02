@@ -47,92 +47,32 @@ private lemma binary_sign_sum {n : ℕ} (x y : Fin n → ZMod 2) :
   | succ n ih =>
       rw [Fin.sum_univ_succ, sign_add, Fin.prod_univ_succ, ih]
 
-private lemma weight_eq_sum_val {n : ℕ} (x : Fin n → ZMod 2) :
-    hammingNorm x = ∑ i, (x i).val := by
-  rw [hammingNorm, Finset.card_filter]
-  apply Finset.sum_congr rfl
-  intro i hi
-  generalize hxi : x i = a
-  fin_cases a
-  all_goals rfl
-
-private lemma prod_weight_factor {n : ℕ} (x : Fin n → ZMod 2) :
-    ∏ i, (if x i = 0 then (1 + Polynomial.X : Polynomial ℤ)
-      else (1 - Polynomial.X : Polynomial ℤ)) =
-      (1 + Polynomial.X : Polynomial ℤ) ^ (n - hammingNorm x) *
-        (1 - Polynomial.X : Polynomial ℤ) ^ hammingNorm x := by
-  rw [Finset.prod_ite]
-  simp only [Finset.prod_const]
-  have hcard := Finset.card_filter_add_card_filter_not
-    (s := (Finset.univ : Finset (Fin n))) (p := fun i => x i = 0)
-  have hne : (Finset.univ.filter fun a : Fin n => ¬x a = 0).card = hammingNorm x := rfl
-  rw [hne] at hcard ⊢
-  simpa only [Finset.card_univ, Fintype.card_fin] using hcard
-    |> Nat.eq_sub_of_add_eq |> congrArg (fun e =>
-      (1 + Polynomial.X : Polynomial ℤ) ^ e *
-        (1 - Polynomial.X : Polynomial ℤ) ^ hammingNorm x)
-
-private lemma local_factor_zero :
-    ∑ b : ZMod 2, (Polynomial.X : Polynomial ℤ) ^ b.val *
-      Polynomial.C (sign (0 * b)) = (1 + Polynomial.X : Polynomial ℤ) := by
-  rw [show (Finset.univ : Finset (ZMod 2)) = {0, 1} by decide]
-  simp only [Finset.sum_insert, Finset.mem_singleton, zero_ne_one,
-    not_false_eq_true, Finset.sum_singleton]
-  norm_num [sign, ZMod.val_zero, ZMod.val_one]
-
-private lemma local_factor_one :
-    ∑ b : ZMod 2, (Polynomial.X : Polynomial ℤ) ^ b.val *
-      Polynomial.C (sign (1 * b)) = (1 - Polynomial.X : Polynomial ℤ) := by
-  rw [show (Finset.univ : Finset (ZMod 2)) = {0, 1} by decide]
-  simp only [Finset.sum_insert, Finset.mem_singleton, zero_ne_one,
-    not_false_eq_true, Finset.sum_singleton]
-  norm_num [sign, ZMod.val_zero, ZMod.val_one]
-  rw [sub_eq_add_neg]
+private lemma prod_weight_factor {n : ℕ} (x : Fin n → ZMod 2) (a b : Polynomial ℤ) :
+    (∏ i, if x i = 0 then a else b) = a ^ (n - hammingNorm x) * b ^ hammingNorm x := by
+  have h := card_filter_add_card_filter_not (s := univ) (p := fun i => x i = 0)
+  rw [card_univ, Fintype.card_fin] at h
+  rw [prod_ite, prod_const, prod_const, Nat.eq_sub_of_add_eq h]
+  rfl
 
 private lemma local_factor (a : ZMod 2) :
-    ∑ b : ZMod 2, (Polynomial.X : Polynomial ℤ) ^ b.val *
-      Polynomial.C (sign (a * b)) =
-      if a = 0 then (1 + Polynomial.X : Polynomial ℤ) else 1 - Polynomial.X := by
-  rcases eq_or_ne a 0 with rfl | ha
-  · exact local_factor_zero
-  · have hva : a.val = 1 := by
-      have hv := ZMod.val_lt a
-      have hn : a.val ≠ 0 := by
-        intro h
-        exact ha ((ZMod.val_eq_zero a).mp h)
-      omega
-    have ha1 : a = 1 := by
-      apply ZMod.val_injective 2
-      rw [hva, ZMod.val_one]
-    rw [ha1]
-    exact local_factor_one
+    ∑ b : ZMod 2, (if b = 0 then 1 else (Polynomial.X : Polynomial ℤ)) *
+      Polynomial.C (sign (b * a)) =
+      if a = 0 then 1 + Polynomial.X else 1 - Polynomial.X := by
+  rw [show (univ : Finset (ZMod 2)) = {0, 1} by decide]
+  by_cases ha : a = 0 <;> simp [sign, ha, sub_eq_add_neg]
 
 private lemma fourier_factor {n : ℕ} (x : Fin n → ZMod 2) :
     ∑ y : Fin n → ZMod 2,
       Polynomial.X ^ hammingNorm y *
-        Polynomial.C (sign (∑ i, x i * y i)) =
+        Polynomial.C (sign (∑ i, y i * x i)) =
       (1 + Polynomial.X : Polynomial ℤ) ^ (n - hammingNorm x) *
         (1 - Polynomial.X : Polynomial ℤ) ^ hammingNorm x := by
   rw [← prod_weight_factor x]
-  calc
-    ∑ y : Fin n → ZMod 2,
-        Polynomial.X ^ hammingNorm y *
-          Polynomial.C (sign (∑ i, x i * y i)) =
-        ∑ y : Fin n → ZMod 2,
-          ∏ i, (Polynomial.X ^ (y i).val * Polynomial.C (sign (x i * y i))) := by
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [binary_sign_sum, weight_eq_sum_val, Finset.prod_mul_distrib,
-        ← map_prod Polynomial.C, ← Finset.prod_pow_eq_pow_sum]
-    _ = ∏ i, ∑ a : ZMod 2,
-        (Polynomial.X ^ a.val * Polynomial.C (sign (x i * a))) := by
-      exact (Fintype.prod_sum (fun i a =>
-        Polynomial.X ^ a.val * Polynomial.C (sign (x i * a)))).symm
-    _ = ∏ i, if x i = 0 then (1 + Polynomial.X : Polynomial ℤ)
-        else (1 - Polynomial.X : Polynomial ℤ) := by
-      apply Finset.prod_congr rfl
-      intro i hi
-      exact local_factor (x i)
+  simp_rw [← local_factor]
+  rw [Finset.prod_univ_sum, Fintype.piFinset_univ]
+  apply sum_congr rfl
+  intro y _
+  rw [prod_mul_distrib, prod_weight_factor, one_pow, one_mul, binary_sign_sum, map_prod]
 
 private lemma orthogonality {n : ℕ} (C : Finset (Fin n → ZMod 2))
     (hadd : ∀ x ∈ C, ∀ y ∈ C, x + y ∈ C)
@@ -144,42 +84,15 @@ private lemma orthogonality {n : ℕ} (C : Finset (Fin n → ZMod 2))
     simp [sign]
   · push Not at hx
     obtain ⟨z, hzC, hz⟩ := hx
-    have htrans : (C.image fun y => z + y) = C := by
-      apply Finset.Subset.antisymm
-      · intro w hw
-        rw [Finset.mem_image] at hw
-        obtain ⟨y, hyC, rfl⟩ := hw
-        exact hadd z hzC y hyC
-      · intro w hw
-        rw [Finset.mem_image]
-        refine ⟨z + w, hadd z hzC w hw, ?_⟩
-        ext i
-        change z i + (z i + w i) = w i
-        rw [← add_assoc, CharTwo.add_self_eq_zero, zero_add]
-    have heq : ∑ y ∈ C, sign (∑ i, x i * y i) =
-        sign (∑ i, x i * z i) * ∑ y ∈ C, sign (∑ i, x i * y i) := by
-      calc
-        ∑ y ∈ C, sign (∑ i, x i * y i) =
-            ∑ y ∈ C.image fun y => z + y, sign (∑ i, x i * y i) := by rw [htrans]
-        _ = ∑ y ∈ C, sign (∑ i, x i * (z + y) i) := by
-          rw [Finset.sum_image]
-          intro a ha b hb hab
-          funext i
-          have := congrFun hab i
-          simpa using congrArg (fun t : ZMod 2 => z i + t) this
-        _ = sign (∑ i, x i * z i) * ∑ y ∈ C, sign (∑ i, x i * y i) := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro y hy
-          rw [← sign_add]
-          congr 1
-          simp [mul_add, Finset.sum_add_distrib]
-    have hsign : sign (∑ i, x i * z i) = -1 := by
-      generalize hs : (∑ i, x i * z i) = a at hz ⊢
-      fin_cases a
-      · contradiction
-      · rfl
-    rw [hsign, neg_one_mul] at heq
+    have hinv (y : Fin n → ZMod 2) (_ : y ∈ C) : z + (z + y) = y := by
+      ext i
+      simp [← add_assoc, CharTwo.add_self_eq_zero]
+    have hneg : -(∑ y ∈ C, sign (∑ i, x i * y i)) = ∑ y ∈ C, sign (∑ i, x i * y i) := by
+      rw [← sum_neg_distrib]
+      refine sum_nbij' (z + ·) (z + ·) (hadd z hzC) (hadd z hzC) hinv hinv ?_
+      intro y _
+      have hsign : sign (∑ i, x i * z i) = -1 := ite_eq_right hz
+      simp only [Pi.add_apply, mul_add, sum_add_distrib, sign_add, hsign, neg_one_mul]
     omega
 
 /-- **MacWilliams identity** for binary linear codes. Let `C ⊆ (ZMod 2)ⁿ` be closed under addition
@@ -192,52 +105,9 @@ theorem macWilliams_identity_zmod_two {n : ℕ} (C D : Finset (Fin n → ZMod 2)
     Polynomial.C (#C : ℤ) * ∑ x ∈ D, (Polynomial.X : Polynomial ℤ) ^ hammingNorm x =
       ∑ x ∈ C, (1 + (Polynomial.X : Polynomial ℤ)) ^ (n - hammingNorm x) *
         (1 - (Polynomial.X : Polynomial ℤ)) ^ hammingNorm x := by
-  rw [Finset.mul_sum]
-  calc
-    ∑ x ∈ D, Polynomial.C (C.card : ℤ) *
-        Polynomial.X ^ (Finset.univ.filter fun i : Fin n => x i ≠ 0).card =
-        ∑ x : Fin n → ZMod 2,
-          if x ∈ D then Polynomial.C (C.card : ℤ) *
-            Polynomial.X ^ (Finset.univ.filter fun i : Fin n => x i ≠ 0).card
-          else 0 := by
-      rw [← Finset.sum_filter]
-      apply Finset.sum_congr
-      · ext x
-        simp
-      · intro x hx
-        simp
-    _ = ∑ x : Fin n → ZMod 2,
-        Polynomial.X ^ (Finset.univ.filter fun i : Fin n => x i ≠ 0).card *
-          Polynomial.C (∑ y ∈ C, sign (∑ i, x i * y i)) := by
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [orthogonality C hadd x]
-      by_cases h : x ∈ D
-      · rw [ite_eq_left h, ite_eq_left ((hdual x).mp h), map_natCast, mul_comm]
-      · rw [ite_eq_right h, ite_eq_right (fun hd => h ((hdual x).mpr hd))]
-        simp
-    _ = ∑ x : Fin n → ZMod 2, ∑ y ∈ C,
-        Polynomial.X ^ (Finset.univ.filter fun i : Fin n => x i ≠ 0).card *
-          Polynomial.C (sign (∑ i, x i * y i)) := by
-      apply Finset.sum_congr rfl
-      intro x hx
-      rw [map_sum, Finset.mul_sum]
-    _ = ∑ y ∈ C, ∑ x : Fin n → ZMod 2,
-        Polynomial.X ^ (Finset.univ.filter fun i : Fin n => x i ≠ 0).card *
-          Polynomial.C (sign (∑ i, x i * y i)) := by
-      rw [Finset.sum_comm]
-    _ = ∑ y ∈ C,
-        (1 + Polynomial.X : Polynomial ℤ) ^
-            (n - (Finset.univ.filter fun i : Fin n => y i ≠ 0).card) *
-          (1 - Polynomial.X : Polynomial ℤ) ^
-            (Finset.univ.filter fun i : Fin n => y i ≠ 0).card := by
-      apply Finset.sum_congr rfl
-      intro y hy
-      rw [show (∑ x : Fin n → ZMod 2,
-          Polynomial.X ^ (Finset.univ.filter fun i : Fin n => x i ≠ 0).card *
-            Polynomial.C (sign (∑ i, x i * y i))) =
-          (1 + Polynomial.X : Polynomial ℤ) ^
-              (n - (Finset.univ.filter fun i : Fin n => y i ≠ 0).card) *
-            (1 - Polynomial.X : Polynomial ℤ) ^
-              (Finset.univ.filter fun i : Fin n => y i ≠ 0).card by
-        simpa only [hammingNorm, mul_comm] using fourier_factor y]
+  simp_rw [← fourier_factor]
+  rw [sum_comm, mul_comm, sum_mul, ← sum_ite_mem_eq D]
+  apply sum_congr rfl
+  intro x _
+  rw [← mul_sum, ← map_sum, orthogonality C hadd x]
+  by_cases h : x ∈ D <;> simp [← hdual x, h]

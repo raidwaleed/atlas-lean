@@ -27,6 +27,13 @@ among these finitely supported distributions is strictly below $r/4$.
 The maximizing propensities are zero and $1-r/m$, and this two-point support is
 necessary for equality.
 
+The propensity can follow any distribution on $[0,1]$, not only the finitely supported ones of
+the formal statement. Under the same hypotheses, allowing all Borel probability laws on $[0,1]$
+leaves the largest second moment and the condition for equality unchanged (not formalised here).
+Put $q=1-r/m$ and integrate $(x(1-x))^2\le 2(1-q)q^2x+(1-4q+3q^2)x^2$, where $x$ has mean $m$ and
+$x^2$ has mean $m-r$. The right side minus the left side is $x(x-q)^2(2-2q-x)$, which on $[0,1]$
+is positive except at zero and $q$.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, treats finite product sampling. The sharp bound
 for repeated conditional disagreement at fixed prevalence is proved here. -/

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.VanDerWaerdenConjecture.Internal.Reducible
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 /-!
 # Van der Waerden's conjecture: imprimitive Galois groups
@@ -169,6 +170,15 @@ private theorem factor_map {p : ℤ[X]} (s : Set (R p)) (σ : G) :
     rw [Polynomial.map_sub, map_X, map_C, MulAction.toPerm_apply, restrictPerm_val]
     rfl
 
+/-- Two monic polynomials `f` and `h` over `K` of the same degree are equal if they agree at every
+`v i` with `i ∈ s`, where `v` is injective on `s` and `s` has at least `f.natDegree` elements. -/
+private theorem monic_eq_of_eval_eq {ι : Type*} {f h : K[X]} (hf : f.Monic) (hh : h.Monic)
+    (hd : f.natDegree = h.natDegree) {s : Finset ι} {v : ι → K} (hv : Set.InjOn v s)
+    (hs : f.natDegree ≤ s.card) (he : ∀ i ∈ s, f.eval (v i) = h.eval (v i)) : f = h :=
+  eq_of_degree_le_of_eval_index_eq s hv (degree_le_of_natDegree_le hs)
+    (by rw [degree_eq_natDegree hf.ne_zero, degree_eq_natDegree hh.ne_zero, hd])
+    (hf.leadingCoeff.trans hh.leadingCoeff.symm) he
+
 private theorem family_of_imprimitive {n H : ℕ} {p : ℤ[X]} (hp : p ∈ exceptional n H)
     (hi : imprimitive p) : ∃ a b : ℕ, 2 ≤ a ∧ 2 ≤ b ∧ a * b = n ∧
       ∃ g : Fin a → K[X], family b p g := by
@@ -178,23 +188,18 @@ private theorem family_of_imprimitive {n H : ℕ} {p : ℤ[X]} (hp : p ∈ excep
   have hb : 1 < B.ncard := by
     by_contra! h
     exact hnt (.inl (Set.ncard_le_one_iff_subsingleton.mp h))
-  have hne : B.Nonempty := by
-    by_contra h
-    rw [Set.not_nonempty_iff_eq_empty.mp h, Set.ncard_empty] at hb
-    omega
+  have hne : B.Nonempty := Set.nonempty_of_ncard_ne_zero (by omega)
   let O := orbit (imageGroup p) B
   have he : O.ncard * B.ncard = n := by
     rw [mul_comm, hB.ncard_block_mul_ncard_orbit_eq hne, Nat.card_eq_fintype_card, root_card hp]
   have ha : 1 < O.ncard := by
     have hb' : B.ncard < n := by
-      have hlt := Set.ncard_lt_ncard (Set.ssubset_univ_iff.mpr
-        (show B ≠ Set.univ from fun h ↦ hnt (.inr h)))
-      rwa [Set.ncard_univ, Nat.card_eq_fintype_card, root_card hp] at hlt
+      rw [← root_card hp, ← Nat.card_eq_fintype_card]
+      exact Set.ncard_lt_card fun h ↦ hnt (.inr h)
     by_contra! h
     have hh := Nat.mul_le_mul_right B.ncard h
     omega
-  let e : Fin O.ncard ≃ ↥O := (Fintype.equivFinOfCardEq
-    (show Fintype.card ↥O = O.ncard from (Nat.card_eq_fintype_card.symm))).symm
+  let e : Fin O.ncard ≃ ↥O := (Finite.equivFin ↥O).symm
   let g (i : Fin O.ncard) := factor (e i).val
   have hm : ∀ i, (g i).Monic := fun _ ↦ factor_monic _
   have hd : ∀ i, (g i).natDegree = B.ncard := by
@@ -204,15 +209,13 @@ private theorem family_of_imprimitive {n H : ℕ} {p : ℤ[X]} (hp : p ∈ excep
   refine ⟨O.ncard, B.ncard, ha, hb, he, g, ?_, hm, hd, ?_, ?_, ?_⟩
   · intro i j hij
     exact e.injective (Subtype.ext (factor_injective hij))
-  · have hmp := monic_prod_of_monic Finset.univ g (fun i _ ↦ hm i)
-    have hdp : (∏ i, g i).degree = ↑n := by
-      rw [degree_eq_natDegree hmp.ne_zero, natDegree_prod_of_monic (h := fun i _ ↦ hm i)]
+  · have hdp : (∏ i, g i).natDegree = n := by
+      rw [natDegree_prod_of_monic (h := fun i _ ↦ hm i)]
       simp [hd, he]
-    refine Polynomial.eq_of_degree_le_of_eval_index_eq (Finset.univ : Finset (R p))
-      (v := fun x : R p ↦ (x : K)) Subtype.val_injective.injOn ?_ ?_ ?_ ?_
+    refine monic_eq_of_eval_eq (monic_prod_of_monic _ g fun i _ ↦ hm i) (hp.1.1.map _) ?_
+      (s := Finset.univ) (v := fun x : R p ↦ (x : K)) Subtype.val_injective.injOn ?_ ?_
+    · rw [hdp, hp.1.1.natDegree_map, natDegree_eq_of_degree_eq_some hp.1.2.1]
     · rw [hdp, Finset.card_univ, root_card hp]
-    · rw [hdp, hp.1.1.degree_map, hp.1.2.1]
-    · rw [hmp.leadingCoeff, (hp.1.1.map _).leadingCoeff]
     · intro x _
       obtain ⟨y, hy⟩ := hne
       obtain ⟨s, hs⟩ := exists_smul_eq (imageGroup p) y x
@@ -252,17 +255,14 @@ private lemma separated (k l : ℕ) (x : K) (hk : ‖((2 * k : ℕ) : K) - x‖ 
     (hl : ‖((2 * l : ℕ) : K) - x‖ < 1) : k = l := by
   have ht := norm_sub_le_norm_sub_add_norm_sub ((2 * k : ℕ) : K) x ((2 * l : ℕ) : K)
   rw [norm_sub_rev x _] at ht
-  have hu : ‖((2 * k : ℕ) : K) - ((2 * l : ℕ) : K)‖ < 2 := by linarith
-  rw [← norm_emb, map_sub, map_natCast, map_natCast, ← Complex.ofReal_natCast,
-    ← Complex.ofReal_natCast (2 * l), ← Complex.ofReal_sub, Complex.norm_real, Real.norm_eq_abs,
-    abs_lt] at hu
-  push_cast at hu
-  rcases lt_trichotomy k l with h | h | h
-  · have : (k : ℝ) + 1 ≤ l := by exact_mod_cast h
+  have hu : ‖emb ((2 * k : ℤ) - (2 * l : ℤ) : ℤ)‖ < 2 := by
+    rw [norm_emb]
+    push_cast at ht hk hl ⊢
     linarith
-  · exact h
-  · have : (l : ℝ) + 1 ≤ k := by exact_mod_cast h
-    linarith
+  rw [map_intCast, Complex.norm_intCast] at hu
+  have hu' : |(2 * k : ℤ) - 2 * l| < 2 := by exact_mod_cast hu
+  rw [abs_lt] at hu'
+  omega
 
 private lemma exists_good (hg : family b p g) : ∃ t < 2 * width a b, good g t := by
   classical
@@ -273,15 +273,11 @@ private lemma exists_good (hg : family b p g) : ∃ t < 2 * width a b, good g t 
     valAt g (2 * k) ij.1 = valAt g (2 * k) ij.2
   have hA : ∀ i, (A i).card ≤ b := by
     intro i
-    refine Finset.card_biUnion_le.trans ?_
-    calc
-      _ ≤ ∑ _x ∈ (g i).roots.toFinset, 1 := by
-        refine Finset.sum_le_sum fun x _ ↦ Finset.card_le_one.mpr ?_
-        intro k hk l hl
-        exact separated k l x (Finset.mem_filter.mp hk).2 (Finset.mem_filter.mp hl).2
-      _ ≤ b := by
-        rw [Finset.sum_const, smul_eq_mul, mul_one, ← hg.2.2.1 i]
-        exact (Multiset.toFinset_card_le _).trans (card_roots' _)
+    refine (Finset.card_biUnion_le_card_mul _ _ 1 fun x _ ↦ Finset.card_le_one.mpr ?_).trans ?_
+    · intro k hk l hl
+      exact separated k l x (Finset.mem_filter.mp hk).2 (Finset.mem_filter.mp hl).2
+    · rw [mul_one, ← hg.2.2.1 i]
+      exact (Multiset.toFinset_card_le _).trans (card_roots' _)
   have hB : ∀ ij, (B ij).card ≤ b := by
     rintro ⟨i, j⟩
     by_contra! h
@@ -289,22 +285,16 @@ private lemma exists_good (hg : family b p g) : ∃ t < 2 * width a b, good g t 
     have hne := (Finset.mem_filter.mp hk).2.1
     apply hne
     apply hg.1
-    refine Polynomial.eq_of_degrees_lt_of_eval_index_eq (B (i, j))
-      (v := fun k : ℕ ↦ ((2 * k : ℕ) : K)) ?_ ?_ ?_ ?_
-    · intro k _ l _ he
-      change ((2 * k : ℕ) : K) = ((2 * l : ℕ) : K) at he
-      have he' : 2 * k = 2 * l := Nat.cast_injective (R := K) he
-      omega
-    · rw [degree_eq_natDegree (hg.2.1 i).ne_zero, hg.2.2.1]; exact_mod_cast h
-    · rw [degree_eq_natDegree (hg.2.1 j).ne_zero, hg.2.2.1]; exact_mod_cast h
-    · exact fun _ hl ↦ (Finset.mem_filter.mp hl).2.2
+    refine monic_eq_of_eval_eq (hg.2.1 i) (hg.2.1 j) ((hg.2.2.1 i).trans (hg.2.2.1 j).symm)
+      (s := B (i, j)) (v := fun k : ℕ ↦ ((2 * k : ℕ) : K)) ?_ ((hg.2.2.1 i).trans_le h.le)
+      fun _ hl ↦ (Finset.mem_filter.mp hl).2.2
+    intro k _ l _ he
+    exact Nat.eq_of_mul_eq_mul_left two_pos (Nat.cast_injective (R := K) he)
   let bad := Finset.univ.biUnion A ∪ Finset.univ.biUnion B
   have hbad : bad.card < S.card := by
-    have h₁ := (Finset.card_biUnion_le (s := Finset.univ) (t := A)).trans
-      (Finset.sum_le_sum (fun i _ ↦ hA i))
-    have h₂ := (Finset.card_biUnion_le (s := Finset.univ) (t := B)).trans
-      (Finset.sum_le_sum (fun i _ ↦ hB i))
-    refine lt_of_le_of_lt ((Finset.card_union_le _ _).trans (Nat.add_le_add h₁ h₂)) ?_
+    refine lt_of_le_of_lt ((Finset.card_union_le _ _).trans (Nat.add_le_add
+      (Finset.card_biUnion_le_card_mul _ A b fun i _ ↦ hA i)
+      (Finset.card_biUnion_le_card_mul _ B b fun i _ ↦ hB i))) ?_
     simp [S, width]
   obtain ⟨k, hk, hk'⟩ := Finset.exists_mem_notMem_of_card_lt_card hbad
   have hk1 := Finset.mem_range.mp hk
@@ -340,11 +330,9 @@ private theorem eval_move {i j : Fin a} {σ : G}
 
 private theorem norm_eval (f : K[X]) (hf : f.Monic) (s : ℕ) :
     ‖f.eval (s : K)‖ = (f.roots.map (fun x ↦ ‖(s : K) - x‖)).prod := by
-  rw [(IsAlgClosed.splits f).eval_eq_prod_roots_of_monic hf]
-  generalize f.roots = m
-  induction m using Multiset.induction_on with
-  | empty => simp
-  | cons x m ih => simp [norm_mul, ih]
+  rw [(IsAlgClosed.splits f).eval_eq_prod_roots_of_monic hf, ← normHom_apply, map_multiset_prod,
+    Multiset.map_map]
+  rfl
 
 private theorem eval_large (hg : family b p g) (ht : good g t) (i : Fin a) :
     1 ≤ ‖valAt g t i‖ := by
@@ -437,9 +425,7 @@ private lemma resolvent_int (hp : p.Monic) (hg : family b p g) (t : ℕ) :
       refine Fintype.prod_equiv τ _ _ fun i ↦ ?_
       rw [Polynomial.map_sub, map_X, map_C]
       exact congrArg (fun x : K ↦ X - C x) (eval_move (hτ i) t)
-    have he := congrArg (fun f : K[X] ↦ f.coeff j) hr
-    rw [coeff_map] at he
-    exact he
+    exact (coeff_map _ _).symm.trans (congrArg (fun f : K[X] ↦ f.coeff j) hr)
   simpa using integral_fixed hi hf
 
 private lemma M_resolvent (hg : family b p g) (ht : good g t) {q : ℤ[X]}
@@ -448,14 +434,10 @@ private lemma M_resolvent (hg : family b p g) (ht : good g t) {q : ℤ[X]}
   have h := congrArg (Polynomial.map emb) hq
   rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq, resolvent, Polynomial.map_prod] at h
   change (q.map (algebraMap ℤ ℂ)).mahlerMeasure = _
-  rw [h]
-  generalize (Finset.univ : Finset (Fin a)) = S
-  induction S using Finset.induction with
-  | empty => simp
-  | @insert i S hS ih =>
-    rw [Finset.prod_insert hS, Finset.prod_insert hS, mahlerMeasure_mul, ih,
-      Polynomial.map_sub, map_X, map_C, mahlerMeasure_X_sub_C, norm_emb,
-      max_eq_right (eval_large hg ht i)]
+  rw [h, Finset.prod, prod_mahlerMeasure_eq_mahlerMeasure_prod, Multiset.map_map]
+  refine Finset.prod_congr rfl fun i _ ↦ ?_
+  rw [Function.comp_apply, Polynomial.map_sub, map_X, map_C, mahlerMeasure_X_sub_C, norm_emb,
+    max_eq_right (eval_large hg ht i)]
 
 private lemma resolvent_in_monics (hH : 1 ≤ H) (hp : p ∈ box n H) (hg : family b p g)
     (ht : good g t) (ht' : t < 2 * width a b) {q : ℤ[X]}
@@ -551,15 +533,18 @@ private lemma prod_dist (hH : 1 ≤ H) (hp : p ∈ box n H) (hp' : p'.Monic)
         (mul_le_mul_of_nonneg_left (valAt_bound hH hp hg ht') (by unfold scale; positivity))
         (by positivity)
 
+/-- If complex conjugation maps `g i` to `g j`, then it maps `pt b t s g i` to `pt b t s g j`. -/
+private theorem conj_pt {i j : Fin a}
+    (h : (g i).map cc.toRingEquiv.toRingHom = g j) (b t s : ℕ) :
+    conj (pt b t s g i) = pt b t s g j := by
+  rw [pt, map_div₀, ← emb_cc, map_div₀, eval_move h, eval_move h, Complex.conj_ofReal]
+  rfl
+
 private lemma conjugate_pt (hg : family b p g) (hg' : family b p' g') (ht : good g t)
     (hval : valAt g t = valAt g' t) (s : ℕ) (i : Fin a) :
     ∃ j, conj (pt b t s g i) = pt b t s g j ∧ conj (pt b t s g' i) = pt b t s g' j := by
   obtain ⟨τ, h₁, h₂⟩ := move_together hg hg' ht hval cc
-  refine ⟨τ i, ?_, ?_⟩
-  · rw [pt, map_div₀, ← emb_cc, map_div₀, eval_move (h₁ i), eval_move (h₁ i),
-      Complex.conj_ofReal]; rfl
-  · rw [pt, map_div₀, ← emb_cc, map_div₀, eval_move (h₂ i), eval_move (h₂ i),
-      Complex.conj_ofReal]; rfl
+  exact ⟨τ i, conj_pt (h₁ i) b t s, conj_pt (h₂ i) b t s⟩
 
 /-- The integers from `0` to `⌊4 T⌋`. -/
 def strip (T : ℝ) := Finset.Icc (0 : ℤ) ⌊4 * T⌋
@@ -647,11 +632,8 @@ lemma packing {ι : Type} [Fintype ι] {T : ℝ} (hT : 0 ≤ T)
     (∏ j, ‖x j - y j‖) * T < 1 := by
   classical
   let d := fun j ↦ ‖x j - y j‖
-  have hd (S : Finset ι) : ∏ j ∈ S, d j ≤ 1 := by
-    have h : ∏ j ∈ S, d j ≤ ∏ _ ∈ S, (1 : ℝ) := by
-      refine Finset.prod_le_prod₀ (fun _ _ ↦ norm_nonneg _) fun j _ ↦ ?_
-      exact (norm_sub_le _ _).trans (by linarith [hx j, hy j])
-    simpa using h
+  have hd (S : Finset ι) : ∏ j ∈ S, d j ≤ 1 := Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _)
+    fun j _ ↦ (norm_sub_le _ _).trans (by linarith [hx j, hy j])
   change (∏ j, d j) * T < 1
   rw [← Finset.mul_prod_erase Finset.univ d (Finset.mem_univ i)]
   rcases cell_close hT he with h | ⟨hne, h⟩
@@ -701,15 +683,12 @@ private lemma recover (hH : 1 ≤ H) (hp : p ∈ box n H) (hp' : p'.Monic)
           (congrFun hk (⟨s, by omega⟩ : Fin (b - 1))))
   have he : g = g' := by
     funext j
-    refine Polynomial.eq_of_degree_le_of_eval_index_eq (Finset.range b)
-      (v := fun s : ℕ ↦ ((t + s : ℕ) : K)) ?_ ?_ ?_ ?_ ?_
+    refine monic_eq_of_eval_eq (hg.2.1 j) (hg'.2.1 j) ((hg.2.2.1 j).trans (hg'.2.2.1 j).symm)
+      (s := Finset.range b) (v := fun s : ℕ ↦ ((t + s : ℕ) : K)) ?_ ?_
+      fun s hs ↦ congrFun (hEq s (Finset.mem_range.mp hs)) j
     · intro k _ l _ he
       exact Nat.add_left_cancel (Nat.cast_injective (R := K) he)
-    · rw [degree_eq_natDegree (hg.2.1 j).ne_zero, hg.2.2.1, Finset.card_range]
-    · rw [degree_eq_natDegree (hg.2.1 j).ne_zero, degree_eq_natDegree (hg'.2.1 j).ne_zero,
-        hg.2.2.1, hg'.2.2.1]
-    · rw [(hg.2.1 j).leadingCoeff, (hg'.2.1 j).leadingCoeff]
-    · exact fun s hs ↦ congrFun (hEq s (Finset.mem_range.mp hs)) j
+    · rw [hg.2.2.1, Finset.card_range]
   apply Polynomial.map_injective (algebraMap ℤ K) (algebraMap ℤ K).injective_int
   rw [← hg.2.2.2.1, ← hg'.2.2.2.1, he]
 
@@ -733,9 +712,7 @@ private lemma labels_card (a b n H : ℕ) : ((labels a b n H).card : ℝ) ≤
   classical
   let S := (monics_finite a (cap a b n * H)).toFinset
   have h : (labels a b n H).card ≤ S.card * a ^ a := by
-    refine Finset.card_biUnion_le.trans ?_
-    rw [show S.card * a ^ a = ∑ _ ∈ S, a ^ a by simp]
-    refine Finset.sum_le_sum fun q hq ↦ ?_
+    refine Finset.card_biUnion_le_card_mul _ _ _ fun q hq ↦ ?_
     have hm : q ∈ monics a (cap a b n * H) := (Set.Finite.mem_toFinset _).mp hq
     rw [Fintype.card_piFinset_const]
     exact Nat.pow_le_pow_left ((Multiset.toFinset_card_le _).trans
@@ -809,37 +786,29 @@ private theorem imps_cover (n H : ℕ) : imps n H ⊆ ⋃ z ∈ pairs n, compose
     ⟨Finset.mem_range.mpr (by dsimp; omega), Finset.mem_range.mpr (by dsimp; omega)⟩,
     ha, hb, hab⟩, hp.1, h⟩
 
-private theorem imps_bound (n : ℕ) (hH : 1 ≤ H) :
-    ((imps n H).ncard : ℝ) ≤ (∑ z ∈ pairs n, composedConstant z.1 z.2 n) * (H : ℝ) ^ (n - 1) := by
-  have hf : (⋃ z ∈ pairs n, composed z.1 z.2 n H).Finite := by
-    refine (box_finite n H).subset ?_
-    intro p hp
-    obtain ⟨z, _, hz⟩ := Set.mem_iUnion₂.mp hp
-    exact hz.1
-  have hu := (Set.ncard_le_ncard (imps_cover n H) hf).trans
-    ((pairs n).set_ncard_biUnion_le (fun z ↦ composed z.1 z.2 n H))
-  rw [Finset.sum_mul]
-  refine (Nat.cast_le.mpr hu).trans ?_
-  rw [Nat.cast_sum]
-  refine Finset.sum_le_sum ?_
-  rintro ⟨a, b⟩ hz
-  obtain ⟨ha, hb, hab⟩ := (Finset.mem_filter.mp hz).2
-  change 2 ≤ a at ha
-  change 2 ≤ b at hb
-  change a * b = n at hab
+/-- If `2 ≤ a`, `2 ≤ b` and `a * b = n`, then `composed a b n H` has `O(H ^ (n - 1))` elements. -/
+private theorem composed_isBigO (ha : 2 ≤ a) (hb : 2 ≤ b) (hab : a * b = n) :
+    (fun H ↦ ((composed a b n H).ncard : ℝ)) =O[atTop] (fun H ↦ (H ^ (n - 1) : ℝ)) := by
   have hab' : a + b ≤ n := by nlinarith
-  refine (composed_bound ha hH b n).trans ?_
-  apply mul_le_mul_of_nonneg_left
+  refine Asymptotics.isBigO_iff.mpr ⟨composedConstant a b n, ?_⟩
+  filter_upwards [eventually_ge_atTop 1] with H hH
+  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
+  refine (composed_bound ha hH b n).trans (mul_le_mul_of_nonneg_left ?_ ?_)
   · exact pow_le_pow_right₀ (by exact_mod_cast hH) (by omega)
   · unfold composedConstant boxConstant cap scale
     positivity
 
 private theorem imps_isBigO (n : ℕ) : (fun H ↦ ((imps n H).ncard : ℝ)) =O[atTop]
     (fun H ↦ (H ^ (n - 1) : ℝ)) := by
-  refine Asymptotics.isBigO_iff.mpr ⟨∑ z ∈ pairs n, composedConstant z.1 z.2 n, ?_⟩
-  filter_upwards [eventually_ge_atTop 1] with H hH
-  rw [Real.norm_of_nonneg (Nat.cast_nonneg _), Real.norm_of_nonneg (by positivity)]
-  exact imps_bound n hH
+  refine (Asymptotics.IsBigO.of_norm_le fun H ↦ ?_).trans (Asymptotics.IsBigO.fun_sum
+    (s := pairs n) (A := fun z H ↦ ((composed z.1 z.2 n H).ncard : ℝ)) fun z hz ↦ ?_)
+  · have hf : (⋃ z ∈ pairs n, composed z.1 z.2 n H).Finite :=
+      (box_finite n H).subset (Set.iUnion₂_subset fun _ _ _ h ↦ h.1)
+    rw [Real.norm_natCast]
+    exact_mod_cast (Set.ncard_le_ncard (imps_cover n H) hf).trans
+      ((pairs n).set_ncard_biUnion_le _)
+  · obtain ⟨ha, hb, hab⟩ := (Finset.mem_filter.mp hz).2
+    exact composed_isBigO ha hb hab
 
 /-- The polynomials of `exceptional n H` whose Galois group acts primitively on the roots and
 contains no transposition. -/
@@ -852,21 +821,15 @@ theorem of_primitive_estimate (n : ℕ) (hn : 3 ≤ n)
     (hprim : (fun H ↦ ((primitiveExceptions n H).ncard : ℝ)) =O[atTop]
       (fun H ↦ (H ^ (n - 1) : ℝ))) :
     (fun H ↦ (E n H : ℝ)) =O[atTop] (fun H ↦ (H ^ (n - 1) : ℝ)) := by
-  apply of_irreducible_estimate n hn
-  obtain ⟨A, hA⟩ := Asymptotics.isBigO_iff.mp (imps_isBigO n)
-  obtain ⟨B, hB⟩ := Asymptotics.isBigO_iff.mp hprim
-  refine Asymptotics.isBigO_iff.mpr ⟨A + B, ?_⟩
-  filter_upwards [hA, hB] with H ha hb
+  refine of_irreducible_estimate n hn
+    (.trans (.of_norm_le fun H ↦ ?_) ((imps_isBigO n).add hprim))
   have hf : (imps n H ∪ primitiveExceptions n H).Finite :=
     (box_finite n H).subset (Set.union_subset (fun _ h ↦ h.1.1) (fun _ h ↦ h.1.1))
   have hsub : exceptional n H ⊆ imps n H ∪ primitiveExceptions n H := by
     intro p hp
     exact (dichotomy hp).imp (fun h ↦ ⟨hp, h⟩) (fun h ↦ ⟨hp, h⟩)
-  have hu := (Set.ncard_le_ncard hsub hf).trans (Set.ncard_union_le _ _)
-  simp only [Real.norm_of_nonneg (Nat.cast_nonneg _)] at ha hb ⊢
-  rw [add_mul]
-  exact (show ((exceptional n H).ncard : ℝ) ≤ (imps n H).ncard + (primitiveExceptions n H).ncard
-    by exact_mod_cast hu).trans (add_le_add ha hb)
+  rw [Real.norm_natCast]
+  exact_mod_cast (Set.ncard_le_ncard hsub hf).trans (Set.ncard_union_le _ _)
 
 end
 

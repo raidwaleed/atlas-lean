@@ -15,15 +15,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Davis's theorem: a signed graph is clusterable exactly when no cycle has a single negative edge
-2. Katz–Bonacich and eigenvector centrality
-3. Sabidussi's axioms for centrality and Freeman's centralization index
-4. Frank–Strauss theorem for positive exchangeable Markov graph laws: exponential representation by edge, star and triangle counts
-5. Detectability threshold of communities in the symmetric stochastic block model with two groups
-6. Expected spread in the independent cascade model equals network size times the probability of hitting a random reverse-reachable set
-7. Expected consensus time in the continuous-time voter model on a finite connected undirected graph is bounded by the mean full coalescence time of the dual walks
+- Davis's theorem: a signed graph is clusterable exactly when no cycle has a single negative edge: [Davis's theorem on clusterable signed graphs](balance-of-signed-graphs/davis-theorem-on-clusterable-signed-graphs.md)
+- Katz–Bonacich centrality: [Bonacich centrality](../../Economics/imperfect-competition/oligopoly-platforms-and-networks/games-and-contagion-on-networks/bonacich-centrality.md)
+- Detectability threshold of communities in the symmetric stochastic block model with two groups: [Proof of the block model threshold conjecture](../../ComputerScience/machine-learning/unsupervised-learning/spectral-clustering-and-community-detection/block-model-threshold-conjecture-proof.md), for recovery above the threshold, and [Impossibility of weak recovery below the Kesten-Stigum threshold](../../ComputerScience/machine-learning/unsupervised-learning/spectral-clustering-and-community-detection/weak-recovery-impossibility-below-kesten-stigum.md), for the impossibility below it
+- Expected spread in the independent cascade model equals network size times the probability of hitting a random reverse-reachable set: [Random reverse-reachable sets and expected spread in the independent cascade model](../../GameTheory/noncooperative-games/potential-games/network-contagion-and-influence/random-reverse-reachable-sets-and-expected-spread.md)
+- Expected consensus time in the continuous-time voter model on a finite connected undirected graph is bounded by the mean full coalescence time of the dual walks: [Consensus time of the voter model and coalescence time of the dual walks](voter-model-consensus-time-and-coalescence-time.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Eigenvector centrality
+2. Sabidussi's axioms for centrality and Freeman's centralization index
+3. Frank–Strauss theorem for positive exchangeable Markov graph laws: exponential representation by edge, star and triangle counts
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 

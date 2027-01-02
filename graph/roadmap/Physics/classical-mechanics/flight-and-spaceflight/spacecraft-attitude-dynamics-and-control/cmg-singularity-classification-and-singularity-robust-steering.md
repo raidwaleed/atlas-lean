@@ -36,7 +36,8 @@ is well-defined at every configuration, trading bounded directional torque error
 - [Single-gimbal control moment gyroscope dynamics and torque Jacobian](single-gimbal-cmg-dynamics-and-torque-jacobian.md)
 - [Extremal spin projections of a single-gimbal rotor](../control-moment-gyroscopes/extremal-spin-projections.md)
 - [Zero projection deficit and singular directions of a CMG cluster](../control-moment-gyroscopes/zero-deficit-and-singular-directions.md)
-- [Projected momentum Hessian and second variation along initially null curves](../control-moment-gyroscopes/projected-momentum-increments.md)
+- [Hessian of projected CMG momentum in null-space coordinates](../control-moment-gyroscopes/projected-momentum-hessian.md)
+- [Second variation of CMG momentum at zero projection deficit](../control-moment-gyroscopes/second-variation-at-zero-projection-deficit.md)
 - [Implicit function theorem for real maps](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md)
 - [Morse normal form at a nondegenerate critical point](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/morse-theory/morse-lemma.md)
 - [Simultaneous rate and residual damping limits](../control-moment-gyroscopes/simultaneous-rate-and-residual-damping-limits.md), for the bounds at a fixed configuration under positive scalar damping.

@@ -25,10 +25,11 @@ $$
 - [Dominated convergence theorem along a countably generated filter](../../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Mean value theorem](../../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Gaussian integral](../../../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md), for the total mass $1$ of the common density of the two boundary kernels in the elapsed time, and for the concentration of its mass at $0$
+- [The Dirichlet kernel formula for constant data on a half-line](dirichlet-formula-for-constant-data.md), for the mass of that density over an interval of elapsed times
 
 ## Expansion
 
-A further page can treat integrable $p$ and $q$. The proof uses that both boundary kernels lead to the same probability density in the elapsed time, which concentrates at $0$ as $x\downarrow0$.
+The proof uses that both boundary kernels lead to the same probability density in the elapsed time, which concentrates at $0$ as $x\downarrow0$. Integrable $p$ and $q$ are treated on [Boundary limits of the endpoint integrals for integrable boundary data](boundary-limits-of-heat-layer-integrals-for-integrable-data.md).
 
 ## Sources
 

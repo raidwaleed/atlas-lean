@@ -258,7 +258,7 @@ private theorem mlst_of_cds {k : ℕ} {es : List (ℕ × ℕ)} (hn : 1 ≤ n) (h
         rw [hf e h₁ h₂]
         exact h
       · induction s using Sym2.ind with
-        | h a b =>
+        | mk a b =>
           intro hab
           rw [SimpleGraph.mem_edgeSet] at hab
           obtain ⟨-, h' | h'⟩ := (SimpleGraph.fromRel_adj _ _ _).1 (hTG hab)

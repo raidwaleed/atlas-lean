@@ -55,52 +55,37 @@ private theorem not_covered_across_gap : ¬IsCoveredInterval reads 3 (0, 12) := 
   obtain ⟨r, hr, hl, hu⟩ := h.exists_read (by decide) (p := 4) (by decide) (by decide)
   exact (by decide : ∀ r ∈ reads, ¬(r.1 ≤ 4 ∧ 4 + 3 ≤ r.2)) r hr ⟨hl, hu⟩
 
-private theorem sequenced_iff_mem (I : ℕ × ℕ) : IsSequencedInterval reads 3 I ↔ I ∈ reads := by
+private theorem endpoint_cases {I : ℕ × ℕ}
+    (h : I.1 ∈ reads.image Prod.fst ∧ I.2 ∈ reads.image Prod.snd) :
+    I = (0, 12) ∨ I = (7, 5) ∨ I = (0, 5) ∨ I = (7, 12) := by
   rcases I with ⟨a, b⟩
+  have he : (a = 0 ∨ a = 7) ∧ (b = 5 ∨ b = 12) := by simpa [reads] using h
+  rcases he with ⟨rfl | rfl, rfl | rfl⟩ <;> decide
+
+private theorem sequenced_iff_mem (I : ℕ × ℕ) : IsSequencedInterval reads 3 I ↔ I ∈ reads := by
   constructor
   · intro h
-    obtain ⟨ha, hb⟩ := h.1.mem_images
-    have hstarts : a = 0 ∨ a = 7 := by simpa [reads] using ha
-    have hends : b = 5 ∨ b = 12 := by simpa [reads] using hb
-    rcases hstarts with rfl | rfl <;> rcases hends with rfl | rfl
-    · decide
+    rcases endpoint_cases h.1.mem_images with rfl | rfl | rfl | rfl
     · exact (not_covered_across_gap h.1).elim
-    · have he := h.2 (0, 5) covered_left (by decide) le_rfl
-      exact (by decide : (0, 5) ≠ (7, 5)) he |>.elim
+    · have := h.2 (0, 5) covered_left (by decide) le_rfl
+      contradiction
+    · decide
     · decide
   · intro h
-    have hmem : (a, b) = (0, 5) ∨ (a, b) = (7, 12) := by simpa [reads] using h
-    rcases hmem with h | h
-    · rw [h]
-      refine ⟨covered_left, ?_⟩
-      rintro ⟨c, d⟩ hJ hc _
-      obtain ⟨_, hd⟩ := hJ.mem_images
-      have hc0 : c = 0 := Nat.eq_zero_of_le_zero hc
-      have hends : d = 5 ∨ d = 12 := by simpa [reads] using hd
-      subst c
-      rcases hends with rfl | rfl
-      · rfl
-      · exact (not_covered_across_gap hJ).elim
-    · rw [h]
-      refine ⟨covered_right, ?_⟩
-      rintro ⟨c, d⟩ hJ _ hd
-      obtain ⟨hcs, hds⟩ := hJ.mem_images
-      have hstarts : c = 0 ∨ c = 7 := by simpa [reads] using hcs
-      have hends : d = 5 ∨ d = 12 := by simpa [reads] using hds
-      have hd12 : d = 12 := by simp at hd; omega
-      subst d
-      rcases hstarts with rfl | rfl
-      · exact (not_covered_across_gap hJ).elim
-      · rfl
+    simp only [reads, Finset.mem_insert, Finset.mem_singleton] at h
+    refine ⟨h.elim (fun e => e.symm ▸ covered_left) (fun e => e.symm ▸ covered_right), ?_⟩
+    intro J hJ
+    rcases endpoint_cases hJ.mem_images with rfl | rfl | rfl | rfl
+    · exact (not_covered_across_gap hJ).elim
+    all_goals rcases h with rfl | rfl <;> decide
 
 private theorem segments_exact :
     sequencedSegments genome reads 3 = ({[0, 1, 2, 2, 1], [1, 2, 2, 1, 3]} :
       Finset (List (Fin 4))) := by
-  calc
-    sequencedSegments genome reads 3 = reads.image (window genome) := by
-      ext S
-      simp only [mem_sequencedSegments, sequenced_iff_mem, Finset.mem_image]
-    _ = _ := by decide
+  trans reads.image (window genome)
+  · ext S
+    simp only [mem_sequencedSegments, sequenced_iff_mem, Finset.mem_image]
+  · decide
 
 private theorem maximal_of_end_degrees {α : Type*} [DecidableEq α]
     {K : Finset (List α)} {w : List (List α)} {u v : List α}
@@ -108,33 +93,18 @@ private theorem maximal_of_end_degrees {α : Type*} [DecidableEq α]
     (hi : inDeg K u ≠ 1) (ho : outDeg K v ≠ 1) : IsMaximalUnitig K w := by
   refine ⟨hw, ?_⟩
   rintro w' hw' ⟨l, r, rfl⟩
-  rw [List.append_assoc] at hw' ⊢
-  have hwpos : 0 < w.length := by
-    cases w with
-    | nil => exact (hw.1.1 rfl).elim
-    | cons => simp
+  have hwpos := List.length_pos_iff.mpr hw.1.1
   have hl : l = [] := by
     by_contra hne
-    have hp : 0 < l.length := by
-      cases l with
-      | nil => exact (hne rfl).elim
-      | cons => simp
-    have he : (l ++ (w ++ r))[l.length]? = some u := by
-      rw [List.getElem?_append_right le_rfl, Nat.sub_self,
-        List.getElem?_append_left hwpos, hu]
-    exact hi (hw'.2.2.1 l.length (by simp; omega) hp u (by simp [he]))
-  subst l
-  simp only [List.nil_append] at hw' ⊢
-  have hr : r = [] := by
-    by_contra hne
-    have hp : 0 < r.length := by
-      cases r with
-      | nil => exact (hne rfl).elim
-      | cons => simp
-    have he : (w ++ r)[w.length - 1]? = some v := by
-      rw [List.getElem?_append_left (by omega : w.length - 1 < w.length), hv]
-    exact ho (hw'.2.2.2 (w.length - 1) (by simp; omega) v (by simp [he]))
-  simp [hr]
+    refine hi (hw'.2.2.1 l.length (by simp; omega) (List.length_pos_iff.mpr hne) u ?_)
+    rw [Option.mem_def, List.getElem?_append_left (by simp; omega : l.length < (l ++ w).length),
+      List.getElem?_append_right le_rfl, Nat.sub_self, hu]
+  simp only [hl, List.nil_append] at hw' ⊢
+  by_cases hr : r = []
+  · simp [hr]
+  have := List.length_pos_iff.mpr hr
+  refine (ho (hw'.2.2.2 (w.length - 1) (by simp; omega) v ?_)).elim
+  rw [Option.mem_def, List.getElem?_append_left (by omega : w.length - 1 < w.length), hv]
 
 /-- **An unsafe repeat-boundary splice.** Use `A,C,G,T = 0,1,2,3`, `k = 3`, and the reads
 `[0,5)` and `[7,12)` of `X = ACGGCATCGGCT`. Their maximal sequenced segments are `ACGGC` and

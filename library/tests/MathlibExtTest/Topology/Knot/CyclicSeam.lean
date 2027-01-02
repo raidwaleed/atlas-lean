@@ -18,11 +18,11 @@ namespace CyclicSeamTest
 example (p : EuclideanSpace ℝ (Fin 3)) (x : ↥(({p} : Set _)ᶜ)) :
     Bijective (FundamentalGroup.map (ContinuousMap.subtypeVal ({p}ᶜ : Set _)) x) := by
   let f := Homeomorph.addRight p
-  have ef : f 0 = p := zero_add p
-  have : LocallyPathConnectedSpace ↥(({f 0} : Set _)ᶜ) :=
+  have ef : f.toContinuousMap 0 = p := zero_add p
+  have : LocallyPathConnectedSpace ↥(({f.toContinuousMap 0} : Set _)ᶜ) :=
     isOpen_compl_singleton.isOpenEmbedding_subtypeVal.locallyPathConnectedSpace
-  have h := (puncture_chart (ContinuousMap.ofClass f) f.isOpenEmbedding).2
-  change ∀ x : ↥(({f 0} : Set _)ᶜ), Bijective (FundamentalGroup.map
+  have h := (puncture_chart f.toContinuousMap f.isOpenEmbedding).2
+  change ∀ x : ↥(({f.toContinuousMap 0} : Set _)ᶜ), Bijective (FundamentalGroup.map
     (ContinuousMap.subtypeVal _) x) at h
   rw [ef] at h; exact h x
 

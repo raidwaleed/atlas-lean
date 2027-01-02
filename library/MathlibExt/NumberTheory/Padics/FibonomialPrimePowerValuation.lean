@@ -14,6 +14,7 @@ public import Mathlib.Data.Nat.PadicValNat
 public import Mathlib.Data.Nat.Prime.Defs
 import Mathlib.Data.Nat.Choose.Dvd
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.NumberTheory.Real.GoldenRatio
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases

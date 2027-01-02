@@ -115,12 +115,12 @@ private theorem edgeSet_contracted {V : Type*} {T : SimpleGraph V}
   apply Set.Subset.antisymm
   · intro e he
     induction e using Sym2.ind with
-    | h p q =>
+    | mk p q =>
       obtain ⟨_, u, v, h, hm, rfl, rfl⟩ := (contracted T S).mem_edgeSet.mp he
       exact ⟨s(u, v), ⟨T.mem_edgeSet.mpr h, hm⟩, rfl⟩
   · rintro _ ⟨e, ⟨he, hm⟩, rfl⟩
     induction e using Sym2.ind with
-    | h u v => exact (contracted T S).mem_edgeSet.mpr (projectAdj hT (T.mem_edgeSet.mp he) hm)
+    | mk u v => exact (contracted T S).mem_edgeSet.mpr (projectAdj hT (T.mem_edgeSet.mp he) hm)
 
 private theorem contracted_card {V : Type*} [Finite V] {T : SimpleGraph V}
     (hT : T.IsTree) (S : Finset (Sym2 V)) :
@@ -137,7 +137,7 @@ private theorem path_uses_edge {V : Type*} {T : SimpleGraph V} (hT : T.IsTree)
     e ∈ w.val.edges ↔ ¬ (T.deleteEdges {e}).Reachable u v := by
   classical
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     rw [reachable_deleteEdges_iff_exists_walk]
     constructor
     · intro he ⟨q, hq⟩
@@ -314,9 +314,9 @@ private theorem project_edge_injective {V : Type*} {T : SimpleGraph V} (hT : T.I
     (eq : Sym2.map (project T S) e = Sym2.map (project T S) f) : e = f := by
   classical
   induction e using Sym2.ind with
-  | h a b =>
+  | mk a b =>
     induction f using Sym2.ind with
-    | h u v =>
+    | mk u v =>
       by_contra hne
       have huv : (T.deleteEdges {s(a, b)}).Adj u v :=
         deleteEdges_adj.mpr ⟨T.mem_edgeSet.mp hf.1, by simpa using Ne.symm hne⟩
@@ -609,7 +609,7 @@ private theorem host_path_intersects {H : List HostRow} (hH : validHost H)
   constructor
   · rintro ⟨f, hp, hq⟩
     induction f using Sym2.ind with
-    | h u v =>
+    | mk u v =>
       have h := (hostGraph H).mem_edgeSet.mp (p.val.edges_subset_edgeSet hp)
       obtain ⟨e, he, eq⟩ := host_adj_lifts hH h
       exact ⟨e, he, (cut e he p).mp (eq ▸ hp), (cut e he q).mp (eq ▸ hq)⟩
@@ -852,7 +852,7 @@ private theorem host_complete {m B : ℕ} {T : SimpleGraph (Fin m)} (hT : T.IsTr
     constructor
     · rintro ⟨e, he, he'⟩
       induction e using Sym2.ind with
-      | h r s =>
+      | mk r s =>
         have hadj := T.mem_edgeSet.mp (p.val.edges_subset_edgeSet he)
         rw [← span_eq] at hadj
         rcases hadj.2 with ⟨hr, hrs⟩ | ⟨hs, hsr⟩

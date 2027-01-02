@@ -9,14 +9,6 @@ The rectangles to be colored come from either of two subdivisions:
 
 For any collection of tiles in one subdivision, a *binary Wang tiling* by $T$ assigns an element of $T$ to each tile. The colors on both sides of every shared edge must agree. Only edges shared within the collection impose conditions. In particular, there is no prescribed color at the top or sides of the square. The empty collection admits the empty assignment, and an empty $T$ permits no assignment on a nonempty collection.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - David Eppstein, [*Computational Complexities of Folding*](https://arxiv.org/pdf/2410.07666v1), arXiv:2410.07666v1 (2024), §6.3, pp. 24–25 and Fig. 19 (subdivision), §6.8, pp. 34–35 and Fig. 27 (prototiles, matching and half-plane extensions). The [arXiv listing](https://arxiv.org/abs/2410.07666v1) gives the journal reference [*Journal of Information Processing* 33 (2025), 954–973](https://doi.org/10.2197/ipsjjip.33.954) (not read; unverified).

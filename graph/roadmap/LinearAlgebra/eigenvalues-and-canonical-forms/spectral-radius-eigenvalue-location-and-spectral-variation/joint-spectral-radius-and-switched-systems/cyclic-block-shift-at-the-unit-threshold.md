@@ -22,7 +22,7 @@ $$
 
 ## Proof depends on
 
-- [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md): use the product norm limit.
+- [Convergence and norm independence of the joint spectral radius](convergence-and-norm-independence-of-the-joint-spectral-radius.md): use the product norm limit.
 - [Multiplication of block diagonal matrices](../../../matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/block-diagonal-comp.md)
 - [Entries of a diagonal block](../../../matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/block-diagonal-apply-same.md)
 - [Entries between different blocks](../../../matrix-algebra/infinite-and-stable-matrix-algebras/block-diagonal/block-diagonal-apply-ne.md)

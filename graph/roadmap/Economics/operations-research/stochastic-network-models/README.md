@@ -5,3 +5,5 @@ Networks whose arcs, activity times or traffic are random: project networks with
 Mathematics Subject Classification (MSC2020): 90B15.
 
 - [Stochastic networks in operations research: core results](core-results.md)
+- [Two-terminal reliability and its deletion–contraction recursion for independent edge failures](two-terminal-reliability-deletion-contraction.md)
+- [Moore–Shannon inequality for the derivative of two-terminal reliability](moore-shannon-inequality.md)

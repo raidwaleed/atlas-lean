@@ -10,10 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # OPTIMAL DELETE-FREE PLANNING belongs to NP
@@ -26,17 +25,11 @@ a state containing `G` (`OptimalDeleteFreePlanningFeasible`).
   that it has at most `|O|` actions, without changing the state it reaches. A repeated action finds
   its add list already present, as states only grow, so leaving out every later repetition changes
   no state.
-* A certificate lists the steps of a plan as pairs `(τ, a)`: a time `τ` and a position `a` in `O`.
-  The check `check i E` asks for at most `K` steps, each naming an action of `O` whose preconditions
-  are in `I` or added by a step of smaller time, and for each goal atom to be in `I` or added by a
-  step of time below `K`. Times are only compared, and the steps need not be distinct.
-* `check_sound`: a passing certificate, with its steps sorted by time, is a plan of at most `K`
-  actions that reaches every goal atom. `check_complete`: a plan of at most `K` actions that
-  executes from `I` and reaches all goals passes its own certificate, step `t` getting time `t`;
-  for a plan of at most `|O|` actions it has at most `9 (|x| + 1)²` bits on an encoding `x`
-  (`length_certificateOf_le_of_decode`).
-* `checkPoly`: the test looks up the action of each step and checks support by searching the
-  initial atoms and the steps of the certificate.
+* A certificate lists actions in execution order. The verifier checks that there are at most `K`
+  of them and that each belongs to `O`. Starting from `I`, it checks each action's preconditions
+  before appending its add list, then checks the goals `G` in the resulting list.
+* For a yes-instance, the shortened plan gives an accepted certificate of encoded length at most
+  the square of the canonical input length: it has at most `|O|` entries, each copied from `O`.
 * `optimalDeleteFreePlanning_mem_NP`: OPTIMAL DELETE-FREE PLANNING belongs to NP.
 -/
 
@@ -46,7 +39,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.OptimalDeleteFreePlanning
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open MetaMathlibExt.Complexity.NPComplete.DecodedInputTests
 
 /-! ### Short plans -/
 
@@ -144,251 +136,94 @@ theorem exists_nodup_result_eq {O : List (List ℕ × List ℕ)} {S S' : Finset 
 
 /-! ### The check on decoded instances -/
 
-/-- The certificate: a time `τ` and a position `a` in the action list for each step. -/
-private abbrev Certificate := List (ℕ × ℕ)
+private abbrev Certificate := List (List ℕ × List ℕ)
 
-/-- The atom `f` is in `I`, or is added by the action of a step of `E` that names an action of `O`
-and has a time below `τ`. -/
-private def supported (O : List (List ℕ × List ℕ)) (I : List ℕ) (E : Certificate) (τ f : ℕ) :
-    Bool :=
-  I.any (fun g => decide (g = f)) ||
-    E.any fun e => decide (e.2 < O.length) && decide (e.1 < τ) &&
-      (O.getD e.2 ([], [])).2.any fun g => decide (g = f)
+-- The flag records whether every precondition checked so far held. Once false it stays false.
+private def step (s : Bool × List ℕ) (o : List ℕ × List ℕ) : Bool × List ℕ :=
+  (s.1 && o.1.all (fun f => decide (f ∈ s.2)), s.2 ++ o.2)
 
-/-- The check of a certificate against a decoded instance: at most `K` steps, each naming an action
-whose preconditions are supported at its time, and goal atoms supported at time `K`. -/
+private def finish (G : List ℕ) (s : Bool × List ℕ) : Bool :=
+  s.1 && G.all (fun g => decide (g ∈ s.2))
+
 private def check (i : OptimalDeleteFreePlanningInstance) (E : Certificate) : Bool :=
-  !decide (i.2.2.2 < E.length) &&
-    E.all (fun e => decide (e.2 < i.1.length) &&
-      (i.1.getD e.2 ([], [])).1.all (supported i.1 i.2.1 E e.1)) &&
-    i.2.2.1.all (supported i.1 i.2.1 E i.2.2.2)
+  decide (E.length ≤ i.2.2.2) && E.all (fun o => decide (o ∈ i.1)) &&
+    finish i.2.2.1 (E.foldl step (true, i.2.1))
 
-private theorem supported_eq_true {O : List (List ℕ × List ℕ)} {I : List ℕ} {E : Certificate}
-    {τ f : ℕ} :
-    supported O I E τ f = true ↔
-      f ∈ I ∨ ∃ e ∈ E, e.2 < O.length ∧ e.1 < τ ∧ f ∈ (O.getD e.2 ([], [])).2 := by
-  simp [supported, List.any_eq_true, and_assoc]
+private theorem finish_foldl {O : Certificate} (p : List (Fin O.length)) (b : Bool)
+    (S G : List ℕ) :
+    finish G ((p.map O.get).foldl step (b, S)) = true ↔
+      b = true ∧ ∃ T, result O S.toFinset p = some T ∧ G.toFinset ⊆ T := by
+  induction p generalizing b S with
+  | nil => simp [finish, result, Finset.subset_iff]
+  | cons a p ih =>
+    simp only [List.map_cons, List.foldl_cons, step, ih, Bool.and_eq_true, List.all_eq_true,
+      decide_eq_true_eq, List.toFinset_append, result_cons_eq_some, and_assoc, ← exists_and_left]
+    simp [Finset.subset_iff]
 
-/-- Steps sorted by time, each with its preconditions in `S` or added by an earlier step, form a
-plan from `S` that reaches a state containing every add list of its actions. -/
-private theorem run {O : List (List ℕ × List ℕ)} :
-    ∀ (L : Certificate) (S : Finset ℕ), L.Pairwise (fun e e' => e.1 ≤ e'.1) →
-      (∀ e ∈ L, e.2 < O.length) →
-      (∀ e ∈ L, ∀ f ∈ (O.getD e.2 ([], [])).1, f ∈ S ∨
-        ∃ e' ∈ L, e'.1 < e.1 ∧ f ∈ (O.getD e'.2 ([], [])).2) →
-      ∃ p : List (Fin O.length), p.length = L.length ∧ ∃ S', result O S p = some S' ∧
-        S ⊆ S' ∧ ∀ e ∈ L, (O.getD e.2 ([], [])).2.toFinset ⊆ S'
-  | [], S, _, _, _ => ⟨[], rfl, S, rfl, subset_refl _, by simp⟩
-  | e :: L, S, hpw, hlt, hsup => by
-    obtain ⟨hle, hpw⟩ := List.pairwise_cons.mp hpw
-    have he := hlt e List.mem_cons_self
-    have hget : O[(⟨e.2, he⟩ : Fin O.length)] = O.getD e.2 ([], []) :=
-      (List.getD_eq_getElem _ _ he).symm
-    have hpre : (O.getD e.2 ([], [])).1.toFinset ⊆ S := by
-      intro f hf
-      rcases hsup e List.mem_cons_self f (List.mem_toFinset.mp hf) with h | ⟨e', he', hlt', -⟩
-      · exact h
-      · rcases List.mem_cons.mp he' with rfl | he'
-        · exact absurd hlt' (lt_irrefl _)
-        · exact absurd hlt' (not_lt.mpr (hle e' he'))
-    obtain ⟨p, hp, S', hres, hsub, hadd⟩ := run L (S ∪ (O.getD e.2 ([], [])).2.toFinset) hpw
-      (fun e' he' => hlt e' (List.mem_cons_of_mem _ he'))
-      (fun e'' he'' f hf => by
-        rcases hsup e'' (List.mem_cons_of_mem _ he'') f hf with h | ⟨e', he', hlt', hf'⟩
-        · exact Or.inl (Finset.mem_union_left _ h)
-        · rcases List.mem_cons.mp he' with rfl | he'
-          · exact Or.inl (Finset.mem_union_right _ (List.mem_toFinset.mpr hf'))
-          · exact Or.inr ⟨e', he', hlt', hf'⟩)
-    refine ⟨⟨e.2, he⟩ :: p, by simp [hp], S', ?_, ?_, ?_⟩
-    · rw [result_cons_eq_some, hget]
-      exact ⟨hpre, hres⟩
-    · exact Finset.subset_union_left.trans hsub
-    · intro e' he'
-      rcases List.mem_cons.mp he' with rfl | he'
-      · exact Finset.subset_union_right.trans hsub
-      · exact hadd e' he'
-
-/-- **Soundness.** A passing certificate gives a plan of at most `K` actions that reaches the
-goals. -/
 private theorem check_sound {i : OptimalDeleteFreePlanningInstance} {E : Certificate}
     (h : check i E = true) : OptimalDeleteFreePlanningFeasible i := by
-  obtain ⟨O, I, G, K⟩ := i
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    List.all_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨hK, hE⟩, hG⟩ := h
-  let L := E.mergeSort fun e e' => decide (e.1 ≤ e'.1)
-  have hperm : L.Perm E := List.mergeSort_perm _ _
-  have hpw : L.Pairwise fun e e' => e.1 ≤ e'.1 :=
-    (List.pairwise_mergeSort (le := fun e e' : ℕ × ℕ => decide (e.1 ≤ e'.1))
-      (fun a b c hab hbc => by simp only [decide_eq_true_eq] at hab hbc ⊢; omega)
-      (fun a b => by simp only [Bool.or_eq_true, decide_eq_true_eq]; omega) E).imp
-      (fun h => by simpa using h)
-  obtain ⟨p, hp, S', hres, hsub, hadd⟩ := run (O := O) L I.toFinset hpw
-    (fun e he => (hE e (hperm.mem_iff.mp he)).1)
-    (fun e he f hf => by
-      rcases supported_eq_true.mp ((hE e (hperm.mem_iff.mp he)).2 f hf) with h |
-        ⟨e', he', -, hlt', hf'⟩
-      · exact Or.inl (List.mem_toFinset.mpr h)
-      · exact Or.inr ⟨e', hperm.mem_iff.mpr he', hlt', hf'⟩)
-  refine ⟨p, by rw [hp, hperm.length_eq]; exact hK, S', hres, fun g hg => ?_⟩
-  rcases supported_eq_true.mp (hG g (List.mem_toFinset.mp hg)) with h | ⟨e', he', -, -, hf'⟩
-  · exact hsub (List.mem_toFinset.mpr h)
-  · exact hadd e' (hperm.mem_iff.mpr he') (List.mem_toFinset.mpr hf')
+  simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at h
+  obtain ⟨⟨hlen, hmem⟩, hrun⟩ := h
+  have he : ∃ p : List (Fin i.1.length), p.map i.1.get = E := by
+    clear hlen hrun
+    induction E with
+    | nil => exact ⟨[], rfl⟩
+    | cons o E ih =>
+      obtain ⟨a, rfl⟩ := List.mem_iff_get.mp (hmem o List.mem_cons_self)
+      obtain ⟨p, hp⟩ := ih fun x hx => hmem x (List.mem_cons_of_mem _ hx)
+      exact ⟨a :: p, by rw [List.map_cons, hp]⟩
+  obtain ⟨p, rfl⟩ := he
+  exact ⟨p, by simpa using hlen, ((finish_foldl p true _ _).mp hrun).2⟩
 
-/-- The certificate of a plan whose first step gets time `t`, each later step the next time. -/
-private def certificateOf {n : ℕ} : List (Fin n) → ℕ → Certificate
-  | [], _ => []
-  | a :: p, t => (t, (a : ℕ)) :: certificateOf p (t + 1)
-
-private theorem length_certificateOf {n : ℕ} :
-    ∀ (p : List (Fin n)) (t : ℕ), (certificateOf p t).length = p.length
-  | [], _ => rfl
-  | a :: p, t => by simp [certificateOf, length_certificateOf p (t + 1)]
-
-private theorem mem_certificateOf {n : ℕ} :
-    ∀ {p : List (Fin n)} {t : ℕ} {e : ℕ × ℕ}, e ∈ certificateOf p t →
-      t ≤ e.1 ∧ e.1 < t + p.length ∧ e.2 < n
-  | [], _, _, h => by simp [certificateOf] at h
-  | a :: p, t, e, h => by
-    simp only [certificateOf, List.mem_cons] at h
-    rcases h with rfl | h
-    · simp only [List.length_cons, le_refl, true_and]
-      exact ⟨by omega, a.isLt⟩
-    · have := mem_certificateOf h
-      simp only [List.length_cons]
-      omega
-
-/-- In an executable plan, each precondition is in the initial state or added by an earlier step,
-and so is each atom of the final state. -/
-private theorem certificateOf_spec {O : List (List ℕ × List ℕ)} :
-    ∀ {p : List (Fin O.length)} {S S' : Finset ℕ} (t : ℕ), result O S p = some S' →
-      (∀ e ∈ certificateOf p t, ∀ f ∈ (O.getD e.2 ([], [])).1, f ∈ S ∨
-        ∃ e' ∈ certificateOf p t, e'.1 < e.1 ∧ f ∈ (O.getD e'.2 ([], [])).2) ∧
-      (∀ g ∈ S', g ∈ S ∨
-        ∃ e' ∈ certificateOf p t, e'.1 < t + p.length ∧ g ∈ (O.getD e'.2 ([], [])).2)
-  | [], S, S', _, h => by
-    have hS : S' = S := (Option.some.inj h).symm
-    subst hS
-    exact ⟨by simp [certificateOf], fun g hg => Or.inl hg⟩
-  | a :: p, S, S', t, h => by
-    obtain ⟨hpre, h⟩ := result_cons_eq_some.mp h
-    have hget : O.getD (a : ℕ) ([], []) = O[a] := List.getD_eq_getElem _ _ a.isLt
-    obtain ⟨ih₁, ih₂⟩ := certificateOf_spec (t + 1) h
-    refine ⟨fun e he f hf => ?_, fun g hg => ?_⟩
-    · simp only [certificateOf, List.mem_cons] at he
-      rcases he with rfl | he
-      · rw [hget] at hf
-        exact Or.inl (hpre (List.mem_toFinset.mpr hf))
-      · have ht := (mem_certificateOf he).1
-        rcases ih₁ e he f hf with h | ⟨e', he', hlt, hf'⟩
-        · rcases Finset.mem_union.mp h with h | h
-          · exact Or.inl h
-          · refine Or.inr ⟨(t, a), List.mem_cons_self, by simp only; omega, ?_⟩
-            rw [hget]
-            exact List.mem_toFinset.mp h
-        · exact Or.inr ⟨e', List.mem_cons_of_mem _ he', hlt, hf'⟩
-    · rcases ih₂ g hg with h | ⟨e', he', hlt, hf'⟩
-      · rcases Finset.mem_union.mp h with h | h
-        · exact Or.inl h
-        · refine Or.inr ⟨(t, a), List.mem_cons_self, by simp, ?_⟩
-          rw [hget]
-          exact List.mem_toFinset.mp h
-      · refine Or.inr ⟨e', List.mem_cons_of_mem _ he', ?_, hf'⟩
-        simp only [List.length_cons]
-        omega
-
-/-- **Completeness.** A plan of at most `K` actions that reaches the goals passes its own
-certificate. -/
-private theorem check_complete {O : List (List ℕ × List ℕ)} {I G : List ℕ} {K : ℕ}
-    {q : List (Fin O.length)} {S : Finset ℕ} (hres : result O I.toFinset q = some S)
-    (hG : G.toFinset ⊆ S) (hK : q.length ≤ K) :
-    check (O, I, G, K) (certificateOf q 0) = true := by
-  obtain ⟨hpre, hgoal⟩ := certificateOf_spec 0 hres
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    List.all_eq_true, decide_eq_true_eq, length_certificateOf]
-  refine ⟨⟨hK, fun e he => ⟨(mem_certificateOf he).2.2, fun f hf => ?_⟩⟩, fun g hg => ?_⟩
-  · rw [supported_eq_true]
-    rcases hpre e he f hf with h | ⟨e', he', hlt, hf'⟩
-    · exact Or.inl (List.mem_toFinset.mp h)
-    · exact Or.inr ⟨e', he', (mem_certificateOf he').2.2, hlt, hf'⟩
-  · rw [supported_eq_true]
-    rcases hgoal g (hG (List.mem_toFinset.mpr hg)) with h | ⟨e', he', hlt, hf'⟩
-    · exact Or.inl (List.mem_toFinset.mp h)
-    · exact Or.inr ⟨e', he', (mem_certificateOf he').2.2, by omega, hf'⟩
-
-/-! ### Polynomial-time tests on decoded inputs -/
-
-private theorem checksSupported {α : Type} [BitstringEncoding α]
-    {O : α → List (List ℕ × List ℕ)} {I : α → List ℕ} {E : α → Certificate} {τ f : α → ℕ}
-    (hO : Decoded.Reads O) (hI : Decoded.Reads I) (hE : Decoded.Reads E)
-    (hτ : Decoded.Reads τ) (hf : Decoded.Reads f) :
-    Checks (fun x => supported (O x) (I x) (E x) (τ x) (f x) = true) := by
-  simp only [supported_eq_true]
-  apply Checks.or (Checks.mem hf hI)
-  apply Checks.any hE
-  have he := (Decoded.source (α := α × (ℕ × ℕ))).right
-  apply Checks.and (he.right.ltLen hO.up)
-  exact (Checks.lt he.left hτ.up).and (Checks.mem hf.up (hO.up.getD he.right ([], [])).right)
+attribute [local fun_prop] PolyRaw.le
 
 private theorem checkPoly :
-    Checks (fun z : OptimalDeleteFreePlanningInstance × Certificate => check z.1 z.2 = true) := by
-  have h := Decoded.source (α := OptimalDeleteFreePlanningInstance × Certificate)
-  have hO := h.left.left
-  have hI := h.left.right.left
-  have hG := h.left.right.right.left
-  have hK := h.left.right.right.right
-  have hE := h.right
-  simp only [check, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
-    List.all_eq_true, decide_eq_true_eq, and_assoc]
-  apply Checks.and (Checks.lengthLe hE hK)
-  apply Checks.and
-  · apply Checks.all hE
-    have he := (Decoded.source
-      (α := (OptimalDeleteFreePlanningInstance × Certificate) × ℕ × ℕ)).right
-    apply Checks.and (he.right.ltLen hO.up)
-    apply Checks.all (hO.up.getD he.right ([], [])).left
-    exact checksSupported hO.up.up hI.up.up hE.up.up he.left.up Decoded.source.right
-  · apply Checks.all hG
-    exact checksSupported hO.up hI.up hE.up hK.up Decoded.source.right
-
-/-! ### The certificate is short -/
-
-/-- **The certificate is short.** The certificate of a plan with at most `|O|` actions is at most
-`9 (|x| + 1)²` bits long on an encoding `x`. -/
-private theorem length_certificateOf_le_of_decode {x : List Bool}
-    {i : OptimalDeleteFreePlanningInstance} (hx : bitDecode x = some i)
-    {q : List (Fin i.1.length)} (hq : q.length ≤ i.1.length) :
-    (bitEncode (certificateOf q 0)).length ≤ 9 * (x.length + 1) ^ 2 := by
-  have hO : i.1.length ≤ x.length :=
-    Cslib.Complexity.PolynomialEncoding.decoded_fst_list_length_le (b := i.2) hx
-  have h := GraphColoring.Verification.witness_length_le (certificateOf q 0) x.length
-    (fun e he => by
-      have := mem_certificateOf he
-      omega)
-  rw [length_certificateOf] at h
-  have h' : q.length * (6 * x.length + 3) ≤ x.length * (6 * x.length + 3) :=
-    Nat.mul_le_mul_right _ (hq.trans hO)
-  nlinarith
+    PolyRaw (fun z : OptimalDeleteFreePlanningInstance × Certificate => check z.1 z.2) := by
+  have hr : PolyRaw (fun z : OptimalDeleteFreePlanningInstance × Certificate =>
+      z.2.foldl step (true, z.1.2.1)) := by
+    refine PolyRaw.foldl_delimit (α := OptimalDeleteFreePlanningInstance × Certificate)
+      (c := fun z => (true, z.1.2.1)) (l := Prod.snd) (f := fun p => step p.2.1 p.2.2)
+      (by fun_prop) PolyRaw.snd (by unfold step; fun_prop) ?_
+    intro _ s o
+    simp only [step, PolyRaw.length_encode_prod, PolyRaw.encode_append, List.length_append,
+      PolyRaw.encode_bool, List.length_cons, List.length_nil]
+    omega
+  have hf : PolyRaw (fun z : List ℕ × Bool × List ℕ => finish z.1 z.2) := by
+    unfold finish
+    fun_prop
+  unfold check
+  exact PolyRaw.and_comp (by fun_prop) ((PolyRaw.pair (by fun_prop) hr).comp hf)
 
 /-- **OPTIMAL DELETE-FREE PLANNING belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem optimalDeleteFreePlanning_mem_NP :
     optimalDeleteFreePlanningDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hlist := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable OptimalDeleteFreePlanningInstance :=
-    polyDecodable_prod (polyDecodable_list (polyDecodable_prod hlist hlist))
-      (polyDecodable_prod hlist (polyDecodable_prod hlist polyDecodable_nat))
-  have hc : PolyDecodable Certificate :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  refine mem_NP_of_checks (good := OptimalDeleteFreePlanningFeasible)
-    (check := fun i E => check i E = true) hi hc (Polynomial.C 9 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (fun x i hx h => ?_)
+  have hc := polyCanonical_list polyCanonical_nat
+  have hd := polyDecodable_list polyDecodable_nat
+  have hcO := polyCanonical_list (polyCanonical_prod hc hc)
+  have hdO := polyDecodable_list (polyDecodable_prod hd hd)
+  refine mem_NP_of_polyRaw (P := OptimalDeleteFreePlanningFeasible)
+    (polyCanonical_prod hcO (polyCanonical_prod hc (polyCanonical_prod hc polyCanonical_nat)))
+    (polyDecodable_prod hdO (polyDecodable_prod hd (polyDecodable_prod hd polyDecodable_nat)))
+    hcO hdO (fun x => ?_) checkPoly (fun _ _ h => check_sound h) (Polynomial.X ^ 2) ?_
   · cases hx : bitDecode (α := OptimalDeleteFreePlanningInstance) x <;>
       simp [optimalDeleteFreePlanningDec, hx]
-  · obtain ⟨p, hp, S, hres, hG⟩ := h
+  · rintro i ⟨p, hp, S, hres, hG⟩
     obtain ⟨q, -, hqp, hqO, hq⟩ := exists_nodup_result_eq hres
-    exact ⟨certificateOf q 0, check_complete hq hG (hqp.trans hp),
-      by simpa using length_certificateOf_le_of_decode hx hqO⟩
+    have hmem : ∀ o ∈ q.map i.1.get, o ∈ i.1 := by
+      intro o ho
+      obtain ⟨a, -, rfl⟩ := List.mem_map.mp ho
+      exact List.get_mem _ _
+    refine ⟨q.map i.1.get, ?_, ?_⟩
+    · simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.length_map,
+        finish_foldl]
+      exact ⟨⟨hqp.trans hp, hmem⟩, trivial, S, hq, hG⟩
+    · refine (PolyRaw.length_encode_list_le _ (bitEncode i.1).length
+        (fun o ho => PolyRaw.length_encode_mem_le (hmem o ho))).trans ?_
+      rw [List.length_map, Polynomial.eval_pow, Polynomial.eval_X, sq]
+      refine Nat.mul_le_mul (hqO.trans ((PolyRaw.length_le_encode_list _).trans
+        (PolyRaw.length_encode_fst_le i))) ?_
+      rw [PolyRaw.length_encode_prod i]
+      exact Nat.le_add_right _ _
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalDeleteFreePlanning

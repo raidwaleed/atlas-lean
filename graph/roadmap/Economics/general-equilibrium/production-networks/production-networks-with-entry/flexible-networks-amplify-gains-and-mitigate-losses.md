@@ -16,14 +16,6 @@ In the [production network with entry and its efficient allocation](production-n
 2. $C^*(z) = \max_{\theta \in \{0, 1\}^n}C(\theta, z)$ is a maximum of finitely many continuous functions of $z$, hence continuous. ∎
 
 
-## Depends on
-
-- [Production network with entry and its efficient allocation](production-network-with-entry-and-efficient-allocation.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Taschereau-Dumouchel, "Cascades and fluctuations in an economy with an endogenous production network", *Review of Economic Studies* 93(2):1354–1392, 2026, <https://doi.org/10.1093/restud/rdaf036>: Section 6, Propositions 9 and 11. Pages 1380–1381.

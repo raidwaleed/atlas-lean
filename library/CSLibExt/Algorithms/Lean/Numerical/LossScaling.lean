@@ -89,70 +89,29 @@ theorem round_nearestEven_eq_zero_iff {p : ℕ} (hp : 1 ≤ p) (qmin : ℤ) (x :
   have he0 := two_zpow_pos (K := K) e
   have hround : RoundingMode.nearestEven.round p qmin x = (rne (x / 2 ^ e) : K) * 2 ^ e := rfl
   rw [hround, mul_eq_zero, Int.cast_eq_zero, or_iff_left he0.ne']
-  constructor
-  · intro h0
-    have hhalf : |x / 2 ^ e| ≤ 1 / 2 := by
-      have := abs_rne_sub_le_half (x / 2 ^ e)
-      rwa [h0, Int.cast_zero, zero_sub, abs_neg] at this
-    rw [abs_div, abs_of_pos he0, div_le_iff₀ he0] at hhalf
-    have hle : |x| ≤ 2 ^ (e - 1) := by
-      rw [zpow_sub₀ two_ne_zero, zpow_one]
-      linarith
-    -- the exponent is `qmin`: a larger one would make `|x| ≥ 2 ^ e`
+  -- `|x| ≤ 2 ^ (e - 1)` forces `e = qmin`, because `1 ≤ p`
+  have hcut : |x / 2 ^ e| ≤ 1 / 2 ↔ |x| ≤ 2 ^ (qmin - 1) := by
+    rw [abs_div, abs_of_pos he0, div_le_iff₀ he0,
+      show (1 : K) / 2 * 2 ^ e = 2 ^ (e - 1) by rw [zpow_sub₀ two_ne_zero, zpow_one]; ring]
+    refine ⟨fun h => ?_, fun h => h.trans (zpow_le_zpow_right₀ (by norm_num) (by omega))⟩
+    have hle := (zpow_le_zpow_iff_right₀ (by norm_num : (1 : K) < 2)).1 (hlog.trans h)
     have hq : e = qmin := by
-      by_contra hne
-      have hue : e = ulpExp p x := by rw [he]; omega
-      have hge : (2 : K) ^ e ≤ |x| := by
-        refine le_trans (zpow_le_zpow_right₀ (by norm_num) ?_) hlog
-        rw [hue, ulpExp]
-        omega
-      have : (2 : K) ^ (e - 1) < 2 ^ e := zpow_lt_zpow_right₀ (by norm_num) (by omega)
-      linarith
-    rwa [hq] at hle
-  · intro hle
-    -- the exponent is `qmin`
-    have hlq : Int.log 2 |x| ≤ qmin - 1 := by
-      by_contra hc
-      have : (2 : K) ^ (qmin - 1) < 2 ^ Int.log 2 |x| :=
-        zpow_lt_zpow_right₀ (by norm_num) (by omega)
-      linarith
-    have hq : e = qmin := by
-      rw [he, ulpExp]
+      rw [he, ulpExp] at hle ⊢
       omega
-    rw [hq]
-    set m := x / 2 ^ qmin with hm
-    have hm2 : |m| ≤ 1 / 2 := by
-      have h2q := two_zpow_pos (K := K) qmin
-      rw [hm, abs_div, abs_of_pos h2q, div_le_iff₀ h2q]
-      rw [zpow_sub₀ two_ne_zero, zpow_one] at hle
-      linarith
-    have hclose := abs_rne_sub_le m 0
-    rw [Int.cast_zero, zero_sub, abs_neg] at hclose
-    have hr1 : |(rne m : K)| ≤ 1 := by
-      have := abs_sub_abs_le_abs_sub (rne m : K) m
-      linarith
-    have hr1' : |rne m| ≤ 1 := by exact_mod_cast hr1
-    rcases abs_le.1 hr1' with ⟨hlo, hhi⟩
-    have hcase : rne m = -1 ∨ rne m = 0 ∨ rne m = 1 := by omega
-    have hm2' := abs_le.1 hm2
-    rcases hcase with h | h | h
-    · -- `rne m = -1` forces `m = -1/2`, a tie, and `-1` is odd
-      rw [h] at hclose
-      push_cast at hclose
-      have h1 : -(-1 - m) ≤ |m| := (neg_le_abs _).trans hclose
-      have hm' : m = -1 / 2 := by linarith [hm2'.1, hm2'.2]
-      have hev := even_rne_of_abs_sub_eq_half (m := m) (by rw [h, hm']; norm_num)
-      rw [h] at hev
-      exact absurd hev (by decide)
-    · exact h
-    · -- `rne m = 1` forces `m = 1/2`, a tie, and `1` is odd
-      rw [h] at hclose
-      push_cast at hclose
-      have h1 : 1 - m ≤ |m| := (le_abs_self _).trans hclose
-      have hm' : m = 1 / 2 := by linarith [hm2'.1, hm2'.2]
-      have hev := even_rne_of_abs_sub_eq_half (m := m) (by rw [h, hm']; norm_num)
-      rw [h] at hev
-      exact absurd hev (by decide)
+    rwa [hq] at h
+  rw [← hcut]
+  set m := x / 2 ^ e
+  have herr := abs_rne_sub_le_half m
+  refine ⟨fun h0 => by simpa [h0] using herr, fun hm => ?_⟩
+  -- a nonzero `rne m` would be `1` or `-1` at a tie, but both are odd
+  by_contra hne
+  have hlo : 1 ≤ |rne m| := Int.one_le_abs hne
+  have hlo' : (1 : K) ≤ |(rne m : K)| := by exact_mod_cast hlo
+  have htri := abs_sub_abs_le_abs_sub (rne m : K) m
+  have hhi : |rne m| ≤ 1 := by exact_mod_cast (show |(rne m : K)| ≤ 1 by linarith)
+  have hev := even_rne_of_abs_sub_eq_half (m := m) (by linarith)
+  rw [← even_abs, le_antisymm hhi hlo] at hev
+  exact absurd hev (by decide)
 
 /-- **In each of the four rounding modes that IEEE 754 requires for binary formats, with gradual
 underflow and no largest exponent, for every integer $k$, rounding $2^k x$ with the smallest

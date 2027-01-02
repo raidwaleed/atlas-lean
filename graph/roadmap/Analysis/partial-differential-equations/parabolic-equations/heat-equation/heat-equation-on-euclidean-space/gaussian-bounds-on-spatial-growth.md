@@ -15,4 +15,4 @@ The three conditions may use different constants.
 
 ## Sources
 
-- Bruce K. Driver, [*Analysis Tools with Applications*, part 2](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf), UC San Diego lecture notes, June 9, 2003, §45.1, hypothesis of Proposition 45.4, p. 952 (spatial data); §45.3, hypotheses of Theorems 45.18 and 45.20, pp. 959 and 961 (upper bound uniform in time).
+- Bruce K. Driver, *Analysis Tools with Applications*, part 2, UC San Diego lecture notes, June 9, 2003, §45.1, hypothesis of Proposition 45.4, p. 952 (spatial data); §45.3, hypotheses of Theorems 45.18 and 45.20, pp. 959 and 961 (upper bound uniform in time).

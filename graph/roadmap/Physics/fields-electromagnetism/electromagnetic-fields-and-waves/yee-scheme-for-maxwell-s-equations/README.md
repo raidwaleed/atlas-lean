@@ -1,5 +1,9 @@
 # Yee scheme for Maxwell's equations
 
+Mathematics Subject Classification (MSC2020): 78M20.
+
+- [Stability, dispersion and absorbing boundaries for Maxwell grid schemes: core results](stability-dispersion-and-absorbing-core-results.md)
+
 ## The polarized field and its energy coordinates
 
 - [Polarized electric field E = (0, E_y, 0)](polarized-electric-field.md)

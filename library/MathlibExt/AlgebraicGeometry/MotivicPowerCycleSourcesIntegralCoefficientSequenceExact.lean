@@ -12,9 +12,9 @@ public import MathlibExt.AlgebraicGeometry.MotivicBocksteinModels
 /-!
 # Short exactness of the integral coefficient sequence
 
-For a prime `ℓ`, the integral coefficient sequence
+For nonzero `ℓ`, the integral coefficient sequence
 `0 → ℤ → ℤ → ℤ/ℓ → 0`, multiplication by `ℓ` followed by reduction modulo `ℓ`,
-is short exact.
+is short exact. The prime case of Voevodsky's Construction 5.3 is a special case.
 
 Source: Voevodsky, arXiv:math/0107109v1, Construction 5.3 and Sections 6/9.
 -/
@@ -26,13 +26,12 @@ namespace WantedExt.AlgebraicGeometry.MotivicPowerCycleSourcesWanted
 
 open MathlibExt.AlgebraicGeometry.MotivicBocksteinModels
 
-/-- For a prime ℓ, the sequence of $\mathbb{Z}$-modules
+/-- For nonzero ℓ, the sequence of $\mathbb{Z}$-modules
 $0 \to \mathbb{Z} \to \mathbb{Z} \to \mathbb{Z}/\ell \to 0$, multiplication by ℓ followed by
-reduction modulo ℓ, is short exact. -/
-theorem integralCoefficientSequenceExact (ell : ℕ) [Fact ell.Prime] :
+reduction modulo ℓ, is short exact. The case of a prime ℓ is a special case. -/
+theorem integralCoefficientSequenceExact (ell : ℕ) [NeZero ell] :
     (integralSequence ell).ShortExact := by
-  have hp : ell.Prime := Fact.out
-  have hne : (ell : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hne : (ell : ℤ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne ell)
   refine ModuleCat.shortComplex_shortExact _ ?ex ?inj ?surj
   · intro y
     constructor

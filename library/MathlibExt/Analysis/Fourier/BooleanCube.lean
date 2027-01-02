@@ -15,10 +15,8 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Tactic.Ring
 
 /-!
 # Fourier coefficients on the Boolean cube
@@ -134,14 +132,14 @@ $\chi_S(x) = \prod_{i \in S} x_i$ on $\{-1, 1\}^n$ equals $1$, that is,
 $\widehat{\chi_S}(S) = 1$. -/
 @[simp] theorem boolFourierCoeff_cubeChi_self (n : ℕ) (S : Finset (Fin n)) :
     boolFourierCoeff n (cubeChi n S) S = 1 := by
-  simp [boolFourierCoeff, Fintype.card_ne_zero]
+  simp [boolFourierCoeff]
 
 /-- **Empty Fourier coefficient of a constant function.** For every $n \in \mathbb{N}$ and every
 real $c$, the normalized Fourier coefficient at the empty set of the constant function
 $x \mapsto c$ on the Boolean cube $\{-1, 1\}^n$ equals $c$. This includes dimension $n = 0$. -/
 @[simp] theorem boolFourierCoeff_const_empty (n : ℕ) (c : ℝ) :
     boolFourierCoeff n (fun _ => c) ∅ = c := by
-  simp [boolFourierCoeff, Fintype.card_ne_zero]
+  simp [boolFourierCoeff]
 
 /-- **The zero function satisfies every Fourier degree bound.** For all natural numbers $n$ and
 $d$, the zero function on the Boolean cube of dimension $n$ has Fourier degree at most $d$. -/
@@ -164,9 +162,7 @@ degree at most $d$. -/
 theorem multilinearDegreeLE_of_dimension_le {n d : ℕ} (f : BoolCube n → ℝ)
     (hnd : n ≤ d) : MultilinearDegreeLE n f d := by
   intro S hS
-  have hcard : S.card ≤ n := by
-    simpa using Finset.card_le_univ S
-  exact (Nat.not_lt_of_ge (hcard.trans hnd) hS).elim
+  exact absurd ((card_finset_fin_le S).trans hnd) hS.not_ge
 
 /-- **Lagrange basis polynomial of a cube point.** Let $x$ be a point of the Boolean cube in $n$
 coordinates, indexed by $i \in \{0, \dots, n-1\}$. Its cube basis polynomial is the real
@@ -202,18 +198,10 @@ and $0$ otherwise. -/
 theorem eval_cubeBasis {n : ℕ} (x y : BoolCube n) :
     MvPolynomial.eval (fun i => if y i then (1 : ℝ) else 0) (cubeBasis x) =
       if x = y then 1 else 0 := by
-  classical
-  by_cases hxy : x = y
-  · subst y
-    simp only [cubeBasis, map_prod]
-    apply Finset.prod_eq_one
-    intro i _
-    cases h : x i <;> simp [h]
-  · simp only [cubeBasis, map_prod]
-    rw [ite_eq_right hxy]
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp hxy
-    apply Finset.prod_eq_zero (Finset.mem_univ i)
-    cases hxi : x i <;> cases hyi : y i <;> simp_all
+  have h (i : Fin n) : MvPolynomial.eval (fun j => if y j then (1 : ℝ) else 0)
+      (if x i then MvPolynomial.X i else 1 - MvPolynomial.X i) = if x i = y i then 1 else 0 := by
+    cases x i <;> cases hy : y i <;> simp [hy]
+  simp [cubeBasis, h, Finset.prod_boole, funext_iff]
 
 /-- **The multilinear extension agrees with its function on the cube.** Let $f$ be a Boolean
 function on the Boolean cube of dimension $n$, and let $y$ be a point of the cube, identified
@@ -224,54 +212,23 @@ theorem eval_multilinearExtension {n : ℕ}
     (f : BoolCube n → Bool) (y : BoolCube n) :
     MvPolynomial.eval (fun i => if y i then (1 : ℝ) else 0)
       (multilinearExtension f) = if f y then 1 else 0 := by
-  classical
-  simp only [multilinearExtension, map_sum, map_mul, MvPolynomial.eval_C]
-  simp_rw [eval_cubeBasis]
+  simp only [multilinearExtension, map_sum, map_mul, MvPolynomial.eval_C, eval_cubeBasis]
   simp
 
-private theorem sum_cubeBasis (n : ℕ) :
-    ∑ x : BoolCube n, cubeBasis x = (1 : MvPolynomial (Fin n) ℝ) := by
-  classical
-  have h := Finset.sum_prod_piFinset (R := MvPolynomial (Fin n) ℝ)
-    (Finset.univ : Finset Bool)
-    (fun i b => if b then MvPolynomial.X i else 1 - MvPolynomial.X i)
-  rw [Fintype.piFinset_univ] at h
-  simpa [cubeBasis] using h
-
-private theorem sum_projection_cubeBasis {n : ℕ} (i : Fin n) :
-    ∑ x : BoolCube n,
-      (if x i then (1 : MvPolynomial (Fin n) ℝ) else 0) * cubeBasis x =
-        MvPolynomial.X i := by
-  classical
-  let g : Fin n → Bool → MvPolynomial (Fin n) ℝ := fun j b =>
-    if b then MvPolynomial.X j else if j = i then 0 else 1 - MvPolynomial.X j
-  have h := Finset.sum_prod_piFinset (R := MvPolynomial (Fin n) ℝ)
-    (Finset.univ : Finset Bool) g
-  rw [Fintype.piFinset_univ] at h
-  have hl : (∑ x : BoolCube n, ∏ j, g j (x j)) =
-      ∑ x : BoolCube n,
-        (if x i then (1 : MvPolynomial (Fin n) ℝ) else 0) * cubeBasis x := by
-    apply Finset.sum_congr rfl
-    intro x _
-    by_cases hxi : x i
-    · simp only [hxi, ite_true, one_mul, g, cubeBasis]
-      apply Finset.prod_congr rfl
-      intro j _
-      by_cases hji : j = i <;> simp [hxi, hji]
-    · simp [hxi, g, Finset.prod_eq_zero (Finset.mem_univ i)]
-  rw [hl] at h
-  calc
-    _ = ∏ j : Fin n,
-        (MvPolynomial.X j + if j = i then 0 else 1 - MvPolynomial.X j) := by
-      simpa [g] using h
-    _ = ∏ j : Fin n,
-        if j = i then MvPolynomial.X i else (1 : MvPolynomial (Fin n) ℝ) := by
-      apply Finset.prod_congr rfl
-      intro j _
-      by_cases hji : j = i
-      · subst j; simp
-      · simp [hji]
-    _ = MvPolynomial.X i := by simp
+/-- If `f x` is true exactly when `x i` is true for every `i ∈ S`, then the multilinear extension
+of `f` is `∏ i ∈ S, X i`. -/
+private theorem multilinearExtension_eq_prod {n : ℕ} (f : BoolCube n → Bool) (S : Finset (Fin n))
+    (hf : ∀ x, f x = true ↔ ∀ i ∈ S, x i = true) :
+    multilinearExtension f = ∏ i ∈ S, MvPolynomial.X i := by
+  let g (i : Fin n) (b : Bool) : MvPolynomial (Fin n) ℝ :=
+    (if i ∈ S then if b then 1 else 0 else 1) * if b then MvPolynomial.X i else 1 - MvPolynomial.X i
+  have h (x : BoolCube n) :
+      MvPolynomial.C (if f x then (1 : ℝ) else 0) * cubeBasis x = ∏ i, g i (x i) := by
+    rw [Finset.prod_mul_distrib, Fintype.prod_ite_mem, Finset.prod_boole]
+    simp [cubeBasis, hf, apply_ite MvPolynomial.C]
+  simp only [multilinearExtension, h]
+  rw [← Fintype.prod_sum]
+  simp [g, add_ite]
 
 /-- **Multilinear extension of a constant function.** For every natural number $n$ and every
 Boolean value $b$, the real multilinear extension of the constant function $b$ on the Boolean
@@ -280,22 +237,16 @@ polynomial $0$ if $b$ is false. -/
 theorem multilinearExtension_const {n : ℕ} (b : Bool) :
     multilinearExtension (n := n) (fun _ => b) =
       MvPolynomial.C (if b then (1 : ℝ) else 0) := by
-  classical
   cases b
   · simp [multilinearExtension]
-  · simp [multilinearExtension, sum_cubeBasis]
+  · simpa using multilinearExtension_eq_prod (fun _ : BoolCube n => true) ∅ (by simp)
 
 /-- **Multilinear extension of a coordinate projection.** For every coordinate $i$ of the
 Boolean cube of dimension $n$, the real multilinear extension of the projection $x \mapsto x_i$
 is the variable $X_i$. -/
 theorem multilinearExtension_projection {n : ℕ} (i : Fin n) :
     multilinearExtension (fun x => x i) = MvPolynomial.X i := by
-  classical
-  rw [multilinearExtension]
-  convert sum_projection_cubeBasis i using 1
-  apply Finset.sum_congr rfl
-  intro x _
-  cases x i <;> simp
+  simpa using multilinearExtension_eq_prod (fun x => x i) {i} (by simp)
 
 /-- **Boolean degree.** Let $f$ be a Boolean-valued function on the Boolean cube in $n$
 coordinates, and read true as $1$ and false as $0$. The Boolean degree of $f$ is the total degree
@@ -327,44 +278,14 @@ exactly when $x_i$ is true for every $i < n$. In dimension $0$ it is constantly 
 def allTrueFunction {n : ℕ} (x : BoolCube n) : Bool :=
   decide (∀ i, x i = true)
 
-private theorem sum_allTrue_cubeBasis (n : ℕ) :
-    ∑ x : BoolCube n,
-      (if allTrueFunction x then (1 : MvPolynomial (Fin n) ℝ) else 0) *
-        cubeBasis x = ∏ i : Fin n, MvPolynomial.X i := by
-  classical
-  let g : Fin n → Bool → MvPolynomial (Fin n) ℝ := fun i b =>
-    if b then MvPolynomial.X i else 0
-  have h := Finset.sum_prod_piFinset (R := MvPolynomial (Fin n) ℝ)
-    (Finset.univ : Finset Bool) g
-  rw [Fintype.piFinset_univ] at h
-  have hl : (∑ x : BoolCube n, ∏ i, g i (x i)) =
-      ∑ x : BoolCube n,
-        (if allTrueFunction x then (1 : MvPolynomial (Fin n) ℝ) else 0) *
-          cubeBasis x := by
-    apply Finset.sum_congr rfl
-    intro x _
-    by_cases hx : ∀ i, x i = true
-    · simp [allTrueFunction, hx, g, cubeBasis]
-    · simp only [allTrueFunction, decide_eq_true_eq, hx, ite_false, zero_mul]
-      push Not at hx
-      obtain ⟨i, hi⟩ := hx
-      apply Finset.prod_eq_zero (Finset.mem_univ i)
-      simp [g, hi]
-  rw [hl] at h
-  simpa [g] using h
-
 /-- **Multilinear extension of the AND function.** For every natural number $n$, the real
 multilinear extension of the AND function on the Boolean cube of dimension $n$ (true exactly
 when every coordinate is true) is the monomial $\prod_{i=0}^{n-1} X_i$. -/
 theorem multilinearExtension_allTrue (n : ℕ) :
     multilinearExtension (n := n) allTrueFunction =
       ∏ i : Fin n, MvPolynomial.X i := by
-  classical
-  rw [multilinearExtension]
-  convert sum_allTrue_cubeBasis n using 1
-  apply Finset.sum_congr rfl
-  intro x _
-  cases allTrueFunction x <;> simp
+  apply multilinearExtension_eq_prod
+  simp [allTrueFunction]
 
 /-- **The two-bit AND has Boolean degree two.** The all-true function on the Boolean cube of
 dimension $2$, $(x_0, x_1) \mapsto x_0 \wedge x_1$, has Boolean degree $2$; that is, its real
@@ -378,46 +299,16 @@ private theorem sum_ind_pow_mul_cubeChi_eq_zero {n : ℕ} (m : Fin n →₀ ℕ)
     (S : Finset (Fin n)) (hS : m.sum (fun _ e => e) < S.card) :
     (∑ x : BoolCube n,
       (∏ i, (if x i then (1 : ℝ) else 0) ^ m i) * cubeChi n S x) = 0 := by
-  classical
-  obtain ⟨i, hiS, hi0⟩ : ∃ i ∈ S, m i = 0 := by
-    by_contra hcon
-    push Not at hcon
-    have hsub : S ⊆ m.support := by
-      intro j hj
-      exact Finsupp.mem_support_iff.mpr (hcon j hj)
-    have hle : S.card ≤ m.sum (fun _ e => e) := by
-      rw [Finsupp.sum]
-      calc S.card = ∑ _j ∈ S, 1 := by simp
-        _ ≤ ∑ j ∈ S, m j :=
-            Finset.sum_le_sum fun j hj => Nat.one_le_iff_ne_zero.mpr (hcon j hj)
-        _ ≤ ∑ j ∈ m.support, m j :=
-            Finset.sum_le_sum_of_subset_of_nonneg hsub (fun j _ _ => Nat.zero_le _)
-    exact (Nat.not_lt_of_ge hle) hS
-  have hfac : (∑ x : BoolCube n,
-        (∏ i, (if x i then (1 : ℝ) else 0) ^ m i) * cubeChi n S x) =
-      ∏ i, ∑ b : Bool,
-        ((if b then (1 : ℝ) else 0) ^ m i *
-          (if i ∈ S then cubeVal b else 1)) := by
-    have h := Finset.sum_prod_piFinset (R := ℝ) (Finset.univ : Finset Bool)
-      (fun i b => (if b then (1 : ℝ) else 0) ^ m i *
-        (if i ∈ S then cubeVal b else 1))
-    rw [Fintype.piFinset_univ] at h
-    rw [← h]
-    apply Finset.sum_congr rfl
-    intro x _
-    have hchi : cubeChi n S x =
-        ∏ i, (if i ∈ S then cubeVal (x i) else 1) := by
-      simp [cubeChi, Finset.prod_ite_mem]
-    rw [hchi, ← Finset.prod_mul_distrib]
-  rw [hfac]
-  apply Finset.prod_eq_zero (Finset.mem_univ i)
-  have hsum : (∑ b : Bool,
-      ((if b then (1 : ℝ) else 0) ^ m i *
-        (if i ∈ S then cubeVal b else 1))) = 0 := by
-    have huniv : (Finset.univ : Finset Bool) = {false, true} := by decide
-    rw [huniv, Finset.sum_pair (by decide : (false : Bool) ≠ true), hi0]
-    simp [cubeVal, hiS]
-  exact hsum
+  obtain ⟨i, hiS, hi⟩ : ∃ i ∈ S, m i < 1 := Finset.exists_lt_of_sum_lt <|
+    (Finset.sum_le_sum_of_ne_zero fun j _ hj => Finsupp.mem_support_iff.2 hj).trans_lt
+      (hS.trans_eq (Finset.card_eq_sum_ones S))
+  let g (i : Fin n) (b : Bool) : ℝ := (if b then 1 else 0) ^ m i * if i ∈ S then cubeVal b else 1
+  have h (x : BoolCube n) :
+      (∏ i, (if x i then (1 : ℝ) else 0) ^ m i) * cubeChi n S x = ∏ i, g i (x i) := by
+    rw [Finset.prod_mul_distrib, Fintype.prod_ite_mem, cubeChi]
+  simp only [h]
+  rw [← Fintype.prod_sum]
+  exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [g, Nat.lt_one_iff.1 hi, hiS])
 
 /-- **Fourier degree is at most Boolean degree.** Let $f$ be a Boolean function on the Boolean
 cube of dimension $n$, and let $g$ be the real function with $g(x) = 1$ if $f(x)$ is true and
@@ -427,37 +318,12 @@ extension of $f$ vanishes. -/
 theorem multilinearDegreeLE_indicator {n : ℕ} (f : BoolCube n → Bool) :
     MultilinearDegreeLE n (fun x => if f x then (1 : ℝ) else 0)
       (booleanDegree f) := by
-  classical
-  intro S hS
-  rw [boolFourierCoeff, div_eq_zero_iff]
-  left
-  have hsum : (∑ x : BoolCube n,
-        (if f x then (1 : ℝ) else 0) * cubeChi n S x) =
-      ∑ m ∈ (multilinearExtension f).support,
-        (multilinearExtension f).coeff m *
-          (∑ x : BoolCube n,
-            (∏ i, (if x i then (1 : ℝ) else 0) ^ m i) * cubeChi n S x) := by
-    have hpt : ∀ x : BoolCube n,
-        (if f x then (1 : ℝ) else 0) * cubeChi n S x =
-          ∑ m ∈ (multilinearExtension f).support,
-            ((multilinearExtension f).coeff m *
-              ∏ i, (if x i then (1 : ℝ) else 0) ^ m i) * cubeChi n S x := by
-      intro x
-      rw [← eval_multilinearExtension f x, MvPolynomial.eval_eq',
-        Finset.sum_mul]
-    rw [Finset.sum_congr rfl (fun x _ => hpt x), Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro m _
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [mul_assoc]
-  rw [hsum]
-  apply Finset.sum_eq_zero
-  intro m hm
-  rw [sum_ind_pow_mul_cubeChi_eq_zero m S
-    (lt_of_le_of_lt (MvPolynomial.le_totalDegree hm) hS)]
-  simp
+  refine fun S hS => div_eq_zero_iff.2 (.inl ?_)
+  simp only [← eval_multilinearExtension f, MvPolynomial.eval_eq', Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm]
+  refine Finset.sum_eq_zero fun m hm => ?_
+  rw [← Finset.mul_sum, sum_ind_pow_mul_cubeChi_eq_zero m S
+    ((MvPolynomial.le_totalDegree hm).trans_lt hS), mul_zero]
 
 section FinsetFourier
 
@@ -479,9 +345,7 @@ noncomputable def fourierCoeff (E : Finset ι) (f : Finset ι → ℝ)
 
 /-- The `n`-cube has `2 ^ n` points. -/
 theorem card_boolCube (n : ℕ) : Fintype.card (BoolCube n) = 2 ^ n := by
-  change Fintype.card (Fin n → Bool) = 2 ^ n
-  rw [Fintype.card_pi, Finset.prod_const, Fintype.card_bool,
-    Finset.card_univ, Fintype.card_fin]
+  simp
 
 /-- Subsets of `E` are indicator functions on `E` (members read `false`,
 matching `cubeVal false = -1`). -/
@@ -565,31 +429,12 @@ noncomputable def decodeBoolCube (E : Finset ι) (x : BoolCube E.card) :
 @[simp] theorem decode_encode (E : Finset ι) (T : Finset ι)
     (hT : T ∈ E.powerset) :
     decodeBoolCube E (powersetEquivBoolCube E ⟨T, hT⟩) = T := by
-  have h : (powersetEquivBoolCube E).symm
-      ((powersetEquivBoolCube E) ⟨T, hT⟩) = ⟨T, hT⟩ :=
-    Equiv.symm_apply_apply _ _
-  exact congrArg Subtype.val h
+  simp [decodeBoolCube]
 
-/-- A product of membership-gated signs is a parity power. -/
-private theorem prod_ite_neg_one (S T : Finset ι) :
-    ∏ a ∈ S, (if a ∈ T then (-1 : ℝ) else 1)
-      = (-1 : ℝ) ^ (S ∩ T).card := by
-  have hsplit : (∏ x ∈ S.filter (· ∈ T),
-          (if x ∈ T then (-1 : ℝ) else 1))
-        * ∏ x ∈ S.filter (fun x => ¬x ∈ T),
-          (if x ∈ T then (-1 : ℝ) else 1)
-      = ∏ x ∈ S, (if x ∈ T then (-1 : ℝ) else 1) :=
-    Finset.prod_filter_mul_prod_filter_not _ _ _
-  have hpos : ∏ a ∈ S.filter (· ∈ T),
-      (if a ∈ T then (-1 : ℝ) else 1)
-      = (-1 : ℝ) ^ (S ∩ T).card := by
-    rw [Finset.prod_congr rfl
-      (fun a ha => ite_eq_left (Finset.mem_filter.mp ha).2),
-      Finset.prod_const, Finset.filter_mem_eq_inter]
-  have hneg : ∏ a ∈ S.filter (fun a => a ∉ T),
-      (if a ∈ T then (-1 : ℝ) else 1) = 1 :=
-    Finset.prod_eq_one (fun a ha => ite_eq_right (Finset.mem_filter.mp ha).2)
-  rw [← hsplit, hpos, hneg, mul_one]
+/-- `χ_S(T)` is the product over `a ∈ S` of `-1` if `a ∈ T` and `1` otherwise. -/
+private theorem fourierChar_eq_prod (S T : Finset ι) :
+    fourierChar S T = ∏ a ∈ S, if a ∈ T then (-1 : ℝ) else 1 := by
+  simp [fourierChar]
 
 /-- Reindexing identifies `fourierChar` with the canonical `cubeChi`. -/
 theorem fourierChar_eq_cubeChi (E : Finset ι) (S T : Finset ι)
@@ -597,39 +442,10 @@ theorem fourierChar_eq_cubeChi (E : Finset ι) (S T : Finset ι)
     fourierChar S T
       = cubeChi E.card (reindexFinset E S hS)
         (powersetEquivBoolCube E ⟨T, hT⟩) := by
-  have hfactor : ∀ a ∈ S.attach,
-      cubeVal (powersetEquivBoolCube E ⟨T, hT⟩
-        (Finset.equivFin E ⟨a.val, hS a.property⟩))
-        = (if a.val ∈ T then (-1 : ℝ) else 1) := by
-    intro a _
-    rw [powersetEquivBoolCube_apply E T hT, Equiv.symm_apply_apply]
-    by_cases haT : a.val ∈ T <;> simp [haT, cubeVal]
-  have hprod : (∏ x ∈ S.attach, cubeVal
-        (powersetEquivBoolCube E ⟨T, hT⟩
-          (Finset.equivFin E ⟨x.val, hS x.property⟩)))
-      = ∏ a ∈ S, (if a ∈ T then (-1 : ℝ) else 1) := by
-    have h1 : (∏ x ∈ S.attach, cubeVal
-          (powersetEquivBoolCube E ⟨T, hT⟩
-            (Finset.equivFin E ⟨x.val, hS x.property⟩)))
-        = ∏ x ∈ S.attach,
-          (fun a : ι => if a ∈ T then (-1 : ℝ) else 1) x.val :=
-      Finset.prod_congr rfl (fun a _ => hfactor a (Finset.mem_attach S a))
-    rw [h1]
-    exact Finset.prod_attach S (fun a => if a ∈ T then (-1 : ℝ) else 1)
-  have hmap : cubeChi E.card (reindexFinset E S hS)
-        (powersetEquivBoolCube E ⟨T, hT⟩)
-      = ∏ x ∈ S.attach, cubeVal
-        (powersetEquivBoolCube E ⟨T, hT⟩
-          (Finset.equivFin E ⟨x.val, hS x.property⟩)) := by
-    exact Finset.prod_map S.attach _ _
-  calc fourierChar S T = (-1 : ℝ) ^ (S ∩ T).card := rfl
-    _ = ∏ a ∈ S, (if a ∈ T then (-1 : ℝ) else 1) :=
-        (prod_ite_neg_one S T).symm
-    _ = ∏ x ∈ S.attach, cubeVal
-          (powersetEquivBoolCube E ⟨T, hT⟩
-            (Finset.equivFin E ⟨x.val, hS x.property⟩)) := hprod.symm
-    _ = cubeChi E.card (reindexFinset E S hS)
-          (powersetEquivBoolCube E ⟨T, hT⟩) := hmap.symm
+  rw [fourierChar_eq_prod, ← Finset.prod_attach, cubeChi, reindexFinset, Finset.prod_map]
+  refine Finset.prod_congr rfl fun a _ => ?_
+  change _ = cubeVal (decide ((E.equivFin.symm (E.equivFin ⟨a, hS a.2⟩)).1 ∉ T))
+  by_cases h : a.1 ∈ T <;> simp [h]
 
 /-- Reindexing identifies `fourierCoeff` with the canonical
 `boolFourierCoeff`. -/
@@ -638,104 +454,13 @@ theorem fourierCoeff_eq_boolFourierCoeff (E : Finset ι)
     fourierCoeff E f S
       = boolFourierCoeff E.card (fun x => f (decodeBoolCube E x))
         (reindexFinset E S hS) := by
-  have hcard : (Fintype.card (BoolCube E.card) : ℝ) = 2 ^ E.card := by
-    exact_mod_cast card_boolCube E.card
-  have hsum : (∑ U ∈ E.powerset, f U * fourierChar S U)
-      = ∑ x : BoolCube E.card,
-        f (decodeBoolCube E x)
-          * cubeChi E.card (reindexFinset E S hS) x := by
-    calc (∑ U ∈ E.powerset, f U * fourierChar S U)
-        = ∑ U : ↥E.powerset,
-          (fun V => f V * fourierChar S V) U.val :=
-            (Finset.sum_coe_sort E.powerset _).symm
-      _ = ∑ x : BoolCube E.card,
-          f (decodeBoolCube E x)
-            * cubeChi E.card (reindexFinset E S hS) x :=
-            Fintype.sum_equiv _ _ _ (fun U => by
-              obtain ⟨T, hT⟩ := U
-              change f T * fourierChar S T
-                = f (decodeBoolCube E (powersetEquivBoolCube E ⟨T, hT⟩))
-                  * cubeChi E.card (reindexFinset E S hS)
-                    (powersetEquivBoolCube E ⟨T, hT⟩)
-              rw [decode_encode E T hT,
-                fourierChar_eq_cubeChi E S T hS hT])
-  unfold fourierCoeff boolFourierCoeff
-  rw [hcard, hsum]
+  rw [fourierCoeff, boolFourierCoeff, card_boolCube, Nat.cast_pow, Nat.cast_ofNat,
+    ← Finset.sum_coe_sort]
+  congr 1
+  exact Fintype.sum_equiv (powersetEquivBoolCube E) _ _ fun ⟨T, hT⟩ => by
+    rw [decode_encode, fourierChar_eq_cubeChi E S T hS hT]
 
 section FourierLaws
-
-/-- Characters are symmetric in the two arguments. -/
-private theorem fourierChar_comm (S T : Finset ι) :
-    fourierChar S T = fourierChar T S := by
-  unfold fourierChar
-  rw [Finset.inter_comm]
-
-/-- Even shifts do not change a `−1` power. -/
-private theorem neg_one_pow_add_mul_two (c k : ℕ) :
-    (-1 : ℝ) ^ (c + 2 * k) = (-1 : ℝ) ^ c := by
-  rw [pow_add]
-  have h2 : (-1 : ℝ) ^ (2 * k) = 1 := by
-    rw [pow_mul]
-    norm_num
-  rw [h2, mul_one]
-
-/-- Parity identity behind character multiplicativity, from disjoint
-card decompositions. -/
-private theorem card_inter_add_card_inter (S U T : Finset ι) :
-    (S ∩ T).card + (U ∩ T).card
-      = (((S \ U) ∪ (U \ S)) ∩ T).card + 2 * ((S ∩ U) ∩ T).card := by
-  have hunion1 : (S \ U) ∩ T ∪ (S ∩ U) ∩ T = S ∩ T := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
-    tauto
-  have hdisj1 : Disjoint ((S \ U) ∩ T) ((S ∩ U) ∩ T) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    rw [Finset.mem_inter] at hx1 hx2
-    obtain ⟨hxSU, -⟩ := hx1
-    obtain ⟨hxIU, -⟩ := hx2
-    exact (Finset.mem_sdiff.mp hxSU).2 (Finset.mem_inter.mp hxIU).2
-  have h1 : (S ∩ T).card
-      = ((S \ U) ∩ T).card + ((S ∩ U) ∩ T).card := by
-    rw [← hunion1, Finset.card_union_of_disjoint hdisj1]
-  have hunion2 : (U \ S) ∩ T ∪ (S ∩ U) ∩ T = U ∩ T := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
-    tauto
-  have hdisj2 : Disjoint ((U \ S) ∩ T) ((S ∩ U) ∩ T) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    rw [Finset.mem_inter] at hx1 hx2
-    obtain ⟨hxUS, -⟩ := hx1
-    obtain ⟨hxIU, -⟩ := hx2
-    exact (Finset.mem_sdiff.mp hxUS).2 (Finset.mem_inter.mp hxIU).1
-  have h2 : (U ∩ T).card
-      = ((U \ S) ∩ T).card + ((S ∩ U) ∩ T).card := by
-    rw [← hunion2, Finset.card_union_of_disjoint hdisj2]
-  have hunion3 : (S \ U) ∩ T ∪ (U \ S) ∩ T
-      = ((S \ U) ∪ (U \ S)) ∩ T := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
-    tauto
-  have hdisj3 : Disjoint ((S \ U) ∩ T) ((U \ S) ∩ T) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    rw [Finset.mem_inter] at hx1 hx2
-    obtain ⟨hxSU, -⟩ := hx1
-    obtain ⟨hxUS, -⟩ := hx2
-    exact (Finset.mem_sdiff.mp hxSU).2 (Finset.mem_sdiff.mp hxUS).1
-  have h3 : (((S \ U) ∪ (U \ S)) ∩ T).card
-      = ((S \ U) ∩ T).card + ((U \ S) ∩ T).card := by
-    rw [← hunion3, Finset.card_union_of_disjoint hdisj3]
-  omega
-
-/-- Characters multiply by symmetric difference. -/
-private theorem fourierChar_mul (S U T : Finset ι) :
-    fourierChar S T * fourierChar U T
-      = fourierChar ((S \ U) ∪ (U \ S)) T := by
-  unfold fourierChar
-  rw [← pow_add, card_inter_add_card_inter S U T]
-  exact neg_one_pow_add_mul_two _ _
 
 /-- **Inserting a fresh character coordinate reverses its sign.** For $v\in V$ and
 $v\notin S$, the character $\chi_V$ takes opposite values at $S$ and $S\cup\{v\}$.
@@ -746,165 +471,41 @@ public theorem fourierChar_insert_of_mem_of_notMem (V S : Finset ι) (v : ι)
     fourierChar V (insert v S) = -fourierChar V S := by
   simp [fourierChar, hvV, hvS, pow_succ]
 
-/-- Character sums over the cube: `∑ T, χ_V T` is `2 ^ |E|` if
-`V ∩ E = ∅` and `0` otherwise (toggle-pairing). -/
-private theorem sum_fourierChar (E V : Finset ι) :
-    ∑ T ∈ E.powerset, fourierChar V T
-      = if V ∩ E = ∅ then (2 ^ E.card : ℝ) else 0 := by
-  by_cases hVE : V ∩ E = ∅
-  · rw [ite_eq_left hVE]
-    have hterm : ∀ T ∈ E.powerset, fourierChar V T = 1 := by
-      intro T hT
-      have hsub : V ∩ T ⊆ V ∩ E :=
-        Finset.inter_subset_inter (fun _ hx => hx)
-          (Finset.mem_powerset.mp hT)
-      rw [hVE] at hsub
-      have hcard : (V ∩ T).card = 0 :=
-        Finset.card_eq_zero.mpr (Finset.subset_empty.mp hsub)
-      unfold fourierChar
-      rw [hcard, pow_zero]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul, mul_one,
-      Finset.card_powerset]
-    norm_num
-  · rw [ite_eq_right hVE]
-    obtain ⟨v, hv⟩ := Finset.nonempty_iff_ne_empty.mpr hVE
-    have hvV : v ∈ V := (Finset.mem_inter.mp hv).1
-    have hvE : v ∈ E := (Finset.mem_inter.mp hv).2
-    have hE : E = insert v (E.erase v) := (Finset.insert_erase hvE).symm
-    have hne : v ∉ E.erase v := Finset.notMem_erase v E
-    rw [hE, Finset.sum_powerset_insert hne, ← Finset.sum_add_distrib]
-    refine Finset.sum_eq_zero (fun S hS => ?_)
-    have hvS : v ∉ S :=
-      fun h => hne ((Finset.mem_powerset.mp hS) h)
-    simp [fourierChar, hvV, hvS, pow_succ]
-
-/-- Orthogonality of distinct characters over the cube. -/
-private theorem sum_fourierChar_mul (E S U : Finset ι) :
-    ∑ T ∈ E.powerset, (fourierChar S T * fourierChar U T)
-      = if ((S \ U) ∪ (U \ S)) ∩ E = ∅ then (2 ^ E.card : ℝ) else 0 := by
-  have h : ∀ T ∈ E.powerset,
-      fourierChar S T * fourierChar U T
-        = fourierChar ((S \ U) ∪ (U \ S)) T :=
-    fun T _ => fourierChar_mul S U T
-  rw [Finset.sum_congr rfl h]
-  exact sum_fourierChar E _
-
-omit [DecidableEq ι] in
-/-- `2 ^ |E|` as a real is nonzero. -/
-private theorem two_pow_card_ne_zero (E : Finset ι) :
-    (2 ^ E.card : ℝ) ≠ 0 :=
-  pow_ne_zero _ (by norm_num)
-
-/-- Clearing the denominator of a Fourier coefficient. -/
-private theorem fourierCoeff_mul_two_pow (E : Finset ι) (f : Finset ι → ℝ)
-    (S : Finset ι) :
-    fourierCoeff E f S * 2 ^ E.card
-      = ∑ U ∈ E.powerset, f U * fourierChar S U := by
-  unfold fourierCoeff
-  exact div_mul_cancel₀ _ (two_pow_card_ne_zero E)
+/-- Orthogonality over the characters: for `U, T ⊆ E`, the sum of `χ_S(U) χ_S(T)` over `S ⊆ E`
+is `2 ^ |E|` if `U = T` and `0` otherwise. -/
+private theorem sum_fourierChar_mul {E U T : Finset ι} (hU : U ∈ E.powerset)
+    (hT : T ∈ E.powerset) :
+    ∑ S ∈ E.powerset, fourierChar S U * fourierChar S T
+      = if U = T then (2 ^ E.card : ℝ) else 0 := by
+  rw [Finset.mem_powerset] at hU hT
+  simp only [fourierChar_eq_prod, ← Finset.prod_mul_distrib, ← Finset.prod_one_add]
+  split_ifs with h
+  · subst h
+    exact Finset.prod_eq_pow_card fun a _ => by split_ifs <;> norm_num
+  · obtain ⟨a, ha⟩ := Finset.symmDiff_nonempty.2 h
+    obtain ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ := Finset.mem_symmDiff.1 ha
+    · exact Finset.prod_eq_zero (hU h₁) (by simp [h₁, h₂])
+    · exact Finset.prod_eq_zero (hT h₁) (by simp [h₁, h₂])
 
 /-- Fourier inversion on the cube. -/
 public theorem fourier_inversion (E : Finset ι) (f : Finset ι → ℝ)
     (T : Finset ι) (hT : T ∈ E.powerset) :
     f T = ∑ S ∈ E.powerset, fourierCoeff E f S * fourierChar S T := by
-  have horth : ∀ U ∈ E.powerset,
-      (∑ S ∈ E.powerset, fourierChar U S * fourierChar T S)
-        = (if U = T then (2 ^ E.card : ℝ) else 0) := by
-    intro U hU
-    have hsub : U ∪ T ⊆ E :=
-      Finset.union_subset (Finset.mem_powerset.mp hU) (Finset.mem_powerset.mp hT)
-    simp only [sum_fourierChar_mul, ← Finset.symmDiff_def,
-      Finset.inter_eq_left.mpr (Finset.symmDiff_subset_union.trans hsub), Finset.symmDiff_eq_empty]
-  have hswap : (∑ S ∈ E.powerset, ∑ U ∈ E.powerset,
-        f U * (fourierChar S U * fourierChar S T))
-      = ∑ U ∈ E.powerset, f U * (∑ S ∈ E.powerset,
-        fourierChar S U * fourierChar S T) := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun U _ => ?_)
-    rw [Finset.mul_sum]
-  have hinner : ∀ U ∈ E.powerset,
-      (∑ S ∈ E.powerset, fourierChar S U * fourierChar S T)
-        = (if U = T then (2 ^ E.card : ℝ) else 0) := by
-    intro U hU
-    have hcomm : ∀ S ∈ E.powerset,
-        fourierChar S U * fourierChar S T
-          = fourierChar U S * fourierChar T S := by
-      intro S _
-      rw [fourierChar_comm S U, fourierChar_comm S T]
-    rw [Finset.sum_congr rfl hcomm]
-    exact horth U hU
-  have hsum : (∑ S ∈ E.powerset, ∑ U ∈ E.powerset,
-        f U * (fourierChar S U * fourierChar S T))
-      = f T * 2 ^ E.card := by
-    rw [hswap]
-    have hred : ∀ U ∈ E.powerset,
-        f U * (∑ S ∈ E.powerset, fourierChar S U * fourierChar S T)
-          = (if U = T then f U * 2 ^ E.card else 0) := by
-      intro U hU
-      rw [hinner U hU]
-      by_cases hUT : U = T <;> simp [hUT]
-    rw [Finset.sum_congr rfl hred, Finset.sum_ite_eq' _ T _,
-      ite_eq_left hT]
-  have hexpand : (∑ S ∈ E.powerset, fourierCoeff E f S * fourierChar S T)
-        * 2 ^ E.card
-      = f T * 2 ^ E.card := by
-    have hterm : ∀ S ∈ E.powerset,
-        (fourierCoeff E f S * fourierChar S T) * 2 ^ E.card
-          = ∑ U ∈ E.powerset, f U * (fourierChar S U * fourierChar S T) := by
-      intro S _
-      have h1 : (fourierCoeff E f S * fourierChar S T) * 2 ^ E.card
-          = (fourierCoeff E f S * 2 ^ E.card) * fourierChar S T := by
-        ring
-      rw [h1, fourierCoeff_mul_two_pow, Finset.sum_mul]
-      refine Finset.sum_congr rfl (fun U _ => ?_)
-      ring
-    rw [Finset.sum_mul, Finset.sum_congr rfl hterm]
-    exact hsum
-  have hne := two_pow_card_ne_zero E
-  have hcancel : (∑ S ∈ E.powerset, fourierCoeff E f S * fourierChar S T)
-        * 2 ^ E.card = f T * 2 ^ E.card := hexpand
-  have := mul_right_cancel₀ hne hcancel
-  exact this.symm
+  simp only [fourierCoeff, div_mul_eq_mul_div, ← Finset.sum_div, Finset.sum_mul, mul_assoc]
+  rw [Finset.sum_comm, eq_div_iff (by positivity), Finset.sum_congr rfl fun U hU => by
+    rw [← Finset.mul_sum, sum_fourierChar_mul hU hT]]
+  simp [Finset.mem_powerset.1 hT]
 
 /-- Plancherel on the cube: the mean square equals the sum of squared
 Fourier coefficients. -/
 public theorem fourier_plancherel (E : Finset ι) (f : Finset ι → ℝ) :
     (∑ T ∈ E.powerset, f T ^ 2) / 2 ^ E.card
       = ∑ S ∈ E.powerset, fourierCoeff E f S ^ 2 := by
-  have hT : ∀ T ∈ E.powerset,
-      f T ^ 2 = ∑ S ∈ E.powerset,
-        fourierCoeff E f S * (f T * fourierChar S T) := by
-    intro T hT
-    have hinv := fourier_inversion E f T hT
-    have hsq : f T ^ 2 = f T * f T := by ring
-    rw [hsq, hinv, Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun S _ => ?_)
-    ring
-  have hswap : (∑ T ∈ E.powerset, ∑ S ∈ E.powerset,
-        fourierCoeff E f S * (f T * fourierChar S T))
-      = (∑ S ∈ E.powerset, fourierCoeff E f S ^ 2) * 2 ^ E.card := by
-    rw [Finset.sum_comm]
-    have hS : ∀ S ∈ E.powerset,
-        (∑ T ∈ E.powerset, fourierCoeff E f S * (f T * fourierChar S T))
-          = fourierCoeff E f S ^ 2 * 2 ^ E.card := by
-      intro S _
-      have h1 : (∑ T ∈ E.powerset, fourierCoeff E f S * (f T * fourierChar S T))
-          = fourierCoeff E f S * (fourierCoeff E f S * 2 ^ E.card) := by
-        have hfac : (∑ T ∈ E.powerset,
-              fourierCoeff E f S * (f T * fourierChar S T))
-            = fourierCoeff E f S
-              * (∑ T ∈ E.powerset, f T * fourierChar S T) := by
-          rw [Finset.mul_sum]
-        rw [hfac, ← fourierCoeff_mul_two_pow]
-      rw [h1]
-      ring
-    rw [Finset.sum_congr rfl hS, Finset.sum_mul]
-  have htot : (∑ T ∈ E.powerset, f T ^ 2)
-      = (∑ S ∈ E.powerset, fourierCoeff E f S ^ 2) * 2 ^ E.card := by
-    rw [Finset.sum_congr rfl hT]
-    exact hswap
-  rw [htot]
-  exact mul_div_cancel_right₀ _ (two_pow_card_ne_zero E)
+  have h (T) (hT : T ∈ E.powerset) :
+      f T ^ 2 = ∑ S ∈ E.powerset, fourierCoeff E f S * (f T * fourierChar S T) := by
+    simp only [mul_left_comm _ (f T), ← Finset.mul_sum, ← fourier_inversion E f T hT, sq]
+  rw [Finset.sum_congr rfl h, Finset.sum_comm, Finset.sum_div]
+  simp only [← Finset.mul_sum, mul_div_assoc, sq, fourierCoeff]
 
 end FourierLaws
 

@@ -459,8 +459,7 @@ private theorem eq_zero_of_forall_pos_dotProduct {a : N.complexes → ℝ}
     Finset.sum_eq_single c₀] at h0
   · simpa [MvPolynomial.coeff_monomial] using h0
   · intro c _ hc
-    have hne : Finsupp.equivFunOnFinite.symm c.1 ≠ Finsupp.equivFunOnFinite.symm c₀.1 :=
-      fun he => hc (Subtype.ext (Finsupp.equivFunOnFinite.symm.injective he))
+    have hne : c₀.val ≠ c.val := fun he => hc (Subtype.ext he.symm)
     simp [MvPolynomial.coeff_monomial, hne]
   · simp
 

@@ -6,7 +6,11 @@ Let a [constraint network](constraint-networks-and-their-primal-graphs.md) have 
 
 1. **It decides consistency:** the network has a solution if and only if the initial nullary tests pass and no relation $R_A$ produced is empty.
 2. **It makes the network backtrack-free:** if the network is consistent, then the union of the buckets is an equivalent set of constraints along $d$, and assigning $X_1, \dots, X_n$ in this order, each a value consistent with the earlier values and satisfying all the constraints in its bucket, always succeeds without backtracking.
-3. **Complexity:** for $m$ input tables and maximum domain size $k$, the algorithm performs $O\bigl((m+n)\,k^{w^*(d)+1}\bigr)$ tuple operations. The joint scope at each step consists of the current variable and at most $w^*(d)$ earlier neighbours.
+3. **Complexity:** for $m$ input tables and maximum domain size $k$, the algorithm performs $O\bigl((m+n)\,k^{w^*(d)+1}\bigr)$ tuple operations. The joint scope at each step consists of the current variable and at most $w^*(d)$ earlier neighbours. Keeping all buckets for the search in item 2, it needs $O\bigl((m+n)\,k^{w^*(d)+1}\bigr)$ table entries, including the input tables and the temporary joins.
+
+**Bounded induced width.** If $k$ is bounded and $m = O(n)$, the number of tuple operations and the number of table entries are both at most linear in $n$ times an exponential in $w^*(d)$. If the domains and relations are listed explicitly, then for every fixed bound on $w^*(d)$ the algorithm decides consistency in polynomial time, and if the network is consistent, the search finds a solution in polynomial time.
+
+The ordering need not be given. For a fixed $b$, if some ordering has induced width at most $b$, the primal graph has treewidth at most $b$, and a tree decomposition of width at most $b$ can be [found in linear time](../../../TheoryOfComputation/fine-grained-complexity/parameterized-treewidth-and-kernelization/bodlaender-linear-time-treewidth.md). It gives an ordering of induced width at most $b$: drop each leaf bag that is contained in its neighbour, take a variable that occurs only in the bag of a leaf as the last of the remaining variables, remove it, and repeat. These bounds, with their dependence on $m$ and $k$, are derived here.
 
 ## Depends on
 
@@ -15,6 +19,7 @@ Let a [constraint network](constraint-networks-and-their-primal-graphs.md) have 
 
 ## Proof depends on
 
+- [Bodlaender's linear-time FPT algorithm for treewidth](../../../TheoryOfComputation/fine-grained-complexity/parameterized-treewidth-and-kernelization/bodlaender-linear-time-treewidth.md), for an ordering that is not given
 - [Bucket elimination over a commutative semiring](../../machine-learning/probabilistic-graphical-models/bucket-elimination-over-a-commutative-semiring.md)
 
 ## Sources

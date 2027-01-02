@@ -27,6 +27,8 @@ For repeated roots, see [Coprimality test for polynomial separability](../../../
 - [Functional decomposition of polynomials](functional-decomposition-of-polynomials/README.md)
 - [No pair of polynomial-ring identifications swaps a variable and its power](false-of-apply-eq-x-pow-of-apply-eq-x.md)
 - [Polynomials in one variable over a semiring](polynomial-ring.md)
+- [Degree bound for a product of polynomials](degree-bound-for-a-product-of-polynomials.md)
+- [Evaluation of a polynomial product](evaluation-of-a-polynomial-product.md)
 - [The linear coefficient of a product of polynomials](linear-coefficient-of-a-product.md)
 - [Coefficients of a finite sum of polynomials](coefficients-of-finite-sums.md)
 - [Left multiplication by a constant does not increase natural degree](natural-degree-of-a-constant-multiple.md)

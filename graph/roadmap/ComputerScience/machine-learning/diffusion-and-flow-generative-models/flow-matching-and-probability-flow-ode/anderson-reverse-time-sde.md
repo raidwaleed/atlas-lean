@@ -24,6 +24,12 @@ $$
 d\bar{X}_s = \bigl(\bar{X}_s + 2 \nabla \log p_{T - s}(\bar{X}_s)\bigr)\, ds + \sqrt{2}\, d\bar{W}_s.
 $$
 
+## Proof sketch
+
+**Forward Fokker–Planck equation.** We have $\partial_t p_t = -\nabla \cdot (p_t f) + \frac{1}{2} g^2 \Delta p_t$ in the weak sense.
+
+**Reverse-time generator via integration by parts.** For smooth test functions $\varphi, \psi \in C_c^\infty(\mathbb{R}^d)$ and $0 < s < t < T$, compute $\frac{d}{ds} \mathbb{E}[\varphi(X_s) \psi(X_t)]$ using the forward and backward Kolmogorov equations and integrate by parts against $p_s$ to identify the backward drift $-f + g^2 \nabla \log p_s$.
+
 ## Depends on
 
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)

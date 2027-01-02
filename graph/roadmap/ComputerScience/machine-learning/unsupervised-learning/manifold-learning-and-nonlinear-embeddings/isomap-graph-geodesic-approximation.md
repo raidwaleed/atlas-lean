@@ -10,6 +10,10 @@ $$
 
 Consequently, for samples from a density bounded below on $M$, if $\varepsilon\to0$ and $\delta/\varepsilon\to0$ in probability, then $d_G/d_M\to1$ uniformly over pairs of distinct sample points; this is the convergence statement underlying Isomap (classical multidimensional scaling applied to $d_G$).
 
+## Proof sketch
+
+Upper bound: for distinct $x,y$, take a minimizing geodesic from $x$ to $y$ of length $L=d_M(x,y)$, which is a geodesic segment of the metric space $(M,d_M)$, so points at parameter distance $t$ are at $d_M$-distance $t$; split it into $m=\lceil L/(\varepsilon-2\delta)\rceil$ equal pieces, and replace each interior division point by a sample point within geodesic distance $\delta$; consecutive chosen points are within geodesic, hence Euclidean, distance $L/m+2\delta\le\varepsilon$, so distinct consecutive points are joined by edges, and the path length is at most $L+2\delta(m-1)\le L(1+2\delta/(\varepsilon-2\delta))$. Lower bound: for an edge with $\|x-y\|\le\varepsilon<s_0$, branch separation gives $\ell=d_M(x,y)<\pi r_0$; for a unit-speed geodesic $\gamma$ of length $\ell<\pi r_0$ the tangent moves on the unit sphere at speed at most $1/r_0$, so $\langle\gamma'(s),\gamma'(\ell/2)\rangle\ge\cos((s-\ell/2)/r_0)$ and integrating gives $\|x-y\|\ge2r_0\sin(\ell/(2r_0))$ in any dimension, hence $\ell\le\pi\varepsilon/2$ and $\|x-y\|\ge\ell(1-\ell^2/(24r_0^2))\ge\ell(1-\pi^2\varepsilon^2/(96r_0^2))$; sum over the edges of a shortest graph path and use the triangle inequality for $d_M$. For i.i.d. samples from the stated density and fixed $\delta>0$, $\delta$-density holds with high probability by a covering argument.
+
 ## Expansion
 
 

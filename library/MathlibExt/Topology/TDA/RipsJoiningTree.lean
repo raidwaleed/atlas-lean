@@ -120,48 +120,34 @@ private lemma distinct_pairs
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ d p e.1 e.2) {e | e.1 < e.2})
     {a b c v : Fin n} (hab : a ≠ b) (hcv : c ≠ v) (he : d p a b = d p c v) :
     s(a, b) = s(c, v) := by
-  have sorted {i j k l : Fin n} (hij : i < j) (hkl : k < l) (hh : d p i j = d p k l) :
-      s(i, j) = s(k, l) := by
-    obtain ⟨rfl, rfl⟩ := Prod.mk.inj (hd (x₁ := (i, j)) (x₂ := (k, l)) hij hkl hh)
-    rfl
-  rcases hab.lt_or_gt with h | h <;> rcases hcv.lt_or_gt with h' | h'
-  · exact sorted h h' he
-  · exact (sorted h h' (he.trans (_root_.dist_comm ..))).trans Sym2.eq_swap
-  · exact Sym2.eq_swap.trans (sorted h h' ((_root_.dist_comm ..).trans he))
-  · exact Sym2.eq_swap.trans ((sorted h h'
-      ((_root_.dist_comm ..).trans (he.trans (_root_.dist_comm ..)))).trans Sym2.eq_swap)
+  wlog h : a < b generalizing a b
+  · exact Sym2.eq_swap.trans (this hab.symm ((_root_.dist_comm ..).trans he)
+      (hab.lt_or_gt.resolve_left h))
+  wlog h' : c < v generalizing c v
+  · exact (this hcv.symm (he.trans (_root_.dist_comm ..))
+      (hcv.lt_or_gt.resolve_left h')).trans Sym2.eq_swap
+  obtain ⟨rfl, rfl⟩ := Prod.mk.inj (hd (x₁ := (a, b)) (x₂ := (c, v)) h h' he)
+  rfl
 
 private lemma joining_acyclic
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ d p e.1 e.2) {e | e.1 < e.2}) :
     (ripsJoiningGraph p).IsAcyclic := by
   classical
   let T := ripsJoiningGraph p
-  -- Restore the longest edge last. Every path without that edge uses strictly shorter edges.
+  -- A cycle cannot close at its longest edge: the other edges are all strictly shorter.
   have ac (s : Finset (Sym2 (Fin n))) : (s : Set _) ⊆ T.edgeSet →
       (fromEdgeSet (s : Set (Sym2 (Fin n)))).IsAcyclic := by
-    induction s using Finset.strongInductionOn with | _ s ih =>
-      intro hs
-      by_cases hn : s.Nonempty
-      · obtain ⟨e, he, hmax⟩ := s.exists_max_image (edgeLength p) hn
-        induction e using Sym2.ind with | _ a b =>
-          have hab : T.Adj a b := hs he
-          let r := s.erase s(a, b)
-          have hr := ih r (Finset.erase_ssubset he) (fun _ hz ↦ hs (Finset.mem_of_mem_erase hz))
-          have hsub : fromEdgeSet (r : Set (Sym2 (Fin n))) ≤ strictRipsGraph p (d p a b) := by
-            intro i j h
-            obtain ⟨hmem, hne⟩ := (fromEdgeSet_adj _).mp h
-            obtain ⟨hne', hm'⟩ := Finset.mem_erase.mp hmem
-            exact ⟨hne, (hmax s(i, j) hm').lt_of_ne fun hlen ↦
-              hne' (distinct_pairs p hd hne hab.ne hlen)⟩
-          have eqS : fromEdgeSet (s : Set (Sym2 (Fin n))) =
-              fromEdgeSet (r : Set (Sym2 (Fin n))) ⊔ edge a b := by
-            rw [← Finset.insert_erase he, Finset.coe_insert, Set.insert_eq, fromEdgeSet_union,
-              sup_comm]
-            rfl
-          rw [eqS]
-          exact hr.sup_edge_of_not_reachable (fun h ↦ hab (h.mono hsub))
-      · rw [Finset.not_nonempty_iff_eq_empty.mp hn]
-        simp
+    induction s using Finset.induction_on_max_value (edgeLength p) with
+    | empty => simp
+    | insert e s he hmax ih =>
+      induction e using Sym2.ind with | _ a b =>
+        rw [Finset.coe_insert, Set.insert_subset_iff, Set.insert_eq, fromEdgeSet_union, sup_comm]
+        rintro ⟨(hab : T.Adj a b), hs⟩
+        refine (ih hs).sup_edge_of_not_reachable (u := a) (v := b) fun h ↦ hab (h.mono ?_)
+        intro i j hij
+        obtain ⟨hm, hne⟩ := (fromEdgeSet_adj _).mp hij
+        exact ⟨hne, (hmax s(i, j) hm).lt_of_ne fun hlen ↦
+          he (distinct_pairs p hd hne hab.ne hlen ▸ hm)⟩
   have h := ac T.edgeFinset (by simp)
   simpa [T] using h
 
@@ -180,6 +166,16 @@ public theorem ripsJoiningGraph_isTree (hn : 0 < n)
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   exact ⟨⟨joining_preconnected p⟩, joining_acyclic p hd⟩
 
+-- With distinct distances, a relative neighborhood edge cannot be a triangle's longest side.
+private lemma longer_side
+    (hd : Set.InjOn (fun e : Fin n × Fin n ↦ d p e.1 e.2) {e | e.1 < e.2})
+    {a b c : Fin n} (ab : (relativeNeighborhoodGraph p).Adj a b) (hac : a ≠ c) (hbc : b ≠ c) :
+    d p a b < d p a c ∨ d p a b < d p b c := by
+  by_contra! h
+  have ne {i : Fin n} (hic : i ≠ c) : d p i c ≠ d p a b := fun e ↦ by
+    simpa [Sym2.eq_iff, hac.symm, hbc.symm] using distinct_pairs p hd hic ab.ne e
+  exact ab.2 ⟨c, h.1.lt_of_ne (ne hac), h.2.lt_of_ne (ne hbc)⟩
+
 /-- **Distinct pair distances rule out triangles in the relative neighborhood graph.** If the
 unordered pairs of labels have distinct distances, no three labels of the finite cloud are
 pairwise adjacent in its relative neighborhood graph.
@@ -193,26 +189,13 @@ public theorem relativeNeighborhoodGraph_cliqueFree_three
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ dist (p e.1) (p e.2)) {e | e.1 < e.2}) :
     (relativeNeighborhoodGraph p).CliqueFree 3 := by
   intro s hs
-  obtain ⟨a, b, c, hab, hac, hbc, rfl⟩ := Finset.card_eq_three.mp hs.card_eq
-  have ha : a ∈ ({a, b, c} : Finset _) := by simp
-  have hb : b ∈ ({a, b, c} : Finset _) := by simp
-  have hc : c ∈ ({a, b, c} : Finset _) := by simp
-  have ab := hs.isClique ha hb hab
-  have ac := hs.isClique ha hc hac
-  have bc := hs.isClique hb hc hbc
-  have h₁ : d p a b ≠ d p a c := fun h ↦ by
-    have := Sym2.eq_iff.mp (distinct_pairs p hd hab hac h); grind
-  have h₂ : d p a b ≠ d p b c := fun h ↦ by
-    have := Sym2.eq_iff.mp (distinct_pairs p hd hab hbc h); grind
-  have h₃ : d p a c ≠ d p b c := fun h ↦ by
-    have := Sym2.eq_iff.mp (distinct_pairs p hd hac hbc h); grind
-  rcases h₁.lt_or_gt with h | h
-  · rcases h₃.lt_or_gt with h' | h'
-    · exact bc.2 ⟨a, (_root_.dist_comm ..).trans_lt (h.trans h'), (_root_.dist_comm ..).trans_lt h'⟩
-    · exact ac.2 ⟨b, h, (_root_.dist_comm ..).trans_lt h'⟩
-  · rcases h₂.lt_or_gt with h' | h'
-    · exact bc.2 ⟨a, (_root_.dist_comm ..).trans_lt h', (_root_.dist_comm ..).trans_lt (h.trans h')⟩
-    · exact ab.2 ⟨c, h, h'⟩
+  obtain ⟨a, b, c, ab, ac, bc, -⟩ := is3Clique_iff.mp hs
+  have h₁ := longer_side p hd ab ac.ne bc.ne
+  have h₂ := longer_side p hd ac ab.ne bc.ne'
+  have h₃ := longer_side p hd bc ab.ne' ac.ne'
+  simp only [d, _root_.dist_comm (p c) (p b), _root_.dist_comm (p b) (p a),
+    _root_.dist_comm (p c) (p a)] at h₁ h₂ h₃
+  grind
 
 /-- **Edge count after removing the component-joining tree from the relative neighborhood graph.**
 For a cloud of $n\ge1$ labelled points with distinct distances on unordered pairs, let $R$ be

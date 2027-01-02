@@ -30,10 +30,8 @@ example (u : C(AddCircle (2 * Real.pi), ℂ)) (x : AddCircle (2 * Real.pi)) :
     symmetricDeriv 2 1 u x = 0 := by
   norm_num [symmetricDeriv]
 
-example (u : C(AddCircle (2 * Real.pi), ℂ)) (hs : Summable (fun k : ℤ => ‖fourierCoeff (⇑u) k‖))
-    (hp : ∀ x : AddCircle (2 * Real.pi),
-      HasSum (fun k : ℤ => fourierCoeff (⇑u) k • fourier k x) (u x)) :
+example (u : C(AddCircle (2 * Real.pi), ℂ)) (hs : Summable (fun k : ℤ => ‖fourierCoeff (⇑u) k‖)) :
     discreteCoeff 4 u (-2) = fourierCoeff (⇑u) (-2) +
       ∑' m : {m : ℤ // m ≠ 0}, fourierCoeff (⇑u) (-2 + (m : ℤ) * 4) := by
-  exact (spectralInterpolationAliasingIdentity (N := 4) (M := 2) rfl (by decide) u hs hp).1
+  exact (spectralInterpolationAliasingIdentity (N := 4) (M := 2) (by decide) u hs).1
     (-2) (by decide)

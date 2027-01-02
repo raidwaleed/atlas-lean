@@ -18,16 +18,7 @@ Yiu gives the two barycentric coordinate triples, $(s - a : s - b : s - c)$ for 
 
 ## Proof sketch
 
-The excircle tangent lengths put $E_A$ at $((s - b) B + (s - c) C)/a$, and similarly for $E_B$ and $E_C$, so the point given by the formula lies on all three lines, and in particular it is the common point $N$ of the first two. The angle bisector theorem puts the foot of the bisector from $A$ at $(b B + c C)/(b + c)$, which gives the barycentric coordinates $a : b : c$ of the incenter. The identity is then $3G - 2I = N$.
-
-## Depends on
-
-None among the graph's pages: the statement uses only the excircles, their touch points, the incenter and the centroid, defined in its opening.
-
-## Proof depends on
-
-- [Tangent lengths of an excircle](excircle-tangent-lengths.md)
-- [Angle bisector theorem](../../sides-and-angles/angle-bisector-theorem/angle-bisector-theorem.md)
+The [excircle tangent lengths](excircle-tangent-lengths.md) put $E_A$ at $((s - b) B + (s - c) C)/a$, and similarly for $E_B$ and $E_C$, so the point given by the formula lies on all three lines, and in particular it is the common point $N$ of the first two. The [angle bisector theorem](../../sides-and-angles/angle-bisector-theorem/angle-bisector-theorem.md) puts the foot of the bisector from $A$ at $(b B + c C)/(b + c)$, which gives the barycentric coordinates $a : b : c$ of the incenter. The identity is then $3G - 2I = N$.
 
 ## Sources
 

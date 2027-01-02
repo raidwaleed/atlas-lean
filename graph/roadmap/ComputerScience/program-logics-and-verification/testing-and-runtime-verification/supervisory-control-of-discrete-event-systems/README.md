@@ -2,6 +2,9 @@
 
 Observation, detectability and consistency properties of partially observed discrete-event systems and their verification.
 
+Mathematics Subject Classification (MSC2020): 93C65.
+
+- [Discrete-event systems: core results](discrete-event-systems-core-results.md)
 - [Natural projection](proj.md)
 - [Prefix-closed language](is-prefix-closed.md)
 - [Observation consistency](observation-consistent.md)

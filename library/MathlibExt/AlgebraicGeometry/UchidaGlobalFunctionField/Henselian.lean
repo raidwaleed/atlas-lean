@@ -274,7 +274,8 @@ private theorem le_decompositionSubgroup_of_comap_eq (F : Type*) [Field F] [Fini
     intro htop
     apply hBtop
     have := congrArg (fun C => (g : Gal(K'/K))⁻¹ • C) htop
-    simpa [smul_top] using this
+    exact (inv_smul_smul (g : Gal(K'/K)) B).symm.trans
+      (this.trans (smul_top (α := ValuationSubring K') (g : Gal(K'/K))⁻¹))
   -- an element of `Gal(K'/(fixedField T)(α))` carrying `g • B` to `B`
   obtain ⟨u, hu, hugB⟩ := exists_fixing_smul_eq F L _ B hgBtop hLB
   have huT : u ∈ T := by
@@ -286,7 +287,7 @@ private theorem le_decompositionSubgroup_of_comap_eq (F : Type*) [Field F] [Fini
   have hugD : (⟨u * g, T.mul_mem huT g.2⟩ : T) ∈ D := by
     rw [Subgroup.mem_subgroupOf]
     change (u * (g : Gal(K'/K))) • B = B
-    rw [mul_smul, hugB]
+    exact (mul_smul u (g : Gal(K'/K)) B).trans hugB
   have h1 : (u * (g : Gal(K'/K))) α = α := hαk _ (hDψ hugD)
   rw [AlgEquiv.mul_apply, hgα, map_mul, hu α hαL, hηT u huT] at h1
   exact hη1 (mul_right_cancel₀ hα0 (h1.trans (one_mul α).symm))
@@ -385,13 +386,15 @@ theorem exists_decompositionSubgroup_map_le_of_localGlobal
     have h1 : ϕ s ∈ B.decompositionSubgroup K₂ := hsM
     have h2 : ϕ s ∈ (ϕ h • B).decompositionSubgroup K₂ := by
       have h3 : ϕ (h⁻¹ * s * h) • B = B := hsh
-      rw [map_mul, map_mul, map_inv, mul_smul, mul_smul, inv_smul_eq_iff] at h3
-      exact h3
+      rw [map_mul, map_mul, map_inv, mul_assoc] at h3
+      exact (mul_smul (ϕ s) (ϕ h) B).symm.trans
+        (inv_smul_eq_iff.mp ((mul_smul (ϕ h)⁻¹ (ϕ s * ϕ h) B).symm.trans h3))
     have hB2 : ϕ h • B ≠ ⊤ := by
       intro htop
       apply hB
       have := congrArg (fun C => (ϕ h)⁻¹ • C) htop
-      simpa [smul_top] using this
+      exact (inv_smul_smul (ϕ h) B).symm.trans
+        (this.trans (smul_top (α := ValuationSubring K₂') (ϕ h)⁻¹))
     have heq := eq_of_mem_decompositionSubgroup_of_isProPowElement (K := K₂) F₂ hℓ hℓ2 hℓ₂ B
       (ϕ h • B) hB hB2 (ϕ s) (by simpa using hs1) hsl h1 h2
     change ϕ h • B = B

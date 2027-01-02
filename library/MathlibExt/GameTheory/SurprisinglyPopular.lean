@@ -76,32 +76,6 @@ variable (M : SignalModel Bool Bool)
 
 /-! ### Two worlds and two answers -/
 
--- The posterior of the world `true` and that of the world `false` sum to one.
-private lemma statePosterior_false (s : Bool) :
-    M.statePosterior s false = 1 - M.statePosterior s true := by
-  have := M.sum_statePosterior s
-  rw [Fintype.sum_bool] at this
-  linarith
-
--- The likelihoods of the two answers sum to one.
-private lemma lik_false (ω : Bool) : M.lik ω false = 1 - M.lik ω true := by
-  have := M.lik_sum ω
-  rw [Fintype.sum_bool] at this
-  linarith
-
--- The predictions of the two answers sum to one.
-private lemma peerPosterior_false (s : Bool) :
-    M.peerPosterior s false = 1 - M.peerPosterior s true := by
-  have := M.sum_peerPosterior s
-  rw [Fintype.sum_bool] at this
-  linarith
-
--- The mean predictions of the two answers sum to one.
-private lemma meanPrediction_false (ω : Bool) :
-    meanPrediction M ω false = 1 - meanPrediction M ω true := by
-  simp only [meanPrediction, Fintype.sum_bool, peerPosterior_false, lik_false]
-  ring
-
 /-! ### Documented results -/
 
 /-- **When the answer $\mathsf{true}$ is more likely in the world $\mathsf{true}$, every
@@ -119,11 +93,14 @@ solution to the single-question crowd wisdom problem*, Nature 541 (2017). Derive
 bounds, with their proof. -/
 theorem lik_false_lt_peerPosterior_lt (h : M.lik false true < M.lik true true) (s : Bool) :
     M.lik false true < M.peerPosterior s true ∧ M.peerPosterior s true < M.lik true true := by
-  rw [M.peerPosterior_eq_sum, Fintype.sum_bool, statePosterior_false]
-  have hq0 := M.statePosterior_pos s true
-  have hq1 := M.statePosterior_pos s false
-  rw [statePosterior_false] at hq1
-  constructor <;> nlinarith
+  have hsum := M.sum_statePosterior s
+  rw [Fintype.sum_bool] at hsum
+  rw [M.peerPosterior_eq_sum, Fintype.sum_bool]
+  constructor
+  · linarith [congrArg (· * M.lik false true) hsum,
+      mul_lt_mul_of_pos_left h (M.statePosterior_pos s true)]
+  · linarith [congrArg (· * M.lik true true) hsum,
+      mul_lt_mul_of_pos_left h (M.statePosterior_pos s false)]
 
 /-- **When the answer $\mathsf{true}$ is more likely in the world $\mathsf{true}$, the answer whose
 actual share exceeds its average predicted share is exactly the true world, for every prior.** Two
@@ -143,37 +120,23 @@ J. McCoy, *A solution to the single-question crowd wisdom problem*, Nature 541 (
 the statement in the common-prior signal model, with its proof. -/
 theorem meanPrediction_lt_lik_iff (h : M.lik false true < M.lik true true) (ω s : Bool) :
     meanPrediction M ω s < M.lik ω s ↔ s = ω := by
-  -- the mean prediction of the answer `true` lies strictly between the two likelihoods
-  have hb : ∀ ω, M.lik false true < meanPrediction M ω true ∧
-      meanPrediction M ω true < M.lik true true := by
-    intro ω
-    have h0 := lik_false_lt_peerPosterior_lt M h false
-    have h1 := lik_false_lt_peerPosterior_lt M h true
-    have hl0 := M.lik_pos ω false
-    have hl1 := M.lik_pos ω true
-    have hsum : M.lik ω false + M.lik ω true = 1 := by
-      have := M.lik_sum ω; rwa [Fintype.sum_bool, add_comm] at this
-    simp only [meanPrediction, Fintype.sum_bool]
-    obtain ⟨a0, b0⟩ := h0
-    obtain ⟨a1, b1⟩ := h1
-    have e1 : M.lik ω false * M.lik false true + M.lik ω true * M.lik false true =
-        M.lik false true := by rw [← add_mul, hsum, one_mul]
-    have e2 : M.lik ω false * M.lik true true + M.lik ω true * M.lik true true =
-        M.lik true true := by rw [← add_mul, hsum, one_mul]
-    constructor
-    · linarith [mul_lt_mul_of_pos_left a0 hl0, mul_lt_mul_of_pos_left a1 hl1]
-    · linarith [mul_lt_mul_of_pos_left b0 hl0, mul_lt_mul_of_pos_left b1 hl1]
-  cases ω <;> cases s
-  · simp only [iff_true]
-    rw [meanPrediction_false, lik_false]
-    linarith [(hb false).1]
-  · simp only [Bool.true_eq_false, iff_false, not_lt]
-    exact (hb false).1.le
-  · simp only [Bool.false_eq_true, iff_false, not_lt]
-    rw [meanPrediction_false, lik_false]
-    linarith [(hb true).2]
-  · simp only [iff_true]
-    exact (hb true).2
+  have hlik := M.lik_sum ω
+  have hmean : ∑ t, meanPrediction M ω t = 1 := by
+    unfold meanPrediction
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum, M.sum_peerPosterior, mul_one]
+    exact hlik
+  have hlo : M.lik false true < meanPrediction M ω true := by
+    rw [← one_mul (M.lik false true), ← hlik, Finset.sum_mul]
+    exact Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun t _ =>
+      mul_lt_mul_of_pos_left (lik_false_lt_peerPosterior_lt M h t).1 (M.lik_pos ω t)
+  have hhi : meanPrediction M ω true < M.lik true true := by
+    rw [← one_mul (M.lik true true), ← hlik, Finset.sum_mul]
+    exact Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun t _ =>
+      mul_lt_mul_of_pos_left (lik_false_lt_peerPosterior_lt M h t).2 (M.lik_pos ω t)
+  rw [Fintype.sum_bool] at hlik hmean
+  cases ω <;> cases s <;>
+    simp only [Bool.false_eq_true, Bool.true_eq_false, iff_true, iff_false, not_lt] <;> linarith
 
 /-- **In a common-prior model with two worlds and two answers, the majority answer is right in the
 world $\mathsf{true}$ exactly when $\alpha > 1/2$, and in the world $\mathsf{false}$ exactly when
@@ -192,7 +155,9 @@ statement, with its proof. -/
 theorem majority_iff :
     (M.lik true false < M.lik true true ↔ 1 / 2 < M.lik true true) ∧
       (M.lik false true < M.lik false false ↔ M.lik false true < 1 / 2) := by
-  rw [lik_false M true, lik_false M false]
+  have ht := M.lik_sum true
+  have hf := M.lik_sum false
+  rw [Fintype.sum_bool] at ht hf
   constructor <;> constructor <;> intro h <;> linarith
 
 end MathlibExt.GameTheory.SurprisinglyPopular

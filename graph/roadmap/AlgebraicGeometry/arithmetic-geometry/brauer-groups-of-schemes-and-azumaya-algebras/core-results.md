@@ -15,17 +15,21 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. The Brauer group of a regular integral scheme injects into that of its function field
-2. Residue maps along divisors and purity for the Brauer group
-3. Brauer group of affine and projective space over a field
-4. Vanishing of the Brauer group of a smooth curve over an algebraically closed field
-5. Gabber’s identification of the Azumaya Brauer group with the torsion in second étale multiplicative cohomology for schemes with an ample line bundle
-6. Severi–Brauer schemes and Azumaya algebras
-7. Brauer group of a smooth complex projective variety by Betti number, Picard number and torsion in third integral cohomology
-8. De Jong’s period–index theorem for Brauer classes of order invertible over an algebraically closed base on the function field of a surface
-9. Equivalence of the divisor Tate conjecture for smooth projective surfaces over finite fields with finiteness of the prime-to-characteristic Brauer group
+
+- Vanishing of the Brauer group of a smooth curve over an algebraically closed field: [Brauer group of a smooth curve over an algebraically closed field](brauer-group-of-a-smooth-curve.md), for connected curves
+- Brauer group of a smooth complex projective variety by Betti number, Picard number and torsion in third integral cohomology: [Brauer group of a smooth connected complex projective variety](brauer-group-of-a-complex-projective-variety.md), for connected varieties
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The Brauer group of a regular integral scheme injects into that of its function field; a part, a special case or a related result is on [Restriction of Brauer classes on a regular integral Noetherian scheme to its function field](restriction-to-the-function-field.md)
+2. Residue maps along divisors and purity for the Brauer group; a part, a special case or a related result is on [Unramified Brauer group and birational invariance](../../../NumberTheory/arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
+3. Brauer group of affine and projective space over a field; a part, a special case or a related result is on [Unramified Brauer group and birational invariance](../../../NumberTheory/arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/unramified-brauer-group-and-birational-invariance.md)
+4. Gabber’s identification of the Azumaya Brauer group with the torsion in second étale multiplicative cohomology for schemes with an ample line bundle; a part, a special case or a related result is on [Cohomological and Azumaya Brauer groups of a scheme](../../../NumberTheory/arithmetic-geometry/local-to-global-principles-and-obstructions/hasse-principle-and-brauer-groups/cohomological-brauer-group-of-a-scheme.md)
+5. Severi–Brauer schemes and Azumaya algebras
+6. De Jong’s period–index theorem for Brauer classes of order invertible over an algebraically closed base on the function field of a surface
+7. Equivalence of the divisor Tate conjecture for smooth projective surfaces over finite fields with finiteness of the prime-to-characteristic Brauer group
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

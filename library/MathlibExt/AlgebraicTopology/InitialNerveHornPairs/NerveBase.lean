@@ -9,7 +9,7 @@ module
 
 public import MathlibExt.AlgebraicTopology.InitialNerveHornPairs.IdentityHorn
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
-import MathlibExt.AlgebraicTopology.SimplicialSet.StdSimplexCompat
+import Mathlib.AlgebraicTopology.SimplicialSet.StdSimplex
 
 /-!
 # Initial edges over an ordinary nerve

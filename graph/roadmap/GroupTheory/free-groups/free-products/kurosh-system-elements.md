@@ -17,22 +17,18 @@ The following statements hold for all indicated indices:
 1. If $x_1,x_2\in G_\alpha$ and $H_ix_1=H_j$, then $y_{i,x_1}y_{j,x_2}=y_{i,x_1x_2}$.
 2. If $x\in G_\alpha$, $u=\alpha(HuG_\alpha)$ and $H_i\subseteq HuG_\alpha$, then $y_{i,x}\in uG_\alpha u^{-1}\cap H$.
 3. If $u=\alpha(HuG_\alpha)$ and $h\in uG_\alpha u^{-1}\cap H$, then $h=y_{Hu,x}$ for some $x\in G_\alpha$.
-4. If $1\ne u=\alpha(HuG_\alpha)$ ends in a $\beta$-syllable, then $z_{Hu,\alpha}=z_{Hu,\beta}$.
+4. If $1\ne u=\alpha(HuG_\alpha)$ ends in a $\beta$-syllable, that is, the last letter of its [normal form](normal-form-in-a-free-product.md) comes from $G_\beta$, then $z_{Hu,\alpha}=z_{Hu,\beta}$.
 
 ## Depends on
 
 - [Kurosh system](kurosh-system.md)
 - [Free product of monoids and groups](free-product.md)
 - [Subgroup](../../group-basics/subgroup.md)
+- [Normal form in a free product](normal-form-in-a-free-product.md)
 
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Define the *last syllable* of a nonidentity element $g=g_1\cdots g_m$ of $G=\ast_{\alpha\in A}G_\alpha$, written in normal form, as the index $\alpha$ with $g_m\in G_\alpha$; then $g$ *ends in the syllable* $\alpha$ (Ribes and Steinberg, 2010, §4.1, p. 60).
-- Prove that every nonidentity element of a free product has a unique reduced expression with nonidentity syllables from alternating factors (used without proof in Ribes and Steinberg, 2010, §4.1, citing R. C. Lyndon and P. E. Schupp, *Combinatorial group theory*, Springer, 1977, Chapter IV).
 
 ## Sources
 

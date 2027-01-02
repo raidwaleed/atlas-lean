@@ -8,11 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.MachineLearning.NeuralNetworks.NGraph
 public import Mathlib.Data.Set.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 public import Mathlib.Algebra.Order.Field.Rat
-public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Computability.Partrec
 public import Mathlib.Data.Matrix.Mul
 
@@ -51,13 +51,6 @@ ACM Trans. Comput. Logic 27(2) (2026); arXiv:2404.18151v4, Section 3 (Preliminar
 namespace Cslib.MachineLearning.AggregateCombineGNN
 
 open Matrix
-
-/-- An `n`-graph on the vertex type `V`: a directed graph, self-loops allowed, together with `n`
-vertex colors `U_c ⊆ V`. The source's vertex set is nonempty and finite; this is imposed by
-`[Fintype V]` and `[Nonempty V]` where it is used. -/
-structure NGraph (n : ℕ) (V : Type*) extends Digraph V where
-  /-- The vertices of color `c`. -/
-  color : Fin n → Set V
 
 /-- A function `σ : ℚ → ℚ` is computable if some computable function on (numerator,
 denominator) pairs maps the reduced form of each `q` to the reduced form of `σ q`. -/

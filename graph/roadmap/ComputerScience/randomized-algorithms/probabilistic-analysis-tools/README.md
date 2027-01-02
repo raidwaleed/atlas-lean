@@ -1,6 +1,9 @@
 # Probabilistic analysis tools
 
-- [Error amplification by independent repetition](error-amplification-by-independent-repetition.md)
+Mathematics Subject Classification (MSC2020): 68Q87.
+
+- [Probability in the theory of computing: core results](probability-in-the-theory-core-results.md)
+- [Error amplification](error-amplification/README.md)
 - [Distributional Johnson–Lindenstrauss lemma](distributional-johnsonlindenstrauss-lemma.md)
 - [Las Vegas and Monte Carlo algorithms](las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
 - [Las Vegas computation at a fixed input](las-vegas-and-monte-carlo-algorithms.md)

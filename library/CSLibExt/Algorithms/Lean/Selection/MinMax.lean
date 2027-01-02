@@ -37,10 +37,7 @@ universe u
 
 private theorem orderPair_ret {α : Type u} [LinearOrder α] (a b : α) :
     (orderPair a b).ret = (min a b, max a b) := by
-  by_cases hab : a ≤ b
-  · simp [orderPair, hab]
-  · have hba : b ≤ a := (lt_of_not_ge hab).le
-    simp [orderPair, hab, min_eq_right hba, max_eq_left hba]
+  by_cases hab : a ≤ b <;> simp [orderPair, min_def, max_def, hab]
 
 private theorem orderPair_time {α : Type u} [LinearOrder α] (a b : α) :
     (orderPair a b).time = 1 := by
@@ -84,43 +81,27 @@ public def minMax {α : Type u} [LinearOrder α] (xs : List α) :
         let pair ← orderPair a b
         some <$> scanPairs pair.1 pair.2 rest
 
-private theorem improveMin_eq {α : Type u} [LinearOrder α] (lo a : α) :
-    (if a < lo then a else lo) = min lo a := by
-  split_ifs with h
-  · exact (min_eq_right h.le).symm
-  · exact (min_eq_left (le_of_not_gt h)).symm
-
-private theorem improveMax_eq {α : Type u} [LinearOrder α] (hi a : α) :
-    (if hi < a then a else hi) = max hi a := by
-  split_ifs with h
-  · exact (max_eq_right h.le).symm
-  · exact (max_eq_left (le_of_not_gt h)).symm
-
 private theorem scanPairs_ret {α : Type u} [LinearOrder α] (lo hi : α)
     (xs : List α) :
     (scanPairs lo hi xs).ret = (xs.foldl min lo, xs.foldl max hi) := by
   induction xs using List.twoStepInduction generalizing lo hi with
   | nil => simp [scanPairs]
-  | singleton a => simp [scanPairs, improveMin_eq, improveMax_eq]
+  | singleton a => simp [scanPairs, ← min_def_lt', ← max_def_lt]
   | cons_cons a b xs ih _ =>
-      simp [scanPairs, orderPair_ret, improveMin_eq, improveMax_eq, ih,
-        min_assoc, max_assoc]
+      simp [scanPairs, orderPair_ret, ← min_def_lt', ← max_def_lt, ih, min_assoc, max_assoc]
 
 private theorem scanPairs_time_even {α : Type u} [LinearOrder α] (lo hi : α)
     (xs : List α) (k : Nat) (hlen : xs.length = 2 * k) :
     (scanPairs lo hi xs).time = 3 * k := by
   induction xs using List.twoStepInduction generalizing lo hi k with
   | nil =>
-      have hk : k = 0 := by simp only [List.length_nil] at hlen; omega
-      simp [scanPairs, hk]
+      simp only [List.length_nil] at hlen
+      simp [scanPairs, show k = 0 by omega]
   | singleton a => simp only [List.length_singleton] at hlen; omega
   | cons_cons a b xs ih _ =>
-      have htail : xs.length = 2 * (k - 1) := by
-        simp only [List.length_cons] at hlen
-        omega
-      simp only [scanPairs, time_bind, time_tick, orderPair_time]
-      rw [ih _ _ (k - 1) htail]
       simp only [List.length_cons] at hlen
+      simp only [scanPairs, time_bind, time_tick, orderPair_time]
+      rw [ih _ _ (k - 1) (by omega)]
       omega
 
 @[expose] public section
@@ -131,14 +112,8 @@ when $xs$ is empty, and returns the pair $(\min xs, \max xs)$ of the least and g
 of $xs$ otherwise. -/
 theorem minMax_ret {α : Type u} [LinearOrder α] (xs : List α) :
     (minMax xs).ret = xs.min?.bind (fun lo => xs.max?.map (fun hi => (lo, hi))) := by
-  cases xs with
-  | nil => simp [minMax, List.min?, List.max?]
-  | cons a xs =>
-      cases xs with
-      | nil => simp [minMax, List.min?, List.max?]
-      | cons b xs =>
-          by_cases h : (xs.length + 1 + 1) % 2 = 1 <;>
-            simp [minMax, h, scanPairs_ret, orderPair_ret, List.min?, List.max?]
+  rcases xs with _ | ⟨a, _ | ⟨b, xs⟩⟩ <;> simp [minMax, List.min?, List.max?]
+  split <;> simp [scanPairs_ret, orderPair_ret]
 
 /-- **The min–max algorithm returns no result exactly on the empty list.** For every list $xs$
 over a linearly ordered type, the simultaneous minimum and maximum algorithm returns no result on
@@ -155,15 +130,8 @@ $x$ in $xs$, and $x \le hi$ for every $x$ in $xs$. -/
 theorem minMax_eq_some_iff {α : Type u} [LinearOrder α] (xs : List α) (lo hi : α) :
     (minMax xs).ret = some (lo, hi) ↔
       lo ∈ xs ∧ hi ∈ xs ∧ (∀ x ∈ xs, lo ≤ x) ∧ (∀ x ∈ xs, x ≤ hi) := by
-  rw [minMax_ret]
-  simp only [Option.bind_eq_some_iff, Option.map_eq_some_iff, Prod.mk.injEq]
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl, rfl⟩
-    exact ⟨(List.min?_eq_some_iff.mp ha).1, (List.max?_eq_some_iff.mp hb).1,
-      (List.min?_eq_some_iff.mp ha).2, (List.max?_eq_some_iff.mp hb).2⟩
-  · rintro ⟨hlo, hhi, hlower, hupper⟩
-    exact ⟨lo, List.min?_eq_some_iff.mpr ⟨hlo, hlower⟩,
-      hi, List.max?_eq_some_iff.mpr ⟨hhi, hupper⟩, rfl, rfl⟩
+  simp [minMax_ret, Option.bind_eq_some_iff, Option.map_eq_some_iff,
+    List.min?_eq_some_iff, List.max?_eq_some_iff, and_assoc, and_left_comm, and_comm]
 
 /-- **The min–max algorithm on the empty list.** On the empty list, the simultaneous minimum and
 maximum algorithm returns no result and makes no comparisons. -/
@@ -183,43 +151,23 @@ every list of length $2k + 1$ over a linearly ordered type, the simultaneous min
 algorithm makes exactly $3k$ comparisons. -/
 theorem minMax_time_odd {α : Type u} [LinearOrder α] (xs : List α) (k : Nat)
     (hlen : xs.length = 2 * k + 1) : (minMax xs).time = 3 * k := by
-  cases xs with
-  | nil => simp only [List.length_nil] at hlen; omega
-  | cons a xs =>
-      cases xs with
-      | nil =>
-          have hk : k = 0 := by simp only [List.length_singleton] at hlen; omega
-          simp [hk]
-      | cons b xs =>
-          have hpar : (xs.length + 1 + 1) % 2 = 1 := by
-            simp only [List.length_cons] at hlen
-            omega
-          have htail : (b :: xs).length = 2 * k := by
-            simp only [List.length_cons] at *
-            omega
-          simp [minMax, hpar, scanPairs_time_even a a (b :: xs) k htail]
+  rcases xs with _ | ⟨a, _ | ⟨b, xs⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hlen
+  · omega
+  · simp [show k = 0 by omega]
+  · simp [minMax, show (xs.length + 1 + 1) % 2 = 1 by omega,
+      scanPairs_time_even a a (b :: xs) k (by simpa using hlen)]
 
 /-- **Comparisons of the min–max algorithm on even-length lists.** For every natural number
 $k \ge 1$ and every list of length $2k$ over a linearly ordered type, the simultaneous minimum and
 maximum algorithm makes exactly $3k - 2$ comparisons. -/
 theorem minMax_time_even {α : Type u} [LinearOrder α] (xs : List α) (k : Nat)
     (hlen : xs.length = 2 * k) (hk : 1 ≤ k) : (minMax xs).time = 3 * k - 2 := by
-  cases xs with
-  | nil => simp only [List.length_nil] at hlen; omega
-  | cons a xs =>
-      cases xs with
-      | nil => simp only [List.length_singleton] at hlen; omega
-      | cons b xs =>
-          have hpar : ¬(xs.length + 1 + 1) % 2 = 1 := by
-            simp only [List.length_cons] at hlen
-            omega
-          have htail : xs.length = 2 * (k - 1) := by
-            simp only [List.length_cons] at hlen
-            omega
-          simp only [minMax, List.length_cons, hpar, ite_false,
-            time_bind, orderPair_time, time_map]
-          rw [scanPairs_time_even _ _ xs (k - 1) htail]
-          omega
+  rcases xs with _ | ⟨a, _ | ⟨b, xs⟩⟩ <;> simp only [List.length_cons, List.length_nil] at hlen
+  · omega
+  · omega
+  · simp only [minMax, List.length_cons, show ¬(xs.length + 1 + 1) % 2 = 1 by omega, ite_false,
+      time_bind, orderPair_time, time_map, scanPairs_time_even _ _ xs (k - 1) (by omega)]
+    omega
 
 /-- **Comparison count of the simultaneous minimum and maximum algorithm.** For every list of
 length $n$ over a linearly ordered type, the simultaneous minimum and maximum algorithm makes no
@@ -229,18 +177,12 @@ This counts element-order decisions, not full RAM instructions or comparator bit
 theorem minMax_time {α : Type u} [LinearOrder α] (xs : List α) :
     (minMax xs).time =
       if xs.length = 0 then 0 else ((3 * xs.length + 1) / 2) - 2 := by
-  by_cases hzero : xs.length = 0
-  · have hnil : xs = [] := by cases xs <;> simp_all
-    simp [hnil]
-  · simp only [hzero, ite_false]
-    have hdivision := Nat.div_add_mod xs.length 2
-    rcases Nat.mod_two_eq_zero_or_one xs.length with heven | hodd
-    · have hlen : xs.length = 2 * (xs.length / 2) := by omega
-      have hk : 1 ≤ xs.length / 2 := by omega
-      rw [minMax_time_even xs (xs.length / 2) hlen hk]
+  split_ifs with hzero
+  · simp [List.eq_nil_of_length_eq_zero hzero]
+  · rcases Nat.mod_two_eq_zero_or_one xs.length with heven | hodd
+    · rw [minMax_time_even xs (xs.length / 2) (by omega) (by omega)]
       omega
-    · have hlen : xs.length = 2 * (xs.length / 2) + 1 := by omega
-      rw [minMax_time_odd xs (xs.length / 2) hlen]
+    · rw [minMax_time_odd xs (xs.length / 2) (by omega)]
       omega
 
 end

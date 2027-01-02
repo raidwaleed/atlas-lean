@@ -68,15 +68,9 @@ private theorem inf_eq_sum_min (l : ℕ → ℝ) (m : ℕ)
     set f : ℕ → ℝ := fun k ↦ l k + k * γ
     set M := (Finset.range (m + 1)).inf' Finset.nonempty_range_add_one f
     have key : (Finset.range (m + 1 + 1)).inf' Finset.nonempty_range_add_one f =
-        min M (f (m + 1)) := by
-      apply le_antisymm
-      · exact le_min (Finset.inf'_mono f (Finset.range_subset_range.mpr (by omega)) _)
-          (Finset.inf'_le f (by simp))
-      · refine Finset.le_inf' _ _ fun k hk ↦ ?_
-        rcases Nat.lt_succ_iff_lt_or_eq.mp (Finset.mem_range.mp hk) with hk' | hk'
-        · exact (min_le_left _ _).trans (Finset.inf'_le f (Finset.mem_range.mpr hk'))
-        · rw [hk']
-          exact min_le_right _ _
+        min M (f (m + 1)) :=
+      (Finset.inf'_congr _ Finset.range_add_one fun _ _ ↦ rfl).trans
+        ((Finset.inf'_insert _ _).trans (min_comm _ _))
     rw [key, Finset.sum_range_succ, ← ih']
     have hMm : M ≤ f m := Finset.inf'_le f (by simp)
     have hl : l (m + 1) = l m + incr l m := by simp [incr]
@@ -111,32 +105,14 @@ private theorem pair_sum {ι κ μ : Type*} (s₁ : Finset ι) (s₂ : Finset κ
     ∑ k ∈ s₃, ∑ k' ∈ s₃, min (z k) (z k') =
       ∑ i ∈ s₁, ∑ i' ∈ s₁, min (x i) (x i') + 2 * ∑ i ∈ s₁, ∑ j ∈ s₂, min (x i) (y j) +
         ∑ j ∈ s₂, ∑ j' ∈ s₂, min (y j) (y j') := by
-  have e1 : ∑ k ∈ s₃, ∑ k' ∈ s₃, min (z k) (z k') =
-      ∑ k' ∈ s₃, (∑ i ∈ s₁, min (x i) (z k') + ∑ j ∈ s₂, min (y j) (z k')) := by
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun k' _ ↦ h (z k')
-  have e2 : ∀ i, ∑ k' ∈ s₃, min (x i) (z k') =
-      ∑ i' ∈ s₁, min (x i') (x i) + ∑ j ∈ s₂, min (y j) (x i) := by
-    intro i
-    rw [← h (x i)]
-    exact Finset.sum_congr rfl fun k' _ ↦ min_comm _ _
-  have e3 : ∀ j, ∑ k' ∈ s₃, min (y j) (z k') =
-      ∑ i ∈ s₁, min (x i) (y j) + ∑ j' ∈ s₂, min (y j') (y j) := by
-    intro j
-    rw [← h (y j)]
-    exact Finset.sum_congr rfl fun k' _ ↦ min_comm _ _
-  rw [e1, Finset.sum_add_distrib, Finset.sum_comm (s := s₃), Finset.sum_comm (s := s₃),
-    Finset.sum_congr rfl fun i _ ↦ e2 i, Finset.sum_congr rfl fun j _ ↦ e3 j,
-    Finset.sum_add_distrib, Finset.sum_add_distrib]
-  have e4 : ∑ i ∈ s₁, ∑ j ∈ s₂, min (y j) (x i) = ∑ i ∈ s₁, ∑ j ∈ s₂, min (x i) (y j) :=
-    Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ min_comm _ _
-  have e5 : ∑ i ∈ s₁, ∑ i' ∈ s₁, min (x i') (x i) = ∑ i ∈ s₁, ∑ i' ∈ s₁, min (x i) (x i') := by
-    rw [Finset.sum_comm]
-  have e6 : ∑ j ∈ s₂, ∑ j' ∈ s₂, min (y j') (y j) = ∑ j ∈ s₂, ∑ j' ∈ s₂, min (y j) (y j') := by
-    rw [Finset.sum_comm]
-  have e7 : ∑ j ∈ s₂, ∑ i ∈ s₁, min (x i) (y j) = ∑ i ∈ s₁, ∑ j ∈ s₂, min (x i) (y j) := by
-    rw [Finset.sum_comm]
-  rw [e4, e5, e6, e7]
+  have h' (t : ℝ) : ∑ k ∈ s₃, min t (z k) = ∑ i ∈ s₁, min t (x i) + ∑ j ∈ s₂, min t (y j) := by
+    simp only [min_comm t, h]
+  simp only [h', Finset.sum_add_distrib]
+  rw [Finset.sum_comm, Finset.sum_comm (s := s₃) (t := s₂)]
+  simp only [h, Finset.sum_add_distrib]
+  rw [Finset.sum_comm (s := s₁) (t := s₁), Finset.sum_comm (s := s₂) (t := s₁),
+    Finset.sum_comm (s := s₂) (t := s₂)]
+  simp only [min_comm (y _) (x _)]
   ring
 
 end Sequences
@@ -181,25 +157,17 @@ private theorem lam_mem (hS : S.Nonempty) {k : ℕ} (hk : k ≤ hgt S hS) :
 -- The samples of the left boundary have nondecreasing increments.
 private theorem incr_lam_mono (hS : S.Nonempty) :
     ∀ i j, i ≤ j → j < hgt S hS → incr (lam S hS) i ≤ incr (lam S hS) j := by
-  have hstep : ∀ i, i + 1 < hgt S hS → incr (lam S hS) i ≤ incr (lam S hS) (i + 1) := by
-    intro i hi
-    have h := secant_le_of_convexOn (convexOn_leftB hS) (lam_mem hS (k := i) (by omega))
-      (lam_mem hS (k := i + 2) (by omega)) (y := (lo S hS : ℝ) + (i + 1 : ℕ))
-      (by push_cast; linarith) (by push_cast; linarith)
-    simp only [incr, lam] at h ⊢
-    push_cast at h ⊢
-    have e : ((lo S hS : ℝ) + (i + 1 + 1)) = (lo S hS : ℝ) + (i + 2) := by ring
-    rw [e]
-    nlinarith
   intro i j hij hj
-  induction j with
-  | zero =>
-    have : i = 0 := by omega
-    rw [this]
-  | succ j ih =>
-    rcases Nat.lt_or_ge i (j + 1) with h | h
-    · exact (ih (by omega) (by omega)).trans (hstep j hj)
-    · rw [show i = j + 1 by omega]
+  refine monotoneOn_of_le_add_one (f := incr (lam S hS)) (Set.ordConnected_Iio (a := hgt S hS))
+    (fun i _ _ (hi : i + 1 < hgt S hS) ↦ ?_) (hij.trans_lt hj) hj hij
+  have h := secant_le_of_convexOn (convexOn_leftB hS) (lam_mem hS (k := i) (by omega))
+    (lam_mem hS (k := i + 2) (by omega)) (y := (lo S hS : ℝ) + (i + 1 : ℕ))
+    (by push_cast; linarith) (by push_cast; linarith)
+  simp only [incr, lam] at h ⊢
+  push_cast at h ⊢
+  have e : ((lo S hS : ℝ) + (i + 1 + 1)) = (lo S hS : ℝ) + (i + 2) := by ring
+  rw [e]
+  nlinarith
 
 -- The minimum of a linear function on the support is attained on the left boundary.
 private theorem phi_eq_inf (hS : S.Nonempty) (γ : ℝ) :
@@ -238,27 +206,18 @@ private theorem phi_eq_inf (hS : S.Nonempty) (γ : ℝ) :
       omega
     have h1 := Finset.inf'_le (fun k : ℕ ↦ lam S hS k + k * γ)
       (Finset.mem_range.mpr (Nat.lt_succ_of_le hkm))
+    have hk' : (k : ℝ) = u 1 - lo S hS := by exact_mod_cast hk
     have h2 : lam S hS k ≤ u 0 := by
-      have := leftB_le (cast_mem_newtonPolygon S hu)
-      simp only [lam]
-      have e : (lo S hS : ℝ) + k = (u 1 : ℝ) := by
-        have : ((k : ℤ) : ℝ) = ((u 1 - lo S hS : ℤ) : ℝ) := by exact_mod_cast hk
-        push_cast at this
-        linarith
-      rw [e]
-      exact this
-    have e2 : ((u 1 - lo S hS : ℤ) : ℝ) = (k : ℝ) := by exact_mod_cast hk.symm
-    rw [e2]
+      rw [lam, hk', add_sub_cancel]
+      exact leftB_le (cast_mem_newtonPolygon S hu)
+    push_cast
+    rw [← hk']
     linarith
 
 -- The left boundary at the top height is the leftmost exponent of the top row.
 private theorem lam_hgt (hS : S.Nonempty) : lam S hS (hgt S hS) = topMin S hS := by
-  classical
-  have htop : (lo S hS : ℝ) + (hgt S hS : ℕ) = hi S hS := by
-    have := hgt_cast hS
-    have : ((hgt S hS : ℤ) : ℝ) = ((hi S hS - lo S hS : ℤ) : ℝ) := by exact_mod_cast this
-    push_cast at this
-    linarith
+  have htop : (lo S hS : ℝ) + (hgt S hS : ℕ) = hi S hS := by exact_mod_cast (by
+    linarith [hgt_cast hS] : lo S hS + (hgt S hS : ℤ) = hi S hS)
   simp only [lam, htop]
   apply le_antisymm
   · refine Finset.le_inf' _ _ fun u hu ↦ ?_
@@ -267,71 +226,32 @@ private theorem lam_hgt (hS : S.Nonempty) : lam S hS (hgt S hS) = topMin S hS :=
     have e : ((u 1 : ℤ) : ℝ) = (hi S hS : ℝ) := by exact_mod_cast hu.2
     simp only [e] at this
     exact this
-  · have hp := leftB_point_mem hS (j := hi S hS)
-      ⟨by exact_mod_cast lo_le_hi hS, le_rfl⟩
-    rw [newtonPolygon, ← Finset.coe_image] at hp
-    obtain ⟨w, hw0, hw1, hcm⟩ := Finset.mem_convexHull'.mp hp
-    have h1 : ∑ y ∈ S.image (fun u : Fin 2 → ℤ ↦ fun i ↦ (u i : ℝ)), w y * y 1 = hi S hS := by
-      have := congrFun hcm 1
-      simpa [Finset.sum_apply] using this
-    have h0 : ∑ y ∈ S.image (fun u : Fin 2 → ℤ ↦ fun i ↦ (u i : ℝ)), w y * y 0 =
-        leftB S (hi S hS) := by
-      have := congrFun hcm 0
-      simpa [Finset.sum_apply] using this
-    have hzero : ∀ y ∈ S.image (fun u : Fin 2 → ℤ ↦ fun i ↦ (u i : ℝ)),
-        w y * ((hi S hS : ℝ) - y 1) = 0 := by
-      apply (Finset.sum_eq_zero_iff_of_nonneg _).mp
-      · simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw1, one_mul, h1, sub_self]
-      · intro y hy
-        obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hy
-        refine mul_nonneg (hw0 _ hy) (sub_nonneg.mpr ?_)
-        change ((u 1 : ℤ) : ℝ) ≤ hi S hS
-        exact_mod_cast le_hi hS hu
-    rw [← h0]
-    calc topMin S hS
-        = ∑ y ∈ S.image (fun u : Fin 2 → ℤ ↦ fun i ↦ (u i : ℝ)), w y * topMin S hS := by
-          rw [← Finset.sum_mul, hw1, one_mul]
-      _ ≤ _ := Finset.sum_le_sum fun y hy ↦ by
-          obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hy
-          rcases (mul_eq_zero.mp (hzero _ hy)) with h | h
-          · rw [h, zero_mul, zero_mul]
-          · apply mul_le_mul_of_nonneg_left _ (hw0 _ hy)
-            have hu1 : u 1 = hi S hS := by
-              have : (u 1 : ℝ) = hi S hS := by linarith
-              exact_mod_cast this
-            exact Finset.inf'_le _ (Finset.mem_filter.mpr ⟨hu, hu1⟩)
+  · have hconv : Convex ℝ
+        {p : Fin 2 → ℝ | p 1 ≤ hi S hS ∧ (p 1 = hi S hS → topMin S hS ≤ p 0)} := by
+      rintro p ⟨hp, hp'⟩ q ⟨hq, hq'⟩ a b ha hb hab
+      obtain rfl : b = 1 - a := by linarith
+      simp only [Set.mem_ofPred_eq, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+      refine ⟨by nlinarith, fun h ↦ ?_⟩
+      have h1 : a * (hi S hS - p 1) = 0 := by nlinarith
+      have h2 : (1 - a) * (hi S hS - q 1) = 0 := by nlinarith
+      rcases mul_eq_zero.mp h1 with h1 | h1 <;> rcases mul_eq_zero.mp h2 with h2 | h2
+      · linarith
+      · simpa [h1] using hq' (by linarith)
+      · simpa [show a = 1 by linarith] using hp' (by linarith)
+      · nlinarith [hp' (by linarith), hq' (by linarith)]
+    refine (convexHull_min ?_ hconv
+      (leftB_point_mem hS ⟨by exact_mod_cast lo_le_hi hS, le_rfl⟩)).2 rfl
+    rintro _ ⟨u, hu, rfl⟩
+    exact ⟨Int.cast_le.mpr (le_hi hS hu), fun h ↦ Finset.inf'_le _
+      (Finset.mem_filter.mpr ⟨hu, Int.cast_injective h⟩)⟩
 
 -- The trapezoid sum of the left boundary through its increments.
 private theorem Lsum_eq (hS : S.Nonempty) :
     Lsum S hS = hgt S hS * lam S hS (hgt S hS) + (∑ i ∈ Finset.range (hgt S hS),
       ∑ j ∈ Finset.range (hgt S hS), min (-incr (lam S hS) i) (-incr (lam S hS) j)) / 2 := by
-  rw [← trapezoid_eq _ _ (incr_lam_mono hS), Lsum]
-  refine Finset.sum_nbij' (fun k ↦ (k - lo S hS).toNat) (fun i ↦ lo S hS + i) ?_ ?_ ?_ ?_ ?_
-  · intro k hk
-    simp only [Finset.mem_Ico, Finset.mem_range] at hk ⊢
-    have := hgt_cast hS
-    omega
-  · intro i hi
-    simp only [Finset.mem_Ico, Finset.mem_range] at hi ⊢
-    have := hgt_cast hS
-    omega
-  · intro k hk
-    simp only [Finset.mem_Ico] at hk
-    omega
-  · intro i _
-    simp
-  · intro k hk
-    simp only [Finset.mem_Ico] at hk
-    have hk' : ((k - lo S hS).toNat : ℤ) = k - lo S hS := Int.toNat_of_nonneg (by omega)
-    have hk'' : (((k - lo S hS).toNat : ℕ) : ℝ) = (k : ℝ) - lo S hS := by
-      have : ((((k - lo S hS).toNat : ℕ) : ℤ) : ℝ) = ((k - lo S hS : ℤ) : ℝ) := by
-        exact_mod_cast hk'
-      push_cast at this
-      exact this
-    simp only [lam]
-    push_cast
-    rw [hk'']
-    ring_nf
+  rw [← trapezoid_eq _ _ (incr_lam_mono hS), Lsum, Int.Ico_eq_finset_map, Finset.sum_map]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  simp [lam, add_assoc]
 
 end Boundary
 
@@ -339,43 +259,33 @@ section Minkowski
 
 variable {A B : Finset (Fin 2 → ℤ)}
 
-private theorem lo_eq_of {S : Finset (Fin 2 → ℤ)} (hS : S.Nonempty) {c : ℤ} (hle : ∀ u ∈ S, c ≤ u 1)
-    (hex : ∃ u ∈ S, u 1 = c) : lo S hS = c := by
-  obtain ⟨u, hu, rfl⟩ := hex
-  exact le_antisymm (lo_le hS hu) (Finset.le_min' _ _ _ fun t ht ↦ by
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp ht
-    exact hle v hv)
-
-private theorem hi_eq_of {S : Finset (Fin 2 → ℤ)} (hS : S.Nonempty) {c : ℤ} (hle : ∀ u ∈ S, u 1 ≤ c)
-    (hex : ∃ u ∈ S, u 1 = c) : hi S hS = c := by
-  obtain ⟨u, hu, rfl⟩ := hex
-  exact le_antisymm (Finset.max'_le _ _ _ fun t ht ↦ by
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp ht
-    exact hle v hv) (le_hi hS hu)
+/-- Let `α` be a linearly ordered additive commutative group whose addition is monotone, let `A` and
+`B` be nonempty finite subsets of `ℤ²`, and let `f`, `g`, `h` be functions `ℤ² → α` with
+`h (u + v) = f u + g v` for all `u ∈ A` and `v ∈ B`. Then the minimum of `h` over `A + B` is the
+minimum of `f` over `A` plus the minimum of `g` over `B`. -/
+private theorem inf'_add {α : Type*} [AddCommGroup α] [LinearOrder α] [IsOrderedAddMonoid α]
+    (hA : A.Nonempty) (hB : B.Nonempty) {f g h : (Fin 2 → ℤ) → α}
+    (hadd : ∀ u ∈ A, ∀ v ∈ B, h (u + v) = f u + g v) :
+    (A + B).inf' (hA.add hB) h = A.inf' hA f + B.inf' hB g := by
+  apply le_antisymm
+  · obtain ⟨u, hu, hu'⟩ := A.exists_mem_eq_inf' hA f
+    obtain ⟨v, hv, hv'⟩ := B.exists_mem_eq_inf' hB g
+    rw [hu', hv', ← hadd u hu v hv]
+    exact Finset.inf'_le _ (Finset.add_mem_add hu hv)
+  · refine Finset.le_inf' _ _ fun w hw ↦ ?_
+    obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_add.mp hw
+    rw [hadd u hu v hv]
+    exact add_le_add (Finset.inf'_le _ hu) (Finset.inf'_le _ hv)
 
 private theorem lo_add (hA : A.Nonempty) (hB : B.Nonempty) :
     lo (A + B) (hA.add hB) = lo A hA + lo B hB := by
-  classical
-  apply lo_eq_of
-  · intro w hw
-    obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_add.mp hw
-    simp only [Pi.add_apply]
-    linarith [lo_le hA hu, lo_le hB hv]
-  · obtain ⟨u, hu, hu1⟩ := exists_mem_lo hA
-    obtain ⟨v, hv, hv1⟩ := exists_mem_lo hB
-    exact ⟨u + v, Finset.add_mem_add hu hv, by simp [hu1, hv1]⟩
+  simp only [lo, Finset.min'_eq_inf', Finset.inf'_image]
+  exact inf'_add hA hB fun _ _ _ _ ↦ rfl
 
 private theorem hi_add (hA : A.Nonempty) (hB : B.Nonempty) :
     hi (A + B) (hA.add hB) = hi A hA + hi B hB := by
-  classical
-  apply hi_eq_of
-  · intro w hw
-    obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_add.mp hw
-    simp only [Pi.add_apply]
-    linarith [le_hi hA hu, le_hi hB hv]
-  · obtain ⟨u, hu, hu1⟩ := exists_mem_hi hA
-    obtain ⟨v, hv, hv1⟩ := exists_mem_hi hB
-    exact ⟨u + v, Finset.add_mem_add hu hv, by simp [hu1, hv1]⟩
+  simp only [hi, Finset.max'_eq_sup', Finset.sup'_image]
+  exact inf'_add (α := ℤᵒᵈ) hA hB fun _ _ _ _ ↦ rfl
 
 private theorem hgt_add (hA : A.Nonempty) (hB : B.Nonempty) :
     hgt (A + B) (hA.add hB) = hgt A hA + hgt B hB := by
@@ -387,62 +297,27 @@ private theorem hgt_add (hA : A.Nonempty) (hB : B.Nonempty) :
 
 private theorem phi_add (hA : A.Nonempty) (hB : B.Nonempty) (γ : ℝ) :
     phi (A + B) (hA.add hB) γ = phi A hA γ + phi B hB γ := by
-  classical
-  unfold phi
-  rw [lo_add hA hB]
-  apply le_antisymm
-  · obtain ⟨u, hu, hu'⟩ := Finset.exists_mem_eq_inf' hA
-      (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ) + ((u 1 - lo A hA : ℤ) : ℝ) * γ)
-    obtain ⟨v, hv, hv'⟩ := Finset.exists_mem_eq_inf' hB
-      (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ) + ((u 1 - lo B hB : ℤ) : ℝ) * γ)
-    rw [hu', hv']
-    refine (Finset.inf'_le _ (Finset.add_mem_add hu hv)).trans_eq ?_
-    simp only [Pi.add_apply]
-    push_cast
-    ring
-  · refine Finset.le_inf' _ _ fun w hw ↦ ?_
-    obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_add.mp hw
-    have h1 := Finset.inf'_le (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ) + ((u 1 - lo A hA : ℤ) : ℝ) * γ) hu
-    have h2 := Finset.inf'_le (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ) + ((u 1 - lo B hB : ℤ) : ℝ) * γ) hv
-    simp only [Pi.add_apply] at h1 h2 ⊢
-    push_cast at h1 h2 ⊢
-    linarith
+  refine inf'_add hA hB fun u _ v _ ↦ ?_
+  simp only [lo_add hA hB, Pi.add_apply]
+  push_cast
+  ring
 
 private theorem topMin_add (hA : A.Nonempty) (hB : B.Nonempty) :
     topMin (A + B) (hA.add hB) = topMin A hA + topMin B hB := by
-  classical
-  have hAne : (A.filter fun u ↦ u 1 = hi A hA).Nonempty := by
-    obtain ⟨u, hu, h⟩ := exists_mem_hi hA
-    exact ⟨u, Finset.mem_filter.mpr ⟨hu, h⟩⟩
-  have hBne : (B.filter fun u ↦ u 1 = hi B hB).Nonempty := by
-    obtain ⟨u, hu, h⟩ := exists_mem_hi hB
-    exact ⟨u, Finset.mem_filter.mpr ⟨hu, h⟩⟩
-  unfold topMin
-  apply le_antisymm
-  · obtain ⟨u, hu, hu'⟩ := Finset.exists_mem_eq_inf' hAne (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ))
-    obtain ⟨v, hv, hv'⟩ := Finset.exists_mem_eq_inf' hBne (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ))
-    rw [hu', hv']
-    rw [Finset.mem_filter] at hu hv
-    refine (Finset.inf'_le (s := (A + B).filter fun u ↦ u 1 = hi (A + B) (hA.add hB))
-      (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ))
-      (Finset.mem_filter.mpr ⟨Finset.add_mem_add hu.1 hv.1, ?_⟩)).trans_eq ?_
-    · simp [hi_add hA hB, hu.2, hv.2]
-    · simp
-  · refine Finset.le_inf' _ _ fun w hw ↦ ?_
-    rw [Finset.mem_filter] at hw
-    obtain ⟨u, hu, v, hv, rfl⟩ := Finset.mem_add.mp hw.1
-    have h2 := hw.2
-    rw [hi_add hA hB] at h2
-    simp only [Pi.add_apply] at h2
-    have hu1 : u 1 = hi A hA := by linarith [le_hi hA hu, le_hi hB hv]
-    have hv1 : v 1 = hi B hB := by linarith [le_hi hA hu, le_hi hB hv]
-    have h1 := Finset.inf'_le (s := A.filter fun u ↦ u 1 = hi A hA)
-      (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ)) (Finset.mem_filter.mpr ⟨hu, hu1⟩)
-    have h3 := Finset.inf'_le (s := B.filter fun u ↦ u 1 = hi B hB)
-      (fun u : Fin 2 → ℤ ↦ (u 0 : ℝ)) (Finset.mem_filter.mpr ⟨hv, hv1⟩)
-    simp only [Pi.add_apply]
-    push_cast
-    linarith
+  have hfilter : (A + B).filter (fun u ↦ u 1 = hi (A + B) (hA.add hB)) =
+      (A.filter fun u ↦ u 1 = hi A hA) + B.filter fun u ↦ u 1 = hi B hB := by
+    ext w
+    simp only [Finset.mem_filter, Finset.mem_add, hi_add hA hB]
+    constructor
+    · rintro ⟨⟨u, hu, v, hv, rfl⟩, h⟩
+      rw [Pi.add_apply] at h
+      have := le_hi hA hu
+      have := le_hi hB hv
+      exact ⟨u, ⟨hu, by omega⟩, v, ⟨hv, by omega⟩, rfl⟩
+    · rintro ⟨u, ⟨hu, hu1⟩, v, ⟨hv, hv1⟩, rfl⟩
+      exact ⟨⟨u, hu, v, hv, rfl⟩, by rw [Pi.add_apply, hu1, hv1]⟩
+  simp only [topMin, hfilter]
+  exact inf'_add _ _ fun u _ v _ ↦ by simp
 
 /-- For a nonempty support `S` and a real number `γ`, the sum over `0 ≤ i < hgt S` of the minimum of
 `γ` and the negated increment `lam S i - lam S (i + 1)` of the left boundary is

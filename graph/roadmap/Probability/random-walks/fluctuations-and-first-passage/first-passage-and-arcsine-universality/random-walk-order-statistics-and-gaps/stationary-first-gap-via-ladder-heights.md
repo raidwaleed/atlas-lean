@@ -16,14 +16,15 @@ The integral is the nonnegative Lebesgue integral and is finite; at $\delta=0$ i
 
 The Sparre Andersen survival probabilities tend to zero, so the first positive passage and, by reflection, the first negative passage are finite almost surely. Restarting at successive strict ladder epochs gives independent positive height increments on the ascending side and the same conclusion after reflection on the descending side. The sums of these positive increments diverge, so the walk oscillates. The finite-vector gap limit at rank one is the smaller of the two minima of the Feller chains after excluding their starting positions and reflecting the downward chain. These minima are independent and have the strict ascending and reflected weak descending first ladder-height laws, respectively. At each positive time the walk has probability zero of being at zero, so the weak descending passage agrees almost surely with the strict descending passage. Reflection symmetry makes its reflected height have the law of $H$. The single-height renewal integral then gives the displayed tail.
 
-- Prove that for the walk above with i.i.d. increments of continuous symmetric density the laws of $d_{1,n}$ converge in total variation to the law of a variable $W_1$ with $\mathbb P(W_1>w)=\mathbb P(S_{\tau^+}>w)\,\mathbb P(-S_{\tau_0^-}>w)$ for $w>0$, where $\tau_0^-=\inf\{j\ge1:S_j\le0\}$ (Pitman and Tang, 2023, arXiv:2007.13991v2, Corollary 1.4 and §3.3).
+- Prove that for a walk with i.i.d. real increments, whatever their law, the laws of $d_{1,n}$ converge in total variation to the law of a variable $W_1$ with $\mathbb P(W_1>w)=\mathbb P(S_{\tau^+}>w)\,\mathbb P(-S_{\tau_0^-}>w)$ for $w>0$, where $\tau^+=\inf\{j\ge1:S_j>0\}$, $\tau_0^-=\inf\{j\ge1:S_j\le0\}$, and $S_{\tau^+}$ or $-S_{\tau_0^-}$ counts as $+\infty$ when its epoch is infinite (Pitman and Tang, 2023, arXiv:2007.13991v2, Corollary 1.4 and §3.3). This step needs no density, symmetry or moment assumption; the walk above is a special case.
 - Prove that for i.i.d. increments with a continuous symmetric density, $-S_{\tau_0^-}$ has the law of $H=S_{\tau^+}$ (not covered in Pitman and Tang, 2023, arXiv:2007.13991v2, Corollary 1.4).
 - Prove that $\mathbb P(H>\delta)=\int_0^\infty f(\delta+y)\,U(y)\,dy$ for every $\delta\ge0$ (stated without proof in Godrèche and Luck, 2025, arXiv:2502.18391v2, §2, Eq. (18)).
 
 ## Depends on
 
 - [Order statistics and gaps of a one-dimensional random walk](order-statistics-and-gaps-of-random-walks.md)
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
 - [Ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
 - [Total variation distance between finite measures](../../../../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
 - [Integration](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
@@ -35,7 +36,9 @@ The Sparre Andersen survival probabilities tend to zero, so the first positive p
 - [Finite vectors of top gaps via Feller chains](finite-vectors-of-top-gaps-via-feller-chains.md)
 - [Feller chain minima and first ladder heights](feller-chain-minima-and-first-ladder-heights.md)
 - [First ladder-height tail from the renewal function](first-ladder-height-tail-from-renewal-function.md)
+- [Weak descending passage and survival](../../random-walk-ladder-epochs/weak-descending-survival.md)
 
 ## Sources
 
 - J. Pitman and W. Tang, *Extreme order statistics of random walks*, Ann. Inst. H. Poincaré Probab. Statist. 59 (2023), 97–116, [arXiv:2007.13991v2](https://arxiv.org/pdf/2007.13991v2), authors' version: Theorem 1.1(i), p. 2; Theorem 1.3 and Eq. (1.7), p. 3; Corollary 1.4 and Eq. (1.13), p. 4; Proposition 2.3, Eqs. (2.7)–(2.8), p. 9; §3.3, Eqs. (3.9)–(3.10), p. 12. The renewal integral follows by conditioning on the last jump, using the stopped occupation function in Theorem 1.3, p. 3, and its renewal interpretation in §3.4, p. 13.
+- C. Godrèche and J.-M. Luck, *New insights into the distribution of the topmost gap in random walks and Lévy flights*, J. Stat. Mech. (2025), 073207, [arXiv:2502.18391v2](https://arxiv.org/abs/2502.18391v2), §2, Eqs. (3)–(4), (11)–(12), and (18), pp. 3–5 of the authors' version, for the symmetric minimum representation and the exact renewal integral.

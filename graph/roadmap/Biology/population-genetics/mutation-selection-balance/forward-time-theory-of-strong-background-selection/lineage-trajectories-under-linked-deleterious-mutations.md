@@ -21,7 +21,7 @@ so the number of mutations the lineage has gained by time $t$ is $\mathrm{Poisso
 
 $$g_k(t) = \exp\!\left(-kst + \lambda\left(1 - e^{-st}\right)\right);$$
 
-3. a lineage founded in the mutation-free class ($k = 0$) grows monotonically to $n_0(0)\, e^{\lambda}$, reaching its own mutation–selection balance after about $t_d = (\ln \lambda)/s$ generations;
+3. a lineage founded in the mutation-free class ($k = 0$) grows monotonically to $n_0(0)\, e^{\lambda}$, reaching its own mutation–selection balance after about $t_d = (\ln \lambda)/s$ generations when $\lambda > 1$ (assumed here; source not consulted); for $\lambda \le 1$ this time is not positive, and the lineage approaches $n_0(0)\, e^{\lambda}$ on the time scale $1/s$ instead;
 4. a lineage founded in class $1 \le k < \lambda$ grows only until
 
 $$t_d(k) = \frac{\ln(\lambda / k)}{s},$$

@@ -77,7 +77,7 @@ public theorem IsCycle.idxOf_getVert_of_lt_length [DecidableEq V] {c : G.Walk a 
     by_contra! h
     exact c.getVert_lt_length_takeUntil_ne hm h rfl
   rw [length_takeUntil] at hi'
-  apply hc.getVert_injOn' (by change _ ≤ _ - 1; omega) (by change _ ≤ _ - 1; omega)
+  apply hc.getVert_injOn' (by grind) (by grind)
   exact c.getVert_support_idxOf hm
 
 /-- Rotating a simple cycle to position `i` shifts every subsequent position in the same turn
@@ -112,7 +112,7 @@ public theorem IsLongestCycle.exterior_path_length_le_index_gap {c : G.Walk a a}
   have hget : t.getVert (j - i) = c.getVert j := hc.1.getVert_rotate_sub hi hij.le hj.le
   have hjmem : c.getVert j ∈ t.support := hget ▸ t.getVert_mem_support (j - i)
   have hne : c.getVert i ≠ c.getVert j := fun e ↦ hij.ne (hc.1.getVert_injOn'
-    (by change _ ≤ _ - 1; omega) (by change _ ≤ _ - 1; omega) e)
+    (by grind) (by grind) e)
   have hpath := (ht.exterior_path_length_le_arcs hp hjmem hne (fun z hz hzc ↦
     hout z hz ((c.mem_support_rotate_iff ..).mp hzc)) hlen).1
   refine hpath.trans (le_of_not_gt fun hlt ↦ ?_)

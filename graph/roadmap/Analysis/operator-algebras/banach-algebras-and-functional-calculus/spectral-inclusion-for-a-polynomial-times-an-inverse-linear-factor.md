@@ -15,7 +15,7 @@ Here $q(x)$ is the polynomial evaluated at $x$, with $x^0=1$. The case $q=1$ is 
 ## Proof depends on
 
 - [Spectral radius formula in a complex Banach algebra](spectral-radius-formula.md): in a nonzero complex Banach algebra the spectrum of every element is nonempty, used when $r=0$.
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md): §2, item 4: $\mathbb C$ is algebraically closed (the fundamental theorem of algebra).
+- [Nonconstant complex polynomials have a root](../../../Algebra/zeros-of-polynomials/real-rooted-polynomials/roots-ne-zero-of-nat-degree-pos.md): $\mathbb C$ is algebraically closed (the fundamental theorem of algebra), as in §2, item 4, of the field theory reading route.
 - [Polynomials splitting into linear factors](../../../Algebra/zeros-of-polynomials/polynomials-splitting-into-linear-factors/README.md): a polynomial over an algebraically closed field splits, so a nonzero complex polynomial is a nonzero constant times $\prod(X-\lambda_i)$, the empty product for a constant.
 - Products of commuting invertible elements are invertible, and evaluation $p\mapsto p(x)$ is additive and multiplicative.
 

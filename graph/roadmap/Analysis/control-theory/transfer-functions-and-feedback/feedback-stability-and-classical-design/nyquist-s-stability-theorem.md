@@ -25,7 +25,7 @@ Let $L = n/d$ be a proper rational loop transfer function with real coefficients
 - [Meromorphic On univ eval div](../../../complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-on-univ-eval-div.md)
 - [Meromorphic Order At eval div](../../../complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval-div.md)
 - [The large and small arcs of the Nyquist contour](the-large-and-small-arcs-of-the-nyquist-contour.md)
-- [Argument principle on a piecewise-smooth Jordan contour](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/argument-principle-on-a-piecewise-smooth-jordan-contour.md)
+- [Argument principle on a piecewise-smooth Jordan contour](../../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/winding-number-image-eq-zeros-sub-poles.md)
 - [Winding Number symm](../../../complex-analysis/cauchy-theory/winding-numbers-of-closed-piecewise-c1-paths/winding-number-symm.md)
 
 ## Sources

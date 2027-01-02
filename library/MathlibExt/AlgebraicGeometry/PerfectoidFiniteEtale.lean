@@ -12,6 +12,7 @@ import MathlibExt.RingTheory.Etale.FrobeniusPushout
 import MathlibExt.AlgebraicGeometry.PerfectoidCompletionPair
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.RingTheory.Finiteness.ModuleFinitePresentation
+import Mathlib.RingTheory.Finiteness.Projective
 
 /-!
 # Finite étale morphisms of affine perfectoids

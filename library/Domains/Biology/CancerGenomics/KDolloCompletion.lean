@@ -166,60 +166,38 @@ section Entries
 
 variable {k : ℕ} {M : Matrix (Fin 3) (Fin 2) ℕ}
 
+/-- **Entries of a written-out `3 × 2` matrix**: `!![a, b; c, d; e, f]` equals `M` exactly when its
+six entries are the entries of `M`. -/
+private theorem pattern_eq_iff {a b c d e f : ℕ} : !![a, b; c, d; e, f] = M ↔
+    a = M 0 0 ∧ b = M 0 1 ∧ c = M 1 0 ∧ d = M 1 1 ∧ e = M 2 0 ∧ f = M 2 1 := by
+  simp [← Matrix.ext_iff, Fin.forall_fin_succ, and_assoc]
+
 private theorem mem_forbiddenType₁ : M ∈ forbiddenType₁ k ↔
     M 0 0 ∈ gainedStates k ∧ M 0 1 = 0 ∧ M 1 0 = 0 ∧ M 1 1 ∈ gainedStates k ∧
       M 2 0 ∈ gainedStates k ∧ M 2 1 ∈ gainedStates k := by
-  constructor
-  · intro hM
-    simp only [forbiddenType₁, mem_image, mem_product] at hM
-    obtain ⟨⟨a, b, c, d⟩, ⟨ha, hb, hc, hd⟩, rfl⟩ := hM
-    simp [ha, hb, hc, hd]
-  · rintro ⟨h1, h2, h3, h4, h5, h6⟩
-    refine mem_image.mpr ⟨(M 0 0, M 2 0, M 1 1, M 2 1), by simp [h1, h4, h5, h6], ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h2, h3]
+  simp only [forbiddenType₁, mem_image, mem_product, Prod.exists, pattern_eq_iff]
+  grind
 
 private theorem mem_forbiddenType₂ : M ∈ forbiddenType₂ k ↔
     M 0 0 ∈ gainedStates k ∧ M 0 1 ∈ gainedStates k ∧ M 0 1 ≠ M 1 1 ∧ M 1 0 = 0 ∧
       M 1 1 ∈ lossStates k ∧ M 2 0 ∈ gainedStates k ∧ M 2 1 = M 1 1 := by
-  constructor
-  · intro hM
-    simp only [forbiddenType₂, mem_image, mem_product, mem_lossOtherPairs] at hM
-    obtain ⟨⟨a, b, ⟨c, d⟩⟩, ⟨ha, hb, hc, hd, hdc⟩, rfl⟩ := hM
-    simp [ha, hb, hc, hd, hdc]
-  · rintro ⟨h1, h2, h3, h4, h5, h6, h7⟩
-    refine mem_image.mpr ⟨(M 0 0, M 2 0, ⟨M 1 1, M 0 1⟩),
-      by simp [mem_lossOtherPairs, h1, h2, h3, h5, h6], ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h4, h7]
+  simp only [forbiddenType₂, mem_image, mem_product, mem_lossOtherPairs, Prod.exists,
+    Sigma.exists, pattern_eq_iff]
+  grind
 
 private theorem mem_forbiddenType₃ : M ∈ forbiddenType₃ k ↔
     M 0 0 ∈ lossStates k ∧ M 0 1 = 0 ∧ M 1 0 ∈ gainedStates k ∧ M 1 0 ≠ M 0 0 ∧
       M 1 1 ∈ gainedStates k ∧ M 2 0 = M 0 0 ∧ M 2 1 ∈ gainedStates k := by
-  constructor
-  · intro hM
-    simp only [forbiddenType₃, mem_image, mem_product, mem_lossOtherPairs] at hM
-    obtain ⟨⟨⟨a, b⟩, c, d⟩, ⟨⟨ha, hb, hba⟩, hc, hd⟩, rfl⟩ := hM
-    simp [ha, hb, hc, hd, hba]
-  · rintro ⟨h1, h2, h3, h4, h5, h6, h7⟩
-    refine mem_image.mpr ⟨(⟨M 0 0, M 1 0⟩, M 1 1, M 2 1),
-      by simp [mem_lossOtherPairs, h1, h3, h4, h5, h7], ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h2, h6]
+  simp only [forbiddenType₃, mem_image, mem_product, mem_lossOtherPairs, Prod.exists,
+    Sigma.exists, pattern_eq_iff]
+  grind
 
 private theorem mem_forbiddenType₄ : M ∈ forbiddenType₄ k ↔
     M 0 0 ∈ lossStates k ∧ M 0 1 ∈ gainedStates k ∧ M 0 1 ≠ M 1 1 ∧ M 1 0 ∈ gainedStates k ∧
       M 1 0 ≠ M 0 0 ∧ M 1 1 ∈ lossStates k ∧ M 2 0 = M 0 0 ∧ M 2 1 = M 1 1 := by
-  constructor
-  · intro hM
-    simp only [forbiddenType₄, mem_image, mem_product, mem_lossOtherPairs] at hM
-    obtain ⟨⟨⟨a, b⟩, ⟨c, d⟩⟩, ⟨⟨ha, hb, hba⟩, hc, hd, hdc⟩, rfl⟩ := hM
-    simp [ha, hb, hc, hd, hba, hdc]
-  · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
-    refine mem_image.mpr ⟨(⟨M 0 0, M 1 0⟩, ⟨M 1 1, M 0 1⟩),
-      by simp [mem_lossOtherPairs, h1, h2, h3, h4, h5, h6], ?_⟩
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [h7, h8]
+  simp only [forbiddenType₄, mem_image, mem_product, mem_lossOtherPairs, Prod.exists,
+    Sigma.exists, pattern_eq_iff]
+  grind
 
 /-- **Entrywise test for forbidden k-Dollo submatrices**: a `3 × 2` matrix `M` of natural numbers,
 with rows `0, 1, 2` and columns `0, 1`, is forbidden exactly when its entries satisfy the conditions
@@ -237,13 +215,6 @@ theorem mem_forbiddenPatterns : M ∈ forbiddenPatterns k ↔
     mem_forbiddenType₃, mem_forbiddenType₄, or_assoc]
 
 end Entries
-
-private theorem matrix_entries {a b c d e f a' b' c' d' e' f' : ℕ}
-    (h : !![a, b; c, d; e, f] = !![a', b'; c', d'; e', f']) :
-    a = a' ∧ b = b' ∧ c = c' ∧ d = d' ∧ e = e' ∧ f = f' := by
-  exact ⟨by simpa using congrFun (congrFun h 0) 0, by simpa using congrFun (congrFun h 0) 1,
-    by simpa using congrFun (congrFun h 1) 0, by simpa using congrFun (congrFun h 1) 1,
-    by simpa using congrFun (congrFun h 2) 0, by simpa using congrFun (congrFun h 2) 1⟩
 
 /-- **Number of forbidden k-Dollo submatrices**: for every `k ≥ 0` there are exactly
 `(k + 1) ^ 4 + 2 k ^ 2 (k + 1) ^ 2 + k ^ 4` forbidden `3 × 2` matrices, each counted with its rows
@@ -264,54 +235,38 @@ theorem card_forbiddenPatterns (k : ℕ) :
     · simp only [card_product, card_gainedStates]
       ring
     · rintro ⟨a, b, c, d⟩ ⟨a', b', c', d'⟩ h
-      obtain ⟨h1, -, -, h4, h5, h6⟩ := matrix_entries h
+      obtain ⟨h1, -, -, h4, h5, h6⟩ := pattern_eq_iff.mp h
       simp_all
   have c₂ : (forbiddenType₂ k).card = k ^ 2 * (k + 1) ^ 2 := by
     rw [forbiddenType₂, card_image_of_injective]
     · simp only [card_product, card_gainedStates, card_lossOtherPairs]
       ring
     · rintro ⟨a, b, ⟨c, d⟩⟩ ⟨a', b', ⟨c', d'⟩⟩ h
-      obtain ⟨h1, h2, -, h4, h5, -⟩ := matrix_entries h
+      obtain ⟨h1, h2, -, h4, h5, -⟩ := pattern_eq_iff.mp h
       simp_all
   have c₃ : (forbiddenType₃ k).card = k ^ 2 * (k + 1) ^ 2 := by
     rw [forbiddenType₃, card_image_of_injective]
     · simp only [card_product, card_gainedStates, card_lossOtherPairs]
       ring
     · rintro ⟨⟨a, b⟩, c, d⟩ ⟨⟨a', b'⟩, c', d'⟩ h
-      obtain ⟨h1, -, h3, h4, -, h6⟩ := matrix_entries h
+      obtain ⟨h1, -, h3, h4, -, h6⟩ := pattern_eq_iff.mp h
       simp_all
   have c₄ : (forbiddenType₄ k).card = k ^ 4 := by
     rw [forbiddenType₄, card_image_of_injective]
     · simp only [card_product, card_lossOtherPairs]
       ring
     · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ ⟨⟨a', b'⟩, ⟨c', d'⟩⟩ h
-      obtain ⟨h1, h2, h3, h4, -, -⟩ := matrix_entries h
+      obtain ⟨h1, h2, h3, h4, -, -⟩ := pattern_eq_iff.mp h
       simp_all
-  have d₁₂ : Disjoint (forbiddenType₁ k) (forbiddenType₂ k) := by
+  rw [forbiddenPatterns, card_union_of_disjoint, card_union_of_disjoint, card_union_of_disjoint,
+    c₁, c₂, c₃, c₄]
+  · ring
+  all_goals
     rw [disjoint_left]
-    intro M h₁ h₂
-    rw [mem_forbiddenType₁] at h₁
-    rw [mem_forbiddenType₂] at h₂
-    simp only [gainedStates, lossStates, mem_Icc] at h₁ h₂
+    intro M h h'
+    simp only [mem_union, mem_forbiddenType₁, mem_forbiddenType₂, mem_forbiddenType₃,
+      mem_forbiddenType₄, gainedStates, lossStates, mem_Icc] at h h'
     omega
-  have d₁₃ : Disjoint (forbiddenType₁ k ∪ forbiddenType₂ k) (forbiddenType₃ k) := by
-    rw [disjoint_left]
-    intro M h₁ h₃
-    rw [mem_union, mem_forbiddenType₁, mem_forbiddenType₂] at h₁
-    rw [mem_forbiddenType₃] at h₃
-    simp only [gainedStates, lossStates, mem_Icc] at h₁ h₃
-    omega
-  have d₁₄ : Disjoint (forbiddenType₁ k ∪ forbiddenType₂ k ∪ forbiddenType₃ k)
-      (forbiddenType₄ k) := by
-    rw [disjoint_left]
-    intro M h₁ h₄
-    rw [mem_union, mem_union, mem_forbiddenType₁, mem_forbiddenType₂, mem_forbiddenType₃] at h₁
-    rw [mem_forbiddenType₄] at h₄
-    simp only [gainedStates, lossStates, mem_Icc] at h₁ h₄
-    omega
-  rw [forbiddenPatterns, card_union_of_disjoint d₁₄, card_union_of_disjoint d₁₃,
-    card_union_of_disjoint d₁₂, c₁, c₂, c₃, c₄]
-  ring
 
 /-! ### Completions and the binary expansion -/
 
@@ -445,18 +400,14 @@ theorem expansion_of_ne_zero (i : ι) (j : μ) {t : Fin (k + 1)} (ht : t ≠ 0) 
     expansion k B i (j, t) = decide (B i j = (t : ℕ) + 1) := by
   simp [expansion, ht]
 
-/-- The column index `s - 1` of a loss state `s`. -/
-private def lossColumn (k s : ℕ) (hs : s ∈ lossStates k) : Fin (k + 1) :=
-  ⟨s - 1, by simp only [lossStates, mem_Icc] at hs; omega⟩
-
-private theorem expansion_lossColumn (i : ι) (j : μ) {s : ℕ} (hs : s ∈ lossStates k) :
-    expansion k B i (j, lossColumn k s hs) = decide (B i j = s) := by
-  have h2 : 2 ≤ s := (mem_Icc.mp hs).1
-  rw [expansion_of_ne_zero]
-  · simp only [lossColumn]
-    congr 2
-    omega
-  · simp only [lossColumn, ne_eq, Fin.ext_iff, Fin.val_zero]
+/-- **Ones of the binary expansion**: the entry of the expansion in row `i` and column `(j, t)` is
+`1` exactly when `b_{i,j} ≥ 1` and, unless `t = 0`, `b_{i,j} = t + 1`. -/
+private theorem expansion_eq_true_iff (i : ι) (j : μ) (t : Fin (k + 1)) :
+    expansion k B i (j, t) = true ↔ 1 ≤ B i j ∧ ((t : ℕ) = 0 ∨ B i j = t + 1) := by
+  by_cases ht : t = 0
+  · simp [ht, expansion_zero]
+  · have := Fin.val_ne_zero_iff.mpr ht
+    rw [expansion_of_ne_zero _ _ ht, decide_eq_true_iff]
     omega
 
 /-- **Forbidden submatrices are four-gamete pairs of the binary expansion**: if every entry of `B`
@@ -467,33 +418,20 @@ theorem exists_forbidden_iff_fourGametes (hB : ∀ i j, B i j ≤ k + 1) :
     (∃ (r : Fin 3 → ι) (c : Fin 2 → μ), B.submatrix r c ∈ forbiddenPatterns k) ↔
       ∃ p q, Splits.FourGametes (withNormal (expansion k B) · p)
         (withNormal (expansion k B) · q) := by
+  simp only [fourGametes_withNormal_iff, ← Bool.not_eq_true, Prod.exists, expansion_eq_true_iff]
   constructor
   · rintro ⟨r, c, h⟩
-    rw [mem_forbiddenPatterns] at h
-    simp only [Matrix.submatrix_apply] at h
+    simp only [mem_forbiddenPatterns, Matrix.submatrix_apply, gainedStates, lossStates,
+      mem_Icc] at h
     rcases h with h | h | h | h
-    · refine ⟨(c 0, 0), (c 1, 0), ?_⟩
-      rw [fourGametes_withNormal_iff]
-      simp only [expansion_zero, gainedStates, mem_Icc] at h ⊢
-      refine ⟨⟨r 0, ?_, ?_⟩, ⟨r 1, ?_, ?_⟩, ⟨r 2, ?_, ?_⟩⟩ <;> simp <;> omega
-    · refine ⟨(c 0, 0), (c 1, lossColumn k _ h.2.2.2.2.1), ?_⟩
-      rw [fourGametes_withNormal_iff]
-      simp only [expansion_zero, expansion_lossColumn] at h ⊢
-      simp only [gainedStates, lossStates, mem_Icc] at h
-      refine ⟨⟨r 0, ?_, ?_⟩, ⟨r 1, ?_, ?_⟩, ⟨r 2, ?_, ?_⟩⟩ <;> simp <;> omega
-    · refine ⟨(c 0, lossColumn k _ h.1), (c 1, 0), ?_⟩
-      rw [fourGametes_withNormal_iff]
-      simp only [expansion_zero, expansion_lossColumn] at h ⊢
-      simp only [gainedStates, lossStates, mem_Icc] at h
-      refine ⟨⟨r 0, ?_, ?_⟩, ⟨r 1, ?_, ?_⟩, ⟨r 2, ?_, ?_⟩⟩ <;> simp <;> omega
-    · refine ⟨(c 0, lossColumn k _ h.1), (c 1, lossColumn k _ h.2.2.2.2.2.1), ?_⟩
-      rw [fourGametes_withNormal_iff]
-      simp only [expansion_lossColumn] at h ⊢
-      simp only [gainedStates, lossStates, mem_Icc] at h
-      refine ⟨⟨r 0, ?_, ?_⟩, ⟨r 1, ?_, ?_⟩, ⟨r 2, ?_, ?_⟩⟩ <;> simp <;> omega
-  · rintro ⟨⟨j, t⟩, ⟨j', t'⟩, h⟩
-    rw [fourGametes_withNormal_iff] at h
-    obtain ⟨⟨x, hx, hx'⟩, ⟨y, hy, hy'⟩, ⟨z, hz, hz'⟩⟩ := h
+    · refine ⟨c 0, 0, c 1, 0, ⟨r 0, ?_⟩, ⟨r 1, ?_⟩, ⟨r 2, ?_⟩⟩ <;> simp <;> omega
+    · refine ⟨c 0, 0, c 1, ⟨B (r 1) (c 1) - 1, by omega⟩, ⟨r 0, ?_⟩, ⟨r 1, ?_⟩, ⟨r 2, ?_⟩⟩ <;>
+        simp <;> omega
+    · refine ⟨c 0, ⟨B (r 0) (c 0) - 1, by omega⟩, c 1, 0, ⟨r 0, ?_⟩, ⟨r 1, ?_⟩, ⟨r 2, ?_⟩⟩ <;>
+        simp <;> omega
+    · refine ⟨c 0, ⟨B (r 0) (c 0) - 1, by omega⟩, c 1, ⟨B (r 1) (c 1) - 1, by omega⟩,
+        ⟨r 0, ?_⟩, ⟨r 1, ?_⟩, ⟨r 2, ?_⟩⟩ <;> simp <;> omega
+  · rintro ⟨j, t, j', t', ⟨x, hx⟩, ⟨y, hy⟩, ⟨z, hz⟩⟩
     refine ⟨![x, y, z], ![j, j'], ?_⟩
     rw [mem_forbiddenPatterns]
     simp only [Matrix.submatrix_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
@@ -504,23 +442,11 @@ theorem exists_forbidden_iff_fourGametes (hB : ∀ i j, B i j ≤ k + 1) :
     have := hB y j'
     have := hB z j
     have := hB z j'
-    by_cases h₀ : t = 0 <;> by_cases h₀' : t' = 0
-    · simp only [h₀, h₀', expansion_zero, decide_eq_true_eq, decide_eq_false_iff_not,
-        not_le] at hx hx' hy hy' hz hz'
-      omega
-    · simp only [h₀, expansion_zero, expansion_of_ne_zero _ _ h₀', decide_eq_true_eq,
-        decide_eq_false_iff_not, not_le] at hx hx' hy hy' hz hz'
-      have := Fin.val_ne_zero_iff.mpr h₀'
-      omega
-    · simp only [h₀', expansion_zero, expansion_of_ne_zero _ _ h₀, decide_eq_true_eq,
-        decide_eq_false_iff_not, not_le] at hx hx' hy hy' hz hz'
-      have := Fin.val_ne_zero_iff.mpr h₀
-      omega
-    · simp only [expansion_of_ne_zero _ _ h₀, expansion_of_ne_zero _ _ h₀', decide_eq_true_eq,
-        decide_eq_false_iff_not] at hx hx' hy hy' hz hz'
-      have := Fin.val_ne_zero_iff.mpr h₀
-      have := Fin.val_ne_zero_iff.mpr h₀'
-      omega
+    by_cases h₀ : B x j' = 0 <;> by_cases h₀' : B y j = 0
+    · exact Or.inl (by omega)
+    · exact Or.inr (Or.inr (Or.inl (by omega)))
+    · exact Or.inr (Or.inl (by omega))
+    · exact Or.inr (Or.inr (Or.inr (by omega)))
 
 /-- **k-Dollo completions by the four-gamete test**: a k-completion `B` of `A` is a k-Dollo
 completion exactly when no two columns of its binary expansion, with an all-zero normal row added,
@@ -528,15 +454,8 @@ show all four gametes `(0,0), (0,1), (1,0), (1,1)`. -/
 theorem isKDolloCompletion_iff_not_fourGametes {A : Matrix ι μ Bool} (hB : IsKCompletion k A B) :
     IsKDolloCompletion k A B ↔ ∀ p q, ¬ Splits.FourGametes (withNormal (expansion k B) · p)
       (withNormal (expansion k B) · q) := by
-  have key := exists_forbidden_iff_fourGametes fun i j => (hB i j).1
-  simp only [IsKDolloCompletion, hB, true_and]
-  constructor
-  · intro h p q hpq
-    obtain ⟨r, c, hrc⟩ := key.mpr ⟨p, q, hpq⟩
-    exact h r c hrc
-  · intro h r c hrc
-    obtain ⟨p, q, hpq⟩ := key.mp ⟨r, c, hrc⟩
-    exact h p q hpq
+  simp only [IsKDolloCompletion, hB, true_and, ← not_exists,
+    exists_forbidden_iff_fourGametes fun i j => (hB i j).1]
 
 end Completion
 
@@ -862,12 +781,8 @@ private theorem not_threeGametes {U U' : Set V} (hU : U.Subsingleton) (hU' : U'.
   obtain rfl : u₁ = u := hU hu₁ hu
   obtain rfl : u'₁ = u' := hU' hu'₁ hu'
   rcases T.isAncestor_total huz huz' with h | h
-  · have := (hχ y).mpr ⟨u₁, hu₁, h.trans huy⟩
-    rw [hy] at this
-    exact Bool.false_ne_true this
-  · have := (hψ x).mpr ⟨u'₁, hu'₁, h.trans hux⟩
-    rw [hx'] at this
-    exact Bool.false_ne_true this
+  · simp [(hχ y).mpr ⟨u₁, hu₁, h.trans huy⟩] at hy
+  · simp [(hψ x).mpr ⟨u'₁, hu'₁, h.trans hux⟩] at hx'
 
 private theorem isKDolloCompletion_completion : IsKDolloCompletion k A T.completion := by
   have hK : IsKCompletion k A T.completion := isKCompletion_iff.mpr fun i j =>
@@ -925,32 +840,18 @@ private def clusters : Finset (Finset ι) :=
 /-- Nodes: a root, one node per cluster, one leaf per cell. -/
 private abbrev Node := Option {C // C ∈ clusters col} ⊕ ι
 
-/-- A member of `s` of least cardinality. -/
-private noncomputable def smallest (s : Finset (Finset ι)) (h : s.Nonempty) : Finset ι :=
-  (s.exists_min_image card h).choose
-
-omit [DecidableEq ι] in
-private theorem smallest_mem {s : Finset (Finset ι)} (h : s.Nonempty) : smallest s h ∈ s :=
-  (s.exists_min_image card h).choose_spec.1
-
-omit [DecidableEq ι] in
-private theorem card_smallest_le {s : Finset (Finset ι)} (h : s.Nonempty) {D : Finset ι}
-    (hD : D ∈ s) :
-    (smallest s h).card ≤ D.card :=
-  (s.exists_min_image card h).choose_spec.2 D hD
+/-- The node of a smallest cluster satisfying the decidable property `r`, else the root. -/
+private noncomputable def above (r : Finset ι → Prop) [DecidablePred r] : Node col :=
+  if h : ((clusters col).filter r).Nonempty then
+    .inl (some ⟨_, (mem_filter.mp (exists_min_image _ card h).choose_spec.1).1⟩)
+  else .inl none
 
 /-- The parent map of the tree of clusters: the smallest cluster strictly above a cluster, or
 containing a cell, else the root. -/
 private noncomputable def parent : Node col → Node col
   | .inl none => .inl none
-  | .inl (some C) =>
-    if h : ((clusters col).filter (C.1 ⊂ ·)).Nonempty then
-      .inl (some ⟨smallest _ h, (mem_filter.mp (smallest_mem h)).1⟩)
-    else .inl none
-  | .inr i =>
-    if h : ((clusters col).filter (i ∈ ·)).Nonempty then
-      .inl (some ⟨smallest _ h, (mem_filter.mp (smallest_mem h)).1⟩)
-    else .inl none
+  | .inl (some C) => above col (C.1 ⊂ ·)
+  | .inr i => above col (i ∈ ·)
 
 variable {col}
 
@@ -972,52 +873,53 @@ private theorem nested_of_mem {C D : Finset ι} (hC : C ∈ clusters col)
   · exact Or.inr h
   · exact absurd (disjoint_left.mp h hiC) (not_not.mpr hiD)
 
-private theorem smallest_subset {s : Finset (Finset ι)} (hs : s ⊆ clusters col) {i : ι}
-    (hi : ∀ D ∈ s, i ∈ D) (h : s.Nonempty) {D : Finset ι} (hD : D ∈ s) :
-    smallest s h ⊆ D := by
-  have hP := smallest_mem h
-  rcases nested_of_mem hlam (hs hP) (hs hD) (hi _ hP) (hi _ hD) with h₁ | h₁
+/-- **Least cluster with a property**: if any two column sets are nested or disjoint and every set
+satisfying the decidable property `r` contains the cell `i`, then for each cluster `D` satisfying
+`r`, the node `above col r` is a cluster that satisfies `r` and lies inside `D`. -/
+private theorem above_spec {r : Finset ι → Prop} [DecidablePred r] {i : ι} (hi : ∀ D, r D → i ∈ D)
+    {D : Finset ι} (hD : D ∈ clusters col) (hr : r D) :
+    ∃ P : {C // C ∈ clusters col}, above col r = .inl (some P) ∧ r P.1 ∧ P.1 ⊆ D := by
+  have hDr := mem_filter.mpr ⟨hD, hr⟩
+  have h : ((clusters col).filter r).Nonempty := ⟨D, hDr⟩
+  obtain ⟨hP, hmin⟩ := (exists_min_image _ card h).choose_spec
+  obtain ⟨hPc, hPr⟩ := mem_filter.mp hP
+  refine ⟨_, dite_eq_left h, hPr, ?_⟩
+  rcases nested_of_mem hlam hPc hD (hi _ hPr) (hi _ hr) with h₁ | h₁
   · exact h₁
-  · exact (eq_of_subset_of_card_le h₁ (card_smallest_le h hD)).ge
+  · exact (eq_of_subset_of_card_le h₁ (hmin D hDr)).ge
 
 private theorem parent_cluster_spec (C : {C // C ∈ clusters col}) {D : Finset ι}
     (hD : D ∈ clusters col) (hCD : C.1 ⊂ D) :
     ∃ P : {C // C ∈ clusters col}, parent col (.inl (some C)) = .inl (some P) ∧
-      C.1 ⊂ P.1 ∧ P.1 ⊆ D := by
-  have hne : ((clusters col).filter (C.1 ⊂ ·)).Nonempty := ⟨D, mem_filter.mpr ⟨hD, hCD⟩⟩
-  obtain ⟨i, hi⟩ := nonempty_of_mem_clusters C.2
-  refine ⟨⟨smallest _ hne, (mem_filter.mp (smallest_mem hne)).1⟩,
-    by simp only [parent, hne, dite_true], (mem_filter.mp (smallest_mem hne)).2,
-    smallest_subset hlam (i := i) (filter_subset _ _) ?_ hne (mem_filter.mpr ⟨hD, hCD⟩)⟩
-  intro E hE
-  exact (mem_filter.mp hE).2.subset hi
+      C.1 ⊂ P.1 ∧ P.1 ⊆ D :=
+  have ⟨_, hi⟩ := nonempty_of_mem_clusters C.2
+  above_spec hlam (fun _ hE => hE.subset hi) hD hCD
 
 private theorem parent_leaf_spec (i : ι) {D : Finset ι} (hD : D ∈ clusters col) (hiD : i ∈ D) :
-    ∃ P : {C // C ∈ clusters col}, parent col (.inr i) = .inl (some P) ∧ i ∈ P.1 ∧ P.1 ⊆ D := by
-  have hne : ((clusters col).filter (i ∈ ·)).Nonempty := ⟨D, mem_filter.mpr ⟨hD, hiD⟩⟩
-  refine ⟨⟨smallest _ hne, (mem_filter.mp (smallest_mem hne)).1⟩,
-    by simp only [parent, hne, dite_true], (mem_filter.mp (smallest_mem hne)).2,
-    smallest_subset hlam (i := i) (filter_subset _ _) ?_ hne (mem_filter.mpr ⟨hD, hiD⟩)⟩
-  intro E hE
-  exact (mem_filter.mp hE).2
+    ∃ P : {C // C ∈ clusters col}, parent col (.inr i) = .inl (some P) ∧ i ∈ P.1 ∧ P.1 ⊆ D :=
+  above_spec hlam (fun _ hE => hE) hD hiD
+
+omit hlam in
+/-- **Values of `above`**: for a decidable property `r`, the node `above col r` is the root or a
+cluster satisfying `r`. -/
+private theorem above_cases (r : Finset ι → Prop) [DecidablePred r] :
+    above col r = .inl none ∨
+      ∃ P : {C // C ∈ clusters col}, above col r = .inl (some P) ∧ r P.1 := by
+  by_cases h : ((clusters col).filter r).Nonempty
+  · exact Or.inr ⟨_, dite_eq_left h, (mem_filter.mp (exists_min_image _ card h).choose_spec.1).2⟩
+  · exact Or.inl (dite_eq_right h)
 
 omit hlam in
 private theorem parent_cluster_cases (C : {C // C ∈ clusters col}) :
     parent col (.inl (some C)) = .inl none ∨
-      ∃ P : {C // C ∈ clusters col}, parent col (.inl (some C)) = .inl (some P) ∧ C.1 ⊂ P.1 := by
-  by_cases hne : ((clusters col).filter (C.1 ⊂ ·)).Nonempty
-  · exact Or.inr ⟨⟨smallest _ hne, (mem_filter.mp (smallest_mem hne)).1⟩,
-      by simp only [parent, hne, dite_true], (mem_filter.mp (smallest_mem hne)).2⟩
-  · exact Or.inl (by simp only [parent, hne, dite_false])
+      ∃ P : {C // C ∈ clusters col}, parent col (.inl (some C)) = .inl (some P) ∧ C.1 ⊂ P.1 :=
+  above_cases _
 
 omit hlam in
 private theorem parent_leaf_cases (i : ι) :
     parent col (.inr i) = .inl none ∨
-      ∃ P : {C // C ∈ clusters col}, parent col (.inr i) = .inl (some P) ∧ i ∈ P.1 := by
-  by_cases hne : ((clusters col).filter (i ∈ ·)).Nonempty
-  · exact Or.inr ⟨⟨smallest _ hne, (mem_filter.mp (smallest_mem hne)).1⟩,
-      by simp only [parent, hne, dite_true], (mem_filter.mp (smallest_mem hne)).2⟩
-  · exact Or.inl (by simp only [parent, hne, dite_false])
+      ∃ P : {C // C ∈ clusters col}, parent col (.inr i) = .inl (some P) ∧ i ∈ P.1 :=
+  above_cases _
 
 omit hlam in
 private theorem parent_ne_inr (v : Node col) (i : ι) : parent col v ≠ .inr i := by
@@ -1080,28 +982,18 @@ private theorem isLeaf_iff (v : Node col) : (tree (col := col)).IsLeaf v ↔ ∃
     · exact absurd rfl hroot
     · exfalso
       obtain ⟨i, hiC⟩ := nonempty_of_mem_clusters C.2
+      have parent_ssubset {v : Node col} (hv : v ≠ .inl none) {P : {C // C ∈ clusters col}}
+          (hP : parent col v = .inl (some P)) (hPC : P.1 ⊆ C.1) : P.1 ⊂ C.1 := by
+        refine ssubset_of_subset_of_ne hPC fun he => hchild v hv ?_
+        rw [tree_parent, hP, Subtype.ext he]
       by_cases hs : ((clusters col).filter (fun D => i ∈ D ∧ D ⊂ C.1)).Nonempty
-      · obtain ⟨D, hD, hmax⟩ := ((clusters col).filter fun D => i ∈ D ∧ D ⊂ C.1).exists_max_image
-          card hs
+      · obtain ⟨D, hD, hmax⟩ := exists_max_image _ card hs
         obtain ⟨hDc, hiD, hDC⟩ := mem_filter.mp hD
         obtain ⟨P, hP, hDP, hPC⟩ := parent_cluster_spec hlam ⟨D, hDc⟩ C.2 hDC
-        refine hchild (.inl (some ⟨D, hDc⟩)) (by simp [tree]) ?_
-        rw [tree_parent]
-        rw [hP]
-        congr 2
-        apply Subtype.ext
-        by_contra hne
-        have hPs : P.1 ∈ (clusters col).filter (fun D => i ∈ D ∧ D ⊂ C.1) :=
-          mem_filter.mpr ⟨P.2, hDP.subset hiD, ssubset_of_subset_of_ne hPC hne⟩
-        exact absurd (hmax _ hPs) (not_le.mpr (card_lt_card hDP))
+        exact (card_lt_card hDP).not_ge (hmax _ (mem_filter.mpr
+          ⟨P.2, hDP.subset hiD, parent_ssubset (by simp) hP hPC⟩))
       · obtain ⟨P, hP, hiP, hPC⟩ := parent_leaf_spec hlam i C.2 hiC
-        refine hchild (.inr i) (by simp [tree]) ?_
-        rw [tree_parent]
-        rw [hP]
-        congr 2
-        apply Subtype.ext
-        by_contra hne
-        exact hs ⟨P.1, mem_filter.mpr ⟨P.2, hiP, ssubset_of_subset_of_ne hPC hne⟩⟩
+        exact hs ⟨P.1, mem_filter.mpr ⟨P.2, hiP, parent_ssubset (by simp) hP hPC⟩⟩
     · exact ⟨i, rfl⟩
   · rintro ⟨i, rfl⟩
     exact ⟨by simp [tree], fun w _ => parent_ne_inr w i⟩
@@ -1161,21 +1053,11 @@ variable {ι μ : Type} [Finite ι] [Finite μ] {k : ℕ} {A : Matrix ι μ Bool
 omit [Finite ι] [Finite μ] in
 private theorem state_eq_one_iff {i : ι} {j : μ} (hb : B i j ≤ k + 1) :
     (1 ≤ B i j ∧ ∀ t : Fin (k + 1), t ≠ 0 → expansion k B i (j, t) = false) ↔ B i j = 1 := by
-  constructor
-  · rintro ⟨h1, h2⟩
-    by_contra hne
-    have ht : (⟨B i j - 1, by omega⟩ : Fin (k + 1)) ≠ 0 := by
-      simp only [ne_eq, Fin.ext_iff, Fin.val_zero]
-      omega
-    have := h2 _ ht
-    rw [expansion_of_ne_zero _ _ ht] at this
-    simp only [decide_eq_false_iff_not] at this
-    omega
-  · intro h
-    refine ⟨by omega, fun t ht => ?_⟩
-    rw [expansion_of_ne_zero _ _ ht]
-    have := Fin.val_ne_zero_iff.mpr ht
-    simp only [decide_eq_false_iff_not]
+  simp only [← Bool.not_eq_true, expansion_eq_true_iff]
+  refine ⟨fun ⟨h1, h2⟩ => ?_, fun h => ⟨h.ge, fun t ht => ?_⟩⟩
+  · by_contra hne
+    exact h2 ⟨B i j - 1, by omega⟩ (by simp [Fin.ext_iff]; omega) ⟨h1, by simp; omega⟩
+  · have := Fin.val_ne_zero_iff.mpr ht
     omega
 
 open LaminarTree in
@@ -1281,17 +1163,9 @@ theorem isKDolloPhylogenyMatrix_zero_iff {ι μ : Type} [Finite ι] [Finite μ]
     funext i p
     obtain ⟨j, t⟩ := p
     obtain rfl : t = 0 := Fin.fin_one_eq_zero t
-    rw [expansion_zero]
-    have h1 := (hB i j).1
-    have h2 := (hB i j).2.1
-    by_cases hA : A i j = true
-    · rw [hA, decide_eq_true_iff]
-      have := h2.mpr hA
-      omega
-    · have := mt h2.mp hA
-      rw [Bool.not_eq_true] at hA
-      rw [hA, decide_eq_false_iff_not]
-      omega
+    rw [Bool.eq_iff_iff, expansion_zero, decide_eq_true_iff, ← (hB i j).2.1]
+    have := (hB i j).1
+    omega
   constructor
   · rintro ⟨B, hB⟩ j j'
     have := (isKDolloCompletion_iff_not_fourGametes hB.1).mp hB (j, 0) (j', 0)

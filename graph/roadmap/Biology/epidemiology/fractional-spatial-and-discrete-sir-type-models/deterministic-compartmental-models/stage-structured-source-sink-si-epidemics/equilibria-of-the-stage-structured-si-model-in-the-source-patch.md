@@ -12,7 +12,7 @@ $$\begin{aligned}
 where $r$ is the birth rate, $k$ the carrying capacity, $p$ the fraction of offspring retained in patch $1$ (the fraction $1-p$ recruits into the sink patch $2$, which has the same structure plus this inflow), and $\mu_S, \mu_I$ the death rates of susceptible and infected hosts. Write $R_{0,i} = \beta_i/\mu_I$, $R_\alpha = \alpha/\mu_I$, $R_s = \mu_S/\mu_I$, $R_p = p/\mu_I$.
 
 **Proposition.**
-1. If $R_{0,1} < 1$, the disease-free equilibrium of patch $1$ is locally asymptotically stable (and likewise for patch $2$ with $R_{0,2}$).
+1. If $R_{0,1} < 1$ and $\alpha pr > \mu_S(\alpha + \mu_S)$, so that patch $1$ has a disease-free equilibrium with positive population (item 3) (assumed here; source not consulted), that equilibrium is locally asymptotically stable (and likewise for patch $2$ with $R_{0,2}$).
 2. If $R_{0,1} > 1$, any endemic equilibrium of patch $1$, with total infected $I_1^* = J_{I,1}^* + A_{I,1}^*$, has
 
 $$J_{S,1}^* = \frac{I_1^*}{(R_{0,1}-1)(\lambda_1+1)},\quad A_{S,1}^* = \frac{\lambda_1 I_1^*}{(R_{0,1}-1)(\lambda_1+1)},\quad J_{I,1}^* = \frac{I_1^*}{\lambda_1+1},\quad A_{I,1}^* = \frac{\lambda_1 I_1^*}{\lambda_1+1},$$
@@ -29,6 +29,8 @@ Section 3.1.3 of arXiv:2402.06779 prints that the Jacobian determinant at the ex
 The sink patch inherits its dynamics from $A_{S,1}^*$ through recruitment; a healthy source can rescue an otherwise extinct sink when the recruitment fraction $1-p$ is large enough.
 
 ## Proof sketch
+
+For item 1, at the disease-free equilibrium the linearized infected equations involve only $J_{I,1}, A_{I,1}$, so the Jacobian is block triangular. The infected block has eigenvalues $-\mu_I$ and $\beta_1 - \mu_I$ (the total $J_{I,1} + A_{I,1}$ grows at rate $\beta_1 - \mu_I$ since the susceptible fraction is $1$), both negative when $R_{0,1} < 1$. The susceptible block in $(J_{S,1}, A_{S,1})$ has negative trace and, using $pr(1 - N_1^*/k) = \mu_S(\alpha + \mu_S)/\alpha$, determinant $pr A_{S,1}^{*,0}(\alpha + \mu_S)/k > 0$, so it is stable too.
 
 At an endemic equilibrium the infected-class equations give $\beta_1 (S/N_1) = \mu_I$ for both stages, i.e. the susceptible fraction is $1/R_{0,1}$, so $J_{S}+A_S = I^*/(R_{0,1}-1)$. The juvenile and adult equations then give the same stage ratio $\lambda_1$ among susceptibles (from $\alpha J_S = (\beta_1 I/N + \mu_S)A_S$ with $\beta_1 I/N = \mu_I(R_{0,1}-1)$) and among infecteds. Substituting into the birth equation gives $rR_p\lambda_1(1 - N_1^*/k) = R_{0,1} + R_s + R_\alpha - 1$, so $N_1^* = k\big[rR_pR_\alpha - (R_{0,1}+R_s+R_\alpha-1)(R_{0,1}+R_s-1)\big]/(rR_pR_\alpha)$ and $I_1^* = (1 - 1/R_{0,1})N_1^*$. Since $R_{0,1} + R_s - 1 > R_s$, the bracket is positive only if $rR_pR_\alpha > R_s(R_s + R_\alpha)$, that is $\alpha pr > \mu_S(\alpha+\mu_S)$.
 

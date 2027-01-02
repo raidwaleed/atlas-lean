@@ -18,7 +18,9 @@ from unittest import mock
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
 
+import clean_git_environment  # noqa: E402,F401
 import import_policy  # noqa: E402
 from import_policy import Unreadable  # noqa: E402
 

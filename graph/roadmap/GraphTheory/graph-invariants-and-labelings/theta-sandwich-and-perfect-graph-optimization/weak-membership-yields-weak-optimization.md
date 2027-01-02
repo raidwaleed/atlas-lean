@@ -8,7 +8,9 @@ Following Yudin and Nemirovski, the inner ball $B(a_0, r)$ allows a weak separat
 
 ## Depends on
 
-- [Well-described polyhedra, centered convex bodies and the strong and weak oracle problems](well-described-polyhedra-and-oracle-problems.md)
+- [Centered convex body with rational ball data](centered-convex-body.md): the input body and its two balls.
+- [Correct replies to geometric oracle queries](correct-geometric-oracle-replies.md): weak membership and weak optimization.
+- [Oracle-polynomial algorithms for geometric queries](oracle-polynomial-algorithm.md): the cost of the reduction.
 
 ## Proof depends on
 

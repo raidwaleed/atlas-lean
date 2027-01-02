@@ -76,7 +76,7 @@ private theorem isIrreducible_star : (fromBlocks 0 L M 0).IsIrreducible := by
 private theorem spectralRadius_L_mul_M : spectralRadius ℂ ((L * M).map (algebraMap ℝ ℂ)) = 2 := by
   rw [L_mul_M, spectralRadius, quasispectrum_eq_spectrum_union_zero, Matrix.spectrum_smul_one,
     Set.union_singleton, iSup_insert, iSup_singleton]
-  simp
+  simp [eNorm_eq_nnNorm]
 
 /-- `ρ(M L) = ρ(L M) = 2`, although `M L` is `2 × 2` and `L M` is `1 × 1`. -/
 example : spectralRadius ℂ ((M * L).map (algebraMap ℝ ℂ)) = 2 := by
@@ -91,7 +91,7 @@ example : spectralRadius ℂ ((fromBlocks 0 L M 0).map (algebraMap ℝ ℂ)) ^ 2
 `B = (0)`, the nilpotent matrix `[[0, 1], [0, 0]]` has `ρ² = ρ(A B) = ρ(0) = 0`. -/
 example : spectralRadius ℂ (fromBlocks 0 1 0 0 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ) ^ 2 =
     0 := by
-  rw [spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq, mul_zero, spectrum.spectralRadius_zero]
+  rw [spectralRadius_fromBlocks_zero₁₁_zero₂₂_sq, mul_zero, spectralRadius_zero]
 
 /-- The eigenvector theorem applies to the star: `L M` has a positive right eigenvector, and `M L` a
 positive left one, for `ρ([[0, L], [M, 0]])²`. -/

@@ -6,7 +6,7 @@ Let $K$ be a number field with adele ring $\mathbb{A}_K$, and let $\pi = \bigoti
 
 **Theorem (Godement–Jacquet global theorem).** The Euler product $L(s, \pi) = \prod_v L(s, \pi_v)$, convergent in a right half-plane, extends to an entire function on $\mathbb{C}$ and satisfies a functional equation relating $L(s, \pi)$ and $L(1 - s, \tilde{\pi})$.
 
-Key mechanism: cuspidality of $\pi$ eliminates all degenerate (singular-matrix, including the zero-matrix $X = 0$) terms in Poisson summation on $M_n(\mathbb{A}_K)$ whenever $n \ge 2$: every nonzero singular matrix in $M_n(K)$ integrates against a unipotent radical of a proper parabolic subgroup and vanishes by cuspidality, while the $X = 0$ term vanishes because cusp forms on $\mathrm{GL}_n$ ($n \ge 2$) have zero integral over the quotient of $\mathrm{GL}_n(\mathbb{A}_K)$ by $Z(\mathbb{A}_K)\mathrm{GL}_n(K)$.
+Key mechanism: cuspidality of $\pi$ eliminates all degenerate (singular-matrix, including the zero-matrix $X = 0$) terms in Poisson summation on $M_n(\mathbb{A}_K)$ whenever $n \ge 2$: every nonzero singular matrix in $M_n(K)$ integrates against a unipotent radical of a proper parabolic subgroup and vanishes by cuspidality, while the $X = 0$ term vanishes because cusp forms on $\mathrm{GL}_n$ ($n \ge 2$) have zero integral over $\mathrm{GL}_n(K)\backslash \mathrm{GL}_n(\mathbb{A}_K)^1$, where the superscript $1$ means $|\det g|_{\mathbb{A}_K}=1$.
 
 ## Depends on
 

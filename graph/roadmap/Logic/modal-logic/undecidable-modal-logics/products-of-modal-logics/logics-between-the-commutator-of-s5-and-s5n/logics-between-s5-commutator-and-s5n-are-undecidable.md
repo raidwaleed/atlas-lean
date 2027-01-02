@@ -6,7 +6,7 @@ $$
 [\mathbf{S5}, \dots, \mathbf{S5}] \subseteq L \subseteq \mathbf{S5}^n,
 $$
 
-where $[\mathbf{S5}, \dots, \mathbf{S5}]$ is the commutator of $n$ copies of $\mathbf{S5}$ and $\mathbf{S5}^n$ the product of $n$ copies of $\mathbf{S5}$, the logic of the products of $n$ equivalence frames, as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). Then $L$ is undecidable.
+where $[\mathbf{S5}, \dots, \mathbf{S5}]$ is the commutator of $n$ copies of $\mathbf{S5}$ and $\mathbf{S5}^n$ the product of $n$ copies of $\mathbf{S5}$, the logic of the products of $n$ equivalence frames, as on [Products of modal logics](../README.md). Then $L$ is undecidable.
 
 Here $\mathbf{S5}$ is the normal modal logic with the [extra axioms of S5](../../../normal-modal-logics/s5.md), and the boxes are indexed from $0$ as in the sources. The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number, and that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
@@ -16,7 +16,6 @@ The source's claims beyond the statement above. Kurucz states, as Theorem 43, th
 
 ## Depends on
 
-- [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md)
 - [Commutator](../../commutator.md)
 - [Product Logic](../../product-logic.md)
 - [Normal polymodal logic](../../completeness-undecidability/normal-polymodal-logic.md)

@@ -14,10 +14,12 @@ Fix a class $\mathcal{C}$ consisting of [finitely presentable groups](../../fini
 
 The source's claims beyond the statement above. In every class of clause 2 one algorithm solves the word problem for all groups of the class; the source notes this without proof (Corollary C, p. 4). Uniform algorithms for the finite presentation problem exist for finitely generated free groups (Example 8.1, p. 21), for locally quasiconvex hyperbolic groups (Example 8.2, p. 22) and for finitely presented residually free groups (Example 8.7, p. 23).
 
+Abelian groups are another class with a uniform solution; the source names them in its list after Definition 1.1.
+
 ## Depends on
 
 - [Word-hyperbolic groups](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
-- [Residually finite groups](../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Residually finite groups, defined element by element](../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 - [First Betti number of a group](../../../free-groups/automorphisms-of-free-groups/finite-index-subgroups-of-automorphism-groups-of/first-betti-rank.md)
 - [Group](../../../group-basics/group.md)
 - [Finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md)

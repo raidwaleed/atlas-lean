@@ -44,7 +44,7 @@ private def lambdaBody? (value : Lean.Expr) : Nat → Option Lean.Expr
     | .lam _ _ body _ => lambdaBody? body n
     | _ => none
 
-/-- Whether `value` is the `T.ctorIdx` that Lean v4.36 generates for an inductive type `T` whose
+/-- Whether `value` is the `T.ctorIdx` that Lean v4.37 generates for an inductive type `T` whose
 number of constructors is not one: `fun params indices x => T.casesOn params (fun indices x => Nat)
 indices x alt₀ … altₖ`, where alternative `i` takes the fields of constructor `i` and returns the
 literal `i`. -/
@@ -72,7 +72,7 @@ private def isGeneratedCtorIdxValue (env : Lean.Environment) (info : Lean.Induct
       return false
   return true
 
-/-- Whether `implInfo` is the unsafe `T.ctorIdx._impl` that Lean v4.36 generates:
+/-- Whether `implInfo` is the unsafe `T.ctorIdx._impl` that Lean v4.37 generates:
 `fun params indices x => getObjTagNat _ x`, with the type of `T.ctorIdx`. -/
 private def isGeneratedCtorIdxImpl (info : Lean.InductiveVal) (ctorIdxType : Lean.Expr) :
     Lean.ConstantInfo → Bool

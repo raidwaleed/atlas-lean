@@ -15,6 +15,7 @@ The two scores before softmax are $z_{s,t}(a)=h_t(2)$ and $z_{s,t}(\dashv)=h_t(3
 ## Depends on
 
 - [Rational single-layer recurrent neural networks](rational-single-layer-rnn.md)
+- [Hidden states of a single-layer recurrent neural network](hidden-states-of-a-single-layer-rnn.md)
 - [The weighted language of a recurrent neural network](rnn-weighted-language.md)
 - [Rectified linear unit](../../neural-networks/iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)

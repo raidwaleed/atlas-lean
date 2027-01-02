@@ -54,16 +54,13 @@ theorem mem_restrict {literal candidate : Nat × Bool} {clause : CNFClause} :
 
 theorem vars_restrict_subset (literal : Nat × Bool) (clause : CNFClause) :
     (clause.restrict literal).vars ⊆ clause.vars := by
-  intro x hx
-  obtain ⟨polarity, hmem⟩ := mem_vars.mp hx
-  exact mem_vars.mpr ⟨polarity, (mem_restrict.mp hmem).1⟩
+  intro x
+  grind [mem_vars, mem_restrict]
 
 @[simp]
 theorem fst_not_mem_vars_restrict (literal : Nat × Bool) (clause : CNFClause) :
     literal.1 ∉ (clause.restrict literal).vars := by
-  intro hmem
-  obtain ⟨polarity, hliteral⟩ := mem_vars.mp hmem
-  exact (mem_restrict.mp hliteral).2 rfl
+  simp
 
 /-- **Satisfaction of a restricted clause.** Let $C$ be a clause, $\ell = (x, b)$ a literal that
 does not occur in $C$, and $v$ an assignment of Booleans to variables with $v(x) = b$. Then $v$
@@ -76,16 +73,10 @@ theorem satisfies_restrict_iff {assignment : Nat → Bool} {literal : Nat × Boo
   · rintro ⟨candidate, hcandidate, hsatisfied⟩
     exact ⟨candidate, (mem_restrict.mp hcandidate).1, hsatisfied⟩
   · rintro ⟨candidate, hcandidate, hsatisfied⟩
-    refine ⟨candidate, mem_restrict.mpr ⟨hcandidate, ?_⟩, hsatisfied⟩
-    intro heq
-    have hpolarity : candidate.2 = literal.2 := by
-      calc
-        candidate.2 = assignment candidate.1 := hsatisfied.symm
-        _ = assignment literal.1 := by rw [heq]
-        _ = literal.2 := hassignment
-    apply hnot_mem
-    have heq_literal : candidate = literal := Prod.ext heq hpolarity
-    simpa [heq_literal] using hcandidate
+    refine ⟨candidate, mem_restrict.mpr ⟨hcandidate, fun heq ↦ hnot_mem ?_⟩, hsatisfied⟩
+    obtain rfl : candidate = literal :=
+      Prod.ext heq (hsatisfied.symm.trans ((congrArg assignment heq).trans hassignment))
+    exact hcandidate
 
 end CNFClause
 
@@ -148,35 +139,16 @@ theorem restrict_cons (literal : Nat × Bool) (clause : CNFClause) (formula : CN
 $\ell$, every variable of the restriction of $\varphi$ by $\ell$ is a variable of $\varphi$. -/
 theorem vars_restrict_subset (literal : Nat × Bool) (formula : CNF) :
     (formula.restrict literal).vars ⊆ formula.vars := by
-  induction formula with
-  | nil => simp
-  | cons clause formula ih =>
-      rw [restrict_cons]
-      split
-      next =>
-        intro x hx
-        simp only [vars_cons, Finset.mem_union]
-        exact Or.inr (ih hx)
-      next =>
-        intro x hx
-        simp only [vars_cons, Finset.mem_union] at hx ⊢
-        exact hx.elim (fun h ↦ Or.inl (CNFClause.vars_restrict_subset literal clause h))
-          (fun h ↦ Or.inr (ih h))
+  induction formula <;>
+    grind [vars_nil, restrict_nil, restrict_cons, vars_cons, CNFClause.vars_restrict_subset]
 
 /-- **The restricted variable no longer occurs.** For every CNF formula $F$ and every literal
 $\ell = (x, b)$, the variable $x$ does not occur in the restriction of $F$ by $\ell$. -/
 @[simp]
 theorem not_mem_vars_restrict (literal : Nat × Bool) (formula : CNF) :
     literal.1 ∉ (formula.restrict literal).vars := by
-  induction formula with
-  | nil => simp
-  | cons clause formula ih =>
-      rw [restrict_cons]
-      split
-      next => exact ih
-      next =>
-        simp only [vars_cons, Finset.mem_union, not_or]
-        exact ⟨CNFClause.fst_not_mem_vars_restrict literal clause, ih⟩
+  induction formula <;>
+    grind [vars_nil, restrict_nil, restrict_cons, vars_cons, CNFClause.fst_not_mem_vars_restrict]
 
 /-- **Restricting by an occurring variable shrinks the variable set.** Let $\varphi$ be a CNF
 formula and $(x, b)$ a literal. If $x$ is a variable of $\varphi$, then the set of variables of
@@ -184,12 +156,9 @@ the restriction of $\varphi$ by $(x, b)$ is a proper subset of the set of variab
 $\varphi$. -/
 theorem vars_restrict_ssubset {literal : Nat × Bool} {formula : CNF}
     (hmem : literal.1 ∈ formula.vars) :
-    (formula.restrict literal).vars ⊂ formula.vars := by
-  refine Finset.ssubset_iff_subset_ne.mpr ⟨vars_restrict_subset literal formula, ?_⟩
-  intro heq
-  apply not_mem_vars_restrict literal formula
-  rw [heq]
-  exact hmem
+    (formula.restrict literal).vars ⊂ formula.vars :=
+  Finset.ssubset_iff_subset_ne.mpr ⟨vars_restrict_subset literal formula,
+    fun heq ↦ not_mem_vars_restrict literal formula (heq ▸ hmem)⟩
 
 /-- **Restriction reduces the number of variables.** Let $F$ be a CNF formula and let
 $\ell = (x, b)$ be a literal whose variable $x$ occurs in $F$. Then the restriction of $F$
@@ -208,22 +177,11 @@ theorem satisfies_restrict_iff {assignment : Nat → Bool} {literal : Nat × Boo
   induction formula with
   | nil => simp
   | cons clause formula ih =>
-      rw [restrict_cons]
-      split
-      next hmem =>
-        rw [CNF.satisfies_cons (assignment := assignment) (clause := clause)
-          (formula := formula)]
-        rw [ih]
-        constructor
-        · intro hformula
-          exact ⟨⟨literal, hmem, hassignment⟩, hformula⟩
-        · exact And.right
-      next hmem =>
-        rw [CNF.satisfies_cons (assignment := assignment)
-          (clause := clause.restrict literal) (formula := CNF.restrict literal formula)]
-        rw [CNF.satisfies_cons (assignment := assignment) (clause := clause)
-          (formula := formula)]
-        rw [CNFClause.satisfies_restrict_iff hassignment hmem, ih]
+    rw [restrict_cons]
+    split_ifs with hmem
+    · rw [ih, satisfies_cons]
+      exact ⟨fun h ↦ ⟨⟨literal, hmem, hassignment⟩, h⟩, And.right⟩
+    · rw [satisfies_cons, satisfies_cons, CNFClause.satisfies_restrict_iff hassignment hmem, ih]
 
 /-- **Satisfaction depends only on the occurring variables.** Let $F$ be a CNF formula and let
 $v_1, v_2$ be assignments of Booleans to variables with $v_1(x) = v_2(x)$ for every variable $x$
@@ -234,11 +192,7 @@ theorem satisfies_congr {formula : CNF} {assignment₁ assignment₂ : Nat → B
     formula.Satisfies assignment₂ := by
   intro clause hclause
   obtain ⟨⟨x, polarity⟩, hliteral, heq⟩ := hsatisfies clause hclause
-  refine ⟨(x, polarity), hliteral, ?_⟩
-  change assignment₂ x = polarity
-  change assignment₁ x = polarity at heq
-  rw [← heq]
-  exact (hagrees x (mem_vars.mpr ⟨clause, hclause, polarity, hliteral⟩)).symm
+  exact ⟨_, hliteral, (hagrees x (mem_vars.mpr ⟨_, hclause, _, hliteral⟩)).symm.trans heq⟩
 
 /-- **Lifting a satisfying assignment from a restriction.** Let $F$ be a CNF formula,
 $\ell = (x, b)$ a literal and $v$ an assignment of Booleans to variables. If $v$ satisfies the
@@ -247,18 +201,10 @@ to $b$ satisfies $F$. -/
 theorem satisfies_of_satisfies_restrict {formula : CNF} {assignment : Nat → Bool}
     {literal : Nat × Bool} (hsatisfies : (formula.restrict literal).Satisfies assignment) :
     formula.Satisfies (Function.update assignment literal.1 literal.2) := by
-  have hagrees : ∀ x ∈ (formula.restrict literal).vars,
-      assignment x = Function.update assignment literal.1 literal.2 x := by
-    intro x hx
-    have hne : x ≠ literal.1 := by
-      intro heq
-      subst x
-      exact not_mem_vars_restrict literal formula hx
-    simp [Function.update, hne]
-  have hrestricted := satisfies_congr hagrees hsatisfies
-  apply (satisfies_restrict_iff (literal := literal) (formula := formula)
-    (assignment := Function.update assignment literal.1 literal.2) (by simp)).mp
-  exact hrestricted
+  refine (satisfies_restrict_iff (by simp)).mp (satisfies_congr (fun x hx ↦ ?_) hsatisfies)
+  rw [Function.update_of_ne]
+  rintro rfl
+  exact not_mem_vars_restrict literal formula hx
 
 /-- **Splitting on a variable.** For every CNF formula $F$ and every variable $x$, the formula
 $F$ is satisfiable if and only if the restriction of $F$ by the literal $(x, \mathrm{true})$ is
@@ -266,22 +212,13 @@ satisfiable or the restriction of $F$ by the literal $(x, \mathrm{false})$ is sa
 theorem sat_iff_restrict_true_or_false (formula : CNF) (x : Nat) :
     CNFSat formula ↔
       CNFSat (formula.restrict (x, true)) ∨ CNFSat (formula.restrict (x, false)) := by
-  rw [cnfSat_iff_exists_satisfies, cnfSat_iff_exists_satisfies,
-    cnfSat_iff_exists_satisfies]
+  simp only [cnfSat_iff_exists_satisfies]
   constructor
-  · rintro ⟨assignment, hsatisfies⟩
-    cases hvalue : assignment x with
-    | false =>
-        exact Or.inr ⟨assignment,
-          (satisfies_restrict_iff (literal := (x, false)) hvalue).mpr hsatisfies⟩
-    | true =>
-        exact Or.inl ⟨assignment,
-          (satisfies_restrict_iff (literal := (x, true)) hvalue).mpr hsatisfies⟩
-  · rintro (⟨assignment, hsatisfies⟩ | ⟨assignment, hsatisfies⟩)
-    · exact ⟨Function.update assignment x true,
-        satisfies_of_satisfies_restrict hsatisfies⟩
-    · exact ⟨Function.update assignment x false,
-        satisfies_of_satisfies_restrict hsatisfies⟩
+  · rintro ⟨assignment, h⟩
+    cases hvalue : assignment x
+    · exact Or.inr ⟨_, (satisfies_restrict_iff hvalue).mpr h⟩
+    · exact Or.inl ⟨_, (satisfies_restrict_iff hvalue).mpr h⟩
+  · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> exact ⟨_, satisfies_of_satisfies_restrict h⟩
 
 /-- **Unit propagation preserves satisfiability.** Let $F$ be a CNF formula that contains the
 unit clause whose only literal is $\ell$. Then $F$ is satisfiable if and only if the restriction
@@ -289,16 +226,9 @@ of $F$ by $\ell$ is satisfiable. -/
 theorem sat_iff_restrict_of_unit {formula : CNF} {literal : Nat × Bool}
     (hunit : [literal] ∈ formula) :
     CNFSat formula ↔ CNFSat (formula.restrict literal) := by
-  rw [cnfSat_iff_exists_satisfies, cnfSat_iff_exists_satisfies]
-  constructor
-  · rintro ⟨assignment, hsatisfies⟩
-    have hclause := hsatisfies [literal] hunit
-    have hliteral : assignment literal.1 = literal.2 := by
-      simpa using hclause
-    exact ⟨assignment, (satisfies_restrict_iff hliteral).mpr hsatisfies⟩
-  · rintro ⟨assignment, hsatisfies⟩
-    exact ⟨Function.update assignment literal.1 literal.2,
-      satisfies_of_satisfies_restrict hsatisfies⟩
+  simp only [cnfSat_iff_exists_satisfies]
+  exact ⟨fun ⟨_, h⟩ ↦ ⟨_, (satisfies_restrict_iff (by simpa using h _ hunit)).mpr h⟩,
+    fun ⟨_, h⟩ ↦ ⟨_, satisfies_of_satisfies_restrict h⟩⟩
 
 
 end CNF

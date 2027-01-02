@@ -8,19 +8,15 @@ $$
 
 and the isogonal conjugate of $P^*$ is $P$.
 
-Johnson defines the isogonal conjugate of every point off the side lines and shows that for a point of the circumcircle the three reflected lines are parallel (§§233–234) (its conjugate is a point at infinity), which is why the statement keeps to interior points. The incenter is its own isogonal conjugate.
-
 ## Proof sketch
 
 Reflection in the internal bisector maps the angle at a vertex onto itself, so the reflected cevians meet the opposite sides at interior points and the angles they make with the sides are those of the original cevians, exchanged. The sine identity of the trigonometric form of Ceva's theorem for the cevians through $P$ is then the identity for the reflected cevians, read backwards.
 
-## Depends on
+The proof uses [Trigonometric form of Ceva's theorem](trigonometric-ceva.md).
 
-None among the graph's pages: the statement uses only the triangle, its interior, unoriented angles and reflection in the internal bisectors, defined in its opening.
+## Remarks
 
-## Proof depends on
-
-- [Trigonometric form of Ceva's theorem](trigonometric-ceva.md)
+The source's claims beyond the statement above. Johnson defines the isogonal conjugate of every point off the side lines and shows that for a point of the circumcircle the three reflected lines are parallel (§§233–234) (its conjugate is a point at infinity), which is why the statement keeps to interior points. The incenter is its own isogonal conjugate.
 
 ## Sources
 

@@ -4,6 +4,9 @@ Noncooperative game theory studies strategic games in which each player chooses 
 
 Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/README.md), proved from Brouwer's fixed-point theorem); in two-player zero-sum games this is [von Neumann's minimax theorem](von-neumann-s-minimax-theorem/README.md). For two players the [Lemke–Howson algorithm](bimatrix-games-and-the-lemke-howson-algorithm/README.md) finds an equilibrium by following a path, which shows that nondegenerate bimatrix games have an odd number of equilibria; abstracting this argument gives the complexity class [PPAD](../../TheoryOfComputation/completeness-other-classes/ppad-and-the-end-of-the-line-problem/README.md), for which computing approximate Nash equilibria is complete. [Potential games](potential-games/README.md), which include all congestion games by Rosenthal's theorem, even have pure equilibria, reached by best-response dynamics, and in fair cost-sharing network design some equilibrium costs at most $H(k)$ times the optimum. Algorithmic game theory then asks how much selfish behaviour costs, through the price of anarchy that Koutsoupias and Papadimitriou introduced for [selfish load balancing](selfish-load-balancing/README.md), where pure equilibria on $m$ identical machines cost at most $2 - 2/(m+1)$ times the optimum: in [nonatomic routing](selfish-routing-and-the-price-of-anarchy/README.md) Wardrop equilibria exist, have a unique cost and cost at most $4/3$ of the optimum for affine latencies, while [atomic congestion games with affine delays](atomic-congestion-games-with-affine-delays/README.md) have price of anarchy $5/2$. Roughgarden's smoothness arguments make such bounds hold for the outcomes of [no-regret dynamics](no-regret-dynamics/README.md) as well. Learning in repeated games leads to correlated rather than Nash equilibria: [correlated equilibria](correlated-equilibria/README.md) form a polytope containing the Nash equilibria, simple [adaptive heuristics](adaptive-heuristics/README.md) such as regret matching make the empirical distribution of play converge to it, and their analysis rests on [Blackwell approachability](blackwell-approachability/README.md) for games with vector payoffs; uncoupled dynamics, by contrast, cannot guarantee convergence to Nash equilibrium. Aumann showed that correlated equilibrium is also what Bayesian rationality predicts: in a partition model with a common prior, players who maximise expected payoff given their own information play a correlated equilibrium. In the [same model](common-knowledge-and-the-agreement-theorem/README.md), agents whose posteriors for an event are common knowledge cannot agree to disagree. With a continuum of identical players, Lasry and Lions' [mean field games](mean-field-games/README.md) replace the opponents by their distribution; crowd aversion (monotonicity) makes the equilibrium unique, by the argument that gives Wardrop equilibria unique latencies.
 
+Mathematics Subject Classification (MSC2020): 91A10.
+
+- [Noncooperative games: core results](noncooperative-games-core-results.md)
 - [Nash's theorem](nash-s-theorem/README.md)
 - [Infinite, discontinuous and supermodular games](infinite-discontinuous-and-supermodular-games/README.md)
 - [Von Neumann's minimax theorem](von-neumann-s-minimax-theorem/README.md)
@@ -35,17 +38,19 @@ Every finite game has a mixed equilibrium ([Nash's theorem](nash-s-theorem/READM
 - [Adaptive heuristics](adaptive-heuristics/README.md)
 - [Mean field games](mean-field-games/README.md)
 - [Mixed equilibrium support condition](mixed-equilibrium-support-condition/README.md)
+- [Dynamic bargaining and repeated monitoring](dynamic-bargaining-and-repeated-monitoring/README.md)
 - [Extensive-form, repeated and Bayesian games](extensive-form-repeated-and-bayesian-games/README.md)
 - [Equilibrium refinements and purification](equilibrium-refinements-and-purification/README.md)
 - [Feasible and individually rational payoffs](feasible-and-individually-rational-payoffs/README.md)
 - [Imperfect public monitoring folk theorem](imperfect-public-monitoring-folk-theorem/README.md)
 - [Best-response (support) condition](best-response-condition.md)
 - [Explicit and succinct game representations](explicit-and-succinct-game-representations/README.md)
-- [Equilibrium search problems](equilibrium-search-problems.md)
+- [Equilibrium search problems](equilibrium-search-problems/README.md)
 - [Equilibrium search is total and polynomially verifiable](equilibrium-search-is-total-and-polynomially-verifiable.md)
 - [Polynomial-time verification of (approximate) equilibria](polynomial-time-verification-of-equilibria.md)
-- [Optimal mixed strategy to commit to (two-player normal form)](optimal-mixed-strategy-to-commit-to.md)
+- [Optimal mixed commitment in bimatrix games](optimal-mixed-commitment/README.md)
 - [Commitment is worth at least any Nash equilibrium](commitment-is-worth-at-least-any-nash-equilibrium.md)
+- [Equilibrium, rationality and information](equilibrium-and-information/README.md)
 - [Simultaneous-move games: a semester course](simultaneous-move-games-course/README.md)
 
 ## Related topics

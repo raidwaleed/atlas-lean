@@ -8,7 +8,7 @@ Global Kripke completeness over products gives the same consequence test on the 
 
 ## Depends on
 
-- [Products and commutators of modal logics](products-and-commutators-of-modal-logics.md)
+- [Product Logic](../product-logic.md)
 - [Global consequence for bimodal logics and frame classes](global-consequence-for-bimodal-logics.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

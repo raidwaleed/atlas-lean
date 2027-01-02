@@ -89,15 +89,17 @@ private lemma small_nonrational (F : Type) [Field F] [NumberField F] {B : ℝ≥
       ∀ w : InfinitePlace F, w a ≤ 2 * (B : ℝ) := by
   have hb' : (1 : ℝ) ≤ B := by exact_mod_cast hb
   obtain ⟨w₀⟩ := (inferInstance : Nonempty (InfinitePlace F))
+  have body_bound {C c : ℝ≥0} (hC : 1 ≤ C) (hc : c ^ w₀.mult * B = B ^ w₀.mult) :
+      minkowskiBound F 1 < (C : ℝ≥0∞) *
+        ↑(∏ w : InfinitePlace F, (if w = w₀ then c else B) ^ w.mult) := by
+    rw [body_weight w₀ hb hc]
+    exact hvol.trans_le (le_mul_of_one_le_left' (by exact_mod_cast hC))
   rcases isReal_or_isComplex w₀ with hw | hw
   · let f (w : InfinitePlace F) : ℝ≥0 := if w = w₀ then 1 else B
     have h : minkowskiBound F 1 < MeasureTheory.volume (convexBodyLT F f) := by
       rw [convexBodyLT_volume]
-      have hweight : (1 : ℝ≥0) ^ w₀.mult * B = B ^ w₀.mult := by
-        rw [show w₀.mult = 1 from mult_isReal ⟨w₀, hw⟩, one_pow, one_mul, pow_one]
-      unfold f
-      rw [body_weight w₀ hb hweight]
-      exact hvol.trans_le (le_mul_of_one_le_left' (by exact_mod_cast one_le_convexBodyLTFactor F))
+      refine body_bound (one_le_convexBodyLTFactor F) ?_
+      rw [show w₀.mult = 1 from mult_isReal ⟨w₀, hw⟩, one_pow, one_mul, pow_one]
     obtain ⟨a, ha, hlt⟩ := exists_ne_zero_mem_ringOfIntegers_lt F h
     refine ⟨a, outside_bot a ha w₀ ?_, fun w ↦ ?_⟩
     · refine (Complex.abs_re_le_norm _).trans_lt ?_
@@ -109,11 +111,8 @@ private lemma small_nonrational (F : Type) [Field F] [NumberField F] {B : ℝ≥
     let w' : {w : InfinitePlace F // IsComplex w} := ⟨w₀, hw⟩
     have h : minkowskiBound F 1 < MeasureTheory.volume (convexBodyLT' F f w') := by
       rw [convexBodyLT'_volume]
-      have hweight : (NNReal.sqrt B) ^ w₀.mult * B = B ^ w₀.mult := by
-        rw [show w₀.mult = 2 from mult_isComplex w', NNReal.sq_sqrt, sq]
-      unfold f
-      rw [body_weight w₀ hb hweight]
-      exact hvol.trans_le (le_mul_of_one_le_left' (by exact_mod_cast one_le_convexBodyLT'Factor F))
+      refine body_bound (one_le_convexBodyLT'Factor F) ?_
+      rw [show w₀.mult = 2 from mult_isComplex w', NNReal.sq_sqrt, sq]
     obtain ⟨a, ha, hlt, hr, hi⟩ := exists_ne_zero_mem_ringOfIntegers_lt' F w' h
     refine ⟨a, outside_bot a ha w₀ hr, fun w ↦ ?_⟩
     by_cases he : w = w₀
@@ -132,25 +131,10 @@ def primitiveField (F : Type) [Field F] [NumberField F] :=
 
 private lemma fibre_block (f : R p → K) (hf : ∀ (σ : G) x, f (restrictPerm p σ • x) = σ (f x))
     (x : R p) : IsBlock (imageGroup p) {y | f y = f x} := by
-  have ht (σ : G) : restrictPerm p σ • {y | f y = f x} = {y | f y = σ (f x)} := by
-    ext z
-    rw [Set.mem_smul_set]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      change f (restrictPerm p σ • y) = σ (f x)
-      rw [hf, show f y = f x from hy]
-    · intro hz
-      let y := (restrictPerm p σ)⁻¹ • z
-      have hy : restrictPerm p σ • y = z := smul_inv_smul _ _
-      refine ⟨y, σ.injective ?_, hy⟩
-      rw [← hf, hy]; exact hz
-  intro a b
-  obtain ⟨σ, rfl⟩ := restrictPerm_surj p a
-  obtain ⟨τ, rfl⟩ := restrictPerm_surj p b
-  rw [ht, ht]
-  intro h
-  refine Set.disjoint_left.mpr fun z hz hz' ↦ h ?_
-  rw [(show f z = σ (f x) from hz).symm.trans (show f z = τ (f x) from hz')]
+  let lift := surjInv (restrictPerm_surj p)
+  have equivariant (g : imageGroup p) (y : R p) : f (g • y) = lift g • f y := by
+    simpa only [lift, surjInv_eq] using! hf (lift g) y
+  exact IsBlock.preimage (MulActionHom.mk f equivariant) (IsBlock.singleton (a := f x))
 
 /-- If the Galois group of `p` acts primitively on its roots, `p ∈ fromField F n H` and `[F : ℚ] =
 n`, then `F` is primitive. -/
@@ -177,35 +161,20 @@ lemma primitiveField_of_fromField (hprim : IsPreprimitive (imageGroup p) (R p))
     unfold f
     rw [ha]; rfl
   let φ : F →ₐ[ℚ] K := IsAlgClosed.lift
-  have hnconst (z : R p) : {r | f r = f z} ≠ Set.univ := by
-    intro heq
-    have hconst (r : R p) : f r = f z := by
-      change r ∈ {r | f r = f z}
-      rw [heq]; trivial
-    have hfix (σ : G) : σ (f (e φ)) = f (e φ) := by
-      rw [← hf, hconst, hconst (e φ)]
+  rcases hprim.isTrivialBlock_of_isBlock (fibre_block f hf (e φ)) with hsub | hall
+  · apply (Field.primitive_element_iff_algHom_eq_of_eval ℚ K (fun _ ↦ IsAlgClosed.splits _) y φ).mpr
+    intro ψ hψ
+    apply e.injective
+    apply hsub (show f (e φ) = f (e φ) from rfl)
+    change f (e ψ) = f (e φ)
+    simpa only [f, e.symm_apply_apply] using hψ.symm
+  · have hfix (σ : G) : σ (f (e φ)) = f (e φ) := by
+      rw [← hf]
+      exact Set.eq_univ_iff_forall.mp hall _
     obtain ⟨q, hq⟩ := (InfiniteGalois.mem_range_algebraMap_iff_fixed (f (e φ))).mpr hfix
-    apply hy
-    refine IntermediateField.mem_bot.mpr ⟨q, φ.injective ?_⟩
-    unfold f at hq
-    rw [e.symm_apply_apply] at hq
-    exact (φ.commutes q).trans hq
-  have hf' : Injective f := by
-    intro r s h
-    have hB := hprim.isTrivialBlock_of_isBlock (fibre_block f hf s)
-    exact (hB.resolve_right (hnconst s)) h (show s ∈ {r | f r = f s} from rfl)
-  rw [Field.primitive_element_iff_minpoly_natDegree_eq]
-  apply le_antisymm (minpoly.natDegree_le y)
-  rw [hd, ← root_card hp]
-  by_contra! hlt
-  have hne := minpoly.ne_zero (Algebra.IsSeparable.isIntegral ℚ y)
-  apply map_ne_zero (f := algebraMap ℚ K) hne
-  refine Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ hf' ?_
-    (natDegree_map_le.trans_lt hlt)
-  intro r
-  rw [eval_map, ← aeval_def]
-  unfold f
-  rw [aeval_algHom_apply, minpoly.aeval, map_zero]
+    exfalso
+    refine hy (IntermediateField.mem_bot.mpr ⟨q, φ.injective ((φ.commutes q).trans ?_)⟩)
+    simpa only [f, e.symm_apply_apply] using! hq
 
 private lemma minkowski_of_discr (F : Type) [Field F] [NumberField F] {B : ℝ≥0}
     (hd : NNReal.sqrt ‖NumberField.discr F‖₊ * 2 ^ Module.finrank ℚ F <
@@ -258,9 +227,6 @@ private lemma profile_data (n : ℕ) (Y : ℝ) : (profiles n Y).Finite ∧
         coeff_eq_zero_of_natDegree_lt (q.property.1.trans_lt (by omega))]
   refine ⟨Finite.of_injective _ hi, ?_⟩
   simpa [Nat.card_eq_fintype_card] using Nat.card_le_card_of_injective code hi
-
-private lemma profiles_finite (n : ℕ) {Y : ℝ} (_hy : 1 ≤ Y) : (profiles n Y).Finite :=
-  (profile_data n Y).1
 
 /-- For `Y ≥ 1`, `profiles n Y` has at most `(3 2 ^ n) ^ (n + 1) Y ^ weight n` elements. -/
 lemma profiles_card (n : ℕ) {Y : ℝ} (hy : 1 ≤ Y) :
@@ -321,30 +287,35 @@ private lemma profile_generator {B : ℝ≥0} (hb : 1 ≤ B) {E : NF} (hE : E �
     rw [IntermediateField.lift_adjoin, Set.image_singleton, IntermediateField.lift_top] at he
     exact he.symm
 
+/-- For finite `S`, if `(T i).ncard ≤ B` in an ordered semiring for every `i ∈ S`, then
+`S.ncard * B` bounds the `ncard` of the union over `S`. -/
+private lemma ncard_biUnion_bound {ι α A : Type} [s : Semiring A] [o : PartialOrder A]
+    [ord : IsOrderedRing A] {S : Set ι} (hS : S.Finite) (T : ι → Set α) {B : A}
+    (h : ∀ i ∈ S, ((T i).ncard : A) ≤ B) : ((⋃ i ∈ S, T i).ncard : A) ≤ S.ncard * B := by
+  classical
+  rw [Set.ncard_eq_toFinset_card S hS, ← nsmul_eq_mul]
+  have hu : (⋃ i ∈ S, T i) = ⋃ i ∈ hS.toFinset, T i := by simp
+  rw [hu]
+  refine (Nat.mono_cast (hS.toFinset.set_ncard_biUnion_le T)).trans ?_
+  rw [Nat.cast_sum]
+  exact Finset.sum_le_card_nsmul _ _ _ fun i hi ↦ h i (hS.mem_toFinset.mp hi)
+
 /-- If `Q` is a finite set of integer polynomials of degree at most `n` and each `E ∈ U` is `ℚ⟮z⟯`
 for some `q ∈ Q` and `z ∈ q.rootSet ℂ`, then `U` is finite with at most `|Q| n` elements. -/
 lemma field_pool_count {Q : Set ℤ[X]} (hf : Q.Finite) (hdeg : ∀ q ∈ Q, q.natDegree ≤ n)
     {U : Set NF} (hU : ∀ E ∈ U, ∃ q ∈ Q, ∃ z ∈ q.rootSet ℂ, E.val = ℚ⟮z⟯) :
     U.Finite ∧ U.ncard ≤ Q.ncard * n := by
   classical
-  let S := hf.toFinset
-  let T := ⋃ q ∈ S, q.rootSet ℂ
-  have ht : T.Finite := S.finite_toSet.biUnion fun _ _ ↦ Set.toFinite _
-  have hc : T.ncard ≤ Q.ncard * n := by
-    refine (S.set_ncard_biUnion_le (fun q ↦ q.rootSet ℂ)).trans ?_
-    calc
-      _ ≤ ∑ _q ∈ S, n := by
-        refine Finset.sum_le_sum fun q hq ↦ ?_
-        rw [rootSet_def, Set.ncard_coe_finset]
-        have hd := hdeg q (hf.mem_toFinset.mp hq)
-        exact (Multiset.toFinset_card_le _).trans
-          ((card_roots' _).trans (natDegree_map_le.trans hd))
-      _ = _ := by rw [Finset.sum_const, smul_eq_mul, Set.ncard_eq_toFinset_card _ hf]
+  let T := ⋃ q ∈ Q, q.rootSet ℂ
+  have ht : T.Finite := hf.biUnion fun _ _ ↦ Set.toFinite _
+  have hc : T.ncard ≤ Q.ncard * n :=
+    ncard_biUnion_bound hf (fun q ↦ q.rootSet ℂ) (B := n) fun q hq ↦
+      (q.ncard_rootSet_le ℂ).trans (hdeg q hq)
   let f : ℂ → IntermediateField ℚ ℂ := fun z ↦ ℚ⟮z⟯
   have hs : Set.MapsTo (fun E : NF ↦ E.val) U (f '' T) := by
     intro E hE
     obtain ⟨q, hq, z, hz, he⟩ := hU E hE
-    exact ⟨z, Set.mem_iUnion₂.mpr ⟨q, hf.mem_toFinset.mpr hq, hz⟩, he.symm⟩
+    exact ⟨z, Set.mem_iUnion₂.mpr ⟨q, hq, hz⟩, he.symm⟩
   exact ⟨(ht.image f).of_injOn hs Subtype.val_injective.injOn,
     (Set.ncard_le_ncard_of_injOn _ hs Subtype.val_injective.injOn (ht.image f)).trans
       ((Set.ncard_image_le ht).trans hc)⟩
@@ -354,8 +325,7 @@ lemma field_pool_count {Q : Set ℤ[X]} (hf : Q.Finite) (hdeg : ∀ q ∈ Q, q.n
 lemma fields_generated (n : ℕ) {B : ℝ≥0} (hb : 1 ≤ B) :
     (smallFields n B).Finite ∧
     (smallFields n B).ncard ≤ (profiles n (2 * B)).ncard * n := by
-  have hb' : 1 ≤ 2 * (B : ℝ) := one_le_mul_of_one_le_of_one_le (by norm_num) (by exact_mod_cast hb)
-  exact field_pool_count (profiles_finite n hb') (fun _ hq ↦ hq.1)
+  exact field_pool_count (profile_data n (2 * B)).1 (fun _ hq ↦ hq.1)
     fun _ hE ↦ profile_generator hb hE
 
 /-- The polynomials of `fromField E n H` for the fields `E` of `smallFields n B`. -/
@@ -365,22 +335,13 @@ private lemma light_bound (n : ℕ) (hH : 1 ≤ H) {B : ℝ≥0} (hb : 1 ≤ B)
     {k : ℕ} {A : ℝ} (ha : 1 ≤ A) (hat : (n + 1 : ℝ) * H ≤ A ^ k) :
     ((light n H B).ncard : ℝ) ≤ ((3 * (2 : ℝ) ^ n) ^ (n + 1) * (2 * (B : ℝ)) ^ (weight n) * n) *
       (((k : ℝ) + 1) ^ n * (30 * ((2 * A) ^ n * ((n + 1 : ℝ) * H)))) := by
-  classical
   obtain ⟨hf, hc⟩ := fields_generated n hb
-  let S := hf.toFinset
-  have hc' : (S.card : ℝ) ≤ (3 * (2 : ℝ) ^ n) ^ (n + 1) * (2 * (B : ℝ)) ^ (weight n) * n := by
-    rw [show S.card = (smallFields n B).ncard from (Set.ncard_eq_toFinset_card _ hf).symm]
-    refine (Nat.cast_le.mpr hc).trans ?_
-    rw [Nat.cast_mul]
-    exact mul_le_mul_of_nonneg_right (profiles_card n
-      (one_le_mul_of_one_le_of_one_le (by norm_num) (by exact_mod_cast hb))) (Nat.cast_nonneg _)
-  have hl : light n H B = ⋃ E ∈ S, fromField E.val n H := by simp [light, S]
-  rw [hl]
-  refine (Nat.cast_le.mpr (S.set_ncard_biUnion_le (fun E ↦ fromField E.val n H))).trans ?_
-  refine le_trans ?_ (mul_le_mul_of_nonneg_right hc' (by positivity))
-  rw [Nat.cast_sum, ← nsmul_eq_mul, ← Finset.sum_const]
-  refine Finset.sum_le_sum fun E he ↦ fromField_card E.val ?_ hH ha hat
-  exact ((Set.Finite.mem_toFinset _).mp he).1
+  refine (ncard_biUnion_bound hf (fun E ↦ fromField E.val n H)
+    (fun E he ↦ fromField_card E.val he.1 hH ha hat)).trans ?_
+  refine mul_le_mul_of_nonneg_right ((Nat.cast_le.mpr hc).trans ?_) (by positivity)
+  rw [Nat.cast_mul]
+  exact mul_le_mul_of_nonneg_right (profiles_card n
+    (one_le_mul_of_one_le_of_one_le (by norm_num) (by exact_mod_cast hb))) (Nat.cast_nonneg _)
 
 /-- The number `H ^ (1 / (n - 1) + 1 / (100 n ^ 2))`. -/
 def lightScale (n H : ℕ) : ℝ≥0 := (H : ℝ≥0) ^ ((1 / ((n : ℝ) - 1)) + 1 / (100 * n ^ 2) : ℝ)
@@ -471,26 +432,15 @@ theorem of_tail (n : ℕ) (hn : 3 ≤ n) (N k D : ℕ)
     (fun H ↦ (E n H : ℝ)) =O[atTop] (fun H ↦ (H ^ (n - 1) : ℝ)) := by
   apply of_remainder n hn N k D
   by_cases hn' : 7 ≤ n
-  · obtain ⟨A, hA⟩ := Asymptotics.isBigO_iff.mp (light_isBigO hn')
-    obtain ⟨B, hB⟩ := Asymptotics.isBigO_iff.mp htail
-    refine Asymptotics.isBigO_iff.mpr ⟨A + B, ?_⟩
-    filter_upwards [hA, hB] with H ha hb
-    have hf : (light n H (lightScale n H) ∪ tailSet n H N k D).Finite := by
-      refine (box_finite n H).subset ?_
-      rintro p (hp|hp)
-      · obtain ⟨E, _, hE⟩ := Set.mem_iUnion₂.mp hp
-        exact hE.1.1
-      · rw [tailSet, ite_eq_left hn'] at hp
-        exact hp.1.1.1.1
-    have hs : rest n H N k D ⊆ light n H (lightScale n H) ∪ tailSet n H N k D := by
-      rw [tailSet, ite_eq_left hn']
-      exact fun _ h ↦ or_iff_not_imp_left.mpr fun h' ↦ ⟨h, h'⟩
-    have h := (Set.ncard_le_ncard hs hf).trans (Set.ncard_union_le _ _)
-    simp only [Real.norm_of_nonneg (Nat.cast_nonneg _)] at ha hb ⊢
-    rw [add_mul]
-    refine (Nat.cast_le.mpr h).trans ?_
-    rw [Nat.cast_add]
-    exact add_le_add ha hb
+  · refine Asymptotics.IsBigO.trans (Asymptotics.IsBigO.of_norm_le ?_)
+      (htail.add (light_isBigO hn'))
+    intro H
+    have hf : (light n H (lightScale n H)).Finite := by
+      refine (box_finite n H).subset fun p hp ↦ ?_
+      obtain ⟨E, _, hE⟩ := Set.mem_iUnion₂.mp hp
+      exact hE.1.1
+    rw [Real.norm_of_nonneg (Nat.cast_nonneg _), tailSet, ite_eq_left hn', ← Nat.cast_add]
+    exact Nat.cast_le.mpr (Set.ncard_le_ncard_sdiff_add_ncard _ _ hf)
   · simpa only [tailSet, ite_eq_right hn'] using htail
 
 end

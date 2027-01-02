@@ -21,6 +21,7 @@ public import Mathlib.Analysis.Complex.Basic
 
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Polynomial numerators of rows of a bivariate series

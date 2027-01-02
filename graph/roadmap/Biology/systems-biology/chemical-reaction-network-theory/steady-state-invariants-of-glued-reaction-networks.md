@@ -26,7 +26,7 @@ $$I_N^{\text{elim}(x_1)} = \langle 0 \rangle, \quad I_{N_1}^{\text{elim}(x_1)} =
 
 "Then $\varphi_2(I_N^{\text{elim}(x_1)}) = \langle 0 \rangle \subsetneq I_{N_2}^{\text{elim}(x_1)}$, so the containment (19) in general is not an equality for gluing over complexes."
 
-## Expansion
+## Proof sketch
 
 Mass-action vector fields are sums over reactions. When $\mathcal{R}_1 \cap \mathcal{R}_2 = \varnothing$ the system polynomials of $N$ are $h_j = f_j + g_j$ (extending each $f_j, g_j$ by zero to the missing species). When reactions are shared, $h_j = f_j + \tilde g_j$, where $\tilde g_j$ comes from the reactions of $N_2$ not in $N_1$. In both cases $\varphi_1$ kills every monomial of $\tilde g_j$ (each carries a rate constant outside $\kappa(1)$) and fixes $f_j$, so $\varphi_1(h_j) = f_j$. Since $\varphi_1$ is a surjective ring homomorphism, $\varphi_1(I_N) = \langle \varphi_1(h_j) \rangle = I_{N_1}$. The containment in 2 follows because $\varphi_i$ maps polynomials in the observable variables to polynomials in the observable variables. Strictness arises because $\varphi_i$ commutes with taking ideals but not with intersecting with a subring.
 

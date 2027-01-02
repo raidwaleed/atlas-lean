@@ -10,7 +10,7 @@ The unit normal and the incoming inequality imply $\nu_t<0$, including when $c|\
 
 ## Depends on
 
-- [Spacetime boundary types for a wave speed](spacetime-boundary-types-for-a-wave-speed.md)
+- [Incoming face condition for a wave speed](incoming-face-condition-for-a-wave-speed.md)
 
 ## Proof depends on
 

@@ -69,15 +69,7 @@ private lemma act_hom {B I : Action (ModuleCat.{0} ℤ) G} (φ : B ⟶ I) (g : G
     act I g (φ.hom.hom b) = φ.hom.hom (act B g b) :=
   (congrArg (fun f => f.hom b) (φ.comm g)).symm
 
-variable [TopologicalSpace G]
-
-private lemma isOpen_stab_of_isContinuous {Y : Action (ModuleCat.{0} ℤ) G} (hY : Y.IsContinuous)
-    (y : Y.V) : IsOpen (stab Y y : Set G) := by
-  have : DiscreteTopology ((forget₂ (ModuleCat.{0} ℤ) TopCat).obj Y.V) := ⟨rfl⟩
-  exact continuous_discrete_rng.mp
-    ((continuous_prod_of_discrete_right.mp ((Action.isContinuous_def Y).mp hY)) y) y
-
-variable [IsTopologicalGroup G]
+variable [TopologicalSpace G] [IsTopologicalGroup G]
 
 /-- The smooth part of `X`: the elements with an open stabilizer. -/
 private def smooth (X : Action (ModuleCat.{0} ℤ) G) : Submodule ℤ X.V where
@@ -107,16 +99,9 @@ private lemma act_mem_smooth {X : Action (ModuleCat.{0} ℤ) G} {x : X.V} (hx : 
     (h : G) : act X h x ∈ smooth X := by
   have heq : (stab X (act X h x) : Set G) = (fun g => h⁻¹ * g * h) ⁻¹' (stab X x : Set G) := by
     ext g
-    simp only [Set.mem_preimage, SetLike.mem_coe, mem_stab]
-    constructor
-    · intro hg
-      rw [act_mul, act_mul, hg, ← act_mul, inv_mul_cancel, act_one]
-    · intro hg
-      calc act X g (act X h x) = act X h (act X (h⁻¹ * g * h) x) := by
-            rw [← act_mul, ← act_mul]
-            congr 1
-            group
-        _ = act X h x := by rw [hg]
+    let y : (forget₂ _ TopCat).obj X := x
+    change g • (h • y) = h • y ↔ (h⁻¹ * g * h) • y = y
+    rw [mul_smul, mul_smul, inv_smul_eq_iff]
   change IsOpen (stab X (act X h x) : Set G)
   rw [heq]
   exact hx.preimage ((continuous_const.mul continuous_id).mul continuous_const)
@@ -159,39 +144,6 @@ private def smoothι (X : Action (ModuleCat.{0} ℤ) G) : smoothObj X ⟶ X wher
     _ _ (smooth X).subtype
   comm _ := rfl
 
-private lemma isOpen_setOf_act_eq (Y : Action (ModuleCat.{0} ℤ) G)
-    (h : ∀ y : Y.V, IsOpen (stab Y y : Set G)) (y z : Y.V) :
-    IsOpen {g : G | act Y g y = z} := by
-  by_cases hz : ∃ g₀, act Y g₀ y = z
-  · obtain ⟨g₀, rfl⟩ := hz
-    have heq : {g : G | act Y g y = act Y g₀ y} =
-        (fun g => g₀⁻¹ * g) ⁻¹' (stab Y y : Set G) := by
-      ext g
-      change act Y g y = act Y g₀ y ↔ act Y (g₀⁻¹ * g) y = y
-      constructor
-      · intro hg
-        rw [act_mul, hg, ← act_mul, inv_mul_cancel, act_one]
-      · intro hg
-        calc act Y g y = act Y g₀ (act Y (g₀⁻¹ * g) y) := by
-              rw [← act_mul]
-              congr 1
-              group
-          _ = act Y g₀ y := by rw [hg]
-    rw [heq]
-    exact (h y).preimage (continuous_const.mul continuous_id)
-  · rw [show {g : G | act Y g y = z} = ∅ from
-      Set.eq_empty_of_forall_notMem (s := {g : G | act Y g y = z}) fun g hg => hz ⟨g, hg⟩]
-    exact isOpen_empty
-
-private lemma isContinuous_of_isOpen_stab (Y : Action (ModuleCat.{0} ℤ) G)
-    (h : ∀ y : Y.V, IsOpen (stab Y y : Set G)) : Y.IsContinuous := by
-  have : DiscreteTopology ((forget₂ (ModuleCat.{0} ℤ) TopCat).obj Y.V) := ⟨rfl⟩
-  rw [Action.isContinuous_def, continuous_prod_of_discrete_right]
-  intro y
-  rw [continuous_discrete_rng]
-  intro z
-  exact isOpen_setOf_act_eq Y h y z
-
 private lemma stab_smoothObj (X : Action (ModuleCat.{0} ℤ) G) (x : smooth X) :
     (stab (smoothObj X) x : Set G) = (stab X x.1 : Set G) := by
   ext g
@@ -204,8 +156,9 @@ private lemma stab_smoothObj (X : Action (ModuleCat.{0} ℤ) G) (x : smooth X) :
 
 private lemma smoothObj_isContinuous (X : Action (ModuleCat.{0} ℤ) G) :
     (smoothObj X).IsContinuous := by
-  apply isContinuous_of_isOpen_stab
+  apply continuousSMul_iff_stabilizer_isOpen.mpr
   intro x
+  change IsOpen (stab (smoothObj X) x : Set G)
   rw [stab_smoothObj X x]
   exact x.2
 
@@ -248,8 +201,9 @@ private abbrev incl (G : Type) [Group G] [TopologicalSpace G] :
 
 omit [IsTopologicalGroup G] in
 private lemma isOpen_stab_obj (M : ContinuousGModule.{0, 0} G) (m : M.obj.obj.V) :
-    IsOpen (stab M.obj.obj m : Set G) :=
-  isOpen_stab_of_isContinuous M.obj.property m
+    IsOpen (stab M.obj.obj m : Set G) := by
+  have : ContinuousSMul G ((forget₂ _ TopCat).obj M.obj.obj) := M.obj.property
+  exact stabilizer_isOpen G (X := (forget₂ _ TopCat).obj M.obj.obj) m
 
 /-- The smooth part of an action, as a discrete `G`-module. -/
 private def smoothDiscrete (X : Action (ModuleCat.{0} ℤ) G) : ContinuousGModule.{0, 0} G :=

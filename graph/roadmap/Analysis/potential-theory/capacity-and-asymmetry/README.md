@@ -1,5 +1,8 @@
 # Capacity and asymmetry
 
+Mathematics Subject Classification (MSC2020): 31B15.
+
+- [Newtonian capacity and energy in space: core results](newtonian-capacity-and-energy-core-results.md)
 - [Newtonian capacity](capacity.md)
 - [Fraenkel's question on capacity and asymmetry for convex sets](convex-asymmetric-capacity-bound.md)
 - [Hall–Hayman–Weitsman bound on capacity and asymmetry](convex-asymmetric-capacity-bound-holds.md)

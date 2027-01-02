@@ -73,18 +73,8 @@ private theorem triple_zero_left (v w : ℝ³) : triple 0 v w = 0 := by
   simp [triple, Matrix.det_fin_three, Matrix.of_apply]
 
 private theorem triple_neg_swap (u v w : ℝ³) : triple (-u) w (-v) = -triple u v w := by
-  simp only [triple, Matrix.det_fin_three, WithLp.ofLp_neg, Matrix.of_apply]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Pi.neg_apply,
-    Matrix.head_cons, Matrix.tail_cons]
+  simp [triple, Matrix.det_fin_three]
   ring
-
-private theorem continuous_triple {X : Type*} [TopologicalSpace X] {u v w : X → ℝ³}
-    (hu : Continuous u) (hv : Continuous v) (hw : Continuous w) :
-    Continuous fun x => triple (u x) (v x) (w x) := by
-  simp only [triple, Matrix.det_fin_three, Matrix.of_apply]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
-    Matrix.head_cons, Matrix.tail_cons]
-  fun_prop
 
 /-- If `w` has zero triple product with two orthonormal vectors, it lies in their span. -/
 private theorem exists_eq_of_triple_eq_zero {w e₁ e₂ : ℝ³} (h1 : ‖e₁‖ = 1) (h2 : ‖e₂‖ = 1)
@@ -95,46 +85,34 @@ private theorem exists_eq_of_triple_eq_zero {w e₁ e₂ : ℝ³} (h1 : ‖e₁�
     have := congrFun hv i
     simp only [Matrix.vecMul, dotProduct, Fin.sum_univ_three] at this
     simpa using this
-  have h11 : ⟪e₁, e₁⟫ = 1 := by rw [real_inner_self_eq_norm_sq, h1]; norm_num
-  have h22 : ⟪e₂, e₂⟫ = 1 := by rw [real_inner_self_eq_norm_sq, h2]; norm_num
-  have h21 : ⟪e₂, e₁⟫ = 0 := by rw [real_inner_comm]; exact h12
-  have hv0' : v 0 ≠ 0 := by
-    intro h0
-    rw [h0, zero_smul, zero_add] at hid
-    have i1 := congrArg (fun x => ⟪e₁, x⟫) hid
-    have i2 := congrArg (fun x => ⟪e₂, x⟫) hid
-    simp only [inner_add_right, inner_smul_right, h11, h12, h21, h22, inner_zero_right] at i1 i2
-    apply hv0
+  have hli : LinearIndependent ℝ ![e₁, e₂] :=
+    (orthonormal_vecCons_iff.2 ⟨h1, by simpa using h12, by simp [h2]⟩).linearIndependent
+  have hv0' : v 0 ≠ 0 := fun h0 => hv0 <| by
+    have hp := LinearIndependent.pair_iff.1 hli (v 1) (v 2) (by simpa [h0] using hid)
     ext i
     fin_cases i
-    · exact h0
-    · simpa using i1
-    · simpa using i2
-  refine ⟨-v 1 / v 0, -v 2 / v 0, ?_⟩
-  have hw : v 0 • w = -(v 1 • e₁ + v 2 • e₂) := by
-    rw [eq_neg_iff_add_eq_zero, ← add_assoc]; exact hid
-  calc w = (v 0)⁻¹ • (v 0 • w) := by rw [smul_smul, inv_mul_cancel₀ hv0', one_smul]
-    _ = _ := by rw [hw]; module
+    exacts [h0, hp.1, hp.2]
+  refine ⟨-v 1 / v 0, -v 2 / v 0, smul_right_injective _ hv0' ?_⟩
+  simp only [smul_add, smul_smul, mul_div_cancel₀ _ hv0']
+  linear_combination (norm := module) hid
 
 section Family
 
 variable {f : ℝ² → ℝ³} {s : ℝ → ℝ} {a : ℝ}
 
+/-- If `f` is invariant under the glide reflection on the unit strip and `0 ≤ x ≤ 1`, then
+`f (1 - x, y + a) = f (x, y)`. -/
+private theorem apply_glide (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) {x : ℝ}
+    (hx : x ∈ Icc (0 : ℝ) 1) (y : ℝ) : f !₂[1 - x, y + a] = f !₂[x, y] := by
+  rw [← period_vec, hfg _ (vec_mem_unitStrip y hx)]
+
 private theorem bendVec_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
     (hsa : ∀ c, s (c + a) = -s c) (c : ℝ) : bendVec f s (c + a) = -bendVec f s c := by
-  have h0 : f !₂[1, c + a + s (c + a) / 2] = f !₂[0, c - s c / 2] := by
-    rw [← hfg !₂[0, c - s c / 2] (by simp [unitStrip]), hsa]
-    simp only [period]
-    congr 1
-    ext i; fin_cases i <;> simp
-    ring
-  have h1 : f !₂[0, c + a - s (c + a) / 2] = f !₂[1, c + s c / 2] := by
-    rw [← hfg !₂[1, c + s c / 2] (by simp [unitStrip]), hsa]
-    simp only [period]
-    congr 1
-    ext i; fin_cases i <;> simp
-    ring
-  simp only [bendVec, h0, h1, neg_sub]
+  have h0 := apply_glide hfg (x := 0) (by simp) (c - s c / 2)
+  have h1 := apply_glide hfg (x := 1) (by simp) (c + s c / 2)
+  simp only [sub_zero, sub_self] at h0 h1
+  rw [bendVec, bendVec, neg_sub, ← h0, ← h1, hsa]
+  ring_nf
 
 private theorem bendDir_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
     (hsa : ∀ c, s (c + a) = -s c) (c : ℝ) : bendDir f s (c + a) = -bendDir f s c := by
@@ -142,10 +120,7 @@ private theorem bendDir_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
 
 private theorem bendMid_add (hfg : ∀ p ∈ unitStrip, f (period a p) = f p) (c : ℝ) :
     bendMid f (c + a) = bendMid f c := by
-  rw [bendMid, bendMid, ← hfg !₂[1 / 2, c] (by simp [unitStrip]; norm_num)]
-  simp only [period]
-  congr 1
-  ext i; fin_cases i <;> simp
+  rw [bendMid, bendMid, ← apply_glide hfg (by norm_num) c]
   norm_num
 
 private theorem norm_bendDir (hv : ∀ c, bendVec f s c ≠ 0) (c : ℝ) : ‖bendDir f s c‖ = 1 := by
@@ -171,27 +146,13 @@ private theorem continuous_bendPairMap (hfc : ContinuousOn f unitStrip) (hs : Co
     (hv : ∀ c, bendVec f s c ≠ 0) : Continuous (bendPairMap f s a) := by
   have he := continuous_bendDir hfc hs hv
   have hm := continuous_bendMid hfc
-  have h1 : Continuous fun p : ℝ × ℝ => p.1 + p.2 * a := by fun_prop
-  have hi : Continuous fun p : ℝ × ℝ => ⟪bendDir f s p.1, bendDir f s (p.1 + p.2 * a)⟫ :=
-    (he.comp continuous_fst).inner (he.comp h1)
-  have ht : Continuous fun p : ℝ × ℝ => triple (bendMid f p.1 - bendMid f (p.1 + p.2 * a))
-      (bendDir f s p.1) (bendDir f s (p.1 + p.2 * a)) :=
-    continuous_triple ((hm.comp continuous_fst).sub (hm.comp h1)) (he.comp continuous_fst)
-      (he.comp h1)
   unfold bendPairMap
+  simp only [triple, Matrix.det_fin_three, Matrix.of_apply, Matrix.cons_val]
   fun_prop
 
 private theorem bendPairMap_zero (hv : ∀ c, bendVec f s c ≠ 0) (c : ℝ) :
     bendPairMap f s a (c, 0) = !₂[1, 0] := by
   simp only [bendPairMap, zero_mul, add_zero, sub_self, triple_zero_left]
-  rw [real_inner_self_eq_norm_sq, norm_bendDir hv]
-  norm_num
-
-private theorem bendPairMap_one (hfg : ∀ p ∈ unitStrip, f (period a p) = f p)
-    (hsa : ∀ c, s (c + a) = -s c)
-    (hv : ∀ c, bendVec f s c ≠ 0) (c : ℝ) : bendPairMap f s a (c, 1) = !₂[-1, 0] := by
-  simp only [bendPairMap, one_mul, bendDir_add hfg hsa, bendMid_add hfg, sub_self,
-    triple_zero_left, inner_neg_right]
   rw [real_inner_self_eq_norm_sq, norm_bendDir hv]
   norm_num
 
@@ -202,6 +163,17 @@ private theorem bendPairMap_symm (hfg : ∀ p ∈ unitStrip, f (period a p) = f 
   simp only [bendPairMap, e, bendDir_add hfg hsa, bendMid_add hfg, inner_neg_right]
   rw [real_inner_comm, ← neg_sub, triple_neg_swap]
   ext i; fin_cases i <;> simp
+
+/-- If the segment from `(0, c - s c / 2)` to `(1, c + s c / 2)` is a ruling of `f`, then for
+every `t` the point `bendMid f c + t • bendDir f s c` lies on the line through the images under
+`f` of the two endpoints. -/
+private theorem bendMid_add_smul_mem {c : ℝ} (hR : IsRuling f (c - s c / 2) (c + s c / 2)) (t : ℝ) :
+    bendMid f c + t • bendDir f s c ∈ line[ℝ, f !₂[0, c - s c / 2], f !₂[1, c + s c / 2]] := by
+  have hmid := hR (1 / 2) (by norm_num)
+  rw [lineMap_vec, show c - s c / 2 + 1 / 2 * (c + s c / 2 - (c - s c / 2)) = c by ring] at hmid
+  convert AffineMap.lineMap_mem_affineSpan_pair (1 / 2 + t * ‖bendVec f s c‖⁻¹) _ _ using 1
+  simp only [bendMid, hmid, bendDir, bendVec, AffineMap.lineMap_apply_module]
+  module
 
 /-- **The two bends `T` and `B`.** Let $a > 0$ and let $f$ be continuous on the unit strip and
 invariant under the glide reflection $(x, y) \mapsto (1 - x, y + a)$. Let $s$ be a $2$-Lipschitz
@@ -224,7 +196,9 @@ theorem exists_perpendicular_meeting_rulings (ha : 0 < a) (hfc : ContinuousOn f 
   have hv' : ∀ c, bendVec f s c ≠ 0 := fun c => sub_ne_zero.2 (hv c)
   obtain ⟨c, d, ⟨hd0, hd1⟩, hF⟩ := exists_zero_of_odd_on_band (F := bendPairMap f s a)
     (continuous_bendPairMap hfc hs.continuous hv').continuousOn (bendPairMap_zero hv')
-    (bendPairMap_one hfg hsa hv') (fun c d _ => bendPairMap_symm hfg hsa c d)
+    (fun c => by
+      simpa [bendPairMap_zero hv', ← WithLp.toLp_neg] using bendPairMap_symm hfg hsa c 0)
+    (fun c d _ => bendPairMap_symm hfg hsa c d)
   set c' := c + d * a with hc'
   have hperp := congrArg (· 0) hF
   have htri := congrArg (· 1) hF
@@ -244,37 +218,16 @@ theorem exists_perpendicular_meeting_rulings (ha : 0 < a) (hfc : ContinuousOn f 
   rw [hsa] at m3 m4
   obtain ⟨α, β, hαβ⟩ :=
     exists_eq_of_triple_eq_zero (norm_bendDir hv' c) (norm_bendDir hv' c') hperp htri
-  have hmid : ∀ x, bendMid f x =
-      AffineMap.lineMap (f !₂[0, x - s x / 2]) (f !₂[1, x + s x / 2]) (1 / 2 : ℝ) := by
-    intro x
-    rw [← hR x (1 / 2) ⟨by norm_num, by norm_num⟩, bendMid]
-    congr 1
-    ext i; fin_cases i <;> simp [AffineMap.lineMap_apply_module]
-    ring
   refine ⟨c - s c / 2, c + s c / 2, c' - s c' / 2, c' + s c' / 2, hR c, hR c', m1,
-    by linarith, m2, by linarith, ?_, ?_, ?_, bendMid f c - α • bendDir f s c, ?_, ?_⟩
-  · intro h
-    simp only [Prod.mk.injEq] at h
-    linarith [h.1, h.2]
-  · intro h
-    simp only [Prod.mk.injEq] at h
-    linarith [h.1, h.2]
-  · have h := hperp
-    simp only [bendDir, real_inner_smul_left, real_inner_smul_right, mul_eq_zero, inv_eq_zero,
-      norm_eq_zero, hv', false_or] at h
-    exact h
-  · rw [show bendMid f c - α • bendDir f s c = AffineMap.lineMap (f !₂[0, c - s c / 2])
-        (f !₂[1, c + s c / 2]) (1 / 2 - α * ‖bendVec f s c‖⁻¹) by
-      rw [hmid c]
-      simp only [bendDir, bendVec, AffineMap.lineMap_apply_module]
-      module]
-    exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
-  · rw [show bendMid f c - α • bendDir f s c = AffineMap.lineMap (f !₂[0, c' - s c' / 2])
-        (f !₂[1, c' + s c' / 2]) (1 / 2 + β * ‖bendVec f s c'‖⁻¹) by
-      rw [sub_eq_iff_eq_add.1 hαβ, hmid c']
-      simp only [bendDir, bendVec, AffineMap.lineMap_apply_module]
-      module]
-    exact AffineMap.lineMap_mem_affineSpan_pair _ _ _
+    by linarith, m2, by linarith, ?_, ?_, ?_, bendMid f c + -α • bendDir f s c,
+    bendMid_add_smul_mem (hR c) _, ?_⟩
+  iterate 2
+    intro h
+    linarith [congrArg Prod.fst h, congrArg Prod.snd h]
+  · change ⟪bendVec f s c, bendVec f s c'⟫ = 0
+    simpa [bendDir, real_inner_smul_left, real_inner_smul_right, hv'] using hperp
+  · convert bendMid_add_smul_mem (hR c') β using 1
+    linear_combination (norm := module) hαβ
 
 end Family
 

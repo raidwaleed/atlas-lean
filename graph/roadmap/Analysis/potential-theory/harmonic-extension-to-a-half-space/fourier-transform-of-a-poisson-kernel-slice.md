@@ -37,4 +37,5 @@ In particular, the integral of each slice is one, its value at zero frequency.
 
 ## Related topics
 
+- [Fourier transform of the Poisson kernel on the line](fourier-transform-of-the-poisson-kernel-on-the-line.md): the case $n=1$.
 - [Green's function and Poisson kernel of a half-space](../green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-half-space.md)

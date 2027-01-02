@@ -1,4 +1,4 @@
-# Hall intervals characterize bound support for ALLDIFFERENT
+# Hall intervals and bound support for ALLDIFFERENT
 
 Let $n,d\ge 1$ be integers, let $D_i$ be a nonempty subset of $\{1,\dots,d\}$ for $1\le i\le n$, and write $R_i=[\min D_i,\max D_i]$ for its integer hull. For an integer interval $J\subseteq[1,d]$, write $m(J)$ for the number of indices $i$ with $R_i\subseteq J$, and $|J|$ for the number of integers in $J$. For an index $q$ and $v\in D_q$, a bound support for $X_q=v$ is a tuple of pairwise distinct integers $x_i\in R_i$ with $x_q=v$.
 
@@ -7,11 +7,12 @@ Let $n,d\ge 1$ be integers, let $D_i$ be a nonempty subset of $\{1,\dots,d\}$ fo
 ## Depends on
 
 - [Hall and overloaded intervals](hall-and-overloaded-intervals.md): the interval counts and the two types of witness.
-- [Bounds consistency and range consistency](../bounds-and-range-consistency.md): support in integer domain hulls.
+- [Interval support of a value in a constraint](../interval-support.md): support in integer domain hulls.
 
 ## Proof depends on
 
-- [Generalized arc consistency of ALLDIFFERENT by matchings](alldifferent-gac-matching-criterion.md): the matching formulation and the Hall condition for a matching covering all variables.
+- [Generalized arc consistency of ALLDIFFERENT by matchings](alldifferent-gac-matching-criterion.md): the supported values are the edges of matchings that cover all variables.
+- [Distinct representatives of a family of finite sets](../../../../GraphTheory/matchings-and-flows/hall-s-marriage-theorem/distinct-representatives-of-a-family-of-finite-s.md): Hall's condition for a choice of distinct values.
 
 ## Expansion
 

@@ -35,6 +35,7 @@ $\eta$-exp-concave on $D$ ($z \mapsto e^{-\eta \ell_t(z)}$ is concave on $D$), t
 on $N$ experts, and the forecaster predicts $\hat p_t = \sum_i w_t(i) f_t(i)$.
 
 * `cumLoss`, `weight`: $L_t(i)$ and $w_t(i)$.
+* `weight_pos`, `sum_weight`: the weights are positive and sum to $1$.
 * `weight_zero`, `weight_succ`: $w_0(i) = \rho_i$ and
   $w_{t+1}(i) = w_t(i) e^{-\eta \ell_t(f_t(i))} / \sum_j w_t(j) e^{-\eta \ell_t(f_t(j))}$.
 * `sum_loss_le_add_log`: if every prediction $g_t$ of the forecaster satisfies
@@ -99,13 +100,22 @@ private lemma potential_pos [Nonempty ι] (hρ : ∀ i, 0 < ρ i) (t : ℕ) :
     0 < ∑ j, ρ j * exp (-(η * cumLoss ℓ f t j)) :=
   sum_pos (fun j _ => mul_pos (hρ j) (exp_pos _)) univ_nonempty
 
--- The weights are positive.
-private lemma weight_pos [Nonempty ι] (hρ : ∀ i, 0 < ρ i) (t : ℕ) (i : ι) :
+/-- **For a finite nonempty set $\iota$ of experts, a prior with $\rho_i > 0$ for every $i$, a rate
+$\eta$ and any losses and predictions, every weight
+$w_t(i) = \rho_i e^{-\eta L_t(i)} / \sum_j \rho_j e^{-\eta L_t(j)}$ is positive.**
+
+Source: derived here. -/
+lemma weight_pos [Nonempty ι] (hρ : ∀ i, 0 < ρ i) (t : ℕ) (i : ι) :
     0 < weight ρ η ℓ f t i :=
   div_pos (mul_pos (hρ i) (exp_pos _)) (potential_pos hρ t)
 
--- The weights sum to one.
-private lemma sum_weight [Nonempty ι] (hρ : ∀ i, 0 < ρ i) (t : ℕ) :
+/-- **For a finite nonempty set $\iota$ of experts, a prior with $\rho_i > 0$ for every $i$, a rate
+$\eta$ and any losses and predictions, the weights
+$w_t(i) = \rho_i e^{-\eta L_t(i)} / \sum_j \rho_j e^{-\eta L_t(j)}$ of every round $t$ sum to
+$1$.**
+
+Source: derived here. -/
+lemma sum_weight [Nonempty ι] (hρ : ∀ i, 0 < ρ i) (t : ℕ) :
     ∑ i, weight ρ η ℓ f t i = 1 := by
   simp only [weight, ← sum_div, div_self (potential_pos hρ t).ne']
 

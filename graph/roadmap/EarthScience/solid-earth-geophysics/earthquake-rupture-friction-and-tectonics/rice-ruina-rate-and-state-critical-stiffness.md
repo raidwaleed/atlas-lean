@@ -38,14 +38,6 @@ The source's claims beyond the statement above.
 
 The interpretation of the threshold as a Hopf bifurcation leading to stick-slip below $k_c$ goes beyond the linear stability statement. It is attributed to the account of Rice and Ruina in C. H. Scholz, *The Mechanics of Earthquakes and Faulting*, 2nd ed. (2002), Chapter 2, pp. 53–100 (not read; unverified).
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations, *Journal of Geophysical Research* 84(B5) (1979), pp. 2161–2168, [DOI:10.1029/jb084ib05p02161](https://doi.org/10.1029/jb084ib05p02161), credited for the rate- and state-dependent friction law in the setup, as presented in C. H. Scholz, *The Mechanics of Earthquakes and Faulting*, 2nd ed., Cambridge University Press (2002), [DOI:10.1017/CBO9780511818516](https://doi.org/10.1017/CBO9780511818516), Chapter 2 (Rock friction), pp. 53–100 (not read; unverified).

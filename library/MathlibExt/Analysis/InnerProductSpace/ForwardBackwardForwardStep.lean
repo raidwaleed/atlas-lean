@@ -14,7 +14,8 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 # The key estimate for a forward-backward-forward step
 
 Let `x⋆ ∈ C` solve the variational inequality `⟪F x⋆, z - x⋆⟫ ≥ 0` on `C` for a pseudomonotone,
-`L`-Lipschitz `F`, with step size `λ > 0`. If `y ∈ C` satisfies the projection inequality for `y = P_C (x - λ F x)` and
+`L`-Lipschitz `F`, with step size `λ ≥ 0`.
+If `y ∈ C` satisfies the projection inequality for `y = P_C (x - λ F x)` and
 `x⁺ = y + λ (F x - F y)` (Tseng's forward-backward-forward step), then
 `‖x⁺ - x⋆‖² ≤ ‖x - x⋆‖² - (1 - λ² L²) ‖y - x‖²`.
 
@@ -28,13 +29,13 @@ Let `x⋆ ∈ C` solve the variational inequality `⟪F x⋆, z - x⋆⟫ ≥ 0`
 open InnerProductSpace
 
 /-- Tseng's forward-backward-forward estimate: for a pseudomonotone `L`-Lipschitz `F`, step size
-`λ > 0`, a solution `x⋆` of the variational inequality on `C`, `y` the projection of `x - λ F x`
+`λ ≥ 0`, a solution `x⋆` of the variational inequality on `C`, `y` the projection of `x - λ F x`
 onto `C` (given by its variational characterization) and `x⁺ = y + λ (F x - F y)`,
 `‖x⁺ - x⋆‖² ≤ ‖x - x⋆‖² - (1 - λ² L²) ‖y - x‖²`. -/
 theorem norm_sub_sq_le_of_forwardBackwardForward_step
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (C : Set E) (F : E → E) (x y x_star x_next : E) (lam L : ℝ)
-    (hlam : 0 < lam)
+    (hlam : 0 ≤ lam)
     (hxstarC : x_star ∈ C) (hyC : y ∈ C)
     (hxstar_sol : ∀ z ∈ C, ⟪F x_star, z - x_star⟫_ℝ ≥ 0)
     (h_pseudo : ∀ u ∈ C, ∀ v ∈ C,
@@ -92,7 +93,7 @@ theorem norm_sub_sq_le_of_forwardBackwardForward_step
   have h_norm_x'x : ‖x_next - x‖ ^ 2 = ‖y - x‖ ^ 2 + 2 * lam * ⟪y - x, F x - F y⟫_ℝ + lam ^ 2 * ‖F x - F y‖ ^ 2 := by
     rw [hx'_eq]
     rw [norm_add_sq_real, inner_smul_right, norm_smul, Real.norm_eq_abs]
-    have : |lam| = lam := abs_of_pos hlam
+    have : |lam| = lam := abs_of_nonneg hlam
     rw [this]; ring
   have h_comm : ⟪x - y, F x - F y⟫_ℝ = -⟪y - x, F x - F y⟫_ℝ := by
     rw [← inner_neg_left]; congr 1; abel

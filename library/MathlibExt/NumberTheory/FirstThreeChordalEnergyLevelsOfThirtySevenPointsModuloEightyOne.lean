@@ -4101,139 +4101,76 @@ private lemma ac {f g h k : ℕ → R} (p : agrees f h) (q : agrees g k) :
 private lemma fini {f g : ℕ → R} (p : ∀ m : Fin 38, f m.val = g m.val) : agrees f g :=
   fun m hm => p ⟨m, by omega⟩
 
-private lemma tra {f g h : ℕ → R} (p : agrees f g) (q : agrees g h) : agrees f h :=
-  fun j hj => (p j hj).trans (q j hj)
-
 private lemma ps : agrees (mass seed) leaf := by
   intro m hm; rw [atomic]
   exact fini (f := fun n => if n ≤ 1 then 1 else 0) (g := leaf) (by decide +kernel) m hm
 
-private lemma ph1 : agrees (mass (inc seed)) h1 := by
-  intro m hm; rw [boost, ps m hm]
-  exact
-    fini (f := fun n => leaf n * (radix : R) ^ (n.choose 2)) (g := h1) (by decide +kernel)
-      m hm
+/-- If the masses of `f` agree with `a`, and multiplying `a m` by `radix ^ (m.choose 2)` gives
+`h m` for every `m ≤ 37`, then the masses of `inc f` agree with `h`. -/
+private lemma incStep {T : Type} [Fintype T] {f : Stat T} {a h : ℕ → R}
+    (p : agrees (mass f) a)
+    (k : ∀ m : Fin 38, a m.val * (radix : R) ^ (m.val.choose 2) = h m.val) :
+    agrees (mass (inc f)) h := fun m hm => by
+  rw [boost, p m hm]; exact k ⟨m, by omega⟩
 
-private lemma k1x1 (m : Fin 38) : conv h1 one m.val = c1x1 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h1 one m.val = c1x1 m.val) m
+/-- If the masses of `f` agree with `h`, those of `batch n f` agree with `a`, and the convolution
+of `h` and `a` is `c m` for every `m ≤ 37`, then the masses of `batch (n + 1) f` agree with `c`. -/
+private lemma batchStep {T : Type} [Fintype T] {f : Stat T} {n : ℕ} {h a c : ℕ → R}
+    (p : agrees (mass f) h) (q : agrees (mass (batch n f)) a)
+    (k : ∀ m : Fin 38, conv h a m.val = c m.val) :
+    agrees (mass (batch (n + 1) f)) c := fun m hm => by
+  rw [batchCons]; exact (ac p q m hm).trans (fini k m hm)
 
-private lemma pc1x1 : agrees (mass (batch 1 (inc seed))) c1x1 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph1 (fun m _ => neutral (inc seed) m)) (fini k1x1) m hm
+private lemma ph1 : agrees (mass (inc seed)) h1 :=
+  incStep ps (by decide +kernel)
 
-private lemma k1x2 (m : Fin 38) : conv h1 c1x1 m.val = c1x2 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h1 c1x1 m.val = c1x2 m.val) m
+private lemma pc1x1 : agrees (mass (batch 1 (inc seed))) c1x1 :=
+  batchStep ph1 (fun m _ => neutral (inc seed) m) (by decide +kernel)
 
-private lemma pc1x2 : agrees (mass (batch 2 (inc seed))) c1x2 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph1 (pc1x1)) (fini k1x2) m hm
-
-private lemma k1x3 (m : Fin 38) : conv h1 c1x2 m.val = c1x3 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h1 c1x2 m.val = c1x3 m.val) m
-
-private lemma pc1x3 : agrees (mass (batch 3 (inc seed))) c1x3 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph1 (pc1x2)) (fini k1x3) m hm
+private lemma pc1x2 : agrees (mass (batch 2 (inc seed))) c1x2 :=
+  batchStep ph1 pc1x1 (by decide +kernel)
 
 private lemma level1 : agrees (mass t1) c1x3 :=
-  pc1x3
+  batchStep ph1 pc1x2 (by decide +kernel)
 
-private lemma ph2 : agrees (mass (inc t1)) h2 := by
-  intro m hm; rw [boost, level1 m hm]
-  exact
-    fini (f := fun n => c1x3 n * (radix : R) ^ (n.choose 2)) (g := h2) (by decide +kernel)
-      m hm
+private lemma ph2 : agrees (mass (inc t1)) h2 :=
+  incStep level1 (by decide +kernel)
 
-private lemma k2x1 (m : Fin 38) : conv h2 one m.val = c2x1 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h2 one m.val = c2x1 m.val) m
+private lemma pc2x1 : agrees (mass (batch 1 (inc t1))) c2x1 :=
+  batchStep ph2 (fun m _ => neutral (inc t1) m) (by decide +kernel)
 
-private lemma pc2x1 : agrees (mass (batch 1 (inc t1))) c2x1 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph2 (fun m _ => neutral (inc t1) m)) (fini k2x1) m hm
-
-private lemma k2x2 (m : Fin 38) : conv h2 c2x1 m.val = c2x2 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h2 c2x1 m.val = c2x2 m.val) m
-
-private lemma pc2x2 : agrees (mass (batch 2 (inc t1))) c2x2 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph2 (pc2x1)) (fini k2x2) m hm
-
-private lemma k2x3 (m : Fin 38) : conv h2 c2x2 m.val = c2x3 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h2 c2x2 m.val = c2x3 m.val) m
-
-private lemma pc2x3 : agrees (mass (batch 3 (inc t1))) c2x3 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph2 (pc2x2)) (fini k2x3) m hm
+private lemma pc2x2 : agrees (mass (batch 2 (inc t1))) c2x2 :=
+  batchStep ph2 pc2x1 (by decide +kernel)
 
 private lemma level2 : agrees (mass t2) c2x3 :=
-  pc2x3
+  batchStep ph2 pc2x2 (by decide +kernel)
 
-private lemma ph3 : agrees (mass (inc t2)) h3 := by
-  intro m hm; rw [boost, level2 m hm]
-  exact
-    fini (f := fun n => c2x3 n * (radix : R) ^ (n.choose 2)) (g := h3) (by decide +kernel)
-      m hm
+private lemma ph3 : agrees (mass (inc t2)) h3 :=
+  incStep level2 (by decide +kernel)
 
-private lemma k3x1 (m : Fin 38) : conv h3 one m.val = c3x1 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h3 one m.val = c3x1 m.val) m
+private lemma pc3x1 : agrees (mass (batch 1 (inc t2))) c3x1 :=
+  batchStep ph3 (fun m _ => neutral (inc t2) m) (by decide +kernel)
 
-private lemma pc3x1 : agrees (mass (batch 1 (inc t2))) c3x1 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph3 (fun m _ => neutral (inc t2) m)) (fini k3x1) m hm
-
-private lemma k3x2 (m : Fin 38) : conv h3 c3x1 m.val = c3x2 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h3 c3x1 m.val = c3x2 m.val) m
-
-private lemma pc3x2 : agrees (mass (batch 2 (inc t2))) c3x2 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph3 (pc3x1)) (fini k3x2) m hm
-
-private lemma k3x3 (m : Fin 38) : conv h3 c3x2 m.val = c3x3 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h3 c3x2 m.val = c3x3 m.val) m
-
-private lemma pc3x3 : agrees (mass (batch 3 (inc t2))) c3x3 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph3 (pc3x2)) (fini k3x3) m hm
+private lemma pc3x2 : agrees (mass (batch 2 (inc t2))) c3x2 :=
+  batchStep ph3 pc3x1 (by decide +kernel)
 
 private lemma level3 : agrees (mass t3) c3x3 :=
-  pc3x3
+  batchStep ph3 pc3x2 (by decide +kernel)
 
-private lemma ph4 : agrees (mass (inc t3)) h4 := by
-  intro m hm; rw [boost, level3 m hm]
-  exact
-    fini (f := fun n => c3x3 n * (radix : R) ^ (n.choose 2)) (g := h4) (by decide +kernel)
-      m hm
+private lemma ph4 : agrees (mass (inc t3)) h4 :=
+  incStep level3 (by decide +kernel)
 
-private lemma k4x1 (m : Fin 38) : conv h4 one m.val = c4x1 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h4 one m.val = c4x1 m.val) m
+private lemma pc4x1 : agrees (mass (batch 1 (inc t3))) c4x1 :=
+  batchStep ph4 (fun m _ => neutral (inc t3) m) (by decide +kernel)
 
-private lemma pc4x1 : agrees (mass (batch 1 (inc t3))) c4x1 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph4 (fun m _ => neutral (inc t3) m)) (fini k4x1) m hm
+private lemma pc4x2 : agrees (mass (batch 2 (inc t3))) c4x2 :=
+  batchStep ph4 pc4x1 (by decide +kernel)
 
-private lemma k4x2 (m : Fin 38) : conv h4 c4x1 m.val = c4x2 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h4 c4x1 m.val = c4x2 m.val) m
-
-private lemma pc4x2 : agrees (mass (batch 2 (inc t3))) c4x2 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph4 (pc4x1)) (fini k4x2) m hm
-
-private lemma k4x3 (m : Fin 38) : conv h4 c4x2 m.val = c4x3 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h4 c4x2 m.val = c4x3 m.val) m
-
-private lemma pc4x3 : agrees (mass (batch 3 (inc t3))) c4x3 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph4 (pc4x2)) (fini k4x3) m hm
-
-private lemma k4x4 (m : Fin 38) : conv h4 c4x3 m.val = c4x4 m.val :=
-  (by decide +kernel : ∀ m : Fin 38, conv h4 c4x3 m.val = c4x4 m.val) m
-
-private lemma pc4x4 : agrees (mass (batch 4 (inc t3))) c4x4 := by
-  intro m hm
-  rw [batchCons]; exact tra (ac ph4 (pc4x3)) (fini k4x4) m hm
+private lemma pc4x3 : agrees (mass (batch 3 (inc t3))) c4x3 :=
+  batchStep ph4 pc4x2 (by decide +kernel)
 
 private lemma level4 : agrees (mass t4) c4x4 :=
-  pc4x4
+  batchStep ph4 pc4x3 (by decide +kernel)
 
 private lemma numeric :
     mass t4 37 =
@@ -4326,29 +4263,16 @@ private lemma residue : exactMass % radix ^ (196 : ℕ) = amount := by
           (show radix ^ (196 : ℕ) = modulus from rfl)).trans
       h
 
-private lemma digitCancel (b v w e : ℕ) (hb : 0 < b) :
-    (v + b ^ (e + 1) * w) / b ^ e % b = v / b ^ e % b := by
-  rw [pow_succ, Nat.mul_assoc, Nat.add_mul_div_left _ _ (Nat.pow_pos hb),
-    Nat.add_mul_mod_self_left]
-
-private lemma digitMod (b n m e : ℕ) (hb : 0 < b) (h : e < m) :
+private lemma digitMod (b n m e : ℕ) (h : e < m) :
     (n % b ^ m) / b ^ e % b = n / b ^ e % b := by
-  have eq : n % b ^ m + b ^ (e + 1) * (b ^ (m - (e + 1)) * (n / b ^ m)) = n := by
-    rw [← Nat.mul_assoc, ← pow_add, show e + 1 + (m - (e + 1)) = m by omega,
-      Nat.mod_add_div]
-  exact
-    (digitCancel b (n % b ^ m) _ e hb).symm.trans
-      (congrArg (fun k : ℕ => k / b ^ e % b) eq)
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_lt h
+  rw [Nat.add_assoc, pow_add, Nat.mod_mul_right_div_self, pow_succ', Nat.mod_mul_right_mod]
 
 attribute [local irreducible] exactMass
 
 private lemma smallDigit (e : ℕ) (h : e < 196) :
     amount / radix ^ e % radix = (layer e).card := by
-  have law (b n m v k c : ℕ) (hb : 0 < b) (hk : k < m) (hr : n % b ^ m = v)
-    (hd : n / b ^ k % b = c) : v / b ^ k % b = c := by
-    rw [← hr, digitMod b n m k hb hk, hd]
-  exact
-    law radix exactMass 196 amount e (layer e).card (by decide) h residue (digitCount e)
+  rw [← residue, digitMod _ _ _ _ h, digitCount]
 
 private lemma statistics :
     (layer 193).card = a193 ∧ (layer 194).card = a194 ∧ (layer 195).card = a195 := by

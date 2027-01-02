@@ -92,7 +92,6 @@
 - [One row of the clique verifier's walk](part-04/row-run.md)
 - [All rows of the clique verifier's walk](part-04/rows-run.md)
 - [The verifier machine for clique, independent set and vertex cover](part-04/run.md)
-- [Distinctness of the vertex pairs](part-04/pairs-nodup.md)
 - [Karp adjacency of two literals](part-04/adj-l.md)
 - [Row-by-row pair bits of an occurrence list](part-04/bits-rec.md)
 - [Pair bits of an occurrence list, row by row](part-04/pair-bits-eq.md)

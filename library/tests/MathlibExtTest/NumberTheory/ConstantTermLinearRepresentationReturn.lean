@@ -73,12 +73,13 @@ example :
   constructor
   · intro i
     rw [h2, hP, mapDomain_add, mapDomain_add, mapDomain_add, oneDil, hd, dil, coeff_add,
-      Finsupp.add_apply, coeff_mul_natCast]
+      add_apply, coeff_mul_natCast]
     apply Int.modEq_iff_dvd.mpr
     exact ⟨-((x + x ^ 2 + x ^ 3).coeff i), by ring⟩
   · have oneCoeff (i : Fin 1 → ℤ) :
         (1 : AddMonoidAlgebra ℤ (Fin 1 → ℤ)).coeff i = if (0 : Fin 1 → ℤ) = i then 1 else 0 := by
       rw [one_def, coeff_single, Finsupp.single_apply]
+      simp [eq_comm]
     have xcoeff (n : ℕ) (i : Fin 1 → ℤ) :
         (x ^ n).coeff i = if -(n : ℤ) = i 0 then 1 else 0 := by
       have ex : n • (fun _ : Fin 1 => (-1 : ℤ)) = fun _ => -(n : ℤ) := by
@@ -87,17 +88,18 @@ example :
         simp
       simp only [x, single_pow, coeff_single, Finsupp.single_apply, one_pow, ex, funext_iff,
         Fin.forall_fin_one]
+      simp [eq_comm]
     have xone := xcoeff 1
     simp only [pow_one, Nat.cast_one] at xone
     rw [h2, hP]
-    simp only [coeff_add, Finsupp.add_apply, coeff_mul_natCast, xcoeff, xone, oneCoeff]
+    simp only [coeff_add, add_apply, coeff_mul_natCast, xcoeff, xone, oneCoeff]
     norm_num [funext_iff, Pi.zero_apply, Fin.forall_fin_one, Int.ModEq]
 
 private noncomputable abbrev mon (e : ℤ) : AddMonoidAlgebra ℤ (Fin 1 → ℤ) := single (fun _ => e) 1
 private noncomputable abbrev centered := mon (-1) * (mon 1 + 1) ^ 2
 
 private theorem ct_central (n : ℕ) : (centered ^ n).coeff 0 = (n.centralBinom : ℤ) := by
-  rw [centered, mul_pow, ← pow_mul, add_pow, Finset.mul_sum, coeff_sum, Finsupp.finsetSum_apply]
+  rw [centered, mul_pow, ← pow_mul, add_pow, Finset.mul_sum, coeff_sum, sum_apply]
   rw [Finset.sum_eq_single n]
   · simp [← mul_assoc, Nat.centralBinom, mon, coeff_mul_natCast, coeff_single,
       Finsupp.single_apply, funext_iff]
@@ -125,7 +127,7 @@ private theorem centered_dilation (i : Fin 1 → ℤ) : (centered ^ 2).coeff i �
   have oneDil : mapDomain (fun j => (2 : ℕ) • j) (1 : AddMonoidAlgebra ℤ (Fin 1 → ℤ)) = 1 := by
     rw [one_def, mapDomain_single, smul_zero]
   rw [sq, expanded, mapDomain_add, mapDomain_add, mapDomain_add, oneDil, dil, dil, coeff_add,
-    Finsupp.add_apply, coeff_mul_natCast]
+    add_apply, coeff_mul_natCast]
   apply Int.modEq_iff_dvd.mpr
   exact ⟨-((mon (-1) + 1 + mon 1).coeff i), by ring⟩
 
@@ -143,8 +145,9 @@ example : laurentDeg centered ≤ 1 + 1 ∧ (∀ i, (centered ^ 2).coeff i ≡
     have h₀ : (0 : Fin 1 → ℤ) ≠ i := fun e => by subst i; norm_num at h
     have hpos : (fun _ : Fin 1 => (1 : ℤ)) ≠ i := fun e => by subst i; norm_num at h
     apply Finsupp.mem_support_iff.mp hi
-    simp only [expanded, mon, one_def, coeff_add, Finsupp.add_apply, coeff_single,
+    simp only [expanded, mon, one_def, coeff_add, add_apply, coeff_single,
       Finsupp.single_apply, hneg, h₀, hpos, ite_false, zero_add]
+    grind
   · rw [← pow_one centered, ct_central]; decide
   · have hpos : 0 < 2 ^ t * 1 + j := by positivity
     have h := Nat.two_dvd_centralBinom_of_one_le hpos

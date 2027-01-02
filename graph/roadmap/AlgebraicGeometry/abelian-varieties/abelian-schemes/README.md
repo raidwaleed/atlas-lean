@@ -6,6 +6,7 @@ Abelian schemes over a general base: their duals, homomorphisms and isogenies, Z
 - [Abelian scheme](abelian-scheme.md)
 - [Dual abelian scheme](dual-abelian-scheme.md)
 - [Polarizations of the tensor product of an abelian scheme with a lattice](polarizations-of-tensor-products-with-a-lattice.md)
+- [Quotient by the kernel in finite powers of an isogeny](quotient-by-the-kernel-in-finite-powers-of-an-isogeny.md)
 - [Descent of a polarization of a tensor product to a product with the dual](descent-to-a-polarization-of-a-product-with-the-dual.md)
 - [A unimodular quaternionic form divisible by a given integer](unimodular-quaternionic-form-divisible-by-an-integer.md)
 - [Hermitian forms on two copies of the integer quaternions](hermitian-forms-on-two-copies-of-the-integer-quaternions.md)

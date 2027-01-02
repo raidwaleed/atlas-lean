@@ -10,15 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MinBisectionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Algebra.Order.BigOperators.Group.List
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.Finset.Card
 
 /-!
@@ -30,18 +26,14 @@ Every other edge must have both endpoints on the same listed side. We extend the
 without moving any listed endpoint; only exceptional edges can then cross. Conversely, from a
 bisection we list just its incident vertices and crossing edges.
 
-We check the graph by using the edges themselves as the pairs of endpoint colours for GRAPH
-COLORING. For the three length bounds we compare frame counts with binary numbers, without
-expanding either the vertex count or the cut bound in unary.
+The verifier checks well-formedness and the partial sides on decoded data, without expanding
+either the vertex count or the cut bound in unary.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinBisection
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
-open GraphColoring.Verification
 
 private abbrev Certificate := List ℕ × List ℕ × List (ℕ × ℕ)
 
@@ -137,32 +129,10 @@ private theorem compress {n K : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n
       fun v hv => hS v (Finset.mem_inter.mp hv).2,
       fun _ hv => Finset.mem_range.mp (Finset.mem_sdiff.mp (Finset.mem_inter.mp hv).2).1, hC⟩
 
-/-! ### The check on raw frames -/
+/-! ### Membership in a list of framed vertices -/
 
 public def listed (L v : List Bool) : Bool :=
   anyF (fun p q => decide (decodeNat p = decodeNat q)) v L
-
-private def edgePass (w e : List Bool) : Bool :=
-  let both := fun L => listed L (firstFrame e) && listed L (afterFrame e)
-  both (firstFrame w) || (both (firstFrame (afterFrame w)) ||
-    anyF (fun p q => decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) &&
-      decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))) e (afterFrame (afterFrame w)))
-
-private def check (x w : List Bool) : Bool :=
-  let N := firstFrame x
-  let E := firstFrame (afterFrame x)
-  let half := (normalizeNat N).tail
-  gcCheck (delimit N ++ (delimit E ++ N)) E &&
-    (!(normalizeNat N).headD false &&
-    (!frameLt half (firstFrame w) &&
-    (!frameLt half (firstFrame (afterFrame w)) &&
-    (!frameLt (afterFrame (afterFrame x)) (afterFrame (afterFrame w)) &&
-    (allF (fun B v => !listed B v) (firstFrame (afterFrame w)) (firstFrame w) &&
-    allF edgePass w E)))))
-
-private def verify (p : List Bool × List Bool) : Bool :=
-  (bitDecode (α := MinBisectionInstance) p.1).isSome &&
-    ((bitDecode (α := Certificate) p.2).isSome && check p.1 p.2)
 
 public theorem listed_eq {L : List Bool} {A : List ℕ} (h : bitDecode L = some A)
     (v : List Bool) : listed L v = decide (decodeNat v ∈ A) := by
@@ -172,179 +142,71 @@ public theorem listed_eq {L : List Bool} {A : List ℕ} (h : bitDecode L = some 
   rw [Bool.eq_iff_iff]
   simp [List.any_eq_true]
 
-private theorem edgePass_eq {w e : List Bool} {c : Certificate} {a : ℕ × ℕ}
-    (hw : bitDecode w = some c) (he : bitDecode e = some a) :
-    edgePass w e = decide ((a.1 ∈ c.1 ∧ a.2 ∈ c.1) ∨ (a.1 ∈ c.2.1 ∧ a.2 ∈ c.2.1) ∨
-      a ∈ c.2.2) := by
-  obtain ⟨hA, hr⟩ := decode_pair_fields hw
-  obtain ⟨hB, hC⟩ := decode_pair_fields hr
-  obtain ⟨hu, hv⟩ := decode_pair_fields he
-  unfold edgePass
-  dsimp only
-  rw [anyF_decode (Q := fun b => decide (a = b)) hC (fun q b hq => by
-    obtain ⟨hx, hy⟩ := decode_pair_fields hq
-    simp [Option.some.inj hu, Option.some.inj hv, Option.some.inj hx, Option.some.inj hy,
-      Prod.ext_iff])]
-  rw [Bool.eq_iff_iff]
-  simp [listed_eq hA, listed_eq hB, Option.some.inj hu, Option.some.inj hv,
-    List.any_eq_true]
-
-private theorem selfColor {n : ℕ} {E : List (ℕ × ℕ)} :
-    ok n n E E = true ↔ GraphColoring.WellFormed (n, E, n) := by
-  refine ⟨fun h => (sound h).1, fun ⟨hn, he⟩ => ?_⟩
-  have hr := recs_map E id
-  rw [List.map_id] at hr
-  simp only [ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, List.all_map, Function.comp_apply, single_iff, allPairs_iff,
-    List.pairwise_map, true_and, id_eq]
-  refine ⟨⟨em _, fun e hm => ?_⟩, ?_⟩
-  · obtain ⟨hu, hv, hne, -⟩ := he e hm
-    exact ⟨hu, hv, hu, hv, hne, hne⟩
-  · refine hn.imp_of_mem fun {e f} hm hf hne => ?_
-    rw [pairOk_iff]
-    exact ⟨fun h => hne (Prod.ext h.1 h.2), fun h => (he e hm).2.2.2
-      ((show f = (e.2, e.1) from Prod.ext h.2.symm h.1.symm) ▸ hf), id, id, id, id⟩
-
-private theorem check_iff {x w : List Bool} {i : MinBisectionInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
-    check x w = true ↔ WellFormed i ∧ Valid i c := by
-  obtain ⟨n, E, K⟩ := i
-  obtain ⟨hn, hr⟩ := decode_pair_fields hx
-  obtain ⟨hE, hk⟩ := decode_pair_fields hr
-  obtain ⟨hA, hs⟩ := decode_pair_fields hw
-  obtain ⟨hB, hC⟩ := decode_pair_fields hs
-  have hg : bitDecode (α := GraphColoring.GraphColoringInstance)
-      (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ firstFrame x)) =
-      some (n, E, n) := by
-    simp only [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-      undelimit_delimit, Option.bind_some, hn, hE, Option.map_some]
-  have hd : allF (fun B v => !listed B v) (firstFrame (afterFrame w)) (firstFrame w) =
-      c.1.all (fun a => !decide (a ∈ c.2.1)) := by
-    refine allF_decode hA fun p a hp => ?_
-    rw [listed_eq hB, Option.some.inj hp]
-  have hp : n % 2 ≠ 1 ↔ n % 2 = 0 := by omega
-  simp only [check, gcCheck, hg, hE, normalizeNat_eq_encode_decode, Option.some.inj hn,
-    Cslib.Complexity.Karp.SSVerify.headD_encodeNat, Cslib.Complexity.Karp.SSVerify.tail_encodeNat,
-    frameLt_decode hA, frameLt_decode hB, frameLt_decode hC, decode_encodeNat,
-    Option.some.inj hk, hd, allF_decode hE (fun _ _ he => edgePass_eq hw he),
-    Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt, List.all_eq_true,
-    decide_eq_true_eq, selfColor, hp, WellFormed, Valid, GraphColoring.WellFormed]
-  tauto
-
-/-! ### Polynomial running time and witness size -/
-
 public theorem polyListed {L v : List Bool → List Bool} (hL : IsPolyTime L)
     (hv : IsPolyTime v) : IsPolyTime fun s => listed (L s) (v s) :=
   polyAnyF (P := fun p q => decide (decodeNat p = decodeNat q))
     (polyNatEq polyFirstFrame polyAfterFrame) hv hL
 
-private theorem polyEdge : IsPolyTime fun s => edgePass (firstFrame s) (afterFrame s) := by
-  have f := polyFirstFrame
-  have r := polyAfterFrame
-  have hu := r.comp f
-  have hv := r.comp r
-  have hA := f.comp f
-  have hB := (f.comp r).comp f
-  have hC := (f.comp r).comp r
-  exact combine Bool.or (combine Bool.and (polyListed hA hu) (polyListed hA hv))
-    (combine Bool.or (combine Bool.and (polyListed hB hu) (polyListed hB hv))
-      (polyAnyF (P := fun p q => decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) &&
-        decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)))
-        (combine Bool.and (polyNatEq (f.comp f) hu) (polyNatEq (f.comp r) hv)) r hC))
+/-! ### Polynomial running time and witness size -/
 
-private theorem polyCheck {X W : List Bool → List Bool} (hx : IsPolyTime X) (hw : IsPolyTime W) :
-    IsPolyTime fun s => check (X s) (W s) := by
-  have f := polyFirstFrame
-  have r := polyAfterFrame
-  have hN := hx.comp f
-  have hE := (hx.comp r).comp f
-  have hK := (hx.comp r).comp r
-  have hA := hw.comp f
-  have hB := (hw.comp r).comp f
-  have hC := (hw.comp r).comp r
-  have hn := hN.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
-  have hh := hn.comp polyTail
-  have hg := (StreamScan.polyPair (polyPack hN (polyPack hE hN)) hE).comp isPolyTime_gcCheck
-  have hd := polyAllF (P := fun B v => !listed B v) (polyNotB (polyListed f r)) hB hA
-  exact combine Bool.and hg (combine Bool.and (polyNotB (polyHead hn))
-    (combine Bool.and (polyNotB (polyFrameLt hh hA))
-    (combine Bool.and (polyNotB (polyFrameLt hh hB))
-    (combine Bool.and (polyNotB (polyFrameLt hK hC))
-    (combine Bool.and hd (polyAllF polyEdge hw hE))))))
+private def check (i : MinBisectionInstance) (c : Certificate) : Bool :=
+  @decide (WellFormed i ∧ Valid i c) (by unfold WellFormed Valid; infer_instance)
 
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hp := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have hl := polyDecodable_list polyDecodable_nat
-  have hi : PolyDecodable MinBisectionInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod hp polyDecodable_nat)
-  have hc : PolyDecodable Certificate := polyDecodable_prod hl (polyDecodable_prod hl hp)
-  have h := combine Bool.and (hi _ hx) (combine Bool.and (hc _ hw) (polyCheck hx hw))
-  refine KeyTheorems.PHCollapse.polyFromRaw h fun ⟨x, w⟩ => ?_
-  have henc : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
-  simp only [verify, henc, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode]
+attribute [local fun_prop] PolyRaw.le BinaryNatGcd.mod2
 
-private theorem short {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
-    (hx : bitDecode x = some (n, E, K)) (hw : WellFormed (n, E, K))
-    {A B : List ℕ} {C : List (ℕ × ℕ)} (ha : A.length ≤ 2 * E.length)
-    (hb : B.length ≤ 2 * E.length) (hA : ∀ v ∈ A, v < n) (hB : ∀ v ∈ B, v < n)
-    (hC : C.Sublist E) : (bitEncode (A, B, C)).length ≤ 32 * (x.length + 1) ^ 2 := by
-  have hE := decoded_middle_list_length_le hx
-  have hn : n.size ≤ x.length + 1 := by
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le (firstFrame x)
-    rw [normalizeNat_eq_encode_decode, Option.some.inj (decode_pair_fields hx).1,
-      BinaryNatEncoding.length_encodeNat] at h
-    have := length_frames x
+private theorem polyCheck :
+    PolyRaw (fun z : MinBisectionInstance × Certificate => check z.1 z.2) := by
+  simp only [check, WellFormed, Valid, ← List.dedup_eq_self, List.decide_forall_mem,
+    Bool.decide_and, Bool.decide_or, ne_eq, decide_not]
+  fun_prop
+
+private theorem short {n : ℕ} (K : ℕ) {E C : List (ℕ × ℕ)} {A B : List ℕ}
+    (ha : A.length ≤ 2 * E.length) (hb : B.length ≤ 2 * E.length)
+    (hA : ∀ v ∈ A, v < n) (hB : ∀ v ∈ B, v < n) (hC : C.Sublist E) :
+    (bitEncode (A, B, C)).length ≤ 10 * ((bitEncode (n, E, K)).length + 1) ^ 2 := by
+  let N := (bitEncode (n, E, K)).length
+  have hn : (bitEncode n).length ≤ N := PolyRaw.length_encode_fst_le (n, E, K)
+  have he : (bitEncode E).length ≤ N :=
+    (PolyRaw.length_encode_fst_le (E, K)).trans (PolyRaw.length_encode_snd_le (n, E, K))
+  have hlen : 2 * E.length ≤ N := by
+    simp only [N, PolyRaw.length_encode_prod]
+    have := PolyRaw.length_le_encode_list E
     omega
-  have sides (L : List ℕ) (hl : L.length ≤ 2 * E.length) (hv : ∀ v ∈ L, v < n) :
-      (bitEncode L).length ≤ 2 * x.length * (2 * (x.length + 1) + 1) :=
-    (list_nat_encode_length_le L (x.length + 1) fun v hm =>
-      (Nat.size_le_size (hv v hm).le).trans hn).trans (Nat.mul_le_mul_right _ (by omega))
-  have edges : (bitEncode C).length ≤ x.length * (6 * (x.length + 1) + 3) := by
-    rw [encoded_pairs_length]
-    refine (List.sum_le_length_nsmul _ (6 * (x.length + 1) + 3) ?_).trans ?_
-    · intro k hk
-      obtain ⟨e, hm, rfl⟩ := List.mem_map.mp hk
-      obtain ⟨hu, hv, -⟩ := hw.2.2 e (hC.subset hm)
-      have := (Nat.size_le_size hu.le).trans hn
-      have := (Nat.size_le_size hv.le).trans hn
-      omega
-    · rw [List.length_map, smul_eq_mul]
-      exact Nat.mul_le_mul_right _ (hC.length_le.trans hE)
-  have enc : bitEncode (A, B, C) = delimit (bitEncode A) ++
-      (delimit (bitEncode B) ++ bitEncode C) := rfl
-  simp only [enc, List.length_append, length_delimit]
-  have := sides A ha hA
-  have := sides B hb hB
-  nlinarith
+  have side (L : List ℕ) (hl : L.length ≤ 2 * E.length) (hv : ∀ v ∈ L, v < n) :
+      (bitEncode L).length ≤ N * (2 * N + 1) :=
+    (PolyRaw.length_encode_list_le L N fun v hm =>
+      (PolyRaw.length_encode_nat_mono (hv v hm).le).trans hn).trans
+        (Nat.mul_le_mul_right _ (hl.trans hlen))
+  have edges : (bitEncode C).length ≤ N * (2 * N + 1) :=
+    (PolyRaw.length_encode_list_le C N fun _ hm =>
+      (PolyRaw.length_encode_mem_le (hC.subset hm)).trans he).trans
+        (Nat.mul_le_mul_right _ (hC.length_le.trans (by omega)))
+  change _ ≤ 10 * (N + 1) ^ 2
+  simp only [PolyRaw.length_encode_prod]
+  nlinarith only [side A ha hA, side B hb hB, edges]
 
 /-- **MINIMUM BISECTION belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem minBisection_mem_NP :
     minBisectionDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 32 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MinBisectionInstance) x with
-  | none => simp [minBisectionDec, hx, verify]
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    simp only [minBisectionDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨A, B, C, hc, ha, hb, hA, hB, hC⟩ := compress hw hf
-      refine ⟨bitEncode (A, B, C), ?_, ?_⟩
-      · simpa using short hx hw ha hb hA hB hC
-      · have := (check_iff hx (bitDecode_bitEncode (A, B, C))).mpr ⟨hw, hc⟩
-        simp [verify, hx, this]
-    · rintro ⟨w, -, hv⟩
-      cases hc : bitDecode (α := Certificate) w with
-      | none => simp [verify, hc] at hv
-      | some c =>
-        simp only [verify, hx, hc, Option.isSome_some, Bool.true_and] at hv
-        obtain ⟨hw, h⟩ := (check_iff hx hc).mp hv
-        exact ⟨hw, extend hw h⟩
+  have cp := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have dp := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have cl := polyCanonical_list polyCanonical_nat
+  have dl := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MinBisectionFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod cp polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod dp polyDecodable_nat))
+    (polyCanonical_prod cl (polyCanonical_prod cl cp))
+    (polyDecodable_prod dl (polyDecodable_prod dl dp)) ?_ polyCheck ?_
+    (Polynomial.C 10 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := MinBisectionInstance) x <;> simp [minBisectionDec, hx]
+  · simp only [check, decide_eq_true_eq]
+    rintro ⟨n, E, K⟩ ⟨A, B, C⟩ ⟨hw, hc⟩
+    exact ⟨hw, extend hw hc⟩
+  · rintro ⟨n, E, K⟩ ⟨hw, hf⟩
+    obtain ⟨A, B, C, hc, ha, hb, hA, hB, hC⟩ := compress hw hf
+    simp only [check, decide_eq_true_eq]
+    exact ⟨(A, B, C), ⟨hw, hc⟩, by simpa using short K ha hb hA hB hC⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MinBisection

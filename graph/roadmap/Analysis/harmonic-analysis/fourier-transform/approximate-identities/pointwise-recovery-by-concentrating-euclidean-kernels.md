@@ -22,6 +22,16 @@ $$
  \lim_{\varepsilon\downarrow0}\sup_{x\in\mathbb R^n}|(K_\varepsilon*f)(x)-f(x)|=0.
 $$
 
+## Proof sketch
+
+The proof uses:
+
+- [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): unit mass lets one replace $f(x-y)$ in the error integral by $f(x-y)-f(x)$. Inside $B(0,\delta)$ the error is at most $M$ times the local oscillation $\sup_{|y|<\delta}|f(x-y)-f(x)|$. Outside, it is at most $2\sup|f|$ times the absolute tail; the sphere at radius $\delta$ is Lebesgue null. Choose $\delta$ using continuity, then $\varepsilon$ using concentration. For continuous compactly supported data, uniform continuity gives a single $\delta$ for all $x$.
+
+## Remarks
+
+[Approximate identities in L¹(ℝ)](tendsto-e-lp-norm-convolution-rescale-su.md): norm convergence for a family of dilates on the real line is a different conclusion.
+
 ## Sources
 
 - Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025, [§3.8, Definition 3.19 and Theorem 3.20, p. 81](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=84); [proof of the pointwise and uniform conclusions, p. 82](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=85).

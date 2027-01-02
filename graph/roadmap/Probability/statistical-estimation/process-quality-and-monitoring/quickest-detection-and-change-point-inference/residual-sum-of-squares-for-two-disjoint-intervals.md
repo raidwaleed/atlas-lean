@@ -1,26 +1,29 @@
 # Residual sum of squares for two disjoint intervals
 
-Let $Y_1,\ldots,Y_n$ be real numbers. For each nonempty set $B\subseteq\{1,\ldots,n\}$ write
+Let $Y_1,\ldots,Y_n$ be real numbers. For each nonempty set $B\subseteq\{1,\ldots,n\}$ write its [mean](../../../nonparametric-survival/potential-outcomes-and-causal-identification/sample-mean.md) and its residual sum of squares as
 
 $$
 \bar Y_B=\frac{1}{|B|}\sum_{i\in B}Y_i,\qquad
 R(B)=\sum_{i\in B}(Y_i-\bar Y_B)^2.
 $$
 
-For any two disjoint nonempty intervals $I,J$ of indices,
+For any two disjoint nonempty intervals $I,J$ of indices, that is, sets of consecutive indices, adjacent to each other or not,
 
 $$
 R(I\cup J)=R(I)+R(J)+\frac{|I|\,|J|}{|I|+|J|}(\bar Y_I-\bar Y_J)^2.
 $$
 
-## Depends on
+## Proof sketch
 
-- [Sample mean over a set of units](../../../nonparametric-survival/potential-outcomes-and-causal-identification/sample-mean.md)
+Put $c=\bar Y_{I\cup J}$. The sum over $I\cup J$ is the sum of the [sums over the two blocks](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-bi-union.md). In each block, replace the center $c$ by the mean of the block:
 
-## Proof depends on
+$$
+R(I\cup J)=R(I)+R(J)+|I|(\bar Y_I-c)^2+|J|(\bar Y_J-c)^2.
+$$
 
-- [Sum over a union of pairwise disjoint finite sets](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum-bi-union.md): split the sums over the two blocks.
-- [Sum of squared deviations about a point](../../bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/sum-sq-sub-eq-sum-sq-sub-sample-mean-add.md): center each block at its own mean instead of the pooled mean.
+Since $c=(|I|\bar Y_I+|J|\bar Y_J)/(|I|+|J|)$, the last two terms add up to $\frac{|I|\,|J|}{|I|+|J|}(\bar Y_I-\bar Y_J)^2$. This proof is derived here.
+
+The proof uses [Sum of squared deviations about a point](../../bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/sum-sq-sub-eq-sum-sq-sub-sample-mean-add.md).
 
 ## Sources
 

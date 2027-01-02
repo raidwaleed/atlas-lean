@@ -1,13 +1,13 @@
 # Anomer fractions of glucose from mutarotation
 
-Pure $\alpha$-D-glucopyranose has the specific rotation $+112.2$ and pure $\beta$-D-glucopyranose has $+18.7$. When either is dissolved in water, its rotation slowly changes to the constant value $+52.6$, because the two anomers interconvert to give the same $37:63$ equilibrium mixture.
+Pure $\alpha$-D-glucopyranose has the specific rotation $+112.2$ and pure $\beta$-D-glucopyranose has $+18.7$. When either is dissolved in water, its rotation slowly changes to the constant value $+52.6$, because the two anomers interconvert to give the same equilibrium mixture.
 
 **Setting.** A sugar in water interconverts between two anomers, $\alpha$ and $\beta$, with specific rotations $a$ and $b$. *Mutarotation* is the slow change in optical rotation of a solution of a pure anomer to a constant value as the anomers interconvert; it occurs by a reversible ring-opening of each anomer to the open-chain aldehyde, followed by reclosure. The page assumes that the rotations of the two anomers add: a solution holding only the two anomers, a fraction $x$ of them $\alpha$ and $1-x$ of them $\beta$, has the specific rotation $r=x\,a+(1-x)\,b$.
 
 **Statement.**
 
 1. For D-glucopyranose, $a=+112.2$ for pure $\alpha$-D-glucopyranose and $b=+18.7$ for pure $\beta$-D-glucopyranose.
-2. A solution of either pure anomer in water reaches the constant specific rotation $+52.6$, the rotation of the equilibrium mixture, which the source gives as $37:63$.
+2. A solution of either pure anomer in water reaches the constant specific rotation $+52.6$, the rotation of the equilibrium mixture. Under the additivity assumption a $37:63$ mixture has the rotation $+53.295$, and the rotation $+52.6$ corresponds to the $\alpha$-fraction $x=(52.6-18.7)/(112.2-18.7)=339/935\approx0.363$.
 
 ## Context
 

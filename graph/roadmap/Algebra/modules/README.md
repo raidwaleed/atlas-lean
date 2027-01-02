@@ -2,6 +2,9 @@
 
 Modules over rings and semirings: linear maps and equivalences, submodules and their lattice, kernels and images, torsion and torsion-free modules, projective, injective and finitely presented modules, presentations, localization of modules, direct limits and ℤ-lattices. Vector spaces, bases, dimension and matrices are under linear algebra; module-theoretic results of commutative algebra are under ring theory.
 
+Mathematics Subject Classification (MSC2020): 16D10.
+
+- [Modules over arbitrary rings: core results](modules-over-arbitrary-rings-core-results.md)
 - [Simple module over a ring](simple-module.md)
 - [Projective presentations and finiteness of relations](finite-presentations-of-modules/README.md)
 - [Linear map](linear-map.md)

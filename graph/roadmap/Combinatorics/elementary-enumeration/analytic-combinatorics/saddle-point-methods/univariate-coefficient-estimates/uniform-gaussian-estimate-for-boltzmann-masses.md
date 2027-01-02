@@ -9,7 +9,7 @@ where $k$ ranges over the nonnegative integers.
 ## Depends on
 
 - [Hayman-admissible function (finite radius)](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/is-hayman-admissible.md)
-- [Hayman admissibility for entire functions](entire-hayman-admissibility.md)
+- [Hayman admissibility for entire functions](../../is-entire-hayman-admissible.md)
 - [Tilted coefficient measure](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-tilted-measure.md)
 - [Hayman auxiliary function $A$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-a.md)
 - [Hayman auxiliary function $B$](../../../../../Analysis/complex-analysis/entire-functions/hayman-admissibility/hayman-auxiliary-b.md)

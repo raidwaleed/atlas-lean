@@ -14,7 +14,7 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 
 2. **Ball-indicator upper bound (Safran and Shamir, Theorem 2).** Under Assumption 1 alone, for every continuous probability distribution $\mu$ on $\mathbb{R}^d$ and every $\delta > 0$ there is a 3-layer network with activation $\sigma$ whose squared $L^2(\mu)$ error on $f_d$ is at most $\delta$.
 
-3. **Curvature lower bound (Safran and Shamir, Definition 1 and Theorem 4).** For a $C^2$ function $f$ on $[0, 1]^d$ with the uniform measure $\mu_d$ and $\lambda > 0$, let $\sigma_\lambda(f)$ be the supremum of $\mu_d(A)$ over all unit vectors $v$ and all connected measurable sets $A \subseteq [0, 1]^d$ such that $v^\top \nabla^2 f(x) v \ge \lambda$ for all $x \in A$. Any ReLU network of depth $\ell$ and width $m$ incurs squared $L^2(\mu_d)$ error at least $c \lambda^2 \sigma_\lambda(f)^5 / (2 m)^{4\ell}$ for a universal constant $c > 0$.
+3. **Directional curvature (Safran and Shamir, Definition 1).** For a $C^2$ function $f$ on $[0,1]^d$ with uniform measure $\mu_d$ and for $\lambda>0$, let $\sigma_\lambda(f)$ be the supremum of $\mu_d(A)$ over all unit vectors $v$ and connected measurable sets $A\subseteq[0,1]^d$ such that $v^\top\nabla^2 f(x)v\ge\lambda$ for every $x\in A$.
 
 4. **Quadratic lower bound (Safran and Shamir, Theorem 9).** For any quadratic $p(x) = p_2 x^2 + p_1 x + p_0$ and any piecewise affine function $g$ on $[0, 1]$ with $k$ affine pieces, $\int_0^1 (p - g)^2 \ge p_2^2 / (180 k^4)$.
 
@@ -27,27 +27,33 @@ Let $d \ge 2$ be an integer and let $\sigma : \mathbb{R} \to \mathbb{R}$ be an a
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Two-layer ReLU network with bias](../../supervised-learning/two-layer-neural-networks-and-barron-space/two-layer-re-lubias.md)
 - [Deep ReLU approximation of squaring and multiplication](../universal-approximation-and-barron-theory/relu-squaring-and-multiplication-approximation.md)
+- [Bounded number of affine pieces](../piece-count-bounds-for-univariate-relu-networks/pieces-le.md), for the $k$ affine pieces in item 4
 
 ## Proof depends on
 
 
 - [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Two-layer ReLU network with bias](../../supervised-learning/two-layer-neural-networks-and-barron-space/two-layer-re-lubias.md)
-- [Piece-count bound for univariate ReLU networks](../piece-count-bounds-for-univariate-relu-networks/net-pieces-le.md)
 - [Deep ReLU approximation of squaring and multiplication](../universal-approximation-and-barron-theory/relu-squaring-and-multiplication-approximation.md)
 - [Eldan–Shamir radial depth separation between two and three layers](radial-function-depth-separation.md)
 - [Affine transfer of an ellipsoid approximation to a ball](ellipsoid-to-ball-approximation-transfer.md)
 - [Signed radial shell sums as differences of ball indicators](signed-radial-shell-ball-decomposition.md)
 - [Width and squared error for networks approximating signed radial shells](signed-shell-network-approximation.md)
+- [Least squared error of an affine approximation to a quadratic on an interval](affine-approximation-error-for-a-quadratic-on-an-interval.md), for item 4 on each piece
+- [A power of the mean is bounded by the mean of the powers](../../../../Analysis/inequalities/natural-powers-of-a-weighted-arithmetic-mean/a-power-of-the-mean-is-bounded-by-the-mean-of-th.md), with equal weights and fifth powers of the piece lengths, for item 4
 
 ## Expansion
 
-1. **Quadratic piecewise-affine lower bound (Theorem 9).** Establish that on an interval of length $h>0$, the minimum squared Lebesgue $L^2$ error over affine approximants to a quadratic with leading coefficient $p_2$ is $p_2^2h^5/180$. Apply this bound to the $k$ pieces and use Hölder's inequality on their lengths to obtain $p_2^2/(180k^4)$ on $[0,1]$.
+1. **Quadratic piecewise-affine lower bound (Theorem 9).** The interval bound $p_2^2h^5/180$ and the power-mean inequality for the piece lengths are linked under Proof depends on; together they give item 4. A source check compares this step with the proof of Theorem 9.
 
 2. **Ball-indicator lower bound (Theorem 1).** The affine transfer and signed-shell lemmas give the ball approximants under a common density, express the shell sum in terms of ball indicators, and bound the combined width and error. Identify the specific Eldan–Shamir hard witness as a signed sum of $n=\Theta(d^2)$ shells under its continuous density, with a constant squared-error gap at exponential width under Assumptions 1 and 2. Choose the constants so that the aggregate width $2nw$ stays within the hard width range and the aggregate squared error $4n^2\varepsilon$ falls below the hard gap when $\varepsilon=c_2/d^4$.
 
 3. **Three-layer upper bound (Theorem 2).** Under Assumption 1, construct the first hidden layer by approximating the coordinate squares and summing them to approximate $\|x\|_2^2$. Use the second hidden layer to approximate the threshold at $1$, and justify the squared $L^2$ error bound for an arbitrary continuous input density, including control near the unit sphere and outside the region of uniform squaring approximation.
 
+## Related topics
+
+- [Piece-count bound for univariate ReLU networks](../piece-count-bounds-for-univariate-relu-networks/net-pieces-le.md)
+
 ## Sources
 
-- I. Safran and O. Shamir, *Depth-width tradeoffs in approximating natural functions with neural networks*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70, 2979–2987, Theorems 1, 2, 4, and 9. <https://proceedings.mlr.press/v70/safran17a.html>
+- I. Safran and O. Shamir, *Depth-width tradeoffs in approximating natural functions with neural networks*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70, 2979–2987, Definition 1 and Theorems 1, 2 and 9; Theorem 4 for background only. <https://proceedings.mlr.press/v70/safran17a.html>

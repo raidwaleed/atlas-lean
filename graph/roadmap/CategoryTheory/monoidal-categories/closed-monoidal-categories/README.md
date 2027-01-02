@@ -2,6 +2,9 @@
 
 Closed monoidal categories and internal homs, iterated internal Hom powers and their interchange, closed unit evaluation, closed structures on functor categories, cartesian closed categories and exponential ideals.
 
+Mathematics Subject Classification (MSC2020): 18D15.
+
+- [Internal homs: closed and cartesian closed structures: core results](internal-homs-closed-and-cartesian-core-results.md)
 - [Monoidal closed category](monoidal-closed-category.md)
 - [Closed monoidal categories and internal homs](closed-monoidal-categories-and-internal-homs/README.md)
 - [Closed structures on functor categories](closed-structures-on-functor-categories/README.md)

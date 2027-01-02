@@ -8,6 +8,13 @@ $$\frac{1}{2} x(1 - x)\, u''(x) = \lambda\, u(x) \quad (0 < x < 1), \qquad u(0) 
 
 and the family $(u_\lambda)_{\lambda > 0}$ determines the law of $\tau$ under $\mathbb{P}_x$. The law itself has the spectral representation of [the spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md).
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. Identification: given a solution $u$ of the boundary-value problem, by interior localization, Itô's formula and optional stopping $e^{-\lambda (t \wedge \tau)} u(X_{t \wedge \tau})$ is a bounded martingale, so by bounded convergence $u(x) = \mathbb{E}_x[e^{-\lambda \tau}]$.
+2. Uniqueness: the difference $w$ of two solutions vanishes at $0$ and $1$ and satisfies $\frac{1}{2} x(1 - x) w'' = \lambda w$, so it has no positive interior maximum and no negative interior minimum.
+
 ## Depends on
 
 - [Martingale problem for the Wright–Fisher diffusion](../../fixation-and-absorption-in-the-wright-fisher-dif/is-wright-fisher-solution.md)
@@ -25,11 +32,11 @@ and the family $(u_\lambda)_{\lambda > 0}$ determines the law of $\tau$ under $\
 - [Martingale property for progressive integrands](../../../../../Probability/stochastic-calculus/it-integral/martingale-ito-integral-of-is-progressiv.md)
 - [Optional stopping theorem in continuous time](../../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md)
 - [Invariance of $[0,1]$ and absorption for degenerate one-dimensional SDEs](../../../../../Probability/stochastic-calculus/stochastic-differential-equations/invariance-of-0-1-and-absorption-for-degenerate.md)
 - [Uniqueness in law for the neutral Wright–Fisher martingale problem](../neutral-wright-fisher-martingale-problem/uniqueness-in-law-for-the-neutral-martingale-pro.md)
 - [The one-time law of the realization is the neutral kernel](../neutral-wright-fisher-martingale-problem/map-modified-state.md)
-- [The neutral Gegenbauer series identifies the Wright–Fisher kernel](identification-of-the-kimura-series-with-the-neu.md)
+- [Interior density and endpoint atoms of the neutral Wright–Fisher kernel](interior-density-and-endpoint-atoms-of-the-neutral-wright-fisher-kernel.md)
 - [Spatial and time integrals of the neutral spectral series](distribution-of-absorption-time-from-the-spectra.md)
 
 ## Sources

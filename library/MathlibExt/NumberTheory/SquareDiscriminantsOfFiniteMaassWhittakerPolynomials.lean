@@ -27,7 +27,7 @@ private noncomputable def P (a n : ℕ) : ℤ[X] :=
   ∑ i ∈ range (n + 1), monomial i (c a n i)
 
 private lemma cf (a n i : ℕ) : (P a n).coeff i = c a n i := by
-  simp only [P, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq', mem_range]
+  simp only [P, finsetSum_coeff, coeff_monomial_apply, sum_ite_eq, mem_range]
   split_ifs with h
   · rfl
   · simp [c, show ¬i ≤ n by omega]

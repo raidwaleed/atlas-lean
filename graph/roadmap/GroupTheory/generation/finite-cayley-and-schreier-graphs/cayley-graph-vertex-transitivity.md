@@ -8,16 +8,6 @@ Then every $L_g$ is a graph automorphism of $\mathrm{Cay}(G, S)$, the assignment
 
 Note that $S$ need not generate $G$ and may be empty (giving the edgeless graph on $G$, which is still vertex-transitive). Symmetry $S = S^{-1}$ ensures the adjacency relation is symmetric, and $1 \notin S$ ensures the graph is loopless.
 
-## Depends on
-
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
-- [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
-
-## Proof depends on
-
-- [Cayley digraph](../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
-- [Vertex-transitive graph](../../../GraphTheory/algebraic-graph-theory/part-02/is-vertex-transitive.md)
-
 ## Sources
 
 - C. Godsil and G. Royle, *Algebraic Graph Theory*, Graduate Texts in Mathematics 207, Springer (2001), Lemma 3.7.1, [DOI: 10.1007/978-1-4613-0163-9](https://doi.org/10.1007/978-1-4613-0163-9).

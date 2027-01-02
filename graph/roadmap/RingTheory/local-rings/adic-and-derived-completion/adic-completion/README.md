@@ -1,5 +1,8 @@
 # Adic completion
 
+Mathematics Subject Classification (MSC2020): 13B35.
+
+- [Adic completion of commutative rings and modules: core results](adic-completion-of-commutative-core-results.md)
 - [Artin–Rees and Krull intersection](artin-rees-and-krull-intersection/README.md)
 - [Fontaine's lemma on log(1 - β)](fontaine-s-lemma-on-log-1/README.md)
 - [Functoriality of adic completions](functoriality-of-adic-completions/README.md)
@@ -7,6 +10,7 @@
 - [Evaluating a power series in an adic completion](evaluating-a-power-series-in-an-adic-completion/README.md)
 - [Values of power series in an adic completion](values-of-power-series-in-an-adic-completion/README.md)
 - [Finite free modules over adically complete rings are complete](of-module-finite-free-span-nat-cast.md)
+- [Free quotients of restricted power series rings](free-quotients-of-restricted-power-series-rings.md)
 - [Ring Krull Dim adic Completion maximal Ideal eq](ring-krull-dim-adic-completion-maximal-i.md)
 - [Adic completion preserves Krull dimension at least two](two-le-ring-krull-dim-adic-completion-of.md)
 - [Finite modules over a complete Noetherian ring are complete](of-module-finite.md)

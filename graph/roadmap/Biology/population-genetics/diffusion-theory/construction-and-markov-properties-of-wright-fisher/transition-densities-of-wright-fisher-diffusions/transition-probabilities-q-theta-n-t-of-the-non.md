@@ -43,6 +43,35 @@ reduces to [the neutral Tavaré formula](../../../../coalescent-theory/ancestral
 for $1\le j\le i$. In that case a nonempty chain stops at one rather than
 zero; the positive-$\theta$ assertion about absorption at zero does not apply.
 
+## Proof sketch
+
+Construct the finite chain using independent holding times
+$E_k\sim\operatorname{Exp}(\lambda_k)$ for $1\le k\le i$, with zero absorbing. For $s>0$ its occupancy transform is
+
+$$\int_0^\infty e^{-st}p^\theta_{ij}(t)\,dt
+ =\frac{\prod_{r=j+1}^i\lambda_r}{\prod_{r=j}^i(s+\lambda_r)},\quad0\le j\le i,\quad s>0.$$
+
+The distinct rates satisfy
+$\lambda_r-\lambda_k=(r-k)(r+k+\theta-1)/2$. Partial fractions and inversion
+give the finite formulas, including the pole at zero for $j=0$. The neutral
+formula is a boundary comparison, not a proof of the positive-mutation case.
+
+For independent exponential holding times $E_k$ of rates $\lambda_k$, let $S_j=\sum_{k=j+1}^\infty E_k$ for $j\ge0$.
+The total mean $\sum_{k=1}^\infty1/\lambda_k$ is finite, so $S_0<\infty$
+almost surely and $S_j\downarrow0$. Put $B_t=j$ when
+$S_j\le t<S_{j-1}$ for $j\ge1$, and $B_t=0$ when $t\ge S_0$.
+The finite chains under this holding-time coupling converge at each fixed
+positive time to this process almost surely; equality with a jump time has
+probability zero.
+
+For fixed $j$ the finite-series factor $i_{[k]}/(i+\theta)_{(k)}$ is in
+$[0,1]$ for $k\le i$ and tends to one as $i\to\infty$; set it to zero for
+$k>i$. The other coefficients have at most $\exp(O(k\log(k+1)))$ growth,
+whereas $\rho_k(t)$ decays as $\exp(-tk^2/2+O(k))$. Dominated convergence
+therefore gives the entrance series. Nonnegativity and normalization come
+from the entrance process, not from an unjustified rearrangement of a
+double alternating series.
+
 ## Depends on
 
 - [Rate matrix](../../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)

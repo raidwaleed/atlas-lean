@@ -10,14 +10,14 @@ Use the [tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.m
 
 ## Definitions and scope
 
-Use [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md).
+Use [Super McDuff II$_1$ factors](../super-mcduff-properties/super-mcduff-factors.md).
 
 No separability or finiteness hypotheses beyond those in the question are assumed.
 
 ## Depends on
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
+- [Super McDuff II$_1$ factors](../super-mcduff-properties/super-mcduff-factors.md)
 
 ## Proof depends on
 
@@ -25,7 +25,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+Peterson’s Theorem 1.4 (p. 4) gives [countably many distinct super McDuff theories from finite free products](distinct-super-mcduff-theories-from-finite-free-products.md). In the sentence immediately before the theorem, Peterson presents it as answering Problem 18; the preceding paragraph says the construction can be made embeddable into an ultrapower of the hyperfinite factor, and the abstract records such embeddability for the full-factor family. The excerpt does not identify which property $(T)$ factor $M$ yields Connes-embeddable super McDuff witnesses, so the reported answer to the two-witness clause is recorded without supplying that choice. Separately, Theorem 1.5 and its introductory paragraph (p. 5) give [continuum many distinct super McDuff theories](continuum-many-distinct-super-mcduff-theories.md) without asserting Connes embeddability, leaving the continuum clause unresolved by the cited text.
 
 ## Sources
 

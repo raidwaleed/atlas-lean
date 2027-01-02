@@ -15,15 +15,6 @@ Here $\delta_{kp}$ is one for $k=p$ and zero otherwise. The second formula is th
 
 Write $k=2\pi j/L$ and $p=2\pi h/L$ with $j,h\in\mathbb Z^3$. In unit coordinates $\theta=x/L$, $d^3x=V\,d\theta$ for product Haar probability measure $d\theta$. The two factors $V^{-1/2}$ cancel $V$ and the integral becomes the inner product of the [unit-torus monomials](fourier-monomial-orthonormality.md) indexed by $j,h$. This is $\delta_{jh}=\delta_{kp}$. In particular the unnormalized diagonal integral is the volume of the box, not one.
 
-## Depends on
-
-- [Periodic box data for a massive scalar mode](box-mode-data.md)
-
-## Proof depends on
-
-- [Periodic box data for a massive scalar mode](box-mode-data.md)
-- [Fourier monomials are orthonormal on the unit torus](fourier-monomial-orthonormality.md)
-
 ## Sources
 
 - Michael Dine, [*Free Scalar Fields*, §1, the box integral between Eqs. (6) and (7)](https://scipp-legacy.pbsci.ucsc.edu/~dine/ph217/217_free_scalar.pdf), gives the Kronecker factors with volume $V$; Eq. (3) uses the spatial normalization $1/\sqrt V$.

@@ -76,15 +76,7 @@ def cornerWeight (k : ℕ) : ℤ := (if k = 1 then 1 else 0) - (if k = 3 then 1 
 /-- A lattice point has an incident cell iff it is a vertex of `S`. -/
 theorem cornerCount_pos_iff_mem (S : Finset (ℤ × ℤ)) (v : ℤ × ℤ) :
     0 < cornerCount S v ↔ v ∈ cellVerts S := by
-  unfold cornerCount cellVerts
-  rw [Finset.card_pos]
-  constructor
-  · rintro ⟨c, hc⟩
-    rw [Finset.mem_filter] at hc
-    exact Finset.mem_biUnion.mpr ⟨c, hc.1, hc.2⟩
-  · intro hv
-    obtain ⟨c, hcS, hvc⟩ := Finset.mem_biUnion.mp hv
-    exact ⟨c, Finset.mem_filter.mpr ⟨hcS, hvc⟩⟩
+  rw [cornerCount, cellVerts, Finset.card_pos, Finset.filter_nonempty_iff, Finset.mem_biUnion]
 
 theorem cornerWeight_zero : cornerWeight 0 = 0 := by unfold cornerWeight; decide
 
@@ -102,26 +94,15 @@ theorem cornerDiff_insert (S : Finset (ℤ × ℤ)) (c : ℤ × ℤ) (hc : c ∉
   have hsub : cornerDiff S
       = ∑ v ∈ cornersOf c ∪ cellVerts S, cornerWeight (cornerCount S v) := by
     rw [cornerDiff_eq_sum]
-    apply Finset.sum_subset Finset.subset_union_right
-    intro v _ hvnot
-    have hz : cornerCount S v = 0 := by
-      by_contra h
-      exact hvnot ((cornerCount_pos_iff_mem S v).mp (Nat.pos_of_ne_zero h))
-    rw [hz, cornerWeight_zero]
-  have hexpand :
-      ∑ v ∈ cornersOf c ∪ cellVerts S,
-          (if v ∈ cornersOf c then
-            cornerWeight (cornerCount S v + 1) - cornerWeight (cornerCount S v) else 0)
-        = ∑ v ∈ cornersOf c,
-          (cornerWeight (cornerCount S v + 1) - cornerWeight (cornerCount S v)) := by
-    rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr Finset.subset_union_left]
+    refine Finset.sum_subset Finset.subset_union_right fun v _ hv => ?_
+    rw [Nat.eq_zero_of_not_pos (mt (cornerCount_pos_iff_mem S v).mp hv), cornerWeight_zero]
+  have hexpand := Finset.sum_ite_mem (cornersOf c ∪ cellVerts S) (cornersOf c)
+    fun v => cornerWeight (cornerCount S v + 1) - cornerWeight (cornerCount S v)
+  rw [Finset.union_inter_cancel_left] at hexpand
   rw [cornerDiff_eq_sum, cellVerts_insert, hsub, ← hexpand, ← Finset.sum_add_distrib]
-  apply Finset.sum_congr rfl
-  intro v _
+  refine Finset.sum_congr rfl fun v _ => ?_
   rw [cornerCount_insert S c hc v]
-  by_cases h : v ∈ cornersOf c
-  · simp only [ite_eq_left h]; ring
-  · simp only [ite_eq_right h, add_zero]
+  split_ifs <;> simp
 
 theorem cornerCount_singleton_eq_one (c v : ℤ × ℤ) (hv : v ∈ cornersOf c) :
     cornerCount ({c} : Finset (ℤ × ℤ)) v = 1 := by
@@ -138,20 +119,9 @@ theorem cellVerts_singleton (c : ℤ × ℤ) : cellVerts ({c} : Finset (ℤ × �
 
 /-- A single cell has corner defect `4`. -/
 theorem cornerDiff_singleton (c : ℤ × ℤ) : cornerDiff ({c} : Finset (ℤ × ℤ)) = 4 := by
-  unfold cornerDiff
-  rw [cellVerts_singleton]
-  have hconv : (cornersOf c).filter (fun v => cornerCount ({c} : Finset (ℤ × ℤ)) v = 1)
-      = cornersOf c := by
-    apply Finset.filter_true_of_mem
-    intro v hv
-    exact cornerCount_singleton_eq_one c v hv
-  have hrefl : (cornersOf c).filter (fun v => cornerCount ({c} : Finset (ℤ × ℤ)) v = 3)
-      = ∅ := by
-    rw [Finset.filter_eq_empty_iff]
-    intro v hv
-    rw [cornerCount_singleton_eq_one c v hv]
-    decide
-  rw [hconv, hrefl, cornersOf_card, Finset.card_empty]
+  rw [cornerDiff, cellVerts_singleton, Finset.filter_true_of_mem (cornerCount_singleton_eq_one c),
+    Finset.filter_false_of_mem fun v hv => by rw [cornerCount_singleton_eq_one c v hv]; decide,
+    cornersOf_card, Finset.card_empty]
   decide
 
 /-- The corner count at `v` counts the cells of `S` among the four cells around `v`. -/
@@ -198,10 +168,7 @@ theorem eulerChar_singleton (c : ℤ × ℤ) : eulerChar ({c} : Finset (ℤ × �
 
 private theorem card_union_sub (A B : Finset (ℤ × ℤ)) :
     ((A ∪ B).card : ℤ) - B.card = ((A \ B).card : ℤ) := by
-  have hEq : A ∪ B = B ∪ (A \ B) := by
-    rw [Finset.union_sdiff_self_eq_union, Finset.union_comm]
-  rw [hEq, Finset.card_union_of_disjoint (Finset.sdiff_disjoint).symm]
-  push_cast; ring
+  rw [← Finset.card_sdiff_add_card, Nat.cast_add, add_sub_cancel_right]
 
 theorem eulerChar_insert_vertexDelta (S : Finset (ℤ × ℤ)) (c : ℤ × ℤ) :
     ((cellVerts (insert c S)).card : ℤ) - (cellVerts S).card

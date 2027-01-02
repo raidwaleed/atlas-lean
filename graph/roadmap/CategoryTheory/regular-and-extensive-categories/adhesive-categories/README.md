@@ -9,3 +9,4 @@ The cube tests whether gluing along a subobject is compatible with changing the 
 ## Statements
 
 - [Adhesive categories: definition](statement.md) (`CategoryTheory.Adhesive`)
+- [Unions of two subobjects in an adhesive category](unions-of-two-subobjects.md)

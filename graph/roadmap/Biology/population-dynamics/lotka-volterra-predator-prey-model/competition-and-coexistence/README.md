@@ -2,6 +2,7 @@
 
 - [Consumer growth through shared limiting factors](limiting-factors-and-consumer-growth.md)
 - [Generic competitive exclusion at fixed densities](competitive-exclusion-at-fixed-densities.md)
+- [A consumer that returns to its density has mean per capita growth rate zero](mean-growth-rate-of-a-returning-consumer.md)
 - [Competitive exclusion on periodic orbits with affine growth](competitive-exclusion-on-periodic-orbits.md)
 - [Oscillating coexistence of two consumers on one biotic resource](oscillating-coexistence-on-one-resource.md)
 - [Global outcomes of two-species Lotka–Volterra competition](two-species-lotka-volterra-competition-complete-global-outcome-classif.md)

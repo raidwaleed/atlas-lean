@@ -212,7 +212,7 @@ private theorem lift_middle
         w = (show S.X₂.X i ⟶ S.X₁.X i from (s i).r) ≫ S.f.f i ≫ w + S.g.f i ≫ (s i).s ≫ w := by
       rw [← assoc, ← assoc, ← add_comp, hi, id_comp]
     exact (aux _).trans (by rw [hf', hs']; exact (aux _).symm)
-  exact ⟨CochainComplex.ofHom b hb,
+  exact ⟨CochainComplex.ofHom b (by simpa [eq_comm] using hb),
     by ext i : 1; exact hf i, by ext i : 1; exact hg i⟩
 
 include hS hT in

@@ -51,21 +51,21 @@ open scoped TensorProduct
 
 namespace EtaleLocNormalAux
 
-private theorem isIntegral_of_isIdempotentElem {T B : Type*} [CommRing T] [CommRing B]
+private theorem isIntegral_of_isIdempotentElem {T B : Type*} [CommRing T] [Ring B]
     [Algebra T B] {e : B} (he : IsIdempotentElem e) : IsIntegral T e := by
   refine ⟨Polynomial.X * (Polynomial.X - Polynomial.C 1),
     Polynomial.monic_X.mul (Polynomial.monic_X_sub_C 1), ?_⟩
-  rw [Polynomial.eval₂_mul, Polynomial.eval₂_sub, Polynomial.eval₂_X, Polynomial.eval₂_C,
-    map_one, mul_sub, mul_one, he.eq, sub_self]
+  rw [mul_comm, Polynomial.eval₂_mul_X, Polynomial.eval₂_sub, Polynomial.eval₂_X,
+    Polynomial.eval₂_C, map_one, sub_mul, one_mul, he.eq, sub_self]
 
 private theorem tensorMap_integralClosure_mem_bot (R K : Type u) [CommRing R]
-    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [CommRing K] [Algebra R K] [IsIntegrallyClosedIn R K]
     (S : Type u) [CommRing S] [Algebra R S] (y : S ⊗[R] (integralClosure R K)) :
     (Algebra.TensorProduct.map (AlgHom.id S S) (integralClosure R K).val) y
       ∈ (⊥ : Subalgebra S (S ⊗[R] K)) := by
   refine TensorProduct.inductionOn y ?_ ?_
   · intro s k
-    obtain ⟨r, hr⟩ := IsIntegrallyClosed.isIntegral_iff.mp
+    obtain ⟨r, hr⟩ := IsIntegrallyClosedIn.isIntegral_iff.mp
       ((mem_integralClosure_iff R K).mp k.2)
     rw [Algebra.TensorProduct.map_tmul, Algebra.mem_bot]
     refine ⟨r • s, ?_⟩
@@ -81,7 +81,7 @@ private theorem tensorMap_integralClosure_mem_bot (R K : Type u) [CommRing R]
     exact add_mem ha hb
 
 private theorem smooth_integrallyClosed_in_genericFibre (R K : Type u) [CommRing R]
-    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [CommRing K] [Algebra R K] [IsIntegrallyClosedIn R K]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S] :
     integralClosure S (S ⊗[R] K) = ⊥ := by
   refine le_antisymm ?_ bot_le
@@ -95,7 +95,7 @@ private theorem smooth_integrallyClosed_in_genericFibre (R K : Type u) [CommRing
   exact tensorMap_integralClosure_mem_bot R K S y
 
 private theorem exists_algebraMap_eq_of_isIntegral_genericFibre (R K : Type u) [CommRing R]
-    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [CommRing K] [Algebra R K] [IsIntegrallyClosedIn R K]
     (S : Type u) [CommRing S] [Algebra R S] [Algebra.Smooth R S]
     {x : S ⊗[R] K} (hx : IsIntegral S x) : ∃ s : S, algebraMap S (S ⊗[R] K) s = x := by
   have hmem : x ∈ integralClosure S (S ⊗[R] K) :=

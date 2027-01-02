@@ -605,6 +605,7 @@ private theorem pad {M V U W Q : Type} [Finite V] [Finite U] [Finite W] [Finite 
       · exact False.elim h
       · exact h
     refine ⟨d.symm.trans e, fun q u v h => he _ _ ((hd _ _).mp ?_)⟩
+    change copies H (d (d.symm (q, u))) (d (d.symm (q, v)))
     rw [d.apply_symm_apply, d.apply_symm_apply]
     exact ⟨rfl, h⟩
 

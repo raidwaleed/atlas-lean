@@ -18,6 +18,9 @@ public import Domains.Biology.Phylogenetics.TreeShrink
   $1, 2, 3, 4$ sets, $10$ in all.
 * Every optimal removing set of one leaf of a singly paired set is a reasonable removal, and for a
   diameter pair $(a, b)$ some optimal removing set of two leaves contains $a$ or $b$.
+* The combined statement applies to the three leaves on a line: every optimal removing set of two
+  leaves is reasonable, there are three reasonable sets of two leaves, and one of them is optimal
+  and contains one of the end leaves `0` and `2`.
 -/
 
 @[expose] public section
@@ -108,5 +111,20 @@ example {L : Type*} [DecidableEq L] {δ : L → L → ℝ} (hδ : IsTreeMetric �
     (hA : 3 ≤ #A) {a b : L} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) (habd : δ a b = diam δ A) :
     ∃ R ∈ removingSpace δ 2 A, (a ∈ R ∨ b ∈ R) ∧ IsOptimalRemoval δ A 2 R :=
   exists_mem_removingSpace_of_diam hδ (by norm_num) (by omega) ha hb hab habd
+
+-- Three consequences of the combined statement for the three leaves on a line, with `k = 2` and the
+-- diameter pair of the end leaves.
+example :
+    (∀ R, IsOptimalRemoval (fun i j : Fin 3 => (lineDist i j : ℝ)) univ 2 R →
+      R ∈ removingSpace (fun i j : Fin 3 => (lineDist i j : ℝ)) 2 univ) ∧
+      #(removingSpace (fun i j : Fin 3 => (lineDist i j : ℝ)) 2 univ) = 3 ∧
+      ∃ R ∈ removingSpace (fun i j : Fin 3 => (lineDist i j : ℝ)) 2 univ,
+        (0 ∈ R ∨ 2 ∈ R) ∧ IsOptimalRemoval (fun i j : Fin 3 => (lineDist i j : ℝ)) univ 2 R := by
+  obtain ⟨-, h2, h3, h4⟩ :=
+    removingSpace_persistence_optimality_card_ties isTreeMetric_lineDist univ
+  refine ⟨h2 isSinglyPaired_line 2 (by simp) (by simp), (h3 isSinglyPaired_line 2 (by simp)).1,
+    h4 2 (by simp) (by simp) 0 (mem_univ _) 2 (mem_univ _) (by decide) ?_⟩
+  rw [diam_line, Nat.cast_inj]
+  decide
 
 end DomainsTest.Biology.Phylogenetics.TreeShrink

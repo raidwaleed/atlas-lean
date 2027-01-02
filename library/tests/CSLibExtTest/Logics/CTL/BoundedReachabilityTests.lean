@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Logics.CTL.BoundedReachability
+import Mathlib.Data.Set.Finite.Basic
 
 /-! # Regressions for the diameter completeness threshold -/
 

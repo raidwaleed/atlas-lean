@@ -20,17 +20,13 @@ is a [relatively injective strong resolution](relatively-injective-banach-g-modu
 
 ## Proof depends on
 
-- [Is Admissible iff exists left Inverse](is-admissible-iff-exists-left-inverse.md), for the left inverse of an injective admissible morphism
-- [Existence of Haar measure](../../../MeasureTheory/haar-measure/existence-and-uniqueness-of-haar-measure/is-haar-measure-haar-measure.md)
-- [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md), for left invariance and positivity on open sets
-- [Urysohn's lemma](../../../Topology/general-topology/urysohn-lemma.md), for a nonzero compactly supported continuous function
-- [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
-- [Generalized tube lemma](../../../Topology/compactness/generalized-tube-lemma.md), for the continuity of the averaged cochains
-- [Passing a continuous linear map through a Bochner integral](../../../MeasureTheory/integration/bochner-integration-and-integrability/continuous-linear-maps-commute-with-integration/passing-a-continuous-linear-map-through-a-bochne.md), for moving the action of $G$ under the integral
+- [Exactness of the standard complex of continuous bounded cochains](exactness-of-the-standard-complex.md), for 1
+- [The module of continuous bounded cochains is relatively injective](continuous-bounded-cochains-are-relatively-injective.md), for 2
+- [The continuous vectors of the standard complex form an admissible resolution](averaged-contracting-homotopy-on-continuous-vectors.md), for 3
 
 ## Expansion
 
-First compare the statement with the cited works, in particular their hypotheses on $G$. A good expansion gives the three items a page each; the third uses a contracting homotopy obtained by averaging against a compactly supported probability density for Haar measure.
+The three items have a page each, listed above; the third one uses a contracting homotopy obtained by averaging against a compactly supported probability density for Haar measure. It remains to compare the statement with the cited work, in particular its hypotheses on $G$.
 
 ## Sources
 

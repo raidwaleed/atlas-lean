@@ -8,6 +8,14 @@ in the sense of [infinitary rational relations](infinitary-rational-relations-an
 Equivalently, non-emptiness of the intersection of two infinitary rational relations is $\Sigma^1_1$-complete. The source also
 recalls that universality, equivalence and inclusion of infinitary rational relations are $\Pi^1_2$-complete.
 
+## Proof sketch
+
+Non-emptiness of $R(\mathcal{T}_z) \cap R(\mathcal{T}_{z'})$ is $\Sigma^1_1$, since a Büchi Turing machine accepting the
+intersection can be computed from $z, z'$. For hardness, given an instance $((x_i), (y_i), \mathcal{A})$ of the infinite PCP in
+a regular ω-language, build transducers effectively and injectively from the instance relating each index sequence $i_1 i_2 \cdots \in L(\mathcal{A})$ to
+$x_{i_1} x_{i_2} \cdots$ and to $y_{i_1} y_{i_2} \cdots$ respectively; their relations intersect exactly when the instance has
+a solution.
+
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)

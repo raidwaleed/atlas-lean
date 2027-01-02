@@ -44,181 +44,82 @@ the integer hypotheses give `d = 1` and `m = 2 * a`, and a sharper rational comp
 
 namespace MetaMathlibExt
 
-private theorem rpow_nat_div {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : n ≠ 0) (p : ℕ) :
-    (x ^ n) ^ ((p : ℝ) / n) = x ^ p := by
-  rw [← Real.rpow_natCast_mul hx, mul_div_cancel₀ (p : ℝ) (Nat.cast_ne_zero.mpr hn),
-    Real.rpow_natCast]
-
 private theorem second_order_lower {r u : ℝ} (hr : 0 ≤ r) (hr₁ : r ≤ 1) (hu : 0 ≤ u) :
     1 + r * u - r * (1 - r) * u ^ 2 / 2 ≤ (1 + u) ^ r := by
-  have monotone (f f' : ℝ → ℝ) (h : ∀ x ≥ 0, HasDerivAt f (f' x) x)
-      (hn : ∀ x ≥ 0, 0 ≤ f' x) : MonotoneOn f (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici _)
-      (fun x hx ↦ (h x hx).continuousAt.continuousWithinAt) ?_ ?_
-    · rw [interior_Ici]
-      exact fun x hx ↦ (h x hx.le).differentiableAt.differentiableWithinAt
-    · intro x hx
-      rw [interior_Ici, Set.mem_Ioi] at hx
-      rw [(h x hx.le).deriv]
-      exact hn x hx.le
-  have hpow (q x : ℝ) (hx : 0 ≤ x) :
-      HasDerivAt (fun t : ℝ ↦ (1 + t) ^ q) (q * (1 + x) ^ (q - 1)) x := by
-    have hx' : 1 + x ≠ 0 := by positivity
-    simpa only [id, one_mul] using
-      ((hasDerivAt_id x).const_add 1).rpow_const (p := q) (Or.inl hx')
-  let D (x : ℝ) := (1 + x) ^ (r - 1) - 1 + (1 - r) * x
-  have hD : MonotoneOn D (Set.Ici 0) := by
-    refine monotone D (fun x ↦ (r - 1) * (1 + x) ^ (r - 1 - 1) + (1 - r)) ?_ ?_
-    · intro x hx
-      exact ((hpow (r - 1) x hx).sub_const 1).add (hasDerivAt_const_mul (1 - r))
-    · intro x hx
-      have hq := Real.rpow_le_one_of_one_le_of_nonpos (show 1 ≤ 1 + x by linarith)
-        (show r - 1 - 1 ≤ 0 by linarith)
-      nlinarith only [mul_nonneg (sub_nonneg.mpr hr₁) (sub_nonneg.mpr hq)]
-  have hD₀ (x : ℝ) (hx : 0 ≤ x) : 0 ≤ D x := by
-    simpa [D] using hD (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hx) hx
   let E (x : ℝ) := (1 + x) ^ r - (1 + r * x - r * (1 - r) * x ^ 2 / 2)
-  have hE : MonotoneOn E (Set.Ici 0) := by
-    refine monotone E (fun x ↦ r * D x) ?_ ?_
-    · intro x hx
-      apply ((hpow r x hx).sub (((hasDerivAt_const_mul r).const_add 1).sub
+  have hE (x : ℝ) (hx : 0 ≤ x) :
+      HasDerivAt E (r * ((1 + x) ^ (r - 1) - 1 + (1 - r) * x)) x := by
+    apply ((((hasDerivAt_id x).const_add 1).rpow_const (p := r)
+      (Or.inl (show 1 + x ≠ 0 by positivity))).sub
+      (((hasDerivAt_const_mul r).const_add 1).sub
         ((((hasDerivAt_id x).pow 2).const_mul (r * (1 - r))).div_const 2))).congr_deriv
-      simp only [D, id, Nat.cast_ofNat, mul_one]
-      ring
-    · intro x hx
-      exact mul_nonneg hr (hD₀ x hx)
-  exact sub_nonneg.mp (by simpa [E] using hE (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hu) hu)
+    simp only [id, Nat.cast_ofNat, mul_one]
+    ring
+  have hmono : MonotoneOn E (Set.Ici 0) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Ici _)
+      (fun x hx ↦ (hE x hx).continuousAt.continuousWithinAt) ?_ ?_ <;> rw [interior_Ici]
+    · exact fun x hx ↦ (hE x (le_of_lt hx)).differentiableAt.differentiableWithinAt
+    · intro x (hx : 0 < x)
+      rw [(hE x hx.le).deriv, Real.rpow_def_of_pos (by positivity)]
+      refine mul_nonneg hr ?_
+      nlinarith only [Real.add_one_le_exp (Real.log (1 + x) * (r - 1)), hr₁,
+        Real.log_le_sub_one_of_pos (show 0 < 1 + x by positivity)]
+  exact sub_nonneg.mp (by simpa [E] using hmono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hu) hu)
 
-private theorem cubic_pos_of_le {u t x y : ℝ} (hu : 0 < u) (ht : 0 < t)
-    (ht₁ : t ≤ 1) (hy : 0 < y) (hyx : y ≤ x)
-    (hNy : 0 < (1 + u) * (y ^ 3 + (1 - t) * y ^ 2) -
-      (1 + (u + 2 * t)) * y - (1 + (u + t))) :
-    0 < (1 + u) * (x ^ 3 + (1 - t) * x ^ 2) -
-      (1 + (u + 2 * t)) * x - (1 + (u + t)) := by
-  let N (z : ℝ) := (1 + u) * (z ^ 3 + (1 - t) * z ^ 2) -
-    (1 + (u + 2 * t)) * z - (1 + (u + t))
-  have hx : 0 < x := hy.trans_le hyx
-  have hratio (z : ℝ) (hz : 0 < z) : N z / z =
-      (1 + u) * (z ^ 2 + (1 - t) * z) - (1 + (u + 2 * t)) -
-      (1 + (u + t)) / z := by
-    dsimp only [N]
-    field_simp [hz.ne']
-  have hmono : N y / y ≤ N x / x := by
-    rw [hratio y hy, hratio x hx]
-    have ht₀ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁
-    gcongr
-  exact (div_pos_iff_of_pos_right hx).mp ((div_pos hNy hy).trans_le hmono)
-
-private theorem cubic_pos_weak {u t x : ℝ} (hu : 0 < u) (ht : 0 < t) (ht₁ : t ≤ 1)
-    (hcut : u + 2 * t ≤ 2) (hx : (2 + (u + 2 * t)) / (2 + u) < x) :
-    0 < (1 + u) * (x ^ 3 + (1 - t) * x ^ 2) -
-      (1 + (u + 2 * t)) * x - (1 + (u + t)) := by
-  let v := u + 2 * t
-  let y := (2 + v) / (2 + u)
-  let N (z : ℝ) := (1 + u) * (z ^ 3 + (1 - t) * z ^ 2) -
-    (1 + v) * z - (1 + (u + t))
-  have hv : 0 < v := by dsimp only [v]; positivity
-  have hden : 0 < 2 + u := by positivity
-  have hy : 0 < y := div_pos (by positivity) hden
-  have hNy : 0 < N y := by
-    have hid : N y * (2 + u) ^ 3 =
-        u * t * ((2 + u) * (4 - v ^ 2) + 4 * t ^ 2) := by
-      dsimp only [N, y, v]
-      field_simp [hden.ne']
-      ring
-    have hgap : 0 ≤ 4 - v ^ 2 := by nlinarith
-    have hpos : 0 < N y * (2 + u) ^ 3 := by rw [hid]; positivity
-    exact pos_of_mul_pos_left hpos (by positivity)
-  exact cubic_pos_of_le hu ht ht₁ hy hx.le hNy
+/-- The cubic $(1 + u)(x^3 + (1 - t)x^2) - (1 + u + 2t)x - (1 + u + t)$ is positive when
+$0 < u$, $0 < t \le 1$, $0 < n$, $0 < q$, $n / q < x$, and its homogenization in $(n, q)$ is
+positive, that is, its value at $n / q$ multiplied by $q^3$. -/
+private theorem cubic_pos_of_lt {u t n q x : ℝ} (hu : 0 < u) (ht : 0 < t) (ht₁ : t ≤ 1)
+    (hn : 0 < n) (hq : 0 < q) (hx : n / q < x)
+    (hN : 0 < (1 + u) * (n ^ 3 + (1 - t) * n ^ 2 * q) -
+      (1 + (u + 2 * t)) * n * q ^ 2 - (1 + (u + t)) * q ^ 3) :
+    0 < (1 + u) * (x ^ 3 + (1 - t) * x ^ 2) - (1 + (u + 2 * t)) * x - (1 + (u + t)) := by
+  have hx₀ : 0 < x := (div_pos hn hq).trans hx
+  have ht₀ : 0 ≤ 1 - t := sub_nonneg.mpr ht₁
+  have hgap : 0 < x * q - n := sub_pos.mpr ((div_lt_iff₀ hq).mp hx)
+  refine pos_of_mul_pos_left (b := n * q ^ 3) ?_ (by positivity)
+  have h : 0 < (x * q - n) * ((1 + u) * (x * q * n * (x * q + n) + (1 - t) * (x * q) * n * q) +
+      (1 + (u + t)) * q ^ 3) := by positivity
+  linear_combination h + (x * q) * hN
 
 private theorem cutoff_or_even {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
     (hbase : (m - 1) * d ^ 2 < 2 * a) :
     (m + 1) * d ≤ 2 * a ∨ (d = 1 ∧ m = 2 * a) := by
-  by_cases hd₁ : d = 1
-  · norm_num [hd₁] at hbase ⊢
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hm
+  obtain _ | _ | e := d
+  · omega
+  · norm_num at hbase ⊢
     omega
-  have hd₂ : 2 ≤ d := by omega
-  left
-  by_cases hm₂ : m = 2
-  · subst m
-    norm_num at hbase ⊢
-    by_cases hd₃ : d = 2
-    · subst d
-      norm_num at hbase ⊢
-      omega
-    have hd₃' : 3 ≤ d := by omega
-    have hdsq : 3 * d ≤ d ^ 2 := by simpa [pow_two] using Nat.mul_le_mul_right d hd₃'
+  rw [show k + 2 - 1 = k + 1 by omega] at hbase
+  obtain h | h := Nat.eq_zero_or_pos (k + e)
+  · obtain ⟨rfl, rfl⟩ := Nat.add_eq_zero_iff.mp h
     omega
-  have hm₃ : 3 ≤ m := by omega
-  have hc₀ := Nat.mul_le_mul_left (m - 1) hd₂
-  have hc : m + 1 ≤ (m - 1) * d := by omega
-  have hc' := Nat.mul_le_mul_right d hc
-  nlinarith
+  · exact .inl (by nlinarith [Nat.zero_le (k * e), Nat.zero_le (k * e * e)])
 
-private theorem cubic_pos_even {a : ℕ} (ha : 1 ≤ a) {x : ℝ} (hx : 0 < x)
-    (hpow : (3 : ℝ) < x ^ (2 * a)) :
-    0 < (3 - 1 / (a : ℝ)) * (x ^ 3 + (1 - 1 / (a : ℝ)) * x ^ 2) -
-      (3 + 1 / (a : ℝ)) * x - 3 := by
-  by_cases ha₁ : a = 1
-  · subst a
-    norm_num at hpow ⊢
-    have hx₁ : (3 / 2 : ℝ) < x := by nlinarith
-    nlinarith [mul_lt_mul_of_pos_left hpow hx]
-  have ha₂ : 2 ≤ a := by omega
-  have ha' : (2 : ℝ) ≤ a := by exact_mod_cast ha₂
-  have ha₀ : (0 : ℝ) < a := by positivity
+/-- If $a \ge 1$ is a natural number, $x > 0$ is real and $3 < x^{2a}$, then
+$(15 + 4 / a) / (15 - 4 / a) < x$. -/
+private theorem ratio_lt_of_three_lt_pow {a : ℕ} (ha : 1 ≤ a) {x : ℝ} (hx : 0 < x)
+    (hpow : (3 : ℝ) < x ^ (2 * a)) : (15 + 4 * (1 / (a : ℝ))) / (15 - 4 * (1 / (a : ℝ))) < x := by
   have hhalf : (19 / 11 : ℝ) < x ^ a := by
     rw [mul_comm 2 a, pow_mul] at hpow
-    have hp : 0 < x ^ a := by positivity
-    nlinarith
-  have ht : (0 : ℝ) < 8 / (11 * (a : ℝ)) := by positivity
-  have hrat := one_add_mul_rpow_inv_gt ha₂ ht
-  have hbase : (1 : ℝ) + a * (8 / (11 * (a : ℝ))) = 19 / 11 := by field_simp; ring
-  rw [hbase] at hrat
-  have hroot : (19 / 11 : ℝ) ^ (1 / (a : ℝ)) < x := by
-    simpa only [one_div, Real.pow_rpow_inv_natCast hx.le (by omega : a ≠ 0)] using
-      Real.rpow_lt_rpow (by norm_num : (0 : ℝ) ≤ 19 / 11) hhalf
-        (by positivity : (0 : ℝ) < 1 / (a : ℝ))
-  let y : ℝ := (15 * a + 4) / (15 * a - 4)
-  have hd : (0 : ℝ) < 15 * a - 4 := by linarith
-  have heq : (2 + ((a : ℝ) + 1) * (8 / (11 * (a : ℝ)))) /
-      (2 + ((a : ℝ) - 1) * (8 / (11 * (a : ℝ)))) = y := by
-    dsimp only [y]
-    field_simp [ha₀.ne', hd.ne']
-    ring_nf
-    field_simp [show (-8 + (a : ℝ) * 30) ≠ 0 by linarith,
-      show (-4 + (a : ℝ) * 15) ≠ 0 by linarith]
-    ring
-  rw [heq] at hrat
-  have hyx : y < x := hrat.trans hroot
-  have hy : 0 < y := by dsimp only [y]; positivity
-  let N (z : ℝ) := (3 - 1 / (a : ℝ)) * (z ^ 3 + (1 - 1 / (a : ℝ)) * z ^ 2) -
-    (3 + 1 / (a : ℝ)) * z - 3
-  have hNy : 0 < N y := by
-    have hid : N y * ((a : ℝ) ^ 2 * (15 * a - 4) ^ 3) =
-        1350 * ((a : ℝ) - 1) ^ 4 + 3375 * ((a : ℝ) - 1) ^ 3 +
-        3405 * ((a : ℝ) - 1) ^ 2 + 1973 * ((a : ℝ) - 1) + 529 := by
-      dsimp only [N, y]
-      have hd₃ : (-64 + (a : ℝ) * 720 - (a : ℝ) ^ 2 * 2700 +
-          (a : ℝ) ^ 3 * 3375) ≠ 0 := by
-        have h : (15 * (a : ℝ) - 4) ^ 3 ≠ 0 := pow_ne_zero 3 hd.ne'
-        convert h using 1; ring
-      field_simp [ha₀.ne', hd.ne']
-      ring_nf
-      field_simp [hd₃]
+    nlinarith only [hpow, pow_pos hx a]
+  obtain rfl | ha₂ := ha.eq_or_lt
+  · norm_num at hhalf ⊢
+    exact hhalf
+  have ha' : (2 : ℝ) ≤ a := by exact_mod_cast ha₂
+  calc
+    _ = (2 + ((a : ℝ) + 1) * (8 / (11 * a))) / (2 + ((a : ℝ) - 1) * (8 / (11 * a))) := by
+      have h₀ : 1 / (a : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le two_pos ha'
+      have h₁ : 0 < (15 : ℝ) - 4 * (1 / a) := by linarith
+      have h₂ : 0 < (a : ℝ) - 1 := by linarith
+      rw [div_eq_div_iff h₁.ne' (by positivity)]
+      field_simp
       ring
-    have hpos : 0 < N y * ((a : ℝ) ^ 2 * (15 * a - 4) ^ 3) := by
-      rw [hid]
-      have : 0 ≤ (a : ℝ) - 1 := by linarith
-      positivity
-    exact pos_of_mul_pos_left hpos (by positivity)
-  have hu : (0 : ℝ) < 2 - 1 / (a : ℝ) := by
-    have : 1 / (a : ℝ) ≤ 1 := (div_le_one ha₀).2 (by linarith)
-    linarith
-  have ht₁ : 1 / (a : ℝ) ≤ 1 := (div_le_one ha₀).2 (by linarith)
-  have h := cubic_pos_of_le hu (by positivity : (0 : ℝ) < 1 / (a : ℝ)) ht₁ hy hyx.le
-    (by dsimp only [N] at hNy; convert hNy using 1; ring)
-  convert h using 1; ring
+    _ < (1 + a * (8 / (11 * (a : ℝ)))) ^ (1 / (a : ℝ)) :=
+      one_add_mul_rpow_inv_gt ha₂ (by positivity)
+    _ = (19 / 11) ^ (1 / (a : ℝ)) := by congr 1; field_simp; norm_num
+    _ < (x ^ a) ^ (1 / (a : ℝ)) := Real.rpow_lt_rpow (by norm_num) hhalf (by positivity)
+    _ = x := by rw [one_div, Real.pow_rpow_inv_natCast hx.le (by omega)]
 
 public theorem arithProgPoly_lam_pow_bounds {m a d : ℕ} (hm : 2 ≤ m) (hd : 0 < d)
     (hda : d ≤ a) (hcase : (m + 1) * d ≤ 2 * a ∨ (d = 1 ∧ m = 2 * a))
@@ -242,77 +143,64 @@ public theorem arithProgPoly_lam_pow_bounds {m a d : ℕ} (hm : 2 ≤ m) (hd : 0
     nlinarith only [arithProgPoly_lam_pow_gt hm hd hda lam hlam hG,
       congrArg ((m : ℝ) * ·) hat]
   have hfrac (k : ℕ) (hk : 0 < k) : (1 + (m : ℝ) * t) ^ ((k : ℝ) / m) < lam ^ k := by
-    have hk' : (0 : ℝ) < k := by exact_mod_cast hk
-    rw [← rpow_nat_div hlam.le (by omega : m ≠ 0) k]
-    exact Real.rpow_lt_rpow (by positivity) hroot (by positivity)
-  constructor
-  · exact hfrac p hp1
-  · let n := m - 1
-    have hn : 0 < n := by dsimp only [n]; omega
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    have hcast : (n : ℝ) = (m : ℝ) - 1 := by
-      simpa only [Nat.cast_one] using Nat.cast_sub (R := ℝ) (show 1 ≤ m by omega)
-    let u := (n : ℝ) * t
-    have hu : 0 < u := mul_pos hn' ht
-    have hv : u + 2 * t = ((m : ℝ) + 1) * t := by dsimp only [u]; rw [hcast]; ring
-    have hw : u + t = (m : ℝ) * t := by dsimp only [u]; rw [hcast]; ring
-    have hN : 0 < (1 + u) * (lam ^ 3 + (1 - t) * lam ^ 2) -
-        (1 + (u + 2 * t)) * lam - (1 + (u + t)) := by
-      rcases hcase with hcut | ⟨hd₁, hma⟩
-      · have hcut' : u + 2 * t ≤ 2 := by
-          rw [hv]
-          dsimp only [t]
-          rw [← mul_div_assoc, div_le_iff₀ ha']
-          exact_mod_cast hcut
-        have hrat : (2 + (u + 2 * t)) / (2 + u) < lam := by
-          rw [hv]
-          dsimp only [u]
-          rw [hcast]
-          exact (one_add_mul_rpow_inv_gt hm ht).trans (by simpa using hfrac 1 (by decide))
-        exact cubic_pos_weak hu ht ht₁ hcut' hrat
-      · have hmt : (m : ℝ) * t = 2 := by
-          rw [hma]
-          push_cast
-          have hd₁' : (d : ℝ) = 1 := by exact_mod_cast hd₁
-          nlinarith only [hat, hd₁']
-        have ht' : t = 1 / (a : ℝ) := by
-          dsimp only [t]
-          rw [hd₁]
-          norm_num
-        have hu' : u = 2 - 1 / (a : ℝ) := by
-          linarith only [hw, hmt, ht']
-        have hthree : (3 : ℝ) < lam ^ (2 * a) := by
-          rw [← hma]
-          linarith only [hroot, hmt]
-        rw [ht', hu']
-        convert cubic_pos_even ha hlam hthree using 1; ring
-    rw [hv, hw] at hN
-    -- Normalize by `a`, then factor `lam ^ n` out of the two highest powers.
-    have hnorm : lam ^ (m + 2) + (1 - t) * lam ^ (m + 1) -
-        (1 + ((m : ℝ) + 1) * t) * lam - (1 + (m : ℝ) * t) = 0 := by
-      apply (mul_eq_zero.mp ?_).resolve_left ha'.ne'
-      linear_combination hG - (lam ^ (m + 1) + ((m : ℝ) + 1) * lam + m) * hat
-    have hlast : lam ^ n < 1 + u := by
-      rw [show m + 2 = n + 3 by dsimp only [n]; omega,
-        show m + 1 = n + 2 by dsimp only [n]; omega, pow_add, pow_add] at hnorm
-      have hdiff : 0 < (1 + u - lam ^ n) * (lam ^ 3 + (1 - t) * lam ^ 2) := by
-        nlinarith only [hN, hnorm]
-      exact sub_pos.mp (pos_of_mul_pos_left hdiff (by positivity))
-    -- Interpolate between exponents `0` and `n` with weights `1 - r` and `r`.
-    let r : ℝ := p / (n : ℝ)
-    have hr : 0 < r := div_pos hp' hn'
-    have hr₁ : r ≤ 1 := (div_le_one hn').2 (by exact_mod_cast hpm)
-    have hrn : (n : ℝ) * r = p := by dsimp only [r]; field_simp
-    have hmean : lam ^ p ≤ r * lam ^ n + (1 - r) := by
-      simpa only [← Real.rpow_natCast_mul hlam.le, hrn, Real.rpow_natCast,
-        Real.one_rpow, mul_one] using
-        Real.geom_mean_le_arith_mean2_weighted (p₁ := lam ^ n) (p₂ := 1)
-          hr.le (sub_nonneg.mpr hr₁) (by positivity) zero_le_one (by ring)
-    have hpow : lam ^ p < 1 + (p : ℝ) * t := calc
-      _ ≤ r * lam ^ n + (1 - r) := hmean
-      _ < r * (1 + u) + (1 - r) := by gcongr
-      _ = _ := by dsimp only [u]; linear_combination t * hrn
-    nlinarith only [mul_lt_mul_of_pos_left hpow ha', congrArg ((p : ℝ) * ·) hat]
+    have h := Real.rpow_lt_rpow (by positivity) hroot (show 0 < (k : ℝ) / m by positivity)
+    rwa [← Real.rpow_natCast_mul hlam.le, mul_div_cancel₀ _ (by positivity),
+      Real.rpow_natCast] at h
+  refine ⟨hfrac p hp1, ?_⟩
+  have hrat := (one_add_mul_rpow_inv_gt hm ht).trans (by simpa using hfrac 1 one_pos)
+  obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
+  have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
+  push_cast at hG hroot hrat
+  let u := (n : ℝ) * t
+  have hu : 0 < u := mul_pos hn' ht
+  have hN : 0 < (1 + u) * (lam ^ 3 + (1 - t) * lam ^ 2) -
+      (1 + (u + 2 * t)) * lam - (1 + (u + t)) := by
+    rcases hcase with hcut | ⟨rfl, hma⟩
+    · have hcut' : u + 2 * t ≤ 2 := by
+        have h : ((n : ℝ) + 1 + 1) * d ≤ 2 * a := by exact_mod_cast hcut
+        exact le_of_mul_le_mul_left (by linear_combination h + (n + 2) * hat) ha'
+      refine cubic_pos_of_lt (n := 2 + (u + 2 * t)) (q := 2 + u) hu ht ht₁ (by positivity)
+        (by positivity) (by convert hrat using 2 <;> dsimp only [u] <;> ring) ?_
+      have h : 0 ≤ 2 - (u + 2 * t) := sub_nonneg.mpr hcut'
+      have h' : 0 < u * t * ((2 + u) * ((2 - (u + 2 * t)) * (2 + (u + 2 * t))) + 4 * t ^ 2) := by
+        positivity
+      linear_combination h'
+    · have hma' : (n : ℝ) + 1 = 2 * a := by exact_mod_cast hma
+      have hu' : (n : ℝ) * t = 2 - t := by
+        push_cast at hat
+        linear_combination t * hma' + 2 * hat
+      have hx := ratio_lt_of_three_lt_pow ha hlam (by
+        rw [← hma]
+        linear_combination hroot - hu')
+      have ht' : 1 / (a : ℝ) = t := by simp [t]
+      rw [ht'] at hx
+      refine cubic_pos_of_lt hu ht ht₁ (by positivity) (by linarith) hx ?_
+      rw [show u = 2 - t from hu']
+      have h : 0 < t * (1350 - 2025 * t + 1380 * t ^ 2 - 112 * t ^ 3 - 64 * t ^ 4) := by
+        refine mul_pos ht ?_
+        nlinarith [sq_nonneg (t - 3 / 4), pow_le_one₀ (n := 3) ht.le ht₁,
+          pow_le_one₀ (n := 4) ht.le ht₁]
+      linear_combination h
+  -- Scale by `a`, then factor `lam ^ n` out of the two highest powers.
+  have hlast : lam ^ n < 1 + u := by
+    have hdiff : 0 < a * ((1 + u - lam ^ n) * (lam ^ 3 + (1 - t) * lam ^ 2)) := by
+      linear_combination (a : ℝ) * hN + hG - (lam ^ (n + 2) + (n + 2) * lam + (n + 1)) * hat
+    exact sub_pos.mp (pos_of_mul_pos_left (pos_of_mul_pos_right hdiff ha'.le) (by positivity))
+  -- Interpolate between exponents `0` and `n` with weights `1 - r` and `r`.
+  let r : ℝ := p / (n : ℝ)
+  have hr : 0 < r := div_pos hp' hn'
+  have hr₁ : r ≤ 1 := (div_le_one hn').2 (by exact_mod_cast hpm)
+  have hrn : (n : ℝ) * r = p := by dsimp only [r]; field_simp
+  have hmean : lam ^ p ≤ r * lam ^ n + (1 - r) := by
+    simpa only [← Real.rpow_natCast_mul hlam.le, hrn, Real.rpow_natCast,
+      Real.one_rpow, mul_one] using
+      Real.geom_mean_le_arith_mean2_weighted (p₁ := lam ^ n) (p₂ := 1)
+        hr.le (sub_nonneg.mpr hr₁) (by positivity) zero_le_one (by ring)
+  have hpow : lam ^ p < 1 + (p : ℝ) * t := calc
+    _ ≤ r * lam ^ n + (1 - r) := hmean
+    _ < r * (1 + u) + (1 - r) := by gcongr
+    _ = _ := by dsimp only [u]; linear_combination t * hrn
+  linear_combination (a : ℝ) * hpow + p * hat
 
 /-- **Exact floor at a power of the auxiliary root (single exponent).** Let $m \ge 2$, let $a$,
 $d$ be positive integers, and let $p$ be an integer with $1 \le p \le m - 1$ and
@@ -330,14 +218,9 @@ public theorem arithProgPoly_floor_lam_pow_eq {m a d : ℕ} (hm : 2 ≤ m) (ha :
       ((a : ℝ) + (m + 1) * d) * lam - ((a : ℝ) + m * d) = 0) :
     ⌊(a : ℝ) * lam ^ p⌋ = (a : ℤ) + p * d - 1 := by
   have hpm₀ : p ≤ m := by omega
-  have hmp : 1 ≤ m - p := by omega
   have hprod : m - 1 ≤ p * (m - p) := by
-    have hp_sub : p - 1 + 1 = p := by omega
-    have hmp_sub : m - p - 1 + 1 = m - p := by omega
-    have hm_sub : m - 1 + 1 = m := by omega
-    have hsplit : p + (m - p) = m := by omega
-    have hnonneg : 0 ≤ (p - 1) * (m - p - 1) := Nat.zero_le _
-    nlinarith only [hp_sub, hmp_sub, hm_sub, hsplit, hnonneg]
+    simpa only [Nat.add_sub_cancel' hpm₀] using
+      Nat.add_sub_one_le_mul (show p ≠ 0 by omega) (show m - p ≠ 0 by omega)
   have hbase : (m - 1) * d ^ 2 < 2 * a :=
     (Nat.mul_le_mul_right (d ^ 2) hprod).trans_lt had
   have hcase := cutoff_or_even hm hd hbase

@@ -16,7 +16,7 @@ In particular the limiting norm depends on the direction, and the finite-radius 
 
 ## Proof depends on
 
-- [The derivative with one endpoint fixed has empty spectrum](empty-spectrum-of-the-left-endpoint-derivative.md): bounded resolvent of the left-endpoint derivative.
+- [The derivative on a bounded interval with one endpoint fixed has empty spectrum](empty-spectrum-of-the-left-endpoint-derivative.md): bounded resolvent of the left-endpoint derivative.
 - [Bounded linear operator between normed spaces, and its operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the operator norm.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): recovery of an absolutely continuous function from its derivative.
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): density of smooth approximants.

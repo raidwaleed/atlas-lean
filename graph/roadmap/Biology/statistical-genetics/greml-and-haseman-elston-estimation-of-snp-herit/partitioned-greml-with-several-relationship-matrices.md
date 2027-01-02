@@ -21,6 +21,10 @@ The formulas take real variance parameters. Division by zero gives zero, so an e
 $A_c = 0$ and at $\sigma_P^2 = 0$ the ratios are zero by convention. With no blocks only the
 residual covariance remains. For a single block, $V$ is the [GREML covariance matrix](greml-cov.md).
 
+## Proof sketch
+
+Since $X\beta$ is fixed and all mixed terms vanish by the cross-covariance assumptions, bilinearity of covariance gives that the phenotypic covariance is the stated sum, and the single-component GREML model is the case $K = 1$. Independence of the contributions is not needed.
+
 ## Remarks
 
 The source's claims beyond the statement above.

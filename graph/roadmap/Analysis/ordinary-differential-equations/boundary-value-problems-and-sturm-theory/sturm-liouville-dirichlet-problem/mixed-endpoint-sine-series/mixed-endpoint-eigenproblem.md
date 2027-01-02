@@ -1,15 +1,12 @@
 # Mixed value and slope eigenproblem on the half-pi interval
 
-For real $\lambda$, consider a twice continuously differentiable real function $y$ on $[0,\pi/2]$ subject to
+For real $\lambda$, consider a function $y:\mathbb R\to\mathbb R$ that is twice continuously differentiable on $[0,\pi/2]$ and satisfies
 
 $$-y''(x)=\lambda y(x)\quad(0<x<\pi/2),\qquad y(0)=0,\qquad y'(\pi/2)=0.$$
 
-The derivative at the right endpoint is taken from the left. The parameter is an eigenvalue if there is a solution other than the identically zero function; each such nonzero solution is an eigenfunction at that parameter.
+The derivative at the right endpoint is taken from the left. If $y$ is not identically zero on $[0,\pi/2]$, it is called an eigenfunction at the parameter $\lambda$.
 
-## Depends on
-
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the interval includes the endpoints.
-- [Left derivative of the pressure](../../../../../StatisticalMechanics/random-cluster-model/convexity-of-the-free-energy-and-edge-densities/pressure-left-deriv.md): the definition for an arbitrary real function gives the inward slope at $\pi/2$.
+See [Eigenvalues of the mixed value and slope problem on the half-pi interval](mixed-endpoint-eigenvalues.md) for the parameters that have an eigenfunction.
 
 ## Sources
 

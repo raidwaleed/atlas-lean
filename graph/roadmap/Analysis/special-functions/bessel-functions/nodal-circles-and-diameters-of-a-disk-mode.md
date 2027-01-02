@@ -14,7 +14,7 @@ when $m\ge1$. For $m=0$ there are no diameters and the center is not a zero. For
 
 - [Bessel function of the first kind](bessel-j.md): $J_m$ has integer order here; positive zeros exclude the zero at the origin for $m>0$.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): the operator is the ordinary Cartesian Laplacian in two real variables; the Dirichlet condition prescribes zero value at the rim.
-- [A holomorphic function not identically zero has finitely many zeros in a disc](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md): applied to the entire function $z^{-m}J_m(z)$, which takes the value $1/(2^m m!)\neq0$ at $z=0$ by the series on the first-kind page, it leaves finitely many zeros of $J_m$ in every disc and none near $0$ other than the origin, so the positive zeros can be indexed increasingly.
+- [A function holomorphic near a closed disc and not identically zero in the disc has finitely many zeros there](../../complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/finite-zeros-in-ball-of-not-identically.md): applied to the entire function $z^{-m}J_m(z)$, which takes the value $1/(2^m m!)\neq0$ at $z=0$ by the series on the first-kind page, it leaves finitely many zeros of $J_m$ in every disc and none near $0$ other than the origin, so the positive zeros can be indexed increasingly.
 
 ## Proof depends on
 

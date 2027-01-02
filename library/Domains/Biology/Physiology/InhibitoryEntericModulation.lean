@@ -63,15 +63,25 @@ the SK gate, the gap-junction coupling current, the stimulation weight, the calc
 and SK modulation terms, the calcium sensitivity, the active tension, the SK current, and the SK
 time constant and steady state. -/
 structure ModulationOutputs where
+  /-- The SK gate, as a function of time. -/
   skGate : ℝ → ℝ
+  /-- The gap-junction coupling current, as a function of time. -/
   couplingCurrent : ℝ → ℝ
+  /-- The stimulation weight, as a function of time. -/
   weight : ℝ → ℝ
+  /-- The calcium-sensitivity modulation term, as a function of time. -/
   calciumSensitivityModulation : ℝ → ℝ
+  /-- The SK modulation term, as a function of time. -/
   skModulation : ℝ → ℝ
+  /-- The calcium sensitivity, as a function of time. -/
   calciumSensitivity : ℝ → ℝ
+  /-- The active tension, as a function of time. -/
   activeTension : ℝ → ℝ
+  /-- The SK current, as a function of time. -/
   skCurrent : ℝ → ℝ
+  /-- The SK time constant, as a function of time. -/
   skTimeConstant : ℝ → ℝ
+  /-- The SK steady state, as a function of time. -/
   skSteadyState : ℝ → ℝ
 
 attribute [nolint docBlame] ModulationOutputs.skGate ModulationOutputs.couplingCurrent

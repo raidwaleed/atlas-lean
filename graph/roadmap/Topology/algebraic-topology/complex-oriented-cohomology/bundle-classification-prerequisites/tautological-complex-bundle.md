@@ -18,9 +18,11 @@ stage tautological bundles; its fibre at $L$ is $L$.
 
 ## Expansion
 
-Separate the finite frame spaces and span maps from the inclusions,
-the topology of the limit and the construction of local trivializations
-for the tautological bundle.
+The finite frame spaces and span maps are defined on this page. The
+inclusions, the topology of the limit and the construction of local
+trivializations for the tautological bundle have a page of their own,
+[the tautological bundle over the infinite Grassmannian is locally trivial](tautological-bundle-local-trivializations.md),
+which builds on the definitions here.
 
 ## Depends on
 

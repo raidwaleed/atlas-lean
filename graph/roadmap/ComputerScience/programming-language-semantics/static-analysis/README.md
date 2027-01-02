@@ -10,6 +10,8 @@
 - [Reduces](reduces.md)
 - [Running time of the simple work-list algorithm](running-time-of-the-simple-work-list-algorithm.md)
 - [Live-variables analysis](live-variables-analysis.md)
+- [Live-variables analysis as a least fixed point](live-variables-analysis-as-a-least-fixed-point.md)
+- [The result of live-variables analysis is the least solution of its constraints](is-least-live-variables.md)
 - [Live variables in blocks that define before use](live-variables-in-blocks-that-define-before-use.md)
 - [Classical dataflow analyses](classical-dataflow-analyses/README.md)
 - [Interprocedural dataflow analysis](interprocedural-dataflow-analysis/README.md)

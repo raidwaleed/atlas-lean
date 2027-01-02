@@ -12,7 +12,7 @@ and after $\beta_j$ is redrawn from $\beta_j^{(i)}$ to $\beta_j^{(i+1)}$,
 
 $$r^{*(i+1)} = r^{*(i)} - X^\top x_j\,\bigl(\beta_j^{(i+1)} - \beta_j^{(i)}\bigr).$$
 
-Consequently the whole sampler needs only $X^\top y = Db$ (from marginal estimates $b$ and $D = \operatorname{diag}(x_j^\top x_j)$) and the columns of $X^\top X = D^{1/2}BD^{1/2}$, never individual genotypes or phenotypes.
+Consequently every update of the effects $\beta_j$ needs only $X^\top y = Db$ (from marginal estimates $b$ and $D = \operatorname{diag}(x_j^\top x_j)$) and the columns of $X^\top X = D^{1/2}BD^{1/2}$; an update of the residual variance $\sigma_\varepsilon^2$ also needs the scalar $y^\top y$, since $\|y - X\beta\|^2 = y^\top y - 2\beta^\top X^\top y + \beta^\top X^\top X\beta$. No individual genotypes or phenotypes are needed.
 
 ## Proof sketch
 

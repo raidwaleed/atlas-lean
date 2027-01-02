@@ -12,4 +12,4 @@ For a filtration, think of the value on an interval as the cohomology of a succe
 
 ## In Mathlib
 
-- [Take the kernel of the connecting map to obtain cycles (`CategoryTheory.Abelian.SpectralObject.cycles`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/SpectralObject/Cycles.lean#L59 "CategoryTheory.Abelian.SpectralObject.cycles")
+- [Take the kernel of the connecting map to obtain cycles (`CategoryTheory.Abelian.SpectralObject.cycles`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/SpectralObject/Cycles.lean#L61 "CategoryTheory.Abelian.SpectralObject.cycles")

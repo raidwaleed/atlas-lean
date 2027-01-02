@@ -21,7 +21,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Magnanini–Sakaguchi symmetry theorem for a stationary interior isotherm of the heat equation with constant boundary temperature and zero initial temperature
 4. Uniqueness of a time-independent source from final temperature for the Dirichlet heat equation with known initial data by eigenfunction expansion
 5. Uniqueness of a time-dependent source amplitude from total heat content when its known spatial profile has nonzero integral and smooth compact support
-6. Unique continuation for heat solutions with both traces zero on an open lateral boundary patch in a connected cylinder
+6. Unique continuation for heat solutions with both traces zero on an open boundary patch during the whole time interval, in a connected cylinder
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

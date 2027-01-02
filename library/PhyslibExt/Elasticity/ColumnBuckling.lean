@@ -116,16 +116,13 @@ lemma clampedClampedMode_zero (L : ℝ) : clampedClampedMode L 0 = 0 := by
 /-- For `L ≠ 0`, the clamped-clamped mode vanishes at the right support `x = L`. -/
 lemma clampedClampedMode_length {L : ℝ} (hL : L ≠ 0) :
     clampedClampedMode L L = 0 := by
-  have hph : 2 * Real.pi * L / L = 2 * Real.pi := by field_simp
-  simp only [clampedClampedMode, hph, Real.cos_two_pi, sub_self]
+  simp [clampedClampedMode, mul_div_cancel_right₀ _ hL]
 
 /-- Nonzero midspan displacement: for `L ≠ 0`, the clamped-clamped mode `1 - cos (2πx / L)`
 takes the value `2` at `x = L / 2`. -/
 lemma clampedClampedMode_midspan {L : ℝ} (hL : L ≠ 0) :
     clampedClampedMode L (L / 2) = 2 := by
-  have hph : 2 * Real.pi * (L / 2) / L = Real.pi := by
-    field_simp
-  simp only [clampedClampedMode, hph, Real.cos_pi]
+  rw [clampedClampedMode, show 2 * Real.pi * (L / 2) / L = Real.pi by field_simp, Real.cos_pi]
   norm_num
 
 /-- First derivative of the clamped-clamped mode. -/
@@ -173,19 +170,13 @@ lemma clampedClamped_columnEquation {EI L : ℝ} (hL : 0 < L) :
       clampedClampedMode L 0 = 0 ∧ clampedClampedMode L L = 0 ∧
         deriv (clampedClampedMode L) 0 = 0 ∧
           deriv (clampedClampedMode L) L = 0 := by
-  have hLne : L ≠ 0 := ne_of_gt hL
-  refine ⟨?_, clampedClampedMode_zero L, clampedClampedMode_length hLne, ?_, ?_⟩
-  · intro x
-    rw [iteratedDeriv_four_clampedClampedMode hLne,
-      iteratedDeriv_two_clampedClampedMode hLne]
+  have hLne : L ≠ 0 := hL.ne'
+  refine ⟨fun x => ?_, clampedClampedMode_zero L, clampedClampedMode_length hLne, ?_, ?_⟩
+  · rw [iteratedDeriv_four_clampedClampedMode hLne, iteratedDeriv_two_clampedClampedMode hLne]
     field_simp
     ring
-  · rw [deriv_clampedClampedMode hLne]
-    simp
-  · rw [deriv_clampedClampedMode hLne]
-    show (2 * Real.pi / L) * Real.sin (2 * Real.pi * L / L) = 0
-    have hph : 2 * Real.pi * L / L = 2 * Real.pi := by field_simp
-    rw [hph, Real.sin_two_pi, mul_zero]
+  · simp [deriv_clampedClampedMode hLne]
+  · simp [deriv_clampedClampedMode hLne, mul_div_cancel_right₀ _ hLne]
 
 /-- The clamped-clamped Euler column eigenpair: for positive flexural
 rigidity `EI` and column length `L`, `w = 1 - cos (2πx / L)` at axial
@@ -220,11 +211,8 @@ lemma clampedFreeMode_zero (L : ℝ) : clampedFreeMode L 0 = 0 := by
 the value `1` at the free end `x = L`. -/
 lemma clampedFreeMode_tip {L : ℝ} (hL : L ≠ 0) :
     clampedFreeMode L L = 1 := by
-  unfold clampedFreeMode
-  have hphase : Real.pi * L / (2 * L) = Real.pi / 2 := by
-    field_simp
-  rw [hphase, Real.cos_pi_div_two]
-  ring
+  rw [clampedFreeMode, show Real.pi * L / (2 * L) = Real.pi / 2 by field_simp,
+    Real.cos_pi_div_two, sub_zero]
 
 /-- First derivative of the clamped-free mode. -/
 lemma deriv_clampedFreeMode {L : ℝ} (hL : L ≠ 0) :
@@ -280,26 +268,17 @@ lemma clampedFree_columnEquation {EI L : ℝ} (hL : 0 < L) :
           EI * iteratedDeriv 3 (clampedFreeMode L) L +
             (Real.pi ^ 2 * EI / (4 * L ^ 2)) *
               deriv (clampedFreeMode L) L = 0 := by
-  have hLne : L ≠ 0 := ne_of_gt hL
-  have hderiv := deriv_clampedFreeMode hLne
-  have hphaseL : Real.pi * L / (2 * L) = Real.pi / 2 := by
+  have hLne : L ≠ 0 := hL.ne'
+  have hphaseL : Real.pi * L / (2 * L) = Real.pi / 2 := by field_simp
+  refine ⟨fun x => ?_, clampedFreeMode_zero L, ?_, ?_, ?_⟩
+  · rw [iteratedDeriv_four_clampedFreeMode hLne x, iteratedDeriv_two_clampedFreeMode hLne x]
     field_simp
-  have hc2 : (Real.pi / (2 * L)) ^ 2 = Real.pi ^ 2 / (4 * L ^ 2) := by
-    field_simp
     ring
-  have hP : Real.pi ^ 2 * EI / (4 * L ^ 2) = EI * (Real.pi / (2 * L)) ^ 2 := by
-    rw [hc2]
-    ring
-  refine ⟨?heq, clampedFreeMode_zero L, ?hderiv0, ?hiter2L, ?hfree⟩
-  · intro x
-    rw [iteratedDeriv_four_clampedFreeMode hLne x, iteratedDeriv_two_clampedFreeMode hLne x, hP]
-    ring
-  · rw [hderiv]
-    simp
+  · simp [deriv_clampedFreeMode hLne]
   · rw [iteratedDeriv_two_clampedFreeMode hLne L, hphaseL, Real.cos_pi_div_two, mul_zero]
-  · rw [iteratedDeriv_three_clampedFreeMode hLne L, hphaseL, Real.sin_pi_div_two, hderiv]
-    dsimp only
-    rw [hphaseL, Real.sin_pi_div_two, hP]
+  · simp only [iteratedDeriv_three_clampedFreeMode hLne L, deriv_clampedFreeMode hLne, hphaseL,
+      Real.sin_pi_div_two]
+    field_simp
     ring
 
 /-- The clamped-free Euler column eigenpair: for positive flexural
@@ -352,31 +331,11 @@ theorem integral_deriv_sq_eq_neg {L : ℝ} (hL : 0 < L) {w w' w'' : ℝ → ℝ}
     (h0 : w 0 = 0) (hL0 : w L = 0) :
     (∫ x in (0 : ℝ)..L, (w' x) ^ 2) =
       -∫ x in (0 : ℝ)..L, w x * w'' x := by
-  have hIcc : Set.uIcc (0 : ℝ) L = Set.Icc 0 L := Set.uIcc_of_le hL.le
-  have hw_cont : ContinuousOn w (Set.Icc 0 L) := HasDerivAt.continuousOn hw
-  have hw'_cont : ContinuousOn w' (Set.Icc 0 L) := HasDerivAt.continuousOn hw'
-  have hF : ∀ x ∈ Set.uIcc (0 : ℝ) L,
-      HasDerivAt (fun y => w y * w' y) (w' x * w' x + w x * w'' x) x := by
-    intro x hx
-    rw [hIcc] at hx
-    exact (hw x hx).mul (hw' x hx)
-  have hFcont : ContinuousOn (fun y => w' y * w' y + w y * w'' y) (Set.uIcc 0 L) := by
-    rw [hIcc]
-    exact (hw'_cont.mul hw'_cont).add (hw_cont.mul hw'')
-  have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt hF hFcont.intervalIntegrable
-  simp only [hL0, h0, zero_mul, sub_self] at hFTC
-  have hint1 : IntervalIntegrable (fun y => w' y * w' y) MeasureTheory.volume 0 L :=
-    ContinuousOn.intervalIntegrable (by rw [hIcc]; exact hw'_cont.mul hw'_cont)
-  have hint2 : IntervalIntegrable (fun y => w y * w'' y) MeasureTheory.volume 0 L :=
-    ContinuousOn.intervalIntegrable (by rw [hIcc]; exact hw_cont.mul hw'')
-  have hsplit : (∫ y in (0 : ℝ)..L, w' y * w' y + w y * w'' y)
-      = (∫ y in (0 : ℝ)..L, w' y * w' y) + ∫ y in (0 : ℝ)..L, w y * w'' y :=
-    intervalIntegral.integral_add hint1 hint2
-  rw [hsplit] at hFTC
-  have econg : (fun y => w' y * w' y) = (fun y => (w' y) ^ 2) :=
-    funext fun y => (pow_two _).symm
-  rw [econg] at hFTC
-  linarith [hFTC]
+  rw [← Set.uIcc_of_le hL.le] at hw hw' hw''
+  have h := intervalIntegral.integral_mul_deriv_eq_deriv_mul hw hw'
+    (HasDerivAt.continuousOn hw').intervalIntegrable hw''.intervalIntegrable
+  rw [h, h0, hL0]
+  simp [pow_two]
 
 /-- The pinned-column energy threshold: for `L > 0` and a `C^2`
 deflection vanishing at both ends,
@@ -390,61 +349,26 @@ theorem integral_deriv_sq_le {L : ℝ} (hL : 0 < L)
     (∫ x in (0 : ℝ)..L, (w' x) ^ 2) ≤
       (L / Real.pi) ^ 2 * ∫ x in (0 : ℝ)..L, (w'' x) ^ 2 := by
   have hw_cont : ContinuousOn w (Set.Icc 0 L) := HasDerivAt.continuousOn hw
-  have hw'_cont : ContinuousOn w' (Set.Icc 0 L) := HasDerivAt.continuousOn hw'
-  set A : ℝ := ∫ x in (0 : ℝ)..L, (w' x) ^ 2 with hA
-  set Bw : ℝ := ∫ x in (0 : ℝ)..L, (w x) ^ 2 with hBw
-  set Cw : ℝ := ∫ x in (0 : ℝ)..L, (w'' x) ^ 2 with hCw
-  set Dw : ℝ := ∫ x in (0 : ℝ)..L, w x * w'' x with hDw
-  have hAnon : (0 : ℝ) ≤ A := by
-    rw [hA]; exact intervalIntegral.integral_nonneg hL.le (fun u _ => sq_nonneg _)
-  have hBnon : (0 : ℝ) ≤ Bw := by
-    rw [hBw]; exact intervalIntegral.integral_nonneg hL.le (fun u _ => sq_nonneg _)
-  have hCnon : (0 : ℝ) ≤ Cw := by
-    rw [hCw]; exact intervalIntegral.integral_nonneg hL.le (fun u _ => sq_nonneg _)
-  have hIBP : A = -Dw := by
-    rw [hA, hDw]
-    exact integral_deriv_sq_eq_neg hL hw hw' hw'' h0 hL0
-  have hW : Bw ≤ (L / Real.pi) ^ 2 * A := by
-    rw [hBw, hA]
+  have hIBP := integral_deriv_sq_eq_neg hL hw hw' hw'' h0 hL0
+  have hW : ∫ x in (0 : ℝ)..L, (w x) ^ 2 ≤ (L / Real.pi) ^ 2 * ∫ x in (0 : ℝ)..L, (w' x) ^ 2 := by
     simpa using MetaMathlibExt.wirtinger_inequality_Icc hL w w'
-      (fun x hx => (hw x hx).hasDerivWithinAt) hw'_cont h0 hL0
-  have hCS : Dw ^ 2 ≤ Bw * Cw := by
-    have hquad (t : ℝ) : 0 ≤ Cw * (t * t) + 2 * Dw * t + Bw := by
-      have hB : IntervalIntegrable (fun x => w x ^ 2) MeasureTheory.volume 0 L :=
-        (hw_cont.pow 2).intervalIntegrable_of_Icc hL.le
-      have hC : IntervalIntegrable (fun x => t ^ 2 * w'' x ^ 2) MeasureTheory.volume 0 L :=
-        ((hw''.pow 2).intervalIntegrable_of_Icc hL.le).const_mul (t ^ 2)
-      have hD : IntervalIntegrable (fun x => 2 * t * (w x * w'' x)) MeasureTheory.volume 0 L :=
-        ((hw_cont.mul hw'').intervalIntegrable_of_Icc hL.le).const_mul (2 * t)
-      have hnn : 0 ≤ ∫ x in (0 : ℝ)..L, (w x + t * w'' x) ^ 2 :=
-        intervalIntegral.integral_nonneg hL.le (fun _ _ => sq_nonneg _)
-      have expand : (fun x => (w x + t * w'' x) ^ 2) =
-          fun x => w x ^ 2 + (2 * t * (w x * w'' x) + t ^ 2 * w'' x ^ 2) :=
-        funext fun x => by ring
-      rw [expand, intervalIntegral.integral_add hB (hD.add hC), intervalIntegral.integral_add hD hC,
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hnn
-      linear_combination hnn
-    have hd := discrim_le_zero hquad
-    rw [discrim] at hd
-    linarith only [hd]
-  have hA2 : A ^ 2 ≤ A * ((L / Real.pi) ^ 2 * Cw) := by
-    have e1 : A ^ 2 = Dw ^ 2 := by rw [hIBP]; ring
-    have e2 : Dw ^ 2 ≤ ((L / Real.pi) ^ 2 * A) * Cw := by
-      have hBC := mul_le_mul_of_nonneg_right hW hCnon
-      linarith [hCS, hBC]
-    rw [e1]
-    linarith [e2]
-  by_cases hA0 : A = 0
-  · rw [hA0]
-    have hpos : (0 : ℝ) ≤ (L / Real.pi) ^ 2 * Cw :=
-      mul_nonneg (sq_nonneg _) hCnon
-    linarith [hpos]
-  · have hApos : (0 : ℝ) < A := lt_of_le_of_ne hAnon (Ne.symm hA0)
-    have hA2' : A * A ≤ A * ((L / Real.pi) ^ 2 * Cw) := by
-      have : A ^ 2 = A * A := by ring
-      rw [this] at hA2
-      exact hA2
-    exact le_of_mul_le_mul_left hA2' hApos
+      (fun x hx => (hw x hx).hasDerivWithinAt) (HasDerivAt.continuousOn hw') h0 hL0
+  have ht : 0 < (L / Real.pi) ^ 2 := by positivity
+  set t := (L / Real.pi) ^ 2
+  have hB : IntervalIntegrable (fun x => w x ^ 2) MeasureTheory.volume 0 L :=
+    (hw_cont.pow 2).intervalIntegrable_of_Icc hL.le
+  have hC : IntervalIntegrable (fun x => t ^ 2 * w'' x ^ 2) MeasureTheory.volume 0 L :=
+    ((hw''.pow 2).intervalIntegrable_of_Icc hL.le).const_mul (t ^ 2)
+  have hD : IntervalIntegrable (fun x => 2 * t * (w x * w'' x)) MeasureTheory.volume 0 L :=
+    ((hw_cont.mul hw'').intervalIntegrable_of_Icc hL.le).const_mul (2 * t)
+  -- with `t = (L / π) ^ 2`, integrate `0 ≤ (w + t * w'') ^ 2` over `[0, L]`
+  have hnn : 0 ≤ ∫ x in (0 : ℝ)..L, (w x ^ 2 + (2 * t * (w x * w'' x) + t ^ 2 * w'' x ^ 2)) :=
+    intervalIntegral.integral_nonneg hL.le fun x _ =>
+      (sq_nonneg (w x + t * w'' x)).trans_eq (by ring)
+  rw [intervalIntegral.integral_add hB (hD.add hC), intervalIntegral.integral_add hD hC,
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul] at hnn
+  refine le_of_mul_le_mul_left ?_ ht
+  linear_combination hnn + hW + 2 * t * hIBP
 
 /-- Lower bound for the pinned-column quadratic energy
 `Q = EI * ∫ (w'')^2 - P * ∫ (w')^2`: it is at least
@@ -459,22 +383,10 @@ theorem quadratic_energy_lower {EI L P : ℝ} (hEI : 0 < EI)
         ∫ x in (0 : ℝ)..L, (w' x) ^ 2 ≤
       EI * (∫ x in (0 : ℝ)..L, (w'' x) ^ 2) -
         P * ∫ x in (0 : ℝ)..L, (w' x) ^ 2 := by
-  have hle := integral_deriv_sq_le hL hw hw' hw'' h0 hL0
-  have hπ : 0 < Real.pi := Real.pi_pos
-  have hm_nonneg : (0 : ℝ) ≤ Real.pi ^ 2 * EI / L ^ 2 := by
-    apply div_nonneg _ (sq_nonneg _)
-    apply mul_nonneg _ hEI.le
-    exact sq_nonneg _
-  have h1 : (Real.pi ^ 2 * EI / L ^ 2) * (∫ x in (0 : ℝ)..L, (w' x) ^ 2)
-      ≤ (Real.pi ^ 2 * EI / L ^ 2) * ((L / Real.pi) ^ 2 * ∫ x in (0 : ℝ)..L, (w'' x) ^ 2) :=
-    mul_le_mul_of_nonneg_left hle hm_nonneg
-  have hLne : L ≠ 0 := ne_of_gt hL
-  have hπne : Real.pi ≠ 0 := ne_of_gt hπ
-  have h2 : (Real.pi ^ 2 * EI / L ^ 2) * ((L / Real.pi) ^ 2 * ∫ x in (0 : ℝ)..L, (w'' x) ^ 2)
-      = EI * ∫ x in (0 : ℝ)..L, (w'' x) ^ 2 := by
-    field_simp
-  rw [h2] at h1
-  linarith [h1]
+  have h := mul_le_mul_of_nonneg_left (integral_deriv_sq_le hL hw hw' hw'' h0 hL0)
+    (by positivity : 0 ≤ Real.pi ^ 2 * EI / L ^ 2)
+  rw [← mul_assoc, show Real.pi ^ 2 * EI / L ^ 2 * (L / Real.pi) ^ 2 = EI by field_simp] at h
+  linarith
 
 /-- If the deflection is nonzero somewhere on `[0, L]`, the slope
 energy `∫ (w')^2` is strictly positive. -/
@@ -485,54 +397,14 @@ theorem integral_deriv_sq_pos {L : ℝ} (hL : 0 < L)
     (h0 : w 0 = 0)
     (hne : ∃ x : ℝ, x ∈ Set.Icc 0 L ∧ w x ≠ 0) :
     0 < ∫ x in (0 : ℝ)..L, (w' x) ^ 2 := by
-  have hIcc : Set.uIcc (0 : ℝ) L = Set.Icc 0 L := Set.uIcc_of_le hL.le
-  have hw'2cont : ContinuousOn (fun x => (w' x) ^ 2) (Set.Icc 0 L) := by
-    have h := hw'.mul hw'
-    have e : w' * w' = (fun x => (w' x) ^ 2) := funext fun x => (pow_two _).symm
-    rwa [e] at h
-  have hint : IntervalIntegrable (fun x => (w' x) ^ 2) MeasureTheory.volume 0 L :=
-    ContinuousOn.intervalIntegrable (by rw [hIcc]; exact hw'2cont)
-  have hnonneg : 0 ≤ ∫ x in (0 : ℝ)..L, (w' x) ^ 2 :=
-    intervalIntegral.integral_nonneg hL.le (fun u _ => sq_nonneg _)
-  by_contra hcon
-  have hle : (∫ x in (0 : ℝ)..L, (w' x) ^ 2) ≤ 0 := not_lt.mp hcon
-  have hzero : (∫ x in (0 : ℝ)..L, (w' x) ^ 2) = 0 := le_antisymm hle hnonneg
-  have hf_ae : (0 : ℝ → ℝ) ≤ᵐ[MeasureTheory.volume.restrict (Set.Ioc 0 L)]
-      (fun x => (w' x) ^ 2) :=
-    Filter.Eventually.of_forall (fun x => sq_nonneg _)
-  have hae0 : (fun x => (w' x) ^ 2)
-      =ᵐ[MeasureTheory.volume.restrict (Set.Ioc 0 L)] 0 :=
-    (intervalIntegral.integral_eq_zero_iff_of_le_of_nonneg_ae hL.le hf_ae hint).mp hzero
-  have haeW : ∀ᵐ y ∂MeasureTheory.volume, y ∈ Set.Ioc 0 L → w' y = 0 := by
-    have h := MeasureTheory.ae_imp_of_ae_restrict hae0
-    filter_upwards [h] with y hy
-    intro hmem
-    have hy2 : (w' y) ^ 2 = 0 := hy hmem
-    exact sq_eq_zero_iff.mp hy2
-  have hwall : ∀ x ∈ Set.Icc (0 : ℝ) L, w x = 0 := by
-    intro x hx
-    have hx0 : (0 : ℝ) ≤ x := hx.1
-    have hxL : x ≤ L := hx.2
-    have hsub : Set.uIcc (0 : ℝ) x ⊆ Set.Icc 0 L := by
-      rw [Set.uIcc_of_le hx0]
-      exact Set.Icc_subset_Icc le_rfl hxL
-    have hderx : ∀ y ∈ Set.uIcc (0 : ℝ) x, HasDerivAt w (w' y) y :=
-      fun y hy => hw y (hsub hy)
-    have hintx : IntervalIntegrable w' MeasureTheory.volume 0 x :=
-      ContinuousOn.intervalIntegrable (hw'.mono hsub)
-    have hFTCx := intervalIntegral.integral_eq_sub_of_hasDerivAt hderx hintx
-    have h0x : (∫ y in (0 : ℝ)..x, w' y) = 0 := by
-      apply intervalIntegral.integral_zero_ae
-      rw [Set.uIoc_of_le hx0]
-      filter_upwards [haeW] with y hy
-      intro hmem
-      apply hy
-      exact ⟨hmem.1, le_trans hmem.2 hxL⟩
-    rw [h0x] at hFTCx
-    rw [h0] at hFTCx
-    linarith [hFTCx]
-  obtain ⟨x, hxmem, hxne⟩ := hne
-  exact hxne (hwall x hxmem)
+  refine intervalIntegral.integral_pos hL (hw'.pow 2) (fun x _ => sq_nonneg _) ?_
+  by_contra! hcon
+  obtain ⟨x, hx, hxne⟩ := hne
+  refine hxne ((constant_of_has_deriv_right_zero (HasDerivAt.continuousOn hw)
+    (fun y hy => ?_) x hx).trans h0)
+  have hy' := Set.Ico_subset_Icc_self hy
+  rw [← sq_eq_zero_iff.1 ((hcon y hy').antisymm (sq_nonneg _))]
+  exact (hw y hy').hasDerivWithinAt
 
 /-- Below the critical load `π^2 * EI / L^2`, the quadratic energy
 of a deflection that is nonzero somewhere on `[0, L]` is strictly
@@ -547,16 +419,9 @@ theorem quadratic_energy_pos_of_lt {EI L P : ℝ} (hEI : 0 < EI)
     (hne : ∃ x : ℝ, x ∈ Set.Icc 0 L ∧ w x ≠ 0) :
     0 < EI * (∫ x in (0 : ℝ)..L, (w'' x) ^ 2) -
         P * ∫ x in (0 : ℝ)..L, (w' x) ^ 2 := by
-  have hw'_cont : ContinuousOn w' (Set.Icc 0 L) := HasDerivAt.continuousOn hw'
-  have hApos : (0 : ℝ) < ∫ x in (0 : ℝ)..L, (w' x) ^ 2 :=
-    integral_deriv_sq_pos hL hw hw'_cont h0 hne
-  have hlow : (Real.pi ^ 2 * EI / L ^ 2 - P) * ∫ x in (0 : ℝ)..L, (w' x) ^ 2
-      ≤ EI * (∫ x in (0 : ℝ)..L, (w'' x) ^ 2) - P * ∫ x in (0 : ℝ)..L, (w' x) ^ 2 :=
-    quadratic_energy_lower (P := P) hEI hL hw hw' hw'' h0 hL0
-  have hmP : (0 : ℝ) < Real.pi ^ 2 * EI / L ^ 2 - P := sub_pos.mpr hP
-  have hpos : (0 : ℝ) < (Real.pi ^ 2 * EI / L ^ 2 - P) * ∫ x in (0 : ℝ)..L, (w' x) ^ 2 :=
-    mul_pos hmP hApos
-  exact lt_of_lt_of_le hpos hlow
+  exact (mul_pos (sub_pos.2 hP)
+    (integral_deriv_sq_pos hL hw (HasDerivAt.continuousOn hw') h0 hne)).trans_le
+      (quadratic_energy_lower hEI hL hw hw' hw'' h0 hL0)
 
 
 /-- The first pinned mode `x ↦ sin (π * x / L)`. -/
@@ -577,11 +442,8 @@ lemma pinnedMode_length (L : ℝ) : pinnedMode L L = 0 := by
 lemma hasDerivAt_pinnedMode (L x : ℝ) :
     HasDerivAt (pinnedMode L)
       ((Real.pi / L) * Real.cos (Real.pi * x / L)) x := by
-  have h := (hasDerivAt_phase Real.pi L x).sin
-  change HasDerivAt (fun x => Real.sin (Real.pi * x / L))
-    ((Real.pi / L) * Real.cos (Real.pi * x / L)) x
   rw [mul_comm]
-  exact h
+  exact (hasDerivAt_phase Real.pi L x).sin
 
 /-- First derivative of the pinned mode. -/
 lemma deriv_pinnedMode (L : ℝ) :
@@ -609,30 +471,16 @@ theorem integral_pinnedMode_sq {L : ℝ} (hL : 0 < L) :
 theorem integral_pinnedMode_slope_sq {L : ℝ} (hL : 0 < L) :
     (∫ x in (0 : ℝ)..L, (deriv (pinnedMode L) x) ^ 2) =
       (Real.pi / L) ^ 2 * (L / 2) := by
-  simp only [deriv_pinnedMode]
-  have e : (fun x => ((Real.pi / L) * Real.cos (Real.pi * x / L)) ^ 2)
-      = (fun x => (Real.pi / L) ^ 2 * (Real.cos (Real.pi * x / L)) ^ 2) :=
-    funext fun x => by ring
-  rw [e]
-  have hcm : (∫ x in (0 : ℝ)..L, (Real.pi / L) ^ 2 * (Real.cos (Real.pi * x / L)) ^ 2)
-      = (Real.pi / L) ^ 2 * ∫ x in (0 : ℝ)..L, (Real.cos (Real.pi * x / L)) ^ 2 :=
-    intervalIntegral.integral_const_mul _ _
-  rw [hcm, aux_cos_sq hL]
+  simp only [deriv_pinnedMode, mul_pow, intervalIntegral.integral_const_mul, aux_cos_sq hL]
 
 /-- Integral of the squared second derivative of the pinned mode
 over `[0, L]` is `(π / L)^4 * (L / 2)`. -/
 theorem integral_pinnedMode_curvature_sq {L : ℝ} (hL : 0 < L) :
     (∫ x in (0 : ℝ)..L, (iteratedDeriv 2 (pinnedMode L) x) ^ 2) =
       (Real.pi / L) ^ 4 * (L / 2) := by
-  simp only [iteratedDeriv_two_pinnedMode]
-  have e : (fun x => (-(Real.pi / L) ^ 2 * Real.sin (Real.pi * x / L)) ^ 2)
-      = (fun x => (Real.pi / L) ^ 4 * (Real.sin (Real.pi * x / L)) ^ 2) :=
-    funext fun x => by ring
-  rw [e]
-  have hcm : (∫ x in (0 : ℝ)..L, (Real.pi / L) ^ 4 * (Real.sin (Real.pi * x / L)) ^ 2)
-      = (Real.pi / L) ^ 4 * ∫ x in (0 : ℝ)..L, (Real.sin (Real.pi * x / L)) ^ 2 :=
-    intervalIntegral.integral_const_mul _ _
-  rw [hcm, aux_sin_sq hL]
+  simp only [iteratedDeriv_two_pinnedMode, mul_pow, intervalIntegral.integral_const_mul,
+    aux_sin_sq hL]
+  ring
 
 /-- At the critical load `P = π^2 * EI / L^2`, the quadratic energy
 of the pinned sine mode is exactly zero. -/
@@ -642,7 +490,6 @@ theorem pinnedMode_energy_eq_zero {EI L : ℝ}
       (Real.pi ^ 2 * EI / L ^ 2) * (∫ x in (0 : ℝ)..L,
         (deriv (pinnedMode L) x) ^ 2) = 0 := by
   rw [integral_pinnedMode_curvature_sq hL, integral_pinnedMode_slope_sq hL]
-  have hLne : L ≠ 0 := ne_of_gt hL
   field_simp
   ring
 
@@ -652,16 +499,9 @@ theorem pinnedMode_energy_neg {EI L P : ℝ}
     (hL : 0 < L) (hP : Real.pi ^ 2 * EI / L ^ 2 < P) :
     EI * (∫ x in (0 : ℝ)..L, (iteratedDeriv 2 (pinnedMode L) x) ^ 2) -
       P * (∫ x in (0 : ℝ)..L, (deriv (pinnedMode L) x) ^ 2) < 0 := by
-  rw [integral_pinnedMode_curvature_sq hL, integral_pinnedMode_slope_sq hL]
-  have hLne : L ≠ 0 := ne_of_gt hL
-  have hL2 : (0 : ℝ) < L / 2 := by linarith
-  have hpiL : (Real.pi / L) ≠ 0 := div_ne_zero Real.pi_ne_zero hLne
-  have hspos : (0 : ℝ) < (Real.pi / L) ^ 2 * (L / 2) :=
-    mul_pos (sq_pos_of_ne_zero hpiL) hL2
-  have heq : EI * ((Real.pi / L) ^ 4 * (L / 2)) - P * ((Real.pi / L) ^ 2 * (L / 2))
-      = ((Real.pi / L) ^ 2 * (L / 2)) * ((Real.pi ^ 2 * EI / L ^ 2) - P) := by
-    field_simp
-  rw [heq]
-  exact mul_neg_of_pos_of_neg hspos (sub_neg.mpr hP)
+  have hpos : 0 < ∫ x in (0 : ℝ)..L, (deriv (pinnedMode L) x) ^ 2 := by
+    rw [integral_pinnedMode_slope_sq hL]
+    positivity
+  linarith [pinnedMode_energy_eq_zero (EI := EI) hL, mul_lt_mul_of_pos_right hP hpos]
 
 end Elasticity

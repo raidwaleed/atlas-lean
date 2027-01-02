@@ -26,11 +26,7 @@ $$J_u = \frac{1}{r} \Bigl( b - \lambda_0 S + \lambda_0 C\, \frac{q_1}{f_1} \Bigr
 
 So the whole ladder is determined recursively by its top rung.
 
-## Depends on
-
-- [Urn-ball hiring and employment probabilities](urn-ball-hiring-and-employment-probabilities.md)
-
-## Proof depends on
+## Proof sketch
 
 The proof is algebra on the hypotheses; it cites no outside theorem. *The first three formulas.* Free entry rearranges to the formula for $h_{M-j}$, whose denominator $y - w_{M-j}$ is positive because $C/h_i > 0$. Since $h(a) = 1 - e^{-a}$, $a_{M-j} = -\ln(1 - h_{M-j})$, and $q = h/a$ by definition. *Values of employment.* Summing the rung conditions from $i = M - j$ to $M$ gives $J_{M-j-1} = J_M - C \sum_{t=0}^{j} 1/f_{M-t}$, and $J_M = (w_M + \sigma J_u)/(r + \sigma)$. *Wages.* For $i = M - j \ge 2$, solve the value equation of rung $i - 1$ for its wage:
 

@@ -28,7 +28,7 @@ The source's claims beyond the statement above.
 
 - [The discrete combinatory object of a partial combinatory algebra is shallow, cartesian and functionally complete](dco-of-a-pca-is-functionally-complete.md)
 - [A shallow cartesian functionally complete discrete combinatory object comes from a partial combinatory algebra](functionally-complete-dcos-come-from-pcas.md)
-- [Partitioned assemblies over shallow cartesian DCOs are the well-pointed local categories with a discrete generic object](partitioned-assemblies-over-shallow-cartesian-dcos.md), for item 2 without the w.l.c.c. condition.
+- [The well-pointed local characterization of shallow cartesian assemblies](the-well-pointed-local-characterization-of-shallow-cartesian-assemblies.md), for item 2 without the w.l.c.c. condition.
 - [A cartesian DCO is functionally complete exactly when its partitioned assemblies are weakly locally cartesian closed](functional-completeness-iff-weakly-lcc.md), for the w.l.c.c. condition.
 - [A local category is well-pointed exactly when its objects are separated](well-pointed-local-iff-separated.md), for the equivalence of items 2 and 3.
 

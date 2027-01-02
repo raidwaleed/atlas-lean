@@ -1,5 +1,8 @@
 # Score, Wald and likelihood-ratio tests
 
+Mathematics Subject Classification (MSC2020): 62F05.
+
+- [Local power and efficiency of likelihood ratio, score and Wald tests: core results](local-power-and-efficiency-core-results.md)
 - [Pearson's chi-square goodness-of-fit test](pearson-s-chi-square-goodness-of-fit-test/README.md)
 - [Two-sample t and variance-ratio F tests](two-sample-t-and-variance-ratio-f-tests/README.md)
 

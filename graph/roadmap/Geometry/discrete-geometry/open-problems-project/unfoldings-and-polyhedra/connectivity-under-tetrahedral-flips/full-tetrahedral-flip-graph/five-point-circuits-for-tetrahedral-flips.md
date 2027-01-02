@@ -8,6 +8,12 @@ $$
 
 When the sides of the partition have sizes $2$ and $3$, and all the cells of $\mathcal T_\epsilon(C)$ belong to $T$ for a sign $\epsilon\in\{+,-\}$, then $\bigl(T\setminus\mathcal T_\epsilon(C)\bigr)\cup\mathcal T_{-\epsilon}(C)$ is again a tetrahedralization of $A$ using every point. This is a geometric 2-to-3 or 3-to-2 flip that retains every site of $A$. A partition of sizes $1$ and $4$ instead gives a vertex insertion or deletion and does not give a fixed-vertex move.
 
+## Remarks
+
+The statement uses:
+
+- A geometric tetrahedralization is a simplicial subdivision of the convex hull; the maximal simplices are nondegenerate tetrahedra, and simplices meet only in common faces.
+
 ## Expansion
 
 Statement prerequisites:

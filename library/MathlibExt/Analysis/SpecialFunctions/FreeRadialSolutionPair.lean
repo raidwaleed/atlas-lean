@@ -425,52 +425,25 @@ private theorem eqOn_of_sol (ℓ : ℕ) (z : ℂ) {u w : ℝ → ℂ}
       -deriv (deriv w) r + (ℓ * (ℓ + 1) / (r : ℂ) ^ 2) * w r = z * w r)
     (h0 : u 1 = w 1) (h1 : deriv u 1 = deriv w 1) : ∀ r : ℝ, 0 < r → u r = w r := by
   intro r hr
-  set a : ℝ := min r 1 / 2 with ha
-  set b : ℝ := max r 1 + 1 with hb
-  have ha0 : 0 < a := by positivity
-  have har : a < r := by
-    have := min_le_left r 1
-    linarith
-  have ha1 : a < 1 := by
-    have := min_le_right r 1
-    linarith
-  have hrb : r < b := by
-    have := le_max_left r 1
-    linarith
-  have h1b : 1 < b := by
-    have := le_max_right r 1
-    linarith
-  let V : ℝ → ℂ × ℂ → ℂ × ℂ := fun t y => (y.2, (ℓ * (ℓ + 1) / (t : ℂ) ^ 2 - z) * y.1)
-  have hlip : ∀ t ∈ Ioo a b, LipschitzOnWith (Real.toNNReal (1 + ℓ * (ℓ + 1) / a ^ 2 + ‖z‖))
-      (V t) univ := by
+  obtain ⟨a, ha0, ha⟩ := exists_between (lt_min hr one_pos)
+  obtain ⟨b, hb⟩ := exists_gt (max r 1)
+  obtain ⟨har, ha1⟩ := lt_min_iff.mp ha
+  obtain ⟨hrb, h1b⟩ := max_lt_iff.mp hb
+  let c := fun t : ℝ => ℓ * (ℓ + 1) / (t : ℂ) ^ 2 - z
+  let V : ℝ → ℂ × ℂ → ℂ × ℂ := fun t y => (y.2, c t * y.1)
+  have hc : ContinuousOn c (Icc a b) := by
+    refine (continuousOn_const.div (Complex.continuous_ofReal.pow 2).continuousOn ?_).sub
+      continuousOn_const
+    exact fun t ht => pow_ne_zero _ (Complex.ofReal_ne_zero.mpr (ha0.trans_le ht.1).ne')
+  obtain ⟨M, hM⟩ := isCompact_Icc.bddAbove_image hc.nnNorm
+  have hlip : ∀ t ∈ Ioo a b, LipschitzOnWith (max 1 M) (V t) univ := by
     intro t ht
-    have ht0 : 0 < t := ha0.trans ht.1
-    have hc : ‖(ℓ * (ℓ + 1) / (t : ℂ) ^ 2 - z)‖ ≤ ℓ * (ℓ + 1) / a ^ 2 + ‖z‖ := by
-      have : ‖(ℓ * (ℓ + 1) / (t : ℂ) ^ 2)‖ = ℓ * (ℓ + 1) / t ^ 2 := by
-        rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg ht0.le]
-        norm_cast
-      have h2 : (ℓ * (ℓ + 1) / t ^ 2 : ℝ) ≤ ℓ * (ℓ + 1) / a ^ 2 := by
-        gcongr
-        exact ht.1.le
-      have h3 := norm_sub_le (ℓ * (ℓ + 1) / (t : ℂ) ^ 2) z
-      rw [this] at h3
-      linarith
-    refine LipschitzWith.lipschitzOnWith (LipschitzWith.of_dist_le_mul fun x y => ?_)
-    rw [Real.coe_toNNReal _ (by positivity)]
-    rw [Prod.dist_eq, Prod.dist_eq]
-    simp only [V, dist_eq_norm]
-    refine max_le ?_ ?_
-    · calc ‖x.2 - y.2‖ ≤ max ‖x.1 - y.1‖ ‖x.2 - y.2‖ := le_max_right _ _
-        _ ≤ (1 + ℓ * (ℓ + 1) / a ^ 2 + ‖z‖) * max ‖x.1 - y.1‖ ‖x.2 - y.2‖ := by
-          have : 0 ≤ max ‖x.1 - y.1‖ ‖x.2 - y.2‖ := le_max_of_le_left (norm_nonneg _)
-          nlinarith [norm_nonneg z, show (0 : ℝ) ≤ ℓ * (ℓ + 1) / a ^ 2 by positivity]
-    · rw [← mul_sub, norm_mul]
-      calc ‖(ℓ * (ℓ + 1) / (t : ℂ) ^ 2 - z)‖ * ‖x.1 - y.1‖
-          ≤ (ℓ * (ℓ + 1) / a ^ 2 + ‖z‖) * max ‖x.1 - y.1‖ ‖x.2 - y.2‖ :=
-            mul_le_mul hc (le_max_left _ _) (norm_nonneg _) (by positivity)
-        _ ≤ (1 + ℓ * (ℓ + 1) / a ^ 2 + ‖z‖) * max ‖x.1 - y.1‖ ‖x.2 - y.2‖ := by
-          have : 0 ≤ max ‖x.1 - y.1‖ ‖x.2 - y.2‖ := le_max_of_le_left (norm_nonneg _)
-          nlinarith
+    have hmul := lipschitzWith_smul (β := ℂ) (c t)
+    have hsecond : LipschitzWith M (fun y : ℂ × ℂ => c t * y.1) := by
+      refine (hmul.comp LipschitzWith.prod_fst).weaken ?_
+      rw [mul_one]
+      exact hM (mem_image_of_mem _ (Ioo_subset_Icc_self ht))
+    exact (LipschitzWith.prod_snd.prodMk hsecond).lipschitzOnWith
   have hsol : ∀ {f : ℝ → ℂ}, (∀ r : ℝ, 0 < r → DifferentiableAt ℝ f r ∧
       DifferentiableAt ℝ (deriv f) r ∧
       -deriv (deriv f) r + (ℓ * (ℓ + 1) / (r : ℂ) ^ 2) * f r = z * f r) →
@@ -478,15 +451,12 @@ private theorem eqOn_of_sol (ℓ : ℕ) (z : ℂ) {u w : ℝ → ℂ}
       ∀ t ∈ Ioo a b, HasDerivAt (fun t => (f t, deriv f t)) (V t (f t, deriv f t)) t := by
     intro f hf
     refine ⟨fun t ht => ?_, fun t ht => ?_⟩
-    · have ht0 : 0 < t := ha0.trans_le ht.1
-      exact ((hf t ht0).1.continuousAt.prodMk (hf t ht0).2.1.continuousAt).continuousWithinAt
-    · have ht0 : 0 < t := ha0.trans ht.1
-      obtain ⟨h1, h2, h3⟩ := hf t ht0
-      have hdd : deriv (deriv f) t = (ℓ * (ℓ + 1) / (t : ℂ) ^ 2 - z) * f t := by
-        linear_combination -h3
-      have := h1.hasDerivAt.prodMk h2.hasDerivAt
-      rw [hdd] at this
-      exact this
+    · obtain ⟨h1, h2, _⟩ := hf t (ha0.trans_le ht.1)
+      exact (h1.continuousAt.prodMk h2.continuousAt).continuousWithinAt
+    · obtain ⟨h1, h2, h3⟩ := hf t (ha0.trans ht.1)
+      refine h1.hasDerivAt.prodMk (h2.hasDerivAt.congr_deriv ?_)
+      unfold c
+      linear_combination -h3
   obtain ⟨hcu, hdu⟩ := hsol hu
   obtain ⟨hcw, hdw⟩ := hsol hw
   have := ODE_solution_unique_of_mem_Icc (s := fun _ => univ) hlip ⟨ha1, h1b⟩ hcu hdu
@@ -502,30 +472,20 @@ private theorem omega_const (ℓ : ℕ) (t : ℂ) :
   have hH1 : Differentiable ℂ (deriv (H ℓ)) := hH.deriv
   set ω : ℂ → ℂ := fun t => -(2 * ℓ + 1) * P ℓ t * H ℓ t +
     2 * t * (P ℓ t * deriv (H ℓ) t - P (ℓ + 1) t * H ℓ t) with hω
-  have hd : ∀ t, HasDerivAt ω (-(2 * ℓ + 1) * deriv (P ℓ) t * H ℓ t +
-      -(2 * ℓ + 1) * P ℓ t * deriv (H ℓ) t + (2 * 1 * (P ℓ t * deriv (H ℓ) t -
-      P (ℓ + 1) t * H ℓ t) + 2 * t * (deriv (P ℓ) t * deriv (H ℓ) t +
-      P ℓ t * deriv (deriv (H ℓ)) t - (deriv (P (ℓ + 1)) t * H ℓ t +
-      P (ℓ + 1) t * deriv (H ℓ) t)))) t := by
-    intro t
+  have hd (t : ℂ) : HasDerivAt ω 0 t := by
     have h := (((hP t).hasDerivAt.const_mul (-(2 * ℓ + 1) : ℂ)).mul (hH t).hasDerivAt).add
       (((hasDerivAt_id' t).const_mul (2 : ℂ)).mul (((hP t).hasDerivAt.mul
         (hH1 t).hasDerivAt).sub ((hP1 t).hasDerivAt.mul (hH t).hasDerivAt)))
-    exact h.congr_of_eventuallyEq (Eventually.of_forall fun v => rfl)
-  have h0 : ∀ t, deriv ω t = 0 := by
-    intro t
-    rw [(hd t).deriv, ← iteratedDeriv_succ, ← iteratedDeriv_succ]
+    refine h.congr_deriv ?_
+    simp only [Pi.sub_apply, Pi.mul_apply, ← iteratedDeriv_succ]
     linear_combination (1 / 2 * P ℓ t) * H_ode ℓ t - (1 / 2 * H ℓ t) * P_ode ℓ t
-  have := is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt) h0 t 0
-  simp only [hω] at this
-  rw [this]
-  ring
+  simpa [hω] using is_const_of_deriv_eq_zero (fun t => (hd t).differentiableAt)
+    (fun t => (hd t).deriv) t 0
 
 private theorem solve2 {F0 F1 G0 G1 u0 u1 : ℂ} (hW : F0 * G1 - F1 * G0 ≠ 0) :
-    (u0 * G1 - u1 * G0) / (F0 * G1 - F1 * G0) * F0 +
-        (F0 * u1 - F1 * u0) / (F0 * G1 - F1 * G0) * G0 = u0 ∧
-      (u0 * G1 - u1 * G0) / (F0 * G1 - F1 * G0) * F1 +
-        (F0 * u1 - F1 * u0) / (F0 * G1 - F1 * G0) * G1 = u1 := by
+    ∃ a b : ℂ, a * F0 + b * G0 = u0 ∧ a * F1 + b * G1 = u1 := by
+  refine ⟨(u0 * G1 - u1 * G0) / (F0 * G1 - F1 * G0),
+    (F0 * u1 - F1 * u0) / (F0 * G1 - F1 * G0), ?_⟩
   constructor <;>
   · rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, div_eq_iff hW]
     ring
@@ -649,31 +609,19 @@ theorem free_radial_entire_solution_pair (ℓ : ℕ) :
         simp only [hU1, hW1, Complex.ofReal_one, one_zpow, one_pow, mul_one, one_mul,
           ← iteratedDeriv_succ]
         intro h
-        apply hne
+        apply mul_ne_zero (mul_ne_zero h2 (neg_ne_zero.2 h1)) hne
         rw [← hω]
-        have : (-2 : ℂ) ^ ℓ * -(-1) ^ ℓ * (-(2 * ℓ + 1) * P ℓ z * H ℓ z +
-            2 * z * (P ℓ z * deriv (H ℓ) z - P (ℓ + 1) z * H ℓ z)) = 0 := by
-          push_cast at h
-          linear_combination h
-        rcases mul_eq_zero.1 this with h3 | h3
-        · exact absurd h3 (mul_ne_zero h2 (neg_ne_zero.2 h1))
-        · exact h3
-      obtain ⟨hs0, hs1⟩ := solve2 (u0 := u 1) (u1 := deriv u 1) hW
-      obtain ⟨a, ha⟩ : ∃ a : ℂ, a = (u 1 * (-(-1) ^ ℓ * W1 1) - deriv u 1 * (-(-1) ^ ℓ * H ℓ z)) /
-          ((-2) ^ ℓ * P ℓ z * (-(-1) ^ ℓ * W1 1) - (-2) ^ ℓ * U1 1 * (-(-1) ^ ℓ * H ℓ z)) :=
-        ⟨_, rfl⟩
-      obtain ⟨b, hb⟩ : ∃ b : ℂ, b = ((-2) ^ ℓ * P ℓ z * deriv u 1 - (-2) ^ ℓ * U1 1 * u 1) /
-          ((-2) ^ ℓ * P ℓ z * (-(-1) ^ ℓ * W1 1) - (-2) ^ ℓ * U1 1 * (-(-1) ^ ℓ * H ℓ z)) :=
-        ⟨_, rfl⟩
+        push_cast at h
+        linear_combination h
+      obtain ⟨a, b, hs0, hs1⟩ := solve2 (u0 := u 1) (u1 := deriv u 1) hW
       obtain ⟨hV, hV1⟩ := hcomb a b
       have hw := sol_of_eq ℓ z hV hV1 (u := fun s : ℝ => a * ((-2) ^ ℓ * ((s : ℂ) ^
         ((ℓ : ℤ) + 1) * P ℓ (z * (s : ℂ) ^ 2))) + b * (-(-1) ^ ℓ * ((s : ℂ) ^ (-(ℓ : ℤ)) *
         H ℓ (z * (s : ℂ) ^ 2)))) fun _ _ => rfl
       refine ⟨a, b, eqOn_of_sol ℓ z hu hw ?_ ?_⟩
       · simp only [Complex.ofReal_one, one_zpow, one_pow, mul_one, one_mul]
-        rw [ha, hb]
         exact hs0.symm
-      · rw [(hV 1 one_pos).deriv, ha, hb]
+      · rw [(hV 1 one_pos).deriv]
         exact hs1.symm
     · rintro ⟨a, b, hab⟩
       obtain ⟨hV, hV1⟩ := hcomb a b

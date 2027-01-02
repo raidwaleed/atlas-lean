@@ -21,7 +21,11 @@ In the start and weakening rules the new variable $x$ is the index $0$. In the s
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
 The Handbook chapter presents λC with sorts $*, \square$, axiom $* : \square$ and all four rule pairs $(*, *), (\square, *), (*, \square), (\square, \square)$ (Example 5.2.4(2)), which is [the calculus of constructions](../calculus-of-constructions/lambda-c.md); its λ2 and λ→ (Examples 5.2.4(1) and (4)) are [System F](../calculus-of-constructions/lambda2.md) and [the simply typed λ-calculus](../calculus-of-constructions/lambda-arrow.md). The 1991 survey gives subject reduction, strong normalization and uniqueness of types up to conversion for systems of the λ-cube (p. 131). General pure type systems retain subject reduction but need not have unique types up to conversion (p. 138). The system λ* with one sort $*$, axiom $* : *$ and rule $(*, *)$ is inconsistent (Examples 3.4, p. 137).
+
+In the survey, a rule pair $(s_1, s_2)$ abbreviates the rule $(s_1, s_2, s_2)$ (Definitions 3.1–3.3, pp. 135–136). The systems of the $\lambda$-cube, for which its Theorems 2.4–2.6 (p. 131) are stated, are those with the same sorts and axiom as λC, the rule $(*, *)$, and any subset of the other three rules. That λ* is inconsistent means that every type is inhabited (Girard's paradox, Examples 3.4, p. 137).
 
 ## Sources
 

@@ -543,7 +543,8 @@ private theorem scale_smooth {ζ : E n → ℝ} (hζ : ContDiff ℝ ∞ ζ) (r :
     ContDiff ℝ ∞ (fun x => ζ (r • x)) := hζ.comp (contDiff_const_smul _)
 
 private theorem mollify_mem (B : ContDiffBump (0 : E n)) {g : E n → ℝ} (hg : MemLp g 2) :
-    MemLp (mollify B g) 2 := (mollify_le B hg).trans_lt hg.eLpNorm_lt_top
+    MemLp (mollify B g) 2 :=
+      (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((mollify_le B hg).trans_lt hg.eLpNorm_lt_top)
 
 -- terms with a derivative on the cutoff vanish in the limit
 private theorem cut_small {ζ g : E n → ℝ} (hζ : ContDiff ℝ ∞ ζ) (hζc : HasCompactSupport ζ)
@@ -1011,7 +1012,7 @@ private theorem schwartz_sup (f : 𝓢(E 3, ℂ)) {R : ℝ} (hR : 0 < R) (x : E 
     rw [eLpNorm_norm _ (𝓕 g).continuous.aestronglyMeasurable]
     have := norm_fourier_toL2_eq g
     rwa [SchwartzMap.norm_toLp, SchwartzMap.norm_toLp] at this
-  have hM (g : 𝓢(E 3, ℂ)) : MemLp (fun ξ => ‖𝓕 g ξ‖) 2 := ((𝓕 g).memLp 2 volume).norm
+  have hM (g : 𝓢(E 3, ℂ)) : MemLp (fun ξ => ‖𝓕 g ξ‖) 2 := ((𝓕 g).memLp 2 two_ne_zero volume).norm
   have h1 : ‖f x‖ ≤ ∫ ξ, ‖𝓕 f ξ‖ := by
     have h : f x = 𝓕⁻ (𝓕 f) x := by simp
     rw [h, fourierInv_coe, Real.fourierInv_eq]
@@ -5263,7 +5264,8 @@ private theorem exists_timeDeriv_gradient (hΩ : IsSmoothBoundedDomain Ω) (hT :
       filter_upwards [hfin, hG] with t ht hGt
       rw [hGt]
       exact grad_tendsto hl hD ht i
-    refine lt_of_le_of_lt ?_ (ENNReal.rpow_lt_top_of_nonneg (y := 1 / 2) (by norm_num) hen.ne)
+    refine (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      (lt_of_le_of_lt ?_ (ENNReal.rpow_lt_top_of_nonneg (y := 1 / 2) (by norm_num) hen.ne))
     rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by norm_num) (by norm_num) hGm]
     simp only [ENNReal.toReal_ofNat]
     gcongr ?_ ^ _
@@ -8248,6 +8250,7 @@ private theorem exists_lap {v : H} {C : ℝ} (hC : 0 ≤ C)
   let f : lp (fun _ : ι => ℝ) 2 := ⟨_, hm⟩
   refine ⟨e.repr.symm f, fun k => ?_, ?_⟩
   · rw [← HilbertBasis.repr_apply_apply, LinearIsometryEquiv.apply_symm_apply]
+    rfl
   · rw [LinearIsometryEquiv.norm_map]
     have h1 := lp.norm_rpow_eq_tsum (p := 2) (by norm_num) f
     have h2 : ‖f‖ ^ 2 = ∑' k, (lam k * inner ℝ (e k) v) ^ 2 := by

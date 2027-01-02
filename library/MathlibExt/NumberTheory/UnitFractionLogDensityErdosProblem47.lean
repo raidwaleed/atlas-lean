@@ -1385,7 +1385,7 @@ private theorem obtain_usable_band (A : Finset ℕ) (N : ℕ) (δ t : ℝ) (hδ 
 /- Parameters for the character sum -/
 
 private theorem exp_pow_scale (t : ℝ) (k : ℕ) :
-    Real.exp (k * t ^ 30) = (Real.exp (t ^ 30)) ^ k := Real.exp_nat_mul _ k
+    Real.exp (k * t ^ 30) = (Real.exp (t ^ 30)) ^ k := Real.exp_nat_mul _ _
 
 private theorem choose_radius (X R : ℕ) (E t : ℝ) (ht : 1000000 ≤ t) (hE : t ^ 30 ≤ E)
     (hx : E ^ 20 ≤ X) (hr : (R : ℝ) ≤ t * X) :

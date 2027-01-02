@@ -10,11 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ThreeColorabilityC5FreeDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.FixedKColorability
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -23,25 +22,19 @@ import Mathlib.Tactic.FinCases
 This module proves `threeColorabilityC5Free_mem_NP`: the decision problem
 `threeColorabilityC5FreeDec` belongs to `Cslib.Complexity.NP`.
 
-On every bit string, `threeColorabilityC5FreeDec` is `FixedKColorability.fixedKColorabilityDec 3`
-together with a check that the edge-list field contains no induced 5-cycle. Every vertex of an
-induced 5-cycle is an endpoint of some edge in `E`, and by reversing the cycle when needed its first
-edge `(v₀, v₁)` appears directly in `E`, its opposite edge `{v₂, v₃}` appears in `E` in one of two
-orientations, and `v₄` is an endpoint of some edge in `E`. Searching over triples of edges in `E`
-avoids enumerating `Fin n`, so the check runs in polynomial time in the binary input length via the
-frame loops of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, and joins with the verifier from
-`FixedKColorability.fixedKColorabilityDec_mem_NP 3` via `polyCombinePair`.
+The verifier lists the decoded edges in both orientations. Three oriented edges suffice to
+supply the five vertices of a candidate induced cycle. For a well-formed instance with a proper
+3-coloring, the colors it assigns to the first endpoints in this list give an accepted certificate
+of encoded length at most ten times the canonical input length. Reading each vertex's color at its
+first occurrence avoids enumerating isolated vertices.
 
 Source: derived here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC5Free
 
-open MetaMathlibExt MetaMathlibExt.ComplexityTheory BitstringEncoding Computability
-open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
 open GraphColoring (GraphColoringInstance Graph)
 
 /-! ### Induced 5-cycle test on decoded edge lists -/
@@ -70,24 +63,17 @@ private def c5At (E : List (ℕ × ℕ)) (v₀ v₁ v₂ v₃ v₄ : ℕ) : Bool
     !hasEdge E v₀ v₂ && !hasEdge E v₁ v₃ && !hasEdge E v₂ v₄ && !hasEdge E v₃ v₀ &&
     !hasEdge E v₄ v₁
 
--- Whether edges `e₁`, `e₂` and an endpoint of `e₃` yield an induced 5-cycle with `e₁ = (v₀, v₁)`.
-private def c5Triple (E : List (ℕ × ℕ)) (e₁ e₂ e₃ : ℕ × ℕ) : Bool :=
-  c5At E e₁.1 e₁.2 e₂.1 e₂.2 e₃.1 || c5At E e₁.1 e₁.2 e₂.1 e₂.2 e₃.2 ||
-    c5At E e₁.1 e₁.2 e₂.2 e₂.1 e₃.1 || c5At E e₁.1 e₁.2 e₂.2 e₂.1 e₃.2
+private def orientations (E : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  E ++ E.map Prod.swap
 
--- Whether `E` contains an induced 5-cycle.
+private theorem mem_orientations {E : List (ℕ × ℕ)} {a b : ℕ} :
+    (a, b) ∈ orientations E ↔ hasEdge E a b = true := by
+  simp [orientations, hasEdge]
+
+-- Choose two oriented edges and the first endpoint of a third, then test all ten pairs.
 private def hasC5 (E : List (ℕ × ℕ)) : Bool :=
-  E.any fun e₁ => E.any fun e₂ => E.any fun e₃ => c5Triple E e₁ e₂ e₃
-
--- Reflection of `C_5` swapping `0` and `1`.
-private def reflect5 : SimpleGraph.cycleGraph 5 ↪g SimpleGraph.cycleGraph 5 where
-  toFun k := 1 - k
-  inj' := by
-    intro a b h
-    fin_cases a <;> fin_cases b <;> revert h <;> decide
-  map_rel_iff' := by
-    intro a b
-    fin_cases a <;> fin_cases b <;> decide
+  let L := orientations E
+  L.any fun e => L.any fun f => L.any fun g => c5At E e.1 e.2 f.1 f.2 g.1
 
 -- Five in-range vertices satisfying `c5At` yield an induced embedding of `C_5`.
 private theorem isIndContained_of_c5At {i : GraphColoringInstance}
@@ -136,224 +122,114 @@ private theorem isIndContained_of_c5At {i : GraphColoringInstance}
 -- On a well-formed instance, `hasC5` decides whether `C_5` is an induced subgraph of the graph.
 private theorem hasC5_iff {i : GraphColoringInstance} (hw : GraphColoring.WellFormed i) :
     hasC5 i.2.1 = true ↔ (SimpleGraph.cycleGraph 5).IsIndContained (Graph i) := by
+  simp only [hasC5, List.any_eq_true]
   constructor
-  · intro h
-    simp only [hasC5, List.any_eq_true, c5Triple, Bool.or_eq_true] at h
-    obtain ⟨e₁, he₁, e₂, he₂, e₃, he₃, hc⟩ := h
-    have h₁ := hw.2 e₁ he₁
-    have h₂ := hw.2 e₂ he₂
-    have h₃ := hw.2 e₃ he₃
-    rcases hc with ((hc | hc) | hc) | hc
-    · exact isIndContained_of_c5At hw (u₀ := ⟨e₁.1, h₁.1⟩) (u₁ := ⟨e₁.2, h₁.2.1⟩)
-        (u₂ := ⟨e₂.1, h₂.1⟩) (u₃ := ⟨e₂.2, h₂.2.1⟩) (u₄ := ⟨e₃.1, h₃.1⟩) hc
-    · exact isIndContained_of_c5At hw (u₀ := ⟨e₁.1, h₁.1⟩) (u₁ := ⟨e₁.2, h₁.2.1⟩)
-        (u₂ := ⟨e₂.1, h₂.1⟩) (u₃ := ⟨e₂.2, h₂.2.1⟩) (u₄ := ⟨e₃.2, h₃.2.1⟩) hc
-    · exact isIndContained_of_c5At hw (u₀ := ⟨e₁.1, h₁.1⟩) (u₁ := ⟨e₁.2, h₁.2.1⟩)
-        (u₂ := ⟨e₂.2, h₂.2.1⟩) (u₃ := ⟨e₂.1, h₂.1⟩) (u₄ := ⟨e₃.1, h₃.1⟩) hc
-    · exact isIndContained_of_c5At hw (u₀ := ⟨e₁.1, h₁.1⟩) (u₁ := ⟨e₁.2, h₁.2.1⟩)
-        (u₂ := ⟨e₂.2, h₂.2.1⟩) (u₃ := ⟨e₂.1, h₂.1⟩) (u₄ := ⟨e₃.2, h₃.2.1⟩) hc
+  · rintro ⟨e, he, f, hf, g, hg, hc⟩
+    have bounds (p : ℕ × ℕ) (hp : p ∈ orientations i.2.1) : p.1 < i.1 ∧ p.2 < i.1 := by
+      rcases List.mem_append.mp hp with h | h
+      · exact ⟨(hw.2 _ h).1, (hw.2 _ h).2.1⟩
+      · obtain ⟨q, hq, rfl⟩ := List.mem_map.mp h
+        exact ⟨(hw.2 _ hq).2.1, (hw.2 _ hq).1⟩
+    exact isIndContained_of_c5At hw
+      (u₀ := ⟨e.1, (bounds e he).1⟩) (u₁ := ⟨e.2, (bounds e he).2⟩)
+      (u₂ := ⟨f.1, (bounds f hf).1⟩) (u₃ := ⟨f.2, (bounds f hf).2⟩) (u₄ := ⟨g.1, (bounds g hg).1⟩)
+      hc
   · rintro ⟨f⟩
-    have hf01 : ((f 0 : ℕ), (f 1 : ℕ)) ∈ i.2.1 ∨ ((f 1 : ℕ), (f 0 : ℕ)) ∈ i.2.1 := by
-      have hadj : (Graph i).Adj (f 0) (f 1) := f.map_rel_iff.mpr (by decide)
-      simpa [hasEdge, Bool.or_eq_true, List.contains_iff_mem] using
-        (graph_adj_iff_hasEdge hw (f 0) (f 1)).mp hadj
-    obtain ⟨g, hg01⟩ : ∃ g : SimpleGraph.cycleGraph 5 ↪g Graph i,
-        ((g 0 : ℕ), (g 1 : ℕ)) ∈ i.2.1 := by
-      rcases hf01 with h | h
-      · exact ⟨f, h⟩
-      · exact ⟨reflect5.trans f, h⟩
-    have hgAdj : ∀ a b : Fin 5,
-        hasEdge i.2.1 (g a) (g b) = decide ((SimpleGraph.cycleGraph 5).Adj a b) := by
-      intro a b
-      rw [Bool.eq_iff_iff, decide_eq_true_eq, ← graph_adj_iff_hasEdge hw, g.map_rel_iff]
-    have hc5 : c5At i.2.1 (g 0) (g 1) (g 2) (g 3) (g 4) = true := by
-      simp only [c5At, hgAdj]
-      decide
-    have hg23 : ((g 2 : ℕ), (g 3 : ℕ)) ∈ i.2.1 ∨ ((g 3 : ℕ), (g 2 : ℕ)) ∈ i.2.1 := by
-      have hadj : (Graph i).Adj (g 2) (g 3) := g.map_rel_iff.mpr (by decide)
-      simpa [hasEdge, Bool.or_eq_true, List.contains_iff_mem] using
-        (graph_adj_iff_hasEdge hw (g 2) (g 3)).mp hadj
-    have hg34 : ((g 3 : ℕ), (g 4 : ℕ)) ∈ i.2.1 ∨ ((g 4 : ℕ), (g 3 : ℕ)) ∈ i.2.1 := by
-      have hadj : (Graph i).Adj (g 3) (g 4) := g.map_rel_iff.mpr (by decide)
-      simpa [hasEdge, Bool.or_eq_true, List.contains_iff_mem] using
-        (graph_adj_iff_hasEdge hw (g 3) (g 4)).mp hadj
-    simp only [hasC5, List.any_eq_true, c5Triple, Bool.or_eq_true]
-    refine ⟨((g 0 : ℕ), (g 1 : ℕ)), hg01, ?_⟩
-    rcases hg23 with h23 | h32 <;> rcases hg34 with h34 | h43
-    · exact ⟨_, h23, _, h34, Or.inl (Or.inl (Or.inr hc5))⟩
-    · exact ⟨_, h23, _, h43, Or.inl (Or.inl (Or.inl hc5))⟩
-    · exact ⟨_, h32, _, h34, Or.inr hc5⟩
-    · exact ⟨_, h32, _, h43, Or.inl (Or.inr hc5)⟩
+    have adj (a b : Fin 5) :
+        hasEdge i.2.1 (f a) (f b) = decide ((SimpleGraph.cycleGraph 5).Adj a b) := by
+      rw [Bool.eq_iff_iff, decide_eq_true_eq, ← graph_adj_iff_hasEdge hw, f.map_rel_iff]
+    have edge (a b : Fin 5) (hab : (SimpleGraph.cycleGraph 5).Adj a b) :
+        ((f a : ℕ), (f b : ℕ)) ∈ orientations i.2.1 := by
+      rw [mem_orientations, adj, decide_eq_true_eq]
+      exact hab
+    refine ⟨_, edge 0 1 (by decide), _, edge 2 3 (by decide), _, edge 4 0 (by decide), ?_⟩
+    simp only [c5At, adj]
+    decide
 
-/-! ### The check on raw bit strings -/
+/-! ### A typed verifier for the coloring and the forbidden cycle -/
 
--- Whether a raw edge `q` decodes to the same pair of naturals as `k`.
-private def edgeEqRaw (k q : List Bool) : Bool :=
-  decide (decodeNat (firstFrame q) = decodeNat (firstFrame k)) &&
-    decide (decodeNat (afterFrame q) = decodeNat (afterFrame k))
+-- Read the entry at the vertex's first index (zero if out of bounds) and reduce it modulo three.
+private def color (E : List (ℕ × ℕ)) (w : List ℕ) (v : ℕ) : ℕ :=
+  w.getD (((orientations E).map Prod.fst).idxOf v) 0 % 3
 
--- Whether `(a, b)` or `(b, a)` occurs in the raw edge list `Er`.
-private def hasEdgeRaw (Er a b : List Bool) : Bool :=
-  anyF edgeEqRaw (delimit a ++ b) Er || anyF edgeEqRaw (delimit b ++ a) Er
+private def check (z : GraphColoringInstance × List ℕ) : Bool :=
+  let E := z.1.2.1
+  decide (E.dedup = E) &&
+    (E.all fun e => decide (e.1 < z.1.1) && (decide (e.2 < z.1.1) &&
+      (!decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ E)))) &&
+    (decide (z.1.2.2 = 3) && (!hasC5 E &&
+      E.all fun e => !decide (color E z.2 e.1 = color E z.2 e.2)))
 
--- Whether raw vertices `v₀, v₁, v₂, v₃, v₄` form an induced 5-cycle in the raw edge list `Er`.
-private def c5AtRaw (Er v₀ v₁ v₂ v₃ v₄ : List Bool) : Bool :=
-  hasEdgeRaw Er v₀ v₁ && hasEdgeRaw Er v₁ v₂ && hasEdgeRaw Er v₂ v₃ &&
-    hasEdgeRaw Er v₃ v₄ && hasEdgeRaw Er v₄ v₀ &&
-    !hasEdgeRaw Er v₀ v₂ && !hasEdgeRaw Er v₁ v₃ && !hasEdgeRaw Er v₂ v₄ &&
-    !hasEdgeRaw Er v₃ v₀ && !hasEdgeRaw Er v₄ v₁
+attribute [local fun_prop] BinaryNatGcd.mod2
 
--- Innermost loop over `e₃`, with context `c = delimit Er ++ (delimit e₁ ++ e₂)`.
-private def c5Loop3Raw (c e₃ : List Bool) : Bool :=
-  let Er := firstFrame c
-  let e₁ := firstFrame (afterFrame c)
-  let e₂ := afterFrame (afterFrame c)
-  c5AtRaw Er (firstFrame e₁) (afterFrame e₁) (firstFrame e₂) (afterFrame e₂) (firstFrame e₃) ||
-    c5AtRaw Er (firstFrame e₁) (afterFrame e₁) (firstFrame e₂) (afterFrame e₂) (afterFrame e₃) ||
-    c5AtRaw Er (firstFrame e₁) (afterFrame e₁) (afterFrame e₂) (firstFrame e₂) (firstFrame e₃) ||
-    c5AtRaw Er (firstFrame e₁) (afterFrame e₁) (afterFrame e₂) (firstFrame e₂) (afterFrame e₃)
+private theorem polyCheck : PolyRaw check := by
+  have hs : PolyRaw (Prod.swap : ℕ × ℕ → ℕ × ℕ) := PolyRaw.pair PolyRaw.snd PolyRaw.fst
+  have hc : PolyRaw hasC5 := by
+    unfold hasC5
+    simp only [orientations, c5At, hasEdge, List.contains_eq_mem]
+    fun_prop
+  unfold check
+  simp only [color, orientations]
+  fun_prop
 
--- Middle loop over `e₂`, with context `c = delimit Er ++ e₁`.
-private def c5Loop2Raw (c e₂ : List Bool) : Bool :=
-  anyF c5Loop3Raw (delimit (firstFrame c) ++ (delimit (afterFrame c) ++ e₂)) (firstFrame c)
-
--- Outer loop over `e₁`, with context `Er`.
-private def c5Loop1Raw (Er e₁ : List Bool) : Bool :=
-  anyF c5Loop2Raw (delimit Er ++ e₁) Er
-
--- Whether the edge-list field of a raw instance `x` has no induced 5-cycle.
-private def c5FreeRaw (x : List Bool) : Bool :=
-  !anyF c5Loop1Raw (firstFrame (afterFrame x)) (firstFrame (afterFrame x))
-
-/-! ### The raw check reads the decoded edge list -/
-
-private theorem memEdgeRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
-    (a b : List Bool) :
-    anyF edgeEqRaw (delimit a ++ b) Er = E.contains (decodeNat a, decodeNat b) := by
-  rw [← List.any_beq', anyF_decode hE]
-  intro q e hq
-  obtain ⟨e₁, e₂⟩ := e
-  obtain ⟨h₁, h₂⟩ := decode_pair_fields hq
-  rw [edgeEqRaw, firstFrame_delimit, afterFrame_delimit, Option.some.inj h₁,
-    Option.some.inj h₂, Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq,
-    decide_eq_true_eq, beq_iff_eq, Prod.mk.injEq]
-
-private theorem hasEdgeRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
-    (a b : List Bool) :
-    hasEdgeRaw Er a b = hasEdge E (decodeNat a) (decodeNat b) := by
-  rw [hasEdgeRaw, hasEdge, memEdgeRaw_eq hE, memEdgeRaw_eq hE]
-
-private theorem c5AtRaw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E)
-    (v₀ v₁ v₂ v₃ v₄ : List Bool) :
-    c5AtRaw Er v₀ v₁ v₂ v₃ v₄ =
-      c5At E (decodeNat v₀) (decodeNat v₁) (decodeNat v₂) (decodeNat v₃) (decodeNat v₄) := by
-  simp only [c5AtRaw, c5At, hasEdgeRaw_eq hE]
-
-private theorem hasC5Raw_eq {Er : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Er = some E) :
-    anyF c5Loop1Raw Er Er = hasC5 E := by
-  rw [hasC5, anyF_decode hE]
-  intro q₁ e₁ hq₁
-  obtain ⟨u₁, v₁⟩ := e₁
-  obtain ⟨hu₁, hv₁⟩ := decode_pair_fields hq₁
-  rw [c5Loop1Raw, anyF_decode hE]
-  intro q₂ e₂ hq₂
-  obtain ⟨u₂, v₂⟩ := e₂
-  obtain ⟨hu₂, hv₂⟩ := decode_pair_fields hq₂
-  rw [c5Loop2Raw, firstFrame_delimit, afterFrame_delimit, anyF_decode hE]
-  intro q₃ e₃ hq₃
-  obtain ⟨u₃, v₃⟩ := e₃
-  obtain ⟨hu₃, hv₃⟩ := decode_pair_fields hq₃
-  simp only [c5Loop3Raw, firstFrame_delimit, afterFrame_delimit, c5AtRaw_eq hE, c5Triple,
-    Option.some.inj hu₁, Option.some.inj hv₁, Option.some.inj hu₂, Option.some.inj hv₂,
-    Option.some.inj hu₃, Option.some.inj hv₃]
-
-/-! ### The raw check is polynomial-time -/
-
-private theorem polyHasEdgeRaw {e a b : List Bool → List Bool} (he : IsPolyTime e)
-    (ha : IsPolyTime a) (hb : IsPolyTime b) :
-    IsPolyTime fun s => hasEdgeRaw (e s) (a s) (b s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hEq : IsPolyTime fun s => edgeEqRaw (firstFrame s) (afterFrame s) :=
-    combine Bool.and (polyNatEq (hA.comp hF) (hF.comp hF)) (polyNatEq (hA.comp hA) (hF.comp hA))
-  exact combine Bool.or (polyAnyF hEq (polyPack ha hb) he) (polyAnyF hEq (polyPack hb ha) he)
-
-private theorem polyC5AtRaw {e v₀ v₁ v₂ v₃ v₄ : List Bool → List Bool}
-    (he : IsPolyTime e) (h₀ : IsPolyTime v₀) (h₁ : IsPolyTime v₁) (h₂ : IsPolyTime v₂)
-    (h₃ : IsPolyTime v₃) (h₄ : IsPolyTime v₄) :
-    IsPolyTime fun s => c5AtRaw (e s) (v₀ s) (v₁ s) (v₂ s) (v₃ s) (v₄ s) :=
-  combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
-      (combine Bool.and (polyHasEdgeRaw he h₀ h₁) (polyHasEdgeRaw he h₁ h₂))
-      (polyHasEdgeRaw he h₂ h₃)) (polyHasEdgeRaw he h₃ h₄)) (polyHasEdgeRaw he h₄ h₀))
-    (polyNotB (polyHasEdgeRaw he h₀ h₂))) (polyNotB (polyHasEdgeRaw he h₁ h₃)))
-    (polyNotB (polyHasEdgeRaw he h₂ h₄))) (polyNotB (polyHasEdgeRaw he h₃ h₀)))
-    (polyNotB (polyHasEdgeRaw he h₄ h₁))
-
-private theorem polyC5FreeRaw : IsPolyTime c5FreeRaw := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hL3 : IsPolyTime fun s => c5Loop3Raw (firstFrame s) (afterFrame s) := by
-    have hEr := hF.comp hF
-    have he₁ := (hF.comp hA).comp hF
-    have he₂ := (hF.comp hA).comp hA
-    exact combine Bool.or (combine Bool.or (combine Bool.or
-      (polyC5AtRaw hEr (he₁.comp hF) (he₁.comp hA) (he₂.comp hF) (he₂.comp hA) (hA.comp hF))
-      (polyC5AtRaw hEr (he₁.comp hF) (he₁.comp hA) (he₂.comp hF) (he₂.comp hA) (hA.comp hA)))
-      (polyC5AtRaw hEr (he₁.comp hF) (he₁.comp hA) (he₂.comp hA) (he₂.comp hF) (hA.comp hF)))
-      (polyC5AtRaw hEr (he₁.comp hF) (he₁.comp hA) (he₂.comp hA) (he₂.comp hF) (hA.comp hA))
-  have hL2 : IsPolyTime fun s => c5Loop2Raw (firstFrame s) (afterFrame s) :=
-    polyAnyF hL3 (polyPack (hF.comp hF) (polyPack (hF.comp hA) hA)) (hF.comp hF)
-  have hL1 : IsPolyTime fun s => c5Loop1Raw (firstFrame s) (afterFrame s) :=
-    polyAnyF hL2 (polyPack hF hA) hF
-  have hEr := hA.comp hF
-  exact polyNotB (polyAnyF hL1 hEr hEr)
-
-/-! ### Membership in NP -/
-
--- On every input, the problem is fixed 3-colorability together with the `C_5`-free test.
-private theorem threeColorabilityC5FreeDec_eq (x : List Bool) :
-    threeColorabilityC5FreeDec x =
-      (FixedKColorability.fixedKColorabilityDec 3 x && c5FreeRaw x) := by
-  classical
-  delta threeColorabilityC5FreeDec FixedKColorability.fixedKColorabilityDec
-  cases hx : bitDecode (α := GraphColoringInstance) x with
-  | none => rfl
-  | some i =>
-    obtain ⟨n, E, K⟩ := i
-    obtain ⟨-, hx₁⟩ := decode_pair_fields hx
-    obtain ⟨hE, -⟩ := decode_pair_fields hx₁
-    by_cases hwf : GraphColoring.WellFormed (n, E, K)
-    · have hc5 : c5FreeRaw x =
-          decide (¬ (SimpleGraph.cycleGraph 5).IsIndContained (Graph (n, E, K))) := by
-        rw [c5FreeRaw, hasC5Raw_eq hE, Bool.eq_iff_iff, Bool.not_eq_true',
-          Bool.eq_false_iff, decide_eq_true_eq]
-        exact (hasC5_iff hwf).not
-      rw [hc5, Bool.eq_iff_iff, Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq,
-        decide_eq_true_eq, WellFormed, ChromaticNumberHFreeGraphs.WellFormed,
-        FixedKColorability.WellFormed]
-      constructor
-      · rintro ⟨⟨⟨hw, _, hnc5⟩, rfl⟩, hf⟩
-        exact ⟨⟨⟨hw, rfl⟩, hf⟩, hnc5⟩
-      · rintro ⟨⟨⟨hw, rfl⟩, hf⟩, hnc5⟩
-        exact ⟨⟨⟨hw, by simp, hnc5⟩, rfl⟩, hf⟩
-    · have h1 : ¬ WellFormed (n, E, K) := fun h => hwf h.1.1
-      have h2 : ¬ FixedKColorability.WellFormed 3 (n, E, K) := fun h => hwf h.1
-      simp [h1, h2]
+private theorem check_iff (i : GraphColoringInstance) (w : List ℕ) :
+    check (i, w) = true ↔ WellFormed i ∧
+      ∀ e ∈ i.2.1, color i.2.1 w e.1 ≠ color i.2.1 w e.2 := by
+  simp only [check, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, List.dedup_eq_self,
+    Bool.not_eq_true', decide_eq_false_iff_not]
+  rw [Bool.eq_false_iff]
+  constructor
+  · rintro ⟨hw, hk, hno, hp⟩
+    exact ⟨⟨⟨hw, by rw [hk]; decide, (hasC5_iff (i := i) hw).not.mp hno⟩, hk⟩, hp⟩
+  · rintro ⟨⟨⟨hw, -, hno⟩, hk⟩, hp⟩
+    exact ⟨hw, hk, (hasC5_iff hw).not.mpr hno, hp⟩
 
 /-- **3-COLORABILITY OF C5-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem threeColorabilityC5Free_mem_NP :
     threeColorabilityC5FreeDec ∈ Cslib.Complexity.NP := by
-  obtain ⟨p, R, hR, hiff⟩ := FixedKColorability.fixedKColorabilityDec_mem_NP 3
-  refine ⟨p, fun q => R q && c5FreeRaw q.1,
-    polyCombinePair hR (isPolyTime_fst.comp polyC5FreeRaw), fun x => ?_⟩
-  rw [threeColorabilityC5FreeDec_eq, Bool.and_eq_true, hiff x]
-  constructor
-  · rintro ⟨⟨w, hw, hRw⟩, hc⟩
-    exact ⟨w, hw, by simp [hRw, hc]⟩
-  · rintro ⟨w, hw, h⟩
-    rw [Bool.and_eq_true] at h
-    exact ⟨⟨w, hw, h.1⟩, h.2⟩
+  have hc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have hd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod hc polyCanonical_nat))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod hd polyDecodable_nat))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    ?_ polyCheck ?_ (Polynomial.C 10 * Polynomial.X) ?_
+  · intro x
+    cases h : bitDecode (α := GraphColoringInstance) x <;> simp [threeColorabilityC5FreeDec, h]
+  · rintro ⟨n, E, k⟩ w h
+    obtain ⟨hw, hp⟩ := (check_iff _ _).mp h
+    obtain rfl : k = 3 := hw.2
+    refine ⟨hw, ⟨SimpleGraph.Coloring.mk (fun v => ⟨color E w v, Nat.mod_lt _ (by decide)⟩) ?_⟩⟩
+    intro u v huv heq
+    simp only [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj] at huv
+    rcases huv.2 with h | h
+    · exact hp _ h (congrArg Fin.val heq)
+    · exact hp _ h (congrArg Fin.val heq.symm)
+  · rintro ⟨n, E, k⟩ ⟨hw, ⟨c⟩⟩
+    obtain rfl : k = 3 := hw.2
+    let vs := (orientations E).map Prod.fst
+    let paint (v : ℕ) : Fin 3 := if h : v < n then c ⟨v, h⟩ else 0
+    let w := vs.map fun v => (paint v).val
+    refine ⟨w, (check_iff _ _).mpr ⟨hw, ?_⟩, ?_⟩
+    · have lookup (v : ℕ) (hv : v ∈ vs) (hlt : v < n) : color E w v = (c ⟨v, hlt⟩).val := by
+        change (vs.map _).getD (vs.idxOf v) 0 % 3 = _
+        simp [List.getD_eq_getElem?_getD, List.getElem?_idxOf hv, paint, hlt,
+          Nat.mod_eq_of_lt (c ⟨v, hlt⟩).isLt]
+      rintro ⟨a, b⟩ he
+      obtain ⟨ha, hb, -⟩ := hw.1.1.2 _ he
+      have hab : hasEdge E a b = true := by simp [hasEdge, he]
+      have hba : hasEdge E b a = true := by simp [hasEdge, he]
+      rw [lookup a (List.mem_map_of_mem (f := Prod.fst) (mem_orientations.mpr hab)) ha,
+        lookup b (List.mem_map_of_mem (f := Prod.fst) (mem_orientations.mpr hba)) hb]
+      exact fun h => c.valid ((graph_adj_iff_hasEdge hw.1.1 ⟨a, ha⟩ ⟨b, hb⟩).mpr hab) (Fin.ext h)
+    · refine (PolyRaw.length_encode_list_le w 2 ?_).trans ?_
+      · intro x hx
+        obtain ⟨v, -, rfl⟩ := List.mem_map.mp hx
+        exact PolyRaw.length_encode_nat_mono (b := 2) (Nat.le_of_lt_succ (paint v).isLt)
+      · have h := PolyRaw.length_le_encode_list E
+        simp only [w, vs, orientations, List.length_map, List.length_append, Polynomial.eval_mul,
+          Polynomial.eval_C, Polynomial.eval_X, PolyRaw.length_encode_prod]
+        omega
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityC5Free

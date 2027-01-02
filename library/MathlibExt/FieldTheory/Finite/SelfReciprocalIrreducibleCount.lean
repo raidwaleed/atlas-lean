@@ -110,49 +110,33 @@ private theorem inverse_orbit_iff {L : Type*} [Field L] (q u : ℕ) (hu : 0 < u)
     (hper : ∀ k : ℕ, x ^ (q ^ k) = x ↔ u ∣ k) (m : ℕ) :
     x ^ (q ^ m) = x⁻¹ ↔ (∃ i : ℕ, x ^ (q ^ i) = x⁻¹) ∧
       ∃ e : ℕ, u = 2 * e ∧ e ∣ m ∧ Odd (m / e) := by
-  have shift (a b : ℕ) (ha : u ∣ a) : x ^ (q ^ (a + b)) = x ^ (q ^ b) := by
-    rw [pow_add, pow_mul, (hper a).2 ha]
-  have reduce (k : ℕ) : x ^ (q ^ k) = x ^ (q ^ (k % u)) := by
-    have h := shift (u * (k / u)) (k % u) (dvd_mul_right u _)
-    rwa [Nat.add_comm, Nat.mod_add_div] at h
+  have shift (a e : ℕ) : x ^ (q ^ (u * a + e)) = x ^ (q ^ e) := by
+    rw [pow_add, pow_mul, (hper _).2 (dvd_mul_right u a)]
   -- A shift to the inverse is not zero modulo u, but twice the shift is zero.
-  have halfway (k : ℕ) (hk : x ^ (q ^ k) = x⁻¹) : u = 2 * (k % u) := by
-    let j := k % u
-    have hj : x ^ (q ^ j) = x⁻¹ := (reduce k).symm.trans hk
-    have hj0 : j ≠ 0 := by
-      intro hz
-      have heq : x = x⁻¹ := by simpa [hz] using hj
-      exact hx2 (by calc
-        x ^ 2 = x * x⁻¹ := by rw [pow_two, ← heq]
-        _ = 1 := mul_inv_cancel₀ hx)
-    have hd : u ∣ j + j := (hper _).1 (by rw [pow_add, pow_mul, hj, inv_pow, hj, inv_inv])
-    have hjlt : j < u := Nat.mod_lt k hu
-    have hlo := Nat.le_of_dvd (show 0 < j + j by omega) hd
-    change u = 2 * j
-    by_contra hne
-    have hd' : u ∣ j + j - u := Nat.dvd_sub hd (dvd_refl u)
-    have := Nat.le_of_dvd (show 0 < j + j - u by omega) hd'
-    omega
-  have splitOdd (e t : ℕ) (he : u = 2 * e) : e * (2 * t + 1) = u * t + e := by
-    rw [Nat.mul_add, Nat.mul_one, ← Nat.mul_assoc, Nat.mul_comm e 2, ← he]
+  have halfway (k : ℕ) (hk : x ^ (q ^ k) = x⁻¹) : ∃ e t, u = 2 * e ∧ k = e * t ∧ Odd t := by
+    have hk0 : ¬ u ∣ k := fun hd => hx2 <| by
+      rw [pow_two]
+      nth_rw 2 [← (hper k).2 hd]
+      rw [hk, mul_inv_cancel₀ hx]
+    obtain ⟨t, ht⟩ : u ∣ k + k := (hper _).1 (by rw [pow_add, pow_mul, hk, inv_pow, hk, inv_inv])
+    have hto : Odd t := by
+      by_contra ho
+      obtain ⟨s, rfl⟩ := Nat.not_odd_iff_even.mp ho
+      exact hk0 ⟨s, by rw [Nat.mul_add] at ht; omega⟩
+    obtain ⟨e, rfl⟩ : 2 ∣ u := (Nat.coprime_two_left.mpr hto).dvd_of_dvd_mul_right ⟨k, by omega⟩
+    exact ⟨e, t, rfl, by rw [Nat.mul_assoc] at ht; omega, hto⟩
   constructor
   · intro hm
-    let e := m % u
-    have he : u = 2 * e := halfway m hm
-    have hepos : 0 < e := by omega
-    have hmul : m = e * (2 * (m / u) + 1) := by
-      rw [splitOdd e _ he, Nat.add_comm]
-      exact (Nat.mod_add_div m u).symm
-    refine ⟨⟨m, hm⟩, e, he, ⟨_, hmul⟩, m / u, ?_⟩
-    conv_lhs => arg 1; rw [hmul]
-    exact Nat.mul_div_cancel_left _ hepos
-  · rintro ⟨⟨i, hi⟩, e, he, hd, t, ht⟩
-    have hre : i % u = e := by have := halfway i hi; omega
-    have hm : m = u * t + e := calc
-      m = e * (m / e) := (Nat.mul_div_cancel' hd).symm
-      _ = u * t + e := by rw [ht, splitOdd e t he]
-    rw [hm, shift _ _ (dvd_mul_right u t), ← hre]
-    exact (reduce i).symm.trans hi
+    obtain ⟨e, t, he, rfl, ht⟩ := halfway m hm
+    exact ⟨⟨_, hm⟩, e, he, dvd_mul_right e t, by rwa [Nat.mul_div_cancel_left _ (by omega)]⟩
+  · rintro ⟨⟨i, hi⟩, e, he, ⟨s, rfl⟩, hs⟩
+    obtain ⟨e', t, he', rfl, a, rfl⟩ := halfway i hi
+    obtain rfl : e = e' := by omega
+    rw [Nat.mul_div_cancel_left _ (by omega)] at hs
+    obtain ⟨b, rfl⟩ := hs
+    have split (c : ℕ) : e * (2 * c + 1) = u * c + e := by rw [he]; ring
+    rw [split, shift] at hi ⊢
+    exact hi
 
 private theorem torus_count (L : Type*) [Field L] [Finite L] (Q : ℕ)
     (hL : Nat.card L = Q ^ 2) :
@@ -161,97 +145,57 @@ private theorem torus_count (L : Type*) [Field L] [Finite L] (Q : ℕ)
   classical
   let _ := Fintype.ofFinite L
   rw [Nat.card_eq_fintype_card] at hL
+  have hneg : (-1 : L) = 1 ↔ ¬ Odd Q := by
+    rw [neg_one_eq_one_iff, FiniteField.even_card_iff_char_two, hL, ← Nat.even_iff,
+      Nat.even_pow' two_ne_zero, Nat.not_odd_iff_even]
   let s := Finset.univ.filter fun x : L => x ^ (Q + 1) = 1
   have hs : s.card = Q + 1 := FiniteField.card_pow_add_one_eq_one_of_card_eq_sq hL
-  have hsplit : (s.filter fun x => x ^ 2 = 1).card + (s.filter fun x => x ^ 2 ≠ 1).card =
-      Q + 1 := (s.card_filter_add_card_filter_not (fun x => x ^ 2 = 1)).trans hs
+  have hsplit := (s.card_filter_add_card_filter_not (fun x => x ^ 2 = 1)).trans hs
+  have hbad : s.filter (fun x => x ^ 2 = 1) = {1, -1} := by
+    ext x
+    simp only [s, Finset.mem_filter, Finset.mem_univ, true_and, sq_eq_one_iff,
+      Finset.mem_insert, Finset.mem_singleton]
+    refine ⟨And.right, fun hx => ⟨?_, hx⟩⟩
+    rcases hx with rfl | rfl
+    · exact one_pow _
+    · by_cases hQ : Odd Q
+      · exact (hQ.add_odd odd_one).neg_one_pow
+      · rw [hneg.mpr hQ, one_pow]
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype, ← Finset.filter_filter]
-  change (s.filter fun x => x ^ 2 ≠ 1).card = _
-  by_cases hQ : Odd Q
-  · have hne : (-1 : L) ≠ 1 := by
-      apply Ring.neg_one_ne_one_of_char_ne_two
-      intro hchar
-      have heven := FiniteField.even_card_of_char_two hchar
-      rw [hL] at heven
-      exact (Nat.not_odd_iff_even.mpr (Nat.even_iff.mpr heven)) hQ.pow
-    have he : Even (Q + 1) := hQ.add_odd odd_one
-    have hbad : s.filter (fun x => x ^ 2 = 1) = {1, -1} := by
-      ext x
-      simp only [s, Finset.mem_filter, Finset.mem_univ, true_and, sq_eq_one_iff,
-        Finset.mem_insert, Finset.mem_singleton]
-      refine ⟨And.right, fun hx => ⟨?_, hx⟩⟩
-      rcases hx with rfl | rfl <;> simp [he.neg_one_pow]
-    rw [hbad, Finset.card_pair hne.symm] at hsplit
-    simp only [ite_eq_left hQ]
-    omega
-  · have ho : Odd (Q + 1) := (Nat.not_odd_iff_even.mp hQ).add_odd odd_one
-    have hbad : s.filter (fun x => x ^ 2 = 1) = {1} := by
-      ext x
-      simp only [s, Finset.mem_filter, Finset.mem_univ, true_and, sq_eq_one_iff,
-        Finset.mem_singleton]
-      constructor
-      · rintro ⟨hx, rfl | rfl⟩
-        · rfl
-        · simpa only [ho.neg_one_pow] using hx
-      · rintro rfl
-        exact ⟨one_pow _, Or.inl rfl⟩
-    rw [hbad, Finset.card_singleton] at hsplit
-    simp only [ite_eq_right hQ, Nat.sub_zero]
-    omega
+  rw [hbad, Finset.card_insert_eq_ite] at hsplit
+  change (s.filter fun x => ¬ x ^ 2 = 1).card = _
+  by_cases hQ : Odd Q <;> simp [hQ, eq_comm (a := (1 : L)), hneg] at hsplit ⊢ <;> omega
 
-private def oddPart (f : ArithmeticFunction ℤ) : ArithmeticFunction ℤ :=
-  ⟨fun n => if Odd n then f n else 0, by simp⟩
-
-private theorem oddPart_mul (f g : ArithmeticFunction ℤ) :
-    oddPart f * oddPart g = oddPart (f * g) := by
-  ext n
-  change (∑ p ∈ n.divisorsAntidiagonal,
-    (if Odd p.1 then f p.1 else 0) * (if Odd p.2 then g p.2 else 0)) =
-      if Odd n then (f * g) n else 0
-  rw [ArithmeticFunction.mul_apply, Finset.ite_sum_zero]
-  refine Finset.sum_congr rfl fun p hp => ?_
-  rw [← (Nat.mem_divisorsAntidiagonal.mp hp).1]
-  by_cases h₁ : Odd p.1 <;> by_cases h₂ : Odd p.2 <;> simp [Nat.odd_mul, h₁, h₂]
-
-private theorem oddPart_one : oddPart 1 = 1 := by
-  ext n
-  by_cases h : n = 1 <;> simp [oddPart, ArithmeticFunction.one_apply, h]
-
-private theorem oddPart_mul_apply (f g : ArithmeticFunction ℤ) (n : ℕ) :
-    (oddPart f * g) n = ∑ d ∈ n.divisors with Odd d, f d * g (n / d) := by
-  rw [ArithmeticFunction.mul_apply, Nat.sum_divisorsAntidiagonal (fun d e => oddPart f d * g e),
-    Finset.sum_filter]
-  exact Finset.sum_congr rfl fun d _ => by by_cases hd : Odd d <;> simp [oddPart, hd]
-
+-- For `f : ℕ → ℤ` let `P f` agree with `f` at odd arguments and be zero at even ones. Then
+-- `P (f * g) = P f * P g` for Dirichlet convolution, because a product is odd exactly when both
+-- factors are, and `P` keeps the unit, because `1` is odd. At `n`, `P f * g` is the sum of
+-- `f d * g (n / d)` over the odd divisors `d` of `n`. This is another way to see the theorem
+-- below: it is Möbius inversion with `P μ` and `P 1` in place of `μ` and `1`.
 private theorem odd_invert (F G : ℕ → ℤ)
     (h : ∀ n : ℕ, 0 < n → F n = ∑ d ∈ n.divisors with Odd d, G (n / d))
     (n : ℕ) (hn : 0 < n) :
     G n = ∑ d ∈ n.divisors with Odd d, ArithmeticFunction.moebius d * F (n / d) := by
-  let lift (H : ℕ → ℤ) : ArithmeticFunction ℤ :=
-    ⟨fun k => if k = 0 then 0 else H k, by simp⟩
-  let Z : ArithmeticFunction ℤ := ArithmeticFunction.zeta
-  have hF : lift F = oddPart Z * lift G := by
-    ext k
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · simp
-    rw [oddPart_mul_apply]
-    change (if k = 0 then 0 else F k) = _
-    rw [ite_eq_right hk.ne', h k hk]
-    refine Finset.sum_congr rfl fun d hd => ?_
-    have hd' := (Finset.mem_filter.mp hd).1
-    have hq := Nat.div_pos (Nat.divisor_le hd') (Nat.pos_of_mem_divisors hd')
-    simp [Z, ArithmeticFunction.zeta_apply_ne (Nat.pos_of_mem_divisors hd').ne', lift, hq.ne']
-  have hG : oddPart ArithmeticFunction.moebius * lift F = lift G := by
-    rw [hF, ← mul_assoc, oddPart_mul, ArithmeticFunction.moebius_mul_coe_zeta, oddPart_one, one_mul]
-  calc
-    G n = (lift G) n := by simp [lift, hn.ne']
-    _ = (oddPart ArithmeticFunction.moebius * lift F) n := by rw [hG]
-    _ = _ := by
-      rw [oddPart_mul_apply]
-      refine Finset.sum_congr rfl fun d hd => ?_
-      have hd' := (Finset.mem_filter.mp hd).1
-      have hq := Nat.div_pos (Nat.divisor_le hd') (Nat.pos_of_mem_divisors hd')
-      simp [lift, hq.ne']
+  obtain ⟨a, k, hk, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hn.ne'
+  -- The odd divisors of `2 ^ a * i`, for odd `i`, are the divisors of `i`.
+  have key (H : ℕ → ℕ → ℤ) (i : ℕ) (hi : Odd i) :
+      ∑ d ∈ (2 ^ a * i).divisors with Odd d, H d (2 ^ a * i / d) =
+        ∑ d ∈ i.divisors, H d (2 ^ a * (i / d)) := by
+    have hdiv : (2 ^ a * i).divisors.filter Odd = i.divisors := by
+      ext d
+      simp only [Finset.mem_filter, Nat.mem_divisors]
+      exact ⟨fun h => ⟨(h.2.coprime_two_right.pow_right a).dvd_of_dvd_mul_left h.1.1, hi.pos.ne'⟩,
+        fun h => ⟨⟨h.1.mul_left _, by have := hi.pos; positivity⟩, hi.of_dvd_nat h.1⟩⟩
+    rw [hdiv]
+    exact Finset.sum_congr rfl fun d hd => by
+      rw [Nat.mul_div_assoc _ (Nat.dvd_of_mem_divisors hd)]
+  rw [key (fun d e => ArithmeticFunction.moebius d * F e) k hk]
+  have := (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq_on (f := fun i => G (2 ^ a * i))
+    (g := fun i => F (2 ^ a * i)) {i | Odd i} fun _ _ hd hi => hi.of_dvd_nat hd).mp
+    (fun i hi ho => by
+      rw [h _ (by positivity), key (fun _ => G) i ho]
+      exact (Nat.sum_div_divisors i fun d => G (2 ^ a * d)).symm) k hk.pos hk
+  exact this.symm.trans (Nat.sum_divisorsAntidiagonal fun d e =>
+    ArithmeticFunction.moebius d * F (2 ^ a * e))
 
 private theorem sum_odd_cofactor {A : Type*} [AddCommMonoid A] (G : ℕ → A) (n : ℕ) :
     (∑ e ∈ n.divisors with Odd (n / e), G e) = ∑ d ∈ n.divisors with Odd d, G (n / d) := by

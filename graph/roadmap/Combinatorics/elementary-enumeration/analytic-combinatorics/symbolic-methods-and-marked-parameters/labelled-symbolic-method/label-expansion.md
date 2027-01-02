@@ -1,11 +1,12 @@
 # Order-preserving expansion of labels
 
-For a standard-labelled object of size $n$ and an $n$-element set $S\subseteq\mathbb Z$, expansion onto $S$ replaces label $j$ by the $j$th smallest element of $S$. This is transport by the unique increasing bijection $[n]\to S$, also for $n=0$. Reduction from $S$ uses the inverse bijection.
+Let $S$ be a finite subset of a linearly ordered set, and put $n=|S|$. The order-preserving expansion onto $S$ is the unique increasing bijection $\{0,\ldots,n-1\}\to S$. It sends $j$ to the element of $S$ that has exactly $j$ elements of $S$ below it. For $n=0$ both sets are empty.
 
-## Depends on
+See [Weak and standard labels on a finite structure](labelled-object.md) and [Order-preserving reduction of labels](label-reduction.md).
 
-- [Weak and standard labels on a finite structure](labelled-object.md)
-- [Order-preserving reduction of labels](label-reduction.md)
+## Remarks
+
+The source's claims beyond the statement above. The source numbers the labels from $1$. For a standard-labelled object of size $n$ and an $n$-element set $S\subseteq\mathbb Z$, expansion onto $S$ replaces label $j$ by the $j$th smallest element of $S$. Reduction from $S$ uses the inverse bijection.
 
 ## Sources
 

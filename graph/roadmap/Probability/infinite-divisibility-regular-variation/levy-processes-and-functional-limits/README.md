@@ -2,6 +2,9 @@
 
 Continuous-time Lévy processes, multivariate Lévy–Khintchine uniqueness, Poisson random measures of jumps, the Lévy–Itô path decomposition, subordinators, $\alpha$-stable processes, Skorokhod-space functional limit theorems, and Wiener–Hopf factorization.
 
+Mathematics Subject Classification (MSC2020): 60G51.
+
+- [Generators, jumps and hitting probabilities of Lévy processes: core results](generators-jumps-and-hitting-core-results.md)
 - [Lévy process and characteristic exponent](levy-process-definition.md)
 - [A compound Poisson process is a Lévy process](compound-poisson-process-is-a-levy-process.md)
 - [A sum of independent Lévy processes is a Lévy process](sum-of-independent-levy-processes.md)

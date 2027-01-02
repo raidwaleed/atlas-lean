@@ -25,3 +25,12 @@ example :
     ⟨by norm_num,by norm_num⟩).2.1
   have a := (h (1/6) (by norm_num)).2; have b := (h (1/3) (by norm_num)).2
   change T _=_ at a b; exact ⟨by rw [a]; norm_num,by rw [b]; norm_num⟩
+
+-- A receiver that loses every packet always waits, whatever the other receiver does.
+example (n : ℕ) :
+    let S := Nat.rec (motive := fun _ => ℝ × ℝ × ℝ) (1, 0, 0)
+      (fun _ z => (1 / 3 * z.1, (1 - 1 / 3) * z.1 + 1 * z.2.1,
+        (1 / 3 - 1 / 3) * z.1 + 1 / 3 * z.2.2)) n
+    S.1 + S.2.1 + S.2.2 = 1 := by
+  intro S
+  exact ((two_receiver_waiting_probability 1 (1 / 3) (1 / 3) (by norm_num)).2.1 rfl).2 n

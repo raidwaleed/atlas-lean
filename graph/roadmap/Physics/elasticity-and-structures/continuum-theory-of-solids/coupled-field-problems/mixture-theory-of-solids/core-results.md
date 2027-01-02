@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 74F20.
 
 ## Depends on
 
-- [Darcy's law with intrinsic permeability and hydraulic head](../../../../fluid-mechanics/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
+- [Darcy's law with intrinsic permeability and hydraulic head](../../../../fluid-mechanics/porous-media/flow-in-porous-media/darcy-law-with-intrinsic-permeability-and-hydraulic-head.md)
 - [Compression-positive effective stress](../../../../../EarthScience/hydrology-and-surface-processes/part-02/excess-pore-pressure-and-effective-stress/effective-stress-compression-positive.md)
 
 ## Proof depends on
@@ -29,7 +29,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Flow in porous media](../../../../fluid-mechanics/flow-in-porous-media/README.md)
+- [Flow in porous media](../../../../fluid-mechanics/porous-media/flow-in-porous-media/README.md)
 - [Rock physics, poroelasticity and homogenization](../../../../../EarthScience/solid-earth-geophysics/rock-physics-poroelasticity-and-homogenization/README.md)
 
 ## Sources

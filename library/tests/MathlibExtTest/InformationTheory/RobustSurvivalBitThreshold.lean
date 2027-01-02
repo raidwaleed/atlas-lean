@@ -20,3 +20,10 @@ example (t : ℝ) (ht : 0 < t) :
   have h := (robust_survival_bit_threshold 1 9 (by norm_num) (by norm_num)).2.2.2 t ht
   norm_num [Real.sqrt_eq_iff_eq_sq] at h ⊢
   exact h
+
+-- Threshold 0 is allowed here: the bit is then constant, and 3 stays the only best threshold.
+example (t : ℝ) (ht : 0 ≤ t) :
+    min (t / (1+t)^2) (9*t / (9+t)^2) = 3/16 ↔ t = 3 := by
+  have h := (robust_survival_bit_threshold_of_nonneg 1 9 (by norm_num) (by norm_num)).2.2.2 t ht
+  norm_num [Real.sqrt_eq_iff_eq_sq] at h ⊢
+  exact h

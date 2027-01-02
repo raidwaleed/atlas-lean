@@ -10,7 +10,8 @@
 
 - [Decreasing tails of the line-of-descent series](line-of-descent-series-cutoffs.md)
 - [Alternating-series bounds for the line-of-descent probabilities](alternating-series-bounds-for-q-n-t.md)
-- [Exact sampling of the mutation line count from infinity](exact-sampling-of-the-mutation-line-count.md)
+- [Finite refinement away from a cumulative line probability](finite-refinement-away-from-a-cumulative-line-probability.md)
+- [Almost sure termination and law of a single-uniform line-count sampler](almost-sure-termination-and-law-of-a-single-uniform-line-count-sampler.md)
 
 - [Orthonormal normalization of shifted Jacobi polynomials](jacobi-and-gegenbauer-polynomials-on-0-1.md)
 
@@ -25,6 +26,14 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Multivariate Jacobi polynomials on the simplex](multivariate-jacobi-on-the-simplex.md)
+- [Dirichlet orthogonality and norms of simplex Jacobi polynomials](simplex-jacobi-orthogonality-and-norms.md)
+- [Neutral Wright–Fisher generator in stick-breaking coordinates](neutral-stick-breaking-generator.md)
+- [Jacobi eigenfunctions of the neutral multi-allele generator](neutral-jacobi-eigenfunction-equation.md)
+- [Multi-allelic Wright–Fisher generator with diploid selection](multi-allele-selection-generator.md)
+- [Differential eigenvalue problem for the selected Wright–Fisher generator](selected-wright-fisher-eigenproblem.md)
+- [Exponentially tilted Jacobi functions on the allele-frequency simplex](tilted-multivariate-jacobi-functions.md)
+- [Generator action on a tilted Jacobi function](selected-generator-on-tilted-jacobi.md)
 - [Classical Jacobi polynomial](classical-jacobi-polynomial.md)
 - [Jacobi eigenfunction moments for the Wright–Fisher martingale problem](jacobi-transition-eigenfunction-moments.md)
 - [Polynomial density ratio for a fixed mutation line count](fixed-line-count-beta-density-ratio.md)

@@ -6,6 +6,10 @@ For a group presentation $\langle X \mid w = 1 \rangle$, the prefix monoid is th
 
 Whether the problem is decidable for every cyclically reduced relator is open (a question of Bestvina's problem list recalled in the source). The source proves decidability for many one-relator groups low in the Magnus–Moldavanskii hierarchy.
 
+## Proof sketch
+
+Let $H = \langle a, b \mid abab^{-1}a^{-1}ba^{-1}b^{-1} = 1 \rangle$; by Gray's work a fixed finitely generated submonoid of $H$ has undecidable membership. The source builds a reduced word $w$ from conjugates of this relator and its cyclic shift, interleaved with the submonoid generators, so that the prefix monoid of $\langle X \mid w = 1 \rangle$ encodes membership in that submonoid.
+
 ## Depends on
 
 - [Prefix membership problem of a group presentation](prefix-membership-problem.md)

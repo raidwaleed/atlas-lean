@@ -1,5 +1,8 @@
 # Operators on orthogonal sums and their blocks
 
+Mathematics Subject Classification (MSC2020): 47A08.
+
+- [Operator matrices: core results](operator-matrices-core-results.md)
 - [Orthogonal Sum](orthogonal-sum.md)
 
 ## Coordinates

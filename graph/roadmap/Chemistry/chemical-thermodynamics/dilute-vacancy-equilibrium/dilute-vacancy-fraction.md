@@ -1,29 +1,24 @@
 # Equilibrium vacancy fraction in the dilute regime
 
-Fix a positive site count $N>0$, absolute temperature $T>0$, dimensionless prefactor $A>0$, formation enthalpy per vacancy $H_v>0$ and Boltzmann constant $k_B>0$. In the dilute equilibrium model, define the mean vacancy fraction and count by
+Fix an absolute temperature $T>0$, dimensionless prefactor $A>0$, formation enthalpy per vacancy $H_v>0$ and Boltzmann constant $k_B>0$. In the dilute equilibrium model, define the mean vacancy fraction by
 
 $$
-x_v=A\exp\left(-\frac{H_v}{k_BT}\right),
-\qquad n_v=Nx_v.
+x_v=A\exp\left(-\frac{H_v}{k_BT}\right).
 $$
 
-Here $H_v$ is energy per vacancy, not molar enthalpy; $H_v$ and $k_BT$ use the same energy unit. The exponential is the [Boltzmann factor at an absolute temperature](../../../Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/boltzmann-factor.md), with energy already divided by the Boltzmann constant, $E=H_v/k_B$, expressed in kelvin, and absolute temperature $T$ also in kelvin. The prefactor $A$ is outside this factor. The count $n_v$ is a real-valued mean, not necessarily an integer; no probability distribution over defect configurations is specified.
+Here $H_v$ is energy per vacancy, not molar enthalpy; $H_v$ and $k_BT$ use the same energy unit. The exponential is the [Boltzmann factor at an absolute temperature](../../../Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/boltzmann-factor.md), with energy already divided by the Boltzmann constant, $E=H_v/k_B$, expressed in kelvin, and absolute temperature $T$ also in kelvin. The prefactor $A$ is outside this factor. No probability distribution over defect configurations is specified.
 
 ## Units and well-definedness
 
-The exponent is dimensionless. A molar formation enthalpy would instead pair with the gas constant $R$; that convention is not used here. The denominator $k_BT$ is positive, so the expressions are defined. Positivity of $A$, $N$ and the exponential gives $x_v>0$ and $n_v>0$. Since $N>0$, the equivalent relation is $n_v/N=x_v$.
+The exponent is dimensionless. A molar formation enthalpy would instead pair with the gas constant $R$; that convention is not used here. The denominator $k_BT$ is positive, so the expression is defined. Positivity of $A$ and the exponential gives $x_v>0$.
 
 ## Scope
 
 This is the source's dilute-defect model, not an exact concentrated-defect occupation law. The formula alone does not ensure $x_v<1$ for arbitrary positive parameter values; its physical interpretation must not be extrapolated to a prediction comparable to or larger than the entire site population. No additional cutoff parameter is part of the definition.
 
-## Depends on
+## Remarks
 
-- [Boltzmann factor at an absolute temperature](../../../Physics/quantities-and-measurement/quantity-calculus-and-dimensionless-groups/boltzmann-factor.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. For a positive site count $N$, the [mean vacancy count](../vacancy-count.md) is $n_v=Nx_v$: a real-valued mean, not necessarily an integer, with $n_v>0$ and $n_v/N=x_v$.
 
 ## Sources
 

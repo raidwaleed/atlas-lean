@@ -67,6 +67,13 @@ example : stochQBellman chain (1 / 2) (ofDet fun _ => true) qTrue = qBellman cha
       rfl
     · exact absurd rfl ha
 
+/-- The uniform policy also takes the action `false`, which doesn't maximize, so its average
+differs from the maximum in every state. -/
+example (x : Bool) : uniform.expect qTrue x ≠ qMax qTrue x := fun h => by
+  have maximal := (expect_eq_qMax_iff uniform qTrue x).1 h false (by rw [uniform_prob]; norm_num)
+  rw [qMax_qTrue] at maximal
+  norm_num [qTrue] at maximal
+
 /-- The attaining policy of the theorem gives `T Q = 2` at `(false, true)` when `γ = 1/2`. -/
 example :
     ∃ π : StochasticPolicy Bool Bool, stochQBellman chain (1 / 2) π qTrue (false, true) = 2 := by

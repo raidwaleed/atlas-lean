@@ -22,6 +22,14 @@ Here $\varepsilon=0$ for an exact minimum. If the empirical infimum is not attai
 
 - Scott and Nowak, Lemma 4: failure of the mass or volume comparison for exact minimizers requires a deviation beyond the penalty.
 
+## Proof sketch
+
+Let $P_n$ be the empirical measure of $S$. On the event of the uniform deviation bound, every $G\in\mathcal G$ with $P(G)\ge\alpha$ satisfies $P_n(G)\ge\alpha-\phi(G,S,\delta)$, so the empirical feasible class is nonempty and $\mu(\widehat G)$ is at most the population constrained infimum $\mu_{\mathcal G,\alpha}$ plus $\varepsilon$. Feasibility of $\widehat G$ and the deviation bound give $P(\widehat G)\ge\alpha-2\phi(\widehat G,S,\delta)$.
+
+## Remarks
+
+For a VC class of dimension $V\ge1$, with the usual measurability, and $n\ge2$, the penalty can be taken independent of $G$ and $S$ and of order $O(\sqrt{(V\log n+\log(1/\delta))/n})$.
+
 ## Sources
 
 - C. D. Scott and R. D. Nowak, [*Learning Minimum Volume Sets*](https://jmlr.org/papers/volume7/scott06a/scott06a.pdf), Journal of Machine Learning Research 7 (2006), §2, Theorem 3 and Lemma 4, p. 670, §2.5, p. 673, Appendix A, pp. 695-696, and Appendix D, p. 698 (off the deviation event every set of $\mathcal G_\alpha$ is empirically feasible).

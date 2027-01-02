@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/metabolic-networks/conic-flux-balance-analysis/weighted-geometric-mean-bound-on-a-flux-with-several-substrates.md"}], "id": "af_bd8174edf9881107167628c7", "object": [{"location": {"declaration": "Domains.Biology.SystemsBiology.ConicFluxBalance.convex_setOf_le_prod_rpow"}}]}

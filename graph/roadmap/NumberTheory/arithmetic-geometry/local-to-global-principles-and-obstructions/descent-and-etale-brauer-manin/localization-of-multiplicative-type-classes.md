@@ -15,9 +15,21 @@ Here $a_v$ is the localization of $a$, and the cup product uses character evalua
 - [The type of a torsor under a group of multiplicative type](torsor-character-type.md)
 - [Local invariants and global reciprocity](../hasse-principle-and-brauer-groups/brauer-hasse-noether-exact-sequence.md)
 
+## Proof depends on
+
+- [Local pairings of a Galois module and its dual over a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/local-pairings-of-a-module-and-its-dual.md), for the finiteness of the sum and the necessity of the condition
+- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for the unramified classes
+- [Points of smooth schemes lift over Henselian local rings](../../../../AlgebraicGeometry/schemes-and-morphisms/properties-of-morphisms/exists-comp-eq-id-and-spec-map-comp-eq-o.md), for the comparison of $H^1(\mathcal O_v,\mathcal S)$ with the unramified classes
+- [Poitou–Tate exact sequence](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-exact-sequence.md), for finite $S$
+- [Cohomology as a direct limit over finite quotients](../../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-as-a-direct-limit-over-finite-quotients.md), for the finite unramified levels of the integral classes
+
 ## Expansion
 
-Construct the local Tate pairings, check vanishing on the integral classes outside finitely many places and isolate exactness at the restricted product. Treat tori separately from groups with a finite component group.
+The local pairings, their vanishing on the integral classes outside finitely many places, and the necessity of the condition have a page, listed first under Proof depends on. For finite $S$ the sufficiency is the exactness of the Poitou–Tate sequence at the restricted product. It remains to give pages for:
+
+- the sufficiency of the condition when $S$ is a torus;
+- the sufficiency for a group $S$ of positive dimension with a nontrivial finite component group, treated separately from tori;
+- the vanishing of $H^1(\mathcal O_v,\mathcal S)$ for a torus, which makes the middle term a direct sum.
 
 ## Sources
 

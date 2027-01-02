@@ -198,8 +198,8 @@ private theorem sigmaBiunitary_ratio_bound (n : ℕ) (hn : n ≠ 0) (s : Finset 
   simpa only [Nat.cast_pow] using sigmaBiunitary_ratio_ge_one
     (p ^ n.factorization p) (pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero)
 
-/-- **32 does not divide $\sigma^{**}(n)$.** If $\sigma^{**}(n) = 3 n$ with $n \ne 0$ and $2^4$
-exactly divides $n$, then $32$ does not divide $\sigma^{**}(n)$. -/
+/-- **32 does not divide $\sigma^{\ast\ast}(n)$.** If $\sigma^{\ast\ast}(n) = 3 n$ with $n \ne 0$
+and $2^4$ exactly divides $n$, then $32$ does not divide $\sigma^{\ast\ast}(n)$. -/
 public theorem not_thirtyTwo_dvd_sigmaBiunitary (n : ℕ) (hn : n ≠ 0)
     (hσ : sigmaBiunitary n = 3 * n) (he : n.factorization 2 = 4) :
     ¬ 32 ∣ sigmaBiunitary n := by

@@ -188,6 +188,33 @@ private theorem hsReach_restrict {C : Type*} (R R' : C → C → Prop) {s t : C}
   intro a c hstep hpath ih
   exact Relation.ReflTransGen.head (hall a c hstep hpath) ih
 
+/-- Both ends of an auxiliary edge are reachable if its target leads to `α₀` along
+    a subrelation of the auxiliary digraph. -/
+private theorem hsReach_endpoints {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    {H : SimpleGraph V} [instAdj : DecidableRel H.Adj] {U : Finset V} {K : Finset C}
+    {f : V → C} {σ τ α₀ : C} {R : C → C → Prop} (he : hsEdge H U K f σ τ)
+    (htail : Relation.ReflTransGen R τ α₀) (hsub : R ≤ hsEdge H U K f) :
+    σ ∈ hsReachSet H U K f α₀ ∧ τ ∈ hsReachSet H U K f α₀ := by
+  have hp := Relation.ReflTransGen.mono hsub _ _ htail
+  exact ⟨(hsMem_reach H U K f α₀ σ).mpr ⟨he.1, hp.head he⟩,
+    (hsMem_reach H U K f α₀ τ).mpr ⟨he.2.1, hp⟩⟩
+
+/-- An auxiliary edge `σ → τ` survives recoloring `x` from a color other than `σ`
+    to a color other than `τ`. -/
+private theorem hsEdge_update {V C : Type*} [instV : DecidableEq V] [instC : DecidableEq C]
+    {H : SimpleGraph V} {U : Finset V} {K : Finset C} {f : V → C} {σ τ : C}
+    (he : hsEdge H U K f σ τ) (x : V) (c : C) (hσ : σ ≠ f x) (hτ : τ ≠ c) :
+    hsEdge H U K (Function.update f x c) σ τ := by
+  obtain ⟨hσK, hτK, hστ, w, hw, hfw, hno⟩ := he
+  have hwx : w ≠ x := fun h => hσ (hfw.symm.trans (congrArg f h))
+  refine ⟨hσK, hτK, hστ, w, hw, (Function.update_of_ne hwx c f).trans hfw, ?_⟩
+  intro y hy hfy
+  by_cases hyx : y = x
+  · rw [hyx, Function.update_self] at hfy
+    exact (hτ hfy.symm).elim
+  · rw [Function.update_of_ne hyx] at hfy
+    exact hno y hy hfy
+
 /-- Additive cancellation of two composed single-vertex moves. -/
 private theorem hsArith_cancel {A B Cc : ℕ} {p q r : Prop}
     [Decidable p] [Decidable q] [Decidable r]
@@ -197,41 +224,11 @@ private theorem hsArith_cancel {A B Cc : ℕ} {p q r : Prop}
   by_cases hp : p <;> by_cases hq : q <;> by_cases hr : r <;>
     simp only [hp, hq, hr, ite_true, ite_false] at * <;> omega
 
-/-- Workhorse: a set mapping into `X` fibers over `X`. -/
-private theorem hsCount_gen {V C : Type*} [DecidableEq C]
-    (s : Finset V) (X : Finset C) (f : V → C)
-    (hmaps : ∀ u ∈ s, f u ∈ X) :
-    s.card = ∑ c ∈ X, (s.filter fun u => f u = c).card := by
-  apply Finset.card_eq_sum_card_fiberwise
-  intro u hu
-  exact Finset.mem_coe.mpr (hmaps u (Finset.mem_coe.mp hu))
-
 /-- Vertices of `U` with color in `X`, counted by class. -/
 private theorem hsCount_class {V C : Type*} [DecidableEq V] [DecidableEq C]
     (U : Finset V) (X : Finset C) (f : V → C) :
-    (U.filter fun u => f u ∈ X).card = ∑ c ∈ X, (hsCls U f c).card := by
-  have hgen := hsCount_gen (U.filter fun u => f u ∈ X) X f (by
-    intro u hu
-    simp only [Finset.mem_filter] at hu
-    exact hu.2)
-  refine hgen.trans ?_
-  apply Finset.sum_congr rfl
-  intro c hc
-  have hfib : (U.filter fun u => f u ∈ X).filter (fun u => f u = c) =
-      hsCls U f c := by
-    ext u
-    simp only [Finset.mem_filter, hsMem_cls]
-    exact ⟨fun ⟨⟨huU, _⟩, hfc⟩ => ⟨huU, hfc⟩,
-      fun ⟨huU, hfc⟩ => ⟨⟨huU, by rw [hfc]; exact hc⟩, hfc⟩⟩
-  rw [hfib]
-
-/-- Total vertex count as a sum of class sizes. -/
-private theorem hsCount_total {V C : Type*} [DecidableEq V] [DecidableEq C]
-    (U : Finset V) (K : Finset C) (f : V → C) (hmaps : hsMaps U K f) :
-    U.card = ∑ c ∈ K, (hsCls U f c).card := by
-  have h := hsCount_class U K f
-  rw [Finset.filter_true_of_mem (fun u hu => hmaps u hu)] at h
-  exact h
+    (U.filter fun u => f u ∈ X).card = ∑ c ∈ X, (hsCls U f c).card :=
+  (Finset.sum_card_fiberwise_eq_card_filter U X f).symm
 
 /-- Neighbours of `v` with color in `X`, counted by class. -/
 private theorem hsCount_nbr {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -239,21 +236,10 @@ private theorem hsCount_nbr {V C : Type*} [DecidableEq V] [DecidableEq C]
     (U : Finset V) (X : Finset C) (f : V → C) (v : V) :
     ((U.filter fun u => f u ∈ X).filter fun u => H.Adj v u).card =
       ∑ c ∈ X, (hsNbr H (hsCls U f c) v).card := by
-  have hgen := hsCount_gen ((U.filter fun u => f u ∈ X).filter
-    fun u => H.Adj v u) X f (by
-    intro u hu
-    simp only [Finset.mem_filter] at hu
-    exact hu.1.2)
-  refine hgen.trans ?_
-  apply Finset.sum_congr rfl
-  intro c hc
-  have hfib : ((U.filter fun u => f u ∈ X).filter fun u => H.Adj v u).filter
-      (fun u => f u = c) = hsNbr H (hsCls U f c) v := by
-    ext u
-    simp only [Finset.mem_filter, hsMem_cls, hsMem_nbr]
-    exact ⟨fun ⟨⟨⟨huU, _⟩, hadj⟩, hfc⟩ => ⟨⟨huU, hfc⟩, hadj⟩,
-      fun ⟨⟨huU, hfc⟩, hadj⟩ => ⟨⟨⟨huU, by rw [hfc]; exact hc⟩, hadj⟩, hfc⟩⟩
-  rw [hfib]
+  rw [Finset.filter_comm, hsCount_class]
+  refine Finset.sum_congr rfl fun c _ => ?_
+  unfold hsCls hsNbr
+  rw [Finset.filter_comm]
 
 /-- The class of a color inside a subset. -/
 private theorem hsCls_sub {V C : Type*} [DecidableEq V] [DecidableEq C]
@@ -320,41 +306,12 @@ private theorem hsShiftPath {V C : Type*} [DecidableEq V] [DecidableEq C]
       have hfx1 : f₁ x = c := by
         rw [hf₁def]
         exact Function.update_self x c f
-      have hstep1 : ∀ d e,
-          hsAvoid (fun σ τ => hsEdge H U K f σ τ ∧ σ ∈ S ∧ τ ∈ S) s d e → e ≠ c →
-          (hsEdge H U K f₁ d e ∧ d ∈ S.erase s ∧ e ∈ S.erase s) := by
-        intro d e h hec
-        obtain ⟨⟨hedge, hdS, heS⟩, hdne_s, hene_s⟩ := h
-        obtain ⟨hdK, heK, hde_ne, w, hwU, hfw, hwwit⟩ := hedge
-        have hwx : w ≠ x := by
-          intro hwx
-          rw [hwx, hfx] at hfw
-          exact hdne_s hfw.symm
-        have hfw1 : f₁ w = d := by
-          rw [hagree1 w hwx]
-          exact hfw
-        have hwwit1 : ∀ y ∈ U, f₁ y = e → ¬ H.Adj w y := by
-          intro y hyU hfy1 hadj
-          have hyx : y ≠ x := by
-            intro hyx
-            rw [hyx, hf₁def, Function.update_self] at hfy1
-            exact hec hfy1.symm
-          rw [hagree1 y hyx] at hfy1
-          exact hwwit y hyU hfy1 hadj
-        exact ⟨⟨hdK, heK, hde_ne, w, hwU, hfw1, hwwit1⟩,
-          Finset.mem_erase.mpr ⟨hdne_s, hdS⟩,
-          Finset.mem_erase.mpr ⟨hene_s, heS⟩⟩
-      have hsub : ∀ d e,
-          (fun x y => hsAvoid (fun σ τ => hsEdge H U K f σ τ ∧ σ ∈ S ∧ τ ∈ S)
-            s x y ∧ y ≠ c) d e →
-          (fun σ τ => hsEdge H U K f₁ σ τ ∧ σ ∈ S.erase s ∧ τ ∈ S.erase s)
-            d e := by
-        intro d e h
-        obtain ⟨hstep, hne⟩ := h
-        exact hstep1 d e hstep hne
       have hpath1 : Relation.ReflTransGen
-          (fun σ τ => hsEdge H U K f₁ σ τ ∧ σ ∈ S.erase s ∧ τ ∈ S.erase s) c t :=
-        hsReach_restrict _ _ hpathc' (fun d e h _ => hsub d e h)
+          (fun σ τ => hsEdge H U K f₁ σ τ ∧ σ ∈ S.erase s ∧ τ ∈ S.erase s) c t := by
+        refine Relation.ReflTransGen.mono ?_ _ _ hpathc'
+        rintro d e ⟨⟨⟨hedge, hdS, heS⟩, hds, hes⟩, hec⟩
+        exact ⟨hsEdge_update hedge x c (by rw [hfx]; exact hds) hec,
+          Finset.mem_erase.mpr ⟨hds, hdS⟩, Finset.mem_erase.mpr ⟨hes, heS⟩⟩
       obtain ⟨f', hmaps', hproper', hagree', hstay', hid'⟩ :=
         ih (S.erase s) (Finset.erase_ssubset hs) f₁
           hmaps1 hproper1 ((Finset.erase_subset s S).trans hS) c
@@ -985,63 +942,18 @@ private theorem hsCase1 {V C : Type*} [DecidableEq V] [DecidableEq C]
   have hpathα : Relation.ReflTransGen
       (hsAvoid (hsEdge H U K f) (f w)) α α₀ :=
     ((hsMem_term H U K f α₀ (f w)).mp hωT).2 α hαA hαω
-  have hpathS : Relation.ReflTransGen
-      (fun d e => hsEdge H U K f d e ∧
-        d ∈ (hsReachSet H U K f α₀).erase (f w) ∧
-        e ∈ (hsReachSet H U K f α₀).erase (f w)) α α₀ := by
-    apply hsReach_restrict _ _ hpathα
-    intro d e hstep htail
-    obtain ⟨hedge, hdne, hene⟩ := hstep
-    have htailE : Relation.ReflTransGen (hsEdge H U K f) e α₀ :=
-      hsReach_restrict _ _ htail (fun x y h _ => h.1)
-    have hdA : d ∈ hsReachSet H U K f α₀ := (hsMem_reach H U K f α₀ d).mpr
-      ⟨hedge.1, Relation.ReflTransGen.head hedge htailE⟩
-    have heA : e ∈ hsReachSet H U K f α₀ := (hsMem_reach H U K f α₀ e).mpr
-      ⟨hedge.2.1, htailE⟩
-    exact ⟨hedge, Finset.mem_erase.mpr ⟨hdne, hdA⟩,
-      Finset.mem_erase.mpr ⟨hene, heA⟩⟩
-  have hpathS' := hsReach_noreentry _ hpathS
-  have hsurv : ∀ d e,
-      (hsEdge H U K f d e ∧ d ∈ (hsReachSet H U K f α₀).erase (f w) ∧
-        e ∈ (hsReachSet H U K f α₀).erase (f w)) ∧ e ≠ α →
-      hsEdge H U K f₁ d e ∧ d ∈ (hsReachSet H U K f α₀).erase (f w) ∧
-        e ∈ (hsReachSet H U K f α₀).erase (f w) := by
-    intro d e h
-    obtain ⟨⟨hedge, hdS, heS⟩, hene_α⟩ := h
-    obtain ⟨hdK, heK, hde_ne, x', hx'U, hfx', hx'wit⟩ := hedge
-    have hdne_fw : d ≠ f w := (Finset.mem_erase.mp hdS).1
-    have hx'w : x' ≠ w := by
-      intro hcon
-      rw [hcon] at hfx'
-      exact hdne_fw hfx'.symm
-    have hx'y : x' ≠ y := by
-      intro hcon
-      rw [hcon] at hfx'
-      have hdA : d ∈ hsReachSet H U K f α₀ :=
-        Finset.erase_subset _ _ hdS
-      rw [← hfx'] at hdA
-      exact (Finset.mem_sdiff.mp hfyB).2 hdA
-    have hfx'1 : f₁ x' = d := by
-      rw [hagree x' hx'w hx'y]
-      exact hfx'
-    have hx'wit1 : ∀ z ∈ U, f₁ z = e → ¬ H.Adj x' z := by
-      intro z hzU hfz1 hadj
-      have hzw : z ≠ w := by
-        intro hcon
-        rw [hcon, hf1w] at hfz1
-        exact hene_α hfz1.symm
-      have hzy : z ≠ y := by
-        intro hcon
-        rw [hcon, hf1y] at hfz1
-        exact (Finset.mem_erase.mp heS).1 hfz1.symm
-      rw [hagree z hzw hzy] at hfz1
-      exact hx'wit z hzU hfz1 hadj
-    exact ⟨⟨hdK, heK, hde_ne, x', hx'U, hfx'1, hx'wit1⟩, hdS, heS⟩
   have hpath1 : Relation.ReflTransGen
       (fun d e => hsEdge H U K f₁ d e ∧
         d ∈ (hsReachSet H U K f α₀).erase (f w) ∧
-        e ∈ (hsReachSet H U K f α₀).erase (f w)) α α₀ :=
-    hsReach_restrict _ _ hpathS' (fun d e h _ => hsurv d e h)
+        e ∈ (hsReachSet H U K f α₀).erase (f w)) α α₀ := by
+    refine hsReach_restrict _ _ (hsReach_noreentry _ hpathα) ?_
+    rintro d e ⟨⟨hedge, hdw, hew⟩, heα⟩ htail
+    obtain ⟨hdA, heA⟩ := hsReach_endpoints hedge htail (fun _ _ h => h.1.1)
+    have hdy : d ≠ Function.update f w α y := by
+      rw [hfmidy]
+      exact fun h => (Finset.mem_sdiff.mp hfyB).2 (h ▸ hdA)
+    exact ⟨hsEdge_update (hsEdge_update hedge w α hdw heα) y (f w) hdy hew,
+      Finset.mem_erase.mpr ⟨hdw, hdA⟩, Finset.mem_erase.mpr ⟨hew, heA⟩⟩
   have hSsub : (hsReachSet H U K f α₀).erase (f w) ⊆ K :=
     (Finset.erase_subset _ _).trans hAsubK
   have hαS : α ∈ (hsReachSet H U K f α₀).erase (f w) :=
@@ -1376,118 +1288,37 @@ private theorem hsCase2 {V C : Type*} [DecidableEq V] [DecidableEq C]
     intro c hcA hfw
     have hy : c ≠ f' y := by rw [e_y]; exact hfw
     simpa only [hsCls_erase_of_ne U hy, hsCls_erase_of_ne U hfw] using hclsA c hcA
-  have hpres : ∀ σ τ, σ ∈ hsReachSet H U K f α₀ → τ ∈ hsReachSet H U K f α₀ →
-      σ ≠ f w → τ ≠ f w → hsEdge H U K f σ τ → hsEdge H U K f' σ τ := by
-    intro σ τ hσA hτA hσω hτω hst
-    obtain ⟨hσK, hτK, hστ, x, hxU, hfx, hsolo⟩ := hst
-    have hxB : x ∉ U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀ := by
-      intro h
-      have h2 := (Finset.mem_sdiff.mp (Finset.mem_filter.mp h).2).2
-      rw [hfx] at h2
-      exact h2 hσA
-    have hxw : x ≠ w := by
-      intro h
-      apply hσω
-      rw [← hfx, h]
-    have hxy : x ≠ y := by
-      intro h
-      rw [h] at hfx
-      have hfyA : f y ∈ hsReachSet H U K f α₀ := by rw [hfx]; exact hσA
-      exact (Finset.mem_sdiff.mp hfyB).2 hfyA
-    have hxB' : x ∉
-        (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y := by
-      intro h
-      exact hxB (Finset.erase_subset y _ h)
-    refine ⟨hσK, hτK, hστ, x, hxU, ?_, ?_⟩
-    · rw [e_A x hxw hxy hxB']
-      exact hfx
-    · intro v hvU hfv
-      have hfvτ : f v = τ := by
-        have hmem : v ∈ hsCls U f τ := by
-          rw [← hclsA' τ hτA hτω]
-          exact (hsMem_cls U f' τ v).mpr ⟨hvU, hfv⟩
-        exact ((hsMem_cls U f τ v).mp hmem).2
-      exact hsolo v hvU hfvτ
-  have hlift : ∀ x y, hsAvoid (hsEdge H U K f) (f w) x y →
-      Relation.ReflTransGen (hsAvoid (hsEdge H U K f) (f w)) y α₀ →
-      hsEdge H U K f' x y := by
-    intro x y hxy hyt
-    obtain ⟨he, hxw, hyw⟩ := hxy
-    have hye : Relation.ReflTransGen (hsEdge H U K f) y α₀ :=
-      hsReach_restrict _ _ hyt (fun a b h _ => h.1)
-    have hyA : y ∈ hsReachSet H U K f α₀ :=
-      (hsMem_reach H U K f α₀ y).mpr ⟨he.2.1, hye⟩
-    have hxe : Relation.ReflTransGen (hsEdge H U K f) x α₀ :=
-      Relation.ReflTransGen.head he hye
-    have hxA : x ∈ hsReachSet H U K f α₀ :=
-      (hsMem_reach H U K f α₀ x).mpr ⟨he.1, hxe⟩
-    exact hpres x y hxA hyA hxw hyw he
-  have hmemA : ∀ ν, Relation.ReflTransGen
-      (hsAvoid (hsEdge H U K f) (f w)) ν α₀ →
-      ν ∈ hsReachSet H U K f' α₀ := by
-    intro ν hν
-    have hνK : ν ∈ K := by
-      rcases hν.cases_head with h | ⟨c, hstep, -⟩
-      · rw [h]
-        exact hnear.1
-      · exact hstep.1.1
-    refine (hsMem_reach H U K f' α₀ ν).mpr ⟨hνK, ?_⟩
-    exact hsReach_restrict _ _ hν (fun x y hxy hyt => hlift x y hxy hyt)
-  have hterm : ∀ γ ∈ hsReachSet H U K f α₀, γ ≠ f w →
-      Relation.ReflTransGen (hsAvoid (hsEdge H U K f) (f w)) γ α₀ :=
-    ((hsMem_term H U K f α₀ (f w)).mp hωT).2
-  have hfw' : f w ∈ hsReachSet H U K f' α₀ := by
-    have hpath : Relation.ReflTransGen (hsEdge H U K f) (f w) α₀ :=
-      ((hsMem_reach H U K f α₀ (f w)).mp hωA).2
-    by_cases hfwα : f w = α₀
-    · rw [hfwα]
-      exact (hsMem_reach H U K f' α₀ α₀).mpr
-        ⟨hnear.1, Relation.ReflTransGen.refl⟩
-    · obtain ⟨σ₁, hstep, htail⟩ := hsReach_avoid_cor _ hfwα hpath
-      obtain ⟨hfwK, hσK, hfwσ, x₀, hxU, hfx, hsolo⟩ := hstep
-      have hσw : σ₁ ≠ f w := Ne.symm hfwσ
-      have hσpath : Relation.ReflTransGen (hsEdge H U K f) σ₁ α₀ :=
-        hsReach_restrict _ _ htail (fun a b h _ => h.1)
-      have hσA : σ₁ ∈ hsReachSet H U K f α₀ :=
-        (hsMem_reach H U K f α₀ σ₁).mpr ⟨hσK, hσpath⟩
-      have hxw0 : x₀ ≠ w := by
-        intro h
-        rw [h] at hsolo
-        obtain ⟨u, huU, hfu, hadj⟩ := hfail σ₁ hσA hσw
-        exact hsolo u huU hfu hadj
-      have hxy0 : x₀ ≠ y := by
-        intro h
-        rw [h] at hfx
-        have hfyA : f y ∈ hsReachSet H U K f α₀ := by rw [hfx]; exact hωA
-        exact (Finset.mem_sdiff.mp hfyB).2 hfyA
-      have hxB0 : x₀ ∉
-          (U.filter fun u => f u ∈ K \ hsReachSet H U K f α₀).erase y := by
-        intro h
-        have hB := (Finset.mem_filter.mp (Finset.erase_subset y _ h)).2
-        rw [hfx] at hB
-        exact (Finset.mem_sdiff.mp hB).2 hωA
-      have hedge' : hsEdge H U K f' (f w) σ₁ := by
-        refine ⟨hωK, hσK, hfwσ, x₀, hxU, ?_, ?_⟩
-        · rw [e_A x₀ hxw0 hxy0 hxB0]
-          exact hfx
-        · intro v hvU hfv
-          have hfvσ : f v = σ₁ := by
-            have hmem : v ∈ hsCls U f σ₁ := by
-              rw [← hclsA' σ₁ hσA hσw]
-              exact (hsMem_cls U f' σ₁ v).mpr ⟨hvU, hfv⟩
-            exact ((hsMem_cls U f σ₁ v).mp hmem).2
-          exact hsolo v hvU hfvσ
-      have hσ₁' : σ₁ ∈ hsReachSet H U K f' α₀ :=
-        hmemA σ₁ (hterm σ₁ hσA hσw)
-      exact (hsMem_reach H U K f' α₀ (f w)).mpr
-        ⟨hωK, Relation.ReflTransGen.head hedge'
-          ((hsMem_reach H U K f' α₀ σ₁).mp hσ₁').2⟩
+  -- A path from any reachable color can avoid entering `f w`: use terminality
+  -- away from `f w`, and remove re-entry on a path starting at `f w` itself.
   have hsub : hsReachSet H U K f α₀ ⊆ hsReachSet H U K f' α₀ := by
     intro δ hδA
-    by_cases hδw : δ = f w
-    · rw [hδw]
-      exact hfw'
-    · exact hmemA δ (hterm δ hδA hδw)
+    obtain ⟨hδK, hpath⟩ := (hsMem_reach H U K f α₀ δ).mp hδA
+    have havoid : Relation.ReflTransGen (fun σ τ => hsEdge H U K f σ τ ∧ τ ≠ f w) δ α₀ := by
+      by_cases hδw : δ = f w
+      · subst δ
+        exact hsReach_noreentry _ hpath
+      · have hp := ((hsMem_term H U K f α₀ (f w)).mp hωT).2 δ hδA hδw
+        exact Relation.ReflTransGen.mono (fun _ _ h => ⟨h.1, h.2.2⟩) _ _ hp
+    refine (hsMem_reach H U K f' α₀ δ).mpr ⟨hδK, hsReach_restrict _ _ havoid ?_⟩
+    rintro σ τ ⟨he, hτw⟩ htail
+    obtain ⟨hσA, hτA⟩ := hsReach_endpoints he htail (fun _ _ h => h.1)
+    obtain ⟨hσK, hτK, hστ, x, hxU, hfx, hno⟩ := he
+    -- Even for the first edge out of `f w`, `w` cannot be the witness:
+    -- it has a neighbour in every other reachable class.
+    have hxw : x ≠ w := by
+      rintro rfl
+      obtain ⟨u, hu, hfu, hadj⟩ := hfail τ hτA hτw
+      exact hno u hu hfu hadj
+    have hx : x ∈ (hsCls U f σ).erase w :=
+      Finset.mem_erase.mpr ⟨hxw, (hsMem_cls _ _ _ _).mpr ⟨hxU, hfx⟩⟩
+    rw [← hclsA σ hσA] at hx
+    have hfx' := ((hsMem_cls _ _ _ _).mp (Finset.erase_subset _ _ hx)).2
+    refine ⟨hσK, hτK, hστ, x, hxU, hfx', ?_⟩
+    intro v hv hfv
+    have hvτ := (hsMem_cls U f' τ v).mpr ⟨hv, hfv⟩
+    rw [hclsA' τ hτA hτw] at hvτ
+    exact hno v hv ((hsMem_cls _ _ _ _).mp hvτ).2
+  have hfw' := hsub hωA
   have hcardA : ∀ c ∈ hsReachSet H U K f α₀, c ≠ f w →
       (hsCls U f' c).card = (hsCls U f c).card := by
     intro c hcA hfw
@@ -1641,17 +1472,10 @@ private theorem hsDset_lift {V C : Type*} [DecidableEq V] [DecidableEq C]
   obtain ⟨_, _, hpath⟩ := (hsMem_dset H U K f α₀ ν c).mp hc
   refine hsReach_restrict _ _ hpath (fun x y hxy hyt => ?_)
   obtain ⟨he, hxne, hyne⟩ := hxy
-  have hye : Relation.ReflTransGen (hsEdge H U K f) y α₀ :=
-    hsReach_restrict _ _ hyt (fun a b h _ => h.1)
-  have hyA : y ∈ hsReachSet H U K f α₀ :=
-    (hsMem_reach H U K f α₀ y).mpr ⟨he.2.1, hye⟩
+  obtain ⟨hxA, hyA⟩ := hsReach_endpoints he hyt (fun _ _ h => h.1)
   have hyD : y ∈ hsDset H U K f α₀ ν :=
     (hsMem_dset H U K f α₀ ν y).mpr ⟨hyA, hyne, hyt⟩
   have hyρ : y ≠ ρ := fun h => hρ (h ▸ hyD)
-  have hxe : Relation.ReflTransGen (hsEdge H U K f) x α₀ :=
-    Relation.ReflTransGen.head he hye
-  have hxA : x ∈ hsReachSet H U K f α₀ :=
-    (hsMem_reach H U K f α₀ x).mpr ⟨he.1, hxe⟩
   have hxpath : Relation.ReflTransGen (hsAvoid (hsEdge H U K f) ν) x α₀ :=
     Relation.ReflTransGen.head ⟨he, hxne, hyne⟩ hyt
   have hxD : x ∈ hsDset H U K f α₀ ν :=
@@ -1685,13 +1509,8 @@ private theorem hsDset_nu_mem {V C : Type*} [DecidableEq V] [DecidableEq C]
   · subst hνα
     exact Relation.ReflTransGen.refl
   · obtain ⟨c₀, hstep, htail⟩ := hsReach_avoid_cor _ hνα hEpath
-    have hstep_copy := hstep
-    obtain ⟨_, hc₀K, hνc₀, _⟩ := hstep_copy
-    have hc₀ν : c₀ ≠ ν := Ne.symm hνc₀
-    have hc₀E : Relation.ReflTransGen (hsEdge H U K f) c₀ α₀ :=
-      hsReach_restrict _ _ htail (fun a b h _ => h.1)
-    have hc₀A : c₀ ∈ hsReachSet H U K f α₀ :=
-      (hsMem_reach H U K f α₀ c₀).mpr ⟨hc₀K, hc₀E⟩
+    have hc₀ν : c₀ ≠ ν := hstep.2.2.1.symm
+    have hc₀A := (hsReach_endpoints hstep htail (fun _ _ h => h.1)).2
     have hc₀D : c₀ ∈ hsDset H U K f α₀ ν :=
       (hsMem_dset H U K f α₀ ν c₀).mpr ⟨hc₀A, hc₀ν, htail⟩
     have hc₀Dρ : c₀ ∈ hsDset H U K f α₀ ρ :=
@@ -2248,8 +2067,8 @@ private theorem hsFinish_d {V C : Type*} [DecidableEq V] [DecidableEq C]
     intro u hu
     exact (Finset.mem_filter.mp
       ((hsMem_soloOf H U K f α₀ z u).mp hu).1).2
-  have hTsolo := hsCount_gen (hsSoloOf H U K f α₀ z)
-    (hsTerminal H U K f α₀) f hmaps'
+  have hTsolo := Finset.card_eq_sum_card_fiberwise (s := hsSoloOf H U K f α₀ z)
+    (t := hsTerminal H U K f α₀) (f := f) (fun {u} hu => hmaps' u hu)
   have hsplit : ∑ σ ∈ hsReachSet H U K f α₀ \ hsTerminal H U K f α₀,
         (hsNbr H (hsCls U f σ) z).card +
       ∑ σ ∈ hsTerminal H U K f α₀, (hsNbr H (hsCls U f σ) z).card =
@@ -2440,8 +2259,8 @@ private theorem hsP_card {V C : Type*} [DecidableEq V] [DecidableEq C]
   have hmaps' : ∀ p ∈ hsP H U K f α₀ I, Prod.fst p ∈ I := by
     intro p hp
     exact ((hsMem_P H U K f α₀ I p).mp hp).1
-  have hgen := hsCount_gen (hsP H U K f α₀ I) I Prod.fst hmaps'
-  refine hgen.trans ?_
+  refine (Finset.card_eq_sum_card_fiberwise (t := I) (f := Prod.fst)
+    (fun {p} hp => hmaps' p hp)).trans ?_
   apply Finset.sum_congr rfl
   intro z hzI
   exact hsP_fiber H U K f α₀ I z hzI

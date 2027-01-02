@@ -12,13 +12,13 @@ isometrically for the induced Hermitian form. Here $p^2$ is the Minkowski square
 
 - [Physical, spurious and null open-string states](open-string-physical-states.md)
 - [Goddard–Thorn no-ghost theorem in the critical dimension](critical-open-string-no-ghost-theorem.md)
-- [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
+- [Del Giudice–Di Vecchia–Fubini operators on the covariant Fock spaces](ddf-operators-on-the-covariant-fock-spaces.md)
 - [Closed String Oscillators](../../closed-string-oscillators.md)
 
 ## Proof depends on
 
 - [Virasoro Lie algebra](virasoro-lie-algebra.md)
-- [Del Giudice–Di Vecchia–Fubini operators](ddf-operators.md)
+- [Del Giudice–Di Vecchia–Fubini operators on the covariant Fock spaces](ddf-operators-on-the-covariant-fock-spaces.md)
 - [Closed String Oscillators](../../closed-string-oscillators.md)
 
 ## Expansion

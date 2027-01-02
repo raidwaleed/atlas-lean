@@ -6,9 +6,13 @@ statistical property between ergodicity and the Kolmogorov and Bernoulli propert
 are all its powers, while Bernoulli shifts, the dynamical form of sequences of independent trials, are the basic
 mixing examples.
 
+Mathematics Subject Classification (MSC2020): 37A25.
+
+- [Mixing properties and decay of correlations: core results](mixing-properties-and-decay-core-results.md)
 - [Strong mixing](is-mixing.md)
 - [Circle measures for Koopman correlations](circle-measures-for-koopman-correlations.md)
 - [A simple Lebesgue spectrum has a real generating function](simple-lebesgue-spectrum-has-a-real-generating-function.md)
+- [A common weak limit in both time directions for a unitary group](two-sided-weak-limits-of-a-unitary-group.md)
 - [Ordinary mixing and mixing of every finite order](mixing-of-every-finite-order.md)
 - [Mixing implies ergodicity](ergodic.md)
 - [Powers of a mixing map are mixing](iterate.md)

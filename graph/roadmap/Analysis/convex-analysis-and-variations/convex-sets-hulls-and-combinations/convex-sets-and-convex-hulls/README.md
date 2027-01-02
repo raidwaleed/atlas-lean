@@ -13,5 +13,5 @@ Starting with the vertices of a triangle in the real plane, the hull fills its e
 
 ## In Mathlib
 
-- [`Convex`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/Basic.lean#L53 "Convex") — Convexity as star-convexity at every point of the set (`Mathlib/Analysis/Convex/Basic`).
-- [`NNReal.convex_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Convex/NNReal.lean#L40 "NNReal.convex_iff") — Convexity over nonnegative real scalars agrees with real convexity (`Mathlib/Analysis/Convex/NNReal`).
+- [`Convex`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/Basic.lean#L55 "Convex") — Convexity as star-convexity at every point of the set (`Mathlib/Analysis/Convex/Basic`).
+- [`NNReal.convex_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Convex/NNReal.lean#L43 "NNReal.convex_iff") — Convexity over nonnegative real scalars agrees with real convexity (`Mathlib/Analysis/Convex/NNReal`).

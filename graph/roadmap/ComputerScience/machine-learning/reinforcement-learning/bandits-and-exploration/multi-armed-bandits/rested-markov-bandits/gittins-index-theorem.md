@@ -18,6 +18,10 @@ for a discount sequence that is not exponential, there are Markov chains whose o
 policies. It also notes that the theorem fails when several arms may be played in each round (§35.6, Note 6, p. 455).
 The source states this without proof.
 
+This page adds a warning: the theorem is for rested arms, and it does not extend in general to restless arms, whose
+unplayed states also change. For such arms a policy that always plays an arm of maximal Gittins index need not be
+optimal.
+
 ## Depends on
 
 - [Rested Markov bandit](rested-markov-bandit.md)

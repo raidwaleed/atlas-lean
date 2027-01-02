@@ -19,17 +19,17 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Vainberg's criterion for an operator to be the gradient of a functional
-2. Rabinowitz's saddle point and linking theorems
-3. Krasnoselskii genus and multiplicity of critical points of even functionals
-4. Nehari manifold and existence of least energy critical points
-5. Palais's principle of symmetric criticality
-6. Ricceri's three critical points theorem
+2. Nehari manifold and existence of least energy critical points
+3. Palais's principle of symmetric criticality
+4. Ricceri's three critical points theorem
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Lions's concentration-compactness principle (35B38)
 - Rabinowitz's symmetric mountain pass and saddle point theorems (58E05)
 - Deformation lemma for functionals satisfying the Palais–Smale condition (58E05)
+- Linking theorem and the Benci–Rabinowitz theorem for indefinite functionals (58E05)
+- Krasnosel'skii genus and Clark's theorem for even functionals (58E05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

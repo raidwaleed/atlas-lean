@@ -2,6 +2,10 @@
 
 Let $B$ be a commutative integral domain of characteristic zero. For every nonzero locally nilpotent derivation $D$ on $B$, there exists $r\in B$ for which $D(r)\ne0$ but $D^2(r)=0$. No requirement that $D(r)$ be a unit is made.
 
+## Proof sketch
+
+The proof uses the last two nonzero terms in the iteration starting from an element on which the derivation is nonzero. The domain statement does not require an embedded field.
+
 ## Depends on
 
 - [The additive order of one determines the characteristic](../../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md)

@@ -69,13 +69,13 @@ theorem length_eq_totalLength {V : Finset Plane} (T : SimpleGraph V) :
 /-- A Euclidean minimum spanning tree of a finite nonempty set `S` in positive
 dimension is exactly a connected acyclic graph on `S` of least total Euclidean
 length among all trees on `S`. This specializes `Costs.isMinimumSpanningTree_iff_graphCost`
-to Euclidean distances. Positive dimension and nonemptiness specify the point sets
-under consideration. The equivalence also holds in dimension zero and on the empty set.
+to Euclidean distances (the cited setting takes $d > 0$ and $S$ nonempty; the equivalence also
+holds at $d = 0$ and $S = \emptyset$).
 
 Source: [P. K. Agarwal, H. Edelsbrunner, O. Schwarzkopf and E. Welzl, *Euclidean Minimum
 Spanning Trees and Bichromatic Closest Pairs* (§1, pp. 407–408)][agarwal1991euclidean]
 (not read; unverified) -/
-theorem isMinimumSpanningTree_iff (_hd : 0 < d) (_hS : S.Nonempty) (T : SimpleGraph S) :
+theorem isMinimumSpanningTree_iff (T : SimpleGraph S) :
     IsMinimumSpanningTree ((costs d).completeEdgeWeight S) T ↔
       T.IsTree ∧ ∀ U : SimpleGraph S, U.IsTree → length T ≤ length U := by
   rw [Costs.isMinimumSpanningTree_iff_graphCost]

@@ -6,6 +6,10 @@ $$d_G(U)\leq d_G(V),\qquad \dim_F C_G(U)\leq\dim_F C_G(V).$$
 
 Restriction of polynomials induces a graded surjection $C_G(V)\to C_G(U)$. This assertion about the quotients does not require the restriction $F[V]^G\to F[U]^G$ on invariant rings to be onto.
 
+## Proof sketch
+
+Restriction of polynomials onto the subspace is surjective and takes the Hilbert ideal into the smaller representation’s Hilbert ideal. The comparison uses the induced quotient map.
+
 ## Depends on
 
 - [Submodule](../../../Algebra/modules/submodule.md)

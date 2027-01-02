@@ -41,6 +41,10 @@ The mean is taken for the same cell over all valid positions across chromosomes,
 each position equally, not each chromosome equally. If there are no valid positions, the
 profile has no values.
 
+## Remarks
+
+A single gene's expression can be too noisy and dependent on cell state to report its own copy number; averaging over a window of neighbouring genes exploits the possibility that copy-number events span many consecutive genes while noise is weakly correlated, so the signal adds coherently and the noise averages down as $w^{-1/2}$ in standard deviation for uncorrelated, equal-variance noise before centering. The price is resolution: a window of $w$ genes can blur a breakpoint over the span of those genes, and focal events shorter than the window can be attenuated toward zero. Standardizing against normal reference tissue, rather than against the other cells in the sample, is what keeps the baseline from being defined by the malignant cells themselves when they dominate the mixture. The method infers relative, not absolute, copy number: a uniform shift of the standardized scores shifts every window equally and is removed by the recentring step.
+
 ## Related topics
 
 - [Mean of the centered profile](../../expect-centered-profile.md)

@@ -12,4 +12,4 @@ The two projections from the fibre product compare two maps to $X$ over $Y$. The
 
 ## In Mathlib
 
-- [Quasi-separatedness tests quasi-compactness of the diagonal rather than whether it is a closed immersion](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/QuasiSeparated.lean#L47 "AlgebraicGeometry.QuasiSeparated")
+- [Quasi-separatedness tests quasi-compactness of the diagonal rather than whether it is a closed immersion](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/AlgebraicGeometry/Morphisms/QuasiSeparated.lean#L51 "AlgebraicGeometry.QuasiSeparated")

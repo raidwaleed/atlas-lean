@@ -25,10 +25,12 @@ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93. For $x \in \mathbb{Q}$,
 * $\Delta_{3,3} = \{2, 3\}$, $\Delta_{2,5} = \{2, 5\}$, so $\Delta_{3,3} \cap \Delta_{2,5} = \{2\}$.
 * For $k = 3, 5, 7$, the pairs of Koenigsmann's rings $R^{[k]}_p$ and $p \neq 0$, the odd primes
   of $\Delta_{a_1,b_1} \cap \Delta_{a_2,b_2}$ are exactly $\mathbb{P}^{[k]}(p)$, and $2$ is not in
-  the intersection when $p \equiv k \pmod{8\mathbb{Z}_{(2)}}$.
-* For primes $p \equiv 1$, $q \equiv 3 \pmod 8$ with $p$ not a square modulo $q$,
-  $\Delta_{-2p,q} \cap \Delta_{2p,q} = \{p\}$; and $2 \notin \Delta_{-2p,q}$ whenever
-  $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$.
+  the intersection when $p \equiv k \pmod{8\mathbb{Z}_{(2)}}$; for $k = 3, 7$ already
+  $p \equiv k \pmod{4\mathbb{Z}_{(2)}}$ suffices.
+* For primes $p \equiv 1$, $q \equiv 3 \pmod 4$ with $p$ not a square modulo $q$,
+  $\Delta_{-2p,q} \cap \Delta_{2p,q} = \{p\}$ (Koenigsmann states it for $p \equiv 1$,
+  $q \equiv 3 \pmod 8$); and $2 \notin \Delta_{-2p,q}$ whenever
+  $p \equiv 1 \pmod{4\mathbb{Z}_{(2)}}$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$.
 
 At an odd prime $\ell$ and an integer $c$ prime to $\ell$, $(c, y)_\ell = (c/\ell)^{v_\ell(y)}$
 (Serre's formula), so membership depends on the parity of $v_\ell(y)$ and on the Legendre symbol
@@ -80,9 +82,12 @@ theorem mem_oddValuationPrimesMod {k : ℕ} {x : ℚ} {ℓ : Nat.Primes} :
 
 /-- Serre's formula for $(c, y)_\ell$ with $\ell$ odd and $c$ an integer prime to $\ell$. -/
 private theorem padicHilbertSymbol_eq_legendreSym_pow {ℓ : ℕ} [Fact ℓ.Prime] (hℓ : ℓ ≠ 2)
-    {c : ℤ} (hc : ¬(ℓ : ℤ) ∣ c) {y : ℚ} (hy : y ≠ 0) (a b : ℚ_[ℓ]ˣ)
+    {c : ℤ} (hc : ¬(ℓ : ℤ) ∣ c) {y : ℚ} (a b : ℚ_[ℓ]ˣ)
     (ha : (a : ℚ_[ℓ]) = c) (hb : (b : ℚ_[ℓ]) = y) :
     padicHilbertSymbol ℓ a b = legendreSym ℓ c ^ (padicValRat ℓ y).natAbs := by
+  have hy : y ≠ 0 := by
+    rintro rfl
+    exact b.ne_zero (by rw [hb, Rat.cast_zero])
   have hcn : ‖(c : ℚ_[ℓ])‖ = 1 := by
     have h := Padic.eq_padicNorm (p := ℓ) (c : ℚ)
     rw [Rat.cast_intCast] at h
@@ -118,7 +123,7 @@ private theorem mem_iff_of_intCast_left (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Pri
     exact hc (by rw [Int.cast_eq_zero.1 h]; exact dvd_zero _)
   have h := mem_quaternionRamifiedPrimes_iff (Units.mk0 (c : ℚ) hc0) (Units.mk0 y hy) ℓ
   simp only [Units.val_mk0] at h
-  rw [h, padicHilbertSymbol_eq_legendreSym_pow hℓ hc hy _ _ (by simp) (by simp)]
+  rw [h, padicHilbertSymbol_eq_legendreSym_pow hℓ hc (y := y) _ _ (by simp) (by simp)]
   have hz : (c : ZMod (ℓ : ℕ)) ≠ 0 := by rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
   rcases legendreSym.eq_one_or_neg_one (ℓ : ℕ) hz with h1 | h1 <;> rw [h1]
   · simp
@@ -137,9 +142,10 @@ private theorem odd_prime {ℓ : ℕ} [Fact ℓ.Prime] (hℓ : ℓ ≠ 2) : ℓ 
 
 /-- $\ell \in \Delta_{-1,y}$ for odd $\ell$ and $y \neq 0$: $v_\ell(y)$ odd and
 $\ell \equiv 3, 7 \pmod 8$. -/
-private theorem mem_neg_one_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
+private theorem mem_neg_one_iff (ℓ : Nat.Primes) (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
     (hy : y ≠ 0) : ℓ ∈ quaternionRamifiedPrimes (-1) y ↔
       Odd (padicValRat (ℓ : ℕ) y) ∧ ((ℓ : ℕ) % 8 = 3 ∨ (ℓ : ℕ) % 8 = 7) := by
+  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
   rw [mem_iff_of_intCast_left ℓ hℓ (c := -1) (by norm_num)
     (not_dvd_of_natAbs_dvd_two hℓ (by decide)) hy, legendreSym.at_neg_one hℓ,
     ZMod.χ₄_nat_eq_if_mod_four]
@@ -151,9 +157,10 @@ private theorem mem_neg_one_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (h�
 
 /-- $\ell \in \Delta_{2,y}$ for odd $\ell$ and $y \neq 0$: $v_\ell(y)$ odd and
 $\ell \equiv 3, 5 \pmod 8$. -/
-private theorem mem_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
+private theorem mem_two_iff (ℓ : Nat.Primes) (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
     (hy : y ≠ 0) : ℓ ∈ quaternionRamifiedPrimes 2 y ↔
       Odd (padicValRat (ℓ : ℕ) y) ∧ ((ℓ : ℕ) % 8 = 3 ∨ (ℓ : ℕ) % 8 = 5) := by
+  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
   rw [mem_iff_of_intCast_left ℓ hℓ (c := 2) (by norm_num)
     (not_dvd_of_natAbs_dvd_two hℓ (by decide)) hy, legendreSym.at_two hℓ,
     ZMod.χ₈_nat_eq_if_mod_eight]
@@ -164,9 +171,10 @@ private theorem mem_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : 
 
 /-- $\ell \in \Delta_{-2,y}$ for odd $\ell$ and $y \neq 0$: $v_\ell(y)$ odd and
 $\ell \equiv 5, 7 \pmod 8$. -/
-private theorem mem_neg_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
+private theorem mem_neg_two_iff (ℓ : Nat.Primes) (hℓ : (ℓ : ℕ) ≠ 2) {y : ℚ}
     (hy : y ≠ 0) : ℓ ∈ quaternionRamifiedPrimes (-2) y ↔
       Odd (padicValRat (ℓ : ℕ) y) ∧ ((ℓ : ℕ) % 8 = 5 ∨ (ℓ : ℕ) % 8 = 7) := by
+  have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
   rw [mem_iff_of_intCast_left ℓ hℓ (c := -2) (by norm_num)
     (not_dvd_of_natAbs_dvd_two hℓ (by decide)) hy, legendreSym.at_neg_two hℓ,
     ZMod.χ₈'_nat_eq_if_mod_eight]
@@ -176,12 +184,20 @@ private theorem mem_neg_two_iff (ℓ : Nat.Primes) [Fact (ℓ : ℕ).Prime] (h�
   rcases h8 with h | h | h | h <;> simp [ho, h]
 
 /-- The valuation of a prime at a prime. -/
-private theorem padicValRat_natCast_prime {ℓ q : ℕ} [Fact ℓ.Prime] [Fact q.Prime] :
+private theorem padicValRat_natCast_prime {ℓ q : ℕ} [Fact q.Prime] :
     padicValRat ℓ (q : ℚ) = if ℓ = q then 1 else 0 := by
   split_ifs with h
   · subst h
     exact padicValRat.self (Fact.out : ℓ.Prime).one_lt
-  · rw [padicValRat.of_nat, multiplicity_primes h, Nat.cast_zero]
+  · rw [padicValRat.of_nat]
+    by_cases h1 : ℓ = 1
+    · subst h1
+      rw [multiplicity_eq_zero_of_not_finiteMultiplicity (FiniteMultiplicity.not_of_one_left _),
+        Nat.cast_zero]
+    · rw [multiplicity_eq_zero_of_not_dvd fun hd => ?_, Nat.cast_zero]
+      rcases (Nat.dvd_prime (Fact.out : q.Prime)).1 hd with h' | h'
+      · exact h1 h'
+      · exact h h'
 
 /-! ### The prime 2 -/
 
@@ -223,6 +239,46 @@ private theorem exists_unit_of_modEightTwoAdic {x : ℚ} {k : ℤ} (hk : Odd k)
   rw [← PadicInt.ker_toZModPow, RingHom.mem_ker, map_sub, map_intCast, sub_eq_zero] at hmem
   exact hmem
 
+/-- A rational congruent to an odd $k$ modulo $4\mathbb{Z}_{(2)}$ is a unit of $\mathbb{Z}_2$ whose
+residue modulo $8$ reduces to $k$ modulo $4$. -/
+private theorem exists_unit_of_modFour {x : ℚ} {k : ℤ} (hk : Odd k)
+    (h : padicNorm 2 (x - k) ≤ 1 / 4) :
+    ∃ u : ℤ_[2]ˣ, ((u : ℤ_[2]) : ℚ_[2]) = x ∧
+      ZMod.castHom (pow_dvd_pow 2 (by norm_num : 2 ≤ 3)) (ZMod (2 ^ 2))
+        (PadicInt.toZModPow 3 (u : ℤ_[2])) = k := by
+  have h8 : ‖(x : ℚ_[2]) - k‖ ≤ 1 / 4 := by
+    have e := Padic.eq_padicNorm (p := 2) (x - k)
+    push_cast at e
+    rw [e]
+    calc ((padicNorm 2 (x - k) : ℚ) : ℝ) ≤ ((1 / 4 : ℚ) : ℝ) := Rat.cast_le.2 h
+      _ = 1 / 4 := by norm_num
+  have hk1 : ‖(k : ℚ_[2])‖ = 1 := by
+    have e := Padic.eq_padicNorm (p := 2) (k : ℚ)
+    rw [Rat.cast_intCast] at e
+    rw [e, (padicNorm.int_eq_one_iff k).2 ?_, Rat.cast_one]
+    intro hd
+    exact Int.not_even_iff_odd.2 hk (even_iff_two_dvd.2 (by exact_mod_cast hd))
+  have hxn : ‖(x : ℚ_[2])‖ = 1 := by
+    have hne : ‖(x : ℚ_[2]) - k‖ ≠ ‖(k : ℚ_[2])‖ := by
+      rw [hk1]
+      intro he
+      rw [he] at h8
+      norm_num at h8
+    have e := IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hne
+    rw [sub_add_cancel, hk1, max_eq_right (by linarith)] at e
+    exact e
+  refine ⟨PadicInt.mkUnits hxn, rfl, ?_⟩
+  have hmem : ((PadicInt.mkUnits hxn : ℤ_[2]ˣ) : ℤ_[2]) - k ∈
+      Ideal.span {((2 : ℕ) : ℤ_[2]) ^ 2} := by
+    rw [← PadicInt.norm_le_pow_iff_mem_span_pow, PadicInt.norm_def]
+    push_cast
+    change ‖(x : ℚ_[2]) - k‖ ≤ _
+    refine h8.trans (le_of_eq ?_)
+    norm_num
+  rw [← PadicInt.ker_toZModPow, RingHom.mem_ker, map_sub, map_intCast, sub_eq_zero] at hmem
+  rw [← hmem, ← PadicInt.zmod_cast_comp_toZModPow 2 3 (by norm_num)]
+  rfl
+
 private theorem modEightTwoAdic_neg {x : ℚ} {k : ℤ} (h : ModEightTwoAdic x k) :
     ModEightTwoAdic (-x) (-k) := by
   unfold ModEightTwoAdic at *
@@ -232,13 +288,15 @@ private theorem modEightTwoAdic_neg {x : ℚ} {k : ℤ} (h : ModEightTwoAdic x k
 private theorem modEightTwoAdic_self (k : ℤ) : ModEightTwoAdic k k := by
   simp [ModEightTwoAdic]
 
-/-- A natural number with residue $k$ modulo $8$ is congruent to $k$ modulo $8\mathbb{Z}_{(2)}$. -/
-private theorem modEightTwoAdic_natCast {n k : ℕ} (h : n % 8 = k) : ModEightTwoAdic n k := by
+/-- A natural number congruent to $k$ modulo $8$ is congruent to $k$ modulo
+$8\mathbb{Z}_{(2)}$. -/
+private theorem modEightTwoAdic_natCast {n k : ℕ} (h : n % 8 = k % 8) : ModEightTwoAdic n k := by
   unfold ModEightTwoAdic
-  obtain ⟨m, rfl⟩ : ∃ m, n = k + 8 * m := ⟨n / 8, by omega⟩
-  have e : ((k + 8 * m : ℕ) : ℚ) - ((k : ℤ) : ℚ) = 2 * (2 * (2 * ((m : ℤ) : ℚ))) := by
-    push_cast
-    ring
+  obtain ⟨m, hm⟩ : ∃ m : ℤ, (n : ℤ) - k = 8 * m := ⟨((n : ℤ) - k) / 8, by omega⟩
+  have e : ((n : ℕ) : ℚ) - ((k : ℤ) : ℚ) = 2 * (2 * (2 * ((m : ℤ) : ℚ))) := by
+    have h' : (((n : ℤ) - k : ℤ) : ℚ) = ((8 * m : ℤ) : ℚ) := by rw [hm]
+    push_cast at h' ⊢
+    linarith
   have h2 : padicNorm 2 (2 : ℚ) = 1 / 2 := by
     have := padicNorm.padicNorm_p_of_prime (p := 2)
     push_cast at this
@@ -458,22 +516,39 @@ theorem quaternionRamifiedPrimes_modEight_seven_diff_two {p : ℚ} (hp : p ≠ 0
     (fun ℓ _ h2 => mem_neg_two_iff ℓ h2 hp) (by decide)
   rw [mem_neg_one_iff ℓ h2 (neg_ne_zero.2 hp), padicValRat.neg]
 
-/-- **Proposition 10(b), $k = 3$: the prime 2.** If $p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$.
+/-- **Proposition 10(b), $k = 3$: the prime 2.** If $p \equiv 3 \pmod{4\mathbb{Z}_{(2)}}$, that is,
+$|p - 3|_2 \le 1/4$, then $2 \notin \Delta_{-1,-p} \cap \Delta_{2,-p}$. Koenigsmann's case
+$p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
 The proof excludes $2$ from the first factor:
-$(-1, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p)} = 1$ with $-p \equiv 5 \pmod 8$.
+$(-1, -p)_2 = (-1)^{\varepsilon(-1)\varepsilon(-p)} = 1$ with $-p \equiv 1 \pmod 4$.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "First assume
 $p \in \mathbb{Q}^\times$ with $p \equiv 3$ ( mod $8\mathbb{Z}_{(2)}$). … so $\Delta_{-1,-p} \cap
 \Delta_{2,-p} = \mathbb{P}^{[3]}(p)$". -/
-theorem two_notMem_quaternionRamifiedPrimes_modEight_three {p : ℚ} (h : ModEightTwoAdic p 3) :
+theorem two_notMem_quaternionRamifiedPrimes_modEight_three {p : ℚ}
+    (h : padicNorm 2 (p - 3) ≤ 1 / 4) :
     (⟨2, Nat.prime_two⟩ : Nat.Primes) ∉
       quaternionRamifiedPrimes (-1) (-p) ∩ quaternionRamifiedPrimes 2 (-p) := fun hm => by
-  exact absurd ((two_mem_iff (k₁ := -1) (k₂ := -3) (by decide) (by decide)
-    (modEightTwoAdic_self (-1)) (modEightTwoAdic_neg h) 0 0 (by norm_num) (by ring)).1 hm.1)
-    (by decide)
+  have h' : padicNorm 2 (-p - ((-3 : ℤ) : ℚ)) ≤ 1 / 4 := by
+    rw [show -p - ((-3 : ℤ) : ℚ) = -(p - 3) by push_cast; ring, padicNorm.neg]
+    exact h
+  obtain ⟨v, hv, hvr⟩ := exists_unit_of_modFour (k := -3) (by decide) h'
+  obtain ⟨u, hu, hur⟩ := exists_unit_of_modEightTwoAdic (k := -1) (by decide)
+    (modEightTwoAdic_self (-1))
+  have hp0 : -p ≠ 0 := by
+    rintro h0
+    rw [h0] at hv
+    simp at hv
+  have h1 := (mem_quaternionRamifiedPrimes_iff (Units.mk0 (-1) (by norm_num)) (Units.mk0 (-p) hp0)
+    ⟨2, Nat.prime_two⟩).1 hm.1
+  change padicHilbertSymbol 2 _ _ = -1 at h1
+  rw [padicHilbertSymbol.eq_formula_two _ _ 0 0 u v (by simp [hu]) (by simp [hv]), hur] at h1
+  revert hvr h1
+  generalize PadicInt.toZModPow 3 (v : ℤ_[2]) = r
+  revert r
+  decide
 
 /-- **Proposition 10(b), $k = 5$: the prime 2.** If $p \equiv 5 \pmod{8\mathbb{Z}_{(2)}}$, then
 $2 \notin \Delta_{-2,-p} \cap \Delta_{2,-p}$.
@@ -491,21 +566,38 @@ theorem two_notMem_quaternionRamifiedPrimes_modEight_five {p : ℚ} (h : ModEigh
     (modEightTwoAdic_self (-1)) (modEightTwoAdic_neg h) 1 0 (by norm_num) (by ring)).1 hm.1)
     (by decide)
 
-/-- **Proposition 10(b), $k = 7$: the prime 2.** If $p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$, then
-$2 \notin \Delta_{-1,-p} \cap \Delta_{-2,p}$.
+/-- **Proposition 10(b), $k = 7$: the prime 2.** If $p \equiv 7 \pmod{4\mathbb{Z}_{(2)}}$, that is,
+$|p - 7|_2 \le 1/4$, then $2 \notin \Delta_{-1,-p} \cap \Delta_{-2,p}$. Koenigsmann's case
+$p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
-The proof excludes $2$ from the first factor: $(-1, -p)_2 = 1$ with $-p \equiv 1 \pmod 8$.
+The proof excludes $2$ from the first factor: $(-1, -p)_2 = 1$ with $-p \equiv 1 \pmod 4$.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "Finally, if
 $p \equiv 7$ ( mod $8\mathbb{Z}_{(2)}$) then … so $\Delta_{-1,-p} \cap \Delta_{-2,p} =
 \mathbb{P}^{[7]}(p)$". -/
-theorem two_notMem_quaternionRamifiedPrimes_modEight_seven {p : ℚ} (h : ModEightTwoAdic p 7) :
+theorem two_notMem_quaternionRamifiedPrimes_modEight_seven {p : ℚ}
+    (h : padicNorm 2 (p - 7) ≤ 1 / 4) :
     (⟨2, Nat.prime_two⟩ : Nat.Primes) ∉
       quaternionRamifiedPrimes (-1) (-p) ∩ quaternionRamifiedPrimes (-2) p := fun hm => by
-  exact absurd ((two_mem_iff (k₁ := -1) (k₂ := -7) (by decide) (by decide)
-    (modEightTwoAdic_self (-1)) (modEightTwoAdic_neg h) 0 0 (by norm_num) (by ring)).1 hm.1)
-    (by decide)
+  have h' : padicNorm 2 (-p - ((-7 : ℤ) : ℚ)) ≤ 1 / 4 := by
+    rw [show -p - ((-7 : ℤ) : ℚ) = -(p - 7) by push_cast; ring, padicNorm.neg]
+    exact h
+  obtain ⟨v, hv, hvr⟩ := exists_unit_of_modFour (k := -7) (by decide) h'
+  obtain ⟨u, hu, hur⟩ := exists_unit_of_modEightTwoAdic (k := -1) (by decide)
+    (modEightTwoAdic_self (-1))
+  have hp0 : -p ≠ 0 := by
+    rintro h0
+    rw [h0] at hv
+    simp at hv
+  have h1 := (mem_quaternionRamifiedPrimes_iff (Units.mk0 (-1) (by norm_num)) (Units.mk0 (-p) hp0)
+    ⟨2, Nat.prime_two⟩).1 hm.1
+  change padicHilbertSymbol 2 _ _ = -1 at h1
+  rw [padicHilbertSymbol.eq_formula_two _ _ 0 0 u v (by simp [hu]) (by simp [hv]), hur] at h1
+  revert hvr h1
+  generalize PadicInt.toZModPow 3 (v : ℤ_[2]) = r
+  revert r
+  decide
 
 private theorem ne_zero_of_modEightTwoAdic {p : ℚ} {k : ℤ} (hk : Odd k)
     (h : ModEightTwoAdic p k) : p ≠ 0 := by
@@ -513,18 +605,26 @@ private theorem ne_zero_of_modEightTwoAdic {p : ℚ} {k : ℤ} (hk : Odd k)
   rintro rfl
   simp at hu
 
-/-- **Proposition 10(b), $k = 3$.** If $p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then
-$\Delta_{-1,-p} \cap \Delta_{2,-p} = \mathbb{P}^{[3]}(p)$.
+/-- **Proposition 10(b), $k = 3$.** If $p \equiv 3 \pmod{4\mathbb{Z}_{(2)}}$, that is,
+$|p - 3|_2 \le 1/4$, then $\Delta_{-1,-p} \cap \Delta_{2,-p} = \mathbb{P}^{[3]}(p)$. Koenigsmann's
+case $p \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "so
 $\Delta_{-1,-p} \cap \Delta_{2,-p} = \mathbb{P}^{[3]}(p)$". -/
-theorem quaternionRamifiedPrimes_modEight_three {p : ℚ} (h : ModEightTwoAdic p 3) :
+theorem quaternionRamifiedPrimes_modEight_three {p : ℚ} (h : padicNorm 2 (p - 3) ≤ 1 / 4) :
     quaternionRamifiedPrimes (-1) (-p) ∩ quaternionRamifiedPrimes 2 (-p) =
       oddValuationPrimesMod 3 p := by
+  have hp : p ≠ 0 := by
+    have h3 : padicNorm 2 ((3 : ℤ) : ℚ) = 1 := (padicNorm.int_eq_one_iff 3).2 (by decide)
+    rintro rfl
+    rw [zero_sub, padicNorm.neg] at h
+    push_cast at h3
+    rw [h3] at h
+    norm_num at h
   exact (Set.sdiff_singleton_eq_self
     (two_notMem_quaternionRamifiedPrimes_modEight_three h)).symm.trans
-    (quaternionRamifiedPrimes_modEight_three_diff_two (ne_zero_of_modEightTwoAdic (by decide) h))
+    (quaternionRamifiedPrimes_modEight_three_diff_two hp)
 
 /-- **Proposition 10(b), $k = 5$.** If $p \equiv 5 \pmod{8\mathbb{Z}_{(2)}}$, then
 $\Delta_{-2,-p} \cap \Delta_{2,-p} = \mathbb{P}^{[5]}(p)$.
@@ -539,35 +639,65 @@ theorem quaternionRamifiedPrimes_modEight_five {p : ℚ} (h : ModEightTwoAdic p 
     (two_notMem_quaternionRamifiedPrimes_modEight_five h)).symm.trans
     (quaternionRamifiedPrimes_modEight_five_diff_two (ne_zero_of_modEightTwoAdic (by decide) h))
 
-/-- **Proposition 10(b), $k = 7$.** If $p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$, then
-$\Delta_{-1,-p} \cap \Delta_{-2,p} = \mathbb{P}^{[7]}(p)$.
+/-- **Proposition 10(b), $k = 7$.** If $p \equiv 7 \pmod{4\mathbb{Z}_{(2)}}$, that is,
+$|p - 7|_2 \le 1/4$, then $\Delta_{-1,-p} \cap \Delta_{-2,p} = \mathbb{P}^{[7]}(p)$. Koenigsmann's
+case $p \equiv 7 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), proof of Proposition 10(b), p. 10: "so
 $\Delta_{-1,-p} \cap \Delta_{-2,p} = \mathbb{P}^{[7]}(p)$". -/
-theorem quaternionRamifiedPrimes_modEight_seven {p : ℚ} (h : ModEightTwoAdic p 7) :
+theorem quaternionRamifiedPrimes_modEight_seven {p : ℚ} (h : padicNorm 2 (p - 7) ≤ 1 / 4) :
     quaternionRamifiedPrimes (-1) (-p) ∩ quaternionRamifiedPrimes (-2) p =
       oddValuationPrimesMod 7 p := by
+  have hp : p ≠ 0 := by
+    have h7 : padicNorm 2 ((7 : ℤ) : ℚ) = 1 := (padicNorm.int_eq_one_iff 7).2 (by decide)
+    rintro rfl
+    rw [zero_sub, padicNorm.neg] at h
+    push_cast at h7
+    rw [h7] at h
+    norm_num at h
   exact (Set.sdiff_singleton_eq_self
     (two_notMem_quaternionRamifiedPrimes_modEight_seven h)).symm.trans
-    (quaternionRamifiedPrimes_modEight_seven_diff_two (ne_zero_of_modEightTwoAdic (by decide) h))
+    (quaternionRamifiedPrimes_modEight_seven_diff_two hp)
 
 /-! ### Proposition 10(c) -/
 
-/-- **Proposition 10(c): the prime 2.** If $p \equiv 1$ and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$,
-then $2 \notin \Delta_{-2p,q}$: with $-2p = 2 \cdot (-p)$, $-p \equiv 7$ and $q \equiv 3 \pmod 8$,
-$(-2p, q)_2 = (-1)^{\varepsilon(-p)\varepsilon(q) + \omega(q)} = 1$.
+/-- **Proposition 10(c): the prime 2.** If $p \equiv 1 \pmod{4\mathbb{Z}_{(2)}}$ (that is,
+$|p - 1|_2 \le 1/4$) and $q \equiv 3 \pmod{8\mathbb{Z}_{(2)}}$, then $2 \notin \Delta_{-2p,q}$: with
+$-2p = 2 \cdot (-p)$, $-p \equiv 3 \pmod 4$ and $q \equiv 3 \pmod 8$,
+$(-2p, q)_2 = (-1)^{\varepsilon(-p)\varepsilon(q) + \omega(q)} = 1$. Koenigsmann's case
+$p \equiv 1 \pmod{8\mathbb{Z}_{(2)}}$ is the special case.
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), Proposition 10(c), p. 9: "For $p, q \in \mathbb{Q}^\times$
 with $p \equiv 1$ ( mod $8\mathbb{Z}_{(2)}$) and $q \equiv 3$ ( mod $8\mathbb{Z}_{(2)}$),
 $R^{[1]}_{p,q} = \bigcap_{l \in \mathbb{P}(p,q)} \mathbb{Z}_{(l)}$ where $\mathbb{P}(p, q) :=
 \Delta_{-2p,q} \cap \Delta_{2p,q}$". -/
-theorem two_notMem_quaternionRamifiedPrimes_neg_two_mul {p q : ℚ} (hp : ModEightTwoAdic p 1)
-    (hq : ModEightTwoAdic q 3) :
-    (⟨2, Nat.prime_two⟩ : Nat.Primes) ∉ quaternionRamifiedPrimes (-2 * p) q := fun hm =>
-  absurd ((two_mem_iff (k₁ := -1) (k₂ := 3) (by decide) (by decide) (modEightTwoAdic_neg hp) hq
-    1 0 (by ring) (by ring)).1 hm) (by decide)
+theorem two_notMem_quaternionRamifiedPrimes_neg_two_mul {p q : ℚ}
+    (hp : padicNorm 2 (p - 1) ≤ 1 / 4) (hq : ModEightTwoAdic q 3) :
+    (⟨2, Nat.prime_two⟩ : Nat.Primes) ∉ quaternionRamifiedPrimes (-2 * p) q := fun hm => by
+  have h' : padicNorm 2 (-p - ((-1 : ℤ) : ℚ)) ≤ 1 / 4 := by
+    rw [show -p - ((-1 : ℤ) : ℚ) = -(p - 1) by push_cast; ring, padicNorm.neg]
+    exact hp
+  obtain ⟨u, hu, hur⟩ := exists_unit_of_modFour (k := -1) (by decide) h'
+  obtain ⟨v, hv, hvr⟩ := exists_unit_of_modEightTwoAdic (k := 3) (by decide) hq
+  have ha0 : -2 * p ≠ 0 := by
+    rintro h0
+    have : -p = 0 := by linarith
+    rw [this] at hu
+    simp at hu
+  have hq0 : q ≠ 0 := by
+    rintro rfl
+    simp at hv
+  have h1 := (mem_quaternionRamifiedPrimes_iff (Units.mk0 (-2 * p) ha0) (Units.mk0 q hq0)
+    ⟨2, Nat.prime_two⟩).1 hm
+  change padicHilbertSymbol 2 _ _ = -1 at h1
+  rw [padicHilbertSymbol.eq_formula_two _ _ 1 0 u v
+    (by simp [hu]) (by simp [hv]), hvr] at h1
+  revert hur h1
+  generalize PadicInt.toZModPow 3 (u : ℤ_[2]) = r
+  revert r
+  decide
 
 /-- An odd prime other than `p` does not divide `2 * p`. -/
 private theorem not_dvd_two_mul {ℓ p : ℕ} [Fact ℓ.Prime] [Fact p.Prime] (h2 : ℓ ≠ 2)
@@ -578,15 +708,17 @@ private theorem not_dvd_two_mul {ℓ p : ℕ} [Fact ℓ.Prime] [Fact p.Prime] (h
   · exact h2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 h'')
   · exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Fact.out).1 h'')
 
-/-- **Proposition 10(c), the case of primes.** Let $p \equiv 1 \pmod 8$ and $q \equiv 3 \pmod 8$
+/-- **Proposition 10(c), the case of primes.** Let $p \equiv 1 \pmod 4$ and $q \equiv 3 \pmod 4$
 be primes with $p$ not a square modulo $q$. Then $\Delta_{-2p,q} \cap \Delta_{2p,q} = \{p\}$.
+Koenigsmann's statement, for primes $p \equiv 1$ and $q \equiv 3 \pmod 8$, is the special case.
 
-By quadratic reciprocity $(q/p) = (p/q) = -1$, so $p$ lies in both sets; $2 \notin \Delta_{-2p,q}$
-(`Rat.two_notMem_quaternionRamifiedPrimes_neg_two_mul`); $q \notin \Delta_{2p,q}$ as
-$(2p/q) = (2/q)(p/q) = (-1)(-1) = 1$; and every other prime has $v_\ell(q) = 0$ and an
-$\ell$-unit $2p$. (The preprint's proof lists $\Delta_{-2p,q} = \{p\}$ and
-$\Delta_{2p,q} = \{p, q\}$; here $q \notin \Delta_{2p,q}$, so $q$ is not in the intersection, which
-is $\{p\}$ as claimed.)
+By quadratic reciprocity $(q/p) = (p/q) = -1$, so $p$ lies in both sets; $q$ lies in at most one of
+them, as $(-1/q) = -1$ makes $(-2p/q) = -(2p/q)$; $2 \notin \Delta_{-2p,q}$ when
+$q \equiv 3 \pmod 8$ and $2 \notin \Delta_{2p,q}$ when $q \equiv 7 \pmod 8$, by the $2$-adic formula
+for $p \equiv 1, 5 \pmod 8$; and every other prime has $v_\ell(q) = 0$ and an $\ell$-unit $2p$.
+(The preprint's proof lists $\Delta_{-2p,q} = \{p\}$ and $\Delta_{2p,q} = \{p, q\}$; $q$ in fact
+lies in exactly one of the two sets, which is all the argument needs, so the intersection is
+$\{p\}$ as claimed.)
 
 Source: J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93;
 preprint arXiv:1011.3424v2 (13 Nov 2013), Proposition 10(c), p. 9: "In particular, if $p$ is a
@@ -594,7 +726,7 @@ prime $\equiv 1 \bmod 8$ and $q$ is a prime $\equiv 3 \bmod 8$ with $\left(\frac
 then $\mathbb{Z}_{(p)} = R^{[1]}_{p,q}$", with its proof, p. 10: "by quadratic reciprocity,
 $\left(\frac{q}{p}\right) = -1$". -/
 theorem quaternionRamifiedPrimes_neg_two_mul_inter_two_mul (p q : Nat.Primes)
-    (hp : (p : ℕ) % 8 = 1) (hq : (q : ℕ) % 8 = 3) (hpq : ¬IsSquare (((p : ℕ) : ℤ) : ZMod q)) :
+    (hp : (p : ℕ) % 4 = 1) (hq : (q : ℕ) % 4 = 3) (hpq : ¬IsSquare (((p : ℕ) : ℤ) : ZMod q)) :
     quaternionRamifiedPrimes (-2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) ∩
       quaternionRamifiedPrimes (2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) = {p} := by
   have hpp := p.prop
@@ -608,23 +740,48 @@ theorem quaternionRamifiedPrimes_neg_two_mul_inter_two_mul (p q : Nat.Primes)
   have hpq' : (p : ℕ) ≠ q := by omega
   have hLqp : legendreSym q p = -1 := (legendreSym.eq_neg_one_iff q).2 hpq
   have hLpq : legendreSym p q = -1 := by
-    rw [← legendreSym.quadratic_reciprocity_one_mod_four (by omega) hq2, hLqp]
-  -- odd primes other than `p` are not in `Δ_{2p,q}`
-  have hnot : ∀ ℓ : Nat.Primes, (ℓ : ℕ) ≠ 2 → (ℓ : ℕ) ≠ p →
+    rw [← legendreSym.quadratic_reciprocity_one_mod_four hp hq2, hLqp]
+  -- odd primes other than `p` and `q` are not in `Δ_{2p,q}`
+  have hother : ∀ ℓ : Nat.Primes, (ℓ : ℕ) ≠ 2 → (ℓ : ℕ) ≠ p → (ℓ : ℕ) ≠ q →
       ℓ ∉ quaternionRamifiedPrimes (2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) := by
-    intro ℓ h2 hlp hm
+    intro ℓ h2 hlp hlq hm
     have : Fact (ℓ : ℕ).Prime := ⟨ℓ.prop⟩
     rw [mem_iff_of_intCast_left ℓ h2 (c := 2 * (p : ℕ)) (by push_cast; ring)
       (not_dvd_two_mul h2 hlp) hq0] at hm
-    rcases eq_or_ne (ℓ : ℕ) q with hlq | hlq
-    · obtain rfl : ℓ = q := Subtype.ext hlq
-      have h' := hm.2
-      rw [legendreSym.mul, legendreSym.at_two hq2, ZMod.χ₈_nat_eq_if_mod_eight, hLqp] at h'
-      simp only [hq] at h'
-      split_ifs at h' <;> omega
-    · rw [padicValRat_natCast_prime] at hm
-      simp only [hlq, ↓reduceIte] at hm
-      exact absurd hm.1 (by simp)
+    rw [padicValRat_natCast_prime] at hm
+    simp only [hlq, ↓reduceIte] at hm
+    exact absurd hm.1 (by simp)
+  -- `q` is not in both sets
+  have hqnot : q ∉ quaternionRamifiedPrimes (-2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) ∩
+      quaternionRamifiedPrimes (2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) := by
+    rintro ⟨h1, h2⟩
+    have hnd := not_dvd_two_mul hq2 hpq'.symm
+    rw [mem_iff_of_intCast_left q hq2 (c := -1 * (2 * (p : ℕ))) (by push_cast; ring)
+      (fun hd => hnd (by rw [neg_one_mul, dvd_neg] at hd; exact hd)) hq0] at h1
+    rw [mem_iff_of_intCast_left q hq2 (c := 2 * (p : ℕ)) (by push_cast; ring) hnd hq0] at h2
+    have e := h1.2
+    rw [legendreSym.mul, h2.2, legendreSym.at_neg_one hq2, ZMod.χ₄_nat_three_mod_four hq] at e
+    norm_num at e
+  -- `2` is not in both sets
+  have h2not : (⟨2, Nat.prime_two⟩ : Nat.Primes) ∉
+      quaternionRamifiedPrimes (-2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) ∩
+      quaternionRamifiedPrimes (2 * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) := by
+    rintro ⟨h1, h2⟩
+    have hp8 : (p : ℕ) % 8 = 1 ∨ (p : ℕ) % 8 = 5 := by omega
+    have hq8 : (q : ℕ) % 8 = 3 ∨ (q : ℕ) % 8 = 7 := by omega
+    rcases hq8 with hq8 | hq8 <;> rcases hp8 with hp8 | hp8
+    · exact absurd ((two_mem_iff (k₁ := -1) (k₂ := 3) (by decide) (by decide)
+        (modEightTwoAdic_neg (modEightTwoAdic_natCast hp8))
+        (modEightTwoAdic_natCast hq8) 1 0 (by ring) (by ring)).1 h1) (by decide)
+    · exact absurd ((two_mem_iff (k₁ := -5) (k₂ := 3) (by decide) (by decide)
+        (modEightTwoAdic_neg (modEightTwoAdic_natCast hp8))
+        (modEightTwoAdic_natCast hq8) 1 0 (by ring) (by ring)).1 h1) (by decide)
+    · exact absurd ((two_mem_iff (k₁ := 1) (k₂ := 7) (by decide) (by decide)
+        (modEightTwoAdic_natCast hp8)
+        (modEightTwoAdic_natCast hq8) 1 0 (by ring) (by ring)).1 h2) (by decide)
+    · exact absurd ((two_mem_iff (k₁ := 5) (k₂ := 7) (by decide) (by decide)
+        (modEightTwoAdic_natCast hp8)
+        (modEightTwoAdic_natCast hq8) 1 0 (by ring) (by ring)).1 h2) (by decide)
   -- `p` is in both sets
   have hmem : ∀ s : ℤ, s = 2 ∨ s = -2 →
       p ∈ quaternionRamifiedPrimes (s * ((p : ℕ) : ℚ)) ((q : ℕ) : ℚ) := by
@@ -663,10 +820,12 @@ theorem quaternionRamifiedPrimes_neg_two_mul_inter_two_mul (p q : Nat.Primes)
   · rintro ⟨h1, h2'⟩
     rcases eq_or_ne (ℓ : ℕ) 2 with hl2 | hl2
     · obtain rfl : ℓ = ⟨2, Nat.prime_two⟩ := Subtype.ext hl2
-      exact absurd h1 (two_notMem_quaternionRamifiedPrimes_neg_two_mul
-        (modEightTwoAdic_natCast hp) (modEightTwoAdic_natCast hq))
-    · by_contra hlp
-      exact hnot ℓ hl2 (fun h => hlp (Subtype.ext h)) h2'
+      exact absurd ⟨h1, h2'⟩ h2not
+    rcases eq_or_ne (ℓ : ℕ) q with hlq | hlq
+    · obtain rfl : ℓ = q := Subtype.ext hlq
+      exact absurd ⟨h1, h2'⟩ hqnot
+    by_contra hlp
+    exact hother ℓ hl2 (fun h => hlp (Subtype.ext h)) hlq h2'
   · rintro rfl
     have h1 := hmem (-2) (Or.inr rfl)
     have h2' := hmem 2 (Or.inl rfl)

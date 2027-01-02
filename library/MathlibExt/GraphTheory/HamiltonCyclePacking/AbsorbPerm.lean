@@ -125,10 +125,10 @@ theorem CyclePath.exists_perm (hσ : ∀ x, σ x ≠ x) {C : List V} (h : CycleP
       exact h1
   have hsupp : ∀ x, C.formPerm x ≠ x := by
     intro x
-    have h1 := List.support_formPerm_of_nodup C h.nodup
+    have h1 := List.supportFinset_formPerm_of_nodup C h.nodup
       (fun y hy => by rw [hy] at hlen; simp at hlen)
-    have h2 : x ∈ C.formPerm.support := by rw [h1]; simpa using hall x
-    exact Equiv.Perm.mem_support.mp h2
+    have h2 : x ∈ C.formPerm.supportFinset := by rw [h1]; simpa using hall x
+    exact Equiv.Perm.mem_supportFinset_iff.mp h2
   refine ⟨C.formPerm, List.isCycle_formPerm h.nodup hlen, hsupp, fun x => ?_,
     fun x h1 h2 h3 => ?_, ?_⟩
   · rcases hsucc x with h1 | ⟨h1, h2⟩

@@ -6,14 +6,6 @@ $$
 \left\|\frac{a}{q}-\frac{b}{r}\right\|\ge \frac{1}{qr}\ge \frac{1}{Q^2}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. L. Montgomery and R. C. Vaughan, "The large sieve", Mathematika 20 (1973), no. 2, 119–134, doi:10.1112/S0025579300004708, §2, p. 123, spacing estimate immediately before (2.6).

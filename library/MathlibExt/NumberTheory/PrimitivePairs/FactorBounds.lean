@@ -107,7 +107,7 @@ private lemma card_le_limitAux (hq : 4 ≤ Fintype.card F)
       · exact disjoint_insert_left.mpr ⟨by simpa using (List.nodup_cons.mp hm).1, hs'.2⟩
       · simpa only [List.toFinset_cons, union_insert, insert_union] using he
     rw [limitAux]
-    split
+    dsimp only; split
     · exact hi
     refine le_min hi ?_
     have hd : 2 * numerator (p :: l) < (p :: l).prod := by omega

@@ -2,6 +2,9 @@
 
 Principal bundles and connections, curvature two-forms and the Bianchi identity, Ad-invariant polynomials, the Chern–Weil homomorphism, Chern, Pontryagin, and Euler classes in de Rham cohomology, and the Gauss–Bonnet–Chern theorem.
 
+Mathematics Subject Classification (MSC2020): 57R20.
+
+- [Stiefel–Whitney classes, genera and the Hirzebruch signature formula: core results](stiefel-whitney-classes-genera-core-results.md)
 - [Principal G-bundle and connection one-form](principal-bundle-and-connection-form.md)
 - [Curvature two-form and Bianchi identity of a bundle connection](curvature-two-form-and-bianchi-identity.md)
 - [Ad-invariant polynomials on a Lie algebra](invariant-polynomials-on-lie-algebras.md)
@@ -13,7 +16,9 @@ Principal bundles and connections, curvature two-forms and the Bianchi identity,
 - [Spin obstruction for an oriented vector bundle](spin-obstruction-for-oriented-vector-bundles.md)
 - [Whitney sum formula for Stiefel–Whitney classes](whitney-sum-for-stiefel-whitney-classes.md)
 - [Spin-c lifts with a specified line](spin-c-lifts-with-a-specified-line.md)
-- [Lifting a principal bundle through a central circle extension](circle-central-extension-lifting-obstruction.md)
+- [Lift defects and gauge changes for a central circle extension](lift-defects-and-gauge-changes-for-a-central-circle-extension.md)
+- [Smooth circle cocycles in degree two and integral degree three](smooth-circle-cocycles-in-degree-two-and-integral-degree-three.md)
+- [Vanishing of the integral circle obstruction and existence of a bundle lift](vanishing-of-the-integral-circle-obstruction-and-existence-of-a-bundle-lift.md)
 - [Pontryagin classes via Chern–Weil theory](pontryagin-classes-via-chern-weil.md)
 - [Euler class via the Pfaffian in Chern–Weil theory](euler-class-and-pfaffian.md)
 - [Chern’s angular form on the unit tangent bundle](chern-angular-form.md)

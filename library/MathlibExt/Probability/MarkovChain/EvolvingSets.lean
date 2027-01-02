@@ -271,6 +271,10 @@ upper halves of $(0,1]$ are respectively $\pi(S)/2+Q(S,S^c)$ and $\pi(S)/2-Q(S,S
 probability one half. In particular their sum is $\pi(S)$, not a function of the size of the state
 space.
 
+The Lean statement assumes strictly positive weights. The two identities also hold for nonnegative
+stationary weights, which may vanish at some states; this is derived here. If $\pi(y)=0$,
+stationarity makes every term $\pi(x)P(x,y)$ zero, so $y$ adds nothing to either side.
+
 Source: Levin and Peres,
 Lemma 17.14,
 [(17.23)–(17.24), pp. 251–252](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=267). -/

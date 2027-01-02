@@ -22,7 +22,7 @@ None.
 
 ## Expansion
 
-- Incentive-compatible, individually rational mechanisms correspond to buyer utility functions $u$ on $[0,1]^2$ that are nonnegative, increasing and convex and have at each point a subgradient in $[0,1]^2$, the allocation, and revenue is a linear functional of $u$ obtained by integration by parts.
+- Incentive-compatible, individually rational mechanisms correspond to buyer utility functions $u$ on $[0,1]^2$ that are nonnegative, increasing and convex and have at each point a subgradient in $[0,1]^2$, the allocation, and revenue is a linear functional of $u$ obtained by integration by parts. Almost everywhere $u$ is differentiable and the allocation is $\nabla u(x)$. Since the values have a density, revenue is $\int(\nabla u(x)\cdot x-u(x))f(x)\,dx$, whatever subgradients are chosen at the remaining points.
 - Revenue maximization is thus a linear program; a price schedule is optimal if one can construct dual variables, supported on the market segments where each bundle is bought, certifying that no admissible $u$ does better.
 - The first-order conditions for optimality among price schedules, together with the monotonicity of $x_if_i'/f_i$, make the needed covariance inequalities hold on each segment, which yields the dual certificate.
 

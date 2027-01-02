@@ -70,6 +70,16 @@ open Classical in
 private noncomputable def marked {I V : Type*} (G : SimpleGraph V) (X : Finset V)
     (s : Finset I) (f : I → V) : Finset V := (s.image f).filter (touches G X)
 
+/-- Let $f$ be an independent transversal of the parts $s$ in the graph $G$ under the part
+map $p$. If $v \in f(s)$ is adjacent to a vertex of $X$, then $f(p(v)) = v$ and $p(v) \in s$. -/
+private theorem transversal.marked_part {I V : Type*} {p : V → I} {G : SimpleGraph V}
+    {s : Finset I} {f : I → V} {X : Finset V} {v : V} (hf : transversal p G s f)
+    (hv : v ∈ marked G X s f) : f (p v) = v ∧ p v ∈ s := by
+  classical
+  obtain ⟨i, hi, rfl⟩ := mem_image.mp (mem_filter.mp hv).1
+  rw [hf.1 i]
+  exact ⟨rfl, hi⟩
+
 private def minimal {I V : Type*} (p : V → I) (G : SimpleGraph V) (X : Finset V)
     (s : Finset I) (f : I → V) : Prop :=
   ∀ g, transversal p G s g → marked G X s g ⊆ marked G X s f →
@@ -79,16 +89,10 @@ private theorem minimize_marked {I V : Type*} [Finite I] [Finite V]
     (p : V → I) (G : SimpleGraph V) (X : Finset V) (s : Finset I)
     (f : I → V) (hf : transversal p G s f) :
     ∃ g, transversal p G s g ∧ marked G X s g ⊆ marked G X s f ∧ minimal p G X s g := by
-  classical
-  let _ := Fintype.ofFinite I
-  let _ := Fintype.ofFinite V
-  let T := (univ : Finset (I → V)).filter fun g =>
-    transversal p G s g ∧ marked G X s g ⊆ marked G X s f
-  have hn : T.Nonempty := ⟨f, mem_filter.mpr ⟨mem_univ _, hf, Subset.rfl⟩⟩
-  obtain ⟨g, hg, hmin⟩ := exists_min_image T (fun g => (marked G X s g).card) hn
-  obtain ⟨hgt, hgf⟩ := (mem_filter.mp hg).2
-  refine ⟨g, hgt, hgf, fun a hat hag => eq_of_subset_of_card_le hag ?_⟩
-  exact hmin a (mem_filter.mpr ⟨mem_univ _, hat, hag.trans hgf⟩)
+  obtain ⟨g, ⟨hg, hgf⟩, hmin⟩ := Set.Finite.exists_minimalFor (marked G X s)
+    {g | transversal p G s g ∧ marked G X s g ⊆ marked G X s f}
+    (Set.toFinite _) ⟨f, hf, Subset.rfl⟩
+  exact ⟨g, hg, hgf, fun a hat hag => Subset.antisymm hag (hmin ⟨hat, hag.trans hgf⟩ hag)⟩
 
 open Classical in
 private theorem update_transversal {I V : Type*} {p : V → I} {G : SimpleGraph V}
@@ -126,47 +130,32 @@ private theorem marked_growth {I V : Type*} [Finite I] [Finite V]
       marked G X s f ⊂ marked G (insert x X) s g := by
   classical
   obtain ⟨g, hg, hsub, hmin⟩ := minimize_marked p G (insert x X) s f hf
-  have hold : marked G X s g = marked G X s f := by
-    apply hm g hg
-    intro v hv
-    obtain ⟨hr, z, hz, ha⟩ := mem_filter.mp hv
-    have hv' : v ∈ marked G (insert x X) s g :=
-      mem_filter.mpr ⟨hr, z, mem_insert_of_mem hz, ha⟩
-    exact mem_filter.mpr ⟨(mem_filter.mp (hsub hv')).1, z, hz, ha⟩
-  have hsub' : marked G X s f ⊆ marked G (insert x X) s g := by
-    rw [← hold]
-    intro v hv
-    obtain ⟨hr, z, hz, ha⟩ := mem_filter.mp hv
-    exact mem_filter.mpr ⟨hr, z, mem_insert_of_mem hz, ha⟩
-  refine ⟨g, hg, hmin, Finset.ssubset_iff_subset_ne.mpr ⟨hsub', ?_⟩⟩
-  intro heq
+  have hmono : marked G X s g ⊆ marked G (insert x X) s g :=
+    monotone_filter_right _ fun _ _ ⟨z, hz, ha⟩ => ⟨z, mem_insert_of_mem hz, ha⟩
+  have hold : marked G X s g = marked G X s f := hm g hg fun _ hv =>
+    mem_filter.mpr ⟨(mem_filter.mp (hsub (hmono hv))).1, (mem_filter.mp hv).2⟩
+  refine ⟨g, hg, hmin, hold ▸ hmono, ?_⟩
+  intro hback
   have hn : ¬ touches G (s.image g) x := by
     rintro ⟨v, hv, ha⟩
     have ht : v ∈ marked G (insert x X) s g :=
       mem_filter.mpr ⟨hv, x, mem_insert_self .., ha.symm⟩
-    exact hY ⟨v, heq.symm ▸ ht, ha⟩
+    exact hY ⟨v, hback ht, ha⟩
   have hswap := update_transversal hg hn
   rcases hc with hr | ⟨y, hy, hcol⟩
   · exact hno ⟨_, hr ▸ hswap⟩
-  · have hxs : p x ∈ s := by
-      obtain ⟨i, hi, rfl⟩ := mem_image.mp (mem_filter.mp hy).1
-      rw [← hcol, hf.1 i]
-      exact hi
+  · have hxs : p x ∈ s := hcol ▸ (hf.marked_part hy).2
     rw [insert_eq_of_mem hxs] at hswap
-    have strict : marked G X s (Function.update g (p x) x) ⊂ marked G X s g := by
-      have keep (v : V) (hv : v ∈ marked G X s (Function.update g (p x) x)) :
-          v ∈ marked G X s g ∧ p v ≠ p x := by
-        obtain ⟨hr, ht⟩ := mem_filter.mp hv
-        obtain ⟨i, hi, rfl⟩ := mem_image.mp hr
-        by_cases he : i = p x
-        · exact (hX (by simpa [he] using ht)).elim
-        · rw [Function.update_of_ne he]
-          exact ⟨mem_filter.mpr ⟨mem_image.mpr ⟨i, hi, rfl⟩,
-            by simpa [Function.update_of_ne he] using ht⟩, by simpa [hg.1 i] using he⟩
-      refine Finset.ssubset_iff_subset_ne.mpr ⟨fun v hv => (keep v hv).1, ?_⟩
-      intro hh
-      exact (keep y (hh.symm ▸ (hold.symm ▸ hy))).2 hcol
-    exact strict.ne ((hm _ hswap (strict.subset.trans hold.le)).trans hold.symm)
+    have keep (v : V) (hv : v ∈ marked G X s (Function.update g (p x) x)) :
+        v ∈ marked G X s g ∧ p v ≠ p x := by
+      obtain ⟨hr, ht⟩ := mem_filter.mp hv
+      obtain ⟨i, hi, rfl⟩ := mem_image.mp hr
+      by_cases he : i = p x
+      · exact (hX (by simpa [he] using ht)).elim
+      · rw [Function.update_of_ne he] at ht ⊢
+        exact ⟨mem_filter.mpr ⟨mem_image_of_mem _ hi, ht⟩, by rwa [hg.1]⟩
+    have heq := hm _ hswap fun v hv => hold.le (keep v hv).1
+    exact (keep y (heq.ge hy)).2 hcol
 
 open Classical in
 private theorem transversal_of_escape {I V : Type*} [Finite I] [Finite V]
@@ -177,32 +166,24 @@ private theorem transversal_of_escape {I V : Type*} [Finite I] [Finite V]
         ¬ touches G X x ∧ ¬ touches G (marked G X s f) x)
     (s : Finset I) : ∃ f, transversal p G s f := by
   classical
-  let _ := Fintype.ofFinite I
-  let _ := Fintype.ofFinite V
   induction s using Finset.induction_on with
   | empty =>
-    exact ⟨fun i => Classical.choose (hp i),
-      fun i => Classical.choose_spec (hp i), by simp⟩
+    obtain ⟨f, hf⟩ := hp.hasRightInverse
+    exact ⟨f, hf, by simp⟩
   | @insert root s hr ih =>
     by_contra hno
     obtain ⟨f₀, h₀⟩ := ih
-    let state (q : Finset V × (I → V)) : Prop :=
-      transversal p G s q.2 ∧ minimal p G q.1 s q.2 ∧
-        q.1.card ≤ (marked G q.1 s q.2).card
-    let T := (univ : Finset (Finset V × (I → V))).filter state
-    have hn : T.Nonempty := by
-      obtain ⟨g, hg, _, hmin⟩ := minimize_marked p G ∅ s f₀ h₀
-      exact ⟨(∅, g), mem_filter.mpr ⟨mem_univ _, hg, hmin, by simp⟩⟩
-    obtain ⟨⟨X, f⟩, hq, hmax⟩ := exists_max_image T (fun q => (marked G q.1 s q.2).card) hn
-    obtain ⟨hf, hm, hxy⟩ := (mem_filter.mp hq).2
+    let T := {q : Finset V × (I → V) | transversal p G s q.2 ∧ minimal p G q.1 s q.2 ∧
+      q.1.card ≤ (marked G q.1 s q.2).card}
+    obtain ⟨g₀, hg₀, _, hmin⟩ := minimize_marked p G ∅ s f₀ h₀
+    let _ := Fintype.ofFinite V
+    obtain ⟨⟨X, f⟩, ⟨hf, hm, hxy⟩, hmax⟩ := Set.Finite.exists_maximalFor
+      (fun q => marked G q.1 s q.2) T (Set.toFinite _) ⟨(∅, g₀), hg₀, hmin, by simp⟩
     obtain ⟨x, hc, hX, hY⟩ := escape s root hr X f hf hxy
     obtain ⟨g, hg, hm', hlt⟩ := marked_growth hno hf hm x hc hX hY
-    have hsmall := card_lt_card hlt
-    change (marked G X s f).card < (marked G (insert x X) s g).card at hsmall
-    have hi := card_insert_le x X
     have hgood : (insert x X, g) ∈ T :=
-      mem_filter.mpr ⟨mem_univ _, hg, hm', by dsimp at hxy ⊢; omega⟩
-    exact (Nat.not_le_of_lt hsmall) (hmax _ hgood)
+      ⟨hg, hm', (card_insert_le x X).trans ((Nat.succ_le_succ hxy).trans (card_lt_card hlt))⟩
+    exact hlt.2 (hmax hgood hlt.1)
 
 open Classical in
 private theorem balanced_escape (r n : ℕ) (hn : 0 < n)
@@ -220,27 +201,12 @@ private theorem balanced_escape (r n : ℕ) (hn : 0 < n)
   let Y := marked H X s f
   let C := insert root (Y.image Prod.fst)
   let D := X ∪ Y
-  have hi : Set.InjOn Prod.fst (↑Y : Set (Fin r × Fin n)) := by
-    intro u hu v hv huv
-    obtain ⟨i, _, rfl⟩ := mem_image.mp (mem_filter.mp hu).1
-    obtain ⟨j, _, rfl⟩ := mem_image.mp (mem_filter.mp hv).1
-    exact congrArg f (by simpa [hf.1 i, hf.1 j] using huv)
-  have hrc : root ∉ Y.image Prod.fst := by
-    rintro h
-    obtain ⟨v, hv, he⟩ := mem_image.mp h
-    obtain ⟨i, hi, rfl⟩ := mem_image.mp (mem_filter.mp hv).1
-    exact hr (by simpa [← he, hf.1 i] using hi)
-  have hY : Y.card < r := by
-    have hy : Y.card ≤ s.card := card_filter_le .. |>.trans (card_image_le ..)
-    have hs : s.card < r := by
-      have hsu : insert root s ⊆ (univ : Finset (Fin r)) := subset_univ _
-      have hc := card_le_card hsu
-      have hc' : s.card + 1 ≤ r := by simpa [card_insert_of_notMem hr] using hc
-      omega
-    exact hy.trans_lt hs
+  have hi : Set.LeftInvOn f Prod.fst ↑Y := fun _ hv => (hf.marked_part hv).1
+  have hsub : Y.image Prod.fst ⊆ s := image_subset_iff.mpr fun _ hv => (hf.marked_part hv).2
   have hC : C.card = Y.card + 1 := by
-    rw [show C = insert root (Y.image Prod.fst) from rfl,
-      card_insert_of_notMem hrc, card_image_of_injOn hi]
+    unfold C
+    rw [card_insert_of_notMem (fun h => hr (hsub h)), card_image_of_injOn hi.injOn]
+  have hY : Y.card + 1 ≤ r := by simpa [hC] using card_le_univ C
   have hD : D.card ≤ 2 * Y.card := (card_union_le ..).trans (by dsimp [Y]; omega)
   let T := C ×ˢ (univ : Finset (Fin n))
   let N := D.biUnion (fun v => H.neighborFinset v)
@@ -255,9 +221,8 @@ private theorem balanced_escape (r n : ℕ) (hn : 0 < n)
   have hT : T.card = (Y.card + 1) * n := by simp [T, hC]
   have he : 2 * (Y.card : ℝ) * (1 / (4 * ((r : ℝ) + 1))) < 1 := by
     rw [mul_one_div, div_lt_iff₀ (by positivity : 0 < 4 * ((r : ℝ) + 1))]
-    have hy : (Y.card : ℝ) < r := by exact_mod_cast hY
-    have hrr : (0 : ℝ) ≤ r := Nat.cast_nonneg r
-    nlinarith only [hy, hrr]
+    have hy : (Y.card : ℝ) + 1 ≤ r := by exact_mod_cast hY
+    linarith only [hy, Nat.cast_nonneg (α := ℝ) r]
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hmargin : 2 * (Y.card : ℝ) * δ < ((Y.card : ℝ) + 1) * n := by
     have hm := mul_lt_mul_of_pos_right he hn'
@@ -294,12 +259,9 @@ public theorem multipartiteMinDegreeCliqueWithSlack_holds :
     := by
   classical
   refine ⟨fun r => 1 / (4 * ((r : ℝ) + 1)), fun r => by positivity, ?_, ?_⟩
-  · have hnat : Filter.Tendsto (fun r : ℕ => (r : ℝ)) Filter.atTop Filter.atTop :=
-      tendsto_natCast_atTop_atTop
-    have hadd := Filter.tendsto_atTop_add_const_right Filter.atTop (1 : ℝ) hnat
-    have hmul := Filter.Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 4) hadd
-    convert tendsto_inv_atTop_zero.comp hmul using 1
-    simp [Function.comp_def, one_div]
+  · apply Filter.Tendsto.const_div_atTop
+    apply Filter.Tendsto.const_mul_atTop (by norm_num : (0 : ℝ) < 4)
+    exact Filter.tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
   · intro r n hr hn G hpart hmin
     let : DecidableEq (Fin r × Fin n) := Classical.decEq _
     let P : SimpleGraph (Fin r × Fin n) := (⊤ : SimpleGraph (Fin r)).comap Prod.fst
@@ -316,12 +278,10 @@ public theorem multipartiteMinDegreeCliqueWithSlack_holds :
         simp only [mem_neighborFinset, P, comap_adj, top_adj, mem_product,
           mem_erase, mem_univ, and_true]
         exact ne_comm
-      have hPc : (P.neighborFinset v).card = (r - 1) * n := by
-        rw [hP, card_product, card_erase_of_mem (mem_univ v.1)]
-        simp
       have hc : (H.neighborFinset v).card + (G.neighborFinset v).card = (r - 1) * n := by
-        rw [neighborFinset_sdiff, card_sdiff_of_subset hsub]
-        rw [Nat.sub_add_cancel (card_le_card hsub), hPc]
+        rw [neighborFinset_sdiff, card_sdiff_add_card_eq_card hsub, hP, card_product,
+          card_erase_of_mem (mem_univ v.1)]
+        simp
       have hc' : ((H.neighborFinset v).card : ℝ) + (G.neighborSet v).ncard =
           ((r : ℝ) - 1) * n := by
         rw [← G.coe_neighborFinset, Set.ncard_coe_finset]
@@ -330,18 +290,12 @@ public theorem multipartiteMinDegreeCliqueWithSlack_holds :
       linarith only [hc', hmin v]
     have hsur : Function.Surjective (Prod.fst : Fin r × Fin n → Fin r) :=
       fun i => ⟨(i, ⟨0, hn⟩), rfl⟩
-    obtain ⟨f, hf⟩ := transversal_of_escape Prod.fst H hsur
-      (fun s root hs X f ht hsize => balanced_escape r n hn H hdegree s root hs X f ht hsize)
-      univ
+    obtain ⟨f, hf⟩ := transversal_of_escape Prod.fst H hsur (balanced_escape r n hn H hdegree) univ
     apply (not_cliqueFree_iff_top_isContained r).mpr
-    refine ⟨⟨⟨f, ?_⟩, fun i j he => ?_⟩⟩
-    · intro i j hij
-      by_contra h
-      have ha : H.Adj (f i) (f j) := by
-        change (f i).1 ≠ (f j).1 ∧ ¬ G.Adj (f i) (f j)
-        exact ⟨by simpa [hf.1 i, hf.1 j] using hij, h⟩
-      exact hf.2 _ (mem_image.mpr ⟨i, mem_univ _, rfl⟩)
-        _ (mem_image.mpr ⟨j, mem_univ _, rfl⟩) ha
-    · simpa [hf.1 i, hf.1 j] using congrArg Prod.fst he
+    refine ⟨⟨⟨f, ?_⟩, Function.LeftInverse.injective hf.1⟩⟩
+    intro i j hij
+    by_contra h
+    apply hf.2 _ (mem_image_of_mem f (mem_univ i)) _ (mem_image_of_mem f (mem_univ j))
+    exact ⟨by simpa [P, hf.1 i, hf.1 j] using hij, h⟩
 
 end MathlibExt.GraphTheory.MultipartiteMinDegreeCliqueErdosProblem1078Wanted

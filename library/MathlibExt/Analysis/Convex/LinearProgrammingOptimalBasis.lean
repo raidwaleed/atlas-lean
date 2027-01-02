@@ -15,6 +15,7 @@ public import Mathlib.Order.Filter.Extr
 import MathlibExt.Analysis.Convex.VertexImprovement
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+import Mathlib.Data.Set.Finite.Lemmas
 
 /-!
 # Optimal and degenerate bases of a standard-form linear program
@@ -113,7 +114,7 @@ theorem exists_basis_eq_extend_of_isBasicPt (A : Matrix (Fin m) (Fin n) ℝ) (b 
   obtain ⟨T, -, hST, hspan, hT⟩ := exists_linearIndepOn_extension hS (Set.subset_univ S)
   have htop : Submodule.span ℝ (Set.range A.col) = ⊤ :=
     Submodule.eq_top_of_finrank_eq (by
-      rw [← Matrix.rank_eq_finrank_span_cols, hrank, Module.finrank_fin_fun])
+      rw [Matrix.finrank_span_range_col, hrank, Module.finrank_fin_fun])
   have hspanT : Submodule.span ℝ (A.col '' T) = ⊤ := by
     rw [eq_top_iff, ← htop]
     exact Submodule.span_le.2 (by simpa [Set.image_univ] using hspan)

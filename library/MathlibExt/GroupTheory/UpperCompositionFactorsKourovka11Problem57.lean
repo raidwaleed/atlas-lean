@@ -12,6 +12,7 @@ public import Mathlib.GroupTheory.IsSubnormal
 
 import Mathlib.Algebra.Group.PUnit
 import Mathlib.Algebra.Group.Subgroup.Finite
+import Mathlib.Algebra.Group.Submonoid.Finite
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Set.Countable
 import Mathlib.Data.ZMod.Basic

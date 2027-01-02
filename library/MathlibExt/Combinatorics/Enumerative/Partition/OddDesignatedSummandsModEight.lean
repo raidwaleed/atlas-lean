@@ -125,7 +125,7 @@ public theorem eulerUnit_sq_mod_two (k : ℕ) (hk : 0 < k) :
   simp only [← map_pow, coeff_map, Int.coe_castRingHom]
   apply (ZMod.intCast_eq_intCast_iff _ _ 2).mpr
   simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
+    Nat.prime_two hk (by decide) n
 
 /-- **Agreement modulo two gives agreement of four times modulo eight.** For series $f,g$ over
 $\mathbb Z/8$ whose reductions modulo $2$ agree, $4f=4g$.

@@ -8,21 +8,18 @@ $$\partial_{\bar z_\ell}(g\circ f)(z)=\sum_{k=1}^m\left[(\partial_{w_k}g)(w)(\pa
 
 Here $\overline{f_k}$ denotes the function obtained by conjugating its value, not its argument. The two outer coefficients are the same in both formulas; the direction of differentiation of the inner factors changes. Neither map is required to be holomorphic.
 
-## Depends on
+## Proof sketch
 
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the derivative over the real field on the underlying open Euclidean sets.
-- [Bar Deriv Along](bar-deriv-along.md): along the coordinate vector this is the barred Wirtinger derivative. The unbarred operator has the opposite sign on the imaginary-direction term.
+Apply the real chain rule to the real and imaginary coordinates of $f$ and $g$. Form the indicated half-difference or half-sum of the two real input derivatives, the second multiplied by $i$. Replacing the two real output-coordinate derivatives of $g$ by their Wirtinger combinations regroups the summands into the derivatives of $f_k$ and $\overline{f_k}$. The row and column entries of each real Jacobian are the component derivatives in the required coordinate directions.
 
-## Proof depends on
-
-- [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the real chain rule to the real and imaginary coordinates of $f$ and $g$. Form the indicated half-sum or half-difference of the two real input derivatives. Replacing the two real output-coordinate derivatives of $g$ by their Wirtinger combinations regroups the summands into the derivatives of $f_k$ and $\overline{f_k}$.
-- [Jacobian entries at a point of differentiability](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md): the row and column entries of each real Jacobian are the component derivatives in the required coordinate directions.
-
-## Related topics
-
-- [Bar Deriv Along comp clm](bar-deriv-along-comp-clm.md): the one-term barred rule assumes that the inner change of variables is complex linear; it does not give the two terms for a general real-differentiable inner map.
+The proof uses [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md) and [Jacobian entries at a point of differentiability](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-apply-of-differentiable.md).
 
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=28), v4.5 (December 9, 2026), §1.3, Proposition 1.3.1, (1.4) and proof, pp. 28–29.
 - Pinned Mathlib, [real Fréchet chain rule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/FDeriv/Comp.lean#L165-L170 "fderiv_comp"). Pinned Physlib supplies the [two coordinate operators](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Mathematics/Calculus/Wirtinger/Coordinate.lean#L176-L196), and proves both the [unbarred](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Mathematics/Calculus/Wirtinger/Coordinate.lean#L565-L576) and [barred](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Mathematics/Calculus/Wirtinger/Coordinate.lean#L601-L613) chain rules when the intermediate value is one complex scalar. Those statements have $m=1$, rather than the general sum over $m$ intermediate coordinates.
+
+## Related topics
+
+- [Bar Deriv Along](bar-deriv-along.md): along a coordinate vector this is the barred Wirtinger derivative.
+- [Bar Deriv Along comp clm](bar-deriv-along-comp-clm.md): the one-term barred rule assumes that the inner change of variables is complex linear; it does not give the two terms for a general real-differentiable inner map.

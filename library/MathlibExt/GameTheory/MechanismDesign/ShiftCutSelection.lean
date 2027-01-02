@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 import MathlibExt.GameTheory.MechanismDesign.ChopFeasibility
+import MathlibExt.GameTheory.MechanismDesign.ShiftVirtualObjective
 
 @[expose] public section
 
@@ -54,39 +55,19 @@ particular choices.
 -/
 
 open MeasureTheory Set Filter Topology
+open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing (Lemma2Shape)
 
 namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
-
-/-- The hypotheses on one buyer's curve. -/
-private structure Shape (r : ℝ → ℝ) (a : ℝ) : Prop where
-  concave : ConcaveOn ℝ (Icc 0 1) r
-  cont : ContinuousOn r (Icc 0 1)
-  zero_nonneg : 0 ≤ r 0
-  pos : 0 < a
-  lt_one : a < 1
-  mono : MonotoneOn r (Icc 0 a)
-  lin : ∀ q ∈ Icc a 1, r q = r a * (1 - q) / (1 - a)
-
-private lemma peak_nonneg {r : ℝ → ℝ} {a : ℝ} (h : Shape r a) : 0 ≤ r a :=
-  le_trans h.zero_nonneg (h.mono ⟨le_rfl, h.pos.le⟩ ⟨h.pos.le, le_rfl⟩ h.pos.le)
-
-private lemma le_peak {r : ℝ → ℝ} {a : ℝ} (h : Shape r a) {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
-    r q ≤ r a := by
-  rcases le_total q a with hqa | haq
-  · exact h.mono ⟨hq.1, hqa⟩ ⟨h.pos.le, le_rfl⟩ hqa
-  · rw [h.lin q ⟨haq, hq.2⟩]
-    have h1a : 0 < 1 - a := by linarith [h.lt_one]
-    rw [div_le_iff₀ h1a]; nlinarith [hq.2, peak_nonneg h]
 
 variable {n : ℕ} {r : Fin n → ℝ → ℝ} {a : Fin n → ℝ} {r₀ : ℝ}
 
 section Select
 
-private lemma sq_mem (hshape : ∀ i, Shape (r i) (a i))
+private lemma sq_mem (hshape : ∀ i, Lemma2Shape (r i) (a i))
     (i : Fin n) (θ : ℝ) : sellQuantile (r i) θ ∈ Icc (0 : ℝ) 1 :=
   (sellQuantile_mem (hshape i).cont (hshape i).zero_nonneg θ).1
 
-private lemma sq_anti (hshape : ∀ i, Shape (r i) (a i))
+private lemma sq_anti (hshape : ∀ i, Lemma2Shape (r i) (a i))
     (i : Fin n) : Antitone (sellQuantile (r i)) := by
   intro x y hxy
   refine csSup_le_csSup (bddAbove_sellSet x) ⟨0, zero_mem_sellSet (hshape i).zero_nonneg y⟩
@@ -96,7 +77,7 @@ private lemma le_sq {i : Fin n} {θ q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (h : �
     q ≤ sellQuantile (r i) θ :=
   le_csSup (bddAbove_sellSet θ) ⟨hq, h⟩
 
-private lemma sells_of_le (hshape : ∀ i, Shape (r i) (a i))
+private lemma sells_of_le (hshape : ∀ i, Lemma2Shape (r i) (a i))
     {i : Fin n} {θ q : ℝ} (hq0 : 0 ≤ q) (hq : q ≤ sellQuantile (r i) θ) :
     θ * q ≤ r i q := by
   rcases eq_or_lt_of_le hq0 with rfl | hpos
@@ -105,7 +86,7 @@ private lemma sells_of_le (hshape : ∀ i, Shape (r i) (a i))
       (sellQuantile_mem (hshape i).cont (hshape i).zero_nonneg θ) hpos hq).2
 
 /-- The capped value `rᵢ(min(aᵢ, hᵢ(θ)))` is antitone in `θ`. -/
-private lemma capped_anti (hshape : ∀ i, Shape (r i) (a i))
+private lemma capped_anti (hshape : ∀ i, Lemma2Shape (r i) (a i))
     (i : Fin n) : Antitone fun θ => r i (min (a i) (sellQuantile (r i) θ)) := by
   intro x y hxy
   have hm := (hshape i).mono
@@ -114,7 +95,7 @@ private lemma capped_anti (hshape : ∀ i, Shape (r i) (a i))
     (min_le_min le_rfl (sq_anti hshape i hxy))
 
 /-- Composition with `rᵢ ∘ min(aᵢ, ·)` preserves limits of quantiles in `[0, 1]`. -/
-private lemma tendsto_capped (hshape : ∀ i, Shape (r i) (a i))
+private lemma tendsto_capped (hshape : ∀ i, Lemma2Shape (r i) (a i))
     {i : Fin n} {l : Filter ℝ} {f : ℝ → ℝ} {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1)
     (hf : Tendsto f l (𝓝 y)) (hmem : ∀ θ, f θ ∈ Icc (0 : ℝ) 1) :
     Tendsto (fun θ => r i (min (a i) (f θ))) l (𝓝 (r i (min (a i) y))) := by
@@ -125,7 +106,7 @@ private lemma tendsto_capped (hshape : ∀ i, Shape (r i) (a i))
   exact ⟨le_min (hshape i).pos.le (hmem θ).1, (min_le_left _ _).trans (hshape i).lt_one.le⟩
 
 /-- Left limit of the selling quantile: `inf_{θ < θ*} hᵢ(θ) = hᵢ(θ*)`. -/
-private lemma sInf_sq_Iio (hshape : ∀ i, Shape (r i) (a i)) (i : Fin n) (θs : ℝ) :
+private lemma sInf_sq_Iio (hshape : ∀ i, Lemma2Shape (r i) (a i)) (i : Fin n) (θs : ℝ) :
     sInf (sellQuantile (r i) '' Iio θs) = sellQuantile (r i) θs := by
   have hne : (sellQuantile (r i) '' Iio θs).Nonempty := ⟨_, θs - 1, by simp, rfl⟩
   have hbdd : BddBelow (sellQuantile (r i) '' Iio θs) :=
@@ -144,7 +125,7 @@ private lemma sInf_sq_Iio (hshape : ∀ i, Shape (r i) (a i)) (i : Fin n) (θs :
   · exact le_csInf hne (by rintro _ ⟨θ, hθ, rfl⟩; exact sq_anti hshape i (le_of_lt hθ))
 
 /-- Right limit `Uᵢ = sup_{θ > θ*} hᵢ(θ)`: every quantile above it earns at most `θ*`. -/
-private lemma le_of_gt_sSup_sq (hshape : ∀ i, Shape (r i) (a i))
+private lemma le_of_gt_sSup_sq (hshape : ∀ i, Lemma2Shape (r i) (a i))
     {i : Fin n} {θs w : ℝ} (hw : w ∈ Icc (0 : ℝ) 1)
     (hgt : sSup (sellQuantile (r i) '' Ioi θs) < w) : r i w ≤ θs * w := by
   by_contra hcon
@@ -160,7 +141,7 @@ private lemma le_of_gt_sSup_sq (hshape : ∀ i, Shape (r i) (a i))
   have := le_sq hw hθ.le
   linarith
 
-private lemma sSup_sq_mem (hshape : ∀ i, Shape (r i) (a i))
+private lemma sSup_sq_mem (hshape : ∀ i, Lemma2Shape (r i) (a i))
     (i : Fin n) (θs : ℝ) : sSup (sellQuantile (r i) '' Ioi θs) ∈ Icc (0 : ℝ) 1 := by
   have hne : (sellQuantile (r i) '' Ioi θs).Nonempty := ⟨_, θs + 1, by simp, rfl⟩
   refine ⟨le_trans (sq_mem hshape i _).1 (le_csSup ⟨1, ?_⟩ ⟨θs + 1, by simp, rfl⟩),
@@ -168,7 +149,7 @@ private lemma sSup_sq_mem (hshape : ∀ i, Shape (r i) (a i))
   rintro _ ⟨θ, -, rfl⟩; exact (sq_mem hshape i θ).2
 
 /-- **JQ Algorithm 4, lines 1–10.** -/
-private theorem lemma8_select (hshape : ∀ i, Shape (r i) (a i))
+private theorem lemma8_select (hshape : ∀ i, Lemma2Shape (r i) (a i))
     (hv : ∀ i, a i < r i (a i)) (hlow : r₀ + ∑ i, r i 0 ≤ 1)
     (hhigh : 1 ≤ r₀ + ∑ i, r i (a i)) :
     r₀ + ∑ i, r i 0 = 1 ∨
@@ -318,7 +299,7 @@ private theorem lemma8_select (hshape : ∀ i, Shape (r i) (a i))
       filter_upwards [eventually_gt_atTop 0] with θ hθ
       rw [le_div_iff₀ hθ, mul_comm]
       exact (sells_of_le hshape (sq_mem hshape i θ).1 le_rfl).trans
-        (le_peak (hshape i) (sq_mem hshape i θ))
+        ((hshape i).le_peak (sq_mem hshape i θ))
     have ht : Tendsto G atTop (𝓝 (r₀ + ∑ i, r i (min (a i) 0))) :=
       tendsto_const_nhds.add (tendsto_finsetSum _ fun i _ =>
         tendsto_capped hshape ⟨le_rfl, zero_le_one⟩ (hsq0 i) (sq_mem hshape i))

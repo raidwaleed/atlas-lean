@@ -12,6 +12,10 @@ $$
 
 assuming independent queries, since each non-junction vertex has one true in-edge and one true out-edge and three possible false edges on each side.
 
+## Proof sketch
+
+In a de Bruijn graph built from complete strings, every non-junction $k$-mer has exactly one predecessor and one successor, and consecutive $k$-mers of the input are joined by edges; so each maximal non-branching path cut at junctions spells a substring between successive junction occurrences and conversely, counting identical substrings only once. Apart from marking sentinels directly, detecting junctions needs only neighbourhood queries, which a Bloom filter answers with one-sided error: true junctions are never missed, and false positives are filtered in the second pass, whose memory is proportional to the surviving candidates rather than to all $k$-mers. Both passes stream the input with rolling hashes in expected $O(mh)$ time per round for total input length $m$, and the candidate $k$-mers can be processed in batches when memory is limited, which makes compacted graphs of many complete mammalian genomes feasible.
+
 ## Sources
 
 - Ilia Minkin, Son Pham, Paul Medvedev, "TwoPaCo: An efficient algorithm to build the compacted de Bruijn graph from many complete genomes", arXiv:1602.05856: Section 2 (preliminaries), Section 3 (Observation 1, reduction to junction positions), Section 4 (single-round two-pass algorithm), Section 7 (theoretical analysis of false-positive junctions and running time). <https://doi.org/10.48550/arXiv.1602.05856>

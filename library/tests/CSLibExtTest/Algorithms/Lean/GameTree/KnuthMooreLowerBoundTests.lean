@@ -163,6 +163,8 @@ private meta def shape (k : ℕ) : ℕ → ℕ → ℕ × GameTree ℕ
       (n', acc.2 ++ [t])) (n, [])
     (n, .node ts)
 
+-- The complete linear order on `Fin 101` is noncomputable, so the run uses the plain linear order.
+attribute [-instance] Fin.completeLinearOrder in
 #eval do
   let mut runs := 0
   let mut principal := 0

@@ -12,5 +12,5 @@ The exponential coordinate identifies translates by $h$ and sends increasing hei
 
 ## In Mathlib
 
-- [Positive integral periods send the upper half-plane inside the unit disc](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/UpperHalfPlane/Exp.lean#L40 "UpperHalfPlane.norm_qParam_lt_one") (`Mathlib/Analysis/Complex/UpperHalfPlane/Exp`, `UpperHalfPlane.norm_qParam_lt_one`)
-- [Expressing boundedness as the imaginary part tends to infinity](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/UpperHalfPlane/FunctionsBoundedAtInfty.lean#L47 "UpperHalfPlane.IsBoundedAtImInfty") (`Mathlib/Analysis/Complex/UpperHalfPlane/FunctionsBoundedAtInfty`, `UpperHalfPlane.IsBoundedAtImInfty`)
+- [Positive integral periods send the upper half-plane inside the unit disc](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/UpperHalfPlane/Exp.lean#L40 "UpperHalfPlane.norm_qParam_lt_one") (`Mathlib/Analysis/Complex/UpperHalfPlane/Exp`, `UpperHalfPlane.norm_qParam_lt_one`)
+- [Expressing boundedness as the imaginary part tends to infinity](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/UpperHalfPlane/FunctionsBoundedAtInfty.lean#L50 "UpperHalfPlane.IsBoundedAtImInfty") (`Mathlib/Analysis/Complex/UpperHalfPlane/FunctionsBoundedAtInfty`, `UpperHalfPlane.IsBoundedAtImInfty`)

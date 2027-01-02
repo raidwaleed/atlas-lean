@@ -710,9 +710,9 @@ variable [DecidableEq H]
 private lemma card_fixed_mod_two {f : Perm H} (hf : ∀ h, f (f h) = h) :
     #{h | f h = h} ≡ Fintype.card H [MOD 2] := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := Perm.card_compl_support_modEq (σ := f) (p := 2) (n := 1)
+  have h1 := Perm.card_compl_supportFinset_modEq (σ := f) (p := 2) (n := 1)
     (by rw [pow_one, sq]; exact Equiv.ext hf)
-  have h2 : f.supportᶜ = ({h | f h = h} : Finset H) := by ext; simp
+  have h2 : f.supportFinsetᶜ = ({h | f h = h} : Finset H) := by ext; simp
   rwa [h2] at h1
 
 omit [DecidableEq H] in
@@ -733,7 +733,7 @@ private lemma IsPairing.cycleType {f : Perm H} (hf : IsPairing f) :
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (by rw [h1]; exact Nat.prime_two)
   rw [h1] at hn
   have h2 := f.sum_cycleType
-  have h3 : f.support = univ := by ext x; simp [hf.2 x]
+  have h3 : f.supportFinset = univ := by ext x; simp [hf.2 x]
   rw [hn, h3, card_univ, Multiset.sum_replicate, smul_eq_mul] at h2
   rw [hn, ← h2, Nat.mul_div_cancel _ two_pos]
 

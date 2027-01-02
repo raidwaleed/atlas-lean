@@ -64,58 +64,29 @@ theorem BExp.eval_rename (ρ : ℕ → ℕ) (b : BExp) (u : State) :
 private theorem rename_project {ρ : ℕ → ℕ} (hρ : Function.Injective ρ)
     {d : Cmd} {u v : State} (h : BigStep d u v) {c : Cmd} (hc : c.rename ρ = d) :
     BigStep c (u ∘ ρ) (v ∘ ρ) ∧ ∀ i, i ∉ Set.range ρ → v i = u i := by
-  induction h generalizing c with
-  | skip =>
-      cases c <;> cases hc
-      exact ⟨.skip _, fun _ _ => rfl⟩
-  | assign u i a =>
-      cases c with
-      | assign j b =>
-          change Cmd.assign (ρ j) (b.rename ρ) = Cmd.assign i a at hc
-          obtain ⟨rfl, rfl⟩ := Cmd.assign.inj hc
-          constructor
-          · rw [Function.update_comp_eq_of_injective u hρ, AExp.eval_rename]
-            exact .assign _ _ _
-          · intro k hk
-            exact Function.update_of_ne (fun he => hk ⟨j, he.symm⟩) _ _
-      | skip | seq | ite | «while» => cases hc
-  | seq h₁ h₂ ih₁ ih₂ =>
-      cases c with
-      | seq c₁ c₂ =>
-          obtain ⟨e₁, e₂⟩ := Cmd.seq.inj hc
-          obtain ⟨p₁, f₁⟩ := ih₁ e₁
-          obtain ⟨p₂, f₂⟩ := ih₂ e₂
-          exact ⟨.seq p₁ p₂, fun i hi => (f₂ i hi).trans (f₁ i hi)⟩
-      | skip | assign | ite | «while» => cases hc
-  | iteTrue hg hb ih =>
-      cases c with
-      | ite b c₁ c₂ =>
-          obtain ⟨rfl, e₁, _⟩ := Cmd.ite.inj hc
-          obtain ⟨p₁, f₁⟩ := ih e₁
-          exact ⟨.iteTrue (by simpa only [BExp.eval_rename] using hg) p₁, f₁⟩
-      | skip | assign | seq | «while» => cases hc
-  | iteFalse hg hb ih =>
-      cases c with
-      | ite b c₁ c₂ =>
-          obtain ⟨rfl, _, e₂⟩ := Cmd.ite.inj hc
-          obtain ⟨p₂, f₂⟩ := ih e₂
-          exact ⟨.iteFalse (by simpa only [BExp.eval_rename] using hg) p₂, f₂⟩
-      | skip | assign | seq | «while» => cases hc
-  | whileFalse hg =>
-      cases c with
-      | «while» b c =>
-          obtain ⟨rfl, _⟩ := Cmd.while.inj hc
-          exact ⟨.whileFalse (by simpa only [BExp.eval_rename] using hg), fun _ _ => rfl⟩
-      | skip | assign | seq | ite => cases hc
-  | whileTrue hg hb hl ihb ihl =>
-      cases c with
-      | «while» b c =>
-          obtain ⟨e₁, e₂⟩ := Cmd.while.inj hc
-          obtain ⟨pb, fb⟩ := ihb e₂
-          obtain ⟨pl, fl⟩ := ihl hc
-          rw [← e₁, BExp.eval_rename] at hg
-          exact ⟨.whileTrue hg pb pl, fun i hi => (fl i hi).trans (fb i hi)⟩
-      | skip | assign | seq | ite => cases hc
+  induction h generalizing c <;> cases c <;> cases hc
+  case skip => exact ⟨.skip _, fun _ _ => rfl⟩
+  case assign u j _ =>
+    refine ⟨?_, fun k hk => Function.update_of_ne (fun he => hk ⟨j, he.symm⟩) _ _⟩
+    rw [Function.update_comp_eq_of_injective u hρ, AExp.eval_rename]
+    exact .assign _ _ _
+  case seq ih₁ _ ih₂ =>
+    obtain ⟨p₁, f₁⟩ := ih₁ rfl
+    obtain ⟨p₂, f₂⟩ := ih₂ rfl
+    exact ⟨.seq p₁ p₂, fun i hi => (f₂ i hi).trans (f₁ i hi)⟩
+  case iteTrue hg _ ih =>
+    obtain ⟨p, f⟩ := ih rfl
+    exact ⟨.iteTrue (by rwa [BExp.eval_rename] at hg) p, f⟩
+  case iteFalse hg _ ih =>
+    obtain ⟨p, f⟩ := ih rfl
+    exact ⟨.iteFalse (by rwa [BExp.eval_rename] at hg) p, f⟩
+  case whileFalse hg =>
+    exact ⟨.whileFalse (by rwa [BExp.eval_rename] at hg), fun _ _ => rfl⟩
+  case whileTrue hg _ ihb _ ihl =>
+    obtain ⟨pb, fb⟩ := ihb rfl
+    obtain ⟨pl, fl⟩ := ihl (c := .while _ _) rfl
+    exact ⟨.whileTrue (by rwa [BExp.eval_rename] at hg) pb pl,
+      fun i hi => (fl i hi).trans (fb i hi)⟩
 
 private theorem rename_lift {ρ : ℕ → ℕ} (hρ : Function.Injective ρ)
     {c : Cmd} {s t : State} (h : BigStep c s t) {u : State} (hu : u ∘ ρ = s) :
@@ -168,15 +139,11 @@ def pairStates (s₀ s₁ : State) : State := fun i => if i % 2 = 0 then s₀ (i
 
 @[simp]
 theorem pairStates_even (s₀ s₁ : State) (i : ℕ) : pairStates s₀ s₁ (2 * i) = s₀ i := by
-  have hm : (2 * i) % 2 = 0 := by omega
-  have hd : (2 * i) / 2 = i := by omega
-  simp only [pairStates, hm, ite_true, hd]
+  simp [pairStates]
 
 @[simp]
 theorem pairStates_odd (s₀ s₁ : State) (i : ℕ) : pairStates s₀ s₁ (2 * i + 1) = s₁ i := by
-  have hm : (2 * i + 1) % 2 ≠ 0 := by omega
-  have hd : (2 * i + 1) / 2 = i := by omega
-  simp only [pairStates, ite_eq_right hm, hd]
+  simp [pairStates, Nat.mul_add_div Nat.two_pos]
 
 /-- Reading a state at even and odd positions is inverse to interleaving. -/
 def pairStatesEquiv : State × State ≃ State where
@@ -192,25 +159,21 @@ def pairStatesEquiv : State × State ≃ State where
     · have he : 2 * (i / 2) + 1 = i := by omega
       simp only [pairStates, ite_eq_right hi, Function.comp_apply, he]
 
-private theorem even_injective : Function.Injective (fun i : ℕ => 2 * i) := by
-  intro a b h
-  change 2 * a = 2 * b at h
-  omega
+private theorem even_injective : Function.Injective (fun i : ℕ => 2 * i) :=
+  fun _ _ h => Nat.mul_left_cancel Nat.two_pos h
 
-private theorem odd_injective : Function.Injective (fun i : ℕ => 2 * i + 1) := by
-  intro a b h
-  change 2 * a + 1 = 2 * b + 1 at h
-  omega
+private theorem odd_injective : Function.Injective (fun i : ℕ => 2 * i + 1) :=
+  fun _ _ h => even_injective (Nat.add_right_cancel h)
 
-private theorem odd_not_mem_even (i : ℕ) : 2 * i + 1 ∉ Set.range (fun j : ℕ => 2 * j) := by
-  rintro ⟨j, h⟩
-  change 2 * j = 2 * i + 1 at h
-  omega
-
-private theorem even_not_mem_odd (i : ℕ) : 2 * i ∉ Set.range (fun j : ℕ => 2 * j + 1) := by
-  rintro ⟨j, h⟩
-  change 2 * j + 1 = 2 * i at h
-  omega
+private theorem not_mem_even (i : ℕ) :
+    i ∉ Set.range (fun j : ℕ => 2 * j) ↔ i ∈ Set.range (fun j : ℕ => 2 * j + 1) := by
+  simp only [Set.mem_range, not_exists]
+  constructor
+  · intro h
+    have := h (i / 2)
+    exact ⟨i / 2, by omega⟩
+  · rintro ⟨j, rfl⟩ k
+    omega
 
 /-- Run the even-indexed copy, then the odd-indexed copy of the command. -/
 def Cmd.twoRunProduct (c : Cmd) : Cmd :=
@@ -226,35 +189,16 @@ theorem bigStep_twoRunProduct_iff (c : Cmd) (s₀ s₁ t₀ t₁ : State) :
     funext (pairStates_even s t)
   have odd₁ (s t : State) : pairStates s t ∘ (fun i => 2 * i + 1) = t :=
     funext (pairStates_odd s t)
-  rw [Cmd.twoRunProduct, BigStep.seq_iff]
+  have not_mem_odd (i : ℕ) := not_iff_comm.mp (not_mem_even i)
+  -- The frame of each copy fixes exactly the other half of the intermediate state.
+  simp only [Cmd.twoRunProduct, BigStep.seq_iff, bigStep_rename_iff even_injective,
+    bigStep_rename_iff odd_injective, not_mem_even, not_mem_odd, Set.forall_mem_range,
+    even₀, odd₁, pairStates_even, pairStates_odd]
   constructor
-  · rintro ⟨h₀, h₁⟩
-    refine ⟨pairStates t₀ s₁, ?_, ?_⟩
-    · apply (bigStep_rename_iff even_injective _ _ _).mpr
-      refine ⟨by simpa only [even₀] using h₀, ?_⟩
-      intro i hi
-      have ho : i = 2 * (i / 2) + 1 := by
-        by_contra hn
-        apply hi
-        exact ⟨i / 2, show 2 * (i / 2) = i by omega⟩
-      rw [ho, pairStates_odd, pairStates_odd]
-    · apply (bigStep_rename_iff odd_injective _ _ _).mpr
-      refine ⟨by simpa only [odd₁] using h₁, ?_⟩
-      intro i hi
-      have he : i = 2 * (i / 2) := by
-        by_contra hn
-        apply hi
-        exact ⟨i / 2, show 2 * (i / 2) + 1 = i by omega⟩
-      rw [he, pairStates_even, pairStates_even]
-  · rintro ⟨u, h₀, h₁⟩
-    obtain ⟨p₀, f₀⟩ := (bigStep_rename_iff even_injective _ _ _).mp h₀
-    obtain ⟨p₁, f₁⟩ := (bigStep_rename_iff odd_injective _ _ _).mp h₁
-    have he : u ∘ (fun i => 2 * i) = t₀ := by
-      funext i
-      exact (f₁ _ (even_not_mem_odd i)).symm.trans (pairStates_even t₀ t₁ i)
-    have ho : u ∘ (fun i => 2 * i + 1) = s₁ := by
-      funext i
-      exact (f₀ _ (odd_not_mem_even i)).trans (pairStates_odd s₀ s₁ i)
-    exact ⟨by simpa only [even₀, he] using p₀, by simpa only [odd₁, ho] using p₁⟩
+  · intro h
+    exact ⟨pairStates t₀ s₁, by simpa [even₀, odd₁] using h⟩
+  · rintro ⟨u, ⟨h₀, f₀⟩, h₁, f₁⟩
+    exact ⟨(funext f₁ : t₀ = u ∘ fun i => 2 * i) ▸ h₀,
+      (funext f₀ : u ∘ (fun i => 2 * i + 1) = s₁) ▸ h₁⟩
 
 end Cslib.IMP

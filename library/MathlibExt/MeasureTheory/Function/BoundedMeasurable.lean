@@ -113,8 +113,7 @@ required for the constructor. -/
 noncomputable def ofBound (f : X → ℂ) (hf : Measurable f) (C : ℝ)
     (hC : ∀ x, ‖f x‖ ≤ C) : BoundedMeasurableFunction X := by
   classical
-  exact ⟨⟨(show PreLp (fun _ : X => ℂ) from f), by
-    change Memℓp f ∞
+  exact ⟨⟨f, by
     rw [memℓp_infty_iff]
     refine ⟨C, ?_⟩
     rintro _ ⟨x, rfl⟩
@@ -209,8 +208,7 @@ noncomputable def ofSimpleFunc (f : SimpleFunc X ℂ) : BoundedMeasurableFunctio
   by
     classical
     exact
-      ⟨⟨(show PreLp (fun _ : X ↦ ℂ) from fun x ↦ f x), by
-          change Memℓp (fun x ↦ f x) ∞
+      ⟨⟨fun x ↦ f x, by
           rw [memℓp_infty_iff]
           refine ⟨∑ y ∈ f.range, ‖y‖, ?_⟩
           rintro _ ⟨x, rfl⟩

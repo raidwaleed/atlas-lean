@@ -197,7 +197,7 @@ that are not trees, rather than optimizing on a proper spanning subgraph.
 Source: the recognition check used with Kloks et al., [§2, (1)](https://arxiv.org/pdf/1110.3583v2#page=5),
 is proved here using the edge count of a finite connected graph. -/
 theorem solve_eq_none_iff (r : Fin n) : solve G r = none ↔ ¬ G.IsTree := by
-  rw [solve]; split
+  rw [solve]; dsimp only; split
   next yes => simp [(covers_iff G r).mp yes]
   next no => simpa only [eq_self,true_iff] using (mt (covers_iff G r).mpr no)
 

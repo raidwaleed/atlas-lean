@@ -7,7 +7,7 @@ Mathematics Subject Classification (MSC2020): 93B10.
 ## Depends on
 
 - [Heymann's lemma](../../../pole-placement/exists-span-pow-add-comp-eq-top.md)
-- [Minimal realizations are unique up to a unique similarity](../../../realization-theory/minimal-realizations-are-similar.md)
+- [Minimal realizations of the same Markov sequence are unique up to a unique similarity](../../../realization-theory/minimal-realizations-are-similar.md)
 
 ## Proof depends on
 

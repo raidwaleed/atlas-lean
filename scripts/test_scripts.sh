@@ -11,6 +11,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# The tests run Git in folders of their own. The variables that Git sets for a hook (GIT_DIR, GIT_INDEX_FILE
+# and the like) would send it to the hook's repository (scripts/clean_git_environment.py). They are listed first:
+# a failure inside `unset $(...)` would not stop the script.
+git_variables="$(git rev-parse --local-env-vars | grep -v '^GIT_CONFIG_')"
+unset $git_variables
 # ATLAS_TOOL_TESTS=skip leaves out the tool tests at the end, which read only scripts, workflows and
 # the pins. CI sets it on a pull request that changes none of those (scripts/ci_scope.py).
 tool_tests="${ATLAS_TOOL_TESTS-run}"
@@ -322,6 +327,10 @@ reset_fixture
 replace_once "$PHYSLIB_SOURCE" 'path = "v1"'
 expect_failure "redirected Physlib requirement" 'build surface'
 
+reset_fixture
+replace_once 'name = "Physlib"' 'name = ["Physlib"]'
+expect_failure "Physlib requirement whose name isn't a string" 'an array of tables with a name'
+
 for field in url scope rev subDir; do
   reset_fixture
   python3 - "$TMP_ROOT/repo/lake-manifest.json" "$field" <<'PY'
@@ -344,6 +353,57 @@ physlib[field] = value
 path.write_text(json.dumps(manifest))
 PY
   expect_failure "Physlib manifest with altered $field" 'build surface'
+done
+
+# The fixture with every pin at release $1, as a bump writes it, whatever release this checkout is at, but
+# dependency $2 at tag $3 in the lakefile and at tag $4 in the manifest.
+pin_fixture() {
+  reset_fixture
+  python3 - "$TMP_ROOT/repo" "$@" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+root, (release, name, tag, locked) = Path(sys.argv[1]), sys.argv[2:]
+for path, pattern, pin in (
+    ("lakefile.toml", r'(?m)^(name = "(.+)"\n(?:scope|git) = ".+"\nrev = )".+"$',
+     lambda match: f'{match[1]}"{tag if match[2] == name else release}"'),
+    ("scripts/check_lake_surface.py", r'"v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?"', f'"{release}"'),
+):
+    source, count = re.subn(pattern, pin, (root / path).read_text())
+    assert count, path
+    (root / path).write_text(source)
+manifest = json.loads((root / "lake-manifest.json").read_text())
+for package in manifest["packages"]:
+    if not package["inherited"]:
+        package["inputRev"] = locked if package["name"] == name else release
+(root / "lake-manifest.json").write_text(json.dumps(manifest))
+PY
+}
+
+# ALLOWED_FIX_TAGS has one tag, Physlib's. It passes if the lakefile and the manifest both name it.
+PHYSLIB_FIX=v4.37.1-mathlib-compatible
+pin_fixture v4.37.1 Physlib "$PHYSLIB_FIX" "$PHYSLIB_FIX"
+expect_pass "Physlib at the tag that fixes its release tag"
+replace_once "$PHYSLIB_SOURCE" 'git = "https://github.com/example/physlib"'
+expect_failure "another repository at Physlib's tag" 'may depend only on pinned public releases'
+pin_fixture v4.37.1 Physlib "$PHYSLIB_FIX" v4.37.1
+expect_failure "Physlib manifest at the release tag alone" 'Physlib revision does not match lakefile.toml'
+pin_fixture v4.37.1 Physlib v4.37.1 "$PHYSLIB_FIX"
+expect_failure "Physlib lakefile at the release tag alone" 'Physlib revision does not match lakefile.toml'
+pin_fixture v4.38.0 Physlib "$PHYSLIB_FIX" "$PHYSLIB_FIX"
+expect_failure "Physlib at a tag that fixes another release" 'may depend only on pinned public releases'
+pin_fixture v4.37.1 cslib "$PHYSLIB_FIX" "$PHYSLIB_FIX"
+expect_failure "CSLib at Physlib's tag" 'may depend only on pinned public releases'
+# No other tag passes, of that release or of the one this checkout is at.
+for release in v4.37.1 "${PHYSLIB_REV%%-*}"; do
+  pin_fixture "$release" Physlib "$release" "$release"
+  expect_pass "Physlib at $release"
+  for word in fix beta1 nightly-2026-12-30 rc1; do
+    pin_fixture "$release" Physlib "$release-$word" "$release-$word"
+    expect_failure "Physlib at $release-$word" 'may depend only on pinned public releases'
+  done
 done
 
 reset_fixture
@@ -1281,6 +1341,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_docs.py -v
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
+  python3 -m unittest discover -s "$REPO_ROOT/scripts" -p test_clean_git_environment.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v
@@ -1292,7 +1353,6 @@ if [[ "$tool_tests" == run ]]; then
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_control_board.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/graph" -p test_graph_sync_lag.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_check_quoted_passages.py -v
-  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_website_workflow.py -v
   python3 "$REPO_ROOT/scripts/bump/test_pinned_bump.py"
   python3 "$REPO_ROOT/scripts/bump/test_bump_branch.py"
 else

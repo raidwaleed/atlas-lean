@@ -246,7 +246,6 @@ theorem relativeSingularHomologyReducedIsoOfContractibleAmbient_hom_naturality
             (TopPair.Hom.snd f) := by
     rw [Category.assoc, hReduced, ← Category.assoc,
       relativeSingularHomologyReducedIsoOfContractibleAmbient_hom_ι]
-    rfl
   exact hLeft.trans hRight.symm
 
 end AlgebraicTopology

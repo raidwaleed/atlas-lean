@@ -82,12 +82,6 @@ private lemma period {p k : ℕ} (P : p.Prime) (odd : p ≠ 2) (m : ZMod p) (b x
   · apply (isPeriodicPt_iff_minimalPeriod_dvd.mp ((iff' _).mpr (addOrderOf_nsmul_eq_zero D)))
   · exact addOrderOf_dvd_iff_nsmul_eq_zero.mpr ((iff' _).mp (isPeriodicPt_minimalPeriod _ _))
 
-private lemma unitOfResidue {p k : ℕ} (P : p.Prime) (u : ZMod (p ^ (k + 1)))
-    (h : ¬p ∣ u.val) : IsUnit u := by
-  let np : NeZero p := ⟨P.ne_zero⟩
-  rw [← ZMod.natCast_zmod_val u]; apply (ZMod.isUnit_iff_coprime ..).mpr;
-  exact (P.coprime_iff_not_dvd.mpr h).symm.pow_right _
-
 private lemma lifts {a b : ℕ} (A : 0 < a) (B : 0 < b) (u : ZMod a) :
     ({x : ZMod (a * b) | ZMod.castHom (dvd_mul_right a b) (ZMod a) x = u}).ncard = b := by
   let na : NeZero a := ⟨A.ne'⟩; let nab : NeZero (a * b) := ⟨(Nat.mul_pos A B).ne'⟩

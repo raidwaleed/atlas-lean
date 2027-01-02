@@ -57,7 +57,7 @@ theorem norm_sq_mono {f g : L2Z} {C : ℝ} (h : ∀ n, ‖f n‖ ^ 2 ≤ C * ‖
   hasSum_le h (hasSum_norm_sq f) ((hasSum_norm_sq g).mul_left C)
 
 /-- Multiplication by a real sequence bounded by `B`, as a linear map of `ℓ²(ℤ)`. -/
-def mulLin (V : ℤ → ℝ) (B : ℝ) (hB : ∀ n, |V n| ≤ B) : L2Z →ₗ[ℂ] L2Z where
+noncomputable def mulLin (V : ℤ → ℝ) (B : ℝ) (hB : ∀ n, |V n| ≤ B) : L2Z →ₗ[ℂ] L2Z where
   toFun u := mkL2Z (fun n ↦ (V n : ℂ) * u n) (by
     refine Summable.of_nonneg_of_le (fun _ ↦ by positivity) (fun n ↦ ?_)
       ((summable_norm_sq u).mul_left (B ^ 2))
@@ -124,8 +124,8 @@ noncomputable def schrOp (V : ℤ → ℝ) : L2Z →L[ℂ] L2Z :=
 `(H u) n = u (n + 1) + u (n - 1) + V n * u n`. -/
 theorem schrOp_apply {V : ℤ → ℝ} {B : ℝ} (hB : ∀ n, |V n| ≤ B) (u : L2Z) (n : ℤ) :
     schrOp V u n = u (n + 1) + u (n - 1) + (V n : ℂ) * u n := by
-  rw [schrOp, add_apply, add_apply, lp.coeFn_add, lp.coeFn_add, Pi.add_apply, Pi.add_apply,
-    lp.bilateralShift_apply, lp.adjoint_bilateralShift_apply, mulOp_apply hB]
+  simp only [schrOp, add_apply, lp.bilateralShift_apply, lp.adjoint_bilateralShift_apply,
+    mulOp_apply hB]
   ring
 
 /-- The discrete Schrödinger operator `schrOp V` with a bounded real potential `V` is

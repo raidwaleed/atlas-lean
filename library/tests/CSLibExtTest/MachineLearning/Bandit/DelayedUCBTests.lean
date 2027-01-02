@@ -88,7 +88,8 @@ example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure
     ext i
     rw [Subsingleton.elim i 0]
     simp
-  simpa [hμs, hnone] using h
+  rw [hμs, hnone] at h
+  simpa [hμs] using h
 
 -- On the point mass of a one-point space, every family of real functions is independent.
 private theorem iIndepFun_dirac (f : ℕ → Unit → ℝ) : iIndepFun f (Measure.dirac ()) := by

@@ -1045,17 +1045,17 @@ private lemma separate (x y : s.group) (h : x ≠ y) :
   have hle : s.cut n ≤ s.cut k := sup_le_sup_left (Ideal.pow_le_pow_right hn) _
   exact hle (Ideal.Quotient.eq.mp (show s.q n a = s.q n b from het))
 
-private abbrev J (n : ℕ) := A.map (s.q n)
+private abbrev J (n : ℕ) := A.map (RingHomClass.toRingHom (s.q n))
 
 private instance jTwoSided (n : ℕ) : (s.J n).IsTwoSided where
   mul_mem_of_left b ha := by
     obtain ⟨x, hx, rfl⟩ := (Ideal.mem_map_iff_of_surjective _ (s.q_surj n)).mp ha
     obtain ⟨y, rfl⟩ := s.q_surj n b
-    rw [← map_mul]
+    rw [show s.q n y = (s.q n).toRingHom y from rfl, ← map_mul]
     exact Ideal.mem_map_of_mem _ (A.mul_mem_right _ hx)
 
 private lemma nil_J (n : ℕ) : s.J n ^ n = ⊥ := by
-  have aux (k : ℕ) : s.J n ^ k ≤ (A ^ k).map (s.q n) := by
+  have aux (k : ℕ) : s.J n ^ k ≤ (A ^ k).map (RingHomClass.toRingHom (s.q n)) := by
     induction k with
     | zero => rw [Submodule.pow_zero, Submodule.pow_zero, Ideal.one_eq_top,
         Ideal.one_eq_top, Ideal.map_top]
@@ -1080,7 +1080,7 @@ private lemma truncate_embed (n : ℕ) :
     obtain ⟨a, ha⟩ := s.form x
     change s.proj n (x.val : s.R) - 1 ∈ s.J n
     rw [ha, map_add, map_one, add_sub_cancel_left]
-    exact Ideal.mem_map_of_mem (s.q n) a.property
+    exact Ideal.mem_map_of_mem (RingHomClass.toRingHom (s.q n)) a.property
   have := Unipotent.nilpotent (s.J n) f hf hu (s.nil_J n)
   have := Unipotent.unique (s.J n) f hf hu (s.nil_J n)
   exact GroupFractions.embed H

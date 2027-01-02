@@ -1,5 +1,8 @@
 # Discrete-time systems and safety
 
+Mathematics Subject Classification (MSC2020): 93C55.
+
+- [Deadbeat feedback and Lyapunov stability for discrete-time dynamics: core results](deadbeat-feedback-and-lyapunov-core-results.md)
 - [Abstraction-based controller synthesis soundness](abstraction-based-controller-synthesis-soundness.md)
 - [Closed-loop composition of plant and controller as discrete dynamics](closed-loop-composition-of-plant-and-controller-as-discrete.md)
 - [Maximal controlled invariant set and safety controllers on finite systems](maximal-controlled-invariant-set-and-safety-controllers-on-f.md)

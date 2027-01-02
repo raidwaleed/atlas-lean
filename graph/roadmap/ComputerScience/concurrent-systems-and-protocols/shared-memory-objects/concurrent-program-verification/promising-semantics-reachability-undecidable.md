@@ -18,7 +18,7 @@ The proof also works when executions are restricted to $3$ context switches. Rea
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [Generation branch of the PS 2.0 PCP program](ps2-pcp-generation-branch.md)
 - [Separator checks make relaxed reads select a subsequence](ps2-separated-reads-form-subsequence.md)
-- [Reciprocal subsequences recover a PCP solution](ps2-reciprocal-subsequences-pcp.md)
+- [Reciprocal subsequences in the Post correspondence problem](ps2-reciprocal-subsequences-pcp.md)
 
 ## Expansion
 

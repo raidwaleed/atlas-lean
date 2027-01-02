@@ -13,7 +13,7 @@ In both cases, the [kernel lemma](kernel-lemma.md) gives the upper bound on the 
 ## Depends on
 
 - [Chromatic index of a loopless multigraph](../multigraph-chromatic-index.md)
-- [List chromatic index of a loopless multigraph](../multigraph-list-chromatic-index.md)
+- [List chromatic index of a loopless multigraph](../exists-list-chromatic-index.md)
 - [Proper Galvin orientations of line multigraphs](proper-galvin-orientations.md)
 
 ## Proof depends on

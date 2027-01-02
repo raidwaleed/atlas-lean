@@ -6,19 +6,12 @@ $$R_\psi=\{r\in\overline K:\psi'(r)=0\},\qquad B_\psi=\{\psi(r):r\in R_\psi\}.$$
 
 The first set consists of inputs and the second of outputs. In particular, two different critical points with the same image contribute just one member of $B_\psi$.
 
-## Depends on
+## Informally uses
 
 - [Field](../../../rings-and-fields/field.md)
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
-
-## Proof depends on
-
-None; this is a definition.
-
-## Expansion
-
-Formalize the derivative-root set and its image under the polynomial in Aitken–Hajir–Maire, (1.2), p. 857.
+- [Coefficients of the formal derivative](../../../polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/coefficients-of-the-formal-derivative/statement.md), for $\psi'$.
+- [Root of a polynomial](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/root-of-a-polynomial.md), for the values $\psi(r)$ and the roots of $\psi'$ in $\overline K$.
 
 ## Sources
 

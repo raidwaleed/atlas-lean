@@ -6,6 +6,10 @@ matrix projections $p=p^*=p^2$ modulo Murray–von Neumann equivalence.
 For projections $p$ of size $n$ and $q$ of size $m$, the latter relation
 uses a matrix $v\in M_{m,n}(A)$ with $v^*v=p$ and $vv^*=q$.
 
+For C-star coefficients, the self-adjoint projection picture with
+Murray–von Neumann equations $v^*v=p,\ vv^*=q$, stable padding and homotopy
+has the same stable quotient $V(A)$.
+
 The comparison sought is an isomorphism sending the projection class of
 $p$ to its idempotent class $[p]$, with equality also characterised by
 homotopy after zero padding. A homotopy here is a norm-continuous path

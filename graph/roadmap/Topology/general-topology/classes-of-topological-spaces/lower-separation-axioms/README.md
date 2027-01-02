@@ -5,3 +5,5 @@ Conditions that separate points from points and points from closed sets by open 
 Mathematics Subject Classification (MSC2020): 54D10.
 
 - [The specialisation preorder, Hausdorff separation and regularity: core results](core-results.md)
+- [Sober spaces and $T_D$ spaces among the separation axioms](sober-spaces-and-t-d-spaces.md)
+- [Spaces whose compact subsets are closed](spaces-whose-compact-subsets-are-closed.md)

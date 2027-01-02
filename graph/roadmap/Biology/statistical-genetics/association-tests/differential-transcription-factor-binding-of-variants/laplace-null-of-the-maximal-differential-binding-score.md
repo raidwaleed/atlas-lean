@@ -11,6 +11,10 @@ Let $P$ be a measure on a measurable space. The random variables below are real 
 
     Here $0^0 = 1$ when $x = 0$ and $n = 1$. The density is zero for $x < 0$. The upper-tail $p$-value for an observed maximum $x \ge 0$ is $P(Y > x) = 1 - (1 - e^{-x/b})^n$.
 
+## Proof sketch
+
+$-\log W$ and $-\log Z$ are independent standard exponentials and almost surely $D = (-\log Z) - (-\log W)$; the difference of two independent $\mathrm{Exp}(1)$ variables is Laplace$(0, 1)$. Folding the Laplace density at zero gives the exponential law of $|X_i|$, and the CDF of a maximum of independent variables is the product of their CDFs. The overlapping windows need not be independent, so the product formula need not be exact for the empirical maximum.
+
 ## Remarks
 
 The source's claims beyond the statement above.

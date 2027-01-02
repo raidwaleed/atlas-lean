@@ -37,10 +37,17 @@ theorem sectionDifference_comp_g (s t : S.Splitting) :
     (t.s - s.s) ≫ S.g = 0 := by
   rw [Preadditive.sub_comp, t.s_g, s.s_g, sub_self]
 
-/-- Lift `t.s - s.s` through the kernel cone defined by `s`. -/
-def differenceKernelLift [HasZeroObject C] (s t : S.Splitting) : S.X₃ ⟶ S.X₁ :=
-  (KernelFork.IsLimit.lift' s.fIsKernel (t.s - s.s)
-    (by exact sectionDifference_comp_g s t)).1
+/-- Lift `t.s - s.s` through the kernel cone defined by `s`.
+
+The kernel property of `S.f` is witnessed directly by the retraction `s.r`, so no zero
+object is needed (Mathlib's `Splitting.fIsKernel` is the special case under `[HasZeroObject C]`). -/
+def differenceKernelLift (s t : S.Splitting) : S.X₃ ⟶ S.X₁ :=
+  (KernelFork.IsLimit.lift'
+    (have := s.mono_f
+     KernelFork.IsLimit.ofι' S.f S.zero (fun k hk => ⟨k ≫ s.r, by
+      rw [Category.assoc, s.r_f, Preadditive.comp_sub, Category.comp_id,
+        ← Category.assoc, hk, Limits.zero_comp, sub_zero]⟩))
+    (t.s - s.s) (by exact sectionDifference_comp_g s t)).1
 
 /-- The difference coordinate `(t.s - s.s) ≫ s.r : S.X₃ ⟶ S.X₁` of two splittings. -/
 def difference (s t : S.Splitting) : S.X₃ ⟶ S.X₁ :=
@@ -54,13 +61,17 @@ theorem difference_comp_f (s t : S.Splitting) :
     Limits.zero_comp, sub_zero]
 
 /-- The kernel lift of the section difference equals its difference coordinate. -/
-theorem differenceKernelLift_eq [HasZeroObject C] (s t : S.Splitting) :
+theorem differenceKernelLift_eq (s t : S.Splitting) :
     differenceKernelLift s t = difference s t := by
   let := s.mono_f
   apply (cancel_mono S.f).mp
   rw [difference_comp_f]
-  exact (KernelFork.IsLimit.lift' s.fIsKernel (t.s - s.s)
-    (sectionDifference_comp_g s t)).2
+  exact (KernelFork.IsLimit.lift'
+    (have := s.mono_f
+     KernelFork.IsLimit.ofι' S.f S.zero (fun k hk => ⟨k ≫ s.r, by
+      rw [Category.assoc, s.r_f, Preadditive.comp_sub, Category.comp_id,
+        ← Category.assoc, hk, Limits.zero_comp, sub_zero]⟩))
+    (t.s - s.s) (sectionDifference_comp_g s t)).2
 
 /-- A section is the sum of the base section and its difference coordinate followed by `S.f`. -/
 theorem section_eq_add_difference (s t : S.Splitting) :

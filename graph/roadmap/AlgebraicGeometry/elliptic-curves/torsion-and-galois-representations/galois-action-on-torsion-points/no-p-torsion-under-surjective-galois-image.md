@@ -1,6 +1,6 @@
 # No rational $p$-torsion under surjective mod-$p$ Galois image
 
-Let $E$ be an elliptic curve over $\mathbb{Q}$ and $p$ an odd prime such that the
+Let $E$ be an elliptic curve over $\mathbb{Q}$ and $p$ a prime such that the
 [mod-$p$ Galois representation](gal-rep.md)
 of $\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ on $E[p]$ is surjective onto the group of
 $\mathbb{Z}/p\mathbb{Z}$-linear automorphisms of $E[p]$. Then for every quadratic field $F \subseteq \overline{\mathbb{Q}}$, no
@@ -10,6 +10,8 @@ Surjectivity says that the Galois group of the field $\mathbb{Q}(E_p)$ generated
 $\mathrm{GL}_2(\mathbb{Z}/p\mathbb{Z})$ through its action on $E_p \cong (\mathbb{Z}/p\mathbb{Z})^2$, which is Gross's
 hypothesis. The argument: with full image, $\operatorname{Gal}(\overline{\mathbb{Q}}/\mathbb{Q})$ acts transitively on
 the $p^2 - 1$ points of order $p$, so each is defined over no field of degree less than $p^2 - 1 > 2$.
+Gross states this for an odd prime $p$; that is the special case $p \neq 2$, and the argument also covers $p = 2$,
+where $p^2 - 1 = 3 > 2$.
 
 ## Sources
 

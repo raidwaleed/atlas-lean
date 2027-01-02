@@ -6,7 +6,7 @@ $$\frac{1}{1-r_1}\le\frac{d}{1-s_1}.$$
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 
 ## Sources
 

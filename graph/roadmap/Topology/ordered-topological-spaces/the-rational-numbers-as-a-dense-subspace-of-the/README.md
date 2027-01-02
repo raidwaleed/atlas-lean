@@ -12,4 +12,4 @@ Every open interval of reals contains a rational, which gives density. A limit o
 
 ## In Mathlib
 
-- [Compact subsets of the rational subspace have empty interior there](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Instances/RatLemmas.lean#L48 "Rat.interior_compact_eq_empty")
+- [Compact subsets of the rational subspace have empty interior there](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Instances/RatLemmas.lean#L50 "Rat.interior_compact_eq_empty")

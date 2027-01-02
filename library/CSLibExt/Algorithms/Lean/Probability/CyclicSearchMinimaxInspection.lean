@@ -34,6 +34,13 @@ of squared costs divided by the total. For the attaining strategy,
 number keys in cyclic order and give each possible first key its own cost share of
 the starting mass. Then every hidden key has exactly the minimax mean cost.
 
+Remark, not formalized here: the same bound and the same strategy work for positive real costs `c i`
+and arbitrary probabilities of the orders, still on finitely many keys. Let `C` be the total cost.
+For every order, counting pairs of keys gives `(C^2 + ∑ i, (c i)^2) / (2 * C)` as the average of the
+search costs over the hidden key `i`, with weights `c i / C`. So some key has at least this expected
+cost. For the cyclic starts, the expected costs of a key `k` and of the key before it differ by
+`c k - (c k / C) * C = 0`. So all keys have the same expected cost, which is then this value.
+
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, §7.1, finite random computations, p. 116,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The book supplies finite random

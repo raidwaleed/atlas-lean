@@ -12,7 +12,7 @@ $$\tau_{\mathrm{INF}}(\pi) = \sum_{k=1}^{n} \frac{\partial}{\partial \pi_k} \mat
 
 **Theorem.** In a Bernoulli design, $\tau_{\mathrm{AOE}}(\pi) = \tau_{\mathrm{INF}}(\pi)$, conditionally on any realization of the potential outcomes. Without interference, $\tau_{\mathrm{AIE}} = 0$ and $\tau_{\mathrm{ADE}}$ is the usual average treatment effect.
 
-## Expansion
+## Proof sketch
 
 Conditioning on $W_k$, $\mathbb{E}_\pi(Y_i) = \pi_k \mathbb{E}_\pi\{Y_i(w_k = 1; W_{-k})\} + (1 - \pi_k)\mathbb{E}_\pi\{Y_i(w_k = 0; W_{-k})\}$, where the inner expectations do not involve $\pi_k$ because the treatments are independent. So $\partial \mathbb{E}_\pi(Y_i) / \partial \pi_k$ is the marginalized effect of unit $k$'s treatment on unit $i$; summing over $k$ and averaging over $i$ gives $\tau_{\mathrm{ADE}} + \tau_{\mathrm{AIE}}$. The indirect effect is thus the part of the effect of nudging all treatment probabilities that is not captured by the direct effect.
 

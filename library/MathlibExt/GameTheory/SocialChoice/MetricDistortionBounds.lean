@@ -52,10 +52,10 @@ triangle inequality `d(u, top v) ≤ d(u, o) + d(o, v) + d(v, top v)` for the fi
 of a voter `v` and a candidate `o` of least social cost, with `d(v, top v) ≤ d(v, o)` by
 consistency.
 
-`firstChoice` is the candidate that a strict total order on a finite nonempty type ranks first,
-its top-ranked candidate in the sense of `GibbardSatterthwaiteWanted.IsTopRanked`, and
-`randomDictatorship` is the image of the uniform distribution on the voters, `PMF.uniformFintype`,
-under the voters' first choices.
+`firstChoice`, which stands in `GibbardSatterthwaite` next to
+`GibbardSatterthwaiteWanted.IsTopRanked`, is the candidate that a strict total order on a finite
+nonempty type ranks first, its top-ranked candidate, and `randomDictatorship` is the image of the
+uniform distribution on the voters, `PMF.uniformFintype`, under the voters' first choices.
 
 ## References
 
@@ -81,35 +81,6 @@ open MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted (IsTopRanked)
 variable {V C : Type*}
 
 /-! ### First choices and random dictatorship -/
-
--- A strict total order on a finite nonempty type has a top-ranked element.
-theorem exists_isTopRanked [Finite C] [Nonempty C] (o : MathlibExt.Order.StrictTotalOrder C) :
-    ∃ a, IsTopRanked o a := by
-  have : IsTrans C o.lt := ⟨fun _ _ _ h₁ h₂ => o.trans h₁ h₂⟩
-  have : Std.Irrefl o.lt := ⟨o.irrefl⟩
-  obtain ⟨a, -, ha⟩ :=
-    (Finite.wellFounded_of_trans_of_irrefl o.lt).has_min Set.univ Set.univ_nonempty
-  refine ⟨a, fun b hb => ?_⟩
-  rcases o.total hb with h | h
-  · exact absurd h (ha b (Set.mem_univ b))
-  · exact h
-
--- The candidate that a ranking puts first, its top-ranked candidate.
-@[nolint docBlame]
-noncomputable def firstChoice [Finite C] [Nonempty C] (o : MathlibExt.Order.StrictTotalOrder C) :
-    C :=
-  (exists_isTopRanked o).choose
-
--- A ranking's first choice is top-ranked.
-theorem isTopRanked_firstChoice [Finite C] [Nonempty C] (o : MathlibExt.Order.StrictTotalOrder C) :
-    IsTopRanked o (firstChoice o) :=
-  (exists_isTopRanked o).choose_spec
-
--- A top-ranked candidate is the first choice.
-theorem firstChoice_eq [Finite C] [Nonempty C] {o : MathlibExt.Order.StrictTotalOrder C} {a : C}
-    (h : IsTopRanked o a) : firstChoice o = a := by
-  by_contra hne
-  exact o.irrefl a (o.trans (h _ hne) (isTopRanked_firstChoice o a (Ne.symm hne)))
 
 -- Under a consistent pseudometric, a voter is at least as close to her first choice as to every
 -- candidate.

@@ -1,6 +1,7 @@
 # Ball volume variation
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md)
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md)
+- [Intersection volume of balls with a common squared-radius increment](intersection-volume-of-balls-with-a-common-squared-radius-increment.md)
 - [Farthest-point power cell](farthest-point-power-cell.md)
 - [Truncated walls of power cells](truncated-walls-of-power-cells.md)
 - [Faces of a power cell](faces-of-a-power-cell.md)

@@ -20,6 +20,8 @@ $\mathit{ff}$ and $k_n$ are respectively the two corresponding truth values and 
 ## Depends on
 
 - [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
+- [Evaluation of PCF with the parallel conditional](evaluation.md)
+- [The standard interpretation of PCF with the parallel conditional](standard-interpretation.md)
 
 ## Proof depends on
 

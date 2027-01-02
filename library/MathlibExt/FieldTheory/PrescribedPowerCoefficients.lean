@@ -13,12 +13,13 @@ public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 /-!
 # Prescribing the spaced coefficients of an `n`-th power
 
-Let `K` be a field of characteristic `p` and `n ≥ 1`, where either `p = 0` or `n = p ^ s * n'` with
-`n' < p`. For any `a₀, …, aₘ ∈ K` there is a finite extension `L / K` and a polynomial `f` over `L`
-whose `n`-th power has coefficient `a_j` in degree `j * n` for every `j ≤ m`. Over an algebraically
-closed field the coefficients are matched one degree at a time by Hensel-style perturbations
-`f + c X ^ d` (using that `n'` is invertible), the `p ^ s` part is absorbed by Frobenius, and the
-finitely many coefficients of the resulting polynomial generate a finite extension of `K`.
+Let `K` be a field and `n ≥ 1`. For any `a₀, …, aₘ ∈ K` there is a finite extension `L / K` and a
+polynomial `f` over `L` whose `n`-th power has coefficient `a_j` in degree `j * n` for every
+`j ≤ m`. No condition relating `n` to the characteristic is needed: in characteristic `p > 0` one
+always has `n = p ^ s * n'` with `p ∤ n'`. Over an algebraically closed field the coefficients are
+matched one degree at a time by Hensel-style perturbations `f + c X ^ d` (using that `n'` is
+invertible), the `p ^ s` part is absorbed by Frobenius, and the finitely many coefficients of the
+resulting polynomial generate a finite extension of `K`.
 -/
 
 @[expose] public section
@@ -118,8 +119,9 @@ private lemma exists_truncated_power_root {E : Type*} [Field E] [IsAlgClosed E]
         exact hf j (Nat.le_of_lt_succ hjlt)
 
 private lemma exists_multiple_coeffs_of_cast_ne_zero {E : Type*} [Field E] [IsAlgClosed E]
-    (n : ℕ) (hn : 0 < n) (hnE : (n : E) ≠ 0) (m : ℕ) (a : ℕ → E) :
+    (n : ℕ) (hnE : (n : E) ≠ 0) (m : ℕ) (a : ℕ → E) :
     ∃ f : E[X], ∀ j ≤ m, (f ^ n).coeff (j * n) = a j := by
+  have hn : 0 < n := Nat.pos_of_ne_zero fun h => hnE (by simp [h])
   induction m generalizing a with
   | zero =>
       obtain ⟨c, hc⟩ := IsAlgClosed.exists_pow_nat_eq (a 0) hn
@@ -152,31 +154,25 @@ private lemma exists_multiple_coeffs_of_cast_ne_zero {E : Type*} [Field E] [IsAl
 private lemma exists_multiple_coeffs_over_closed_field
     {E : Type*} [Field E] [IsAlgClosed E] (m n p : ℕ) [CharP E p]
     (hn : 0 < n)
-    (hchar : p = 0 ∨ ∃ s n' : ℕ, n = p ^ s * n' ∧ n' < p)
     (a : ℕ → E) :
     ∃ f : E[X], ∀ j ≤ m, (f ^ n).coeff (j * n) = a j := by
   classical
-  rcases hchar with rfl | ⟨s, t, hnt, htp⟩
+  rcases Nat.eq_zero_or_pos p with rfl | hp
   · have hnE : (n : E) ≠ 0 := by
       intro hzero
       have hn0 := (CharP.cast_eq_zero_iff E 0 n).mp hzero
       exact hn.ne' (zero_dvd_iff.mp hn0)
-    exact exists_multiple_coeffs_of_cast_ne_zero n hn hnE m a
-  · have hp : 0 < p := lt_of_le_of_lt (Nat.zero_le t) htp
-    have ht : 0 < t := by
-      by_contra ht
-      have ht0 : t = 0 := Nat.eq_zero_of_not_pos ht
-      rw [ht0, mul_zero] at hnt
-      exact hn.ne' hnt
+    exact exists_multiple_coeffs_of_cast_ne_zero n hnE m a
+  · have : Fact p.Prime := ⟨CharP.char_prime_of_ne_zero E hp.ne'⟩
+    obtain ⟨s, t, htp, hnt⟩ :=
+      Nat.exists_eq_pow_mul_and_not_dvd hn.ne' p (Fact.out : p.Prime).ne_one
     have htE : (t : E) ≠ 0 := by
       intro hzero
-      have hdvd := (CharP.cast_eq_zero_iff E p t).mp hzero
-      exact htp.not_ge (Nat.le_of_dvd ht hdvd)
-    have : Fact p.Prime := ⟨CharP.char_prime_of_ne_zero E hp.ne'⟩
+      exact htp ((CharP.cast_eq_zero_iff E p t).mp hzero)
     have hb : ∀ j : ℕ, ∃ b : E, b ^ (p ^ s) = a j :=
       fun j => IsAlgClosed.exists_pow_nat_eq (a j) (pow_pos hp s)
     choose b hb using hb
-    obtain ⟨f, hf⟩ := exists_multiple_coeffs_of_cast_ne_zero t ht htE m b
+    obtain ⟨f, hf⟩ := exists_multiple_coeffs_of_cast_ne_zero t htE m b
     refine ⟨f, ?_⟩
     intro j hj
     have hexp : n = t * p ^ s := hnt.trans (Nat.mul_comm _ _)
@@ -207,23 +203,25 @@ private lemma polynomial_descends_to_finite_extension
   refine ⟨⟨f.coeff j, ?_⟩, rfl⟩
   exact IntermediateField.subset_adjoin K (Set.range f.coeff) ⟨j, rfl⟩
 
-/-- Let `K` have characteristic `p` and let `n ≥ 1` with `p = 0` or `n = p ^ s * n'`, `n' < p`.
-For any prescribed values `a j`, `j ≤ m`, some polynomial over a finite algebraic extension of `K`
-has `n`-th power with coefficient `a j` in degree `j * n`. -/
+/-- Let `K` be a field and let `n ≥ 1`. For any prescribed values `a j`, `j ≤ m`, some polynomial
+over a finite algebraic extension of `K` has `n`-th power with coefficient `a j` in degree `j * n`.
+No hypothesis on the characteristic is needed: if `K` has characteristic `p > 0`, then
+`n = p ^ s * n'` with `p ∤ n'` always holds, which is all the argument uses. The earlier setting
+(`p = 0`, or `n = p ^ s * n'` with `n' < p`) is the special case. -/
 theorem exists_finiteDimensional_coeff_pow_mul_eq
-    (K : Type u) [Field K] (m n p : ℕ) [CharP K p]
+    (K : Type u) [Field K] (m n : ℕ)
     (hn : 1 ≤ n)
-    (hchar : p = 0 ∨ ∃ s n' : ℕ, n = p ^ s * n' ∧ n' < p)
     (a : Fin (m + 1) → K) :
     ∃ (L : Type u) (_ : Field L) (_ : Algebra K L),
       FiniteDimensional K L ∧ Algebra.IsAlgebraic K L ∧ ∃ f : L[X],
         ∀ j : Fin (m + 1), (f ^ n).coeff (j.val * n) = algebraMap K L (a j) := by
   classical
   let E := AlgebraicClosure K
+  have : CharP E (ringChar K) := (Algebra.charP_iff K E (ringChar K)).1 inferInstance
   let b : ℕ → E := fun j =>
     if hj : j < m + 1 then algebraMap K E (a ⟨j, hj⟩) else 0
-  obtain ⟨f, hf⟩ := exists_multiple_coeffs_over_closed_field m n p
-    (Nat.lt_of_lt_of_le Nat.zero_lt_one hn) hchar b
+  obtain ⟨f, hf⟩ := exists_multiple_coeffs_over_closed_field m n (ringChar K)
+    (Nat.lt_of_lt_of_le Nat.zero_lt_one hn) b
   obtain ⟨L, hL, g, hg⟩ := polynomial_descends_to_finite_extension K E f
   have : FiniteDimensional K L := hL
   refine ⟨L, inferInstance, inferInstance, hL, Algebra.IsAlgebraic.of_finite K L, g, ?_⟩

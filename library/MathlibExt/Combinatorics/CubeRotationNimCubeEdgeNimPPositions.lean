@@ -35,18 +35,19 @@ private theorem pair_value {p : Fin 6 → ℕ}
   · exact (Nat.xor_comm _ _).trans hp.1.symm
   · exact (Nat.xor_comm _ _).trans (hp.1.trans hp.2).symm
 
-private theorem reduce_pair (a b t : ℕ) (ht : t ≤ a ^^^ b) :
-    ∃ a' b', a' ≤ a ∧ b' ≤ b ∧ a' ^^^ b' = t ∧ (a' = a ∨ b' = b) ∧
-      (t = a ^^^ b → a' = a ∧ b' = b) := by
-  rcases lt_or_eq_of_le ht with h | h
+/-- Let opposite faces `i` and `i + 3` carry `a` and `b` tokens, and let `t ≤ a ^^^ b`. Then there
+are counts `a' ≤ a` and `b' ≤ b` with `a' ^^^ b' = t` and a face `x` with the same residue modulo 3
+as `i` such that a face of the pair other than `x` keeps its count. If `t = a ^^^ b`, both faces
+keep their counts. -/
+private theorem reduce_pair (a b t : ℕ) (i : Fin 6) (ht : t ≤ a ^^^ b) :
+    ∃ a' b', ∃ x : Fin 6, a' ≤ a ∧ b' ≤ b ∧ a' ^^^ b' = t ∧ x.val % 3 = i.val % 3 ∧
+      (i ≠ x → a' = a) ∧ (i + 3 ≠ x → b' = b) ∧ (t = a ^^^ b → a' = a ∧ b' = b) := by
+  rcases eq_or_lt_of_le ht with h | h
+  · exact ⟨a, b, i, by simp [h]⟩
   · rcases Nat.lt_xor_cases h with ha | hb
-    · refine ⟨t ^^^ b, b, ha.le, le_rfl, by rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero],
-        Or.inr rfl, ?_⟩
-      exact fun he => (h.ne he).elim
-    · refine ⟨a, t ^^^ a, le_rfl, hb.le, ?_, Or.inl rfl, ?_⟩
-      · rw [Nat.xor_comm, Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
-      · exact fun he => (h.ne he).elim
-  · exact ⟨a, b, le_rfl, le_rfl, h.symm, Or.inl rfl, fun _ => ⟨rfl, rfl⟩⟩
+    · exact ⟨t ^^^ b, b, i, by simp [ha.le, h.ne, Nat.xor_assoc]⟩
+    · rw [Nat.xor_comm] at hb
+      exact ⟨a, a ^^^ t, i + 3, by simp [hb.le, h.ne, ← Nat.xor_assoc, Fin.val_add]⟩
 
 /-- **P-positions of edge Nim on a cube.** Write positions of the game $C_E$ as tuples
 $(a, b, c, A, B, C)$ of numbers of tokens on the faces $f_a, f_b, f_c, f_A, f_B, f_C$, where
@@ -89,12 +90,12 @@ public theorem cubeEdgeNim_pPositions :
         congrArg (fun n => n ^^^ p (k + 3)) hs
   · intro p hp
     let t := min (p 0 ^^^ p 3) (min (p 1 ^^^ p 4) (p 2 ^^^ p 5))
-    obtain ⟨a, A, ha, hA, hax, hkeepA, heqA⟩ :=
-      reduce_pair (p 0) (p 3) t (Nat.min_le_left _ _)
-    obtain ⟨b, B, hb, hB, hbx, hkeepB, heqB⟩ :=
-      reduce_pair (p 1) (p 4) t ((Nat.min_le_right _ _).trans (Nat.min_le_left _ _))
-    obtain ⟨c, C, hc, hC, hcx, hkeepC, heqC⟩ :=
-      reduce_pair (p 2) (p 5) t ((Nat.min_le_right _ _).trans (Nat.min_le_right _ _))
+    obtain ⟨a, A, x, ha, hA, hax, hx, keepa, keepA, heqA⟩ :=
+      reduce_pair (p 0) (p 3) t 0 (Nat.min_le_left _ _)
+    obtain ⟨b, B, y, hb, hB, hbx, hy, keepb, keepB, heqB⟩ :=
+      reduce_pair (p 1) (p 4) t 1 ((Nat.min_le_right _ _).trans (Nat.min_le_left _ _))
+    obtain ⟨c, C, z, hc, hC, hcx, hz, keepc, keepC, heqC⟩ :=
+      reduce_pair (p 2) (p 5) t 2 ((Nat.min_le_right _ _).trans (Nat.min_le_right _ _))
     let q : Fin 6 → ℕ := ![a, b, c, A, B, C]
     have hq : q 0 ^^^ q 3 = q 1 ^^^ q 4 ∧ q 1 ^^^ q 4 = q 2 ^^^ q 5 :=
       ⟨hax.trans hbx.symm, hbx.trans hcx.symm⟩
@@ -102,61 +103,18 @@ public theorem cubeEdgeNim_pPositions :
       intro k
       fin_cases k <;> assumption
     have hne : q ≠ p := fun h => hp (h ▸ hq)
-    let x : Fin 6 := if a = p 0 then 3 else 0
-    let y : Fin 6 := if b = p 1 then 4 else 1
-    let z : Fin 6 := if c = p 2 then 5 else 2
-    have hx : x.val % 3 = 0 := by dsimp [x]; split <;> rfl
-    have hy : y.val % 3 = 1 := by dsimp [y]; split <;> rfl
-    have hz : z.val % 3 = 2 := by dsimp [z]; split <;> rfl
-    have keepA : (0 ≠ x → a = p 0) ∧ (3 ≠ x → A = p 3) := by
-      by_cases h : a = p 0
-      · simp [x, h]
-      · simp [x, h, hkeepA.resolve_left h]
-    have keepB : (1 ≠ y → b = p 1) ∧ (4 ≠ y → B = p 4) := by
-      by_cases h : b = p 1
-      · simp [y, h]
-      · simp [y, h, hkeepB.resolve_left h]
-    have keepC : (2 ≠ z → c = p 2) ∧ (5 ≠ z → C = p 5) := by
-      by_cases h : c = p 2
-      · simp [z, h]
-      · simp [z, h, hkeepC.resolve_left h]
-    have hmin : t = p 0 ^^^ p 3 ∨ t = p 1 ^^^ p 4 ∨ t = p 2 ^^^ p 5 := by
-      rcases min_choice (p 0 ^^^ p 3) (min (p 1 ^^^ p 4) (p 2 ^^^ p 5)) with h | h
-      · exact Or.inl h
-      · rcases min_choice (p 1 ^^^ p 4) (p 2 ^^^ p 5) with h' | h'
-        · exact Or.inr (Or.inl (h.trans h'))
-        · exact Or.inr (Or.inr (h.trans h'))
     refine ⟨q, ?_, hq⟩
-    rcases hmin with ht | ht | ht
-    · obtain ⟨ha', hA'⟩ := heqA ht
-      refine ⟨y, z, by rw [hy, hz]; decide, hle, hne, ?_⟩
-      intro k hky hkz
-      fin_cases k
-      · exact ha'
-      · exact keepB.1 hky
-      · exact keepC.1 hkz
-      · exact hA'
-      · exact keepB.2 hky
-      · exact keepC.2 hkz
-    · obtain ⟨hb', hB'⟩ := heqB ht
-      refine ⟨x, z, by rw [hx, hz]; decide, hle, hne, ?_⟩
-      intro k hkx hkz
-      fin_cases k
-      · exact keepA.1 hkx
-      · exact hb'
-      · exact keepC.1 hkz
-      · exact keepA.2 hkx
-      · exact hB'
-      · exact keepC.2 hkz
-    · obtain ⟨hc', hC'⟩ := heqC ht
-      refine ⟨x, y, by rw [hx, hy]; decide, hle, hne, ?_⟩
-      intro k hkx hky
-      fin_cases k
-      · exact keepA.1 hkx
-      · exact keepB.1 hky
-      · exact hc'
-      · exact keepA.2 hkx
-      · exact keepB.2 hky
-      · exact hC'
+    -- The pair attaining the minimum is unchanged; the move uses the faces chosen in the other two.
+    rcases min_choice (p 0 ^^^ p 3) (min (p 1 ^^^ p 4) (p 2 ^^^ p 5)) with h | h
+    · obtain ⟨_, _⟩ := heqA h
+      refine ⟨y, z, by simp [hy, hz], hle, hne, fun k _ _ => ?_⟩
+      fin_cases k <;> first | assumption | (apply_assumption; assumption)
+    · rcases min_choice (p 1 ^^^ p 4) (p 2 ^^^ p 5) with h' | h'
+      · obtain ⟨_, _⟩ := heqB (h.trans h')
+        refine ⟨x, z, by simp [hx, hz], hle, hne, fun k _ _ => ?_⟩
+        fin_cases k <;> first | assumption | (apply_assumption; assumption)
+      · obtain ⟨_, _⟩ := heqC (h.trans h')
+        refine ⟨x, y, by simp [hx, hy], hle, hne, fun k _ _ => ?_⟩
+        fin_cases k <;> first | assumption | (apply_assumption; assumption)
 
 end MetaMathlibExt

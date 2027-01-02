@@ -645,10 +645,6 @@ private lemma eu_add (z w : ℂ) : eu (z + w) = eu z * eu w :=
 private lemma eu_log (y : ℂˣ) : eu (log y) = y :=
   Units.ext (exp_log y.ne_zero)
 
-private lemma eu_zmul (z : ℂ) (n : ℤ) : eu (n * z) = eu z ^ n := by
-  apply Units.ext
-  rw [Units.val_zpow_eq_zpow_val]; exact Complex.exp_int_mul ..
-
 private lemma eu_nmul (z : ℂ) (n : ℕ) : eu (n * z) = eu z ^ n := by
   apply Units.ext
   exact Complex.exp_nat_mul ..

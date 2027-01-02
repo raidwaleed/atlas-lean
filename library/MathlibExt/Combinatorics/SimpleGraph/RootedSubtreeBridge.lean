@@ -115,7 +115,7 @@ theorem Preconnected.isBridge_iff_not_connected_deleteEdges (hG : G.Preconnected
   refine ⟨fun h hc => ?_, fun h => by_contra fun he =>
     h (hG.connected_deleteEdges_of_not_isBridge he)⟩
   induction e with
-  | h a b => exact h (hc.preconnected a b)
+  | mk a b => exact h (hc.preconnected a b)
 
 -- In an acyclic graph `T`, if `uv` is an edge and `u` lies on a path from `v` to `r`, then `v` lies
 -- on no path from `u` to `r`.
@@ -184,7 +184,7 @@ theorem IsTree.isBridge_iff_edgeSet_between_rootedSubtree_eq (hT : T.IsTree) (hT
       exact h (((hur.trans hyr.symm).mono hle).trans (hyx.reachable.trans (hxv.mono hle)))
     ext e
     induction e with
-    | h x y =>
+    | mk x y =>
       rw [mem_edgeSet, between_adj, Set.mem_singleton_iff]
       refine ⟨?_, fun he => ?_⟩
       · rintro ⟨hxy, ⟨hx, hy⟩ | ⟨hx, hy⟩⟩

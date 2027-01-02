@@ -16,9 +16,9 @@ an independent review.
 
 [Picking work](docs/contributing/picking-work.md) helps you find a free task or a review.
 
-- **State or prove a result** in Lean:
-  [Stating and proving a result](docs/contributing/formalising.md) explains both.
-- **Break a broad topic into smaller results** on the graph: a
+- **Formalize a result:** state it in Lean if it has no statement yet, then prove it, as
+  [Stating and proving a result](docs/contributing/formalising.md) explains.
+- **Expand a broad topic** on the graph into smaller results: a
   [graph task](docs/contributing/picking-work.md#graph-tasks).
 - **Review a pull request** that someone else wrote, with the
   [review guide](docs/contributing/reviewing.md).
@@ -58,10 +58,10 @@ quality ([what limits the pace](docs/infra/scaling.md)).
 
 ### Shape what people read
 
-ATLAS aims to make mathematics easier for people to understand. The website, the pages
-and the guides should make sense to people and suit their taste.
+ATLAS aims to make mathematics easier for people to understand. The pages and the guides
+should make sense to people and suit their taste.
 
-- **Improve the website, the pages and the guides.** Anyone may also take ownership of a
+- **Improve the pages and the guides.** Anyone may also take ownership of a
   part of them, with a code owner's formal approval.
 - **Check an area as an expert:** the definitions and results that matter are
   there, its structure and placement are sensible, and each statement says

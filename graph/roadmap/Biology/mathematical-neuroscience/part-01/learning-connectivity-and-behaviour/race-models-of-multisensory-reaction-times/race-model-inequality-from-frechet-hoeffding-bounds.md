@@ -12,6 +12,14 @@ $$\max\{F_V(t),F_A(t)\}\le F_{VA}(t)\le\min\{F_V(t)+F_A(t),\,1\}.$$
 
 The upper bound is attained when $\hat V$ and $\hat A$ are countermonotone and the lower bound when they are comonotone.
 
+## Proof sketch
+
+For the joint distribution function $\hat H_{VA}$ of $(\hat V,\hat A)$, Sklar's theorem gives $\hat H_{VA}(s,t)=C(F_V(s),F_A(t))$ for a copula $C$, unique when the margins are continuous. Every bivariate copula satisfies the Fréchet–Hoeffding bounds
+
+$$W(u,v)=\max\{u+v-1,0\}\le C(u,v)\le\min\{u,v\}=M(u,v),$$
+
+where $M$ is the law of $(U,U)$ and $W$ the law of $(U,1-U)$ for $U$ uniform on $[0,1]$. Taking the diagonal $s=t$ and substituting into $F_{VA}=F_V+F_A-\hat H_{VA}(t,t)$ turns the upper copula bound into the lower bound on $F_{VA}$ and the lower copula bound into the upper bound. An empirical violation of the upper bound at small $t$ (bimodal responses faster than any race could produce) is evidence against the race mechanism, or against the assumption that the channels retain their unimodal marginals in the bimodal condition.
+
 ## Sources
 
 - Hans Colonius, "An invitation to coupling and copulas: With applications to multisensory modeling", *Journal of Mathematical Psychology* 74 (2016), 2–10, <https://doi.org/10.1016/j.jmp.2016.02.004>. Preprint version: arXiv:1511.05303 (2015), Section 3.1 (Theorems 12 and 14), Section 3.5 (Example 16) and Section 4 (Example 20), <https://doi.org/10.48550/arXiv.1511.05303>.

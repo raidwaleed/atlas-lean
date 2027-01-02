@@ -2,6 +2,10 @@
 
 Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarchy, Jost solutions and the Gel'fand–Levitan–Marchenko inverse scattering transform, classical $r$-matrices, the quantum Yang–Baxter equation, RTT commuting transfer matrices, and coordinate, algebraic, and thermodynamic Bethe ansatz.
 
+Mathematics Subject Classification (MSC2020): 37K10, 81R12.
+
+- [Integrable partial differential equations: core results](integrable-partial-differential-core-results.md)
+- [Quantum integrable systems and their algebras: core results](quantum-integrable-systems-core-results.md)
 - [Lax pairs and isospectral evolution](lax-pair-and-isospectral-flow.md)
 - [KdV Lax pair and Magri bi-Hamiltonian hierarchy](kdv-lax-pair-and-gardner-bi-hamiltonian-structure.md)
 - [Jost solutions and scattering data for 1D Schrödinger operators](jost-solutions-and-scattering-data-for-1d-schrodinger.md)

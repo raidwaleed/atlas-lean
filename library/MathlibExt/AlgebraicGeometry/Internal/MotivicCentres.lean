@@ -133,8 +133,8 @@ theorem right_prime (τ : Type) {a : k} (ha : a ≠ 0) {s : Polynomial k} (hs : 
     refine ⟨hpc, he.trans ?_⟩
     simp only [H, rightValue, map_sub, map_mul, map_add, map_pow, map_one, hb]
   suffices Ideal.span {form E a (s.toMvPolynomial (@none τ)),
-      form N a (s.toMvPolynomial (@none τ))} = RingHom.ker p by
-    rw [this]; exact RingHom.ker_isPrime p
+      form N a (s.toMvPolynomial (@none τ))} = RingHom.ker (RingHomClass.toRingHom p) by
+    rw [this]; exact RingHom.ker_isPrime (RingHomClass.toRingHom p)
   apply kernel_from_lift p hp.1 hp.2
   intro S _ _ j hjE hjN
   let b' := algebraMap k S a
@@ -246,16 +246,17 @@ private theorem kernel_conditions [IsDomain B] {x v : A} {a : k} {i : A →ₐ[k
     {p : R k τ →ₐ[k] B} (hi : Function.Injective i) (hv : IsUnit v)
     (hav : algebraMap k A a ≠ v) (hxc : ∀ c : k, x ≠ algebraMap k A c)
     (hpx : p (X (.inl 0)) = i x) (hpv : p (X (.inl 1)) = i v) :
-    X (.inl 1) ∉ RingHom.ker p ∧ C a - X (.inl 1) ∉ RingHom.ker p ∧
-    (∀ c : k, X (.inl 0) - C c ∉ RingHom.ker p) := by
+    X (.inl 1) ∉ RingHom.ker (RingHomClass.toRingHom p) ∧
+    C a - X (.inl 1) ∉ RingHom.ker (RingHomClass.toRingHom p) ∧
+    (∀ c : k, X (.inl 0) - C c ∉ RingHom.ker (RingHomClass.toRingHom p)) := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [RingHom.mem_ker, hpv]
+  · rw [RingHom.mem_ker, RingHom.coe_coe, hpv]
     exact (hv.map i).ne_zero
-  · rw [RingHom.mem_ker, map_sub, hpv, show p (C a) = i (algebraMap k A a) from
+  · rw [RingHom.mem_ker, map_sub, RingHom.coe_coe, hpv, show p (C a) = i (algebraMap k A a) from
       (p.commutes a).trans (i.commutes a).symm]
     exact sub_ne_zero.mpr (hi.ne hav)
   · intro c
-    rw [RingHom.mem_ker, map_sub, hpx, show p (C c) = i (algebraMap k A c) from
+    rw [RingHom.mem_ker, map_sub, RingHom.coe_coe, hpx, show p (C c) = i (algebraMap k A c) from
       (p.commutes c).trans (i.commutes c).symm]
     exact sub_ne_zero.mpr (hi.ne (hxc c))
 
@@ -263,7 +264,7 @@ private theorem kernel_conditions [IsDomain B] {x v : A} {a : k} {i : A →ₐ[k
 def LeftSpecializes (a : k) (s : Polynomial k) (P : Ideal (CoordRing k (Option τ))) : Prop :=
   ∀ (L : Type) [_f : Field L] [_a : Algebra k L] (j : CoordRing k (Option τ) →ₐ[k] L),
     j (form D a (s.toMvPolynomial (@none τ))) = 0 → j (form F a (s.toMvPolynomial (@none τ))) = 0 →
-      j (X (.inl 0) * X (.inl 1)) ≠ 0 → P ≤ RingHom.ker j
+      j (X (.inl 0) * X (.inl 1)) ≠ 0 → P ≤ RingHom.ker (RingHomClass.toRingHom j)
 
 private theorem full_component (τ : Type) {a : k} (ha : a ≠ 0) {s : Polynomial k}
     (hs : SimpleTwist s) :
@@ -304,8 +305,8 @@ private theorem full_component (τ : Type) {a : k} (ha : a ≠ 0) {s : Polynomia
     obtain ⟨g, hgx, hgv, hgh⟩ := lift S _ _ _ hjD hjF hj
     obtain ⟨l, hil, ht, hu, hz⟩ := hl S g _ _ (fun b => j (X (.inr (some b)))) hgh.symm
     exact ⟨l, point_ext ((hil _).trans hgx) ((hil _).trans hgv) hu ht hz⟩
-  refine ⟨⟨RingHom.ker p, RingHom.ker_isPrime p, generic_from_lift p hpD hpF hne hfac,
-    kernel_conditions hi hv hav hxc hpx hpv⟩, ?_⟩
+  refine ⟨⟨RingHom.ker (RingHomClass.toRingHom p), RingHom.ker_isPrime (RingHomClass.toRingHom p),
+    generic_from_lift p hpD hpF hne hfac, kernel_conditions hi hv hav hxc hpx hpv⟩, ?_⟩
   intro P _ hp ht L _ _ j hd hf hxv
   obtain ⟨f, hf⟩ := hfac L j hd hf (isUnit_iff_ne_zero.mpr hxv)
   rw [kernel_of_component p hpD hpF hfac hp ht, ← hf]

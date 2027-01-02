@@ -2,6 +2,9 @@
 
 Vector spaces and modules, linear maps and their invariants such as trace, dual spaces, dual bases and perfect pairings, and exactness of sequences of linear maps.
 
+Mathematics Subject Classification (MSC2020): 15A04.
+
+- [Semilinear maps, twisted conjugacy and decomposition of endomorphisms: core results](semilinear-maps-twisted-conjugacy-core-results.md)
 - [Dual spaces and linear functionals](dual-spaces-and-linear-functionals/README.md)
 - [Partial semilinear maps](partial-semilinear-maps/README.md)
 - [Partial trace](partial-trace/README.md)

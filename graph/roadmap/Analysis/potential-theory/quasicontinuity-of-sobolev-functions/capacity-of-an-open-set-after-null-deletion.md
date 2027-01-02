@@ -8,6 +8,13 @@ $$
 
 Use the inhomogeneous Sobolev capacity: $\operatorname{cap}_p(A)$ is the infimum of $\int_{\mathbb R^n}(|w|^p+|\nabla w|^p)\,dx$ over $w\in W^{1,p}(\mathbb R^n)$ that are at least one Lebesgue-almost everywhere on some open neighborhood of $A$. The gradient has Euclidean length and an empty infimum is $+\infty$.
 
+## Proof sketch
+
+The proof uses:
+
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md): if $w$ is admissible for $G\setminus E$ on $O$, then $O\cup G$ is open and its part outside $O$ is contained in $E$. Thus $w\ge1$ almost everywhere on $O\cup G$ and is admissible for $G$.
+- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md): any test admissible for $G$ also tests $G\setminus E$. The two admissible classes therefore have identical infima of energies, including when they are empty.
+
 ## Sources
 
 - Juha Kinnunen, [*Sobolev Spaces*, §4.3, “Quasicontinuity”](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=111), Department of Mathematics, Aalto University, 2026, Remark 4.26 and its admissible-neighborhood argument, printed p. 108. The capacity convention is [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95).

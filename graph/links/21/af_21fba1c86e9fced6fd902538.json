@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/control-theory/linear-quadratic-control/infinite-horizon-cost.md"}], "id": "af_21fba1c86e9fced6fd902538", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Control.InfiniteHorizonLinearQuadraticControlWanted.infiniteHorizonCost"}}]}

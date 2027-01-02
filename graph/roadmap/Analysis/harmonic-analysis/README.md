@@ -30,4 +30,5 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Coordinate criterion for center-fixing Heisenberg automorphisms](heisenberg-center-fixing-automorphisms.md)
 - [Pontryagin dual of a locally compact abelian group](../../Topology/topological-groups/pontryagin-dual-groups/the-group-of-continuous-circle-valued-characters.md)
 - [Compactness of the dual of a discrete abelian group](dual-of-discrete-group-is-compact.md)
+- [Abstract harmonic analysis](abstract-harmonic-analysis/README.md)
 - [Discreteness of the dual of a compact abelian group](dual-of-compact-group-is-discrete.md)

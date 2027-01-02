@@ -50,4 +50,6 @@ and draws data sets with [Mapper](algebraic-topology/topological-data-analysis/m
 - [Metric spaces](metric-spaces/README.md)
 - [Ordered topological spaces](ordered-topological-spaces/README.md)
 - [Sheaves on topological spaces](sheaves-on-spaces/README.md)
+- [Topological transformation groups](transformation-groups/README.md)
+- [Topology in science and engineering](applied-topology/README.md)
 - [Topological rings, fields and algebras](topological-rings-fields/README.md)

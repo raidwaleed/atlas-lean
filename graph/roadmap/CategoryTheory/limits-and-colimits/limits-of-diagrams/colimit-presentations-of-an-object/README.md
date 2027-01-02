@@ -12,4 +12,4 @@ For a discrete two-object index, a presentation amounts to exhibiting the chosen
 
 ## In Mathlib
 
-- [Substitution of colimit presentations — `CategoryTheory.Limits.ColimitPresentation.bind`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Presentable/ColimitPresentation.lean#L122 "CategoryTheory.Limits.ColimitPresentation.bind")
+- [Substitution of colimit presentations — `CategoryTheory.Limits.ColimitPresentation.bind`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Presentable/ColimitPresentation.lean#L126 "CategoryTheory.Limits.ColimitPresentation.bind")

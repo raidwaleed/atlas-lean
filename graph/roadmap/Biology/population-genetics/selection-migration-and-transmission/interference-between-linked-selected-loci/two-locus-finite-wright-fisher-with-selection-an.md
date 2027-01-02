@@ -20,6 +20,29 @@ With equal fitnesses each single-locus allele-count process, with respect
 to the full chain's history, has the canonical
 [neutral Wright–Fisher transition kernel](../../wright-fisher-markov-chain/wright-fisher.md).
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Positive mean fitness makes $y$ a probability vector, and the convex
+recombination expression makes $p$ a probability vector. The multinomial
+theorem gives each row sum as $(\sum_gp_g)^M=1$.
+Recombination preserves each allele marginal. Under equal fitnesses,
+$y=x$, so conditional on the complete past the next $A$ count (writing $n_A=n_{AB}+n_{Ab}$) is
+$\operatorname{Binomial}(M,n_A/M)$, and likewise for $B$.
+The two locus-count processes need not be independent of one another.
+The finite sampling kernel is built from [haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md) and
+[recombination](../../linkage-disequilibrium-and-haldane-s-map-functio/recombine.md), not from the different diploid
+viability-selection/meiosis recursion.
+
+The following comparison is derived here. When the fitnesses are multiplicative,
+$w_{uv} = \alpha_u\beta_v$ with positive $\alpha$ and $\beta$, and $M = 2N$ is even, this chain is the
+[two-locus haploid Wright–Fisher chain with multiplicative selection](two-locus-haploid-wright-fisher-chain.md)
+with $P_j = A$, $P_k = B$, $s_j = 2(\alpha_A - \alpha_a)/(\alpha_A + \alpha_a)$,
+$s_k = 2(\beta_B - \beta_b)/(\beta_B + \beta_b)$ and $r_{jk} = r$: these fitnesses are
+$(1 \pm s_j/2)(1 \pm s_k/2)$ times one positive number, which haploid selection ignores, and that page's
+recursions are haploid selection followed by recombination.
+
 ## Depends on
 
 - [Haploid selection](../../selection-theorems-and-social-evolution/natural-selection-fisher-s-theorem-and-the-price/select.md)

@@ -272,12 +272,12 @@ private theorem divXSubC_apply (b : ℂ) (v : Place ℂ (RatFunc ℂ)) :
   classical
   rcases eq_placeOfPoint_or_eq_placeInfty ℂ v with ⟨a, rfl⟩ | rfl
   · rw [ord_pt_X_sub_C, divXSubC, Finsupp.sub_apply, Finsupp.single_apply, Finsupp.single_apply,
-      ite_eq_right (Ne.symm (pt_ne_inf a)), sub_zero]
+      ite_eq_right (pt_ne_inf a), sub_zero]
     by_cases h : b = a
     · subst h; simp
-    · rw [ite_eq_right (fun h' => h (placeOfPoint_injective ℂ h')), ite_eq_right h]
+    · rw [ite_eq_right (Ne.symm (fun h' => h (placeOfPoint_injective ℂ h'))), ite_eq_right h]
   · rw [ord_inf_X_sub_C, divXSubC, Finsupp.sub_apply, Finsupp.single_apply, Finsupp.single_apply,
-      ite_eq_right (pt_ne_inf b), ite_eq_left rfl]
+      ite_eq_right (pt_ne_inf b).symm, ite_eq_left rfl]
     norm_num
 
 private theorem degree_divXSubC (b : ℂ) : Divisor.degree (divXSubC b) = 0 := by
@@ -312,8 +312,7 @@ private theorem divPoly_apply {p : ℂ[X]} (hp : p ≠ 0) (v : Place ℂ (RatFun
     ord_rf_multiset_prod, divPoly]
   rw [← Finsupp.applyAddHom_apply, map_multiset_sum, Multiset.map_map]
   congr 1
-  refine Multiset.map_congr rfl fun b _ => ?_
-  simp [divXSubC_apply]
+  exact Multiset.map_congr rfl fun b _ => divXSubC_apply b v
 
 private theorem degree_divPoly (p : ℂ[X]) : Divisor.degree (divPoly p) = 0 := by
   rw [divPoly, map_multiset_sum, Multiset.map_map]
@@ -907,7 +906,7 @@ private theorem continuous_pt : Continuous fun z : ℂ => pt z := by
 /-- The segment from the place `0` to the place `1`, in the affine coordinate. -/
 private noncomputable def segment01 : Path (pt 0) (pt 1) where
   toFun t := pt ((t : ℝ) : ℂ)
-  continuous_toFun := continuous_pt.comp (Complex.continuous_ofReal.comp continuous_subtype_val)
+  continuous_toFun := continuous_pt.comp (Complex.continuous_ofReal.comp continuous_subtypeVal)
   source' := by simp
   target' := by simp
 

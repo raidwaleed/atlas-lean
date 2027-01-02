@@ -4,14 +4,7 @@ In [matching with slot-specific priorities](../slot-specific-priorities/matching
 
 For a fixed proposal order, the *cumulative offer mechanism* maps each profile of agents' preferences, the slots' priorities and precedence orders held fixed, to the outcome of the [cumulative offer process](../slot-specific-priorities/cumulative-offer-process-with-slot-specific-priorities.md) run with that order.
 
-## Depends on
-
-- [Cumulative offer process with slot-specific priorities](../slot-specific-priorities/cumulative-offer-process-with-slot-specific-priorities.md)
-- [Matching with slot-specific priorities](../slot-specific-priorities/matching-with-slot-specific-priorities.md)
-
-## Proof depends on
-
-None: a definition has no proof.
+Here a proposal order is a rule that, given the list of the proposals made so far and the set of the agents who may propose, selects one agent of this set. So the same order applies to every profile. If no agent may propose, the process has ended.
 
 ## Sources
 

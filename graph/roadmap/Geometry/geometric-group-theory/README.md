@@ -2,6 +2,9 @@
 
 The pages begin with word metrics, geometric actions and growth. They also cover hyperbolic and amenable groups, tree actions, rigidity, and finite permutation approximations.
 
+Mathematics Subject Classification (MSC2020): 20F65.
+
+- [Geometric group theory: core results](geometric-group-theory-core-results.md)
 - [Word metrics and quasi-isometries](word-metrics-and-quasi-isometries/README.md)
 - [Words in a generating set](words-in-a-generating-set/README.md)
 - [Group actions and large-scale geometry](actions-and-coarse-geometry/README.md)
@@ -20,4 +23,5 @@ The pages begin with word metrics, geometric actions and growth. They also cover
 - [Branch, automaton and Thompson groups](branch-and-thompson-groups/README.md)
 - [Mapping class groups and surfaces](mapping-class-groups/README.md)
 - [Finite permutation approximations](finite-permutation-approximations/README.md)
+- [Presentations and subgroup structure of surface and 3-manifold groups](fundamental-groups-of-spaces/README.md)
 - [Domino problem on groups](domino-problem-on-groups/README.md)

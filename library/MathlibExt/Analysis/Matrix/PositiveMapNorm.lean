@@ -97,7 +97,7 @@ private lemma unitary_bound {ι κ : Type*} [Fintype ι] [Fintype κ] [Decidable
 
 end PositiveMapNorm
 
-open scoped Matrix.Norms.L2Operator MatrixOrder in
+open scoped Matrix.Norms.L2Operator MatrixOrder ComplexOrder in
 /-- **A positive matrix map attains its norm at the identity.** If $\Phi$ is a positive
 complex-linear map between two finite complex matrix algebras, its induced operator norm equals
 $\|\Phi(I)\|$. Both matrix norms are the Euclidean operator norm. Neither unitality nor complete

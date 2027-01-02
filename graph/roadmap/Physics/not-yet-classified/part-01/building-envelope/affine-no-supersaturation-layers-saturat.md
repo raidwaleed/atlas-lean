@@ -1,6 +1,6 @@
 # No supersaturation inside layers under the Clausius-Clapeyron curve
 
-Let $e_{s0}, L, R_v, T_0 > 0$ and let $p_{\mathrm{sat}}(T) = e_{s0} \exp\!\left(\frac{L}{R_v}\left(\frac{1}{T_0} - \frac{1}{T}\right)\right)$. Take face temperatures $T_0', \dots, T_n'$ with $T_i' > 0$ for all $i \le n$ and face vapor pressures $P_i$ such that for every layer $i < n$,
+Let $e_{s0}, L, R_v > 0$ and $T_0 \in \mathbb{R}$ (taken positive in the physical setting) and let $p_{\mathrm{sat}}(T) = e_{s0} \exp\!\left(\frac{L}{R_v}\left(\frac{1}{T_0} - \frac{1}{T}\right)\right)$. Take face temperatures $T_0', \dots, T_n'$ with $T_i' > 0$ for all $i \le n$ and face vapor pressures $P_i$ such that for every layer $i < n$,
 
 $$\max(P_i, P_{i+1}) \le p_{\mathrm{sat}}(\min(T_i', T_{i+1}')).$$
 

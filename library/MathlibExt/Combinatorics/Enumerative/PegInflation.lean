@@ -352,99 +352,52 @@ theorem split_grid {p q : Peg} {b : Fin q.size → Fin p.size} (h : PegGrid p q 
 make an adjacent pair of consecutive values with the block's sign, a strip. -/
 theorem le_of_clean_pegGrid {α q : Peg} {b : Fin q.size → Fin α.size} (hq : q.Clean)
     (h : PegGrid α q b) : q ≤ α := by
+  -- Order the two positions by value, regardless of the sign of their common block.
+  have consecutive {x y : Fin q.size} (hb : b x = b y)
+      (hadj : x.val + 1 = y.val ∨ y.val + 1 = x.val) (hlt : q.perm x < q.perm y) :
+      (q.perm x).val + 1 = (q.perm y).val := by
+    by_contra hne
+    let z := q.perm.symm ⟨(q.perm x).val + 1, by omega⟩
+    have hz : (q.perm z).val = (q.perm x).val + 1 := by simp [z]
+    have hxz : q.perm x < q.perm z := by omega
+    have hzy : q.perm z < q.perm y := by omega
+    -- An intermediate value belongs to the block, hence lies between adjacent positions.
+    have hbz : b x = b z := by
+      by_contra hdiff
+      have h₁ := (h.2.1 x z hdiff).mp hxz
+      have h₂ := (h.2.1 z y (by rw [← hb]; exact Ne.symm hdiff)).mp hzy
+      rw [← hb] at h₂
+      exact lt_asymm h₁ h₂
+    rw [grid_cmp h hbz] at hxz
+    rw [grid_cmp h (hbz.symm.trans hb), ← hbz] at hzy
+    split_ifs at hxz hzy <;> omega
   obtain ⟨hmono, hord, hblock, hmark⟩ := h
-  -- adjacent entries lie in different blocks
-  have hadj : ∀ i : Fin q.size, ∀ hi : i.val + 1 < q.size, b i ≠ b ⟨i.val + 1, hi⟩ := by
-    intro i hi hb
-    set i' : Fin q.size := ⟨i.val + 1, hi⟩
-    have hii : i < i' := Fin.lt_def.mpr (by simp [i'])
-    have hc := hq i i' rfl
-    -- the values of a block form an interval with no outside value between them
-    have hbetween : ∀ z : Fin q.size, ∀ x y : Fin q.size, b x = b i → b y = b i →
-        q.perm x < q.perm z → q.perm z < q.perm y → b z = b i := by
-      intro z x y hx hy hxz hzy
-      by_contra hz
-      have h1 := (hord x z (by rw [hx]; exact Ne.symm hz)).mp hxz
-      have h2 := (hord z y (by rw [hy]; exact hz)).mp hzy
-      rw [hx] at h1
-      rw [hy] at h2
-      exact lt_asymm h1 h2
-    -- within a block, the order of values is the order of positions (or its reverse)
-    rcases hblock i i' hii hb with ⟨hm, hlt⟩ | ⟨hm, hlt⟩
-    · have hcons : (q.perm i').val = (q.perm i).val + 1 := by
-        by_contra hne
-        have hlt' := Fin.lt_def.mp hlt
-        set z := q.perm.symm ⟨(q.perm i).val + 1, by omega⟩
-        have hz : (q.perm z).val = (q.perm i).val + 1 := by simp [z]
-        have hbz := hbetween z i i' rfl hb.symm (Fin.lt_def.mpr (by omega))
-          (Fin.lt_def.mpr (by omega))
-        rcases Nat.lt_or_gt_of_ne (show z.val ≠ i.val from fun h' => by
-          rw [show z = i from Fin.ext h'] at hz; omega) with hzi | hzi
-        · rcases hblock z i (Fin.lt_def.mpr hzi) hbz with ⟨_, h3⟩ | ⟨hm', _⟩
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-          · rw [hbz, hm] at hm'; exact absurd hm' (by decide)
-        · have hzi' : i'.val < z.val := by
-            have : z.val ≠ i'.val := fun h' => by rw [show z = i' from Fin.ext h'] at hz; omega
-            simp only [i'] at this ⊢; omega
-          rcases hblock i' z (Fin.lt_def.mpr hzi') (by rw [hbz, hb]) with ⟨_, h3⟩ | ⟨hm', _⟩
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-          · rw [← hb, hm] at hm'; exact absurd hm' (by decide)
-      rcases hc.1 hcons.symm with h | h
-      · rcases hmark i with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [hm] at h; exact absurd h (by decide)
-      · rcases hmark i' with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [← hb, hm] at h; exact absurd h (by decide)
-    · have hcons : (q.perm i).val = (q.perm i').val + 1 := by
-        by_contra hne
-        have hlt' := Fin.lt_def.mp hlt
-        set z := q.perm.symm ⟨(q.perm i').val + 1, by omega⟩
-        have hz : (q.perm z).val = (q.perm i').val + 1 := by simp [z]
-        have hbz := hbetween z i' i hb.symm rfl (Fin.lt_def.mpr (by omega))
-          (Fin.lt_def.mpr (by omega))
-        rcases Nat.lt_or_gt_of_ne (show z.val ≠ i.val from fun h' => by
-          rw [show z = i from Fin.ext h'] at hz; omega) with hzi | hzi
-        · rcases hblock z i (Fin.lt_def.mpr hzi) hbz with ⟨hm', _⟩ | ⟨_, h3⟩
-          · rw [hbz, hm] at hm'; exact absurd hm' (by decide)
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-        · have hzi' : i'.val < z.val := by
-            have : z.val ≠ i'.val := fun h' => by rw [show z = i' from Fin.ext h'] at hz; omega
-            simp only [i'] at this ⊢; omega
-          rcases hblock i' z (Fin.lt_def.mpr hzi') (by rw [hbz, hb]) with ⟨hm', _⟩ | ⟨_, h3⟩
-          · rw [← hb, hm] at hm'; exact absurd hm' (by decide)
-          · exact absurd (Fin.lt_def.mp h3) (by omega)
-      rcases hc.2 hcons.symm with h | h
-      · rcases hmark i with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [hm] at h; exact absurd h (by decide)
-      · rcases hmark i' with h' | h' <;> rw [h'] at h
-        · exact absurd h (by decide)
-        · rw [← hb, hm] at h; exact absurd h (by decide)
-  have hsm : ∀ i j : Fin q.size, i < j → b i < b j := by
+  have hadj (i j : Fin q.size) (hij : i.val + 1 = j.val) : b i ≠ b j := by
+    intro hb
+    have incompatible (s : SignType) (h₀ : s ≠ 0) (hs : s ≠ α.mark (b i)) :
+        ¬ (q.mark i = s ∨ q.mark j = s) := by
+      have hi := hmark i
+      have hj := hmark j
+      grind
+    have hc := hq i j hij
+    rcases hblock i j (by omega) hb with ⟨hm, hlt⟩ | ⟨hm, hlt⟩
+    · exact incompatible (-1) (by decide) (by rw [hm]; decide)
+        (hc.1 (consecutive hb (.inl hij) hlt))
+    · exact incompatible 1 (by decide) (by rw [hm]; decide)
+        (hc.2 (consecutive hb.symm (.inr hij) hlt))
+  have hsm : StrictMono b := by
     intro i j hij
-    have hij' := Fin.lt_def.mp hij
-    have hi1 : i.val + 1 < q.size := by have := j.isLt; omega
-    have h1 : b i < b ⟨i.val + 1, hi1⟩ :=
-      lt_of_le_of_ne (hmono _ _ (Fin.lt_def.mpr (by simp))) (hadj i hi1)
-    rcases Nat.lt_or_ge (i.val + 1) j.val with h | h
-    · exact lt_of_lt_of_le h1 (hmono _ _ (Fin.lt_def.mpr h))
-    · have : (⟨i.val + 1, hi1⟩ : Fin q.size) = j := Fin.ext (by simp only; omega)
-      rw [this] at h1
-      exact h1
-  change ∃ e : Fin q.size → Fin α.size, (∀ i j, i < j → e i < e j) ∧
-    (∀ i j, α.perm (e i) < α.perm (e j) ↔ q.perm i < q.perm j) ∧
-    ∀ i, q.mark i = 0 ∨ q.mark i = α.mark (e i)
-  refine ⟨b, hsm, fun i j => ?_, hmark⟩
+    let k : Fin q.size := ⟨i.val + 1, by omega⟩
+    have hk : i.val + 1 = k.val := rfl
+    have hik : b i < b k := lt_of_le_of_ne (hmono i k (by omega)) (hadj i k hk)
+    by_cases hkj : k = j
+    · exact hkj ▸ hik
+    · exact lt_of_lt_of_le hik (hmono k j (by omega))
+  refine ⟨b, @hsm, fun i j => ?_, hmark⟩
   by_cases hij : i = j
   · subst hij
     exact iff_of_false (lt_irrefl _) (lt_irrefl _)
-  · have hb : b i ≠ b j := fun h => by
-      rcases lt_trichotomy i j with h' | h' | h'
-      · exact absurd h (ne_of_lt (hsm _ _ h'))
-      · exact hij h'
-      · exact absurd h.symm (ne_of_lt (hsm _ _ h'))
-    exact (hord i j hb).symm
+  · exact (hord i j (fun he => hij (hsm.injective he))).symm
 
 /-- The value at a position, `0` past the end. -/
 @[expose] def pv (P : Peg) (x : ℕ) : ℕ := if h : x < P.size then (P.perm ⟨x, h⟩).val else 0
@@ -471,12 +424,8 @@ theorem peg_ext_pv {p q : Peg} (h : p.size = q.size) (hv : ∀ x, pv p x = pv q 
 identity on positions. -/
 theorem emb_val {m n : ℕ} (e : Fin m → Fin n) (he : ∀ i j, i < j → e i < e j) (h : n ≤ m)
     (i : Fin m) : (e i).val = i.val := by
-  have hinj : Function.Injective e := fun a b hab => by
-    rcases lt_trichotomy a b with h' | h' | h'
-    · exact absurd hab (ne_of_lt (he _ _ h'))
-    · exact h'
-    · exact absurd hab.symm (ne_of_lt (he _ _ h'))
-  have hmn : m ≤ n := by simpa using Fintype.card_le_of_injective e hinj
+  have hmn : m ≤ n := by
+    simpa using Fintype.card_le_of_injective e (StrictMono.injective he)
   let e' : Fin m → Fin m := fun x => Fin.cast (by omega) (e x)
   have hsm : StrictMono e' := fun a b hab => by
     have := he a b hab
@@ -491,12 +440,7 @@ theorem eq_of_le_of_le {p α : Peg} (h1 : p ≤ α) (h2 : α ≤ p) (hα : ∀ i
   obtain ⟨e, he, hv, hs⟩ := h1
   obtain ⟨f, hf, -, hs'⟩ := h2
   have hinj (m n : ℕ) (g : Fin m → Fin n) (hg : ∀ i j, i < j → g i < g j) : m ≤ n := by
-    have : Function.Injective g := fun a b hab => by
-      rcases lt_trichotomy a b with h' | h' | h'
-      · exact absurd hab (ne_of_lt (hg _ _ h'))
-      · exact h'
-      · exact absurd hab.symm (ne_of_lt (hg _ _ h'))
-    simpa using Fintype.card_le_of_injective g this
+    simpa using Fintype.card_le_of_injective g (StrictMono.injective hg)
   have hsz : p.size = α.size := le_antisymm (hinj _ _ e he) (hinj _ _ f hf)
   have he' := emb_val e he hsz.ge
   have hf' := emb_val f hf hsz.le

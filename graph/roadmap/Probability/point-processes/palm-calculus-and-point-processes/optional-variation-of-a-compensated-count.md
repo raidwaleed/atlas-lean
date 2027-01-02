@@ -16,16 +16,33 @@ Here local square integrability means that along a sequence of stopping times in
 - [Local martingales and localization](../../martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
 - [Function of bounded variation on a set](../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
 - [Quadratic covariation of semimartingales](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/quadratic-covariation-of-semimartingales.md)
+- [Probability measure](../../foundations/probability-measures/is-probability-measure.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
+- [Càdlàg functions tend to their strict left limits](../../convergence-of-measures/skorokhod-space/cadlag-strict-left-limit.md)
+- [The strict left limit](../../../Topology/ordered-topological-spaces/strict-left-limits-in-the-order-topology/the-strict-left-limit.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
+- [Martingales indexed by a preordered set](../../martingales/martingales-submartingales-and-supermartingales/martingale-indexed-by-a-preorder.md)
+- [Square integrability and the squared norm](../../../MeasureTheory/lp-spaces/criteria-for-lp-membership/square-integrability-and-the-squared-norm.md)
+- [Semimartingale](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/semimartingale.md)
+- [Almost sure equality of entire paths](../../stochastic-processes/indistinguishable-processes/almost-sure-equality-of-entire-paths.md)
 
 ## Proof depends on
 
 - [Change of variables for functions of finite variation](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/change-of-variables-for-finite-variation-functions.md) for $F(x)=x^2$.
+- [Positive integer multiples in the real line](../../../SetTheory/number-systems/archimedean-property-of-the-real-line/archimedean-positive-multiples.md)
+- [Triangle inequality for pseudometric distance](../../../Topology/metric-spaces/triangle-inequality-for-pseudometric-distance.md)
+- [Squared jumps of a unit count minus a continuous path](squared-jumps-of-a-unit-count-minus-a-continuous-path.md): take $n=N$ and $a=A$ pathwise.
+- [Localization of a local martingale with bounded jumps](../../martingales/stopping-times-and-martingale-problems/localization-of-a-local-martingale-with-bounded-jumps.md): take $K=1$.
+- [Quadratic variation of a finite variation process](../../stochastic-calculus/it-s-formula/semimartingales-with-jumps/quadratic-variation-of-a-finite-variation-process.md): the variation of $M$ on $[0,t]$ is at most $N_t+A_t$.
 
 ## Expansion
 
-- Local square integrability for compensated unit-jump counts.
-- Quadratic variation of paths of locally bounded variation.
-- Squared jumps when the compensator is continuous.
+Formalize the three steps on a common event of probability one. First
+pass from finite counts at each integer time to finite counts on every
+bounded interval. Use continuity of the compensator to control the exit
+jump in the localization and to identify the squared jumps in the
+optional quadratic variation. No bound on the expected unstopped count
+is needed.
 
 ## Sources
 

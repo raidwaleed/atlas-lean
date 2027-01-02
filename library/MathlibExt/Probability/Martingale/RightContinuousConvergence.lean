@@ -78,7 +78,7 @@ private lemma shifted_mart (hm : Martingale M ℱ μ) (s : ℝ≥0) :
   let 𝒢 : Filtration ℝ≥0 mΩ := ⟨fun u => ℱ (s + u), fun _ _ h => ℱ.mono (add_le_add_right h s),
     fun u => ℱ.le _⟩
   have h1 : Martingale (fun u => M (s + u)) 𝒢 μ :=
-    ⟨fun u => hm.1 _, fun i j hij => hm.2 _ _ (add_le_add_right hij _)⟩
+    ⟨fun u => hm.1 _, fun hij => hm.condExp_ae_eq (add_le_add_right hij _)⟩
   have hs : StronglyMeasurable[𝒢 ⊥] (M s) := by
     change StronglyMeasurable[ℱ (s + 0)] _
     rw [add_zero]
@@ -166,7 +166,8 @@ lemma exists_ae_tendsto_of_bounded_energy (hm : Martingale M ℱ μ) (hr : Right
   let 𝒢 : Filtration ℕ mΩ := ⟨fun n => ℱ (n : ℝ≥0), fun i j h => ℱ.mono (by exact_mod_cast h),
     fun n => ℱ.le _⟩
   let I (n : ℕ) := M (n : ℝ≥0)
-  have hi : Martingale I 𝒢 μ := ⟨fun n => hm.1 _, fun i j h => hm.2 _ _ (by exact_mod_cast h)⟩
+  have hi : Martingale I 𝒢 μ :=
+    ⟨fun n => hm.1 _, fun h => hm.condExp_ae_eq (by exact_mod_cast h)⟩
   let V := 𝒢.limitProcess I μ
   let U (w : Ω) := ⨆ n : ℕ, peak M n w ^ 2
   have hmax (n : ℕ) := mart_peak hm hr h2 (n : ℝ≥0)
@@ -244,7 +245,7 @@ lemma ae_tendsto_div_weight (hm : Martingale M ℱ μ) (hr : RightContinuousPath
       calc
         _ ≤ exp (-a * n) ^ 2 * (4 * (B * exp (k * (((n : ℝ≥0) + 1) : ℝ≥0)) )) := by gcongr
         _ = C * q ^ n := by
-          push_cast; unfold C q; rw [← exp_nat_mul, ← exp_nat_mul]
+          push_cast; unfold C q; rw [← exp_natCast_mul, ← exp_natCast_mul]
           rw [show ∀ A B C : ℝ, A * (4 * (B * C)) = 4 * B * (A * C) by intros; ring]
           simp only [mul_assoc, ← exp_add]; congr 2; push_cast; ring
     unfold U; simp only [mul_pow]

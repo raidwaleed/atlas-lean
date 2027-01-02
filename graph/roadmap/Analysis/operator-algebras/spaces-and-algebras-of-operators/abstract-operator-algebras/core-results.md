@@ -21,9 +21,12 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Quotients of operator algebras by closed ideals are operator algebras
 3. Meyer's theorem on uniqueness of the unitisation of an operator algebra
 4. Choi–Effros characterisation of operator systems as matrix ordered spaces
-5. Hamana's injective envelope of an operator space
-6. C*-envelope of an operator algebra and its existence by maximal dilations
-7. Christensen–Effros–Sinclair representation of operator modules
+5. C*-envelope of an operator algebra and its existence by maximal dilations
+6. Christensen–Effros–Sinclair representation of operator modules
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Hamana's injective envelope of an operator system and of an operator space (46M10)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

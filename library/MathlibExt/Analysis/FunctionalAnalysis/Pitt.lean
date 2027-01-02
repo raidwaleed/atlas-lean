@@ -576,18 +576,6 @@ private lemma tail_tail_eq {𝕜 : Type*} [RCLike 𝕜] (p : ENNReal) [Fact (1 �
       = x - truncCLM (𝕜 := 𝕜) p M' x := by
   rw [trunc_of_tail_eq_zero (𝕜 := 𝕜) p h x, sub_zero]
 
-/-- Good indices are upward closed. -/
-private lemma mono_good_domain {𝕜 : Type*} [RCLike 𝕜] (p : ENNReal) [Fact (1 ≤ p)]
-    (hq : p ≠ ⊤) (φ : lp (fun _ : ℕ => 𝕜) p →L[𝕜] 𝕜) (η : ℝ)
-    {M M' : ℕ} (h : M ≤ M')
-    (hM : ∀ x : lp (fun _ : ℕ => 𝕜) p, ‖x‖ ≤ 1 → ‖φ (x - truncCLM (𝕜 := 𝕜) p M x)‖ ≤ η)
-    (x : lp (fun _ : ℕ => 𝕜) p) (hx : ‖x‖ ≤ 1) :
-    ‖φ (x - truncCLM (𝕜 := 𝕜) p M' x)‖ ≤ η := by
-  have hle : ‖x - truncCLM (𝕜 := 𝕜) p M' x‖ ≤ 1 :=
-    le_trans (norm_tail_le (𝕜 := 𝕜) p hq _ _) hx
-  have h2 := hM _ hle
-  rwa [tail_tail_eq (𝕜 := 𝕜) p h x] at h2
-
 /-- Failure of eventual goodness gives bad vectors everywhere. -/
 private lemma bad_all_domain {𝕜 : Type*} [RCLike 𝕜] (p : ENNReal) [Fact (1 ≤ p)]
     (hq : p ≠ ⊤) (φ : lp (fun _ : ℕ => 𝕜) p →L[𝕜] 𝕜) (η : ℝ)
@@ -785,63 +773,6 @@ private lemma head_on_tail {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
         Finset.sum_le_sum (fun i hi => hM i hi x hx)
     _ ≤ η := sum_range_const_div_succ_le hη.le c
 
-/-- Values of a continuous linear map along a convergent sequence are eventually close to the
-limit value from below in norm. -/
-private lemma eventually_norm_sub_lt {𝕜 : Type*} [RCLike 𝕜]
-    {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
-    [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
-    (f : E →L[𝕜] F) (u : ℕ → E) (y₀ : E)
-    (hlim : Filter.Tendsto u Filter.atTop (nhds y₀))
-    {gap : ℝ} (hgap : 0 < gap) :
-    ∀ᶠ m' in Filter.atTop, ‖f y₀‖ - gap < ‖f (u m')‖ := by
-  have h : Filter.Tendsto (fun m' => f (u m')) Filter.atTop (nhds (f y₀)) :=
-    (f.cont.tendsto _).comp hlim
-  have hev : ∀ᶠ m' in Filter.atTop, dist (f (u m')) (f y₀) < gap :=
-    (Metric.tendsto_nhds.mp h _ hgap)
-  filter_upwards [hev] with m' hm'
-  rw [dist_eq_norm] at hm'
-  have htri : ‖f y₀‖ ≤ ‖f y₀ - f (u m')‖ + ‖f (u m')‖ := by
-    have hle := norm_add_le (f y₀ - f (u m')) (f (u m'))
-    rwa [sub_add_cancel] at hle
-  rw [norm_sub_rev] at htri
-  linarith [hm', htri]
-
-/-- Values of a continuous linear map along a convergent sequence are eventually close to the
-limit value from above in norm. -/
-private lemma eventually_norm_le_add {𝕜 : Type*} [RCLike 𝕜]
-    {E F : Type*} [SeminormedAddCommGroup E] [NormedSpace 𝕜 E]
-    [SeminormedAddCommGroup F] [NormedSpace 𝕜 F]
-    (f : E →L[𝕜] F) (u : ℕ → E) (y₀ : E)
-    (hlim : Filter.Tendsto u Filter.atTop (nhds y₀))
-    {gap : ℝ} (hgap : 0 < gap) :
-    ∀ᶠ m' in Filter.atTop, ‖f (u m')‖ ≤ ‖f y₀‖ + gap := by
-  have h : Filter.Tendsto (fun m' => f (u m')) Filter.atTop (nhds (f y₀)) :=
-    (f.cont.tendsto _).comp hlim
-  have hev : ∀ᶠ m' in Filter.atTop, dist (f (u m')) (f y₀) < gap :=
-    (Metric.tendsto_nhds.mp h _ hgap)
-  filter_upwards [hev] with m' hm'
-  rw [dist_eq_norm] at hm'
-  have htri : ‖f (u m')‖ ≤ ‖f (u m') - f y₀‖ + ‖f y₀‖ := by
-    have hle := norm_add_le (f (u m') - f y₀) (f y₀)
-    rwa [sub_add_cancel] at hle
-  linarith [hm', htri]
-
-/-- Tails at a fixed vector are eventually uniformly small. -/
-private lemma eventually_tail_small {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
-    (hq : q ≠ ⊤) (y : lp (fun _ : ℕ => 𝕜) q) {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ n in Filter.atTop, ‖y - truncCLM (𝕜 := 𝕜) q n y‖ ≤ η := by
-  have h := trunc_tendsto (𝕜 := 𝕜) q hq y
-  have h2 : Filter.Tendsto (fun n => y - truncCLM (𝕜 := 𝕜) q n y)
-      Filter.atTop (nhds 0) := by
-    have h3 : Filter.Tendsto (fun n => y - truncCLM (𝕜 := 𝕜) q n y)
-        Filter.atTop (nhds (y - y)) :=
-      tendsto_const_nhds.sub h
-    simpa using h3
-  have h4 : Filter.Tendsto (fun n => ‖y - truncCLM (𝕜 := 𝕜) q n y‖)
-      Filter.atTop (nhds 0) := by
-    simpa using h2.norm
-  exact (h4.eventually (Iio_mem_nhds hη)).mono fun n hn => hn.le
-
 /-- The difference of two head truncations is the interval restriction. -/
 private lemma trunc_sub_eq_ival {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
     {a b : ℕ} (hab : a ≤ b) (y : lp (fun _ : ℕ => 𝕜) q) :
@@ -865,21 +796,9 @@ private lemma restrict_le_trunc {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact
     (h : S ⊆ Finset.range n) :
     ‖∑ i ∈ S, lp.single q i (((f : ∀ _ : ℕ, 𝕜)) i)‖
       ≤ ‖truncCLM (𝕜 := 𝕜) q n f‖ := by
-  have hcoord : ∀ i ∈ S,
-      ((((truncCLM (𝕜 := 𝕜) q n f : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)
-        = ((f : ∀ _ : ℕ, 𝕜) i) := by
-    intro i hi
-    rw [truncCLM_coord]
-    have hin : i < n := Finset.mem_range.mp (h hi)
-    simp only [hin, ite_true]
-  have heq : (∑ i ∈ S, lp.single (E := fun _ : ℕ => 𝕜) q i (((f : ∀ _ : ℕ, 𝕜)) i))
-      = ∑ i ∈ S, lp.single (E := fun _ : ℕ => 𝕜) q i
-        ((((truncCLM (𝕜 := 𝕜) q n f : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [hcoord i hi]
-  rw [heq]
-  exact norm_restrict_le (𝕜 := 𝕜) q hq S _
+  refine le_of_eq_of_le ?_ (norm_restrict_le q hq S (truncCLM q n f))
+  refine congrArg (‖·‖) (Finset.sum_congr rfl fun i hi => ?_)
+  rw [truncCLM_coord, ite_eq_left (Finset.mem_range.mp (h hi))]
 
 /-- A restriction above a cutoff is bounded by the tail. -/
 private lemma restrict_le_tail {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
@@ -887,95 +806,10 @@ private lemma restrict_le_tail {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact 
     (h : Disjoint S (Finset.range n)) :
     ‖∑ i ∈ S, lp.single q i (((f : ∀ _ : ℕ, 𝕜)) i)‖
       ≤ ‖f - truncCLM (𝕜 := 𝕜) q n f‖ := by
-  have hcoord : ∀ i ∈ S,
-      ((((f - truncCLM (𝕜 := 𝕜) q n f : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)
-        = ((f : ∀ _ : ℕ, 𝕜) i) := by
-    intro i hi
-    have hin : i ∉ Finset.range n := Finset.disjoint_left.mp h hi
-    have hlt : ¬ i < n := fun hh => hin (Finset.mem_range.mpr hh)
-    rw [lp.coeFn_sub, Pi.sub_apply, truncCLM_coord]
-    simp only [hlt, ite_false, sub_zero]
-  have heq : (∑ i ∈ S, lp.single (E := fun _ : ℕ => 𝕜) q i (((f : ∀ _ : ℕ, 𝕜)) i))
-      = ∑ i ∈ S, lp.single (E := fun _ : ℕ => 𝕜) q i
-        ((((f - truncCLM (𝕜 := 𝕜) q n f : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    rw [hcoord i hi]
-  rw [heq]
-  exact norm_restrict_le (𝕜 := 𝕜) q hq S _
-
-/-- Restriction commutes with finite sums of vectors. -/
-private lemma restrict_sum {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 ≤ q)]
-    {ι : Type*} (W : Finset ℕ) (S : Finset ι) (g : ι → lp (fun _ : ℕ => 𝕜) q) :
-    (∑ i ∈ W, lp.single q i
-        ((((∑ k ∈ S, g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i))
-      = ∑ k ∈ S, ∑ i ∈ W,
-        lp.single q i ((((g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i) := by
-  have hpt : ∀ i ∈ W, lp.single (E := fun _ : ℕ => 𝕜) q i
-        ((((∑ k ∈ S, g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)
-      = ∑ k ∈ S, lp.single (E := fun _ : ℕ => 𝕜) q i
-        ((((g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i) := by
-    intro i _
-    have h1 : ((((∑ k ∈ S, g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)
-        = ∑ k ∈ S, ((((g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i) :=
-      sum_coords (𝕜 := 𝕜) q S g i
-    have e : ∀ a : 𝕜, lp.single (E := fun _ : ℕ => 𝕜) q i a
-        = (lp.singleContinuousLinearMap 𝕜 (fun _ : ℕ => 𝕜) q i) a :=
-      fun a => (lp.singleContinuousLinearMap_apply (E := fun _ : ℕ => 𝕜) i a).symm
-    rw [h1, e, map_sum]
-    apply Finset.sum_congr rfl
-    intro k _
-    exact lp.singleContinuousLinearMap_apply (E := fun _ : ℕ => 𝕜) i _
-  trans ∑ i ∈ W, ∑ k ∈ S, lp.single (E := fun _ : ℕ => 𝕜) q i
-      ((((g k : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)
-  · exact Finset.sum_congr rfl hpt
-  · exact Finset.sum_comm
-
-/-- A restriction splits over a subset and its complement. -/
-private lemma restrict_split_subset {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal)
-    (W' W : Finset ℕ) (h : W' ⊆ W) (y : ∀ _ : ℕ, 𝕜) :
-    (∑ i ∈ W, lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
-      = (∑ i ∈ W', lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
-        + (∑ i ∈ W \ W', lp.single (E := fun _ : ℕ => 𝕜) q i (y i)) := by
-  have hU : W' ∪ W \ W' = W := by
-    ext i
-    simp only [Finset.mem_union, Finset.mem_sdiff]
-    constructor
-    · rintro (h1 | ⟨h1, -⟩)
-      · exact h h1
-      · exact h1
-    · intro h1
-      by_cases hi : i ∈ W'
-      · exact Or.inl hi
-      · exact Or.inr ⟨h1, hi⟩
-  have hD : Disjoint W' (W \ W') := by
-    rw [Finset.disjoint_left]
-    intro i hi1 hi2
-    exact (Finset.mem_sdiff.mp hi2).2 hi1
-  conv_lhs => rw [← hU, Finset.sum_union hD]
-
-/-- A restriction splits over the intersection with a set and the remainder. -/
-private lemma restrict_inter_sdiff {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal)
-    (E B : Finset ℕ) (y : ∀ _ : ℕ, 𝕜) :
-    (∑ i ∈ E, lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
-      = (∑ i ∈ E ∩ B, lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
-        + (∑ i ∈ E \ B, lp.single (E := fun _ : ℕ => 𝕜) q i (y i)) := by
-  have hU : E ∩ B ∪ E \ B = E := by
-    ext i
-    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
-    constructor
-    · rintro (⟨h1, -⟩ | ⟨h1, -⟩)
-      · exact h1
-      · exact h1
-    · intro h1
-      by_cases hi : i ∈ B
-      · exact Or.inl ⟨h1, hi⟩
-      · exact Or.inr ⟨h1, hi⟩
-  have hD : Disjoint (E ∩ B) (E \ B) := by
-    rw [Finset.disjoint_left]
-    intro i hi1 hi2
-    exact (Finset.mem_sdiff.mp hi2).2 (Finset.mem_inter.mp hi1).2
-  conv_lhs => rw [← hU, Finset.sum_union hD]
+  refine le_of_eq_of_le ?_ (norm_restrict_le q hq S (f - truncCLM q n f))
+  refine congrArg (‖·‖) (Finset.sum_congr rfl fun i hi => ?_)
+  have hlt : ¬ i < n := fun h' => Finset.disjoint_left.mp h hi (Finset.mem_range.mpr h')
+  rw [lp.coeFn_sub, Pi.sub_apply, truncCLM_coord, ite_eq_right hlt, sub_zero]
 
 /-- Gliding-hump contradiction: bad tail witnesses at every scale are impossible. -/
 private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
@@ -1041,35 +875,26 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
         have hB := ha x hx1le
         linarith [hxbig, htri, hB]
       have hlim := ival_tendsto_tail (𝕜 := 𝕜) p hp_top M x
-      have hevQ := eventually_norm_sub_lt
-        ((ContinuousLinearMap.id 𝕜 (lp (fun _ : ℕ => 𝕜) q)
-          - truncCLM (𝕜 := 𝕜) q a).comp T)
-        (fun m' => ∑ i ∈ Finset.Ico M m',
-          lp.single (E := fun _ : ℕ => 𝕜) p i (((x : ∀ _ : ℕ, 𝕜)) i))
-        (x - truncCLM (𝕜 := 𝕜) p M x) hlim hε8
-      have hevP := eventually_norm_le_add
-        ((truncCLM (𝕜 := 𝕜) q c).comp T)
-        (fun m' => ∑ i ∈ Finset.Ico M m',
-          lp.single (E := fun _ : ℕ => 𝕜) p i (((x : ∀ _ : ℕ, 𝕜)) i))
-        (x - truncCLM (𝕜 := 𝕜) p M x) hlim hη2
+      have hTlim := (T.cont.tendsto _).comp hlim
+      have hQlim := hTlim.sub (((truncCLM (𝕜 := 𝕜) q a).cont.tendsto _).comp hTlim)
+      have hPlim := ((truncCLM (𝕜 := 𝕜) q c).cont.tendsto _).comp hTlim
+      have hevQ := tendsto_const_nhds.eventually_lt hQlim.norm
+        (lt_trans (show ε / 4 < 3 * ε / 8 by linarith only [hε]) hQa0big)
+      have hevP := hPlim.norm.eventually_lt tendsto_const_nhds
+        ((hM x hx1le).trans_lt (half_lt_self hη))
       obtain ⟨m', hQm', hPm', hMm'⟩ :=
         (hevQ.and (hevP.and (Filter.eventually_ge_atTop M))).exists
-      simp only [ContinuousLinearMap.comp_apply, sub_apply,
-        ContinuousLinearMap.id_apply] at hQm'
-      simp only [ContinuousLinearMap.comp_apply] at hPm'
       set blk : lp (fun _ : ℕ => 𝕜) p :=
         ∑ i ∈ Finset.Ico M m', lp.single (E := fun _ : ℕ => 𝕜) p i
           (((x : ∀ _ : ℕ, 𝕜)) i) with hblk
       have hblk_norm : ‖blk‖ ≤ 1 :=
         le_trans (norm_restrict_le (𝕜 := 𝕜) p hp_top _ _) hx1le
-      have hQbig : ε / 4 < ‖T blk - truncCLM (𝕜 := 𝕜) q a (T blk)‖ := by
-        linarith [hQm', hQa0big]
-      have hhead : ‖truncCLM (𝕜 := 𝕜) q c (T blk)‖ ≤ η := by
-        have h0 := hM x hx1le
-        linarith [hPm', h0]
-      have hc'ev := eventually_tail_small (𝕜 := 𝕜) q hq_ne (T blk) hη
+      have hQbig : ε / 4 < ‖T blk - truncCLM (𝕜 := 𝕜) q a (T blk)‖ := hQm'
+      have hhead : ‖truncCLM (𝕜 := 𝕜) q c (T blk)‖ ≤ η := hPm'.le
+      have hc'ev := Metric.tendsto_nhds.mp (trunc_tendsto q hq_ne (T blk)) η hη
       obtain ⟨c', hc'small, hc'ge⟩ :=
         (hc'ev.and (Filter.eventually_ge_atTop a)).exists
+      rw [dist_eq_norm_sub'] at hc'small
       have hR : (∑ i ∈ Finset.Ico a c',
           lp.single (E := fun _ : ℕ => 𝕜) q i (((T blk : ∀ _ : ℕ, 𝕜)) i))
           = (T blk - truncCLM (𝕜 := 𝕜) q a (T blk))
@@ -1133,7 +958,7 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
         by_cases hJJ : k = J
         · subst hJJ
           simp only [Function.update_self]
-          exact ⟨hW1new, hW2new, le_rfl, hhead, hc'small, hlarge⟩
+          exact ⟨hW1new, hW2new, le_rfl, hhead, hc'small.le, hlarge⟩
         · have hkJ : k < J := by omega
           rw [Function.update_of_ne hJJ _ _, Function.update_of_ne hJJ _ _,
             Function.update_of_ne hJJ _ _, Function.update_of_ne hJJ _ _]
@@ -1207,20 +1032,13 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
     rw [hvdef, map_sum]
   have hRW : (∑ i ∈ W, lp.single (E := fun _ : ℕ => 𝕜) q i
       ((((T v : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)) = Z + Err := by
-    rw [hTv, restrict_sum (𝕜 := 𝕜) q W (Finset.range K) (fun k => T (u k))]
-    have hsplit : ∀ k ∈ Finset.range K,
-        (∑ i ∈ W, lp.single (E := fun _ : ℕ => 𝕜) q i
-          (((T (u k) : ∀ _ : ℕ, 𝕜)) i))
-        = (∑ i ∈ w k, lp.single (E := fun _ : ℕ => 𝕜) q i
-            (((T (u k) : ∀ _ : ℕ, 𝕜)) i))
-          + (∑ i ∈ W \ w k, lp.single (E := fun _ : ℕ => 𝕜) q i
-            (((T (u k) : ∀ _ : ℕ, 𝕜)) i)) := by
-      intro k hk
-      have hsub : w k ⊆ W := by
-        rw [hWdef]
-        exact Finset.subset_biUnion_of_mem w hk
-      exact restrict_split_subset (𝕜 := 𝕜) q (w k) W hsub _
-    rw [Finset.sum_congr rfl hsplit, Finset.sum_add_distrib, hZdef, hEdef]
+    rw [hTv, hZdef, hEdef, ← Finset.sum_add_distrib]
+    simp only [sum_coords, ← lp.singleAddMonoidHom_apply, map_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hsub : w k ⊆ W := Finset.subset_biUnion_of_mem w hk
+    rw [add_comm, Finset.sum_sdiff hsub]
   have hsuppZ : ∀ k ∈ Finset.range K, ∀ i,
       ((((∑ i ∈ w k, lp.single (E := fun _ : ℕ => 𝕜) q i
         (((T (u k) : ∀ _ : ℕ, 𝕜)) i) : lp (fun _ : ℕ => 𝕜) q) : ∀ _ : ℕ, 𝕜)) i)
@@ -1255,9 +1073,7 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
       ‖∑ i ∈ W \ w j, lp.single (E := fun _ : ℕ => 𝕜) q i
         (((T (u j) : ∀ _ : ℕ, 𝕜)) i)‖ ≤ 2 * η := by
     intro j hj
-    have hsplit := restrict_inter_sdiff (𝕜 := 𝕜) q (W \ w j)
-      (Finset.range (lo j)) ⇑(T (u j))
-    rw [hsplit]
+    rw [← Finset.sum_inter_add_sum_sdiff (W \ w j) (Finset.range (lo j))]
     have hA : ‖∑ i ∈ (W \ w j) ∩ Finset.range (lo j),
         lp.single (E := fun _ : ℕ => 𝕜) q i
           (((T (u j) : ∀ _ : ℕ, 𝕜)) i)‖ ≤ η :=
@@ -1292,20 +1108,8 @@ private lemma gliding_hump {𝕜 : Type*} [RCLike 𝕜] (p q : ENNReal)
         (restrict_le_tail (𝕜 := 𝕜) q hq_ne ((W \ w j) \ Finset.range (lo j))
           (cc j) (T (u j)) hdisjB)
         (htail j hj)
-    calc ‖(∑ i ∈ (W \ w j) ∩ Finset.range (lo j),
-            lp.single (E := fun _ : ℕ => 𝕜) q i
-              (((T (u j) : ∀ _ : ℕ, 𝕜)) i))
-          + (∑ i ∈ (W \ w j) \ Finset.range (lo j),
-            lp.single (E := fun _ : ℕ => 𝕜) q i
-              (((T (u j) : ∀ _ : ℕ, 𝕜)) i))‖
-        ≤ ‖∑ i ∈ (W \ w j) ∩ Finset.range (lo j),
-              lp.single (E := fun _ : ℕ => 𝕜) q i
-                (((T (u j) : ∀ _ : ℕ, 𝕜)) i)‖
-            + ‖∑ i ∈ (W \ w j) \ Finset.range (lo j),
-              lp.single (E := fun _ : ℕ => 𝕜) q i
-                (((T (u j) : ∀ _ : ℕ, 𝕜)) i)‖ := norm_add_le _ _
-      _ ≤ η + η := add_le_add hA hB
-      _ = 2 * η := by ring
+    rw [two_mul]
+    exact (norm_add_le _ _).trans (add_le_add hA hB)
   have hErr : ‖Err‖ ≤ 2 * (K : ℝ) * η := by
     rw [hEdef]
     calc ‖∑ k ∈ Finset.range K, ∑ i ∈ W \ w k,

@@ -1,6 +1,6 @@
 # Linearization of a payoff-monotonic dynamics at a regular evolutionarily stable strategy
 
-Let $A$ be a real $n \times n$ payoff matrix, let $\dot x_i = x_i g_i(x)$ be a [payoff-monotonic dynamics](payoff-monotonic-dynamics.md) for $A$ with vector field $X(x) = (x_i g_i(x))_i$, and let $R$ be the [replicator field](../stability-of-boundary-evolutionarily-stable-stra/replicator-field.md) of $A$. Let $p$ be a [regular evolutionarily stable strategy](../stability-of-boundary-evolutionarily-stable-stra/is-regular-ess.md) of $A$ with support $S = \{i : p_i > 0\}$. Write $H_0 = \{z \in \mathbb R^n : \sum_i z_i = 0\}$ and $T_S = \{z \in H_0 : z_i = 0 \text{ for } i \notin S\}$; the derivatives $DX(p)$ and $DR(p)$ are taken along $H_0$.
+Let $A$ be a real $n \times n$ payoff matrix, let $\dot x_i = x_i g_i(x)$ be a [payoff-monotonic dynamics](comparison-and-ties-in-payoff-monotonic-coordinate-dynamics.md) for $A$ with vector field $X(x) = (x_i g_i(x))_i$, and let $R$ be the [replicator field](../stability-of-boundary-evolutionarily-stable-stra/replicator-field.md) of $A$. Let $p$ be a [regular evolutionarily stable strategy](../stability-of-boundary-evolutionarily-stable-stra/is-regular-ess.md) of $A$ with support $S = \{i : p_i > 0\}$. Write $H_0 = \{z \in \mathbb R^n : \sum_i z_i = 0\}$ and $T_S = \{z \in H_0 : z_i = 0 \text{ for } i \notin S\}$; the derivatives $DX(p)$ and $DR(p)$ are taken along $H_0$.
 
 1. $g_i(p) = 0$ for $i \in S$ and $g_i(p) < 0$ for $i \notin S$. In particular $X(p) = 0$.
 2. $DX(p)$ maps $H_0$ into $H_0$ and $T_S$ into $T_S$, and there is a real number $c \ge 0$ with
@@ -16,7 +16,7 @@ The factor $c$ concerns the directions of the face of $p$ only: for $i \notin S$
 
 ## Depends on
 
-- [Payoff-monotonic dynamics of a matrix game](payoff-monotonic-dynamics.md)
+- [Comparison and ties in payoff-monotonic coordinate dynamics](comparison-and-ties-in-payoff-monotonic-coordinate-dynamics.md)
 - [Is Regular ESS](../stability-of-boundary-evolutionarily-stable-stra/is-regular-ess.md)
 - [Replicator Field](../stability-of-boundary-evolutionarily-stable-stra/replicator-field.md)
 - [Replicator Jacobian](../stability-of-boundary-evolutionarily-stable-stra/replicator-jacobian.md)

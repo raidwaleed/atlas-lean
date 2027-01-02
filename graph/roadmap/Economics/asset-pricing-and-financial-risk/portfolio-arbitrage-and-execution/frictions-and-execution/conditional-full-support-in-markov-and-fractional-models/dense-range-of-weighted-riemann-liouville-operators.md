@@ -8,16 +8,6 @@ the operator $(L f)(t) = I^\gamma_{0+}\bigl(s^\beta f(s)\bigr)(t)$, $t \in [v, T
 
 The two choices of $(\gamma, \beta)$ give the operators $L_1$ and $L_2$ of the source.
 
-## Depends on
-
-- [The beta integral in terms of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-beta-relation.md)
-
-## Proof depends on
-
-- [The beta integral in terms of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-beta-relation.md)
-- [Weierstrass approximation theorem on the unit interval](../../../../../Biology/population-genetics/diffusion-theory/construction-and-markov-properties-of-wright-fisher/wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
-- [Dominated convergence theorem](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md)
-
 ## Proof
 
 Let $h(s) = s^\beta f(s)$ on $[v, T]$ and $h = 0$ on $[0, v)$. Since $f(v) = 0$ and $s^\beta$ is continuous on $[v, T]$, $h$ is continuous and bounded on $[0, T]$, with $\|h\|_\infty \le c_\beta \|f\|_\infty$, $c_\beta = \max(v^\beta, T^\beta)$.

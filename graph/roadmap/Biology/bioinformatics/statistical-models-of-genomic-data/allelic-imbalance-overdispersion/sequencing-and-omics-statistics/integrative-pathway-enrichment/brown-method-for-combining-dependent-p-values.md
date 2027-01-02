@@ -18,7 +18,7 @@ With independent sources $c = 1$ and $f = 2k$, recovering Fisher's test; positiv
 
 The source's claims beyond the statement above. The covariances are estimated from the empirical covariation of the p-values across all genes, and positive dependence produces a more dispersed null distribution with the same mean $2k$, so in the upper tail (large $X$, i.e. small Fisher p-values) the same $X$ receives a larger, more conservative p-value: M. Paczkowska, J. Barenboim, N. Sintupisut, et al., "Integrative pathway enrichment analysis of multivariate omics data", Nature Communications 11 (2020), Methods ("ActivePathways"), and M. B. Brown, "A method for combining non-independent, one-sided tests of significance", Biometrics 31 (1975) 987–992 (not read; unverified).
 
-## Expansion
+## Proof sketch
 
 If $p \sim \mathrm{Uniform}(0,1)$ then $-2\log p \sim \chi^2_2$, with mean $2$ and variance $4$, which gives $\mathbb E X$ and the diagonal part of $\operatorname{Var} X$. A $c\chi^2_f$ variable has mean $cf$ and variance $2c^2 f$; equating these with $\mathbb E X$ and $\operatorname{Var} X$ gives $c$ and $f$. Without the correction, correlated omics signals (for example mRNA abundance and copy number of the same gene) would be counted as independent confirmations and the combined p-values would be anti-conservative. In the integrative pathway method, genes are ranked by $p_{\mathrm{Brown}}$ and filtered at a lenient threshold (unadjusted $p < 0.1$) before enrichment testing.
 

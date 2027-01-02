@@ -16,7 +16,6 @@ import all CSLibExt.Complexity.NPComplete.PathwidthMemNP
 
 namespace CSLibExtTest.Complexity.NPComplete.PathwidthMemNP
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.Pathwidth
 open MetaMathlibExt.Complexity.NPComplete.PathwidthChordalGraphs (PathwidthChordalGraphsInstance)
 
@@ -25,11 +24,10 @@ private def path : PathwidthChordalGraphsInstance := (3, [(0, 1), (1, 2)], 1)
 
 private def rows : List Row := [(0, 0, 0, 1), (1, 1, 1, 2), (2, 0, 2, 2)]
 
-example : verify (bitEncode path, bitEncode rows) = true := by decide
+example : check path rows = true := by decide
 
 -- No row is needed for an isolated vertex, even with a large binary vertex count.
-example : verify (bitEncode ((2 ^ 24, [], 1) : PathwidthChordalGraphsInstance), []) = true := by
-  decide
+example : check (2 ^ 24, [], 1) [] = true := by decide
 
 -- Reject a slot collision, a missing endpoint, a gap across an edge and inconsistent intervals.
 example : check path [(0, 0, 0, 1), (1, 0, 1, 2), (2, 1, 2, 2)] = false := by decide
@@ -42,14 +40,16 @@ private def triangle (k : ℕ) : PathwidthChordalGraphsInstance := (3, [(0, 1), 
 
 private def cliqueRows : List Row := [(0, 0, 0, 0), (1, 1, 0, 0), (2, 2, 0, 0)]
 
-example : verify (bitEncode (triangle 2), bitEncode cliqueRows) = true := by decide
-example : verify (bitEncode (triangle 1), bitEncode cliqueRows) = false := by decide
+example : check (triangle 2) cliqueRows = true := by decide
+example : check (triangle 1) cliqueRows = false := by decide
 
 -- A reversed duplicate is malformed even though the intervals cover both orientations.
-example : verify (bitEncode ((3, [(0, 1), (1, 0)], 1) : PathwidthChordalGraphsInstance),
-    bitEncode rows) = false := by decide
-example : verify (bitEncode ((1, [], 0) : PathwidthChordalGraphsInstance), []) = false := by decide
-example : verify ([], []) = false := by decide
-example : verify (bitEncode path, [true]) = false := by decide
+example : check (3, [(0, 1), (1, 0)], 1) rows = false := by decide
+example : check (1, [], 0) [] = false := by decide
+
+example : pathwidthDec ∈ Cslib.Complexity.NP := pathwidth_mem_NP
+
+-- The empty string encodes no instance.
+example : pathwidthDec [] = false := rfl
 
 end CSLibExtTest.Complexity.NPComplete.PathwidthMemNP

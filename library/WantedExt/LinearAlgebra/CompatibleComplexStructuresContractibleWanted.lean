@@ -77,7 +77,7 @@ Source: as stated on the repository page
 `symplectic-and-contact-geometry/symplectic-and-contact-topology/`
 `linear-and-local-symplectic-geometry/contractibility-of-compatible-almost-complex-structures.md`,
 which credits [D. McDuff and D. Salamon, *Introduction to Symplectic Topology* (§2.2 and
-§2.5)][mcduff2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
+§2.5)][mcduffSalamon2017introduction] (not read; unverified) and [A. Cannas da Silva, *Lectures on
 Symplectic Geometry* (Proposition 12.3 and §12.3)][cannasDaSilva2001lectures] (not read;
 unverified). -/
 public theorem_wanted contractibleSpace_compatibleSet_and_polar_retraction {V : Type*}

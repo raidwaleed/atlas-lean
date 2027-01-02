@@ -25,4 +25,4 @@ The boundary derivatives are taken in the second argument, from inside the inter
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf), World Scientific, 2001, §10.3, (10.20)–(10.23), p. 256; (10.26), p. 258, and its representation and direct verification, p. 259.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, chapter 10, World Scientific, 2001, §10.3, (10.20)–(10.23), p. 256; (10.26), p. 258, and its representation and direct verification, p. 259.

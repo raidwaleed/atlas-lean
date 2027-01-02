@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.CoprimeAction.Internal.InvolutionCentralizer
 public import MathlibExt.GroupTheory.GlaubermanZStar
+import MathlibExt.GroupTheory.CoprimeAction.FaithfulSoluble
 
 /-!
 # Coprime automorphisms fixing an involution centralizer
@@ -188,7 +189,7 @@ private theorem involution_products_nontrivial (ih : SmallerInvolutionActions (N
     (fun h => hr (h.trans Y.card_subgroup_dvd_card)) hu2 hfixY
   have hfixJ : ∀ x ∈ J, α x = x := fun x hx => (hM x).mp (hJM hx)
   have hΔY (g : G) : g⁻¹ * α g ∈ Y := by
-    have h := mem_centralizer_iff.mp (displacement_mem_centralizer_of_fixes J α hfixJ g) z hzJ
+    have h := mem_centralizer_iff.mp (inv_mul_mem_centralizer_of_fixes J α hfixJ g) z hzJ
     exact mem_centralizer_singleton_iff.mpr h.symm
   let q := QuotientGroup.mk' NY
   have hqβ (k : ℕ) (y : Y) : q ((β ^ k) y) = q y := by

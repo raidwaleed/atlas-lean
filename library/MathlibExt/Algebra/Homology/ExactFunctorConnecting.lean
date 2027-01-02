@@ -22,12 +22,14 @@ public section
 
 namespace HomologicalComplex
 
-variable {C D ι : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
-  {c : ComplexShape ι} (F : C ⥤ D) [F.Additive]
-  [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+variable {C D ι : Type*} [Category* C] [Category* D] [HasZeroMorphisms C] [HasZeroMorphisms D]
+  [CategoryWithHomology C] [CategoryWithHomology D]
+  {c : ComplexShape ι} (F : C ⥤ D) [F.PreservesZeroMorphisms] [F.PreservesHomology]
 
-/-- The canonical exact-functor homology comparison carries the class of
-an actual cycle to the image of its original cycle class. -/
+/-- For a functor that preserves zero morphisms and homology, between categories with
+homology, the canonical homology comparison carries the class of an actual cycle to the image
+of its original cycle class. The exact additive functor between abelian categories is the
+special case. -/
 theorem mapCycleClass_homologyIso (K : HomologicalComplex C c) {A : C} (i j : ι)
     (hij : c.next i = j) (a : A ⟶ K.X i) (ha : a ≫ K.d i j = 0) :
     let KF := (F.mapHomologicalComplex c).obj K
@@ -49,6 +51,10 @@ theorem mapCycleClass_homologyIso (K : HomologicalComplex C c) {A : C} (i j : ι
   have hComponent : h.hom = ((mapHomologyFunctorIso i F).app K).hom := by rfl
   have hE : e.hom ≫ F.map (K.iCycles i) = KF.iCycles i :=
     (K.sc i).mapCyclesIso_hom_iCycles F
+  have : Mono (F.map (K.iCycles i)) := by
+    have hEinv : F.map (K.iCycles i) = e.inv ≫ KF.iCycles i := by rw [← hE, Iso.inv_hom_id_assoc]
+    rw [hEinv]
+    infer_instance
   have hZ : zF ≫ e.hom = F.map z := by
     apply (cancel_mono (F.map (K.iCycles i))).mp
     have hL : (zF ≫ e.hom) ≫ F.map (K.iCycles i) = F.map a :=
@@ -74,10 +80,12 @@ namespace CategoryTheory.ShortComplex.ShortExact
 variable {C D ι : Type*} [Category* C] [Category* D] [Abelian C] [Abelian D]
   {c : ComplexShape ι} {S : ShortComplex (HomologicalComplex C c)}
 
-/-- An exact additive functor preserves the ORIGINAL connecting morphism
-through its canonical homology comparisons. The proof uses the actual
-quotient/cycle pullback, original kernel lift and the stock boundary calculation. -/
-theorem delta_mapFunctor (hS : S.ShortExact) (F : C ⥤ D) [F.Additive]
+/-- An exact functor between abelian categories preserves the ORIGINAL connecting morphism
+through its canonical homology comparisons. Additivity is not assumed: preservation of zero
+morphisms and of homology follows from exactness, so the exact additive functor is the special
+case. The proof uses the actual quotient/cycle pullback, original kernel lift and the stock
+boundary calculation. -/
+theorem delta_mapFunctor (hS : S.ShortExact) (F : C ⥤ D)
     [PreservesFiniteLimits F] [PreservesFiniteColimits F] (i j : ι) (hij : c.Rel i j) :
     ((HomologicalComplex.mapHomologyFunctorIso i F).app S.X₃).inv ≫
       (hS.map_of_exact (F.mapHomologicalComplex c)).δ i j hij ≫

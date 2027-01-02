@@ -4,6 +4,9 @@ Lumped electrical networks: Tellegen's theorem and the energy balance of RLC net
 modified nodal analysis, Kron reduction and Thevenin–Norton equivalents, transformers, phasors and
 average power, transmission lines, DC motors and switching converters.
 
+Mathematics Subject Classification (MSC2020): 94C05.
+
+- [Impedance synthesis, broadband matching and solvability of electric networks: core results](impedance-synthesis-broadband-core-results.md)
 - [Average power of sinusoidal signals](average-power-of-sinusoidal-signals/README.md)
 - [Buck converter: stored energy and averaging](buck-converter-stored-energy-and-averaging/README.md)
 - [Energy balance of a DC motor](energy-balance-of-a-dc-motor/README.md)
@@ -15,4 +18,5 @@ average power, transmission lines, DC motors and switching converters.
 - [Phasor laws of resistors, inductors and capacitors](phasor-laws-of-resistors-inductors-and-capacitor/README.md)
 - [Telegrapher's equations and line energy](telegrapher-s-equations-and-line-energy/README.md)
 - [Tellegen's theorem and branch power balance](tellegen-s-theorem-and-branch-power-balance/README.md)
+- [Analogue computation and dynamical behaviour of electrical networks](circuits-as-models/README.md)
 - [Transmission-line waves, termination and reflection](transmission-line-waves-termination-and-reflecti/README.md)

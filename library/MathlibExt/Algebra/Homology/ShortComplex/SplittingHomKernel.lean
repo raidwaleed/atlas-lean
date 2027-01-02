@@ -21,6 +21,7 @@ coordinates.
 Let C be preadditive and let S₁ → S₂ → S₃ be a short complex with splitting s.
 Write f : S₁ → S₂, g : S₂ → S₃, r : S₂ → S₁ and σ : S₃ → S₂ for its maps,
 retraction and section. Composition x⋆y means y∘x.
+The uniqueness of difference coefficients needs only that f is a monomorphism.
 
 -/
 
@@ -73,17 +74,16 @@ theorem comp_g_eq_iff_exists_comp_f_sub (x y : P ⟶ S.X₂) :
   rw [← sub_eq_zero, ← Preadditive.sub_comp]
   exact comp_g_eq_zero_iff_exists_comp_f s P (x - y)
 
-include s in
 /-- The difference coefficient of two endpoint lifts is unique.
 
-\(a\star f=x-y=b\star f\Longrightarrow a=b\).
+\(a\star f=x-y=b\star f\Longrightarrow a=b\) whenever f is a monomorphism. No splitting is
+needed; the split case is the special case given by `Splitting.mono_f`.
 
 Source: derived here. -/
-theorem comp_f_sub_lift_unique
+theorem comp_f_sub_lift_unique [Mono S.f]
     (x y : P ⟶ S.X₂) (a b : P ⟶ S.X₁)
-    (ha : a ≫ S.f = x - y) (hb : b ≫ S.f = x - y) : a = b := by
-  letI : Mono S.f := s.mono_f
-  exact (cancel_mono S.f).1 (ha.trans hb.symm)
+    (ha : a ≫ S.f = x - y) (hb : b ≫ S.f = x - y) : a = b :=
+  (cancel_mono S.f).1 (ha.trans hb.symm)
 
 /-- The section gives a canonical representative of every endpoint Hom fiber.
 

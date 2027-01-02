@@ -1,5 +1,8 @@
 # Logic and tree automata
 
+Mathematics Subject Classification (MSC2020): 03D05.
+
+- [Definability of word languages and decidability on trees and pushdown graphs: core results](definability-of-word-languages-core-results.md)
 - [Monadic second-order logic over words](monadic-second-order-logic-over-words.md)
 - [Word models and satisfaction](word-models-and-satisfaction/README.md)
 - [Büchi–Elgot–Trakhtenbrot theorem](../monadic-logic-on-infinite-words/mso-definable-languages-are-regular.md)
@@ -13,7 +16,6 @@
 - [Myhill–Nerode theorem for tree languages](myhill-nerode-theorem-for-tree-languages.md)
 - [The minimal deterministic tree automaton is unique](minimal-deterministic-tree-automaton.md)
 - [Universality of nondeterministic tree automata is EXPTIME-complete](universality-of-tree-automata-is-exptime-complete.md)
-- [Weak monadic second-order logic of $k$ successors](weak-monadic-second-order-logic-of-k-successors.md)
 - [WS$k$S syntax and semantics](wsks-syntax-and-semantics/README.md)
 - [The WS$k$S-definable tree languages are the recognizable ones](wsks-definable-tree-languages-are-the-recognizable-ones.md)
 - [Decidability of WS$k$S](decidability-of-wsks.md)

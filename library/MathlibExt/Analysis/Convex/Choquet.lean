@@ -342,12 +342,8 @@ private theorem cqMajorants_smul (K : Set E) (x : E) (g : C(K, ℝ)) {c : ℝ}
     · intro y
       have h := hbound y
       have h2 := mul_le_mul_of_nonneg_left h hc.le
-      have e : (c • ψ) (↑y : E) + c * d = c * (ψ ↑y + d) := by
-        have r : (c • ψ) (↑y : E) = c • ψ ↑y := rfl
-        rw [r, smul_eq_mul]
-        ring
-      simp only [ContinuousMap.smul_apply, smul_eq_mul]
-      rw [e]
+      simp only [smul_apply, smul_eq_mul]
+      rw [← mul_add]
       exact h2
     · rw [← hcs]
       have r : (c • ψ) (x : E) = c * ψ x := by

@@ -12,4 +12,4 @@ Different approximating sequences can specify the same limit. The quotient ident
 
 ## In Mathlib
 
-- [The eventual absolute-value test for a Cauchy sequence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/CauSeq/Basic.lean#L84 "IsCauSeq") (`Algebra/Order/CauSeq/Basic`)
+- [The eventual absolute-value test for a Cauchy sequence](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/CauSeq/Basic.lean#L89 "IsCauSeq") (`Algebra/Order/CauSeq/Basic`)

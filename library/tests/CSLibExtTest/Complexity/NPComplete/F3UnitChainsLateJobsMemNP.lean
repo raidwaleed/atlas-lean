@@ -26,40 +26,29 @@ example : f3UnitChainsLateJobsDec ∈ Cslib.Complexity.NP := f3UnitChainsLateJob
 
 private abbrev chain (k : ℕ) : F3UnitChainsLateJobsInstance := ([3, 5], [(0, 1)], k)
 
-private abbrev schedule : Certificate := ([0, 3], [1, 4], [2, 5], [5], [0], [1])
+private abbrev schedule : Certificate := ([0, 3], [1, 4], [2, 5])
 
-example : verify (bitEncode (chain 1), bitEncode schedule) = true := by
-  apply (verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)).mpr
-  unfold Pass Rows
-  decide
+example : verify (chain 1, schedule) = true := by decide
 
-example : verify (bitEncode (chain 0), bitEncode schedule) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Pass Rows
-  decide
+example : verify (chain 0, schedule) = false := by decide
 
 -- Starting the second job at time `2` would meet the deadline but violates precedence.
-example : verify (bitEncode (chain 0),
-    bitEncode (([0, 2], [1, 3], [2, 4], [], [0], [1]) : Certificate)) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Pass Rows
-  decide
+example : verify (chain 0, ([0, 2], [1, 3], [2, 4])) = false := by decide
 
 -- A repeated arc is invalid even if the schedule obeys it.
-example : verify (bitEncode (([3, 5], [(0, 1), (0, 1)], 1) : F3UnitChainsLateJobsInstance),
-    bitEncode (([0, 3], [1, 4], [2, 5], [5], [0, 0], [1, 1]) : Certificate)) = false := by
-  rw [← Bool.not_eq_true, verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  unfold Pass Rows
-  decide
+example : verify (([3, 5], [(0, 1), (0, 1)], 1), schedule) = false := by decide
 
 -- Two encodings of the same start time still collide.
-example : uniqueColumn (delimit [false] ++ delimit [false, true]) = false := by
-  have h : bitDecode (α := List ℕ) (delimit [false] ++ delimit [false, true]) = some [2, 2] := rfl
-  rw [← Bool.not_eq_true, uniqueColumn_iff h]
-  decide
+example : (bitDecode (α := List ℕ) (delimit [false] ++ delimit [false, true])).map
+    (fun A => verify (([5, 6], [], 0), (A, [3, 4], [4, 5]))) = some false := by decide
 
-example : verify ([], bitEncode schedule) = false := by
+example : verify (([], [], 0), ([], [], [])) = true := by decide
+
+-- An extra start fails the length check even when the two jobs are scheduled correctly.
+example : verify (chain 1, ([0, 3], [1, 4], [2, 5, 8])) = false := by decide
+
+example : f3UnitChainsLateJobsDec [] = false := by
   have h : bitDecode (α := F3UnitChainsLateJobsInstance) [] = none := rfl
-  simp [verify, h]
+  simp [f3UnitChainsLateJobsDec, h]
 
 end CSLibExtTest.Complexity.NPComplete.F3UnitChainsLateJobsMemNP

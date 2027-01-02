@@ -10,10 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.IndependentSetBoxicityTwoDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.IndependentSetBZeroCPGMemNP
+public import CSLibExt.Complexity.NPComplete.IndependentSetBZeroCPGMemNP
 import CSLibExt.Complexity.NPComplete.IntervalGraphCompletionLineGraphsMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 
 /-!
@@ -47,10 +47,11 @@ open IndependentSetBZeroCPG (Seg Row Bits touch joins joinsRaw row present repre
 -- The point of `ℝ × ℝ` with the given natural coordinates.
 private def corner (p : ℕ × ℕ) : ℝ × ℝ := ((p.1 : ℝ), (p.2 : ℝ))
 
--- The corners of the box are ordered on both axes.
-private def ordered (p : Seg) : Bool := !decide (p.2.1 < p.1.1) && !decide (p.2.2 < p.1.2)
+/-- The corners of the box are ordered on both axes. -/
+public def ordered (p : Seg) : Bool := !decide (p.2.1 < p.1.1) && !decide (p.2.2 < p.1.2)
 
-private theorem ordered_iff (p : Seg) : ordered p = true ↔ p.1.1 ≤ p.2.1 ∧ p.1.2 ≤ p.2.2 := by
+/-- `ordered` compares the corners coordinate by coordinate. -/
+public theorem ordered_iff (p : Seg) : ordered p = true ↔ p.1.1 ≤ p.2.1 ∧ p.1.2 ≤ p.2.2 := by
   simp [ordered]
 
 private theorem touch_iff_le (p q : Seg) : touch p q = true ↔
@@ -77,20 +78,23 @@ private theorem touch_iff_meet {p q : Seg} (hp : ordered p = true) (hq : ordered
 
 /-! ### The check on decoded certificates -/
 
--- The test on two rows, vacuous when they name the same vertex: the boxes meet exactly when the
--- vertices are linked, a slot in `[k, n)` is not shared, and linked vertices do not both have
--- slots below `k`.
-private def pairOk (k : ℕ) (r s : Row) (linked : Bool) : Bool :=
+/-- The test on two rows, vacuous when they name the same vertex: the boxes meet exactly when the
+vertices are linked, a slot in `[k, n)` is not shared, and linked vertices do not both have
+slots below `k`. -/
+@[expose] public def pairOk (k : ℕ) (r s : Row) (linked : Bool) : Bool :=
   decide (r.1.1 = s.1.1) ||
     ((touch r.2 s.2 == linked) && !(!decide (r.1.2 < k) && decide (r.1.2 = s.1.2)) &&
       !(linked && decide (r.1.2 < k) && decide (s.1.2 < k)))
 
-private theorem pairOk_iff {r s : Row} (hne : r.1.1 ≠ s.1.1) (k : ℕ) (b : Bool) :
+/-- `pairOk` on rows of different vertices, condition by condition. -/
+public theorem pairOk_iff {r s : Row} (hne : r.1.1 ≠ s.1.1) (k : ℕ) (b : Bool) :
     pairOk k r s b = true ↔ (touch r.2 s.2 = true ↔ b = true) ∧
       (k ≤ r.1.2 → r.1.2 ≠ s.1.2) ∧ (b = true → r.1.2 < k → s.1.2 < k → False) := by
   cases b <;> cases h : touch r.2 s.2 <;> simp [pairOk, hne, h] <;> omega
 
-private def Valid (i : IndependentSetBoxicityTwoInstance) (rs : List Row) : Prop :=
+/-- What the verifier checks: a simple edge list, `0 < K ≤ n`, a row for each edge endpoint, and
+for each row ordered corners, a slot below `n` and the test `pairOk` against every row. -/
+@[expose] public def Valid (i : IndependentSetBoxicityTwoInstance) (rs : List Row) : Prop :=
   GraphColoring.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧
     (∀ e ∈ i.2.1, Listed rs e.1 ∧ Listed rs e.2) ∧
     ∀ r ∈ rs, ordered r.2 = true ∧ r.1.2 < i.1 ∧
@@ -103,28 +107,31 @@ private def pairRaw (c s : Bits) : Bool :=
   pairOk (decodeNat (afterFrame (afterFrame c))) (row (firstFrame c)) (row s)
     (anyF joinsRaw (delimit (firstFrame c) ++ s) (firstFrame (afterFrame c)))
 
--- On `delimit x ++ w` for the instance `x` and the rows `w`, and a row `r`.
-private def rowRaw (c r : Bits) : Bool :=
+/-- The checks on one row `r` (ordered corners, a slot below `n`, `pairOk` against every row), on
+`delimit x ++ w` for the instance `x` and the rows `w`. -/
+public def rowRaw (c r : Bits) : Bool :=
   ordered (row r).2 && decide ((row r).1.2 < decodeNat (firstFrame (firstFrame c))) &&
     allF pairRaw (delimit r ++ afterFrame (firstFrame c)) (afterFrame c)
 
--- The checks that read only the instance.
-private def instanceOk (x : Bits) : Bool :=
+/-- The checks that read only the instance. -/
+@[expose] public def instanceOk (x : Bits) : Bool :=
   (bitDecode (α := IndependentSetBoxicityTwoInstance) x).isSome &&
     simple (firstFrame x) (firstFrame (afterFrame x)) && !(afterFrame (afterFrame x)).isEmpty &&
     !decide (decodeNat (firstFrame x) < decodeNat (afterFrame (afterFrame x)))
 
--- The checks on the rows `w`.
-private def rowsOk (x w : Bits) : Bool :=
+/-- The checks on the rows `w`. -/
+@[expose] public def rowsOk (x w : Bits) : Bool :=
   (bitDecode (α := List Row) w).isSome && allF represented w (firstFrame (afterFrame x)) &&
     allF rowRaw (delimit x ++ w) w
 
-private def verify (q : Bits × Bits) : Bool := instanceOk q.1 && rowsOk q.1 q.2
+/-- The verifier on an instance and a list of rows. -/
+@[expose] public def verify (q : Bits × Bits) : Bool := instanceOk q.1 && rowsOk q.1 q.2
 
 /-! ### Polynomial running time -/
 
--- The six fields of a row, as maps on its bits.
-private theorem polyFields {R : Bits → Bits} (hR : IsPolyTime R) :
+/-- If `R` runs in polynomial time, so does reading each of the six fields of the row `R b` from
+its bits. -/
+public theorem polyFields {R : Bits → Bits} (hR : IsPolyTime R) :
     IsPolyTime (fun b => firstFrame (firstFrame (R b))) ∧
     IsPolyTime (fun b => afterFrame (firstFrame (R b))) ∧
     IsPolyTime (fun b => firstFrame (firstFrame (afterFrame (R b)))) ∧
@@ -176,7 +183,8 @@ private theorem polyRow : IsPolyTime fun b => rowRaw (firstFrame b) (afterFrame 
   exact combine Bool.and (combine Bool.and (polyOrdered a) (polyNatLt rs ((f.comp f).comp f)))
     (polyAllF polyPair (polyPack a ((f.comp f).comp a)) (f.comp a))
 
-private theorem polyInstanceOk {X : Bits → Bits} (hX : IsPolyTime X) :
+/-- `instanceOk` runs in polynomial time. -/
+public theorem polyInstanceOk {X : Bits → Bits} (hX : IsPolyTime X) :
     IsPolyTime fun s => instanceOk (X s) := by
   have f := polyFirstFrame
   have a := polyAfterFrame
@@ -190,7 +198,8 @@ private theorem polyInstanceOk {X : Bits → Bits} (hX : IsPolyTime X) :
   exact combine Bool.and (combine Bool.and (combine Bool.and (hd _ hX) hs)
     (polyNotB (hk.comp polyIsEmpty))) (polyNotB (polyNatLt hn hk))
 
-private theorem polyRowsOk {X W : Bits → Bits} (hX : IsPolyTime X) (hW : IsPolyTime W) :
+/-- `rowsOk` runs in polynomial time. -/
+public theorem polyRowsOk {X W : Bits → Bits} (hX : IsPolyTime X) (hW : IsPolyTime W) :
     IsPolyTime fun s => rowsOk (X s) (W s) := by
   have f := polyFirstFrame
   have a := polyAfterFrame
@@ -238,7 +247,8 @@ private theorem rowRaw_iff {x w rb : Bits} {n K : ℕ} {E : List (ℕ × ℕ)} {
     allF_decode hw fun sb s hs => pairRaw_eq hx hr hs, Bool.and_eq_true, decide_eq_true_eq,
     List.all_eq_true, and_assoc]
 
-private theorem verify_iff {x w : Bits} {n K : ℕ} {E : List (ℕ × ℕ)} {rs : List Row}
+/-- For an instance and rows that decode, the verifier accepts exactly when the rows are `Valid`. -/
+public theorem verify_iff {x w : Bits} {n K : ℕ} {E : List (ℕ × ℕ)} {rs : List Row}
     (hx : bitDecode x = some (n, E, K)) (hw : bitDecode w = some rs) :
     verify (x, w) = true ↔ Valid (n, E, K) rs := by
   classical
@@ -265,7 +275,8 @@ private theorem verify_iff {x w : Bits} {n K : ℕ} {E : List (ℕ × ℕ)} {rs 
 
 /-! ### Soundness -/
 
-private theorem sound {n K : ℕ} {E : List (ℕ × ℕ)} {rs : List Row} (h : Valid (n, E, K) rs) :
+/-- Valid rows for an instance make it a well-formed yes-instance. -/
+public theorem sound {n K : ℕ} {E : List (ℕ × ℕ)} {rs : List Row} (h : Valid (n, E, K) rs) :
     WellFormed (n, E, K) ∧ IndependentSetBoxicityTwoFeasible (n, E, K) := by
   classical
   obtain ⟨hw, hk, hkn, he, hr⟩ := h

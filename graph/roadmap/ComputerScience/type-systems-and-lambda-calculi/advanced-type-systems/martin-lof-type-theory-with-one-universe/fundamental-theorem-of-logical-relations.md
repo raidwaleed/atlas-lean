@@ -18,11 +18,12 @@ For each derivable judgement below there is a level $\ell\in\{0,1\}$ at which al
 ## Proof depends on
 
 - [Typed weak head reduction in λΠUN](typed-weak-head-reduction-in-lambda-pi-u-n.md): reduction and conversion in the supporting lemmas.
+- [Escape from reducibility in λΠUN](escape-from-reducibility.md)
 - The reducibility and substitution lemmas listed below.
 
 ## Expansion
 
-- Separate reflexivity and escape from reducibility to typing and generic equality (§3.3, Lemmas 3.1–3.2).
+- Separate reflexivity for reducibility (§3.3, Lemma 3.1).
 - State the shape comparison for type reducibility derivations and the resulting irrelevance of the derivation (§3.3, Lemmas 3.3–3.5).
 - Record weakening, conversion, symmetry and transitivity for reducibility (§3.3, Lemmas 3.6–3.9).
 - State the rules for reducible neutrals, weak head expansion and application (§3.3, Lemmas 3.10–3.12).

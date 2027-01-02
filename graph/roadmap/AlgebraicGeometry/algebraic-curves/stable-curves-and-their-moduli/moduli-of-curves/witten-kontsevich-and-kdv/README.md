@@ -31,7 +31,7 @@ For pinned formal power series foundations in Mathlib, see [`PowerSeries`](https
 - [The Witten–Kontsevich theorem](witten-kontsevich-theorem.md)
 - [String equation reduction of KdV to the Painlevé I equation](kdv-string-equation-and-painleve-i-reduction.md)
 - [Witten's $r$-spin conjecture](r-spin/README.md)
-- [Weil–Petersson volumes of bordered hyperbolic surfaces and Mirzakhani's recursion](weil-petersson-volumes-and-mirzakhani-recursion.md)
+- [Mirzakhani’s Weil–Petersson volume polynomials](mirzakhani-volume-polynomials/README.md)
 - [Hirota bilinear equations for KdV $\tau$-functions](hirota-bilinear-equations-for-kdv-tau-function.md)
 - [Explicit genus-$1$ and genus-$2$ descendant formulas from the string, dilaton, and KdV equations](intersection-numbers-in-genus-one-and-two.md)
 - [Finite ELSV inversion for descendant intersections](finite-elsv-inversion-for-descendant-intersections.md)

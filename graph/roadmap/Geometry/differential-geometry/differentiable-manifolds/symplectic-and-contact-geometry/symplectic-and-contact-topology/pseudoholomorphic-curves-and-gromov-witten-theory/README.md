@@ -4,6 +4,9 @@ Global tame and compatible almost complex structures, nonlinear and linearized C
 
 Connects with [From taming to compatibility on closed four-manifolds](../tamed-almost-complex-structure-compatible.md) and relies on [Hofer's lemma](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Hofer.lean#L30 "hofer") in the bubbling-off analysis.
 
+Mathematics Subject Classification (MSC2020): 32Q65.
+
+- [Pseudoholomorphic curves: core results](pseudoholomorphic-curves-core-results.md)
 - [Global tame and compatible almost complex structures on symplectic manifolds](tame-and-compatible-almost-complex-structures-on-manifolds.md)
 - [Nonlinear Cauchy–Riemann operator and $J$-holomorphic curves](nonlinear-cauchy-riemann-operator-and-j-holomorphic-curves.md)
 - [Energy–area identity for $J$-holomorphic curves](energy-identity-for-j-holomorphic-curves.md)

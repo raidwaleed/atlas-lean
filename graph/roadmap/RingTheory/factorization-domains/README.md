@@ -3,6 +3,9 @@
 
 Unique factorization domains and monoids, principal ideal domains, Euclidean and Bézout domains, multiplicities and radicals of elements, contents of polynomials and Gauss's lemma, and criteria for factoriality and irreducibility over integral domains. Divisibility and GCD monoids as such are under algebra; factorization of ideals in Dedekind domains is under Dedekind domains.
 
+Mathematics Subject Classification (MSC2020): 13A05.
+
+- [Divisibility, gcd and unique factorisation in commutative rings: core results](divisibility-gcd-and-unique-core-results.md)
 - [Multiplicativity from prime powers and coprime pairs](multiplicativity-from-prime-powers-and-coprime-p/README.md)
 - [Finite enumeration of divisors in a factorial monoid](finite-enumeration-of-divisors-in-a-factorial-mo/README.md)
 - [Multisets of irreducible associate classes](multisets-of-irreducible-associate-classes/README.md)
@@ -12,6 +15,9 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [A Noetherian integral domain is a unique factorization domain if and only if every height-one prime ideal is principal](noetherian-domain-ufd-iff-height-one-primes-principal.md)
 - [Chains of divisors](chains-of-divisors/README.md)
 - [The Möbius function on a unique factorization monoid](moebius-weight.md)
+- [The group of divisibility of a domain](group-of-divisibility.md)
+- [Schreier domains and pre-Schreier domains](schreier-and-pre-schreier-domains.md)
+- [Krull–Kaplansky–Jaffard–Ohm theorem on groups of divisibility](krull-kaplansky-jaffard-ohm-theorem.md)
 - [In a principal ideal domain every nonzero prime ideal is maximal](pid-nonzero-prime-ideal-maximal.md)
 - [Criteria for unique factorization](criteria-for-unique-factorization/README.md)
 - [Integer-valued polynomial factorization lengths](integer-valued-polynomial-factorization-lengths/README.md)

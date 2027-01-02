@@ -212,7 +212,8 @@ omit [IsFiniteMeasure ν] in
 private theorem slices_finite (hq : 1 ≤ q) (h : MemLp (fun t => eLpNorm (u t) 2 ν) q μ) :
     ∀ᵐ t ∂μ, MemLp (u t) 2 ν := by
   have h₁ := h.mono_exponent hq
-  apply ae_lt_top' h.aemeasurable
+  refine (ae_lt_top' h.aemeasurable ?_).mono fun t ht =>
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ht
   simpa only [eLpNorm_one_eq_lintegral_eNorm h.aestronglyMeasurable, eNorm_eq_self]
     using h₁.eLpNorm_ne_top
 
@@ -252,9 +253,9 @@ private theorem assemble_slices (hΩ : IsBoundedC3Domain Ω) (hq : 1 ≤ q) (hC 
       eLpNorm (fun t => eLpNorm (G m t) 2 σ) q τ ≤ C) :
     IsBochnerSobolev k 2 q Ω T u G := by
   have hb (m : Idx) (hm : ∑ i, m i ≤ k) : MemLp (fun t => eLpNorm (G m t) 2 σ) q τ :=
-    (hd m hm).2.trans_lt (lt_top_iff_ne_top.mpr hC)
+    memLp_iff_eLpNorm_of_isFiniteMeasure.2 ((hd m hm).2.trans_lt (lt_top_iff_ne_top.mpr hC))
   have hu' := slices_finite (u := u) hq (μ := τ) (ν := σ)
-    (hu.trans_lt (lt_top_iff_ne_top.mpr hC))
+    (memLp_iff_eLpNorm_of_isFiniteMeasure.2 (hu.trans_lt (lt_top_iff_ne_top.mpr hC)))
   refine ⟨hw.measurable.aestronglyMeasurable,
     fun m hm => (hd m hm).1.measurable.aestronglyMeasurable, ?_, ?_⟩
   · have H (m : Idx) (hm : ∑ i, m i ≤ k) : ∀ᵐ t ∂τ,
@@ -264,7 +265,8 @@ private theorem assemble_slices (hΩ : IsBoundedC3Domain Ω) (hq : 1 ≤ q) (hC 
         (fun n => (h n).2.2.1.mono fun _ hh => (hh.2 m hm).2))
     have Hall := ae_all_iff.mpr fun m => ae_all_iff.mpr (H m)
     exact hu'.and Hall
-  · exact memLp_finsetSum (multiIndices 3 k) (fun m hm => hb m ((index_iff m).mp hm))
+  · exact (memLp_finsetSum (multiIndices 3 k)
+      (fun m hm => hb m ((index_iff m).mp hm))).eLpNorm_lt_top
 
 /-- On a bounded three-dimensional domain with `C³` boundary, assume the given Sobolev
 witness families are uniformly bounded in `L^q(H^k)`, `1 < q ≤ 2`. A single subsequence

@@ -16,7 +16,7 @@ $$
 
 **Theorem.** If $\mathcal{E}^*$ is saturated, then it is locally stable and $x(t) \to x^*$ for every positive solution. If moreover $\mathcal{E}^*$ is the unique equilibrium in $\Gamma_\Omega$ and the saturation inequalities are strict, then $y_i(t) \to 0$ for $i \notin \Omega_y$ and $Z_j(t) \to 0$ for $j \notin \Omega_z$, the surviving $y_i, Z_j$ are uniformly persistent, and their time averages converge to $y_i^*, Z_j^*$. If in addition at most two persistent variants are still targeted by persistent responses ($|\{i \in \Omega_y : a_{ij} > 0 \text{ for some } j \in \Omega_z\}| \le 2$), $\mathcal{E}^*$ is globally asymptotically stable; global stability without this restriction is stated as a conjecture.
 
-## Expansion
+## Proof sketch
 
 The Lyapunov function is the Volterra-type sum
 

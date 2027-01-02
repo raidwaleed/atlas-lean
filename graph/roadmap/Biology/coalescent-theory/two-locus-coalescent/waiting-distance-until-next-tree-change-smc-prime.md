@@ -27,7 +27,7 @@ recombination process.
 
 - [Probability that a recombination leaves the local tree unchanged under the SMC'](smc-prime-tree-unchanging-probability.md)
 - [Thinning](../../../Probability/point-processes/poisson-processes/thinning-2.md)
-- [Arrival times of exponential interarrivals are Erlang](../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
+- [Erlang law of arrival times with independent exponential interarrivals of a common rate](../../../Probability/point-processes/poisson-processes/has-law-arrival-time.md)
 
 ## Expansion
 

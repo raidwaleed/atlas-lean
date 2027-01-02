@@ -26,11 +26,17 @@ Let $\mathcal D$ be a nonempty set of ABox assertions under the standard name as
 
 ## Proof depends on
 
-- [Compactness theorem for first-order logic](../../../../model-theory/compactness-theorem-for-first-order-logic.md)
+- [A hom-initial model for the auxiliary TBox of an enriched abstraction](hom-initial-model-for-the-auxiliary-tbox.md): the word model $\mathcal I^\exists_{\mathcal D}$, a model of $\mathcal U$ and $\mathcal D$, with a homomorphism fixing $X$ into every model of $\mathcal U$ and $\mathcal D$. The linked lemma takes a finite ABox, and $\mathcal D$ may be infinite even when $\mathcal D|_\Sigma$ is finite; the same construction works: given a model $\mathcal M$, send each name $a$ to itself and, recursively on the length of words, send $wr_B$ to an $r_B$-successor and $ws_B$ to an $s_B$-successor in $Z_B$ of the image of $w$, which exist as $\mathcal M$ satisfies the auxiliary inclusions $\top\sqsubseteq\exists r_B.\top$ and $\top\sqsubseteq\exists s_B.Z_B$; the facts of $\mathcal D$ hold in $\mathcal M$, so all facts are preserved (plain text for the extension).
+- [Positive existential queries are preserved under homomorphisms of interpretations](positive-existential-queries-are-preserved-under-homomorphisms.md): for the homomorphisms into and out of $\mathcal I^\exists_{\mathcal D}$.
+- [Decoding concepts from a Σ-abstraction](decoding-concepts-from-a-sigma-abstraction.md): with $B^{\mathcal J}=H_B^{\mathcal I}$ for $B\notin\Sigma$ and all else unchanged, $C^{\mathcal J}=(C')^{\mathcal I}$ for every concept $C$ of $\mathcal T$. The linked lemma assumes a model of the enriched abstraction, but its induction never uses it, so it is used here for arbitrary interpretations: for a concept name $A\in\Sigma$ both sides are $A^{\mathcal I}$; for $B\notin\Sigma$ both are $H_B^{\mathcal I}$; the Boolean cases follow from the induction hypothesis; and for $\exists r.C$ and $\forall r.C$ the role $r$ lies in $\Sigma$, so $r^{\mathcal J}=r^{\mathcal I}$, and $(\exists r.C)'=\exists r.C'$, $(\forall r.C)'=\forall r.C'$ (plain text for this reading).
+- In the construction from $\mathcal T$ to $\mathcal E$, the only $r_B$-successors of a point $d$ are its word child $dr_B$ and the names $e$ with $r_B(d,e)\in\mathcal D$; a fresh $s_B$-child is attached to an element $e$ only when $e$ is an $r_B$-successor of some point of $B^{\mathcal J}$. The word child $dr_B$ has $d$ as its only $r_B$-predecessor, so for $d\notin B^{\mathcal J}$ it is never patched and keeps only the $s_B$-child $dr_Bs_B\in Z_B$, which makes $H_B$ false at $d$ (plain text).
+- [Σ-extensional TBoxes](sigma-extensional-tboxes.md) and [TBoxes that admit trivial models](tboxes-admitting-trivial-models.md): a model of $\mathcal T$ with domain $\mathsf{Ind}(\mathcal D|_\Sigma)$ and exactly the $\Sigma$-facts of $\mathcal D|_\Sigma$ when $\mathcal D|_\Sigma$ is finite and nonempty, and one-element models with all names empty.
+- Models of an $\mathcal{ALCF}$-TBox are closed under disjoint unions: by induction a concept has the same extension at an element of a component as in that component, and functionality is checked inside components (plain text).
+- Every model of $\mathcal E$ is a model of $\mathcal U\subseteq\mathcal E$, so certain answers over $\mathcal U$ are certain answers over $\mathcal E$ (plain text).
 
 ## Expansion
 
-The remaining prerequisites are preservation of positive existential queries under homomorphisms of interpretations and the first-order translation of $\mathcal{ALCF}$ with standard names.
+- Point 2 when $\mathcal D|_\Sigma$ is infinite: Σ-extensionality is defined for finite ABoxes, and the proof here needs a model of $\mathcal T$ with domain exactly $\mathsf{Ind}(\mathcal D|_\Sigma)$ and exactly its $\Sigma$-facts.
 
 ## Sources
 

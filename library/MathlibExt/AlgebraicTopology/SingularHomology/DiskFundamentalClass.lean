@@ -162,7 +162,6 @@ private def boundaryHomotopy :
   map_one_left z := by
     apply ULift.ext; apply Subtype.ext
     simp [normalize_eq_self_of_norm_eq_one (mem_sphere_zero_iff_norm.mp z.down.2)]
-    rfl
 
 private def punctureHomotopy :
     (ContinuousMap.id (punctured x)).Homotopy ((TopPair.Hom.snd (localization x)).hom.comp

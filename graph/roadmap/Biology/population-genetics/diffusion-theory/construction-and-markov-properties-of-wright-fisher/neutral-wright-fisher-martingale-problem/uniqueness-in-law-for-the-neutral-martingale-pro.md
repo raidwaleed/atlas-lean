@@ -19,7 +19,7 @@ Let $X$ be a solution of the [martingale problem for the Wright–Fisher diffusi
 - [Wright–Fisher transitions at time zero are Dirac masses](../wright-fisher-semigroup-and-moment-duality/wf-transition-kernel-zero-apply.md)
 - [Chapman–Kolmogorov equation for the Wright–Fisher diffusion](../wright-fisher-semigroup-and-moment-duality/wf-transition-kernel-add.md)
 - [Weierstrass approximation theorem on the unit interval](../wright-fisher-semigroup-and-moment-duality/dense-polynomial-functions.md)
-- [A conditional polynomial identity implies the Markov property and uniqueness in law](conditional-polynomial-identity-implies-markov-p.md)
+- [Markov property and uniqueness in law from conditional polynomial tests](markov-property-and-law-from-conditional-polynomial-tests.md)
 - [The neutral Wright–Fisher realization solves the martingale problem](is-wright-fisher-solution-zero-modified.md)
 - [Finite-dimensional laws of the realization](map-modified-state-comp-eq-finite-chain.md)
 - [Law of a continuous modification on the space of continuous paths, measurable in the initial point](../construction-of-the-neutral-wright-fisher-diffus/law-of-a-continuous-modification-on-c-0-infinity.md)

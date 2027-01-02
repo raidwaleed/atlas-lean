@@ -1,4 +1,4 @@
-# Spectra, resolvents and invertibility in Banach algebras: core results
+# Topological algebras: spectrum, invertible elements and resolvents: core results
 
 Complete normed algebras and, more widely, algebras with a locally convex topology making multiplication continuous: spectrum, invertible elements, resolvent, and characterisation of multiplicative functionals.
 

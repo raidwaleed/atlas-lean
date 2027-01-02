@@ -6,7 +6,7 @@ The page assumes that $S$ is finite.
 
 ## Remarks
 
-The page adds the assumption that $S$ is finite, as the signatures of the linked syntax are.
+The page adds the assumption that $S$ is finite.
 
 ## Depends on
 

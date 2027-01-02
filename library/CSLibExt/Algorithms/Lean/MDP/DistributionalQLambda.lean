@@ -110,8 +110,11 @@ def QLambda (M : MDP S A ℝ) (γ lam : ℝ) (π μ : StochasticPolicy S A) (F U
 /-! ### Affine changes of variable -/
 
 omit [Fintype S] [Fintype A] in
--- `z ↦ (z - r)/γ` maps Lebesgue measure to `γ` times Lebesgue measure.
-private lemma map_affine (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :
+/-- **An affine map scales Lebesgue measure: for real numbers $r$ and $\gamma > 0$, the image of
+Lebesgue measure under $z \mapsto (z - r)/\gamma$ is $\gamma$ times Lebesgue measure.**
+
+Source: derived here. -/
+lemma map_affine (r : ℝ) {γ : ℝ} (hγ : 0 < γ) :
     Measure.map (fun z : ℝ => (z - r) / γ) volume = ENNReal.ofReal γ • volume := by
   have h : (fun z : ℝ => (z - r) / γ) = (fun z => γ⁻¹ * z) ∘ (fun z => z + -r) := by
     funext z
@@ -138,9 +141,11 @@ private lemma eLpNorm_comp_affine {f : ℝ → ℝ} (hf : AEStronglyMeasurable f
 omit [Fintype S] [Fintype A] in
 private lemma memLp_comp_affine {f : ℝ → ℝ} {p : ℝ≥0∞} (hf : MemLp f p volume) (r : ℝ) {γ : ℝ}
     (hγ : 0 < γ) : MemLp (fun z => f ((z - r) / γ)) p volume := by
-  rw [memLp_iff, eLpNorm_comp_affine hf.aestronglyMeasurable p r hγ]
-  exact ENNReal.mul_lt_top (ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg
-    ENNReal.ofReal_ne_top) hf
+  have hm : AEMeasurable (fun z : ℝ => (z - r) / γ) volume := by fun_prop
+  have hs : MemLp f p (Measure.map (fun z : ℝ => (z - r) / γ) volume) := by
+    rw [map_affine r hγ]
+    exact hf.smul_measure ENNReal.ofReal_ne_top
+  exact (memLp_map_measure_iff hs.aestronglyMeasurable hm).1 hs
 
 /-! ### The operators `T_w` -/
 
@@ -257,7 +262,7 @@ private lemma qLambda_lipschitz (hM : M.Stochastic) {γ lam : ℝ} (hγ0 : 0 < �
   have hN0 : 0 ≤ N := ENNReal.toReal_nonneg
   have hfin : ∀ y b, eLpNorm (fun z => U y b z - V y b z) p volume =
       ENNReal.ofReal (eLpNorm (fun z => U y b z - V y b z) p volume).toReal :=
-    fun y b => (ENNReal.ofReal_toReal (hUV y b).ne).symm
+    fun y b => (ENNReal.ofReal_toReal (hUV y b).eLpNorm_ne_top).symm
   have hN : ∀ y b, eLpNorm (fun z => U y b z - V y b z) p volume ≤ ENNReal.ofReal N :=
     fun y b => by
       rw [hfin]
@@ -390,7 +395,7 @@ private lemma exists_qLambda (hM : M.Stochastic) {γ lam : ℝ} (hγ0 : 0 < γ) 
     have hm : ∀ y b, eLpNorm (fun z => D y b z - D' y b z) p volume ≤
         ENNReal.ofReal (dist D D') := fun y b => by
       have hfin : eLpNorm (fun z => D y b z - D' y b z) p volume ≠ ⊤ :=
-        ((Lp.memLp (D y b)).sub (Lp.memLp (D' y b))).ne
+        ((Lp.memLp (D y b)).sub (Lp.memLp (D' y b))).eLpNorm_ne_top
       have hdist : (eLpNorm (fun z => D y b z - D' y b z) p volume).toReal =
           dist (D y b) (D' y b) := (Lp.dist_def _ _).symm
       rw [← ENNReal.ofReal_toReal hfin, hdist]
@@ -474,7 +479,7 @@ private lemma qLambda_fixed (hM : M.Stochastic) {γ lam : ℝ} (hγ0 : 0 < γ) (
     set d0 := (eLpNorm (fun z => G x0 a0 z - Fπ x0 a0 z) p volume).toReal with hd0
     have hfin : ∀ y b, eLpNorm (fun z => G y b z - Fπ y b z) p volume =
         ENNReal.ofReal (eLpNorm (fun z => G y b z - Fπ y b z) p volume).toReal :=
-      fun y b => (ENNReal.ofReal_toReal (memLp_sub hG hFπ y b).ne).symm
+      fun y b => (ENNReal.ofReal_toReal (memLp_sub hG hFπ y b).eLpNorm_ne_top).symm
     have hle : ∀ y b, eLpNorm (fun z => G y b z - Fπ y b z) p volume ≤ ENNReal.ofReal d0 :=
       fun y b => by
         rw [hfin]
@@ -697,8 +702,8 @@ theorem distributional_q_lambda_optimal (hM : M.Stochastic) {γ lam : ℝ} (hγ0
     have e : (fun z => G x a z - heaviside z) = 0 := by
       funext z
       simp [hGdef]
-    rw [e, memLp_iff, eLpNorm_zero]
-    exact ENNReal.zero_lt_top
+    rw [e]
+    exact MemLp.zero
   have hdist : ∀ x a, eLpNorm (fun z => F x a z - G x a z) 1 volume = 1 := fun x a => by
     rw [hFG x a, eLpNorm_const_smul, hfn, Real.eNorm_eq_ofReal_abs, hs1, ENNReal.ofReal_one,
       mul_one]

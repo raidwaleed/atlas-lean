@@ -73,6 +73,24 @@ noncomputable def occurrenceCount (h : ℕ) (p q : ℝ) (u : Noise h) : ℕ := b
   classical
   exact ∑ e : Edge h, if Acquires p q u e then 1 else 0
 
+/-- **Expected number of independent occurrences.** For a lineage grown by $h$ rounds of
+synchronous binary division, in which an unedited target site mutates along each edge with
+probability $p$ and a mutation takes a specified state $s$ with probability $q$, mutations being
+irreversible, the expectation $\mathbb{E}(X)$ of the number $X$ of edges of the tree on which the
+site acquires $s$. Mutation and state choice on each edge are decided by independent uniform
+marks, a mark below $p$ meaning a mutation and a mark below $q$ meaning the state $s$.
+
+Allowing any real $p$ and $q$ is introduced here; the page's $p \in (0, 1)$ and probabilities $q$
+are the intended ones.
+
+Source: as defined on the repository page
+`expected-number-of-independent-occurrences-of-a-recorded-mutation.md` in the folder
+`cas9-lineage-tracing-phylogeny-reconstruction/` of
+`graph/roadmap/Biology/phylogenetics/likelihood-and-parsimony/`, which credits [M. G. Jones,
+A. Khodaverdian, J. J. Quinn, M. M. Chan, J. A. Hussmann, R. Wang, C. Xu, J. S. Weissman and
+N. Yosef, *Inference of single-cell phylogenies from lineage tracing data using
+Cassiopeia*][jones2020inference] (Methods, "Theoretical analysis of parallel evolution", Eqs. (1)
+and (2)) (not read; unverified). -/
 noncomputable def expectedOccurrences (h : ℕ) (p q : ℝ) : ℝ :=
   ∫ u, (occurrenceCount h p q u : ℝ) ∂noiseLaw h
 

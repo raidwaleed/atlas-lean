@@ -12,6 +12,7 @@ public import Mathlib.NumberTheory.Real.GoldenRatio
 public import MathlibExt.Combinatorics.InfiniteWord.PureMorphicWord
 import Mathlib.Data.List.Chain
 import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Polynomial.Expand
 
 /-!
 # Wythoff's game with terminal positions

@@ -89,31 +89,10 @@ def ons_turnZ (μ ν : Fin 4) : ZMod 4 := (ν : ZMod 4) - (μ : ZMod 4)
 theorem ons_turnZ_telescope (n : ℕ) (d : Fin (n + 1) → Fin 4) :
     (∑ k : Fin n, ((d k.succ : ZMod 4) - (d k.castSucc : ZMod 4)))
       = (d (Fin.last n) : ZMod 4) - (d 0 : ZMod 4) := by
-  set F : ℕ → ZMod 4 := fun i => if h : i < n + 1 then (d ⟨i, h⟩ : ZMod 4) else 0 with hF
-  have hFval : ∀ (i : ℕ) (hi : i < n + 1), F i = (d ⟨i, hi⟩ : ZMod 4) := by
-    intro i hi; simp only [hF]; exact dite_eq_left hi
-  have hsucc : ∀ k : Fin n, (d k.succ : ZMod 4) = F (k.val + 1) := by
-    intro k
-    have hk : k.val + 1 < n + 1 := by omega
-    have he : k.succ = (⟨k.val + 1, hk⟩ : Fin (n + 1)) := by ext; simp
-    rw [hFval (k.val + 1) hk, he]
-  have hcast : ∀ k : Fin n, (d k.castSucc : ZMod 4) = F k.val := by
-    intro k
-    have hk : k.val < n + 1 := by omega
-    have he : k.castSucc = (⟨k.val, hk⟩ : Fin (n + 1)) := by ext; simp
-    rw [hFval k.val hk, he]
-  have hstep : (∑ k : Fin n, ((d k.succ : ZMod 4) - (d k.castSucc : ZMod 4)))
-      = ∑ k : Fin n, (F (k.val + 1) - F k.val) := by
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [hsucc k, hcast k]
-    rfl
-  have heN : (Fin.last n) = (⟨n, Nat.lt_succ_self n⟩ : Fin (n + 1)) := by ext; simp
-  have he0 : (0 : Fin (n + 1)) = (⟨0, Nat.succ_pos n⟩ : Fin (n + 1)) := by ext; simp
-  rw [hstep, Fin.sum_univ_eq_sum_range (fun i => F (i + 1) - F i) n,
-    Finset.sum_range_sub F n, hFval n (Nat.lt_succ_self n), hFval 0 (Nat.succ_pos n),
-    heN, he0]
-  rfl
+  -- Splitting the same sum at its first and last terms cancels all interior directions.
+  rw [Finset.sum_sub_distrib, sub_eq_sub_iff_add_eq_add, add_comm,
+    add_comm (d (Fin.last n) : ZMod 4)]
+  exact (Fin.sum_univ_succ fun i => (d i : ZMod 4)).symm.trans (Fin.sum_univ_castSucc _)
 
 /-- The integer turn exponent from `μ` to `ν`: `1` for a left turn, `-1` for a right turn, `0` for
 going straight (and, by convention, for a U-turn). -/
@@ -179,23 +158,13 @@ theorem ons_walk_prod_antipodal (ω : ℂ) (hω : ω ≠ 0) (hI : ω ^ 2 = Compl
     rw [ons_walk_turnPow_mod n d hnu, hend]
     generalize d 0 = a
     fin_cases a <;> rfl
-  obtain ⟨m, hm⟩ : ∃ m : ℤ,
-      (∑ k : Fin n, ons_turnPow (d k.castSucc) (d k.succ)) = 4 * m + 2 := by
-    have hzero : (((∑ k : Fin n, ons_turnPow (d k.castSucc) (d k.succ)) - 2 : ℤ)
-        : ZMod 4) = 0 := by
-      rw [Int.cast_sub, hmod]
-      decide
-    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at hzero
-    obtain ⟨k, hk⟩ := hzero
-    exact ⟨k, by push_cast at hk; linarith⟩
+  have hzero : (((∑ k : Fin n, ons_turnPow (d k.castSucc) (d k.succ)) - 2 : ℤ)
+      : ZMod 4) = 0 := by
+    rw [Int.cast_sub, hmod]
+    decide
+  obtain ⟨m, hm⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hzero
   refine ⟨m, ?_⟩
-  rw [ons_walk_prod_eq ω hω n d hnu, hm, zpow_add₀ hω, zpow_mul]
-  have h4 : ω ^ (4 : ℤ) = -1 := by
-    rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact ons_omega_pow_four ω hI
-  have h2 : ω ^ (2 : ℤ) = Complex.I := by
-    rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast]
-    exact hI
-  rw [h4, h2]
+  rw [ons_walk_prod_eq ω hω n d hnu, sub_eq_iff_eq_add.mp hm, zpow_add₀ hω, zpow_mul,
+    zpow_natCast, ons_omega_pow_four ω hI, zpow_ofNat, hI]
 
 end StatMech.Onsager

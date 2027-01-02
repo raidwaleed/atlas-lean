@@ -10,18 +10,18 @@ $$
 
 where the sum uses positive divisors and $\mu$ is the Möbius function. Both sides can be evaluated at $1$: $P_d(1)=d$ and $\Phi_n(1)\ne 0$.
 
-## Depends on
+More generally, let $K$ be any field, and let $\Phi_n$ be the $n$th cyclotomic polynomial over $K$. The identity holds in $K(X)$, also for $k=0$, where $L_0$ is read as $L_1$, and $P_d(1)$ is the image of $d$ in $K$, which may be zero. If $K$ has characteristic zero, then $\Phi_n(1)$ and all $P_d(1)$ are nonzero, so that every term of the identity can be evaluated at $1$. This extension is derived here.
 
-- [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
-- [Polynomials in one variable](../../polynomial-ring.md)
-- [Higher logarithmic derivatives of a nonzero rational function](higher-logarithmic-derivative.md)
-- [Möbius function](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md)
+## Proof sketch
 
-## Proof depends on
+The proof uses:
 
 - The factorization of the geometric sum into cyclotomic polynomials (`Polynomial.prod_cyclotomic_eq_geom_sum` in Mathlib).
+
+## Informally uses
+
+- [Cyclotomic polynomial via the primitive complex roots](../../../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-polynomial.md)
 - [Logarithmic derivative of a product](../../../../../Analysis/complex-analysis/cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md)
-- [Möbius inversion for divisor sums](../../../../../NumberTheory/arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-inversion.md)
 
 ## Sources
 

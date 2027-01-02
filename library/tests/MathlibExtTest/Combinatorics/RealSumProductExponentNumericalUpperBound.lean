@@ -23,3 +23,6 @@ example {t : ℝ} (ht : 199999913 / 100000000 < t) :
   intro n hn
   obtain ⟨A, hA, hmin⟩ := (sumProductLevelMinimum_isLeast n).1
   exact ⟨A, hA, hmin ▸ hn⟩
+
+example : ∃ c : ℝ, 0 < c ∧ sumProductExponent ≤ 2 - c :=
+  bloomSawinSchildkrautZhelezovUpperBound_holds

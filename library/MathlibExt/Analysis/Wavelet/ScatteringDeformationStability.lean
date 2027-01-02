@@ -544,7 +544,8 @@ private theorem conv_memLp {f k : ℝ → ℂ} (hf : MemLp f 2 volume) (hk : Int
   have hY := YoungConvolution.lintegral_convolution_rpow_le hf.aestronglyMeasurable.eNorm
     hk.aestronglyMeasurable.eNorm (p := 2) (q := 1) (r := 2) (by norm_num) le_rfl (by norm_num)
       (by norm_num)
-  rw [memLp_iff, eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) hm]
+  rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp) hm]
   have hN := eLpNorm_eq_lintegral_rpow_eNorm_toReal (p :=
     2) (by simp) (by simp) hf.aestronglyMeasurable
   simp only [ENNReal.toReal_ofNat] at hN ⊢
@@ -553,7 +554,7 @@ private theorem conv_memLp {f k : ℝ → ℂ} (hf : MemLp f 2 volume) (hk : Int
              exact hpt x
        _ ≤ eLpNorm f 2 volume * ∫⁻ y, ‖k y‖ₑ := by
              simpa [lconvolution_def, sub_eq_neg_add, hN] using hY
-       _ < (⊤ : ℝ≥0∞) := ENNReal.mul_lt_top hf hk.hasFiniteIntegral
+       _ < (⊤ : ℝ≥0∞) := ENNReal.mul_lt_top hf.eLpNorm_lt_top hk.hasFiniteIntegral
 
 private theorem int_scaled {g : ℝ → ℂ} (hg : Continuous g) {C : ℝ} (hb : ∀ x,
     ‖g x‖ ≤ C / (1 + |x|) ^ 3)
@@ -929,7 +930,7 @@ private theorem fine_square_sum {g : ℝ → ℂ} (hg : Differentiable ℝ g) {C
     rw [← ENNReal.rpow_two, ← ENNReal.rpow_mul]; norm_num
   have hj (j : ℕ) : (∫⁻ x, ‖Rop g τ ((2 : ℝ) ^ j) f x‖ₑ ^ 2) ≤ (E * ENNReal.ofReal b ^ 2) *
     (2⁻¹ : ℝ≥0∞) ^ j := by
-    have h := pow_le_pow_left' (fine_norm hg hC h1 ht hD hd hh (pow_pos two_pos j) hf) 2
+    have h := pow_le_pow_left (fine_norm hg hC h1 ht hD hd hh (pow_pos two_pos j) hf) 2
     simp only [mul_pow, hs] at h
     refine h.trans_eq ?_
     change E * ENNReal.ofReal (b / Real.sqrt (2 ^ j)) ^ 2 = _
@@ -1310,7 +1311,7 @@ private theorem kernel_energy_le {K : ℝ → ℝ → ℂ} {c : ℝ≥0} (hm : M
   have ef : (∫⁻ y, ‖f y‖ₑ ^ 2) = ∫⁻ y,
     ‖F y‖ₑ ^ 2 := lintegral_congr_ae (eqf.mono fun y hy => congrArg (fun z => ‖z‖ₑ ^ 2) hy)
   rw [ef]
-  calc _ ≤ (∫⁻ x, (∫⁻ y, ‖K x y‖ₑ * ‖F y‖ₑ) ^ 2) := lintegral_mono fun x => pow_le_pow_left' (p x) 2
+  calc _ ≤ (∫⁻ x, (∫⁻ y, ‖K x y‖ₑ * ‖F y‖ₑ) ^ 2) := lintegral_mono fun x => pow_le_pow_left (p x) 2
        _ ≤ _ := by simpa only [eNorm_eq_nnNorm, ENNReal.rpow_two] using hSchur
 
 private theorem cross_operator_bound {g h : ℝ → ℂ} (hg : ContDiff ℝ 2 g) (hHf : ContDiff ℝ 2 h)
@@ -1576,8 +1577,8 @@ private theorem act_bound {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m
 
 private theorem act_mem {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) {f : ℝ → ℂ}
     (hf : MemLp f 2 volume) :
-    MemLp (action k f) 2 volume := (act_bound hk hf).trans_lt
-      (ENNReal.mul_lt_top ENNReal.coe_lt_top hf)
+    MemLp (action k f) 2 volume := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((act_bound hk hf).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top hf.eLpNorm_lt_top))
 
 private noncomputable def op {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) : Ltwo →L[ℂ] Ltwo := by
   let A (f : Ltwo) := (act_mem hk (Lp.memLp f)).toLp (action k f)
@@ -1603,7 +1604,7 @@ private noncomputable def op {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data 
   intro f
   change ‖(act_mem hk (Lp.memLp f)).toLp (action k f)‖ ≤ (m : ℝ) * ‖f‖
   rw [Lp.norm_toLp, Lp.norm_def f]
-  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp f).ne)
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp f).eLpNorm_ne_top)
     (act_bound hk (Lp.memLp f))
   simpa only [ENNReal.toReal_mul, ENNReal.coe_toReal] using h
 
@@ -1614,7 +1615,7 @@ private theorem op_norm {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) 
   refine (op hk).opNorm_le_bound m.coe_nonneg fun f => ?_
   change ‖(act_mem hk (Lp.memLp f)).toLp (action k f)‖ ≤ _
   rw [Lp.norm_toLp, Lp.norm_def f]
-  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp f).ne)
+  have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.coe_ne_top (Lp.memLp f).eLpNorm_ne_top)
     (act_bound hk (Lp.memLp f))
   simpa only [ENNReal.toReal_mul, ENNReal.coe_toReal] using h
 
@@ -1660,7 +1661,7 @@ private theorem dense_L1 {P : Ltwo → Prop} (hP : IsClosed {f | P f}) (h : ∀ 
     volume) (by simp)).induction_on
     (p := P) f hP (fun g => h _ ?_)
   rw [SchwartzMap.toLpCLM_apply]
-  exact g.integrable.congr (g.coeFn_toLp 2).symm
+  exact g.integrable.congr (g.coeFn_toLp two_ne_zero).symm
 
 private theorem op_adjoint {k : ℝ → ℝ → ℂ} {m : ℝ≥0} (hk : Data k m) :
     (op hk).adjoint = op (tr_data hk) := by
@@ -1786,7 +1787,8 @@ private theorem cross_mul_adjoint {g : ℝ → ℂ} (hg : ContDiff ℝ 2 g) {C :
     ← lp_square (Lp.memLp f).aestronglyMeasurable, ← mul_pow] at hE
   have he := (ENNReal.rpow_le_rpow_iff (by norm_num : (0 : ℝ)<2)).mp
     (by simpa only [ENNReal.rpow_two] using hE)
-  have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp f).ne) he
+  have hr := ENNReal.toReal_mono
+    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp f).eLpNorm_ne_top) he
   simpa only [Lp.norm_def, ENNReal.toReal_mul, ENNReal.toReal_ofReal R0] using hr
 
 private theorem sum_geo_row (s : Finset ℕ) (i : ℕ) :
@@ -2169,7 +2171,7 @@ private theorem fine_energy {g : ℝ → ℂ} (hg : ContDiff ℝ 2 g) {C : ℝ} 
   rw [hcf] at hF
   calc _ ≤ 2 * (7 * (F * S) ^ 2 * E w) + 2 * (2 * E w * (R * S) ^ 2) :=
            add_le_add (mul_le_mul_right hF _) (mul_le_mul_right (hR.trans (mul_le_mul_right
-           (pow_le_pow_left' hcr 2) _)) _)
+           (pow_le_pow_left hcr 2) _)) _)
        _ = (2 * (7 * F ^ 2 + 2 * R ^ 2) * S ^ 2) * E w := by ring
        _ ≤ _ := (mul_le_mul_right hwE _).trans_eq (by dsimp [S, M]; ring)
 
@@ -2221,7 +2223,7 @@ private theorem all_layer_error {ψ φ : ℝ → ℂ} (hw : IsScatteringWavelet 
   have hts : ENNReal.ofReal T ≤ S := ENNReal.ofReal_le_ofReal (by linarith)
   have hsc : ∀ j, err ψ τ f j ≤ (c : ℝ≥0∞) ^ 2 * S ^ 2 * E f := by
     intro j
-    have hh' := pow_le_pow_left' (hc j f hf τ ht ⟨T, hT⟩ D hD hd) 2
+    have hh' := pow_le_pow_left (hc j f hf τ ht ⟨T, hT⟩ D hD hd) 2
     simp only [half_sq, mul_pow] at hh'
     exact hh'.trans (by gcongr)
   have hfin := (hfine τ ht ⟨T, hT⟩ D H hD hd hh f hf).trans
@@ -2232,14 +2234,14 @@ private theorem all_layer_error {ψ φ : ℝ → ℂ} (hw : IsScatteringWavelet 
     have hneg := Finset.sum_le_sum (s := Finset.Ioo (-J) 0) (fun j _ => hsc j)
     rw [Finset.sum_const, nsmul_eq_mul] at hneg
     exact (add_le_add hfin hneg).trans_eq (by dsimp only [q]; ring)
-  have hlow := pow_le_pow_left' (input_deformation_bound ht hT hd hD hk hk₂ hf) 2
+  have hlow := pow_le_pow_left (input_deformation_bound ht hT hd hD hk hk₂ hf) 2
   simp only [mul_pow, half_sq] at hlow
   have hcoef : ENNReal.ofReal D * A + 2 * (ENNReal.ofReal (T + T) * B) ≤ (A + 4 * B) * S := by
     rw [ENNReal.ofReal_add t0 t0, ← two_mul]
     calc _ ≤ S * A + 2 * (2 * S * B) := by gcongr
          _ = _ := by ring
   rw [ENNReal.coe_toNNReal hroot, mul_pow, half_sq]
-  apply (add_le_add (hlow.trans (mul_le_mul_right (pow_le_pow_left' hcoef 2) _)) hs).trans_eq
+  apply (add_le_add (hlow.trans (mul_le_mul_right (pow_le_pow_left hcoef 2) _)) hs).trans_eq
   change 2 * E f * ((A + 4 * B) * S) ^ 2 + _ = W * S ^ 2 * E f
   dsimp only [W]; ring
 

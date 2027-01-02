@@ -42,6 +42,7 @@ Here $\mu P_T$ is the law obtained by applying the kernel to an initial point of
 - [Hamiltonian Monte Carlo and the leapfrog transition kernel](hamiltonian-monte-carlo-and-leapfrog-kernel.md)
 - [Reflection coupling of isotropic Gaussian proposals](reflection-coupling-for-gaussian-proposals.md)
 - [Concave distance transform for HMC contraction](hmc-concave-distance-transform.md)
+- [Metric from the HMC distance transform](hmc-distance-transform-metric.md): the metric $d_f$ of the Wasserstein distance $W_f$.
 - [Wasserstein distance of order $p$](../../../../../MeasureTheory/optimal-transport/wasserstein-distances/wasserstein-distance/wasserstein.md)
 
 ## Proof depends on
@@ -50,6 +51,8 @@ Here $\mu P_T$ is the law obtained by applying the kernel to an initial point of
 - [Squared-distance contraction under synchronous exact HMC](hmc-synchronous-squared-distance-contraction.md)
 - [Branchwise distance bounds for shifted momentum coupling](hmc-shifted-momentum-branch-bounds.md)
 - [Wasserstein contraction of Markov kernels](wasserstein-contraction-of-markov-kernels.md)
+- [Monotonicity and concavity of the HMC distance transform](hmc-distance-transform-concavity.md)
+- [Linear bounds for the HMC distance transform](hmc-distance-transform-linear-bounds.md): $f(r)\le r$ makes $W_f$ finite on laws with finite first moments.
 
 ## Remarks
 

@@ -2,6 +2,9 @@
 
 Exact pattern matching (naive, finite automaton, Knuth-Morris-Pratt, Boyer-Moore, Rabin-Karp, Z algorithm) and edit distance with edit scripts; biological sequence alignment belongs to Biology.
 
+Mathematics Subject Classification (MSC2020): 68W32.
+
+- [String algorithms: core results](string-algorithms-core-results.md)
 - [Burrows–Wheeler transform and FM-index](burrows-wheeler-transform-and-fm-index/README.md)
 - [Edit distance](edit-distance/README.md)
 - [String matching problem](string-matching-problem/README.md)

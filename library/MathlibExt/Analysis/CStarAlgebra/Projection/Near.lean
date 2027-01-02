@@ -161,6 +161,25 @@ theorem norm_correctedProjectionValue_sub_le (a : A) (ha : IsSelfAdjoint a)
         (by norm_num)
     _ = 2 * ‖a * a - a‖ := by rw [cfc_defect a ha]
 
+/-- By `norm_correctedProjectionValue_sub_le` at zero defect, correction fixes star projections. -/
+theorem correctedProjectionValue_eq_of_isStarProjection {a : A} (ha : IsStarProjection a) :
+    correctedProjectionValue a = a := by
+  have hzero : ‖a * a - a‖ = 0 := by rw [ha.isIdempotentElem.eq, sub_self, norm_zero]
+  have hdef : ‖a * a - a‖ < 1 / 4 := by rw [hzero]; norm_num
+  have h := norm_correctedProjectionValue_sub_le a ha.isSelfAdjoint hdef
+  rw [hzero, mul_zero, norm_le_zero_iff] at h
+  exact sub_eq_zero.mp h
+
+/-- By `map_cfcₙ`, nonunital ℂ-⋆-homs preserve correction of self-adjoint `a` if `‖a*a-a‖ < 1/4`. -/
+theorem map_correctedProjectionValue {B : Type*} [NonUnitalCStarAlgebra B]
+    (f : A →⋆ₙₐ[ℂ] B) (a : A) (ha : IsSelfAdjoint a) (hdef : ‖a * a - a‖ < 1 / 4) :
+    f (correctedProjectionValue a) = correctedProjectionValue (f a) := by
+  have hfa : IsSelfAdjoint (f a) := by
+    change star (f a) = f a
+    rw [← map_star, ha.star_eq]
+  exact f.map_cfcₙ projectionCut a (projectionCut_continuousOn_quasispectrum a ha hdef)
+    projectionCut_zero (map_continuous f) ha hfa
+
 /-- **Correcting a nearly idempotent self-adjoint element.** In a nonunital complex C*-algebra `A`, a
 self-adjoint `a` with `‖a²-a‖ < 1/4` gives a self-adjoint idempotent by applying the zero-preserving
 spectral cutoff at `1/2` through nonunital continuous functional calculus. -/

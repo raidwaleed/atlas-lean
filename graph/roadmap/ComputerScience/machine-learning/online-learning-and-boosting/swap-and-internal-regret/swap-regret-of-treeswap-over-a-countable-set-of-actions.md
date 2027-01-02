@@ -35,14 +35,6 @@ $$
 \mathrm{SwapRegret}\big(x^{(1:T)}, f^{(1:T)}\big) \le R_{\mathrm{Alg}}(M) + \frac{3}{d}.
 $$
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. Dagan, Daskalakis, Fishelson and Golowich note that the bound does not

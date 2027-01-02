@@ -80,16 +80,19 @@ private theorem testSpatial_eq {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
     exact (hasFDerivAt_const p.1 p.2).prodMk (hasFDerivAt_id p.2)
   exact ((φ.contDiff.differentiable (by simp) (F p.2)).hasFDerivAt.comp p.2 hF).fderiv.symm
 
+private theorem testSpatial_contDiff {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
+    (φ : 𝓓(U, ℝ)) : ContDiff ℝ ∞ (testSpatial φ) := by
+  have hd : ContDiff ℝ ∞ (fderiv ℝ φ) := φ.contDiff.fderiv_right (by simp)
+  have h : ContDiff ℝ ∞ (fun p => (fderiv ℝ φ p).comp
+      (ContinuousLinearMap.inr ℝ ℝ (Space n))) := by
+    fun_prop
+  let R := (InnerProductSpace.toDual ℝ (Space n)).symm.toContinuousLinearEquiv
+  exact R.toContinuousLinearMap.contDiff.comp h
+
 private theorem spatial_memLp {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
     (φ : 𝓓(U, ℝ)) (μ : Measure (Point n)) [IsFiniteMeasureOnCompacts μ] :
     MemLp (testSpatial φ) 2 μ := by
-  have hd : Continuous (fderiv ℝ φ) := φ.contDiff.continuous_fderiv (by simp)
-  have hcomp : Continuous (fun p => (fderiv ℝ φ p).comp
-      (ContinuousLinearMap.inr ℝ ℝ (Space n))) := by
-    fun_prop
-  have hcont : Continuous (testSpatial φ) :=
-    (InnerProductSpace.toDual ℝ (Space n)).symm.continuous.comp hcomp
-  refine hcont.memLp_of_hasCompactSupport ?_
+  refine (testSpatial_contDiff φ).continuous.memLp_of_hasCompactSupport ?_
   refine (φ.hasCompactSupport.fderiv ℝ).mono ?_
   intro p hp hf
   exact hp (by simp [testSpatial, hf])
@@ -143,15 +146,60 @@ private abbrev testRegion {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω) :
 private noncomputable abbrev dirichletGraph {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω) (T : ℝ) :=
   (testGraph (U := testRegion hΩ) (volume.restrict (cylinder Ω T))).range.topologicalClosure
 
+private theorem toLp_inner_eq {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {μ : Measure α} {f g : α → E}
+    (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    ⟪hf.toLp f, hg.toLp g⟫ = ∫ p, ⟪f p, g p⟫ ∂μ := by
+  rw [L2.inner_def]
+  apply integral_congr_ae
+  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with p h₁ h₂
+  simp only [h₁, h₂]
+
+private theorem norm_sq_toLp {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
+    ‖hf.toLp f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
+  simp only [← real_inner_self_eq_norm_sq, toLp_inner_eq]
+
 private theorem norm_sub_toLp_sq {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {μ : Measure α} {f g : α → E} (hf : MemLp f 2 μ)
     (hg : MemLp g 2 μ) :
     ‖hf.toLp f - hg.toLp g‖ ^ 2 = ∫ x, ‖f x - g x‖ ^ 2 ∂μ := by
-  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [Lp.coeFn_sub (hf.toLp f) (hg.toLp g), hf.coeFn_toLp, hg.coeFn_toLp]
-    with x hsub hfx hgx
-  rw [hsub, Pi.sub_apply, hfx, hgx, real_inner_self_eq_norm_sq]
+  rw [← MemLp.toLp_sub hf hg, norm_sq_toLp]
+  rfl
+
+private theorem testGraph_tendsto_iff {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
+    {μ : Measure (Point n)} [IsFiniteMeasureOnCompacts μ] (φ : ℕ → 𝓓(U, ℝ))
+    {y : Point n → ℝ} {g : Point n → Space n} (hy : MemLp y 2 μ) (hg : MemLp g 2 μ) :
+    Tendsto (fun m => testGraph μ (φ m)) atTop (𝓝 (WithLp.toLp 2 (hy.toLp y, hg.toLp g))) ↔
+      Tendsto (fun m => ∫ p, ((φ m p - y p) ^ 2 + ‖testSpatial (φ m) p - g p‖ ^ 2) ∂μ)
+        atTop (𝓝 0) := by
+  let u := WithLp.toLp 2 (hy.toLp y, hg.toLp g)
+  let d (m : ℕ) := ‖testGraph μ (φ m) - u‖
+  have heq (m : ℕ) : d m ^ 2 =
+      ∫ p, ((φ m p - y p) ^ 2 + ‖testSpatial (φ m) p - g p‖ ^ 2) ∂μ := by
+    change ‖testGraph μ (φ m) - u‖ ^ 2 = _
+    rw [WithLp.prod_norm_sq_eq_of_L2]
+    change ‖(test_memLp (φ m) μ).toLp (φ m) - hy.toLp y‖ ^ 2 +
+      ‖(spatial_memLp (φ m) μ).toLp (testSpatial (φ m)) - hg.toLp g‖ ^ 2 = _
+    have hi₁ : Integrable (fun p => ‖φ m p - y p‖ ^ 2) μ :=
+      ((test_memLp (φ m) μ).sub hy).integrable_norm_pow (by norm_num)
+    have hi₂ : Integrable (fun p => ‖testSpatial (φ m) p - g p‖ ^ 2) μ :=
+      ((spatial_memLp (φ m) μ).sub hg).integrable_norm_pow (by norm_num)
+    rw [norm_sub_toLp_sq, norm_sub_toLp_sq, ← integral_add hi₁ hi₂]
+    apply integral_congr_ae
+    exact Eventually.of_forall fun p => by
+      change ‖φ m p - y p‖ ^ 2 + _ = _
+      rw [Real.norm_eq_abs, sq_abs]
+  simp_rw [← heq]
+  rw [tendsto_iff_norm_sub_tendsto_zero]
+  change Tendsto d atTop (𝓝 0) ↔ Tendsto (fun m => d m ^ 2) atTop (𝓝 0)
+  constructor
+  · intro h
+    simpa using h.pow 2
+  · intro h
+    have hh := Real.continuous_sqrt.continuousAt.tendsto.comp h
+    have hs (m : ℕ) : √(d m ^ 2) = d m := Real.sqrt_sq (norm_nonneg _)
+    simpa only [Function.comp_def, Real.sqrt_zero, hs] using hh
 
 private theorem energy_of_mem_graph {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω) (T : ℝ)
     (v : dirichletGraph hΩ T) :
@@ -168,26 +216,11 @@ private theorem energy_of_mem_graph {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen
     refine ⟨(φ m).contDiff, (φ m).hasCompactSupport, ?_⟩
     change tsupport (φ m : Point n → ℝ) ⊆ (testRegion hΩ : Set (Point n))
     exact (φ m).tsupport_subset
-  · have hnorm : Tendsto (fun m => ‖a m - v.val‖ ^ 2) atTop (𝓝 0) := by
-      simpa using ((hlim.sub (tendsto_const_nhds (x := v.val))).norm.pow 2)
-    convert hnorm using 1
-    ext m
-    rw [← hφ m, WithLp.prod_norm_sq_eq_of_L2]
-    have h₁ := norm_sub_toLp_sq (test_memLp (φ m) μ) hv₁
-    have h₂ := norm_sub_toLp_sq (spatial_memLp (φ m) μ) hv₂
-    rw [Lp.toLp_coeFn] at h₁ h₂
-    change _ = ‖(test_memLp (φ m) μ).toLp (φ m) - v.val.fst‖ ^ 2 +
-      ‖(spatial_memLp (φ m) μ).toLp (testSpatial (φ m)) - v.val.snd‖ ^ 2
-    have hi₁ : Integrable (fun p => ‖φ m p - v.val.fst p‖ ^ 2) μ :=
-      ((test_memLp (φ m) μ).sub hv₁).integrable_norm_pow (by norm_num)
-    have hi₂ : Integrable (fun p => ‖testSpatial (φ m) p - v.val.snd p‖ ^ 2) μ :=
-      ((spatial_memLp (φ m) μ).sub hv₂).integrable_norm_pow (by norm_num)
-    rw [h₁, h₂, ← integral_add hi₁ hi₂]
-    apply integral_congr_ae
-    exact Eventually.of_forall fun p => by
-      dsimp
-      rw [testSpatial_eq, sq_abs]
-      rfl
+  · have h := (testGraph_tendsto_iff (μ := μ) φ hv₁ hv₂).1 (by
+      rw [show (fun m => testGraph μ (φ m)) = a from funext hφ, Lp.toLp_coeFn, Lp.toLp_coeFn]
+      exact hlim)
+    simp only [testSpatial_eq] at h
+    exact h
 
 -- The trace functional descends to the range of the weak operator.
 private theorem exists_pairing_of_bound {V F : Type*} [NormedAddCommGroup V]
@@ -302,122 +335,6 @@ private noncomputable def weakVector {n : ℕ} {U : TopologicalSpace.Opens (Poin
       (mulLp hc hC).comp (scalarTestLp μ)).prod
       ((mulLp hk hK).comp ((WithLp.sndL 2 ℝ _ _).toLinearMap.comp (testGraph μ))))
 
-private theorem weakVector_pair {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
-    {μ : Measure (Point n)} [IsFiniteMeasureOnCompacts μ]
-    {k c : Point n → ℝ} {K C : ℝ}
-    (hk : AEStronglyMeasurable k μ) (hK : ∀ᵐ p ∂μ, ‖k p‖ ≤ K)
-    (hc : AEStronglyMeasurable c μ) (hC : ∀ᵐ p ∂μ, ‖c p‖ ≤ C)
-    (φ : 𝓓(U, ℝ)) (v : Graph n μ) :
-    ⟪v, weakVector hk hK hc hC φ⟫ =
-      ∫ p, (-(v.fst p * timeDerivative φ p) +
-        k p * ⟪v.snd p, testSpatial φ p⟫ - c p * v.fst p * φ p) ∂μ := by
-  let a := (scalarTestLp μ) (timeDerivative φ)
-  let b := mulLp hc hC (scalarTestLp μ φ)
-  let d := mulLp hk hK (testGraph μ φ).snd
-  change ⟪v.fst, -a - b⟫ + ⟪v.snd, d⟫ = _
-  rw [L2.inner_def, L2.inner_def, ← integral_add (L2.integrable_inner _ _)
-    (L2.integrable_inner _ _)]
-  apply integral_congr_ae
-  filter_upwards [Lp.coeFn_sub (-a) b, Lp.coeFn_neg a,
-    (test_memLp (timeDerivative φ) μ).coeFn_toLp,
-    mulLp_ae hc hC (test_memLp φ μ).coeFn_toLp,
-    mulLp_ae hk hK (spatial_memLp φ μ).coeFn_toLp] with p h₁ h₂ h₃ h₄ h₅
-  change a p = timeDerivative φ p at h₃
-  change b p = c p • φ p at h₄
-  change d p = k p • testSpatial φ p at h₅
-  rw [h₁, Pi.sub_apply, h₂, Pi.neg_apply, h₃, h₄, h₅, real_inner_smul_right,
-    Real.inner_apply, smul_eq_mul]
-  ring
-
-private theorem testTrace_memLp {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : IsOpen Ω)
-    (φ : 𝓓(weakRegion hΩ T, ℝ)) :
-    MemLp (fun x => φ (0, x)) 2 (volume.restrict Ω) := by
-  have hcont : Continuous (fun x => φ (0, x)) :=
-    φ.continuous.comp (continuous_const.prodMk continuous_id)
-  apply hcont.memLp_of_hasCompactSupport
-  refine HasCompactSupport.intro' (φ.hasCompactSupport.image continuous_snd)
-    (φ.hasCompactSupport.image continuous_snd).isClosed ?_
-  intro x hx
-  exact image_eq_zero_of_notMem_tsupport fun hp => hx ⟨(0, x), hp, rfl⟩
-
-private noncomputable def traceTestLp {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : IsOpen Ω) :
-    𝓓(weakRegion hΩ T, ℝ) →ₗ[ℝ] Lp ℝ 2 (volume.restrict Ω) where
-  toFun φ := (testTrace_memLp hΩ φ).toLp _
-  map_add' φ ψ := MemLp.toLp_add (testTrace_memLp hΩ φ) (testTrace_memLp hΩ ψ)
-  map_smul' a φ := MemLp.toLp_const_smul a (testTrace_memLp hΩ φ)
-
-private noncomputable def expTest {n : ℕ} {Ω : Set (Space n)} {T : ℝ} {hΩ : IsOpen Ω}
-    (a : ℝ) (φ : 𝓓(weakRegion hΩ T, ℝ)) : 𝓓(testRegion hΩ, ℝ) where
-  toFun p := exp (a * p.1) * φ p
-  contDiff' := (contDiff_exp.comp (contDiff_const.mul contDiff_fst)).mul φ.contDiff
-  hasCompactSupport' := φ.hasCompactSupport.mul_left
-  tsupport_subset' := tsupport_mul_subset_right.trans
-    (φ.tsupport_subset.trans (Set.prod_mono (subset_univ _) Subset.rfl))
-
-private theorem expTest_spatial {n : ℕ} {Ω : Set (Space n)} {T : ℝ} {hΩ : IsOpen Ω}
-    (a : ℝ) (φ : 𝓓(weakRegion hΩ T, ℝ)) (p : Point n) :
-    testSpatial (expTest a φ) p = exp (a * p.1) • testSpatial φ p := by
-  rw [testSpatial_eq, testSpatial_eq]
-  change gradient (fun x => exp (a * p.1) • φ (p.1, x)) p.2 =
-    exp (a * p.1) • gradient (fun x => φ (p.1, x)) p.2
-  have hd : Differentiable ℝ (fun x => φ (p.1, x)) :=
-    (φ.contDiff.differentiable (by simp)).comp
-      ((differentiable_const (c := p.1)).prodMk differentiable_id)
-  change gradient (exp (a * p.1) • (fun x => φ (p.1, x))) p.2 = _
-  unfold gradient
-  rw [fderiv_const_smul hd.differentiableAt, map_smul]
-
-private theorem time_integration {n : ℕ} {Ω : Set (Space n)} {T : ℝ} {hΩ : IsOpen Ω}
-    (hT : 0 ≤ T) (a : ℝ) (φ : 𝓓(weakRegion hΩ T, ℝ)) :
-    (∫ p in cylinder Ω T, exp (a * p.1) *
-        (-(φ p * timeDerivative φ p) - a / 2 * φ p ^ 2)) =
-      (∫ x in Ω, (φ (0, x)) ^ 2) / 2 := by
-  let f : Point n → ℝ := fun p => exp (a * p.1) *
-    (-(φ p * timeDerivative φ p) - a / 2 * φ p ^ 2)
-  have hcont : Continuous f := by
-    dsimp [f]
-    exact (Real.continuous_exp.comp (continuous_const.mul continuous_fst)).mul
-      ((φ.continuous.mul (timeDerivative φ).continuous).neg.sub
-        (continuous_const.mul (φ.continuous.pow 2)))
-  have hsupp : HasCompactSupport f := by
-    exact ((φ.hasCompactSupport.mul_right).neg.sub
-      ((show HasCompactSupport (fun p => φ p ^ 2) from by
-        rw [show (fun p => φ p ^ 2) = (φ : Point n → ℝ) * φ from funext fun p => sq (φ p)]
-        exact φ.hasCompactSupport.mul_right).mul_left)).mul_left
-  have hf : Integrable f ((volume.restrict (Ioo 0 T)).prod (volume.restrict Ω)) := by
-    rw [Measure.prod_restrict]
-    exact (hcont.integrable_of_hasCompactSupport hsupp).restrict
-  change (∫ p, f p ∂(volume : Measure (Point n)).restrict (cylinder Ω T)) = _
-  rw [cylinder, Measure.volume_eq_prod, ← Measure.prod_restrict, integral_prod_symm f hf]
-  rw [div_eq_mul_inv, ← integral_mul_const]
-  congr 1
-  funext x
-  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hT]
-  have hφT : φ (T, x) = 0 := image_eq_zero_of_notMem_tsupport fun h => by
-    have ht : (T, x) ∈ Iio T ×ˢ Ω := φ.tsupport_subset h
-    exact (lt_irrefl T) ht.1
-  have hdiff : Differentiable ℝ (fun t => φ (t, x)) :=
-    (φ.contDiff.differentiable (by simp)).comp (differentiable_id.prodMk
-      (differentiable_const (c := x)))
-  have hderiv (t : ℝ) :
-      HasDerivAt (fun s => -(exp (a * s) * φ (s, x) ^ 2) / 2) (f (t, x)) t := by
-    have he := (((hasDerivAt_id t).const_mul a).exp)
-    convert ((he.mul ((hdiff t).hasDerivAt.pow 2)).neg.div_const 2) using 1 <;>
-      simp [f, timeDerivative_eq]
-    ring
-  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hderiv t)
-    ((hcont.comp (continuous_id.prodMk continuous_const)).intervalIntegrable 0 T)]
-  simp [hφT]
-  ring
-
-private theorem norm_sq_toLp {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] {μ : Measure α} {f : α → E} (hf : MemLp f 2 μ) :
-    ‖hf.toLp f‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 ∂μ := by
-  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [hf.coeFn_toLp] with x hx
-  rw [hx, real_inner_self_eq_norm_sq]
-
 private theorem weakVector_pair_ae {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
     {μ : Measure (Point n)} [IsFiniteMeasureOnCompacts μ]
     {k c : Point n → ℝ} {K C : ℝ}
@@ -443,6 +360,111 @@ private theorem weakVector_pair_ae {n : ℕ} {U : TopologicalSpace.Opens (Point 
     Real.inner_apply, smul_eq_mul]
   ring
 
+private theorem weakVector_pair {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
+    {μ : Measure (Point n)} [IsFiniteMeasureOnCompacts μ]
+    {k c : Point n → ℝ} {K C : ℝ}
+    (hk : AEStronglyMeasurable k μ) (hK : ∀ᵐ p ∂μ, ‖k p‖ ≤ K)
+    (hc : AEStronglyMeasurable c μ) (hC : ∀ᵐ p ∂μ, ‖c p‖ ≤ C)
+    (φ : 𝓓(U, ℝ)) (v : Graph n μ) :
+    ⟪v, weakVector hk hK hc hC φ⟫ =
+      ∫ p, (-(v.fst p * timeDerivative φ p) +
+        k p * ⟪v.snd p, testSpatial φ p⟫ - c p * v.fst p * φ p) ∂μ := by
+  change ⟪v.fst, _⟫ + ⟪v.snd, _⟫ = _
+  rw [L2.inner_def, L2.inner_def, ← integral_add (L2.integrable_inner _ _)
+    (L2.integrable_inner _ _)]
+  exact integral_congr_ae (weakVector_pair_ae hk hK hc hC φ v)
+
+private theorem testTrace_memLp {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : IsOpen Ω)
+    (φ : 𝓓(weakRegion hΩ T, ℝ)) :
+    MemLp (fun x => φ (0, x)) 2 (volume.restrict Ω) := by
+  have hcont : Continuous (fun x => φ (0, x)) :=
+    φ.continuous.comp (continuous_const.prodMk continuous_id)
+  apply hcont.memLp_of_hasCompactSupport
+  refine HasCompactSupport.intro' (φ.hasCompactSupport.image continuous_snd)
+    (φ.hasCompactSupport.image continuous_snd).isClosed ?_
+  intro x hx
+  exact image_eq_zero_of_notMem_tsupport fun hp => hx ⟨(0, x), hp, rfl⟩
+
+private noncomputable def traceTestLp {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : IsOpen Ω) :
+    𝓓(weakRegion hΩ T, ℝ) →ₗ[ℝ] Lp ℝ 2 (volume.restrict Ω) where
+  toFun φ := (testTrace_memLp hΩ φ).toLp _
+  map_add' φ ψ := MemLp.toLp_add (testTrace_memLp hΩ φ) (testTrace_memLp hΩ ψ)
+  map_smul' a φ := MemLp.toLp_const_smul a (testTrace_memLp hΩ φ)
+
+private theorem weakRegion_le {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω) (T : ℝ) :
+    weakRegion hΩ T ≤ testRegion hΩ :=
+  Set.prod_mono (subset_univ _) Subset.rfl
+
+private noncomputable def expTest {n : ℕ} {U V : TopologicalSpace.Opens (Point n)} (hUV : U ≤ V)
+    (a : ℝ) (φ : 𝓓(U, ℝ)) : 𝓓(V, ℝ) where
+  toFun p := exp (a * p.1) * φ p
+  contDiff' := (contDiff_exp.comp (contDiff_const.mul contDiff_fst)).mul φ.contDiff
+  hasCompactSupport' := φ.hasCompactSupport.mul_left
+  tsupport_subset' := tsupport_mul_subset_right.trans (φ.tsupport_subset.trans hUV)
+
+/-- If a test function `ψ` is `b(t) φ(t, x)` for a test function `φ` and a function `b` of time
+alone, then its spatial gradient is `b(t)` times that of `φ`. -/
+private theorem testSpatial_of_eq_mul {n : ℕ} {U V : TopologicalSpace.Opens (Point n)}
+    {φ : 𝓓(U, ℝ)} {ψ : 𝓓(V, ℝ)} {b : ℝ → ℝ} (h : ∀ p, ψ p = b p.1 * φ p) (p : Point n) :
+    testSpatial ψ p = b p.1 • testSpatial φ p := by
+  have hd : Differentiable ℝ (fun x => φ (p.1, x)) :=
+    (φ.contDiff.differentiable (by simp)).comp
+      ((differentiable_const (c := p.1)).prodMk differentiable_id)
+  simp only [testSpatial_eq, h, gradient]
+  rw [← map_smul, ← fderiv_const_smul hd.differentiableAt]
+  rfl
+
+private theorem expTest_spatial {n : ℕ} {U V : TopologicalSpace.Opens (Point n)} (hUV : U ≤ V)
+    (a : ℝ) (φ : 𝓓(U, ℝ)) (p : Point n) :
+    testSpatial (expTest hUV a φ) p = exp (a * p.1) • testSpatial φ p :=
+  testSpatial_of_eq_mul (b := fun t => exp (a * t)) (fun _ => rfl) p
+
+/-- The density `e^{at} (-φ ∂ₜφ - (a / 2) φ²)`, minus the time derivative of `e^{at} φ² / 2`. -/
+private noncomputable def energyDensity {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
+    (a : ℝ) (φ : 𝓓(U, ℝ)) (p : Point n) : ℝ :=
+  exp (a * p.1) * (-(φ p * timeDerivative φ p) - a / 2 * φ p ^ 2)
+
+private theorem continuous_energyDensity {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
+    (a : ℝ) (φ : 𝓓(U, ℝ)) : Continuous (energyDensity a φ) :=
+  (Real.continuous_exp.comp (continuous_const.mul continuous_fst)).mul
+    ((φ.continuous.mul (timeDerivative φ).continuous).neg.sub
+      (continuous_const.mul (φ.continuous.pow 2)))
+
+private theorem integrable_energyDensity {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
+    (a : ℝ) (φ : 𝓓(U, ℝ)) : Integrable (energyDensity a φ) :=
+  (continuous_energyDensity a φ).integrable_of_hasCompactSupport
+    (φ.hasCompactSupport.mul_right.neg.sub
+      (φ.hasCompactSupport.comp_left (g := fun s => a / 2 * s ^ 2) (by simp))).mul_left
+
+private theorem time_integration {n : ℕ} {Ω : Set (Space n)} {T : ℝ} {hΩ : IsOpen Ω}
+    (hT : 0 ≤ T) (a : ℝ) (φ : 𝓓(weakRegion hΩ T, ℝ)) :
+    (∫ p in cylinder Ω T, energyDensity a φ p) = (∫ x in Ω, (φ (0, x)) ^ 2) / 2 := by
+  have hf : Integrable (energyDensity a φ) ((volume.restrict (Ioo 0 T)).prod (volume.restrict Ω)) :=
+    Measure.prod_restrict (μ := volume) (ν := volume) (Ioo 0 T) Ω ▸
+      (integrable_energyDensity a φ).restrict
+  rw [cylinder, Measure.volume_eq_prod, ← Measure.prod_restrict, integral_prod_symm _ hf]
+  rw [div_eq_mul_inv, ← integral_mul_const]
+  congr 1
+  funext x
+  rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hT]
+  have hφT : φ (T, x) = 0 := image_eq_zero_of_notMem_tsupport fun h => by
+    have ht : (T, x) ∈ Iio T ×ˢ Ω := φ.tsupport_subset h
+    exact (lt_irrefl T) ht.1
+  have hdiff : Differentiable ℝ (fun t => φ (t, x)) :=
+    (φ.contDiff.differentiable (by simp)).comp (differentiable_id.prodMk
+      (differentiable_const (c := x)))
+  have hderiv (t : ℝ) :
+      HasDerivAt (fun s => -(exp (a * s) * φ (s, x) ^ 2) / 2) (energyDensity a φ (t, x)) t := by
+    have he := (((hasDerivAt_id t).const_mul a).exp)
+    convert ((he.mul ((hdiff t).hasDerivAt.pow 2)).neg.div_const 2) using 1 <;>
+      simp [energyDensity, timeDerivative_eq]
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hderiv t)
+    (((continuous_energyDensity a φ).comp
+      (continuous_id.prodMk continuous_const)).intervalIntegrable 0 T)]
+  simp [hφT]
+  ring
+
 -- The positive exponential supplies a coercive term while preserving the initial trace.
 private theorem trace_energy_le {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : IsOpen Ω)
     (hT : 0 ≤ T) {k c : Point n → ℝ} {K C k₀ : ℝ} (hk₀ : 0 < k₀)
@@ -454,39 +476,29 @@ private theorem trace_energy_le {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : 
     (ha : 0 ≤ C + 1) (φ : 𝓓(weakRegion hΩ T, ℝ)) :
     let a := 2 * (C + 1)
     let β := min 1 k₀ * exp (-a * T)
-    let v := testGraph (volume.restrict (cylinder Ω T)) (expTest a φ)
+    let v := testGraph (volume.restrict (cylinder Ω T)) (expTest (weakRegion_le hΩ T) a φ)
     ‖traceTestLp hΩ φ‖ ^ 2 / 2 + β * ‖v‖ ^ 2 ≤
       ⟪v, weakVector hk hK hc hC φ⟫ := by
   intro a β v
   let μ := (volume : Measure (Point n)).restrict (cylinder Ω T)
   let W := weakVector hk hK hc hC φ
-  let f : Point n → ℝ := fun p => exp (a * p.1) *
-    (-(φ p * timeDerivative φ p) - a / 2 * φ p ^ 2)
   let v₁ : Point n → ℝ := fun p => exp (a * p.1) * φ p
   let v₂ : Point n → Space n := fun p => exp (a * p.1) • testSpatial φ p
-  have h₁ : MemLp v₁ 2 μ := test_memLp (expTest a φ) μ
-  have h₂eq : testSpatial (expTest a φ) = v₂ := funext (expTest_spatial a φ)
-  have h₂ : MemLp v₂ 2 μ := h₂eq ▸ spatial_memLp (expTest a φ) μ
+  have h₁ : MemLp v₁ 2 μ := test_memLp (expTest (weakRegion_le hΩ T) a φ) μ
+  have h₂eq : testSpatial (expTest (weakRegion_le hΩ T) a φ) = v₂ := funext (expTest_spatial _ a φ)
+  have h₂ : MemLp v₂ 2 μ := h₂eq ▸ spatial_memLp (expTest (weakRegion_le hΩ T) a φ) μ
   have hv₁ : ⇑v.fst =ᵐ[μ] v₁ := h₁.coeFn_toLp
   have hv₂ : ⇑v.snd =ᵐ[μ] v₂ :=
-    (spatial_memLp (expTest a φ) μ).coeFn_toLp.trans (EventuallyEq.of_eq h₂eq)
-  have hcont : Continuous f :=
-    (Real.continuous_exp.comp (continuous_const.mul continuous_fst)).mul
-      ((φ.continuous.mul (timeDerivative φ).continuous).neg.sub
-        (continuous_const.mul (φ.continuous.pow 2)))
-  have hf : Integrable f μ := (hcont.integrable_of_hasCompactSupport
-    (((φ.hasCompactSupport.mul_right).neg.sub
-      ((show HasCompactSupport (fun p => φ p ^ 2) from by
-        rw [show (fun p => φ p ^ 2) = (φ : Point n → ℝ) * φ from funext fun p => sq (φ p)]
-        exact φ.hasCompactSupport.mul_right).mul_left)).mul_left)).restrict
+    (spatial_memLp (expTest (weakRegion_le hΩ T) a φ) μ).coeFn_toLp.trans (EventuallyEq.of_eq h₂eq)
+  have hf : Integrable (energyDensity a φ) μ := (integrable_energyDensity a φ).restrict
   have hi₁ := h₁.integrable_norm_pow (by norm_num)
   have hi₂ := h₂.integrable_norm_pow (by norm_num)
   have hnorm : ‖v‖ ^ 2 = ∫ p, (‖v₁ p‖ ^ 2 + ‖v₂ p‖ ^ 2) ∂μ := by
     rw [WithLp.prod_norm_sq_eq_of_L2, integral_add hi₁ hi₂]
-    change ‖h₁.toLp v₁‖ ^ 2 + ‖(spatial_memLp (expTest a φ) μ).toLp _‖ ^ 2 = _
+    change ‖h₁.toLp v₁‖ ^ 2 + ‖(spatial_memLp (expTest (weakRegion_le hΩ T) a φ) μ).toLp _‖ ^ 2 = _
     rw [norm_sq_toLp, norm_sq_toLp]
     rw [h₂eq]
-  have htrace : ‖traceTestLp hΩ φ‖ ^ 2 / 2 = ∫ p, f p ∂μ := by
+  have htrace : ‖traceTestLp hΩ φ‖ ^ 2 / 2 = ∫ p, energyDensity a φ p ∂μ := by
     change ‖(testTrace_memLp hΩ φ).toLp _‖ ^ 2 / 2 = _
     rw [norm_sq_toLp, time_integration hT a φ]
     simp only [Real.norm_eq_abs, sq_abs]
@@ -527,11 +539,35 @@ private theorem trace_energy_le {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : 
   have hgrad' := mul_le_mul_of_nonneg_right ((hβ.trans (min_le_right _ _)).trans hkp)
     (sq_nonneg ‖testSpatial φ p‖)
   have he' := mul_le_mul_of_nonneg_left (add_le_add hval' hgrad') (exp_nonneg (a * p.1))
-  dsimp [f, v₁, v₂]
+  dsimp [energyDensity, v₁, v₂]
   rw [abs_mul, abs_of_pos (exp_pos _), mul_pow, sq_abs,
     norm_smul, Real.norm_eq_abs, abs_of_pos (exp_pos _), mul_pow,
     real_inner_smul_left, real_inner_self_eq_norm_sq]
   nlinarith only [he']
+
+/-- If `0 < a`, `0 ≤ y` and `a x² ≤ y x`, then `x ≤ y / a`. -/
+private theorem le_div_of_mul_sq_le {a x y : ℝ} (ha : 0 < a) (hy : 0 ≤ y)
+    (h : a * x ^ 2 ≤ y * x) : x ≤ y / a := by
+  rw [le_div_iff₀ ha]
+  rcases le_or_gt x 0 with hx | hx
+  · exact (mul_nonpos_of_nonpos_of_nonneg hx ha.le).trans hy
+  · exact le_of_mul_le_mul_right (by linarith only [h]) hx
+
+/-- For open `Ω` and `c` continuous on `[0, T]`, the reaction coefficient `(t, x) ↦ c(t)` is almost
+everywhere strongly measurable on the cylinder `(0, T) × Ω`, and some `C ≥ 0` bounds `|c(t)|` almost
+everywhere there. -/
+private theorem exists_reaction_bound {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : IsOpen Ω)
+    {c : ℝ → ℝ} (hc : ContinuousOn c (Icc 0 T)) :
+    ∃ C, 0 ≤ C ∧
+      AEStronglyMeasurable (fun p : Point n => c p.1) (volume.restrict (cylinder Ω T)) ∧
+      ∀ᵐ p ∂(volume : Measure (Point n)).restrict (cylinder Ω T), ‖c p.1‖ ≤ C := by
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
+  have hQ : MeasurableSet (cylinder Ω T) := measurableSet_Ioo.prod hΩ.measurableSet
+  have hcont : ContinuousOn (fun p : Point n => c p.1) (cylinder Ω T) :=
+    hc.comp continuous_fst.continuousOn fun _ hp => Ioo_subset_Icc_self hp.1
+  exact ⟨max C 0, le_max_right _ _, hcont.aestronglyMeasurable hQ,
+    (ae_restrict_mem hQ).mono fun p hp =>
+      (hC p.1 (Ioo_subset_Icc_self hp.1)).trans (le_max_left _ _)⟩
 
 set_option maxHeartbeats 800000 in
 -- The estimate uses the norm on the dual of a closed subspace of a product of two L² spaces.
@@ -547,15 +583,7 @@ private theorem exists_weakSolution {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   have : CompleteSpace V := (Submodule.isClosed_topologicalClosure _).completeSpace_coe
   have hmem : ∀ᵐ p ∂μ, p ∈ cylinder Ω T :=
     ae_restrict_mem (measurableSet_Ioo.prod hΩ.measurableSet)
-  obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
-  let C := max C₀ 0
-  have hCpos : 0 ≤ C := le_max_right _ _
-  have hc' : AEStronglyMeasurable (fun p : Point n => c p.1) μ := by
-    have hcont : ContinuousOn (fun p : Point n => c p.1) (cylinder Ω T) :=
-      hc.comp continuous_fst.continuousOn fun _ hp => Ioo_subset_Icc_self hp.1
-    exact hcont.aestronglyMeasurable (measurableSet_Ioo.prod hΩ.measurableSet)
-  have hC : ∀ᵐ p ∂μ, ‖c p.1‖ ≤ C := hmem.mono fun p hp =>
-    (hC₀ p.1 (Ioo_subset_Icc_self hp.1)).trans (le_max_left _ _)
+  obtain ⟨C, hCpos, hc', hC⟩ := exists_reaction_bound hΩ hc
   have hk' : AEStronglyMeasurable (fun p : Point n => k p.2) μ :=
     (hk.comp measurable_snd).aestronglyMeasurable
   have hK' : ∀ᵐ p ∂μ, ‖k p.2‖ ≤ K := hmem.mono fun p hp => by
@@ -572,21 +600,15 @@ private theorem exists_weakSolution {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   have hβ : 0 < β := mul_pos (lt_min one_pos hk₀) (exp_pos _)
   have hb (φ : 𝓓(weakRegion hΩ T, ℝ)) :
       ‖L φ‖ ≤ (‖hy₀.toLp y₀‖ * Real.sqrt (2 / β)) * ‖A φ‖ := by
-    let v : V := ⟨testGraph μ (expTest a φ),
-      Submodule.le_topologicalClosure _ ⟨expTest a φ, rfl⟩⟩
+    let v : V := ⟨testGraph μ (expTest (weakRegion_le hΩ T) a φ),
+      Submodule.le_topologicalClosure _ ⟨expTest (weakRegion_le hΩ T) a φ, rfl⟩⟩
     have h₁ := trace_energy_le hΩ hT hk₀ hk' hK' hc' hC hklo (by positivity) φ
     change ‖traceTestLp hΩ φ‖ ^ 2 / 2 + β * ‖v‖ ^ 2 ≤ ⟪v.val, W φ⟫ at h₁
     rw [real_inner_comm (W φ) v.val] at h₁
     change ‖traceTestLp hΩ φ‖ ^ 2 / 2 + β * ‖v‖ ^ 2 ≤ A φ v at h₁
     have h₂ := (le_norm_self (A φ v)).trans ((A φ).le_opNorm v)
-    have hv : ‖v‖ ≤ ‖A φ‖ / β := by
-      by_cases hz : ‖v‖ = 0
-      · rw [hz]
-        positivity
-      · have hn : 0 < ‖v‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)
-        apply (le_div_iff₀ hβ).2
-        refine le_of_mul_le_mul_right ?_ hn
-        nlinarith only [h₁, h₂, sq_nonneg ‖traceTestLp hΩ φ‖]
+    have hv : ‖v‖ ≤ ‖A φ‖ / β := le_div_of_mul_sq_le hβ (A φ).opNorm_nonneg
+      (by linarith only [h₁, h₂, sq_nonneg ‖traceTestLp hΩ φ‖])
     have h₃ := mul_le_mul_of_nonneg_left hv (norm_nonneg (A φ))
     have hsqr : (Real.sqrt (2 / β) * ‖A φ‖) ^ 2 = 2 * (‖A φ‖ * (‖A φ‖ / β)) := by
       rw [mul_pow, Real.sq_sqrt (div_nonneg (by norm_num) hβ.le)]
@@ -611,11 +633,8 @@ private theorem exists_weakSolution {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   change ⟪W ψ, v.val⟫ = ⟪hy₀.toLp y₀, traceTestLp hΩ ψ⟫ at heq
   rw [real_inner_comm v.val (W ψ), weakVector_pair hk' hK' hc' hC] at heq
   have hload : ⟪hy₀.toLp y₀, traceTestLp hΩ ψ⟫ = ∫ x in Ω, y₀ x * φ 0 x := by
-    rw [L2.inner_def]
-    apply integral_congr_ae
-    filter_upwards [hy₀.coeFn_toLp, (testTrace_memLp hΩ ψ).coeFn_toLp] with x h₁ h₂
-    change traceTestLp hΩ ψ x = ψ (0, x) at h₂
-    rw [h₁, h₂, Real.inner_apply]
+    refine (toLp_inner_eq hy₀ (testTrace_memLp hΩ ψ)).trans ?_
+    simp only [Real.inner_apply]
     rfl
   rw [hload] at heq
   simpa only [timeDerivative_eq, testSpatial_eq, ψ, TestFunction.coe_mk, Function.uncurry,
@@ -768,40 +787,6 @@ private theorem cutPrimitive_spatial {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   apply intervalIntegral.integral_congr
   exact fun t _ => (testSpatial_eq φ (t, p.2)).symm
 
-private theorem testGraph_tendsto_iff {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
-    {μ : Measure (Point n)} [IsFiniteMeasureOnCompacts μ] (φ : ℕ → 𝓓(U, ℝ))
-    {y : Point n → ℝ} {g : Point n → Space n} (hy : MemLp y 2 μ) (hg : MemLp g 2 μ) :
-    Tendsto (fun m => testGraph μ (φ m)) atTop (𝓝 (WithLp.toLp 2 (hy.toLp y, hg.toLp g))) ↔
-      Tendsto (fun m => ∫ p, ((φ m p - y p) ^ 2 + ‖testSpatial (φ m) p - g p‖ ^ 2) ∂μ)
-        atTop (𝓝 0) := by
-  let u := WithLp.toLp 2 (hy.toLp y, hg.toLp g)
-  let d (m : ℕ) := ‖testGraph μ (φ m) - u‖
-  have heq (m : ℕ) : d m ^ 2 =
-      ∫ p, ((φ m p - y p) ^ 2 + ‖testSpatial (φ m) p - g p‖ ^ 2) ∂μ := by
-    change ‖testGraph μ (φ m) - u‖ ^ 2 = _
-    rw [WithLp.prod_norm_sq_eq_of_L2]
-    change ‖(test_memLp (φ m) μ).toLp (φ m) - hy.toLp y‖ ^ 2 +
-      ‖(spatial_memLp (φ m) μ).toLp (testSpatial (φ m)) - hg.toLp g‖ ^ 2 = _
-    have hi₁ : Integrable (fun p => ‖φ m p - y p‖ ^ 2) μ :=
-      ((test_memLp (φ m) μ).sub hy).integrable_norm_pow (by norm_num)
-    have hi₂ : Integrable (fun p => ‖testSpatial (φ m) p - g p‖ ^ 2) μ :=
-      ((spatial_memLp (φ m) μ).sub hg).integrable_norm_pow (by norm_num)
-    rw [norm_sub_toLp_sq, norm_sub_toLp_sq, ← integral_add hi₁ hi₂]
-    apply integral_congr_ae
-    exact Eventually.of_forall fun p => by
-      change ‖φ m p - y p‖ ^ 2 + _ = _
-      rw [Real.norm_eq_abs, sq_abs]
-  simp_rw [← heq]
-  rw [tendsto_iff_norm_sub_tendsto_zero]
-  change Tendsto d atTop (𝓝 0) ↔ Tendsto (fun m => d m ^ 2) atTop (𝓝 0)
-  constructor
-  · intro h
-    simpa using h.pow 2
-  · intro h
-    have hh := Real.continuous_sqrt.continuousAt.tendsto.comp h
-    have hs (m : ℕ) : √(d m ^ 2) = d m := Real.sqrt_sq (norm_nonneg _)
-    simpa only [Function.comp_def, Real.sqrt_zero, hs] using hh
-
 private theorem mem_graph_of_energy {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
     (hΩ : IsOpen Ω) {y : ℝ → Space n → ℝ} {g : ℝ → Space n → Space n}
     (h : IsDirichletEnergy Ω T y g) :
@@ -850,14 +835,8 @@ private noncomputable def cutoffTest {n : ℕ} {Ω : Set (Space n)} {T : ℝ} {h
 
 private theorem cutoffTest_spatial {n : ℕ} {Ω : Set (Space n)} {T : ℝ} {hΩ : IsOpen Ω}
     (hT : 0 < T) (m : ℕ) (φ : 𝓓(testRegion hΩ, ℝ)) (p : Point n) :
-    testSpatial (cutoffTest hT m φ) p = rightCutoff hT m p.1 • testSpatial φ p := by
-  rw [testSpatial_eq, testSpatial_eq]
-  change gradient (rightCutoff hT m p.1 • (fun x => φ (p.1, x))) p.2 = _
-  have hd : Differentiable ℝ (fun x => φ (p.1, x)) :=
-    (φ.contDiff.differentiable (by simp)).comp
-      ((differentiable_const (c := p.1)).prodMk differentiable_id)
-  unfold gradient
-  rw [fderiv_const_smul hd.differentiableAt, map_smul]
+    testSpatial (cutoffTest hT m φ) p = rightCutoff hT m p.1 • testSpatial φ p :=
+  testSpatial_of_eq_mul (fun _ => rfl) p
 
 private theorem cutoff_eventually_eq_one {t T : ℝ} (hT : 0 < T) (ht : t ∈ Ioo 0 T) :
     ∀ᶠ m in atTop, rightCutoff hT m t = 1 := by
@@ -888,18 +867,10 @@ private theorem weakGraph_dense {n : ℕ} {Ω : Set (Space n)} {T : ℝ} (hΩ : 
   have hbase : Integrable (fun p => ‖φ p‖ ^ 2 + ‖testSpatial φ p‖ ^ 2) μ :=
     ((test_memLp φ μ).integrable_norm_pow (by norm_num)).add
       ((spatial_memLp φ μ).integrable_norm_pow (by norm_num))
-  have hsp (m : ℕ) : Continuous (testSpatial (cutoffTest hT m φ)) := by
-    rw [show testSpatial (cutoffTest hT m φ) =
-      (fun p => rightCutoff hT m p.1 • testSpatial φ p) from funext (cutoffTest_spatial hT m φ)]
-    have hd := φ.contDiff.continuous_fderiv (by simp)
-    exact ((rightCutoff hT m).continuous.comp continuous_fst).smul
-      ((InnerProductSpace.toDual ℝ (Space n)).symm.continuous.comp (by fun_prop))
-  have hc : Continuous (testSpatial φ) := by
-    have hd := φ.contDiff.continuous_fderiv (by simp)
-    exact (InnerProductSpace.toDual ℝ (Space n)).symm.continuous.comp (by fun_prop)
   have hmeas (m : ℕ) : AEStronglyMeasurable (F m) μ :=
     ((((cutoffTest hT m φ).continuous.sub φ.continuous).pow 2).add
-      (((hsp m).sub hc).norm.pow 2)).aestronglyMeasurable
+      (((testSpatial_contDiff _).continuous.sub
+        (testSpatial_contDiff φ).continuous).norm.pow 2)).aestronglyMeasurable
   have hb (m : ℕ) : ∀ᵐ p ∂μ, ‖F m p‖ ≤ ‖φ p‖ ^ 2 + ‖testSpatial φ p‖ ^ 2 := by
     filter_upwards [] with p
     let b := rightCutoff hT m p.1
@@ -948,15 +919,6 @@ private theorem integrable_inner_of_memLp {α E : Type*} [MeasurableSpace α]
     (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
     Integrable (fun p => ⟪f p, g p⟫) μ := by
   refine (L2.integrable_inner (hf.toLp f) (hg.toLp g)).congr ?_
-  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with p h₁ h₂
-  simp only [h₁, h₂]
-
-private theorem toLp_inner_eq {α E : Type*} [MeasurableSpace α] [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] {μ : Measure α} {f g : α → E}
-    (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
-    ⟪hf.toLp f, hg.toLp g⟫ = ∫ p, ⟪f p, g p⟫ ∂μ := by
-  rw [L2.inner_def]
-  apply integral_congr_ae
   filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with p h₁ h₂
   simp only [h₁, h₂]
 
@@ -1080,41 +1042,7 @@ private theorem dampedPrimitive_norm {n : ℕ} {E : Type*} [NormedAddCommGroup E
   change a * (∫ p, ‖P p‖ ^ 2 ∂μ) ≤ ∫ p, ⟪f p, P p⟫ ∂μ at h
   rw [← norm_sq_toLp hP, ← toLp_inner_eq hF hP] at h
   have hc := real_inner_le_norm (hF.toLp f) (hP.toLp P)
-  apply (le_div_iff₀ ha).2
-  by_cases hz : ‖hP.toLp P‖ = 0
-  · change ‖hP.toLp P‖ * a ≤ _
-    rw [hz, zero_mul]
-    exact norm_nonneg _
-  · have hp : 0 < ‖hP.toLp P‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)
-    refine le_of_mul_le_mul_right ?_ hp
-    nlinarith only [h, hc]
-
-private theorem testSpatial_contDiff {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
-    (φ : 𝓓(U, ℝ)) : ContDiff ℝ ∞ (testSpatial φ) := by
-  have hd : ContDiff ℝ ∞ (fderiv ℝ φ) := φ.contDiff.fderiv_right (by simp)
-  have h : ContDiff ℝ ∞ (fun p => (fderiv ℝ φ p).comp
-      (ContinuousLinearMap.inr ℝ ℝ (Space n))) := by
-    fun_prop
-  let R := (InnerProductSpace.toDual ℝ (Space n)).symm.toContinuousLinearEquiv
-  exact R.toContinuousLinearMap.contDiff.comp h
-
-private noncomputable def weightTest {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
-    (a : ℝ) (φ : 𝓓(U, ℝ)) : 𝓓(U, ℝ) where
-  toFun p := exp (a * p.1) * φ p
-  contDiff' := (Real.contDiff_exp.comp (contDiff_const.mul contDiff_fst)).mul φ.contDiff
-  hasCompactSupport' := φ.hasCompactSupport.mul_left
-  tsupport_subset' := tsupport_mul_subset_right.trans φ.tsupport_subset
-
-private theorem weightTest_spatial {n : ℕ} {U : TopologicalSpace.Opens (Point n)}
-    (a : ℝ) (φ : 𝓓(U, ℝ)) (p : Point n) :
-    testSpatial (weightTest a φ) p = exp (a * p.1) • testSpatial φ p := by
-  rw [testSpatial_eq, testSpatial_eq]
-  change gradient (exp (a * p.1) • (fun x => φ (p.1, x))) p.2 = _
-  have hd : Differentiable ℝ (fun x => φ (p.1, x)) :=
-    (φ.contDiff.differentiable (by simp)).comp
-      ((differentiable_const (c := p.1)).prodMk differentiable_id)
-  unfold gradient
-  rw [fderiv_const_smul hd.differentiableAt, map_smul]
+  exact le_div_of_mul_sq_le ha (norm_nonneg _) (h.trans hc)
 
 private theorem norm_Lp_le_of_ae_bound {α E : Type*} [MeasurableSpace α]
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] {μ : Measure α}
@@ -1138,7 +1066,7 @@ private theorem dampedTest_form {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω)
     let hK' : ∀ᵐ p ∂μ, ‖k p.2‖ ≤ K :=
       (ae_restrict_mem (measurableSet_Ioo.prod hΩ.measurableSet)).mono fun p hp => hK p.2 hp.2
     let a := C + 1
-    let w := weakVector hk' hK' hc hC (cutPrimitive (weightTest (-2 * a) φ))
+    let w := weakVector hk' hK' hc hC (cutPrimitive (expTest le_rfl (-2 * a) φ))
     let v := testGraph μ φ
     (exp (-a * T) ^ 2 / a) * ‖v.fst‖ ^ 2 ≤ ⟪v, w⟫ ∧
       ‖w‖ ≤ (1 + C / a + K / a) * ‖v‖ := by
@@ -1148,7 +1076,7 @@ private theorem dampedTest_form {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω)
   let G (p : Point n) := b p • testSpatial φ p
   let P := dampedPrimitive a T F
   let Q := dampedPrimitive a T G
-  let ψ := cutPrimitive (weightTest (-2 * a) φ)
+  let ψ := cutPrimitive (expTest le_rfl (-2 * a) φ)
   have ha : 0 < a := by dsimp [a]; linarith
   have hmem : ∀ᵐ p ∂μ, p ∈ cylinder Ω T :=
     ae_restrict_mem (measurableSet_Ioo.prod hΩ.measurableSet)
@@ -1166,6 +1094,10 @@ private theorem dampedTest_form {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω)
   have hblo (p : Point n) (hp : p ∈ cylinder Ω T) : exp (-a * T) ≤ b p :=
     exp_le_exp.mpr (mul_le_mul_of_nonpos_left hp.1.2.le (neg_nonpos.mpr ha.le))
   have hbpos (p : Point n) : 0 < b p := exp_pos _
+  have hbn {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] (p : Point n)
+      (hp : p ∈ cylinder Ω T) (x : E) : ‖b p • x‖ ≤ ‖x‖ := by
+    rw [norm_smul, Real.norm_of_nonneg (hbpos p).le]
+    exact mul_le_of_le_one_left (norm_nonneg _) (hbhi p hp)
   have he (p : Point n) : exp (-2 * a * p.1) = b p * b p := by
     rw [← exp_add]
     congr 1
@@ -1179,7 +1111,7 @@ private theorem dampedTest_form {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω)
     have hp' := Ioo_subset_Icc_self hp.1
     have ht : leftCutoff T p.1 = 1 := (leftCutoff_locally_one hp').eq_of_nhds
     refine ⟨?_, ?_, ?_⟩
-    · change leftCutoff T p.1 * backwardIntegral T (weightTest (-2 * a) φ) p =
+    · change leftCutoff T p.1 * backwardIntegral T (expTest le_rfl (-2 * a) φ) p =
         b p * (exp (a * p.1) * backwardIntegral T (fun q => b q * F q) p)
       rw [ht, one_mul, ← mul_assoc, hcancel, one_mul]
       apply congrArg (fun f => backwardIntegral T f p)
@@ -1190,12 +1122,12 @@ private theorem dampedTest_form {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω)
       change -(exp (-2 * a * p.1) * φ p) = -(b p * (b p * φ p))
       rw [he, mul_assoc]
     · rw [cutPrimitive_spatial _ _ hp']
-      change backwardIntegral T (testSpatial (weightTest (-2 * a) φ)) p =
+      change backwardIntegral T (testSpatial (expTest le_rfl (-2 * a) φ)) p =
         b p • (exp (a * p.1) • backwardIntegral T (fun q => b q • G q) p)
       rw [smul_smul, hcancel, one_smul]
       apply congrArg (fun f => backwardIntegral T f p)
       funext q
-      rw [weightTest_spatial, he]
+      rw [expTest_spatial, he]
       change (b q * b q) • testSpatial φ q = b q • (b q • testSpatial φ q)
       rw [mul_smul]
   have hreaction : Integrable (fun p => c p.1 * ⟪F p, P p⟫) μ := by
@@ -1269,40 +1201,28 @@ private theorem dampedTest_form {n : ℕ} {Ω : Set (Space n)} (hΩ : IsOpen Ω)
       apply (norm_Lp_le_of_ae_bound X hF₂ zero_le_one ?_).trans_eq (one_mul _)
       filter_upwards [(test_memLp (timeDerivative ψ) μ).coeFn_toLp, hmem] with p hx hp
       change X p = timeDerivative ψ p at hx
-      rw [hx, (hψ p hp).2.1, norm_neg, norm_mul, Real.norm_eq_abs (b p), abs_of_pos (hbpos p)]
-      exact mul_le_mul_of_nonneg_right (hbhi p hp) (norm_nonneg _)
+      rw [hx, (hψ p hp).2.1, norm_neg, one_mul]
+      exact hbn p hp (F p)
     have hY : ‖Y‖ ≤ C * ‖hP₂.toLp P‖ := by
       apply norm_Lp_le_of_ae_bound Y hP₂ hC₀
       filter_upwards [mulLp_ae hc hC (test_memLp ψ μ).coeFn_toLp, hmem, hC] with p hy hp hcp
       change Y p = c p.1 • ψ p at hy
-      rw [hy, (hψ p hp).1, norm_smul, norm_mul, Real.norm_eq_abs (b p), abs_of_pos (hbpos p)]
-      exact mul_le_mul hcp (mul_le_of_le_one_left (norm_nonneg _) (hbhi p hp))
-        (mul_nonneg (hbpos p).le (norm_nonneg _)) hC₀
+      rw [hy, (hψ p hp).1, norm_smul]
+      exact mul_le_mul hcp (hbn p hp (P p)) (norm_nonneg _) hC₀
     have hZ : ‖Z‖ ≤ K * ‖hQ₂.toLp Q‖ := by
       apply norm_Lp_le_of_ae_bound Z hQ₂ hK₀
       filter_upwards [mulLp_ae hk' hK' (spatial_memLp ψ μ).coeFn_toLp, hmem] with p hz hp
       change Z p = k p.2 • testSpatial ψ p at hz
-      rw [hz, (hψ p hp).2.2, norm_smul, norm_smul, Real.norm_eq_abs (b p), abs_of_pos (hbpos p)]
-      exact mul_le_mul (hK _ hp.2) (mul_le_of_le_one_left (norm_nonneg _) (hbhi p hp))
-        (mul_nonneg (hbpos p).le (norm_nonneg _)) hK₀
-    have hFN : ‖hF₂.toLp F‖ ≤ ‖v‖ := by
-      refine (norm_toLp_le_of_ae_bound hF₂ (test_memLp φ μ) zero_le_one ?_).trans ?_
-      · filter_upwards [hmem] with p hp
-        change ‖b p * φ p‖ ≤ _
-        rw [norm_mul, Real.norm_eq_abs (b p), abs_of_pos (hbpos p)]
-        exact mul_le_mul_of_nonneg_right (hbhi p hp) (norm_nonneg _)
-      · rw [one_mul]
-        change ‖v.fst‖ ≤ ‖v‖
-        exact WithLp.norm_fst_le _ v
-    have hGN : ‖hG₂.toLp G‖ ≤ ‖v‖ := by
-      refine (norm_toLp_le_of_ae_bound hG₂ (spatial_memLp φ μ) zero_le_one ?_).trans ?_
-      · filter_upwards [hmem] with p hp
-        change ‖b p • testSpatial φ p‖ ≤ _
-        rw [norm_smul, Real.norm_eq_abs (b p), abs_of_pos (hbpos p)]
-        exact mul_le_mul_of_nonneg_right (hbhi p hp) (norm_nonneg _)
-      · rw [one_mul]
-        change ‖v.snd‖ ≤ ‖v‖
-        exact WithLp.norm_snd_le _ v
+      rw [hz, (hψ p hp).2.2, norm_smul]
+      exact mul_le_mul (hK _ hp.2) (hbn p hp (Q p)) (norm_nonneg _) hK₀
+    have hFN : ‖hF₂.toLp F‖ ≤ ‖v‖ :=
+      (norm_toLp_le_of_ae_bound hF₂ (test_memLp φ μ) zero_le_one (hmem.mono fun p hp =>
+        (hbn p hp (φ p)).trans_eq (one_mul _).symm)).trans
+        ((one_mul _).trans_le (WithLp.norm_fst_le _ v))
+    have hGN : ‖hG₂.toLp G‖ ≤ ‖v‖ :=
+      (norm_toLp_le_of_ae_bound hG₂ (spatial_memLp φ μ) zero_le_one (hmem.mono fun p hp =>
+        (hbn p hp (testSpatial φ p)).trans_eq (one_mul _).symm)).trans
+        ((one_mul _).trans_le (WithLp.norm_snd_le _ v))
     have hw : ‖w‖ ≤ ‖w.fst‖ + ‖w.snd‖ := by
       apply (sq_le_sq₀ (norm_nonneg _) (add_nonneg (norm_nonneg _) (norm_nonneg _))).1
       rw [WithLp.prod_norm_sq_eq_of_L2]
@@ -1459,10 +1379,8 @@ private theorem weakSolution_unique {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   let v := v₁ - v₂
   have hv : v ∈ dirichletGraph hΩ T := (dirichletGraph hΩ T).sub_mem
     (mem_graph_of_energy hΩ hs₁.1) (mem_graph_of_energy hΩ hs₂.1)
-  obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
-  let C := max C₀ 0
+  obtain ⟨C, hCpos, hc', hC⟩ := exists_reaction_bound hΩ hc
   let K' := max K 0
-  have hCpos : 0 ≤ C := le_max_right _ _
   have hKpos : 0 ≤ K' := le_max_right _ _
   have hKbound (x : Space n) (hx : x ∈ Ω) : ‖k x‖ ≤ K' := by
     obtain ⟨hl, hu⟩ := hK x hx
@@ -1474,12 +1392,6 @@ private theorem weakSolution_unique {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   have hk' : AEStronglyMeasurable (fun p : Point n => k p.2) μ :=
     (hk.comp measurable_snd).aestronglyMeasurable
   have hK' : ∀ᵐ p ∂μ, ‖k p.2‖ ≤ K' := hmem.mono fun p hp => hKbound p.2 hp.2
-  have hc' : AEStronglyMeasurable (fun p : Point n => c p.1) μ := by
-    have hcont : ContinuousOn (fun p : Point n => c p.1) (cylinder Ω T) :=
-      hc.comp continuous_fst.continuousOn fun _ hp => Ioo_subset_Icc_self hp.1
-    exact hcont.aestronglyMeasurable (measurableSet_Ioo.prod hΩ.measurableSet)
-  have hC : ∀ᵐ p ∂μ, ‖c p.1‖ ≤ C := hmem.mono fun p hp =>
-    (hC₀ p.1 (Ioo_subset_Icc_self hp.1)).trans (le_max_left _ _)
   let W := weakVector (U := weakRegion hΩ T) hk' hK' hc' hC
   have hsol (φ : 𝓓(weakRegion hΩ T, ℝ)) (w : Graph n μ)
       {y : ℝ → Space n → ℝ} {g : ℝ → Space n → Space n}
@@ -1511,7 +1423,7 @@ private theorem weakSolution_unique {n : ℕ} {Ω : Set (Space n)} {T : ℝ}
   have ha : 0 < a := by dsimp [a]; linarith
   have hf : v.fst = 0 := graph_value_zero hΩ hT hv W hW
     (δ := exp (-a * T) ^ 2 / a) (D := 1 + C / a + K' / a) (by positivity) fun φ =>
-      ⟨cutPrimitive (weightTest (-2 * a) φ),
+      ⟨cutPrimitive (expTest le_rfl (-2 * a) φ),
         dampedTest_form hΩ hΩb hT.le hk hKbound hkpos hKpos hCpos hc' hC φ⟩
   have hg := graph_gradient_zero hΩ hv hf
   have hfeq : v₁.fst = v₂.fst := sub_eq_zero.mp hf

@@ -26,6 +26,8 @@ The bound is not exact in heavy traffic without a specified family of queues. Fo
 
 The cited preprint is unrefereed. It supplies the bounded-input identity; the truncation above extends the bound to square-integrable inputs.
 
+**The argument without truncation.** Let $X = V - U$ be independent of $W$, and write $W' = \max(0, W + X)$ and $I = W' - (W + X) = \max(0, -(W + X)) \ge 0$, so $W' I = 0$. Suppose $\mathbb E[W^2] < \infty$. Stationarity gives $\mathbb E[W'] = \mathbb E[W]$ and $\mathbb E[W'^2] = \mathbb E[W^2]$, hence $\mathbb E[I] = -\mathbb E[X]$ and, squaring $W' - I = W + X$, $\mathbb E[I^2] = 2\,\mathbb E[W]\,\mathbb E[X] + \mathbb E[X^2]$. Since $\mathbb E[I^2] \ge \mathbb E[I]^2 = \mathbb E[X]^2$, this gives $-2\,\mathbb E[W]\,\mathbb E[X] \le \operatorname{Var}(X) = \operatorname{Var}(U) + \operatorname{Var}(V)$, which is the bound. The condition $\mathbb E[W^2] < \infty$ holds when $\mathbb E[V^3] < \infty$ but can fail when only $\mathbb E[V^2] < \infty$; the truncation above avoids it.
+
 ## Depends on
 
 - [The supremum of the random walk is a stationary law of Lindley's recursion](stationary-law-of-the-lindley-recursion.md)

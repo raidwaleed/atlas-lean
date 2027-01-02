@@ -321,7 +321,7 @@ theorem mul_cost_le_integral {γ R0 T : ℝ} {C ρ I : ℝ → ℝ} (hγ : 0 < �
     have := intervalIntegral.integral_mono_on hT.le hRi intervalIntegrable_const
       (fun t ht => (hRmem t ht).2)
     simpa [mul_comm] using this
-  obtain ⟨hcv, hanti⟩ := convexOn_comp_div hR0 hC hCm
+  obtain ⟨hcv, -⟩ := convexOn_comp_div hR0 hC hCm
   have hfi : IntervalIntegrable (fun t => C (R0 / Rr t)) volume 0 T := by
     refine hCi.congr fun t ht => ?_
     rw [uIoc_of_le hT.le] at ht
@@ -329,7 +329,7 @@ theorem mul_cost_le_integral {γ R0 T : ℝ} {C ρ I : ℝ → ℝ} (hγ : 0 < �
     simp only [hRr]
     rw [div_div_cancel₀ hR0.ne']
   have hJ := MetaMathlibExt.ConvexAntitone.mul_le_intervalIntegral_comp_of_convexOn_antitoneOn_Ioc
-    hT hcv hanti hRmem hRi hfi
+    hT.le hcv (fun t ht => hRmem t (Ioo_subset_Icc_self ht)) hRi hfi
   rw [havg] at hJ
   refine ⟨by rw [← havg]; positivity, by rw [← havg, div_le_iff₀ hT]; linarith, ?_⟩
   refine hJ.trans (le_of_eq (intervalIntegral.integral_congr fun t ht => ?_))

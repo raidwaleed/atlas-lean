@@ -23,7 +23,7 @@ $\bigcup_{i=1}^n (f\times f)^i(\mathcal P)$. Then for all sufficiently small $d 
 those of $f \times f$), and almost every initial condition converges to one of them. If moreover $n$ is not a power of $2$, $F$ has infinitely many
 unstable periodic orbits.
 
-## Expansion
+## Proof sketch
 
 At $d = 0$ the stable periodic orbits of $f \times f$ are products of stable orbits of $f$: extinction in both patches, persistence on the cycle
 in one patch only (two asymmetric orbits) and the $n$ relative phase shifts of the cycle in both patches. Coupling moves these orbits: when

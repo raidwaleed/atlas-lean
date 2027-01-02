@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.Enumerative.WeakAscentAvoiderPattern101
 import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentClass211
 import MathlibExt.Combinatorics.Enumerative.WeakAscentAvoiderDiagonal
 import Mathlib.RingTheory.PowerSeries.Inverse
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Weak ascent sequences and the generating function of the Catalan numbers

@@ -25,7 +25,8 @@ This module proves `satDec_polyManyOneRed_minMaxMulticenterUnitPlanarDegreeThree
 from DOMINATING SET on planar graphs of maximum degree 3. The new instance has unit weights and
 lengths, `B = 1`, and the same graph up to isolated vertices: the number of vertices of a DOMINATING
 SET instance is written in binary, so the map keeps only the vertices with neighbours, relabels them
-and adds a polynomial number of isolated vertices. The proof is derived here.
+and adds a polynomial number of isolated vertices. This is the reduction from DOMINATING SET that
+Garey and Johnson (1979, problem ND50) record (Kolen); it is formalized here.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinMaxMulticenterUnitPlanarDegreeThree
@@ -76,7 +77,11 @@ private theorem degree_le (φ : G →g H) (hφ : Set.InjOn φ G.support) (v : V)
     (hφ.mono (G.neighborSet_subset_support v))
 
 -- Draw the vertices with neighbours as in `H`, and put the others at unused points.
-private theorem isPlanar_of_hom [Finite V] (φ : G →g H) (hφ : Set.InjOn φ G.support)
+/-- **Planarity along homomorphisms that are injective up to isolated vertices.** Let `G` be a graph
+on finitely many vertices and `φ` a homomorphism from `G` to a graph `H` that is injective on the
+vertices of `G` that have a neighbour. If `H` is straight-line planar (`SimpleGraph.IsPlanar`), then
+so is `G`. -/
+public theorem isPlanar_of_hom [Finite V] (φ : G →g H) (hφ : Set.InjOn φ G.support)
     (hH : H.IsPlanar) : G.IsPlanar := by
   classical
   rcases hH with hW | ⟨f, hf, -, hcross⟩

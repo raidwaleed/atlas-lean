@@ -21,7 +21,6 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Topology.Algebra.IsUniformGroup.Constructions
 import Mathlib.Topology.Algebra.Module.Compact
 import Mathlib.Topology.Algebra.UniformConvergence
-import Mathlib.Tactic.Abel
 
 /-!
 # No divisible subgroups modulo finitely generated submodules
@@ -107,6 +106,13 @@ private theorem contracts_inducing (M N : Type*) [AddCommGroup M] [AddCommGroup 
   rw [map_nsmul]
   exact hn _
 
+/-- For an ideal $I$ of a commutative ring $R$ and an abelian group $M$ with an $R$-module
+structure, the additive filter basis of the $I$-adic topology consists of the submodules $I^n M$. -/
+private abbrev adicBasis {R : Type*} [ring : CommRing R] (I : Ideal R) (M : Type*)
+    [group : AddCommGroup M] [moduleM : Module R M] : AddGroupFilterBasis M :=
+  @ModuleFilterBasis.toAddGroupFilterBasis R M _ I.adicTopology _ _
+    (I.ringFilterBasis.moduleFilterBasis (I.adic_module_basis M))
+
 private theorem coeff_contracts (p : ℕ) [Fact p.Prime]
     (G : Type*) [Group G] (T : TopRep (PadicInt p) G)
     (hTopology : (inferInstance : TopologicalSpace T) =
@@ -115,11 +121,7 @@ private theorem coeff_contracts (p : ℕ) [Fact p.Prime]
   intro U hU
   change U ∈ @nhds T (inferInstance : TopologicalSpace T) 0 at hU
   rw [hTopology] at hU
-  let B : AddGroupFilterBasis T :=
-    @ModuleFilterBasis.toAddGroupFilterBasis (PadicInt p) T _
-      (Ideal.span {(p : PadicInt p)}).adicTopology _ _
-      ((Ideal.span {(p : PadicInt p)}).ringFilterBasis.moduleFilterBasis
-        ((Ideal.span {(p : PadicInt p)}).adic_module_basis T))
+  let B := adicBasis (Ideal.span {(p : PadicInt p)}) T
   obtain ⟨V, ⟨n, rfl⟩, hV⟩ := B.nhds_zero_hasBasis.mem_iff.mp hU
   refine ⟨n, fun x => hV ?_⟩
   change (p ^ n) • x ∈ (Ideal.span {(p : PadicInt p)}) ^ n • (⊤ : Submodule (PadicInt p) T)
@@ -134,11 +136,7 @@ private theorem coeff_t2 (p : ℕ) [Fact p.Prime]
     T2Space T := by
   have : IsHausdorff (Ideal.span {(p : PadicInt p)}) T :=
     by rw [← PadicInt.maximalIdeal_eq_span_p]; infer_instance
-  let B : AddGroupFilterBasis T :=
-    @ModuleFilterBasis.toAddGroupFilterBasis (PadicInt p) T _
-      (Ideal.span {(p : PadicInt p)}).adicTopology _ _
-      ((Ideal.span {(p : PadicInt p)}).ringFilterBasis.moduleFilterBasis
-        ((Ideal.span {(p : PadicInt p)}).adic_module_basis T))
+  let B := adicBasis (Ideal.span {(p : PadicInt p)}) T
   apply (B.t2Space_iff_sInter_subset hTopology.symm).mpr
   intro x hx
   change x = 0
@@ -251,24 +249,12 @@ private theorem no_divisible_cokernel (R M N Q : Type*) [CommRing R]
     exact sub_eq_zero.mpr (congrArg Subtype.val (hd n)).symm
   choose a ha using hstep
   change ∀ n, F (a n) = z n - p • z (n + 1) at ha
-  let s : ℕ → M := fun n => ∑ i ∈ Finset.range n, (p ^ i) • a i
-  have htel (n : ℕ) : F (s n) = z 0 - (p ^ n) • z n := by
-    induction n with
-    | zero => simp [s]
-    | succ n ih =>
-      simp only [s, Finset.sum_range_succ, map_add, map_nsmul] at ih ⊢
-      rw [ih, ha, nsmul_sub, pow_succ, mul_nsmul, smul_comm (p ^ n) p]
-      abel
   obtain ⟨b, hb⟩ := hM a
-  have hlimit : Tendsto (fun n => F (s n)) atTop (𝓝 (z 0)) := by
-    simp_rw [htel]
-    simpa only [sub_zero] using (tendsto_const_nhds (x := z 0)).sub (hN z)
-  have hFb : F b = z 0 := tendsto_nhds_unique
-    (F.continuous.tendsto b |>.comp hb.tendsto_sum_nat) hlimit
-  have hz0 : q (z 0) = 0 := by
-    rw [← hFb]
-    exact (hker _).mpr ⟨b, rfl⟩
-  exact (hz 0).symm.trans hz0
+  refine (hz 0).symm.trans ((hker _).mpr ⟨b, ?_⟩)
+  apply tendsto_nhds_unique (hb.map F F.continuous).tendsto_sum_nat
+  simp_rw [Function.comp_apply, map_nsmul, ha, nsmul_sub, smul_smul, ← pow_succ,
+    Finset.sum_range_sub' (fun i => (p ^ i) • z i)]
+  simpa only [pow_zero, one_smul, sub_zero] using (tendsto_const_nhds (x := z 0)).sub (hN z)
 
 private theorem no_divisible_fg_cokernel (R M N H : Type*) [CommRing R] [TopologicalSpace R]
     [AddCommGroup M] [Module R M] [TopologicalSpace M]
@@ -292,33 +278,15 @@ private theorem no_divisible_fg_cokernel (R M N H : Type*) [CommRing R] [Topolog
     simp [L, Fintype.linearCombination_apply, hz]
   have hrange : (q.comp L.toLinearMap).range = Y := by
     rw [hL, Fintype.range_linearCombination]
-    convert hs using 2
-    ext x
-    simp
+    simpa using hs
   let F : (M × (s → R)) →L[R] N := b.coprod L
   let q' : N →ₗ[R] (H ⧸ Y) := Y.mkQ.comp q
   have hq' : Function.Surjective q' := Y.mkQ_surjective.comp hq
   have hker' (v : N) : q' v = 0 ↔ v ∈ F.range := by
-    change (Submodule.Quotient.mk (q v) : H ⧸ Y) = 0 ↔ v ∈ F.range
-    rw [Submodule.Quotient.mk_eq_zero]
-    constructor
-    · intro hv
-      rw [← hrange] at hv
-      obtain ⟨r, hr⟩ := hv
-      have hw : q (v - L r) = 0 := by
-        rw [map_sub]
-        exact sub_eq_zero.mpr hr.symm
-      obtain ⟨m, hm⟩ := (hker _).mp hw
-      refine ⟨(m, r), ?_⟩
-      change b m = v - L r at hm
-      change b m + L r = v
-      rw [hm, sub_add_cancel]
-    · rintro ⟨⟨m, r⟩, rfl⟩
-      change q (b m + L r) ∈ Y
-      have hb : q (b m) = 0 := (hker _).mpr ⟨m, rfl⟩
-      rw [map_add, hb, zero_add]
-      rw [← hrange]
-      exact ⟨r, rfl⟩
+    have hk : LinearMap.ker q = b.range := Submodule.ext hker
+    unfold q' F
+    rw [← LinearMap.mem_ker, LinearMap.ker_comp, Submodule.ker_mkQ, ← hrange,
+      LinearMap.range_comp, Submodule.comap_map_eq, hk, ContinuousLinearMap.range_coprod, sup_comm]
   have hsource (a : ℕ → M × (s → R)) : Summable (fun i => (p ^ i) • a i) := by
     obtain ⟨m, hm⟩ := hM (fun i => (a i).1)
     choose r hr using fun j => hR (fun i => (a i).2 j)

@@ -1,6 +1,6 @@
 # Atkeson-Lucas immiseration under private information
 
-In efficient allocations of a constant endowment among agents who privately observe i.i.d. taste shocks and have constant relative risk aversion, the cross-sectional distribution of utility entitlements spreads out without bound if entitlements are measured by the logarithm of the constant consumption that gives the same utility, and almost every agent's consumption tends to its lower bound although average consumption is constant.
+In efficient allocations of a constant endowment among agents who privately observe i.i.d. taste shocks and have constant relative risk aversion, the cross-sectional distribution of utility entitlements spreads out without bound if entitlements are measured by the logarithm of the constant consumption that gives the same utility, and almost every agent's consumption tends to its lower bound although average consumption is constant. Consumption tends to its lower bound for more general utility too, under the conditions given below.
 
 **Setting.** A continuum of agents has utility $\mathbb{E}_0\sum_{t\ge0}\beta^t\theta_tu(c_t)$ with $\beta\in(0,1)$, $u(c)=c^{1-\sigma}/(1-\sigma)$ for some $\sigma>0$, $\sigma\ne1$, or $u=\ln$ (the case $\sigma=1$), and taste shocks $\theta_t$ drawn i.i.d. across agents and dates from a finite set of at least two positive values, each with positive probability; $\theta_t$ is privately observed. Aggregate endowment is constant. An allocation maps reported histories to consumption; it is incentive compatible if truthful reporting is optimal. For a shadow discount factor $q\in(0,1)$ let $v(w)$ be the least cost $\mathbb{E}\sum_tq^tc_t$ of an incentive-compatible allocation that gives an agent the expected utility $w$. An allocation is efficient if it attains $v$ for every agent, with $q$ such that average consumption is constant.
 
@@ -12,12 +12,20 @@ In efficient allocations of a constant endowment among agents who privately obse
 
 **Remark.** The equations in 1 hold for other smooth $u$ too, and the martingale in 1 converges almost surely to a finite limit. What this says about $v'(w_t)$ itself depends on $q$. If $q>\beta$, then $v'(w_t)\to0$ almost surely. If $q<\beta$, the convergence of the martingale alone need not determine the limit of $v'(w_t)$. Here all cases occur: $v'(w_t)$ is a constant times $x_t^{\sigma}$, so $q/\beta=1/\mathbb{E}[h(\theta)^{\sigma}]$, which is greater than $1$ for $\sigma<1$, equal to $1$ for $\sigma=1$ and less than $1$ for $\sigma>1$. So 2 and 3 are proved from the policies and the shocks, not from the convergence of the martingale alone.
 
+**General utility.** Let $u$ be strictly increasing, strictly concave and $C^1$ on $(0,\infty)$ with $u'(0^+)=\infty$. Suppose that the equations in 1 hold and that $v'(w_0)$ is finite. Then $1/u'(c_t)\to0$ and $c_t\to0$ for almost every agent in the following two cases.
+
+- (a) $q>\beta$.
+- (b) $q=\beta$, and $v'(w_t)$ keeps moving: for every compact interval $J\subset(0,\infty)$ there are $\eta,p>0$ such that, whenever $v'(w_t)\in J$, the conditional probability of $|v'(w_{t+1})-v'(w_t)|\ge\eta$ is at least $p$.
+
+The realized values $1/u'(c_t)$ need not form a martingale themselves, and nothing is said here about the dispersion of entitlements.
+
 ## Expansion
 
 - Formulate the efficient problem recursively in promised utility. Adding a constant to $u(c_t)$ for all reports, or to all continuation promises, keeps incentive compatibility. Comparing the costs gives $\mathbb{E}[\theta]\,v'(w)=\mathbb{E}[1/u'(c)]$ and $\beta v'(w)=q\,\mathbb{E}[v'(w')]$, which is 1.
 - Multiplying all consumption by one factor keeps incentive compatibility and the ranking of allocations. So the policies are proportional to $x$, and average consumption is constant iff $\mathbb{E}[h]=1$.
 - If $h$ were constant, truthful reporting would force $g$ to be constant too, and $q=\beta$ by 1. Then give more utility $a(\theta)$ now for higher $\theta$ and less later, with constant total utility. To first order the cost changes by a negative multiple of the covariance of $a(\theta)$ and $\theta$, so the allocation was not efficient.
 - By Jensen's inequality $\mathbb{E}[\ln h]<\ln\mathbb{E}[h]=0$, and $\ln x_t$ is a random walk with this drift. The law of large numbers gives 3.
+- For general utility, 1 gives $\mathbb{E}[1/u'(c_t)]=\mathbb{E}[\theta]\,(\beta/q)^t\,v'(w_0)$. If $q>\beta$, these numbers are summable, so $\sum_t1/u'(c_t)$ is finite almost surely, and $u'(c_t)\to\infty$, that is, $c_t\to0$. If $q=\beta$, the martingale $v'(w_t)$ converges almost surely. Where its limit is positive, it stays in some compact interval $J\subset(0,\infty)$ from some date on; by the conditional Borel–Cantelli lemma it then moves by at least $\eta$ infinitely often, a contradiction. So $v'(w_t)\to0$. Since every one of the finitely many shocks has positive probability, $1/u'(c_t)$ is at most a constant times $\mathbb{E}_{t-1}[1/u'(c_t)]=\mathbb{E}[\theta]\,v'(w_t)$ and tends to $0$ as well.
 
 ## Depends on
 

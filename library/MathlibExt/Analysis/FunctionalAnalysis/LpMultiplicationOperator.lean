@@ -78,19 +78,9 @@ with respect to $\mu$. -/
 theorem essentialRange_congr_ae {φ ψ : α → ℂ} (h : φ =ᵐ[μ] ψ) :
     essentialRange φ μ = essentialRange ψ μ := by
   ext z
-  constructor
-  · intro hz ε hε
-    have hae : (φ ⁻¹' Metric.ball z ε) =ᵐ[μ] (ψ ⁻¹' Metric.ball z ε) := by
-      filter_upwards [h] with x hx
-      simp only [Set.mem_preimage, Metric.mem_ball, hx]
-    rw [← MeasureTheory.measure_congr hae]
-    exact hz ε hε
-  · intro hz ε hε
-    have hae : (ψ ⁻¹' Metric.ball z ε) =ᵐ[μ] (φ ⁻¹' Metric.ball z ε) := by
-      filter_upwards [h.symm] with x hx
-      simp only [Set.mem_preimage, Metric.mem_ball, hx]
-    rw [← MeasureTheory.measure_congr hae]
-    exact hz ε hε
+  refine forall₂_congr fun ε _ => ?_
+  rw [measure_congr (t := ψ ⁻¹' Metric.ball z ε)
+    (eventuallyEqSet_iff.2 (h.mono fun x hx => by simp [hx]))]
 
 omit [SigmaFinite μ] in
 /-- **Points outside the essential range.** Let $\mu$ be a measure on a measurable space $\alpha$,
@@ -100,12 +90,7 @@ preimage under $\varphi$ of the open ball
 $B(z, \varepsilon) = \{w \in \mathbb{C} : |w - z| < \varepsilon\}$ has $\mu$-measure zero. -/
 theorem not_mem_essentialRange_iff {φ : α → ℂ} {z : ℂ} :
     z ∉ essentialRange φ μ ↔ ∃ ε > 0, μ (φ ⁻¹' Metric.ball z ε) = 0 := by
-  simp only [essentialRange, Set.mem_ofPred_eq, not_forall, not_lt]
-  constructor
-  · rintro ⟨ε, hε, h⟩
-    exact ⟨ε, hε, le_antisymm h bot_le⟩
-  · rintro ⟨ε, hε, h⟩
-    exact ⟨ε, hε, by rw [h]⟩
+  simp [essentialRange]
 
 omit [SigmaFinite μ] in
 /-- **Essential range of a constant function.** Let $\mu$ be a measure on a measurable space
@@ -113,24 +98,11 @@ $\alpha$ with $\mu(\alpha) \neq 0$, and let $c \in \mathbb{C}$. Then the essenti
 constant function $x \mapsto c$ with respect to $\mu$ is $\{c\}$. -/
 theorem essentialRange_const {c : ℂ} (hμ : μ univ ≠ 0) :
     essentialRange (fun _ => c) μ = {c} := by
-  ext z
-  simp only [essentialRange, Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · intro hz
-    by_contra hne
-    have hε : 0 < dist z c := dist_pos.mpr hne
-    have h0 := hz (dist z c) hε
-    have hempty : (fun _ : α => c) ⁻¹' Metric.ball z (dist z c) = ∅ := by
-      ext x
-      simp [Metric.mem_ball, dist_comm]
-    rw [hempty, MeasureTheory.measure_empty] at h0
-    exact lt_irrefl 0 h0
-  · intro hzc ε hε
-    have huniv : (fun _ : α => c) ⁻¹' Metric.ball z ε = univ := by
-      ext x
-      simp [Metric.mem_ball, hzc, hε]
-    rw [huniv]
-    exact pos_iff_ne_zero.mpr hμ
+  refine Subset.antisymm (fun z hz => ?_) ?_
+  · by_contra hne
+    simpa [Set.preimage_const, dist_comm] using hz (dist z c) (dist_pos.2 hne)
+  · rintro _ rfl ε hε
+    simpa [Set.preimage_const, hε, pos_iff_ne_zero] using hμ
 
 /-- **Essential range for counting measure on a finite type.** Let $\alpha$ be a finite type
 with a measurable structure in which singletons are measurable, and let
@@ -139,35 +111,16 @@ measure on $\alpha$ is the range $\varphi(\alpha)$. -/
 theorem essentialRange_count_eq_range [Finite α] [MeasurableSingletonClass α]
     (φ : α → ℂ) :
     essentialRange φ (Measure.count : Measure α) = Set.range φ := by
-  ext z
-  simp only [essentialRange, Set.mem_ofPred_eq, Set.mem_range]
-  constructor
-  · intro hz
-    have hclosure : z ∈ closure (Set.range φ) := by
-      rw [Metric.mem_closure_iff]
-      intro ε hε
-      have hne : (φ ⁻¹' Metric.ball z ε).Nonempty := by
-        by_contra hne
-        rw [Set.not_nonempty_iff_eq_empty] at hne
-        have h0 := hz ε hε
-        rw [hne, MeasureTheory.measure_empty] at h0
-        exact lt_irrefl 0 h0
-      obtain ⟨x, hx⟩ := hne
-      refine ⟨φ x, ⟨x, rfl⟩, ?_⟩
-      rw [dist_comm]
-      simpa using hx
-    rwa [(Set.Finite.isClosed (Set.finite_range φ)).closure_eq] at hclosure
-  · rintro ⟨x₀, hx₀⟩ ε hε
-    have hsub : {x₀} ⊆ φ ⁻¹' Metric.ball z ε := by
-      intro x hx
-      rw [Set.mem_singleton_iff] at hx
-      subst hx
-      rw [Set.mem_preimage, Metric.mem_ball, hx₀, dist_self]
-      exact hε
-    calc 0 < (Measure.count : Measure α) {x₀} := by
+  refine Subset.antisymm (fun z hz => ?_) ?_
+  · rw [← (Set.finite_range φ).isClosed.closure_eq, Metric.mem_closure_iff]
+    intro ε hε
+    obtain ⟨x, hx⟩ := nonempty_of_measure_ne_zero (hz ε hε).ne'
+    exact ⟨φ x, ⟨x, rfl⟩, by rw [dist_comm]; exact hx⟩
+  · rintro _ ⟨x, rfl⟩ ε hε
+    calc 0 < (Measure.count : Measure α) {x} := by
           rw [Measure.count_singleton]; exact one_pos
-      _ ≤ (Measure.count : Measure α) (φ ⁻¹' Metric.ball z ε) :=
-          MeasureTheory.measure_mono hsub
+      _ ≤ (Measure.count : Measure α) (φ ⁻¹' Metric.ball (φ x) ε) :=
+          measure_mono (Set.singleton_subset_iff.2 (Metric.mem_ball_self hε))
 
 omit [SigmaFinite μ] in
 omit [SigmaFinite μ] in
@@ -334,11 +287,9 @@ $|\varphi(x)| \le \|\varphi\|_{L^\infty(\mu)}$ for $\mu$-almost every $x \in \al
 theorem ae_norm_le_eLpNorm_top {φ : α → ℂ} (hφ : MemLp φ ∞ μ) :
     ∀ᵐ x ∂μ, ‖φ x‖ ≤ (eLpNorm φ ∞ μ).toReal := by
   have h := ae_le_eLpNormEssSup (f := φ) (μ := μ)
+  rw [← eLpNorm_exponent_top hφ.aestronglyMeasurable] at h
   filter_upwards [h] with x hx
-  rw [← eLpNorm_exponent_top hφ.aestronglyMeasurable] at hx
-  have hx2 : (‖φ x‖ₑ).toReal ≤ (eLpNorm φ ∞ μ).toReal :=
-    ENNReal.toReal_mono hφ.eLpNorm_ne_top hx
-  simpa using hx2
+  simpa using ENNReal.toReal_mono hφ.eLpNorm_ne_top hx
 
 omit [SigmaFinite μ] in
 /-- **Almost everywhere bound for a multiplication operator.** Let $\mu$ be a measure on a
@@ -381,22 +332,15 @@ $\mu$-almost every $x$, then $C \le \|M_\varphi\|$. -/
 theorem le_norm_lpMulCLM_of_ae_le {φ : α → ℂ} (hφ : MemLp φ ∞ μ) {C : ℝ}
     (hC0 : 0 ≤ C) {f : Lp ℂ 2 μ} (hf : ‖f‖ = 1)
     (h : ∀ᵐ x ∂μ, C * ‖f x‖ ≤ ‖φ x‖ * ‖f x‖) : C ≤ ‖lpMulCLM φ hφ‖ := by
-  have hCnorm : ‖((C : ℂ))‖ = C := by simp [abs_of_nonneg hC0]
-  have h1 : ‖((C : ℂ)) • f‖ ≤ 1 * ‖lpMulCLM φ hφ f‖ := by
-    refine Lp.norm_le_mul_norm_of_ae_le_mul (c := 1) (f := ((C : ℂ)) • f)
-      (g := lpMulCLM φ hφ f) ?_
-    filter_upwards [Lp.coeFn_smul ((C : ℂ)) f, lpMulCLM_apply hφ f, h] with x hx1 hx2 hx3
-    rw [hx1, hx2]
-    simp only [Pi.smul_apply, smul_eq_mul, norm_mul, one_mul]
-    rw [hCnorm]
-    exact hx3
-  have h2 : ‖((C : ℂ)) • f‖ = C := by
-    rw [norm_smul, hCnorm, hf, mul_one]
-  have h3 : ‖lpMulCLM φ hφ f‖ ≤ ‖lpMulCLM φ hφ‖ := by
-    calc ‖lpMulCLM φ hφ f‖ ≤ ‖lpMulCLM φ hφ‖ * ‖f‖ := (lpMulCLM φ hφ).le_opNorm f
-      _ = ‖lpMulCLM φ hφ‖ := by rw [hf, mul_one]
-  rw [h2, one_mul] at h1
-  exact h1.trans h3
+  have h1 : ‖(C : ℂ) • f‖ ≤ 1 * ‖lpMulCLM φ hφ f‖ := by
+    refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
+    filter_upwards [Lp.coeFn_smul (C : ℂ) f, lpMulCLM_apply hφ f, h] with x hx1 hx2 hx3
+    rwa [hx1, hx2, Pi.smul_apply, smul_eq_mul, norm_mul, norm_mul, one_mul,
+      Complex.norm_of_nonneg hC0]
+  have h2 := (lpMulCLM φ hφ).le_opNorm f
+  rw [norm_smul, Complex.norm_of_nonneg hC0, one_mul, hf, mul_one] at h1
+  rw [hf, mul_one] at h2
+  exact h1.trans h2
 
 omit [SigmaFinite μ] in
 /-- **Norm bound for multiplication operators on L².** Let $\mu$ be a measure on a measurable
@@ -404,11 +348,9 @@ space $\alpha$ and let $\varphi : \alpha \to \mathbb{C}$ be in $L^\infty(\mu)$, 
 supremum norm $\|\varphi\|_\infty$. Then the multiplication operator $M_\varphi$ on the complex
 space $L^2(\mu)$ has operator norm $\|M_\varphi\| \le \|\varphi\|_\infty$. -/
 theorem norm_lpMulCLM_le {φ : α → ℂ} (hφ : MemLp φ ∞ μ) :
-    ‖lpMulCLM φ hφ‖ ≤ (eLpNorm φ ∞ μ).toReal := by
-  refine ContinuousLinearMap.opNorm_le_bound (lpMulCLM φ hφ)
-    (M := (eLpNorm φ ∞ μ).toReal) ENNReal.toReal_nonneg ?_
-  intro f
-  exact norm_lpMulCLM_apply_le_of_ae_bound hφ f (ae_norm_le_eLpNorm_top hφ)
+    ‖lpMulCLM φ hφ‖ ≤ (eLpNorm φ ∞ μ).toReal :=
+  ContinuousLinearMap.opNorm_le_bound _ ENNReal.toReal_nonneg fun f =>
+    norm_lpMulCLM_apply_le_of_ae_bound hφ f (ae_norm_le_eLpNorm_top hφ)
 
 omit [SigmaFinite μ] in
 /-- **Normalized indicator of a set of finite positive measure.** Let $\mu$ be a measure on a
@@ -423,26 +365,26 @@ theorem exists_unit_vector {t : Set α} (ht : MeasurableSet t) (hμt : μ t ≠ 
       (∀ᵐ x ∂μ, x ∉ t → u x = 0) := by
   have hsmul := Lp.coeFn_smul ((RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ))
     (indicatorConstLp 2 ht hμt (1 : ℂ))
-  refine ⟨(RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ) • indicatorConstLp 2 ht hμt (1 : ℂ), ?_, ?_, ?_⟩
-  · have hreal : 0 < (μ t).toReal := ENNReal.toReal_pos hpos.ne' hμt
-    have hscalar : ‖(RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ)‖
-        = (μ t).toReal ^ (-1 / 2 : ℝ) := by
-      rw [RCLike.norm_ofReal, abs_of_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _)]
-    rw [norm_smul, hscalar,
-      norm_indicatorConstLp (by simp) (by simp), norm_one, one_mul, measureReal_def]
-    have hexp : (1 : ℝ) / (2 : ℝ≥0∞).toReal = 1 / 2 := by simp
-    rw [hexp, ← Real.rpow_add hreal, show (-1 / 2 : ℝ) + 1 / 2 = 0 by norm_num,
-      Real.rpow_zero]
-  · have hmem : ∀ᵐ x ∂μ, x ∈ t → indicatorConstLp 2 ht hμt (1 : ℂ) x = (1 : ℂ) :=
-      indicatorConstLp_coeFn_mem
-    filter_upwards [hsmul, hmem] with x hx hmemx hxt
-    rw [hx]
-    simp only [Pi.smul_apply, smul_eq_mul, hmemx hxt, mul_one]
-  · have hnot : ∀ᵐ x ∂μ, x ∉ t → indicatorConstLp 2 ht hμt (1 : ℂ) x = 0 :=
-      indicatorConstLp_coeFn_notMem
-    filter_upwards [hsmul, hnot] with x hx hnotx hxt
-    rw [hx]
-    simp only [Pi.smul_apply, smul_eq_mul, hnotx hxt, mul_zero]
+  refine ⟨(RCLike.ofReal ((μ t).toReal ^ (-1 / 2 : ℝ)) : ℂ) • indicatorConstLp 2 ht hμt (1 : ℂ),
+    ?_, ?_, ?_⟩
+  · rw [norm_smul, RCLike.norm_ofReal, abs_of_nonneg (by positivity),
+      norm_indicatorConstLp (by simp) (by simp), norm_one, one_mul, measureReal_def,
+      ← Real.rpow_add (ENNReal.toReal_pos hpos.ne' hμt)]
+    norm_num
+  · filter_upwards [hsmul, indicatorConstLp_coeFn_mem (p := 2) (hs := ht) (hμs := hμt)
+      (c := (1 : ℂ))] with x hx hmem hxt
+    rw [hx, Pi.smul_apply, hmem hxt, smul_eq_mul, mul_one]
+  · filter_upwards [hsmul, indicatorConstLp_coeFn_notMem (p := 2) (hs := ht) (hμs := hμt)
+      (c := (1 : ℂ))] with x hx hmem hxt
+    rw [hx, Pi.smul_apply, hmem hxt, smul_zero]
+
+/-- For a `σ`-finite measure `μ`, every measurable set `s` with `0 < μ s` admits a unit vector of
+`L²(μ)` that vanishes almost everywhere outside `s`. -/
+private theorem exists_unit_vector_subset {s : Set α} (hs : MeasurableSet s) (hpos : 0 < μ s) :
+    ∃ u : Lp ℂ 2 μ, ‖u‖ = 1 ∧ ∀ᵐ x ∂μ, x ∈ s ∨ u x = 0 := by
+  obtain ⟨t, ht, hts, hpos_t, htop⟩ := Measure.exists_subset_measure_lt_top hs hpos
+  obtain ⟨u, hu, -, hu0⟩ := exists_unit_vector ht htop.ne hpos_t
+  exact ⟨u, hu, hu0.mono fun x hx => (em (x ∈ t)).imp (@hts x) hx⟩
 
 /-- **Norm of an L² multiplication operator with measurable multiplier.** Let $\mu$ be a
 $\sigma$-finite measure on a measurable space $\alpha$ and let $\varphi : \alpha \to \mathbb{C}$
@@ -451,42 +393,19 @@ Then the multiplication operator $M_\varphi$ on the complex space $L^2(\mu)$ has
 $\|M_\varphi\| = \|\varphi\|_\infty$. -/
 theorem norm_lpMulCLM_of_measurable {φ : α → ℂ} (hφ : MemLp φ ∞ μ)
     (hφm : Measurable φ) : ‖lpMulCLM φ hφ‖ = (eLpNorm φ ∞ μ).toReal := by
-  apply le_antisymm (norm_lpMulCLM_le hφ)
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨C, hCgt, hClt⟩ := exists_between hcon
-  have hC0 : 0 < C := lt_of_le_of_lt (norm_nonneg _) hCgt
+  refine le_antisymm (norm_lpMulCLM_le hφ) (le_of_forall_lt_imp_le_of_dense fun C hC => ?_)
+  rcases lt_or_ge C 0 with hC0 | hC0
+  · exact hC0.le.trans (norm_nonneg _)
   have hpos : 0 < μ {x | C < ‖φ x‖} := by
-    by_contra hcon2
-    push Not at hcon2
-    have h0 : μ {x | C < ‖φ x‖} = 0 := le_antisymm hcon2 bot_le
-    have hae : ∀ᵐ x ∂μ, ‖φ x‖ ≤ C := by
-      rw [MeasureTheory.ae_iff]
-      have hset : {x : α | ¬ ‖φ x‖ ≤ C} = {x | C < ‖φ x‖} := by
-        ext x
-        simp [not_le]
-      rw [hset]
-      exact h0
-    have hess : eLpNormEssSup φ μ ≤ ENNReal.ofReal C := eLpNormEssSup_le_of_ae_bound hae
-    have htop : (eLpNorm φ ∞ μ).toReal ≤ C := by
-      rw [eLpNorm_exponent_top hφ.aestronglyMeasurable]
-      calc (eLpNormEssSup φ μ).toReal ≤ (ENNReal.ofReal C).toReal :=
-            ENNReal.toReal_mono ENNReal.ofReal_ne_top hess
-        _ = C := ENNReal.toReal_ofReal hC0.le
-    exact not_lt_of_ge htop hClt
-  obtain ⟨t, htmeas, htsub, hpos_t, htop_t⟩ :=
-    MeasureTheory.Measure.exists_subset_measure_lt_top
-      (measurableSet_lt measurable_const hφm.norm) hpos
-  obtain ⟨u, hu_norm, -, hu_notmem⟩ := exists_unit_vector htmeas htop_t.ne hpos_t
-  have hle : C ≤ ‖lpMulCLM φ hφ‖ := by
-    apply le_norm_lpMulCLM_of_ae_le hφ hC0.le hu_norm
-    filter_upwards [hu_notmem] with x hx_notmem
-    by_cases hxt : x ∈ t
-    · have hCφ : C ≤ ‖φ x‖ := le_of_lt (htsub hxt)
-      exact mul_le_mul_of_nonneg_right hCφ (norm_nonneg _)
-    · rw [hx_notmem hxt]
-      simp
-  exact not_lt_of_ge hle hCgt
+    refine pos_iff_ne_zero.2 fun h0 => hC.not_ge ?_
+    rw [eLpNorm_exponent_top hφ.aestronglyMeasurable]
+    exact ENNReal.toReal_le_of_le_ofReal hC0 (eLpNormEssSup_le_of_ae_bound
+      (by simpa [ae_iff] using h0))
+  obtain ⟨u, hu, hu0⟩ := exists_unit_vector_subset (measurableSet_lt measurable_const hφm.norm) hpos
+  refine le_norm_lpMulCLM_of_ae_le hφ hC0 hu (hu0.mono fun x hx => ?_)
+  rcases hx with hx | hx
+  · exact mul_le_mul_of_nonneg_right (le_of_lt hx) (norm_nonneg _)
+  · simp [hx]
 
 /-- **Norm of a multiplication operator on L².** Let $\mu$ be a $\sigma$-finite measure on a
 measurable space $\alpha$ and let $\varphi : \alpha \to \mathbb{C}$ be in $L^\infty(\mu)$, with
@@ -506,114 +425,43 @@ essential range of $\varphi$ with respect to $\mu$. -/
 theorem spectrum_lpMulCLM_of_measurable {φ : α → ℂ} (hφ : MemLp φ ∞ μ)
     (hφm : Measurable φ) : spectrum ℂ (lpMulCLM φ hφ) = essentialRange φ μ := by
   ext z
-  constructor
-  · intro hz
-    by_contra hze
-    rw [not_mem_essentialRange_iff] at hze
-    obtain ⟨ε, hε, hε0⟩ := hze
-    have hae : ∀ᵐ x ∂μ, x ∉ φ ⁻¹' Metric.ball z ε := by
-      rw [MeasureTheory.ae_iff]
-      have hset : {x : α | ¬ x ∉ φ ⁻¹' Metric.ball z ε} = φ ⁻¹' Metric.ball z ε := by
-        ext x
-        simp
-      rw [hset]
-      exact hε0
-    have hψae : ∀ᵐ x ∂μ, ‖(z - φ x)⁻¹‖ ≤ ε⁻¹ := by
-      filter_upwards [hae] with x hx
-      have hdist : ε ≤ dist (φ x) z := le_of_not_gt (by
-        intro hlt
-        exact hx (by rw [Set.mem_preimage, Metric.mem_ball]; exact hlt))
-      have hnorm : ε ≤ ‖z - φ x‖ := by
-        have h1 : dist (φ x) z = ‖φ x - z‖ := dist_eq_norm _ _
-        rw [h1, norm_sub_rev] at hdist
-        exact hdist
-      have hnorm_pos : 0 < ‖z - φ x‖ := hε.trans_le hnorm
-      rw [norm_inv]
-      exact (inv_le_inv₀ hnorm_pos hε).mpr hnorm
-    have hψ : MemLp (fun x => (z - φ x)⁻¹) ∞ μ :=
-      memLp_top_of_bound ((measurable_const.sub hφm).inv).aestronglyMeasurable ε⁻¹ hψae
-    have hzφ : MemLp (fun x => z - φ x) ∞ μ := (memLp_top_const z).sub hφ
-    have hne : ∀ᵐ x ∂μ, z - φ x ≠ 0 := by
-      filter_upwards [hae] with x hx
-      intro hzero
-      apply hx
-      rw [Set.mem_preimage, Metric.mem_ball]
-      have hφx : z = φ x := sub_eq_zero.mp hzero
-      rw [hφx, dist_self]
-      exact hε
-    have hprod1 : (fun x => (z - φ x) * (z - φ x)⁻¹) =ᵐ[μ] (fun _ => 1) := by
-      filter_upwards [hne] with x hx
-      exact mul_inv_cancel₀ hx
-    have hprod2 : (fun x => (z - φ x)⁻¹ * (z - φ x)) =ᵐ[μ] (fun _ => 1) := by
-      filter_upwards [hne] with x hx
-      exact inv_mul_cancel₀ hx
-    have hprod1Mem : MemLp (fun x => (z - φ x) * (z - φ x)⁻¹) ∞ μ :=
-      MemLp.ae_eq hprod1.symm (memLp_top_const (1 : ℂ))
-    have hprod2Mem : MemLp (fun x => (z - φ x)⁻¹ * (z - φ x)) ∞ μ :=
-      MemLp.ae_eq hprod2.symm (memLp_top_const (1 : ℂ))
-    have hIsUnit : IsUnit (algebraMap ℂ (Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) z - lpMulCLM φ hφ) := by
-      have hdecomp : algebraMap ℂ (Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ) z - lpMulCLM φ hφ =
-          lpMulCLM (fun x => z - φ x) hzφ := algebraMap_sub_lpMulCLM hφ z hzφ
-      refine ⟨⟨lpMulCLM (fun x => z - φ x) hzφ, lpMulCLM (fun x => (z - φ x)⁻¹) hψ,
-        ?_, ?_⟩, hdecomp.symm⟩
-      · rw [← lpMulCLM_mul hzφ hψ hprod1Mem,
-          lpMulCLM_congr_ae hprod1 hprod1Mem (memLp_top_const (1 : ℂ))]
-        exact lpMulCLM_one
-      · rw [← lpMulCLM_mul hψ hzφ hprod2Mem,
-          lpMulCLM_congr_ae hprod2 hprod2Mem (memLp_top_const (1 : ℂ))]
-        exact lpMulCLM_one
-    exact (spectrum.mem_iff.mp hz) hIsUnit
-  · intro hze
-    rw [spectrum.mem_iff]
-    intro hUnit
-    obtain ⟨S, hS⟩ := hUnit.exists_left_inv
-    have hzφ : MemLp (fun x => z - φ x) ∞ μ := (memLp_top_const z).sub hφ
-    rw [algebraMap_sub_lpMulCLM hφ z hzφ] at hS
-    have hbound : ∀ m : ℕ, 1 ≤ ‖S‖ * (1 / ((m : ℝ) + 1)) := by
-      intro m
-      have hε : (0 : ℝ) < 1 / ((m : ℝ) + 1) := by positivity
-      have hmeas : MeasurableSet (φ ⁻¹' Metric.ball z (1 / ((m : ℝ) + 1))) :=
-        hφm (measurableSet_ball)
-      have hpos : 0 < μ (φ ⁻¹' Metric.ball z (1 / ((m : ℝ) + 1))) := hze _ hε
-      obtain ⟨t, htmeas, htsub, hpos_t, htop_t⟩ :=
-        MeasureTheory.Measure.exists_subset_measure_lt_top hmeas hpos
-      obtain ⟨u, hu_norm, hu_mem, hu_notmem⟩ := exists_unit_vector htmeas htop_t.ne hpos_t
-      have hMu : ‖lpMulCLM (fun x => z - φ x) hzφ u‖ ≤ 1 / ((m : ℝ) + 1) := by
-        have h := norm_lpMulCLM_apply_le_of_ae_support hzφ u (C := 1 / ((m : ℝ) + 1)) (by
-          filter_upwards [hu_mem, hu_notmem] with x hx_mem hx_notmem
-          by_cases hxt : x ∈ t
-          · left
-            have hlt : dist (φ x) z < 1 / ((m : ℝ) + 1) := htsub hxt
-            have hnorm : ‖z - φ x‖ = dist (φ x) z := by
-              rw [dist_eq_norm, norm_sub_rev]
-            rw [hnorm]
-            exact hlt.le
-          · right
-            exact hx_notmem hxt)
-        rwa [hu_norm, mul_one] at h
-      have hSeq : S (lpMulCLM (fun x => z - φ x) hzφ u) = u := by
-        have h1 : (S * lpMulCLM (fun x => z - φ x) hzφ) u = u := by
-          rw [hS]
-          exact IsOneApplyEqSelf.one_apply_eq_self _
-        exact h1
-      calc 1 = ‖u‖ := hu_norm.symm
-        _ = ‖S (lpMulCLM (fun x => z - φ x) hzφ u)‖ := by rw [hSeq]
-        _ ≤ ‖S‖ * ‖lpMulCLM (fun x => z - φ x) hzφ u‖ := S.le_opNorm _
-        _ ≤ ‖S‖ * (1 / ((m : ℝ) + 1)) :=
-            mul_le_mul_of_nonneg_left hMu (norm_nonneg _)
-    rcases eq_or_ne ‖S‖ 0 with hS0 | hS0
-    · have h0 := hbound 0
-      rw [hS0] at h0
-      norm_num at h0
-    · obtain ⟨n, hn⟩ := exists_nat_gt ‖S‖
-      have hlt : ‖S‖ * (1 / ((n : ℝ) + 1)) < 1 := by
-        have h1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-        calc ‖S‖ * (1 / ((n : ℝ) + 1))
-            < ((n : ℝ) + 1) * (1 / ((n : ℝ) + 1)) :=
-              mul_lt_mul_of_pos_right (by linarith) (by positivity)
-          _ = 1 := by
-              rw [mul_one_div, div_self h1.ne']
-      exact not_lt_of_ge (hbound n) hlt
+  have hzφ : MemLp (fun x => z - φ x) ∞ μ := (memLp_top_const z).sub hφ
+  rw [spectrum.mem_iff, algebraMap_sub_lpMulCLM hφ z hzφ]
+  refine ⟨fun hz => ?_, fun hze hUnit => ?_⟩
+  · by_contra hze
+    obtain ⟨ε, hε, hε0⟩ := not_mem_essentialRange_iff.1 hze
+    have hle : ∀ᵐ x ∂μ, ε ≤ ‖z - φ x‖ := by
+      simpa [ae_iff, Set.preimage, dist_eq_norm, norm_sub_rev] using hε0
+    have hne : ∀ᵐ x ∂μ, z - φ x ≠ 0 := hle.mono fun x hx => norm_pos_iff.1 (hε.trans_le hx)
+    have hψ : MemLp (fun x => (z - φ x)⁻¹) ∞ μ := memLp_top_of_bound
+      (measurable_const.sub hφm).inv.aestronglyMeasurable ε⁻¹
+      (hle.mono fun x hx => by rw [norm_inv]; gcongr)
+    have h1 : (fun x => (z - φ x) * (z - φ x)⁻¹) =ᵐ[μ] fun _ => 1 :=
+      hne.mono fun x hx => mul_inv_cancel₀ hx
+    have h2 : (fun x => (z - φ x)⁻¹ * (z - φ x)) =ᵐ[μ] fun _ => 1 :=
+      hne.mono fun x hx => inv_mul_cancel₀ hx
+    have h1' := (memLp_top_const (μ := μ) (1 : ℂ)).ae_eq h1.symm
+    have h2' := (memLp_top_const (μ := μ) (1 : ℂ)).ae_eq h2.symm
+    exact hz ⟨⟨lpMulCLM _ hzφ, lpMulCLM _ hψ,
+      by rw [← lpMulCLM_mul hzφ hψ h1', lpMulCLM_congr_ae h1 h1' (memLp_top_const 1), lpMulCLM_one],
+      by rw [← lpMulCLM_mul hψ hzφ h2', lpMulCLM_congr_ae h2 h2' (memLp_top_const 1),
+        lpMulCLM_one]⟩, rfl⟩
+  · obtain ⟨S, hS⟩ := hUnit.exists_left_inv
+    -- unit vectors supported on preimages of small balls contradict the bounded left inverse `S`
+    have hbound (ε : ℝ) (hε : 0 < ε) : 1 ≤ ‖S‖ * ε := by
+      obtain ⟨u, hu, hu0⟩ := exists_unit_vector_subset (hφm measurableSet_ball) (hze ε hε)
+      have hMu := norm_lpMulCLM_apply_le_of_ae_support hzφ u (C := ε) (hu0.mono fun x hx =>
+        hx.imp_left fun hx => by
+          rw [← dist_eq_norm, dist_comm]
+          exact le_of_lt hx)
+      rw [hu, mul_one] at hMu
+      have hSu : S (lpMulCLM _ hzφ u) = u := DFunLike.congr_fun hS u
+      calc 1 = ‖S (lpMulCLM _ hzφ u)‖ := by rw [hSu, hu]
+        _ ≤ ‖S‖ * ‖lpMulCLM _ hzφ u‖ := S.le_opNorm _
+        _ ≤ ‖S‖ * ε := by gcongr
+    have h := hbound (‖S‖ + 1)⁻¹ (by positivity)
+    rw [← div_eq_mul_inv, le_div_iff₀ (by positivity)] at h
+    linarith
 
 /-- **Spectrum of a multiplication operator on L².** Let $\mu$ be a $\sigma$-finite measure on a
 measurable space $\alpha$ and let $\varphi : \alpha \to \mathbb{C}$ be in $L^\infty(\mu)$. Then the
@@ -637,51 +485,23 @@ theorem hasEigenvalue_lpMulCLM_iff_of_measurable {φ : α → ℂ} (hφ : MemLp 
   constructor
   · intro hz
     obtain ⟨v, hv_mem, hv0⟩ := hz.exists_hasEigenvector
-    have hveq : lpMulCLM φ hφ v = z • v :=
-      (Module.End.mem_eigenspace_iff).mp hv_mem
-    by_contra hcon
-    push Not at hcon
-    have hset0 : μ {x | φ x = z} = 0 := le_antisymm hcon bot_le
-    have hae : ∀ᵐ x ∂μ, x ∉ {x | φ x = z} := by
-      rw [MeasureTheory.ae_iff]
-      have hset : {x : α | ¬ x ∉ {x | φ x = z}} = {x | φ x = z} := by
-        ext x
-        simp
-      rw [hset]
-      exact hset0
-    have hzero : ∀ᵐ x ∂μ, v x = 0 := by
-      filter_upwards [lpMulCLM_apply hφ v, Lp.coeFn_smul z v, hae] with x hx1 hx2 hx4
-      have hx3 : (lpMulCLM φ hφ v) x = (z • v) x := by rw [hveq]
-      rw [hx1, hx2, Pi.smul_apply, smul_eq_mul] at hx3
-      have hne : φ x - z ≠ 0 := sub_ne_zero.mpr hx4
-      have hprod : (φ x - z) * v x = 0 := by
-        rw [sub_mul, sub_eq_zero]
-        exact hx3
-      exact (mul_eq_zero.mp hprod).resolve_left hne
-    have hvzero : v = 0 := by
-      rw [Lp.eq_zero_iff_ae_eq_zero]
-      exact hzero
-    exact hv0 hvzero
+    refine pos_iff_ne_zero.2 fun h0 => hv0 ((Lp.eq_zero_iff_ae_eq_zero).2 ?_)
+    have hveq : lpMulCLM φ hφ v = z • v := Module.End.mem_eigenspace_iff.1 hv_mem
+    have hne : ∀ᵐ x ∂μ, φ x ≠ z := by simpa [ae_iff] using h0
+    have h1 := lpMulCLM_apply hφ v
+    rw [hveq] at h1
+    filter_upwards [h1, Lp.coeFn_smul z v, hne] with x h1 h2 h3
+    rw [h1, Pi.smul_apply, smul_eq_mul] at h2
+    exact (mul_eq_mul_right_iff.1 h2).resolve_left h3
   · intro hpos
-    have hmeas : MeasurableSet {x | φ x = z} := hφm (measurableSet_singleton z)
-    obtain ⟨t, htmeas, htsub, hpos_t, htop_t⟩ :=
-      MeasureTheory.Measure.exists_subset_measure_lt_top hmeas hpos
-    obtain ⟨u, hu_norm, hu_mem, hu_notmem⟩ := exists_unit_vector htmeas htop_t.ne hpos_t
-    have hMu : lpMulCLM φ hφ u = z • u := by
-      apply Lp.ext
-      filter_upwards [lpMulCLM_apply hφ u, Lp.coeFn_smul z u, hu_mem, hu_notmem]
-        with x hx1 hx2 hx3 hx4
-      rw [hx1, hx2, Pi.smul_apply, smul_eq_mul]
-      by_cases hxt : x ∈ t
-      · have hφx : φ x = z := htsub hxt
-        rw [hx3 hxt, hφx]
-      · rw [hx4 hxt, mul_zero, mul_zero]
-    refine Module.End.hasEigenvalue_of_hasEigenvector (x := u) ⟨?_, ?_⟩
-    · rw [Module.End.mem_eigenspace_iff]
-      exact hMu
-    · intro hu0
-      rw [hu0, norm_zero] at hu_norm
-      exact zero_ne_one hu_norm
+    obtain ⟨u, hu, hu0⟩ := exists_unit_vector_subset (hφm (measurableSet_singleton z)) hpos
+    refine Module.End.hasEigenvalue_of_hasEigenvector (x := u)
+      ⟨Module.End.mem_eigenspace_iff.2 (Lp.ext ?_), fun h => by simp [h] at hu⟩
+    filter_upwards [lpMulCLM_apply hφ u, Lp.coeFn_smul z u, hu0] with x h1 h2 h3
+    refine h1.trans (Eq.trans ?_ h2.symm)
+    rcases h3 with h3 | h3
+    · rw [show φ x = z from h3, Pi.smul_apply, smul_eq_mul]
+    · simp [h3]
 
 /-- **Eigenvalues of a multiplication operator on $L^2$.** Let $\mu$ be a $\sigma$-finite measure
 on a measurable space $\alpha$, let $\varphi : \alpha \to \mathbb{C}$ be in $L^\infty(\mu)$, and let
@@ -692,11 +512,8 @@ theorem hasEigenvalue_lpMulCLM_iff {φ : α → ℂ} (hφ : MemLp φ ∞ μ) (z 
     Module.End.HasEigenvalue (lpMulCLM φ hφ : Lp ℂ 2 μ →ₗ[ℂ] Lp ℂ 2 μ) z ↔
       0 < μ {x | φ x = z} := by
   obtain ⟨ψ, hψmeas, hψae, hψ⟩ := exists_measurable_memLp hφ
-  rw [lpMulCLM_congr_ae hψae hφ hψ]
-  have hset : {x : α | φ x = z} =ᵐ[μ] {x : α | ψ x = z} := by
-    filter_upwards [hψae] with x hx
-    simp [hx]
-  rw [MeasureTheory.measure_congr hset]
-  exact hasEigenvalue_lpMulCLM_iff_of_measurable hψ hψmeas z
+  rw [lpMulCLM_congr_ae hψae hφ hψ, hasEigenvalue_lpMulCLM_iff_of_measurable hψ hψmeas,
+    measure_congr (s := {x | φ x = z}) (t := {x | ψ x = z})
+      (eventuallyEqSet_iff.2 (hψae.mono fun x hx => by simp [hx]))]
 
 end MathlibExt.Analysis.FunctionalAnalysis.LpMultiplicationOperator

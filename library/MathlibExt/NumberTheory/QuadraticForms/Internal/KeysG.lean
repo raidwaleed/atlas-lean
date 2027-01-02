@@ -1,0 +1,205 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.NumberTheory.QuadraticForms.Internal.KeySearch
+public import MathlibExt.NumberTheory.QuadraticForms.Internal.OrbitTable
+
+/-!
+# Canonical extensions indexed by determinant and folded residues
+
+Each list contains the packed canonical rows. The two checks are separation on
+the discriminant grid and membership throughout the box of possible pairings.
+-/
+
+@[expose] public section
+
+namespace NumberTheory.QuadraticForms.Internal.Keys
+
+def keys25 : Keys :=
+  ⟨stage25, ![7, 10, 12], 247,
+    packWords 320 [
+      0xa35236235a34a33234233a32a32231a31230a371b69b61b59b51b31b49b41b19b39b29b21b11b09b,
+      0x36335b34b33334333b32b32331b31330b372b6ab22b52b62b5ab4ab32b42b3ab2ab1ab12b0ab7236,
+      0x6b83385b85384381383b82b81b80b873b6bb63b5bb33b53b4bb1bb43b3bb2bb23b13b0bb7336b353,
+      0xad52d62d4ad3ad32d42d22d1ad0ad12d4b57356b55b56353355353b54352352b51b51357386384b8,
+      0xa51a49a39a19a31a29a21a11a09a7326b26325b24325324b23b23321b22b22321320b26ad2ad72d5,
+      0x7416c14c16415414412413412c10c114172c6ac12c5ac4ac52c32c3ac1ac2ac0ac71a69a61a59a41,
+      0x245243242242a40a47315b16315313b12314313311b11316b97396395394b92b94393392390b9139,
+      0x24a23a23221a22a222212272a5aa6aa62a42a52a4aa0aa3aa32a1aa2aa22a12a7246246a44a44241,
+      0x4a85284281280a82a81a87303b06306b05b05304300b03302301302b01b07225a26a26224225220a,
+      0x7286283283a86a82285a8]⟩
+
+private def axes25 : List Folded.Axis :=
+  [⟨![2, 7, 32], 36, 1⟩]
+
+private theorem checked25 :
+    Folded.check keys25 MarkGrid.grid25 axes25 5 = true := by decide +kernel
+
+theorem valid25 : keys25.Valid := Folded.check_sound checked25
+
+def keys26 : Keys :=
+  ⟨stage26, ![7, 10, 16], 441,
+    packWords 320 [
+      0x9351361359349331321341339329319311309350b70b68b60b58b48b30b40b38b28b20b18b10b08b,
+      0x32236235a34a33231a34233a32a31230a319b71b69b51b61b59b49b31b21b41b39b29b11b09b7136,
+      0x5b34b33332334333b32b31b31330b31ab72b6ab52b62b5ab4ab32b22b42b3ab2ab12b0ab5237236a,
+      0x485c85484481483c82c81c80c853b73b6bb63b5bb4bb33b43b3bb2bb23b1bb13b0bb7336b3533633,
+      0x57355352b56354b53b54352351353bd73d6bd33d5bd63d53d43d23d2bd1bd13d7486483484c86c82,
+      0x7255254a56253a53252a54252250a51253ad72d52d5ad4ad62d2ad32d42d22d1ad0ad12d6b55b533,
+      0xc36435c33435434c34433c32c32431437426c26425c21c24425424c23c23422c22421420c25a51a5,
+      0xa58a18a40a50a48a38a30a28a20a10a08a7036836031835833035034834033832832031037436c31,
+      0x3391b91396c17410c16415414c12c14413412411417496c94c96492495494493492c914970a68a60,
+      0x294a96295292292a94293290a91295b17316315313b12311b14313311317395b93b9639539239439,
+      0x42241242a40a472c12c5ac6ac4ac3ac52c32c1ac2ac0ac7346346b44b44345343341342342b40b47,
+      0x5324b23b20b22b223213273a43a5ba6ba63a53a4ba3ba0ba33a1ba2ba23a13a7246a44a442452432,
+      0xa21a20a22a222212272a5aa6aa62a42a32a52a4aa3aa1aa0aa2aa22a12a7325b26b26324323321b2,
+      0x219229221211271a59a69a61a41a31a19a51a49a39a09a29a21a11a7225a26a26224223225224a23,
+      0x4381380b82b81b87400c06406c05c02405404403401402c01c071241259269261251249239231209,
+      0xa85a83a85284281282a81a87306306b05b03305304302301302b01b07386383383b86b85b84b8538,
+      0x73c6bc13c5bc4bc1bc53c33c3bc2bc7286283284a86]⟩
+
+private def axes26 : List Folded.Axis :=
+  [⟨![2, 19, 4], 68, 1⟩]
+
+private theorem checked26 :
+    Folded.check keys26 MarkGrid.grid26 axes26 9 = true := by decide +kernel
+
+theorem valid26 : keys26.Valid := Folded.check_sound checked26
+
+def keys27 : Keys :=
+  ⟨stage27, ![4, 6, 6], 72,
+    packWords 320 [
+      0x2a12a0aa2b21b22321320b22ba23a13a0ba2b32331331b30b32ab22b12b1ab0ab2a32231a31230a3,
+      0x90a913b2bb23b1bb2a81a82281280a82b01302301b00b02b81b82380b82a22221a21220a22aa1aa2,
+      0x2312b10b11311b12392b90b91391b92a12210a11a11212292a91291a]⟩
+
+private def axes27 : List Folded.Axis :=
+  [⟨![4, 8, 7], 28, 1⟩]
+
+private theorem checked27 :
+    Folded.check keys27 MarkGrid.grid27 axes27 5 = true := by decide +kernel
+
+theorem valid27 : keys27.Valid := Folded.check_sound checked27
+
+def keys28 : Keys :=
+  ⟨stage28, ![4, 6, 8], 125,
+    packWords 320 [
+      0xb92390b92b13311b11312310b12a91293291a92290a92a13211a12211210a1319299119219199099,
+      0xb3231a32a30a322312331b29b21b19b09b11b1c33432c324314333b2bb1bb23b13b0bb2b93391391,
+      0x2ba1ba0ba13a3422c21c20c214231a29a21a19a11a09a3330b32b31b323313332b1ab2ab22b0ab12,
+      0xc01403381b82b82381380b83222222a21a20a212232a2aa1aa0aa12a2323322b21b20b213233a23a,
+      0x2c13411c12413281a82280a82a81283302302b01b00b01303402402]⟩
+
+private def axes28 : List Folded.Axis :=
+  [⟨![3, 6, 7], 21, 1⟩]
+
+private theorem checked28 :
+    Folded.check keys28 MarkGrid.grid28 axes28 4 = true := by decide +kernel
+
+theorem valid28 : keys28.Valid := Folded.check_sound checked28
+
+def keys29 : Keys :=
+  ⟨stage29, ![4, 6, 7], 100,
+    packWords 320 [
+      0x3a0ba2c21c22421420c22bb23b13b1bb0bb1332b32331b30b32ab12b22b1ab0ab1232a32231a30a3,
+      0x2b82381b80b829a21a19a11a09a2a21a22221220a22aa22a12a0aa1b22b22321320b22ba1ba23a1,
+      0x2431431c30992992191991192212a11211a10a129b21b19b11b2a81281a82280a82b01b02301300b,
+      0x2292a90a91291a92412c11411c12b92390b91b91392312b11311b10b12c3]⟩
+
+private def axes29 : List Folded.Axis :=
+  [⟨![1, 2, 33], 40, 1⟩]
+
+private theorem checked29 :
+    Folded.check keys29 MarkGrid.grid29 axes29 7 = true := by decide +kernel
+
+theorem valid29 : keys29.Valid := Folded.check_sound checked29
+
+def keys30 : Keys :=
+  ⟨stage30, ![8, 11, 14], 302,
+    packWords 320 [
+      0x9b51b59b39b41b21b19b29b11b09b613713893813793693213513313593493393413113293193093,
+      0xb2ab0ab8a37238236237a36a35231234a35a33a33234232231a32a30a389b71b81b79b31b61b69b4,
+      0x5ba73a63a6ba3ba33a53a43a1ba23a13a0ba8ab62b4ab82b72b7ab6ab52b5ab1ab3ab12b42b32b22,
+      0x2a42a32a1aa22a12a0aa8b28327b23327325b26b26322b24b25324323b21b22321320b28ba83a4ba,
+      0x27a28223225a27226226a24a23a25224222a21a22221220a28aa7aa82a3aa2aa72a62a6aa5aa4aa5,
+      0x51141139131119129121111109189a79a81a39a71a61a69a49a59a51a41a31a29a19a21a11a09a8a,
+      0xb00b08b88387b85b87386b86382b85384b83381384383b82381b80b8891811791711491691611591,
+      0x86a85283a83284a82284282a81281a80a88b05307b08307306301306b05b03b04b02b04303302301,
+      0x3a93292a91a90a98198997195197996996195994992193993191192991990998a85a87287a882862,
+      0xa17217a14a15216215a14212211a13a13210a12a11218298a97292297a96a95291296294295a94a9,
+      0x35b32331b34333b33332b36b18b18317b17314316314b10b15b15311b11313b13312b12318218a16,
+      0x8b38337337b34b36b363353313]⟩
+
+theorem checked30 :
+    Folded.check keys30 MarkGrid.grid30 [] 1 = true := by decide +kernel
+
+theorem valid30 : keys30.Valid := Folded.check_sound checked30
+
+def keys31 : Keys :=
+  ⟨stage31, ![6, 8, 8], 109,
+    packWords 320 [
+      0x2b12b32b2ab1ab22b0ab5234a33a34231232a33231a32230a339b51b49b29b41b31b19b21b11b09b,
+      0x23222221a20a252a4aa42a3aa22a32a2aa12a1aa0aa5324b22323b22b23321321b20b252b4ab3ab4,
+      0xa85304b04302303b03302b01b01300b05194994193991193192992191990995224224a21223a22a,
+      0xa11a14213212a10a12211213295294a94293a92a91292291a90a95282a81a84284a83a8328228128,
+      0x4a15213]⟩
+
+private def axes31 : List Folded.Axis :=
+  [⟨![5, 3, 7], 20, 1⟩]
+
+private theorem checked31 :
+    Folded.check keys31 MarkGrid.grid31 axes31 3 = true := by decide +kernel
+
+theorem valid31 : keys31.Valid := Folded.check_sound checked31
+
+def keys32 : Keys :=
+  ⟨stage32, ![4, 4, 6], 30,
+    packWords 320 [
+      0x280a82b02301b01300b01312b12311b10b12a92291a91290a92a11212211a10a1299219199119099,
+      0x2a81a82281]⟩
+
+private theorem checked32 :
+    Folded.check keys32 MarkGrid.grid32 [] 1 = true := by decide +kernel
+
+theorem valid32 : keys32.Valid := Folded.check_sound checked32
+
+def keys33 : Keys :=
+  ⟨stage33, ![6, 8, 10], 197,
+    packWords 320 [
+      0xab42b32b1ab22b12b0ab5233a34a31234232a33231a32230a339b51b49b41b29b31b19b21b11b09b,
+      0x21321b20b253a4ba43a23a3ba33a2ba13a1ba0ba5334b34333b32b33331332331b30b32ab52b3ab4,
+      0x9a5224224a22223a22a23221221a20a252a4aa22a3aa2aa32a12a1aa0aa5324324b23b22b233223,
+      0x913914113112912111110915394b94393b91393392b92391b90b951a41a11a49a39a29a31a21a19a,
+      0x82a83281280a85303b04304b02b02303301b01300b05382b84384b83b83382381b81380b81915114,
+      0x1314a95293293a94291291a92a92290a93194995193994191991192992190995281a83a84284a822,
+      0xbb3bb53b4bb43b13b33b1bb23b5134931134133932933132131934b15310b13b11b14313312b1231,
+      0x4a15213213a10a14211211a12a12212]⟩
+
+theorem checked33 :
+    Folded.check keys33 MarkGrid.grid33 [] 1 = true := by decide +kernel
+
+theorem valid33 : keys33.Valid := Folded.check_sound checked33
+
+def keys34 : Keys :=
+  ⟨stage34, ![4, 6, 6], 76,
+    packWords 320 [
+      0x321b21320b23392b92391b91390b92b13311b12311310b12a93291a92290a93212a11a12211210a1,
+      0xa12a1bb33b2bb23b13b3332b32331b30b313332b1ab2ab22b0ab12b3232a32231a30a31233322b22,
+      0x3281a82282a80a81283302302b00b01b01303222222a21a20a212232a22a2aa1aa0a]⟩
+
+private def axes34 : List Folded.Axis :=
+  [⟨![3, 7, 1], 24, 1⟩]
+
+private theorem checked34 :
+    Folded.check keys34 MarkGrid.grid34 axes34 5 = true := by decide +kernel
+
+theorem valid34 : keys34.Valid := Folded.check_sound checked34
+
+end NumberTheory.QuadraticForms.Internal.Keys

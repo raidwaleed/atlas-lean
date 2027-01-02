@@ -23,9 +23,10 @@ universe u v
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts C]
 variable {I₁ I₂ I₁₂ : Type} {c₁ : ComplexShape I₁} {c₂ : ComplexShape I₂}
-variable (c₁₂ : ComplexShape I₁₂) [TotalComplexShape c₁ c₂ c₁₂] [DecidableEq I₁₂]
+variable (c₁₂ : ComplexShape I₁₂) [TotalComplexShape c₁ c₂ c₁₂]
 
-/-- Every diagonal is an ordinary small coproduct in C. -/
+/-- Every diagonal is an ordinary small coproduct in C. So small coproducts give every
+diagonal of the total complex. No decidable equality on the total degrees is needed. -/
 theorem hasTotal_of_hasCoproducts (K : HomologicalComplex₂ C c₁ c₂) :
     K.HasTotal c₁₂ := by
   change ∀ n : I₁₂, HasCoproduct
@@ -35,7 +36,7 @@ theorem hasTotal_of_hasCoproducts (K : HomologicalComplex₂ C c₁ c₂) :
   let F : Discrete J ⥤ C :=
     Discrete.functor (K.toGradedObject.mapObjFun (ComplexShape.π c₁ c₂ c₁₂) n)
   have hC : HasCoproducts.{0} C := has_smallest_coproducts_of_hasCoproducts
-  letI : HasColimitsOfShape (Discrete J) C := hC J
+  letI : HasColimitsOfShape (Discrete J) C := hC.hasColimitsOfShape_discrete J
   exact HasColimitsOfShape.has_colimit F
 
 end HomologicalComplex₂

@@ -1,42 +1,42 @@
 # Rank-one covariance identification of annotation accuracies
 
-**Model.** Let $Z_i = (Z_{i1},\dots,Z_{ik})$, $i = 1,\dots,m$, be i.i.d. vectors of $k$ functional annotation scores of variants, standardized so that $\mathbb E[Z_{ij}] = 0$ and $\operatorname{Var}(Z_{ij}) = 1$. Let $C_i \in \{0,1\}$ be the unobserved functional status, $\pi = P(C_i = 1) \in (0,1)$, and $\mu_{jl} = \mathbb E[Z_{ij} \mid C_i = l]$. Each score is a two-component mixture $F_j = \pi F_{j1} + (1-\pi) F_{j0}$, so
+Let $Z = (Z_1, \dots, Z_k)$ be the vector of $k$ functional annotation scores of a variant, square-integrable random variables standardized so that $\mathbb E[Z_j] = 0$ and $\operatorname{Var}(Z_j) = 1$ for every $j$. Let $C \in \{0,1\}$ be the unobserved functional status of the variant, with $\pi = P(C = 1) \in (0,1)$, and let $\mu_{j0} = \mathbb E[Z_j \mid C = 0]$. Let $Q$ be the covariance matrix of $Z$, with entries $q_{ij} = \operatorname{Cov}(Z_i, Z_j)$, and let $R$ be the $k \times k$ matrix with entries
 
-$$\mu_{j1} = -\frac{1-\pi}{\pi}\,\mu_{j0}, \qquad \mu_{j1} - \mu_{j0} = -\frac{1}{\pi}\,\mu_{j0}.$$
+$$r_{ij} = \frac{1-\pi}{\pi}\,\mu_{i0}\,\mu_{j0}.$$
 
-**Covariance decomposition.** With $Q$ the covariance matrix of $Z_i$, $\Sigma_l$ the covariance given $C_i = l$, and $\mu_0 = (\mu_{10},\dots,\mu_{k0})$,
+Suppose that the scores are divided into three or more nonempty disjoint blocks such that, for every two scores $Z_i$ and $Z_j$ in different blocks,
 
-$$Q = \pi\,\Sigma_1 + (1-\pi)\,\Sigma_0 + R, \qquad R = \frac{1-\pi}{\pi}\,\mu_0^{\mathsf T}\mu_0 .$$
+- $Z_i$ and $Z_j$ are independent given $C = 0$ and independent given $C = 1$;
+- $q_{ij} \neq 0$.
 
-**Proposition (conditional independence).** If the scores are conditionally independent given $C_i$, then for $j_1 \neq j_2$
+Scores of the same block may be dependent given $C$. Then:
 
-$$\operatorname{Cov}(Z_{ij_1}, Z_{ij_2}) = \frac{1-\pi}{\pi}\,\mu_{j_10}\,\mu_{j_20},$$
+1. $R$ has rank one.
+2. The system
 
-so the off-diagonal entries of $Q$ coincide with those of $R$, which for $\mu_0 \neq 0$ is a rank-one matrix whose leading eigenvector is proportional to $\mu_0$, i.e. to the separations $\mu_{j1} - \mu_{j0} = -\mu_{j0}/\pi$ of the scores.
+    $$\log|q_{ij}| = t_i + t_j \qquad (i, j \text{ in different blocks})$$
 
-**Lemma (blockwise identification).** Suppose the scores split into three or more disjoint exhaustive blocks such that scores in different blocks are conditionally independent given $C_i$ (scores within a block may be dependent), and that every between-block covariance $q_{ij}$ is nonzero. Writing $|q_{ij}| = e^{t_i} e^{t_j}$, the system
+    has exactly one solution $t = (t_1, \dots, t_k) \in \mathbb R^k$.
+3. This solution gives the size of every entry of $R$, within-block and diagonal entries included: $|r_{ij}| = e^{t_i + t_j}$ for all $i$ and $j$.
+4. It also gives the signs. For all $i$ and $j$ there is a score $Z_h$ whose block contains neither $Z_i$ nor $Z_j$, and for every such $h$
 
-$$\log|q_{ij}| = t_i + t_j \qquad (i, j \text{ in different blocks})$$
+    $$r_{ij} = \frac{q_{ih}\,q_{jh}}{e^{2t_h}}.$$
 
-has a unique solution $t_1,\dots,t_k$. Hence every entry of $R$, including within-block and diagonal entries $r_{ij} = e^{t_i + t_j}$ (up to sign), is identified from between-block covariances.
+In particular, the covariances between different blocks determine every entry of $R$.
 
-**Meta-score.** With $e = (e_1,\dots,e_k)$ the leading eigenvector of the estimated $\hat R$ (obtained by least squares on the sample covariances), the Eigen score of variant $i$ is
+See [Covariance of annotation scores under a two-class functional status](annotation-covariance-under-a-two-class-status.md) for the decomposition $Q = \pi\,\Sigma_1 + (1-\pi)\,\Sigma_0 + R$, where $\Sigma_l$ is the covariance matrix of $Z$ given $C = l$, [Leading eigenvector of a rank-one positive semidefinite matrix](leading-eigenvector-of-the-between-class-covariance.md) for the leading eigenvector of $R$, and [Eigen score of a variant](eigen-score-of-a-variant.md) for a meta-score whose weights are a leading eigenvector of a matrix of rank one. See [Eigen-PC direction and within-class variance](eigen-pc-direction-and-within-class-variance.md) for the trace bound on $Q-R$ and the resulting approximation to the class-mean direction.
 
-$$\mathrm{Eigen}(i) = Z_i e^{\mathsf T} = \sum_{j=1}^k e_j Z_{ij}.$$
+## Remarks
 
-If within-component variances are small relative to the means then $Q \approx R$, and the leading eigenvector of $Q$ itself (Eigen-PC) approximates $\mu_0$.
+The source's claims beyond the statement above. With only two blocks the system is invariant under $t_i \mapsto t_i + c$ on one block and $t_j \mapsto t_j - c$ on the other, so three blocks are needed.
 
-## Depends on
+In the model of the source the score vectors $Z_1, \dots, Z_m$ of the variants are i.i.d. The statement is on one of them.
 
-Its statement uses only the notions recalled above.
+## Proof sketch
 
-## Proof depends on
+(outline; not compared with the source's proof)
 
-Its proof consists of the steps listed under Expansion.
-
-## Expansion
-
-The decomposition is the law of total covariance applied to the two-component mixture; conditional independence kills the within-component covariances off the diagonal, leaving the between-component term $R$. For identification, taking $i \in B_1$, $j \in B_2$, $l \in B_3$ gives $t_i = \tfrac12(\log|q_{ij}| + \log|q_{il}| - \log|q_{jl}|)$, which fixes every $t_i$; with only two blocks the system is invariant under $t_i \mapsto t_i + c$ on one block and $t_j \mapsto t_j - c$ on the other, so three blocks are needed. Eigenvector entries of larger absolute value flag more discriminative annotations, so they serve as weights in the linear meta-score.
+For identification, taking $i \in B_1$, $j \in B_2$, $l \in B_3$ in three different blocks gives $t_i = \tfrac12(\log|q_{ij}| + \log|q_{il}| - \log|q_{jl}|)$, which fixes every $t_i$.
 
 ## Sources
 

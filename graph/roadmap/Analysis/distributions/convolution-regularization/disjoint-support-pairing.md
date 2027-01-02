@@ -9,17 +9,13 @@ $$
 
 Here $\operatorname{supp}\varphi$ is the closure of its nonzero set. A point lies outside $\operatorname{supp}T$ if it has an open neighbourhood $U$ such that $T$ annihilates every test function supported in $U$.
 
-## Depends on
+## Remarks
 
-- [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
-- [Complex Distribution](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/subanalytic-sheaves-and-tempered-distributions/tempered-distribution-section-models/complex-distribution.md)
-- [Variable-order neighbourhoods in the space of test functions](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md): the topology on the test functions.
+The topology on the test functions is that of [variable-order neighbourhoods](../spaces-of-test-functions/variable-order-test-function-neighbourhoods.md).
+
+The statement uses:
+
 - [The closed set outside which tests vanish](../support-of-a-distribution/the-closed-set-outside-which-tests-vanish.md): distributional support.
-
-## Proof depends on
-
-- [Compactness by finite subcovers](../../../Topology/compactness/compact-subsets/finite-subcover.md)
-- [Smooth partitions of unity subordinate to a finite open cover](../test-function-partition-of-unity.md)
 
 ## Sources
 

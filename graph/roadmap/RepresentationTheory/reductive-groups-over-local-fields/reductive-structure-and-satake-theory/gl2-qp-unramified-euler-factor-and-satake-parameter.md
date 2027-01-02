@@ -30,7 +30,7 @@ $$\pi(T_p) v_0 = \lambda_p v_0, \qquad \pi(S_p) v_0 = \omega_p v_0.$$
 
     $$\sum_{n=0}^{\infty} T_{p^n} X^n = (1 - T_p X + p S_p X^2)^{-1}$$
 
-    specializes under $f \mapsto \lambda_f$ at $X = p^{-s - 1/2}$ to $\sum_{n=0}^{\infty} \lambda_{p^n} p^{-n(s + 1/2)} = L(s, \pi)$.
+    specializes under $f \mapsto \lambda_f$ at $X = p^{-s - 1/2}$, provided $\lvert \alpha_p p^{-s} \rvert < 1$ and $\lvert \beta_p p^{-s} \rvert < 1$, to $\sum_{n=0}^{\infty} \lambda_{p^n} p^{-n(s + 1/2)} = L(s, \pi)$.
 
 Denominator condition: $\det(I_2 - p^{-s} A_p) = 0$ if and only if $p^s = \alpha_p$ or $p^s = \beta_p$; outside these finitely many residue classes modulo $2\pi i / \log p$, the denominator is nonzero.
 

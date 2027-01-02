@@ -6,9 +6,9 @@ The Deen–Robertson–Brenner glomerular ultrafiltration model couples local St
 
 $$\frac{dQ_p}{dx}(x) = -K_f\,\bigl(\Delta P - \Pi(C_p(x))\bigr), \qquad Q_p(x)\,C_p(x) = Q_p(0)\,C_p(0).$$
 
-For a solution on $[0, 1]$, the **single-nephron glomerular filtration rate** and **filtration fraction** are defined by
+For a solution on $[0, 1]$, $\mathrm{SNGFR}$ denotes its [single-nephron glomerular filtration rate](sngfr.md) and $\mathrm{FF}$ its [filtration fraction](filtration-fraction.md).
 
-$$\mathrm{SNGFR} = Q_p(0) - Q_p(1) = K_f \int_0^1 \bigl(\Delta P - \Pi(C_p(x))\bigr)\,dx, \qquad \mathrm{FF} = \frac{\mathrm{SNGFR}}{Q_p(0)}.$$
+The expression of $\mathrm{SNGFR}$ as an integral of the net filtration pressure is stated in [Deen–Robertson–Brenner Starling balance](deen-robertson-brenner-starling-balance.md).
 
 ## Depends on
 

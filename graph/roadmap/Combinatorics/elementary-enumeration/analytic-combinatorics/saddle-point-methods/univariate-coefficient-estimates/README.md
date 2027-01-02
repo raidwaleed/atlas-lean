@@ -9,7 +9,6 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Interior-radius masses and PGF of the coefficient tilt](boltzmann-size-law.md)
 - [Mean and variance of the Boltzmann size](boltzmann-size-moments.md)
 - [Circle bound at a positive coefficient saddle](positive-coefficient-saddle-bound.md)
-- [Hayman admissibility for entire functions](entire-hayman-admissibility.md)
 - [Coefficient asymptotic for an admissible entire function](entire-hayman-coefficient-estimate.md)
 - [Angular integral for the masses of the coefficient tilt](angular-integral-for-boltzmann-masses.md)
 - [Uniform Gaussian estimate for Boltzmann size masses](uniform-gaussian-estimate-for-boltzmann-masses.md)

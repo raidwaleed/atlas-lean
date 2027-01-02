@@ -7,7 +7,7 @@ $p^{\mathbb{N}}$, has Kolmogorov–Sinai entropy
 $$h(\sigma) = -\sum_{s \in S} p(s) \log p(s).$$
 
 Sarig states the formula with $\log = \log_2$; with the natural logarithm, as above, both sides change by the
-same factor $1/\log 2$. The inequality [$h(\sigma) \ge H(p)$](of-real-le-ks-entropy-shift.md) already follows from
+same factor $\log 2$. The inequality [$h(\sigma) \ge H(p)$](of-real-le-ks-entropy-shift.md) already follows from
 the time-zero partition alone.
 
 ## Informally uses

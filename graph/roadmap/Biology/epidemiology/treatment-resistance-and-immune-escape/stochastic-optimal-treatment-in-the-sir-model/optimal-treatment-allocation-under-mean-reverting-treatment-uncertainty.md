@@ -12,9 +12,11 @@ the controlled dynamics are
 
 $$dI = \bigl(r + \alpha\sigma X\bigr) I\, dt + \alpha\sigma I\, dB, \qquad dX = \lambda_k(\bar X - X)\, dt - \sigma_x\, dB .$$
 
-A risk-averse decision-maker chooses $\alpha$ to maximize $\mathbb E\bigl[-I(T)^{1-\gamma}/(1-\gamma)\bigr]$ with $\gamma < 0$ (for $\gamma = -1$ this is minimizing $\mathbb E[I(T)^2]$).
+A risk-averse decision-maker chooses $\alpha$ to maximize $\mathbb E\bigl[-I(T)^{1-\gamma}/(1-\gamma)\bigr]$ with $\gamma < 0$ (for $\gamma = -1$ this is minimizing $\mathbb E[I(T)^2]$); the expected loss $\mathbb E\bigl[I(T)^{1-\gamma}/(1-\gamma)\bigr]$ is read in $[0,\infty]$, so competing allocations of infinite expected loss are admitted.
 
-**Theorem.** This control problem is the Merton–Wachter problem of portfolio choice with a mean-reverting market price of risk, with $I$ in the role of wealth, $\alpha$ the risky allocation and $X$ the Sharpe ratio. If $\sigma_x < 0$, it has a unique optimal solution. The optimally controlled state is
+**Admissible allocations.** The horizon $T$ is finite and the initial infected fraction $I(0) > 0$ is deterministic. The driving Brownian motion is adapted to a complete, right-continuous filtration, with increments independent of the past. An allocation $\alpha$ is admissible when it is progressively measurable, $\int_0^T (\alpha(u)\sigma)^2\,du$ is almost surely finite, the infected fraction it controls is the stochastic exponential solving $dI = I\bigl((r + \alpha\sigma X)\,dt + \alpha\sigma\,dB\bigr)$ with $I(0)$ as above, and $I(\cdot \wedge T)/Z(\cdot \wedge T)$ is a martingale, which is the complete-market budget condition. Uniqueness is meant up to a null set of times and outcomes for the allocation, and up to indistinguishability on $[0, T]$ for the controlled infected fraction.
+
+**Theorem.** If $\sigma_x < 0$, the problem has a unique optimal admissible allocation. The optimally controlled state is
 
 $$I^*(t) = Z(t)^{1/\gamma}\, H_0\bigl(X(t), T - t\bigr), \qquad \frac{dZ}{Z} = \bigl(r + X^2\bigr) dt + X\, dB, \qquad Z(0) = \Bigl(\frac{I(0)}{H_0(X(0), T)}\Bigr)^{\gamma},$$
 
@@ -23,6 +25,10 @@ with kernel $H_0(X, \tau) = \exp\bigl(\tfrac{1}{\gamma}\bigl(\tfrac12 A_{0,1}(\t
 $$\alpha^*(t) = \underbrace{\frac{X(t)}{\gamma\sigma}}_{\text{myopic}} + \underbrace{\frac{\sigma_x}{|\gamma|\sigma}\bigl(A_{0,1}(T-t)\,X(t) + A_{0,2}(T-t)\bigr)}_{\text{hedging}} .$$
 
 Here $A_{0,1}, A_{0,2}, A_{0,3}$ are explicit deterministic functions of the time to go $\tau$: $A_{0,1}$ is the solution of a scalar Riccati equation with $A_{0,1}(0) = 0$, finite for all $\tau \ge 0$ when $\sigma_x < 0$, and $A_{0,2}, A_{0,3}$ are integrals of it.
+
+## Remarks
+
+The control problem is the Merton–Wachter problem of portfolio choice with a mean-reverting market price of risk, with $I$ in the role of wealth, $\alpha$ the risky allocation and $X$ the Sharpe ratio. That reading motivates the solution below and is not part of the statement.
 
 ## Expansion
 

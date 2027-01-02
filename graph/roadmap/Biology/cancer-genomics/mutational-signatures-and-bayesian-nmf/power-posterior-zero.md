@@ -1,4 +1,4 @@
-# At power zero the power posterior is the prior
+# At power zero the power posterior of a prior with integral one is the prior
 
 Let $\Theta$ be a measurable space with a
 measure $\nu$, $\pi_0 : \Theta \to [0, \infty]$ a prior density with respect to $\nu$ with

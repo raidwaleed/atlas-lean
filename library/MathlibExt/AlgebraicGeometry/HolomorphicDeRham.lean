@@ -22,6 +22,7 @@ normalization of the sheaf de Rham differential.
 -/
 module
 
+public import Mathlib.Algebra.Category.Grp.AB
 public import Mathlib.Topology.Algebra.Module.Alternating.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Algebra.Homology.Single

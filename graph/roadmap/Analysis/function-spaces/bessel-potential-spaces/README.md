@@ -12,4 +12,4 @@ At order zero the multiplier is the identity. The stored $L^p$ element then repr
 
 ## In Mathlib
 
-- [`TemperedDistribution.besselPotential`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Distribution/Sobolev.lean#L72 "TemperedDistribution.besselPotential") — the multiplier used to define the Bessel potential (`Mathlib/Analysis/Distribution/Sobolev`).
+- [`TemperedDistribution.besselPotential`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Distribution/Sobolev.lean#L77 "TemperedDistribution.besselPotential") — the multiplier used to define the Bessel potential (`Mathlib/Analysis/Distribution/Sobolev`).

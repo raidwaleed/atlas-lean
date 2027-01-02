@@ -2,6 +2,10 @@
 
 Boolean and Heyting algebras: complements, disjointness and symmetric difference, Boolean subalgebras and generators, Booleanisation, prime ideals and the prime separation theorem, and Birkhoff's representation theorem.
 
+Mathematics Subject Classification (MSC2020): 06D20, 06E05.
+
+- [Heyting algebras: core results](heyting-algebras-core-results.md)
+- [Atoms, interval representations and automorphisms of Boolean algebras: core results](atoms-interval-representations-core-results.md)
 - [Complementary pairs of an order ideal and an order filter](complementary-pairs-of-an-order-ideal-and-an-ord/README.md)
 - [Stone representation theorem](stone-representation-theorem.md)
 - [Boolean algebra](boolean-algebra.md)
@@ -11,6 +15,9 @@ Boolean and Heyting algebras: complements, disjointness and symmetric difference
 - [A prime ideal separates disjoint ideals and filters in a distributive lattice](a-prime-ideal-separates-disjoint-ideals-and-filt/README.md)
 - [Implicative structures on complete lattices](implicative-structure/README.md)
 - [Countable Atomless](nonempty-order-iso-of-countable-atomless.md)
+- [Homogeneity of the countable atomless Boolean algebra](homogeneity-of-the-countable-atomless-boolean-algebra.md)
+- [Interval algebras and countable Boolean algebras](interval-algebras-and-countable-boolean-algebras.md)
+- [The countable chain condition for free Boolean algebras](countable-chain-condition-for-free-boolean-algebras.md)
 - [The new part at a successor index](the-new-part-at-a-successor-index/README.md)
 - [Representing finite distributive lattices by finite sets](representing-finite-distributive-lattices-by-fin/README.md)
 - [Implication between subsets](implication-between-subsets/README.md)

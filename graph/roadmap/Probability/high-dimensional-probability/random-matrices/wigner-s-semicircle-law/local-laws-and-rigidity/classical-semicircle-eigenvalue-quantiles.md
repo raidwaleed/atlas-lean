@@ -8,6 +8,8 @@ $$
 \int_{-2}^{\gamma_k} \rho_{\mathrm{sc}}(x)\, dx = \frac{k - \tfrac{1}{2}}{N}, \qquad 1 \le k \le N.
 $$
 
+Because the cumulative distribution function $F_{\mathrm{sc}}(t) := \int_{-2}^t \rho_{\mathrm{sc}}(x)\, dx$ is strictly increasing and continuous from $[-2, 2]$ onto $[0, 1]$, each $k \in \{1, \dots, N\}$ determines a unique such $\gamma_k$, and $\gamma_1 < \gamma_2 < \dots < \gamma_N$.
+
 ## Expansion
 
 Statement prerequisites:

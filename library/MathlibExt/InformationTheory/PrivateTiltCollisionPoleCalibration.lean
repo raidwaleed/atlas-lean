@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Fintype.Basic
+import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Tactic
 
 /-!
@@ -74,6 +75,29 @@ private theorem shape (a b c k A B C K : ℝ) (pk : 0 < k) (pK : 0 < K) (pc : c 
   subst A; have h : b=B := by apply mul_right_cancel₀ pk.ne'; linear_combination r-q
   subst B; exact ⟨rfl,rfl,rfl,by linear_combination q⟩
 
+private theorem meter_eq (q p h g f t : ℝ) : meter q p h g f t =
+    num (f+g) (-2*g*(1-p)) (g*(1-2*p+q)) (h*p) t / (1 + h*p*t) ^ 2 := rfl
+
+open Polynomial in
+-- After cross-multiplication both sides are polynomials of degree at most four in the dose.
+private theorem agree {a b c k a' b' c' k' : ℝ} (pk : 0 < k) (pk' : 0 < k') {d : Fin 5 → ℝ}
+    (distinct : Function.Injective d) (nonneg : ∀ j, 0 ≤ d j)
+    (obs : ∀ j, num a b c k (d j) / (1 + k * d j) ^ 2 =
+      num a' b' c' k' (d j) / (1 + k' * d j) ^ 2) {t : ℝ} (ht : 0 ≤ t) :
+    num a b c k t / (1 + k * t) ^ 2 = num a' b' c' k' t / (1 + k' * t) ^ 2 := by
+  let side (a b c k l : ℝ) : ℝ[X] :=
+    (C a * (1 + C k * X) ^ 2 + C b * (1 + C k * X) + C c) * (1 + C l * X) ^ 2
+  have value (a b c k l x : ℝ) : (side a b c k l).eval x = num a b c k x * (1 + l * x) ^ 2 := by
+    simp [side, num]
+  have degree (a b c k l : ℝ) : (side a b c k l).natDegree < 5 := by
+    apply Nat.lt_succ_of_le; dsimp only [side]; compute_degree
+  have same : side a b c k k' = side a' b' c' k' k := by
+    refine eq_of_natDegree_lt_card_of_eval_eq _ _ distinct (fun j ↦ ?_) ?_
+    · have low := nonneg j; rw [value, value]
+      exact (div_eq_div_iff (by positivity) (by positivity)).mp (obs j)
+    · rw [Fintype.card_fin]; exact max_lt (degree ..) (degree ..)
+  rw [div_eq_div_iff (by positivity) (by positivity), ← value, ← value, same]
+
 /-- **Five common doses identify every private dial, gain and offset.** Compare
 positive normalized label laws with all probabilities below one. At each label
 the tilt speed $h$ and detector gain $g$ are strictly positive; compare the same
@@ -124,5 +148,39 @@ theorem recover {I : Type*} [Fintype I] (o : I) (p P h H g G f F : I → ℝ)
     · have r := (eq i).1; rw [←pEq] at r; exact mul_right_cancel₀ (box i).1.1.ne' r
     · have r := (eq i).2.1; rw [←gEq] at r; linarith only [r]
   · rintro ⟨rfl,rfl,rfl,rfl⟩; intros; rfl
+
+/-- **Any five distinct common doses at each label identify the source and its calibration.**
+Compare positive normalized label laws with all probabilities below one. At each label the tilt
+speed $h$ and detector gain $g$ are strictly positive, as in `recover`. At each label read both
+systems at the same five distinct nonnegative doses; these may change from label to label. All
+readings agree exactly when the laws, tilt speeds, gains and offsets agree. In particular, five
+equally spaced doses $a+jr$ with $a\ge0$ and $r>0$ at each label suffice to identify both the
+source and all its private calibration parameters, whatever the dose unit $r$. The spacing need
+not be equal.
+
+Every denominator is positive at a nonnegative dose. Cross-multiplying the two readings at one
+label gives a polynomial of degree at most four in the dose. It has five roots, so it is zero.
+Hence the readings also agree at doses $0,1,2,3,4$, and `recover` applies.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.2, collision probability, p. 180. Vadhan relates squared probability mass to collision. The
+identification from any five distinct doses at each label is derived here. -/
+theorem recover_of_distinct_doses {I : Type*} [Fintype I] (o : I) (p P h H g G f F : I → ℝ)
+    (box : ∀ i, p i ∈ Set.Ioo (0 : ℝ) 1 ∧ P i ∈ Set.Ioo (0 : ℝ) 1)
+    (gain : ∀ i, 0 < h i ∧ 0 < H i ∧ 0 < g i ∧ 0 < G i)
+    (unit : (∑ i, p i) = 1 ∧ (∑ i, P i) = 1)
+    (d : I → Fin 5 → ℝ) (distinct : ∀ i, Function.Injective (d i)) (nonneg : ∀ i j, 0 ≤ d i j) :
+    let q := ∑ i, (p i) ^ 2; let Q := ∑ i, (P i) ^ 2
+    (∀ i j, meter q (p i) (h i) (g i) (f i) (d i j) = meter Q (P i) (H i) (G i) (F i) (d i j)) ↔
+      p = P ∧ h = H ∧ g = G ∧ f = F := by
+  intro q Q
+  refine ⟨fun obs ↦ (recover o p P h H g G f F box gain unit).mp fun i t mem ↦ ?_, ?_⟩
+  · have ht : 0 ≤ t := by
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at mem
+      rcases mem with e | e | e | e | e <;> linarith
+    rw [meter_eq, meter_eq]
+    exact agree (mul_pos (gain i).1 (box i).1.1) (mul_pos (gain i).2.1 (box i).2.1) (distinct i)
+      (nonneg i) (fun j ↦ by simpa only [meter_eq] using obs i j) ht
+  · rintro ⟨rfl, rfl, rfl, rfl⟩; intros; rfl
 
 end MathlibExt.InformationTheory.PrivateTiltCollisionPoleCalibration

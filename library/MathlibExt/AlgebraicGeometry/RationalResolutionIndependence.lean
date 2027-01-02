@@ -1823,7 +1823,7 @@ end Coeff
 
 open CategoryTheory in
 lemma factor {X Y Z : Type u} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
-    [DivisibleBy Z ℤ] (f : X →+ Y) (g : X →+ Z) (h : ∀ x, f x = 0 → g x = 0) :
+    [IsDivisibleBy Z ℕ] (f : X →+ Y) (g : X →+ Z) (h : ∀ x, f x = 0 → g x = 0) :
     ∃ k : Y →+ Z, ∀ x, k (f x) = g x := by
   let p := QuotientAddGroup.quotientKerEquivRange f
   let q := QuotientAddGroup.lift f.ker g (show f.ker ≤ g.ker from fun x => h x)
@@ -1837,19 +1837,12 @@ lemma factor {X Y Z : Type u} [AddCommGroup X] [AddCommGroup Y] [AddCommGroup Z]
   rw [AddEquiv.symm_apply_apply]
   rfl
 
-@[instance_reducible] def divQuotient {X : Type u} [AddCommGroup X] [DivisibleBy X ℤ]
-    (N : AddSubgroup X) :
-    DivisibleBy (X ⧸ N) ℤ := by
-  letI := AddGroup.divisibleByNatOfDivisibleByInt X
-  exact AddGroup.divisibleByIntOfDivisibleByNat _
-
-@[instance_reducible] def divStage (D : Stage A) [∀ W, DivisibleBy (D.E W) ℤ] (n : ℕ) :
-    ∀ W, DivisibleBy ((D.obj n).E W) ℤ := by
+theorem divStage (D : Stage A) [∀ W, IsDivisibleBy (D.E W) ℕ] (n : ℕ) :
+    ∀ W, IsDivisibleBy ((D.obj n).E W) ℕ := by
   induction n with
-  | zero => exact fun W => inferInstanceAs (DivisibleBy (D.E W) ℤ)
+  | zero => exact fun W => inferInstanceAs (IsDivisibleBy (D.E W) ℕ)
   | succ n ih =>
-    letI := ih
-    exact fun W => divQuotient ((D.obj n).B W)
+    exact fun W => inferInstanceAs (IsDivisibleBy ((D.obj n).Sections ⧸ (D.obj n).B W) ℕ)
 
 structure Step (C : Complex.{u, u} K) (D : Stage A) (n : ℕ) where
   f : C.G n →+ D.Sections
@@ -1858,13 +1851,12 @@ structure Step (C : Complex.{u, u} K) (D : Stage A) (n : ℕ) where
 
 variable {C : Complex.{u, u} K} {D : Stage A} {n : ℕ}
 
-lemma extendStep [∀ W, DivisibleBy (D.E W) ℤ] (h : ∀ W : domain A, C.Exact W.1)
+lemma extendStep [∀ W, IsDivisibleBy (D.E W) ℕ] (h : ∀ W : domain A, C.Exact W.1)
     (g : Step C D n) : ∃ g' : Step C D.nextStage (n + 1), ∀ x, g'.f (C.d n x) = D.diff (g.f x) := by
   have lift (W : domain A) : ∃ k : C.G (n + 1) →+ (D.Sections ⧸ D.B W),
       (∀ x ∈ C.N (n + 1) W.1, k x = 0) ∧ ∀ x, k (C.d n x) = D.diff (g.f x) W := by
     let q := QuotientAddGroup.mk' (C.N (n + 1) W.1)
     let p := QuotientAddGroup.mk' (D.B W)
-    let := divQuotient (D.B W)
     obtain ⟨k, hk⟩ := factor (q.comp (C.d n)) (p.comp g.f) (by
       intro x hx
       exact (D.diff_zero _ W).mpr (g.cycle W x ((QuotientAddGroup.eq_zero_iff _).mp hx)))
@@ -1885,11 +1877,11 @@ lemma extendStep [∀ W, DivisibleBy (D.E W) ℤ] (h : ∀ W : domain A, C.Exact
   rw [map_sub, ef] at hz
   exact ⟨g.f y, Near.imp hz fun V hv => sub_eq_zero.mp hv⟩
 
-lemma extendInitial [∀ W, DivisibleBy (D.E W) ℤ] (h : ∀ W : domain A, C.Exact W.1)
+lemma extendInitial [∀ W, IsDivisibleBy (D.E W) ℕ] (h : ∀ W : domain A, C.Exact W.1)
     (g : Step C D 0) : ∃ f : Complex.Map C D.complex, f.f 0 = g.f := by
   have step (n) (p : Step C (D.obj n) n) :
       ∃ q : Step C (D.obj (n + 1)) (n + 1), ∀ x, q.f (C.d n x) = (D.obj n).diff (p.f x) := by
-    let := divStage D n
+    have := divStage D n
     exact extendStep h p
   let seq : ∀ n, Step C (D.obj n) n := Nat.rec g (fun n p => (step n p).choose)
   exact ⟨⟨fun n => (seq n).f, fun {n _ _} => (seq n).res,
@@ -1899,7 +1891,7 @@ variable {N : Type u} [AddCommGroup N] {O : Coeff A M} {P : Coeff A N} {e : C.G 
 
 /- An additive map respecting allowed values lifts to a comparison from any flasque
 resolution to the discontinuous resolution, provided the target group is divisible. -/
-theorem Represents.comparison [DivisibleBy N ℤ] (h : Represents O C e) (f : M →+ N)
+theorem Represents.comparison [IsDivisibleBy N ℕ] (h : Represents O C e) (f : M →+ N)
     (hf : ∀ W : domain A, ∀ x ∈ O.group W, f x ∈ P.group W) :
     ∃ g : Complex.Map C P.stage.complex, ∀ x, P.eval (g.f 0 x) = f (e x) := by
   let b : C.G 0 →+ P.stage.Sections := AddMonoidHom.pi fun _ => f.comp e
@@ -1911,7 +1903,7 @@ theorem Represents.comparison [DivisibleBy N ℤ] (h : Represents O C e) (f : M 
     exact Near.all fun W => (show f (e x) = 0 by rw [he, map_zero])
   let g : Step C P.stage 0 :=
     ⟨b, hr, fun W x hx => ⟨hf W _ (h.image W x hx), Near.all fun _ => rfl⟩⟩
-  let : ∀ W, DivisibleBy (P.stage.E W) ℤ := fun _ => inferInstanceAs (DivisibleBy N ℤ)
+  have : ∀ W, IsDivisibleBy (P.stage.E W) ℕ := fun _ => inferInstanceAs (IsDivisibleBy N ℕ)
   obtain ⟨k, hk⟩ := extendInitial h.exact g
   exact ⟨k, fun x => by rw [hk]; rfl⟩
 
@@ -1932,14 +1924,14 @@ lemma iso_cycle {D : Complex.{u, u} K} {d : D.G 0 →+ M}
 def Coeff.Acyclic (O : Coeff A M) : Prop := O.stage.complex.Exact A
 
 /- Any flasque complex representing these coefficients computes the same vanishing. -/
-theorem Represents.acyclic_iff [DivisibleBy M ℤ] (h : Represents O C e) :
+theorem Represents.acyclic_iff [IsDivisibleBy M ℕ] (h : Represents O C e) :
     C.Exact A ↔ O.Acyclic := by
   obtain ⟨k, hk⟩ := h.comparison (P := O) (AddMonoidHom.id M) (fun _ _ hx => hx)
   exact k.exact_iff fun W hw => ⟨iso_cycle h O.represents k hk ⟨W, hw⟩,
     h.exact ⟨W, hw⟩, O.represents.exact ⟨W, hw⟩⟩
 
 /- A split inclusion of the allowed coefficient groups descends acyclicity. -/
-theorem Coeff.acyclic_of_retract [DivisibleBy M ℤ] [DivisibleBy N ℤ]
+theorem Coeff.acyclic_of_retract [IsDivisibleBy M ℕ] [IsDivisibleBy N ℕ]
     (i : M →+ N) (r : N →+ M) (hi : ∀ V : domain A, ∀ x ∈ O.group V, i x ∈ P.group V)
     (hr : ∀ V : domain A, ∀ x ∈ P.group V, r x ∈ O.group V)
     (he : ∀ x, r (i x) = x) (h : P.Acyclic) : O.Acyclic := by
@@ -2375,7 +2367,7 @@ universe u
 
 variable {R K : Type u} [CommRing R] [Field K] {A : Set K}
   {B : Type u} [AddCommGroup B] [Module R B] [Module.Flat R B]
-  {L : Type u} [AddCommGroup L] [DivisibleBy L ℤ]
+  {L : Type u} [AddCommGroup L] [IsDivisibleBy L ℕ]
 
 lemma change_coefficients {C : Complex.{u, u} K} (a : C.Action R)
     (hc : C.Exact A) (hl : ∀ W : domain A, C.Exact W.1) (P : Coeff A L) [Module R K]

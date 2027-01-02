@@ -16,7 +16,11 @@ public import Mathlib.RingTheory.Smooth.Basic
 /-!
 # Normalized global POT cone-image and virtual-class contracts
 
-The coefficient field is arbitrary, including positive characteristic. The
+The POT, dual-bundle, chart and cone contracts are stated over an arbitrary
+commutative base ring `k`; the field case of Behrend--Fantechi is the special
+case where `k` is a field. Only the Chow-valued zero-section pullback and
+virtual class take `k` to be a field (arbitrary, including positive
+characteristic), as the field-coefficient Chow operators require. The
 cotangent target is relative to `Spec k`, and the class lies in absolute
 rational Chow homology of locally finite-type k-schemes. No Betti realization,
 integral Chow refinement or bivariant theory over an arbitrary base is asserted.
@@ -70,7 +74,9 @@ open MathlibExt.AlgebraicGeometry.FieldChowOperators
 attribute [local instance] HasDerivedCategory.standard
 open scoped TensorProduct
 
-variable {k : Type} [Field k]
+section CommRingBase
+
+variable {k : Type} [CommRing k]
 
 structure TwoTermModel (X : Scheme.{0}) where
   negative : X.Modules
@@ -85,8 +91,9 @@ def sourceComplex {X : Scheme.{0}} (E : TwoTermModel X) : Complex X :=
   CochainComplex.mappingCone ((CochainComplex.singleFunctor X.Modules 0).map E.differential)
 
 /-- A globally two-term locally free POT with the normalized cotangent target.
-Its actual cochain map is retained for the affine comparison equations. -/
-structure TwoTermPOT (X : SchemeOver k) where
+Its actual cochain map is retained for the affine comparison equations.
+The base k is an arbitrary commutative ring. -/
+structure TwoTermPOT (X : Over (Spec (CommRingCat.of k))) where
   model : TwoTermModel X.left
   cotangent : CotangentNormalization X.hom
   map : sourceComplex model ⟶ cotangent.complex
@@ -97,12 +104,13 @@ structure TwoTermPOT (X : SchemeOver k) where
     (DerivedCategory.Q.map map))]
 attribute [instance] TwoTermPOT.h0 TwoTermPOT.hMinus
 
-def TwoTermPOT.toGlobal {X : SchemeOver k} (P : TwoTermPOT X) :
+def TwoTermPOT.toGlobal {X : Over (Spec (CommRingCat.of k))} (P : TwoTermPOT X) :
     MathlibExt.AlgebraicGeometry.GlobalPerfectObstructionTheory.PerfectObstructionTheory X.hom :=
   ⟨P.cotangent, ⟨sourceComplex P.model, P.amplitude, DerivedCategory.Q.map P.map⟩⟩
 
-/-- Pull an actual universal linear form along a specified over-base map. -/
-def pulledForm {X T V : SchemeOver k} (E : X.left.Modules) (p : V ⟶ X)
+/-- Pull an actual universal linear form along a specified over-base map.
+The base k is an arbitrary commutative ring. -/
+def pulledForm {X T V : Over (Spec (CommRingCat.of k))} (E : X.left.Modules) (p : V ⟶ X)
     (q : (Scheme.Modules.pullback p.left).obj E ⟶ SheafOfModules.unit V.left.ringCatSheaf)
     (f : T ⟶ X) (g : T ⟶ V) (h : g ≫ p = f) :=
   (Scheme.Modules.pullbackCongr
@@ -110,23 +118,25 @@ def pulledForm {X T V : SchemeOver k} (E : X.left.Modules) (p : V ⟶ X)
     (Scheme.Modules.pullbackComp g.left p.left).inv.app E ≫
       (Scheme.Modules.pullback g.left).map q ≫ (pullbackUnit T.left V.left g.left).hom
 
-/-- The actual negative-dual bundle, represented by linear forms on E. -/
-structure DualBundleModel (X : SchemeOver k) (E : X.left.Modules) (r : ℕ) where
+/-- The actual negative-dual bundle, represented by linear forms on E.
+The base k is an arbitrary commutative ring. -/
+structure DualBundleModel (X : Over (Spec (CommRingCat.of k))) (E : X.left.Modules) (r : ℕ) where
   locallyFree : IsBundle E r
-  total : SchemeOver k
+  total : Over (Spec (CommRingCat.of k))
   projection : total ⟶ X
   universalForm : (Scheme.Modules.pullback projection.left).obj E ⟶
     SheafOfModules.unit total.left.ringCatSheaf
-  universal : ∀ (T : SchemeOver k) (f : T ⟶ X)
+  universal : ∀ (T : Over (Spec (CommRingCat.of k))) (f : T ⟶ X)
     (s : (Scheme.Modules.pullback f.left).obj E ⟶ SheafOfModules.unit T.left.ringCatSheaf),
     ∃! g : T ⟶ total, ∃ h : g ≫ projection = f,
       s = pulledForm E projection universalForm f g h
 
-def DualBundleModel.zeroSection {X : SchemeOver k} {E : X.left.Modules} {r : ℕ}
+def DualBundleModel.zeroSection {X : Over (Spec (CommRingCat.of k))} {E : X.left.Modules} {r : ℕ}
     (B : DualBundleModel X E r) : X ⟶ B.total :=
   Classical.choose (B.universal X (𝟙 X) 0)
 
-theorem DualBundleModel.zeroSection_projection {X : SchemeOver k} {E : X.left.Modules} {r : ℕ}
+theorem DualBundleModel.zeroSection_projection {X : Over (Spec (CommRingCat.of k))}
+    {E : X.left.Modules} {r : ℕ}
     (B : DualBundleModel X E r) : B.zeroSection ≫ B.projection = 𝟙 X :=
   (Classical.choose_spec (B.universal X (𝟙 X) 0)).1.choose
 
@@ -186,8 +196,9 @@ attribute [instance] PresentationTruncation.h0 PresentationTruncation.hMinus
 
 end PresentationComparison
 
-/-- A chart matching the genuine global map and source to the Rees/POT matrix. -/
-structure POTChart {X : SchemeOver k} (P : TwoTermPOT X) where
+/-- A chart matching the genuine global map and source to the Rees/POT matrix.
+The base k is an arbitrary commutative ring. -/
+structure POTChart {X : Over (Spec (CommRingCat.of k))} (P : TwoTermPOT X) where
   chart : AffineChart X.hom
   target_top : chart.target = ⊤
   [noetherian : IsNoetherianRing chart.ring]
@@ -236,7 +247,7 @@ structure POTChart {X : SchemeOver k} (P : TwoTermPOT X) where
 attribute [instance] POTChart.noetherian POTChart.smooth
 
 namespace POTChart
-variable {X : SchemeOver k} {P : TwoTermPOT X} (a : POTChart P)
+variable {X : Over (Spec (CommRingCat.of k))} {P : TwoTermPOT X} (a : POTChart P)
 
 abbrev ring := SymmetricAlgebra a.chart.ring (Fin a.matrix.negativeRank → a.chart.ring)
 abbrev bundle := Spec (CommRingCat.of a.ring)
@@ -261,10 +272,11 @@ def pulledSchemeForm {X T V : Scheme.{0}} (E : X.Modules) (p : V ⟶ X)
       (Scheme.Modules.pullback g).map q ≫ (pullbackUnit T V g).hom
 
 /-- Actual cone and bundle chart comparisons, with bundle coordinates fixed
-by the source frame and the universal linear form. -/
-structure ConeChartComparison {X : SchemeOver k} (P : TwoTermPOT X)
+by the source frame and the universal linear form.
+The base k is an arbitrary commutative ring. -/
+structure ConeChartComparison {X : Over (Spec (CommRingCat.of k))} (P : TwoTermPOT X)
     (B : DualBundleModel X P.model.negative P.model.negativeRank)
-    (C : SchemeOver k) (i : C ⟶ B.total) (a : POTChart P) where
+    (C : Over (Spec (CommRingCat.of k))) (i : C ⟶ B.total) (a : POTChart P) where
   bundleMap : a.bundle ⟶ B.total.left
   bundle_over : bundleMap ≫ B.projection.left = a.bundleProjection ≫ a.baseMap
   bundle_square : IsPullback bundleMap a.bundleProjection B.projection.left a.baseMap
@@ -303,10 +315,11 @@ structure ConeChartComparison {X : SchemeOver k} (P : TwoTermPOT X)
 
 /-- A genuine global cone image: actual local pullback identifications with
 the computed Rees/POT images on a covering family, including normalized maps.
-Existence and these comparison proofs are explicit construction dependencies. -/
-structure IntrinsicConeModel {X : SchemeOver k} (P : TwoTermPOT X)
+Existence and these comparison proofs are explicit construction dependencies.
+The base k is an arbitrary commutative ring. -/
+structure IntrinsicConeModel {X : Over (Spec (CommRingCat.of k))} (P : TwoTermPOT X)
     (B : DualBundleModel X P.model.negative P.model.negativeRank) where
-  cone : SchemeOver k
+  cone : Over (Spec (CommRingCat.of k))
   inclusion : cone ⟶ B.total
   [closed : IsClosedImmersion inclusion.left]
   [noetherian : IsNoetherian cone.left]
@@ -316,13 +329,17 @@ structure IntrinsicConeModel {X : SchemeOver k} (P : TwoTermPOT X)
   comparison : ∀ j, ConeChartComparison P B cone inclusion (chart j)
 attribute [instance] IntrinsicConeModel.closed IntrinsicConeModel.noetherian
 
-instance IntrinsicConeModel.locallyOfFiniteType {X : SchemeOver k} {P : TwoTermPOT X}
+instance IntrinsicConeModel.locallyOfFiniteType {X : Over (Spec (CommRingCat.of k))}
+    {P : TwoTermPOT X}
     {B : DualBundleModel X P.model.negative P.model.negativeRank}
     (C : IntrinsicConeModel P B) [LocallyOfFiniteType B.total.hom] :
     LocallyOfFiniteType C.cone.hom := by
   rw [← C.inclusion.w]
   infer_instance
 
+end CommRingBase
+
+variable {k : Type} [Field k]
 variable {X : SchemeOver k} (P : TwoTermPOT X)
   (B : DualBundleModel X P.model.negative P.model.negativeRank)
   (C : IntrinsicConeModel P B) [LocallyOfFiniteType X.hom]

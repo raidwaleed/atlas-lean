@@ -12,14 +12,10 @@ $$
 
 where the $\ell$-th tensor factor is the $\ell$-th output qubit counted from the most significant one.
 
-## Depends on
+## Proof sketch
 
-- [Quantum Fourier transform matrix](qft-matrix.md)
-
-## Proof depends on
-
-- [Quantum Fourier transform matrix](qft-matrix.md)
+The entry of $A_N\lvert k\rangle$ at $y$ is $2^{-n/2}e^{2\pi i\,ky/2^n}$. Write $y=\sum_{\ell=1}^n y_\ell 2^{n-\ell}$ in binary, with $y_1$ the most significant bit. Then the exponential is the product over $\ell$ of $e^{2\pi i\,y_\ell k/2^\ell}$. The number $k/2^\ell$ differs from $0.k_{n-\ell+1}\cdots k_n$ by an integer, so the factor is $e^{2\pi i\,0.k_{n-\ell+1}\cdots k_n}$ if $y_\ell=1$ and $1$ if $y_\ell=0$.
 
 ## Sources
 
-- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §4.5. <https://arxiv.org/pdf/1907.09415v6>
+- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §4.5. <https://arxiv.org/pdf/1907.09415v6> (not read; unverified).

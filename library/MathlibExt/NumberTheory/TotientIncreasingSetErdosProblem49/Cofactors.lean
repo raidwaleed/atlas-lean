@@ -304,7 +304,7 @@ private theorem prod_sub_one_mul_ne {S S' : Finset ℕ} (hS : ∀ p ∈ S, p.Pri
       ∑ p ∈ U, p.factorization P = if P ∈ U then 1 else 0 := by
     intro U hU
     rw [Finset.sum_congr rfl fun q hq => by rw [(hU q hq).factorization, Finsupp.single_apply],
-      Finset.sum_ite_eq']
+      Finset.sum_ite_eq]
   have hsub_val : ∀ U : Finset ℕ,
       ∑ p ∈ U, (p - 1).factorization P = ∑ p ∈ U with P < p, (p - 1).factorization P := fun U =>
     (Finset.sum_filter_of_ne fun q _ h => by

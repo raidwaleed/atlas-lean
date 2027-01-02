@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.AffinePerfectObstructionTheoryPolynomialLiftIndependence
+import MathlibExt.Algebra.Homology.QuasiIsoElements
 import Mathlib.Algebra.Homology.Single
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.Algebra.Homology.DerivedCategory.KProjective
@@ -93,29 +94,27 @@ private theorem error_boundary (R : PolynomialResolution k B) (Q : Algebra.Exten
   apply CommAlgCat.resolutionCotangentTerm_hom_ext k (CommAlgCat.of k B) R.algebra
     R.augmentation (op ⦋2⦌)
   intro p
-  let z (i : Fin 3) := (liftedFace R Q L 0).subToKer (liftedFace R Q L 1) (R.algebra.δ i p)
   change errorMap R Q L ((forms R).δ 0 (differential R 2 p)) -
     errorMap R Q L ((forms R).δ 1 (differential R 2 p)) +
     errorMap R Q L ((forms R).δ 2 (differential R 2 p)) = 0
   rw [face_pure, face_pure, face_pure, errorMap_pure, errorMap_pure, errorMap_pure]
-  change Algebra.Extension.Cotangent.mk (z 0) - Algebra.Extension.Cotangent.mk (z 1) +
-    Algebra.Extension.Cotangent.mk (z 2) = 0
+  unfold liftError
   rw [← map_sub, ← map_add]
-  suffices hz : z 0 - z 1 + z 2 = 0 by rw [hz, map_zero]
-  apply Subtype.ext
-  have h (i j : Fin 2) (hij : i ≤ j) := congrArg
+  refine (congrArg (Algebra.Extension.Cotangent.mk (P := Q)) (Subtype.ext ?_)).trans (map_zero _)
+  let a (i : Fin 2) (j : Fin 3) := L.hom (R.algebra.δ i (R.algebra.δ j p))
+  have h (i j : Fin 2) (hij : i ≤ j) : a i j.succ = a j i.castSucc := congrArg
     (fun f : R.algebra.obj (op ⦋2⦌) ⟶ R.algebra.obj (op ⦋0⦌) => L.hom (f p))
     (R.algebra.δ_comp_δ hij)
-  have h00 := h 0 0 le_rfl
-  have h01 := h 0 1 (by decide)
-  have h11 := h 1 1 le_rfl
-  let a (i : Fin 2) (j : Fin 3) := L.hom (R.algebra.δ i (R.algebra.δ j p))
   change (a 0 0 - a 1 0) - (a 0 1 - a 1 1) + (a 0 2 - a 1 2) = 0
-  change a 0 1 = a 0 0 at h00
-  change a 0 2 = a 1 0 at h01
-  change a 1 2 = a 1 1 at h11
-  rw [h00, h01, h11]
+  rw [show a 0 1 = a 0 0 from h 0 0 le_rfl, show a 0 2 = a 1 0 from h 0 1 (by decide),
+    show a 1 2 = a 1 1 from h 1 1 le_rfl]
   abel
+
+/-- For a simplicial object in a preadditive category, the lowest differential of the alternating
+face map complex is the difference of the two face maps. -/
+private theorem lowest_face_difference {C : Type*} [Category* C] [Preadditive C]
+    (X : SimplicialObject C) : AlternatingFaceMapComplex.objD X 0 = X.δ 0 - X.δ 1 := by
+  simp [AlternatingFaceMapComplex.objD, Fin.sum_univ_two, sub_eq_add_neg]
 
 private theorem forms_d (R : PolynomialResolution k B) (n : ℕ) :
     (affineComplex R).d (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) =
@@ -239,11 +238,9 @@ private theorem boundary_factor (R : PolynomialResolution k B) (Q : Algebra.Exte
     (affineDegreeIso R 0).inv ≫ h.hom 0 (-1) ≫ j.hom
   refine ⟨v, fun p => ?_⟩
   have eq := null_component (K := affineComplex R) (M := ModuleCat.of B Q.Cotangent) h
-  have hd : AlternatingFaceMapComplex.objD (forms R) 0 = (forms R).δ 0 - (forms R).δ 1 := by
-    simp [AlternatingFaceMapComplex.objD, Fin.sum_univ_two, sub_eq_add_neg]
   have he : (affineDegreeIso R 1).inv ≫ C.morphism.f (-1) ≫ j.hom =
       ((forms R).δ 0 - (forms R).δ 1) ≫ v := by
-    rw [eq, show (affineComplex R).d (-1) 0 = _ from forms_d R 0, hd]
+    rw [eq, show (affineComplex R).d (-1) 0 = _ from forms_d R 0, lowest_face_difference]
     simp only [Category.assoc, Iso.inv_hom_id_assoc, v]
   refine (C.normalization p).symm.trans ((congrArg
     (fun f : (forms R).obj (op ⦋1⦌) ⟶ ModuleCat.of B Q.Cotangent =>
@@ -255,26 +252,11 @@ private theorem boundary_factor (R : PolynomialResolution k B) (Q : Algebra.Exte
 private theorem augmentation_kernel (R : PolynomialResolution k B) (x : R.algebra.obj (op ⦋0⦌))
     (hx : (R.augmentation.app (op ⦋0⦌)).hom x = 0) :
     ∃ y : R.algebra.obj (op ⦋1⦌), R.algebra.δ 0 y - R.algebra.δ 1 y = x := by
-  let F := forget₂ (CommAlgCat.{0} k) (AlgCat.{0} k) ⋙ forget₂ (AlgCat.{0} k) (ModuleCat.{0} k)
-  let X : SimplicialObject (ModuleCat.{0} k) := R.algebra ⋙ F
-  let K := (alternatingFaceMapComplex (ModuleCat.{0} k)).obj X
-  let a := (alternatingFaceMapComplex (ModuleCat.{0} k)).map (Functor.whiskerRight R.augmentation F)
-  obtain ⟨e, he⟩ := (ChainComplex.quasiIso_iff_of_projective a).mp R.augmentation_quasiIso
-  let h := e.homotopyHomInvId.symm
-  have hh := h.comm 0
-  rw [Homotopy.dNext_zero_chainComplex, Homotopy.prevD_chainComplex, zero_add,
-    HomologicalComplex.comp_f] at hh
-  let y := h.hom 0 1 x
-  refine ⟨y, ?_⟩
-  have hx' : e.hom.f 0 x = 0 := (congrArg (fun f => f.f 0 x) he).trans hx
-  have hval := congrArg (fun f : K.X 0 ⟶ K.X 0 => f x) hh
-  change x = K.d 1 0 y + e.inv.f 0 (e.hom.f 0 x) at hval
-  rw [hx', (e.inv.f 0).hom.map_zero, add_zero] at hval
-  have hd : K.d 1 0 = X.δ 0 - X.δ 1 := by
-    change AlternatingFaceMapComplex.objD X 0 = _
-    simp [AlternatingFaceMapComplex.objD, Fin.sum_univ_two, sub_eq_add_neg]
-  rw [hd] at hval
-  exact hval.symm
+  have := R.augmentation_quasiIso
+  obtain ⟨y, hy⟩ := ((HomologicalComplex.moduleCat_quasiIsoAt_iff _ 1 0 0 (by simp) (by simp)).mp
+    (this.quasiIsoAt 0)).1 x (by simp) 0 ((map_zero _).trans hx.symm)
+  rw [alternatingFaceMapComplex_obj_d, lowest_face_difference] at hy
+  exact ⟨y, hy⟩
 
 private def kernelEquiv (Q : Algebra.Extension.{0} k B) (hQ : Q.ker ^ 2 = ⊥) :
     Q.ker ≃ₗ[Q.Ring] Q.Cotangent :=
@@ -288,39 +270,22 @@ private theorem adjust_lift (P Q : Algebra.Extension.{0} k B) (hQ : Q.ker ^ 2 = 
     ∃ g : P.Hom Q, ∀ x : P.Ring, Algebra.Extension.Cotangent.mk (f.subToKer g x) =
       v (1 ⊗ₜ[P.Ring] KaehlerDifferential.D k P.Ring x) := by
   let : Algebra P.Ring Q.Ring := f.toAlgHom.toAlgebra
+  have : IsScalarTower P.Ring Q.Ring B :=
+    IsScalarTower.of_algebraMap_eq (fun x => (f.algebraMap_toRingHom x).symm)
   have : IsScalarTower k P.Ring Q.Ring :=
     IsScalarTower.of_algebraMap_eq (fun x => (f.toAlgHom.commutes x).symm)
   let e := kernelEquiv Q hQ
-  let r : Ω[P.Ring⁄k] →ₗ[P.Ring] Q.ker :=
-    { toFun := fun w => e.symm (v (1 ⊗ₜ[P.Ring] w))
-      map_add' := fun w z => by rw [TensorProduct.tmul_add, map_add, map_add]
-      map_smul' := fun a w => by
-        apply e.injective
-        change e (e.symm _) = e (f.toAlgHom a • e.symm _)
-        rw [e.apply_symm_apply, e.map_smul, e.apply_symm_apply, ← TensorProduct.smul_tmul,
-          Algebra.smul_def, mul_one]
-        change v (algebraMap P.Ring B a ⊗ₜ[P.Ring] w) =
-          algebraMap Q.Ring B (f.toRingHom a) • v (1 ⊗ₜ[P.Ring] w)
-        rw [f.algebraMap_toRingHom, Algebra.algebraMap_self_apply, ← v.map_smul,
-          TensorProduct.smul_tmul', smul_eq_mul, mul_one] }
+  let r : Ω[P.Ring⁄k] →ₗ[P.Ring] Q.ker := (e.symm.toLinearMap.restrictScalars P.Ring) ∘ₗ
+    (v.restrictScalars P.Ring) ∘ₗ TensorProduct.mk P.Ring B _ 1
   let d := r.compDer (KaehlerDifferential.D k P.Ring)
   let g := liftOfDerivationToSquareZero Q.ker hQ (-d)
-  have hg (x : P.Ring) : g x = f.toAlgHom x - d x := by
-    change -(d x : Q.Ring) + f.toAlgHom x = _
-    abel
-  have hπ : (IsScalarTower.toAlgHom k Q.Ring B).comp g =
-      (IsScalarTower.toAlgHom k B B).comp (IsScalarTower.toAlgHom k P.Ring B) := by
-    ext x
-    change algebraMap Q.Ring B (g x) = _
+  have hg (x : P.Ring) : g x = f.toAlgHom x - d x := neg_add_eq_sub _ _
+  refine ⟨Algebra.Extension.Hom.ofAlgHom g (AlgHom.ext fun x => ?_), fun x => ?_⟩
+  · change algebraMap Q.Ring B (g x) = _
     rw [hg, map_sub, show algebraMap Q.Ring B (d x) = 0 from (d x).2, sub_zero]
     exact f.algebraMap_toRingHom x
-  refine ⟨Algebra.Extension.Hom.ofAlgHom g hπ, fun x => ?_⟩
-  have hg' : f.subToKer (Algebra.Extension.Hom.ofAlgHom g hπ) x = d x := by
-    apply Subtype.ext
-    change f.toAlgHom x - g x = _
-    rw [hg, sub_sub_cancel]
-  rw [hg']
-  exact e.apply_symm_apply _
+  · refine (congrArg _ (Subtype.ext ?_)).trans (e.apply_symm_apply _)
+    exact (congrArg (f.toAlgHom x - ·) (hg x)).trans (sub_sub_cancel _ _)
 
 private theorem lift_of_boundary (R : PolynomialResolution k B) (Q : Algebra.Extension.{0} k B)
     (hQ : Q.ker ^ 2 = ⊥) (L : PolynomialLift R Q)

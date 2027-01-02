@@ -16,12 +16,15 @@ None.
 
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
-1. $L^2$ basic estimate of Morrey, Kohn and Hörmander on a smooth pseudoconvex domain
-2. Finite-dimensional Dolbeault cohomology in positive antiholomorphic degree on a relatively compact strongly pseudoconvex domain in a complex manifold
-3. Closed range and finiteness for the Cauchy–Riemann operator under condition $Z(q)$
-4. Andreotti–Vesentini vanishing theorem on complete Kähler manifolds
-5. Donnelly–Fefferman vanishing of square-integrable Bergman-harmonic forms outside middle degree on smooth bounded strongly pseudoconvex domains
-6. Nakano's vanishing theorem for positive line bundles on weakly 1-complete manifolds
+1. Finite-dimensional Dolbeault cohomology in positive antiholomorphic degree on a relatively compact strongly pseudoconvex domain in a complex manifold
+2. Closed range and finiteness for the Cauchy–Riemann operator under condition $Z(q)$
+3. Andreotti–Vesentini vanishing theorem on complete Kähler manifolds
+4. Donnelly–Fefferman vanishing of square-integrable Bergman-harmonic forms outside middle degree on smooth bounded strongly pseudoconvex domains
+5. Nakano's vanishing theorem for positive line bundles on weakly 1-complete manifolds
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Kohn–Morrey–Hörmander identity, and the $L^2$ basic estimate of Morrey, Kohn and Hörmander on a smooth pseudoconvex domain (32W05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

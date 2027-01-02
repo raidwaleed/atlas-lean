@@ -24,4 +24,5 @@ Topological and smooth manifolds in low and high dimensions: surfaces, 3- and 4-
 - [Closed manifold, not required to be connected](closed-topological-manifold.md)
 - [Configurations of points on manifolds](configurations-of-points-on-manifolds/README.md)
 - [Undecidable problems in manifold topology](undecidable-problems-in-manifold-topology/README.md)
+- [Manifolds by dimension and structure](manifolds-by-dimension-and-structure/README.md)
 - [Topological manifold](topological-manifold.md)

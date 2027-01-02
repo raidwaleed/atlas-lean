@@ -6,14 +6,6 @@ For $X\in\mathbb N^n$, use three distinct locations $a_A,b_A,c_A$, a shared coun
 
 For every $Y\in\mathbb N^m$, $A(X,Y)$ is true if and only if there is a choice of the parameters with $t=Y$ and $z>0$ for which a finite run from $z$ processes at $a_A$, no processes elsewhere, and $v_A=0$ puts a process at $c_A$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - A. R. Balasubramanian, "Coefficient Synthesis for Threshold Automata", ATVA (2022), doi:10.1007/978-3-031-19135-0_9; extended version arXiv:2304.08917v3, Section 3.2.1, Figures 3–4 and Lemma 3.7, pp. 9–10.

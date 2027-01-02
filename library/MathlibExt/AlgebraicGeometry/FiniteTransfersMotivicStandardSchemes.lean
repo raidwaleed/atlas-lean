@@ -75,7 +75,8 @@ variable {n : ℕ} {A : Type} [CommRing A] [Algebra k A]
 /-- The map from a simplex ring that sends the coordinates to given elements with sum one. -/
 private def simplexLift (x : Fin (n + 1) → A) (hx : ∑ i, x i = 1) : simplexRing k n →ₐ[k] A :=
   Ideal.Quotient.liftₐ (simplexRelation k n) (MvPolynomial.aeval x) fun _ ha =>
-    (Ideal.span_singleton_le_iff_mem (RingHom.ker (MvPolynomial.aeval x))).mpr (by simp [hx]) ha
+    (Ideal.span_singleton_le_iff_mem
+      (RingHom.ker (RingHomClass.toRingHom (MvPolynomial.aeval (R := k) x)))).mpr (by simp [hx]) ha
 
 private theorem simplexLift_variable (x : Fin (n + 1) → A) (hx : ∑ i, x i = 1)
     (i : Fin (n + 1)) : simplexLift k x hx (simplexVariable k n i) = x i :=

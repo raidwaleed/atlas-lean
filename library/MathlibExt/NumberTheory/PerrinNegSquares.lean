@@ -4678,7 +4678,7 @@ private def powers (u w : ι → ℂ) (K T : ℕ) : Submodule ℂ (ι → ℂ) :
 
 private theorem powers_rank [Fintype ι] (A : Matrix ι ι ℂ) {u w : ι → ℂ}
     (h : ∀ j, A.col j ∈ powers u w K T) : A.rank ≤ K * T := by
-  rw [rank_eq_finrank_span_cols]
+  rw [← finrank_span_range_col]
   refine (Submodule.finrank_mono (show span ℂ (Set.range A.col) ≤ powers u w K T from
     span_le.mpr (Set.range_subset_iff.mpr h))).trans ?_
   unfold powers

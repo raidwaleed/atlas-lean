@@ -41,8 +41,8 @@ namespace ProdIdempotent
 
 section AmbientSmul
 
-variable {R : Type uR} {S : Type uS} [Ring R] [Ring S]
-variable {M : Type*} [AddCommGroup M] [Module (R × S) M]
+variable {R : Type uR} {S : Type uS} [Semiring R] [Semiring S]
+variable {M : Type*} [AddCommMonoid M] [Module (R × S) M]
 
 private lemma zero_snd_smul_of_mem_eSubmodule {m : M}
     (hm : m ∈ eSubmodule (R := R) (S := S) (M := M)) (s : S) :

@@ -10,172 +10,81 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MakaroDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # MAKARO belongs to NP
 
-The certificate gives the dimensions, a list covering the rectangle and two tables: the filling
-and depths in the rooms. Each white cell not numbered one must have both a predecessor number
-in its room and a neighbour in its room of smaller depth. The first condition rules out gaps in
-the numbering. The second gives paths to the unique cell numbered one, certifying connectivity.
-The two witnesses need not be the same cell.
+The certificate gives two tables: the filling and depths in the rooms. The verifier enumerates
+cells using the number of rows and the length of the first row of the board.
 
-All quantifiers in the check range over actual lists, not over binary numbers. We implement the
-check by composing frame operations, requiring correctness on every successful decoding, not
-just on canonical inputs.
+Within each room the verifier checks that numbers are positive and distinct. Each white cell
+not numbered one must have both a predecessor number in its room and a neighbour in its room
+of smaller depth. The first condition rules out gaps in the numbering. Following decreasing
+depths leads to the unique cell numbered one in that room, certifying connectivity. The two
+witnesses need not be the same cell.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Makaro
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le)
-open DecodedInputTests
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
 open DosunFuwari (rows cols label grid roomGraph)
 
 /-! ### The certificate check -/
 
 private abbrev Coord := ℕ × ℕ
 private abbrev Table := List (List ℕ)
-private abbrev Cert := ℕ × ℕ × List Coord × Table × Table
 
 private def lookup (t : Table) (p : Coord) := (t.getD p.1 []).getD p.2 0
 
-private def neighbours (p q : Coord) : Prop :=
+private def positions (i : MakaroInstance) : List Coord :=
+  (List.range (rows i.1)).product (List.range (cols i.1))
+
+private abbrev neighbours (p q : Coord) : Prop :=
   ((p.1 + 1 = q.1 ∨ q.1 + 1 = p.1) ∧ p.2 = q.2) ∨
   ((p.2 + 1 = q.2 ∨ q.2 + 1 = p.2) ∧ p.1 = q.1)
 
-private def points (d : ℕ) (p q : Coord) : Prop :=
+private abbrev points (d : ℕ) (p q : Coord) : Prop :=
   (d = 0 ∧ q.2 = p.2 ∧ q.1 + 1 = p.1) ∨ (d = 1 ∧ q.1 = p.1 ∧ p.2 + 1 = q.2) ∨
   (d = 2 ∧ q.2 = p.2 ∧ p.1 + 1 = q.1) ∨ (d = 3 ∧ q.1 = p.1 ∧ q.2 + 1 = p.2)
 
--- Closure under steps down and right from the origin suffices; repetitions do not matter.
-private def covers (h w : ℕ) (L : List Coord) : Prop :=
-  (∃ p ∈ L, p.1 = 0 ∧ p.2 = 0) ∧ ∀ p ∈ L, p.1 < h ∧ p.2 < w ∧
-    (p.1 + 1 = h ∨ ∃ q ∈ L, p.1 + 1 = q.1 ∧ p.2 = q.2) ∧
-    (p.2 + 1 = w ∨ ∃ q ∈ L, p.2 + 1 = q.2 ∧ p.1 = q.1)
+private abbrev shape (i : MakaroInstance) : Prop :=
+  0 < rows i.1 ∧ 0 < cols i.1 ∧ (∀ r ∈ i.1, r.length = cols i.1) ∧
+  i.2.length = rows i.1 ∧ (∀ r ∈ i.2, r.length = cols i.1) ∧ ∀ r ∈ i.2, ∀ t ∈ r, t < 4
 
-private def shape (i : MakaroInstance) (h w : ℕ) : Prop :=
-  0 < h ∧ 0 < w ∧ i.1.length = h ∧ (∀ r ∈ i.1, r.length = w) ∧
-  i.2.length = h ∧ (∀ r ∈ i.2, r.length = w) ∧ ∀ r ∈ i.2, ∀ d ∈ r, d < 4
-
-private def rules (i : MakaroInstance) (L : List Coord) (F D : Table) : Prop :=
+private def check (i : MakaroInstance) (c : Table × Table) : Bool :=
+  let L := positions i
   let a := lookup i.1
   let b := lookup i.2
-  let f := lookup F
-  let d := lookup D
-  (∀ p ∈ L, a p ≠ 0 → b p = 0) ∧
-  (∀ p ∈ L, a p ≠ 0 → 0 < f p ∧ (f p = 1 ∨
+  let f := lookup c.1
+  let d := lookup c.2
+  decide (shape i) &&
+  decide (∀ p ∈ L, a p ≠ 0 → b p = 0) &&
+  decide (∀ p ∈ L, a p ≠ 0 → 0 < f p ∧ (f p = 1 ∨
     (∃ q ∈ L, a q = a p ∧ f q + 1 = f p) ∧
-    (∃ q ∈ L, a q = a p ∧ neighbours p q ∧ d q < d p))) ∧
-  (∀ p ∈ L, ∀ q ∈ L, a p ≠ 0 → a q = a p → p ≠ q → f p ≠ f q) ∧
-  (∀ p ∈ L, a p = 0 → ∃ q ∈ L, points (b p) p q ∧ a q ≠ 0 ∧
-    ∀ r ∈ L, neighbours p r → r ≠ q → a r ≠ 0 → f r < f q) ∧
-  ∀ p ∈ L, ∀ q ∈ L, neighbours p q → a p ≠ 0 → a q ≠ 0 → a p ≠ a q → f p ≠ f q
+    (∃ q ∈ L, a q = a p ∧ neighbours p q ∧ d q < d p))) &&
+  decide (∀ p ∈ L, ∀ q ∈ L, a p ≠ 0 → a q = a p → p ≠ q → f p ≠ f q) &&
+  decide (∀ p ∈ L, a p = 0 → ∃ q ∈ L, points (b p) p q ∧ a q ≠ 0 ∧
+    ∀ r ∈ L, neighbours p r → r ≠ q → a r ≠ 0 → f r < f q) &&
+  decide (∀ p ∈ L, ∀ q ∈ L, neighbours p q → a p ≠ 0 → a q ≠ 0 → a p ≠ a q → f p ≠ f q)
 
-private def check (i : MakaroInstance) (c : Cert) : Prop :=
-  shape i c.1 c.2.1 ∧ covers c.1 c.2.1 c.2.2.1 ∧ rules i c.2.2.1 c.2.2.2.1 c.2.2.2.2
-
-section
-variable {X : Type} [BitstringEncoding X]
-
-private theorem testStep {f g : X → ℕ} (hf : Reads f) (hg : Reads g) :
-    Checks fun x => f x + 1 = g x :=
-  Checks.eq (Decoded.Readable.add hf (Reads.const 1)) hg
-
-private theorem valueLookup {t : X → Table} {p : X → Coord} (ht : Reads t) (hp : Reads p) :
-    Reads fun x => lookup (t x) (p x) :=
-  Decoded.Readable.get (Decoded.Readable.get ht hp.fst []) hp.snd 0
-
-private theorem testNeighbours {p q : X → Coord} (hp : Reads p) (hq : Reads q) :
-    Checks fun x => neighbours (p x) (q x) :=
-  Checks.or
-    (Checks.and ((testStep hp.fst hq.fst).or (testStep hq.fst hp.fst))
-      (Checks.eq hp.snd hq.snd))
-    (Checks.and ((testStep hp.snd hq.snd).or (testStep hq.snd hp.snd))
-      (Checks.eq hp.fst hq.fst))
-
-private theorem testPoints {d : X → ℕ} {p q : X → Coord} (hd : Reads d) (hp : Reads p)
-    (hq : Reads q) : Checks fun x => points (d x) (p x) (q x) := by
-  unfold points
-  repeat' first
-    | apply Checks.or
-    | apply Checks.and
-    | apply testStep
-    | apply Checks.eq
-    | assumption
-    | apply Reads.const
-    | apply Reads.fst
-    | apply Reads.snd
-
-end
-
--- Only bounded quantifiers, projections, table lookups and comparisons occur in the check.
-private theorem testCheck : Checks fun z : MakaroInstance × Cert => check z.1 z.2 := by
-  unfold check shape covers rules
-  simp only [ne_eq, Prod.ext_iff]
-  repeat' first
-    | apply testNeighbours
-    | apply testPoints
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.lengthEq
-    | apply testStep
-    | apply Checks.eq
-    | apply Checks.lt
-    | apply valueLookup
-    | apply Reads.self
-    | apply Reads.const
-    | apply Reads.fst
-    | apply Reads.snd
+private theorem polyCheck : PolyRaw fun z : MakaroInstance × Table × Table => check z.1 z.2 := by
+  have imp (p q : Prop) [Decidable p] [Decidable q] [Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by
+    simp [imp_iff_not_or]
+  simp only [check, lookup, positions, List.product, rows, cols, ↓List.decide_forall_mem,
+    ↓List.decide_exists_mem, ↓Bool.decide_and, ↓Bool.decide_or, ↓imp]
+  fun_prop
 
 /-! ### Passing from coordinates to cells -/
 
 private def coord {h w : ℕ} (p : Fin h × Fin w) : Coord := (p.1, p.2)
-
-private theorem covers_iff {h w : ℕ} (hh : 0 < h) (hw : 0 < w) {L : List Coord} :
-    covers h w L ↔ ∀ p : Coord, p ∈ L ↔ p.1 < h ∧ p.2 < w := by
-  constructor
-  · rintro ⟨⟨⟨r, c⟩, hm, rfl' : r = 0, c0 : c = 0⟩, hs⟩ ⟨x, y⟩
-    subst r c
-    refine ⟨fun ha => ⟨(hs _ ha).1, (hs _ ha).2.1⟩, ?_⟩
-    rintro ⟨hx : x < h, hy : y < w⟩
-    have hx0 : (x, 0) ∈ L := by
-      induction x with
-      | zero => exact hm
-      | succ x ih =>
-        rcases (hs _ (ih (by omega))).2.2.1 with e | ⟨⟨a, b⟩, hab, ea, eb⟩
-        · change x + 1 = h at e; omega
-        · change x + 1 = a at ea
-          change 0 = b at eb
-          subst a b
-          exact hab
-    induction y with
-    | zero => exact hx0
-    | succ y ih =>
-      rcases (hs _ (ih (by omega))).2.2.2 with e | ⟨⟨a, b⟩, hab, eb, ea⟩
-      · change y + 1 = w at e; omega
-      · change y + 1 = b at eb
-        change x = a at ea
-        subst a b
-        exact hab
-  · intro hl
-    refine ⟨⟨(0, 0), (hl _).2 ⟨hh, hw⟩, rfl, rfl⟩, fun p hp => ?_⟩
-    obtain ⟨hr, hc⟩ := (hl p).1 hp
-    refine ⟨hr, hc, ?_, ?_⟩
-    · exact (Nat.eq_or_lt_of_le hr).imp_right fun e =>
-        ⟨(p.1 + 1, p.2), (hl _).2 ⟨e, hc⟩, rfl, rfl⟩
-    · exact (Nat.eq_or_lt_of_le hc).imp_right fun e =>
-        ⟨(p.1, p.2 + 1), (hl _).2 ⟨hr, e⟩, rfl, rfl⟩
 
 private def localRules (i : MakaroInstance) (f d : Cell i → ℕ) : Prop :=
   (∀ p : Cell i, label i.1 p ≠ 0 → arrow i p = 0) ∧
@@ -188,17 +97,20 @@ private def localRules (i : MakaroInstance) (f d : Cell i → ℕ) : Prop :=
   ∀ p q, (grid _ _).Adj p q → label i.1 p ≠ 0 → label i.1 q ≠ 0 →
     label i.1 p ≠ label i.1 q → f p ≠ f q
 
-private theorem rules_iff {i : MakaroInstance} {L : List Coord} {F D : Table}
-    (hl : ∀ p : Coord, p ∈ L ↔ p.1 < rows i.1 ∧ p.2 < cols i.1) :
-    rules i L F D ↔ localRules i (fun p => lookup F (coord p)) (fun p => lookup D (coord p)) := by
-  have hall (P : Coord → Prop) : (∀ p ∈ L, P p) ↔ ∀ p : Cell i, P (coord p) := by
+private theorem check_iff {i : MakaroInstance} {c : Table × Table} :
+    check i c = true ↔ shape i ∧
+      localRules i (fun p => lookup c.1 (coord p)) (fun p => lookup c.2 (coord p)) := by
+  have hl (p : Coord) : p ∈ positions i ↔ p.1 < rows i.1 ∧ p.2 < cols i.1 := by
+    cases p
+    simp [positions]
+  have hall (P : Coord → Prop) : (∀ p ∈ positions i, P p) ↔ ∀ p : Cell i, P (coord p) := by
     refine ⟨fun h p => h _ ((hl _).2 ⟨p.1.isLt, p.2.isLt⟩), fun h p hp => ?_⟩
     exact h (⟨p.1, ((hl p).1 hp).1⟩, ⟨p.2, ((hl p).1 hp).2⟩)
-  have hex (P : Coord → Prop) : (∃ p ∈ L, P p) ↔ ∃ p : Cell i, P (coord p) := by
+  have hex (P : Coord → Prop) : (∃ p ∈ positions i, P p) ↔ ∃ p : Cell i, P (coord p) := by
     simpa using not_congr (hall fun p => ¬ P p)
-  simp only [rules, hall, hex, localRules, neighbours, points, coord, lookup, label, arrow,
-    PointsAt, grid, SimpleGraph.boxProd_adj, SimpleGraph.pathGraph_adj, ne_eq, Prod.ext_iff,
-    Fin.ext_iff]
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, and_assoc, hall, hex, localRules,
+    neighbours, points, coord, lookup, label, arrow, PointsAt, grid, SimpleGraph.boxProd_adj,
+    SimpleGraph.pathGraph_adj, ne_eq, Prod.ext_iff, Fin.ext_iff]
 
 /-! ### Soundness -/
 
@@ -248,20 +160,9 @@ private theorem soundLocal {i : MakaroInstance} {f d : Cell i → ℕ} (h : loca
       exact down _ hkp (Finset.mem_image.mpr ⟨p, by simp [S], rfl⟩)
     simpa [Nat.card_Icc, roomSize, S] using (Finset.card_le_card sub).trans Finset.card_image_le
 
-private theorem sound {i : MakaroInstance} {c : Cert} (hc : check i c) :
+private theorem sound {i : MakaroInstance} {c : Table × Table} (hc : check i c = true) :
     WellFormed i ∧ MakaroFeasible i := by
-  obtain ⟨h, w, L, F, D⟩ := c
-  change shape i h w ∧ covers h w L ∧ rules i L F D at hc
-  obtain ⟨⟨hh, hw, hr, hcols, hb, hrows, hdir⟩, hl, htest⟩ := hc
-  have he : cols i.1 = w := by
-    apply hcols
-    have hpos : 0 < i.1.length := hr.symm ▸ hh
-    cases eq : i.1 with
-    | nil => simp [eq] at hpos
-    | cons => simp
-  subst w
-  subst h
-  have hlocal := (rules_iff (i := i) ((covers_iff hh hw).mp hl)).mp htest
+  obtain ⟨⟨hh, hw, hcols, hb, hrows, hdir⟩, hlocal⟩ := check_iff.mp hc
   obtain ⟨hconn, hsol⟩ := soundLocal hlocal
   exact ⟨⟨⟨hh, hw, hcols, hconn⟩, hb, hrows, hdir, hlocal.1⟩, _, hsol⟩
 
@@ -370,40 +271,13 @@ private theorem readTable {i : MakaroInstance} (f : Cell i → ℕ) (p : Cell i)
     lookup (table f) (coord p) = f p := by
   simp [lookup, table, coord, List.getD, p.1.isLt, p.2.isLt]
 
-private noncomputable def positions (i : MakaroInstance) : List Coord :=
-  (Finset.univ : Finset (Cell i)).toList.map coord
-
-private theorem memPositions {i : MakaroInstance} (p : Coord) :
-    p ∈ positions i ↔ p.1 < rows i.1 ∧ p.2 < cols i.1 := by
-  simp only [positions, List.mem_map, Finset.mem_toList, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨q, rfl⟩
-    exact ⟨q.1.isLt, q.2.isLt⟩
-  · exact fun h => ⟨(⟨p.1, h.1⟩, ⟨p.2, h.2⟩), rfl⟩
-
-private noncomputable def certificate (i : MakaroInstance) (f d : Cell i → ℕ) : Cert :=
-  (rows i.1, cols i.1, positions i, table f, table d)
-
 private theorem complete {i : MakaroInstance} {f d : Cell i → ℕ} (hw : WellFormed i)
-    (h : localRules i f d) : check i (certificate i f d) := by
+    (h : localRules i f d) : check i (table f, table d) = true := by
   obtain ⟨⟨hh, hw, hcols, -⟩, hb, hrows, hdir, -⟩ := hw
-  refine ⟨⟨hh, hw, rfl, hcols, hb, hrows, hdir⟩,
-    (covers_iff hh hw).mpr (memPositions (i := i)), ?_⟩
-  apply (rules_iff (i := i) memPositions).mpr
-  simpa only [certificate, readTable] using h
+  refine check_iff.mpr ⟨⟨hh, hw, hcols, hb, hrows, hdir⟩, ?_⟩
+  simpa only [readTable] using h
 
-/-! ### Size of the certificate -/
-
-private theorem areaBound {x : List Bool} {i : MakaroInstance} (hx : bitDecode x = some i)
-    (hw : WellFormed i) : Fintype.card (Cell i) ≤ x.length := by
-  have h := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
-    (decode_pair_fields hx).1
-  have eq : i.1.map List.length = i.1.map (fun _ => cols i.1) :=
-    List.map_congr_left hw.1.2.2.1
-  rw [eq, List.map_const', List.sum_replicate, smul_eq_mul] at h
-  have hs := length_frames x
-  simp only [Cell, Fintype.card_prod, Fintype.card_fin, rows]
-  omega
+/-! ### Size of the constructed certificate -/
 
 private theorem tableBound {i : MakaroInstance} {f : Cell i → ℕ} {n : ℕ}
     (ha : Fintype.card (Cell i) ≤ n) (hh : rows i.1 ≤ n)
@@ -415,57 +289,43 @@ private theorem tableBound {i : MakaroInstance} {f : Cell i → ℕ} {n : ℕ}
     · simp
     intro a h
     obtain ⟨c, rfl⟩ := List.mem_ofFn.mp h
-    exact Nat.size_le.mpr (lt_of_le_of_lt ((hf _).trans ha) Nat.lt_two_pow_self)
+    exact (size_le_self _).trans ((hf _).trans ha)
   apply (length_bitEncode_list_le hb).trans
   simp only [table, List.length_ofFn]
   simp only [Cell, Fintype.card_prod, Fintype.card_fin] at ha
   nlinarith [Nat.mul_le_mul_right (2 * n + 1) ha]
 
-private theorem certificateBound {x : List Bool} {i : MakaroInstance} {f d : Cell i → ℕ}
-    (hx : bitDecode x = some i) (hw : WellFormed i) (hf : ∀ p, f p ≤ Fintype.card (Cell i))
+private theorem certificateBound {i : MakaroInstance} {f d : Cell i → ℕ}
+    (hw : WellFormed i) (hf : ∀ p, f p ≤ Fintype.card (Cell i))
     (hd : ∀ p, d p ≤ Fintype.card (Cell i)) :
-    (bitEncode (certificate i f d)).length ≤ 30 * (x.length + 1) ^ 2 := by
-  have ha := areaBound hx hw
-  have hw' : rows i.1 * cols i.1 ≤ x.length := by
-    simpa only [Cell, Fintype.card_prod, Fintype.card_fin] using ha
-  have hh : rows i.1 ≤ x.length := decoded_fst_list_length_le hx
-  have hc : cols i.1 ≤ x.length := (Nat.le_mul_of_pos_left _ hw.1.1).trans hw'
-  have small (a : ℕ) (h : a ≤ x.length) : a.size ≤ x.length :=
-    Nat.size_le.mpr (h.trans_lt Nat.lt_two_pow_self)
-  have hpos : (bitEncode (positions i)).length ≤ x.length * (2 * (3 * x.length + 1) + 1) := by
-    refine (length_bitEncode_list_le (m := 3 * x.length + 1) ?_).trans (Nat.mul_le_mul_right _ ?_)
-    · rintro ⟨r, c⟩ hm
-      obtain ⟨hr, hcol⟩ := (memPositions _).mp hm
-      have := small r (hr.le.trans hh)
-      have := small c (hcol.le.trans hc)
-      change (delimit (bitEncode r) ++ bitEncode c).length ≤ _
-      simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-      omega
-    · simpa only [positions, List.length_map, Finset.length_toList, Finset.card_univ] using ha
+    (bitEncode (table f, table d)).length ≤ 12 * ((bitEncode i).length + 1) ^ 2 := by
+  have h := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h)
+    (bitDecode_bitEncode i.1)
+  have eq : i.1.map List.length = i.1.map (fun _ => cols i.1) :=
+    List.map_congr_left hw.1.2.2.1
+  rw [eq, List.map_const', List.sum_replicate, smul_eq_mul] at h
+  have ha : Fintype.card (Cell i) ≤ (bitEncode i).length := by
+    simp only [Cell, Fintype.card_prod, Fintype.card_fin, rows, length_bitEncode_prod]
+    omega
+  have hh : rows i.1 ≤ (bitEncode i).length := decoded_fst_list_length_le (bitDecode_bitEncode i)
   have hF := tableBound ha hh hf
   have hD := tableBound ha hh hd
-  have h₁ := small _ hh
-  have h₂ := small _ hc
-  change (delimit (bitEncode (rows i.1)) ++ (delimit (bitEncode (cols i.1)) ++
-    (delimit (bitEncode (positions i)) ++ (delimit (bitEncode (table f)) ++
-      bitEncode (table d))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  rw [length_bitEncode_prod]
   nlinarith
 
 /-- **MAKARO belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time. -/
 public theorem makaro_mem_NP : makaroDec ∈ Cslib.Complexity.NP := by
   classical
-  have hn := polyDecodable_nat
-  have ht := polyDecodable_list (polyDecodable_list hn)
-  have hi : PolyDecodable MakaroInstance := polyDecodable_prod ht ht
-  have hc : PolyDecodable Cert := polyDecodable_prod hn (polyDecodable_prod hn
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod hn hn)) hi))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MakaroFeasible i)
-    hi hc (Polynomial.C 30 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
-    testCheck (fun _ _ h => sound h) (fun x i hx h => ?_)
+  have ht := polyCanonical_list (polyCanonical_list polyCanonical_nat)
+  have ht' := polyDecodable_list (polyDecodable_list polyDecodable_nat)
+  have hi := polyCanonical_prod ht ht
+  have hi' := polyDecodable_prod ht' ht'
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MakaroFeasible i)
+    hi hi' hi hi' (fun x => ?_) polyCheck (fun _ _ h => sound h)
+    (Polynomial.C 12 * (Polynomial.X + 1) ^ 2) (fun i h => ?_)
   · cases hx : bitDecode (α := MakaroInstance) x <;> simp [makaroDec, hx]
   · obtain ⟨f, d, hl, hf, hd⟩ := completeLocal h.1 h.2
-    exact ⟨certificate i f d, complete h.1 hl, by simpa using certificateBound hx h.1 hf hd⟩
+    exact ⟨(table f, table d), complete h.1 hl, by simpa using certificateBound h.1 hf hd⟩
 
 end MetaMathlibExt.Complexity.NPComplete.Makaro

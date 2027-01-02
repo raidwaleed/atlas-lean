@@ -54,6 +54,12 @@ $$
 - [Johnson–Lindenstrauss lemma](../../../../Geometry/metric-geometry/metric-embeddings/johnson-lindenstrauss.md)
 - [Geodesic distortion from chord bounds](geodesic-distortion-from-chord-bounds.md)
 
+## Remarks
+
+The lower bound on $M$ is a sufficient condition; a dimension below it carries
+no guarantee. For instance, no linear map to $\mathbb R^1$ is injective on a
+circle, so for a circle and $M=1$ no $\Phi$ satisfies the lower chord bound.
+
 ## Sources
 
 - R. G. Baraniuk and M. B. Wakin, [*Random Projections of Smooth Manifolds*](https://people.mines.edu/mwakin/wp-content/uploads/sites/262/2024/06/randProjManifolds-19sept2007.pdf),

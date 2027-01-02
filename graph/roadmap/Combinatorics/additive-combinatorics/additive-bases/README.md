@@ -2,6 +2,9 @@
 
 Sets whose h-fold sums cover the integers or a group: asymptotic, exact and restricted bases, Schnirelmann density, Rohrbach's theorem, representation counts and convolutions, sums of cubes covering vector spaces, knight-move bases of the plane, and sumsets of infinite sets of positive or zero density.
 
+Mathematics Subject Classification (MSC2020): 11B13.
+
+- [Additive bases and sumsets: core results](additive-bases-and-sumsets-core-results.md)
 - [Additive complements](additive-complements/README.md)
 - [Additive complements of the powers of two](additive-complements-of-the-powers-of-two/README.md)
 - [Additive representation functions](additive-representation-functions/README.md)

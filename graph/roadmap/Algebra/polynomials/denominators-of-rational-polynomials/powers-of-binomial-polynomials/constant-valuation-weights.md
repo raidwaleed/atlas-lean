@@ -22,7 +22,7 @@ For $n=1$ the system has no rows and every vector is constant.
 ## Proof depends on
 
 - [A prime greater than twice the length of a short product](large-prime-in-a-short-product.md)
-- [Breusch's theorem on primes between $x$ and $9x/8$](../../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-10/breusch-prime-interval.md)
+- [Breusch's theorem on primes between $x$ and $9x/8$](../../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/breusch-prime-interval.md)
 - [Additivity of the valuation of a product](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 
 ## Expansion

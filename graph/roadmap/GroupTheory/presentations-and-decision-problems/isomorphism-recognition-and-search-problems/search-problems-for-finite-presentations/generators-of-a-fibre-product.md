@@ -4,6 +4,10 @@ Generators of the kernel together with generators of the whole group give an exp
 
 **Lemma (Bridson and Wilton).** Consider a short exact sequence $1 \to K \to \Gamma \xrightarrow{\eta} Q \to 1$ of groups, in the sense of [exact sequences](../../../../Algebra/modules/exact-sequence-groups.md), and its [fibre product](fibre-product-of-a-short-exact-sequence.md) $\Lambda \subseteq \Gamma \times \Gamma$. Suppose that $A \subseteq K$ [generates](../../../group-basics/generated-subgroup.md) $K$ and that $X \cup A$ generates $\Gamma$. Then the elements $(a, 1)$ and $(1, a)$ for $a \in A$, together with the elements $(x, x)$ for $x \in X$, generate $\Lambda$.
 
+## Remarks
+
+The source read here states the lemma as an observation without proof (Section 3.4, p. 11).
+
 ## Depends on
 
 - [Fibre product of a short exact sequence of groups](fibre-product-of-a-short-exact-sequence.md)

@@ -12,4 +12,4 @@ The diagram includes every way an object in the image maps to the target. Its ca
 
 ## In Mathlib
 
-- [Density at a particular object — `CategoryTheory.Functor.DenseAt`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/KanExtension/DenseAt.lean#L48 "CategoryTheory.Functor.DenseAt")
+- [Density at a particular object — `CategoryTheory.Functor.DenseAt`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/KanExtension/DenseAt.lean#L52 "CategoryTheory.Functor.DenseAt")

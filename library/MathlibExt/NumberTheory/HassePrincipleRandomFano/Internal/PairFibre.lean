@@ -37,7 +37,7 @@ lemma norm_cvec_monomial (μ : Fin (n + 1) →₀ ℕ) : ‖cvec (d := d) (monom
       · intro m _ hm
         simp only [cvec, PiLp.toLp_apply, coeff_monomial]
         rw [ite_eq_right]; · simp
-        intro e; exact hm (Subtype.ext e.symm)
+        intro e; exact hm (Subtype.ext e)
       · simp
     rw [this, Real.sqrt_one]
   · have : ∑ m : Mon d n, ‖(cvec (d := d) (monomial μ (1 : ℝ))) m‖ ^ 2 = 0 := by
@@ -119,7 +119,7 @@ lemma nu_powMon (x : Fin (n + 1) → ℤ) (k : Fin (n + 1)) :
 /-- For `d ≥ 1`, the mixed coordinate of `nu x` at `k,j` is `x k ^ (d - 1) * x j`. -/
 lemma nu_mixMon (hd : 1 ≤ d) (x : Fin (n + 1) → ℤ) (k j : Fin (n + 1)) :
     nu x (mixMon (n := n) hd k j) = x k ^ (d - 1) * x j := by
-  simp only [nu, mixMon, Finsupp.add_apply, pow_add, Finset.prod_mul_distrib, prod_single_pow,
+  simp only [nu, mixMon, add_apply, pow_add, Finset.prod_mul_distrib, prod_single_pow,
     pow_one]
 
 private lemma gram_eq_zero_of {x y : Fin (n + 1) → ℤ} {k : Fin (n + 1)} (hk : y k ≠ 0)

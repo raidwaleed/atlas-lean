@@ -36,4 +36,6 @@ Homological algebra studies abelian categories through projective resolutions an
 
 - [Homological algebra: a graduate reading guide](curriculum/README.md)
 - [Addition of degree-one co-Leibniz cochains](complexes-and-homology/hom-complexes-and-coefficients/dg-total-co-leibniz-combination.md)
+- [Dold–Kan correspondence between simplicial modules and chain complexes](dold-kan-correspondence-between-simplicial/README.md)
+- [Homological algebra beyond abelian categories](homology-beyond-abelian-categories/README.md)
 - [Addition of degree-one Leibniz cochains](complexes-and-homology/hom-complexes-and-coefficients/dg-total-leibniz-combination.md)

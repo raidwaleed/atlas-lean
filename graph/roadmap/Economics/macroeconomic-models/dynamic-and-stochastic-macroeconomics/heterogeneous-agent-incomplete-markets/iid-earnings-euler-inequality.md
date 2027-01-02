@@ -38,12 +38,13 @@ with equality on $\{a_{t+1}>\underline a\}$. At the floor only the weak inequali
 
 ## Proof depends on
 
+- [A shift of saving at one income history does not improve an optimal plan](saving-shift-at-one-income-history.md)
+- [Conditional expectation of a function of a finite-valued random variable](../../../../Probability/foundations/conditional-expectation-and-conditioning/conditional-expectation/cond-exp-comp-eq-sum.md), for $\mathbb E[M_{t+1}\mid\mathcal F_t]$ with the state $s_{t+1}$
 - [Fermat's theorem at a local minimum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-s-theorem-at-a-local-minimum.md)
 
 ## Expansion
 
-- One-sided optimality condition at the borrowing floor.
-- Interior Euler equality with history-dependent successor consumption.
+The comparison of a plan with the plan that shifts saving at one income history has a page, linked above. At the borrowing floor only upward shifts are allowed, which gives the inequality; above the floor both directions are, which gives the equality. No further steps need pages.
 
 ## Sources
 

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.CyclicNumberGapsCyclicNumbersMomentIsEquivalentMeanPow
+public import MathlibExt.NumberTheory.CyclicNumberGapsCyclicNumbersMeanVarianceIsEquivalent
 import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -58,21 +59,6 @@ public theorem_wanted cyclicNumbers_variance_div_mean_rpow_tendsto :
       (b < 2 → Tendsto (fun n => var n / mean n ^ b) atTop atTop) ∧
       (b = 2 → Tendsto (fun n => var n / mean n ^ b) atTop (𝓝 (1 / 3))) ∧
       (2 < b → Tendsto (fun n => var n / mean n ^ b) atTop (𝓝 0))
-
-/-- **Mean and variance of the cyclic numbers.** Let $c_1 < c_2 < \cdots$ be the cyclic numbers
-in increasing order, so $c_1 = 1$. For $n \ge 1$ let $m(c,n) = \frac{1}{n} \sum_{i=1}^{n} c_i$ be
-the mean of $c_1, \dots, c_n$, and for $n \ge 2$ let
-$v(c,n) = \frac{1}{n-1} \sum_{i=1}^{n} (c_i - m(c,n))^2$ be their variance. Then, as
-$n \to \infty$, $m(c,n) \sim c_n / 2$ and $v(c,n) \sim c_n^2 / 12$.
-
-Source: John M. Campbell and Joel E. Cohen, *Cyclic Numbers and Gaps*, INTEGERS 25 (2025),
-Article A23, Theorem 1 (`integers-2025-A23-thm-1`). -/
-public theorem_wanted cyclicNumbers_mean_variance_isEquivalent :
-    let c : ℕ → ℝ := fun n => (Nat.nth IsCyclicNumber (n - 1) : ℝ)
-    let mean : ℕ → ℝ := fun n => (∑ i ∈ Finset.Icc 1 n, c i) / n
-    let var : ℕ → ℝ := fun n => (∑ i ∈ Finset.Icc 1 n, (c i - mean n) ^ 2) / (n - 1)
-    IsEquivalent atTop mean (fun n => c n / 2) ∧
-      IsEquivalent atTop var (fun n => c n ^ 2 / 12)
 
 end
 

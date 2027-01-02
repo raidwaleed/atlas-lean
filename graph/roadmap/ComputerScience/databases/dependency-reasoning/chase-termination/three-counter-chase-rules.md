@@ -22,6 +22,7 @@ $$
 
 - [Tuple- and equality-generating dependencies and the chase](../../dependencies-and-the-chase/tuple-and-equality-generating-dependencies-and-the-chase.md)
 - [Three-counter machines with a time counter](three-counter-machine.md)
+- [Next configuration of a three-counter machine with a time counter](next-configuration-of-a-three-counter-machine.md)
 - [Prime-exponent coding of three-counter configurations](three-counter-configuration-code.md)
 
 ## Proof depends on

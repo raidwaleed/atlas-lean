@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.GeneralStableMapFamilies
+public import MathlibExt.AlgebraicGeometry.StableLineMapComparisonQuotientBaseChange
 public import MathlibExt.AlgebraicGeometry.StableLineMaps
 
 /-!
@@ -57,19 +58,5 @@ $\mathcal{O}_T^{r+1} \to \pi_* f^* \mathcal{O}(1) \to s^* f^* \mathcal{O}(1)$, t
 quotient followed by evaluation at the marking. -/
 public def_wanted moduliComparison (_positive : 0 < r) [IsNoetherian T.left] :
     StableLineModuliComparison r X T
-
-/-- Base change for the degree-one direct image: for $r > 0$, the projective space
-$\mathbb{P}^r_{\mathbb{C}}$ given as the projective bundle `X` of the free module of rank $r + 1$
-over a point, a family $(\pi : C \to T, f)$ of one-pointed genus-zero stable maps of degree one to
-$\mathbb{P}^r$ over a Noetherian complex scheme $T$, a morphism $h : T' \to T$ from a Noetherian
-complex scheme and a family $(\pi', f')$ over $T'$ identified with the pullback of the first
-(`FamilyBaseChange`), the canonical base-change map
-$h^* \pi_* f^* \mathcal{O}(1) \to \pi'_* f'^* \mathcal{O}(1)$ (adjoint to the pulled-back counit) is
-an isomorphism. -/
-public theorem_wanted quotient_base_change (_positive : 0 < r) [IsNoetherian T.left]
-    (F : StableLineFamily r X T)
-    (T' : ComplexScheme) [IsNoetherian T'.left] (h : T' ⟶ T)
-    (F' : StableLineFamily r X T') (b : FamilyBaseChange F h F') :
-    IsIso (quotientBaseChange F b)
 
 end WantedExt.AlgebraicGeometry.StableLineMapComparisonWanted

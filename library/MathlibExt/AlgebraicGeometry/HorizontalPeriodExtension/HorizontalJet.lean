@@ -12,10 +12,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 
 /-!
 # Curvature of a horizontal grading
@@ -96,23 +94,17 @@ direction by evaluating the second Fréchet derivative on the coordinate vectors
 theorem wirtinger_fderiv (a : ℂ) (hf : ContDiffAt ℝ 2 f z) (v : ℂ) :
     fderiv ℝ (wirtinger a f) z v = (2 : ℂ)⁻¹ •
       (fderiv ℝ (fderiv ℝ f) z v 1 + a • fderiv ℝ (fderiv ℝ f) z v Complex.I) := by
-  have h := (hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero
-  have d (w : ℂ) := h.clm_apply (differentiableAt_const (c := w))
-  unfold wirtinger
-  have h' : DifferentiableAt ℝ (fun w => a • fderiv ℝ f w Complex.I) z :=
-    (d Complex.I).const_smul _
-  have ht : DifferentiableAt ℝ (fun w => fderiv ℝ f w 1 + a • fderiv ℝ f w Complex.I) z :=
-    (d 1).add h'
-  rw [fderiv_fun_const_smul ht, fderiv_fun_add (d 1) h', fderiv_fun_const_smul (d Complex.I)]
-  simp [fderiv_clm_apply h (differentiableAt_const _)]
+  have h := ((hf.fderiv_right (m := 1) le_rfl).differentiableAt one_ne_zero).hasFDerivAt
+  let L : (ℂ →L[ℝ] E) →L[ℝ] E :=
+    (2 : ℂ)⁻¹ • (.apply ℝ E 1 + a • .apply ℝ E Complex.I)
+  exact DFunLike.congr_fun (L.hasFDerivAt.comp z h).fderiv v
 
 /-- Two such derivatives commute at every real C² point by
 `ContDiffAt.isSymmSndFDerivAt`. -/
 theorem wirtinger_comm (a b : ℂ) (hf : ContDiffAt ℝ 2 f z) :
     wirtinger a (wirtinger b f) z = wirtinger b (wirtinger a f) z := by
   have h := hf.isSymmSndFDerivAt (by simp)
-  conv_lhs => rw [wirtinger]
-  conv_rhs => rw [wirtinger]
+  rw [wirtinger, wirtinger]
   simp only [wirtinger_fderiv _ hf, h.eq 1 Complex.I]
   module
 
@@ -156,34 +148,23 @@ theorem horizontal_flat (h : ∀ᶠ w in nhds z, HorizontalAt W T R w) :
   have dT := h₀.lower.differentiableAt (by decide)
   have dR := h₀.raise.differentiableAt (by decide)
   have hd : dz R z = db T z := by
-    rw [← wirtinger_congr (-Complex.I) (f := db W) (g := R) (h.mono fun _ hw => hw.db_eq),
-      ← wirtinger_congr Complex.I (f := dz W) (g := T) (h.mono fun _ hw => hw.dz_eq),
-      wirtinger_comm _ _ h₀.grading]
-  have l := wirtinger_congr Complex.I (f := fun w => T w * W w - W w * T w)
-    (g := T) (z := z) (h.mono fun _ hw => hw.down)
-  have r := wirtinger_congr (-Complex.I) (f := fun w => W w * R w - R w * W w)
-    (g := R) (z := z) (h.mono fun _ hw => hw.up)
+    rw [← wirtinger_congr _ (h.mono fun _ hw => hw.db_eq),
+      ← wirtinger_congr _ (h.mono fun _ hw => hw.dz_eq), wirtinger_comm _ _ h₀.grading]
+  have l := wirtinger_congr Complex.I (h.mono fun _ hw => hw.down)
+  have r := wirtinger_congr (-Complex.I) (h.mono fun _ hw => hw.up)
   rw [wirtinger_bracket _ dT dW, h₀.db_eq] at l
   rw [wirtinger_bracket _ dW dR, h₀.dz_eq, hd] at r
   have comm : db T z * W z = W z * db T z := by
-    apply (smul_right_injective A (by norm_num : (2 : ℂ) ≠ 0))
-    simp only [two_smul]
-    rw [← sub_eq_zero]
-    calc
-      _ = (db T z * W z + T z * R z - (R z * T z + W z * db T z)) -
-          (T z * R z + W z * db T z - (db T z * W z + R z * T z)) := by abel
-      _ = 0 := by rw [l, r, sub_self]
+    linear_combination (norm := module) (2 : ℂ)⁻¹ • l - (2 : ℂ)⁻¹ • r
   refine ⟨?_, hd, comm⟩
-  rw [comm] at l
-  exact l.symm.trans (by abel)
+  linear_combination (norm := module) comm - l
 
 /-- If the grading is horizontal in a neighborhood, the holomorphic derivative of its
 lowering component again has degree `-1`. -/
 theorem horizontal_lower (h : ∀ᶠ w in nhds z, HorizontalAt W T R w) :
     dz T z * W z - W z * dz T z = dz T z := by
   have h₀ := h.self_of_nhds
-  have l := wirtinger_congr (-Complex.I) (f := fun w => T w * W w - W w * T w)
-    (g := T) (z := z) (h.mono fun _ hw => hw.down)
+  have l := wirtinger_congr (-Complex.I) (h.mono fun _ hw => hw.down)
   rw [wirtinger_bracket _ (h₀.lower.differentiableAt (by decide))
     (h₀.grading.differentiableAt (by decide)), h₀.dz_eq] at l
   exact Eq.trans (by abel) l
@@ -274,6 +255,12 @@ theorem trace_square (X : Mat) :
   simp only [trace_pair, Complex.star_def, Complex.conj_mul', Complex.ofReal_sum,
     Complex.ofReal_pow]
 
+/-- For every complex square matrix `X` with a finite index type, the trace of `X† X` has
+nonnegative real part. -/
+private theorem trace_nonneg (X : Mat) : 0 ≤ (star X * X).trace.re := by
+  rw [trace_square, Complex.ofReal_re]
+  exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+
 /-- Cauchy–Schwarz for the trace pairing of complex square matrices, by
 `Finset.sum_mul_sq_le_sq_mul_sq` on their entries. -/
 theorem trace_cauchy (X Y : Mat) :
@@ -307,12 +294,11 @@ theorem horizontal_curvature (h : ∀ᶠ w in nhds z, HorizontalAt W T R w)
   let u := horizontalEnergy τ T R
   have cyc (x y : A) : τ (x * y) = τ (y * x) := by
     rw [hτ, hτ, map_mul, map_mul, Matrix.trace_mul_comm]
-  have hu : u z = (star (φ (T z)) * φ (T z)).trace := by
-    unfold u horizontalEnergy
-    rw [hτ, map_mul, hr, neg_mul, Matrix.trace_neg, neg_neg]
-  have hpos : 0 ≤ (u z).re := by
-    rw [hu, trace_square, Complex.ofReal_re]
-    exact Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  have adj {X Y : A} (Z : A) (e : φ X = -star (φ Y)) :
+      -τ (X * Z) = (star (φ Y) * φ Z).trace := by
+    rw [hτ, map_mul, e, neg_mul, Matrix.trace_neg, neg_neg]
+  have hu : u z = (star (φ (T z)) * φ (T z)).trace := adj _ hr
+  have hpos : 0 ≤ (u z).re := hu ▸ trace_nonneg _
   refine ⟨by change (u z).im = 0; rw [hu, trace_square, Complex.ofReal_im], hpos, ?_⟩
   have hd : star (φ (db T z)) = φ (db T z) := by
     rw [(horizontal_flat h).1, map_sub, map_mul, map_mul, hr]
@@ -320,40 +306,22 @@ theorem horizontal_curvature (h : ∀ᶠ w in nhds z, HorizontalAt W T R w)
   let g := (τ (db T z * db T z)).re
   let f := (star (φ (dz T z)) * φ (dz T z)).trace.re
   have hg : 0 ≤ g := by
-    unfold g
-    rw [hτ, map_mul, ← show star (φ (db T z)) * φ (db T z) = φ (db T z) * φ (db T z)
-      by rw [hd], trace_square, Complex.ofReal_re]
-    exact Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+    simpa only [g, hτ, map_mul, hd] using trace_nonneg (φ (db T z))
   have h₁ : ‖dz u z‖ ^ 2 ≤ (u z).re * f := by
-    have eq : dz u z = (star (φ (T z)) * φ (dz T z)).trace := by
-      rw [horizontal_first cyc h, hτ, map_mul, hr, neg_mul, Matrix.trace_neg, neg_neg]
-    rw [eq, hu]
+    rw [horizontal_first cyc h, adj _ hr, hu]
     exact trace_cauchy _ _
   have h₂ : (db (dz u) z).re = f + g := by
-    rw [horizontal_mixed cyc h, hτ (db R z * dz T z), map_mul, hy, neg_mul,
-      Matrix.trace_neg, neg_neg, Complex.add_re]
+    rw [horizontal_mixed cyc h, adj _ hy, Complex.add_re]
   let C := 1 + (τ (W z * W z)).re
   have hC : 0 ≤ C := by
-    unfold C
-    rw [hτ, map_mul, ← show star (φ (W z)) * φ (W z) = φ (W z) * φ (W z) by rw [hw],
-      trace_square, Complex.ofReal_re]
-    exact add_nonneg zero_le_one (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+    simpa only [C, hτ, map_mul, hw] using add_nonneg zero_le_one (trace_nonneg (φ (W z)))
   have hu₂ : (u z).re ^ 2 ≤ C * g := by
     have q := trace_cauchy (φ (W z)) (φ (db T z))
     rw [hw, hd, ← map_mul, ← map_mul, ← map_mul, ← hτ, ← hτ, ← hτ,
       horizontal_grading_trace cyc h] at q
-    have le : (u z).re ^ 2 ≤ ‖u z‖ ^ 2 := by
-      rw [← sq_abs]
-      exact pow_le_pow_left₀ (abs_nonneg _) (Complex.abs_re_le_norm _) 2
-    exact (le.trans q).trans (mul_le_mul_of_nonneg_right
-      (le_add_of_nonneg_left zero_le_one) hg)
-  change (u z).re ^ 3 ≤ C * ((u z).re * (db (dz u) z).re - ‖dz u z‖ ^ 2)
-  rw [h₂]
-  calc
-    _ = (u z).re ^ 2 * (u z).re := pow_succ _ 2
-    _ ≤ C * g * (u z).re := mul_le_mul_of_nonneg_right hu₂ hpos
-    _ = C * ((u z).re * (f + g) - (u z).re * f) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (sub_le_sub_left h₁ _) hC
+    have le := pow_le_pow_left₀ hpos (Complex.re_le_norm (u z)) 2
+    linear_combination le + q + hg
+  linear_combination (u z).re * hu₂ + C * h₁ - C * (u z).re * h₂
 
 end Curvature
 

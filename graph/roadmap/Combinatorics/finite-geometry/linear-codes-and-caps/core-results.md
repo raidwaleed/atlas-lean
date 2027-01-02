@@ -15,16 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Nondegenerate linear codes as spanning projective multisets up to monomial equivalence, with weights given by hyperplane sections
-2. Linear maximum distance separable codes of dimension at least two correspond to projective arcs, and Ball's theorem on the MDS conjecture over prime fields
-3. In projective three-space over a field of order $q$ greater than two the largest caps have $q^2+1$ points
-4. The Barlotti–Panella theorem that ovoids in odd characteristic are elliptic quadrics
-5. The Suzuki–Tits ovoids
-6. The Hill cap of 56 points in five-dimensional ternary space
-7. Delsarte's theorem on projective two-weight codes and strongly regular graphs
-8. Hamada's correspondence between codes meeting the Griesmer bound and minihypers
+- Nondegenerate linear codes as spanning projective multisets up to monomial equivalence, with weights given by hyperplane sections: [Linear codes and multisets of points of a finite projective space](codes-and-projective-multisets.md), for codes of dimension at least one
+- Linear maximum distance separable codes of dimension at least two correspond to projective arcs: [Linear MDS codes and arcs in finite projective spaces](mds-codes-and-arcs.md)
+- Delsarte's theorem on projective two-weight codes and strongly regular graphs: [Strongly regular graph of a projective two-weight code](two-weight-codes.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Ball's theorem on the MDS conjecture over prime fields
+2. In projective three-space over a field of order $q$ greater than two the largest caps have $q^2+1$ points
+3. The Barlotti–Panella theorem that ovoids in odd characteristic are elliptic quadrics
+4. The Suzuki–Tits ovoids
+5. The Hill cap of 56 points in five-dimensional ternary space
+6. Hamada's correspondence between codes meeting the Griesmer bound and minihypers
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

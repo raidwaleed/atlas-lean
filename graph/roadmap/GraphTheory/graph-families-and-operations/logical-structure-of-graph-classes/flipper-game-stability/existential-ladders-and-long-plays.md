@@ -25,16 +25,11 @@ atomic flips. The game is played on $G$, without the extra symbols.
 
 ## Proof depends on
 
+- [Long existential ladders have close subladders](../existential-ladders-under-the-moves-of-the-flipper-game/long-existential-ladders-have-close-subladders.md)
+- [Existential ladders restricted to a ball of bounded radius](../existential-ladders-under-the-moves-of-the-flipper-game/existential-ladders-restricted-to-a-ball.md), for the move of Localizer
+- [Existential ladders after an atomic flip](../existential-ladders-under-the-moves-of-the-flipper-game/existential-ladders-after-an-atomic-flip.md), for the move of Flipper
 - [Recovering adjacency from a colored flip](../flip-breakability-dependence/recovering-adjacency.md)
 - [Finite Ramsey theorem for pairs](../../../../Combinatorics/ramsey-theory/structural-ramsey/ramsey-two-uniform.md)
-
-## Expansion
-
-Separate the locality bound and the extraction of a close ladder (Theorem 4.6
-and Lemma 4.7) from the two moves. Give the finite versions of the flip
-translation and the ball restriction of Lemmas 4.8 and 4.9. Track the number of
-witnesses, the finite vocabulary and the ladder length required at each round.
-The radius must not grow with the requested number of rounds.
 
 ## Sources
 

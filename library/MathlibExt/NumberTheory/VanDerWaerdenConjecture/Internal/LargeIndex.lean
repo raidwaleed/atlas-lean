@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.NumberTheory.VanDerWaerdenConjecture.Internal.IndexFibres
 public import Mathlib.NumberTheory.Harmonic.Bounds
+import MathlibExt.NumberTheory.DivisorCountRpow
 
 /-!
 # Van der Waerden's conjecture: trace-zero polynomials of large index
@@ -67,166 +68,77 @@ def indexed (n : ℕ) (c C₀ Y : ℝ) : Set ℤ[X] :=
 /-- For fixed `A ≥ 1` and every `ε > 0`, `A ^ ω(k) = O(k ^ ε)` for positive integers `k`. -/
 private lemma pow_card_primeFactors_le (A : ℕ) (hA : 1 ≤ A) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ k : ℕ, k ≠ 0 → (A : ℝ) ^ k.primeFactors.card ≤ C * (k : ℝ) ^ ε := by
-  classical
-  set P₀ : ℕ := ⌈(A : ℝ) ^ (1 / ε)⌉₊
-  have hA0 : (0 : ℝ) < A := by exact_mod_cast hA
-  refine ⟨(A : ℝ) ^ (P₀ + 1), by positivity, fun k hk ↦ ?_⟩
-  set S := k.primeFactors
-  have hsplit : (A : ℝ) ^ S.card =
-      (∏ _p ∈ S.filter (· ≤ P₀), (A : ℝ)) * ∏ _p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), (A : ℝ) := by
-    rw [Finset.prod_filter_mul_prod_filter_not, Finset.prod_const]
-  have hsmall : ∏ _p ∈ S.filter (· ≤ P₀), (A : ℝ) ≤ (A : ℝ) ^ (P₀ + 1) := by
-    rw [Finset.prod_const]
-    apply pow_le_pow_right₀ (by exact_mod_cast hA)
-    calc (S.filter (· ≤ P₀)).card ≤ (Finset.range (P₀ + 1)).card :=
-          Finset.card_le_card (fun p hp ↦ Finset.mem_range.mpr (by
-            have := (Finset.mem_filter.mp hp).2; omega))
-      _ = P₀ + 1 := Finset.card_range _
-  have hlarge : ∏ _p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), (A : ℝ) ≤
-      ∏ p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), (p : ℝ) ^ ε := by
-    apply Finset.prod_le_prod₀ (fun _ _ ↦ hA0.le)
-    intro p hp
-    have hp' : P₀ < p := by have := (Finset.mem_filter.mp hp).2; omega
-    have h1 : (A : ℝ) ^ (1 / ε) ≤ P₀ := Nat.le_ceil _
-    have h2 : (A : ℝ) ^ (1 / ε) ≤ p := h1.trans (by exact_mod_cast hp'.le)
-    calc (A : ℝ) = ((A : ℝ) ^ (1 / ε)) ^ ε := by
-          rw [← Real.rpow_mul hA0.le, one_div_mul_cancel hε.ne', Real.rpow_one]
-      _ ≤ (p : ℝ) ^ ε := Real.rpow_le_rpow (by positivity) h2 hε.le
-  have hprod : ∏ p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), (p : ℝ) ^ ε ≤ (k : ℝ) ^ ε := by
-    rw [Real.finsetProd_rpow _ _ (fun p _ ↦ by positivity)]
-    apply Real.rpow_le_rpow (by positivity) _ hε.le
-    have hdvd : ∏ p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), p ∣ k :=
-      (Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _)).trans
-        (Nat.prod_primeFactors_dvd k)
-    have h3 := Nat.le_of_dvd (Nat.pos_of_ne_zero hk) hdvd
-    calc ∏ p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), (p : ℝ)
-        = ((∏ p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), p : ℕ) : ℝ) := by push_cast; rfl
-      _ ≤ (k : ℝ) := by exact_mod_cast h3
-  calc (A : ℝ) ^ S.card = _ := hsplit
-    _ ≤ (A : ℝ) ^ (P₀ + 1) * ∏ p ∈ S.filter (fun p ↦ ¬ p ≤ P₀), (p : ℝ) ^ ε :=
-        mul_le_mul hsmall hlarge (Finset.prod_nonneg fun _ _ ↦ hA0.le) (by positivity)
-    _ ≤ (A : ℝ) ^ (P₀ + 1) * (k : ℝ) ^ ε := mul_le_mul_of_nonneg_left hprod (by positivity)
+  obtain ⟨C, hC0, hC⟩ :=
+    MetaMathlibExt.exists_card_divisors_le_mul_rpow (div_pos hε (Nat.cast_pos.mpr hA))
+  refine ⟨C ^ A, by positivity, fun k hk ↦ ?_⟩
+  have h2 : 2 ^ k.primeFactors.card ≤ k.divisors.card := by
+    rw [Nat.card_divisors hk, ← Finset.prod_const]
+    refine Finset.prod_le_prod fun p hp ↦ Nat.succ_le_succ ?_
+    exact (Nat.prime_of_mem_primeFactors hp).factorization_pos_of_dvd hk
+      (Nat.dvd_of_mem_primeFactors hp)
+  calc (A : ℝ) ^ k.primeFactors.card ≤ ((2 : ℝ) ^ A) ^ k.primeFactors.card := by
+        gcongr; exact_mod_cast Nat.lt_two_pow_self.le
+    _ = ((2 : ℝ) ^ k.primeFactors.card) ^ A := pow_right_comm ..
+    _ ≤ (C * (k : ℝ) ^ (ε / A)) ^ A := by
+        gcongr; exact le_trans (by exact_mod_cast h2) (hC k)
+    _ = C ^ A * (k : ℝ) ^ ε := by
+        rw [mul_pow, ← Real.rpow_mul_natCast k.cast_nonneg, div_mul_cancel₀ _ (by positivity)]
 
 /-- A squarefull number is a square times a cube. -/
 private lemma squarefull_eq {k : ℕ} (hk : k ≠ 0)
     (hsq : ∀ p ∈ k.primeFactors, 2 ≤ k.factorization p) :
     ∃ a b : ℕ, k = a ^ 2 * b ^ 3 := by
-  classical
-  let x : ℕ → ℕ := fun p ↦
-    if Even (k.factorization p) then k.factorization p / 2 else (k.factorization p - 3) / 2
-  let y : ℕ → ℕ := fun p ↦ if Even (k.factorization p) then 0 else 1
-  refine ⟨∏ p ∈ k.primeFactors, p ^ x p, ∏ p ∈ k.primeFactors, p ^ y p, ?_⟩
-  rw [← Finset.prod_pow, ← Finset.prod_pow, ← Finset.prod_mul_distrib]
-  conv_lhs => rw [Nat.prod_primeFactors_pow_factorization hk]
-  refine Finset.prod_congr rfl fun p hp ↦ ?_
-  rw [← pow_mul, ← pow_mul, ← pow_add]
-  congr 1
-  have h2 := hsq p hp
-  simp only [x, y]
-  split_ifs with he
-  · obtain ⟨m, hm⟩ := he; omega
-  · rw [Nat.not_even_iff_odd] at he; obtain ⟨m, hm⟩ := he; omega
+  obtain ⟨c, b, rfl, hb⟩ := exists_sq_mul_squarefree k
+  obtain ⟨hc, hb0⟩ := mul_ne_zero_iff.mp hk
+  have hc0 : c ≠ 0 := ne_zero_pow two_ne_zero hc
+  obtain ⟨d, rfl⟩ : b ∣ c := by
+    rw [← Nat.prod_primeFactors_of_squarefree hb, Nat.prod_primeFactors_dvd_iff hc0]
+    intro p hp
+    have h2 := hsq p (Nat.primeFactors_mono (dvd_mul_left b _) hk hp)
+    have h1 := hb.natFactorization_le_one p
+    rw [Nat.factorization_mul hc hb0, Nat.factorization_pow, Finsupp.add_apply,
+      Finsupp.smul_apply, smul_eq_mul] at h2
+    rw [← Nat.support_factorization, Finsupp.mem_support_iff]
+    omega
+  exact ⟨d, b, by ring⟩
 
 /-- For `Y ≥ 1`, there are at most `C Y ^ (1 / 2 + 1 / 3000)` squarefull numbers up to `Y`. -/
 private lemma squarefull_card : ∃ C : ℝ, ∀ Y : ℝ, 1 ≤ Y →
     (((Finset.Icc 1 ⌊Y⌋₊).filter fun k ↦ ∀ p ∈ k.primeFactors, 2 ≤ k.factorization p).card : ℝ) ≤
       C * Y ^ ((1 : ℝ) / 2 + 1 / 3000) := by
   refine ⟨3001, fun Y hY ↦ ?_⟩
-  set Sq := (Finset.Icc 1 ⌊Y⌋₊).filter fun k ↦ ∀ p ∈ k.primeFactors, 2 ≤ k.factorization p
-  have hrep : ∀ k ∈ Sq, ∃ ab : ℕ × ℕ, k = ab.1 ^ 2 * ab.2 ^ 3 := by
+  have hsub : ((Finset.Icc 1 ⌊Y⌋₊).filter fun k ↦ ∀ p ∈ k.primeFactors, 2 ≤ k.factorization p) ⊆
+      (Finset.Icc 1 ⌊Y⌋₊).biUnion fun b ↦
+        (Finset.Icc 1 ⌊√Y / b⌋₊).image fun a ↦ a ^ 2 * b ^ 3 := by
     intro k hk
-    obtain ⟨hk1, hsq⟩ := Finset.mem_filter.mp hk
-    have hk0 : k ≠ 0 := by have := (Finset.mem_Icc.mp hk1).1; omega
-    obtain ⟨a, b, h⟩ := squarefull_eq hk0 hsq
-    exact ⟨(a, b), h⟩
-  choose! rep hrep' using hrep
-  set N₃ := ⌊Y⌋₊
-  set sY := Real.sqrt Y
-  let P : Finset (ℕ × ℕ) := (Finset.Icc 1 N₃).sigma (fun b ↦ Finset.Icc 1 ⌊sY / b⌋₊)
-    |>.map ⟨fun x ↦ (x.2, x.1), fun x y h ↦ by
-      simp only [Prod.mk.injEq] at h
-      exact Sigma.ext h.2 (heq_of_eq h.1)⟩
-  have hmem : ∀ k ∈ Sq, rep k ∈ P := by
-    intro k hk
-    obtain ⟨hk1, -⟩ := Finset.mem_filter.mp hk
-    obtain ⟨hk1', hkY⟩ := Finset.mem_Icc.mp hk1
-    have he := hrep' k hk
-    set a := (rep k).1
-    set b := (rep k).2
-    have ha : 1 ≤ a := by
-      rcases Nat.eq_zero_or_pos a with h | h
-      · rw [h] at he; simp at he; omega
-      · exact h
-    have hb : 1 ≤ b := by
-      rcases Nat.eq_zero_or_pos b with h | h
-      · rw [h] at he; simp at he; omega
-      · exact h
-    have hkY' : (k : ℝ) ≤ Y := (Nat.cast_le.mpr hkY).trans (Nat.floor_le (by linarith))
-    have habY : (a : ℝ) ^ 2 * (b : ℝ) ^ 3 ≤ Y := by
-      have : ((a ^ 2 * b ^ 3 : ℕ) : ℝ) ≤ Y := he ▸ hkY'
-      exact_mod_cast this
-    rw [Finset.mem_map]
-    refine ⟨⟨b, a⟩, ?_, rfl⟩
-    rw [Finset.mem_sigma, Finset.mem_Icc, Finset.mem_Icc]
-    have hb1 : (1 : ℝ) ≤ b := by exact_mod_cast hb
-    have ha1 : (1 : ℝ) ≤ a := by exact_mod_cast ha
-    refine ⟨⟨hb, ?_⟩, ⟨ha, ?_⟩⟩
-    · apply Nat.le_floor
-      have hb2 : (1 : ℝ) ≤ (b : ℝ) ^ 2 := one_le_pow₀ hb1
-      have hb3 : (b : ℝ) ≤ (b : ℝ) ^ 3 := by
-        calc (b : ℝ) = b * 1 := by ring
-          _ ≤ b * b ^ 2 := by gcongr
-          _ = b ^ 3 := by ring
-      have ha2 : (1 : ℝ) ≤ (a : ℝ) ^ 2 := one_le_pow₀ ha1
-      have hb3' : (b : ℝ) ^ 3 ≤ (a : ℝ) ^ 2 * (b : ℝ) ^ 3 := by
-        have : (0 : ℝ) ≤ (b : ℝ) ^ 3 := by positivity
-        nlinarith
-      linarith
-    · apply Nat.le_floor
-      rw [le_div_iff₀ (by linarith)]
-      have h1 : ((a : ℝ) * b) ^ 2 ≤ Y := by nlinarith
-      have h2 : (a : ℝ) * b ≤ sY := Real.le_sqrt_of_sq_le h1
-      linarith
-  have hinj : Set.InjOn rep (Sq : Set ℕ) := by
-    intro k hk k' hk' he
-    rw [hrep' k hk, hrep' k' hk', he]
-  have hcard1 : Sq.card ≤ P.card := by
-    have := Finset.card_le_card_of_injOn rep (fun k hk ↦ hmem k hk) hinj
-    exact this
-  have hcardP : (P.card : ℝ) ≤ ∑ b ∈ Finset.Icc 1 N₃, sY / b := by
-    rw [Finset.card_map, Finset.card_sigma, Nat.cast_sum]
-    refine Finset.sum_le_sum fun b hb ↦ ?_
-    rw [Nat.card_Icc, Nat.add_sub_cancel]
-    exact Nat.floor_le (div_nonneg (Real.sqrt_nonneg _) (by positivity))
-  have hharm : ∑ b ∈ Finset.Icc 1 N₃, sY / (b : ℝ) ≤ sY * (1 + Real.log N₃) := by
-    simp_rw [div_eq_mul_inv]
-    rw [← Finset.mul_sum]
-    apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
-    have h := harmonic_le_one_add_log N₃
+    obtain ⟨hkI, hsq⟩ := Finset.mem_filter.mp hk
+    obtain ⟨hk1, hkY⟩ := Finset.mem_Icc.mp hkI
+    obtain ⟨a, b, rfl⟩ := squarefull_eq (by omega) hsq
+    have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; simp at hk1)
+    have hb : 0 < b := Nat.pos_of_ne_zero (by rintro rfl; simp at hk1)
+    have hab : ((a : ℝ) * b) ^ 2 ≤ Y := by
+      have h := (Nat.le_of_dvd hk1 ⟨b, by ring⟩ : (a * b) ^ 2 ≤ a ^ 2 * b ^ 3).trans hkY
+      exact_mod_cast (Nat.le_floor_iff (by linarith)).mp h
+    simp only [Finset.mem_biUnion, Finset.mem_image, Finset.mem_Icc]
+    refine ⟨b, ⟨hb, (Nat.le_of_dvd hk1 ⟨a ^ 2 * b ^ 2, by ring⟩).trans hkY⟩, a, ⟨ha, ?_⟩, rfl⟩
+    exact Nat.le_floor ((le_div_iff₀ (by positivity)).mpr (Real.le_sqrt_of_sq_le hab))
+  have hharm : ∑ b ∈ Finset.Icc 1 ⌊Y⌋₊, √Y / (b : ℝ) ≤ √Y * (1 + Real.log Y) := by
+    have h := harmonic_floor_le_one_add_log Y hY
     rw [harmonic_eq_sum_Icc] at h
     push_cast at h
-    simpa [div_eq_mul_inv] using h
-  have hlog : Real.log N₃ ≤ 3000 * Y ^ ((1 : ℝ) / 3000) := by
-    have hN : (N₃ : ℝ) ≤ Y := Nat.floor_le (by linarith)
-    rcases Nat.eq_zero_or_pos N₃ with h0 | hpos
-    · rw [h0, Nat.cast_zero, Real.log_zero]; positivity
-    have h1 :=
-      Real.log_le_rpow_div (by positivity : (0 : ℝ) ≤ N₃) (by norm_num : (0 : ℝ) < 1 / 3000)
-    have h2 : (N₃ : ℝ) ^ ((1 : ℝ) / 3000) ≤ Y ^ ((1 : ℝ) / 3000) :=
-      Real.rpow_le_rpow (by positivity) hN (by norm_num)
-    have h3 : (N₃ : ℝ) ^ ((1 : ℝ) / 3000) / (1 / 3000) = 3000 * (N₃ : ℝ) ^ ((1 : ℝ) / 3000) := by
-      ring
-    linarith
-  have hY0 : 0 ≤ Y := by linarith
-  have hsY : sY = Y ^ ((1 : ℝ) / 2) := by rw [show sY = Real.sqrt Y from rfl, Real.sqrt_eq_rpow]
+    simp_rw [div_eq_mul_inv, ← Finset.mul_sum]
+    gcongr
+  have hlog := Real.log_le_rpow_div (by linarith) (by norm_num : (0 : ℝ) < 1 / 3000) (x := Y)
   have hY1 : 1 ≤ Y ^ ((1 : ℝ) / 3000) := Real.one_le_rpow hY (by norm_num)
-  calc (Sq.card : ℝ) ≤ P.card := by exact_mod_cast hcard1
-    _ ≤ sY * (1 + Real.log N₃) := hcardP.trans hharm
-    _ ≤ sY * (3001 * Y ^ ((1 : ℝ) / 3000)) := by
-        apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
-        linarith
+  calc _ ≤ ∑ b ∈ Finset.Icc 1 ⌊Y⌋₊, √Y / (b : ℝ) := by
+        refine (Nat.cast_le.mpr ((Finset.card_le_card hsub).trans Finset.card_biUnion_le)).trans ?_
+        rw [Nat.cast_sum]
+        refine Finset.sum_le_sum fun b _ ↦ (Nat.cast_le.mpr Finset.card_image_le).trans ?_
+        rw [Nat.card_Icc, Nat.add_sub_cancel]
+        exact Nat.floor_le (by positivity)
+    _ ≤ √Y * (3001 * Y ^ ((1 : ℝ) / 3000)) := hharm.trans (by gcongr; linarith)
     _ = 3001 * Y ^ ((1 : ℝ) / 2 + 1 / 3000) := by
-        rw [hsY, Real.rpow_add (by linarith)]; ring
+        rw [Real.sqrt_eq_rpow, Real.rpow_add (by linarith)]; ring
 
 /-- If `ℓ` is prime and `0 < m < ℓ`, then `m` is nonzero in `ZMod ℓ`. -/
 private lemma zmod_natCast_ne_zero {ℓ : ℕ} [Fact ℓ.Prime] {m : ℕ} (hm : 0 < m) (hml : m < ℓ) :
@@ -365,12 +277,8 @@ private lemma prod_box {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n ≤ 5) (c : ℝ) {Y : 
       c ^ (n - 1) * Y ^ (((n : ℝ) + 2) / 4) := by
   rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
   congr 1
-  rcases (show n = 4 ∨ n = 5 by omega) with rfl | rfl
-  · simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-    rw [← Real.rpow_add hY, ← Real.rpow_add hY]
-    norm_num
-  · simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul]
-    rw [← Real.rpow_add hY, ← Real.rpow_add hY, ← Real.rpow_add hY]
+  rcases (show n = 4 ∨ n = 5 by omega) with rfl | rfl <;>
+    simp only [Finset.prod_range_succ, Finset.prod_range_zero, one_mul, ← Real.rpow_add hY] <;>
     norm_num
 
 /-- The count of polynomials with a large index, for degrees four and five. -/

@@ -35,5 +35,5 @@ Given any smooth knot $K \subset S^3$ that is topologically slice in $B^4$ yet n
 - R. E. Gompf and A. I. Stipsicz, *4-Manifolds and Kirby Calculus*, Amer. Math. Soc. (1999), Chapter 9, Section 9.4, [doi:10.1090/gsm/020](https://doi.org/10.1090/gsm/020).
 - M. H. Freedman, *The topology of four-dimensional manifolds*, J. Differential Geom. 17 (1982), no. 3, 357-453, [doi:10.4310/jdg/1214437136](https://doi.org/10.4310/jdg/1214437136).
 - L. Rudolph, *Quasipositivity as an obstruction to sliceness*, Bull. Amer. Math. Soc. (N.S.) 29 (1993), no. 1, 51-59, [doi:10.1090/S0273-0979-1993-00397-5](https://doi.org/10.1090/S0273-0979-1993-00397-5).
-- A. Shumakovitch, *Rasmussen invariant, slice-Bennequin inequality, and sliceness of knots*, J. Knot Theory Ramifications 16 (2007), no. 10, 1403-1412, [doi:10.1142/S0218216507005889](https://doi.org/10.1142/S0218216507005889).
+- A. Shumakovitch, *Rasmussen invariant, slice-Bennequin inequality, and sliceness of knots*, J. Knot Theory Ramifications 16 (2007), no. 10, 1403-1412, [doi:10.1142/S0218216507005889](https://doi.org/10.1142/S0218216507005889), Proposition 1.G, equation (1.7) (arXiv:math/0411643v2, p. 3).
 - P. Turner, *Five lectures on Khovanov homology*, J. Knot Theory Ramifications 26 (2017), no. 3, 1741009, Lecture Four, Section 3, [doi:10.1142/S0218216517410097](https://doi.org/10.1142/S0218216517410097).

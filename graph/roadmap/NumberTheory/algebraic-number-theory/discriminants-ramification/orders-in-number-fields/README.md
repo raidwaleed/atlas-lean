@@ -1,5 +1,8 @@
 # Orders in number fields
 
+Mathematics Subject Classification (MSC2020): 11R65.
+
+- [Invertible ideals and class groups of non-maximal orders: core results](invertible-ideals-and-class-groups-core-results.md)
 - [Orders lie in the ring of integers](le-integral-closure.md)
 - [The fraction field of an order](is-fraction-ring.md)
 - [Elements of a number field are quotients of elements of an order](exists-div-eq.md)
@@ -57,3 +60,7 @@
 - [Class Group Residue Hom apply](class-group-residue-hom-apply.md)
 - [The class group of the order of conductor `n`](class-group-order-of-conductor-exact.md)
 - [The class group of the order of conductor `n`, when `𝒪_Kˣ = {±1}`](class-group-order-of-conductor-exact-of.md)
+- [Invertible ideals and class groups of non-maximal orders: core results](invertible-ideals-and-class-groups-core-results.md)
+- [Finiteness of the class semigroup of an order in a number field](finiteness-of-the-class-semigroup.md)
+- [Gorenstein orders in number fields and ideals with a given multiplier ring](gorenstein-orders-and-multiplier-rings.md)
+- [The trace dual and the Gorenstein property of a quadratic order](gorenstein-property-of-quadratic-orders.md)

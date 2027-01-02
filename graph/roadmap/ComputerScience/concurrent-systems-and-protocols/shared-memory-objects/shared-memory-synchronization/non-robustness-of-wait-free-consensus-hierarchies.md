@@ -4,9 +4,9 @@ The deterministic case asks for matching bounds on the number of `weak-sticky` o
 
 ## Expansion
 
-- Define the remaining hierarchies $h_1$, $h_1^r$ and $h_m$ and the implementation-based robustness condition for finite collections of types.
+- Give the implementation-based robustness condition for finite collections of types. The hierarchies $h_1$, $h_1^r$ and $h_m$ have a page.
 - Specify `weak-sticky` and check both directions of the proposed $n-1$ instance bound for $n$-process consensus with registers.
-- Establish the resulting separation for the single-instance hierarchy with registers and its resource-bounded variants.
+- Compare this with the pages on the single-instance hierarchies, which show by other deterministic types that $h_1$ and $h_1^r$ are not robust, and treat $h_m$.
 - Give a `booster` specification whose transitions stay in the legal state space.
 - Check the consensus-number upper bound for `booster` from arbitrary legal initial states.
 - Verify the joint consensus protocol from fresh `negation` and `booster` objects and registers before concluding non-robustness for $h_m^r$.
@@ -17,12 +17,14 @@ The deterministic case asks for matching bounds on the number of `weak-sticky` o
 - [Wait-free binary consensus with nondeterministic objects](wait-free-binary-consensus.md)
 - [Robustness of wait-free hierarchies with registers](robustness-of-wait-free-hierarchies.md)
 - [Consensus number](../consensus-number.md)
+- [Consensus levels with one instance or without registers](consensus-levels-by-resources.md)
 - [Separation in the wait-free hierarchy](../separation-in-the-wait-free-hierarchy.md)
 - [Progress conditions for concurrent implementations](../progress-conditions-for-concurrent.md)
 - [The negation object type](negation-object.md)
 
 ## Proof depends on
 
+- [The hierarchies by a single instance are not robust](single-instance-hierarchies-are-not-robust.md)
 - [Valency arguments for consensus](../valency-arguments-for-consensus.md)
 - [Equality negation](equality-negation.md)
 - [Registers cannot solve two-process equality negation](registers-cannot-solve-equality-negation.md)

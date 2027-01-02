@@ -44,6 +44,10 @@ $$
 State the sharp lower bound for the transverse magnetic Hamiltonian, its
 ground states and the dispersion relation for longitudinal wave number $k$.
 
+Find the spectrum of the magnetic Landau Hamiltonian
+$\frac{1}{2m^*}(-i\hbar\nabla-q^*\mathbf A_0)^2$ via harmonic-oscillator ladder
+operators to prove $B_{c2}=\sqrt{2}\,\kappa_{\mathrm{GL}}\,B_c$.
+
 ## Sources
 
 - A. A. Abrikosov, "On the magnetic properties of superconductors of the second group", *Soviet Physics JETP* 5, 1174–1182 (1957).

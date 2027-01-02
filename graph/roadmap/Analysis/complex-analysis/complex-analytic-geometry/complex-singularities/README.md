@@ -10,7 +10,7 @@ Mathematics Subject Classification (MSC2020): class 32S.
 - [Global theory of singular complex varieties](singular-complex-varieties/README.md)
 - [Complements of complex hyperplane arrangements](hyperplane-arrangements/README.md)
 - [Isolated singularities of complex surfaces and hypersurfaces](surface-and-hypersurface-singularities/README.md)
-- [Milnor fibres, vanishing cycles and versal deformations](deformations-of-singularities/README.md)
+- [Versal unfoldings, discriminants and monodromy of isolated singularities](deformations-of-singularities/README.md)
 - [Monodromy, Bernstein polynomials and Gauss–Manin systems](monodromy-and-gauss-manin-systems/README.md)
 - [Topology of singularities and Lefschetz theorems](topology-of-singular-varieties/README.md)
 - [Milnor fibration and links of singularities](milnor-fibration/README.md)

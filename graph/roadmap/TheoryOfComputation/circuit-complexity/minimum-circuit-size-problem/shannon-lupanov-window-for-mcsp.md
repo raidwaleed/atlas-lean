@@ -8,7 +8,7 @@ Upper bound: Lupanov's representation splits the variables, precomputes all func
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](minimum-circuit-size-problems.md)
 
 ## Proof depends on
 

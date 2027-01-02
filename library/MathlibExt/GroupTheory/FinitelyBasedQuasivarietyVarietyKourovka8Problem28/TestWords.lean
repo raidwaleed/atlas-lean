@@ -82,6 +82,7 @@ private theorem coordinate (f : Test) (k : Motion) {δ : Lamp} (hδ : fold 3 δ 
     · simp
     · rw [basis]
       simp [labels, Finsupp.single_apply, CharTwo.add_self_eq_zero, ite_mul]
+      simp [eq_comm]
 
 section Words
 

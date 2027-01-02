@@ -136,7 +136,9 @@ private theorem litCheck_iff {C : List S3Gate} {n : ℕ} {w : List Bool} (hC : O
       List.getD_eq_getElem?_getD, List.getElem?_take]
     by_cases hk : k < n <;> simp [hk]
   have hp : (succLiteral C n i j).2 = vs.getD (C.length - 1) false := by
-    rw [succLiteral, s3CircuitOutputs, ← hvs, hout,
+    rw [succLiteral, s3CircuitOutputs, ← hvs]
+    dsimp only
+    rw [hout,
       show C.length - (n + 1) + n = C.length - 1 by omega]
   have hlt := succLiteral_lt C n i j
   have hbig {q k : ℕ} (hq : q < w.length) (hk : w.length ≤ k) : q.testBit k = false :=

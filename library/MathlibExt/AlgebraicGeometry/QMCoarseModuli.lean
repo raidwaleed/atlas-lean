@@ -732,21 +732,23 @@ theorem isFineModuli_iff {a b : ℚ} (Λ : Subring ℍ[ℚ, a, b]) (N m : ℕ)
   ⟨fun h => ⟨h.ptF_iso, h.ptF_pullback, h.ptF_surjective, h.ptF_injective⟩,
     fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2⟩⟩
 
-/-- Compatibility of an action `ρ` of a group `G` on `M` over the base with
-a point assignment `ptF` on full-level objects, through labels
+/-- Compatibility of a multiplicative action `ρ : G →* Aut M` of `G` on `M`
+over the base with a point assignment `ptF` on full-level objects, through labels
 `χ : G → Λ`: twisting an object by the label of `g` moves its point by
 `ρ g`; modulo `mΛ` the label of `1` is `1` and labels multiply, elements
 of `G` with the same label modulo `mΛ` are equal, and every residue class
 modulo `mΛ` with a two-sided inverse modulo `mΛ`, that is every unit of
 `Λ` modulo `mΛ`, is the class of a label. `M` need not be a fine moduli
-scheme for `ptF`; that is the separate predicate `IsFineModuli`. -/
+scheme for `ptF`; that is the separate predicate `IsFineModuli`. Only the
+multiplication and unit of `G` are used (`MulOneClass G`); an action of a group
+`G` is the special case. -/
 structure IsLevelTwistAction (Λ : Subring ℍ[ℚ, a, b]) (N m : ℕ)
     {B : Type} [CommRing B] (M : Scheme.{0})
     (πM : M ⟶ Spec (CommRingCat.of B))
     (ptF : ∀ (S : Type) [CommRing S]
       (s : Spec (CommRingCat.of S) ⟶ Spec (CommRingCat.of B)),
       FakeEllipticCurve.WithFullLevel Λ N m S → SchemeHomOver s πM)
-    (G : Type) [Group G] (ρ : G →* Aut M) (χ : G → ↥Λ) : Prop where
+    (G : Type) [MulOneClass G] (ρ : G →* Aut M) (χ : G → ↥Λ) : Prop where
   /-- The action is over the base. -/
   over_base : ∀ g : G, (ρ g).asIso.hom ≫ πM = πM
   /-- If `v` is the twist of `u` by the label of `g`, the point of `v` is
@@ -783,7 +785,7 @@ theorem isLevelTwistAction_iff {a b : ℚ}
     (ptF : ∀ (S : Type) [CommRing S]
       (s : Spec (CommRingCat.of S) ⟶ Spec (CommRingCat.of B)),
       FakeEllipticCurve.WithFullLevel Λ N m S → SchemeHomOver s πM)
-    (G : Type) [Group G] (ρ : G →* Aut M) (χ : G → ↥Λ) :
+    (G : Type) [MulOneClass G] (ρ : G →* Aut M) (χ : G → ↥Λ) :
     IsLevelTwistAction Λ N m M πM ptF G ρ χ ↔
       (∀ g : G, (ρ g).asIso.hom ≫ πM = πM) ∧
       (∀ (g : G) (S : Type) [CommRing S]

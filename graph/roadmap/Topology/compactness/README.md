@@ -2,6 +2,9 @@
 
 Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompact spaces, compactly generated spaces, proper maps, and the one-point and Stone–Čech compactifications; compactness in metric and uniform spaces is under those fields.
 
+Mathematics Subject Classification (MSC2020): 54D30.
+
+- [Compactness: core results](compactness-core-results.md)
 - [Compact subsets](compact-subsets/README.md)
 - [Maps from a compact space to a Hausdorff space](maps-from-compact-to-hausdorff/README.md)
 - [Extreme value theorem](extreme-value-theorem/README.md)
@@ -26,4 +29,5 @@ Compact, locally compact, σ-compact, Lindelöf, countably compact and paracompa
 - [Partitions of unity on a subset](partitions-of-unity-on-a-subset/README.md)
 - [Shrinking a point-finite open cover](shrinking-a-point-finite-open-cover/README.md)
 - [Sigma-compact subsets](sigma-compact-subsets/README.md)
+- [Compactifications and related properties](compactifications-and-related-properties/README.md)
 - [The compactly generated topology](the-compactly-generated-topology/README.md)

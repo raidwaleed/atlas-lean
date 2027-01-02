@@ -4,6 +4,9 @@ Signatures of paths and controlled differential equations: iterated integrals of
 
 - [Signature of a path](signature-of-a-path/README.md)
 - [Tree-like paths and uniqueness of the signature](tree-like-paths-and-uniqueness-of-the-signature/README.md)
+- [Transport, diffusion and conservation laws driven by rough paths](partial-differential-equations-driven-by-rough/README.md)
+- [Algebra and computation of rough paths and signatures](algebra-of-rough-paths/README.md)
+- [Uses of rough path theory](uses-of-rough-path-theory/README.md)
 - [Rough paths and the extension theorem](rough-paths-and-the-extension-theorem/README.md)
 
 ## Related topics

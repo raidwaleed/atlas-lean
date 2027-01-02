@@ -61,7 +61,7 @@ trace alone determines the domain, even when the trace is not constant.
 - [Square roots characterize simple connectedness of plane domains](square-roots-and-extremal-disc-maps/square-roots-characterize-simple-connectedness.md)
 - [Identity theorem for analytic functions](../../cauchy-theory/identity-theorem-for-analytic-functions.md), for agreement on the segment
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md), for the real parameter along the segment
-- [Open mapping theorem for Riemann surfaces](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-open-mapping-one-dim.md), for the image of a neighborhood of $x_0$
+- [Open mapping theorem for one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/is-open-map-of-finrank-eq-one.md), for the image of a neighborhood of $x_0$
 - [Identity theorem for holomorphic maps](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md), for agreement of the inverse maps near zero
 - [A Möbius map from the unit disk onto the upper half-plane](../bij-on-cayley-ball-upper-half-plane.md)
 - [The scaled exponential maps a horizontal strip bijectively onto the right half-plane](exponential-of-a-horizontal-strip-onto-the-right-half-plane.md)

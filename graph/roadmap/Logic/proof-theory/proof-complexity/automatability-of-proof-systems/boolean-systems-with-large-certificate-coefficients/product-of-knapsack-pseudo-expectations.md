@@ -9,6 +9,7 @@ There is an absolute constant $c>0$ with the following property. Let $n\ge1$ and
 ## Depends on
 
 - [Boolean block system for repeated squaring](boolean-block-repeated-squaring-system.md)
+- [Objective of the Boolean block system](boolean-block-system-objective.md)
 - [Degree-$d$ pseudo-expectation](../../lasserre-hierarchy/pseudo-expectation.md)
 
 ## Proof depends on

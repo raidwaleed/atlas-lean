@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/systems-biology/parameter-estimation-for-dynamic-models/piecewise-approximate-bayesian-computation/gaussian-posterior-estimate-of-piecewise-abc.md"}], "id": "af_9b2faff8158d4996dc51420a", "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.Bayesian.PiecewiseABC.pwABCPosterior_gaussian"}}]}

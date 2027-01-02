@@ -264,7 +264,7 @@ theorem heavy_row_probability {m n : ℕ} (hn : 0 < n) (hm : m ≤ n) {c : ℝ}
   have hn' : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hl : 0 < log 2 := log_pos one_lt_two
   have hw (b : Fin n → Bool) (hb : b ∈ U) : exp (k * log 2) ≤ (2 : ℝ) ^ hits b univ := by
-    have hex := exp_nat_mul (log 2) (hits b univ)
+    have hex := exp_nat_mul (hits b univ) (log 2)
     rw [exp_log (by norm_num : (0 : ℝ) < 2)] at hex
     rw [← hex]; exact exp_le_exp.mpr (mul_le_mul_of_nonneg_right (mem_filter.mp hb).2 hl.le)
   have htail : ν.real U ≤ 1 / (n : ℝ) ^ 3 := by
@@ -282,7 +282,7 @@ theorem heavy_row_probability {m n : ℕ} (hn : 0 < n) (hm : m ≤ n) {c : ℝ}
     have hk : k * log 2 = (c + 3) * log n := div_mul_cancel₀ _ hl.ne'
     have hx : (n : ℝ) * p = c * log n := by rw [hp]; field_simp
     rw [← le_div_iff₀ (exp_pos _), ← exp_sub, hk, hx] at hmg
-    have hex := exp_nat_mul (log (n : ℝ)) 3
+    have hex := exp_nat_mul 3 (log (n : ℝ))
     rw [exp_log hn'] at hex
     convert hmg using 1
     rw [show c * log n - (c + 3) * log n = -(3 * log n) by ring, exp_neg]

@@ -210,7 +210,7 @@ private theorem classNumber_le_minkowskiBound_sq :
       (Ideal.absNorm (I : Ideal (𝓞 K)) : ℝ) ≤ M := by
     intro C
     obtain ⟨I, hI, hIn⟩ := exists_ideal_in_class_of_norm_le C
-    exact ⟨I, hI, by simpa [hM] using hIn⟩
+    exact ⟨I, hI, hIn.trans_eq (by rw [minkowskiNormBound])⟩
   choose I hI hIn using hex
   set S := Finset.univ.image fun C : ClassGroup (𝓞 K) => (I C : Ideal (𝓞 K)) with hS
   have hinj : Function.Injective fun C : ClassGroup (𝓞 K) => (I C : Ideal (𝓞 K)) := by

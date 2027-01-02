@@ -29,7 +29,7 @@ on every open, and adjunction recovers the maps.
 open CategoryTheory Opposite AlgebraicGeometry AlgebraicGeometry.Scheme.Modules
 open MathlibExt.AlgebraicGeometry CoherentCurveLinearSeries ModuleTensorPullbackSections
 open AlgebraicGeometry.Scheme.Modules.PullSections (pullbackComp_inv_app_localPullback
-  localPullback_smul pullbackStructureModuleIso_hom_localPullback)
+  pullbackStructureModuleIso_hom_localPullback)
 
 universe u
 
@@ -44,38 +44,48 @@ section Sections
 variable {X Y : Scheme.{u}} (f : Y ⟶ X) {N : X.Modules} (O : X.Opens)
 
 private lemma pull_open (N : X.Modules) : Function.Bijective (localPullback O.ι N O) := by
-  have h : (restrictAdjunction O.ι).unit.app N ≫ (pushforward O.ι).map
-      ((restrictFunctorIsoPullback O.ι).hom.app N) =
-      (pullbackPushforwardAdjunction O.ι).unit.app N :=
-    Adjunction.unit_leftAdjointUniq_hom_app _ _ _
+  have : IsIso (homOfLE (O.ι.image_preimage_le O)) :=
+    ⟨homOfLE (by simp), Subsingleton.elim _ _, Subsingleton.elim _ _⟩
   have : IsIso (((restrictAdjunction O.ι).unit.app N).app O) := by
     rw [restrictAdjunction_unit_app_app]
-    have e : O.ι ''ᵁ O.ι ⁻¹ᵁ O = O := by simp
-    have : IsIso (homOfLE (O.ι.image_preimage_le O)) := by
-      rw [show homOfLE (O.ι.image_preimage_le O) = eqToHom e by rfl]
-      infer_instance
-    infer_instance
+    exact N.presheaf.map_isIso _
   change Function.Bijective (((pullbackPushforwardAdjunction O.ι).unit.app N).app O)
-  rw [← h, Hom.comp_app]
+  rw [← Adjunction.unit_leftAdjointUniq_hom_app (restrictAdjunction O.ι), Hom.comp_app]
   exact ConcreteCategory.bijective_of_isIso _
 
-private lemma basis_of_one (e : N ≅ structureModule X) (x : Γ(N,O))
-    (h : e.hom.app O x = (1 : Γ(X,O))) : Function.Bijective (fun r : Γ(X,O) => r • x) := by
-  apply ((ConcreteCategory.bijective_of_isIso (e.hom.app O)).of_comp_iff' _).mp
-  have he : (e.hom.app O) ∘ (fun r : Γ(X,O) => r • x) = (fun r : Γ(X,O) => r) := by
-    funext r
-    rw [Function.comp_apply, Hom.app_smul, h]
-    exact mul_one r
-  rw [he]
-  exact Function.bijective_id
+/-- A map `φ` from the pullback of `N` along `f` to the structure module gives one from the pullback
+of `N` along `g ≫ f`, for a morphism `g` to the source of `f`. -/
+private def along (φ : (pullback f).obj N ⟶ structureModule Y) {Z : Scheme.{u}} (g : Z ⟶ Y) :
+    (pullback (g ≫ f)).obj N ⟶ structureModule Z :=
+  (pullbackComp g f).inv.app N ≫ (pullback g).map φ ≫ (pullbackStructureModuleIso g).hom
 
-private lemma pull_basis (e : N ≅ structureModule X) (x : Γ(N,O))
-    (h : e.hom.app O x = (1 : Γ(X,O))) :
-    Function.Bijective (fun r : Γ(Y,f ⁻¹ᵁ O) => r • localPullback f N O x) := by
-  apply basis_of_one _ ((pullback f).mapIso e ≪≫ pullbackStructureModuleIso f)
-  rw [Iso.trans_hom, Hom.comp_app, ConcreteCategory.comp_apply, Functor.mapIso_hom,
-    FractionDescent.pull_map, h]
-  exact (pullbackStructureModuleIso_hom_localPullback f O 1).trans (map_one (f.app O).hom)
+/-- Let `φ` be a map from the pullback of `N` along `f` to the structure module, and let `z` and `w`
+be sections over the preimages of `O` of the pullbacks of `N` along `g ≫ f` and `f`. If the
+composition isomorphism sends `z` to the pullback of `w` along `g`, then the map induced by `φ`
+along `g` sends `z` to the image under `g` of `φ w`. -/
+private lemma along_app (φ : (pullback f).obj N ⟶ structureModule Y) {Z : Scheme.{u}} (g : Z ⟶ Y)
+    {z : Γ((pullback (g ≫ f)).obj N,(g ≫ f) ⁻¹ᵁ O)} {w : Γ((pullback f).obj N,f ⁻¹ᵁ O)}
+    (h : ((pullbackComp g f).inv.app N).app _ z = localPullback g _ _ w) :
+    (along f φ g).app _ z = g.app _ (φ.app _ w) := by
+  change (pullbackStructureModuleIso g).hom.app _ (((pullback g).map φ).app _
+    (((pullbackComp g f).inv.app N).app _ z)) = _
+  rw [h]
+  exact (congrArg ((pullbackStructureModuleIso g).hom.app _) (FractionDescent.pull_map g φ w)).trans
+    (pullbackStructureModuleIso_hom_localPullback g (f ⁻¹ᵁ O) _)
+
+/-- Inducing a map `φ` from the pullback of `N` along `f` to the structure module along `g`, then
+along `h`, gives the map induced along `h ≫ g`. -/
+private lemma along_comp (φ : (pullback f).obj N ⟶ structureModule Y) {Z T : Scheme.{u}}
+    (g : Z ⟶ Y) (h : T ⟶ Z) : along f φ (h ≫ g) = along (g ≫ f) (along f φ g) h := by
+  apply ((pullbackPushforwardAdjunction _).homEquiv _ _).injective
+  apply Scheme.Modules.hom_ext
+  intro W
+  apply ConcreteCategory.hom_ext
+  intro y
+  have k {T : Scheme.{u}} (g : T ⟶ Y) :=
+    along_app f W φ g (pullbackComp_inv_app_localPullback g f N W y)
+  exact (k (h ≫ g)).trans ((congrArg (h.app _) (k g)).symm.trans (along_app (g ≫ f) W _ h
+    (pullbackComp_inv_app_localPullback h (g ≫ f) N W y)).symm)
 
 end Sections
 
@@ -149,72 +159,29 @@ private lemma match_open (t : Values S N O) (ht : Consistent t) (y : Γ(N,O))
   exact (pullbackComp_inv_app_localPullback i.left f.left N O y).symm.trans
     ((congrArg (((pullbackComp i.left f.left).inv.app N).app _) a).trans (ht f i hf))
 
-private abbrev scaled {Y Z : Scheme.{u}} (f : Z ⟶ Y) {M : Y.Modules} {D : Y.Opens}
-    (s : Γ(M,D)) (r : Γ(Z, f ⁻¹ᵁ D)) := r • localPullback f M D s
-
-private lemma lift_scaled {Y Z : Scheme.{u}} (f : Y ⟶ U.left) (g : Z ⟶ Y) (s : Γ(N,O))
-    (r : Γ(Y, f ⁻¹ᵁ O)) (z : Γ((pullback (g ≫ f)).obj N,(g ≫ f) ⁻¹ᵁ O))
-    (h : ((pullbackComp g f).inv.app N).app _ z = localPullback g _ _ (scaled f s r)) :
-    z = scaled (g ≫ f) s (g.app _ r) := by
-  apply (ConcreteCategory.bijective_of_isIso
-    (((pullbackComp g f).inv.app N).app ((g ≫ f) ⁻¹ᵁ O))).injective
-  rw [h, scaled, scaled, localPullback_smul, Hom.app_smul,
-    pullbackComp_inv_app_localPullback]
-
-private lemma frame (e : (pullback O.ι).obj N ≅ structureModule O) :
-    ∃ s : Γ(N,O), Function.Bijective (scaled O.ι s) ∧
-      ∀ ⦃V : X.Etale⦄ (f : V ⟶ sub (V := U) O),
-        Function.Bijective (scaled (f ≫ incl O).left s) := by
-  obtain ⟨m, hm⟩ := (ConcreteCategory.bijective_of_isIso (e.hom.app (O.ι ⁻¹ᵁ O))).surjective
-    (1 : Γ(O,O.ι ⁻¹ᵁ O))
-  obtain ⟨s, rfl⟩ := (pull_open O N).surjective m
-  refine ⟨s, basis_of_one _ e _ hm, fun V f => ?_⟩
-  change Function.Bijective (scaled (f.left ≫ O.ι) s)
-  let j := (pullbackComp f.left O.ι).inv.app N
-  apply ((ConcreteCategory.bijective_of_isIso (j.app ((f.left ≫ O.ι) ⁻¹ᵁ O))).of_comp_iff' _).mp
-  have h : (j.app ((f.left ≫ O.ι) ⁻¹ᵁ O)) ∘ scaled (f.left ≫ O.ι) s =
-      scaled f.left (localPullback O.ι N O s) := by
-    funext r
-    rw [Function.comp_apply, scaled, Hom.app_smul, pullbackComp_inv_app_localPullback]
-  rw [h]
-  exact pull_basis f.left _ e _ hm
-
 private lemma descend_trivial (hS : S ∈ X.smallEtaleTopology U) (t : Values S N O)
     (ht : Consistent t) (e : (pullback O.ι).obj N ≅ structureModule O) :
     ∃! y, Matches t y := by
-  obtain ⟨s, hs, hs'⟩ := frame (U := U) e
   let i := incl (V := U) O
-  let P := O.ι ⁻¹ᵁ O
-  let R := S.pullback i
-  have hR := X.smallEtaleTopology.pullback_stable i hS
-  have coeff : ∀ ⦃V : X.Etale⦄ (f : V ⟶ sub (V := U) O) (hf : R f),
-      ∃ r : Γ(V.left, (f ≫ i).left ⁻¹ᵁ O), scaled (f ≫ i).left s r = t (f ≫ i) hf :=
-    fun _ f hf => (hs' f).surjective _
-  choose r hr using coeff
-  have compat : ∀ ⦃V W : X.Etale⦄ (f : V ⟶ sub (V := U) O) (g : W ⟶ V) (hf : R f),
-      r (g ≫ f) (R.downward_closed hf g) = g.left.app _ (r f hf) := by
-    intro V W f g hf
-    apply (hs' (g ≫ f)).injective
-    rw [hr]
-    have key := ht (f ≫ i) g hf
-    rw [← hr f hf] at key
-    have eq := lift_scaled (U := U) (f ≫ i).left g.left s (r f hf) _ key
-    exact eq
-  obtain ⟨a, ha, ua⟩ := glue_scalars hR P O.ι_preimage_self r compat
-  have iff (y : Γ(N,O)) (b : Γ(O,P)) (hb : b • localPullback O.ι N O s = localPullback O.ι N O y)
-      {V : X.Etale} (f : V ⟶ sub (V := U) O) (hf : R f) :
-      localPullback (f ≫ i).left N O y = t (f ≫ i) hf ↔ f.left.app P b = r f hf := by
-    rw [← hr f hf, ← (hs' f).injective.eq_iff]
-    have h := lift_scaled (U := U) O.ι f.left s b (localPullback (f.left ≫ O.ι) N O y)
-      (by rw [pullbackComp_inv_app_localPullback, ← hb])
-    exact (congrArg (fun z => z = scaled (f ≫ i).left s (r f hf)) h).to_iff
-  obtain ⟨y, hy⟩ := (pull_open O N).surjective (a • localPullback O.ι N O s)
-  refine ⟨y, match_open t ht y (fun _ f hf => (iff y a hy.symm f hf).mpr (ha f hf)), ?_⟩
-  intro z hz
-  obtain ⟨b, hb⟩ := hs.surjective (localPullback O.ι N O z)
-  have ba := ua b (fun _ f hf => (iff z b hb f hf).mp (hz _ hf))
-  apply (pull_open O N).injective
-  exact hb.symm.trans ((congrArg (fun c => c • localPullback O.ι N O s) ba).trans hy.symm)
+  have bij := (ConcreteCategory.bijective_of_isIso (e.hom.app (O.ι ⁻¹ᵁ O))).comp (pull_open O N)
+  obtain ⟨a, ha, ua⟩ := glue_scalars (X.smallEtaleTopology.pullback_stable i hS) (O.ι ⁻¹ᵁ O)
+    O.ι_preimage_self (fun _ f hf => (along O.ι e.hom f.left).app _ (t (f ≫ i) hf))
+    (fun V W f g hf => by
+      refine Eq.trans ?_ (along_app (f ≫ i).left O _ g.left (ht (f ≫ i) g hf))
+      exact congrArg (fun k => Hom.app k ((g ≫ f ≫ i).left ⁻¹ᵁ O)
+        (t (g ≫ f ≫ i) (S.downward_closed hf g))) (along_comp O.ι e.hom f.left g.left))
+  have iff (y : Γ(N,O)) {V : X.Etale} (f : V ⟶ sub (V := U) O) (hf : S (f ≫ i)) :
+      f.left.app _ (e.hom.app _ (localPullback O.ι N O y)) =
+          (along O.ι e.hom f.left).app _ (t (f ≫ i) hf) ↔
+        localPullback (f ≫ i).left N O y = t (f ≫ i) hf := by
+    have : IsIso (along O.ι e.hom f.left) := by unfold along; infer_instance
+    refine Iff.trans ?_
+      (ConcreteCategory.bijective_of_isIso ((along O.ι e.hom f.left).app _)).injective.eq_iff
+    exact (congrArg (· = _) (along_app O.ι O e.hom f.left
+      (pullbackComp_inv_app_localPullback f.left O.ι N O y))).symm.to_iff
+  obtain ⟨y, rfl⟩ := bij.surjective a
+  exact ⟨y, match_open t ht y fun _ f hf => (iff y f hf).mp (ha f hf), fun z hz =>
+    bij.injective (ua _ fun _ f hf => (iff z f hf).mpr (hz _ hf))⟩
 
 variable {L : U.left.Modules}
 
@@ -232,16 +199,11 @@ private abbrev mate (a : Family S L N) {V : X.Etale} (f : V ⟶ U) (hf : S f) :=
 private def values (a : Family S L N) (x : Γ(L,O)) : Values S N O :=
   fun _ f hf => (mate a f hf).app O x
 
-set_option maxHeartbeats 800000 in
--- Comparing the two adjunction units unfolds the composite inverse image on opens.
 private lemma consistent_values {a : Family S L N} (ha : Compatible a) (x : Γ(L,O)) :
     Consistent (values a x) := by
   intro V W f g hf
-  have e := congrArg (fun k => Hom.app k ((g ≫ f).left ⁻¹ᵁ O)
-    (localPullback (g.left ≫ f.left) L O x)) (ha f g hf)
-  dsimp only at e
-  rw [Hom.comp_app, Hom.comp_app, ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at e
-  refine e.trans ?_
+  refine (congrArg (fun k => Hom.app k ((g ≫ f).left ⁻¹ᵁ O)
+    (localPullback (g.left ≫ f.left) L O x)) (ha f g hf)).trans ?_
   exact (congrArg (((pullback g.left).map (a f hf)).app (g.left ⁻¹ᵁ (f.left ⁻¹ᵁ O)))
     (pullbackComp_inv_app_localPullback g.left f.left L O x)).trans
       (FractionDescent.pull_map g.left (a f hf) (localPullback f.left L O x))
@@ -293,20 +255,11 @@ private lemma descend_value (hS : S ∈ X.smallEtaleTopology U) (hN : IsLineBund
   apply (abSheaf ((pushforward f.left).obj ((pullback f.left).obj N))).eq_of_locally_eq'
     D O j hD
   intro p
-  have p₁ := PresheafOfModules.naturality_apply
-    ((pullbackPushforwardAdjunction f.left).unit.app N).val (j p).op z
-  have p₂ := PresheafOfModules.naturality_apply (mate a f hf).val (j p).op x
-  have hz' : N.presheaf.map (j p).op z = y p := hz p
-  exact p₁.symm.trans ((congrArg (localPullback f.left N (D p)) hz').trans
-    ((hy p f hf).trans p₂))
-
-private lemma matches_of_map {a : Family S L N} (b : L ⟶ N)
-    (hb : ∀ ⦃V : X.Etale⦄ (f : V ⟶ U) (hf : S f), (pullback f.left).map b = a f hf)
-    (x : Γ(L,O)) : Matches (values a x) (b.app O x) := by
-  intro V f hf
-  unfold values mate
-  rw [← hb f hf]
-  exact (FractionDescent.pull_map f.left b x).symm
+  have h := hy p f hf
+  rw [← show N.presheaf.map (j p).op z = y p from hz p] at h
+  exact ((PresheafOfModules.naturality_apply
+    ((pullbackPushforwardAdjunction f.left).unit.app N).val (j p).op z).symm.trans h).trans
+      (PresheafOfModules.naturality_apply (mate a f hf).val (j p).op x)
 
 /-- Maps of module sheaves into a line bundle descend uniquely along a covering sieve
 of the small étale site, provided each refinement pulls back the given map. -/
@@ -351,7 +304,10 @@ public theorem existsUnique_hom (hS : S ∈ X.smallEtaleTopology U) (hN : IsLine
     intro D
     apply ConcreteCategory.hom_ext
     intro x
-    exact unique_value hS hN ha (matches_of_map b' hb' x) (hv D x)
+    refine unique_value hS hN ha (fun V f hf => ?_) (hv D x)
+    unfold values mate
+    rw [← hb' f hf]
+    exact (FractionDescent.pull_map f.left b' x).symm
 
 /-- The pullbacks along a small étale covering sieve detect equality of maps into a line. -/
 public theorem hom_ext (hS : S ∈ X.smallEtaleTopology U) (hN : IsLineBundle N) {a b : L ⟶ N}
@@ -380,13 +336,8 @@ public theorem exists_iso (hS : S ∈ X.smallEtaleTopology U) (hL : IsLineBundle
       CategoryTheory.Functor.map_id]
     exact (Category.comp_id _).symm
   obtain ⟨c, hc, -⟩ := existsUnique_hom (L := N) hS hL (fun _ f hf => (a f hf).inv) hi
-  refine ⟨⟨b, c, ?_, ?_⟩, hb⟩
-  · apply hom_ext hS hL
-    intro V f hf
-    rw [Functor.map_comp, hb f hf, hc f hf, Iso.hom_inv_id, CategoryTheory.Functor.map_id]
-  · apply hom_ext hS hN
-    intro V f hf
-    rw [Functor.map_comp, hb f hf, hc f hf, Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+  refine ⟨⟨b, c, hom_ext hS hL fun V f hf => ?_, hom_ext hS hN fun V f hf => ?_⟩, hb⟩ <;>
+    simp [hb f hf, hc f hf]
 
 end Descent
 

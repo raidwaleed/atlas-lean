@@ -401,7 +401,8 @@ private noncomputable def weight {R : Type*} [CommRing R] (x q : R)
   ∑ σ : {σ : Perm (Fin n) // Allowed s A U n σ},
     x ^ excedanceCount n σ.val * q ^ cycleQuotientCount σ.val
 
-/-- The weight of an eligible circular permutation, leaving its cycle weight separate. -/
+/-- The total excedance weight of the circular permutations of `j + 1` labels, if `j + 1` is an
+allowed length in `V` (and `0` otherwise), leaving their cycle weight separate. -/
 private noncomputable def circleWeight {R : Type*} [CommRing R] (x : R)
     (V : Finset ℕ) (j : ℕ) : R :=
   ∑ p : {p : Perm (Fin (j + 1)) // (∀ i k, p.SameCycle i k) ∧ j + 1 ∈ V},

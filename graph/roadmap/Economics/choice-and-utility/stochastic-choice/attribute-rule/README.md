@@ -4,13 +4,15 @@ An attribute rule describes random choice through attributes: each attribute has
 
 ## Idea
 
-Independence fails when options share attributes, as when several buses of different colors compete with a train. Restricting independence to non-overlapping sets, and requiring that duplicates act as a single option, leaves the attribute rules, which contain the Luce rules.
+Independence can fail when options share attributes, as when several buses of different colors compete with a train. Under strong richness, restricting independence to non-overlapping sets, and requiring that duplicates act as a single option, characterizes the complete attribute rules. Every Luce rule is an attribute rule.
 
 ## Statements
 
 - [Under strong richness, the complete attribute rules are characterized](attribute-rule-characterization.md)
-- [Attribute rules, duplicates and strong richness](attribute-rules.md)
-- [Attribute values and intensities are unique up to scale](attribute-systems-are-unique-up-to-scale.md)
+- [Attribute rules](attribute-rules.md)
+- [Complete attribute rules](complete-attribute-rules.md)
+- [Duplicates, weak independence and strong richness](duplicates-weak-independence-and-strong-richness.md)
+- [Uniqueness of attribute values and intensities](attribute-systems-are-unique-up-to-scale.md)
 - [Every Luce rule is an attribute rule](luce-rules-are-attribute-rules.md)
 
 ## Sources

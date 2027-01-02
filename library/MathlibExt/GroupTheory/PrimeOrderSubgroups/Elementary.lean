@@ -51,9 +51,6 @@ private def comm (z : G) : Subgroup G where
     rw [← h]
     group
 
-private theorem mem_comm {z g : G} :
-    g ∈ comm z ↔ ∃ n m : ℤ, n ≠ 0 ∧ m ≠ 0 ∧ g * z ^ n * g⁻¹ = z ^ m := Iff.rfl
-
 private theorem mem_comm_pos {z g : G} (h : g ∈ comm z) :
     ∃ n m : ℤ, 0 < n ∧ m ≠ 0 ∧ g * z ^ n * g⁻¹ = z ^ m := by
   obtain ⟨n, m, hn, hm, h⟩ := h

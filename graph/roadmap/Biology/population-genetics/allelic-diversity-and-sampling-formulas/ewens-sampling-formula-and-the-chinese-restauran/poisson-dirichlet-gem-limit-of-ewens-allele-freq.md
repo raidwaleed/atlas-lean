@@ -1,7 +1,7 @@
 # Expected counting measure of GEM and Poisson–Dirichlet masses
 
 Let $\theta>0$ and let $P=(P_k)$ have GEM$(\theta)$ law, the
-[order-of-appearance limit of a nested Ewens sample](ranked-ewens-frequencies-converge-to-pd-theta.md).
+[order-of-appearance limit of a nested Ewens sample](residual-restaurants-and-independent-breaks-in-the-nested-seating-process.md).
 The same claims hold for its ranked PD$(\theta)$ sequence, since they
 are unchanged by reordering. For every nonnegative measurable
 $f:(0,1]\to[0,\infty]$,
@@ -21,11 +21,12 @@ the displayed intensity measure.
 - [The GEM law](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/gem-measure.md)
 - [The k-th largest value of a sequence](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/rank-desc.md)
 - [Poisson–Dirichlet law](../../../../Probability/bayesian-statistics/the-gem-and-poisson-dirichlet-laws-on-sequences/pd-measure.md)
-- [GEM/PD limits and canonical definitions](ranked-ewens-frequencies-converge-to-pd-theta.md)
+- [Nested Ewens frequencies and their order-of-appearance limit](residual-restaurants-and-independent-breaks-in-the-nested-seating-process.md)
 - [Lower Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 
 ## Proof depends on
 
+- [Almost sure convergence in ℓ¹ in appearance order and after ranking](mass-preservation-and-ranking-give-almost-sure-ewens-convergence-in-l1.md)
 - [Chinese restaurant process](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp.md)
 - [First-gene Beta frequency law](size-biased-allele-frequency-in-an-ewens-sample.md)
 - [Exchangeability of the CRP](../../../../Probability/bayesian-statistics/blackwell-macqueen-urn/crp-map-comap-perm.md)

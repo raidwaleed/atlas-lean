@@ -93,25 +93,17 @@ noncomputable def current (beta u Vds : ℝ) : ℝ :=
   else if Vds ≤ u then triodeCurrent beta u Vds
   else saturationCurrent beta u
 
-/-- Nonnegativity of current, as a helper before its pinned use. -/
-private lemma current_nonneg_aux (beta u Vds : ℝ) (hbeta : 0 < beta)
+/-- For beta > 0, the drain current is nonnegative on the forward
+domain Vds >= 0 (for every u). -/
+lemma current_nonneg (beta u Vds : ℝ) (hbeta : 0 < beta)
     (hV : 0 ≤ Vds) :
     0 ≤ current beta u Vds := by
-  unfold current
-  by_cases hu0 : u ≤ 0
-  · simp [hu0]
-  · simp only [hu0, ite_false]
-    by_cases hVu : Vds ≤ u
-    · simp only [hVu, ite_true]
-      unfold triodeCurrent
-      have h1 : 0 ≤ Vds * (u - Vds) := mul_nonneg hV (sub_nonneg.mpr hVu)
-      have h2 : 0 ≤ Vds ^ 2 / 2 := by positivity
-      have heq : u * Vds - Vds ^ 2 / 2 = Vds * (u - Vds) + Vds ^ 2 / 2 := by ring
-      have h3 : 0 ≤ u * Vds - Vds ^ 2 / 2 := by linarith
-      exact mul_nonneg hbeta.le h3
-    · simp only [hVu, ite_false]
-      unfold saturationCurrent
-      positivity
+  unfold current triodeCurrent saturationCurrent
+  split_ifs with _ hVu
+  · exact le_rfl
+  · refine mul_nonneg hbeta.le ?_
+    nlinarith only [mul_nonneg hV (sub_nonneg.mpr hVu)]
+  · positivity
 
 /-- Cutoff region: u <= 0 gives current 0, with priority over all
 other branches. -/
@@ -166,30 +158,16 @@ triode branch tends to -beta*Vds^2/2 instead. -/
 lemma continuousAt_u_zero (beta Vds : ℝ) (hbeta : 0 < beta)
     (hV : 0 ≤ Vds) :
     ContinuousAt (fun u : ℝ => current beta u Vds) 0 := by
-  have hval : current beta 0 Vds = 0 := current_of_nonpos beta 0 Vds le_rfl
-  have hcont : ContinuousAt (fun u : ℝ => beta * u ^ 2 / 2) 0 := by fun_prop
+  have hcont : Continuous (fun u : ℝ => beta * u ^ 2 / 2) := by fun_prop
   have htend : Filter.Tendsto (fun u : ℝ => beta * u ^ 2 / 2) (nhds 0) (nhds 0) := by
-    simpa using hcont.tendsto
-  have hsqueeze : Filter.Tendsto (fun u => current beta u Vds) (nhds 0) (nhds 0) := by
-    apply squeeze_zero (fun u => current_nonneg_aux beta u Vds hbeta hV) (fun u => ?_) htend
-    by_cases hu0 : u ≤ 0
-    · rw [current_of_nonpos beta u Vds hu0]
-      positivity
-    · have hu0' : 0 < u := not_le.mp hu0
-      by_cases hVu : Vds ≤ u
-      · rw [current_of_triode beta u Vds hu0' hVu]
-        unfold triodeCurrent
-        have hsq : 0 ≤ (u - Vds) ^ 2 := sq_nonneg _
-        have hbeta2 : 0 ≤ beta * (u - Vds) ^ 2 / 2 := by positivity
-        have heq : beta * (u * Vds - Vds ^ 2 / 2) = beta * u ^ 2 / 2 - beta * (u - Vds) ^ 2 / 2 := by ring
-        linarith
-      · have hVu' : u ≤ Vds := le_of_not_ge hVu
-        rw [current_of_saturation beta u Vds hu0' hVu']
-        unfold saturationCurrent
-        exact le_rfl
-  show Filter.Tendsto _ (nhds 0) (nhds (current beta 0 Vds))
-  rw [hval]
-  exact hsqueeze
+    simpa using hcont.tendsto 0
+  rw [ContinuousAt, current_of_nonpos beta 0 Vds le_rfl]
+  refine squeeze_zero (fun u => current_nonneg beta u Vds hbeta hV) (fun u => ?_) htend
+  unfold current triodeCurrent saturationCurrent
+  split_ifs
+  · positivity
+  · nlinarith only [mul_nonneg hbeta.le (sq_nonneg (u - Vds))]
+  · exact le_rfl
 
 /-- Let `X` be a pseudometric space and let `beta : ℝ` be fixed.
 If `U, V : X → ℝ` are continuous at `x`, with `0 < U x` and
@@ -249,19 +227,14 @@ lemma continuousAt_joint_boundary (beta u : ℝ)
 /-- Cutoff interior, gm: derivative in u is 0 for u < 0. -/
 lemma hasDerivAt_u_cutoff (beta u Vds : ℝ) (hu : u < 0) :
     HasDerivAt (fun u' : ℝ => current beta u' Vds) 0 u := by
-  have hmem : Set.Iio (0 : ℝ) ∈ nhds u := Iio_mem_nhds hu
-  have heq : (fun u' : ℝ => current beta u' Vds) =ᶠ[nhds u] (fun _ => 0) := by
-    filter_upwards [hmem] with u' hu'
-    have hu0 : u' < 0 := hu'
-    exact current_of_nonpos beta u' Vds hu0.le
-  exact (hasDerivAt_const u 0).congr_of_eventuallyEq heq
+  refine (hasDerivAt_const u 0).congr_of_eventuallyEq ?_
+  filter_upwards [Iio_mem_nhds hu] with u' hu'
+    using current_of_nonpos beta u' Vds (le_of_lt hu')
 
 /-- Cutoff interior, gds: derivative in Vds is 0 for u < 0. -/
 lemma hasDerivAt_vds_cutoff (beta u Vds : ℝ) (hu : u < 0) :
     HasDerivAt (fun V : ℝ => current beta u V) 0 Vds := by
-  have heq : (fun V : ℝ => current beta u V) = fun _ => 0 :=
-    funext fun V => current_of_nonpos beta u V hu.le
-  rw [heq]
+  simp only [current_of_nonpos beta u _ hu.le]
   exact hasDerivAt_const Vds 0
 
 /-- Triode interior, gm: derivative in u is beta*Vds
@@ -269,21 +242,12 @@ for 0 < Vds < u. -/
 lemma hasDerivAt_u_triode (beta u Vds : ℝ) (hV : 0 < Vds)
     (hVu : Vds < u) :
     HasDerivAt (fun u' : ℝ => current beta u' Vds) (beta * Vds) u := by
-  have hmem : Set.Ioi Vds ∈ nhds u := Ioi_mem_nhds hVu
-  have heq : (fun u' : ℝ => current beta u' Vds) =ᶠ[nhds u]
-      (fun u' : ℝ => triodeCurrent beta u' Vds) := by
-    filter_upwards [hmem] with u' hu'
-    have huV : Vds < u' := hu'
-    exact current_of_triode beta u' Vds (lt_trans hV huV) huV.le
-  have h1 : HasDerivAt (fun u' : ℝ => u' * Vds) Vds u := by
-    simpa using (hasDerivAt_id u).mul_const Vds
-  have h2 : HasDerivAt (fun u' : ℝ => u' * Vds - Vds ^ 2 / 2) Vds u :=
-    h1.sub_const (Vds ^ 2 / 2)
-  have h3 : HasDerivAt (fun u' : ℝ => beta * (u' * Vds - Vds ^ 2 / 2)) (beta * Vds) u :=
-    h2.const_mul beta
   have htri : HasDerivAt (fun u' : ℝ => triodeCurrent beta u' Vds) (beta * Vds) u := by
-    simpa [triodeCurrent] using h3
-  exact htri.congr_of_eventuallyEq heq
+    simpa [triodeCurrent] using
+      (((hasDerivAt_id' u).mul_const Vds).sub_const (Vds ^ 2 / 2)).const_mul beta
+  refine htri.congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hVu] with u' hu'
+    using current_of_triode beta u' Vds (hV.trans hu') (le_of_lt hu')
 
 /-- The derivative of `y ↦ y ^ 2 / 2` at `x` is `x`. -/
 private lemma hasDerivAt_sq_div_two (x : ℝ) :
@@ -297,61 +261,32 @@ for 0 < Vds < u. -/
 lemma hasDerivAt_vds_triode (beta u Vds : ℝ) (hV : 0 < Vds)
     (hVu : Vds < u) :
     HasDerivAt (fun V : ℝ => current beta u V) (beta * (u - Vds)) Vds := by
-  have hu_pos : 0 < u := lt_trans hV hVu
-  have hmem : Set.Ioo (0 : ℝ) u ∈ nhds Vds := Ioo_mem_nhds hV hVu
-  have heq : (fun V : ℝ => current beta u V) =ᶠ[nhds Vds]
-      (fun V : ℝ => triodeCurrent beta u V) := by
-    filter_upwards [hmem] with V hV'
-    have h0V : 0 < V := hV'.1
-    have hVu' : V < u := hV'.2
-    exact current_of_triode beta u V hu_pos hVu'.le
-  have h1 : HasDerivAt (fun V : ℝ => u * V) u Vds := by
-    simpa using (hasDerivAt_id Vds).const_mul u
-  have h2 : HasDerivAt (fun V : ℝ => V ^ 2 / 2) Vds Vds :=
-    hasDerivAt_sq_div_two Vds
-  have hsub : HasDerivAt (fun V : ℝ => u * V - V ^ 2 / 2) (u - Vds) Vds := by
-    have hs := h1.sub h2
-    simpa [Pi.sub_def] using hs
-  have h3 : HasDerivAt (fun V : ℝ => beta * (u * V - V ^ 2 / 2)) (beta * (u - Vds)) Vds :=
-    hsub.const_mul beta
   have htri : HasDerivAt (fun V : ℝ => triodeCurrent beta u V) (beta * (u - Vds)) Vds := by
-    simpa [triodeCurrent] using h3
-  exact htri.congr_of_eventuallyEq heq
+    simpa [triodeCurrent] using
+      (((hasDerivAt_id' Vds).const_mul u).fun_sub (hasDerivAt_sq_div_two Vds)).const_mul beta
+  refine htri.congr_of_eventuallyEq ?_
+  filter_upwards [Iio_mem_nhds hVu] with V hV'
+    using current_of_triode beta u V (hV.trans hVu) (le_of_lt hV')
 
 /-- Saturation interior, gm: derivative in u is beta*u
 for 0 < u < Vds. -/
 lemma hasDerivAt_u_saturation (beta u Vds : ℝ) (hu : 0 < u)
     (hVu : u < Vds) :
     HasDerivAt (fun u' : ℝ => current beta u' Vds) (beta * u) u := by
-  have hmem : Set.Ioo (0 : ℝ) Vds ∈ nhds u := Ioo_mem_nhds hu hVu
-  have heq : (fun u' : ℝ => current beta u' Vds) =ᶠ[nhds u]
-      (fun u' : ℝ => saturationCurrent beta u') := by
-    filter_upwards [hmem] with u' hu'
-    have h0u : 0 < u' := hu'.1
-    have huV : u' < Vds := hu'.2
-    exact current_of_saturation beta u' Vds h0u huV.le
-  have hdiv : HasDerivAt (fun u' : ℝ => u' ^ 2 / 2) u u :=
-    hasDerivAt_sq_div_two u
-  have h3 : HasDerivAt (fun u' : ℝ => beta * (u' ^ 2 / 2)) (beta * u) u :=
-    hdiv.const_mul beta
   have hsat : HasDerivAt (fun u' : ℝ => saturationCurrent beta u') (beta * u) u := by
-    simp only [saturationCurrent]
-    simpa [mul_div_assoc] using h3
-  exact hsat.congr_of_eventuallyEq heq
+    simpa [saturationCurrent, mul_div_assoc] using (hasDerivAt_sq_div_two u).const_mul beta
+  refine hsat.congr_of_eventuallyEq ?_
+  filter_upwards [Ioo_mem_nhds hu hVu] with u' hu'
+    using current_of_saturation beta u' Vds hu'.1 hu'.2.le
 
 /-- Saturation interior, gds: derivative in Vds is 0
 for 0 < u < Vds. -/
 lemma hasDerivAt_vds_saturation (beta u Vds : ℝ) (hu : 0 < u)
     (hVu : u < Vds) :
     HasDerivAt (fun V : ℝ => current beta u V) 0 Vds := by
-  have hmem : Set.Ioi u ∈ nhds Vds := Ioi_mem_nhds hVu
-  have heq : (fun V : ℝ => current beta u V) =ᶠ[nhds Vds] (fun _ => saturationCurrent beta u) := by
-    filter_upwards [hmem] with V hV'
-    have huV : u < V := hV'
-    exact current_of_saturation beta u V hu huV.le
-  have hconst : HasDerivAt (fun _ : ℝ => saturationCurrent beta u) 0 Vds :=
-    hasDerivAt_const Vds (saturationCurrent beta u)
-  exact hconst.congr_of_eventuallyEq heq
+  refine (hasDerivAt_const Vds (saturationCurrent beta u)).congr_of_eventuallyEq ?_
+  filter_upwards [Ioi_mem_nhds hVu] with V hV'
+    using current_of_saturation beta u V hu (le_of_lt hV')
 
 /-- Triode gds is nonnegative on the closed triode region:
 0 <= beta*(u - Vds) when beta > 0 and Vds <= u. -/
@@ -359,13 +294,6 @@ lemma triode_gds_nonneg (beta u Vds : ℝ) (hbeta : 0 < beta)
     (hVu : Vds ≤ u) :
     0 ≤ beta * (u - Vds) := by
   exact mul_nonneg hbeta.le (sub_nonneg.mpr hVu)
-
-/-- For beta > 0, the drain current is nonnegative on the forward
-domain Vds >= 0 (for every u). -/
-lemma current_nonneg (beta u Vds : ℝ) (hbeta : 0 < beta)
-    (hV : 0 ≤ Vds) :
-    0 ≤ current beta u Vds := by
-  exact current_nonneg_aux beta u Vds hbeta hV
 
 /-- Ideal long-channel square-law nMOS, bundled for beta > 0:
 prioritized piecewise current, boundary agreement, continuity in u
@@ -399,37 +327,18 @@ lemma idealSquareLawMOS_spec (beta : ℝ) (hbeta : 0 < beta) :
     ∧ (∀ u Vds : ℝ, 0 < u → u < Vds →
         HasDerivAt (fun V : ℝ => current beta u V) 0 Vds)
     ∧ (∀ u Vds : ℝ, Vds ≤ u → 0 ≤ beta * (u - Vds))
-    ∧ (∀ u Vds : ℝ, 0 ≤ Vds → 0 ≤ current beta u Vds) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro u Vds _ hu
-    exact current_of_nonpos beta u Vds hu
-  · intro u Vds _ hu hVu
-    exact current_of_triode beta u Vds hu hVu
-  · intro u Vds hu hVu
-    exact current_of_saturation beta u Vds hu hVu
-  · intro u
-    exact triode_eq_saturation_at_boundary beta u
-  · intro Vds hV
-    exact continuousAt_u_zero beta Vds hbeta hV
-  · intro u hu
-    exact continuousAt_vds_boundary beta u hu
-  · intro u hu
-    exact continuousAt_joint_boundary beta u hu
-  · intro u Vds hu
-    exact hasDerivAt_u_cutoff beta u Vds hu
-  · intro u Vds hu
-    exact hasDerivAt_vds_cutoff beta u Vds hu
-  · intro u Vds hV hVu
-    exact hasDerivAt_u_triode beta u Vds hV hVu
-  · intro u Vds hV hVu
-    exact hasDerivAt_vds_triode beta u Vds hV hVu
-  · intro u Vds hu hVu
-    exact hasDerivAt_u_saturation beta u Vds hu hVu
-  · intro u Vds hu hVu
-    exact hasDerivAt_vds_saturation beta u Vds hu hVu
-  · intro u Vds hVu
-    exact triode_gds_nonneg beta u Vds hbeta hVu
-  · intro u Vds hV
-    exact current_nonneg beta u Vds hbeta hV
+    ∧ (∀ u Vds : ℝ, 0 ≤ Vds → 0 ≤ current beta u Vds) :=
+  ⟨fun u Vds _ => current_of_nonpos beta u Vds,
+    fun u Vds _ => current_of_triode beta u Vds,
+    current_of_saturation beta,
+    triode_eq_saturation_at_boundary beta,
+    fun Vds => continuousAt_u_zero beta Vds hbeta,
+    continuousAt_vds_boundary beta,
+    continuousAt_joint_boundary beta,
+    hasDerivAt_u_cutoff beta, hasDerivAt_vds_cutoff beta,
+    hasDerivAt_u_triode beta, hasDerivAt_vds_triode beta,
+    hasDerivAt_u_saturation beta, hasDerivAt_vds_saturation beta,
+    fun u Vds => triode_gds_nonneg beta u Vds hbeta,
+    fun u Vds => current_nonneg beta u Vds hbeta⟩
 
 end PhyslibExt.Electronics.IdealSquareLawMOS

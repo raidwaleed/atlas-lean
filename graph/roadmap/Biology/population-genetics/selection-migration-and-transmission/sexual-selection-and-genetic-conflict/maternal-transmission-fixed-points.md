@@ -8,21 +8,18 @@ $$
 F(c)-c=\frac{c(A-w_U-Bc)}{w_U+Bc}\qquad (0\le c\le 1).
 $$
 
-Zero is always fixed. For $0<c\le 1$ the possibilities are as follows.
+The set of fixed points of $F$ in $[0,1]$ is as follows.
 
-- If $\mu>0$ and $A>w_U$, the only positive fixed point is
-  $c_*=(A-w_U)/B\in(0,1)$. The change is positive below $c_*$ and
-  negative above it.
-- If $\mu>0$ and $A\le w_U$, then $F(c)<c$, including when $A=w_U$.
-  The factor $A-w_U-Bc$ is nonpositive at zero, strictly negative
-  throughout $(0,1]$ and equal to $-\mu w_I$ at one.
-- If $\mu=0$, the change is $Bc(1-c)/(w_U+Bc)$. One is fixed.
-  On $(0,1)$ the change is positive for $w_I>w_U$, negative for
-  $w_I<w_U$ and zero for $w_I=w_U$.
+- If $\mu>0$ and $A>w_U$, then $B>0$ and the set is $\{0,c_*\}$ with
+  $c_*=(A-w_U)/B\in(0,1)$. So $c_*$ is the only positive fixed point.
+- If $\mu>0$ and $A\le w_U$, including when $A=w_U$, the set is $\{0\}$.
+- If $\mu=0$, the change is $Bc(1-c)/(w_U+Bc)$. The set is $\{0,1\}$ for
+  $w_I\ne w_U$ and $[0,1]$ for $w_I=w_U$.
 
 ## Depends on
 
 - [Female infection frequency under maternal transmission](maternal-transmission-map.md)
+- [The points left unchanged](../../../../Dynamics/topological-symbolic-dynamics/actions-orbits-and-limit-sets/fixed-points-of-a-self-map/the-points-left-unchanged.md), for the set of fixed points of a self-map
 
 ## Proof depends on
 
@@ -31,4 +28,5 @@ Zero is always fixed. For $0<c\le 1$ the possibilities are as follows.
 ## Sources
 
 - The [maternal-transmission model](maternal-transmission-map.md) defines
-  the update rule. The fixed points and signs of the change are derived here.
+  the update rule. The formula for the change and the fixed points are
+  derived here.

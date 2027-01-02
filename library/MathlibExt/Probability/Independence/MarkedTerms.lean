@@ -186,7 +186,7 @@ theorem _root_.MeasureTheory.Measure.map_prodMk_infinitePi_prod {ι X Y : Type*}
       ((measurable_pi_apply i).comp measurable_snd)
   refine Measure.eq_infinitePi _ fun s t ht ↦ ?_
   have hms : MeasurableSet (Set.pi (s : Set ι) t) :=
-    MeasurableSet.pi s.countable_toSet fun i _ ↦ ht i
+    MeasurableSet.pi s.countable_toSet fun i hi ↦ ht i (Finset.mem_coe.1 hi)
   -- Restrict to the finitely many coordinates in `s`.
   have h1 : MeasurePreserving
       (Prod.map (s.restrict : (ι → X) → s → X) (s.restrict : (ι → Y) → s → Y))
@@ -204,7 +204,7 @@ theorem _root_.MeasureTheory.Measure.map_prodMk_infinitePi_prod {ι X Y : Type*}
     simp only [mem_preimage, Set.mem_pi, Finset.mem_coe, mem_univ, true_implies, Subtype.forall]
     rfl
   rw [Measure.map_apply hm hms, hpre, h3.measure_preimage
-    (MeasurableSet.univ_pi fun i : s ↦ ht i).nullMeasurableSet, Measure.pi_pi]
+    (MeasurableSet.univ_pi fun i : s ↦ ht i i.2).nullMeasurableSet, Measure.pi_pi]
   exact Finset.prod_coe_sort s fun i ↦ ((μ i).prod (ν i)) (t i)
 
 /-- **The marks and the marked terms of an i.i.d. sequence are independent.** Let

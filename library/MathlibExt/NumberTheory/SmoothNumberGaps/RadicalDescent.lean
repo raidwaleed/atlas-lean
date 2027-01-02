@@ -52,7 +52,7 @@ private theorem descend_fixed (hn : n.Prime)
   apply (IsGalois.mem_range_algebraMap_iff_fixed (F := K) x).mpr
   intro τ
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp (show τ ∈ Subgroup.zpowers σ by rw [hg]; trivial)
-  exact MulAction.mem_fixedBy_zpow (g := σ) (a := x) hx i
+  exact MulAction.mem_fixedBy_zpow (g := σ) (a := x) (by simpa using hx) i
 
 private theorem descend_rotation (hn : n.Prime)
     (hf : Module.finrank K L = n) {z : K} (hz : IsPrimitiveRoot z n)

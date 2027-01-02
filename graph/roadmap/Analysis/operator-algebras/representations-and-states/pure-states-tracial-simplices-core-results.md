@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 46L30.
 
 ## Depends on
 
-- [GNS cyclic vector of a state](gns-construction/c-star-algebra-gns-cyclic-vector.md)
+- [Existence of a unit cyclic vector in the GNS space](gns-construction/exists-gns-cyclic-vector.md)
 
 ## Proof depends on
 

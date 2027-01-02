@@ -49,16 +49,6 @@ private theorem announce_reach {World Atom Agent : Type*} (M : Model World Atom 
       obtain ⟨_, _, hPv, _⟩ := hStep
       exact Or.inr hPv
 
-/-- If two step relations agree pointwise and two world predicates agree pointwise, then
-`p` holding at every world reachable from `w` along `r`-steps is equivalent to `q` holding
-at every world reachable from `w` along `s`-steps. -/
-private theorem reach_forall_congr {r s : World → World → Prop} {p q : World → Prop}
-    (hrs : ∀ a b, r a b ↔ s a b) (hpq : ∀ v, p v ↔ q v) (w : World) :
-    (∀ v, Relation.ReflTransGen r w v → p v) ↔
-      (∀ v, Relation.ReflTransGen s w v → q v) := by
-  obtain rfl : r = s := funext fun a => funext fun b => propext (hrs a b)
-  exact forall_congr' fun v => imp_congr_right fun _ => hpq v
-
 namespace SatAt
 
 /-- Pointwise-equivalent world predicates give the same relativized
@@ -67,42 +57,8 @@ theorem congr {World Atom Agent : Type*} {M : Model World Atom Agent}
     {P Q : World → Prop} (hPQ : ∀ v, P v ↔ Q v)
     (ψ : Formula Atom Agent) (w : World) :
     SatAt M P ψ w ↔ SatAt M Q ψ w := by
-  induction ψ generalizing P Q w with
-  | atom _ => exact Iff.rfl
-  | bot => exact Iff.rfl
-  | imp φ ψ ihφ ihψ =>
-      constructor
-      · intro h hQ
-        exact (ihψ hPQ w).mp (h ((ihφ hPQ w).mpr hQ))
-      · intro h hP
-        exact (ihψ hPQ w).mpr (h ((ihφ hPQ w).mp hP))
-  | know i φ ih =>
-      constructor
-      · intro h v hQv hrel
-        exact (ih hPQ v).mp (h v ((hPQ v).mpr hQv) hrel)
-      · intro h v hPv hrel
-        exact (ih hPQ v).mpr (h v ((hPQ v).mp hPv) hrel)
-  | common G φ ih =>
-      refine reach_forall_congr (fun a b => ?_) (fun v => ih hPQ v) w
-      constructor
-      · rintro ⟨i, hi, hPb, hr⟩
-        exact ⟨i, hi, (hPQ b).mp hPb, hr⟩
-      · rintro ⟨i, hi, hQb, hr⟩
-        exact ⟨i, hi, (hPQ b).mpr hQb, hr⟩
-  | announce φ ψ ihφ ihψ =>
-      have hPred : ∀ v, (P v ∧ SatAt M P φ v) ↔ (Q v ∧ SatAt M Q φ v) :=
-        fun v => by
-          constructor
-          · rintro ⟨hPv, hφv⟩
-            exact ⟨(hPQ v).mp hPv, (ihφ hPQ v).mp hφv⟩
-          · rintro ⟨hQv, hφv⟩
-            exact ⟨(hPQ v).mpr hQv, (ihφ hPQ v).mpr hφv⟩
-      have hC := ihψ hPred w
-      constructor
-      · intro h hQw
-        exact hC.mp (h ((ihφ hPQ w).mpr hQw))
-      · intro h hPw
-        exact hC.mpr (h ((ihφ hPQ w).mp hPw))
+  obtain rfl : P = Q := funext fun v => propext (hPQ v)
+  rfl
 
 end SatAt
 
@@ -110,74 +66,36 @@ end SatAt
 theorem satAt_true :
     SatAt M (fun _ => True) ψ w ↔ Sat M ψ w := by
   induction ψ generalizing w with
-  | atom _ => exact Iff.rfl
-  | bot => exact Iff.rfl
-  | imp φ ψ ihφ ihψ =>
-      constructor
-      · intro h hs
-        exact (ihψ (w := w)).mp (h ((ihφ (w := w)).mpr hs))
-      · intro h hs
-        exact (ihψ (w := w)).mpr (h ((ihφ (w := w)).mp hs))
-  | know i φ ih =>
-      constructor
-      · intro h v hrel
-        exact (ih (w := v)).mp (h v trivial hrel)
-      · intro h v _ hrel
-        exact (ih (w := v)).mpr (h v hrel)
-  | common G φ ih =>
-      refine reach_forall_congr (s := groupRel M G) (fun a b => ?_) (fun v => ih (w := v)) w
-      constructor
-      · rintro ⟨i, hi, _, hr⟩
-        exact ⟨i, hi, hr⟩
-      · rintro ⟨i, hi, hr⟩
-        exact ⟨i, hi, trivial, hr⟩
-  | announce φ ψ ihφ ihψ =>
-      have hPred : ∀ v, (True ∧ SatAt M (fun _ => True) φ v) ↔ Sat M φ v :=
-        fun v => by
-          constructor
-          · rintro ⟨_, h⟩
-            exact (ihφ (w := v)).mp h
-          · intro h
-            exact ⟨trivial, (ihφ (w := v)).mpr h⟩
-      have hC := SatAt.congr (M := M)
-        (P := fun v => True ∧ SatAt M (fun _ => True) φ v)
-        (Q := fun v => Sat M φ v) hPred ψ w
-      constructor
-      · intro h hs
-        exact hC.mp (h ((ihφ (w := w)).mpr hs))
-      · intro h hs
-        exact hC.mpr (h ((ihφ (w := w)).mp hs))
+  | atom | bot => exact Iff.rfl
+  | imp _ _ ihφ ihψ => exact imp_congr ihφ ihψ
+  | know _ _ ih =>
+      exact forall_congr' fun v => true_imp_iff.trans (imp_congr Iff.rfl ih)
+  | common G _ ih =>
+      have hr : (fun a b => ∃ i ∈ G, True ∧ M.rel i a b) = groupRel M G := by
+        simp only [true_and]
+        rfl
+      exact forall_congr' fun v => imp_congr (by rw [hr]) ih
+  | announce φ ψ ihφ _ =>
+      exact imp_congr ihφ (SatAt.congr (fun v => by simp only [true_and, ihφ]) ψ w)
 
 /-- Announcements at atoms are implications in the original model. -/
 theorem sat_announce_atom {a : Atom} :
-    Sat M (.announce φ (.atom a)) w ↔ (Sat M φ w → Sat M (.atom a) w) := by
-  constructor
-  · intro h hh
-    exact h hh
-  · intro h hh
-    exact h hh
+    Sat M (.announce φ (.atom a)) w ↔ (Sat M φ w → Sat M (.atom a) w) := Iff.rfl
 
 /-- Announcements distribute over implication. -/
 theorem sat_announce_imp :
     Sat M (.announce φ (.imp ψ χ)) w ↔
-      Sat M (.imp (.announce φ ψ) (.announce φ χ)) w := by
-  constructor
-  · intro h hann hφ
-    exact h hφ (hann hφ)
-  · intro h hφ hψ
-    exact h (fun _ => hψ) hφ
+      Sat M (.imp (.announce φ ψ) (.announce φ χ)) w :=
+  ⟨fun h hann hφ => h hφ (hann hφ), fun h hφ hψ => h (fun _ => hψ) hφ⟩
 
 /-- Knowledge after an announcement: after announcing `φ`, agent `i`
 knows `ψ` exactly when, if the announcement can be made, `i` knew that
 `ψ` holds after the announcement. -/
 theorem sat_announce_know {i : Agent} :
     Sat M (.announce φ (.know i ψ)) w ↔
-      Sat M (.imp φ (.know i (.announce φ ψ))) w := by
-  constructor
-  · intro h hφw v hrel hφv
-    exact h hφw v hφv hrel
-  · intro h hφw v hφv hrel
-    exact h hφw v hrel hφv
+      Sat M (.imp φ (.know i (.announce φ ψ))) w :=
+  ⟨fun h hφw v hrel hφv => h hφw v hφv hrel,
+    fun h hφw v hφv hrel => h hφw v hrel hφv⟩
 
 /-- Common knowledge after an announcement: `announce φ (common G ψ)` holds at `w` iff,
 when `φ` holds at `w`, `announce φ ψ` holds at every world reached from `w` by a group
@@ -188,15 +106,8 @@ theorem sat_announce_common {G : Set Agent} :
       (Sat M φ w → ∀ v, Relation.ReflTransGen
         (fun a b => ∃ i ∈ G, Sat M φ b ∧ M.rel i a b) w v →
           Sat M (.announce φ ψ) v) := by
-  constructor
-  · intro h hφw v hrtc _
-    exact h hφw v hrtc
-  · intro h hφw v hrtc
-    have hφv : Sat M φ v := by
-      rcases announce_reach M φ G w v hrtc with rfl | hφv
-      · exact hφw
-      · exact hφv
-    exact (h hφw v hrtc) hφv
+  refine ⟨fun h hφw v hrtc _ => h hφw v hrtc, fun h hφw v hrtc => h hφw v hrtc ?_⟩
+  exact (announce_reach M φ G w v hrtc).elim (fun h => h ▸ hφw) id
 
 end Epistemic
 end Cslib

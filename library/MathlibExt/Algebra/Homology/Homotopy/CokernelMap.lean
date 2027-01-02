@@ -73,7 +73,7 @@ def cokernelMapHomotopy (a : K₀ ⟶ K₁) (b : L₀ ⟶ L₁)
     {f₀ g₀ : K₀ ⟶ L₀} {f g : K₁ ⟶ L₁}
     (hf : a ≫ f = f₀ ≫ b) (hg : a ≫ g = g₀ ≫ b) (H : Homotopy f g)
     (hzero : ∀ i j, a.f i ≫ H.hom i j ≫ (cokernel.π b).f j = 0) :
-    Homotopy (cokernel.map a b f₀ f hf) (cokernel.map a b g₀ g hg) := by
+    Homotopy (cokernel.map a b f₀ f hf.symm) (cokernel.map a b g₀ g hg.symm) := by
   let h := cokernelMapComponent a b H.hom hzero
   have hπ : (fun i j => (cokernel.π a).f i ≫ h i j) =
       (fun i j => H.hom i j ≫ (cokernel.π b).f j) := by
@@ -84,14 +84,14 @@ def cokernelMapHomotopy (a : K₀ ⟶ K₁) (b : L₀ ⟶ L₁)
     apply (cancel_epi ((cokernel.π a).f i)).mp
     rw [cokernelMapComponent_π, H.zero i j hij, zero_comp, comp_zero]
   · intro i
-    have hfπ : cokernel.π a ≫ cokernel.map a b f₀ f hf = f ≫ cokernel.π b :=
+    have hfπ : cokernel.π a ≫ cokernel.map a b f₀ f hf.symm = f ≫ cokernel.π b :=
       cokernel.π_desc _ _ _
-    have hgπ : cokernel.π a ≫ cokernel.map a b g₀ g hg = g ≫ cokernel.π b :=
+    have hgπ : cokernel.π a ≫ cokernel.map a b g₀ g hg.symm = g ≫ cokernel.π b :=
       cokernel.π_desc _ _ _
-    have hfi : (cokernel.π a).f i ≫ (cokernel.map a b f₀ f hf).f i =
+    have hfi : (cokernel.π a).f i ≫ (cokernel.map a b f₀ f hf.symm).f i =
         f.f i ≫ (cokernel.π b).f i := by
       simpa only [HomologicalComplex.comp_f] using congrArg (fun t => t.f i) hfπ
-    have hgi : (cokernel.π a).f i ≫ (cokernel.map a b g₀ g hg).f i =
+    have hgi : (cokernel.π a).f i ≫ (cokernel.map a b g₀ g hg.symm).f i =
         g.f i ≫ (cokernel.π b).f i := by
       simpa only [HomologicalComplex.comp_f] using congrArg (fun t => t.f i) hgπ
     have hd := congrArg (dNext i) hπ
@@ -120,7 +120,7 @@ def cokernelMapHomotopyOfCompatible (a : K₀ ⟶ K₁) (b : L₀ ⟶ L₁)
     (hf : a ≫ f = f₀ ≫ b) (hg : a ≫ g = g₀ ≫ b)
     (H : Homotopy f g) (H₀ : Homotopy f₀ g₀)
     (hcompat : ∀ i j, a.f i ≫ H.hom i j = H₀.hom i j ≫ b.f j) :
-    Homotopy (cokernel.map a b f₀ f hf) (cokernel.map a b g₀ g hg) :=
+    Homotopy (cokernel.map a b f₀ f hf.symm) (cokernel.map a b g₀ g hg.symm) :=
   cokernelMapHomotopy a b hf hg H (by
     intro i j
     have hb : b.f j ≫ (cokernel.π b).f j = 0 := by

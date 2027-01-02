@@ -12,6 +12,14 @@ emptiness is decidable under the no-read/no-decrease restriction, while decidabi
 $\mathrm{DCSACM}(1)$ is equivalent to an open problem (emptiness for two-way nondeterministic finite automata with one
 reversal-bounded counter).
 
+## Proof sketch
+
+For any complete class of machines given by store types, decidability of membership for the nondeterministic machines is
+equivalent to decidability of emptiness for the deterministic machines. The undecidability of membership for
+$\mathrm{NCSACM}(2)$ therefore transfers. Directly, a deterministic machine copies its one-way input onto the checking stack and
+then simulates a two-way deterministic machine with two reversal-bounded counters on it, so its language is empty iff that
+machine's language is.
+
 ## Depends on
 
 - [One-way checking stack machines and reversal bounds](checking-stack-automata-with-reversal-bounded.md)

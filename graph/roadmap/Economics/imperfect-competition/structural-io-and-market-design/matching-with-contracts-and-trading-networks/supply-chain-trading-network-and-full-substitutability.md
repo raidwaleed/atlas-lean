@@ -18,14 +18,6 @@ An **acyclic trading network with bilateral contracts** consists of:
 
     Here $C_i^b(Y) = C_i(Y) \cap X_i^b$ and $C_i^s(Y) = C_i(Y) \cap X_i^s$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Michael Ostrovsky, "Stability in Supply Chain Networks", *American Economic Review* 98(3):897–923, 2008, [doi:10.1257/aer.98.3.897](https://doi.org/10.1257/aer.98.3.897), Sections I–II (pp. 899–904).

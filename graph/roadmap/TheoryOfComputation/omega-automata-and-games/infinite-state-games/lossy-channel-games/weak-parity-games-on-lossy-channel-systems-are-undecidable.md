@@ -1,13 +1,10 @@
 # Weak parity games on lossy channel systems are undecidable
 
-No algorithm decides whether the player with incomplete information wins a weak parity game, or a parity game, on a lossy channel system with an observation-based strategy.
+No algorithm decides whether the player with incomplete information wins a weak parity game on a lossy channel system with an observation-based strategy.
 
-**Theorem (Dimitrova and Finkbeiner).** For [lossy channel games under incomplete information](lossy-channel-games-under-incomplete-information.md):
+**Theorem (Dimitrova and Finkbeiner).** For [lossy channel games under incomplete information](lossy-channel-games-under-incomplete-information.md), the solving problem for weak parity games is [undecidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
-1. the solving problem for weak parity games is [undecidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md);
-2. the solving problem for parity games is undecidable.
-
-In both, the input is a lossy channel system that is partially specified, a set of observable channels and a visible priority function.
+The input is a lossy channel system that is partially specified, a set of observable channels and a visible priority function.
 
 ## Remarks
 
@@ -24,7 +21,7 @@ None.
 
 ## Expansion
 
-A good expansion adds and links pages, each from a source that proves it, for the undecidability of weak parity lossy channel games under incomplete information (Proposition 3, pp. 50–51) and for the step from weak parity games to parity games (p. 51).
+A good expansion adds and links pages, each from a source that proves it, for the undecidability of weak parity lossy channel games under incomplete information (Proposition 3, pp. 50–51).
 
 ## Sources
 

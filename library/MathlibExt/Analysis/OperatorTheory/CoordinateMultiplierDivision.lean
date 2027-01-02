@@ -32,8 +32,8 @@ $z \in \mathbb C$ lie outside the real interval $[0,1]$. There is a $\delta > 0$
 $|x-z| \ge \delta$ for every $x \in [0,1]$. The operator $M-zI$ is bijective and has a bounded
 linear inverse sending each $g$ in this space to $x \mapsto g(x)/(x-z)$ almost everywhere.
 
-Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-(§9.2, Example 9.5 and (9.4), p. 219) (not read; unverified)][hunter2001applied]. -/
+Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, §9.2,
+Example 9.5 and (9.4), p. 219 (not read; unverified). -/
 lemma lpMulCLM_unitInterval_bounded_division (z : ℂ) (hz : z ∉ Complex.ofReal '' I) :
     let φ : I → ℂ := fun x => (x : ℝ)
     let hφ : MemLp φ ∞ volume :=

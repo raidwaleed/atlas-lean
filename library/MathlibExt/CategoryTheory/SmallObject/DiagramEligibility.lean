@@ -50,7 +50,7 @@ theorem isCardinalForSmallObjectArgument_freeDiagrams
     { isSmall := MorphismProperty.adjointFamilyGenerators_isSmall L P
       locallySmall := inferInstance
       hasPushouts := inferInstance
-      hasCoproducts := inferInstance
+      hasCoproducts := ⟨fun _ => inferInstance⟩
       hasIterationOfShape := inferInstance
       preservesColimit := ?_ }
   intro A B X Y i hi f c

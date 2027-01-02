@@ -17,9 +17,9 @@ $$(1 - d)^w = \Bigl(\frac{w - 1}{w + 1}\Bigr)^{w}.$$
 ## Remarks
 
 The source's claims beyond the statement above. For large $w$ the probability is about
-$e^{-2w/(w + 1)} = e^{-2 + 2/(w + 1)}$, that is, about $13.5\%$ (Sec. 3.1.1, p. 80). The authors warn that the events for two
-overlapping strings are not independent, and that the probability is therefore not a good estimate for the fraction of all
-such substrings of a text without a selected fingerprint (Sec. 3.1.1, p. 80). In the model above, for a text with at least
+$e^{-2w/(w + 1)} = e^{-2 + 2/(w + 1)}$, that is, about $13.5\%$ (Sec. 3.1.1, p. 80). The authors warn that
+overlapping strings give dependent events, so this probability should not be read as the share of a text's substrings
+that contain no selected fingerprint (Sec. 3.1.1, p. 80). In the model above, for a text with at least
 one full window, the expected fraction of windows without a selected hash is still $(1 - d)^w$, by linearity of expectation.
 Windows that share no hash position are independent, even if their strings overlap. For $w \ge 2$ two windows at a shift
 $1 \le j < w$ have covariance $(1 - d)^{w + j} - (1 - d)^{2w} > 0$, so in a text with at least two windows the fraction has a

@@ -17,9 +17,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Paths
 /-!
 # LONGEST CIRCUIT: definitions
 
-These are the definitions that the statements of
-`WantedExt.Complexity.NPComplete.LongestCircuitWanted` use, moved here from that module so that
-their proofs can import them from `CSLibExt`.
+These definitions are shared by the membership and hardness proofs for LONGEST CIRCUIT.
 
 INSTANCE: a graph `G = (V, E)`, a length `l(e) ∈ ℤ⁺` for each `e ∈ E`, and a positive integer
 `K`. QUESTION: is there a simple circuit in `G` whose length (the sum of the lengths of its

@@ -166,8 +166,8 @@ theorem IsDiscreteValuationRing.exists_finite_extension_forall_isMaximal_surject
       Function.Surjective (Algebra.ofId K' ((K' ⊗[O] H) ⧸ Q)) := by
     intro Q hQ
     let e := Algebra.TensorProduct.cancelBaseChange O K K' K' H
-    let Q' := Q.comap e
-    have : Q'.IsMaximal := Ideal.comap_isMaximal_of_equiv e
+    let Q' := Q.comap (RingHomClass.toRingHom e)
+    have : Q'.IsMaximal := Ideal.comap_isMaximal_of_equiv _
     have hQ' : Q = Q'.map e := by
       rw [Ideal.map_comap_of_surjective _ e.surjective]
     let f := Ideal.quotientEquivAlg Q' Q e hQ'

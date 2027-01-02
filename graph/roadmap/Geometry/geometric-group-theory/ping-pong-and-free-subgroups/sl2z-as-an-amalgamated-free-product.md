@@ -28,7 +28,7 @@ $$
 
 ## Background
 
-- [Bass–Serre theory: groups acting on trees without inversions](../../../GroupTheory/free-groups/free-groups-and-actions-on-trees/bass-serre-structure-theorem.md): the tree-action viewpoint on amalgams.
+- [Bass–Serre tree characterization of amalgamated free products](../bass-serre-theory/amalgam-tree-characterization.md): the tree-action viewpoint on amalgams.
 
 ## Sources
 

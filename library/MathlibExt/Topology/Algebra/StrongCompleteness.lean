@@ -47,9 +47,9 @@ The Lean declarations encode the second assertion clause by clause.
   open.  The reverse implication passes from an arbitrary finite-index subgroup to its
   finite-index normal core, matching the standard reduction implicit in the source proof.
 * The forward implication uses compactness of `P` and density of the image of `etaFn` to
-  prove surjectivity; injectivity uses the separating open normal subgroups of a profinite
-  group.  Conversely, surjectivity makes every finite-index normal subgroup closed, hence
-  open, and the normal-core reduction handles all finite-index subgroups.
+  prove surjectivity; injectivity uses the left inverse of `etaFn` given by the universal
+  property of the completion.  Conversely, surjectivity makes every finite-index normal subgroup
+  closed, hence open, and the normal-core reduction handles all finite-index subgroups.
 
 The standalone definition `IsStronglyComplete` applies to any topological group; the
 characterization itself retains precisely the source hypothesis `P : ProfiniteGrp`.
@@ -70,6 +70,12 @@ universe u
 
 variable (P : ProfiniteGrp.{u})
 
+/-- For a profinite group `P`, the morphism from the profinite completion of the abstract group `P`
+to `P` induced by the identity of `P` is a left inverse of the canonical map `etaFn`. -/
+private theorem leftInverse_lift_id_etaFn :
+    Function.LeftInverse (lift (𝟙 (GrpCat.of ↥P))) (etaFn (GrpCat.of ↥P)) := fun g =>
+  congr($(lift_eta (𝟙 (GrpCat.of ↥P))) g)
+
 /-- **Finite-index normal subgroups are closed when the completion map is onto.** Let $P$ be a
 profinite group and let $\hat P$ be the profinite completion of $P$ as an abstract group, that is,
 the inverse limit of the finite quotients $P/N$ over all normal subgroups $N$ of finite index in
@@ -79,27 +85,14 @@ theorem isClosed_toSubgroup_of_surjective_etaFn
     (N : FiniteIndexNormalSubgroup (GrpCat.of ↥P))
     (hsurj : Function.Surjective (etaFn (GrpCat.of ↥P))) :
     IsClosed (N.toSubgroup : Set ↥P) := by
-  let ψ : completion (GrpCat.of ↥P) ⟶ P :=
-    lift (GrpCat.ofHom (MonoidHom.id (GrpCat.of ↥P)))
-  have hψ : ∀ g : ↥P, ψ (etaFn (GrpCat.of ↥P) g) = g := by
-    intro g
-    have h := lift_eta (GrpCat.ofHom (MonoidHom.id (GrpCat.of ↥P)) :
-      GrpCat.of ↥P ⟶ GrpCat.of ↥P)
-    exact DFunLike.congr_fun (congrArg (fun f => f.hom) h) g
+  have hψ := leftInverse_lift_id_etaFn P
   let πN := (limitCone (diagram (GrpCat.of ↥P))).π.app N
-  have hN_eq : (N.toSubgroup : Set ↥P) = ψ '' {x | πN x = 1} := by
-    ext g
-    constructor
-    · intro hg
-      refine ⟨etaFn (GrpCat.of ↥P) g, ?_, hψ g⟩
-      exact (QuotientGroup.eq_one_iff g).mpr hg
-    · rintro ⟨x, hx, rfl⟩
-      obtain ⟨g', rfl⟩ := hsurj x
-      rw [hψ g']
-      exact (QuotientGroup.eq_one_iff g').mp hx
+  have hN_eq : (N.toSubgroup : Set ↥P) = lift (𝟙 (GrpCat.of ↥P)) '' {x | πN x = 1} := by
+    rw [Set.image_eq_preimage_of_inverse (hψ.rightInverse_of_surjective hsurj) hψ]
+    exact Set.ext fun g => (QuotientGroup.eq_one_iff g).symm
   rw [hN_eq]
   exact (isClosed_singleton.preimage πN.hom.continuous_toFun).isCompact.image
-    ψ.hom.continuous_toFun |>.isClosed
+    (lift _).hom.continuous_toFun |>.isClosed
 
 /-- **Finite-index normal subgroups are open when the completion map is onto.** Let $P$ be a
 profinite group and let $\hat P$ be the profinite completion of $P$ as an abstract group, that is,
@@ -121,51 +114,16 @@ theorem isStronglyComplete_iff_bijective_etaFn :
     IsStronglyComplete ↥P ↔ Function.Bijective (etaFn (GrpCat.of ↥P)) := by
   constructor
   · intro hsc
-    refine ⟨?_, ?_⟩
-    · have hker : (eta (GrpCat.of ↥P)).hom.ker = ⊥ := by
-        rw [Subgroup.eq_bot_iff_forall]
-        intro d hd
-        by_contra hne
-        obtain ⟨U, hU⟩ :=
-          ProfiniteGrp.exist_openNormalSubgroup_sub_open_nhds_of_one
-            isOpen_compl_singleton
-            (Set.mem_compl_singleton_iff.mpr (fun h : (1 : ↥P) = d => hne h.symm))
-        have hfin : Finite (↥P ⧸ (U : Subgroup ↥P)) :=
-          (U : Subgroup ↥P).quotient_finite_of_isOpen U.toOpenSubgroup.isOpen'
-        have hFI : (U : Subgroup ↥P).FiniteIndex :=
-          @Subgroup.finiteIndex_of_finite_quotient _ _ _ hfin
-        have hN : (U : Subgroup ↥P).Normal := U.isNormal'
-        let N : FiniteIndexNormalSubgroup (GrpCat.of ↥P) :=
-          { toSubgroup := (U : Subgroup ↥P), isNormal' := hN,
-            isFiniteIndex' := hFI }
-        have hmem : (eta (GrpCat.of ↥P)).hom d = 1 := MonoidHom.mem_ker.mp hd
-        have h1 : ((limitCone (diagram (GrpCat.of ↥P))).π.app N) ((eta _).hom d)
-            = 1 := by
-          rw [hmem]
-          exact ((limitCone (diagram (GrpCat.of ↥P))).π.app N).hom.map_one
-        have hdU : d ∈ (U : Subgroup ↥P) := (QuotientGroup.eq_one_iff d).mp h1
-        exact absurd (hU hdU) (by simp)
-      exact (eta (GrpCat.of ↥P)).hom.ker_eq_bot_iff.mp hker
-    · have hcont : Continuous (etaFn (GrpCat.of ↥P)) := by
-        refine continuous_induced_rng.mpr (continuous_pi fun N => ?_)
-        have hNopen : IsOpen (N.toSubgroup : Set ↥P) := hsc N.toSubgroup N.isFiniteIndex'
-        have hdisc := (QuotientGroup.discreteTopology hNopen).eq_bot
-        refine continuous_def.mpr fun s _ => ?_
-        have hs : @IsOpen (↥P ⧸ N.toSubgroup) _ s := by
-          rw [hdisc]; trivial
-        exact hs.preimage QuotientGroup.continuous_mk
-      have hclosed : IsClosed (Set.range (etaFn (GrpCat.of ↥P))) :=
-        (isCompact_range hcont).isClosed
-      rw [← Set.range_eq_univ, ← hclosed.closure_eq, (denseRange (GrpCat.of ↥P)).closure_eq]
+    refine ⟨(leftInverse_lift_id_etaFn P).injective, ?_⟩
+    have hcont : Continuous (etaFn (GrpCat.of ↥P)) := by
+      refine continuous_induced_rng.mpr (continuous_pi fun N => continuous_def.mpr fun s _ => ?_)
+      have := QuotientGroup.discreteTopology (hsc N.toSubgroup N.isFiniteIndex')
+      exact (isOpen_discrete (α := ↥P ⧸ N.toSubgroup) s).preimage QuotientGroup.continuous_mk
+    have hclosed : IsClosed (Set.range (etaFn (GrpCat.of ↥P))) := (isCompact_range hcont).isClosed
+    rw [← Set.range_eq_univ, ← hclosed.closure_eq, (denseRange (GrpCat.of ↥P)).closure_eq]
   · intro hbij H hH
-    have hFI : H.FiniteIndex := hH
-    have hcoreFI : H.normalCore.FiniteIndex :=
-      @Subgroup.finiteIndex_normalCore _ _ H hFI
-    suffices hopen : IsOpen (H.normalCore : Set ↥P) from
-      Subgroup.isOpen_mono H.normalCore_le hopen
-    have hcoreN : H.normalCore.Normal := Subgroup.normalCore_normal H
-    exact isOpen_toSubgroup_of_surjective_etaFn P
-      (@FiniteIndexNormalSubgroup.ofSubgroup _ _ H.normalCore hcoreN hcoreFI) hbij.2
+    exact Subgroup.isOpen_mono H.normalCore_le
+      (isOpen_toSubgroup_of_surjective_etaFn P (.ofSubgroup H.normalCore) hbij.2)
 
 end ProfiniteCompletion
 

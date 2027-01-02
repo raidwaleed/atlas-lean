@@ -20,6 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Tactic
 import Mathlib.Topology.Connected.Clopen
 import Mathlib.Topology.Separation.Regular
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Crossings in a conformal disc and lifts of continua

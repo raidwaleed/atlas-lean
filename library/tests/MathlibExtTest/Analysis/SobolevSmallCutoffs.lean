@@ -27,8 +27,8 @@ example : ∃ φ : ℕ → ℕ, StrictMono φ ∧
     (∀ᵐ x ∂volume, Tendsto (fun k => (fun _ (_ : E 2) => (0 : ℝ)) (φ k) x) atTop (𝓝 0)) ∧
     Tendsto (fun k => eLpNorm (fun x => (fun _ (_ : E 2) => (0 : ℝ)) (φ k) x • (0 : E 2)) 2
       volume) atTop (𝓝 0) :=
-  small_bounded_cutoffs_sobolev_gradient (by norm_num) (by norm_num) (by norm_num)
-    (memSobolevWk_zero 2 2) (fun i => ⟨fun _ _ _ => by simp, MemLp.zero⟩)
+  small_bounded_cutoffs_sobolev_gradient (by norm_num) (by norm_num)
+    (u := 0) (fun i => ⟨fun _ _ _ => by simp, MemLp.zero⟩)
     (fun _ => memSobolevWk_zero 2 2) (fun _ => Eventually.of_forall fun _ => ⟨le_rfl, zero_le_one⟩)
     (by simp)
 

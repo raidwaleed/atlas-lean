@@ -6,15 +6,13 @@ $$W(\xi,\eta)=g(\xi)+h(\eta)-g(0).$$
 
 These are values on the two characteristic edges, not a value and a time derivative on a noncharacteristic initial line.
 
-## Depends on
+## Remarks
 
-- [Partial derivative on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Wave operator in the two linear characteristic coordinates](wave-operator-in-the-two-linear-characteristic-coordinates.md): the axes $\eta=0$ and $\xi=0$ are the two characteristic lines in the wave coordinates, and the equation is the transformed homogeneous equation.
+The axes $\eta=0$ and $\xi=0$ are the two characteristic lines in the [wave coordinates](wave-operator-in-the-two-linear-characteristic-coordinates.md), and the equation is the transformed homogeneous equation.
 
-## Proof depends on
+## Proof sketch
 
-- [Zero derivative within a closed interval gives a constant function](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): for an interior reference value $\eta_0$, the vertical slices of $W_\xi$ are constant, by the zero-derivative criterion on compact interior intervals. Hence $W(\xi,\eta)-W(\xi,\eta_0)$ is constant in $\xi$. This yields the additive representation (2.4.4). Continuity extends the rectangular increment identity to both edges, fixing the constant at the common corner value. Conversely the displayed sum has the prescribed traces and zero mixed derivative.
+For an interior reference value $\eta_0$, the vertical slices of $W_\xi$ are constant, by the [zero-derivative criterion](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md) on compact interior intervals. Hence $W(\xi,\eta)-W(\xi,\eta_0)$ is constant in $\xi$. This yields the additive representation (2.4.4). Continuity extends the rectangular increment identity to both edges, fixing the constant at the common corner value. Conversely the displayed sum has the prescribed traces and zero mixed derivative.
 
 ## Sources
 

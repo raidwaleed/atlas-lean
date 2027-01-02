@@ -26,6 +26,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
 import MathlibExt.Probability.RandomMappingLeavesAndCore
+import Mathlib.Data.Fintype.CardEmbedding
 
 /-!
 # Additive mergers in a uniform labeled tree

@@ -6,7 +6,7 @@ This page concerns the first-order necessary condition for the optimal harvestin
 
 $$-\Delta u = \lambda\Big[u - \frac{u^2}{K} - c\,\frac{u^2}{1+u^2} - h(x)\,u\Big] =: \lambda f_h(u) \ \text{ in } \Omega, \qquad \frac{\partial u}{\partial \eta} + q u = 0 \ \text{ on } \partial\Omega,$$
 
-where $1/\lambda$ is the diffusion coefficient and $K, c, q > 0$. When $c < 2(1-H)$ and $K$, $\lambda$ are large, the problem has a unique positive solution for every $h \in U$, and $u_h$ denotes this solution. The harvest profit is
+where $1/\lambda$ is the diffusion coefficient and $K, c, q > 0$. Suppose the problem has a unique positive solution $u_h$ for every $h \in U$ (the source proves this for $c < 2(1-H)$ and $K$, $\lambda$ large in its Theorem 1.1). The harvest profit is
 
 $$J(h) = \int_\Omega h(x)\,u_h(x)\,dx - \int_\Omega \big(B_1 + B_2 h(x)\big)h(x)\,dx,$$
 

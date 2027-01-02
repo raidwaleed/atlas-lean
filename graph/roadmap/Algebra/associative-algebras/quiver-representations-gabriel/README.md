@@ -4,6 +4,10 @@ To represent a [Finite Quiver](../../../AlgebraicGeometry/group-schemes/torsors-
 
 For the finite-dimensional representation category, see [Representations](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/representations.md); its [Dimension Vector](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/dimension-vector.md) records the dimensions of the vertex spaces. After bases are chosen, the arrow maps are matrices, as in [Representation](../../../AlgebraicGeometry/group-schemes/torsors-and-quotients/quiver-git/representation.md). For a concrete labelled Dynkin graph, see [E8 Edges](../../../AlgebraicGeometry/hodge-theory/k3-surfaces-hyperkahler-manifolds-and-kahler-cones/k3-integral-lattice/e8-edges.md). The vertex-lattice roots below concern quivers, not the relative roots of reductive groups in [Relative roots, root space decompositions and root subgroups of reductive groups](../../../GroupTheory/linear-groups/relative-root-systems-and-root-subgroups.md).
 
+Mathematics Subject Classification (MSC2020): 16G20.
+
+- [Quiver dimension vectors and posets of finite or tame representation type: core results](quiver-dimension-vectors-and-posets-core-results.md)
+
 ## From quivers to modules
 
 - [Representations of a finite quiver](representation.md)

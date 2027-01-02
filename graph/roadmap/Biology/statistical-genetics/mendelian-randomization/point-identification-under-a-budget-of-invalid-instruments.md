@@ -10,7 +10,7 @@ with arbitrary latent confounding in the noises and known basis functions $\bold
 
 $$t \le \frac{d_Z!}{(d_\Phi-1)!\,(d_Z-d_\Phi+1)!}\left\lfloor \frac{d_Z-d_\Phi+1}{d_Z-b-d_\Phi+1}\right\rfloor,$$
 
-and the bound is attained for some covariances. Case (i) can occur only when $d_\Phi > 1$, because full rank of $\boldsymbol\beta_\Phi$ does not make every $d_\Phi$ of its columns linearly independent. For a scalar exposure ($d_\Phi = 1$),
+and, for a scalar exposure ($d_\Phi = 1$; assumed here; not stated in the source), the bound is attained for some covariances. Case (i) can occur only when $d_\Phi > 1$, because full rank of $\boldsymbol\beta_\Phi$ does not make every $d_\Phi$ of its columns linearly independent. For a scalar exposure ($d_\Phi = 1$),
 
 $$t \le \left\lfloor \frac{d_Z}{d_Z-b}\right\rfloor \le d_Z,$$
 
@@ -22,7 +22,7 @@ so $\theta^{*}$ is point identified whenever fewer than half the candidate instr
 
 ## Proof idea
 
-Each feasible $\boldsymbol\theta$ must make at least $d_Z-b$ coordinates of $\boldsymbol\beta_y - \boldsymbol\theta\cdot\boldsymbol\beta_\Phi$ vanish. For $d_\Phi=1$ the $i$th coordinate vanishes only at the ratio estimate $\theta_i = (\beta_y)_i/(\beta_\Phi)_i$; distinct feasible values need disjoint groups of at least $d_Z-b$ agreeing ratios, so there are at most $\lfloor d_Z/(d_Z-b)\rfloor$ of them, which is the majority-valid rule. In higher dimension each feasible point is determined by $d_\Phi$ of the vanishing coordinates, which yields the binomial factor.
+Each feasible $\boldsymbol\theta$ must make at least $d_Z-b$ coordinates of $\boldsymbol\beta_y - \boldsymbol\theta\cdot\boldsymbol\beta_\Phi$ vanish. For $d_\Phi=1$ the $i$th coordinate vanishes only at the ratio estimate $\theta_i = (\beta_y)_i/(\beta_\Phi)_i$; distinct feasible values need disjoint groups of at least $d_Z-b$ agreeing ratios, so there are at most $\lfloor d_Z/(d_Z-b)\rfloor$ of them, which is the majority-valid rule. For $d_\Phi = 1$ the bound is attained: take $\lfloor d_Z/(d_Z-b)\rfloor$ disjoint groups of $d_Z-b$ instruments, the ratios equal within each group and distinct across groups, with $\theta^{*}$ the common ratio of one group. In higher dimension each point of a finite identified set is determined by $d_\Phi$ of its vanishing coordinates whose columns of $\boldsymbol\beta_\Phi$ are linearly independent.
 
 ## Sources
 

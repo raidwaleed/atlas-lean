@@ -1,6 +1,6 @@
 # Bottleneck conditioning and global Granger causality
 
-**Setting.** Let the nodes $X_1,\dots,X_N$ of a regulatory network evolve by a linear vector autoregression with mutually independent white-noise innovations, whose nonzero lagged coefficients between distinct nodes define a directed interaction graph. Write $F_{S\to T\mid \mathcal C}$ for the conditional Granger causality from node $S$ to node $T$ given the set of nodes $\mathcal C$ (see [conditional Granger causality](conditional-granger-causality-of-differenced-series-in-time-and-frequency.md)).
+**Setting.** Let the nodes $X_1,\dots,X_N$ of a regulatory network evolve by a linear vector autoregression with mutually independent white-noise innovations, whose nonzero lagged coefficients between distinct nodes define a directed interaction graph. Write $F_{S\to T\mid \mathcal C}$ for the conditional Granger causality from node $S$ to node $T$ given the set of nodes $\mathcal C$ (see [conditional Granger causality](conditional-granger-properties.md)).
 
 **Definition (section, bottleneck).** A set of nodes $\{Z_1,\dots,Z_m\}$, not containing $S$ or $T$, is a *section* from $S$ to $T$ if deleting it leaves no directed path from $S$ to $T$. A section of minimum cardinality is a *bottleneck*; its size is the vertex connectivity from $S$ to $T$.
 
@@ -29,7 +29,7 @@ In both configurations let $D$ be the set of nodes with a directed path to $T$ t
 
 ## Depends on
 
-- [Conditional Granger causality of differenced series in time and frequency](conditional-granger-causality-of-differenced-series-in-time-and-frequency.md)
+- [Conditional Granger causality of differenced series, in the time domain](conditional-granger-properties.md)
 
 ## Sources
 

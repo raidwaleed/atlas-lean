@@ -1,18 +1,20 @@
 # Infinite-time predator blow-up under abundant additional food
 
-**Model.** A pest population $x(t)$ with logistic growth (carrying capacity $\gamma>0$) is consumed by an introduced predator $y(t)$ with a Holling type II response, while the predator is also supplied with additional food of quantity $\xi>0$ and quality parameter $\alpha\ge0$ (handling-time ratio). In nondimensional form
+**Model.** A pest population $x(t)$ with logistic growth (carrying capacity $\gamma>0$) is consumed by an introduced predator $y(t)$ with a Holling type II response, while the predator is also supplied with additional food of quantity $\xi\ge0$ and quality parameter $\alpha\ge0$ (handling-time ratio). In nondimensional form
 
 $$\frac{dx}{dt}=x\Big(1-\frac x\gamma\Big)-\frac{xy}{1+\alpha\xi+x},\qquad \frac{dy}{dt}=\frac{\beta xy}{1+\alpha\xi+x}+\frac{\beta\xi y}{1+\alpha\xi+x}-\delta y,$$
 
 with conversion efficiency $\beta>0$ and predator death rate $\delta>0$.
 
-**Theorem.** Assume the additional food is of high quality, $\beta-\delta\alpha>0$, and abundant, $\xi>\dfrac{\delta}{\beta-\delta\alpha}$, and that $\beta>\delta$. Then every solution with positive initial condition satisfies
+**Theorem.** Assume the additional food is of high quality, $\beta-\delta\alpha>0$, and abundant, $\xi>\dfrac{\delta}{\beta-\delta\alpha}$, and that $\beta>\delta$. Then every solution on $[0,\infty)$ with positive initial condition has $x(t)>0$ for every $t\ge0$ and satisfies
 
 $$(x(t),y(t))\to(0,\infty)\qquad(t\to\infty),$$
 
 so the pest is driven to extinction only asymptotically (never in finite time) while the predator population grows without bound.
 
 For $\beta<\delta<\beta\xi/(1+\alpha\xi)$, and when $y\ne0$, the predator's rate of change vanishes exactly at $x=x^*$, where $x^*=(\beta\xi-\delta(1+\alpha\xi))/(\delta-\beta)>0$.
+
+The hypothesis $\beta>\delta$ cannot be dropped: for $\gamma=10$, $\beta=1/2$, $\delta=1$, $\alpha=1/10$ and $\xi=10$, the first two hypotheses hold while $\beta<\delta$, the point $(6,16/5)$ is an equilibrium, and some solution on $[0,\infty)$ with positive initial condition, the constant one at $(6,16/5)$, has a predator density that does not tend to $\infty$.
 
 ## Remarks
 

@@ -120,7 +120,7 @@ lemma spc_interior_two_neighbors {V : Type*} (T : SimpleGraph V) (B : Set V)
   refine ⟨p.getVert (i - 1), p.getVert (i + 1), ?_, ?_, ?_, ?_, ?_⟩
   · intro hcontra
     have := hp.getVert_injOn (x₁ := i - 1) (x₂ := i + 1)
-      (by simp only [Set.mem_ofPred_eq]; omega) (by simp only [Set.mem_ofPred_eq]; omega) hcontra
+      (by simp only [Set.mem_Iic]; omega) (by simp only [Set.mem_Iic]; omega) hcontra
     omega
   · rw [← hvi]
     have hadj := p.adj_getVert_succ (i := i - 1) (by omega)

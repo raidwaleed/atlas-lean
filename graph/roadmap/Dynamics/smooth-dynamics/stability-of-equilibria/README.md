@@ -1,5 +1,8 @@
 # Stability of equilibria
 
+Mathematics Subject Classification (MSC2020): 37C75.
+
+- [Stability of equilibria and motions in smooth dynamics: core results](stability-of-equilibria-and-motions-core-results.md)
 - [Right slopes of a finite maximum](eventually-slope-sup-lt.md)
 - [Exponential barrier for a finite maximum](sup-le-barrier.md)
 - [Solutions of a two-strategy replicator equation stay in $(0, 1)$](mem-ioo-of-replicator.md)

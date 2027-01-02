@@ -2,6 +2,9 @@
 
 Largest or smallest families of finite sets under intersection, union or containment constraints, and hypergraphs (uniform set systems) studied by Turán, colouring, matching and covering parameters; problems about graphs go to GraphTheory.
 
+Mathematics Subject Classification (MSC2020): 05D05.
+
+- [Extremal set theory: core results](extremal-set-theory-core-results.md)
 - [Hypergraphs](hypergraphs/README.md)
 - [Fixed-size layers of finite set families](fixed-size-layers-of-finite-set-families/README.md)
 - [VC dimension of a finite set family](vc-dimension-of-a-finite-set-family/README.md)
@@ -18,4 +21,5 @@ Largest or smallest families of finite sets under intersection, union or contain
 - [Number of clique sizes in 3-uniform hypergraphs and graphs (Erdős Problem 775)](erdos-problem775/README.md)
 - [Large unions forced by bounded pairwise overlaps](overlap-union-bound/README.md)
 - [Spread families and containment of spread sets](spread-lemma/README.md)
+- [Structure of hypergraphs](hypergraph-structure/README.md)
 - [Fixpoint partitions of set systems of degree two](fixpoint-partitions-of-set-systems-of-degree-two/README.md)

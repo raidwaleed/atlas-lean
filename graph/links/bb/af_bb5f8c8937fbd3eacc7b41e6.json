@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/convergence-of-measures/distances-between-probability-measures/hellinger-distance/the-hellinger-distance-satisfies-the-triangle-inequality.md"}], "id": "af_bb5f8c8937fbd3eacc7b41e6", "object": [{"location": {"declaration": "MathlibExt.Probability.HellingerDistance.hellingerDist_triangle_and_eq_of_eq_zero"}}]}

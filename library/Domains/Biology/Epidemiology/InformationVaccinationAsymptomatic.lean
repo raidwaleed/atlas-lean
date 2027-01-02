@@ -78,6 +78,11 @@ Lean's convention `x / 0 = 0`.
 * `controlReproductionNumber_lt_one_iff_criticalCoverage_lt`: for `R₀ > 0`, `σ < 1`, `Λ ≠ 0`,
   `μ > 0` and `φ₀ ≥ 0`, `R_V < 1 ↔ p > p_c`, with
   `p_c = SISVaccination.criticalCoverage R₀ 1 (1 - σ) = (1 - 1 / R₀) / (1 - σ)`.
+* `reproductionNumbers_and_criticalVaccination`: the disease-free equilibrium, `R₀`, `R_V` and the
+  critical vaccination rate and fraction in one theorem, for
+  `Λ, μ, β, ε_a, ε_s, ρ, η, ν_a, ν_s, δ, a, k, φ₀ > 0`, `0 ≤ σ < 1` and a `φ₁` that is continuous
+  and nondecreasing on `[0, ∞)`, with `φ₁(0) = 0` and an upper bound `b` there such that
+  `φ₀ + b < 1`.
 * `isHurwitz_iff`, `exists_re_pos_iff`: for nonnegative parameters and `μ > 0`, `F - V` is
   Hurwitz iff `R_V < 1`, and has an eigenvalue with positive real part iff `R_V > 1`.
 
@@ -746,6 +751,100 @@ theorem controlReproductionNumber_lt_one_iff_criticalCoverage_lt {p : Params}
         vaccinatedFraction p := by
   rw [controlReproductionNumber_eq_Rv hΛ hμ.ne' (by linarith)]
   exact SISVaccination.Rv_lt_one_iff hR one_pos (sub_pos.2 hσ)
+
+/-- **Reproduction numbers and critical vaccination of the information-dependent vaccination
+model.** Let `Λ, μ, β, ε_a, ε_s, ρ, η, ν_a, ν_s, δ, a, k, φ₀` be positive and `0 ≤ σ < 1`. Let `φ₁`
+be continuous and nondecreasing on `[0, ∞)`, with `φ₁(0) = 0` and an upper bound `b` there such
+that `φ₀ + b < 1`. Write `F`, `V` for the matrices `ngmF`, `ngmV` at the disease-free state, and
+`R_V = R₀ (μ + σ φ₀) / (μ + φ₀)`. Then:
+
+1. A state with `I_s = 0` is an equilibrium iff it is `(S̄, 0, 0, 0, V̄, 0)` (`dfe`), with
+   `S̄ = Λ / (μ + φ₀)` and `V̄ = Λ φ₀ / (μ (μ + φ₀))`.
+2. With `φ₀` replaced by `0`, the spectral radius of `F V⁻¹` is
+   `R₀ = ρ β Λ (ε_a (ν_s + δ + μ) + ε_s η) / (μ (ρ + μ) (η + ν_a + μ) (ν_s + δ + μ))`.
+3. The spectral radius of `F V⁻¹` is `R_V`, and `R_V = R₀ (1 - (1 - σ) p)`, where
+   `p = V̄ / (S̄ + V̄)` equals `φ₀ / (μ + φ₀)`.
+4. For `φ ≥ 0` and `0 ≤ s ≤ 1`, `R₀ (μ + s φ) / (μ + φ) ≤ R₀`, with equality only if `φ = 0` or
+   `s = 1`. In particular `R_V ≤ R₀`.
+5. Write `φ₀ᶜ = μ (R₀ - 1) / (1 - σ R₀)` when `σ ≠ 1 / R₀` (Lean assigns `0` when `σ = 1 / R₀`). If
+   `σ < 1 / R₀` and `φ₀ᶜ < φ₀`, then `R_V < 1`. If `1 / R₀ ≤ σ`, then `R₀ > 1`, and
+   `R₀ (μ + σ φ) / (μ + φ) > 1` for every `φ > 0`. If `σ ≠ 1 / R₀` and `φ₀ < φ₀ᶜ`, then `R_V > 1`.
+6. If `σ < 1 / R₀`, then `R_V < 1` iff `φ₀ᶜ < φ₀`, and iff `(1 / (1 - σ)) (1 - 1 / R₀) < p`.
+7. Let `ψ` satisfy the conditions on `φ₁`. With `ψ` in place of `φ₁`, the spectral radius of
+   `F V⁻¹` and `R_V` are the same.
+
+The proof does not use that `k > 0`, nor the continuity, the monotonicity and the bound of `φ₁`;
+these are conditions of the model. Item 1 asks only `I_s = 0`, where a disease-free state has
+`E = I_a = I_s = 0`. Item 4 holds for all `φ ≥ 0` and `0 ≤ s ≤ 1`, and so for the rates `φ₀` and `σ`
+of the model.
+
+Source: Buonomo, Della Marca, d'Onofrio and Groppi, J. Theor. Biol. 534 (2022), 110973,
+Section 3, Eqs. (7)–(11), Propositions 2 and 5 (not read; unverified). -/
+theorem reproductionNumbers_and_criticalVaccination {p : Params} (hΛ : 0 < p.Λ) (hμ : 0 < p.μ)
+    (hβ : 0 < p.β) (hεa : 0 < p.εa) (hεs : 0 < p.εs) (hρ : 0 < p.ρ) (hη : 0 < p.η)
+    (hνa : 0 < p.νa) (hνs : 0 < p.νs) (hδ : 0 < p.δ) (ha : 0 < p.a) (_hk : 0 < p.k)
+    (hσ₀ : 0 ≤ p.σ) (hσ₁ : p.σ < 1) (hφ₀ : 0 < p.φ₀) (hφ₁ : p.φ₁ 0 = 0)
+    (_hφ₁c : ContinuousOn p.φ₁ (Set.Ici 0)) (_hφ₁m : MonotoneOn p.φ₁ (Set.Ici 0))
+    (_hφ₁b : ∃ b, (∀ M, 0 ≤ M → p.φ₁ M ≤ b) ∧ p.φ₀ + b < 1) :
+    (∀ x : Fin 6 → ℝ, x 3 = 0 → (field p x = 0 ↔ x = dfe p)) ∧
+    (NextGenerationMatrix.R0 (ngmF { p with φ₀ := 0 }) (ngmV { p with φ₀ := 0 }) =
+        basicReproductionNumber p ∧
+      basicReproductionNumber p =
+        p.ρ * p.β * p.Λ * (p.εa * (p.νs + p.δ + p.μ) + p.εs * p.η) /
+          (p.μ * (p.ρ + p.μ) * (p.η + p.νa + p.μ) * (p.νs + p.δ + p.μ))) ∧
+    (NextGenerationMatrix.R0 (ngmF p) (ngmV p) = controlReproductionNumber p ∧
+      controlReproductionNumber p =
+        basicReproductionNumber p * ((p.μ + p.σ * p.φ₀) / (p.μ + p.φ₀)) ∧
+      controlReproductionNumber p =
+        basicReproductionNumber p * (1 - (1 - p.σ) * vaccinatedFraction p) ∧
+      vaccinatedFraction p = p.φ₀ / (p.μ + p.φ₀)) ∧
+    (∀ φ s : ℝ, 0 ≤ φ → 0 ≤ s → s ≤ 1 →
+      controlReproductionNumber { p with φ₀ := φ, σ := s } ≤ basicReproductionNumber p ∧
+      (controlReproductionNumber { p with φ₀ := φ, σ := s } = basicReproductionNumber p →
+        φ = 0 ∨ s = 1)) ∧
+    ((p.σ < 1 / basicReproductionNumber p → criticalVaccinationRate p < p.φ₀ →
+        controlReproductionNumber p < 1) ∧
+      (1 / basicReproductionNumber p ≤ p.σ → 1 < basicReproductionNumber p ∧
+        ∀ φ : ℝ, 0 < φ → 1 < controlReproductionNumber { p with φ₀ := φ }) ∧
+      (p.σ ≠ 1 / basicReproductionNumber p → p.φ₀ < criticalVaccinationRate p →
+        1 < controlReproductionNumber p)) ∧
+    (p.σ < 1 / basicReproductionNumber p →
+      (controlReproductionNumber p < 1 ↔ criticalVaccinationRate p < p.φ₀) ∧
+      (controlReproductionNumber p < 1 ↔
+        1 / (1 - p.σ) * (1 - 1 / basicReproductionNumber p) < vaccinatedFraction p)) ∧
+    ∀ ψ : ℝ → ℝ, ψ 0 = 0 → ContinuousOn ψ (Set.Ici 0) → MonotoneOn ψ (Set.Ici 0) →
+      (∃ b, (∀ M, 0 ≤ M → ψ M ≤ b) ∧ p.φ₀ + b < 1) →
+      NextGenerationMatrix.R0 (ngmF { p with φ₁ := ψ }) (ngmV { p with φ₁ := ψ }) =
+        NextGenerationMatrix.R0 (ngmF p) (ngmV p) ∧
+      controlReproductionNumber { p with φ₁ := ψ } = controlReproductionNumber p := by
+  have hR : 0 < basicReproductionNumber p :=
+    basicReproductionNumber_pos hΛ hμ hβ hρ hεa hεs.le hη.le hνa.le hνs.le hδ.le
+  have hμφ : 0 < p.μ + p.φ₀ := add_pos hμ hφ₀
+  refine ⟨fun x hx => field_eq_zero_iff_eq_dfe hφ₁ hμ.ne' hμφ.ne' hρ.ne' hη.ne' ha.ne' hx,
+    ⟨?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, fun φ s hφ _ hs => ⟨?_, ?_⟩, ⟨fun h => ?_, fun h => ⟨?_, ?_⟩, ?_⟩,
+    fun h => ⟨?_, ?_⟩, fun ψ _ _ _ _ => ⟨rfl, rfl⟩⟩
+  · exact R0_ngmF_ngmV_of_rate_eq_zero (p := { p with φ₀ := 0 }) rfl hβ.le hεa.le hεs.le hρ.le
+      hη.le hνa.le hνs.le hδ.le hΛ.le hμ hσ₀
+  · have h1 : p.ρ + p.μ ≠ 0 := (add_pos hρ hμ).ne'
+    have h2 : p.η + p.νa + p.μ ≠ 0 := (add_pos (add_pos hη hνa) hμ).ne'
+    have h3 : p.νs + p.δ + p.μ ≠ 0 := (add_pos (add_pos hνs hδ) hμ).ne'
+    rw [basicReproductionNumber]
+    field_simp
+  · exact R0_ngmF_ngmV hβ.le hεa.le hεs.le hρ.le hη.le hνa.le hνs.le hδ.le hΛ.le hμ hσ₀ hφ₀.le
+  · rw [controlReproductionNumber, mul_div_assoc]
+  · exact controlReproductionNumber_eq hΛ.ne' hμ.ne' hμφ.ne'
+  · exact vaccinatedFraction_eq hΛ.ne' hμ.ne' hμφ.ne'
+  · exact controlReproductionNumber_le (p := { p with φ₀ := φ, σ := s }) hR.le hs hμ hφ
+  · exact (controlReproductionNumber_eq_iff (p := { p with φ₀ := φ, σ := s }) hR.ne' hμ hφ).1
+  · exact (controlReproductionNumber_lt_one_iff hR h hμ hφ₀.le).2
+  · exact (one_lt_of_inv_basicReproductionNumber_le hR hσ₁ h hμ hφ₀.le).1
+  · exact fun φ hφ => (one_lt_of_inv_basicReproductionNumber_le (p := { p with φ₀ := φ })
+      hR hσ₁ h hμ hφ.le).2
+  · exact fun _ => one_lt_controlReproductionNumber_of_lt_criticalVaccinationRate hR.le hσ₁.le hμ
+      hφ₀.le
+  · exact controlReproductionNumber_lt_one_iff hR h hμ hφ₀.le
+  · rw [controlReproductionNumber_lt_one_iff_criticalCoverage_lt hR hσ₁ hΛ.ne' hμ hφ₀.le,
+      SISVaccination.criticalCoverage, one_div_mul_eq_div]
 
 /-! ### Linearized threshold of the infected block -/
 

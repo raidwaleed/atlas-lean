@@ -21,5 +21,7 @@ Variants of circuit minimization with a fixed oracle, an oracle table given in t
 - [Oracle circuit minimization MCSP^A and MKTP^A](oracle-circuit-minimization-mcsp-a.md)
 - [Oracle-succinct presentation of a language](oracle-succinct-presentation-of-a-language.md)
 - [Second-level upper bound for oracle-succinct MCSP](second-level-upper-bound-for-oracle-succinct-mcsp.md)
-- [Hardness of circuit minimization with EXP and QBF oracles](hardness-of-circuit-minimization-with-exp-and-qbf-oracles.md)
+- [NP-hardness of circuit minimization with an EXP oracle collapses NEXP to EXP](np-hardness-of-circuit-minimization-with-an-exp-oracle-collapses-nexp.md)
+- [Logspace hardness of circuit minimization with a QBF oracle collapses NEXP or EXP to PSPACE](hardness-of-circuit-minimization-with-exp-and-qbf-oracles.md)
+- [Circuit minimization with a QBF oracle is not PSPACE-hard under logspace reductions](circuit-minimization-with-a-qbf-oracle-is-not-pspace-hard-under-logspace-reductions.md)
 - [Uniform constant-depth reductions to oracle circuit minimization](uniform-constant-depth-reductions-to-oracle-circuit-minimization.md)

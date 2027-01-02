@@ -4,7 +4,7 @@ This page covers a research target: an explicit grid scheme for the forward equa
 
 ## Depends on
 
-- [The forward equation for the probability law, including the atoms at loss and fixation](../../../../Probability/stochastic-calculus/fokker-planck-equation/forward-equation-as-a-measure-equation.md)
+- [The forward equation for the probability law, including the atoms at loss and fixation](../../../../Probability/stochastic-calculus/fokker-planck-equation/forward-equation-for-measures/forward-equation-as-a-measure-equation.md)
 - [The forward equation and mutation influx condition for the allele frequency spectrum](../poisson-random-field-model/frequency-spectra-and-demographic-inference/forward-equation-for-the-frequency-spectrum.md)
 - [Wright's stationary density solves the zero-flux equation](../construction-and-markov-properties-of-wright-fisher/wright-fisher-diffusion/deriv-flux-wright-density.md)
 

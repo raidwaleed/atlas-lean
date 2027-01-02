@@ -21,7 +21,7 @@ with infected components $I^*_{nat}>I^*_{int}$.
 
 Every endemic equilibrium that exists is stable in a relay state with which it is an equilibrium: solutions started in that state near it stay near it, and those started close enough to it converge to it. $E_{int}$ has more susceptible and fewer infected and recovered individuals than $E_{nat}$, in the bistable case in particular.
 
-## Expansion
+## Proof sketch
 
 An equilibrium of the switched system must be an equilibrium of whichever flow is active, and it must be consistent with the relay state. $E_{nat}$ is admissible exactly when the relay can sit in the "no intervention" state at $I=I^*_{nat}$, that is, when $I^*_{nat}<I_{int}$. $E_{int}$ is admissible exactly when the relay can stay switched on at $I=I^*_{int}$, that is, when $I^*_{int}>I_{nat}$. Combining the two conditions gives the four cases. Stability is inherited from the global stability of each smooth flow, because near an admissible equilibrium no threshold is crossed. When neither equilibrium is admissible, trajectories that start near the infection-free state typically converge to a periodic orbit that runs clockwise around the hysteresis loop.
 

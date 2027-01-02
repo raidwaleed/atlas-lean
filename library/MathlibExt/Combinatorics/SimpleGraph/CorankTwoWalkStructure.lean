@@ -124,8 +124,8 @@ private theorem range_le_ker_of_mul_eq_zero {A B : Mat n} (h : A * B = 0) :
 
 private theorem rank_add_kernel_dim (A : Mat n) :
     A.rank + Module.finrank ℝ (LinearMap.ker A.mulVecLin) = n := by
-  simpa only [Matrix.rank, Module.finrank_fintype_fun_eq_card, Fintype.card_fin] using
-    A.mulVecLin.finrank_range_add_finrank_ker
+  simpa only [← Matrix.finrank_range_mulVecLin, Module.finrank_fintype_fun_eq_card,
+    Fintype.card_fin] using A.mulVecLin.finrank_range_add_finrank_ker
 
 /- The image of a symmetric annihilator lies in the left kernel of the walk matrix. -/
 private theorem range_le_walk_kernel (D W : Mat n) (hD : D.IsSymm) (hmul : D * W = 0) :
@@ -145,7 +145,9 @@ private theorem kernel_dim (W : Mat n) (hr : W.rank + 2 = n) :
 private theorem difference_rank_le (D W : Mat n) (hD : D.IsSymm) (hmul : D * W = 0)
     (hr : W.rank + 2 = n) : D.rank ≤ 2 := by
   calc
-    D.rank ≤ Module.finrank ℝ (LinearMap.ker Wᵀ.mulVecLin) :=
+    D.rank = Module.finrank ℝ (LinearMap.range D.mulVecLin) :=
+      (Matrix.finrank_range_mulVecLin D).symm
+    _ ≤ Module.finrank ℝ (LinearMap.ker Wᵀ.mulVecLin) :=
       Submodule.finrank_mono (range_le_walk_kernel D W hD hmul)
     _ = 2 := kernel_dim W hr
 
@@ -154,14 +156,14 @@ private theorem range_eq_walk_kernel (D W : Mat n) (hD : D.IsSymm) (hmul : D * W
     (hr : W.rank + 2 = n) (h₂ : 2 ≤ D.rank) :
     LinearMap.range D.mulVecLin = LinearMap.ker Wᵀ.mulVecLin := by
   apply Submodule.eq_of_le_of_finrank_le (range_le_walk_kernel D W hD hmul)
-  rwa [kernel_dim W hr]
+  rwa [kernel_dim W hr, Matrix.finrank_range_mulVecLin]
 
 /- The columns of the walk matrix span the kernel of an annihilator of rank at least two. -/
 private theorem kernel_eq_walk_range (D W : Mat n) (hmul : D * W = 0) (hr : W.rank + 2 = n)
     (h₂ : 2 ≤ D.rank) : LinearMap.ker D.mulVecLin = LinearMap.range W.mulVecLin := by
   symm
   apply Submodule.eq_of_le_of_finrank_le (range_le_ker_of_mul_eq_zero hmul)
-  change Module.finrank ℝ (LinearMap.ker D.mulVecLin) ≤ W.rank
+  rw [Matrix.finrank_range_mulVecLin]
   have h := rank_add_kernel_dim D
   omega
 

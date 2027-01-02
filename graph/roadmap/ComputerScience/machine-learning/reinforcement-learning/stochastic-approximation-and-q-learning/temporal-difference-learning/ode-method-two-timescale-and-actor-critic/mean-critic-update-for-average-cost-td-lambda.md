@@ -28,13 +28,13 @@ So the critic with the parameter $r_\lambda$ gives the gradient of the average c
 
 ## Proof depends on
 
-- [Gradient of the average cost of a finite Markov decision problem](average-cost-policy-gradient.md), assertion 2
+- [Compatible approximation of the gradient of the average cost](compatible-approximation-for-the-average-cost-gradient.md)
 - [A transition matrix is nonexpansive in the stationary norm](../linear-function-approximation-and-gradient-td/stationary-norm-nonexpansiveness.md)
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](../../../../../../Probability/markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/exists-sub-mul-vec-eq.md)
 
 ## Expansion
 
-A good expansion adds a bound for $\kappa$ that is uniform for a family of policies with a common lower bound for the probability of reaching one state.
+A bound for $\kappa$ that is uniform for a family of policies with a common lower bound for the probability of reaching one state is on [Uniform bound for the inverse of $I-\tilde P$ on mean-zero functions](uniform-bound-for-the-inverse-on-mean-zero-functions.md): $\kappa=2n_0/\varepsilon$ when every state-action pair leads to a fixed state within $n_0$ steps with probability at least $\varepsilon$.
 
 ## Related topics
 

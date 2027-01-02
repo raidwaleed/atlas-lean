@@ -18,6 +18,7 @@ import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
 import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.Topology.Compactness.Lindelof
 import Mathlib.Topology.DiscreteSubset
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # Zero sets of holomorphic functions of several variables

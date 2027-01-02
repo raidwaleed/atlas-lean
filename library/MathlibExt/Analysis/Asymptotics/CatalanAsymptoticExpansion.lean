@@ -85,7 +85,7 @@ private lemma catalanExp_bernoulli_eval_add (n : ℕ) (x y : ℚ) :
     · rw [Polynomial.finsetSum_coeff, Finset.sum_eq_single k]
       · simp
       · intro b hb hbk
-        rw [Polynomial.coeff_monomial_apply, ite_eq_right hbk]
+        rw [Polynomial.coeff_monomial_apply, ite_eq_right (Ne.symm hbk)]
       · simp [hk]
     · have hkn : n < k := by omega
       rw [Nat.choose_eq_zero_of_lt hkn, Nat.cast_zero, zero_smul,
@@ -95,7 +95,7 @@ private lemma catalanExp_bernoulli_eval_add (n : ℕ) (x y : ℚ) :
       intro b hb
       have hbn : b ≤ n := by simpa using (Finset.mem_range.mp hb)
       have hbk : b ≠ k := by omega
-      rw [Polynomial.coeff_monomial_apply, ite_eq_right hbk]
+      rw [Polynomial.coeff_monomial_apply, ite_eq_right (Ne.symm hbk)]
   calc
     (Polynomial.bernoulli n).eval (x + y) =
         (Polynomial.taylor x (Polynomial.bernoulli n)).eval y := by
@@ -546,13 +546,8 @@ private theorem catalanExp_first_log_tendsto_zero :
     Filter.Tendsto (fun n : ℕ =>
       Real.log ((catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) /
         (4 : ℝ) ^ n)) Filter.atTop (nhds 0) := by
-  have h2top : Filter.Tendsto (fun n : ℕ => 2 * n) Filter.atTop Filter.atTop := by
-    apply Filter.tendsto_atTop_atTop_of_monotone
-    · intro a b hab
-      change 2 * a ≤ 2 * b
-      omega
-    · intro b
-      exact ⟨b, by omega⟩
+  have h2top : Filter.Tendsto (fun n : ℕ => 2 * n) Filter.atTop Filter.atTop :=
+    Filter.tendsto_id.const_mul_atTop' two_pos
   have hFact := Stirling.factorial_isEquivalent_stirling
   have hFact2 := hFact.comp_tendsto h2top
   have eCB : Asymptotics.IsEquivalent Filter.atTop
@@ -565,86 +560,20 @@ private theorem catalanExp_first_log_tendsto_zero :
     by
       convert hFact2.div (hFact.mul hFact) using 1 <;>
         ext n <;> simp [Function.comp_apply]
-  have rNp1 : Asymptotics.IsEquivalent Filter.atTop
-      (fun n : ℕ => (n : ℝ) + 1) (fun n : ℕ => (n : ℝ) + 1) :=
-    Asymptotics.IsEquivalent.refl
-  have rR : Asymptotics.IsEquivalent Filter.atTop
-      (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n)
-      (fun n : ℕ => (n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n) :=
-    Asymptotics.IsEquivalent.refl
-  have eST : Asymptotics.IsEquivalent Filter.atTop
-      (fun n : ℕ =>
-        ((Real.sqrt (2 * (2 * n : ℝ) * Real.pi) *
-              ((2 * n : ℝ) / Real.exp 1) ^ (2 * n) /
-            ((Real.sqrt (2 * (n : ℝ) * Real.pi) *
-                ((n : ℝ) / Real.exp 1) ^ n) *
-              (Real.sqrt (2 * (n : ℝ) * Real.pi) *
-                ((n : ℝ) / Real.exp 1) ^ n)) /
-            ((n : ℝ) + 1)) *
-          ((n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n)))
-      (fun n : ℕ =>
-        ((((2 * n).factorial : ℝ) /
-              ((n.factorial : ℝ) * (n.factorial : ℝ)) /
-            ((n : ℝ) + 1)) *
-          ((n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n))) :=
-    ((eCB.div rNp1).mul rR).symm
-  have hmodel : Filter.EventuallyEq Filter.atTop
-      (fun n : ℕ =>
-        ((Real.sqrt (2 * (2 * n : ℝ) * Real.pi) *
-              ((2 * n : ℝ) / Real.exp 1) ^ (2 * n) /
-            ((Real.sqrt (2 * (n : ℝ) * Real.pi) *
-                ((n : ℝ) / Real.exp 1) ^ n) *
-              (Real.sqrt (2 * (n : ℝ) * Real.pi) *
-                ((n : ℝ) / Real.exp 1) ^ n)) /
-            ((n : ℝ) + 1)) *
-          ((n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n)))
-      (fun n : ℕ => (n : ℝ) / ((n : ℝ) + 1)) := by
-    filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-    exact catalanExp_stirling_model_identity n hn
-  have hzero : Filter.Tendsto (fun n : ℕ => (1 : ℝ) / ((n : ℝ) + 1))
-      Filter.atTop (nhds 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have eST := ((eCB.div (.refl (u := fun n : ℕ => (n : ℝ) + 1))).mul
+    (.refl (u := fun n : ℕ => (n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n))).symm
   have hratio : Filter.Tendsto (fun n : ℕ => (n : ℝ) / ((n : ℝ) + 1))
-      Filter.atTop (nhds 1) := by
-    have h : Filter.Tendsto (fun n : ℕ => (1 : ℝ) - 1 / ((n : ℝ) + 1))
-        Filter.atTop (nhds (1 - 0)) := tendsto_const_nhds.sub hzero
-    rw [sub_zero] at h
-    refine h.congr fun n => ?_
-    field_simp
-    ring
-  have hStirlingModel : Filter.Tendsto
-      (fun n : ℕ =>
-        ((Real.sqrt (2 * (2 * n : ℝ) * Real.pi) *
-              ((2 * n : ℝ) / Real.exp 1) ^ (2 * n) /
-            ((Real.sqrt (2 * (n : ℝ) * Real.pi) *
-                ((n : ℝ) / Real.exp 1) ^ n) *
-              (Real.sqrt (2 * (n : ℝ) * Real.pi) *
-                ((n : ℝ) / Real.exp 1) ^ n)) /
-            ((n : ℝ) + 1)) *
-          ((n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n)))
-      Filter.atTop (nhds 1) := Filter.Tendsto.congr' hmodel.symm hratio
-  have hfactorialModel : Filter.Tendsto
-      (fun n : ℕ =>
-        ((((2 * n).factorial : ℝ) /
-              ((n.factorial : ℝ) * (n.factorial : ℝ)) /
-            ((n : ℝ) + 1)) *
-          ((n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n)))
-      Filter.atTop (nhds 1) := eST.tendsto_nhds hStirlingModel
-  have hCatalanModel : Filter.EventuallyEq Filter.atTop
-      (fun n : ℕ =>
-        ((((2 * n).factorial : ℝ) /
-              ((n.factorial : ℝ) * (n.factorial : ℝ)) /
-            ((n : ℝ) + 1)) *
-          ((n : ℝ) * Real.sqrt (Real.pi * n) / (4 : ℝ) ^ n)))
-      (fun n : ℕ =>
-        (catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) /
-          (4 : ℝ) ^ n) := by
-    filter_upwards with n
-    rw [← catalanExp_centralBinom_cast n, ← catalanExp_catalan_cast n]
-    ring
+      Filter.atTop (nhds 1) := tendsto_natCast_div_add_atTop 1
   have htarget : Filter.Tendsto (fun n : ℕ =>
       (catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) /
-        (4 : ℝ) ^ n) Filter.atTop (nhds 1) :=
-    Filter.Tendsto.congr' hCatalanModel hfactorialModel
+        (4 : ℝ) ^ n) Filter.atTop (nhds 1) := by
+    refine Filter.Tendsto.congr' ?_ (eST.tendsto_nhds (Filter.Tendsto.congr' ?_ hratio))
+    · filter_upwards with n
+      simp only [Pi.mul_apply, Pi.div_apply, catalanExp_catalan_cast,
+        catalanExp_centralBinom_cast]
+      ring
+    · filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+      exact (catalanExp_stirling_model_identity n hn).symm
   simpa using htarget.log (by norm_num : (1 : ℝ) ≠ 0)
 
 private lemma catalanExp_catalan_pos (n : ℕ) : (0 : ℝ) < catalan n := by

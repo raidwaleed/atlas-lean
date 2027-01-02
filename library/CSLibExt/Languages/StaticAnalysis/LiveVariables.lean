@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Foundations.Semantics.LTS.OmegaRun
+public import Mathlib.Data.Set.Lattice.Bounded
 public import Mathlib.Order.FixedPoints
 
 /-!

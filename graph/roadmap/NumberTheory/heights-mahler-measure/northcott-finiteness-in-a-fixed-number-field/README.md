@@ -12,5 +12,5 @@ Over the rationals, height bounds both ends of a reduced fraction: its numerator
 
 ## In Mathlib
 
-- [`Height.instNorthcottRealLogHeight₁OfMulHeight₁`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/Northcott.lean#L35 "Height.instNorthcottRealLogHeight₁OfMulHeight₁") — transfer of Northcott finiteness to the logarithmic height.
-- [`Rat.mulHeight₁_eq_max`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Height/NumberField.lean#L533 "Rat.mulHeight₁_eq_max") — the numerator–denominator formula over the rationals.
+- [`Height.instNorthcottRealLogHeight₁OfMulHeight₁`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Height/Northcott.lean#L39 "Height.instNorthcottRealLogHeight₁OfMulHeight₁") — transfer of Northcott finiteness to the logarithmic height.
+- [`Rat.mulHeight₁_eq_max`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Height/NumberField.lean#L535 "Rat.mulHeight₁_eq_max") — the numerator–denominator formula over the rationals.

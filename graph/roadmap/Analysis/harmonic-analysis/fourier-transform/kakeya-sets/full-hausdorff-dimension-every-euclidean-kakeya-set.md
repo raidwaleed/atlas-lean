@@ -25,3 +25,4 @@ An OpenAI manuscript claims it in every dimension: "every subset of $\mathbb R^n
 - H. Wang and J. Zahl, Volume estimates for unions of convex sets, and the Kakeya set conjecture in three dimensions, arXiv:2502.17655v1 (24 February 2025), unrefereed
 - L. Guth, The Kakeya conjecture in ℝ³ [after Hong Wang and Joshua Zahl], Séminaire Bourbaki, exposé no. 1251 (March 2026), p. 1251-02, https://www.bourbaki.fr/TEXTES/Exp1251-Guth.pdf (also arXiv:2604.03416v1, 3 April 2026, introduction)
 - OpenAI, "Local smoothing for the Euclidean wave equation", manuscript dated 25 October 2026, Abstract and Section 1.1, <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Local-smoothing-for-the-Euclidean-wave-equation-October-25-2026/paper.pdf>. The source is an unrefereed preprint.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

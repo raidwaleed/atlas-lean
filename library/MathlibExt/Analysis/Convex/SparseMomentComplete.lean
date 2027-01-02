@@ -24,6 +24,7 @@ import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.Topology.Compactness.Compact
 import MathlibExt.Analysis.Convex.SparseMomentAtoms
 import MathlibExt.Analysis.Convex.Straszewicz
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 
 /-!
 # Sharp breakpoint budgets and the geometry of sparse moments

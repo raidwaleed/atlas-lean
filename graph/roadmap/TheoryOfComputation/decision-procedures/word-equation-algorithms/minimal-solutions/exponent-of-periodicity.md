@@ -1,14 +1,14 @@
 # Exponent of periodicity
 
-The exponent of periodicity of a word is the largest $k$ such that some nonempty word occurs in it as a factor $u^k$, and $0$ for the empty word; for a word equation with a nonerasing solution it is the largest value over its length-minimal solution words.
+The exponent of periodicity of a word is the largest $k$ such that $u^k$ is a factor of the word for some nonempty word $u$, and $0$ for the empty word; for a word equation with a nonerasing solution it is the largest value over the solution words of its length-minimal solutions.
 
-Let $A$ be a finite alphabet. For a word $w \in A^*$ the exponent of periodicity is
+Let $A$ be an alphabet, finite or infinite. For a word $w \in A^*$ the exponent of periodicity is
 
 $$
 \mathrm{per}(w) = \max \big( \{0\} \cup \{ k \ge 1 : u^k \text{ is a factor of } w \text{ for some } u \in A^+ \} \big) ,
 $$
 
-so $\mathrm{per}(\varepsilon) = 0$ and $\mathrm{per}(w) \ge 1$ for nonempty $w$. The $A$-exponent of periodicity $\mathrm{per}_A(w)$ is defined in the same way with $u$ restricted to single letters $u \in A$; it is the length of the longest block $a^\ell$ in $w$, and $0$ for $w = \varepsilon$.
+so $\mathrm{per}(\varepsilon) = 0$ and $\mathrm{per}(w) \ge 1$ for nonempty $w$.
 
 For a word equation $U = V$ over $A$ that has a nonerasing solution, its exponent of periodicity is
 
@@ -16,19 +16,15 @@ $$
 \mathrm{per}(U = V) = \max \{ \mathrm{per}(\sigma(U)) : \sigma \text{ a length-minimal solution of } U = V \},
 $$
 
-a maximum over a finite nonempty set, and its $A$-exponent of periodicity is defined in the same way with $\mathrm{per}_A$. For an equation without nonerasing solutions, such as $X = \varepsilon$, neither quantity is defined.
+the maximum of a finite nonempty set of numbers, where [length-minimal solutions](length-minimal-solution.md) send every variable that occurs to a nonempty word and every other variable to $\varepsilon$, and make the common word $\sigma(U)=\sigma(V)$ as short as possible. For an equation without nonerasing solutions, such as $X = \varepsilon$, there is no length-minimal solution, and $\mathrm{per}(U = V) = 0$ by convention.
 
-## Depends on
+## Remarks
 
-- [Length-minimal solution of a word equation](length-minimal-solution.md)
+The source's claims beyond the statement above.
 
-## Proof depends on
+The $A$-exponent of periodicity $\mathrm{per}_A(w)$ is defined in the same way as $\mathrm{per}(w)$, with $u$ restricted to single letters $u \in A$; it is the length of the longest block $a^\ell$ in $w$, and $0$ for $w = \varepsilon$. The $A$-exponent of periodicity of a word equation that has a nonerasing solution is defined in the same way as $\mathrm{per}(U = V)$, with $\mathrm{per}_A$ in place of $\mathrm{per}$.
 
-None.
-
-## Expansion
-
-The candidate set in the definition of $\mathrm{per}(w)$ is bounded by $|w|$, because $u^k$ with $u \neq \varepsilon$ is a factor of $w$ only for $k \le |w|$; including $0$ makes the maximum exist also for the empty word and for the empty alphabet. The maximum over length-minimal solutions exists because an equation with a nonerasing solution has finitely many, and at least one, length-minimal solutions.
+Derived here: the candidate set in the definition of $\mathrm{per}(w)$ is bounded by $|w|$, because $u^k$ with $u \neq \varepsilon$ is a factor of $w$ only for $k \le |w|$; including $0$ makes the maximum exist also for the empty word and for the empty alphabet. The maximum over length-minimal solutions exists because all of them have the same length $|\sigma(U)|$, which bounds the exponents; over a finite alphabet there are only finitely many such solutions.
 
 ## Sources
 

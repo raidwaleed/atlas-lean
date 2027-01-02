@@ -13,8 +13,8 @@ import all CSLibExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphMemNP
 /-!
 # Sparse edge digraph certificates
 
-A two-cycle embedded among isolated vertices needs only two rows. Deleting either vertex
-breaks the cycle, but a zero-deletion certificate cannot use equal ranks around it.
+A two-cycle embedded among isolated vertices needs only two certificate entries. Deleting either
+vertex breaks the cycle, but ranks cannot increase all the way around it without a deletion.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.FeedbackVertexSetEdgeDigraphMemNP
@@ -24,25 +24,30 @@ open MetaMathlibExt.Complexity.NPComplete.FeedbackVertexSetEdgeDigraph
 
 private def sparse : FeedbackVertexSetEdgeDigraphInstance := (2 ^ 40, [(1, 0), (0, 1)], 1)
 
-private def witness : Cert := ([(0, 1), (1, 0)], [0], [(0, 0, 1, 0), (1, 1, 0, 0)])
+private theorem passes : Check sparse [0, 1] := by
+  simp [Check, LineCondition, sparse, ends, rank]
 
-private theorem passes : Pass (sparse, witness) := by
-  simp [Pass, sparse, witness, Ordered, Next, Covers, Compatible, Prod.Lex.toLex_lt_toLex]
+example : Check sparse [1, 0] := by
+  simp [Check, LineCondition, sparse, ends, rank]
 
-example : ¬ Pass (sparse, witness.1, [], witness.2.2) := by
-  simp [Pass, sparse, witness, Compatible]
+example : ¬ Check sparse [1, 1] ∧ ¬ Check sparse [1, 2] := by
+  simp [Check, sparse, ends, rank]
 
--- One sorted entry cannot certify two repeated input arcs.
-example : ¬ Pass ((2, [(0, 1), (0, 1)], 1), [(0, 1)], [0], witness.2.2) := by
-  simp [Pass]
+-- Deleting both vertices exceeds the bound.
+example : ¬ Check sparse [0, 0] := by
+  simp [Check, sparse, ends, rank]
 
--- Duplicating the entry in the witness fails the strict order check.
-example : ¬ Ordered [(0, 1), (0, 1)] := by
-  simp [Ordered, Next]
+-- Repeated input arcs are rejected.
+example (T : List ℕ) : ¬ Check (2, [(0, 1), (0, 1)], 1) T := by
+  simp [Check]
 
--- Distinct vertices cannot stand for the same root arc, even if they are isolated.
-example : ¬ Compatible [] [] (0, 1, 2, 0) (1, 1, 2, 0) := by
-  simp [Compatible]
+-- Three arcs of a rectangle without the fourth one do not form an edge digraph.
+example (T : List ℕ) : ¬ Check (4, [(0, 1), (2, 1), (0, 3)], 1) T := by
+  simp [Check, LineCondition]
+
+-- Distinct vertices cannot stand for the same root arc.
+example (T : List ℕ) : ¬ Check (4, [(0, 1), (0, 2), (1, 3), (2, 3)], 1) T := by
+  simp [Check, LineCondition]
 
 example : ∃ (p : Polynomial ℕ) (v : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime v ∧

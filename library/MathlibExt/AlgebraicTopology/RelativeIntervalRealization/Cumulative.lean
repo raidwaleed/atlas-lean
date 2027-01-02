@@ -42,7 +42,7 @@ private lemma before_eq (p : Point n) (i : Fin (n + 2)) :
   simp only [before, StdSimplex.weights_map, Finsupp.mapDomain_fintype,
     Finsupp.finsetSum_apply, Finsupp.single_apply, shuffleCumBefore, Finset.sum_filter]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
-  exact if_congr (toMk₁_apply_eq_zero_iff i j) rfl rfl
+  exact if_congr (eq_comm.trans (toMk₁_apply_eq_zero_iff i j)) rfl rfl
 
 /-- The empty prefix has mass zero by `shuffleCumBefore_zero`. -/
 public lemma before_zero (p : Point n) : before p 0 = 0 :=

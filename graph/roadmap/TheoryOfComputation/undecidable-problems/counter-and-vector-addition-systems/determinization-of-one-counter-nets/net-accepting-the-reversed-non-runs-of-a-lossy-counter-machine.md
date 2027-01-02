@@ -4,12 +4,12 @@ From a lossy counter machine and one of its locations one can compute a one-coun
 
 Let $M$ be a [lossy counter machine](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/lossy-counter-machines.md) with locations $\mathit{Loc}$ and counters $c_1,\dots,c_n$, whose runs are finite sequences of configurations each obtained from the previous one by a lossy step, and let $\ell_0\in\mathit{Loc}$. Over the alphabet $\Sigma=\mathit{Loc}\cup\{z_1,\dots,z_n\}$, a configuration $\langle\ell,a_1,\dots,a_n\rangle$ is encoded by the word $\ell\,z_1^{a_1}\cdots z_n^{a_n}$, and a run by the concatenation of the encodings of its configurations, in order. For a word $w$ write $w^R$ for its reversal, and let $N_{M,\ell_0}\subseteq\Sigma^\ast$ be the set of words $w$ such that $w^R$ does not encode a run of $M$ that starts at $\langle\ell_0,0,\dots,0\rangle$.
 
-**Lemma (Almagor and Yeshurun).** Under standard effective encodings of lossy counter machines with a location and of one-counter nets, there is a computable map sending $M$ and $\ell_0$ to a [one-counter net](determinization-notions-for-one-counter-nets.md) $\mathcal A$ over $\Sigma$ with $\mathcal L(\mathcal A,0)=N_{M,\ell_0}$.
+**Lemma (Almagor and Yeshurun).** Under standard effective encodings of lossy counter machines with a location and of one-counter nets, there is a computable map sending $M$ and $\ell_0$ to a [one-counter net](one-counter-nets-and-their-languages.md) $\mathcal A$ over $\Sigma$ with $\mathcal L(\mathcal A,0)=N_{M,\ell_0}$.
 
 ## Depends on
 
 - [Lossy counter machines](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/lossy-counter-machines.md)
-- [Determinization notions for one-counter nets](determinization-notions-for-one-counter-nets.md)
+- [One-counter nets and their languages](one-counter-nets-and-their-languages.md)
 
 ## Proof depends on
 

@@ -10,7 +10,9 @@ So the real system and its complexification are stable together, and the eigenva
 
 **Proof.** For part 1, write $z = x + iy$ with $x, y \in \mathbb{R}^n$; then $Mz = Mx + iMy$ and $\|Mz\|^2 = \|Mx\|^2 + \|My\|^2 \le \|M\|^2_{\mathbb{R}}(\|x\|^2 + \|y\|^2) = \|M\|^2_{\mathbb{R}}\|z\|^2$, and real vectors show the reverse inequality. The exponential and the powers of a real matrix are real, which gives the two identities. In part 2, complex solutions are $z(t) = e^{tA_{\mathbb{C}}}z_0 = e^{tA}x_0 + ie^{tA}y_0$, so real and complex convergence agree; the equivalence of convergence of all real solutions, the exponential bound and the condition on the complex eigenvalues is the stability theorem for linear differential equations, and part 1 transfers the bound between the real and the complex operator norm. Part 3 is the same argument with $A^k$ and the stability theorem for linear difference equations.
 
-## Proof depends on
+## Proof sketch
+
+The proof uses:
 
 - [Exponential stability of linear differential equations](asymptotic-stability-linear-differential-equations.md): convergence, exponential bound and eigenvalues in the open left half-plane
 - [Exponential stability of linear difference equations](asymptotic-stability-linear-difference-equations.md): convergence, geometric bound and eigenvalues in the open unit disk

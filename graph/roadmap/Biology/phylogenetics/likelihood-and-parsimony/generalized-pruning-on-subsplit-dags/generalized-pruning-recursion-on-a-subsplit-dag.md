@@ -1,43 +1,29 @@
 # Generalized pruning recursion on a subsplit DAG
 
-**Setting.** Let $X$ be a totally ordered taxon set. A *clade* is a nonempty subset of $X$; a *subsplit* $s=\{V,Z\}$ of a clade $W$ is an unordered pair of disjoint clades with $V\cup Z=W$ (plus the leaf subsplits $\{\{x\},\emptyset\}$ and the root subsplit $\rho=\{X,\emptyset\}$). Write $\acute s$ and $\grave s$ for the left (lexicographically smaller) and right clades of $s$. A *subsplit DAG* $D$ for a collection $\mathcal T$ of rooted binary topologies has the subsplits of the topologies in $\mathcal T$ as nodes and an edge $t\to s$ whenever the taxon set of $s$ is one of the two clades of $t$.
+**Subsplits and topologies.** Let $X$ be a totally ordered set of taxa. A *subsplit* is an ordered pair $t=(V,Z)$ of finite subsets of $X$, its left and right clades. The *root subsplit* of a rooted binary topology whose leaves carry distinct taxa is $(\{x\},\emptyset)$ when the topology is the single leaf $x$; otherwise it is $(V,Z)$, where $V$ and $Z$ are the taxon sets of the two subtrees at the root and $\min V<\min Z$. An edge from an internal node of a topology to one of its children is written $t\to s$, where $t$ and $s$ are the root subsplits of the subtrees at the two nodes.
 
-**Parameterization.** For each clade of each subsplit $t$ there is a probability distribution $P(s\mid t)$ over the child subsplits $s$ resolving that clade, so that a topology $\tau\in D$ has prior probability
+**Marginal partial likelihood vectors.** Let $S$ be a finite set of states and $R$ a commutative semiring, for example $R=\mathbb R$. For subsplits $s$ and $t$ let $P(s\mid t)\in R$ be a weight and $M(t\to s)$ an $S\times S$ matrix over $R$, and for each taxon $x$ let $\mathrm{obs}_x\in R^S$ be a tip vector. For a topology $\tau$ with root subsplit $t$, let $P(\tau\mid t)$ be the product of the weights $P(s'\mid t')$ over the edges $t'\to s'$ of $\tau$, and let $p(\tau)\in R^S$ be the partial likelihood vector at the root of $\tau$ given by [Felsenstein's pruning recursion](../felsenstein-s-pruning-algorithm/prune.md), with the matrix $M(t'\to s')$ on each edge and the vector $\mathrm{obs}_x$ at the leaf $x$. The *marginal partial likelihood vector* of a subsplit $t=(V,Z)$ is
 
-$$P(\tau)=\prod_{t\to s\in\tau}P(s\mid t).$$
+$$p(t)=\sum_{\tau}p(\tau)\,P(\tau\mid t),$$
 
-Each DAG edge $t\to s$ carries one branch length $\theta(t\to s)$ and the substitution model gives a transition matrix $P(\theta(t\to s))$. For a non-leaf subsplit $t$ let $\mathcal T_{\mathrm{leaf}}(t)$ be the set of rooted topologies on the taxa of $t$ with root bipartition $t$, and define the marginal partial likelihood vector
+the sum over the rooted binary topologies $\tau$ on the taxon set $V\cup Z$ with root subsplit $t$, each counted once. In particular $p((\{x\},\emptyset))=\mathrm{obs}_x$.
 
-$$p(t)=\sum_{\tau^{\downarrow}\in\mathcal T_{\mathrm{leaf}}(t)}p(\tau^{\downarrow})\,P(\tau^{\downarrow}\mid t),$$
+**Theorem.** Let $D$ be a finite set of subsplits, and let $t=(A,B)$ with $A$ and $B$ disjoint, finite and nonempty and $\min A<\min B$. Suppose that $P(s\mid t)=0$ for every subsplit $s\notin D$. Then
 
-where $p(\tau^{\downarrow})$ is the Felsenstein partial likelihood at the root of $\tau^{\downarrow}$; at a leaf subsplit $p$ is the indicator vector of the observed state.
+$$p(t)=\Big(\sum_{\substack{(V,Z)=s\in D\\V\cup Z=A}}\big(M(t\to s)\,p(s)\big)\,P(s\mid t)\Big)\circ\Big(\sum_{\substack{(V,Z)=s\in D\\V\cup Z=B}}\big(M(t\to s)\,p(s)\big)\,P(s\mid t)\Big),$$
 
-**Lemma 1 (rootward pass).** For every non-leaf subsplit $t$,
+where $\circ$ is the entrywise product.
 
-$$p(t)=\Big(\sum_{s_1:\acute t\to s_1}P(\theta(\acute t\to s_1))\,p(s_1)\,P(s_1\mid \acute t)\Big)\circ\Big(\sum_{s_2:\grave t\to s_2}P(\theta(\grave t\to s_2))\,p(s_2)\,P(s_2\mid \grave t)\Big),$$
+A *subsplit DAG* has the root subsplits of all subtrees of the topologies in a given finite collection as its nodes, and an edge $t\to s$ when $t$ has two nonempty clades and the taxon set of $s$ is one of them. When $D$ is its set of nodes and $t\in D$, the two sums run over the edges out of the left and the right clade of $t$.
 
-where $\circ$ is the entrywise product. Hence all $p(t)$ are computed by one postorder traversal of $D$.
+In the source the set $X$ is finite, a clade is a nonempty subset of $X$, and a subsplit of a clade $W$ is an unordered pair of disjoint clades with union $W$; the leaf subsplits $\{\{x\},\emptyset\}$ and one root subsplit $\{X,\emptyset\}$ are added. There the left clade of a subsplit with two nonempty clades is the lexicographically smaller one; of two disjoint nonempty clades, compared as increasing lists, it is the one with the smaller least taxon. A leaf subsplit is written $(\{x\},\emptyset)$. In the source the weights $P(s\mid t)$ are conditional probabilities of the child subsplits, each edge $t\to s$ of the DAG carries one branch length $\theta(t\to s)$, the substitution model gives the transition matrix $M(t\to s)=P(\theta(t\to s))$, and $\mathrm{obs}_x$ is the indicator vector of the state observed at the leaf $x$. This is not part of the formal statement.
 
-**Lemma 3 (per-edge marginal likelihood).** Let $P(t\to s)=\sum_{\tau\in D}P(\tau)\mathbf 1[t\to s\in\tau]$ and $P(\tau\mid t\to s)=P(\tau)\mathbf 1[t\to s\in\tau]/P(t\to s)$. With $r(\grave t)$ the analogous leafward (rootward-topology-marginalized) partial likelihood vector of the clade $\grave t$, the per-edge marginal likelihood
+See [Per-edge marginal likelihood on a subsplit DAG](per-edge-marginal-likelihood-on-a-subsplit-dag.md) for the likelihood of a single edge, and [Postorder computation of the marginal partial likelihood vectors of a subsplit DAG](postorder-computation-of-marginal-partial-likelihood-vectors.md) for all nodes at once.
 
-$$\ell(\grave t\to s;\theta)=\sum_{\tau\ni \grave t\to s}P(Y\mid\tau,\theta)\,P(\tau\mid \grave t\to s)$$
+## Proof sketch
 
-equals
-
-$$\ell(\grave t\to s;\theta)=\frac{r(\grave t)^{\top}P(\theta(\grave t\to s))\,p(s)}{P(\grave t)},$$
-
-and the same holds with $\acute t$ in place of $\grave t$. Multiplying over sites gives a composite likelihood for each branch length, optimizable one edge at a time.
-
-## Depends on
-
-- [Felsenstein's pruning recursion](../felsenstein-s-pruning-algorithm/prune.md)
-
-## Expansion
-
-Lemma 1: substitute the definition of $p(s_j)$ into the right-hand side and expand. A pair of leafward topologies below $s_1$ and $s_2$ joined at $t$ is in bijection with a leafward topology of $t$; the Felsenstein recursion factorizes $p(\tau_t^{\downarrow})$ as the entrywise product of the two propagated child vectors, and the prior factorizes as $P(s_1\mid\acute t)P(\tau_1\mid s_1)P(s_2\mid\grave t)P(\tau_2\mid s_2)$. Summing over children and their subtopologies is therefore a single sum over $\mathcal T_{\mathrm{leaf}}(t)$.
-
-Lemma 3: for any $\tau$ containing $\grave t\to s$, pruning across that edge gives $P(Y\mid\tau,\theta)=r(\tau_t^{\uparrow})^{\top}P(\theta(\grave t\to s))\,p(\tau_s^{\downarrow})$, and the prior splits as $P(\tau_t^{\uparrow})P(s\mid\grave t)P(\tau_s^{\downarrow}\mid s)$. Dividing by $P(\grave t\to s)=P(\grave t)P(s\mid\grave t)$ and summing the rootward and leafward pieces separately yields $r(\grave t)$ and $p(s)$. When $D$ encodes a single tree both lemmas reduce to the classical two-pass pruning algorithm.
+Joining a topology $\tau_1$ on $A$ and a topology $\tau_2$ on $B$ at a new root gives each topology $\tau$ with root subsplit $t=(A,B)$ exactly once. Let $s_1$ and $s_2$ be the root subsplits of $\tau_1$ and $\tau_2$. The pruning recursion gives $p(\tau)=\big(M(t\to s_1)\,p(\tau_1)\big)\circ\big(M(t\to s_2)\,p(\tau_2)\big)$, and the weight factorizes as $P(\tau\mid t)=P(s_1\mid t)\,P(\tau_1\mid s_1)\,P(s_2\mid t)\,P(\tau_2\mid s_2)$. The sum over $\tau$ is therefore the entrywise product of a sum over $\tau_1$ and a sum over $\tau_2$. Grouping $\tau_1$ by $s_1$ and $\tau_2$ by $s_2$ gives the two sums of the theorem, since the subsplits outside $D$ have weight zero.
 
 ## Sources
 
-- Jun SH, Nasif H, Jennings-Shaffer C, Rich DH, Kooperberg A, Fourment M, Zhang C, Suchard MA, Matsen FA, "A topology-marginal composite likelihood via a generalized phylogenetic pruning algorithm", Algorithms Mol Biol 2023 Jul 31;18:10, Equations (7)-(10), (22)-(26), Lemmas 1-3, <https://doi.org/10.1186/s13015-023-00235-1>, PMCID PMC10391877.
+- Jun SH, Nasif H, Jennings-Shaffer C, Rich DH, Kooperberg A, Fourment M, Zhang C, Suchard MA, Matsen FA, "A topology-marginal composite likelihood via a generalized phylogenetic pruning algorithm", Algorithms Mol Biol 2023 Jul 31;18:10, Equations (7)-(10), Lemma 1, <https://doi.org/10.1186/s13015-023-00235-1>, PMCID PMC10391877.

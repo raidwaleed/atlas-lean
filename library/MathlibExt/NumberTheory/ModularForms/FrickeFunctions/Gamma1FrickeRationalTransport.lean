@@ -113,16 +113,6 @@ private theorem tendsto_E₄ : Tendsto (⇑E₄ : ℍ → ℂ) atImInfty (𝓝 1
 private theorem tendsto_E₆ : Tendsto (⇑E₆ : ℍ → ℂ) atImInfty (𝓝 1) :=
     EisensteinSeries.tendsto_E_atImInfty (k := 6)
 
-private theorem bdd_of_mul_tendsto_one {h e : ℍ → ℂ} (hhe : IsBoundedAtImInfty (h * e))
-    (he : Tendsto e atImInfty (𝓝 1)) : IsBoundedAtImInfty h := by
-  have hne : ∀ᶠ τ in atImInfty, e τ ≠ 0 := he.eventually_ne one_ne_zero
-  have hinv : Tendsto (fun τ => (e τ)⁻¹) atImInfty (𝓝 1) := by simpa using he.inv₀ one_ne_zero
-  have hb : IsBoundedAtImInfty ((h * e) * fun τ => (e τ)⁻¹) := hhe.mul (hinv.isBigO_one ℝ)
-  refine (hb.congr' ?_ EventuallyEq.rfl)
-  filter_upwards [hne] with τ hτ
-  simp only [Pi.mul_apply]
-  field_simp
-
 private theorem bdd_pow {f : ℍ →
     ℂ} (hf : IsBoundedAtImInfty f) (n : ℕ) : IsBoundedAtImInfty (f ^ n) := by
   induction n with

@@ -127,8 +127,8 @@ private theorem apply_right_eq (hB : ∀ x, |v x| ≤ B) (α x : ℝ) (n : ℤ) 
       congr 5
       push_cast
       ring_nf
-    rw [h1, h2, map_sub, map_sub, sub_apply, sub_apply, aeval_X_sub_C_mul, aeval_X_sub_C_mul]
-    simp only [lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [h1, h2, map_sub (aeval (R := ℂ) A), sub_apply, aeval_X_sub_C_mul, smul_apply,
+      smul_eq_mul]
     have i1 := ih1 u
     have i2 := ih2 u
     have i3 := ih2 (A u)
@@ -175,8 +175,8 @@ private theorem apply_left_eq (hB : ∀ x, |v x| ≤ B) (α x : ℝ) (n : ℤ) (
       cases k with
       | zero => simp [dirPolyPred, dirPoly]
       | succ k => exact dirPoly_left v α y k
-    rw [h1, h2, map_sub, map_sub, sub_apply, sub_apply, aeval_X_sub_C_mul, aeval_X_sub_C_mul]
-    simp only [lp.coeFn_sub, lp.coeFn_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    simp only [h1, h2, map_sub (aeval (R := ℂ) A), sub_apply, aeval_X_sub_C_mul, smul_apply,
+      smul_eq_mul]
     have i1 := ih1 u
     have i2 := ih2 u
     have i3 := ih2 (A u)

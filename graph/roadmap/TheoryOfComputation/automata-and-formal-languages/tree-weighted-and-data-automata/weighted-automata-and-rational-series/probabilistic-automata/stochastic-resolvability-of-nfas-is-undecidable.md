@@ -14,7 +14,7 @@ The notions are those of [memoryless stochastic resolvers](memoryless-stochastic
 
 ## Proof depends on
 
-- [Acceptance of every word with probability one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md)
+- [Acceptance of every word with probability at least one half is undecidable for uniform resolvers](uniform-resolvers-with-probability-one-half-are-undecidable.md)
 - [Resolvability with threshold one quarter can force the uniform resolver](nfa-with-forced-uniform-resolver.md)
 
 ## Remarks

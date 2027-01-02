@@ -8,7 +8,7 @@ for an integer constant on that component.
 
 ## Depends on
 
-- [Multiplicative Cousin data and holomorphic splittings](multiplicative-difference-data.md)
+- [Multiplicative Cousin data](multiplicative-difference-data.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Simply connected space](../../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Connected space](../../../../../Topology/general-topology/connectedness/connected-space.md)

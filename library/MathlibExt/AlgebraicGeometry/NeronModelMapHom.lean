@@ -12,10 +12,10 @@ public import MathlibExt.AlgebraicGeometry.NeronModelBaseChangeHom
 /-!
 # The extension of a homomorphism to Néron models is a homomorphism
 
-Let `M` and `N` be Néron models over `R` of group objects `A` and `B` over `Spec K`, with group
-laws on `M.model` and `N.model` extending those of `A` and `B`. A homomorphism `u : A ⟶ B`
-extends to the morphism `M.map N u : M.model ⟶ N.model` by the Néron mapping property; this file
-proves that the extension is a homomorphism of group objects:
+Let `M` and `N` be Néron models over `R` of monoid objects `A` and `B` over `Spec K` (for
+instance group objects), with group laws on `M.model` and `N.model` extending those of `A` and
+`B`. A homomorphism `u : A ⟶ B` extends to the morphism `M.map N u : M.model ⟶ N.model` by the
+Néron mapping property; this file proves that the extension is a homomorphism of group objects:
 
 * `NeronModel.isMonHom_map`.
 
@@ -41,20 +41,20 @@ universe u
 namespace NeronModel
 
 variable {R : Type u} [CommRing R] {K : Type u} [Field K] [Algebra R K] [IsFractionRing R K]
-  {A B : Over (Spec (.of K))} [GrpObj A] [GrpObj B]
+  {A B : Over (Spec (.of K))} [MonObj A] [MonObj B]
 
 /-- **The extension of a homomorphism to Néron models is a homomorphism.** Let `M` and `N` be
-Néron models over `R` of group objects `A` and `B` over `Spec K`, and let `gM`, `gN` be group
+Néron models over `R` of monoid objects `A` and `B` over `Spec K`, and let `gM`, `gN` be group
 object structures on `M.model` and `N.model` for which `M.genericIso` and `N.genericIso` are
-homomorphisms (for instance `NeronModel.grpObj`, by `NeronModel.isMonHom_genericIso_grpObj`).
-For every homomorphism `u : A ⟶ B` of group objects, its extension `M.map N u` given by the Néron
-mapping property is a homomorphism of group objects. This specializes
-`NeronModel.isMonHom_of_isMonHom_map`.
+homomorphisms (for instance `NeronModel.grpObj`, by `NeronModel.isMonHom_genericIso_grpObj`,
+when `A` and `B` are group objects). For every homomorphism `u : A ⟶ B` of monoid objects, its
+extension `M.map N u` given by the Néron mapping property is a homomorphism of group objects.
+This specializes `NeronModel.isMonHom_of_isMonHom_map`.
 
-This is the statement that the extension `u : 𝒜 → ℬ` of an isogeny `u_K` to Néron models is a
-morphism of group schemes, Raynaud, *Hauteurs et isogénies*, §1.1, p. 201; here `R` is any domain
-with fraction field `K`, the Néron models are locally of finite type (`NeronModel`), and `u` is
-any homomorphism of group objects. -/
+Raynaud's statement that the extension `u : 𝒜 → ℬ` of an isogeny `u_K` to Néron models is a
+morphism of group schemes (*Hauteurs et isogénies*, §1.1, p. 201) is the special case of abelian
+varieties `A`, `B` and an isogeny `u`; here `R` is any domain with fraction field `K`, the Néron
+models are locally of finite type (`NeronModel`), and `u` is any homomorphism of monoid objects. -/
 theorem isMonHom_map (M : NeronModel R K A) (N : NeronModel R K B) (u : A ⟶ B) [IsMonHom u]
     (gM : GrpObj M.model) (hM : letI := gM; IsMonHom M.genericIso.hom) (gN : GrpObj N.model)
     (hN : letI := gN; IsMonHom N.genericIso.hom) :

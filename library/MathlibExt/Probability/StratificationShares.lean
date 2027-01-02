@@ -65,10 +65,6 @@ namespace MathlibExt.Probability.Stratification
 variable {α J : Type*} [MeasurableSpace α] [Fintype J] {μ : Measure α} [IsProbabilityMeasure μ]
   (S : Stratification μ J)
 
--- The probability of a cell is positive.
-private lemma weight_pos (j : J) : 0 < S.weight j :=
-  ENNReal.toReal_pos (S.mass_ne_zero j) (measure_ne_top _ _)
-
 -- A stratification of a probability measure has at least one cell.
 include S in
 private lemma nonempty_index : Nonempty J := by

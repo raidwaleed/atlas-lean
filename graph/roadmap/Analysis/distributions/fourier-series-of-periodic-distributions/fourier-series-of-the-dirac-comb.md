@@ -25,7 +25,7 @@ Both series converge after evaluation on each Schwartz test. On the right the te
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 11](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=34), §11.11, Theorem 11.45 and (11.41)–(11.44) on p. 319, followed by the identity (11.46) and the paragraph interpreting its coefficients on p. 320; §11.4, (11.11), p. 298, for convergence on tests.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.11, Theorem 11.45 and (11.41)–(11.44) on p. 319, followed by the identity (11.46) and the paragraph interpreting its coefficients on p. 320; §11.4, (11.11), p. 298, for convergence on tests.
 - Semyon Dyatlov, [*Lecture notes for 18.155: distributions, elliptic regularity, and applications to PDEs*](https://math.mit.edu/~dyatlov/18.155/155-notes.pdf#page=133), 1 December 2026, §11.2.6, Theorem 11.32, (11.53)–(11.54), p. 133; the coefficients of the periodic point mass are also given on p. 135.
 - [Poisson summation on Schwartz functions in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/PoissonSummation.lean#L215), in the unit-lattice, cycle-frequency convention.
 

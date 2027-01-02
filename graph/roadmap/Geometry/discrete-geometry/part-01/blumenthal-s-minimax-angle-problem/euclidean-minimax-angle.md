@@ -8,10 +8,6 @@ $$
 \alpha_d(n)=\inf\{\angle P:P\subseteq\mathbb{R}^d,\ |P|=n\}.
 $$
 
-## Depends on
-
-- [Angle bound of a Euclidean point set](point-set-angle-bound.md)
-
 ## Sources
 
 Source: T. Lim and R. J. McCann, *On the Cardinality of Sets in $\mathbb{R}^d$ Obeying a

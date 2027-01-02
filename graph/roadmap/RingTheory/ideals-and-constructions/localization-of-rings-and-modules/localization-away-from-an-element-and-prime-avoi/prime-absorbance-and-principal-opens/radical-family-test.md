@@ -2,6 +2,10 @@
 
 Let $R$ be a commutative ring with $1\ne0$. It has prime absorbance if and only if the following condition holds for every prime $\mathfrak p$ and every family of radical ideals $(J_i)_{i\in I}$: if $\bigcap_i J_i\subseteq\mathfrak p$, then $J_i\subseteq\mathfrak p$ for some $i$. No finite generation or finiteness of the family is assumed here. The receiving ideal must still be prime.
 
+## Proof sketch
+
+Choose $f$ specifying the primes below $\mathfrak p$. Since $f$ is outside $\mathfrak p$, it is outside at least one member of the given intersection. Separate it from that radical ideal by a prime containing the ideal, then use the principal open to show that this prime lies below $\mathfrak p$. The reverse implication uses that prime ideals are radical.
+
 ## Depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)

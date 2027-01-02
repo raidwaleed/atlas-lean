@@ -44,12 +44,20 @@ $q_X$; its source is fixed by $X_0$ and the extension, while the quotient uses t
   for the finite projective cotangent module
 - [The Cartier dual of a p-divisible group](../../group-schemes/p-divisible-groups/geometric-cartier-dual-tower.md),
   for the tower defining $X^t$
+- [The covariant Dieudonné crystal of a p-divisible group](../../p-adic-cohomology/crystalline-cohomology-and-dieudonne-theory/full-covariant-dieudonne-realization.md), for the finite projective crystal from the crystalline extension sheaf of the dual.
+- [Linearization on the full crystalline basis](../../p-adic-cohomology/crystalline-cohomology-and-dieudonne-theory/full-pdcrystalline-ext-modules/linearization.md), for transition maps.
+- [Cartier dual tower map](../../group-schemes/p-divisible-groups/pdivisible-cartier-group-maps/cartier-dual-tower-map.md) and [covariant full map](../../group-schemes/p-divisible-groups/pdivisible-cartier-group-maps/covariant-full-map.md), for precomposition by the dual map in crystalline Ext.
+- [The nilradical is the intersection of the prime ideals](../../../RingTheory/commutative-rings/ideals-and-ideal-operations/prime-ideals-and-radicals/nilradical-intersection-of-primes.md), for testing the rank after reduction.
+- [Vector extensions from one torsion level](vector-extensions-from-one-torsion-level.md)
+- [Additive characters and the dual tangent module](additive-characters-and-the-dual-tangent-module.md)
+- [Tangent exactness for a vector extension](tangent-exactness-for-a-vector-extension.md)
+- Crystalline comparison input to check: for a marked lift $X$, identify the crystal value naturally with the Lie module of the universal vector extension of $X$, with the usual scalar action on tangents. The tangent ranks of $X$ and $X^t$ add to the height.
 
 ## Expansion
 
-Separate the construction of the crystal value and its transition isomorphisms from the
-identification of the kernel of $q_X$ with the cotangent module of the dual. The bound on the
-individual operations above is the one in Chai and Oort (2.2).
+Use the crystalline extension sheaf of $X_0^t$ on the full basis, then restrict to the specified extensions. Check the comparison with universal vector extensions and the rank formula against the sources; the ordinary fppf extensions of $X$ below are not the crystalline construction. Keep the individual bound of Chai and Oort (2.2): $x^b=b!\gamma_b(x)=0$ on $I$, without assuming a bound on products of divided powers.
+
+For a lift $X$, the two character calculations represent vector extensions in the coefficient module by $\operatorname{Lie}(X^t/R)^\vee$. Take the extension for the identity and apply tangent exactness. To see the crystal rank even without choosing a lift to $R$, apply the calculation to $X_0$ over the identity extension and use the transition to $R_0$.
 
 ## Sources
 

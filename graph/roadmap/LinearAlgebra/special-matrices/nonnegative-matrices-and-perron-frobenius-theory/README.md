@@ -2,6 +2,9 @@
 
 Nonnegative matrices: irreducible, primitive, stochastic, row- and doubly stochastic, Birkhoff–von Neumann, Sinkhorn scaling, Z- and M-matrices, Hurwitz stability; the Perron root, positive eigenvectors, row-sum normalization, nonlinear Perron–Frobenius theory and two-layer M-connectivity.
 
+Mathematics Subject Classification (MSC2020): 15B48.
+
+- [Spectra of nonnegative matrices, invariant cones and copositivity: core results](spectra-of-nonnegative-matrices-core-results.md)
 - [M-matrices and inverse-positive matrices](m-matrices-and-inverse-positive-matrices/README.md)
 - [Stochastic and doubly stochastic matrices](stochastic-and-doubly-stochastic-matrices/README.md)
 - [Perron–Frobenius theorem](perron-frobenius-theorem/README.md)

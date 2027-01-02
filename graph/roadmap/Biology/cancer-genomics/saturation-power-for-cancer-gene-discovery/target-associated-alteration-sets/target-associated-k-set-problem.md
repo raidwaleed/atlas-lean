@@ -8,7 +8,7 @@ rewarding coverage of high-target samples and penalizing samples covered more th
 
 Its further properties have pages of their own: [the weight as coverage minus penalties](../target-weight-eq-coverage-sub.md), [the unit-weight case](../target-weight-unit.md), [the gain of the greedy stage](../target-weight-insert-sub-eq-reset.md), [the $1/k$ guarantee of the greedy algorithm for $k > 0$](../greedy-run-approximation.md) and [its tightness](../exists-tight-greedy-run.md).
 
-## Expansion
+## Proof sketch
 
 With $w_j = p_j = 1$, $W(S) = |U_S| - \sum_{g \in S} |A_g| + |U_S|$ is the objective of the maximum weight submatrix problem, coverage minus overlap. That problem takes the best set of exactly $k$ genes, this one the best set of at most $k$, and the two optima can differ: for three genes altered in the same single sample and $k = 3$ they are $-1$ and $1$. The greedy stage weight is exactly the marginal gain of $W$, since after the reset a previously covered sample contributes $-p_j$, the penalty for covering it again; for $k > 0$ the best positive first pick, or the empty set when no gain is positive, is worth at least $W(S^*)/k$ because $W(S^*) \le \sum_{g \in S^*} \sum_{j \in A_g} w_j$ and later stages never decrease $W$, giving the $1/k$ guarantee. The planted-model result is a concentration argument: with enough samples, the empirical weights of planted genes exceed those of independently altered genes, uniformly over the $n$ genes and $k$ stages. Significance is assessed by permuting target values across samples while keeping the alteration sets fixed.
 

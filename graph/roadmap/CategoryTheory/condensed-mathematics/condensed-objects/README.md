@@ -12,5 +12,5 @@ The argument of a condensed object is a compact test space, not just a point. Th
 
 ## In Mathlib
 
-- [Comparison of the Stonean and compact Hausdorff sites (`equivalence`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Equivalence.lean#L50 "Condensed.StoneanCompHaus.equivalence")
-- [From a sheaf on compact Hausdorff spaces to a condensed object (`ofSheafCompHaus`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Explicit.lean#L108 "Condensed.ofSheafCompHaus")
+- [Comparison of the Stonean and compact Hausdorff sites (`equivalence`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Equivalence.lean#L53 "Condensed.StoneanCompHaus.equivalence")
+- [From a sheaf on compact Hausdorff spaces to a condensed object (`ofSheafCompHaus`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Explicit.lean#L109 "Condensed.ofSheafCompHaus")

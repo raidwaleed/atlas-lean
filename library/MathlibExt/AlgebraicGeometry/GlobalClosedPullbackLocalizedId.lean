@@ -11,6 +11,7 @@ public import MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms
 import MathlibExt.AlgebraicGeometry.DerivedPullbackCylinder
 import MathlibExt.AlgebraicGeometry.SimplicialWeakCobase
 import MathlibExt.Topology.Homotopy.WeakHomotopyEquivalenceLaws
+import Mathlib.CategoryTheory.Limits.Types.Pushouts
 
 /-!
 # Identity pullback on global closed forms

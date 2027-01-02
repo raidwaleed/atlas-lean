@@ -12,6 +12,6 @@ The diagram may use objects already obtained by taking limits. This differs from
 
 ## In Mathlib
 
-- [Objects admitting one limit presentation of a specified shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/LimitsOfShape.lean#L117 "CategoryTheory.ObjectProperty.limitsOfShape")
-- [Closure for finite indexing categories](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/FiniteLimits.lean#L31 "CategoryTheory.ObjectProperty.IsClosedUnderFiniteLimits")
-- [Closure for the discrete two-object shape](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/ObjectProperty/FiniteProducts.lean#L37 "CategoryTheory.ObjectProperty.IsClosedUnderBinaryProducts")
+- [Objects admitting one limit presentation of a specified shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/LimitsOfShape.lean#L120 "CategoryTheory.ObjectProperty.limitsOfShape")
+- [Closure for finite indexing categories](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/FiniteLimits.lean#L34 "CategoryTheory.ObjectProperty.IsClosedUnderFiniteLimits")
+- [Closure for the discrete two-object shape](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/ObjectProperty/FiniteProducts.lean#L40 "CategoryTheory.ObjectProperty.IsClosedUnderBinaryProducts")

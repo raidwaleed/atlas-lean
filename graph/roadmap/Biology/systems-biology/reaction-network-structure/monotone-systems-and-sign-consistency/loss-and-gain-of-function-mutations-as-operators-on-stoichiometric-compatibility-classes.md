@@ -10,10 +10,6 @@ Let a chemical reaction network with $n$ species and $r$ reactions evolve by $\d
 1. If $SC(x) = SC(y)$, then $N P_{L_j}(x) = N P_{L_j}(y) = \tilde c$, so $SC(P_{L_j}(x)) = SC(P_{L_j}(y))$. Under the global stability condition, trajectories from $P_{L_j}(x)$ and $P_{L_j}(y)$ converge to the same mutated steady state; in particular the mutated steady state is the same whether the mutation is applied to the initial state $x_0$ or to the healthy steady state $x_e$.
 2. If $\operatorname{rank} G_H(S) = \operatorname{rank} S$, then $\ker G_H(S)^{\top} = \ker S^{\top}$, so the mutated and healthy networks have the same compatibility classes. If both networks satisfy the global stability condition, then initial states in one class of the healthy network converge, under the mutated dynamics $\dot x = G_H(S) v(x,k)$, to one common mutated steady state.
 
-## Depends on
-
-- [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
-
 ## Expansion
 
 Part 1 is a direct computation: $N P_{L_j}(x) = \tilde x_1 + N_2\tilde x_2 = \tilde c$, which depends on $x$ only through $c = Nx$; removing the elemental species $A_j$ and all compounds containing it sets the total of its conservation law to zero while leaving the other totals unchanged. Part 2 uses $\ker S^{\top} \subseteq \ker G_H(S)^{\top}$ (a vector orthogonal to all columns is orthogonal to the remaining ones), and equal rank gives equal dimension, hence equality. The global stability condition then reduces the comparison of healthy and mutated long-term behaviour to the comparison of two steady states determined by the conserved totals, which is how such networks are used to simulate the effect of oncogenic mutations (for example in G1–S cell-cycle signalling) without re-simulating from the original initial condition. When removing reactions drops the rank, new conservation laws appear and the mutated network has finer compatibility classes, so the long-term state can depend on more of the initial condition.

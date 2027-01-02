@@ -11,6 +11,8 @@ The Vickrey outcome of a package auction lies in the core whenever every bidder 
 
 Here bidders are substitutes if $w(N)-w(N\setminus L)\geq\sum_{i\in L}\big(w(N)-w(N\setminus\{i\})\big)$ for all $L\subseteq N$, which is equivalent to Vickrey payoffs lying in the core.
 
+**Valuations that are not monotone.** Suppose that items may stay unsold, and let $w(L)$ be the maximal value of such allocations. Then the $v_i$ need not be monotone. Replace each of them by $v_i^+(S)=\max_{T\subseteq S}v_i(T)$, which is monotone. An allocation for the $v_i^+$ can be trimmed, bundle by bundle, to an allocation for the $v_i$ with the same value. So the numbers $w(L)$, the Vickrey payoffs and the core are the same for both, and the theorem holds if gross substitutes is required of the $v_i^+$ in place of the $v_i$.
+
 ## Expansion
 
 - Show that Vickrey payoffs lie in the core iff the bidders-are-substitutes inequality holds for every coalition.

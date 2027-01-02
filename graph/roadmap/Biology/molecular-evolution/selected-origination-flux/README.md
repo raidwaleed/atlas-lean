@@ -35,6 +35,6 @@ effects.
 
 ## In Mathlib
 
-- [Conditional probability times the probability of the conditioning event](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/ConditionalProbability.lean#L262 "ProbabilityTheory.cond_mul_eq_inter")
-- [Strict exponential bound away from zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Exponential.lean#L619 "Real.add_one_lt_exp")
-- [Strict increase from a positive derivative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/Deriv/MeanValue.lean#L389 "strictMono_of_deriv_pos")
+- [Conditional probability times the probability of the conditioning event](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/ConditionalProbability.lean#L273 "ProbabilityTheory.cond_mul_eq_inter")
+- [Strict exponential bound away from zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/Exponential.lean#L652 "Real.add_one_lt_exp")
+- [Strict increase from a positive derivative](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/Deriv/MeanValue.lean#L386 "strictMono_of_deriv_pos")

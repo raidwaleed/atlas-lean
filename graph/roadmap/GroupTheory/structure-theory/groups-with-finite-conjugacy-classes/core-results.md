@@ -14,17 +14,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Dietzmann's lemma: a finite normal set of elements of finite order generates a finite subgroup: [Dietzmann's lemma on finite normal sets of elements of finite order](dietzmann-lemma.md)
+- In a group with finite conjugacy classes the torsion elements form a subgroup containing the derived subgroup: [Elements of finite order in a group with finite conjugacy classes](elements-of-finite-order.md)
+- Neumann's theorem: conjugacy classes have bounded size exactly when the derived subgroup is finite: [Neumann's theorem on conjugacy classes of bounded size](neumann-theorem-on-bounded-classes.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Finitely generated groups with finite conjugacy classes have centre of finite index
-2. Dietzmann's lemma: a finite normal set of elements of finite order generates a finite subgroup
-3. In a group with finite conjugacy classes the torsion elements form a subgroup containing the derived subgroup
-4. Neumann's theorem: conjugacy classes have bounded size exactly when the derived subgroup is finite
-5. Bounds on the order of the derived subgroup of a finite group in terms of the largest conjugacy class size
-6. A group covered by finitely many abelian subgroups has centre of finite index
-7. Neumann's theorem: every subgroup has finitely many conjugates exactly when the centre has finite index
-8. A periodic group with finite conjugacy classes is locally finite
-9. Finitely generated groups exhausted by the upper FC-central series are virtually nilpotent
+2. Bounds on the order of the derived subgroup of a finite group in terms of the largest conjugacy class size
+3. A group covered by finitely many abelian subgroups has centre of finite index
+4. Neumann's theorem: every subgroup has finitely many conjugates exactly when the centre has finite index
+5. A periodic group with finite conjugacy classes is locally finite; a part, a special case or a related result is on [Dietzmann's lemma on finite normal sets of elements of finite order](dietzmann-lemma.md)
+6. Finitely generated groups exhausted by the upper FC-central series are virtually nilpotent
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

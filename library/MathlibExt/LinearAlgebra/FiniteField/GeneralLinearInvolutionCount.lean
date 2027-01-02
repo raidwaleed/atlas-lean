@@ -189,13 +189,15 @@ private theorem card_shift (K : Type*) [Field K] (n r : ℕ) :
       (toLin' X).comp (toLin' X) = (-2 : K) • toLin' X := by
     have expand : (X + 1) * (X + 1) = (X * X + (X + X)) + 1 := by
       simp [add_mul, mul_add, add_assoc]
-    rw [← toLin'_mul, ← map_smul, toLin'.injective.eq_iff, neg_smul, two_smul]
+    rw [show (toLin' X).comp (toLin' X) = toLin' (X * X) from (mulVecLin_mul X X).symm,
+      ← map_smul, toLin'.injective.eq_iff, neg_smul, two_smul]
     rw [expand, eq_neg_iff_add_eq_zero]
     simp
   let unit (X : M) (h : X * X = 1) : Matrix.GeneralLinearGroup (Fin n) K := ⟨X, X, h, h⟩
   apply Nat.card_congr
   refine {
-    toFun := fun ⟨A, hA, hr⟩ ↦ ⟨toLin' ((A : M) - 1), (shift _).mp ?_, hr⟩
+    toFun := fun ⟨A, hA, hr⟩ ↦ ⟨toLin' ((A : M) - 1), (shift _).mp ?_,
+      (finrank_range_mulVecLin _).trans hr⟩
     invFun := fun ⟨B, hB, hr⟩ ↦ ?_
     left_inv := ?_
     right_inv := ?_ }
@@ -205,7 +207,8 @@ private theorem card_shift (K : Type*) [Field K] (n r : ℕ) :
     refine ⟨unit X hX, Units.ext ?_, ?_⟩
     · simpa [pow_two, unit] using hX
     · have h : toLin' (X - 1) = B := by simp [X]
-      exact (congrArg (fun f : Module.End K (Fin n → K) ↦ Module.finrank K f.range) h).trans hr
+      exact (X - 1).finrank_range_mulVecLin.symm.trans
+        ((congrArg (fun f : Module.End K (Fin n → K) ↦ Module.finrank K f.range) h).trans hr)
   · intro A
     apply Subtype.ext
     apply Units.ext

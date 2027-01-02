@@ -82,7 +82,7 @@ size in norm, the sum of fractional parts lies between `0.49` and `0.51`
 times the sample size. -/
 theorem fractional_test :
     ∃ I : Finset ℤ, ∃ δ : ℝ, 0 < δ ∧ ∀ (S : Finset ℕ) (t : ℕ → ℝ),
-      (∀ n ∈ I, n ≠ 0 → ‖∑ i ∈ S, fourier n (t i : AddCircle (1 : ℝ))‖ ≤ δ * S.card) →
+      (∀ n ∈ I, n ≠ 0 → ‖∑ i ∈ S, AddCircle.fourier n (t i : AddCircle (1 : ℝ))‖ ≤ δ * S.card) →
       49 / 100 * (S.card : ℝ) ≤ ∑ i ∈ S, Int.fract (t i) ∧
       ∑ i ∈ S, Int.fract (t i) ≤ 51 / 100 * S.card := by
   obtain ⟨I, δ, hδ, h⟩ := fourier_reflection tent (by norm_num : (0 : ℝ) < 1 / 100)
@@ -90,8 +90,8 @@ theorem fractional_test :
   intro S t ht
   refine ⟨tent_lower S t (h S (fun i => ↑(t i)) _ ht), ?_⟩
   have hn (n) (h₁ : n ∈ I) (h₂ : n ≠ 0) :
-      ‖∑ i ∈ S, fourier n (↑(-t i) : AddCircle (1 : ℝ))‖ ≤ δ * S.card := by
-    simp only [AddCircle.coe_neg, fourier_apply, zsmul_neg, toCircle_neg, Circle.coe_inv_eq_conj,
+      ‖∑ i ∈ S, AddCircle.fourier n (↑(-t i) : AddCircle (1 : ℝ))‖ ≤ δ * S.card := by
+    simp only [AddCircle.coe_neg, AddCircle.fourier_apply, zsmul_neg, toCircle_neg, Circle.coe_inv_eq_conj,
       ← map_sum, Complex.norm_conj]
     exact ht n h₁ h₂
   have hh := tent_lower S (fun i => -t i) (h S (fun i => ↑(-t i)) _ hn)
@@ -125,7 +125,7 @@ private lemma one_cut {d : ℕ} (hd : 1 ≤ d) (hd' : d ≤ 3) :
   intro n hn hn'
   refine le_trans (le_of_eq (congrArg norm (sum_congr rfl ?_))) (hR n hn hn' v hv hv')
   intro p _
-  rw [fourier_coe_apply, Real.fourierChar_apply]
+  rw [AddCircle.fourier_coe_apply, Real.fourierChar_apply]
   push_cast
   congr 1
   ring

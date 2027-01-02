@@ -11,6 +11,7 @@ module
 public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic
+import MathlibExt.NumberTheory.MockSeriesWalk
 
 namespace MetaMathlibExt
 namespace OnoSeven
@@ -22,41 +23,9 @@ public def lin (q : Op) : S := 1 + X^q.1 * C q.2.1
 public def walk (ops : ℕ → Op) : ℕ → S
   | 0 => 1
   | k+1 => let q:=ops k; walk ops k * (if q.2.2 then (lin q).invOfUnit 1 else lin q)
-private def shifted (f : ℕ → ℤ) (d n : ℕ) := if d≤n then f (n-d) else 0
-private def spec (q : Op) (v w : ℕ → ℤ) (n : ℕ) := if q.2.2 then
-  w n+q.2.1*shifted w q.1 n=v n else v n+q.2.1*shifted v q.1 n=w n
-private lemma coeffLin (v : S) (q : Op) (n : ℕ) : coeff n (v*lin q)=
-    coeff n v+q.2.1*shifted (fun i => coeff i v) q.1 n := by
-  rw [lin,mul_add,mul_one,map_add,←mul_assoc,coeff_mul_C,coeff_mul_X_pow']
-  exact congrArg (_+·) (mul_comm ..)
-private lemma walkEq (H K : ℕ) (ops : ℕ → Op) (t : ℕ → ℕ → ℤ)
-    (init : ∀ n ≤ H, t 0 n = if n = 0 then 1 else 0)
-    (good : ∀ k < K, 0 < (ops k).1 ∧ ∀ n ≤ H, spec (ops k) (t k) (t (k + 1)) n) :
-    ∀ k≤K,∀ n≤H,coeff n (walk ops k)=t k n := by
-  intro k; induction k with
-  | zero => intro _ n hh; rw [walk,coeff_one,init n hh]
-  | succ k ih =>
-    intro hk n hn; have old:=ih (by omega); obtain ⟨hd,law⟩:=good k (by omega)
-    cases flag:(ops k).2.2 with
-    | false =>
-      rw [walk,flag]; simp only [Bool.false_eq_true,ite_false]; rw [coeffLin]
-      have e:=law n hn; simp only [spec,flag,Bool.false_eq_true,ite_false] at e
-      rw [old _ hn]; unfold shifted at *; split <;> rename_i hv
-      · dsimp only; rw [old (n-(ops k).1) (by omega)]; simpa only [hv,ite_true] using e
-      · simpa only [hv,ite_false] using e
-    | true =>
-      have oneC : constantCoeff (lin (ops k))=1 := by
-        simp [lin,map_add,map_mul,map_pow,zero_pow (Nat.ne_of_gt hd)]
-      have back : walk ops (k+1)*lin (ops k)=walk ops k := by
-        rw [walk,flag]; simp only [ite_true]; rw [mul_assoc,invOfUnit_mul _ _ oneC,mul_one]
-      induction n using Nat.strong_induction_on with
-      | ind n inat =>
-        have z:=congrArg (coeff n) back; rw [coeffLin,old _ hn] at z
-        have e:=law n hn; simp only [spec,flag,ite_true] at e; unfold shifted at e z
-        split at z <;> rename_i hz
-        · rw [ite_eq_left hz] at e; dsimp only at z
-          rw [inat (n-(ops k).1) (by omega) (by omega)] at z; linarith
-        · rw [ite_eq_right hz] at e; linarith
+
+open MockSeriesWalk (spec walkEqOfChecks)
+
 private def cell (t : Array (Array ℤ)) (j n : ℕ) : ℤ := ((t[j]!).getD n 0)
 public def etaWord := (List.range 20).flatMap (fun i => let d:=i+1; [(d,(-1:ℤ),true)] ++
   (if d%7=1 ∨ d%7=6 ∨ d%7=0 then [(d,-1,false),(d,-1,false)] else []))
@@ -116,22 +85,9 @@ private lemma etaCheck2 : ∀ (a : Fin 12) (b : Fin 21), let k:=24+a.val
     0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT (k+1)) b.val := by
   unfold spec; decide +kernel
 private lemma etaSound (k n : ℕ) (hk : k ≤ 36) (hn : n ≤ 20) : coeff n (walk etaOp k)=etaT k n := by
-  apply walkEq 20 36 etaOp etaT _ _ k hk n hn
-  · intro z hz; exact etaInit ⟨z,by omega⟩
-  · intro j hj
-    have e (x : Fin 21) : 0<(etaOp j).1 ∧ spec (etaOp j) (etaT j) (etaT (j+1)) x.val := by
-      by_cases b0 : j<12
-      · have d : j=0+(j-0) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck0 ⟨j-0,by omega⟩ x)
-      by_cases b12 : j<24
-      · have d : j=12+(j-12) := by omega
-        exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-          (k+1)) x.val) d) (etaCheck1 ⟨j-12,by omega⟩ x)
-      have d : j=24+(j-24) := by omega
-      exact Eq.mpr (congrArg (fun k => 0<(etaOp k).1 ∧ spec (etaOp k) (etaT k) (etaT
-        (k+1)) x.val) d) (etaCheck2 ⟨j-24,by omega⟩ x)
-    exact ⟨(e 0).1,fun n hn => (e ⟨n,by omega⟩).2⟩
+  exact walkEqOfChecks lin (fun _ => rfl) walk (fun _ => rfl) (fun _ _ => rfl)
+    20 36 etaOp etaT etaInit etaCheck0 etaCheck1 etaCheck2 k hk n hn
+
 public abbrev R := ZMod 7
 public def geom (d : ℕ) (s : R) (v : ℕ → R → ℤ) (n : ℕ) (r : R) : ℤ :=
   if 0<d ∧ d≤n then v n r+geom d s v (n-d) (r-s) else v n r
@@ -4398,227 +4354,169 @@ private lemma reduce (d : Fin 7) (w : V) : annihilates d w ↔ ∀ j:Fin 21,let 
     w 0*v 0+w 1*v 1+w 2*v 2+w 3*v 3=0 := by
   apply forall_congr'; intro j; simp only [Fin.sum_univ_four]
   simp only [nc _ _ (by omega : 7*j.val+d.val≤146)]; rfl
+
+/-- If the weights annihilate row `n` and its four entries are `a`, `b`, `c`, `d`,
+then the corresponding rational linear combination vanishes. -/
+private lemma rowEquation (w : V) (n : ℕ) {a b c d : ℤ}
+    (h : w 0 * number n 0 + w 1 * number n 1 + w 2 * number n 2 + w 3 * number n 3 = 0)
+    (ha : number n 0 = a) (hb : number n 1 = b) (hc : number n 2 = c) (hd : number n 3 = d) :
+    w 0 * a + w 1 * b + w 2 * c + w 3 * d = 0 := by
+  rw [← ha, ← hb, ← hc, ← hd]
+  exact h
+
+/-- Weights satisfying the restrictions at residue `d` annihilate any integer row
+satisfying the profile at `d`. -/
+private lemma profileOrthogonal (d : Fin 7) (w : V) (v : Fin 4 → ℤ)
+    (h : restrictions d w) (e : profile d v) :
+    w 0 * v 0 + w 1 * v 1 + w 2 * v 2 + w 3 * v 3 = 0 := by
+  fin_cases d
+  · rw [e]
+    linear_combination (v 0 : ℚ) * h.1 + (v 1 : ℚ) * h.2.1 + (v 3 : ℚ) * h.2.2
+  · rw [e.1, e.2]
+    linear_combination (v 0 : ℚ) * h.1 + (v 3 : ℚ) * h.2
+  · rw [e]
+    linear_combination (v 3 : ℚ) * h.1 + (v 1 : ℚ) * h.2.1 + (v 2 : ℚ) * h.2.2
+  · rw [e.1, e.2]
+    linear_combination (v 2 : ℚ) * h.1 + (v 3 : ℚ) * h.2
+  · rw [e.1, e.2]
+    linear_combination (v 3 : ℚ) * h.1 + (v 2 : ℚ) * h.2
+  · rw [e.1, e.2.1, e.2.2]
+    change w 0 + w 1 + w 2 + w 3 = 0 at h
+    linear_combination (v 3 : ℚ) * h
+  · rw [h.1, h.2.1, h.2.2]
+    have g : (v 0 : ℚ) + v 1 = v 2 + v 3 := by exact_mod_cast e
+    linear_combination w 0 * g
+
 private lemma complete (d : Fin 7) (w : V) : annihilates d w ↔ restrictions d w := by
-  rw [reduce]; fin_cases d
-  · change (∀ j:Fin 21,_) ↔ (w 0=0 ∧ w 1=0 ∧ w 2+w 3=0); constructor
-    · intro h
-      have e0 := h 0
-      have e1 := h 1
-      have e2 := h 2
-      change w 0*(number 0 0:ℚ)+w 1*(number 0 1:ℚ)+
-        w 2*(number 0 2:ℚ)+w 3*(number 0 3:ℚ)=0 at e0
-      rw [show number 0 0=1 by decide +kernel,
-        show number 0 1=0 by decide +kernel,
-        show number 0 2=0 by decide +kernel,
-        show number 0 3=0 by decide +kernel] at e0
+  rw [reduce]
+  constructor
+  · intro h
+    fin_cases d
+    · change w 0=0 ∧ w 1=0 ∧ w 2+w 3=0
+      have e0 := rowEquation w 0 (h 0)
+        (show number 0 0=1 by decide +kernel)
+        (show number 0 1=0 by decide +kernel)
+        (show number 0 2=0 by decide +kernel)
+        (show number 0 3=0 by decide +kernel)
       norm_num at e0
-      change w 0*(number 7 0:ℚ)+w 1*(number 7 1:ℚ)+
-        w 2*(number 7 2:ℚ)+w 3*(number 7 3:ℚ)=0 at e1
-      rw [show number 7 0=3 by decide +kernel,
-        show number 7 1=2 by decide +kernel,
-        show number 7 2=2 by decide +kernel,
-        show number 7 3=2 by decide +kernel] at e1
+      have e1 := rowEquation w 7 (h 1)
+        (show number 7 0=3 by decide +kernel)
+        (show number 7 1=2 by decide +kernel)
+        (show number 7 2=2 by decide +kernel)
+        (show number 7 3=2 by decide +kernel)
       norm_num at e1
-      change w 0*(number 14 0:ℚ)+w 1*(number 14 1:ℚ)+
-        w 2*(number 14 2:ℚ)+w 3*(number 14 3:ℚ)=0 at e2
-      rw [show number 14 0=19 by decide +kernel,
-        show number 14 1=20 by decide +kernel,
-        show number 14 2=19 by decide +kernel,
-        show number 14 3=19 by decide +kernel] at e2
+      have e2 := rowEquation w 14 (h 2)
+        (show number 14 0=19 by decide +kernel)
+        (show number 14 1=20 by decide +kernel)
+        (show number 14 2=19 by decide +kernel)
+        (show number 14 3=19 by decide +kernel)
       norm_num at e2
       exact ⟨by linarith,by linarith,by linarith⟩
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+0) 2=number (7*j.val+0) 3) j
-      change w 0*(number (7*j.val+0) 0:ℚ)+w 1*(number (7*j.val+0) 1:ℚ)+w 2*(number
-        (7*j.val+0) 2:ℚ)+w 3*(number (7*j.val+0) 3:ℚ)=0
-      have g : (number (7*j.val+0) 2:ℚ)=(number (7*j.val+0) 3:ℚ) := by exact_mod_cast e
-      have g0:=g
-      rcases h with ⟨h0,h1,h2⟩
-      linear_combination ((number (7*j.val+0) 3:ℚ))*h2+w 2*g0+(number
-        (7*j.val+0) 0:ℚ)*h0+(number (7*j.val+0) 1:ℚ)*h1
-  · change (∀ j:Fin 21,_) ↔ (w 0=0 ∧ w 1+w 2+w 3=0); constructor
-    · intro h
-      have e0 := h 0
-      have e1 := h 1
-      change w 0*(number 1 0:ℚ)+w 1*(number 1 1:ℚ)+
-        w 2*(number 1 2:ℚ)+w 3*(number 1 3:ℚ)=0 at e0
-      rw [show number 1 0=1 by decide +kernel,
-        show number 1 1=0 by decide +kernel,
-        show number 1 2=0 by decide +kernel,
-        show number 1 3=0 by decide +kernel] at e0
+    · change w 0=0 ∧ w 1+w 2+w 3=0
+      have e0 := rowEquation w 1 (h 0)
+        (show number 1 0=1 by decide +kernel)
+        (show number 1 1=0 by decide +kernel)
+        (show number 1 2=0 by decide +kernel)
+        (show number 1 3=0 by decide +kernel)
       norm_num at e0
-      change w 0*(number 8 0:ℚ)+w 1*(number 8 1:ℚ)+
-        w 2*(number 8 2:ℚ)+w 3*(number 8 3:ℚ)=0 at e1
-      rw [show number 8 0=4 by decide +kernel,
-        show number 8 1=3 by decide +kernel,
-        show number 8 2=3 by decide +kernel,
-        show number 8 3=3 by decide +kernel] at e1
+      have e1 := rowEquation w 8 (h 1)
+        (show number 8 0=4 by decide +kernel)
+        (show number 8 1=3 by decide +kernel)
+        (show number 8 2=3 by decide +kernel)
+        (show number 8 3=3 by decide +kernel)
       norm_num at e1
       exact ⟨by linarith,by linarith⟩
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+1) 1=number (7*j.val+1) 2 ∧
-        number (7*j.val+1) 2=number (7*j.val+1) 3) j
-      change w 0*(number (7*j.val+1) 0:ℚ)+w 1*(number (7*j.val+1) 1:ℚ)+w 2*(number
-        (7*j.val+1) 2:ℚ)+w 3*(number (7*j.val+1) 3:ℚ)=0
-      have g : (number (7*j.val+1) 1:ℚ)=(number (7*j.val+1) 2:ℚ) ∧ (number
-        (7*j.val+1) 2:ℚ)=(number (7*j.val+1) 3:ℚ) := by exact_mod_cast e
-      rcases g with ⟨g0,g1⟩
-      rcases h with ⟨h0,h1⟩
-      linear_combination (number (7*j.val+1) 0:ℚ)*h0+(number (7*j.val+1) 3:ℚ)*h1+w 1*(g0+g1)+w 2*g1
-  · change (∀ j:Fin 21,_) ↔ (w 0+w 3=0 ∧ w 1=0 ∧ w 2=0); constructor
-    · intro h
-      have e0 := h 0
-      have e1 := h 1
-      have e2 := h 2
-      change w 0*(number 2 0:ℚ)+w 1*(number 2 1:ℚ)+
-        w 2*(number 2 2:ℚ)+w 3*(number 2 3:ℚ)=0 at e0
-      rw [show number 2 0=0 by decide +kernel,
-        show number 2 1=1 by decide +kernel,
-        show number 2 2=0 by decide +kernel,
-        show number 2 3=0 by decide +kernel] at e0
+    · change w 0+w 3=0 ∧ w 1=0 ∧ w 2=0
+      have e0 := rowEquation w 2 (h 0)
+        (show number 2 0=0 by decide +kernel)
+        (show number 2 1=1 by decide +kernel)
+        (show number 2 2=0 by decide +kernel)
+        (show number 2 3=0 by decide +kernel)
       norm_num at e0
-      change w 0*(number 9 0:ℚ)+w 1*(number 9 1:ℚ)+
-        w 2*(number 9 2:ℚ)+w 3*(number 9 3:ℚ)=0 at e1
-      rw [show number 9 0=4 by decide +kernel,
-        show number 9 1=5 by decide +kernel,
-        show number 9 2=4 by decide +kernel,
-        show number 9 3=4 by decide +kernel] at e1
+      have e1 := rowEquation w 9 (h 1)
+        (show number 9 0=4 by decide +kernel)
+        (show number 9 1=5 by decide +kernel)
+        (show number 9 2=4 by decide +kernel)
+        (show number 9 3=4 by decide +kernel)
       norm_num at e1
-      change w 0*(number 16 0:ℚ)+w 1*(number 16 1:ℚ)+
-        w 2*(number 16 2:ℚ)+w 3*(number 16 3:ℚ)=0 at e2
-      rw [show number 16 0=33 by decide +kernel,
-        show number 16 1=34 by decide +kernel,
-        show number 16 2=32 by decide +kernel,
-        show number 16 3=33 by decide +kernel] at e2
+      have e2 := rowEquation w 16 (h 2)
+        (show number 16 0=33 by decide +kernel)
+        (show number 16 1=34 by decide +kernel)
+        (show number 16 2=32 by decide +kernel)
+        (show number 16 3=33 by decide +kernel)
       norm_num at e2
       exact ⟨by linarith,by linarith,by linarith⟩
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+2) 0=number (7*j.val+2) 3) j
-      change w 0*(number (7*j.val+2) 0:ℚ)+w 1*(number (7*j.val+2) 1:ℚ)+w 2*(number
-        (7*j.val+2) 2:ℚ)+w 3*(number (7*j.val+2) 3:ℚ)=0
-      have g : (number (7*j.val+2) 0:ℚ)=(number (7*j.val+2) 3:ℚ) := by exact_mod_cast e
-      have g0:=g
-      rcases h with ⟨h0,h1,h2⟩
-      linear_combination (number (7*j.val+2) 3:ℚ)*h0+w 0*g0+(number
-        (7*j.val+2) 1:ℚ)*h1+(number (7*j.val+2) 2:ℚ)*h2
-  · change (∀ j:Fin 21,_) ↔ (w 0+w 2=0 ∧ w 1+w 3=0); constructor
-    · intro h
-      have e0 := h 0
-      have e1 := h 1
-      change w 0*(number 3 0:ℚ)+w 1*(number 3 1:ℚ)+
-        w 2*(number 3 2:ℚ)+w 3*(number 3 3:ℚ)=0 at e0
-      rw [show number 3 0=1 by decide +kernel,
-        show number 3 1=0 by decide +kernel,
-        show number 3 2=1 by decide +kernel,
-        show number 3 3=0 by decide +kernel] at e0
+    · change w 0+w 2=0 ∧ w 1+w 3=0
+      have e0 := rowEquation w 3 (h 0)
+        (show number 3 0=1 by decide +kernel)
+        (show number 3 1=0 by decide +kernel)
+        (show number 3 2=1 by decide +kernel)
+        (show number 3 3=0 by decide +kernel)
       norm_num at e0
-      change w 0*(number 10 0:ℚ)+w 1*(number 10 1:ℚ)+
-        w 2*(number 10 2:ℚ)+w 3*(number 10 3:ℚ)=0 at e1
-      rw [show number 10 0=6 by decide +kernel,
-        show number 10 1=6 by decide +kernel,
-        show number 10 2=6 by decide +kernel,
-        show number 10 3=6 by decide +kernel] at e1
+      have e1 := rowEquation w 10 (h 1)
+        (show number 10 0=6 by decide +kernel)
+        (show number 10 1=6 by decide +kernel)
+        (show number 10 2=6 by decide +kernel)
+        (show number 10 3=6 by decide +kernel)
       norm_num at e1
       exact ⟨by linarith,by linarith⟩
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+3) 0=number (7*j.val+3) 2 ∧
-        number (7*j.val+3) 1=number (7*j.val+3) 3) j
-      change w 0*(number (7*j.val+3) 0:ℚ)+w 1*(number (7*j.val+3) 1:ℚ)+w 2*(number
-        (7*j.val+3) 2:ℚ)+w 3*(number (7*j.val+3) 3:ℚ)=0
-      have g : (number (7*j.val+3) 0:ℚ)=(number (7*j.val+3) 2:ℚ) ∧ (number
-        (7*j.val+3) 1:ℚ)=(number (7*j.val+3) 3:ℚ) := by exact_mod_cast e
-      rcases g with ⟨g0,g1⟩
-      rcases h with ⟨h0,h1⟩
-      linear_combination (number (7*j.val+3) 2:ℚ)*h0+(number (7*j.val+3) 3:ℚ)*h1+w 0*g0+w 1*g1
-  · change (∀ j:Fin 21,_) ↔ (w 0+w 1+w 3=0 ∧ w 2=0); constructor
-    · intro h
-      have e0 := h 0
-      have e1 := h 1
-      change w 0*(number 4 0:ℚ)+w 1*(number 4 1:ℚ)+
-        w 2*(number 4 2:ℚ)+w 3*(number 4 3:ℚ)=0 at e0
-      rw [show number 4 0=1 by decide +kernel,
-        show number 4 1=1 by decide +kernel,
-        show number 4 2=0 by decide +kernel,
-        show number 4 3=1 by decide +kernel] at e0
+    · change w 0+w 1+w 3=0 ∧ w 2=0
+      have e0 := rowEquation w 4 (h 0)
+        (show number 4 0=1 by decide +kernel)
+        (show number 4 1=1 by decide +kernel)
+        (show number 4 2=0 by decide +kernel)
+        (show number 4 3=1 by decide +kernel)
       norm_num at e0
-      change w 0*(number 11 0:ℚ)+w 1*(number 11 1:ℚ)+
-        w 2*(number 11 2:ℚ)+w 3*(number 11 3:ℚ)=0 at e1
-      rw [show number 11 0=8 by decide +kernel,
-        show number 11 1=8 by decide +kernel,
-        show number 11 2=8 by decide +kernel,
-        show number 11 3=8 by decide +kernel] at e1
+      have e1 := rowEquation w 11 (h 1)
+        (show number 11 0=8 by decide +kernel)
+        (show number 11 1=8 by decide +kernel)
+        (show number 11 2=8 by decide +kernel)
+        (show number 11 3=8 by decide +kernel)
       norm_num at e1
       exact ⟨by linarith,by linarith⟩
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+4) 0=number (7*j.val+4) 1 ∧
-        number (7*j.val+4) 1=number (7*j.val+4) 3) j
-      change w 0*(number (7*j.val+4) 0:ℚ)+w 1*(number (7*j.val+4) 1:ℚ)+w 2*(number
-        (7*j.val+4) 2:ℚ)+w 3*(number (7*j.val+4) 3:ℚ)=0
-      have g : (number (7*j.val+4) 0:ℚ)=(number (7*j.val+4) 1:ℚ) ∧ (number
-        (7*j.val+4) 1:ℚ)=(number (7*j.val+4) 3:ℚ) := by exact_mod_cast e
-      rcases g with ⟨g0,g1⟩
-      rcases h with ⟨h0,h1⟩
-      linear_combination (number (7*j.val+4) 3:ℚ)*h0+(number (7*j.val+4) 2:ℚ)*h1+w 0*(g0+g1)+w 1*g1
-  · change (∀ j:Fin 21,_) ↔ (w 0+w 1+w 2+w 3=0); constructor
-    · intro h
-      have e0 := h 0
-      change w 0*(number 5 0:ℚ)+w 1*(number 5 1:ℚ)+
-        w 2*(number 5 2:ℚ)+w 3*(number 5 3:ℚ)=0 at e0
-      rw [show number 5 0=1 by decide +kernel,
-        show number 5 1=1 by decide +kernel,
-        show number 5 2=1 by decide +kernel,
-        show number 5 3=1 by decide +kernel] at e0
+    · change w 0+w 1+w 2+w 3=0
+      have e0 := rowEquation w 5 (h 0)
+        (show number 5 0=1 by decide +kernel)
+        (show number 5 1=1 by decide +kernel)
+        (show number 5 2=1 by decide +kernel)
+        (show number 5 3=1 by decide +kernel)
       norm_num at e0
       linarith
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+5) 0=number (7*j.val+5) 1 ∧
-        number (7*j.val+5) 1=number (7*j.val+5) 2 ∧ number (7*j.val+5) 2=number (7*j.val+5) 3) j
-      change w 0*(number (7*j.val+5) 0:ℚ)+w 1*(number (7*j.val+5) 1:ℚ)+w 2*(number
-        (7*j.val+5) 2:ℚ)+w 3*(number (7*j.val+5) 3:ℚ)=0
-      have g : (number (7*j.val+5) 0:ℚ)=(number (7*j.val+5) 1:ℚ) ∧ (number
-        (7*j.val+5) 1:ℚ)=(number (7*j.val+5) 2:ℚ) ∧ (number (7*j.val+5) 2:ℚ)=(number
-          (7*j.val+5) 3:ℚ) := by exact_mod_cast e
-      rcases g with ⟨g0,g1,g2⟩
-      have h0:=h
-      linear_combination (number (7*j.val+5) 3:ℚ)*h0+w 0*(g0+g1+g2)+w 1*(g1+g2)+w 2*g2
-  · change (∀ j:Fin 21,_) ↔ (w 1=w 0 ∧ w 2= -w 0 ∧ w 3= -w 0); constructor
-    · intro h
-      have e0 := h 0
-      have e1 := h 1
-      have e2 := h 2
-      change w 0*(number 6 0:ℚ)+w 1*(number 6 1:ℚ)+
-        w 2*(number 6 2:ℚ)+w 3*(number 6 3:ℚ)=0 at e0
-      rw [show number 6 0=1 by decide +kernel,
-        show number 6 1=2 by decide +kernel,
-        show number 6 2=2 by decide +kernel,
-        show number 6 3=1 by decide +kernel] at e0
+    · change w 1=w 0 ∧ w 2= -w 0 ∧ w 3= -w 0
+      have e0 := rowEquation w 6 (h 0)
+        (show number 6 0=1 by decide +kernel)
+        (show number 6 1=2 by decide +kernel)
+        (show number 6 2=2 by decide +kernel)
+        (show number 6 3=1 by decide +kernel)
       norm_num at e0
-      change w 0*(number 13 0:ℚ)+w 1*(number 13 1:ℚ)+
-        w 2*(number 13 2:ℚ)+w 3*(number 13 3:ℚ)=0 at e1
-      rw [show number 13 0=15 by decide +kernel,
-        show number 13 1=14 by decide +kernel,
-        show number 13 2=15 by decide +kernel,
-        show number 13 3=14 by decide +kernel] at e1
+      have e1 := rowEquation w 13 (h 1)
+        (show number 13 0=15 by decide +kernel)
+        (show number 13 1=14 by decide +kernel)
+        (show number 13 2=15 by decide +kernel)
+        (show number 13 3=14 by decide +kernel)
       norm_num at e1
-      change w 0*(number 20 0:ℚ)+w 1*(number 20 1:ℚ)+
-        w 2*(number 20 2:ℚ)+w 3*(number 20 3:ℚ)=0 at e2
-      rw [show number 20 0=89 by decide +kernel,
-        show number 20 1=90 by decide +kernel,
-        show number 20 2=90 by decide +kernel,
-        show number 20 3=89 by decide +kernel] at e2
+      have e2 := rowEquation w 20 (h 2)
+        (show number 20 0=89 by decide +kernel)
+        (show number 20 1=90 by decide +kernel)
+        (show number 20 2=90 by decide +kernel)
+        (show number 20 3=89 by decide +kernel)
       norm_num at e2
       exact ⟨by linarith,by linarith,by linarith⟩
-    · intro h j
-      have e := (by decide +kernel : ∀ j:Fin 21,number (7*j.val+6) 0+number
+  · intro h j
+    apply profileOrthogonal d w (fun i => number (7 * j.val + d.val) i.val) h
+    fin_cases d
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+0) 2=number (7*j.val+0) 3) j
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+1) 1=number (7*j.val+1) 2 ∧
+        number (7*j.val+1) 2=number (7*j.val+1) 3) j
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+2) 0=number (7*j.val+2) 3) j
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+3) 0=number (7*j.val+3) 2 ∧
+        number (7*j.val+3) 1=number (7*j.val+3) 3) j
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+4) 0=number (7*j.val+4) 1 ∧
+        number (7*j.val+4) 1=number (7*j.val+4) 3) j
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+5) 0=number (7*j.val+5) 1 ∧
+        number (7*j.val+5) 1=number (7*j.val+5) 2 ∧ number (7*j.val+5) 2=number (7*j.val+5) 3) j
+    · exact (by decide +kernel : ∀ j:Fin 21,number (7*j.val+6) 0+number
         (7*j.val+6) 1=number (7*j.val+6) 2+number (7*j.val+6) 3) j
-      change w 0*(number (7*j.val+6) 0:ℚ)+w 1*(number (7*j.val+6) 1:ℚ)+w 2*(number
-        (7*j.val+6) 2:ℚ)+w 3*(number (7*j.val+6) 3:ℚ)=0
-      have g : (number (7*j.val+6) 0:ℚ)+(number (7*j.val+6) 1:ℚ)=(number
-        (7*j.val+6) 2:ℚ)+(number (7*j.val+6) 3:ℚ) := by exact_mod_cast e
-      have g0:=g
-      rcases h with ⟨h0,h1,h2⟩
-      linear_combination w 0*g0+(number (7*j.val+6) 1:ℚ)*h0+(number
-        (7*j.val+6) 2:ℚ)*h1+(number (7*j.val+6) 3:ℚ)*h2
 end
 end OnoSeven
 open OnoSeven

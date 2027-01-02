@@ -22,4 +22,4 @@ Source: Mathlib, [the description of the least face](https://github.com/leanprov
 
 ## In Mathlib
 
-- [A cone together with the assertion that it is a face of a given cone](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Cone/Face/Lattice.lean#L41 "PointedCone.Face").
+- [A cone together with the assertion that it is a face of a given cone](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Convex/Cone/Face/Lattice.lean#L44 "PointedCone.Face").

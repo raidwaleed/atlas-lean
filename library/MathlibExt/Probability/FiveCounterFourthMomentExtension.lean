@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Data.Fin.VecNotation
+public import MathlibExt.Combinatorics.Coding.AntipodalHadamardBoundary
 import Mathlib.Tactic
 
 /-!
@@ -24,6 +25,7 @@ frequency moment. The four-moment extension problem for five decorrelated signs 
 public section
 namespace MathlibExt.Probability.FiveCounterFourthMomentExtension
 open Finset
+open MathlibExt.Combinatorics.Coding.AntipodalHadamardBoundary (sylvester)
 
 /-- **Sign at a character of the sixteen globally unoriented five-counter patterns.**
 Orient each five-sign pattern to have product positive by negating all signs if
@@ -50,6 +52,19 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §3.6, Problem 3.6, signed counters, p. 76. Vadhan studies sign counters for frequency moments.
 The moment transform on the unoriented atoms is defined here. -/
 def moments (p : Fin 16 → ℝ) (k : Fin 16) := ∑ t,p t*(sign t k:ℝ)
+
+/-- **Evaluation of a moment reading.** The reading of $p$ at mask $k$ is the sum, over the
+sixteen atoms $t$, of the weight $p_t$ times the entry in row $t$ and column $k$ of the
+Sylvester matrix of order sixteen. That entry is $-1$ if the binary expansions of $t$ and $k$
+share an odd number of ones, and $1$ otherwise. The weights are arbitrary real numbers: they
+need be neither nonnegative nor of total mass one. -/
+theorem moments_apply (p : Fin 16 → ℝ) (k : Fin 16) :
+    moments p k = ∑ t : Fin 16, p t * (sylvester 4 t k : ℝ) := by
+  -- Both sides are matrices over `Fin (2 ^ 4)`, the index type of `sylvester 4`.
+  have table : (Matrix.of fun i j : Fin (2 ^ 4) ↦
+      sign (i.cast (by norm_num)) (j.cast (by norm_num))) = sylvester 4 := by decide +kernel
+  have entry (i j : Fin 16) : sign i j = sylvester 4 i j := congrFun (congrFun table i) j
+  simp only [moments, entry]
 
 /-- **Four ordered fourth moments leave exactly one interval for the fifth.**
 For five unbiased signs with every off-diagonal pair moment zero, prescribe four

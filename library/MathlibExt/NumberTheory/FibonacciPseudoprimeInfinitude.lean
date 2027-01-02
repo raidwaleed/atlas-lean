@@ -17,36 +17,6 @@ import Mathlib.LinearAlgebra.Matrix.CharP
 
 namespace MetaMathlibExt
 
--- Helper: matrix power entries are fibs (over any commutative ring).
-private theorem wanted_fib_matrix_pow (R : Type*) [CommRing R] (n : ℕ) :
-    (!![1, 1; 1, 0] : Matrix (Fin 2) (Fin 2) R) ^ (n+1) =
-    !![(Nat.fib (n+2) : R), (Nat.fib (n+1) : R); (Nat.fib (n+1) : R), (Nat.fib n : R)] := by
-  induction n with
-  | zero => simp [pow_one, Nat.fib_two]
-  | succ n ih =>
-    rw [pow_succ, ih]
-    have hS : (n + 1) + 1 = n + 2 := by omega
-    ext i j
-    fin_cases i
-    · fin_cases j
-      · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Fin.mk_one,
-          mul_one, mul_zero, add_zero, zero_add]
-        rw [Nat.fib_add_two (n := n + 1), hS, Nat.cast_add]
-        ring
-      · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Fin.mk_one,
-          mul_one, mul_zero, add_zero, zero_add]
-    · fin_cases j
-      · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Fin.mk_one,
-          mul_one, mul_zero, add_zero, zero_add]
-        rw [hS, Nat.fib_add_two, Nat.cast_add]
-        ring
-      · simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-          Matrix.cons_val_zero, Matrix.cons_val_one, Fin.mk_zero, Fin.mk_one,
-          mul_one, mul_zero, add_zero, zero_add]
-
 -- Helper: S^2 explicit.
 private theorem wanted_S_sq (p : ℕ) [Fact (Nat.Prime p)] :
     (!![0, 5; 1, 0] : Matrix (Fin 2) (Fin 2) (ZMod p)) ^ 2 =

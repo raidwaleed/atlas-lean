@@ -2,6 +2,9 @@
 
 Hörmander symbol classes, classical symbols, asymptotic Borel summation, Kohn–Nirenberg and Weyl quantizations, formal adjoint and composition symbol expansions, Calderón–Vaillancourt $L^2$-boundedness, Sobolev mapping, and the sharp Gårding and Fefferman–Phong inequalities.
 
+Mathematics Subject Classification (MSC2020): 35S05, 47G30.
+
+- [Pseudodifferential operators: core results](pseudodifferential-operators-core-results.md)
 - [Hörmander symbol classes $S^m_{\rho,\delta}$](hormander-symbol-classes.md)
 - [Classical (polyhomogeneous) symbols](polyhomogeneous-classical-symbols.md)
 - [Asymptotic Borel summation of symbols](asymptotic-borel-summation-of-symbols.md)

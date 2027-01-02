@@ -116,13 +116,6 @@ private instance decPropRow (v w : F × F) : Decidable (propRow v w) :=
 public def projectiveIndex (c d : ZMod 6) : Fin 12 :=
   ((List.finRange 12).find? (fun j => decide (propRow (c,d) (row j)))).getD 0
 
-private lemma maninTable :
-    (∀ a b c d : F, a*d-b*c=1 → propRow (c,d) (row (projectiveIndex c d))) ∧
-    (∀ i j, propRow (row i) (row j) → i=j) ∧
-    ∀ i, (let (c,d) := row i;
-      propRow (d,-c) (row (turn 0 i)) ∧ propRow (c+d,-c) (row (turn 1 i))) := by
-  decide +kernel
-
 /-- Cusp coordinate, ordered by denominator gcd one, two, three, six. -/
 @[expose] public def cusp (c : ZMod 6) : Fin 4 :=
   if c.val%2=0 then (if c.val%3=0 then 3 else 1) else (if c.val%3=0 then 2 else 0)

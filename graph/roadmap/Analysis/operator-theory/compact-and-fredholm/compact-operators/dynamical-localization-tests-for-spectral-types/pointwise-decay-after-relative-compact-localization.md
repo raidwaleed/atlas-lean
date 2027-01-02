@@ -12,6 +12,7 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 - [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../spectral-theory/spectral-measures-and-integrals/projection-valued-measures.md)
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](../../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md): the range of $P^{\rm ac}$ is the absolutely continuous one.
 - [Absolute continuity of a vector measure with respect to another](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
@@ -23,13 +24,15 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 - [The Radon–Nikodym derivative of a finite signed measure is integrable](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/integrable-rn-deriv.md): both signed densities are integrable, so their complex combination has an integrable absolute value.
 - [Compact operators send weakly null sequences to norm null sequences](../../complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): Fourier decay of all coefficients gives weak convergence to zero along every sequence $t_j\to+\infty$. Apply the compact product $K(A-iI)^{-1}$, not $K$ alone, to the orbit of $(A-iI)P^{\rm ac}\psi$.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/spectral-measures-and-integrals/unbounded-self-adjoint-and-trace-class-operators.md): the absolutely continuous subspace reduces $A$, so the latter initial vector remains absolutely continuous; the resolvent commutes with $U(t)$. For bounded $K$, approximate general data by domain vectors and use unitarity uniformly in time.
+- [Orthogonal decomposition by spectral type](../../../spectral-theory/spectrum-of-self-adjoint-operators/orthogonal-decomposition-by-spectral-type.md): $P^{\rm ac}$ is a spectral projection of $A$ and its range reduces $A$.
 - [Weak decay of absolutely continuous spectral orbits](weak-decay-of-absolutely-continuous-spectral-orbits.md)
 
-## Expansion
+## Remarks
 
-The weak-decay lemma isolates the Fourier argument that gives weak convergence of the absolutely continuous orbit before the compact resolvent product is applied. Attach the real-line Riemann–Lebesgue lemma for integrable densities used in that argument (Teschl, §5.2, p. 151, and the proof of Theorem 5.7, p. 152).
+The source's claims beyond the statement above. The sign in the hypothesis does not matter: if $K(A+iI)^{-1}$ is compact, then so is $K(A-iI)^{-1}$ (§5.2, after (5.17), p. 152) (not read; unverified).
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, coefficient measures and time evolution on p. 151, (5.17), and the second limit of Theorem 5.7, (5.18), p. 152; Lemma 7.7, p. 191. The separability convention is fixed in §1.2, p. 48.
+- Gerald Teschl, errata for *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), version of 8 September 2026: the proof of Theorem 5.7, p. 152, is corrected to use $K(A-i)^{-1}$.
 - The Fourier-decay step for the integrable density is [the Riemann–Lebesgue lemma in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/RiemannLebesgueLemma.lean#L175-L179); the frequency is rescaled by $2\pi$.

@@ -12,4 +12,4 @@ Matrix inversion and composition of coordinate changes express the same reversib
 
 ## In Mathlib
 
-- [`Matrix.invOf_mul_cancel_left`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Invertible.lean#L41 "Matrix.invOf_mul_cancel_left"): multiplying a rectangular matrix on the left by an invertible square matrix and then its inverse recovers the original matrix.
+- [`Matrix.invOf_mul_cancel_left`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/Invertible.lean#L43 "Matrix.invOf_mul_cancel_left"): multiplying a rectangular matrix on the left by an invertible square matrix and then its inverse recovers the original matrix.

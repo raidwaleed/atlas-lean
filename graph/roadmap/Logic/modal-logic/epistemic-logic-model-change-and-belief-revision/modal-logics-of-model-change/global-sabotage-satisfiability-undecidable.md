@@ -14,7 +14,7 @@ then stays at the current world.
 
 ## Proof depends on
 
-- [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
+- [Monomodal memory logic satisfiability is undecidable](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md)
 - [Memory satisfiability reduces to global sabotage satisfiability](pointed-model-transfer-for-arbitrary-memory-formulas-with-empty-initial-memory.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
@@ -23,7 +23,7 @@ then stays at the current world.
 The source's claims beyond the statement above.
 
 **Reduction.** The construction in §4 of the source starts from
-[monomodal memory logic satisfiability](monomodal-memory-satisfiability-undecidable.md).
+[monomodal memory logic satisfiability](plane-tilings-and-empty-memory-satisfiability-with-a-single-relation.md).
 It uses a fresh letter $s$ and checks for outgoing edges to $s$-worlds from unmarked worlds
 up to the modal depth of the input. In the intended encoding, remember deletes the outgoing
 marking edge without moving the evaluation world, and known is tested by $\neg\Diamond s$.

@@ -5,3 +5,6 @@ Compact, Hausdorff, totally disconnected spaces and their duality with Boolean a
 Mathematics Subject Classification (MSC2020): 06E15.
 
 - [Stone spaces: core results](core-results.md)
+- [Ideals of a Boolean algebra and open subsets of its Stone space](ideals-and-open-subsets.md)
+- [Complete Boolean algebras and extremally disconnected Stone spaces](completeness-and-extremal-disconnectedness.md)
+- [The Cantor cube as the Stone space of a free Boolean algebra](cantor-cube-and-free-boolean-algebras.md)

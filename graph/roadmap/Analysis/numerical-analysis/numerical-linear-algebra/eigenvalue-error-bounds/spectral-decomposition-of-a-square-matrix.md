@@ -1,16 +1,16 @@
 # Spectral decomposition of a square matrix
 
-Let $A$ be an $n \times n$ complex matrix with distinct eigenvalues $\lambda_1, \dots, \lambda_p$, [spectral projectors](spectral-projectors.md) $P_i$ and associated nilpotents $D_i = (A - \lambda_i I)P_i$, where $D_i$ is nilpotent of index $l_i$. Then
+Let $A$ be an $n \times n$ complex matrix, and let $\lambda_1, \dots, \lambda_p$ be the distinct roots of its characteristic polynomial, that is, its eigenvalues listed without repetition. Let $P_i$ be the [spectral projector](spectral-projectors.md) of $A$ associated with $\lambda_i$: the projector onto the maximal generalized eigenspace of $\lambda_i$ along the sum of the others. Put $D_i = (A - \lambda_i I)P_i$, and let $l_i$ be the index of $\lambda_i$, the least $l$ such that $\operatorname{Null}(A - \lambda_i I)^l$ contains $\operatorname{Null}(A - \lambda_i I)^k$ for every $k$.
+
+Then $D_i$ is nilpotent of index $l_i$: $l_i$ is the least positive integer $k$ with $D_i^k = 0$. Moreover
 
 $$A = \sum_{i=1}^p (\lambda_i P_i + D_i),$$
 
-and for all $i, j$ and $k \ge 0$,
+and for all $i, j$ and all integers $k \ge 0$,
 
 $$P_i D_j = D_j P_i = \delta_{ij} D_i, \qquad A P_i = P_i A = \lambda_i P_i + D_i, \qquad A^k P_i = P_i A^k = (\lambda_i I + D_i)^k P_i .$$
 
-## Depends on
-
-- [Spectral projectors of a square matrix](spectral-projectors.md)
+Here $\delta_{ij}$ is $1$ for $i = j$ and $0$ otherwise. The matrix $A$ need not be diagonalizable.
 
 ## Sources
 

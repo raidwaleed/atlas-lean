@@ -22,5 +22,5 @@ $$
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 0H73](https://stacks.math.columbia.edu/tag/0H73), example with two cyclic quotients; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1516-L1521).
-- The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), parts (1), (2) and (8); [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1432-L1453).
+- The Stacks Project Authors, [Tag 0H73](https://stacks.math.columbia.edu/tag/0H73), example with two cyclic quotients; source at 58aa52616ac4 (more-algebra.tex, lines 1516–1521).
+- The Stacks Project Authors, [Tag 07ZA](https://stacks.math.columbia.edu/tag/07ZA), parts (1), (2) and (8); source at 58aa52616ac4 (more-algebra.tex, lines 1432–1453).

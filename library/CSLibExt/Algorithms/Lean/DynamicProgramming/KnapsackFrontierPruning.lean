@@ -92,7 +92,7 @@ theorem preserves (items : List (Nat × Nat)) :
           · exact has
           · exact ih.2 _ mem
       · have no : (prune s).any (fun b => decide (Dom b a))=false := by simpa using has
-        rw [prune,no]; simp only [Bool.false_eq_true,ite_false]; constructor
+        rw [prune]; dsimp only; rw [no]; simp only [Bool.false_eq_true,ite_false]; constructor
         · intro x hx; rcases List.mem_cons.mp hx with rfl|m
           · exact List.mem_cons_self ..
           · exact List.mem_cons_of_mem _ (ih.1 _ (List.mem_filter.mp m).1)
@@ -141,7 +141,8 @@ theorem antichain (items : List (Nat × Nat)) :
       · have yes : (prune s).any (fun b => decide (Dom b a))=true := by simpa using has
         simpa only [prune,ite_eq_left yes] using ih
       · have no : (prune s).any (fun b => decide (Dom b a))=false := by simpa using has
-        rw [prune,no]; simp only [Bool.false_eq_true,ite_false,List.pairwise_cons]
+        rw [prune]; dsimp only; rw [no]
+        simp only [Bool.false_eq_true,ite_false,List.pairwise_cons]
         refine ⟨?_,ih.filter _⟩; intro y hy
         obtain ⟨m,h⟩ := List.mem_filter.mp hy
         exact ⟨by simpa using h,fun d => has ⟨y,m,d⟩⟩

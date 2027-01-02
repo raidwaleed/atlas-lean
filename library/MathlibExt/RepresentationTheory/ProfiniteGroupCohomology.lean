@@ -199,13 +199,11 @@ private def curryEquiv : (n : ℕ) → C(Fin n → G, V) ≃L[ℤ] TopRep.resolu
     let e := curryEquiv n
     { toFun := fun x =>
         (show C(G, TopRep.resolutionX V n) from
-          ((e : C(Fin n → G, V) →L[ℤ] TopRep.resolutionX V n) :
-              C(C(Fin n → G, V), TopRep.resolutionX V n)).comp
+          (ContinuousLinearMap.toContinuousMap (e : C(Fin n → G, V) →L[ℤ] TopRep.resolutionX V n) : C(C(Fin n → G, V), TopRep.resolutionX V n)).comp
             (ContinuousMap.curry (x.comp (consCM n))))
       invFun := fun y =>
         (ContinuousMap.uncurry
-          ((((e.symm : TopRep.resolutionX V n →L[ℤ] C(Fin n → G, V)) :
-              C(TopRep.resolutionX V n, C(Fin n → G, V)))).comp
+          (((ContinuousLinearMap.toContinuousMap (e.symm : TopRep.resolutionX V n →L[ℤ] C(Fin n → G, V)) : C(TopRep.resolutionX V n, C(Fin n → G, V)))).comp
             (show C(G, TopRep.resolutionX V n) from y))).comp
           (unconsCM n)
       map_add' := fun x y => by

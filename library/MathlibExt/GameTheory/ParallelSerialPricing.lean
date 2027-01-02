@@ -175,10 +175,11 @@ private theorem surplus_le_value {F : ι → ℝ → ℝ} (hF : ∀ i t, 0 ≤ t
   linarith [mul_le_mul_of_nonneg_right (le_max_left R 0) hsum,
     mul_le_mul_of_nonneg_left hy.2 (le_max_right R 0)]
 
-/-- **Half of optimal surplus under full transmission.** Suppose each link's latency is convex,
-nondecreasing and differentiable on nonnegative flows, with zero latency at zero. If prices and
-flows form a strict equilibrium and $\sum_i x_i=d$, then every feasible comparison flow $y$
-satisfies $S(y)\le 2S(x)$. The chord bound used here does not require differentiability.
+/-- **Half of optimal surplus under full transmission.** Suppose each link's latency is convex and
+nondecreasing on nonnegative flows, with zero latency at zero (the cited theorem also assumes
+differentiability, which the chord bound here does not require). If prices and flows form a strict
+equilibrium and $\sum_i x_i=d$, then every feasible comparison flow $y$ satisfies
+$S(y)\le 2S(x)$.
 
 Source: [D. Acemoglu and A. Ozdaglar, *Competition in Parallel-Serial Networks*
 (Theorems 1–2)][acemogluOzdaglar2007parallelSerial]; [A. Ozdaglar and R. Srikant, *Incentives and
@@ -186,7 +187,7 @@ Pricing in Communications Networks* (Theorem 22.5)][ozdaglarSrikant2007incentive
 theorem strictSerialSurplus_half (he : IsStrictSerialEquilibrium ℓ d R p x)
     (hfull : ∑ i, x i = d) (hc : ∀ i j, ConvexOn ℝ (Ici 0) (ℓ i j))
     (hm : ∀ i j, MonotoneOn (ℓ i j) (Ici 0)) (h0 : ∀ i j, ℓ i j 0 = 0)
-    (_hdiff : ∀ i j, DifferentiableOn ℝ (ℓ i j) (Set.Ici 0)) {y : ι → ℝ}
+    {y : ι → ℝ}
     (hy : y ∈ pricedFeasible d) :
     pricedSocialSurplus (serialLatency ℓ) R y ≤ 2 * pricedSocialSurplus (serialLatency ℓ) R x := by
   obtain ⟨-, -, hP, hx, -, hused, -⟩ := isPricedWardrop_iff.mp he.2.1

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Physics.FluxoidQuantization
+import Mathlib.Analysis.Calculus.TangentCone.Prod
 import MathlibExt.Physics.ProbabilityCurrentContinuity
 
 /-! Tests for the phase at the argument cut and the orientation of magnetic flux. -/

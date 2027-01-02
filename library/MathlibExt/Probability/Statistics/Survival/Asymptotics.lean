@@ -248,8 +248,9 @@ theorem tendstoInDistribution_cellProportions (hind : iIndepFun Z P)
     rw [← (hlaw 0).map_eq, variance_map (measurable_of_finite _).aemeasurable
       (hlaw 0).aemeasurable]
     rfl
-  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub hY (fun t ↦ by rw [hvar]; exact hYlaw t)
-    hmem (hind.comp (fun _ ↦ cellVec) fun _ ↦ measurable_cellVec) hident
+  have h := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner hY
+    (fun t ↦ by rw [hvar]; exact hYlaw t) hmem
+    (hind.comp (fun _ ↦ cellVec) fun _ ↦ measurable_cellVec) hident
   rw [hmean] at h
   refine h.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   exact (sqrt_smul_cellProportions_sub μ n ω).symm
@@ -507,7 +508,7 @@ section Variance
 /-- The **population Greenwood sum** at grid index `m` of the cell-probability vector `p`:
 `τ² = ∑_{j ≤ m} eⱼ / (Yⱼ (Yⱼ - eⱼ))`, with `eⱼ = p(j, true)` and `Yⱼ = cellAtRisk j p`. At the cell
 probabilities of a law `μ` it is `∑_{j ≤ m} P(X = j, δ = 1) / (P(X ≥ j) P(X ≥ j, ¬(X = j, δ = 1)))`
-(`greenwoodSum_cellProbs`), the limit of Greenwood's sum. -/
+(`greenwoodSum_cellProbs`). -/
 noncomputable def greenwoodSum (m : Fin k) (p : CellSpace k) : ℝ :=
   ∑ j with j ≤ m, p (j, true) / (cellAtRisk j p * (cellAtRisk j p - p (j, true)))
 

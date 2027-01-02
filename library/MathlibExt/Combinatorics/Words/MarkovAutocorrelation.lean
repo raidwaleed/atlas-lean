@@ -11,7 +11,6 @@ public import MathlibExt.Combinatorics.Words.PatternOccurrenceMoments
 public import Mathlib.Algebra.Polynomial.Basic
 import all MathlibExt.Combinatorics.Words.PatternOccurrenceMoments
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Polynomial.Coeff
 
 /-!
@@ -61,7 +60,7 @@ private lemma coeff_markovAutocorrelation {V : Type*} [DecidableEq V] (P : V →
   unfold markovAutocorrelation
   rw [Polynomial.finsetSum_coeff]
   simp_rw [Polynomial.coeff_monomial_apply]
-  have hS : ∀ k ∈ autocorrSet H, (m + 1 - k = j ↔ k = m + 1 - j) := by
+  have hS : ∀ k ∈ autocorrSet H, (j = m + 1 - k ↔ k = m + 1 - j) := by
     intro k hk
     have hk' := (Finset.mem_filter.mp hk).1
     rw [Finset.mem_Icc] at hk'
@@ -73,135 +72,59 @@ private lemma coeff_markovAutocorrelation {V : Type*} [DecidableEq V] (P : V →
 private def extendWord {V : Type*} {m : ℕ} (H : Fin (m + 1) → V) (j : ℕ) : Fin (m + j + 1) → V :=
   fun i => if h : i.val < m + 1 then H ⟨i.val, h⟩ else H ⟨i.val - j, by omega⟩
 
+/-- If `m + 1 - j ∈ autocorrSet H`, the letter of `extendWord H j` at `l = j + i` is `H i`. -/
+private lemma extendWord_shift {V : Type*} [DecidableEq V] {m j : ℕ} {H : Fin (m + 1) → V}
+    (hk : m + 1 - j ∈ autocorrSet H) (i : Fin (m + 1)) {l : Fin (m + j + 1)} (hl : l.val = j + i) :
+    extendWord H j l = H i := by
+  unfold extendWord
+  split_ifs with h
+  · rw [(Finset.mem_filter.mp hk).2 i (by omega) (by omega)]
+    congr 2
+    omega
+  · congr 1
+    ext
+    simp [hl]
+
 private lemma joint_iff {V : Type*} [DecidableEq V] {m n t j : ℕ} (H : Fin (m + 1) → V)
     (hj : j ≤ m) (hn : t + j + (m + 1) ≤ n) (w : Fin n → V) :
     (matchesAt H w t ∧ matchesAt H w (t + j)) ↔
       (m + 1 - j ∈ autocorrSet H ∧ matchesAt (extendWord H j) w t) := by
   constructor
   · rintro ⟨h1, h2⟩
-    refine ⟨?_, ?_⟩
-    · simp only [autocorrSet, Finset.mem_filter, Finset.mem_Icc]
-      refine ⟨⟨by omega, by omega⟩, fun l hl hlj => ?_⟩
-      have a := h2 l (by omega)
-      have b := h1 ⟨j + l, by omega⟩ (by simp only; omega)
-      have e : (⟨m + 1 - (m + 1 - j) + l, hlj⟩ : Fin (m + 1)) = ⟨j + l, by omega⟩ := by
-        ext; simp only; omega
-      rw [← a, e, ← b]
-      congr 1
-      ext
+    refine ⟨Finset.mem_filter.mpr ⟨by simp; omega, fun l hl hlj => ?_⟩, fun i hi => ?_⟩
+    · rw [← h2 l (by omega), ← h1 ⟨_, hlj⟩ (by simp only; omega)]
+      congr 2
       simp only
       omega
-    · intro i hi
-      simp only [extendWord]
+    · unfold extendWord
       split_ifs with h
       · exact h1 ⟨i, h⟩ hi
-      · have := h2 ⟨i - j, by omega⟩ (by simp only; omega)
-        rw [← this]
-        congr 1
-        ext
+      · rw [← h2 ⟨i - j, by omega⟩ (by simp only; omega)]
+        congr 2
         simp only
         omega
   · rintro ⟨hk, h⟩
-    refine ⟨fun i hi => ?_, fun i hi => ?_⟩
-    · have := h ⟨i, by omega⟩ (by simp only; omega)
-      simp only [extendWord, i.isLt, ↓reduceDIte] at this
-      exact this
-    · have := h ⟨j + i, by omega⟩ (by simp only; omega)
-      have hidx : (⟨t + (j + i : ℕ), by omega⟩ : Fin n) = ⟨t + j + i, hi⟩ := by
-        ext; simp only; omega
-      simp only [hidx] at this
-      rw [this]
-      simp only [extendWord]
-      split_ifs with hji
-      · simp only [autocorrSet, Finset.mem_filter] at hk
-        have := hk.2 i (by omega) (by omega)
-        rw [this]
-        congr 1
-        ext
-        simp only
-        omega
-      · congr 1
-        ext
-        simp only
-        omega
+    refine ⟨fun i hi => (h ⟨i, by omega⟩ hi).trans (dite_eq_left i.isLt), fun i hi => ?_⟩
+    rw [← extendWord_shift hk i (l := ⟨j + i, by omega⟩) rfl, ← h _ (by simp only; omega)]
+    congr 2
+    exact add_assoc ..
 
 private lemma markovProb_extendWord {V : Type*} [DecidableEq V] (π : V → ℝ) (P : V → V → ℝ)
     {m j : ℕ} (H : Fin (m + 1) → V) (hj : j ≤ m) (hk : m + 1 - j ∈ autocorrSet H) :
     markovProb π P (extendWord H j) =
       markovProb π P H *
         ∏ i : Fin m, (if m + 1 - j ≤ i.val + 1 then P (H i.castSucc) (H i.succ) else 1) := by
-  set hN : ℕ → V := fun i => if h : i < m + 1 then H ⟨i, h⟩ else H 0 with hhN
-  have hH : ∀ i : Fin (m + 1), H i = hN i.val := fun i => by
-    have hi := i.isLt
-    simp only [hhN, hi, ↓reduceDIte]
-  set E : ℕ → V := fun i => if i < m + 1 then hN i else hN (i - j) with hE
-  have hext : ∀ i : Fin (m + j + 1), extendWord H j i = E i.val := by
-    intro i
-    simp only [extendWord, hE, hhN]
-    split_ifs <;> first | rfl | omega
-  -- the overlap gives `h_m = h_{m - j}` when `j ≥ 1`
-  have hover : 1 ≤ j → hN m = hN (m - j) := by
-    intro hj1
-    simp only [autocorrSet, Finset.mem_filter] at hk
-    have := hk.2 ⟨m - j, by omega⟩ (by simp only; omega) (by simp only; omega)
-    rw [hH, hH] at this
-    simp only at this
-    rw [this]
-    congr 1
-    omega
-  -- the chain weight of `H` along `ℕ`
-  have hmH : markovProb π P H = π (hN 0) * ∏ i ∈ Finset.range m, P (hN i) (hN (i + 1)) := by
-    simp only [markovProb]
-    rw [hH 0, ← Fin.prod_univ_eq_prod_range (fun i => P (hN i) (hN (i + 1))) m]
-    refine congrArg _ (Finset.prod_congr rfl fun i _ => ?_)
-    rw [hH, hH]
-    simp
-  have hmE : markovProb π P (extendWord H j) =
-      π (hN 0) * ∏ i ∈ Finset.range (m + j), P (E i) (E (i + 1)) := by
-    simp only [markovProb]
-    rw [hext 0, ← Fin.prod_univ_eq_prod_range (fun i => P (E i) (E (i + 1))) (m + j)]
-    have h0 : E ((0 : Fin (m + j + 1)) : ℕ) = hN 0 := by simp [hE]
-    rw [h0]
-    refine congrArg _ (Finset.prod_congr rfl fun i _ => ?_)
-    rw [hext, hext]
-    simp
-  rw [hmE, hmH, Finset.prod_range_add, mul_assoc]
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_add_of_le' hj
+  simp only [markovProb]
+  rw [Fin.prod_univ_add, ← mul_assoc]
   congr 1
-  congr 1
-  · refine Finset.prod_congr rfl fun i hi => ?_
-    rw [Finset.mem_range] at hi
-    simp only [hE]
-    rw [ite_eq_left (by omega), ite_eq_left (by omega)]
-  · -- the completion
-    have hR : (∏ i : Fin m, (if m + 1 - j ≤ i.val + 1 then P (H i.castSucc) (H i.succ) else 1)) =
-        ∏ i ∈ Finset.range m, (if m - j ≤ i then P (hN i) (hN (i + 1)) else 1) := by
-      rw [← Fin.prod_univ_eq_prod_range (fun i => if m - j ≤ i then P (hN i) (hN (i + 1)) else 1) m]
-      refine Finset.prod_congr rfl fun i _ => ?_
-      rw [hH, hH]
-      simp only [Fin.val_castSucc, Fin.val_succ]
-      exact if_congr (by omega) rfl rfl
-    rw [hR, show m = (m - j) + j by omega, Finset.prod_range_add]
-    rw [Finset.prod_eq_one fun i hi => ite_eq_right (by rw [Finset.mem_range] at hi; omega),
-      one_mul]
-    rw [show m - j + j - j = m - j by omega]
-    refine Finset.prod_congr rfl fun l hl => ?_
-    rw [Finset.mem_range] at hl
-    rw [ite_eq_left (by omega)]
-    simp only [hE]
-    have hA : E (m - j + j + l) = hN (m - j + l) := by
-      simp only [hE]
-      split_ifs with h
-      · have hl0 : l = 0 := by omega
-        subst hl0
-        simp only [Nat.add_zero, show m - j + j = m by omega]
-        exact hover (by omega)
-      · congr 1; omega
-    have hB : E (m - j + j + l + 1) = hN (m - j + l + 1) := by
-      simp only [hE]
-      rw [ite_eq_right (by omega)]
-      congr 1; omega
-    simp only [hE] at hA hB
-    rw [hA, hB]
+  · congr 2 with i
+    exact congrArg₂ P (dite_eq_left _) (dite_eq_left i.succ.isLt)
+  · -- the last `j` transitions of `extendWord H j` are those of `H`
+    rw [Fin.prod_univ_add, Fintype.prod_eq_one _ fun i => ite_eq_right (by simp), one_mul]
+    refine Fintype.prod_congr _ _ fun i => ?_
+    rw [ite_eq_left (by simp), extendWord_shift hk (Fin.natAdd q i).castSucc (by simp; omega),
+      extendWord_shift hk (Fin.natAdd q i).succ (by simp; omega)]
 
 /-- **Coefficients of the weighted autocorrelation polynomial as conditional match probabilities.**
 Let `(π, P)` be a stationary Markov chain on a finite alphabet `V` (`IsStationaryChain`), let

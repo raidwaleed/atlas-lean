@@ -4,6 +4,8 @@ Input–output economies and the propagation of sectoral shocks through the netw
 
 - [Network origins of aggregate fluctuations](network-origins-of-aggregate-fluctuations/README.md)
 - [Beyond Hulten's theorem](beyond-hulten-s-theorem/README.md)
+- [Aggregate output of a CES economy in standard form](aggregate-output-of-a-ces-economy-in-standard-form.md)
+- [Input-output variance under a producer's row](input-output-variance.md)
 - [Productivity and misallocation](productivity-and-misallocation/README.md)
 - [Misallocation extensions and examples](misallocation-extensions-and-examples/README.md)
 - [Cascading failures in production networks](cascading-failures-in-production-networks/README.md)

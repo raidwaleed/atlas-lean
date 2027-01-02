@@ -14,16 +14,6 @@ $$
 Equivalently, for each $\varepsilon>0$ only finitely many integers $j$ satisfy
 $|w_j|\ge\varepsilon$.
 
-## Depends on
-
-- [Bilateral forward shift](bilateral-shift-clm.md)
-- [Diagonal multiplication on a square-summable family](../../integral-and-multiplication/diagonal-operators/diagonal-clm.md)
-
-## Proof depends on
-
-- [Bilateral backward shift](bilateral-backward-clm.md)
-- [Compactness of a diagonal operator is decay outside finite sets](../../integral-and-multiplication/diagonal-operators/is-compact-operator-diagonal-clm-iff.md)
-
 ## Sources
 
 - Emma D’Aniello and Martina Maiuriello, [*On the spectrum of weighted shifts*](https://arxiv.org/pdf/2210.01510v1), arXiv:2210.01510v1 (2022), Definition 2.2.1, pp. 4–5, and Proposition 2.2.7, p. 7, bilateral case with $p=2$. [University of Campania publication record](https://iris.unicampania.it/handle/11591/483529): *RACSAM* **117** (2023).

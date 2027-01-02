@@ -15,6 +15,7 @@
 - [Accumulating ball-tree search](search-aux.md)
 - [Ball-tree similarity search](search.md)
 - [Bounding-sphere invariant of a ball tree](valid.md)
+- [Exactness of accumulating search on a valid ball tree](search-aux-eq-filter-append.md)
 - [Ball-tree search is exact](search-eq-filter.md)
 - [Search of a valid ball tree](mem-search-iff.md)
 - [Building a ball tree by halving](build.md)

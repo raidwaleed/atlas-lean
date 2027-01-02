@@ -2,6 +2,12 @@
 
 Continued fractions, Farey sequences, Stern–Brocot tree, Engel, Pierce, Lüroth and similar series expansions of real numbers.
 
+Mathematics Subject Classification (MSC2020): 11A55.
+
+- [Elementary theory of continued fractions: core results](elementary-theory-of-continued-core-results.md)
+- [Multidimensional and generalised continued fractions](multidimensional-continued-fractions/README.md)
+- [Statistics of continued fraction expansions](statistics-of-continued-fraction-expansions/README.md)
+- [Metric theory of digit expansions and fractal sets](metric-theory-of-digit-expansions/README.md)
 - [Farey sequences and the Stern–Brocot tree](farey-sequences-and-the-stern-brocot-tree/README.md)
 
 ## [Part 1 of 2](part-01/README.md)

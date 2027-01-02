@@ -1,6 +1,6 @@
 # Bloch and normal holomorphic functions in several variables
 
-Holomorphic functions with bounded invariant derivative, and functions whose compositions with automorphisms form a normal family, on the ball and on more general bounded domains.
+Holomorphic functions with bounded invariant derivative, and normal functions: on the ball, those whose compositions with automorphisms form a normal family; on more general bounded domains, those whose spherical derivative is bounded by the Kobayashi metric.
 
 Mathematics Subject Classification (MSC2020): 32A18.
 

@@ -76,12 +76,6 @@ private theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN 
     simp only [hadef]
     gcongr
     exact norm_pow_apply_le_of_le hT1 hij F
-  have ha_le : ∀ j, a j ≤ 1 := fun j => by
-    simp only [hadef]
-    have := norm_pow_apply_le hT1 j F
-    rw [hF] at this
-    have := norm_nonneg ((T ^ j) F)
-    nlinarith
   -- consecutive terms differ by at most `δ`
   have hstep : ∀ j, a j - a (j + 1) ≤ δ := by
     intro j
@@ -89,15 +83,10 @@ private theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN 
     have hy := norm_pow_apply_le hT1 (j + 1) F
     rw [hF] at hx hy
     have hdiff : ‖(T ^ j) F‖ - ‖(T ^ (j + 1)) F‖ ≤ δ / 2 := by
-      have h1 : (T ^ (j + 1)) F = (T ^ j) (T F) := by rw [pow_succ]; rfl
-      have h2 : (T ^ j) F - (T ^ (j + 1)) F = (T ^ j) (F - T F) := by rw [h1, map_sub]
-      have h3 : ‖F - T F‖ = δ / 2 := by
-        rw [sub_lazyOp_apply, norm_smul, hδdef]; norm_num; ring
-      calc ‖(T ^ j) F‖ - ‖(T ^ (j + 1)) F‖ ≤ ‖(T ^ j) F - (T ^ (j + 1)) F‖ :=
-            norm_sub_norm_le _ _
-        _ = ‖(T ^ j) (F - T F)‖ := by rw [h2]
+      calc ‖(T ^ j) F‖ - ‖(T ^ (j + 1)) F‖ ≤ ‖(T ^ j) (F - T F)‖ := by
+            rw [map_sub, pow_succ]; exact norm_sub_norm_le _ _
         _ ≤ ‖F - T F‖ := norm_pow_apply_le hT1 j _
-        _ = δ / 2 := h3
+        _ = δ / 2 := by rw [sub_lazyOp_apply, norm_smul, hδdef]; norm_num; ring
     have hmono := ha_anti (Nat.le_succ j)
     simp only [hadef] at hmono ⊢
     have hx0 := norm_nonneg ((T ^ j) F)
@@ -109,50 +98,35 @@ private theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN 
     induction j with
     | zero => simp [hadef, hF]
     | succ j ih =>
-      have := hstep j
       push_cast
-      linarith
+      linarith [hstep j]
   -- the vector `u`
   set Q := T ^ 2 with hQdef
   set u := ∑ j ∈ Finset.range N, (Q ^ j) F with hudef
   have hQpow : ∀ j, Q ^ j = T ^ (2 * j) := fun j => by rw [hQdef, ← pow_mul]
   have hQu : u - Q u = F - (Q ^ N) F := by
-    have : Q u = ∑ j ∈ Finset.range N, (Q ^ (j + 1)) F := by
-      rw [hudef, map_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [pow_succ']
-      rfl
-    rw [this, hudef, ← Finset.sum_sub_distrib]
-    rw [Finset.sum_range_sub' (fun j => (Q ^ j) F) N]
-    simp
+    have h := congrArg (fun A : L2 G →L[ℝ] L2 G => A F) (mul_neg_geom_sum Q N)
+    simpa [sub_mul, sum_apply, ← hudef] using h
   -- energy of `u` for `Q`
   have hEQ : ⟪u - Q u, u⟫ = ∑ j ∈ Finset.range N, (a j - a (N + j)) := by
     rw [hQu, hudef, inner_sum]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [inner_sub_left, hQpow, hQpow]
-    have e1 : ⟪F, (T ^ (2 * j)) F⟫ = a j := by
-      have := inner_pow_apply_pow_apply hsymm (m := 0) (n := 2 * j) (p := j) (by ring) F
-      simpa using this
-    have e2 : ⟪(T ^ (2 * N)) F, (T ^ (2 * j)) F⟫ = a (N + j) :=
-      inner_pow_apply_pow_apply hsymm (by ring) F
-    rw [e1, e2]
+    congr 1
+    · simpa using inner_pow_apply_pow_apply hsymm (m := 0) (n := 2 * j) (p := j) (by ring) F
+    · exact inner_pow_apply_pow_apply hsymm (by ring) F
   have hEQ_ge : (K : ℝ) / 2 ≤ ⟪u - Q u, u⟫ := by
     rw [hEQ]
-    have hnn : ∀ j ∈ Finset.range N, 0 ≤ a j - a (N + j) := fun j _ => by
-      have := ha_anti (show j ≤ N + j by omega); linarith
     calc (K : ℝ) / 2 = ∑ _j ∈ Finset.range K, (1 / 2 : ℝ) := by
           rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; ring
       _ ≤ ∑ j ∈ Finset.range K, (a j - a (N + j)) := by
           refine Finset.sum_le_sum fun j hj => ?_
-          have hjK : (j : ℝ) ≤ K := by exact_mod_cast (Finset.mem_range.mp hj).le
-          have h1 := hlow j
-          have h2 := ha_anti (show N ≤ N + j by omega)
-          have hδ0 : 0 ≤ δ := norm_nonneg _
-          have : (j : ℝ) * δ ≤ K * δ := mul_le_mul_of_nonneg_right hjK hδ0
-          linarith
+          have : (j : ℝ) * δ ≤ K * δ := mul_le_mul_of_nonneg_right
+            (by exact_mod_cast (Finset.mem_range.mp hj).le) (norm_nonneg _)
+          linarith [hlow j, ha_anti (show N ≤ N + j by omega)]
       _ ≤ ∑ j ∈ Finset.range N, (a j - a (N + j)) :=
           Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hKN)
-            fun j hj _ => hnn j hj
+            fun j _ _ => sub_nonneg.2 (ha_anti (by omega))
   -- comparison of the energies for `Q` and for `M`
   set M := avgOp P with hMdef
   have hTu : T u = (2⁻¹ : ℝ) • (u + M u) := lazyOp_apply P u
@@ -182,13 +156,9 @@ private theorem exists_energy_ge {F : L2 G} (hF : ‖F‖ = 1) {K N : ℕ} (hKN 
       have := sq_nonneg ‖T w‖
       linarith
     have h2 : ‖w + T w‖ ≤ 2 := by
-      rw [← hwTw, hQu]
-      have := norm_pow_apply_le hT1 (2 * N) F
-      rw [← hQpow] at this
-      calc ‖F - (Q ^ N) F‖ ≤ ‖F‖ + ‖(Q ^ N) F‖ := norm_sub_le _ _
-        _ ≤ 2 := by rw [hF] at this ⊢; linarith
-    have := norm_nonneg (w + T w)
-    nlinarith [norm_nonneg w]
+      rw [← hwTw, hQu, hQpow]
+      linarith [norm_sub_le F ((T ^ (2 * N)) F), norm_pow_apply_le hT1 (2 * N) F]
+    exact (le_of_sq_le_sq h1 (norm_nonneg _)).trans h2
   refine ⟨u, ?_, hEQ_ge.trans hEcomp⟩
   rw [hw2, norm_smul]
   norm_num
@@ -250,8 +220,7 @@ theorem exists_approx_harmonic [Infinite G] [Nonempty ι] (hP : P.HasPolynomialG
       hc2, inv_mul_cancel₀ hA.ne']
   have hsmall : ‖Ĝ - M Ĝ‖ ^ 2 ≤ 32 / K := by
     rw [hGM, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, hc2]
-    have h16 : ‖u - M u‖ ^ 2 ≤ 16 := by
-      have := norm_nonneg (u - M u); nlinarith
+    have h16 : ‖u - M u‖ ^ 2 ≤ 16 := by nlinarith [norm_nonneg (u - M u)]
     calc A⁻¹ * ‖u - M u‖ ^ 2 ≤ A⁻¹ * 16 := by gcongr
       _ ≤ ((K : ℝ) / 2)⁻¹ * 16 := by gcongr
       _ = 32 / K := by field_simp; ring
@@ -298,15 +267,11 @@ theorem exists_approx_harmonic [Infinite G] [Nonempty ι] (hP : P.HasPolynomialG
       refine (abs_real_inner_le_norm _ _).trans ?_
       rw [LinearIsometry.norm_map, norm_smul, Real.norm_eq_abs, abs_of_pos hk]
     have hsq : (‖a‖ * (k * ‖M Ĝ - Ĝ‖)) ^ 2 ≤ ε ^ 2 := by
-      have h1 : ‖M Ĝ - Ĝ‖ ^ 2 ≤ 32 / K := by rw [norm_sub_rev]; exact hsmall
-      have h2 : (‖a‖ * (k * ‖M Ĝ - Ĝ‖)) ^ 2 = ‖a‖ ^ 2 * k ^ 2 * ‖M Ĝ - Ĝ‖ ^ 2 := by ring
-      rw [h2]
-      calc ‖a‖ ^ 2 * k ^ 2 * ‖M Ĝ - Ĝ‖ ^ 2 ≤ (2 * k) * k ^ 2 * (32 / K) := by gcongr
+      rw [norm_sub_rev] at hsmall
+      calc (‖a‖ * (k * ‖M Ĝ - Ĝ‖)) ^ 2 = ‖a‖ ^ 2 * k ^ 2 * ‖M Ĝ - Ĝ‖ ^ 2 := by ring
+        _ ≤ (2 * k) * k ^ 2 * (32 / K) := by gcongr
         _ = 64 * k ^ 3 / K := by ring
-        _ ≤ ε ^ 2 := by
-          rw [div_le_iff₀ hK0]
-          rw [div_lt_iff₀ (by positivity)] at hK
-          linarith
+        _ ≤ ε ^ 2 := (div_le_comm₀ hK0 (by positivity)).2 hK.le
     have hnn : 0 ≤ ‖a‖ * (k * ‖M Ĝ - Ĝ‖) := by positivity
     exact hb.trans ((sq_le_sq₀ hnn hε.le).mp hsq)
   · simp only

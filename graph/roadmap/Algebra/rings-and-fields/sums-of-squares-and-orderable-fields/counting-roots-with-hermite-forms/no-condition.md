@@ -15,10 +15,6 @@ No squarefreeness of $f$ is assumed. Each root contributes only once to the coun
 
 - [Rank and signature count roots with a nonvanishing weight](one-condition.md)
 
-## Expansion
-
-Specialize the weight to the constant one in Schweighofer, Corollary 1.6.6, p. 27.
-
 ## Related results
 
 - [Sturm's theorem](../../../zeros-of-polynomials/sturm-s-theorem/sturm.md)

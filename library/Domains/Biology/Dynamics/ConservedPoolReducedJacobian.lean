@@ -89,7 +89,7 @@ private theorem poolJacobian_regular (N : Matrix M R ℝ) (B : Matrix M (Fin q) 
   · have hstack : Function.Injective (fromRows A L).mulVec ↔
         (fromRows A L).rank = Fintype.card M := by
       rw [Matrix.mulVec_injective_iff, linearIndependent_iff_card_eq_finrank_span,
-        Matrix.rank_eq_finrank_span_cols, Set.finrank, eq_comm]
+        ← Matrix.finrank_span_range_col, Set.finrank, eq_comm]
     rw [← hstack]
     constructor
     · intro h x y hxy
@@ -109,7 +109,9 @@ private theorem poolJacobian_regular (N : Matrix M R ℝ) (B : Matrix M (Fin q) 
       rw [fromRows_mulVec, fromRows_mulVec, hAB, hAB, hxy]
       simp only [Matrix.mulVec_mulVec, hLB, zero_mulVec]
   · intro h
-    refine le_antisymm (Matrix.rank_mul_le_left N E) (Submodule.finrank_mono ?_)
+    refine le_antisymm (Matrix.rank_mul_le_left N E) ?_
+    rw [← Matrix.finrank_range_mulVecLin N, ← Matrix.finrank_range_mulVecLin (N * E)]
+    refine Submodule.finrank_mono ?_
     intro y hy
     obtain ⟨x, _, hx⟩ := (hbij.mp h).2.2 hy
     exact ⟨x, hx⟩

@@ -16,4 +16,4 @@ Mathematics Subject Classification (MSC2020): class 90B.
 - [Organizations, teams and workforce planning](organizations-and-workforce-planning/README.md)
 - [Discrete location and assignment problems](discrete-location-and-assignment-problems/README.md)
 - [Continuous location problems](continuous-location/README.md)
-- [Airlines, stock cutting and staffing: operations research in practice](operations-research-case-studies/README.md)
+- [Operations research in practice, from airlines to stock cutting](operations-research-case-studies/README.md)

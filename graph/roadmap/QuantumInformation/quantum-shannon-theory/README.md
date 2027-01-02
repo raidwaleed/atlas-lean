@@ -1,5 +1,8 @@
 # Quantum Shannon theory
 
+Mathematics Subject Classification (MSC2020): 81P45.
+
+- [Quantum channel capacities, state merging and quantum networks: core results](quantum-channel-capacities-state-core-results.md)
 - [Binary Fano inequality with zero probabilities](binary-fano-inequality-with-zero-probabilities.md)
 - [Holevo's theorem](holevo-s-theorem.md)
 - [Nayak's bound for quantum random access codes](nayak-s-bound-for-quantum-random-access-codes.md)
@@ -16,4 +19,5 @@
 - [Quantum random access codes](quantum-random-access-codes.md)
 - [Information revealed by a quantum random access code](quantum-random-access-code-information-vector.md)
 - [Strong subadditivity of von Neumann entropy](strong-subadditivity-of-von-neumann-entropy.md)
+- [Quantum cryptography](quantum-cryptography/README.md)
 - [Total information bound for quantum random access codes](total-information-bound-for-quantum-random-access-codes.md)

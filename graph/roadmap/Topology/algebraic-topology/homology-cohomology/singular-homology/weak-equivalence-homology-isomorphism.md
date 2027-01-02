@@ -10,7 +10,7 @@ Let $f\colon X \to Y$ be a weak homotopy equivalence of topological spaces. This
 ## Proof depends on
 
 - [Deformation retraction of a mapping cylinder onto its target](../../homotopy-theory/mapping-cylinders/deformation-retraction.md)
-- [Isomorphisms on homotopy groups induced by a homotopy equivalence](../../homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
+- [Isomorphisms on homotopy groups induced by a homotopy equivalence](../../../not-yet-classified/basepoint-change/map-of-eq-monoid-hom-bijective-of-homoto.md)
 - [Long exact sequence of homotopy groups of a pair](../../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
 - [Representation of relative homology classes by finite $\Delta$-complex pairs](relative-homology-class-from-finite-delta-complex-pair.md)
 - [Compression lemma](../../homotopy-theory/higher-homotopy-groups/homotopy-compression-lemma.md)

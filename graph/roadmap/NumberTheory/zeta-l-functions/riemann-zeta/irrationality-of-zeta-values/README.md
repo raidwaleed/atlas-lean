@@ -15,6 +15,7 @@ Euler's even-value formula and the transcendence of $\pi$ give a uniform answer 
 - [Apéry and Beukers methods for $\zeta(2)$ and $\zeta(3)$](apery-and-beukers-methods/README.md)
 - [Distribution of Hurwitz zeta values at integer arguments](hurwitz-zeta-distribution.md)
 - [Hypergeometric linear forms in odd zeta values](hypergeometric-linear-forms/README.md)
+- [Primewise denominator cancellation for a family of linear forms](primewise-denominator-cancellation.md)
 - [Ball–Rivoal's dimension bound for odd zeta values](ball-rivoal-dimension-bound.md)
 - [Infinitely many odd zeta values are irrational](infinitely-many-odd-zeta-irrational.md)
 - [Zudilin's four-value irrationality theorem](zudilin-four-odd-values.md)

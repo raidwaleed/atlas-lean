@@ -76,8 +76,8 @@ theorem maximizer_eq_half {θ : ℝ} (hθ : θ ∈ Icc (0 : ℝ) 1)
 
 /-- Every maximizer is a point of positivity: `1 / 2 ∈ (0, 1)`. -/
 example : (1 / 2 : ℝ) ∈ positivitySet u v (Icc 0 1) :=
-  mem_positivitySet_of_isMaxOn nonneg_uv (positivitySet_uv ▸ ⟨1 / 2, by norm_num⟩)
-    (by norm_num) isMaxOn_half
+  mem_positivitySet_of_isMaxOn (nonneg_uv _ (by norm_num))
+    (positivitySet_uv ▸ ⟨1 / 2, by norm_num⟩) (by norm_num) isMaxOn_half
 
 /-- Strict concavity of `log (x (1 - x))` on `(0, 1)`. -/
 example : StrictConcaveOn ℝ (Ioo 0 1) (fun x => Real.log (affineProd u v x)) :=

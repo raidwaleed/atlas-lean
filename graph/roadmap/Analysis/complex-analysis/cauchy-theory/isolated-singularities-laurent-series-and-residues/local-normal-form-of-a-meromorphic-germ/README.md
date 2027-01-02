@@ -12,4 +12,4 @@ Changing only the value at the centre does not affect meromorphy on a punctured 
 
 ## In Mathlib
 
-- [Complex tangent has meromorphic normal form at every point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Trigonometric/Meromorphic.lean#L25 "Complex.meromorphicNFOn_tan") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/Meromorphic`, `Complex.meromorphicNFOn_tan`)
+- [Complex tangent has meromorphic normal form at every point](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/SpecialFunctions/Trigonometric/Meromorphic.lean#L25 "Complex.meromorphicNFOn_tan") (`Mathlib/Analysis/SpecialFunctions/Trigonometric/Meromorphic`, `Complex.meromorphicNFOn_tan`)

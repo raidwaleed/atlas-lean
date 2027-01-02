@@ -69,47 +69,21 @@ private theorem hasResidual_shiftRightOne {x : Rat} {em : ExtendedMantissa}
     (h : HasResidual x em) : HasResidual (x / 2) em.shiftRightOne := by
   have hb := hasResidual_bits h
   obtain ⟨m, r, s⟩ := em
-  obtain ⟨hlo, hhi, hr, hs⟩ := h
-  change (m : Rat) ≤ x at hlo
-  change x < (m : Rat) + 1 at hhi
-  have hm : m % 2 = 0 ∨ m % 2 = 1 := by omega
-  rcases hm with hm | hm
-  · have hd : (m : Rat) = 2 * (m / 2 : Nat) := by
-      exact_mod_cast (show m = 2 * (m / 2) by omega)
-    refine ⟨by dsimp [ExtendedMantissa.shiftRightOne]; linarith,
-      by dsimp [ExtendedMantissa.shiftRightOne]; linarith, ?_, ?_⟩
-    · have hlt : ¬(1 : Rat) / 2 ≤ x / 2 - (m / 2 : Nat) := by linarith
-      simp only [ExtendedMantissa.shiftRightOne, hm, hlt, decide_false]
-      decide
-    · change (r || s) = decide (x / 2 - (m / 2 : Nat) ≠ 0 ∧
-        x / 2 - (m / 2 : Nat) ≠ 1 / 2)
-      rw [hb]
-      congr 1
-      apply propext
-      constructor
-      · intro hz
-        constructor <;> intro he <;> apply hz <;> linarith
-      · intro hz he
-        apply hz.1
-        linarith
-  · have hd : (m : Rat) = 2 * (m / 2 : Nat) + 1 := by
-      exact_mod_cast (show m = 2 * (m / 2) + 1 by omega)
-    refine ⟨by dsimp [ExtendedMantissa.shiftRightOne]; linarith,
-      by dsimp [ExtendedMantissa.shiftRightOne]; linarith, ?_, ?_⟩
-    · have hle : (1 : Rat) / 2 ≤ x / 2 - (m / 2 : Nat) := by linarith
-      simp only [ExtendedMantissa.shiftRightOne, hm, hle, decide_true]
-      decide
-    · change (r || s) = decide (x / 2 - (m / 2 : Nat) ≠ 0 ∧
-        x / 2 - (m / 2 : Nat) ≠ 1 / 2)
-      rw [hb]
-      congr 1
-      apply propext
-      constructor
-      · intro hz
-        constructor <;> intro he <;> apply hz <;> linarith
-      · intro hz he
-        apply hz.2
-        linarith
+  obtain ⟨hlo, hhi, _⟩ := h
+  dsimp only at hlo hhi hb
+  have hd : (m : Rat) = 2 * (m / 2 : Nat) + (m % 2 : Nat) := by
+    exact_mod_cast (Nat.div_add_mod m 2).symm
+  dsimp only [HasResidual, ExtendedMantissa.shiftRightOne]
+  rw [hb, decide_eq_decide]
+  -- A zero residual becomes either zero or one half, according to the discarded bit.
+  simp only [ne_eq, ← not_or, not_iff_not]
+  rcases Nat.mod_two_eq_zero_or_one m with hm | hm <;>
+    rw [hm] at hd ⊢ <;> norm_num at hd ⊢ <;>
+    refine ⟨by linarith, by linarith, by linarith, ?_, ?_⟩
+  · exact fun h => Or.inl (by linarith)
+  · rintro (h | h) <;> linarith
+  · exact fun h => Or.inr (by linarith)
+  · rintro (h | h) <;> linarith
 
 private theorem hasResidual_shiftRight (m n : Nat) :
     HasResidual ((m : Rat) / 2 ^ n)
@@ -200,35 +174,20 @@ private theorem rounded_shift_eq_rne (m n : Nat) :
 private theorem rne_unique {x : Rat} {k : Int}
     (hk : |(k : Rat) - x| ≤ 1 / 2)
     (he : |(k : Rat) - x| = 1 / 2 → Even k) : rne x = k := by
+  have ordered {a b : Int} (ha : |(a : Rat) - x| ≤ 1 / 2) (hb : |(b : Rat) - x| ≤ 1 / 2)
+      (ea : |(a : Rat) - x| = 1 / 2 → Even a) (eb : |(b : Rat) - x| = 1 / 2 → Even b) : b ≤ a := by
+    by_contra! hlt
+    -- Distinct candidates would have to be consecutive integers, both even.
+    have hgap : (a : Rat) + 1 ≤ b := by exact_mod_cast hlt
+    obtain ⟨h₁, _⟩ := abs_le.mp ha
+    obtain ⟨_, h₂⟩ := abs_le.mp hb
+    have hd : b = a + 1 := by exact_mod_cast (show (b : Rat) = a + 1 by linarith)
+    have hea := Int.even_iff.mp (ea (by rw [abs_of_nonpos (by linarith)]; linarith))
+    have heb := Int.even_iff.mp (eb (by rw [abs_of_nonneg (by linarith)]; linarith))
+    omega
   have hr := abs_rne_sub_le_half x
-  obtain ⟨hk₁, hk₂⟩ := abs_le.mp hk
-  obtain ⟨hr₁, hr₂⟩ := abs_le.mp hr
-  rcases lt_trichotomy (rne x) k with hlt | heq | hgt
-  · have hgap : (rne x : Rat) + 1 ≤ k := by exact_mod_cast hlt
-    have hdist : |(rne x : Rat) - x| = 1 / 2 := by
-      rw [abs_of_nonpos (by linarith)]
-      linarith
-    have hkdist : |(k : Rat) - x| = 1 / 2 := by
-      rw [abs_of_nonneg (by linarith)]
-      linarith
-    have he₁ := Int.even_iff.mp (even_rne_of_abs_sub_eq_half hdist)
-    have he₂ := Int.even_iff.mp (he hkdist)
-    have hdiff : (k : Rat) = rne x + 1 := by linarith
-    have hdiff' : k = rne x + 1 := by exact_mod_cast hdiff
-    omega
-  · exact heq
-  · have hgap : (k : Rat) + 1 ≤ rne x := by exact_mod_cast hgt
-    have hdist : |(rne x : Rat) - x| = 1 / 2 := by
-      rw [abs_of_nonneg (by linarith)]
-      linarith
-    have hkdist : |(k : Rat) - x| = 1 / 2 := by
-      rw [abs_of_nonpos (by linarith)]
-      linarith
-    have he₁ := Int.even_iff.mp (even_rne_of_abs_sub_eq_half hdist)
-    have he₂ := Int.even_iff.mp (he hkdist)
-    have hdiff : (rne x : Rat) = k + 1 := by linarith
-    have hdiff' : rne x = k + 1 := by exact_mod_cast hdiff
-    omega
+  exact le_antisymm (ordered hk hr he even_rne_of_abs_sub_eq_half)
+    (ordered hr hk even_rne_of_abs_sub_eq_half he)
 
 private theorem rne_neg (x : Rat) : rne (-x) = -rne x := by
   have hd : |((-rne x : Int) : Rat) - -x| = |(rne x : Rat) - x| := by
@@ -254,15 +213,9 @@ public theorem toRat?_pack_normal32 (s : Sign) (m : Nat) (e : Int) (hm : 0 < m)
   have hlog : m.log2 = 23 := by
     rw [Nat.log2_eq_log_two]
     exact Nat.log_eq_of_pow_le_of_lt_pow hlo hhi
-  have hbmax : BitVec.ofNat 8 (e + 127 + 23).toNat ≠ -1#8 := by
-    intro h
-    have ht := congrArg BitVec.toNat h
-    norm_num at ht
-    omega
-  have hbzero : BitVec.ofNat 8 (e + 127 + 23).toNat ≠ 0#8 := by
-    intro h
-    have ht := congrArg BitVec.toNat h
-    norm_num at ht
+  have ⟨hbmax, hbzero⟩ : BitVec.ofNat 8 (e + 127 + 23).toNat ≠ -1#8 ∧
+      BitVec.ofNat 8 (e + 127 + 23).toNat ≠ 0#8 := by
+    norm_num [← BitVec.toNat_inj]
     omega
   rw [Float32.Model.toRat?_eq]
   simp only [Float32.Model.unpack, Float32.Model.pack, UInt32.toBitVec_ofBitVec,
@@ -418,17 +371,13 @@ public theorem roundWithAccuracy_normal32 (s : Sign) (m : Nat) (e : Int)
   have hb := scaled_bounds (p := 24) (by decide) hxpos.ne'
   rw [hulp, abs_of_pos (div_pos hxpos (two_zpow_pos t))] at hb
   have hrlo : 2 ^ 23 ≤ em.roundedMantissa := by
-    have h : ((2 ^ 23 : Nat) : Int) ≤ em.roundedMantissa := by
-      rw [hr]
-      apply le_rne_of_le
-      exact_mod_cast hb.1
-    exact_mod_cast h
+    rw [← Int.ofNat_le, hr]
+    apply le_rne_of_le
+    exact_mod_cast hb.1
   have hrhi : em.roundedMantissa ≤ 2 ^ 24 := by
-    have h : (em.roundedMantissa : Int) ≤ ((2 ^ 24 : Nat) : Int) := by
-      rw [hr]
-      apply rne_le_of_le
-      exact_mod_cast hb.2.le
-    exact_mod_cast h
+    rw [← Int.ofNat_le, hr]
+    apply rne_le_of_le
+    exact_mod_cast hb.2.le
   have hcarry : em.roundedMantissa = 2 ^ 24 → t < 104 := by
     intro hc
     by_contra hn
@@ -443,8 +392,6 @@ public theorem roundWithAccuracy_normal32 (s : Sign) (m : Nat) (e : Int)
   have hfl : fl 24 x = (em.roundedMantissa : Rat) * 2 ^ t := by
     rw [fl, hulp, ← hr]
     simp
-  cases s <;> simp only [Sign.apply, Int.cast_neg, Int.cast_natCast, neg_mul, fl_neg]
-  · rw [hfl]
-  · rw [hfl]
+  cases s <;> simp only [Sign.apply, Int.cast_neg, Int.cast_natCast, neg_mul, fl_neg] <;> rw [hfl]
 
 end Cslib.Algorithms.Lean.FloatingPoint

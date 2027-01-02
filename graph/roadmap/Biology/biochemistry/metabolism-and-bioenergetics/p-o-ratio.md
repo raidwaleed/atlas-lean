@@ -18,14 +18,6 @@ $$
 
 A P/O ratio is a property of a preparation and its conditions (donor, proton leak, transport of ADP, ATP and phosphate). Reference values used for bookkeeping, such as $2.5$ and $1.5$, are approximations, not counts of molecules.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Property 2 reads the reduction equation: four electrons reduce one $\mathrm{O_2}$, two oxygen atoms, so each oxygen atom takes one electron pair. Property 3 uses that NADH and succinate each donate one electron pair.

@@ -12,13 +12,20 @@ In particular, for every target contraction rate $\rho \in (0, 1)$, there exists
 
 ## Depends on
 
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md)
+- [Family of two-grid problems](family-of-two-grid-problems.md)
+- [Hackbusch's smoothing property](hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's approximation property](hackbusch-approximation-property.md)
 - [Two-grid iteration](../two-grid-iteration.md)
 
 ## Proof depends on
 
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's smoothing property](hackbusch-smoothing-and-approximation-properties.md)
+- [Hackbusch's approximation property](hackbusch-approximation-property.md)
 - [Two-grid iteration](../two-grid-iteration.md)
+
+## Related topics
+
+- [Two-grid error bound from the smoothing and approximation properties](two-grid-error-bound-from-smoothing-and-approximation.md)
 
 ## Sources
 

@@ -89,6 +89,7 @@ and $\kappa$, boundary values $C_o$, $P_0$ and $P_1$, feedback constants $K_1$, 
 a feedback target $C_{op}$, and spatial profiles $P_e$, $\beta$ and $C_e$, with no other condition
 on any of them. Pressure $P$, flow $Q$, radius $R$ and chloride concentration $C$, real functions
 of position $x$ and time $t$, are a solution when:
+
 * $P$, $Q$ and $R$ are jointly continuously differentiable on $[0, L_0] \times \mathbb{R}$, and
   $C$ on $[0, L] \times \mathbb{R}$;
 * for $0 \le x \le L_0$ and every $t$, $R > 0$, $R = \alpha (P - P_e(x)) + \beta(x)$,

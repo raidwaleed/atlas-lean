@@ -33,7 +33,7 @@ private lemma binary_irreducible : Irreducible (quintic (ZMod 2)) := by
   have ch : (2 : (ZMod 2)[X]) = 0 := CharP.cast_eq_zero _ 2
   have deg : (quintic (ZMod 2)).natDegree = 5 := by unfold quintic; compute_degree!
   have hpos : 0 < (quintic (ZMod 2)).natDegree := by omega
-  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime hpos,
+  rw [irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime, and_iff_right hpos,
     deg, Nat.card_eq_fintype_card, ZMod.card]
   constructor
   · refine ⟨X + X^2 + X^4 + X^6 + X^9 + X^13 + X^15 + X^16 + X^17

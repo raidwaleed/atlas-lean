@@ -6,15 +6,17 @@ $$|T|=sP_\varphi,\qquad |T^*|=sP_\psi,\qquad s=|\alpha|\,\|\varphi\|\,\|\psi\|.$
 
 Thus taking the adjoint exchanges the two projection lines but does not change the scalar multiplying the projections. If either defining vector is zero, both absolute values are zero.
 
-## Depends on
+## Remarks
 
-- [Absolute value in the continuous functional calculus](../../../operator-algebras/banach-algebras-and-functional-calculus/absolute-value-in-the-continuous-functional-calc/the-square-root-of-the-adjoint-product.md): the absolute value is the functional-calculus square root of the adjoint product.
-- [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md): apply the projection formula to $v/\|v\|$ for $v\ne0$, giving $P_vx=\langle v,x\rangle v/\|v\|^2$.
+The [absolute value](../../../operator-algebras/banach-algebras-and-functional-calculus/absolute-value-in-the-continuous-functional-calc/the-square-root-of-the-adjoint-product.md) is the functional-calculus square root of the adjoint product.
 
-## Proof depends on
+## Proof sketch
 
-- [Adjoint of a bounded operator between Hilbert spaces](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md): the adjoint identity gives $T^*x=\overline\alpha\langle\psi,x\rangle\varphi$. Composition now gives $T^*T=s^2P_\varphi$ and $TT^*=s^2P_\psi$.
-- [Positive square roots are unique](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md): for either line, $sP_v$ is positive because $\langle x,sP_vx\rangle=s\|P_vx\|^2\ge0$. Its square is $s^2P_v$ by idempotence, so uniqueness of the positive square root identifies the two absolute values.
+Apply the [projection formula](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md) to $v/\|v\|$ for $v\ne0$, giving $P_vx=\langle v,x\rangle v/\|v\|^2$.
+
+The [adjoint identity](../../bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md) gives $T^*x=\overline\alpha\langle\psi,x\rangle\varphi$. Composition now gives $T^*T=s^2P_\varphi$ and $TT^*=s^2P_\psi$.
+
+For either line, $sP_v$ is positive because $\langle x,sP_vx\rangle=s\|P_vx\|^2\ge0$. Its square is $s^2P_v$ by idempotence, so [uniqueness of the positive square root](../../../operator-algebras/banach-algebras-and-functional-calculus/powers-and-square-roots-of-positive-operators/mul-self-eq-mul-self-iff.md) identifies the two absolute values.
 
 ## Related topics
 

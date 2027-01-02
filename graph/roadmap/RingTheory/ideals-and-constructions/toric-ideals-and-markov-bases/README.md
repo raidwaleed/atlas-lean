@@ -10,6 +10,9 @@ of a family of moves generate it exactly when the moves form a Markov basis, tha
 fibre of the sufficient statistic, which is what a Metropolis chain for an exact conditional test
 needs.
 
+Mathematics Subject Classification (MSC2020): 13F65.
+
+- [Binomial ideals and toric rings: core results](binomial-ideals-and-toric-rings-core-results.md)
 - [Sufficient-statistic map of a toric model](statistic.md)
 - [Monomial map of a toric model](toric-map.md)
 - [The monomial map on a monomial](toric-map-monomial.md)

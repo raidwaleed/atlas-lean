@@ -2,6 +2,9 @@
 
 Q-Wiener and cylindrical Wiener processes, Hilbert-space Itô isometry and BDG inequalities, stochastic convolution and the factorization method, Da Prato–Zabczyk mild solutions, Krylov–Rozovskii variational SPDEs, Wick powers, and Da Prato–Debussche well-posedness for 2D Phi^4_2.
 
+Mathematics Subject Classification (MSC2020): 60H15.
+
+- [Random field, mild and variational solutions of stochastic PDEs: core results](random-field-mild-and-variational-core-results.md)
 - [Q-Wiener processes and cylindrical Wiener processes on a Hilbert space](q-wiener-and-cylindrical-wiener-processes.md)
 - [Hilbert-space stochastic integral, Itô isometry, and Burkholder–Davis–Gundy inequality](hilbert-space-ito-isometry-and-bdg-inequality.md)
 - [Stochastic convolution and Da Prato–Kwapień–Zabczyk factorization method](stochastic-convolution-and-factorization-method.md)

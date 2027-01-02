@@ -46,12 +46,6 @@ namespace HasACCircuit
 
 /-! ### Circuits side by side -/
 
-private theorem foldr_max_le_iff (l : List ℕ) (d : ℕ) :
-    l.foldr max 0 ≤ d ↔ ∀ a ∈ l, a ≤ d := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [ih]
-
 private theorem getD_append_add {β : Type*} (u v : List β) (b : β) (i : ℕ) :
     (u ++ v).getD (u.length + i) b = v.getD i b := by
   rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
@@ -133,11 +127,11 @@ private theorem exists_sideBySide {ι : Type*} {s d : ℕ} {p : ι → (Fin n �
       isModFree_append_shift hAm hBm _, ?_, ?_, ?_⟩
     · simp only [List.length_append, List.length_map, List.length_cons, Nat.succ_mul]
       omega
-    · rw [circuitDepth, circuitDepths_append_shift, foldr_max_le_iff]
-      intro a ha
+    · rw [circuitDepth, circuitDepths_append_shift]
+      refine List.max_le_of_forall_le _ _ fun a ha => ?_
       rcases List.mem_append.mp ha with ha | ha
-      · exact (foldr_max_le_iff _ _).mp hAd a ha
-      · exact (foldr_max_le_iff _ _).mp hBd a ha
+      · exact (List.le_max_of_le' 0 ha le_rfl).trans hAd
+      · exact (List.le_max_of_le' 0 ha le_rfl).trans hBd
     · intro j hj
       rcases List.mem_cons.mp hj with rfl | hj
       · refine ⟨A.length + (B.length - 1), by simp; omega, fun x => ?_⟩
@@ -171,8 +165,9 @@ private theorem of_gate {s d : ℕ} {p : (Fin n → Bool) → Prop} {C : List (A
     rcases List.mem_append.mp hg' with h | h
     · exact hm g' h
     · exact hgm g' h
-  · rw [circuitDepth, circuitDepths_append_singleton, foldr_max_le_iff]
-    have hC := (foldr_max_le_iff _ _).mp hd
+  · rw [circuitDepth, circuitDepths_append_singleton]
+    have hC : ∀ a ∈ circuitDepths C, a ≤ d := fun a ha =>
+      (List.le_max_of_le' 0 ha le_rfl).trans hd
     have hget : ∀ a, (circuitDepths C).getD a 0 ≤ d := by
       intro a
       by_cases ha : a < (circuitDepths C).length
@@ -182,11 +177,10 @@ private theorem of_gate {s d : ℕ} {p : (Fin n → Bool) → Prop} {C : List (A
         exact Nat.zero_le d
     have hl : ∀ l : List ℕ, (l.map fun a => (circuitDepths C).getD a 0).foldr max 0 ≤ d := by
       intro l
-      rw [foldr_max_le_iff]
-      intro b hb
+      refine List.max_le_of_forall_le _ _ fun b hb => ?_
       obtain ⟨a, _, rfl⟩ := List.mem_map.mp hb
       exact hget a
-    intro a ha
+    refine List.max_le_of_forall_le _ _ fun a ha => ?_
     rcases List.mem_append.mp ha with ha | ha
     · exact (hC a ha).trans (Nat.le_succ d)
     · rw [List.mem_singleton] at ha

@@ -8,5 +8,5 @@ Imagine subsets containing a fixed set: even their intersection retains that fix
 
 ## Statements
 
-- [The distributive lattice on an upper interval (`Nonneg.distribLattice`)](the-distributive-lattice-on-an-upper-interval.md).
-- [The bottom element of an upper interval (`Nonneg.bot_eq`)](the-bottom-element-of-an-upper-interval.md). This identifies the lower endpoint of the construction and needs only a preorder, not distributivity.
+- [The distributive lattice on an upper interval (`Set.Ici.instDistribLatticeElem`)](the-distributive-lattice-on-an-upper-interval.md).
+- [The bottom element of an upper interval (`Set.Ici.coe_bot`)](the-bottom-element-of-an-upper-interval.md). This identifies the lower endpoint of the construction and needs only a preorder, not distributivity.

@@ -46,9 +46,10 @@ public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 
 import Mathlib.RingTheory.Smooth.StandardSmoothCotangent
 import Mathlib.RingTheory.Etale.Field
+import Mathlib.Combinatorics.Nullstellensatz
 import Mathlib.Data.Nat.Choose.Central
+import Mathlib.NumberTheory.SiegelsLemma
 import Mathlib.Algebra.Order.Antidiag.FinsuppEquiv
-import Mathlib.Algebra.MvPolynomial.SchwartzZippel
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.AlgebraicGeometry.Morphisms.Etale
@@ -69,7 +70,7 @@ is isomorphic to the spectrum of the field.
 We count algebraic integers in a translated box and use their differences to construct
 a rational basis of small algebraic integers. Interpolation of values and first derivatives
 at complex points gives a nonzero determinant. Specializing its variables on a finite grid
-produces a tuple in the field with the same independence property. A pigeonhole argument
+produces a tuple in the field with the same independence property. Siegel's lemma
 in trace coordinates gives integral equations with small coefficients and independent
 gradients. The Jacobian criterion then identifies the desired component.
 
@@ -389,7 +390,7 @@ private theorem smallRelations (x : Fin r → K)
       calc
         _ ≤ ∑ _i : Fin (2 * n), (H : ℤ) := by
           refine Finset.sum_le_sum fun i _ ↦ ?_
-          rw [coeff_smul, zsmul_eq_mul, abs_mul]
+          rw [MvPolynomial.coeff_smul, zsmul_eq_mul, abs_mul]
           exact (mul_le_mul (hH _) (hb _ _) (abs_nonneg _) (by positivity)).trans (by simp)
         _ = _ := by simp
     · simpa only [p, map_sum, map_zsmul, Prod.fst_sum, Prod.smul_fst] using hz
@@ -408,57 +409,31 @@ section Counting
 
 variable {K : Type} [Field K] [NumberField K] {n : ℕ}
 
+attribute [local instance] Matrix.seminormedAddCommGroup in
 omit [NumberField K] in
 private theorem shortDependence {T : ℕ} (hn : 0 < n) (w : Fin (2 * n) → K)
     (f : K →+ (Fin n → ℚ)) (hf : Function.Injective f)
     (hf' : ∀ i j, ∃ a : ℤ, |a| ≤ T ∧ f (w i) j = a) :
-    ∃ c : Fin (2 * n) → ℤ, c ≠ 0 ∧ (∀ i, |c i| ≤ 4 * n * T + 2) ∧
+    ∃ c : Fin (2 * n) → ℤ, c ≠ 0 ∧ (∀ i, |c i| ≤ 2 * n * (T + 1)) ∧
       ∑ i, c i • w i = 0 := by
-  classical
   choose a ha he using hf'
-  let m := 4 * n * T + 2
-  let R := 2 * n * m * T
-  let S := Finset.Icc (-(R : ℤ)) R
-  let F (b : Fin (2 * n) → Fin m) (j : Fin n) : S :=
-    ⟨∑ i, (b i).val * a i j, Finset.mem_Icc.mpr (abs_le.mp (by
-      apply (Finset.abs_sum_le_sum_abs _ _).trans
-      calc
-        _ ≤ ∑ _i : Fin (2 * n), (m : ℤ) * T := by
-          refine Finset.sum_le_sum fun i _ ↦ ?_
-          rw [abs_mul, Nat.abs_cast]
-          exact mul_le_mul (by exact_mod_cast (b i).isLt.le) (ha i j)
-            (abs_nonneg _) (by positivity)
-        _ = _ := by simp [R, mul_assoc]))⟩
-  have hS : Fintype.card S < m ^ 2 := by
-    rw [Fintype.card_coe, Int.card_Icc]
-    have hR : 2 * R + 1 < m ^ 2 := by unfold R m; nlinarith
-    omega
-  have hcard : Fintype.card (Fin n → S) < Fintype.card (Fin (2 * n) → Fin m) := by
-    simp only [Fintype.card_fun, Fintype.card_fin, pow_mul]
-    exact Nat.pow_lt_pow_left hS hn.ne'
-  obtain ⟨b, b', hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt F hcard
-  refine ⟨fun i ↦ ((b i).val : ℤ) - (b' i).val, ?_, ?_, hf ?_⟩
-  · intro h
-    apply hne
-    funext i
-    apply Fin.ext
-    have hi := congrFun h i
-    simp only [Pi.zero_apply, sub_eq_zero, Nat.cast_inj] at hi
-    exact hi
-  · intro i
-    have := (b i).isLt
-    have := (b' i).isLt
-    change |((b i).val : ℤ) - (b' i).val| ≤ (m : ℤ)
-    apply abs_le.mpr
-    omega
-  rw [map_zero, map_sum]
-  ext j
-  have eq : ∑ i, ((b i).val : ℤ) * a i j = ∑ i, ((b' i).val : ℤ) * a i j :=
-    congrArg Subtype.val (congrFun heq j)
-  simp only [Finset.sum_apply, map_zsmul, Pi.smul_apply, he, Pi.zero_apply]
-  simp only [zsmul_eq_mul,
-    Int.cast_sub, sub_mul, Finset.sum_sub_distrib, sub_eq_zero]
-  exact_mod_cast eq
+  obtain ⟨c, hne, hz, hc⟩ := Int.Matrix.exists_ne_zero_int_vec_norm_le (Matrix.of a)ᵀ
+    (by simp only [Fintype.card_fin]; omega) (by simpa using hn)
+  refine ⟨c, hne, fun i ↦ ?_, hf ?_⟩
+  · have hA : ‖(Matrix.of a)ᵀ‖ ≤ T := (Matrix.norm_le_iff (Nat.cast_nonneg T)).mpr fun j i ↦ by
+      simpa [Int.norm_eq_abs] using (show |(a i j : ℝ)| ≤ T by exact_mod_cast ha i j)
+    have he' : ((n : ℝ) / ((2 * n : ℕ) - n)) = 1 := by
+      rw [Nat.cast_mul, Nat.cast_ofNat, two_mul, add_sub_cancel_right]
+      exact div_self (by positivity)
+    rw [Fintype.card_fin, Fintype.card_fin, he', Real.rpow_one] at hc
+    have h : ‖c i‖ ≤ (2 * n : ℕ) * ((T : ℝ) + 1) := (norm_le_pi_norm c i).trans (hc.trans
+      (mul_le_mul_of_nonneg_left (max_le (by simp) (by linarith)) (Nat.cast_nonneg _)))
+    rw [Int.norm_eq_abs] at h
+    exact_mod_cast h
+  · ext j
+    have h := congrArg (Int.cast : ℤ → ℚ) (congrFun hz j)
+    simp only [map_sum, map_zsmul]
+    simpa [Matrix.mulVec, dotProduct, he, mul_comm] using h
 
 end Counting
 
@@ -502,7 +477,7 @@ private theorem traceCoordinates {ι : Type} {B : ℝ} (v : ι → K)
 private theorem coeffBound {r : ℕ} (hn : 1024 ≤ n) (hr : (r : ℝ) ≤ 8 * log n)
     {A : ℝ} (hA : (n : ℝ) ≤ A) :
     let B := (A ^ 32) ^ r
-    (2 : ℝ) * n * (4 * n * ⌊(n : ℝ) * (B * B)⌋₊ + 2) ≤ A ^ (1024 * log n) := by
+    (2 : ℝ) * n * (2 * n * (⌊(n : ℝ) * (B * B)⌋₊ + 1)) ≤ A ^ (1024 * log n) := by
   intro B
   have hn' : (1024 : ℝ) ≤ n := by exact_mod_cast hn
   have ha : 1 ≤ A := by linarith
@@ -511,14 +486,14 @@ private theorem coeffBound {r : ℕ} (hn : 1024 ≤ n) (hr : (r : ℝ) ≤ 8 * l
   have hl : 1 / 2 ≤ log n := by
     have h := one_sub_inv_le_log_of_pos (show (0 : ℝ) < 2 by norm_num)
     linarith [log_le_log (by norm_num : (0 : ℝ) < 2) (show (2 : ℝ) ≤ n by linarith)]
-  have hp : 1 ≤ A ^ 2 * (B * B) := one_le_mul_of_one_le_of_one_le (one_le_pow₀ ha) hb'
+  have hp : 1 ≤ A * (B * B) := one_le_mul_of_one_le_of_one_le ha hb'
   calc
-    _ ≤ 2 * A * (4 * A * (A * (B * B)) + 2) := by
+    _ ≤ 2 * A * (2 * A * (A * (B * B) + 1)) := by
       have := Nat.floor_le (show 0 ≤ (n : ℝ) * (B * B) by positivity)
       gcongr
       exact this.trans (by gcongr)
     _ ≤ 12 * A ^ 3 * (B * B) := by
-      nlinarith [mul_le_mul_of_nonneg_left hp (by linarith : 0 ≤ A)]
+      nlinarith [mul_le_mul_of_nonneg_left hp (sq_nonneg A)]
     _ ≤ A * A ^ 3 * (B * B) := by gcongr; linarith
     _ = A ^ (4 + 64 * r) := by
       rw [pow_add, pow_mul]
@@ -588,7 +563,7 @@ private theorem modelOfSpanning {r : ℕ} {ι : Type} (hn : 1024 ≤ n) (hk : fi
     rw [mono, coeff_monomial]
     split <;> simp
   obtain ⟨E, hd', hc', h0, hdet⟩ := smallRelations x (mono ∘ m) hk hd hc hs
-    (H := 4 * n * ⌊(n : ℝ) * (B * B)⌋₊ + 2) fun a ↦
+    (H := 2 * n * (⌊(n : ℝ) * (B * B)⌋₊ + 1)) fun a ↦
       shortDependence (by omega) (v ∘ a) f hf (fun i ↦ hf' (a i))
   refine ⟨E, hd', fun i j ↦ ?_, componentOfEvaluation _ x heval h0 hdet⟩
   exact le_trans (by exact_mod_cast hc' i j) (coeffBound hn hr hA)
@@ -598,14 +573,9 @@ section Interpolation
 variable {r k : ℕ} {ι : Type}
 
 private noncomputable def jets (x : ι → Fin r → ℂ) :
-    MvPolynomial (Fin r) ℂ →ₗ[ℂ] (ι × Option (Fin r) → ℂ) where
-  toFun p a := a.2.elim (aeval (x a.1) p) fun j ↦ aeval (x a.1) (pderiv j p)
-  map_add' p q := by
-    funext ⟨i, j⟩
-    cases j <;> simp
-  map_smul' c p := by
-    funext ⟨i, j⟩
-    cases j <;> simp
+    MvPolynomial (Fin r) ℂ →ₗ[ℂ] (ι × Option (Fin r) → ℂ) :=
+  LinearMap.pi fun a ↦ (aeval (x a.1)).toLinearMap ∘ₗ
+    a.2.elim LinearMap.id fun j ↦ (pderiv j).toLinearMap
 
 private theorem vanishingJet [Fintype ι] (x : ι → Fin (k + 1) → ℂ)
     (h : (k + 2) * Fintype.card ι < k.centralBinom) :
@@ -765,10 +735,7 @@ private theorem bigBox (hk : finrank ℚ K = n) (hn : 0 < n) {D : ℕ}
     ← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_coe_nnreal,
     ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity)]
-  have hfac : 1 ≤ (convexBodyLTFactor K : ℝ) := by
-    change 1 ≤ (2 : ℝ) ^ InfinitePlace.nrRealPlaces K * π ^ InfinitePlace.nrComplexPlaces K
-    exact one_le_mul_of_one_le_of_one_le (one_le_pow₀ (by norm_num))
-      (one_le_pow₀ (by linarith [Real.pi_gt_three]))
+  have hfac : 1 ≤ (convexBodyLTFactor K : ℝ) := mod_cast one_le_convexBodyLTFactor K
   have hd : 1 < (D : ℝ) := (rootBound K).trans_lt hD
   have hh : |(discr K : ℝ)| = rootDiscr K ^ n := by
     rw [rootDiscr_def, hk, Real.rpow_inv_natCast_pow (by positivity) hn.ne']
@@ -795,22 +762,10 @@ end Lattice
 
 private theorem largePlace {y : K} (hy : IsIntegral ℤ y) (hne : y ≠ 0) :
     ∃ w : InfinitePlace K, 1 ≤ w y := by
-  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_norm ℚ hy)
-  have ha0 : a ≠ 0 := by
-    intro h
-    rw [h, map_zero] at ha
-    exact hne (Algebra.norm_eq_zero_iff.mp ha.symm)
-  have h : 1 ≤ ∏ w : InfinitePlace K, w y ^ w.mult := by
-    rw [InfinitePlace.prod_eq_abs_norm, ← ha]
-    simpa using (show (1 : ℝ) ≤ |(a : ℝ)| by exact_mod_cast Int.one_le_abs ha0)
   by_contra! hb
-  apply h.not_gt
-  apply lt_of_lt_of_eq _ (Finset.prod_const_one (s := (Finset.univ : Finset (InfinitePlace K))))
-  refine Finset.prod_lt_prod_of_nonempty₀ ?_ (fun w _ ↦
-    pow_lt_one₀ (apply_nonneg w y) (hb w) InfinitePlace.mult_pos.ne') Finset.univ_nonempty
-  intro w _
-  rw [← InfinitePlace.norm_embedding_eq]
-  exact pow_pos (norm_pos_iff.mpr ((map_ne_zero w.embedding).mpr hne)) _
+  obtain ⟨w⟩ := (inferInstance : Nonempty (InfinitePlace K))
+  exact (hb w).not_ge (InfinitePlace.one_le_of_lt_one (a := ⟨y, hy⟩)
+    (fun h ↦ hne (congrArg Subtype.val h)) fun z _ ↦ hb z)
 
 private theorem rankBound {ι : Type} [Fintype ι] (v : ι → K) (hi : Function.Injective v)
     (hv : ∀ i, IsIntegral ℤ (v i)) {D : ℕ} (hD : 3 ≤ D)
@@ -854,12 +809,8 @@ private theorem rankBound {ι : Type} [Fintype ι] (v : ι → K) (hi : Function
     apply hi
     by_cases hy : (y : K) = 0
     · exact sub_eq_zero.mp (by rw [he, hy, smul_zero])
-    have hy' : IsIntegral ℤ (y : K) := by
-      refine Submodule.span_induction (p := fun z _ ↦ IsIntegral ℤ z)
-        ?_ isIntegral_zero (fun _ _ _ _ ↦ IsIntegral.add) (fun a _ _ ↦ IsIntegral.smul a)
-        y.property
-      rintro _ ⟨k, rfl⟩
-      exact hv k
+    have hy' : IsIntegral ℤ (y : K) := (Submodule.span_le.mpr (Set.range_subset_iff.mpr hv) :
+      U ≤ Subalgebra.toSubmodule (integralClosure ℤ K)) y.property
     obtain ⟨w, hw⟩ := largePlace hy' hy
     have h0 : (3 : ℝ) ≤ D := by exact_mod_cast hD
     exfalso
@@ -916,12 +867,8 @@ private theorem manyIntegers (hk : finrank ℚ K = n) (hn : 0 < n) {D : ℕ}
   have hv (i : t) : IsIntegral ℤ (v i) := (u i).property
   have hb (i : t) (w : InfinitePlace K) : w (v i) ≤ 2 * (D : ℝ) ^ 4 := by
     have hle (z : mixedSpace K) : normAtPlace w z ≤ ‖z‖ := by
-      rw [Prod.norm_def]
-      by_cases hw : w.IsReal
-      · rw [normAtPlace_apply_of_isReal hw]
-        exact (norm_le_pi_norm _ _).trans (le_max_left _ _)
-      · rw [normAtPlace_apply_of_isComplex (InfinitePlace.not_isReal_iff_isComplex.mp hw)]
-        exact (norm_le_pi_norm _ _).trans (le_max_right _ _)
+      rw [norm_eq_sup'_normAtPlace]
+      exact Finset.le_sup' (fun w ↦ normAtPlace w z) (Finset.mem_univ w)
     have hb' (z : mixedEmbedding.integerLattice K) (hz : z ∈ t) : ‖z.val + x‖ < (D : ℝ) ^ 4 := by
       simpa [he] using hx z hz
     unfold v
@@ -965,26 +912,18 @@ private theorem productsSpan {ι : Type} (v : ι → K) (hk : finrank ℚ K = n)
 
 section Specialization
 
-open scoped NNRat
-
 private theorem grid {m d : ℕ} {p : MvPolynomial (Fin m) ℂ}
     (hp : p ≠ 0) (hd : p.totalDegree ≤ d) :
     ∃ c : Fin m → ℕ, (∀ i, c i ≤ d) ∧ eval (fun i ↦ (c i : ℂ)) p ≠ 0 := by
   classical
-  let S := (Finset.range (d + 1)).image (Nat.cast : ℕ → ℂ)
-  have hs : S.card = d + 1 := by
-    rw [Finset.card_image_of_injective _ (Nat.cast_injective (R := ℂ)), Finset.card_range]
   by_contra! he
-  have hz (x : Fin m → ℂ) (hx : x ∈ Fintype.piFinset (fun _ ↦ S)) : eval x p = 0 := by
-    choose c hc h using fun i ↦ Finset.mem_image.mp (Fintype.mem_piFinset.mp hx i)
+  refine hp (eq_zero_of_eval_zero_at_prod_finset p
+    (fun _ ↦ (Finset.range (d + 1)).image (Nat.cast : ℕ → ℂ)) (fun i ↦ ?_) fun x hx ↦ ?_)
+  · rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
+    exact Nat.lt_succ_of_le ((degreeOf_le_totalDegree p i).trans hd)
+  · choose c hc h using fun i ↦ Finset.mem_image.mp (hx i)
     rw [← funext h]
-    exact he c (fun i ↦ Nat.le_of_lt_succ (Finset.mem_range.mp (hc i)))
-  have h := schwartz_zippel_totalDegree hp S
-  have hpos : 0 < (S.card : ℚ≥0) := by rw [hs]; positivity
-  rw [Finset.filter_true_of_mem hz, Fintype.card_piFinset, Finset.prod_const,
-    Finset.card_univ, Fintype.card_fin, Nat.cast_pow, div_self (pow_pos hpos _).ne',
-    le_div_iff₀ hpos, one_mul] at h
-  exact (show p.totalDegree < S.card by omega).not_ge (by exact_mod_cast h)
+    exact he c fun i ↦ Nat.le_of_lt_succ (Finset.mem_range.mp (hc i))
 
 private theorem specialize {ι : Type} [Fintype ι] {m d : ℕ}
     (P : ι → ι → MvPolynomial (Fin m) ℂ)
@@ -1070,19 +1009,12 @@ private theorem smallBasis (hk : finrank ℚ K = n) (hn : 1024 ≤ n) :
 private theorem interpolateConjugates (b : Basis (Emb K) ℚ K) (y : Emb K → ℂ) :
     ∃ c : Emb K → ℂ, ∀ σ : Emb K, ∑ i, σ (b i) * c i = y σ := by
   classical
-  let M := Algebra.embeddingsMatrixReindex ℚ ℂ b (Equiv.refl (Emb K))
-  have hdet : M.det ≠ 0 := by
-    have h := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b
-      (Equiv.refl (Emb K))
-    intro he
-    change _ = M.det ^ 2 at h
-    rw [he, zero_pow (by decide), map_eq_zero] at h
-    exact Algebra.discr_not_zero_of_basis ℚ b h
-  have hu : IsUnit Mᵀ := (Matrix.isUnit_iff_isUnit_det _).mpr
-    (by rw [Matrix.det_transpose]; exact isUnit_iff_ne_zero.mpr hdet)
-  obtain ⟨c, hc⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr hu y
-  refine ⟨c, fun σ ↦ ?_⟩
-  simpa [Matrix.mulVec, dotProduct, M, Algebra.embeddingsMatrixReindex] using congrFun hc σ
+  let M : Matrix (Emb K) (Emb K) ℂ := Matrix.of fun σ i ↦ σ (b i)
+  have h : LinearIndependent ℂ M.row :=
+    (linearIndependent_toLinearMap ℚ K ℂ).map' (b.constr ℂ).symm.toLinearMap (LinearEquiv.ker _)
+  obtain ⟨c, hc⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr
+    (Matrix.linearIndependent_row_iff_isUnit.mp h) y
+  exact ⟨c, congrFun hc⟩
 
 end Conjugates
 
@@ -1119,15 +1051,8 @@ private theorem descend (x : Fin r → K)
       (monomial (a i).val 1))) :
     Submodule.span ℚ (Set.range (jet x ∘ mono ∘ (fun i ↦ (a i).val))) = ⊤ := by
   let F : K × (Fin r → K) →ₗ[ℚ] (Emb K × Option (Fin r) → ℂ) :=
-    { toFun := fun v p ↦ p.1 (p.2.elim v.1 v.2)
-      map_add' := by
-        intro v w
-        funext ⟨σ, j⟩
-        cases j <;> simp
-      map_smul' := by
-        intro c v
-        funext ⟨σ, j⟩
-        cases j <;> simp [Algebra.smul_def] }
+    LinearMap.pi fun p ↦ p.1.toLinearMap ∘ₗ p.2.elim (LinearMap.fst ℚ _ _)
+      fun j ↦ LinearMap.proj j ∘ₗ LinearMap.snd ℚ _ _
   have hl : LinearIndependent ℚ (jet x ∘ mono ∘ (fun i ↦ (a i).val)) := by
     apply LinearIndependent.of_comp F
     have he : F ∘ jet x ∘ mono ∘ (fun i ↦ (a i).val) =

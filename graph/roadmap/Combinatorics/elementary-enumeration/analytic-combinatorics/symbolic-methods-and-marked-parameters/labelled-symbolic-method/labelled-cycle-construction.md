@@ -5,7 +5,7 @@ Let $X$ be a labelled class with $X_0=\varnothing$. For $k\ge1$ write a length-$
 ## Depends on
 
 - [Labelled combinatorial class](labelled-class.md)
-- [Sequence construction on a labelled class](labelled-sequence-construction.md)
+- [Labelled sequences of fixed length](labelled-sequences-of-fixed-length.md)
 - [Rotation orbit of a tuple](../../../necklaces-over-a-group-with-identity-product/tuple-rotation-orbit.md)
 
 ## Sources

@@ -23,6 +23,7 @@ Over an algebraically closed field of characteristic zero, write a rational func
 - [Descent of a presentation through a power substitution](power-substitution-and-term-count.md)
 - [The two inner-factor conditions for Laurent polynomials](laurent-inner-normal-forms.md)
 - [Right factors after power descent](laurent-right-factor-alternatives.md)
+- [Primitive rational monodromy with two inertia cycles](primitive-rational-monodromy-with-two-inertia-cycles.md)
 - [Müller’s alternatives for a Laurent polynomial with two poles](two-pole-monodromy.md)
 - [Rational functions agreeing at two points of a Laurent fibre](equalizer-for-a-laurent-inner-function.md)
 - [A conjugate controlling all integer exponents at a pole](conjugate-at-a-pole.md)

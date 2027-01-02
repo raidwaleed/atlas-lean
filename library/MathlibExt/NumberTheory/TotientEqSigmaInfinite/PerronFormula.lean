@@ -49,6 +49,29 @@ noncomputable def perronIntegral {r : ℕ} (χ : DirichletCharacter ℂ r) (x T 
       (((x : ℂ) ^ (((1 + 1 / Real.log x : ℝ) : ℂ) + t * Complex.I) - 1) /
         (((1 + 1 / Real.log x : ℝ) : ℂ) + t * Complex.I))
 
+/-- Twisting the von Mangoldt coefficient by any Dirichlet character does not increase its norm. -/
+private theorem norm_vonMangoldt_mul_char_le {r : ℕ} (χ : DirichletCharacter ℂ r) (n : ℕ) :
+    ‖(ArithmeticFunction.vonMangoldt n : ℂ) * χ n‖ ≤ ArithmeticFunction.vonMangoldt n := by
+  rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
+  exact mul_le_of_le_one_right ArithmeticFunction.vonMangoldt_nonneg (χ.norm_le_one n)
+
+/-- The norm of the complex prefactor in the truncated Perron integral. -/
+private theorem norm_perron_factor : ‖(1 / (2 * (Real.pi : ℂ)) : ℂ)‖ = 1 / (2 * Real.pi) := by
+  rw [norm_div, norm_one, norm_mul, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]
+  norm_num
+
+open ArithmeticFunction (vonMangoldt) in
+/-- For real `c > 1`, the sum of `Λ(n) (1/n)^c` is the real part of the von Mangoldt L-series. -/
+private theorem hasSum_vonMangoldt_rpow {c : ℝ} (hc : 1 < c) :
+    HasSum (fun n : ℕ => vonMangoldt n * (1 / (n : ℝ)) ^ c)
+      (LSeries (fun n => (vonMangoldt n : ℂ)) c).re := by
+  have h := (ArithmeticFunction.LSeriesSummable_vonMangoldt (s := (c : ℂ)) hc).LSeriesHasSum
+  refine (Complex.reCLM.hasSum h).congr_fun fun n => ?_
+  change _ = (LSeries.term (fun k => (vonMangoldt k : ℂ)) c n).re
+  rw [LSeries.term_of_ne_zero' (Complex.ofReal_ne_zero.mpr (zero_lt_one.trans hc).ne'),
+    ← Complex.ofReal_natCast, ← Complex.ofReal_cpow (by positivity), Complex.div_ofReal_re,
+    Complex.ofReal_re, Real.div_rpow zero_le_one (by positivity), Real.one_rpow, mul_one_div]
+
 /-- The truncated Perron integral as a sum over `n`: for `x ≥ 2`, real `T` and
 `c = 1 + 1 / log x`, with
 `K(y) = perronKernel y c T = (1 / 2π) ∫_{-T}^{T} y ^ (c + it) / (c + it) dt`,
@@ -64,22 +87,17 @@ private theorem psiChar_sub_perronIntegral {r : ℕ} (χ : DirichletCharacter �
   set c : ℝ := 1 + 1 / Real.log x with hc
   have hlx : 0 < Real.log x := Real.log_pos (by linarith)
   have hc1 : 1 < c := by rw [hc]; have := one_div_pos.mpr hlx; linarith
-  have hc0 : 0 < c := by linarith
   have hx0 : 0 < x := by linarith
   set s : ℝ → ℂ := fun t => (c : ℂ) + t * Complex.I with hs
   have hs0 : ∀ t, s t ≠ 0 := fun t h => by
     have := congrArg Complex.re h; simp [hs] at this; linarith
   have hcs : Continuous s := by rw [hs]; fun_prop
-  have hsnorm : ∀ t, c ≤ ‖s t‖ := fun t => by
-    have h1 : (s t).re = c := by simp [hs]
-    calc c = |(s t).re| := by rw [h1, abs_of_pos hc0]
-      _ ≤ ‖s t‖ := Complex.abs_re_le_norm _
+  have hcont : ∀ y : ℝ, Continuous fun t => (y : ℂ) ^ s t / s t := fun y =>
+    (hcs.const_cpow (Or.inr hs0)).div hcs hs0
   set f : ℕ → ℂ := fun n => (ArithmeticFunction.vonMangoldt n : ℂ) * χ n with hf
   let g : ℕ → C(ℝ, ℂ) := fun n => ⟨fun t => (1 / (2 * Real.pi)) * (f n *
-      (((x / n : ℝ) : ℂ) ^ s t / s t - ((1 / n : ℝ) : ℂ) ^ s t / s t)), by
-    refine continuous_const.mul (continuous_const.mul ?_)
-    exact ((hcs.const_cpow (Or.inr hs0)).div hcs hs0).sub
-      ((hcs.const_cpow (Or.inr hs0)).div hcs hs0)⟩
+      (((x / n : ℝ) : ℂ) ^ s t / s t - ((1 / n : ℝ) : ℂ) ^ s t / s t)),
+    continuous_const.mul (continuous_const.mul ((hcont _).sub (hcont _)))⟩
   have hg : ∀ n t, g n t = (1 / (2 * Real.pi)) * (f n *
       (((x / n : ℝ) : ℂ) ^ s t / s t - ((1 / n : ℝ) : ℂ) ^ s t / s t)) := fun _ _ => rfl
   -- pointwise sum
@@ -89,22 +107,11 @@ private theorem psiChar_sub_perronIntegral {r : ℕ} (χ : DirichletCharacter �
     have hterm : ∀ n, g n t = (1 / (2 * Real.pi)) *
         (LSeries.term f (s t) n * (((x : ℂ) ^ s t - 1) / s t)) := by
       intro n
-      rw [hg]
-      rcases Nat.eq_zero_or_pos n with rfl | hn
-      · simp [hf, LSeries.term_zero]
-      · have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-        have hns : (n : ℂ) ^ s t ≠ 0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hn0)
-        rw [LSeries.term_of_ne_zero hn.ne']
-        have e1 : ((x / n : ℝ) : ℂ) ^ s t = (x : ℂ) ^ s t / (n : ℂ) ^ s t := by
-          rw [Complex.ofReal_div, Complex.ofReal_natCast,
-            ← Complex.ofReal_natCast, Complex.div_cpow_ofReal_nonneg hx0.le (Nat.cast_nonneg n)]
-        have e2 : ((1 / n : ℝ) : ℂ) ^ s t = 1 / (n : ℂ) ^ s t := by
-          rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_natCast,
-            ← Complex.ofReal_natCast, ← Complex.ofReal_one,
-            Complex.div_cpow_ofReal_nonneg zero_le_one (Nat.cast_nonneg n), Complex.ofReal_one,
-            Complex.one_cpow]
-        rw [e1, e2]
-        field_simp
+      rw [hg, LSeries.term_of_ne_zero' (hs0 t), Complex.ofReal_div, Complex.ofReal_div,
+        Complex.div_cpow_ofReal_nonneg hx0.le (Nat.cast_nonneg n),
+        Complex.div_cpow_ofReal_nonneg zero_le_one (Nat.cast_nonneg n),
+        Complex.ofReal_one, Complex.one_cpow, Complex.ofReal_natCast]
+      ring
     simp_rw [hterm]
     rw [tsum_mul_left, tsum_mul_right]
     rfl
@@ -116,58 +123,32 @@ private theorem psiChar_sub_perronIntegral {r : ℕ} (χ : DirichletCharacter �
     exact mul_nonneg (mul_nonneg ArithmeticFunction.vonMangoldt_nonneg (by positivity))
       (Real.rpow_nonneg (by positivity) _)
   have hbsum : Summable b := by
-    have h := (ArithmeticFunction.LSeriesSummable_vonMangoldt
-      (s := (c : ℂ)) (by simpa using hc1)).norm
-    refine (h.mul_left (x ^ c + 1)).congr fun n => ?_
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [hb]
-    · rw [LSeries.term_of_ne_zero hn.ne', norm_div, Complex.norm_natCast_cpow_of_pos hn,
-        Complex.norm_real,
-        Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg, Complex.ofReal_re]
-      simp only [hb]
-      rw [Real.div_rpow zero_le_one (Nat.cast_nonneg n), Real.one_rpow]
-      ring
+    refine ((hasSum_vonMangoldt_rpow hc1).summable.mul_left (x ^ c + 1)).congr fun n => ?_
+    exact (mul_left_comm _ _ _).trans (mul_assoc _ _ _).symm
   have hgb : ∀ n t, ‖g n t‖ ≤ b n := by
     intro n t
     rw [hg]
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [hf, hb]
     have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
-    have hst := hsnorm t
-    have hsp : 0 < ‖s t‖ := by linarith
     have hre : (s t).re = c := by simp [hs]
-    have hA : ‖((x / n : ℝ) : ℂ) ^ s t‖ = (x / n) ^ c := by
-      rw [Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), hre]
-    have hB : ‖((1 / n : ℝ) : ℂ) ^ s t‖ = (1 / n) ^ c := by
-      rw [Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), hre]
-    have hfn : ‖f n‖ ≤ ArithmeticFunction.vonMangoldt n := by
-      rw [hf, norm_mul, Complex.norm_real,
-        Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-      calc ArithmeticFunction.vonMangoldt n * ‖χ n‖ ≤ ArithmeticFunction.vonMangoldt n * 1 :=
-            mul_le_mul_of_nonneg_left (DirichletCharacter.norm_le_one χ n)
-              ArithmeticFunction.vonMangoldt_nonneg
-        _ = _ := mul_one _
+    have hst : c ≤ ‖s t‖ := hre ▸ Complex.re_le_norm (s t)
+    have hfn : ‖f n‖ ≤ ArithmeticFunction.vonMangoldt n := norm_vonMangoldt_mul_char_le χ n
     have hdiff : ‖((x / n : ℝ) : ℂ) ^ s t / s t - ((1 / n : ℝ) : ℂ) ^ s t / s t‖ ≤
-        ((x / n) ^ c + (1 / n) ^ c) / c := by
+        (x / n) ^ c + (1 / n) ^ c := by
       refine (norm_sub_le _ _).trans ?_
-      rw [norm_div, norm_div, hA, hB, ← add_div]
-      exact div_le_div_of_nonneg_left (by positivity) hc0 hst
+      rw [norm_div, norm_div, Complex.norm_cpow_eq_rpow_re_of_pos (by positivity),
+        Complex.norm_cpow_eq_rpow_re_of_pos (by positivity), hre, ← add_div]
+      exact div_le_self (by positivity) (hc1.le.trans hst)
     have hxn : (x / n) ^ c = x ^ c * (1 / n) ^ c := by
       rw [div_eq_mul_one_div x, Real.mul_rpow hx0.le (by positivity)]
     have hpi : 1 / (2 * Real.pi) ≤ 1 := by
       rw [div_le_one (by positivity)]; linarith [Real.two_le_pi]
-    have hnorm2 : ‖(1 / (2 * (Real.pi : ℂ)) : ℂ)‖ = 1 / (2 * Real.pi) := by
-      rw [norm_div, norm_one, norm_mul, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]
-      norm_num
-    have hcc : ((x / n) ^ c + (1 / n) ^ c) / c ≤ (x / n) ^ c + (1 / n) ^ c :=
-      div_le_self (by positivity) hc1.le
-    rw [norm_mul, norm_mul, hnorm2]
-    calc 1 / (2 * Real.pi) * (‖f n‖ *
-          ‖((x / n : ℝ) : ℂ) ^ s t / s t - ((1 / n : ℝ) : ℂ) ^ s t / s t‖)
-        ≤ 1 * (ArithmeticFunction.vonMangoldt n * ((x / n) ^ c + (1 / n) ^ c)) := by
-          gcongr
-          exact hdiff.trans hcc
-      _ = b n := by simp only [hb]; rw [hxn]; ring
+    rw [norm_mul, norm_mul, norm_perron_factor]
+    refine (mul_le_of_le_one_left (by positivity) hpi).trans ?_
+    refine (mul_le_mul hfn hdiff (norm_nonneg _) ArithmeticFunction.vonMangoldt_nonneg).trans_eq ?_
+    simp only [hb, hxn]
+    ring
   have hres : Summable fun n => ‖(g n).restrict
       (⟨Set.uIcc (-T) T, isCompact_uIcc⟩ : TopologicalSpace.Compacts ℝ)‖ :=
     hbsum.of_nonneg_of_le (fun _ => norm_nonneg _) fun n =>
@@ -178,8 +159,6 @@ private theorem psiChar_sub_perronIntegral {r : ℕ} (χ : DirichletCharacter �
       (vonMangoldtChar χ (s t) * (((x : ℂ) ^ s t - 1) / s t))) (fun t _ => hpt t),
       intervalIntegral.integral_const_mul]
     rfl
-  have hcont : ∀ y : ℝ, Continuous fun t => (y : ℂ) ^ s t / s t := fun y =>
-    (hcs.const_cpow (Or.inr hs0)).div hcs hs0
   have hgint : ∀ n, ∫ t in (-T)..T, g n t = f n *
       (PerronKernel.perronKernel (x / n) c T - PerronKernel.perronKernel (1 / n) c T) := by
     intro n
@@ -189,28 +168,16 @@ private theorem psiChar_sub_perronIntegral {r : ℕ} (χ : DirichletCharacter �
         ((hcont _).intervalIntegrable _ _)]
     simp only [PerronKernel.perronKernel]
     ring
-  have hψ : ∑ n ∈ Finset.range (⌊x⌋₊ + 1), f n =
-      ∑' n : ℕ, f n * (if (n : ℝ) ≤ x then 1 else 0) := by
-    rw [tsum_eq_sum (s := Finset.range (⌊x⌋₊ + 1))]
-    · refine Finset.sum_congr rfl fun n hn => ?_
-      have : (n : ℝ) ≤ x := by
-        have h1 : n ≤ ⌊x⌋₊ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hn)
-        exact (Nat.le_floor_iff hx0.le).mp h1
-      simp [this]
-    · intro n hn
-      have : ¬ (n : ℝ) ≤ x := by
-        intro h
-        exact hn (Finset.mem_range.mpr (Nat.lt_succ_of_le ((Nat.le_floor_iff hx0.le).mpr h)))
-      simp [this]
-  have hsa : Summable fun n : ℕ => f n * (if (n : ℝ) ≤ x then 1 else 0) := by
-    apply summable_of_ne_finset_zero (s := Finset.range (⌊x⌋₊ + 1))
-    intro n hn
-    have : ¬ (n : ℝ) ≤ x := by
-      intro h
-      exact hn (Finset.mem_range.mpr (Nat.lt_succ_of_le ((Nat.le_floor_iff hx0.le).mpr h)))
-    simp [this]
-  have hsb : Summable fun n => ∫ t in (-T)..T, g n t := hint.summable
-  rw [hψ, hPI, ← hint.tsum_eq, ← hsa.tsum_sub hsb]
+  have hψ : HasSum (fun n : ℕ => f n * (if (n : ℝ) ≤ x then 1 else 0))
+      (∑ n ∈ Finset.range (⌊x⌋₊ + 1), f n) := by
+    have hmem (n : ℕ) : (n : ℝ) ≤ x ↔ n ∈ Finset.range (⌊x⌋₊ + 1) := by
+      rw [Finset.mem_range, Nat.lt_succ_iff, Nat.le_floor_iff hx0.le]
+    let a (n : ℕ) := f n * (if (n : ℝ) ≤ x then 1 else 0)
+    have ha : ∑ n ∈ Finset.range (⌊x⌋₊ + 1), f n = ∑ n ∈ Finset.range (⌊x⌋₊ + 1), a n :=
+      Finset.sum_congr rfl fun n hn => by simp [a, (hmem n).mpr hn]
+    rw [ha]
+    exact hasSum_sum_of_ne_finset_zero fun n hn => by simp [(hmem n).not.mpr hn]
+  rw [hPI, ← (hψ.sub hint).tsum_eq]
   refine tsum_congr fun n => ?_
   rw [hgint n]
   ring
@@ -268,22 +235,12 @@ private theorem norm_perronKernel_le {y c T : ℝ} (hy : 0 < y) (hc : 1 ≤ c) (
       _ = y ^ c * (2 * (1 / (1 + |t|))) := by field_simp
   have hint : ∫ t in (-T)..T, g t = 2 * Real.log (1 + T) := by
     simpa only [hgdef, one_div] using integral_inv_one_add_abs hT0.le
-  have hcont : Continuous fun t : ℝ =>
-      (y : ℂ) ^ ((c : ℂ) + t * Complex.I) / ((c : ℂ) + t * Complex.I) := by
-    have hs : Continuous fun t : ℝ => (c : ℂ) + t * Complex.I := by fun_prop
-    have hs0 : ∀ t : ℝ, (c : ℂ) + t * Complex.I ≠ 0 := fun t h => by
-      have := congrArg Complex.re h; simp at this; linarith
-    exact (hs.const_cpow (Or.inr hs0)).div hs hs0
   have hle : ‖∫ t in (-T)..T, (y : ℂ) ^ ((c : ℂ) + t * Complex.I) / ((c : ℂ) + t * Complex.I)‖ ≤
-      ∫ t in (-T)..T, y ^ c * (2 * g t) := by
-    refine (intervalIntegral.norm_integral_le_integral_norm (by linarith)).trans ?_
-    exact intervalIntegral.integral_mono_on (by linarith) (hcont.norm.intervalIntegrable _ _)
+      ∫ t in (-T)..T, y ^ c * (2 * g t) :=
+    intervalIntegral.norm_integral_le_of_norm_le (by linarith)
+      (Filter.Eventually.of_forall fun t _ => hpt t)
       ((continuous_const.mul (continuous_const.mul hgc)).intervalIntegrable _ _)
-      (fun t _ => hpt t)
   rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hint] at hle
-  have hnorm2 : ‖(1 / (2 * (Real.pi : ℂ)) : ℂ)‖ = 1 / (2 * Real.pi) := by
-    rw [norm_div, norm_one, norm_mul, Complex.norm_real, Real.norm_of_nonneg Real.pi_pos.le]
-    norm_num
   have hlog : Real.log (1 + T) ≤ Real.log 2 + Real.log T := by
     rw [← Real.log_mul (by norm_num) hT0.ne']
     exact Real.log_le_log (by linarith) (by linarith)
@@ -293,7 +250,7 @@ private theorem norm_perronKernel_le {y c T : ℝ} (hy : 0 < y) (hc : 1 ≤ c) (
   have hpi : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
   have hyc : 0 ≤ y ^ c := by positivity
   unfold PerronKernel.perronKernel
-  rw [norm_mul, hnorm2]
+  rw [norm_mul, norm_perron_factor]
   calc 1 / (2 * Real.pi) * ‖∫ t in (-T)..T,
         (y : ℂ) ^ ((c : ℂ) + t * Complex.I) / ((c : ℂ) + t * Complex.I)‖
       ≤ 1 / (2 * Real.pi) * (y ^ c * (2 * (2 * Real.log (1 + T)))) :=
@@ -335,20 +292,8 @@ private theorem vonMangoldt_rpow_summable_le : ∃ C : ℝ, 0 < C ∧ ∀ c : �
   refine ⟨3 * B, by positivity, ?_⟩
   intro c hc hc'
   have hc0 : 0 < c := by linarith
-  let f (n : ℕ) := (vonMangoldt n : ℂ)
   have hs : 1 < (c : ℂ).re := hc
-  have he : HasSum (fun n : ℕ => vonMangoldt n * (1 / (n : ℝ)) ^ c) (LSeries f c).re := by
-    have h : HasSum (LSeries.term f c) (LSeries f c) :=
-      (ArithmeticFunction.LSeriesSummable_vonMangoldt hs).LSeriesHasSum
-    refine (Complex.reCLM.hasSum h).congr_fun ?_
-    intro n
-    change _ = (LSeries.term f c n).re
-    by_cases hn : n = 0
-    · simp [hn, LSeries.term_def]
-    rw [LSeries.term_of_ne_zero hn, ← Complex.ofReal_natCast,
-      ← Complex.ofReal_cpow (by positivity), Complex.div_ofReal_re,
-      Real.div_rpow zero_le_one (by positivity), Real.one_rpow]
-    simp [f, div_eq_mul_inv]
+  have he := hasSum_vonMangoldt_rpow hc
   refine ⟨he.summable, ?_⟩
   rw [he.tsum_eq]
   refine (Complex.re_le_norm _).trans ?_
@@ -375,6 +320,16 @@ private theorem vonMangoldt_rpow_summable_le : ∃ C : ℝ, 0 < C ∧ ∀ c : �
   rw [mul_assoc, mul_comm t, ← Real.rpow_add_one ht0.ne']
   simp
 
+/-- For `x ≥ 2`, `log x` is at least `1/2`. -/
+private theorem half_le_log {x : ℝ} (hx : 2 ≤ x) : 1 / 2 ≤ log x :=
+  (show 1 / 2 ≤ log 2 by linarith [Real.log_two_gt_d9]).trans (log_le_log (by norm_num) hx)
+
+/-- For `x ≥ 2` and `0 < y ≤ 2 x`, `log y` is at most `2 log x`. -/
+private theorem log_le_twice_log {x y : ℝ} (hx : 2 ≤ x) (hy : 0 < y) (hyx : y ≤ 2 * x) :
+    log y ≤ 2 * log x := by
+  have h : y ≤ x ^ 2 := by rw [sq]; exact hyx.trans (by gcongr)
+  simpa only [log_pow, Nat.cast_ofNat] using log_le_log hy h
+
 /-- The `n` near `x`: there is `C > 0` such that for every real `x ≥ 2`,
 `∑_{1 ≤ n ≤ 2⌊x⌋ + 2, |n - x| ≥ 1} Λ(n) / |n - x| ≤ C (log x) ^ 2`. -/
 private theorem sum_vonMangoldt_near_le : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 ≤ x →
@@ -400,7 +355,7 @@ private theorem sum_vonMangoldt_near_le : ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 2 
   have hm : (m : ℝ) ≤ x := Nat.floor_le hx0.le
   have hm' : x < (m : ℝ) + 1 := Nat.lt_floor_add_one x
   have hlog := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hx
-  have hl : 1 / 2 ≤ log x := by linarith [Real.log_two_gt_d9]
+  have hl := half_le_log hx
   have hl0 : 0 ≤ log x := by linarith
   have hjle (n : ℕ) (h : 1 ≤ |(n : ℝ) - x|) : (j n : ℝ) ≤ 4 * |(n : ℝ) - x| := by
     unfold j
@@ -467,12 +422,10 @@ private theorem perron_far {x y c T : ℝ} (hx : 0 < x) (hy : 0 < y) (hc : 0 < c
   have hlog : 1 / 2 ≤ |log (x / y)| := by
     by_cases h : x / 2 ≤ y
     · have h' : 2 ≤ y / x := (le_div_iff₀ hx).mpr (not_le.mp (fun a => hfar ⟨h, a⟩)).le
-      have hl := Real.log_le_log (by norm_num) h'
       rw [← inv_div y x, Real.log_inv, abs_neg]
-      linarith [Real.log_two_gt_d9, le_abs_self (log (y / x))]
+      exact (half_le_log h').trans (le_abs_self _)
     · have h' : 2 ≤ x / y := (le_div_iff₀ hy).mpr (by linarith)
-      exact (show 1 / 2 ≤ log 2 by linarith [Real.log_two_gt_d9]).trans
-        ((Real.log_le_log (by norm_num) h').trans (le_abs_self _))
+      exact (half_le_log h').trans (le_abs_self _)
   have hpow : (x / y) ^ c ≤ 3 * x * (1 / y) ^ c := by
     rw [Real.div_rpow hx.le hy.le, Real.div_rpow zero_le_one hy.le, one_rpow, mul_one_div]
     exact div_le_div_of_nonneg_right hxc (by positivity)
@@ -571,16 +524,10 @@ private theorem perron_pointwise {x c T : ℝ} (hx : 2 ≤ x) (hc : 1 ≤ c) (hc
         refine le_trans ?_ (le_add_of_nonneg_left (add_nonneg he hb))
         unfold d
         rw [ite_eq_left hm]
-        have hlog := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hx
-        have hl : 1 / 2 ≤ log x := by linarith [Real.log_two_gt_d9]
-        have hlogT : log T ≤ 2 * log x := by
-          have h := Real.log_le_log hT0 hTx
-          rw [log_mul (by norm_num) hx0.ne'] at h
-          linarith
-        have hlogn : vonMangoldt n ≤ 2 * log x := by
-          have h := Real.log_le_log hn0 hmid.2
-          rw [log_mul (by norm_num) hx0.ne'] at h
-          exact vonMangoldt_le_log.trans (by linarith)
+        have hl := half_le_log hx
+        have hlogT := log_le_twice_log hx hT0 hTx
+        have hlogn : vonMangoldt n ≤ 2 * log x :=
+          vonMangoldt_le_log.trans (log_le_twice_log hx hn0 hmid.2)
         have hkernel : ‖F‖ ≤ 34 * log x := by
           have hi : ‖(if (n : ℝ) ≤ x then (1 : ℂ) else 0)‖ ≤ 1 := by split <;> simp
           have h0 : 0 ≤ 1 + log T := by linarith [log_nonneg (by linarith : 1 ≤ T)]
@@ -616,8 +563,7 @@ private theorem perron_error_sum : ∃ C : ℝ, 0 < C ∧ ∀ x T : ℝ, 2 ≤ x
   let c := 1 + 1 / log x
   have hx0 : 0 < x := by linarith
   have hT0 : 0 < T := by linarith
-  have hlog := Real.log_le_log (by norm_num : (0 : ℝ) < 2) hx
-  have hl : 1 / 2 ≤ log x := by linarith [Real.log_two_gt_d9]
+  have hl := half_le_log hx
   have hl0 : 0 < log x := by linarith
   have hc : 1 < c := lt_add_of_pos_right _ (by positivity)
   have hc' : c ≤ 3 := by
@@ -648,10 +594,7 @@ private theorem perron_error_sum : ∃ C : ℝ, 0 < C ∧ ∀ x T : ℝ, 2 ≤ x
   rw [hsum.tsum_eq]
   have hxt : 1 / 2 ≤ x / T := (le_div_iff₀ hT0).mpr (by linarith)
   have h1 : M * ∑' n, f n ≤ 20 * C₁ * (x / T) * log x ^ 2 := by
-    have hlogT : log T ≤ 2 * log x := by
-      have h := Real.log_le_log hT0 hTx
-      rw [log_mul (by norm_num) hx0.ne'] at h
-      linarith
+    have hlogT := log_le_twice_log hx hT0 hTx
     have hM : M ≤ 20 * (x / T) * log x := by
       unfold M
       linarith [mul_le_mul_of_nonneg_left hl (show 0 ≤ x / T by positivity),
@@ -694,23 +637,9 @@ theorem perron_psiChar : ∃ C : ℝ, 0 < C ∧ ∀ (r : ℕ) (χ : DirichletCha
   refine ⟨C, hC, fun r χ x T hx hT hTx => ?_⟩
   obtain ⟨hsum, hle⟩ := h x T hx hT hTx
   rw [psiChar_sub_perronIntegral χ T hx]
-  have hb : ∀ n : ℕ, ‖(ArithmeticFunction.vonMangoldt n : ℂ) * χ n *
-      ((if (n : ℝ) ≤ x then 1 else 0) -
-        PerronKernel.perronKernel (x / n) (1 + 1 / Real.log x) T +
-        PerronKernel.perronKernel (1 / n) (1 + 1 / Real.log x) T)‖ ≤
-      ArithmeticFunction.vonMangoldt n *
-      ‖(if (n : ℝ) ≤ x then (1 : ℂ) else 0) -
-        PerronKernel.perronKernel (x / n) (1 + 1 / Real.log x) T +
-        PerronKernel.perronKernel (1 / n) (1 + 1 / Real.log x) T‖ := by
-    intro n
-    rw [norm_mul, norm_mul, Complex.norm_real,
-      Real.norm_of_nonneg ArithmeticFunction.vonMangoldt_nonneg]
-    gcongr
-    calc ArithmeticFunction.vonMangoldt n * ‖χ n‖ ≤ ArithmeticFunction.vonMangoldt n * 1 :=
-          mul_le_mul_of_nonneg_left (DirichletCharacter.norm_le_one χ n)
-            ArithmeticFunction.vonMangoldt_nonneg
-      _ = ArithmeticFunction.vonMangoldt n := mul_one _
-  exact (norm_tsum_le_tsum_norm (hsum.of_nonneg_of_le (fun _ => norm_nonneg _) hb)).trans
-    ((hsum.of_nonneg_of_le (fun _ => norm_nonneg _) hb).tsum_le_tsum hb hsum |>.trans hle)
+  refine (tsum_of_norm_bounded hsum.hasSum ?_).trans hle
+  intro n
+  rw [norm_mul]
+  exact mul_le_mul_of_nonneg_right (norm_vonMangoldt_mul_char_le χ n) (norm_nonneg _)
 
 end MathlibExt.NumberTheory.TotientEqSigmaInfinite

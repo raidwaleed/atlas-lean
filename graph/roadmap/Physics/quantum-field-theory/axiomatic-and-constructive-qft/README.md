@@ -2,6 +2,10 @@
 
 Gårding–Wightman axioms and reconstruction, Bargmann–Hall–Wightman analyticity, the PCT and spin–statistics theorems, Haag–Kastler local algebraic nets, Reeh–Schlieder and Bisognano–Wichmann theorems, Osterwalder–Schrader Euclidean reconstruction, Gaussian free fields, polymer cluster expansions, and constructive $\phi^4_2$ and $\phi^4_3$ models.
 
+Mathematics Subject Classification (MSC2020): 81T05, 81T08.
+
+- [Axiomatic and algebraic quantum field theory: core results](axiomatic-and-algebraic-quantum-core-results.md)
+- [Constructive field theory and triviality of scalar field limits: core results](constructive-field-theory-core-results.md)
 - [Gårding–Wightman axioms for relativistic quantum fields](wightman-axioms-for-quantum-fields.md)
 - [Wightman distributions and the reconstruction theorem](wightman-distributions-and-reconstruction-theorem.md)
 - [Bargmann–Hall–Wightman analytic continuation theorem](bargmann-hall-wightman-analytic-continuation.md)

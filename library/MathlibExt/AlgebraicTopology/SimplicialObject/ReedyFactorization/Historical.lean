@@ -48,7 +48,7 @@ structure DegreeLT (n : ℕ) where
 
 namespace DegreeLT
 
-variable {n m r : ℕ}
+variable {n m : ℕ}
 
 @[ext]
 private theorem ext {a b : DegreeLT n} (h : a.degree = b.degree) : a = b := by
@@ -85,41 +85,12 @@ def degreeIncl (h : n ≤ m) : DegreeLT n ⥤ DegreeLT m where
   map_id _ := rfl
   map_comp _ _ := rfl
 
-@[simp]
-private theorem degreeIncl_obj_degree (h : n ≤ m) (k : DegreeLT n) :
-    ((degreeIncl h).obj k).degree.1 = k.degree.1 :=
-  rfl
-
-@[simp]
-private theorem degreeIncl_map (h : n ≤ m) {a b : DegreeLT n} (f : a ⟶ b) :
-    (degreeIncl h).map f = f :=
-  rfl
-
-@[simp]
-private theorem degreeIncl_refl (n : ℕ) :
-    degreeIncl (Nat.le_refl n) = 𝟭 (DegreeLT n) :=
-  rfl
-
-@[simp]
-private theorem degreeIncl_trans (h : n ≤ m) (h' : m ≤ r) :
-    degreeIncl h ⋙ degreeIncl h' = degreeIncl (h.trans h') :=
-  rfl
-
-@[simp]
-private theorem degreeIncl_comp_degreeInclusion (h : n ≤ m) :
-    degreeIncl h ⋙ degreeInclusion m = degreeInclusion n :=
-  rfl
-
 /-- The successor inclusion used when adjoining degree `n`. -/
 def degreeSucc (n : ℕ) : DegreeLT n ⥤ DegreeLT (n + 1) where
   obj k := ⟨k.degree.castSucc⟩
   map f := f
   map_id _ := rfl
   map_comp _ _ := rfl
-
-private theorem degreeSucc_eq_degreeIncl (n : ℕ) :
-    degreeSucc n = degreeIncl (Nat.le_succ n) :=
-  rfl
 
 @[simp]
 private theorem degreeSucc_obj_degree (n : ℕ) (k : DegreeLT n) :
@@ -151,49 +122,6 @@ def simplicialRestriction (n : ℕ) :
 @[simp]
 private theorem simplicialRestriction_obj_obj (n : ℕ) (X : SimplicialObject C) (k : DegreeLT n) :
     ((simplicialRestriction (C := C) n).obj X).obj k = X.obj (op ⦋k.degree.1⦌) :=
-  rfl
-
-@[simp]
-private theorem simplicialRestriction_map_app (n : ℕ) {X Y : SimplicialObject C}
-    (f : X ⟶ Y) (k : DegreeLT n) :
-    ((simplicialRestriction (C := C) n).map f).app k =
-      f.app (op ⦋k.degree.1⦌) :=
-  rfl
-
-/-- Restriction of finite-stage functors and natural transformations along `degreeIncl`. -/
-private def stageRestriction {n m : ℕ} (h : n ≤ m) :
-    (DegreeLT m ⥤ C) ⥤ (DegreeLT n ⥤ C) where
-  obj Z := degreeIncl h ⋙ Z
-  map q := Functor.whiskerLeft (degreeIncl h) q
-  map_id _ := rfl
-  map_comp _ _ := rfl
-
-@[simp]
-private theorem stageRestriction_obj_obj {n m : ℕ} (h : n ≤ m)
-    (Z : DegreeLT m ⥤ C) (k : DegreeLT n) :
-    ((stageRestriction (C := C) h).obj Z).obj k = Z.obj ((degreeIncl h).obj k) :=
-  rfl
-
-@[simp]
-private theorem stageRestriction_map_app {n m : ℕ} (h : n ≤ m)
-    {Z W : DegreeLT m ⥤ C} (q : Z ⟶ W) (k : DegreeLT n) :
-    ((stageRestriction (C := C) h).map q).app k = q.app ((degreeIncl h).obj k) :=
-  rfl
-
-@[simp]
-private theorem stageRestriction_refl (n : ℕ) :
-    stageRestriction (C := C) (Nat.le_refl n) = 𝟭 (DegreeLT n ⥤ C) :=
-  rfl
-
-@[simp]
-private theorem stageRestriction_trans {n m r : ℕ} (h : n ≤ m) (h' : m ≤ r) :
-    stageRestriction (C := C) h' ⋙ stageRestriction h =
-      stageRestriction (h.trans h') :=
-  rfl
-
-@[simp]
-private theorem stageRestriction_simplicialRestriction {n m : ℕ} (h : n ≤ m) :
-    simplicialRestriction (C := C) m ⋙ stageRestriction h = simplicialRestriction n :=
   rfl
 
 /-- A factorization of a simplicial morphism restricted to degrees `< n`. -/
@@ -272,13 +200,6 @@ def stageMatchingDiagramFunctor :
   map q := Functor.whiskerLeft (matchingIndexToDegree n) q
   map_id _ := rfl
   map_comp _ _ := rfl
-
-@[simp]
-private theorem stageLatchingDiagramFunctor_map_app
-    {Z W : DegreeLT n ⥤ C} (q : Z ⟶ W) (a : latchingIndex n) :
-    ((stageLatchingDiagramFunctor (C := C) n).map q).app a =
-      q.app ((latchingIndexToDegree n).obj a) :=
-  rfl
 
 @[simp]
 private theorem stageMatchingDiagramFunctor_map_app
@@ -1089,21 +1010,6 @@ private theorem newToNew_of_lower_factor (j : Fin n)
   change evalNewToNew n H P Q θ (canonicalSimplexFactor θ) = _
   exact (congrArg (evalNewToNew n H P Q θ) h).trans (by simp [evalNewToNew, custom, j.2])
 
-private theorem newToNew_of_full_factor
-    (θ : op ⦋n⦌ ⟶ op ⦋n⦌)
-    (e : ⦋n⦌ ⟶ ⦋n⦌) [Epi e]
-    (m : ⦋n⦌ ⟶ ⦋n⦌) [Mono m]
-    (fac : e ≫ m = θ.unop) :
-    newToNew n H P Q θ = 𝟙 _ := by
-  let custom : (epimorphisms SimplexCategory).MapFactorizationData
-      (monomorphisms SimplexCategory) θ.unop :=
-    .mk ⦋n⦌ e m fac (by exact inferInstance) (by exact inferInstance)
-  have h : canonicalSimplexFactor θ = custom := by
-    let _ := SimplexCategory.reedyStructure.subsingleton_mapFactorizationData θ.unop
-    exact Subsingleton.elim _ _
-  change evalNewToNew n H P Q θ (canonicalSimplexFactor θ) = _
-  exact (congrArg (evalNewToNew n H P Q θ) h).trans (by simp [evalNewToNew, custom])
-
 /-- The original simplex endomorphism represented at the final degree. -/
 def lastEndHom (θ : degreeLast n ⟶ degreeLast n) :
     op ⦋n⦌ ⟶ op ⦋n⦌ := by
@@ -1302,12 +1208,6 @@ private noncomputable def compositeFactor {r s t : ℕ}
       _ = β.unop ≫ α.unop := by rw [fb.fac, fa.fac]
       _ = (α ≫ β).unop := by rfl)
     (by exact inferInstance) (by exact inferInstance)
-
-private theorem canonical_comp_eq_compositeFactor {r s t : ℕ}
-    (α : op ⦋r⦌ ⟶ op ⦋s⦌) (β : op ⦋s⦌ ⟶ op ⦋t⦌) :
-    canonicalSimplexFactor (α ≫ β) = compositeFactor α β := by
-  let _ := SimplexCategory.reedyStructure.subsingleton_mapFactorizationData (α ≫ β).unop
-  exact Subsingleton.elim _ _
 
 private theorem middleFactor_len_le {r s t : ℕ}
     (α : op ⦋r⦌ ⟶ op ⦋s⦌) (β : op ⦋s⦌ ⟶ op ⦋t⦌) :
@@ -2436,14 +2336,6 @@ private theorem successor_p_app_castSucc (a : DegreeLT n) :
       (H.p.app a) :=
   extendPApp_castSucc n H P Q a
 
-private theorem successor_factor_component_castSucc (a : DegreeLT n) :
-    HEq
-      ((successorPartialFactorization n H P Q).i.app ((degreeSucc n).obj a) ≫
-        (successorPartialFactorization n H P Q).p.app ((degreeSucc n).obj a))
-      (H.i.app a ≫ H.p.app a) := by
-  exact heq_comp (by rfl) (successor_Z_obj_castSucc n H P Q a) (by rfl)
-    (successor_i_app_castSucc n H P Q a) (successor_p_app_castSucc n H P Q a)
-
 end OneDegreeExtension
 
 section StageTower
@@ -2458,15 +2350,6 @@ variable (f : X ⟶ Y) (P Q : MorphismProperty C) [P.HasFactorization Q]
 noncomputable def stages : ∀ k : ℕ, PartialFactorization f k
   | 0 => PartialFactorization.empty f
   | k + 1 => successorPartialFactorization k (stages k) P Q
-
-@[simp]
-private theorem stages_zero : stages f P Q 0 = PartialFactorization.empty f :=
-  rfl
-
-@[simp]
-private theorem stages_succ (k : ℕ) :
-    stages f P Q (k + 1) = successorPartialFactorization k (stages f P Q k) P Q :=
-  rfl
 
 private theorem stages_obj_step (k : ℕ) (a : DegreeLT k) :
     (stages f P Q (k + 1)).Z.obj ((degreeSucc k).obj a) =
@@ -2487,13 +2370,6 @@ private theorem stages_p_step (k : ℕ) (a : DegreeLT k) :
     HEq ((stages f P Q (k + 1)).p.app ((degreeSucc k).obj a))
       ((stages f P Q k).p.app a) :=
   successor_p_app_castSucc k (stages f P Q k) P Q a
-
-private theorem stages_factor_component_step (k : ℕ) (a : DegreeLT k) :
-    HEq
-      ((stages f P Q (k + 1)).i.app ((degreeSucc k).obj a) ≫
-        (stages f P Q (k + 1)).p.app ((degreeSucc k).obj a))
-      ((stages f P Q k).i.app a ≫ (stages f P Q k).p.app a) :=
-  successor_factor_component_castSucc k (stages f P Q k) P Q a
 
 private theorem degreeIncl_step_obj {r s : ℕ} (h : r ≤ s) (a : DegreeLT r) :
     (degreeSucc s).obj ((degreeIncl h).obj a) = (degreeIncl h.step).obj a := by
@@ -2558,14 +2434,6 @@ private theorem stages_p_stability {r s : ℕ} (h : r ≤ s) (a : DegreeLT r) :
         cases ha
         rfl
       exact hpre.trans (hs.trans ih)
-
-private theorem stages_factor_component_stability {r s : ℕ} (h : r ≤ s) (a : DegreeLT r) :
-    HEq
-      ((stages f P Q s).i.app ((degreeIncl h).obj a) ≫
-        (stages f P Q s).p.app ((degreeIncl h).obj a))
-      ((stages f P Q r).i.app a ≫ (stages f P Q r).p.app a) := by
-  exact heq_comp (by rfl) (stages_obj_stability f P Q h a) (by rfl)
-    (stages_i_stability f P Q h a) (stages_p_stability f P Q h a)
 
 private theorem stages_fac_app (k : ℕ) (a : DegreeLT k) :
     (stages f P Q k).i.app a ≫ (stages f P Q k).p.app a =
@@ -2731,12 +2599,6 @@ private theorem globalMiddle_obj_eq_stage (Δ : SimplexCategoryᵒᵖ) (N : ℕ)
       (stages f P Q N).Z.obj (degreeAtStage Δ N h) :=
   globalObj_eq_stage f P Q Δ N h
 
-@[simp]
-private theorem globalMiddle_obj_birth (Δ : SimplexCategoryᵒᵖ) :
-    (globalMiddle f P Q).obj Δ =
-      (stages f P Q (Δ.unop.len + 1)).Z.obj (degreeLast Δ.unop.len) :=
-  rfl
-
 private theorem globalMiddle_map_eq_stage {A B : SimplexCategoryᵒᵖ} (u : A ⟶ B) (N : ℕ)
     (hA : A.unop.len + 1 ≤ N) (hB : B.unop.len + 1 ≤ N) :
     HEq ((globalMiddle f P Q).map u)
@@ -2845,33 +2707,10 @@ private theorem global_fac_app (Δ : SimplexCategoryᵒᵖ) :
   have hfac := stages_fac_app f P Q N (degreeLast Δ.unop.len)
   exact eq_comp_of_heq (by rfl) hobj (by rfl) hi hp (by rfl) hfac
 
-private theorem global_factor_component_eq_stage (Δ : SimplexCategoryᵒᵖ) (N : ℕ)
-    (h : Δ.unop.len + 1 ≤ N) :
-    HEq ((globalI f P Q).app Δ ≫ (globalP f P Q).app Δ)
-      ((stages f P Q N).i.app (degreeAtStage Δ N h) ≫
-        (stages f P Q N).p.app (degreeAtStage Δ N h)) := by
-  exact heq_comp (by rfl) (globalMiddle_obj_eq_stage f P Q Δ N h) (by rfl)
-    (globalIApp_eq_stage f P Q Δ N h) (globalPApp_eq_stage f P Q Δ N h)
-
 private theorem global_fac : globalI f P Q ≫ globalP f P Q = f := by
   apply NatTrans.ext
   funext Δ
   exact global_fac_app f P Q Δ
-
-/-- Raw global factorization data, before the relative latching and matching arrows are
-identified. -/
-private structure RawGlobalFactorization where
-  Z : SimplicialObject C
-  i : X ⟶ Z
-  p : Z ⟶ Y
-  fac : i ≫ p = f
-
-/-- The globally assembled raw factorization. No Reedy-class membership is asserted here. -/
-private noncomputable def rawGlobalFactorization : RawGlobalFactorization f where
-  Z := globalMiddle f P Q
-  i := globalI f P Q
-  p := globalP f P Q
-  fac := global_fac f P Q
 
 section RelativeComparison
 
@@ -3269,7 +3108,7 @@ private noncomputable def globalRelativeLatchingSourceIso (n : ℕ) :
     (by simp)
     (by
       rw [Category.id_comp]
-      exact globalLatchingI_iso f P Q n)
+      exact (globalLatchingI_iso f P Q n).symm)
   let _ : IsIso m := by dsimp [m]; infer_instance
   exact asIso m
 

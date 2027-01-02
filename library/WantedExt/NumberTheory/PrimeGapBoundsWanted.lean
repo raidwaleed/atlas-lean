@@ -62,24 +62,33 @@ is unresolved.
 Source: Polymath8b, arXiv:1407.4897v4, Theorem 1.4(i), DOI 10.1186/s40687-014-0012-7. -/
 theorem_wanted polymath8b2014UpperBound : primeGapLiminf ≤ (246 : WithTop ℕ)
 
-/-- **Zhang's 2026 bound of 240 on prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes in
-increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 240$, where the liminf is
-taken in $\mathbb{N} \cup \{\infty\}$.
+/-- **Hanxin Zhang's claimed 2026 bound of 240 on prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be
+the primes in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 240$, where the
+liminf is taken in $\mathbb{N} \cup \{\infty\}$.
 
-Source: Zhang, Zenodo 10.5281/zenodo.22135842, 28 August 2026, as quoted in constants/88a.md. -/
+**Status.** Claimed; not peer-reviewed as of September 2026, according to Wikipedia, *Prime gap*,
+https://en.wikipedia.org/w/index.php?title=Prime_gap&oldid=1392769392 (the revision of
+22 December 2026), section *Upper bounds*.
+
+Source: Hanxin Zhang, Zenodo 10.5281/zenodo.22135842, 28 August 2026, as quoted in
+constants/88a.md. -/
 theorem_wanted zhang2026UpperBound : primeGapLiminf ≤ (240 : WithTop ℕ)
 
-/-- **OpenAI's bound 186 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes in
-increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$, where the liminf is
-taken in $\mathbb{N} \cup \{\infty\}$.
+/-- **OpenAI's claimed bound 186 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the
+primes in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 186$, where the
+liminf is taken in $\mathbb{N} \cup \{\infty\}$.
 
 Source: OpenAI, Improved short gaps between primes, 30 August 2026 (not read; unverified), quoted in
 constants/88a.md. -/
 theorem_wanted openai2026UpperBound : primeGapLiminf ≤ (186 : WithTop ℕ)
 
-/-- **Stadlmann's bound 240 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the primes
-in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 240$, where the liminf is
-taken in $\mathbb{N} \cup \{\infty\}$.
+/-- **Stadlmann's claimed bound 240 on small prime gaps.** Let $p_0 < p_1 < p_2 < \cdots$ be the
+primes in increasing order. Then $\liminf_{n \to \infty} (p_{n+1} - p_n) \le 240$, where the
+liminf is taken in $\mathbb{N} \cup \{\infty\}$.
+
+**Status.** Claimed; not peer-reviewed as of September 2026, according to Wikipedia, *Prime gap*,
+https://en.wikipedia.org/w/index.php?title=Prime_gap&oldid=1392769392 (the revision of
+22 December 2026), section *Upper bounds*.
 
 Source: Stadlmann, arXiv:2608.31126, 31 August 2026, as quoted in constants/88a.md. -/
 theorem_wanted stadlmann2026UpperBound : primeGapLiminf ≤ (240 : WithTop ℕ)

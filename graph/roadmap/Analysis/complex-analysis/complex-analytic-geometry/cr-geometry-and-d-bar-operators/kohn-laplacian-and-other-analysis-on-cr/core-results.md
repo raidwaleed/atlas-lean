@@ -1,4 +1,4 @@
-# Kohn Laplacian and other analysis on CR manifolds: core results
+# Function spaces, sub-Laplacians and sharp inequalities on CR manifolds: core results
 
 Function spaces, Laplacians, singular integrals and sharp inequalities on CR manifolds, with the Heisenberg group and the sphere as models.
 
@@ -21,7 +21,7 @@ A good expansion replaces this node by pages that each state one result and cite
 3. Lichnerowicz–Greenleaf lower bound for the first eigenvalue of the sub-Laplacian
 4. CR Paneitz operator in dimension three and its kernel
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Folland's fundamental solution of the sub-Laplacian on the Heisenberg group (43A80)
 - Sharp Sobolev and Hardy–Littlewood–Sobolev inequalities on the Heisenberg group (Jerison–Lee, Frank–Lieb) (43A80)

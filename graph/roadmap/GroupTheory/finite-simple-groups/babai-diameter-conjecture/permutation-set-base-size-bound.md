@@ -1,6 +1,6 @@
 # Lower bound on the size of a separating set for permutations
 
-Let $\Omega$ be a finite set of size $n\ge2$, let $A$ be a nonempty set of permutations of $\Omega$, and let $\Sigma\subseteq\Omega$. Suppose that the only permutation of the form $ab^{-1}$ with $a,b\in A$ that fixes every point of $\Sigma$ is the identity. Then $|\Sigma|\ge\log_n|A|$, where the logarithm is to base $n$.
+Let $\Omega$ be a finite set of size $n\ge2$, let $A$ be a nonempty set of permutations of $\Omega$, and let $\Sigma\subseteq\Omega$. Compose permutations from right to left: $(ab^{-1})(x)=a(b^{-1}(x))$. Suppose that the only permutation of the form $ab^{-1}$ with $a,b\in A$ that fixes every point of $\Sigma$ is the identity. Then $|\Sigma|\ge\log_n|A|$, where the logarithm is to base $n$.
 
 ## Sources
 

@@ -50,10 +50,6 @@ private lemma bstart_val (n : ℕ) (j : Fin n) :
   unfold bstart
   split_ifs <;> rfl
 
-private lemma bstart_block (n : ℕ) (j : Fin n) : (bstart n j).val / 2 = j.val / 2 := by
-  rw [bstart_val]
-  split_ifs <;> omega
-
 private lemma bstart_of_even (n : ℕ) (j : Fin n) (he : j.val % 2 = 0) :
     bstart n j = j := by
   simp [bstart, he]
@@ -205,18 +201,11 @@ private lemma extra_card (n : ℕ) (T : Finset (Fin n)) :
 private lemma extra_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     (hT : T ⊆ ascSet n w) : extraSet n T ⊆ newSet n T w := by
   intro q hq
-  simp only [extraSet, mem_image] at hq
-  obtain ⟨j, hjT, hjq⟩ := hq
-  have hA := (mem_asc n w j).mp (hT hjT)
-  obtain ⟨he, h2, hlt⟩ := hA
+  obtain ⟨j, hjT, rfl⟩ := mem_image.mp hq
+  obtain ⟨he, h2, hlt⟩ := (mem_asc n w j).mp (hT hjT)
   obtain ⟨hSj, hSp⟩ := sigmaPos_swap_of_mem n T j (by rw [bstart_of_even n j he]; exact hjT)
-  have hq1 : q.1 = partner n j := (congrArg Prod.fst hjq).symm
-  have hq2 : q.2 = j := (congrArg Prod.snd hjq).symm
-  simp only [newSet, mem_filter, mem_univ, true_and]
-  rw [hq1, hq2, hSp, hSj]
-  constructor
-  · rw [Fin.lt_def, partner_succ n j he h2]; omega
-  · exact hlt
+  simp only [newSet, mem_filter, mem_univ, true_and, hSp, hSj]
+  exact ⟨by rw [Fin.lt_def, partner_succ n j he h2]; omega, hlt⟩
 
 /-- If `a` and `b` lie in the same block and `bstart n a ∉ T`, then `sigmaPos n T`
 fixes both `a` and `b`. -/
@@ -226,108 +215,61 @@ private lemma sigmaPos_fix_of_block (n : ℕ) (T : Finset (Fin n)) (a b : Fin n)
   ⟨sigmaPos_isnot n T a h,
     sigmaPos_isnot n T b (by rw [bstart_eq_of_block_eq n b a hblk]; exact h)⟩
 
+/-- If `a < b` and `sigmaPos n T` does not keep this order, that is, `sigmaPos n T a` is not
+less than `sigmaPos n T b`, then `a ∈ T` and `b = partner n a`. -/
+private lemma mem_and_eq_partner_of_sigmaPos_not_lt (n : ℕ) (T : Finset (Fin n)) (a b : Fin n)
+    (hlt : a < b) (hrev : ¬ sigmaPos n T a < sigmaPos n T b) : a ∈ T ∧ b = partner n a := by
+  have hblk : b.val / 2 = a.val / 2 := by
+    by_contra hne
+    exact hrev ((sigma_cross n T a b (Ne.symm hne)).mpr hlt)
+  have he : a.val % 2 = 0 := by omega
+  have hmem : bstart n a ∈ T := by
+    by_contra hmem
+    obtain ⟨e1, e2⟩ := sigmaPos_fix_of_block n T a b hblk hmem
+    exact hrev (by rwa [e1, e2])
+  rw [bstart_of_even n a he] at hmem
+  refine ⟨hmem, Fin.ext ?_⟩
+  rw [partner_succ n a he (by omega)]
+  omega
+
 private lemma old_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     (hT : T ⊆ ascSet n w) :
     invSet n w ⊆ newSet n T w := by
-  intro p hp
+  rintro ⟨a, b⟩ hp
   simp only [invSet, newSet, mem_filter, mem_univ, true_and] at hp ⊢
   obtain ⟨hlt, hgt⟩ := hp
   refine ⟨?_, hgt⟩
-  by_cases hblk : p.1.val / 2 ≠ p.2.val / 2
-  · exact Fin.lt_def.mpr ((sigma_cross n T p.1 p.2 hblk).mpr (Fin.lt_def.mp hlt))
-  · rw [not_ne_iff] at hblk
-    by_cases hmem : bstart n p.1 ∈ T
-    · have hea : p.1.val % 2 = 0 := by
-        have ha_lt := p.1.isLt
-        have hb_lt := p.2.isLt
-        have hltV : p.1.val < p.2.val := Fin.lt_def.mp hlt
-        omega
-      have haE : p.1 = bstart n p.1 := (bstart_of_even n p.1 hea).symm
-      have hmemA : p.1 ∈ T := by rw [haE]; exact hmem
-      have hA := (mem_asc n w p.1).mp (hT hmemA)
-      obtain ⟨he2, h2, hasc⟩ := hA
-      have hbP : p.2 = partner n p.1 := by
-        apply Fin.ext
-        have hps2 := partner_succ n p.1 he2 h2
-        have ha_lt := p.1.isLt
-        have hb_lt := p.2.isLt
-        have hltV : p.1.val < p.2.val := Fin.lt_def.mp hlt
-        omega
-      rw [hbP] at hgt
-      exact absurd hgt (not_lt_of_ge (le_of_lt hasc))
-    · obtain ⟨e1, e2⟩ := sigmaPos_fix_of_block n T p.1 p.2 hblk.symm hmem
-      rw [e1, e2]; exact hlt
+  by_contra hrev
+  obtain ⟨haT, rfl⟩ := mem_and_eq_partner_of_sigmaPos_not_lt n T a b hlt hrev
+  exact lt_asymm hgt ((mem_asc n w a).mp (hT haT)).2.2
 
-private lemma new_sub_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
-    (hT : T ⊆ ascSet n w) : newSet n T w ⊆ invSet n w ∪ extraSet n T := by
-  intro p hp
+private lemma new_sub_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2) :
+    newSet n T w ⊆ invSet n w ∪ extraSet n T := by
+  rintro ⟨a, b⟩ hp
   simp only [newSet, mem_filter, mem_univ, true_and] at hp
   obtain ⟨hsig, hgt⟩ := hp
-  simp only [mem_union, invSet, extraSet, mem_filter, mem_univ, true_and,
-    mem_image]
-  by_cases hblk : p.1.val / 2 ≠ p.2.val / 2
-  · left
-    have hltV : p.1.val < p.2.val :=
-      (sigma_cross n T p.1 p.2 hblk).mp (Fin.lt_def.mp hsig)
-    exact ⟨Fin.lt_def.mpr hltV, hgt⟩
-  · rw [not_ne_iff] at hblk
-    by_cases hmem : bstart n p.1 ∈ T
-    · have hA := (mem_asc n w (bstart n p.1)).mp (hT hmem)
-      obtain ⟨he_even, he_succ, he_asc⟩ := hA
-      have hbA := bstart_block n p.1
-      have hbB : (bstart n p.1).val / 2 = p.2.val / 2 := by omega
-      have ha_lt := p.1.isLt
-      have hb_lt := p.2.isLt
-      have he_lt := (bstart n p.1).isLt
-      have ha_cases : p.1.val = (bstart n p.1).val ∨
-          p.1.val = (bstart n p.1).val + 1 := by omega
-      have hb_cases : p.2.val = (bstart n p.1).val ∨
-          p.2.val = (bstart n p.1).val + 1 := by omega
-      have hne : p.1 ≠ p.2 := by
-        intro hab
-        rw [hab] at hgt
-        exact lt_irrefl _ hgt
-      have hneV : p.1.val ≠ p.2.val := fun h => hne (Fin.ext h)
-      rcases ha_cases with haV | haV <;> rcases hb_cases with hbV | hbV
-      · exact absurd (by omega : p.1.val = p.2.val) hneV
-      · left
-        have hltV : p.1.val < p.2.val := by omega
-        exact ⟨Fin.lt_def.mpr hltV, hgt⟩
-      · right
-        have haP : p.1 = partner n (bstart n p.1) := by
-          apply Fin.ext
-          have hps2 := partner_succ n (bstart n p.1) he_even he_succ
-          omega
-        have hbE : p.2 = bstart n p.1 := by
-          apply Fin.ext
-          omega
-        exact ⟨bstart n p.1, hmem, Prod.ext haP.symm hbE.symm⟩
-      · exact absurd (by omega : p.1.val = p.2.val) hneV
-    · left
-      obtain ⟨e1, e2⟩ := sigmaPos_fix_of_block n T p.1 p.2 hblk.symm hmem
-      have hlt : p.1 < p.2 := by rw [← e1, ← e2]; exact hsig
-      exact ⟨hlt, hgt⟩
+  simp only [mem_union, invSet, extraSet, mem_filter, mem_univ, true_and, mem_image]
+  rcases lt_trichotomy a b with hlt | rfl | hlt
+  · exact Or.inl ⟨hlt, hgt⟩
+  · exact absurd hgt (lt_irrefl _)
+  · obtain ⟨hbT, rfl⟩ := mem_and_eq_partner_of_sigmaPos_not_lt n T b a hlt (lt_asymm hsig)
+    exact Or.inr ⟨b, hbT, rfl⟩
 
 private lemma disjoint_old_extra (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     (hT : T ⊆ ascSet n w) : Disjoint (invSet n w) (extraSet n T) := by
   rw [Finset.disjoint_left]
   intro q hq_old hq_ex
-  simp only [extraSet, mem_image] at hq_ex
-  obtain ⟨j, hjT, hjq⟩ := hq_ex
-  have hA := (mem_asc n w j).mp (hT hjT)
-  obtain ⟨he, h2, hlt⟩ := hA
-  have hq1 : q.1 = partner n j := (congrArg Prod.fst hjq).symm
-  have hq2 : q.2 = j := (congrArg Prod.snd hjq).symm
-  simp only [invSet, mem_filter, mem_univ, true_and] at hq_old
-  obtain ⟨hlt2, _⟩ := hq_old
-  rw [hq1, hq2, Fin.lt_def, partner_succ n j he h2] at hlt2
+  obtain ⟨j, hjT, rfl⟩ := mem_image.mp hq_ex
+  obtain ⟨he, h2, -⟩ := (mem_asc n w j).mp (hT hjT)
+  have hlt : partner n j < j := (mem_filter.mp hq_old).2.1
+  rw [Fin.lt_def, partner_succ n j he h2] at hlt
   omega
 
 private lemma new_eq_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     (hT : T ⊆ ascSet n w) :
     newSet n T w = invSet n w ∪ extraSet n T := by
   apply Finset.Subset.antisymm
-  · exact new_sub_union n T w hT
+  · exact new_sub_union n T w
   · apply Finset.union_subset
     · exact old_sub_new n T w hT
     · exact extra_sub_new n T w hT

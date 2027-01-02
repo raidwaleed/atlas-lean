@@ -12,7 +12,7 @@ O'Neil and Emrich state the theorem as Theorem 1 (Methods, "Minimum coloring") f
 
 **Reduction.** In a transitive DAG, chains are paths, so a minimum path cover of $\vec G$ is a minimum clique cover of the (undirected) compatibility graph, i.e. a minimum colouring of the conflict component; by [Dilworth's theorem](../../../../../Combinatorics/partially-ordered-sets/dilworth-s-theorem/dilworth-decomposition.md) its size is the maximum number of pairwise conflicting reads. The proof of the theorem does not use this reduction.
 
-## Expansion
+## Proof sketch
 
 In the unweighted "connects-to" bipartite graph, a matching with $k$ edges corresponds to a set of arcs with in- and out-degree at most one, i.e. to a path cover with $n - k$ paths, so a maximum matching gives a minimum path cover. With the light self-edges, a maximum-weight matching has total weight $k'$ with $k \le k' < k+1$ for the maximum unweighted matching size $k$, because $n$ light edges weigh less than one heavy edge; hence it still uses exactly $k$ heavy edges (the path count $n - k$ is unchanged) and uses the remaining weight to isolate as many reads as possible. Isolated reads are the likeliest to carry sequencing errors. Randomizing the node order before the Hungarian algorithm samples different optimal colourings, and reads always coloured alike are reported as one haplotype; a dynamic program over SNP loci then threads a consensus through the assembled haplotype regions with the fewest crossovers (minimum chimerism).
 

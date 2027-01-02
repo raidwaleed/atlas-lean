@@ -4,7 +4,8 @@ In open addressing without reordering, placement is *greedy* if each successful 
 
 ## Depends on
 
-- [Open-addressing insertion without reordering](oa-without-reordering-model.md)
+- [Open-addressed hash table without reordering](oa-without-reordering-model.md)
+- [Open addressing without reordering with possible failure](oa-with-possible-failure.md)
 
 ## Sources
 

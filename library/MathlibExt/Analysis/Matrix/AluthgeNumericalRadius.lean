@@ -28,7 +28,7 @@ of $|T|$ to obtain a partial isometry with exactly the kernel of $T$.
 @[expose] public section
 
 open MathlibExt.Analysis.InnerProductSpace.NumericalRadius ContinuousLinearMap Matrix
-open scoped InnerProductSpace ComplexConjugate Matrix.Norms.L2Operator MatrixOrder
+open scoped InnerProductSpace ComplexConjugate ComplexOrder Matrix.Norms.L2Operator MatrixOrder
 
 namespace Matrix
 namespace Aluthge
@@ -107,7 +107,7 @@ private lemma norm_le_one_of_partial {U : Matrix ι ι ℂ} (hU : U * Uᴴ * U =
       calc _ = star U * (U * star U * U) := by simp only [mul_assoc]
            _ = _ := by rw [hU]
     · exact IsSelfAdjoint.star_mul_self _
-  have hle := IsStarProjection.norm_le _ h
+  have hle := IsStarProjection.norm_le h
   rw [CStarRing.norm_star_mul_self (x := U)] at hle; nlinarith [norm_nonneg U]
 
 /-- **Yamazaki's numerical-radius bound for a supplied polar factor.**

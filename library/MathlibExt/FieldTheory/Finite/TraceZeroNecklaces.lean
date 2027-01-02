@@ -86,7 +86,7 @@ public theorem normalBasisMap_rotation_iff_conj (n : ℕ)
         minpoly F (∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))) := by
   classical
   let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
-  have hbij := (normalBasisMap_bijective_frobenius F K n hn β hβ).1
+  have hbij := (normalBasisMap_bijective_frobenius F K n hn.le β hβ).1
   change b ∈ tupleRotationOrbit a ↔ minpoly F (e a) = minpoly F (e b)
   have hrange : e b ∈ Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) ↔
       minpoly F (e a) = minpoly F (e b) := by
@@ -114,7 +114,7 @@ public theorem card_traceZero_conjClasses (n : ℕ) (hn : Module.finrank F K = n
       Set.ncard {O : Set (Fin n → F) | ∃ a, ∑ i, a i = 0 ∧ O = tupleRotationOrbit a} := by
   classical
   obtain ⟨β, hβ'⟩ := exists_frobenius_normalBasis F K n hn
-  have hbij := (normalBasisMap_bijective_frobenius F K n hn β hβ').1
+  have hbij := (normalBasisMap_bijective_frobenius F K n hn.le β hβ').1
   let e : (Fin n → F) ≃ K := Equiv.ofBijective _ hbij
   have htrace (a : Fin n → F) : (∑ i, a i) = 0 ↔ Algebra.trace F K (e a) = 0 :=
     normalBasisMap_sum_eq_zero_iff_trace F K n hn β hβ' a
@@ -153,7 +153,7 @@ public theorem card_traceZero_size_eq (n : ℕ) (hn : Module.finrank F K = n) :
         ∀ l, 0 < l → l < n → a ∘ ⇑((finRotate n) ^ l) ≠ a} := by
   classical
   obtain ⟨β, hβ⟩ := exists_frobenius_normalBasis F K n hn
-  have hbij := (normalBasisMap_bijective_frobenius F K n hn β hβ).1
+  have hbij := (normalBasisMap_bijective_frobenius F K n hn.le β hβ).1
   let e : (Fin n → F) → K := fun a => ∑ i, a i • β ^ (Fintype.card F ^ (i : ℕ))
   have hnpos : 0 < n := hn ▸ Module.finrank_pos
   have hpow : finRotate n ^ n = 1 := by

@@ -35,26 +35,27 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 /-!
 # Algebra homomorphisms from an étale algebra
 
-Over an algebraically closed field, an étale algebra has as many algebra
-homomorphisms to the base field as its rank.
+Over a separably closed field, an étale algebra has as many algebra
+homomorphisms to the base field as its rank. The algebraically closed case,
+recorded in the declaration name, is a special case.
 -/
 
 @[expose] public section
 
-/-- Over an algebraically closed field, the number of algebra homomorphisms
-from an étale algebra to the base field equals its rank. -/
+/-- Over a separably closed field, the number of algebra homomorphisms
+from an étale algebra to the base field equals its rank. The case of an
+algebraically closed field, which the name records, is a special case. -/
 theorem Algebra.Etale.natCard_algHom_eq_finrank_of_isAlgClosed
-    (k : Type*) [Field k] [IsAlgClosed k] (R : Type*) [CommRing R] [Algebra k R]
+    (k : Type*) [Field k] [IsSepClosed k] (R : Type*) [CommRing R] [Algebra k R]
     [Algebra.Etale k R] :
     Nat.card (R →ₐ[k] k) = Module.finrank k R := by
   classical
   obtain ⟨ι, _, L, _, _, e, hL⟩ := (Algebra.Etale.iff_exists_algEquiv_prod k R).mp ‹_›
   have : Fintype ι := Fintype.ofFinite ι
   have hLk : ∀ i, Nonempty (L i ≃ₐ[k] k) := fun i => by
-    have := (hL i).1
-    have : Algebra.IsIntegral k (L i) := Algebra.IsIntegral.of_finite k (L i)
+    have := (hL i).2
     exact ⟨(AlgEquiv.ofBijective (Algebra.ofId k (L i))
-      IsAlgClosed.algebraMap_bijective_of_isIntegral).symm⟩
+      (IsSepClosed.algebraMap_bijective k (L i))).symm⟩
   let f : R ≃ₐ[k] (ι → k) := e.trans (AlgEquiv.piCongrRight fun i => (hLk i).some)
   have hrk : Module.finrank k R = Fintype.card ι := by
     rw [LinearEquiv.finrank_eq f.toLinearEquiv, Module.finrank_pi]

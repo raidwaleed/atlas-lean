@@ -10,14 +10,10 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TwoDirRecognitionDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Analysis.Convex.Segment
 import Mathlib.Data.Finset.Sort
 
@@ -36,13 +32,9 @@ certificate nor the running time needs a term linear in the binary-encoded verte
 namespace MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition
 
 open GeometricTravelingSalesman (point toInt)
-open BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open Complexity.KeyTheorems.PHCollapse (polyFromRaw)
-open ComplexityTheory.IsPolyTime (combine)
-open MinimumEquivalentDigraph (arcOkRaw arcOkRaw_eq arcOk polyArcOkRaw exists_polyNodupPairs)
+open BitstringEncoding Cslib.Complexity.PolyTimeKit
+open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-private abbrev Bits := List Bool
 private abbrev Edges := List (ℕ × ℕ)
 private abbrev Box (α : Type) := (α × α) × (α × α)
 
@@ -133,33 +125,31 @@ public theorem isTwoDir_of_gridSegments {n : ℕ} {G : SimpleGraph (Fin n)}
 
 /-! ### A sparse table of natural boxes -/
 
-private def label (r : Bits) := decodeNat (firstFrame r)
-private def ends (a : Bits) := (decodeNat (firstFrame a), decodeNat (afterFrame a))
-private def box (r : Bits) : Box ℕ :=
-  (ends (firstFrame (afterFrame r)), ends (afterFrame (afterFrame r)))
+-- A certificate is a list of vertices, each with a box.
+private abbrev Cert := List (ℕ × Box ℕ)
 
-private def Valid (es : Edges) (rs : List Bits) : Prop :=
-  (∀ e ∈ es, e.1 ∈ rs.map label ∧ e.2 ∈ rs.map label) ∧
-  (∀ r ∈ rs, Proper (box r)) ∧
+private def Valid (es : Edges) (rs : Cert) : Prop :=
+  (∀ e ∈ es, e.1 ∈ rs.map Prod.fst ∧ e.2 ∈ rs.map Prod.fst) ∧
+  (∀ r ∈ rs, Proper r.2) ∧
   ∀ r ∈ rs, ∀ s ∈ rs,
-    (label r = label s ∨ (label r, label s) ∈ es ∨ (label s, label r) ∈ es) ↔ Hit (box r) (box s)
+    (r.1 = s.1 ∨ (r.1, s.1) ∈ es ∨ (s.1, r.1) ∈ es) ↔ Hit r.2 s.2
 
-private theorem sound {n : ℕ} {es : Edges} {rs : List Bits} (h : Valid es rs) :
+private theorem sound {n : ℕ} {es : Edges} {rs : Cert} (h : Valid es rs) :
     TwoDirRecognitionFeasible (n, es) := by
   classical
-  let top := rs.toFinset.sup fun r => (box r).2.2
-  have high (r) (hr : r ∈ rs) : (box r).2.2 ≤ top :=
-    Finset.le_sup (f := fun a => (box a).2.2) (List.mem_toFinset.mpr hr)
+  let top := rs.toFinset.sup fun r => r.2.2.2
+  have high (r) (hr : r ∈ rs) : r.2.2.2 ≤ top :=
+    Finset.le_sup (f := fun a => a.2.2.2) (List.mem_toFinset.mpr hr)
   let fresh (v : Fin n) : Box ℕ := ((0, 1), (top + 1 + v.val, top + 1 + v.val))
   have pick (v : Fin n) : ∃ p : Box ℕ, Proper p ∧
-      ((∃ r ∈ rs, label r = v.val ∧ p = box r) ∨ (v.val ∉ rs.map label ∧ p = fresh v)) := by
-    by_cases hv : v.val ∈ rs.map label
+      ((∃ r ∈ rs, r.1 = v.val ∧ p = r.2) ∨ (v.val ∉ rs.map Prod.fst ∧ p = fresh v)) := by
+    by_cases hv : v.val ∈ rs.map Prod.fst
     · obtain ⟨r, hr, he⟩ := List.mem_map.mp hv
       exact ⟨_, h.2.1 r hr, .inl ⟨r, hr, he, rfl⟩⟩
     · exact ⟨fresh v, .inl ⟨Nat.zero_lt_one, rfl⟩, .inr ⟨hv, rfl⟩⟩
   choose p hp hc using pick
   have present {u v : Fin n} (hadj : (Graph (n, es)).Adj u v) :
-      u.val ∈ rs.map label ∧ v.val ∈ rs.map label := by
+      u.val ∈ rs.map Prod.fst ∧ v.val ∈ rs.map Prod.fst := by
     rcases hadj.2 with he | he
     · exact h.1 _ he
     · exact (h.1 _ he).symm
@@ -207,42 +197,9 @@ private theorem rankAxis (vs : List ℕ) (p : ℕ → ℝ × ℝ) :
   · simp only [q, dite_eq_left hu]
     exact f.le_iff_le
 
-private def pack (v : ℕ) (p : Box ℕ) : Bits :=
-  delimit (encodeNat v) ++ (delimit (delimit (encodeNat p.1.1) ++ encodeNat p.1.2) ++
-    (delimit (encodeNat p.2.1) ++ encodeNat p.2.2))
-
-private theorem short {x : Bits} {n : ℕ} {es : Edges} (hx : bitDecode x = some (n, es))
-    (vs : List ℕ) (hvs : vs.length ≤ 2 * x.length) (hv : ∀ v ∈ vs, v < n)
-    (p : ℕ → Box ℕ) (hp : ∀ v ∈ vs,
-      ((p v).1.1 ≤ 2 * vs.length ∧ (p v).1.2 ≤ 2 * vs.length) ∧
-      ((p v).2.1 ≤ 2 * vs.length ∧ (p v).2.2 ≤ 2 * vs.length)) :
-    ((vs.map fun v => delimit (pack v (p v))).flatten).length ≤ 200 * (x.length + 1) ^ 2 := by
-  have hn : n.size ≤ x.length + 1 := by
-    have := MinimumEquivalentDigraph.size_decodeNat_le (firstFrame x)
-    rw [show decodeNat (firstFrame x) = n from Option.some.inj (decode_pair_fields hx).1] at this
-    have := length_frames x
-    omega
-  have small (a : ℕ) (ha : a ≤ 2 * vs.length) : a.size ≤ 4 * x.length :=
-    Nat.size_le.mpr (lt_of_le_of_lt (by omega : a ≤ 4 * x.length) Nat.lt_two_pow_self)
-  rw [List.length_flatten, List.map_map]
-  refine (List.sum_le_length_nsmul _ (100 * (x.length + 1)) ?_).trans ?_
-  · intro k hk
-    obtain ⟨v, hm, rfl⟩ := List.mem_map.mp hk
-    obtain ⟨⟨a, b⟩, c, d⟩ := hp v hm
-    have hl := (Nat.size_le_size (hv v hm).le).trans hn
-    have h₁ := small _ a
-    have h₂ := small _ b
-    have h₃ := small _ c
-    have h₄ := small _ d
-    simp only [Function.comp_apply, pack, List.length_append, length_delimit,
-      BinaryNatEncoding.length_encodeNat]
-    omega
-  · rw [List.length_map, smul_eq_mul]
-    exact (Nat.mul_le_mul_right _ hvs).trans (by nlinarith)
-
-private theorem complete {x : Bits} {n : ℕ} {es : Edges} (hx : bitDecode x = some (n, es))
+private theorem complete {n : ℕ} {es : Edges}
     (hw : WellFormed (n, es)) (hf : TwoDirRecognitionFeasible (n, es)) :
-    ∃ rs, Valid es rs ∧ (rs.map delimit).flatten.length ≤ 200 * (x.length + 1) ^ 2 := by
+    ∃ rs, Valid es rs ∧ (bitEncode rs).length ≤ 146 * (bitEncode (n, es)).length ^ 2 := by
   obtain ⟨rep, axis, adj⟩ := hf
   let vs := es.map Prod.fst ++ es.map Prod.snd
   have cov (e) (he : e ∈ es) : e.1 ∈ vs ∧ e.2 ∈ vs :=
@@ -256,24 +213,20 @@ private theorem complete {x : Bits} {n : ℕ} {es : Edges} (hx : bitDecode x = s
   obtain ⟨X, hX⟩ := rankAxis vs fun v => (b v).1
   obtain ⟨Y, hY⟩ := rankAxis vs fun v => (b v).2
   let p (v) : Box ℕ := (X v, Y v)
-  let row (v) := pack v (p v)
-  have lab (v) : label (row v) = v := by simp [label, row, pack]
-  have read (v) : box (row v) = p v := by simp [box, ends, row, pack]
+  let row (v) : ℕ × Box ℕ := (v, p v)
   refine ⟨vs.map row, ⟨?_, ?_, ?_⟩, ?_⟩
-  · rw [List.map_map, show label ∘ row = id from funext lab, List.map_id]
+  · rw [List.map_map, show Prod.fst ∘ row = id from rfl, List.map_id]
     exact cov
   · intro r hr
     obtain ⟨v, hm, rfl⟩ := List.mem_map.mp hr
     obtain ⟨-, xl, xe, -⟩ := hX v hm
     obtain ⟨-, yl, ye, -⟩ := hY v hm
-    rw [read]
-    simp only [Proper, p, xl, xe, yl, ye, b, dite_eq_left (hv v hm)]
+    simp only [Proper, row, p, xl, xe, yl, ye, b, dite_eq_left (hv v hm)]
     exact bounds_proper (axis ⟨v, hv v hm⟩)
   · intro r hr s hs
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hr
     obtain ⟨v, hv', rfl⟩ := List.mem_map.mp hs
-    rw [lab, lab, read, read]
-    simp only [Hit, p, (hX u hu).2.2.2 v hv', (hX v hv').2.2.2 u hu,
+    simp only [Hit, row, p, (hX u hu).2.2.2 v hv', (hX v hv').2.2.2 u hu,
       (hY u hu).2.2.2 v hv', (hY v hv').2.2.2 u hu, b,
       dite_eq_left (hv u hu), dite_eq_left (hv v hv')]
     by_cases he : u = v
@@ -286,204 +239,64 @@ private theorem complete {x : Bits} {n : ℕ} {es : Edges} (hx : bitDecode x = s
       exact (show ((u, v) ∈ es ∨ (v, u) ∈ es) ↔ (Graph (n, es)).Adj a d from
         ⟨fun h => ⟨had, h⟩, fun h => h.2⟩).trans
           ((adj a d had).trans (meet_iff (axis a) (axis d)))
-  · rw [List.map_map]
-    refine short hx vs ?_ hv p (fun v h => ⟨(hX v h).1, (hY v h).1⟩)
-    simpa only [vs, List.length_append, List.length_map, two_mul] using
-      Nat.add_le_add (decoded_snd_list_length_le hx) (decoded_snd_list_length_le hx)
+  · have hl : vs.length = 2 * es.length := by
+      rw [List.length_append, List.length_map, List.length_map, two_mul]
+    have he := length_le_length_bitEncode es
+    obtain ⟨N, hN⟩ : ∃ N, (bitEncode (n, es)).length = N := ⟨_, rfl⟩
+    rw [hN]
+    rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at hN
+    dsimp only at hN
+    have rows : ∀ r ∈ vs.map row, (bitEncode r).length ≤ 36 * N := by
+      intro r hr
+      obtain ⟨v, hm, rfl⟩ := List.mem_map.mp hr
+      obtain ⟨⟨a, b⟩, -⟩ := hX v hm
+      obtain ⟨⟨c, d⟩, -⟩ := hY v hm
+      have hs := Nat.size_le_size (hv v hm).le
+      have h₁ := size_le_self (X v).1
+      have h₂ := size_le_self (X v).2
+      have h₃ := size_le_self (Y v).1
+      have h₄ := size_le_self (Y v).2
+      simp only [row, p, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      omega
+    refine (length_bitEncode_list_le rows).trans ?_
+    rw [List.length_map]
+    exact (Nat.mul_le_mul_right _ (show vs.length ≤ 2 * N by omega)).trans (by nlinarith)
 
-/-! ### The verifier on raw frames -/
+/-! ### Membership in NP -/
 
--- On a duplicate-free edge list, prepending a pair preserves distinctness exactly when
--- the pair is absent. This lets one polynomial-time primitive handle reversed edges,
--- adjacency and non-adjacency, even for noncanonical binary numerals.
-private def distinct (E : Bits) : Bool :=
-  match bitDecode (α := Edges) E with
-  | some es => decide es.Nodup
-  | none => false
+-- The verifier's check on a decoded instance and a decoded certificate.
+private def Check (i : TwoDirRecognitionInstance) (rs : Cert) : Prop :=
+  WellFormed i ∧ Valid i.2 rs
 
-private def absent (E a b : Bits) : Bool := distinct (delimit (delimit a ++ b) ++ E)
+private instance instDecidableCheck (i : TwoDirRecognitionInstance) (rs : Cert) :
+    Decidable (Check i rs) := by
+  unfold Check WellFormed Valid Proper Hit
+  infer_instance
 
-private theorem absent_iff {E : Bits} {es : Edges} (he : bitDecode E = some es)
-    (hd : es.Nodup) (a b : Bits) : absent E a b = true ↔ (decodeNat a, decodeNat b) ∉ es := by
-  have hp : bitDecode (α := ℕ × ℕ) (delimit a ++ b) = some (decodeNat a, decodeNat b) := by
-    rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
-    rfl
-  simp [absent, distinct, decode_list_delimit, hp, he, hd]
-
-private def graphTest (N E : Bits) : Bool :=
-  distinct E && allF arcOkRaw N E && allF (fun l e => absent l (afterFrame e) (firstFrame e)) E E
-
-private theorem graphTest_iff {E : Bits} {es : Edges} (he : bitDecode E = some es) (N : Bits) :
-    graphTest N E = true ↔ WellFormed (decodeNat N, es) := by
-  by_cases hd : es.Nodup
-  · have rev : allF (fun l e => absent l (afterFrame e) (firstFrame e)) E E =
-        es.all fun e => decide ((e.2, e.1) ∉ es) := by
-      refine allF_decode he fun p e hp => ?_
-      obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-      rw [Bool.eq_iff_iff, absent_iff he hd, Option.some.inj h₁, Option.some.inj h₂,
-        decide_eq_true_eq]
-    rw [graphTest, rev, allF_decode he (fun p e hp => arcOkRaw_eq N hp)]
-    simp [distinct, he, hd, WellFormed, arcOk, List.all_eq_true, and_assoc, forall_and]
-  · simp [graphTest, distinct, he, hd, WellFormed]
-
-private def hasLabel (a r : Bits) : Bool := decide (label r = decodeNat a)
-
-private def covered (w e : Bits) : Bool :=
-  anyF hasLabel (firstFrame e) w && anyF hasLabel (afterFrame e) w
-
-private def axisTest (_ r : Bits) : Bool :=
-  let p := box r
-  (decide (p.1.1 < p.1.2) && decide (p.2.1 = p.2.2)) ||
-  (decide (p.1.1 = p.1.2) && decide (p.2.1 < p.2.2))
-
-private def overlaps (a b : ℕ × ℕ) : Bool := !decide (b.2 < a.1) && !decide (a.2 < b.1)
-
-private def pairTest (c s : Bits) : Bool :=
-  let E := firstFrame c
-  let r := afterFrame c
-  let a := firstFrame r
-  let b := firstFrame s
-  (decide (label r = label s) || !(absent E a b && absent E b a)) ==
-    (overlaps (box r).1 (box s).1 && overlaps (box r).2 (box s).2)
-
-private def against (c r : Bits) : Bool :=
-  allF pairTest (delimit (firstFrame c) ++ r) (afterFrame c)
-
-private def drawing (E w : Bits) : Bool :=
-  allF covered w E && allF axisTest w w && allF against (delimit E ++ w) w
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := TwoDirRecognitionInstance) q.1).isSome &&
-    graphTest (firstFrame q.1) (afterFrame q.1) && drawing (afterFrame q.1) q.2
-
-private theorem drawing_iff {E w : Bits} {es : Edges} {rs : List Bits}
-    (he : bitDecode E = some es) (hd : es.Nodup) (hw : undelimitBlocks w = some rs) :
-    drawing E w = true ↔ Valid es rs := by
-  have cov : allF covered w E = es.all fun e =>
-      decide (e.1 ∈ rs.map label ∧ e.2 ∈ rs.map label) := by
-    refine allF_decode he fun p e hp => ?_
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
-    rw [Bool.eq_iff_iff]
-    simp only [covered, anyF, hw, List.any_eq_true, hasLabel,
-      Option.some.inj h₁, Option.some.inj h₂, Bool.and_eq_true, decide_eq_true_eq, List.mem_map]
-  have pair (r s) : pairTest (delimit E ++ r) s = true ↔
-      ((label r = label s ∨ (label r, label s) ∈ es ∨ (label s, label r) ∈ es) ↔
-        Hit (box r) (box s)) := by
-    rw [pairTest, beq_iff_eq, Bool.eq_iff_iff]
-    simp only [firstFrame_delimit, afterFrame_delimit, Bool.or_eq_true, Bool.and_eq_true,
-      Bool.not_eq_true', Bool.eq_false_iff, ne_eq, absent_iff he hd, not_and_or, not_not, label,
-      overlaps, decide_eq_true_eq, not_lt, Hit]
-  rw [drawing, cov]
-  simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, allF, hw, axisTest,
-    Bool.or_eq_true, against, firstFrame_delimit, afterFrame_delimit, pair, and_assoc,
-    Valid, Proper]
-
-private theorem verify_iff {x w : Bits} {n : ℕ} {es : Edges} (hx : bitDecode x = some (n, es)) :
-    verify (x, w) = true ↔ WellFormed (n, es) ∧
-      ∃ rs, undelimitBlocks w = some rs ∧ Valid es rs := by
-  obtain ⟨hn, he⟩ := decode_pair_fields hx
-  simp only [verify, hx, Option.isSome_some, Bool.and_eq_true, true_and, graphTest_iff he,
-    show decodeNat (firstFrame x) = n from Option.some.inj hn]
-  refine and_congr_right fun hg => ?_
-  cases hw : undelimitBlocks w with
-  | none => simp [drawing, allF, hw]
-  | some rs => simp [drawing_iff he hg.1 hw]
-
-/-! ### Polynomial time on arbitrary strings -/
-
-private theorem polyDistinct {e : Bits → Bits} (he : IsPolyTime e) :
-    IsPolyTime fun x => distinct (e x) := by
-  obtain ⟨test, ht, hs⟩ := exists_polyNodupPairs
-  have dec := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have eq : (fun x => distinct (e x)) = fun x =>
-      (bitDecode (α := Edges) (e x)).isSome && test (e x) := by
-    funext x
-    cases h : bitDecode (α := Edges) (e x) with
-    | none => simp [distinct, h]
-    | some es =>
-      rw [Bool.eq_iff_iff]
-      simp [distinct, h, hs _ es h]
-  rw [eq]
-  exact combine Bool.and (dec _ he) (he.comp ht)
-
-private theorem polyAbsent {e a b : Bits → Bits} (he : IsPolyTime e) (ha : IsPolyTime a)
-    (hb : IsPolyTime b) : IsPolyTime fun x => absent (e x) (a x) (b x) :=
-  polyDistinct (polyPack (polyPack ha hb) he)
-
-private theorem polyGraph {n e : Bits → Bits} (hn : IsPolyTime n) (he : IsPolyTime e) :
-    IsPolyTime fun x => graphTest (n x) (e x) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  exact combine Bool.and (combine Bool.and (polyDistinct he) (polyAllF polyArcOkRaw hn he))
-    (polyAllF (P := fun l p => absent l (afterFrame p) (firstFrame p))
-      (polyAbsent f (a.comp a) (a.comp f)) he he)
-
-private theorem polyOverlaps {r s : Bits → Bits} (hr : IsPolyTime r) (hs : IsPolyTime s) :
-    IsPolyTime fun x => overlaps (ends (r x)) (ends (s x)) :=
-  combine Bool.and
-    (polyNotB (polyNatLt (hs.comp polyAfterFrame) (hr.comp polyFirstFrame)))
-    (polyNotB (polyNatLt (hr.comp polyAfterFrame) (hs.comp polyFirstFrame)))
-
-private theorem polyPairTest : IsPolyTime fun t => pairTest (firstFrame t) (afterFrame t) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have e := f.comp f
-  have r := f.comp a
-  have i := r.comp f
-  have j := a.comp f
-  have adj := combine Bool.or (polyNatEq i j)
-    (polyNotB (combine Bool.and (polyAbsent e i j) (polyAbsent e j i)))
-  have hr := r.comp a
-  have hs := a.comp a
-  exact combine (· == ·) adj (combine Bool.and (polyOverlaps (hr.comp f) (hs.comp f))
-    (polyOverlaps (hr.comp a) (hs.comp a)))
-
-private theorem polyDrawing {e w : Bits → Bits} (he : IsPolyTime e) (hw : IsPolyTime w) :
-    IsPolyTime fun x => drawing (e x) (w x) := by
-  have f := polyFirstFrame
-  have a := polyAfterFrame
-  have lab : IsPolyTime fun t => hasLabel (firstFrame t) (afterFrame t) := polyNatEq (a.comp f) f
-  have cov : IsPolyTime fun t => covered (firstFrame t) (afterFrame t) :=
-    combine Bool.and (polyAnyF lab (a.comp f) f) (polyAnyF lab (a.comp a) f)
-  have x := (a.comp a).comp f
-  have y := (a.comp a).comp a
-  have ax : IsPolyTime fun t => axisTest (firstFrame t) (afterFrame t) :=
-    combine Bool.or
-      (combine Bool.and (polyNatLt (x.comp f) (x.comp a)) (polyNatEq (y.comp f) (y.comp a)))
-      (combine Bool.and (polyNatEq (x.comp f) (x.comp a)) (polyNatLt (y.comp f) (y.comp a)))
-  have row : IsPolyTime fun t => against (firstFrame t) (afterFrame t) :=
-    polyAllF polyPairTest (polyPack (f.comp f) a) (f.comp a)
-  exact combine Bool.and (combine Bool.and (polyAllF cov hw he) (polyAllF ax hw hw))
-    (polyAllF row (polyPack he hw) hw)
-
-private theorem polyVerify : IsPolyTime verify := by
-  have read : IsPolyTime unframeBits := polyBlocks _ _ _
-  have x := polyFirstFrame.comp read
-  have e := x.comp polyAfterFrame
-  have check := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
-  refine polyFromRaw (combine Bool.and
-    (combine Bool.and (check _ x) (polyGraph (x.comp polyFirstFrame) e))
-    (polyDrawing e (polyAfterFrame.comp read))) fun ⟨u, w⟩ => ?_
-  rw [show bitEncode (u, w) = delimit (bitEncode u) ++ bitEncode w from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
-    verify]
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyCheck :
+    PolyRaw fun q : TwoDirRecognitionInstance × Cert => decide (Check q.1 q.2) := by
+  simp only [Check, WellFormed, Valid, Proper, Hit, ← List.dedup_eq_self, ne_eq,
+    ← decide_eq_decide, Bool.decide_and, Bool.decide_or, decide_not, List.decide_forall_mem]
+  fun_prop
 
 /-- **RECOGNITION OF 2-DIR GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem twoDirRecognition_mem_NP :
     twoDirRecognitionDec ∈ Cslib.Complexity.NP := by
-  refine ⟨Polynomial.C 200 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := TwoDirRecognitionInstance) x with
-  | none => simp [twoDirRecognitionDec, hx, verify]
-  | some i =>
-    obtain ⟨n, es⟩ := i
-    simp only [twoDirRecognitionDec, hx, decide_eq_true_eq, verify_iff hx]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨rs, hv, hl⟩ := complete hx hw hf
-      exact ⟨_, by simpa using hl, hw, rs, undelimitBlocks_flatten_delimit rs, hv⟩
-    · rintro ⟨w, -, hw, rs, -, hv⟩
-      exact ⟨hw, sound hv⟩
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have dn := polyDecodable_nat
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (polyCanonical_prod cn (polyCanonical_list cp))
+    (polyDecodable_prod dn (polyDecodable_list dp))
+    (polyCanonical_list (polyCanonical_prod cn (polyCanonical_prod cp cp)))
+    (polyDecodable_list (polyDecodable_prod dn (polyDecodable_prod dp dp)))
+    (P := fun i => WellFormed i ∧ TwoDirRecognitionFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => (of_decide_eq_true h).imp_right sound) (146 * Polynomial.X ^ 2)
+    fun i h => ?_
+  · cases h : bitDecode (α := TwoDirRecognitionInstance) x <;> simp [twoDirRecognitionDec, h]
+  · obtain ⟨rs, hv, hl⟩ := complete h.1 h.2
+    exact ⟨rs, decide_eq_true ⟨h.1, hv⟩, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.TwoDirRecognition

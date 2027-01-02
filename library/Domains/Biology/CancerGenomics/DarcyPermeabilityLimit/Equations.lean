@@ -157,7 +157,8 @@ private theorem time_pair (hΩ : IsBoundedC3Domain Ω) (h : FieldLimit τ σ w u
     simp only [ψ, mul_left_comm (a _ _) (θ _), integral_const_mul]
   rw [← he hu]
   exact (h.pair_two hC hb hu hψ).congr' (Eventually.of_forall fun n =>
-    he (a := w n) ((hb n).trans_lt (lt_top_iff_ne_top.mpr hC)))
+    he (a := w n)
+      ((memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hb n).trans_lt (lt_top_iff_ne_top.mpr hC))))
 
 /-- For a sequence converging against bounded cylinder tests on a bounded three-dimensional
 `C³` domain, with a uniform cylinder `L²` bound and a square-integrable limit, the integrated
@@ -321,7 +322,8 @@ public theorem velocity_component (hΩ : IsBoundedC3Domain Ω) (i : Fin 3) :
     have hm := ((W.sol n).v_l2 i).1
     rw [Measure.volume_eq_prod, ← Measure.prod_restrict] at hm
     exact cylinder_norm_eq hm (by norm_num) (by simp)
-  refine ⟨fun n => (he n).trans_lt ((W.sol n).v_l2 i).2,
+  refine ⟨fun n =>
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((he n).trans_lt ((W.sol n).v_l2 i).2),
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds W.velocity_limit
       (fun _ => zero_le) (fun n => ?_)⟩
   exact ((he n).le.trans (Finset.single_le_sum (f := fun j =>
@@ -340,7 +342,8 @@ public theorem exchange_limit (hΩ : IsBoundedC3Domain Ω) (hM : DataAssumptions
   let g := fun n => Function.uncurry (W.sol n).trσ
   let F := fun n => W.b n • (V - g n)
   have hv : MemLp V 2 ρ := by
-    rw [memLp_iff, cylinder_norm_eq hM.2.2.2.1.aestronglyMeasurable (by norm_num) (by simp)]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero,
+      cylinder_norm_eq hM.2.2.2.1.aestronglyMeasurable (by norm_num) (by simp)]
     exact hM.2.2.2.2.1
   have ht (n) : ENNReal.ofReal (Real.sqrt (W.b n)) * eLpNorm (g n) 2 ρ ≤ C := by
     obtain ⟨-, -, -, -, -, -, -, htr, -⟩ := W.estimates n
@@ -356,9 +359,10 @@ public theorem exchange_limit (hΩ : IsBoundedC3Domain Ω) (hM : DataAssumptions
     rw [mul_add]
     refine add_le_add le_rfl (le_trans (le_of_eq ?_) (mul_le_mul_right (ht n) _))
     rw [← mul_assoc, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← sq, Real.sq_sqrt hp.le]
-  have hf (n) : MemLp (F n) 2 ρ := (hb n).trans_lt (lt_top_iff_ne_top.mpr
+  have hf (n) : MemLp (F n) 2 ρ :=
+    (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ((hb n).trans_lt (lt_top_iff_ne_top.mpr
     (ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top hv.eLpNorm_ne_top,
-      ENNReal.mul_ne_top ENNReal.ofReal_ne_top W.finite⟩))
+      ENNReal.mul_ne_top ENNReal.ofReal_ne_top W.finite⟩)))
   have hlim : Tendsto B atTop (𝓝 0) := by
     simpa only [Real.sqrt_zero, ENNReal.ofReal_zero, zero_mul, add_zero] using
       (ENNReal.Tendsto.mul_const (ENNReal.tendsto_ofReal W.hb0) (.inr hv.eLpNorm_ne_top)).add

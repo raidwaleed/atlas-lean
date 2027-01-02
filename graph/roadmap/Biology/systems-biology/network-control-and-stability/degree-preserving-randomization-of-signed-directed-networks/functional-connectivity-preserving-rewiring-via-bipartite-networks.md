@@ -16,7 +16,7 @@ A **rewiring** of a bipartite network keeps both node sets and every node degree
 
 **Proposition (reduction).** Let $G$ have no isolated nodes (every node is an endpoint of some edge). If $R^+$ and $R^-$ are rewirings of $B^+$ and $B^-$, where $f(G) = (B^+, B^-)$, then $f^{-1}(R^+, R^-)$ is an F-rewiring of $G$.
 
-## Expansion
+## Proof sketch
 
 Rewiring leaves node sets unchanged, so $f^{-1}(R^+, R^-)$ has node set $S^+ \cup D^+ \cup S^- \cup D^- = V$. Each $R^\ast$ has $|E^\ast|$ edges and at least one edge not in $E^\ast$, so the result has $|E^+| + |E^-| = |E|$ edges and differs from $E$. The positive out-degree of $v$ in the result is the degree of $v$ as a source node in $R^+$, which equals its degree in $B^+$, which is $|O^+(v)|$ in $G$; the other three signed degrees follow in the same way from the target side of $R^+$ and both sides of $R^-$.
 

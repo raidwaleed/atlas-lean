@@ -33,9 +33,9 @@ Use the operator norm induced by the vector maximum norm in each dimension. The 
 
 ## Related results
 
-- [Matrix mortality reduces to two generators](../matrix-mortality-and-freeness/mortality-reduces-to-two-generators.md) uses an extra factor of two in its block row. This factor is absent here.
+- [Matrix mortality reduces to two generators](../matrix-mortality-and-freeness/a-zero-word-criterion-with-two-distinct-integral-generators.md) uses an extra factor of two in its block row. This factor is absent here.
 
 ## Sources
 
-- For the cyclic two-generator construction: V. D. Blondel and J. N. Tsitsiklis, *The boundedness of all products of a pair of matrices is undecidable*, Systems & Control Letters **41**(2) (2000), doi:10.1016/S0167-6911(00)00049-9, §2, Theorems 1–2 (not read; unverified).
+- For the related cyclic-shift and block-diagonal construction: V. D. Blondel and J. N. Tsitsiklis, *The boundedness of all products of a pair of matrices is undecidable*, Systems & Control Letters 41 (2000), 135–140, §2, proof of Theorem 1, p. 138, first paragraph (read). The second generator here uses one block row instead of the block diagonal.
 - For the joint spectral radius convention: A. A. Ahmadi and R. M. Jungers, *Lower bounds on complexity of Lyapunov functions for switched linear systems*, Nonlinear Analysis: Hybrid Systems **21** (2016), 118–129, arXiv:1504.03761v1, §2, Definition 2, p. 8 (not read; unverified).

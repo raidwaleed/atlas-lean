@@ -341,83 +341,39 @@ private lemma edit_count (A T : Finset ℕ) (l t q p : ℕ)
     (((A.powersetCard l).filter fun s => ∑ a ∈ s, a = t).card) * T.card ≤
       (window A (l - 1) ((t : ℤ) - q - p + 1) p).card +
       (window A (l + 1) ((t : ℤ) + q) p).card := by
-  classical
-  let F := (A.powersetCard l).filter fun s => ∑ a ∈ s, a = t
-  let D := F ×ˢ T
-  let Dm := D.filter fun x => x.2 ∈ x.1
-  let Dp := D.filter fun x => x.2 ∉ x.1
-  have hm : Dm.card ≤ (window A (l - 1) ((t : ℤ) - q - p + 1) p).card := by
-    apply card_le_card_of_injOn (fun x : Finset ℕ × ℕ => x.1.erase x.2)
-    · intro x hx
-      obtain ⟨hxD, hxmem⟩ := mem_filter.mp hx
-      obtain ⟨hxF, hxa⟩ := mem_product.mp hxD
-      obtain ⟨hxA, hxsum⟩ := mem_filter.mp hxF
-      obtain ⟨hxsub, hxcard⟩ := mem_powersetCard.mp hxA
-      have hs := sum_erase_add x.1 (fun a : ℕ => (a : ℤ)) hxmem
-      have hxsum' : (∑ a ∈ x.1, (a : ℤ)) = t := by
-        simpa only [Nat.cast_sum] using congrArg (fun z : ℕ => (z : ℤ)) hxsum
-      have hlow : (q : ℤ) ≤ x.2 := by exact_mod_cast hlo x.2 hxa
-      have hhigh : (x.2 : ℤ) < q + p := by exact_mod_cast hhi x.2 hxa
-      apply mem_filter.mpr
-      refine ⟨mem_powersetCard.mpr ⟨(erase_subset _ _).trans hxsub, ?_⟩, ?_⟩
+  rw [← card_product, ← card_filter_add_card_filter_not (p := fun x : Finset ℕ × ℕ => x.2 ∈ x.1)]
+  -- The change in sum identifies the element to put back or erase, even when it is zero.
+  apply Nat.add_le_add
+  · apply card_le_card_of_surjOn fun s : Finset ℕ =>
+      let a := t - ∑ b ∈ s, b
+      (insert a s, a)
+    rintro ⟨s, a⟩ h
+    simp only [mem_coe, mem_filter, mem_product, mem_powersetCard, and_assoc] at h
+    obtain ⟨hxsub, hxcard, ht, hxa, hxmem⟩ := h
+    have hsum : (∑ b ∈ s.erase a, b) + a = t := (sum_erase_add s (fun b => b) hxmem).trans ht
+    refine ⟨s.erase a, ?_, ?_⟩
+    · refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨(erase_subset _ _).trans hxsub, ?_⟩, ?_⟩
       · rw [card_erase_of_mem hxmem, hxcard]
-      · dsimp only at hs hxsum' ⊢
-        constructor <;> omega
-    · rintro ⟨s, a⟩ hs ⟨v, b⟩ hv he
-      obtain ⟨hsD, hsa⟩ := mem_filter.mp hs
-      obtain ⟨hvD, hvb⟩ := mem_filter.mp hv
-      have hst := (mem_filter.mp (mem_product.mp hsD).1).2
-      have hvt := (mem_filter.mp (mem_product.mp hvD).1).2
-      dsimp only at hst hvt
-      have hsSum := sum_erase_add s (fun a => a) hsa
-      have hvSum := sum_erase_add v (fun a => a) hvb
-      change s.erase a = v.erase b at he
-      dsimp only at hsSum hvSum
-      rw [he] at hsSum
-      have hab : a = b := by omega
-      subst b
-      have hsv : s = v := by
-        have h := congrArg (insert a) he
-        simpa only [insert_erase hsa, insert_erase hvb] using h
-      exact Prod.ext hsv rfl
-  have hp : Dp.card ≤ (window A (l + 1) ((t : ℤ) + q) p).card := by
-    apply card_le_card_of_injOn (fun x : Finset ℕ × ℕ => insert x.2 x.1)
-    · intro x hx
-      obtain ⟨hxD, hxmem⟩ := mem_filter.mp hx
-      obtain ⟨hxF, hxa⟩ := mem_product.mp hxD
-      obtain ⟨hxA, hxsum⟩ := mem_filter.mp hxF
-      obtain ⟨hxsub, hxcard⟩ := mem_powersetCard.mp hxA
-      have hs := sum_insert hxmem (f := fun a : ℕ => (a : ℤ))
-      have hxsum' : (∑ a ∈ x.1, (a : ℤ)) = t := by
-        simpa only [Nat.cast_sum] using congrArg (fun z : ℕ => (z : ℤ)) hxsum
-      have hlow : (q : ℤ) ≤ x.2 := by exact_mod_cast hlo x.2 hxa
-      have hhigh : (x.2 : ℤ) < q + p := by exact_mod_cast hhi x.2 hxa
-      apply mem_filter.mpr
-      refine ⟨mem_powersetCard.mpr ⟨insert_subset (hT hxa) hxsub, ?_⟩, ?_⟩
+      · have hlow := hlo a hxa
+        have hhigh := hhi a hxa
+        rw [← Nat.cast_sum]
+        omega
+    · simp only [← hsum, Nat.add_sub_cancel_left, insert_erase hxmem]
+  · apply card_le_card_of_surjOn fun s : Finset ℕ =>
+      let a := (∑ b ∈ s, b) - t
+      (s.erase a, a)
+    rintro ⟨s, a⟩ h
+    simp only [mem_coe, mem_filter, mem_product, mem_powersetCard, and_assoc] at h
+    obtain ⟨hxsub, hxcard, ht, hxa, hxmem⟩ := h
+    have hsum : (∑ b ∈ insert a s, b) = a + t := by rw [sum_insert hxmem, ht]
+    refine ⟨insert a s, ?_, ?_⟩
+    · refine mem_filter.mpr ⟨mem_powersetCard.mpr ⟨insert_subset (hT hxa) hxsub, ?_⟩, ?_⟩
       · rw [card_insert_of_notMem hxmem, hxcard]
-      · dsimp only at hs hxsum' ⊢
-        constructor <;> omega
-    · rintro ⟨s, a⟩ hs ⟨v, b⟩ hv he
-      obtain ⟨hsD, hsa⟩ := mem_filter.mp hs
-      obtain ⟨hvD, hvb⟩ := mem_filter.mp hv
-      have hst := (mem_filter.mp (mem_product.mp hsD).1).2
-      have hvt := (mem_filter.mp (mem_product.mp hvD).1).2
-      dsimp only at hst hvt
-      have hsSum := sum_insert hsa (f := fun a : ℕ => a)
-      have hvSum := sum_insert hvb (f := fun a : ℕ => a)
-      change insert a s = insert b v at he
-      dsimp only at hsSum hvSum
-      rw [he] at hsSum
-      have hab : a = b := by omega
-      subst b
-      have hsv : s = v := by
-        have h := congrArg (fun z : Finset ℕ => z.erase a) he
-        simpa only [erase_insert hsa, erase_insert hvb] using h
-      exact Prod.ext hsv rfl
-  have hcard : Dm.card + Dp.card = F.card * T.card := by
-    simpa only [Dm, Dp, D, card_product] using card_filter_add_card_filter_not (s := D)
-      (p := fun x => x.2 ∈ x.1)
-  exact hcard ▸ Nat.add_le_add hm hp
+      · have hlow := hlo a hxa
+        have hhigh := hhi a hxa
+        rw [← Nat.cast_sum]
+        omega
+    · simp only [hsum, Nat.add_sub_cancel, erase_insert hxmem]
 
 private lemma split_fixed_count (A : Finset ℕ) (l t : ℕ) (hn : 4 ≤ A.card) :
     let k := A.card / 4
@@ -439,26 +395,17 @@ private lemma split_fixed_count (A : Finset ℕ) (l t : ℕ) (hn : 4 ≤ A.card)
   have hqr : q < e j := e.strictMono hij
   have hqp : q + p = e j := Nat.add_sub_of_le hqr.le
   have hp : 0 < p := Nat.sub_pos_of_lt hqr
-  have hLsub : L ⊆ A := by
-    intro a ha
-    obtain ⟨v, _, rfl⟩ := mem_map.mp ha
-    exact A.orderEmbOfFin_mem rfl v
-  have hTsub : T ⊆ A := by
-    intro a ha
-    obtain ⟨v, _, rfl⟩ := mem_map.mp ha
-    exact A.orderEmbOfFin_mem rfl v
+  have hsub (s : Finset (Fin A.card)) : s.map e.toEmbedding ⊆ A := calc
+    _ ⊆ univ.map e.toEmbedding := map_subset_map.mpr (subset_univ s)
+    _ = A := A.map_orderEmbOfFin_univ rfl
+  have hLsub : L ⊆ A := hsub _
+  have hTsub : T ⊆ A := hsub _
   have hLT : Disjoint L T := by
+    apply (disjoint_map e.toEmbedding).mpr
     apply disjoint_left.mpr
-    intro a ha hb
-    obtain ⟨v, hv, heva⟩ := mem_map.mp ha
-    obtain ⟨w, hw, hewa⟩ := mem_map.mp hb
-    have hvw : v = w := e.injective (heva.trans hewa.symm)
-    subst w
+    intro v hv hw
     exact (mem_Iio.mp hv).not_ge (mem_Ico.mp hw).1
-  have hLB : Disjoint L B := by
-    apply disjoint_left.mpr
-    intro a ha hb
-    exact (mem_sdiff.mp hb).2 (mem_union.mpr (Or.inl ha))
+  have hLB : Disjoint L B := disjoint_of_subset_left subset_union_left disjoint_sdiff
   have hLlow : ∀ a ∈ L, a ≤ q := by
     intro a ha
     obtain ⟨v, hv, rfl⟩ := mem_map.mp ha

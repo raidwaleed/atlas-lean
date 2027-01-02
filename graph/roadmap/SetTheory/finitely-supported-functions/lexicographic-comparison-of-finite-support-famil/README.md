@@ -12,4 +12,4 @@ For linearly ordered indices and fibres, two distinct finitely supported functio
 
 ## In Mathlib
 
-- [Lexicographic comparison for one fixed value type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/Lex.lean#L34 "Finsupp.Lex").
+- [Lexicographic comparison for one fixed value type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/Lex.lean#L37 "Finsupp.Lex").

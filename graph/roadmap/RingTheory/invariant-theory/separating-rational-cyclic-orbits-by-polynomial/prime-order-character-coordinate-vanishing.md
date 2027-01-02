@@ -13,7 +13,7 @@ is zero if and only if $v$ is constant on $G$.
 
 ## Proof depends on
 
-- [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §5 for the minimal polynomial of a primitive $p$th root of unity over $\mathbb Q$.
+- [Irreducibility of the cyclotomic polynomials over the rationals](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/cyclotomic-and-kummer-extensions/cyclotomic-irreducible-over-rationals.md) and [Monic irreducible annihilators are minimal polynomials](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/monic-irreducible-annihilators.md), for the minimal polynomial of a primitive $p$th root of unity over $\mathbb Q$, as in §5 of the field theory reading route.
 
 The values of $\chi$ are the $p$ distinct powers of $\zeta_p$. Write $h_j$ for the element with $\chi(h_j)=\zeta_p^j$, where $0\le j<p$. The coordinate is the value at $\zeta_p$ of the rational polynomial $\sum_{j=0}^{p-1}v(h_j)X^j$. This polynomial vanishes at $\zeta_p$ exactly when it is a rational scalar multiple of the minimal polynomial $1+X+\cdots+X^{p-1}$, including the zero multiple. That is exactly the condition that its coefficients $v(h_j)$ are all equal.
 

@@ -26,8 +26,9 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 # SAT reduces to CLIQUE on unit 3-circular track graphs
 
 This module proves that SAT has a polynomial-time many-one reduction to CLIQUE on unit 3-circular
-track graphs (`satDec_polyManyOneRed_cliqueUnitThreeCircularTrack`). The reduction and the proof
-are derived here.
+track graphs (`satDec_polyManyOneRed_cliqueUnitThreeCircularTrack`). The hardness is due to M. C.
+Francis, D. Gonçalves and P. Ochem (Algorithmica 71 (2015), Theorem 10); the reduction here was
+built independently.
 
 The reduction starts from Karp's CLIQUE instance `(k, G)` produced from the formula. Let `F` be
 the complement of `G` with one isolated vertex added: it has `ν = n + 1` vertices, and its `m`

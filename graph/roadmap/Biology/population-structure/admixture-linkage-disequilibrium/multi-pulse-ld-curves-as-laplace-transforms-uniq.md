@@ -23,6 +23,24 @@ reliably distinguish one pulse from two. This is not a claim of
 instability in every parameter metric: their Wasserstein-1 distance is
 $\varepsilon$, which does tend to zero.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+Choose a point $d_0$ inside the interval and differentiate $j=0,\ldots,k-1$
+times. The unknowns $w_i e^{-T_i d_0}$ solve a Vandermonde system with
+matrix $((-T_i)^j)_{j,i}$. Its determinant is nonzero for distinct rates,
+so all coefficients vanish. Comparing two representations reduces to
+this statement on the union of their rate sets.
+For the bound, $\cosh u-1\le u^2e^{|u|}/2$ gives
+$e^{-d}(\cosh(\varepsilon d)-1)\le\varepsilon^2 d^2e^{-d/2}/2$.
+The maximum of $d^2e^{-d/2}$ is $16e^{-2}$, so the result follows from
+$8e^{-2}<2$.
+
+Injectivity from values at all nonnegative integers for finite Borel measures on $[0,\infty)$ is the separate
+[uniqueness theorem for Laplace transforms](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md); the finite Vandermonde
+argument above does not establish it.
+
 ## Depends on
 
 - [Total variation distance between finite measures](../../../Probability/convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md)
@@ -45,7 +63,7 @@ The uniqueness, the bound and the Wasserstein distance follow from the pages und
 ## Related topics
 
 - [Exponential sample complexity of inferring structured population histories from coalescence times](../f-statistics/coalescence-times-f-statistics-and-pca/identifiability-of-structured-population-histories/exponential-sample-complexity-of-inferring-structured-population-histories.md)
-- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/uniqueness-of-laplace-transforms-for-finite-nonn.md)
+- [Laplace transforms at the nonnegative integers determine a finite measure on the half-line](../../../Analysis/harmonic-analysis/integral-transforms/laplace-transform/laplace-transforms-at-the-nonnegative-integers/laplace-values-at-integers-determine-finite-measures.md). Injectivity for arbitrary finite Borel measures on $[0,\infty)$ is a separate theorem; the finite Vandermonde argument for mixtures does not establish it.
 
 ## Sources
 

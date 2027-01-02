@@ -34,6 +34,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.LinearAlgebra.Eigenspace.Matrix
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import MathlibExt.Analysis.ODE.LinearizedInstability
 import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import MathlibExt.LinearAlgebra.Matrix.Charpoly.PositiveEigenvalue

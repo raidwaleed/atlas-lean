@@ -26,6 +26,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Data.Nat.Choose.Cast
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.ExpDecay
+import Mathlib.MeasureTheory.Integral.Indicator
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -995,6 +996,15 @@ private theorem statMean_mono (h : IsStationaryPair P p) {f g : (I → Fin n) �
     statMean p f ≤ statMean p g :=
   sum_le_sum fun z _ => mul_le_mul_of_nonneg_left (hfg z) (prod_nonneg fun _ _ => h.prob_nonneg _)
 
+-- For a stationary pair, a pointwise bound on the absolute value of an observable bounds the
+-- absolute value of its mean.
+private theorem abs_statMean_le (h : IsStationaryPair P p) {f g : (I → Fin n) → ℝ}
+    (hfg : ∀ z, |f z| ≤ g z) : |statMean p f| ≤ statMean p g := by
+  refine (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun z _ => ?_)
+  have h0 := prod_nonneg fun i (_ : i ∈ univ) => h.prob_nonneg (z i)
+  rw [abs_mul, abs_of_nonneg h0]
+  exact mul_le_mul_of_nonneg_left (hfg z) h0
+
 private theorem statMean_add (f g : (I → Fin n) → ℝ) :
     statMean p (fun z => f z + g z) = statMean p f + statMean p g := by
   simp only [statMean, mul_add, sum_add_distrib]
@@ -1097,6 +1107,25 @@ private theorem MixesBy.abs_avg_sub_statMean_le {T ε : ℝ} (hm : MixesBy P p T
         (indep P T s g - statMean p g)| := by congr 1; simp only [g]; ring
     _ ≤ _ := (abs_add_le _ _).trans (add_le_add h3 hmix)
 
+-- A sum of nonnegative terms over the ordered pairs of distinct walkers is at least each term.
+private theorem le_sum_pairs {f : I → I → ℝ} (h0 : ∀ i j, 0 ≤ f i j) {i j : I} (hij : i ≠ j) :
+    f i j ≤ ∑ i, ∑ j ∈ univ.erase i, f i j :=
+  (single_le_sum (fun j _ => h0 i j) (mem_erase.2 ⟨hij.symm, mem_univ j⟩)).trans
+    (single_le_sum (f := fun i => ∑ j ∈ univ.erase i, f i j)
+      (fun i _ => sum_nonneg fun j _ => h0 i j) (mem_univ i))
+
+-- A sum over the ordered pairs of distinct walkers whose terms vanish except at `(i, j)` and
+-- `(j, i)`, where `i ≠ j`, has only these two terms.
+private theorem sum_pairs_eq {f : I → I → ℝ} {i j : I} (hij : i ≠ j)
+    (h0 : ∀ a b, a ≠ b → ¬((a = i ∧ b = j) ∨ (a = j ∧ b = i)) → f a b = 0) :
+    ∑ a, ∑ b ∈ univ.erase a, f a b = f i j + f j i := by
+  rw [Fintype.sum_eq_add i j hij fun a ha => sum_eq_zero fun b hb =>
+      h0 a b (ne_of_mem_erase hb).symm (by tauto),
+    sum_eq_single_of_mem j (mem_erase.2 ⟨hij.symm, mem_univ j⟩) fun b hb hbj =>
+      h0 i b (ne_of_mem_erase hb).symm (by tauto),
+    sum_eq_single_of_mem i (mem_erase.2 ⟨hij, mem_univ i⟩) fun b hb hbi =>
+      h0 j b (ne_of_mem_erase hb).symm (by tauto)]
+
 -- A union bound over pairs of walkers.
 private theorem someMeet_le_sum (hP : ∀ x y, 0 ≤ P x y) {t : ℝ} (ht : 0 ≤ t) (s : I → Fin n) :
     someMeet P t s ≤ ∑ i, ∑ j ∈ univ.erase i, meet P t (s i) (s j) := by
@@ -1108,15 +1137,7 @@ private theorem someMeet_le_sum (hP : ∀ x y, 0 ≤ P x y) {t : ℝ} (ht : 0 �
   · next hn =>
     simp only [Function.Injective, not_forall] at hn
     obtain ⟨i, j, hij, hne⟩ := hn
-    have h1 := single_le_sum (f := fun j => if φ (s i) = φ (s j) then (1 : ℝ) else 0)
-      (fun j _ => h0 i j) (mem_erase.2 ⟨Ne.symm hne, mem_univ j⟩)
-    have h2 := single_le_sum (f := fun i => ∑ j ∈ univ.erase i,
-      if φ (s i) = φ (s j) then (1 : ℝ) else 0)
-      (fun i _ => sum_nonneg fun j _ => h0 i j) (mem_univ i)
-    refine le_trans ?_ h2
-    refine le_trans ?_ h1
-    have : φ (s i) = φ (s j) := hij
-    simp [this]
+    exact le_trans (by simp [show φ (s i) = φ (s j) from hij]) (le_sum_pairs h0 hne)
 
 -- The rate at which two walkers meet is bounded by that of independent walkers.
 private theorem hasDerivAt_meet_le (hP : ∀ x y, 0 ≤ P x y) {t : ℝ} (ht : 0 ≤ t) (x y : Fin n) :
@@ -1170,17 +1191,12 @@ private theorem hasDerivAt_meet_le (hP : ∀ x y, 0 ≤ P x y) {t : ℝ} (ht : 0
 private theorem le_add_mul_of_hasDerivAt_le {u : ℝ → ℝ} {c t : ℝ} (ht : 0 ≤ t)
     (h : ∀ r, 0 ≤ r → ∃ u', HasDerivAt u u' r ∧ u' ≤ c) : u t ≤ u 0 + c * t := by
   choose! u' hu' hc using h
-  have hanti : AntitoneOn (fun r => u r - c * r) (Set.Icc 0 t) := by
-    have hd (r : ℝ) (hr : 0 ≤ r) : HasDerivAt (fun r => u r - c * r) (u' r - c * 1) r :=
-      (hu' r hr).sub ((hasDerivAt_id r).const_mul c)
-    refine antitoneOn_of_deriv_nonpos (convex_Icc 0 t)
-      (fun r hr => (hd r hr.1).continuousAt.continuousWithinAt)
-      (fun r hr => (hd r (interior_subset hr).1).differentiableAt.differentiableWithinAt)
-      fun r hr => ?_
-    rw [(hd r (interior_subset hr).1).deriv]
-    linarith [hc r (interior_subset hr).1]
-  have := hanti (Set.left_mem_Icc.2 ht) (Set.right_mem_Icc.2 ht) ht
-  simp only [mul_zero, sub_zero] at this
+  have hI {r : ℝ} (hr : r ∈ interior (Set.Icc 0 t)) : 0 ≤ r := (interior_subset hr).1
+  have := (convex_Icc 0 t).image_sub_le_mul_sub_of_deriv_le
+    (fun r hr => (hu' r hr.1).continuousAt.continuousWithinAt)
+    (fun r hr => (hu' r (hI hr)).differentiableAt.differentiableWithinAt)
+    (fun r hr => (hu' r (hI hr)).deriv.trans_le (hc r (hI hr))) 0 (Set.left_mem_Icc.2 ht) t
+    (Set.right_mem_Icc.2 ht) ht
   linarith
 
 -- A walker from anywhere rarely meets a stationary walker.
@@ -1532,23 +1548,10 @@ private theorem one_le_doubles {s : I → Fin n} {i j k l : I} (hij : i ≠ j) (
   have h0 (i j k l : I) : (0 : ℝ) ≤ if l ≠ i ∧ l ≠ j then
       (if s i = s j then (if s k = s l then 1 else 0) else 0) else 0 := by
     split_ifs <;> norm_num
-  have e1 := single_le_sum (f := fun l => if l ≠ i ∧ l ≠ j then
-      (if s i = s j then (if s k = s l then (1 : ℝ) else 0) else 0) else 0)
-      (fun l _ => h0 i j k l) (mem_erase.2 ⟨Ne.symm hkl, mem_univ l⟩)
-  have e2 := single_le_sum (f := fun k => ∑ l ∈ univ.erase k, if l ≠ i ∧ l ≠ j then
-      (if s i = s j then (if s k = s l then (1 : ℝ) else 0) else 0) else 0)
-      (fun k _ => sum_nonneg fun l _ => h0 i j k l) (mem_univ k)
-  have e3 := single_le_sum (f := fun j => ∑ k, ∑ l ∈ univ.erase k, if l ≠ i ∧ l ≠ j then
-      (if s i = s j then (if s k = s l then (1 : ℝ) else 0) else 0) else 0)
-      (fun j _ => sum_nonneg fun k _ => sum_nonneg fun l _ => h0 i j k l)
-      (mem_erase.2 ⟨Ne.symm hij, mem_univ j⟩)
-  have e4 := single_le_sum (f := fun i => ∑ j ∈ univ.erase i, ∑ k, ∑ l ∈ univ.erase k,
-      if l ≠ i ∧ l ≠ j then
-      (if s i = s j then (if s k = s l then (1 : ℝ) else 0) else 0) else 0)
-      (fun i _ => sum_nonneg fun j _ => sum_nonneg fun k _ => sum_nonneg fun l _ => h0 i j k l)
-      (mem_univ i)
-  refine le_trans (le_of_eq ?_) (e1.trans (e2.trans (e3.trans e4)))
-  simp [hi, hj, h1, h2]
+  have e1 := le_sum_pairs (f := fun i j => ∑ k, ∑ l ∈ univ.erase k,
+    if l ≠ i ∧ l ≠ j then (if s i = s j then (if s k = s l then 1 else 0) else 0) else 0)
+    (fun i j => sum_nonneg fun k _ => sum_nonneg fun l _ => h0 i j k l) hij
+  exact le_trans (by simp [hi, hj, h1, h2]) ((le_sum_pairs (h0 i j) hkl).trans e1)
 
 private theorem abs_sum_row_le (hP : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x y = 1) (x : Fin n)
     {v : Fin n → ℝ} {c : ℝ} (hv : ∀ y, |v y| ≤ c) : |∑ y, P x y * v y| ≤ c := by
@@ -1565,6 +1568,20 @@ private theorem sum_le_card_mul {ι : Type*} [Fintype ι] (S : Finset ι) (f : �
     _ ≤ _ := by
       rw [nsmul_eq_mul]
       exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_le_univ S) hc
+
+-- If each term is at most `c ≥ 0`, a sum over the ordered pairs of distinct walkers is at most `c`
+-- times the square of the number of walkers.
+private theorem sum_pairs_le {f : I → I → ℝ} {c : ℝ} (hc : 0 ≤ c) (h : ∀ i j, i ≠ j → f i j ≤ c) :
+    ∑ i, ∑ j ∈ univ.erase i, f i j ≤ Fintype.card I * (Fintype.card I * c) :=
+  sum_le_card_mul univ _ (by positivity) fun i _ =>
+    sum_le_card_mul _ _ hc fun j hj => h i j (ne_of_mem_erase hj).symm
+
+-- If each term is at most `c ≥ 0` in absolute value, so is the sum up to the same factor.
+private theorem abs_sum_pairs_le {f : I → I → ℝ} {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ i j, i ≠ j → |f i j| ≤ c) :
+    |∑ i, ∑ j ∈ univ.erase i, f i j| ≤ Fintype.card I * (Fintype.card I * c) :=
+  (abs_sum_le_sum_abs _ _).trans <| (sum_le_sum fun _ _ => abs_sum_le_sum_abs _ _).trans
+    (sum_pairs_le hc h)
 
 omit [Fintype I] in
 private theorem abs_pairTerm_le (hP : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑ y, P x y = 1)
@@ -1627,27 +1644,8 @@ private theorem abs_coalGen_sub_le (hP : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑
     by_cases hu : ∀ a b, a ≠ b → s a = s b → (a = i ∧ b = j) ∨ (a = j ∧ b = i)
     · have h1 : ∑ a, ∑ b ∈ univ.erase a, (if s a = s b then pairTerm P g a b s else 0) =
           pairTerm P g i j s + pairTerm P g j i s := by
-        rw [Fintype.sum_eq_add i j hij]
-        · congr 1
-          · rw [sum_eq_single_of_mem j (mem_erase.2 ⟨Ne.symm hij, mem_univ j⟩)]
-            · simp [hsij]
-            · intro b hb hbj
-              refine ite_eq_right fun h => ?_
-              rcases hu i b (ne_of_mem_erase hb).symm h with h | h
-              · exact hbj h.2
-              · exact hij h.1
-          · rw [sum_eq_single_of_mem i (mem_erase.2 ⟨hij, mem_univ i⟩)]
-            · simp [hsij]
-            · intro b hb hbj
-              refine ite_eq_right fun h => ?_
-              rcases hu j b (ne_of_mem_erase hb).symm h with h | h
-              · exact hij h.1.symm
-              · exact hbj h.2
-        · rintro a ⟨hai, haj⟩
-          refine sum_eq_zero fun b hb => ite_eq_right fun h => ?_
-          rcases hu a b (ne_of_mem_erase hb).symm h with h | h
-          · exact hai h.1
-          · exact haj h.1
+        rw [sum_pairs_eq hij fun a b hab h => ite_eq_right fun hs => h (hu a b hab hs)]
+        simp [hsij]
       rw [h1, coalGen_sub_indepGen_of_pair hij hsij hu, ← pairTerm_comm hij hsij]
       have : pairTerm P g i j s - 1 / 2 * (pairTerm P g i j s + pairTerm P g i j s) = 0 := by ring
       rw [this, abs_zero]
@@ -1659,28 +1657,14 @@ private theorem abs_coalGen_sub_le (hP : ∀ x y, 0 ≤ P x y) (hP1 : ∀ x, ∑
         · exact one_le_doubles hij hab hb.1 hb.2 hsij hsab
         · by_cases ha : a ≠ i ∧ a ≠ j
           · exact one_le_doubles hij (Ne.symm hab) ha.1 ha.2 hsij hsab.symm
-          · exfalso
-            by_cases h1 : a = i
-            · by_cases h2 : b = j
-              · exact hn1 h1 h2
-              · by_cases h3 : b = i
-                · exact hab (h1.trans h3.symm)
-                · exact hb ⟨h3, h2⟩
-            · by_cases h2 : a = j
-              · by_cases h3 : b = i
-                · exact hn2 h2 h3
-                · by_cases h4 : b = j
-                  · exact hab (h2.trans h4.symm)
-                  · exact hb ⟨h3, h4⟩
-              · exact ha ⟨h1, h2⟩
+          · grind
       have hm : (1 : ℝ) ≤ Fintype.card I := by
         exact_mod_cast Fintype.card_pos_iff.2 ⟨i⟩
       have e1 := abs_coalGen_le hP hP1 hg0 hgB s
       have e2 := abs_indepGen_le hP hP1 hg0 hgB s
       have e3 : |∑ a, ∑ b ∈ univ.erase a, (if s a = s b then pairTerm P g a b s else 0)| ≤
           Fintype.card I * (Fintype.card I * (2 * B)) := by
-        refine (abs_sum_le_sum_abs _ _).trans (sum_le_card_mul univ _ (by positivity) fun a _ => ?_)
-        refine (abs_sum_le_sum_abs _ _).trans (sum_le_card_mul _ _ (by positivity) fun b _ => ?_)
+        refine abs_sum_pairs_le (by positivity) fun a b _ => ?_
         split
         · exact abs_pairTerm_le hP hP1 hg0 hgB a b s
         · simpa using hB
@@ -1699,6 +1683,15 @@ private theorem IsStationaryPair.statMean_coincide (h : IsStationaryPair P p) {i
     (statMean p fun s => if s i = s j then (1 : ℝ) else 0) = ∑ x, p x ^ 2 := by
   rw [statMean_pair h.sum_prob hij fun _ => 1]
   simp only [mul_one, statMean_const h]
+
+-- For a stationary pair, a bound on the mean number of ordered pairs of coinciding walkers.
+private theorem IsStationaryPair.statMean_coincidences_le (h : IsStationaryPair P p) :
+    (statMean p fun s : I → Fin n =>
+      ∑ i, ∑ j ∈ univ.erase i, if s i = s j then (1 : ℝ) else 0) ≤
+      Fintype.card I * (Fintype.card I * ∑ x, p x ^ 2) := by
+  simp only [statMean_sum]
+  exact sum_pairs_le (sum_nonneg fun _ _ => sq_nonneg _) fun i j hij =>
+    (h.statMean_coincide hij).le
 
 -- The mean number of double coincidences.
 private theorem IsStationaryPair.statMean_doubles_le (h : IsStationaryPair P p) {M : ℝ}
@@ -1723,17 +1716,9 @@ private theorem IsStationaryPair.statMean_doubles_le (h : IsStationaryPair P p) 
     · simp only [hl, ite_false]
       rw [statMean_const h]; exact hc
   unfold doubles
-  set m : ℝ := (Fintype.card I : ℝ)
-  have e : m ^ 4 * (M * ∑ x, p x ^ 2) = m * (m * (m * (m * (M * ∑ x, p x ^ 2)))) := by ring
-  rw [statMean_sum, e]
-  refine sum_le_card_mul univ _ (by positivity) fun i _ => ?_
-  rw [statMean_sum]
-  refine sum_le_card_mul _ _ (by positivity) fun j hj => ?_
-  rw [statMean_sum]
-  refine sum_le_card_mul univ _ (by positivity) fun k _ => ?_
-  rw [statMean_sum]
-  exact sum_le_card_mul _ _ (by positivity) fun l hl =>
-    key i j k l (ne_of_mem_erase hj).symm (ne_of_mem_erase hl).symm
+  simp only [statMean_sum]
+  refine (sum_pairs_le (by positivity) fun i j hij => sum_pairs_le hc fun k l hkl =>
+    key i j k l hij hkl).trans_eq (by ring)
 
 end Lineages
 
@@ -1793,16 +1778,8 @@ private theorem someMeet_le_others (hP : ∀ x y, 0 ≤ P x y) {t : ℝ} (ht : 0
   have h2 : ∑ k, ∑ l ∈ univ.erase k,
       (if (k = i ∧ l = j) ∨ (k = j ∧ l = i) then meet P t (s i) (s j) else 0) =
       2 * meet P t (s i) (s j) := by
-    rw [Fintype.sum_eq_add i j hij, two_mul]
-    · congr 1
-      · rw [sum_eq_single_of_mem j (mem_erase.2 ⟨Ne.symm hij, mem_univ j⟩)]
-        · simp
-        · intro b _ hb; simp [hb, hij]
-      · rw [sum_eq_single_of_mem i (mem_erase.2 ⟨hij, mem_univ i⟩)]
-        · simp
-        · intro b _ hb; simp [hb, Ne.symm hij]
-    · rintro a ⟨hai, haj⟩
-      exact sum_eq_zero fun b _ => by simp [hai, haj]
+    rw [sum_pairs_eq hij fun a b _ h => ite_eq_right h]
+    simp [two_mul]
   calc _ = ∑ k, ∑ l ∈ univ.erase k,
         ((if (k = i ∧ l = j) ∨ (k = j ∧ l = i) then 0 else meet P t (s k) (s l)) +
         if (k = i ∧ l = j) ∨ (k = j ∧ l = i) then meet P t (s i) (s j) else 0) :=
@@ -1829,17 +1806,8 @@ private theorem someMeet_restrict_le (hP : ∀ x y, 0 ≤ P x y) {t : ℝ} (ht :
   · next hn =>
     simp only [Function.Injective, not_forall] at hn
     obtain ⟨⟨k, hk⟩, ⟨l, hl⟩, hkl, hne⟩ := hn
-    have hne' : k ≠ l := fun h => hne (Subtype.ext h)
-    have e1 := single_le_sum (f := fun l => if (k = i ∧ l = j) ∨ (k = j ∧ l = i) then 0 else
-      if φ (s k) = φ (s l) then (1 : ℝ) else 0) (fun l _ => h0 k l)
-      (mem_erase.2 ⟨Ne.symm hne', mem_univ l⟩)
-    have e2 := single_le_sum (f := fun k => ∑ l ∈ univ.erase k,
-      if (k = i ∧ l = j) ∨ (k = j ∧ l = i) then 0 else
-      if φ (s k) = φ (s l) then (1 : ℝ) else 0) (fun k _ => sum_nonneg fun l _ => h0 k l)
-      (mem_univ k)
-    refine le_trans (le_of_eq ?_) (e1.trans e2)
-    have : φ (s k) = φ (s l) := hkl
-    simp [hk, hl, this]
+    exact le_trans (by simp [hk, hl, show φ (s k) = φ (s l) from hkl])
+      (le_sum_pairs h0 fun h => hne (Subtype.ext h))
 
 -- Pairs not contained in `{i, j}` rarely meet when the other walkers are stationary.
 private theorem IsStationaryPair.statMean_others_le (h : IsStationaryPair P p) {M : ℝ}
@@ -1863,11 +1831,8 @@ private theorem IsStationaryPair.statMean_others_le (h : IsStationaryPair P p) {
   simp only [others]
   have e : (Fintype.card I : ℝ) ^ 2 * (M * (1 + 2 * t)) =
       Fintype.card I * (Fintype.card I * (M * (1 + 2 * t))) := by ring
-  rw [statMean_sum, e]
-  refine sum_le_card_mul univ _ (by positivity) fun k _ => ?_
-  rw [statMean_sum]
-  refine sum_le_card_mul _ _ hc fun l hl => ?_
-  have hkl : k ≠ l := (ne_of_mem_erase hl).symm
+  simp only [statMean_sum, e]
+  refine sum_pairs_le hc fun k l hkl => ?_
   by_cases hex : (k = i ∧ l = j) ∨ (k = j ∧ l = i)
   · simp only [hex, ite_true]
     rw [statMean_const h]; exact hc
@@ -1875,21 +1840,7 @@ private theorem IsStationaryPair.statMean_others_le (h : IsStationaryPair P p) {
     by_cases h1 : l ≠ i ∧ l ≠ j
     · have h2 := key l (fun s => upd2 s i j a b k) fun s y => hfix k l h1.1 h1.2 hkl s y
       simpa only [upd2_of_ne h1.1 h1.2] using h2
-    · have h3 : k ≠ i ∧ k ≠ j := by
-        by_contra h4
-        by_cases a1 : l = i
-        · by_cases a2 : k = i
-          · exact hkl (a2.trans a1.symm)
-          · by_cases a3 : k = j
-            · exact hex (Or.inr ⟨a3, a1⟩)
-            · exact h4 ⟨a2, a3⟩
-        · by_cases a2 : l = j
-          · by_cases a3 : k = j
-            · exact hkl (a3.trans a2.symm)
-            · by_cases a4 : k = i
-              · exact hex (Or.inl ⟨a4, a2⟩)
-              · exact h4 ⟨a4, a3⟩
-          · exact h1 ⟨a1, a2⟩
+    · have h3 : k ≠ i ∧ k ≠ j := by grind
       have h2 := key k (fun s => upd2 s i j a b l) fun s y => hfix l k h3.1 h3.2 hkl.symm s y
       simp only [upd2_of_ne h3.1 h3.2]
       simpa only [meet_comm] using h2
@@ -2097,18 +2048,7 @@ private theorem MixesBy.abs_statMean_pairTerm_sub_le {T ε B M : ℝ} (hm : Mixe
     calc _ ≤ statMean p fun s : I → Fin n =>
           B * (O s y y + O s x x + O s y x + O s x y) +
           (4 * B * (meet P (T + T) x y - meet P T x y) + 4 * c) := by
-          rw [abs_le]
-          constructor
-          · have e1 := statMean_mono h (I := I) fun s => (abs_le.1 (hbr s x y)).1
-            have e2 := statMean_const_mul (p := p) (-1) fun s : I → Fin n =>
-              B * (O s y y + O s x x + O s y x + O s x y) +
-                (4 * B * (meet P (T + T) x y - meet P T x y) + 4 * c)
-            simp only [neg_mul, one_mul, ← add_assoc] at e2 ⊢
-            rw [← e2]
-            exact e1
-          · exact statMean_mono h fun s => by
-              have := (abs_le.1 (hbr s x y)).2
-              linarith
+          exact abs_statMean_le h fun s => (hbr s x y).trans_eq (by ring)
       _ ≤ _ := by
           have ho (a b : Fin n) : (statMean p fun s : I → Fin n => O s a b) ≤ D :=
             h.statMean_others_le hM hM0 (add_nonneg hT hT) hij a b
@@ -2202,13 +2142,8 @@ private theorem MixesBy.abs_deriv_lin_sub_le {T ε B M : ℝ} (hm : MixesBy P p 
       exact sum_congr rfl fun s _ => by ring
     rw [e]
     calc _ ≤ statMean p fun s : Fin m → Fin n => 3 * (m : ℝ) ^ 2 * B * doubles s := by
-          have e1 (s : Fin m → Fin n) := abs_le.1 (abs_coalGen_sub_le h.nonneg h.sum_row hg0 hgB s)
-          simp only [Fintype.card_fin] at e1
-          rw [abs_le]
-          constructor
-          · rw [← neg_one_mul, ← statMean_const_mul]
-            exact statMean_mono h fun s => by rw [neg_one_mul]; exact (e1 s).1
-          · exact statMean_mono h fun s => (e1 s).2
+          simpa only [Fintype.card_fin] using
+            abs_statMean_le h (abs_coalGen_sub_le h.nonneg h.sum_row hg0 hgB)
       _ ≤ _ := by
           rw [statMean_const_mul]
           have := h.statMean_doubles_le (I := Fin m) hM hM0
@@ -2224,17 +2159,8 @@ private theorem MixesBy.abs_deriv_lin_sub_le {T ε B M : ℝ} (hm : MixesBy P p 
       rw [e4, Nat.cast_pred hmpos]; ring
     rw [e, ← mul_sub, ← sum_sub_distrib, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-    have e2 := sum_le_card_mul (univ : Finset (Fin m))
-      (fun i => |∑ j ∈ univ.erase i, statMean p (pt i j) - ∑ j ∈ univ.erase i, rate P p T * L|)
-      (c := m * E) (by positivity) fun i _ => by
-        rw [← sum_sub_distrib]
-        have e3 := sum_le_card_mul (univ.erase i)
-          (fun j => |statMean p (pt i j) - rate P p T * L|) hE fun j hj =>
-            h1 i j (ne_of_mem_erase hj).symm
-        rw [Fintype.card_fin] at e3
-        exact (abs_sum_le_sum_abs _ _).trans e3
-    rw [Fintype.card_fin] at e2
-    exact (abs_sum_le_sum_abs _ _).trans e2
+    simp only [← sum_sub_distrib]
+    simpa only [Fintype.card_fin] using abs_sum_pairs_le hE h1
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hmpos
   have p2 : (m : ℝ) ^ 2 ≤ m ^ 6 := pow_le_pow_right₀ hm1 (by norm_num)
   have p3 : (m : ℝ) ^ 3 ≤ m ^ 6 := pow_le_pow_right₀ hm1 (by norm_num)
@@ -2329,7 +2255,6 @@ private theorem IsRapid.abs_statMean_coalGen_le (h : IsRapid P p a T ε M) (hψ0
     |statMean p (coalGen P fun s : Fin m → Fin n => obs P ψ t s)| ≤
       4 * m ^ 6 * B * ∑ x, p x ^ 2 := by
   have hB : 0 ≤ B := (hψ0 0).trans (hψB 0)
-  have hS := h.sum_sq_nonneg
   rcases Nat.eq_zero_or_pos m with rfl | hmpos
   · have e : (coalGen P fun s : Fin 0 → Fin n => obs P ψ t s) = fun _ => 0 := by
       funext s
@@ -2359,17 +2284,7 @@ private theorem IsRapid.abs_statMean_coalGen_le (h : IsRapid P p a T ε M) (hψ0
     simp only [statMean, mul_sub, sum_sub_distrib] at this ⊢
     rw [this, sub_zero]
   have hco : statMean p co ≤ m * (m * ∑ x, p x ^ 2) := by
-    simp only [co]
-    rw [statMean_sum]
-    have := sum_le_card_mul (univ : Finset (Fin m)) (fun i => statMean p fun s : Fin m → Fin n =>
-      ∑ j ∈ univ.erase i, if s i = s j then (1 : ℝ) else 0) (c := m * ∑ x, p x ^ 2)
-      (by positivity) fun i _ => by
-        rw [statMean_sum]
-        have := sum_le_card_mul (univ.erase i) (fun j => statMean p fun s : Fin m → Fin n =>
-          if s i = s j then (1 : ℝ) else 0) hS fun j hj =>
-            (h.stat.statMean_coincide (ne_of_mem_erase hj).symm).le
-        rwa [Fintype.card_fin] at this
-    rwa [Fintype.card_fin] at this
+    simpa only [Fintype.card_fin] using h.stat.statMean_coincidences_le (I := Fin m)
   have hdb := h.stat.statMean_doubles_le (I := Fin m) h.le_mass h.mass_nonneg
   rw [Fintype.card_fin] at hdb
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hmpos
@@ -2387,12 +2302,8 @@ private theorem IsRapid.abs_statMean_coalGen_le (h : IsRapid P p a T ε M) (hψ0
           have := mul_le_mul_of_nonneg_left h.mass_le_one (by positivity : 0 ≤ 3 * (m : ℝ) ^ 6)
           linarith
       _ = _ := by ring
-  rw [e0, abs_le]
-  constructor
-  · refine le_trans (neg_le_neg hu) ?_
-    rw [← neg_one_mul, ← statMean_const_mul]
-    exact statMean_mono h.stat fun s => by rw [neg_one_mul]; exact (abs_le.1 (hpt s)).1
-  · exact (statMean_mono h.stat fun s => (abs_le.1 (hpt s)).2).trans hu
+  rw [e0]
+  exact (abs_statMean_le h.stat hpt).trans hu
 
 -- The number of lineages moves little during a mixing time.
 private theorem IsRapid.abs_lin_shift_le (h : IsRapid P p a T ε M) (hψ0 : ∀ k, 0 ≤ ψ k)
@@ -2487,73 +2398,45 @@ private theorem IsRapid.hasDerivAt_lin_scaled (h : IsRapid P p a T ε M) (hψ0 :
         mul_le_mul_of_nonneg_left h5 ha.le
     _ = _ := by ring
 
+-- A function with `u' ≤ c * (K - u)` from time `s₀` on which is at most `K` at time `s₀` stays at
+-- most `K`.
+private theorem le_of_linear {u : ℝ → ℝ} {c K s₀ s : ℝ}
+    (hu : ∀ r, s₀ ≤ r → ∃ q, HasDerivAt u q r ∧ q ≤ c * (K - u r)) (h0 : u s₀ ≤ K)
+    (hs : s₀ ≤ s) : u s ≤ K := by
+  choose! q hq hq' using hu
+  have hd (r : ℝ) (hr : s₀ ≤ r) : HasDerivAt (fun r => Real.exp (c * r) * (u r - K))
+      (Real.exp (c * r) * (c * 1) * (u r - K) + Real.exp (c * r) * q r) r :=
+    (((hasDerivAt_id r).const_mul c).exp).mul ((hq r hr).sub_const K)
+  have hI {r : ℝ} (hr : r ∈ interior (Set.Icc s₀ s)) : s₀ ≤ r := (interior_subset hr).1
+  have h := antitoneOn_of_deriv_nonpos (convex_Icc s₀ s)
+    (fun r hr => (hd r hr.1).continuousAt.continuousWithinAt)
+    (fun r hr => (hd r (hI hr)).differentiableAt.differentiableWithinAt)
+    (fun r hr => by
+      rw [(hd r (hI hr)).deriv]
+      nlinarith [mul_le_mul_of_nonneg_left (hq' r (hI hr)) (Real.exp_pos (c * r)).le])
+    (Set.left_mem_Icc.2 hs) (Set.right_mem_Icc.2 hs) hs
+  exact sub_nonpos.1 (nonpos_of_mul_nonpos_right
+    (h.trans (mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (sub_nonpos.2 h0)))
+    (Real.exp_pos _))
+
 -- Linear equations with nearby coefficients and data have nearby solutions.
 private theorem abs_sub_le_of_linear {v V w W : ℝ → ℝ} {c δ θ s₀ : ℝ} (hc : 0 < c)
     (hv : ∀ s, s₀ ≤ s → ∃ q, HasDerivAt v q s ∧ |q - c * (w s - v s)| ≤ c * δ)
     (hV : ∀ s, s₀ ≤ s → HasDerivAt V (c * (W s - V s)) s)
     (hw : ∀ s, s₀ ≤ s → |w s - W s| ≤ δ) (h0 : |v s₀ - V s₀| ≤ θ) {s : ℝ} (hs : s₀ ≤ s) :
     |v s - V s| ≤ θ + 2 * δ := by
-  choose! q hq hq2 using hv
   have hδ : 0 ≤ δ := (abs_nonneg _).trans (hw s₀ le_rfl)
-  let f (r : ℝ) : ℝ := Real.exp (c * r) * (v r - V r)
-  let g (r : ℝ) : ℝ := 2 * δ * Real.exp (c * r)
-  have hf (r : ℝ) (hr : s₀ ≤ r) : HasDerivAt f
-      (Real.exp (c * r) * (c * 1) * (v r - V r) + Real.exp (c * r) *
-        (q r - c * (W r - V r))) r :=
-    (((hasDerivAt_id r).const_mul c).exp).mul ((hq r hr).sub (hV r hr))
-  have hg (r : ℝ) : HasDerivAt g (2 * δ * (Real.exp (c * r) * (c * 1))) r :=
-    (((hasDerivAt_id r).const_mul c).exp).const_mul (2 * δ)
-  have hbound (r : ℝ) (hr : s₀ ≤ r) : |Real.exp (c * r) * (c * 1) * (v r - V r) +
-      Real.exp (c * r) * (q r - c * (W r - V r))| ≤ 2 * δ * (Real.exp (c * r) * (c * 1)) := by
-    have e : Real.exp (c * r) * (c * 1) * (v r - V r) + Real.exp (c * r) *
-        (q r - c * (W r - V r)) = Real.exp (c * r) *
-          ((q r - c * (w r - v r)) + c * (w r - W r)) := by ring
-    rw [e, abs_mul, Real.abs_exp]
-    have h1 := hq2 r hr
-    have h2 : |c * (w r - W r)| ≤ c * δ := by
-      rw [abs_mul, abs_of_pos hc]; exact mul_le_mul_of_nonneg_left (hw r hr) hc.le
-    calc _ ≤ Real.exp (c * r) * (c * δ + c * δ) := mul_le_mul_of_nonneg_left
-          ((abs_add_le _ _).trans (add_le_add h1 h2)) (Real.exp_pos _).le
-      _ = _ := by ring
-  have key : |f s - f s₀| ≤ g s - g s₀ := by
-    have h1 : MonotoneOn (g - f) (Set.Icc s₀ s) := by
-      refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
-        (fun r hr => ((hg r).sub (hf r hr.1)).continuousAt.continuousWithinAt)
-        (fun r hr => ((hg r).sub
-          (hf r (interior_subset hr).1)).differentiableAt.differentiableWithinAt) fun r hr => ?_
-      rw [((hg r).sub (hf r (interior_subset hr).1)).deriv]
-      linarith [(abs_le.1 (hbound r (interior_subset hr).1)).2]
-    have h2 : MonotoneOn (g + f) (Set.Icc s₀ s) := by
-      refine monotoneOn_of_deriv_nonneg (convex_Icc _ _)
-        (fun r hr => ((hg r).add (hf r hr.1)).continuousAt.continuousWithinAt)
-        (fun r hr => ((hg r).add
-          (hf r (interior_subset hr).1)).differentiableAt.differentiableWithinAt) fun r hr => ?_
-      rw [((hg r).add (hf r (interior_subset hr).1)).deriv]
-      linarith [(abs_le.1 (hbound r (interior_subset hr).1)).1]
-    have h3 := h1 (Set.left_mem_Icc.2 hs) (Set.right_mem_Icc.2 hs) hs
-    have h4 := h2 (Set.left_mem_Icc.2 hs) (Set.right_mem_Icc.2 hs) hs
-    simp only [Pi.sub_apply, Pi.add_apply] at h3 h4
-    rw [abs_le]; constructor <;> linarith
-  have hfs : |f s| ≤ Real.exp (c * s) * (θ + 2 * δ) := by
-    have h1 : |f s₀| ≤ Real.exp (c * s₀) * θ := by
-      simp only [f]
-      rw [abs_mul, Real.abs_exp]
-      exact mul_le_mul_of_nonneg_left h0 (Real.exp_pos _).le
-    have hmono : Real.exp (c * s₀) ≤ Real.exp (c * s) :=
-      Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hs hc.le)
-    have hθ : 0 ≤ θ := (abs_nonneg _).trans h0
-    calc |f s| ≤ |f s₀| + |f s - f s₀| := by
-          refine le_trans (le_of_eq ?_) (abs_add_le _ _); congr 1; ring
-      _ ≤ Real.exp (c * s₀) * θ + (g s - g s₀) := add_le_add h1 key
-      _ ≤ Real.exp (c * s) * θ + g s := by
-          have : 0 ≤ g s₀ := by simp only [g]; positivity
-          have := mul_le_mul_of_nonneg_right hmono hθ
-          linarith
-      _ = _ := by simp only [g]; ring
-  have h5 : |f s| = Real.exp (c * s) * |v s - V s| := by
-    simp only [f]; rw [abs_mul, Real.abs_exp]
-  rw [h5] at hfs
-  exact le_of_mul_le_mul_left hfs (Real.exp_pos _)
+  have hθ : 0 ≤ c * θ := mul_nonneg hc.le ((abs_nonneg _).trans h0)
+  have h0' := abs_le.1 h0
+  refine abs_sub_le_iff.2
+    ⟨le_of_linear (c := c) (u := fun r => v r - V r) (fun r hr => ?_) (by linarith) hs,
+      le_of_linear (c := c) (u := fun r => V r - v r) (fun r hr => ?_) (by linarith) hs⟩
+  all_goals
+    obtain ⟨q, hq, hq'⟩ := hv r hr
+    have h1 := abs_le.1 hq'
+    have h2 := abs_le.1 (hw r hr)
+  · exact ⟨_, hq.sub (hV r hr), by nlinarith⟩
+  · exact ⟨_, (hV r hr).sub hq, by nlinarith⟩
 
 end ScaledEquation
 
@@ -2636,7 +2519,6 @@ private theorem IsRapid.abs_lin_sub_le (h : IsRapid P p a T ε M) (hψ0 : ∀ k,
     (hψB : ∀ k, ψ k ≤ B) {t : ℝ} (ht : 0 ≤ t) (m : ℕ) :
     |lin P p ψ m t - ψ m| ≤ 5 * m ^ 6 * B * (M * (1 + t)) := by
   have hB : 0 ≤ B := (hψ0 0).trans (hψB 0)
-  have hS := h.sum_sq_nonneg
   have hSM := h.sum_sq_le
   have h1 := h.abs_lin_shift_le hψ0 hψB le_rfl ht m
   rw [zero_add] at h1
@@ -2657,35 +2539,18 @@ private theorem IsRapid.abs_lin_sub_le (h : IsRapid P p a T ε M) (hψ0 : ∀ k,
         exact mul_nonneg hB (hco0 s)
       · simp only [Function.Injective, not_forall] at hs
         obtain ⟨i, j, hij, hne⟩ := hs
-        have e1 := single_le_sum (f := fun j => if s i = s j then (1 : ℝ) else 0)
-          (fun j _ => by split <;> norm_num) (mem_erase.2 ⟨Ne.symm hne, mem_univ j⟩)
-        have e2 := single_le_sum (f := fun i => ∑ j ∈ univ.erase i,
-          if s i = s j then (1 : ℝ) else 0)
-          (fun i _ => sum_nonneg fun j _ => by split <;> norm_num) (mem_univ i)
-        have e3 : 1 ≤ co s := le_trans (le_of_eq (by simp [hij])) (e1.trans e2)
+        have e3 : 1 ≤ co s := le_trans (by simp [hij])
+          (le_sum_pairs (f := fun i j => if s i = s j then (1 : ℝ) else 0)
+            (fun i j => by split <;> norm_num) hne)
         have e4 : |ψ (blocks s) - ψ m| ≤ B := by
           rw [abs_le]; constructor <;> linarith [hψ0 (blocks s), hψB (blocks s), hψ0 m, hψB m]
         exact e4.trans (le_mul_of_one_le_right hB e3)
     have hcom : statMean p co ≤ m * (m * ∑ x, p x ^ 2) := by
-      simp only [co]
-      rw [statMean_sum]
-      have := sum_le_card_mul (univ : Finset (Fin m)) (fun i => statMean p fun s : Fin m → Fin n =>
-        ∑ j ∈ univ.erase i, if s i = s j then (1 : ℝ) else 0) (c := m * ∑ x, p x ^ 2)
-        (by positivity) fun i _ => by
-          rw [statMean_sum]
-          have := sum_le_card_mul (univ.erase i) (fun j => statMean p fun s : Fin m → Fin n =>
-            if s i = s j then (1 : ℝ) else 0) hS fun j hj =>
-              (h.stat.statMean_coincide (ne_of_mem_erase hj).symm).le
-          rwa [Fintype.card_fin] at this
-      rwa [Fintype.card_fin] at this
-    rw [e, abs_le]
-    constructor
-    · refine le_trans (neg_le_neg (mul_le_mul_of_nonneg_left hcom hB)) ?_
-      rw [← statMean_const_mul, ← neg_one_mul, ← statMean_const_mul]
-      exact statMean_mono h.stat fun s => by rw [neg_one_mul]; exact (abs_le.1 (hpt s)).1
-    · refine le_trans ?_ (mul_le_mul_of_nonneg_left hcom hB)
-      rw [← statMean_const_mul]
-      exact statMean_mono h.stat fun s => (abs_le.1 (hpt s)).2
+      simpa only [Fintype.card_fin] using h.stat.statMean_coincidences_le (I := Fin m)
+    rw [e]
+    refine (abs_statMean_le h.stat hpt).trans ?_
+    rw [statMean_const_mul]
+    exact mul_le_mul_of_nonneg_left hcom hB
   have hm : (m : ℝ) * m ≤ m ^ 6 := by
     rcases Nat.eq_zero_or_pos m with rfl | hmpos
     · simp
@@ -2847,23 +2712,35 @@ private theorem measurable_partialTail (j m : ℕ) : Measurable (partialTail j m
   · exact measurable_pi_apply i
   · exact measurable_const
 
+-- A probability law whose distribution function vanishes at negative times is carried by `[0, ∞)`.
+private theorem ae_nonneg_of_cdf {μ : Measure ℝ} [IsProbabilityMeasure μ]
+    (h : ∀ t < 0, cdf μ t = 0) : ∀ᵐ x ∂μ, 0 ≤ x := by
+  have h3 : μ (Set.Iio 0) = 0 := by
+    rw [← iUnion_Iic_eq_Iio_of_lt_of_tendsto (F := atTop) (f := fun k : ℕ => -(1 / ((k : ℝ) + 1)))
+      (fun k => neg_neg_of_pos Nat.one_div_pos_of_nat)
+      (by simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).neg)]
+    refine measure_iUnion_null fun k => (measureReal_eq_zero_iff (measure_ne_top _ _)).1 ?_
+    rw [← cdf_eq_real]
+    exact h _ (neg_neg_of_pos Nat.one_div_pos_of_nat)
+  exact measure_mono_null (fun x hx => not_le.1 hx) h3
+
+-- The exponential law of rate `r > 0` is carried by `[0, ∞)`.
+private theorem ae_nonneg_expMeasure {r : ℝ} (hr : 0 < r) : ∀ᵐ x ∂expMeasure r, 0 ≤ x := by
+  have hp := isProbabilityMeasure_expMeasure hr
+  exact ae_nonneg_of_cdf fun t ht => by rw [cdf_expMeasure_eq hr, ite_eq_right (not_le.2 ht)]
+
+-- The mean `r⁻¹` of the exponential law of rate `r > 0` as a Lebesgue integral.
+private theorem lintegral_exp_id {r : ℝ} (hr : 0 < r) :
+    ∫⁻ x, ENNReal.ofReal x ∂expMeasure r = ENNReal.ofReal r⁻¹ := by
+  rw [← integral_id_expMeasure hr]
+  exact (ofReal_integral_eq_lintegral_ofReal (integrable_id_expMeasure hr)
+    (ae_nonneg_expMeasure hr)).symm
+
 private theorem holdingTimes_nonneg :
-    ∀ᵐ z ∂(holdingTimesLaw : Measure (ℕ → ℝ)), ∀ i, 0 ≤ z i := by
-  rw [ae_all_iff]
-  intro i
-  have h1 : ∀ᵐ x ∂((holdingTimesLaw : Measure (ℕ → ℝ)).map fun z => z i), 0 ≤ x := by
+    ∀ᵐ z ∂(holdingTimesLaw : Measure (ℕ → ℝ)), ∀ i, 0 ≤ z i :=
+  ae_all_iff.2 fun i => ae_of_ae_map (measurable_pi_apply i).aemeasurable (by
     rw [holdingTimesLaw_marginal]
-    have hp := isProbabilityMeasure_expMeasure (level_pos i)
-    have h2 := cdf_expMeasure_eq (level_pos i) 0
-    rw [cdf_eq_real] at h2
-    simp only [le_refl, ite_true, mul_zero, neg_zero, Real.exp_zero, sub_self] at h2
-    have h3 : expMeasure (level i) (Set.Iio 0) = 0 := by
-      refine measure_mono_null Set.Iio_subset_Iic_self ?_
-      exact (measureReal_eq_zero_iff (measure_ne_top _ _)).1 h2
-    rw [ae_iff]
-    refine measure_mono_null (fun x hx => ?_) h3
-    simpa using hx
-  exact ae_of_ae_map (measurable_pi_apply i).aemeasurable h1
+    exact ae_nonneg_expMeasure (level_pos i))
 
 private theorem partialTail_nonneg {z : ℕ → ℝ} (hz : ∀ i, 0 ≤ z i) (j m : ℕ) :
     0 ≤ partialTail j m z :=
@@ -2988,19 +2865,8 @@ private theorem summable_holdingTimes :
     ∀ᵐ z ∂(holdingTimesLaw : Measure (ℕ → ℝ)), Summable z := by
   have hint (i : ℕ) : ∫⁻ z, ENNReal.ofReal (z i) ∂(holdingTimesLaw : Measure (ℕ → ℝ)) =
       ENNReal.ofReal (level i)⁻¹ := by
-    have hp := isProbabilityMeasure_expMeasure (level_pos i)
-    have h1 : ∫⁻ x, ENNReal.ofReal x ∂((holdingTimesLaw : Measure (ℕ → ℝ)).map fun z => z i) =
-        ENNReal.ofReal (level i)⁻¹ := by
-      rw [holdingTimesLaw_marginal, ← integral_id_expMeasure (level_pos i)]
-      refine (ofReal_integral_eq_lintegral_ofReal
-        (integrable_id_expMeasure (level_pos i)) ?_).symm
-      · have := holdingTimes_nonneg
-        rw [ae_all_iff] at this
-        have h2 := (ae_map_iff (measurable_pi_apply i).aemeasurable
-          (measurableSet_le measurable_const measurable_id)).2 (this i)
-        rw [holdingTimesLaw_marginal] at h2
-        exact h2
-    rwa [lintegral_map ENNReal.measurable_ofReal (measurable_pi_apply i)] at h1
+    rw [← lintegral_exp_id (level_pos i), level, ← holdingTimesLaw_marginal,
+      lintegral_map ENNReal.measurable_ofReal (measurable_pi_apply i)]
   have hsum : Summable fun i => (level i)⁻¹ := by
     have h1 : Summable fun i : ℕ => 2 * (1 / ((i : ℝ) + 1) ^ 2) := by
       have := (summable_nat_add_iff 1).2 (Real.summable_one_div_nat_pow.2 (by norm_num : 1 < 2))
@@ -3056,52 +2922,19 @@ private theorem tendsto_death {j : ℕ} (hj : 1 ≤ j) {s : ℝ} (hs : 0 ≤ s) 
     Tendsto (fun m => death (atMost j) m s) atTop (𝓝 (limitCdf j s)) := by
   rw [← tendsto_add_atTop_iff_nat 1]
   simp only [← tailCdf_eq_death hj _ hs]
-  let μ : Measure (ℕ → ℝ) := (holdingTimesLaw : Measure (ℕ → ℝ))
-  let S : Set (ℕ → ℝ) := {z | (∀ i, 0 ≤ z i) ∧ Summable z}
-  have hS : ∀ᵐ z ∂μ, z ∈ S := by
-    filter_upwards [holdingTimes_nonneg, summable_holdingTimes] with z h1 h2 using ⟨h1, h2⟩
-  have hSn : ∀ᵐ z ∂μ, z ∈ toMeasurable μ Sᶜ ↔ False := by
-    have : μ (toMeasurable μ Sᶜ) = 0 := by rw [measure_toMeasurable]; exact hS
-    filter_upwards [measure_eq_zero_iff_ae_notMem.1 this] with z hz using by simp [hz]
-  let G : Set (ℕ → ℝ) := (toMeasurable μ Sᶜ)ᶜ
-  have hG : MeasurableSet G := (measurableSet_toMeasurable _ _).compl
-  have hGS : ∀ z ∈ G, z ∈ S := fun z hz => by
-    by_contra h
-    exact hz (subset_toMeasurable _ _ h)
-  let A (m : ℕ) : Set (ℕ → ℝ) := {z | partialTail j m z ≤ s} ∩ G
-  have hA (m : ℕ) : MeasurableSet (A m) :=
-    (measurableSet_le (measurable_partialTail j m) measurable_const).inter hG
-  have hanti : Antitone A := by
-    refine antitone_nat_of_succ_le fun m z hz => ⟨?_, hz.2⟩
-    have h1 := (hGS z hz.2).1 m
-    have h2 : partialTail j (m + 1) z ≤ s := hz.1
-    rw [partialTail, sum_range_succ] at h2
-    change partialTail j m z ≤ s
-    rw [partialTail]
-    split at h2 <;> linarith
-  have hlim := tendsto_measure_iInter_atTop (μ := μ) (fun m => (hA m).nullMeasurableSet) hanti
-    ⟨0, measure_ne_top _ _⟩
-  have hinter : μ (⋂ m, A m) = μ {z | holdingTail j z ≤ s} := by
-    refine measure_congr ?_
-    filter_upwards [hSn] with z hz
-    have hzG : z ∈ G := by simpa [G] using hz
-    have hzS := hGS z hzG
-    refine ⟨fun h => ?_, fun h => ?_⟩
-    · have h1 : ∀ m, partialTail j m z ≤ s := fun m => (Set.mem_iInter.1 h m).1
-      have hsum : Summable fun i => if j < i + 2 then z i else 0 :=
-        Summable.of_nonneg_of_le (fun i => by split; exacts [hzS.1 i, le_rfl])
-          (fun i => by split; exacts [le_rfl, hzS.1 i]) hzS.2
-      exact le_of_tendsto' hsum.hasSum.tendsto_sum_nat h1
-    · exact Set.mem_iInter.2 fun m =>
-        ⟨(partialTail_le_holdingTail j m hzS.1 hzS.2).trans h, hzG⟩
-  have hA2 (m : ℕ) : μ (A m) = μ {z | partialTail j m z ≤ s} := by
-    refine measure_congr ?_
-    filter_upwards [hSn] with z hz
-    have hzG : z ∈ G := by simpa [G] using hz
-    exact ⟨fun h => h.1, fun h => ⟨h, hzG⟩⟩
-  rw [hinter] at hlim
-  simp only [Function.comp_def, hA2] at hlim
-  exact (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp hlim
+  refine (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp
+    (tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop
+      (measurableSet_le (measurable_holdingTail_right j) measurable_const)
+      (fun m => measurableSet_le (measurable_partialTail j m) measurable_const) ?_)
+  filter_upwards [holdingTimes_nonneg, summable_holdingTimes] with z hz hzs
+  by_cases h : holdingTail j z ≤ s
+  · exact .of_forall fun m =>
+      iff_of_true ((partialTail_le_holdingTail j m hz hzs).trans h) h
+  · have hsum : Summable fun i => if j < i + 2 then z i else 0 :=
+      Summable.of_nonneg_of_le (fun i => by split; exacts [hz i, le_rfl])
+        (fun i => by split; exacts [le_rfl, hz i]) hzs
+    filter_upwards [hsum.hasSum.tendsto_sum_nat.eventually (lt_mem_nhds (not_le.1 h))] with m hm
+    exact iff_of_false (not_le.2 hm) h
 
 end HoldingTimes
 
@@ -3153,12 +2986,8 @@ private theorem IsRapid.noLoss_add_le (h : IsRapid P p a T ε M) {t : ℝ} (ht :
     (A : Finset (Fin n)) :
     noLoss P (T + t) A ≤ apart P p A.card t + A.card * ε := by
   set m := A.card with hm
-  let y : Fin m → Fin n := fun i => (A.equivFin.symm i : Fin n)
-  have hy : univ.image y = A := by
-    ext x; simp only [mem_image, mem_univ, true_and, y]
-    constructor
-    · rintro ⟨i, rfl⟩; exact (A.equivFin.symm i).2
-    · intro hx; exact ⟨A.equivFin ⟨x, hx⟩, by simp⟩
+  let y : Fin m → Fin n := A.orderEmbOfFin rfl
+  have hy : univ.image y = A := A.image_orderEmbOfFin_univ rfl
   classical
   let f (z : Fin m → Fin n) : ℝ := avg P t fun φ => if m ≤ blocks (φ ∘ z) then 1 else 0
   have hf0 (z) : 0 ≤ f z := avg_nonneg h.stat.nonneg ht fun φ => by split <;> norm_num
@@ -3626,14 +3455,9 @@ private theorem IsRapid.abs_few_sub_lin_le (h : IsRapid P p a T ε M) (j : ℕ) 
     (A : Finset (Fin n)) :
     |few P j (T + t) A - lin P p (atMost j) A.card t| ≤ pairs P T A + A.card * ε := by
   set m := A.card with hm
-  let y : Fin m → Fin n := fun i => (A.equivFin.symm i : Fin n)
-  have hy : univ.image y = A := by
-    ext x; simp only [mem_image, mem_univ, true_and, y]
-    constructor
-    · rintro ⟨i, rfl⟩; exact (A.equivFin.symm i).2
-    · intro hx; exact ⟨A.equivFin ⟨x, hx⟩, by simp⟩
-  have hinj : Function.Injective y := fun i j hij =>
-    A.equivFin.symm.injective (Subtype.ext hij)
+  let y : Fin m → Fin n := A.orderEmbOfFin rfl
+  have hy : univ.image y = A := A.image_orderEmbOfFin_univ rfl
+  have hinj : Function.Injective y := (A.orderEmbOfFin rfl).injective
   have h1 := h.mixes.abs_avg_sub_statMean_le h.stat h.time_nonneg y
     (f := fun z => atMost j (blocks z)) (B := 1) (fun _ => atMost_nonneg _ _)
     (fun _ => atMost_le_one _ _) ht
@@ -3652,6 +3476,17 @@ private theorem IsRapid.abs_few_sub_lin_le (h : IsRapid P p a T ε M) (j : ℕ) 
   have e3 : A.erase (y i) = (univ.erase i).image y := by
     rw [image_erase hinj, hy]
   rw [e3, sum_image fun i _ j _ hij => hinj hij]
+
+-- For `P` with nonnegative entries, the probability that two walkers have not met by time `T` but
+-- have met by time `T + T`.
+private theorem avg_meet_of_ne (hP : ∀ x y, 0 ≤ P x y) (x y : Fin n) :
+    (avg P T fun φ => if φ x = φ y then 0 else meet P T (φ x) (φ y)) =
+      meet P (T + T) x y - meet P T x y := by
+  rw [← avg_meet T T x y, meet, ← avg_sub]
+  congr 1; funext φ
+  by_cases hφ : φ x = φ y
+  · simp [hφ, meet, avg_const hP]
+  · simp [hφ]
 
 -- Walkers which have not met by time `T` rarely meet during the next `T`.
 private theorem IsRapid.meet_sub_meet_le (h : IsRapid P p a T ε M) (x y : Fin n) :
@@ -3684,16 +3519,7 @@ private theorem IsRapid.meet_sub_meet_le (h : IsRapid P p a T ε M) (x y : Fin n
     refine e.trans ((h.stat.sum_mul_mul_meet_le hT).trans ?_)
     exact mul_le_mul_of_nonneg_right h.sum_sq_le (by linarith)
   have h4 : (avg P T fun φ => f (φ ∘ ![x, y])) = meet P (T + T) x y - meet P T x y := by
-    have e0 : meet P T x y = avg P T fun φ => if φ x = φ y then 1 else 0 := rfl
-    rw [← avg_meet T T x y, e0, ← avg_sub]
-    congr 1; funext φ
-    have e : f (φ ∘ ![x, y]) = if φ x = φ y then 0 else meet P T (φ x) (φ y) := by simp [f]
-    rw [e]
-    by_cases hφ : φ x = φ y
-    · simp only [hφ, ite_true]
-      have : meet P T (φ y) (φ y) = 1 := by simp [meet, avg_const hP]
-      rw [this, sub_self]
-    · simp [hφ]
+    simpa [f] using avg_meet_of_ne hP x y
   rw [h4] at h1
   have := (abs_le.1 h2).2
   push_cast at this
@@ -3712,12 +3538,8 @@ private theorem IsRapid.avg_pairs_le (h : IsRapid P p a T ε M) (A : Finset (Fin
     (avg P T fun φ => pairs P T (A.image φ)) ≤ A.card ^ 2 * (M * (1 + 2 * T) + 2 * ε) := by
   have hP := h.stat.nonneg
   have hT := h.time_nonneg
-  have hc : 0 ≤ M * (1 + 2 * T) + 2 * ε := by
-    have := h.mass_nonneg; have := h.eps_nonneg; positivity
   let g (φ : Fin n → Fin n) (x y : Fin n) : ℝ :=
     if φ x = φ y then 0 else meet P T (φ x) (φ y)
-  have hg (φ x y) : 0 ≤ g φ x y := by
-    simp only [g]; split; exacts [le_rfl, meet_nonneg hP hT _ _]
   have h1 (φ : Fin n → Fin n) : pairs P T (A.image φ) ≤ ∑ x ∈ A, ∑ y ∈ A, g φ x y := by
     let G (u v : Fin n) : ℝ := if u = v then 0 else meet P T u v
     have hG (u v) : 0 ≤ G u v := by
@@ -3729,17 +3551,8 @@ private theorem IsRapid.avg_pairs_le (h : IsRapid P p a T ε M) (A : Finset (Fin
     rw [e]
     refine (sum_image_le_sum A φ fun u => sum_nonneg fun v _ => hG u v).trans ?_
     exact sum_le_sum fun x _ => sum_image_le_sum A φ fun v => hG (φ x) v
-  have h2 (x y : Fin n) : (avg P T fun φ => g φ x y) ≤ M * (1 + 2 * T) + 2 * ε := by
-    refine le_trans (le_of_eq ?_) (h.meet_sub_meet_le x y)
-    have e0 : meet P T x y = avg P T fun φ => if φ x = φ y then 1 else 0 := rfl
-    rw [← avg_meet T T x y, e0, ← avg_sub]
-    congr 1; funext φ
-    simp only [g]
-    by_cases hφ : φ x = φ y
-    · simp only [hφ, ite_true]
-      have : meet P T (φ y) (φ y) = 1 := by simp [meet, avg_const hP]
-      rw [this, sub_self]
-    · simp [hφ]
+  have h2 (x y : Fin n) : (avg P T fun φ => g φ x y) ≤ M * (1 + 2 * T) + 2 * ε :=
+    (avg_meet_of_ne hP x y).trans_le (h.meet_sub_meet_le x y)
   calc _ ≤ avg P T fun φ => ∑ x ∈ A, ∑ y ∈ A, g φ x y := avg_mono hP hT h1
     _ = ∑ x ∈ A, ∑ y ∈ A, avg P T fun φ => g φ x y := by
         rw [avg_sum]; exact sum_congr rfl fun x _ => avg_sum _ _ _
@@ -4243,6 +4056,14 @@ variable {ι : Type*} {l : Filter ι} {n : ι → ℕ}
   {P : (i : ι) → Matrix (Fin (n i)) (Fin (n i)) ℝ} {p : (i : ι) → Fin (n i) → ℝ}
   {a T ε M : ι → ℝ} {m₀ M₀ : ι → ℕ}
 
+-- An exponential tail of rate `c > 0` is below any `δ > 0` at some positive time.
+private theorem exists_mul_exp_neg_lt (K : ℝ) {c δ : ℝ} (hc : 0 < c) (hδ : 0 < δ) :
+    ∃ R, K * Real.exp (-(c * R)) < δ ∧ 0 < R := by
+  have h : Tendsto (fun R : ℝ => K * Real.exp (-(c * R))) atTop (𝓝 0) := by
+    simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
+      (tendsto_id.const_mul_atTop hc)).const_mul K)
+  exact ((h.eventually (gt_mem_nhds hδ)).and (eventually_gt_atTop 0)).exists
+
 -- Coalescence has uniform exponential tails on the meeting time scale.
 private theorem IsMeanField.exists_tail (h : IsMeanField l n P p a T ε M m₀ M₀) :
     ∃ c : ℝ, 0 < c ∧ ∀ᶠ i in l, ∀ s, 0 ≤ s →
@@ -4441,12 +4262,8 @@ private theorem IsMeanField.eventually_cdfDist_le [l.NeBot] (h : IsMeanField l n
     {j : ℕ} (hj : 1 ≤ j) {δ : ℝ} (hδ : 0 < δ) :
     ∀ᶠ i in l, cdfDist (P i) (a i) j ≤ ENNReal.ofReal δ := by
   obtain ⟨c, hc0, hc⟩ := h.exists_tail
-  have h1 : Tendsto (fun R : ℝ => 2 / c * Real.exp (-(c * R))) atTop (𝓝 0) := by
-    have : Tendsto (fun R : ℝ => Real.exp (-(c * R))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc0)
-    simpa using this.const_mul (2 / c)
-  obtain ⟨R, hR1, hR⟩ := ((h1.eventually (gt_mem_nhds (half_pos hδ))).and
-    (eventually_ge_atTop 0)).exists
+  obtain ⟨R, hR1, hR0⟩ := exists_mul_exp_neg_lt (2 / c) hc0 (half_pos hδ)
+  have hR := hR0.le
   filter_upwards [h.eventually_cdfDist_tail_le hc0 hc,
     h.eventually_integral_le hj hR (half_pos hδ)] with i h2 h3
   have hcont : Continuous fun s => few (P i) j (a i * s) univ :=
@@ -4651,12 +4468,7 @@ private theorem IsMeanField.eventually_exists_law (h : IsMeanField l n P p a T �
     ∀ᶠ i in l, ∀ f : (Fin (n i) → Fin (n i)) → ℝ, IsAbsorption f →
       ∃ μ : ProbabilityMeasure ℝ, ∀ t, cdf (μ : Measure ℝ) t = absorptionCdf (P i) f (a i) t := by
   obtain ⟨c, hc0, hc⟩ := h.exists_tail
-  have h1 : Tendsto (fun s : ℝ => 2 * Real.exp (-(c * s))) atTop (𝓝 0) := by
-    have : Tendsto (fun s : ℝ => Real.exp (-(c * s))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc0)
-    simpa using this.const_mul 2
-  obtain ⟨s, hs, hs0⟩ := ((h1.eventually (gt_mem_nhds one_pos)).and
-    (eventually_gt_atTop 0)).exists
+  obtain ⟨s, hs, hs0⟩ := exists_mul_exp_neg_lt 2 hc0 one_pos
   filter_upwards [h.rapid, hc] with i h2 h3 f hf
   exact hf.exists_law h2.stat.nonneg h2.scale_pos (mul_pos h2.scale_pos hs0)
     ((h3 s hs0.le).trans_lt hs)
@@ -4681,12 +4493,7 @@ private theorem IsMeanField.meeting (h : IsMeanField l n P p a T ε M m₀ M₀)
   have hc0 : 0 < c := lt_min hc0' one_pos
   have hν (t : ℝ) : cdf ((exponentialLaw 1 one_pos : ProbabilityMeasure ℝ) : Measure ℝ) t =
       if 0 ≤ t then 1 - Real.exp (-(1 * t)) else 0 := cdf_expMeasure_eq one_pos t
-  have h1 : Tendsto (fun R : ℝ => 2 / c * Real.exp (-(c * R))) atTop (𝓝 0) := by
-    have : Tendsto (fun R : ℝ => Real.exp (-(c * R))) atTop (𝓝 0) :=
-      Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hc0)
-    simpa using this.const_mul (2 / c)
-  obtain ⟨R, hR1, hR⟩ := ((h1.eventually (gt_mem_nhds (half_pos hδ))).and
-    (eventually_gt_atTop 0)).exists
+  obtain ⟨R, hR1, hR⟩ := exists_mul_exp_neg_lt (2 / c) hc0 (half_pos hδ)
   filter_upwards [h.rapid, h.eventually_exists_law, hc',
     h.eventually_abs_lin_sub_death_le (atMost_nonneg 1) (atMost_le_one 1) 2
       (by positivity : 0 < δ / (2 * R))] with i h2 h3 h4 h5
@@ -4865,43 +4672,9 @@ private theorem integrable_and_abs_mean_sub_one_lt {μ : ProbabilityMeasure ℝ}
   set ν := exponentialLaw 1 one_pos
   have hL : LipschitzWith 1 Real.toNNReal := Real.lipschitzWith_toNNReal
   have hE : ∫⁻ x, (Real.toNNReal x : ℝ≥0∞) ∂(ν : Measure ℝ) = 1 := by
-    have h1 : ∫ x, x ∂(expMeasure 1) = (1 : ℝ)⁻¹ := integral_id_expMeasure one_pos
-    have hp := isProbabilityMeasure_expMeasure one_pos
-    have h0 : 0 ≤ᵐ[expMeasure 1] fun x : ℝ => x := by
-      have h2 := cdf_expMeasure_eq one_pos 0
-      rw [cdf_eq_real] at h2
-      simp only [le_refl, ite_true, mul_zero, neg_zero, Real.exp_zero, sub_self] at h2
-      have h3 : expMeasure 1 (Set.Iio 0) = 0 :=
-        measure_mono_null Set.Iio_subset_Iic_self
-          ((measureReal_eq_zero_iff (measure_ne_top _ _)).1 h2)
-      rw [Filter.EventuallyLE, ae_iff]
-      refine measure_mono_null (fun x hx => ?_) h3
-      simpa using hx
-    have h4 := ofReal_integral_eq_lintegral_ofReal (integrable_id_expMeasure one_pos) h0
     change ∫⁻ x, ENNReal.ofReal x ∂(expMeasure 1) = 1
-    calc _ = ENNReal.ofReal (∫ x, x ∂(expMeasure 1)) := h4.symm
-      _ = 1 := by rw [h1]; simp
-  have h0 : 0 ≤ᵐ[(μ : Measure ℝ)] fun x : ℝ => x := by
-    have h3 : (μ : Measure ℝ) (Set.Iio 0) = 0 := by
-      have e : Set.Iio (0 : ℝ) = ⋃ k : ℕ, Set.Iic (-(1 / ((k : ℝ) + 1))) := by
-        ext x; simp only [Set.mem_Iio, Set.mem_iUnion, Set.mem_Iic]
-        constructor
-        · intro hx
-          obtain ⟨k, hk⟩ := exists_nat_one_div_lt (neg_pos.2 hx)
-          exact ⟨k, by linarith⟩
-        · rintro ⟨k, hk⟩
-          have : 0 < 1 / ((k : ℝ) + 1) := Nat.one_div_pos_of_nat
-          linarith
-      rw [e]
-      refine measure_iUnion_null fun k => ?_
-      have := hμ (-(1 / ((k : ℝ) + 1))) (by
-        have : 0 < 1 / ((k : ℝ) + 1) := Nat.one_div_pos_of_nat
-        linarith)
-      rw [cdf_eq_real] at this
-      exact (measureReal_eq_zero_iff (measure_ne_top _ _)).1 this
-    rw [Filter.EventuallyLE, ae_iff]
-    refine measure_mono_null (fun x hx => ?_) h3
-    simpa using hx
+    simp [lintegral_exp_id]
+  have h0 : 0 ≤ᵐ[(μ : Measure ℝ)] fun x : ℝ => x := ae_nonneg_of_cdf hμ
   have h1 := lintegral_le_add_mul_wasserstein_one hL μ ν
   have h2 := lintegral_le_add_mul_wasserstein_one hL ν μ
   rw [wasserstein_comm 1 ν μ] at h2

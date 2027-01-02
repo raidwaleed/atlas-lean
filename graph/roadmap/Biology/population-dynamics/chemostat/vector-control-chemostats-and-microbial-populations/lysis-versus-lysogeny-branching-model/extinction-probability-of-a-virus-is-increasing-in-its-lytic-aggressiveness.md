@@ -18,7 +18,7 @@ Björnberg, Britton, Broman and Natan (arXiv:1112.4694v2, §4, p. 10) set $T_i =
 
 By their Proposition 3.1(2), once $X(t) = 0$ at some time $t \ge 0$, the process $(Y(t+s))_{s \ge 0}$ evolves as a Markov branching process of intensity $1+\lambda$ whose offspring distribution is $(p'_k)_{k \ge 0}$.
 
-## Expansion
+## Proof sketch
 
 A more aggressive virus converts healthy cells faster (items 2–3), but every conversion is paid for by killing a host, and the total cell count is pathwise smaller (item 4). Once $X$ hits $0$ the infected population is a branching process with Malthusian parameter $\alpha - \lambda$, where $\alpha = E(\xi) - 1$ is the healthy-cell Malthusian parameter, so its extinction probability is increasing in both the starting size deficit and in $\lambda$. Without the hypothesis $\gamma_0 = 0$ monotonicity can fail: there are parameter choices with $\gamma^{(1)} \preceq \gamma^{(2)}$ but $\eta(\lambda, \gamma^{(1)}) > \eta(\lambda, \gamma^{(2)})$, and with $\lambda_1 < \lambda_2$ but $\eta(\lambda_1) > \eta(\lambda_2)$.
 

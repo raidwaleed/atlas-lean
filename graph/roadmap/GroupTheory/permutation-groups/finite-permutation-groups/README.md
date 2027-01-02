@@ -2,6 +2,9 @@
 
 Actions of finite groups on finite sets: Burnside-type counting, stabilizers, multiply and doubly transitive finite groups, Frobenius groups, bases and independent sets, 2-closures, regular orbits of linear actions, coverings and products in finite symmetric groups.
 
+Mathematics Subject Classification (MSC2020): 20B05.
+
+- [Finite permutation groups: core results](finite-permutation-groups-core-results.md)
 - [2-closures of permutation groups](2-closures-of-permutation-groups/README.md)
 - [Actions on subsets of a given size](actions-on-subsets-of-a-given-size/README.md)
 - [Bases of permutation groups](bases-of-permutation-groups/README.md)
@@ -25,6 +28,7 @@ Actions of finite groups on finite sets: Burnside-type counting, stabilizers, mu
 - [Burnside's lemma with a uniform fixed-point count](card-add-mul-card-sub-one-eq-card-orbits.md)
 - [Centralizer of a transitive permutation group](centralizer-of-a-transitive-group.md)
 - [Frobenius's theorem on the Frobenius kernel](frobenius-kernel-is-normal.md)
+- [Transitivity on tuples, Mathieu groups and Witt designs](finite-groups-with-doubly-and-higher-transitive/README.md)
 - [Orders of finite $5$-transitive permutation groups](five-transitive-card-classification.md)
 
 ## In Mathlib

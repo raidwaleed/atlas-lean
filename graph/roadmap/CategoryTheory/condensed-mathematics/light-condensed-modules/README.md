@@ -12,5 +12,5 @@ For a finite discrete test space with two points, its cover by the two singleton
 
 ## In Mathlib
 
-- [Countable products of light condensed modules are exact](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/AB.lean#L32 "LightCondensed.instCountableAB4StarLightCondMod")
-- [Light condensed modules admit countable limits](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Condensed/Light/Limits.lean#L24 "instHasCountableLimitsLightCondMod")
+- [Countable products of light condensed modules are exact](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/AB.lean#L35 "LightCondensed.instCountableAB4StarLightCondMod")
+- [Light condensed modules admit countable limits](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Condensed/Light/Limits.lean#L27 "instHasCountableLimitsLightCondMod")

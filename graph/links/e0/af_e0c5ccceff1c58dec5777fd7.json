@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/modal-logic/undecidable-modal-logics/decidability-of-properties-of-tense-logics/kripke-frames-as-general-frames.md"}], "id": "af_e0c5ccceff1c58dec5777fd7", "object": [{"location": {"declaration": "Cslib.Modal.Tense.KripkeFrame.toGeneralFrame"}}]}

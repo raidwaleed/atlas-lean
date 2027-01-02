@@ -28,10 +28,10 @@ binary words whose rational syndrome vanishes modulo `g`, and its binary parity-
 ## Implementation notes
 
 The code is the kernel of the `𝔽₂`-linear syndrome map. Because `g` does not vanish on the
-support, `X - α` is invertible modulo `g` for each support element `α`, with inverse
-`-(g /ₘ (X - α)) / g(α)`; when `t = deg g > 0` and `g` is monic, the quotient `g /ₘ (X - α)` has
-degree `t - 1` and leading coefficient `1` (for `t = 0`, `g = 1` and the quotient is `0`). For
-`l < t`, the coefficient of degree `deg g - 1` of the
+support, `X - α` is invertible modulo `g` for each support element `α`. Let `g` be monic of degree
+`t`, let `l < t`, and let `p` be the remainder modulo `g` of `X ^ l / (X - α)`. Then
+`p * (X - α) - X ^ l` is `g` times the coefficient of degree `t - 1` of `p`, so evaluating at `α`
+shows that this coefficient is `-α ^ l / g(α)`. The coefficient of degree `t - 1` of the
 remainder of `X ^ l` times the syndrome is therefore the negative of the parity check
 `∑ cᵢ αᵢ ^ l / g(αᵢ)`. These coefficients vanish together only on the zero remainder, which gives
 the converse.
@@ -72,102 +72,56 @@ open AdjoinRoot
 
 variable {K : Type*} [Field K] {g : K[X]}
 
-private theorem mk_X_sub_C_mul_mk_divByMonic (a : K) :
-    mk g (X - C a) * mk g (g /ₘ (X - C a)) = -of g (g.eval a) := by
-  have h := modByMonic_add_div g (X - C a)
-  rw [modByMonic_X_sub_C_eq_C_eval] at h
-  have h' : mk g (C (g.eval a) + (X - C a) * (g /ₘ (X - C a))) = 0 := by
-    rw [h]
-    exact mk_self
-  rw [map_add, map_mul, mk_C] at h'
-  linear_combination h'
+/-- If `g(a) ≠ 0`, then `X - a` is a unit modulo `g`. -/
+private theorem isUnit_mk_X_sub_C {a : K} (ha : g.eval a ≠ 0) : IsUnit (mk g (X - C a)) := by
+  refine isUnit_of_mul_isUnit_left (y := mk g (g /ₘ (X - C a))) ?_
+  rw [← map_mul, X_sub_C_mul_divByMonic_eq_sub_modByMonic, modByMonic_X_sub_C_eq_C_eval, map_sub,
+    mk_self, zero_sub, mk_C]
+  exact ((IsUnit.mk0 _ ha).map (of g)).neg
 
-private theorem mk_X_sub_C_mul_eq_one {a : K} (ha : g.eval a ≠ 0) :
-    mk g (X - C a) * -(of g (g.eval a)⁻¹ * mk g (g /ₘ (X - C a))) = 1 := by
-  rw [mul_neg, mul_left_comm, mk_X_sub_C_mul_mk_divByMonic, mul_neg, neg_neg, ← map_mul,
-    inv_mul_cancel₀ ha, map_one]
-
-private theorem inverse_mk_X_sub_C {a : K} (ha : g.eval a ≠ 0) :
-    Ring.inverse (mk g (X - C a)) = -(of g (g.eval a)⁻¹ * mk g (g /ₘ (X - C a))) := by
-  have hu : IsUnit (mk g (X - C a)) := IsUnit.of_mul_eq_one _ (mk_X_sub_C_mul_eq_one ha)
-  calc Ring.inverse (mk g (X - C a))
-      = Ring.inverse (mk g (X - C a)) *
-          (mk g (X - C a) * -(of g (g.eval a)⁻¹ * mk g (g /ₘ (X - C a)))) := by
-        rw [mk_X_sub_C_mul_eq_one ha, mul_one]
-    _ = -(of g (g.eval a)⁻¹ * mk g (g /ₘ (X - C a))) := by
-        rw [← mul_assoc, Ring.inverse_mul_cancel _ hu, one_mul]
-
-/-- For `l < deg g`, the coefficient of degree `deg g - 1` of the remainder modulo `g` of
-`X ^ l / (X - a)` is `-a ^ l / g(a)`. -/
+/-- For `g` monic with `g(a) ≠ 0` and `l < deg g`, the coefficient of degree `deg g - 1` of the
+remainder modulo `g` of `X ^ l / (X - a)` is `-a ^ l / g(a)`. -/
 private theorem coeff_modByMonicHom_X_pow_mul_inverse (hg : g.Monic)
     {a : K} (ha : g.eval a ≠ 0) {l : ℕ} (hl : l < g.natDegree) :
     (modByMonicHom hg (mk g (X ^ l) * Ring.inverse (mk g (X - C a)))).coeff
       (g.natDegree - 1) = -(a ^ l * (g.eval a)⁻¹) := by
-  set q := g /ₘ (X - C a) with hq_def
-  set G : K[X] := ∑ i ∈ Finset.range l, C (a ^ (l - 1 - i)) * X ^ i with hG_def
-  have hgeom : G * (X - C a) = X ^ l - C (a ^ l) := by
-    rw [C_pow, ← geom_sum₂_mul, hG_def]
-    congr 1
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [C_pow, mul_comm]
-  have hGcoeff : ∀ k, G.coeff k = if k < l then a ^ (l - 1 - k) else 0 := by
-    intro k
-    simp only [hG_def, finsetSum_coeff, coeff_C_mul_X_pow, Finset.sum_ite_eq,
-      Finset.mem_range]
-  have hqdeg : q.natDegree = g.natDegree - 1 := by
-    rw [hq_def, natDegree_divByMonic _ (monic_X_sub_C a), natDegree_X_sub_C]
-  have hqlead : q.coeff (g.natDegree - 1) = 1 := by
-    rw [← hqdeg]
-    change q.leadingCoeff = 1
-    rw [hq_def, leadingCoeff_divByMonic_of_monic (monic_X_sub_C a)]
-    · exact hg
-    · rw [degree_X_sub_C, degree_eq_natDegree hg.ne_zero]
-      exact_mod_cast (show 1 ≤ g.natDegree by omega)
-  have hqhigh : ∀ k, g.natDegree ≤ k → q.coeff k = 0 := fun k hk =>
-    coeff_eq_zero_of_natDegree_lt (by omega)
-  have hu : IsUnit (mk g (X - C a)) := IsUnit.of_mul_eq_one _ (mk_X_sub_C_mul_eq_one ha)
-  have key : mk g (X ^ l) * Ring.inverse (mk g (X - C a)) =
-      mk g (G - C (a ^ l * (g.eval a)⁻¹) * q) := by
-    have hX : mk g (X ^ l) = mk g G * mk g (X - C a) + of g (a ^ l) := by
-      rw [← map_mul, hgeom, map_sub, mk_C]
-      ring
-    rw [hX, add_mul, mul_assoc, Ring.mul_inverse_cancel _ hu, mul_one, inverse_mk_X_sub_C ha,
-      map_sub, map_mul, mk_C, map_mul]
-    ring
-  have hp : (G - C (a ^ l * (g.eval a)⁻¹) * q) %ₘ g = G - C (a ^ l * (g.eval a)⁻¹) * q := by
-    rw [modByMonic_eq_self_iff hg, degree_eq_natDegree hg.ne_zero, degree_lt_iff_coeff_zero]
-    intro k hk
-    rw [coeff_sub, coeff_C_mul, hGcoeff, ite_eq_right (by omega), hqhigh k (by exact_mod_cast hk),
-      mul_zero, sub_zero]
-  rw [key, modByMonicHom_mk, hp, coeff_sub, coeff_C_mul, hGcoeff, ite_eq_right (by omega), hqlead]
-  ring
+  obtain ⟨f, hf⟩ := mk_surjective (mk g (X ^ l) * Ring.inverse (mk g (X - C a)))
+  have hdeg := degree_modByMonic_lt f hg
+  rw [← mk_leftInverse hg (mk g f), modByMonicHom_mk] at hf
+  rw [← hf, modByMonicHom_mk, (modByMonic_eq_self_iff hg).2 hdeg]
+  set p := f %ₘ g
+  rw [degree_eq_natDegree hg.ne_zero, degree_lt_iff_coeff_zero] at hdeg
+  have hzero : p * (X - C a) - X ^ l - C (p.coeff (g.natDegree - 1)) * g = 0 := by
+    refine eq_zero_of_dvd_of_degree_lt (p := g) (dvd_sub (mk_eq_mk.1 ?_) (dvd_mul_left ..)) ?_
+    · rw [map_mul, hf, mul_assoc, Ring.inverse_mul_cancel _ (isUnit_mk_X_sub_C ha), mul_one]
+    · rw [degree_eq_natDegree hg.ne_zero, degree_lt_iff_coeff_zero]
+      rintro (_ | k) hk
+      · omega
+      rw [coeff_sub, coeff_sub, coeff_mul_X_sub_C, coeff_X_pow, coeff_C_mul, hdeg _ hk]
+      obtain hk' | hk' := hk.eq_or_lt
+      · simp [hk', hk' ▸ hl.ne', hk' ▸ hg.coeff_natDegree]
+      · simp [hdeg k (by omega), coeff_eq_zero_of_natDegree_lt hk', (hl.trans hk').ne']
+  have heval := congrArg (evalRingHom a) hzero
+  simp only [map_sub, map_mul, map_pow, map_zero, coe_evalRingHom, eval_X, eval_C, sub_self,
+    mul_zero] at heval
+  field_simp
+  linear_combination -heval
 
-/-- An element of `K[X] ⧸ (g)` whose remainders of `X ^ l` times it have zero coefficient of
-degree `deg g - 1`, for every `l < deg g`, is zero. -/
+/-- For `g` monic, an element of `K[X] ⧸ (g)` whose remainders of `X ^ l` times it have zero
+coefficient of degree `deg g - 1`, for every `l < deg g`, is zero. -/
 private theorem eq_zero_of_forall_coeff (hg : g.Monic) (z : AdjoinRoot g)
     (h : ∀ l < g.natDegree, (modByMonicHom hg (mk g (X ^ l) * z)).coeff (g.natDegree - 1) = 0) :
     z = 0 := by
-  induction z using AdjoinRoot.induction_on with
-  | ih f =>
+  obtain ⟨f, rfl⟩ := mk_surjective z
   rw [← mk_leftInverse hg (mk g f), modByMonicHom_mk] at h ⊢
   by_contra hne
   have hp0 : f %ₘ g ≠ 0 := fun h0 => hne (by rw [h0, map_zero])
-  have hdeg : (f %ₘ g).natDegree < g.natDegree :=
-    natDegree_lt_natDegree hp0 (degree_modByMonic_lt f hg)
-  have hl : g.natDegree - 1 - (f %ₘ g).natDegree < g.natDegree := by omega
-  have hc := h _ hl
-  rw [← map_mul, modByMonicHom_mk] at hc
-  have hself : (X ^ (g.natDegree - 1 - (f %ₘ g).natDegree) * (f %ₘ g)) %ₘ g =
-      X ^ (g.natDegree - 1 - (f %ₘ g).natDegree) * (f %ₘ g) := by
-    rw [modByMonic_eq_self_iff hg, degree_eq_natDegree hg.ne_zero, degree_lt_iff_coeff_zero]
-    intro k hk
-    rw [coeff_X_pow_mul']
-    split_ifs
-    · exact coeff_eq_zero_of_natDegree_lt (by omega)
-    · rfl
-  rw [hself, coeff_X_pow_mul', ite_eq_left (by omega),
-    show g.natDegree - 1 - (g.natDegree - 1 - (f %ₘ g).natDegree) = (f %ₘ g).natDegree by
-      omega] at hc
+  have hdeg := natDegree_lt_natDegree hp0 (degree_modByMonic_lt f hg)
+  obtain ⟨l, hl⟩ : ∃ l, g.natDegree - 1 = (f %ₘ g).natDegree + l :=
+    Nat.exists_eq_add_of_le (by omega)
+  have hc := h l (by omega)
+  rw [← map_mul, modByMonicHom_mk, (modByMonic_eq_self_iff hg).2
+    (degree_lt_degree (by rw [natDegree_X_pow_mul _ hp0]; omega)), hl, coeff_X_pow_mul] at hc
   exact hp0 (leadingCoeff_eq_zero.mp hc)
 
 /-- The rational syndrome `∑ i, w i / (X - L i)` vanishes modulo `g` exactly when
@@ -203,23 +157,10 @@ private theorem mem_ofParityCheck_iff [Algebra (ZMod 2) K] {m n t : ℕ}
         b.repr ((L i) ^ (p.1 : ℕ) * (g.eval (L i))⁻¹) p.2) ↔
       ∀ l : Fin t, ∑ i, algebraMap (ZMod 2) K (c i) * ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹) =
         0 := by
-  have key : ∀ (l : Fin t) (r : Fin m),
-      ∑ i, b.repr ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹) r * c i =
-        b.repr (∑ i, c i • ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹)) r := by
-    intro l r
-    rw [map_sum, Finsupp.finsetSum_apply]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [map_smul, Finsupp.smul_apply, smul_eq_mul, mul_comm]
-  change Matrix.mulVec (fun (p : Fin t × Fin m) (i : Fin n) =>
-      b.repr ((L i) ^ (p.1 : ℕ) * (g.eval (L i))⁻¹) p.2) c = 0 ↔ _
-  simp only [funext_iff, Matrix.mulVec, dotProduct, Pi.zero_apply, Prod.forall, key]
-  refine forall_congr' fun l => ?_
-  have hext : (∀ r, (b.repr (∑ i, c i • ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹))) r = 0) ↔
-      b.repr (∑ i, c i • ((L i) ^ (l : ℕ) * (g.eval (L i))⁻¹)) = 0 := by
-    rw [Finsupp.ext_iff]
-    simp only [Finsupp.coe_zero, Pi.zero_apply]
-  rw [hext, LinearEquiv.map_eq_zero_iff]
-  simp only [Algebra.smul_def]
+  change Matrix.mulVec _ c = 0 ↔ _
+  simp_rw [← b.repr.map_eq_zero_iff, Finsupp.ext_iff, ← Algebra.smul_def]
+  refine (funext_iff.trans Prod.forall).trans (forall_congr' fun l => forall_congr' fun r => ?_)
+  simp [Matrix.mulVec, dotProduct, mul_comm]
 
 end BinaryGoppaCode
 

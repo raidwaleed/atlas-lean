@@ -12,6 +12,10 @@ exactly once and, for every edge $u \to v$ of $G$, $u$ occurs strictly before $v
 only if $G$ is acyclic, that is, $G$ has no directed cycle, a self-loop counting as a cycle of
 length one. In particular, $G$ is acyclic if and only if it has a topological order.
 
+## Proof sketch
+
+For an edge $u \to v$ in an acyclic graph, $v$ finishes before $u$ because when DFS examines the edge, $v$ is either finished or undiscovered and about to become a descendant; an active $v$ would close a cycle. A back edge, which must exist in any cycle, violates the order.
+
 ## Sources
 
 - T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, "Introduction to Algorithms", 3rd ed., MIT Press, 2009.

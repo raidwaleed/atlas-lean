@@ -81,12 +81,12 @@ def CofaceComparison.alternatingMap [Preadditive C] {A B : CosimplicialObject C}
   CochainComplex.ofHom e.app fun n => by
     dsimp only [AlternatingCofaceMapComplex.obj]
     rw [CochainComplex.of_d, CochainComplex.of_d]
-    change e.app n ≫ (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • B.δ i) =
-      (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • A.δ i) ≫ e.app (n + 1)
-    rw [Preadditive.comp_sum, Preadditive.sum_comp]
+    change (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • A.δ i) ≫ e.app (n + 1) =
+      e.app n ≫ (∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • B.δ i)
+    rw [Preadditive.sum_comp, Preadditive.comp_sum]
     apply Finset.sum_congr rfl
     intro i _
-    rw [Preadditive.comp_zsmul, Preadditive.zsmul_comp, e.coface n i]
+    rw [Preadditive.zsmul_comp, Preadditive.comp_zsmul, e.coface n i]
 
 /-- Let C be a category and A,B cosimplicial objects. A CofaceIso consists of isomorphisms e_n : Aⁿ
 ≅ Bⁿ for all n ∈ ℕ whose forward maps satisfy δ_i^A ≫ e_{n+1}.hom = e_n.hom ≫ δ_i^B for i ∈

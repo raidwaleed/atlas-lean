@@ -12,4 +12,4 @@ Covering a set by itself shows that its induced outer measure is at most its ori
 
 ## In Mathlib
 
-- [`Mathlib/MeasureTheory/OuterMeasure/Induced`: starting with costs given only on an admissible family](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/OuterMeasure/Induced.lean#L160 "MeasureTheory.inducedOuterMeasure")
+- [`Mathlib/MeasureTheory/OuterMeasure/Induced`: starting with costs given only on an admissible family](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/MeasureTheory/OuterMeasure/Induced.lean#L163 "MeasureTheory.inducedOuterMeasure")

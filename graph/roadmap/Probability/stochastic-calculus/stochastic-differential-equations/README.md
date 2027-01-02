@@ -1,5 +1,8 @@
 # Stochastic differential equations
 
+Mathematics Subject Classification (MSC2020): 60H10.
+
+- [Stochastic differential equations: core results](stochastic-differential-equations-core-results.md)
 - [Causal version of the strong-solution functional](causal-nonanticipating-version-of-the-strong-sol.md)
 - [Weak solution of a scalar Itô equation](weak-solution-of-a-scalar-ito-equation.md)
 - [Weak solutions persist under the usual augmentation](weak-solutions-under-usual-augmentation.md)

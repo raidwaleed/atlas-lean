@@ -20,11 +20,10 @@ public import MathlibExt.Analysis.ODE.LinearizedSpectralStability
 public import Domains.Biology.Neuroscience.WilsonCowanMoments
 
 import Mathlib.Analysis.Calculus.Deriv.Prod
-import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.LinearAlgebra.Matrix.Bilinear
-import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+import MathlibExt.Analysis.InnerProductSpace.OrthonormalTriangularization
 
 /-!
 # Stability of uncorrelated Wilson–Cowan solutions
@@ -74,6 +73,13 @@ def IsFundamental {ι : Type*} [Fintype ι] [DecidableEq ι]
   Φ 0 = 1 ∧ IsIntegralCurve Φ (fun t Y => A t * Y)
 
 open Matrix
+
+/-- The zero-correlation embedding of mean activities, as a continuous linear map. -/
+private def embedMean (M : ℕ) : (Fin M → ℝ) →L[ℝ] (MomentIndex M → ℝ) where
+  toFun := uncorrelated M
+  map_add' _ _ := by ext p; cases p <;> simp [uncorrelated]
+  map_smul' _ _ := by ext p; cases p <;> simp [uncorrelated]
+  cont := continuous_pi (Sum.rec continuous_apply fun _ => continuous_const)
 
 private def orderedPair {M : ℕ} (i j : Fin M) : CorrelationIndex M :=
   ⟨(min i j, max i j), min_le_max⟩
@@ -310,11 +316,7 @@ private theorem lift_curve {U : Set ℝ} {ν : ℝ → Fin M → ℝ}
   intro t ht
   change HasDerivWithinAt _ (momentField M w α I f (uncorrelated M (ν t))) U t
   rw [field_embed]
-  apply hasDerivWithinAt_pi.mpr
-  intro p
-  cases p with
-  | inl i => exact hasDerivWithinAt_pi.mp (hν t ht) i
-  | inr p => exact hasDerivWithinAt_const _ _ _
+  exact (embedMean M).hasFDerivAt.comp_hasDerivWithinAt t (hν t ht)
 
 private theorem wc_jacobian_smooth :
     ContDiff ℝ ∞ (jacobian (wcField M w α I f)) := by
@@ -379,20 +381,15 @@ private theorem moment_jacobian_mean (ν z : Fin M → ℝ) :
   have hG' := hG.comp_hasDerivAt_of_eq 0 (hasDerivAt_line x (uncorrelated M z)) (by simp)
   have hF' := hF.comp_hasDerivAt_of_eq 0 (hasDerivAt_line ν z) (by simp)
   have heq (t : ℝ) : x + t • uncorrelated M z = uncorrelated M (ν + t • z) := by
-    funext p
-    cases p <;> simp [x, uncorrelated]
+    change embedMean M ν + t • embedMean M z = embedMean M (ν + t • z)
+    rw [map_add, map_smul]
   have hcomp :
       momentField M w α I f ∘ (fun t : ℝ => x + t • uncorrelated M z) =
         fun t : ℝ => uncorrelated M (wcField M w α I f (ν + t • z)) := by
     funext t
     exact (congrArg (momentField M w α I f) (heq t)).trans (field_embed w α I f _)
   rw [hcomp] at hG'
-  apply hG'.unique
-  apply hasDerivAt_pi.mpr
-  intro p
-  cases p with
-  | inl i => exact hasDerivAt_pi.mp hF' i
-  | inr p => exact hasDerivAt_const _ _
+  exact hG'.unique ((embedMean M).hasFDerivAt.comp_hasDerivAt 0 hF')
 
 end Fields
 
@@ -543,59 +540,15 @@ private theorem symmetric_charpoly_congr
     rw [← hc, Matrix.mul_assoc, hinv P Q hPQ, Matrix.mul_one]
   rw [hL, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hinv Q P hQP, Matrix.one_mul]
 
--- Extend an eigenline by lifting a triangularizing basis of its quotient.
-private theorem triangular_basis {V : Type*} [AddCommGroup V] [Module ℂ V]
-    [FiniteDimensional ℂ V] {n : ℕ} (hn : Module.finrank ℂ V = n) (L : Module.End ℂ V) :
-    ∃ b : Module.Basis (Fin n) ℂ V, (LinearMap.toMatrix b b L).IsUpperTriangular := by
-  induction n generalizing V with
-  | zero =>
-    refine ⟨Module.finBasisOfFinrankEq ℂ V hn, ?_⟩
-    intro i
-    exact Fin.elim0 i
-  | succ n ih =>
-    have hrank : 0 < Module.finrank ℂ V := by rw [hn]; exact Nat.succ_pos _
-    let : Nontrivial V := Module.finrank_pos_iff.mp hrank
-    obtain ⟨a, ha⟩ := Module.End.exists_eigenvalue L
-    obtain ⟨v, hv, hv0⟩ := (Submodule.ne_bot_iff _).mp ha
-    let W : Submodule ℂ V := ℂ ∙ v
-    have hW : W ≤ W.comap L := by
-      rw [Submodule.span_singleton_le_iff_mem]
-      change L v ∈ W
-      rw [Module.End.mem_eigenspace_iff.mp hv]
-      exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
-    have hdim : Module.finrank ℂ W = 1 := finrank_span_singleton hv0
-    have hquot : Module.finrank ℂ (V ⧸ W) = n := by
-      have := W.finrank_quotient_add_finrank
-      omega
-    obtain ⟨bQ, hbQ⟩ := ih hquot (W.mapQ W L hW)
-    let bW := Module.finBasisOfFinrankEq ℂ W hdim
-    let e : (Fin 1 ⊕ Fin n) ≃ Fin (n + 1) :=
-      finSumFinEquiv.trans (finCongr (Nat.add_comm 1 n))
-    refine ⟨(bW.sumQuot bQ).reindex e, ?_⟩
-    intro i j hij
-    obtain ⟨i | i, rfl⟩ := e.surjective i <;> obtain ⟨j | j, rfl⟩ := e.surjective j
-    · exact (lt_irrefl _ (Subsingleton.elim j i ▸ hij)).elim
-    · change 1 + j.val < i.val at hij
-      omega
-    · simp only [LinearMap.toMatrix_apply, Module.Basis.reindex_apply,
-        Module.Basis.repr_reindex_apply, Equiv.symm_apply_apply, Module.Basis.sumQuot_inl]
-      exact bW.sumQuot_repr_inr_of_mem bQ _ (hW (bW j).property) i
-    · change 1 + j.val < 1 + i.val at hij
-      have hij' : j < i := by omega
-      simp only [LinearMap.toMatrix_apply, Module.Basis.reindex_apply,
-        Module.Basis.repr_reindex_apply, Equiv.symm_apply_apply, Module.Basis.sumQuot_repr_inr,
-        Submodule.mkQ_apply]
-      rw [← Submodule.mapQ_apply W W L (h := hW), Module.Basis.sumQuot_inr]
-      simpa only [LinearMap.toMatrix_apply] using hbQ hij'
-
+open MathlibExt.Analysis.InnerProductSpace.OrthonormalTriangularization in
 private theorem triangular_similarity (A : Matrix (Fin M) (Fin M) ℂ) :
     ∃ P Q U : Matrix (Fin M) (Fin M) ℂ, P * Q = 1 ∧ Q * P = 1 ∧
       U.IsUpperTriangular ∧ A = P * U * Q := by
-  let e := Pi.basisFun ℂ (Fin M)
-  let L := Matrix.toLin e e A
-  obtain ⟨b, hb⟩ := triangular_basis (V := Fin M → ℂ) (n := M) (by simp) L
-  refine ⟨e.toMatrix b, b.toMatrix e, LinearMap.toMatrix b b L,
-    Module.Basis.toMatrix_mul_toMatrix_flip e b, Module.Basis.toMatrix_mul_toMatrix_flip b e,
+  let e := (EuclideanSpace.basisFun (Fin M) ℂ).toBasis
+  obtain ⟨b, hb⟩ := exists_orthonormalBasis_isUpperTriangular_of_complex
+    (F := EuclideanSpace ℂ (Fin M)) finrank_euclideanSpace (Matrix.toLin e e A)
+  refine ⟨e.toMatrix b.toBasis, b.toBasis.toMatrix e, _,
+    Module.Basis.toMatrix_mul_toMatrix_flip _ _, Module.Basis.toMatrix_mul_toMatrix_flip _ _,
     hb, ?_⟩
   rw [basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix]
   exact (LinearMap.toMatrix_toLin e e A).symm
@@ -676,49 +629,39 @@ private theorem map_lyapunov (A D : Matrix (Fin M) (Fin M) ℝ) :
   change g (A * D + D * A.transpose) = g A * g D + g D * g A.transpose
   rw [map_add, map_mul, map_mul]
 
-private theorem characteristic_lyapunov (A : Matrix (Fin M) (Fin M) ℝ) :
-    characteristic (onSymm (lyapunov A)) = (onSymm (lyapunov (A.map Complex.ofReal))).charpoly := by
+/-- If the complex matrix operator `N` extends the real operator `L` entrywise, then the
+symmetric-coordinate matrices of `L` and `N` have the same complex characteristic polynomial. -/
+private theorem characteristic_onSymm {L : Module.End ℝ (Matrix (Fin M) (Fin M) ℝ)}
+    {N : Module.End ℂ (Matrix (Fin M) (Fin M) ℂ)}
+    (h : ∀ D, (L D).map Complex.ofReal = N (D.map Complex.ofReal)) :
+    characteristic (onSymm L) = (onSymm N).charpoly := by
   apply congrArg Matrix.charpoly
   ext p q : 1
-  simp only [Matrix.map_apply, onSymm_apply]
-  have h := map_lyapunov A (expandSymm (Pi.single q (1 : ℝ)))
-  rw [map_expand_single] at h
-  exact congrFun (congrFun h p.val.1) p.val.2
-
-private theorem characteristic_congruence (A : Matrix (Fin M) (Fin M) ℝ) :
-    characteristic (onSymm (congruence A A)) =
-      (onSymm (congruence (A.map Complex.ofReal) (A.map Complex.ofReal))).charpoly := by
-  apply congrArg Matrix.charpoly
-  ext p q : 1
-  simp only [Matrix.map_apply, onSymm_apply]
-  have h := map_congruence A A (expandSymm (Pi.single q (1 : ℝ)))
-  rw [map_expand_single] at h
-  exact congrFun (congrFun h p.val.1) p.val.2
+  simp only [Matrix.map_apply, onSymm_apply, ← map_expand_single, ← h]
 
 private theorem characteristic_fromBlocks {ι κ : Type*} [Fintype ι] [Fintype κ]
     [DecidableEq ι] [DecidableEq κ] (A : Matrix ι ι ℝ) (B : Matrix ι κ ℝ) (D : Matrix κ κ ℝ) :
     characteristic (fromBlocks A B 0 D) = characteristic A * characteristic D := by
-  have h : (fromBlocks A B (0 : Matrix κ ι ℝ) D).map Complex.ofReal =
-      fromBlocks (A.map Complex.ofReal) (B.map Complex.ofReal) 0 (D.map Complex.ofReal) := by
-    ext i j : 1
-    cases i <;> cases j <;> simp
-  simp only [characteristic, h, Matrix.charpoly_fromBlocks_zero₂₁]
+  simp only [characteristic, fromBlocks_map, Matrix.map_zero _ Complex.ofReal_zero,
+    Matrix.charpoly_fromBlocks_zero₂₁]
 
 private theorem roots_of_factors {ι : Type*} [Fintype ι] (lam : ι → ℂ) (z : ℂ) :
     (∏ i, (X - C (lam i))).IsRoot z ↔ ∃ i, z = lam i := by
   rw [Polynomial.isRoot_prod]
   simp [Polynomial.IsRoot, sub_eq_zero]
 
-private theorem roots_of_blocks (lam : Fin M → ℂ) (combine : ℂ → ℂ → ℂ)
-    {p q : ℂ[X]}
-    (hq : q = p * ∏ ij : CorrelationIndex M, (X - C (combine (lam ij.val.1) (lam ij.val.2))))
-    (z : ℂ) :
-    q.IsRoot z ↔ p.IsRoot z ∨
-      ∃ ij : CorrelationIndex M, z = combine (lam ij.val.1) (lam ij.val.2) := by
-  rw [hq, Polynomial.IsRoot.def, Polynomial.eval_mul, mul_eq_zero]
-  change p.IsRoot z ∨ (∏ ij : CorrelationIndex M,
-     (X - C (combine (lam ij.val.1) (lam ij.val.2)))).IsRoot z ↔ _
-  rw [roots_of_factors]
+/-- Let `p` be the product of the linear factors at the `lam i`, and let `q` be `p` times the linear
+factors at the values `combine (lam i) (lam j)` with `i ≤ j`. If `S a` and `S b` always imply
+`S (combine a b)`, then all roots of `q` satisfy `S` exactly when all roots of `p` do. -/
+private theorem forall_roots_of_blocks (S : ℂ → Prop) (combine : ℂ → ℂ → ℂ)
+    (hS : ∀ a b, S a → S b → S (combine a b)) {p q : ℂ[X]} (lam : Fin M → ℂ)
+    (hp : p = ∏ i, (X - C (lam i)))
+    (hq : q = p * ∏ ij : CorrelationIndex M, (X - C (combine (lam ij.val.1) (lam ij.val.2)))) :
+    (∀ z, q.IsRoot z → S z) ↔ ∀ z, p.IsRoot z → S z := by
+  simp only [hq, Polynomial.root_mul, hp, roots_of_factors]
+  refine ⟨fun h z hz => h z (.inl hz), fun h z hz => hz.elim (h z) ?_⟩
+  rintro ⟨ij, rfl⟩
+  exact hS _ _ (h _ ⟨_, rfl⟩) (h _ ⟨_, rfl⟩)
 
 private theorem equilibrium_criteria {p q : ℂ[X]} (lam : Fin M → ℂ)
     (hp : p = ∏ i, (X - C (lam i)))
@@ -726,38 +669,24 @@ private theorem equilibrium_criteria {p q : ℂ[X]} (lam : Fin M → ℂ)
     (EquilibriumStable q ↔ EquilibriumStable p) ∧
     (EquilibriumUnstable q ↔ EquilibriumUnstable p) ∧
     (EquilibriumNeutral q ↔ EquilibriumNeutral p) := by
-  have hroots := roots_of_blocks lam (· + ·) hq
-  have hroot (i : Fin M) : p.IsRoot (lam i) := by rw [hp, roots_of_factors]; exact ⟨i, rfl⟩
-  have hin {z : ℂ} (hz : p.IsRoot z) : q.IsRoot z := (hroots z).mpr (.inl hz)
-  have hbound (h : ∀ z, p.IsRoot z → z.re ≤ 0) (z : ℂ) (hz : q.IsRoot z) : z.re ≤ 0 := by
-    rcases (hroots z).mp hz with hz | ⟨ij, rfl⟩
-    · exact h z hz
-    · rw [Complex.add_re]
-      exact add_nonpos (h _ (hroot _)) (h _ (hroot _))
-  refine ⟨⟨fun h _ hz => h _ (hin hz), ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-  · intro h z hz
-    rcases (hroots z).mp hz with hz | ⟨ij, rfl⟩
-    · exact h z hz
-    · rw [Complex.add_re]
-      exact add_neg (h _ (hroot _)) (h _ (hroot _))
-  · intro h
-    by_contra h'
-    obtain ⟨z, hz, hzpos⟩ := h
-    exact (not_lt_of_ge (hbound (fun a ha => le_of_not_gt fun hgt => h' ⟨a, ha, hgt⟩) z hz))
-      hzpos
-  · rintro ⟨z, hz, hr⟩
-    exact ⟨z, hin hz, hr⟩
+  have hbound := forall_roots_of_blocks (fun z => z.re ≤ 0) (· + ·)
+    (fun _ _ ha hb => add_nonpos ha hb) lam hp hq
+  refine ⟨forall_roots_of_blocks (fun z => z.re < 0) (· + ·)
+    (fun _ _ ha hb => add_neg ha hb) lam hp hq, ?_, ⟨?_, ?_⟩⟩
+  · simpa only [EquilibriumUnstable, not_forall, exists_prop, not_le] using not_congr hbound
   · rintro ⟨h, z, hz, hr⟩
-    have hpbound : ∀ z, p.IsRoot z → z.re ≤ 0 := fun z hz => h z (hin hz)
+    have hpbound := hbound.mp h
     refine ⟨hpbound, ?_⟩
-    rcases (hroots z).mp hz with hz | ⟨ij, rfl⟩
+    rw [hq, Polynomial.root_mul, roots_of_factors] at hz
+    rcases hz with hz | ⟨ij, rfl⟩
     · exact ⟨z, hz, hr⟩
-    · rw [Complex.add_re] at hr
+    · have hroot (i : Fin M) : p.IsRoot (lam i) := by rw [hp, roots_of_factors]; exact ⟨i, rfl⟩
+      rw [Complex.add_re] at hr
       have hi := hpbound _ (hroot ij.val.1)
       have hj := hpbound _ (hroot ij.val.2)
       exact ⟨lam ij.val.1, hroot _, by linarith⟩
   · rintro ⟨h, z, hz, hr⟩
-    exact ⟨hbound h, z, hin hz, hr⟩
+    exact ⟨hbound.mpr h, z, hq ▸ Polynomial.root_mul_right_of_isRoot _ hz, hr⟩
 
 private theorem cycle_criteria {p q : ℂ[X]} (lam : Fin M → ℂ)
     (hp : p = ∏ i, (X - C (lam i)))
@@ -766,16 +695,10 @@ private theorem cycle_criteria {p q : ℂ[X]} (lam : Fin M → ℂ)
     (CycleUnstable q ↔ CycleUnstable p) ∧ (CycleStable p → CycleNeutral q) ∧
     (CycleNeutral p → CycleNeutral q) ∧ ¬CycleStable q ∧
     (∃ r : ℂ[X], q = (X - C 1) ^ 2 * r) := by
-  have hroots := roots_of_blocks lam (· * ·) hq
-  have hroot (i : Fin M) : p.IsRoot (lam i) := by rw [hp, roots_of_factors]; exact ⟨i, rfl⟩
-  have hin {z : ℂ} (hz : p.IsRoot z) : q.IsRoot z := (hroots z).mpr (.inl hz)
-  have hbound (h : ∀ z, p.IsRoot z → ‖z‖ ≤ 1) (z : ℂ) (hz : q.IsRoot z) : ‖z‖ ≤ 1 := by
-    rcases (hroots z).mp hz with hz | ⟨ij, rfl⟩
-    · exact h z hz
-    · rw [norm_mul]
-      calc
-        _ ≤ 1 * ‖lam ij.val.2‖ := mul_le_mul_of_nonneg_right (h _ (hroot _)) (norm_nonneg _)
-        _ ≤ 1 := by rw [one_mul]; exact h _ (hroot _)
+  have hbound := forall_roots_of_blocks (fun z => ‖z‖ ≤ 1) (· * ·)
+    (fun a b ha hb => (norm_mul a b).trans_le
+      ((mul_le_of_le_one_left (norm_nonneg b) ha).trans hb)) lam hp hq
+  have hin : q.IsRoot 1 := hq ▸ Polynomial.root_mul_right_of_isRoot _ hphase
   obtain ⟨i, hi⟩ := (roots_of_factors lam 1).mp (hp ▸ hphase)
   obtain ⟨s, hs⟩ := Polynomial.dvd_iff_isRoot.mpr hphase
   let c : ℂ[X] := ∏ ij : CorrelationIndex M, (X - C (lam ij.val.1 * lam ij.val.2))
@@ -787,24 +710,17 @@ private theorem cycle_criteria {p q : ℂ[X]} (lam : Fin M → ℂ)
     change q = p * c at hq
     rw [hq, hs, hr]
     ring
-  refine ⟨⟨?_, ?_⟩, ?_, ?_, ?_, ⟨s * r, hsq⟩⟩
-  · intro h
-    by_contra h'
-    obtain ⟨z, hz, hzpos⟩ := h
-    exact (not_lt_of_ge (hbound (fun a ha => le_of_not_gt fun hgt => h' ⟨a, ha, hgt⟩) z hz))
-      hzpos
-  · rintro ⟨z, hz, hzpos⟩
-    exact ⟨z, hin hz, hzpos⟩
+  refine ⟨?_, ?_, ?_, ?_, ⟨s * r, hsq⟩⟩
+  · simpa only [CycleUnstable, not_forall, exists_prop, not_le] using not_congr hbound
   · rintro ⟨r', hr', h⟩
-    refine ⟨hbound ?_, 1, hin hphase, norm_one⟩
+    refine ⟨hbound.mpr ?_, 1, hin, norm_one⟩
     intro z hz
     rw [hr', Polynomial.IsRoot.def, Polynomial.eval_mul, mul_eq_zero,
       Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C, sub_eq_zero] at hz
     rcases hz with rfl | hz
     · exact norm_one.le
     · exact (h _ hz).le
-  · intro h
-    exact ⟨hbound h.1, 1, hin hphase, norm_one⟩
+  · exact fun h => ⟨hbound.mpr h.1, 1, hin, norm_one⟩
   · rintro ⟨r', hr', h⟩
     have he : r' = (X - C 1) * (s * r) := by
       apply mul_left_cancel₀ (Polynomial.X_sub_C_ne_zero (1 : ℂ))
@@ -904,11 +820,7 @@ private theorem fundamental_blocks {ε : ℝ} (hε : 0 < ε) {A Φ : ℝ → Mat
     apply linear_solution_unique hε hJ (fundamental_mulVec hΞ _) ?_ ?_ t
     · intro s
       rw [hmean]
-      apply hasDerivAt_pi.mpr
-      intro p
-      cases p with
-      | inl i => exact hasDerivAt_pi.mp (fundamental_mulVec hΦ z s) i
-      | inr p => exact hasDerivAt_const _ _
+      exact (embedMean M).hasFDerivAt.comp_hasDerivAt s (fundamental_mulVec hΦ z s)
     · rw [hΞ.1, hΦ.1, Matrix.one_mulVec, Matrix.one_mulVec]
   have hright (y : MomentIndex M → ℝ) :
       (Ξ t *ᵥ y) ∘ Sum.inr = onSymm (congruence (Φ t) (Φ t)) *ᵥ (y ∘ Sum.inr) := by
@@ -935,26 +847,16 @@ private theorem phase_fixed {ε : ℝ} (hε : 0 < ε) {F : (Fin M → ℝ) → F
 
 private theorem characteristic_root_one {A : Matrix (Fin M) (Fin M) ℝ} {v : Fin M → ℝ}
     (hv : v ≠ 0) (h : A *ᵥ v = v) : (characteristic A).IsRoot 1 := by
-  let B := A.map Complex.ofRealHom
-  let u := fun i => (v i : ℂ)
-  have hu : u ≠ 0 := by
-    intro he
-    apply hv
-    funext i
-    exact Complex.ofReal_injective (congrFun he i)
-  have hBu : B *ᵥ u = u := by
-    funext i
-    change (A.map Complex.ofRealHom *ᵥ (Complex.ofRealHom ∘ v)) i = (v i : ℂ)
-    rw [← RingHom.map_mulVec, h]
-    rfl
-  have he : Module.End.HasEigenvector B.toLin' 1 u := by
+  have he : Module.End.HasEigenvector A.toLin' 1 v := by
     rw [Module.End.hasEigenvector_iff, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply,
       one_smul]
-    exact ⟨hBu, hu⟩
-  change B.charpoly.IsRoot 1
-  rw [← Matrix.charpoly_toLin']
-  exact (Module.End.hasEigenvalue_iff_isRoot_charpoly _ _).mp
+    exact ⟨h, hv⟩
+  have hr := (Module.End.hasEigenvalue_iff_isRoot_charpoly _ _).mp
     (Module.End.hasEigenvalue_of_hasEigenvector he)
+  rw [Matrix.charpoly_toLin'] at hr
+  change (A.map Complex.ofRealHom).charpoly.IsRoot 1
+  rw [Matrix.charpoly_map]
+  simpa only [map_one] using hr.map (f := Complex.ofRealHom)
 
 end FundamentalMatrices
 
@@ -1055,7 +957,7 @@ public theorem uncorrelated_stability (M : ℕ) (hM : 0 < M)
           characteristic A * ∏ ij : CorrelationIndex M,
             (X - C (lam ij.val.1 + lam ij.val.2)) := by
         change J = fromBlocks A B 0 (onSymm (lyapunov A)) at hB
-        rw [hB, characteristic_fromBlocks, characteristic_lyapunov, hd]
+        rw [hB, characteristic_fromBlocks, characteristic_onSymm (map_lyapunov A), hd]
       have hc := equilibrium_criteria lam hp hq
       exact ⟨hc.1, hc.2.1, hc.2.2, lam, hp, hq.trans (congrArg (· * _) hp)⟩
   · intro T ν _ hT _ hν hv Φ Ξ hΦ hΞ
@@ -1065,12 +967,7 @@ public theorem uncorrelated_stability (M : ℕ) (hM : 0 < M)
     let J := fun t => jacobian G (uncorrelated M (ν t))
     have hνc : Continuous ν := continuous_iff_continuousAt.mpr fun t => (hν t).continuousAt
     have hAc : Continuous A := (wc_jacobian_smooth w α I f hf).continuous.comp hνc
-    have hunc : Continuous (fun t => uncorrelated M (ν t)) := by
-      apply continuous_pi
-      intro p
-      cases p with
-      | inl i => exact (continuous_apply i).comp hνc
-      | inr p => exact continuous_const
+    have hunc : Continuous (fun t => uncorrelated M (ν t)) := (embedMean M).continuous.comp hνc
     have hJc : Continuous J := by
       apply continuous_pi fun i => continuous_pi fun j => ?_
       change Continuous
@@ -1085,7 +982,8 @@ public theorem uncorrelated_stability (M : ℕ) (hM : 0 < M)
     have hq : characteristic (Ξ T) =
         characteristic (Φ T) * ∏ ij : CorrelationIndex M,
           (X - C (lam ij.val.1 * lam ij.val.2)) := by
-      rw [hB, characteristic_fromBlocks, characteristic_congruence, hd]
+      rw [hB, characteristic_fromBlocks,
+        characteristic_onSymm (map_congruence (Φ T) (Φ T)), hd]
     let v := F (ν 0)
     have hfix : Φ T *ᵥ v = v :=
       phase_fixed hε ((wc_smooth w α I f hf).differentiable (by simp)) hν hT hAc hΦ

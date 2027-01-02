@@ -19,12 +19,18 @@
 - [The infinitesimal model as a limit of many loci](infinitesimal-model-as-a-limit-of-many-loci.md)
 
 - [The infinitesimal model of inheritance](infinitesimal-model-definition.md)
+- [Possible gametes from random chromosome alignment in meiosis](random-alignment-of-chromosomes-in-meiosis.md)
 - [The Bulmer effect: selection reduces additive variance](bulmer-effect.md)
 
 - [Neutral drift of the mean of an additive trait under the infinitesimal model](neutral-drift-of-a-quantitative-trait-mean.md)
 - [Offspring covariance under random parent sampling](offspring-covariance-under-random-parent-sampling.md)
 - [Mean pedigree inbreeding under Wright–Fisher mating](mean-pedigree-inbreeding-under-random-mating.md)
 - [Infinitesimal inheritance kernels in hermaphroditic populations](infinitesimal-inheritance-kernels-in-hermaphroditic-populations/README.md)
+- [Diploid identity-by-descent coefficients](diploid-identity-by-descent-coefficients.md)
+- [Inbreeding coefficient is the kinship of the parents](../pedigree-kinship-and-inbreeding/inbreeding-of-parents-eq-some.md)
+- [Diploid identity-by-descent recursion for distinct individuals](diploid-identity-by-descent-recursion.md)
+- [A recessive tester reveals the transmitted allele](recessive-tester-reveals-transmitted-allele.md)
+- [Genotype proportions among yellow F2 pea offspring](genotype-proportions-among-yellow-f2-peas.md)
 - [Empirical frequency of an F2 pea trait](empirical-frequency-of-an-f2-pea-trait.md)
 - [Joint genotype distribution in the dihybrid F2](joint-genotype-distribution-in-the-dihybrid-f2.md)
 - [Mouse coat-color phenotype map](mouse-coat-color-phenotype-map.md)

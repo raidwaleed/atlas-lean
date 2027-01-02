@@ -27,6 +27,7 @@ Here $S_j$ denotes the symmetric group on $j$ letters.
 
 ## Proof depends on
 
+- [Primitive rational monodromy with two inertia cycles](primitive-rational-monodromy-with-two-inertia-cycles.md)
 - [Irreducibility of the reduced relation polynomial](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/irreducible-relation.md)
 - [Lüroth’s theorem](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/luroth-theorem.md)
 - [Primitivity and maximal point stabilizers](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/maximal-point-stabilizer.md)
@@ -34,7 +35,7 @@ Here $S_j$ denotes the symmetric group on $j$ letters.
 
 ## Expansion
 
-Separate the action on the roots and the permutation at the two poles from the classification of possible groups. Include the point stabilizer in the product action, not just the abstract group.
+Identify the classification input for the primitive action with two cycles. Include the point stabilizer in the product action, not just the abstract group.
 
 ## Sources
 

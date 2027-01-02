@@ -2,6 +2,9 @@
 
 Roots of polynomials over p-adic and complete nonarchimedean fields: Hensel lifting and explicit p-adic roots, Newton polygons, Strassmann's theorem, Krasner's lemma and continuity of root clusters, and roots modulo every power of p.
 
+Mathematics Subject Classification (MSC2020): 11S05.
+
+- [Polynomials over local fields: core results](polynomials-over-local-fields-core-results.md)
 - [Krasner's lemma](krasner-s-lemma/README.md)
 - [Points of valuation one of two-variable polynomials](points-of-valuation-one-of-two-variable-polynomi/README.md)
 - [Strassmann’s zero bound](strassmann-zero-bound.md)

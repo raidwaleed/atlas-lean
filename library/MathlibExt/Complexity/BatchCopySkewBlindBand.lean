@@ -26,6 +26,14 @@ pair variance equals eight times the triple variance in these units. There every
 strictly between half and all the pair reading occurs, even among genuine two-point sources
 with both probabilities and copying rates interior.
 
+The two copying rates can be any probabilities, not only interior ones as in the formal
+statement (the values zero and one are not formalised here). Still take a nonzero source third
+moment, and write $A,B$ for the pair and triple readings of the second moment and $C,D$ for
+those of the third. Any source variance $V$ that gives these readings satisfies
+$(2D-3C)V=3AD-4BC$, and $2D=3C$ exactly when $9A=8B$. Off that line both moments and both rates
+are therefore identified as before. On it the variances that occur are those from half the
+pair reading to all of it, now with both ends.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.14, p. 37, studies moments of scores. The batch-copy
 calibration and its exceptional band are proved here. -/

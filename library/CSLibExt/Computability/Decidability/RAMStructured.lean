@@ -33,6 +33,8 @@ that registers `0, …, K` are free for variables and all registers after the in
 
 ## Main results
 
+* `RAMCmd.ramResolve_eq_res` and `RAMCmd.ramDestIndex_eq_dest`: operands and store destinations mean
+  the same in structured programs as on the machine.
 * `RAMCmd.Runs.ramExecN_compile`: the compiled program executes each run with the same number of
   steps.
 * `RAMCmd.Spec.ramAnswersWithin`: from a specification of a structured program to the steps of the
@@ -84,17 +86,27 @@ inductive RAMCmd where
 namespace RAMCmd
 
 /-- **Operand value in given registers.** The number that an operand of the random-access machine
-denotes when the registers have the given contents. -/
+denotes when the registers have the given contents, as `RAMCmd.ramResolve_eq_res` states. -/
 def res (s : ℕ → ℕ) : RAMAddr → ℕ
   | .imm n => n
   | .dir r => s r
   | .ind r => s (s r)
 
 /-- **Store destination in given registers.** The register that a store destination of the
-random-access machine denotes when the registers have the given contents. -/
+random-access machine denotes when the registers have the given contents, as
+`RAMCmd.ramDestIndex_eq_dest` states. -/
 def dest (s : ℕ → ℕ) : RAMDest → ℕ
   | .dir r => r
   | .ind r => s r
+
+/-- **Operand values on the machine.** In every state of the random-access machine, an operand
+resolves to its value in the registers of the state. -/
+theorem ramResolve_eq_res (s : RAMState) (a : RAMAddr) : ramResolve s a = res s.regs a := rfl
+
+/-- **Store destinations on the machine.** In every state of the random-access machine, a store
+writes to the register that its destination denotes in the registers of the state. -/
+theorem ramDestIndex_eq_dest (s : RAMState) (d : RAMDest) : ramDestIndex s d = dest s.regs d :=
+  rfl
 
 /-- **Effect of one summand.** Adds the value of the operand to `x` if the flag is `true`, and
 subtracts it with truncation at `0` if the flag is `false`. -/
@@ -174,8 +186,16 @@ private theorem ramExecN_add (prog : List RAMInstr) (m n : ℕ) (s : RAMState) :
 private theorem ramExecN_one (prog : List RAMInstr) (s : RAMState) :
     ramExecN prog 1 s = ramStep prog s := rfl
 
-private theorem ramResolve_eq (o a : ℕ) (s : ℕ → ℕ) (x : RAMAddr) :
-    ramResolve ⟨o, a, s⟩ x = res s x := by cases x <;> rfl
+/-- Suppose that a program loads an operand at address `o` and jumps to `q` at address `o + 1` if
+the accumulator is `0`, as conditionals and loops do at their start. Then `n + 2` steps from `o` do
+the same as `n` steps from `q` if the value of the operand is `0`, and from `o + 2` otherwise, with
+this value in the accumulator. -/
+private theorem ramExecN_test {prog : List RAMInstr} {o q : ℕ} {a : RAMAddr}
+    (h : At prog o [.load a, .jz q]) (x : ℕ) (s : ℕ → ℕ) (n : ℕ) :
+    ramExecN prog (n + 2) ⟨o, x, s⟩ =
+      ramExecN prog n ⟨if res s a = 0 then q else o + 2, res s a, s⟩ := by
+  change ramExecN prog n (ramStep prog (ramStep prog _)) = _
+  simp only [ramStep, At.head h, At.head (At.tail h), ramResolve_eq_res]
 
 private theorem ramExecN_bumps {prog : List RAMInstr} {bs : List (Bool × RAMAddr)} {o : ℕ}
     (h : At prog o (bs.map fun b ↦ if b.1 then .add b.2 else .sub b.2)) (x : ℕ) (s : ℕ → ℕ) :
@@ -187,7 +207,7 @@ private theorem ramExecN_bumps {prog : List RAMInstr} {bs : List (Bool × RAMAdd
     have hstep : ramStep prog ⟨o, x, s⟩ = ⟨o + 1, bump s x b, s⟩ := by
       have := At.head h
       rcases b with ⟨_ | _, a⟩ <;> simp only [ramStep] <;> rw [this] <;>
-        simp [bump, ramResolve_eq]
+        simp [bump, ramResolve_eq_res]
     rw [hstep, ih (At.tail h), List.foldl_cons, add_assoc]
 
 /-- **Correctness of the compiler.** If the structured program `c` runs from registers `s` to
@@ -203,9 +223,7 @@ theorem Runs.ramExecN_compile {c : RAMCmd} {s s' : ℕ → ℕ} {n : ℕ} (h : R
   | skip s => exact ⟨x, rfl⟩
   | set d a bs s =>
     have h₁ : ramStep prog ⟨o, x, s⟩ = ⟨o + 1, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head hc]
-      simp [ramResolve_eq]
+      simp only [ramStep, At.head hc, ramResolve_eq_res]
     have h₂ := ramExecN_bumps (At.tail (At.left hc)) (res s a) s
     have h₃ := At.head (At.right hc)
     refine ⟨bs.foldl (bump s) (res s a), ?_⟩
@@ -214,8 +232,8 @@ theorem Runs.ramExecN_compile {c : RAMCmd} {s s' : ℕ → ℕ} {n : ℕ} (h : R
     simp only [List.length_cons, List.length_map] at h₃
     simp only [ramStep]
     rw [show o + 1 + bs.length = o + (bs.length + 1) by omega, h₃]
-    simp only [size, RAMState.mk.injEq, true_and]
-    exact ⟨by omega, by cases d <;> rfl⟩
+    simp only [size, ramDestIndex_eq_dest]
+    rfl
   | seq hp hq ihp ihq =>
     obtain ⟨y, hy⟩ := ihp x (At.left hc)
     have hr := At.right hc
@@ -223,69 +241,37 @@ theorem Runs.ramExecN_compile {c : RAMCmd} {s s' : ℕ → ℕ} {n : ℕ} (h : R
     obtain ⟨z, hz⟩ := ihq y hr
     exact ⟨z, by rw [ramExecN_add, hy, hz, size, add_assoc]⟩
   | @ifz_zero a p q s t n h hp ih =>
-    have h₁ : ramStep prog ⟨o, x, s⟩ = ⟨o + 1, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.left (At.left (At.left hc)))]
-      simp [ramResolve_eq]
-    have h₂ : ramStep prog ⟨o + 1, res s a, s⟩ = ⟨o + q.size + 3, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.tail (At.left (At.left (At.left hc))))]
-      simp [h]
     have hr := At.right hc
     simp only [List.length_append, length_compile, List.length_cons, List.length_nil] at hr
     rw [show o + (0 + 1 + 1 + q.size + (0 + 1)) = o + q.size + 3 by omega] at hr
     obtain ⟨y, hy⟩ := ih (res s a) hr
     refine ⟨y, ?_⟩
-    rw [show n + 2 = 1 + (1 + n) by omega, ramExecN_add, ramExecN_one, h₁, ramExecN_add,
-      ramExecN_one, h₂, hy]
+    rw [ramExecN_test (At.left (At.left (At.left hc))), ite_eq_left h, hy]
     simp only [size, RAMState.mk.injEq, and_true]
     omega
   | @ifz_ne a p q s t n h hq ih =>
-    have h₁ : ramStep prog ⟨o, x, s⟩ = ⟨o + 1, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.left (At.left (At.left hc)))]
-      simp [ramResolve_eq]
-    have h₂ : ramStep prog ⟨o + 1, res s a, s⟩ = ⟨o + 2, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.tail (At.left (At.left (At.left hc))))]
-      simp [h]
     obtain ⟨y, hy⟩ := ih (o := o + 2) (res s a) (At.right (At.left (At.left hc)))
     have hj := At.head (At.right (At.left hc))
     simp only [List.length_append, length_compile, List.length_cons, List.length_nil] at hj
     refine ⟨y, ?_⟩
-    rw [show n + 3 = 1 + (1 + (n + 1)) by omega, ramExecN_add, ramExecN_one, h₁, ramExecN_add,
-      ramExecN_one, h₂, ramExecN_add, hy, ramExecN_one]
+    rw [show n + 3 = n + 1 + 2 from rfl, ramExecN_test (At.left (At.left (At.left hc))),
+      ite_eq_right h, ramExecN_add, hy, ramExecN_one]
     simp only [ramStep]
     rw [show o + 2 + q.size = o + (0 + 1 + 1 + q.size) by omega, hj]
     simp only [size, RAMState.mk.injEq, and_true]
     omega
   | @loop_zero a p s h =>
-    have h₁ : ramStep prog ⟨o, x, s⟩ = ⟨o + 1, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.left (At.left hc))]
-      simp [ramResolve_eq]
-    have h₂ : ramStep prog ⟨o + 1, res s a, s⟩ = ⟨o + p.size + 3, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.tail (At.left (At.left hc)))]
-      simp [h]
-    exact ⟨res s a, by rw [show 2 = 1 + 1 by rfl, ramExecN_add, ramExecN_one, ramExecN_one,
-      h₁, h₂, size, add_assoc]⟩
+    exact ⟨res s a, by
+      rw [show 2 = 0 + 2 from rfl, ramExecN_test (At.left (At.left hc)), ite_eq_left h]
+      rfl⟩
   | @loop_ne a p s t u m n h hp hw ihp ihw =>
-    have h₁ : ramStep prog ⟨o, x, s⟩ = ⟨o + 1, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.left (At.left hc))]
-      simp [ramResolve_eq]
-    have h₂ : ramStep prog ⟨o + 1, res s a, s⟩ = ⟨o + 2, res s a, s⟩ := by
-      simp only [ramStep]
-      rw [At.head (At.tail (At.left (At.left hc)))]
-      simp [h]
     obtain ⟨y, hy⟩ := ihp (o := o + 2) (res s a) (At.right (At.left hc))
     have hj := At.head (At.right hc)
     simp only [List.length_append, length_compile, List.length_cons, List.length_nil] at hj
     obtain ⟨z, hz⟩ := ihw y hc
     refine ⟨z, ?_⟩
-    rw [show m + n + 3 = 1 + (1 + (m + (1 + n))) by omega, ramExecN_add, ramExecN_one, h₁,
-      ramExecN_add, ramExecN_one, h₂, ramExecN_add, hy, ramExecN_add, ramExecN_one]
+    rw [show m + n + 3 = m + (1 + n) + 2 by omega, ramExecN_test (At.left (At.left hc)),
+      ite_eq_right h, ramExecN_add, hy, ramExecN_add, ramExecN_one]
     have h₃ : ramStep prog ⟨o + 2 + p.size, y, t⟩ = ⟨o, y, t⟩ := by
       simp only [ramStep]
       rw [show o + 2 + p.size = o + (0 + 1 + 1 + p.size) by omega, hj]

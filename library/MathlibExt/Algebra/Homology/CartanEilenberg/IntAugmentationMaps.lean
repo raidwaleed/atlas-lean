@@ -19,7 +19,8 @@ public import MathlibExt.Algebra.Homology.CartanEilenberg.IntComparison
 
 Every map here is induced by an actual bicomplex map. Its compatibility with
 the actual source and target augmentations follows from the original row-zero
-augmentation square. The integer complex degree is unrestricted.
+augmentation square; for the column and cycle squares in degree `p`, its degree-`p`
+component suffices. The integer complex degree is unrestricted.
 -/
 
 @[expose] public noncomputable section
@@ -44,13 +45,15 @@ theorem columnComplexMap_f_zero (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (w : P.bicomplex ⟶ Q.bicomplex) (p : ℤ) :
     (P.columnComplexMap Q w p).f 0 = (colZeroMap w).f p := rfl
 
-/-- The row-zero square `colZeroMap w ≫ Q.aug = P.aug ≫ f` implies the column
-augmentation square through the actual degree-zero component. -/
+/-- The degree-`p` component `(colZeroMap w).f p ≫ Q.aug.f p = P.aug.f p ≫ f.f p` of
+the row-zero square implies the column augmentation square through the actual
+degree-zero component. The full row-zero square `colZeroMap w ≫ Q.aug = P.aug ≫ f`
+is the special case obtained from `HomologicalComplex.congr_hom`. -/
 @[reassoc]
 theorem columnComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (p : ℤ) :
+    (w : P.bicomplex ⟶ Q.bicomplex) (p : ℤ)
+    (hw : (colZeroMap w).f p ≫ Q.aug.f p = P.aug.f p ≫ f.f p) :
     P.columnComplexMap Q w p ≫ Q.columnAugmentation p =
       P.columnAugmentation p ≫ (ChainComplex.single₀ C).map (f.f p) := by
   apply (ChainComplex.toSingle₀Equiv (colCx P.bicomplex p) (B.X p)).injective
@@ -59,8 +62,7 @@ theorem columnComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     (P.columnAugmentation p).f 0 ≫ ((ChainComplex.single₀ C).map (f.f p)).f 0
   rw [P.columnComplexMap_f_zero, Q.columnAugmentation_f_zero,
     P.columnAugmentation_f_zero, ChainComplex.single₀_map_f_zero]
-  change (colZeroMap w ≫ Q.aug).f p = (P.aug ≫ f).f p
-  exact HomologicalComplex.congr_hom hw p
+  exact hw
 
 /-- The actual Nat restriction of the cycles map of the flipped bicomplex map. -/
 def cyclesComplexMap (P : CartanEilenbergResolutionInt A)
@@ -77,12 +79,15 @@ theorem cyclesComplexMap_f_zero (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (w : P.bicomplex ⟶ Q.bicomplex) (p : ℤ) :
     (P.cyclesComplexMap Q w p).f 0 = cyclesMap (colZeroMap w) p := rfl
 
-/-- The actual cycle augmentation square is induced by the original row square. -/
+/-- The actual cycle augmentation square is induced by the degree-`p` component
+`(colZeroMap w).f p ≫ Q.aug.f p = P.aug.f p ≫ f.f p` of the original row square. The
+full row square `colZeroMap w ≫ Q.aug = P.aug ≫ f` is the special case obtained from
+`HomologicalComplex.congr_hom`. -/
 @[reassoc]
 theorem cyclesComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     (Q : CartanEilenbergResolutionInt B) (f : A ⟶ B)
-    (w : P.bicomplex ⟶ Q.bicomplex)
-    (hw : colZeroMap w ≫ Q.aug = P.aug ≫ f) (p : ℤ) :
+    (w : P.bicomplex ⟶ Q.bicomplex) (p : ℤ)
+    (hw : (colZeroMap w).f p ≫ Q.aug.f p = P.aug.f p ≫ f.f p) :
     P.cyclesComplexMap Q w p ≫ Q.cyclesAugmentation p =
       P.cyclesAugmentation p ≫ (ChainComplex.single₀ C).map (cyclesMap f p) := by
   apply (ChainComplex.toSingle₀Equiv (hCycles P.bicomplex p) (B.cycles p)).injective
@@ -93,9 +98,9 @@ theorem cyclesComplexMap_comp_augmentation (P : CartanEilenbergResolutionInt A)
     P.cyclesAugmentation_f_zero, ChainComplex.single₀_map_f_zero]
   change cyclesMap (colZeroMap w) p ≫ cyclesMap Q.aug p =
     cyclesMap P.aug p ≫ cyclesMap f p
-  have h := congrArg (fun g : (P.bicomplex.flip).X 0 ⟶ B => cyclesMap g p) hw
-  exact (cyclesMap_comp (colZeroMap w) Q.aug p).symm.trans
-    (h.trans (cyclesMap_comp P.aug f p))
+  rw [← cyclesMap_comp, ← cyclesMap_comp]
+  apply (cancel_mono (B.iCycles p)).1
+  rw [cyclesMap_i, cyclesMap_i, HomologicalComplex.comp_f, HomologicalComplex.comp_f, hw]
 
 /-- The actual total augmentation respects an actual augmentation square. -/
 @[reassoc]
@@ -110,7 +115,7 @@ theorem totalAugmentation_naturality (P : CartanEilenbergResolutionInt A)
   totalAugmentationDownInt_naturality P.aug Q.aug
     P.aug_vertical_zero Q.aug_vertical_zero w f hw
 
-variable {D : Type uD} [Category.{vD} D] [Abelian D]
+variable {D : Type uD} [Category.{vD} D] [Preadditive D]
 
 /-- Applying `F` to the original row square gives the actual mapped row square. -/
 theorem mappedAugmentation_square (P : CartanEilenbergResolutionInt A)

@@ -302,7 +302,7 @@ private lemma exists_cut [Finite V] (hE : ∀ e ∈ E, ¬ e.IsDiag) :
   have h₂ : {e ∈ E | ¬ (e.map c').IsDiag ∧ v ∉ e} = {e ∈ E | ¬ (e.map c).IsDiag ∧ v ∉ e} := by
     refine filter_congr fun e _ => and_congr_left fun hv => ?_
     have : e.map c' = e.map c :=
-      Sym2.map_congr fun w hw => Function.update_of_ne (by rintro rfl; exact hv hw) _ _
+      Sym2.map_congr rfl fun w hw => Function.update_of_ne (by rintro rfl; exact hv hw) _ _
     rw [this]
   have h := hc c' (mem_univ _)
   simp only [Φ] at h

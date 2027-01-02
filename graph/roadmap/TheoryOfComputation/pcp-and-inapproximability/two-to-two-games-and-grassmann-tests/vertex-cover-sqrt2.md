@@ -17,5 +17,5 @@ Apply the $2$-to-$2$ theorem and the standard reduction from label cover to inde
 ## Sources
 
 - S. Khot, D. Minzer, M. Safra, "On independent sets, 2-to-2 games, and Grassmann graphs", STOC (2017), ECCC TR16-124.
-- S. Khot, D. Minzer, M. Safra, "Pseudorandom sets in Grassmann graph have near-perfect expansion", FOCS (2018); Annals of Mathematics 198 (2023), ECCC TR18-006.
+- S. Khot, D. Minzer, M. Safra, "Pseudorandom sets in Grassmann graph have near-perfect expansion", FOCS (2018); Annals of Mathematics 198 (2023), 1–92; ECCC TR18-006, revision 2, p. 6: the gap in §1.3.1 (Hardness Results), second item, and the 2-to-2 Games Theorem as Theorem 1.4 in §1.3.
 - I. Dinur, S. Safra, "On the hardness of approximating minimum vertex cover", Annals of Mathematics 162 (2005) 439-485.

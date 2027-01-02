@@ -1,24 +1,28 @@
 # An agent with psychological preferences
 
-The state space $\Theta$ and the action space $A$ are nonempty compact metrizable spaces, and $\Delta \Theta$, the space of Borel probability measures on $\Theta$ with the weak* topology, is again compact and metrizable. The agent has a prior $\mu \in \Delta \Theta$ of full support and a measurable utility $u : A \times \Theta \times \Delta \Theta \to \mathbb{R}$ over outcomes $(a, \theta, \nu)$, where $\nu$ is his posterior belief when he acts; write $u(a, \nu) = \int_\Theta u(a, \theta, \nu)\, d\nu(\theta)$. Assume either that $u : A \times \Delta \Theta \to \mathbb{R}$ is continuous, or that it is upper semicontinuous and $\Theta$ is finite. The agent's *indirect utility* is $U(\nu) = \max_{a \in A} u(a, \nu)$.
+Let $\Theta$, the set of states, and $A$, the set of actions, be nonempty compact metrizable spaces with their Borel sets. A *belief* is a Borel probability measure on $\Theta$. The space $\Delta \Theta$ of all beliefs carries the weak topology, in which $\nu_n \to \nu$ when $\int g\, d\nu_n \to \int g\, d\nu$ for every continuous $g : \Theta \to \mathbb{R}$, and its Borel sets.
 
-An *information policy* is an element of
+An *agent with psychological preferences* consists of
+
+- a prior belief $\mu \in \Delta \Theta$ of full support: every nonempty open subset of $\Theta$ has positive probability under $\mu$;
+- a measurable utility $u : A \times \Theta \times \Delta \Theta \to \mathbb{R}$, where $u(a, \theta, \nu)$ is the agent's utility when he takes the action $a$, the state is $\theta$ and his belief is $\nu$, such that $\theta \mapsto u(a, \theta, \nu)$ is $\nu$-integrable for every $a \in A$ and every $\nu \in \Delta \Theta$.
+
+His *reduced utility* is the function
 
 $$
-\mathcal R(\mu) = \Big\{ p \in \Delta \Delta \Theta : \int_{\Delta \Theta} \nu(\hat\Theta)\, dp(\nu) = \mu(\hat\Theta) \text{ for every Borel } \hat\Theta \subseteq \Theta \Big\},
+u(a, \nu) = \int_\Theta u(a, \theta, \nu)\, d\nu(\theta), \qquad a \in A,\ \nu \in \Delta \Theta,
 $$
 
-the distributions of posterior beliefs whose mean is the prior. For $p, q \in \mathcal R(\mu)$, $p$ is *more informative* than $q$, written $p \succeq_B q$, if $p$ is a mean-preserving spread of $q$: there is a measurable $r : \operatorname{supp}(q) \to \Delta \Delta \Theta$ with $r(\cdot \mid t) \in \mathcal R(t)$ for every $t \in \operatorname{supp}(q)$ and $p(S) = \int r(S \mid t)\, dq(t)$ for every Borel $S \subseteq \Delta \Theta$.
+and it is required to satisfy at least one of two conditions:
 
-The agent is *psychologically information-loving* (respectively *-averse*, *-neutral*) if $\int u(a, \cdot)\, dp \ge \int u(a, \cdot)\, dq$ (respectively $\le$, $=$) for every $a \in A$ and all $p, q \in \mathcal R(\mu)$ with $p \succeq_B q$, and *behaviorally information-loving* (respectively *-averse*, *-neutral*) if the same holds with $U$ in place of $u(a, \cdot)$. A policy $p \in \mathcal R(\mu)$ is *optimal* if $\int U\, dp \ge \int U\, dq$ for every $q \in \mathcal R(\mu)$.
+- $(a, \nu) \mapsto u(a, \nu)$ is continuous on $A \times \Delta \Theta$; or
+- $(a, \nu) \mapsto u(a, \nu)$ is upper semicontinuous on $A \times \Delta \Theta$ and $\Theta$ is finite.
 
-## Depends on
+See [the indirect utility](indirect-utility-of-a-psychological-agent.md) for the agent's best reduced utility at a belief, [information policies](information-policies.md) for what he can be told, [optimal information policies](optimal-information-policy.md) for the expert's problem, and [psychologically](psychologically-information-loving-agent.md) and [behaviorally](behaviorally-information-loving-agent.md) information-loving agents for his attitudes toward information.
 
-None: the definition introduces every object it uses.
+## Remarks
 
-## Proof depends on
-
-None: a definition has no proof.
+The belief $\nu$ enters the reduced utility twice, as the distribution of the state and as an argument of the utility. The continuity condition is on the reduced utility, not on $u(a, \theta, \nu)$. The space $\Delta \Theta$ is again compact and metrizable. This is not part of the definition.
 
 ## Sources
 

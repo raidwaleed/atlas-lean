@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.NilpotentCase
 public import MathlibExt.GroupTheory.OrderFourAutomorphism.Internal.AlmostRegularInvolution
+import Mathlib.GroupTheory.IndexNormal
 
 /-!
 # Bounded series

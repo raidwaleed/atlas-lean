@@ -17,6 +17,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+public import Mathlib.Geometry.Euclidean.Sphere.Tangent
 
 /-!
 # The incenter bisects the mixtilinear touch chord

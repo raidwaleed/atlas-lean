@@ -99,7 +99,7 @@ lemma momentum_conservation_of_wave {Ω : Set (Fin 4 → ℝ)} (hΩ : IsOpen Ω)
         pderiv a (pderiv b u) y = fderiv ℝ (fderiv ℝ u) y (Pi.single a 1) (Pi.single b 1) := by
       intro a b
       unfold pderiv
-      rw [fderiv_clm_apply hd (differentiableAt_const _), fderiv_fun_const, Pi.zero_apply,
+      rw [fderiv_clm_apply hd (differentiableAt_const _), fderiv_const_apply,
         ContinuousLinearMap.comp_zero, zero_add]
       rfl
     intro a b

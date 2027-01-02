@@ -10,7 +10,7 @@ $$
 
 ## Depends on
 
-- [Binomial coefficients by recursion](binomial-coefficient-recursion.md)
+- [Binomial coefficients by recursion](../../../../Combinatorics/binomial-coefficients/binomial-coefficients-and-pascal-s-identity/binomial-coefficient-recursion.md)
 - [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources

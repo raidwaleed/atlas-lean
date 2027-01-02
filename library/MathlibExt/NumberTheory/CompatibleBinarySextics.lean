@@ -24,8 +24,8 @@ private lemma primitiveOfCertificates {f : R} (degree : f.natDegree = 6) (mon : 
     (cp9 : IsCoprime f (X ^ 9 - 1)) (cp21 : IsCoprime f (X ^ 21 - 1)) :
     f.IsPrimitivePolynomial := by
   have irr : Irreducible f := by
-    apply (irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by rw [degree]; decide)).mpr
-    rw [Nat.card_zmod,degree]; refine ⟨field,?_⟩
+    apply irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
+    rw [Nat.card_zmod,degree]; refine ⟨by norm_num,field,?_⟩
     intro m hd ne; have h := Nat.le_of_dvd (by decide : 0<6) hd
     interval_cases m <;> first | exact sub1 | exact sub2 | exact sub3 | exact (ne rfl).elim
                                | norm_num at hd

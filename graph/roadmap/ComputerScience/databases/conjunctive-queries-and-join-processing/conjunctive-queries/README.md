@@ -4,11 +4,16 @@
 - [Answer multiplicity of a conjunctive query on a bag database](output-multiplicity-on-a-bag-database.md)
 - [Answer multiplicity counts homomorphisms on databases without repeated facts](homomorphism-count-on-zero-one-inputs.md)
 - [Bag containment of conjunctive queries](bag-containment-of-conjunctive-queries.md)
+- [Support of a bag answer to a conjunctive query](support-of-a-bag-query-answer.md)
 - [Bag containment of conjunctive queries implies set containment, but not conversely](bag-containment-implies-set-containment.md)
+- [Set-equivalent Boolean queries can have unbounded multiplicity ratios](set-equivalence-and-unbounded-multiplicity-ratios.md)
 - [Bag equivalence of conjunctive queries](bag-equivalence-of-conjunctive-queries.md)
 - [Matching body positions after a variable map](matching-body-positions-after-a-variable-map.md)
 - [Mutual surjections on query occurrences](mutual-surjections-on-query-occurrences.md)
 - [Isomorphism of conjunctive queries with repeated atoms](isomorphism-of-conjunctive-queries-with-repetitions.md)
+- [Recovering fact counts from bounded bag weights](fact-counts-from-bounded-bag-weights.md)
+- [A surjection from a weighted canonical database test](surjection-from-a-weighted-canonical-database.md)
+- [Reindexing bag valuations under a query isomorphism](reindexing-bag-valuations.md)
 - [Bag equivalence is query isomorphism](bag-equivalence-iff-query-isomorphism.md)
 - [Colored incidence graphs for query occurrences](incidence-graphs-for-query-occurrences.md)
 - [Removing vertex colors with pendant vertices](removing-colors-from-query-incidence-graphs.md)
@@ -24,6 +29,7 @@
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
 - [Homomorphism criterion for containment of conjunctive queries with inequalities](containment-of-cqs-with-inequalities-via-homomorphic-images.md)
 - [Truth of universal-existential Boolean formulas is $\Pi_2^p$-complete](forall-exists-boolean-formulas-pi2p-complete.md)
+- [Truth of universal-existential formulas reduces to containment of conjunctive queries with inequalities](forall-exists-formulas-reduce-to-containment-of-cqs-with-inequalities.md)
 - [Containment of conjunctive queries with inequalities is Π2p-complete](containment-of-cqs-with-inequalities-is-pi2p-complete.md)
 - [Containment of unions of conjunctive queries with inequalities is Π2p-complete](containment-of-ucqs-with-inequalities-is-pi2p-complete.md)
 - [Conjunctive queries with arithmetic comparisons](conjunctive-queries-with-arithmetic-comparisons.md)
@@ -213,5 +219,7 @@
 - [Containment of unions of conjunctive queries with inequalities](contained-4.md)
 
 - [Answers of a union of conjunctive queries with inequalities](answers-4.md)
+- [Aho-Sagiv-Ullman: polynomial minimization of simple tableaux](aho-sagiv-ullman-simple-tableau-minimization.md)
+- [Ibaraki-Kameda: optimal nested-loop join ordering is NP-hard in general and polynomial for tree queries with an approximate cost](ibaraki-kameda-join-order-optimization.md)
 
 The set-semantics homomorphism criterion does not suffice for bag containment. For example, $R(x),R(x)$ and $R(x)$ with head $x$ admit the identity mapping in either direction if atom repetitions are ignored. At a fact of multiplicity two the first query returns four copies and the second returns two. This is Example 5.1 of S. Chaudhuri and M. Y. Vardi, *Optimization of Real Conjunctive Queries*, PODS 1993, §5, p. 65 (not read; unverified).

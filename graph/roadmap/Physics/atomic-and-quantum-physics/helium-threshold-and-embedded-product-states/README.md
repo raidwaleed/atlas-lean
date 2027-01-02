@@ -9,6 +9,8 @@ These pages treat the essential-spectrum threshold and a lower energy bound for 
 - [Coordinate derivatives of tensor products of distributions](coordinate-derivatives-of-tensor-products.md)
 - [Essential spectrum threshold for a helium-like atom](essential-spectrum-threshold-for-a-helium-like-atom.md)
 - [Embedded product eigenvalues without electron repulsion](noninteracting-helium-product-eigenvalues.md)
+- [Essential spectrum of the one-electron Coulomb operator](one-electron-coulomb-essential-spectrum.md)
+- [Spectral minimum of the one-electron Coulomb operator](one-electron-coulomb-spectral-minimum.md)
 
 ## The two-electron lower bound
 

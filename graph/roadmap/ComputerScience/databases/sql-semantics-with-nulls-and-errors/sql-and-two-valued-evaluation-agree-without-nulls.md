@@ -45,5 +45,4 @@ a query.
 - L. Libkin, *SQL's three-valued logic and certain answers*, ACM TODS 41(1), 2016, Section 3 (not read; unverified), for comparisons with a null and for the connectives.
 - P. Guagliardo and L. Libkin, *A formal semantics of SQL queries, its validation, and applications*, PVLDB 11(1), 2017, Sections 1 and 3 (not read; unverified), for WHERE, which keeps the tuples evaluating to true, and for the syntactic comparison of tuples in duplicate elimination and in set operations.
 
-These works are credited for the conventions only. The SQL value of a relational algebra query is defined here from
-these conventions, and the main result is derived here.
+The SQL value of a relational algebra query is defined here from these conventions. The agreement with two-valued evaluation on databases without nulls is credited to P. Guagliardo and L. Libkin, A formal semantics of SQL queries, its validation, and applications (2017) (not read; unverified).

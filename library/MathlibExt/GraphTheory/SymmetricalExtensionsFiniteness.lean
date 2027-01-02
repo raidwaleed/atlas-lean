@@ -279,7 +279,6 @@ private theorem finite_obstruction
 private theorem stride_pos (i : Move) : 0 < stride i := by cases i <;> decide
 private theorem stride_inj : Function.Injective stride := by
   intro i j; cases i <;> cases j <;> decide
-private theorem stride_odd (i : Move) : stride i % 2 = 1 := by cases i <;> decide
 private theorem go_tag (m : ℕ) (i : Move) (p : P) : tag (go m i p).1 = tag p.1 + stride i :=
   tag_step _ _
 

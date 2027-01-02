@@ -70,11 +70,9 @@ theorem compactIndicatorApprox
     rw [norm_smul, hψnorm]
     exact mul_le_of_le_one_left (norm_nonneg _) (hψrange x).2
   have hψmem : MemLp (ψ : X → ℝ) p ν := by
-    have hV : eLpNorm (V.indicator fun _ : X => (1 : ℝ)) p ν < ⊤ :=
-      (eLpNorm_indicator_const_le _ _ hVopen.measurableSet.nullMeasurableSet).trans_lt
-        (by simp [lt_top_iff_ne_top, hνV.ne])
-    refine (eLpNorm_mono ψ.continuous.aestronglyMeasurable ?_).trans_lt hV
-    intro x
+    have hV : MemLp (V.indicator fun _ : X => (1 : ℝ)) p ν :=
+      memLp_indicator_const p hVopen.measurableSet.nullMeasurableSet 1 (Or.inr hνV.ne)
+    refine hV.mono ψ.continuous.aestronglyMeasurable (.of_forall fun x => ?_)
     by_cases hx : x ∈ V
     · simp only [Set.indicator_of_mem hx, Real.norm_eq_abs,
         abs_of_nonneg (hψrange x).1, norm_one]

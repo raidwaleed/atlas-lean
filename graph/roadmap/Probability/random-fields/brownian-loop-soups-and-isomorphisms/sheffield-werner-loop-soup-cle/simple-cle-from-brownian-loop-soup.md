@@ -8,6 +8,10 @@ $$
 
 The critical value $\alpha=1/2$ gives $\mathrm{CLE}_4$. Conversely, every law satisfying the [nontrivial simple CLE axioms](../conformal-loop-ensemble-definition.md) in the disk, extended to other proper simply connected domains by conformal transport, is obtained this way at exactly one intensity $\alpha\in(0,1/2]$. The identification is of a collection of loops in law. Sheffield and Werner write the soup intensity measure as $c\mu$; this page uses Lupu's correction $\alpha=c/2$ for the multiplier of the Lawler–Werner measure.
 
+## Remarks
+
+The source's claims beyond the statement above. Each individual loop of $\mathrm{CLE}_\kappa$ is locally absolutely continuous with respect to $\mathrm{SLE}_\kappa$ (Sheffield and Werner, Theorems 1.5 and 1.6 and Sections 8–9) (not read; unverified).
+
 ## Depends on
 
 - [Brownian loop measure and Brownian loop soup](../brownian-loop-measure-and-loop-soup.md)

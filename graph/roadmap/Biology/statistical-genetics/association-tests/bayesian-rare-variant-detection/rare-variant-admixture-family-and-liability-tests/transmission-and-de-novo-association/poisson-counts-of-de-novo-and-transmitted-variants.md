@@ -10,7 +10,7 @@ For a case–control study with $N_1$ cases and $N_0$ unaffected controls, the c
 
 Under the null $\gamma = 1$ all three limiting rates lose their dependence on risk, so a test of association is a test of $\gamma = 1$ against $\gamma \ne 1$ in this Poisson family. The special case that uses de novo events alone is the recurrence test: the probability of seeing at least $k$ independent de novo events in a gene of mutation rate $\mu$ among $N$ trios is, in the same limit, the upper tail of a Poisson variable of mean $2 N \mu$, which supplies a per-gene $p$-value in place of a single genome-wide threshold on the number of hits.
 
-## Expansion
+## Proof sketch
 
 The Poisson limits come from the trio genotype table. A parent is a non-carrier with probability $1 - 2q + O(q^2)$, and before conditioning the child has a single Bernoulli mutation flag of weight $2\mu$. The number of de novo events among $N$ affected children is therefore a sum of $N$ independent rare indicators, each of probability $2\mu\gamma$ to first order once the child is known to be affected, with $\gamma$ the penetrance ratio; Poisson convergence for sums of rare independent indicators gives the first mean, and the same argument applied to transmission from the heterozygous parents gives the other two. Conditioning on affection is what introduces the factor $\gamma$ in the de novo and transmitted rates and leaves it out of the non-transmitted rate, which is why the triple is informative about risk at all. The three counts are in general independent only in the limit (for $q=0$ two of them are constant), and that is what makes the limiting gene likelihood a product.
 

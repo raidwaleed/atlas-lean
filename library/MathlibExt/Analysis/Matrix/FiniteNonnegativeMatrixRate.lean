@@ -57,13 +57,8 @@ omit [Nonempty α] in
 lemma norm_mulVec_one (A : Matrix α α ℝ) (hA : ∀ i j, 0 ≤ A i j) :
     ‖A‖ = ‖A *ᵥ (fun _ => (1 : ℝ))‖ := by
   rw [Matrix.linfty_opNorm_def, Pi.norm_def]
-  congr 1
-  apply Finset.sup_congr rfl
-  intro i hi
-  simp only [Matrix.mulVec, dotProduct, mul_one]
-  rw [Real.nnNorm_of_nonneg (Finset.sum_nonneg fun j _ => hA i j)]
-  apply NNReal.eq
-  simp [Real.norm_eq_abs, abs_of_nonneg, hA]
+  congr 2 with i
+  simp [Matrix.mulVec, dotProduct, abs_of_nonneg, hA, Finset.sum_nonneg]
 
 end
 
@@ -86,30 +81,19 @@ lemma pow_self_pos (A : Matrix α α ℝ) (hA : ∀ i j, 0 ≤ A i j)
 
 /-- Powers of a nonnegative matrix with positive diagonal are nonzero. -/
 lemma norm_pow_pos (A : Matrix α α ℝ) (hA : ∀ i j, 0 ≤ A i j)
-    (hdiag : ∀ i, 0 < A i i) (n : ℕ) : 0 < ‖A ^ n‖ := by
-  rw [norm_pos_iff]
-  intro hzero
-  let i : α := Classical.choice inferInstance
-  have := pow_self_pos A hA hdiag n i
-  rw [hzero] at this
-  simp at this
+    (hdiag : ∀ i, 0 < A i i) (n : ℕ) : 0 < ‖A ^ n‖ :=
+  norm_pos_iff.2 fun h => (pow_self_pos A hA hdiag n (Classical.arbitrary α)).ne' (by simp [h])
 
 /-- `n ↦ log ‖Aⁿ‖` is subadditive (submultiplicativity of the operator norm). -/
 lemma log_norm_pow_subadditive (A : Matrix α α ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hdiag : ∀ i, 0 < A i i) :
     Subadditive (fun n => Real.log ‖A ^ n‖) := by
   intro m n
-  dsimp only
+  have hpos := norm_pow_pos A hA hdiag
+  rw [← Real.log_mul (hpos m).ne' (hpos n).ne']
+  refine Real.log_le_log (hpos (m + n)) ?_
   rw [pow_add]
-  calc
-    Real.log ‖A ^ m * A ^ n‖ ≤ Real.log (‖A ^ m‖ * ‖A ^ n‖) :=
-      Real.log_le_log (by
-        rw [← pow_add]
-        exact norm_pow_pos A hA hdiag (m + n))
-        (Matrix.linfty_opNorm_mul (A ^ m) (A ^ n))
-    _ = Real.log ‖A ^ m‖ + Real.log ‖A ^ n‖ :=
-      Real.log_mul (norm_pow_pos A hA hdiag m).ne'
-        (norm_pow_pos A hA hdiag n).ne'
+  exact Matrix.linfty_opNorm_mul _ _
 
 omit [Nonempty α] in
 /-- `(A i i)ⁿ ≤ (Aⁿ) i i` for a nonnegative matrix. -/
@@ -128,32 +112,17 @@ lemma pow_self_ge_diag_pow (A : Matrix α α ℝ) (hA : ∀ i j, 0 ≤ A i j)
 lemma log_norm_pow_ratio_bddBelow (A : Matrix α α ℝ)
     (hA : ∀ i j, 0 ≤ A i j) (hdiag : ∀ i, 0 < A i i) :
     BddBelow (Set.range fun n : ℕ => Real.log ‖A ^ n‖ / (n : ℝ)) := by
-  let i : α := Classical.choice inferInstance
+  let i : α := Classical.arbitrary α
   refine ⟨min 0 (Real.log (A i i)), ?_⟩
-  rintro x ⟨n, rfl⟩
-  by_cases hn : n = 0
-  · subst n
-    simp
-  · have hnpos : (0 : ℝ) < n := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-    have hentry : (A i i) ^ n ≤ ‖A ^ n‖ := by
-      calc
-        (A i i) ^ n ≤ (A ^ n) i i := pow_self_ge_diag_pow A hA n i
-        _ = ‖(A ^ n) i i‖ := by
-          rw [Real.norm_eq_abs, abs_of_nonneg (Matrix.pow_apply_nonneg hA n i i)]
-        _ ≤ ‖A ^ n‖ := by
-          rw [Matrix.linfty_opNorm_def]
-          have hsingle : ‖(A ^ n) i i‖₊ ≤ ∑ j, ‖(A ^ n) i j‖₊ :=
-            Finset.single_le_sum (s := Finset.univ)
-              (f := fun j => ‖(A ^ n) i j‖₊) (fun j _ => bot_le)
-              (Finset.mem_univ i)
-          have hsup : (∑ j, ‖(A ^ n) i j‖₊) ≤
-              Finset.univ.sup (fun r => ∑ j, ‖(A ^ n) r j‖₊) :=
-            Finset.le_sup (f := fun r => ∑ j, ‖(A ^ n) r j‖₊) (Finset.mem_univ i)
-          exact_mod_cast hsingle.trans hsup
-    have hlog : (n : ℝ) * Real.log (A i i) ≤ Real.log ‖A ^ n‖ := by
-      rw [← Real.log_pow]
-      exact Real.log_le_log (pow_pos (hdiag i) n) hentry
-    exact (min_le_right _ _).trans ((le_div_iff₀ hnpos).2 (by simpa [mul_comm] using hlog))
+  rintro _ ⟨n, rfl⟩
+  rcases n.eq_zero_or_pos with rfl | hn
+  · simp
+  have h := (le_abs_self _).trans ((norm_le_pi_norm (A ^ n *ᵥ Pi.single i 1) i).trans
+    (Matrix.linfty_opNorm_mulVec _ _))
+  simp only [Matrix.mulVec_single_one, Matrix.col_apply, Pi.norm_single, norm_one, mul_one] at h
+  refine (min_le_right _ _).trans ((le_div_iff₀' (Nat.cast_pos.2 hn)).2 ?_)
+  rw [← Real.log_pow]
+  exact Real.log_le_log (pow_pos (hdiag i) n) ((pow_self_ge_diag_pow A hA n i).trans h)
 
 end
 
@@ -187,17 +156,10 @@ omit [Nonempty α] in
 lemma matrixCoefficient_le_norm (A : Matrix α α ℝ) (hA : ∀ i j, 0 ≤ A i j)
     (f : α → ℝ) (hf : ∀ i, 0 ≤ f i) (start : α) (n : ℕ) :
     ((A ^ n) *ᵥ f) start ≤ ‖A ^ n‖ * ‖f‖ := by
-  calc
-    ((A ^ n) *ᵥ f) start ≤ ‖(A ^ n) *ᵥ f‖ := by
-      have hc : 0 ≤ ((A ^ n) *ᵥ f) start := by
-        rw [Matrix.mulVec, dotProduct]
-        exact Finset.sum_nonneg fun j _ =>
-          mul_nonneg (Matrix.pow_apply_nonneg hA n start j) (hf j)
-      calc
-        ((A ^ n) *ᵥ f) start = ‖((A ^ n) *ᵥ f) start‖ := by
-          rw [Real.norm_eq_abs, abs_of_nonneg hc]
-        _ ≤ ‖(A ^ n) *ᵥ f‖ := norm_le_pi_norm _ start
-    _ ≤ ‖A ^ n‖ * ‖f‖ := Matrix.linfty_opNorm_mulVec _ _
+  have hc : 0 ≤ ((A ^ n) *ᵥ f) start :=
+    Finset.sum_nonneg fun j _ => mul_nonneg (Matrix.pow_apply_nonneg hA n start j) (hf j)
+  rw [← Real.norm_of_nonneg hc]
+  exact (norm_le_pi_norm _ start).trans (Matrix.linfty_opNorm_mulVec _ _)
 
 /-- Lower bound `p b ‖Aⁿ‖ ≤ (A^(K+n) f)_start`, where `p = minᵢ (A^K)_{start,i} > 0` and
 `b = min f`. -/
@@ -208,46 +170,27 @@ lemma matrixCoefficient_shift_ge_norm
     let p := Finset.univ.inf' Finset.univ_nonempty (fun i => (A ^ K) start i)
     let b := Finset.univ.inf' Finset.univ_nonempty f
     p * b * ‖A ^ n‖ ≤ ((A ^ (K + n)) *ᵥ f) start := by
-  dsimp only
-  let p := Finset.univ.inf' Finset.univ_nonempty (fun i => (A ^ K) start i)
-  let b := Finset.univ.inf' Finset.univ_nonempty f
-  have hp : 0 < p := (Finset.lt_inf'_iff Finset.univ_nonempty).2
-    (fun i hi => haccess i)
-  have hb : 0 < b := (Finset.lt_inf'_iff Finset.univ_nonempty).2
-    (fun i hi => hf i)
-  have hp_le (i : α) : p ≤ (A ^ K) start i :=
-    Finset.inf'_le _ (Finset.mem_univ i)
-  have hb_le (i : α) : b ≤ f i :=
-    Finset.inf'_le _ (Finset.mem_univ i)
-  let v : α → ℝ := (A ^ n) *ᵥ (fun _ => (1 : ℝ))
+  intro p b
+  have hp : 0 ≤ p := (Finset.le_inf'_iff _ _).2 fun i _ => (haccess i).le
+  have hb : 0 ≤ b := (Finset.le_inf'_iff _ _).2 fun i _ => (hf i).le
+  rw [norm_mulVec_one _ (Matrix.pow_apply_nonneg hA n), pow_add, ← Matrix.mulVec_mulVec]
+  set v := A ^ n *ᵥ fun _ => (1 : ℝ)
   have hv (i : α) : 0 ≤ v i := by
-    dsimp [v, Matrix.mulVec, dotProduct]
-    exact Finset.sum_nonneg fun j _ => by
-      simpa using Matrix.pow_apply_nonneg hA n i j
+    simpa [v, Matrix.mulVec, dotProduct] using
+      Finset.sum_nonneg fun j _ => Matrix.pow_apply_nonneg hA n i j
   have hinner (i : α) : b * v i ≤ ((A ^ n) *ᵥ f) i := by
-    dsimp [v, Matrix.mulVec, dotProduct]
-    rw [Finset.mul_sum]
-    exact Finset.sum_le_sum fun j _ =>
-      by
-        simpa [mul_comm, mul_left_comm] using
-          mul_le_mul_of_nonneg_left (hb_le j) (Matrix.pow_apply_nonneg hA n i j)
-  rw [pow_add, ← Matrix.mulVec_mulVec]
+    simp only [v, Matrix.mulVec, dotProduct, mul_one, Finset.mul_sum]
+    refine Finset.sum_le_sum fun j _ => ?_
+    rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (Finset.inf'_le _ (Finset.mem_univ j))
+      (Matrix.pow_apply_nonneg hA n i j)
   calc
-    p * b * ‖A ^ n‖ = p * b * ‖v‖ := by
-      rw [norm_mulVec_one (A ^ n) (Matrix.pow_apply_nonneg hA n)]
-    _ ≤ p * b * ∑ i, v i := by
-      exact mul_le_mul_of_nonneg_left (norm_le_sum_of_nonneg v hv)
-        (mul_nonneg hp.le hb.le)
-    _ = ∑ i, p * (b * v i) := by
-      simp only [Finset.mul_sum]
-      ring_nf
-    _ ≤ ∑ i, (A ^ K) start i * (((A ^ n) *ᵥ f) i) := by
-      apply Finset.sum_le_sum
-      intro i hi
-      exact mul_le_mul (hp_le i) (hinner i) (mul_nonneg hb.le (hv i))
-        (Matrix.pow_apply_nonneg hA K start i)
-    _ = (A ^ K *ᵥ ((A ^ n) *ᵥ f)) start := by
-      rfl
+    p * b * ‖v‖ ≤ p * b * ∑ i, v i := by
+      gcongr
+      exact norm_le_sum_of_nonneg v hv
+    _ = ∑ i, p * (b * v i) := by simp only [Finset.mul_sum, mul_assoc]
+    _ ≤ _ := Finset.sum_le_sum fun i _ => mul_le_mul (Finset.inf'_le _ (Finset.mem_univ i))
+      (hinner i) (mul_nonneg hb (hv i)) (Matrix.pow_apply_nonneg hA K start i)
 
 end
 
@@ -257,20 +200,7 @@ variable {α : Type*} [Fintype α] [DecidableEq α] [Nonempty α]
 /-- `n / (K + n) → 1`. See also `tendsto_natCast_div_add_atTop`. -/
 lemma tendsto_natCast_div_natCast_add (K : ℕ) :
     Tendsto (fun n : ℕ => (n : ℝ) / (K + n : ℕ)) atTop (nhds 1) := by
-  have hden : Tendsto (fun n : ℕ => ((K + n : ℕ) : ℝ)) atTop atTop := by
-    simpa only [Function.comp_def, Nat.add_comm] using
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat K) :
-        Tendsto (fun n : ℕ => ((n + K : ℕ) : ℝ)) atTop atTop)
-  have hsmall : Tendsto (fun n : ℕ => (K : ℝ) / (K + n : ℕ)) atTop
-      (nhds 0) := tendsto_const_nhds.div_atTop hden
-  have hmain : Tendsto (fun n : ℕ => 1 - (K : ℝ) / (K + n : ℕ))
-      atTop (nhds 1) := by
-    simpa using tendsto_const_nhds.sub hsmall
-  apply hmain.congr'
-  filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  have hdenne : ((K + n : ℕ) : ℝ) ≠ 0 := by positivity
-  field_simp
-  norm_num [Nat.cast_add]
+  simpa [add_comm] using tendsto_natCast_div_add_atTop (K : ℝ)
 
 /-- If `A ≥ 0` has positive diagonal, `f > 0`, and some power `A^K` has an entrywise positive row
 `start`, then `(1/n) log ((Aⁿ f)_start)` converges. The limit is `lim (1/n) log ‖Aⁿ‖` (Fekete). -/
@@ -282,97 +212,29 @@ theorem exists_matrixCoefficient_log_div_tendsto
       Real.log (((A ^ n) *ᵥ f) start) / (n : ℝ)) atTop (nhds rate) := by
   let u : ℕ → ℝ := fun n => Real.log ‖A ^ n‖
   have hsub : Subadditive u := log_norm_pow_subadditive A hA hdiag
-  let rate := hsub.lim
-  have hu : Tendsto (fun n => u n / (n : ℝ)) atTop (nhds rate) :=
-    hsub.tendsto_lim (log_norm_pow_ratio_bddBelow A hA hdiag)
+  have hT (C : ℝ) : Tendsto (fun n : ℕ => (u n + C) / n) atTop (nhds hsub.lim) := by
+    simpa [add_div] using (hsub.tendsto_lim (log_norm_pow_ratio_bddBelow A hA hdiag)).add
+      (tendsto_const_div_atTop_nhds_zero_nat C)
   let p := Finset.univ.inf' Finset.univ_nonempty (fun i => (A ^ K) start i)
   let b := Finset.univ.inf' Finset.univ_nonempty f
-  have hp : 0 < p := (Finset.lt_inf'_iff Finset.univ_nonempty).2
-    (fun i hi => haccess i)
-  have hb : 0 < b := (Finset.lt_inf'_iff Finset.univ_nonempty).2
-    (fun i hi => hf i)
-  have hfne : f ≠ 0 := by
-    intro hfzero
-    let i : α := Classical.choice inferInstance
-    have := hf i
-    rw [hfzero] at this
-    simp at this
-  have hfnorm : 0 < ‖f‖ := norm_pos_iff.mpr hfne
-  have hden : Tendsto (fun n : ℕ => ((K + n : ℕ) : ℝ)) atTop atTop := by
-    simpa only [Function.comp_def, Nat.add_comm] using
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat K) :
-        Tendsto (fun n : ℕ => ((n + K : ℕ) : ℝ)) atTop atTop)
-  have hsmallLower : Tendsto (fun n : ℕ => Real.log (p * b) / (K + n : ℕ))
-      atTop (nhds 0) := tendsto_const_nhds.div_atTop hden
-  have hratio := tendsto_natCast_div_natCast_add K
-  have huLowerCore : Tendsto (fun n : ℕ => u n / (K + n : ℕ))
-      atTop (nhds rate) := by
-    have hprod : Tendsto
-        (fun n : ℕ => (u n / (n : ℝ)) * ((n : ℝ) / (K + n : ℕ)))
-        atTop (nhds rate) := by simpa using hu.mul hratio
-    apply hprod.congr'
-    filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-    have hnreal : (n : ℝ) ≠ 0 := by positivity
-    have hdenreal : ((K + n : ℕ) : ℝ) ≠ 0 := by positivity
-    field_simp
-  have hlowerT : Tendsto (fun n : ℕ =>
-      (u n + Real.log (p * b)) / (K + n : ℕ)) atTop (nhds rate) := by
-    convert huLowerCore.add hsmallLower using 1
-    · funext n
-      by_cases hdenzero : K + n = 0
-      · simp [hdenzero]
-      · have hdenreal : ((K + n : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hdenzero
-        field_simp
-    · ring_nf
-  have huUpper : Tendsto (fun n : ℕ => u (K + n) / (K + n : ℕ))
-      atTop (nhds rate) := by
-    have hshift := (tendsto_add_atTop_iff_nat K).2 hu
-    simpa [Nat.add_comm] using hshift
-  have hsmallUpper : Tendsto (fun n : ℕ => Real.log ‖f‖ / (K + n : ℕ))
-      atTop (nhds 0) := tendsto_const_nhds.div_atTop hden
-  have hupperT : Tendsto (fun n : ℕ =>
-      (u (K + n) + Real.log ‖f‖) / (K + n : ℕ)) atTop (nhds rate) := by
-    convert huUpper.add hsmallUpper using 1
-    · funext n
-      by_cases hdenzero : K + n = 0
-      · simp [hdenzero]
-      · have hdenreal : ((K + n : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hdenzero
-        field_simp
-    · ring_nf
-  have hsqueeze : Tendsto (fun n : ℕ =>
-      Real.log (((A ^ (K + n)) *ᵥ f) start) / (K + n : ℕ))
-      atTop (nhds rate) := by
-    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' hlowerT hupperT
-    · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-      have hdenpos : (0 : ℝ) < (K + n : ℕ) := by positivity
-      apply (div_le_div_iff_of_pos_right hdenpos).2
-      have hlower := matrixCoefficient_shift_ge_norm A hA f hf start K haccess n
-      have hnormpos := norm_pow_pos A hA hdiag n
-      have hcoeffpos := matrixCoefficient_pos A hA hdiag f hf start (K + n)
-      calc
-        u n + Real.log (p * b) = Real.log (p * b * ‖A ^ n‖) := by
-          dsimp [u]
-          rw [Real.log_mul (mul_pos hp hb).ne' hnormpos.ne']
-          ring
-        _ ≤ Real.log (((A ^ (K + n)) *ᵥ f) start) :=
-          Real.log_le_log (mul_pos (mul_pos hp hb) hnormpos) hlower
-    · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-      have hdenpos : (0 : ℝ) < (K + n : ℕ) := by positivity
-      apply (div_le_div_iff_of_pos_right hdenpos).2
-      have hupper := matrixCoefficient_le_norm A hA f (fun i => (hf i).le)
-        start (K + n)
-      have hcoeffpos := matrixCoefficient_pos A hA hdiag f hf start (K + n)
-      have hnormpos := norm_pow_pos A hA hdiag (K + n)
-      calc
-        Real.log (((A ^ (K + n)) *ᵥ f) start) ≤
-            Real.log (‖A ^ (K + n)‖ * ‖f‖) :=
-          Real.log_le_log hcoeffpos hupper
-        _ = u (K + n) + Real.log ‖f‖ := by
-          dsimp [u]
-          rw [Real.log_mul hnormpos.ne' hfnorm.ne']
-  refine ⟨rate, ?_⟩
-  apply (tendsto_add_atTop_iff_nat K).1
-  simpa [Nat.add_comm] using hsqueeze
+  have hpb : 0 < p * b := mul_pos ((Finset.lt_inf'_iff _).2 fun i _ => haccess i)
+    ((Finset.lt_inf'_iff _).2 fun i _ => hf i)
+  have hfnorm : 0 < ‖f‖ := norm_pos_iff.2 fun h => (hf start).ne' (by simp [h])
+  refine ⟨hsub.lim, tendsto_of_tendsto_of_tendsto_of_le_of_le' (hT (Real.log (p * b) - u K))
+    (hT (Real.log ‖f‖)) ?_ (.of_forall fun n => ?_)⟩
+  · filter_upwards [eventually_ge_atTop K] with n hn
+    obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hn
+    have hm := norm_pow_pos A hA hdiag m
+    have h := Real.log_le_log (mul_pos hpb hm)
+      (matrixCoefficient_shift_ge_norm A hA f hf start K haccess m)
+    rw [Real.log_mul hpb.ne' hm.ne'] at h
+    gcongr
+    -- Subadditivity gives `u (K + m) - u K ≤ u m`.
+    linarith [hsub K m]
+  · gcongr
+    rw [← Real.log_mul (norm_pow_pos A hA hdiag n).ne' hfnorm.ne']
+    exact Real.log_le_log (matrixCoefficient_pos A hA hdiag f hf start n)
+      (matrixCoefficient_le_norm A hA f (fun i => (hf i).le) start n)
 
 end
 
@@ -432,40 +294,13 @@ lemma matrixPositiveReachableRestriction_pow_apply
     (matrixPositiveReachableRestriction A start ^ n) x y =
       (A ^ n) x.1 y.1 := by
   induction n generalizing x y with
-  | zero =>
-      simp only [pow_zero, Matrix.one_apply]
-      by_cases hxy : x = y
-      · have hval : x.1 = y.1 := congrArg Subtype.val hxy
-        simp [hxy]
-      · have hval : x.1 ≠ y.1 := fun h => hxy (Subtype.ext h)
-        simp [hxy, hval]
+  | zero => simp [Matrix.one_apply, Subtype.ext_iff]
   | succ n ih =>
       rw [pow_succ, pow_succ, Matrix.mul_apply, Matrix.mul_apply]
-      change (∑ z : MatrixPositiveReachableState A start,
-        (matrixPositiveReachableRestriction A start ^ n) x z * A z.1 y.1) = _
       simp_rw [ih]
-      let s := Finset.univ.filter (MatrixPositiveReachable A start)
-      calc
-        (∑ z : MatrixPositiveReachableState A start,
-            (A ^ n) x.1 z.1 * A z.1 y.1) =
-            (∑ z ∈ s, (A ^ n) x.1 z * A z y.1) := by
-              symm
-              apply Finset.sum_subtype s
-              intro z
-              simp [s]
-        _ = ∑ z, (A ^ n) x.1 z * A z y.1 := by
-              apply Finset.sum_subset (Finset.filter_subset _ _)
-              intro z hz hznot
-              have hznotreach : ¬MatrixPositiveReachable A start z := by
-                simpa [s] using hznot
-              have hpowzero : (A ^ n) x.1 z = 0 := by
-                apply le_antisymm
-                · apply le_of_not_gt
-                  intro hpos
-                  exact hznotreach (MatrixPositiveReachable.trans_pow
-                    A hA start x.1 z x.2 hpos)
-                · exact Matrix.pow_apply_nonneg hA n x.1 z
-              simp [hpowzero]
+      refine Fintype.sum_of_injective _ Subtype.val_injective _ _ (fun z hz => ?_) fun _ => rfl
+      refine mul_eq_zero_of_left (by_contra fun h => hz ⟨⟨z, ?_⟩, rfl⟩) _
+      exact .trans_pow A hA start x.1 z x.2 ((Matrix.pow_apply_nonneg hA n x.1 z).lt_of_ne' h)
 
 /-- The restriction is nonnegative. -/
 lemma matrixPositiveReachableRestriction_nonneg
@@ -486,10 +321,8 @@ lemma matrixPositiveReachableRestriction_accessible
     ∃ n : ℕ, 0 <
       (matrixPositiveReachableRestriction A start ^ n)
         (matrixPositiveReachableStart A start) i := by
-  obtain ⟨n, hn⟩ := i.2
-  refine ⟨n, ?_⟩
-  rw [matrixPositiveReachableRestriction_pow_apply A hA]
-  exact hn
+  simp only [matrixPositiveReachableRestriction_pow_apply A hA]
+  exact i.2
 
 end
 
@@ -504,21 +337,14 @@ lemma exists_common_access_time
     (hdiag : ∀ i, 0 < A i i) (start : α)
     (haccess : ∀ i, ∃ n : ℕ, 0 < (A ^ n) start i) :
     ∃ K : ℕ, ∀ i, 0 < (A ^ K) start i := by
-  let steps : α → ℕ := fun i => Classical.choose (haccess i)
-  have hsteps (i : α) : 0 < (A ^ steps i) start i :=
-    Classical.choose_spec (haccess i)
-  let K := ∑ i, steps i
-  refine ⟨K, fun i => ?_⟩
-  have hle : steps i ≤ K := by
-    exact Finset.single_le_sum (fun j _ => Nat.zero_le _) (Finset.mem_univ i)
-  have hsplit : K = steps i + (K - steps i) := by omega
-  rw [hsplit, pow_add, Matrix.mul_apply]
-  apply lt_of_lt_of_le
-    (mul_pos (hsteps i) (pow_self_pos A hA hdiag (K - steps i) i))
-  exact Finset.single_le_sum
+  choose steps hsteps using haccess
+  refine ⟨∑ i, steps i, fun i => ?_⟩
+  obtain ⟨m, hm⟩ := exists_add_of_le
+    (Finset.single_le_sum (f := steps) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i))
+  rw [hm, pow_add, Matrix.mul_apply]
+  exact (mul_pos (hsteps i) (pow_self_pos A hA hdiag m i)).trans_le (Finset.single_le_sum
     (fun j _ => mul_nonneg (Matrix.pow_apply_nonneg hA (steps i) start j)
-      (Matrix.pow_apply_nonneg hA (K - steps i) j i))
-    (Finset.mem_univ i)
+      (Matrix.pow_apply_nonneg hA m j i)) (Finset.mem_univ i))
 
 omit [Nonempty α] in
 /-- `(Aⁿ f)_start` only involves states reachable from `start`. -/
@@ -531,24 +357,9 @@ lemma matrixPositiveReachableRestriction_coefficient
       ((A ^ n) *ᵥ f) start := by
   rw [Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct]
   simp_rw [matrixPositiveReachableRestriction_pow_apply A hA]
-  let s := Finset.univ.filter (MatrixPositiveReachable A start)
-  calc
-    (∑ i : MatrixPositiveReachableState A start, (A ^ n) start i.1 * f i.1) =
-        ∑ i ∈ s, (A ^ n) start i * f i := by
-          symm
-          apply Finset.sum_subtype s
-          intro i
-          simp [s]
-    _ = ∑ i, (A ^ n) start i * f i := by
-      apply Finset.sum_subset (Finset.filter_subset _ _)
-      intro i hi hinot
-      have hinotreach : ¬MatrixPositiveReachable A start i := by
-        simpa [s] using hinot
-      have hzero : (A ^ n) start i = 0 := by
-        apply le_antisymm
-        · exact le_of_not_gt (fun hpos => hinotreach ⟨n, hpos⟩)
-        · exact Matrix.pow_apply_nonneg hA n start i
-      simp [hzero]
+  refine Fintype.sum_of_injective _ Subtype.val_injective _ _ (fun i hi => ?_) fun _ => rfl
+  exact mul_eq_zero_of_left (by_contra fun h => hi ⟨⟨i, n,
+    (Matrix.pow_apply_nonneg hA n start i).lt_of_ne' h⟩, rfl⟩) _
 
 end
 
@@ -566,21 +377,12 @@ theorem exists_matrixCoefficient_log_div_tendsto_of_reachable_diag
     (f : α → ℝ) (hf : ∀ i, 0 < f i) :
     ∃ rate : ℝ, Tendsto (fun n : ℕ =>
       Real.log (((A ^ n) *ᵥ f) start) / (n : ℝ)) atTop (nhds rate) := by
-  let Ar := matrixPositiveReachableRestriction A start
-  let sr := matrixPositiveReachableStart A start
-  let fr : MatrixPositiveReachableState A start → ℝ := fun i => f i.1
-  have hAr : ∀ i j, 0 ≤ Ar i j :=
-    matrixPositiveReachableRestriction_nonneg A hA start
-  have hArdiag : ∀ i, 0 < Ar i i := fun i => hdiag i.1 i.2
-  have hreach : ∀ i, ∃ n : ℕ, 0 < (Ar ^ n) sr i := by
-    intro i
-    exact matrixPositiveReachableRestriction_accessible A hA start i
-  obtain ⟨K, hK⟩ := exists_common_access_time Ar hAr hArdiag sr hreach
-  obtain ⟨rate, hrate⟩ := exists_matrixCoefficient_log_div_tendsto
-    Ar hAr hArdiag fr (fun i => hf i.1) sr K hK
-  refine ⟨rate, hrate.congr' ?_⟩
-  filter_upwards [] with n
-  rw [matrixPositiveReachableRestriction_coefficient A hA]
+  have hAr := matrixPositiveReachableRestriction_nonneg A hA start
+  obtain ⟨K, hK⟩ := exists_common_access_time _ hAr (fun i => hdiag i.1 i.2) _
+    (matrixPositiveReachableRestriction_accessible A hA start)
+  simpa only [matrixPositiveReachableRestriction_coefficient A hA] using
+    exists_matrixCoefficient_log_div_tendsto _ hAr (fun i => hdiag i.1 i.2) (fun i => f i.1)
+      (fun i => hf i.1) _ K hK
 
 omit [Nonempty α] in
 /-- If `A ≥ 0` has positive diagonal and `f > 0`, then `(1/n) log ((Aⁿ f)_start)` converges. -/

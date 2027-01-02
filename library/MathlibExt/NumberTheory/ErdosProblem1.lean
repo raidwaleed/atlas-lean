@@ -16,7 +16,8 @@ produced by a pre-release version of GPT-6 Astra (OpenAI) running in that benchm
 
 ATLAS modifications: narrowed imports, made the proof helpers module-private, and connected the
 original proof to the existing ATLAS statement. Ported proof syntax and lemmas to the pinned
-Lean and Mathlib versions.
+Lean and Mathlib versions. Corrected the descriptions of `topMatrix`, `snfShear` and
+`transferWeights`.
 -/
 
 module
@@ -410,7 +411,7 @@ theorem chainWeights_scale (n : ℕ) (s : Fin n → ℤ) (t : ℤ) (i : Fin (n +
     · simp only [chainWeights, Fin.cons_succ, Fin.val_succ, ih, pow_succ]
       ring
 
-/-- A diagonal matrix with an extra zero row. -/
+/-- A square matrix with an extra zero row. -/
 def topMatrix {n : ℕ} {R : Type*} [Zero R] (A : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin (n + 1)) (Fin n) R :=
   Matrix.of (Fin.snoc (fun i j => A i j) (fun _ => 0))
@@ -523,7 +524,8 @@ def zeroSumLift {n : ℕ} {R : Type*} [AddCommGroup R]
     (A : Matrix (Fin n) (Fin n) R) : Matrix (Fin (n + 1)) (Fin n) R :=
   Matrix.of (Fin.snoc (fun i j => A i j) (fun j => -∑ i, A i j))
 
-/-- The integral shear whose last row is all ones. -/
+/-- The square matrix with upper-left block `U`, zeros above the corner, and last row all ones; an
+integral shear when `U` is invertible over the integers. -/
 def snfShear {n : ℕ} {R : Type*} [Zero R] [One R]
     (U : Matrix (Fin n) (Fin n) R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of (Fin.snoc (fun i => Fin.snoc (U i) 0) (fun _ => 1))
@@ -590,7 +592,7 @@ theorem snfUnshear_mul_topMatrix {n : ℕ} {R : Type*} [CommRing R]
     zeroSumLift_mulVec]
   simp [Matrix.mulVec_mulVec]
 
-/-- Explicit weights of the primitive perturbed relation. -/
+/-- Explicit weights of the perturbed relation. -/
 def transferWeights {n : ℕ} (U : Matrix (Fin n) (Fin n) ℤ)
     (s : Fin n → ℤ) (t : ℤ) : Fin (n + 1) → ℤ :=
   (snfShear U).transpose *ᵥ chainWeights n (fun i => t * s i)

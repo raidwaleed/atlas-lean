@@ -63,11 +63,13 @@ page or a folder page, gets a fresh article id. A module with no pages yet gets
 the folders and folder pages generate_wiki lays out where the taxonomy (graph/taxonomy/)
 places it, and its topmost new folder joins its parent's list. A deprecated
 declaration gets no page: upstream is retiring it, and the wiki may have dropped
-its page. Nor does a held declaration (see held_name): its page stays unlinked
+its page. Nor does one in a namespace `Internal` (see internal), which the run
+counts. Nor does a held declaration (see held_name): its page stays unlinked
 until the Lean is fixed, and the run lists it as held; a marker it cannot use
 is an error, and the run then writes nothing. Nor does a declaration a page's
-row lists as stating its result again (see duplicate_names), which the run lists
-as a duplicate; a list it cannot use is an error too, while an entry the Lean
+row lists as stating its result again (see duplicate_names) or as a step of its
+proof (see step_names), which the run lists as such; a list it cannot use is an
+error too, while a duplicate the Lean
 has left stale is listed for an editor (see stale_duplicates). It lists pages
 whose declaration is gone, and changes no article that exists. The source-derived
 area catalog and coverage summary are refreshed with the same source snapshot.
@@ -152,6 +154,7 @@ import tempfile
 import unicodedata
 from urllib.parse import urlsplit
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
@@ -2005,9 +2008,34 @@ def duplicate_names(annotation: dict) -> list[str]:
     declaration on the row; an entry that is no name is left out (see duplicate_markers): one that is no string, an
     empty one, and one holding a control character, a tab or a line feed say, or a lone surrogate, which no Lean name
     holds. A name may hold a space, quoted in «»."""
+    return listed_names(annotation, "duplicates")
+
+
+def step_names(annotation: dict) -> list[str]:
+    """The declarations of this project an annotation lists under `"steps"` in OWN, each once, as duplicate_names reads
+    its list: intermediate steps of the proof of the page's result, planned or linked, which get no page of their own
+    (see docs/graph/maintaining.md). A use of one counts as any use of a declaration with no page: the extraction goes
+    on to what it uses. A name the Lean no longer has counts for nothing, and the next graph-sync batch takes it off."""
+    return listed_names(annotation, "steps")
+
+
+def name_parts(name: str) -> tuple[str, ...]:
+    """The components of a declaration's full name, the same with «» around one or without."""
+    from autoform_cli.lean import _unquoted_parts
+
+    return _unquoted_parts(name)
+
+
+def one_of(names) -> Callable[[str], bool]:
+    """Whether a declaration's full name is one of *names*, however either is written (name_parts)."""
+    parts = {name_parts(name) for name in names}
+    return lambda name: bool(parts) and name_parts(name) in parts
+
+
+def listed_names(annotation: dict, kind: str) -> list[str]:
     extensions = annotation.get("extensions")
     own = extensions.get(OWN) if isinstance(extensions, dict) else None
-    listed = own.get("duplicates") if isinstance(own, dict) else None
+    listed = own.get(kind) if isinstance(own, dict) else None
     if not isinstance(listed, list):
         return []
     return list(dict.fromkeys(name for name in listed if isinstance(name, str) and name
@@ -2628,6 +2656,14 @@ def deprecated(target) -> bool:
     return re.search(r"@\[[^\]]*\bdeprecated\b", "\n".join(lines[top:number + 1])) is not None
 
 
+def internal(key: str) -> bool:
+    """Whether a declaration's full name puts it in a namespace `Internal`, as `Foo.Internal.bar`: no run writes it a
+    page of its own. A page that an editor or a graph-sync batch links to it counts as any other."""
+    from autoform_cli.lean import _unquoted_parts
+
+    return "Internal" in _unquoted_parts(key)[:-1]
+
+
 def folder_title(readme: Path) -> str | None:
     """The title a folder page gives, its first `# ` heading as the site shows it (heading_title), or None."""
     for line in readme.read_text(encoding="utf-8").splitlines():
@@ -2809,7 +2845,7 @@ def held_markers(files: dict[Path, list[dict]], index) -> tuple[list, dict[str, 
     return keyed, pages, held, held_problems
 
 
-def duplicate_markers(keyed: list) -> tuple[dict[str, Path], list[tuple[tuple, str]]]:
+def duplicate_markers(keyed: list, kind: str = "duplicates") -> tuple[dict[str, Path], list[tuple[tuple, str]]]:
     """The declarations the annotations of *keyed* (see held_markers) list as duplicates (see duplicate_names), each
     with the page of the first row that lists it, and the problems of the lists, each as a key and a text: a value that
     is not a list of nonempty names, each given once; a list on a row whose own `object` credits no declaration of this
@@ -2821,11 +2857,17 @@ def duplicate_markers(keyed: list) -> tuple[dict[str, Path], list[tuple[tuple, s
     finds a problem the base had whatever the rows' pages and order; a text names the pages, for a reader. Whether the
     Lean has a name is no problem of the list (see stale_duplicates). A listed name gets no page whatever its list's
     problems, so that every run that reads the lists (apply_declarations, scoped_plan and link_view) leaves out the same
-    declarations."""
+    declarations. With *kind* "steps", the same for the steps of a page's proof (see step_names), which any page's row
+    may list, whatever it credits and whichever other lists them, and any row name in a Lean link it does not stand for;
+    one that a row, the same one too, lists as a duplicate or holds back is then a problem. A step is one however its
+    name is written (name_parts)."""
+    word = {"duplicates": "a duplicate", "steps": "a step"}[kind]
+    found_by = name_parts if kind == "steps" else str
+
     def listing(annotation: dict) -> dict | None:
         extensions = annotation.get("extensions")
         own = extensions.get(OWN) if isinstance(extensions, dict) else None
-        return own if isinstance(own, dict) and "duplicates" in own else None
+        return own if isinstance(own, dict) and kind in own else None
 
     if not any(listing(a) for _, a in keyed):
         return {}, []
@@ -2839,14 +2881,18 @@ def duplicate_markers(keyed: list) -> tuple[dict[str, Path], list[tuple[tuple, s
     def ordered(rows: list[dict]) -> list[dict]:
         return sorted(rows, key=lambda annotation: (at(annotation), identity(annotation)))
 
-    # Each row by the declarations it names or stands for, and by those it holds back.
-    named: dict[str, list[dict]] = defaultdict(list)
-    holders: dict[str, list[dict]] = defaultdict(list)
+    # Each row by the declarations it names or stands for, by those it holds back, and by its duplicates.
+    named: dict = defaultdict(list)
+    holders: dict = defaultdict(list)
+    twins: dict = defaultdict(list)
     for key, a in keyed:
-        for name in dict.fromkeys([*(name for name, _role, _place in lean_ends(a).own), *([key] if key else [])]):
-            named[name].append(a)
+        names = [name for name, _role, _place in lean_ends(a).own] if kind == "duplicates" else []
+        for name in dict.fromkeys([*names, *([key] if key else [])]):
+            named[found_by(name)].append(a)
         if name := held_name(a):
-            holders[name].append(a)
+            holders[found_by(name)].append(a)
+        for name in duplicate_names(a) if kind == "steps" else []:
+            twins[found_by(name)].append(a)
     listed: dict[str, Path] = {}
     claimants: dict[str, list[dict]] = defaultdict(list)
     problems: list[tuple[tuple, str]] = []
@@ -2854,33 +2900,37 @@ def duplicate_markers(keyed: list) -> tuple[dict[str, Path], list[tuple[tuple, s
         if (own := listing(a)) is None:
             continue
         where, row = at(a), identity(a)
-        names = duplicate_names(a)
-        if names != own["duplicates"]:
+        names = listed_names(a, kind)
+        if names != own[kind]:
             problems.append((("malformed", row),
-                             f"{where}: its duplicates list is not a list of declaration names, each given once"))
+                             f"{where}: its {kind} list is not a list of declaration names, each given once"))
         owner, credited, _module = page_owner(a)
-        if owner == "mathlib":
+        if kind == "steps":
+            pass
+        elif owner == "mathlib":
             problems.append((("mathlib", row), f"{where}: it lists duplicates but credits the Mathlib declaration "
                                                f"{credited}; a Mathlib-credited page lists none"))
         elif own_lean_credit(a) is None:
             problems.append((("unlinked", row), f"{where}: it lists duplicates but credits no declaration of this "
                                                 "project by a Lean link of its own"))
         for name in names:
-            if name == key:
-                problems.append((("own", row, name), f"{where}: it lists its own declaration {name} as a duplicate"))
+            if key and found_by(name) == found_by(key):
+                problems.append((("own", row, name), f"{where}: it lists its own declaration {name} as {word}"))
                 continue
-            for table, verb in ((named, "links"), (holders, "holds back")):
+            for table, verb in ((named, "links"), (holders, "holds back"), (twins, "lists as a duplicate")):
                 problems += [((verb, row, name, identity(other)),
-                              f"{where}: it lists {name} as a duplicate, which {at(other)} {verb}")
-                             for other in ordered([other for other in table.get(name, []) if other is not a])]
+                              f"{where}: it lists {name} as {word}, which {at(other)} {verb}")
+                             for other in ordered([other for other in table.get(found_by(name), [])
+                                                   if other is not a or kind == "steps"])]
             claimants[name].append(a)
             listed.setdefault(name, subject_path(a))
-    for name, rows in claimants.items():
+    for name, rows in claimants.items() if kind == "duplicates" else ():
         rows = ordered(rows)
         problems += [(("lists", name, tuple(sorted((identity(earlier), identity(later))))),
-                      f"{at(later)}: it lists {name} as a duplicate, as {at(earlier)} does")
+                      f"{at(later)}: it lists {name} as {word}, as {at(earlier)} does")
                      for place, later in enumerate(rows) for earlier in rows[:place]]
-    return listed, sorted(problems, key=lambda problem: problem[1])
+    return listed, sorted((((kind, *key) if kind == "steps" else key, text) for key, text in problems),
+                          key=lambda problem: problem[1])
 
 
 def listed_duplicates(files: dict[Path, list[dict]]) -> tuple[dict[str, str], list[str]]:
@@ -3013,12 +3063,14 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
     unreadable = credit_problems(files) + owner_problems(files, index) + synced_rows()
     if unreadable:
         return {**dict.fromkeys(("added", "folders", "gone", "unindexed", "parts", "replaced", "appended",
-                                 "unlisted", "unassigned", "held", "held_problems", "duplicates", "duplicate_problems",
-                                 "stale_duplicates"), []), "credit_problems": unreadable}
+                                 "unlisted", "unassigned", "internal", "held", "held_problems", "duplicates",
+                                 "duplicate_problems", "stale_duplicates", "steps"), []), "credit_problems": unreadable}
     taken = {a["id"] for rows in files.values() for a in rows if "id" in a}
     keyed, pages, held, held_problems = held_markers(files, index)
     twins, listing_problems = duplicate_markers(keyed)
-    duplicate_problems = [text for _key, text in listing_problems]
+    steps, step_problems = duplicate_markers(keyed, "steps")
+    stepped = one_of(steps)
+    duplicate_problems = [text for _key, text in listing_problems + step_problems]
     current = {declaration_key(target): target for target in targets if declaration_key(target)}
     # A card holds only the statements its editors placed in it (docs/graph/cards.md), and an address the move ledger
     # records stays its article's for good.
@@ -3076,18 +3128,20 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         return None
 
     report: dict[str, list[str]] = {"added": [], "folders": [], "gone": [], "unindexed": [], "parts": [],
-                                  "replaced": [], "appended": [], "unlisted": [], "unassigned": [],
+                                  "replaced": [], "appended": [], "unlisted": [], "unassigned": [], "internal": [],
                                   "held": sorted(f"{name} ({path.relative_to(wiki.ROADMAP)})" for name, path in held.items()),
                                   "held_problems": held_problems,
                                   "duplicates": sorted(f"{name} ({path.relative_to(wiki.ROADMAP)})"
                                                        for name, path in twins.items()),
+                                  "steps": sorted(f"{name} ({path.relative_to(wiki.ROADMAP)})"
+                                                  for name, path in steps.items()),
                                   "duplicate_problems": duplicate_problems,
                                   "stale_duplicates": stale_duplicates(keyed, index), "credit_problems": []}
     if scope is not None:
         # The caller reads the markers and the duplicates lists on both sides of the pull request (see scoped_plan):
         # one the changes leave unusable stops the run before it gets here, and one that was already so on the base is
         # reported there.
-        for kind in ("held", "held_problems", "duplicates", "duplicate_problems", "stale_duplicates"):
+        for kind in ("held", "held_problems", "duplicates", "duplicate_problems", "stale_duplicates", "steps"):
             report[kind] = []
     elif held_problems or duplicate_problems:
         # A marker or a list the run cannot use could let its declaration through as a second page: write nothing.
@@ -3133,7 +3187,7 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
         # one, a folder page's, which its place does not change.
         wanted = [key for key, target in sorted(current.items())
                   if key in scope.keys and key not in pages and key not in held and key not in twins
-                  and not deprecated(target)]
+                  and not stepped(key) and not deprecated(target)]
         unsettled = [f"no row the sync can write credits {key} to this project" for key in wanted
                      if not settled(page_row(current[key], wiki.ROADMAP / "page.md"), current[key].lean)]
         if wanted and not settled(folder_row(wiki.ROADMAP / "README.md", ""), None):
@@ -3143,7 +3197,10 @@ def apply_declarations(targets: list, index, generated: dict[Path, str] | None =
             return report
     for key, target in sorted(current.items()):
         if ((scope is not None and key not in scope.keys) or key in pages or key in held or key in twins
-                or deprecated(target)):
+                or stepped(key) or deprecated(target)):
+            continue
+        if scope is None and internal(key):
+            report["internal"].append(key)
             continue
         # Beside the module's pages: in the folder that holds most of them, or, when that folder is split into parts,
         # as a module of many pages is, in the last of its parts that holds one, so that a module whose pages share a
@@ -3365,15 +3422,17 @@ REPORT = (("added", "New pages, taken from docstrings"),
            "show it as typed, or their item would not show where placed"),
           ("held", "Declarations held back, whose pages stay unlinked until the Lean is fixed"),
           ("duplicates", "Declarations a page's row lists as stating its result again, which get no page of their own"),
+          ("steps", "Declarations a page's row lists as steps of its proof, which get no page of their own"),
           ("stale_duplicates", "Duplicates entries the Lean left stale, to drop or relink"),
           ("unassigned", "New pages placed beside the card that holds their module's other pages, for an editor to "
-           "place in a card"))
+           "place in a card"),
+          ("internal", "Declarations in a namespace `Internal`, which get no page of their own"))
 
 
 def print_report(report: dict[str, list[str]]) -> None:
     for kind, title in REPORT:
         print(f"{title}: {len(report[kind])}")
-        for row in report[kind]:
+        for row in report[kind] if kind != "internal" else []:
             print(f"  {row}")
     for row in report["unlisted"]:
         print(f"error: {row} is listed on no folder page: that page has raw HTML or a code fence, which could take in "
@@ -3407,7 +3466,7 @@ def run_declarations() -> int:
         return 1
     if report["duplicate_problems"]:
         # Likewise for the duplicates lists to fix.
-        print(f"Duplicates lists to fix: {len(report['duplicate_problems'])}; the run wrote nothing")
+        print(f"Lists of duplicates or steps to fix: {len(report['duplicate_problems'])}; the run wrote nothing")
         for row in report["duplicate_problems"]:
             print(f"error: {row}; fix the list and run again (the run wrote nothing)", file=sys.stderr)
         return 1
@@ -3791,7 +3850,7 @@ def link_view(index) -> dict:
                                                                      PAGES_STANDING_FOR))) - own_words
     keyed, _pages, _held, held_problems = held_markers(readable_rows(files), index)
     # A listed declaration the Lean lacks is a stale entry above, keyed by its row, not a problem of its list here.
-    listing_problems = duplicate_markers(keyed)[1]
+    listing_problems = duplicate_markers(keyed)[1] + duplicate_markers(keyed, "steps")[1]
     return {"stale": dict(stale), "references": references, "stale_duplicates": dict(stale_duplicates),
             "held_problems": Counter(held_problems), "duplicate_problems": Counter(key for key, _ in listing_problems),
             "duplicate_texts": dict(listing_problems), "unreadable": broken + +excess + others, "rows": states}
@@ -3898,8 +3957,12 @@ class Plan:
     counts: dict[str, int]
     # Those of the own declarations with no page that a page's row lists as duplicates, which get none either.
     duplicates: list[str] = field(default_factory=list)
+    # Those of them that a page's row lists as steps of its proof, which get none either.
+    steps: list[str] = field(default_factory=list)
     # Those of them the run was told to withhold (--withhold), which get none either.
     withheld: list[str] = field(default_factory=list)
+    # The others of them with no page that are in a namespace `Internal` (internal), which get none either.
+    internal: list[str] = field(default_factory=list)
     # The pages of the rows taken from a docstring that the changes re-point, add, move or newly mark so, which are not
     # the page their declaration's docstring gives, for an editor to check (see row_changes).
     row_changes: list[str] = field(default_factory=list)
@@ -3920,7 +3983,8 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
     """What a run scoped to the changes from a base has to do on the wiki at hand, given *base*, the base's views (see
     lean_view, link_view and base_view), and *head*, the working tree's Lean view. An own declaration that *withheld*
     names gets no page, as one held back gets none, and is listed (Plan.withheld): a graph-sync batch withholds those
-    that may state a planned page a merged pull request names (scripts/graph/graph_batch.py).
+    that may state a planned page a merged pull request names (scripts/graph/graph_batch.py). Nor does one in a
+    namespace `Internal` (Plan.internal).
 
     The pull request's own declarations are those a page may be keyed by that the working tree has and the base has not,
     or that the base deprecates, and that the working tree does not deprecate: what its changes add, document, make
@@ -3931,16 +3995,17 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
     (see row_changes): *targets*, or, when there are none, as when only the wiki changed, those *read_targets*() gives,
     read only then; a row that only moved is compared with the base's page at its old place, *base_page*(page) (see
     page_at). A link that names a
-    declaration the Lean no longer has, or a held marker's problem or a duplicates list's, is the changes' when the base
-    did not have it; a declaration a row lists as a duplicate gets no page, as one held back gets none. An
+    declaration the Lean no longer has, or a held marker's problem or a duplicates or steps list's, is the changes' when
+    the base did not have it; a declaration a row lists as a duplicate or a step gets no page, as one held back gets
+    none. An
     own declaration's page must be a file, listed on its folder page, as must each folder on its way that the base did
     not have."""
     keyed = {key: target for target in targets if (key := declaration_key(target))}
     old, now = base["digests"], head["digests"]
     links = link_view(index)
     rows, named, held, _ = held_markers(readable_rows(read_annotations()), index)
-    # The declarations rows list as duplicates, which, as those held back, get no page.
-    twins = duplicate_markers(rows)[0]
+    # The declarations rows list as duplicates, or as steps of a proof, which, as those held back, get no page.
+    twins, stepped = duplicate_markers(rows)[0], one_of(duplicate_markers(rows, "steps")[0])
     # Each page a row names, as Autoform reads it, else as written; neither follows a link.
     written_at = {key: page for key, row in rows if key and (page := subject_path(row) or written_page(row))}
     own = {key: module_file(keyed[key]) for key in sorted(now.keys() - old.keys() | (now.keys() & base["deprecated"]))
@@ -3977,7 +4042,7 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
                      for where in places]
     blocking += [f"{problem}: fix the held marker"
                  for problem in sorted((links["held_problems"] - base["held_problems"]).elements())]
-    blocking += sorted(f"{links['duplicate_texts'][key]}: fix the duplicates list"
+    blocking += sorted(f"{links['duplicate_texts'][key]}: fix the {'steps' if key[0] == 'steps' else 'duplicates'} list"
                        for key in (links["duplicate_problems"] - base["duplicate_problems"]).elements())
     # A row Autoform cannot read one way only stops the run as it stops the whole run, and so do the rows of a checkout
     # lean-facts synced; one the base already had is reported by a run that has something to write (see unfinished).
@@ -3997,7 +4062,7 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
     blocking += [f"{path} is a link: the sync writes through none; put what it links to in its place"
                  for path in links_in_wiki()]
     return Plan(new=own, missing=[key for key in own if key not in named and key not in held and key not in twins
-                                  and key not in withheld],
+                                  and key not in withheld and not internal(key) and not stepped(key)],
                 held=[key for key in own if key not in named and key in held],
                 changed=changed_pages, blocking=blocking, parts=sorted(parts), problems=sorted(problems),
                 unindexed=sorted(row for name, row in head["unindexed"].items() if name not in base["unindexed"]),
@@ -4005,8 +4070,12 @@ def scoped_plan(base: dict, head: dict, index, targets: list, changed: frozenset
                         "changed": sum(old[key] != now[key] for key in now.keys() & old.keys()),
                         "removed": len(old.keys() - now.keys())},
                 duplicates=[key for key in own if key not in named and key not in held and key in twins],
+                steps=[key for key in own if key not in named and key not in held and key not in twins
+                       and stepped(key)],
                 withheld=[key for key in own if key not in named and key not in held and key not in twins
-                          and key in withheld],
+                          and not stepped(key) and key in withheld],
+                internal=[key for key in own if key not in named and key not in held and key not in twins
+                          and not stepped(key) and key not in withheld and internal(key)],
                 row_changes=rows_changed)
 
 
@@ -4169,7 +4238,7 @@ def apply_plan(plan: Plan, targets: list, index, generated: dict[Path, str], uni
     scope = Scope(keys=set(plan.missing), ids=ids or {}, parts={wiki.ROADMAP / part for part in plan.parts})
     report = apply_declarations(targets, index, generated, unindexed, scope)
     report.update({"unindexed": plan.unindexed, "held": plan.held, "duplicates": plan.duplicates,
-                   "withheld": plan.withheld, "gone": []})
+                   "steps": plan.steps, "withheld": plan.withheld, "internal": plan.internal, "gone": []})
     return report, scope.written
 
 
@@ -4177,12 +4246,13 @@ def print_plan(plan: Plan, base: str) -> None:
     counts = plan.counts
     print(f"Scoped to the changes since {base}: {counts['lean files']} Lean files changed, {counts['added']} "
           f"declarations added, {counts['changed']} docstrings changed, {counts['removed']} declarations removed.")
-    for title, rows in (("The changes' own declarations, which get pages", [f"{key} ({path})"
-                                                                              for key, path in plan.new.items()]),
+    for title, rows in (("The changes' own declarations", [f"{key} ({path})" for key, path in plan.new.items()]),
                         ("Of them, those with no page yet", plan.missing),
                         ("Of them, those held back, so with no page", plan.held),
                         ("Of them, those a page's row lists as duplicates, so with no page", plan.duplicates),
+                        ("Of them, those a page's row lists as steps of its proof, so with no page", plan.steps),
                         ("Of them, those withheld, so with no page", plan.withheld),
+                        ("Of them, those in a namespace `Internal`, so with no page", plan.internal),
                         ("Part lists whose copy lacks an entry of the changes, to refresh", plan.parts),
                         ("Pages whose declaration's docstring changed, to check", plan.changed),
                         ("Pages of rows taken from a docstring that the changes re-point, add, move or newly mark so, "
@@ -4446,7 +4516,7 @@ def run_scoped(argv: list[str]) -> int:
             options.report.write_text(json.dumps({
                 "schema": "atlas-graph-sync/v1", "base": base, "check": options.check, "fix": fix,
                 "lean_files": sorted(lean), "counts": {**NOTHING, "lean files": len(lean)}, "new": {}, "missing": [],
-                "held": [], "duplicates": [], "withheld": [], "parts": [], "changed": [],
+                "held": [], "duplicates": [], "steps": [], "withheld": [], "internal": [], "parts": [], "changed": [],
                 "row_changes": [], "errors": errors, "unindexed": [],
                 "in_step": False, "wiki_changes": "other" if graph or staged_graph else "none", "written": [],
                 "differences": [f"{path}: the sync writes no link or other kind of file" for path in linked
@@ -4488,7 +4558,8 @@ def run_scoped(argv: list[str]) -> int:
         return 2
     report: dict = {"schema": "atlas-graph-sync/v1", "base": base, "check": options.check, "fix": fix,
                     "lean_files": sorted(lean), "counts": plan.counts, "new": plan.new, "missing": plan.missing,
-                    "held": plan.held, "duplicates": plan.duplicates, "withheld": plan.withheld, "parts": plan.parts,
+                    "held": plan.held, "duplicates": plan.duplicates, "steps": plan.steps,
+                    "withheld": plan.withheld, "internal": plan.internal, "parts": plan.parts,
                     "changed": plan.changed, "row_changes": plan.row_changes, "errors": plan.blocking + plan.problems,
                     "unindexed": plan.unindexed}
     if options.check:

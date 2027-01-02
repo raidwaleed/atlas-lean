@@ -11,7 +11,7 @@ Learning from pairwise preferences through a KL penalty to a reference policy: t
 
 - [Bradley–Terry preference model](../bradley-terry.md)
 - [Equivalent reward functions](equivalent-reward-functions.md)
-- [Equivalent rewards induce the same preferences](equivalent-rewards-give-equal-preferences.md)
+- [Equivalent rewards induce the same Bradley–Terry and Plackett–Luce preferences](equivalent-rewards-give-equal-preferences.md)
 - [Equivalent rewards induce the same KL-regularized optimal policy](equivalent-rewards-give-equal-optimal-policies.md)
 
 ## Direct preference optimization
@@ -27,4 +27,4 @@ Learning from pairwise preferences through a KL penalty to a reference policy: t
 - [Reward modeling and DPO as Ψ-preference optimization](rlhf-and-dpo-as-psi-preference-optimization.md)
 - [Identity preference optimization loss](identity-preference-optimization-loss.md)
 - [Uniqueness of the IPO minimizer](uniqueness-of-the-ipo-minimizer.md)
-- [The population IPO loss matches the root-finding loss](population-ipo-loss-equals-root-finding-loss.md)
+- [Population IPO loss and root-finding loss for complementary preferences](population-ipo-loss-equals-root-finding-loss.md)

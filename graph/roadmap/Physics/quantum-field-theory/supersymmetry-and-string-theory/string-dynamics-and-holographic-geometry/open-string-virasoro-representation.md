@@ -23,7 +23,7 @@ The operators satisfy $L_n^\dagger=L_{-n}$ for the Fock form. They represent the
 
 ## Expansion
 
-Separate the normal-ordered operators and their zero mode from the adjoint identity and the Virasoro commutation relations with central charge $D$.
+The proof has three steps: the normal-ordered operators are well defined on $\mathcal F(p)$ and $L_0=\alpha'p^2+N$; the adjoint identity; and the commutation relations, from $[L_m,\alpha^\mu_n]=-n\,\alpha^\mu_{m+n}$, with the central term coming from the reordering of finitely many terms. They use only the two pages listed above, so no further steps need pages. It remains to compare the statement with the cited books.
 
 ## Sources
 

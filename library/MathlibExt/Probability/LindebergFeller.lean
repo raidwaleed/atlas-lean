@@ -96,7 +96,8 @@ Lindeberg condition if for every $\varepsilon > 0$ the truncated second moments
 $$\sum_{k < n} \int_\Omega X_{n,k}^2 \, \mathbf{1}\{|X_{n,k}| > \varepsilon\} \, d\mu$$
 
 tend to $0$ as $n \to \infty$. This is the key hypothesis of the Lindeberg–Feller central limit
-theorem. -/
+theorem. The integrals are Bochner integrals, so a truncated second moment that is infinite counts
+as $0$; integrability of the $X_{n,k}^2$ is not part of the condition. -/
 def LindebergConditionTriangular {Ω : Type*} [MeasurableSpace Ω]
     (X : ℕ → ℕ → Ω → ℝ) (μ : Measure Ω) : Prop :=
   ∀ ε : ℝ, 0 < ε →

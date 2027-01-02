@@ -2,6 +2,9 @@
 
 Classical algebraic geometry of affine and projective varieties: hypersurfaces and their singularities, tangent spaces, plane configurations, intersection multiplicities, flag and Schubert varieties, weighted projective spaces, Hilbert schemes of points on surfaces, jet schemes and arc spaces, multivariate resultants, counts of solutions of sparse polynomial systems, tropical varieties, linear systems and birational maps, with subfields for toric and tropical geometry and for real algebraic geometry.
 
+Mathematics Subject Classification (MSC2020): 14A10.
+
+- [Algebraic varieties, morphisms and rational maps: core results](algebraic-varieties-morphisms-core-results.md)
 - [Ascending chain condition for log canonical thresholds](ascending-chain-condition-for-log-canonical-thre/README.md)
 - [Degrees, intersection counts and resultants](degrees-intersections-and-resultants/README.md)
 - [Rational maps, birational maps and function fields](rational-maps-and-birational-maps/README.md)
@@ -21,4 +24,8 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Hilbert schemes of points on surfaces](surface-hilbert-schemes/README.md)
 - [Terracini's lemma](terracini.md)
 - [Cyclic quotient charts of weighted projective space](weighted-projective-charts/README.md)
+- [Combinatorial algebraic geometry](combinatorial-algebraic-geometry/README.md)
+- [Projective and enumerative geometry](projective-and-enumerative-geometry/README.md)
+- [Surfaces, threefolds and varieties of any dimension](surfaces-and-threefolds/README.md)
+- [Special varieties](special-varieties/README.md)
 - [Homogenization and the extra line at infinity of the twisted cubic](twisted-cubic-homogenization-at-infinity.md)

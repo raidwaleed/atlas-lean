@@ -1,34 +1,26 @@
 # Boundary return map of a convex planar billiard
 
-Let $B$ be a nonempty bounded convex open subset of $\mathbb R^2$ with piecewise $C^\infty$ boundary of length $L$. Orient the boundary with $B$ to the left and write $q(s)$ for its arclength parametrization, with $s$ taken modulo $L$.
+Let the [billiard table](../undecidable-billiard-trajectory-problems/is-billiard-table.md) $B$ be a nonempty bounded [convex](../../../Geometry/convex-geometry/convex-set.md) open subset of $\mathbb R^2$ with piecewise $C^\infty$ boundary of length $L$. Orient the boundary with $B$ to the left and write $q(s)$ for its arclength parametrization, with $s$ taken modulo $L$.
 
-At a regular boundary point $q$ let $\tau(q)$ be the oriented unit tangent and $\nu(q)$ the inward unit normal. The collision section records $q$ and the outgoing unit velocity
+A boundary point $q$ is *regular* when $B$ has an [inward unit normal](../undecidable-billiard-trajectory-problems/is-inward-unit-normal.md) $\nu(q)$ at $q$. The other boundary points are called corners here. At a regular boundary point $q$ let $\tau(q)$ be the oriented unit tangent, so that a counterclockwise quarter turn takes $\tau(q)$ to $\nu(q)$. The collision section consists of the pairs $(q,v)$ of a regular boundary point $q$ and an outgoing unit velocity
 
 $$
 v=\cos\theta\,\tau(q)+\sin\theta\,\nu(q),\qquad 0<\theta<\pi.
 $$
 
-For a smooth strictly convex table this is the open cylinder $(\mathbb R/L\mathbb Z)\times(0,\pi)$ in the coordinates $(s,\theta)$. The angle is measured from the tangent, not from the normal.
+The angle is measured from the tangent, not from the normal.
 
-The **collision map** $T$ is the first return to this section under unit-speed motion with elastic reflection. For $q'=q+tv$ the next boundary hit ($t>0$ and $q+uv\in B$ for $0<u<t$), set
+The **collision map** $T$ is a partial map on this section. It is defined at exactly those $(q,v)$ for which there is a time $t>0$ such that $q+uv\in B$ for $0\lt u\lt t$ and $q'=q+tv$ is a regular boundary point. This $t$ is unique, because the open set $B$ contains none of its boundary points. Then
 
 $$
 T(q,v)=\bigl(q',v-2\langle v,\nu(q')\rangle\nu(q')\bigr).
 $$
 
-This rule is used only for regular endpoints. It gives no reflection at a corner. The returned velocity is the one immediately after the impact.
+The returned velocity is the one immediately after the impact. A flight that first meets the boundary at a corner has no image under $T$.
 
-## Depends on
+On its domain, $T$ is the first return to the collision section under unit-speed motion with elastic reflection. For a smooth [strictly convex](../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/strict-convexity-of-a-set/positive-mixtures-of-distinct-points.md) table the section is the open cylinder $(\mathbb R/L\mathbb Z)\times(0,\pi)$ in the coordinates $(s,\theta)$. This is not part of the definition.
 
-- [Is Billiard Table](../undecidable-billiard-trajectory-problems/is-billiard-table.md), for the planar table.
-- [Convex set](../../../Geometry/convex-geometry/convex-set.md), for convexity of $B$.
-- [Positive mixtures of distinct points](../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/strict-convexity-of-a-set/positive-mixtures-of-distinct-points.md), applied to the closed table in the strictly convex case.
-- [Is Inward Unit Normal](../undecidable-billiard-trajectory-problems/is-inward-unit-normal.md), for $\nu$ on the smooth arcs.
-- [Regular Path](../undecidable-billiard-trajectory-problems/regular-path.md), for the straight motion and reflection rule.
-
-## Proof depends on
-
-This is a definition on regular flights.
+See [Regular Path](../undecidable-billiard-trajectory-problems/regular-path.md) for the straight motion and reflection rule.
 
 ## Related results
 

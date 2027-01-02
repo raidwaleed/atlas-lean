@@ -7,6 +7,9 @@ that every S-polynomial reduces to zero, turns this into an algorithm. For the l
 Gröbner basis contains Gröbner bases of all elimination ideals, which is how Gröbner bases eliminate
 variables.
 
+Mathematics Subject Classification (MSC2020): 13P10.
+
+- [Gröbner and related bases for ideals and modules: core results](grobner-and-related-bases-core-results.md)
 - [Monomial ideals](monomial-ideals/README.md)
 - [Gröbner basis](is-groebner-basis.md)
 - [Strong robustness in codimension two](strong-robustness-in-codimension-two/README.md)
@@ -23,11 +26,16 @@ variables.
 - [Elimination Theorem](elimination.md)
 - [Toric fiber products](toric-fiber-products/README.md)
 - [Monomial order](monomial-order.md)
+- [Leading exponent of a power for a monomial order](leading-exponent-of-a-power.md)
+- [Lexicographic monomial order](lexicographic-monomial-order.md)
+- [Leading term of a multivariate polynomial](leading-term.md)
 - [Realizing initial ideals by positive weights](realizing-initial-ideals-by-positive-weights/README.md)
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
 - [Reduced Gröbner basis](reduced-groebner-basis.md)
 - [Uniqueness of the reduced Gröbner basis](uniqueness-of-the-reduced-groebner-basis.md)
+- [An ideal of a polynomial ring in finitely many variables over a field has finitely many initial ideals](finitely-many-initial-ideals.md)
+- [Every ideal of a polynomial ring in finitely many variables over a field has a finite universal Gröbner basis](finite-universal-groebner-basis.md)
 - [Gröbner test for an empty zero set](groebner-test-for-an-empty-zero-set.md)
 - [Buchberger's algorithm terminates with a Gröbner basis](buchberger-algorithm-terminates.md)
 - [Reciprocal linear spaces](reciprocal-linear-spaces/README.md)

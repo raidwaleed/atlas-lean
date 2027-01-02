@@ -38,14 +38,10 @@ example [IsAlgClosed K] [CharZero K] :
   let f := LaurentPolynomial.eval₂ (RatFunc.C (K := K)) (Units.mk0 X RatFunc.X_ne_zero) h
   have he : f = X ^ 2 :=
     LaurentPolynomial.eval₂_T_n RatFunc.C (Units.mk0 (X : RatFunc K) RatFunc.X_ne_zero) 2
-  have hn : ¬ ∃ k, f = C k := by
-    rw [he, RatFunc.eq_C_iff, ← RatFunc.algebraMap_X, ← map_pow, RatFunc.num_algebraMap,
-      Polynomial.natDegree_X_pow]
-    simp
   have outside : ¬ avoids f := by
     intro ha
     apply ha 2 (by decide)
     rw [he]
     exact IntermediateField.mem_adjoin_simple_self _ _
-  obtain ⟨h₁, h₂, _⟩ := rules h hn
+  obtain ⟨h₁, h₂, _⟩ := rules h
   exact ⟨fun a => outside (h₁.mp a).1, fun b => outside (h₂.mp b).1⟩

@@ -74,13 +74,20 @@ private theorem first_contact_le_failure {P : Params} {x₀ : ℝ × ℝ} {u : �
   · exact (hbefore t ⟨ht.1, h⟩).le
   · exact hc.le
 
-private theorem intervalIntegrable_dose {P : Params} {u : ℝ → ℝ} (hu : IsAdmissible P u)
-    (a b : ℝ) : IntervalIntegrable u volume a b := by
+private theorem intervalIntegrable_of_abs_le {m : ℝ → ℝ} (hm : Measurable m) {B : ℝ}
+    (hB : ∀ s, |m s| ≤ B) (a b : ℝ) : IntervalIntegrable m volume a b := by
   rw [intervalIntegrable_iff]
-  refine Measure.integrableOn_of_bounded (M := P.M) measure_Ioc_lt_top.ne
-    hu.measurable.aestronglyMeasurable (ae_of_all _ fun t => ?_)
-  rw [Real.norm_eq_abs, abs_of_nonneg (hu.mem_Icc t).1]
+  exact Measure.integrableOn_of_bounded (M := B) measure_Ioc_lt_top.ne
+    hm.aestronglyMeasurable (ae_of_all _ fun t => by simpa [Real.norm_eq_abs] using hB t)
+
+private theorem abs_dose_le {P : Params} {u : ℝ → ℝ} (hu : IsAdmissible P u) (t : ℝ) :
+    |u t| ≤ P.M := by
+  rw [abs_of_nonneg (hu.mem_Icc t).1]
   exact (hu.mem_Icc t).2
+
+private theorem intervalIntegrable_dose {P : Params} {u : ℝ → ℝ} (hu : IsAdmissible P u)
+    (a b : ℝ) : IntervalIntegrable u volume a b :=
+  intervalIntegrable_of_abs_le hu.measurable (abs_dose_le hu) a b
 
 private def componentRate (f g : ℝ × ℝ → ℝ) (u : ℝ → ℝ) (x : ℝ → ℝ × ℝ) (t : ℝ) : ℝ :=
   f (x t) + u t * g (x t)
@@ -408,60 +415,25 @@ private theorem projected_integral_arc_regularity {x R : ℝ → ℝ × ℝ} {b 
     rw [uIcc_of_le hb]
     exact ht'))]
 
+private theorem intervalIntegrable_variation {P : Params} {x : ℝ → ℝ × ℝ} {a b l : ℝ}
+    {m : ℝ → ℝ} (hm : Measurable m) {B : ℝ} (hB : ∀ s, |m s| ≤ B)
+    (hx : ContinuousOn x (uIcc a b)) :
+    IntervalIntegrable (fun s => l • drift P (x s) + m s • doseField P (x s)) volume a b := by
+  have hd : Continuous (drift P) := by unfold drift; fun_prop
+  have hg : Continuous (doseField P) := by unfold doseField; fun_prop
+  exact ((hd.comp_continuousOn hx).const_smul l).intervalIntegrable.add
+    ((intervalIntegrable_of_abs_le hm hB a b).smul_continuousOn (hg.comp_continuousOn hx))
+
 private def stateRate (P : Params) (x : ℝ × ℝ) (u : ℝ) : ℝ × ℝ :=
   drift P x + u • doseField P x
 
 private theorem intervalIntegrable_stateRate {P : Params} {u : ℝ → ℝ} {x : ℝ → ℝ × ℝ}
     {a b : ℝ} (hu : IsAdmissible P u) (hx : ContinuousOn x (uIcc a b)) :
     IntervalIntegrable (fun t => stateRate P (x t) (u t)) volume a b := by
-  have h₁ : ContinuousOn (fun t => drift P (x t)) (uIcc a b) := by
-    unfold drift
-    fun_prop
-  have h₂ : ContinuousOn (fun t => doseField P (x t)) (uIcc a b) := by
-    unfold doseField
-    fun_prop
-  exact h₁.intervalIntegrable.add ((intervalIntegrable_dose hu a b).smul_continuousOn h₂)
+  simpa only [stateRate, one_smul] using
+    intervalIntegrable_variation (P := P) (l := 1) hu.measurable (abs_dose_le hu) hx
 
 private def statePairing (p q : ℝ × ℝ) : ℝ := p.1 * q.1 + p.2 * q.2
-
--- Pair the exact state increment with the reference adjoint. Only a quadratic drift
--- term remains after the linear terms cancel.
-private theorem paired_endpoint_increment {P : Params} {u v : ℝ → ℝ}
-    {x y p : ℝ → ℝ × ℝ} {b : ℝ} (hb : 0 ≤ b)
-    (hu : IsAdmissible P u) (hv : IsAdmissible P v) (hx : ContinuousOn x (Icc 0 b))
-    (hy : ContinuousOn y (Icc 0 b)) (hp : ContinuousOn p (Icc 0 b))
-    (hxEq : ∀ t ∈ Icc 0 b, x t = x 0 + ∫ s in (0 : ℝ)..t, stateRate P (x s) (u s))
-    (hyEq : ∀ t ∈ Icc 0 b, y t = y 0 + ∫ s in (0 : ℝ)..t, stateRate P (y s) (v s))
-    (hpEq : ∀ t ∈ Icc 0 b, p t = p 0 +
-      ∫ s in (0 : ℝ)..t, adjointRate P (x s) (u s) (p s)) :
-    statePairing (p b) (y b - x b) - statePairing (p 0) (y 0 - x 0) =
-      ∫ t in (0 : ℝ)..b, ((v t - u t) * switchingFunction P (p t) (y t) -
-        tumourVolume (y t - x t) *
-          ((p t).1 * (y t - x t).1 + P.pr * (p t).2 * (y t - x t).2)) := by
-  have Ix := intervalIntegrable_stateRate (x := x) hu (by rwa [uIcc_of_le hb])
-  have Iy := intervalIntegrable_stateRate (x := y) hv (by rwa [uIcc_of_le hb])
-  have Ip := intervalIntegrable_adjointRate (x := x) (p := p) hu
-    (by rwa [uIcc_of_le hb]) (by rwa [uIcc_of_le hb])
-  let L₁ := ContinuousLinearMap.fst ℝ ℝ ℝ
-  let L₂ := ContinuousLinearMap.snd ℝ ℝ ℝ
-  obtain ⟨ACx₁, dx₁⟩ := projected_integral_arc_regularity hb Ix hxEq L₁
-  obtain ⟨ACx₂, dx₂⟩ := projected_integral_arc_regularity hb Ix hxEq L₂
-  obtain ⟨ACy₁, dy₁⟩ := projected_integral_arc_regularity hb Iy hyEq L₁
-  obtain ⟨ACy₂, dy₂⟩ := projected_integral_arc_regularity hb Iy hyEq L₂
-  obtain ⟨ACp₁, dp₁⟩ := projected_integral_arc_regularity hb Ip hpEq L₁
-  obtain ⟨ACp₂, dp₂⟩ := projected_integral_arc_regularity hb Ip hpEq L₂
-  let F := fun t => statePairing (p t) (y t - x t)
-  have hF : AbsolutelyContinuousOnInterval F 0 b :=
-    (ACp₁.fun_mul (ACy₁.fun_sub ACx₁)).fun_add (ACp₂.fun_mul (ACy₂.fun_sub ACx₂))
-  rw [← hF.integral_deriv_eq_sub]
-  apply intervalIntegral.integral_congr_ae
-  rw [uIoc_of_le hb, ← ae_restrict_iff' measurableSet_Ioc, restrict_Ioc_eq_restrict_Icc]
-  filter_upwards [dx₁, dx₂, dy₁, dy₂, dp₁, dp₂] with t dx₁ dx₂ dy₁ dy₂ dp₁ dp₂
-  have dF := (dp₁.mul (dy₁.sub dx₁)).add (dp₂.mul (dy₂.sub dx₂))
-  rw [show deriv F t = _ from dF.deriv]
-  dsimp [stateRate, statePairing, adjointRate, drift, doseField, switchingFunction, tumourVolume,
-    L₁, L₂]
-  ring
 
 private theorem min_hamiltonian_le (P : Params) (p x : ℝ × ℝ) {v : ℝ} (hv : v ∈ Icc 0 P.M) :
     min (hamiltonian P 0 p x 0) (hamiltonian P 0 p x P.M) ≤ hamiltonian P 0 p x v := by
@@ -639,6 +611,19 @@ private theorem minimizes_of_integral_variations {P : Params} {u : ℝ → ℝ}
     exact sub_nonneg.mp hc
   exact (le_min (h 0 h₀) (h P.M hM)).trans (min_hamiltonian_le P (p t) (x t) hv)
 
+private theorem components_of_vector_eq {y R : ℝ → ℝ × ℝ} {S : ℝ}
+    (hR : ∀ t ∈ Icc 0 S, IntervalIntegrable R volume 0 t)
+    (h : ∀ t ∈ Icc 0 S, y t = y 0 + ∫ s in (0 : ℝ)..t, R s) :
+    (∀ t ∈ Icc 0 S, (y t).1 = (y 0).1 + ∫ s in (0 : ℝ)..t, (R s).1) ∧
+      ∀ t ∈ Icc 0 S, (y t).2 = (y 0).2 + ∫ s in (0 : ℝ)..t, (R s).2 := by
+  refine ⟨fun t ht => ?_, fun t ht => ?_⟩
+  · rw [h t ht, Prod.fst_add]
+    congr 1
+    exact ((ContinuousLinearMap.fst ℝ ℝ ℝ).intervalIntegral_comp_comm (hR t ht)).symm
+  · rw [h t ht, Prod.snd_add]
+    congr 1
+    exact ((ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm (hR t ht)).symm
+
 private theorem exists_lift_of_terminal_adjoint_certificate {P : Params} {u : ℝ → ℝ}
     {x p : ℝ → ℝ × ℝ} {b : ℝ} (hb : 0 ≤ b) (hu : IsAdmissible P u) (hx : IsTrajectory P u x)
     (hp : ContinuousOn p (Icc 0 b)) (hpne : p b ≠ 0)
@@ -676,20 +661,13 @@ private theorem exists_lift_of_terminal_adjoint_certificate {P : Params} {u : �
       hamiltonian P c (p t) (x t) v = hamiltonian P 0 (p t) (x t) v - c := by
     unfold hamiltonian
     ring
-  refine ⟨c, ⟨hc₀, hp, ?_, ?_, fun t ht => Or.inr
+  obtain ⟨hp₁, hp₂⟩ := components_of_vector_eq (fun _ ht => hR ht) hpEq
+  refine ⟨c, ⟨hc₀, hp, hp₁, hp₂, fun t ht => Or.inr
     (adjoint_ne_zero_of_terminal_ne_zero hb hu hxc hp hpEq hpne t ht), ?_, ?_⟩⟩
-  · intro t ht
-    have h := congrArg (ContinuousLinearMap.fst ℝ ℝ ℝ) (hpEq t ht)
-    rwa [map_add, ← (ContinuousLinearMap.fst ℝ ℝ ℝ).intervalIntegral_comp_comm (hR ht)] at h
-  · intro t ht
-    have h := congrArg (ContinuousLinearMap.snd ℝ ℝ ℝ) (hpEq t ht)
-    rwa [map_add, ← (ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm (hR ht)] at h
   · filter_upwards [hm] with t ht v hv
     simpa only [hshift] using sub_le_sub_right (ht v hv) c
-  · filter_upwards [hm, ae_restrict_mem measurableSet_Icc] with t ht ht'
-    rw [hshift, ← hc t ht']
-    exact sub_eq_zero.mpr (le_antisymm (le_min (ht 0 ⟨le_rfl, P.M_pos.le⟩)
-      (ht P.M ⟨P.M_pos.le, le_rfl⟩)) (min_hamiltonian_le P (p t) (x t) (hu.mem_Icc t)))
+  · filter_upwards [hHc] with t ht
+    rw [hshift, ht, sub_self]
 
 private theorem separates_endpoint_cone {C : Set (ℝ × ℝ)} {d : ℝ × ℝ}
     (hC : Convex ℝ C) (h₀ : (0 : ℝ × ℝ) ∈ C)
@@ -848,24 +826,11 @@ private theorem norm_sRate_sub_le {P : Params} {Kf Bf : ℝ}
   refine norm_add₄_le.trans ?_
   linarith
 
-private theorem intervalIntegrable_of_abs_le {m : ℝ → ℝ} (hm : Measurable m) {B : ℝ}
-    (hB : ∀ s, |m s| ≤ B) (a b : ℝ) : IntervalIntegrable m volume a b := by
-  rw [intervalIntegrable_iff]
-  exact Measure.integrableOn_of_bounded (M := B) measure_Ioc_lt_top.ne
-    hm.aestronglyMeasurable (ae_of_all _ fun t => by simpa [Real.norm_eq_abs] using hB t)
-
 private theorem intervalIntegrable_sRate {P : Params} {l : ℝ} {m : ℝ → ℝ} (hm : Measurable m)
     {B : ℝ} (hB : ∀ s, |m s| ≤ B) {y : ℝ → ℝ × ℝ} {a b : ℝ} (hy : ContinuousOn y (uIcc a b)) :
     IntervalIntegrable (fun s => sRate P l (m s) (y s)) volume a b := by
-  have hπ : ContinuousOn (fun s => boxProj (y s)) (uIcc a b) :=
-    continuous_boxProj.comp_continuousOn hy
-  have h₁ : ContinuousOn (fun s => l • drift P (boxProj (y s))) (uIcc a b) := by
-    have hd : Continuous (drift P) := by unfold drift; fun_prop
-    exact (hd.comp_continuousOn hπ).const_smul l
-  have h₂ : ContinuousOn (fun s => doseField P (boxProj (y s))) (uIcc a b) := by
-    have hd : Continuous (doseField P) := by unfold doseField; fun_prop
-    exact hd.comp_continuousOn hπ
-  exact h₁.intervalIntegrable.add ((intervalIntegrable_of_abs_le hm hB a b).smul_continuousOn h₂)
+  exact intervalIntegrable_variation (P := P) (l := l) hm hB
+    (continuous_boxProj.comp_continuousOn hy)
 
 private theorem exists_sRate_solution {P : Params} {Kf Bf : ℝ} (hKf : 0 ≤ Kf)
     (hL : ∀ y ∈ boxSet, ∀ y' ∈ boxSet, ‖drift P y - drift P y'‖ ≤ Kf * ‖y - y'‖)
@@ -901,9 +866,7 @@ private theorem norm_sub_le_of_rates {y y' R R' : ℝ → ℝ × ℝ} {b K D : �
     exact (hg t ht).trans (mul_le_mul_of_nonneg_left
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ht.2 hK)) (mul_nonneg hD hb))
   intro t ht
-  have hsub : uIcc 0 t ⊆ Icc 0 b := by
-    rw [uIcc_of_le ht.1]
-    exact Icc_subset_Icc_right ht.2
+  have hsub : uIcc 0 t ⊆ Icc 0 b := uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht
   have hsub' : uIcc 0 t ⊆ uIcc 0 b := by
     rw [uIcc_of_le hb]
     exact hsub
@@ -933,12 +896,8 @@ private theorem norm_sub_le_of_rates {y y' R R' : ℝ → ℝ × ℝ} {b K D : �
 private theorem intervalIntegrable_statePairing {p w : ℝ → ℝ × ℝ} {a b : ℝ}
     (hp : ContinuousOn p (uIcc a b)) (hw : IntervalIntegrable w volume a b) :
     IntervalIntegrable (fun s => statePairing (p s) (w s)) volume a b := by
-  have h₁ : IntervalIntegrable (fun s => (w s).1) volume a b :=
-    ⟨(ContinuousLinearMap.fst ℝ ℝ ℝ).integrable_comp hw.1,
-      (ContinuousLinearMap.fst ℝ ℝ ℝ).integrable_comp hw.2⟩
-  have h₂ : IntervalIntegrable (fun s => (w s).2) volume a b :=
-    ⟨(ContinuousLinearMap.snd ℝ ℝ ℝ).integrable_comp hw.1,
-      (ContinuousLinearMap.snd ℝ ℝ ℝ).integrable_comp hw.2⟩
+  have h₁ : IntervalIntegrable (fun s => (w s).1) volume a b := ⟨hw.1.fst, hw.2.fst⟩
+  have h₂ : IntervalIntegrable (fun s => (w s).2) volume a b := ⟨hw.1.snd, hw.2.snd⟩
   exact (h₁.continuousOn_mul hp.fst).add (h₂.continuousOn_mul hp.snd)
 
 private theorem statePairing_comm (p q : ℝ × ℝ) : statePairing p q = statePairing q p := by
@@ -976,6 +935,27 @@ private theorem paired_increment {P : Params} {u : ℝ → ℝ} {x y y' p Ry Ry'
   have dF := (dp₁.mul (dy₁.sub dz₁)).add (dp₂.mul (dy₂.sub dz₂))
   rw [show deriv F t = _ from dF.deriv]
   dsimp [statePairing, L₁, L₂]
+  ring
+
+-- Pair the exact state increment with the reference adjoint. Only a quadratic drift
+-- term remains after the linear terms cancel.
+private theorem paired_endpoint_increment {P : Params} {u v : ℝ → ℝ}
+    {x y p : ℝ → ℝ × ℝ} {b : ℝ} (hb : 0 ≤ b)
+    (hu : IsAdmissible P u) (hv : IsAdmissible P v) (hx : ContinuousOn x (Icc 0 b))
+    (hy : ContinuousOn y (Icc 0 b)) (hp : ContinuousOn p (Icc 0 b))
+    (hxEq : ∀ t ∈ Icc 0 b, x t = x 0 + ∫ s in (0 : ℝ)..t, stateRate P (x s) (u s))
+    (hyEq : ∀ t ∈ Icc 0 b, y t = y 0 + ∫ s in (0 : ℝ)..t, stateRate P (y s) (v s))
+    (hpEq : ∀ t ∈ Icc 0 b, p t = p 0 +
+      ∫ s in (0 : ℝ)..t, adjointRate P (x s) (u s) (p s)) :
+    statePairing (p b) (y b - x b) - statePairing (p 0) (y 0 - x 0) =
+      ∫ t in (0 : ℝ)..b, ((v t - u t) * switchingFunction P (p t) (y t) -
+        tumourVolume (y t - x t) *
+          ((p t).1 * (y t - x t).1 + P.pr * (p t).2 * (y t - x t).2)) := by
+  have Ix := intervalIntegrable_stateRate (x := x) hu (by rwa [uIcc_of_le hb])
+  have Iy := intervalIntegrable_stateRate (x := y) hv (by rwa [uIcc_of_le hb])
+  rw [paired_increment hb hu hx hp Iy Ix hyEq hxEq hpEq]
+  refine intervalIntegral.integral_congr fun t _ => ?_
+  dsimp [stateRate, statePairing, adjointRate, drift, doseField, switchingFunction, tumourVolume]
   ring
 
 private noncomputable def quadRem (P : Params) (p v w : ℝ × ℝ) : ℝ :=
@@ -1148,8 +1128,7 @@ private theorem fam_sol_dist_le {P : Params} {Kf Bf : ℝ} (hKf : 0 ≤ Kf) (hBf
     ∀ t ∈ Icc 0 b, ‖y t - y' t‖ ≤ famC P Kf Bf b * ‖a - a'‖ := by
   have hM := P.M_pos
   have hαd : 0 ≤ P.α + P.d := by linarith [P.α_nonneg, P.d_pos]
-  have huM : ∀ s, |u s| ≤ P.M := fun s =>
-    abs_le.mpr ⟨by linarith [(hu.mem_Icc s).1], (hu.mem_Icc s).2⟩
+  have huM := abs_dose_le hu
   have hyb : ContinuousOn y (uIcc 0 b) := by rwa [uIcc_of_le hb]
   have hy'b : ContinuousOn y' (uIcc 0 b) := by rwa [uIcc_of_le hb]
   have hR := intervalIntegrable_sRate (P := P) (l := famL lam a)
@@ -1186,22 +1165,8 @@ private theorem fam_sol_dist_le {P : Params} {Kf Bf : ℝ} (hKf : 0 ≤ Kf) (hBf
 private theorem intervalIntegrable_statePairing' {p w : ℝ → ℝ × ℝ} {a b : ℝ}
     (hp : IntervalIntegrable p volume a b) (hw : ContinuousOn w (uIcc a b)) :
     IntervalIntegrable (fun s => statePairing (p s) (w s)) volume a b := by
-  have h₁ : IntervalIntegrable (fun s => (p s).1) volume a b :=
-    ⟨(ContinuousLinearMap.fst ℝ ℝ ℝ).integrable_comp hp.1,
-      (ContinuousLinearMap.fst ℝ ℝ ℝ).integrable_comp hp.2⟩
-  have h₂ : IntervalIntegrable (fun s => (p s).2) volume a b :=
-    ⟨(ContinuousLinearMap.snd ℝ ℝ ℝ).integrable_comp hp.1,
-      (ContinuousLinearMap.snd ℝ ℝ ℝ).integrable_comp hp.2⟩
-  exact (h₁.mul_continuousOn hw.fst).add (h₂.mul_continuousOn hw.snd)
-
-private theorem intervalIntegrable_variation {P : Params} {x : ℝ → ℝ × ℝ} {a b l : ℝ}
-    {m : ℝ → ℝ} (hm : Measurable m) {B : ℝ} (hB : ∀ s, |m s| ≤ B)
-    (hx : ContinuousOn x (uIcc a b)) :
-    IntervalIntegrable (fun s => l • drift P (x s) + m s • doseField P (x s)) volume a b := by
-  have hd : Continuous (drift P) := by unfold drift; fun_prop
-  have hg : Continuous (doseField P) := by unfold doseField; fun_prop
-  exact ((hd.comp_continuousOn hx).const_smul l).intervalIntegrable.add
-    ((intervalIntegrable_of_abs_le hm hB a b).smul_continuousOn (hg.comp_continuousOn hx))
+  simp_rw [statePairing_comm (p _) (w _)]
+  exact intervalIntegrable_statePairing hw hp
 
 private theorem pair_approx {P : Params} {Kf : ℝ} (hKf : 0 ≤ Kf)
     (hL : ∀ y ∈ boxSet, ∀ y' ∈ boxSet, ‖drift P y - drift P y'‖ ≤ Kf * ‖y - y'‖)
@@ -1283,13 +1248,9 @@ private theorem traj_eq_sRate {P : Params} {u : ℝ → ℝ} {x : ℝ → ℝ ×
     (hxB : ∀ s ∈ Icc 0 b, x s ∈ boxSet) :
     ∀ t ∈ Icc 0 b, x t = x 0 + ∫ s in (0 : ℝ)..t, sRate P 1 (u s) (x s) := by
   intro t ht
-  have hsub : uIcc 0 t ⊆ Icc 0 b := by
-    rw [uIcc_of_le ht.1]
-    exact Icc_subset_Icc_right ht.2
-  have huM : ∀ s, |u s| ≤ P.M := fun s =>
-    abs_le.mpr ⟨by linarith [(hu.mem_Icc s).1, P.M_pos], (hu.mem_Icc s).2⟩
+  have hsub : uIcc 0 t ⊆ Icc 0 b := uIcc_subset_Icc ⟨le_rfl, ht.1.trans ht.2⟩ ht
   have hI : IntervalIntegrable (fun s => sRate P 1 (u s) (x s)) volume 0 t :=
-    intervalIntegrable_sRate hu.measurable huM
+    intervalIntegrable_sRate hu.measurable (abs_dose_le hu)
       (hx.continuousOn.mono (hsub.trans Icc_subset_Ici_self))
   refine Prod.ext ?_ ?_
   · rw [Prod.fst_add, hx.fst_eq t ht.1]
@@ -1302,19 +1263,6 @@ private theorem traj_eq_sRate {P : Params} {u : ℝ → ℝ} {x : ℝ → ℝ ×
     refine Eq.trans ?_ ((ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm hI)
     refine intervalIntegral.integral_congr fun s hs => ?_
     simp [sRate_of_mem (hxB s (hsub hs))]
-
-private theorem components_of_vector_eq {y R : ℝ → ℝ × ℝ} {S : ℝ}
-    (hR : ∀ t ∈ Icc 0 S, IntervalIntegrable R volume 0 t)
-    (h : ∀ t ∈ Icc 0 S, y t = y 0 + ∫ s in (0 : ℝ)..t, R s) :
-    (∀ t ∈ Icc 0 S, (y t).1 = (y 0).1 + ∫ s in (0 : ℝ)..t, (R s).1) ∧
-      ∀ t ∈ Icc 0 S, (y t).2 = (y 0).2 + ∫ s in (0 : ℝ)..t, (R s).2 := by
-  refine ⟨fun t ht => ?_, fun t ht => ?_⟩
-  · rw [h t ht, Prod.fst_add]
-    congr 1
-    exact ((ContinuousLinearMap.fst ℝ ℝ ℝ).intervalIntegral_comp_comm (hR t ht)).symm
-  · rw [h t ht, Prod.snd_add]
-    congr 1
-    exact ((ContinuousLinearMap.snd ℝ ℝ ℝ).intervalIntegral_comp_comm (hR t ht)).symm
 
 /-! ### No rescaled competitor reaches the same state later -/
 
@@ -1399,38 +1347,18 @@ private theorem scale_choice {C₁ C₂ η Kinv N : ℝ} (hC₁ : 0 ≤ C₁) (h
     (hK : 0 < Kinv) (hN : 1 ≤ N) :
     ∃ R : ℝ, 0 < R ∧ R ≤ 1 / 3 ∧ C₁ * R ≤ 1 / 2 ∧ 2 * (C₁ * R) ≤ η ∧
       C₂ * R * (N + 1) ≤ Kinv := by
-  have hD₁ : 0 < 2 * C₁ + 2 := by linarith
-  have hD₂ : 0 < C₂ * (N + 1) + 1 := by
-    have := mul_nonneg hC₂ (by linarith : (0 : ℝ) ≤ N + 1)
-    linarith
-  refine ⟨min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-    (Kinv / (C₂ * (N + 1) + 1))), ?_, ?_, ?_, ?_, ?_⟩
-  · exact lt_min (lt_min (by norm_num) (by positivity)) (lt_min (by positivity) (by positivity))
-  · exact (min_le_left _ _).trans (min_le_left _ _)
-  · have h : min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-        (Kinv / (C₂ * (N + 1) + 1))) ≤ 1 / (2 * C₁ + 2) :=
-      (min_le_left _ _).trans (min_le_right _ _)
-    rw [le_div_iff₀ hD₁] at h
-    have h0 : 0 ≤ min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-        (Kinv / (C₂ * (N + 1) + 1))) :=
-      le_min (le_min (by norm_num) (by positivity)) (le_min (by positivity) (by positivity))
-    nlinarith
-  · have h : min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-        (Kinv / (C₂ * (N + 1) + 1))) ≤ η / (2 * C₁ + 2) :=
-      (min_le_right _ _).trans (min_le_left _ _)
-    rw [le_div_iff₀ hD₁] at h
-    have h0 : 0 ≤ min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-        (Kinv / (C₂ * (N + 1) + 1))) :=
-      le_min (le_min (by norm_num) (by positivity)) (le_min (by positivity) (by positivity))
-    nlinarith
-  · have h : min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-        (Kinv / (C₂ * (N + 1) + 1))) ≤ Kinv / (C₂ * (N + 1) + 1) :=
-      (min_le_right _ _).trans (min_le_right _ _)
-    rw [le_div_iff₀ hD₂] at h
-    have h0 : 0 ≤ min (min (1 / 3) (1 / (2 * C₁ + 2))) (min (η / (2 * C₁ + 2))
-        (Kinv / (C₂ * (N + 1) + 1))) :=
-      le_min (le_min (by norm_num) (by positivity)) (le_min (by positivity) (by positivity))
-    nlinarith
+  obtain ⟨r, hr, hbox⟩ := exists_pos_mul_lt (lt_min (by norm_num : (0 : ℝ) < 1 / 2)
+    (half_pos hη)) C₁
+  obtain ⟨s, hs, hinv⟩ := exists_pos_mul_lt hK (C₂ * (N + 1))
+  let R := min (1 / 3) (min r s)
+  have hR : R ≤ min r s := min_le_right _ _
+  have hsmall := (mul_le_mul_of_nonneg_left (hR.trans (min_le_left _ _)) hC₁).trans hbox.le
+  refine ⟨R, lt_min (by norm_num) (lt_min hr hs), min_le_left _ _,
+    hsmall.trans (min_le_left _ _), ?_, ?_⟩
+  · linarith [hsmall.trans (min_le_right _ _)]
+  · rw [mul_right_comm]
+    exact (mul_le_mul_of_nonneg_left (hR.trans (min_le_right _ _))
+      (mul_nonneg hC₂ (by linarith))).trans hinv.le
 
 private theorem famM_bounds {P : Params} {u : ℝ → ℝ} (hu : IsAdmissible P u)
     {φ : Fin 4 → ℝ → ℝ} (hφ0 : φ 0 = u)
@@ -1480,8 +1408,6 @@ private theorem rescaled_competitor_contra {P : Params} {x₀ : ℝ × ℝ} {u :
       fun t => ⟨div_nonneg (famM_bounds hu hφ0 hφS haS hsum _).1 hlamA0.le, ?_⟩⟩
     rw [div_le_iff₀ hlamA0, mul_comm, hlamA]
     exact (famM_bounds hu hφ0 hφS haS hsum _).2
-  have hwB : ∀ t, |w t| ≤ P.M := fun t =>
-    abs_le.mpr ⟨by linarith [(hw.mem_Icc t).1, P.M_pos], (hw.mem_Icc t).2⟩
   let z : ℝ → ℝ × ℝ := fun t => y (t / lamA)
   set S := lamA * b with hSdef
   have hS0 : 0 ≤ S := mul_nonneg hlamA0.le hb.le
@@ -1497,16 +1423,8 @@ private theorem rescaled_competitor_contra {P : Params} {x₀ : ℝ × ℝ} {u :
     rw [mul_div_cancel_left₀ _ hlamA0.ne']
     exact hyb
   let H : ℝ → ℝ × ℝ := fun s => drift P (z s) + w s • doseField P (z s)
-  have hHint : ∀ t ∈ Icc 0 S, IntervalIntegrable H volume 0 t := by
-    intro t ht
-    have hzt : ContinuousOn z (uIcc 0 t) := hzc.mono (by
-      rw [uIcc_of_le ht.1]
-      exact Icc_subset_Icc_right ht.2)
-    have hd : Continuous (drift P) := by unfold drift; fun_prop
-    have hg : Continuous (doseField P) := by unfold doseField; fun_prop
-    exact (hd.comp_continuousOn hzt).intervalIntegrable.add
-      ((intervalIntegrable_of_abs_le hw.measurable hwB 0 t).smul_continuousOn
-        (hg.comp_continuousOn hzt))
+  have hHint : ∀ t ∈ Icc 0 S, IntervalIntegrable H volume 0 t := fun t ht =>
+    intervalIntegrable_stateRate hw (hzc.mono (uIcc_subset_Icc ⟨le_rfl, hS0⟩ ht))
   have hvec : ∀ t ∈ Icc 0 S, z t = z 0 + ∫ s in (0 : ℝ)..t, H s := by
     intro t ht
     have hcongr : ∀ s ∈ uIcc 0 t,
@@ -1553,8 +1471,7 @@ private theorem no_rescaled_gain {P : Params} {x₀ : ℝ × ℝ} {u : ℝ → �
   have hu := hopt.admissible
   have hx := hopt.trajectory
   have hM := P.M_pos
-  have huM : ∀ s, |u s| ≤ P.M := fun s =>
-    abs_le.mpr ⟨by linarith [(hu.mem_Icc s).1], (hu.mem_Icc s).2⟩
+  have huM := abs_dose_le hu
   have hlam : ∀ j, |lam j| ≤ 1 := by
     intro j
     by_cases hj : j = 0
@@ -1808,10 +1725,16 @@ private theorem intervalIntegrable_hamiltonian {P : Params} {u : ℝ → ℝ} (h
       (p s).2 * (drift P (x s)).2)) (uIcc 0 b) := by
     unfold drift
     fun_prop
-  have huB : ∀ s, |u s| ≤ P.M := fun s =>
-    abs_le.mpr ⟨by linarith [(hu.mem_Icc s).1, P.M_pos], (hu.mem_Icc s).2⟩
   exact hc.intervalIntegrable.add
-    (intervalIntegrable_mul_switching hx hp hu.measurable huB)
+    (intervalIntegrable_mul_switching hx hp hu.measurable (abs_dose_le hu))
+
+private theorem integral_lincomb_of_eq {b : ℝ} {f g k : ℝ → ℝ} {r r' : ℝ}
+    (hf : IntervalIntegrable f volume 0 b) (hg : IntervalIntegrable g volume 0 b)
+    (hk : ∀ t, k t = r * f t + r' * g t) :
+    (∫ t in (0 : ℝ)..b, k t) = r * (∫ t in (0 : ℝ)..b, f t) + r' * ∫ t in (0 : ℝ)..b, g t := by
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+    ← intervalIntegral.integral_add (hf.const_mul r) (hg.const_mul r')]
+  exact intervalIntegral.integral_congr fun t _ => hk t
 
 private theorem switchVec_lincomb {P : Params} {x p₁ p₂ : ℝ → ℝ × ℝ} {b : ℝ}
     (hx : ContinuousOn x (uIcc 0 b)) (hp₁ : ContinuousOn p₁ (uIcc 0 b))
@@ -1824,11 +1747,8 @@ private theorem switchVec_lincomb {P : Params} {x p₁ p₂ : ℝ → ℝ × ℝ
         r * (∫ s in (0 : ℝ)..b, h s * switchingFunction P (p s) (x s)) +
           r' * ∫ s in (0 : ℝ)..b, h' s * switchingFunction P (p s) (x s) := by
     intro p hp
-    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-      ← intervalIntegral.integral_add
-        ((intervalIntegrable_mul_switching hx hp hh hB).const_mul r)
-        ((intervalIntegrable_mul_switching hx hp hh' hB').const_mul r')]
-    refine intervalIntegral.integral_congr fun s _ => ?_
+    refine integral_lincomb_of_eq (intervalIntegrable_mul_switching hx hp hh hB)
+      (intervalIntegrable_mul_switching hx hp hh' hB') fun s => ?_
     ring
   simp only [switchVec, e p₁ hp₁, e p₂ hp₂, Prod.smul_mk, Prod.mk_add_mk, smul_eq_mul]
 
@@ -2089,9 +2009,7 @@ private theorem exists_isExtremalLift_before_contact (P : Params) {x₀ : ℝ ×
   have hpEq : ∀ t ∈ Icc 0 b, p t = p 0 +
       ∫ s in (0 : ℝ)..t, adjointRate P (x s) (u s) (p s) := by
     intro t ht
-    have hsub : uIcc 0 t ⊆ Icc 0 b := by
-      rw [uIcc_of_le ht.1]
-      exact Icc_subset_Icc_right ht.2
+    have hsub : uIcc 0 t ⊆ Icc 0 b := uIcc_subset_Icc ⟨le_rfl, hb.le⟩ ht
     have I₁ : IntervalIntegrable (fun s => q.1 • adjointRate P (x s) (u s) (p₁ s)) volume 0 t :=
       (intervalIntegrable_adjointRate hu (hxc.mono hsub) (hp₁c.mono hsub)).smul q.1
     have I₂ : IntervalIntegrable (fun s => q.2 • adjointRate P (x s) (u s) (p₂ s)) volume 0 t :=
@@ -2104,40 +2022,18 @@ private theorem exists_isExtremalLift_before_contact (P : Params) {x₀ : ℝ ×
   have hvar : ∀ v : ℝ → ℝ, IsAdmissible P v →
       0 ≤ ∫ t in (0 : ℝ)..b, (v t - u t) * switchingFunction P (p t) (x t) := by
     intro v hv
-    have h := hqvar v hv
-    have hvB : ∀ s, |v s - u s| ≤ P.M := fun s => abs_le.mpr
-      ⟨by linarith [(hv.mem_Icc s).1, (hu.mem_Icc s).2],
-        by linarith [(hv.mem_Icc s).2, (hu.mem_Icc s).1]⟩
-    have J₁ : IntervalIntegrable
-        (fun t => (v t - u t) * switchingFunction P (p₁ t) (x t)) volume 0 b :=
-      intervalIntegrable_mul_switching (P := P) (h := fun s => v s - u s) hxu hp₁u
-        (hv.measurable.sub hu.measurable) hvB
-    have J₂ : IntervalIntegrable
-        (fun t => (v t - u t) * switchingFunction P (p₂ t) (x t)) volume 0 b :=
-      intervalIntegrable_mul_switching (P := P) (h := fun s => v s - u s) hxu hp₂u
-        (hv.measurable.sub hu.measurable) hvB
-    have e : (∫ t in (0 : ℝ)..b, (v t - u t) * switchingFunction P (p t) (x t)) =
-        q.1 * (∫ t in (0 : ℝ)..b, (v t - u t) * switchingFunction P (p₁ t) (x t)) +
-          q.2 * ∫ t in (0 : ℝ)..b, (v t - u t) * switchingFunction P (p₂ t) (x t) := by
-      rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-        ← intervalIntegral.integral_add (J₁.const_mul _) (J₂.const_mul _)]
-      refine intervalIntegral.integral_congr fun s _ => ?_
-      simp only [p, switchingFunction_lincomb]
-      ring
-    rw [e]
-    exact h
+    have hdiff := (intervalIntegrable_dose hv 0 b).sub (intervalIntegrable_dose hu 0 b)
+    refine le_of_le_of_eq (hqvar v hv) (Eq.symm ?_)
+    refine integral_lincomb_of_eq (r := q.1) (r' := q.2)
+      (hdiff.mul_continuousOn (continuousOn_switchingFunction (P := P) hxu hp₁u))
+      (hdiff.mul_continuousOn (continuousOn_switchingFunction (P := P) hxu hp₂u)) fun s => ?_
+    simp only [p, switchingFunction_lincomb]
+    ring
   have henergy : 0 ≤ ∫ t in (0 : ℝ)..b, hamiltonian P 0 (p t) (x t) (u t) := by
-    have J₁ := intervalIntegrable_hamiltonian hu hxu hp₁u
-    have J₂ := intervalIntegrable_hamiltonian hu hxu hp₂u
-    have e : (∫ t in (0 : ℝ)..b, hamiltonian P 0 (p t) (x t) (u t)) =
-        q.1 * (∫ t in (0 : ℝ)..b, hamiltonian P 0 (p₁ t) (x t) (u t)) +
-          q.2 * ∫ t in (0 : ℝ)..b, hamiltonian P 0 (p₂ t) (x t) (u t) := by
-      rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
-        ← intervalIntegral.integral_add (J₁.const_mul _) (J₂.const_mul _)]
-      refine intervalIntegral.integral_congr fun s _ => ?_
-      simp only [p, hamiltonian_lincomb]
-    rw [e]
-    exact hqen
+    refine le_of_le_of_eq hqen (Eq.symm ?_)
+    exact integral_lincomb_of_eq (r := q.1) (r' := q.2)
+      (intervalIntegrable_hamiltonian hu hxu hp₁u) (intervalIntegrable_hamiltonian hu hxu hp₂u)
+      fun s => hamiltonian_lincomb P (x s) (u s) q.1 q.2 (p₁ s) (p₂ s)
   obtain ⟨p₀, hlift⟩ := exists_lift_of_terminal_adjoint_certificate hb.le hu hx hpc
     (hpb ▸ hq) hpEq hvar hb henergy
   exact ⟨p₀, p, hlift⟩

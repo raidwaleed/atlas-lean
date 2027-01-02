@@ -4,6 +4,17 @@ The quantum Fourier transform matrix, its unitarity and its identification with 
 transform are separate pages, including the one listed under the dependencies. This node collects only the circuit
 clauses they do not state.
 
+## Proof sketch
+
+**Exact circuit.** Hadamard gates and controlled versions of $R_k = \mathrm{diag}(1, e^{2\pi i/2^k})$, at most $n^2$ gates in total,
+   followed by a reversal of the qubit order, implement the QFT exactly, over a gate set containing these gates. The [exact circuit for the quantum Fourier transform](qft-circuit-matrix-qft-gates.md) states the product of these gates.
+
+**Gaussian-rational gates.** Among exactly unitary gates with entries in $\mathbb{Q}(i)$, the Hadamard gate is exact up to
+   the global phase $e^{i\pi/4}$, as $\tfrac{1+i}{2}\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$, when it is not controlled, and the
+   controlled $R_2$ is exact; the controlled $R_k$ for $k \ge 3$, and the quantum Fourier transform $A_{2^n}$ for $n \ge 3$, are not implementable exactly by such
+   gates even up to a global phase with clean ancillas, because two nonzero entries of the target have ratio
+   $e^{2\pi i/2^k} \notin \mathbb{Q}(i)$ (respectively $e^{2\pi i/8}$), while such a circuit has Gaussian-rational entries.
+
 ## Depends on
 
 - [Quantum Fourier transform matrix](qft-matrix.md)

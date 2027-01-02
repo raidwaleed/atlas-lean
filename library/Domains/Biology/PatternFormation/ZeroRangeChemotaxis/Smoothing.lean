@@ -223,12 +223,13 @@ theorem eventually_abs_smooth_sub_le (h : C(Torus d, ℝ)) {ε : ℝ} (hε : 0 <
   have hb : ∀ u, |h u| ≤ C := fun u => h.norm_coe_le_norm u
   -- pointwise modulus
   have h1 : ∀ u w : Torus d, |h w - h u| ≤
-      ε / 2 + C / (8 * δ ^ 2) * ∑ i, ‖1 - fourier 1 (u i - w i)‖ ^ 2 := by
+      ε / 2 + C / (8 * δ ^ 2) * ∑ i, ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2 := by
     intro u w
     by_cases hd : dist w u < δ
     · have := (hδ' hd).le
       rw [Real.dist_eq] at this
-      have h2 : 0 ≤ C / (8 * δ ^ 2) * ∑ i, ‖1 - fourier 1 (u i - w i)‖ ^ 2 := by positivity
+      have h2 : 0 ≤ C / (8 * δ ^ 2) * ∑ i, ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2 := by
+        positivity
       linarith
     · have h3 : ∃ i, δ ≤ ‖u i - w i‖ := by
         by_contra hcon
@@ -237,13 +238,13 @@ theorem eventually_abs_smooth_sub_le (h : C(Torus d, ℝ)) {ε : ℝ} (hε : 0 <
         rw [dist_comm, dist_eq_norm]
         exact hcon i
       obtain ⟨i, hi⟩ := h3
-      have h4 : 16 * δ ^ 2 ≤ ‖1 - fourier 1 (u i - w i)‖ ^ 2 := by
+      have h4 : 16 * δ ^ 2 ≤ ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2 := by
         have h5 := norm_fourier_one_sub_one_ge (u i - w i)
         have h6 := pow_le_pow_left₀ (by positivity) ((mul_le_mul_of_nonneg_left hi
           (by norm_num : (0 : ℝ) ≤ 4)).trans h5) 2
         linarith [mul_pow 4 δ 2]
-      have h7 : 16 * δ ^ 2 ≤ ∑ i, ‖1 - fourier 1 (u i - w i)‖ ^ 2 :=
-        h4.trans (Finset.single_le_sum (f := fun i => ‖1 - fourier 1 (u i - w i)‖ ^ 2)
+      have h7 : 16 * δ ^ 2 ≤ ∑ i, ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2 :=
+        h4.trans (Finset.single_le_sum (f := fun i => ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2)
           (fun _ _ => sq_nonneg _) (Finset.mem_univ i))
       have h8 : |h w - h u| ≤ 2 * C := by
         have := abs_sub (h w) (h u)
@@ -259,11 +260,12 @@ theorem eventually_abs_smooth_sub_le (h : C(Torus d, ℝ)) {ε : ℝ} (hε : 0 <
     with K hK1 hK u
   refine (abs_smooth_sub_le hK (integrable_of_continuous h.continuous) u).trans (le_trans ?_ hK1.le)
   have hcont := (continuous_fejer (d := d) K)
-  have h3 : ∀ i, Integrable (fun w : Torus d => fejer K (u - w) * ‖1 - fourier 1 (u i - w i)‖ ^ 2)
+  have h3 : ∀ i, Integrable
+      (fun w : Torus d => fejer K (u - w) * ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2)
       (torusVolume d) := fun i => integrable_of_continuous (by fun_prop)
   calc ∫ w, fejer K (u - w) * |h w - h u| ∂torusVolume d
       ≤ ∫ w, (ε / 2 * fejer K (u - w) + C / (8 * δ ^ 2) *
-          ∑ i, fejer K (u - w) * ‖1 - fourier 1 (u i - w i)‖ ^ 2) ∂torusVolume d := by
+          ∑ i, fejer K (u - w) * ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2) ∂torusVolume d := by
         refine integral_mono (integrable_of_continuous (by fun_prop))
           (integrable_of_continuous (by fun_prop)) fun w => ?_
         have := mul_le_mul_of_nonneg_left (h1 u w) (fejer_nonneg K (u - w))
@@ -271,13 +273,13 @@ theorem eventually_abs_smooth_sub_le (h : C(Torus d, ℝ)) {ε : ℝ} (hε : 0 <
         rw [← Finset.mul_sum]
         linarith
     _ = ε / 2 + C / (8 * δ ^ 2) *
-          ∑ i, ∫ w, fejer K (u - w) * ‖1 - fourier 1 (u i - w i)‖ ^ 2 ∂torusVolume d := by
+          ∑ i, ∫ w, fejer K (u - w) * ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2 ∂torusVolume d := by
         rw [integral_add (integrable_of_continuous (by fun_prop))
           (integrable_of_continuous (by fun_prop)), integral_const_mul, integral_const_mul,
           integral_fejer_sub hK, integral_finsetSum _ fun i _ => h3 i, mul_one]
     _ ≤ ε / 2 + C / (8 * δ ^ 2) * (d * (4 / (K : ℝ))) := by
         have h4 : ∑ i : Fin d, ∫ w,
-            fejer K (u - w) * ‖1 - fourier 1 (u i - w i)‖ ^ 2 ∂torusVolume d ≤
+            fejer K (u - w) * ‖1 - AddCircle.fourier 1 (u i - w i)‖ ^ 2 ∂torusVolume d ≤
             ∑ _i : Fin d, 4 / (K : ℝ) :=
           Finset.sum_le_sum fun i _ => integral_fejer_mul_norm_sq_le hK u i
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h4

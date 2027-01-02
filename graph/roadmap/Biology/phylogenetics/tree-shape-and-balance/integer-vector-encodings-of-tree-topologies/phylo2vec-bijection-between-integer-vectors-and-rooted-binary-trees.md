@@ -21,7 +21,7 @@ the number of rooted binary trees on $n$ labeled leaves.
 
 **Moves.** Call two trees regraft-like neighbours when, for some $2 \le j < n$, both are obtained from one tree on leaves $0, \dots, j-1$ by attaching leaf $j$ at two different labels and then attaching leaves $j+1, \dots, n-1$ at the same labels in both. Two vectors of $\mathcal V_n$ differ in exactly one entry if and only if their trees are regraft-like neighbours. Each tree has exactly $(n-1)(n-2) \le n^2$ regraft-like neighbours, and any two trees are joined by a chain of regraft-like moves. The source states that these moves are like subtree prune-and-regraft and number $O(n^2)$. The source counts these moves exactly: $\sum_{j=1}^{n-1} 2(j-1) = (n-1)(n-2)$ (Appendix, "Number of moves").
 
-## Expansion
+## Proof sketch
 
 When leaf $j$ is added, the current rooted tree on $j$ leaves has $2(j-1)$ edges plus a root edge, so there are $2j - 1$ attachment points; the labelling rule fixes which label each of them carries, which a count alone does not (with three leaves, exchanging the labels of the root edge and the other internal edge would give a different tree for the same entry). Each insertion is reversible: deleting the largest leaf and suppressing its parent recovers the previous tree and the index of the attachment edge. Hence the stepwise-addition map is injective, and since $\mathcal V_n$ and the tree set have the same cardinality $(2n-3)!!$, it is a bijection. This is the integer-vector version of the classical stepwise-addition argument for counting rooted trees, and it gives a compact, sampling-friendly coordinate system for tree topologies in likelihood-based phylogenetic search.
 

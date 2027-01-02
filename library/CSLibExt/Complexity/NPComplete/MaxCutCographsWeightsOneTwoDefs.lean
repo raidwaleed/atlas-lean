@@ -17,9 +17,8 @@ public import CSLibExt.Complexity.NPComplete.MaxCutDefs
 /-!
 # MAX CUT for cographs with edge weights 1 and 2: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.MaxCutCographsWeightsOneTwoWanted` use, moved here so that their
-proofs can import them.
+This module defines the instances and the decision problem of MAX CUT for cographs with edge weights
+1 and 2.
 
 INSTANCE: a cograph `G = (V, E)`, a weight `w(e) ∈ {1, 2}` for each edge `e ∈ E`, and a positive
 integer `K`.
@@ -35,7 +34,7 @@ The vertices are `0, ..., n - 1`; the weighted edge list holds triples `(u, v, w
 `(u, v)` form a simple edge list in the sense of `MaxCut.WellFormed` (no repeated edge in either
 orientation, no loop, endpoints in range), which `WellFormed` reuses. A cograph is a graph with no
 induced path on four vertices (Corneil, Lerchs and Stewart Burlingham 1981), as in
-`AchromaticNumberCographsWanted` and `CographEditingWanted`: Mathlib's
+`AchromaticNumberCographsMemNP` and `CographEditingDefs`: Mathlib's
 `(SimpleGraph.pathGraph 4).IsIndContained` fails for the graph
 `Cslib.Complexity.Karp.edgeGraph n E`. As in `MaxCutDefs`, the partition is `V₁ = S`,
 `V₂ = V - S`, and the question is witnessed by a sublist of crossing edges of total weight at

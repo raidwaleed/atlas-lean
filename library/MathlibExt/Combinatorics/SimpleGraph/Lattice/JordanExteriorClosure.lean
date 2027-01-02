@@ -41,7 +41,7 @@ set needed to glue RSW crossings (`StatMech.Lattice.jec_crossingArcSides`).
   the walk.
 * `StatMech.Lattice.jec_ray_even_far`: sites to the right of the whole walk are outside.
 * `StatMech.Lattice.jec_crossingArcSides`: `StatMech.Universality.CrossingArcSides` holds for every
-  configuration and every rectangle with `α < β` and `c ≤ d`.
+  configuration and every rectangle with `α < β`.
 * `StatMech.Lattice.jec_rsw_strip_glue`: the resulting strip-gluing inequality of the RSW argument.
 -/
 
@@ -430,7 +430,7 @@ theorem jec_retPath_support (α a0 b0 c d : ℤ) (ha : α ≤ a0) (hb : α ≤ b
       · simpa using hp1
 
 theorem jec_retPath_col (α β a0 b0 c d : ℤ) (ha : α ≤ a0) (hb : α ≤ b0) (hcd : c ≤ d)
-    (haβ : a0 ≤ β) (hbβ : b0 ≤ β) (hαβ : α ≤ β) {p : Site 2}
+    (haβ : a0 ≤ β) (hbβ : b0 ≤ β) {p : Site 2}
     (hp : p ∈ (jec_retPath α a0 b0 c d ha hb hcd).support) :
     α - 1 ≤ p 0 ∧ p 0 ≤ β := by
   unfold jec_retPath at hp
@@ -496,14 +496,26 @@ theorem jec_rayCount_eq_zero_of_right (z : Site 2) {x y : Site 2}
   rw [jec_rayEdge_mk]
   omega
 
+/-- A lattice walk `V` from `(a0, c)` to `(b0, d)` inside the rectangle `[α, β] × [c, d]`, with
+`α < β`, separates the left side of the rectangle from its right side: some set contains the left
+side, avoids the right side, and every lattice edge of the rectangle leaving it has an endpoint on
+`V`. The bounds `c ≤ d`, `α ≤ a0 ≤ β` and `α ≤ b0 ≤ β` are not assumed: they follow from `V`
+starting and ending in the rectangle. -/
 theorem jec_arcSeparatingSet (α β c d a0 b0 : ℤ)
-    (hαβ : α < β) (hcd : c ≤ d)
-    (ha0 : α ≤ a0) (ha0' : a0 ≤ β) (hb0 : α ≤ b0) (hb0' : b0 ≤ β)
+    (hαβ : α < β)
     (V : (hypercubicLattice 2).Walk ![a0, c] ![b0, d])
     (hVbox : ∀ p ∈ V.support, p ∈ rect α β c d)
     (P : Set (Site 2)) (hVP : ∀ p ∈ V.support, p ∈ P) :
     ArcSeparatingSet P α β c d := by
   classical
+  have hstart := hVbox _ V.start_mem_support
+  have hend := hVbox _ V.end_mem_support
+  simp only [mem_rect, Matrix.cons_val_zero, Matrix.cons_val_one] at hstart hend
+  have hcd : c ≤ d := by omega
+  have ha0 : α ≤ a0 := by omega
+  have ha0' : a0 ≤ β := by omega
+  have hb0 : α ≤ b0 := by omega
+  have hb0' : b0 ≤ β := by omega
   set R := jec_retPath α a0 b0 c d ha0 hb0 hcd with hR
   set Vc : (hypercubicLattice 2).Walk ![a0, c] ![a0, c] := V.append R with hVc
   have ha_mem : (![a0, c] : Site 2) ∈ V.support := V.start_mem_support
@@ -515,7 +527,7 @@ theorem jec_arcSeparatingSet (α β c d a0 b0 : ℤ)
     rw [hVc, SimpleGraph.Walk.mem_support_append_iff] at hp
     rcases hp with h | h
     · exact (hVcol p h).2.1
-    · exact (jec_retPath_col α β a0 b0 c d ha0 hb0 hcd ha0' hb0' (le_of_lt hαβ) h).2
+    · exact (jec_retPath_col α β a0 b0 c d ha0 hb0 hcd ha0' hb0' h).2
   have hRbox : ∀ p ∈ R.support, p ∈ rect α β c d → p ∈ V.support := by
     intro p hpR hpbox
     rw [mem_rect] at hpbox
@@ -600,18 +612,17 @@ theorem jec_arcSeparatingSet (α β c d a0 b0 : ℤ)
       · exact Or.inl (hVP u h)
 
 open StatMech.Universality in
-/-- For every configuration, every overlap rectangle, and every `α < β`, `c ≤ d`, the arc-side
-property `StatMech.Universality.CrossingArcSides` holds: an open vertical crossing of the
-overlap separates the left side of `[α, β] × [c, d]` from its right side. -/
+/-- For every configuration, every overlap rectangle, and every `α < β`, the arc-side property
+`StatMech.Universality.CrossingArcSides` holds: an open vertical crossing of the overlap separates
+the left side of `[α, β] × [c, d]` from its right side. No bound `c ≤ d` is assumed: it follows
+from the crossing's bottom endpoint lying in the rectangle (for `d < c` the property is vacuous). -/
 theorem jec_crossingArcSides (ω : ConfigSpace (Sym2 (Site 2))) {α β m m' c d : ℤ}
-    (hαβ : α < β) (hcd : c ≤ d) :
+    (hαβ : α < β) :
     StatMech.Universality.CrossingArcSides ω α β m m' c d := by
   intro hαm hmm' hm'β xB hxB hxBbot yT hyT hcV
   obtain ⟨V, hVsupp⟩ := tpc_arcWalk_support hxB (topSide_subset hyT) hcV
   have hxB1 : xB 1 = c := hxBbot.2
   have hyT1 : yT 1 = d := hyT.2
-  have hxBrect : xB ∈ rect m m' c d := hxB
-  have hyTrect : yT ∈ rect m m' c d := topSide_subset hyT
   have hxBeq : xB = ![xB 0, c] := by ext i; fin_cases i <;> simp [hxB1]
   have hyTeq : yT = ![yT 0, d] := by ext i; fin_cases i <;> simp [hyT1]
   set V' : (hypercubicLattice 2).Walk ![xB 0, c] ![yT 0, d] := V.copy hxBeq hyTeq with hV'
@@ -621,26 +632,33 @@ theorem jec_crossingArcSides (ω : ConfigSpace (Sym2 (Site 2))) {α β m m' c d 
     intro p hp
     have hpO : p ∈ rect m m' c d := (hV'supp p hp).1
     rw [mem_rect] at hpO ⊢; omega
-  have ha0 : α ≤ xB 0 := by rw [mem_rect] at hxBrect; omega
-  have ha0' : xB 0 ≤ β := by rw [mem_rect] at hxBrect; omega
-  have hb0 : α ≤ yT 0 := by rw [mem_rect] at hyTrect; omega
-  have hb0' : yT 0 ≤ β := by rw [mem_rect] at hyTrect; omega
-  exact jec_arcSeparatingSet α β c d (xB 0) (yT 0) hαβ hcd ha0 ha0' hb0 hb0'
+  exact jec_arcSeparatingSet α β c d (xB 0) (yT 0) hαβ
     V' hV'box (overlapComp ω m m' c d xB hxB) hV'supp
 
+/-- The strip-gluing inequality of the RSW argument: for a positively associated probability
+measure, the probabilities of crossing `[a, m'] × [c, d]` horizontally, `[m, m'] × [c, d]`
+vertically and `[m, b] × [c, d]` horizontally multiply to at most the probability of crossing
+`[a, b] × [c, d]` horizontally.
+
+The proof does not use `_hcd : c ≤ d`. It is kept, under an underscore name, only for compatibility
+with the positional callers in `KestenAssembly`, `RSWBxpAssembly` and `RSWConstantMaintenance`:
+deleting it would leave a hypothesis of each of those callers unused, so it would have to be
+removed from them in turn. The inequality also holds without `hamL`, `hmbR` and `hmm'` (in the
+degenerate cases it is trivial for probabilities, or the vertical crossing event is empty); they
+are kept for the same reason. -/
 theorem jec_rsw_strip_glue
     (μ : MeasureTheory.Measure (ConfigSpace (Sym2 (Site 2))))
     [MeasureTheory.IsProbabilityMeasure μ]
     (hpa : StatMech.Universality.PositivelyAssociated μ) {a m m' b c d : ℤ}
     (ham : a ≤ m) (hmm' : m ≤ m') (hm'b : m' ≤ b)
-    (hamL : a < m') (hmbR : m < b) (hcd : c ≤ d) :
+    (hamL : a < m') (hmbR : m < b) (_hcd : c ≤ d) :
     μ.real (horizontalCrossingEvent a m' c d)
         * μ.real (verticalCrossingEvent m m' c d)
         * μ.real (horizontalCrossingEvent m b c d)
       ≤ μ.real (horizontalCrossingEvent a b c d) :=
   StatMech.Universality.rsw_strip_glue_of_crossingArcSides μ hpa ham hmm' hm'b
-    (fun ω => jec_crossingArcSides ω hamL hcd)
-    (fun ω => jec_crossingArcSides ω hmbR hcd)
+    (fun ω => jec_crossingArcSides ω hamL)
+    (fun ω => jec_crossingArcSides ω hmbR)
 
 end Lattice
 

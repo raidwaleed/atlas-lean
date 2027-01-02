@@ -1,20 +1,10 @@
 # Radix sorting with multiplicity extraction in linear time
 
-Fix a constant $\kappa$. There is a deterministic word-RAM program that, given $n$ natural numbers each below $(n+2)^\kappa$, outputs their run-length multiplicity encoding using $O_\kappa(n + 1)$ instructions at every word size $w \ge c_\kappa \log_2 (n+2)$.
+Fix a natural number $\kappa$. There is a deterministic word-RAM program that, given $n$ natural numbers each below $(n+2)^\kappa$, outputs their run-length multiplicity encoding using $O_\kappa(n + 1)$ instructions at every word size $w \ge c_\kappa \log_2 (n+2)$ and with every memory of $S$ cells, $C_\kappa (n + 1) \le S \le 2^w$, where $c_\kappa$ and $C_\kappa$ depend only on $\kappa$.
 
 ## Proof sketch
 
 Sort stably by least significant digit first in base $\Theta(n)$ (counting sort per digit, $O(\kappa)$ passes), then one left-to-right scan over the sorted array emits each maximal run of equal keys with its length.
-
-## Depends on
-
-- [Run-length multiplicity encoding of a multiset](run-length-multiplicity-encoding.md)
-- [Counting sort](../counting-sort/counting-sort.md)
-- [The word-RAM model](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
-
-## Proof depends on
-
-- [Correctness of radix sort](../radix-sort/radix-sort-correct.md)
 
 ## Sources
 

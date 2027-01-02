@@ -20,8 +20,13 @@ provide Hilbert-module constructions used in operator K-theory.
 - [Comparing stable idempotents and projections](comparison-of-stable-idempotents-and-projections.md).
 - [Stable invertible matrices and finite-stage paths](stable-path-relation-on-invertible-matrices.md)
 - [Stable path classes of invertible matrices form a commutative group](stable-components-of-invertible-matrices-form-a-commutative-group.md)
+- [The invertible complex matrices of a fixed size form a path-connected set](invertible-complex-matrices-form-a-path-connected-group.md)
 - [Invertible matrices over a C-star algebra deform to unitary matrices](unitary-picture-of-stable-invertible-matrices.md)
+- [Operator K1 from unitary elements over the compact stabilization](unitary-elements-over-the-compact-stabilization.md)
 - [Stable invertible homotopy K1](stable-invertible-homotopy-k1.md).
+- [Operator K1 from invertible matrices with scalar part one](operator-k1-from-matrices-with-scalar-part-one.md)
+- [Matrix stability of operator K1](matrix-stability-of-operator-k1.md)
+- [Stability of operator K-theory under tensoring with the compact operators](compact-stability-of-operator-k-theory.md)
 - [Functoriality and homotopy invariance of operator K1](functoriality-and-homotopy-invariance-of-operator-k1.md)
 
 ## Kasparov stabilization

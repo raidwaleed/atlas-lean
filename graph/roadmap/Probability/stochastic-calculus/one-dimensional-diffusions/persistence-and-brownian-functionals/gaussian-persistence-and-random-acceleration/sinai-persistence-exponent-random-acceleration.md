@@ -19,7 +19,7 @@ $$
 ## Depends on
 
 - [Random acceleration process (integrated Brownian motion)](random-acceleration-process-integrated-brownian-motion.md)
-- [Persistence probability and persistence exponent of Gaussian processes](stationary-gaussian-persistence-exponent.md)
+- [Persistence exponent of a real process](stationary-gaussian-persistence-exponent.md)
 
 ## Proof depends on
 

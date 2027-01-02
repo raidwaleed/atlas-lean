@@ -2,7 +2,7 @@
 
 When the lowest excited singlet and triplet of a molecule are in thermal equilibrium, the share of the excited population in the emitting singlet is fixed by the singlet–triplet gap and the threefold degeneracy of the triplet. A small gap keeps that share usable at room temperature.
 
-Let the lowest excited singlet $\mathrm{S}_1$, non-degenerate, and the lowest excited triplet $\mathrm{T}_1$, with three degenerate sublevels, be in thermal equilibrium at temperature $T > 0$, with gap
+Let the lowest excited singlet $\mathrm{S}_1$, non-degenerate, and the lowest excited triplet $\mathrm{T}_1$, with three degenerate sublevels, be in thermal equilibrium at temperature $T > 0$, with Boltzmann constant $k_{\mathrm{B}} > 0$ and gap
 
 $$
 \Delta E_{\mathrm{ST}} = E(\mathrm{S}_1) - E(\mathrm{T}_1) .

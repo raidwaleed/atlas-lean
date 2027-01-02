@@ -41,32 +41,38 @@ namespace MathlibExt.GroupTheory.FreeGroupAutomorphism.Internal.Punctures
 
 open Multiplicative
 
-/-- The free group of rank two. -/
+-- The free group of rank two.
+@[nolint docBlame]
 public abbrev F := FreeGroup (Fin 2)
-/-- The abelianization `ℤ²` of the free group of rank two. -/
+-- The abelianization `ℤ²` of the free group of rank two.
+@[nolint docBlame]
 public abbrev Deck := Multiplicative ℤ × Multiplicative ℤ
-/-- The free group with the basis `ℤ²`. -/
+-- The free group with the basis `ℤ²`.
+@[nolint docBlame]
 public abbrev K := FreeGroup Deck
 
-/-- The abelianization of the free group of rank two, by the two exponent sums. -/
-@[expose] public def pos : F →* Deck :=
+-- The abelianization of the free group of rank two, by the two exponent sums.
+@[expose, nolint docBlame] public def pos : F →* Deck :=
   (BraidGroupFourAutFreeGroupTwoKourovka17Problem14Wanted.coord 0).prod
     (BraidGroupFourAutFreeGroupTwoKourovka17Problem14Wanted.coord 1)
 
-/-- The commutator of the two generators. -/
-@[expose] public def meridian : F :=
+-- The commutator of the two generators.
+@[expose, nolint docBlame] public def meridian : F :=
   FreeGroup.of 0 * FreeGroup.of 1 * (FreeGroup.of 0)⁻¹ * (FreeGroup.of 1)⁻¹
 
-/-- The automorphism acts on the abelianization without nonzero periodic vectors. -/
-@[expose] public def ExpandingPlane (β : MulAut F) :=
+-- The automorphism acts on the abelianization without nonzero periodic vectors.
+@[expose, nolint docBlame] public def ExpandingPlane (β : MulAut F) :=
   ∃ A : MulAut Deck, (∀ w, pos (β w) = A (pos w)) ∧
     ∀ m : ℕ, 0 < m → ∀ z, (A ^ m) z = z → z = 1
 
-/-- The first generator. -/
+-- The first generator.
+@[nolint docBlame]
 public abbrev a : F := FreeGroup.of 0
-/-- The second generator. -/
+-- The second generator.
+@[nolint docBlame]
 public abbrev b : F := FreeGroup.of 1
-/-- The point of `ℤ²` with given coordinates. -/
+-- The point of `ℤ²` with given coordinates.
+@[nolint docBlame]
 public abbrev point (x y : ℤ) : Deck := (ofAdd x, ofAdd y)
 
 -- The point of the first generator.
@@ -132,8 +138,9 @@ private def sensor (G : Type) [Group G] : Deck →* MulAut (Deck → G) where
 private def edgeLift (f : Fin 2 → Deck → G) : F →* (Deck → G) ⋊[sensor G] Deck :=
   FreeGroup.lift fun i => ⟨f i, pos (FreeGroup.of i)⟩
 
-/-- The product of the weights `f` along the edges of the path that a word describes from the point
-`z`. -/
+-- The product of the weights `f` along the edges of the path that a word describes from the point
+-- `z`.
+@[nolint docBlame]
 public def edgeRead (f : Fin 2 → Deck → G) (w : F) (z : Deck) : G := (edgeLift f w).left z
 
 -- The reading of a product.
@@ -164,8 +171,8 @@ public theorem edgeRead_inv (f : Fin 2 → Deck → G) (w : F) (z : Deck) :
 
 variable (f : Deck → G)
 
-/- A step in the row `j` of the plane that multiplies by the value of `f`. -/
-private def stepRow (j : ℤ) : Equiv.Perm (ℤ × G) where
+-- A step in the row `j` of the plane that multiplies by the value of `f`.
+@[expose, nolint docBlame] public def stepRow (j : ℤ) : Equiv.Perm (ℤ × G) where
   toFun z := (z.1 + 1, f (point z.1 j) * z.2)
   invFun z := (z.1 - 1, (f (point (z.1 - 1) j))⁻¹ * z.2)
   left_inv z := by simp
@@ -183,11 +190,12 @@ private theorem stepRow_fst (i j : ℤ) : ((stepRow f j ^ i) (0, 1)).1 = i := by
     rw [← sub_add_cancel (-(i : ℤ)) 1, stepRow_succ] at ih
     exact add_right_cancel ih
 
-/- The product of the values of `f` along the row of `z`. -/
-private def vertical (z : Deck) := ((stepRow f z.2.toAdd ^ z.1.toAdd) (0, 1)).2
+-- The product of the values of `f` along the row of `z`.
+@[expose, nolint docBlame]
+public def vertical (z : Deck) := ((stepRow f z.2.toAdd ^ z.1.toAdd) (0, 1)).2
 
-/- The product along a row with its last factor split off. -/
-private theorem vertical_next (z : Deck) : vertical f (z * pos a) = f z * vertical f z := by
+-- The product along a row with its last factor split off.
+public theorem vertical_next (z : Deck) : vertical f (z * pos a) = f z * vertical f z := by
   obtain ⟨i, j⟩ := z
   rw [pos_a]
   change ((stepRow f (j.toAdd + 0) ^ (i.toAdd + 1)) (0, 1)).2 = _
@@ -196,27 +204,29 @@ private theorem vertical_next (z : Deck) : vertical f (z * pos a) = f z * vertic
   rw [stepRow_fst]
   rfl
 
-/- The weight of the edge from `z` in the direction of a generator. The edges in the direction of
-the first generator have the trivial weight. -/
-private def weight (i : Fin 2) (z : Deck) := if i = 0 then (1 : G) else vertical f z
+-- The weight of the edge from `z` in the direction of a generator. The edges in the direction of
+-- the first generator have the trivial weight.
+@[expose, nolint docBlame]
+public def weight (i : Fin 2) (z : Deck) := if i = 0 then (1 : G) else vertical f z
 
-/- The product of the weights along the path of a word from the point `z`. -/
-private def scan (w : F) (z : Deck) : G := edgeRead (weight f) w z
+-- The product of the weights along the path of a word from the point `z`.
+@[nolint docBlame]
+public def scan (w : F) (z : Deck) : G := edgeRead (weight f) w z
 
-/- The scan of a product. -/
-private theorem scan_mul (u v : F) (z : Deck) :
+-- The scan of a product.
+public theorem scan_mul (u v : F) (z : Deck) :
     scan f (u * v) z = scan f u z * scan f v (z * pos u) := edgeRead_mul _ _ _ _
 
-/- The scan of the trivial word. -/
-private theorem scan_one (z : Deck) : scan f 1 z = 1 := edgeRead_one _ _
+-- The scan of the trivial word.
+public theorem scan_one (z : Deck) : scan f 1 z = 1 := edgeRead_one _ _
 
-/- The scan of an inverse. -/
-private theorem scan_inv (v : F) (z : Deck) :
+-- The scan of an inverse.
+public theorem scan_inv (v : F) (z : Deck) :
     scan f v⁻¹ (z * pos v) = (scan f v z)⁻¹ := by
   rw [scan, edgeRead_inv, mul_inv_cancel_right]; rfl
 
-/- The scan of a generator. -/
-private theorem scan_of (i : Fin 2) (z : Deck) : scan f (FreeGroup.of i) z = weight f i z :=
+-- The scan of a generator.
+public theorem scan_of (i : Fin 2) (z : Deck) : scan f (FreeGroup.of i) z = weight f i z :=
   edgeRead_of _ _ _
 
 private theorem scan_meridian (z : Deck) : scan f meridian z = f z := by
@@ -226,13 +236,13 @@ private theorem scan_meridian (z : Deck) : scan f meridian z = f z := by
   simp only [a, b, scan_of, weight, ↓reduceIte, show (1 : Fin 2) ≠ 0 by decide,
     mul_one, one_mul, vertical_next, mul_inv_cancel_right]
 
-/- The scan of a conjugate of the commutator is conjugate to the value of `f` at its point. -/
-private theorem scan_conj (w : F) :
+-- The scan of a conjugate of the commutator is conjugate to the value of `f` at its point.
+public theorem scan_conj (w : F) :
     scan f (w * meridian * w⁻¹) 1 = scan f w 1 * f (pos w) * (scan f w 1)⁻¹ := by
   rw [scan_mul, scan_mul, map_mul, pos_c, mul_one, scan_inv, one_mul, scan_meridian]
 
-/- The homomorphism on the free group with basis `ℤ²` that reads, through `j`, the scan of `f`. -/
-private def decoder (j : K →* F) (hj : ∀ w, pos (j w) = 1) : K →* G :=
+-- The homomorphism on the free group with basis `ℤ²` that reads, through `j`, the scan of `f`.
+@[expose, nolint docBlame] public def decoder (j : K →* F) (hj : ∀ w, pos (j w) = 1) : K →* G :=
   MonoidHom.mk' (fun w => scan f (j w) 1) fun u v => by rw [map_mul, scan_mul, hj, mul_one]
 
 /- The scan of a power is trivial if the scans of all its steps are. -/
@@ -317,8 +327,9 @@ public theorem pair_unique {G : Type} [Group G] (f g : F →* G)
   · exact ha
   · exact hb
 
-/-- The endomorphism with given images of the generators. -/
-@[expose] public def pair (x y : F) : F →* F := FreeGroup.lift fun i => if i = 0 then x else y
+-- The endomorphism with given images of the generators.
+@[expose, nolint docBlame]
+public def pair (x y : F) : F →* F := FreeGroup.lift fun i => if i = 0 then x else y
 -- The image of the first generator.
 public theorem pair_a (x y : F) : pair x y a = x := by simp [pair, a]
 -- The image of the second generator.
@@ -329,8 +340,9 @@ private def pairAut (f g : F →* F) (fga : f (g a) = a) (fgb : f (g b) = b)
     (gfa : g (f a) = a) (gfb : g (f b) = b) : MulAut F :=
   MonoidHom.toMulEquiv f g (pair_unique _ _ gfa gfb) (pair_unique _ _ fga fgb)
 
-/- The automorphism that fixes `a` and sends `b` to `b * a ^ k`. -/
-private def alongA (k : ℤ) : MulAut F :=
+-- The automorphism that fixes `a` and sends `b` to `b * a ^ k`.
+@[nolint docBlame]
+public def alongA (k : ℤ) : MulAut F :=
   pairAut (pair a (b * a ^ k)) (pair a (b * a ^ (-k)))
     (by simp [pair_a]) (by simp [pair_a, pair_b])
     (by simp [pair_a]) (by simp [pair_a, pair_b])
@@ -352,10 +364,10 @@ private def quarter : MulAut F :=
     (by simp [pair_a, pair_b]) (by simp [pair_a, pair_b]; group)
     (by simp [pair_a, pair_b]; group) (by simp [pair_a, pair_b])
 
-/- The image of `a` under `alongA`. -/
-private theorem alongA_a (k : ℤ) : alongA k a = a := by rfl
-/- The image of `b` under `alongA`. -/
-private theorem alongA_b (k : ℤ) : alongA k b = b * a ^ k := pair_b _ _
+-- The image of `a` under `alongA`.
+public theorem alongA_a (k : ℤ) : alongA k a = a := by rfl
+-- The image of `b` under `alongA`.
+public theorem alongA_b (k : ℤ) : alongA k b = b * a ^ k := pair_b _ _
 /- The image of `a` under `alongB`. -/
 private theorem alongB_a (k : ℤ) : alongB k a = a * b ^ k := pair_a _ _
 /- The image of `b` under `alongB`. -/
@@ -455,9 +467,10 @@ private theorem vertical_fixes (φ : MulAut F) (hc : φ meridian = meridian)
   obtain ⟨m, k, h⟩ := vertical_stabilizer φ hc ha
   exact ⟨m, by rw [h, MulAut.mul_apply, alongA_a, MulAut.conj_apply]⟩
 
-/- The element is a nonnegative power of the image of `a` under an automorphism that fixes the
-commutator. -/
-private def Ray (u : F) := ∃ (γ : MulAut F) (n : ℕ), γ meridian = meridian ∧ u = γ a ^ n
+-- The element is a nonnegative power of the image of `a` under an automorphism that fixes the
+-- commutator.
+@[expose, nolint docBlame]
+public def Ray (u : F) := ∃ (γ : MulAut F) (n : ℕ), γ meridian = meridian ∧ u = γ a ^ n
 
 private theorem Ray.map {u : F} (hu : Ray u) {φ : MulAut F} (hφ : φ meridian = meridian) :
     Ray (φ u) := by
@@ -500,8 +513,8 @@ private theorem ray_congr {u v : F} (hu : Ray u) (hv : Ray v) (h : pos u = pos v
   rw [MulAut.mul_apply, MulAut.apply_inv_self, map_mul, map_mul, map_inv, map_zpow, hd] at he
   exact ⟨k, by rw [he, conj_pow]⟩
 
-/-- The conjugate of the commutator by `w`. -/
-@[expose] public def loopAt (w : F) := w * meridian * w⁻¹
+-- The conjugate of the commutator by `w`.
+@[expose, nolint docBlame] public def loopAt (w : F) := w * meridian * w⁻¹
 
 private theorem loop_change {H : Subgroup F} {v w : F} (hv : loopAt v ∈ H)
     (h : w * v⁻¹ ∈ H) : loopAt w ∈ H := by
@@ -707,8 +720,8 @@ private theorem integer_hull (i j : ℤ) : loopAt (a ^ i * b ^ j) ∈ hull := by
   cases i <;> cases j <;> simp only [Int.ofNat_eq_natCast, zpow_natCast, zpow_negSucc,
     ← inv_pow] <;> first | apply northeast | apply northwest | apply southeast | apply southwest
 
-/-- The standard element over a point. -/
-@[expose] public def strand (z : Deck) := a ^ z.1.toAdd * b ^ z.2.toAdd
+-- The standard element over a point.
+@[expose, nolint docBlame] public def strand (z : Deck) := a ^ z.1.toAdd * b ^ z.2.toAdd
 
 private theorem strand_one : strand 1 = 1 := by simp [strand]
 
@@ -873,8 +886,8 @@ private theorem ray_ne (i j : ℤ) (hi : 0 < i) (hj : 0 ≤ j) : ∃ u, Ray u �
   obtain ⟨u, hu, hr⟩ := positive_ray i.toNat j.toNat (by omega)
   exact ⟨u, hr, by rw [hu.pos_eq, Int.toNat_of_nonneg hi.le, Int.toNat_of_nonneg hj]⟩
 
-/- There is a ray over every point. -/
-private theorem ray_exists (z : Deck) : ∃ u, Ray u ∧ pos u = z := by
+-- There is a ray over every point.
+public theorem ray_exists (z : Deck) : ∃ u, Ray u ∧ pos u = z := by
   let i := z.1.toAdd
   let j := z.2.toAdd
   change ∃ u, Ray u ∧ pos u = point i j
@@ -906,9 +919,8 @@ public theorem pos_zpow {φ : MulAut F} {A : MulAut Deck} (h : ∀ w, pos (φ w)
     apply A.injective
     rw [← h, MulAut.apply_inv_self, MulAut.apply_inv_self, ih]
 
-/- If `A` has no nonzero periodic vectors, the points of the orbit of a nonzero vector are
-distinct. -/
-private theorem no_period {A : MulAut Deck}
+-- If `A` has no nonzero periodic vectors, the points of the orbit of a nonzero vector are distinct.
+public theorem no_period {A : MulAut Deck}
     (ha : ∀ m : ℕ, 0 < m → ∀ z, (A ^ m) z = z → z = 1)
     {z : Deck} (hz : z ≠ 1) {i j : ℤ} (h : (A ^ i) z = (A ^ j) z) : i = j := by
   have le {i j : ℤ} (h : (A ^ i) z = (A ^ j) z) : i ≤ j := by
@@ -964,8 +976,9 @@ private theorem rotated_rays {φ : MulAut F} {A : MulAut Deck}
   dsimp only [r]
   rw [ht, show -n (A i) = 1 + -n i by omega, zpow_add, zpow_one, MulAut.mul_apply]
 
-/-- A basis of the kernel of the abelianization by conjugates of the commutator that `φ` permutes
-through the linear map `A`. -/
+-- A basis of the kernel of the abelianization by conjugates of the commutator that `φ` permutes
+-- through the linear map `A`.
+@[nolint docBlame]
 public structure LinearBasis (φ : MulAut F) (A : MulAut Deck) where
   /-- The embedding of the free group on `ℤ²` onto the kernel of `pos`. -/
   j : K →* F

@@ -46,16 +46,30 @@ invariance if imposed in the latter case.
 
 - [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
 - [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](gaussian-divisible-matrix-and-ou-flow.md)
+- [Expected value of a random variable](../../../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+- [Variance of a real random variable](../../../../moments/variances-and-covariances/variance-of-a-real-random-variable.md)
+- [Covariance as an integral of centred real variables](../../../../moments/variances-and-covariances/covariance-as-a-centred-product-integral/covariance-as-an-integral-of-centred-real-variab.md)
+- [Independent random variables](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/i-indep-fun.md)
+- [Gaussian (normal) distribution on the real line](../../../../distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
 
 ## Proof depends on
 
-None.
+- [Bernoulli rescaling for a real entry with Gaussian noise](bernoulli-rescaling-for-a-real-entry-with-gaussian-noise.md)
+- [One Bernoulli variable for a pair with scalar covariance](one-bernoulli-variable-for-a-pair-with-scalar-covariance.md)
+- [Subtracting a row-normalized Gaussian variance profile](subtracting-a-row-normalized-gaussian-variance-profile.md)
+- [Independent random variables with prescribed laws](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/exists-has-law-indep-fun.md)
+- [I Indep bi Sup of pairwise disjoint](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-bi-sup-of-pairwise-disjoint.md)
+- [Independent tuples on disjoint index sets](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independent-tuples-on-disjoint-index-sets.md)
+- [Measurable functions of independent random variables are independent](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md)
+- [The integral of a product of independent functions](../../../../foundations/independence-and-zero-one-laws/the-integral-of-a-product-of-independent-functio/the-integral-of-a-product-of-independent-functio.md)
+- [Joint law of a finite independent family of random variables](../../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Scaling of the absolute moments of a centered Gaussian](../../../../stochastic-calculus/construction-of-brownian-motion/construction-and-sample-paths-of-brownian-motion/integral-abs-rpow-gaussian-real.md)
 
 ## Expansion
 
-Separate the one-entry construction for a real coordinate from the joint construction
-for an isotropic pair. The seed needs uniform moment bounds and variance row sums one,
-including the diagonal contribution in the real symmetric case.
+Work with entries multiplied by $\sqrt N$. The coordinate variances have a common positive lower bound by comparability. In the rotation-invariant case use deterministic scaling, which also keeps independent coordinates independent. Otherwise, for independent real and imaginary parts use separate Bernoulli variables and factor mixed moments. For scalar covariance without independence, use one shared variable. Use the real construction on every diagonal.
+
+Take the input copies, auxiliary variables and Gaussian coordinates independently across upper-triangular positions. Divide the resulting seeds by $\sqrt N$ and complete by symmetry or conjugation. The variance profile calculation gives the seed row sums. Only the fixed $p$-moment bound of the statement is used, not bounds at all orders.
 
 ## Sources
 

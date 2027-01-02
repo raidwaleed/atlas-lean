@@ -15,7 +15,6 @@ public import Mathlib.Topology.Order.MonotoneContinuity
 public import MathlibExt.GroupTheory.MonodGroups
 public import MathlibExt.GroupTheory.PiecewiseProjectiveGroup
 import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Order.Monotone.Union
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
@@ -52,8 +51,6 @@ public section
 
 namespace MathlibExt.GroupTheory.LodhaMoore
 
-open Set
-
 /-! ### The underlying function of `c` and its inverse -/
 
 private noncomputable def cFun (t : ℝ) : ℝ :=
@@ -63,39 +60,19 @@ private noncomputable def cInv (s : ℝ) : ℝ :=
   if 0 ≤ s ∧ s ≤ 1 then s / (2 - s) else s
 
 private theorem cFun_strictMono : StrictMono cFun := by
-  have e1 : EqOn cFun id (Iic 0) := by
-    intro t ht
-    have h : t ≤ 0 := ht
-    by_cases hc : 0 ≤ t ∧ t ≤ 1
-    · have : t = 0 := le_antisymm h hc.1
-      subst this
-      simp [cFun]
-    · simp only [cFun, hc, ↓reduceIte, id]
-  have h1 : StrictMonoOn cFun (Iic 0) := (strictMono_id.strictMonoOn _).congr e1.symm
-  have e2 : EqOn cFun (fun t => 2 * t / (1 + t)) (Icc 0 1) := by
-    intro t ht
-    have hc : 0 ≤ t ∧ t ≤ 1 := ht
-    simp only [cFun, hc, and_self, ↓reduceIte]
-  have m2 : StrictMonoOn (fun t : ℝ => 2 * t / (1 + t)) (Icc 0 1) := by
-    intro x hx y hy hxy
-    obtain ⟨hx0, -⟩ := hx
-    obtain ⟨hy0, -⟩ := hy
-    simp only
-    rw [div_lt_div_iff₀ (by linarith) (by linarith)]
+  intro x y hxy
+  unfold cFun
+  split_ifs with hx hy hy
+  · rw [div_lt_div_iff₀ (by linarith [hx.1]) (by linarith [hy.1])]
     nlinarith
-  have e3 : EqOn cFun id (Ici 1) := by
-    intro t ht
-    have h : (1 : ℝ) ≤ t := ht
-    by_cases hc : 0 ≤ t ∧ t ≤ 1
-    · have : t = 1 := le_antisymm hc.2 h
-      subst this
-      norm_num [cFun]
-    · simp only [cFun, hc, ↓reduceIte, id]
-  have m3 : StrictMonoOn cFun (Ici 1) := (strictMono_id.strictMonoOn _).congr e3.symm
-  have h23 : StrictMonoOn cFun (Icc 0 1 ∪ Ici 1) :=
-    StrictMonoOn.union (m2.congr e2.symm) m3 (isGreatest_Icc zero_le_one) isLeast_Ici
-  rw [Icc_union_Ici_eq_Ici zero_le_one] at h23
-  exact StrictMonoOn.Iic_union_Ici h1 h23
+  · have hy1 : 1 < y := lt_of_not_ge fun h => hy ⟨hx.1.trans hxy.le, h⟩
+    refine lt_of_le_of_lt ?_ hy1
+    rw [div_le_one (by linarith [hx.1])]
+    linarith [hx.2]
+  · have hx0 : x < 0 := lt_of_not_ge fun h => hx ⟨h, hxy.le.trans hy.2⟩
+    have hy0 := hy.1
+    exact hx0.trans_le (by positivity)
+  · exact hxy
 
 private theorem cFun_cInv : Function.RightInverse cInv cFun := by
   intro s
@@ -276,6 +253,10 @@ private theorem realPiecewise_lodhaMooreA : RealPiecewise ⊤ lodhaMooreA := by
   congr 1
   simp
 
+private theorem above_cut {s : Finset ℝ} {x y t : ℝ} (hy : y ∉ s)
+    (hxy : SameRealPiece s x y) (ht : t ∈ s) (hx : t < x) : t < y :=
+  lt_of_le_of_ne (le_of_not_gt fun h => hx.not_gt ((hxy t ht).mpr h)) (ne_of_mem_of_not_mem ht hy)
+
 private theorem realPiecewise_lodhaMooreB : RealPiecewise ⊤ lodhaMooreB := by
   refine ⟨{0, 1 / 2, 1}, by simp [finitePoint_mem_hyperbolicFixedPoints_top], fun x hx => ?_⟩
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
@@ -283,45 +264,30 @@ private theorem realPiecewise_lodhaMooreB : RealPiecewise ⊤ lodhaMooreB := by
   rcases lt_or_gt_of_ne hx0 with h0 | h0
   · refine ⟨slTop 1 0 0 1 (by norm_num), fun y _ hxy => ?_⟩
     have hy0 : y < 0 := (hxy 0 (by simp)).1 h0
-    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num)]
-    congr 1
-    rw [lodhaMooreB_apply]
-    simp only [hy0.le, ↓reduceIte]
-    ring
+    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num), lodhaMooreB_apply]
+    simp [hy0.le]
   rcases lt_or_gt_of_ne hx1 with h1 | h1
   · refine ⟨slTop 1 0 (-1) 1 (by norm_num), fun y hy hxy => ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
-    have hy0 : 0 < y := lt_of_le_of_ne
-      (not_lt.mp fun h => absurd ((hxy 0 (by simp)).2 h) (not_lt.mpr h0.le)) (Ne.symm hy.1)
+    have hy0 := above_cut hy hxy (t := 0) (by simp) h0
     have hy1 : y < 1 / 2 := (hxy (1 / 2) (by simp)).1 h1
-    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by linarith)]
-    congr 1
-    rw [lodhaMooreB_apply]
-    simp only [show ¬ y ≤ 0 by linarith, hy1.le, ↓reduceIte]
-    ring
+    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by linarith), lodhaMooreB_apply,
+      ite_eq_right hy0.not_ge, ite_eq_left hy1.le]
+    simp [sub_eq_neg_add]
   rcases lt_or_gt_of_ne hx2 with h2 | h2
   · refine ⟨slTop 3 (-1) 1 0 (by norm_num), fun y hy hxy => ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
-    have hy1 : 1 / 2 < y := lt_of_le_of_ne
-      (not_lt.mp fun h => absurd ((hxy (1 / 2) (by simp)).2 h) (not_lt.mpr h1.le))
-      (Ne.symm hy.2.1)
+    have hy1 := above_cut hy hxy (t := 1 / 2) (by simp) h1
     have hy2 : y < 1 := (hxy 1 (by simp)).1 h2
-    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by linarith)]
+    have hy0 : 0 < y := by linarith
+    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by linarith), lodhaMooreB_apply,
+      ite_eq_right hy0.not_ge, ite_eq_right hy1.not_ge, ite_eq_left hy2.le]
     congr 1
-    rw [lodhaMooreB_apply]
-    simp only [show ¬ y ≤ 0 by linarith, show ¬ y ≤ 1 / 2 by linarith, hy2.le, ↓reduceIte]
     field_simp
     ring
   · refine ⟨slTop 1 1 0 1 (by norm_num), fun y hy hxy => ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
-    have hy2 : 1 < y := lt_of_le_of_ne
-      (not_lt.mp fun h => absurd ((hxy 1 (by simp)).2 h) (not_lt.mpr h2.le)) (Ne.symm hy.2.2)
-    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num)]
-    congr 1
-    rw [lodhaMooreB_apply]
-    simp only [show ¬ y ≤ 0 by linarith, show ¬ y ≤ 1 / 2 by linarith, show ¬ y ≤ 1 by linarith,
-      ↓reduceIte]
-    ring
+    have hy2 := above_cut hy hxy (t := 1) (by simp) h2
+    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num), lodhaMooreB_apply]
+    simp only [show ¬ y ≤ 0 by linarith, show ¬ y ≤ 1 / 2 by linarith, hy2.not_ge, ↓reduceIte]
+    simp
 
 private theorem realPiecewise_lodhaMooreC : RealPiecewise ⊤ lodhaMooreC := by
   refine ⟨{0, 1}, by simp [finitePoint_mem_hyperbolicFixedPoints_top], fun x hx => ?_⟩
@@ -332,17 +298,12 @@ private theorem realPiecewise_lodhaMooreC : RealPiecewise ⊤ lodhaMooreC := by
   rcases lt_or_gt_of_ne hx0 with h0 | h0
   · refine ⟨slTop 1 0 0 1 (by norm_num), fun y _ hxy => ?_⟩
     have hy0 : y < 0 := (hxy 0 (by simp)).1 h0
-    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num)]
-    congr 1
-    rw [lodhaMooreC_apply]
-    simp only [show ¬ (0 ≤ y ∧ y ≤ 1) from fun h => by linarith [h.1], ↓reduceIte]
-    ring
+    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num), lodhaMooreC_apply]
+    simp [hy0.not_ge]
   rcases lt_or_gt_of_ne hx1 with h1 | h1
   · refine ⟨slTop (Real.sqrt 2) 0 (1 / Real.sqrt 2) (1 / Real.sqrt 2)
       (by field_simp; ring), fun y hy hxy => ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
-    have hy0 : 0 < y := lt_of_le_of_ne
-      (not_lt.mp fun h => absurd ((hxy 0 (by simp)).2 h) (not_lt.mpr h0.le)) (Ne.symm hy.1)
+    have hy0 := above_cut hy hxy (t := 0) (by simp) h0
     have hy1 : y < 1 := (hxy 1 (by simp)).1 h1
     have hden : 1 / Real.sqrt 2 * y + 1 / Real.sqrt 2 ≠ 0 := by positivity
     rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ hden]
@@ -352,14 +313,9 @@ private theorem realPiecewise_lodhaMooreC : RealPiecewise ⊤ lodhaMooreC := by
     field_simp
     linear_combination (-(1 + y) * y) * hss
   · refine ⟨slTop 1 0 0 1 (by norm_num), fun y hy hxy => ?_⟩
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy
-    have hy1 : 1 < y := lt_of_le_of_ne
-      (not_lt.mp fun h => absurd ((hxy 1 (by simp)).2 h) (not_lt.mpr h1.le)) (Ne.symm hy.2)
-    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num)]
-    congr 1
-    rw [lodhaMooreC_apply]
-    simp only [show ¬ (0 ≤ y ∧ y ≤ 1) from fun h => by linarith [h.2], ↓reduceIte]
-    ring
+    have hy1 := above_cut hy hxy (t := 1) (by simp) h1
+    rw [projectiveMap_slTop_finitePoint _ _ _ _ _ _ (by norm_num), lodhaMooreC_apply]
+    simp [hy1.not_ge]
 
 /-- **The Lodha–Moore group lies in Monod's group `H` (Lodha and Moore).** For every bundle
 `groups` of Monod's groups of piecewise projective homeomorphisms (`MonodGroups`, of which

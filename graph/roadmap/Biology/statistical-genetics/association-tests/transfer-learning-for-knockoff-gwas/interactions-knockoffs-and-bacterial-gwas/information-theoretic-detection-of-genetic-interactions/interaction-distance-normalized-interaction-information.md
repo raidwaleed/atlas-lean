@@ -12,7 +12,7 @@ the change in shared information between the markers when the phenotype is condi
 
 $$D(X, Y) = 1 - \frac{I(X; Y)}{\max\{H(X), H(Y)\}} \in [0, 1],$$
 
-which is a metric and vanishes iff each variable is a function of the other. The conditional distance $D(X, Y \mid Z)$ is defined with every quantity conditioned on $Z$. $D$ decreases as dependence grows.
+defined when $\max\{H(X), H(Y)\} > 0$ (assumed here; not stated in the source), which is a metric and vanishes iff each variable is a function of the other. The conditional distance $D(X, Y \mid Z)$ is defined with every quantity conditioned on $Z$, when $\max\{H(X \mid Z), H(Y \mid Z)\} > 0$ (assumed here; not stated in the source). $D$ decreases as dependence grows.
 
 **Interaction distance.**
 
@@ -20,11 +20,11 @@ $$ID(X, Y; Z) = D(X, Y) - D(X, Y \mid Z).$$
 
 It is symmetric in the markers $X, Y$ but not in the phenotype $Z$, and positive values again mean synergy.
 
-**Theorem (properties of ID).** For finite random variables $X, Y, Z$:
+**Theorem (properties of ID).** For finite random variables $X, Y, Z$ for which $D(X, Y)$ and $D(X, Y \mid Z)$ are defined:
 
 1. $-1 \le ID(X, Y; Z) \le 1$.
 2. $ID = 1$ iff $X$ and $Y$ are independent ($D(X, Y) = 1$) and conditionally functionally equivalent given $Z$ ($D(X, Y \mid Z) = 0$). For example, $X, Y$ are independent and $Z = X \oplus Y$, so that each of $X, Y$ is determined by the other together with $Z$.
-3. $ID \to -1$ iff $D(X, Y) \to 0$ and $D(X, Y \mid Z) \to 1$: the markers are functionally related to each other but conditionally independent given $Z$, as when $Z$ determines both.
+3. $ID \to -1$ iff $D(X, Y) \to 0$ and $D(X, Y \mid Z) \to 1$: the markers are functionally related to each other but conditionally independent given $Z$, as in the limit where $Z$ determines both, a case in which $D(X, Y \mid Z)$ itself is undefined.
 
 For $X, Y$ independent uniform bits and $Z = X \oplus Y$, both $II$ and $ID$ equal $1$. If the marginals of $X, Y$ are skewed so that their entropies drop, $II$ falls while $ID$ stays at $1$. That is why the normalized measure keeps power for rare variants.
 

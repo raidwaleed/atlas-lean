@@ -12,7 +12,7 @@ The domain alone does not specify a subobject: two copies of the same object can
 
 ## In Mathlib
 
-- [Bundle a monomorphism into a fixed target before passing to subobject classes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subobject/MonoOver.lean#L62 "CategoryTheory.MonoOver")
-- [Test whether an arrow factors through a specified subobject](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subobject/FactorThru.lean#L58 "CategoryTheory.Subobject.Factors")
-- [Project a subobject of a structured arrow to its variable endpoint when the base has finite limits and the functor preserves them](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subobject/Comma.lean#L50 "CategoryTheory.StructuredArrow.projectSubobject")
-- [Represent equalizers as subobjects; the module also treats kernels and images](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Subobject/Limits.lean#L60 "CategoryTheory.Limits.equalizerSubobject")
+- [Bundle a monomorphism into a fixed target before passing to subobject classes](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subobject/MonoOver.lean#L66 "CategoryTheory.MonoOver")
+- [Test whether an arrow factors through a specified subobject](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subobject/FactorThru.lean#L60 "CategoryTheory.Subobject.Factors")
+- [Project a subobject of a structured arrow to its variable endpoint when the base has finite limits and the functor preserves them](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subobject/Comma.lean#L55 "CategoryTheory.StructuredArrow.projectSubobject")
+- [Represent equalizers as subobjects; the module also treats kernels and images](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Subobject/Limits.lean#L63 "CategoryTheory.Limits.equalizerSubobject")

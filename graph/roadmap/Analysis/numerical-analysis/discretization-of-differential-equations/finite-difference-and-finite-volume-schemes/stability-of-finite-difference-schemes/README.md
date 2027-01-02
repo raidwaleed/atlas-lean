@@ -1,8 +1,13 @@
 # Stability of finite-difference schemes for evolution equations
 
-The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ for well-posed linear initial value problems. Stability means that the powers $S_k^n$ stay bounded for $nk \le T$ and all sufficiently small $k$, and for a consistent scheme it is equivalent to convergence (the Lax equivalence theorem). For scalar one-step constant-coefficient schemes on a grid, Fourier analysis reduces stability in $\ell^2$ to the von Neumann condition $|g_k(\xi)| \le 1 + O(k)$ on the amplification factor; for general families of matrices, the Kreiss matrix theorem relates bounded powers to resolvent bounds. The model schemes for linear advection (Lax–Friedrichs and Lax–Wendroff) and the θ-schemes for the heat equation show the resulting step-size restrictions, and Godunov's theorem limits linear schemes that preserve monotonicity to first order.
+The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ for well-posed linear initial value problems. Stability means that the powers $S_k^n$ stay bounded for $nk \le T$ and all sufficiently small $k$, and for a consistent scheme it is equivalent to convergence (the Lax equivalence theorem). For scalar one-step constant-coefficient schemes on the infinite uniform grid, Fourier analysis reduces stability in $\ell^2$ to the von Neumann condition $\sup_\xi |g_k(\xi)| \le 1 + Ck$ for all sufficiently small $k > 0$, with a constant $C$, on the amplification factor; for general families of matrices, the Kreiss matrix theorem relates bounded powers to resolvent bounds. The model schemes for linear advection (Lax–Friedrichs and Lax–Wendroff) and the θ-schemes for the heat equation show the resulting step-size restrictions, and, by Godunov's theorem, an explicit linear scheme with constant coefficients for linear advection that preserves monotonicity and is exact on polynomial data of degree at most two has an integer Courant number and is an exact shift.
 
-- [Consistency, stability and convergence of a linear scheme](lax-richtmyer-consistency-stability-and-convergence.md)
+- [Well-posed linear initial value problem](well-posed-linear-initial-value-problem.md)
+- [Linear one-step scheme on a Banach space](linear-one-step-scheme-on-a-banach-space.md)
+- [Consistency of a linear scheme](consistency-of-a-linear-scheme.md)
+- [Consistency of order p of a linear scheme](consistency-of-order-p-of-a-linear-scheme.md)
+- [Convergence of a linear scheme](convergence-of-a-linear-scheme.md)
+- [Stability of a linear scheme](lax-richtmyer-consistency-stability-and-convergence.md)
 - [Lax equivalence theorem](lax-equivalence-theorem.md)
 - [Von Neumann stability criterion](von-neumann-stability-criterion.md)
 - [Kreiss matrix theorem](kreiss-matrix-theorem.md)
@@ -10,7 +15,11 @@ The Lax–Richtmyer theory of linear time-stepping schemes $v^{n+1} = S_k v^n$ f
 - [Second-order accuracy and stability of the Lax–Wendroff scheme](lax-wendroff-scheme-for-linear-advection.md)
 - [ℓ² stability of the θ-schemes for the heat equation](l2-stability-of-the-theta-scheme-for-the-heat-equation.md)
 - [Discrete maximum principle for the θ-scheme for the heat equation](discrete-maximum-principle-for-the-theta-scheme.md)
+- [Explicit linear scheme on the integer grid](explicit-linear-scheme-on-the-integer-grid.md)
+- [Monotonicity preservation by explicit linear schemes](monotonicity-preservation-by-explicit-linear-schemes.md)
 - [Godunov's order barrier for linear monotone schemes](godunov-order-barrier-for-linear-monotone-schemes.md)
+- [Godunov's order barrier in terms of moments](godunov-order-barrier-in-terms-of-moments.md)
+- [Moment conditions for exactness on quadratic data](moment-conditions-for-exactness-on-quadratic-data.md)
 - [Maximum principle for linear schemes with nonnegative weights](linear-schemes-with-nonnegative-weights-summing-to-one.md)
 - [Periodic conservation for linear schemes with total weight one](periodic-conservation-for-linear-schemes-with-total-weight-one.md)
 - [Forward-time central-space (FTCS) scheme for the periodic 1D heat equation](periodic-1d-heat-ftcs-scheme.md)

@@ -138,7 +138,7 @@ private lemma cob (σ : G K L) (hg : ∀ τ, τ ∈ Subgroup.zpowers σ) (I : (F
         pow_zero,one_smul,mul_comm]
     have invariant : (I:FI L)*(σ • J)=J := by
       change _*(σ • ∑ j ∈ Finset.range n, p j)=_
-      rw [Finset.smul_sum,Finset.mul_sum]; simp_rw [step]
+      rw [Finset.smul_sum (r := σ) (f := p),Finset.mul_sum]; simp_rw [step]
       obtain ⟨m,hm⟩ := Nat.exists_eq_succ_of_ne_zero hn
       change ∑ j ∈ Finset.range n, p (j+1) = ∑ j ∈ Finset.range n, p j
       rw [hm,Finset.sum_range_succ,Finset.sum_range_succ' p,

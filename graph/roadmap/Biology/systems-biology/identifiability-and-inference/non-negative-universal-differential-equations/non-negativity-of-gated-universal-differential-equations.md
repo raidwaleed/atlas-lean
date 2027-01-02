@@ -14,6 +14,10 @@ where $\odot$ is coordinatewise multiplication.
 
 Let $x:\mathbb R\to\mathbb R^J$ have the derivative given by the gated equation above at every $t\in I$, with derivatives taken within $I$. If $a\in I$ and $x(a)\ge0$, then $x_i(b)\ge0$ for every $b\in I$ with $b\ge a$ and every $i\in J$. This applies to every learned map $U$ satisfying the hypotheses, and the coordinatewise conclusion is vacuous if $J$ is empty.
 
+## Proof sketch
+
+The nUDE vector field $g=f+N\odot U$ is locally Lipschitz in the state uniformly on compact time intervals; the solution is assumed given. On the face $\{x\ge0,\ x_i=0\}$ the gate vanishes, $N_i(x)=0$, so $g_i=f_i\ge0$ there: $g$ inherits the quasi-positivity of $f$ on the boundary of the orthant. Such a field that points into or along the orthant on every boundary face leaves the closed orthant forward invariant (the Nagumo tangency condition). The source argues by contradiction at a first zero crossing of a coordinate, using boundedness of $U$ along the trajectory on the compact time interval to see that $N_iU_i=0$ there. A zero derivative at first contact alone would not exclude a crossing; the local Lipschitz control matters. The constraint is an inductive bias built into the model class rather than a penalty, so it holds exactly at every optimizer iterate. In benchmarks on a Lotka-Volterra system and a STAT5 dimerization model, nUDEs removed the negative trajectories that unconstrained UDEs produced, and output regularization of $\int\|N\odot U\|_2\,dt$ reduced absorption of the mechanistic terms by the network.
+
 ## Remarks
 
 The source's claims beyond the statement above.

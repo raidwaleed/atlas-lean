@@ -22,7 +22,7 @@ The source's claims beyond the statement above.
 
 - The languages $L_G(A)$, $A \in N$, are [the least fixed point of the grammar's language-equation operator](nonterminal-languages-eq-lfp.md), which takes at each nonterminal $A$ the union over the rules for $A$ of the intersections of their bodies, and the language of every term is [its value under that least solution](term-language-eq-eval-lfp.md).
 - [A finite context-free grammar with at least one terminal keeps its language when every production is made a rule with a single conjunct](language-of-context-free.md).
-- A unary word is determined by its length, and every context-free language over one symbol is regular (Jeż and Okhotin, §§3 and 1) (not read; unverified). By contrast, [a unary conjunctive grammar generates exactly the words whose length is a power of four](mem-language-powers-of-four-grammar-iff.md), and [this language is not regular](not-is-regular-language-powers-of-four-g.md).
+- Words over a one-symbol alphabet $\{a\}$ correspond to the natural numbers, $a^n$ to $n$ and the empty word to $0$, so languages over $\{a\}$ correspond exactly to sets of natural numbers, $L$ to $\{n\in\mathbb N:a^n\in L\}$; and every context-free language over one symbol is regular (Jeż and Okhotin, §§3 and 1). By contrast, [a unary conjunctive grammar generates exactly the words whose length is a power of four](mem-language-powers-of-four-grammar-iff.md), and [this language is not regular](not-is-regular-language-powers-of-four-g.md).
 
 ## Sources
 

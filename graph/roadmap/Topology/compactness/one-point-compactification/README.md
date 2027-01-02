@@ -17,6 +17,6 @@ A compactification puts a space inside a compact space as a dense subspace. For 
 
 ## In Mathlib
 
-- [Identifying the compactification of a finite-dimensional Hausdorff real topological vector space with its dimension-matched sphere](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactification/OnePoint/Sphere.lean#L32 "onePointEquivSphereOfFinrankEq")
-- [The inclusion of a noncompact space into its one-point compactification is a dense embedding](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactification/OnePoint/Basic.lean#L451 "OnePoint.isDenseEmbedding_coe")
-- [The complements of closed compact sets, each together with the point at infinity, form a neighbourhood basis there](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Compactification/OnePoint/Basic.lean#L326 "OnePoint.hasBasis_nhds_infty")
+- [Identifying the compactification of a finite-dimensional Hausdorff real topological vector space with its dimension-matched sphere](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Compactification/OnePoint/Sphere.lean#L35 "onePointEquivSphereOfFinrankEq")
+- [The inclusion of a noncompact space into its one-point compactification is a dense embedding](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Compactification/OnePoint/Basic.lean#L452 "OnePoint.isDenseEmbedding_coe")
+- [The complements of closed compact sets, each together with the point at infinity, form a neighbourhood basis there](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Compactification/OnePoint/Basic.lean#L326 "OnePoint.hasBasis_nhds_infty")

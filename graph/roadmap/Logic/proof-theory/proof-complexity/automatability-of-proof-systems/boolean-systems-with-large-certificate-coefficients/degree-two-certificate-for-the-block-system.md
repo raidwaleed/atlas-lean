@@ -5,6 +5,7 @@ For every $n\ge1$, the objective $r=\tfrac14-Y_1$ of the [Boolean block system](
 ## Depends on
 
 - [Boolean block system for repeated squaring](boolean-block-repeated-squaring-system.md)
+- [Objective of the Boolean block system](boolean-block-system-objective.md)
 - [Sum-of-squares certificate of nonnegativity](../../algebraic-and-semialgebraic-proof-systems/sum-of-squares-certificate-of-nonnegativity.md)
 
 ## Proof depends on

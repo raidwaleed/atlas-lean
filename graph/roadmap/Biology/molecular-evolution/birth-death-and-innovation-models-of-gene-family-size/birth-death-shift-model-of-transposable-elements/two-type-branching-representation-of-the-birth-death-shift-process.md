@@ -12,7 +12,7 @@ with $\phi_j(0) = s_j$; $\phi_2$ is the explicit linear birth–death generating
 
 $$H_2^+ = y_b + \Big[\frac{-\lambda r}{2\lambda r y_b - \lambda - \mu} + \Big(\frac{1}{s_2 - y_b} + \frac{\lambda r}{2\lambda r y_b - \lambda - \mu}\Big)e^{-(2y_b\lambda r - \lambda - \mu)t}\Big]^{-1},$$
 
-and $H_1^+$ solves $\frac{d}{dt}H_1^+ = \lambda r H_1^+H_2^+ + \nu H_2^+ + \mu - (\lambda+\mu+\nu)H_1^+$ with $H_1^+(0) = s_1$. Analogous closed forms hold for the numbers of shifts and deaths and for the total particle time. Differentiating in $r$ at $r = 1$ gives the conditional expectations of these sufficient statistics given the endpoints, which drive an EM algorithm for the rates.
+and $H_1^+$ solves $\frac{d}{dt}H_1^+ = \lambda r H_1^+H_2^+ + \nu H_2^+ + \mu - (\lambda+\mu+\nu)H_1^+$ with $H_1^+(0) = s_1$. Analogous closed forms hold for the numbers of shifts and deaths and for the total particle time. Differentiating in $r$ at $r = 1$ gives the generating functions of $\mathbb E[b_t;\, X(t) = x \mid X(0) = e_j]$ and of the analogous quantities; extracting their coefficients as above and dividing by the transition probabilities gives the conditional expectations of these sufficient statistics given the endpoints, which drive an EM algorithm for the rates.
 
 ## Expansion
 

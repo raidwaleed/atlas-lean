@@ -13,6 +13,10 @@ Two such sets $\mathcal{G}, \mathcal{G}'$ are *structurally indistinguishable* i
 1. (*Cone criterion.*) $\mathcal{G}$ and $\mathcal{G}'$ are structurally indistinguishable if and only if $\mathrm{Cone}(y;\mathcal{G})\cap\mathrm{Cone}(y;\mathcal{G}')\ne\varnothing$ for every complex $y$.
 2. (*Decomposition.*) Every pair of structurally indistinguishable reaction sets is a componentwise union of finitely many elementary pairs: $(\mathcal{G},\mathcal{G}') = \big(\bigcup_i\mathcal{G}_i, \bigcup_i\mathcal{G}'_i\big)$ with each $(\mathcal{G}_i,\mathcal{G}'_i)$ elementary. The union may be empty, giving $(\varnothing,\varnothing)$.
 
+## Proof sketch
+
+Mass-action vector fields are sums over reactant complexes $y$ of $x^y$ times a combination of reaction vectors with strictly positive coefficients, and the monomials $x^y$ are linearly independent, so equality of vector fields reduces to equality, complex by complex, of points in the two cones. For the decomposition, the condition at each complex says that a vector $(u, -u')$ lies in the kernel of the matrix with columns $m_r$ from both sets, where $u,u'$ are their respective positive rate vectors; by Rockafellar's conformal decomposition, every such vector is a sum of elementary (minimal-support) vectors conforming to it, and their supports give the elementary pairs.
+
 ## Remarks
 
 The source's claims beyond the statement above.

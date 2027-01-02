@@ -11,6 +11,12 @@ $$\Sigma \models_\infty \sigma \iff \mathrm{Chase}(S_\sigma, \Sigma) \models \si
 
 and this holds for the result of every finite and of every infinite chase sequence.
 
+## Remarks
+
+The source's claims beyond the statement above. Since finite and unrestricted implication [coincide for inclusion dependencies](../finite-and-unrestricted-implication-coincide-for-pure-dependencies.md), the same criterion characterizes [finite
+implication](../../dependencies-and-the-chase/finitely-implies.md); since the chase may be infinite, the terminating decision procedure is the search for
+[compact witnesses](implication-of-inds-via-compact-witnesses.md) (see also Theorem 11.11 and Corollary 11.12, pp. 82–83, of the source below).
+
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community/blob/fa6210bfde63ec9408aebd2dd95c2e35af4edb40/pdm-public.pdf>, definition of $S_\sigma$ and Lemma 11.10 (p. 82).

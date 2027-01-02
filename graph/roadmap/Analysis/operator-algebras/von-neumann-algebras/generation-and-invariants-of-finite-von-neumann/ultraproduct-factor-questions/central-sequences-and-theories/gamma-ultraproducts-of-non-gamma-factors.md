@@ -10,7 +10,7 @@ Here the $N_i$ are II$_1$ factors with separable predual and may vary with $i$. 
 
 ## Definitions and scope
 
-Use [finite-set property Gamma](../property-gamma.md) as in [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md), taking trace and $2$-norm in the algebra being tested. The question asks whether the following conditions can hold simultaneously:
+Use [finite-set property Gamma](../property-gamma.md), taking trace and $2$-norm in the algebra being tested. The question asks whether the following conditions can hold simultaneously:
 
 - For each $i\in\mathbb N$ there are a finite set $F_i\subseteq N_i$ and a number $\varepsilon_i>0$ such that no trace-zero unitary $u\in N_i$ satisfies $\|ux-xu\|_2<\varepsilon_i$ for all $x\in F_i$. Both $|F_i|$ and $\varepsilon_i$ may depend on $i$.
 - For every finite set $F\subseteq P$ and every $\varepsilon>0$ there is a trace-zero unitary $u\in P$ satisfying $\|ux-xu\|_2<\varepsilon$ for all $x\in F$.
@@ -20,7 +20,6 @@ Use [finite-set property Gamma](../property-gamma.md) as in [Gamma, McDuff and s
 - [Ultrafilters](../../../../../../Order/filters/filter-bases/ultrafilters/ultrafilters.md)
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Finite-set property Gamma](../property-gamma.md)
-- [Gamma, McDuff and super McDuff properties](../central-sequence-properties.md)
 
 ## Proof depends on
 

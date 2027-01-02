@@ -12,4 +12,4 @@ For a measurable output event the resulting mass is either zero or one: all that
 
 ## In Mathlib
 
-- [`ProbabilityTheory.Kernel.IsDeterministic.exists_eq_deterministic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Deterministic.lean#L109 "ProbabilityTheory.Kernel.IsDeterministic.exists_eq_deterministic"): representing a deterministic kernel by a measurable map.
+- [`ProbabilityTheory.Kernel.IsDeterministic.exists_eq_deterministic`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Kernel/Deterministic.lean#L109 "ProbabilityTheory.Kernel.IsDeterministic.exists_eq_deterministic"): representing a deterministic kernel by a measurable map.

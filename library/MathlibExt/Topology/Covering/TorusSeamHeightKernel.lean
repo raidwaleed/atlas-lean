@@ -297,8 +297,6 @@ private lemma zero_steps : s.stepA 0 = 0 ∧ s.stepB 0 = 0 := by
 
 private lemma ha_zero : s.ha 0 = 1 := by simp [ha, s.zero_steps.1, row, rem]
 
-private lemma hb_zero : s.hb 0 = 1 := by simp [hb, s.zero_steps.2, col, rem]
-
 private lemma height_ha (k : ℤ) : s.height (s.ha k) = Multiplicative.ofAdd k := by
   simp only [ha, map_mul, map_zpow, height_first, height_second]
   apply Multiplicative.toAdd.injective

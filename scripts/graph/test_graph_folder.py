@@ -16,6 +16,7 @@ from unittest.mock import patch
 # (scripts/test_scripts.sh): the modules beside it, and ci_scope, which mirrors its names, by their folders.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
 import ci_scope  # noqa: E402
 import graph_folder  # noqa: E402
 from test_picker import picker  # noqa: E402

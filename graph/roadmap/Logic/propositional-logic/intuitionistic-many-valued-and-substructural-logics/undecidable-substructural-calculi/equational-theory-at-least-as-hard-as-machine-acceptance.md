@@ -1,13 +1,13 @@
 # The equational theory of a negatively n-potent variety containing a machine algebra is at least as hard as acceptance
 
-Let $M$ be an [and-branching counter machine](spineless-crl-word-problem/and-branching-counter-machines.md) with set $\mathrm{Acc}(M)$ of accepted instantaneous descriptions, and let $\mathcal V$ be a subvariety of the variety $\mathsf{CRL}$ of [commutative residuated lattices](simple-and-spineless-equations-over.md) that is [negatively $n$-potent](expansive-equations-give-negative-potency.md) for some $n \ge 1$ and contains the [Galois algebra $\mathbf W^+_M$](spineless-crl-word-problem/machine-residuated-frame.md) of $M$. Then deciding membership in the equational theory of $\mathcal V$ is at least as hard as deciding membership in $\mathrm{Acc}(M)$.
+Let $M$ be an [and-branching counter machine](spineless-crl-word-problem/and-branching-counter-machines.md) with set $\mathrm{Acc}(M)$ of accepted instantaneous descriptions, and let $\mathcal V$ be a subvariety of the variety $\mathsf{CRL}$ of [commutative residuated lattices](simple-and-spineless-equations-over.md) that is [negatively $n$-potent](a-positive-exponent-gap-forces-negative-potency.md) for some $n \ge 1$ and contains the [Galois algebra $\mathbf W^+_M$](spineless-crl-word-problem/machine-residuated-frame.md) of $M$. Then deciding membership in the equational theory of $\mathcal V$ is at least as hard as deciding membership in $\mathrm{Acc}(M)$.
 
 ## Depends on
 
 - [And-branching counter machines](spineless-crl-word-problem/and-branching-counter-machines.md)
 - [Residuated frame and acceptance quasiequations of an and-branching counter machine](spineless-crl-word-problem/machine-residuated-frame.md)
 - [Simple and spineless equations over commutative residuated lattices](simple-and-spineless-equations-over.md)
-- [Expansive equations make commutative residuated lattices negatively potent](expansive-equations-give-negative-potency.md), for negative $n$-potency
+- [A positive exponent gap forces negative potency](a-positive-exponent-gap-forces-negative-potency.md), for negative $n$-potency
 
 ## Proof depends on
 

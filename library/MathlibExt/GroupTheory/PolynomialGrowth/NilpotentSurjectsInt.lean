@@ -60,7 +60,7 @@ theorem exists_surjective_int_of_isMulCommutative {A : Type*} [Group A] [IsMulCo
     exact not_finite A
   | succ k =>
     let g : Additive A →+ ℤ :=
-      (Finsupp.applyAddHom 0).comp ((AddMonoidHom.fst _ _).comp f.toAddMonoidHom)
+      (FunLike.evalAddMonoidHom _ 0).comp ((AddMonoidHom.fst _ _).comp f.toAddMonoidHom)
     refine ⟨AddMonoidHom.toMultiplicativeRight g, fun z => ?_⟩
     refine ⟨Additive.toMul (f.symm (Finsupp.single 0 (Multiplicative.toAdd z), 0)), ?_⟩
     simp [g]

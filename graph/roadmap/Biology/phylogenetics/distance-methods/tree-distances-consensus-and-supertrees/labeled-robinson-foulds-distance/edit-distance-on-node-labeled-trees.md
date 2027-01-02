@@ -15,6 +15,10 @@ For unlabeled trees (only the first two operations), the minimum edit length is 
 
 Unlike the unlabeled case, an optimal labeled edit path may contract **good** edges, so optimal paths do not always decompose over pairs of maximal bad subtrees.
 
+## Proof sketch
+
+Any two trees of the same type can be connected via a star, using flips to make contractions possible. Every operation has an inverse of the same cost (contraction and extension undo each other, a flip is undone by a flip), so $\delta$ is symmetric; it is zero only on identical trees, and concatenating paths gives the triangle inequality. For unrooted trees with two labels, a bad edge must eventually be contracted because no other operation removes its split. Item 3 allows non-mixed bad edges to be contracted first. After these contractions every remaining bad subtree is **mixed** (adjacent internal nodes differ in label); the source then applies a contract-then-extend heuristic that contracts mixed subtrees to stars and extends back (not always optimal, as noted above).
+
 ## Sources
 
 - S. Briand, C. Dessimoz, N. El-Mabrouk, M. Lafond and G. Lobinska, "A generalized Robinson–Foulds distance for labeled trees", BMC Genomics 21 (Suppl 10) (2020), Definition 1 and Lemmas 1–5, <https://doi.org/10.1186/s12864-020-07011-0>, PMCID: PMC7677779.

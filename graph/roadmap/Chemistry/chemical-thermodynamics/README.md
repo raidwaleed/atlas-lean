@@ -2,6 +2,9 @@
 
 Equilibrium thermodynamics of gases and chemical systems: equations of state and the kinetic theory of gases, the canonical ensemble, the first and second laws, the fundamental relation, thermochemistry, Gibbs energy, phase equilibria and the phase rule.
 
+Mathematics Subject Classification (MSC2020): 80A50.
+
+- [Chemical thermodynamics: core results](chemical-thermodynamics-core-results.md)
 - [Canonical ensemble of a finite system](canonical-ensemble-of-a-finite-system/README.md)
 - [Complete combustion and the adiabatic flame temperature](complete-combustion-and-the-adiabatic-flame-temp/README.md)
 - [Entropy, heat engines and the third law](entropy-heat-engines-and-the-third-law/README.md)
@@ -22,6 +25,5 @@ Equilibrium thermodynamics of gases and chemical systems: equations of state and
 - [Quantum statistics and fluctuations](quantum-statistics-and-fluctuations/README.md)
 - [Dilute vacancy equilibrium](dilute-vacancy-equilibrium/README.md)
 - [Homogeneous nucleation barrier](homogeneous-nucleation/README.md)
-- [Vacancy Fraction](vacancy-fraction.md)
 - [Vacancy Count](vacancy-count.md)
 - [Equilibrium vacancy fraction](equilibrium-vacancy-fraction.md)

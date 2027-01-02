@@ -1,5 +1,8 @@
 # Polynomials on Banach spaces
 
+Mathematics Subject Classification (MSC2020): 46G25.
+
+- [Multilinear maps and polynomials on Banach spaces: core results](multilinear-maps-and-polynomials-core-results.md)
 - [Continuous polynomial functions on a complex normed space](is-polynomial-on.md)
 - [Bezout identity for polynomials without a common zero](bezout-identity-for-polynomials-without.md)
 - [Mazur's factorisation claim (Scottish Book Problem 55)](scottish-book-problem55-claim.md)

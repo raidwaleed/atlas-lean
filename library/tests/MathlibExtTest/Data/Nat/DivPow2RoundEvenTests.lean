@@ -38,7 +38,7 @@ example : divPow2RoundEven 12 2 ≤ 3 := divPow2RoundEven_le_of_le 12 2 3 (by de
 example : 3 ≤ divPow2RoundEven 13 2 := le_divPow2RoundEven_of_le 13 2 3 (by decide)
 example : divPow2RoundEven (2 * 3 * 2 ^ 2 + 10) 2 = 2 * 3 + divPow2RoundEven 10 2 :=
   divPow2RoundEven_add_even 3 10 2
-example : divPow2RoundEven 1 2 = 0 := divPow2RoundEven_eq_zero 1 2 (by decide) (by decide)
+example : divPow2RoundEven 1 2 = 0 := divPow2RoundEven_eq_zero 1 2 (by decide)
 
 -- Clients can recover the result using only distance and parity.
 example : divPow2RoundEven 14 2 = 4 :=

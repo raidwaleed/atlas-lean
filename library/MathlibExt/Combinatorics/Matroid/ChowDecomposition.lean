@@ -1120,8 +1120,9 @@ theorem chowDegree_flatSummandEmbedding_mul {r r₁ rF : ℕ} (hr : M.eRank = r 
       chowDegree_alphaClass_mul_thetaRestrict F hrF hr₂ hj]
     ring
   | add w₁ w₂ h₁ h₂ =>
-    rw [map_add, Distrib.left_distrib _ (liftTheta F w₁) (liftTheta F w₂), map_add, h₁, h₂,
-      map_add, neg_add]
+    rw [map_add, show ∀ a b c : ChowRing (M ／ (insertFlat F).1) ⊗[ℝ]
+        ChowRing (M ↾ (insertFlat F).1), a * (b + c) = a * b + a * c from fun a b c => by ring,
+      map_add, h₁, h₂, map_add, neg_add]
 
 /-- **Top degree vanishing**: for a finite loopless matroid $M$ of rank $r + 1$, $r \in \mathbb{N}$,
 any element $i$ and `F : deletionFlats M i`, the summand `flatSummand F q` of `F` vanishes in

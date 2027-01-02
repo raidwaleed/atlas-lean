@@ -9,7 +9,7 @@ Take $A_n, B_n$ such that both Cayley graphs are Ramanujan (Lubotzky-Phillips-Sa
 ## Depends on
 
 - [c3-locally testable code families](c3-ltc-family.md)
-- [Left-right Cayley complexes](left-right-cayley-complex.md)
+- [Left-right Cayley complex](left-right-cayley-complex-2.md)
 - [Tensor codes on the squares of a left-right Cayley complex](square-complex-tensor-code.md)
 
 ## Proof depends on

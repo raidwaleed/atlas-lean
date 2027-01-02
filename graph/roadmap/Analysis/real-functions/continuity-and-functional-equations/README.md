@@ -2,6 +2,9 @@
 
 Fine structure of real functions: Blumberg's theorem, continuous nowhere-differentiable functions (Weierstrass, Takagi), the rising sun lemma, approximate continuity, midpoint convexity, and the Cauchy, exponential and almost-additive functional equations including Hyers–Ulam stability.
 
+Mathematics Subject Classification (MSC2020): 26A15.
+
+- [Oscillation and sets of continuity points on the line: core results](oscillation-and-sets-of-continuity-core-results.md)
 - [Almost additive functions](almost-additive-functions/README.md)
 - [Approximate derivatives and monotonicity](approximate-derivatives-and-monotonicity/README.md)
 - [Exponential functional equation](exponential-functional-equation/README.md)

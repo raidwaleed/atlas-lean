@@ -26,7 +26,7 @@ implies commutativity of this product. These laws are in $\mathcal D_R$.
 - [Detection by shifted homotopy generators](../derived-mappings.md#detection-by-shifted-homotopy-generators),
   for the free $R$-module of rank one on the sphere spectrum: with the
   homotopy groups, it shows that $X$ acts by equivalences on $R[X^{-1}]$.
-- [Maps out of the localization telescope](module-universal-property.md):
+- [Maps out of the localization telescope](unique-derived-factorization-out-of-the-localization-telescope.md):
   it extends the product of $A$ and checks the laws after restriction to
   smash powers of $A$.
 

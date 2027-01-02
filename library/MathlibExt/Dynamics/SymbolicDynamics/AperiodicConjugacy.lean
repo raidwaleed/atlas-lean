@@ -64,18 +64,18 @@ $\sigma^n y \ne y$ for every $n \ge 1$.
 Source: [AMR-043-0001]. -/
 def AperiodicY : Set YAmb := Y \ Function.periodicPts (unitShift 3)
 
+/-- On the full $N$-shift, translation by any integer $k$ commutes with the unit shift. -/
+private theorem shift_commute_unitShift {N : ℕ} (k : ℤ) :
+    Function.Commute (shift k) (unitShift N) := by
+  intro x
+  rw [unitShift, ← shift_add, ← shift_add, add_comm]
+
 private theorem unitShift_mem_periodicPts_iff {N : ℕ} (x : FullShiftSpace N) :
     unitShift N x ∈ Function.periodicPts (unitShift N) ↔
       x ∈ Function.periodicPts (unitShift N) := by
-  constructor
-  · rintro ⟨n, hn, hper⟩
-    refine ⟨n, hn, ?_⟩
-    apply (shiftHomeomorph N).injective
-    change unitShift N ((unitShift N)^[n] x) = unitShift N x
-    rw [(Function.Commute.self_iterate (unitShift N) n).eq]
-    exact hper
-  · rintro ⟨n, hn, hper⟩
-    exact ⟨n, hn, hper.apply⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ (shift_commute_unitShift 1).mapsTo_periodicPts h⟩
+  simpa only [unitShift, ← shift_add, add_neg_cancel, shift_zero] using
+    (shift_commute_unitShift (-1)).mapsTo_periodicPts h
 
 /-- **Shift on the aperiodic part of the full 2-shift.** The left shift $\sigma$, given by
 $(\sigma x)_i = x_{i+1}$, maps the aperiodic part of the full 2-shift $X$ into itself; this is
@@ -144,7 +144,7 @@ private theorem shiftYRes_iterate_apply (n : ℕ) (y : ↥AperiodicY) (i : ℤ) 
   have h : Function.Semiconj Subtype.val shiftYRes (unitShift 3) := fun _ ↦ rfl
   rw [h.iterate_right n y, unitShift_iterate_apply]
 
-private theorem conjugacy_iterate_apply (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
+private theorem conjugacy_iterate_apply (e : ↥AperiodicX → ↥AperiodicY)
     (he : Function.Semiconj e shiftXRes shiftYRes) (n : ℕ) (x : ↥AperiodicX) (i : ℤ) :
     (e (shiftXRes^[n] x)).val i = (e x).val ((n : ℤ) + i) := by
   rw [he.iterate_right n x, shiftYRes_iterate_apply]
@@ -185,9 +185,9 @@ private theorem relation_of_tendsto_coordinates {N : ℕ} {f g : ℕ → FullShi
   exact hn
 
 private theorem limit_mem_Y {f : ℕ → YAmb} {p : YAmb} (h : Tendsto f atTop (𝓝 p))
-    (hf : ∀ n, f n ∈ Y) : p ∈ Y := by
+    (hf : ∀ᶠ n in atTop, f n ∈ Y) : p ∈ Y := by
   intro i
-  exact relation_of_tendsto_coordinates (· ≠ ·) h h i (i + 1) (Eventually.of_forall (hf · i))
+  exact relation_of_tendsto_coordinates (· ≠ ·) h h i (i + 1) (hf.mono fun n hn ↦ hn i)
 
 private theorem periodic_of_zero_limit (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
     (f : ℕ → ↥AperiodicX) {p : YAmb}
@@ -195,7 +195,8 @@ private theorem periodic_of_zero_limit (e : ↥AperiodicX ≃ₜ ↥AperiodicY)
     (he : Tendsto (fun n ↦ (e (f n)).val) atTop (𝓝 p)) :
     p ∈ Function.periodicPts (unitShift 3) := by
   by_contra hp
-  let y : ↥AperiodicY := ⟨p, limit_mem_Y he (fun n ↦ (e (f n)).property.1), hp⟩
+  let y : ↥AperiodicY :=
+    ⟨p, limit_mem_Y he (Eventually.of_forall fun n ↦ (e (f n)).property.1), hp⟩
   have hy : Tendsto (fun n ↦ e (f n)) atTop (𝓝 y) := tendsto_subtype_rng.mpr he
   have h := ((continuous_subtype_val.comp e.symm.continuous).tendsto y).comp hy
   have hx : Tendsto (fun n ↦ (f n).val) atTop (𝓝 (e.symm y).val) := by
@@ -216,12 +217,7 @@ private theorem exists_continuation_radius (e : ↥AperiodicX ≃ₜ ↥Aperiodi
   classical
   by_contra! h
   choose x q hq hzero hagree hdiff using h
-  obtain ⟨⟨y, p⟩, φ, hφ, hlim⟩ :=
-    CompactSpace.tendsto_subseq (fun n ↦ ((e (x n)).val, q n))
-  have hy : Tendsto (fun n ↦ (e (x (φ n))).val) atTop (𝓝 y) :=
-    (continuous_fst.tendsto (y, p)).comp hlim
-  have hp : Tendsto (fun n ↦ q (φ n)) atTop (𝓝 p) :=
-    (continuous_snd.tendsto (y, p)).comp hlim
+  obtain ⟨y, φ, hφ, hy⟩ := CompactSpace.tendsto_subseq (fun n ↦ (e (x n)).val)
   have hx : Tendsto (fun n ↦ (x (φ n)).val) atTop (𝓝 (fun _ ↦ 0)) := by
     apply tendsto_iff_eventually_coordinate.mpr
     intro i
@@ -229,27 +225,18 @@ private theorem exists_continuation_radius (e : ↥AperiodicX ≃ₜ ↥Aperiodi
     exact hzero (φ n) i (by omega) (by omega)
   obtain ⟨m, hm, hym⟩ := Function.mem_periodicPts.mp
     (periodic_of_zero_limit e (fun n ↦ x (φ n)) hx hy)
-  have hpd : Function.IsPeriodicPt (unitShift 3) d p := by
-    apply periodic_iff_coordinates.mpr
-    intro i
-    exact relation_of_tendsto_coordinates (· = ·) hp hp ((d : ℤ) + i) i
-      (Eventually.of_forall fun n ↦ periodic_iff_coordinates.mp (hq (φ n)) i)
-  have hleft (i : ℤ) (hi : i < 0) : y i = p i := by
-    apply relation_of_tendsto_coordinates (· = ·) hy hp i i
-    filter_upwards [hφ.tendsto_atTop.eventually_ge_atTop i.natAbs] with n hn
-    exact hagree (φ n) i (by omega) hi
-  have hne : y 0 ≠ p 0 :=
-    relation_of_tendsto_coordinates (· ≠ ·) hy hp 0 0 (Eventually.of_forall fun n ↦ hdiff (φ n))
-  -- Two periodic configurations agreeing on a left half-line agree at the origin.
+  -- Compare the limit and one periodic pattern a common period to the left of zero.
   let i : ℤ := -((m * d : ℕ) : ℤ)
-  have hi : i < 0 := by
-    have hmd := Nat.mul_pos hm hd
-    omega
+  have hi : i < 0 := neg_neg_of_pos (by exact_mod_cast Nat.mul_pos hm hd)
+  obtain ⟨n, hn, hmatch⟩ := ((hφ.tendsto_atTop.eventually_ge_atTop (m * d)).and
+    (eventually_agrees_on_interval hy i 1)).exists
   have hyi := periodic_iff_coordinates.mp (hym.mul_const d) i
-  have hpi := periodic_iff_coordinates.mp (hpd.const_mul m) i
-  dsimp only [i] at hyi hpi
-  rw [add_neg_cancel] at hyi hpi
-  exact hne (hyi.trans ((hleft i hi).trans hpi.symm))
+  have hqi := periodic_iff_coordinates.mp ((hq (φ n)).const_mul m) i
+  simp only [i, add_neg_cancel] at hyi hqi
+  apply hdiff (φ n)
+  simp only [Function.comp_apply] at hmatch
+  rw [hmatch 0 hi.le zero_lt_one, hyi, ← hmatch i le_rfl (by omega),
+    hagree (φ n) i (by omega) hi, hqi]
 
 private theorem shifted_single_mark_tendsto :
     Tendsto (fun n : ℕ ↦ (shiftXRes^[n] (marked 0)).val) atTop (𝓝 (fun _ ↦ 0)) := by
@@ -299,7 +286,8 @@ public theorem conjecture_refuted : ¬ conjecture := by
   -- Images of shifts of the single mark have a periodic limit.
   obtain ⟨p, φ, hφ, hp⟩ := CompactSpace.tendsto_subseq
     (fun n : ℕ ↦ (e (shiftXRes^[n] (marked 0))).val)
-  have hpY := limit_mem_Y hp (fun n ↦ (e (shiftXRes^[φ n] (marked 0))).property.1)
+  have hpY := limit_mem_Y hp
+    (Eventually.of_forall fun n ↦ (e (shiftXRes^[φ n] (marked 0))).property.1)
   obtain ⟨d, hd, hper⟩ := Function.mem_periodicPts.mp (periodic_of_zero_limit e
     (fun n ↦ shiftXRes^[φ n] (marked 0)) (shifted_single_mark_tendsto.comp hφ.tendsto_atTop) hp)
   obtain ⟨R, hstep⟩ := exists_continuation_radius e hd
@@ -307,17 +295,6 @@ public theorem conjecture_refuted : ¬ conjecture := by
     (eventually_agrees_on_interval hp (-(R : ℤ)) 0)).exists
   let s := φ k
   have hs : R < s := hk
-  let q : YAmb := fun i ↦ p (i - s)
-  have hqY : q ∈ Y := by
-    intro i
-    simpa only [q, add_right_comm i 1 (- (s : ℤ)), sub_eq_add_neg] using hpY (i - s)
-  have hqper (i : ℤ) : q ((d : ℤ) + i) = q i := by
-    simpa only [q, add_sub_assoc] using periodic_iff_coordinates.mp hper (i - s)
-  have hsingle (i : ℤ) (hlo : (s : ℤ) - R ≤ i) (hhi : i < s) :
-      (e (marked 0)).val i = q i := by
-    have h := hseed (i - s) (by omega) (by omega)
-    change (e (shiftXRes^[s] (marked 0))).val (i - s) = q i at h
-    rwa [conjugacy_iterate_apply e hcomm, add_sub_cancel] at h
   -- Both marked configurations, viewed from either mark, converge to the single mark.
   let K := R + 1
   have hcont := continuous_subtype_val.comp e.continuous
@@ -325,46 +302,36 @@ public theorem conjecture_refuted : ¬ conjecture := by
   have hfar := (hcont.tendsto (marked 0)).comp recentered_marks_tendsto
   have hstart := eventually_agrees_on_interval hnear ((s : ℤ) - R) s
   have hend := tendsto_iff_eventually_coordinate.mp hfar (-(K : ℤ))
-  have hagrees : ∀ᶠ n : ℕ in atTop, q ((n : ℤ) - K) = (e (marked 0)).val (-(K : ℤ)) := by
+  have hagrees : ∀ᶠ n : ℕ in atTop, p ((n : ℤ) - K - s) = (e (marked 0)).val (-(K : ℤ)) := by
     filter_upwards [eventually_ge_atTop (s + K), hstart, hend] with n hn hstart hend
     -- Continue the pattern through the gap, stopping K positions before the second mark.
-    have hgap (j : ℕ) (hj : s ≤ j) (hj' : j ≤ n - K + 1) :
-        ∀ i : ℤ, (s : ℤ) - R ≤ i → i < (j : ℤ) → (e (marked n)).val i = q i := by
-      induction j, hj using Nat.le_induction with
-      | base =>
-        intro i hlo hhi
-        exact (hstart i hlo hhi).trans (hsingle i hlo hhi)
-      | succ j hsj ih =>
-        intro i hlo hhi
-        by_cases hi : i < (j : ℤ)
-        · exact ih (by omega) i hlo hi
-        have hij : i = (j : ℤ) := by omega
-        subst i
-        let x := shiftXRes^[j] (marked n)
-        let r : YAmb := fun i ↦ q ((j : ℤ) + i)
-        have hr : Function.IsPeriodicPt (unitShift 3) d r := by
-          apply periodic_iff_coordinates.mpr
-          intro i
-          simpa only [r, add_left_comm (j : ℤ) (d : ℤ) i] using
-            hqper ((j : ℤ) + i)
-        have hzero (i : ℤ) (ha : -(R : ℤ) ≤ i) (hb : i ≤ R) : x.val i = 0 := by
-          have h₀ : (j : ℤ) + i ≠ 0 := by omega
-          have h₁ : (j : ℤ) + i ≠ n := by omega
-          simp [x, shiftXRes_iterate_apply, marked, h₀, h₁]
-        have hl (i : ℤ) (ha : -(R : ℤ) ≤ i) (hb : i < 0) : (e x).val i = r i := by
-          rw [conjugacy_iterate_apply e hcomm]
-          exact ih (by omega) _ (by omega) (by omega)
-        simpa only [x, r, conjugacy_iterate_apply e hcomm, add_zero] using hstep x r hr hzero hl
-    have hlast := hgap (n - K + 1) (by omega) le_rfl ((n : ℤ) - K) (by omega) (by omega)
+    have hgap (j : ℤ) (hlo : (s : ℤ) - R ≤ j) (hhi : j ≤ (n : ℤ) - K) :
+        (e (marked n)).val j = p (j - s) := by
+      -- Since s > R, the interval is positive and every earlier coordinate is smaller in ℕ.
+      induction j using (measure Int.toNat).wf.induction with
+      | h j ih =>
+        by_cases hj : j < s
+        · refine (hstart j hlo hj).trans ?_
+          have h := hseed (j - s) (by omega) (by omega)
+          change (e (shiftXRes^[s] (marked 0))).val (j - s) = _ at h
+          rwa [conjugacy_iterate_apply e hcomm, add_sub_cancel] at h
+        obtain ⟨j, rfl⟩ := Int.eq_ofNat_of_zero_le (show 0 ≤ j by omega)
+        have step := hstep (shiftXRes^[j] (marked n)) _
+          (hper.map (shift_commute_unitShift ((j : ℤ) - s)))
+        simp only [shiftXRes_iterate_apply, conjugacy_iterate_apply e hcomm, shift_apply,
+          add_zero, sub_add_eq_add_sub] at step
+        apply step
+        · intro i ha hb
+          exact ite_eq_right (by omega)
+        · intro i ha hb
+          exact ih _ (show ((j : ℤ) + i).toNat < (j : ℤ).toNat by omega) (by omega) (by omega)
     change (e (shiftXRes^[n] (marked n))).val (-(K : ℤ)) = _ at hend
     rw [conjugacy_iterate_apply e hcomm] at hend
-    exact hlast.symm.trans hend
+    exact (hgap _ (by omega) le_rfl).symm.trans hend
   -- Consecutive distances between the marks force consecutive colours to agree.
   obtain ⟨m, hm⟩ := eventually_atTop.mp hagrees
-  have h₀ := hm m le_rfl
-  have h₁ := hm (m + 1) (Nat.le_succ m)
-  apply hqY ((m : ℤ) - K)
-  rw [show (m : ℤ) - K + 1 = ((m + 1 : ℕ) : ℤ) - K by omega]
-  exact h₀.trans h₁.symm
+  apply hpY ((m : ℤ) - K - s)
+  rw [show (m : ℤ) - K - s + 1 = ((m + 1 : ℕ) : ℤ) - K - s by omega]
+  exact (hm m le_rfl).trans (hm (m + 1) (Nat.le_succ m)).symm
 
 end MathlibExt.Dynamics.AMR43Problem1Wanted

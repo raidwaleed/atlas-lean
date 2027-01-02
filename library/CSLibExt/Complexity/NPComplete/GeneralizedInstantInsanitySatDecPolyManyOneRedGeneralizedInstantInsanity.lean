@@ -1005,7 +1005,7 @@ private theorem rotateOccurrence_find {m : ℕ} (key : Occ m → ℕ) (p : Occ m
     have hnone : l.find? later = none := List.find?_eq_none.mpr fun q hq => by
       simp [later, hl q hq]
     simp only [hnone, later, lt_irrefl, decide_false, Option.none_or]
-    exact List.find?_congr (fun q hq => by simp [hr' q hq])
+    exact List.find?_congr rfl (fun q hq => by simp [hr' q hq])
   have base : xs.find? sameKey = (l.filter sameKey ++ p :: r.filter sameKey).head? := by
     rw [← List.head?_filter]
     exact congrArg List.head? hocc

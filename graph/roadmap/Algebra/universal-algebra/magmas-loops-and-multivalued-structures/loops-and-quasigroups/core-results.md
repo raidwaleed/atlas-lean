@@ -15,17 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Every quasigroup is isotopic to a loop
-2. Albert’s theorem that a loop isotopic to a group is isomorphic to it
-3. Multiplication group and inner mapping group of a loop, and normal subloops
-4. Moufang loops and equivalence of the Moufang identities
-5. Moufang's theorem that three elements associating in some order generate a group
-6. Chein’s construction of a nonassociative Moufang loop from a nonabelian group
-7. Lagrange property of finite Moufang loops, after Grishkov and Zavarnitsine
-8. Paige loops and Liebeck's classification of non-associative finite simple Moufang loops
-9. Bol and Bruck loops and Glauberman’s solvability theorem for finite Bruck loops of odd order
+- Albert’s theorem that a loop isotopic to a group is isomorphic to it: [Albert's theorem on loops isotopic to a group](albert-theorem-on-loops-isotopic-to-a-group.md)
+- Moufang loops and equivalence of the Moufang identities: [The Moufang identities in a loop](moufang-identities-in-a-loop.md)
+- Chein’s construction of a nonassociative Moufang loop from a nonabelian group: [Chein's construction of Moufang loops from groups](chein-construction-of-moufang-loops.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Every nonempty quasigroup is isotopic to a loop
+2. Multiplication group and inner mapping group of a loop, and normal subloops
+3. Moufang's theorem that three elements of a Moufang loop which associate in some order generate a group
+4. Lagrange property of finite Moufang loops, after Grishkov and Zavarnitsine
+5. Paige loops and Liebeck's classification of non-associative finite simple Moufang loops
+6. Bol and Bruck loops and Glauberman’s solvability theorem for finite Bruck loops of odd order
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

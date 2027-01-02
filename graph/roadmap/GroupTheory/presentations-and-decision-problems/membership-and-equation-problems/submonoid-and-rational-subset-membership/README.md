@@ -28,6 +28,8 @@ Membership problems for finitely generated submonoids, rational subsets and pref
 - [A fixed submonoid of Z wr Z with undecidable membership](submonoid-membership-wreath-z-by-z.md)
 - [A one-relator group with reduced relator and undecidable prefix membership problem](one-relator-reduced-relator-undecidable-prefix-membership.md)
 - [An Artin group has undecidable submonoid membership exactly when it contains A(P4) or A(C4)](artin-groups-submonoid-membership-characterization.md)
+- [Submonoid membership reduces to rational subset membership](submonoid-membership-reduces-to-rational-subset-membership.md)
+- [A finitely generated subgroup with an undecidable fixed submonoid makes submonoid membership undecidable](undecidable-submonoid-in-a-finitely-generated-subgroup.md)
 - [Decidability of submonoid membership does not pass to finite extensions](submonoid-membership-not-preserved-finite-index.md)
 - [Fixed-target submonoid membership is undecidable in some nilpotent group](fixed-target-submonoid-membership-nilpotent.md)
 - [Positivity of elements is undecidable in some hyperbolic group](positivity-undecidable-hyperbolic-group.md)

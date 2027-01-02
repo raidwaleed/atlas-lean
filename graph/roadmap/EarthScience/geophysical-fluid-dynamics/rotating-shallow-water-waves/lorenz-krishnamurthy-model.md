@@ -17,14 +17,6 @@ $$
 
 The regime for slow balance here has fixed $b$ of order one and $R\downarrow0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Vanneste, [*Inertia-gravity-wave generation by balanced motion: revisiting the Lorenz–Krishnamurthy model*](https://webhomes.maths.ed.ac.uk/~vanneste/papers/lk2.pdf), Journal of the Atmospheric Sciences 61 (2004), 224–234; June 2003 revision. Section 1, pp. 3–4, identifies the modes and defines $\varepsilon$ in (1.1). Section 2, pp. 6–7, (2.1) and the next two paragraphs give the five equations, the scaling of $x,y$ and the small-$R$ regime. This page takes positive $b,R$ and keeps those variables and time units unchanged.

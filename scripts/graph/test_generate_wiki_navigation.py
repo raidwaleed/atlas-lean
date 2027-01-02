@@ -501,6 +501,25 @@ This section studies the distances determined by finite point configurations.
                                              "MathlibExt/B": {**other, "to": "Field/g"}}),
                          {("Field/f", "Topic"): "group-basics"})
 
+    def test_every_fault_of_the_named_folders_is_given_by_topic_or_folder_and_the_first_stops_the_run(self):
+        def spot(title, folder):
+            return {"to": "Field/f", "title": title, "folder": folder}
+        placements = {"MathlibExt/A": spot("One", "x"), "MathlibExt/B": spot("Two", "x"),
+                      "MathlibExt/C": spot("Two", "y"), "MathlibExt/D": spot("Three", "No name"),
+                      "MathlibExt/E": spot("Four", "four"), "MathlibExt/F": spot("Five", "x"),
+                      "MathlibExt/G": {"to": "Field/f", "title": "Y"}, "MathlibExt/H": spot("Six", "three")}
+        one, two, three, five = (("Field/f", title) for title in ("One", "Two", "Three", "Five"))
+        faults = list(wiki.folder_faults(placements))
+        # The folder x once, of the three topics that share it, and the second folder of a topic too; but no title's
+        # folder of a topic that names one, be it a bad one.
+        self.assertEqual([(fault, claims) for fault, claims, _ in faults], [
+            (("folders", two), {(two, "x"), (two, "y")}), (("name", three, "No name"), {(three, "No name")}),
+            (("topics", "Field/f", "x"), {(one, "x"), (two, "x"), (five, "x")}),
+            (("topics", "Field/f", "y"), {(two, "y"), (("Field/f", "Y"), "y")})])
+        with self.assertRaises(SystemExit) as stopped:
+            wiki.topic_folders(placements)
+        self.assertEqual(stopped.exception.code, f"graph/taxonomy: {faults[0][2]}")
+
     def test_a_named_folder_keeps_its_name_and_a_sibling_is_numbered(self):
         items = {"MathlibExt/Some/Module": [_target(0), _target(1)]}
         topic = wiki.topic_node("Topic", items, "alpha-entry")

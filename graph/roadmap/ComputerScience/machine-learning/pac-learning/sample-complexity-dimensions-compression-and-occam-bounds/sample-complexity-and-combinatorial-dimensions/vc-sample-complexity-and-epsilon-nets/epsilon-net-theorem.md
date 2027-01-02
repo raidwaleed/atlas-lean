@@ -3,8 +3,10 @@
 Let $Z$ be a countable set with all subsets measurable, $G$ a class of functions $Z \to \{0,1\}$ with growth function $\Pi_G$, $\mu$ a probability measure on $Z$, $\varepsilon > 0$ and $m \ge 1$ with $\varepsilon m \ge 8$. Then $m$ i.i.d. samples from $\mu$ fail to be an $\varepsilon$-net for $G$ with probability at most
 
 $$
-2\,\Pi_G(2m)\, 2^{-\lceil \varepsilon m/2 \rceil}.
+2\,\Pi_G(\min\{2m,|Z|\})\, 2^{-\lceil \varepsilon m/2 \rceil}.
 $$
+
+The minimum is $2m$ unless $Z$ has fewer than $2m$ points, where the growth function at $2m$ is $0$.
 
 If every finite set shattered by $G$ has at most $d$ points, $\varepsilon \in (0,1)$, $\delta \in (0,1)$ and
 
@@ -16,7 +18,7 @@ the failure probability is at most $\delta$.
 
 ## Proof sketch
 
-If some heavy $g$ misses the first sample, then by the Chernoff lower tail a second sample has at least $\lceil \varepsilon m/2 \rceil$ points with $g = 1$ with probability at least $1/2$, so the bad event costs at most twice the double-sample event. For a fixed double sample and a fixed restricted pattern with $k$ ones in the union, the fraction of swaps placing all $k$ ones in the second half is at most $2^{-k}$; a union bound over at most $\Pi_G(2m)$ patterns and swap counting finish, and Sauer's lemma gives the sample size.
+If some heavy $g$ misses the first sample, then by the Chernoff lower tail a second sample has at least $\lceil \varepsilon m/2 \rceil$ points with $g = 1$ with probability at least $1/2$, so the bad event costs at most twice the double-sample event. For a fixed double sample and a fixed restricted pattern with $k$ ones in the union, the fraction of swaps placing all $k$ ones in the second half is at most $2^{-k}$; a union bound over at most $\Pi_G(\min\{2m,|Z|\})$ patterns and swap counting finish, and Sauer's lemma gives the sample size.
 
 ## Depends on
 

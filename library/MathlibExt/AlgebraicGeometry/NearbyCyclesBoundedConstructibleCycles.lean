@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.AlgebraicGeometry.Morphisms.Proper
 public import MathlibExt.AlgebraicGeometry.NearbyCycleProperMaps
+import Mathlib.Algebra.FiveLemma
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.Normed.Field.Approximation
 import Mathlib.Analysis.Normed.Module.Ball.Homeomorph
@@ -2685,7 +2686,7 @@ private theorem mulVec_injective_iff_exists_det (A : Matrix m (Fin p) K) :
   constructor
   · intro h
     have hrank : A.rank = p := by
-      rw [Matrix.rank, ← Matrix.coe_mulVecLin] at *
+      rw [← Matrix.finrank_range_mulVecLin, ← Matrix.coe_mulVecLin] at *
       rw [LinearMap.finrank_range_of_inj h, finrank_fin_fun]
     obtain ⟨κ, a, ha, hspan, hli⟩ := exists_linearIndependent' K A.row
     have : Finite κ := hli.finite

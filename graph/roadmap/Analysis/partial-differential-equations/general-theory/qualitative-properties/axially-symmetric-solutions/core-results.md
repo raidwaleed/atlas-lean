@@ -31,7 +31,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Orbital angular momentum ladders](../../../../../Physics/quantum-theory-and-statistics/orbital-angular-momentum-ladders/README.md)
-- [Rotational fluid motion](../../../../../Physics/fluid-mechanics/rotational-fluid-motion/README.md)
+- [Rotational fluid motion](../../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/README.md)
 
 ## Sources
 

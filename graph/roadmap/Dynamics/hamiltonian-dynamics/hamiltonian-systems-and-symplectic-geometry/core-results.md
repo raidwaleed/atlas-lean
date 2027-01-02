@@ -8,6 +8,8 @@ Mathematics Subject Classification (MSC2020): 37J39.
 
 - [Hofer's norm and bi-invariant pseudometric on $\operatorname{Ham}(M, \omega)$](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/symplectic-rigidity-and-hofer-geometry/hofer-norm-and-hofer-metric.md)
 - [Poisson manifolds and Hamiltonian vector fields](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/poisson-manifold-and-hamiltonian-vector-fields.md)
+- [Poisson bivector of a Poisson manifold](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/poisson-bivector.md)
+- [Casimir functions of a Poisson manifold](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/casimir-functions-of-a-poisson-manifold.md)
 - [Weinstein splitting and symplectic foliation of Poisson manifolds](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/variational-mechanics-and-noether-theory/symplectic-foliation-and-casimir-invariance.md)
 - [Hamiltonian isotopies and the Hamiltonian diffeomorphism group](../../../Geometry/differential-geometry/differentiable-manifolds/symplectic-and-contact-geometry/symplectic-and-contact-topology/hamiltonian-dynamics-and-symplectic-symmetries/hamiltonian-diffeomorphism-group.md)
 
@@ -21,13 +23,13 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Hofer continuity of Floer spectral invariants for normalised Hamiltonians on closed symplectic manifolds
 2. Calabi homomorphism on compactly supported Hamiltonian diffeomorphisms of a connected exact symplectic manifold
-3. Entov–Polterovich quasimorphisms and superheavy sets
-4. Banyaga’s simplicity theorem for Hamiltonian diffeomorphisms of closed connected symplectic manifolds of positive dimension
-5. Lichnerowicz–Poisson cohomology and Casimir functions
-6. Dual pairs of Poisson manifolds
-7. Existence of a symplectic realisation of a Poisson manifold
+3. Banyaga’s simplicity theorem for Hamiltonian diffeomorphisms of closed connected symplectic manifolds of positive dimension
+4. Lichnerowicz–Poisson cohomology and Casimir functions
+5. Dual pairs of Poisson manifolds
+6. Existence of a symplectic realisation of a Poisson manifold
+7. Entov–Polterovich quasimorphisms, partial symplectic quasi-states and superheavy sets
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Conn's linearisation theorem for Poisson structures with compact semisimple isotropy (53D17)
 

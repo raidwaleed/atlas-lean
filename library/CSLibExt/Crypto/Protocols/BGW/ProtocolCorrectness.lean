@@ -268,6 +268,12 @@ theorem gatePolys_ok {F : Type*} [Field F] {Party : Type*} [Fintype Party]
       intro tapeMul
       let R (q : Polynomial F) (v : F) := q.eval 0 = v ∧ q.natDegree ≤ params.threshold
       have prior := ih (fun g => tapeMul g.castSucc)
+      have heval : (p.gate line).eval arithInterp x =
+          Fin.lastCases (line.eval arithInterp x (p.eval arithInterp x))
+              (p.eval arithInterp x) := by
+        funext g
+        cases g using Fin.lastCases <;> simp
+      rw [heval]
       refine lastCases_rel R prior ?_
       exact newGatePoly_ok params lam hlam line.op line.wires x _ _ (wire_elim_rel R hin prior) _
 

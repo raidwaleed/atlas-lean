@@ -6,10 +6,10 @@ Mathematics Subject Classification (MSC2020): 76B10.
 
 ## Depends on
 
-- [Torricelli's theorem for the speed at a jet surface](../../../bernoulli-s-theorem-along-a-streamline/torricelli-jet-speed.md)
-- [Coefficient of contraction of a liquid jet](../../../bernoulli-s-theorem-along-a-streamline/jet-contraction-coefficient.md)
-- [Thin-airfoil boundary-value problem](../../../thin-airfoil-theory/thin-airfoil-boundary-problem.md)
-- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
+- [Torricelli's theorem for the speed at a jet surface](../../../inviscid-flow/bernoulli-s-theorem-along-a-streamline/torricelli-jet-speed.md)
+- [Coefficient of contraction of a liquid jet](../../../inviscid-flow/bernoulli-s-theorem-along-a-streamline/jet-contraction-coefficient.md)
+- [Thin-airfoil boundary-value problem](../../../inviscid-flow/thin-airfoil-theory/thin-airfoil-boundary-problem.md)
+- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../inviscid-flow/rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
 
 ## Proof depends on
 
@@ -33,8 +33,8 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Thin-airfoil theory](../../../thin-airfoil-theory/README.md)
-- [Bernoulli's theorem along a streamline](../../../bernoulli-s-theorem-along-a-streamline/README.md)
+- [Thin-airfoil theory](../../../inviscid-flow/thin-airfoil-theory/README.md)
+- [Bernoulli's theorem along a streamline](../../../inviscid-flow/bernoulli-s-theorem-along-a-streamline/README.md)
 - [Dispersion of surface gravity waves](../../../../../EarthScience/geophysical-fluid-dynamics/dispersion-of-surface-gravity-waves/README.md)
 
 ## Sources

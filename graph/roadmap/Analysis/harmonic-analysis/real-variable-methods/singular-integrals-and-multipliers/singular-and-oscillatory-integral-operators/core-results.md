@@ -14,16 +14,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page; the hypotheses and the exact statements are on the pages:
 
-1. Calderón–Zygmund kernels and the weak-type and $L^p$ bounds of the associated operators
-2. Maximal truncations of a singular integral, Cotlar's inequality and almost everywhere convergence
-3. Method of rotations for homogeneous kernels
-4. Calderón–Zygmund operators map bounded functions to functions of bounded mean oscillation
-5. $T(1)$ theorem of David and Journé
-6. Boundedness of the Cauchy integral on Lipschitz curves
-7. Hytönen's sharp weighted bound for Calderón–Zygmund operators
-8. Hörmander's $L^2$ bound for oscillatory integral operators with nondegenerate phase
+- [Weak type $(1, 1)$ bound and $L^p$ bounds, $1 < p < \infty$, for Calderón–Zygmund operators on $\mathbb{R}^n$](weak-type-and-lp-bounds-for-calderon-zygmund-operators.md); it also defines the kernels and the operators
+- [Calderón–Zygmund operators on $\mathbb{R}^n$ map bounded functions to functions of bounded mean oscillation defined up to an additive constant](calderon-zygmund-operators-map-bounded-functions-to-bmo.md)
+- [Hörmander's $L^2$ bound for oscillatory integral operators with nondegenerate phase](hormander-l2-bound-for-oscillatory-integral-operators.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Maximal truncations of a singular integral, Cotlar's inequality and almost everywhere convergence; [Banach principle for almost everywhere convergence](../../almost-everywhere-convergence-from-a-maximal-inequality.md) is about the set of the vectors for which a family of maps converges almost everywhere
+2. Method of rotations for homogeneous kernels
+3. $T(1)$ theorem of David and Journé
+4. Boundedness of the Cauchy integral on Lipschitz curves
+5. Hytönen's sharp weighted bound for Calderón–Zygmund operators
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

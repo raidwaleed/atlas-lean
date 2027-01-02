@@ -24,7 +24,7 @@ public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs
 public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesCircleGraphSatDecPolyManyOneRedPartitionIntoCliquesCircleGraph
 
 @[expose] public section
@@ -48,7 +48,7 @@ graphs, partitioning the vertex set into the minimum number of subsets each indu
 NP-complete.
 
 The chord model and the circle graph are those of
-`WantedExt.Complexity.NPComplete.DominatingSetCircleGraphWanted`: a chord is given by its two
+`CSLibExt.Complexity.NPComplete.DominatingSetCircleGraphDefs`: a chord is given by its two
 endpoints, natural numbers `a < b` naming points in clockwise order on the circle; the endpoints
 of all chords are distinct; `DominatingSetCircleGraph.circleGraph` joins two chords when their
 endpoints interleave (`a < c < b < d`, symmetrized by `SimpleGraph.fromRel`), which for distinct

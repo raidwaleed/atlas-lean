@@ -12,4 +12,4 @@ Differentiating introduces one additional vector slot. Alternating across that s
 
 ## In Mathlib
 
-- [Evaluating the exterior derivative on varying vector fields](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/DifferentialForm/VectorField.lean#L144 "extDeriv_apply_vectorField") (`Analysis/Calculus/DifferentialForm/VectorField`)
+- [Evaluating the exterior derivative on varying vector fields](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Calculus/DifferentialForm/VectorField.lean#L144 "extDeriv_apply_vectorField") (`Analysis/Calculus/DifferentialForm/VectorField`)

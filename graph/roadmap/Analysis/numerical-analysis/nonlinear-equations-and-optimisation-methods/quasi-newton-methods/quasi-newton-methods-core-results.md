@@ -1,6 +1,6 @@
 # Quasi-Newton methods: core results
 
-Descent methods that build an approximate Hessian from successive gradients: secant updates, their variational characterization, and global and superlinear convergence.
+Methods that approximate the Hessian or its inverse, by secant updates from successive gradients or from the residual Jacobian of a least squares problem: variational characterisation of the updates, and global and superlinear convergence.
 
 Mathematics Subject Classification (MSC2020): 90C53.
 

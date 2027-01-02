@@ -16,30 +16,26 @@ import all CSLibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOneMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOne
 
-open MetaMathlibExt.BitstringEncoding
-open DirectedTwoCommodityIntegralFlow (Cert)
-
 private def path : Input := (1000000, [(3, 5, 2, 1), (5, 8, 2, 0)], 3, 8, 2, 1)
 
-private def witness : Cert := [((3, 5), 2, 1), ((5, 8), 2, 0)]
+private def witness : Cert := [(3, 5), (3, 5), (5, 8), (5, 8)]
 
 -- Sending two units along the first arc incurs its price only once.
-example : verify (bitEncode path, bitEncode witness) = true := by decide
+example : check path witness := by decide
 
 -- Both arcs carry flow, so changing both prices to one exceeds the budget.
-example : verify
-    (bitEncode ((1000000, [(3, 5, 2, 1), (5, 8, 2, 1)], 3, 8, 2, 1) : Input),
-      bitEncode ([((3, 5), 2, 1), ((5, 8), 2, 1)] : Cert)) = false := by decide
+example : ¬ check (1000000, [(3, 5, 2, 1), (5, 8, 2, 1)], 3, 8, 2, 1) witness := by decide
 
 -- The demand at the sink is met, but the witness creates a unit at vertex 5.
-example : verify (bitEncode path, bitEncode ([((3, 5), 1, 1), ((5, 8), 2, 0)] : Cert)) =
-    false := by decide
+example : ¬ check path [(3, 5), (5, 8), (5, 8)] := by decide
 
--- The witness cannot lower an input arc's price.
-example : verify (bitEncode path, bitEncode ([((3, 5), 2, 0), ((5, 8), 2, 0)] : Cert)) =
-    false := by decide
+-- One unit is conserved but does not meet the demand of two.
+example : ¬ check path [(3, 5), (5, 8)] := by decide
 
--- A truncated frame is not a certificate.
-example : verify (bitEncode path, [true]) = false := by decide
+-- Three units exceed the capacity of both arcs.
+example : ¬ check path [(3, 5), (3, 5), (3, 5), (5, 8), (5, 8), (5, 8)] := by decide
+
+-- A pair that is not an input arc cannot carry flow.
+example : ¬ check path [(3, 8), (3, 8)] := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.MinimumEdgeCostFlowTwoZeroOne

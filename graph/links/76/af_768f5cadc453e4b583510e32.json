@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/uniqueness-of-the-unfolding-of-a-petri-net.md"}], "id": "af_768f5cadc453e4b583510e32", "object": [{"location": {"declaration": "Cslib.PetriNet.BranchingProcess.IsUnfolding.isomorphic"}}]}

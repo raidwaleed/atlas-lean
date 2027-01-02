@@ -235,9 +235,7 @@ theorem descFactorial_pos_of_injective {m : ℕ} {g : Fin m → Fin N}
 with probability `c_N = E[(ν₁)_2] / (N - 1)`. -/
 theorem expect_pair {a b : Fin N} (hab : a ≠ b) :
     W.expect (fun f => if f a = f b then 1 else 0) = W.pairCoalescence := by
-  have hg : Function.Injective ![a, b] := by
-    intro i j h
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
+  have hg := Matrix.injective_pair_iff_ne.mpr hab
   have h : (N.descFactorial 2 : ℝ) * W.expect (fun f => if f a = f b then 1 else 0) =
       N * W.factorialMoment 2 := by
     have h0 := W.descFactorial_mul_expect_allEq (m := 1) hg
@@ -386,15 +384,7 @@ theorem sum_injective_double_le (f : Fin N → Fin N) :
     simp only [mem_coe, mem_filter, mem_univ, true_and] at hg
     obtain ⟨hinj, h01, h23⟩ := hg
     simp only [mem_coe, mem_product, mem_filter, mem_univ, true_and]
-    refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-    · intro i j h
-      fin_cases i <;> fin_cases j <;> simp_all [hinj.eq_iff]
-    · intro i
-      fin_cases i <;> simp [h01]
-    · intro i j h
-      fin_cases i <;> fin_cases j <;> simp_all [hinj.eq_iff]
-    · intro i
-      fin_cases i <;> simp [h23]
+    simp [Matrix.injective_pair_iff_ne, hinj.eq_iff, Fin.forall_fin_two, h01, h23]
   · intro g _ g' _ h
     simp only [Prod.mk.injEq] at h
     obtain ⟨h1, h2⟩ := h
@@ -842,18 +832,18 @@ open CanningsKingman
 
 variable {N : ℕ} (W : CanningsModel N)
 
+/-- Sampling three pairwise distinct children gives an injective triple. -/
+private theorem injective_triple {x y z : Fin N} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
+    Function.Injective ![x, y, z] :=
+  Fin.cons_injective_of_injective (x := ![y, z]) (by simp [hxy, hxz])
+    (Matrix.injective_pair_iff_ne.mpr hyz)
+
 /-- For three distinct children `x, y, z`, every event `Q` on parent maps such that `Q f` implies
 `f x = f y = f z` has probability at most `tripleCoalescence`. -/
 theorem expect_le_triple {Q : (Fin N → Fin N) → Prop} [DecidablePred Q] {x y z : Fin N}
     (hxy : x ≠ y) (hyz : y ≠ z) (hxz : x ≠ z) (hQ : ∀ f, Q f → f x = f y ∧ f y = f z) :
     W.expect (fun f => if Q f then 1 else 0) ≤ W.tripleCoalescence := by
-  have hyx := hxy.symm
-  have hzy := hyz.symm
-  have hzx := hxz.symm
-  have hg : Function.Injective ![x, y, z] := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-  rw [← W.expect_triple hg]
+  rw [← W.expect_triple (injective_triple hxy hxz hyz)]
   refine W.expect_mono fun f => ?_
   by_cases h1 : Q f
   · obtain ⟨e1, e2⟩ := hQ f h1
@@ -868,20 +858,10 @@ theorem expect_le_triple {Q : (Fin N → Fin N) → Prop} [DecidablePred Q] {x y
 theorem expect_le_double {w x y z : Fin N} (hwx : w ≠ x) (hwy : w ≠ y) (hwz : w ≠ z)
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
     W.expect (fun f => if f w = f x ∧ f y = f z then 1 else 0) ≤ W.doubleBound := by
-  have := hwx.symm
-  have := hwy.symm
-  have := hwz.symm
-  have := hxy.symm
-  have := hxz.symm
-  have := hyz.symm
-  have hg : Function.Injective ![w, x, y, z] := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all
-  have h := W.expect_double_le hg
-  convert h using 3 with f
-  by_cases hf : f w = f x ∧ f y = f z
-  · rw [ite_eq_left hf, ite_eq_left (by simpa using hf)]
-  · rw [ite_eq_right hf, ite_eq_right (by simpa using hf)]
+  have hg : Function.Injective ![w, x, y, z] :=
+    Fin.cons_injective_of_injective (x := ![x, y, z]) (by simp [hwx, hwy, hwz])
+      (injective_triple hxy hxz hyz)
+  exact W.expect_double_le hg
 
 /-- Two distinct pairs of lineages, at distinct children, both coalescing in one generation:
 probability at most `tripleCoalescence + doubleBound`. Here `N ≥ 3`; for `N = 3`, `doubleBound = 0`
@@ -1108,6 +1088,29 @@ theorem stepProb_ge_of_isMerge (hc : 0 ≤ W.pairCoalescence) {η : SamplePartit
             exact card_pos.2 ⟨η, hmem⟩
   nlinarith
 
+/-- For `#ξ.parts ≤ N` and nonnegative pair-coalescence probability, the error in the
+one-step approximation by the identity plus the scaled Kingman rate is bounded by the
+second factorial moment bound for the number of coalescing pairs. -/
+private theorem stepProb_error_le (hc : 0 ≤ W.pairCoalescence) (η : SamplePartition n) :
+    |stepProb W h η - (if ξ = η then 1 else 0) - W.pairCoalescence * partitionRate n ξ η| ≤
+      #(lineagePairs #ξ.parts) * (#(lineagePairs #ξ.parts) - 1) *
+        (W.tripleCoalescence + W.doubleBound) := by
+  classical
+  simp only [partitionRate, Matrix.of_apply, ← card_lineagePairs]
+  by_cases hM : IsMerge ξ η
+  · have hne : ξ ≠ η := fun he => not_isMerge_self ξ (he ▸ hM)
+    rw [ite_eq_left hM, ite_eq_right hne, sub_zero, mul_one,
+      abs_of_nonpos (sub_nonpos.2 (stepProb_le_of_isMerge W h hc hM))]
+    linarith only [stepProb_ge_of_isMerge W h hc hM]
+  rw [ite_eq_right hM]
+  by_cases he : ξ = η
+  · subst η
+    simp only [ite_true, mul_neg, sub_neg_eq_add]
+    rw [abs_of_nonneg (by linarith only [one_sub_stepProb_self_le W h])]
+    linarith only [(sum_stepProb_isMerge_ge W h).trans (sum_stepProb_isMerge_le W h)]
+  simp only [he, ite_false, sub_zero, mul_zero, abs_of_nonneg (stepProb_nonneg W h η)]
+  exact stepProb_le_of_not_isMerge W h hM (Ne.symm he)
+
 end Entries
 
 /-! ### Kingman's limit -/
@@ -1124,72 +1127,16 @@ theorem MohleSagitov.tendsto_generator {W : ∀ N, CanningsModel N} (hW : MohleS
     Tendsto (fun N => (W N).pairCoalescence⁻¹ • (ancestralMatrix (W N) n - 1)) atTop
       (𝓝 (partitionRate n)) := by
   refine tendsto_pi_nhds.2 fun ξ => tendsto_pi_nhds.2 fun η => ?_
-  set B : ℝ := ((#(lineagePairs #ξ.parts) : ℕ) : ℝ)
-  set c := fun N => (W N).pairCoalescence
-  set ε := fun N => B * (B - 1) * ((W N).tripleCoalescence + (W N).doubleBound) / c N
-  have hε : Tendsto ε atTop (𝓝 0) := by
-    have := hW.tendsto_multiple.const_mul (B * (B - 1))
-    rw [mul_zero] at this
-    refine this.congr fun N => ?_
-    simp only [ε, c]
-    ring
-  have hev : ∀ᶠ N in atTop, n ≤ N ∧ 0 < c N :=
-    (eventually_ge_atTop n).and hW.pairCoalescence_pos
-  have hentry : ∀ N (hN : n ≤ N), ((W N).pairCoalescence⁻¹ • (ancestralMatrix (W N) n - 1)) ξ η =
-      (c N)⁻¹ * (stepProb (W N) (ξ.card_parts_le_card.trans (by simpa using hN)) η -
-        if ξ = η then 1 else 0) := by
-    intro N hN
-    simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.one_apply, smul_eq_mul,
-      ancestralMatrix, Matrix.of_apply, stepProb, c]
-    rw [dite_eq_left]
-  have hB : B = (((#ξ.parts).choose 2 : ℕ) : ℝ) := by simp only [B, card_lineagePairs]
-  have hrate : partitionRate n ξ η =
-      if IsMerge ξ η then 1 else if ξ = η then -B else 0 := by
-    simp only [partitionRate, Matrix.of_apply, hB]
-  rw [hrate]
-  by_cases hM : IsMerge ξ η
-  · have hne : ξ ≠ η := fun he => not_isMerge_self ξ (he ▸ hM)
-    simp only [hM, ite_true]
-    have hlow : Tendsto (fun N => 1 - ε N) atTop (𝓝 1) := by simpa using tendsto_const_nhds.sub hε
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow tendsto_const_nhds ?_ ?_
-    · filter_upwards [hev] with N ⟨hN, hc⟩
-      rw [hentry N hN, ite_eq_right hne, sub_zero, ← div_eq_inv_mul, le_div_iff₀ hc]
-      have := stepProb_ge_of_isMerge (W N) (ξ.card_parts_le_card.trans (by simpa using hN))
-        hc.le hM
-      simp only [ε]
-      rw [sub_mul, div_mul_cancel₀ _ hc.ne', one_mul]
-      exact this
-    · filter_upwards [hev] with N ⟨hN, hc⟩
-      rw [hentry N hN, ite_eq_right hne, sub_zero, ← div_eq_inv_mul, div_le_one hc]
-      exact stepProb_le_of_isMerge (W N) _ hc.le hM
-  by_cases hξη : ξ = η
-  · subst hξη
-    simp only [hM, ite_false, ite_true]
-    have hup : Tendsto (fun N => -B + ε N) atTop (𝓝 (-B)) := by
-      simpa using tendsto_const_nhds.add hε
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hup ?_ ?_
-    · filter_upwards [hev] with N ⟨hN, hc⟩
-      rw [hentry N hN, ← div_eq_inv_mul, le_div_iff₀ hc]
-      have := one_sub_stepProb_self_le (W N) (ξ.card_parts_le_card.trans (by simpa using hN))
-      simp only [B, c, ite_true] at *
-      linarith
-    · filter_upwards [hev] with N ⟨hN, hc⟩
-      rw [hentry N hN, ← div_eq_inv_mul, div_le_iff₀ hc]
-      have h1 := sum_stepProb_isMerge_ge (W N) (ξ.card_parts_le_card.trans (by simpa using hN))
-      have h2 := sum_stepProb_isMerge_le (W N) (ξ.card_parts_le_card.trans (by simpa using hN))
-      simp only [ε, B, c, ite_true] at *
-      rw [add_mul, div_mul_cancel₀ _ hc.ne']
-      linarith
-  · simp only [hM, hξη, ite_false]
-    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hε ?_ ?_
-    · filter_upwards [hev] with N ⟨hN, hc⟩
-      rw [hentry N hN, ite_eq_right hξη, sub_zero]
-      exact mul_nonneg (inv_nonneg.2 hc.le) (stepProb_nonneg _ _ _)
-    · filter_upwards [hev] with N ⟨hN, hc⟩
-      rw [hentry N hN, ite_eq_right hξη, sub_zero, ← div_eq_inv_mul]
-      simp only [ε]
-      exact div_le_div_of_nonneg_right
-        (stepProb_le_of_not_isMerge (W N) _ hM (Ne.symm hξη)) hc.le
+  let B : ℝ := #(lineagePairs #ξ.parts)
+  have hε := hW.tendsto_multiple.const_mul (B * (B - 1))
+  rw [mul_zero] at hε
+  refine tendsto_iff_dist_tendsto_zero.2
+    (squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) ?_ hε)
+  filter_upwards [eventually_ge_atTop #ξ.parts, hW.pairCoalescence_pos] with N h hc
+  rw [Real.dist_eq, Matrix.smul_apply, smul_eq_mul, Matrix.sub_apply, Matrix.one_apply,
+    ← div_eq_inv_mul, div_sub' hc.ne', abs_div, abs_of_pos hc, ← mul_div_assoc]
+  simp only [ancestralMatrix, Matrix.of_apply, dite_eq_left h]
+  exact div_le_div_of_nonneg_right (stepProb_error_le (W N) h hc.le η) hc.le
 
 /-- For `x ≥ 0`, `⌊x / c⌋ c → x` as `c → 0⁺`, where `⌊·⌋` rounds down to a natural number (`0` on
 negative numbers). The sequence `c` need be positive only for large `N`: wherever `c N ≤ 0`,

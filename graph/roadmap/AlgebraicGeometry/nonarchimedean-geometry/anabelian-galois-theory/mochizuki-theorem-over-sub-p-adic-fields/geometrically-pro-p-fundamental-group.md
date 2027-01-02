@@ -20,12 +20,11 @@ where the sequence is exact. Only the geometric part is made pro-$p$: the quotie
 
 - [Homotopy exact sequence for the étale fundamental group](../homotopy-exact-sequence-for-etale-fundamental-group.md)
 - [Pro-$p$ group](../../../../GroupTheory/profinite-and-topological-groups/free-pro-p-groups/is-pro-p.md)
+- [Maximal pro-$p$ quotient of a profinite group](maximal-pro-p-quotient.md)
 
-## Expansion
+## Proof depends on
 
-A good expansion starts by checking the definition against the source at the locator below, in particular that only the geometric part of the group is
-replaced by its maximal pro-$p$ quotient. It then has pages for the maximal pro-$p$ quotient of a profinite group with its universal property, and for
-the quotient of an extension by a characteristic subgroup of its kernel.
+- [Quotient of a profinite extension by a characteristic subgroup of the kernel](quotient-of-a-profinite-extension.md)
 
 ## Sources
 

@@ -15,6 +15,7 @@ The source's claims beyond the statement above. The source measures the size of 
 ## Depends on
 
 - [Conjunctive grammars](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/conjunctive-grammars.md)
+- [Concept names occurring in a TEL◯-TBox](tel-next-tbox-concept-names.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 

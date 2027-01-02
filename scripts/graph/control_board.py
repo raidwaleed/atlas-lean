@@ -11,7 +11,7 @@ gzipped and in base64, which the page decompresses itself, so it needs no networ
 are read up to MAX_READ bytes and decompressed up to MAX_JSON, here and in the page alike. With --no-snapshot the
 page holds no data and reads the files from the branch `work-data-files` on raw.githubusercontent.com, where
 work-data.yml puts them, or from the address under that host's /facebookresearch/atlas-lean/ that `?data=` gives (and
-`?tasks=`): the website publishes that page (website.yml). Files dropped on either page replace its data.
+`?tasks=`). Files dropped on either page replace its data.
 
 The page runs only its own script: its Content-Security-Policy allows that script by its SHA-256, written here, and
 no other script, style sheet, font or image from anywhere, and reads raw.githubusercontent.com alone; it shows every

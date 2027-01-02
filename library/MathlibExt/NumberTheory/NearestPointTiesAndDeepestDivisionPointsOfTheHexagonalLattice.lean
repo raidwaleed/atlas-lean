@@ -361,7 +361,7 @@ private lemma sector (n x y : ℕ) (N : 1 < n) (Y : y ≤ x) (X : 2 * x + y ≤ 
       show (b : ℤ) ^ 2 = ((n : ℤ) - 2 * a) ^ 2 by
         rw [show (b : ℤ) = (n : ℤ) - 2 * a by linarith]]
   have central (H : x ≤ m) : q x y ≤ q m m := by
-    by_cases e : (x, y) = (m, m); · simp_all [Prod.ext_iff]
+    by_cases e : (x, y) = (m, m); · simp_all 
     exact
       (qstrict H (Y.trans H)
           (by by_contra! G; apply e; exact Prod.ext (by omega) (by omega))).le

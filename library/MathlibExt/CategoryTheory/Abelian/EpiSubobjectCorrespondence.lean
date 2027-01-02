@@ -13,6 +13,7 @@ public import Mathlib.CategoryTheory.Subobject.Lattice
 public import Mathlib.CategoryTheory.Subobject.Limits
 public import Mathlib.Algebra.Homology.ShortComplex.Abelian
 public import Mathlib.CategoryTheory.Abelian.Exact
+import Mathlib.CategoryTheory.Category.GaloisConnection
 
 /-!
 # Subobjects along an epimorphism

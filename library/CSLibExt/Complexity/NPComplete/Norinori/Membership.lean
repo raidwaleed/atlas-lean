@@ -9,212 +9,146 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.Norinori.Verifier
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # Norinori belongs to NP
 
-The soundness argument reads the labels in the original input, even for a noncanonical
-encoding. For completeness, the certificate gives each cell its colour bit followed by
-as many zero bits as its distance from the chosen root of its room. Both dimensions are
-bounded by the input length and all ranks are bounded by the area.
+The verifier is a Boolean check on a decoded board and a decoded certificate; the shared
+theorem `mem_NP_of_polyRaw` deals with the encodings, canonical or not. The check asks for a
+nonempty rectangular board and for a certificate that lists the cells in order, each with a
+colour bit and a rank. It tests the colouring, and it asks that of any two distinct cells with
+the same label at least one has a neighbour with that label and a smaller rank. The rooms are
+then connected.
+
+For completeness, take a well-formed board that has a solution. The ranks given by
+`exists_ranks` are bounded by the area, so the certificate built from them is no longer than
+one that a polynomial-time map writes down from the board.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.Norinori.Verifier
 
-open MetaMathlibExt BitstringEncoding ComplexityTheory Computability Code Board Tile
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse renaming Bits → Word
+open MetaMathlibExt BitstringEncoding ComplexityTheory Board Tile
 open BkVPGRecognition (GridAdj)
 open EyeWitless renaming eye → label
+open Cslib.Complexity.PolyTimeKit
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
-variable {x w : Word} {i : NorinoriInstance}
+-- An accepted certificate lists the cells in order, each with a colour bit and a rank.
+private abbrev Certificate := List (Cell × Bool × ℕ)
 
-private theorem access {α : Type} [BitstringEncoding α] {a : Word} {l : List α} {j : ℕ}
-    (ha : bitDecode a = some l) (hj : j < l.length) :
-    bitDecode (frameAt (encodeNat j) a) = some l[j] := by
-  simpa only [decode_encodeNat] using
-    frameAt_decode ha (j := encodeNat j) (by rwa [decode_encodeNat])
+variable {i : NorinoriInstance}
 
-private theorem shape_spec (hx : bitDecode x = some i) :
-    shape x w ↔ 0 < rows i ∧ 0 < cols i ∧ (∀ row ∈ i, row.length = cols i) ∧
-      height w = rows i ∧ width w = cols i := by
-  have test (r : ℕ) (hr : r < i.length) :
-      frameCountEq (encodeNat (width w)) (frameAt (encodeNat r) x) = true ↔
-        i[r].length = width w := by
-    rw [frameCountEq_decode (access hx hr), decode_encodeNat, decide_eq_true_eq]
-  rw [shape, frameCountEq_decode hx, decode_encodeNat, decide_eq_true_eq]
-  constructor
-  · rintro ⟨hh, hw, eq, hrows⟩
-    have hpos : 0 < i.length := eq.symm ▸ hh
-    have row (r : ℕ) (hr : r < i.length) : i[r].length = width w :=
-      (test r hr).mp (hrows r (eq ▸ hr))
-    have he : cols i = width w := by
-      have h := row 0 hpos
-      unfold cols
-      cases i with
-      | nil => contradiction
-      | cons a l => exact h
-    refine ⟨hpos, he.symm ▸ hw, ?_, eq.symm, he.symm⟩
-    intro a ha
-    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ha
-    exact (row j hj).trans he.symm
-  · rintro ⟨hh, hw, hrows, eh, ew⟩
-    refine ⟨eh.symm ▸ hh, ew.symm ▸ hw, eh.symm, fun j hj => ?_⟩
-    have hj' : j < rows i := eh ▸ hj
-    exact (test j hj').mpr ((hrows _ (List.getElem_mem hj')).trans ew.symm)
+private def cells (i : NorinoriInstance) : List Cell :=
+  (List.range (rows i)).flatMap fun r => (List.range (cols i)).map fun c => (r, c)
 
-private theorem read_eq (hx : bitDecode x = some i) (hr : ∀ row ∈ i, row.length = cols i)
-    {p : Cell} (hp : On i p) : readLabel x p = label i p := by
-  have h : p.1 < i.length := hp.1
-  have k : p.2 < i[p.1].length := by rw [hr _ (List.getElem_mem h)]; exact hp.2
-  rw [label, List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ k]
-  exact Option.some.inj (access (access hx h) k)
+private theorem mem_cells {p : Cell} : p ∈ cells i ↔ On i p :=
+  List.pair_mem_product.trans (and_congr List.mem_range List.mem_range)
 
-private theorem checked (hx : bitDecode x = some i) (hs : shape x w)
-    (B : Cell → Prop) (d : Cell → ℕ) (hb : ∀ p, On i p → (black w p ↔ B p))
-    (hd : ∀ p, On i p → rank w p = d p) :
-    (connected x w ∧ partners w ∧ counts x w) ↔ Ranked i d ∧ Solution i B := by
-  obtain ⟨_, _, hr, eh, ew⟩ := (shape_spec hx).mp hs
-  have dom (p : Cell) : within w p ↔ On i p := by rw [within, eh, ew, On]
-  have lab := fun p hp => read_eq hx hr (p := p) hp
-  have low (p : Cell) (hp : On i p) : lower x w p ↔ Lower i d p := by
-    apply exists_congr
-    intro q
-    rw [dom]
-    exact and_congr_right fun hq => by rw [lab q hq, lab p hp, hd q hq, hd p hp]
-  have conn : connected x w ↔ Ranked i d := by
-    simp only [connected, Ranked, dom]
-    exact forall_congr' fun p => imp_congr_right fun hp => forall_congr' fun q =>
-      imp_congr_right fun hq => by rw [low p hp, low q hq, lab p hp, lab q hq]
-  have mate (p : Cell) :
-      (fun q => within w q ∧ GridAdj p q ∧ black w q) =
-        (fun q => On i q ∧ GridAdj p q ∧ B q) := by
-    funext q
-    apply propext
-    rw [dom]
-    exact and_congr_right fun hq => by rw [hb q hq]
-  have room (p : Cell) (hp : On i p) :
-      (fun q => within w q ∧ readLabel x q = readLabel x p ∧ black w q) =
-        (fun q => On i q ∧ label i q = label i p ∧ B q) := by
-    funext q
-    apply propext
-    rw [dom]
-    exact and_congr_right fun hq => by rw [lab q hq, lab p hp, hb q hq]
-  rw [conn]
-  apply and_congr_right
-  intro _
-  simp only [partners, counts, dom]
-  constructor
-  · rintro ⟨m, c⟩
-    constructor
-    · intro p hp bp
-      have mt := m p hp ((hb p hp).mpr bp)
-      simp only [dom] at mate
-      exact (mate p) ▸ mt
-    · intro p hp
-      have ct := c p hp
-      simp only [dom] at room
-      rw [room p hp] at ct
-      exact ct
-  · intro sol
-    simp only [dom] at mate room
-    refine ⟨fun p hp bp => ?_, fun p hp => ?_⟩
-    · rw [mate p]
-      exact sol.mate p hp ((hb p hp).mp bp)
-    · rw [room p hp]
-      exact sol.pair p hp
+private def side (p q : Cell) : Bool :=
+  (decide (p.1 = q.1) && (decide (p.2 + 1 = q.2) || decide (q.2 + 1 = p.2))) ||
+    (decide (p.2 = q.2) && (decide (p.1 + 1 = q.1) || decide (q.1 + 1 = p.1)))
 
-private theorem sound (ha : accepts x w) : norinoriDec x = true := by
-  obtain ⟨hsome, hs, h⟩ := ha
-  obtain ⟨i, hi⟩ := Option.isSome_iff_exists.mp hsome
-  obtain ⟨ha, hb, hr, _⟩ := (shape_spec hi).mp hs
-  obtain ⟨hc, sol⟩ := (checked hi hs (black w) (rank w) (fun _ _ => Iff.rfl) (fun _ _ => rfl)).mp h
-  simpa only [norinoriDec, hi, decide_eq_true_eq] using
-    (show WellFormed i ∧ NorinoriFeasible i from
-      ⟨⟨ha, hb, hr, ranked_connected hc⟩, feasible_iff.mpr ⟨_, sol⟩⟩)
+-- Some neighbour with the label of `x` has a smaller rank.
+private def descends (i : NorinoriInstance) (w : Certificate) (x : Cell × Bool × ℕ) : Bool :=
+  w.any fun y => side x.1 y.1 && (decide (label i y.1 = label i x.1) && decide (y.2.2 < x.2.2))
 
-private def table (n : ℕ) (f : ℕ → Word) := (((List.range n).map f).map delimit).flatten
+-- The board is nonempty and rectangular, and `w` lists its cells in order. Of any two distinct
+-- cells with the same label at least one descends. Every black cell has exactly one black
+-- neighbour, and exactly two cells with each label that occurs are black.
+private def check (i : NorinoriInstance) (w : Certificate) : Bool :=
+  decide (w.map (fun x => x.1) = cells i) &&
+    ((decide (0 < rows i) && (decide (0 < cols i) && i.all fun r => decide (r.length = cols i))) &&
+      w.all fun x => (w.all fun y => !decide (label i x.1 = label i y.1) ||
+          (decide (x.1 = y.1) || (descends i w x || descends i w y))) &&
+        ((!x.2.1 || decide ((w.filter fun y => side x.1 y.1 && y.2.1).length = 1)) &&
+          decide ((w.filter fun y => decide (label i y.1 = label i x.1) && y.2.1).length = 2)))
 
-private theorem get_table {j n : ℕ} (f : ℕ → Word) (hj : j < n) :
-    frameAt (encodeNat j) (table n f) = f j := by
-  rw [frameAt, table, undelimitBlocks_flatten_delimit]
-  simp [List.getD, hj]
+private theorem polyRaw_check : PolyRaw fun z : NorinoriInstance × Certificate =>
+    check z.1 z.2 := by
+  have h {α : Type} [BitstringEncoding α] {i : α → NorinoriInstance} {w : α → Certificate}
+      {x : α → Cell × Bool × ℕ} (hi : PolyRaw i) (hw : PolyRaw w) (hx : PolyRaw x) :
+      PolyRaw fun a => descends (i a) (w a) (x a) := by
+    unfold descends side label
+    fun_prop
+  unfold check side cells label rows cols
+  fun_prop
 
-private theorem table_bound (n : ℕ) (f : ℕ → Word) {k : ℕ} (h : ∀ j, (f j).length ≤ k) :
-    (table n f).length ≤ n * (2 * k + 1) := by
-  induction n with
-  | zero => simp [table]
-  | succ n ih =>
-    unfold table at *
-    rw [List.range_succ, List.map_append, List.map_append, List.flatten_append,
-      List.length_append, Nat.succ_mul]
-    apply Nat.add_le_add ih
-    simp [h]
+private theorem nodup_cells : (cells i).Nodup := List.nodup_range.product List.nodup_range
 
-private def witness (m n : ℕ) (b : Cell → Bool) (d : Cell → ℕ) : Word :=
-  delimit (zeros m) ++ (delimit (zeros n) ++ table m fun r =>
-    table n fun c => b (r, c) :: zeros (d (r, c)))
+private theorem check_iff (f : Cell → Bool × ℕ) :
+    check i ((cells i).map fun p => (p, f p)) = true ↔
+      (0 < rows i ∧ 0 < cols i ∧ ∀ row ∈ i, row.length = cols i) ∧
+        Ranked i (fun p => (f p).2) ∧ Solution i (fun p => (f p).1 = true) := by
+  have adj (p q : Cell) : side p q = true ↔ GridAdj p q := by
+    simp only [side, GridAdj, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+  have card (P : Cell → Bool) : ((cells i).filter P).toFinset.card = ((cells i).filter P).length :=
+    List.toFinset_card_of_nodup (nodup_cells.filter P)
+  have mem (P : Cell → Bool) (p : Cell) :
+      p ∈ ((cells i).filter P).toFinset ↔ On i p ∧ P p = true := by
+    rw [List.mem_toFinset, List.mem_filter, mem_cells]
+  have one (P : Cell → Bool) : ((cells i).filter P).length = 1 ↔ ∃! p, On i p ∧ P p = true := by
+    simp only [← card, Finset.card_eq_one_iff_existsUnique, mem]
+  have two (P : Cell → Bool) :
+      ((cells i).filter P).length = 2 ↔ Two fun p => On i p ∧ P p = true := by
+    rw [← card, Finset.card_eq_two]
+    refine exists₂_congr fun a b => and_congr_right fun _ => ?_
+    simp only [Finset.ext_iff, mem, Finset.mem_insert, Finset.mem_singleton]
+    exact ⟨fun h => ⟨(h a).2 (.inl rfl), (h b).2 (.inr rfl), fun c => (h c).1⟩,
+      fun ⟨ha, hb, h⟩ c => ⟨h c, fun hc => hc.elim (· ▸ ha) (· ▸ hb)⟩⟩
+  have sol (d : Cell → ℕ) (B : Cell → Prop) : Ranked i d ∧ Solution i B ↔
+      ∀ p, On i p → _ ∧ _ ∧ _ :=
+    ⟨fun h p hp => ⟨h.1 p hp, h.2.mate p hp, h.2.pair p hp⟩,
+      fun h => ⟨fun p hp => (h p hp).1, fun p hp => (h p hp).2.1, fun p hp => (h p hp).2.2⟩⟩
+  simp only [check, descends, List.map_map, List.all_map, List.any_map, List.filter_map,
+    List.length_map, Function.comp_def, List.map_id', List.all_eq_true, List.any_eq_true,
+    Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, Bool.not_eq_true', ← Bool.not_eq_true,
+    ← imp_iff_not_or, true_and, and_assoc, mem_cells, adj, one, two, sol, Lower]
 
-private noncomputable def bound : Polynomial ℕ :=
-  let X := Polynomial.X (R := ℕ)
-  (2 * X + 1) + ((2 * X + 1) + X * (2 * (X * (2 * (X * X + 1) + 1)) + 1))
+private theorem sound {w : Certificate} (h : check i w = true) :
+    WellFormed i ∧ NorinoriFeasible i := by
+  have hw : w.map (fun x => x.1) = cells i := of_decide_eq_true (Bool.and_eq_true_iff.mp h).1
+  let f (p : Cell) : Bool × ℕ := (w.getD ((cells i).idxOf p) default).2
+  have e : w = (cells i).map fun p => (p, f p) := by
+    refine List.ext_getElem (by rw [List.length_map, ← hw, List.length_map]) fun k hk _ => ?_
+    simp only [List.getElem_map, f, nodup_cells.idxOf_getElem, List.getD_eq_getElem _ _ hk]
+    simp only [← hw, List.getElem_map]
+  obtain ⟨⟨ha, hb, hr⟩, hc, sol⟩ := (check_iff f).mp (e ▸ h)
+  exact ⟨⟨ha, hb, hr, ranked_connected hc⟩, feasible_iff.mpr ⟨_, sol⟩⟩
 
-private theorem witness_bound (hx : bitDecode x = some i) (b : Cell → Bool) (d : Cell → ℕ)
-    (hd : ∀ p, d p ≤ rows i * cols i) :
-    (witness (rows i) (cols i) b d).length ≤ bound.eval x.length := by
-  have hm : rows i ≤ x.length := decoded_list_length_le hx
-  have hn : cols i ≤ x.length := by
-    have hs := sum_le_of_decode (List.length (α := ℕ)) (fun _ _ h => decoded_list_length_le h) hx
-    unfold cols
-    cases i <;> simp at hs ⊢
-    omega
-  have hd' (p : Cell) : d p ≤ x.length * x.length := (hd p).trans (Nat.mul_le_mul hm hn)
-  simp only [witness, List.length_append, length_delimit, zeros, List.length_replicate,
-    bound, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_one,
-    Polynomial.eval_ofNat]
-  refine Nat.add_le_add (by omega) (Nat.add_le_add (by omega) ?_)
-  apply le_trans _ (Nat.mul_le_mul_right _ hm)
-  apply table_bound
-  intro r
-  apply le_trans _ (Nat.mul_le_mul_right _ hn)
-  apply table_bound
-  intro c
-  simpa using hd' (r, c)
-
-private theorem complete (hx : bitDecode x = some i) (hw : WellFormed i) (hf : NorinoriFeasible i) :
-    ∃ w : Word, w.length ≤ bound.eval x.length ∧ accepts x w := by
-  classical
+private theorem complete : ∃ q : Polynomial ℕ, ∀ i, WellFormed i ∧ NorinoriFeasible i →
+    ∃ w, check i w = true ∧ (bitEncode w).length ≤ q.eval (bitEncode i).length := by
+  -- The certificate built below is no longer than the one whose ranks are all the area of `i`.
+  have hg : PolyRaw fun i => (cells i).map fun p => (p, true, rows i * cols i) := by
+    unfold cells rows cols
+    fun_prop
+  obtain ⟨q, hq⟩ := hg.length_bound
+  refine ⟨q, fun i ⟨hw, hf⟩ => ?_⟩
   obtain ⟨B, sol⟩ := feasible_iff.mp hf
   obtain ⟨d, hr, hd⟩ := exists_ranks hw
-  let b (p : Cell) := decide (B p)
-  let w := witness (rows i) (cols i) b d
-  have hs : shape x w := by
-    refine (shape_spec hx).mpr ⟨hw.1, hw.2.1, hw.2.2.1, ?_, ?_⟩ <;>
-      simp [w, witness, height, width, zeros]
-  have atP (p : Cell) (hp : On i p) : mark w p = b p :: zeros (d p) := by
-    simp only [mark, w, witness, afterFrame_delimit, get, get_table _ hp.1, get_table _ hp.2]
-  refine ⟨w, witness_bound hx b d hd, by simp [hx], hs, ?_⟩
-  apply (checked hx hs B d ?_ ?_).mpr ⟨hr, sol⟩
-  · intro p hp
-    simp [black, atP p hp, b]
-  · intro p hp
-    simp [rank, atP p hp, zeros]
+  have := Classical.decPred B
+  refine ⟨_, (check_iff fun p => (decide (B p), d p)).mpr ⟨⟨hw.1, hw.2.1, hw.2.2.1⟩, hr,
+    by simpa only [decide_eq_true_eq] using sol⟩, le_trans ?_ (hq i)⟩
+  induction cells i with
+  | nil => exact le_rfl
+  | cons p l ih =>
+    simp only [List.map_cons, length_bitEncode_cons, length_bitEncode_prod, length_bitEncode_bool]
+    exact Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 (Nat.add_le_add_left
+      (Nat.add_le_add_left (PolyRaw.length_encode_nat_mono (hd p)) _) _)) 1) ih
 
 public theorem membership : norinoriDec ∈ NP := by
-  classical
-  obtain ⟨f, hf, spec⟩ := polyVerify
-  refine ⟨bound, f, hf, fun x => ?_⟩
-  constructor
-  · intro h
-    unfold norinoriDec at h
-    split at h
-    · rename_i i hi
-      obtain ⟨hw, hs⟩ := of_decide_eq_true h
-      obtain ⟨w, hb, ha⟩ := complete hi hw hs
-      exact ⟨w, hb, (spec x w).mpr ha⟩
-    · contradiction
-  · rintro ⟨w, _, h⟩
-    exact sound ((spec x w).mp h)
+  obtain ⟨q, hq⟩ := complete
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ NorinoriFeasible i)
+    (polyCanonical_list (polyCanonical_list polyCanonical_nat))
+    (polyDecodable_list (polyDecodable_list polyDecodable_nat))
+    (polyCanonical_list (polyCanonical_prod (polyCanonical_prod polyCanonical_nat
+      polyCanonical_nat) (polyCanonical_prod polyCanonical_bool polyCanonical_nat)))
+    (polyDecodable_list (polyDecodable_prod (polyDecodable_prod polyDecodable_nat
+      polyDecodable_nat) (polyDecodable_prod polyDecodable_bool polyDecodable_nat)))
+    (fun x => ?_) polyRaw_check (fun _ _ => sound) q hq
+  cases hx : bitDecode (α := NorinoriInstance) x <;> simp [norinoriDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.Norinori.Verifier

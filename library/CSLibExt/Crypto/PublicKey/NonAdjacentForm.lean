@@ -218,67 +218,34 @@ theorem isNAF_naf (a : ℤ) : IsNAF a (naf a) ∧ ∀ h : naf a ≠ [], (naf a).
 
 /-! ### Uniqueness, used to identify the two constructions -/
 
-/- A digit list with digits in `{-1, 0, 1}`, value `0` and a nonzero last digit is empty. -/
-private theorem eq_nil_of_value_eq_zero {ds : List ℤ} (hmem : ∀ d ∈ ds, d ∈ ({-1, 0, 1} : Finset ℤ))
-    (hv : value ds = 0) (hlast : ∀ h : ds ≠ [], ds.getLast h ≠ 0) : ds = [] := by
-  induction ds with
-  | nil => rfl
-  | cons d ds ih =>
-    exfalso
-    rw [value_cons] at hv
-    have hd := hmem d (List.mem_cons_self ..)
-    simp only [mem_insert, mem_singleton] at hd
-    have hd0 : d = 0 := by omega
-    have hds : ds = [] := ih (fun x hx => hmem x (List.mem_cons_of_mem _ hx)) (by omega)
-      fun h => by simpa [List.getLast_cons h] using hlast (List.cons_ne_nil _ _)
-    subst hd0 hds
-    exact hlast (List.cons_ne_nil _ _) rfl
-
-/- The value of a digit list whose first digit, if any, is `0` is even. -/
-private theorem value_emod_two_eq_zero {ds : List ℤ} (h : ∀ e ∈ ds.head?, e = 0) :
-    value ds % 2 = 0 := by
-  cases ds with
-  | nil => simp
-  | cons e es =>
-    rw [h e rfl, value_cons]
-    omega
-
 -- Two non-adjacent forms of the same integer, each empty or with a nonzero last digit, are equal
 -- (Galbraith, Lemma 11.1.8).
 theorem eq_of_isNAF {a : ℤ} {ds es : List ℤ} (hd : IsNAF a ds) (he : IsNAF a es)
     (hdl : ∀ h : ds ≠ [], ds.getLast h ≠ 0) (hel : ∀ h : es ≠ [], es.getLast h ≠ 0) :
     ds = es := by
-  induction ds generalizing a es with
-  | nil =>
-    have ha : a = 0 := by simpa [IsNAF] using hd.1.symm
-    exact (eq_nil_of_value_eq_zero he.2.1 (he.1.trans ha) hel).symm
-  | cons d ds ih =>
-    cases es with
-    | nil =>
-      have ha : a = 0 := by simpa [IsNAF] using he.1.symm
-      exact eq_nil_of_value_eq_zero hd.2.1 (hd.1.trans ha) hdl
-    | cons e es =>
-      obtain ⟨hdv, hdm, hdh, hds⟩ := isNAF_cons_iff.mp hd
-      obtain ⟨hev, hem, heh, hes⟩ := isNAF_cons_iff.mp he
-      simp only [mem_insert, mem_singleton] at hdm hem
-      have hd2 : d = 0 ∨ value ds % 2 = 0 := by
-        by_cases hd0 : d = 0
-        · exact Or.inl hd0
-        · refine Or.inr (value_emod_two_eq_zero fun x hx => ?_)
-          have := hdh x hx
-          simpa [hd0] using this
-      have he2 : e = 0 ∨ value es % 2 = 0 := by
-        by_cases he0 : e = 0
-        · exact Or.inl he0
-        · refine Or.inr (value_emod_two_eq_zero fun x hx => ?_)
-          have := heh x hx
-          simpa [he0] using this
-      have hde : d = e := by omega
-      subst hde
-      have hvv : value ds = value es := by omega
-      rw [ih hds (hvv ▸ hes)
-        (fun h => by simpa [List.getLast_cons h] using hdl (List.cons_ne_nil _ _))
-        (fun h => by simpa [List.getLast_cons h] using hel (List.cons_ne_nil _ _))]
+  have canonical (l : List ℤ) : ∀ {b : ℤ}, IsNAF b l → (∀ h : l ≠ [], l.getLast h ≠ 0) →
+      l = naf b := by
+    induction l with
+    | nil => exact fun h _ => by simp [← h.1]
+    | cons d l ih =>
+      intro b h hl
+      obtain ⟨hv, hm, hh, ht⟩ := isNAF_cons_iff.mp h
+      have hl' := ih ht fun h => by simpa [List.getLast_cons h] using hl (List.cons_ne_nil _ _)
+      simp only [mem_insert, mem_singleton] at hm
+      have h2 : d = 0 ∨ value l % 2 = 0 := by
+        cases l with
+        | nil => simp
+        | cons e l => exact (mul_eq_zero.mp (hh e rfl)).imp_right fun he => by simp [he]
+      have hb : b ≠ 0 := by
+        rintro rfl
+        rw [show value l = 0 by omega, naf_zero] at hl'
+        subst hl'
+        exact hl (List.cons_ne_nil _ _) (by simpa using hv)
+      have hdb : nafDigit b = d := by
+        unfold nafDigit
+        split_ifs <;> omega
+      rw [naf_of_ne_zero hb, hdb, show (b - d) / 2 = value l by omega, ← hl']
+  exact (canonical ds hd hdl).trans (canonical es he hel).symm
 
 /-! ### The signed expansion `((3a) - (a)) / 2` -/
 

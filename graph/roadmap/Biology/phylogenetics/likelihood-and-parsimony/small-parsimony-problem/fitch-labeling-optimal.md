@@ -8,19 +8,6 @@ Let $S$ be a finite set of states, $\sigma$ observed states, $\mathrm{ch}$ a cho
 
 This includes the single-leaf tree $t = l$: there $F(t) = \{\sigma(l)\}$, so $s = \sigma(l)$, $z$ is empty and $C(t, s, z) = m = 0$.
 
-## Depends on
-
-- [Fitch's top-down labeling](fitch-labeling.md)
-- [Fitch's algorithm](fitch.md)
-- [Tree with unit costs on every edge](is-unit-cost.md)
-- [Labeling agrees with the observed leaf states](agrees.md)
-- [Total substitution cost of a labeling](edge-cost.md)
-
-## Proof depends on
-
-- [Fitch's algorithm computes the small-parsimony score](fitch-score-eq.md)
-- [Sankoff's cost is a lower bound](sankoff-le-edge-cost.md)
-
 ## Sources
 
 - *Algorithms for Phylogenetic Reconstructions*, lecture notes, Bielefeld University, summer 2019 version (prefaces by M. Vingron, J. Stoye, H. Luz and R. Wittler), <https://gi.cebitec.uni-bielefeld.de/_media/teaching/2019summer/phylogeny/phylogeny_ss19.pdf>, §5.2, p. 29 (after both phases a most parsimonious labeling is returned, whatever states the arbitrary choices pick; the number of unions in the bottom-up phase is the minimum total cost).

@@ -21,11 +21,11 @@ in its standard state and any liquid junction potential is taken to be zero (DeV
 
 ## Context
 
-Undergraduate electrochemistry. Every battery model, organic or inorganic, starts from this bookkeeping: the electron number fixes the charge stored per unit advancement, the basis of the theoretical specific capacity.
+Undergraduate electrochemistry. The electron number fixes the amount of charge passed per unit advancement, the basis of the theoretical specific capacity.
 
 ## Depends on
 
-- [Molar reaction Gibbs energy and its standard value](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
+- [Molar reaction Gibbs energy](../reaction-gibbs-energy-and-equilibrium-constants/molar-reaction-gibbs-energy.md)
 - [Chemical potential in terms of relative activity](../reaction-gibbs-energy-and-equilibrium-constants/chemical-potential-in-terms-of-relative-activity.md)
 
 ## Proof depends on

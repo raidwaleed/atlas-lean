@@ -2,6 +2,9 @@
 
 The eigenvalues of a Hermitian matrix are real; the largest and smallest, $\lambda_{\max}$ and $\lambda_{\min}$, control its spectral norm and its semidefinite order. Standard matrix functions $f(A)$ act on the eigenvalues, so $\operatorname{tr} f(A) = \sum_i f(\lambda_i)$. For the exponential this gives $e^{\theta\lambda_{\max}(A)} \le \operatorname{tr} e^{\theta A}$, the deterministic input to the matrix Laplace transform method of matrix concentration.
 
+Mathematics Subject Classification (MSC2020): 15B57.
+
+- [Inertia and spectral symmetries of Hermitian and Hamiltonian matrices: core results](inertia-and-spectral-symmetries-core-results.md)
 - [Largest and smallest eigenvalues of a Hermitian matrix](largest-and-smallest-eigenvalues/README.md)
 - [Trace exponential of a Hermitian matrix](trace-exponential/README.md)
 - [Hermitian dilation](hermitian-dilation/README.md)

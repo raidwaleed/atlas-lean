@@ -108,8 +108,8 @@ private lemma evalOrder {L : PeriodPair} (v : ℂ) {z : ℂ} (hz : z ∉ L.latti
         · have tn : pt L t ≠ 0 := fun eq =>
             ht ((Submodule.Quotient.mk_eq_zero L.lattice).mp eq); by_cases qt : q = pt L t
           · rw [finiteO (nz t)]; congr 1
-            simp only [D, Finsupp.add_apply, Finsupp.single_apply, ite_eq_left qt,
-              ite_eq_right (Ne.symm tn), add_zero]
+            simp only [D, add_apply, Finsupp.single_apply, ite_eq_left qt.symm,
+              ite_eq_right tn, add_zero]
             exact
               per hf
                 (by

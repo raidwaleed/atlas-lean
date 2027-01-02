@@ -48,6 +48,8 @@ public theorem_wanted satisfiesAxioms_tfae [MeasurableSpace.CountablyGenerated �
 /-- **Uniqueness of the baseline prior and the utility.** Let the measurable space `Ω` be countably
 generated. If `(u, p, n, ζ, A)` is a sharp VEU representation of `R` and `(u', p', n', ζ', A')` is
 any VEU representation of `R`, then `p' = p` and `u' = α u + β` for some `α > 0` and `β`.
+The same conclusion holds without countable generation. We do not attribute this to the
+source, and the statement keeps the assumption.
 
 Source: [M. Siniscalchi, *Vector Expected Utility and Attitudes Toward Variation* (Theorem 1,
 uniqueness clause)][siniscalchi2009veu]. The source also gives a linear surjection `T` between the

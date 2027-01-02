@@ -74,6 +74,7 @@ private theorem Ucoeff (i : Fin 241) : U.coeff i = theta true i := by
   · rw [coeff_monomial, Finsupp.single_eq_same]
   · intro j _ ne;
     simp only [coeff_monomial, Finsupp.single_apply, ite_eq_right (Fin.val_ne_of_ne ne)]
+    omega
   · simp
 
 private theorem thetaStart : agrees (tab (theta true)) U := by

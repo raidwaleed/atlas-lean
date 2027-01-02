@@ -1,8 +1,12 @@
 # Convergence of Fourier series
 
+Mathematics Subject Classification (MSC2020): 42A20.
+
+- [Convergence of Fourier series: core results](convergence-of-fourier-series-core-results.md)
 - [Half-range Fourier sine and cosine series](half-range-series/README.md)
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
+- [Dini's test for convergence of a Fourier series at a point](dini-test-for-convergence-at-a-point.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
 - [Fourier coefficients from an integrable right derivative](fourier-coefficients-from-an-integrable-right-derivative.md)
 - [One-sided frequency sums at a jump](one-sided-frequency-sums-at-a-jump.md)
@@ -10,6 +14,7 @@
 - [Complex exponential of an integer multiple](exponential-of-an-integer-multiple.md)
 - [Half-angle form of the geometric quotient](half-angle-form-of-the-geometric-quotient.md)
 - [Values of the Dirichlet kernel on the whole circle](dirichlet-kernel-on-the-whole-circle.md)
+- [Logarithmic growth of the $L^1$ norm of the Dirichlet kernel](logarithmic-growth-of-the-dirichlet-kernel-norm.md)
 - [Cesàro means of Fourier series](fourier-cesaro-mean.md)
 - [Fourier characters of the circle of length 2π at real points](fourier-coe-two-pi.md)
 - [A periodic function agrees with its lift to the circle at every real point](lift-periodic-continuous-map-coe-two-pi.md)

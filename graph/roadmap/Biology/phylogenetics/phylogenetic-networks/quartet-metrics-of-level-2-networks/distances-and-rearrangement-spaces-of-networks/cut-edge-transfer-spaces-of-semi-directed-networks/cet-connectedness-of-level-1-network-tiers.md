@@ -10,6 +10,10 @@ A space is *connected* under CET if any two of its members are joined by a CET s
 2. The same statements hold for semi-directed level-1 networks on $X$ with exactly $k$ reticulations.
 3. Connectedness genuinely needs almost level-1 intermediates when $k=|X|-1$: for $|X|=2$, $k=1$, the two semi-directed level-1 networks that differ by swapping the leaves are not joined by any CET sequence within level-1 networks.
 
+## Proof sketch
+
+Every rooted level-1 network with $k$ reticulations is transformed, using at most $2|X|+2k$ CETs, into a network of *standard shape* (one that differs from a fixed canonical level-1 network with $k$ reticulations, the *standard form*, only by a permutation of leaf labels), and then by at most $3|X|$ further CETs into the standard form itself; reversibility of CET joins any two networks through the standard form. When $k=|X|-1$ there is no spare leaf to move cycles past one another, so one $2$-cycle is temporarily allowed. A CET between two (almost) level-1 rooted partners induces at most one CET between the corresponding semi-directed networks (a case analysis on whether the moved or the receiving edge touches the root's child), so rooted CET sequences project to semi-directed ones of no greater length. This gives the stated connectivity or weak connectivity of the search space used by level-1 network inference tools that operate on semi-directed networks with a fixed number of reticulations.
+
 ## Depends on
 
 - [Cut edge transfer on rooted and semi-directed networks](cut-edge-transfer.md)

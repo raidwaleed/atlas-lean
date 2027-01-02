@@ -562,7 +562,7 @@ private theorem recover {n : ℕ} {A : Index n → Index n → Bool}
   have active : Used H (.spine (0, 0, 0) 0) := by
     rcases hne with ⟨e, he⟩
     induction e using Sym2.inductionOn with
-    | hf u v =>
+    | mk u v =>
       have he' : H.Adj u v := he
       have hu : Used H u := ⟨v, he'⟩
       cases u with

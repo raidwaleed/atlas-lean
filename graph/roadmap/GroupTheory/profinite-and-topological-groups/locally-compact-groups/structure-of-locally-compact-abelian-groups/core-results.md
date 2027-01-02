@@ -20,10 +20,9 @@ A good expansion replaces this node by pages that each state one result and cite
 2. Principal structure theorem: the product of a Euclidean space and a group with a compact open subgroup
 3. Compactly generated locally compact abelian groups are products of a Euclidean space, a free abelian group and a compact group
 4. A compact abelian group is metrizable exactly when its dual is countable
-5. Covering dimension of a compact abelian group as the rank of its dual
-6. Divisible torsion-free locally compact abelian groups and their structure
+5. Divisible torsion-free locally compact abelian groups and their structure
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - A compact abelian group is connected exactly when its dual is torsion-free, and has finite covering dimension $n$ exactly when the dual has torsion-free rank $n$ (20K45)
 

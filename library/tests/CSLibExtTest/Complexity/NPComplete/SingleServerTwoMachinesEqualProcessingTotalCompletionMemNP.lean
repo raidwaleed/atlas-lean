@@ -15,39 +15,36 @@ import all CSLibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessing
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessingTotalCompletion
 
-open MetaMathlibExt.BitstringEncoding
-open EqualCardinalityPartition (frames)
-
 example : singleServerTwoMachinesEqualProcessingTotalCompletionDec ∈ Cslib.Complexity.NP :=
   singleServerTwoMachinesEqualProcessingTotalCompletion_mem_NP
 
-example : verify (bitEncode (1, ([] : List ℕ), 0), []) = true := by decide
-example : verify (bitEncode (0, ([] : List ℕ), 0), []) = false := by decide
-example : verify ([], []) = false := by decide
-example : verify (bitEncode (1, [0], 1), [true]) = false := by decide
+example : verify ((1, [], 0), []) = true := by decide
+example : verify ((0, [], 0), []) = false := by decide
+example : verify ((2, [0], 2), [(false, 0)]) = true := by decide
 
--- The noncanonical payload [false] represents 2, both as processing time and as bound.
-example : verify (delimit [false] ++ (delimit (bitEncode [0]) ++ [false]),
-    frames [row 0 0 2 0 2 0]) = true := by decide
+-- Zipping must not silently drop a job or an extra certificate entry.
+example : verify ((1, [0], 1), []) = false := by decide
+example : verify ((1, [0], 1), [(false, 0), (true, 0)]) = false := by decide
 
--- An otherwise valid table exceeds the budget by one.
-example : verify (bitEncode (1, [2, 0], 4),
-    frames [row 0 2 3 0 3 0, row 1 1 2 3 5 1]) = false := by decide
+-- An otherwise valid schedule exceeds the budget by one.
+example : verify ((1, [2, 0], 4), [(false, 0), (true, 1)]) = false := by decide
 
 -- Zero setup on the second machine inside the first setup consumes no server time.
-example : verify (bitEncode (1, [2, 0], 5),
-    frames [row 0 2 3 0 3 0, row 1 1 2 3 5 1]) = true := by decide
+example : verify ((1, [2, 0], 5), [(false, 0), (true, 1)]) = true := by decide
 
 -- The same intervals cannot share a machine, even with zero setup on the second job.
-example : verify (bitEncode (1, [2, 0], 5),
-    frames [row 0 2 3 0 3 0, row 1 1 2 3 5 0]) = false := by decide
+example : verify ((1, [2, 0], 5), [(false, 0), (false, 1)]) = false := by decide
 
 -- Overlapping nonempty setups cannot share the server.
-example : verify (bitEncode (1, [2, 1], 6),
-    frames [row 0 2 3 0 3 0, row 1 2 3 3 6 1]) = false := by decide
+example : verify ((1, [2, 1], 6), [(false, 0), (true, 1)]) = false := by decide
 
--- A forged running total cannot make the schedule meet the bound.
-example : verify (bitEncode (1, [2, 0], 4),
-    frames [row 0 2 3 0 3 0, row 1 1 2 2 4 1]) = false := by decide
+-- Only the machine and start are supplied: a forged running total cannot lower 3 + 2 to 4.
+example :
+    let rows : List (ℕ × ℕ × ℕ × ℕ × ℕ × Bool) := [(0, 2, 3, 0, 3, false), (1, 1, 2, 2, 4, true)]
+    verify ((1, [2, 0], 4), rows.map fun (t, _, _, _, _, m) => (m, t)) = false := by decide
+
+-- Identical entries still describe distinct jobs. Touching intervals are allowed.
+example : verify ((1, [0, 0], 2), [(true, 0), (true, 0)]) = false := by decide
+example : verify ((1, [0, 0], 3), [(true, 1), (true, 0)]) = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.SingleServerTwoMachinesEqualProcessingTotalCompletion

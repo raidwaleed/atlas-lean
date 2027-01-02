@@ -9,7 +9,7 @@
 - [Smooth mechanism](smooth-mechanism.md)
 - [Critical-bid mechanisms are truthful and coincide with Myerson payments](critical-bid-mechanisms-are-truthful-and-coincide-with-myerson-payments.md)
 - [Smooth auctions have bounded price of anarchy; first-price auctions achieve 1 − 1/e](smooth-auctions-have-bounded-price-of-anarchy-first-price-auctions-achieve-1-1-e.md)
-- [Welfare-maximizing knapsack auctions are truthful](welfare-maximizing-knapsack-auctions-are-truthful.md)
+- [Welfare-maximizing knapsack auctions with critical-bid payments are truthful](welfare-maximizing-knapsack-auctions-are-truthful.md)
 - [The uniform (k+1)-st price auction for k identical units](the-uniform-k-1-st-price-auction-for-k-identical-units.md)
 - [Sequential posted-price mechanisms are truthful and approximate prophets](sequential-posted-price-mechanisms-are-truthful-and-approximate-prophets.md)
 - [Density priority](precedes.md)

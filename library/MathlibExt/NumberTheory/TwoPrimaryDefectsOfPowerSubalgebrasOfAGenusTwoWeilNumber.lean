@@ -1108,6 +1108,7 @@ private lemma clamped (e : ℕ) (b : Bool) : invariants (min 9 e) b = invariants
     simp [invariants, min_eq_left z, show e ≠ 0 by omega, show 10 ≤ e + 1 by omega,
       show 10 ≤ 2 * e + 3 by omega, show 10 ≤ 3 * e + 4 by omega]
 
+set_option maxRecDepth 4000 in
 private lemma form (n : ℕ) (hn : 0 < n) :
     ds (kind n) = invariants (n.factorization 2) (decide (5 ∣ n)) := by
   let t := n % 2560; let e : ℕ := (Nat.gcd n 2560).factorization 2

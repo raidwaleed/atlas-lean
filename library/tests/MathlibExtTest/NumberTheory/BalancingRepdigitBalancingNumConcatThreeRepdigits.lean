@@ -50,4 +50,11 @@ example : ¬ IsConcatThreeRepdigits 6930 := by
   have := balancingNum_concatThreeRepdigits 6 (by rw [h6]; exact h)
   omega
 
+example : lucasBalancingNum 6 = 3363 :=
+  lucasBalancingNum_concatThreeRepdigits 6 ⟨3, 6, 3, 2, 1, 1, by decide⟩
+
+example : ¬ IsConcatThreeRepdigits (lucasBalancingNum 5).toNat := by
+  intro h
+  exact absurd (lucasBalancingNum_concatThreeRepdigits 5 h) (by decide)
+
 end MathlibExtTest.NumberTheory.BalancingRepdigitBalancingNumConcatThreeRepdigits

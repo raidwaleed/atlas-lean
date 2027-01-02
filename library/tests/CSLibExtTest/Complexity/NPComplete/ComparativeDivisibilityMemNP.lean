@@ -21,45 +21,30 @@ example : comparativeDivisibilityDec ∈ Cslib.Complexity.NP := comparativeDivis
 -- The instances `([2, 4], [3])` and `([3], [6])` are those of the definition tests in
 -- `CSLibExtTest/Complexity/NPComplete/ComparativeDivisibilityDefs.lean`.
 
--- The divisor `2` divides both entries `2` and `4` of the first sequence and leaves the
--- remainder `1` on the entry `3` of the second.
-example : verify (bitEncode (([2, 4], [3]) : ComparativeDivisibilityInstance),
-    bitEncode (((2, 0), ([((1, 0), true), ((2, 0), true)], [((1, 1), false)])) : Cert)) =
-      true :=
-  (verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)).mpr (by decide)
+example : Check ([2, 4], [3]) 2 := by decide
+example : ¬ Check ([2, 4], [3]) 3 := by decide
 
--- A set flag needs the remainder `0`.
-example : verify (bitEncode (([2, 4], [3]) : ComparativeDivisibilityInstance),
-    bitEncode (((2, 1), ([((1, 0), true), ((2, 0), true)], [((1, 1), true)])) : Cert)) =
-      false := by
-  rw [Bool.eq_false_iff, Ne, verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- Counting `3` as a multiple of `2` would turn this strict inequality into a tie.
+example : Check ([2], [3]) 2 := by decide
 
--- The remainder must be smaller than the divisor.
-example : verify (bitEncode (([5], []) : ComparativeDivisibilityInstance),
-    bitEncode (((2, 0), ([((1, 3), false)], [])) : Cert)) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+-- A nonzero remainder does not count as a multiple.
+example : ¬ Check ([5], []) 2 := by decide
 
 -- The divisor `3` divides the entry `3` and the entry `6`: one entry on each side is not more.
-example : verify (bitEncode (([3], [6]) : ComparativeDivisibilityInstance),
-    bitEncode (((3, 1), ([((1, 0), true)], [((2, 0), true)])) : Cert)) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Check ([3], [6]) 3 := by decide
+
+-- Repeated entries count separately.
+example : Check ([3, 3], [6]) 3 := by decide
 
 -- An entry `0` makes the instance malformed, although every positive divisor divides it.
-example : verify (bitEncode (([0], []) : ComparativeDivisibilityInstance),
-    bitEncode (((1, 0), ([((0, 0), true)], [])) : Cert)) = false := by
-  rw [Bool.eq_false_iff, Ne, verify_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  decide
+example : ¬ Check ([0], []) 1 := by decide
+example : ¬ Check ([2, 4], [0]) 2 := by decide
 
 -- The divisor is read from the noncanonical payload `[false]`, which stands for `2`.
-example : verify (bitEncode (([6], [9]) : ComparativeDivisibilityInstance),
-    delimit (delimit [false]) ++
-      bitEncode (([((3, 0), true)], [((4, 1), false)]) : List Entry × List Entry)) = true := by
-  have h : bitDecode (α := Cert) (delimit (delimit [false]) ++
-      bitEncode (([((3, 0), true)], [((4, 1), false)]) : List Entry × List Entry)) =
-        some ((2, 0), ([((3, 0), true)], [((4, 1), false)])) := by decide +kernel
-  exact (verify_decode (bitDecode_bitEncode _) h).mpr (by decide)
+example : (bitDecode (α := ℕ) [false]).elim false (fun c => decide (Check ([6], [9]) c)) =
+    true := by
+  have h : bitDecode (α := ℕ) [false] = some 2 := by decide +kernel
+  rw [h]
+  decide
 
 end MetaMathlibExt.Complexity.NPComplete.ComparativeDivisibility

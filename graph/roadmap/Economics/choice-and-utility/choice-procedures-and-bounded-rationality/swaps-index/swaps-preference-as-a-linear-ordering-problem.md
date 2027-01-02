@@ -1,6 +1,6 @@
 # Computing a swaps preference is a linear ordering problem
 
-Let $X$ be a finite set with at least two elements, with collections of observations $F$ and preferences $\mathcal P$ as on the page [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md), and the swaps preferences as on the page [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md). A *linear ordering problem* on $X$ with costs $c_{xy} \ge 0$, one for each ordered pair of distinct $x, y \in X$, asks for the $P \in \mathcal P$ minimizing $\sum_{x \mathrel P y} c_{xy}$.
+Let $X$ be a finite set with at least two elements, with collections of observations $F$ and preferences $\mathcal P$ as on the page [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md), and the swaps preferences as on the page [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md). A *linear ordering problem* on $X$ with costs $c_{xy} \ge 0$, one for each ordered pair of distinct $x, y \in X$, asks for the $P \in \mathcal P$ minimizing $\sum_{x \mathrel P y} c_{xy}$.
 
 **Proposition.**
 
@@ -15,7 +15,7 @@ Let $X$ be a finite set with at least two elements, with collections of observat
 ## Depends on
 
 - [Inconsistency indices and their axioms](inconsistency-indices-and-their-axioms.md)
-- [The swaps index recovers a monotone preference](swaps-index-recovers-monotone-preference.md)
+- [Swaps preferences of monotone choice data](swaps-index-recovers-monotone-preference.md)
 
 ## Proof depends on
 

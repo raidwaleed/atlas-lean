@@ -19,7 +19,7 @@ $$
    whether they have a common zero. The number of variables is part of the input and is not bounded.
 
    Here the input is coded with the pair and list codes and the integer coefficient codes of
-   [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md). An expression has a
+   [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md). An expression has a
    tagged code: $\langle0,i\rangle$ for the variable $z_{i+1}$, $\langle1,c\rangle$ for the integer
    with coefficient code $c$, $\langle2,\langle e,f\rangle\rangle$ for a sum, $\langle3,\langle e,f\rangle\rangle$
    for a product and $\langle4,e\rangle$ for $\exp$, where $e,f$ are the codes of the parts and
@@ -40,7 +40,7 @@ The number of variables grows with $n$ here. Nothing is claimed for expressions 
 - [The rational numbers are the ratios of zeros of $e^z - 1$](rationals-as-ratios-of-zeros-of-the-exponential-minus-one.md) and [the integers among the rationals through $e^z = 2$](integers-among-the-rationals-through-the-exponential.md), to see that each $u_j/w$ is an integer
 - [Equality of complex exponential values](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/equality-of-complex-exponential-values.md) and [exponential of the principal logarithm](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/exponential-of-the-principal-logarithm.md), for a common zero from a solution
 - [Natural powers of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/natural-powers-of-the-complex-exponential.md) and [reciprocal of the complex exponential](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/reciprocal-of-the-complex-exponential.md), for $e^{x\operatorname{Log}2}=2^x$ with integers $x$
-- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z.md) and [decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md), for item 2
+- [Hilbert's tenth problem over the integers is undecidable](../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z.md) and [decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md), for item 2
 - [Mapping reductions are computed by multi-stack machines](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) and [recursive functions are Turing-computable](../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-computable-of-computable.md), for the passage from the primitive recursive map of codes to a machine
 
 ## Expansion

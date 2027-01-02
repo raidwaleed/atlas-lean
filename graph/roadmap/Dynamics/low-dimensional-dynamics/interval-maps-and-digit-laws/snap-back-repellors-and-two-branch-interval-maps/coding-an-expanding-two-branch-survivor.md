@@ -1,6 +1,6 @@
 # Coding an expanding two-branch interval survivor
 
-Let $F:I\to I$ be $C^1$ on a real interval and let $I_0,I_1$ be two disjoint compact subintervals. Assume that $F(I_i)$ contains $I_0\cup I_1$ for each $i=0,1$, and that $1<\alpha\le |F'(x)|\le\beta$ on $I_0\cup I_1$. The forward survivor $K$ is a Cantor set: a nonempty compact subset of $\mathbb R$ with no isolated points and no interval of positive length. Its binary itinerary map $h$ is a homeomorphism onto $\{0,1\}^{\mathbb N_0}$, with the product topology, and satisfies
+Let $F:I\to I$ be $C^1$ on a real interval and let $I_0,I_1$ be two disjoint nonempty compact subintervals. Assume that $F(I_i)$ contains $I_0\cup I_1$ for each $i=0,1$, and that $1<\alpha\le |F'(x)|\le\beta$ on $I_0\cup I_1$. The forward survivor $K$ is a Cantor set: a nonempty compact subset of $\mathbb R$ with no isolated points and no interval of positive length. Its binary itinerary map $h$ is a homeomorphism onto $\{0,1\}^{\mathbb N_0}$, with the product topology, and satisfies
 
 $$
 h(F(x))=\sigma(h(x)),\qquad (\sigma s)_j=s_{j+1}.
@@ -10,7 +10,8 @@ $$
 
 - [Perfect sets of real numbers](../../../../Analysis/real-functions/continuity-and-functional-equations/smooth-functions-and-analytic-functions-on-perfe/is-perfect-set.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Binary itinerary on a two-branch interval survivor](two-branch-survivor-and-binary-itinerary.md)
+- [Forward survivor of two branches](forward-survivor-of-two-branches.md)
+- [Binary itinerary on a two-branch survivor](two-branch-survivor-and-binary-itinerary.md)
 - [Continuous differentiability on a set](../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
 - [The Cantor space $\{0,1\}^{\mathbb{N}}$](../../../topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)

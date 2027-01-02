@@ -2,6 +2,11 @@
 
 Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit conjecture), Zassenhaus conjectures, augmentation and dimension subgroups, Ore conditions, Jordan decomposition, projective modules over group rings.
 
+Mathematics Subject Classification (MSC2020): 16S34, 20C05, 20C07.
+
+- [Regularity, semiprimitivity and identities in group algebras: core results](regularity-semiprimitivity-core-results.md)
+- [Central idempotents, units and representation type of finite group algebras: core results](central-idempotents-units-core-results.md)
+- [Zero divisors, units and idempotents in group algebras of infinite groups: core results](zero-divisors-units-and-idempotents-core-results.md)
 - [Augmentation ideals of group rings](augmentation-ideals-of-group-rings/README.md)
 - [Class sums and the center of a finite group algebra](class-sums-and-the-center-of-a-finite-group-alge/README.md)
 - [Dimension subgroups](dimension-subgroups/README.md)

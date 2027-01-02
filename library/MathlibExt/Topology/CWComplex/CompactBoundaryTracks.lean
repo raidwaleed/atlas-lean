@@ -10,13 +10,13 @@ module
 public import Mathlib.Topology.Homotopy.Contractible
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Convex.Contractible
+import MathlibExt.Topology.Homotopy.DiskCylinderRetraction
 import Mathlib.Tactic
 
 /-! # Filling a cell cylinder from a nullhomotopy of its compact boundary
 
-The private radial descent adapts the ball argument in ATLAS #33326,
-`Topology/CWComplex/AsphericalExtension.lean`, to a product norm. The face quotient is a
-specialization of the gluing method in #50635, `Topology/CWComplex/RelativeDiskFamilies.lean`.
+The face quotient is a specialization of the gluing method in #50635,
+`Topology/CWComplex/RelativeDiskFamilies.lean`.
 -/
 noncomputable section
 open Set Function Metric Topology unitInterval ContinuousMap
@@ -27,40 +27,20 @@ local notation "D" V:arg => closedBall (0 : V) 1
 local notation "S" V:arg => sphere (0 : V) 1
 variable {Y : Type*} [TopologicalSpace Y]
 
-private def radial (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] : C(I × S E, D E) where
-  toFun z := ⟨z.1.val • z.2.val, by
-    rw [mem_closedBall_zero_iff, norm_smul, norm_eq_of_mem_sphere z.2, Real.norm_eq_abs,
-      abs_of_nonneg z.1.2.1, mul_one]; exact z.1.2.2⟩
-  continuous_toFun := Continuous.subtype_mk (by fun_prop) _
-
-private lemma ball_fill [Nonempty (S E)] (f : C(S E, Y)) (hf : f.Nullhomotopic) :
+omit [FiniteDimensional ℝ E] in
+/-- A nullhomotopic map from the unit sphere of a real normed space to a topological space
+extends over the closed ball. Adapted from `DiskFamily.fill_null` in `CWFamilyConnectivity.lean`. -/
+private lemma ball_fill (f : C(S E, Y)) (hf : f.Nullhomotopic) :
     ∃ g : C(D E, Y), ∀ t : S E, g ⟨t.val, sphere_subset_closedBall t.2⟩ = f t := by
-  have onto : Surjective (radial E) := by
-    intro z; by_cases h : z.val = 0
-    · exact ⟨⟨0, Classical.arbitrary _⟩, Subtype.ext (by simpa [radial] using h.symm)⟩
-    · let r : I := ⟨‖z.val‖, norm_nonneg _, mem_closedBall_zero_iff.mp z.2⟩
-      let s : S E := ⟨‖z.val‖⁻¹ • z.val, by simp [norm_smul, h]⟩
-      refine ⟨(r, s), Subtype.ext ?_⟩; change ‖z.val‖ • (‖z.val‖⁻¹ • z.val) = z.val
-      rw [smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr h), one_smul]
-  have q := (radial E).continuous.isClosedMap.isQuotientMap (radial E).continuous onto
-  obtain ⟨y, ⟨H⟩⟩ := hf; let h := H.symm
-  have fac : FactorsThrough h.toContinuousMap (radial E) := by
-    rintro ⟨t, s⟩ ⟨u, v⟩ eq
-    have hs : t.val • s.val = u.val • v.val := congrArg Subtype.val eq
-    have ht : t = u := by
-      apply Subtype.ext
-      simpa [norm_smul, norm_eq_of_mem_sphere, abs_of_nonneg t.2.1, abs_of_nonneg u.2.1]
-        using congrArg norm hs
-    subst u; by_cases h0 : t = 0
-    · subst t; exact (h.apply_zero s).trans (h.apply_zero v).symm
-    · have hn : t.val ≠ 0 := fun e ↦ h0 (Subtype.ext e)
-      have hsv : s = v := Subtype.ext (smul_right_injective _ hn hs); rw [hsv]
-  refine ⟨q.lift h.toContinuousMap fac, fun t ↦ ?_⟩
-  have eq := DFunLike.congr_fun (q.lift_comp h.toContinuousMap fac) (1, t)
-  have hr : radial E (1, t) = ⟨t.val, sphere_subset_closedBall t.2⟩ :=
-    Subtype.ext (one_smul ℝ t.val)
-  change q.lift h.toContinuousMap fac (radial E (1, t)) = _ at eq
-  rw [← hr]; exact eq.trans (h.apply_one t)
+  let B : Set (D E) := {z | ‖z.val‖ = 1}
+  let rim : C(B, S E) := ⟨fun z ↦ ⟨z.val.val, mem_sphere_zero_iff_norm.mpr z.2⟩,
+    continuous_subtype_val.subtype_val.subtype_mk _⟩
+  obtain ⟨y, ⟨H⟩⟩ := hf.comp_left rim
+  obtain ⟨G, _, hG⟩ := Metric.UnitBallCylinder.sphere_hasHomotopyExtensionProperty E Y
+    (ContinuousMap.const _ y) H.symm.toContinuousMap H.symm.apply_zero
+  refine ⟨G.comp (.prodMk (.const _ 1) (.id _)), fun t ↦ ?_⟩
+  let z : B := ⟨⟨t.val, sphere_subset_closedBall t.2⟩, norm_eq_of_mem_sphere t⟩
+  exact (hG 1 z).trans (H.symm.apply_one z)
 
 private def axis (t : I) : ℝ := 2 * t.val - 1
 
@@ -147,7 +127,6 @@ public theorem tracks_on_disk (ends : Bool → C(D E, Y)) (s : C(S E, C(I, Y)))
     · obtain rfl : t = 1 := axis_inj ht; exact (h₁ c).trans (congrArg (ends true) (Subtype.ext hx))
     · obtain rfl : t = t' := axis_inj ht; obtain rfl : c = c' := Subtype.ext hx; rfl
   let F := hq.lift f fac
-  let _ : Nonempty (S (ℝ × E)) := ⟨q (Sum.inl ⟨0, by simp⟩)⟩
   obtain ⟨g, hg⟩ := ball_fill F (null F)
   have cc : Continuous (cylinder (E := E)) := by apply Continuous.subtype_mk; unfold axis; fun_prop
   let G := (g.comp ⟨cylinder, cc⟩).curry

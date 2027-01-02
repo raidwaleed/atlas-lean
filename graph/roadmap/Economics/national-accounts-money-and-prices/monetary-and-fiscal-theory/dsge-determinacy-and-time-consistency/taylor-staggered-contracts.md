@@ -16,7 +16,9 @@ $$
 
 so the response of $y_{t+j}$ to $u_t$ is $\frac{1+a}{2}a^j\neq0$ for all $j\ge0$.
 
-**Proof sketch.** Substitution gives $x_t=c\left(x_{t-1}+\mathbb{E}_tx_{t+1}\right)+\frac{2\gamma}{1+\gamma}m_t$ with $c=\frac{1-\gamma}{2(1+\gamma)}$; the characteristic equation $c\lambda^2-\lambda+c=0$ has roots $a$ and $1/a$, and the stable root gives the solution. With $e_t=m_t-x_t$, $e_t=a(e_{t-1}+u_t)$ and $y_t=\frac{1}{2}(e_t+e_{t-1}+u_t)$.
+At the first date, where $x_{t-1}$ is a given initial value, $y_t=\frac{1+a}{2}(m_{t-1}-x_{t-1}+u_t)$. The recursion holds there as well if the initial output is defined by $y_{t-1}=\frac{1+a}{2a}(m_{t-1}-x_{t-1})$. An output that was observed before the first date need not have this value.
+
+**Proof sketch.** Substitution gives $x_t=c\left(x_{t-1}+\mathbb{E}_tx_{t+1}\right)+\frac{2\gamma}{1+\gamma}m_t$ with $c=\frac{1-\gamma}{2(1+\gamma)}$; the characteristic equation $c\lambda^2-\lambda+c=0$ has roots $a$ and $1/a$, and the stable root gives the solution. With $e_t=m_t-x_t$, $e_t=a(e_{t-1}+u_t)$ and $y_t=\frac{1}{2}(e_t+e_{t-1}+u_t)=\frac{1+a}{2}(e_{t-1}+u_t)$. If $x_{t-1}$ obeys the rule, then $y_{t-1}=\frac{1+a}{2a}e_{t-1}$, which gives the recursion.
 
 ## Depends on
 

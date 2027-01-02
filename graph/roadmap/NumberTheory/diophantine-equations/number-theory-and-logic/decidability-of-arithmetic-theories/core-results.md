@@ -32,7 +32,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Undecidable Diophantine problems over the integers](../../undecidable-diophantine-problems-over-the-integers/README.md)
+- [Undecidable Diophantine problems over the integers](../../undecidable-diophantine-problems-over-integers/README.md)
 - [Hilbert's tenth problem over rings of integers](../../hilbert-s-tenth-problem-over-number-rings/README.md)
 - [Undecidable theories of number fields and rings of integers](../../../algebraic-number-theory/undecidable-theories-of-number-fields/README.md)
 - [Defining the integers in the rationals](../../../../Logic/model-theory/defining-the-integers-in-the-rationals/README.md)

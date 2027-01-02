@@ -4,13 +4,16 @@
 - [The Euclidean plane](plane.md)
 - [Poincaré–Bendixson theorem](poincare-bendixson.md)
 - [Forward attraction to a bounded heteroclinic loop](forward-attraction-to-a-bounded-heteroclinic-loop.md)
+- [The boundary of the lens is the heteroclinic loop](boundary-of-the-heteroclinic-loop-lens.md)
+- [Equilibria of the heteroclinic-loop field](equilibria-of-the-heteroclinic-loop-field.md)
 - [A forward limit set consisting of two parallel lines](a-forward-limit-set-consisting-of-two-parallel-lines.md)
 
 ## Orbits, limit sets and transversal arcs
 
 - [Orbits and half-orbits of an autonomous equation](orbits-and-half-orbits.md)
 - [Changing the initial point on a maximal orbit](equality-of-maximal-orbits.md)
-- [Fixed and regular points of an autonomous vector field](fixed-and-regular-points.md)
+- [Fixed point of an autonomous vector field](fixed-and-regular-points.md)
+- [Regular point of an autonomous vector field](regular-point-of-an-autonomous-vector-field.md)
 - [Forward limit set of an integral curve](forward-limit-set.md)
 - [Backward limit set of an integral curve](backward-limit-set.md)
 - [Closedness and invariance of limit sets](closed-invariant-limit-sets.md)

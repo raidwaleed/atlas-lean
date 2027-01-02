@@ -32,12 +32,12 @@ Here $\lVert\theta-\theta^*\rVert_\Sigma$ is the distance of the predicted value
 
 ## Proof depends on
 
-- [The mean direction of linear TD(0) is a pseudo-gradient](td-mean-direction-is-a-pseudo-gradient.md), for the one-step recursion
+- [One-step recursion for linear TD(0) with independent observations](one-step-recursion-for-linear-td-with-independent-observations.md)
 - [Feature norm equivalence for linear TD](linear-td-feature-norm-equivalence.md): the least-eigenvalue comparison $\omega\lVert x\rVert_2^2\le\lVert x\rVert_\Sigma^2$, which passes from the error of the predicted values to the error of the parameters in items 2 and 3
 
 ## Expansion
 
-A good expansion first compares the statement with the cited theorem, and then gives a page for the recursion of the mean squared distance to $\theta^*$, from which the three items follow by summation and induction.
+The recursion of the mean squared distance to $\theta^*$ has a page, listed above; the three items follow from it by summation and induction, and no further steps need pages. It remains to compare the statement with the cited theorems.
 
 ## Sources
 

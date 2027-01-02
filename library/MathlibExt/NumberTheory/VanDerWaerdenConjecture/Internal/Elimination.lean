@@ -134,7 +134,7 @@ lemma det_obstruction {F : Type} [Field F] {q d : F[X]} (hn : 3 ≤ n) (hq : q.n
       change (M⁻¹ * M) u v = (1 : Matrix (Fin (dim n)) (Fin (dim n)) F) u v at hv
       rw [Matrix.mul_apply, Matrix.one_apply] at hv
       simp only [Fin.ext_iff] at hv
-      rw [coeff_X]
+      rw [coeff_X, if_congr (eq_comm (a := j)) rfl rfl]
       exact hv
     · rw [coeff_X, ite_eq_right (by have hu := u.isLt; change 1 < dim n at hu; omega)]
       exact Finset.sum_eq_zero fun i _ ↦ by rw [coeff_eq_zero_of_natDegree_lt

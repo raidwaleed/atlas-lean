@@ -7,17 +7,13 @@ every nontrivial functional dependency $X \to Y$ implied by $\Sigma$, the set $X
 tested on the functional and multivalued dependencies implied by $\Sigma$, join dependencies included, so a premise such as
 $\bowtie[AB, BC, AC]$ is allowed.
 
-## Depends on
+## Proof sketch
 
-- [Fourth normal form](fourth-normal-form.md)
-- [Project-join normal form](project-join-normal-form.md)
-- [BCNF](../../lossless-decomposition-and-normal-forms/is-bcnf.md)
+BCNF, read on the functional dependencies implied by $\Sigma$, needs every dependency derivable from implied ones to be implied: [Armstrong's axioms are sound](../../functional-dependencies/sound.md).
 
-## Proof depends on
+[Heath's theorem](../../lossless-decomposition-and-normal-forms/join-project-eq-of-holds-in.md) turns an implied functional dependency $X \to Y$ into the implied multivalued dependency $X \twoheadrightarrow Y$, for the functional clause of 4NF.
 
-- [Armstrong's axioms are sound](../../functional-dependencies/sound.md): BCNF, read on the functional dependencies implied by $\Sigma$, needs every dependency derivable from implied ones to be implied
-- [Heath's theorem](../../lossless-decomposition-and-normal-forms/join-project-eq-of-holds-in.md): turns an implied functional dependency $X \to Y$ into the implied multivalued dependency $X \twoheadrightarrow Y$, for the functional clause of 4NF
-- [Lossless binary decompositions](../../lossless-decomposition-and-normal-forms/lossless-join-iff.md): for the multivalued clause, a nontrivial $X \twoheadrightarrow Y$ implied by the key dependencies makes $X$ a superkey
+For the multivalued clause, a nontrivial $X \twoheadrightarrow Y$ implied by the key dependencies makes $X$ a superkey ([Lossless binary decompositions](../../lossless-decomposition-and-normal-forms/lossless-join-iff.md)).
 
 ## Sources
 

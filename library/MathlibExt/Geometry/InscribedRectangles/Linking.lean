@@ -13,10 +13,7 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Tactic.Abel
 import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Topology.UniformSpace.HeineCantor
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
 import Mathlib.Topology.MetricSpace.Pseudo.Constructions
@@ -214,44 +211,12 @@ def box : Set Parameters := Icc (0 : ℝ) 1 ×ˢ Icc (0 : ℝ) 1 ×ˢ Icc (0 : �
 private def sample (n : ℕ) (p : Grid) : Parameters :=
   (p.1 / (n : ℝ), p.2.1 / ((n+n : ℕ) : ℝ), p.2.2.1 / (n : ℝ), p.2.2.2 / (n : ℝ))
 
-private lemma near_sign (F : Parameters → Space) (hF : ContinuousOn F box)
-    (hne : ∀ p ∈ box, F p ≠ 0) :
-    ∃ δ > 0, ∀ p ∈ box, ∃ i, ∀ q ∈ box, dist q p < δ → cut (F q) i = cut (F p) i := by
-  have hc : IsCompact box := isCompact_Icc.prod
-    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))
-  let U : Fin 4 × Bool → Set Space := fun j ↦
-    if j.2 then {v | v j.1 < 0} else {v | 0 < v j.1}
-  have ho : ∀ j, IsOpen (U j) := by
-    rintro ⟨i, _ | _⟩
-    · exact isOpen_lt continuous_const (continuous_apply i)
-    · exact isOpen_lt (continuous_apply i) continuous_const
-  have cover : F '' box ⊆ ⋃ j, U j := by
-    rintro _ ⟨p, hp, rfl⟩
-    obtain ⟨i, hi⟩ := Function.ne_iff.mp (hne p hp)
-    change F p i ≠ 0 at hi
-    rcases hi.lt_or_gt with h | h
-    · exact mem_iUnion.mpr ⟨(i, true), h⟩
-    · exact mem_iUnion.mpr ⟨(i, false), h⟩
-  obtain ⟨ε, hε, hv⟩ := lebesgue_number_lemma_of_metric (hc.image_of_continuousOn hF) ho cover
-  obtain ⟨δ, hδ, hu⟩ := uniformContinuousOn_iff.mp
-    (hc.uniformContinuousOn_of_continuous hF) ε hε
-  refine ⟨δ, hδ, fun p hp ↦ ?_⟩
-  obtain ⟨⟨i, b⟩, hi⟩ := hv (F p) (mem_image_of_mem F hp)
-  refine ⟨i, fun q hq hqp ↦ ?_⟩
-  have h₁ := hi (mem_ball.mpr (hu q hq p hp hqp))
-  have h₂ := hi (mem_ball_self hε)
-  cases b
-  · change 0 < F q i at h₁
-    change 0 < F p i at h₂
-    simp [cut, h₁.not_gt, h₂.not_gt]
-  · change F q i < 0 at h₁
-    change F p i < 0 at h₂
-    simp [cut, h₁, h₂]
-
-private lemma sample_mem {i n : ℕ} (h : i ≤ n) (hn : 0 < n) :
-    (i : ℝ) / n ∈ Set.Icc (0 : ℝ) 1 := by
-  refine ⟨div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _), ?_⟩
-  exact (div_le_one (Nat.cast_pos.mpr hn)).mpr (Nat.cast_le.mpr h)
+/-- If `i < n` and `j` is either endpoint of edge `i`, then `j / n` lies in the unit interval. -/
+private lemma sample_mem {i j n : ℕ} (hi : i < n) (hj : j ∈ edge i) :
+    (j : ℝ) / n ∈ Set.Icc (0 : ℝ) 1 := by
+  have h : j ≤ n := by rcases (show j = i ∨ j = i+1 from hj) with rfl | rfl <;> omega
+  exact ⟨div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _),
+    div_le_one_of_le₀ (Nat.cast_le.mpr h) (Nat.cast_nonneg _)⟩
 
 /-- Adjacent sample indices have distance at most `1/n` after rescaling by `n`. -/
 theorem sample_near {i j n : ℕ} (hj : j = i ∨ j = i + 1) :
@@ -265,33 +230,36 @@ private lemma fine_grid (F : Parameters → Space) (hF : ContinuousOn F box)
     (hne : ∀ p ∈ box, F p ≠ 0) :
     ∀ᶠ n : ℕ in atTop, ∀ i < n, ∀ j < n+n, ∀ k < n, ∀ t < n,
       Fixed (F ∘ sample n) (edge i ×ˢ edge j ×ˢ edge k ×ˢ edge t) := by
-  obtain ⟨δ, hδ, h⟩ := near_sign F hF hne
-  obtain ⟨N, hN⟩ := exists_nat_one_div_lt hδ
-  filter_upwards [eventually_ge_atTop (N+1)] with n hn
-  have hpos : 0 < n := by omega
-  have hpos' : 0 < n+n := by omega
-  have hsmall (m : ℕ) (hm : n ≤ m) : 1 / (m : ℝ) < δ := by
-    apply lt_of_le_of_lt _ hN
-    apply div_le_div_of_nonneg_left zero_le_one (by linarith [Nat.cast_nonneg (α := ℝ) N])
-    exact_mod_cast hn.trans hm
-  intro i hi j hj k hk t ht
-  obtain ⟨a, ha⟩ := h (sample n (i,j,k,t)) ⟨sample_mem hi.le hpos, sample_mem hj.le hpos',
-    sample_mem hk.le hpos, sample_mem ht.le hpos⟩
-  have hle : ∀ {a b m : ℕ}, b ∈ edge a → a < m → b ≤ m := by
-    intro a b m hb hm
-    rcases (show b = a ∨ b = a+1 from hb) with rfl | rfl <;> omega
-  have he : ∀ p ∈ edge i ×ˢ edge j ×ˢ edge k ×ˢ edge t,
-      cut (F (sample n p)) a = cut (F (sample n (i,j,k,t))) a := by
-    rintro ⟨i',j',k',t'⟩ ⟨hi',hj',hk',ht'⟩
-    apply ha
-    · exact ⟨sample_mem (hle hi' hi) hpos, sample_mem (hle hj' hj) hpos',
-        sample_mem (hle hk' hk) hpos, sample_mem (hle ht' ht) hpos⟩
-    · simp only [sample, Prod.dist_eq, max_lt_iff]
-      exact ⟨(sample_near hi').trans_lt (hsmall n le_rfl),
-        (sample_near hj').trans_lt (hsmall (n+n) (by omega)),
-        (sample_near hk').trans_lt (hsmall n le_rfl),
-        (sample_near ht').trans_lt (hsmall n le_rfl)⟩
-  exact ⟨a, fun p hp q hq ↦ (he p hp).trans (he q hq).symm⟩
+  have hc : IsCompact box := isCompact_Icc.prod
+    (isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc))
+  -- Work in the parameter box: each point has a neighborhood with one constant cut.
+  choose a ha using fun p hp ↦ Function.ne_iff.mp (hne p hp)
+  let U := fun p hp ↦ {q | cut (F q) (a p hp) = cut (F p) (a p hp)}
+  have hu : ∀ p hp, U p hp ∈ nhdsWithin p box := by
+    intro p hp
+    have h := tendsto_pi_nhds.mp (hF p hp) (a p hp)
+    rcases (show F p (a p hp) ≠ 0 from ha p hp).lt_or_gt with hs | hs
+    · exact (h.eventually_lt_const hs).mono fun q hq ↦ by simp [cut, hs, hq]
+    · exact (h.eventually_const_lt hs).mono fun q hq ↦ by simp [cut, hs.not_gt, hq.not_gt]
+  -- Take a Lebesgue number of the form `1 / N` for closed balls, matching the grid bound.
+  obtain ⟨N, hN, cover⟩ :=
+    uniformity_basis_dist_le_inv_nat_pos.lebesgue_number_lemma_nhdsWithin' hc hu
+  filter_upwards [eventually_ge_atTop N] with n hn i hi j hj k hk t ht
+  have mem : MapsTo (sample n) (edge i ×ˢ edge j ×ˢ edge k ×ˢ edge t) box :=
+    fun _ h ↦ ⟨sample_mem hi h.1, sample_mem hj h.2.1, sample_mem hk h.2.2.1,
+      sample_mem ht h.2.2.2⟩
+  obtain ⟨p, hp⟩ := cover _ (mem (x := (i,j,k,t)) (by simp [edge]))
+  have near {u v m : ℕ} (hv : v ∈ edge u) (hm : N ≤ m) :
+      dist ((v : ℝ) / m) ((u : ℝ) / m) ≤ 1 / (N : ℝ) :=
+    (sample_near hv).trans (one_div_le_one_div_of_le (Nat.cast_pos.mpr hN) (Nat.cast_le.mpr hm))
+  have he : MapsTo (sample n) (edge i ×ˢ edge j ×ˢ edge k ×ˢ edge t) (U p p.2) := by
+    intro x hx
+    refine hp ⟨?_, mem hx⟩
+    change dist (sample n x) (sample n (i,j,k,t)) ≤ 1 / (N : ℝ)
+    simp only [sample, Prod.dist_eq, max_le_iff]
+    exact ⟨near hx.1 hn, near hx.2.1 (hn.trans (Nat.le_add_right n n)),
+      near hx.2.2.1 hn, near hx.2.2.2 hn⟩
+  exact ⟨a p p.2, fun _ hx _ hy ↦ (he hx).trans (he hy).symm⟩
 
 /-- The mod-two crossing sum on a grid of `n` depth, `2n` band angle and `n` loop angle
 intervals, for a difference map in that order. -/

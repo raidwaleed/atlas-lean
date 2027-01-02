@@ -173,8 +173,8 @@ private theorem regrade_cofibrant (hM : IsCofibrantModule M) (n : ℤ) :
   ext i : 1
   simp [d, fromShift_f, Cocycle.postcomp, Linear.units_smul_comp]
 
-/-- Equip `coneModelOfMap` with the lifting property of its two terms. -/
-private def projectiveCone (X Y : DGDerivedModules k C) (f : X.obj ⟶ Y.obj) :
+-- Equip `coneModelOfMap` with the lifting property of its two terms.
+public def DGInternal.projectiveCone (X Y : DGDerivedModules k C) (f : X.obj ⟶ Y.obj) :
     CofibrantConeModel X Y f :=
   { coneModelOfMap f with cofibrant := cone_cofibrant X.2 Y.2 f }
 
@@ -191,9 +191,9 @@ end
 public noncomputable def relative_cy_cone_context (k : Type u) [Field k] (A B : DGCat k)
     (S : NegativeTraceSystem k) (f : A ⟶ B) (DA : CYCategoryData S A) (DB : CYCategoryData S B)
     (F : RelativeCYContext S f DA DB) (n : ℤ) : RelativeConeContext F n where
-  coneCounit := projectiveCone (C := enveloping B B) (pushedDiagonal F.induction DA.bar)
+  coneCounit := DGInternal.projectiveCone (C := enveloping B B) (pushedDiagonal F.induction DA.bar)
     ⟨DB.bar.module, DB.bar.cofibrant⟩ F.counit.map
-  coneDual := projectiveCone (C := enveloping B B)
+  coneDual := DGInternal.projectiveCone (C := enveloping B B)
     ⟨DB.inverse.replacement.module, DB.inverse.replacement.cofibrant⟩
     ⟨F.dualPush.replacement.module, F.dualPush.replacement.cofibrant⟩ F.dualCounit.map
   leftShift := projectiveShift (C := enveloping B B) _ (-n)

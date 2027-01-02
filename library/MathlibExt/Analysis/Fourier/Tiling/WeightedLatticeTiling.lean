@@ -197,7 +197,7 @@ private lemma latticeProjection_continuous {d : ℕ} (b : Basis (Fin d) ℝ (Fin
 private instance latticeQuotientCompact {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ)) :
     CompactSpace (LatticeQuotient b) := by
   rw [← isCompact_univ_iff]
-  have hi : latticeProjection b '' parallelepiped b = Set.univ := by
+  have hi : latticeProjection b '' parallelepiped ℝ b = Set.univ := by
     apply Set.eq_univ_of_forall
     intro q
     obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
@@ -430,7 +430,7 @@ private lemma latticeFourierAlgebra_separates {d : ℕ} (b : Basis (Fin d) ℝ (
   refine ⟨_, ⟨latticeMonomial b (Pi.single i 1), Algebra.subset_adjoin ⟨_, rfl⟩, rfl⟩, ?_⟩
   change UnitAddTorus.mFourier (Pi.single i 1) (latticeCoordinates b x) ≠
     UnitAddTorus.mFourier (Pi.single i 1) (latticeCoordinates b y)
-  rw [UnitAddTorus.mFourier_single, UnitAddTorus.mFourier_single, fourier_one, fourier_one]
+  rw [UnitAddTorus.mFourier_single, UnitAddTorus.mFourier_single, AddCircle.fourier_one, AddCircle.fourier_one]
   intro he
   exact hi (AddCircle.injective_toCircle one_ne_zero (Subtype.coe_injective he))
 
@@ -442,19 +442,19 @@ private lemma latticeMonomial_dense {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → 
       (latticeFourierAlgebra b) (latticeFourierAlgebra_separates b))
 
 private lemma continuous_integral_pairing {X : Type*} [TopologicalSpace X] [CompactSpace X]
-    [MeasurableSpace X] [BorelSpace X] {μ : Measure X} {F : X → ℂ}
+    [MeasurableSpace X] [OpensMeasurableSpace X] {μ : Measure X} {F : X → ℂ}
     (hF : Integrable F μ) :
     Continuous (fun g : C(X, ℂ) => ∫ x, g x * F x ∂μ) := by
   let T : C(X, ℂ) →ₗ[ℂ] ℂ :=
     { toFun := fun g => ∫ x, g x * F x ∂μ
       map_add' := fun g h => by
-        simp only [ContinuousMap.add_apply, add_mul]
+        simp only [add_apply, add_mul]
         exact integral_add (hF.bdd_mul g.continuous.aestronglyMeasurable
           (Filter.Eventually.of_forall g.norm_coe_le_norm))
           (hF.bdd_mul h.continuous.aestronglyMeasurable
           (Filter.Eventually.of_forall h.norm_coe_le_norm))
       map_smul' := fun c g => by
-        simp only [ContinuousMap.smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc,
+        simp only [smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc,
           integral_const_mul] }
   apply (T.mkContinuous (∫ x, ‖F x‖ ∂μ) ?_).continuous
   intro g
@@ -471,11 +471,11 @@ private lemma continuous_integral_pairing {X : Type*} [TopologicalSpace X] [Comp
     _ = (∫ x, ‖F x‖ ∂μ) * ‖g‖ := by rw [integral_const_mul, mul_comm]
 
 private lemma integrable_eq_zero_of_continuous_pairings {X : Type*}
-    [TopologicalSpace X] [TopologicalSpace.MetrizableSpace X]
+    [TopologicalSpace X] [TopologicalSpace.PseudoMetrizableSpace X]
     [MeasurableSpace X] [BorelSpace X] {μ : Measure X} {F : X → ℂ}
     (hF : Integrable F μ) (h : ∀ g : C(X, ℂ), ∫ x, g x * F x ∂μ = 0) :
     F =ᵐ[μ] 0 := by
-  let := TopologicalSpace.metrizableSpaceMetric X
+  let := TopologicalSpace.pseudoMetrizableSpacePseudoMetric X
   apply ae_eq_zero_of_forall_setIntegral_isClosed_eq_zero hF
   intro s hs
   obtain ⟨u, _, hu, hlim⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
@@ -519,7 +519,7 @@ private lemma lattice_coefficients_unique {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
       add_mem' := by
         intro g k hg hk
         change (∫ x, (g + k) x * F x ∂latticeMeasure b) = 0
-        simp only [ContinuousMap.add_apply, add_mul]
+        simp only [add_apply, add_mul]
         rw [integral_add, hg, hk, add_zero]
         · exact hF.bdd_mul g.continuous.aestronglyMeasurable
             (Filter.Eventually.of_forall g.norm_coe_le_norm)
@@ -529,7 +529,7 @@ private lemma lattice_coefficients_unique {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
         intro c g hg
         change (∫ x, g x * F x ∂latticeMeasure b) = 0 at hg
         change (∫ x, (c • g) x * F x ∂latticeMeasure b) = 0
-        simp only [ContinuousMap.smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, hg,
+        simp only [smul_apply, smul_eq_mul, mul_assoc, integral_const_mul, hg,
           mul_zero] }
   have ht : IsClosed (T : Set C(LatticeQuotient b, ℂ)) :=
     isClosed_eq (continuous_integral_pairing hF) continuous_const
@@ -593,8 +593,8 @@ private def periodizedContinuous {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ
 
 private lemma circle_character_integrable_mul {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {f : X → ℂ} (hf : Integrable f μ) (χ : X → Circle)
-    (hχ : Measurable χ) : Integrable (fun x => (χ x : ℂ) * f x) μ :=
-  hf.bdd_mul (hχ.subtype_coe.aestronglyMeasurable)
+    (hχ : AEMeasurable χ μ) : Integrable (fun x => (χ x : ℂ) * f x) μ :=
+  hf.bdd_mul ((measurable_subtype_coe.comp_aemeasurable hχ).aestronglyMeasurable)
     (Filter.Eventually.of_forall (fun _ => (Circle.norm_coe _).le))
 
 private def characterIntegral {d : ℕ} (f : (Fin d → ℝ) → ℂ)
@@ -636,11 +636,12 @@ private lemma character_periodization_integral {d : ℕ}
     simp_rw [hl, add_zero, tsum_mul_left]
   rw [← he]
   exact (unfold_lattice_integral b
-    (circle_character_integrable_mul hf _ (hc.comp (latticeProjection_continuous b)).measurable)
-    ((hc.comp (latticeProjection_continuous b)).measurable.subtype_coe.mul hm)).symm
+    (circle_character_integrable_mul hf _
+      (hc.comp (latticeProjection_continuous b)).measurable.aemeasurable)
+    ((hc.comp (latticeProjection_continuous b)).measurable.subtypeVal.mul hm)).symm
 
-private lemma integral_character_zero {G : Type*} [AddCommGroup G] [TopologicalSpace G]
-    [IsTopologicalAddGroup G] [MeasurableSpace G] [BorelSpace G]
+private lemma integral_character_zero {G : Type*} [AddGroup G] [MeasurableSpace G]
+    [MeasurableAdd G]
     (μ : Measure G) [μ.IsAddLeftInvariant]
     (χ : AddChar G Circle) {x : G} (hx : χ x ≠ 1) :
     ∫ y, (χ y : ℂ) ∂μ = 0 := by
@@ -650,8 +651,8 @@ private lemma integral_character_zero {G : Type*} [AddCommGroup G] [TopologicalS
   apply (mul_eq_zero.mp (show ((χ x : ℂ) - 1) * (∫ y, (χ y : ℂ) ∂μ) = 0 by
     rw [sub_mul, one_mul, he, sub_self])).resolve_left hne
 
-private lemma character_integral_shift {G : Type*} [AddCommGroup G] [TopologicalSpace G]
-    [IsTopologicalAddGroup G] [MeasurableSpace G] [BorelSpace G]
+private lemma character_integral_shift {G : Type*} [AddCommGroup G] [MeasurableSpace G]
+    [MeasurableAdd G]
     (μ : Measure G) [μ.IsAddLeftInvariant] (χ : AddChar G Circle)
     (F : G → ℂ) (z : G) :
     (∫ q, (χ q : ℂ) * F (q - z) ∂μ) =
@@ -733,7 +734,7 @@ private def commonProjection {d n : ℕ} (b : Fin n → Basis (Fin d) ℝ (Fin d
 
 private lemma commonProjection_continuous {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (i : Fin n) :
-    Continuous (commonProjection b i) := (continuous_apply i).comp continuous_subtype_val
+    Continuous (commonProjection b i) := (continuous_apply i).comp continuous_subtypeVal
 
 private lemma commonProjection_surjective {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (i : Fin n) :
@@ -792,7 +793,7 @@ private lemma commonCharacter_integral_component {d n : ℕ}
   · rw [commonCharacter_factor b i j a hχ]
     have hc := descendedCharacter_continuous (b j) (liftedLatticeCharacter (b i) a)
       ((latticeCharacter_continuous (b i) a).comp (latticeProjection_continuous (b i))) hχ
-    exact commonProjection_integral b j _ (hc.subtype_val.mul F.continuous).measurable
+    exact commonProjection_integral b j _ (hc.subtypeVal.mul F.continuous).measurable
   · obtain ⟨l, hl⟩ := not_forall.mp hχ
     let q := diagonalLift b (l : Fin d → ℝ)
     have hz : commonProjection b j q = 0 := (QuotientAddGroup.eq_zero_iff _).mpr l.property
@@ -835,7 +836,7 @@ private lemma quotientSmoothing_continuous {d : ℕ}
 
 private lemma quotientSmoothing_coefficient {d : ℕ}
     (b : Basis (Fin d) ℝ (Fin d → ℝ)) {f : (Fin d → ℝ) → ℂ}
-    (hf : Integrable f) (hm : Measurable f)
+    (hf : Integrable f)
     (G : C(LatticeQuotient b, ℂ)) (χ : AddChar (LatticeQuotient b) Circle)
     (hc : Continuous χ) :
     (∫ q, (χ q : ℂ) * quotientSmoothing b f G q ∂latticeMeasure b) =
@@ -844,13 +845,14 @@ private lemma quotientSmoothing_coefficient {d : ℕ}
   have hint : Integrable (fun p : LatticeQuotient b × (Fin d → ℝ) =>
       (χ p.1 : ℂ) * (f p.2 * G (p.1 - latticeProjection b p.2)))
       ((latticeMeasure b).prod volume) := by
-    have hm' : Measurable (fun p : LatticeQuotient b × (Fin d → ℝ) =>
-        (χ p.1 : ℂ) * (f p.2 * G (p.1 - latticeProjection b p.2))) :=
-      ((hc.subtype_val.comp continuous_fst).measurable.mul
-        ((hm.comp measurable_snd).mul
+    have hm' : AEStronglyMeasurable (fun p : LatticeQuotient b × (Fin d → ℝ) =>
+        (χ p.1 : ℂ) * (f p.2 * G (p.1 - latticeProjection b p.2)))
+        ((latticeMeasure b).prod volume) :=
+      ((hc.subtypeVal.comp continuous_fst).aestronglyMeasurable.mul
+        ((hf.1.comp_snd).mul
           (G.continuous.comp (continuous_fst.sub
-            ((latticeProjection_continuous b).comp continuous_snd))).measurable))
-    apply ((hf.norm.comp_snd (latticeMeasure b)).mul_const ‖G‖).mono' hm'.aestronglyMeasurable
+            ((latticeProjection_continuous b).comp continuous_snd))).aestronglyMeasurable))
+    apply ((hf.norm.comp_snd (latticeMeasure b)).mul_const ‖G‖).mono' hm'
     filter_upwards with p
     simp only [norm_mul, Circle.norm_coe, one_mul]
     exact mul_le_mul_of_nonneg_left (G.norm_coe_le_norm _) (norm_nonneg _)
@@ -893,13 +895,13 @@ private lemma lattice_kernel_norm_bound {d : ℕ}
 
 private lemma lattice_kernel_fubini_bound {d : ℕ}
     (b : Basis (Fin d) ℝ (Fin d → ℝ)) {f g : (Fin d → ℝ) → ℂ}
-    (hf : Integrable f) (hm : Measurable f) (hg : Continuous g) (hc : HasCompactSupport g)
+    (hf : Integrable f) (hg : Continuous g) (hc : HasCompactSupport g)
     (t : Fin d → ℝ) :
     ∑' l : integerLattice b, ∫⁻ y, ‖f y * g (t - y + l)‖ₑ ≠ ∞ := by
   obtain ⟨C, hC, hb⟩ := lattice_kernel_norm_bound b hg hc
   have hme (l : integerLattice b) :
       AEMeasurable (fun y => ‖f y * g (t - y + l)‖ₑ) volume :=
-    (hm.mul (hg.comp (by fun_prop)).measurable).eNorm.aemeasurable
+    (hf.1.mul (hg.comp (by fun_prop)).aestronglyMeasurable).eNorm
   rw [← lintegral_tsum hme]
   apply ne_of_lt
   calc
@@ -909,19 +911,19 @@ private lemma lattice_kernel_fubini_bound {d : ℕ}
       intro y
       simp only [eNorm_mul, ENNReal.tsum_mul_left]
       exact mul_le_mul_right (hb (t - y)) _
-    _ = (∫⁻ y, ‖f y‖ₑ) * C := lintegral_mul_const C hm.eNorm
+    _ = (∫⁻ y, ‖f y‖ₑ) * C := lintegral_mul_const'' C hf.1.eNorm
     _ < ∞ := ENNReal.mul_lt_top hf.2 (lt_top_iff_ne_top.mpr hC)
 
 private lemma smoothing_unfold {d : ℕ}
     (b : Basis (Fin d) ℝ (Fin d → ℝ)) {f g : (Fin d → ℝ) → ℂ}
-    (hf : Integrable f) (hm : Measurable f) (hg : Continuous g) (hc : HasCompactSupport g)
+    (hf : Integrable f) (hg : Continuous g) (hc : HasCompactSupport g)
     (t : Fin d → ℝ) :
     quotientSmoothing b f (periodizedContinuous b g hg hc) (latticeProjection b t) =
       ∫ y, g (t - y) * latticePeriodization b f (latticeProjection b y) := by
   have hme (l : integerLattice b) :
       AEStronglyMeasurable (fun y => f y * g (t - y + l)) volume :=
-    (hm.mul (hg.comp (by fun_prop)).measurable).aestronglyMeasurable
-  have hb := lattice_kernel_fubini_bound b hf hm hg hc t
+    (hf.1.mul (hg.comp (by fun_prop)).aestronglyMeasurable)
+  have hb := lattice_kernel_fubini_bound b hf hg hc t
   have he (l : integerLattice b) :
       (∫ y, f (y + l) * g (t - y)) = ∫ y, f y * g (t - y + l) := by
     have h := integral_add_right_eq_self (μ := volume)
@@ -946,16 +948,16 @@ private lemma smoothing_unfold {d : ℕ}
     intro l
     simpa only [mul_comm] using (he l).symm
   · intro l
-    exact ((hg.comp (by fun_prop)).measurable.mul
-      (hm.comp (measurable_id.add measurable_const))).aestronglyMeasurable
+    exact (hg.comp (by fun_prop)).aestronglyMeasurable.mul
+      (hf.1.comp_measurePreserving (measurePreserving_add_right volume (l : Fin d → ℝ)))
   · simpa only [mul_comm, heb] using hb
 
 private lemma smoothing_product_integrable {d : ℕ}
     (b : Basis (Fin d) ℝ (Fin d → ℝ)) {f g : (Fin d → ℝ) → ℂ}
-    (hf : Integrable f) (hm : Measurable f) (hg : Continuous g) (hc : HasCompactSupport g)
+    (hf : Integrable f) (hg : Continuous g) (hc : HasCompactSupport g)
     (t : Fin d → ℝ) :
     Integrable (fun y => g (t - y) * latticePeriodization b f (latticeProjection b y)) := by
-  have hb := lattice_kernel_fubini_bound b hf hm hg hc t
+  have hb := lattice_kernel_fubini_bound b hf hg hc t
   have heb (l : integerLattice b) :
       (∫⁻ y, ‖g (t - y) * f (y + l)‖ₑ) = ∫⁻ y, ‖f y * g (t - y + l)‖ₑ := by
     have h := lintegral_add_right_eq_self (μ := volume)
@@ -964,13 +966,13 @@ private lemma smoothing_product_integrable {d : ℕ}
       intro y; abel] using h
   simp_rw [lattice_periodization_apply, ← tsum_mul_left]
   exact (integrable_series (fun l : integerLattice b => fun y => g (t - y) * f (y + l))
-    (fun l => ((hg.comp (by fun_prop)).measurable.mul
-      (hm.comp (measurable_id.add measurable_const))).aestronglyMeasurable)
+    (fun l => (hg.comp (by fun_prop)).aestronglyMeasurable.mul
+      (hf.1.comp_measurePreserving (measurePreserving_add_right volume (l : Fin d → ℝ))))
     (by simpa only [heb] using hb)).1
 
 private lemma smoothing_sum_eq {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (z : Fin n → (Fin d → ℝ))
-    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f)
+    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f)
     (hg : Continuous g) (hc : HasCompactSupport g) (w : ℂ)
     (ht : ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w)
     (x : Fin d → ℝ) :
@@ -980,7 +982,7 @@ private lemma smoothing_sum_eq {d n : ℕ}
       quotientSmoothing (b j) f (periodizedContinuous (b j) g hg hc)
         (latticeProjection (b j) (x - z j)) =
       ∫ y, g (x - y) * latticePeriodization (b j) f (latticeProjection (b j) (y - z j)) := by
-    rw [smoothing_unfold (b j) hf hm hg hc]
+    rw [smoothing_unfold (b j) hf hg hc]
     have h := integral_add_right_eq_self (μ := volume)
       (fun y => g (x - y) * latticePeriodization (b j) f (latticeProjection (b j) (y - z j))) (z j)
     simpa only [add_sub_cancel_right,
@@ -988,7 +990,7 @@ private lemma smoothing_sum_eq {d n : ℕ}
   have hi (j : Fin n) :
       Integrable (fun y => g (x - y) * latticePeriodization (b j) f (latticeProjection (b j) (y - z j))) := by
     have h := (measurePreserving_sub_right volume (z j)).integrable_comp_of_integrable
-      (smoothing_product_integrable (b j) hf hm hg hc (x - z j))
+      (smoothing_product_integrable (b j) hf hg hc (x - z j))
     simpa only [Function.comp_def,
       show ∀ y : (Fin d → ℝ), x - z j - (y - z j) = x - y by intro y; abel] using h
   simp_rw [he]
@@ -1006,9 +1008,9 @@ private lemma lifted_character_nontrivial {d : ℕ} (b : Basis (Fin d) ℝ (Fin 
   let r : ℝ := 1 / 2 / (a k : ℝ)
   let x := b.equivFun.symm (Pi.single k r)
   have he : latticeMonomial b a (latticeProjection b x) = -1 := by
-    change (∏ l : Fin d, fourier (a l) (coordinateProjection b x l)) = -1
+    change (∏ l : Fin d, AddCircle.fourier (a l) (coordinateProjection b x l)) = -1
     rw [Finset.prod_eq_single k]
-    · have h := fourier_add_half_inv_index hk (T := (1 : ℝ)) zero_lt_one (0 : UnitAddCircle)
+    · have h := AddCircle.fourier_add_half_inv_index hk (T := (1 : ℝ)) zero_lt_one (0 : UnitAddCircle)
       simpa [x, r, coordinateProjection] using h
     · intro l _ hl
       simp [coordinateProjection, x, hl]
@@ -1036,7 +1038,7 @@ private def shiftedSmoothing {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ))
 open Classical in
 private lemma smoothed_component_coefficient {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (i j : Fin n) (a : Fin d → ℤ)
-    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f)
+    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f)
     (hg : Continuous g) (hc : HasCompactSupport g) (z : Fin d → ℝ) :
     (∫ q, (commonCharacter b i a q : ℂ) *
       shiftedSmoothing (b j) f hf (periodizedContinuous (b j) g hg hc) z
@@ -1058,7 +1060,7 @@ private lemma smoothed_component_coefficient {d n : ℕ}
       rfl
     change _ * (∫ q, (χ q : ℂ) * quotientSmoothing (b j) f _
       (q - latticeProjection (b j) z) ∂latticeMeasure (b j)) = _
-    rw [character_integral_shift, quotientSmoothing_coefficient (b j) hf hm _ χ hcont]
+    rw [character_integral_shift, quotientSmoothing_coefficient (b j) hf _ χ hcont]
     change _ * (_ * (characterIntegral f (χ.compAddMonoidHom _) *
       (∫ q, (χ q : ℂ) * latticePeriodization (b j) g q ∂latticeMeasure (b j)))) = _
     rw [character_periodization_integral (b j) χ hcont
@@ -1069,7 +1071,7 @@ private lemma smoothed_component_coefficient {d n : ℕ}
 
 private lemma common_smoothing_sum {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (z : Fin n → (Fin d → ℝ))
-    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f)
+    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f)
     (hg : Continuous g) (hc : HasCompactSupport g) (w : ℂ)
     (ht : ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w) :
     ∀ q : commonCompactGroup b,
@@ -1081,7 +1083,7 @@ private lemma common_smoothing_sum {d n : ℕ}
       (shiftedSmoothing (b j) f hf _ (z j)).continuous.comp (commonProjection_continuous b j))
   · exact continuous_const
   · funext x
-    have h := smoothing_sum_eq b z hf hm hg hc w ht x
+    have h := smoothing_sum_eq b z hf hg hc w ht x
     change ∑ j, quotientSmoothing (b j) f (periodizedContinuous (b j) g hg hc)
       (latticeProjection (b j) x - latticeProjection (b j) (z j)) = _
     simpa only [map_sub, Function.comp_apply] using h
@@ -1089,7 +1091,7 @@ private lemma common_smoothing_sum {d n : ℕ}
 open Classical in
 private lemma tiling_character_equation {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (z : Fin n → (Fin d → ℝ))
-    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f)
+    {f g : (Fin d → ℝ) → ℂ} (hf : Integrable f)
     (hg : Continuous g) (hc : HasCompactSupport g) (w : ℂ)
     (ht : ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w)
     (i : Fin n) (a : Fin d → ℤ) (ha : a ≠ 0) :
@@ -1099,13 +1101,13 @@ private lemma tiling_character_equation {d n : ℕ}
       characterIntegral f (liftedLatticeCharacter (b i) a) *
       characterIntegral g (liftedLatticeCharacter (b i) a) = 0 := by
   classical
-  simp_rw [Finset.sum_mul, ← smoothed_component_coefficient b i _ a hf hm hg hc]
+  simp_rw [Finset.sum_mul, ← smoothed_component_coefficient b i _ a hf hg hc]
   rw [← integral_finsetSum Finset.univ]
-  · simp_rw [← Finset.mul_sum, common_smoothing_sum b z hf hm hg hc w ht, integral_mul_const]
+  · simp_rw [← Finset.mul_sum, common_smoothing_sum b z hf hg hc w ht, integral_mul_const]
     obtain ⟨q, hq⟩ := common_character_nontrivial b i ha
     rw [integral_character_zero _ _ hq, zero_mul]
   · intro j _
-    have hi := ((commonCharacter_continuous b i a).subtype_val.mul
+    have hi := ((commonCharacter_continuous b i a).subtypeVal.mul
       ((shiftedSmoothing (b j) f hf (periodizedContinuous (b j) g hg hc) (z j)).continuous.comp
         (commonProjection_continuous b j))).continuousOn.integrableOn_compact
           (μ := compactHaar (commonCompactGroup b)) isCompact_univ
@@ -1119,7 +1121,7 @@ private lemma character_test_function {d : ℕ} (χ : AddChar (Fin d → ℝ) Ci
   have hh : Continuous h := Complex.continuous_ofReal.comp p.continuous_normed
   have hh' : HasCompactSupport h := p.hasCompactSupport_normed.comp_left Complex.ofReal_zero
   let g : (Fin d → ℝ) → ℂ := fun x => (((χ x)⁻¹ : Circle) : ℂ) * h x
-  refine ⟨g, hχ.inv.subtype_val.mul hh, hh'.mul_left, ?_⟩
+  refine ⟨g, hχ.inv.subtypeVal.mul hh, hh'.mul_left, ?_⟩
   unfold characterIntegral
   have hmul : (fun x => (χ x : ℂ) * g x) = h := by
     funext x
@@ -1180,7 +1182,7 @@ private lemma refinedBasis_repr {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ)
   change (b.repr ((LinearEquiv.smulOfNeZero ℝ (Fin d → ℝ) (m : ℝ)⁻¹
     (inv_ne_zero (Nat.cast_ne_zero.mpr hm.ne'))).symm x)) k = _
   change (b.repr (((m : ℝ)⁻¹)⁻¹ • x)) k = _
-  simp only [inv_inv, map_smul, Finsupp.smul_apply, smul_eq_mul, Basis.equivFun_apply]
+  simp only [inv_inv, map_smul, smul_apply, smul_eq_mul, Basis.equivFun_apply]
 
 private lemma integerLattice_le_refined {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ))
     (m : ℕ) (hm : 0 < m) : integerLattice b ≤ integerLattice (refinedBasis b m hm) := by
@@ -1219,7 +1221,7 @@ private lemma lattice_character_trivial_on_lattice {d : ℕ}
 
 private lemma refined_fourier_vanishing {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (z : Fin n → (Fin d → ℝ))
-    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f) (w : ℂ)
+    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (w : ℂ)
     (ht : ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w)
     (i : Fin n) :
     ∃ B : Basis (Fin d) ℝ (Fin d → ℝ), integerLattice (b i) ≤ integerLattice B ∧
@@ -1237,7 +1239,7 @@ private lemma refined_fourier_vanishing {d n : ℕ}
   let χ := liftedLatticeCharacter (b i) A
   obtain ⟨g, hg, hgc, hgi⟩ := character_test_function χ
     ((latticeCharacter_continuous (b i) A).comp (latticeProjection_continuous (b i)))
-  have he := tiling_character_equation b z hf hm hg hgc w ht i A hA
+  have he := tiling_character_equation b z hf hg hgc w ht i A hA
   rw [hgi, mul_one] at he
   let s : Finset (Fin n) := Finset.univ.filter
     (fun j => ∀ l : integerLattice (b j), χ l = 1)
@@ -1272,22 +1274,25 @@ private lemma common_character_zero {d n : ℕ}
 
 private lemma periodization_weight_integral {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (z : Fin n → (Fin d → ℝ))
-    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f) (w : ℂ)
-    (ht : ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w)
-    (i : Fin n) :
+    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (w : ℂ)
+    (ht : ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w) :
     (∑ j, (((latticeMeasure (b j)).real Set.univ : ℂ)⁻¹)) * (∫ x, f x) = w := by
   classical
+  rcases isEmpty_or_nonempty (Fin n) with hn | ⟨⟨i⟩⟩
+  · obtain ⟨x, hx⟩ := ht.exists
+    simp only [Finset.univ_eq_empty, Finset.sum_empty] at hx ⊢
+    rw [zero_mul, hx]
   obtain ⟨g, hg, hgc, hgi⟩ := character_test_function
     (1 : AddChar (Fin d → ℝ) Circle) continuous_const
   have hgi' : (∫ x, g x) = 1 := by
     simpa only [characterIntegral, one_apply, Circle.coe_one, one_mul] using hgi
-  have he (j : Fin n) := smoothed_component_coefficient b i j 0 hf hm hg hgc (z j)
+  have he (j : Fin n) := smoothed_component_coefficient b i j 0 hf hg hgc (z j)
   simp only [lifted_character_zero, common_character_zero, one_apply, Circle.coe_one,
     one_mul, mul_one, forall_const, dite_true, characterIntegral, hgi'] at he
   rw [Finset.sum_mul]
   simp_rw [← he]
   rw [← integral_finsetSum Finset.univ]
-  · simp_rw [common_smoothing_sum b z hf hm hg hgc w ht, hgi', mul_one]
+  · simp_rw [common_smoothing_sum b z hf hg hgc w ht, hgi', mul_one]
     simp
   · intro j _
     have hj := ((shiftedSmoothing (b j) f hf (periodizedContinuous (b j) g hg hgc) (z j)).continuous.comp
@@ -1311,14 +1316,15 @@ private lemma lift_ae_from_fundamental {d : ℕ} (b : Basis (Fin d) ℝ (Fin d �
   · rwa [Measure.restrict_apply' (ZSpan.fundamentalDomain_measurableSet b)] at h
 
 private lemma ae_summable_lattice {d : ℕ} (b : Basis (Fin d) ℝ (Fin d → ℝ))
-    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f) :
+    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) :
     ∀ᵐ x ∂volume, Summable (fun l : integerLattice b => f (x + l)) := by
   apply lift_ae_from_fundamental b _
   · intro x l
     simpa only [Function.comp_def, Equiv.coe_addLeft, Submodule.coe_add, add_assoc] using
       (Equiv.addLeft l).summable_iff (f := fun k : integerLattice b => f (x + k))
   · apply (integrable_series (fun l : integerLattice b => fun x => f (x + l))
-      (fun l => (hm.comp (measurable_id.add measurable_const)).aestronglyMeasurable) ?_).2
+      (fun l => (hf.1.comp_measurePreserving
+        (measurePreserving_add_right volume (l : Fin d → ℝ))).restrict) ?_).2
     have h := (lattice_fundamental_op b).lintegral_eq_tsum'' (fun x => ‖f x‖ₑ)
     rw [← (integerLattice b).toAddSubgroup.equivOp.tsum_eq] at h
     exact h.symm ▸ hf.2.ne
@@ -1344,7 +1350,7 @@ private lemma fourier_vanishing_gives_tiling {d : ℕ}
     have hi : Integrable (fun q => latticeMonomial b a q * latticePeriodization b f q)
         (latticeMeasure b) := by
       simp_rw [latticeMonomial_apply]
-      exact circle_character_integrable_mul hF _ hχc.measurable
+      exact circle_character_integrable_mul hF _ hχc.measurable.aemeasurable
     have hj : Integrable (fun q => latticeMonomial b a q * c) (latticeMeasure b) := by
       simpa only [Measure.restrict_univ] using
         ((latticeMonomial b a).continuous.continuousOn.integrableOn_compact
@@ -1354,7 +1360,7 @@ private lemma fourier_vanishing_gives_tiling {d : ℕ}
     rw [integral_sub hi hj]
     by_cases ha : a = 0
     · subst a
-      simp only [latticeMonomial_zero, ContinuousMap.one_apply, one_mul, integral_const,
+      simp only [latticeMonomial_zero, one_apply, one_mul, integral_const,
         ← unfold_lattice_integral b hf hm, c, sub_eq_zero]
       change (∫ x, f x) = ((latticeMeasure b).real Set.univ : ℂ) *
         ((∫ x, f x) / ((latticeMeasure b).real Set.univ : ℂ))
@@ -1372,7 +1378,7 @@ private lemma fourier_vanishing_gives_tiling {d : ℕ}
     exact sub_eq_zero.mp hq
   have hx := (latticeProjection_quasiMeasurePreserving b).ae_eq_comp hq
   refine ⟨c, rfl, ?_⟩
-  filter_upwards [hx, ae_summable_lattice b hf hm] with x hx hs
+  filter_upwards [hx, ae_summable_lattice b hf] with x hx hs
   change latticePeriodization b f (latticeProjection b x) = c at hx
   rw [lattice_periodization_apply] at hx
   have hsum : HasSum (fun l : integerLattice b => f (x + l)) c := hx ▸ hs.hasSum
@@ -1381,14 +1387,14 @@ private lemma fourier_vanishing_gives_tiling {d : ℕ}
 
 private lemma family_periodization_eq {d n : ℕ}
     (b : Fin n → Basis (Fin d) ℝ (Fin d → ℝ)) (z : Fin n → (Fin d → ℝ))
-    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (hm : Measurable f) (w : ℂ)
+    {f : (Fin d → ℝ) → ℂ} (hf : Integrable f) (w : ℂ)
     (ht : ∀ᵐ x ∂volume, HasSum
       (fun p : (j : Fin n) × integerLattice (b j) => f (x - (p.2 + z p.1))) w) :
     ∀ᵐ x ∂volume, ∑ j, latticePeriodization (b j) f (latticeProjection (b j) (x - z j)) = w := by
   have hs (j : Fin n) : ∀ᵐ x ∂volume,
       Summable (fun l : integerLattice (b j) => f (x - (l + z j))) := by
     have hh := (measurePreserving_sub_right volume (z j)).quasiMeasurePreserving.ae
-      (ae_summable_lattice (b j) hf hm)
+      (ae_summable_lattice (b j) hf)
     filter_upwards [hh] with x hx
     have he := (Equiv.neg (integerLattice (b j))).summable_iff.mpr hx
     convert he using 1
@@ -1426,9 +1432,9 @@ private lemma measurable_family_tiling {d n : ℕ}
       integerLattice (b i) ≤ integerLattice B ∧
         ∃ c : ℂ, c = (∫ x, f x) / ((latticeMeasure B).real Set.univ : ℂ) ∧
           ∀ᵐ x ∂volume, HasSum (fun l : integerLattice B => f (x - l)) c := by
-  have hp := family_periodization_eq b z hf hm w ht
+  have hp := family_periodization_eq b z hf w ht
   intro i
-  obtain ⟨B, hB, hv⟩ := refined_fourier_vanishing b z hf hm w hp i
+  obtain ⟨B, hB, hv⟩ := refined_fourier_vanishing b z hf w hp i
   exact ⟨B, hB, fourier_vanishing_gives_tiling B hf hm hv⟩
 
 private lemma family_tiling {d n : ℕ}
@@ -1467,27 +1473,15 @@ private lemma family_weight_integral_real {d n : ℕ}
       (fun p : (j : Fin n) × integerLattice (b j) => f (x - (p.2 + z p.1))) (w : ℂ))
     (i : Fin n) : (∫ x, f x).im = 0 := by
   classical
-  let f' := hf.1.mk f
-  have hff' : f =ᵐ[volume] f' := hf.1.ae_eq_mk
-  have hm : Measurable f' := hf.1.measurable_mk
-  have hf' : Integrable f' := hf.congr hff'
-  have ht' : ∀ᵐ x ∂volume, HasSum
-      (fun p : (j : Fin n) × integerLattice (b j) => f' (x - (p.2 + z p.1))) (w : ℂ) := by
-    have he (p : (j : Fin n) × integerLattice (b j)) :
-        ∀ᵐ x ∂volume, f (x - (p.2 + z p.1)) = f' (x - (p.2 + z p.1)) :=
-      (measurePreserving_sub_right volume (p.2 + z p.1)).quasiMeasurePreserving.ae_eq_comp hff'
-    filter_upwards [ht, ae_all_iff.mpr he] with x hx he
-    exact hx.congr_fun (fun p => (he p).symm)
-  have he := periodization_weight_integral b z hf' hm (w : ℂ)
-    (family_periodization_eq b z hf' hm (w : ℂ) ht') i
-  have he' : ((∑ j, ((latticeMeasure (b j)).real Set.univ)⁻¹ : ℝ) : ℂ) * (∫ x, f' x) = w := by
+  have he := periodization_weight_integral b z hf (w : ℂ)
+    (family_periodization_eq b z hf (w : ℂ) ht)
+  have he' : ((∑ j, ((latticeMeasure (b j)).real Set.univ)⁻¹ : ℝ) : ℂ) * (∫ x, f x) = w := by
     simpa only [Complex.ofReal_sum, Complex.ofReal_inv] using he
   have hp : 0 < ∑ j, ((latticeMeasure (b j)).real Set.univ)⁻¹ :=
     Finset.sum_pos (fun j _ => inv_pos.mpr (latticeMeasure_mass_pos (b j)))
       ⟨i, Finset.mem_univ i⟩
   have him := congrArg Complex.im he'
   simp only [Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, zero_mul, add_zero] at him
-  rw [integral_congr_ae hff']
   exact (mul_eq_zero.mp him).resolve_left hp.ne'
 
 namespace IsWeightedTiling

@@ -2,6 +2,10 @@
 
 Local codimension-one bifurcations of equilibria and fixed points, interval-map period forcing and period-doubling universality, hyperbolic symbolic dynamics via the Smale horseshoe, physical and Sinai–Ruelle–Bowen (SRB) invariant measures, and the Lyapunov spectrum and Kaplan–Yorke dimension of dissipative attractors.
 
+Mathematics Subject Classification (MSC2020): 37D45.
+
+- [Strange attractors and chaos: core results](strange-attractors-and-chaos-core-results.md)
+
 ## Local bifurcations
 
 - [Saddle-node bifurcation normal form](saddle-node-bifurcation-normal-form.md)

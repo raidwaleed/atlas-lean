@@ -12,4 +12,4 @@ The extended norm agrees on the dense canonical image, including when different 
 
 ## In Mathlib
 
-- [The series criterion for completeness of a normed additive group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Group/Completeness.lean#L59 "NormedAddCommGroup.completeSpace_of_summable_imp_tendsto") (`Analysis/Normed/Group/Completeness`)
+- [The series criterion for completeness of a normed additive group](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Group/Completeness.lean#L59 "NormedAddCommGroup.completeSpace_of_summable_imp_tendsto") (`Analysis/Normed/Group/Completeness`)

@@ -157,6 +157,18 @@ private noncomputable def relativeLatchingInr'
     latchingObject f.right k ⟶ ((relativeLatchingMapArrowFunctor k).obj f).left :=
   pushout.inr (latchingMap f.left k) ((latchingObjectFunctor k).map f.hom)
 
+private theorem relativeLatchingInl'_map {C : Type u₁} [Category.{v₁} C] [HasPushouts C] (k : ℕ)
+    [HasColimitsOfShape (latchingIndex k) C] {f g : Arrow (SimplicialObject C)} (q : f ⟶ g) :
+    relativeLatchingInl' k f ≫ ((relativeLatchingMapArrowFunctor k).map q).left =
+      q.left.app (op ⦋k⦌) ≫ relativeLatchingInl' k g :=
+  relativeLatchingMapArrowFunctor_map_left_inl k q
+
+private theorem relativeLatchingInr'_map {C : Type u₁} [Category.{v₁} C] [HasPushouts C] (k : ℕ)
+    [HasColimitsOfShape (latchingIndex k) C] {f g : Arrow (SimplicialObject C)} (q : f ⟶ g) :
+    relativeLatchingInr' k f ≫ ((relativeLatchingMapArrowFunctor k).map q).left =
+      (latchingObjectFunctor k).map q.right ≫ relativeLatchingInr' k g :=
+  relativeLatchingMapArrowFunctor_map_left_inr k q
+
 def coefficientRelativeLatchingSpanIso
     {X Y : SimplicialObject C} (f : X ⟶ Y) :
     span (F.map (latchingMap X k))
@@ -375,41 +387,6 @@ theorem coefficientRelativeLatchingSourceIso_naturality
       (coefficientRelativeLatchingSourceFunctorIso F k f).hom ≫
         ((relativeLatchingMapArrowFunctor (C := D) k).map
           (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).left := by
-  have hCInl :
-      F.map (relativeLatchingInl' k f) ≫
-        F.map (((relativeLatchingMapArrowFunctor (C := C) k).map q).left) =
-      F.map (q.left.app (op ⦋k⦌)) ≫
-        F.map (relativeLatchingInl' k g) := by
-    simpa only [relativeLatchingInl', Functor.map_comp] using
-      congrArg (fun t => F.map t)
-        (relativeLatchingMapArrowFunctor_map_left_inl k q)
-  have hCInr :
-      F.map (relativeLatchingInr' k f) ≫
-        F.map (((relativeLatchingMapArrowFunctor (C := C) k).map q).left) =
-      F.map ((latchingObjectFunctor (C := C) k).map q.right) ≫
-        F.map (relativeLatchingInr' k g) := by
-    simpa only [relativeLatchingInr', Functor.map_comp] using
-      congrArg (fun t => F.map t)
-        (relativeLatchingMapArrowFunctor_map_left_inr k q)
-  have hDInl :
-      coefficientRelativeLatchingInlD F k f ≫
-          ((relativeLatchingMapArrowFunctor (C := D) k).map
-            (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).left =
-        ((((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q).left.app
-          (op ⦋k⦌)) ≫ coefficientRelativeLatchingInlD F k g := by
-    simpa only [coefficientRelativeLatchingInlD, relativeLatchingInl'] using
-      (relativeLatchingMapArrowFunctor_map_left_inl k
-        (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q))
-  have hDInr :
-      coefficientRelativeLatchingInrD F k f ≫
-          ((relativeLatchingMapArrowFunctor (C := D) k).map
-            (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).left =
-        (latchingObjectFunctor (C := D) k).map
-            (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q).right ≫
-          coefficientRelativeLatchingInrD F k g := by
-    simpa only [coefficientRelativeLatchingInrD, relativeLatchingInr'] using
-      (relativeLatchingMapArrowFunctor_map_left_inr k
-        (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q))
   apply (cancel_epi (PreservesPushout.iso F (latchingMap f.left k)
     ((latchingObjectFunctor (C := C) k).map f.hom)).hom).mp
   apply pushout.hom_ext
@@ -417,21 +394,20 @@ theorem coefficientRelativeLatchingSourceIso_naturality
     rw [PreservesPushout.inl_iso_hom_assoc]
     change F.map (relativeLatchingInl' k f) ≫ _ =
       F.map (relativeLatchingInl' k f) ≫ _
-    rw [coefficientRelativeLatchingSourceFunctorIso_hom_inl_assoc]
-    rw [hDInl]
-    rw [← Category.assoc, hCInl, Category.assoc]
-    rw [coefficientRelativeLatchingSourceFunctorIso_hom_inl]
+    rw [coefficientRelativeLatchingSourceFunctorIso_hom_inl_assoc, coefficientRelativeLatchingInlD,
+      relativeLatchingInl'_map, ← F.map_comp_assoc, relativeLatchingInl'_map, F.map_comp_assoc,
+      coefficientRelativeLatchingSourceFunctorIso_hom_inl]
     exact congrArg (fun h => h ≫ pushout.inl _ _)
       ((by rfl))
   · rw [PreservesPushout.inr_iso_hom_assoc]
     rw [PreservesPushout.inr_iso_hom_assoc]
     change F.map (relativeLatchingInr' k f) ≫ _ =
       F.map (relativeLatchingInr' k f) ≫ _
-    rw [coefficientRelativeLatchingSourceFunctorIso_hom_inr_assoc]
-    rw [hDInr]
-    rw [← Category.assoc, hCInr, Category.assoc]
-    rw [coefficientRelativeLatchingSourceFunctorIso_hom_inr]
-    simpa [Functor.comp_map, Category.assoc, Functor.mapArrow] using
+    rw [coefficientRelativeLatchingSourceFunctorIso_hom_inr_assoc, coefficientRelativeLatchingInrD,
+      relativeLatchingInr'_map, ← F.map_comp_assoc, relativeLatchingInr'_map, F.map_comp_assoc,
+      coefficientRelativeLatchingSourceFunctorIso_hom_inr]
+    simpa [Functor.comp_map, Category.assoc, Functor.mapArrow,
+      coefficientRelativeLatchingInrD] using
       congrArg (fun t => t ≫ coefficientRelativeLatchingInrD F k g)
         ((coefficientLatchingObjectIso F k).hom.naturality q.right)
 
@@ -502,6 +478,18 @@ private noncomputable def relativeMatchingSnd'
     (f : Arrow (SimplicialObject C)) :
     ((relativeMatchingMapArrowFunctor k).obj f).right ⟶ matchingObject f.left k :=
   pullback.snd (matchingMap f.right k) ((matchingObjectFunctor k).map f.hom)
+
+private theorem map_relativeMatchingFst' {C : Type u₁} [Category.{v₁} C] [HasPullbacks C] (k : ℕ)
+    [HasLimitsOfShape (matchingIndex k) C] {f g : Arrow (SimplicialObject C)} (q : f ⟶ g) :
+    ((relativeMatchingMapArrowFunctor k).map q).right ≫ relativeMatchingFst' k g =
+      relativeMatchingFst' k f ≫ q.right.app (op ⦋k⦌) :=
+  relativeMatchingMapArrowFunctor_map_right_fst k q
+
+private theorem map_relativeMatchingSnd' {C : Type u₁} [Category.{v₁} C] [HasPullbacks C] (k : ℕ)
+    [HasLimitsOfShape (matchingIndex k) C] {f g : Arrow (SimplicialObject C)} (q : f ⟶ g) :
+    ((relativeMatchingMapArrowFunctor k).map q).right ≫ relativeMatchingSnd' k g =
+      relativeMatchingSnd' k f ≫ (matchingObjectFunctor k).map q.left :=
+  relativeMatchingMapArrowFunctor_map_right_snd k q
 
 def coefficientRelativeMatchingCospanIso
     {X Y : SimplicialObject C} (f : X ⟶ Y) :
@@ -725,44 +713,6 @@ theorem coefficientRelativeMatchingTargetIso_naturality
       (coefficientRelativeMatchingTargetFunctorIso F k f).hom ≫
         ((relativeMatchingMapArrowFunctor (C := D) k).map
           (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).right := by
-  have hCFst :
-      F.map (((relativeMatchingMapArrowFunctor (C := C) k).map q).right) ≫
-          F.map (relativeMatchingFst' k g) =
-        F.map (relativeMatchingFst' k f) ≫
-          F.map (q.right.app (op ⦋k⦌)) := by
-    simpa only [relativeMatchingFst', Functor.map_comp] using
-      congrArg (fun t => F.map t)
-        (relativeMatchingMapArrowFunctor_map_right_fst k q)
-  have hCSnd :
-      F.map (((relativeMatchingMapArrowFunctor (C := C) k).map q).right) ≫
-          F.map (relativeMatchingSnd' k g) =
-        F.map (relativeMatchingSnd' k f) ≫
-          F.map ((matchingObjectFunctor (C := C) k).map q.left) := by
-    simpa only [relativeMatchingSnd', Functor.map_comp] using
-      congrArg (fun t => F.map t)
-        (relativeMatchingMapArrowFunctor_map_right_snd k q)
-  have hDFst :
-      ((relativeMatchingMapArrowFunctor (C := D) k).map
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).right ≫
-        relativeMatchingFst' k
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.obj g) =
-      relativeMatchingFst' k
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.obj f) ≫
-        ((((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q).right.app
-          (op ⦋k⦌)) :=
-    relativeMatchingMapArrowFunctor_map_right_fst k
-      (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)
-  have hDSnd :
-      ((relativeMatchingMapArrowFunctor (C := D) k).map
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).right ≫
-        relativeMatchingSnd' k
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.obj g) =
-      relativeMatchingSnd' k
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.obj f) ≫
-        (matchingObjectFunctor (C := D) k).map
-          (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q).left :=
-    relativeMatchingMapArrowFunctor_map_right_snd k
-      (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)
   apply pullback.hom_ext
   · change (F.map
         (((relativeMatchingMapArrowFunctor (C := C) k).map q).right) ≫
@@ -774,10 +724,9 @@ theorem coefficientRelativeMatchingTargetIso_naturality
           (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.map q)).right) ≫
             relativeMatchingFst' k
               (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.obj g)
-    rw [Category.assoc, coefficientRelativeMatchingTargetFunctorIso_hom_fst]
-    rw [hCFst]
-    rw [Category.assoc, hDFst]
-    rw [coefficientRelativeMatchingTargetFunctorIso_hom_fst_assoc]
+    rw [Category.assoc, coefficientRelativeMatchingTargetFunctorIso_hom_fst, ← F.map_comp,
+      map_relativeMatchingFst', F.map_comp, Category.assoc, map_relativeMatchingFst',
+      coefficientRelativeMatchingTargetFunctorIso_hom_fst_assoc]
     exact congrArg (fun h => F.map (relativeMatchingFst' k f) ≫ h)
       ((by rfl))
   · change (F.map
@@ -791,13 +740,13 @@ theorem coefficientRelativeMatchingTargetIso_naturality
             relativeMatchingSnd' k
               (((whiskeringRight SimplexCategoryᵒᵖ C D).obj F).mapArrow.obj g)
     rw [Category.assoc, coefficientRelativeMatchingTargetFunctorIso_hom_snd]
-    rw [← Category.assoc, hCSnd, Category.assoc]
+    rw [← F.map_comp_assoc, map_relativeMatchingSnd', F.map_comp_assoc]
     change F.map (relativeMatchingSnd' k f) ≫
         (((matchingObjectFunctor (C := C) k ⋙ F).map q.left) ≫
           (coefficientMatchingObjectIso F k).hom.app g.left) = _
     rw [(coefficientMatchingObjectIso F k).hom.naturality q.left]
-    rw [Category.assoc, hDSnd]
-    rw [coefficientRelativeMatchingTargetFunctorIso_hom_snd_assoc]
+    rw [Category.assoc, map_relativeMatchingSnd',
+      coefficientRelativeMatchingTargetFunctorIso_hom_snd_assoc]
     rfl
 
 set_option backward.isDefEq.respectTransparency.types false in
@@ -871,26 +820,9 @@ private theorem coefficientLatchingObject_unit (X : SimplicialObject C) :
       e.unitIso.hom.app (X.obj a.obj.left) ≫ e.inverse.map (e.functor.map (latchingι X k a)) := by
     simpa only [Functor.id_map, Functor.comp_map] using
       e.unitIso.hom.naturality (latchingι X k a)
-  calc
-    _ = (latchingι X k a ≫ e.unitIso.hom.app (latchingObject X k)) ≫
-        e.inverse.map ((coefficientLatchingObjectIso e.functor k).hom.app X) ≫
-        (coefficientLatchingObjectIso e.inverse k).hom.app (X ⋙ e.functor) := by
-      simp only [Category.assoc]
-    _ = (e.unitIso.hom.app (X.obj a.obj.left) ≫
-        e.inverse.map (e.functor.map (latchingι X k a))) ≫
-        e.inverse.map ((coefficientLatchingObjectIso e.functor k).hom.app X) ≫
-        (coefficientLatchingObjectIso e.inverse k).hom.app (X ⋙ e.functor) := by rw [hn]
-    _ = e.unitIso.hom.app (X.obj a.obj.left) ≫
-        e.inverse.map (e.functor.map (latchingι X k a) ≫
-          (coefficientLatchingObjectIso e.functor k).hom.app X) ≫
-        (coefficientLatchingObjectIso e.inverse k).hom.app (X ⋙ e.functor) := by
-      simp only [Functor.map_comp, Category.assoc]
-    _ = e.unitIso.hom.app (X.obj a.obj.left) ≫ e.inverse.map (latchingι (X ⋙ e.functor) k a) ≫
-        (coefficientLatchingObjectIso e.inverse k).hom.app (X ⋙ e.functor) := by
-      rw [(coefficientLatchingObject_legs e.functor k X a).1]
-    _ = e.unitIso.hom.app (X.obj a.obj.left) ≫ latchingι ((X ⋙ e.functor) ⋙ e.inverse) k a := by
-      rw [(coefficientLatchingObject_legs e.inverse k (X ⋙ e.functor) a).1]
-    _ = _ := by simp [Equivalence.congrRight]
+  rw [reassoc_of% hn, ← Functor.map_comp_assoc, (coefficientLatchingObject_legs e.functor k X a).1,
+    (coefficientLatchingObject_legs e.inverse k (X ⋙ e.functor) a).1]
+  simp [Equivalence.congrRight]
 
 variable [HasPushouts C] [HasPushouts D]
 
@@ -930,19 +862,7 @@ private theorem coefficientRelativeLatching_unit_hom (f : Arrow (SimplicialObjec
           e.unitIso.hom.app (f.left.obj (op ⦋k⦌)) ≫ relativeLatchingInl' k fGF := by
         simp [i, relativeLatchingInl', fGF, B, Functor.mapArrowEquivalence, Equivalence.congrRight]
       change i ≫ _ = i ≫ _
-      calc
-        _ = (i ≫ e.unitIso.hom.app ((relativeLatchingMapArrowFunctor (C := C) k).obj f).left) ≫
-            e.inverse.map ((α.hom.app f).left) ≫ (β.hom.app fF).left := by
-              simp only [Category.assoc]
-        _ = (e.unitIso.hom.app (f.left.obj (op ⦋k⦌)) ≫ e.inverse.map (e.functor.map i)) ≫
-            e.inverse.map ((α.hom.app f).left) ≫ (β.hom.app fF).left := by rw [hn]
-        _ = e.unitIso.hom.app (f.left.obj (op ⦋k⦌)) ≫
-            e.inverse.map (e.functor.map i ≫ (α.hom.app f).left) ≫ (β.hom.app fF).left := by
-          simp only [Functor.map_comp, Category.assoc]
-        _ = e.unitIso.hom.app (f.left.obj (op ⦋k⦌)) ≫
-            e.inverse.map (relativeLatchingInl' k fF) ≫ (β.hom.app fF).left := by rw [hα]
-        _ = e.unitIso.hom.app (f.left.obj (op ⦋k⦌)) ≫ relativeLatchingInl' k fGF := by rw [hβ]
-        _ = _ := hh.symm
+      rw [reassoc_of% hn, ← Functor.map_comp_assoc, hα, hβ, hh]
     · let j := relativeLatchingInr' k f
       have hn : j ≫ e.unitIso.hom.app ((relativeLatchingMapArrowFunctor (C := C) k).obj f).left =
           e.unitIso.hom.app (latchingObject f.right k) ≫ e.inverse.map (e.functor.map j) := by
@@ -960,30 +880,9 @@ private theorem coefficientRelativeLatching_unit_hom (f : Arrow (SimplicialObjec
             relativeLatchingInr' k fGF := by
         simp [j, relativeLatchingInr', fGF, B, Functor.mapArrowEquivalence]
       change j ≫ _ = j ≫ _
-      calc
-        _ = (j ≫ e.unitIso.hom.app ((relativeLatchingMapArrowFunctor (C := C) k).obj f).left) ≫
-            e.inverse.map ((α.hom.app f).left) ≫ (β.hom.app fF).left := by
-              simp only [Category.assoc]
-        _ = (e.unitIso.hom.app (latchingObject f.right k) ≫ e.inverse.map (e.functor.map j)) ≫
-            e.inverse.map ((α.hom.app f).left) ≫ (β.hom.app fF).left := by rw [hn]
-        _ = e.unitIso.hom.app (latchingObject f.right k) ≫
-            e.inverse.map (e.functor.map j ≫ (α.hom.app f).left) ≫ (β.hom.app fF).left := by
-          simp only [Functor.map_comp, Category.assoc]
-        _ = e.unitIso.hom.app (latchingObject f.right k) ≫
-            e.inverse.map ((coefficientLatchingObjectIso e.functor k).hom.app f.right ≫
-              relativeLatchingInr' k fF) ≫ (β.hom.app fF).left := by rw [hα]
-        _ = (e.unitIso.hom.app (latchingObject f.right k) ≫
-            e.inverse.map ((coefficientLatchingObjectIso e.functor k).hom.app f.right) ≫
-            (coefficientLatchingObjectIso e.inverse k).hom.app fF.right) ≫
-            relativeLatchingInr' k fGF := by
-          rw [Functor.map_comp, Category.assoc, hβ]
-          simp only [Category.assoc]
-        _ = (latchingObjectFunctor k).map
-            ((Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e).unitIso.hom.app f.right) ≫
-            relativeLatchingInr' k fGF := by
-          simpa only [fF, Arrow.mk_right] using congrArg (fun h => h ≫ relativeLatchingInr' k fGF)
-            (coefficientLatchingObject_unit e k f.right)
-        _ = _ := hh.symm
+      rw [reassoc_of% hn, ← Functor.map_comp_assoc, hα, Functor.map_comp_assoc, hβ, hh,
+        ← coefficientLatchingObject_unit e k f.right]
+      simp only [Category.assoc, fF, Arrow.mk_right]
   · change e.unitIso.hom.app (f.right.obj (op ⦋k⦌)) ≫
         e.inverse.map ((α.hom.app f).right) ≫ (β.hom.app fF).right =
       ((B.unitIso.hom.app f).right).app (op ⦋k⦌)
@@ -1018,12 +917,8 @@ private theorem mateEquiv_eq_inv_of_unit {𝒳 𝒳' 𝒴 𝒴' : Type*} [Catego
   funext g
   let x := B.inverse.obj g
   have hu : A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.app x) =
-      QC.map (B.unitIso.hom.app x) ≫ β.inv.app (B.functor.obj x) := by
-    calc
-      _ = (A.unitIso.hom.app (QC.obj x) ≫ A.inverse.map (α.app x) ≫
-          β.hom.app (B.functor.obj x)) ≫ β.inv.app (B.functor.obj x) := by
-        simp only [Category.assoc, β.hom_inv_id_app, Functor.comp_obj, Category.comp_id]
-      _ = _ := congrArg (fun t => t ≫ β.inv.app (B.functor.obj x)) (hunit x)
+      QC.map (B.unitIso.hom.app x) ≫ β.inv.app (B.functor.obj x) :=
+    (β.app _).eq_comp_inv.2 ((Category.assoc _ _ _).trans (hunit x))
   have hn : β.inv.app (B.functor.obj x) ≫ A.inverse.map (QD.map (B.counitIso.hom.app g)) =
       QC.map (B.inverse.map (B.counitIso.hom.app g)) ≫ β.inv.app g := by
     simpa only [Functor.comp_map, Functor.comp_obj, Functor.id_obj, x] using
@@ -1042,11 +937,7 @@ private theorem mateEquiv_eq_inv_of_unit {𝒳 𝒳' 𝒴 𝒴' : Type*} [Catego
       rw [Category.assoc, hn]
     _ = β.inv.app g := by
       rw [← Category.assoc, ← QC.map_comp, ht]
-      calc
-        QC.map (𝟙 x) ≫ β.inv.app g = (𝟙 (QC.obj x)) ≫ β.inv.app g :=
-          congrArg (fun t => t ≫ β.inv.app g) (QC.map_id x)
-        _ = β.inv.app g := by
-          simpa only [Functor.comp_obj, x] using Category.id_comp (β.inv.app g)
+      exact (congrArg (· ≫ β.inv.app g) (QC.map_id x)).trans (Category.id_comp _)
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -1082,27 +973,14 @@ private theorem unit_counit_of_mateEquiv_eq_inv {𝒳 𝒳' 𝒴 𝒴' : Type*} 
     have h := unit_mateEquiv B.toAdjunction A.toAdjunction α.hom f
     rw [hm] at h
     dsimp only [Equivalence.toAdjunction, Equivalence.unit, Equivalence.counit, Functor.id_obj] at h
-    calc
-      _ = (QC.map (B.unitIso.hom.app f) ≫ β.inv.app (B.functor.obj f)) ≫
-          β.hom.app (B.functor.obj f) := by
-        simpa only [Category.assoc] using
-          congrArg (fun t => t ≫ β.hom.app (B.functor.obj f)) h.symm
-      _ = _ := by simp only [Category.assoc, β.inv_hom_id_app, Functor.comp_obj, Category.comp_id]
+    exact (Category.assoc _ _ _).symm.trans ((β.app _).eq_comp_inv.1 h.symm)
   · apply Iso.ext
     change A.functor.map (β.hom.app g) ≫ α.hom.app (B.inverse.obj g) ≫
         QD.map (B.counitIso.hom.app g) = A.counitIso.hom.app (QD.obj g)
     have h := mateEquiv_counit B.toAdjunction A.toAdjunction α.hom g
     rw [hm] at h
     dsimp only [Equivalence.toAdjunction, Equivalence.unit, Equivalence.counit, Functor.id_obj] at h
-    calc
-      _ = A.functor.map (β.hom.app g) ≫
-          (A.functor.map (β.inv.app g) ≫ A.counitIso.hom.app (QD.obj g)) := by
-        simpa only [Category.assoc] using
-          congrArg (fun t => A.functor.map (β.hom.app g) ≫ t) h.symm
-      _ = _ := by
-        rw [← Category.assoc, ← A.functor.map_comp, β.hom_inv_id_app,
-          A.functor.map_id]
-        simp only [Functor.comp_obj, Category.id_comp]
+    exact (A.functor.mapIso (β.app g)).eq_inv_comp.1 h.symm
 
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -1260,25 +1138,9 @@ private theorem coefficientRelativeMatching_unit_hom (e : C ≌ D) (k : ℕ)
         (pullback.snd (matchingMap f.right k)
           ((matchingObjectFunctor k).map f.hom))).symm
       simp only [Functor.id_map, Functor.comp_map] at hunit
-      calc
-        _ = (pullback.snd (matchingMap f.right k)
-              ((matchingObjectFunctor k).map f.hom) ≫
-              e.unitIso.hom.app (matchingObject f.left k)) ≫
-            e.inverse.map ((coefficientMatchingObjectIso e.functor k).hom.app f.left) ≫
-            (coefficientMatchingObjectIso e.inverse k).hom.app fF.left := by
-          simpa only [Category.assoc] using
-            congrArg (fun t => t ≫
-              e.inverse.map ((coefficientMatchingObjectIso e.functor k).hom.app f.left) ≫
-              (coefficientMatchingObjectIso e.inverse k).hom.app fF.left) hunit
-        _ = pullback.snd (matchingMap f.right k)
-              ((matchingObjectFunctor k).map f.hom) ≫
-            (matchingObjectFunctor k).map
-              ((Equivalence.congrRight (E := SimplexCategoryᵒᵖ) e).unitIso.hom.app f.left) := by
-          simpa only [Category.assoc, fF, Arrow.mk_left] using
-            congrArg (fun t => pullback.snd (matchingMap f.right k)
-              ((matchingObjectFunctor k).map f.hom) ≫ t)
-              (coefficientMatchingObject_unit e k f.left)
-        _ = _ := hrsnd.symm
+      simp only [Category.assoc]
+      rw [reassoc_of% hunit]
+      exact (_ ≫= coefficientMatchingObject_unit e k f.left).trans hrsnd.symm
 
 
 section MatchingCoherence

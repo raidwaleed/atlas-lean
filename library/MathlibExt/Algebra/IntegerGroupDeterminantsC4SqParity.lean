@@ -17,6 +17,7 @@ import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqNormProduct
 public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductClasses
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqC4SqDCrossTermsModFour
 import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductTwoPower
+import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqProductModSixteen
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -29,9 +30,11 @@ The determinant calculation uses Frobenius on the commuting translation matrices
 than the complex factorization. The two signs in the convention for the matrix entries give
 transposed matrices, whose determinants are equal.
 
-When both opposite-pair row sums are odd and the determinant and Gaussian norm products
-have exact powers of two 8 and 7 respectively, their full product has the form
-`2^15 * p * (2*m + 1)` for a positive prime `p` congruent to 5 modulo 8.
+When the determinant and Gaussian norm products have exact powers of two 8 and 7
+respectively, their full product has the form `2^15 * p * (2*m + 1)` for a positive prime `p`
+congruent to 5 modulo 8. The source's Lemma 19 also assumes that both opposite-pair row sums
+are odd; the two exact powers of two already force this, so the source's lemma is a special
+case.
 
 ## References
 
@@ -55,10 +58,10 @@ open Matrix
 
 section
 
-variable {G : Type*} [AddCommGroup G] [Fintype G] [DecidableEq G]
+variable {G : Type*} [Fintype G] [DecidableEq G]
 
 -- Multiplying weighted translations adds their shifts and multiplies their weights.
-private theorem circulant_single_mul (g h : G) (x y : ZMod 2) :
+private theorem circulant_single_mul [AddGroup G] (g h : G) (x y : ZMod 2) :
     circulant (Pi.single g x) * circulant (Pi.single h y) =
       circulant (Pi.single (g + h) (x * y)) := by
   rw [circulant_mul, circulant_inj]
@@ -70,32 +73,32 @@ private theorem circulant_single_mul (g h : G) (x y : ZMod 2) :
     simp [Pi.single_apply, hj]
   · simp
 
--- In characteristic two the fourth power of the circulant is a scalar matrix.
-private theorem cast_det_circulant (hG : ∀ g : G, 4 • g = 0) (v : G → ℤ) :
+-- In characteristic two, a power `2 ^ k` of the circulant that kills every group element is a
+-- scalar matrix.
+private theorem cast_det_circulant [AddCommGroup G] (hG : ∃ k : ℕ, ∀ g : G, 2 ^ k • g = 0)
+    (v : G → ℤ) :
     ((circulant v).det : ZMod 2) = ∑ g, (v g : ZMod 2) := by
+  obtain ⟨k, hk⟩ := hG
   let w (g : G) : ZMod 2 := v g
   let T (g : G) := circulant (Pi.single g (w g))
   have hsum : circulant w = ∑ g, T g := by
     ext i j
     simp [T, Matrix.sum_apply, Pi.single_apply]
   have hcomm (g h : G) : Commute (T g) (T h) := circulant_mul_comm _ _
-  have hpow (s : Finset G) : (∑ g ∈ s, T g) ^ (2 ^ 2) = ∑ g ∈ s, T g ^ (2 ^ 2) := by
+  have hpow (s : Finset G) : (∑ g ∈ s, T g) ^ (2 ^ k) = ∑ g ∈ s, T g ^ (2 ^ k) := by
     induction s using Finset.induction_on with
     | empty => simp
     | insert g s hg ih =>
       rw [Finset.sum_insert hg, Finset.sum_insert hg,
-        add_pow_char_pow_of_commute 2 2 (Commute.sum_right s T _ (fun h _ => hcomm g h)), ih]
-  have hT (g : G) : T g ^ (2 ^ 2) = w g • (1 : Matrix G G (ZMod 2)) := by
-    have hg : (g + g) + (g + g) = 0 := by
-      simpa only [two_nsmul, smul_smul] using
-        (show 2 • (2 • g) = 0 by rw [smul_smul]; exact hG g)
-    have hw : w g * w g = w g := by simpa only [pow_two] using ZMod.pow_card (w g)
-    have hs : T g ^ 2 = circulant (Pi.single (g + g) (w g)) := by
-      simpa only [T, pow_two, hw] using circulant_single_mul g g (w g) (w g)
-    change T g ^ (2 * 2) = _
-    rw [pow_mul, hs, pow_two, circulant_single_mul, hg, hw, circulant_single,
-      smul_one_eq_diagonal, scalar_apply]
-  have hm : (circulant w) ^ (2 ^ 2) = (∑ g, w g) • (1 : Matrix G G (ZMod 2)) := by
+        add_pow_char_pow_of_commute 2 k (Commute.sum_right s T _ (fun h _ => hcomm g h)), ih]
+  have hpowT (g : G) (n : ℕ) : T g ^ n = circulant (Pi.single (n • g) (w g ^ n)) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [pow_succ, ih, circulant_single_mul, succ_nsmul, pow_succ]
+  have hT (g : G) : T g ^ (2 ^ k) = w g • (1 : Matrix G G (ZMod 2)) := by
+    rw [hpowT, hk g, ZMod.pow_card_pow, circulant_single, smul_one_eq_diagonal, scalar_apply]
+  have hm : (circulant w) ^ (2 ^ k) = (∑ g, w g) • (1 : Matrix G G (ZMod 2)) := by
     rw [hsum, hpow, Finset.sum_congr rfl (fun g _ => hT g), Finset.sum_smul]
   have hc : (0 : ℕ) < Fintype.card G := Fintype.card_pos
   have hcard (x : ZMod 2) : x ^ Fintype.card G = x := by
@@ -136,7 +139,7 @@ public theorem c4Sq_groupDet_congr_mod_two (a : Fin 4 × Fin 4 → ℤ) :
       Zsqrtd.norm (c4SqBeta a) ≡ Zsqrtd.norm (c4SqGamma a) [ZMOD 2] := by
   let s : ZMod 2 := ∑ i : Fin 4, (c4SqB a i : ZMod 2)
   have hA : ((circulant a).det : ZMod 2) = s := by
-    rw [cast_det_circulant (by decide), Fintype.sum_prod_type]
+    rw [cast_det_circulant ⟨2, by decide⟩, Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun i _ => ?_
     simp [c4SqB_apply, Fin.sum_univ_succ]
     abel
@@ -196,9 +199,16 @@ private theorem odd_sq_mod_eight {x : ℤ} (hx : x ≡ 1 [ZMOD 2]) : x ^ 2 ≡ 1
 
 -- Corollary 3 applies to the half-sum and half-difference of the two odd entries.
 private theorem exists_prime_dvd_sq_sum_of_odd_mul {x y : ℤ}
-    (hx : x ≡ 1 [ZMOD 2]) (hy : y ≡ 1 [ZMOD 2])
     (h : x * y ≡ 3 [ZMOD 8] ∨ x * y ≡ -3 [ZMOD 8]) :
     ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ x ^ 2 + y ^ 2 := by
+  have hxy : Odd (x * y) := by
+    apply Int.odd_iff.mpr
+    generalize x * y = z at h
+    rcases h with h | h <;> (unfold Int.ModEq at h; omega)
+  have hx : x ≡ 1 [ZMOD 2] := by
+    have := Int.odd_iff.mp (Int.odd_mul.mp hxy).1; unfold Int.ModEq; omega
+  have hy : y ≡ 1 [ZMOD 2] := by
+    have := Int.odd_iff.mp (Int.odd_mul.mp hxy).2; unfold Int.ModEq; omega
   have hs : (x * y) ^ 2 ≡ 9 [ZMOD 16] := by
     rcases h with h | h
     · obtain ⟨k, hk⟩ := Int.modEq_iff_add_fac.mp h.symm
@@ -235,12 +245,19 @@ private theorem exists_prime_dvd_sq_sum_of_odd_mul {x y : ℤ}
   exact ⟨l, hl, ⟨2 * (8 * k + 1), by rw [← hnorm, hk]; ring⟩⟩
 
 private theorem exists_prime_dvd_det_of_cross (v : Fin 4 → ℤ)
-    (h₀ : v 0 + v 2 ≡ 1 [ZMOD 2]) (h₁ : v 1 + v 3 ≡ 1 [ZMOD 2])
     (h : ((v 0 + v 2) * (v 1 + v 3) ≡ 3 [ZMOD 8]) ∨
       ((v 0 + v 2) * (v 1 + v 3) ≡ -3 [ZMOD 8]))
     (hc : (v 0 * v 3 + v 2 * v 1 ≡ 0 [ZMOD 4]) ∨
       (v 0 * v 1 + v 2 * v 3 ≡ 0 [ZMOD 4])) :
     ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ circulantDetFour v := by
+  have hP : Odd ((v 0 + v 2) * (v 1 + v 3)) := by
+    apply Int.odd_iff.mpr
+    generalize (v 0 + v 2) * (v 1 + v 3) = z at h
+    rcases h with h | h <;> (unfold Int.ModEq at h; omega)
+  have h₀ : v 0 + v 2 ≡ 1 [ZMOD 2] := by
+    have := Int.odd_iff.mp (Int.odd_mul.mp hP).1; unfold Int.ModEq; omega
+  have h₁ : v 1 + v 3 ≡ 1 [ZMOD 2] := by
+    have := Int.odd_iff.mp (Int.odd_mul.mp hP).2; unfold Int.ModEq; omega
   let x := v 0 - v 2
   let y := v 1 - v 3
   have hx : x ≡ 1 [ZMOD 2] := by simp only [x, Int.ModEq] at h₀ ⊢; omega
@@ -264,7 +281,7 @@ private theorem exists_prime_dvd_det_of_cross (v : Fin 4 → ℤ)
             (Int.ModEq.rfl.add (hc.mul_left' (c := 2)))
       exact h.elim (fun h => Or.inr (hh.trans h.neg))
         (fun h => Or.inl (hh.trans (by simpa only [neg_neg] using h.neg)))
-  obtain ⟨l, hl, hd⟩ := exists_prime_dvd_sq_sum_of_odd_mul hx hy hr
+  obtain ⟨l, hl, hd⟩ := exists_prime_dvd_sq_sum_of_odd_mul hr
   have hv : ![v 0, v 1, v 2, v 3] = v := by
     funext i
     fin_cases i <;> rfl
@@ -329,15 +346,16 @@ private theorem first_correction_zero {x m₁ m₂ : ℤ} (hx : x ≡ 0 [ZMOD 2]
   · simp only [Int.ModEq] at hx hm ⊢
     omega
 
-/-- If $N(z) = (u^2 + v^2 + s^2 + t^2)^2 - 4M^2$ with $u + v$, $s + t$ odd and
-$M \equiv 2 \pmod 4$, then some $8l - 3$ in `primesFiveModEight` divides $N(z)$. -/
+/-- If $N(z) = (u^2 + v^2 + s^2 + t^2)^2 - 4M^2$ with $u^2 + v^2 + s^2 + t^2 \equiv 2 \pmod 4$
+(for instance, $u + v$ and $s + t$ odd) and $M \equiv 2 \pmod 4$, then some $8l - 3$ in
+`primesFiveModEight` divides $N(z)$. -/
 private theorem exists_prime_dvd_norm_of_sq_sub {z : GaussianInt} {u v s t M : ℤ}
     (hz : z.norm = (u ^ 2 + v ^ 2 + s ^ 2 + t ^ 2) ^ 2 - 4 * M ^ 2)
-    (huv : u + v ≡ 1 [ZMOD 2]) (hst : s + t ≡ 1 [ZMOD 2]) (hM : M ≡ 2 [ZMOD 4]) :
+    (hS : u ^ 2 + v ^ 2 + s ^ 2 + t ^ 2 ≡ 2 [ZMOD 4]) (hM : M ≡ 2 [ZMOD 4]) :
     ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ z.norm := by
   refine exists_prime_dvd_norm_of_mod_thirtyTwo z ?_
   rw [hz]
-  exact ((sq_mod_thirtyTwo_of_mod_four (sq_sum_mod_four_of_pair_parity huv hst)).sub
+  exact ((sq_mod_thirtyTwo_of_mod_four hS).sub
     ((sq_mod_thirtyTwo_of_mod_four hM).mul_left 4)).trans (by decide)
 
 private theorem exists_prime_dvd_norm_product_of_cross (a : Fin 4 × Fin 4 → ℤ)
@@ -436,7 +454,8 @@ private theorem exists_prime_dvd_norm_product_of_cross (a : Fin 4 × Fin 4 → �
         _ = _ := by rw [hk]; ring
     have hM : M ≡ 2 [ZMOD 4] := hrel.trans (by simpa only [add_zero] using hx₂.add hM₁)
     obtain ⟨l, hl, hd⟩ :=
-      exists_prime_dvd_norm_of_sq_sub hγ ((hu.add hv).trans huv) ((hs.add ht).trans hst) hM
+      exists_prime_dvd_norm_of_sq_sub hγ
+        (sq_sum_mod_four_of_pair_parity ((hu.add hv).trans huv) ((hs.add ht).trans hst)) hM
     exact ⟨l, hl, dvd_mul_of_dvd_right hd _⟩
   · -- The even crossing factor is Y; the norm of β detects it.
     have hyx : Y * X ≡ 2 [ZMOD 4] := by rwa [mul_comm Y X]
@@ -447,7 +466,8 @@ private theorem exists_prime_dvd_norm_product_of_cross (a : Fin 4 × Fin 4 → �
     have hL : L ≡ 2 [ZMOD 4] := by
       rw [hrel]
       simpa only [add_zero] using hy₂.add hL₁
-    obtain ⟨l, hl, hd⟩ := exists_prime_dvd_norm_of_sq_sub hβ huv hst hL
+    obtain ⟨l, hl, hd⟩ :=
+      exists_prime_dvd_norm_of_sq_sub hβ (sq_sum_mod_four_of_pair_parity huv hst) hL
     exact ⟨l, hl, dvd_mul_of_dvd_left hd _⟩
 
 /-- **A prime factor $p \equiv 5 \pmod 8$ of $D_4(b) D_4(c) \beta\bar\beta \gamma\bar\gamma$.**
@@ -458,20 +478,52 @@ and let $\beta = (\alpha_0 + \alpha_2)^2 - (\alpha_1 + \alpha_3)^2$ and
 $\gamma = (\alpha_0 - \alpha_2)^2 + (\alpha_1 - \alpha_3)^2$, with complex conjugates $\bar\beta$
 and $\bar\gamma$. Let $D_4(x_0, x_1, x_2, x_3)$ be the determinant of the $4 \times 4$
 circulant matrix with first row $(x_0, x_1, x_2, x_3)$.
-Let $P$ be the set of positive primes $p \equiv 5 \pmod 8$. Suppose that $b_0 + b_2$ and
-$b_1 + b_3$ are odd, that $D_4(b) D_4(c) = 2^8 (2t + 1)$ for some integer $t$, and that
+Let $P$ be the set of positive primes $p \equiv 5 \pmod 8$. Suppose that
+$D_4(b) D_4(c) = 2^8 (2t + 1)$ for some integer $t$, and that
 $\beta\bar\beta \gamma\bar\gamma = 2^7 (2t' + 1)$ for some integer $t'$. Then there are $p \in P$
 and $m \in \mathbb{Z}$ with $D_4(b) D_4(c) \beta\bar\beta \gamma\bar\gamma = 2^{15} p (2m + 1)$.
+
+The source's Lemma 19 also assumes that $b_0 + b_2$ and $b_1 + b_3$ are odd; it is the special
+case of this statement. That assumption is not needed, because the two exact powers of two
+force it: if both pair sums are even, Lemma 16 excludes
+$2^7 \parallel \beta\bar\beta \gamma\bar\gamma$, and if their parities differ, Lemma 10 makes
+$D_4(b) D_4(c)$ odd.
 
 Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
 C_4^2*, INTEGERS 24 (2024), Article A30, Lemma 19 (`integers-2024-A30-lem-19`). -/
 public theorem c4Sq_groupDet_factors_prime_factor (a : Fin 4 × Fin 4 → ℤ)
-    (h₀ : c4SqB a 0 + c4SqB a 2 ≡ 1 [ZMOD 2]) (h₁ : c4SqB a 1 + c4SqB a 3 ≡ 1 [ZMOD 2])
     (hD : ∃ t, circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) = 2 ^ 8 * (2 * t + 1))
     (hN : ∃ t, Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a) = 2 ^ 7 * (2 * t + 1)) :
     ∃ p ∈ primesFiveModEight, ∃ m : ℤ,
       circulantDetFour (c4SqB a) * circulantDetFour (c4SqC a) *
         (Zsqrtd.norm (c4SqBeta a) * Zsqrtd.norm (c4SqGamma a)) = 2 ^ 15 * p * (2 * m + 1) := by
+  -- The two pair sums are odd: if both are even, Lemma 16 rules out the exact power `2^7`
+  -- in the norm product; if their parities differ, Lemma 10 makes `D₄(b) D₄(c)` odd.
+  have hpair : c4SqB a 0 + c4SqB a 2 ≡ 1 [ZMOD 2] ∧ c4SqB a 1 + c4SqB a 3 ≡ 1 [ZMOD 2] := by
+    have hcase : (c4SqB a 0 + c4SqB a 2 ≡ 1 [ZMOD 2] ∧ c4SqB a 1 + c4SqB a 3 ≡ 1 [ZMOD 2]) ∨
+        (c4SqB a 0 + c4SqB a 2 ≡ 0 [ZMOD 2] ∧ c4SqB a 1 + c4SqB a 3 ≡ 0 [ZMOD 2]) ∨
+        ¬ c4SqB a 0 + c4SqB a 2 ≡ c4SqB a 1 + c4SqB a 3 [ZMOD 2] := by
+      simp only [Int.ModEq]; omega
+    rcases hcase with hodd | ⟨he₀, he₁⟩ | hmix
+    · exact hodd
+    · exfalso
+      obtain ⟨h4, h8⟩ := (c4Sq_norm_beta_gamma_two_power a).1 he₀ he₁
+      obtain ⟨j, hj⟩ := hN
+      by_cases hc : c4SqB a 0 + c4SqB a 1 + c4SqB a 2 + c4SqB a 3 ≡
+          c4SqC a 0 + c4SqC a 1 + c4SqC a 2 + c4SqC a 3 [ZMOD 4]
+      · obtain ⟨k, hk⟩ := h8 hc
+        norm_num at hk hj
+        omega
+      · obtain ⟨k, hk⟩ := h4 hc
+        norm_num at hk hj
+        omega
+    · exfalso
+      obtain ⟨j, hj⟩ := hD
+      have h16 := c4Sq_circulantDetFour_product_mod_sixteen a hmix
+      rw [hj] at h16
+      unfold Int.ModEq at h16
+      omega
+  obtain ⟨h₀, h₁⟩ := hpair
   let b := c4SqB a
   let c := c4SqC a
   let D := circulantDetFour b * circulantDetFour c
@@ -509,9 +561,9 @@ public theorem c4Sq_groupDet_factors_prime_factor (a : Fin 4 × Fin 4 → ℤ)
     omega
   obtain ⟨l, hl, hd⟩ : ∃ l : ℤ, 8 * l - 3 ∈ primesFiveModEight ∧ 8 * l - 3 ∣ D * N := by
     rcases hcase with hb | hc | hcross
-    · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_det_of_cross b h₀ h₁ hpm.1 hb
+    · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_det_of_cross b hpm.1 hb
       exact ⟨l, hl, dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hd _) _⟩
-    · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_det_of_cross c hc₀ hc₁ hpm.2 hc
+    · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_det_of_cross c hpm.2 hc
       exact ⟨l, hl, dvd_mul_of_dvd_left (dvd_mul_of_dvd_right hd _) _⟩
     · obtain ⟨l, hl, hd⟩ := exists_prime_dvd_norm_product_of_cross a h₀ h₁ hN hcross
       exact ⟨l, hl, dvd_mul_of_dvd_right hd _⟩

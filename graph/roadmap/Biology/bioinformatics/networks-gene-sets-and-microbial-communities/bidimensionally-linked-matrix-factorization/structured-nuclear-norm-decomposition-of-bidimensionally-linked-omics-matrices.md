@@ -4,7 +4,7 @@
 
 $$\mathbf X_{\cdot\cdot}=\sum_{k=1}^K\mathbf S^{(k)}_{\cdot\cdot}+\mathbf E_{\cdot\cdot},\qquad \mathbf S^{(k)}_{ij}=\begin{cases}\mathbf U^{(k)}_i\mathbf V^{(k)T}_j&\text{if }\mathbf R[i,k]=\mathbf C[j,k]=1,\\ \mathbf 0&\text{otherwise,}\end{cases}$$
 
-where binary indicators $\mathbf R$ ($I\times K$) and $\mathbf C$ ($J\times K$) say which platforms and which cancer types module $k$ spans (by default all $(2^I-1)(2^J-1)$ contiguous combinations), each module is low rank, and $\mathbf E$ has independent unit-variance sub-Gaussian entries after scaling. Modules are estimated by
+where binary indicators $\mathbf R$ ($I\times K$) and $\mathbf C$ ($J\times K$) say which platforms and which cancer types module $k$ spans (by default all $(2^I-1)(2^J-1)$ pairs of a nonempty set of platforms and a nonempty set of cancer types), each module is low rank, and $\mathbf E$ has independent unit-variance sub-Gaussian entries after scaling. Modules are estimated by
 
 $$\min_{\{\mathbf S^{(k)}\}}\ \tfrac12\Big\|\mathbf X_{\cdot\cdot}-\sum_k\mathbf S^{(k)}_{\cdot\cdot}\Big\|_F^2+\sum_k\lambda_k\|\mathbf S^{(k)}_{\cdot\cdot}\|_*$$
 
@@ -18,7 +18,7 @@ the order of the largest singular value of the noise restricted to module $k$, s
 
 **Theorem (uniqueness).** A decomposition $\{\hat{\mathbf S}^{(k)}\}$ with SVDs $\hat{\mathbf S}^{(k)}=\mathbf U^{(k)}\hat{\mathbf D}^{(k)}\mathbf V^{(k)T}$ is uniquely identified among all decompositions of the same total signal by: (1) it minimizes the structured penalty $\sum_k\lambda_k\|\mathbf S^{(k)}\|_*$; (2) for each row set $i$, the left singular vectors $\{\hat{\mathbf U}^{(k)}_i[\cdot,r]:\mathbf R[i,k]=1,\ \hat D^{(k)}[r,r]>0\}$ are linearly independent; (3) for each column set $j$, the right singular vectors $\{\hat{\mathbf V}^{(k)}_j[\cdot,r]:\mathbf C[j,k]=1,\ \hat D^{(k)}[r,r]>0\}$ are linearly independent.
 
-The objective equals, up to constants, the negative log joint likelihood under Gaussian noise and independent Gaussian priors $\mathcal N(0,1/\lambda_k)$ on the loadings $\mathbf U^{(k)}$ and scores $\mathbf V^{(k)}$, so the solution is a posterior mode.
+If every module may have enough factors, the objective equals, up to constants, the negative log joint likelihood under Gaussian noise and independent Gaussian priors $\mathcal N(0,1/\lambda_k)$ on the loadings $\mathbf U^{(k)}$ and scores $\mathbf V^{(k)}$, minimized over the factorizations $\mathbf S^{(k)}=\mathbf U^{(k)}\mathbf V^{(k)T}$ of each module. So the solution, with factorizations that attain this minimum, is a posterior mode.
 
 ## Expansion
 

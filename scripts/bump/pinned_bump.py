@@ -14,7 +14,10 @@ Entry points (see .github/workflows/bump-pinned-release.yml and bump-guard.yml):
            apply the tag to lean-toolchain, lakefile.toml, README version
            lines and the pin-policy constants (atlas
            check_lake_surface.py), run `lake update`, and verify the
-           manifest. Writes only the working tree; commits nothing, pushes
+           manifest. `--dep-tag NAME=TAG` pins a dependency at a tag that
+           fixes the target release (ALLOWED_FIX_TAGS) instead of the
+           release tag itself; the workflow passes none, so that is done
+           by hand. Writes only the working tree; commits nothing, pushes
            nothing, opens nothing, so `lake update` (which executes the
            newly tagged Lean/Lake) never sees a write-capable token.
            Hands only the prepared files (`prepared_files`) to the publish
@@ -30,6 +33,7 @@ Entry points (see .github/workflows/bump-pinned-release.yml and bump-guard.yml):
            (recovery from a push followed by a PR-creation failure); a
            branch with no PR and a different tree fails visibly for a human.
            No auto-merge: a human merges after CI green plus repairs.
+           Takes the same `--dep-tag` options as validate-prepared.
   validate-prepared
            Trusted-script revalidation of a prepared tree after overlay,
            run in the publish job BEFORE the App token is minted (and
@@ -39,6 +43,8 @@ Entry points (see .github/workflows/bump-pinned-release.yml and bump-guard.yml):
            semantically revalidates every prepared file (manifest,
            lakefile, pin-policy, docs) against the
            trusted base tree and the live tags, with a read-only token.
+           Every dependency must be at the release tag, or at the one
+           `--dep-tag` names here: the tree's own lakefile is not asked.
   merge-group-pr
            Parse a merge-group head ref (gh-readonly-queue/<branch>/
            pr-<number>-...) to its PR number. Legacy helper retained for
@@ -50,18 +56,25 @@ Entry points (see .github/workflows/bump-pinned-release.yml and bump-guard.yml):
   guard    Run on every PR touching (or renaming) any file, from the base
            checkout (pull_request and merge_group). Validates a pin-change PR
            without building it or running any PR code. Adapted from
-           TauCeti's check-bump.sh: the complete lakefile compared after
-           normalizing only the configured pinned revs; toolchain matches
-           that tag and the tag exists in the Lean repo too; every direct
-           manifest entry equals the base entry except rev/inputRev, with
-           rev == that dep's tag SHA; the transitive manifest is exactly
+           TauCeti's check-bump.sh. In a bump to a new release: the complete
+           lakefile compared after normalizing only the configured pinned
+           revs; toolchain matches that tag and the tag exists in the Lean
+           repo too; every dependency is at that tag or at a listed one that
+           fixes it (ALLOWED_FIX_TAGS); every direct manifest entry equals
+           the base entry except rev/inputRev, with rev == the SHA of that
+           dep's tag in lakefile.toml; the transitive manifest is exactly
            the union of the deps' manifests at the tag (conflicts between
            upstream manifests fail instead of silently winning); no
            duplicate package names; pin-policy constants match the new
            tag/SHAs; configured doc files match the base file with the
            new tag applied (a pin-change PR cannot omit, revert, or
-           arbitrarily edit them); Mathlib@tag has a successful
-           master-push build (so its oleans are published to the cache).
+           arbitrarily edit them); Mathlib@tag has a successful push
+           build on master or stable (so its oleans are published to the
+           cache). In a pin change within one release: every direct manifest
+           entry of the base stays as it is, rev/inputRev included, and so
+           does its require in lakefile.toml, as the checks of a move run
+           only in a bump; a dependency may be added, at the release tag or
+           at a listed one that fixes it.
 
 Nothing here tracks nightly, master, last-known-good, or first-known-bad
 commits. A `-rc` tag is accepted only via an explicit manual dispatch with
@@ -91,6 +104,18 @@ from pathlib import Path, PurePosixPath
 FINAL_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 RC_RE = re.compile(r"^v(\d+)\.(\d+)\.(\d+)-rc(\d+)$")
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+# Mathlib publishes the oleans of its push builds on these branches. A patch
+# release (vX.Y.1) is built on `stable` alone: its commit never reaches master.
+MATHLIB_BUILD_BRANCHES = ("master", "stable")
+# The only tags of a release, besides `vX.Y.Z` itself, that a dependency may be
+# pinned at: (name, repository, tag), the tag being a `vX.Y.Z-<word>` that the
+# dependency made to fix its final release `vX.Y.Z`. The guard runs main's copy
+# of this file, so a new entry needs its own guard-code PR on main before the
+# bump that uses it. An old one can stay, as it counts for its own release alone.
+# scripts/check_lake_surface.py holds the same list.
+ALLOWED_FIX_TAGS: tuple[tuple[str, str, str], ...] = (
+    ("Physlib", "leanprover-community/physlib", "v4.37.1-mathlib-compatible"),
+)
 PIN_FILES = ("lean-toolchain", "lakefile.toml", "lake-manifest.json")
 # Guard code: a pin-change PR must never touch these. pinned_deps.json
 # is deliberately NOT in this list: it is data, and a same-pin PR may
@@ -128,6 +153,17 @@ def is_final(tag: str) -> bool:
 
 def is_version_tag(tag: str, *, allow_rc: bool) -> bool:
     return is_final(tag) or (allow_rc and RC_RE.match(tag) is not None)
+
+
+def release_of(name: str, repo: str, tag: str) -> str:
+    """The release that tag `tag` of dependency `name` from `repo` counts as:
+    `vX.Y.Z` for a `vX.Y.Z-<word>` in ALLOWED_FIX_TAGS, and any other tag
+    itself. So it equals a release for the release tag and for a listed tag
+    that fixes it, and for nothing else. An entry for a release candidate, or
+    for something that isn't a final release, counts for nothing."""
+    release, _, word = tag.partition("-")
+    listed = (name, repo, tag) in ALLOWED_FIX_TAGS
+    return release if listed and is_final(release) and word and not word.startswith("rc") else tag
 
 
 def bump_branch(target: str) -> str:
@@ -475,12 +511,15 @@ def lakefile_requires(root: Path) -> list[dict]:
 def check_lakefile_sources(
     base: Path, pr: Path, base_config: dict, pr_config: dict, tag: str,
 ) -> list[str]:
-    """Same-pin lakefile check: names and revs are not enough.
+    """Same-pin lakefile check: names and releases are not enough.
 
-    Existing requires must be unchanged except rev: scope/git/path (or
+    Existing requires must be unchanged. Another rev, even a tag of the
+    same release (release_of), would move the dependency past the checks
+    of a bump, such as Mathlib's published build; scope/git/path (or
     any other field) repointing would fetch different code on the next
     `lake update` while names and revs still match. New requires must
-    use an explicit `git` URL equal to the configured repo. A `scope`
+    be at the release `tag` or at a listed tag that fixes it (release_of),
+    and use an explicit `git` URL equal to the configured repo. A `scope`
     is NOT accepted for a new dependency: scope alone proves only the
     organization, not the exact repository -- a scoped Physlib with
     scope leanprover-community could resolve (via the package registry)
@@ -504,10 +543,10 @@ def check_lakefile_sources(
         pr_entry = pr_reqs.get(name)
         if pr_entry is None:
             continue  # removal is caught by the require-names check
-        if dict(entry, rev=tag) != dict(pr_entry, rev=tag):
+        if entry != pr_entry:
             problems.append(
-                f"lakefile.toml require {name} changed fields other than rev "
-                f"(base {dict(entry, rev=tag)} vs PR {dict(pr_entry, rev=tag)}); "
+                f"lakefile.toml require {name} changed within a release "
+                f"(base {entry} vs PR {pr_entry}); its rev moves only in a bump, and "
                 "a source change needs a guard-code change with its own review"
             )
     for name, entry in pr_reqs.items():
@@ -516,6 +555,12 @@ def check_lakefile_sources(
         dep = pr_deps.get(name)
         if dep is None:
             continue  # caught by the require-names check
+        rev = entry.get("rev")
+        if not isinstance(rev, str) or release_of(name, dep["repo"], rev) != tag:
+            problems.append(
+                f"lakefile.toml require {name} is at {rev!r}; a new dependency must be at "
+                f"{tag} or at a tag that ALLOWED_FIX_TAGS lists for it"
+            )
         extra_fields = sorted(set(entry) - {"name", "git", "rev"})
         if extra_fields:
             problems.append(
@@ -1166,10 +1211,14 @@ def _failing_rules(
     return failed
 
 
-def _resolve_shas(client: GitHub, deps: list[dict], tag: str) -> tuple[dict[str, str], list[str]]:
+def _resolve_shas(
+    client: GitHub, deps: list[dict], tags: dict[str, str],
+) -> tuple[dict[str, str], list[str]]:
+    """Each dependency's commit at its tag in `tags`, and what did not resolve."""
     shas: dict[str, str] = {}
     problems: list[str] = []
     for dep in deps:
+        tag = tags[dep["name"]]
         sha = client.tag_sha(dep["repo"], tag)
         if sha is None:
             problems.append(f"could not resolve tag SHA for {dep['name']} {tag}")
@@ -1339,7 +1388,7 @@ def _simulate_file_rules(
 
 def validate_replacement_rules(
     base_config: dict, pr_config: dict, pr: Path, tag: str, client: GitHub,
-    timeout_s: float = 10.0,
+    timeout_s: float = 10.0, tags: dict[str, str] | None = None,
 ) -> list[str]:
     """Validate replacement rules against the PR tree, now and forward.
 
@@ -1353,7 +1402,8 @@ def validate_replacement_rules(
     rules are identity transforms, so a literal `v4\\.35\\.0` rule
     still matches; at the real next bump the generic rules rewrite
     the text first and it finds nothing). SHAs are resolved at the
-    current tag for both simulations (SHA patterns are tag-agnostic).
+    current tag (each dependency's own in `tags`, if it has one there)
+    for both simulations (SHA patterns are tag-agnostic).
     Static failures (bad placeholders, hardcoded literals, invalid
     regexes) are reported for every entry, added or kept.
     """
@@ -1367,7 +1417,10 @@ def validate_replacement_rules(
             f"replacement rules total {rule_count}, over the 64-rule cap"
         )
         return problems
-    shas, problems = _resolve_shas(client, pr_config["deps"], tag)
+    own = tags or {}
+    shas, problems = _resolve_shas(
+        client, pr_config["deps"],
+        {dep["name"]: own.get(dep["name"], tag) for dep in pr_config["deps"]})
     if problems:
         return problems
     # Chained transitions: current tag, then two synthetic forward tags
@@ -1581,9 +1634,8 @@ def cmd_config_paths(args: argparse.Namespace) -> int:
     return 0
 
 
-def current_tag(root: Path, config: dict) -> str:
-    """The single tag all pinned pins must agree on, or an error."""
-    toolchain = toolchain_tag(root)
+def dep_tags(root: Path, config: dict) -> dict[str, str]:
+    """The tag lakefile.toml pins each configured dependency at, by name."""
     revs = {}
     wanted = {dep["name"] for dep in config["deps"]}
     for entry in lakefile_requires(root):
@@ -1597,9 +1649,20 @@ def current_tag(root: Path, config: dict) -> str:
     missing = wanted - set(revs)
     if missing:
         raise ValueError(f"lakefile.toml is missing pinned deps: {sorted(missing)}")
-    tags = {toolchain, *revs.values()}
+    return revs
+
+
+def current_tag(root: Path, config: dict) -> str:
+    """The single release all pinned pins must agree on, or an error. A
+    dependency may be at a listed tag that fixes that release (release_of)."""
+    toolchain = toolchain_tag(root)
+    revs = dep_tags(root, config)
+    tags = {toolchain, *(release_of(dep["name"], dep["repo"], revs[dep["name"]])
+                         for dep in config["deps"])}
     if len(tags) != 1:
-        raise ValueError(f"pinned tags disagree: toolchain={toolchain!r} revs={revs}")
+        raise ValueError(
+            f"pinned tags disagree: toolchain={toolchain!r} revs={revs} (another tag of "
+            "the release counts only if ALLOWED_FIX_TAGS lists it for the dependency)")
     return toolchain
 
 
@@ -1749,17 +1812,23 @@ class GitHub:
                 return sha if SHA_RE.match(sha) else None
         return None
 
-    def successful_master_build_run(self, slug: str, sha: str) -> int | None:
-        """Id of a completed successful push build on master at sha, else None."""
+    def successful_build_run(self, slug: str, sha: str) -> int | None:
+        """Id of a completed successful push build at sha, on a branch whose
+        builds publish the oleans (MATHLIB_BUILD_BRANCHES), else None. The
+        query names the repository, the commit and the event, and each run is
+        checked for them as well, in case a filter of the query is lost."""
         runs = self.api(
             f"repos/{slug}/actions/workflows/build.yml/runs"
             f"?head_sha={sha}&event=push&per_page=20"
         ).get("workflow_runs", [])
         for run in runs:
             if (
-                run.get("head_branch") == "master"
+                run.get("head_branch") in MATHLIB_BUILD_BRANCHES
                 and run.get("status") == "completed"
                 and run.get("conclusion") == "success"
+                and run.get("event") == "push"
+                and run.get("head_sha") == sha
+                and (run.get("repository") or {}).get("full_name") == slug
             ):
                 return run.get("id")
         return None
@@ -1804,9 +1873,10 @@ class GitHub:
 
 def select_target(
     client: GitHub, root: Path, config: dict,
-    *, manual: str = "", allow_rc: bool = False,
+    *, manual: str = "", allow_rc: bool = False, tags: dict[str, str] | None = None,
 ) -> tuple[str, int | None, str]:
-    """Return (target, mathlib_run_id, reason). Empty target means no-op."""
+    """Return (target, mathlib_run_id, reason). Empty target means no-op.
+    `tags` names the dependencies pinned at another tag of a manual target."""
     if allow_rc and not manual:
         return (
             "", None,
@@ -1817,18 +1887,20 @@ def select_target(
         _require_explicit_rc_target(manual, allow_rc=allow_rc)
     current = current_tag(root, config)
     slugs = [config["toolchain_repo"]] + [dep["repo"] for dep in config["deps"]]
+    own = {dep["repo"]: tags[dep["name"]] for dep in config["deps"] if dep["name"] in (tags or {})}
     tags_by_slug: dict[str, list[str]] = {}
     for slug in slugs:
         tags_by_slug[slug] = [
             entry["name"]
             for entry in client.tags(slug)
             if is_version_tag(entry.get("name", ""), allow_rc=allow_rc)
+            or entry.get("name", "") == own.get(slug)
         ]
     if manual:
         if not is_version_tag(manual, allow_rc=allow_rc):
             raise ValueError(f"manual target {manual!r} is not a version tag")
         target = manual
-        missing = [s for s in slugs if target not in tags_by_slug[s]]
+        missing = [s for s in slugs if own.get(s, target) not in tags_by_slug[s]]
         if missing:
             return "", None, f"manual target {target} is missing in: {', '.join(missing)}"
     else:
@@ -1852,14 +1924,15 @@ def select_target(
         if version_key(target) <= version_key(current):
             return "", None, f"target {target} is not newer than current {current}"
     mathlib = next(d for d in config["deps"] if d["name"] == "mathlib")
-    sha = client.tag_sha(mathlib["repo"], target)
+    sha = client.tag_sha(mathlib["repo"], own.get(mathlib["repo"], target))
     if not sha:
         return "", None, f"could not resolve tag SHA for mathlib {target}"
-    run_id = client.successful_master_build_run(mathlib["repo"], sha)
+    run_id = client.successful_build_run(mathlib["repo"], sha)
     if run_id is None:
         return "", None, (
-            f"mathlib {target} ({sha}) has no completed successful master-push "
-            "build yet, so its oleans may not be published; retry on a later tick"
+            f"mathlib {target} ({sha}) has no completed successful push build on "
+            f"{' or '.join(MATHLIB_BUILD_BRANCHES)} yet, so its oleans may not be "
+            "published; retry on a later tick"
         )
     return target, run_id, f"target {target} (mathlib {sha}, build run {run_id})"
 
@@ -1895,9 +1968,10 @@ def apply_replacements_to_text(
 
 def apply_pin_edits(
     root: Path, config: dict, current: str, target: str,
-    shas: dict[str, str] | None = None,
+    shas: dict[str, str] | None = None, tags: dict[str, str] | None = None,
 ) -> list[str]:
-    """Edit toolchain, lakefile revs, and doc + pin-policy version lines."""
+    """Edit toolchain, lakefile revs (a dependency's own tag in `tags`, else
+    the target), and doc + pin-policy version lines."""
     shas = shas or {}
     changed: list[str] = []
     toolchain_path = root / "lean-toolchain"
@@ -1911,8 +1985,9 @@ def apply_pin_edits(
     for i, block in enumerate(blocks[1:], start=1):
         name_match = re.search(r'(?m)^name\s*=\s*"([^"]+)"', block)
         if name_match and name_match.group(1) in wanted:
+            rev = (tags or {}).get(name_match.group(1), target)
             new_block, count = re.subn(
-                r'(?m)^(rev\s*=\s*")[^"]*(")', rf"\g<1>{target}\g<2>", block, count=1
+                r'(?m)^(rev\s*=\s*")[^"]*(")', rf"\g<1>{rev}\g<2>", block, count=1
             )
             if count != 1:
                 raise ValueError(f"could not replace rev in lakefile block {i}")
@@ -2003,9 +2078,13 @@ def _upstream_config_files(client: GitHub, slug: str, sha: str) -> set[str] | No
 
 def verify_manifest(
     client: GitHub, root: Path, config: dict, target: str,
-    base_manifest: dict | None = None,
+    base_manifest: dict | None = None, *, same_release: bool = False,
 ) -> list[str]:
-    """Check direct + transitive manifest entries against deps@target."""
+    """Check direct + transitive manifest entries against each dependency at
+    its lakefile.toml tag: `target`, or a listed tag that fixes it (release_of).
+    Against the base manifest, a direct entry may change its rev and inputRev,
+    but not within a release (`same_release`), where only a bump may move it."""
+    may_change = () if same_release else ("rev", "inputRev")
     problems: list[str] = []
     manifest = load_manifest(root)
     problems.extend(check_no_duplicate_packages(manifest, "PR manifest"))
@@ -2030,17 +2109,24 @@ def verify_manifest(
         problems.append(f"lakefile.toml unreadable for manifest validation: {exc}")
         return problems
     shas: dict[str, str] = {}
+    tags: dict[str, str] = {}
     for name, dep in wanted.items():
-        sha = client.tag_sha(dep["repo"], target)
-        if sha is None:
-            problems.append(f"could not resolve tag SHA for {name} {target}")
+        tag = reqs[name].get("rev") if name in reqs else target
+        if not isinstance(tag, str) or release_of(name, dep["repo"], tag) != target:
+            problems.append(
+                f"{name}: lakefile.toml rev {tag!r} is neither {target} nor a tag that "
+                "ALLOWED_FIX_TAGS lists for it")
             continue
-        shas[name] = sha
+        sha = client.tag_sha(dep["repo"], tag)
+        if sha is None:
+            problems.append(f"could not resolve tag SHA for {name} {tag}")
+            continue
+        shas[name], tags[name] = sha, tag
         entry = direct.get(name)
         if entry is None:
             continue
-        if entry.get("inputRev") != target:
-            problems.append(f"{name}: inputRev {entry.get('inputRev')!r} != {target!r}")
+        if entry.get("inputRev") != tag:
+            problems.append(f"{name}: inputRev {entry.get('inputRev')!r} != {tag!r}")
         if entry.get("rev") != sha:
             problems.append(f"{name}: rev {entry.get('rev')!r} != tag SHA {sha}")
         # These hold for every direct entry, including one the base tree
@@ -2086,7 +2172,7 @@ def verify_manifest(
         if config_files is None:
             problems.append(f"{name}: could not determine upstream lakefile")
         elif not config_files:
-            problems.append(f"{name}: no lakefile in upstream repo at {target}")
+            problems.append(f"{name}: no lakefile in upstream repo at {tag}")
         elif entry.get("configFile") not in config_files:
             problems.append(
                 f"{name}: configFile {entry.get('configFile')!r} not in upstream "
@@ -2097,12 +2183,13 @@ def verify_manifest(
             if base_entry is not None:
                 diff = sorted(
                     k for k in set(entry) | set(base_entry)
-                    if k not in ("rev", "inputRev") and entry.get(k) != base_entry.get(k)
+                    if k not in may_change and entry.get(k) != base_entry.get(k)
                 )
                 if diff:
                     problems.append(
                         f"{name}: manifest entry differs from base in {diff} "
-                        "(only rev/inputRev may change)"
+                        f"(only {'/'.join(may_change)} may change)" if may_change else
+                        f"{name}: manifest entry changed within a release in {diff}"
                     )
     # Transitive entries must be exactly the union of the deps' manifests.
     # Conflicting records for one package from different upstream manifests
@@ -2114,7 +2201,7 @@ def verify_manifest(
             continue
         upstream = json.loads(client.contents(dep["repo"], "lake-manifest.json", sha))
         problems.extend(
-            check_no_duplicate_packages(upstream, f"{name}@{target} manifest")
+            check_no_duplicate_packages(upstream, f"{name}@{tags[name]} manifest")
         )
         for pkg in upstream.get("packages", []):
             if pkg.get("name") in wanted:
@@ -2184,12 +2271,14 @@ def push_branch(repo: str, branch: str, token: str) -> None:
     )
 
 
-def resolve_shas(client: GitHub, config: dict, target: str) -> dict[str, str]:
+def resolve_shas(client: GitHub, config: dict, target: str, tags: dict[str, str]) -> dict[str, str]:
+    """Each dependency's commit at its own tag in `tags`, else at the target."""
     shas = {}
     for dep in config["deps"]:
-        sha = client.tag_sha(dep["repo"], target)
+        tag = tags.get(dep["name"], target)
+        sha = client.tag_sha(dep["repo"], tag)
         if sha is None:
-            raise ValueError(f"could not resolve tag SHA for {dep['name']} {target}")
+            raise ValueError(f"could not resolve tag SHA for {dep['name']} {tag}")
         shas[dep["name"]] = sha
     toolchain_sha = client.tag_sha(config["toolchain_repo"], target)
     if toolchain_sha is None:
@@ -2197,8 +2286,28 @@ def resolve_shas(client: GitHub, config: dict, target: str) -> dict[str, str]:
     return shas
 
 
+def parse_dep_tags(values: list[str], config: dict, target: str) -> dict[str, str]:
+    """The `--dep-tag NAME=TAG` options by name: each names one pinned
+    dependency and a listed tag that fixes the target release (release_of)."""
+    repos = {dep["name"]: dep["repo"] for dep in config["deps"]}
+    tags: dict[str, str] = {}
+    for value in values:
+        name, _, tag = value.partition("=")
+        if name not in repos or name in tags:
+            raise ValueError(f"--dep-tag {value}: {name!r} is not a pinned dependency, or given twice")
+        if tag == target or release_of(name, repos[name], tag) != target:
+            raise ValueError(f"--dep-tag {value}: ALLOWED_FIX_TAGS lists no such tag of {name} for {target}")
+        tags[name] = tag
+    return tags
+
+
+def own_tags_note(tags: dict[str, str], release: str) -> str:
+    """`, NAME at TAG` for each dependency that is not at the release tag."""
+    return "".join(f", {name} at {tag}" for name, tag in sorted(tags.items()) if tag != release)
+
+
 def validate_target(client: GitHub, root: Path, config: dict, target: str,
-                    *, allow_rc: bool) -> None:
+                    *, allow_rc: bool, tags: dict[str, str]) -> None:
     if not is_version_tag(target, allow_rc=allow_rc):
         raise ValueError(f"target {target!r} is not a version tag")
     current = current_tag(root, config)
@@ -2207,7 +2316,7 @@ def validate_target(client: GitHub, root: Path, config: dict, target: str,
     # Revalidate against the live tags + cache, so a stale or forged job
     # output cannot smuggle a target past the selector into the App-token job.
     selected, _run_id, reason = select_target(
-        client, root, config, manual=target, allow_rc=allow_rc
+        client, root, config, manual=target, allow_rc=allow_rc, tags=tags
     )
     if selected != target:
         raise ValueError(f"target {target} failed revalidation: {reason}")
@@ -2219,10 +2328,11 @@ def cmd_prepare(args: argparse.Namespace) -> int:
     client = GitHub()
     target = args.target
     try:
-        validate_target(client, root, config, target, allow_rc=args.allow_rc)
+        tags = parse_dep_tags(args.dep_tag, config, target)
+        validate_target(client, root, config, target, allow_rc=args.allow_rc, tags=tags)
         base_manifest = load_manifest(root)
-        shas = resolve_shas(client, config, target)
-        changed = apply_pin_edits(root, config, current_tag(root, config), target, shas)
+        shas = resolve_shas(client, config, target, tags)
+        changed = apply_pin_edits(root, config, current_tag(root, config), target, shas, tags)
         print(f"edited: {', '.join(changed)}")
         run(["lake", "update"], cwd=root)
         problems = verify_manifest(client, root, config, target, base_manifest)
@@ -2234,7 +2344,8 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         for problem in problems:
             print(f"  - {problem}")
         return 1
-    print(f"prepare: OK - tree prepared for {target} (nothing committed or pushed)")
+    print(f"prepare: OK - tree prepared for {target}{own_tags_note(tags, target)} "
+          "(nothing committed or pushed)")
     return 0
 
 
@@ -2253,7 +2364,7 @@ def _git_show(root: Path, rel: str) -> str:
 
 def validate_prepared_contents(
     client: GitHub, root: Path, config: dict, target: str, *, allow_rc: bool,
-    base_files: dict[str, str] | None = None,
+    base_files: dict[str, str] | None = None, tags: dict[str, str] | None = None,
 ) -> list[str]:
     """Semantic problems in a prepared tree at ``target``, or [].
 
@@ -2265,6 +2376,9 @@ def validate_prepared_contents(
     pin-policy file and the doc replacements. A compromised prepare step that rewrites a
     whitelisted file to arbitrary contents fails here, before any
     write credential exists, even though the filenames are unchanged.
+    Each dependency must be at its tag in ``tags``, else at ``target``:
+    the caller names the tags (``--dep-tag``), never the prepared lakefile,
+    which that step could have moved to another tag of the release.
     """
     problems: list[str] = []
     if allow_rc and RC_RE.fullmatch(target) is None:
@@ -2285,8 +2399,14 @@ def validate_prepared_contents(
             "run prepare first on the same checkout"
         )
         return problems
+    asked = {dep["name"]: (tags or {}).get(dep["name"], target) for dep in config["deps"]}
+    for name, tag in dep_tags(root, config).items():
+        if tag != asked[name]:
+            problems.append(f"prepared tree has {name} at {tag}, not {asked[name]}")
+    if problems:
+        return problems
     try:
-        shas = resolve_shas(client, config, target)
+        shas = resolve_shas(client, config, target, asked)
     except ValueError as exc:
         return problems + [str(exc)]
 
@@ -2356,17 +2476,19 @@ def validate_prepared_contents(
 
     # The target must still exist with a published Mathlib cache.
     mathlib = next(d for d in config["deps"] if d["name"] == "mathlib")
-    sha = client.tag_sha(mathlib["repo"], target)
-    if sha and client.successful_master_build_run(mathlib["repo"], sha) is None:
-        problems.append(f"mathlib {target} has no successful master-push build")
+    if client.successful_build_run(mathlib["repo"], shas["mathlib"]) is None:
+        problems.append(
+            f"mathlib {target} has no successful push build on {' or '.join(MATHLIB_BUILD_BRANCHES)}")
     return problems
 
 
 def validate_prepared_tree(
-    client: GitHub, root: Path, config: dict, target: str, *, allow_rc: bool
+    client: GitHub, root: Path, config: dict, target: str, *, allow_rc: bool,
+    tags: dict[str, str] | None = None,
 ) -> str:
-    """Validate a prepared tree: it must already be at target, and the
-    target must still exist in every repo with a published Mathlib cache.
+    """Validate a prepared tree: it must already be at target, and each
+    dependency at its tag in `tags`, else at target. Those tags must still
+    exist, Mathlib's with a published cache.
     Returns the base tag the tree was prepared from (from HEAD)."""
     if not is_version_tag(target, allow_rc=allow_rc):
         raise ValueError(f"target {target!r} is not a version tag")
@@ -2376,7 +2498,7 @@ def validate_prepared_tree(
             "run prepare first on the same checkout"
         )
     problems = validate_prepared_contents(
-        client, root, config, target, allow_rc=allow_rc
+        client, root, config, target, allow_rc=allow_rc, tags=tags
     )
     if problems:
         raise ValueError(
@@ -2417,8 +2539,9 @@ def cmd_finish(args: argparse.Namespace) -> int:
     target = args.target
     try:
         check_prepare_base()
+        tags = parse_dep_tags(args.dep_tag, config, target)
         base_tag = validate_prepared_tree(
-            client, root, config, target, allow_rc=args.allow_rc
+            client, root, config, target, allow_rc=args.allow_rc, tags=tags
         )
     except (ValueError, RuntimeError) as exc:
         print(f"finish: FAIL - {exc}", file=sys.stderr)
@@ -2469,9 +2592,10 @@ def cmd_finish(args: argparse.Namespace) -> int:
         return 1
     rows = []
     for dep in config["deps"]:
+        tag = tags.get(dep["name"], target)
         rows.append(
-            f"| {dep['name']} | `{base_tag}` | `{target}` | "
-            f"{client.tag_sha(dep['repo'], target)} |"
+            f"| {dep['name']} | `{base_tag}` | `{tag}` | "
+            f"{client.tag_sha(dep['repo'], tag)} |"
         )
     body = (
         f"Bump the pinned Lean/Mathlib release from `{base_tag}` to `{target}`.\n\n"
@@ -2480,7 +2604,8 @@ def cmd_finish(args: argparse.Namespace) -> int:
         + "\n\n"
         + "Opened automatically by the pinned-release bump workflow "
         "(selector: newest final release tag present in every pinned repo; "
-        "Mathlib@target has a successful master-push build, so its oleans are published).\n\n"
+        "Mathlib@target has a successful push build on "
+        f"{' or '.join(MATHLIB_BUILD_BRANCHES)}, so its oleans are published).\n\n"
         "Checklist before merging: CI green; commit source repairs on this branch if CI "
         "fails (the bot never rewrites this branch once it exists); do not delete "
         "`MathlibExt/BACKPORTS.md` rows on the strength of the bump alone — each row's "
@@ -2536,7 +2661,8 @@ def cmd_validate_prepared(args: argparse.Namespace) -> int:
     target = args.target
     try:
         problems = validate_prepared_contents(
-            client, root, config, target, allow_rc=args.allow_rc
+            client, root, config, target, allow_rc=args.allow_rc,
+            tags=parse_dep_tags(args.dep_tag, config, target),
         )
     except (ValueError, RuntimeError) as exc:
         print(f"validate-prepared: FAIL - {exc}", file=sys.stderr)
@@ -2827,9 +2953,9 @@ def cmd_guard(args: argparse.Namespace) -> int:
             # tag SHA per dependency through the API, so it runs only when
             # the PR changes the config or a file a rule rewrites.
             if replacement_rule_inputs_changed(changed, merge_base, pr, base_config, pr_config):
-                problems.extend(
-                    validate_replacement_rules(base_config, pr_config, pr, base_tag_only, client)
-                )
+                problems.extend(validate_replacement_rules(
+                    base_config, pr_config, pr, base_tag_only, client,
+                    tags=dep_tags(base, base_config)))
         if problems:
             print("guard: FAIL")
             for problem in problems:
@@ -2862,6 +2988,7 @@ def cmd_guard(args: argparse.Namespace) -> int:
     try:
         base_tag = current_tag(base, base_config)
         pr_tag = current_tag(pr, pr_config)
+        pr_tags = dep_tags(pr, pr_config)
     except ValueError as exc:
         print(f"guard: FAIL - {exc}")
         return 1
@@ -2890,9 +3017,10 @@ def cmd_guard(args: argparse.Namespace) -> int:
             base / "lean-toolchain"
         ).read_text(encoding="utf-8").strip():
             problems.append("same-pin change must not change lean-toolchain")
-        # Existing requires must keep their source fields (scope/git/path):
-        # names and revs alone would let a scope repoint to an attacker's
-        # fork pass.
+        # Existing requires must keep their rev and source fields
+        # (scope/git/path), and their manifest entries (below) their commit:
+        # names and the release alone would let another tag of the release,
+        # or a scope repoint to an attacker's fork, pass.
         problems.extend(
             check_lakefile_sources(base, pr, base_config, pr_config, base_tag)
         )
@@ -2900,11 +3028,11 @@ def cmd_guard(args: argparse.Namespace) -> int:
         # a broken rule bricks the next bump and the monotonic policy
         # then blocks repairing it. Also catches doc edits in this PR
         # that break an existing rule's match.
-        problems.extend(
-            validate_replacement_rules(base_config, pr_config, pr, base_tag, client)
-        )
+        problems.extend(validate_replacement_rules(
+            base_config, pr_config, pr, base_tag, client, tags=pr_tags))
         try:
-            problems.extend(verify_manifest(client, pr, pr_config, base_tag, base_manifest))
+            problems.extend(verify_manifest(
+                client, pr, pr_config, base_tag, base_manifest, same_release=True))
         except (OSError, ValueError) as exc:
             problems.append(f"PR manifest is unreadable or malformed: {exc}")
         if client.tag_sha(base_config["toolchain_repo"], base_tag) is None:
@@ -2916,7 +3044,7 @@ def cmd_guard(args: argparse.Namespace) -> int:
             for problem in problems:
                 print(f"  - {problem}")
             return 1
-        print(f"guard: PASS - same-pin change at {base_tag} validated")
+        print(f"guard: PASS - same-pin change at {base_tag} validated{own_tags_note(pr_tags, base_tag)}")
         return 0
     # Bump: pr_tag > base_tag. The config must be unchanged here: an
     # extension belongs in a same-pin PR first, so the bump validates
@@ -2951,7 +3079,7 @@ def cmd_guard(args: argparse.Namespace) -> int:
     shas = None
     if pin_policy:
         try:
-            shas = resolve_shas(client, config, pr_tag)
+            shas = resolve_shas(client, config, pr_tag, pr_tags)
             base_text = (base / pin_policy["path"]).read_text(encoding="utf-8")
             pr_text = (pr / pin_policy["path"]).read_text(encoding="utf-8")
             expected = apply_replacements_to_text(
@@ -2994,7 +3122,7 @@ def cmd_guard(args: argparse.Namespace) -> int:
                 )
                 continue
             if shas is None:
-                shas = resolve_shas(client, config, pr_tag)
+                shas = resolve_shas(client, config, pr_tag, pr_tags)
             expected = base_file.read_text(encoding="utf-8")
             for entry in entries:
                 expected = apply_replacements_to_text(
@@ -3023,15 +3151,16 @@ def cmd_guard(args: argparse.Namespace) -> int:
             f"Lean tag {pr_tag} does not exist in {config['toolchain_repo']}"
         )
     mathlib = next(d for d in config["deps"] if d["name"] == "mathlib")
-    sha = client.tag_sha(mathlib["repo"], pr_tag)
-    if sha and client.successful_master_build_run(mathlib["repo"], sha) is None:
-        problems.append(f"mathlib {pr_tag} has no successful master-push build (cache unpublished)")
+    sha = client.tag_sha(mathlib["repo"], pr_tags.get("mathlib", pr_tag))
+    if sha and client.successful_build_run(mathlib["repo"], sha) is None:
+        problems.append(f"mathlib {pr_tag} has no successful push build on "
+                        f"{' or '.join(MATHLIB_BUILD_BRANCHES)} (cache unpublished)")
     if problems:
         print("guard: FAIL")
         for problem in problems:
             print(f"  - {problem}")
         return 1
-    print(f"guard: PASS - pinned bump {base_tag} -> {pr_tag} validated")
+    print(f"guard: PASS - pinned bump {base_tag} -> {pr_tag} validated{own_tags_note(pr_tags, pr_tag)}")
     return 0
 
 
@@ -3068,6 +3197,11 @@ def main(argv: list[str] | None = None) -> int:
     p_validate.add_argument("target")
     p_validate.add_argument("--allow-rc", action="store_true")
     p_validate.set_defaults(func=cmd_validate_prepared)
+    for command in (p_prepare, p_finish, p_validate):
+        command.add_argument(
+            "--dep-tag", action="append", default=[], metavar="NAME=TAG",
+            help="pin dependency NAME at TAG, a tag in ALLOWED_FIX_TAGS that fixes the "
+                 "target release; repeatable")
     p_mg = sub.add_parser(
         "merge-group-pr",
         help="print the PR number for a merge-group head ref")

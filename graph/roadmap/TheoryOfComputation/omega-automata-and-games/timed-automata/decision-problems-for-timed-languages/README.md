@@ -3,6 +3,8 @@
 Undecidable questions about the timed languages that timed automata accept—universality, determinizability, complementability, clock minimization, deterministic membership, opacity, monitorability and timed regularity—together with the channel-system and Turing-machine problems used in their reductions.
 
 - [Clock minimization of timed automata is undecidable](clock-minimization-is-undecidable.md)
+- [Universality of timed automata with two clocks over finite timed words is undecidable](universality-with-two-clocks-over-finite-timed-words-is-undecidable.md)
+- [Two clocks recognize the timed words that are not unit-delay runs of a channel machine](two-clocks-recognize-the-failures-of-unit-delay-runs.md)
 - [Timed words with n pairs of letters one time unit apart need n clocks](timed-words-with-n-unit-gaps-need-n-clocks.md)
 - [A timed language that needs n clocks exactly when a given automaton is not universal](universality-to-clock-minimization.md)
 - [Deterministic membership of one-clock timed automata is undecidable](deterministic-membership-for-one-clock-timed.md)

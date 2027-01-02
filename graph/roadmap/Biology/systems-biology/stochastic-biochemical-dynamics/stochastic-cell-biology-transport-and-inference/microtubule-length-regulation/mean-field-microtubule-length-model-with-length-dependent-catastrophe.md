@@ -21,7 +21,7 @@ where $\psi_\alpha : \mathbb{R}_+ \to [0,1]$ is increasing and $C^1$ with $\psi_
 
 The source's claims beyond the statement above. Nelson, Rolls, Ciocanel and McKinley (Proposition 3.3 of the arXiv version) nondimensionalize lengths by $L_0$ and time by $1/\lambda^+_{s \to g}$, writing $\ell = L/L_0$, $\tilde T = T_{\mathrm{tot}}/L_0$, $\ell_0 = 1$ for the scaled characteristic length and $\eta^\pm = \gamma L_0/\lambda^\pm_{g \to s}$, and state that if $\eta^\pm \ge 0$, $\tilde T > N\ell_0$ and all other nondimensional constants are positive, then for every initial condition $(\ell, g^+, g^-)$ in $\mathcal{O} = (0, \tilde T/N) \times (0,1) \times (0,1)$ there is a unique global solution, $\overline{\mathcal{O}}$ is forward invariant, and there is a unique steady state $(\ell_*, g_*^+, g_*^-)$ in $\mathcal{O}$. A version of this is proved on the page [Exists unique global solution and equilibrium](exists-unique-global-solution-and-equili.md).
 
-## Expansion
+## Proof sketch
 
 On every face of the box the vector field points inward: at $g^\pm = 0$ the rescue term is positive, at $g^\pm = 1$ the catastrophe rate is at least $\lambda_{\min} > 0$, at $\ell = 0$ there is growth but no loss ($\psi_\alpha(0) = 0$), and at $\ell = \tilde T/N$ free tubulin is exhausted. With Lipschitz right-hand sides this gives global existence and uniqueness. For the steady state, each $g^\pm$ balances at
 

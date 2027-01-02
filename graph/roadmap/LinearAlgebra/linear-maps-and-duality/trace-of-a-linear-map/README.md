@@ -2,3 +2,4 @@
 
 - [Trace of a square matrix](trace.md)
 - [Trace of a product in either order](trace-mul-comm.md)
+- [Trace identity for the planar determinant](trace-identity-for-the-planar-determinant.md)

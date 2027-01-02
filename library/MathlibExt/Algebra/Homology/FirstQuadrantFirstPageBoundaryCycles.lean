@@ -59,7 +59,6 @@ noncomputable def horizontalFirstPageAdjacentBoundaryLift (p q : ℕ) :
   let j : ℤ := -(p : ℤ) - q
   have hij : (ComplexShape.up ℤ).Rel n j := by
     dsimp [n, j]
-    simp only [ComplexShape.up_Rel]
     omega
   let F := HomologicalComplex.eval C (ComplexShape.up ℤ) j
   let Sj := S.map F
@@ -119,7 +118,6 @@ theorem horizontalFirstPageAdjacentBoundaryCycles_d (p q : ℕ) :
     omega
   have hjk : (ComplexShape.up ℤ).Rel (-(p : ℤ) - q) k := by
     dsimp [k]
-    simp only [ComplexShape.up_Rel]
   have hm : Mono (S.f.f k) := by infer_instance
   let _ := hm
   have hcomm := S.f.comm (-(p : ℤ) - q) k

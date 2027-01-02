@@ -5,7 +5,7 @@ Let $X$ be a labelled class with $X_0=\varnothing$. A labelled set of $k$ compon
 ## Depends on
 
 - [Labelled combinatorial class](labelled-class.md)
-- [Sequence construction on a labelled class](labelled-sequence-construction.md)
+- [Labelled sequences of fixed length](labelled-sequences-of-fixed-length.md)
 
 ## Sources
 

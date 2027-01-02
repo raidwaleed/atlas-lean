@@ -1178,7 +1178,8 @@ private lemma certificate_posDef_of_hurwitz {ι υ : Type*} [Fintype ι] [Fintyp
   let L := A.toLin'.toContinuousLinearMap
   have hdx (t : ℝ) : HasDerivAt x (A *ᵥ x t) t := by
     have he := (hasDerivAt_exp_smul_const' L t).clm_apply (hasDerivAt_const t v)
-    simpa [x, Matrix.exp_to_clm, L, mul_apply_eq_comp, Function.comp_apply] using he
+    simp only [L, mul_apply_eq_comp, Matrix.exp_to_clm] at he
+    simpa [x] using he
   have hx₀ : x 0 = v := by simp [x, NormedSpace.exp_zero]
   have hne (t : ℝ) : x t ≠ 0 := by
     intro h

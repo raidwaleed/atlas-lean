@@ -33,9 +33,9 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.SmallObject Opposite
 
 namespace CategoryTheory.SmallObject.OriginalGoodification
 
-noncomputable section
-
 open OriginalCellWellOrderEnumeration
+
+noncomputable section
 
 variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
   {C : Type u} [cCategory : Category.{v} C] [HasColimitsOfSize.{w, w} C]
@@ -120,13 +120,7 @@ theorem historyBefore_preserves (i : Set.Iio j) :
 
 end
 
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
 noncomputable section
-
-open OriginalCellWellOrderEnumeration
 
 variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
   {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
@@ -225,13 +219,7 @@ theorem extendedHistory_restrict (i : OriginalCellWellOrderEnumeration.Index (P 
 
 end
 
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
 noncomputable section
-
-open OriginalCellWellOrderEnumeration
 
 variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P] [Nonempty P]
   {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
@@ -310,31 +298,6 @@ def fullHistorySections :
     (historyFunctor O M chi (after (P := P)) after_monotone).sections :=
   (historyInductionData O M chi hSource hTarget).sectionsMk (historySeed O M chi hSource hTarget)
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-attribute [local instance]
-  CategoryTheory.SmallObject.OriginalGoodification.indexNonempty
-  CategoryTheory.SmallObject.OriginalGoodification.indexWellFounded
-  CategoryTheory.SmallObject.OriginalGoodification.indexOrderBot
-  CategoryTheory.SmallObject.OriginalGoodification.indexSuccOrder
-
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P] [Nonempty P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
-
 /-- The constructed complete history supplies its actual full AFTER state. -/
 def fullAfterPrefix (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
     Prefix O M chi (after j) :=
@@ -378,58 +341,6 @@ def fullOriginalPrefix : Prefix O M chi (⊤ : LowerSet P) :=
     (fun i j => ⟨max i j, le_max_left _ _, le_max_right _ _⟩)
     fullAfter_cover
     (fullAfterPrefix_preserves O M chi hSource hTarget)
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
-
-/-- The whole original prefix producer also retains the arbitrary-root empty carrier. -/
-def fullOriginalPrefixAll : Prefix O M chi (⊤ : LowerSet P) := by
-  classical
-  by_cases hP : Nonempty P
-  · letI := hP
-    exact fullOriginalPrefix O M chi hSource hTarget
-  · exact {
-      ord := inferInstance
-      below := fun _ _ h => h
-      tree := CellTreeLowerRestriction.tree O M ⊤
-      labels := fun _ => rfl
-      comparison := OriginalLowerRestrictionComparison.comparison O M ⊤
-      good := {
-        presentable_source a := False.elim (hP ⟨a.1⟩)
-        presentable_target a := False.elim (hP ⟨a.1⟩)
-        predecessor_lt a := False.elim (hP ⟨a.1⟩) }
-      lowerUP := fun D _ => OriginalLowerRestrictionComparison.lowerIsColimit O M ⊤ D le_top }
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P] [Nonempty P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
 
 /-- The actual unique well-order extension retains its original stored history. -/
 def fullExtension (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
@@ -543,24 +454,6 @@ theorem fullAfterPrefix_new_cell (j : OriginalCellWellOrderEnumeration.Index (P 
   rw [hx]
   exact historyAfter_new_cell O M chi hSource hTarget j x
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P] [Nonempty P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
-
 theorem fullAfterPrefix_cell_squares (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
     PrefixCellSquares O M chi (fullAfterPrefix O M chi hSource hTarget j) := by
   intro a
@@ -583,51 +476,7 @@ theorem fullOriginalPrefix_cell_squares :
     (⟨a.1, by change labels a.1 ≤ i; exact le_rfl⟩ : after i)
     (fullAfterPrefix_cell_squares O M chi hSource hTarget i _)
 
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
-
-theorem fullOriginalPrefixAll_cell_squares :
-    PrefixCellSquares O M chi (fullOriginalPrefixAll O M chi hSource hTarget) := by
-  classical
-  by_cases hP : Nonempty P
-  · let _ := hP
-    unfold fullOriginalPrefixAll
-    rw [dite_eq_left hP]
-    exact fullOriginalPrefix_cell_squares O M chi hSource hTarget
-  · intro a
-    exact False.elim (hP ⟨a.1⟩)
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
-
+omit [Nonempty P] in
 theorem historyAfter_new_attaching (j : OriginalCellWellOrderEnumeration.Index (P := P))
     (x : ((OrderHom.Subtype.val (· ∈ Set.Iio j)).monotone.functor.op ⋙
       historyFunctor O M chi after after_monotone).sections) :
@@ -643,25 +492,6 @@ theorem historyAfter_new_attaching (j : OriginalCellWellOrderEnumeration.Index (
   let _ : Preorder (before j) := r.ord.toPreorder
   exact successorPrefix_new_attaching O M chi j r r.tree.lowerData
 
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P] [Nonempty P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
-
 theorem fullAfterPrefix_new_attaching (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
     let d := fullAfterPrefix O M chi hSource hTarget j
     let a : after j := ⟨labels.symm j, by change labels (labels.symm j) ≤ j; simp⟩
@@ -671,25 +501,6 @@ theorem fullAfterPrefix_new_attaching (j : OriginalCellWellOrderEnumeration.Inde
   obtain ⟨x, hx⟩ := fullAfterPrefix_eq_historyAfter O M chi hSource hTarget j
   rw [hx]
   exact historyAfter_new_attaching O M chi hSource hTarget j x
-
-
-end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
-noncomputable section
-
-open OriginalCellWellOrderEnumeration
-
-variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P] [Nonempty P]
-  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
-  {A : Type t} {s : A → Arrow C} {X : C}
-  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
-  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
-  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
-  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
 
 theorem fullAfterPrefix_attaching_squares (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
     PrefixAttachingSquares O M chi (fullAfterPrefix O M chi hSource hTarget j) := by
@@ -713,16 +524,39 @@ theorem fullOriginalPrefix_attaching_squares :
     (⟨a.1, by change labels a.1 ≤ i; exact le_rfl⟩ : after i)
     (fullAfterPrefix_attaching_squares O M chi hSource hTarget i _)
 
-
 end
-
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
 
 noncomputable section
 
-open TreeProjection
+variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
+  {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
+  {A : Type t} {s : A → Arrow C} {X : C}
+  (O : CellTree s X (P := P)) (M : LowerSetColimitData O.diagram)
+  (chi : Cardinal.{w}) [Fact chi.IsRegular] [IsCardinalLocallyPresentable C chi]
+  (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
+  (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
+
+/-- The whole original prefix producer also retains the arbitrary-root empty carrier. -/
+def fullOriginalPrefixAll : Prefix O M chi (⊤ : LowerSet P) := by
+  classical
+  by_cases hP : Nonempty P
+  · letI := hP
+    exact fullOriginalPrefix O M chi hSource hTarget
+  · exact {
+      ord := inferInstance
+      below := fun _ _ h => h
+      tree := CellTreeLowerRestriction.tree O M ⊤
+      labels := fun _ => rfl
+      comparison := OriginalLowerRestrictionComparison.comparison O M ⊤
+      good := {
+        presentable_source a := False.elim (hP ⟨a.1⟩)
+        presentable_target a := False.elim (hP ⟨a.1⟩)
+        predecessor_lt a := False.elim (hP ⟨a.1⟩) }
+      lowerUP := fun D _ => OriginalLowerRestrictionComparison.lowerIsColimit O M ⊤ D le_top }
+
+end
+
+noncomputable section
 
 variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFoundedLT P]
   {C : Type u} [cCategory : Category.{v} C] [HasPushouts C]
@@ -732,6 +566,16 @@ variable {P : Type w} [pOrder : PartialOrder P] [originalWellFounded : WellFound
   (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)
   (hTarget : ∀ p : P, IsCardinalPresentable (s (O.label p)).right chi)
 
+theorem fullOriginalPrefixAll_cell_squares :
+    PrefixCellSquares O M chi (fullOriginalPrefixAll O M chi hSource hTarget) := by
+  classical
+  by_cases hP : Nonempty P
+  · let _ := hP
+    unfold fullOriginalPrefixAll
+    rw [dite_eq_left hP]
+    exact fullOriginalPrefix_cell_squares O M chi hSource hTarget
+  · intro a
+    exact False.elim (hP ⟨a.1⟩)
 
 theorem fullOriginalPrefixAll_attaching_squares :
     PrefixAttachingSquares O M chi (fullOriginalPrefixAll O M chi hSource hTarget) := by
@@ -744,16 +588,9 @@ theorem fullOriginalPrefixAll_attaching_squares :
   · intro a
     exact False.elim (hP ⟨a.1⟩)
 
-
 end
 
-end CategoryTheory.SmallObject.OriginalGoodification
-
-namespace CategoryTheory.SmallObject.OriginalGoodification
-
 noncomputable section
-
-open OriginalCellWellOrderEnumeration
 
 variable {P : Type w} [pOrder : PartialOrder P] [WellFoundedLT P]
   {C : Type u} [cCategory : Category.{v} C] {A : Type t} {s : A → Arrow C} {X : C}

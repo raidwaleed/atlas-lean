@@ -139,7 +139,7 @@ private theorem tendsto_integral_of_tendsto_laplace {Ω Ω' ι : Type*} [Measura
     tendsto_of_tendsto_laplace (fun i => (ae_map_iff (hX i) measurableSet_Ici).2 (hX0 i))
       ((ae_map_iff hY measurableSet_Ici).2 hY0) fun θ hθ => ?_⟩ g
   have hc : Continuous fun x : ℝ => exp (-(θ * x)) := by fun_prop
-  simpa only [ProbabilityMeasure.coe_mk, integral_map hY hc.aestronglyMeasurable,
+  simpa only [Measure.coe_toProbabilityMeasure, integral_map hY hc.aestronglyMeasurable,
     integral_map (hX _) hc.aestronglyMeasurable] using h θ hθ
 
 /-! ### The first event of a clone -/

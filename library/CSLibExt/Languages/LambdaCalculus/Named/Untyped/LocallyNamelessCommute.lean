@@ -62,16 +62,12 @@ theorem closeRec_subst_of_ne {Var : Type u} [DecidableEq Var] {x y : Var} {k : �
   induction t generalizing k with
   | bvar i => rfl
   | fvar z =>
-    by_cases hxz : x = z
-    · subst hxz
-      simp [LocallyNameless.Untyped.Term.subst_fvar, LocallyNameless.Untyped.Term.closeRec_fvar,
+    rcases eq_or_ne x z with rfl | hxz
+    · simp [LocallyNameless.Untyped.Term.subst_fvar, LocallyNameless.Untyped.Term.closeRec_fvar,
         hyx, hfresh s k hy]
-    · by_cases hyz : y = z
-      · subst hyz
+    · rcases eq_or_ne y z with rfl | hyz <;>
         simp [LocallyNameless.Untyped.Term.subst_fvar, LocallyNameless.Untyped.Term.closeRec_fvar,
-          hxz, LocallyNameless.Untyped.Term.subst_bvar]
-      · simp [LocallyNameless.Untyped.Term.subst_fvar, LocallyNameless.Untyped.Term.closeRec_fvar,
-          hxz, hyz]
+          LocallyNameless.Untyped.Term.subst_bvar, *]
   | app l r ihl ihr =>
     simp only [LocallyNameless.Untyped.Term.subst_app, LocallyNameless.Untyped.Term.closeRec_app,
       ihl, ihr]
@@ -91,10 +87,9 @@ theorem toLocallyNameless_subst {Var : Type u} [DecidableEq Var] [HasFresh Var]
   | step m ih =>
     cases m with
     | var y =>
-      by_cases h : y = x
-      · subst h
-        simp [toLocallyNameless, subst_fvar]
-      · simp [toLocallyNameless, subst_fvar, h, Ne.symm h]
+      rcases eq_or_ne y x with rfl | h
+      · simp [toLocallyNameless, subst_fvar]
+      · simp [toLocallyNameless, subst_fvar, h, h.symm]
     | app m₁ m₂ =>
       have h₁ := ih m₁ (by simp only [Term.app.sizeOf_spec]; omega)
       have h₂ := ih m₂ (by simp only [Term.app.sizeOf_spec]; omega)
@@ -108,17 +103,14 @@ theorem toLocallyNameless_subst {Var : Type u} [DecidableEq Var] [HasFresh Var]
       rw [toLocallyNameless_eq_of_alphaEquiv (Term.subst.abs_fresh hz)]
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton, not_or] at hz
       obtain ⟨⟨hzm, hzr⟩, hzx, -⟩ := hz
-      have hzrfv : z ∉ (toLocallyNameless r).fv := by
+      have hfv {t : Term Var} (ht : z ∉ t.vars) : z ∉ (toLocallyNameless t).fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => hzr (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
-      have hzmfv : z ∉ (toLocallyNameless m').fv := by
-        rw [fv_toLocallyNameless]
-        exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
+        exact fun h => ht (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
       have hih := ih (m'.rename y z) (by
         rw [Term.rename_eq_sizeOf]; simp only [Term.abs.sizeOf_spec]; omega)
       simp only [toLocallyNameless, subst_abs]
-      rw [hih, toLocallyNameless_rename hzm, closeRec_subst_of_ne hzx hzrfv,
-        closeRec_subst_fvar_self hzmfv]
+      rw [hih, toLocallyNameless_rename hzm, closeRec_subst_of_ne hzx (hfv hzr),
+        closeRec_subst_fvar_self (hfv hzm)]
 
 /-- **One-step β-reduction of named terms.** Assume that every finite set of names misses some
 name. `NamedBeta m n` holds when `n` is obtained from `m` by contracting one β-redex
@@ -167,56 +159,42 @@ theorem exists_namedBeta_of_toLocallyNameless_beta {Var : Type u} [DecidableEq V
     (h : toLocallyNameless m ⭢βᶠ M') :
     ∃ m', NamedBeta m m' ∧ toLocallyNameless m' = M' := by
   open LocallyNameless.Untyped.Term in
-  suffices H : ∀ {T U : LocallyNameless.Untyped.Term Var}, T ⭢βᶠ U →
-      ∀ m : Term Var, toLocallyNameless m = T → ∃ m', NamedBeta m m' ∧ toLocallyNameless m' = U
-    from H h m rfl
-  intro T U hT
-  induction hT with
+  generalize hm : toLocallyNameless m = T at h
+  induction h generalizing m with
   | base hb =>
-    intro m hm
-    cases hb with
-    | beta _ _ =>
-      cases m with
-      | var => simp [toLocallyNameless] at hm
-      | abs => simp [toLocallyNameless] at hm
-      | app m₁ m₂ =>
-        simp only [toLocallyNameless, app.injEq] at hm
-        obtain ⟨h₁, rfl⟩ := hm
-        cases m₁ with
-        | var => simp [toLocallyNameless] at h₁
-        | app => simp [toLocallyNameless] at h₁
-        | abs y m₀ =>
-          simp only [toLocallyNameless, abs.injEq] at h₁
-          subst h₁
-          refine ⟨m₀[y := m₂], NamedBeta.beta y m₀ m₂, ?_⟩
-          rw [toLocallyNameless_subst,
-            ← close_open_to_subst _ _ _ (toLocallyNameless_lc m₀) (toLocallyNameless_lc m₂)]
-          rfl
-  | appL _ _ ih =>
-    intro m hm
+    obtain ⟨_, _⟩ := hb
     cases m with
-    | var => simp [toLocallyNameless] at hm
-    | abs => simp [toLocallyNameless] at hm
-    | app m₁ m₂ =>
-      simp only [toLocallyNameless, app.injEq] at hm
-      obtain ⟨rfl, h₂⟩ := hm
-      obtain ⟨m₂', hstep, heq⟩ := ih m₂ h₂
-      exact ⟨.app m₁ m₂', NamedBeta.appR m₁ hstep, by simp only [toLocallyNameless, heq]⟩
-  | appR _ _ ih =>
-    intro m hm
-    cases m with
-    | var => simp [toLocallyNameless] at hm
-    | abs => simp [toLocallyNameless] at hm
     | app m₁ m₂ =>
       simp only [toLocallyNameless, app.injEq] at hm
       obtain ⟨h₁, rfl⟩ := hm
-      obtain ⟨m₁', hstep, heq⟩ := ih m₁ h₁
-      exact ⟨.app m₁' m₂, NamedBeta.appL m₂ hstep, by simp only [toLocallyNameless, heq]⟩
-  | @abs M N xs _ ih =>
-    intro m hm
+      cases m₁ with
+      | abs y m₀ =>
+        simp only [toLocallyNameless, abs.injEq] at h₁
+        subst h₁
+        refine ⟨m₀[y := m₂], NamedBeta.beta y m₀ m₂, ?_⟩
+        rw [toLocallyNameless_subst,
+          ← close_open_to_subst _ _ _ (toLocallyNameless_lc m₀) (toLocallyNameless_lc m₂)]
+        rfl
+      | _ => simp [toLocallyNameless] at h₁
+    | _ => simp [toLocallyNameless] at hm
+  | appL _ _ ih =>
     cases m with
-    | var => simp [toLocallyNameless] at hm
-    | app => simp [toLocallyNameless] at hm
+    | app m₁ m₂ =>
+      simp only [toLocallyNameless, app.injEq] at hm
+      obtain ⟨rfl, h₂⟩ := hm
+      obtain ⟨m₂', hstep, rfl⟩ := ih h₂
+      exact ⟨.app m₁ m₂', .appR m₁ hstep, rfl⟩
+    | _ => simp [toLocallyNameless] at hm
+  | appR _ _ ih =>
+    cases m with
+    | app m₁ m₂ =>
+      simp only [toLocallyNameless, app.injEq] at hm
+      obtain ⟨h₁, rfl⟩ := hm
+      obtain ⟨m₁', hstep, rfl⟩ := ih h₁
+      exact ⟨.app m₁' m₂, .appL m₂ hstep, rfl⟩
+    | _ => simp [toLocallyNameless] at hm
+  | @abs M N xs _ ih =>
+    cases m with
     | abs y m₀ =>
       simp only [toLocallyNameless, abs.injEq] at hm
       subst hm
@@ -226,20 +204,18 @@ theorem exists_namedBeta_of_toLocallyNameless_beta {Var : Type u} [DecidableEq V
       obtain ⟨⟨hzxs, hzm⟩, hzN⟩ := hz
       have hzfv : z ∉ (toLocallyNameless m₀).fv := by
         rw [fv_toLocallyNameless]
-        exact fun h => hzm (by rw [Term.vars_either_fv_or_bv]; exact Finset.mem_union_left _ h)
-      have hT : toLocallyNameless (m₀.rename y z) =
-          ((toLocallyNameless m₀)⟦0 ↜ y⟧) ^ fvar z := by
+        exact fun h => hzm (by rw [Term.vars_eq_fv_union_bv]; exact Finset.mem_union_left _ h)
+      obtain ⟨m₁, hstep, heq⟩ := ih z hzxs (m := m₀.rename y z) (by
         rw [toLocallyNameless_rename hzm]
-        exact (close_openRec_to_subst _ _ _ _ (toLocallyNameless_lc m₀) (.fvar z)).symm
-      obtain ⟨m₁, hstep, heq⟩ := ih z hzxs (m₀.rename y z) hT
+        exact (close_openRec_to_subst _ _ _ _ (toLocallyNameless_lc m₀) (.fvar z)).symm)
       have halpha := alphaEquiv_of_toLocallyNameless_eq (m := Term.abs z (m₀.rename y z))
         (n := Term.abs y m₀) (by
           simp only [toLocallyNameless]
           rw [toLocallyNameless_rename hzm, closeRec_subst_fvar_self hzfv])
-      refine ⟨.abs z m₁, NamedBeta.alpha halpha (Term.AlphaEquiv.refl _) (NamedBeta.abs z hstep),
-        ?_⟩
+      refine ⟨.abs z m₁, .alpha halpha (.refl _) (.abs z hstep), ?_⟩
       simp only [toLocallyNameless, heq]
       exact congrArg LocallyNameless.Untyped.Term.abs (open_close z N 0 hzN).symm
+    | _ => simp [toLocallyNameless] at hm
 
 /-- **The translation commutes with one-step β-reduction.** Assume that every finite set of names
 misses some name. A named term `m` reduces to a named term `m'` in one β-step if and only if the
@@ -247,10 +223,8 @@ translation of `m` reduces to the translation of `m'` in one step of full β-red
 theorem namedBeta_iff_toLocallyNameless_beta {Var : Type u} [DecidableEq Var] [HasFresh Var]
     {m m' : Term Var} :
     NamedBeta m m' ↔ toLocallyNameless m ⭢βᶠ toLocallyNameless m' := by
-  constructor
-  · exact toLocallyNameless_beta
-  · intro h
-    obtain ⟨m'', hstep, heq⟩ := exists_namedBeta_of_toLocallyNameless_beta h
-    exact NamedBeta.alpha (Term.AlphaEquiv.refl m) (alphaEquiv_of_toLocallyNameless_eq heq) hstep
+  refine ⟨toLocallyNameless_beta, fun h => ?_⟩
+  obtain ⟨m'', hstep, heq⟩ := exists_namedBeta_of_toLocallyNameless_beta h
+  exact .alpha (.refl m) (alphaEquiv_of_toLocallyNameless_eq heq) hstep
 
 end Cslib.LambdaCalculus.Named.Untyped.LocallyNamelessBridge

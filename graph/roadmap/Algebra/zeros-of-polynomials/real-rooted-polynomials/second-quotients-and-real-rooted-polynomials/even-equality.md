@@ -6,6 +6,10 @@ $$P_{2n,c}(z)=\sum_{j=0}^{2n}c^{j(2n-j)/2}z^j-2c^{n^2/2}z^n.$$
 
 It has a multiple root at $1$. Thus the strict inequality in the even-degree complex simplicity test cannot be replaced by the non-strict inequality $\ge$.
 
+## Proof sketch
+
+The middle coefficient is negative while the others are positive. Their absolute values give the same second quotient modulus at every index. Symmetry under reversal relates the derivative at one to the value there; the finite threshold equation makes that value zero.
+
 ## Depends on
 
 - [Second quotients of nonzero polynomial coefficients](second-quotients.md)

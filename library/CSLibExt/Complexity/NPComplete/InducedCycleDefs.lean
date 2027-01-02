@@ -24,7 +24,7 @@ INSTANCE: a graph `G = (V, E)` and a positive integer `K ≤ |V|`.
 QUESTION: is there a subset `V' ⊆ V` with `|V'| ≥ K` such that the subgraph induced by `V'` is a
 simple cycle on `|V'|` vertices?
 
-This is the variant of INDUCED PATH (Garey and Johnson [GT23], `InducedPathWanted`) in which
+This is the variant of INDUCED PATH (Garey and Johnson [GT23], `InducedPathDefs`) in which
 "simple path" is replaced by "simple cycle"; the comment to [GT23] states that "the same result
 holds", with the reference [Yannakakis, 1978c]. The instance type, the graph and the
 well-formedness (a simple edge list and `0 < K ≤ |V|`) are those of `InducedPathDefs`.

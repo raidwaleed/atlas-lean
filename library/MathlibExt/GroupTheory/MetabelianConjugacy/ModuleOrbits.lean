@@ -123,7 +123,7 @@ private theorem degree_rec [Finite I] [Primcodable I] :
   have hD (i : I) (l : List I) : deg l i = D i l := by
     induction l with
     | nil => simp [deg, D]
-    | cons j l ih => simp [deg, D, Finsupp.single_apply] at *; exact ih
+    | cons j l ih => simpa [deg, D, Finsupp.single_apply, eq_comm (a := i)] using ih
   have hd : Primrec₂ D := by
     open Primrec in
       exact (list_sum (list_map snd (to₂ (Primrec.ite (Primrec.eq.comp snd (fst.comp fst))
@@ -171,7 +171,7 @@ theorem coeff_hit (t : Term I J) (l : VecCode I J) :
     obtain ⟨w, j, b⟩ := z
     rw [row_cons, hits_cons, hits_cons]
     by_cases hj : j = t.2.1 <;> by_cases hd : deg w = deg t.1 <;> cases b <;>
-      simp [hj, hd, mono_eq, MvPolynomial.coeff_monomial, ih] <;> omega
+      simp [hj, hd, mono_eq, MvPolynomial.coeff_monomial, eq_comm (a := deg t.1), ih] <;> omega
 
 /-- A code represents zero iff, for each monomial degree and coordinate occurring in it,
 the counts with positive and negative signs agree. -/
@@ -198,7 +198,7 @@ theorem row_zero_iff (l : VecCode I J) :
         rw [row_cons]
         by_cases e : k = j
         · have ne : deg u ≠ d := fun hd => hex.1 ⟨e, hd⟩
-          cases b <;> simp [e, ih, mono_eq, MvPolynomial.coeff_monomial, ne]
+          cases b <;> simp [e, ih, mono_eq, MvPolynomial.coeff_monomial, ne.symm]
         · simp [e, ih]
 
 /-- For finite `I` and primitively codable `I, J`, testing a vector code for zero is
@@ -706,14 +706,14 @@ private theorem mono_count_iff [DecidableEq I] (u v : List I) :
     | nil => simp [deg]
     | cons j w ih =>
       rw [show deg (j :: w) = Finsupp.single j 1 + deg w by simp [deg], Finsupp.add_apply, ih]
-      simp [Finsupp.single_apply, List.count_cons, add_comm]
+      simp [Finsupp.single_apply, List.count_cons, add_comm, eq_comm (a := i)]
   simp only [← dc, ← Finsupp.ext_iff]
   rw [mono_eq, mono_eq]
   constructor
   · intro he
     by_contra h
     have h' := congrArg (fun p : Pol I => p.coeff (deg v)) he
-    simp [MvPolynomial.coeff_monomial, h] at h'
+    simp [MvPolynomial.coeff_monomial, Ne.symm h] at h'
   · intro he; rw [he]
 
 private theorem subwords_of_counts [DecidableEq I] (u p q : List I)

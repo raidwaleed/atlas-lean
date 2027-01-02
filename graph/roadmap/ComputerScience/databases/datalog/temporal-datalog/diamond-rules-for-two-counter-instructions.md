@@ -57,7 +57,7 @@ to $\Pi_M^\circ$.
 ## Depends on
 
 - [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
-- [Time intervals and metric ranges](datalogmtl-time-intervals.md)
+- [Metric ranges in real-time datalogMTL](datalogmtl-metric-ranges.md)
 - [Propositional metric atoms](datalogmtl-propositional-atoms.md)
 - [Inputs for propositional datalogMTL with diamonds in rule heads](datalogmtl-diamond-inputs.md)
 - [Two-counter configurations in real-time blocks](two-counter-configurations-in-time-blocks.md)

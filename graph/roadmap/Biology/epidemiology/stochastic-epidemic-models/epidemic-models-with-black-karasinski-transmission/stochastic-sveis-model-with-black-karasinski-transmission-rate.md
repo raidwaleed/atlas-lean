@@ -18,17 +18,17 @@ dI&=\bigl(\sigma E-(m+\gamma+\eta)I\bigr)dt,\\
 dz&=-\theta z\,dt+\delta\,dB(t).
 \end{aligned}$$
 
-**Well-posedness.** For every initial value in $\mathbb R_+^4\times\mathbb R$ the system has a unique global solution almost surely, and it remains in the invariant set
+**Well-posedness.** Let $\mathbb R_+=[0,\infty)$, let all rates be nonnegative, $m>0$ and $k\ge0$ (assumed here; source not consulted). For every initial value in $\mathbb R_+^4\times\mathbb R$ the system almost surely has a unique global solution, and it stays in $\mathbb R_+^4\times\mathbb R$. If the initial value lies in the set
 
 $$\Gamma=\Bigl\{(S,V,E,I,z)\in\mathbb R_+^4\times\mathbb R:\ S+V+E+I\le\frac\Pi m,\ S\le S^0\Bigr\},$$
 
-where $S^0$ is the susceptible level at the disease-free equilibrium.
+then the solution stays in $\Gamma$. Here $S^0=\Pi(m+\omega)/\bigl(m(m+\alpha+\omega)\bigr)$ is the susceptible level at the disease-free equilibrium.
 
 The stationary law of $z$ is $\mathcal N(0,\delta^2/(2\theta))$, so $\mathbb E[e^{z}]=e^{\delta^2/(4\theta)}$ under stationarity: noise in $\ln\beta$ raises the mean transmission rate above $\bar\beta$.
 
 ## Expansion
 
-The total population satisfies $\frac d{dt}(S+V+E+I)\le\Pi-m(S+V+E+I)$, which bounds the epidemiological variables. Global existence follows from the nonnegative $C^2$ Lyapunov function $\sum_x(x-1-\ln x)$ over the compartments plus a term in $z$, whose generator is bounded above, so the solution cannot explode in finite time.
+The equation for $z$ does not involve the compartments, so $z$ is a given process with continuous paths. For a fixed path, the vector field of $(S,V,E,I)$ is locally Lipschitz on $\mathbb R_+^4$ and points into $\mathbb R_+^4$ on each of its faces, which gives a unique solution in $\mathbb R_+^4$ up to a possible explosion time. The total population satisfies $\frac d{dt}(S+V+E+I)\le\Pi-m(S+V+E+I)$, which bounds the epidemiological variables, so the solution cannot explode in finite time. If all compartments are positive at the start, a Lyapunov argument with $\sum_x(x-1-\ln x)$ over the compartments plus a term in $z$ also excludes explosion.
 
 ## Sources
 

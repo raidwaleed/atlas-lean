@@ -12,4 +12,4 @@ Each step can amplify previous errors and add a new one. Bounding the product of
 
 ## In Mathlib
 
-- [The bound used in continuous-time Grönwall estimates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/ODE/Gronwall.lean#L43 "gronwallBound") (`Analysis/ODE/Gronwall`)
+- [The bound used in continuous-time Grönwall estimates](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/ODE/Gronwall.lean#L42 "gronwallBound") (`Analysis/ODE/Gronwall`)

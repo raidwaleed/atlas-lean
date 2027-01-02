@@ -92,6 +92,10 @@ private theorem forall_state {P : S → Prop} :
     (∀ s, P s) ↔ P (e.symm true) ∧ P (e.symm false) := by
   rw [← e.symm.forall_congr_right, Bool.forall_bool, and_comm]
 
+private theorem delivery_maxMinDebt (hnd : IsNondegenerateBinomial d e) (s : S) :
+    debtDelivery d (maxMinDebt d e) s = d (e.symm false) :=
+  ((neverDefaults_iff_le_maxMinDebt d e _).2 le_rfl s).trans (min_eq_right hnd.2.le)
+
 -- The delivery in the up state exceeds the one in the down state by at most the dividend
 -- difference.
 private theorem debtDelivery_up_sub_down_le (hnd : IsNondegenerateBinomial d e) (j : ℝ) :
@@ -321,158 +325,82 @@ private theorem replicate {a b p q dU dD wU wD y φ : ℝ} (hp : p = a * dU + b 
   rw [hp, hq]
   linear_combination a * h1 + b * h2
 
--- A buyer of a contract other than `j*` would gain by replicating it if it cost more than its
--- state-price value.
-private theorem price_le_of_buyer (hE : EconomyConditions E)
+-- Close the signed position `q` in `k ≠ j*` and replicate its payoff. A negative product
+-- would fund a strict increase in root consumption without changing terminal consumption.
+private theorem position_mul_price_sub_nonneg (hE : EconomyConditions E)
     (hnd : IsNondegenerateBinomial E.dividend e) (hj : maxMinDebt E.dividend e ∈ E.contracts)
     {p : ℝ} {π : E.contracts → ℝ} {x : H → DebtPlan S E.contracts}
     (heq : isCollateralEquilibrium E p π x) {a b : ℝ}
     (hp : p = a * E.dividend (e.symm true) + b * E.dividend (e.symm false))
     (hπ : π ⟨_, hj⟩ = (a + b) * maxMinDebt E.dividend e) {k : E.contracts}
-    (hne : k ≠ ⟨_, hj⟩) {h : H} (hbuy : (x h).position k < 0) :
-    π k ≤ a * debtDelivery E.dividend k.val (e.symm true) +
-      b * debtDelivery E.dividend k.val (e.symm false) := by
+    (hne : k ≠ ⟨_, hj⟩) (h : H) :
+    0 ≤ (x h).position k * (π k - (a * debtDelivery E.dividend k.val (e.symm true) +
+      b * debtDelivery E.dividend k.val (e.symm false))) := by
   classical
   obtain ⟨-, -, hbud, -, -, -, -, hopt⟩ := heq
   have hD := hnd.1
   have hDU : 0 < E.dividend (e.symm true) - E.dividend (e.symm false) := sub_pos.2 hnd.2
-  have hjsd : ∀ s, debtDelivery E.dividend (maxMinDebt E.dividend e) s =
-      E.dividend (e.symm false) := by
-    rw [forall_state (e := e), maxMinDebt, min_eq_right hnd.2.le]
-    exact ⟨min_eq_left hnd.2.le, min_self _⟩
   replace hπ : π ⟨_, hj⟩ = (a + b) * E.dividend (e.symm false) := by
     rw [hπ, maxMinDebt, min_eq_right hnd.2.le]
   have hzb := hbud h
-  have hkpos : 0 < k.val := hE.contract_pos k.val k.2
+  have hqle : max 0 ((x h).position k) ≤ (x h).asset :=
+    (hzb.2.2.2.2.1.le_tsum k fun j _ => le_max_left 0 ((x h).position j)).trans
+      hzb.2.2.2.2.2.2.2
   have hδD : 0 ≤ debtDelivery E.dividend k.val (e.symm false) :=
-    le_min hkpos.le hD.le
+    le_min (hE.contract_pos k.val k.2).le hD.le
+  have hδDle : debtDelivery E.dividend k.val (e.symm false) ≤ E.dividend (e.symm false) :=
+    min_le_right _ _
   have hδDU : debtDelivery E.dividend k.val (e.symm false) ≤
       debtDelivery E.dividend k.val (e.symm true) := min_le_min_left _ hnd.2.le
+  have hδsub := debtDelivery_up_sub_down_le hnd (d := E.dividend) k.val
   generalize hδU : debtDelivery E.dividend k.val (e.symm true) = δU at *
   generalize hδD' : debtDelivery E.dividend k.val (e.symm false) = δD at *
-  by_contra hlt
-  push Not at hlt
-  have htpos : 0 < -(x h).position k := by linarith
-  set t := -(x h).position k with ht
-  set y := (t * δU - t * δD) / (E.dividend (e.symm true) - E.dividend (e.symm false)) with hydef
-  set φ := y - t * δD / E.dividend (e.symm false) with hφdef
-  have hy : y * (E.dividend (e.symm true) - E.dividend (e.symm false)) = t * δU - t * δD :=
-    div_mul_cancel₀ _ hDU.ne'
-  have hφ : φ * E.dividend (e.symm false) = y * E.dividend (e.symm false) - t * δD := by
-    rw [hφdef, sub_mul, div_mul_cancel₀ _ hD.ne']
-  obtain ⟨hrU, hrD, hrc⟩ := replicate hp hπ hy hφ
-  have hy0 : 0 ≤ y := div_nonneg (by nlinarith) hDU.le
-  have hφy : φ ≤ y := by
-    rw [hφdef]; linarith [div_nonneg (mul_nonneg htpos.le hδD) hD.le]
-  have hsvpos : 0 < t * (π ⟨k.val, k.2⟩ - (a * δU + b * δD)) := mul_pos htpos (by linarith)
+  by_contra! hlt
+  set q := (x h).position k with hq
+  set y := -(q * ((δU - δD) / (E.dividend (e.symm true) - E.dividend (e.symm false)))) with hydef
+  set φ := y + q * (δD / E.dividend (e.symm false)) with hφdef
+  obtain ⟨hrU, hrD, hrc⟩ := replicate (wU := -(q * δU)) (wD := -(q * δD)) (y := y) (φ := φ) hp hπ
+    (by rw [hydef, neg_mul, mul_assoc, div_mul_cancel₀ _ hDU.ne', mul_sub, neg_sub_neg, neg_sub])
+    (by rw [hφdef, add_mul, mul_assoc, div_mul_cancel₀ _ hD.ne', sub_neg_eq_add])
+  -- Closing the position releases `max 0 q` units of collateral. Both ratios are in `[0, 1]`.
+  have hscale {r : ℝ} (hr : 0 ≤ r) (hr1 : r ≤ 1) : q * r ≤ max 0 q :=
+    (mul_le_mul_of_nonneg_right (le_max_right 0 q) hr).trans
+      (mul_le_of_le_one_right (le_max_left _ _) hr1)
+  have hy0 : 0 ≤ y + max 0 q := by
+    rw [hydef, neg_add_eq_sub]
+    exact sub_nonneg.2 (hscale (div_nonneg (sub_nonneg.2 hδDU) hDU.le)
+      (div_le_one_of_le₀ hδsub hDU.le))
+  have hφy : φ ≤ y + max 0 q := by
+    rw [hφdef, add_le_add_iff_left]
+    exact hscale (div_nonneg hδD hD.le) (div_le_one_of_le₀ hδDle hD.le)
   have hmem := mem_budgetSet_add hzb ({k, ⟨_, hj⟩} : Finset E.contracts)
-    (fun i => if i = k then t else if i = ⟨_, hj⟩ then φ else 0)
+    (fun i => if i = k then -q else if i = ⟨_, hj⟩ then φ else 0)
     (fun i hi => by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
       rw [ite_eq_right hi.1, ite_eq_right hi.2]) y
     (Function.update (x h).consumption none
-      ((x h).consumption none + t * (π ⟨k.val, k.2⟩ - (a * δU + b * δD))))
+      ((x h).consumption none + -(q * (π k - (a * δU + b * δD)))))
     (fun τ => by
       rcases eq_or_ne τ none with rfl | hτ
-      · rw [Function.update_self]; linarith [hzb.1 none]
+      · rw [Function.update_self]; exact add_nonneg (hzb.1 none) (neg_nonneg.2 hlt.le)
       · rw [Function.update_of_ne hτ]; exact hzb.1 τ)
-    (by linarith [hzb.2.1])
+    (by linarith only [hy0, hqle])
     (by
       rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl,
         Function.update_self]
-      nlinarith [hrc])
+      linarith only [hrc])
     (fun s => by
       rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl,
-        Function.update_of_ne (by simp), hjsd s, sub_self]
+        Function.update_of_ne (by simp), delivery_maxMinDebt hnd s, sub_self]
       revert s
-      rw [forall_state (e := e)]
-      constructor
-      · rw [hδU]; linarith
-      · rw [hδD']; linarith)
+      rw [forall_state (e := e), hδU, hδD']
+      constructor <;> linarith only [hrU, hrD])
     (by
-      rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl, ht,
-        add_neg_cancel, max_self, max_eq_left_of_lt hbuy]
-      linarith [max_zero_add_sub_le ((x h).position ⟨_, hj⟩) φ, max_le hy0 hφy])
-  exact absurd (hopt h _ hmem) (not_le.2 (expectedUtility_lt_update_none hE hzb.1 hsvpos))
-
--- A seller of a contract other than `j*` would gain by replacing the contract and its collateral
--- by a replicating portfolio if the contract sold for less than its state-price value.
-private theorem le_price_of_seller (hE : EconomyConditions E)
-    (hnd : IsNondegenerateBinomial E.dividend e) (hj : maxMinDebt E.dividend e ∈ E.contracts)
-    {p : ℝ} {π : E.contracts → ℝ} {x : H → DebtPlan S E.contracts}
-    (heq : isCollateralEquilibrium E p π x) {a b : ℝ}
-    (hp : p = a * E.dividend (e.symm true) + b * E.dividend (e.symm false))
-    (hπ : π ⟨_, hj⟩ = (a + b) * maxMinDebt E.dividend e) {k : E.contracts}
-    (hne : k ≠ ⟨_, hj⟩) {h : H} (hsell : 0 < (x h).position k) :
-    a * debtDelivery E.dividend k.val (e.symm true) +
-      b * debtDelivery E.dividend k.val (e.symm false) ≤ π k := by
-  classical
-  obtain ⟨-, -, hbud, -, -, -, -, hopt⟩ := heq
-  have hD := hnd.1
-  have hDU : 0 < E.dividend (e.symm true) - E.dividend (e.symm false) := sub_pos.2 hnd.2
-  have hjsd : ∀ s, debtDelivery E.dividend (maxMinDebt E.dividend e) s =
-      E.dividend (e.symm false) := by
-    rw [forall_state (e := e), maxMinDebt, min_eq_right hnd.2.le]
-    exact ⟨min_eq_left hnd.2.le, min_self _⟩
-  replace hπ : π ⟨_, hj⟩ = (a + b) * E.dividend (e.symm false) := by
-    rw [hπ, maxMinDebt, min_eq_right hnd.2.le]
-  have hzb := hbud h
-  have hδDle : debtDelivery E.dividend k.val (e.symm false) ≤ E.dividend (e.symm false) :=
-    min_le_right _ _
-  have hδsub := debtDelivery_up_sub_down_le hnd (d := E.dividend) k.val
-  have htle : (x h).position k ≤ (x h).asset := by
-    have h1 := hzb.2.2.2.2.1.le_tsum k (fun j _ => le_max_left 0 ((x h).position j))
-    rw [max_eq_right hsell.le] at h1
-    exact h1.trans hzb.2.2.2.2.2.2.2
-  generalize hδU : debtDelivery E.dividend k.val (e.symm true) = δU at *
-  generalize hδD' : debtDelivery E.dividend k.val (e.symm false) = δD at *
-  subst hp
-  by_contra hlt
-  push Not at hlt
-  set t := (x h).position k with ht
-  set y := (t * (E.dividend (e.symm true) - δU) - t * (E.dividend (e.symm false) - δD)) /
-    (E.dividend (e.symm true) - E.dividend (e.symm false)) with hydef
-  set φ := y - t * (E.dividend (e.symm false) - δD) / E.dividend (e.symm false) with hφdef
-  have hy : y * (E.dividend (e.symm true) - E.dividend (e.symm false)) =
-      t * (E.dividend (e.symm true) - δU) - t * (E.dividend (e.symm false) - δD) :=
-    div_mul_cancel₀ _ hDU.ne'
-  have hφ : φ * E.dividend (e.symm false) =
-      y * E.dividend (e.symm false) - t * (E.dividend (e.symm false) - δD) := by
-    rw [hφdef, sub_mul, div_mul_cancel₀ _ hD.ne']
-  obtain ⟨hrU, hrD, hrc⟩ := replicate rfl hπ hy hφ
-  have hy0 : 0 ≤ y := div_nonneg (by nlinarith) hDU.le
-  have hφy : φ ≤ y := by
-    rw [hφdef]; linarith [div_nonneg (mul_nonneg hsell.le (sub_nonneg.2 hδDle)) hD.le]
-  have hsvpos : 0 < t * (a * δU + b * δD - π ⟨k.val, k.2⟩) := mul_pos hsell (by linarith)
-  have hmem := mem_budgetSet_add hzb ({k, ⟨_, hj⟩} : Finset E.contracts)
-    (fun i => if i = k then -t else if i = ⟨_, hj⟩ then φ else 0)
-    (fun i hi => by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-      rw [ite_eq_right hi.1, ite_eq_right hi.2]) (y - t)
-    (Function.update (x h).consumption none
-      ((x h).consumption none + t * (a * δU + b * δD - π ⟨k.val, k.2⟩)))
-    (fun τ => by
-      rcases eq_or_ne τ none with rfl | hτ
-      · rw [Function.update_self]; linarith [hzb.1 none]
-      · rw [Function.update_of_ne hτ]; exact hzb.1 τ)
-    (by linarith)
-    (by
-      rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl,
-        Function.update_self]
-      nlinarith [hrc])
-    (fun s => by
-      rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl,
-        Function.update_of_ne (by simp), hjsd s, sub_self]
-      revert s
-      rw [forall_state (e := e)]
-      constructor
-      · rw [hδU]; nlinarith [hrU]
-      · rw [hδD']; nlinarith [hrD])
-    (by
-      rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl, ← ht,
-        add_neg_cancel, max_self, max_eq_right hsell.le]
-      linarith [max_zero_add_sub_le ((x h).position ⟨_, hj⟩) φ, max_le hy0 hφy])
-  exact absurd (hopt h _ hmem) (not_le.2 (expectedUtility_lt_update_none hE hzb.1 hsvpos))
+      rw [Finset.sum_pair hne, ite_eq_left rfl, ite_eq_right hne.symm, ite_eq_left rfl, ← hq,
+        add_neg_cancel, max_self]
+      linarith only [max_zero_add_sub_le ((x h).position ⟨_, hj⟩) φ, max_le hy0 hφy])
+  exact absurd (hopt h _ hmem)
+    (not_le.2 (expectedUtility_lt_update_none hE hzb.1 (neg_pos.2 hlt)))
 
 /-! ### State prices -/
 
@@ -506,8 +434,9 @@ theorem price_eq_of_traded (hE : EconomyConditions E)
     have htrade : ∃ h ∈ Finset.univ, (x h).position k ≠ 0 := by simpa using htr
     obtain ⟨hb, -, hbuy⟩ := Finset.exists_neg_of_sum_zero_of_exists_nonzero _ hsum htrade
     obtain ⟨hs, -, hsell⟩ := Finset.exists_pos_of_sum_zero_of_exists_nonzero _ hsum htrade
-    exact le_antisymm (price_le_of_buyer hE hnd hj heq hp hπ hne hbuy)
-      (le_price_of_seller hE hnd hj heq hp hπ hne hsell)
+    have hprice := position_mul_price_sub_nonneg hE hnd hj heq hp hπ hne
+    exact le_antisymm (sub_nonpos.1 (nonpos_of_mul_nonneg_right (hprice hb) hbuy))
+      (sub_nonneg.1 (nonneg_of_mul_nonneg_right (hprice hs) hsell))
 
 /-- **Portfolio costs at the state prices.** Take a binomial two-period
 collateral economy with debt contracts satisfying the economy's standing conditions, with terminal
@@ -580,10 +509,6 @@ theorem statePrice_up_pos (hE : EconomyConditions E)
   obtain ⟨-, -, hbud, -, -, -, -, hopt⟩ := heq
   have hD := hnd.1
   have hDU : 0 < E.dividend (e.symm true) - E.dividend (e.symm false) := sub_pos.2 hnd.2
-  have hjsd : ∀ s, debtDelivery E.dividend (maxMinDebt E.dividend e) s =
-      E.dividend (e.symm false) := by
-    rw [forall_state (e := e), maxMinDebt, min_eq_right hnd.2.le]
-    exact ⟨min_eq_left hnd.2.le, min_self _⟩
   replace hπ : π ⟨_, hj⟩ = (a + b) * E.dividend (e.symm false) := by
     rw [hπ, maxMinDebt, min_eq_right hnd.2.le]
   have hzb := hbud h
@@ -604,7 +529,7 @@ theorem statePrice_up_pos (hE : EconomyConditions E)
       rw [Finset.sum_singleton, ite_eq_left rfl, Function.update_of_ne (by simp), hπ, hp]
       nlinarith)
     (fun s => by
-      rw [Finset.sum_singleton, ite_eq_left rfl, hjsd s]
+      rw [Finset.sum_singleton, ite_eq_left rfl, delivery_maxMinDebt hnd s]
       revert s
       rw [forall_state (e := e)]
       constructor
@@ -646,10 +571,6 @@ theorem statePrice_down_pos (hE : EconomyConditions E)
   obtain ⟨-, -, hbud, -, -, hasset, hclear, hopt⟩ := heq
   have hD := hnd.1
   have hDU : 0 < E.dividend (e.symm true) - E.dividend (e.symm false) := sub_pos.2 hnd.2
-  have hjsd : ∀ s, debtDelivery E.dividend (maxMinDebt E.dividend e) s =
-      E.dividend (e.symm false) := by
-    rw [forall_state (e := e), maxMinDebt, min_eq_right hnd.2.le]
-    exact ⟨min_eq_left hnd.2.le, min_self _⟩
   replace hπ : π ⟨_, hj⟩ = (a + b) * E.dividend (e.symm false) := by
     rw [hπ, maxMinDebt, min_eq_right hnd.2.le]
   -- Aggregate payoffs are the aggregate asset's dividends.
@@ -710,7 +631,7 @@ theorem statePrice_down_pos (hE : EconomyConditions E)
       rw [hvπ]
       nlinarith [mul_nonpos_iff.2 (Or.inr ⟨hb, (sub_pos.2 hlt).le⟩)]
     · dsimp only
-      rw [(hlinδ s).tsum_eq, hjsd s]
+      rw [(hlinδ s).tsum_eq, delivery_maxMinDebt hnd s]
       have hvd : v * E.dividend (e.symm false) = -wU := by rw [hv]; field_simp
       revert s
       rw [forall_state (e := e)]

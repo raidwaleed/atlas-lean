@@ -2,21 +2,18 @@
 
 Let $K$ be a perfect field and $\psi\in K[X]$ a nonconstant polynomial with $\psi'\ne 0$. For $\beta\in\overline K$, the discriminant of the fiber $\psi(X)-\beta$ vanishes exactly when this polynomial has a multiple root in $\overline K$: there is an $r$ such that $\psi(r)=\beta$ and $\psi'(r)=0$.
 
-## Depends on
+## Proof sketch
 
-- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
+The proof uses:
+
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md), for the factorization of $\psi(X)-\beta$ into linear factors over $\overline K$.
+
+## Informally uses
+
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
-
-## Proof depends on
-
 - [Coefficient maps preserve the resultant](resultant-specialization.md), for passing to the algebraic closure.
 - [The resultant as a product of evaluations at the roots](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
-- [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
-
-## Expansion
-
-A good expansion links the factorization of a polynomial into linear factors over an algebraic closure, used to apply the product of evaluations to $f$ and $f'$.
 
 ## Sources
 

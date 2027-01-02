@@ -34,10 +34,25 @@ These equalities include the case of zero total variance.
 - [Hypergeometric mean](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-mul-hypergeometric-real.md)
 - [Hypergeometric variance](../../../distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/hypergeometric-distribution/sum-sq-sub-mean-mul-hypergeometric-real.md)
 - [Variance of a finite sum](../../../moments/variances-and-covariances/variance-of-a-finite-sum/variance-sum.md)
+- [Shifting the exposed-case count by one](shifting-the-exposed-case-count-by-one.md): the constant test function $1$ centers each $F_i$.
+- [Second moment of a single-table contrast](second-moment-of-a-single-table-contrast.md): use $B_iC_i\le T_i^2$ to bound $\mathbb E[F_i^2]$.
+- [Monotonicity of expectation](../../../distributions/discrete/expectation-under-a-probability-mass-function/expect-le-expect.md): average the pointwise bound on $B_i C_i$.
+- [Expectation of a constant on a finite type](../../../distributions/discrete/expectation-under-a-probability-mass-function/expect-const.md): a constant on the finite support has its own value as expectation.
+- [Expectation of a finite sum](../../../distributions/discrete/expectation-under-a-probability-mass-function/expect-sum.md): take expectations under the joint law of the finite vector of counts.
+- [Homogeneity of expectation on a finite type](../../../distributions/discrete/expectation-under-a-probability-mass-function/expect-const-mul.md): pull $1/T_i$ out of each expectation.
+- [Change of variables formula for expected values](../../../foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md): work with the finite count laws and their joint law.
+- [Variance as the integral of the squared deviation](../../../moments/variances-and-covariances/variance-as-the-integral-of-the-squared-deviation.md): the second moment of a centered contrast equals its variance.
+- [Measurable functions of independent random variables are independent](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-comp.md): each contrast is a function of its own table.
+- [Two members of an independent family of random variables are independent](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/i-indep-fun-indep-fun.md): the independent family is pairwise independent.
+- [Variance of a weighted sum of independent shocks](../../../../Economics/general-equilibrium/production-networks/network-origins-of-aggregate-fluctuations/variance-of-a-weighted-sum-of-independent-shocks.md): use weights $1/T_i$ for the contrasts and weights $1$ for the exposed-case counts.
+- [Termwise comparison of finite sums](../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md): sum the variance bounds over the strata.
+- [Multiplying a finite sum by a constant](../../../../Algebra/big-operators/finite-sums-and-products-in-rings/mul-sum.md): extract the common $\psi\max(1,\psi)$.
+- [Variance of an affine image](../../../statistical-estimation/item-response-and-measurement-models/item-response-models/scales-of-measurement/variance-const-mul-add-const.md): under the null $U$ differs from $\sum_i A_i$ by a constant.
 
 ## Expansion
 
-Separate the one-table shift identity, the second-moment bound, and the exact null moments of the independent sum.
+Formalize the independent sum and its null specialization without dividing
+by the total variance.
 
 ## Sources
 

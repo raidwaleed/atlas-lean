@@ -2,12 +2,13 @@
 
 Let $U$ be open in $\mathbb C$. A *function element* in $U$ is a pair $(f,D)$ in which $D\subseteq U$ is an open disc of positive radius and $f:D\to\mathbb C$ has a complex derivative at each point of $D$.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open subsets.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): open discs in the complex plane.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the scalar field to be $\mathbb C$.
-- [Ordered pair of sets](../../../../SetTheory/axiomatic-set-theory/ordered-pair.md)
 
 ## Sources
 

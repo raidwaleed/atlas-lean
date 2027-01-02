@@ -11,12 +11,14 @@ The question is whether the cost $0$ is attained. The statement makes no claim a
 
 ## Proof depends on
 
+- [Zero-cost runs of a priced timed automaton simulate a two-counter machine](zero-cost-runs-simulate-a-two-counter-machine.md)
 - [Updating two encoded numbers at zero cost in a priced timed automaton with three clocks](updating-two-encoded-counters-at-zero-cost.md)
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-A good expansion first compares the statement with Theorem 2.1 of Bhave, Krishna and Trivedi, which concerns the infimum $\mathrm{OptCost}(\ell, \ell')$ with a budget: that form would also need that a machine that does not halt gives no runs of arbitrarily small positive cost. It then gives a page for the encoding of the counters $c$ and $d$ of a machine by the numbers $2^{-c}$ and $2^{-d}$, with one module for each instruction and each outcome of its test for zero.
+The encoding of the counters $c$ and $d$ of a machine by the numbers $2^{-c}$ and $2^{-d}$, with one module for each instruction and each outcome of its test for zero, has a page, listed first under Proof depends on. It remains to compare the statement with Theorem 2.1 of Bhave, Krishna and Trivedi, which concerns the infimum $\mathrm{OptCost}(\ell, \ell')$ with a budget: that form would also need that a machine that does not halt gives no runs of arbitrarily small positive cost.
 
 ## Sources
 

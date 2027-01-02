@@ -34,7 +34,7 @@ Separate the one-sided exponential moment estimate for likelihood increments, th
 ## Proof depends on
 
 - [Positivity and attainment of the information rate](adaptive-test-sample-size-lower-bound.md)
-- [Stabilization of maximum likelihood under max–min sampling](max-min-likelihood-stabilization.md)
+- [Eventual max–min stabilization and realized adaptive frequencies](eventual-max-min-stabilization-and-realized-adaptive-frequencies.md)
 - [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
 - [Dominated convergence theorem](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Markov's inequality](../../../stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)

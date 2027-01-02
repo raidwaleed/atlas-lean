@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Dynamics/ergodic-theory/entropy-of-factors-and-processes/pinsker-factor/partition-by-a-measurable-event-is-a-measurable-partition.md"}], "id": "af_799f6f070e1b39001155188f", "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy.isMeasurablePartition_partitionByEvent"}}]}

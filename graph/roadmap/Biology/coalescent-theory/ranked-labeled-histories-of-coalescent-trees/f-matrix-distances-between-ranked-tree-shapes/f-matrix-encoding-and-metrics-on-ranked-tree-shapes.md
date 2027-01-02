@@ -30,7 +30,7 @@ $$\operatorname*{arg\,min}_{T\in\{T_1,\dots,T_s\}} \sum_{k=1}^s d(T,T_k)^2$$
 
 is nonempty. For ranked tree shapes with $d=d_1$ or $d=d_2$, a medoid measures center and the corresponding mean squared distance measures dispersion.
 
-## Expansion
+## Proof sketch
 
 Moving from the most recent interval towards the root, an increase in the diagonal count records the addition of sampled leaves; a decrease by one records a merger. At a merger, the change in the number of lineages shared with each earlier interval counts how many of the two merging lineages were present in that interval. This determines when each of the pair first appeared, up to exchange. Distinct lineages still present that first appeared together are single leaves sampled together, so swapping them preserves the history so far.
 
@@ -39,6 +39,8 @@ The distances are the $L_1$ and $L_2$ distances between vectors of lower-triangu
 ## Remarks
 
 The source's claims beyond the statement above. Kim, Rosenberg and Palacios assert that both weighted distances are metrics on ranked genealogies with the same numbers of leaves and sampling events (Proposition 2; SI Appendix, Section 2, p. 3). The appendix tries to prove separation by recovering the change-point times from the first column of the weighted matrix. This can fail when neither child of the root persists to the most recent interval, even for isochronous genealogies. The appendix does not settle separation for heterochronous genealogies.
+
+Because the encoding ignores labels and records the order and types of events rather than their times, it is suited to comparing genealogies of exchangeable samples, for instance posterior samples of coalescent genealogies or trees from different demographic models, and the weighted version adds sensitivity to coalescence times.
 
 ## Sources
 

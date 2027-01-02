@@ -12,14 +12,6 @@ The calculus $\mathbf{EL}^-$ derives sequents from the axioms $A \to A$, one for
 
 No rule introduces $!$ in the succedent, and cut is not a rule. The right-division fragment $\mathbf{EL}^-_{/}$ has only the types built from primitive types by $/$ and $!$, the axioms for these types, and all the rules above except $(\to \backslash)$ and $(\backslash \to)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - M. Kanovich, S. Kuznetsov and A. Scedrov, *Reconciling Lambek's restriction, cut-elimination and substitution in the presence of exponential modalities*, Journal of Logic and Computation 30(1) (2020) 239–256, <https://doi.org/10.1093/logcom/exaa010> (not read; unverified). Read as arXiv:1608.02254v2, <https://arxiv.org/abs/1608.02254v2>, whose numbering is used: §1.1, p. 2 (types, sequents, the division rules, and one-division fragments as restrictions of the rules), §1.2, p. 3 (the exponential and the notation $!\Gamma$), §3, pp. 5–6 (non-bang-formulas and the axioms and rules of $\mathbf{EL}^-$, with no rule introducing $!$ on the right and no cut rule) and §9, p. 17 (the fragment $\mathbf{EL}^-_{/}$).

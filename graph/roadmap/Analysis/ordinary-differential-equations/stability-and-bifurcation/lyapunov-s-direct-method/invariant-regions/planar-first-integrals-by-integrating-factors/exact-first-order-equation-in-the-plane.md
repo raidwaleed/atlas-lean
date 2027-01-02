@@ -8,11 +8,6 @@ $$
 
 throughout $D$.
 
-## Depends on
-
-- [Partial derivative on Euclidean coordinate space](../../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
-- [Fréchet derivative at a point](../../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-
 ## Sources
 
 - Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §1.8, pp. 63–64, definition via the differential of a potential and its two coordinate partial derivatives; §1.8.1, Example 1.8.4, pp. 66–67 (dependence on the region).

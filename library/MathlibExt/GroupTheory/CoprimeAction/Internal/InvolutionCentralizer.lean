@@ -10,16 +10,15 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.PGroup
-public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SchurZassenhaus
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.GroupTheory.OrderOfElement
-public import Mathlib.GroupTheory.Commutator.Basic
 public import Mathlib.GroupTheory.Solvable
 public import Mathlib.GroupTheory.GroupAction.ConjAct
+import MathlibExt.GroupTheory.CoprimeAction.FixedSubgroupIndex
 import Mathlib.Tactic.Group
 
 /-!
@@ -60,16 +59,6 @@ private theorem card_orbit_subgroup_dvd [Finite G] {X : Type} [MulAction G X] (U
     Nat.card (MulAction.orbit U x) ∣ Nat.card G := by
   rw [Nat.card_congr (MulAction.orbitEquivQuotientStabilizer U x)]
   exact (Subgroup.card_quotient_dvd_card _).trans U.card_subgroup_dvd_card
-
-/- If an automorphism fixes a normal subgroup elementwise, its displacements centralize it. -/
-theorem displacement_mem_centralizer_of_fixes (U : Subgroup G) [U.Normal] (g : MulAut G)
-    (hu : ∀ x ∈ U, g x = x) (x : G) : x⁻¹ * g x ∈ Subgroup.centralizer (U : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have ht := hu _ (Subgroup.Normal.conj_mem (H := U) y hy x)
-  rw [map_mul, map_mul, map_inv, hu y hy] at ht
-  have ht' := congrArg (fun z => x⁻¹ * z * g x) ht
-  simpa [mul_assoc] using ht'.symm
 
 end OrderTwo
 
@@ -151,159 +140,6 @@ private theorem apply_eq_self_of_conj_fixed {r : ℕ} [Fact r.Prime] {α : MulAu
   rwa [map_mul, map_inv, hm, mul_right_inj] at h2
 
 end PrimeOrder
-
-section CentralizerControl
-
-open Subgroup
-open scoped commutatorElement
-
-variable {G : Type} [Group G]
-
-/- If a coprime automorphism `α` fixes `x⁻¹ * α x`, then it fixes `x`. -/
-private lemma apply_eq_self_of_fixed_diff [Finite G] (α : MulAut G)
-    (co : Nat.Coprime (orderOf α) (Nat.card G)) {x : G} (h : α (x⁻¹ * α x) = x⁻¹ * α x) :
-    α x = x := by
-  have hp : ∀ i : ℕ, (α ^ i) x = x * (x⁻¹ * α x) ^ i := by
-    intro i
-    induction i with
-    | zero => simp
-    | succ i ih =>
-      rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_pow, h, pow_succ', ← mul_assoc,
-        mul_inv_cancel_left]
-  have h1 : (x⁻¹ * α x) ^ orderOf α = 1 := by
-    have := hp (orderOf α)
-    rw [pow_orderOf_eq_one, MulAut.one_apply] at this
-    exact mul_left_cancel (this.symm.trans (mul_one x).symm)
-  have h2 : x⁻¹ * α x = 1 := by
-    rw [← orderOf_eq_one_iff]
-    exact Nat.eq_one_of_dvd_coprimes co (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_natCard _)
-  exact (inv_mul_eq_one.mp h2).symm
-
-/- A nontrivial `p`-subgroup is not its own commutator with a `p`-subgroup normalising it. -/
-private lemma commutator_ne_self [Finite G] {p : ℕ} [Fact p.Prime] {P R : Subgroup G}
-    (hP : IsPGroup p P)
-    (hR : IsPGroup p R) (hn : R ≤ normalizer (P : Set G)) (hb : P ≠ ⊥) : ⁅P, R⁆ ≠ P := by
-  intro h
-  set T : Subgroup G := P ⊔ R
-  have hT : IsPGroup p T := by
-    rw [show T = R ⊔ P from sup_comm _ _]
-    exact hR.to_sup_of_normal_right' hP hn
-  have := hT.isNilpotent
-  obtain ⟨n, hn'⟩ := (isNilpotent_iff_lowerCentralSeries T).mp this
-  have key : ∀ k : ℕ, P ≤ T.lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => rw [lowerCentralSeries_zero]; exact le_sup_left
-    | succ k ih =>
-      rw [lowerCentralSeries_succ]
-      exact h.ge.trans (commutator_mono ih le_sup_right)
-  exact hb (le_bot_iff.mp ((key n).trans hn'.le))
-
-/- Thompson's lemma, for one coprime automorphism `α`: if `α` fixes a `p`-subgroup `R` normalizing
-an `α`-invariant `p`-subgroup `P`, and fixes every element of `P` commuting with `R`, then `α`
-fixes `P` elementwise. -/
-private theorem fixes_of_fixes_centralizer [Finite G] {p : ℕ} [Fact p.Prime] (α : MulAut G)
-    (co : Nat.Coprime (orderOf α) (Nat.card G)) {R : Subgroup G} (hR : IsPGroup p R)
-    (hRα : ∀ r ∈ R, α r = r) (n : ℕ) : ∀ P : Subgroup G, Nat.card P = n → IsPGroup p P →
-      (∀ x ∈ P, α x ∈ P) → R ≤ normalizer (P : Set G) →
-      (∀ x ∈ P, (∀ r ∈ R, Commute r x) → α x = x) → ∀ x ∈ P, α x = x := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-  rintro P rfl hP hPα hn hC x hx
-  rcases eq_or_ne P ⊥ with rfl | hb
-  · rw [mem_bot.mp hx, map_one]
-  have hle : ⁅P, R⁆ ≤ P := by
-    rw [commutator_le]
-    intro y hy r hr
-    rw [commutatorElement_def, show y * r * y⁻¹ * r⁻¹ = y * (r * y⁻¹ * r⁻¹) by group]
-    exact P.mul_mem hy ((mem_normalizer_iff.mp (hn hr) _).mp (P.inv_mem hy))
-  have hlt : Nat.card (⁅P, R⁆ : Subgroup G) < Nat.card P :=
-    lt_of_le_of_ne (card_le_of_le hle) fun h =>
-      commutator_ne_self hP hR hn hb (eq_of_le_of_card_ge hle h.ge)
-  have hcomm : ∀ y ∈ ⁅P, R⁆, α y = y := by
-    refine ih _ hlt _ rfl (hP.to_le hle) ?_ ?_ fun y hy => hC y (hle hy)
-    · intro y hy
-      have hmap : (⁅P, R⁆ : Subgroup G).map α.toMonoidHom ≤ ⁅P, R⁆ := by
-        rw [map_commutator]
-        refine commutator_mono ?_ ?_
-        · rintro _ ⟨z, hz, rfl⟩; exact hPα z hz
-        · rintro _ ⟨z, hz, rfl⟩; exact (hRα z hz).symm ▸ hz
-      exact hmap ⟨y, hy, rfl⟩
-    · have key : ∀ r ∈ R, ∀ y ∈ ⁅P, R⁆, r * y * r⁻¹ ∈ ⁅P, R⁆ := by
-        intro r hr y hy
-        have hmap : (⁅P, R⁆ : Subgroup G).map (MulAut.conj r).toMonoidHom ≤ ⁅P, R⁆ := by
-          rw [map_commutator]
-          refine commutator_mono ?_ ?_
-          · rintro _ ⟨z, hz, rfl⟩
-            exact (mem_normalizer_iff.mp (hn hr) z).mp hz
-          · rintro _ ⟨z, hz, rfl⟩
-            exact R.mul_mem (R.mul_mem hr hz) (R.inv_mem hr)
-        exact hmap ⟨y, hy, rfl⟩
-      intro r hr
-      refine mem_normalizer_iff.mpr fun y => ⟨key r hr y, fun hy => ?_⟩
-      have := key r⁻¹ (R.inv_mem hr) _ hy
-      rwa [show r⁻¹ * (r * y * r⁻¹) * r⁻¹⁻¹ = y by group] at this
-  refine apply_eq_self_of_fixed_diff α co (hC _ (P.mul_mem (P.inv_mem hx) (hPα x hx)) ?_)
-  intro r hr
-  have h1 := hcomm _ (commutator_mem_commutator hx hr)
-  rw [commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv, hRα r hr] at h1
-  have h2 : α x * r * (α x)⁻¹ = x * r * x⁻¹ := mul_right_cancel h1
-  change r * (x⁻¹ * α x) = x⁻¹ * α x * r
-  calc r * (x⁻¹ * α x) = x⁻¹ * (x * r * x⁻¹) * α x := by group
-    _ = x⁻¹ * α x * r := by rw [← h2]; group
-
-/- Let `M` be the subgroup of the elements fixed by a set `B` of automorphisms, each of order
-coprime to the order of the group. If a subgroup `U` of `M` has its centraliser in the whole
-group contained in `M`, then its normaliser in the whole group is contained in `M`. -/
-private theorem normalizer_le_of_centralizer_le [Finite G] {B : Set (MulAut G)}
-    (co : ∀ α ∈ B, Nat.Coprime (orderOf α) (Nat.card G)) {M U : Subgroup G}
-    (hM : ∀ x, x ∈ M ↔ ∀ α ∈ B, α x = x) (hU : U ≤ M) (hC : centralizer (U : Set G) ≤ M) :
-    normalizer (U : Set G) ≤ M := by
-  intro x hx
-  refine (hM x).mpr fun α hα => ?_
-  refine apply_eq_self_of_fixed_diff α (co α hα) ((hM _).mp (hC ?_) α hα)
-  refine mem_centralizer_iff.mpr fun u hu => ?_
-  have h1 : α (x * u * x⁻¹) = x * u * x⁻¹ :=
-    (hM _).mp (hU ((mem_normalizer_iff.mp hx u).mp hu)) α hα
-  rw [map_mul, map_mul, map_inv, (hM u).mp (hU hu) α hα] at h1
-  calc u * (x⁻¹ * α x) = x⁻¹ * (x * u * x⁻¹) * α x := by group
-    _ = x⁻¹ * α x * u := by rw [← h1]; group
-
-/- With `M` as in `normalizer_le_of_centralizer_le`, if a `p`-subgroup `R` of `M` has its
-centraliser in the whole group contained in `M`, then `M` contains a Sylow `p`-subgroup of the whole
-group that contains `R`. -/
-private theorem exists_sylow_le_of_centralizer_le [Finite G] {p : ℕ} [Fact p.Prime]
-    {B : Set (MulAut G)}
-    (co : ∀ α ∈ B, Nat.Coprime (orderOf α) (Nat.card G)) {M R : Subgroup G}
-    (hM : ∀ x, x ∈ M ↔ ∀ α ∈ B, α x = x) (hR : IsPGroup p R) (hRM : R ≤ M)
-    (hC : centralizer (R : Set G) ≤ M) : ∃ P : Sylow p G, R ≤ P ∧ (P : Subgroup G) ≤ M := by
-  -- a maximal `p`-subgroup `Q` of `M` that contains `R`
-  obtain ⟨Q, ⟨hQ, hRQ, hQM⟩, hmax⟩ := exists_maximal_of_wellFoundedGT
-    (fun Q : Subgroup G => IsPGroup p Q ∧ R ≤ Q ∧ Q ≤ M) ⟨R, hR, le_rfl, hRM⟩
-  have hNQ : normalizer (Q : Set G) ≤ M :=
-    normalizer_le_of_centralizer_le co hM hQM ((centralizer_le hRQ).trans hC)
-  obtain ⟨P, hP⟩ := hQ.exists_le_sylow
-  -- if `Q` were smaller than `P`, its normaliser in `P` would be larger than `Q`
-  have hPQ : (P : Subgroup G) ≤ Q := by
-    by_contra hne
-    have hnil := P.isPGroup.isNilpotent
-    have hlt : Q.subgroupOf P < ⊤ := lt_top_iff_ne_top.mpr fun h => hne (subgroupOf_eq_top.mp h)
-    have h1 := Group.normalizerCondition_of_isNilpotent (Q.subgroupOf (P : Subgroup G)) hlt
-    obtain ⟨x, hx, hxQ⟩ := IsConcreteLE.exists_of_lt h1
-    have hxN : (x : G) ∈ normalizer (Q : Set G) := by
-      refine mem_normalizer_iff.mpr fun y => ⟨fun hy => ?_, fun hy => ?_⟩
-      · exact (mem_normalizer_iff.mp hx ⟨y, hP hy⟩).mp hy
-      · have hyP : y ∈ (P : Subgroup G) := by
-          have := mul_mem (mul_mem (inv_mem x.2) (hP hy)) x.2
-          simpa [mul_assoc] using this
-        exact (mem_normalizer_iff.mp hx ⟨y, hyP⟩).mpr hy
-    have hle : normalizer (Q : Set G) ⊓ P ≤ Q :=
-      hmax ⟨P.isPGroup.to_le inf_le_right, hRQ.trans (le_inf le_normalizer hP),
-        inf_le_left.trans hNQ⟩ (le_inf le_normalizer hP)
-    exact hxQ (hle ⟨hxN, x.2⟩)
-  exact ⟨P, hRQ.trans hP, hPQ.trans hQM⟩
-
-end CentralizerControl
 
 section FixedCoset
 variable {E : Type} [Group E]
@@ -730,25 +566,9 @@ variable {G : Type} [Group G] [Finite G] {α : MulAut G} {M : Subgroup G} {t : G
 
 omit [Finite G] in
 private lemma fixed_of_displacement_fixed (hα : α ^ r = 1) (hr : ¬ r ∣ Nat.card G) {g : G}
-    (h : α (g⁻¹ * α g) = g⁻¹ * α g) : α g = g := by
-  have hpow : ∀ k : ℕ, (α ^ k) g = g * (g⁻¹ * α g) ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ', MulAut.mul_apply, ih, map_mul, map_pow, h, pow_succ', ← mul_assoc,
-        mul_inv_cancel_left]
-  have h1 := hpow r
-  rw [hα, MulAut.one_apply] at h1
-  have h2 : (g⁻¹ * α g) ^ r = 1 := by
-    have := congrArg (g⁻¹ * ·) h1
-    simpa using this.symm
-  have h3 : orderOf (g⁻¹ * α g) ∣ r := orderOf_dvd_of_pow_eq_one h2
-  rcases (Nat.dvd_prime (Fact.out : r.Prime)).mp h3 with h4 | h4
-  · have h5 := orderOf_eq_one_iff.mp h4
-    rw [inv_mul_eq_one] at h5
-    exact h5.symm
-  · exact absurd (h4 ▸ orderOf_dvd_natCard (g⁻¹ * α g)) hr
+    (h : α (g⁻¹ * α g) = g⁻¹ * α g) : α g = g :=
+  apply_eq_self_of_fixed_diff α (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one hα)
+    ((Fact.out : r.Prime).coprime_iff_not_dvd.mpr hr)) h
 
 omit [Finite G] [Fact r.Prime] in
 private lemma central_complement_trivial (hfree : NoOddNormal G) {z : G}

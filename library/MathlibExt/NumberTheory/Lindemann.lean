@@ -431,7 +431,7 @@ private theorem hl_exists_fiber_sum_ne_zero (n : ℕ) (a : Fin n → ℂ)
         rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply,
           ite_eq_right]
         intro hcon
-        exact hi ((hiff i).mp hcon)
+        exact hi ((hiff i).mp hcon.symm)
       have h1 : (⟨B.natDegree, Nat.lt_succ_self B.natDegree⟩
             : Fin (B.natDegree + 1)) ∉ Finset.univ →
           (AddMonoidAlgebra.single
@@ -525,6 +525,7 @@ private theorem hl_exists_fiber_sum_ne_zero (n : ℕ) (a : Fin n → ℂ)
           (∏ j, B.coeff (k j).val)).coeff z := by
       intro k _
       rw [AddMonoidAlgebra.coeff_single, Finsupp.single_apply]
+      exact if_congr eq_comm rfl rfl
     exact Finset.sum_congr rfl hterm
   by_contra hcon
   push Not at hcon

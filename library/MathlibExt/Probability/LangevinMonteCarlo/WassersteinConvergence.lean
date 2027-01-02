@@ -983,8 +983,8 @@ private lemma lintegral_enorm_sq_lt_top_of_lipschitz {E : Type*} [NormedAddCommG
     (hg : LipschitzWith K g) (μ : Measure E) [IsFiniteMeasure μ] (h₂ : ∫⁻ x, ‖x‖ₑ ^ 2 ∂μ < ∞) :
     ∫⁻ x, ‖g x‖ₑ ^ 2 ∂μ < ∞ := by
   have hid : MemLp id 2 μ := by
-    rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top (by norm_num) (by norm_num)
-      measurable_id.aestronglyMeasurable]
+    rw [memLp_iff_eLpNorm_of_ne_zero two_ne_zero, eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top
+      (by norm_num) (by norm_num) measurable_id.aestronglyMeasurable]
     simpa only [id_eq, ENNReal.toReal_ofNat, ENNReal.rpow_two] using h₂
   have hsub : LipschitzWith K (g - fun _ => g 0) := fun x y => by
     rw [Pi.sub_apply, Pi.sub_apply, edist_sub_right]

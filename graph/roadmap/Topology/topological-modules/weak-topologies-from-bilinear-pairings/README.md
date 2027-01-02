@@ -12,4 +12,4 @@ A neighbourhood tests only finitely many values of the pairing. If the pairing d
 
 ## In Mathlib
 
-- [Equipping a copy of the module with this induced topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Module/Spaces/WeakBilin.lean#L92 "WeakBilin.instTopologicalSpace")
+- [Equipping a copy of the module with this induced topology](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Module/Spaces/WeakBilin.lean#L131 "WeakBilin.instTopologicalSpace")

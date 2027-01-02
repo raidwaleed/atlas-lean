@@ -20,18 +20,6 @@ and let $B_{k,0,t} = +\infty$: the bound of an arm that has never been chosen is
 plays at time $t \ge 1$ an arm maximizing $B_{k, T_k(t-1), t}$, where $T_k(t)$ is the number of times arm $k$ is chosen
 during the first $t$ plays; the source fixes no rule among arms with equal bounds.
 
-## Depends on
-
-- [Reward-stack model of a stochastic bandit](../reward-stack-model-of-a-stochastic-bandit.md)
-- [History of a bandit interaction](../canonical-bandit-model/history.md)
-- [Policy for a stochastic bandit](../canonical-bandit-model/policy.md)
-- [Pull count of an arm](../canonical-bandit-model/pull-count.md)
-- [Real square root](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; the version read is the authors' copy, whose numbering and pages are used here, <https://imagine.enpc.fr/publications/papers/TCS08.pdf>: Section 3, Assumption A1, the definitions of $\bar X_{k,t}$ and $V_{k,t}$, Eq. (6) and the UCB-V policy (pp. 6–7), and its remark that the bound of an arm stays infinite until the arm is first chosen (p. 7). The source writes Eq. (6) for every $s$ with the convention $1/0 = +\infty$; this page sets $B_{k,0,t} = +\infty$ directly, as that remark says.

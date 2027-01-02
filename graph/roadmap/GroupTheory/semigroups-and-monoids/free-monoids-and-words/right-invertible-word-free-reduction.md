@@ -6,7 +6,7 @@ To see why a single deletion is valid, suppose $w=xaa^{-1}y$, where $a$ is a let
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](../decision-problems-in-semigroups/inverse-monoid-and-semigroup-presentations.md)
+- [Mutual Inverse](../decision-problems-in-semigroups/mutual-inverse.md). An inverse monoid is a monoid in which every element has exactly one mutual inverse.
 
 ## Sources
 

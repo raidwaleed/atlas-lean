@@ -597,7 +597,9 @@ lemma travelingWave_time_taylor (c₀ a v L t x h : ℝ) :
   have h2 : iteratedDeriv 2 (fun τ => travelingWave c₀ a v L τ x) =
       deriv (deriv fun τ => travelingWave c₀ a v L τ x) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
-  have hT := MathlibExt.Analysis.first_order_propagation_remainder_bound hf
+  have hT := MathlibExt.Analysis.first_order_propagation_remainder_bound
+    (hf.differentiable (by norm_num))
+    ((hf : ContDiff ℝ (1 + 1) _).deriv'.differentiable one_ne_zero)
     (fun τ => by rw [← h2]; exact travelingWave_time_bound c₀ a v L τ x) t h
   calc _ = |travelingWave c₀ a v L (t + h) x - travelingWave c₀ a v L t x -
         deriv (fun τ => travelingWave c₀ a v L τ x) t * h| := by rw [mul_comm h]
@@ -616,7 +618,9 @@ lemma travelingWave_space_taylor (c₀ a v L t x h : ℝ) :
   have h2 : iteratedDeriv 2 (fun y => travelingWave c₀ a v L t y) =
       deriv (deriv fun y => travelingWave c₀ a v L t y) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
-  have hT := MathlibExt.Analysis.first_order_propagation_remainder_bound hf
+  have hT := MathlibExt.Analysis.first_order_propagation_remainder_bound
+    (hf.differentiable (by norm_num))
+    ((hf : ContDiff ℝ (1 + 1) _).deriv'.differentiable one_ne_zero)
     (fun y => by rw [← h2]; exact travelingWave_space_bound c₀ a v L t y) x (-h)
   rw [← sub_eq_add_neg] at hT
   calc _ = |travelingWave c₀ a v L t (x - h) - travelingWave c₀ a v L t x -

@@ -56,11 +56,34 @@ variable (F : Localized W₁ ⥤ Localized W₂ ⥤ Localized W₃)
 
 /-- The same actual original Hom functions, on every canonical localization object. -/
 def homEquiv (A : Localized W₁) (B : Localized W₂) (Z : Localized W₃) :
-    ((F.obj A).obj B ⟶ Z) ≃ (B ⟶ (G.obj (op A)).obj Z) := by
-  rcases A with ⟨⟨X⟩⟩
-  rcases B with ⟨⟨Y⟩⟩
-  rcases Z with ⟨⟨E⟩⟩
-  exact nativeHom X Y E
+    ((F.obj A).obj B ⟶ Z) ≃ (B ⟶ (G.obj (op A)).obj Z) :=
+  Construction.objEquiv_apply_symm_apply W₁ A ▸ Construction.objEquiv_apply_symm_apply W₂ B ▸
+    Construction.objEquiv_apply_symm_apply W₃ Z ▸
+      nativeHom ((Construction.objEquiv W₁).symm A) ((Construction.objEquiv W₂).symm B)
+        ((Construction.objEquiv W₃).symm Z)
+
+private theorem project_obj_surjective {C : Type u₀} [Category.{v₀} C] (W : MorphismProperty C) :
+    Function.Surjective (project W).obj := fun A =>
+  ⟨_, Construction.objEquiv_apply_symm_apply W A⟩
+
+private theorem objEquiv_symm_project {C : Type u₀} [Category.{v₀} C] (W : MorphismProperty C)
+    (X : C) : (Construction.objEquiv W).symm ((project W).obj X) = X := by
+  rw [← Construction.objEquiv_apply, Equiv.symm_apply_apply]
+
+/-- On represented objects the extended Hom bijection is the given one. -/
+theorem homEquiv_project (A : C₁) (B : C₂) (Z : C₃) :
+    homEquiv W₁ W₂ W₃ F G nativeHom ((project W₁).obj A) ((project W₂).obj B)
+      ((project W₃).obj Z) = nativeHom A B Z := by
+  have h₁ := objEquiv_symm_project W₁ A
+  have h₂ := objEquiv_symm_project W₂ B
+  have h₃ := objEquiv_symm_project W₃ Z
+  unfold homEquiv
+  generalize_proofs p₁ p₂ p₃
+  generalize (Construction.objEquiv W₁).symm ((project W₁).obj A) = A' at *
+  generalize (Construction.objEquiv W₂).symm ((project W₂).obj B) = B' at *
+  generalize (Construction.objEquiv W₃).symm ((project W₃).obj Z) = Z' at *
+  subst h₁ h₂ h₃
+  rfl
 
 private def sourceNaturality : MorphismProperty (Localized W₂) := fun B B' f =>
   ∀ (A : Localized W₁) (Z : Localized W₃) (g : (F.obj A).obj B' ⟶ Z),
@@ -148,7 +171,11 @@ theorem homEquiv_naturality_source (A : Localized W₁) {B B' : Localized W₂} 
     homEquiv W₁ W₂ W₃ F G nativeHom A B Z ((F.obj A).map f ≫ g) =
       f ≫ homEquiv W₁ W₂ W₃ F G nativeHom A B' Z g := by
   have h := Construction.morphismProperty_eq_top' (sourceNaturality W₁ W₂ W₃ F G nativeHom)
-    (fun _ _ u ⟨⟨A₀⟩⟩ ⟨⟨Z₀⟩⟩ k => hSource A₀ u Z₀ k)
+    (fun _ _ u A Z k => by
+      obtain ⟨A₀, rfl⟩ := project_obj_surjective W₁ A
+      obtain ⟨Z₀, rfl⟩ := project_obj_surjective W₃ Z
+      rw [homEquiv_project, homEquiv_project]
+      exact hSource A₀ u Z₀ k)
     (fun _ _ => sourceNaturality_inverse W₁ W₂ W₃ F G nativeHom)
   exact MorphismProperty.of_eq_top h f A Z g
 
@@ -160,7 +187,11 @@ theorem homEquiv_naturality_target (A : Localized W₁) (B : Localized W₂) {Z 
     homEquiv W₁ W₂ W₃ F G nativeHom A B Z' (g ≫ f) =
       homEquiv W₁ W₂ W₃ F G nativeHom A B Z g ≫ (G.obj (op A)).map f := by
   have h := Construction.morphismProperty_eq_top' (targetNaturality W₁ W₂ W₃ F G nativeHom)
-    (fun _ _ u ⟨⟨A₀⟩⟩ ⟨⟨B₀⟩⟩ k => hTarget A₀ B₀ u k)
+    (fun _ _ u A B k => by
+      obtain ⟨A₀, rfl⟩ := project_obj_surjective W₁ A
+      obtain ⟨B₀, rfl⟩ := project_obj_surjective W₂ B
+      rw [homEquiv_project, homEquiv_project]
+      exact hTarget A₀ B₀ u k)
     (fun _ _ => targetNaturality_inverse W₁ W₂ W₃ F G nativeHom)
   exact MorphismProperty.of_eq_top h f A B g
 
@@ -172,7 +203,11 @@ theorem homEquiv_naturality_parameter {A A' : Localized W₁} (f : A ⟶ A') (B 
     homEquiv W₁ W₂ W₃ F G nativeHom A B Z ((F.map f).app B ≫ g) =
       homEquiv W₁ W₂ W₃ F G nativeHom A' B Z g ≫ (G.map f.op).app Z := by
   have h := Construction.morphismProperty_eq_top' (parameterNaturality W₁ W₂ W₃ F G nativeHom)
-    (fun _ _ u ⟨⟨B₀⟩⟩ ⟨⟨Z₀⟩⟩ k => hParameter u B₀ Z₀ k)
+    (fun _ _ u B Z k => by
+      obtain ⟨B₀, rfl⟩ := project_obj_surjective W₂ B
+      obtain ⟨Z₀, rfl⟩ := project_obj_surjective W₃ Z
+      rw [homEquiv_project, homEquiv_project]
+      exact hParameter u B₀ Z₀ k)
     (fun _ _ => parameterNaturality_inverse W₁ W₂ W₃ F G nativeHom)
   exact MorphismProperty.of_eq_top h f B Z g
 
@@ -211,7 +246,6 @@ theorem parametrizedAdjunction_source (A : C₁) (B : C₂) (Z : C₃)
       nativeHom A B Z f := by
   change (adjunction W₁ W₂ W₃ F G nativeHom hSource hTarget ((project W₁).obj A)).homEquiv
     ((project W₂).obj B) ((project W₃).obj Z) f = _
-  rw [adjunction_homEquiv]
-  rfl
+  rw [adjunction_homEquiv, homEquiv_project]
 
 end CategoryTheory.Localization.ParametrizedHomExtension

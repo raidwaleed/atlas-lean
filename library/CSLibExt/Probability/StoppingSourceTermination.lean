@@ -62,47 +62,24 @@ namespace StoppingSource
 variable (M : StoppingSource α S)
 
 /-- One more letter: the live mass `transfer f s` from `s` when `f t` is live from `t`. -/
-private noncomputable def transfer (f : S → ℝ≥0∞) (s : S) : ℝ≥0∞ :=
-  ∑ a, ∑ t, M.row s (some (a, t)) * f t
+private noncomputable def transfer : Module.End ℝ≥0∞ (S → ℝ≥0∞) :=
+  LinearMap.pi fun s => ∑ a, ∑ t, M.row s (some (a, t)) • LinearMap.proj t
 
-private theorem transfer_add (f g : S → ℝ≥0∞) :
-    M.transfer (f + g) = M.transfer f + M.transfer g := by
-  funext s
-  simp [transfer, mul_add, Finset.sum_add_distrib]
+private theorem transfer_apply (f : S → ℝ≥0∞) (s : S) :
+    M.transfer f s = ∑ a, ∑ t, M.row s (some (a, t)) * f t := by
+  simp [transfer]
 
-private theorem transfer_mono {f g : S → ℝ≥0∞} (h : f ≤ g) : M.transfer f ≤ M.transfer g :=
-  fun s => Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun t _ => by gcongr; exact h t
-
-private theorem transfer_const_mul (c : ℝ≥0∞) (f : S → ℝ≥0∞) :
-    M.transfer (fun s => c * f s) = fun s => c * M.transfer f s := by
-  funext s
-  simp only [transfer, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun t _ => mul_left_comm _ _ _
-
-private theorem iterate_transfer_add (n : ℕ) (f g : S → ℝ≥0∞) :
-    M.transfer^[n] (f + g) = M.transfer^[n] f + M.transfer^[n] g := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [Function.iterate_succ_apply', ih, transfer_add]
-
-private theorem iterate_transfer_mono (n : ℕ) {f g : S → ℝ≥0∞} (h : f ≤ g) :
-    M.transfer^[n] f ≤ M.transfer^[n] g := by
-  induction n with
-  | zero => exact h
-  | succ n ih => simpa only [Function.iterate_succ_apply'] using M.transfer_mono ih
-
-private theorem iterate_transfer_const_mul (n : ℕ) (c : ℝ≥0∞) (f : S → ℝ≥0∞) :
-    M.transfer^[n] (fun s => c * f s) = fun s => c * M.transfer^[n] f s := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [Function.iterate_succ_apply', ih, transfer_const_mul]
+private theorem transfer_mono : Monotone M.transfer := fun f g h s => by
+  simp only [transfer_apply]
+  gcongr
+  exact h _
 
 /-- From every state, the stop and the letters have total probability one. -/
 private theorem row_none_add_transfer_one (s : S) :
     M.row s none + M.transfer (fun _ => 1) s = 1 := by
   have h := (M.row s).tsum_coe
   rw [tsum_fintype, Fintype.sum_option, Fintype.sum_prod_type] at h
-  simpa [transfer] using h
+  simpa [transfer_apply] using h
 
 /-- The words of length `n` from `s`, stop included, have total mass
 `transfer^[n] (row · none) s`. -/
@@ -114,22 +91,17 @@ private theorem sum_pathMass_ofFn (n : ℕ) (s : S) :
   | succ n ih =>
     rw [← (Fin.consEquiv fun _ : Fin (n + 1) => α).sum_comp, Fintype.sum_prod_type,
       Function.iterate_succ_apply']
-    simp only [Fin.consEquiv_apply, List.ofFn_cons, pathMass]
-    simp only [transfer]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun t _ => ?_
-    rw [← Finset.mul_sum, ih]
+    simp only [Fin.consEquiv_apply, List.ofFn_cons, pathMass, transfer_apply, ← ih,
+      Finset.mul_sum]
+    exact Finset.sum_congr rfl fun a _ => Finset.sum_comm
 
 /-- The words of length `n` stop with the mass `transfer^[n] (row · none)`, and the mass still
 live after `n + 1` letters is the rest of the mass live after `n` letters. -/
 private theorem stop_add_live (n : ℕ) :
     M.transfer^[n] (fun i => M.row i none) + M.transfer^[n + 1] (fun _ => 1) =
       M.transfer^[n] (fun _ => 1) := by
-  rw [Function.iterate_succ_apply, ← iterate_transfer_add]
-  congr 1
-  funext s
-  exact M.row_none_add_transfer_one s
+  rw [Function.iterate_succ_apply, ← iterate_map_add]
+  exact congrArg _ (funext M.row_none_add_transfer_one)
 
 private theorem sum_stop_add_live (N : ℕ) (s : S) :
     ∑ n ∈ Finset.range N, M.transfer^[n] (fun i => M.row i none) s +
@@ -148,15 +120,10 @@ private theorem exists_stop_pos (s : S) : ∃ m, 0 < M.transfer^[m] (fun i => M.
     obtain ⟨m, hm⟩ := ih
     obtain ⟨a, ha⟩ := h
     refine ⟨m + 1, ?_⟩
-    rw [Function.iterate_succ_apply']
-    set g := M.transfer^[m] (fun i => M.row i none)
-    calc 0 < M.row x (some (a, y)) * g y := ENNReal.mul_pos ha.ne' hm.ne'
-      _ ≤ ∑ t, M.row x (some (a, t)) * g t :=
-          Finset.single_le_sum (f := fun t => M.row x (some (a, t)) * g t)
-            (fun _ _ => zero_le) (Finset.mem_univ y)
-      _ ≤ M.transfer g x :=
-          Finset.single_le_sum (f := fun a => ∑ t, M.row x (some (a, t)) * g t)
-            (fun _ _ => zero_le) (Finset.mem_univ a)
+    rw [Function.iterate_succ_apply', transfer_apply]
+    refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ a))
+    refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun _ _ => zero_le) (Finset.mem_univ y))
+    exact ENNReal.mul_pos ha.ne' hm.ne'
 
 /-- The mass still live after `n` letters tends to zero. -/
 private theorem iInf_live_eq_zero (s : S) : ⨅ n, M.transfer^[n] (fun _ => 1) s = 0 := by
@@ -173,28 +140,22 @@ private theorem iInf_live_eq_zero (s : S) : ⨅ n, M.transfer^[n] (fun _ => 1) s
         (f := fun n => M.transfer^[n] (fun i => M.row i none) i) (fun _ _ => zero_le)
         (Finset.mem_range.mpr hmJ))
     have hne : live J i ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (le_add_self.trans_eq h)
-    calc live J i < live J i + ∑ n ∈ Finset.range J, M.transfer^[n] (fun i => M.row i none) i :=
-          ENNReal.lt_add_right hne hpos.ne'
-      _ = 1 := by rw [add_comm]; exact h
+    exact (ENNReal.lt_add_right hne hpos.ne').trans_eq ((add_comm _ _).trans h)
   set c := Finset.univ.sup (live J)
   have hc : c < 1 := (Finset.sup_lt_iff (by simp)).mpr fun i _ => hlive_lt i
-  have hJ : live J ≤ fun i => c * (fun _ => (1 : ℝ≥0∞)) i := fun i => by
+  have hJ : live J ≤ c • fun _ => 1 := fun i => by
     simpa using Finset.le_sup (f := live J) (Finset.mem_univ i)
-  have hdecay : ∀ k i, live (k * J) i ≤ c ^ k := by
-    intro k
+  have hdecay (k : ℕ) : live (k * J) s ≤ c ^ k := by
     induction k with
-    | zero => intro i; simp [live]
+    | zero => simp [live]
     | succ k ih =>
-      intro i
-      calc live ((k + 1) * J) i = M.transfer^[k * J] (live J) i := by
+      calc live ((k + 1) * J) s = M.transfer^[k * J] (live J) s := by
             simp only [live, add_mul, one_mul, Function.iterate_add_apply]
-        _ ≤ M.transfer^[k * J] (fun i => c * (fun _ => (1 : ℝ≥0∞)) i) i :=
-            M.iterate_transfer_mono _ hJ i
-        _ = c * live (k * J) i := by rw [iterate_transfer_const_mul]
-        _ ≤ c * c ^ k := by gcongr; exact ih i
-        _ = c ^ (k + 1) := (pow_succ' c k).symm
+        _ ≤ M.transfer^[k * J] (c • fun _ => 1) s := M.transfer_mono.iterate _ hJ s
+        _ = c * live (k * J) s := by simp [live, ← pow_apply_eq_iterate]
+        _ ≤ c ^ (k + 1) := by rw [pow_succ']; gcongr
   exact le_antisymm (ge_of_tendsto' (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one hc)
-    fun k => (iInf_le _ (k * J)).trans (hdecay k s)) zero_le
+    fun k => (iInf_le _ (k * J)).trans (hdecay k)) zero_le
 
 /-- From an initially live state `s`, the complete words have total mass one. -/
 private theorem tsum_pathMass (s : S) :

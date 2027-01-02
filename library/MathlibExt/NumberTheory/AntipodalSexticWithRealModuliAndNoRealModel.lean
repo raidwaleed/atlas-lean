@@ -239,8 +239,6 @@ private lemma scaleD {p q : P} (h : same p q) : same (dd p) (dd q) := by
 private lemma jSquare (p : P) : same (dd p) (jj (jj p)) := by
   refine ⟨-1, by norm_num, ?_⟩; simp [scale, dd, jj, Complex.conj_I, ← mul_assoc]; ring
 
-private lemma jDeck (p : P) : jj (dd p) = dd (jj p) := by simp [jj, dd]
-
 private lemma dSquare (p : P) : dd (dd p) = p := by simp [dd]
 
 private lemma distinguish : ∃ p : P, onC p ∧ ¬same p (dd p) := by

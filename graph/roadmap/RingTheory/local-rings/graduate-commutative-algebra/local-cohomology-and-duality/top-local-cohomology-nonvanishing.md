@@ -5,7 +5,7 @@ $H^d_{\mathfrak m}(R) \ne 0$. Since $\mathfrak m$ is the radical of an ideal gen
 elements, $H^i_{\mathfrak m}(M) = 0$ for every $R$-module $M$ and every $i > d$, so the
 cohomological dimension of $\mathfrak m$ in $R$, the largest $i$ with $H^i_{\mathfrak m}(M) \ne 0$
 for some module $M$, is exactly $d$. For finitely generated modules the vanishing above $d$ is also
-[Grothendieck's vanishing theorem](grothendieck-vanishing.md).
+[Grothendieck's vanishing theorem](vanishing-beyond-module-support-by-cutting-prime-factors.md).
 
 ## Proof sketch
 
@@ -27,7 +27,7 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md)
-- [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
+- [Grothendieck's vanishing theorem](vanishing-beyond-module-support-by-cutting-prime-factors.md)
 
 ## Proof depends on
 

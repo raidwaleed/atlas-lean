@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Languages.LambdaCalculus.SystemF.ChurchEncodings
 public import CSLibExt.Languages.LambdaCalculus.SystemF.Parametricity
+import Cslib.Foundations.Relation.Confluence
 import Cslib.Languages.LambdaCalculus.LocallyNameless.Untyped.FullBetaConfluence
 
 /-!
@@ -108,6 +109,7 @@ private theorem encList_graph (A B : Ty 0) (f : Model) (xs : List Model) :
   intro S n n' hn c c' hc
   refine (S.congr (encList_fold xs n c)
     ((mapE_red A B f (encList xs) n' c').trans (encList_fold xs n' _))).mpr ?_
+  generalize encList xs = l
   induction xs with
   | nil => exact hn
   | cons x xs ih =>

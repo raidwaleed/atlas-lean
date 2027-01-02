@@ -224,7 +224,7 @@ private def projectAt (x : Tᵒᵖ) : complex S x ⟶ M.toEnrichedFunctor.obj x 
   CochainComplex.ofHom (fun i ↦ ModuleCat.ofHom (first S x i)) (by
     intro i
     rw [complex_d]
-    exact ModuleCat.hom_ext (LinearMap.ext fun v ↦ (first_diff S v).symm))
+    exact ModuleCat.hom_ext (LinearMap.ext fun v ↦ (first_diff S v)))
 
 private theorem project_compatible : MapCompatible (pullbackModule S) M (projectAt S) := by
   intro x y n a i j e
@@ -287,7 +287,7 @@ private def liftChain (X : (liftedDGCategory C T)ᵒᵖ) :
     let b : Fiber M x i := v.down
     have h := (moduleComponent s x).comm i (i + 1)
     erw [complex_d S x i] at h
-    exact (second_diff S (x := x) (i := i) ((moduleComponent s x).f i b)).symm.trans
+    symm; exact (second_diff S (x := x) (i := i) ((moduleComponent s x).f i b)).symm.trans
       (congrArg (second S x (i + 1)) (CategoryTheory.congr_fun h b)))
 
 private theorem lift_compatible : MapCompatible (liftModule C M) N (liftChain S s) := by

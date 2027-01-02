@@ -19,34 +19,30 @@ example : twoProcessorTreePrecedenceCompletionTimeDec ∈ Cslib.Complexity.NP :=
 
 -- Two consecutive jobs finish at 2 and 3. The common weight 3 makes the cost exactly 15.
 private abbrev chain : Inst := (2, [(2, 3), (1, 3)], 15, [(0, 1)])
-private abbrev witness : Cert :=
-  (2, [0, 1, 2], [0, 2], [2, 3], [0, 2, 5], [(5, 15), (2, 6), (1, 3), (0, 0)])
 
 example : twoProcessorTreePrecedenceCompletionTimeDec (BitstringEncoding.bitEncode chain) = true := by
-  have h : Accept (chain, witness) := by
-    simp +decide [Accept, Ledger, Shape, Timing, Cover, Edge, Each, Steps, Active, idx, start,
-      finish]
-  simp [twoProcessorTreePrecedenceCompletionTimeDec, BitstringEncoding.bitDecode_bitEncode, sound h]
+  simp [twoProcessorTreePrecedenceCompletionTimeDec, BitstringEncoding.bitDecode_bitEncode,
+    check_sound (s := [0, 2]) (by decide : check chain [0, 2] = true)]
 
--- A forged last product and a missing intermediate index must both fail.
-example : ¬ Steps 3 [(5, 14), (2, 6), (1, 3), (0, 0)] := by simp +decide [Steps]
+-- A bound below the cost, a missing start time and a broken precedence constraint must all fail.
+example : check (2, [(2, 3), (1, 3)], 14, [(0, 1)]) [0, 2] = false := by decide
 
-example : ¬ Ledger chain (2, [0, 2], [0, 2], [2, 3], [0, 2, 5], traceOf witness) := by
-  intro h
-  have := h.contains 1 (by decide)
-  simp [idx] at this
+example : check chain [0] = false := by decide
 
--- The third start at time 2 creates a triple overlap, with no precedence edges involved.
-example : ¬ Timing (2, [(4, 1), (2, 1), (1, 1)], 10, [])
-    (3, [0, 1, 2, 3], [0, 1, 2], [4, 3, 3], [0, 4, 7, 10], []) := by
-  intro h
-  have := h.2 2 (by decide) (by decide) 0 (by decide) (by decide) 1 (by decide) (by decide)
-    2 (by decide) (by decide) (by unfold Active; decide) (by unfold Active; decide)
-    (by unfold Active; decide)
-  simp at this
+example : check chain [0, 1] = false := by decide
 
--- The empty schedule still needs the zero prefix and the zero product.
-example : Accept ((2, [], 1, []), (0, [0], [], [], [0], [(0, 0)])) := by
-  simp +decide [Accept, Ledger, Shape, Timing, Each, Steps, idx]
+-- The third start at time 2 creates a triple overlap, with no precedence edges involved. Starting
+-- that task when the second one finishes is accepted.
+example : check (2, [(4, 1), (2, 1), (1, 1)], 11, []) [0, 1, 2] = false := by decide
+
+example : check (2, [(4, 1), (2, 1), (1, 1)], 11, []) [0, 1, 3] = true := by decide
+
+-- Task 1 has two immediate predecessors and two immediate successors, so the order is neither an
+-- in-tree nor an out-tree.
+example : shape (2, [(1, 1), (1, 1), (1, 1), (1, 1), (1, 1)], 9,
+    [(0, 1), (2, 1), (1, 3), (1, 4), (0, 3), (0, 4), (2, 3), (2, 4)]) = false := by decide
+
+-- The empty schedule needs no start times.
+example : check (2, [], 1, []) [] = true := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorTreePrecedenceCompletionTime

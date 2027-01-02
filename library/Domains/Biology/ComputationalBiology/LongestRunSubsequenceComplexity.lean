@@ -21,6 +21,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
 import CSLibExt.Computability.Complexity.PolynomialEncoding.LogTwoCeil
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import Mathlib.Data.List.Flatten
 import Mathlib.Data.List.Fold
 
 /-!

@@ -103,6 +103,13 @@ private theorem conj_family (f : ℕ → G) (hf : ∀ n, g.shift (f (n + 1)) = f
       congrArg g.shift (conj_family f hf hb (j + 1) (m + 1) (by omega))
   | 0, 0, h | 1, 0, h | 1, 1, h | j + 2, 0, h | j + 2, 1, h => by omega
 
+/-- If `x₀⁻¹ x₁` commutes with `x 2` and `x 3`, conjugation by `x j` sends `x n` to
+`x (n + 1)` for every `j < n`. -/
+theorem rotation_relations_of_commute (h₂ : Commute (g.x0⁻¹ * g.x1) (g.x 2))
+    (h₃ : Commute (g.x0⁻¹ * g.x1) (g.x 3)) :
+    ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1) :=
+  g.conj_family g.x g.shift_x (g.commute_b g.x g.shift_x h₂ h₂ h₃)
+
 /-- If conjugation by `x c` sends `f m` to `f (m + 1)` for `m > c` and `x c` commutes with `y`,
 then `f (c + k)` commutes with `y` for all `k` as soon as `f c` and `f (c + 1)` do. -/
 private theorem commute_of_conj (f : ℕ → G) {y : G} (c : ℕ)
@@ -137,13 +144,13 @@ private theorem commute_t_family (f : ℕ → G) (hf : ∀ n, g.shift (f (n + 1)
     simp only [map_mul, shift_t, hf] at h'
     exact h'
 
-/- The thirty-four base relations imply all the relation families. -/
+/-- The thirty-four base relations imply all the relation families. -/
 theorem BaseRels.families {g : Gens G} (h : g.BaseRels) : g.Families := by
   simp only [BaseRels, basePairs, List.forall_mem_cons] at h
   obtain ⟨hbx2, hbx3, ht0, ht1, hu0, hu1, htt0, htt1, htu0, htu1, hbt2, hbt3, hbu2, hbu3,
     hx2t0, hx3t0, hx3t1, hx4t1, ht0t2, ht0t3, ht1t3, ht1t4, ht0u2, ht0u3, ht1u3, ht1u4,
     hN40, hN41, hN50, hN51, hN60, hN61, hN70, hN71, -⟩ := h
-  have hF := g.conj_family g.x g.shift_x (g.commute_b g.x g.shift_x hbx2 hbx2 hbx3)
+  have hF := g.rotation_relations_of_commute hbx2 hbx3
   have hN1 := g.conj_family g.t g.shift_t (g.commute_b g.t g.shift_t hbx2 hbt2 hbt3)
   have hN2 := g.conj_family g.u g.shift_u (g.commute_b g.u g.shift_u hbx2 hbu2 hbu3)
   exact

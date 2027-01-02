@@ -61,7 +61,7 @@ example : SDDominates full empty := by
   constructor
   · intro R i x
     simp only [surplus, marginal, full, empty, StdSimplex.map_single, StdSimplex.weights_single,
-      PEquiv.refl_apply, PEquiv.bot_apply, Finsupp.single_apply, Finset.sum_ite_eq]
+      PEquiv.refl_apply, PEquiv.bot_apply, Finsupp.single_apply, Finset.sum_ite_eq']
     split_ifs with hn ho ho
     · exact le_rfl
     · have hx : x = none := by

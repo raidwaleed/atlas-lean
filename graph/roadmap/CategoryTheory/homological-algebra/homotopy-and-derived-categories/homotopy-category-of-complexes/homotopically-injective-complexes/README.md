@@ -12,4 +12,4 @@ For instance, a complex which is both acyclic and K-injective is contractible: a
 
 ## In Mathlib
 
-- [Maps into a K-injective target after localization (`CochainComplex.IsKInjective.Qh_map_bijective`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/DerivedCategory/KInjective.lean#L41 "CochainComplex.IsKInjective.Qh_map_bijective")
+- [Maps into a K-injective target after localization (`CochainComplex.IsKInjective.Qh_map_bijective`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/DerivedCategory/KInjective.lean#L44 "CochainComplex.IsKInjective.Qh_map_bijective")

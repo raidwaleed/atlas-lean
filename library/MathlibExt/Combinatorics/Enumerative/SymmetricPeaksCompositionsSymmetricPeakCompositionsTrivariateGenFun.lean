@@ -228,88 +228,29 @@ private theorem coeff_F_zero {R : Type*} [CommRing R] (y q h : R) :
     fun c => (Composition.blocks_eq_nil c).mpr rfl
   simp [hb, wt_nil_eq, composition_card]
 
-/-- Reindex a sum over `Finset.Icc 1 (n + 1)` by `a = k + 1`. -/
-private theorem sum_Icc_succ_eq_sum_range {M : Type*} [AddCommMonoid M] (n : ℕ)
-    (g : ℕ → M) :
-    ∑ a ∈ Finset.Icc 1 (n + 1), g a = ∑ k ∈ Finset.range (n + 1), g (k + 1) := by
-  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
-  have hlen : n + 1 + 1 - 1 = n + 1 := by omega
-  rw [hlen]
-  refine Finset.sum_congr rfl fun k _ => congrArg g (add_comm 1 k)
-
 /-- Splitting off the first part of a composition. -/
 private theorem coeff_F_succ {R : Type*} [CommRing R] (y q h : R) (n : ℕ) :
     coeff (n + 1) (F y q h) =
       ∑ a ∈ Finset.Icc 1 (n + 1), y * coeff (n + 1 - a) (G y q h a) := by
-  have hex : ∀ c : Composition (n + 1),
-      ∃ a t, c.blocks = (a + 1) :: t ∧ a + 1 + t.sum = n + 1 := by
-    intro c
+  simp only [coeff_F, coeff_G, Finset.mul_sum, ← wt_cons]
+  rw [Finset.sum_sigma']
+  symm
+  have hmem {x : Σ a, Composition (n + 1 - a)} (hx : x ∈ (Icc 1 (n + 1)).sigma fun _ => univ) :
+      1 ≤ x.1 ∧ x.1 ≤ n + 1 := mem_Icc.mp (mem_sigma.mp hx).1
+  refine Finset.sum_bij
+    (fun x hx => consPos x.1 x.2 (hmem hx).1 (Nat.add_sub_cancel' (hmem hx).2))
+    (fun _ _ => mem_univ _) ?_ ?_ fun _ _ => rfl
+  · rintro ⟨a, u⟩ _ ⟨b, v⟩ _ heq
+    obtain ⟨rfl, huv⟩ := List.cons.inj (congrArg Composition.blocks heq)
+    exact congrArg (Sigma.mk a) (Composition.ext huv)
+  · intro c _
     have hs := c.blocks_sum
-    rcases hc : c.blocks with _ | ⟨b, t⟩
-    · rw [hc] at hs; simp at hs
-    · have hb : 0 < b := c.blocks_pos (by rw [hc]; exact List.mem_cons_self)
-      refine ⟨b - 1, t, by rw [Nat.sub_add_cancel hb], ?_⟩
-      rw [hc, List.sum_cons] at hs
-      omega
-  have hsplit : (∑ c : Composition (n + 1), wt y q h c.blocks)
-      = ∑ p ∈ antidiagonal n, ∑ c : Composition p.2, wt y q h ((p.1 + 1) :: c.blocks) := by
-    rw [← Finset.sum_fiberwise_of_maps_to
-      (g := fun c : Composition (n + 1) => (c.blocks.headI - 1, n + 1 - c.blocks.headI))
-      (t := antidiagonal n) (fun c _ => by
-        obtain ⟨a, t, hc, hs⟩ := hex c
-        simp only [mem_antidiagonal, hc, List.headI_cons]
-        omega)]
-    refine Finset.sum_congr rfl fun p hp => ?_
-    have hp' : p.1 + p.2 = n := mem_antidiagonal.mp hp
-    refine Finset.sum_bij'
-      (fun c hc => (⟨c.blocks.tail, (fun hi => c.blocks_pos (List.mem_of_mem_tail hi)), by
-        obtain ⟨a, t, hct, hs⟩ := hex c
-        simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-        rw [hct]
-        simp only [List.tail_cons]
-        omega⟩ : Composition p.2))
-      (fun c _ => (⟨(p.1 + 1) :: c.blocks, (by
-        intro _ hi
-        rcases List.mem_cons.mp hi with rfl | hi
-        · exact Nat.succ_pos _
-        · exact c.blocks_pos hi), (by
-        rw [List.sum_cons, c.blocks_sum]
-        omega)⟩ : Composition (n + 1))) ?_ ?_ ?_ ?_ ?_
-    · intro c _
-      exact mem_univ _
-    · intro c _
-      simp only [mem_filter, mem_univ, true_and, List.headI_cons, Prod.ext_iff]
-      omega
-    · intro c hc
-      obtain ⟨a, t, hct, hs⟩ := hex c
-      simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-      ext1
-      change (p.1 + 1) :: c.blocks.tail = c.blocks
-      rw [hct]
-      simp only [List.tail_cons]
-      congr 1
-      omega
-    · intro c _
-      ext1
-      change ((p.1 + 1) :: c.blocks).tail = c.blocks
-      simp only [List.tail_cons]
-    · intro c hc
-      obtain ⟨a, t, hct, hs⟩ := hex c
-      simp only [mem_filter, mem_univ, true_and, hct, List.headI_cons, Prod.ext_iff] at hc
-      change wt y q h c.blocks = wt y q h ((p.1 + 1) :: c.blocks.tail)
-      rw [hct]
-      simp only [List.tail_cons]
-      congr 2
-      omega
-  have hrange : (∑ p ∈ antidiagonal n, ∑ c : Composition p.2, wt y q h ((p.1 + 1) :: c.blocks))
-      = ∑ k ∈ Finset.range (n + 1),
-        ∑ c : Composition (n - k), wt y q h ((k + 1) :: c.blocks) :=
-    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk _ n
-  rw [coeff_F, hsplit, hrange, sum_Icc_succ_eq_sum_range]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  have hkk : n - k = n + 1 - (k + 1) := by omega
-  simp only [wt_cons, ← Finset.mul_sum, coeff_G]
-  rw [hkk]
+    rcases hc : c.blocks with _ | ⟨a, t⟩ <;> rw [hc] at hs
+    · simp at hs
+    · rw [List.sum_cons] at hs
+      have ha : 1 ≤ a := c.one_le_blocks (by simp [hc])
+      exact ⟨⟨a, t, fun hi => c.blocks_pos (by simp [hc, hi]), by omega⟩,
+        mem_sigma.mpr ⟨mem_Icc.mpr ⟨ha, Nat.le.intro hs⟩, mem_univ _⟩, Composition.ext hc.symm⟩
 
 /-- Splitting off a symmetric peak at the start: `G = F + y²x^{2a+3}·E·G`. -/
 private theorem G_eq {R : Type*} [CommRing R] (y q h : R) (a : ℕ) :

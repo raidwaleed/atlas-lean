@@ -11,4 +11,4 @@ Give the Schwartz space $\mathcal S=\mathcal S(\mathbb R^n)$ its topology, defin
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, §11.2, first paragraph, p. 291](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=5), and [the duality pairing, p. 293](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=7).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, §11.2, first paragraph, p. 291, and the duality pairing, p. 293.

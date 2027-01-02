@@ -12,6 +12,6 @@ In the $5$-adic metric the sequence $1+5^n$ approaches one. Its terms need not s
 
 ## In Mathlib
 
-- [`padicNorm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/PadicNorm.lean#L46 "padicNorm") — defines the rational-valued size of a rational input, assigning zero to zero.
-- [`Padic.eq_padicNorm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/PadicNumbers.lean#L861 "Padic.eq_padicNorm") — the norm after embedding a rational in the completion agrees with its original size.
-- [`Padic.valuation_p_lt_one`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/ValuativeRel.lean#L44 "Padic.valuation_p_lt_one") — any multiplicative valuation inducing the standard valuative relation on the completed field takes the prime to a value below one.
+- [`padicNorm`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/PadicNorm.lean#L45 "padicNorm") — defines the rational-valued size of a rational input, assigning zero to zero.
+- [`Padic.eq_padicNorm`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/PadicNumbers.lean#L861 "Padic.eq_padicNorm") — the norm after embedding a rational in the completion agrees with its original size.
+- [`Padic.valuation_p_lt_one`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/ValuativeRel.lean#L47 "Padic.valuation_p_lt_one") — any multiplicative valuation inducing the standard valuative relation on the completed field takes the prime to a value below one.

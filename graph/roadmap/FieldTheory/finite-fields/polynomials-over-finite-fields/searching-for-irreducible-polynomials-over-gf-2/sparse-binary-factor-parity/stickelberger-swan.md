@@ -1,20 +1,21 @@
 # Factor parity from the discriminant of a monic lift
 
-Let $f\in\mathbb F_2[X]$ have nonzero discriminant, equivalently no repeated root over an algebraic closure. Write $t$ for the number of its monic irreducible factors over $\mathbb F_2$. Let $F\in\mathbb Z[X]$ be any monic polynomial reducing coefficientwise to $f$ modulo two. Then
+Let $F\in\mathbb Z[X]$ be any monic polynomial, and let $f\in\mathbb F_2[X]$ be its coefficientwise reduction modulo two. The discriminant of $f$ is nonzero exactly when $f$ has no repeated root over an algebraic closure. It is also nonzero exactly when $\operatorname{disc}(F)$ is odd; this second criterion is derived here.
+
+Now let $f$ have nonzero discriminant. Write $t$ for the number of its monic irreducible factors over $\mathbb F_2$. Then
 
 $$t\equiv\deg f\pmod2\quad\Longleftrightarrow\quad\operatorname{disc}(F)\equiv1\pmod8.$$
 
 Here the discriminant of a monic polynomial with roots $r_i$ counted with multiplicity is $\prod_{i<j}(r_i-r_j)^2$. This parity comparison does not require the sparse support condition.
 
-## Depends on
-
-- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
-- [Undergraduate ring theory: a reading guide](../../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §§6–7, for factorization and polynomials over a field.
-- [Double root criterion](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), for repeated roots over a splitting field.
-
-## Proof depends on
+## Proof sketch
 
 The proof is not given in the cited passage of Bluher.
+
+## Informally uses
+
+- [Polynomial rings over unique factorization domains](../../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md), for factorization and polynomials over a field. See also §§6–7 of *Undergraduate ring theory: a reading guide*.
+- [Double root criterion](../../../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/eval-and-derivative-eval-eq-zero-iff.md), for repeated roots over a splitting field.
 
 ## Expansion
 

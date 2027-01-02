@@ -188,106 +188,47 @@ theorem exists_isIndPath {U : Set V} (hU : ∀ u ∈ U, ∀ v ∈ U, G.ReachIn U
     ∃ (p : ℕ → V) (n : ℕ), G.IsIndPath p n ∧ p 0 = x ∧ p n = y ∧ 1 ≤ n ∧
       ∀ i, 0 < i → i < n → p i ∈ U := by
   classical
-  -- walks from `x` to `y` with inner vertices in `U`
-  let P : ℕ → Prop := fun n ↦ ∃ p : ℕ → V, p 0 = x ∧ p n = y ∧
-    (∀ i < n, G.Adj (p i) (p (i + 1))) ∧ ∀ i, 0 < i → i < n → p i ∈ U
-  have hP : ∃ n, P n := by
-    obtain ⟨u, hu, hxu⟩ := hx
-    obtain ⟨v, hv, hyv⟩ := hy
-    have key : ∀ w, G.ReachIn U u w → ∃ (n : ℕ) (p : ℕ → V), p 0 = x ∧ p (n + 1) = w ∧
-        (∀ i < n + 1, G.Adj (p i) (p (i + 1))) ∧ ∀ i, 0 < i → i < n + 2 → p i ∈ U := by
-      intro w hw
-      induction hw with
-      | refl =>
-        refine ⟨0, fun i ↦ if i = 0 then x else u, by simp, by simp, ?_, ?_⟩
-        · intro i hi; obtain rfl : i = 0 := by omega
-          simpa using hxu
-        · intro i h1 h2
-          simp [show i ≠ 0 by omega, hu]
-      | @tail b c hb hc ih =>
-        obtain ⟨n, p, h0, h1, h2, h3⟩ := ih
-        refine ⟨n + 1, fun i ↦ if i ≤ n + 1 then p i else c, by simp [h0], by simp, ?_, ?_⟩
-        · intro i hi
-          by_cases h : i + 1 ≤ n + 1
-          · simp only [h, show i ≤ n + 1 by omega, ite_true]
-            exact h2 i (by omega)
-          · obtain rfl : i = n + 1 := by omega
-            simpa [h1] using hc.1
-        · intro i hi hi'
-          by_cases h : i ≤ n + 1
-          · simpa [h] using h3 i hi (by omega)
-          · simpa [h] using hc.2
-    obtain ⟨n, p, h0, h1, h2, h3⟩ := key v (hU u hu v hv)
-    refine ⟨n + 2, fun i ↦ if i ≤ n + 1 then p i else y, by simp [h0], by simp, ?_, ?_⟩
-    · intro i hi
-      by_cases h : i + 1 ≤ n + 1
-      · simp only [h, show i ≤ n + 1 by omega, ite_true]
-        exact h2 i (by omega)
-      · obtain rfl : i = n + 1 := by omega
-        simpa [h1] using hyv.symm
-    · intro i hi hi'
-      simpa [show i ≤ n + 1 by omega] using h3 i hi (by omega)
-  obtain ⟨p, h0, h1, h2, h3⟩ := Nat.find_spec hP
-  set n := Nat.find hP with hn
-  have hmin : ∀ m < n, ¬ P m := fun m hm ↦ Nat.find_min hP hm
-  have hn1 : 1 ≤ n := by
-    by_contra h
-    have : n = 0 := by omega
-    rw [this] at h1
-    exact hxy (h0.symm.trans h1)
-  -- a shortcut contradicts minimality
-  have hcut : ∀ i j, i < j → j ≤ n → ∀ d, 0 < d → i + d < j → i + 1 ≤ n →
-      (p (i + 0) = p j ∧ False ∨ (d = 1 ∧ G.Adj (p i) (p j))) → False := by
-    intro i j hij hj d hd hidj _ h
-    rcases h with ⟨-, h⟩ | ⟨rfl, hadj⟩
-    · exact h
-    · refine hmin (i + 1 + (n - j)) (by omega)
-        ⟨fun k ↦ if k ≤ i then p k else p (k - (i + 1) + j), by simp [h0], ?_, ?_, ?_⟩
-      · simp only [show ¬ i + 1 + (n - j) ≤ i by omega, ite_false]
-        rw [show i + 1 + (n - j) - (i + 1) + j = n by omega, h1]
-      · intro k hk
-        by_cases hk1 : k + 1 ≤ i
-        · simp only [hk1, show k ≤ i by omega, ite_true]
-          exact h2 k (by omega)
-        · by_cases hk2 : k ≤ i
-          · obtain rfl : k = i := by omega
-            simpa using hadj
-          · simp only [hk1, hk2, ite_false]
-            rw [show k + 1 - (i + 1) + j = k - (i + 1) + j + 1 by omega]
-            exact h2 _ (by omega)
-      · intro k hk1 hk2
-        by_cases hk3 : k ≤ i
-        · simpa [hk3] using h3 k hk1 (by omega)
-        · simpa [hk3] using h3 (k - (i + 1) + j) (by omega) (by omega)
-  have hloop : ∀ i j, i < j → j ≤ n → p i ≠ p j := by
-    intro i j hij hj heq
-    refine hmin (i + (n - j)) (by omega)
-      ⟨fun k ↦ if k ≤ i then p k else p (k - i + j), by simp [h0], ?_, ?_, ?_⟩
-    · by_cases h : n - j = 0
-      · have : n = j := by omega
-        simp [heq, ← this, h1]
-      · simp only [show ¬ i + (n - j) ≤ i by omega, ite_false]
-        rw [show i + (n - j) - i + j = n by omega, h1]
-    · intro k hk
-      by_cases hk1 : k + 1 ≤ i
-      · simp only [hk1, show k ≤ i by omega, ite_true]
-        exact h2 k (by omega)
-      · by_cases hk2 : k ≤ i
-        · obtain rfl : k = i := by omega
-          simp only [le_refl, ite_true, hk1, ite_false, heq]
-          rw [show k + 1 - k + j = j + 1 by omega]
-          exact h2 j (by omega)
-        · simp only [hk1, hk2, ite_false]
-          rw [show k + 1 - i + j = k - i + j + 1 by omega]
-          exact h2 _ (by omega)
-    · intro k hk1 hk2
-      by_cases hk3 : k ≤ i
-      · simpa [hk3] using h3 k hk1 (by omega)
-      · simpa [hk3] using h3 (k - i + j) (by omega) (by omega)
-  refine ⟨p, n, fun i j hij hj ↦ ⟨hloop i j hij hj, fun h ↦ ?_, ?_⟩, h0, h1, hn1, h3⟩
-  · by_contra hc
-    exact hcut i j hij hj 1 one_pos (by omega) (by omega) (.inr ⟨rfl, h⟩)
-  · rintro rfl
-    exact h2 i (by omega)
+  -- Walks from `x` in the graph induced by `U` and the two endpoints.
+  let S := insert x (insert y U)
+  let P (z : V) (n : ℕ) := ∃ p : ℕ → V, p 0 = x ∧ p n = z ∧
+    ∀ i < n, G.Adj (p i) (p (i + 1)) ∧ p (i + 1) ∈ S
+  have step {z w : V} {n : ℕ} (hz : P z n) (e : G.Adj z w ∧ w ∈ S) : P w (n + 1) := by
+    obtain ⟨p, h0, rfl, hp⟩ := hz
+    refine ⟨fun i ↦ if i ≤ n then p i else w, by simp [h0], by simp, ?_⟩
+    intro i hi
+    rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ hi) with rfl | h
+    · simpa using e
+    · simpa [h.le, show i + 1 ≤ n from h] using hp i h
+  have walk {z : V} (hz : G.ReachIn S x z) : ∃ n, P z n := by
+    induction hz with
+    | refl => exact ⟨0, fun _ ↦ x, rfl, rfl, by simp⟩
+    | tail _ h ih => exact ⟨_, step ih.choose_spec h⟩
+  obtain ⟨u, hu, hxu⟩ := hx
+  obtain ⟨v, hv, hyv⟩ := hy
+  have sub : U ⊆ S := fun _ h ↦ Or.inr (Or.inr h)
+  have hP : ∃ n, P y n := walk (.head ⟨hxu, sub hu⟩
+    (.tail (ReachIn.mono sub (hU u hu v hv)) ⟨hyv.symm, by simp [S]⟩))
+  obtain ⟨p, h0, hn, hp⟩ := Nat.find_spec hP
+  set n := Nat.find hP
+  -- Every prefix is shortest: a shorter one could be extended by the next edge.
+  have shortest {j i : ℕ} (hj : j ≤ n) (h : P (p j) i) : j ≤ i := by
+    induction hj using Nat.decreasingInduction generalizing i with
+    | self => rw [hn] at h; exact Nat.find_min' hP h
+    | of_succ j hj ih => exact Nat.le_of_succ_le_succ (ih (step h (hp j hj)))
+  have mem (j : ℕ) (hj : 0 < j) (hjn : j ≤ n) : p j ∈ S := by
+    simpa [Nat.sub_add_cancel hj] using (hp (j - 1) (by omega)).2
+  have path : G.IsIndPath p n := by
+    intro i j hij hj
+    have pref : P (p i) i := ⟨p, h0, rfl, fun k hk ↦ hp k (by omega)⟩
+    refine ⟨fun e ↦ hij.not_ge (shortest hj (e ▸ pref)), fun h ↦ ?_, ?_⟩
+    · exact Nat.le_antisymm (shortest hj (step pref ⟨h, mem j (by omega) hj⟩)) hij
+    · rintro rfl; exact (hp i hj).1
+  refine ⟨p, n, path, h0, hn, ?_, ?_⟩
+  · exact Nat.pos_of_ne_zero fun e ↦ hxy (h0.symm.trans (e ▸ hn))
+  · intro i hi hi'
+    rcases mem i hi hi'.le with hx | hy | hu
+    · exact (path.ne hi'.le (Nat.zero_le _) hi.ne' (hx.trans h0.symm)).elim
+    · exact (path.ne hi'.le le_rfl hi'.ne (hy.trans hn.symm)).elim
+    · exact hu
 
 end SimpleGraph

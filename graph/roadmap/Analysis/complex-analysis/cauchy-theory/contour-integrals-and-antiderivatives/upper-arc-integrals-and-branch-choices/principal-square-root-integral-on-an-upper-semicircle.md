@@ -10,17 +10,14 @@ At the final parameter the integrand of the real-parameter integral is taken by 
 
 For a smooth parametrization $z=\gamma(t)$ on $[a,b]$, the oriented contour integral of $g$ is $\int_a^b g(\gamma(t))\gamma'(t)\,dt$.
 
-## Depends on
+## Proof sketch
 
-- [Circle in the plane](../../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the arc is part of a circle in the complex plane.
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md): the radial square root determines the specified branch.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): integration is with respect to the oriented real parameter interval.
+For $0\le t<\pi$ the integrand of the real-parameter integral is $3\sqrt3\,i\,e^{3it/2}$, with primitive $2\sqrt3\,e^{3it/2}$. After taking the one-sided limit at $t=\pi$, evaluate the primitive at the endpoints: $2\sqrt3\,(e^{3\pi i/2}-1)=-2\sqrt3\,(1+i)$.
 
-## Proof depends on
+## Background
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md): the branch uses the principal argument off the nonpositive real axis.
-- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiate the parametrization and the exponential primitive of the pulled-back integrand.
-- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): evaluate that primitive at the oriented endpoints after taking the one-sided limit.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources
 

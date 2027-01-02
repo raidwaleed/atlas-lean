@@ -79,7 +79,7 @@ private theorem nonadjacent_next_indices {c : G.Walk a a}
   have hjm : c.getVert j ∈ t.support :=
     (c.mem_support_rotate_iff ..).mpr (c.getVert_mem_support _)
   have hne : c.getVert i ≠ c.getVert j := fun e ↦ hij.ne (hc.1.getVert_injOn'
-    (by change _ ≤ _ - 1; omega) (by change _ ≤ _ - 1; omega) e)
+    (by grind) (by grind) e)
   have hn := nonadjacent_cut_successors ht hjm hne
     (fun h ↦ hu ((c.mem_support_rotate_iff ..).mp h)) hiu hju
   have hidx : t.support.idxOf (c.getVert j) = j - i := by

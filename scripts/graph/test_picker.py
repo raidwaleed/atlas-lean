@@ -21,6 +21,8 @@ from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))
+import clean_git_environment  # noqa: E402,F401
 import work_in_progress  # noqa: E402
 import work_tasks  # noqa: E402
 from test_work_in_progress import COMMA_NODE, NODE, NOW, REQUIRED, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
@@ -260,6 +262,56 @@ class Offline(Picker):
         code, report, _ = self.pick()
         self.assertEqual((report["allocation"]["feedback"]["balance"], report["allocation"]["next_type"]),
                          (-2, "formalization"))
+
+    def test_expand_and_formalize_pick_what_graph_and_formalization_do(self):
+        self.write(progress_json())
+        for objective, kind, tasks in (
+                ("expand", "graph", [("graph", NODE), ("graph", COMMA_NODE)]),
+                ("formalize", "formalization", [("statement", T1), ("statement", T2), ("proof", T3), ("proof", T4)])):
+            with self.subTest(objective):
+                taken = []
+                code, report, _ = self.pick("--kind", objective, "-n", "9")
+                self.assertEqual((code, report["allocation"]), (0, {"next_type": kind, "reason": "assigned"}))
+                self.assertEqual([(row["phase"], row["claim_target"]) for row in report["next"]], tasks)
+                self.assertEqual({row["objective"] for row in report["next"]}, {objective})
+                self.assertEqual(self.pick("--kind", kind, "-n", "9")[1], report)  # the older name: the same report
+                self.pick("--kind", objective, "--claim", claim=taken.append)
+                self.assertEqual(taken, [tasks[0][1]])
+        for phase, tasks in (("statement", [T1, T2]), ("proof", [T3, T4])):  # one phase, for those who ask for it
+            self.assertEqual([(row["phase"], row["objective"], row["claim_target"])
+                              for row in self.pick("--kind", phase, "-n", "9")[1]["next"]],
+                             [(phase, "formalize", task) for task in tasks])
+        self.assertEqual(self.pick()[1]["next"][0]["objective"], "expand")  # without --kind too
+
+    def test_one_claim_covers_a_result_from_its_statement_to_its_proof(self):
+        jobs = tasks_json()
+        [task] = [task for task in jobs["tasks"] if task["id"] == T1]
+        for phase in ("statement", "proof"):  # a statement merged without its proof comes back for it
+            with self.subTest(phase):
+                task["phase"] = phase
+                self.write(progress_json(), jobs)
+                rows = {row["claim_target"]: row for row in self.pick("--kind", "formalize", "-n", "9")[1]["next"]}
+                self.assertEqual((rows[T1]["phase"], rows[T1]["objective"], rows[T1]["article_id"]),
+                                 (phase, "formalize", T1))
+                self.write(progress_json(pr(1, body=f"Tasks: {T1}")), jobs)
+                left = self.pick("--kind", "formalize", "-n", "9")[1]["next"]
+                self.assertEqual([row["claim_target"] for row in left], [T2, T3, T4])
+
+    def test_the_text_says_what_the_task_asks(self):
+        self.write(progress_json())
+        for kind, lines in (
+                ("expand", ["Next: graph (assigned; search: no token).",
+                            "Expand one page: break it down into smaller ones.",
+                            f"  graph: {NODE}  node {NODE}  priority 1"]),
+                ("formalize", ["Next: formalization (assigned; search: no token).",
+                               "Formalize one result: state it if it has no Lean statement yet, then prove it, under "
+                               "the same claim.",
+                               f"  statement: {T1}  node Algebra/groups/sylow  priority 1"])):
+            with self.subTest(kind):
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(main(["--data", str(self.data), "--kind", kind, "-n", "1"]), 0)
+                self.assertEqual(out.getvalue().splitlines()[:3], lines)
 
     def test_stale_lists_warn_then_stop_new_work(self):
         self.write(progress_json(now=NOW - timedelta(hours=2)))

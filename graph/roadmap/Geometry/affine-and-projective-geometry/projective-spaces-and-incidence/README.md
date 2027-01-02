@@ -2,6 +2,9 @@
 
 Synthetic projective planes and Veblen–Young projective spaces, projective completion of affine planes, duality, Desargues's and Pappus's configuration theorems, the non-Desarguesian Moulton plane, and coordinatization by division rings and fields.
 
+Mathematics Subject Classification (MSC2020): 51A05.
+
+- [Linear incidence geometry and projective spaces: core results](linear-incidence-geometry-core-results.md)
 - [Synthetic projective plane](synthetic-projective-plane.md)
 - [Projective completion of an affine plane](projective-completion-of-an-affine-plane.md)
 - [Two-dimensional vector spaces are affine planes](two-dimensional-vector-spaces-are-affine-planes.md)

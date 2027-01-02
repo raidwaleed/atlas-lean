@@ -63,7 +63,7 @@ private lemma mixing_supercritical : 1 < mixing.R0 := by
     · norm_num [K, mulVec, dotProduct, Fin.sum_univ_two]
   open scoped Matrix.Norms.Operator in
   have hfin : spectralRadius ℂ (K.map (algebraMap ℝ ℂ)) ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnNorm _)
+    ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_eNorm ℂ _)
   have h := ENNReal.toReal_mono hfin hρ
   norm_num at h
   exact one_lt_two.trans_le h

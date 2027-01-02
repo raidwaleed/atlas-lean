@@ -12,9 +12,14 @@ In particular $\mathcal A_{M,w}$ accepts some directed path if and only if $M$ h
 - [Distributed automata](distributed-automata.md)
 - [Halting of a single-tape machine](../../../computability/undecidable-properties-of-programs/halting-problem-for-single-tape-turing-machines/tm0-halts-on.md)
 
+## Proof depends on
+
+- [One step of a Turing machine is a local rule on the folded tape](one-step-of-a-turing-machine-on-the-folded-tape.md)
+- [Distributed automata iterate a local rule along a directed path](distributed-automata-iterate-a-local-rule-along-a-path.md)
+
 ## Expansion
 
-Compare the automaton with the one in the cited proof sketch, which starts from the empty tape. The proof exchanges space and time: the $i$-th node of the path shows the configuration after $i-1$ steps, one pair of cells in each round.
+The proof exchanges space and time: the $i$-th node of the path shows the configuration after $i-1$ steps, one pair of cells in each round. Its two steps have pages, listed under Proof depends on. It remains to compare the automaton with the one in the cited proof sketch, which starts from the empty tape.
 
 ## Sources
 

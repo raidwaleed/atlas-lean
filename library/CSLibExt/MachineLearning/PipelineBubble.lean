@@ -175,24 +175,9 @@ theorem le_stepTime {p m f g : ℕ} {tf tb : ℕ → ℕ → ℕ} (hp : 1 ≤ p)
   obtain ⟨k₀, hk₀, hmax⟩ := (range m).exists_max_image (fun k => tb L k + g)
     (nonempty_range_iff.2 (by omega))
   set E := tb L k₀ + g with hE
-  have hfwd : ∀ k ∈ range m, Ico (tf L k) (tf L k + f) ⊆ Ico (L * f) E := by
-    intro k hk
-    have h1 := forward_ge h (mem_range.1 hk) L hLp
-    have h2 := h.turn k (mem_range.1 hk)
-    rw [← hL] at h2
-    have h3 := hmax k hk
-    intro t ht
-    simp only [mem_Ico] at ht ⊢
-    omega
-  have hbwd : ∀ k ∈ range m, Ico (tb L k) (tb L k + g) ⊆ Ico (L * f) E := by
-    intro k hk
-    have h1 := forward_ge h (mem_range.1 hk) L hLp
-    have h2 := h.turn k (mem_range.1 hk)
-    rw [← hL] at h2
-    have h3 := hmax k hk
-    intro t ht
-    simp only [mem_Ico] at ht ⊢
-    omega
+  have bounds (k) (hk : k ∈ range m) :
+      L * f ≤ tf L k ∧ tf L k + f ≤ tb L k ∧ tb L k + g ≤ E :=
+    ⟨forward_ge h (mem_range.1 hk) L hLp, h.turn k (mem_range.1 hk), hmax k hk⟩
   -- the passes at the last stage have disjoint sets of slots
   have hA : ((range m).biUnion fun k => Ico (tf L k) (tf L k + f)).card = m * f := by
     rw [card_biUnion (fun k hk l hl hkl =>
@@ -208,12 +193,11 @@ theorem le_stepTime {p m f g : ℕ} {tf tb : ℕ → ℕ → ℕ} (hp : 1 ≤ p)
       h.mixed_disjoint L k l hLp (mem_range.1 hk) (mem_range.1 hl)
   have hcard : m * f + m * g ≤ E - L * f := by
     rw [← hA, ← hB, ← card_union_of_disjoint hdisj, ← Nat.card_Ico]
-    exact card_le_card (union_subset (biUnion_subset.2 hfwd) (biUnion_subset.2 hbwd))
-  have hEge : L * f ≤ E := by
-    have h1 := forward_ge h (mem_range.1 hk₀) L hLp
-    have h2 := h.turn k₀ (mem_range.1 hk₀)
-    rw [← hL] at h2
-    omega
+    refine card_le_card (union_subset (biUnion_subset.2 ?_) (biUnion_subset.2 ?_))
+    all_goals
+      intro k hk
+      have := bounds k hk
+      apply Ico_subset_Ico <;> omega
   -- the backward passes of that micro-batch down to the first stage
   have hchain := backward_ge h (mem_range.1 hk₀) L (by omega)
   rw [show p - 1 - L = 0 by omega, ← hL] at hchain
@@ -223,7 +207,7 @@ theorem le_stepTime {p m f g : ℕ} {tf tb : ℕ → ℕ → ℕ} (hp : 1 ≤ p)
     rw [show m + p - 1 = m + L by omega]
     ring
   rw [hexp]
-  have := Nat.sub_add_cancel hEge
+  have := bounds k₀ hk₀
   omega
 
 /-- **For $p \ge 1$ stages, the GPipe start times obey the three precedence rules and run one pass
@@ -237,43 +221,32 @@ pipeline parallelism*, Advances in Neural Information Processing Systems 32 (Neu
 here: this statement and its proof. -/
 theorem isPipelineSchedule_gpipe {p : ℕ} (m f g : ℕ) (hp : 1 ≤ p) :
     IsPipelineSchedule p m f g (gpipeForward f) (gpipeBackward p m f g) := by
-  -- two intervals of slots, one ending before the other starts, are disjoint
-  have hdis : ∀ a b c d : ℕ, b ≤ c → Disjoint (Ico a b) (Ico c d) := fun a b c d h =>
-    disjoint_left.2 fun x hx hy => by
-      simp only [mem_Ico] at hx hy
-      omega
-  refine ⟨fun s k _ _ => ?_, fun s k hs _ => ?_, fun k hk => ?_, fun s k l _ _ _ hkl => ?_,
-    fun s k l hs _ _ hkl => ?_, fun s k l hs hk _ => ?_⟩
-  · simp only [gpipeForward]
-    exact le_of_eq (by ring)
-  · simp only [gpipeBackward]
-    rw [show k + p - 1 - s = (k + p - 1 - (s + 1)) + 1 by omega]
-    exact le_of_eq (by ring)
-  · simp only [gpipeForward, gpipeBackward]
-    rw [show k + p - 1 - (p - 1) = k by omega]
-    have : (p - 1 + k + 1) * f ≤ (m + p - 1) * f := Nat.mul_le_mul_right _ (by omega)
-    have e : (p - 1 + k) * f + f = (p - 1 + k + 1) * f := by ring
-    omega
-  · simp only [gpipeForward]
-    rcases lt_or_gt_of_ne hkl with hlt | hlt
-    · have : (s + k + 1) * f ≤ (s + l) * f := Nat.mul_le_mul_right _ (by omega)
-      have e : (s + k) * f + f = (s + k + 1) * f := by ring
-      exact hdis _ _ _ _ (by omega)
-    · have : (s + l + 1) * f ≤ (s + k) * f := Nat.mul_le_mul_right _ (by omega)
-      have e : (s + l) * f + f = (s + l + 1) * f := by ring
-      exact (hdis _ _ _ _ (by omega)).symm
-  · simp only [gpipeBackward]
-    rcases lt_or_gt_of_ne hkl with hlt | hlt
-    · have : (k + p - 1 - s + 1) * g ≤ (l + p - 1 - s) * g := Nat.mul_le_mul_right _ (by omega)
-      have e : (k + p - 1 - s) * g + g = (k + p - 1 - s + 1) * g := by ring
-      exact hdis _ _ _ _ (by omega)
-    · have : (l + p - 1 - s + 1) * g ≤ (k + p - 1 - s) * g := Nat.mul_le_mul_right _ (by omega)
-      have e : (l + p - 1 - s) * g + g = (l + p - 1 - s + 1) * g := by ring
-      exact (hdis _ _ _ _ (by omega)).symm
-  · simp only [gpipeForward, gpipeBackward]
-    have : (s + k + 1) * f ≤ (m + p - 1) * f := Nat.mul_le_mul_right _ (by omega)
-    have e : (s + k) * f + f = (s + k + 1) * f := by ring
-    exact hdis _ _ _ _ (by omega)
+  have sep {a b c d : ℕ} (h : b ≤ c) : Disjoint (Ico a b) (Ico c d) :=
+    (Ico_disjoint_Ico_consecutive a c d).mono_left (Ico_subset_Ico_right h)
+  have slots (u d i j : ℕ) (hne : i ≠ j) :
+      Disjoint (Ico (u + i * d) (u + i * d + d)) (Ico (u + j * d) (u + j * d + d)) := by
+    have ordered {a b : ℕ} (h : a < b) : u + a * d + d ≤ u + b * d := by
+      rw [add_assoc, ← Nat.succ_mul]
+      exact Nat.add_le_add le_rfl (Nat.mul_le_mul_right _ h)
+    rcases lt_or_gt_of_ne hne with h | h
+    · exact sep (ordered h)
+    · exact (sep (ordered h)).symm
+  have mixed (s k l : ℕ) (hs : s < p) (hk : k < m) :
+      gpipeForward f s k + f ≤ gpipeBackward p m f g s l := by
+    unfold gpipeForward gpipeBackward
+    rw [← Nat.succ_mul]
+    exact (Nat.mul_le_mul_right _ (by omega : s + k + 1 ≤ m + p - 1)).trans (Nat.le_add_right _ _)
+  refine ⟨?_, ?_, fun k hk => mixed _ k k (by omega) hk, ?_, ?_,
+    fun s k l hs hk _ => sep (mixed s k l hs hk)⟩
+  · intro s k _ _
+    simp [gpipeForward, add_right_comm, add_mul]
+  · intro s k hs _
+    simp only [gpipeBackward, add_assoc, ← Nat.succ_mul]
+    rw [show (k + p - 1 - (s + 1)).succ = k + p - 1 - s by omega]
+  · intro s k l _ _ _ hkl
+    simpa only [zero_add, gpipeForward] using slots 0 f (s + k) (s + l) (by omega)
+  · intro s k l hs _ _ hkl
+    exact slots _ _ _ _ (by omega)
 
 /-- **For $p \ge 1$ stages and $m \ge 1$ micro-batches, the GPipe schedule takes exactly
 $(m + p - 1)(f + g)$ slots.** Let $p, m \ge 1$ and let $f, g$ be natural numbers. Then the step time
@@ -289,17 +262,11 @@ theorem stepTime_gpipe {p m : ℕ} (f g : ℕ) (hp : 1 ≤ p) (hm : 1 ≤ m) :
   refine Finset.sup_le fun x hx => ?_
   obtain ⟨hs, hk⟩ := mem_product.1 hx
   rw [mem_range] at hs hk
-  simp only [gpipeForward, gpipeBackward]
-  refine max_le ?_ ?_
-  · have : (x.1 + x.2 + 1) * f ≤ (m + p - 1) * f := Nat.mul_le_mul_right _ (by omega)
-    have e : (x.1 + x.2) * f + f = (x.1 + x.2 + 1) * f := by ring
-    have e2 : (m + p - 1) * (f + g) = (m + p - 1) * f + (m + p - 1) * g := by ring
-    have : 0 ≤ (m + p - 1) * g := Nat.zero_le _
-    omega
-  · have : (x.2 + p - 1 - x.1 + 1) * g ≤ (m + p - 1) * g := Nat.mul_le_mul_right _ (by omega)
-    have e : (x.2 + p - 1 - x.1) * g + g = (x.2 + p - 1 - x.1 + 1) * g := by ring
-    have e2 : (m + p - 1) * (f + g) = (m + p - 1) * f + (m + p - 1) * g := by ring
-    omega
+  rw [mul_add]
+  unfold gpipeForward gpipeBackward
+  rw [← Nat.succ_mul, add_assoc, ← Nat.succ_mul]
+  exact max_le ((Nat.mul_le_mul_right _ (by omega)).trans (Nat.le_add_right _ _))
+    (Nat.add_le_add le_rfl (Nat.mul_le_mul_right _ (by omega)))
 
 /-- **For $p \ge 1$ stages, $m \ge 1$ micro-batches and passes with $f + g \ge 1$ slots, every
 pipeline schedule leaves at least the share $(p - 1)/(m + p - 1)$ of the stage-slots it holds idle,
@@ -325,13 +292,8 @@ theorem idleShare_le {p m f g : ℕ} {tf tb : ℕ → ℕ → ℕ} (hp : 1 ≤ p
       ((p : ℝ) * stepTime p m f g (gpipeForward f) (gpipeBackward p m f g) - p * m * (f + g)) /
         (p * stepTime p m f g (gpipeForward f) (gpipeBackward p m f g)) := by
   have hmp : ((m + p - 1 : ℕ) : ℝ) = m + p - 1 := by
-    rw [Nat.cast_sub (by omega)]
-    push_cast
-    ring
-  have hp1 : ((p - 1 : ℕ) : ℝ) = p - 1 := by
-    rw [Nat.cast_sub hp]
-    push_cast
-    ring
+    simp [Nat.cast_sub (show 1 ≤ m + p by omega)]
+  have hp1 : ((p - 1 : ℕ) : ℝ) = p - 1 := by simp [Nat.cast_sub hp]
   have hpR : (1 : ℝ) ≤ p := by exact_mod_cast hp
   have hmR : (1 : ℝ) ≤ m := by exact_mod_cast hm
   have hfgR : (1 : ℝ) ≤ f + g := by exact_mod_cast hfg
@@ -343,20 +305,16 @@ theorem idleShare_le {p m f g : ℕ} {tf tb : ℕ → ℕ → ℕ} (hp : 1 ≤ p
     rw [div_le_div_iff₀ (by linarith) (mul_pos (by linarith) hT0)]
     nlinarith [mul_le_mul_of_nonneg_left hT (show (0 : ℝ) ≤ p * m by positivity)]
   have ha : ((m : ℝ) + p - 1) * (f + g) ≤ stepTime p m f g tf tb := by
-    have := le_stepTime hp hm h
-    have h' : (((m + p - 1) * (f + g) : ℕ) : ℝ) ≤ stepTime p m f g tf tb := by exact_mod_cast this
-    push_cast at h'
-    rwa [hmp] at h'
-  refine ⟨?_, ?_⟩
-  · rw [hp1, hmp]
-    exact key _ ha
-  · rw [stepTime_gpipe f g hp hm, hp1, hmp]
-    push_cast
-    rw [hmp]
-    have h1 : (m : ℝ) + p - 1 ≠ 0 := by linarith
-    have h2 : (f : ℝ) + g ≠ 0 := by linarith
-    have h3 : (p : ℝ) ≠ 0 := by linarith
-    field_simp
-    ring
+    rw [← hmp, ← Nat.cast_add, ← Nat.cast_mul]
+    exact_mod_cast le_stepTime hp hm h
+  rw [hp1, hmp, stepTime_gpipe f g hp hm]
+  refine ⟨key _ ha, ?_⟩
+  push_cast
+  rw [hmp]
+  have h1 : (m : ℝ) + p - 1 ≠ 0 := by linarith
+  have h2 : (f : ℝ) + g ≠ 0 := by linarith
+  have h3 : (p : ℝ) ≠ 0 := by linarith
+  field_simp
+  ring
 
 end Cslib.MachineLearning.PipelineBubble

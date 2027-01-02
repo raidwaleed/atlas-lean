@@ -4,7 +4,8 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 
 ## Depends on
 
-- [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Union volume of balls with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Intersection volume of balls with a common squared-radius increment](intersection-volume-of-balls-with-a-common-squared-radius-increment.md), for $I_m$.
 - [Combinatorial type of a labeled power diagram](combinatorial-type-of-a-labeled-power-diagram.md).
 - [A sphere tangent to a face of a power cell](sphere-tangent-to-a-cell-face.md).
 - [Faces of a power cell](faces-of-a-power-cell.md).

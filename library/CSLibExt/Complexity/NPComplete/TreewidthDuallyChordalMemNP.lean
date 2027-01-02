@@ -10,11 +10,11 @@ module
 
 public import CSLibExt.Complexity.NPComplete.TreewidthDuallyChordalDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
 import CSLibExt.Complexity.NPComplete.TreewidthRankedBags
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Fin.Tuple.Sort
 
@@ -25,16 +25,15 @@ import all CSLibExt.Complexity.NPComplete.TreewidthDuallyChordalDefs
 /-! # TREEWIDTH on dually chordal graphs belongs to NP -/
 
 /-
-The number of vertices is given in binary. Only edge endpoints need records: isolated vertices
-can be inserted anywhere in either ordering. A record gives a vertex's ranks in a maximum
-neighbourhood ordering and an elimination ordering, and a list of at most `K` entries. Only
-entries naming listed vertices of higher elimination rank count as forward neighbours. As in
-`MaximumLeafSpanningTreeMemNP`, the check uses the GRAPH COLORING verifier with `n` colours
-to check edge-list well-formedness.
+The vertex count is given in binary. The verifier checks the edge list directly and requires
+records only for edge endpoints: isolated vertices can be inserted anywhere in either ordering.
+Each record gives the vertex's ranks in a maximum neighbourhood ordering and an elimination
+ordering. The verifier compares these ranks and checks that each forward list has at most `K`
+entries. Only listed vertices of higher elimination rank count as forward neighbours.
 
-`short_certificate` bounds the encoding by `100 (|x| + 1)³` bits. `polyCheck` establishes the
-polynomial running time on bitstrings by composition and a fixed nesting of `FrameLoop` scans.
-The verifier compares binary ranks; it never loops up to the decoded vertex count.
+For a well-formed dually chordal instance of treewidth at most `K`, `check_complete` constructs
+one record per distinct endpoint. The resulting list of records has encoded length at most
+`16 (s + 1)³` bits, where `s` is the length of the canonical instance encoding.
 
 We use `TreewidthRankedBags` in both directions. Reversing its ranks gives an elimination
 order whose forward lists satisfy the fill condition even after restricting to edge endpoints.
@@ -48,7 +47,6 @@ open Treewidth
 open IndependentSetDuallyChordal (IsMaximumNeighbourhoodOrdering)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
-open DecodedInputTests
 
 variable {n K : ℕ}
 
@@ -122,9 +120,6 @@ private theorem tree_of_elimination {G : SimpleGraph (Fin n)} {r : Equiv.Perm (F
 /-- Vertex, maximum-neighbourhood rank, elimination rank and forward list. -/
 private abbrev Row := ℕ × ℕ × ℕ × List ℕ
 
-/-- A GRAPH COLORING certificate and the endpoint records. -/
-private abbrev Certificate := List (ℕ × ℕ) × List Row
-
 private def Listed (R : List Row) (v : ℕ) : Prop := ∃ x ∈ R, x.1 = v
 
 /-- Closed neighbourhood membership in the edge list. -/
@@ -149,12 +144,28 @@ private def FillCheck (E : List (ℕ × ℕ)) (R : List Row) : Prop :=
     ∀ z ∈ R, y.2.2.1 < z.2.2.1 → y.1 ∈ x.2.2.2 → z.1 ∈ x.2.2.2 → z.1 ∈ y.2.2.2
 
 /-- Only vertices mentioned in the input edges are required to have records. -/
-private def Check (i : TreewidthInstance) (c : Certificate) : Prop :=
-  GraphColoring.Verification.ok i.1 i.1 i.2.1 c.1 = true ∧
-  (∀ e ∈ i.2.1, Listed c.2 e.1 ∧ Listed c.2 e.2) ∧
-  (∀ x ∈ c.2, x.1 < i.1 ∧ x.2.2.2.length ≤ i.2.2) ∧
-  Ranks c.2 (fun x => x.2.1) ∧ Ranks c.2 (fun x => x.2.2.1) ∧
-  MaxCheck i.2.1 c.2 ∧ FillCheck i.2.1 c.2
+private def Check (i : TreewidthInstance) (R : List Row) : Prop :=
+  WellFormed i ∧
+  (∀ e ∈ i.2.1, Listed R e.1 ∧ Listed R e.2) ∧
+  (∀ x ∈ R, x.1 < i.1 ∧ x.2.2.2.length ≤ i.2.2) ∧
+  Ranks R (fun x => x.2.1) ∧ Ranks R (fun x => x.2.2.1) ∧
+  MaxCheck i.2.1 R ∧ FillCheck i.2.1 R
+
+attribute [local fun_prop] PolyRaw.le
+
+open Classical in
+private theorem polyCheck : PolyRaw fun q : TreewidthInstance × List Row =>
+    decide (Check q.1 q.2) := by
+  have imp (p q : Prop) [Decidable p] [Decidable q] [Decidable (p → q)] :
+      decide (p → q) = (!decide p || decide q) := by
+    simp [imp_iff_not_or]
+  -- Avoid repeatedly synthesizing decisions for the nested checks before splitting them.
+  let _ (p q : Prop) : Decidable (p ∧ q) := Classical.propDecidable _
+  let _ (p q : Prop) : Decidable (p → q) := Classical.propDecidable _
+  simp only [Check, WellFormed, Listed, Ranks, MaxCheck, FillCheck, Near, ← List.dedup_eq_self,
+    ne_eq, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    Bool.decide_iff_dist, beq_eq_decide, imp]
+  fun_prop
 
 variable {E : List (ℕ × ℕ)}
 
@@ -214,12 +225,11 @@ private theorem maxOrder_iff (p : Equiv.Perm (Fin n)) :
       (p.symm l) (by simpa using hl) (by simpa using kl)
     simpa [Equiv.symm_apply_eq] using step
 
-private theorem check_sound {c : Certificate} (h : Check (n, E, K) c) :
+private theorem check_sound {R : List Row} (h : Check (n, E, K) R) :
     DuallyChordalWellFormed (n, E, K) ∧ TreewidthFeasible (n, E, K) := by
   classical
-  obtain ⟨cs, R⟩ := c
-  obtain ⟨gc, edges, rows, rm, rt, mx, fill⟩ := h
-  dsimp only at gc edges rows rm rt mx fill
+  obtain ⟨well, edges, rows, rm, rt, mx, fill⟩ := h
+  dsimp only at edges rows mx fill
   have covered {a b : ℕ} (hab : Near E a b) : a = b ∨ Listed R a ∧ Listed R b := by
     rcases hab with h | h | h
     · exact Or.inl h
@@ -227,7 +237,7 @@ private theorem check_sound {c : Certificate} (h : Check (n, E, K) c) :
     · exact Or.inr (edges _ h).symm
   have propagate {a b : ℕ} (ha : Listed R a) (hab : Near E a b) : Listed R b :=
     (covered hab).elim (fun e => e ▸ ha) And.right
-  refine ⟨⟨(GraphColoring.Verification.sound gc).1, ?_⟩, ?_⟩
+  refine ⟨⟨well, ?_⟩, ?_⟩
   · obtain ⟨p, ord⟩ := order_of_ranks rm n
     refine ⟨p.symm, (maxOrder_iff p).mpr fun a => ?_⟩
     by_cases ha : Listed R a
@@ -275,18 +285,14 @@ private theorem check_sound {c : Certificate} (h : Check (n, E, K) c) :
 private def Small (n m : ℕ) (x : Row) : Prop :=
   x.1 < n ∧ x.2.1 < n ∧ x.2.2.1 < n ∧ x.2.2.2.length ≤ 2 * m ∧ ∀ v ∈ x.2.2.2, v < n
 
-/-- Construct one record per endpoint, restricting each forward list to those endpoints. -/
+/-- A well-formed dually chordal instance of treewidth at most `K` has a list of records
+that passes the check. In this list the labels and ranks are below `n`, and both the number
+of records and each forward list's length are at most twice the edge count. -/
 private theorem check_complete (hw : DuallyChordalWellFormed (n, E, K))
     (hf : TreewidthFeasible (n, E, K)) :
-    ∃ c : Certificate, Check (n, E, K) c ∧ c.1.length = E.length ∧
-      (∀ e ∈ c.1, e.1 < 2 * E.length ∧ e.2 < 2 * E.length) ∧
-      c.2.length ≤ 2 * E.length ∧ ∀ x ∈ c.2, Small n E.length x := by
+    ∃ R : List Row, Check (n, E, K) R ∧ R.length ≤ 2 * E.length ∧ ∀ x ∈ R, Small n E.length x := by
   classical
   obtain ⟨well, σ, hσ⟩ := hw
-  have color : GraphColoring.GraphColoringFeasible (n, E, n) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (Cslib.Complexity.Karp.edgeGraph n E).colorable_of_fintype
-  obtain ⟨cs, gc, len, short⟩ := GraphColoring.Verification.complete (K := n) well color
   have mx := (maxOrder_iff (E := E) σ.symm).mp hσ
   obtain ⟨r, L, bound, edge, fill⟩ := elimination_of_tree hf
   let V := E.map Prod.fst ++ E.map Prod.snd
@@ -309,7 +315,7 @@ private theorem check_complete (hw : DuallyChordalWellFormed (n, E, K))
     ⟨row ⟨v, hv⟩, entry _ ((mem _).mpr h), rfl⟩
   have contains (a b : Fin n) : b.val ∈ (row a).2.2.2 ↔ b ∈ L a ∧ b ∈ A := by
     simp [row, ← Fin.ext_iff]
-  refine ⟨(cs, R), ⟨gc, ?_, ?_, ?_, ?_, ?_, ?_⟩, len, short, by simpa [R] using size, ?_⟩
+  refine ⟨R, ⟨well, ?_, ?_, ?_, ?_, ?_, ?_⟩, by simpa [R] using size, ?_⟩
   · intro e he
     obtain ⟨hu, hv, -⟩ := well.2 e he
     exact ⟨listed _ hu (ends _ he).1, listed _ hv (ends _ he).2⟩
@@ -375,130 +381,41 @@ private theorem rows_length {m s : ℕ} (R : List Row) (hs : n.size ≤ s)
   have := bits _ hc
   omega
 
-open Cslib.Complexity.FramedCNF in
-/-- A cubic certificate bound in the length of the actual input, not the number of vertices. -/
-private theorem short_certificate {x : List Bool} (hx : bitDecode x = some (n, E, K))
-    (hw : DuallyChordalWellFormed (n, E, K)) (hf : TreewidthFeasible (n, E, K)) :
-    ∃ c : Certificate, Check (n, E, K) c ∧ (bitEncode c).length ≤ 100 * (x.length + 1) ^ 3 := by
-  obtain ⟨⟨cs, R⟩, ok, len, small, size, rows⟩ := check_complete hw hf
-  refine ⟨(cs, R), ok, ?_⟩
-  have he := decoded_middle_list_length_le hx
-  have hn : n.size ≤ x.length + 1 := by
-    have hb := (decode_pair_fields hx).1
-    rw [← (Option.some.inj hb : decodeNat (firstFrame x) = n), ← BinaryNatEncoding.length_encodeNat,
-      ← normalizeNat_eq_encode_decode]
-    exact (length_normalizeNat_le _).trans (by have := length_frames x; omega)
-  dsimp only at len small size rows
-  have hcs := GraphColoring.Verification.witness_length_le cs _ small
-  have hrows := rows_length R hn rows
-  rw [length_bitEncode_prod]
-  calc
-    _ ≤ 2 * (x.length * (6 * (2 * x.length) + 3)) + 1 +
-        2 * x.length * (2 * (6 * (x.length + 1) + 3 +
-          2 * x.length * (2 * (x.length + 1) + 1)) + 1) := by
-      have hc : cs.length ≤ x.length := len.trans_le he
-      have hr : R.length ≤ 2 * x.length := by omega
-      apply (Nat.add_le_add (Nat.add_le_add_right (Nat.mul_le_mul_left 2 hcs) 1) hrows).trans
-      gcongr
-    _ ≤ _ := by ring_nf; omega
-
-/-! ### Compiling the checks -/
-
-section
-
-variable {α : Type} [BitstringEncoding α]
-
-private theorem Checks.near {e : α → List (ℕ × ℕ)} {u v : α → ℕ} (he : Reads e)
-    (hu : Reads u) (hv : Reads v) : Checks fun a => Near (e a) (u a) (v a) :=
-  (Checks.eq hu hv).or ((Checks.edge he hu hv).or (Checks.edge he hv hu))
-
-private theorem Checks.listed {l : α → List Row} {v : α → ℕ} (hl : Reads l) (hv : Reads v) :
-    Checks fun a => Listed (l a) (v a) :=
-  Checks.any (p := fun a (x : Row) => x.1 = v a) hl (Checks.eq Reads.self.snd.fst hv.lift)
-
-private theorem Checks.ranks {l : α → List Row} {key : Row → ℕ} (hl : Reads l) (hk : Reads key) :
-    Checks fun a => Ranks (l a) key := by
-  unfold Ranks
-  apply Checks.all hl
-  apply Checks.all hl.lift
-  have x : Reads fun t : (α × Row) × Row => t.1.2 := Reads.self.fst.snd
-  have y : Reads fun t : (α × Row) × Row => t.2 := Reads.self.snd
-  have sameVertex := Checks.eq x.fst y.fst
-  have sameRank := Checks.eq (Decoded.Reads.comp x hk) (Decoded.Reads.comp y hk)
-  simp only [iff_iff_implies_and_implies]
-  exact (sameVertex.imp sameRank).and (sameRank.imp sameVertex)
-
-private theorem Checks.maxCheck {e : α → List (ℕ × ℕ)} {l : α → List Row} (he : Reads e)
-    (hl : Reads l) : Checks fun a => MaxCheck (e a) (l a) := by
-  unfold MaxCheck
-  apply Checks.all hl
-  apply Checks.any hl.lift
-  have x : Reads fun t : (α × Row) × Row => t.1.2 := Reads.self.fst.snd
-  have y : Reads fun t : (α × Row) × Row => t.2 := Reads.self.snd
-  apply Checks.and (Decoded.Reads.le x.snd.fst y.snd.fst)
-  apply Checks.and (Checks.near he.lift.lift x.fst y.fst)
-  apply Checks.all hl.lift.lift
-  have z : Reads fun t : ((α × Row) × Row) × Row => t.2 := Reads.self.snd
-  apply Checks.imp (Decoded.Reads.le x.lift.snd.fst z.snd.fst)
-  apply Checks.imp (Checks.near he.lift.lift.lift x.lift.fst z.fst)
-  apply Checks.all hl.lift.lift.lift
-  have w : Reads fun t : (((α × Row) × Row) × Row) × Row => t.2 := Reads.self.snd
-  apply Checks.imp (Decoded.Reads.le x.lift.lift.snd.fst w.snd.fst)
-  exact (Checks.near he.lift.lift.lift.lift z.lift.fst w.fst).imp
-    (Checks.near he.lift.lift.lift.lift y.lift.lift.fst w.fst)
-
-private theorem Checks.fillCheck {e : α → List (ℕ × ℕ)} {l : α → List Row} (he : Reads e)
-    (hl : Reads l) : Checks fun a => FillCheck (e a) (l a) := by
-  unfold FillCheck
-  apply Checks.all hl
-  apply Checks.all hl.lift
-  have x : Reads fun t : (α × Row) × Row => t.1.2 := Reads.self.fst.snd
-  have y : Reads fun t : (α × Row) × Row => t.2 := Reads.self.snd
-  apply Checks.imp (Checks.lt x.snd.snd.fst y.snd.snd.fst)
-  apply Checks.and ((Checks.near he.lift.lift x.fst y.fst).imp (Checks.mem y.fst x.snd.snd.snd))
-  apply Checks.all hl.lift.lift
-  have z : Reads fun t : ((α × Row) × Row) × Row => t.2 := Reads.self.snd
-  apply Checks.imp (Checks.lt y.lift.snd.snd.fst z.snd.snd.fst)
-  apply Checks.imp (Checks.mem y.lift.fst x.lift.snd.snd.snd)
-  exact (Checks.mem z.fst x.lift.snd.snd.snd).imp (Checks.mem z.fst y.lift.snd.snd.snd)
-
-end
-
-private theorem polyCheck : Checks fun q : TreewidthInstance × Certificate => Check q.1 q.2 := by
-  have i : Reads fun q : TreewidthInstance × Certificate => q.1 := Reads.self.fst
-  have c : Reads fun q : TreewidthInstance × Certificate => q.2 := Reads.self.snd
-  have e := i.snd.fst
-  have l := c.snd
-  unfold Check
-  apply Checks.and (Checks.colour i.fst e c.fst)
-  apply Checks.and
-  · apply Checks.all e
-    exact (Checks.listed l.lift Reads.self.snd.fst).and (Checks.listed l.lift Reads.self.snd.snd)
-  apply Checks.and
-  · apply Checks.all l
-    exact (Checks.lt Reads.self.snd.fst i.lift.fst).and
-      (Checks.lengthLe Reads.self.snd.snd.snd.snd i.lift.snd.snd)
-  apply Checks.and (Checks.ranks l Reads.self.snd.fst)
-  apply Checks.and (Checks.ranks l Reads.self.snd.snd.fst)
-  exact (Checks.maxCheck e l).and (Checks.fillCheck e l)
+/-! ### Membership in NP -/
 
 /-- **TREEWIDTH OF DUALLY CHORDAL GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem treewidthDuallyChordal_mem_NP :
     treewidthDuallyChordalDec ∈ Cslib.Complexity.NP := by
   classical
-  have nat := polyDecodable_nat
-  have edges := polyDecodable_list (polyDecodable_prod nat nat)
-  have hi : PolyDecodable TreewidthInstance := polyDecodable_prod nat (polyDecodable_prod edges nat)
-  have row : PolyDecodable Row := polyDecodable_prod nat
-    (polyDecodable_prod nat (polyDecodable_prod nat (polyDecodable_list nat)))
-  have hc : PolyDecodable Certificate := polyDecodable_prod edges (polyDecodable_list row)
-  refine mem_NP_of_checks (good := fun i => DuallyChordalWellFormed i ∧ TreewidthFeasible i)
-    hi hc (Polynomial.C 100 * (Polynomial.X + 1) ^ 3) (fun x => ?_) polyCheck ?_ ?_
+  have c := polyCanonical_nat
+  have d := polyDecodable_nat
+  have ci : PolyCanonical TreewidthInstance := polyCanonical_prod c
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod c c)) c)
+  have di : PolyDecodable TreewidthInstance := polyDecodable_prod d
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod d d)) d)
+  have cr : PolyCanonical Row := polyCanonical_prod c
+    (polyCanonical_prod c (polyCanonical_prod c (polyCanonical_list c)))
+  have dr : PolyDecodable Row := polyDecodable_prod d
+    (polyDecodable_prod d (polyDecodable_prod d (polyDecodable_list d)))
+  refine mem_NP_of_polyRaw ci di (polyCanonical_list cr) (polyDecodable_list dr)
+    (P := fun i => DuallyChordalWellFormed i ∧ TreewidthFeasible i) (fun x => ?_)
+    polyCheck ?_ (Polynomial.C 16 * (Polynomial.X + 1) ^ 3) ?_
   · cases hx : bitDecode (α := TreewidthInstance) x <;> simp [treewidthDuallyChordalDec, hx]
-  · rintro ⟨n, E, K⟩ c h
-    exact check_sound h
-  · rintro x ⟨n, E, K⟩ hx ⟨hw, hf⟩
-    simpa using short_certificate hx hw hf
+  · rintro ⟨n, E, K⟩ R h
+    exact check_sound (of_decide_eq_true h)
+  · rintro ⟨n, E, K⟩ ⟨hw, hf⟩
+    obtain ⟨R, ok, size, rows⟩ := check_complete hw hf
+    refine ⟨R, decide_eq_true ok, ?_⟩
+    let s := (bitEncode (n, E, K)).length
+    have hs : n.size ≤ s ∧ E.length ≤ s := by
+      simp only [s, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have := PolyRaw.length_le_encode_list E
+      omega
+    have hr : R.length ≤ 2 * s := size.trans (Nat.mul_le_mul_left 2 hs.2)
+    refine (rows_length R hs.1 rows).trans ?_
+    calc
+      _ ≤ 2 * s * (2 * (6 * s + 3 + 2 * s * (2 * s + 1)) + 1) := by gcongr; exact hs.2
+      _ ≤ _ := by simp [s]; ring_nf; omega
 
 end MetaMathlibExt.Complexity.NPComplete.TreewidthDuallyChordal

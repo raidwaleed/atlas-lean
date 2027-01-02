@@ -11,7 +11,7 @@ public import MathlibExt.RingTheory.AdicRationalRingModels
 public import Mathlib.Topology.Algebra.Nonarchimedean.Bases
 public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 import MathlibExt.RingTheory.AdicCompletion.Functoriality
-import Mathlib.RingTheory.AdicCompletion.LocalRing
+import MathlibExt.RingTheory.AdicCompletion.LocalRing
 import Mathlib.RingTheory.FractionalIdeal.Operations
 import Mathlib.RingTheory.Finiteness.Ideal
 
@@ -139,63 +139,34 @@ public theorem mem_jacobson : P.d ∈ Ring.jacobson P.B := by
   have := P.complete
   exact IsAdicComplete.le_jacobson P.J P.mem_J
 
-private theorem ker_eq (n : ℕ) : RingHom.ker (AdicCompletion.evalₐ P.K n).toRingHom = P.J ^ n := by
-  ext x
-  trans x ∈ (AdicCompletion.eval P.K P.D n).ker
-  · rw [RingHom.mem_ker, LinearMap.mem_ker]
-    have he : P.K ^ n • (⊤ : Ideal P.D) = P.K ^ n := by rw [smul_eq_mul, Ideal.mul_top]
-    change AdicCompletion.evalₐ P.K n x = 0 ↔ _
-    constructor
-    · intro h
-      rw [← AdicCompletion.factor_evalₐ_eq_eval P.K x he.ge, h, map_zero]
-    · intro h
-      rw [← AdicCompletion.factor_eval_eq_evalₐ P.K x he.le, h, map_zero]
-  · rw [← AdicCompletion.pow_smul_top_eq_ker_eval P.fg_K, J, ← Ideal.map_pow]
-    have h := Ideal.smul_top_eq_map (S := P.B) (P.K ^ n)
-    exact (iff_of_eq (congrArg (fun U : Submodule P.D P.B ↦ x ∈ U) h))
-
-private theorem approx (x : P.B) (n : ℕ) : ∃ a : P.D, x - algebraMap P.D P.B a ∈ P.J ^ n := by
-  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (AdicCompletion.evalₐ P.K n x)
-  refine ⟨a, ?_⟩
-  rw [← P.ker_eq, RingHom.mem_ker, map_sub, sub_eq_zero]
-  exact ha.symm
-
 private theorem regular : IsLeftRegular P.d := by
-  intro x y h
-  apply AdicCompletion.ext_evalₐ
-  intro n
+  refine isLeftRegular_iff_right_eq_zero_of_mul.mpr fun z ↦ ?_
+  induction z using AdicCompletion.induction_on P.K P.D
+  rename_i a
+  intro hz
   obtain ⟨m, hm⟩ := P.cofinal
+  refine AdicCompletion.mk_zero_of _ _ a ⟨0, fun n _ ↦ ?_⟩
   let N := m * (n + 1) + n
-  have hn : n ≤ N := Nat.le_add_left _ _
-  obtain ⟨a, ha⟩ := P.approx (x - y) N
-  change P.d * x = P.d * y at h
-  have hz : P.d * (x - y) = 0 := by rw [mul_sub, h, sub_self]
-  have hd := Ideal.mul_mem_left _ P.d ha
-  rw [mul_sub, hz, zero_sub, neg_mem_iff, ← P.ker_eq, RingHom.mem_ker] at hd
+  refine ⟨N, Nat.le_add_left _ _, n, le_rfl, ?_⟩
   let s := algebraMap R P.D P.s
-  change AdicCompletion.evalₐ P.K N (algebraMap P.D P.B s * algebraMap P.D P.B a) = 0 at hd
-  rw [← map_mul] at hd
+  have hd := congrArg (AdicCompletion.evalₐ P.K N) hz
+  change AdicCompletion.evalₐ P.K N (algebraMap P.D P.B s * AdicCompletion.mk P.K P.D a) = _ at hd
+  rw [map_mul, AdicCompletion.evalₐ_algebraMap, AdicCompletion.evalₐ_mk, ← map_mul,
+    map_zero, Ideal.Quotient.eq_zero_iff_mem] at hd
   have hm' : P.K ^ N ≤ Ideal.span {s ^ (n + 1)} := by
     rw [← Ideal.span_singleton_pow]
     apply (Ideal.pow_le_pow_right (Nat.le_add_right (m * (n + 1)) n)).trans
     rw [pow_mul]
     exact Ideal.pow_right_mono hm _
-  obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp
-    (hm' (Ideal.Quotient.eq_zero_iff_mem.mp (show Ideal.Quotient.mk (P.K ^ N) (s * a) = 0 from hd)))
+  obtain ⟨b, hb⟩ := Ideal.mem_span_singleton.mp (hm' hd)
   have hs : IsLeftRegular s := by
     intro u v he
     apply Subtype.ext
     exact (IsLocalization.Away.algebraMap_isUnit (S := Localization.Away P.s) P.s).mul_left_cancel
       (congrArg Subtype.val he)
   rw [pow_succ', mul_assoc] at hb
-  have hmem : a ∈ P.K ^ n := by
-    rw [hs hb]
-    exact Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow P.mem_K n)
-  have he : x - y ∈ P.J ^ n := (P.J ^ n).sub_mem_iff_left
-    (by rw [J, ← Ideal.map_pow]; exact Ideal.mem_map_of_mem _ hmem) |>.mp
-      (Ideal.pow_le_pow_right hn ha)
-  rw [← P.ker_eq, RingHom.mem_ker, map_sub, sub_eq_zero] at he
-  exact he
+  rw [smul_eq_mul, Ideal.mul_top, hs hb]
+  exact Ideal.mul_mem_right _ _ (Ideal.pow_mem_pow P.mem_K n)
 
 private theorem inc_injective : Function.Injective P.inc := by
   apply IsLocalization.injectiveₛ (M := Submonoid.powers P.d) P.L
@@ -240,11 +211,10 @@ private theorem basis : RingSubgroupsBasis P.ball := by
 private theorem separated {x : P.L} (h : ∀ n, x ∈ P.ball n) : x = 0 := by
   obtain ⟨a, _, rfl⟩ := P.mem_ball.mp (h 0)
   suffices a = 0 by rw [this, map_zero]
-  apply AdicCompletion.ext_evalₐ
+  apply IsHausdorff.haus P.complete.toIsHausdorff
   intro n
   obtain ⟨b, hb, he⟩ := P.mem_ball.mp (h n)
-  rw [← P.inc_injective he, map_zero]
-  rw [← P.ker_eq, RingHom.mem_ker] at hb
+  rw [SModEq.zero, smul_eq_mul, Ideal.mul_top, ← P.inc_injective he]
   exact hb
 
 /-- For an annular chart with numerators $T$ and denominator $s$, let $B$ be the $I$-adic
@@ -258,29 +228,23 @@ from the completed ring of definition to $R[T/s] / I^n R[T/s]$, for all natural 
 form a neighbourhood basis of zero. -/
 public theorem neighbourhoods : (@nhds P.L P.topology 0).HasBasis (fun _ : ℕ ↦ True)
     (fun n ↦ P.inc '' (RingHom.ker (AdicCompletion.evalₐ P.K n).toRingHom : Set P.B)) := by
-  exact P.basis.hasBasis_nhds_zero.congr (fun _ ↦ Iff.rfl) (fun n _ ↦ by rw [P.ker_eq]; rfl)
+  refine P.basis.hasBasis_nhds_zero.congr (fun _ ↦ Iff.rfl) (fun n _ ↦ ?_)
+  change _ = P.inc '' (RingHom.ker (RingHomClass.toRingHom (AdicCompletion.evalₐ P.K n)) : Set P.B)
+  rw [AdicCompletion.ker_evalₐ_eq_map_pow P.K P.fg_K, Ideal.map_pow]
+  rfl
 
 private theorem continuous_iff (f : P.L →+* Q.L) : @Continuous _ _ P.topology Q.topology f ↔
     ∀ n, ∃ m, ∀ x ∈ P.ball m, f x ∈ Q.ball n := by
   let _ := P.topology
   let _ := Q.topology
-  constructor
-  · intro h n
-    have ht := h.tendsto 0
-    rw [map_zero] at ht
-    obtain ⟨m, _, hm⟩ := (P.basis.hasBasis_nhds_zero.tendsto_iff
-      Q.basis.hasBasis_nhds_zero).mp ht n trivial
-    exact ⟨m, hm⟩
-  · intro h
-    apply continuous_iff_continuousAt.mpr
-    intro a
-    apply ((P.basis.hasBasis_nhds a).tendsto_iff (Q.basis.hasBasis_nhds (f a))).mpr
-    intro n _
-    obtain ⟨m, hm⟩ := h n
-    exact ⟨m, trivial, fun x hx ↦ by
-      change f x - f a ∈ Q.ball n
-      rw [← map_sub]
-      exact hm _ hx⟩
+  have := P.basis.nonarchimedean
+  have := Q.basis.nonarchimedean
+  calc
+    Continuous f ↔ Tendsto f (𝓝 0) (𝓝 0) :=
+      ⟨fun h ↦ by simpa only [map_zero] using h.tendsto 0, continuous_of_tendsto_nhds_zero f⟩
+    _ ↔ _ := by
+      rw [P.basis.hasBasis_nhds_zero.tendsto_iff Q.basis.hasBasis_nhds_zero]
+      simp only [true_and, forall_const, SetLike.mem_coe]
 
 /-- Two continuous homomorphisms between annular chart rings agreeing on the original
 coefficient ring are equal. -/
@@ -308,11 +272,14 @@ public theorem hom_ext (f g : P.L →+* Q.L) (hf : @Continuous _ _ P.topology Q.
   intro n
   obtain ⟨i, hi⟩ := (P.continuous_iff Q f).mp hf n
   obtain ⟨j, hj⟩ := (P.continuous_iff Q g).mp hg n
-  obtain ⟨a, ha⟩ := P.approx x (max i j)
-  have hh (l : ℕ) (hl : l ≤ max i j) : P.inc x - ψ a ∈ P.ball l :=
-    ⟨_, Ideal.pow_le_pow_right hl ha, map_sub P.inc _ _⟩
-  have he := (Q.ball n).sub_mem (hi _ (hh i (le_max_left _ _))) (hj _ (hh j (le_max_right _ _)))
-  rwa [map_sub, map_sub, hd, sub_sub_sub_cancel_right] at he
+  obtain ⟨a, y, hy, rfl⟩ := AdicCompletion.exists_eq_algebraMap_add P.K P.fg_K (max i j) x
+  rw [Ideal.map_pow] at hy
+  have hh (l : ℕ) (hl : l ≤ max i j) : P.inc y ∈ P.ball l :=
+    ⟨_, Ideal.pow_le_pow_right hl hy, rfl⟩
+  rw [map_add P.inc]
+  change f (ψ a + P.inc y) - g (ψ a + P.inc y) ∈ Q.ball n
+  rw [map_add, map_add, hd, add_sub_add_left_eq_sub]
+  exact (Q.ball n).sub_mem (hi _ (hh i (le_max_left _ _))) (hj _ (hh j (le_max_right _ _)))
 
 private theorem complete_extension {A E : Type} [CommRing A] [CommRing E]
     {J : Ideal A} [IsAdicComplete J A] (f : A →+* E) (hf : Function.Injective f)
@@ -322,30 +289,22 @@ private theorem complete_extension {A E : Type} [CommRing A] [CommRing E]
   have hi (a : A) (n : ℕ) (ha : f a ∈ (J.map f) ^ g n) : a ∈ J ^ n := by
     obtain ⟨b, h, e⟩ := hb n _ ha
     exact hf e ▸ h
-  rw [isAdicComplete_iff, isHausdorff_iff, isPrecomplete_iff]
-  simp only [SModEq.sub_mem, sub_zero, smul_eq_mul, Ideal.mul_top]
+  have hJ : IsAdicComplete J A := inferInstance
+  simp only [isAdicComplete_iff, isHausdorff_iff, isPrecomplete_iff, SModEq.sub_mem,
+    sub_zero, smul_eq_mul, Ideal.mul_top] at hJ ⊢
   constructor
   · intro x hx
     obtain ⟨a, _, rfl⟩ := hb 0 x (hx _)
-    suffices a = 0 by rw [this, map_zero]
-    apply IsHausdorff.haus (I := J) (by infer_instance)
-    intro n
-    rw [SModEq.zero, smul_eq_mul, Ideal.mul_top]
-    exact hi _ _ (hx _)
+    rw [hJ.1 a (fun n ↦ hi a n (hx _)), map_zero]
   · intro u hu
     choose v _ hv using fun n ↦ hb 0 _ (hu (hg (Nat.zero_le n)))
-    have hv' (m n : ℕ) (h : m ≤ n) : v m - v n ∈ J ^ m := by
+    obtain ⟨z, hz⟩ := hJ.2 v (by
+      intro m n h
       apply hi
       rw [map_sub, hv, hv, sub_sub_sub_cancel_left]
-      exact neg_mem_iff.mp (by rw [neg_sub]; exact hu (hg h))
-    obtain ⟨z, hz⟩ := IsPrecomplete.prec (I := J) (f := v) (by infer_instance) (by
-      intro m n h
-      rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top]
-      exact hv' m n h)
+      exact neg_mem_iff.mp (by rw [neg_sub]; exact hu (hg h)))
     refine ⟨u (g 0) - f z, fun n ↦ ?_⟩
-    have hzn := hz n
-    rw [SModEq.sub_mem, smul_eq_mul, Ideal.mul_top] at hzn
-    have hn := Ideal.mem_map_of_mem f hzn
+    have hn := Ideal.mem_map_of_mem f (hz n)
     rw [Ideal.map_pow, map_sub, hv, sub_right_comm] at hn
     simpa only [sub_sub_sub_cancel_right] using ((J.map f) ^ n).sub_mem (hu (hle n)) hn
 

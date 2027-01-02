@@ -306,16 +306,6 @@ private noncomputable def pairFailure
   exact if x = y then ∅
     else projectionFailure d ε (‖x - y‖⁻¹ • (x - y))
 
-private theorem pairFailure_measurable
-    {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E]
-    (d : ℕ) (ε : ℝ) (x y : E) :
-    MeasurableSet (pairFailure d ε x y) := by
-  by_cases h : x = y
-  · simp [pairFailure, h]
-  · simp only [pairFailure, h, ↓reduceIte]
-    exact projectionFailure_measurable d ε _
-
 private theorem pairFailure_real_le
     {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]

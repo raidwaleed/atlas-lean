@@ -14,10 +14,17 @@ Let $L$ be a [regular Sturm–Liouville operator](separated-boundary-operator.md
 ## Proof depends on
 
 - [Fundamental matrix of a linear system](../../../linear-systems-and-fundamental-matrices/fundamental-matrix-linear-system.md): uniqueness for given initial data
+- [Two cubic tests for a separated Sturm–Liouville domain](two-cubic-tests-for-a-separated-sturm-liouville-domain.md): the boundary formula.
+- [Positive-definite real or complex inner product](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/complex-inner-product-and-its-induced-norm.md)
+- [Recovering a regular solution from its left boundary residual and amplitude](recovering-a-regular-solution-from-its-left-boundary-residual-and-amplitude.md)
+- [Variation of constants for time-varying linear systems](../../../linear-systems-and-fundamental-matrices/variation-of-parameters-time-varying.md): uniqueness on the closed interval for real and imaginary parts.
+- [Membership in the span of one vector](../../../../../LinearAlgebra/bases-and-dimension/linear-combinations-and-spans/membership-in-the-span-of-one-vector.md)
+- [Basis of a vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/vector-space-basis.md)
+- [Dimension of a finite-dimensional vector space](../../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimension.md)
 
 ## Expansion
 
-First check the three statements against the cited passages. The proof integrates by parts twice; the boundary terms vanish because the states of two functions of $D(L)$ at an endpoint are proportional.
+First check the three statements against the cited passages.
 
 ## Sources
 

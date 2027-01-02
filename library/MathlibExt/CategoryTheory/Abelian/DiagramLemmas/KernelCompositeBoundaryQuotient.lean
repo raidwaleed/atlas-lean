@@ -193,7 +193,7 @@ theorem obstructionInclusion_naturality :
         (kernel.map f f' x y hf)
         (kernel.map (f ≫ g) (f' ≫ g') x z
           (by rw [Category.assoc, hg, ← Category.assoc, hf, Category.assoc]))
-        (inclusion_naturality f g f' g' x y z hf hg) ≫
+        (inclusion_naturality f g f' g' x y z hf hg).symm ≫
       obstructionInclusion f' g' =
         obstructionInclusion f g ≫ kernel.map g g' y z hg := by
   apply (cancel_epi (cokernel.π (inclusion f g))).1

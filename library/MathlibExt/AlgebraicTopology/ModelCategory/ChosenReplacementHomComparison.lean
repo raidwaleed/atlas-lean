@@ -5,10 +5,9 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-module
 
-public import MathlibExt.AlgebraicTopology.ModelCategory.ChosenReplacementCoherence
-public import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
+import MathlibExt.AlgebraicTopology.ModelCategory.ChosenReplacementCoherence
+import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 
 /-!
 # Original representatives of the chosen derived Hom equivalence
@@ -19,7 +18,6 @@ original adjunct functions on these representatives, retaining the original
 q and r inverses. No fibrancy or cofibrancy of the original objects is needed.
 -/
 
-@[expose] public section
 set_option autoImplicit false
 noncomputable section
 

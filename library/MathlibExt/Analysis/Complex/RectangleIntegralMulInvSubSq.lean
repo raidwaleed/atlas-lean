@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import MathlibExt.Analysis.Complex.RectilinearCycle
 public import MathlibExt.Analysis.Complex.SecondOrderDivDiff
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The rectangle integral of `ψ(s) / (s - c)²`

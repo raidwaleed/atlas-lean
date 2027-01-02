@@ -62,7 +62,7 @@ example (g : ℕ) (γ : symplecticGroup (Fin g) ℤ) (τ : upperHalfSpace g) :
 example (g : ℕ) {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g) :
     ((smul (J g) τ).map Complex.im).map ((↑) : ℝ → ℂ) =
       (-τ)⁻¹ᴴ * (τ.map Complex.im).map ((↑) : ℝ → ℂ) * (-τ)⁻¹ := by
-  simpa [J, map_neg_one] using map_im_smul (J_mem_Sp g) hτ
+  simpa [J, map_neg_one] using map_im_smul (J_mem_Sp g) hτ.1
 
 -- Items 1–3 in one statement, for `γ = J`: `-τ` is invertible, `(-τ)⁻¹ ∈ 𝔖_g`, and
 -- `(J J) · τ = J · (J · τ)`.

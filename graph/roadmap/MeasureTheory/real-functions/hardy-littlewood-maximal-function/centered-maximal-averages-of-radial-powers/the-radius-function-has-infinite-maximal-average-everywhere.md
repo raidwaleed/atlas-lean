@@ -8,16 +8,11 @@ $$
 
 For every $x$ and every fixed finite $r>0$ the average is finite, but $Mf(x)=+\infty$ for **every** $x\in\mathbb R^n$.
 
-## Depends on
+## Proof sketch
 
-- [Real $n$-space with the Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Spatial mean](../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
+Fix $x$, including $x=0$. For every $r>2|x|$, the inclusion $B(0,r/2)\subset B(x,r)$ [bounds the integral below](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md) by $\int_{B(0,r/2)}|y|\,dy$.
 
-## Proof depends on
-
-- [Monotonicity of the integral of integrable functions](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): fix $x$, including $x=0$. For every $r>2|x|$, the inclusion $B(0,r/2)\subset B(x,r)$ bounds the integral below by $\int_{B(0,r/2)}|y|\,dy$.
-- [Integral of a derivative on an ordered interval](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): writing $\omega_n=|B(0,1)|$, radial integration makes the lower-bound numerator $n\omega_n\int_0^{r/2}\rho^n\,d\rho$. Its primitive is $\rho^{n+1}/(n+1)$; the denominator is $\omega_n r^n$. The quotient grows as a positive dimensional multiple of $r$. Each individual average is nevertheless finite, since $|y|\le |x|+r$ on $B(x,r)$.
+Writing $\omega_n=|B(0,1)|$, radial integration makes the lower-bound numerator $n\omega_n\int_0^{r/2}\rho^n\,d\rho$. Its [primitive](../../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) is $\rho^{n+1}/(n+1)$; the denominator is $\omega_n r^n$. The quotient grows as a positive dimensional multiple of $r$. Each individual average is nevertheless finite, since $|y|\le |x|+r$ on $B(x,r)$.
 
 ## Sources
 

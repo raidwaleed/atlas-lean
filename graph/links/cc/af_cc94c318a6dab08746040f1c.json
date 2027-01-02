@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/queueing-theory/lindley-recursion/shift-representation-of-a-one-sided-sequence.md"}], "id": "af_cc94c318a6dab08746040f1c", "object": [{"location": {"declaration": "MathlibExt.Dynamics.Ergodic.StationarySequence.oneSided_representation"}}]}

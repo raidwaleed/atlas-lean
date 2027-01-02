@@ -2,6 +2,9 @@
 
 The spaces Lp of p-th power integrable functions: membership criteria, inclusions, dense subspaces, the essential supremum and weak convergence.
 
+Mathematics Subject Classification (MSC2020): 46E30.
+
+- [Duality and interpolation for Banach function spaces and Orlicz norms: core results](duality-and-interpolation-core-results.md)
 - [Normed and ordered structure of Lp spaces](normed-and-ordered-structure-of-lp-spaces/README.md)
 - [Hölder and Minkowski inequalities for integrals](h-lder-and-minkowski-inequalities-for-integrals/README.md)
 - [Minkowski's inequality](triangle-inequality-for-lp-seminorms/README.md)

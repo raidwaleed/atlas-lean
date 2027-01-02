@@ -19,6 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import MathlibExt.Analysis.Complex.Wiman.MaximumTermLeModulus
 import MathlibExt.Analysis.PDE.LaplaceHarnack
+import Mathlib.Analysis.Analytic.Uniqueness
 
 /-!
 # Minimum modulus of entire functions with Fabry gaps (Erdős Problem 516)

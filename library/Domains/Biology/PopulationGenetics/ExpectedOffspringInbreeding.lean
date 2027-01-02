@@ -92,13 +92,13 @@ theorem inbreeding_withOffspring (a b : Fin m) :
 with replacement from the same nonnegative contributions summing to one. The ordered-pair
 weights are nonnegative and sum to one. The expected gene-dropping inbreeding of their
 child is the double sum of these weights times the original kinships, including the diagonal,
-and equals the weighted mean kinship `cᵀ F c`. The explicit size bound records the sampling
-convention and already follows from normalization. The identity is derived here.
+and equals the weighted mean kinship `cᵀ F c`. The cited setting takes $n \ge 1$, which
+already follows from normalization. The identity is derived here.
 
 Source: T. H. E. Meuwissen, "Maximizing the response of selection with a predefined rate of
 inbreeding", Journal of Animal Science 75 (1997), 934–940, <https://doi.org/10.2527/1997.754934x>,
 abstract (optimal contributions with constrained coancestry) (not read; unverified) -/
-theorem expected_offspring_inbreeding {n : ℕ} (_hn : 1 ≤ n) (candidate : Fin n → Fin m)
+theorem expected_offspring_inbreeding {n : ℕ} (candidate : Fin n → Fin m)
     (c : Fin n → ℝ) (hc : ∀ i, 0 ≤ c i) (hsum : ∑ i, c i = 1) :
     let F : Matrix (Fin n) (Fin n) ℝ := fun i j => P.geneDropKinship (candidate i) (candidate j)
     let w : Fin n × Fin n → ℝ := fun ij => c ij.1 * c ij.2

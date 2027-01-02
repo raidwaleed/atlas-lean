@@ -14,6 +14,10 @@ Each site independently chooses component $i$ with probability $\nu_i$. On that 
 
 The computational convention is a finite Turing machine with a tape of independent fair bits. Its input records $n$ and $k$ in unary and each observed state by its $r$ indicator bits. Each output tree is specified by an ordered table of $n^4$ bits, one for each tuple $(x,y,z,w)$ of labels, recording whether an edge separates $x,y$ from $z,w$.
 
+## Proof sketch
+
+The key statistic is the empirical correlation between pairs of leaves at bounded evolutionary distance. For suitably spaced close pairs in one tree, the single-site average of products of centred leaf-state scores from a nonconstant eigenvector of $Q$ concentrates around its component mean. Under a "generic" second tree, obtained by an independent relabelling, almost no pair close in $T_1$ is close in $T_2$. A single site therefore reveals, with high probability, which component generated it, through a test based on correlations of nearby leaves. Learning such pair sets from many sites and clustering by these tests aims to separate the mixture into its components, and each component tree is then reconstructed by a standard distance-based method.
+
 ## Sources
 
 - Elchanan Mossel and Sébastien Roch, [*Phylogenetic mixtures: Concentration of measure in the large-tree limit*](https://doi.org/10.48550/arXiv.1108.3112), arXiv (2011), §2, assumption on mixtures and Theorems 1–3 (not read; unverified).

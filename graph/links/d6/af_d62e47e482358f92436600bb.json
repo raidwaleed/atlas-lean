@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GameTheory/noncooperative-games/nash-s-theorem/polymatrix-games/symmetric-polymatrix-game.md"}], "id": "af_d62e47e482358f92436600bb", "object": [{"location": {"declaration": "MathlibExt.GameTheory.PolymatrixGame.IsSymmetric"}}]}

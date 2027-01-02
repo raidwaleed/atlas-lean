@@ -4,6 +4,7 @@ Ideals associated with the finite and zero loci of lower-semicontinuous extended
 
 - [Extended traces and their finite square-trace domains](extended-trace-and-finite-domain.md)
 - [Extended trace supported off a closed ideal](closed-ideal-weight-exists.md)
+- [Positive elements of a closed ideal of a C*-algebra](positive-elements-of-a-closed-ideal.md)
 - [Zero belongs to the finite square-trace domain](zero-in-finite-trace-domain.md)
 - [Adjoints preserve the finite square-trace domain](star-in-finite-trace-domain.md)
 - [Complex scalars preserve the finite square-trace domain](scale-in-finite-trace-domain.md)
@@ -19,5 +20,10 @@ Ideals associated with the finite and zero loci of lower-semicontinuous extended
 - [The positive cone of the finite trace ideal](positive-cone-of-finite-trace-ideal.md)
 - [Every additively idempotent extended trace is an ideal weight](idempotent-trace-is-ideal-weight.md)
 - [Additive trace transport carries ideal weights to ideal weights](additive-transport-of-ideal-weights.md)
+- [Small multiples of an extended trace tend to the weight of its finite ideal](small-multiples-tend-to-the-finite-ideal-weight.md)
 - [Trace-cone equivalence transports finite trace ideals](trace-cone-transport-of-finite-ideals.md)
 - [Trace-cone equivalence transports zero trace ideals](trace-cone-transport-of-zero-ideals.md)
+- [Limits of extended traces are unique](uniqueness-of-limits-of-extended-traces.md)
+- [The support weight of an extended trace is the limit of its multiples](support-weight-as-limit-of-dilates.md)
+- [The zero ideal of an extended trace and its weight](weight-of-the-zero-ideal.md)
+- [Trace-cone equivalences preserve support weights](trace-cone-equivalences-preserve-support-weights.md)

@@ -39,7 +39,7 @@ theorem pathMeasure_zero (ω : Ω) : pathMeasure (fun (_ : ℝ≥0) (_ : Ω) => 
   split_ifs with h
   · have e : StieltjesFunction.mk _ h.1 h.2 = StieltjesFunction.const ℝ 0 := by
       ext x
-      simp
+      exact ite_self _
     rw [e]
     exact StieltjesFunction.measure_const (R := ℝ) 0
   · rfl

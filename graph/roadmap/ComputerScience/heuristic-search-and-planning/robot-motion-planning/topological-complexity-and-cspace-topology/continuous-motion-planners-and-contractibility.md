@@ -14,16 +14,6 @@ $$
 
 Because both pieces agree at $t = 1/2$ (both equal $x_0$), the pasting lemma ensures $(a, b, t) \mapsto s(a, b)(t)$ is continuous, so $s : X \times X \to PX$ is a continuous global section of $\pi$.
 
-## Depends on
-
-- [Contractible space](../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
-- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
-
-## Proof depends on
-
-- [Contractible space](../../../../Topology/algebraic-topology/homotopy-theory/contractibility-and-local-contractibility/contractible-space.md)
-- [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
-
 ## Background
 
 - [Free configuration space](../configuration-spaces-for-motion-planning/c-free.md): robotic configuration-space manifold examples.

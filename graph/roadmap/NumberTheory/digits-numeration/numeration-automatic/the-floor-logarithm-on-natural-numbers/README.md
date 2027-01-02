@@ -12,5 +12,5 @@ The powers mark thresholds, so the logarithm stays constant between two successi
 
 ## In Mathlib
 
-- [`Nat.log_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Log.lean#L198 "Nat.log_eq_iff") — characterisation by two adjacent powers.
-- [`Int.log_natCast`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Log.lean#L74 "Int.log_natCast") — agreement with the integer-valued logarithm on natural inputs.
+- [`Nat.log_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/Log.lean#L205 "Nat.log_eq_iff") — characterisation by two adjacent powers.
+- [`Int.log_natCast`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Int/Log.lean#L78 "Int.log_natCast") — agreement with the integer-valued logarithm on natural inputs.

@@ -22,12 +22,13 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Batyrev–Tschinkel theorem on rational points of bounded height on toric varieties
 5. Non-density of rational points on subvarieties of abelian varieties of general type over number fields by Mordell–Lang
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Voskresenskii's exact sequence for weak approximation on tori (14G12)
 - Châtelet's theorem that a Severi–Brauer variety with a rational point is projective space (14G27)
 - Unirationality of smooth cubic surfaces with a rational point (Segre, Manin, Kollár) (14J20)
 - Weak approximation on smooth positive-dimensional quadrics and on open subsets of projective space (14G12)
+- Unirationality of smooth cubic hypersurfaces of dimension at least two with a rational point (14M20)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

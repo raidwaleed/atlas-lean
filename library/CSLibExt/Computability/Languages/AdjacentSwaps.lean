@@ -12,6 +12,7 @@ public import Mathlib.Computability.DFA
 import CSLibExt.Computability.Automata.Transducers.Sequential
 import CSLibExt.Computability.Languages.Finite
 import CSLibExt.Computability.Languages.RegularShuffle
+import Cslib.Computability.Languages.Language
 
 /-!
 # Adjacent swaps of words in a regular language

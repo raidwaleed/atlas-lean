@@ -28,6 +28,7 @@ of the value to at most `γ` times the error of `V̂`.
 
 * `tdSolution_linearModel`: the temporal-difference solutions and the linear model.
 * `bellmanErrorFeature_bestApprox_le`: Bellman error features.
+* `mulVec_eq_zero_of_gram`: with positive weights, `Φᵀ Ξ Φ u = 0` forces `Φ u = 0`.
 
 ## Implementation notes
 
@@ -78,9 +79,13 @@ private theorem dotProduct_gram (Φ : Matrix S ι ℝ) (ξ : S → ℝ) (u : ι 
         exact sum_congr rfl fun j _ => by ring
     _ = ξ s * (Φ *ᵥ u) s ^ 2 := by rw [← e]; ring
 
--- With positive weights, a vector of the span of the features that is orthogonal to every feature
--- is zero.
-private theorem mulVec_eq_zero_of_gram {Φ : Matrix S ι ℝ} {ξ : S → ℝ} (hξ : ∀ s, 0 < ξ s)
+/-- **For finite sets $S$ and $\iota$, a real $S \times \iota$ matrix $\Phi$, a vector $\xi$ on $S$
+with positive entries, $\Xi = \operatorname{diag}(\xi)$ and $u \in \mathbb R^\iota$, if
+$\Phi^\top \Xi \Phi u = 0$, then $\Phi u = 0$.** That is, a vector of the span of the features that
+is $\xi$-orthogonal to every feature is zero.
+
+Source: derived here. -/
+theorem mulVec_eq_zero_of_gram {Φ : Matrix S ι ℝ} {ξ : S → ℝ} (hξ : ∀ s, 0 < ξ s)
     {u : ι → ℝ} (h : (Φᵀ * diagonal ξ) *ᵥ (Φ *ᵥ u) = 0) : Φ *ᵥ u = 0 := by
   have h0 : ∑ s, ξ s * (Φ *ᵥ u) s ^ 2 = 0 := by rw [← dotProduct_gram, h, dotProduct_zero]
   funext s

@@ -2,6 +2,9 @@
 
 Sums of i.i.d. steps as processes: the drift/oscillation dichotomy, limsup and liminf of partial sums, tail measurability of asymptotic events, the strong Markov property of i.i.d. sequences at stopping times, and ballot theorems.
 
+Mathematics Subject Classification (MSC2020): 60G50.
+
+- [Recurrence, range and local limits of random walks on lattices and the line: core results](recurrence-range-and-local-limits-core-results.md)
 - [Drift and oscillation of random walks](drift-and-oscillation-of-random-walks/README.md)
 - [Favourite sites of random walks](favourite-sites-of-random-walks/README.md)
 - [Free spanning forests](free-spanning-forests/README.md)

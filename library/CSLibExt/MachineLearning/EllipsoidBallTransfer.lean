@@ -78,11 +78,9 @@ Source: as stated on the repository page
 which credits [I. Safran and O. Shamir, *Depth-width tradeoffs in approximating natural functions
 with neural networks*][safran2017depth], Section 3, proof of Theorem 1, equations (1)–(4)
 (not read; unverified). -/
-@[nolint unusedArguments]
-theorem ellipsoid_to_ball_approximation_transfer {d w : ℕ} (_hd : 2 ≤ d) (_hw : 1 ≤ w)
+theorem ellipsoid_to_ball_approximation_transfer {d w : ℕ}
     (A : Matrix (Fin d) (Fin d) ℝ) (hA : A.det ≠ 0) (b : EuclideanSpace ℝ (Fin d)) {r t : ℝ}
-    (hr : 0 < r) (ht : 0 < t) (ρ : EuclideanSpace ℝ (Fin d) → ℝ) (_hρ_cont : Continuous ρ)
-    (_hρ_nonneg : ∀ y, 0 ≤ ρ y) (_hρ_int : ∫ y, ρ y = 1) (σ : ℝ → ℝ) (_hσ : Measurable σ)
+    (hr : 0 < r) (ht : 0 < t) (ρ : EuclideanSpace ℝ (Fin d) → ℝ) (σ : ℝ → ℝ)
     {m : ℕ} (hm : 1 ≤ m) (hmw : m ≤ w) (a β : Fin m → ℝ)
     (u : Fin m → EuclideanSpace ℝ (Fin d)) :
     let T : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) :=

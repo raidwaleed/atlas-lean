@@ -31,13 +31,13 @@ interior, not a boundary condition for a moving front.
 
 ## Depends on
 
-- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
+- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
 - [Coefficient matrix of the primitive shallow-water equations](../../nonlinear-shallow-water-equations/shallow-water-primitive-matrix.md)
 
 ## Proof depends on
 
-- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
-- [Zero derivative within a closed interval gives a constant function](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
+- [Hydrostatic pressure in depth coordinates](../../../../Physics/fluid-mechanics/hydrostatics/hydrostatic-pressure-in-a-fluid-column/hydrostatic-pressure-depth.md)
+- [A function with zero derivative within a closed interval is constant on that interval](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md)
 - [Primitive equations as a quasilinear system](../../nonlinear-shallow-water-equations/shallow-water-primitive-iff-quasilinear.md)
 - [Characteristic speeds of the shallow-water equations](../../nonlinear-shallow-water-equations/shallow-water-characteristic-speeds.md)
 

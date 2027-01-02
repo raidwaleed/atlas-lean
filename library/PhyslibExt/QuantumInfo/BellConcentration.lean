@@ -126,11 +126,9 @@ def Protocol.leafSum (score : {a b : ℕ} → Amp a b → ℝ) :
 /-! ## B. The monotone at a local measurement -/
 
 private lemma gram_norm (X : Amp a b) : ‖X * Xᴴ‖ = ‖Xᴴ * X‖ := by
-  calc
-    ‖X * Xᴴ‖ = ‖Xᴴᴴ * Xᴴ‖ := by rw [Matrix.conjTranspose_conjTranspose]
-    _ = _ := by
-      rw [Matrix.l2_opNorm_conjTranspose_mul_self, Matrix.l2_opNorm_conjTranspose_mul_self,
-        Matrix.l2_opNorm_conjTranspose]
+  rw [Matrix.l2_opNorm_conjTranspose_mul_self]
+  simpa only [conjTranspose_conjTranspose, l2_opNorm_conjTranspose] using
+    l2_opNorm_conjTranspose_mul_self Xᴴ
 
 private lemma eigen_norm {A : Amp a a} (h : A.IsHermitian) :
     ‖A‖ = ‖fun i ↦ (h.eigenvalues i : ℂ)‖ := by
@@ -163,48 +161,29 @@ private lemma sumGramA (d : Fin r → ℕ) (K : ∀ j, Amp (d j) a)
 private lemma sumGramB (d : Fin r → ℕ) (K : ∀ j, Amp (d j) b)
     (hc : ∑ j, (K j)ᴴ * K j = 1) (X : Amp a b) :
     ∑ j, (X * (K j)ᵀ) * (X * (K j)ᵀ)ᴴ = X * Xᴴ := by
-  have ht := congrArg Matrix.transpose hc
-  have h (j : Fin r) : ((K j)ᴴ * K j)ᵀ = (K j)ᵀ * ((K j)ᵀ)ᴴ := by rw [Matrix.transpose_mul]; rfl
-  rw [Matrix.transpose_sum] at ht; simp_rw [h] at ht; rw [Matrix.transpose_one] at ht
-  simp_rw [Matrix.conjTranspose_mul, ← Matrix.mul_assoc (X * (K _)ᵀ), Matrix.mul_assoc X (K _)ᵀ]
-  rw [← Matrix.sum_mul, ← Matrix.mul_sum, ht, Matrix.mul_one]
+  simpa only [transpose_sum, transpose_mul, ← conjTranspose_transpose_eq_transpose_conjTranspose,
+    transpose_transpose] using congrArg Matrix.transpose (sumGramA d K hc Xᵀ)
 
-private lemma sumTA (d : Fin r → ℕ) (K : ∀ j, Amp (d j) a)
-    (hc : ∑ j, (K j)ᴴ * K j = 1) (X : Amp a b) : ∑ j, tailWeight (K j * X) ≤ tailWeight X := by
-  have g := sumGramA d K hc X
-  have tr := congrArg (fun M : Amp b b ↦ M.trace.re) g
-  simp only [Matrix.trace_sum, Complex.re_sum] at tr
-  simp_rw [tailWeight, branchWeight, gram_norm, Matrix.trace_mul_comm (K _ * X)]
-  rw [Finset.sum_sub_distrib, tr, Matrix.trace_mul_comm X, g.symm]
-  linarith only [norm_sum_le (Finset.univ : Finset (Fin r)) (fun j ↦ (K j * X)ᴴ * (K j * X))]
+private lemma gram_budget {G : Fin r → Amp a a} {P : Amp a a} (h : ∑ j, G j = P) :
+    ∑ j, (G j).trace.re = P.trace.re ∧
+      ∑ j, ((G j).trace.re - ‖G j‖) ≤ P.trace.re - ‖P‖ := by
+  subst P
+  rw [Matrix.trace_sum, Complex.re_sum, Finset.sum_sub_distrib]
+  exact ⟨rfl, sub_le_sub_left (norm_sum_le ..) _⟩
 
-private lemma sumTB (d : Fin r → ℕ) (K : ∀ j, Amp (d j) b)
-    (hc : ∑ j, (K j)ᴴ * K j = 1) (X : Amp a b) : ∑ j, tailWeight (X * (K j)ᵀ) ≤ tailWeight X := by
-  have g := sumGramB d K hc X
-  have tr := congrArg (fun M : Amp a a ↦ M.trace.re) g
-  simp only [Matrix.trace_sum, Complex.re_sum] at tr
-  simp only [tailWeight, branchWeight, Finset.sum_sub_distrib]; rw [tr]
-  apply sub_le_sub_left; rw [← g]; exact norm_sum_le ..
-
-private lemma payload (t : Protocol a b) (X : Amp a b) : t.leafSum tailWeight X ≤ tailWeight X := by
+private lemma leaf_budget (t : Protocol a b) (X : Amp a b) :
+    t.leafSum branchWeight X = branchWeight X ∧ t.leafSum tailWeight X ≤ tailWeight X := by
   induction t with
-  | stop => exact le_rfl
-  | alice r d K hc ts ih => exact (Finset.sum_le_sum (fun j _ ↦ ih j _)).trans (sumTA d K hc X)
-  | bob r d K hc ts ih => exact (Finset.sum_le_sum (fun j _ ↦ ih j _)).trans (sumTB d K hc X)
-
-private lemma leaf_weight (t : Protocol a b) (X : Amp a b) :
-    t.leafSum branchWeight X = branchWeight X := by
-  induction t with
-  | stop => rfl
+  | stop => exact ⟨rfl, le_rfl⟩
   | alice r d K hc ts ih =>
-    simp only [Protocol.leafSum, ih, branchWeight]
-    have he := congrArg (fun M : Amp _ _ ↦ M.trace.re) (sumGramA d K hc X)
-    simpa only [Matrix.trace_sum, Complex.re_sum, Matrix.trace_mul_comm (K _ * X)ᴴ,
-      Matrix.trace_mul_comm Xᴴ] using he
+    simp only [Protocol.leafSum, fun j Y ↦ (ih j Y).1]
+    refine And.imp_right (le_trans (Finset.sum_le_sum fun j _ ↦ (ih j _).2)) ?_
+    simp only [tailWeight, branchWeight, gram_norm, trace_mul_comm (K _ * X), trace_mul_comm X]
+    exact gram_budget (sumGramA d K hc X)
   | bob r d K hc ts ih =>
-    simp only [Protocol.leafSum, ih, branchWeight]
-    have he := congrArg (fun M : Amp _ _ ↦ M.trace.re) (sumGramB d K hc X)
-    simpa only [Matrix.trace_sum, Complex.re_sum] using he
+    simp only [Protocol.leafSum, fun j Y ↦ (ih j Y).1]
+    exact And.imp_right (le_trans (Finset.sum_le_sum fun j _ ↦ (ih j _).2))
+      (gram_budget (sumGramB d K hc X))
 
 /-! ## C. The Bell target and the two-qubit bound -/
 
@@ -260,33 +239,25 @@ private def small (X : Amp 2 2) := min (val X 0) (val X 1)
 private lemma t_small (X : Amp 2 2) : tailWeight X = small X := by
   have nn (i : Q) : 0 ≤ val X i := (ps X).eigenvalues_nonneg i
   have hm : ‖fun i ↦ ((val X i : ℝ) : ℂ)‖ = max (val X 0) (val X 1) := by
-    apply le_antisymm
-    · apply (pi_norm_le_iff_of_nonneg ((nn 0).trans (le_max_left ..))).mpr
-      intro i; rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (nn i)]; fin_cases i
-      · exact le_max_left ..
-      · exact le_max_right ..
-    · have bound (i : Q) := norm_le_pi_norm (fun j ↦ (val X j : ℂ)) i
-      simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (nn _)] at bound
-      exact max_le (bound 0) (bound 1)
+    refine eq_of_forall_ge_iff fun c ↦ ?_
+    simp only [pi_norm_le_iff_of_nonempty, Fin.forall_fin_two, Complex.norm_of_nonneg (nn _),
+      max_le_iff]
   unfold tailWeight branchWeight
   rw [tr_eigs (ps X).1, eigen_norm (ps X).1, Fin.sum_univ_two]
   change val X 0 + val X 1 - ‖fun i ↦ (val X i : ℂ)‖ = _
-  rw [hm, small]; linarith [min_add_max (val X 0) (val X 1)]
+  rw [hm, small, sub_eq_iff_eq_add, min_add_max]
 
 private lemma upper (X : Amp 2 2) (t : Protocol 2 2) : t.leafSum credit X ≤ 2 * small X := by
-  rw [← t_small]; exact (sum_le t X).trans (by linarith only [payload t X])
+  rw [← t_small]
+  exact (sum_le t X).trans (mul_le_mul_of_nonneg_left (leaf_budget t X).2 zero_le_two)
 
 private lemma credit_nn (X : Amp a b) : 0 ≤ credit X := by
   classical unfold credit; split_ifs
   · exact weight_nonneg _
   · rfl
 
-private lemma normalized (ψ : Ket (Fin a × Fin b)) : branchWeight (vecToMat ψ.vec) = 1 := by
-  have h := ψ.normalized; rw [Fintype.sum_prod_type] at h
-  unfold branchWeight
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    vecToMat, Matrix.of_apply, Complex.star_def, Complex.mul_conj, Complex.re_sum,
-    Complex.ofReal_re]; exact h
+private lemma normalized (ψ : Ket (Fin a × Fin b)) : branchWeight (vecToMat ψ.vec) = 1 :=
+  congrArg Complex.re (MState.pure ψ).traceRight.tr'
 
 /-- **Smaller squared Schmidt coefficient.** For a pure two-qubit ket with coefficient matrix
 $X$, this is the smaller eigenvalue of $XX^*$. It is zero for a product ket and one half for
@@ -318,7 +289,8 @@ theorem branch_budget (ψ : Ket (Q × Q)) (t : Protocol 2 2) :
     t.leafSum branchWeight (vecToMat ψ.vec) = 1 ∧
       t.leafSum tailWeight (vecToMat ψ.vec) ≤ tailWeight (vecToMat ψ.vec) ∧
       tailWeight (vecToMat ψ.vec) = smallerSchmidtWeight ψ := by
-  exact ⟨(leaf_weight t _).trans (normalized ψ), payload t _, t_small _⟩
+  obtain ⟨hw, ht⟩ := leaf_budget t (vecToMat ψ.vec)
+  exact ⟨hw.trans (normalized ψ), ht, t_small _⟩
 
 /-! ## D. Attainment by a local filter -/
 
@@ -335,9 +307,8 @@ private lemma least (X : Amp 2 2) (i : Q) : small X ≤ val X i := by
   · exact min_le_right ..
 
 private lemma gain_le (X : Amp 2 2) (i : Q) : (gain X i)^2 ≤ 1 := by
-  rw [gain_sq]; by_cases hz : val X i = 0
-  · simp [hz]
-  · exact (div_le_one (lt_of_le_of_ne ((ps X).eigenvalues_nonneg _) (Ne.symm hz))).mpr (least ..)
+  rw [gain_sq]
+  exact div_le_one_of_le₀ (least X i) ((ps X).eigenvalues_nonneg i)
 
 private lemma gain_mul (X : Amp 2 2) (i : Q) : gain X i ^ 2 * val X i = small X := by
   rw [gain_sq]; by_cases hz : val X i = 0
@@ -359,25 +330,14 @@ private lemma unitFilt (X : Amp 2 2) : ∑ j, (filterK X j)ᴴ * filterK X j = 1
       (U X).val * (D (gains X j) * D (gains X j)) * (U X).valᴴ := by
     simp [filterK, d_star, Matrix.mul_assoc]
   have hc : ∑ j, D (gains X j) * D (gains X j) = 1 := by
-    ext i j; by_cases hij : i = j
-    · subst j
-      simp only [Fin.sum_univ_two, D, Matrix.diagonal_mul_diagonal, Matrix.add_apply,
-        Matrix.diagonal_apply_eq, Matrix.one_apply_eq, gains, ite_true,
-        ite_eq_right (by decide : (1 : Q) ≠ 0)]
-      norm_cast; nlinarith only [Real.sq_sqrt (sub_nonneg.mpr (gain_le X i))]
-    · simp [D, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply_ne _ hij,
-        Matrix.one_apply_ne hij]
+    simp only [Fin.sum_univ_two, D, diagonal_mul_diagonal, diagonal_add, diagonal_eq_one]
+    funext i
+    simp [gains, ← sq, ← Complex.ofReal_pow, Real.sq_sqrt (sub_nonneg.mpr (gain_le X i))]
   simp_rw [h]; rw [← Matrix.sum_mul, ← Matrix.mul_sum, hc, mul_one]; exact (U X).2.2
 
 private lemma diag_in (X : Amp 2 2) : (U X).valᴴ * (X * Xᴴ) * (U X).val = D (val X) := by
-  have h := (ps X).1.spectral_theorem
-  change X * Xᴴ = (U X).val * D (val X) * (U X).valᴴ at h
-  calc
-    _ = (U X).valᴴ * ((U X).val * D (val X) * (U X).valᴴ) * (U X).val := by
-      conv_lhs => arg 1; arg 2; rw [h]
-    _ = _ := by
-      have hu : (U X).valᴴ * (U X).val = 1 := Matrix.UnitaryGroup.star_mul_self _
-      simp only [Matrix.mul_assoc, hu, mul_one]; rw [← Matrix.mul_assoc, hu, one_mul]
+  simpa only [Unitary.conjStarAlgAut_star_apply] using!
+    (ps X).1.conjStarAlgAut_star_eigenvectorUnitary
 
 private lemma filter_out (X : Amp 2 2) : let Y := filterK X 0 * X
     Y * Yᴴ = (small X : ℂ) • (1 : Amp 2 2) := by
@@ -388,13 +348,11 @@ private lemma filter_out (X : Amp 2 2) : let Y := filterK X 0 * X
       simp only [filterK, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, d_star,
         B, V, Matrix.mul_assoc]
     _ = _ := by
-      rw [hd]; ext i j; by_cases hij : i = j
-      · subst j
-        simp only [B, D, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply_eq, gains, ite_true,
-          Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
-        norm_cast; nlinarith only [gain_mul X i]
-      · simp [B, D, Matrix.diagonal_mul_diagonal, Matrix.diagonal_apply_ne _ hij,
-          Matrix.one_apply_ne hij]
+      simp only [hd, B, D, diagonal_mul_diagonal, gains, ite_true, smul_one_eq_diagonal,
+        diagonal_eq_diagonal_iff]
+      intro i
+      rw [mul_right_comm, ← sq]
+      exact_mod_cast gain_mul X i
 
 private lemma filter_credit (X : Amp 2 2) : credit (filterK X 0 * X) = 2 * small X := by
   let Y := filterK X 0 * X

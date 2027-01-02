@@ -18,3 +18,5 @@ https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/pre
 claims a proof of the statement above, and a shorter proof of a stronger statement is claimed in
 the unrefereed preprint I. Binder, O. Ivrii, I. Prause and S. Smirnov, "Brennan's Conjecture and
 the Universal Integral Means Spectrum", arXiv:2610.23853 (2026), https://arxiv.org/abs/2610.23853.
+
+One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

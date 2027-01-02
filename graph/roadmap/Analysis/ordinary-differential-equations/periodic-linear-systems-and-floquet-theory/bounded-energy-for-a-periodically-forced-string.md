@@ -26,7 +26,7 @@ When these hold, every finite-energy solution is bounded, though it need not be 
 
 - [Sobolev space $H^1_0(U)$](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [The sine Hilbert basis of $L^2([0, 1])$](../boundary-value-problems-and-sturm-theory/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md), rescaled to $(0,L)$ for the basis $(e_n)$.
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md), for the multiplier $z_n$ of the unforced modal oscillator.
+- [Floquet multipliers of a periodic linear system](floquet-multipliers-of-a-periodic-linear-system.md), for the multiplier $z_n$ of the unforced modal oscillator.
 
 ## Proof depends on
 

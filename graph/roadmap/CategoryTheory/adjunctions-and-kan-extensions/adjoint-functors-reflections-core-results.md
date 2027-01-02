@@ -17,16 +17,19 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Special adjoint functor theorem for well-powered complete categories with a cogenerating set
-2. Freyd's representability criterion for limit-preserving set-valued functors
-3. A full subcategory of a locally presentable category closed under limits and $\lambda$-filtered colimits is reflective
-4. Pointwise left Kan extensions along functors between small categories computed by coends in a cocomplete target
-5. Adjoint functors as absolute Kan extensions of the identity
-6. Nerve and realization adjunction determined by a functor from a small category to a cocomplete one
-7. The codensity monad of a functor and the ultrafilter monad as the codensity monad of finite sets
-8. Dubuc's adjoint triangle theorem
+- Freyd's representability criterion for limit-preserving set-valued functors: [Freyd's representability criterion for set-valued functors](freyd-representability-criterion.md), for locally small categories with all small limits
+- Pointwise left Kan extensions along functors between small categories computed by coends in a cocomplete target: [The coend formula for pointwise left Kan extensions](kan-extensions-and-dense-functors/coend-formula-for-left-kan-extensions.md), for a locally small target with all small colimits
+- Dubuc's adjoint triangle theorem: [Lifting a right adjoint through a triangle](lifting-a-right-adjoint-through-a-triangle/statement.md), for an adjunction whose counit components are regular epimorphisms and a functor to be lifted whose source category has reflexive coequalizers
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Special adjoint functor theorem for well-powered complete categories with a cogenerating set; it is stated, without a proof, in section 6 of [Adjunctions and Kan extensions: a curriculum guide](curriculum/README.md), and a related result is on [The solution set criterion for a right adjoint](the-solution-set-criterion-for-a-right-adjoint/statement.md)
+2. A full subcategory of a locally presentable category closed under limits and $\lambda$-filtered colimits is reflective
+3. Adjoint functors as absolute Kan extensions of the identity
+4. Nerve and realization adjunction determined by a functor from a small category to a cocomplete one
+5. The codensity monad of a functor and the ultrafilter monad as the codensity monad of finite sets
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

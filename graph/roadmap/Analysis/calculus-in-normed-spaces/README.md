@@ -2,6 +2,9 @@
 
 Differentiation on normed spaces, from Fréchet derivatives and tangent cones to smooth and analytic maps, inverse functions, vector fields and differential forms. Gradients, the implicit function theorem, symmetry of mixed partials and multivariable Taylor formulas remain under Real functions and calculus, including their normed-space formulations.
 
+Mathematics Subject Classification (MSC2020): 26E15.
+
+- [Hadamard differentiation and smooth partitions of unity on Banach spaces: core results](hadamard-differentiation-and-smooth-core-results.md)
 - [The strict derivative of the local inverse](the-strict-derivative-of-the-local-inverse/README.md)
 - [Recovering a derivative from a composite](recovering-a-derivative-from-a-composite/README.md)
 - [Uniform linear approximation on a set](uniform-linear-approximation-on-a-set/README.md)
@@ -17,4 +20,6 @@ Differentiation on normed spaces, from Fréchet derivatives and tangent cones to
 - [Inverse function theorem](inverse-function-theorem.md)
 - [Local inversion on open sets](local-inversion/README.md)
 - [Fermat's theorem](fermat-rule/README.md)
+- [Vector-valued functions of a real variable](vector-valued-functions-of-a-real-variable/README.md)
+- [Nonlinear functional analysis](nonlinear-functional-analysis/README.md)
 - [Analytic maps and power series](analytic-maps/README.md)

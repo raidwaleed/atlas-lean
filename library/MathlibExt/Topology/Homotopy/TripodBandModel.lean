@@ -35,38 +35,24 @@ private lemma clock_onto : Surjective clock := by
   let a := AddCircle.equivIco 1 0 z
   exact ⟨⟨a.val, a.property.1, by simpa using a.property.2.le⟩, AddCircle.coe_equivIco⟩
 
+private lemma clock_mem_Ico {t : I} (ht : t ≠ 1) : t.val ∈ Ico (0 : ℝ) 1 :=
+  ⟨t.property.1, unitInterval.lt_one_iff_ne_one.mpr ht⟩
+
 private lemma c0 {t : I} : clock t = 0 ↔ t = 0 ∨ t = 1 := by
-  constructor
-  · intro h; obtain ⟨n, e⟩ := (AddCircle.coe_eq_zero_iff ..).mp h
-    rw [zsmul_eq_mul, mul_one] at e
-    have a : (0 : ℤ) ≤ n := by exact_mod_cast (show (0 : ℝ) ≤ n from e ▸ t.property.1)
-    have b : n ≤ 1 := by exact_mod_cast (show (n : ℝ) ≤ 1 from e ▸ t.property.2)
-    interval_cases n <;>
-      first
-      | exact .inl (Subtype.ext (by simpa using e.symm))
-      | exact .inr (Subtype.ext (by simpa using e.symm))
-  · rintro (rfl | rfl)
-    · exact clock0
-    · exact clock1
+  by_cases ht : t = 1
+  · simp [ht, clock1]
+  rw [or_iff_left ht]
+  exact (AddCircle.coe_eq_zero_iff_of_mem_Ico (clock_mem_Ico ht)).trans Set.Icc.coe_eq_zero
 
 private lemma atTime {s t : I} (h : clock s = clock t) :
     s = t ∨ (s = 0 ∧ t = 1) ∨ (s = 1 ∧ t = 0) := by
   by_cases hs : s = 1
-  · subst s; rcases c0.mp (h.symm.trans clock1) with e | e
-    · exact .inr (.inr ⟨rfl, e⟩)
-    · exact .inl e.symm
+  · subst s; rcases c0.mp (h.symm.trans clock1) with rfl | rfl <;> simp
   by_cases ht : t = 1
-  · subst t; rcases c0.mp (h.trans clock1) with e | e
-    · exact .inr (.inl ⟨e, rfl⟩)
-    · exact (hs e).elim
-  left; apply Subtype.ext
-  apply
-    (AddCircle.coe_eq_coe_iff_of_mem_Ico (p := 1) (a := 0)
-        ⟨s.property.1, by
-          simpa using lt_of_le_of_ne s.property.2 (fun e ↦ hs (Subtype.ext e))⟩
-        ⟨t.property.1, by
-          simpa using lt_of_le_of_ne t.property.2 (fun e ↦ ht (Subtype.ext e))⟩).mp
-  exact h
+  · subst t; rcases c0.mp (h.trans clock1) with rfl | rfl <;> simp
+  have inj := AddCircle.injOn_coe_Ico (1 : ℝ) 0
+  rw [zero_add] at inj
+  exact .inl (Subtype.ext (inj (clock_mem_Ico hs) (clock_mem_Ico ht) h))
 
 private def unit (t : I) : Circle :=
   Real.fourierChar (t.val / 2)
@@ -422,28 +408,20 @@ private lemma signed_seam (a : S) : signedMap (a, 1) = signedMap (negS a, 0) := 
   apply Subtype.ext; apply Subtype.ext; change signed a 1 = signed (negS a) 0
   simp [signed, negS, unit0, unit1, clock0, clock1]
 
+private lemma signedMap_inj {a b : S} {t : I} (h : signedMap (a, t) = signedMap (b, t)) :
+    a = b := by
+  have w := congrArg (fun z : surface false ↦ z.val.val.2.2) h
+  apply Subtype.ext
+  exact_mod_cast mul_right_cancel₀ (Circle.coe_ne_zero (unit t)) w
+
 private lemma signed_factor : FactorsThrough (Quot.mk ReverseEnds) signedMap := by
   rintro ⟨a, t⟩ ⟨b, u⟩ h; have e := congrArg (fun z : surface false ↦ z.val.val.1) h
-  rcases atTime (s := t) (t := u) e with ht | ⟨h0, h1⟩ | ⟨h1, h0⟩
-  · subst u; have w := congrArg (fun z : surface false ↦ z.val.val.2.2) h
-    have ab : a = b := by
-      apply Subtype.ext
-      exact_mod_cast mul_right_cancel₀ (Circle.coe_ne_zero (unit t)) w
-    rw [ab]
-  · subst t; subst u; have w := congrArg (fun z : surface false ↦ z.val.val.2.2) h
-    change (a.val : ℂ) * (unit 0).val = (b.val : ℂ) * (unit 1).val at w
-    rw [unit0, unit1] at w
-    have ab : a = negS b := by
-      apply Subtype.ext; change a.val = -b.val
-      exact_mod_cast (show (a.val : ℂ) = -(b.val : ℂ) by simpa using w)
-    rw [ab]; exact (Quot.sound (ReverseEnds.seam b)).symm
-  · subst t; subst u; have w := congrArg (fun z : surface false ↦ z.val.val.2.2) h
-    change (a.val : ℂ) * (unit 1).val = (b.val : ℂ) * (unit 0).val at w
-    rw [unit0, unit1] at w
-    have ab : b = negS a := by
-      apply Subtype.ext; change b.val = -a.val
-      exact_mod_cast (show (b.val : ℂ) = -(a.val : ℂ) by simpa using w.symm)
-    rw [ab]; exact Quot.sound (ReverseEnds.seam a)
+  rcases atTime (s := t) (t := u) e with rfl | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · rw [signedMap_inj h]
+  · rw [signedMap_inj (h.trans (signed_seam b))]
+    exact (Quot.sound (ReverseEnds.seam b)).symm
+  · rw [signedMap_inj (h.symm.trans (signed_seam a))]
+    exact Quot.sound (ReverseEnds.seam a)
 
 private def toMobius : C(Mobius, surface false) :=
   ⟨Quot.lift signedMap (by rintro _ _ ⟨a⟩; exact signed_seam a),

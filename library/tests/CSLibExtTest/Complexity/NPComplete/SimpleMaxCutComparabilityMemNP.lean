@@ -24,30 +24,19 @@ open MetaMathlibExt.BitstringEncoding
 private def path := [(0, 1), (1, 2)]
 private def inward := [(0, 1), (2, 1)]
 
-example : check 3 path 2 inward path [1] = true := by decide
-example : check 3 path 2 path path [1] = false := by decide
-example : check 3 path 2 ((0, 2) :: path) path [1] = false := by decide
-example : check 3 path 2 inward path [0] = false := by decide
-example : check 3 path 2 inward [(0, 1), (0, 1)] [1] = false := by decide
-example : check 3 path 0 inward [] [] = false := by decide
-
-example : verify (bitEncode (3, path, 2), bitEncode (inward, path, [1])) = true := by
-  rw [verify_eq (bitDecode_bitEncode (3, path, 2)) (bitDecode_bitEncode (inward, path, [1]))]
-  decide
-
-example : verify (bitEncode (3, path, 2), bitEncode (path, path, [1])) = false := by
-  rw [verify_eq (bitDecode_bitEncode (3, path, 2)) (bitDecode_bitEncode (path, path, [1]))]
-  decide
-
-example : verify (bitEncode (3, path, 2), []) = false := by
-  simp [verify, show bitDecode (α := Cert) [] = none from rfl]
+example : check 3 path 2 inward [1] = true := by decide
+example : check 3 path 2 path [1] = false := by decide
+example : check 3 path 2 ((0, 2) :: path) [1] = false := by decide
+example : check 3 path 2 inward [0] = false := by decide
+example : check 3 path 3 inward [1] = false := by decide
+example : check 3 path 0 inward [] = false := by decide
 
 -- Isolated vertices do not require additional certificate entries.
 example (m : ℕ) : simpleMaxCutComparabilityDec
     (bitEncode ((m + 3, path, 2) : SimpleMaxCutComparabilityInstance)) = true := by
   simp only [simpleMaxCutComparabilityDec, bitDecode_bitEncode, decide_eq_true_eq]
-  apply check_sound (R := inward) (T := path) (S := [1])
-  simp [check, path, inward, MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph.arcOk]
+  apply check_sound (R := inward) (S := [1])
+  simp [check, path, inward]
 
 example : simpleMaxCutComparabilityDec [] = false := by rfl
 

@@ -12,6 +12,7 @@ public import Mathlib.Topology.Algebra.ConstMulAction
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Topology.MetricSpace.IsometricSMul
 public import MathlibExt.Topology.MetricSpace.GeodesicSpace
+import Mathlib.Topology.Compactness.CompactlyCoherentSpace
 
 /-!
 # The metric on the orbit space of an isometric action
@@ -78,31 +79,19 @@ theorem comp_of_lipschitzWith {γ : ℝ → X} {x y : X} (hγ : IsGeodesicSegmen
     simpa using hf.dist_le_mul a b
   refine ⟨by simp [h0], by simp [hxy, h1], ?_⟩
   rw [hxy]
-  have hord : ∀ s ∈ Icc 0 (dist x y), ∀ t ∈ Icc 0 (dist x y), s ≤ t →
-      dist ((f ∘ γ) s) ((f ∘ γ) t) = |s - t| := by
-    intro s hs t ht hst
-    have hD : (0 : ℝ) ∈ Icc 0 (dist x y) := ⟨le_rfl, dist_nonneg⟩
-    have hE : dist x y ∈ Icc 0 (dist x y) := ⟨dist_nonneg, le_rfl⟩
-    have hupper := hle (γ s) (γ t)
-    have hfirst := hle (γ 0) (γ s)
-    have hlast := hle (γ t) (γ (dist x y))
-    have htri := dist_triangle4 (f (γ 0)) (f (γ s)) (f (γ t)) (f (γ (dist x y)))
-    rw [h0, h1, hxy] at htri
-    rw [h s hs t ht] at hupper
-    rw [h 0 hD s hs] at hfirst
-    rw [h t ht _ hE] at hlast
-    rw [h0] at hfirst
-    rw [h1] at hlast
-    rw [abs_of_nonpos (by linarith [hs.1] : 0 - s ≤ 0)] at hfirst
-    rw [abs_of_nonpos (by linarith [ht.2] : t - dist x y ≤ 0)] at hlast
-    rw [abs_of_nonpos (by linarith : s - t ≤ 0)] at hupper ⊢
-    simp only [Function.comp_apply]
-    linarith
   intro s hs t ht
-  rcases le_total s t with hst | hts
-  · exact hord s hs t ht hst
+  wlog hst : s ≤ t generalizing s t
   · rw [dist_comm, abs_sub_comm]
-    exact hord t ht s hs hts
+    exact this t ht s hs (le_of_not_ge hst)
+  have hfirst := (hle (γ 0) (γ s)).trans_eq (h 0 ⟨le_rfl, dist_nonneg⟩ s hs)
+  have hlast := (hle (γ t) (γ (dist x y))).trans_eq (h t ht _ ⟨dist_nonneg, le_rfl⟩)
+  have htri := dist_triangle4 (f (γ 0)) (f (γ s)) (f (γ t)) (f (γ (dist x y)))
+  have hends : dist (f (γ 0)) (f (γ (dist x y))) = dist x y := by rw [h0, h1, hxy]
+  rw [abs_of_nonpos (by linarith [hs.1])] at hfirst
+  rw [abs_of_nonpos (by linarith [ht.2])] at hlast
+  refine ((hle _ _).trans_eq (h s hs t ht)).antisymm ?_
+  rw [abs_of_nonpos (by linarith)]
+  linarith
 
 end Metric.IsGeodesicSegment
 
@@ -131,25 +120,15 @@ theorem infDist_orbit_le_dist_smul (x y : X) (g : Γ) : infDist x (orbit Γ y) �
 distance less than `r` from `x`. -/
 @[to_additive]
 theorem infDist_orbit_lt_iff {x y : X} {r : ℝ} :
-    infDist x (orbit Γ y) < r ↔ ∃ g : Γ, dist x (g • y) < r := by
-  rw [infDist_lt_iff (nonempty_orbit y)]
-  constructor
-  · rintro ⟨_, ⟨g, rfl⟩, h⟩
-    exact ⟨g, h⟩
-  · rintro ⟨g, h⟩
-    exact ⟨g • y, ⟨g, rfl⟩, h⟩
+    infDist x (orbit Γ y) < r ↔ ∃ g : Γ, dist x (g • y) < r :=
+  (infDist_lt_iff (nonempty_orbit y)).trans exists_range_iff
 
 /-- `r` is at most the distance from `x` to the orbit of `y` if and only if `r ≤ dist x (g • y)`
 for all `g`. -/
 @[to_additive]
 theorem le_infDist_orbit_iff {x y : X} {r : ℝ} :
-    r ≤ infDist x (orbit Γ y) ↔ ∀ g : Γ, r ≤ dist x (g • y) := by
-  rw [le_infDist (nonempty_orbit y)]
-  constructor
-  · intro h g
-    exact h ⟨g, rfl⟩
-  · rintro h _ ⟨g, rfl⟩
-    exact h g
+    r ≤ infDist x (orbit Γ y) ↔ ∀ g : Γ, r ≤ dist x (g • y) :=
+  (le_infDist (nonempty_orbit y)).trans forall_mem_range
 
 variable [IsIsometricSMul Γ X]
 
@@ -253,15 +232,8 @@ theorem dist_mk (x y : X) :
 `⨅ g, dist x (g • y)`. -/
 @[to_additive]
 theorem dist_mk_eq_iInf (x y : X) :
-    dist ⟦x⟧ₒ ⟦y⟧ₒ = ⨅ g : Γ, dist x (g • y) := by
-  rw [dist_mk]
-  refine le_antisymm ?_ ?_
-  · exact le_ciInf fun g ↦ infDist_orbit_le_dist_smul x y g
-  · rw [infDist_eq_iInf]
-    have : Nonempty (orbit Γ y) := (nonempty_orbit y).to_subtype
-    refine le_ciInf fun ⟨z, hz⟩ ↦ ?_
-    obtain ⟨g, rfl⟩ := hz
-    exact ciInf_le ⟨0, by rintro _ ⟨h, rfl⟩; exact dist_nonneg⟩ g
+    dist ⟦x⟧ₒ ⟦y⟧ₒ = ⨅ g : Γ, dist x (g • y) :=
+  infDist_eq_iInf.trans (iInf_range' (dist x) fun g : Γ ↦ g • y)
 
 /-- For the orbit pseudometric of an isometric group action, the distance between the orbits of `x`
 and `y` is at most `dist x (g • y)`. -/
@@ -338,28 +310,13 @@ attribute [local instance] orbitPseudoMetricSpace AddAction.orbitPseudoMetricSpa
 @[to_additive]
 theorem isClosed_orbit_of_properlyDiscontinuousSMul [TopologicalSpace X] [T1Space X]
     [SequentialSpace X] [ProperlyDiscontinuousSMul Γ X] (c : X) : IsClosed (orbit Γ c) := by
-  rw [← isSeqClosed_iff_isClosed]
-  intro u l hu hl
-  choose g hg using hu
-  replace hg : ∀ n, g n • c = u n := hg
-  have hfin : {γ : Γ | ((γ • ·) '' {c} ∩ insert l (range u)).Nonempty}.Finite :=
-    ProperlyDiscontinuousSMul.finite_disjoint_inter_image isCompact_singleton
-      hl.isCompact_insert_range
-  have hrange : (range g).Finite := hfin.subset <| by
-    rintro _ ⟨n, rfl⟩
-    exact ⟨g n • c, ⟨c, rfl, rfl⟩, by rw [hg n]; exact mem_insert_of_mem _ (mem_range_self n)⟩
-  have : Finite (range g) := hrange.to_subtype
-  obtain ⟨γ', hγ⟩ := Finite.exists_infinite_fiber fun n : ℕ ↦ (⟨g n, n, rfl⟩ : range g)
-  set γ := γ'.1
-  have hinf : {n : ℕ | u n = γ • c}.Infinite := by
-    refine (Set.infinite_coe_iff.1 hγ).mono fun n hn ↦ ?_
-    rw [mem_preimage, mem_singleton_iff] at hn
-    rw [mem_ofPred_eq, ← hg n]
-    exact congrArg (· • c) (congrArg Subtype.val hn)
-  have hfreq : ∃ᶠ n in atTop, u n ∈ ({γ • c} : Set X) :=
-    Nat.frequently_atTop_iff_infinite.2 hinf
-  rw [isClosed_singleton.mem_of_frequently_of_tendsto hfreq hl]
-  exact ⟨γ, rfl⟩
+  refine (CompactlyCoherentSpace.isClosed_iff _).2 fun K hK ↦ ?_
+  have hfin := (finite_disjoint_inter_image (Γ := Γ) (isCompact_singleton (x := c)) hK).image
+    (· • c)
+  rw [← Subtype.preimage_coe_inter_self]
+  refine (hfin.subset ?_).isClosed.preimage continuous_subtype_val
+  rintro _ ⟨⟨g, rfl⟩, hg⟩
+  exact ⟨g, ⟨_, ⟨c, rfl, rfl⟩, hg⟩, rfl⟩
 
 section Proper
 
@@ -444,18 +401,8 @@ omit [IsIsometricSMul Γ X] in
 private theorem exists_pos_le_dist_smul_of_discreteTopology (x : X)
     (h : DiscreteTopology (orbit Γ x)) :
     ∃ r > 0, ∀ g : Γ, g • x ≠ x → r ≤ dist x (g • x) := by
-  have hopen : IsOpen ({⟨x, mem_orbit_self x⟩} : Set (orbit Γ x)) := isOpen_discrete _
-  obtain ⟨U, hU, hpre⟩ := isOpen_induced_iff.1 hopen
-  have hx : x ∈ U := by
-    have : (⟨x, mem_orbit_self x⟩ : orbit Γ x) ∈ (Subtype.val ⁻¹' U) := by
-      rw [hpre]; exact mem_singleton _
-    exact this
-  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.1 hU x hx
-  refine ⟨r, hr, fun g hg ↦ not_lt.1 fun hlt ↦ hg ?_⟩
-  have hmem : (⟨g • x, g, rfl⟩ : orbit Γ x) ∈ (Subtype.val ⁻¹' U) :=
-    hball (by rwa [mem_ball, dist_comm])
-  rw [hpre] at hmem
-  exact congrArg Subtype.val (mem_singleton_iff.1 hmem)
+  obtain ⟨r, hr, hball⟩ := exists_ball_inter_eq_singleton_of_mem_discrete ⟨h⟩ (mem_orbit_self x)
+  exact ⟨r, hr, fun g hg ↦ not_lt.1 fun hlt ↦ hg (hball.subset ⟨mem_ball'.2 hlt, g, rfl⟩)⟩
 
 /-- **Completeness lifts from the orbit space.** If the orbits of an isometric action are discrete
 and the orbit space is complete, then `X` is complete. -/

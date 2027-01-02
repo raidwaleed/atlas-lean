@@ -26,7 +26,7 @@ So the pair $(a, b)$, encoded in the clock values, is replaced by $(\rho a, \sig
 
 ## Expansion
 
-A good expansion computes the clock values at the end of each of the three delays; the encoding was chosen so that at each reset the two remaining clock values still determine $a$ and $b$. It also compares this module with the increment and decrement modules in Section 3 of the paper of Bhave, Krishna and Trivedi, which use four clocks.
+The proof computes the clock values at the end of each of the three delays; the encoding was chosen so that at each reset the two remaining clock values still determine $a$ and $b$. This is a short computation and needs no page. It remains to compare this module with the increment and decrement modules in Section 3 of the paper of Bhave, Krishna and Trivedi, which use four clocks.
 
 ## Sources
 

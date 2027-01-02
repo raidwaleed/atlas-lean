@@ -27,21 +27,20 @@ namespace EuclideanImplicitFunction
 local notation "Coord[" n "]" => (Fin (n + 1) → ℝ)
 
 /-- **Implicit function theorem on open product neighbourhoods.** Let $n,m,k\ge1$ be integers,
-let $U\subseteq\mathbb R^n\times\mathbb R^m$ be open, and suppose $F:U\to\mathbb R^m$ is
-$C^k$. Write $D_xF,D_yF$ for its partial derivatives in the two factors. Suppose $(a,b)\in U$,
-$F(a,b)=0$, and $D_yF(a,b)$ is invertible. There are open neighbourhoods $A$ of $a$ and $B$ of
-$b$, with $A\times B\subseteq U$, and a $C^k$ function $g:A\to B$ with $g(a)=b$. For each
-$(x,y)\in A\times B$, $F(x,y)=0$ if and only if $y=g(x)$, so the function on $A$ is unique.
-At every $x\in A$, $D_yF(x,g(x))$ is invertible and
-$Dg(x)=-D_yF(x,g(x))^{-1}D_xF(x,g(x))$. Values of $F$ off $U$ and of $g$ off $A$ are not
-prescribed.
+let $(a,b)\in\mathbb R^n\times\mathbb R^m$, let $U\subseteq\mathbb R^n\times\mathbb R^m$ be a
+neighbourhood of $(a,b)$, and suppose $F:\mathbb R^n\times\mathbb R^m\to\mathbb R^m$ is $C^k$
+at $(a,b)$, that is, on some neighbourhood of $(a,b)$. Write $D_xF,D_yF$ for its partial
+derivatives in the two factors. Suppose $F(a,b)=0$ and $D_yF(a,b)$ is invertible. There are open
+neighbourhoods $A$ of $a$ and $B$ of $b$, with $A\times B\subseteq U$, and a $C^k$ function
+$g:A\to B$ with $g(a)=b$. For each $(x,y)\in A\times B$, $F(x,y)=0$ if and only if $y=g(x)$,
+so the function on $A$ is unique. At every $x\in A$, $D_yF(x,g(x))$ is invertible and
+$Dg(x)=-D_yF(x,g(x))^{-1}D_xF(x,g(x))$. Values of $g$ off $A$ are not prescribed.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.5,
-Theorem 8.5.6, p. 55. Lebl states the $C^1$ theorem with the derivative formula at the base
-point; the finite $C^k$ statement and the formula throughout the graph are derived here. -/
+Theorem 8.5.6, p. 55. -/
 theorem exists_unique_implicit_graph {n m k : ℕ} {U : Set (Coord[n] × Coord[m])}
-    {F : Coord[n] × Coord[m] → Coord[m]} {a : Coord[n]} {b : Coord[m]} (hU : IsOpen U)
-    (hF : ContDiffOn ℝ (k + 1 : ℕ) F U) (hp : (a, b) ∈ U) (hzero : F (a, b) = 0)
+    {F : Coord[n] × Coord[m] → Coord[m]} {a : Coord[n]} {b : Coord[m]} (hU : U ∈ 𝓝 (a, b))
+    (hF : ContDiffAt ℝ (k + 1 : ℕ) F (a, b)) (hzero : F (a, b) = 0)
     (hi : (fderiv ℝ F (a, b) ∘L inr ℝ (Coord[n]) (Coord[m])).IsInvertible) :
     ∃ (A : Set (Coord[n])) (B : Set (Coord[m])) (g : Coord[n] → Coord[m]),
       IsOpen A ∧ a ∈ A ∧ IsOpen B ∧ b ∈ B ∧ A ×ˢ B ⊆ U ∧ MapsTo g A B ∧
@@ -52,15 +51,17 @@ theorem exists_unique_implicit_graph {n m k : ℕ} {U : Set (Coord[n] × Coord[m
           (fderiv ℝ F (x, g x) ∘L inl ℝ (Coord[n]) (Coord[m]))) x := by
   let D (p : Coord[n] × Coord[m]) := fderiv ℝ F p ∘L inr ℝ (Coord[n]) (Coord[m])
   have hn : ((k + 1 : ℕ) : ℕ∞ω) ≠ 0 := by simp
-  have h₀ := (hF _ hp).contDiffAt (hU.mem_nhds hp)
+  have h₀ := hF
   let g := h₀.implicitFunction hn hi
   have hgb : g a = b := h₀.implicitFunction_apply_self hn hi
   have hgc : ContDiffAt ℝ (k + 1 : ℕ) g a := h₀.contDiffAt_implicitFunction hn hi
   have hopenD : ContinuousAt D (a, b) := (h₀.continuousAt_fderiv hn).clm_comp continuousAt_const
-  have hev : ∀ᶠ p in 𝓝 (a, b), p ∈ U ∧ (D p).IsInvertible ∧ (F p = 0 ↔ g p.1 = p.2) := by
-    filter_upwards [hU.mem_nhds hp, hopenD.tendsto.eventually hi.eventually_nhds,
-      h₀.eventually_apply_eq_iff_implicitFunction hn hi] with p hpU hpI hpG
-    exact ⟨hpU, hpI, hzero ▸ hpG⟩
+  have hev : ∀ᶠ p in 𝓝 (a, b), p ∈ U ∧ (D p).IsInvertible ∧ (F p = 0 ↔ g p.1 = p.2) ∧
+      ContDiffAt ℝ (k + 1 : ℕ) F p := by
+    filter_upwards [hU, hopenD.tendsto.eventually hi.eventually_nhds,
+      h₀.eventually_apply_eq_iff_implicitFunction hn hi, hF.eventually (by simp)]
+      with p hpU hpI hpG hpC
+    exact ⟨hpU, hpI, hzero ▸ hpG, hpC⟩
   obtain ⟨A₀, B, hoA₀, ha₀, hoB, hb, hrect⟩ := mem_nhds_prod_iff'.mp hev
   have hmap : ∀ᶠ x in 𝓝 a, g x ∈ B :=
     hgc.continuousAt.tendsto (hoB.mem_nhds (by rwa [hgb]))
@@ -72,11 +73,11 @@ theorem exists_unique_implicit_graph {n m k : ℕ} {U : Set (Coord[n] × Coord[m
     ⟨(hprop x hx).1.1, hy⟩)
   refine ⟨A, B, g, hoA, ha, hoB, hb, fun z hz => (hsub hz.1 hz.2).1,
     fun x hx => (hprop x hx).1.2, hgb, fun x hx => (hprop x hx).2.contDiffWithinAt,
-    fun x hx y hy => (hsub hx hy).2.2.trans eq_comm, ?_⟩
+    fun x hx y hy => (hsub hx hy).2.2.1.trans eq_comm, ?_⟩
   intro x hx
   have hz := hsub hx (hprop x hx).1.2
   refine ⟨hz.2.1, ?_⟩
-  have h₁ := (hF _ hz.1).contDiffAt (hU.mem_nhds hz.1)
+  have h₁ := hz.2.2.2
   let g₁ := h₁.implicitFunction hn hz.2.1
   have hg₁ : g₁ x = g x := h₁.implicitFunction_apply_self hn hz.2.1
   have hcont : ContinuousAt g₁ x := (h₁.contDiffAt_implicitFunction hn hz.2.1).continuousAt
@@ -85,6 +86,6 @@ theorem exists_unique_implicit_graph {n m k : ℕ} {U : Set (Coord[n] × Coord[m
   apply (h₁.hasStrictFDerivAt_implicitFunction hn hz.2.1).hasFDerivAt.congr_of_eventuallyEq
   filter_upwards [hoA.mem_nhds hx, hB', h₁.eventually_apply_implicitFunction hn hz.2.1]
     with t ht hBt heq
-  exact (hsub ht hBt).2.2.mp (heq.trans (hz.2.2.mpr rfl))
+  exact (hsub ht hBt).2.2.1.mp (heq.trans (hz.2.2.1.mpr rfl))
 
 end EuclideanImplicitFunction

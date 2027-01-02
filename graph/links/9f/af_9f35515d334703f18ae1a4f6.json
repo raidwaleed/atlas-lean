@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/linear-programming-and-flows/simplex-method-with-bland-s-rule/phase-i-objective-on-feasible-solutions.md"}], "id": "af_9f35515d334703f18ae1a4f6", "object": [{"location": {"declaration": "MathlibExt.Analysis.Convex.LPPhaseOne.phaseOneObjective_dotProduct_eq_of_feasible"}}]}

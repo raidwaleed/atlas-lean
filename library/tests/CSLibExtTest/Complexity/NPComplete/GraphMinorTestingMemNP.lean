@@ -51,13 +51,15 @@ example : ¬ Table 2 [(0, 1)] 1 [] [(0, 0, 0, 0), (1, 1, 0, 0)] := by
   unfold Table Linked
   decide
 
+-- Two vertices cannot share a slot.
+example : ¬ Table 2 [] 1 [] [(0, 0, 0, 0), (1, 0, 0, 0)] := by
+  unfold Table Linked
+  decide
+
 -- With no edges the table can be empty, regardless of the binary vertex counts.
 example (k n : ℕ) (h : k ≤ n) : GraphMinorTestingFeasible (n, [], k, []) :=
   table_sound (C := []) (by simp [Table, h])
 
 example (n : ℕ) : ¬ Table n [] (n + 1) [] [] := by simp [Table]
-
--- Decoding is mandatory, independent of the check on successful decodes.
-example (g : List Bool → Bool) (w : List Bool) : verify g ([true], w) = false := rfl
 
 end CSLibExtTest.Complexity.NPComplete.GraphMinorTestingMemNP

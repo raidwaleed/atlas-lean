@@ -17,7 +17,7 @@ $$
 
 - [Series coefficients of the origin-regular Coulomb solution](series-for-the-origin-regular-coulomb-solution.md)
 - [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
-- [Binomial coefficients by recursion](../../../Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/graph-products-of-root-distances/binomial-coefficient-recursion.md)
+- [Binomial coefficients by recursion](../../../Combinatorics/binomial-coefficients/binomial-coefficients-and-pascal-s-identity/binomial-coefficient-recursion.md)
 
 ## Proof depends on
 

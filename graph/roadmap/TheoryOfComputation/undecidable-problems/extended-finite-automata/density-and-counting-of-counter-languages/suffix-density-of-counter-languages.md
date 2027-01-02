@@ -6,6 +6,10 @@ It is undecidable whether every word over the alphabet is a suffix of a word acc
 
 In contrast, suffix-density is decidable for $\mathrm{DCM}(1, 1)$, because the suffixes of such a language form a $\mathrm{DCM}$ language and inclusion is decidable for $\mathrm{DCM}$; prefix-density is decidable for all of $\mathrm{DCM}$ and for deterministic pushdown languages.
 
+## Proof sketch
+
+Fix a deterministic Turing machine $Z$ halting exactly on a unary recursively enumerable but not recursive set, with a fresh initial state never re-entered and an even number of configurations on halting runs, and an input $a^d$. Let $T$ be the regular set of words $ID_1 \# ID_2^R \# \cdots \# ID_k^R$ with the initial state occurring only once, that start with the initial configuration on $a^d$ and end with the halting configuration, and let $L_{na} \subseteq T$ consist of those in which some $ID_{i+1}$ is not a valid successor of $ID_i$. Then $T \subseteq L_{na}$ if and only if $Z$ does not halt on $a^d$. Writing $L_{na}(p)$ for the words of $T$ with an error detectable around position $p$, the language $L' = \{\%^p u x : u \in \Sigma \Sigma_{\%}^*,\ p = |u| + p',\ x \in L_{na}(p')\} \cup \overline{\Sigma_{\%}^* T}$ (where $\Sigma_{\%} = \Sigma \cup \{\%\}$ for a new symbol $\%$) is accepted by a $\mathrm{DCM}(1, 3)$ machine, which counts the $\%$ symbols and uses the counter to locate the error, and $\mathrm{suff}(L') = \Sigma_{\%}^*$ if and only if $T \subseteq L_{na}$. Since $\mathrm{DCM}(1, 3) \subseteq \mathrm{DCM}(2, 1)$, the second case follows, and for $\mathrm{NCM}(1, 1)$ the prefix $u$ is guessed nondeterministically without using the counter.
+
 ## Depends on
 
 - [Reversal-bounded counter machines](reversal-bounded-counter-machines.md)

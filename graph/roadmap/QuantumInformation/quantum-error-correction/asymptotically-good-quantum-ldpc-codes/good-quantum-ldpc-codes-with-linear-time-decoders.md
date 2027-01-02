@@ -14,7 +14,8 @@ The local codes are taken so that $C_A, C_B, C_A^\perp, C_B^\perp$ have linear d
 
 ## Depends on
 
-- [Left-right Cayley complexes](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/left-right-cayley-complex.md)
+- [Left-right Cayley complex](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/left-right-cayley-complex-2.md)
+- [Square of the base complex (before lifting)](../../../InformationTheory/error-correcting-codes/local-testing-and-decoding/left-right-cayley-complex-codes/square.md)
 
 ## Proof depends on
 

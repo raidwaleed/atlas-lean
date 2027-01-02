@@ -2,17 +2,7 @@
 
 Here a polygon $P$ is the closed region of the plane bounded by a [simple polygon](../simple-polygons.md) with vertices $v_0, \dots, v_{n-1}$, as a [polygon region](../is-polygon-region.md): $P$ is a compact set with nonempty interior whose frontier is the union of the edges of that simple polygon. The corners of $P$ are the vertices $v_0, \dots, v_{n-1}$. Two points $p, q \in P$ see each other if they are [visible to each other through](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/visibility-from-a-point/visibility-through-an-obstacle-set.md) the complement $\mathbb{R}^2 \setminus P$, that is, if no point outside $P$ lies strictly between them; equivalently, the closed segment $pq$ is contained in $P$. A set $G \subseteq P$ is a guard set of $P$, and its points are called guards, if each point of $P$ sees some point of $G$. A guard set of $P$ is optimal if no guard set of $P$ has fewer points.
 
-The art gallery problem takes as input a polygon $P$ whose corners all have rational coordinates, together with an integer $g$, and asks whether some guard set of $P$ has exactly $g$ points. An instance is written as the list of the corners of $P$ in order along its boundary, each coordinate a fraction of two integers written in binary, followed by $g$ in binary, and its size is its number of bits.
-
-## Depends on
-
-- [Simple polygons](../simple-polygons.md)
-- [Is Polygon Region](../is-polygon-region.md)
-- [Visibility through an obstacle set](../../../../Analysis/convex-analysis-and-variations/convex-sets-hulls-and-combinations/visibility-from-a-point/visibility-through-an-obstacle-set.md)
-
-## Proof depends on
-
-None.
+The art gallery problem takes as input a polygon $P$ whose corners all have rational coordinates, together with an integer $g$, and asks whether some guard set of $P$ has exactly $g$ points. An instance is written as the list of the corners of $P$ in order along its boundary, each coordinate a fraction in lowest terms with a positive denominator, both integers written in binary, followed by $g$ in binary, and its size is its number of bits. A string that encodes no such instance is a no-instance.
 
 ## Sources
 

@@ -8,7 +8,7 @@ in units of mutations per site per passage. Assume infinite sites (no site mutat
 
 $$\mathbb{E}\Big[\sum_i f_i\Big] = \mu L_r P, \qquad \text{so} \qquad \mathbb{E}[M_a(r)] = \mu.$$
 
-Selection biases $M_a$: positively selected mutations raise it above $\mu$ and purifying selection lowers it, which is why $M_a$ is compared between synonymous and non-synonymous sites. Detection thresholds on frequency or read support remove low-frequency mutations and bias $M_a$ downwards.
+Selection can bias $M_a$: positively selected mutations can raise it above $\mu$ and purifying selection can lower it (neither shift is forced, since selection need not have time to act before the final census), which is why $M_a$ is compared between synonymous and non-synonymous sites. Detection thresholds on frequency or read support remove low-frequency mutations and bias $M_a$ downwards.
 
 ## Remarks
 

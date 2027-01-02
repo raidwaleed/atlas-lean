@@ -10,6 +10,10 @@ $$ r_J(I)\leq k-1. $$
 
 This bounds the reduction number rather than asserting that $I$ and $J$ must be equal. The reduction assertion also applies when $g=0$, without defining $k$ in that case.
 
+## Proof sketch
+
+Multiply the content formula by the $(k-1)$st power of the second content and regroup the ideal factors. Handle the zero ideal directly when the second series vanishes, without assigning a positive generator count to it.
+
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)

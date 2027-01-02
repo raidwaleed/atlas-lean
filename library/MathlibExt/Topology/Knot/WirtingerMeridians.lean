@@ -57,14 +57,14 @@ private lemma label_opp (d : D.Dart) : label D (.inl d) = label D (.inl (D.oppos
   congrArg Sum.inl (Quotient.sound (D.sameComponent_opposite d))
 
 private def toBasis : PresentedGroup (relators D ε) →*
-    Multiplicative (FreeAbelianGroup (Quotient D.componentSetoid ⊕ Fin D.isolated)) := by
-  let f (z : D.Dart ⊕ Fin D.isolated) := Multiplicative.ofAdd (FreeAbelianGroup.of (label D z))
+    Multiplicative (FreeAddCommGroup (Quotient D.componentSetoid ⊕ Fin D.isolated)) := by
+  let f (z : D.Dart ⊕ Fin D.isolated) := Multiplicative.ofAdd (FreeAddCommGroup.of (label D z))
   refine lift D ε f (fun d => ?_) (fun v => ?_) (fun v => ?_)
-  · exact congrArg (fun q => Multiplicative.ofAdd (FreeAbelianGroup.of (Sum.inl q)))
+  · exact congrArg (fun q => Multiplicative.ofAdd (FreeAddCommGroup.of (Sum.inl q)))
       (Quotient.sound (D.sameComponent_pair d))
-  · exact congrArg (Multiplicative.ofAdd ∘ FreeAbelianGroup.of) (label_opp D (v, 0))
+  · exact congrArg (Multiplicative.ofAdd ∘ FreeAddCommGroup.of) (label_opp D (v, 0))
   · dsimp only; rw [mul_comm _ (f (.inl (v, 1))), mul_assoc, mul_inv_cancel, mul_one]
-    exact congrArg (Multiplicative.ofAdd ∘ FreeAbelianGroup.of) (label_opp D (v, 1))
+    exact congrArg (Multiplicative.ofAdd ∘ FreeAddCommGroup.of) (label_opp D (v, 1))
 
 private def value (i : D.Dart ⊕ Fin D.isolated) :
     Group.Abelianization (PresentedGroup (relators D ε)) :=
@@ -107,10 +107,10 @@ private def fromLabel : Quotient D.componentSetoid ⊕ Fin D.isolated →
     (fun i => Additive.ofMul (value D ε (.inr i)))
 
 private def forward := (Group.Abelianization.lift (toBasis D ε)).toAdditive
-private def backward := FreeAbelianGroup.lift (fromLabel D ε)
+private def backward := FreeAddCommGroup.lift (fromLabel D ε)
 
 private lemma on_gen (i : D.Dart ⊕ Fin D.isolated) :
-    forward D ε (Additive.ofMul (value D ε i)) = FreeAbelianGroup.of (label D i) := by
+    forward D ε (Additive.ofMul (value D ε i)) = FreeAddCommGroup.of (label D i) := by
   change Multiplicative.toAdd (toBasis D ε (PresentedGroup.of i)) = _
   unfold toBasis lift; rw [PresentedGroup.toGroup.of]; rfl
 
@@ -128,26 +128,26 @@ A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pd
 online edition, §1.2, Exercise 22(b), p. 55. The marked component formula for signed dart
 diagrams, including crossingless components, is derived here from the relations in part (a). -/
 def coordinates : Additive (Group.Abelianization (PresentedGroup (relators D ε))) ≃+
-    FreeAbelianGroup (Quotient D.componentSetoid ⊕ Fin D.isolated) := by
+    FreeAddCommGroup (Quotient D.componentSetoid ⊕ Fin D.isolated) := by
   let f := forward D ε
   let g := backward D ε
   refine f.toAddEquiv g ?_ ?_
   · apply AddMonoidHom.toMultiplicative.injective
     apply Group.Abelianization.hom_ext; apply PresentedGroup.ext; intro i
     change g (f (Additive.ofMul (value D ε i))) = Additive.ofMul (value D ε i)
-    rw [on_gen, show g = FreeAbelianGroup.lift (fromLabel D ε) from rfl,
-      FreeAbelianGroup.lift_apply_of]
+    rw [on_gen, show g = FreeAddCommGroup.lift (fromLabel D ε) from rfl,
+      FreeAddCommGroup.lift_apply_of]
     cases i <;> rfl
-  · apply FreeAbelianGroup.lift_ext; intro q
-    change f (FreeAbelianGroup.lift (fromLabel D ε) (FreeAbelianGroup.of q)) = FreeAbelianGroup.of q
-    rw [FreeAbelianGroup.lift_apply_of]
+  · apply FreeAddCommGroup.lift_ext; intro q
+    change f (FreeAddCommGroup.lift (fromLabel D ε) (FreeAddCommGroup.of q)) = FreeAddCommGroup.of q
+    rw [FreeAddCommGroup.lift_apply_of]
     rcases q with q | i
     · induction q using Quotient.inductionOn with | _ d => exact on_gen D ε (.inl d)
     · exact on_gen D ε (.inr i)
 
 @[simp] lemma coordinates_meridian (i : D.Dart ⊕ Fin D.isolated) :
     coordinates D ε (Additive.ofMul (Group.Abelianization.of (PresentedGroup.of i))) =
-      FreeAbelianGroup.of (label D i) := on_gen D ε i
+      FreeAddCommGroup.of (label D i) := on_gen D ε i
 
 lemma same_meridian_iff (i j : D.Dart ⊕ Fin D.isolated) :
     Group.Abelianization.of (PresentedGroup.of (rels := relators D ε) i) =
@@ -155,7 +155,7 @@ lemma same_meridian_iff (i j : D.Dart ⊕ Fin D.isolated) :
   change Additive.ofMul (value D ε i) = Additive.ofMul (value D ε j) ↔ _
   unfold value
   rw [← (coordinates D ε).injective.eq_iff, coordinates_meridian, coordinates_meridian,
-    FreeAbelianGroup.of_injective.eq_iff]
+    FreeAddCommGroup.of_injective.eq_iff]
 
 open scoped Classical in
 /-- **A meridian word records one signed exponent sum per strand component.**
@@ -169,18 +169,18 @@ Source: Derived here from the presentation in A. Hatcher,
 §1.2, Exercise 22(a–b), p. 55. The exercise asks for the one-component abelianization. -/
 theorem word_coordinate (w : List ((D.Dart ⊕ Fin D.isolated) × Bool))
     (c : Quotient D.componentSetoid ⊕ Fin D.isolated) :
-    FreeAbelianGroup.coeff c (coordinates D ε (Additive.ofMul (Group.Abelianization.of
+    FreeAddCommGroup.coeff c (coordinates D ε (Additive.ofMul (Group.Abelianization.of
       (PresentedGroup.mk (relators D ε) (FreeGroup.mk w))))) =
       (w.map (fun t => if label D t.1 = c then (if t.2 then (1 : ℤ) else -1) else 0)).sum := by
-  let F := (FreeAbelianGroup.coeff c).comp (coordinates D ε).toAddMonoidHom
+  let F := (FreeAddCommGroup.coeff c).comp (coordinates D ε).toAddMonoidHom
   let T := (F.toMultiplicative.comp Group.Abelianization.of).comp (PresentedGroup.mk (relators D ε))
   let f (i : D.Dart ⊕ Fin D.isolated) : Multiplicative ℤ :=
     Multiplicative.ofAdd (if label D i = c then 1 else 0)
   have e : T = FreeGroup.lift f := by
     apply FreeGroup.ext_hom; intro i
-    change Multiplicative.ofAdd (FreeAbelianGroup.coeff c (coordinates D ε
+    change Multiplicative.ofAdd (FreeAddCommGroup.coeff c (coordinates D ε
       (Additive.ofMul (Group.Abelianization.of (PresentedGroup.of i))))) = _
-    simp [f, FreeAbelianGroup.coeff, Finsupp.single_apply, eq_comm]
+    simp [f, FreeAddCommGroup.coeff, Finsupp.single_apply, eq_comm]
   change Multiplicative.toAdd (T (FreeGroup.mk w)) = _
   rw [e, FreeGroup.lift_mk]
   induction w with
@@ -200,13 +200,13 @@ private abbrev oneLabel (h : D.componentCount = 1) :
 def integerCoordinate (h : D.componentCount = 1) :
     Additive (Group.Abelianization (PresentedGroup (relators D ε))) ≃+ ℤ := by
   letI := oneLabel D h
-  exact (coordinates D ε).trans (FreeAbelianGroup.uniqueEquiv _)
+  exact (coordinates D ε).trans (FreeAddCommGroup.uniqueEquiv _)
 
 @[simp] lemma integerCoordinate_meridian (h : D.componentCount = 1) (i : D.Dart ⊕ Fin D.isolated) :
     integerCoordinate D ε h
       (Additive.ofMul (Group.Abelianization.of (PresentedGroup.of i))) = 1 := by
   simp only [integerCoordinate, AddEquiv.trans_apply, coordinates_meridian]
-  exact FreeAbelianGroup.lift_apply_of (fun _ => (1 : ℤ)) (label D i)
+  exact FreeAddCommGroup.lift_apply_of (fun _ => (1 : ℤ)) (label D i)
 
 /-- **A one-component Wirtinger presentation gives an integral knot-group coordinate.**
 Let $K$ be a parametrized knot in real three-space and choose a basepoint in its complement.

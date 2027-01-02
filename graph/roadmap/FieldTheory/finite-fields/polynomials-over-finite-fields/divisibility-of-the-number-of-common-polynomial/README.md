@@ -9,3 +9,5 @@ Write $q=|K|$. At a common zero, every factor of $\prod_{j\in S}(1-f_j(x)^{q-1})
 ## Statements
 
 - [A degree-sum bound makes the zero count divisible by the characteristic](a-degree-sum-bound-makes-the-zero-count-divisibl.md) — `char_dvd_card_solutions_of_sum_lt`.
+- [Warning's congruence for common zeros on parallel affine subspaces over a finite field](zeros-on-parallel-affine-subspaces.md)
+- [Warning's second theorem on the number of common zeros over a finite field](warnings-second-theorem.md)

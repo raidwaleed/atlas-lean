@@ -21,6 +21,9 @@ import unittest.mock
 from argparse import Namespace
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
+
 if __package__:
     from . import fragments
     from . import generate_wiki as wiki
@@ -2126,8 +2129,7 @@ class LinksSignalsAndLedger(unittest.TestCase):
         for case in ("outside", "empty", "parent"):
             with self.subTest(case=case):
                 fixture = Fixture(self)
-                outside = fixture.root.parent / f"{fixture.root.name}-outside"
-                outside.mkdir()
+                outside = Path(tempfile.mkdtemp(prefix="regroup-outside-")).resolve()
                 self.addCleanup(shutil.rmtree, outside, True)
                 (outside / "note.md").write_text("A secret outside the repository.\n")
                 (fixture.root / "graph" / "empty").mkdir()
@@ -3511,16 +3513,17 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     self.assertEqual(fixture.status(), "")
 
     def test_a_taxonomy_core_with_a_carriage_return_is_refused_before_anything_is_written(self) -> None:
-        # graph/taxonomy.json written with CRLF throughout, or with one line ending in CRLF. The graph's data files hold
-        # line feeds alone (fragments.decode): a field nest, which edits the core, refuses it while planning, in every
-        # mode, nothing written, rather than rolling the apply back at its end as a file changed during the run.
+        # graph/taxonomy.json written with CRLF throughout, or with one line ending in CRLF or a bare carriage return.
+        # The graph's data files hold line feeds alone (fragments.decode): a field nest, which edits the core, refuses
+        # it while planning, in every mode, nothing written, rather than rolling the apply back at its end as a file
+        # changed during the run.
         arguments = ("nest", "Algebra/polynomials", "topic-a", "single.md", "--title", "Several variables",
                      "--description", "Polynomials in several variables.", "--skip-checks")
-        for count in (-1, 1):
-            with self.subTest(count=count):
+        for end, count in ((b"\r\n", -1), (b"\r\n", 1), (b"\r", 1)):
+            with self.subTest(end=end, count=count):
                 fixture = Fixture(self)
                 path = fixture.root / "graph" / "taxonomy.json"
-                path.write_bytes(path.read_bytes().replace(b"\n", b"\r\n", count))
+                path.write_bytes(path.read_bytes().replace(b"\n", end, count))
                 fixture.base = fixture.commit("the taxonomy's core with a carriage return")
                 before = self.snapshot(fixture)
                 for extra in (("--plan-only",), ("--dry-run",), (), ("--whole-vault",)):
@@ -3531,6 +3534,27 @@ class LinksSignalsAndLedger(unittest.TestCase):
                     self.assertIn("(nothing written)", result.stderr)
                     self.assertEqual(self.snapshot(fixture), before)
                     self.assertEqual(fixture.status(), "")
+
+    def test_a_page_whose_lines_end_in_bare_carriage_returns(self) -> None:
+        # A page that links to the moved one: only its link changes. The folder's own page, whose list the run edits by
+        # line, is refused, and every file is as it was.
+        for name in ("first-2.md", "README.md"):
+            for extra in ((), ("--whole-vault",)):
+                with self.subTest(name=name, extra=extra):
+                    fixture = Fixture(self)
+                    path = fixture.root / self.TOPIC / name
+                    data = path.read_bytes().replace(b"\n", b"\r")
+                    path.write_bytes(data)
+                    fixture.base = fixture.commit(f"{name} with bare carriage returns")
+                    before = self.snapshot(fixture)
+                    result = fixture.tool(*NEST, *extra)
+                    if name == "README.md":
+                        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                        self.assertIn("Algebra/groups/big-topic/README.md: ", result.stderr)
+                        self.assertEqual(self.snapshot(fixture), before)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                        self.assertEqual(path.read_bytes(), data.replace(b"](first-1.md)", b"](nested/first-1.md)"))
 
     def test_data_in_the_legacy_layout_is_refused(self) -> None:
         # The rows in one links file and the taxonomy in scripts/taxonomy.json, as before the cutover: this writes the

@@ -8,6 +8,10 @@ Whether a monadic second-order sentence over $\{<,R\}$ holds in some finite init
 
 For the signature $\{<\}$ alone the problem is decidable (Proposition 4.1).
 
+## Proof sketch
+
+First, for $R = \mathrm{EqCard}$ the defining formulas for $+$ and $\times$ remain correct on every $\mathcal{M}_q$, so the problem reduces from Trakhtenbrot's undecidability of satisfiability over finite orderings with the restricted graphs of $+$ and $\times$ (Propositions 4.2 and 4.4). For general $R$ the infinite-case definition of $\mathrm{EqCard}$ fails, because the auxiliary sets range only over the finite domain. Instead a "quasi-equicardinality" relation $\varphi$ is $\{<,R\}$-definable (Proposition 4.6): it implies equicardinality and agrees with it on an arbitrarily large initial segment of a large enough $\mathcal{M}_q$. A sentence $G$ over $\{<,\mathrm{EqCard}\}$ is mapped to the sentence saying that there is a nonempty initial segment $X$ on which $\varphi(Y,Y)$ holds for all $Y \subseteq X$, and that $G$ holds relativized to $X$ with $\mathrm{EqCard}$ replaced by $\varphi$; this is satisfiable iff $G$ is.
+
 ## Depends on
 
 - [Cardinality relations on finite sets of naturals](cardinality-relations-on-finite-sets.md)
@@ -17,11 +21,14 @@ For the signature $\{<\}$ alone the problem is decidable (Proposition 4.1).
 ## Proof depends on
 
 - [Non-definable cardinality relations define quasi-equicardinality on finite orderings](non-definable-cardinality-relations-define-quasi-equicardinality-on-finite-orderings.md)
+- [MSO satisfiability over finite orderings with addition and multiplication is undecidable](finite-orderings-with-addition-and-multiplication.md)
+- [Equicardinality defines addition and multiplication on finite orderings](equicardinality-defines-addition-and-multiplication-on-finite-orderings.md)
 
 ## Expansion
 
-- Prove that satisfiability of monadic second-order sentences over the finite orderings $[0, q)$ with the graphs of addition and multiplication restricted to $[0, q)$ is undecidable (stated without proof in Bès, Proposition 4.2, citing Trakhtenbrot).
-- Prove that fixed monadic second-order formulas over $<$ and equicardinality define the graphs of addition and multiplication restricted to $[0, q)$ in every finite ordering $[0, q)$ (stated without proof in Bès, proof of Proposition 4.4).
+The two steps have pages, linked under Proof depends on: undecidability of satisfiability over the finite orderings $[0,q)$ with addition and multiplication, and the definition of addition and multiplication from $<$ and equicardinality in every finite ordering. Both are derived here, with source-check items on their pages. The remaining step combines them with the quasi-equicardinality formula: relativize to an initial segment $[0,p)$ on which that formula agrees with equicardinality for all subsets of $[0,p)$, and compare with Bès, Propositions 4.4 and 4.6.
+
+Bès states the first two of these steps without proof: the undecidability as Proposition 4.2, citing Trakhtenbrot, and, in the proof of Proposition 4.4, that the formulas of Proposition 3.1 for addition and multiplication remain correct in every finite ordering.
 
 ## Sources
 

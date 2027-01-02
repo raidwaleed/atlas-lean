@@ -18,15 +18,23 @@ where $U'$ is the weak derivative of $U$. Every reachable pair has exactly one c
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Classical Neumann-driven half-line wave from rest](../../partial-differential-equations/riemann-problem-for-hyperbolic-systems/linear-hyperbolic-and-symmetric-systems/boundary-profiles-for-waves-on-a-half-line/classical-neumann-driven-half-line-wave-from-rest.md): the classical solution, its formula and its uniqueness for smooth controls.
+- [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): with smooth cutoffs, smooth functions with compact support in $(0,T)$ are dense in $L^2(0,T)$.
+- [Smooth partitions of unity subordinate to a finite open cover](../../distributions/test-function-partition-of-unity.md): its one-set case gives a smooth cutoff with compact support in $(0,T)$ equal to $1$ on $[1/k,T-1/k]$.
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the cutoff approximation converges in $L^2(0,T)$.
+- [Unique bounded extension of a bounded linear map from a dense subspace](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md): defines the energy solution for $q\in L^2(0,T)$ from the bounded map on smooth controls.
+- [Completeness of Sobolev spaces on open domains](../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md): $H^1(0,\infty)$ is complete, and limits keep their weak derivatives.
+- [$L^p$ is complete for $1 \le p \le \infty$](../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md): $L^2(0,\infty)$ is complete.
+- [Change of variables in the Lebesgue integral on the line](../../real-functions/integration/change-of-variables-on-an-interval.md): the substitution $x=c(t-s)$ in the energy, the bounds and the controls.
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): the signed substitution $y=c(T-s)$ in $\int U'$, with absolute Jacobian $c$.
+- [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): $Q(\tau)=\int_0^\tau q$ has derivative $q$ for continuous $q$.
+- [Absolutely continuous representative of an interval Sobolev function](../../../MeasureTheory/real-functions/absolutely-continuous-functions/sobolev-functions-on-coordinate-lines/absolutely-continuous-representative-of-an-interval-sobolev-function.md): the absolutely continuous representative of $U$ and its increments, for the converse inclusion.
+- [The interval integral of the product rule](../../real-functions/integration/integration-of-the-derivative-of-a-product/the-interval-integral-of-the-product-rule.md): for smooth controls the classical $x$-derivative of $u(\cdot,t)$ is its weak derivative.
 
 ## Expansion
 
-A good expansion links:
-
-- A page stating that, for $q$ smooth with compact support in $(0,T)$, the half-line problem has the unique classical solution $u(x,t)=-c\int_0^{t-x/c}q(s)\,ds$.
-- A page stating that, for a classical solution with zero initial data and $u_x(0,t)=0$, the energy $\tfrac12\int_0^{X-ct}(u_t^2+c^2u_x^2)\,dx$ is nonincreasing in $t$.
-- A page stating that a function in $W^{1,2}$ of an interval has an absolutely continuous representative whose increments are the integrals of its weak derivative.
-- A page stating that a bounded linear map defined on a dense subspace of a normed space, with values in a Banach space, has exactly one continuous extension.
+- Link a page for the equality case of the Cauchy–Schwarz inequality in $L^2(0,T)$: equality holds only for linearly dependent functions.
+- Check the setting against Victor Ivrii, *Partial Differential Equations*, §2.6.1, Example 2.6.2(a), (2.6.13)–(2.6.16), printed p. 69.
 
 ## Sources
 

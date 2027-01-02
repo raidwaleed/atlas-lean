@@ -19,11 +19,15 @@ This corrects Lemma 5.3 of Bednarczyk and Kieroński, KR 2025 (Section 5, p. 97)
 
 ## Proof depends on
 
-- [Extending a snake embedding by one step](snake-extension-lemma.md)
+- [Expansions of a snake that satisfy the snake axiomatization](expansions-of-a-snake-that-satisfy-the-snake-axiomatization.md), for the canonical expansion in (A)
+- [Extending a snake embedding by one step](snake-extension-lemma.md), for the converse implications (B) and (C)
 
 ## Expansion
 
-No settled source proves the statement above, so this page stays an expansion note. The lemma printed in KR 2025 (Section 5, Lemma 5.3, p. 97) differs from it in the three places listed under Remarks, and its only proof is Appendix C.3 (pp. 19–20) of the unrefereed preprint arXiv:2509.09218v1, which rests on the one-step extension of Appendix C.2 ([Extending a snake embedding by one step](snake-extension-lemma.md)). A complete expansion needs a settled source proving the corrected statement, or a complete proof checked in review.
+No settled source proves the statement above, so this page stays an expansion note. The lemma printed in KR 2025 (Section 5, Lemma 5.3, p. 97) differs from it in the three places listed under Remarks, and its only proof is Appendix C.3 (pp. 19–20) of the unrefereed preprint arXiv:2509.09218v1, which rests on the one-step extension of Appendix C.2 ([Extending a snake embedding by one step](snake-extension-lemma.md)). The canonical expansion in (A) is covered by the characterization above. The two converse claims still need a settled source or a complete proof checked in review:
+
+- For (B), when $L$ is empty, establish an injective homomorphism on the whole infinite snake preserving and reflecting all five unary predicates of $\sigma$.
+- For (C), in a finite model, establish such a homomorphism on some $\mathfrak S_N$ with $N\ge 1$ whose final pair maps into $L$.
 
 ## Sources
 

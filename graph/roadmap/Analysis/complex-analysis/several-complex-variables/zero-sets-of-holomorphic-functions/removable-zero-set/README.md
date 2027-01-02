@@ -2,6 +2,9 @@
 
 These pages cover local boundedness at a deleted zero set, the slice construction of a local extension, and the unique holomorphic extension on the original domain.
 
+Mathematics Subject Classification (MSC2020): 32D20.
+
+- [Removability for holomorphic functions in several variables: core results](removability-for-holomorphic-core-results.md)
 - [Local boundedness across a holomorphic zero set](local-boundedness-across-a-zero-set.md)
 - [A local Cauchy extension across a zero set in adapted coordinates](cauchy-extension-in-adapted-coordinates.md)
 - [Riemann extension across the zero set of a holomorphic function](unique-extension-across-the-zero-set.md)

@@ -956,7 +956,9 @@ private theorem cost_choices (b r : ℕ) (xs : List ℕ) (ht : ∀ x ∈ xs, x �
       ((job b r a true).2 * ((if e 1 then 3 * b else (job b r a true).1) +
         load _ t (e 1)) + packedCost _ _ t)) : ℤ) =
       score b r ((a, e 1, e 0) :: choices b (r + 1) xs t)
-    rw [score, min_eq_right hmin]
+    rw [score]
+    dsimp only
+    rw [min_eq_right hmin]
     push_cast
     rw [h, hload, hload]
     simp only [(job_cast b r a ha false).1, (job_cast b r a ha false).2,

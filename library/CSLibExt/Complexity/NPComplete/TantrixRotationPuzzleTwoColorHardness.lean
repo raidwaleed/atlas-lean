@@ -21,8 +21,8 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 
 This module proves `satDec_polyManyOneRed_twoColor`: SAT reduces to 2-TRP. The reduction composes
 the repository's reduction from SAT to 3-COLOR (`Cslib.Complexity.Karp.reduceCol`) with a map from
-graphs to boards made of `4 × 5` blocks of hexagons (`cross`, `count`, `low` and `high`). This map
-is derived here.
+graphs to boards made of `4 × 5` blocks of hexagons (`cross`, `count`, `low` and `high`). The
+hardness is due to Baumeister and Rothe (2009); this map was built independently.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzleThreeTwoColors

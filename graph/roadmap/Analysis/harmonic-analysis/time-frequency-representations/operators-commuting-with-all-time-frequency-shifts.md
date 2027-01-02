@@ -24,7 +24,7 @@ then $T=c\,I$ for a complex number $c$, and $c=\langle Tg,g\rangle$ for every un
 
 ## Related topics
 
-- [Stone–von Neumann uniqueness theorem](../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/stone-von-neumann-uniqueness-weyl-ccr.md), whose item 1 states the irreducibility of the same operators, in another normalization, through closed invariant subspaces
+- [Irreducibility of the Schrödinger representation](../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/representations-of-the-weyl-relations/irreducibility-of-the-schrodinger-representation.md), which states the irreducibility of the same operators, in another normalization, through closed invariant subspaces
 
 ## Sources
 

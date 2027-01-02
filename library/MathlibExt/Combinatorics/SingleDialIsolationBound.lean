@@ -83,9 +83,15 @@ theorem bound (S : Finset I) (non : S.Nonempty) (b s : I → ℤ) (inj : Set.Inj
 base cost $j^2$ and slope $-j$. The $m$ odd positive settings through $2m-1$ all have
 a tie and there are exactly $m$ such settings, attaining the family-size bound.
 
+Why isolation matters (in this file's own words): let each candidate $j$ contribute a term $c_jx^e$
+with $c_j\ne0$ to a Laurent polynomial, where $e$ is its cost. If only one candidate has least cost,
+no other term can cancel its term, so the polynomial is not zero. A tie gives no such guarantee:
+here, for $c_j=(-1)^j$, the two lowest terms cancel at each of the $m$ settings.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7 and matching-polynomial expansion, p. 16; §3.2, Proposition 3.5, p. 53.
-This sharp affine-cost example on the integer grid is proved here. -/
+Vadhan motivates isolating a single polynomial term. This sharp affine-cost example on the
+integer grid is proved here. -/
 theorem sharp (m : ℕ) :
     let S := range (m+1); let b := fun j : ℕ ↦ (j:ℤ)^2; let s := fun j : ℕ ↦ -(j:ℤ)
     let grid := (range m).image (fun i : ℕ ↦ 2*(i:ℤ)+1)

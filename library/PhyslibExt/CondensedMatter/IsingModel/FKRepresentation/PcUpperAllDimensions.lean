@@ -187,72 +187,30 @@ lemma fkgq_boxBdryConnEvent_diag_tendsto
     Measure (ConfigSpace (Sym2 (Site d))))
   let nu := (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) :
     Measure (ConfigSpace (Sym2 (Site d))))
-  let a := fun n => (mu n).real (boxBdryConnEvent d n)
-  let a1 := fun n => a (n + 1)
-  let b := fun n => nu.real (boxBdryConnEvent d n)
-  have ha1anti : Antitone a1 := by
-    simpa [a1, a, mu] using fkgq_boxBdryConnEvent_diag_antitone hp hp1 hq
-  have ha1b : BddBelow (Set.range a1) :=
-    ⟨0, by rintro x ⟨n, rfl⟩; exact measureReal_nonneg⟩
-  let L := ⨅ n, a1 n
-  have ha1lim : Tendsto a1 atTop (nhds L) := by
-    dsimp [L]
-    exact tendsto_atTop_ciInf ha1anti ha1b
-  have halim : Tendsto a atTop (nhds L) := by
-    exact (Filter.tendsto_add_atTop_iff_nat 1).mp (by simpa [a1, Nat.add_comm] using ha1lim)
-  have hblim : Tendsto b atTop
-      (nhds (fkTheta d hp hp1 (zero_lt_one.trans_le hq) (q := q))) := by
-    simpa [b, nu] using wiredIv_boxBdryConnEvent_tendsto (d := d) hp hp1
-      (zero_lt_one.trans_le hq)
-  have hLle : L ≤ fkTheta d hp hp1 (zero_lt_one.trans_le hq) (q := q) := by
-    have hLbk : ∀ k, 1 ≤ k → L ≤ b k := by
-      intro k hk
-      let A : Set (ConfigSpace (Sym2 (boxVerts d k))) :=
-        {omega | IsingFK.ConnToBdry (boxGraph d k) (boxBoundary d k) omega
-          (IsingFK.boxOrigin d k)}
-      have hfixed := fkgq_wired_infinite_measure (d := d) k hp hp1 hq
-        (S := A) (isIncreasing_connToBdryEvent k)
-      have hshift := hfixed.comp (tendsto_add_atTop_nat k)
-      have hdiagShift := halim.comp (tendsto_add_atTop_nat k)
-      apply le_of_tendsto_of_tendsto' hdiagShift
-        (by simpa [b, nu, A, boxBdryConnEvent] using hshift)
-      intro n
-      exact measureReal_mono (by
-        simpa [boxBdryConnEvent] using
-          (boxBdryConnEvent_subset_le (d := d) k (n + k) hk
-            (Nat.le_add_left k n))) (measure_ne_top _ _)
-    refine ge_of_tendsto hblim ?_
+  let diag := fun n => (mu n).real (boxBdryConnEvent d n)
+  let L := ⨅ n, diag (n + 1)
+  have hdiag : Tendsto diag atTop (𝓝 L) := by
+    apply (tendsto_add_atTop_iff_nat 1).mp
+    exact tendsto_atTop_ciInf (fkgq_boxBdryConnEvent_diag_antitone hp hp1 hq)
+      ⟨0, by rintro x ⟨n, rfl⟩; exact measureReal_nonneg⟩
+  have hθ := wiredIv_boxBdryConnEvent_tendsto (d := d) hp hp1 (zero_lt_one.trans_le hq)
+  have hfixed (k : ℕ) : Tendsto (fun m => (mu m).real (boxBdryConnEvent d k)) atTop
+      (𝓝 (nu.real (boxBdryConnEvent d k))) :=
+    fkgq_wired_infinite_measure k hp hp1 hq (isIncreasing_connToBdryEvent k)
+  suffices L = fkTheta d hp hp1 (zero_lt_one.trans_le hq) by rwa [this] at hdiag
+  apply le_antisymm
+  · refine ge_of_tendsto hθ ?_
     filter_upwards [eventually_ge_atTop 1] with k hk
-    exact hLbk k hk
-  have hfkLe : fkTheta d hp hp1 (zero_lt_one.trans_le hq) (q := q) ≤ L := by
-    have hbk : ∀ k, b k ≤ a k := by
-      intro k
-      let A : Set (ConfigSpace (Sym2 (boxVerts d k))) :=
-        {omega | IsingFK.ConnToBdry (boxGraph d k) (boxBoundary d k) omega
-          (IsingFK.boxOrigin d k)}
-      have hfixed := fkgq_wired_infinite_measure (d := d) k hp hp1 hq
-        (S := A) (isIncreasing_connToBdryEvent k)
-      have hfixed' : Tendsto (fun m => (mu m).real (boxBdryConnEvent d k)) atTop
-          (nhds (b k)) := by
-        simpa [mu, b, nu, A, boxBdryConnEvent] using hfixed
-      apply le_of_tendsto hfixed'
-      filter_upwards [eventually_ge_atTop k] with m hm
-      have hchain : (wiredFiniteMeasure d m hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-          (boxBdryConnEvent d k) ≤ a k := by
-        have hanti : Antitone (fun j =>
-            (wiredFiniteMeasure d (k + j) hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
-              (boxBdryConnEvent d k)) := by
-          apply antitone_nat_of_succ_le
-          intro j
-          simpa [A, Nat.add_assoc, boxBdryConnEvent] using
-            (fkgq_wired_succ (d := d) k (k + j) (Nat.le_add_right k j)
-              hp hp1 hq (S := A) (isIncreasing_connToBdryEvent k))
-        have := hanti (Nat.zero_le (m - k))
-        simpa [a, mu, A, Nat.add_sub_of_le hm] using this
-      exact hchain
-    exact le_of_tendsto_of_tendsto' hblim halim hbk
-  rw [le_antisymm hLle hfkLe] at halim
-  exact halim
+    refine le_of_tendsto_of_tendsto hdiag (hfixed k) ?_
+    filter_upwards [eventually_ge_atTop k] with m hm
+    exact measureReal_mono (boxBdryConnEvent_subset_le k m hk hm)
+  · refine le_of_tendsto_of_tendsto' hθ hdiag fun k => ?_
+    refine le_of_tendsto (hfixed k) ?_
+    filter_upwards [eventually_ge_atTop k] with m hm
+    induction m, hm using Nat.le_induction with
+    | base => exact le_rfl
+    | succ m hm ih =>
+      exact (fkgq_wired_succ k m hm hp hp1 hq (isIncreasing_connToBdryEvent k)).trans ih
 
 lemma bernoulliTheta_reduced_le_fkTheta_general
     {d : ℕ} {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
@@ -371,6 +329,11 @@ lemma fkPc_le_of_fkTheta_pos_general
     rw [hrzero] at hmono
     linarith
 
+/-- For `d ≥ 2`, Bernoulli bond percolation on `ℤ^d` has positive percolation probability at some
+density `0 < r < 1`. The proof takes a planar density below one that percolates; it is positive,
+because it is at least `p_c(2) > 0`. Monotonicity of the percolation probability in the density
+(`Percolation.theta_mono_parameter`) gives a positive one without `p_c(2) > 0`: the maximum of
+the planar density and `1/2` still percolates and is still below one. -/
 private lemma exists_bernoulliTheta_pos_of_two_le {d : ℕ} (hd : 2 ≤ d) :
     ∃ r : ℝ≥0, 0 < r ∧ ∃ hr1 : r < 1, 0 < Percolation.theta d r hr1.le := by
   obtain ⟨r, hr1, htheta2⟩ := Percolation.exists_theta_two_pos_below_one

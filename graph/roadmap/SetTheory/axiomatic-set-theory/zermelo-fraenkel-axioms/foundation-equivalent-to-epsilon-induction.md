@@ -19,7 +19,7 @@ replacing Foundation with the $\in$-induction schema derive the same sentences: 
 ## Proof depends on
 
 - [Pairing](../zermelo/pairing-sentence.md)
-- [Transitive closure in ZF without Foundation](transitive-closure-without-foundation.md)
+- [Least transitive superset without Foundation](least-transitive-superset-without-foundation.md)
 - [Separation](../zermelo/separation-sentence.md)
 - [Weakening](../../../Logic/first-order-logic/first-order-natural-deduction/mono.md)
 - [Cut](../../../Logic/first-order-logic/first-order-natural-deduction/cut.md)

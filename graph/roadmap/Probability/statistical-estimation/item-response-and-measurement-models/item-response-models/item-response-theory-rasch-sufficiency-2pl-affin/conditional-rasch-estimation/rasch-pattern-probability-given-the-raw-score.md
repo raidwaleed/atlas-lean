@@ -12,15 +12,6 @@ For every $x\in D_r$ the conditional probability is independent of $\theta$ and 
 
 $$\Pr(X=x\mid S=r)=\frac{\exp\left(-\sum_{i=1}^k\beta_i x_i\right)}{Z_r(\beta)}.$$
 
-## Depends on
-
-- [Rasch model](../../rasch-model-response-law.md)
-
-## Proof depends on
-
-- [Response-pattern masses under the Rasch model](../rasch-pmf-apply.md)
-- [Weight of an event under conditioned weights](../../../../../moments/finite-probability-moments-least-squares-and-mod/prob-cond-weights.md)
-
 ## Background
 
 - [The raw score is sufficient in the Rasch model](../total-score-sufficient-rasch.md)

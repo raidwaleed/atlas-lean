@@ -20,7 +20,7 @@ $$\zeta(s)=\sum_{n\ge 1} n^{-s}=\prod_p (1-p^{-s})^{-1}.$$
 - [Arithmetic function on the positive integers](../../../../../arithmetic-functions/multiplicative-functions/arithmetic-function.md)
 - [Prime number](../../../../../primes-primality/prime-number.md)
 - [A single-valued power for complex arguments](../../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/complex-powers-on-the-principal-branch/a-single-valued-power-for-complex-arguments.md), with positive real bases
-- [Convergence and absolute convergence of a complex product](../../../../../../Analysis/complex-analysis/infinite-products-of-complex-numbers/convergence-of-complex-partial-products.md), with the primes in increasing order
+- [Convergence of a complex product](../../../../../../Analysis/complex-analysis/infinite-products-of-complex-numbers/convergence-of-a-complex-product.md), with the primes in increasing order
 
 ## Proof depends on
 

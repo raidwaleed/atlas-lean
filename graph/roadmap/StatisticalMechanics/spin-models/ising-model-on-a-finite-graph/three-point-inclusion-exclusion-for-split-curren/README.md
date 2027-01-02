@@ -15,7 +15,7 @@
 - [Hnw mass vanish](hnw-mass-vanish.md)
 - [Hnw conn trans xy](hnw-conn-trans-xy.md)
 - [Hnw conn trans ox](hnw-conn-trans-ox.md)
-- [Hnw conn trans oy](hnw-conn-trans-oy.md)
+- [Transitivity of the reflexive-transitive closure](hnw-conn-trans-oy.md)
 - [Hnw gap all Conn](hnw-gap-all-conn.md)
 - [Hnw gap none Conn](hnw-gap-none-conn.md)
 - [Hnw coherent](hnw-coherent.md)

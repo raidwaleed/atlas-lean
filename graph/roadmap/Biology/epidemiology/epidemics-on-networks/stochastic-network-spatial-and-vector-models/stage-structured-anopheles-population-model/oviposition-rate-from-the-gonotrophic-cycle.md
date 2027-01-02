@@ -15,7 +15,7 @@ $$\beta = \frac{\varepsilon\, \mu_M}{e^{\mu_M \delta} - 1} \le \beta_{\max} = \f
 where $\varepsilon_{\max}$ is the maximum batch size; $\beta < \beta_{\max}$ when some eggs are laid in unsuitable sites or fail to hatch.
 3. $\beta \to \varepsilon/\delta$ as $\mu_M \delta \to 0$, and $\beta$ is decreasing in $\mu_M$ for fixed $\varepsilon, \delta$.
 
-## Expansion
+## Proof sketch
 
 Survival to age $j\delta$ under constant hazard is $e^{-\mu_M j \delta}$, and summing the geometric series gives (1); dividing by the mean lifetime $1/\mu_M$ gives (2). For (3), $x/(e^{x}-1) \to 1$ as $x \to 0$ and $x \mapsto x/(e^{x} - 1)$ is decreasing on $(0,\infty)$. With $\varepsilon_{\max} = 93.6$ eggs, $\delta = 3$ days and $\mu_M \approx 0.096$ per day the bound is $\beta_{\max} \approx 27$ eggs per female per day, consistent with the posterior median $\beta \approx 21$ fitted to Garki entomological data. Individual females oviposit periodically, but a population of asynchronous females lays at an approximately constant rate, which is what allows $\beta$ to enter an ordinary differential equation.
 

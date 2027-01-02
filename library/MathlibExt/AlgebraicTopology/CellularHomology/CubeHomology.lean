@@ -37,7 +37,7 @@ private lemma straightBoundary (n : ℕ) : boundary false n = 0 := by
 private lemma straight_d (i j : ℕ) : (chains false).d i j = 0 := by
   by_cases h : i = j + 1
   · subst i; rw [chains_d, straightBoundary]
-  · exact ChainComplex.of_d_ne _ _ h
+  · exact ChainComplex.of_d_ne _ _ (by simpa [eq_comm] using h)
 
 /-- **Integral homology of the untwisted cube complex.** Every marked cell is a cycle and
 no nonzero chain is a boundary. Thus the vertex and the volume each give one integer

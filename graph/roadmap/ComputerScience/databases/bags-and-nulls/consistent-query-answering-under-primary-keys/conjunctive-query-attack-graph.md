@@ -4,14 +4,6 @@ Fix a finite relational schema in which each relation symbol $R$ has arity $n_R\
 
 The attack graph has vertex set $q$. For distinct atoms $F,G\in q$, there is an edge $F\to G$ if and only if there is a sequence $F_0,\ldots,F_m$ of atoms of $q$, with $m\ge 1$, $F_0=F$, and $F_m=G$, such that each consecutive pair $F_i,F_{i+1}$, for $0\le i<m$, shares a variable outside $C_{q\setminus\{F\}}(K_F)$. This sequence is a witness and may repeat atoms. An edge $F\to G$ is weak if $K_G\subseteq C_q(K_F)$ and strong otherwise. A directed cycle consists of at least two distinct vertices with an edge from each to the next and from the last to the first. The cycle is weak if every edge on it is weak and strong otherwise.
 
-## Depends on
-
-- [Schema](../../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - P. Koutris and J. Wijsen, *Consistent query answering for primary keys in logspace*, 22nd International Conference on Database Theory (ICDT 2019), LIPIcs 127, Article 23, Section 3, the paragraphs on atoms and Boolean conjunctive queries (p. 23:4), on functional dependencies and on the attack graph (p. 23:5), and the definitions of weak and strong attacks and strong cycles (p. 23:6); the source states these definitions with functional dependencies over the variables, and this page takes the case where no relation name is declared consistent. <https://doi.org/10.4230/LIPIcs.ICDT.2019.23>

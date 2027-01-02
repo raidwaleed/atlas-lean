@@ -91,12 +91,10 @@ public theorem weightedSum_mod (x : ℕ → ℤ) (n : ℕ) :
 private abbrev digits (z : ℤ_[p]) : ℕ → ℤ := fun n ↦ z.padicDigit n
 
 private lemma sum_digits (z : ℤ_[p]) : weightedSum p (digits p z) = z := by
-  have ha (n : ℕ) : partialSum p (digits p z) n = (z.appr n : ℤ) := by
-    rw [appr_eq_sum_padicDigit]
-    simp only [partialSum, digits, Nat.cast_sum, Nat.cast_mul, Nat.cast_pow]
   apply ext_of_toZModPow.mp; intro n
-  change toZModPow n (value p (digits p z)) = _
-  rw [value_mod, ha, Int.cast_natCast]; rfl
+  change _ = (z.appr n : ZMod (p ^ n))
+  rw [weightedSum_mod, appr_eq_sum_padicDigit]
+  simp [digits]
 
 omit [Fact p.Prime] in
 private lemma telescope (x : ℕ → ℤ) (n : ℕ) :
@@ -136,12 +134,9 @@ private lemma obstruction_ker : (obstruction p).ker = (δ p).range := by
   · rintro ⟨k, hk⟩
     -- Integral evaluation supplies compatible integer carries, even for negative coefficients.
     have hd (n : ℕ) : (p : ℤ) ^ n ∣ k - partialSum p x n := by
-      have h := congrArg (toZModPow n) hk
-      change toZModPow n (k : ℤ_[p]) = toZModPow n (value p x) at h
-      rw [map_intCast, value_mod] at h
-      have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd (k - partialSum p x n) (p ^ n)).mp
-        (by rw [Int.cast_sub, h, sub_self])
-      simpa only [Nat.cast_pow] using hz
+      rw [← Nat.cast_pow, ← ZMod.intCast_eq_intCast_iff_dvd_sub, ← value_mod,
+        ← map_intCast (toZModPow (p := p) n)]
+      exact congrArg (toZModPow n) hk.symm
     let y (n : ℕ) := (k - partialSum p x n) / (p : ℤ) ^ n
     have hy (n : ℕ) : y n * (p : ℤ) ^ n = k - partialSum p x n := Int.ediv_mul_cancel (hd n)
     refine ⟨y, funext fun n ↦ ?_⟩
@@ -225,19 +220,12 @@ private abbrev d := AddCommGrpCat.ofHom (δ p)
 omit [Fact p.Prime] in
 private lemma square : sequentialDifference (tower p) ≫ (prodIso p).hom =
     (prodIso p).hom ≫ d p := by
-  apply ConcreteCategory.hom_ext; intro x; funext n
-  change (prodIso p).hom ((sequentialDifference (tower p)) x) n = (δ p ((prodIso p).hom x)) n
-  have coord (y : ↥(sequentialProduct (tower p))) (j : ℕ) :
-      (prodIso p).hom y j = (Pi.π family j).hom y :=
-    ConcreteCategory.congr_hom (IsLimit.conePointUniqueUpToIso_inv_comp _ (limit.isLimit _)
-      (Discrete.mk j) : (prodIso p).hom ≫ AddCommGrpCat.ofHom (Pi.evalAddMonoidHom
-        (fun j ↦ family j) j) = Pi.π family j) y
-  rw [coord]
-  refine (ConcreteCategory.congr_hom (sequentialDifference_π (tower p) n) x).trans ?_
-  rw [Functor.ofOpSequence_map_homOfLE_succ]
-  change ((Pi.π family n) x : ℤ) - p • ((Pi.π family (n + 1)) x : ℤ) =
-    ((prodIso p).hom x n : ℤ) - p • ((prodIso p).hom x (n + 1) : ℤ)
-  rw [coord, coord]
+  rw [← (prodIso p).inv_comp_eq, ← Category.assoc, ← (prodIso p).eq_comp_inv]
+  apply Pi.hom_ext; intro n
+  rw [Category.assoc, sequentialDifference_π, Preadditive.comp_sub, ← Category.assoc,
+    Category.assoc (d p), Functor.ofOpSequence_map_homOfLE_succ]
+  erw [AddCommGrpCat.piIsoPi_inv_comp_π, AddCommGrpCat.piIsoPi_inv_comp_π]
+  rfl
 
 omit [Fact p.Prime] in
 /-- **The ordinary inverse limit of an integer scalar tower.**
@@ -249,30 +237,21 @@ online edition, §3.F, Example 3F.7, p. 314, for a prime multiplier; the divisib
 given there does not use primality and applies to every multiplier of at least two. The
 observations on p. 313 cover zero maps (multiplier zero). -/
 public theorem isZero_limit (hp : p ≠ 1) : IsZero (limit (tower p)) := by
-  have trivialKer {x : ℕ → ℤ} (hx : δ p x = 0) : x = 0 := by
-    have step (j : ℕ) : x j = (p : ℤ) * x (j + 1) := sub_eq_zero.mp (congrFun hx j)
+  have : Mono (d p) := by
+    refine (AddCommGrpCat.mono_iff_injective _).mpr ((injective_iff_map_eq_zero (δ p)).mpr ?_)
+    intro x hx
     funext j
-    by_cases h₀ : p = 0
-    · simpa [h₀] using step j
-    have hdivide (n : ℕ) : x j = (p : ℤ) ^ n * x (j + n) := by
-      induction n with
-      | zero => simp
-      | succ n ih => nth_rw 1 [ih]; rw [step (j + n), pow_succ, mul_assoc]; rfl
-    by_contra hn
-    have hpos := Int.natAbs_pos.mpr (show x j ≠ 0 from hn)
-    let n := (x j).natAbs
-    have hd : (p : ℤ) ^ n ∣ x j := ⟨_, hdivide n⟩
-    have hd' : p ^ n ∣ n := by simpa [n] using Int.natAbs_dvd_natAbs.mpr hd
-    exact (Nat.lt_pow_self (n := n) (a := p) (by omega)).not_ge (Nat.le_of_dvd hpos hd')
-  have hinj : Function.Injective (δ p) := by
-    intro x y h
-    exact sub_eq_zero.mp (trivialKer (by rw [map_sub, h, sub_self] : δ p (x - y) = 0))
-  let e := (prodIso p).addCommGroupIsoToAddEquiv
-  have he (x : ↥(sequentialProduct (tower p))) :
-      e ((sequentialDifference (tower p)) x) = δ p (e x) := ConcreteCategory.congr_hom (square p) x
-  have : Mono (sequentialDifference (tower p)) := (AddCommGrpCat.mono_iff_injective _).mpr (by
-    intro x y hxy
-    apply e.injective; apply hinj; rw [← he, ← he, hxy])
+    suffices ∀ n : ℕ, (p : ℤ) ^ n ∣ x j by
+      by_contra hj
+      exact FiniteMultiplicity.not_iff_forall.mpr this (Int.finiteMultiplicity_iff.mpr ⟨hp, hj⟩)
+    intro n
+    induction n generalizing j with
+    | zero => simp
+    | succ n ih =>
+      have step : x j = (p : ℤ) * x (j + 1) := sub_eq_zero.mp (congrFun hx j)
+      rw [pow_succ', step]
+      exact mul_dvd_mul_left _ (ih _)
+  have : Mono (sequentialDifference (tower p)) := mono_of_mono_fac (square p)
   exact (isZero_kernel_of_mono _).of_iso (sequentialLimitKernelIso (tower p))
 
 /-- **The categorical first derived limit of the integer prime tower.**
@@ -298,21 +277,11 @@ public theorem cokernelIso_projection (x : ℕ → ℤ) :
     (cokernelIso p).hom (sequentialLimOneπ (tower p)
       ((AddCommGrpCat.piIsoPi (fun _ : ℕ ↦ Z)).inv x))
       = QuotientAddGroup.mk' (intImage p) (weightedSum p x) := by
-  let k := cokernel.mapIso (sequentialDifference (tower p)) (d p) (prodIso p) (prodIso p) (square p)
-  have h : cokernel.π _ ≫ k.hom = (prodIso p).hom ≫ cokernel.π (d p) := cokernel.π_desc _ _ _
-  have hk := ConcreteCategory.congr_hom h ((prodIso p).inv x)
-  change k.hom (cokernel.π (sequentialDifference (tower p)) ((prodIso p).inv x)) =
-    cokernel.π (d p) ((prodIso p).hom ((prodIso p).inv x)) at hk
-  have hcancel := ConcreteCategory.congr_hom (prodIso p).inv_hom_id x
-  change (prodIso p).hom ((prodIso p).inv x) = x at hcancel
-  rw [hcancel] at hk
-  change (limOneEquiv p) ((AddCommGrpCat.cokernelIsoQuotient (d p)).hom
-    (k.hom (cokernel.π (sequentialDifference (tower p)) ((prodIso p).inv x)))) = _
-  rw [hk]
-  have hq : cokernel.π (d p) ≫ (AddCommGrpCat.cokernelIsoQuotient (d p)).hom =
-      AddCommGrpCat.ofHom (QuotientAddGroup.mk' (δ p).range) := cokernel.π_desc _ _ _
-  rw [← ConcreteCategory.comp_apply, hq]
-  rfl
+  change ((prodIso p).inv ≫ cokernel.π (sequentialDifference (tower p)) ≫ (cokernelIso p).hom) x = _
+  dsimp only [sequentialLimOne, cokernelIso, Iso.trans, cokernel.mapIso, cokernel.map,
+    AddCommGrpCat.cokernelIsoQuotient]
+  rw [cokernel.π_desc_assoc, Category.assoc, Iso.inv_hom_id_assoc, cokernel.π_desc_assoc]
+  exact limOneEquiv_mk p x
 
 end LimOne.PrimeTower
 

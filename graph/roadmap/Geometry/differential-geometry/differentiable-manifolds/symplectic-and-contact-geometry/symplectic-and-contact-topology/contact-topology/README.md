@@ -4,10 +4,15 @@ Contact structures and Reeb vector fields in arbitrary odd dimension, Gray stabi
 
 Extends the three-dimensional contact and Reeb pages in [Weinstein conjecture](../../weinstein-conjecture/README.md).
 
+Mathematics Subject Classification (MSC2020): 53D10, 57K33.
+
+- [Contact manifolds: core results](contact-manifolds-core-results.md)
+- [Tight contact planes, convex surfaces and open books on three-manifolds: core results](tight-contact-planes-convex-core-results.md)
 - [Contact form](contact-form.md)
 - [Contact structures and contact manifolds](contact-manifold-and-contact-structure.md)
 - [The standard contact form on $\mathbb R^{2n+1}$](standard-contact-form-on-euclidean-space.md)
 - [Contactomorphism](contactomorphism.md)
+- [Co-orientations and contactomorphisms](co-orientations-and-contactomorphisms/README.md)
 - [Existence, uniqueness, and invariance of the Reeb vector field](reeb-vector-field-existence-and-uniqueness.md)
 - [Gray's stability theorem](gray-stability-theorem.md)
 - [Contact Darboux theorem](contact-darboux-theorem.md)

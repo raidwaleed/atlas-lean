@@ -4,7 +4,7 @@ For size thresholds $s_1 \le s_2$ and $\delta \in (0, 1)$, the promise problem $
 
 ## Depends on
 
-- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
+- [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../minimum-circuit-size-problem/minimum-circuit-size-problems.md)
 
 ## Sources
 

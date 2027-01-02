@@ -14,6 +14,8 @@ module
 public import Cslib.Computability.Languages.RegularLanguage
 public import Mathlib.Algebra.BigOperators.Fin
 import CSLibExt.Computability.Automata.DA.MathlibDFA
+import Cslib.Computability.Automata.DA.ToNA
+import Cslib.Computability.Languages.KleeneAlgorithm
 
 /-!
 # Kleene's theorem, converse direction: regular languages are denoted by regular expressions

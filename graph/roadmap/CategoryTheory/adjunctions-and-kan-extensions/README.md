@@ -2,7 +2,11 @@
 
 Adjoint functors, units and counits, mates, reflective subcategories and adjoint functor theorems, adjoint triples, Kan extensions along functors, dense functors, exact squares and profunctors; monads are in their own field.
 
+Mathematics Subject Classification (MSC2020): 18A40.
+
+- [Adjoint functors, reflections and Kan extensions: core results](adjoint-functors-reflections-core-results.md)
 - [Right adjoints preserve limits](right-adjoints-preserve-limits.md)
+- [Freyd's representability criterion for set-valued functors](freyd-representability-criterion.md)
 - [Adjunction between functors](adjunction.md)
 - [The unit of a composite adjunction](composite-unit-components.md)
 - [The counit of a composite adjunction](composite-counit-components.md)

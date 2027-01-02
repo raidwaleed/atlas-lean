@@ -3,21 +3,24 @@
 For a positive integer $q$, put
 
 $$
-X_q=S^1\times(S^2)^{q+1}\subset E_q=\mathbb R^2\times(\mathbb R^3)^{q+1}.
+X_q=S^1\times(S^2)^{q+1}.
 $$
 
 Here $S^1$ and $S^2$ are the unit spheres centred at the origin in $\mathbb R^2$
-and $\mathbb R^3$, respectively. We embed each factor by inclusion and give
-$X_q$ the subspace topology from $E_q$.
+and $\mathbb R^3$, respectively, with the
+[subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md),
+and $X_q$ has the
+[product topology](../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md).
 
-## Depends on
+## Remarks
 
-- [Product topology](../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Subspace topology](../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+Embed each factor by inclusion. This gives
 
-## Proof depends on
+$$
+X_q\subset E_q=\mathbb R^2\times(\mathbb R^3)^{q+1},
+$$
 
-None.
+and the topology of $X_q$ is the subspace topology from $E_q$. This is not part of the formal statement.
 
 ## Sources
 

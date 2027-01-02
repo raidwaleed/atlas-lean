@@ -4,6 +4,10 @@ No algorithm decides, given a periodic configuration of chips on $\mathbb{Z}^3$ 
 
 **Theorem.** The *p+f vertex prediction problem* for [periodic-plus-finite abelian sandpiles on ℤ³](periodic-plus-finite-abelian-sandpiles-on-z3.md), which asks for a given p+f sandpile whether the origin topples at all, that is, whether $N(0) \ge 1$, is not [decidable by a multi-stack machine](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md), where a p+f sandpile is given by its finite data: its three periods, its values on the period box and its finite list of added chips.
 
+## Proof sketch
+
+The source proves Theorem 2 as follows (Sections 2, 3.2 and 4, pp. 7–11 and 15–19). Moore and Nilsson showed how to embed wires, AND gates and OR gates in sandpiles of dimension at least two, as cited in the source (not read; unverified); in dimension three, wires can also cross. Using such one-shot [fuse circuits](fuse-circuits.md), the source builds a periodic sandpile that simulates a Turing machine: one cell of the periodic pattern per tape square and time step, with the third dimension used only to let wires cross, and the finitely many added chips encoding the initial tape. Alarm wires in every cube, linked to each other and translated so that one passes through the origin, fire exactly when the machine enters a final state. Hence the origin topples if and only if the simulated machine halts, and a decision procedure for vertex prediction would decide the halting problem.
+
 ## Depends on
 
 - [Periodic-plus-finite abelian sandpiles on ℤ³](periodic-plus-finite-abelian-sandpiles-on-z3.md)
@@ -20,6 +24,8 @@ No algorithm decides, given a periodic configuration of chips on $\mathbb{Z}^3$ 
 ## Remarks
 
 The source's claims beyond the statement above. The source also observes that p+f vertex prediction reduces to the halting problem (the open problem after Theorem 4, p. 27). The construction can be arranged so that a single chip is added to a periodic configuration, the fewest possible; and if the simulated machine is universal, the periodic part can be fixed once and for all and the problem stays undecidable when only the finite list of added chips is the input (Section 3.2.5, p. 18).
+
+The problem is recursively enumerable, since a machine can simulate the sandpile and stop when the origin topples (the open-problem paragraph after Theorem 4 of the source; by Lemma 2 of the source, the origin topples in some legal toppling sequence if and only if $N(0) \ge 1$).
 
 ## Sources
 

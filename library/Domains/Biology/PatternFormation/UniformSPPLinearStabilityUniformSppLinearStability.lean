@@ -129,9 +129,6 @@ private lemma pw_contDiff (c₀ ε : ℝ) (b : ℂ) (k : ℝ) (β : ℂ) (s : �
 
 /-! ### One-dimensional calculus on `Space 1` -/
 
-private lemma single_zero (x : ℝ) : (EuclideanSpace.single 0 x : Space 1) 0 = x := by
-  simp
-
 private lemma laplacian_comp_zero (G : ℝ → ℝ) (hG : ContDiff ℝ 2 G) (x : Space 1) :
     Δ (fun z : Space 1 => G (z 0)) x = deriv (deriv G) (x 0) := by
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis _
@@ -204,11 +201,8 @@ private lemma kernelFourier_im (φ : Space 1 → ℝ) (hφeven : ∀ x, φ (-x) 
   conv_lhs => rw [← integral_neg_eq_self]
   congr 1
   funext x
-  have hs : (EuclideanSpace.single 0 (-x) : Space 1) = -EuclideanSpace.single 0 x := by
-    ext i
-    fin_cases i
-    simp
-  rw [hs, hφeven, map_mul, ← Complex.exp_conj, Complex.conj_ofReal]
+  simp only [PiLp.single_neg]
+  rw [hφeven, map_mul, ← Complex.exp_conj, Complex.conj_ofReal]
   congr 2
   simp only [map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal]
   push_cast
@@ -240,7 +234,7 @@ private lemma conv_wave (ψ : Space 1 → ℝ)
         -Complex.I * ((k * y : ℝ) : ℂ) + (Complex.I * ((k * x 0 : ℝ) : ℂ) + β * s) := by
       push_cast
       ring
-    simp only [planeWave, PiLp.sub_apply, single_zero, he, Complex.exp_add, hg, hZ]
+    simp only [planeWave, PiLp.sub_apply, PiLp.single_eq_same, he, Complex.exp_add, hg, hZ]
     simp only [Complex.mul_re, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im]
     ring
   have hre : ∫ y : ℝ, (g y * Z).re = (∫ y : ℝ, g y * Z).re := integral_re (hgi.mul_const Z)
@@ -323,29 +317,18 @@ private lemma closure_wave (order noiseless : Bool) (φ : Space 1 → ℝ)
       obstacleClosure order noiseless η γ δ φ (fun y s => ρ₀ + ε * (planeWave a k β y s).re) =
         fun z s => A + ε * (planeWave (obsCoeff order noiseless η γ δ φ k β * a) k β
           (z 0) s).re := by
-  cases noiseless
-  · refine ⟨1 - γ / (δ * η) * (ρ₀ * (∫ z : ℝ, φ (EuclideanSpace.single 0 z)) -
-      ρ₀ * (∫ z : ℝ, φ (EuclideanSpace.single 0 z)) *
-        (∫ z : ℝ, maxwellian 1 (2 * δ) (EuclideanSpace.single 0 z))), fun ε a => ?_⟩
-    funext z s
-    cases order <;>
-    · simp only [obstacleClosure, noisyApproximation, smoothedDensity, conv_phi φ hφ hφeven,
-        conv_maxwellian δ hδ, laplacian_wave, rw_deriv_t, quadraticCorrection_one, obsCoeff,
-        Bool.false_eq_true, ↓reduceIte]
-      simp only [planeWave, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-        Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.zero_re,
-        Complex.zero_im]
-      ring
-  · refine ⟨1, fun ε a => ?_⟩
-    funext z s
-    cases order <;>
-    · simp only [obstacleClosure, noiselessApproximation, smoothedDensity, conv_phi φ hφ hφeven,
-        laplacian_wave, rw_deriv_t, quadraticCorrection_one, obsCoeff,
-        Bool.false_eq_true, ↓reduceIte]
-      simp only [planeWave, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-        Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.zero_re,
-        Complex.zero_im]
-      ring
+  let mean := ρ₀ * (∫ z : ℝ, φ (EuclideanSpace.single 0 z))
+  refine ⟨if noiseless then 1 else 1 - γ / (δ * η) * (mean - mean *
+    (∫ z : ℝ, maxwellian 1 (2 * δ) (EuclideanSpace.single 0 z))), fun ε a => ?_⟩
+  funext z s
+  cases noiseless <;> cases order <;>
+  · simp only [mean, obstacleClosure, noisyApproximation, noiselessApproximation, smoothedDensity,
+      conv_phi φ hφ hφeven, conv_maxwellian δ hδ, laplacian_wave, rw_deriv_t,
+      quadraticCorrection_one, obsCoeff, Bool.false_eq_true, ↓reduceIte]
+    simp only [planeWave, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
+      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.zero_re,
+      Complex.zero_im]
+    ring
 
 /-! ### First variations along a plane wave -/
 
@@ -393,7 +376,7 @@ private lemma spp_wave (order noiseless : Bool) (φ : Space 1 → ℝ)
               (((kernelFourier φ k).re : ℂ) * (C * a)))) k β x t).re))) := by
     intro ε
     rw [hA ε a]
-    simp only [sppResidual, smoothedDensity, conv_phi φ hφ hφeven, single_zero, aw_deriv_x,
+    simp only [sppResidual, smoothedDensity, conv_phi φ hφ hφeven, PiLp.single_eq_same, aw_deriv_x,
       aw_deriv_t]
     have hD : HasDerivAt (fun y => μ * (ρ₀ + ε * (planeWave a k β y t).re) *
         (ε * (planeWave (Complex.I * k * a) k β y t).re) + (ρ₀ + ε * (planeWave a k β y t).re) *
@@ -407,6 +390,11 @@ private lemma spp_wave (order noiseless : Bool) (φ : Space 1 → ℝ)
   simp only [hF]
   exact deriv_quadratic _ _
 
+private lemma pw_recombine {C b : ℂ} {k : ℝ} {β : ℂ} {x t : ℝ} :
+    ((planeWave (C * b) k β x t).re : ℂ) +
+      Complex.I * (planeWave (C * (-Complex.I * b)) k β x t).re = planeWave (C * b) k β x t := by
+  rw [mul_left_comm C (-Complex.I), ← pw_im, mul_comm Complex.I, Complex.re_add_im]
+
 private lemma obsVar_wave (order noiseless : Bool) (φ : Space 1 → ℝ)
     (hφ : Integrable (fun x : ℝ => φ (EuclideanSpace.single 0 x)))
     (hφeven : ∀ x, φ (-x) = φ x) (ρ₀ η γ δ : ℝ) (hδ : 0 < δ) (k : ℝ) (ρ β : ℂ) :
@@ -414,12 +402,8 @@ private lemma obsVar_wave (order noiseless : Bool) (φ : Space 1 → ℝ)
       fun x t => planeWave (obsCoeff order noiseless η γ δ φ k β * ρ) k β x t := by
   obtain ⟨A, hA⟩ := closure_wave order noiseless φ hφ hφeven ρ₀ η γ δ hδ k β
   funext x t
-  simp only [obstacleVariation, firstVariation, pw_im, hA, single_zero, deriv_affine]
-  apply Complex.ext <;>
-  simp only [planeWave, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.neg_re,
-    Complex.neg_im] <;>
-  ring
+  simp only [obstacleVariation, firstVariation, pw_im, hA, PiLp.single_eq_same, deriv_affine]
+  exact pw_recombine
 
 private lemma cs_wave (φ : Space 1 → ℝ)
     (hφ : Integrable (fun x : ℝ => φ (EuclideanSpace.single 0 x)))
@@ -427,12 +411,8 @@ private lemma cs_wave (φ : Space 1 → ℝ)
     complexSmoothed φ (fun x t => planeWave b k β x t) =
       fun x t => planeWave (((kernelFourier φ k).re : ℂ) * b) k β x t := by
   funext x t
-  simp only [complexSmoothed, smoothedDensity, pw_im, conv_phi0 φ hφ hφeven, single_zero]
-  apply Complex.ext <;>
-  simp only [planeWave, Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im,
-    Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.neg_re,
-    Complex.neg_im] <;>
-  ring
+  simp only [complexSmoothed, smoothedDensity, pw_im, conv_phi0 φ hφ hφeven, PiLp.single_eq_same]
+  exact pw_recombine
 
 private lemma linRes_wave (φ : Space 1 → ℝ)
     (hφ : Integrable (fun x : ℝ => φ (EuclideanSpace.single 0 x)))
@@ -608,20 +588,11 @@ private lemma modeGrowth_re_im (ρ₀ ζ c₁ η γ μ : ℝ) (W D : ℝ → ℝ
 private lemma re_neg_iff (ρ₀ ζ c₁ η γ μ : ℝ) (hρ₀ : 0 < ρ₀) (hζ : 0 < ζ) (hη : 0 < η)
     (hγ : 0 < γ) (W D : ℝ → ℝ) (hD : ∀ k, 0 ≤ D k) (k : ℝ) (hk : k ≠ 0) :
     (modeGrowth ρ₀ ζ c₁ η γ μ W D k).re < 0 ↔ W k < μ * η / γ := by
-  rw [(modeGrowth_re_im ρ₀ ζ c₁ η γ μ W D k).1, div_lt_iff₀ (by linarith [hD k]), zero_mul,
-    lt_div_iff₀ hγ]
   have hpos : 0 < ρ₀ / ζ * k ^ 2 := by positivity
-  have e : γ / η * W k - μ = (W k * γ - μ * η) / η := by
-    field_simp
-  rw [e]
-  constructor
-  · intro h
-    by_contra h'
-    push Not at h'
-    have : 0 ≤ (W k * γ - μ * η) / η := div_nonneg (by linarith) hη.le
-    nlinarith [mul_nonneg hpos.le this]
-  · intro h
-    exact mul_neg_of_pos_of_neg hpos (div_neg_of_neg_of_pos (by linarith) hη)
+  rw [(modeGrowth_re_im ρ₀ ζ c₁ η γ μ W D k).1,
+    div_lt_iff₀ (add_pos_of_pos_of_nonneg one_pos (hD k)), zero_mul,
+    ← mul_zero (ρ₀ / ζ * k ^ 2), mul_lt_mul_iff_right₀ hpos, sub_neg,
+    div_mul_eq_mul_div, div_lt_iff₀ hη, mul_comm γ, lt_div_iff₀ hγ]
 
 private lemma re_zero (ρ₀ ζ c₁ η γ μ : ℝ) (hη : 0 < η) (hγ : 0 < γ) (W D : ℝ → ℝ) (k : ℝ)
     (hW : W k = μ * η / γ) : (modeGrowth ρ₀ ζ c₁ η γ μ W D k).re = 0 := by
@@ -641,17 +612,9 @@ private lemma stable_iff (periodic order noiseless : Bool) (φ : Space 1 → ℝ
   refine forall₂_congr fun k _ => imp_congr_right fun hk => ?_
   have key := fun α' => solves_iff order noiseless φ hφ hφeven ρ₀ ζ c₁ η γ μ δ hρ₀ hζ hη hδ k 1 α'
     one_ne_zero
-  rw [← re_neg_iff ρ₀ ζ c₁ η γ μ hρ₀ hζ hη hγ
-    (if noiseless then noiselessWeight (fun k => (kernelFourier φ k).re)
-      else noisyWeight δ (fun k => (kernelFourier φ k).re))
-    (memoryMultiplier order ρ₀ ζ η γ (fun k => (kernelFourier φ k).re))
-    (memoryMultiplier_nonneg order ρ₀ ζ η γ hρ₀ hζ hη _) k hk]
-  constructor
-  · intro h
-    exact h _ ((key _).mpr rfl)
-  · intro h α' hs
-    rw [(key α').mp hs]
-    exact h
+  simp only [key, forall_eq]
+  exact re_neg_iff ρ₀ ζ c₁ η γ μ hρ₀ hζ hη hγ _ _
+    (memoryMultiplier_nonneg order ρ₀ ζ η γ hρ₀ hζ hη _) k hk
 
 /-! ### Zero-noise limits -/
 
@@ -672,18 +635,23 @@ private lemma noisyWeight_tendsto_zero (φhat : ℝ → ℝ) (k : ℝ) :
   rw [show k ^ 2 * φhat k ^ 2 = noiselessWeight φhat k by rw [noiselessWeight]; ring] at h
   exact h
 
+private lemma eventually_lt_noisySup {φhat : ℝ → ℝ} {K : Set ℝ} {k a : ℝ}
+    (hmax : ∀ ε > 0, ∃ m, IsGreatest (noisyWeight ε φhat '' K) m)
+    (hk : k ∈ K) (ha : a < noiselessWeight φhat k) :
+    ∀ᶠ ε in 𝓝[Set.Ioi 0] (0 : ℝ), a < sSup (noisyWeight ε φhat '' K) := by
+  filter_upwards [self_mem_nhdsWithin, (noisyWeight_tendsto_zero φhat k).eventually
+    (lt_mem_nhds ha)] with ε hε hlt
+  obtain ⟨m, hm⟩ := hmax ε hε
+  exact hlt.trans_le (le_csSup ⟨m, hm.2⟩ ⟨k, hk, rfl⟩)
+
 private lemma sSup_tendsto (φhat : ℝ → ℝ) (K : Set ℝ) (hK : K.Nonempty)
     (hmax : ∀ ε > 0, ∃ m, IsGreatest (noisyWeight ε φhat '' K) m) (M : ℝ)
     (hM : IsLUB (noiselessWeight φhat '' K) M) :
     Tendsto (fun ε : ℝ => sSup (noisyWeight ε φhat '' K)) (𝓝[Set.Ioi 0] 0) (𝓝 M) := by
-  have hpos : ∀ᶠ ε in 𝓝[Set.Ioi 0] (0 : ℝ), 0 < ε := self_mem_nhdsWithin
   refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb => ?_⟩
   · obtain ⟨_, ⟨k, hk, rfl⟩, hak, -⟩ := hM.exists_between ha
-    filter_upwards [hpos, (noisyWeight_tendsto_zero φhat k).eventually (lt_mem_nhds hak)]
-      with ε hε hlt
-    obtain ⟨m, hm⟩ := hmax ε hε
-    exact lt_of_lt_of_le hlt (le_csSup ⟨m, hm.2⟩ ⟨k, hk, rfl⟩)
-  · filter_upwards [hpos] with ε hε
+    exact eventually_lt_noisySup hmax hk hak
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
     refine lt_of_le_of_lt (csSup_le (hK.image _) ?_) hb
     rintro _ ⟨k, hk, rfl⟩
     exact (noisyWeight_le ε hε φhat k).trans (hM.1 ⟨k, hk, rfl⟩)
@@ -692,13 +660,9 @@ private lemma sSup_tendsto_atTop (φhat : ℝ → ℝ) (K : Set ℝ)
     (hmax : ∀ ε > 0, ∃ m, IsGreatest (noisyWeight ε φhat '' K) m)
     (hM : ¬ BddAbove (noiselessWeight φhat '' K)) :
     Tendsto (fun ε : ℝ => sSup (noisyWeight ε φhat '' K)) (𝓝[Set.Ioi 0] 0) atTop := by
-  have hpos : ∀ᶠ ε in 𝓝[Set.Ioi 0] (0 : ℝ), 0 < ε := self_mem_nhdsWithin
   refine tendsto_atTop.2 fun b => ?_
   obtain ⟨_, ⟨k, hk, rfl⟩, hbk⟩ := not_bddAbove_iff.mp hM b
-  filter_upwards [hpos, (noisyWeight_tendsto_zero φhat k).eventually (lt_mem_nhds hbk)]
-    with ε hε hlt
-  obtain ⟨m, hm⟩ := hmax ε hε
-  exact hlt.le.trans (le_csSup ⟨m, hm.2⟩ ⟨k, hk, rfl⟩)
+  exact (eventually_lt_noisySup hmax hk hbk).mono fun _ h => h.le
 
 /-- **Linear stability of a uniform SPP density among obstacles.** Linearize the
 one-dimensional SPP equation in `sppResidual` at the constant `ρ₀`, substituting the
@@ -810,7 +774,7 @@ public theorem uniform_spp_linear_stability
             (planeWave 1 k (α order true k)) ∧ (α order true k).re = 0))) ∧
     (∀ order : Bool, stable order true → stable true false ∧ stable false false)
     := by
-  dsimp only
+  intro K φhat Wδ W₀ D W α stable
   have hK0 := zero_mem_waveNumbers periodic
   have hc : 0 < μ * η / γ := by positivity
   have hmax : ∀ ε > 0, ∃ m, IsGreatest
@@ -823,40 +787,30 @@ public theorem uniform_spp_linear_stability
     solves_iff order noiseless φ hφ hφeven ρ₀ ζ c₁ η γ μ δ hρ₀ hζ hη hδ k ρ β hρ
   have hstable := fun order noiseless =>
     stable_iff periodic order noiseless φ hφ hφeven ρ₀ ζ c₁ η γ μ δ hρ₀ hζ hη hγ hδ
-  have hstab_false : ∀ order : Bool,
-      LinearlyStable (waveNumbers periodic) order false ρ₀ ζ c₁ η γ μ δ φ ↔
-        ∀ k ∈ waveNumbers periodic, k ≠ 0 →
-          noisyWeight δ (fun k => (kernelFourier φ k).re) k < μ * η / γ := by
-    intro order
-    simpa using hstable order false
-  have hstab_true : ∀ order : Bool,
-      LinearlyStable (waveNumbers periodic) order true ρ₀ ζ c₁ η γ μ δ φ ↔
-        ∀ k ∈ waveNumbers periodic, k ≠ 0 →
-          noiselessWeight (fun k => (kernelFourier φ k).re) k < μ * η / γ := by
-    intro order
-    simpa using hstable order true
+  have criterion (noiseless : Bool) (m : ℝ) (hm : IsGreatest (W noiseless '' K) m)
+      (order : Bool) : (stable order noiseless ↔ m < μ * η / γ) ∧
+        (m = μ * η / γ → ∃ k ∈ K, k ≠ 0 ∧ SolvesLinearized order noiseless ρ₀ ζ c₁ η γ μ δ φ
+          (planeWave 1 k (α order noiseless k)) ∧ (α order noiseless k).re = 0) := by
+    have hzero : W noiseless 0 = 0 := by
+      cases noiseless <;> simp [W, W₀, Wδ, noisyWeight, noiselessWeight]
+    have th := threshold _ _ hzero _ hc m hm
+    refine ⟨(hstable order noiseless).trans th.1, fun h => ?_⟩
+    obtain ⟨k, hk, hk0, hWk⟩ := th.2 h
+    exact ⟨k, hk, hk0, (hsolve order noiseless k 1 _ one_ne_zero).mpr rfl,
+      re_zero ρ₀ ζ c₁ η γ μ hη hγ _ _ k hWk⟩
   refine ⟨kernelFourier_eq φ, kernelFourier_im φ hφeven,
     fun order noiseless k ρ β x t =>
       firstVar_wave order noiseless φ hφ hφeven ρ₀ ζ c₁ η γ μ δ hδ k ρ β x t,
     fun order noiseless k ρ β x t => ?_, hsolve, fun k => ?_, fun order noiseless k =>
-      modeGrowth_re_im ρ₀ ζ c₁ η γ μ _ _ k, fun order noiseless => by simp [modeGrowth],
-    hmax δ hδ, fun mδ hm order => ?_, fun noiseless => ?_, fun k => ⟨noisyFactor_le δ hδ k,
+      modeGrowth_re_im ρ₀ ζ c₁ η γ μ _ _ k, fun order noiseless => by simp [α, modeGrowth],
+    hmax δ hδ, criterion false, fun noiseless => ?_, fun k => ⟨noisyFactor_le δ hδ k,
       noisyWeight_le δ hδ _ k⟩, fun k => ⟨noisyWeight_tendsto_zero _ k, fun order => ?_⟩,
-    fun M hM => ?_, fun hM => ?_, fun k => ?_, fun m₀ hm order => ?_, fun order h => ?_⟩
+    fun M hM => ?_, fun hM => ?_, fun k => ?_, criterion true, fun order h => ?_⟩
   · rw [obsVar_wave order noiseless φ hφ hφeven ρ₀ η γ δ hδ k ρ β]
     simp only [planeWave, obsCoeff]
     ring
-  · refine ⟨by simp [memoryMultiplier], memoryMultiplier_nonneg true ρ₀ ζ η γ hρ₀ hζ hη _ k,
-      by simp [memoryMultiplier]⟩
-  · have th := threshold (noisyWeight δ (fun k => (kernelFourier φ k).re)) _
-      (by simp [noisyWeight]) _ hc mδ hm
-    refine ⟨(hstab_false order).trans th.1, fun h => ?_⟩
-    obtain ⟨k, hk, hk0, hWk⟩ := th.2 h
-    exact ⟨k, hk, hk0, (hsolve order false k 1 _ one_ne_zero).mpr rfl,
-      re_zero ρ₀ ζ c₁ η γ μ hη hγ _ _ k (by simpa using hWk)⟩
-  · cases noiseless
-    · exact (hstab_false true).trans (hstab_false false).symm
-    · exact (hstab_true true).trans (hstab_true false).symm
+  · exact ⟨rfl, memoryMultiplier_nonneg true ρ₀ ζ η γ hρ₀ hζ hη _ k, rfl⟩
+  · exact (hstable true noiseless).trans (hstable false noiseless).symm
   · have hcont : Continuous fun w : ℝ => (-Complex.I * ((k * c₁ : ℝ) : ℂ) +
         ((ρ₀ / ζ * k ^ 2 * (γ / η * w - μ) : ℝ) : ℂ)) /
           ((1 + memoryMultiplier order ρ₀ ζ η γ (fun k => (kernelFourier φ k).re) k : ℝ) : ℂ) := by
@@ -866,19 +820,13 @@ public theorem uniform_spp_linear_stability
     exact ⟨h, h.const_mul _⟩
   · have h := sSup_tendsto_atTop _ _ hmax hM
     exact ⟨h, h.const_mul_atTop (by positivity)⟩
-  · rw [(modeGrowth_re_im ρ₀ ζ c₁ η γ μ _ _ k).1]
-    simp only [memoryMultiplier, noiselessWeight, Bool.false_eq_true, ↓reduceIte]
+  · dsimp only [α]
+    rw [(modeGrowth_re_im ρ₀ ζ c₁ η γ μ _ _ k).1]
+    simp only [D, W, W₀, memoryMultiplier, noiselessWeight, Bool.false_eq_true, ↓reduceIte]
     ring
-  · have th := threshold (noiselessWeight (fun k => (kernelFourier φ k).re)) _
-      (by simp [noiselessWeight]) _ hc m₀ hm
-    refine ⟨(hstab_true order).trans th.1, fun h => ?_⟩
-    obtain ⟨k, hk, hk0, hWk⟩ := th.2 h
-    exact ⟨k, hk, hk0, (hsolve order true k 1 _ one_ne_zero).mpr rfl,
-      re_zero ρ₀ ζ c₁ η γ μ hη hγ _ _ k (by simpa using hWk)⟩
-  · have h' := (hstab_true order).mp h
-    have hn : ∀ k ∈ waveNumbers periodic, k ≠ 0 →
-        noisyWeight δ (fun k => (kernelFourier φ k).re) k < μ * η / γ :=
+  · have h' := (hstable order true).mp h
+    have hn : ∀ k ∈ K, k ≠ 0 → Wδ k < μ * η / γ :=
       fun k hk hk0 => lt_of_le_of_lt (noisyWeight_le δ hδ _ k) (h' k hk hk0)
-    exact ⟨(hstab_false true).mpr hn, (hstab_false false).mpr hn⟩
+    exact ⟨(hstable true false).mpr hn, (hstable false false).mpr hn⟩
 
 end WantedExt.Biology.UniformSPPLinearStabilityWanted

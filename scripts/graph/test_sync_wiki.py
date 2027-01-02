@@ -16,6 +16,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
+from scripts import clean_git_environment  # noqa: F401
 from scripts.graph import extract_v2_lean_dependencies as extract
 from scripts.graph import fragments
 from scripts.graph import generate_wiki as wiki
@@ -2510,6 +2511,69 @@ class Declarations(Vault):
             sync.print_report(report)
         self.assertIn("Duplicates entries the Lean left stale, to drop or relink: 2\n", printed.getvalue())
 
+    def test_a_step_gets_no_page_and_is_listed(self) -> None:
+        # The rows of a linked page and of a planned one list steps of their proofs: the run writes no page for them,
+        # lists them and leaves the rows as they are. Another row may refer to one. An entry the Lean lacks counts for
+        # nothing, and one whose name either side writes another way for the same declaration.
+        self.page("Algebra/README.md", "# Algebra\n\n- [Proved](proved.md)\n- [Planned](planned.md)\n"
+                                       "- [User](user.md)\n")
+        self.page("Algebra/proved.md", "# Proved\n")
+        self.page("Algebra/planned.md", "# Planned\n")
+        self.page("Algebra/user.md", "# User\n")
+        rows = [self.about("Algebra/README.md"),
+                self.about("Algebra/proved.md", id="af_" + "1" * 24,
+                           object=[{"location": {"declaration": "Ext.proved"}}],
+                           extensions={"org.atlas-wiki": {"steps": ["Ext.gone", "Ext.one"]}}),
+                self.about("Algebra/planned.md", id="af_" + "2" * 24,
+                           extensions={"org.atlas-wiki": {"kind": "theorem",
+                                                          "steps": ["Ext.four", "Ext.two", "Ext.«three»"]}}),
+                self.about("Algebra/user.md", id="af_" + "3" * 24,
+                           object=[{"location": {"declaration": "Ext.one"}, "role": "uses"}])]
+        self.annotate(rows)
+        names = ("proved", "one", "two", "three", "«four»", "new")
+        report = sync.apply_declarations([declaration(f"Ext.{name}", name, name.title(), f"{name}.") for name in names],
+                                         SimpleNamespace(declarations={f"Ext.{name}": None for name in names}))
+        self.assertEqual((report["added"], report["duplicate_problems"]), (["Ext.new -> Algebra/new.md"], []))
+        self.assertEqual(report["steps"], ["Ext.four (Algebra/planned.md)", "Ext.gone (Algebra/proved.md)",
+                                           "Ext.one (Algebra/proved.md)", "Ext.two (Algebra/planned.md)",
+                                           "Ext.«three» (Algebra/planned.md)"])
+        self.assertEqual(report["stale_duplicates"], [])
+        self.assertEqual([self.row_of(f"Algebra/{page}.md") for page in ("proved", "planned", "user")], rows[1:])
+
+    def test_a_steps_list_the_run_cannot_use_stops_it(self) -> None:
+        names = "abcdefghijk"
+        self.page("Algebra/README.md", "# Algebra\n\n" + "".join(f"- [{n.upper()}]({n}.md)\n" for n in names))
+        for name in names:
+            self.page(f"Algebra/{name}.md", f"# {name.upper()}\n")
+        own = lambda **fields: {"org.atlas-wiki": fields}
+        link = lambda name: [{"location": {"declaration": name}}]
+        self.annotate([
+            self.about("Algebra/a.md", extensions=own(steps="Ext.x")),
+            self.about("Algebra/b.md", object=link("Ext.b"), extensions=own(steps=["Ext.y", "Ext.y"])),
+            self.about("Algebra/c.md", object=link("Ext.c"), extensions=own(steps=["Ext.c"])),
+            self.about("Algebra/d.md", extensions=own(steps=["Ext.c"])),
+            self.about("Algebra/e.md", extensions=own(held={"declaration": "Ext.e", "reason": "false"})),
+            self.about("Algebra/f.md", extensions=own(steps=["Ext.e", "Ext.z"])),
+            self.about("Algebra/g.md", extensions=own(steps=["Ext.z"])),
+            self.about("Algebra/h.md", object=link("Ext.h"), extensions=own(duplicates=["Ext.t"], steps=["Ext.t"])),
+            self.about("Algebra/i.md", extensions=own(steps=["Ext.t"])),
+            self.about("Algebra/j.md", extensions=own(held={"declaration": "Ext.j", "reason": "false"},
+                                                      steps=["Ext.j"])),
+            self.about("Algebra/k.md", extensions=own(steps=["Ext.«c»"])),
+        ])
+        index = SimpleNamespace(declarations={f"Ext.{n}": None for n in (*"bcehjtxyz", "new")})
+        report = sync.apply_declarations([declaration("Ext.new", "new", "New", "A new statement.")], index)
+        self.assertEqual((report["duplicate_problems"], report["added"]), ([
+            "Algebra/a.md: its steps list is not a list of declaration names, each given once",
+            "Algebra/b.md: its steps list is not a list of declaration names, each given once",
+            "Algebra/c.md: it lists its own declaration Ext.c as a step",
+            "Algebra/d.md: it lists Ext.c as a step, which Algebra/c.md links",
+            "Algebra/f.md: it lists Ext.e as a step, which Algebra/e.md holds back",
+            "Algebra/h.md: it lists Ext.t as a step, which Algebra/h.md lists as a duplicate",
+            "Algebra/i.md: it lists Ext.t as a step, which Algebra/h.md lists as a duplicate",
+            "Algebra/j.md: it lists Ext.j as a step, which Algebra/j.md holds back",
+            "Algebra/k.md: it lists Ext.«c» as a step, which Algebra/c.md links"], []))
+
     def test_a_duplicates_list_needs_the_row_s_own_lean_link(self) -> None:
         # The links folder's defaults link Ext.t, so a row with no `object`, or with an end the defaults fill in whole
         # (`{}`, or one giving only a role), credits it as Autoform reads it; the folder page's row masks them. Such a
@@ -2578,6 +2642,27 @@ class Declarations(Vault):
         index = SimpleNamespace(declarations={"Ext.old": None, "Ext.older": None, "Ext.split": None, "Ext.listed": None,
                                               "Ext.new": None})
         self.assertEqual(sync.apply_declarations(targets, index)["added"], ["Ext.new -> Algebra/new.md"])
+
+    def test_a_declaration_in_a_namespace_internal_gets_no_page(self) -> None:
+        # A namespace of the name says so, in guillemets too: not a part of one's name, nor the declaration's own. A
+        # page that stands for one stays as it is. The run counts the others, and names none.
+        self.page("Algebra/README.md", "# Algebra\n\n- [Kept](kept.md)\n")
+        self.page("Algebra/kept.md", "# Kept\n\nAs an editor wrote it.\n")
+        self.annotate([self.about("Algebra/kept.md", object=[{"location": {"declaration": "Ext.Internal.kept"}}])])
+        inside = ("Ext.Internal.kept", "Ext.Internal.step", "Ext.Internal.Deep.step", "Internal.step",
+                  "Ext.«Internal».x")
+        outside = ("Ext.«a.Internal.b».x", "Ext.LinkInternal.x", "Ext.Internal", "Ext.internal.x", "Ext.A.«Internal.y»")
+        targets = [declaration(name, f"p{number}", f"P {number}", f"P {number}.")
+                   for number, name in enumerate(inside + outside)]
+        report = sync.apply_declarations(targets, SimpleNamespace(declarations=dict.fromkeys(inside + outside)))
+        self.assertEqual(sorted(row.split(" -> ")[0] for row in report["added"]), sorted(outside))
+        self.assertEqual((report["internal"], report["gone"]), (sorted(inside[1:]), []))
+        self.assertEqual((wiki.ROADMAP / "Algebra/kept.md").read_text(), "# Kept\n\nAs an editor wrote it.\n")
+        out = io.StringIO()
+        with redirect_stdout(out):
+            sync.print_report(report)
+        self.assertTrue(out.getvalue().endswith(
+            "\nDeclarations in a namespace `Internal`, which get no page of their own: 4\n"), out.getvalue())
 
     def test_deprecated_reads_the_declaration_at_its_own_line(self) -> None:
         # Two declarations of a module share their last name component; only `A.same` is deprecated, in either order.
@@ -3221,7 +3306,7 @@ class Declarations(Vault):
     def test_a_page_listed_nowhere_fails_the_run(self) -> None:
         report = {kind: [] for kind in ("added", "folders", "gone", "changed", "unindexed", "parts", "replaced", "appended",
                                          "held", "held_problems", "duplicates", "duplicate_problems",
-                                         "stale_duplicates", "unassigned")}
+                                         "stale_duplicates", "steps", "unassigned", "internal")}
         report["unlisted"] = ["Algebra/groups/sylow.md"]
         lean = SimpleNamespace(index_project=lambda *args, **kwargs: SimpleNamespace(declarations={}))
         with patch.dict("sys.modules", {"autoform_cli": SimpleNamespace(lean=lean), "autoform_cli.lean": lean}), \
@@ -3259,7 +3344,7 @@ class Declarations(Vault):
                 patch("sys.stdout", new_callable=io.StringIO) as output, patch("sys.stderr", new_callable=io.StringIO) as errors:
             self.assertEqual(sync.run_declarations(), 1)
         self.assertEqual(refreshed, [])
-        self.assertEqual(output.getvalue(), "Duplicates lists to fix: 1; the run wrote nothing\n")
+        self.assertEqual(output.getvalue(), "Lists of duplicates or steps to fix: 1; the run wrote nothing\n")
         self.assertIn("error: Algebra/a.md: it lists its own declaration Ext.a as a duplicate; fix the list and run "
                       "again", errors.getvalue())
 
@@ -5143,15 +5228,16 @@ class ScopedRun(unittest.TestCase):
         self.assertIn("error: Algebra/groups/group-basics/backlog.md: it holds Ext.backlog back, which the Lean index does "
                       "not resolve: fix the held marker", err)
 
-    def list_duplicates(self, value: object = None, page: str = "Algebra/groups/group-basics/lagrange.md") -> None:
-        """Have the row of *page* (the Lagrange page's by default) list *value* under `duplicates`, or list nothing;
-        the other rows keep their bytes."""
+    def list_duplicates(self, value: object = None, page: str = "Algebra/groups/group-basics/lagrange.md",
+                        kind: str = "duplicates") -> None:
+        """Have the row of *page* (the Lagrange page's by default) list *value* under `duplicates`, or *kind*, or list
+        nothing; the other rows keep their bytes."""
         row = self.row_of(page)
         extensions = row.setdefault("extensions", {})
         if value is None:
             extensions.pop("org.atlas-wiki", None)
         else:
-            extensions["org.atlas-wiki"] = {"duplicates": value}
+            extensions["org.atlas-wiki"] = {kind: value}
         if not extensions:
             del row["extensions"]
         self.add_rows(row)
@@ -5177,6 +5263,35 @@ class ScopedRun(unittest.TestCase):
         # In step; the list on a row the base has is an editor's change, not the sync's.
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["wiki_changes"]), (0, True, "other"), out + err)
+
+    def test_a_declaration_a_page_lists_as_a_step_gets_no_page(self) -> None:
+        # As one listed as a duplicate, in a list that any page's row may hold, even one no folder page lists. A list
+        # the changes leave unusable stops the run, but not an entry whose declaration they remove.
+        lagrange, step = "Algebra/groups/group-basics/lagrange.md", "/-- A step. -/\ntheorem step : True := trivial\n\n"
+        self.groups(more=step)
+        self.list_duplicates(["Ext.step"], kind="steps")
+        before = self.tree()
+        status, out, err, report = self.run_sync()
+        self.assertEqual((status, report["missing"], report["steps"]), (0, [], ["Ext.step"]), err)
+        self.assertIn("Of them, those a page's row lists as steps of its proof, so with no page: 1\n  Ext.step\n", out)
+        self.assertEqual(self.tree(), before)
+        self.list_duplicates(["Ext.«step»"], kind="steps")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["missing"], report["steps"]), (0, [], ["Ext.step"]), err)
+        readme = self.root / "graph/roadmap/Algebra/groups/group-basics/README.md"
+        readme.write_text(readme.read_text().replace("- [Lagrange]", "- First: [Lagrange]"))
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"]), (0, True), err)
+        self.commit_base("listed")
+        self.groups()
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["in_step"], report["errors"]), (0, True, []), err)
+        self.groups(more=step)
+        self.list_duplicates(["Ext.lagrange"], kind="steps")
+        status, out, err, report = self.run_sync()
+        self.assertEqual(status, 1)
+        self.assertIn(f"error: {lagrange}: it lists its own declaration Ext.lagrange as a step: fix the steps list",
+                      err)
 
     def test_a_duplicate_the_lean_drops_stops_the_run_until_its_entry_goes(self) -> None:
         self.list_duplicates(["Ext.backlog"])
@@ -5616,6 +5731,44 @@ class ScopedRun(unittest.TestCase):
                          (0, {"Ext.backlog": "library/MathlibExt/Algebra/Groups.lean"}, edited), err)
         status, out, err, report = self.run_sync("--check")
         self.assertEqual((status, report["in_step"], report["changed"]), (0, True, edited), out + err)
+
+    def test_a_scoped_run_writes_no_page_for_an_internal_declaration(self) -> None:
+        # Neither beside a new result nor in a new module of its own, which gets no folder. A page the changes bring for
+        # one is checked as any other, and so is one it had, whose docstring they edit.
+        steps = "namespace Internal\n\n{}end Internal\n\n".format
+        step = "/-- {} -/\ntheorem {} : True := trivial\n\n".format
+        fresh = step("A new result.", "fresh")
+        basics = "graph/roadmap/Algebra/groups/group-basics"
+
+        def linked(name: str, digit: str) -> None:
+            self.write(f"{basics}/{name}.md", f"# {name.capitalize()}\n\nA step.\n")
+            self.add_rows({"subject": [{"type": "generic", "uri": f"../roadmap/Algebra/groups/group-basics/{name}.md"}],
+                           "id": "af_" + digit * 24, "object": [{"location": {"declaration": f"Ext.Internal.{name}"}}]})
+
+        self.groups(more=steps(step("A step.", "kept")))
+        linked("kept", "c")
+        self.base = self.commit("the page of a step")
+        self.groups(more=fresh + steps(step("A step, said better.", "kept") + step("Another.", "free")))
+        self.write("library/MathlibExt/Algebra/Steps.lean",
+                   f"namespace Ext\n\n{steps(step('One.', 'alone'))}end Ext\n")
+        changed = ["Ext.Internal.kept (Algebra/groups/group-basics/kept.md)"]
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["missing"], report["internal"], report["changed"]),
+                         (1, ["Ext.fresh"], ["Ext.Internal.alone", "Ext.Internal.free"], changed), out + err)
+        self.assertIn("Of them, those in a namespace `Internal`, so with no page: 2\n", out)
+        status, out, err, report = self.run_sync()
+        self.assertEqual((status, [path for path in report["written"] if not path.startswith("graph/links/")]),
+                         (0, [f"{basics}/README.md", f"{basics}/fresh.md"]), out + err)
+        self.assertEqual(self.run_sync("--check")[0], 0)
+        # A page brought along that no folder page lists, and a row whose page is missing.
+        linked("free", "d")
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual((status, report["internal"]), (1, ["Ext.Internal.alone"]), out + err)
+        self.assertTrue(any("free.md" in row for row in report["errors"]), report["errors"])
+        (self.root / f"{basics}/free.md").unlink()
+        status, out, err, report = self.run_sync("--check")
+        self.assertEqual(status, 1, out + err)
+        self.assertTrue(any("free.md" in row for row in report["errors"]), report["errors"])
 
     def test_a_new_folder_joins_its_neighbours_through_generate_wikis_parts(self) -> None:
         # generate_wiki splits the field by its 21 topics without pages, so it lists the subfield under a part; the

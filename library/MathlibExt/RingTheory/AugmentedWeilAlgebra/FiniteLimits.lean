@@ -95,20 +95,22 @@ def pullbackWeil (f : A ⟶ C) (g : B ⟶ C) : AugmentedWeilAlgebra.{u} 𝕜 whe
   augmentationKernel_pow_succ := by
     let f' : A.carrier →ₐ[𝕜] C.carrier := (forgetToCommAlgCat.map f).hom
     let g' : B.carrier →ₐ[𝕜] C.carrier := (forgetToCommAlgCat.map g).hom
-    have hA : RingHom.ker A.augmentation ^ (max A.order B.order + 1) = ⊥ :=
+    have hA : RingHom.ker (RingHomClass.toRingHom A.augmentation) ^
+        (max A.order B.order + 1) = ⊥ :=
       le_bot_iff.mp (A.augmentationKernel_pow_succ ▸
         Ideal.pow_le_pow_right (Nat.succ_le_succ (le_max_left A.order B.order)))
-    have hB : RingHom.ker B.augmentation ^ (max A.order B.order + 1) = ⊥ :=
+    have hB : RingHom.ker (RingHomClass.toRingHom B.augmentation) ^
+        (max A.order B.order + 1) = ⊥ :=
       le_bot_iff.mp (B.augmentationKernel_pow_succ ▸
         Ideal.pow_le_pow_right (Nat.succ_le_succ (le_max_right A.order B.order)))
     apply le_bot_iff.mp
     intro x hx
     have h1 : AlgHom.pullbackFst f' g' x ∈
-        RingHom.ker A.augmentation ^ (max A.order B.order + 1) :=
+        RingHom.ker (RingHomClass.toRingHom A.augmentation) ^ (max A.order B.order + 1) :=
       Ideal.map_ker_pow_le_ker_pow (pullbackAugmentation f g) A.augmentation
         (AlgHom.pullbackFst f' g') (fun _ ↦ rfl) _ (Ideal.mem_map_of_mem _ hx)
     have h2 : AlgHom.pullbackSnd f' g' x ∈
-        RingHom.ker B.augmentation ^ (max A.order B.order + 1) :=
+        RingHom.ker (RingHomClass.toRingHom B.augmentation) ^ (max A.order B.order + 1) :=
       Ideal.map_ker_pow_le_ker_pow (pullbackAugmentation f g) B.augmentation
         (AlgHom.pullbackSnd f' g') (DFunLike.congr_fun (pullbackAugmentation_eq_snd f g).symm) _
         (Ideal.mem_map_of_mem _ hx)
@@ -279,7 +281,7 @@ def equalizerWeil {A B : AugmentedWeilAlgebra.{u} 𝕜} (f g : A ⟶ B) :
     augmentationKernel_pow_succ := by
       apply le_bot_iff.mp
       intro x hx
-      have h : E.val x ∈ RingHom.ker A.augmentation ^ (A.order + 1) :=
+      have h : E.val x ∈ RingHom.ker (RingHomClass.toRingHom A.augmentation) ^ (A.order + 1) :=
         Ideal.map_ker_pow_le_ker_pow (A.augmentation.comp E.val) A.augmentation E.val
           (fun _ ↦ rfl) _ (Ideal.mem_map_of_mem _ hx)
       rw [A.augmentationKernel_pow_succ, Ideal.mem_bot] at h

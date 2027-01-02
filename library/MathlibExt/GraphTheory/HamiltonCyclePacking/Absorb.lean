@@ -156,10 +156,10 @@ private theorem exists_cycle_list [Finite V] (σ : Equiv.Perm V) {x : V} (hx : �
       K.getLast? = some (σ⁻¹ x) ∧ (∀ v, v ∈ K ↔ σ v ∈ K) ∧ ∀ v, v ∈ K ↔ σ.SameCycle x v := by
   classical
   let := Fintype.ofFinite V
-  have hs : x ∈ σ.support := Equiv.Perm.mem_support.mpr hx
+  have hs : x ∈ σ.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hx
   have hmem : ∀ v, v ∈ σ.toList x ↔ σ.SameCycle x v := fun v => by
     rw [Equiv.Perm.mem_toList_iff]; exact ⟨fun h => h.1, fun h => ⟨h, hs⟩⟩
-  have hlen : 0 < (σ.toList x).length := Equiv.Perm.length_toList_pos_of_mem_support _ _ hs
+  have hlen : 0 < (σ.toList x).length := Equiv.Perm.length_toList_pos_of_mem_supportFinset _ _ hs
   refine ⟨σ.toList x, Equiv.Perm.nodup_toList σ x, ?_, ?_, ?_, fun v => ?_, hmem⟩
   · rw [List.isChain_iff_getElem]
     intro i hi
@@ -170,7 +170,7 @@ private theorem exists_cycle_list [Finite V] (σ : Equiv.Perm V) {x : V} (hx : �
     congr 1
     rw [Equiv.Perm.eq_inv_iff_eq, ← Equiv.Perm.mul_apply, ← pow_succ',
       Nat.sub_add_cancel hlen, Equiv.Perm.length_toList]
-    have h1 := Equiv.Perm.pow_mod_card_support_cycleOf_self_apply σ (σ.cycleOf x).support.card x
+    have h1 := Equiv.Perm.pow_mod_card_supportFinset_cycleOf_self_apply σ (σ.cycleOf x).supportFinset.card x
     rw [Nat.mod_self, pow_zero, Equiv.Perm.one_apply] at h1
     exact h1.symm
   · rw [hmem, hmem, Equiv.Perm.sameCycle_apply_right]

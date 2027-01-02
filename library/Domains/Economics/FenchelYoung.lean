@@ -58,15 +58,11 @@ quoted from R. T. Rockafellar and R. J-B. Wets, *Variational Analysis*, 11.5. -/
 public theorem fenchelYoung_inequality_eq_iff {n : ℕ}
     (f : EuclideanSpace ℝ (Fin n) → EReal)
     (hf_not_bot : ∀ x, f x ≠ ⊥)
-    (hf_not_top : ∃ x, f x ≠ ⊤)
-    (hf_convex : Convex ℝ {p : EuclideanSpace ℝ (Fin n) × ℝ | f p.1 ≤ (p.2 : EReal)})
-    (hf_lsc : LowerSemicontinuous f)
     (v w : EuclideanSpace ℝ (Fin n)) (hv : f v ≠ ⊤) :
     (0 : EReal) ≤ f v + fenchelConj f (innerSL ℝ w) - ((⟪v, w⟫_ℝ : ℝ) : EReal) ∧
       (f v + fenchelConj f (innerSL ℝ w) - ((⟪v, w⟫_ℝ : ℝ) : EReal) = 0 ↔
         ∀ u, f v + (((⟪w, u - v⟫_ℝ : ℝ)) : EReal) ≤ f u)
     := by
-  have _ := And.intro hf_not_top (And.intro hf_convex hf_lsc)
   lift f v to ℝ using ⟨hv, hf_not_bot v⟩ with a ha
   have hlower : ((⟪w, v⟫_ℝ - a : ℝ) : EReal) ≤ fenchelConj f (innerSL ℝ w) := by
     simpa only [innerSL_apply_apply, ← ha, ← EReal.coe_sub, fenchelConj] using

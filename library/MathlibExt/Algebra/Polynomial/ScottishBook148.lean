@@ -12,6 +12,7 @@ public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.Instances.Real.Lemmas
 
+import Mathlib.Algebra.MvPolynomial.Division
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Analysis.Analytic.Polynomial
 import Mathlib.Analysis.Analytic.Uniqueness
@@ -37,18 +38,43 @@ namespace MathlibExt.Algebra.Polynomial.ScottishBook148Wanted
 open Filter MvPolynomial Set
 open scoped BigOperators _root_.Polynomial Topology
 
-private theorem dense_nonvanishing {σ : Type*} [Finite σ] {p : MvPolynomial σ ℝ}
+private theorem dense_nonvanishing {σ : Type*} {p : MvPolynomial σ ℝ}
     (hp : p ≠ 0) : Dense {x : σ → ℝ | eval x p ≠ 0} := by
-  let := Fintype.ofFinite σ
+  -- `p` only involves finitely many variables.
+  obtain ⟨k, f, hf, q, rfl⟩ := exists_fin_rename p
+  have hq : q ≠ 0 := fun h ↦ hp (by rw [h, map_zero])
+  have hdq : Dense {z : Fin k → ℝ | eval z q ≠ 0} := by
+    refine dense_iff_inter_open.mpr fun U hU ⟨x, hx⟩ ↦ ?_
+    by_contra h
+    apply hq
+    have hzero : (fun y ↦ eval y q) =ᶠ[𝓝 x] (fun _ ↦ (0 : ℝ)) := by
+      filter_upwards [hU.mem_nhds hx] with y hy
+      by_contra hy'
+      exact h ⟨y, hy, hy'⟩
+    have heq := (AnalyticOnNhd.eval_mvPolynomial q).eq_of_eventuallyEq analyticOnNhd_const hzero
+    exact MvPolynomial.funext fun y ↦ by simpa using congrFun heq y
+  -- Pull a nonvanishing point back along `z ↦ Function.extend f z x`, which sends `x ∘ f` to `x`.
   refine dense_iff_inter_open.mpr fun U hU ⟨x, hx⟩ ↦ ?_
-  by_contra h
-  apply hp
-  have hzero : (fun y ↦ eval y p) =ᶠ[𝓝 x] (fun _ ↦ (0 : ℝ)) := by
-    filter_upwards [hU.mem_nhds hx] with y hy
-    by_contra hy'
-    exact h ⟨y, hy, hy'⟩
-  have heq := (AnalyticOnNhd.eval_mvPolynomial p).eq_of_eventuallyEq analyticOnNhd_const hzero
-  exact MvPolynomial.funext fun y ↦ by simpa using congrFun heq y
+  let g : (Fin k → ℝ) → (σ → ℝ) := fun z ↦ Function.extend f z x
+  have hg : Continuous g := by
+    refine continuous_pi fun i ↦ ?_
+    by_cases hi : ∃ a, f a = i
+    · obtain ⟨a, rfl⟩ := hi
+      simpa only [g, hf.extend_apply] using continuous_apply a
+    · simpa only [g, Function.extend_apply' _ _ _ hi] using continuous_const
+  have hgf (z : Fin k → ℝ) : g z ∘ f = z := funext fun a ↦ hf.extend_apply z x a
+  have hgx : g (x ∘ f) = x := by
+    funext i
+    by_cases hi : ∃ a, f a = i
+    · obtain ⟨a, rfl⟩ := hi
+      simp only [g, hf.extend_apply, Function.comp_apply]
+    · simp only [g, Function.extend_apply' _ _ _ hi]
+  obtain ⟨z, hzU, hz⟩ := hdq.inter_open_nonempty (g ⁻¹' U)
+    (hU.preimage hg) ⟨x ∘ f, by rwa [Set.mem_preimage, hgx]⟩
+  refine ⟨g z, hzU, ?_⟩
+  change eval (g z) (rename f q) ≠ 0
+  rw [eval_rename, hgf]
+  exact hz
 
 private theorem derivative_eval_eq_zero_of_sign {f : ℝ[X]} {t : ℝ}
     (h : (∀ s : ℝ, 0 ≤ f.eval s) ∨ ∀ s : ℝ, f.eval s ≤ 0) (ht : f.eval t = 0) :
@@ -136,25 +162,31 @@ private theorem exists_exceptional_of_irreducible {σ : Type*}
   simpa [Polynomial.aeval_def, ht, ht'] using Polynomial.aeval_ne_zero_of_isCoprime hcop t
 
 private theorem exists_exceptional {σ : Type*} (P : MvPolynomial (Option σ) ℝ)
-    (hP : P ≠ 0)
     (h : ∀ Q : MvPolynomial (Option σ) ℝ, Irreducible Q → Q ∣ P →
       (∀ x, 0 ≤ eval x Q) ∨ ∀ x, eval x Q ≤ 0) :
     ∃ E : MvPolynomial σ ℝ, E ≠ 0 ∧
       ∀ x : σ → ℝ, eval x E ≠ 0 → ∀ t : ℝ, eval (fun i ↦ i.elim t x) P ≠ 0 := by
+  -- `0` has the irreducible factor `X none`, which takes both signs.
+  have hP : P ≠ 0 := by
+    rintro rfl
+    rcases h (X none) prime_X.irreducible (dvd_zero _) with hl | hr
+    · have := hl fun _ ↦ -1
+      norm_num at this
+    · have := hr fun _ ↦ 1
+      norm_num at this
   induction P using WfDvdMonoid.induction_on_irreducible with
   | zero => exact (hP rfl).elim
   | unit P hunit =>
     refine ⟨1, one_ne_zero, fun x _ t ↦ ?_⟩
     exact (hunit.map (eval fun i : Option σ ↦ i.elim t x)).ne_zero
   | mul P Q hP₀ hQ ih =>
-    obtain ⟨E, hE, he⟩ := ih hP₀ fun Q' hQ' hd ↦ h Q' hQ' (hd.trans (dvd_mul_left P Q))
+    obtain ⟨E, hE, he⟩ := ih (fun Q' hQ' hd ↦ h Q' hQ' (hd.trans (dvd_mul_left P Q))) hP₀
     obtain ⟨F, hF, hf⟩ := exists_exceptional_of_irreducible hQ (h Q hQ (dvd_mul_right Q P))
     refine ⟨E * F, mul_ne_zero hE hF, fun x hx t ↦ ?_⟩
     rw [map_mul] at hx ⊢
     exact mul_ne_zero (hf x (mul_ne_zero_iff.mp hx).2 t) (he x (mul_ne_zero_iff.mp hx).1 t)
 
 private theorem exists_exceptional_update {n : ℕ} (P : MvPolynomial (Fin n) ℝ)
-    (hP : P ≠ 0)
     (h : ∀ Q : MvPolynomial (Fin n) ℝ, Irreducible Q → Q ∣ P →
       (∀ x, 0 ≤ eval x Q) ∨ ∀ x, eval x Q ≤ 0) (i : Fin n) :
     ∃ E : MvPolynomial {j : Fin n // j ≠ i} ℝ, E ≠ 0 ∧
@@ -173,7 +205,7 @@ private theorem exists_exceptional_update {n : ℕ} (P : MvPolynomial (Fin n) �
       change eval x (e (e.symm Q)) = eval x Q
       rw [AlgEquiv.apply_symm_apply]
     exact h'.imp (fun hl x ↦ he x ▸ hl _) (fun hr x ↦ he x ▸ hr _)
-  obtain ⟨E, hE, he⟩ := exists_exceptional (e P) (e.injective.ne (by simpa using hP)) hsign
+  obtain ⟨E, hE, he⟩ := exists_exceptional (e P) hsign
   refine ⟨E, hE, fun x hx t ↦ ?_⟩
   have heval : (fun j : Option {j : Fin n // j ≠ i} ↦ j.elim t (x ∘ Subtype.val)) ∘
       (Equiv.optionSubtypeNe i).symm = Function.update x i t := by
@@ -306,7 +338,7 @@ theorem auerbachPolynomialZeroSetSeparatesIffFactorsSignDefinite :
     obtain ⟨T, rfl⟩ := hQP
     exact hzP (by rw [map_mul, hzQ, zero_mul])
   · intro h
-    exact isConnected_of_exceptional_update hP (exists_exceptional_update P hP h)
+    exact isConnected_of_exceptional_update hP (exists_exceptional_update P h)
 
 end
 

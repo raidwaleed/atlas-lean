@@ -12,4 +12,4 @@ The degree tells you where the coefficients stop, but not how large any of them 
 
 ## In Mathlib
 
-- [`Polynomial.supNorm_def'`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Polynomial/Norm.lean#L55 "Polynomial.supNorm_def'") — finite-support maximum with the zero case.
+- [`Polynomial.supNorm_def'`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Polynomial/Norm.lean#L58 "Polynomial.supNorm_def'") — finite-support maximum with the zero case.

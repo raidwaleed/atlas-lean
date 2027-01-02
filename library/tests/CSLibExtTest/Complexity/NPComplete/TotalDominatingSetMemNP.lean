@@ -17,7 +17,7 @@ open MetaMathlibExt.BitstringEncoding
 example : totalDominatingSetDec ∈ Cslib.Complexity.NP := totalDominatingSet_mem_NP
 
 private def accepts (i : TotalDominatingSetInstance) (D : List ℕ) : Bool :=
-  verify (bitEncode i, bitEncode D)
+  decide (Accept i D)
 
 example : accepts (0, [], 0) [] = true := by decide
 
@@ -30,9 +30,14 @@ example : accepts (2, [(1, 0)], 1) [0, 1] = false := by decide
 example : accepts (4, [(0, 1), (1, 3)], 2) [0, 1] = false := by decide
 example : accepts (1048576, [(0, 1)], 1048576) [0, 1] = false := by decide
 
--- Reversing an edge cannot conceal a duplicate. Truncated frames also fail.
+-- Reversing an edge cannot conceal a duplicate.
 example : accepts (2, [(0, 1), (1, 0)], 2) [0, 1] = false := by decide
-example : verify ([true], []) = false := by decide
-example : verify (bitEncode ((0, [], 0) : TotalDominatingSetInstance), [true]) = false := by decide
+
+-- Truncated frames decode neither as an instance nor as a certificate.
+example : bitDecode (α := TotalDominatingSetInstance) [true] = none := by decide
+example : bitDecode (α := List ℕ) [true] = none := by decide
+example : totalDominatingSetDec [true] = false := by
+  simp [totalDominatingSetDec, show bitDecode (α := TotalDominatingSetInstance) [true] = none by
+    decide]
 
 end MetaMathlibExt.Complexity.NPComplete.TotalDominatingSet

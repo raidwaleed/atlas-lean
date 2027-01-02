@@ -498,7 +498,8 @@ public theorem sheetEquiv_monodromy (x : X) (γ : FundamentalGroup X x) (a : pro
 
 private def gridGroup {ι : Type*} (x : X) (w : FundamentalGroup X x ≃* FreeGroup ι) :
     Group.Abelianization (FundamentalGroup X x) ≃* Multiplicative (ι →₀ ℤ) :=
-  w.abelianizationCongr.trans (AddEquiv.toMultiplicative (FreeAbelianGroup.equivFinsupp ι))
+  w.abelianizationCongr.trans (FreeCommGroup.freeCommGroupEquivMultiplicative.trans
+    (AddEquiv.toMultiplicative (FreeAddCommGroup.equivFinsupp ι)))
 
 /-- **A free fundamental-group basis supplies integer coordinates on the abelian-cover fiber.**
 
@@ -535,9 +536,9 @@ public theorem grid_step {ι : Type*} (x : X) (w : FundamentalGroup X x ≃* Fre
   let t := w.symm (FreeGroup.of i)
   change (gridGroup x w (sheetEquiv x _)).toAdd = _
   rw [sheetEquiv_monodromy, map_mul]; apply congrArg (fun v ↦ grid x w a + v)
-  change FreeAbelianGroup.toFinsupp (Additive.ofMul (w.abelianizationCongr
-    (Group.Abelianization.of t))) = _
+  change FreeAddCommGroup.toFinsupp (FreeCommGroup.freeCommGroupEquivMultiplicative
+    (w.abelianizationCongr (Group.Abelianization.of t))).toAdd = _
   rw [Group.abelianizationCongr_of, w.apply_symm_apply]
-  exact FreeAbelianGroup.toFinsupp_of i
+  exact FreeAddCommGroup.toFinsupp_of i
 
 end AbelianCover

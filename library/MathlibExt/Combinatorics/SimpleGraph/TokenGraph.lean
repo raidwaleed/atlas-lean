@@ -222,7 +222,7 @@ for the connected, nontrivial token graph. The endpoint cases are included here.
 theorem Connected.tokenGraph [Fintype V] {G : SimpleGraph V} (hG : G.Connected) {k : ℕ}
     (hk : k ≤ Fintype.card V) : (G.tokenGraph k).Connected := by
   classical
-  let _ : Nonempty (Set.powersetCard V k) := Set.powersetCard.nonempty_iff.mpr hk
+  let _ : Nonempty (Set.powersetCard V k) := Set.powersetCard.nonempty_iff.mpr (by simpa using hk)
   constructor
   intro S T
   apply (tokenGraph_reachable_iff S T).mpr
@@ -287,11 +287,11 @@ theorem tokenGraph_connected_iff [Fintype V] (G : SimpleGraph V) (k : ℕ) :
     have nr : ¬ G.Reachable b a := fun r => no (ConnectedComponent.sound r.symm)
     simp [A, B, componentTokenCount, Finset.filter_insert, nr, ha] at c
   · rintro ⟨hk, hz | hf | hG⟩
-    · apply only_config_connected (Set.powersetCard.nonempty_iff.mpr hk)
+    · apply only_config_connected (Set.powersetCard.nonempty_iff.mpr (by simpa using hk))
       intro S T; apply Subtype.ext
       exact (Finset.card_eq_zero.mp (S.property.trans hz)).trans
         (Finset.card_eq_zero.mp (T.property.trans hz)).symm
-    · apply only_config_connected (Set.powersetCard.nonempty_iff.mpr hk)
+    · apply only_config_connected (Set.powersetCard.nonempty_iff.mpr (by simpa using hk))
       intro S T; apply Subtype.ext
       exact (Finset.eq_univ_of_card _ (S.property.trans hf)).trans
         (Finset.eq_univ_of_card _ (T.property.trans hf)).symm

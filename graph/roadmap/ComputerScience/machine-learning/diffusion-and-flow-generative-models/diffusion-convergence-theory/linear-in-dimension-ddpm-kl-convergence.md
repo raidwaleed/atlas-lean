@@ -1,8 +1,8 @@
 # Linear-in-dimension KL convergence of discretized DDPM
 
-For a data distribution $q$ with identity covariance and no score-Lipschitz assumption, discretized DDPM with a uniform-then-exponentially-shrinking step schedule achieves $\mathrm{KL}(q_\delta \| \hat{p}_{T-\delta}) \le \varepsilon^2$ in $\tilde{O}(d \log^2(1/\delta)/\varepsilon^2)$ steps.
+For a data distribution $q$ with mean zero, identity covariance and no score-Lipschitz assumption, discretized DDPM with a uniform-then-exponentially-shrinking step schedule achieves $\mathrm{KL}(q_\delta \| \hat{p}_{T-\delta}) \le \varepsilon^2$ in $\tilde{O}(d \log^2(1/\delta)/\varepsilon^2)$ steps.
 
-Let $d \ge 1$, let $q \in \mathcal{P}_2(\mathbb{R}^d)$ be a data distribution with finite second moments and $\mathrm{Cov}(q) = I_d$ (Benton et al., Assumption 2; no smoothness, log-concavity, or global score-Lipschitz assumption), let $T \ge 1$, and let $\delta \in (0, 1)$ be an early-stopping time.
+Let $d \ge 1$, let $q \in \mathcal{P}_2(\mathbb{R}^d)$ be a data distribution with finite second moments, mean zero and $\mathrm{Cov}(q) = I_d$ (Benton et al., Assumption 2, together with mean zero, which the last term of the bound below needs; no smoothness, log-concavity, or global score-Lipschitz assumption), let $T \ge 1$, and let $\delta \in (0, 1)$ be an early-stopping time.
 
 Run the exponential-integrator DDPM discretization of the reverse-time OU SDE over $N$ time steps $0 = t_0 < t_1 < \dots < t_N = T - \delta$ using a **uniform-then-exponentially-shrinking** step-size schedule satisfying $\gamma_k = t_{k+1} - t_k \le \kappa \min(1, T - t_{k+1})$ (constant steps for $T - t \ge 1$, then shrinking proportionally to $T - t$ near $T - \delta$) and an approximate score $s$ with weighted $L^2$ error
 

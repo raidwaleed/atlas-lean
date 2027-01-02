@@ -61,7 +61,7 @@ theorem partialTotalCokernelShortComplexFunctor_obj (p : ℕ)
       (ComplexShape.down ℕ)) :
     (partialTotalCokernelShortComplexFunctor (A := A) p).obj K =
       K.partialTotalCokernelShortComplex p :=
-  rfl
+  rfl.symm
 
 /-- A bicomplex morphism induces a morphism of its partial-total cokernel
 presentations. -/
@@ -136,7 +136,7 @@ theorem partialTotalCokernelFunctor_obj (p : ℕ)
       (ComplexShape.down ℕ)) :
     (partialTotalCokernelFunctor (A := A) p).obj K =
       cokernel (K.partialTotalι p) :=
-  rfl
+  rfl.symm
 
 @[simp]
 theorem partialTotalCokernelFunctor_map

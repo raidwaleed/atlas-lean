@@ -2,6 +2,9 @@
 
 Categories with Hom objects in a monoidal category, equipped with compatible units and composition.
 
+Mathematics Subject Classification (MSC2020): 18D20.
+
+- [Enriched categories: core results](enriched-categories-core-results.md)
 - [Enriched categories: a graduate reading guide](curriculum/README.md)
 - [Enriched-category development route](development-route/README.md)
 - [Transport, change of base and underlying ordinary categories](transport-and-change-of-base/README.md)
@@ -16,4 +19,6 @@ Categories with Hom objects in a monoidal category, equipped with compatible uni
 - [Categories enriched in a monoidal category](categories-enriched-in-a-monoidal-category/README.md)
 - [Horizontal composition from category enrichment](horizontal-composition-from-category-enrichment/README.md)
 - [Simplicial enrichment of an ordinary category](simplicial-enrichment-of-an-ordinary-category/README.md)
+- [Profunctors, equipments and formal category theory](profunctors-and-formal-category-theory/README.md)
+- [Categories of spaces suited to homotopy theory](topological-categories/README.md)
 - [The bicategory of enriched categories](the-bicategory-of-enriched-categories/README.md)

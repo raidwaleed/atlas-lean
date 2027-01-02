@@ -16,7 +16,7 @@ If $\sin(kL)\ne0$, taking $B=F_0(1-\cos(kL))/(\omega^2\sin(kL))$ yields a partic
 
 ## Depends on
 
-- [Fixed string under a spatially uniform cosine force](uniformly-driven-string.md)
+- [Cosine particular response of a uniformly driven fixed string](cosine-particular-response.md)
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): primes differentiate the profile in its spatial variable.
 
 ## Proof depends on

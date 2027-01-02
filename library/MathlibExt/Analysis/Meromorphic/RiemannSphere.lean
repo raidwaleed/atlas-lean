@@ -235,7 +235,8 @@ private theorem factorizedRational_eq_eval_div {d : ℂ → ℤ} {S : Finset ℂ
     (∏ᶠ u, (· - u) ^ d u) z = (∏ u ∈ S, (X - C u) ^ (d u).toNat).eval z /
       (∏ u ∈ S, (X - C u) ^ (-d u).toNat).eval z := by
   have hfin : d.HasFiniteSupport := (S.finite_toSet.subset fun u hu ↦ hS u hu)
-  rw [Function.FactorizedRational.finprod_eq_fun hfin]
+  rw [show (∏ᶠ u, (· - u) ^ d u) = Function.factorizedRational d from rfl,
+    Function.FactorizedRational.finprod_eq_fun hfin]
   change ∏ᶠ u, (z - u) ^ d u = _
   rw [finprod_eq_prod_of_mulSupport_subset (s := S)]
   · rw [eval_prod, eval_prod, ← Finset.prod_div_distrib]

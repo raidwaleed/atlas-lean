@@ -7,5 +7,6 @@ Markov chain models of genome size under small indels, duplications and large de
 - [Logarithmic drift of genome size after a small insertion](logarithmic-drift-after-a-small-insertion.md)
 - [Logarithmic drift of genome size after a small deletion](logarithmic-drift-after-a-small-deletion.md)
 - [Shrinking of large genomes](shrinking-of-large-genomes.md)
+- [Stationary genome size distribution for general rearrangement laws](stationary-genome-size-distribution-for-general-rearrangement-laws.md)
 - [Stationary genome size distribution without selection](stationary-genome-size-distribution-without-selection.md)
 - [Unequal recombination in tandem gene arrays](unequal-recombination-in-tandem-gene-arrays/README.md)

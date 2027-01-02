@@ -106,8 +106,9 @@ set, exist and are positive. For such a profile let $q_k = \eta(a_k)$, let
 $N_k(s) = \int_{\{r \in (a_k, b_k) : \eta(r) > s\}} dr/r$ be the distribution of slowness in the
 $k$-th waveguide, and let
 $C_k(p_1) = \int_{a_k}^{b_k} \left[1 - \frac{2}{\pi}
-\arcsin \sqrt{\frac{q_k^2 - p_1^2}{\eta(r)^2 - p_1^2}}\right] \frac{dr}{r}$. Then:
-0. $\eta(b_k) = q_k$ and $\eta > q_k$ on $(a_k, b_k)$;
+\arcsin \sqrt{\frac{q_k^2 - p_1^2}{\eta(r)^2 - p_1^2}}\right] \frac{dr}{r}$. Then
+$\eta(b_k) = q_k$ and $\eta > q_k$ on $(a_k, b_k)$ for every $k$, and moreover:
+
 1. for $p_1 \in (\eta(r_0), \eta(R))$ with $p_1 > \max_k q_k$ the uncorrected Herglotz–Wiechert
    formula $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}}
    \, dp$ holds;

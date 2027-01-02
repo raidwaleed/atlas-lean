@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 93C15.
 
 ## Depends on
 
-- [The endpoint map of a control system is differentiable, with the linearization as derivative](../../../nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
+- [Differentiability and linearization of the endpoint map on the admissible $L^\infty$ domain of a $C^1$ control system](../../../nonlinear-controllability-and-stabilisation/the-endpoint-map-of-a-control-system-is-differentiable-with-the-linearization-as-derivative.md)
 - [Carathéodory solution of a control-affine system](../../../../ordinary-differential-equations/dependence-on-initial-data/is-solution.md)
 
 ## Proof depends on
@@ -19,16 +19,16 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Local existence and uniqueness for measurable bounded inputs under locally integrable growth and Lipschitz bounds, with continuation while the trajectory stays in a compact set
 2. Weak continuity of the endpoint map for control-affine systems
-3. Filippov's existence theorem for optimal controls with convex velocity sets
-4. Feldbaum switching bound for time-optimal steering of a controllable single-input linear system with real spectrum and interval controls
-5. Chattering in Fuller’s problem
-6. Local reconstruction of the initial state from finitely many output derivatives when the output jet has full column rank
+3. Feldbaum switching bound for time-optimal steering of a controllable single-input linear system with real spectrum and interval controls
+4. Chattering in Fuller’s problem
+5. Local reconstruction of the initial state from finitely many output derivatives when the output jet has full column rank
 
 It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Generalised Legendre–Clebsch condition along singular arcs (49K15)
 - Needle variations and the Pontryagin maximum principle with free final time (34H05)
 - Time-optimal synthesis for the double integrator (49N35)
+- Filippov's existence theorem for optimal controls with convex velocity sets (49J15)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

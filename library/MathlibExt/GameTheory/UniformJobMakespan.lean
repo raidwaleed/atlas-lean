@@ -66,6 +66,7 @@ private theorem indifference {n : ℕ} [NeZero n] (i a b : Fin n) :
     have h : e (s i) = b ↔ s i = a := by rw [← show e a = b by simp [e], e.injective.eq_iff]
     have rev : b = e (s i) ↔ a = s i := eq_comm.trans (h.trans eq_comm)
     simp only [Finsupp.single_apply, rev]
+    grind
   · simp [Function.update_of_ne eq, weight]
 
 /-- **Uniform independent play is a totally mixed equilibrium and the optimum is one.**

@@ -23,7 +23,7 @@ The source's Proposition 2 states the two inequalities with no condition on the 
 
 - [Thinned Poisson renewal likelihood with a reporting fraction](thinned-poisson-renewal-likelihood-with-a-reporting-fraction.md)
 
-## Expansion
+## Proof sketch
 
 With constant $q$, the factor $1/q$ cancels between numerator and denominator of $\tilde R_0$, giving Proposition 1: a uniform under-reporting rate is invisible to the ratio estimator. For Proposition 2, multiply numerator and denominator of $\tilde R_0$ by $q_2$: since the denominator index $t-1 \le t_c$ exactly when $t \le t_c+1$, one gets $\tilde R_0 = (rA+B)/(rC+D)$, while $\hat R_0 = (A+B)/(C+D)$. Cross-multiplying, the numerator of the difference is $(r-1)(AD - BC)$, and $C = M_0 + A$, $D = B - M_T$ give $AD - BC = -(A M_T + B M_0)$. Intuitively, when ascertainment improves partway through, late counts are inflated relative to early ones, which mimics faster growth. The same direction appears in simulations with general serial intervals, and the serial-interval mean is biased as well. Applied to the 2009 La Gloria influenza A/H1N1 outbreak, a reporting fraction rising logistically from 0.4 to 0.9 moved estimates of $R_0$ by up to about a third.
 

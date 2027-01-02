@@ -32,6 +32,7 @@ example (e : Fin 1 → ℤ) :
   simp only [coeff_laurentCartier (by decide : 2 ≠ 0), coeff_add, Finsupp.add_apply,
     coeff_single, Finsupp.single_apply, hodd, ite_false, add_zero,
     (smul_right_injective (Fin 1 → ℤ) (by decide : (2 : ℕ) ≠ 0)).eq_iff]
+  grind
 
 -- The coefficients 9 and 5 agree modulo 4. The offset k = 2 is outside the digit range.
 example (e : Fin 1 → ℤ) (Q : AddMonoidAlgebra ℤ (Fin 1 → ℤ)) :
@@ -141,7 +142,6 @@ example :
   subst hj
   by_cases h1 : a = -1 <;> by_cases h0 : a = 0 <;> by_cases h1' : a = 1
   all_goals simp [h1, h0, h1', funext_iff, nsmul_eq_mul]
-  omega
 
 -- Doubling sends -1 to the boundary -2 on the first step. That entry eventually vanishes.
 example :

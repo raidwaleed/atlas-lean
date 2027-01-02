@@ -1,5 +1,8 @@
 # Itô integral
 
+Mathematics Subject Classification (MSC2020): 60H05.
+
+- [Stochastic integration: core results](stochastic-integration-core-results.md)
 - [Elementary integrand](elementary-integrand.md)
 - [Second moment of a Brownian increment](integral-sub-sq.md)
 - [Elementary integrand as a process](to-process.md)

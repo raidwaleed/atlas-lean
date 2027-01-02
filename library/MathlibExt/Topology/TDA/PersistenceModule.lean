@@ -228,15 +228,6 @@ theorem IsMatching.symm {ι κ : Type*} {I : ι → Set ℝ} {J : κ → Set ℝ
   rw [hausdorffEDist_comm]
   exact h₃ i j hji
 
-/-- For sets `S T : Set ℝ`, if some `x ∈ S` satisfies `r ≤ |x - y|` for every `y ∈ T`, then
-`ENNReal.ofReal r ≤ hausdorffEDist S T`. -/
-private theorem ofReal_le_hausdorffEDist_of_mem {S T : Set ℝ} {x r : ℝ} (hx : x ∈ S)
-    (hr : ∀ y ∈ T, r ≤ |x - y|) : ENNReal.ofReal r ≤ hausdorffEDist S T := by
-  refine le_trans ?_ (infEDist_le_hausdorffEDist_of_mem hx)
-  refine le_infEDist.2 fun y hy => ?_
-  rw [edist_dist, Real.dist_eq]
-  exact ENNReal.ofReal_le_ofReal (hr y hy)
-
 /-- **Hausdorff distance between closed intervals.** For `a ≤ b` and `c ≤ d`, the Hausdorff
 distance between `[a, b]` and `[c, d]` is `max |a - c| |b - d|`, the `ℓ^∞` distance between the
 points `(a, b)` and `(c, d)` of the persistence plane used for bottleneck matchings (Chazal, de
@@ -244,52 +235,26 @@ Silva, Glisse and Oudot, arXiv:1207.3674, §4.2, `d∞`). This is what lets `IsM
 matched bars by the Hausdorff distance. -/
 theorem hausdorffEDist_Icc_Icc {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     hausdorffEDist (Set.Icc a b) (Set.Icc c d) = ENNReal.ofReal (max |a - c| |b - d|) := by
-  have key : ∀ {a b c d x : ℝ}, a ≤ x → x ≤ b → c ≤ d →
-      |x - max c (min d x)| ≤ max |a - c| |b - d| := by
-    intro a b c d x hax hxb hcd
-    rcases le_total x d with hxd | hdx
-    · rw [min_eq_right hxd]
-      rcases le_total c x with hcx | hxc
-      · rw [max_eq_right hcx, sub_self, abs_zero]
-        exact le_max_of_le_left (abs_nonneg _)
-      · rw [max_eq_left hxc]
-        calc |x - c| = c - x := by rw [abs_of_nonpos (by linarith)]; ring
-          _ ≤ |a - c| := by rw [abs_sub_comm, abs_of_nonneg (by linarith)]; linarith
-          _ ≤ _ := le_max_left _ _
-    · rw [min_eq_left hdx, max_eq_right hcd]
-      calc |x - d| = x - d := abs_of_nonneg (by linarith)
-        _ ≤ |b - d| := by rw [abs_of_nonneg (by linarith)]; linarith
-        _ ≤ _ := le_max_right _ _
-  apply le_antisymm
-  · apply hausdorffEDist_le_of_mem_edist
-    · intro x hx
-      refine ⟨max c (min d x), ⟨le_max_left _ _, max_le hcd (min_le_left _ _)⟩, ?_⟩
-      rw [edist_dist, Real.dist_eq]
-      exact ENNReal.ofReal_le_ofReal (key hx.1 hx.2 hcd)
-    · intro y hy
-      refine ⟨max a (min b y), ⟨le_max_left _ _, max_le hab (min_le_left _ _)⟩, ?_⟩
-      rw [edist_dist, Real.dist_eq]
-      refine ENNReal.ofReal_le_ofReal ((key hy.1 hy.2 hab).trans_eq ?_)
-      rw [abs_sub_comm c a, abs_sub_comm d b]
-  · have h₁ : ENNReal.ofReal |a - c| ≤ hausdorffEDist (Set.Icc a b) (Set.Icc c d) := by
-      rcases le_total a c with hac | hca
-      · exact ofReal_le_hausdorffEDist_of_mem ⟨le_rfl, hab⟩ fun y hy =>
-          abs_le_abs_of_nonpos (by linarith) (by linarith [hy.1])
-      · rw [hausdorffEDist_comm, abs_sub_comm]
-        exact ofReal_le_hausdorffEDist_of_mem ⟨le_rfl, hcd⟩ fun y hy =>
-          abs_le_abs_of_nonpos (by linarith) (by linarith [hy.1])
-    have h₂ : ENNReal.ofReal |b - d| ≤ hausdorffEDist (Set.Icc a b) (Set.Icc c d) := by
-      rcases le_total d b with hdb | hbd
-      · exact ofReal_le_hausdorffEDist_of_mem ⟨hab, le_rfl⟩ fun y hy =>
-          abs_le_abs_of_nonneg (by linarith) (by linarith [hy.2])
-      · rw [hausdorffEDist_comm, abs_sub_comm]
-        exact ofReal_le_hausdorffEDist_of_mem ⟨hcd, le_rfl⟩ fun y hy =>
-          abs_le_abs_of_nonneg (by linarith) (by linarith [hy.2])
-    rcases le_total |a - c| |b - d| with h | h
-    · rw [max_eq_right h]
-      exact h₂
-    · rw [max_eq_left h]
-      exact h₁
+  have key {a b c d x : ℝ} (hcd : c ≤ d) (hx : x ∈ Set.Icc a b) :
+      ∃ y ∈ Set.Icc c d, edist x y ≤ ENNReal.ofReal (max |a - c| |b - d|) := by
+    refine ⟨max c (min d x), by simp [hcd], ?_⟩
+    rw [edist_dist, Real.dist_eq]
+    refine ENNReal.ofReal_le_ofReal ?_
+    simpa [hx.1, hx.2] using (abs_max_sub_max_le_max a (min b x) c (min d x)).trans
+      (max_le_max_left |a - c| (abs_min_sub_min_le_max b x d x))
+  refine le_antisymm (hausdorffEDist_le_of_mem_edist (fun x => key hcd) fun y hy => ?_)
+    (le_of_not_gt fun h => ?_)
+  · simpa only [abs_sub_comm] using key hab hy
+  · obtain ⟨y₁, hy₁, h₁⟩ := exists_edist_lt_of_hausdorffEDist_lt (Set.left_mem_Icc.2 hab) h
+    obtain ⟨y₂, hy₂, h₂⟩ := exists_edist_lt_of_hausdorffEDist_lt (Set.right_mem_Icc.2 hab) h
+    rw [hausdorffEDist_comm] at h
+    obtain ⟨x₁, hx₁, h₃⟩ := exists_edist_lt_of_hausdorffEDist_lt (Set.left_mem_Icc.2 hcd) h
+    obtain ⟨x₂, hx₂, h₄⟩ := exists_edist_lt_of_hausdorffEDist_lt (Set.right_mem_Icc.2 hcd) h
+    rw [edist_dist, ENNReal.ofReal_lt_ofReal_iff_of_nonneg dist_nonneg, Real.dist_eq, abs_lt]
+      at h₁ h₂ h₃ h₄
+    exact lt_irrefl (max |a - c| |b - d|) (max_lt
+      (abs_sub_lt_iff.2 ⟨by linarith [h₃.1, hx₁.1], by linarith [h₁.1, hy₁.1]⟩)
+      (abs_sub_lt_iff.2 ⟨by linarith [h₂.2, hy₂.2], by linarith [h₄.2, hx₂.2]⟩))
 
 end Matching
 

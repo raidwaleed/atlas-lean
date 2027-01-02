@@ -12,6 +12,6 @@ The coefficients must reproduce the function throughout a ball, not merely appro
 
 ## In Mathlib
 
-- [Constant functions have a local expansion with only a degree-zero term](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Constructions.lean#L55 "analyticAt_const") (`Analytic/Constructions`)
-- [Forgetting an ℓᵖ norm on a pair gives an analytic map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/WithLp.lean#L26 "WithLp.analyticOn_ofLp") (`Analytic/WithLp`)
-- [On an open set, relative and neighbourhood analyticity agree](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Within.lean#L83 "IsOpen.analyticOn_iff_analyticOnNhd") (`Analytic/Within`)
+- [Constant functions have a local expansion with only a degree-zero term](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Analytic/Constructions.lean#L58 "analyticAt_const") (`Analytic/Constructions`)
+- [Forgetting an ℓᵖ norm on a pair gives an analytic map](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Analytic/WithLp.lean#L29 "WithLp.analyticOn_ofLp") (`Analytic/WithLp`)
+- [On an open set, relative and neighbourhood analyticity agree](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Analytic/Within.lean#L86 "IsOpen.analyticOn_iff_analyticOnNhd") (`Analytic/Within`)

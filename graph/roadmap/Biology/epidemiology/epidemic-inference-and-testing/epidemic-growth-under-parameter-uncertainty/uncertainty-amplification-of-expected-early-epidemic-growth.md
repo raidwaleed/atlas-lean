@@ -64,6 +64,10 @@ integral of a nonnegative function, which may be infinite.
     I_u'&=\bar S\tilde\beta_2 I_u/N-\gamma_2 I_u.
     \end{aligned}$$
 
+## Proof sketch
+
+Item 1 is extraction of a constant factor under either integral convention applied to the explicit exponential. For item 2, $x \mapsto e^{\alpha S_0 t x}$ is strictly convex, so strict Jensen gives $\mathbb E_+[e^{\alpha S_0 t z}]$ (equal to $W(t)$ in the integrable case) $> e^{\alpha S_0 t\, \mathbb{E}[z]} = 1$; the uniform case is $\frac12\int_{-1}^{1} e^{c z}\, dz = \sinh(c)/c$ with $c = \alpha S_0 t\ne0$. Item 3 is affine in $z$, so only the mean enters. Item 4 follows by writing each realization's SIR equations, multiplying by $p_k$ and summing, and absorbing the realization-dependent susceptible fractions into the rates $\tilde\beta_k$.
+
 ## Sources
 
 - G. Albi, L. Pareschi, M. Zanella, "Control with uncertain data of socially structured compartmental epidemic models", *Journal of Mathematical Biology* 82 (2021) 63, section "Socially structured models with uncertain inputs", Eqs. (17)–(22) and Remark 1 (the amplification observation is attributed there to Roberts 2013). <https://doi.org/10.1007/s00285-021-01617-y> (PMC8141280).

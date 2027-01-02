@@ -59,6 +59,11 @@ Jacobian inequality makes this map an isometry, which conjugates one lattice to 
 * Riccardo Benedetti, Carlo Petronio. *Lectures on Hyperbolic Geometry*, Chapter C
   (proof of geometric form in compact case in 50 pages).
 * Gopal Prasad, *Strong rigidity of ℚ-rank 1 lattices*, Invent. Math. 21 (1973), 255–286.
+* Gérard Besson, Gilles Courtois, Sylvestre Gallot, *Minimal entropy and Mostow's rigidity
+  theorems*, Ergodic Theory Dynam. Systems 16 (1996), 623–649,
+  <https://doi.org/10.1017/S0143385700009019>: the barycenter method (not read; unverified).
+* G. D. Mostow, *Quasi-conformal mappings in n-space and the rigidity of hyperbolic space forms*,
+  Publ. Math. IHÉS 34 (1968), 53–104: the first rigidity theorem (not read; unverified).
 -/
 
 @[expose] public section
@@ -3928,7 +3933,7 @@ private theorem PD1a_main {α : Type*} [MeasurableSpace α] (m : Measure α) {E 
   have mP : ∀ y : Minkowski n, AEStronglyMeasurable (fun a => PD1Psi (y, (z a, s)) • v a) m :=
     fun y => ((PD1a_meas_Psi.comp (hmz y)).aestronglyMeasurable).smul hv.1
   have hcs : Continuous fun p : (Minkowski n →L[ℝ] ℝ) × E => p.1.smulRight p.2 :=
-    ((ContinuousLinearMap.smulRightL ℝ (Minkowski n) E).continuous₂)
+    ((ContinuousLinearMap.smulRightL ℝ ℝ ℝ (Minkowski n) E).continuous₂)
   have mA : ∀ y : Minkowski n,
       AEStronglyMeasurable (fun a => (PD1A (y, (z a, s))).smulRight (v a)) m := fun y =>
     hcs.comp_aestronglyMeasurable (((PD1a_meas_A.comp (hmz y)).aestronglyMeasurable).prodMk hv.1)

@@ -5,3 +5,6 @@ The passage between unitary representations of a locally compact group and repre
 Mathematics Subject Classification (MSC2020): 22D20.
 
 - [Integrated unitary representations, compact operators and degree bounds: core results](core-results.md)
+- [Unitary representations and star representations of the group algebra](unitary-and-star-representations.md)
+- [Liminal locally compact groups](liminal-groups.md)
+- [Trace-class operators in irreducible unitary representations of a semisimple Lie group](trace-class-operators-of-semisimple-lie-groups.md)

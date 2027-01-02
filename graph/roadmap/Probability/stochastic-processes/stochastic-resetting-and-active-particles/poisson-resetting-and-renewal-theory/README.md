@@ -8,4 +8,3 @@ General theory of stochastic processes restarted at Poisson or general renewal e
 - [Universal mean first-passage time under Poisson resetting](general-mfpt-under-poisson-resetting.md)
 - [Coefficient-of-variation criterion for resetting advantage](coefficient-of-variation-criterion-for-resetting.md)
 - [Landau-like expansion and first-order resetting phase transition](first-order-resetting-phase-transition.md)
-- [Optimality of deterministic sharp restart among renewal protocols](sharp-restart-optimality-theorem.md)

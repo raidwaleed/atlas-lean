@@ -231,7 +231,6 @@ noncomputable def partialTotalStageZeroSourceCoordinate (q : ℕ) :
     subst z
     have hExt : eExtProvider = eExtCoordinate := by
       dsimp only [eExtProvider, eExtCoordinate]
-      congr 1
     refine ⟨Iso.refl _, ?_⟩
     refine ⟨HomologicalComplex.homologyMapIso
       (B.partialTotalCochainFiltrationStageIso 0) (-(q : ℤ)),
@@ -326,11 +325,11 @@ The stage isomorphism in `B.partialTotalStageZeroSourceCoordinate q` is heteroge
 to the homology isomorphism induced by `B.partialTotalCochainFiltrationStageIso 0` in the core
 degree of `(0, q)`. -/
 theorem partialTotalStageZeroSourceCoordinate_stageIso_heq (q : ℕ) :
-    HEq (B.partialTotalStageZeroSourceCoordinate q).2.1
+    HEq (B.partialTotalStageZeroSourceCoordinate q).2.val
       (HomologicalComplex.homologyMapIso
         (B.partialTotalCochainFiltrationStageIso 0)
         ((core).deg (0, q))) :=
-  (B.partialTotalStageZeroSourceCoordinate q).2.2.2.1
+  (B.partialTotalStageZeroSourceCoordinate q).2.property.2.1
 
 /-- Bottom-to-zero spectral homology in increasing-core coordinates.
 
@@ -357,7 +356,7 @@ theorem partialTotalStageZeroSourceIso_hom_eqToHom (q : ℕ) :
       simp only [Int.cast_ofNat_Int, Int.neg_zero]
       congr 1) := by
   simpa only [partialTotalStageZeroSourceIso] using
-    (B.partialTotalStageZeroSourceCoordinate q).2.2.2.2
+    (B.partialTotalStageZeroSourceCoordinate q).2.property.2.2
 
 /-- Stage-zero source transport respects mapping-cone homology coordinates.
 
@@ -376,14 +375,14 @@ theorem partialTotalStageZeroSourceIso_homology_compatibility (q : ℕ) :
           rw [CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat_deg]
           change -(q : ℤ) = -(0 : ℤ) - (q : ℤ)
           omega)).inv ≫
-      (B.partialTotalStageZeroSourceCoordinate q).2.1.inv ≫
+      (B.partialTotalStageZeroSourceCoordinate q).2.val.inv ≫
       (CochainComplex.mappingConeZeroSourceHomologyIso
         (B.partialTotalCochainFiltration.map
           (homOfLE (show (⊥ : EInt) ≤ (core).i₂ (0, q) by simp)))
         B.isZero_partialTotalCochainFiltration_obj_bot
         ((core).deg (0, q))).inv := by
   simpa only [partialTotalStageZeroSourceIso] using
-    (B.partialTotalStageZeroSourceCoordinate q).2.2.1
+    (B.partialTotalStageZeroSourceCoordinate q).2.property.1
 
 /-- Bottom-to-zero homology as the first core interval.
 
@@ -591,7 +590,7 @@ private theorem partialTotalSpectralStepZeroToFirstPage_B11At
       (φ := B.partialTotalRowQuotient 0)
       (e := ComplexShape.embeddingDownNat)
       (j := q) (j' := n₁) (hj' := hdeg)
-  let eStage := (B.partialTotalStageZeroSourceCoordinate q).2.1
+  let eStage := (B.partialTotalStageZeroSourceCoordinate q).2.val
   let eExt :=
     (B.partialTotal 0).extendHomologyIso
       ComplexShape.embeddingDownNat hdeg

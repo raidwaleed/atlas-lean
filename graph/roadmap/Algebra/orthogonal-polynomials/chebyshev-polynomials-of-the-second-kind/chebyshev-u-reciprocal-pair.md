@@ -9,14 +9,6 @@ $$
 U_n\!\left(\frac{u+v}{2}\right)=\frac{u^{n+1}-v^{n+1}}{u-v}.
 $$
 
-## Depends on
-
-- [Definition of the Chebyshev polynomials of the second kind](chebyshev-u.md)
-
-## Proof depends on
-
-- [Binet identity for a second-order recurrence with reciprocal roots](../../not-yet-classified/sub-mul-eq-pow-succ-sub-pow-succ-of-recu.md)
-
 ## Sources
 
 - [Kunle Adegoke, Robert Frontczak and Taras Goy, *Binomial Fibonacci Sums from Chebyshev Polynomials*, Journal of Integer Sequences 26 (2023), Article 23.9.6 (p. 2, definition of $U_n$ and equation (5))][adegoke2023binomial]. Here $u,v$ denote the roots $x\pm\sqrt{x^2-1}$ in (5), with $x=(u+v)/2$.

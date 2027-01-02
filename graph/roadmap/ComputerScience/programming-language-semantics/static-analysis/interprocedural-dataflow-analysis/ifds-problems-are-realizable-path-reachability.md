@@ -12,7 +12,8 @@ So the meet-over-all-valid-paths solution is found by solving a realizable-path 
 
 ## Depends on
 
-- [IFDS problems and the meet-over-all-valid-paths solution](ifds-problems-and-the-meet-over-all-valid-paths.md)
+- [IFDS problems](ifds-problems-and-the-meet-over-all-valid-paths.md)
+- [Meet-over-all-valid-paths solution of an IFDS problem](meet-over-all-valid-paths-solution.md)
 - [Representation relations of distributive functions](representation-relations-of-distributive-function.md)
 - [Supergraphs](supergraphs-and-valid-paths.md)
 - [Valid paths and IVP](valid-paths-and-ivp.md)

@@ -20,7 +20,7 @@ positions are distinct vertices even when their fragments agree. A hole (`2`) co
 neither allele. The removal bound counts vertices, not distinct row values.
 
 INSTANCE: an SNP matrix `M`, an `n × m` matrix over `{A, B, -}` whose rows are fragments and
-whose columns are SNPs, and an integer `K`.
+whose columns are SNPs, and a nonnegative integer `K`.
 QUESTION: can at most `K` fragments (rows) be removed so that the resulting matrix is feasible?
 
 The definitions are those of Lancia, Bafna, Istrail, Lippert and Schwartz (Section 1.3, pp.

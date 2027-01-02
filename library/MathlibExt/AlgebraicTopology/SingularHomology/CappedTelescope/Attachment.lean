@@ -70,7 +70,7 @@ private lemma glue_chain (i : ℕ) : IsIso (SSetPair.chainComplexMap (glue f i) 
   let b := Q.isColimitCokernelCoforkChainComplex Z
   let e := a.coconePointUniqueUpToIso (cokernelIsCokernel (F.map P.hom))
   let t := b.coconePointUniqueUpToIso (cokernelIsCokernel (F.map Q.hom))
-  let v := cokernel.map (F.map P.hom) (F.map Q.hom) (F.map u.hom.left) (F.map u.hom.right) sq.w
+  let v := cokernel.map (F.map P.hom) (F.map Q.hom) (F.map u.hom.left) (F.map u.hom.right) sq.w.symm
   have hv : IsIso v := isIso_cokernel_map_of_isPushout sq
   have ha : P.chainComplexπ Z ≫ e.hom = cokernel.π (F.map P.hom) :=
     a.comp_coconePointUniqueUpToIso_hom _ WalkingParallelPair.one

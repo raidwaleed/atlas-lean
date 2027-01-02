@@ -49,13 +49,15 @@ Euler's constant and $\log$ is natural.
 - [Sifted sums at the square-root cutoff](liouville-sifted-sums.md)
 - [Prime number theorem](../../prime-number-theorem/prime-number-theorem/prime-number-theorem.md)
 - [Explicit Mertens third theorem](../../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)
+- [Comparing bounded sieve weights at a reduced prime cutoff](sieve-weight-comparison-at-a-reduced-cutoff.md)
 
 ## Expansion
 
-- Sieve inequalities for the weighted counts.
-- Uniform bound on the sum of the divisor errors.
-- Vanishing of $f(s)$ for $0<s\le 2$.
-- Lower bound on $F(s)$ for $0<s\le 2$.
+Apply the comparison to the plus sequence with $x=z^2$ and $w=z$ for the
+uniform lower-weight obstruction. For upper weights at $D=z^s$ use the minus
+sequence with $w=\min(z,D)$ and $x=z^t$ for $s<t<2\min(s,1)$. Take the limit
+in $z$ before letting $t$ decrease to $s$. In both comparisons use the divisor
+estimates with exponent $A=3$. Treat $s=2$ by continuity.
 
 ## Sources
 

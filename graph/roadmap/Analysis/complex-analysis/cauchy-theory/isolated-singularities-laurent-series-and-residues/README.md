@@ -18,7 +18,7 @@ Laurent series, isolated singularities and the Casorati–Weierstrass and great 
 - [Residue theorem](residue-theorem/README.md)
 - [Residues](residues/README.md)
 - [Rouché's theorem](rouch-s-theorem/README.md)
-- [A holomorphic function not identically zero has finitely many zeros in a disc](finite-zeros-in-ball-of-not-identically.md)
+- [A function holomorphic near a closed disc and not identically zero in the disc has finitely many zeros there](finite-zeros-in-ball-of-not-identically.md)
 - [Casorati–Weierstrass theorem](casorati-weierstrass.md)
 - [Classification of isolated singularities](isolated-singularity-trichotomy.md)
 - [Laurent expansion on an annulus](laurent-expansion.md)

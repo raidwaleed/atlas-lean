@@ -13,6 +13,8 @@ import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 
 public section

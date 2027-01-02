@@ -107,7 +107,7 @@ example : (pInt * qInt).coeff (Finsupp.single 0 3) = 2 := by
   rw [Finsupp.support_single 0 (by norm_num), Finset.sum_singleton,
     single_three_sub_one]
   norm_num [pInt, qInt, single_zero_ne_single_one, Ne.symm single_zero_ne_single_one,
-    mixed_ne_square]
+    mixed_ne_square, Ne.symm mixed_ne_square]
 
 -- The constant and an unsupported degree-one monomial have zero coefficient.
 example : (pInt * qInt).coeff 0 = 0 := by
@@ -117,7 +117,7 @@ example : (pInt * qInt).coeff 0 = 0 := by
 example : (pInt * qInt).coeff (Finsupp.single 0 1) = 0 := by
   rw [pInt_isHomogeneous.coeff_mul_eq_sum_support,
     Finsupp.support_single 0 (by norm_num), Finset.sum_singleton]
-  norm_num [qInt]
+  norm_num [qInt, eq_comm]
 
 -- Either zero factor is covered by the same rule.
 example (m : Fin 2 →₀ ℕ) :

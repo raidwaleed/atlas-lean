@@ -449,7 +449,7 @@ private theorem direction [Finite ι] [Infinite k] (p : MvPolynomial ι k) (hp :
     simp only [t, coeff_sum] at he
     rw [Finset.sum_eq_single_of_mem v hv] at he
     · simp [n, coeff_monomial, mem_support_iff.mp hv] at he
-    · intro b _ hb; split <;> simp [coeff_monomial, hb]
+    · intro b _ hb; split <;> simp [coeff_monomial, hb]; grind
   have hex : ∃ c : ι → k, c i ≠ 0 ∧ aeval c t ≠ 0 := by
     by_contra! h
     apply ht
@@ -534,8 +534,8 @@ theorem linear_normalization [Infinite k] [Nontrivial R] (V : Submodule k R)
     by_cases h : Function.Injective (aeval (R := k) x)
     · exact ⟨_, x, hx, h, RingHom.Finite.of_surjective _
         ((AlgHom.range_eq_top _).mp ((Algebra.adjoin_range_eq_range_aeval k x).symm.trans hgen))⟩
-    obtain ⟨p, hp, hne⟩ := IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr
-      (mt (RingHom.injective_iff_ker_eq_bot (aeval (R := k) x)).mpr h))
+    obtain ⟨p, hp, hne⟩ := exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr
+      (mt (RingHom.injective_iff_ker_eq_bot (RingHomClass.toRingHom (aeval (R := k) x))).mpr h))
     obtain ⟨y, hy, hfin⟩ := projection V x hx hgen p hne hp
     let S := Algebra.adjoin k (Set.range y)
     let z (i : Fin n) : S := ⟨y i, Algebra.mem_adjoin_of_mem (Set.mem_range_self i)⟩

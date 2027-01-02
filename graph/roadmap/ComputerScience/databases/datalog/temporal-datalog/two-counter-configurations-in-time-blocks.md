@@ -34,7 +34,8 @@ intervals of this block and tests the labels only at the block start.
 ## Depends on
 
 - [Two-register Minsky programs and finite-run reachability](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
-- [Time intervals and metric ranges](datalogmtl-time-intervals.md)
+- [Time intervals in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Time points of an interval in real-time datalogMTL](datalogmtl-interval-time-points.md)
 - [Inputs for propositional datalogMTL with diamonds in rule heads](datalogmtl-diamond-inputs.md)
 - [Truth of a propositional metric atom on the real line](datalogmtl-real-time-truth.md)
 

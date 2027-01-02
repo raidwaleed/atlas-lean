@@ -630,16 +630,16 @@ private lemma sq_increment_stats (hB : IsPreBrownianReal B P) (hBF : Adapted F B
   have := hB.isGaussianProcess.isProbabilityMeasure
   have hBm : ∀ u, Measurable (B u) := fun u ↦ (hBF u).mono (F.le u) le_rfl
   have hlaw := hB.hasLaw_sub v r
-  have hd : ((nndist v r : ℝ≥0) : ℝ) = (v : ℝ) - r := by
-    rw [coe_nndist, NNReal.dist_eq, abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast hrv))]
+  have hd : ((nnDist v r : ℝ≥0) : ℝ) = (v : ℝ) - r := by
+    rw [coe_nnDist, NNReal.dist_eq, abs_of_nonneg (sub_nonneg.mpr (by exact_mod_cast hrv))]
   have hdm : Measurable fun ω ↦ B v ω - B r ω := (hBm v).sub (hBm r)
-  have h4g : Integrable (fun x : ℝ ↦ x ^ 4) (gaussianReal 0 (nndist v r)) := by
-    have h := (memLp_id_gaussianReal (μ := 0) (v := nndist v r) 4).integrable_norm_pow
+  have h4g : Integrable (fun x : ℝ ↦ x ^ 4) (gaussianReal 0 (nnDist v r)) := by
+    have h := (memLp_id_gaussianReal (μ := 0) (v := nnDist v r) 4).integrable_norm_pow
       (by norm_num)
     refine h.congr (Eventually.of_forall fun x ↦ ?_)
     simp only [id, Real.norm_eq_abs]
     exact (by decide : Even 4).pow_abs x
-  have hmap : P.map (fun ω ↦ B v ω - B r ω) = gaussianReal 0 (nndist v r) := hlaw.map_eq
+  have hmap : P.map (fun ω ↦ B v ω - B r ω) = gaussianReal 0 (nnDist v r) := hlaw.map_eq
   have h4 : Integrable (fun ω ↦ (B v ω - B r ω) ^ 4) P := by
     rw [← hmap] at h4g
     exact h4g.comp_measurable hdm

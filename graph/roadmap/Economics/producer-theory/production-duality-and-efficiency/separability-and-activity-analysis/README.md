@@ -21,3 +21,4 @@ Flagship mathematical results and companion definitions in separability, activit
 - [Farrell cost efficiency decomposition](farrell-efficiency-decomposition.md)
 - [Varian weak axiom of profit maximization](varian-weak-axiom-profit-max.md)
 - [Afriat nonparametric production frontier](afriat-production-efficiency.md)
+- [Houthakker's aggregation of fixed-coefficient firms with power-law capacities](houthakker-aggregation.md)

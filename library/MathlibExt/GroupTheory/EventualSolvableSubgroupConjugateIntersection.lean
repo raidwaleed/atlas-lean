@@ -259,7 +259,7 @@ end Actions
 variable {X : Type} [Fintype X] [DecidableEq X]
 
 private lemma supported_count (H : Subgroup (Perm X)) [Group.IsSolvable H]
-    (s : Finset (Perm X)) (u : Finset X) (h : ∀ g ∈ s, g ∈ H ∧ g.support ⊆ u) :
+    (s : Finset (Perm X)) (u : Finset X) (h : ∀ g ∈ s, g ∈ H ∧ g.supportFinset ⊆ u) :
     #s ≤ 256 ^ #u := by
   let F := fixingSubgroup H (u : Set X)ᶜ
   let Y := SubMulAction.ofFixingSubgroup H (u : Set X)ᶜ
@@ -269,7 +269,7 @@ private lemma supported_count (H : Subgroup (Perm X)) [Group.IsSolvable H]
     change Nat.card (↥((u : Set X)ᶜᶜ)) = _
     rw [compl_compl, Nat.card_eq_fintype_card, ← Set.toFinset_card, Finset.toFinset_coe]
   have ho (g : s) (x : X) (hx : x ∉ u) : g.val x = x :=
-    notMem_support.mp (fun hm ↦ hx ((h _ g.property).2 hm))
+    notMem_supportFinset_iff.mp (fun hm ↦ hx ((h _ g.property).2 hm))
   let e (g : s) : F := ⟨⟨g.val, (h _ g.property).1⟩, (mem_fixingSubgroup_iff H).mpr (ho g)⟩
   obtain ⟨d, hd⟩ := Group.IsSolvable.solvable (G := F)
   rw [← Fintype.card_coe, ← hY]
@@ -344,18 +344,18 @@ end
 least half the parent. Otherwise each translation has two fixed endpoints, so on the
 child orbits the permutation commutes with all translations and fixes a point. -/
 private lemma displacement (g : H) (i : ℕ) (x : X) (h : g.val x ∉ cell H (i + 1) x) :
-    #(cell H i x) ≤ 2 * #(cell H i x ∩ g.val.support) := by
+    #(cell H i x) ≤ 2 * #(cell H i x ∩ g.val.supportFinset) := by
   classical
   let A := Subgroup.derivedSeries H i
   let B := Subgroup.derivedSeries H (i + 1)
   let U := cell H i x
-  let F := U \ g.val.support
+  let F := U \ g.val.supportFinset
   have hfix {z : X} (hz : z ∈ F) : g • blockOf B z = blockOf B z := by
-    rw [← blockOf_smul, show g • z = z from notMem_support.mp (mem_sdiff.mp hz).2]
+    rw [← blockOf_smul, show g • z = z from notMem_supportFinset_iff.mp (mem_sdiff.mp hz).2]
   by_contra! hn
-  have hf : #(U ∩ g.val.support) < #F := by
-    have := card_inter_add_card_sdiff U g.val.support
-    change 2 * #(U ∩ g.val.support) < #U at hn
+  have hf : #(U ∩ g.val.supportFinset) < #F := by
+    have := card_inter_add_card_sdiff U g.val.supportFinset
+    change 2 * #(U ∩ g.val.supportFinset) < #U at hn
     unfold F
     omega
   have pair (t : A) : ∃ z ∈ F, t • z ∈ F := by
@@ -388,17 +388,17 @@ private def level (g : Perm X) (x : X) :=
 
 private def patch (g : Perm X) (x : X) := cell H (level H g x) x
 
-private lemma patch_size {g : Perm X} (hg : g ∈ H) {x : X} (hx : x ∈ g.support) :
-    #(patch H g x) ≤ 2 * #(patch H g x ∩ g.support) ∧
-    2 ≤ #(patch H g x ∩ g.support) ∧ (g x ∉ near H x → 4 < #(patch H g x)) := by
+private lemma patch_size {g : Perm X} (hg : g ∈ H) {x : X} (hx : x ∈ g.supportFinset) :
+    #(patch H g x) ≤ 2 * #(patch H g x ∩ g.supportFinset) ∧
+    2 ≤ #(patch H g x ∩ g.supportFinset) ∧ (g x ∉ near H x → 4 < #(patch H g x)) := by
   classical
   by_cases hy : g x ∈ near H x
   · have hp : patch H g x = near H x := by rw [patch, level, ite_eq_left hy]; rfl
     rw [hp]
-    have h2 : 1 < #(near H x ∩ g.support) := by
+    have h2 : 1 < #(near H x ∩ g.supportFinset) := by
       refine one_lt_card.mpr ⟨x, mem_inter.mpr ⟨near_self H x, hx⟩, g x,
-        mem_inter.mpr ⟨hy, mem_support.mpr ?_⟩, (mem_support.mp hx).symm⟩
-      exact g.injective.ne (mem_support.mp hx)
+        mem_inter.mpr ⟨hy, mem_supportFinset_iff.mpr ?_⟩, (mem_supportFinset_iff.mp hx).symm⟩
+      exact g.injective.ne (mem_supportFinset_iff.mp hx)
     have := near_size H x
     exact ⟨by omega, h2, fun h ↦ (h hy).elim⟩
   · have h0 : depth H x ≠ 0 := by
@@ -414,14 +414,14 @@ private lemma patch_size {g : Perm X} (hg : g ∈ H) {x : X} (hx : x ∈ g.suppo
     have hd := displacement H ⟨g, hg⟩ i x (by rw [hi]; exact hy)
     have hp : patch H g x = cell H i x := by simp [patch, level, hy, i]
     rw [hp]
-    exact ⟨hd, by change #(cell H i x) ≤ 2 * #(cell H i x ∩ g.support) at hd; omega,
+    exact ⟨hd, by change #(cell H i x) ≤ 2 * #(cell H i x ∩ g.supportFinset) at hd; omega,
       fun _ ↦ h4⟩
 
 /-- Take maximal patches first. They are disjoint, since derived orbits are nested or
 disjoint. A move outside the small neighborhood forces one patch to use at least three
 points of support, including when entire two-point blocks move. -/
-private lemma cover_aux {g : Perm X} (hg : g ∈ H) (T : Finset X) (hT : T ⊆ g.support)
-    (hclosed : ∀ y ∈ T, patch H g y ∩ g.support ⊆ T) :
+private lemma cover_aux {g : Perm X} (hg : g ∈ H) (T : Finset X) (hT : T ⊆ g.supportFinset)
+    (hclosed : ∀ y ∈ T, patch H g y ∩ g.supportFinset ⊆ T) :
     ∃ s : Finset X, T ⊆ s.biUnion (patch H g) ∧ #(s.biUnion (patch H g)) ≤ 2 * #T ∧
       2 * #s ≤ #T ∧ (2 * #s = #T → ∀ y ∈ T, g y ∈ near H y) := by
   induction T using Finset.strongInductionOn with
@@ -433,22 +433,22 @@ private lemma cover_aux {g : Perm X} (hg : g ∈ H) (T : Finset X) (hT : T ⊆ g
     let R := T \ B
     have hsub : R ⊂ T := ssubset_iff_of_subset (sdiff_subset) |>.mpr
       ⟨x, hx, fun h ↦ (mem_sdiff.mp h).2 (cell_self H _ x)⟩
-    have hc : ∀ y ∈ R, patch H g y ∩ g.support ⊆ R := by
+    have hc : ∀ y ∈ R, patch H g y ∩ g.supportFinset ⊆ R := by
       intro y hy z hz
       obtain ⟨hyT, hyB⟩ := mem_sdiff.mp hy
       refine mem_sdiff.mpr ⟨hclosed y hyT hz, fun hzB ↦ hyB ?_⟩
       exact cell_nested H (hmin y hyT) hzB (mem_inter.mp hz).1 (cell_self H _ y)
     obtain ⟨s, hs, hsize, hcard, he⟩ := ih R hsub (sdiff_subset.trans hT) hc
-    have hsum : #(B ∩ g.support) + #R = #T := by
-      have e : B ∩ g.support = T ∩ B := by
+    have hsum : #(B ∩ g.supportFinset) + #R = #T := by
+      have e : B ∩ g.supportFinset = T ∩ B := by
         ext y
         exact ⟨fun h ↦ mem_inter.mpr ⟨hclosed x hx h, (mem_inter.mp h).1⟩,
           fun h ↦ mem_inter.mpr ⟨(mem_inter.mp h).2, hT (mem_inter.mp h).1⟩⟩
       rw [e]
       exact card_inter_add_card_sdiff _ _
     obtain ⟨hb, hb2, _⟩ := patch_size H hg (hT hx)
-    change #B ≤ 2 * #(B ∩ g.support) at hb
-    change 2 ≤ #(B ∩ g.support) at hb2
+    change #B ≤ 2 * #(B ∩ g.supportFinset) at hb
+    change 2 ≤ #(B ∩ g.supportFinset) at hb2
     have hi := card_insert_le x s
     refine ⟨insert x s, ?_, ?_, by omega, ?_⟩
     · rw [biUnion_insert]
@@ -469,12 +469,12 @@ private def covered (S V : Finset X) :=
   S.biUnion fun x ↦ if x ∈ V then near H x else cell H (depth H x - 1) x
 
 private lemma cover_exists {g : Perm X} (hg : g ∈ H) {m j : ℕ}
-    (hm : #g.support = m) (hj : j ≤ Fintype.card X) (hk : (m - 1) / 2 ≤ j)
-    (he : (∀ y ∈ g.support, g y ∈ near H y) → m / 2 ≤ j) :
+    (hm : #g.supportFinset = m) (hj : j ≤ Fintype.card X) (hk : (m - 1) / 2 ≤ j)
+    (he : (∀ y ∈ g.supportFinset, g y ∈ near H y) → m / 2 ≤ j) :
     ∃ U ∈ powersetCard j (univ : Finset X), ∃ S ∈ U.powerset, ∃ V ∈ U.powerset,
-      g.support ⊆ covered H S V ∧ #(covered H S V) ≤ 2 * m := by
+      g.supportFinset ⊆ covered H S V ∧ #(covered H S V) ≤ 2 * m := by
   obtain ⟨s, hs, hsize, hcard, hnear⟩ :=
-    cover_aux H hg g.support Subset.rfl (fun _ _ ↦ inter_subset_right)
+    cover_aux H hg g.supportFinset Subset.rfl (fun _ _ ↦ inter_subset_right)
   have hsj : #s ≤ j := by
     rcases hcard.eq_or_lt with h | h
     · have := he (hnear h)
@@ -512,10 +512,10 @@ private def factor : ℕ := 2 * 2 * 256 ^ 2
 
 private lemma support_count (H : Subgroup (Perm X)) [Group.IsSolvable H]
     (s : Finset (Perm X)) {m j : ℕ} (hj : j ≤ m) (hn : m ≤ Fintype.card X)
-    (hk : (m - 1) / 2 ≤ j) (hs : ∀ g ∈ s, g ∈ H ∧ #g.support = m ∧
-      ((∀ y ∈ g.support, g y ∈ near H y) → m / 2 ≤ j)) :
+    (hk : (m - 1) / 2 ≤ j) (hs : ∀ g ∈ s, g ∈ H ∧ #g.supportFinset = m ∧
+      ((∀ y ∈ g.supportFinset, g y ∈ near H y) → m / 2 ≤ j)) :
     #s ≤ (Fintype.card X).choose j * factor ^ m := by
-  let p (g : Perm X) (S V : Finset X) := g.support ⊆ covered H S V ∧ #(covered H S V) ≤ 2 * m
+  let p (g : Perm X) (S V : Finset X) := g.supportFinset ⊆ covered H S V ∧ #(covered H S V) ≤ 2 * m
   let q (g : Perm X) (U S : Finset X) := ∃ V ∈ U.powerset, p g S V
   let r (g : Perm X) (U : Finset X) := ∃ S ∈ U.powerset, q g U S
   have hc (g) (hg : g ∈ s) : ∃ U ∈ powersetCard j univ, r g U :=
@@ -668,7 +668,7 @@ private lemma good_count (hn : 72 ≤ Fintype.card X) :
       rw [card_insert_of_notMem hx, pow_succ, mul_assoc]
       exact ih.trans (mul_le_mul_of_nonneg_left (step T x) (by positivity))
   have h := aux univ
-  rw [card_univ, ← Real.exp_nat_mul, mul_div_cancel₀ _ hp.ne'] at h
+  rw [card_univ, ← Real.exp_natCast_mul, mul_div_cancel₀ _ hp.ne'] at h
   exact h
 
 private lemma even_count (hn : 72 ≤ Fintype.card X) :
@@ -742,7 +742,7 @@ private lemma cycles_bound (s : Multiset ℕ) (h : ∀ a ∈ s, 2 ≤ a) :
     rw [Multiset.prod_cons, Multiset.sum_cons, Multiset.card_cons, pow_add]
     exact ⟨Nat.mul_le_mul Nat.lt_two_pow_self.le hp, by omega⟩
 
-private lemma fiber_bound (g t : Perm X) {m : ℕ} (hm : #g.support = m)
+private lemma fiber_bound (g t : Perm X) {m : ℕ} (hm : #g.supportFinset = m)
     (s : Finset (Perm X)) (h : ∀ σ ∈ s, σ * g * σ⁻¹ = t) :
     #s ≤ (Fintype.card X - m)! * 2 ^ m * (m / 2)! := by
   rcases s.eq_empty_or_nonempty with he | ⟨τ, hτ⟩
@@ -772,10 +772,10 @@ section Matches
 variable (H K : Subgroup (Perm X)) [Group.IsSolvable H] [Group.IsSolvable K]
 
 open Classical in
-private def layer (m : ℕ) := univ.filter fun g : Perm X ↦ g ∈ H ∧ #g.support = m
+private def layer (m : ℕ) := univ.filter fun g : Perm X ↦ g ∈ H ∧ #g.supportFinset = m
 
 private def crossing (m : ℕ) := (layer H m).filter fun g ↦
-  ¬∀ y ∈ g.support, g y ∈ near H y
+  ¬∀ y ∈ g.supportFinset, g y ∈ near H y
 
 private def candidates (m : ℕ) :=
   (crossing H m ×ˢ layer K m) ∪ (layer H m ×ˢ crossing K m)
@@ -803,7 +803,7 @@ private lemma candidate_count {m : ℕ} (hm : m ≤ Fintype.card X) :
 
 open Classical in
 private def bad (m : ℕ) := (evenGood H K).filter fun σ ↦
-  ∃ g ∈ H, #g.support = m ∧ σ * g * σ⁻¹ ∈ K
+  ∃ g ∈ H, #g.supportFinset = m ∧ σ * g * σ⁻¹ ∈ K
 
 private lemma bad_count {m : ℕ} (hm : 2 ≤ m) :
     #(bad H K m) ≤ #(candidates H K m) * ((Fintype.card X - m)! * 2 ^ m * (m / 2)!) := by
@@ -814,15 +814,15 @@ private lemma bad_count {m : ℕ} (hm : 2 ≤ m) :
     let t := σ * g * σ⁻¹
     have h₁ : g ∈ layer H m := mem_filter.mpr ⟨mem_univ _, hg, he⟩
     have h₂ : t ∈ layer K m := mem_filter.mpr ⟨mem_univ _, ht, by
-      rw [show t = σ * g * σ⁻¹ from rfl, card_support_conj, he]⟩
+      rw [show t = σ * g * σ⁻¹ from rfl, card_supportFinset_conj, he]⟩
     refine ⟨(g, t), mem_union.mpr ?_, rfl⟩
-    by_cases h : ∀ y ∈ g.support, g y ∈ near H y
+    by_cases h : ∀ y ∈ g.supportFinset, g y ∈ near H y
     · right
       refine mem_product.mpr ⟨h₁, mem_filter.mpr ⟨h₂, fun he' ↦ ?_⟩⟩
-      obtain ⟨x, hx⟩ := card_pos.mp (show 0 < #g.support by omega)
+      obtain ⟨x, hx⟩ := card_pos.mp (show 0 < #g.supportFinset by omega)
       have hx' : t (σ x) = σ (g x) := by simp [t]
-      have hne := mem_support.mp hx
-      have hm' : σ x ∈ t.support := mem_support.mpr (by rw [hx']; exact σ.injective.ne hne)
+      have hne := mem_supportFinset_iff.mp hx
+      have hm' : σ x ∈ t.supportFinset := mem_supportFinset_iff.mpr (by rw [hx']; exact σ.injective.ne hne)
       have hs := (mem_filter.mp (mem_filter.mp hgood).1).2 x (mem_univ _)
       exact hs (g x) (h x hx) hne (hx' ▸ he' (σ x) hm')
     · exact Or.inl (mem_product.mpr ⟨mem_filter.mpr ⟨h₁, h⟩, h₂⟩)
@@ -887,8 +887,8 @@ private lemma exists_even (H K : Subgroup (Perm X)) [Group.IsSolvable H] [Group.
   have hsub : evenGood H K ⊆ I.biUnion (bad H K) := by
     intro σ hσ
     obtain ⟨g, hg, ht, hne⟩ := h σ (mem_filter.mp hσ).2
-    exact mem_biUnion.mpr ⟨#g.support, mem_Icc.mpr
-      ⟨two_le_card_support_of_ne_one hne, card_le_univ _⟩,
+    exact mem_biUnion.mpr ⟨#g.supportFinset, mem_Icc.mpr
+      ⟨two_le_card_supportFinset_of_ne_one hne, card_le_univ _⟩,
       mem_filter.mpr ⟨hσ, g, hg, rfl, ht⟩⟩
   have hbad (m : ℕ) (hm : m ∈ I) :
       (n : ℝ) * #(bad H K m) ≤ n.factorial * weight m := by

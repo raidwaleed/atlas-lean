@@ -31,6 +31,7 @@
 - [Wright–Fisher martingale-problem solutions are weak solutions of the equation](wf-martingale-problem-solutions-are-weak-sde-sol.md)
 - [Jacobi eigenbasis of the Wright–Fisher generator with mutation](jacobi-eigenbasis-with-mutation.md)
 - [Uniqueness of the Dirichlet stationary law under parent-independent mutation](dirichlet-stationary-law-under-parent-independent-mutation.md)
+- [The moment equations of the parent-independent Wright–Fisher generator determine the Dirichlet law](moment-equations-determine-the-dirichlet-law.md)
 - [Sampling consistency and exchangeability for diffusion samples](sampling-consistency-and-exchangeability.md)
 - [Tie partitions of samples from symmetric Dirichlet frequencies](tie-partitions-of-symmetric-dirichlet-samples.md)
 - [Infinite-alleles limits of finite-allele diffusions](infinite-alleles-and-finite-allele-limits.md)

@@ -12,14 +12,6 @@ be the generating function of these numbers from the index $m$ on (for $m = 0$, 
 
 $$x^2\, y(x)^2 - \Big(1 - \sum_{k=1}^{m+1} x^k\Big)\, y(x) + x^m = 0.$$
 
-## Depends on
-
-- [Waterman's recursion](../../mccaskill-partition-function-for-rna-folding/waterman-number.md)
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 Other pages state these related results. When every pair of positions may pair, $S_m(n)$ is the [number of secondary structures](../../mccaskill-partition-function-for-rna-folding/card-structures-eq-waterman-number.md) on $n$ positions with minimum hairpin size $m$, so $y(x)$ counts these structures by length from length $m$ on.

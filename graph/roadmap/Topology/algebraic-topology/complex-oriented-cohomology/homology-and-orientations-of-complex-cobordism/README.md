@@ -1,5 +1,9 @@
 # Homology and orientations of complex cobordism
 
+Mathematics Subject Classification (MSC2020): 57R77.
+
+- [Complex and special unitary cobordism: core results](complex-and-special-unitary-core-results.md)
+
 ## Pages
 
 - [Finite projective skeleta have compatible dual homology bases](finite-projective-skeleta-have-compatible-dual-homology-bases.md)

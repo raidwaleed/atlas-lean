@@ -103,7 +103,7 @@ theorem exists_tendsto_atTop_inf_measure_levelSet_pos
   let : IsProbabilityMeasure μIcc01 := ⟨hmass⟩
   let L (n : ℕ) := eLpNorm (f n) 1 μIcc01
   let y (n : ℕ) := (L n).toReal / 2
-  have hfin (n : ℕ) : L n ≠ ∞ := ((hf_L2 n).mono_exponent (by norm_num : (1 : ℝ≥0∞) ≤ 2)).ne
+  have hfin (n : ℕ) : L n ≠ ∞ := ((hf_L2 n).mono_exponent (by norm_num : (1 : ℝ≥0∞) ≤ 2)).eLpNorm_lt_top.ne
   refine ⟨y, tendsto_atTop.mpr fun b => ?_, ?_⟩
   · have he : ∀ᶠ n in atTop, ENNReal.ofReal (2 * max b 0) < L n :=
       hL1_div.eventually_const_lt ENNReal.ofReal_lt_top
@@ -128,7 +128,7 @@ theorem exists_tendsto_atTop_inf_measure_levelSet_pos
   by_cases h0 : L n = 0
   · have hs : s = univ := by ext x; simp [s, y, h0]
     rw [hs, hmass]
-    simpa using pow_le_pow_left' hd1 2
+    simpa using pow_le_pow_left hd1 2
   have hf := (hf_L2 n).aestronglyMeasurable
   have hsm : NullMeasurableSet s μIcc01 := by
     simpa only [s, Real.norm_eq_abs] using

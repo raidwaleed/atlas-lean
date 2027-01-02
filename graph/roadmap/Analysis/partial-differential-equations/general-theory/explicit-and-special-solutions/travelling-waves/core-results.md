@@ -1,6 +1,6 @@
 # Speed and stability of travelling fronts in reaction–diffusion systems: core results
 
-Solutions that move with constant speed and unchanged shape: existence and speed of fronts and pulses, their uniqueness, and how general solutions approach them.
+Solutions that move with constant speed and unchanged shape, and fronts whose shape varies periodically as they advance through a periodic medium: existence and speed of fronts and pulses, their uniqueness, and how general solutions approach them.
 
 Mathematics Subject Classification (MSC2020): 35C07.
 

@@ -13,6 +13,16 @@ $2/(TL)$ as $TL\to\infty$. For $\alpha=0$ or $1$ the variance is zero
 identically. This is a single-chromosome, fixed-ancestry-proportion
 idealization, not total variance across pedigrees or genomes.
 
+## Proof sketch
+
+The bounded, jointly measurable piecewise-constant process permits
+Fubini. Integrating its covariance yields
+$2\alpha(1-\alpha)L^{-2}\int_0^L(L-d)e^{-Td}\,dd$.
+Evaluation gives the formula. Taylor expansion at zero gives the first
+limit; division by $TL$ gives the large-exposure behavior. In particular
+the normalized factor is in $(0,1]$, also seen by averaging a covariance
+kernel bounded above by its value at zero.
+
 ## Depends on
 
 - [Stationary ancestry model and its covariance](poisson-switch-markov-model-of-local-ancestry-al.md)

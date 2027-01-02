@@ -237,12 +237,12 @@ private def sheetMap {x : X} (a : (p ⁻¹' {x})) : (T.lower ⁻¹' {x}) :=
 private lemma sheet_nat {y z : X} (γ : Path.Homotopic.Quotient y z) (a : (p ⁻¹' {y})) :
     T.sheetMap (hp.monodromy γ a) = T.covering.monodromy γ (T.sheetMap a) := by
   obtain ⟨l⟩ := γ
-  let g := hp.liftPath l a (l.source.trans a.2.symm)
+  let g := hp.liftPath (⟨l, by fun_prop⟩) a (l.source.trans a.2.symm)
   apply Subtype.ext
   apply Eq.symm
   apply T.covering.monodromy_eq_apply_one (γ := l) (e := T.sheetMap a) (Γ := T.upper.comp g)
   · exact funext fun t ↦ (congrFun T.triangle _).trans (congrFun (hp.liftPath_lifts ..) t)
-  · exact congrArg T.upper (hp.liftPath_zero l a (l.source.trans a.2.symm))
+  · exact congrArg T.upper (hp.liftPath_zero (⟨l, by fun_prop⟩) a (l.source.trans a.2.symm))
 
 private lemma eq_transport {y z : X} (γ : Path.Homotopic.Quotient y z) (a b : (p ⁻¹' {y})) :
     T.upper (hp.monodromy γ a).val = T.upper (hp.monodromy γ b).val ↔

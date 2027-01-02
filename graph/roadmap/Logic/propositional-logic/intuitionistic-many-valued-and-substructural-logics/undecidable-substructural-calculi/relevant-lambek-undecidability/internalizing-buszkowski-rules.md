@@ -11,6 +11,12 @@ $$
 
 The right-division case used in §4 has $\Pi\to A$ in the $/$-only language, and uses $\mathbf{L}^*_{/}+\mathcal R$ and ${!}\mathbf{L}^*_{/}$. The subset may depend on the sequent; it cannot in general be replaced by all of $\mathcal G_{\mathcal R}$, since the modality does not permit weakening.
 
+## Proof sketch
+
+For the right-division converse, consider the cut-based decoding of the two normalized configurations: the first uses $p\to r/q$ derived from the first Buszkowski rule, and the second uses $p/q\to r$ derived from the second Buszkowski rule. In each case admissible cuts recover the conclusion with the marked prefix removed (§4, p. 13).
+
+In the source's normalization for the right-division converse, the left modality rule is put next to the right-division left rule with the same active formula, giving the two code cases on pp. 12–13.
+
 ## Depends on
 
 - [Lambek calculi extended by Buszkowski rules](buszkowski-rule-extensions.md)

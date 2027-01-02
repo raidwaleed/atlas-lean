@@ -146,14 +146,14 @@ example : Equiv.Perm.sign swapSelection.permutation = -1 := by
     simp only [swapSelection] at hmono
     rw [hp.1, hp.2] at hmono
     simp at hmono
-  have hsupp : swapSelection.permutation.support.card = 2 := by
-    have h1 : swapSelection.permutation.support.card ≤ 2 :=
+  have hsupp : swapSelection.permutation.supportFinset.card = 2 := by
+    have h1 : swapSelection.permutation.supportFinset.card ≤ 2 :=
       (Finset.card_le_univ _).trans (by rw [Fintype.card_fin, hc])
-    have h2 : swapSelection.permutation.support.card ≠ 0 := by
-      rwa [ne_eq, Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff]
-    have h3 := Equiv.Perm.card_support_ne_one swapSelection.permutation
+    have h2 : swapSelection.permutation.supportFinset.card ≠ 0 := by
+      rwa [ne_eq, Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff]
+    have h3 := Equiv.Perm.card_supportFinset_ne_one swapSelection.permutation
     omega
-  exact (Equiv.Perm.card_support_eq_two.mp hsupp).sign_eq
+  exact (Equiv.Perm.card_supportFinset_eq_two.mp hsupp).sign_eq
 
 /-- $X \to 2X$ together with the outflow $X \to \emptyset$. -/
 def autocatalysisWithOutflow : RealExponentNetwork (Fin 1) (Fin 2) where

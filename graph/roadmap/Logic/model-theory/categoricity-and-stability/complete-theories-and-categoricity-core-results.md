@@ -15,15 +15,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Classification of models of an uncountably categorical countable theory by dimension over a strongly minimal set: [Dimension of models of uncountably categorical theories](dimension-of-models-of-uncountably-categorical-theories.md), for complete theories
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. The Łoś–Vaught test for completeness by categoricity
 2. Completeness of the theory of algebraically closed fields of a given characteristic, and the Lefschetz principle
 3. The Baldwin–Lachlan countable spectrum theorem: a complete uncountably categorical theory in a countable language has one or countably infinitely many countable models
-4. Categoricity above the size of the language transfers to all larger cardinalities for complete first-order theories
+4. Categoricity above the size of the language transfers to all larger cardinalities for complete first-order theories; a part, a special case or a related result is on [Morley's categoricity theorem](morley-categoricity-theorem.md)
 5. Zilber's theorem that totally categorical theories are not finitely axiomatisable
-6. Classification of models of an uncountably categorical countable theory by dimension over a strongly minimal set
-7. Cherlin–Harrington–Lachlan theorem that a countably categorical, ω-stable theory has finite Morley rank
+6. Cherlin–Harrington–Lachlan theorem that a countably categorical, ω-stable theory has finite Morley rank
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

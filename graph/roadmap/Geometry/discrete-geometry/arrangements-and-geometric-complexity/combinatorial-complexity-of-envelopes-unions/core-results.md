@@ -27,7 +27,7 @@ A good expansion replaces this node by pages that each state one result and cite
 6. Near-linear union complexity of planar triangles whose angles have a common positive lower bound
 7. Worst-case combinatorial complexity of Euclidean Voronoi diagrams in fixed dimension via lifting and the upper bound theorem
 8. The Clarkson–Shor theorem on numbers of configurations at small level
-9. The subcubic upper bound for the number of halving planes of an even-sized point set in general position in three dimensions
+9. The subcubic upper bound for the number of halving triangles of a point set of odd size in general position in three dimensions
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

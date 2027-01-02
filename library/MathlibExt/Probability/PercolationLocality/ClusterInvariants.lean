@@ -94,6 +94,7 @@ theorem record_invariants (o : V) (ω : Sym2 V → Bool) (n : ℕ) : let s := re
       (∀ z ∈ discovered o t, z ∈ gcluster G ω o) ∧ t.tested ⊆ touching G (discovered o t)
     change I (P.run (emptyRecord V) ω (n+1))
     rw [BondProcedure.run]
+    dsimp only
     cases hq : P.query (P.run (emptyRecord V) ω n) with
     | none => exact ih
     | some e =>

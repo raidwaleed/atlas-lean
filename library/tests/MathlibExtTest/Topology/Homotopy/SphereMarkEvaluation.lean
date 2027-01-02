@@ -18,7 +18,7 @@ open scoped unitInterval
 -- In dimension zero the missing connectedness hypothesis is real: a homotopy of the
 -- antipode cannot acquire a fixed point, since its evaluation tracks are all constant.
 example : ¬∃ g : C(TopCat.sphere.{0} 0, TopCat.sphere.{0} 0),
-    (AlgebraicTopology.sphereAntipodalHomeo 0 : C(_, _)).Homotopic g ∧ ∃ x, g x = x := by
+    (Homeomorph.toContinuousMap (AlgebraicTopology.sphereAntipodalHomeo 0) : C(_, _)).Homotopic g ∧ ∃ x, g x = x := by
   rintro ⟨g, ⟨H⟩, x, hx⟩
   have joined := H.evalAt x
   have eq := joined.source.symm.trans

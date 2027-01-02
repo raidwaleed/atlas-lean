@@ -16,6 +16,10 @@ $$
 
 It applies to quantum states through $\mathbb P=\sum_{\sigma}|\Psi(x_1,\sigma_1,\dots,x_N,\sigma_N)|^2dx$. Equivalently the best constant $c_{\mathrm{LO}}$ satisfies $c_{\mathrm{LO}}\le1.58$; it also satisfies $c_{\mathrm{LO}}\ge1.44$. Lieb first proved such a bound with constant $8.52$ (1979), and Lieb and Oxford improved it to $1.68$ (1981).
 
+## Proof sketch
+
+Lewin, Lieb and Seiringer bound the indirect energy at fixed density from below (their Eq. (3) infimum) by $-\mathcal K(\mu,\nu)\int\rho^{4/3}$ for every pair of radial probability measures $\mu,\nu$ with finite self-energy $D(\mu,\mu)<\infty$ (their Theorem 1, Eq. (26), with $\mathcal K(\mu,\nu)=\frac32(2I(\mu,\nu)D(\mu,\mu)^2)^{1/3}$; $\mu=\delta_0$ is excluded): smear the point charges by $\mu$, apply Onsager's electrostatic lemma, control the smearing error with $\nu$, and optimize locally in the density, giving $c_{\mathrm{LO}}\le\inf_{\mu,\nu}\mathcal K(\mu,\nu)$ over that class (their Eqs. (8) and (26)). In §5 they evaluate $\mathcal K$ numerically at explicit trial measures, reporting the numerical bound $c_{\mathrm{LO}}\le1.5765$ (their Eq. (79)) and reporting that the computed value is stable as the grid size and the cutoff are varied (their Table 4); no global optimality of the trial data is needed. 
+
 ## Context
 
 Research (established). The inequality is an exact constraint built into non-empirical exchange-correlation functionals such as PBE and SCAN. Determining the optimal constant is a separate open problem, recorded on the page of the optimal Lieb–Oxford constant in this field.

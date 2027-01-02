@@ -6,19 +6,17 @@ $$\Phi_n(X,t)=\varphi^{\circ n}(X)-t.$$
 
 At a specified value $t_0$, the roots in $X$ are the solutions of $\varphi^{\circ n}(X)=t_0$. The superscript denotes repeated substitution, not an ordinary power of a polynomial.
 
-## Depends on
+## Remarks
 
-- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+The definition uses:
+
+- [Substitution of one univariate polynomial into another](../../../polynomials/univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md), for $\varphi\circ\varphi^{\circ n}$.
+
+## Informally uses
+
 - [Field](../../../rings-and-fields/field.md)
 - [Composition of regular functions](../../../polynomials/polynomial-maps-between-affine-spaces/comp.md), for substitution in one variable.
-
-## Proof depends on
-
-None; this is a definition.
-
-## Expansion
-
-Define the parameter-dependent polynomial by successive substitution as in Aitken–Hajir–Maire, (1.1), p. 856.
+- [Root of a polynomial](../../../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/root-of-a-polynomial.md), for the roots in $X$ at a specified value of $t$.
 
 ## Sources
 

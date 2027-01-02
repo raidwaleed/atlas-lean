@@ -12,7 +12,8 @@ public import CSLibExt.Complexity.NPComplete.ZeroForcingNumberDefs
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Complexity.KeyTheorems.PHCollapse
 public import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Correct
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.MapFirst
 import MathlibExt.Computability.TuringMachine.Composition
@@ -128,7 +129,10 @@ private theorem runLoop (p : Polynomial ℕ) (f : Bits → ℕ → Bits)
       rw [Function.iterate_succ_apply, hs, ih _ k (by simpa using hk)]
       simp [List.range_succ]
 
-private theorem polyFlatMapRange {f : Bits → ℕ → Bits} {g : Bits → Bits}
+/-- Suppose `g` is polynomial-time and `f` is polynomial-time when given the first frame of
+its input and the length of the remaining bits. Then concatenating `f x i` in increasing
+order over `i < (g x).length` is polynomial-time in `x`. -/
+public theorem polyFlatMapRange {f : Bits → ℕ → Bits} {g : Bits → Bits}
     (hf : IsPolyTime fun s => f (firstFrame s) (afterFrame s).length) (hg : IsPolyTime g) :
     IsPolyTime fun x => (List.range (g x).length).flatMap (f x) := by
   obtain ⟨p, hp⟩ := hf.length_bound
@@ -149,15 +153,24 @@ private theorem polyFlatMapRange {f : Bits → ℕ → Bits} {g : Bits → Bits}
 
 /-! ### Reading unary sizes and the edge list -/
 
-private def onesStep (q b : Bool) : Bool × Bits := (q && b, if q && b then [true] else [])
+/-- One step reading a unary prefix. Stay in the prefix and emit one `true` bit exactly
+when the old state and the input bit are both `true`; otherwise leave it and emit nothing. -/
+@[expose] public def onesStep (q b : Bool) : Bool × Bits :=
+  (q && b, if q && b then [true] else [])
 
-private def front := scan onesStep (fun _ => []) true
+/-- The initial run of `true` bits, up to but not including the first `false` or the end. -/
+@[expose] public def front := scan onesStep (fun _ => []) true
 
-private def restStep (q b : Bool) : Bool × Bits := (q && b, if q then [] else [b])
+/-- One step skipping a unary prefix. The new state is `q && b`; copy the input bit `b`
+only when the old state `q` is `false`, i.e. after the separator has been read. -/
+@[expose] public def restStep (q b : Bool) : Bool × Bits := (q && b, if q then [] else [b])
 
-private def rest := scan restStep (fun _ => []) true
+/-- The suffix after the first `false` bit, or the empty list when there is no such bit. -/
+@[expose] public def rest := scan restStep (fun _ => []) true
 
-private theorem unaryFields (k : ℕ) (r : Bits) :
+/-- On `k` ones followed by a zero and a suffix `r`, `front` returns the `k` ones and
+`rest` returns `r`. -/
+public theorem unaryFields (k : ℕ) (r : Bits) :
     front (List.replicate k true ++ false :: r) = List.replicate k true ∧
     rest (List.replicate k true ++ false :: r) = r := by
   induction k with
@@ -190,7 +203,9 @@ public theorem polyLength : IsPolyTime fun s : Bits => encodeNat s.length := by
       (delimit (encodeNat s.length) ++ encodeNat (s.length.choose 2))))))
   simp
 
-private theorem polyAffine {g : Bits → Bits} (hg : IsPolyTime g) (a b : ℕ) :
+/-- If `g` computes a bit string in polynomial time, then for fixed natural numbers `a` and
+`b` the binary encoding of `a + b * (g x).length` is computable in polynomial time in `x`. -/
+public theorem polyAffine {g : Bits → Bits} (hg : IsPolyTime g) (a b : ℕ) :
     IsPolyTime fun x => encodeNat (a + b * (g x).length) := by
   convert (hg.comp (polySize (Polynomial.C a + Polynomial.C b * Polynomial.X))).comp
     polyLength using 2 with x
@@ -198,14 +213,20 @@ private theorem polyAffine {g : Bits → Bits} (hg : IsPolyTime g) (a b : ℕ) :
   rw [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_C,
     Polynomial.eval_X]
 
-private def matchesPair (c e : Bits) : Bool :=
+/-- Compare two ordered pairs by applying `decodeNat` to the first frame and to the remaining
+bits of each string and testing equality in both coordinates. -/
+@[expose] public def matchesPair (c e : Bits) : Bool :=
   decide (decodeNat (firstFrame c) = decodeNat (firstFrame e)) &&
   decide (decodeNat (afterFrame c) = decodeNat (afterFrame e))
 
-private def hit (es : Bits) (i j : ℕ) : Bool :=
+/-- Test whether `es` splits into complete frames and some frame's payload matches the
+ordered pair `(i, j)` under `matchesPair`. -/
+@[expose] public def hit (es : Bits) (i j : ℕ) : Bool :=
   anyF matchesPair (delimit (encodeNat i) ++ encodeNat j) es
 
-private theorem polyHit {es i j : Bits → Bits} (he : IsPolyTime es) (hi : IsPolyTime i)
+/-- If `es`, `i` and `j` are polynomial-time bit-string maps, then applying `hit` to
+`es x` with coordinates the lengths of `i x` and `j x` is polynomial-time in `x`. -/
+public theorem polyHit {es i j : Bits → Bits} (he : IsPolyTime es) (hi : IsPolyTime i)
     (hj : IsPolyTime j) : IsPolyTime fun x => hit (es x) (i x).length (j x).length := by
   apply polyAnyF (P := matchesPair) _ (polyPack (hi.comp polyLength) (hj.comp polyLength)) he
   exact combine Bool.and
@@ -223,10 +244,22 @@ private theorem hit_iff (es : List (ℕ × ℕ)) (i j : ℕ) :
   change some (decodeNat (afterFrame b)) = some e.2 at h₂
   simp [matchesPair, Option.some.inj h₁, Option.some.inj h₂, Prod.ext_iff]
 
-private def linked (es : Bits) (i j : ℕ) : Bool :=
+/-- Test whether `i` and `j` are distinct and `hit` finds the pair in either orientation. -/
+@[expose] public def linked (es : Bits) (i j : ℕ) : Bool :=
   decide (i ≠ j) && (hit es i j || hit es j i)
 
-private theorem linked_iff {n : ℕ} {bs : Bits} (hl : bs.length = (pairs n).length)
+/-- If `es`, `i` and `j` are polynomial-time bit-string maps, then testing `linked` on
+`es x` at the lengths of `i x` and `j x` is polynomial-time in `x`. -/
+public theorem polyLinked {es i j : Bits → Bits} (he : IsPolyTime es) (hi : IsPolyTime i)
+    (hj : IsPolyTime j) : IsPolyTime fun x => linked (es x) (i x).length (j x).length := by
+  have hEq := polyNatEq (hi.comp polyLength) (hj.comp polyLength)
+  simp only [Function.comp_def, decode_encodeNat] at hEq
+  simpa only [linked, decide_not] using combine Bool.and (polyNotB hEq)
+    (combine Bool.or (polyHit he hi hj) (polyHit he hj hi))
+
+/-- Given one bit per pair in Karp's order on `n` vertices, `linked` on the encoded edge
+list extracted from these bits agrees with adjacency in `toGraph` for every `i j : Fin n`. -/
+public theorem linked_iff {n : ℕ} {bs : Bits} (hl : bs.length = (pairs n).length)
     (i j : Fin n) : linked (bitEncode (edgesOfBits n bs)) i j = true ↔ (toGraph n bs).Adj i j := by
   have edge (u v : Fin n) : (u.val, v.val) ∈ edgesOfBits n bs ↔
       u < v ∧ adjBits n bs u v = true := by
@@ -408,9 +441,7 @@ private theorem polyBlock {es i j : Bits → Bits} (he : IsPolyTime es) (hi : Is
   have heq : IsPolyTime fun x => decide ((i x).length = (j x).length) := by
     simpa only [Function.comp_def, decode_encodeNat] using
       polyNatEq (hi.comp polyLength) (hj.comp polyLength)
-  have hl : IsPolyTime fun x => linked (es x) (i x).length (j x).length := by
-    simpa only [linked, decide_not] using combine Bool.and (polyNotB heq)
-      (combine Bool.or (polyHit he hi hj) (polyHit he hj hi))
+  have hl := polyLinked he hi hj
   have ha : IsPolyTime fun x => allow (es x) ((i x).length, t) ((j x).length, u) :=
     combine Bool.or (hc (decide (t.1 = u.1))) (combine Bool.and (hc (decide (t.2.1 = u.2.1)))
       (combine Bool.or (combine Bool.and heq (hc (decide (localEdge t.2.2 u.2.2))))

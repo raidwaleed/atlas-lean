@@ -1,7 +1,11 @@
 # Hybrid systems
 
+Mathematics Subject Classification (MSC2020): 34A38, 93C30.
+
+- [Hybrid flows and jumps, dwell time and Lyapunov stability under switching: core results](hybrid-flows-and-jumps-dwell-time-core-results.md)
 - [Barrier certificates for discrete-time systems](barrier-certificates-for-discrete-time-systems.md)
-- [A discrete barrier for arbitrary disturbances](discrete-barrier-for-arbitrary-disturbances.md)
+- [Disturbance words and the reflexive reachability relation](disturbance-words-and-the-reflexive-reachability-relation.md)
+- [A forward-invariant nonpositive sublevel excludes unsafe states](a-forward-invariant-nonpositive-sublevel-excludes-unsafe-states.md)
 - [Soundness of the discrete dynamic-logic fragment of dL](soundness-of-the-discrete-dynamic-logic-fragment-of-dl.md)
 - [Hybrid programs and differential dynamic logic semantics](hybrid-programs-and-differential-dynamic-logic-semantics.md)
 - [Soundness of differential dynamic logic including differential invariants](soundness-of-differential-dynamic-logic-including-differenti.md)
@@ -18,6 +22,8 @@
 - [Infinite and Zeno executions of a hybrid automaton](infinite-and-zeno-executions.md)
 - [An execution is not Zeno exactly if it jumps finitely often in bounded time](finitely-many-jumps-in-bounded-time.md)
 - [Safety over a finite horizon follows from the finite executions](safety-over-a-finite-horizon.md)
+- [Cutting a time step at a prescribed time](cutting-a-time-step-at-a-prescribed-time.md)
+- [A finite execution to each occupied state](a-finite-execution-to-each-occupied-state.md)
 - [Box and diamond are dual in differential dynamic logic](box-and-diamond-are-dual-in-differential-dynamic-logic.md)
 - [Initialization of rectangular automata is decidable](initialization-of-rectangular-automata-is-decidable.md)
 - [Executions of hybrid automata with half-open domains](executions-with-half-open-domains/README.md)
@@ -25,8 +31,12 @@
 - [Stochastic hybrid reachability](stochastic-reachability/README.md)
 - [Linear stochastic hybrid systems with exponential delays](linear-stochastic-hybrid-systems-with-exponential-delays.md)
 - [The step of a linear stochastic hybrid system is a Markov kernel](the-step-of-a-linear-stochastic-hybrid-system-is-a-markov-kernel.md)
+- [Steering a clock difference into an open interval](steering-a-clock-difference-into-an-open-interval.md)
+- [One counter instruction in five increasing variables](one-counter-instruction-in-five-increasing-variables.md)
 - [Two-counter machines are simulated almost surely by stochastic hybrid systems](counter-machines-simulated-by-stochastic-hybrid-systems.md)
-- [Qualitative reachability is undecidable for linear stochastic hybrid systems with exponential delays](qualitative-reachability-for-linear-stochastic-hybrid-systems.md)
+- [Almost-sure reachability with five variables and two slopes](almost-sure-reachability-with-five-variables-and-two-slopes.md)
+- [The avoid-set membership test already decides nonhalting](the-avoid-set-membership-test-already-decides-nonhalting.md)
+- [Strict rational tolerance tests on the two-point simulation image](strict-rational-tolerance-tests-on-the-two-point-simulation-image.md)
 - [Reachability for constant-rate multi-mode systems with one added clock is undecidable](multi-mode-systems-with-one-clock.md)
 - [Piecewise-constant derivative systems](piecewise-constant-derivative-systems/README.md)
 - [Output of a non-ideal relay](is-on.md)

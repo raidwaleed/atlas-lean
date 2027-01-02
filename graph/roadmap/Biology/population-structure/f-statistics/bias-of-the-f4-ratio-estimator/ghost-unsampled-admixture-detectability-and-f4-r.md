@@ -30,6 +30,14 @@ $$f_4(A,O;X,Y)=2\alpha,\qquad f_4(A,O;X,Y)/f_4(A,O;B,Y)=3/5=2\alpha.$$
 
 The proxy equality required for [ratio identification](../patterson-s-f-statistics/f4-ratio.md) fails even though the denominator is nonzero.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+$$f_4(A,O;X,Y)=\alpha f_4(A,O;G,Y)+(1-\alpha)f_4(A,O;X',Y)=2\alpha.$$
+
+By bilinearity, $f_4(A,O;X,Y)/f_4(A,O;B,Y)=3/5=2\alpha$. To use the existing [bias-factor identity](f4-ratio-eq-mul-div.md), first take its mixture baseline to be $X'$; the zero contrast $f_4(A,O;X',Y)=0$ then allows replacement of $X'$ by $Y$ in these f4 expressions. It would be incorrect to assume $w_X=\alpha w_G+(1-\alpha)w_Y$. The factor is $2$ because $A$ shares both $g$ and $g_2$ with $G$, but only $g$ with $B$. The proxy equality required for [ratio identification](../patterson-s-f-statistics/f4-ratio.md) fails even though the denominator is nonzero.
+
 ## Depends on
 
 - [Admixture-graph drift model](../patterson-s-f-statistics/drift-model.md)

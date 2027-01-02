@@ -20,13 +20,16 @@ The bounds hold for every learning algorithm, although $N$ depends on the observ
 
 ## Proof depends on
 
-- [Equality of the independent-table and online trajectory laws](equality-of-the-independent-table-and-online-trajectory-laws.md)
-- [L¹ deviation inequality for the empirical distribution](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le.md)
-- [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
+- [Equality of the independent-table and online trajectory laws](equality-of-the-independent-table-and-online-trajectory-laws.md): the run on the table has the same law as the run in $M$; and in the run on the table the outcomes at the $N$ visits are the first $N$ entries $(R_i,X_i)$ of the row $(s,a)$.
+- Each of the two events is measurable in the run up to step $t$: it is the union over $n=1,\dots,t-1$ and over the finitely many sets of $n$ visit times of the event that exactly these steps visit $(s,a)$ and the estimates computed from their rewards and next states deviate by at least $\varepsilon_n$, each a measurable condition on finitely many state, action and reward coordinates (on $N=0$ the events are empty and no estimate or threshold is used). Two runs with the same law give a measurable event of the run the same probability, as both are the measure of its preimage under the image law (Mathlib, `MeasureTheory.Measure.map_apply`).
+- The entries $(R_i,X_i)$, $i\ge1$, of one row are independent with law $\nu_{s,a}$. The coordinate projections $(r,s')\mapsto r$ and $(r,s')\mapsto s'$ are measurable (Mathlib, `measurable_fst`, `measurable_snd`), so the $R_i$ are independent and so are the $X_i$ (Mathlib, `ProbabilityTheory.iIndepFun.comp`); the law of each $X_i$ is the image of $\nu_{s,a}$ under the second projection, which is $p(\cdot\mid s,a)$ by definition, and each $R_i$ has the law of the reward, with values in $[0,1]$ and mean $\bar r(s,a)$ (Mathlib, `MeasureTheory.Measure.map_map`, for the image of an image law).
+- At most $t-1$ steps come before step $t$, so $1\le N\le t-1$ on both events; each event is contained in the union over $n=1,\dots,t-1$ of the event that the first $n$ entries deviate by at least $\varepsilon_n$, and the probability of a finite union is at most the sum (Mathlib, `MeasureTheory.measureReal_mono`, `MeasureTheory.measureReal_biUnion_finset_le`).
+- [L¹ deviation inequality for the empirical distribution](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-le-empirical-l1-dist-le.md): for $X_1,\dots,X_n$ with $S$ possible values, the bound $2^Se^{-n\varepsilon_n^2/2}$.
+- [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md): for $R_1,\dots,R_n$ in $[0,1]$, the bound $2e^{-2n\varepsilon_n^2}$.
 
 ## Expansion
 
-A good expansion replaces the run by the run on the table and takes a union bound over the possible values $n$ of $N$.
+- Formalize the two bounds.
 
 ## Sources
 

@@ -10,15 +10,15 @@ module
 
 public import CSLibExt.Complexity.NPComplete.IntegrityPreservingCutDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Decode
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.Chain
@@ -26,30 +26,29 @@ import Mathlib.Data.List.Chain
 /-!
 # INTEGRITY PRESERVING CUT belongs to NP
 
-For each side of a feasible cut, list its vertices in increasing order with their distances
-from a root on that side. The verifier need not check exact distances. It tries each record as
-the root and requires every other vertex to have a neighbour on the same side of strictly smaller
-depth. Disjointness and the total record count guarantee coverage without counting up to the
-binary vertex count. Each list has at most one more entry than the number of edge endpoints,
-since every non-root has a neighbour.
+Given a well-formed instance and a feasible cut, list the vertices on each side in increasing
+order with their distances from a root in the induced graph. Every non-root has a neighbour,
+so each list constructed this way has at most one more entry than the number of edge endpoints.
+Both coordinates are below the vertex count. This gives a quadratic bound on the encoded length
+of the witness constructed for a yes-instance in terms of the canonical input length.
 
-A GRAPH COLORING witness for the graph with as many colours as vertices certifies the simple
-edge list. The required vertices are checked by membership in the respective lists, so repeated
-requirements are harmless but out-of-range and conflicting ones are rejected.
+The verifier checks the edge list directly for repeated edges, reversed pairs, loops and
+out-of-range endpoints. On each side it checks for strictly increasing in-range keys, inclusion
+of the required vertices and a root such that every other vertex has a neighbour of strictly
+smaller depth on that side. Disjointness and the total record count then guarantee coverage.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.IntegrityPreservingCut
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity.PolynomialEncoding.FrameLoop
-open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit polyPair)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyFromRaw)
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend polyDelimit)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 public abbrev Rows := List (ℕ × ℕ)
 
-/-- Colour pairs for the edges, then the two lists of (vertex, depth) records. -/
-private abbrev Certificate := Rows × Rows × Rows
+/-- Two lists of (vertex, depth) records, one for each side of the cut. -/
+private abbrev Certificate := Rows × Rows
 
 public def keys (R : Rows) : List ℕ := R.map Prod.fst
 
@@ -60,10 +59,11 @@ public def side (n : ℕ) (E : Rows) (U : List ℕ) (R : Rows) : Bool :=
       decide (b.2 < a.2) && (decide ((a.1, b.1) ∈ E) || decide ((b.1, a.1) ∈ E))
 
 private def check (i : IntegrityPreservingCutInstance) (c : Certificate) : Bool :=
-  GraphColoring.Verification.ok i.1 i.1 i.2.1 c.1 &&
-    side i.1 i.2.1 i.2.2.1 c.2.1 && side i.1 i.2.1 i.2.2.2 c.2.2 &&
-    c.2.1.all (fun a => !decide (a.1 ∈ keys c.2.2)) &&
-    decide (c.2.1.length + c.2.2.length = i.1)
+  decide i.2.1.Nodup &&
+    i.2.1.all (fun e => decide (e.1 < i.1) && decide (e.2 < i.1) &&
+      !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ i.2.1)) &&
+    side i.1 i.2.1 i.2.2.1 c.1 && side i.1 i.2.1 i.2.2.2 c.2 &&
+    c.1.all (fun a => !decide (a.1 ∈ keys c.2)) && decide (c.1.length + c.2.length = i.1)
 
 public theorem side_iff {n : ℕ} {E R : Rows} {U : List ℕ} :
     side n E U R = true ↔
@@ -104,10 +104,10 @@ public theorem connected_of_side {n : ℕ} {E R : Rows} {U : List ℕ} {S : Fins
 private theorem sound {i : IntegrityPreservingCutInstance} {c : Certificate}
     (h : check i c = true) : WellFormed i ∧ IntegrityPreservingCutFeasible i := by
   obtain ⟨n, E, U, V⟩ := i
-  obtain ⟨C, R, T⟩ := c
+  obtain ⟨R, T⟩ := c
   simp only [check, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
-    decide_eq_false_iff_not, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨⟨hg, hr⟩, ht⟩, hd⟩, hl⟩ := h
+    decide_eq_false_iff_not, decide_eq_true_eq, and_assoc] at h
+  obtain ⟨hnd, he, hr, ht, hd, hl⟩ := h
   obtain ⟨⟨pr, br⟩, hu, -⟩ := side_iff.mp hr
   obtain ⟨⟨pt, bt⟩, hv, -⟩ := side_iff.mp ht
   have dis : (keys R).Disjoint (keys T) := by
@@ -126,8 +126,7 @@ private theorem sound {i : IntegrityPreservingCutInstance} {c : Certificate}
     rw [Finset.mem_compl, hs]
     exact ⟨fun hn => (List.mem_append.mp (cover.mem_iff.mpr (List.mem_range.mpr v.2))).resolve_left
       hn, fun hvt hvr => dis hvr hvt⟩
-  have hw := (GraphColoring.Verification.sound hg).1
-  exact ⟨⟨hw.1, hw.2, fun u h => br u (hu h), fun v h => bt v (hv h),
+  exact ⟨⟨hnd, he, fun u h => br u (hu h), fun v h => bt v (hv h),
     fun _ h k => dis (hu h) (hv k)⟩, S, fun v h => (hs v).mpr (hu h),
     fun v h => Finset.mem_compl.mp ((hsc v).mpr (hv h)), connected_of_side hr hs,
     connected_of_side ht hsc⟩
@@ -192,11 +191,11 @@ public theorem make_side {n : ℕ} {E : Rows} {U : List ℕ} {S : Finset (Fin n)
     rw [hd, Fintype.card_coe] at hl
     exact hl
 
-private theorem complete {x : List Bool} {n : ℕ} {E : Rows} {U V : List ℕ}
-    (hx : bitDecode x = some (n, E, U, V)) (hw : WellFormed (n, E, U, V))
-    (hf : IntegrityPreservingCutFeasible (n, E, U, V)) :
+open Cslib.Complexity.PolyTimeKit in
+private theorem complete {n : ℕ} {E : Rows} {U V : List ℕ}
+    (hw : WellFormed (n, E, U, V)) (hf : IntegrityPreservingCutFeasible (n, E, U, V)) :
     ∃ c : Certificate, check (n, E, U, V) c = true ∧
-      (bitEncode c).length ≤ 400 * (x.length + 1) ^ 2 := by
+      (bitEncode c).length ≤ 36 * ((bitEncode (n, E, U, V)).length + 1) ^ 2 := by
   classical
   obtain ⟨S, hu, hv, hc, hd⟩ := hf
   obtain ⟨hnd, he, hb, hb', -⟩ := hw
@@ -205,35 +204,33 @@ private theorem complete {x : List Bool} {n : ℕ} {E : Rows} {U V : List ℕ}
     (fun v h => Finset.mem_compl.mpr (hv v h))
   have hsum : R.length + T.length = n := by
     rw [lr, lt, Finset.card_add_card_compl, Fintype.card_fin]
-  have hcol : GraphColoring.GraphColoringFeasible (n, E, n) := by
-    simpa [GraphColoring.GraphColoringFeasible, GraphColoring.Graph] using
-      (Cslib.Complexity.Karp.edgeGraph n E).colorable_of_fintype
-  obtain ⟨C, hg, lc, bc⟩ := GraphColoring.Verification.complete ⟨hnd, he⟩ hcol
-  refine ⟨(C, R, T), ?_, ?_⟩
+  refine ⟨(R, T), ?_, ?_⟩
   · simp only [check, Bool.and_eq_true, List.all_eq_true, Bool.not_eq_true',
-      decide_eq_false_iff_not, decide_eq_true_eq]
-    refine ⟨⟨⟨⟨hg, hr⟩, ht⟩, ?_⟩, hsum⟩
+      decide_eq_false_iff_not, decide_eq_true_eq, and_assoc]
+    refine ⟨hnd, he, hr, ht, ?_, hsum⟩
     intro a ha h
     obtain ⟨u, hu'⟩ := mr _ (List.mem_map_of_mem ha)
     obtain ⟨v, hv'⟩ := mt _ h
     have eq : u.val = v.val := Fin.ext (hu'.trans hv'.symm)
     exact Finset.mem_compl.mp v.2 (eq ▸ u.2)
-  · have le : E.length ≤ x.length :=
-      Cslib.Complexity.PolynomialEncoding.decoded_middle_list_length_le hx
-    have hr' := rows_bound hr
-    have ht' := rows_bound ht
-    have hn : n ≤ 4 * (x.length + 1) := by omega
-    have bound (A : Rows) (ha : A.length ≤ 2 * (x.length + 1))
-        (hb : ∀ a ∈ A, a.1 < 4 * (x.length + 1) ∧ a.2 < 4 * (x.length + 1)) :
-        (bitEncode A).length ≤ 54 * (x.length + 1) ^ 2 := by
-      apply (GraphColoring.Verification.witness_length_le A _ hb).trans
-      nlinarith
-    have eC := bound C (by omega) fun a h => by have := bc a h; omega
-    have eR := bound R (by omega) fun a h => by have := br a h; omega
-    have eT := bound T (by omega) fun a h => by have := bt a h; omega
-    change (delimit (bitEncode C) ++ (delimit (bitEncode R) ++ bitEncode T)).length ≤ _
-    simp only [List.length_append, length_delimit]
-    nlinarith
+  · let m := (bitEncode (n, E, U, V)).length
+    have hm : n.size ≤ m ∧ E.length ≤ m := by
+      simp only [m, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
+      have := length_le_length_bitEncode E
+      omega
+    have bound (A : Rows) (ha : A.length ≤ 2 * E.length + 1) (hn : A.length ≤ n)
+        (hb : ∀ a ∈ A, a.1 < n ∧ a.2 < A.length) :
+        (bitEncode A).length ≤ (2 * m + 1) * (2 * (3 * m + 1) + 1) := by
+      refine (length_bitEncode_list_le ?_).trans (Nat.mul_le_mul_right _ (by omega))
+      intro a h
+      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
+      have := Nat.size_le_size (hb a h).1.le
+      have := Nat.size_le_size ((hb a h).2.le.trans hn)
+      omega
+    rw [length_bitEncode_prod]
+    have eR := bound R (rows_bound hr) (by omega) br
+    have eT := bound T (rows_bound ht) (by omega) bt
+    nlinarith only [eR, eT]
 
 /-! ### Verifying raw bit strings -/
 
@@ -265,20 +262,6 @@ public def sideRaw (N E U R : Bits) : Bool :=
       (afterFrame R ++ delimit (delimit N)) &&
     allF hasVertex R U &&
     anyF (fun c r => allF descent (delimit r ++ c) (afterFrame c)) (delimit E ++ R) R
-
-private def fields (N E U V C R T : Bits) : Bool :=
-  GraphColoring.Verification.gcCheck (delimit N ++ (delimit E ++ N)) C &&
-    sideRaw N E U R && sideRaw N E V T &&
-    allF (fun t a => !hasVertex t (firstFrame a)) T R && frameCountEq N (R ++ T)
-
-private def raw (x w : Bits) : Bool :=
-  let terminals := afterFrame (afterFrame x)
-  fields (firstFrame x) (firstFrame (afterFrame x)) (firstFrame terminals) (afterFrame terminals)
-    (firstFrame w) (firstFrame (afterFrame w)) (afterFrame (afterFrame w))
-
-private def verify (q : Bits × Bits) : Bool :=
-  (bitDecode (α := IntegrityPreservingCutInstance) q.1).isSome &&
-    (bitDecode (α := Certificate) q.2).isSome && raw q.1 q.2
 
 /-! ### Relating the checks, including on noncanonical encodings -/
 
@@ -333,13 +316,10 @@ public theorem sideRaw_eq {N E U R : Bits} {n : ℕ} {es rs : Rows} {us : List �
     sideRaw N E U R = side n es us rs := by
   have sent : bitDecode (α := Rows) (delimit (delimit N)) = some [(n, 0)] := by
     have pair : bitDecode (α := ℕ × ℕ) (delimit N) = some (n, 0) := by
-      rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
-        ← List.append_nil (delimit N), undelimit_delimit, Option.bind_some, hn]
+      rw [← List.append_nil (delimit N), bitDecode_prod_of_undelimit (undelimit_delimit N []), hn]
       rfl
-    change (undelimitBlocks _).bind (List.mapM bitDecode) = _
-    rw [← List.append_nil (delimit (delimit N)), Cslib.Complexity.PolynomialEncoding.blocks_delimit]
-    change List.mapM bitDecode [delimit N] = some [(n, 0)]
-    simp [pair]
+    rw [← List.append_nil (delimit (delimit N)), decode_list_delimit, pair]
+    rfl
   rw [sideRaw, side, all2_decode hr (append_decode (tail_decode hr) sent)
     (Q := fun a b => decide (a.1 < b.1)) fun p q a b hp hq => by
       rw [Option.some.inj (decode_pair_fields hp).1, Option.some.inj (decode_pair_fields hq).1],
@@ -367,19 +347,6 @@ public theorem sideRaw_eq {N E U R : Bits} {n : ℕ} {es rs : Rows} {us : List �
     rw [Bool.eq_iff_iff, decide_eq_true_eq, eq, ← List.isChain_iff_pairwise,
       List.isChain_map, List.isChain_iff_forall₂, List.dropLast_concat, List.forall₂_iff_zip]
     simp
-
-private theorem raw_eq {x w : Bits} {i : IntegrityPreservingCutInstance} {c : Certificate}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some c) : raw x w = check i c := by
-  obtain ⟨hn, hrest⟩ := decode_pair_fields hx
-  obtain ⟨he, huv⟩ := decode_pair_fields hrest
-  obtain ⟨hu, hv⟩ := decode_pair_fields huv
-  obtain ⟨hc, hrt⟩ := decode_pair_fields hw
-  obtain ⟨hr, ht⟩ := decode_pair_fields hrt
-  simp only [raw, fields, check, GraphColoring.Verification.gcCheck,
-    Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
-    Option.bind_some, hn, he, hc, Option.map_some, sideRaw_eq hn he hu hr, sideRaw_eq hn he hv ht,
-    frameCountEq_decode (append_decode hr ht), List.length_append, Option.some.inj hn]
-  rw [allF_decode hr fun a y ha => congrArg Bool.not (hasVertex_eq ht (decode_pair_fields ha).1)]
 
 /-! ### Polynomial time on the actual encoding -/
 
@@ -412,65 +379,47 @@ public theorem polySide {N E U R : Bits → Bits} (hn : IsPolyTime N) (he : IsPo
   unfold sideRaw
   refine combine Bool.and (combine Bool.and ?_
     (polyAllF (P := hasVertex) (polyVertex f g) hr hu)) ?_
-  · refine polyAll2 ?_ (polyConst []) hr
+  · refine polyAll2 ?_ (isPolyTime_fun_const []) hr
       (polyAppend (hr.comp g) ((hn.comp polyDelimit).comp polyDelimit))
     exact polyNatLt ((g.comp f).comp f) ((g.comp g).comp f)
   · refine polyAnyF ?_ (polyPack he hr) hr
     exact polyAllF hd (polyPack g f) (f.comp g)
 
-private theorem polyFields {N E U V C R T : Bits → Bits}
-    (hn : IsPolyTime N) (he : IsPolyTime E) (hu : IsPolyTime U) (hv : IsPolyTime V)
-    (hc : IsPolyTime C) (hr : IsPolyTime R) (ht : IsPolyTime T) :
-    IsPolyTime fun s => fields (N s) (E s) (U s) (V s) (C s) (R s) (T s) := by
-  have hgc := (polyPair (polyPack hn (polyPack he hn)) hc).comp
-    GraphColoring.Verification.isPolyTime_gcCheck
-  unfold fields
-  refine combine Bool.and (combine Bool.and (combine Bool.and
-    (combine Bool.and hgc (polySide hn he hu hr)) (polySide hn he hv ht)) ?_)
-    (polyFrameCountEq hn (polyAppend hr ht))
-  refine polyAllF ?_ ht hr
-  exact polyNotB (polyVertex polyFirstFrame (polyAfterFrame.comp polyFirstFrame))
+@[local fun_prop]
+private theorem polyRawSide {α : Type} [enc : BitstringEncoding α] {n : α → ℕ}
+    {E R : α → Rows} {U : α → List ℕ} (hn : PolyRaw n) (he : PolyRaw E) (hu : PolyRaw U)
+    (hr : PolyRaw R) : PolyRaw fun a => side (n a) (E a) (U a) (R a) := by
+  obtain ⟨_, hn, en⟩ := hn
+  obtain ⟨_, he, ee⟩ := he
+  obtain ⟨_, hu, eu⟩ := hu
+  obtain ⟨_, hr, er⟩ := hr
+  refine ⟨_, polyBit (polySide hn he hu hr), fun a => ?_⟩
+  rw [en, ee, eu, er, sideRaw_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)
+    (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+  rfl
 
-private theorem polyVerify : IsPolyTime verify := by
-  have f := polyFirstFrame
-  have g := polyAfterFrame
-  have unpack : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
-    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
-  have x := f.comp unpack
-  have w := g.comp unpack
-  have rows : PolyDecodable Rows :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
-  have terms := polyDecodable_list polyDecodable_nat
-  have i := polyDecodable_prod polyDecodable_nat
-    (polyDecodable_prod rows (polyDecodable_prod terms terms))
-  have c := polyDecodable_prod rows (polyDecodable_prod rows rows)
-  have uv := (x.comp g).comp g
-  have h := polyFields (x.comp f) ((x.comp g).comp f) (uv.comp f) (uv.comp g)
-    (w.comp f) ((w.comp g).comp f) ((w.comp g).comp g)
-  refine polyFromRaw (combine Bool.and (combine Bool.and (i _ x) (c _ w)) h) ?_
-  rintro ⟨p, q⟩
-  rw [show bitEncode (p, q) = delimit (bitEncode p) ++ bitEncode q from rfl]
-  simp only [Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify, raw]
+private theorem polyCheck : PolyRaw fun z : IntegrityPreservingCutInstance × Certificate =>
+    check z.1 z.2 := by
+  simp only [check, keys, ← List.dedup_eq_self]
+  fun_prop
 
 /-- **INTEGRITY PRESERVING CUT belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem integrityPreservingCut_mem_NP :
     integrityPreservingCutDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 400 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := IntegrityPreservingCutInstance) x with
-  | none => simp [integrityPreservingCutDec, verify, hx]
-  | some i =>
-    simp only [integrityPreservingCutDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨c, hc, hl⟩ := complete hx hw hf
-      exact ⟨bitEncode c, by simpa using hl, by
-        simp [verify, hx, raw_eq hx (bitDecode_bitEncode c), hc]⟩
-    · rintro ⟨w, -, h⟩
-      cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at h
-      | some c => exact sound (c := c) (by simpa [verify, hx, hw, raw_eq hx hw] using h)
+  have rc := polyCanonical_list (polyCanonical_prod polyCanonical_nat polyCanonical_nat)
+  have rd := polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have tc := polyCanonical_list polyCanonical_nat
+  have td := polyDecodable_list polyDecodable_nat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ IntegrityPreservingCutFeasible i)
+    (polyCanonical_prod polyCanonical_nat (polyCanonical_prod rc (polyCanonical_prod tc tc)))
+    (polyDecodable_prod polyDecodable_nat (polyDecodable_prod rd (polyDecodable_prod td td)))
+    (polyCanonical_prod rc rc) (polyDecodable_prod rd rd) ?_ polyCheck (fun _ _ => sound)
+    (Polynomial.C 36 * (Polynomial.X + 1) ^ 2) ?_
+  · intro x
+    cases hx : bitDecode (α := IntegrityPreservingCutInstance) x <;>
+      simp [integrityPreservingCutDec, hx]
+  · rintro ⟨n, E, U, V⟩ ⟨hw, hf⟩
+    simpa using complete hw hf
 
 end MetaMathlibExt.Complexity.NPComplete.IntegrityPreservingCut

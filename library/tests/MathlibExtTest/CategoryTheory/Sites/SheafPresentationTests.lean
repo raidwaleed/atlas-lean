@@ -310,6 +310,9 @@ end ChosenPullbacks
 
 section CanonicalCriteria
 
+-- This instance searches for a small model of the site in ever larger universes, without end.
+attribute [-instance] hasColimitsEssentiallySmallSite
+
 variable (J : GrothendieckTopology C) [J.Subcanonical]
   [HasSheafify J (Type max u v w)]
   {I : Type t} [Small.{max u v w} I]

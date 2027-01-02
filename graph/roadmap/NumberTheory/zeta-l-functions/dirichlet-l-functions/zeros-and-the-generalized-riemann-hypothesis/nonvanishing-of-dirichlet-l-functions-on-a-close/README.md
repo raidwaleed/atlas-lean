@@ -12,4 +12,4 @@ An Euler product is useful in the open half-plane of absolute convergence, but d
 
 ## In Mathlib
 
-- [`EulerProduct.eulerProduct_tprod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/EulerProduct/Basic.lean#L225 "EulerProduct.eulerProduct_tprod") — The absolutely convergent Euler product for multiplicative coefficients.
+- [`EulerProduct.eulerProduct_tprod`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/EulerProduct/Basic.lean#L227 "EulerProduct.eulerProduct_tprod") — The absolutely convergent Euler product for multiplicative coefficients.

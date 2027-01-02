@@ -24,6 +24,9 @@ This chapter develops enriched categories, their functor-category hom objects, e
 - [Enriched evaluation at an object](enriched-evaluation.md)
 - [Joint enriched evaluation](joint-evaluation.md)
 - [Precomposition and postcomposition on enriched mapping objects](mapping-variance.md)
+- [Representing objects of an enriched bifunctor form an enriched functor](representing-objects-of-an-enriched-bifunctor.md)
+- [Tensors and cotensors in an enriched category](tensors-in-an-enriched-category.md)
+- [Ends and coends in an enriched category](coends-in-an-enriched-category.md)
 
 ## Naturality and further constructions
 
@@ -32,7 +35,8 @@ This chapter develops enriched categories, their functor-category hom objects, e
 - [Strong enriched Yoneda by evaluation in the end](strong-enriched-yoneda-by-evaluation-in-the-end.md)
 - [Enriched weighted limits as ends](enriched-weighted-limits.md)
 - [Enriched weighted colimits as coends](enriched-weighted-colimits.md)
-- [Pointwise enriched Kan extensions](pointwise-enriched-kan-extensions.md)
+- [Pointwise enriched left Kan extensions](pointwise-enriched-kan-extensions.md)
+- [Pointwise enriched right Kan extensions](pointwise-enriched-right-kan-extensions.md)
 - [Enriched Yoneda, weighted limits and Kan extension](enriched-yoneda-kan.md)
 - [Lax, strong and oplax monoidal structures on an enriched functor](enriched-monoidal-functors.md)
 - [Enriched monoidal functors and Day convolution](enriched-day-monoidal.md)

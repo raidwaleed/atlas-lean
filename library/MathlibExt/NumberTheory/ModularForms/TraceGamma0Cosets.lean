@@ -19,7 +19,7 @@ If `s i ∈ ℋ` meet each right coset `𝒢 h` exactly once, the trace is `∑�
 (`SlashInvariantForm.coe_trace_eq_sum_slash`; for Mathlib's `CuspForm.trace`,
 `CuspForm.coe_trace_eq_sum_slash`).
 
-For a prime `p` and `N = pM`, with `L_j = !![1, 0; -M j, 1]` (`0 ≤ j < p`):
+For a prime `p`, `M ≥ 1` and `N = pM`, with `L_j = !![1, 0; -M j, 1]` (`0 ≤ j < p`):
 
 * if `p ∣ M`, the `L_j` are representatives of `Γ₀(N) \ Γ₀(M)`
   (`CuspForm.coe_trace_Gamma0_of_dvd_div`);
@@ -35,8 +35,8 @@ right cosets of `Γ₀(N)`: the bottom-left entries of `L_i L_j⁻¹`, `L_i δ�
 ## References
 
 * S. V. Deo and A. Medvedovsky, *Newforms mod p in squarefree level with applications to
-  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018), §4, (4.1), p. 8: the trace from
-  level `Nℓ` to level `N` as the sum of `f ∣ γ` over `Γ₀(Nℓ) \ Γ₀(N)`.
+  Monsky's Hecke-stable filtration*, arXiv:1808.04588v2 (2018) (§4, (4.1), p. 8) (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -145,7 +145,8 @@ private lemma eq_of_lowerCosetSL_mul_inv_mem {p M N : ℕ} (hM : M ≠ 0) (hN : 
   have h0 := Int.eq_zero_of_abs_lt_dvd hd hlt
   exact Fin.ext (by omega)
 
--- If the top-left entry `x` of `γ ∈ Γ₀(M)` is prime to `p`, then `L_j γ ∈ Γ₀(pM)` for some `j`.
+-- For a prime `p`, if the top-left entry `x` of `γ ∈ Γ₀(M)` is prime to `p`, then `L_j γ ∈ Γ₀(pM)`
+-- for some `j`.
 private lemma exists_lowerCosetSL_mul_mem {p M N : ℕ} (hp : p.Prime) [NeZero M]
     (hN : N = p * M) {γ : SL(2, ℤ)} (hγ : γ ∈ Gamma0 M)
     (hx : ¬ (p : ℤ) ∣ (γ : Matrix (Fin 2) (Fin 2) ℤ) 0 0) :
@@ -175,7 +176,7 @@ private lemma exists_lowerCosetSL_mul_mem {p M N : ℕ} (hp : p.Prime) [NeZero M
     rw [ZMod.natCast_zmod_val, mul_assoc, hv, mul_one, sub_self]
   exact key _ u hu
 
--- `L_i δ⁻¹ ∉ Γ₀(N)` and `δ L_j⁻¹ ∉ Γ₀(N)`.
+-- For a prime `p`, `L_i δ⁻¹ ∉ Γ₀(N)` and `δ L_j⁻¹ ∉ Γ₀(N)`.
 private lemma lowerCosetSL_mul_inv_alCosetSL_not_mem {N p : ℕ} [NeZero N] (hp : p.Prime)
     (W : AtkinLehnerDatum N p) (i : Fin p) :
     lowerCosetSL W.R i * (alCosetSL W)⁻¹ ∉ Gamma0 N := by

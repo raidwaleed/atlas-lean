@@ -21,6 +21,16 @@ where $X$ is the state space. The query supplies $s$ independently of $x_0$. It 
 - [Undecidability of halting for two-counter machines started with zero counters](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Dickson's lemma for finite products](../../../../ComputerScience/concurrent-systems-and-protocols/petri-nets/decision-procedures/dickson-s-lemma.md)
 
+## Proof sketch
+
+The halting problem for two-counter machines that start with both counters at zero reduces to this question. Consider machines with one halting control state, which a machine enters exactly when it halts.
+
+*The system.* The states are the configurations of such a machine, and the transitions are its steps. Two configurations are comparable only if they have the same control state, and then they are ordered componentwise by the two counters. Add one new state $x_0$ that has no transitions and is comparable only with itself. Make $x_0$ the distinguished initial state.
+
+*It is a cover-WSTS.* There are finitely many control states, so the order is a well-quasi-order by Dickson's lemma. Every state has finitely many successors, and they can be computed. The cover of $x_0$ is $\{x_0\}$. The only state below $x_0$ is $x_0$ itself, and it has no transition. So cover monotonicity holds because there is nothing to check.
+
+*The query.* Let $s$ be the initial configuration of the machine, with both counters at zero. Let $t$ be the configuration with the halting control state and both counters at zero. Then $t\le u$ holds exactly when $u$ has the halting control state, whatever its counters are. So $t$ is coverable from $s$ if and only if the machine halts, and an algorithm for the coverability question would decide halting.
+
 ## Sources
 
 - [B. Bollig, A. Finkel and A. Suresh, *Branch-well-structured transition systems and extensions*, Logical Methods in Computer Science 20(2), paper 12 (2024), arXiv:2211.15913v4, Theorem 5.10][bollig2024branch] (not read; unverified).

@@ -22,7 +22,8 @@ So the empirical variance $v_N$ of the genotype scores is consistent for every $
 
 ## Proof depends on
 
-- [Allele-count moment identities under inbreeding](allele-count-moment-identities-under-inbreeding.md), for the mean and the variance of $X_i$
+- [Total mass and linear moment of three inbreeding weights](total-mass-and-linear-moment-of-three-inbreeding-weights.md), for the mean $2p$ of $X_i$
+- [Central second moment of the three additive scores](central-second-moment-of-the-three-additive-scores.md), for the variance $2pq(1+F)$ of $X_i$
 - [Strong law of large numbers](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/ae-tendsto-sample-mean.md), for $X_i$ and for $X_i^2$
 
 ## Expansion

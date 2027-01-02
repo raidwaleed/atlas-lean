@@ -20,7 +20,7 @@ A good expansion replaces this node by pages that each state one result and cite
 1. Lie algebra rank condition for operator controllability of finite-dimensional systems
 2. Pure-state controllability and transitive subgroups of the unitary group
 3. Empty interior of the reachable set on the infinite-dimensional state sphere for bilinear Schrödinger dynamics with bounded control operator and square-integrable controls
-4. Beauchard–Laurent local exact controllability near the ground state of the Dirichlet interval for $H^3$ dipoles with an inverse-cubic lower bound on ground-state couplings
+4. Beauchard–Laurent local exact controllability near the ground state of the Dirichlet interval, in the topology of the domain of the $3/2$ power of the Dirichlet Laplacian, for $H^3$ dipoles with an inverse-cubic lower bound on ground-state couplings
 5. Mandelstam–Tamm and Margolus–Levitin bounds on the speed of evolution
 6. Time-optimal synthesis of two-qubit gates with fast local controls
 7. Adiabatic population transfer through a dark state in a three-level system

@@ -19,6 +19,8 @@ import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.Geometry.Euclidean.IncircleTangentLengths
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
+import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 /-!
 # The incircle touch chord and a projection to an angle bisector

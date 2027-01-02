@@ -15,11 +15,29 @@ public import Mathlib.Data.Finset.Basic
 /-!
 # PLURALITY CONSTRUCTIVE CONTROL BY DELETING CANDIDATES: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesWanted` use, moved
-here unchanged so that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidatesWanted` states the
-problem and the encoding conventions that these definitions follow.
+INSTANCE: a set `C` of candidates, a collection `V` of voters represented via preference lists
+over `C`, a distinguished candidate `p ∈ C`, and a nonnegative integer `k`. QUESTION: is it
+possible, by deleting at most `k` candidates other than `p`, to make `p` the unique winner of the
+resulting plurality election?
+
+Plurality elects the candidates that are ranked first by the largest number of voters; after
+deleting candidates, each voter's preference list is restricted to the remaining candidates, so
+a voter's vote goes to the first remaining candidate of the list. `p` is the unique winner when
+it receives strictly more votes than every other remaining candidate (Bartholdi, Tovey and
+Trick's unique-winner model). Candidates are `0, …, m - 1`; each voter's list is a permutation
+of them (every candidate exactly once and no other label), most preferred first; the voters form
+a list (a multiset). Binary encoding of all numbers.
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`pluralityConstructiveControlDeletingCandidates_npComplete` in
+`CSLibExt.Complexity.NPComplete.PluralityConstructiveControlDeletingCandidates` proves that the
+problem is NP-complete, in the same form as the results under
+`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus
+a polynomial-time many-one reduction from every language in `NP`
+(`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 J. J. Bartholdi III, C. A. Tovey and M. A. Trick, "How hard is it to control an election?",

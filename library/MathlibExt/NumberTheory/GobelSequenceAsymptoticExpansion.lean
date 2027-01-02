@@ -123,7 +123,7 @@ private noncomputable def logSeries (k : ℕ) (x : ℝ) : ℝ :=
 if `d < N`, and `0` otherwise. -/
 private lemma sum_monomial_coeff (a : ℕ → ℝ) (N s d : ℕ) :
     (∑ j ∈ range N, monomial (j + s) (a j)).coeff (d + s) = if d < N then a d else 0 := by
-  simp_rw [finsetSum_coeff, coeff_monomial_apply, add_left_inj, Finset.sum_ite_eq',
+  simp_rw [finsetSum_coeff, coeff_monomial_apply, add_left_inj, Finset.sum_ite_eq,
     Finset.mem_range]
 
 /-- For natural numbers $k$ and $R$, `logPoly k R` is the real polynomial

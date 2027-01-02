@@ -14,6 +14,6 @@ Source: Mathlib, [`MulActionWithZero`](https://github.com/leanprover-community/m
 
 ## In Mathlib
 
-- [Pointwise scalar multiplication on zero-preserving maps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Hom.lean#L31 "ZeroHom.smul_apply")
-- [Lifting a monoid action with zero to the opposite of an additive monoid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/Opposite.lean#L50 "MulOpposite.instMulActionWithZero")
-- [Transport across a bijection preserving zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/GroupWithZero/Action/TransferInstance.lean#L44 "Equiv.mulActionWithZero")
+- [Pointwise scalar multiplication on zero-preserving maps](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Hom.lean#L43 "ZeroHom.smul_apply")
+- [Lifting a monoid action with zero to the opposite of an additive monoid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/Opposite.lean#L53 "MulOpposite.instMulActionWithZero")
+- [Transport across a bijection preserving zero](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/GroupWithZero/Action/TransferInstance.lean#L44 "Equiv.mulActionWithZero")

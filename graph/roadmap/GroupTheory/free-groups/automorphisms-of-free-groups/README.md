@@ -13,6 +13,7 @@ The groups Aut(F_n) and Out(F_n): fixed points and fixed subgroups of automorphi
 - [Free products in automorphism groups of free groups](free-products-in-automorphism-groups-of-free-gro/README.md)
 - [Homology of automorphism groups of free groups](homology-of-automorphism-groups-of-free-groups/README.md)
 - [Triangular form of a power of an automorphism carried by a substitution](exists-triangular-cover-of-polynomial-su.md)
+- [A triangular cover for a positive power of a polynomially growing automorphism of a free group of finite rank](triangular-cover-of-polynomial-growth.md)
 - [Linearity of IA-automorphism groups](linearity-of-ia-automorphism-groups/README.md)
 - [Word problem for automorphism groups of free groups](word-problem-for-automorphism-groups-of-free-gro/README.md)
 - [Outer automorphism group of a free group](out-free-group.md)

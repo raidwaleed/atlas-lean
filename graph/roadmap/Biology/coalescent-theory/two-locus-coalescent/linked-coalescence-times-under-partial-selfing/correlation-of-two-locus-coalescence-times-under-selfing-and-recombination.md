@@ -6,7 +6,7 @@
 
 $$\mathbb{E}_{\rm same}[T_i] = 2(1-s_N)N + 2, \qquad \mathbb{E}_{\rm diff}[T_i] = (2-s_N)N + 1,$$
 
-and for fixed $s_N = s\in[0,1)$, $\Pr_{\rm diff}(T_i > Nt)\to e^{-t/(2-s)}$ while $\Pr_{\rm same}(T_i > Nt)\to \frac{2(1-s)}{2-s}e^{-t/(2-s)}$: copies in one individual coalesce instantly (on the $N$-generation scale) with probability $s/(2-s)$.
+and for fixed $s_N = s\in[0,1)$, $\Pr_{\rm diff}(T_i > Nt)\to e^{-t/(2-s)}$ while, for $t > 0$, $\Pr_{\rm same}(T_i > Nt)\to \frac{2(1-s)}{2-s}e^{-t/(2-s)}$: copies in one individual coalesce instantly (on the $N$-generation scale) with probability $s/(2-s)$.
 
 **Theorem (asymptotic correlation, $N\to\infty$).** Let $s\in[0,1)$, $r\in(0,1]$, $\tilde\sigma,\tilde\rho\in(0,\infty)$.
 

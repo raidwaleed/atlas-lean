@@ -13,7 +13,7 @@ Many topological constructions are universal properties in this category: discre
 
 ## In Mathlib
 
-- [The discrete topology functor is left adjoint to the forgetful functor to sets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Adjunctions.lean#L33 "TopCat.adj₁")
-- [The effective epimorphisms of topological spaces are the quotient maps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/EffectiveEpi.lean#L58 "TopCat.effectiveEpi_iff_isQuotientMap")
-- [Lifting a space to a larger universe, up to homeomorphism](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/ULift.lean#L33 "TopCat.uliftFunctor")
-- [Continuous maps into a fixed space as a presheaf on the category of spaces](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Yoneda.lean#L46 "ContinuousMap.yonedaPresheaf'")
+- [The discrete topology functor is left adjoint to the forgetful functor to sets](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/Adjunctions.lean#L35 "TopCat.adj₁")
+- [The effective epimorphisms of topological spaces are the quotient maps](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/EffectiveEpi.lean#L61 "TopCat.effectiveEpi_iff_isQuotientMap")
+- [Lifting a space to a larger universe, up to homeomorphism](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/ULift.lean#L36 "TopCat.uliftFunctor")
+- [Continuous maps into a fixed space as a presheaf on the category of spaces](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/Yoneda.lean#L49 "ContinuousMap.yonedaPresheaf'")

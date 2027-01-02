@@ -21,7 +21,8 @@ Such a datum $((U, R, s, t, c), [U/R] \xrightarrow{\sim} \mathcal{X})$ is a **pr
 ## Proof depends on
 
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md)
-- [Equivalence criteria for categories fibered in groupoids and stacks](../fibered-categories-and-stacks/equivalence-criteria-for-stacks-in-groupoids.md)
+- [Fiberwise criterion for equivalences of categories fibered in groupoids](../fibered-categories-and-stacks/equivalence-criteria-for-stacks-in-groupoids.md)
+- [Stack condition under an equivalence of categories fibered in groupoids](../fibered-categories-and-stacks/stack-condition-under-an-equivalence-of-categories-fibered-in-groupoids.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
 
 ## Sources

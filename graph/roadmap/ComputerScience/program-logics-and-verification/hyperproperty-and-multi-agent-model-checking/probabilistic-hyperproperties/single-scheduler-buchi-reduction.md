@@ -1,6 +1,6 @@
 # Büchi nonemptiness is equivalent to a one-scheduler test
 
-Let $B=(Q,\Lambda,\delta,\mu,F)$ be a rational probabilistic Büchi automaton and let $M_B$ be its letter-recording MDP. For $w=\alpha_0\alpha_1\cdots\in\Lambda^\omega$, let $p_B(w)$ be the probability of visiting $F$ infinitely often in the run that starts with distribution $\mu$ and uses the transition law $\delta(q_i,\alpha_i,\cdot)$ at step $i\ge 0$ from state $q_i$.
+Let $B=(Q,\Lambda,\delta,\mu,F)$ be a [rational probabilistic Büchi automaton](rational-probabilistic-buchi-automaton.md) with finite nonempty alphabet. Let $M_B$ be the MDP with the states, actions, transition probabilities and labels of the [letter-recording MDP](letter-recording-buchi-mdp.md) of $B$ and, in place of a single initial state, the [initial distribution of the letter-recording MDP](initial-distribution-of-the-letter-recording-mdp.md) of $B$. For $w=\alpha_0\alpha_1\cdots\in\Lambda^\omega$, let $p_B(w)$ be the probability of visiting $F$ infinitely often in the run that starts with distribution $\mu$ and uses the transition law $\delta(q_i,\alpha_i,\cdot)$ at step $i\ge 0$ from state $q_i$.
 
 There exists a word $w\in\Lambda^\omega$ with $p_B(w)>0$ if and only if there is a history-dependent, possibly randomized scheduler for $M_B$ with both of the following properties:
 
@@ -11,7 +11,9 @@ Here the path quantifiers range over executions whose every finite prefix has po
 
 ## Depends on
 
+- [Rational probabilistic Büchi automaton](rational-probabilistic-buchi-automaton.md)
 - [Letter-recording MDP of a probabilistic Büchi automaton](letter-recording-buchi-mdp.md)
+- [Initial distribution of the letter-recording MDP](initial-distribution-of-the-letter-recording-mdp.md)
 - [Markov decision processes and adversaries](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/markov-decision-processes-and-adversaries.md)
 - [Adversary](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/adversary.md)
 - [History](../../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/history.md)

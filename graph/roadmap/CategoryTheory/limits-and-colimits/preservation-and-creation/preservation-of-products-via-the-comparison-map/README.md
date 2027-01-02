@@ -12,4 +12,4 @@ For a binary product the comparison sends a point to its two coordinates in sets
 
 ## In Mathlib
 
-- [The binary product comparison — `CategoryTheory.Limits.PreservesLimitPair.iso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Preserves/Shapes/BinaryProducts.lean#L95 "CategoryTheory.Limits.PreservesLimitPair.iso")
+- [The binary product comparison — `CategoryTheory.Limits.PreservesLimitPair.iso`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Preserves/Shapes/BinaryProducts.lean#L94 "CategoryTheory.Limits.PreservesLimitPair.iso")

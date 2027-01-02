@@ -52,19 +52,6 @@ private def AdmissibleExponent (c : ℝ) : Prop :=
 
 attribute [local instance] Classical.propDecidable
 
-private lemma affineDimension_eq_span {D : ℕ} (A : Finset (Fin D → ℤ)) :
-    affineDimension A = Module.finrank ℝ (Submodule.span ℝ
-      {v : Fin D → ℝ | ∃ a ∈ A, ∃ b ∈ A, v = fun i => (a i : ℝ) - (b i : ℝ)}) := by
-  unfold affineDimension vectorSpan
-  apply congrArg (fun V : Submodule ℝ (Fin D → ℝ) => Module.finrank ℝ V)
-  congr 1
-  ext v
-  constructor
-  · rintro ⟨x, ⟨a, ha, rfl⟩, y, ⟨b, hb, rfl⟩, rfl⟩
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨_, ⟨a, ha, rfl⟩, _, ⟨b, hb, rfl⟩, rfl⟩
-
 /-! ### Entropy of finitely supported distributions -/
 
 private abbrev Dist (α : Type*) := StdSimplex ℝ α
@@ -92,6 +79,10 @@ private lemma avg_sub {α : Type*} (p : Dist α) (f g : α → ℝ) :
 private lemma avg_mul {α : Type*} (p : Dist α) (a : ℝ) (f : α → ℝ) :
     avg p (fun x => a * f x) = a * avg p f := by
   simp [avg, mul_left_comm, Finsupp.mul_sum]
+
+private lemma avg_neg {α : Type*} (p : Dist α) (f : α → ℝ) :
+    avg p (fun x => -f x) = -avg p f := by
+  simpa only [neg_one_mul] using avg_mul p (-1) f
 
 private lemma avg_congr {α : Type*} (p : Dist α) {f g : α → ℝ}
     (h : ∀ x, p.weights x ≠ 0 → f x = g x) : avg p f = avg p g := by
@@ -174,14 +165,14 @@ private lemma ent_map_le {α β : Type*} (p : Dist α) (f : α → β) : ent (p.
 private lemma map_congr {α β : Type*} (p : Dist α) {f g : α → β}
     (h : ∀ x, p.weights x ≠ 0 → f x = g x) : p.map f = p.map g := by
   apply StdSimplex.ext
-  exact Finsupp.mapDomain_congr (fun x hx => h x (Finsupp.mem_support_iff.mp hx))
+  exact Finsupp.mapDomain_congr rfl (fun x hx => h x (Finsupp.mem_support_iff.mp hx))
 
 private lemma ent_map_eq {α β : Type*} (p : Dist α) (f : α → β) (g : β → α)
     (h : ∀ x, p.weights x ≠ 0 → g (f x) = x) : ent (p.map f) = ent p := by
   apply le_antisymm (ent_map_le p f)
   have e : (p.map f).map g = p := by
     rw [StdSimplex.map_map]
-    exact (map_congr p h).trans (StdSimplex.map_id p)
+    exact (map_congr (by assumption)  h).trans (StdSimplex.map_id p)
   calc
     ent p = ent ((p.map f).map g) := congrArg ent e.symm
     _ ≤ ent (p.map f) := ent_map_le (p.map f) g
@@ -446,13 +437,8 @@ private lemma ent_chain {α β : Type*} (p : Dist α) (f : α → β) :
   have e : avg (p.map f) (fun y => ent (cond p f y)) =
       -avg p (fun x => Real.log (p.weights x)) +
         avg p (fun x => Real.log ((p.map f).weights (f x))) := by
-    have hn : avg (p.map f) (fun y => ent (cond p f y)) =
-        -(avg (p.map f) (fun y => avg (cond p f y)
-          (fun x => Real.log ((cond p f y).weights x)))) := by
-      simp only [ent_eq]
-      simpa only [neg_one_mul] using avg_mul (p.map f) (-1) (fun y => avg (cond p f y)
-        (fun x => Real.log ((cond p f y).weights x)))
-    rw [hn, avg_conditioning_map]
+    simp only [ent_eq]
+    rw [avg_neg, avg_conditioning_map]
     have hc : avg p (fun x => Real.log ((cond p f (f x)).weights x)) =
         avg p (fun x => Real.log (p.weights x) - Real.log ((p.map f).weights (f x))) := by
       apply avg_congr
@@ -493,7 +479,7 @@ private lemma ent_of_factor {α β γ : Type*} (p : Dist α) (f : α → β) (g 
     ent (p.map f) ≤ ent (p.map g) := by
   have he : (p.map g).map t = p.map f := by
     rw [StdSimplex.map_map]
-    exact map_congr p h
+    exact map_congr (by assumption)  h
   rw [← he]
   exact ent_map_le _ _
 
@@ -531,13 +517,7 @@ private lemma ent_bind_ge {α β : Type*} (p : Dist α) (q : α → Dist β) :
     avg p (fun x => ent (q x)) ≤ ent (bind p q) := by
   have he := avg_mono p (fun x hx => cross_entropy (q x) (bind p q)
     (fun y hy => bind_weight_ne p q hx hy))
-  have hh : avg p (fun x => -avg (q x) (fun y => Real.log ((bind p q).weights y))) =
-      -avg (bind p q) (fun y => Real.log ((bind p q).weights y)) := by
-    rw [avg_bind]
-    simpa only [neg_one_mul] using avg_mul p (-1)
-      (fun x => avg (q x) (fun y => Real.log ((bind p q).weights y)))
-  rw [hh, ← ent_eq] at he
-  exact he
+  rwa [avg_neg, ← avg_bind, ← ent_eq] at he
 
 private lemma prod_map_fst {α β : Type*} (p : Dist α) (q : Dist β) :
     (prod p q).map Prod.fst = p := by
@@ -574,12 +554,33 @@ private noncomputable def diff {G : Type*} [AddCommGroup G] (p q : Dist G) : Dis
 private noncomputable def dist {G : Type*} [AddCommGroup G]
     (p q : Dist G) : ℝ := ent (diff p q) - ent p / 2 - ent q / 2
 
+private lemma diff_support {G : Type*} [AddCommGroup G] (p q : Dist G) {z : G} :
+    (diff p q).weights z ≠ 0 ↔ ∃ x y, p.weights x ≠ 0 ∧ q.weights y ≠ 0 ∧ x - y = z := by
+  simp only [diff, map_support, Prod.exists, StdSimplex.prod_apply, mul_ne_zero_iff, and_assoc]
+
+/-- If every difference of an element of the nonempty finite set `S` and an element of the
+nonempty finite set `T` lies in the finite set `U`, then the difference of independent uniform
+elements of `S` and `T` has entropy at most `log |U|`. -/
+private lemma ent_diff_uniform_le {G : Type*} [AddCommGroup G] (S T U : Finset G)
+    (hS : S.Nonempty) (hT : T.Nonempty) (h : ∀ x ∈ S, ∀ y ∈ T, x - y ∈ U) :
+    ent (diff (uniform S hS) (uniform T hT)) ≤ Real.log U.card := by
+  apply ent_le_log_card
+  intro z hz
+  obtain ⟨x, y, hx, hy, rfl⟩ := (diff_support _ _).mp hz
+  exact h x ((uniform_ne S hS x).mp hx) y ((uniform_ne T hT y).mp hy)
+
 private lemma diff_map {G H : Type*} [AddCommGroup G] [AddCommGroup H] (p q : Dist G) (f : G →+ H) :
     (diff p q).map f = diff (p.map f) (q.map f) := by
   rw [diff, StdSimplex.map_map, diff, ← prod_map, StdSimplex.map_map]
   congr 1
   funext z
   exact f.map_sub z.1 z.2
+
+private lemma dist_map_injective {G H : Type*} [AddCommGroup G] [AddCommGroup H]
+    (p q : Dist G) (f : G →+ H) (hf : Function.Injective f) :
+    dist (p.map f) (q.map f) = dist p q := by
+  rw [dist, ← diff_map, ent_map_inj _ _ hf, ent_map_inj _ _ hf, ent_map_inj _ _ hf]
+  rfl
 
 private lemma diff_swap {G : Type*} [AddCommGroup G] (p q : Dist G) : ent (diff p q) = ent (diff q p) := by
   have he : (diff p q).map Neg.neg = diff q p := by
@@ -632,11 +633,11 @@ private lemma dist_single {G : Type*} [AddCommGroup G] (p : Dist G) (a : G) : di
     ent_map_inj p (fun x => x - a) (sub_left_injective)]
   ring
 
-private lemma ent_map_prod_left {α β γ : Type*} (p : Dist α) (q : Dist β) (f : α → γ) :
-    ent ((prod p q).map (fun z => f z.1)) = ent (p.map f) := by
-  have h : (prod p q).map (fun z => f z.1) = ((prod p q).map Prod.fst).map f := by
-    rw [StdSimplex.map_map]
-  rw [h, prod_map_fst]
+private lemma prod_map_comp_fst {α β γ : Type*} (p : Dist α) (q : Dist β) (f : α → γ) :
+    (prod p q).map (fun z => f z.1) = p.map f := by
+  apply ext_avg
+  intro g
+  simp only [avg_map, avg_prod, avg_const]
 
 private lemma map_prod_left {α β γ : Type*} (p : Dist α) (q : Dist β) (f : α → γ) :
     (prod p q).map (fun z => (f z.1, z.2)) = prod (p.map f) q := by
@@ -702,7 +703,7 @@ private lemma ent_triangle_coupling {G : Type*} [AddCommGroup G] (r : Dist (G ×
   have ht := submodularity (prod r q) (fun z => z.1.1 - z.2)
     (fun z => z.1.2) (fun z => z.1.1 - z.1.2)
   rw [ent_triangle_total, ent_triangle_pair,
-    ent_map_prod_left r q (fun z => z.1 - z.2)] at ht
+    prod_map_comp_fst r q (fun z => z.1 - z.2)] at ht
   have hc := ent_triangle_cross r q
   linarith only [ht, hc]
 
@@ -911,14 +912,16 @@ private lemma mod_two_entropy {G H : Type*} [AddCommGroup G] [AddCommGroup H]
   rw [hm, dist_single] at h₁
   linarith only [h₁, h₂]
 
-private lemma uniform_map_weight {α β : Type*} (s : Finset α) (hs : s.Nonempty)
+private lemma uniform_map_weight {α β : Type*} [DecidableEq β] (s : Finset α) (hs : s.Nonempty)
     (f : α → β) (y : β) :
     ((uniform s hs).map f).weights y = ((s.filter (fun x => f x = y)).card : ℝ) / s.card := by
   simp only [StdSimplex.weights_map, uniform, Finsupp.mapDomain_finsetSum,
     Finsupp.mapDomain_single, Finsupp.finsetSum_apply, Finsupp.single_apply, ← Finset.sum_filter]
   simp [div_eq_mul_inv]
+  simp [eq_comm]
 
-private lemma fibre_uniform {α β : Type*} (s : Finset α) (hs : s.Nonempty) (f : α → β) {y : β}
+private lemma fibre_uniform {α β : Type*} [DecidableEq β] (s : Finset α) (hs : s.Nonempty)
+    (f : α → β) {y : β}
     (hy : ((uniform s hs).map f).weights y ≠ 0) :
     ∃ ht : (s.filter (fun x => f x = y)).Nonempty,
       cond (uniform s hs) f y = uniform (s.filter (fun x => f x = y)) ht := by
@@ -944,10 +947,7 @@ private lemma fibre_selection {G H : Type*} [AddCommGroup G] [AddCommGroup H] (p
   obtain ⟨⟨x, y⟩, hxy, hsel⟩ := exists_le_avg r (fun z =>
     M * dist (cond p f z.1) (cond q f z.2) + e * (-Real.log (r.weights z)))
   have ha : avg r (fun z => -Real.log (r.weights z)) = M := by
-    have he := ent_eq r
-    have hn := avg_mul r (-1) (fun z => Real.log (r.weights z))
-    simp only [neg_one_mul] at hn
-    rw [hn, ← ent_eq, ent_prod]
+    rw [avg_neg, ← ent_eq, ent_prod]
   rw [avg_add, avg_mul, avg_mul, ha] at hsel
   have hp := projection_dist p q f
   have hh : M * avg r (fun z => dist (cond p f z.1) (cond q f z.2)) ≤
@@ -1010,20 +1010,15 @@ private lemma cost_nonneg {G : Type*} [AddCommGroup G]
   have hc := cross_entropy (q.map (fun y => x - y)) (diff p q) (by
     intro z hz
     obtain ⟨y, hy, rfl⟩ := (map_support q (fun y => x - y)).mp hz
-    exact map_weight_ne (prod p q) (fun z => z.1 - z.2) (by
-      rw [StdSimplex.prod_apply]; exact mul_ne_zero hx hy))
+    exact (diff_support p q).mpr ⟨x, y, hx, hy, rfl⟩)
   rw [ent_map_inj q _ (fun _ _ h => sub_right_injective h), avg_map] at hc
   unfold cost
   linarith only [hc]
 
 private lemma avg_cost {G : Type*} [AddCommGroup G] (p q : Dist G) : avg p (cost p q) = ent (diff p q) - ent q := by
   unfold cost
-  rw [avg_sub, avg_const]
-  have he : avg p (fun x => -avg q (fun y => Real.log ((diff p q).weights (x - y)))) =
-      -avg p (fun x => avg q (fun y => Real.log ((diff p q).weights (x - y)))) := by
-    simpa only [neg_one_mul] using avg_mul p (-1)
-      (fun x => avg q (fun y => Real.log ((diff p q).weights (x - y))))
-  rw [he, ← avg_prod p q (fun z => Real.log ((diff p q).weights (z.1 - z.2))),
+  rw [avg_sub, avg_const, avg_neg,
+    ← avg_prod p q (fun z => Real.log ((diff p q).weights (z.1 - z.2))),
     ← avg_map (prod p q) (fun z => z.1 - z.2) (fun z => Real.log ((diff p q).weights z))]
   exact congrArg (fun a => a - ent q) (ent_eq (diff p q)).symm
 
@@ -1032,19 +1027,11 @@ private lemma entropy_cost_bound {G : Type*} [AddCommGroup G] (p q r : Dist G)
     ent (diff r q) ≤ ent q + avg r (cost p q) := by
   have hc := cross_entropy (diff r q) (diff p q) (by
     intro z hz
-    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := (map_support (prod r q) (fun z => z.1 - z.2)).mp hz
-    rw [StdSimplex.prod_apply] at hxy
-    exact map_weight_ne (prod p q) (fun z => z.1 - z.2) (by
-      rw [StdSimplex.prod_apply]
-      exact mul_ne_zero (hr x (mul_ne_zero_iff.mp hxy).1) (mul_ne_zero_iff.mp hxy).2))
+    obtain ⟨x, y, hx, hy, rfl⟩ := (diff_support r q).mp hz
+    exact (diff_support p q).mpr ⟨x, y, hr x hx, hy, rfl⟩)
   rw [diff, avg_map, avg_prod] at hc
   unfold cost
-  rw [avg_sub, avg_const]
-  have he : avg r (fun x => -avg q (fun y => Real.log ((diff p q).weights (x - y)))) =
-      -avg r (fun x => avg q (fun y => Real.log ((diff p q).weights (x - y)))) := by
-    simpa only [neg_one_mul] using avg_mul r (-1)
-      (fun x => avg q (fun y => Real.log ((diff p q).weights (x - y))))
-  rw [he]
+  rw [avg_sub, avg_const, avg_neg]
   change ent (diff r q) ≤ _ at hc
   linarith only [hc]
 
@@ -1178,7 +1165,7 @@ private lemma set_diff_entropy {G : Type*} [AddCommGroup G] (p q : Dist G) (C : 
   let r := (uniform (S - S) hn).map choosePair
   have hr : r.map (fun z => z.1 - z.2) = uniform (S - S) hn := by
     rw [StdSimplex.map_map]
-    exact (map_congr _ (fun z hz => (hp z ((uniform_ne _ _ z).mp hz)).2.2)).trans
+    exact (map_congr  _ (fun z hz => (hp z ((uniform_ne _ _ z).mp hz)).2.2)).trans
       (StdSimplex.map_id _)
   have h₁ := h (r.map Prod.fst) (by
     intro x hx
@@ -1233,10 +1220,7 @@ private lemma extracted_set {G : Type*} [AddCommGroup G] (p q : Dist G) :
 private lemma cond_prod_left {α β γ : Type*} (p : Dist α) (q : Dist β) (f : α → γ) {y : γ}
     (hy : (p.map f).weights y ≠ 0) :
     cond (prod p q) (fun z => f z.1) y = prod (cond p f y) q := by
-  have hm : (prod p q).map (fun z => f z.1) = p.map f := by
-    calc
-      _ = ((prod p q).map Prod.fst).map f := by rw [StdSimplex.map_map]
-      _ = _ := by rw [prod_map_fst]
+  have hm := prod_map_comp_fst p q f
   apply StdSimplex.ext
   ext z
   rw [cond_weight _ _ (hm ▸ hy), hm, StdSimplex.prod_apply, StdSimplex.prod_apply, cond_weight p f hy]
@@ -1245,14 +1229,12 @@ private lemma cond_prod_left {α β γ : Type*} (p : Dist α) (q : Dist β) (f :
 private lemma quotient_entropy_le {G H : Type*} [AddCommGroup G] [AddCommGroup H] (p q : Dist G) (f : G →+ H)
     (hq : ∀ y, q.weights y ≠ 0 → f y = 0) : ent (p.map f) ≤ 2 * dist p q := by
   let r := prod p q
-  have hm : r.map (fun z => f z.1) = p.map f := by
-    rw [← prod_map_fst p q, StdSimplex.map_map]
+  have hm : r.map (fun z => f z.1) = p.map f := prod_map_comp_fst p q f
   have he : ent (r.map (fun z => (f z.1, z.1 - z.2))) = ent (diff p q) := by
     exact ent_eq_factors r _ _ Prod.snd (fun z => (f z, z)) (fun _ _ => rfl) (fun z hz => by
-      have hxy : p.weights z.1 * q.weights z.2 ≠ 0 := by
-        change (prod p q).weights (z.1, z.2) ≠ 0 at hz
-        rwa [StdSimplex.prod_apply] at hz
-      have hy := (mul_ne_zero_iff.mp hxy).2
+      have hy : q.weights z.2 ≠ 0 := by
+        rw [StdSimplex.prod_apply] at hz
+        exact right_ne_zero_of_mul hz
       simp [f.map_sub, hq z.2 hy])
   have hc := ent_map_chain r (fun z => f z.1) (fun z => z.1 - z.2)
   rw [he, hm] at hc
@@ -1296,16 +1278,9 @@ private lemma subgroup_coset_dist {G : Type*} [AddCommGroup G]
     have hc : T.card = Nat.card L := by
       rw [Finset.card_image_of_injective _ (add_right_injective a), card_subgroupSet]
     rw [← hc]
-    apply ent_le_log_card
-    intro z hz
-    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := (map_support _ _).mp hz
-    rw [StdSimplex.prod_apply] at hxy
-    have hx := (uniform_ne S hS x).mp (mul_ne_zero_iff.mp hxy).1
-    have hy : y ∈ L := (mem_subgroupSet L y).mp
-      ((uniform_ne _ _ y).mp (mul_ne_zero_iff.mp hxy).2)
-    apply Finset.mem_image.mpr
-    refine ⟨x - a - y, (mem_subgroupSet L _).mpr (L.sub_mem (ha x hx) hy), ?_⟩
-    abel
+    exact ent_diff_uniform_le S _ T hS _ (fun x hx y hy => Finset.mem_image.mpr
+      ⟨x - a - y, (mem_subgroupSet L _).mpr
+        (L.sub_mem (ha x hx) ((mem_subgroupSet L y).mp hy)), by abel⟩)
   have hl := ent_diff_ge_right (uniform S hS) (subgroupUniform L)
   rw [subgroup_ent] at hl
   have he := le_antisymm hu hl
@@ -1314,9 +1289,7 @@ private lemma subgroup_coset_dist {G : Type*} [AddCommGroup G]
 
 private lemma entropy_atom {α : Type*} (p : Dist α) : ∃ x, Real.exp (-ent p) ≤ p.weights x := by
   obtain ⟨x, hx, he⟩ := exists_le_avg p (fun x => -Real.log (p.weights x))
-  have hh : avg p (fun x => -Real.log (p.weights x)) = ent p := by
-    simpa only [neg_one_mul, ent_eq] using avg_mul p (-1) (fun x => Real.log (p.weights x))
-  rw [hh] at he
+  rw [avg_neg, ← ent_eq] at he
   refine ⟨x, ?_⟩
   rw [← Real.exp_log (weight_pos p hx)]
   exact Real.exp_le_exp.mpr (by linarith only [he])
@@ -1337,7 +1310,7 @@ private lemma ent_cond_constant {α β : Type*} (p : Dist α) (f : α → β) {y
     (hy : (p.map f).weights y ≠ 0) (a : α)
     (h : ∀ x, p.weights x ≠ 0 → f x = y → x = a) : ent (cond p f y) = 0 := by
   have he : (cond p f y).map (fun _ => a) = cond p f y := by
-    exact (map_congr _ (fun x hx => ((h x ((cond_ne p f hy x).mp hx).1
+    exact (map_congr  _ (fun x hx => ((h x ((cond_ne p f hy x).mp hx).1
       ((cond_ne p f hy x).mp hx).2)).symm)).trans (StdSimplex.map_id _)
   rw [StdSimplex.map_const] at he
   rw [← he, ent_single]
@@ -1445,22 +1418,18 @@ private lemma atom_growth_raw {G : Type*} [AddCommGroup G] (p : Dist G) :
   have hjent : ent (r.map j) = Real.binEntropy (t ^ 2) := by
     rw [ent_bool, hjf, Real.binEntropy_one_sub]
   let q := cond p f true
+  have hc (ht : t ≠ 0) : cond r j true = prod q q := by
+    rw [cond_event_eq r j (fun z => (f z.1, f z.2)) true (true, true) (by intro z; simp [j, f])]
+    exact cond_prod p p f f (bt.trans_ne ht) (bt.trans_ne ht)
   have hct : (r.map j).weights true * ent (cond r j true) = t ^ 2 * (2 * ent q) := by
     by_cases ht : t = 0
     · rw [hjt, ht]; simp
-    · have hc : cond r j true = prod q q := by
-        rw [cond_event_eq r j (fun z => (f z.1, f z.2)) true (true, true) (by
-          intro z; simp [j, f])]
-        exact cond_prod p p f f (by change b.weights true ≠ 0; rwa [bt]) (by change b.weights true ≠ 0; rwa [bt])
-      rw [hc, hjt, ent_prod]
+    · rw [hc ht, hjt, ent_prod]
       ring
   have hdt : t ^ 2 * ent q ≤ (r.map j).weights true * ent ((cond r j true).map (fun z => z.1 - z.2)) := by
     by_cases ht : t = 0
     · rw [hjt, ht]; simp
-    · have hc : cond r j true = prod q q := by
-        rw [cond_event_eq r j (fun z => (f z.1, f z.2)) true (true, true) (by intro z; simp [j, f])]
-        exact cond_prod p p f f (by change b.weights true ≠ 0; rwa [bt]) (by change b.weights true ≠ 0; rwa [bt])
-      rw [hc, hjt]
+    · rw [hc ht, hjt]
       exact mul_le_mul_of_nonneg_left (ent_diff_ge_left q q) (sq_nonneg t)
   have hf : (r.map j).weights false * ent (cond r j false) ≤
       (r.map j).weights false * ent ((cond r j false).map (fun z => z.1 - z.2)) +
@@ -1490,10 +1459,8 @@ private lemma atom_growth_raw {G : Type*} [AddCommGroup G] (p : Dist G) :
         simp only [avg_bool, bt, bf]
         norm_num
         ring
-      have hav' : avg r (fun x => if j x = false then (if x.1 - x.2 ≠ 0 then Real.log 2 else 0) else 0) =
-          2 * t * (1 - t) * Real.log 2 := by
-        exact hav
-      have hadd := add_le_add_right hav'.le ((r.map j).weights false * ent ((cond r j false).map (fun z => z.1 - z.2)))
+      have hadd := add_le_add_right hav.le
+        ((r.map j).weights false * ent ((cond r j false).map (fun z => z.1 - z.2)))
       exact he.trans (by
         convert hadd using 1
         congr 1
@@ -1513,15 +1480,15 @@ private lemma atom_growth_raw {G : Type*} [AddCommGroup G] (p : Dist G) :
   rw [hp0]
   nlinarith only [hchain, hcond, hsplit, heq, hdt, hf]
 
+private lemma exp_neg_hundred_le : Real.exp (-100) ≤ 1 / 100 := by
+  rw [Real.exp_neg, inv_eq_one_div]
+  apply (div_le_iff₀ (Real.exp_pos 100)).mpr
+  have he := Real.add_one_le_exp (100 : ℝ)
+  linarith only [he]
+
 private lemma small_binary_growth (t : ℝ) (ht : 0 ≤ t) (hsmall : t ≤ Real.exp (-100)) :
     Real.binEntropy (t ^ 2) + 2 * t * (1 - t) * Real.log 2 ≤ (1 / 2 - t) * Real.binEntropy t := by
-  have hexp : Real.exp (-100) ≤ 1 / 100 := by
-    rw [Real.exp_neg]
-    rw [inv_eq_one_div]
-    apply (div_le_iff₀ (Real.exp_pos 100)).mpr
-    have he := Real.add_one_le_exp (100 : ℝ)
-    linarith only [he]
-  have htle : t ≤ 1 / 100 := hsmall.trans hexp
+  have htle : t ≤ 1 / 100 := hsmall.trans exp_neg_hundred_le
   have ht1 : t ≤ 1 := by linarith only [htle]
   have ht2 : t ^ 2 ≤ 1 := by nlinarith only [ht, htle]
   have hH := Real.binEntropy_nonneg ht ht1
@@ -1572,14 +1539,7 @@ private lemma atom_growth {G : Type*} [AddCommGroup G] (p : Dist G) (hp : 1 - Re
     have hpos := mul_nonneg ht (ent_nonneg (cond p (fun x => decide (x ≠ 0)) true))
     change ent p = Real.binEntropy t + t * _ at h
     linarith only [h, hpos]
-  have htp : t ≤ 1 / 2 := by
-    have he := Real.add_one_le_exp (100 : ℝ)
-    have hb : Real.exp (-100) ≤ 1 / 2 := by
-      rw [Real.exp_neg]
-      rw [inv_eq_one_div]
-      apply (div_le_iff₀ (Real.exp_pos 100)).mpr
-      linarith only [he]
-    exact hsmall.trans hb
+  have htp : t ≤ 1 / 2 := (hsmall.trans exp_neg_hundred_le).trans (by norm_num)
   have hmul := mul_le_mul_of_nonneg_left hH (sub_nonneg.mpr htp)
   have hh := mul_nonneg ht (Real.binEntropy_nonneg ht (by linarith only [htp]))
   have hp0 : p.weights 0 = 1 - t := by dsimp [t]; ring
@@ -1692,6 +1652,19 @@ private lemma weak_parameters (η : ℝ) (hη : 0 < η) :
   have hzη : z ≤ η / 16 := min_le_left _ _
   refine ⟨C, ε, hC, hε, ?_, ?_⟩ <;> nlinarith only [he, hh, hzlog, hzη, hε, hC]
 
+/-- If every element of `G` is its own negative, then a nonempty finite set `S` has the same
+sumset and difference set, so the logarithm of its doubling is `log |S - S| - log |S|`. -/
+private lemma log_doubling_eq {G : Type*} [AddCommGroup G] (hchar : ∀ x : G, -x = x)
+    (S : Finset G) (hS : S.Nonempty) :
+    Real.log (((S + S).card : ℝ) / S.card) = Real.log (S - S).card - Real.log S.card := by
+  have hsum : S + S = S - S := by
+    ext x
+    rw [Finset.mem_add, Finset.mem_sub]
+    simp only [sub_eq_add_neg, hchar]
+  rw [← hsum]
+  exact Real.log_div (by exact_mod_cast (hS.add hS).card_ne_zero)
+    (by exact_mod_cast hS.card_ne_zero)
+
 private lemma weak_small_binary {G : Type*} [AddCommGroup G] [Fintype G] (hchar : ∀ x : G, -x = x) (η C ε : ℝ)
     (hC : 4 ≤ C)
     (hlog : (2 * C + 4) * ε + 2 * Real.binEntropy (2 / C) < Real.log (3 / 2))
@@ -1703,19 +1676,12 @@ private lemma weak_small_binary {G : Type*} [AddCommGroup G] [Fintype G] (hchar 
   have hK : (2 * C + 4) * dist p q + 2 * Real.binEntropy (2 / C) < Real.log (3 / 2) := by
     have hmul := mul_le_mul_of_nonneg_left hk (show 0 ≤ 2 * C + 4 by linarith only [hC])
     linarith only [hlog, hmul]
-  have hsum : S + S = S - S := by
-    ext x
-    rw [Finset.mem_add, Finset.mem_sub]
-    simp only [sub_eq_add_neg, hchar]
   have hdouble : ((S + S).card : ℝ) < (3 / 2 : ℝ) * S.card := by
     have hsc : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
-    have hsn : (S - S).Nonempty := ⟨0, by obtain ⟨a, ha⟩ := hS; simpa using Finset.sub_mem_sub ha ha⟩
-    have hdc : (0 : ℝ) < (S - S).card := by exact_mod_cast hsn.card_pos
-    have hl : Real.log ((S - S).card / S.card) < Real.log (3 / 2) := by
-      rw [Real.log_div (ne_of_gt hdc) (ne_of_gt hsc)]
-      exact hss.trans_lt hK
-    rw [hsum]
-    exact (div_lt_iff₀ hsc).mp ((Real.log_lt_log_iff (div_pos hdc hsc) (by norm_num)).mp hl)
+    have hdc : (0 : ℝ) < (S + S).card := by exact_mod_cast (hS.add hS).card_pos
+    refine (div_lt_iff₀ hsc).mp ((Real.log_lt_log_iff (div_pos hdc hsc) (by norm_num)).mp ?_)
+    rw [log_doubling_eq hchar S hS]
+    exact hss.trans_lt hK
   obtain ⟨L, hL⟩ := small_doubling_group S hdouble
   have hcard : Nat.card L = (S - S).card := by
     rw [← card_subgroupSet L]
@@ -1745,14 +1711,11 @@ private lemma covering_distance {G : Type*} [AddCommGroup G] [Fintype G] (S T : 
   refine ⟨hT, ?_⟩
   have hent : ent (diff (uniform S hS) (subgroupUniform L)) ≤
       Real.log T.card + Real.log (Nat.card L) := by
-    have he := ent_le_log_card (diff (uniform S hS) (subgroupUniform L)) (T + subgroupSet L) (by
-      intro z hz
-      obtain ⟨⟨x, y⟩, hxy, rfl⟩ := (map_support _ _).mp hz
-      rw [StdSimplex.prod_apply] at hxy
-      have hx := (uniform_ne S hS x).mp (mul_ne_zero_iff.mp hxy).1
-      have hy := (mem_subgroupSet L y).mp ((uniform_ne _ _ y).mp (mul_ne_zero_iff.mp hxy).2)
-      obtain ⟨t, ht, hxt⟩ := hcov x hx
-      exact Finset.mem_add.mpr ⟨t, ht, x - t - y, (mem_subgroupSet L _).mpr (L.sub_mem hxt hy), by abel⟩)
+    have he := ent_diff_uniform_le S (subgroupSet L) (T + subgroupSet L) hS
+      (subgroupSet_nonempty L) (fun x hx y hy => by
+        obtain ⟨t, ht, hxt⟩ := hcov x hx
+        exact Finset.mem_add.mpr ⟨t, ht, x - t - y, (mem_subgroupSet L _).mpr
+          (L.sub_mem hxt ((mem_subgroupSet L y).mp hy)), by abel⟩)
     have hnon : (T + subgroupSet L).Nonempty := hT.add (subgroupSet_nonempty L)
     have hc := Finset.card_add_le (s := T) (t := subgroupSet L)
     have hl := Real.log_le_log (show (0 : ℝ) < (T + subgroupSet L).card by exact_mod_cast hnon.card_pos)
@@ -1765,15 +1728,6 @@ private lemma covering_distance {G : Type*} [AddCommGroup G] [Fintype G] (S T : 
   rw [dist, ent_uniform, subgroup_ent]
   linarith only [hent, hl]
 
-private lemma binary_neg {G : Type*} [AddCommGroup G] [Module (ZMod 2) G] (x : G) : -x = x := by
-  have h : (2 : ZMod 2) • x = 0 := by rw [show (2 : ZMod 2) = 0 from ZMod.natCast_self 2, zero_smul]
-  rw [show (2 : ZMod 2) = 1 + 1 by norm_num, add_smul, one_smul] at h
-  exact neg_eq_iff_add_eq_zero.mpr h
-
-private lemma binary_add_self {G : Type*} [AddCommGroup G] [Module (ZMod 2) G] (x : G) : x + x = 0 := by
-  calc x + x = -x + x := by rw [binary_neg x]
-       _ = 0 := neg_add_cancel x
-
 private lemma binary_card {G : Type*} [AddCommGroup G] [Finite G] [Module (ZMod 2) G] :
     Nat.card G = 2 ^ Module.finrank (ZMod 2) G := by
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2)]
@@ -1783,13 +1737,6 @@ private lemma binary_log_card {G : Type*} [AddCommGroup G] [Finite G] [Module (Z
     Real.log (Nat.card G) = (Module.finrank (ZMod 2) G : ℝ) * Real.log 2 := by
   rw [binary_card, Nat.cast_pow, Real.log_pow]
   norm_num
-
-private lemma dist_equiv {G H : Type*} [AddCommGroup G] [AddCommGroup H]
-    (p q : Dist G) (e : G ≃+ H) : dist (p.map e) (q.map e) = dist p q := by
-  have he : (diff p q).map e = diff (p.map e) (q.map e) := diff_map p q e.toAddMonoidHom
-  rw [dist, ← he, ent_map_inj _ _ e.injective,
-    ent_map_inj _ _ e.injective, ent_map_inj _ _ e.injective]
-  rfl
 
 /-- Unpack the `CovByVAdd` cover into an explicit finite set of translates. -/
 private lemma admissible_unpack {c : ℝ} (hc : AdmissibleExponent c) :
@@ -1849,18 +1796,11 @@ private lemma entropy_subgroup_raw (c M : ℝ)
   have hK : 2 ≤ K := by
     rw [← Real.exp_log (show (0 : ℝ) < 2 by norm_num)]
     exact Real.exp_le_exp.mpr (by dsimp [k]; nlinarith only [hkp, hl])
-  have hsum : S + S = S - S := by
-    ext x
-    rw [Finset.mem_add, Finset.mem_sub]
-    simp only [sub_eq_add_neg, binary_neg]
   have hdouble : ((S + S).card : ℝ) / S.card ≤ K := by
-    have hs : (0 : ℝ) < S.card := by exact_mod_cast hS.card_pos
-    have hnon : (S - S).Nonempty := ⟨0, by obtain ⟨a, ha⟩ := hS; simpa using Finset.sub_mem_sub ha ha⟩
-    have hdpos : (0 : ℝ) < (S - S).card := by exact_mod_cast hnon.card_pos
-    rw [hsum, ← Real.exp_log (div_pos hdpos hs)]
-    apply Real.exp_le_exp.mpr
-    rw [Real.log_div hdpos.ne' hs.ne']
-    exact hss
+    have hpos : (0 : ℝ) < ((S + S).card : ℝ) / S.card :=
+      div_pos (by exact_mod_cast (hS.add hS).card_pos) (by exact_mod_cast hS.card_pos)
+    rw [← Real.exp_log hpos, log_doubling_eq ZModModule.neg_eq_self S hS]
+    exact Real.exp_le_exp.mpr hss
   obtain ⟨L, T, hL, hT, hcov⟩ := hcover G S K hS hK hdouble
   obtain ⟨hTn, hST⟩ := covering_distance S T hS L hL hcov
   have htlog : Real.log T.card ≤ M * (12 * k + 2 * Real.log 2) ^ c := by
@@ -1895,9 +1835,7 @@ private lemma large_distance_estimate (c M ε : ℝ) (hc : 1 ≤ c) (hM : 0 < M)
   have hpw := Real.rpow_le_rpow (show 0 ≤ 12 * k + 2 * Real.log 2 by positivity) hap (by linarith only [hc])
   rw [Real.mul_rpow ha.le hkp.le] at hpw
   have hkpow : k ^ c = k * k ^ (c - 1) := by
-    calc
-      k ^ c = k ^ (1 + (c - 1)) := by congr 1; ring
-      _ = _ := by rw [Real.rpow_add hkp, Real.rpow_one]
+    rw [Real.rpow_sub_one hkp.ne', mul_div_cancel₀ _ hkp.ne']
   have hlog : Real.log 2 ≤ (Real.log 2 / ε) * k := by
     have h := mul_le_mul_of_nonneg_left hk (div_nonneg hl.le hε.le)
     rwa [div_mul_cancel₀ _ hε.ne'] at h
@@ -1999,16 +1937,6 @@ private lemma basis_cover_dimension (n : ℕ) (L : Submodule (ZMod 2) (Fin n →
   rw [hn] at hd
   exact hd.trans (Nat.add_le_add_left hcW _)
 
-private lemma nat_le_half_exp (m : ℕ) (hm : 2 ≤ m) : m ≤ 2 ^ (m - 1) := by
-  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    have he : 2 + (k + 1) - 1 = (2 + k - 1) + 1 := by omega
-    rw [he, pow_succ]
-    have hp : 1 ≤ 2 ^ (2 + k - 1) := Nat.one_le_pow _ _ (by norm_num)
-    omega
-
 private lemma basis_cover_bound (c M : ℝ)
     (hc : ∀ (n : ℕ) (S : Finset (Fin n → ZMod 2)) (K : ℝ), S.Nonempty → 2 ≤ K →
       ((S + S).card : ℝ) / S.card ≤ K →
@@ -2040,7 +1968,7 @@ private lemma basis_cover_bound (c M : ℝ)
     rw [binary_card] at hL
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < (2 : ℕ))).mp hL
   have hcD := basis_cover_dimension n L T (fun i => hcov _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩))
-  have hml := nat_le_half_exp m hm
+  have hml : m - 1 < 2 ^ (m - 1) := Nat.lt_two_pow_self
   have hpw : 2 ^ m = 2 ^ (m - 1) * 2 := by
     rw [← pow_succ]
     congr 1
@@ -2103,6 +2031,30 @@ private lemma BinaryMap.quotient_log_card {V : Type*} [AddCommGroup V] [Fintype 
   rw [BinaryMap.quotient_ker]
   rfl
 
+/-- If two distributions on a finite binary space are within `η` of the uniform distribution on
+the subgroup `L`, and their total entropy is at least `8 * η`, then some surjection onto a binary
+space at least halves the total entropy, the logarithm of the size of its kernel is at most the
+total entropy, and each image has entropy at most `2 * η`. -/
+private lemma quotient_entropy_halving {V : Type*} [AddCommGroup V] [Fintype V] [Module (ZMod 2) V]
+    (p q : Dist V) (L : AddSubgroup V) (η : ℝ) (hp : dist p (subgroupUniform L) ≤ η)
+    (hq : dist q (subgroupUniform L) ≤ η) (hM : 8 * η ≤ ent p + ent q) :
+    ∃ f : BinaryMap V, Real.log (Nat.card f.map.ker) ≤ ent p + ent q ∧
+      ent (p.map f.map) + ent (q.map f.map) ≤ (ent p + ent q) / 2 ∧
+      ent (p.map f.map) ≤ 2 * η ∧ ent (q.map f.map) ≤ 2 * η := by
+  have hpe := BinaryMap.quotient_entropy p L
+  have hqe := BinaryMap.quotient_entropy q L
+  have hpL := ent_sub_le_dist (subgroupUniform L) p
+  have hqL := ent_sub_le_dist (subgroupUniform L) q
+  rw [subgroup_ent, dist_symm] at hpL hqL
+  have hpn := ent_nonneg p
+  have hqn := ent_nonneg q
+  refine ⟨BinaryMap.quotient V (L.toZModSubmodule 2), ?_, ?_, ?_, ?_⟩
+  · rw [BinaryMap.quotient_log_card]
+    linarith only [hpL, hqL, hp, hq, hM, hpn, hqn]
+  · linarith only [hpe, hqe, hp, hq, hM]
+  · linarith only [hpe, hp]
+  · linarith only [hqe, hq]
+
 private lemma small_binary_step (η C ε : ℝ) (hC : 4 ≤ C)
     (hlog : (2 * C + 4) * ε + 2 * Real.binEntropy (2 / C) < Real.log (3 / 2))
     (hη : (2 * C + 5) * ε + 2 * Real.binEntropy (2 / C) ≤ η)
@@ -2113,44 +2065,18 @@ private lemma small_binary_step (η C ε : ℝ) (hC : 4 ≤ C)
       ent (p.map f.map) + ent (q.map f.map) ≤ (ent p + ent q) / 2 ∧
       ent (p.map f.map) + ent (q.map f.map) ≤ 8 * dist (p.map f.map) (q.map f.map) := by
   let := Fintype.ofFinite V
-  obtain ⟨L, hp, hq⟩ := weak_small_binary binary_neg η C ε hC hlog hη p q hk
-  let f := BinaryMap.quotient V (L.toZModSubmodule 2)
-  have hpe := BinaryMap.quotient_entropy p L
-  have hqe := BinaryMap.quotient_entropy q L
-  have hpL := ent_sub_le_dist (subgroupUniform L) p
-  have hqL := ent_sub_le_dist (subgroupUniform L) q
-  rw [subgroup_ent, dist_symm] at hpL hqL
-  have hpn := ent_nonneg p
-  have hqn := ent_nonneg q
-  have hps : ent (p.map f.map) ≤ Real.exp (-100) := by linarith only [hpe, hp, hηsmall]
-  have hqs : ent (q.map f.map) ≤ Real.exp (-100) := by linarith only [hqe, hq, hηsmall]
-  have hpg := small_entropy_growth (p.map f.map) (q.map f.map) hps
-  have hqg := small_entropy_growth (q.map f.map) (p.map f.map) hqs
+  obtain ⟨L, hp, hq⟩ := weak_small_binary ZModModule.neg_eq_self η C ε hC hlog hη p q hk
+  obtain ⟨f, hf, hhalf, hps, hqs⟩ := quotient_entropy_halving p q L η hp hq hM
+  have hpg := small_entropy_growth (p.map f.map) (q.map f.map) (hps.trans hηsmall)
+  have hqg := small_entropy_growth (q.map f.map) (p.map f.map) (hqs.trans hηsmall)
   rw [dist_symm (q.map f.map) (p.map f.map)] at hqg
-  refine ⟨f, ?_, ?_, by linarith only [hpg, hqg]⟩
-  · rw [BinaryMap.quotient_log_card]
-    linarith only [hpL, hqL, hp, hq, hM, hpn, hqn]
-  · linarith only [hpe, hqe, hp, hq, hM]
+  exact ⟨f, hf, hhalf, by linarith only [hpg, hqg]⟩
 
-private lemma large_binary_step (c C : ℝ) (V : Type) [AddCommGroup V] [Fintype V] [Module (ZMod 2) V]
-    (p q : Dist V) (L : AddSubgroup V)
-    (hp : dist p (subgroupUniform L) ≤ C * dist p q * (1 + (dist p q) ^ (c - 1)))
-    (hq : dist q (subgroupUniform L) ≤ C * dist p q * (1 + (dist p q) ^ (c - 1)))
-    (hM : 8 * C * dist p q * (1 + (dist p q) ^ (c - 1)) ≤ ent p + ent q) :
-    ∃ f : BinaryMap V, Real.log (Nat.card f.map.ker) ≤ ent p + ent q ∧
-      ent (p.map f.map) + ent (q.map f.map) ≤ (ent p + ent q) / 2 := by
-  let f := BinaryMap.quotient V (L.toZModSubmodule 2)
-  have hpe := BinaryMap.quotient_entropy p L
-  have hqe := BinaryMap.quotient_entropy q L
-  have hpL := ent_sub_le_dist (subgroupUniform L) p
-  have hqL := ent_sub_le_dist (subgroupUniform L) q
-  rw [subgroup_ent, dist_symm] at hpL hqL
-  have hpn := ent_nonneg p
-  have hqn := ent_nonneg q
-  refine ⟨f, ?_, ?_⟩
-  · rw [BinaryMap.quotient_log_card]
-    nlinarith only [hpL, hqL, hp, hq, hM, hpn, hqn]
-  · nlinarith only [hpe, hqe, hp, hq, hM]
+private lemma eight_mul_le_growth {C d : ℝ} (c : ℝ) (hC : 8 ≤ C) (hd : 0 ≤ d) :
+    8 * d ≤ C * d * (1 + d ^ (c - 1)) := by
+  have h1 := mul_le_mul_of_nonneg_right hC hd
+  have h2 := mul_nonneg (mul_nonneg (le_trans (by norm_num) hC) hd) (Real.rpow_nonneg hd (c - 1))
+  nlinarith only [h1, h2]
 
 private lemma entropy_reduction_parameters (c : ℝ) (hc : AdmissibleExponent c) :
     ∃ C : ℝ, 8 ≤ C ∧ ∀ (V : Type) [AddCommGroup V] [Fintype V] [Module (ZMod 2) V]
@@ -2185,26 +2111,18 @@ private lemma entropy_reduction_parameters (c : ℝ) (hc : AdmissibleExponent c)
       have hpg := small_entropy_growth p q hp
       have hqg := small_entropy_growth q p hq
       rw [dist_symm q p] at hqg
-      have he : ent p + ent q ≤ C * dist p q * (1 + (dist p q) ^ (c - 1)) := by
-        have h1 := mul_le_mul_of_nonneg_right hC hk
-        have h2 := mul_nonneg (mul_nonneg (le_trans (by norm_num) hC) hk) hpow
-        nlinarith only [hpg, hqg, h1, h2]
-      exact False.elim (not_le_of_gt hbig he)
+      have he := eight_mul_le_growth c hC hk
+      linarith only [hbig, hpg, hqg, he]
     · obtain ⟨f, hf, hhalf, hstop⟩ := small_binary_step η C₀ ε hC₀ hlog hηbd
         (by dsimp [η]; have := (Real.exp_pos (-100)); linarith) V p q hsmall (le_of_not_ge hMsmall)
-      refine ⟨f, hf, hhalf, Or.inr ?_⟩
-      have hd := dist_nonneg (p.map f.map) (q.map f.map)
-      have hpr := Real.rpow_nonneg hd (c - 1)
-      have h1 := mul_le_mul_of_nonneg_right hC hd
-      have h2 := mul_nonneg (mul_nonneg (le_trans (by norm_num) hC) hd) hpr
-      nlinarith only [hstop, h1, h2]
+      exact ⟨f, hf, hhalf, Or.inr (hstop.trans (eight_mul_le_growth c hC (dist_nonneg _ _)))⟩
   · obtain ⟨L, hp, hq⟩ := hlarge V p q (le_of_not_ge hsmall)
     have hCle : 8 * C₁ ≤ C := le_max_left _ _
-    have hmb : 8 * C₁ * dist p q * (1 + (dist p q) ^ (c - 1)) ≤ ent p + ent q := by
+    have hmb : 8 * (C₁ * dist p q * (1 + (dist p q) ^ (c - 1))) ≤ ent p + ent q := by
       have h := mul_le_mul_of_nonneg_right hCle
         (show 0 ≤ dist p q * (1 + (dist p q) ^ (c - 1)) from mul_nonneg hk (by linarith only [hpow]))
       nlinarith only [h, hbig]
-    obtain ⟨f, hf, hhalf⟩ := large_binary_step c C₁ V p q L hp hq hmb
+    obtain ⟨f, hf, hhalf, _⟩ := quotient_entropy_halving p q L _ hp hq hmb
     have hMpos : 0 < ent p + ent q :=
       (mul_nonneg (mul_nonneg (le_trans (by norm_num) hC) hk) (by linarith only [hpow])).trans_lt hbig
     have hdim : f.n < Module.finrank (ZMod 2) V := by
@@ -2226,7 +2144,8 @@ private lemma BinaryMap.identity_ent {V : Type*} [AddCommGroup V] [Fintype V] [M
 
 private lemma BinaryMap.identity_dist {V : Type*} [AddCommGroup V] [Fintype V] [Module (ZMod 2) V]
     (p q : Dist V) : dist (p.map (BinaryMap.identity V).map) (q.map (BinaryMap.identity V).map) = dist p q := by
-  exact dist_equiv p q (Module.finBasis (ZMod 2) V).equivFun.toAddEquiv
+  exact dist_map_injective p q (BinaryMap.identity V).map.toAddMonoidHom
+    (Module.finBasis (ZMod 2) V).equivFun.injective
 
 private lemma BinaryMap.identity_log {V : Type*} [AddCommGroup V] [Fintype V] [Module (ZMod 2) V] :
     Real.log (Nat.card (BinaryMap.identity V).map.ker) = 0 := by
@@ -2292,9 +2211,7 @@ private lemma entropy_interpolation (c C k d M : ℝ) (hc : 1 ≤ c) (hC : 1 ≤
   · have hdp : 0 < d := lt_trans (by norm_num) (lt_of_not_ge hd1)
     have hp : 1 ≤ d ^ (c - 1) := Real.one_le_rpow (le_of_not_ge hd1) (sub_nonneg.mpr hc)
     have hdcp : d ^ c = d * d ^ (c - 1) := by
-      calc
-        d ^ c = d ^ (1 + (c - 1)) := by congr 1; ring
-        _ = _ := by rw [Real.rpow_add hdp, Real.rpow_one]
+      rw [Real.rpow_sub_one hdp.ne', mul_div_cancel₀ _ hdp.ne']
     have hbd : M ≤ 2 * C * d ^ c := by
       have h := mul_le_mul_of_nonneg_left hp (mul_nonneg hC0 hd)
       rw [hdcp]
@@ -2365,16 +2282,9 @@ private noncomputable def latticeSpan {D : ℕ} (A : Finset (Fin D → ℤ)) : S
 
 private lemma affineDimension_eq {D : ℕ} (A : Finset (Fin D → ℤ)) :
     affineDimension A = Module.finrank ℝ (latticeSpan A) := by
-  rw [affineDimension_eq_span]
-  unfold latticeSpan
-  apply congrArg (fun s : Set (Fin D → ℝ) => Module.finrank ℝ (Submodule.span ℝ s))
-  ext v
-  simp only [Set.mem_ofPred_eq, Set.mem_image, Finset.mem_coe, Finset.mem_sub]
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a - b, ⟨a, ha, b, hb, rfl⟩, by ext i; simp [latticeReal]⟩
-  · rintro ⟨z, ⟨a, ha, b, hb, rfl⟩, rfl⟩
-    exact ⟨a, ha, b, hb, by ext i; simp [latticeReal]⟩
+  unfold affineDimension latticeSpan vectorSpan
+  rw [Finset.coe_sub, Set.image_sub]
+  rfl
 
 private lemma affineDimension_le {D : ℕ} (A : Finset (Fin D → ℤ)) : affineDimension A ≤ D := by
   rw [affineDimension_eq]
@@ -2408,6 +2318,15 @@ private lemma extendLattice_apply {n D : ℕ} (f : (Fin n → ℤ) →+ (Fin D �
   rw [hj]
   simp
 
+private lemma exists_sub_of_mem_image_sub {n D : ℕ} (f : (Fin n → ℤ) →+ (Fin D → ℤ))
+    (a : Fin D → ℤ) (S : Finset (Fin n → ℤ)) {z : Fin D → ℤ}
+    (hz : z ∈ S.image (fun x => a + f x) - S.image (fun x => a + f x)) :
+    ∃ u ∈ S - S, f u = z := by
+  obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_sub.mp hz
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
+  exact ⟨u - v, Finset.sub_mem_sub hu hv, by rw [map_sub]; abel⟩
+
 private lemma affineDimension_image_le {n D : ℕ} (A : Finset (Fin n → ℤ))
     (f : (Fin n → ℤ) →+ (Fin D → ℤ)) (a : Fin D → ℤ) :
     affineDimension (A.image (fun x => a + f x)) ≤ affineDimension A := by
@@ -2415,19 +2334,16 @@ private lemma affineDimension_image_le {n D : ℕ} (A : Finset (Fin n → ℤ))
   have hle : latticeSpan (A.image (fun x => a + f x)) ≤ (latticeSpan A).map (extendLattice f) := by
     apply Submodule.span_le.mpr
     rintro v ⟨z, hz, rfl⟩
-    obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_sub.mp hz
-    obtain ⟨x, hxA, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨y, hyA, rfl⟩ := Finset.mem_image.mp hy
-    refine Submodule.mem_map.mpr ⟨latticeReal n (x - y), Submodule.subset_span ?_, ?_⟩
-    · exact ⟨x - y, Finset.sub_mem_sub hxA hyA, rfl⟩
-    · rw [extendLattice_apply, map_sub]
-      congr 1
-      abel
+    obtain ⟨u, hu, rfl⟩ := exists_sub_of_mem_image_sub f a A (Finset.mem_coe.mp hz)
+    exact Submodule.mem_map.mpr
+      ⟨latticeReal n u, Submodule.subset_span ⟨u, hu, rfl⟩, extendLattice_apply f u⟩
   exact (Submodule.finrank_mono hle).trans (Submodule.finrank_map_le _ _)
 
-private lemma uniform_image_inj {α β : Type*}
-    (S : Finset α) (hS : S.Nonempty) (f : α → β) (hf : Function.Injective f) :
-    (uniform S hS).map f = uniform (S.image f) (hS.image f) := by
+private lemma uniform_image_inj {α β : Type*} [DecidableEq β]
+    (S : Finset α) (hS : S.Nonempty) (f : α → β) (hf : Function.Injective f)
+    {A : Finset β} (hA : A.Nonempty) (hSA : S.image f = A) :
+    (uniform S hS).map f = uniform A hA := by
+  subst hSA
   apply StdSimplex.ext
   ext y
   by_cases hy : ∃ x, f x = y
@@ -2440,12 +2356,6 @@ private lemma uniform_image_inj {α β : Type*}
     apply Finset.sum_eq_zero
     intro x hx
     exact ite_eq_right (fun h => hy ⟨x, h⟩)
-
-private lemma dist_map_injective {G H : Type*} [AddCommGroup G] [AddCommGroup H]
-    (p q : Dist G) (f : G →+ H) (hf : Function.Injective f) :
-    dist (p.map f) (q.map f) = dist p q := by
-  rw [dist, ← diff_map, ent_map_inj _ _ hf, ent_map_inj _ _ hf, ent_map_inj _ _ hf]
-  rfl
 
 private lemma dist_affine_image {G H : Type*} [AddCommGroup G] [AddCommGroup H]
     (p q : Dist G) (f : G →+ H) (hf : Function.Injective f) (a b : H) :
@@ -2465,6 +2375,17 @@ private lemma dist_affine_image {G H : Type*} [AddCommGroup G] [AddCommGroup H]
 private noncomputable def differenceLattice {D : ℕ} (A B : Finset (Fin D → ℤ)) : Submodule ℤ (Fin D → ℤ) :=
   Submodule.span ℤ (↑((A - A) ∪ (B - B)) : Set (Fin D → ℤ))
 
+/-- If every element of the nonempty finite set `A` lies in the translate by `a` of the range of
+`f`, then `A` is the image of a nonempty finite set under `x ↦ a + f x`. -/
+private lemma exists_image_translate_eq {n D : ℕ} (f : (Fin n → ℤ) →+ (Fin D → ℤ))
+    (a : Fin D → ℤ) (A : Finset (Fin D → ℤ)) (hA : A.Nonempty) (h : ∀ x ∈ A, ∃ u, f u = x - a) :
+    ∃ S : Finset (Fin n → ℤ), S.Nonempty ∧ S.image (fun x => a + f x) = A := by
+  have hsub : (A : Set (Fin D → ℤ)) ⊆ (fun x => a + f x) '' Set.univ := fun x hx => by
+    obtain ⟨u, hu⟩ := h x hx
+    exact ⟨u, Set.mem_univ u, by simp [hu]⟩
+  obtain ⟨S, _, hS⟩ := Finset.subset_set_image_iff.mp hsub
+  exact ⟨S, Finset.image_nonempty.mp (hS ▸ hA), hS⟩
+
 private lemma lattice_normalization (D : ℕ) (A B : Finset (Fin D → ℤ)) (hA : A.Nonempty) (hB : B.Nonempty) :
     ∃ n : ℕ, ∃ f : (Fin n → ℤ) →+ (Fin D → ℤ), Function.Injective f ∧
       ∃ a b : Fin D → ℤ, ∃ S T : Finset (Fin n → ℤ), S.Nonempty ∧ T.Nonempty ∧
@@ -2476,42 +2397,11 @@ private lemma lattice_normalization (D : ℕ) (A B : Finset (Fin D → ℤ)) (hA
   have hf : Function.Injective f := Subtype.val_injective.comp e.symm.injective
   obtain ⟨a, ha⟩ := hA.exists_mem
   obtain ⟨b, hb⟩ := hB.exists_mem
-  have hAL x (hx : x ∈ A) : x - a ∈ L :=
-    Submodule.subset_span (Finset.mem_union_left _ (Finset.sub_mem_sub hx ha))
-  have hBL x (hx : x ∈ B) : x - b ∈ L :=
-    Submodule.subset_span (Finset.mem_union_right _ (Finset.sub_mem_sub hx hb))
-  let liftA : A → Fin n → ℤ := fun x => e ⟨(x : Fin D → ℤ) - a, hAL x x.property⟩
-  let liftB : B → Fin n → ℤ := fun x => e ⟨(x : Fin D → ℤ) - b, hBL x x.property⟩
-  let S := Finset.univ.image liftA
-  let T := Finset.univ.image liftB
-  have hs : S.Nonempty := ⟨liftA ⟨a, ha⟩, Finset.mem_image.mpr ⟨⟨a, ha⟩, Finset.mem_univ _, rfl⟩⟩
-  have ht : T.Nonempty := ⟨liftB ⟨b, hb⟩, Finset.mem_image.mpr ⟨⟨b, hb⟩, Finset.mem_univ _, rfl⟩⟩
-  have hfa (x : A) : a + f (liftA x) = x := by
-    change a + ((e.symm (e ⟨_, hAL x x.property⟩) : L) : Fin D → ℤ) = x
-    rw [e.symm_apply_apply]
-    exact add_sub_cancel _ _
-  have hfb (x : B) : b + f (liftB x) = x := by
-    change b + ((e.symm (e ⟨_, hBL x x.property⟩) : L) : Fin D → ℤ) = x
-    rw [e.symm_apply_apply]
-    exact add_sub_cancel _ _
-  have hSA : S.image (fun x => a + f x) = A := by
-    ext x
-    simp only [S, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨y, ⟨z, rfl⟩, rfl⟩
-      rw [hfa]
-      exact z.property
-    · intro hx
-      exact ⟨liftA ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩, hfa ⟨x, hx⟩⟩
-  have hTB : T.image (fun x => b + f x) = B := by
-    ext x
-    simp only [T, Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨y, ⟨z, rfl⟩, rfl⟩
-      rw [hfb]
-      exact z.property
-    · intro hx
-      exact ⟨liftB ⟨x, hx⟩, ⟨⟨x, hx⟩, rfl⟩, hfb ⟨x, hx⟩⟩
+  have hfe (z : L) : f (e z) = z := congrArg Subtype.val (e.symm_apply_apply z)
+  obtain ⟨S, hs, hSA⟩ := exists_image_translate_eq f a A hA (fun x hx => ⟨_, hfe ⟨x - a,
+    Submodule.subset_span (Finset.mem_union_left _ (Finset.sub_mem_sub hx ha))⟩⟩)
+  obtain ⟨T, ht, hTB⟩ := exists_image_translate_eq f b B hB (fun x hx => ⟨_, hfe ⟨x - b,
+    Submodule.subset_span (Finset.mem_union_right _ (Finset.sub_mem_sub hx hb))⟩⟩)
   refine ⟨n, f, hf, a, b, S, T, hs, ht, hSA, hTB, ?_⟩
   let W := differenceLattice S T
   let F : (Fin n → ℤ) →ₗ[ℤ] (Fin D → ℤ) := f.toIntLinearMap
@@ -2519,20 +2409,12 @@ private lemma lattice_normalization (D : ℕ) (A B : Finset (Fin D → ℤ)) (hA
     apply Submodule.span_le.mpr
     intro z hz
     rcases Finset.mem_union.mp hz with hz|hz
-    · obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_sub.mp hz
-      rw [← hSA] at hx hy
-      obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
-      exact Submodule.mem_map.mpr ⟨u - v,
-        Submodule.subset_span (Finset.mem_union_left _ (Finset.sub_mem_sub hu hv)),
-        by change f (u - v) = _; rw [map_sub]; abel⟩
-    · obtain ⟨x, hx, y, hy, rfl⟩ := Finset.mem_sub.mp hz
-      rw [← hTB] at hx hy
-      obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hy
-      exact Submodule.mem_map.mpr ⟨u - v,
-        Submodule.subset_span (Finset.mem_union_right _ (Finset.sub_mem_sub hu hv)),
-        by change f (u - v) = _; rw [map_sub]; abel⟩
+    · rw [← hSA] at hz
+      obtain ⟨u, hu, rfl⟩ := exists_sub_of_mem_image_sub f a S hz
+      exact Submodule.mem_map.mpr ⟨u, Submodule.subset_span (Finset.mem_union_left _ hu), rfl⟩
+    · rw [← hTB] at hz
+      obtain ⟨u, hu, rfl⟩ := exists_sub_of_mem_image_sub f b T hz
+      exact Submodule.mem_map.mpr ⟨u, Submodule.subset_span (Finset.mem_union_right _ hu), rfl⟩
   apply top_le_iff.mp
   intro x hx
   have hfx : f x ∈ L := (e.symm x).property
@@ -2562,10 +2444,10 @@ private lemma modTwo_entropy (D : ℕ) (p q : Dist (Fin D → ℤ)) :
     ent (p.map (modTwo D)) + ent (q.map (modTwo D)) ≤ 20 * dist p q := by
   have hp := mod_two_entropy p q (lattice_double_inj D) (modTwo D) (by
     intro x
-    rw [map_add, binary_add_self])
+    rw [map_add, ZModModule.add_self])
   have hq := mod_two_entropy q p (lattice_double_inj D) (modTwo D) (by
     intro x
-    rw [map_add, binary_add_self])
+    rw [map_add, ZModModule.add_self])
   rw [dist_symm q p] at hq
   linarith only [hp, hq]
 
@@ -2661,42 +2543,14 @@ private lemma uniform_fibre_selection {D n : ℕ} (A B : Finset (Fin D → ℤ))
       dist (uniform S hS) (uniform T hT) ≤ dist (uniform A hA) (uniform B hB) ∧
       Real.log ((A.card : ℝ) / S.card) + Real.log ((B.card : ℝ) / T.card) ≤
         b * (dist (uniform A hA) (uniform B hB) - dist (uniform S hS) (uniform T hT)) := by
-  classical
   obtain ⟨x, y, hx, hy, hk, hs⟩ := fibre_selection_bound (uniform A hA) (uniform B hB) g b hM hbd
   obtain ⟨hS, hpc⟩ := fibre_uniform A hA g hx
   obtain ⟨hT, hqc⟩ := fibre_uniform B hB g hy
-  let S := A.filter (fun a => g a = x)
-  let T := B.filter (fun a => g a = y)
-  have hS' : S.Nonempty := by convert hS using 1; ext a; simp [S]
-  have hT' : T.Nonempty := by convert hT using 1; ext a; simp [T]
-  have hpc' : cond (uniform A hA) g x = uniform S hS' := by
-    convert hpc using 1
-    congr 1
-    ext a
-    simp [S]
-  have hqc' : cond (uniform B hB) g y = uniform T hT' := by
-    convert hqc using 1
-    congr 1
-    ext a
-    simp [T]
-  refine ⟨S, T, hS', hT', Finset.filter_subset _ _, Finset.filter_subset _ _, ?_, ?_, ?_⟩
-  · convert hdec x y using 1
-  · rwa [hpc', hqc'] at hk
-  · rw [hpc', hqc'] at hs
-    have hxw : ((uniform A hA).map g).weights x = (S.card : ℝ) / A.card := by
-      convert uniform_map_weight A hA g x using 1
-      congr 3
-      ext a
-      simp [S]
-    have hyw : ((uniform B hB).map g).weights y = (T.card : ℝ) / B.card := by
-      convert uniform_map_weight B hB g y using 1
-      congr 3
-      ext a
-      simp [T]
-    rw [hxw, hyw, log_fibre_product _ _ _ _ (by exact_mod_cast hA.card_ne_zero)
-      (by exact_mod_cast hB.card_ne_zero) (by exact_mod_cast hS'.card_ne_zero)
-      (by exact_mod_cast hT'.card_ne_zero)] at hs
-    exact hs
+  rw [hpc, hqc] at hk hs
+  rw [uniform_map_weight, uniform_map_weight, log_fibre_product _ _ _ _
+    (by exact_mod_cast hA.card_ne_zero) (by exact_mod_cast hB.card_ne_zero)
+    (by exact_mod_cast hS.card_ne_zero) (by exact_mod_cast hT.card_ne_zero)] at hs
+  exact ⟨_, _, hS, hT, Finset.filter_subset _ _, Finset.filter_subset _ _, hdec x y, hk, hs⟩
 
 private lemma normalized_selection (c C : ℝ) (hc : 1 ≤ c) (hC : 8 ≤ C)
     (hquot : ∀ n (p q : Dist (Fin n → ZMod 2)), ∃ f : BinaryMap (Fin n → ZMod 2),
@@ -2819,19 +2673,8 @@ private lemma bilinear_induction (c C : ℝ) (hc : 1 ≤ c) (hC : 0 ≤ C)
     have hAc : A.card = S.card := by rw [← hSA, Finset.card_image_of_injective _ hfa]
     have hBc : B.card = T.card := by rw [← hTB, Finset.card_image_of_injective _ hfb]
     have he : dist (uniform S hS) (uniform T hT) = dist (uniform A hA) (uniform B hB) := by
-      have hp : (uniform S hS).map (fun x => a + f x) = uniform A hA := by
-        rw [uniform_image_inj S hS _ hfa]
-        congr 1
-        convert hSA using 1
-        ext x
-        simp only [Finset.mem_image]
-      have hq : (uniform T hT).map (fun x => b + f x) = uniform B hB := by
-        rw [uniform_image_inj T hT _ hfb]
-        congr 1
-        convert hTB using 1
-        ext x
-        simp only [Finset.mem_image]
-      rw [← hp, ← hq, dist_affine_image _ _ f hf]
+      rw [← uniform_image_inj S hS _ hfa hA hSA, ← uniform_image_inj T hT _ hfb hB hTB,
+        dist_affine_image _ _ f hf]
     apply bilinear_transfer c C _ S T A B f hf a b hSA hTB
     rw [← he]
     rcases hselect n S T hS hT hnorm with hdim|hsmall
@@ -2873,15 +2716,8 @@ private lemma dist_uniform_neg_le {G : Type*} [AddCommGroup G] [DecidableEq G] (
   have hpos : (0 : ℝ) < A.card := by exact_mod_cast hA.card_pos
   have hAA : (A + A).Nonempty := hA.add hA
   have hAApos : (0 : ℝ) < (A + A).card := by exact_mod_cast hAA.card_pos
-  have he : ent (diff (uniform A hA) (uniform (-A) hA.neg)) ≤ Real.log (A + A).card := by
-    apply ent_le_log_card
-    intro z hz
-    obtain ⟨⟨x, y⟩, hxy, rfl⟩ := (map_support _ _).mp hz
-    rw [StdSimplex.prod_apply] at hxy
-    have hx := (uniform_ne A hA x).mp (mul_ne_zero_iff.mp hxy).1
-    have hy := (uniform_ne (-A) hA.neg y).mp (mul_ne_zero_iff.mp hxy).2
-    have hyn : -y ∈ A := by simpa using hy
-    simpa only [sub_eq_add_neg] using Finset.add_mem_add hx hyn
+  have he := ent_diff_uniform_le A (-A) (A + A) hA hA.neg (fun x hx y hy => by
+    simpa only [sub_eq_add_neg] using Finset.add_mem_add hx (Finset.mem_neg'.mp hy))
   rw [dist, ent_uniform, ent_uniform, Finset.card_neg, Real.log_div hAApos.ne' hpos.ne']
   linarith only [he]
 

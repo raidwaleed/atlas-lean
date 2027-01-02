@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76E19.
 
 ## Depends on
 
-- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
+- [Prandtl relation and Rankine–Hugoniot adiabat across a normal shock](../../compressible-flow/oblique-shock-waves/prandtl-relation-and-hugoniot-adiabat-for-normal-shocks.md)
 - [Velocity potential for linear sound in three dimensions](../../../waves-and-acoustics/sound-in-gases/acoustic-velocity-potential.md)
 
 ## Proof depends on
@@ -28,7 +28,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Oblique shock waves](../../oblique-shock-waves/README.md)
+- [Oblique shock waves](../../compressible-flow/oblique-shock-waves/README.md)
 - [Sound in gases](../../../waves-and-acoustics/sound-in-gases/README.md)
 
 ## Sources

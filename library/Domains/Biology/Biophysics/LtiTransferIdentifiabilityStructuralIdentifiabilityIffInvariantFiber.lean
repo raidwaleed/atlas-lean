@@ -162,20 +162,12 @@ private theorem markov_all_of_cols {n m k : ℕ}
     (h : ∀ (j : Fin m) (l : ℕ), C *ᵥ (A ^ l *ᵥ fun a => B a j)
       = C' *ᵥ (A' ^ l *ᵥ fun a => B' a j)) (w : Fin m → ℝ) (l : ℕ) :
     C *ᵥ (A ^ l *ᵥ (B *ᵥ w)) = C' *ᵥ (A' ^ l *ᵥ (B' *ᵥ w)) := by
-  have key : ∀ (D : Matrix (Fin k) (Fin n) ℝ) (E : Matrix (Fin n) (Fin n) ℝ)
-      (F : Matrix (Fin n) (Fin m) ℝ) (i : Fin k) (j : Fin m),
-      (D * E * F) i j = (D *ᵥ (E *ᵥ fun a => F a j)) i := by
-    intro D E F i j
-    rw [← mulVec_single_eq_col F j, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-      mulVec_single_eq_col]
   have hM : C * A ^ l * B = C' * A' ^ l * B' := by
     ext i j
-    rw [key, key, h j l]
-  calc C *ᵥ (A ^ l *ᵥ (B *ᵥ w)) = (C * A ^ l * B) *ᵥ w := by
-        simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    _ = (C' * A' ^ l * B') *ᵥ w := by rw [hM]
-    _ = C' *ᵥ (A' ^ l *ᵥ (B' *ᵥ w)) := by
-        simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
+    have h' := congrFun (h j l) i
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec] at h'
+    exact h'
+  simpa only [Matrix.mulVec_mulVec, Matrix.mul_assoc] using congrArg (· *ᵥ w) hM
 
 end Markov
 
@@ -183,77 +175,11 @@ section Transfer
 
 open scoped Matrix
 
-private theorem natDegree_det_le {n : ℕ} (P : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-    (d : Fin n → ℕ) (h : ∀ i j, (P i j).natDegree ≤ d j) :
-    P.det.natDegree ≤ ∑ j, d j := by
-  rw [Matrix.det_apply']
-  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun σ _ => ?_
-  calc ((↑↑(Equiv.Perm.sign σ) : Polynomial ℝ) * ∏ i, P (σ i) i).natDegree
-      ≤ (∏ i, P (σ i) i).natDegree := by
-        have hcast : ((↑↑(Equiv.Perm.sign σ) : ℤ) : Polynomial ℝ)
-            = Polynomial.C (((↑(Equiv.Perm.sign σ) : ℤˣ) : ℤ) : ℝ) :=
-          (map_intCast _ _).symm
-        rw [hcast]
-        calc (Polynomial.C _ * ∏ i, P (σ i) i).natDegree
-            ≤ (Polynomial.C _).natDegree + (∏ i, P (σ i) i).natDegree :=
-              Polynomial.natDegree_mul_le
-          _ = (∏ i, P (σ i) i).natDegree := by rw [Polynomial.natDegree_C, zero_add]
-    _ ≤ ∑ j, d j := by
-        calc (∏ i, P (σ i) i).natDegree ≤ ∑ i, (P (σ i) i).natDegree :=
-              Polynomial.natDegree_prod_le _ _
-          _ ≤ ∑ j, d j := Finset.sum_le_sum fun i _ => h (σ i) i
-
-private theorem charmat_entry_deg {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (a b : Fin n) :
-    (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-      - A.map Polynomial.C) a b).natDegree ≤ 1 := by
-  have hentry : (((Polynomial.X : Polynomial ℝ)
-      • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) - A.map Polynomial.C) a b)
-      = if a = b then (Polynomial.X - Polynomial.C (A a b)) else (-Polynomial.C (A a b)) := by
-    by_cases h : a = b
-    · simp [h]
-    · simp [h]
-  rw [hentry]
-  by_cases h : a = b
-  · simp [h]
-  · simp [h]
-
-private theorem sum_update_one_zero {n : ℕ} (j : Fin n) :
-    ∑ b : Fin n, Function.update (fun _ => 1) j 0 b = n - 1 := by
-  have hmem : j ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ j
-  have hadd := Finset.add_sum_erase Finset.univ
-    (fun b => Function.update (fun _ => 1) j 0 b) hmem
-  rw [← hadd]
-  have hself : Function.update (fun _ => 1) j 0 j = 0 := Function.update_self _ _ _
-  rw [hself, zero_add]
-  have hcongr : ∀ x ∈ Finset.univ.erase j, Function.update (fun _ => 1) j 0 x = 1 := by
-    intro x hx
-    exact Function.update_of_ne (Finset.mem_erase.mp hx).1 0 _
-  have hsum : ∑ x ∈ Finset.univ.erase j, Function.update (fun _ => 1) j 0 x
-      = ∑ x ∈ Finset.univ.erase j, 1 := Finset.sum_congr rfl hcongr
-  rw [hsum, Finset.sum_const, Finset.card_erase_of_mem hmem, Finset.card_univ,
-    Fintype.card_fin]
-  simp
-
-private theorem det_updateCol_natDegree_le {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (w : Fin n → ℝ) (j : Fin n) :
-    (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-      - A.map Polynomial.C).updateCol j (fun i => Polynomial.C (w i))).det.natDegree
-      ≤ n - 1 := by
-  calc (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-        - A.map Polynomial.C).updateCol j (fun i => Polynomial.C (w i))).det.natDegree
-      ≤ ∑ b, Function.update (fun _ => 1) j 0 b := by
-        refine natDegree_det_le _ _ fun a b => ?_
-        rw [Matrix.updateCol_apply]
-        split
-        · rename_i hb
-          subst hb
-          simp [Polynomial.natDegree_C, Function.update_self]
-        · rename_i hb
-          have hdb : Function.update (fun _ => 1) j 0 b = 1 :=
-            Function.update_of_ne hb 0 _
-          rw [hdb]
-          exact charmat_entry_deg A a b
-    _ = n - 1 := sum_update_one_zero j
+private theorem charmat_eq_charmatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
+    (Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
+      - A.map Polynomial.C = Matrix.charmatrix A := by
+  rw [Matrix.smul_one_eq_diagonal]
+  rfl
 
 private theorem resolventPoly_map {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
@@ -267,77 +193,18 @@ private theorem resolventPoly_map {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
 
 private theorem det_map_algebraMap {n : ℕ} (N : Matrix (Fin n) (Fin n) (Polynomial ℝ)) :
     (N.map ⇑(algebraMap (Polynomial ℝ) (RatFunc ℝ))).det
-      = algebraMap (Polynomial ℝ) (RatFunc ℝ) N.det := by
-  have h : N.map ⇑(algebraMap (Polynomial ℝ) (RatFunc ℝ))
-      = (algebraMap (Polynomial ℝ) (RatFunc ℝ)).mapMatrix N := rfl
-  rw [h]
-  exact (RingHom.map_det _ _).symm
-
-private theorem inv_mulVec_entry {n : ℕ}
-    (M : Matrix (Fin n) (Fin n) (RatFunc ℝ)) (P₀ : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-    (v : Fin n → RatFunc ℝ) (v' : Fin n → Polynomial ℝ)
-    (hM : M = P₀.map ⇑(algebraMap (Polynomial ℝ) (RatFunc ℝ)))
-    (hv : ∀ i, v i = algebraMap (Polynomial ℝ) (RatFunc ℝ) (v' i))
-    (hD : P₀.det ≠ 0) (l : Fin n) :
-    Matrix.mulVec M⁻¹ v l = algebraMap (Polynomial ℝ) (RatFunc ℝ) (P₀.updateCol l v').det
-      / algebraMap (Polynomial ℝ) (RatFunc ℝ) P₀.det := by
-  have hinj := IsFractionRing.injective (Polynomial ℝ) (RatFunc ℝ)
-  have hFD : algebraMap (Polynomial ℝ) (RatFunc ℝ) P₀.det ≠ 0 := by
-    intro hcon
-    exact hD ((map_eq_zero_iff _ hinj).mp hcon)
-  have hdetM : M.det = algebraMap (Polynomial ℝ) (RatFunc ℝ) P₀.det := by
-    rw [hM]
-    exact det_map_algebraMap P₀
-  have hunit : IsUnit M.det := by rw [hdetM]; exact isUnit_iff_ne_zero.mpr hFD
-  have hcramer := Matrix.det_smul_inv_mulVec_eq_cramer M v hunit
-  have hcongr := congrFun hcramer l
-  rw [Matrix.cramer_apply] at hcongr
-  have hupd : M.updateCol l v
-      = (P₀.updateCol l v').map ⇑(algebraMap (Polynomial ℝ) (RatFunc ℝ)) := by
-    rw [hM, Matrix.map_updateCol]
-    congr 1
-    ext i
-    simp only [Function.comp_apply]
-    exact hv i
-  have hdetUpd : (M.updateCol l v).det
-      = algebraMap (Polynomial ℝ) (RatFunc ℝ) (P₀.updateCol l v').det := by
-    rw [hupd]
-    exact det_map_algebraMap _
-  simp only [Pi.smul_apply, smul_eq_mul] at hcongr
-  rw [hdetM, hdetUpd] at hcongr
-  rw [eq_div_iff hFD, mul_comm]
-  exact hcongr
+      = algebraMap (Polynomial ℝ) (RatFunc ℝ) N.det :=
+  (RingHom.map_det _ _).symm
 
 private theorem num_natDegree_le_of_eq_div {P D : Polynomial ℝ} (hD : D ≠ 0)
     {f : RatFunc ℝ} (hf : f = algebraMap (Polynomial ℝ) (RatFunc ℝ) P
       / algebraMap (Polynomial ℝ) (RatFunc ℝ) D) :
     f.num.natDegree ≤ P.natDegree ∧ f.denom.natDegree ≤ D.natDegree := by
-  have hnum : f.num.natDegree ≤ P.natDegree := by
-    by_cases hP : P = 0
-    · subst hP
-      rw [hf]
-      simp only [map_zero, zero_div, RatFunc.num_zero, Polynomial.natDegree_zero, le_refl]
-    · rw [hf]
-      exact Polynomial.natDegree_le_of_dvd (RatFunc.num_div_dvd P hD) hP
-  have hdenom : f.denom.natDegree ≤ D.natDegree := by
-    rw [hf]
-    exact Polynomial.natDegree_le_of_dvd (RatFunc.denom_div_dvd P D) hD
-  exact ⟨hnum, hdenom⟩
-
-private theorem charmat_eq_charmatrix {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
-    (Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-      - A.map Polynomial.C = Matrix.charmatrix A := by
-  ext a b
-  simp only [Matrix.charmatrix, Matrix.scalar_apply, Matrix.diagonal_apply,
-    Matrix.sub_apply, Matrix.map_apply, Matrix.smul_apply]
-  by_cases h : a = b
-  · subst h
-    rw [Matrix.one_apply_eq]
-    simp
-  · have h1 : (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) a b = 0 :=
-      Matrix.one_apply_ne h
-    rw [h1]
-    simp [h]
+  subst hf
+  refine ⟨?_, Polynomial.natDegree_le_of_dvd (RatFunc.denom_div_dvd P D) hD⟩
+  by_cases hP : P = 0
+  · simp [hP]
+  · exact Polynomial.natDegree_le_of_dvd (RatFunc.num_div_dvd P hD) hP
 
 private theorem charmat_det_ne_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     ((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
@@ -345,87 +212,9 @@ private theorem charmat_det_ne_zero {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
   rw [charmat_eq_charmatrix]
   exact (Matrix.charpoly_monic A).ne_zero
 
-private theorem transferV_rep {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
-    (C : Matrix (Fin k) (Fin n) ℝ) (x : Fin n → ℝ) (i : Fin k) :
-    ∃ Q : Polynomial ℝ, Q.natDegree ≤ n - 1 ∧
-      Matrix.mulVec (C.map RatFunc.C)
-        (Matrix.mulVec ((RatFunc.X : RatFunc ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ)) - A.map RatFunc.C)⁻¹
-          (fun l => RatFunc.C (x l))) i
-        = algebraMap (Polynomial ℝ) (RatFunc ℝ) Q
-          / algebraMap (Polynomial ℝ) (RatFunc ℝ)
-            (((Polynomial.X : Polynomial ℝ)
-              • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-              - A.map Polynomial.C).det) := by
-  have hMm : ((RatFunc.X : RatFunc ℝ) • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ))
-      - A.map RatFunc.C)
-      = (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-        - A.map Polynomial.C).map ⇑(algebraMap (Polynomial ℝ) (RatFunc ℝ))) :=
-    (resolventPoly_map A).symm
-  have hD : (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-      - A.map Polynomial.C).det) ≠ 0 := charmat_det_ne_zero A
-  have hentry : ∀ l : Fin n,
-      Matrix.mulVec ((RatFunc.X : RatFunc ℝ)
-        • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ)) - A.map RatFunc.C)⁻¹
-        (fun l => RatFunc.C (x l)) l
-      = algebraMap (Polynomial ℝ) (RatFunc ℝ)
-          ((((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-            - A.map Polynomial.C).updateCol l
-            (fun i => Polynomial.C (x i))).det)
-        / algebraMap (Polynomial ℝ) (RatFunc ℝ)
-          ((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-            - A.map Polynomial.C).det := by
-    intro l
-    exact inv_mulVec_entry _ _ _ _ hMm (fun i => (RatFunc.algebraMap_C (x i)).symm) hD l
-  have hsum : Matrix.mulVec (C.map RatFunc.C)
-        (Matrix.mulVec ((RatFunc.X : RatFunc ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ)) - A.map RatFunc.C)⁻¹
-          (fun l => RatFunc.C (x l))) i
-      = ∑ l, (RatFunc.C (C i l)) * Matrix.mulVec ((RatFunc.X : RatFunc ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ)) - A.map RatFunc.C)⁻¹
-          (fun l => RatFunc.C (x l)) l := rfl
-  rw [hsum]
-  refine ⟨∑ l, Polynomial.C (C i l) * ((((Polynomial.X : Polynomial ℝ)
-      • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) - A.map Polynomial.C).updateCol l
-      (fun i => Polynomial.C (x i))).det), ?_, ?_⟩
-  · refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun l _ => ?_
-    have hPl := det_updateCol_natDegree_le A x l
-    calc (Polynomial.C (C i l) * ((((Polynomial.X : Polynomial ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) - A.map Polynomial.C).updateCol l
-          (fun i => Polynomial.C (x i))).det)).natDegree
-        ≤ (Polynomial.C (C i l)).natDegree + (((((Polynomial.X : Polynomial ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) - A.map Polynomial.C).updateCol l
-          (fun i => Polynomial.C (x i))).det)).natDegree := Polynomial.natDegree_mul_le
-      _ = 0 + (((((Polynomial.X : Polynomial ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ)) - A.map Polynomial.C).updateCol l
-          (fun i => Polynomial.C (x i))).det)).natDegree := by
-          rw [Polynomial.natDegree_C]
-      _ ≤ 0 + (n - 1) := Nat.add_le_add_left hPl 0
-      _ = n - 1 := zero_add _
-  · calc ∑ l, (RatFunc.C (C i l)) * Matrix.mulVec ((RatFunc.X : RatFunc ℝ)
-          • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ)) - A.map RatFunc.C)⁻¹
-          (fun l => RatFunc.C (x l)) l
-        = ∑ l, algebraMap (Polynomial ℝ) (RatFunc ℝ) (Polynomial.C (C i l) *
-            ((((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-              - A.map Polynomial.C).updateCol l (fun i => Polynomial.C (x i))).det))
-            / algebraMap (Polynomial ℝ) (RatFunc ℝ)
-              ((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-                - A.map Polynomial.C).det := by
-          refine Finset.sum_congr rfl fun l _ => ?_
-          rw [hentry l]
-          conv_lhs => rw [← RatFunc.algebraMap_C (C i l)]
-          rw [← mul_div_assoc, ← map_mul]
-      _ = algebraMap (Polynomial ℝ) (RatFunc ℝ) (∑ l, Polynomial.C (C i l) *
-            ((((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-              - A.map Polynomial.C).updateCol l (fun i => Polynomial.C (x i))).det))
-            / algebraMap (Polynomial ℝ) (RatFunc ℝ)
-              ((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin n) (Fin n) (Polynomial ℝ))
-                - A.map Polynomial.C).det := by rw [map_sum, Finset.sum_div]
-
 private theorem charpoly_natDegree_fin {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
-    A.charpoly.natDegree = n := by
-  have h := Matrix.charpoly_natDegree_eq_dim A
-  rwa [Fintype.card_fin] at h
+    A.charpoly.natDegree = n :=
+  (Matrix.charpoly_natDegree_eq_dim A).trans (Fintype.card_fin n)
 
 /-- The transfer vector `C (sI - A)⁻¹ y` over rational functions. -/
 private noncomputable def tfv {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
@@ -440,7 +229,7 @@ private theorem tfv_rep {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     ∃ Q : Polynomial ℝ, Q.natDegree ≤ n - 1 ∧
       tfv A C y i = algebraMap (Polynomial ℝ) (RatFunc ℝ) Q
         / algebraMap (Polynomial ℝ) (RatFunc ℝ) A.charpoly := by
-  obtain ⟨Q, hQ, he⟩ := transferV_rep A C y i
+  obtain ⟨Q, hQ, he⟩ := WantedExt.Biology.LtiTransferIdentifiabilityWanted.transferV_rep A C y i
   refine ⟨Q, hQ, ?_⟩
   rw [tfv, he, charmat_eq_charmatrix]
   rfl
@@ -459,11 +248,9 @@ private theorem tfv_succ {n k : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
   unfold tfv
   set M := (RatFunc.X : RatFunc ℝ) • (1 : Matrix (Fin n) (Fin n) (RatFunc ℝ))
     - A.map RatFunc.C with hM
-  have hinj := IsFractionRing.injective (Polynomial ℝ) (RatFunc ℝ)
   have hdet : IsUnit M.det := by
     rw [hM, ← resolventPoly_map, det_map_algebraMap]
-    refine isUnit_iff_ne_zero.mpr fun hz => charmat_det_ne_zero A ?_
-    exact (map_eq_zero_iff _ hinj).mp hz
+    exact isUnit_iff_ne_zero.mpr (RatFunc.algebraMap_ne_zero (charmat_det_ne_zero A))
   have hsub : M⁻¹ * M = (RatFunc.X : RatFunc ℝ) • M⁻¹ - M⁻¹ * A.map RatFunc.C := by
     rw [hM, Matrix.mul_sub, Matrix.mul_smul, Matrix.mul_one]
   rw [Matrix.nonsing_inv_mul M hdet] at hsub
@@ -492,9 +279,8 @@ private theorem seq_zero_iff (E : ℕ → RatFunc ℝ) (d : ℕ → ℝ) (ψ : P
       = algebraMap (Polynomial ℝ) (RatFunc ℝ) (P j))
     (hrec : ∀ j, RatFunc.X * E j = RatFunc.C (d j) + E (j + 1)) :
     E 0 = 0 ↔ ∀ j, d j = 0 := by
-  have hinj := IsFractionRing.injective (Polynomial ℝ) (RatFunc ℝ)
-  have hψ' : algebraMap (Polynomial ℝ) (RatFunc ℝ) ψ ≠ 0 :=
-    fun h => hψ ((map_eq_zero_iff _ hinj).mp h)
+  have hinj := RatFunc.algebraMap_injective ℝ
+  have hψ' := RatFunc.algebraMap_ne_zero hψ
   have step : ∀ j, E j = 0 → d j = 0 ∧ E (j + 1) = 0 := by
     intro j hj
     have h1 := hrec j
@@ -553,11 +339,8 @@ private theorem tfv_eq_iff {n k : ℕ} (hn : 0 < n)
     choose Q' hQ' hQe' using fun l : ℕ => tfv_rep A' C' (A' ^ l *ᵥ x') i
     have hχ := (Matrix.charpoly_monic A).ne_zero
     have hχ' := (Matrix.charpoly_monic A').ne_zero
-    have hinj := IsFractionRing.injective (Polynomial ℝ) (RatFunc ℝ)
-    have hχa : algebraMap (Polynomial ℝ) (RatFunc ℝ) A.charpoly ≠ 0 :=
-      fun h => hχ ((map_eq_zero_iff _ hinj).mp h)
-    have hχa' : algebraMap (Polynomial ℝ) (RatFunc ℝ) A'.charpoly ≠ 0 :=
-      fun h => hχ' ((map_eq_zero_iff _ hinj).mp h)
+    have hχa := RatFunc.algebraMap_ne_zero hχ
+    have hχa' := RatFunc.algebraMap_ne_zero hχ'
     have hd := charpoly_natDegree_fin A
     have hd' := charpoly_natDegree_fin A'
     have h := seq_zero_iff (fun l => tfv A C (A ^ l *ᵥ x) i - tfv A' C' (A' ^ l *ᵥ x') i)
@@ -626,13 +409,9 @@ private theorem cc_eq_iff {n : ℕ} {f g : RatFunc ℝ}
     have e1 := List.ofFn_injective h1
     have e2 := List.ofFn_injective h2
     have key : ∀ {p q : Polynomial ℝ}, p.natDegree ≤ n → q.natDegree ≤ n →
-        (fun d : Fin (n + 1) => p.coeff d) = (fun d : Fin (n + 1) => q.coeff d) → p = q := by
-      intro p q hp hq hpq
-      ext d
-      by_cases hd : d ≤ n
-      · exact congrFun hpq ⟨d, Nat.lt_succ_of_le hd⟩
-      · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by omega),
-          Polynomial.coeff_eq_zero_of_natDegree_lt (by omega)]
+        (fun d : Fin (n + 1) => p.coeff d) = (fun d : Fin (n + 1) => q.coeff d) → p = q :=
+      fun hp hq hpq => (Polynomial.ext_iff_natDegree_le hp hq).2 fun d hd =>
+        congrFun hpq ⟨d, Nat.lt_succ_of_le hd⟩
     rw [← RatFunc.num_div_denom f, ← RatFunc.num_div_denom g, key hf.1 hg.1 e1,
       key hf.2 hg.2 e2]
   · rintro rfl
@@ -668,10 +447,7 @@ private theorem flatten_ofFn_iff {α : Type*} {k : ℕ} {F G : Fin k → List α
 private theorem length_flatten_ofFn_eq {α : Type*} {k : ℕ} {F G : Fin k → List α}
     (h : ∀ i, (F i).length = (G i).length) :
     (List.ofFn F).flatten.length = (List.ofFn G).flatten.length := by
-  rw [List.length_flatten, List.length_flatten, List.map_ofFn, List.map_ofFn]
-  congr 2
-  funext i
-  exact h i
+  simp [List.length_flatten, List.map_ofFn, Function.comp_def, h]
 
 private theorem transferInvariants_eq_iff {n m k p : ℕ} (S : LTIStructure n m k p)
     (θ θ' : Fin p → ℝ) :

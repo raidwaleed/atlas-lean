@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.CondensedMatter.IsingModel.Sharpness.ABFiniteSymmetry
+import Mathlib.Analysis.Calculus.Deriv.Prod
 
 /-!
 # Passing the Aizenman–Barsky inequality to the infinite-volume limit
@@ -95,37 +96,17 @@ lemma abtp_hasDerivAt_characteristic
     HasDerivAt (fun s => F (b + s) (h - c * s))
       (deriv (fun x => F x (h - c * t)) (b + t) -
         c * deriv (fun y => F (b + t) y) (h - c * t)) t := by
-  let L := fderiv Real (Function.uncurry F) (b + t, h - c * t)
-  have hbase : HasFDerivAt (Function.uncurry F) L
-      (b + t, h - c * t) := hF.hasFDerivAt
-  have hb : HasFDerivAt (fun x : Real => F x (h - c * t))
-      (L.comp (ContinuousLinearMap.inl Real Real Real)) (b + t) := by
-    simpa [Function.comp_def] using hbase.comp (b + t)
-      (hasFDerivAt_prodMk_left (𝕜 := Real) (b + t) (h - c * t))
-  have hh : HasFDerivAt (fun y : Real => F (b + t) y)
-      (L.comp (ContinuousLinearMap.inr Real Real Real)) (h - c * t) := by
-    simpa [Function.comp_def] using hbase.comp (h - c * t)
-      (hasFDerivAt_prodMk_right (𝕜 := Real) (b + t) (h - c * t))
-  have h1 : HasDerivAt (fun s : Real => b + s) 1 t := by
-    simpa using (hasDerivAt_id t).const_add b
-  have h2 : HasDerivAt (fun s : Real => h - c * s) (-c) t := by
-    convert (hasDerivAt_const t h).sub ((hasDerivAt_id t).const_mul
-        c) using 1 <;> first | rfl | ring
-  have hline := hbase.comp t (h1.hasFDerivAt.prodMk h2.hasFDerivAt)
-  have hb' : deriv (fun x => F x (h - c * t)) (b + t) = L (1, 0) := by
-    rw [hb.hasDerivAt.deriv]
-    simp
-  have hh' : deriv (fun y => F (b + t) y) (h - c * t) = L (0, 1) := by
-    rw [hh.hasDerivAt.deriv]
-    simp
-  refine hline.hasDerivAt.congr_deriv ?_
-  rw [hb', hh']
-  simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.prod_apply,
-    ContinuousLinearMap.toSpanSingleton_apply, one_smul]
-  rw [show ((1, -c) : Real × Real) =
-      ((1, 0) : Real × Real) + (-c) • ((0, 1) : Real × Real) by ext <;> simp]
-  rw [map_add, map_smul]
-  ring
+  have hbase := hF.hasFDerivAt
+  have h1 : deriv (fun x => F x (h - c * t)) (b + t) = _ :=
+    (hbase.comp_hasDerivAt (f := fun x => (x, h - c * t)) (b + t)
+      ((hasDerivAt_id' _).prodMk (hasDerivAt_const _ _))).deriv
+  have h2 : deriv (fun y => F (b + t) y) (h - c * t) = _ :=
+    (hbase.comp_hasDerivAt (f := fun y => (b + t, y)) (h - c * t)
+      ((hasDerivAt_const _ _).prodMk (hasDerivAt_id' _))).deriv
+  refine (hbase.comp_hasDerivAt (f := fun s => (b + s, h - c * s)) t
+    (((hasDerivAt_id' t).const_add b).prodMk ((hasDerivAt_const_mul c).const_sub h))).congr_deriv ?_
+  rw [h1, h2, show ((1, -c) : Real × Real) = (1, 0) - c • (0, 1) by simp, map_sub, map_smul,
+    smul_eq_mul]
 
 /-- If `a ≤ J * ((m + ε) * dh)` for every `ε > 0`, then `a ≤ J * (m * dh)`. -/
 private lemma abtp_le_of_forall_pos_add (a J m dh : Real)
@@ -182,6 +163,41 @@ private lemma abtp_le_of_antitone_characteristic {g : Real → Real} {d db c dh 
   exact sub_nonpos.mp (hline.hasDerivWithinAt.nonpos_of_antitoneOn
     (uniqueDiffOn_Icc hd 0 (left_mem_Icc.mpr hd.le)).accPt hg)
 
+/-- Let `0 ≤ J`. Suppose that for every `epsilon > 0` there is `d > 0` such that, for `t ∈ Icc 0 d`
+and at the point `b = beta + t`, `y = h - J * (M beta h + epsilon) * t`, every `n` satisfies
+`∂_b Mn n b y ≤ J * (Cn n b y * ∂_y Mn n b y)`, `0 ≤ ∂_y Mn n b y` and
+`Cn n b y ≤ M beta h + epsilon`, and `Mn n b y → M b y`. Suppose also that, for every real `c`, the
+function `s ↦ Mn n (beta + s) (h - c * s)` has derivative `∂_b Mn n - c * ∂_y Mn n` at every `t`,
+and `s ↦ M (beta + s) (h - c * s)` has derivative `∂_b M beta h - c * ∂_y M beta h` at `0`. Then
+`∂_b M beta h ≤ J * (M beta h * ∂_y M beta h)`. -/
+private lemma abtp_inequality_at_of_line (Mn Cn : Nat -> Real -> Real -> Real)
+    (M : Real -> Real -> Real) (J beta h : Real) (hJ : 0 <= J)
+    (hseg : forall epsilon : Real, 0 < epsilon -> exists d : Real, 0 < d ∧
+      forall t, t ∈ Icc (0 : Real) d ->
+        let b := beta + t
+        let y := h - J * (M beta h + epsilon) * t
+        (forall n, deriv (fun x => Mn n x y) b <= J * (Cn n b y * deriv (fun u => Mn n b u) y)) ∧
+        (forall n, 0 <= deriv (fun u => Mn n b u) y) ∧
+        (forall n, Cn n b y <= M beta h + epsilon) ∧
+        Tendsto (fun n => Mn n b y) atTop (nhds (M b y)))
+    (hlineFinite : forall n c t,
+      HasDerivAt (fun s => Mn n (beta + s) (h - c * s))
+        (deriv (fun b => Mn n b (h - c * t)) (beta + t) -
+          c * deriv (fun y => Mn n (beta + t) y) (h - c * t)) t)
+    (hlineLimit : forall c,
+      HasDerivAt (fun s => M (beta + s) (h - c * s))
+        (deriv (fun b => M b h) beta - c * deriv (fun y => M beta y) h) 0) :
+    deriv (fun b => M b h) beta <= J * (M beta h * deriv (fun y => M beta y) h) := by
+  refine abtp_le_of_forall_pos_add _ J (M beta h) _ fun epsilon hepsilon => ?_
+  obtain ⟨d, hd, hd'⟩ := hseg epsilon hepsilon
+  have hganti := abtp_antitoneOn_of_tendsto_deriv_le _ _ _ _
+    (fun n t => Cn n (beta + t) (h - J * (M beta h + epsilon) * t)) J _ d
+    (fun n t => hlineFinite n (J * (M beta h + epsilon)) t)
+    (fun n t ht => (hd' t ht).1 n) (fun n t ht => (hd' t ht).2.1 n)
+    (fun n t ht => mul_le_mul_of_nonneg_left ((hd' t ht).2.2.1 n) hJ)
+    (fun t ht => (hd' t ht).2.2.2)
+  simpa only [mul_assoc] using abtp_le_of_antitone_characteristic hd hganti (hlineLimit _)
+
 lemma abtp_inequality_at_of_characteristics
     (Mn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
     (J beta h : Real)
@@ -206,40 +222,17 @@ lemma abtp_inequality_at_of_characteristics
           c * deriv (fun y => M beta y) h) 0) :
     deriv (fun b => M b h) beta <=
       J * (M beta h * deriv (fun y => M beta y) h) := by
-  have hepsilon : forall epsilon : Real, 0 < epsilon ->
-      deriv (fun b => M b h) beta <=
-        J * ((M beta h + epsilon) * deriv (fun y => M beta y) h) := by
-    intro epsilon hepsilon
-    let c : Real := J * (M beta h + epsilon)
-    have hc : 0 <= c := mul_nonneg hJ (add_nonneg hM hepsilon.le)
-    obtain ⟨d, hd, hMd⟩ := (abtp_eventually_upper hcontBeta hepsilon
-      (fun d => beta + d) (by fun_prop) (by simp)).exists
-    let fn : Nat -> Real -> Real :=
-      fun n t => Mn n (beta + t) (h - c * t)
-    let g : Real -> Real := fun t => M (beta + t) (h - c * t)
-    have hbound : forall n t, t ∈ Icc (0 : Real) d ->
-        Mn n (beta + t) (h - c * t) <= M beta h + epsilon := by
-      intro n t ht
-      calc
-        Mn n (beta + t) (h - c * t) <=
-            Mn n (beta + d) (h - c * t) :=
-          hmonoBeta n (h - c * t) (by linarith [ht.2])
-        _ <= Mn n (beta + d) h :=
-          hmonoField n (beta + d) (by nlinarith [hc, ht.1])
-        _ <= M (beta + d) h := hle n (beta + d) h
-        _ <= M beta h + epsilon := hMd.le
-    have hganti : AntitoneOn g (Icc (0 : Real) d) :=
-      abtp_antitoneOn_of_tendsto_deriv_le fn g
-        (fun n t => deriv (fun b => Mn n b (h - c * t)) (beta + t))
-        (fun n t => deriv (fun y => Mn n (beta + t) y) (h - c * t))
-        (fun n t => Mn n (beta + t) (h - c * t)) J c d
-        (fun n t => hlineFinite n c t)
-        (fun n t _ => hfinite n (beta + t) (h - c * t))
-        (fun n t _ => hfield n (beta + t) (h - c * t))
-        (fun n t ht => mul_le_mul_of_nonneg_left (hbound n t ht) hJ)
-        (fun t _ => hconv (beta + t) (h - c * t))
-    simpa only [c, mul_assoc] using abtp_le_of_antitone_characteristic hd hganti (hlineLimit c)
-  exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
+  refine abtp_inequality_at_of_line Mn Mn M J beta h hJ (fun epsilon hepsilon => ?_)
+    hlineFinite hlineLimit
+  have hc : 0 <= J * (M beta h + epsilon) := mul_nonneg hJ (add_nonneg hM hepsilon.le)
+  obtain ⟨d, hd, hMd⟩ := (abtp_eventually_upper hcontBeta hepsilon
+    (fun d => beta + d) (by fun_prop) (by simp)).exists
+  refine ⟨d, hd, fun t ht => ⟨fun n => hfinite n _ _, fun n => hfield n _ _, fun n => ?_,
+    hconv _ _⟩⟩
+  calc
+    Mn n (beta + t) _ <= Mn n (beta + d) _ := hmonoBeta n _ (by linarith [ht.2])
+    _ <= Mn n (beta + d) h := hmonoField n (beta + d) (by nlinarith [hc, ht.1])
+    _ <= M beta h + epsilon := (hle n (beta + d) h).trans hMd.le
 
 lemma abtp_inequality_at_of_jointDifferentiable
     (Mn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
@@ -297,53 +290,25 @@ lemma abtp_inequality_at_of_characteristics_physical
           c * deriv (fun y => M beta y) h) 0) :
     deriv (fun b => M b h) beta <=
       J * (M beta h * deriv (fun y => M beta y) h) := by
-  have hepsilon : forall epsilon : Real, 0 < epsilon ->
-      deriv (fun b => M b h) beta <=
-        J * ((M beta h + epsilon) * deriv (fun y => M beta y) h) := by
-    intro epsilon hepsilon
-    let c : Real := J * (M beta h + epsilon)
-    have hc : 0 <= c := mul_nonneg hJ (add_nonneg hM hepsilon.le)
-    have hsmall : ∀ᶠ d in 𝓝[>] (0 : Real), c * d < h :=
-      (show ContinuousWithinAt (fun d => c * d) (Ioi 0) 0 by fun_prop).tendsto.eventually_lt_const
-        (by simpa using hh)
-    obtain ⟨d, hcd, hd, hMd⟩ := (hsmall.and (abtp_eventually_upper hcontBeta hepsilon
-      (fun d => beta + d) (by fun_prop) (by simp))).exists
-    let fn : Nat -> Real -> Real :=
-      fun n t => Mn n (beta + t) (h - c * t)
-    let g : Real -> Real := fun t => M (beta + t) (h - c * t)
-    have hphysical : forall t, t ∈ Icc (0 : Real) d ->
-        0 <= beta + t ∧ 0 <= h - c * t := by
-      intro t ht
-      constructor
-      · linarith [hbeta, ht.1]
-      · have hct : c * t <= c * d :=
-          mul_le_mul_of_nonneg_left ht.2 hc
-        linarith
-    have hbound : forall n t, t ∈ Icc (0 : Real) d ->
-        Cn n (beta + t) (h - c * t) <= M beta h + epsilon := by
-      intro n t ht
-      have hpt := hphysical t ht
-      have hbd : 0 <= beta + d := by linarith [hbeta, hd]
-      calc
-        Cn n (beta + t) (h - c * t) <=
-            Cn n (beta + d) (h - c * t) :=
-          hmonoBeta n (h - c * t) hpt.2 hpt.1 hbd (by linarith [ht.2])
-        _ <= Cn n (beta + d) h :=
-          hmonoField n (beta + d) hbd hpt.2 hh.le (by nlinarith [hc, ht.1])
-        _ <= M (beta + d) h := hle n (beta + d) h hbd hh.le
-        _ <= M beta h + epsilon := hMd.le
-    have hganti : AntitoneOn g (Icc (0 : Real) d) :=
-      abtp_antitoneOn_of_tendsto_deriv_le fn g
-        (fun n t => deriv (fun b => Mn n b (h - c * t)) (beta + t))
-        (fun n t => deriv (fun y => Mn n (beta + t) y) (h - c * t))
-        (fun n t => Cn n (beta + t) (h - c * t)) J c d
-        (fun n t => hlineFinite n c t)
-        (fun n t ht => hfinite n (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
-        (fun n t ht => hfield n (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
-        (fun n t ht => mul_le_mul_of_nonneg_left (hbound n t ht) hJ)
-        (fun t ht => hconv (beta + t) (h - c * t) (hphysical t ht).1 (hphysical t ht).2)
-    simpa only [c, mul_assoc] using abtp_le_of_antitone_characteristic hd hganti (hlineLimit c)
-  exact abtp_le_of_forall_pos_add _ J (M beta h) (deriv (fun y => M beta y) h) hepsilon
+  refine abtp_inequality_at_of_line Mn Cn M J beta h hJ (fun epsilon hepsilon => ?_)
+    hlineFinite hlineLimit
+  have hc : 0 <= J * (M beta h + epsilon) := mul_nonneg hJ (add_nonneg hM hepsilon.le)
+  have hsmall : ∀ᶠ d in 𝓝[>] (0 : Real), J * (M beta h + epsilon) * d < h :=
+    (show ContinuousWithinAt (fun d => J * (M beta h + epsilon) * d) (Ioi 0) 0
+      by fun_prop).tendsto.eventually_lt_const (by simpa using hh)
+  obtain ⟨d, hcd, hd, hMd⟩ := (hsmall.and (abtp_eventually_upper hcontBeta hepsilon
+    (fun d => beta + d) (by fun_prop) (by simp))).exists
+  refine ⟨d, hd, fun t ht => ?_⟩
+  have hb : 0 <= beta + t := by linarith [ht.1]
+  have hbd : 0 <= beta + d := by linarith
+  have hy : 0 <= h - J * (M beta h + epsilon) * t := by
+    linarith [mul_le_mul_of_nonneg_left ht.2 hc]
+  refine ⟨fun n => hfinite n _ _ hb hy, fun n => hfield n _ _ hb hy, fun n => ?_,
+    hconv _ _ hb hy⟩
+  calc
+    Cn n (beta + t) _ <= Cn n (beta + d) _ := hmonoBeta n _ hy hb hbd (by linarith [ht.2])
+    _ <= Cn n (beta + d) h := hmonoField n (beta + d) hbd hy hh.le (by nlinarith [hc, ht.1])
+    _ <= M beta h + epsilon := (hle n (beta + d) h hbd hh.le).trans hMd.le
 
 lemma abtp_inequality_at_of_partialDifferentiable_physical_envelope
     (Mn Cn : Nat -> Real -> Real -> Real) (M : Real -> Real -> Real)
@@ -565,14 +530,10 @@ lemma abtp_aizenmanBarskyPhysical_of_jointDifferentiable
     AizenmanBarskyInequalityPhysical M J := by
   intro beta hbeta h hh
   have hjoint := hjointLimit beta h hbeta hh
-  have hline : ContinuousAt (fun b : Real => (b, h)) beta :=
-    continuousAt_id.prodMk continuousAt_const
-  have hcontBeta : ContinuousAt (fun b => M b h) beta := by
-    simpa [Function.comp_def, Function.uncurry] using
-      hjoint.continuousAt.comp (f := fun b : Real => (b, h)) hline
   exact abtp_inequality_at_of_jointDifferentiable_physical Mn M J beta h
     hJ hbeta hh (hM beta h hbeta hh) hfinite hfield hmonoBeta hmonoField
-    hle hconv hcontBeta hjointFinite hjoint
+    hle hconv (hjoint.continuousAt.comp (f := fun b : Real => (b, h)) (by fun_prop))
+    hjointFinite hjoint
 
 end Sharpness
 end StatMech

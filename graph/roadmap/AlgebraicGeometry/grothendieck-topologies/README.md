@@ -7,6 +7,9 @@ cohomology as pro-étale cohomology with ℓ-adic coefficients, with subfields f
 for pro-étale and ℓ-adic cohomology, and for nearby and vanishing cycles. Grothendieck topologies
 and sheaves on general sites are under category theory.
 
+Mathematics Subject Classification (MSC2020): 14F20.
+
+- [Étale cohomology and Grothendieck topologies: core results](etale-cohomology-and-grothendieck-core-results.md)
 - [Pro-étale cohomology with ℓ-adic coefficients](pro-tale-cohomology-with-adic-coefficients/README.md)
 - [Zariski, flat and quasi-compact topologies and their sheaves](zariski-flat-and-quasi-compact-topologies/README.md)
 - [The étale site and the étale fundamental group](etale-site-and-fundamental-group/README.md)

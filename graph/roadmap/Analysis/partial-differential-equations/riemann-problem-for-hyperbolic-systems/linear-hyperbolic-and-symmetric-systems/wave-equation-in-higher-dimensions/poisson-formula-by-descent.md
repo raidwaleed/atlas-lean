@@ -27,8 +27,8 @@ This function belongs to $C^2(\mathbb R\times\mathbb R^2)$ and solves $u_{tt}=\D
 
 ## Expansion
 
-Attach the surface element for the projection of a hemisphere onto the disk used in the proof of Proposition 33.5 (Driver, p. 717).
+- Prove that for $t \ne 0$ the upper hemisphere of radius $|t|$, parametrized by $(u, v) \mapsto (u, v, \sqrt{t^2 - u^2 - v^2})$ over the disk $u^2 + v^2 < t^2$, has surface element $|t|\, (t^2 - u^2 - v^2)^{-1/2}\, du\, dv$ (Driver, 2003, proof of Proposition 33.5, p. 717).
 
 ## Sources
 
-- B. K. Driver, [*Analysis Tools with Applications*, Part 1](https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde1.pdf#page=729), UCSD lecture notes, June 9, 2003, §33.4, descent after Proposition 33.4 and Proposition 33.5, pp. 715–717.
+- B. K. Driver, *Analysis Tools with Applications*, Part 1, UCSD lecture notes, June 9, 2003, §33.4, descent after Proposition 33.4 and Proposition 33.5, pp. 715–717.

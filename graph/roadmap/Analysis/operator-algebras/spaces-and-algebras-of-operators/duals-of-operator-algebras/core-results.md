@@ -1,4 +1,4 @@
-# Normal functionals and weak compactness in von Neumann algebra preduals: core results
+# Duals, preduals and normal functionals of operator algebras: core results
 
 Bounded functionals on algebras of operators and the algebras that are themselves dual spaces: normal functionals, decompositions of functionals, biduals and weak compactness in the predual.
 

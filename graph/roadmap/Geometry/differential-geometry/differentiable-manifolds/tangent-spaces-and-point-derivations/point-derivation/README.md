@@ -4,7 +4,7 @@ Let $M$ be a charted space modelled on $H$, with a model with corners $I$ embedd
 
 ## Idea
 
-A tangent vector at $x$ acts on functions by differentiation in its direction. This action is linear and obeys the product rule at $x$. Point derivations take these two properties as the definition, giving a purely algebraic notion of tangent vector. On $\mathbb R$, the map $f\mapsto f'(0)$ is a point derivation at $0$. For finite-dimensional real $C^\infty$ manifolds, point derivations correspond exactly to tangent vectors, but this fails in general.
+A tangent vector at $x$ acts on functions by differentiation in its direction. This action is linear and obeys the product rule at $x$. Point derivations take these two properties as the definition, giving a purely algebraic notion of tangent vector. On $\mathbb R$, the map $f\mapsto f'(0)$ is a point derivation at $0$. For Hausdorff finite-dimensional real $C^\infty$ manifolds whose model with corners has no boundary, point derivations [correspond exactly to tangent vectors](../equiv-tangent-space.md), but this fails in general.
 
 A smooth map $f:M\to M'$ pushes point derivations forward: $v$ at $x$ goes to $g\mapsto v(g\circ f)$ at $f(x)$. The chain rule is built into this definition.
 

@@ -4,7 +4,7 @@
 
 The triangle $T$ is chosen first, and the colouring may depend on its shape and size. It is a map $c\colon\mathbb R^2\to\{0,1,2\}$ of the whole plane, without any regularity, and the question asks that for every [rigid motion](../../part-01/platonic-solids-and-regular-polytopes/isom.md) $g$ of the plane the three vertices of $g(T)$ do not all have the same colour.
 
-If all angles of $T$ are at least $30^\circ$, then the answer is yes, by a result of Aichholzer and Perz (2019): one can take a [colouring by parallel strips](strip-colourings-without-monochromatic-copies-of-a-triangle.md).
+If all angles of $T$ are at least $30^\circ$, then the answer is yes, by a result of Aichholzer and Perz (2019): one can take a [colouring by parallel strips](periodic-half-open-strips-avoiding-a-given-triangle.md).
 
 ## Depends on
 

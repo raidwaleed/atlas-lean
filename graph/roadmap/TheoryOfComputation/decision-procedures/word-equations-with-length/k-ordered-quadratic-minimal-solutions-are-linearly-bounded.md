@@ -12,6 +12,12 @@ $$
 
 Thus for each fixed $k$ there is a constant $C_k$ such that $|h(\alpha)| \le C_k n$ for every such equation and minimal solution. The estimate does not assert a bound polynomial in both $n$ and a variable input $k$.
 
+## Proof sketch
+
+For $n>0$, the source first removes variables that occur only once by replacing them with their values in the given minimal solution. Proposition 2 gives a quadratic equation of length less than $2n$, on the twice-occurring variables, with a minimal solution of the same length. Constants introduced by this replacement do not mix the disjoint variable sets of the $k$-ordered blocks.
+
+The discussion between Definition 18 and Proposition 19 then uses the lengths in a solution to divide the equation into linearly many quadratic equations over pairwise disjoint sets of at most $k$ variables. These are adjusted subequations determined by the alignments of the two solution words, not simply the original blockwise equations. Proposition 16 bounds the chains in a minimal solution to a quadratic equation with $V$ twice-occurring variables by $2^{2^{O(V^4)}}$. Applying it with $V \le k$ to the separate equations and combining their solutions gives Proposition 19's bound.
+
 ## Depends on
 
 - [$k$-ordered quadratic word equations](k-ordered-quadratic-word-equations.md)

@@ -17,6 +17,8 @@ The generalized minimal residual method solves $Ax = b$ for a general square mat
 - [GMRES residual bound for diagonalizable matrices](gmres-residual-bound-for-diagonalizable-matrices.md): a basic fact, the spectral form of the polynomial bound for a diagonalizable matrix, with the condition number of its eigenvector matrix
 - [Polynomial action bound for symmetric matrices](polynomial-action-bound-for-symmetric-matrices.md)
 - [Convergence of MINRES for positive definite matrices](minres-residual-bound-for-positive-definite-matrices.md): the special setting of a symmetric positive definite matrix and $x_0 = 0$, where the GMRES iterates are those MINRES computes and converge at the Chebyshev rate
+- [Two-interval bound for the minimal residual method](two-interval-bound-for-the-minimal-residual-method.md)
+- [Restarted GMRES for real matrices with positive definite symmetric part](restarted-gmres-positive-definite-symmetric-part.md)
 
 ## Background
 

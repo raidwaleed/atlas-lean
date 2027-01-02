@@ -8,6 +8,8 @@ Natural deduction for intuitionistic first-order logic and its Kripke semantics 
 - [Kripke soundness and completeness of intuitionistic first-order logic](kripke-soundness-and-completeness-of-iqc.md)
 - [Intuitionistic first-order sequent calculus with set antecedents](intuitionistic-sequent-calculus-with-set-antecedents.md)
 - [Cut-free proofs in the intuitionistic first-order sequent calculus](cut-free-proofs-in-the-intuitionistic-sequent-calculus.md)
+- [Weakening in natural deduction for intuitionistic first-order logic](weakening-in-natural-deduction-for-iqc.md)
+- [Cut elimination for the intuitionistic first-order sequent calculus with set antecedents](cut-elimination-for-the-intuitionistic-sequent-calculus-with-set-antecedents.md)
 - [Natural deduction and the intuitionistic sequent calculus derive the same sequents](natural-deduction-and-the-sequent-calculus-derive-the-same-sequents.md)
 - [Cut-free proofs of an existential formula without assumptions end with the existential right rule](cut-free-proofs-of-existential-formulas-end-with-exists-right.md)
 - [Existence property of intuitionistic first-order logic](existence-property-of-intuitionistic-first-order-logic.md)

@@ -4,7 +4,7 @@
 
 $$x(t)=\Bigl(1-\int_0^\infty x(t-a)\mathcal F(a)\,da\Bigr)\int_0^\infty\beta(a)\mathcal F(a)\,x(t-a)\,da .$$
 
-**Disease-free state.** Linearizing at $x\equiv0$ gives the Euler-Lotka equation $1=\int_0^\infty e^{-\lambda a}\beta(a)\mathcal F(a)\,da$, which has a unique real root $r$ (the Malthusian parameter) dominating all complex roots. With
+**Disease-free state.** Linearizing at $x\equiv0$ gives the Euler-Lotka equation $1=\int_0^\infty e^{-\lambda a}\beta(a)\mathcal F(a)\,da$, whose right-hand side decreases in real $\lambda$, so it has at most one real root. Assume (assumed here; not stated in the source) that it has a real root $r$, as it does whenever $R_0\ge1$ (with $R_0$ as below); this root (the Malthusian parameter) dominates all complex roots. With
 
 $$R_0=\int_0^\infty\beta(a)\mathcal F(a)\,da,$$
 

@@ -15,16 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Coproducts in the category of groups are given by free products: [Free product of monoids and groups](../../../GroupTheory/free-groups/free-products/free-product.md), in its second paragraph
+- The category of groups has no non-trivial injective objects, after Eilenberg and Moore: [Injective objects in the category of groups](injective-objects-in-the-category-of-groups.md)
+- Projective objects in the category of groups are the free groups: [Projective objects in the category of groups](projective-objects-in-the-category-of-groups.md)
+- Localisation of groups at the map from a free group on two generators to its abelianisation is abelianisation: [Localisation of groups at the abelianisation of a free group on two generators](localisation-at-the-abelianisation-of-a-free-group.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Epimorphisms of groups are exactly the surjective homomorphisms
-2. The category of groups is complete and cocomplete, with coproducts given by free products
-3. The category of groups has no non-trivial injective objects, after Eilenberg and Moore
-4. Projective objects in the category of groups are the free groups
-5. The category of groups is semi-abelian and not cartesian closed
-6. Every autoequivalence of the category of groups is isomorphic to the identity
-7. Localisation of groups at a homomorphism and the universal map from a group to a local group
-8. Localisation of groups at the map from a free group on two generators to its abelianisation is abelianisation
+2. The category of groups is complete and cocomplete
+3. The category of groups is semi-abelian and not cartesian closed
+4. Every autoequivalence of the category of groups is isomorphic to the identity
+5. Localisation of groups at a homomorphism and the universal map from a group to a local group; a part, a special case or a related result is on [Localisation of groups at the abelianisation of a free group on two generators](localisation-at-the-abelianisation-of-a-free-group.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

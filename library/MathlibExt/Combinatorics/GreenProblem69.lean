@@ -94,12 +94,12 @@ private lemma X_sq_mem (i : ℕ) : (X i : MvPolynomial ℕ K) ^ 2 ∈ sqIdeal K 
 
 private lemma elimPoly_mem (i : ℕ) {p : MvPolynomial ℕ K} (hp : p ∈ sqIdeal K) :
     elimPoly i p ∈ sqIdeal K := by
-  have : (sqIdeal K).map (elimPoly i) ≤ sqIdeal K := by
+  have : (sqIdeal K).map (RingHomClass.toRingHom (elimPoly i)) ≤ sqIdeal K := by
     rw [sqIdeal, Ideal.map_span, Ideal.span_le]
     rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩
     by_cases h : j = i
     · subst h; simp
-    · simp only [map_pow, elimPoly_X_of_ne h]
+    · simp only [map_pow, RingHom.coe_coe, elimPoly_X_of_ne h]
       exact Ideal.subset_span ⟨j, rfl⟩
   exact this (Ideal.mem_map_of_mem _ hp)
 
@@ -261,7 +261,8 @@ private lemma eq_zero_of_add_x_mul {i : ℕ} {a b : SqAlg K} (ha : elim i a = a)
 private noncomputable def augment : SqAlg K →ₐ[K] K :=
   Ideal.Quotient.liftₐ (sqIdeal K) (aeval fun _ => (0 : K)) (by
     intro p hp
-    have hle : sqIdeal K ≤ RingHom.ker (aeval (R := K) fun _ : ℕ => (0 : K)) := by
+    have hle : sqIdeal K ≤
+        RingHom.ker (RingHomClass.toRingHom (aeval (R := K) fun _ : ℕ => (0 : K))) := by
       rw [sqIdeal, Ideal.span_le]
       rintro _ ⟨i, rfl⟩
       simp
@@ -763,7 +764,7 @@ private lemma augment_lin (c : ℕ →₀ K) : augment (lin c) = 0 := by
 
 private lemma augment_eq_zero_of_mem_span {S : Set (ℕ →₀ K)} {f : SqAlg K}
     (hf : f ∈ Ideal.span (lin '' S)) : augment f = 0 := by
-  have hle : Ideal.span (lin '' S) ≤ RingHom.ker (augment (K := K)) := by
+  have hle : Ideal.span (lin '' S) ≤ RingHom.ker (RingHomClass.toRingHom (augment (K := K))) := by
     rw [Ideal.span_le]
     rintro _ ⟨c, _, rfl⟩
     exact augment_lin c
@@ -875,7 +876,7 @@ section Bases
 
 /-- Removing the variable `x` from a linear form. -/
 private noncomputable def eraseL (x : ℕ) : (ℕ →₀ K) →ₗ[K] (ℕ →₀ K) :=
-  LinearMap.id - Finsupp.lsingle x ∘ₗ Finsupp.lapply x
+  LinearMap.id - Finsupp.lsingle x ∘ₗ FunLike.evalLinearMap K (ℕ →₀ K) x
 
 private lemma eraseL_apply (x : ℕ) (v : ℕ →₀ K) : eraseL x v = v.erase x := by
   ext j
@@ -909,7 +910,7 @@ private lemma exists_pivot_basis (U : Submodule K (ℕ →₀ K)) [FiniteDimensi
   obtain ⟨v, hvU, hvx⟩ : ∃ v ∈ U, v x ≠ 0 := by simpa [vsupp] using hx
   obtain ⟨u, huU, hux⟩ : ∃ u ∈ U, u x = 1 := ⟨(v x)⁻¹ • v, U.smul_mem _ hvU, by simp [hvx]⟩
   -- the forms of `U` without `x` have dimension `m`
-  set N := U ⊓ LinearMap.ker (Finsupp.lapply x : (ℕ →₀ K) →ₗ[K] K)
+  set N := U ⊓ LinearMap.ker (FunLike.evalLinearMap K (ℕ →₀ K) x)
   have huN : u ∉ N := fun h => by simpa [hux] using h.2
   have hNU : N ⊔ K ∙ u = U := by
     refine le_antisymm (sup_le inf_le_left ((Submodule.span_singleton_le_iff_mem _ _).mpr huU))
@@ -1219,7 +1220,7 @@ private lemma exists_finset_elim_eq_self (f : SqAlg K) :
 omit [CharP K 3] in
 private lemma elim_mem_span_lin (y : ℕ) {S S' : Set (ℕ →₀ K)} (h : ∀ v ∈ S, eraseL y v ∈ S')
     {f : SqAlg K} (hf : f ∈ Ideal.span (lin '' S)) : elim y f ∈ Ideal.span (lin '' S') := by
-  have := Ideal.mem_map_of_mem (elim y) hf
+  have := Ideal.mem_map_of_mem (RingHomClass.toRingHom (elim y)) hf
   rw [Ideal.map_span] at this
   refine Ideal.span_mono ?_ this
   rintro _ ⟨_, ⟨v, hv, rfl⟩, rfl⟩
@@ -1538,7 +1539,7 @@ private lemma claim_one [Infinite K] (m' k : ℕ) (hBm : ThmB K (m' + 1) (k + 2)
   have hpV : ∀ i, p i ∈ V := fun i => hpspan ▸ Submodule.subset_span ⟨i, rfl⟩
   -- a last vector `z`
   have hVlt : V < U := lt_of_le_of_ne hVU (fun h => by rw [h] at hVdim; omega)
-  obtain ⟨v, hvU, hvV⟩ := IsConcreteLE.exists_of_lt hVlt
+  obtain ⟨v, hvU, hvV⟩ := exists_mem_notMem_of_lt hVlt
   set z := v - v j • p 0 with hzdef
   have hzU : z ∈ U := U.sub_mem hvU (U.smul_mem _ (hVU (hpV 0)))
   have hzV : z ∉ V := fun h => hvV (by
@@ -1704,7 +1705,7 @@ private lemma mem_sqIdeal_of_coeff {p : MvPolynomial ℕ K} (h : ∀ m ∈ p.sup
 
 /-- The coordinates of block `j`. -/
 private noncomputable def proj {n : ℕ} (j : Fin 4) : (ℕ →₀ K) →ₗ[K] (Fin n → K) :=
-  LinearMap.pi fun col => Finsupp.lapply (enc (j, col))
+  LinearMap.pi fun col => FunLike.evalLinearMap K (ℕ →₀ K) (enc (j, col))
 
 /-- A family of linear forms whose `4` blocks of coordinates have independent restrictions covers
 `fun i => 4 * i`. -/
@@ -1721,7 +1722,8 @@ private lemma covers_of_blocks {n : ℕ} (w : Fin n → ℕ →₀ K)
   have hS : ∀ j, i ≤ (S j).card := by
     intro j
     -- the coordinates in `S j` determine an element of `V`
-    let ρ : (ℕ →₀ K) →ₗ[K] (S j → K) := LinearMap.pi fun c => Finsupp.lapply (enc (j, c.1))
+    let ρ : (ℕ →₀ K) →ₗ[K] (S j → K) :=
+      LinearMap.pi fun c => FunLike.evalLinearMap K (ℕ →₀ K) (enc (j, c.1))
     have hρ : Function.Injective (ρ.domRestrict V) := by
       refine LinearMap.injective_domRestrict_iff.mpr (Submodule.disjoint_def.mpr fun v hv h0 => ?_)
       have hdisj := Submodule.range_ker_disjoint (f := proj (n := n) j) (v := w) (hind j)
@@ -1928,7 +1930,7 @@ private theorem four_cubes_cover {n : ℕ} (e : Fin 4 → (Fin n → ZMod 3) ≃
   refine Finset.sum_congr rfl fun j _ => ?_
   have := LinearMap.toMatrix'_mulVec (e j : (Fin n → ZMod 3) →ₗ[ZMod 3] (Fin n → ZMod 3))
     (fun c => y (j, c))
-  rw [← LinearEquiv.coe_coe, ← this]
+  rw [← LinearEquiv.coe_toLinearMap, ← this]
   simp [M, Matrix.mulVec, dotProduct]
 
 end MathlibExt.Combinatorics.FourBasesTernary

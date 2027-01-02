@@ -13,7 +13,7 @@
 - [Best match graph of a leaf-colored tree](../best-match-graph.md)
 - [Is Best Match Graph](../informative-triple-characterization-of-best-match-graphs/is-best-match-graph.md)
 
-## Expansion
+## Proof sketch
 
 Best matches depend only on the tree topology and the species labels, not on branch lengths, and coincide with closest relatives under an ultrametric (time) distance; in practice they are approximated by best hits in sequence similarity, so characterizing which digraphs can arise from some gene tree allows correcting noisy best-hit data. Contracting an edge $uv$ can only change best matches whose last common ancestor passes through $v$, which happens exactly when $v$ is the root of some class, giving Theorem 2; since redundant edges can be contracted independently, the contraction result is unique. The informative triples are constraints of the form "$x$ and $y$ are closer than $y'$" forced by arcs present or absent among three vertices; BUILD returns the least resolved tree displaying a consistent triple set, so when $G$ is a cBMG it recovers $T'$. The 2-colour reduction in Theorem 9 works because best matches between species $s$ and $t$ depend only on the subtree spanned by genes of those two species.
 

@@ -17,6 +17,9 @@ environment a free variable may denote a non-computable element, so the restrict
 ## Depends on
 
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
+- [Terms of Plotkin's PCF](parallel-pcf/pcf-terms.md)
+- [Domains of the standard model of PCF](parallel-pcf/standard-model-domains.md)
+- [The standard interpretation of PCF with the parallel conditional](parallel-pcf/standard-interpretation.md)
 - [Finite elements are definable in PCF with the parallel conditional](finite-elements-are-definable-with-parallel.md)
 
 ## Sources

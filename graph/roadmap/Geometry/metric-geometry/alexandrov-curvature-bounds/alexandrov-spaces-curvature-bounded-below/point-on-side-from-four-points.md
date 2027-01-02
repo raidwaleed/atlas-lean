@@ -1,18 +1,10 @@
 # Point-on-side comparison from four-point comparison
 
-Let $X$ be a metric space satisfying global four-point comparison from below at curvature $\kappa\in\mathbb R$. Take distinct $p,x,y,z\in X$ with $z$ in the interior of a minimizing segment from $x$ to $y$. Assume that the comparison triangle for $p,x,y$ is admissible. Write $A_x(u,v)$ for the model angle at $x$ with endpoints $u,v$. Then
+Let $X$ be a metric space satisfying global [four-point comparison](../four-point-comparison/four-point-comparison.md) from below at curvature $\kappa\in\mathbb R$. Take distinct $p,x,y,z\in X$ with $z$ in the interior of a minimizing segment from $x$ to $y$. Assume that the comparison triangle for $p,x,y$ is [admissible](../four-point-comparison/model-angle-defined.md). Write $A_x(u,v)$ for the [model angle](../four-point-comparison/comparison-angle.md) at $x$ with endpoints $u,v$. Then
 
 $$
 A_x(p,y)\le A_x(p,z).
 $$
-
-## Depends on
-
-- [Is Alex](../four-point-comparison/is-alex.md)
-- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
-- [Geodesic segment](../../geodesics-in-metric-spaces/is-geodesic-segment.md)
-- [Admissible comparison angles](../four-point-comparison/model-angle-defined.md)
-- [Comparison Angle](../four-point-comparison/comparison-angle.md)
 
 ## Sources
 

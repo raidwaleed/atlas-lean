@@ -13,6 +13,7 @@ public import Mathlib.RingTheory.TensorProduct.Basic
 public import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Tactic
+import Mathlib.RingTheory.TensorProduct.Finite
 
 /-!
 # Interpolation and real descent for a complexified number field
@@ -182,14 +183,14 @@ private lemma realRange (z : Emb K → ℂ) :
         rw [tableMinus, h]
 
 private noncomputable def conjugation : (Emb K → ℂ) ≃ₐ[ℝ] (Emb K → ℂ)
-    where
-  toFun z i := conj (z (ComplexEmbedding.conjugate i))
-  invFun z i := conj (z (ComplexEmbedding.conjugate i))
-  left_inv z := by ext i; simp
-  right_inv z := by ext i; simp
-  map_mul' := by intro x y; ext; simp
-  map_add' := by intro x y; ext; simp
-  commutes' := by intro r; ext; simp
+    := AlgEquiv.ofRingEquiv
+  { toFun z i := conj (z (ComplexEmbedding.conjugate i))
+    invFun z i := conj (z (ComplexEmbedding.conjugate i))
+    left_inv z := by ext i; simp
+    right_inv z := by ext i; simp
+    map_mul' := by intro x y; ext; simp
+    map_add' := by intro x y; ext; simp }
+  (by intro r; ext; simp)
 
 private lemma jfixed (z : Emb K → ℂ) : conjugation z = z ↔ z ∈ (table (K := K)).range := by
   rw [realRange]; constructor

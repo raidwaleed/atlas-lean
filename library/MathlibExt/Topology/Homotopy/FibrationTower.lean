@@ -80,11 +80,11 @@ private theorem fixed_lift {E B : Type u} [TopologicalSpace E] [TopologicalSpace
       exact hUO (hTV ⟨hT (mem_univ (speed y)), hy⟩)
     · exact H.continuous.continuousAt.comp (x := z) <| ContinuousAt.prodMk
         (continuous_projIcc.continuousAt.comp <|
-          (continuous_subtype_val.comp continuous_fst).continuousAt.div
+          (continuous_subtypeVal.comp continuous_fst).continuousAt.div
           (f.continuous.comp continuous_snd).continuousAt h) continuous_snd.continuousAt
   let K : C(I × W, B) := ⟨_, cont⟩
   let W' := TopCat.of (ULift.{u} W)
-  let a : W' ⟶ TopCat.of E := TopCat.ofHom (g.comp (ofClass Homeomorph.ulift))
+  let a : W' ⟶ TopCat.of E := TopCat.ofHom (g.comp (ContinuousMap.ofClass Homeomorph.ulift))
   let b : W' ⊗ TopCat.I ⟶ TopCat.of B := TopCat.ofHom <| K.comp
     ⟨fun z ↦ (TopCat.I.homeomorph z.2, z.1.down),
       (TopCat.I.homeomorph.continuous.comp continuous_snd).prodMk
@@ -122,7 +122,7 @@ variable {X : ℕ → Type u} [∀ n, TopologicalSpace (X n)] (p : ∀ n, C(X (n
 -- The strict inverse limit carries the product subspace topology.
 abbrev Limit := {a : ∀ n, X n // ∀ n, p n (a (n + 1)) = a n}
 @[expose] def coord (n : ℕ) : C(Limit p, X n) :=
-  ⟨fun x ↦ x.val n, (continuous_apply n).comp continuous_subtype_val⟩
+  ⟨fun x ↦ x.val n, (continuous_apply n).comp continuous_subtypeVal⟩
 
 variable (x : Limit p)
 -- Compatible stage classes; in degree zero no group law is used.
@@ -181,7 +181,7 @@ variable {E B : Type u} [TopologicalSpace E] [TopologicalSpace B] (f : C(E, B))
 local notation "G(" k ", " E ", " e ")" => GenLoop (Fin k) E e
 
 private def push : C(G(k, E, e), G(k, B, b)) :=
-  ⟨GenLoop.mapOfEq f h, ((continuous_postcomp f).comp continuous_subtype_val).subtype_mk _⟩
+  ⟨GenLoop.mapOfEq f h, ((continuous_postcomp f).comp continuous_subtypeVal).subtype_mk _⟩
 
 -- Slice the first coordinate with the existing loop-space homeomorphism, then reindex the
 -- remaining coordinates. Surjectivity one degree higher corrects a loop of representatives.
@@ -201,7 +201,7 @@ private theorem lift_loop_class
   induction a using Quotient.inductionOn with | h a => ?_
   let l := (toLoop j a).map ee.continuous
   have rel := (homotopicTo j (Quotient.exact ha : GenLoop.Homotopic (GenLoop.mapOfEq f h a) w)).map
-    (ofClass eb)
+    (ContinuousMap.ofClass eb)
   have hr := rel.pathCast hc hc
   refine ⟨l, ?_⟩
   convert hr using 1
@@ -234,10 +234,10 @@ private theorem lift_path
     (((finite_singleton (1 : I)).insert 0).isClosed.preimage continuous_fst).union
     ((closed_boundary k).preimage continuous_snd)
   let ini : C(W, E) := ⟨fun z ↦ m z.1 z.2,
-    continuous_eval.comp ((continuous_subtype_val.comp (m.continuous.comp continuous_fst)).prodMk
+    continuous_eval.comp ((continuous_subtypeVal.comp (m.continuous.comp continuous_fst)).prodMk
       continuous_snd)⟩
   let H : C(I × W, B) := ⟨fun z ↦ K (z.1, z.2.1) z.2.2, continuous_eval.comp
-    ((continuous_subtype_val.comp (K.continuous.comp (continuous_fst.prodMk continuous_snd.fst)))
+    ((continuous_subtypeVal.comp (K.continuous.comp (continuous_fst.prodMk continuous_snd.fst)))
       |>.prodMk continuous_snd.snd)⟩
   obtain ⟨L, h₀, hL, hw⟩ := fixed_lift f hf S hS ini H
     (fun z ↦ (congrArg (fun w : G(k, B, b) ↦ w z.2) (K.apply_zero z.1)).symm) (by
@@ -298,7 +298,7 @@ private theorem constant_of_components (k : ℕ) (N : ℕ)
   let H : C(I × (I^Fin k), Limit p) := ⟨fun z ↦ ⟨fun n ↦ l' n z.1 z.2,
     fun n ↦ congrArg (fun q : Path GenLoop.const (w n) ↦ q z.1 z.2) (hl n)⟩,
     (continuous_pi fun n ↦ continuous_eval.comp
-      (((continuous_subtype_val.comp (l' n).continuous).comp
+      (((continuous_subtypeVal.comp (l' n).continuous).comp
       continuous_fst).prodMk continuous_snd)).subtype_mk _⟩
   exact ⟨⟨⟨H, fun u ↦ Subtype.ext (funext fun n ↦
       congrArg (fun q ↦ (q : Ω^ (Fin k) (X n) (x.val n)) u) (l' n).source),

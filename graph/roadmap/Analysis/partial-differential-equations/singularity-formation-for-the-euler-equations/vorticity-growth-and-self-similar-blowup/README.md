@@ -9,6 +9,7 @@ Finite-time singularity theory for incompressible Euler and two-dimensional Bous
 - [Sector velocity asymptotics at the lowest boundary point of odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
+- [On the diagonal near the lowest boundary point the vertical velocity exceeds the horizontal one](kiselev-sverak-diagonal-velocity-comparison.md)
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
 - [Normalized double-exponential vorticity gradient lower bound](kiselev-sverak-normalized-vorticity-gradient-lower-bound.md)

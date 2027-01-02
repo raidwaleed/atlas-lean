@@ -18,6 +18,10 @@ The source's claims beyond the statement above.
 - A. Petrunin and S. Zamora Barrera prove the same inequality for geodesics on any oriented smooth surface (Exercise 15.23, p. 131, with its semisolution on p. 201). They phrase Pogorelov's hypothesis as a length bound for spherical images of shortest paths, which would be stronger than the bound of this page, and note counterexamples to every variant of it, which they cite without proof (remark after Exercise 15.28, p. 133).
 - Whether every dimension $m$ has a constant $C_m$ bounding the turn of every shortest path on every convex hypersurface in $\mathbb R^m$ is posed as an open question (§12, Question 12.3, p. 17).
 
+**A witness that minimality cannot be dropped.** Even an upper bound on length by the intrinsic diameter does not let one replace a minimiser by an arbitrary geodesic. On the ellipsoid $x^2+y^2+z^2/A^2=1$ with $A>1$, the unit equator is a geodesic: its unit-speed acceleration is inward normal. Follow it for $2\pi n+1$ units, $n\ge1$, to a point also reachable by an arc of length $1$. Its turn is $2\pi n+1$, yet the distance between the poles is at least their chord $2A$. Taking $2A>2\pi n+1$ gives arbitrarily large turn with length below the diameter and with distinct endpoints.
+
+**Turn and the travel of the normal.** On a convex polyhedron one can see the distinction at an edge: the angle through which the traveller turns need not be the angle between the two face normals.
+
 ## Depends on
 
 - [Convex set](../convex-set.md)

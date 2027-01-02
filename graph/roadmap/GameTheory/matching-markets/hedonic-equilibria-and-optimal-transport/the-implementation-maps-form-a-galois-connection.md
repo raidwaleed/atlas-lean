@@ -6,6 +6,14 @@ $$\big(\forall x\in X,\ \Phi v(x)\le u(x)\big)\iff\big(\forall y\in Y,\ \Psi u(y
 
 The comparisons are in the extended real line. If either space is empty, both sides hold: quantification over the empty space is vacuous and its supremum is $-\infty$.
 
+## Proof sketch
+
+By the definition of $\Phi v$ as a supremum, $u \ge \Phi v$ means that $u(x) \ge \varphi(x, y, v(y))$ for all $x \in X$ and $y \in Y$. Fix $x$ and $y$. As $\psi(y, x, \cdot)$ is strictly decreasing and $\psi(y, x, \varphi(x, y, v(y))) = v(y)$,
+
+$$u(x) \ge \varphi\big(x, y, v(y)\big) \iff \psi\big(y, x, u(x)\big) \le v(y).$$
+
+So $u \ge \Phi v$ holds exactly when $\psi(y, x, u(x)) \le v(y)$ for all $x$ and $y$, which by the definition of $\Psi u$ means $v \ge \Psi u$.
+
 ## Sources
 
 Source: Georg Nöldeke and Larry Samuelson, *The implementation duality*, Econometrica 86 (2018), 1283–1324, Section 3.1, equation (10) and the first part of Proposition 1 (not read; unverified). <https://doi.org/10.3982/ECTA13307>

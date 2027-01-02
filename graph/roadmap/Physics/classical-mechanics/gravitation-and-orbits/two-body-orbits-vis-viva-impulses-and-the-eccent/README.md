@@ -1,5 +1,9 @@
 # Two-body orbits: vis-viva, impulses and the eccentricity vector
 
+Mathematics Subject Classification (MSC2020): 70F05.
+
+- [Kepler orbits and the two-body problem: core results](kepler-orbits-and-the-two-body-core-results.md)
+
 ## State energy and vis-viva
 
 - [Squared Euclidean speed of a velocity vector](speed-sq.md)

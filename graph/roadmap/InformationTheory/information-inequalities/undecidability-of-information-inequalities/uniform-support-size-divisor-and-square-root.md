@@ -8,7 +8,7 @@ Let $Y,G$ be jointly distributed countable-valued random variables with finite e
 
 ## Proof depends on
 
-- [Equal uniform support sizes can be tested by two triples](uniform-support-size-equality.md)
+- [The two-triple test for equal finite uniform support sizes](uniform-support-size-equality.md)
 
 ## Sources
 

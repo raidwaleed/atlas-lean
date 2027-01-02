@@ -14,6 +14,10 @@ Then:
 6. For all real $\alpha, \beta \ge 0$ with $\alpha + \beta > 0$, the mixture $P_{\alpha,\beta} = \frac{\alpha}{\alpha+\beta}P + \frac{\beta}{\alpha+\beta}P^{\mathrm{backward}}$ is row-stochastic and $\pi P_{\alpha,\beta} = \pi$.
 7. The **symmetrized chain** $P^{\mathrm{sym}} = \tfrac12(P + P^{\mathrm{backward}})$ satisfies detailed balance with $\pi$ and is self-adjoint for $\langle\cdot,\cdot\rangle_\pi$: $\langle P^{\mathrm{sym}}x, y\rangle_\pi = \langle x, P^{\mathrm{sym}}y\rangle_\pi$ for all real vectors $x, y$.
 
+## Proof sketch
+
+Row sums of $\Pi^{-1}P^\top\Pi$ equal $\pi(s)^{-1}\sum_{s'}\pi(s')P_{s',s} = 1$ by stationarity, and $\pi \Pi^{-1}P^\top\Pi = (P\mathbf 1)^\top \Pi = \pi$. Writing $A^*$ for the adjoint of $A$ in $\langle\cdot,\cdot\rangle_\pi$, the identity $x^\top\Pi P y = (\Pi^{-1}P^\top\Pi x)^\top \Pi y$ shows $P^* = P^{\mathrm{backward}}$. Since $(P^*)^* = P$, $(P^{\mathrm{sym}})^* = P^{\mathrm{sym}}$, and self-adjointness in $\langle\cdot,\cdot\rangle_\pi$ is exactly detailed balance. With $\pi$ uniform this is the ordinary symmetric part $\tfrac12(P + P^\top)$.
+
 ## Sources
 
 - J. Keck, C. Barry, C. F. Doeller and J. Jost, *Impact of symmetry in local learning rules on predictive neural representations and generalization in spatial navigation*, PLoS Computational Biology 21 (2025), e1013056, Section 2.4, Eq. (19); Section 4.2, Eqs. (37)–(41) and (43)–(48). <https://doi.org/10.1371/journal.pcbi.1013056> (PMCID: PMC12184951)

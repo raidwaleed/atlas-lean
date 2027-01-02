@@ -12,4 +12,4 @@ Halving the chosen argument puts the root in the closed right half-plane. On its
 
 ## In Mathlib
 
-- [Differentiating the selected square root away from the nonpositive real axis](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/SqrtDeriv.lean#L34 "Complex.hasDerivAt_sqrt") (`Mathlib/Analysis/Complex/SqrtDeriv`, `Complex.hasDerivAt_sqrt`)
+- [Differentiating the selected square root away from the nonpositive real axis](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Complex/SqrtDeriv.lean#L37 "Complex.hasDerivAt_sqrt") (`Mathlib/Analysis/Complex/SqrtDeriv`, `Complex.hasDerivAt_sqrt`)

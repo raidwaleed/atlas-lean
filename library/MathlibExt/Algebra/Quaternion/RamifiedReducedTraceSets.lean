@@ -63,9 +63,14 @@ theorem normForm_eq_zero_of_mem_quaternionRamifiedPrimes (ha : a ≠ 0) (hb : b 
     (a : ℚ_[p]) (b : ℚ_[p]) (by exact_mod_cast ha) (by exact_mod_cast hb) x₁ x₂ x₃ x₄ hne h
   exact hp.false φ
 
-/-- A monic polynomial of degree $2$ over a field is $x^2 + c_1 x + c_0$. -/
-private theorem eq_X_sq_add_C_mul_X_add_C {K : Type*} [Field K] {f : K[X]} (hf : f.Monic)
+/-- A monic polynomial of degree $2$ over a commutative ring is $x^2 + c_1 x + c_0$. -/
+private theorem eq_X_sq_add_C_mul_X_add_C {K : Type*} [CommRing K] {f : K[X]} (hf : f.Monic)
     (hdeg : f.natDegree = 2) : f = X ^ 2 + C (f.coeff 1) * X + C (f.coeff 0) := by
+  have : Nontrivial K := by
+    by_contra h
+    rw [not_nontrivial_iff_subsingleton] at h
+    rw [Subsingleton.elim f 0, natDegree_zero] at hdeg
+    exact absurd hdeg (by decide)
   have hdeg' : (f - X ^ 2).degree ≤ 1 := by
     have hX : (X ^ 2 : K[X]).Monic := monic_X_pow 2
     have hlt := degree_sub_lt_left (p := f) (q := X ^ 2)

@@ -1,6 +1,6 @@
 # Upper bound on replicability local fdr under truncated configuration priors
 
-**Setting.** In the multi-study two-groups model of [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md), gene $i$ has z-scores $Z_{i,\cdot} \in \mathbb R^m$, configurations $h \in \mathcal H = \{0,1\}^m$ with prior $\pi(h)$, likelihoods $P(Z_{i,\cdot} \mid h)$, and replicability local fdr $\mathrm{fdr}_k(Z_{i,\cdot}) = P(|H_{i,\cdot}| < k \mid Z_{i,\cdot})$. Suppose the prior is known only on a retained set $\mathcal H' \subseteq \mathcal H$, and every excluded configuration has prior mass at most $\epsilon$: $\pi(h) \le \epsilon$ for all $h \notin \mathcal H'$.
+**Setting.** In the multi-study two-groups model of [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md), gene $i$ has z-scores $Z_{i,\cdot} \in \mathbb R^m$, configurations $h \in \mathcal H = \{0,1\}^m$ with prior $\pi(h)$, likelihoods $P(Z_{i,\cdot} \mid h)$ (the configuration $H_{i,\cdot}$ of the gene has the law $\pi$, and given $H_{i,\cdot}=h$ the z-scores have the joint density $P(\cdot \mid h)$), and replicability local fdr $\mathrm{fdr}_k(Z_{i,\cdot}) = P(|H_{i,\cdot}| < k \mid Z_{i,\cdot})$. Suppose the prior is known only on a retained set $\mathcal H' \subseteq \mathcal H$, and every excluded configuration has prior mass at most $\epsilon$: $\pi(h) \le \epsilon$ for all $h \notin \mathcal H'$.
 
 **Theorem.** For every gene $i$ with positive retained marginal $D_i = \sum_{h \in \mathcal H'} P(Z_{i,\cdot} \mid h)\,\pi(h) > 0$ (when $D_i = 0$ the trivial bound $\mathrm{fdr}_k(Z_{i,\cdot}) \le 1$ applies; the source states the ratio bound for every gene without explicitly requiring $D_i > 0$),
 
@@ -13,10 +13,12 @@ The first numerator sum and the denominator run over the retained configurations
 ## Depends on
 
 - [At-least-$k$-of-$m$ replicability local fdr](at-least-k-of-m-replicability-local-fdr.md)
+- [Replicability local fdr for independent studies](replicability-local-fdr-for-independent-studies.md): the counting dynamic program.
+- [First-step recurrence for the Poisson-binomial mass function](../../../../../../Probability/distributions/discrete/bernoulli-binomial-and-hypergeometric-laws/poisson-binomial-distribution/poisson-binomial-law/poisson-binomial-pmf-cons-succ.md): the recurrence behind this program.
 
 ## Expansion
 
-Split $\mathrm{fdr}_k$ into retained and excluded configurations with $|h| < k$. On excluded ones replace $\pi(h)$ by $\epsilon$, which only increases the sum, and rewrite $\sum_{h \notin \mathcal H',\, |h|<k} P(Z \mid h) = \sum_{|h|<k} P(Z \mid h) - \sum_{h \in \mathcal H',\, |h|<k} P(Z \mid h)$. This gives the numerator over $P(Z_{i,\cdot})$. The numerator is nonnegative (it equals the retained posterior mass plus $\epsilon$ times the excluded likelihoods), and $P(Z_{i,\cdot}) = \sum_h P(Z_{i,\cdot} \mid h) \pi(h) \ge \sum_{h \in \mathcal H'} P(Z_{i,\cdot} \mid h) \pi(h)$, so shrinking the denominator to the retained mass preserves the inequality. The bound is conservative: declaring genes replicated when the bound is small never understates their fdr.
+Split $\mathrm{fdr}_k$ into retained and excluded configurations with $|h| < k$. On excluded ones replace $\pi(h)$ by $\epsilon$, which only increases the sum, and rewrite $\sum_{h \notin \mathcal H',\, |h|<k} P(Z \mid h) = \sum_{|h|<k} P(Z \mid h) - \sum_{h \in \mathcal H',\, |h|<k} P(Z \mid h)$. This gives the numerator over $P(Z_{i,\cdot})$. The numerator is nonnegative (it equals the retained joint mass with $|h|<k$ plus $\epsilon$ times the excluded likelihoods), and $P(Z_{i,\cdot}) = \sum_h P(Z_{i,\cdot} \mid h) \pi(h) \ge \sum_{h \in \mathcal H'} P(Z_{i,\cdot} \mid h) \pi(h)$, so shrinking the denominator to the retained mass preserves the inequality. The bound is conservative: where $D_i>0$ it never understates the fdr of gene $i$.
 
 ## Sources
 

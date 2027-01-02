@@ -36,7 +36,7 @@ public theorem tangent_parabola_intersection_algebra :
   have sx : X ∈ I := Ideal.subset_span (by simp)
   have diff : X - C (X^2 : ℂ[X]) ∈ I := Ideal.subset_span (by simp)
   have cx : C (X^2 : ℂ[X]) ∈ I := by simpa using I.sub_mem sx diff
-  have ker : I = RingHom.ker f := by
+  have ker : I = RingHom.ker (RingHomClass.toRingHom f) := by
     apply le_antisymm
     · apply Ideal.span_le.mpr; rintro z (rfl | hz)
       · change f _ = 0; rw [ef]; simp [AdjoinRoot.mk_self]

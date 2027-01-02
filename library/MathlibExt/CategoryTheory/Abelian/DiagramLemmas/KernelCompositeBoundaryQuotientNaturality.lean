@@ -57,7 +57,7 @@ def lastKernelMap : kernel g ⟶ kernel g' :=
 def inclusionQuotientMap : cokernel (inclusion f g) ⟶ cokernel (inclusion f' g') :=
   cokernel.map (inclusion f g) (inclusion f' g') (firstKernelMap f f' x y hf)
     (middleKernelMap f g f' g' x y z hf hg) (by
-      exact inclusion_naturality f g f' g' x y z hf hg)
+      exact (inclusion_naturality f g f' g' x y z hf hg).symm)
 @[reassoc] theorem inclusionQuotientMap_π :
     cokernel.π (inclusion f g) ≫ inclusionQuotientMap f g f' g' x y z hf hg =
       middleKernelMap f g f' g' x y z hf hg ≫ cokernel.π (inclusion f' g') :=
@@ -93,7 +93,7 @@ variable {W W' : C} (b : W ⟶ kernel f) (b' : W' ⟶ kernel f') (w : W ⟶ W')
   (hb : b ≫ firstKernelMap f f' x y hf = w ≫ b')
 
 def boundaryQuotientMap : cokernel b ⟶ cokernel b' :=
-  cokernel.map b b' w (firstKernelMap f f' x y hf) hb
+  cokernel.map b b' w (firstKernelMap f f' x y hf) hb.symm
 
 include hb in
 theorem composedBoundary_naturality :
@@ -107,7 +107,7 @@ theorem composedBoundary_naturality :
 def middleQuotientMap : cokernel (b ≫ inclusion f g) ⟶ cokernel (b' ≫ inclusion f' g') :=
   cokernel.map (b ≫ inclusion f g) (b' ≫ inclusion f' g') w
     (middleKernelMap f g f' g' x y z hf hg)
-    (by exact composedBoundary_naturality f g f' g' x y z hf hg b b' w hb)
+    (by exact (composedBoundary_naturality f g f' g' x y z hf hg b b' w hb).symm)
 
 @[reassoc] theorem boundaryQuotientMap_π :
     cokernel.π b ≫ boundaryQuotientMap f f' x y hf b b' w hb =

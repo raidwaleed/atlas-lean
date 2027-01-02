@@ -51,7 +51,7 @@ an edge from `h` to `g ∘ f` in a mapping simplicial set, not an equality.
 
 ## References
 
-* [Jacob Lurie, *Higher Topos Theory*, Section 1.1.5][LurieHTT]
+* [Jacob Lurie, *Higher Topos Theory*, Section 1.1.5][lurie2017htt]
 -/
 
 public section

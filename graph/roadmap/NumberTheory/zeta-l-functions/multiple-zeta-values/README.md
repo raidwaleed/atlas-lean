@@ -2,6 +2,9 @@
 
 Multiple zeta and zeta-star values, Hoffman bases, word algebras, cyclic sum formulas, finite and q-analogue multiple zeta values.
 
+Mathematics Subject Classification (MSC2020): 11M32.
+
+- [Multiple Dirichlet series, multiple zeta functions and their values: core results](multiple-dirichlet-series-multiple-core-results.md)
 - [Multiple-zeta indices](multiple-zeta-indices/README.md)
 - [Multiple-zeta and multiple-zeta-star series](multiple-zeta-and-multiple-zeta-star-series/README.md)
 - [Reversing multiple-zeta summation conventions](reversing-multiple-zeta-summation-conventions/README.md)

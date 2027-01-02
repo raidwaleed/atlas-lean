@@ -6,7 +6,7 @@ The decision problem MDCP, for minimum discrete complexity, takes as input a pos
 
 ## Remarks
 
-The source's claims beyond the statement above. For $V = \{0, 1\}^m$ and the family of the coordinate sets $x_i = \{w \in \{0, 1\}^m : w_i = 1\}$, the smallest number of gates, each an AND, an OR or a NOT, in a Boolean circuit computing $f : \{0, 1\}^m \to \{0, 1\}$ is $D(f^{-1}(1) \mid \{x_1, \dots, x_m\})$, so discrete complexity extends [circuit complexity](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md) to other generators. MDCP belongs to NP and includes [MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md) as a special case (§1.1, p. 22:4).
+The source's claims beyond the statement above. For $V = \{0, 1\}^m$ and the family of the coordinate sets $x_i = \{w \in \{0, 1\}^m : w_i = 1\}$, the smallest number of gates, each an AND, an OR or a NOT, in a Boolean circuit computing $f : \{0, 1\}^m \to \{0, 1\}$ is $D(f^{-1}(1) \mid \{x_1, \dots, x_m\})$, so discrete complexity extends [circuit complexity](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md) to other generators. MDCP belongs to NP and includes [MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problems.md) as a special case (§1.1, p. 22:4).
 
 ## Depends on
 

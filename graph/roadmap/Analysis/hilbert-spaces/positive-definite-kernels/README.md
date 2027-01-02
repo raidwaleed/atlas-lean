@@ -2,6 +2,9 @@
 
 A real function $k$ on $X \times X$ is a positive-definite kernel when every kernel matrix $(k(x_i, x_j))_{i,j}$ is symmetric positive semidefinite. Aronszajn's theorem identifies these kernels with inner products of features, $k(x, x') = \langle \varphi(x), \varphi(x') \rangle$, the feature space being the reproducing kernel Hilbert space of $k$; this is the basis of kernel methods in machine learning.
 
+Mathematics Subject Classification (MSC2020): 46E22.
+
+- [Reproducing kernel Hilbert spaces: core results](reproducing-kernel-hilbert-spaces-core-results.md)
 - [Positive-definite kernel](is-pos-def-kernel.md)
 - [Aronszajn's theorem](is-pos-def-kernel-iff-exists-feature-map.md)
 - [The third compressed heat return and the least energy ceiling](third-compressed-heat-return-and-least-energy-ceiling.md)

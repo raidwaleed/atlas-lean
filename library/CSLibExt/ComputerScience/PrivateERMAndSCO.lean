@@ -17,7 +17,6 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Minimal
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.Probability.Kernel.MeasurableIntegral
-import Mathlib.Tactic.Module
 import Mathlib.Topology.Algebra.Monoid
 import Mathlib.Topology.Algebra.Monoid.Defs
 import Mathlib.Topology.ContinuousOn
@@ -167,25 +166,15 @@ public theorem private_erm_and_sco_setup {d n : ℕ} [NeZero n] {Z : Type*}
     Metric.isCompact_of_isClosed_isBounded hclosed
       (Metric.isBounded_iff.mpr ⟨(D : ℝ), fun x hx y hy => hdiam x hx y hy⟩)
   obtain ⟨w₀, hw₀mem, hw₀int⟩ := hfinite
-  have hLipNorm : ∀ w ∈ W, ∀ z, ‖loss w z - loss w₀ z‖ ≤ (L : ℝ) * D := by
-    intro w hw z
-    have h1 := (hlip z).dist_le_mul w hw w₀ hw₀mem
-    have h2 : dist w w₀ ≤ (D : ℝ) := hdiam w hw w₀ hw₀mem
-    rw [Real.norm_eq_abs, ← Real.dist_eq]
-    exact h1.trans (mul_le_mul_of_nonneg_left h2 (by positivity))
-  have hInt : ∀ w ∈ W, Integrable (loss w) ν := by
-    intro w hw
-    have hdiff_meas : Measurable (fun z => loss w z - loss w₀ z) :=
-      (hmeas w hw).sub (hmeas w₀ hw₀mem)
-    have hdiff_int : Integrable (fun z => loss w z - loss w₀ z) ν :=
-      Integrable.of_bound hdiff_meas.aestronglyMeasurable ((L : ℝ) * D)
-        (Filter.Eventually.of_forall (fun z => hLipNorm w hw z))
-    have hsum := hdiff_int.add hw₀int
-    have hfun : (fun z => loss w z - loss w₀ z) + loss w₀ = loss w := by
-      funext z
-      exact sub_add_cancel _ _
-    rw [hfun] at hsum
-    exact hsum
+  have bound (w) (hw : w ∈ W) (v) (hv : v ∈ W) (z : Z) :
+      ‖loss w z - loss v z‖ ≤ (L : ℝ) * dist w v := by
+    rw [← dist_eq_norm]
+    exact (hlip z).dist_le_mul w hw v hv
+  have hInt (w) (hw : w ∈ W) : Integrable (loss w) ν := by
+    have hd : Integrable (loss w - loss w₀) ν :=
+      Integrable.of_bound ((hmeas w hw).sub (hmeas w₀ hw₀mem)).aestronglyMeasurable _
+        (Filter.Eventually.of_forall (bound w hw w₀ hw₀mem))
+    simpa only [sub_add_cancel] using hd.add hw₀int
   have hContEmp : ∀ S : Fin n → Z, ContinuousOn (empiricalRisk loss S) W := by
     intro S
     unfold empiricalRisk
@@ -194,149 +183,50 @@ public theorem private_erm_and_sco_setup {d n : ℕ} [NeZero n] {Z : Type*}
   have hRiskLip : LipschitzOnWith L (risk loss ν) W := by
     rw [lipschitzOnWith_iff_dist_le_mul]
     intro w hw w' hw'
-    have hsub : Integrable (fun z => loss w z - loss w' z) ν :=
-      (hInt w hw).sub (hInt w' hw')
-    have hEq : risk loss ν w - risk loss ν w' = ∫ z, (loss w z - loss w' z) ∂ν := by
-      unfold risk
-      rw [← integral_sub (hInt w hw) (hInt w' hw')]
-    rw [Real.dist_eq, hEq]
-    calc |∫ z, (loss w z - loss w' z) ∂ν|
-        = ‖∫ z, (loss w z - loss w' z) ∂ν‖ := (Real.norm_eq_abs _).symm
-      _ ≤ ∫ z, ‖loss w z - loss w' z‖ ∂ν := norm_integral_le_integral_norm _
-      _ ≤ ∫ _ : Z, (L : ℝ) * dist w w' ∂ν := by
-          refine integral_mono hsub.norm (integrable_const _) ?_
-          intro z
-          change ‖loss w z - loss w' z‖ ≤ (L : ℝ) * dist w w'
-          rw [Real.norm_eq_abs, ← Real.dist_eq]
-          exact (hlip z).dist_le_mul w hw w' hw'
-      _ = (L : ℝ) * dist w w' := by rw [integral_const, probReal_univ, one_smul]
-  have hContRisk : ContinuousOn (risk loss ν) W := hRiskLip.continuousOn
-  obtain ⟨empMin, hempMin⟩ : ∃ empMin : (Fin n → Z) → W,
-      ∀ S, IsMinOn (empiricalRisk loss S) W (empMin S : EuclideanSpace ℝ (Fin d)) := by
-    have heach : ∀ S : Fin n → Z, ∃ p : W,
-        IsMinOn (empiricalRisk loss S) W (p : EuclideanSpace ℝ (Fin d)) := by
-      intro S
-      obtain ⟨x, hxmem, hxmin⟩ := hWc.exists_isMinOn hW (hContEmp S)
-      exact ⟨⟨x, hxmem⟩, hxmin⟩
-    choose empMin hempMin using heach
-    exact ⟨empMin, hempMin⟩
-  obtain ⟨popMin, hpopMin⟩ : ∃ popMin : W,
-      IsMinOn (risk loss ν) W (popMin : EuclideanSpace ℝ (Fin d)) := by
-    obtain ⟨x, hxmem, hxmin⟩ := hWc.exists_isMinOn hW hContRisk
-    exact ⟨⟨x, hxmem⟩, hxmin⟩
-  have hIntEmp : ∀ S, Integrable
-      (fun w : W ↦ empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d))) (A S) :=
-    fun S => integrable_subtype_of_continuousOn hWc (hContEmp S) (A S)
-  have hIntPop : ∀ S, Integrable
-      (fun w : W ↦ risk loss ν (w : EuclideanSpace ℝ (Fin d))) (A S) :=
-    fun S => integrable_subtype_of_continuousOn hWc hContRisk (A S)
-  have hIntPi : Integrable
-      (fun S ↦ ∫ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d)) ∂A S)
-      (Measure.pi (fun _ : Fin n ↦ ν)) := by
-    have hcomp := integrable_subtype_of_continuousOn hWc hContRisk
+    rw [dist_eq_norm, risk, risk, ← integral_sub (hInt w hw) (hInt w' hw')]
+    refine (norm_integral_le_integral_norm _).trans ?_
+    simpa only [integral_const, probReal_univ, one_smul, Pi.sub_apply] using!
+      integral_mono ((hInt w hw).sub (hInt w' hw')).norm (integrable_const _) (bound w hw w' hw')
+  have hContRisk := hRiskLip.continuousOn
+  have minimum {f : EuclideanSpace ℝ (Fin d) → ℝ} (hf : ContinuousOn f W) :
+      ∃ p : W, IsMinOn f W p := by
+    obtain ⟨x, hx, h⟩ := hWc.exists_isMinOn hW hf
+    exact ⟨⟨x, hx⟩, h⟩
+  choose empMin hempMin using fun S => minimum (hContEmp S)
+  obtain ⟨popMin, hpopMin⟩ := minimum hContRisk
+  refine ⟨hWc, hInt, hContEmp, hContRisk, ⟨empMin, popMin, hempMin, hpopMin,
+    fun S => integrable_subtype_of_continuousOn hWc (hContEmp S) (A S),
+    fun S => integrable_subtype_of_continuousOn hWc hContRisk (A S), ?_, ?_, ?_⟩, ?_, ?_⟩
+  · have hcomp := integrable_subtype_of_continuousOn hWc hContRisk
       (A ∘ₘ Measure.pi (fun _ : Fin n ↦ ν))
     rw [Measure.comp_eq_comp_const_apply] at hcomp
     simpa only [Kernel.const_apply] using hcomp.integral_comp
-  have hExcessEmp : ∀ S, excessEmpiricalRisk loss A S =
-      (∫ w : W, empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d)) ∂A S) -
-        empiricalRisk loss S (empMin S : EuclideanSpace ℝ (Fin d)) := by
-    intro S
-    have hmin : (⨅ w : W, empiricalRisk loss S (w : EuclideanSpace ℝ (Fin d))) =
-        empiricalRisk loss S (empMin S : EuclideanSpace ℝ (Fin d)) :=
-      (hempMin S).iInf_eq (empMin S).2
+  · intro S
     unfold excessEmpiricalRisk
-    rw [hmin]
-  have hExcessPop : excessPopulationRisk loss ν A =
-      (∫ S, (∫ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d)) ∂A S)
-        ∂Measure.pi (fun _ : Fin n ↦ ν)) -
-        risk loss ν (popMin : EuclideanSpace ℝ (Fin d)) := by
-    have hmin : (⨅ w : W, risk loss ν (w : EuclideanSpace ℝ (Fin d))) =
-        risk loss ν (popMin : EuclideanSpace ℝ (Fin d)) :=
-      hpopMin.iInf_eq popMin.2
-    unfold excessPopulationRisk
-    rw [hmin]
-  have hProj : ∀ u : EuclideanSpace ℝ (Fin d), ∃! p : W,
-      ∀ v : W, dist u (p : EuclideanSpace ℝ (Fin d)) ≤
-        dist u (v : EuclideanSpace ℝ (Fin d)) := by
-    intro u
-    have hcont : ContinuousOn (fun w => dist u w) W :=
+    rw [(hempMin S).iInf_eq (empMin S).2]
+  · unfold excessPopulationRisk
+    rw [hpopMin.iInf_eq popMin.2]
+  · intro u
+    obtain ⟨x, hx⟩ := minimum (f := fun w => dist u w)
       (continuous_const.dist continuous_id).continuousOn
-    obtain ⟨x, hxmem, hxmin⟩ := hWc.exists_isMinOn hW hcont
-    rw [isMinOn_iff] at hxmin
-    refine ⟨⟨x, hxmem⟩, fun v => hxmin _ v.2, ?_⟩
+    refine ⟨x, fun v => isMinOn_iff.mp hx _ v.2, ?_⟩
     intro p hp
-    have hEq_of_min : ∀ q : W, (∀ v : W, dist u (q : EuclideanSpace ℝ (Fin d)) ≤
-        dist u (v : EuclideanSpace ℝ (Fin d))) →
-        ‖u - (q : EuclideanSpace ℝ (Fin d))‖ =
-          ⨅ w : W, ‖u - (w : EuclideanSpace ℝ (Fin d))‖ := by
-      intro q hq
-      have hmin : IsMinOn (fun w => ‖u - w‖) W (q : EuclideanSpace ℝ (Fin d)) := by
-        rw [isMinOn_iff]
-        intro v hv
-        have hqv := hq ⟨v, hv⟩
-        rw [dist_eq_norm, dist_eq_norm] at hqv
-        exact hqv
-      exact (hmin.iInf_eq q.2).symm
-    have hEqp : ‖u - (p : EuclideanSpace ℝ (Fin d))‖ =
-        ⨅ w : W, ‖u - (w : EuclideanSpace ℝ (Fin d))‖ := hEq_of_min p hp
-    have hEqx : ‖u - x‖ = ⨅ w : W, ‖u - (w : EuclideanSpace ℝ (Fin d))‖ :=
-      hEq_of_min ⟨x, hxmem⟩ (fun v => hxmin _ v.2)
-    have hinep := (norm_eq_iInf_iff_real_inner_le_zero hconvex p.2).mp hEqp
-    have hinex := (norm_eq_iInf_iff_real_inner_le_zero hconvex hxmem).mp hEqx
-    have h1 : ⟪u - (p : EuclideanSpace ℝ (Fin d)), x - (p : EuclideanSpace ℝ (Fin d))⟫ ≤ 0 :=
-      hinep x hxmem
-    have h2 : ⟪u - x, (p : EuclideanSpace ℝ (Fin d)) - x⟫ ≤ 0 :=
-      hinex (p : EuclideanSpace ℝ (Fin d)) p.2
-    have hdecomp : ⟪u - x, (p : EuclideanSpace ℝ (Fin d)) - x⟫ =
-        ‖(p : EuclideanSpace ℝ (Fin d)) - x‖ ^ 2 -
-          ⟪u - (p : EuclideanSpace ℝ (Fin d)), x - (p : EuclideanSpace ℝ (Fin d))⟫ := by
-      have hsplit : u - x = (u - (p : EuclideanSpace ℝ (Fin d))) +
-          ((p : EuclideanSpace ℝ (Fin d)) - x) := by
-        module
-      have hneg : (p : EuclideanSpace ℝ (Fin d)) - x =
-          -(x - (p : EuclideanSpace ℝ (Fin d))) := (neg_sub _ _).symm
-      have e1 : ⟪u - (p : EuclideanSpace ℝ (Fin d)), (p : EuclideanSpace ℝ (Fin d)) - x⟫ =
-          -⟪u - (p : EuclideanSpace ℝ (Fin d)), x - (p : EuclideanSpace ℝ (Fin d))⟫ := by
-        rw [hneg, inner_neg_right]
-      rw [hsplit, inner_add_left, e1, real_inner_self_eq_norm_sq]
-      ring
-    have hsq_nonpos : ‖(p : EuclideanSpace ℝ (Fin d)) - x‖ ^ 2 ≤ 0 := by
-      have hsum := add_le_add h2 h1
-      rw [hdecomp] at hsum
-      linarith
-    have hnorm0 : ‖(p : EuclideanSpace ℝ (Fin d)) - x‖ = 0 := by
-      by_contra hne
-      have hpos : (0 : ℝ) < ‖(p : EuclideanSpace ℝ (Fin d)) - x‖ :=
-        lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
-      rw [pow_two] at hsq_nonpos
-      linarith [mul_pos hpos hpos]
-    have hval : (p : EuclideanSpace ℝ (Fin d)) = x :=
-      sub_eq_zero.mp (norm_eq_zero.mp hnorm0)
-    exact Subtype.ext hval
-  have hSens : ∀ g : EuclideanSpace ℝ (Fin d) → Z → EuclideanSpace ℝ (Fin d),
-      (∀ w ∈ W, ∀ z, ‖g w z‖ ≤ L) →
-      ((∀ w ∈ W, ∀ z, HasGradientAt (fun v ↦ loss v z) (g w z) w) ∨
-        (∀ w ∈ W, ∀ z, ∀ v ∈ W, loss w z + ⟪g w z, v - w⟫ ≤ loss v z)) →
-      ∀ w ∈ W, ∀ S S' : Fin n → Z, hammingAdj S S' →
-        ‖(∑ i, g w (S i)) - ∑ i, g w (S' i)‖ ≤ 2 * (L : ℝ) := by
-    intro g hg _ w hw S S' hadj
-    rcases hadj with rfl | ⟨i₀, hi₀⟩
-    · simp only [sub_self, norm_zero]
+    have normal (q : W) (hq : IsMinOn (fun w => dist u w) W q) := by
+      simp only [dist_eq_norm] at hq
+      exact (norm_eq_iInf_iff_real_inner_le_zero hconvex q.2).mp (hq.iInf_eq q.2).symm
+    have h₁ := normal p (isMinOn_iff.mpr fun v hv => hp ⟨v, hv⟩) x x.2
+    have h₂ := normal x hx p p.2
+    rw [← neg_sub (p : EuclideanSpace ℝ (Fin d)) x, inner_neg_right] at h₁
+    have hself : ⟪(p : EuclideanSpace ℝ (Fin d)) - x, p - x⟫ ≤ 0 := by
+      convert sub_nonpos.mpr (h₂.trans (neg_nonpos.mp h₁)) using 1
+      rw [← inner_sub_left, sub_sub_sub_cancel_left]
+    exact Subtype.ext (sub_eq_zero.mp (real_inner_self_nonpos.mp hself))
+  · intro g hg _ w hw S S' hadj
+    rcases hadj with rfl | ⟨i, hi⟩
+    · rw [sub_self, norm_zero]
       positivity
-    · have hterm : ∀ j, j ≠ i₀ → g w (S j) - g w (S' j) = 0 := by
-        intro j hj
-        rw [hi₀ j hj, sub_self]
-      have hsum : (∑ i, g w (S i)) - ∑ i, g w (S' i) =
-          g w (S i₀) - g w (S' i₀) := by
-        rw [← Finset.sum_sub_distrib]
-        exact Finset.sum_eq_single_of_mem i₀ (Finset.mem_univ i₀)
-          (fun j _ hj => hterm j hj)
-      rw [hsum]
-      calc ‖g w (S i₀) - g w (S' i₀)‖ ≤ ‖g w (S i₀)‖ + ‖g w (S' i₀)‖ :=
-            norm_sub_le _ _
-        _ ≤ (L : ℝ) + L := add_le_add (hg w hw (S i₀)) (hg w hw (S' i₀))
-        _ = 2 * (L : ℝ) := by ring
-  refine ⟨hWc, hInt, hContEmp, hContRisk, ⟨empMin, popMin, ⟨hempMin, hpopMin, hIntEmp,
-    hIntPop, hIntPi, hExcessEmp, hExcessPop⟩⟩, hProj, hSens⟩
+    · rw [← Finset.sum_sub_distrib, Finset.sum_eq_single_of_mem i (Finset.mem_univ i)
+        (fun j _ hj => by rw [hi j hj, sub_self]), two_mul]
+      exact (norm_sub_le _ _).trans (add_le_add (hg w hw _) (hg w hw _))
 
 end CSLibExt.MachineLearning.PrivateConvexOptimization

@@ -12,4 +12,4 @@ The first coordinate contributes the difference between the vertical sides; the 
 
 ## In Mathlib
 
-- [The box-integral divergence theorem in arbitrary finite dimension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/DivergenceTheorem.lean#L262 "BoxIntegral.hasIntegral_GP_divergence_of_forall_hasDerivWithinAt") (`Analysis/BoxIntegral/DivergenceTheorem`)
+- [The box-integral divergence theorem in arbitrary finite dimension](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/DivergenceTheorem.lean#L269 "BoxIntegral.hasIntegral_GP_divergence_of_forall_hasDerivWithinAt") (`Analysis/BoxIntegral/DivergenceTheorem`)

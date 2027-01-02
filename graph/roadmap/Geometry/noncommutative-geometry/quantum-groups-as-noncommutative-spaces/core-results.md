@@ -17,16 +17,17 @@ None.
 A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
 
 1. Quantum group $SU_q(2)$ and its irreducible corepresentations
-2. Drinfeld–Jimbo quantised enveloping algebras and their duality with quantum function algebras
+2. Duality between quantised enveloping algebras and quantum function algebras
 3. Podleś quantum spheres
 4. Bicovariant differential calculi on Hopf algebras
 5. Dąbrowski–Sitarz equivariant Dirac operator on the standard quantum sphere
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Woronowicz's compact quantum groups and the existence of the Haar state (46L67)
 - Woronowicz's Tannaka–Krein duality (46L67)
 - Peter–Weyl theory and orthogonality relations for compact quantum groups (46L67)
+- Drinfeld–Jimbo quantised enveloping algebra and its Hopf structure (20G42)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

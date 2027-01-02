@@ -14,7 +14,7 @@ head moves turning $N$ into $N'$. Hence the head-move diameter $\Delta_k^{\mathr
 
 Tier-$0$ (trees) admits no head moves at all, which is why $k>0$ is required.
 
-## Expansion
+## Proof sketch
 
 The connectivity proof first uses head moves to push all $k$ reticulations to the top of the network, just below the root, arranged as a ladder of $k$ edges $(a_i,b_i)$; at most $k$ further moves redirect them "neatly" in one direction. Below the top the network is a tree, and a reticulation at the bottom of a triangle can be slid along that tree; moving the base triangle simulates rSPR moves of the embedded tree, so any two neatly-topped networks are connected. For the diameter bound, both networks are first brought to a common unlabelled shape using at most $4n+6k-4$ moves in total, and two unlabelled-isomorphic tier-$k$ networks differ by at most $2n$ head moves (a relabelling cost). The distance-2 refinement replaces every step of this argument by local moves, which keeps neighbourhoods small for local-search heuristics.
 

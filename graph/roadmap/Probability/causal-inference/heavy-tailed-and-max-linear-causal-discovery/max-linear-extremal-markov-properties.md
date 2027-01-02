@@ -20,6 +20,10 @@ The conclusion means that the conditional joint law of $(X_I,X_J)$ given $X_K$ f
 
 - [Source separation and max-linear conditional independence at a fixed context](max-linear-context-specific-independence.md): the context-specific soundness result used in Theorem 5.14.
 
+## Remarks
+
+Critical separation can hold where $d$-separation fails. For example, on the four-node diamond $1 \to 2 \to 4$, $1 \to 3 \to 4$ with $K = \{2\}$ and critical path $1 \to 2 \to 4$ ($c_{42} c_{21} \ge c_{43} c_{31}$, ties included), the edge $1 \to 4$ is absent from $\mathcal{D}_{\{2\}}^*(C)$, so $1 \perp_{C^*} 4 \mid 2$ yields $X_1 \perp X_4 \mid X_2$ even though $1 \to 3 \to 4$ is $d$-connecting (Example 5.10). That path avoids node $2$, so the conditional reachability DAG has the edge $1 \to 4$, and reachability separation fails as well.
+
 ## Sources
 
 - C. Améndola, C. Klüppelberg, S. L. Lauritzen, and N. M. Tran, *Conditional independence in max-linear Bayesian networks*, Annals of Applied Probability 32 (2022), 1–45, [DOI:10.1214/21-AAP1670](https://doi.org/10.1214/21-AAP1670), Theorem 5.14 and Example 6.3.

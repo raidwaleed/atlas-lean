@@ -2,14 +2,18 @@
 
 For a basic game $G$ and an information structure $S$, let $\mathrm{BCE}(G, S)$ be the set of Bayes correlated equilibrium outcomes $\nu : \Theta \to \Delta(A)$ of $(G, S)$ ([Bayes correlated equilibrium](bayes-correlated-equilibrium.md)). Call $S$ *more incentive constrained* than $S'$ if $\mathrm{BCE}(G, S) \subseteq \mathrm{BCE}(G, S')$ for every basic game $G$ with the given players and states.
 
-**Theorem.** Let $S$ and $S'$ be information structures over the same finite set of players and the same finite set of states. Then $S$ is [individually sufficient](individual-sufficiency.md) for $S'$ if and only if $S$ is more incentive constrained than $S'$.
+**Theorem.** Let $S$ and $S'$ be information structures over the same finite set of players and the same finite set of states. Then $S$ is [individually sufficient](../../../../GameTheory/not-yet-classified/part-02/individual-sufficiency/is-individually-sufficient.md) for $S'$ if and only if $S$ is more incentive constrained than $S'$.
 
 The direction from sufficiency to inclusion composes a BCE of $(G, S)$ with the combined structure that witnesses sufficiency: each obedience constraint under $S'$ is an average of obedience constraints under $S$. For the converse the source builds, for each $S$, a basic game and a BCE outcome that only structures for which $S$ is individually sufficient can reproduce. In contrast with Blackwell's feasibility ordering, more information here means more incentive constraints and so fewer equilibrium outcomes.
+
+## Remarks
+
+The source's claim beyond the statement above: footnote 6 of Bergemann and Morris points to an earlier paper of theirs for an equivalent form of individual sufficiency in terms of Markov kernels (discussion after Definition 6, p. 497).
 
 ## Depends on
 
 - [Bayes correlated equilibrium](bayes-correlated-equilibrium.md)
-- [Individual sufficiency of information structures](individual-sufficiency.md)
+- [Individual sufficiency of information structures](../../../../GameTheory/not-yet-classified/part-02/individual-sufficiency/is-individually-sufficient.md)
 
 ## Proof depends on
 

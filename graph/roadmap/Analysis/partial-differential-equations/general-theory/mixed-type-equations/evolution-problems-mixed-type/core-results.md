@@ -28,7 +28,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 ## Related topics
 
 - [Weak solutions of parabolic equations](../../../parabolic-equations/weak-solutions-of-parabolic-equations/README.md)
-- [Flow in porous media](../../../../../Physics/fluid-mechanics/flow-in-porous-media/README.md)
+- [Flow in porous media](../../../../../Physics/fluid-mechanics/porous-media/flow-in-porous-media/README.md)
 
 ## Sources
 

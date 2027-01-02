@@ -28,6 +28,7 @@ public import Mathlib.Data.Set.Card
 public import MathlibExt.NumberTheory.AACarmichaelAuxiliaryPrimes
 public import MathlibExt.NumberTheory.AACarmichaelAuxiliaryProduct
 public import MathlibExt.NumberTheory.AACarmichaelGcd
+import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 
 /-!
 # Counting generalized Carmichael numbers with prescribed shifted gcd

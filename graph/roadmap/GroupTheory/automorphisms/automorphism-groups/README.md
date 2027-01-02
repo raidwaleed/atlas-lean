@@ -2,6 +2,9 @@
 
 The automorphism group as an object: orders of automorphism groups, realizing groups as (outer) automorphism groups, class-preserving and inner automorphisms, automorphism orbits, endomorphism counts.
 
+Mathematics Subject Classification (MSC2020): 20F28.
+
+- [Inner and outer automorphisms, and towers of automorphism groups: core results](inner-and-outer-automorphisms-core-results.md)
 - [Elementary examples and holomorphs](elementary-examples-and-holomorphs/README.md)
 - [Algebraic automorphisms of groups](algebraic-automorphisms-of-groups/README.md)
 - [Automorphism groups of 2-groups transitive on involutions](automorphism-groups-of-2-groups-transitive-on-in/README.md)

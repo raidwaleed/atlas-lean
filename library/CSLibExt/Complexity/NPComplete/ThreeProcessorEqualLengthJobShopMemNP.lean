@@ -10,12 +10,14 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShopDefs
 public import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
-import CSLibExt.Complexity.NPComplete.ResourceConstrainedSchedulingMemNP
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.PolyTime.Arithmetic
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Data.List.Chain
 import Mathlib.Data.List.OfFn
 
@@ -27,19 +29,18 @@ It also supplies a list of indices. Checking that this list is closed under pred
 contains every row length and the number of jobs lets us loop over all positions, even when
 several tasks have identical data. We never loop up to the deadline.
 
-The table need not be validated as a separate encoding: the two total frame lookups at each
-position always give numbers. We check their sum relation, the deadline and the constraints
-on all ordered pairs of positions, including injectivity even for zero-duration tasks.
+The shared verifier decodes the instance, index list and table. A missing table entry gives
+start and finish times of zero. For every ordered pair of task positions we check the timing,
+processor and precedence constraints, including distinct start times for distinct tasks on
+one processor even when their duration is zero.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ThreeProcessorEqualLengthJobShop
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open MetaMathlibExt.Complexity.NPComplete.JobShopScheduling
-open MetaMathlibExt.Complexity.NPComplete.ResourceConstrainedScheduling
-  (polyAddEq decodeNat_eq_of_decode size_decodeNat_le)
-open MetaMathlibExt.Complexity.NPComplete.MinimumEquivalentDigraph (length_encode_list_le)
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits polyConst polyFromRaw)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (Bits)
+open MetaMathlibExt.ComplexityTheory.PolyTime (decodeNat_of_decode)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 
@@ -68,7 +69,7 @@ private theorem count_mem {α : Type} [BitstringEncoding α] {r xs : Bits} {ns :
     {l : List α} (hr : bitDecode r = some ns) (hl : bitDecode xs = some l) :
     anyF (fun ys n => frameCountEq n ys) xs r = decide (l.length ∈ ns) := by
   rw [anyF_decode (Q := fun n => decide (l.length = n)) hr (fun b n hb => by
-    rw [frameCountEq_decode hl, decodeNat_eq_of_decode hb])]
+    rw [frameCountEq_decode hl, decodeNat_of_decode hb])]
   rw [Bool.eq_iff_iff]
   simp
 
@@ -79,7 +80,7 @@ public theorem covers_iff {r jobs : Bits} {ns : List ℕ} {i : JobShopScheduling
   rw [allF_decode (Q := fun n => decide (n = 0) || ns.any fun k => decide (k + 1 = n)) hr
     (fun b n hb => by
       rw [anyF_decode (Q := fun k => decide (k + 1 = n)) hr (fun v k hv => by
-        rw [decodeNat_eq_of_decode hv, decodeNat_eq_of_decode hb]), decodeNat_eq_of_decode hb]),
+        rw [decodeNat_of_decode hv, decodeNat_of_decode hb]), decodeNat_of_decode hb]),
     count_mem hr hj, allF_decode (Q := fun row => decide (0 < row.length) &&
       decide (row.length ∈ ns)) hj (fun b row hb => by
         rw [frameLt_decode hb, count_mem hr hb]; rfl)]
@@ -115,7 +116,7 @@ public theorem allIx_iff {α : Type} [BitstringEncoding α] {r xs : Bits} {ns : 
   unfold allIx
   rw [allF_decode (Q := fun j => !decide (j < l.length) || P c (encodeNat j)) hr
     (fun b j hb => by
-      rw [firstFrame_delimit, afterFrame_delimit, frameLt_decode hl, decodeNat_eq_of_decode hb])]
+      rw [firstFrame_delimit, afterFrame_delimit, frameLt_decode hl, decodeNat_of_decode hb])]
   simp only [List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
     ← imp_iff_not_or]
   exact ⟨fun h j => h j (hm j) j.isLt, fun h j _ hj => h ⟨j, hj⟩⟩
@@ -184,37 +185,36 @@ public theorem polyCovers {r jobs : Bits → Bits} (hr : IsPolyTime r) (hj : IsP
   have hcnt : IsPolyTime fun s => frameCountEq (afterFrame s) (firstFrame s) :=
     polyFrameCountEq hA hF
   have hpred : IsPolyTime fun s => decide (decodeNat (afterFrame s) + 1 =
-      decodeNat (firstFrame s)) := polyAddEq hA (polyConst (encodeNat 1)) hF
+      decodeNat (firstFrame s)) := by
+    have hn := hA.comp Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
+    simpa only [Function.comp_apply, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+      succBits_encodeNat, decode_encodeNat] using polyNatEq (hn.comp polySuccBits) hF
   unfold covers
   refine combine Bool.and (combine Bool.and (polyAllF ?_ hr hr) (polyAnyF hcnt hj hr))
     (polyAllF ?_ hr hj)
-  · exact combine Bool.or (polyNatEq hA (polyConst [])) (polyAnyF hpred hA hF)
-  · exact combine Bool.and (polyFrameLt (polyConst []) hA) (polyAnyF hcnt hA hF)
+  · exact combine Bool.or (polyNatEq hA PolyRaw.nil.isPolyTime) (polyAnyF hpred hA hF)
+  · exact combine Bool.and (polyFrameLt PolyRaw.nil.isPolyTime hA) (polyAnyF hcnt hA hF)
 
-/-! ### The local constraints and the raw verifier -/
+/-! ### The local constraints on decoded tables -/
 
-private def cell (xs p : Bits) : Bits :=
-  frameAt (afterFrame p) (frameAt (firstFrame p) xs)
+private abbrev Table := List (List (ℕ × ℕ))
 
-private def values (xs p : Bits) : ℕ × ℕ :=
-  (decodeNat (firstFrame (cell xs p)), decodeNat (afterFrame (cell xs p)))
+private def values (rows : Table) (j k : ℕ) : ℕ × ℕ :=
+  (rows.getD j []).getD k (0, 0)
 
-private def times (i : JobShopSchedulingInstance) (w : Bits) (t : Task i) : ℕ × ℕ :=
-  values w (key (i := i) t)
+private def times (i : JobShopSchedulingInstance) (w : Table) (t : Task i) : ℕ × ℕ :=
+  values w t.1 t.2
 
-private def pairCheck (jobs d w p q : Bits) : Bool :=
-  let a := values jobs p
-  let b := values jobs q
-  let s := values w p
-  let t := values w q
+private def pairCheck (i : JobShopSchedulingInstance) (w : Table) (j k j' k' : ℕ) : Bool :=
+  let a := values i.2.1 j k
+  let b := values i.2.1 j' k'
+  let s := values w j k
+  let t := values w j' k'
   decide (0 < a.2) && !decide (3 < a.2) && decide (a.1 = b.1) &&
-    decide (s.1 + a.1 = s.2) && !decide (decodeNat d < s.2) &&
-    (!decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ||
-      !decide (decodeNat (afterFrame p) + 1 = decodeNat (afterFrame q)) ||
-      (!decide (a.2 = b.2) && !decide (t.1 < s.2))) &&
+    decide (s.1 + a.1 = s.2) && !decide (i.2.2 < s.2) &&
+    (!decide (j = j') || !decide (k + 1 = k') || (!decide (a.2 = b.2) && !decide (t.1 < s.2))) &&
     (!decide (a.2 = b.2) ||
-      ((!decide (s.1 = t.1) || (decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) &&
-        decide (decodeNat (afterFrame p) = decodeNat (afterFrame q)))) &&
+      ((!decide (s.1 = t.1) || (decide (j = j') && decide (k = k'))) &&
         (!decide (s.1 < t.1) || !decide (t.1 < s.2))))
 
 private def PairOK (i : JobShopSchedulingInstance) (v : Task i → ℕ × ℕ) (t u : Task i) : Prop :=
@@ -224,13 +224,6 @@ private def PairOK (i : JobShopSchedulingInstance) (v : Task i → ℕ × ℕ) (
       taskProcessor i t ≠ taskProcessor i u ∧ (v t).2 ≤ (v u).1) ∧
     (taskProcessor i t = taskProcessor i u →
       ((v t).1 = (v u).1 → t = u) ∧ ((v t).1 < (v u).1 → (v t).2 ≤ (v u).1))
-
-private theorem values_eq {xs : Bits} {rows : List (List (ℕ × ℕ))}
-    (h : bitDecode xs = some rows) (j : Fin rows.length) (k : Fin (rows.get j).length) :
-    values xs (delimit (encodeNat j) ++ encodeNat k) = (rows.get j).get k := by
-  obtain ⟨ha, hb⟩ := decode_pair_fields (readAt (readAt h j) k)
-  simp only [values, cell, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode ha,
-    decodeNat_eq_of_decode hb]
 
 private theorem same_task {i : JobShopSchedulingInstance} (t u : Task i) :
     t.1.val = u.1.val ∧ t.2.val = u.2.val ↔ t = u := by
@@ -244,109 +237,55 @@ private theorem same_task {i : JobShopSchedulingInstance} (t u : Task i) :
   · rintro rfl
     exact ⟨rfl, rfl⟩
 
-private theorem pairCheck_iff {jobs d : Bits} {i : JobShopSchedulingInstance}
-    (hj : bitDecode jobs = some i.2.1) (hd : bitDecode d = some i.2.2) (w : Bits) (t u : Task i) :
-    pairCheck jobs d w (key (i := i) t) (key (i := i) u) = true ↔ PairOK i (times i w) t u := by
+private theorem pairCheck_iff (i : JobShopSchedulingInstance) (w : Table) (t u : Task i) :
+    pairCheck i w t.1 t.2 u.1 u.2 = true ↔ PairOK i (times i w) t u := by
   simp only [pairCheck, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not, decide_eq_true_eq, or_assoc]
   simp only [← imp_iff_not_or]
-  simp only [PairOK, times, key, values_eq hj, decodeNat_eq_of_decode hd, firstFrame_delimit,
-    afterFrame_delimit, decode_encodeNat, not_lt, ne_eq, and_assoc, taskProcessor, taskLength,
-    same_task (i := i) t u]
+  simp only [PairOK, times, values, List.getD_eq_get, not_lt, ne_eq, and_assoc, taskProcessor,
+    taskLength, same_task (i := i) t u]
 
--- Context for the outer loop: indices, jobs, deadline, table. The inner one adds the first key.
-private def compareTask (z q : Bits) : Bool :=
-  let c := afterFrame (afterFrame z)
-  pairCheck (firstFrame c) (firstFrame (afterFrame c)) (afterFrame (afterFrame c)) (firstFrame z) q
+private def eachTask (i : JobShopSchedulingInstance) (ns : List ℕ) (P : ℕ → ℕ → Bool) : Bool :=
+  ns.all fun j => !decide (j < i.2.1.length) ||
+    ns.all fun k => !decide (k < (i.2.1.getD j []).length) || P j k
 
-private def checkTask (z p : Bits) : Bool :=
-  allTasks compareTask (delimit p ++ z) (firstFrame z) (firstFrame (afterFrame z))
+private theorem eachTask_iff {i : JobShopSchedulingInstance} {ns : List ℕ} (hc : Covers ns i)
+    (P : ℕ → ℕ → Bool) : eachTask i ns P = true ↔ ∀ t : Task i, P t.1 t.2 = true := by
+  simp only [eachTask, List.all_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+    decide_eq_false_iff_not, ← imp_iff_not_or, Sigma.forall]
+  constructor
+  · intro h j k
+    have hj := h j (mem_below hc hc.2.1 j) j.isLt
+    rw [List.getD_eq_get] at hj
+    exact hj k (mem_below hc (hc.2.2 _ (List.get_mem _ j)).2 k) k.isLt
+  · intro h j _ hj k _ hk
+    rw [List.getD_eq_getElem _ _ hj] at hk
+    exact h ⟨j, hj⟩ ⟨k, hk⟩
 
-private def check (x r w : Bits) : Bool :=
-  let jobs := firstFrame (afterFrame x)
-  let d := afterFrame (afterFrame x)
-  decide (decodeNat (firstFrame x) = 3) && decide (0 < decodeNat d) && covers r jobs &&
-    allTasks checkTask (delimit r ++ (delimit jobs ++ (delimit d ++ w))) r jobs
+private def verify (z : JobShopSchedulingInstance × List ℕ × Table) : Bool :=
+  let i := z.1
+  let ns := z.2.1
+  decide (i.1 = 3) && decide (0 < i.2.2) && covers (bitEncode ns) (bitEncode i.2.1) &&
+    eachTask i ns fun j k => eachTask i ns (pairCheck i z.2.2 j k)
 
-private def verify (z : Bits × Bits) : Bool :=
-  (bitDecode (α := JobShopSchedulingInstance) z.1).isSome &&
-    (bitDecode (α := List ℕ) (firstFrame z.2)).isSome && check z.1 (firstFrame z.2) (afterFrame z.2)
-
-private theorem check_iff {x r : Bits} {i : JobShopSchedulingInstance} {ns : List ℕ}
-    (hx : bitDecode x = some i) (hr : bitDecode r = some ns) (w : Bits) :
-    check x r w = true ↔ i.1 = 3 ∧ 0 < i.2.2 ∧ Covers ns i ∧ ∀ t u, PairOK i (times i w) t u := by
-  obtain ⟨hm, hy⟩ := decode_pair_fields hx
-  obtain ⟨hj, hd⟩ := decode_pair_fields hy
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, decodeNat_eq_of_decode hm,
-    decodeNat_eq_of_decode hd, covers_iff (i := i) hr hj, and_assoc]
+private theorem verify_iff (i : JobShopSchedulingInstance) (ns : List ℕ) (w : Table) :
+    verify (i, ns, w) = true ↔
+      i.1 = 3 ∧ 0 < i.2.2 ∧ Covers ns i ∧ ∀ t u, PairOK i (times i w) t u := by
+  simp only [verify, Bool.and_eq_true, decide_eq_true_eq, and_assoc,
+    covers_iff (i := i) (bitDecode_bitEncode ns) (bitDecode_bitEncode i.2.1)]
   refine and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun hc => ?_
-  rw [allTasks_iff hr hj hc]
-  refine forall_congr' fun t => ?_
-  simp only [checkTask, firstFrame_delimit, afterFrame_delimit]
-  rw [allTasks_iff hr hj hc]
-  refine forall_congr' fun u => ?_
-  simp only [compareTask, firstFrame_delimit, afterFrame_delimit]
-  exact pairCheck_iff hj hd w t u
+  simp only [eachTask_iff hc, pairCheck_iff]
 
-/-! ### Polynomial time -/
-
-private theorem polyPairCheck {jobs d w p q : Bits → Bits} (hj : IsPolyTime jobs)
-    (hd : IsPolyTime d) (hw : IsPolyTime w) (hp : IsPolyTime p) (hq : IsPolyTime q) :
-    IsPolyTime fun s => pairCheck (jobs s) (d s) (w s) (p s) (q s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have ha := polyFrameAt (hp.comp hA) (polyFrameAt (hp.comp hF) hj)
-  have hb := polyFrameAt (hq.comp hA) (polyFrameAt (hq.comp hF) hj)
-  have hs := polyFrameAt (hp.comp hA) (polyFrameAt (hp.comp hF) hw)
-  have ht := polyFrameAt (hq.comp hA) (polyFrameAt (hq.comp hF) hw)
-  have hjEq := polyNatEq (hp.comp hF) (hq.comp hF)
-  have hkEq := polyNatEq (hp.comp hA) (hq.comp hA)
-  have hnext := polyAddEq (hp.comp hA) (polyConst (encodeNat 1)) (hq.comp hA)
-  have hmach := polyNatEq (ha.comp hA) (hb.comp hA)
-  have hbefore := polyNotB (polyNatLt (ht.comp hF) (hs.comp hA))
-  have hseq := combine Bool.or (combine Bool.or (polyNotB hjEq) (polyNotB hnext))
-    (combine Bool.and (polyNotB hmach) hbefore)
-  have hslot := combine Bool.or (polyNotB hmach) (combine Bool.and
-    (combine Bool.or (polyNotB (polyNatEq (hs.comp hF) (ht.comp hF))) (combine Bool.and hjEq hkEq))
-    (combine Bool.or (polyNotB (polyNatLt (hs.comp hF) (ht.comp hF))) hbefore))
-  have hproc := combine Bool.and (polyNatLt (polyConst []) (ha.comp hA))
-    (polyNotB (polyNatLt (polyConst (encodeNat 3)) (ha.comp hA)))
-  have htask := combine Bool.and (combine Bool.and (combine Bool.and hproc
-    (polyNatEq (ha.comp hF) (hb.comp hF))) (polyAddEq (hs.comp hF) (ha.comp hF) (hs.comp hA)))
-    (polyNotB (polyNatLt hd (hs.comp hA)))
-  exact combine Bool.and (combine Bool.and htask hseq) hslot
-
-private theorem polyCheck {x r w : Bits → Bits} (hx : IsPolyTime x) (hr : IsPolyTime r)
-    (hw : IsPolyTime w) : IsPolyTime fun s => check (x s) (r s) (w s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
-  have hj := (hx.comp hA).comp hF
-  have hd := (hx.comp hA).comp hA
-  have hhead := combine Bool.and (polyNatEq (hx.comp hF) (polyConst (encodeNat 3)))
-    (polyNatLt (polyConst []) hd)
-  refine combine Bool.and (combine Bool.and hhead (polyCovers hr hj))
-    (polyAllTasks (P := checkTask) ?_ (polyPack hr (polyPack hj (polyPack hd hw))) hr hj)
-  intro z p hz hp
-  refine polyAllTasks (P := compareTask) ?_ (polyPack hp hz) (hz.comp hF) ((hz.comp hA).comp hF)
-  intro y q hy hq
-  have hc := (hy.comp hA).comp hA
-  exact polyPairCheck (hc.comp hF) ((hc.comp hA).comp hF) ((hc.comp hA).comp hA) (hy.comp hF) hq
-
-private theorem polyVerify : IsPolyTime verify := by
-  have hu : IsPolyTime StreamScan.unframeBits := StreamScan.polyBlocks _ _ _
-  have hx := polyFirstFrame.comp hu
-  have hw := polyAfterFrame.comp hu
-  have hr := hw.comp polyFirstFrame
-  have hnat := polyDecodable_nat
-  have hjobs := polyDecodable_list (polyDecodable_list (polyDecodable_prod hnat hnat))
-  have hi : PolyDecodable JobShopSchedulingInstance :=
-    polyDecodable_prod hnat (polyDecodable_prod hjobs hnat)
-  have hv := combine Bool.and (combine Bool.and (hi _ hx) (polyDecodable_list hnat _ hr))
-    (polyCheck hx hr (hw.comp polyAfterFrame))
-  refine polyFromRaw hv fun ⟨x, w⟩ => ?_
-  rw [show bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w from rfl]
-  simp only [verify, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    StreamScan.unframeBits_encode]
+private theorem polyVerify : PolyRaw verify := by
+  have hc : PolyRaw (fun p : List ℕ × Table => covers (bitEncode p.1) (bitEncode p.2)) := by
+    refine ⟨_, polyBit (polyCovers polyFirstFrame polyAfterFrame), fun p => ?_⟩
+    simp only [PolyRaw.encode_prod, firstFrame_delimit, afterFrame_delimit, PolyRaw.encode_bool]
+  unfold verify
+  refine PolyRaw.and_comp (PolyRaw.and_comp (by fun_prop)
+    (PolyRaw.comp (f := fun z : JobShopSchedulingInstance × List ℕ × Table =>
+      (z.2.1, z.1.2.1)) (by fun_prop) hc)) ?_
+  simp only [eachTask, pairCheck, values]
+  fun_prop
 
 /-! ### Relating local checks to schedules -/
 
@@ -418,49 +357,33 @@ private theorem complete {i : JobShopSchedulingInstance} (hw : RestrictedWellFor
 
 /-! ### A short witness -/
 
-private def table (i : JobShopSchedulingInstance) (v : Task i → ℕ × ℕ) : List (List (ℕ × ℕ)) :=
+private def table (i : JobShopSchedulingInstance) (v : Task i → ℕ × ℕ) : Table :=
   List.ofFn fun j => List.ofFn fun k => v ⟨j, k⟩
 
 private theorem times_table (i : JobShopSchedulingInstance) (v : Task i → ℕ × ℕ) :
-    times i (bitEncode (table i v)) = v := by
-  funext t
-  obtain ⟨j, k⟩ := t
-  let a : Fin (table i v).length := ⟨j.val, by simp [table]⟩
-  let b : Fin ((table i v).get a).length := ⟨k.val, by simp [a, table]⟩
-  exact (values_eq (bitDecode_bitEncode (table i v)) a b).trans (by simp [table, a, b])
+    times i (table i v) = v := by
+  funext ⟨j, k⟩
+  simp [times, values, table, List.getD_eq_getElem?_getD]
 
-private theorem input_bounds {x : Bits} {i : JobShopSchedulingInstance}
-    (hx : bitDecode x = some i) :
-    i.2.1.length ≤ x.length ∧ (∀ row ∈ i.2.1, row.length ≤ x.length) ∧
-      i.2.2.size ≤ x.length + 1 := by
-  obtain ⟨m, rows, d⟩ := i
-  obtain ⟨mw, y, rfl, -, hy⟩ := decoded_pair_parts hx
-  obtain ⟨jobs, dw, rfl, hj, hd⟩ := decoded_pair_parts hy
-  have hlen := decoded_list_length_le hj
-  have hsum := sum_le_of_decode List.length (fun _ _ h => decoded_list_length_le h) hj
-  have hs := size_decodeNat_le dw
-  rw [decodeNat_eq_of_decode hd] at hs
-  simp only [List.length_append, length_delimit]
-  refine ⟨by omega, fun row h => ?_, by omega⟩
-  have := List.le_sum_of_mem (List.mem_map_of_mem (f := List.length) h)
-  omega
-
-private theorem range_covers {x : Bits} {i : JobShopSchedulingInstance}
-    (hx : bitDecode x = some i) (hw : WellFormed i) : Covers (List.range (x.length + 1)) i := by
-  obtain ⟨hj, hrow, -⟩ := input_bounds hx
-  simp only [Covers, List.mem_range]
-  refine ⟨?_, by omega, fun row h => ⟨List.length_pos_iff_ne_nil.mpr (hw.2.1 _ h),
-    Nat.lt_succ_of_le (hrow row h)⟩⟩
-  rintro (_ | k) hk
-  · exact Or.inl rfl
-  · exact Or.inr ⟨k, by omega, rfl⟩
-
-private theorem witness_length {x : Bits} {i : JobShopSchedulingInstance}
-    (hx : bitDecode x = some i) {v : Task i → ℕ × ℕ} (hv : ∀ t u, PairOK i v t u) :
-    (delimit (bitEncode (List.range (x.length + 1))) ++ bitEncode (table i v)).length ≤
-      26 * (x.length + 1) ^ 3 := by
-  obtain ⟨hj, hrows, hd⟩ := input_bounds hx
-  let n := x.length + 1
+private theorem shortWitness {i : JobShopSchedulingInstance} (hw : WellFormed i)
+    {v : Task i → ℕ × ℕ} (hv : ∀ t u, PairOK i v t u) :
+    ∃ ns, Covers ns i ∧
+      (bitEncode (ns, table i v)).length ≤ 26 * ((bitEncode i).length + 1) ^ 3 := by
+  let n := (bitEncode i).length + 1
+  have htail := PolyRaw.length_encode_snd_le i
+  have hjobs := (PolyRaw.length_encode_fst_le i.2).trans htail
+  have hj := (PolyRaw.length_le_encode_list _).trans hjobs
+  have hrows (row) (h : row ∈ i.2.1) :=
+    (PolyRaw.length_le_encode_list row).trans ((PolyRaw.length_encode_mem_le h).trans hjobs)
+  refine ⟨List.range n, ?_, ?_⟩
+  · simp only [Covers, List.mem_range]
+    refine ⟨?_, Nat.lt_succ_of_le hj, fun row h => ⟨List.length_pos_iff_ne_nil.mpr (hw.2.1 _ h),
+      Nat.lt_succ_of_le (hrows row h)⟩⟩
+    rintro (_ | k) hk
+    · exact Or.inl rfl
+    · exact Or.inr ⟨k, by omega, rfl⟩
+  have hd := (PolyRaw.length_encode_snd_le i.2).trans htail
+  rw [BinaryNatEncoding.length_bitEncode] at hd
   have hbits (t : Task i) : (bitEncode (v t)).length ≤ 3 * n + 1 := by
     obtain ⟨-, -, -, he, hle, -⟩ := hv t t
     have hs := (Nat.size_le_size (show (v t).1 ≤ i.2.2 by omega)).trans hd
@@ -468,18 +391,18 @@ private theorem witness_length {x : Bits} {i : JobShopSchedulingInstance}
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
   have ht : (bitEncode (table i v)).length ≤ n * (2 * (n * (2 * (3 * n + 1) + 1)) + 1) := by
-    refine (length_encode_list_le _ (n * (2 * (3 * n + 1) + 1)) ?_).trans
+    refine (PolyRaw.length_encode_list_le _ (n * (2 * (3 * n + 1) + 1)) ?_).trans
       (Nat.mul_le_mul_right _ (by simp only [table, List.length_ofFn]; omega))
     rw [table, List.forall_mem_ofFn_iff]
     intro j
     have h := hrows _ (List.get_mem i.2.1 j)
-    refine (length_encode_list_le _ (3 * n + 1) ?_).trans
+    refine (PolyRaw.length_encode_list_le _ (3 * n + 1) ?_).trans
       (Nat.mul_le_mul_right _ (by rw [List.length_ofFn]; omega))
     rw [List.forall_mem_ofFn_iff]
     exact fun k => hbits ⟨j, k⟩
   have hr := bounded_nat_list_encode_length_le (List.range n) n (by simp)
     (fun _ h => List.mem_range.mp h)
-  rw [List.length_append, length_delimit]
+  rw [PolyRaw.length_encode_prod]
   have hn : 1 ≤ n := Nat.succ_pos _
   have hn₂ := Nat.le_mul_of_pos_right n hn
   have hn₃ := Nat.le_mul_of_pos_right (n * n) hn
@@ -490,29 +413,28 @@ private theorem witness_length {x : Bits} {i : JobShopSchedulingInstance}
 length.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem threeProcessorEqualLengthJobShop_mem_NP :
     threeProcessorEqualLengthJobShopDec ∈ Cslib.Complexity.NP := by
-  classical
-  refine ⟨Polynomial.C 26 * (Polynomial.X + 1) ^ 3, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := JobShopSchedulingInstance) x with
-  | none => simp [threeProcessorEqualLengthJobShopDec, hx, verify]
-  | some i =>
-    simp only [threeProcessorEqualLengthJobShopDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨v, hv⟩ := complete hw hf
-      let ns := List.range (x.length + 1)
-      refine ⟨delimit (bitEncode ns) ++ bitEncode (table i v), ?_, ?_⟩
-      · simpa using witness_length hx hv
-      · simp only [verify, hx, firstFrame_delimit, afterFrame_delimit, bitDecode_bitEncode,
-          Option.isSome_some, Bool.true_and]
-        rw [check_iff hx (bitDecode_bitEncode ns), times_table]
-        exact ⟨hw.2.1, hw.1.2.2.2.2, range_covers hx hw.1, hv⟩
-    · rintro ⟨w, -, h⟩
-      cases hr : bitDecode (α := List ℕ) (firstFrame w) with
-      | none => simp [verify, hr] at h
-      | some ns =>
-        simp only [verify, hx, hr, Option.isSome_some, Bool.true_and] at h
-        obtain ⟨hm, hd, hc, hv⟩ := (check_iff hx hr _).mp h
-        exact sound hm hd hc hv
+  have hc := polyCanonical_nat
+  have hd := polyDecodable_nat
+  have hct := polyCanonical_list (polyCanonical_list (polyCanonical_prod hc hc))
+  have hdt := polyDecodable_list (polyDecodable_list (polyDecodable_prod hd hd))
+  refine mem_NP_of_polyRaw (P := fun i => RestrictedWellFormed i ∧ JobShopSchedulingFeasible i)
+    (polyCanonical_prod hc (polyCanonical_prod hct hc))
+    (polyDecodable_prod hd (polyDecodable_prod hdt hd))
+    (polyCanonical_prod (polyCanonical_list hc) hct)
+    (polyDecodable_prod (polyDecodable_list hd) hdt) ?_ polyVerify ?_
+    (Polynomial.C 26 * (Polynomial.X + 1) ^ 3) ?_
+  · intro x
+    cases hx : bitDecode (α := JobShopSchedulingInstance) x <;>
+      simp [threeProcessorEqualLengthJobShopDec, hx]
+  · rintro i ⟨ns, w⟩ h
+    obtain ⟨hm, hdeadline, hcover, hv⟩ := (verify_iff i ns w).mp h
+    exact sound hm hdeadline hcover hv
+  · rintro i ⟨hw, hf⟩
+    obtain ⟨v, hv⟩ := complete hw hf
+    obtain ⟨ns, hcover, hlen⟩ := shortWitness hw.1 hv
+    refine ⟨(ns, table i v), ?_, by simpa using hlen⟩
+    rw [verify_iff, times_table]
+    exact ⟨hw.2.1, hw.1.2.2.2.2, hcover, hv⟩
 
 -- The key of a task, unfolded, for use outside this module.
 @[nolint docBlame]

@@ -4,6 +4,7 @@ For a measurable map $\phi$ that preserves a probability measure, the Pinsker al
 
 - [Zero-entropy observations and the Pinsker factor](zero-entropy-observations.md)
 - [Partition of a space by an event and its complement](partition-by-an-event.md)
+- [The partition by a measurable event is a measurable partition](partition-by-a-measurable-event-is-a-measurable-partition.md)
 - [Pinsker algebra of a measure-preserving map](pinsker-algebra.md)
 - [The Pinsker algebra contains the whole space and is closed under complements](pinsker-algebra-contains-the-space-and-complements.md)
 - [The Pinsker algebra is closed under finite unions](pinsker-algebra-closed-under-finite-unions.md)

@@ -18,11 +18,14 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Weak and proper efficient points of a vector-valued function with respect to a convex cone
 2. Scalarisation of convex vector optimisation problems
-3. Fritz John and Karush–Kuhn–Tucker conditions for vector-valued objectives
-4. Pareto criticality as absence of a common strict descent direction and the convex hull criterion for the gradients
-5. Characterisation of interior efficient allocations in a smooth concave exchange economy by common supporting prices and positive welfare weights under strict monotonicity
-6. Vector-valued form of Ekeland's principle
-7. Existence of efficient points in compact and cone-compact sets
+3. Pareto criticality as absence of a common strict descent direction and the convex hull criterion for the gradients
+4. Characterisation of interior efficient allocations in a smooth concave exchange economy by common supporting prices and positive welfare weights under strict monotonicity
+5. Vector-valued form of Ekeland's principle
+6. Existence of efficient points in nonempty compact or cone-compact sets for an order induced by a closed convex pointed cone
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Fritz John and Karush–Kuhn–Tucker conditions for vector-valued objectives (90C29)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

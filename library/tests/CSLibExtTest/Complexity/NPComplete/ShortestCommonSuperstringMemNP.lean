@@ -14,10 +14,10 @@ import all CSLibExt.Complexity.NPComplete.ShortestCommonSuperstringMemNP
 # SHORTEST COMMON SUPERSTRING belongs to NP: tests
 
 The theorem in the form stated for the problem; the decisions on three encoded instances over the
-alphabet `{0, 1}`; and the raw check on encodings, which accepts a certificate for the strings `01`
-and `10` with the bound `3`, and rejects a certificate whose word exceeds the bound, one whose
-split does not recompose the word, and one whose word uses a symbol outside the alphabet. The
-verifier also rejects a certificate that does not decode.
+alphabet `{0, 1}`; and the check on decoded values, which accepts the word `010` for the strings
+`01` and `10` with the bound `3`, and rejects a word that exceeds the bound, one that does not
+contain both strings, one that uses a symbol outside the alphabet, and the bound `0`. The empty
+string occurs in every word, the empty word included.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.ShortestCommonSuperstringMemNP
@@ -34,9 +34,6 @@ private abbrev threeBound : ShortestCommonSuperstringInstance := (2, [[0, 1], [1
 
 -- The same strings with the bound `2`.
 private abbrev twoBound : ShortestCommonSuperstringInstance := (2, [[0, 1], [1, 0]], 2)
-
--- The word `010` has `01` at its start and `10` at its end.
-private abbrev cert : List ℕ × List (List ℕ × List ℕ) := ([0, 1, 0], [([], [0]), ([0], [])])
 
 -- The word `010` has length `3` and contains both strings, so the instance is accepted.
 example : shortestCommonSuperstringDec (bitEncode threeBound) = true := by
@@ -64,28 +61,20 @@ example : shortestCommonSuperstringDec
     (by decide)
   simp [shortestCommonSuperstringDec, bitDecode_bitEncode, hw]
 
--- The raw check accepts the word `010` with its two splits.
-example : checkRaw (bitEncode threeBound) (bitEncode cert) = true := by
-  decide +kernel
+-- The check accepts the word `010`, which has `01` at its start and `10` at its end.
+example : check threeBound [0, 1, 0] = true := by decide
 
--- The same certificate exceeds the bound `2`.
-example : checkRaw (bitEncode twoBound) (bitEncode cert) = false := by
-  decide +kernel
+-- The same word exceeds the bound `2`.
+example : check twoBound [0, 1, 0] = false := by decide
 
--- Splitting `010` as the empty word, `10` and `0` gives `100`, not `010`.
-example : checkRaw (bitEncode threeBound)
-    (bitEncode (([0, 1, 0], [([], [0]), ([], [0])]) : List ℕ × List (List ℕ × List ℕ))) =
-      false := by
-  decide +kernel
+-- The word `100` contains `10`, but not `01`.
+example : check threeBound [1, 0, 0] = false := by decide
 
 -- The word `012` contains `01`, but its symbol `2` is outside the alphabet `{0, 1}`.
-example : checkRaw (bitEncode ((2, [[0, 1]], 3) : ShortestCommonSuperstringInstance))
-    (bitEncode (([0, 1, 2], [([], [2])]) : List ℕ × List (List ℕ × List ℕ))) = false := by
-  decide +kernel
+example : check (2, [[0, 1]], 3) [0, 1, 2] = false := by decide
 
--- A certificate that does not decode is rejected.
-example : decodeVerify ShortestCommonSuperstringInstance (List ℕ × List (List ℕ × List ℕ)) checkRaw
-    (bitEncode threeBound, [true]) = false :=
-  decodeVerify_of_decode_none_right (by decide +kernel) _
+-- The empty word contains the empty string, but the bound must be positive.
+example : check (2, [[]], 1) [] = true := by decide
+example : check (2, [[]], 0) [] = false := by decide
 
 end CSLibExtTest.Complexity.NPComplete.ShortestCommonSuperstringMemNP

@@ -14,10 +14,13 @@ import all CSLibExt.Complexity.NPComplete.IrredundanceNumberBipartiteMemNP
 
 namespace MetaMathlibExt.Complexity.NPComplete.IrredundanceNumberBipartite
 
-open BitstringEncoding (bitEncode)
-open GraphColoring (GraphColoringInstance)
+open BitstringEncoding (bitDecode bitEncode delimit)
 
-private def accepts (i : GraphColoringInstance) (c : Certificate) : Bool :=
+-- Apply the typed check to the decoded pair, as in `mem_NP_of_polyRaw`.
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := Input × Certificate) (delimit q.1 ++ q.2)).elim false fun z => check z.1 z.2
+
+private def accepts (i : Input) (c : Certificate) : Bool :=
   verify (bitEncode i, bitEncode c)
 
 -- A single edge and an isolated vertex. Selecting one endpoint and the isolate is maximal.

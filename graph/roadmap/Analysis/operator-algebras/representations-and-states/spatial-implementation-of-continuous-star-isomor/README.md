@@ -12,4 +12,4 @@ The implementing isometry need not be unique: over the complex numbers, $U$ and 
 
 ## In Mathlib
 
-- [The C⋆-algebra structure on the bounded operators of a complex Hilbert space](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/ContinuousLinearMap.lean#L20 "instCStarAlgebraContinuousLinearMapComplexIdOfCompleteSpace") (`Mathlib/Analysis/CStarAlgebra/ContinuousLinearMap`)
+- [The C⋆-algebra structure on the bounded operators of a complex Hilbert space](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/CStarAlgebra/ContinuousLinearMap.lean#L23 "instCStarAlgebraContinuousLinearMapComplexIdOfCompleteSpace") (`Mathlib/Analysis/CStarAlgebra/ContinuousLinearMap`)

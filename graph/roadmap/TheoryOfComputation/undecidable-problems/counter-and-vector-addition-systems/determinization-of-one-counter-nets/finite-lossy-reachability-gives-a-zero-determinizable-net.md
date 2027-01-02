@@ -11,7 +11,8 @@ If the set $\mathrm{Post}^\ast(\langle\ell_0,0,\dots,0\rangle)$ of configuration
 - [Lossy counter machines](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/lossy-counter-machines.md)
 - [A one-counter net accepts the reversals of the non-runs of a lossy counter machine](net-accepting-the-reversed-non-runs-of-a-lossy-counter-machine.md)
 - [Regular languages](../../../automata-and-formal-languages/regular-languages-and-finite-automata/regular-languages.md)
-- [Determinization notions for one-counter nets](determinization-notions-for-one-counter-nets.md)
+- [One-counter nets and their languages](one-counter-nets-and-their-languages.md)
+- [0-determinizable one-counter nets](determinization-notions-for-one-counter-nets.md)
 
 ## Proof depends on
 

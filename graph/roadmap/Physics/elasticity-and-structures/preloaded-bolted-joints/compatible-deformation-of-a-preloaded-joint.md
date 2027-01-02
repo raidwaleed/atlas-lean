@@ -2,24 +2,26 @@
 
 Consider two parallel linear springs along the bolt axis, with bolt stiffness $k_b>0$, member stiffness $k_m>0$ and preload $F_i>0$. Initially the bolt tension and the magnitude of the compression in the clamped members both equal $F_i$. Apply a tensile load $P\ge 0$ at the outer faces of the members, with no change in temperature. All quantities are real.
 
-In the **closed-joint trial**, the increase in bolt length and the reduction in member compression have the same displacement $x$. The increase in bolt tension is $k_b x$ and the loss of clamping force is $k_m x$. The balance equation and the trial clamping force $Q$ are
+In the **closed-joint trial**, the length of the bolt increases and the compression of the members decreases by the same displacement $x$. The increase in bolt tension is $k_b x$ and the loss of clamping force is $k_m x$. The displacement and the trial clamping force $Q$ are
 
 $$
-k_b x+k_m x=P,\qquad Q=F_i-k_m x.
+x=\frac{P}{k_b+k_m},\qquad Q=F_i-k_m x.
 $$
 
-The **unilateral contact rule** admits this trial if $Q\ge 0$, counting zero as the onset of separation. If $Q<0$, the joint is open. The actual clamping force $F_m$ and bolt tension $F_b$ are defined by
+So $x$ is the solution of the balance equation $k_b x+k_m x=P$.
+
+The **unilateral contact rule** defines the actual clamping force $F_m$ and the bolt tension $F_b$ by
 
 $$
 F_m=\begin{cases}Q& Q\ge 0,\\0& Q<0,\end{cases}
 \qquad F_b=P+F_m.
 $$
 
+The trial is called admissible when $Q\ge 0$, and the joint is called open when $Q<0$. The case $Q=0$ is called the onset of separation. The definition gives no bolt extension for an open joint.
+
+## Remarks
+
 The trial displacement is not a prescription for the bolt extension after separation.
-
-## Depends on
-
-- [Contact Force](../contact-and-tribology/contact-and-lubrication/contact-force.md) for the signed residual $Q$, with stiffness $k_m$, load $F_i$ and displacement $x$.
 
 ## Sources
 

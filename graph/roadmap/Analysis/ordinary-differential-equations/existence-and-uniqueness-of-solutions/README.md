@@ -2,6 +2,9 @@
 
 Integral curves of time-dependent vector fields, local existence and uniqueness (Picard–Lindelöf, Picard iteration, Cauchy–Peano), Grönwall's inequality and comparison bounds, and maximal solutions, global existence and global flows. Dependence on initial data and linear systems stay in the parent.
 
+Mathematics Subject Classification (MSC2020): 34A12.
+
+- [Local solvability, uniqueness tests and global extension of integral curves: core results](local-solvability-uniqueness-tests-core-results.md)
 - [Discrete Grönwall inequality](discrete-gr-nwall-inequality/README.md)
 - [Integral curves of time-dependent vector fields](integral-curves-of-time-dependent-vector-fields/README.md)
 - [Picard–Lindelöf existence on a closed time interval](picard-lindel-f-existence-on-a-closed-time-inter/README.md)

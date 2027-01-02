@@ -12,7 +12,6 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Nat.Choose.Vandermonde
 import Mathlib.LinearAlgebra.Finsupp.LSum
-import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -24,59 +23,50 @@ open Finset ComplexConjugate
 namespace BinaryBombieri
 private abbrev E := Fin 2 →₀ ℕ
 private abbrev P := MvPolynomial (Fin 2) ℂ
-private abbrev fac (a : E) := (a 0).factorial * (a 1).factorial
-private abbrev bin (a b : E) := (a 0).choose (b 0) * (a 1).choose (b 1)
-private abbrev fall (a b : E) := (a 0).descFactorial (b 0) * (a 1).descFactorial (b 1)
-private def ex (v : ℕ × ℕ) : E := Finsupp.single 0 v.1 + Finsupp.single 1 v.2
-@[simp] private lemma ex_zero (v : ℕ × ℕ) : ex v 0 = v.1 := by simp [ex]
-@[simp] private lemma ex_one (v : ℕ × ℕ) : ex v 1 = v.2 := by simp [ex]
-private lemma ex_inj : Function.Injective ex := fun _ _ h ↦ Prod.ext
-  (by simpa using congrArg (· 0) h) (by simpa using congrArg (· 1) h)
-private def box (m : ℕ) := ((range (m + 1)) ×ˢ (range (m + 1))).image ex
-private lemma in_box {a : E} {m : ℕ} (h0 : a 0 ≤ m) (h1 : a 1 ≤ m) : a ∈ box m := by
-  refine mem_image.mpr ⟨(a 0, a 1), by simp [h0, h1], ?_⟩
-  ext i; fin_cases i <;> simp
+private abbrev fac (a : E) := ∏ i, (a i).factorial
+private abbrev bin (a b : E) := ∏ i, (a i).choose (b i)
+private abbrev fall (a b : E) := ∏ i, (a i).descFactorial (b i)
+/-- The exponents of two variables with both entries at most `m`. -/
+private def box (m : ℕ) : Finset E :=
+  (Fintype.piFinset fun _ ↦ range (m + 1)).map Finsupp.equivFunOnFinite.symm.toEmbedding
 
 private lemma bin_zero {a b : E} (h : ¬ b ≤ a) : bin a b = 0 := by
   obtain ⟨i, hi⟩ := not_forall.mp h
-  fin_cases i
-  · change ¬ b 0 ≤ a 0 at hi; simp [bin, Nat.choose_eq_zero_of_lt (lt_of_not_ge hi)]
-  · change ¬ b 1 ≤ a 1 at hi; simp [bin, Nat.choose_eq_zero_of_lt (lt_of_not_ge hi)]
+  exact prod_eq_zero (mem_univ i) (Nat.choose_eq_zero_of_lt (lt_of_not_ge hi))
 private lemma fall_zero {a b : E} (h : ¬ b ≤ a) : fall a b = 0 := by
   obtain ⟨i, hi⟩ := not_forall.mp h
-  fin_cases i
-  · change ¬ b 0 ≤ a 0 at hi; rw [fall, Nat.descFactorial_of_lt (lt_of_not_ge hi), zero_mul]
-  · change ¬ b 1 ≤ a 1 at hi; rw [fall, Nat.descFactorial_of_lt (lt_of_not_ge hi), mul_zero]
+  exact prod_eq_zero (mem_univ i) (Nat.descFactorial_of_lt (lt_of_not_ge hi))
 private lemma fac_add (a b : E) : fac (a + b) = fac b * fall (a + b) a := by
-  have h (i : Fin 2) := Nat.factorial_mul_descFactorial (Nat.le_add_right (a i) (b i))
-  simp only [Nat.add_sub_cancel_left] at h
-  simp only [fac, fall, Finsupp.add_apply]; rw [← h 0, ← h 1]; ring
+  rw [← prod_mul_distrib]; refine prod_congr rfl fun i _ ↦ ?_
+  simpa using (Nat.factorial_mul_descFactorial (Nat.le_add_right (a i) (b i))).symm
 
 private def extend {V : Type*} [AddCommMonoid V] [Module ℂ V] (f : E → V) : P →ₗ[ℂ] V :=
   (Finsupp.lift V ℂ E f).comp (AddMonoidAlgebra.coeffLinearEquiv ℂ).toLinearMap
 private lemma extend_mono {V : Type*} [AddCommMonoid V] [Module ℂ V] (f : E → V) (a : E) (c : ℂ) :
     extend f (monomial a c) = c • f a := by
   change (monomial a c : P).coeff.sum (fun b x ↦ x • f b) = _; simp
-private def ip (F G : P) : ℂ := extend (fun a ↦ (fac a : ℂ) * conj (G.coeff a)) F
-private lemma ip_eq (F G : P) :
-    ip F G = ∑ a ∈ F.support, F.coeff a * ((fac a : ℂ) * conj (G.coeff a)) := rfl
+/-- The factorial-weighted inner product of coefficients, linear in the first polynomial and
+conjugate-linear in the second. -/
+private def ip : P →ₗ[ℂ] P →ₗ⋆[ℂ] ℂ :=
+  extend fun a ↦ (fac a : ℂ) • (starLinearEquiv ℂ).toLinearMap.comp (lcoeff ℂ a)
 private lemma ip_mono (a : E) (x : ℂ) (G : P) :
-    ip (monomial a x) G = x * ((fac a : ℂ) * conj (G.coeff a)) := extend_mono _ _ _
+    ip (monomial a x) G = x * ((fac a : ℂ) * conj (G.coeff a)) :=
+  congrArg (fun f : P →ₗ⋆[ℂ] ℂ ↦ f G) (extend_mono _ a x)
+private lemma ip_eq (F G : P) :
+    ip F G = ∑ a ∈ F.support, F.coeff a * ((fac a : ℂ) * conj (G.coeff a)) := by
+  conv_lhs => rw [F.as_sum, map_sum, LinearMap.sum_apply]
+  simp only [ip_mono]
 private lemma ip_swap (F G : P) : ip F G = conj (ip G F) := by
   classical
-  have enlarge (U V : P) : ip U V = ∑ a ∈ U.support ∪ V.support,
-      U.coeff a * ((fac a : ℂ) * conj (V.coeff a)) := by
-    rw [ip_eq]; apply sum_subset subset_union_left; intro i _ hi; simp [notMem_support_iff.mp hi]
-  rw [enlarge F G, enlarge G F, union_comm G.support, map_sum]
-  apply sum_congr rfl; intro i _; simp; ring
-private lemma ip_sum {ι : Type*} (S : Finset ι) (f : ι → P) (G : P) :
-    ip (∑ i ∈ S, f i) G = ∑ i ∈ S, ip (f i) G := map_sum _ _ _
-private lemma ip_smul (c : ℂ) (F G : P) : ip (c • F) G = c * ip F G := map_smul _ _ _
-private lemma ip_sum_right {ι : Type*} (S : Finset ι) (f : ι → P) (G : P) :
-    ip G (∑ i ∈ S, f i) = ∑ i ∈ S, ip G (f i) := by
-  rw [ip_swap, ip_sum, map_sum]; exact sum_congr rfl fun i _ ↦ (ip_swap ..).symm
-private lemma ip_smul_right (c : ℂ) (F G : P) : ip F (c • G) = conj c * ip F G := by
-  rw [ip_swap, ip_smul, map_mul, ← ip_swap]
+  induction F using MvPolynomial.induction_on' with
+  | add p q hp hq => simp [hp, hq]
+  | monomial a x =>
+    induction G using MvPolynomial.induction_on' with
+    | add p q hp hq => simp [hp, hq]
+    | monomial b y =>
+      by_cases h : a = b
+      · subst h; simp [ip_mono]; ring
+      · simp [ip_mono, coeff_monomial, h, Ne.symm h]
 private abbrev sqN (G : P) := (ip G G).re
 private lemma sqN_eq (G : P) : sqN G = ∑ a ∈ G.support, (fac a : ℝ) * ‖G.coeff a‖ ^ 2 := by
   simp only [sqN, ip_eq, Complex.re_sum]; apply sum_congr rfl; intro a _
@@ -84,9 +74,8 @@ private lemma sqN_eq (G : P) : sqN G = ∑ a ∈ G.support, (fac a : ℝ) * ‖G
 private lemma sqN_nonneg (F : P) : 0 ≤ sqN F := by
   rw [sqN_eq]; exact sum_nonneg fun a _ ↦ mul_nonneg (Nat.cast_nonneg _) (sq_nonneg _)
 private lemma sqN_smul (c : ℂ) (F : P) : sqN (c • F) = ‖c‖ ^ 2 * sqN F := by
-  simp only [sqN, ip_smul, ip_smul_right, ← mul_assoc, Complex.conj_mul']
-  rw [← Complex.ofReal_pow]
-  simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+  rw [sqN, map_smulₛₗ, map_smul, LinearMap.smul_apply, smul_smul, Complex.conj_mul',
+    ← Complex.ofReal_pow, smul_eq_mul, Complex.re_ofReal_mul]
 
 -- On monomials L_a is the ordinary mixed partial of order (a₀,a₁).
 private def L (a : E) : P →ₗ[ℂ] P := extend (fun b ↦ monomial (b - a) (fall b a : ℂ))
@@ -104,19 +93,16 @@ private lemma adj (a : E) (F G : P) : ip (up a F) G = ip F (L a G) := by
     | add p q hp hq => simp [map_add, hp, hq, mul_add]
     | monomial i c =>
       rw [L_mono, coeff_monomial, coeff_monomial]; by_cases le : a ≤ i
-      · have iff : i - a = b ↔ i = a + b := by rw [tsub_eq_iff_eq_add_of_le le, add_comm b a]
-        by_cases h : i = a + b
-        · simp [h, mul_comm]
-        · simp [iff, h]
+      · simp only [eq_tsub_iff_add_eq_of_le le, add_comm b a]
+        split_ifs with h <;> simp [h, mul_comm]
       · have neq : i ≠ a + b := fun h ↦ le (h ▸ le_self_add)
         simp [fall_zero le, neq]
+        grind
   induction F using MvPolynomial.induction_on' with
-  | add p q hp hq => simp only [up, mul_add, ip, map_add] at hp hq ⊢; rw [hp, hq]
+  | add p q hp hq => simp only [up, mul_add, map_add, LinearMap.add_apply] at hp hq ⊢; rw [hp, hq]
   | monomial b c =>
     rw [up, monomial_mul_monomial, one_mul, ip_mono, ip_mono, coef, fac_add,
       map_mul, map_natCast, Nat.cast_mul]; ring
-private lemma adj_right (a : E) (F G : P) : ip F (up a G) = ip (L a F) G := by
-  rw [ip_swap, adj, ← ip_swap]
 
 -- Vandermonde's identity is the coefficient form of the one-variable Leibniz rule.
 private lemma normal_nat (a b c m : ℕ) (ha : a ≤ m) :
@@ -124,25 +110,15 @@ private lemma normal_nat (a b c m : ℕ) (ha : a ≤ m) :
       (k.factorial * a.choose k * b.choose k) * c.descFactorial (a - k) := by
   rw [Nat.descFactorial_eq_factorial_mul_choose, Nat.add_choose_eq,
     Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.mul_sum]
-  calc
-    _ = ∑ k ∈ range (a + 1), (k.factorial * a.choose k * b.choose k) * c.descFactorial (a - k) := by
-      apply sum_congr rfl; intro k hk
-      have le : k ≤ a := by simpa using hk
-      rw [Nat.descFactorial_eq_factorial_mul_choose, ← Nat.choose_mul_factorial_mul_factorial le]
-      ring
-    _ = _ := by
-      apply sum_subset (range_mono (by omega)); intro k _ hk
-      simp [Nat.choose_eq_zero_of_lt (by simpa using hk : a < k)]
+  refine sum_subset_zero_on_sdiff (range_mono (by omega)) (fun k hk ↦ ?_) fun k hk ↦ ?_
+  · simp [Nat.choose_eq_zero_of_lt (show a < k by simp at hk; omega)]
+  · rw [Nat.descFactorial_eq_factorial_mul_choose,
+      ← Nat.choose_mul_factorial_mul_factorial (Nat.lt_succ_iff.mp (mem_range.mp hk))]
+    ring
 
-private lemma normal_scalar (a b c : E) (m : ℕ) (h0 : a 0 ≤ m) (h1 : a 1 ≤ m) :
-    fall (b + c) a = ∑ k ∈ box m, (fac k * bin a k * bin b k) * fall c (a - k) := by
-  classical
-  rw [box, sum_image (fun _ _ _ _ h ↦ ex_inj h), sum_product]
-  simp only [fall, fac, bin, ex_zero, ex_one, Finsupp.tsub_apply, Finsupp.add_apply]
-  rw [normal_nat _ _ _ m h0, normal_nat _ _ _ m h1, sum_mul]
-  apply sum_congr rfl; intro i _; rw [mul_sum]; apply sum_congr rfl; intro j _; ring
-
-private lemma normal (a b : E) (m : ℕ) (h0 : a 0 ≤ m) (h1 : a 1 ≤ m) (G : P) :
+/-- Normal ordering: if every entry of `a` is at most `m`, then `L a` applied to a monomial
+multiple of `G` is a sum over `box m` of monomial multiples of derivatives of `G`. -/
+private lemma normal (a b : E) (m : ℕ) (ha : ∀ i, a i ≤ m) (G : P) :
     L a (up b G) = ∑ k ∈ box m,
       ((fac k * bin a k * bin b k : ℕ) : ℂ) • up (b - k) (L (a - k) G) := by
   classical
@@ -150,8 +126,10 @@ private lemma normal (a b : E) (m : ℕ) (h0 : a 0 ≤ m) (h1 : a 1 ≤ m) (G : 
   | add p q hp hq =>
     simp only [up, mul_add, map_add, smul_add, sum_add_distrib] at hp hq ⊢; rw [hp, hq]
   | monomial c t =>
+    have scalar : fall (b + c) a = ∑ k ∈ box m, (fac k * bin a k * bin b k) * fall c (a - k) := by
+      simp [fall, box, normal_nat _ _ _ m (ha _), prod_univ_sum, prod_mul_distrib]
     simp only [up, monomial_mul_monomial, one_mul, L_mono, smul_monomial, smul_eq_mul]
-    rw [normal_scalar a b c m h0 h1, Nat.cast_sum, mul_sum, map_sum]
+    rw [scalar, Nat.cast_sum, mul_sum, map_sum]
     apply sum_congr rfl; intro k _; rw [Nat.cast_mul]
     by_cases hka : k ≤ a <;> by_cases hkb : k ≤ b <;> by_cases h : a - k ≤ c
     all_goals try {simp [bin_zero hka]}
@@ -162,65 +140,38 @@ private lemma normal (a b : E) (m : ℕ) (h0 : a 0 ≤ m) (h1 : a 1 ≤ m) (G : 
       simp only [Finsupp.add_apply, Finsupp.tsub_apply] at *; omega
     rw [eq]; congr 1; ring
 
-private lemma degree_pair {F : P} {m : ℕ} (hf : F.IsHomogeneous m) {a : E} (ha : a ∈ F.support) :
-    a 0 + a 1 = m := by
-  have hd : a.degree = m := by
-    by_contra h; exact (mem_support_iff.mp ha) (hf.coeff_eq_zero h)
-  simpa [Finsupp.degree_eq_sum, Fin.sum_univ_two] using hd
+/-- Every exponent `a` in the support of a homogeneous form `F` of degree `m` has total
+degree `m`. -/
+private lemma degree_eq {F : P} {m : ℕ} (hf : F.IsHomogeneous m) {a : E} (ha : a ∈ F.support) :
+    a.degree = m := by
+  rw [Finsupp.degree_eq_weight_one]; exact hf (mem_support_iff.mp ha)
 
 -- H_k is (∂^k F)*(D)G divided by k!, with * denoting coefficient conjugation.
 private def H (F G : P) (k : E) := ∑ a ∈ F.support,
   ((bin a k : ℂ) * conj (F.coeff a)) • L (a - k) G
 
-private lemma pair_up (a b : E) (m : ℕ) (h0 : a 0 ≤ m) (h1 : a 1 ≤ m) (G : P) :
-    ip (up a G) (up b G) = ∑ k ∈ box m,
-      ((fac k * bin a k * bin b k : ℕ) : ℂ) * ip (L (b - k) G) (L (a - k) G) := by
-  rw [adj, normal a b m h0 h1 G, ip_sum_right]
-  apply sum_congr rfl; intro k _; rw [ip_smul_right, map_natCast, adj_right]
-
-private lemma rotate (S T : Finset E) (f : E → E → E → ℂ) :
-    (∑ a ∈ S, ∑ b ∈ S, ∑ k ∈ T, f a b k) = ∑ k ∈ T, ∑ b ∈ S, ∑ a ∈ S, f a b k := by
-  calc
-    _ = ∑ a ∈ S, ∑ k ∈ T, ∑ b ∈ S, f a b k := sum_congr rfl fun _ _ ↦ sum_comm
-    _ = ∑ k ∈ T, ∑ a ∈ S, ∑ b ∈ S, f a b k := sum_comm
-    _ = _ := sum_congr rfl fun _ _ ↦ sum_comm
-
 private lemma decomposition {F : P} {m : ℕ} (hf : F.IsHomogeneous m) (G : P) :
     sqN (F * G) = ∑ k ∈ box m, (fac k : ℝ) * sqN (H F G k) := by
-  classical
   have expn : F * G = ∑ a ∈ F.support, F.coeff a • up a G := by
-    calc
-      F * G = (∑ a ∈ F.support, monomial a (F.coeff a)) * G := congrArg (· * G) F.as_sum
-      _ = _ := by
-        rw [sum_mul]; apply sum_congr rfl; intro a _; simp [up, ← smul_mul_assoc, smul_monomial]
-  let t (a b k : E) := (fac k : ℂ) * ((bin b k : ℂ) * conj (F.coeff b)) *
-    conj ((bin a k : ℂ) * conj (F.coeff a)) * ip (L (b - k) G) (L (a - k) G)
+    conv_lhs => rw [F.as_sum, sum_mul]
+    simp [up, ← smul_mul_assoc, smul_monomial]
   have id : ip (F * G) (F * G) = ∑ k ∈ box m, (fac k : ℂ) * ip (H F G k) (H F G k) := by
-    calc
-      _ = ∑ a ∈ F.support, ∑ b ∈ F.support, ∑ k ∈ box m, t a b k := by
-        rw [expn, ip_sum]; apply sum_congr rfl; intro a ha
-        rw [ip_smul, ip_sum_right, mul_sum]; apply sum_congr rfl; intro b _
-        have hd := degree_pair hf ha
-        rw [ip_smul_right, pair_up a b m (by omega) (by omega) G, mul_sum, mul_sum]
-        apply sum_congr rfl; intro k _
-        simp only [t, map_mul, map_natCast, Complex.conj_conj, Nat.cast_mul]; ring
-      _ = _ := (rotate F.support (box m) t).trans (by
-        apply sum_congr rfl; intro k _; rw [H, ip_sum, mul_sum]
-        apply sum_congr rfl; intro b _; rw [ip_smul, ip_sum_right, mul_sum, mul_sum]
-        apply sum_congr rfl; intro a _; rw [ip_smul_right]; dsimp only [t]; ring)
-  have eq := congrArg Complex.re id
-  simpa only [Complex.re_sum, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
-    zero_mul, sub_zero] using eq
+    simp only [expn, H, map_sum, map_smul, map_smulₛₗ, LinearMap.sum_apply, LinearMap.smul_apply,
+      smul_eq_mul, mul_sum]
+    rw [sum_comm, ← sum_comm_cycle]
+    refine sum_congr rfl fun a ha ↦ sum_congr rfl fun b _ ↦ ?_
+    rw [adj, normal a b m (fun i ↦ degree_eq hf ha ▸ Finsupp.le_degree i a), map_sum, mul_sum,
+      mul_sum]
+    refine sum_congr rfl fun k _ ↦ ?_
+    rw [map_smulₛₗ, ip_swap, adj, ← ip_swap]
+    simp only [map_mul, map_natCast, Complex.conj_conj, Nat.cast_mul, smul_eq_mul]; ring
+  simpa [Complex.re_sum] using congrArg Complex.re id
 
 private lemma top_contraction {F : P} {m : ℕ} (hf : F.IsHomogeneous m) (G : P) {k : E}
     (hk : k ∈ F.support) : H F G k = conj (F.coeff k) • G := by
   rw [H, sum_eq_single_of_mem k hk]; · simp [bin, L_zero]
-  intro a ha ak; have notle : ¬ k ≤ a := by
-    intro le; apply ak; have e1 := degree_pair hf hk; have e2 := degree_pair hf ha
-    have h0 := le 0; have h1 := le 1
-    ext i; fin_cases i
-    · change a 0 = k 0; omega
-    · change a 1 = k 1; omega
+  intro a ha ak; have notle : ¬ k ≤ a := fun le ↦ (Finsupp.degree_strictMono (le.lt_of_ne' ak)).ne
+    ((degree_eq hf hk).trans (degree_eq hf ha).symm)
   simp [bin_zero notle]
 
 private lemma fischer_bound {F : P} {m : ℕ} (hf : F.IsHomogeneous m) (G : P) :
@@ -231,7 +182,7 @@ private lemma fischer_bound {F : P} {m : ℕ} (hf : F.IsHomogeneous m) (G : P) :
       apply sum_congr rfl; intro k hk
       rw [top_contraction hf G hk, sqN_smul, Complex.norm_conj, mul_assoc]
     _ ≤ _ := sum_le_sum_of_subset_of_nonneg (fun k hk ↦ by
-      have := degree_pair hf hk; exact in_box (by omega) (by omega))
+      simpa [box, Nat.lt_succ_iff, ← degree_eq hf hk] using fun i ↦ Finsupp.le_degree i k)
       (fun k _ _ ↦ mul_nonneg (Nat.cast_nonneg _) (sqN_nonneg _))
 
 end BinaryBombieri
@@ -251,14 +202,12 @@ open BinaryBombieri in
 private lemma fischer_normalization {F : MvPolynomial (Fin 2) ℂ} {m : ℕ} (hf : F.IsHomogeneous m) :
     sqN F = m.factorial * binaryBombieriNormSq F := by
   rw [sqN_eq, binaryBombieriNormSq, mul_sum]; apply sum_congr rfl; intro a ha
-  have hd := degree_pair hf ha
-  have hc := Nat.choose_mul_factorial_mul_factorial (show a 0 ≤ m by omega)
-  rw [show m - a 0 = a 1 by omega] at hc
-  have pos : 0 < (m.choose (a 0) : ℝ) := by exact_mod_cast Nat.choose_pos (show a 0 ≤ m by omega)
-  rw [hd]; field_simp [pos.ne']; dsimp only [fac]; push_cast
-  have eq : (m.choose (a 0) : ℝ) * (a 0).factorial * (a 1).factorial = m.factorial := by
-    exact_mod_cast hc
-  linear_combination ‖F.coeff a‖ ^ 2 * eq
+  have hd := degree_eq hf ha
+  rw [Finsupp.degree_eq_sum, Fin.sum_univ_two] at hd
+  rw [← hd, ← Nat.add_choose_mul_factorial_mul_factorial, Nat.choose_symm_add, fac,
+    Fin.prod_univ_two]
+  have := (Nat.choose_pos (Nat.le_add_left (a 1) (a 0))).ne'
+  push_cast; field_simp
 
 open BinaryBombieri in
 /-- **Bombieri's product inequality for binary forms.** For homogeneous complex binary forms

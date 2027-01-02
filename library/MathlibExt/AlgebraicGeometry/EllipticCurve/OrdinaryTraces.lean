@@ -55,22 +55,20 @@ private lemma trace_eq_sub_sum [Fintype F] (W : WeierstrassCurve F) [W.IsEllipti
   push_cast
   ring
 
-omit [Field F] [Finite F] in
-private lemma sum_const_two [Fintype F] (g : F → ℤ) (h : ∀ x, g x = 2) :
-    ∑ x : F, g x = 2 * (Nat.card F : ℤ) := by
-  rw [Finset.sum_congr rfl fun x _ => h x, Finset.sum_const, Finset.card_univ,
-    Nat.card_eq_fintype_card, nsmul_eq_mul, mul_comm]
-
+/-- Let `W` and `W'` be elliptic curves over the finite field `F`, and let `e` be a permutation of
+`F`. If for every `x` the numbers of solutions `y` in `F` of the equations of `W` at `x` and of `W'`
+at `e x` add up to `2`, then the Frobenius trace of `W'` is the negative of that of `W`. -/
 private lemma trace_eq_neg_of_fibres (W W' : WeierstrassCurve F) [W.IsElliptic]
-    [W'.IsElliptic]
+    [W'.IsElliptic] (e : F ≃ F)
     (h : ∀ x : F, Nat.card {y : F // W.toAffine.Equation x y} +
-      Nat.card {y : F // W'.toAffine.Equation x y} = 2) :
+      Nat.card {y : F // W'.toAffine.Equation (e x) y} = 2) :
     W'.toAffine.frobeniusTrace = -W.toAffine.frobeniusTrace := by
   have := Fintype.ofFinite F
-  rw [trace_eq_sub_sum W, trace_eq_sub_sum W']
-  have hs := sum_const_two (fun x => (Nat.card {y : F // W.toAffine.Equation x y} : ℤ) +
-      (Nat.card {y : F // W'.toAffine.Equation x y} : ℤ)) fun x => by exact_mod_cast h x
+  have hs : ∑ x : F, ((Nat.card {y : F // W.toAffine.Equation x y} : ℤ) +
+      Nat.card {y : F // W'.toAffine.Equation (e x) y}) = Nat.card F * 2 := by
+    simp [← Nat.cast_add, h, Nat.card_eq_fintype_card]
   rw [Finset.sum_add_distrib] at hs
+  rw [trace_eq_sub_sum W, trace_eq_sub_sum W', ← e.sum_comp]
   linarith
 
 private lemma trace_variableChange (C : WeierstrassCurve.VariableChange F)
@@ -85,18 +83,11 @@ omit [Finite F] in
 private lemma card_sq_add_card_sq_mul [Fintype F] [DecidableEq F] (hF : ringChar F ≠ 2) {e : F}
     (he : quadraticChar F e = -1) (c : F) :
     Nat.card {y : F // y ^ 2 = c} + Nat.card {y : F // y ^ 2 = e * c} = 2 := by
-  have h1 := quadraticChar_card_sqrts hF c
-  have h2 := quadraticChar_card_sqrts hF (e * c)
-  rw [map_mul, he] at h2
-  have e1 : (Nat.card {y : F // y ^ 2 = c} : ℤ) =
-      (({x : F | x ^ 2 = c}.toFinset.card : ℕ) : ℤ) := by
-    rw [← Nat.card_eq_card_toFinset]; rfl
-  have e2 : (Nat.card {y : F // y ^ 2 = e * c} : ℤ) =
-      (({x : F | x ^ 2 = e * c}.toFinset.card : ℕ) : ℤ) := by
-    rw [← Nat.card_eq_card_toFinset]; rfl
-  have : (Nat.card {y : F // y ^ 2 = c} : ℤ) + Nat.card {y : F // y ^ 2 = e * c} = 2 := by
-    rw [e1, e2, h1, h2]; ring
-  exact_mod_cast this
+  have h (a : F) : (Nat.card {y : F // y ^ 2 = a} : ℤ) = quadraticChar F a + 1 := by
+    rw [← quadraticChar_card_sqrts hF, ← Nat.card_eq_card_toFinset]; rfl
+  zify
+  rw [h, h, map_mul, he]
+  ring
 
 private def quadTwist (W : WeierstrassCurve F) (d : F) : WeierstrassCurve F :=
   ⟨0, d * W.a₂, 0, d ^ 2 * W.a₄, d ^ 3 * W.a₆⟩
@@ -122,27 +113,13 @@ private lemma trace_quadTwist (W : WeierstrassCurve F) [W.IsElliptic] (h₁ : W.
   have hd0 : d ≠ 0 := fun h => hd (h ▸ IsSquare.zero)
   have he : quadraticChar F (d ^ 3) = -1 := by
     rw [map_pow, quadraticChar_neg_one_iff_not_isSquare.mpr hd]; norm_num
-  set f : F → F := fun u => u ^ 3 + W.a₂ * u ^ 2 + W.a₄ * u + W.a₆ with hf
-  have hW : ∀ x, Nat.card {y : F // W.toAffine.Equation x y} = Nat.card {y : F // y ^ 2 = f x} :=
-    fun x => Nat.card_congr <| Equiv.subtypeEquivRight fun y => by
-      rw [WeierstrassCurve.Affine.equation_iff, h₁, h₃]; simp [hf]
-  have hT : ∀ u, Nat.card {y : F // (quadTwist W d).toAffine.Equation (d * u) y} =
-      Nat.card {y : F // y ^ 2 = d ^ 3 * f u} :=
-    fun u => Nat.card_congr <| Equiv.subtypeEquivRight fun y => by
-      rw [WeierstrassCurve.Affine.equation_iff]
-      simp only [quadTwist, hf]
-      constructor <;> intro h <;> linear_combination h
-  rw [trace_eq_sub_sum W, trace_eq_sub_sum (quadTwist W d)]
-  have hsum : ∑ x : F, (Nat.card {y : F // (quadTwist W d).toAffine.Equation x y} : ℤ) =
-      ∑ u : F, (Nat.card {y : F // y ^ 2 = d ^ 3 * f u} : ℤ) :=
-    (Fintype.sum_equiv (Equiv.mulLeft₀ d hd0) _ _ fun u => by rw [← hT u]; rfl).symm
-  have hs := sum_const_two (fun u => (Nat.card {y : F // y ^ 2 = f u} : ℤ) +
-      (Nat.card {y : F // y ^ 2 = d ^ 3 * f u} : ℤ))
-    fun u => by exact_mod_cast card_sq_add_card_sq_mul hF he (f u)
-  rw [Finset.sum_add_distrib] at hs
-  simp only [hW] at *
-  rw [hsum]
-  linarith
+  refine trace_eq_neg_of_fibres W _ (Equiv.mulLeft₀ d hd0) fun u => ?_
+  rw [← card_sq_add_card_sq_mul hF he (u ^ 3 + W.a₂ * u ^ 2 + W.a₄ * u + W.a₆)]
+  congr 1 <;> refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_) <;>
+    rw [WeierstrassCurve.Affine.equation_iff]
+  · simp [h₁, h₃]
+  · simp only [quadTwist, Equiv.mulLeft₀_apply]
+    constructor <;> intro h <;> linear_combination h
 
 private lemma isTrace_neg_of_ringChar_ne_two (hF : ringChar F ≠ 2) {β : ℤ} (h : IsTrace F β) :
     IsTrace F (-β) := by
@@ -169,155 +146,84 @@ private def artinSchreier (F : Type*) [Field F] [CharP F 2] : F →+ F where
 omit [Finite F] in
 private lemma artinSchreier_apply [CharP F 2] (z : F) : artinSchreier F z = z ^ 2 + z := rfl
 
-private lemma card_artinSchreier_fibre_of_mem [CharP F 2] {c : F}
-    (hc : c ∈ (artinSchreier F).range) : Nat.card {z : F // z ^ 2 + z = c} = 2 := by
-  classical
-  have := Fintype.ofFinite F
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  obtain ⟨z₀, hz₀⟩ := hc
-  rw [artinSchreier_apply] at hz₀
-  rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
-  have hfil : (Finset.univ.filter fun z : F => z ^ 2 + z = c) = {z₀, z₀ + 1} := by
-    ext z
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-      Finset.mem_singleton]
-    constructor
-    · intro h
-      have hm : (z - z₀) * (z - (z₀ + 1)) = 0 := by
-        linear_combination h - hz₀ + (z₀ ^ 2 + z₀ - z * z₀ - z) * h2
-      rcases mul_eq_zero.1 hm with h' | h'
-      · exact Or.inl (sub_eq_zero.1 h')
-      · exact Or.inr (sub_eq_zero.1 h')
-    · rintro (rfl | rfl)
-      · exact hz₀
-      · linear_combination hz₀ + (z₀ + 1) * h2
-  rw [hfil, Finset.card_pair]
-  intro h
-  have : (1 : F) = 0 := by linear_combination -h
-  exact one_ne_zero this
-
-omit [Finite F] in
-private lemma card_artinSchreier_fibre_of_not_mem [CharP F 2] {c : F}
-    (hc : c ∉ (artinSchreier F).range) : Nat.card {z : F // z ^ 2 + z = c} = 0 := by
-  rw [Nat.card_eq_zero]
-  left
-  exact ⟨fun ⟨z, hz⟩ => hc ⟨z, hz⟩⟩
-
-private lemma artinSchreier_range_index [CharP F 2] : (artinSchreier F).range.index = 2 := by
-  classical
-  have hker : Nat.card (artinSchreier F).ker = 2 := by
-    have h0 := card_artinSchreier_fibre_of_mem (F := F) (c := 0)
-      ⟨0, by simp [artinSchreier_apply]⟩
-    rw [← h0]
-    exact Nat.card_congr (Equiv.subtypeEquivRight fun z => by
-      rw [AddMonoidHom.mem_ker, artinSchreier_apply])
-  have h1 := (artinSchreier F).ker.card_mul_index
-  have h3 := (artinSchreier F).range.card_mul_index
-  rw [AddSubgroup.index_ker, hker] at h1
-  have hpos : 0 < Nat.card (artinSchreier F).range := Nat.card_pos
-  have : Nat.card (artinSchreier F).range * (artinSchreier F).range.index =
-      Nat.card (artinSchreier F).range * 2 := by linarith
-  exact Nat.eq_of_mul_eq_mul_left hpos this
-
 private lemma exists_artinSchreier_shift [CharP F 2] :
     ∃ δ : F, ∀ c : F, Nat.card {z : F // z ^ 2 + z = c} +
       Nat.card {z : F // z ^ 2 + z = c + δ} = 2 := by
-  obtain ⟨δ, hδ⟩ := AddSubgroup.index_eq_two_iff.1 (artinSchreier_range_index (F := F))
+  have hker : Nat.card (artinSchreier F).ker = 2 := by
+    have : ((artinSchreier F).ker : Set F) = {0, 1} := by
+      ext z
+      simp [AddMonoidHom.mem_ker, artinSchreier_apply, sq, ← mul_add_one, CharTwo.add_eq_zero]
+    rw [← SetLike.coe_sort_coe, this, Nat.card_coe_set_eq, Set.ncard_pair zero_ne_one]
+  have hmem : ∀ c ∈ (artinSchreier F).range, Nat.card {z : F // z ^ 2 + z = c} = 2 := by
+    rintro _ ⟨z, rfl⟩
+    exact (Nat.card_congr ((artinSchreier F).fiberEquivKer z)).trans hker
+  have hnot : ∀ c ∉ (artinSchreier F).range, Nat.card {z : F // z ^ 2 + z = c} = 0 :=
+    fun c hc => Nat.card_eq_zero.2 (.inl ⟨fun z => hc ⟨z.1, z.2⟩⟩)
+  obtain ⟨δ, hδ⟩ := AddSubgroup.index_eq_two_iff.1 (AddSubgroup.index_range.trans hker)
   refine ⟨δ, fun c => ?_⟩
   rcases hδ c with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [card_artinSchreier_fibre_of_not_mem h2, card_artinSchreier_fibre_of_mem h1]
-  · rw [card_artinSchreier_fibre_of_mem h1, card_artinSchreier_fibre_of_not_mem h2]
+  · rw [hnot _ h2, hmem _ h1]
+  · rw [hmem _ h1, hnot _ h2]
 
 omit [Finite F] in
 private lemma card_sq_add_mul_eq (b c : F) (hb : b ≠ 0) :
-    Nat.card {y : F // y ^ 2 + b * y = c} = Nat.card {z : F // z ^ 2 + z = c / b ^ 2} := by
-  apply Nat.card_congr
-  exact
-    { toFun := fun y => ⟨y.1 / b, by
-        have : (y.1 / b) ^ 2 + y.1 / b = (y.1 ^ 2 + b * y.1) / b ^ 2 := by field_simp
-        rw [this, y.2]⟩
-      invFun := fun z => ⟨b * z.1, by
-        have h := z.2
-        field_simp at h
-        linear_combination h⟩
-      left_inv := fun y => by ext; simp only; field_simp
-      right_inv := fun z => by ext; simp only; field_simp }
+    Nat.card {y : F // y ^ 2 + b * y = c} = Nat.card {z : F // z ^ 2 + z = c / b ^ 2} :=
+  (Nat.card_congr ((Equiv.mulLeft₀ b hb).subtypeEquiv fun z => by
+    rw [eq_div_iff (pow_ne_zero 2 hb), Equiv.mulLeft₀_apply]; ring_nf)).symm
 
 private lemma card_frobenius_fibre [CharP F 2] (c : F) : Nat.card {y : F // y ^ 2 = c} = 1 := by
-  have hinj : Function.Injective fun y : F => y ^ 2 := by
-    intro y z h
-    have h' : frobenius F 2 y = frobenius F 2 z := by simpa [frobenius_def] using h
-    exact (frobenius_inj F 2) h'
-  have hbij := Finite.injective_iff_bijective.1 hinj
-  rw [Nat.card_eq_one_iff_unique]
-  obtain ⟨y, hy⟩ := hbij.2 c
-  exact ⟨⟨fun a b => Subtype.ext (hinj (a.2.trans b.2.symm))⟩, ⟨⟨y, hy⟩⟩⟩
+  obtain ⟨y, hy, hu⟩ := (bijective_frobenius F 2).existsUnique c
+  exact Nat.card_eq_one_iff_exists.2 ⟨⟨y, hy⟩, fun z => Subtype.ext (hu z.1 z.2)⟩
+
+/-- If the finite field `F` has characteristic two, then there is `δ` in `F` such that, for all `b`
+and `c` in `F`, the numbers of solutions `y` in `F` of `y ^ 2 + b * y = c` and of
+`y ^ 2 + b * y = c + δ * b ^ 2` add up to `2`. -/
+private lemma exists_card_sq_add_mul_shift [CharP F 2] :
+    ∃ δ : F, ∀ b c : F, Nat.card {y : F // y ^ 2 + b * y = c} +
+      Nat.card {y : F // y ^ 2 + b * y = c + δ * b ^ 2} = 2 := by
+  obtain ⟨δ, hδ⟩ := exists_artinSchreier_shift (F := F)
+  refine ⟨δ, fun b c => ?_⟩
+  rcases eq_or_ne b 0 with rfl | hb
+  · simp [card_frobenius_fibre]
+  · rw [card_sq_add_mul_eq _ _ hb, card_sq_add_mul_eq _ _ hb, add_div,
+      mul_div_cancel_right₀ _ (pow_ne_zero 2 hb)]
+    exact hδ _
 
 private lemma isTrace_neg_of_jNeZeroNF [CharP F 2] (W : WeierstrassCurve F) [W.IsElliptic]
     [W.IsCharTwoJNeZeroNF] : IsTrace F (-W.toAffine.frobeniusTrace) := by
-  obtain ⟨δ, hδ⟩ := exists_artinSchreier_shift (F := F)
+  obtain ⟨δ, hδ⟩ := exists_card_sq_add_mul_shift (F := F)
   let W' : WeierstrassCurve F := ⟨1, W.a₂ + δ, 0, 0, W.a₆⟩
   have : W'.IsCharTwoJNeZeroNF := ⟨rfl, rfl, rfl⟩
   have hW' : W'.IsElliptic := by
     rw [WeierstrassCurve.isElliptic_iff, WeierstrassCurve.Δ_of_isCharTwoJNeZeroNF_of_char_two]
     have := W.isUnit_Δ
     rwa [WeierstrassCurve.Δ_of_isCharTwoJNeZeroNF_of_char_two] at this
-  refine ⟨W', hW', trace_eq_neg_of_fibres W W' fun x => ?_⟩
+  refine ⟨W', hW', trace_eq_neg_of_fibres W W' (.refl F) fun x => ?_⟩
   have h₁ : W.a₁ = 1 := WeierstrassCurve.a₁_of_isCharTwoJNeZeroNF W
   have h₃ : W.a₃ = 0 := WeierstrassCurve.a₃_of_isCharTwoJNeZeroNF W
   have h₄ : W.a₄ = 0 := WeierstrassCurve.a₄_of_isCharTwoJNeZeroNF W
-  have e1 : Nat.card {y : F // W.toAffine.Equation x y} =
-      Nat.card {y : F // y ^ 2 + x * y = x ^ 3 + W.a₂ * x ^ 2 + W.a₆} :=
-    Nat.card_congr <| Equiv.subtypeEquivRight fun y => by
-      rw [WeierstrassCurve.Affine.equation_iff, h₁, h₃, h₄]; ring_nf
-  have e2 : Nat.card {y : F // W'.toAffine.Equation x y} =
-      Nat.card {y : F // y ^ 2 + x * y = x ^ 3 + W.a₂ * x ^ 2 + W.a₆ + δ * x ^ 2} :=
-    Nat.card_congr <| Equiv.subtypeEquivRight fun y => by
-      rw [WeierstrassCurve.Affine.equation_iff]
-      simp only [W']
-      constructor <;> intro h <;> linear_combination h
-  rw [e1, e2]
-  by_cases hx : x = 0
-  · subst hx
-    have e3 : ∀ c : F, Nat.card {y : F // y ^ 2 + 0 * y = c} = 1 := fun c => by
-      rw [← card_frobenius_fibre c]
-      exact Nat.card_congr <| Equiv.subtypeEquivRight fun y => by simp
-    rw [e3, e3]
-  · rw [card_sq_add_mul_eq _ _ hx, card_sq_add_mul_eq _ _ hx]
-    have : (x ^ 3 + W.a₂ * x ^ 2 + W.a₆ + δ * x ^ 2) / x ^ 2 =
-        (x ^ 3 + W.a₂ * x ^ 2 + W.a₆) / x ^ 2 + δ := by field_simp
-    rw [this]
-    exact hδ _
+  rw [← hδ x (x ^ 3 + W.a₂ * x ^ 2 + W.a₆)]
+  congr 1 <;> refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_) <;>
+    simp only [WeierstrassCurve.Affine.equation_iff, h₁, h₃, h₄, W', Equiv.refl_apply] <;>
+    constructor <;> intro h <;> linear_combination h
 
 private lemma isTrace_neg_of_jEqZeroNF [CharP F 2] (W : WeierstrassCurve F) [W.IsElliptic]
     [W.IsCharTwoJEqZeroNF] : IsTrace F (-W.toAffine.frobeniusTrace) := by
-  obtain ⟨δ, hδ⟩ := exists_artinSchreier_shift (F := F)
+  obtain ⟨δ, hδ⟩ := exists_card_sq_add_mul_shift (F := F)
   have h₁ : W.a₁ = 0 := WeierstrassCurve.a₁_of_isCharTwoJEqZeroNF W
   have h₂ : W.a₂ = 0 := WeierstrassCurve.a₂_of_isCharTwoJEqZeroNF W
   have hΔ := W.isUnit_Δ
   rw [WeierstrassCurve.Δ_of_isCharTwoJEqZeroNF_of_char_two] at hΔ
-  have h₃ : W.a₃ ≠ 0 := fun h => by simp [h] at hΔ
   let W' : WeierstrassCurve F := ⟨0, 0, W.a₃, W.a₄, W.a₆ + δ * W.a₃ ^ 2⟩
   have : W'.IsCharTwoJEqZeroNF := ⟨rfl, rfl⟩
   have hW' : W'.IsElliptic := by
     rw [WeierstrassCurve.isElliptic_iff, WeierstrassCurve.Δ_of_isCharTwoJEqZeroNF_of_char_two]
     exact hΔ
-  refine ⟨W', hW', trace_eq_neg_of_fibres W W' fun x => ?_⟩
-  have e1 : Nat.card {y : F // W.toAffine.Equation x y} =
-      Nat.card {y : F // y ^ 2 + W.a₃ * y = x ^ 3 + W.a₄ * x + W.a₆} :=
-    Nat.card_congr <| Equiv.subtypeEquivRight fun y => by
-      rw [WeierstrassCurve.Affine.equation_iff, h₁, h₂]; ring_nf
-  have e2 : Nat.card {y : F // W'.toAffine.Equation x y} =
-      Nat.card {y : F // y ^ 2 + W.a₃ * y = x ^ 3 + W.a₄ * x + W.a₆ + δ * W.a₃ ^ 2} :=
-    Nat.card_congr <| Equiv.subtypeEquivRight fun y => by
-      rw [WeierstrassCurve.Affine.equation_iff]
-      simp only [W']
-      constructor <;> intro h <;> linear_combination h
-  rw [e1, e2, card_sq_add_mul_eq _ _ h₃, card_sq_add_mul_eq _ _ h₃]
-  have : (x ^ 3 + W.a₄ * x + W.a₆ + δ * W.a₃ ^ 2) / W.a₃ ^ 2 =
-      (x ^ 3 + W.a₄ * x + W.a₆) / W.a₃ ^ 2 + δ := by field_simp
-  rw [this]
-  exact hδ _
+  refine ⟨W', hW', trace_eq_neg_of_fibres W W' (.refl F) fun x => ?_⟩
+  rw [← hδ W.a₃ (x ^ 3 + W.a₄ * x + W.a₆)]
+  congr 1 <;> refine Nat.card_congr (Equiv.subtypeEquivRight fun y => ?_) <;>
+    simp only [WeierstrassCurve.Affine.equation_iff, h₁, h₂, W', Equiv.refl_apply] <;>
+    constructor <;> intro h <;> linear_combination h
 
 private lemma isTrace_neg_of_ringChar_eq_two (hF : ringChar F = 2) {β : ℤ} (h : IsTrace F β) :
     IsTrace F (-β) := by

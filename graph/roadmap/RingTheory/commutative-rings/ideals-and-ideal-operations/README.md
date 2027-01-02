@@ -2,6 +2,9 @@
 
 Ideals and the ideals they generate, sums, products, intersections and colon ideals, radicals, the nilradical and the Jacobson radical, extension and contraction, principal and finitely generated ideals, prime, maximal and minimal primes, quotient rings, augmentation ideals and divided powers.
 
+Mathematics Subject Classification (MSC2020): 13A15.
+
+- [Products of ideals, invertibility and star operations: core results](products-of-ideals-invertibility-core-results.md)
 - [Membership in an arbitrary infimum of left ideals of a semiring](membership-in-an-arbitrary-infimum-of-left-ideal/README.md)
 - [The quotient by any intersection of two-sided ideals embeds in the product of quotients](the-quotient-by-any-intersection-of-two-sided-id/README.md)
 - [The quotient projection as an algebra homomorphism](quotient-algebra-projection.md)
@@ -16,6 +19,9 @@ Ideals and the ideals they generate, sums, products, intersections and colon ide
 - [A vanishing power of a sum of commuting elements](vanishing-power-of-a-sum-of-commuting-elements.md)
 - [Calculating colon ideals](colon-ideals-and-ideal-quotients/README.md)
 - [Ideal of a ring](ideal.md)
+- [Star operations on the fractional ideals of a domain](star-operations.md)
+- [The t-operation and t-maximal ideals of a domain](t-operation-and-t-maximal-ideals.md)
+- [Kronecker function ring of an integrally closed domain](kronecker-function-ring.md)
 - [Ideals, generation and lattice operations](ideals-generation-and-lattice-operations/README.md)
 - [Quotient ring of a commutative ring by an ideal](quotient-ring.md)
 - [The map of quotient rings induced by a ring homomorphism](induced-map-of-quotient-rings.md)

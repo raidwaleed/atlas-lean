@@ -43,41 +43,6 @@ namespace Walk
 
 variable {V : Type*} {G : SimpleGraph V} {x : V}
 
-/-- A cycle has as many support vertices as edges. -/
-private theorem IsCycle.ncard_support_eq_length [Finite V] {c : G.Walk x x}
-    (hc : c.IsCycle) : {v | v ∈ c.support}.ncard = c.length := by
-  classical
-  let _ := Fintype.ofFinite V
-  have hnil := hc.not_nil
-  have htail_support : c.tail.support = c.support.tail :=
-    c.support_tail_of_not_nil hnil
-  have hmem : ∀ v, v ∈ c.tail.support ↔ v ∈ c.support := by
-    intro v
-    constructor
-    · intro hv
-      rw [htail_support] at hv
-      exact List.mem_of_mem_tail hv
-    · intro hv
-      rw [htail_support]
-      rcases List.mem_cons.mp (c.cons_tail_support ▸ hv) with hvx | hv
-      · subst v
-        have hend : x ∈ c.tail.support := c.tail.end_mem_support
-        rwa [htail_support] at hend
-      · exact hv
-  have hfinset : {v | v ∈ c.support}.toFinset = c.tail.support.toFinset := by
-    ext v
-    rw [Set.mem_toFinset, List.mem_toFinset]
-    exact (hmem v).symm
-  calc
-    {v | v ∈ c.support}.ncard = c.tail.support.toFinset.card := by
-      rw [Set.ncard_eq_toFinset_card']
-      exact congrArg Finset.card hfinset
-    _ = c.tail.support.length := List.toFinset_card_of_nodup hc.isPath_tail.support_nodup
-    _ = c.length := by
-      rw [c.tail.length_support, Walk.length_tail]
-      have hpos := Walk.not_nil_iff_lt_length.mp hnil
-      omega
-
 /-- Dropping the repeated final vertex of a cycle does not change support membership. -/
 private theorem IsCycle.mem_dropLast_support_iff {c : G.Walk x x}
     (hc : c.IsCycle) (v : V) :
@@ -113,6 +78,24 @@ private theorem IsCycle.finLengthEquivSupport_apply {c : G.Walk x x}
     (hc.finLengthEquivSupport i).1 = c.getVert i := by
   classical
   simp [IsCycle.finLengthEquivSupport, c.getVert_eq_support_getElem i.isLt.le]
+
+private theorem IsCycle.getVert_finLengthEquivSupport_symm {c : G.Walk x x}
+    (hc : c.IsCycle) (v : {v // v ∈ c.support}) :
+    c.getVert (hc.finLengthEquivSupport.symm v) = v.val := by
+  rw [← hc.finLengthEquivSupport_apply, Equiv.apply_symm_apply]
+
+private theorem IsCycle.getVert_injective_fin {c : G.Walk x x} (hc : c.IsCycle) :
+    Function.Injective (fun i : Fin c.length ↦ c.getVert i) := by
+  intro i j hij
+  apply hc.finLengthEquivSupport.injective
+  apply Subtype.ext
+  simpa using hij
+
+/-- A cycle has as many support vertices as edges. -/
+private theorem IsCycle.ncard_support_eq_length {c : G.Walk x x}
+    (hc : c.IsCycle) : {v | v ∈ c.support}.ncard = c.length := by
+  rw [← Nat.card_coe_set_eq]
+  exact (Nat.card_congr hc.finLengthEquivSupport.symm).trans (Nat.card_fin _)
 
 /-- The graph induced by the vertices outside a closed walk. -/
 private def outsideGraph (c : G.Walk x x) : SimpleGraph {v // v ∉ c.support} :=
@@ -1375,18 +1358,10 @@ private theorem trailSystemMultigraph_cycle_degree_sum_even [Finite V]
       (t := cycleVertices) (fun i _ ↦ c.getVert i) ?_ ?_ ?_ ?_
     · intro i _
       simp [cycleVertices]
-    · intro i _ j _ hij
-      apply hc.finLengthEquivSupport.injective
-      apply Subtype.ext
-      simpa using hij
+    · exact fun _ _ _ _ hij ↦ hc.getVert_injective_fin hij
     · intro v hv
       have hvc : v ∈ c.support := by simpa [cycleVertices] using hv
-      let v' : {z : V // z ∈ c.support} := ⟨v, hvc⟩
-      let i := hc.finLengthEquivSupport.symm v'
-      refine ⟨i, Finset.mem_univ _, ?_⟩
-      apply (hc.finLengthEquivSupport_apply i).symm.trans
-      simpa only [i, v'] using
-        congrArg Subtype.val (hc.finLengthEquivSupport.apply_symm_apply v')
+      exact ⟨_, Finset.mem_univ _, hc.getVert_finLengthEquivSupport_symm ⟨v, hvc⟩⟩
     · intro i _
       rfl
   rw [hsum]
@@ -1500,13 +1475,6 @@ private def cycleCopyMultigraph (c : G.Walk x x) [NeZero c.length]
     apply G.mem_edgeSet.mp
     rw [← he]
     exact G.mem_edgeSet.mpr hadj
-
-private theorem IsCycle.getVert_injective_fin {c : G.Walk x x} (hc : c.IsCycle) :
-    Function.Injective (fun i : Fin c.length ↦ c.getVert i) := by
-  intro i j hij
-  apply hc.finLengthEquivSupport.injective
-  apply Subtype.ext
-  simpa using hij
 
 private theorem IsCycle.getVert_succ_eq_add_one {c : G.Walk x x} (hc : c.IsCycle)
     [NeZero c.length] (i : Fin c.length) :
@@ -1806,12 +1774,8 @@ private theorem cycleEulerization_even_degree [Finite V]
   let q := c.cycleEulerizationCompletion hc cover
   rw [cycleEulerizationMultigraph, EdgeIndexedMultigraph.disjointSum_degree]
   by_cases hv : v ∈ c.support
-  · let v' : {z : V // z ∈ c.support} := ⟨v, hv⟩
-    let i := hc.finLengthEquivSupport.symm v'
-    have hvi : c.getVert i = v := by
-      apply (hc.finLengthEquivSupport_apply i).symm.trans
-      simpa only [i, v'] using
-        congrArg Subtype.val (hc.finLengthEquivSupport.apply_symm_apply v')
+  · let i := hc.finLengthEquivSupport.symm ⟨v, hv⟩
+    have hvi : c.getVert i = v := hc.getVert_finLengthEquivSupport_symm ⟨v, hv⟩
     rw [← hvi, c.cycleCopyMultigraph_degree_getVert hc]
     change Even ((c.trailSystemMultigraph cover).degree (c.getVert i) +
       (q.copies (i - 1) + q.copies i))
@@ -3552,11 +3516,30 @@ end SimpleGraph
 
 namespace SimpleGraph
 
+private theorem EdgeIndexedMultigraph.exists_compressed_eulerian {V E T : Type*}
+    [finV : Finite V] [finE : Finite E] [finT : Finite T] (M : EdgeIndexedMultigraph V E)
+    (transition : T → M.EdgeTransition) (hinj : Function.Injective (M.transitionEdge transition))
+    (heven : ∀ v, Even (M.degree v))
+    (hconn : (M.compressTransitions transition).underlying.Connected) :
+    ∃ (u : V) (p : (M.compressTransitions transition).IndexedWalk u u), p.IsEulerian :=
+  (M.compressTransitions transition).exists_indexedEulerian hconn
+    (M.compressTransitions_even_degree transition hinj heven)
+
 namespace Walk
 
 universe u
 
 variable {V : Type u} {G : SimpleGraph V} {x : V}
+
+private theorem cutAugmentedTrailMultigraph_even_degree [fin : Finite V]
+    (c : G.Walk x x) (hc : c.IsCycle)
+    (cover : (D : c.outsideGraph.ConnectedComponent) → c.ComponentTrailCover D)
+    [nz : NeZero c.length] (cut : ActiveCycleCopy (c.cycleEulerizationCompletion hc cover)) :
+    let q := c.cycleEulerizationCompletion hc cover
+    ∀ v, Even ((c.cutAugmentedTrailMultigraph cover q cut).degree v) := by
+  let q := c.cycleEulerizationCompletion hc cover
+  exact (c.augmentedTrailMultigraph cover q).eraseParallelPair_even_degree
+    (c.cycleParallelPair cover q cut.2) (c.cycleEulerization_even_degree hc cover)
 
 /-- Let `c` be a cycle in a graph on finitely many vertices, let `cover` give trail covers of the
 components outside `c`, and suppose its parity completion has no copy at the position `k` (`hk`) or
@@ -3574,19 +3557,12 @@ private theorem exists_split_compressed_eulerian [Finite V] (c : G.Walk x x)
     let transition := c.splitCycleTransition hc cover q k hlast
     ∃ (u : V) (p : (M.compressTransitions transition).IndexedWalk u u),
       p.IsEulerian := by
-  classical
-  dsimp only
   let q := c.cycleEulerizationCompletion hc cover
-  let M := c.augmentedTrailMultigraph cover q
-  let transition := c.splitCycleTransition hc cover q k hlast
-  have hinj : Function.Injective (M.transitionEdge transition) :=
-    c.splitCycleTransition_edge_injective hc cover q k hlast
-  have heven : ∀ v, Even ((M.compressTransitions transition).degree v) := by
-    intro v
-    apply M.compressTransitions_even_degree transition hinj
-    exact c.cycleEulerization_even_degree hc cover
-  exact (M.compressTransitions transition).exists_indexedEulerian
-    (c.splitCompressedMultigraph_connected hc cover q k hlast hk) heven
+  exact (c.augmentedTrailMultigraph cover q).exists_compressed_eulerian
+    (c.splitCycleTransition hc cover q k hlast)
+    (c.splitCycleTransition_edge_injective hc cover q k hlast)
+    (c.cycleEulerization_even_degree hc cover)
+    (c.splitCompressedMultigraph_connected hc cover q k hlast hk)
 
 /-- The compressed closing-edge-cut transition multigraph has an Euler circuit. -/
 private theorem exists_forwardLastCut_compressed_eulerian [Finite V]
@@ -3601,24 +3577,13 @@ private theorem exists_forwardLastCut_compressed_eulerian [Finite V]
     let transition := c.forwardLastCutCycleTransition hc cover q hlast
     ∃ (u : V) (p : (M.compressTransitions transition).IndexedWalk u u),
       p.IsEulerian := by
-  classical
-  dsimp only
   let q := c.cycleEulerizationCompletion hc cover
   let cut := lastActiveCycleCopy q hlast
-  let M := c.cutAugmentedTrailMultigraph cover q cut
-  let transition := c.forwardLastCutCycleTransition hc cover q hlast
-  have hbase : ∀ v, Even (M.degree v) := by
-    intro v
-    apply (c.augmentedTrailMultigraph cover q).eraseParallelPair_even_degree
-      (c.cycleParallelPair cover q cut.2)
-    exact c.cycleEulerization_even_degree hc cover
-  have hinj : Function.Injective (M.transitionEdge transition) :=
-    c.forwardLastCutCycleTransition_edge_injective hc cover q hlast
-  have heven : ∀ v, Even ((M.compressTransitions transition).degree v) := by
-    intro v
-    exact M.compressTransitions_even_degree transition hinj hbase v
-  exact (M.compressTransitions transition).exists_indexedEulerian
-    (c.forwardLastCutCompressedMultigraph_connected hc cover q hlast) heven
+  exact (c.cutAugmentedTrailMultigraph cover q cut).exists_compressed_eulerian
+    (c.forwardLastCutCycleTransition hc cover q hlast)
+    (c.forwardLastCutCycleTransition_edge_injective hc cover q hlast)
+    (c.cutAugmentedTrailMultigraph_even_degree hc cover cut)
+    (c.forwardLastCutCompressedMultigraph_connected hc cover q hlast)
 
 /-- The compressed distinguished-edge-cut transition multigraph has an Euler circuit. -/
 private theorem exists_cutSplit_compressed_eulerian [Finite V] (c : G.Walk x x)
@@ -3633,23 +3598,12 @@ private theorem exists_cutSplit_compressed_eulerian [Finite V] (c : G.Walk x x)
     let transition := c.cutSplitCycleTransition hc cover q cut hlast
     ∃ (u : V) (p : (M.compressTransitions transition).IndexedWalk u u),
       p.IsEulerian := by
-  classical
-  dsimp only
   let q := c.cycleEulerizationCompletion hc cover
-  let M := c.cutAugmentedTrailMultigraph cover q cut
-  let transition := c.cutSplitCycleTransition hc cover q cut hlast
-  have hbase : ∀ v, Even (M.degree v) := by
-    intro v
-    apply (c.augmentedTrailMultigraph cover q).eraseParallelPair_even_degree
-      (c.cycleParallelPair cover q cut.2)
-    exact c.cycleEulerization_even_degree hc cover
-  have hinj : Function.Injective (M.transitionEdge transition) :=
-    c.cutSplitCycleTransition_edge_injective hc cover q cut hlast
-  have heven : ∀ v, Even ((M.compressTransitions transition).degree v) := by
-    intro v
-    exact M.compressTransitions_even_degree transition hinj hbase v
-  exact (M.compressTransitions transition).exists_indexedEulerian
-    (c.cutSplitCompressedMultigraph_connected hc cover q cut hlast) heven
+  exact (c.cutAugmentedTrailMultigraph cover q cut).exists_compressed_eulerian
+    (c.cutSplitCycleTransition hc cover q cut hlast)
+    (c.cutSplitCycleTransition_edge_injective hc cover q cut hlast)
+    (c.cutAugmentedTrailMultigraph_even_degree hc cover cut)
+    (c.cutSplitCompressedMultigraph_connected hc cover q cut hlast)
 
 end Walk
 
@@ -3898,21 +3852,8 @@ private theorem markedVertexListing_isChain (start : Fin C.size)
     (C.markedVertexListing M start marked).IsChain R := by
   rw [markedVertexListing, List.isChain_ofFn]
   intro i hi
-  have hi0 : i < C.size := by omega
-  by_cases hnext : i + 1 < C.size
-  · simp only [closedRotatedPosition, dite_eq_left hi0, dite_eq_left hnext]
-    rw [C.rotatedPosition_succ M start i hnext]
-    exact hstep _
-  · have hilast : i = C.size - 1 := by omega
-    simp only [closedRotatedPosition, dite_eq_left hi0, dite_eq_right hnext]
-    have hpos : C.rotatedPosition M start ⟨i, hi0⟩ =
-        C.rotatedPosition M start
-          ⟨C.size - 1, by have := C.size_pos; omega⟩ := by
-      congr
-    rw [hpos]
-    simpa only [C.cyclicNext_rotatedPosition_last M start] using
-      hstep (C.rotatedPosition M start
-        ⟨C.size - 1, by have := C.size_pos; omega⟩)
+  rw [C.closedRotatedPosition_succ M start i (by omega)]
+  exact hstep _
 
 /-- Keep an unmarked cyclic occurrence and discard a marked occurrence. -/
 private def keptVertex (marked : Fin C.size → Bool) (i : Fin C.size) : Option V :=
@@ -3953,50 +3894,34 @@ private theorem mem_keptCoreVertices (start : Fin C.size)
   rw [keptCoreVertices, List.mem_filterMap]
   exact ⟨i, C.mem_rotatedPositions M start i, by simp [keptVertex, hi]⟩
 
+private theorem rotatedPositions_ne_nil (start : Fin C.size) :
+    C.rotatedPositions M start ≠ [] :=
+  List.ne_nil_of_mem (C.mem_rotatedPositions M start start)
+
+private theorem rotatedPositions_eq_cons (start : Fin C.size) :
+    ∃ l, C.rotatedPositions M start = start :: l := by
+  have h := C.rotatedPositions_ne_nil M start
+  have hhead : (C.rotatedPositions M start).head h = start := by
+    simp only [rotatedPositions, List.head_ofFn]
+    apply Fin.ext
+    simp [rotatedPosition, Fin.val_add, Nat.mod_eq_of_lt start.isLt]
+  exact ⟨_, by simpa only [hhead] using (List.cons_head_tail h).symm⟩
+
 private theorem rotatedPositions_eq_cons_cons (start : Fin C.size)
     (hsize : 2 ≤ C.size) :
     ∃ l, C.rotatedPositions M start =
       start :: cyclicNext C.size C.size_pos start :: l := by
-  have hlength : (C.rotatedPositions M start).length = C.size := by
-    simp [rotatedPositions]
-  have hget0 : (C.rotatedPositions M start)[0]? = some start := by
-    change (List.ofFn fun i ↦ C.rotatedPosition M start i)[0]? = some start
-    rw [List.getElem?_ofFn]
-    simp only [dite_eq_left C.size_pos]
-    congr 1
-    apply Fin.ext
-    simp [rotatedPosition, Fin.val_add, Nat.mod_eq_of_lt start.isLt]
+  obtain ⟨l, hl⟩ := C.rotatedPositions_eq_cons M start
   have hget1 : (C.rotatedPositions M start)[1]? =
       some (cyclicNext C.size C.size_pos start) := by
-    change (List.ofFn fun i ↦ C.rotatedPosition M start i)[1]? = _
-    rw [List.getElem?_ofFn]
-    split
-    · rename_i hone
-      congr 1
-    · omega
-  cases hrot : C.rotatedPositions M start with
-  | nil =>
-      exfalso
-      rw [hrot] at hlength
-      simp at hlength
-      omega
-  | cons a l =>
-      cases hl : l with
-      | nil =>
-          exfalso
-          rw [hrot, hl] at hlength
-          simp at hlength
-          omega
-      | cons b t =>
-          rw [hrot, hl] at hget0 hget1
-          have ha : a = start := by
-            simpa only [List.getElem?_cons_zero, Option.some.injEq] using hget0
-          have hb : b = cyclicNext C.size C.size_pos start := by
-            simpa only [List.getElem?_cons_succ, List.getElem?_cons_zero,
-              Option.some.injEq] using hget1
-          rw [ha, hb]
-          refine ⟨t, ?_⟩
-          rfl
+    rw [rotatedPositions, List.getElem?_ofFn, dite_eq_left (show 1 < C.size from hsize)]
+    rfl
+  rw [hl] at hget1 ⊢
+  cases l with
+  | nil => simp at hget1
+  | cons a t =>
+    have ha : a = cyclicNext C.size C.size_pos start := Option.some.inj hget1
+    exact ⟨t, by rw [ha]⟩
 
 /-- If the start and its successor are unmarked, they begin the kept cyclic listing. -/
 private theorem keptVertexListing_eq_root_next (start : Fin C.size)
@@ -4012,27 +3937,17 @@ private theorem keptVertexListing_eq_root_next (start : Fin C.size)
   simp [keptVertex, hstart, hnext]
 
 private theorem getLast_rotatedPositions (start : Fin C.size) :
-    (C.rotatedPositions M start).getLast (by
-      intro h
-      have hlength := congrArg List.length h
-      have hzero : C.size = 0 := by simpa [rotatedPositions] using hlength
-      exact Nat.ne_of_gt C.size_pos hzero) =
+    (C.rotatedPositions M start).getLast (C.rotatedPositions_ne_nil M start) =
       cyclicPrev C.size C.size_pos start := by
-  have hfn : (List.ofFn fun i ↦ C.rotatedPosition M start i) ≠ [] := by
-    intro h
-    have hlength := congrArg List.length h
-    have hzero : C.size = 0 := by simpa using hlength
-    exact Nat.ne_of_gt C.size_pos hzero
-  have hlast : (C.rotatedPositions M start).getLast (by
-      simpa only [rotatedPositions] using hfn) =
-      C.rotatedPosition M start
-        ⟨C.size - 1, by have := C.size_pos; omega⟩ := by
-    simpa only [rotatedPositions] using List.getLast_ofFn hfn
-  rw [hlast]
-  have hnext := C.cyclicNext_rotatedPosition_last M start
-  have hprev := congrArg (cyclicPrev C.size C.size_pos) hnext
-  rw [cyclicPrev_next] at hprev
-  exact hprev
+  simp only [rotatedPositions, List.getLast_ofFn]
+  simpa only [cyclicPrev_next] using
+    congrArg (cyclicPrev C.size C.size_pos) (C.cyclicNext_rotatedPosition_last M start)
+
+private theorem keptCoreVertices_eq_cons (start : Fin C.size)
+    (marked : Fin C.size → Bool) (hstart : marked start = false) :
+    ∃ l, C.keptCoreVertices M start marked = C.vertex start :: l := by
+  obtain ⟨l, hl⟩ := C.rotatedPositions_eq_cons M start
+  exact ⟨l.filterMap (C.keptVertex M marked), by simp [keptCoreVertices, hl, keptVertex, hstart]⟩
 
 /-- If the start and its predecessor are unmarked, they end the kept cyclic listing. -/
 private theorem keptVertexListing_eq_prev_root (start : Fin C.size)
@@ -4040,102 +3955,39 @@ private theorem keptVertexListing_eq_prev_root (start : Fin C.size)
     (hprev : marked (cyclicPrev C.size C.size_pos start) = false) :
     ∃ l, C.keptVertexListing M start marked =
       l ++ [C.vertex (cyclicPrev C.size C.size_pos start), C.vertex start] := by
-  have hrot : C.rotatedPositions M start ≠ [] := by
-    intro h
-    have hlength := congrArg List.length h
-    have hzero : C.size = 0 := by simpa [rotatedPositions] using hlength
-    exact Nat.ne_of_gt C.size_pos hzero
-  have hcore : C.keptCoreVertices M start marked ≠ [] := by
-    have hmem : C.vertex start ∈ C.keptCoreVertices M start marked := by
-      rw [keptCoreVertices, List.mem_filterMap]
-      exact ⟨start, C.mem_rotatedPositions M start start,
-        by simp [keptVertex, hstart]⟩
-    exact List.ne_nil_of_mem hmem
+  obtain ⟨l, hl⟩ := C.keptCoreVertices_eq_cons M start marked hstart
+  have hcore : C.keptCoreVertices M start marked ≠ [] := by simp [hl]
   have hlast : (C.keptCoreVertices M start marked).getLast hcore =
       C.vertex (cyclicPrev C.size C.size_pos start) := by
-    change ((C.rotatedPositions M start).filterMap
-      (C.keptVertex M marked)).getLast _ = _
-    apply List.getLast_filterMap_of_eq_some hrot
+    apply List.getLast_filterMap_of_eq_some (C.rotatedPositions_ne_nil M start)
     rw [C.getLast_rotatedPositions M start]
     simp [keptVertex, hprev]
-  let core := C.keptCoreVertices M start marked
-  have hdecomp : core.dropLast ++
-      [C.vertex (cyclicPrev C.size C.size_pos start)] = core := by
-    simpa only [core, hlast] using List.dropLast_append_getLast hcore
-  refine ⟨core.dropLast, ?_⟩
-  rw [keptVertexListing]
-  calc
-    C.keptCoreVertices M start marked ++ [C.vertex start] =
-        (core.dropLast ++
-          [C.vertex (cyclicPrev C.size C.size_pos start)]) ++
-          [C.vertex start] := congrArg (· ++ [C.vertex start]) hdecomp.symm
-    _ = core.dropLast ++
-        [C.vertex (cyclicPrev C.size C.size_pos start), C.vertex start] := by simp
+  refine ⟨(C.keptCoreVertices M start marked).dropLast, ?_⟩
+  simpa only [keptVertexListing, hlast, List.append_assoc, List.cons_append, List.nil_append]
+    using congrArg (· ++ [C.vertex start]) (List.dropLast_append_getLast hcore).symm
 
-private theorem keptCoreVertices_eq_cons (start : Fin C.size)
-    (marked : Fin C.size → Bool) (hstart : marked start = false)
-    (hunique : ∀ z, ∃! i, C.vertex i = z ∧ marked i = false) :
-    ∃ l, C.keptCoreVertices M start marked = C.vertex start :: l := by
-  have hrot : C.rotatedPositions M start ≠ [] := by
-    intro hnil
-    have hlength := congrArg List.length hnil
-    have hzero : C.size = 0 := by
-      simpa only [rotatedPositions, List.length_ofFn, List.length_nil] using hlength
-    exact Nat.ne_of_gt C.size_pos hzero
-  have hrotHead : (C.rotatedPositions M start).head hrot = start := by
-    have hfn : (List.ofFn fun i ↦ C.rotatedPosition M start i) ≠ [] := by
-      simpa only [rotatedPositions] using hrot
-    calc
-      (C.rotatedPositions M start).head hrot =
-          C.rotatedPosition M start ⟨0, C.size_pos⟩ := by
-        simpa only [rotatedPositions] using List.head_ofFn hfn
-      _ = start := by
-        apply Fin.ext
-        simp [rotatedPosition, Fin.val_add, Nat.mod_eq_of_lt start.isLt]
-  have hcore : C.keptCoreVertices M start marked ≠ [] := by
-    exact List.ne_nil_of_mem (C.mem_keptCoreVertices M start marked hunique (C.vertex start))
-  obtain ⟨a, l, hal⟩ := List.exists_cons_of_ne_nil hcore
-  have hhead : (C.keptCoreVertices M start marked).head hcore = C.vertex start := by
-    change ((C.rotatedPositions M start).filterMap
-      (C.keptVertex M marked)).head _ = C.vertex start
-    apply List.head_filterMap_of_eq_some hrot
-    rw [hrotHead]
-    simp [keptVertex, hstart]
-  have ha : a = C.vertex start := by
-    simpa [hal] using hhead
-  subst a
-  exact ⟨l, hal⟩
+private theorem keptVertexListing_tail_perm (start : Fin C.size)
+    (marked : Fin C.size → Bool) (hstart : marked start = false) :
+    (C.keptVertexListing M start marked).tail.Perm (C.keptCoreVertices M start marked) := by
+  obtain ⟨l, hl⟩ := C.keptCoreVertices_eq_cons M start marked hstart
+  rw [keptVertexListing, hl, List.cons_append, List.tail_cons]
+  exact List.perm_append_singleton _ _
 
 /-- Apart from the repeated closing root, the kept cyclic listing has no repetitions. -/
 private theorem keptVertexListing_tail_nodup (start : Fin C.size)
     (marked : Fin C.size → Bool) (hstart : marked start = false)
     (hunique : ∀ z, ∃! i, C.vertex i = z ∧ marked i = false) :
     (C.keptVertexListing M start marked).tail.Nodup := by
-  obtain ⟨l, hl⟩ := C.keptCoreVertices_eq_cons M start marked hstart hunique
-  have hn := C.keptCoreVertices_nodup M start marked hunique
-  rw [keptVertexListing, hl, List.cons_append, List.tail_cons]
-  rw [hl] at hn
-  have hn' := List.nodup_cons.mp hn
-  rw [List.nodup_append]
-  refine ⟨hn'.2, List.nodup_singleton _, ?_⟩
-  intro z hz z' hz'
-  rw [List.mem_singleton] at hz'
-  subst z'
-  exact fun h ↦ hn'.1 (h ▸ hz)
+  exact (C.keptVertexListing_tail_perm M start marked hstart).nodup_iff.mpr
+    (C.keptCoreVertices_nodup M start marked hunique)
 
 /-- Every vertex occurs in the noninitial part of the kept cyclic listing. -/
 private theorem mem_tail_keptVertexListing (start : Fin C.size)
     (marked : Fin C.size → Bool) (hstart : marked start = false)
     (hunique : ∀ z, ∃! i, C.vertex i = z ∧ marked i = false) (z : V) :
     z ∈ (C.keptVertexListing M start marked).tail := by
-  obtain ⟨l, hl⟩ := C.keptCoreVertices_eq_cons M start marked hstart hunique
-  have hz := C.mem_keptCoreVertices M start marked hunique z
-  rw [keptVertexListing, hl, List.cons_append, List.tail_cons]
-  by_cases hroot : z = C.vertex start
-  · subst z
-    simp
-  · rw [hl, List.mem_cons] at hz
-    exact List.mem_append_left _ (hz.resolve_left hroot)
+  exact (C.keptVertexListing_tail_perm M start marked hstart).mem_iff.mpr
+    (C.mem_keptCoreVertices M start marked hunique z)
 
 /-- The edge entering a cyclic position. -/
 private def incoming (i : Fin C.size) : E :=
@@ -4157,6 +4009,13 @@ private noncomputable def anchorMarked (anchor : V → E) (i : Fin C.size) : Boo
     classical
     exact decide (¬Keeps M C anchor i)
 
+private theorem incoming_ne_edge_of_vertex_eq {i j : Fin C.size}
+    (h : C.vertex i = C.vertex j) : C.incoming M i ≠ C.edge j := by
+  intro he
+  have hpos : cyclicPrev C.size C.size_pos i = j := C.edge_bijective.1 he
+  apply M.loopless (C.edge j) (C.vertex j)
+  rw [C.ends_edge, ← hpos, cyclicNext_prev, hpos, h]
+
 /-- An incident anchor selects exactly one cyclic pass through its vertex. -/
 private theorem existsUnique_keeps (anchor : V → E)
     (hinc : ∀ z, M.Inc z (anchor z)) (z : V) :
@@ -4165,50 +4024,16 @@ private theorem existsUnique_keeps (anchor : V → E)
   have hatMost : ∀ i j,
       C.vertex i = z ∧ Keeps M C anchor i →
       C.vertex j = z ∧ Keeps M C anchor j → i = j := by
-    intro i j hi hj
-    rcases hi with ⟨hiv, hiin | hiout⟩
-    <;> rcases hj with ⟨hjv, hjin | hjout⟩
-    · have hedge : cyclicPrev C.size C.size_pos i =
-          cyclicPrev C.size C.size_pos j := by
-        apply C.edge_bijective.1
-        calc
-          C.edge (cyclicPrev C.size C.size_pos i) = anchor (C.vertex i) := hiin
-          _ = anchor (C.vertex j) := congrArg anchor (hiv.trans hjv.symm)
-          _ = C.edge (cyclicPrev C.size C.size_pos j) := hjin.symm
-      have := congrArg (cyclicNext C.size C.size_pos) hedge
-      simpa using this
-    · have hedge : cyclicPrev C.size C.size_pos i = j := by
-        apply C.edge_bijective.1
-        calc
-          C.edge (cyclicPrev C.size C.size_pos i) = anchor (C.vertex i) := hiin
-          _ = anchor (C.vertex j) := congrArg anchor (hiv.trans hjv.symm)
-          _ = C.edge j := hjout.symm
-      have hij : i = cyclicNext C.size C.size_pos j := by
-        calc
-          i = cyclicNext C.size C.size_pos
-              (cyclicPrev C.size C.size_pos i) :=
-            (cyclicNext_prev C.size C.size_pos i).symm
-          _ = cyclicNext C.size C.size_pos j := congrArg _ hedge
-      exfalso
-      apply M.loopless (C.edge j) z
-      rw [C.ends_edge, hjv, ← hij, hiv]
-    · have hedge : i = cyclicPrev C.size C.size_pos j := by
-        apply C.edge_bijective.1
-        calc
-          C.edge i = anchor (C.vertex i) := hiout
-          _ = anchor (C.vertex j) := congrArg anchor (hiv.trans hjv.symm)
-          _ = C.edge (cyclicPrev C.size C.size_pos j) := hjin.symm
-      have hji : j = cyclicNext C.size C.size_pos i := by
-        calc
-          j = cyclicNext C.size C.size_pos
-              (cyclicPrev C.size C.size_pos j) :=
-            (cyclicNext_prev C.size C.size_pos j).symm
-          _ = cyclicNext C.size C.size_pos i := congrArg _ hedge.symm
-      exfalso
-      apply M.loopless (C.edge i) z
-      rw [C.ends_edge, hiv, ← hji, hjv]
-    · apply C.edge_bijective.1
-      exact hiout.trans ((congrArg anchor (hiv.trans hjv.symm)).trans hjout.symm)
+    rintro i j ⟨hiv, hi⟩ ⟨hjv, hj⟩
+    have hv := hiv.trans hjv.symm
+    have ha := congrArg anchor hv
+    rcases hi with hi | hi <;> rcases hj with hj | hj
+    · have hprev : cyclicPrev C.size C.size_pos i = cyclicPrev C.size C.size_pos j :=
+        C.edge_bijective.1 (hi.trans (ha.trans hj.symm))
+      simpa using congrArg (cyclicNext C.size C.size_pos) hprev
+    · exact (C.incoming_ne_edge_of_vertex_eq M hv (hi.trans (ha.trans hj.symm))).elim
+    · exact (C.incoming_ne_edge_of_vertex_eq M hv.symm (hj.trans (ha.symm.trans hi.symm))).elim
+    · exact C.edge_bijective.1 (hi.trans (ha.trans hj.symm))
   obtain ⟨j, hj⟩ := C.edge_bijective.2 (anchor z)
   have hzends : z ∈ s(C.vertex j,
       C.vertex (cyclicNext C.size C.size_pos j)) := by
@@ -4373,16 +4198,7 @@ private theorem keeps_of_degree_eq_two (anchor : V → E)
     simp [incidence, EdgeIndexedMultigraph.Inc]
   have houtgoing : C.edge i ∈ incidence := by
     simp [incidence, EdgeIndexedMultigraph.Inc, C.ends_edge]
-  have hedges_ne : C.incoming M i ≠ C.edge i := by
-    intro hedges
-    have hpositions : cyclicPrev C.size C.size_pos i = i := by
-      apply C.edge_bijective.1
-      simpa only [incoming] using hedges
-    have hnext : cyclicNext C.size C.size_pos i = i := by
-      have h := congrArg (cyclicNext C.size C.size_pos) hpositions
-      simpa using h.symm
-    apply M.loopless (C.edge i) (C.vertex i)
-    rw [C.ends_edge, hnext]
+  have hedges_ne : C.incoming M i ≠ C.edge i := C.incoming_ne_edge_of_vertex_eq M rfl
   have hincidence_card : incidence.ncard = 2 := by
     simpa [incidence, EdgeIndexedMultigraph.degree] using hdegree
   have hincidence_finite : incidence.Finite :=
@@ -4671,11 +4487,8 @@ private theorem IsCycle.exists_incident_anchor {E : Type*} {c : G.Walk x x}
   refine ⟨anchor, ?_, ?_⟩
   · intro v
     by_cases hv : v ∈ c.support
-    · have hindex : c.getVert (cycleIndex v hv) = v := by
-        have heq := hc.finLengthEquivSupport.apply_symm_apply ⟨v, hv⟩
-        have hval := congrArg Subtype.val heq
-        rw [hc.finLengthEquivSupport_apply] at hval
-        exact hval
+    · have hindex : c.getVert (cycleIndex v hv) = v :=
+        hc.getVert_finLengthEquivSupport_symm ⟨v, hv⟩
       simp only [anchor, dite_eq_left hv]
       have h := hcycleInc (cycleIndex v hv)
       simpa only [hindex] using h
@@ -4684,10 +4497,7 @@ private theorem IsCycle.exists_incident_anchor {E : Type*} {c : G.Walk x x}
   · intro i
     have hmem : c.getVert i ∈ c.support := c.getVert_mem_support i
     have hindex : cycleIndex (c.getVert i) hmem = i := by
-      apply hc.finLengthEquivSupport.injective
-      rw [hc.finLengthEquivSupport.apply_symm_apply]
-      apply Subtype.ext
-      exact (hc.finLengthEquivSupport_apply i).symm
+      exact hc.getVert_injective_fin (hc.getVert_finLengthEquivSupport_symm ⟨_, hmem⟩)
     simp [anchor, hmem, hindex]
 
 /-- Every edge of an augmented trail multigraph is an edge of the original graph square. -/
@@ -5666,10 +5476,7 @@ private theorem IsVertexConnected.hasStrongSquareCycle_card
         have hclength : 0 < c.length := lt_of_lt_of_le (by omega) hc.three_le_length
         let _ : NeZero c.length := ⟨Nat.ne_of_gt hclength⟩
         let k := hc.finLengthEquivSupport.symm ⟨y, hbound.1⟩
-        have hky : c.getVert k = y := by
-          apply (hc.finLengthEquivSupport_apply k).symm.trans
-          simpa only [k] using congrArg Subtype.val
-            (hc.finLengthEquivSupport.apply_symm_apply ⟨y, hbound.1⟩)
+        have hky : c.getVert k = y := hc.getVert_finLengthEquivSupport_symm ⟨y, hbound.1⟩
         have hk0 : k ≠ 0 := by
           intro hk
           apply hyx

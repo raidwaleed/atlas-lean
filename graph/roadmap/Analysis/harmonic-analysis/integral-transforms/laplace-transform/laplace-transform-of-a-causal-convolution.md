@@ -6,6 +6,12 @@ $$\mathcal{L}(h * x)(s) = \mathcal{L}h(s)\, \mathcal{L}x(s).$$
 
 For a matrix-valued kernel acting on vector signals the same identity holds with the matrix product taken in the order $\mathcal{L}h(s)\,\mathcal{L}x(s)$, applying the scalar case entrywise.
 
+## Proof sketch
+
+One proof uses:
+
+- [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md): convergence of $\mathcal{L}h$ and $\mathcal{L}x$ for $\operatorname{Re} s > \sigma_0$, once $h$ and $x$ are changed on a null set so that their bounds hold for every $t\ge0$.
+
 ## Sources
 
 - M. Vetterli, J. Kovačević and V. K. Goyal, *Foundations of Signal Processing*, Cambridge University Press, 2014 (free version v1.1), <https://fourierandwavelets.org/FSP_v1.1_2014.pdf>, Section 4.4.6, Definition 4.12 (Laplace transform, p. 379) and Table 4.2, the convolution property $(h * x)(t) \leftrightarrow H(s) X(s)$ with region of convergence containing $\mathrm{ROC}_h \cap \mathrm{ROC}_x$ (p. 380). The one-sided causal statement with exponential bounds is on the page.

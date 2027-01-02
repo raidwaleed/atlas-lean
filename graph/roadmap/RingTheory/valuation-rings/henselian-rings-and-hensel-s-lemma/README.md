@@ -1,5 +1,8 @@
 # Henselian rings and Hensel's lemma
 
+Mathematics Subject Classification (MSC2020): 13J15.
+
+- [Henselian rings: core results](henselian-rings-core-results.md)
 - [Hensel lifting of monic coprime factorizations](exists-monic-coprime-factorization-of-is.md)
 - [Hensel lifting of monic coprime factorizations, with degrees](exists-monic-coprime-factorization-of-is-2.md)
 - [Local homomorphisms reflect coprimality with a monic polynomial](is-coprime-of-is-coprime-map.md)

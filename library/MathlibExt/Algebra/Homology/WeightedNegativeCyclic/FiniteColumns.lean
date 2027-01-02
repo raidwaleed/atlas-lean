@@ -205,7 +205,7 @@ def complex (k : ℕ) : CochainComplex (ModuleCat.{u} R) ℤ :=
 def projection (k : ℕ) : M.complex ⟶ complex M k :=
   CochainComplex.ofHom (fun n => (M.termIso n).hom ≫ restrict G p n k) (fun n => by
     simp only [complex, CochainComplex.of_d, Category.assoc]
-    rw [← differential_restrict, ← Category.assoc, ← M.differential_eq, Category.assoc])
+    rw [← differential_restrict, ← Category.assoc, M.differential_eq, Category.assoc])
 
 /-- The projection has precisely the original term normalization followed by finite restriction. -/
 @[simp]
@@ -225,7 +225,7 @@ instance projection_epi (k : ℕ) : Epi (projection M k) :=
 def bonding {k l : ℕ} (h : k ≤ l) : complex M l ⟶ complex M k :=
   CochainComplex.ofHom (fun n => cut G p n h) (fun n => by
     simp only [complex, CochainComplex.of_d]
-    exact (differential_cut G p n h).symm)
+    symm; exact (differential_cut G p n h).symm)
 
 /-- The bonding map has the original finite forgetting components. -/
 @[simp]

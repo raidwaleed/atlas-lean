@@ -263,250 +263,41 @@ theorem tensorPowAddIso_hom_assoc (X : C) (m n k : ℕ) :
       (tensorPowAddIso X (m + n) k).hom ≫
         ((tensorPowAddIso X m n).hom ▷ tensorPowObj X k) ≫
         (associator _ _ _).hom := by
-  simp only [← eqToIso.hom, ← id_tensorHom, ← tensorHom_id]
   induction k with
   | zero =>
-    have hr : (m + n) + 0 = m + (n + 0) := rfl
-    have hAeq : Nat.add_assoc m n 0 = hr := rfl
-    rw [hAeq] at ⊢
-    have hA1 : (eqToIso (congrArg (tensorPowObj X) hr)).hom = 𝟙 _ := rfl
-    rw [hA1, Category.id_comp] at ⊢
-    have hN0 : (tensorPowAddIso X m (n + 0)).hom =
-        (tensorPowAddIso X m n).hom := rfl
-    rw [hN0] at ⊢
-    have hR1 : (tensorPowAddIso X n 0).hom =
-        (rightUnitor (tensorPowObj X n)).symm.hom :=
-      tensorPowAddIso_hom_zero_right X n
-    have hR2 : (tensorPowAddIso X (m + n) 0).hom =
-        (rightUnitor (tensorPowObj X (m + n))).symm.hom :=
-      tensorPowAddIso_hom_zero_right X (m + n)
-    rw [hR1, hR2] at ⊢
-    change (tensorPowAddIso X m n).hom ≫
-        (𝟙 _ ⊗ₘ (rightUnitor (tensorPowObj X n)).inv) =
-      (rightUnitor (tensorPowObj X (m + n))).inv ≫
-        ((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 _) ≫
-        (associator (tensorPowObj X m)
-          (tensorPowObj X n) (𝟙_ C)).hom
-    have hTinv : (rightUnitor
-          (tensorPowObj X m ⊗ tensorPowObj X n)).inv =
-        (𝟙 (tensorPowObj X m) ⊗ₘ (rightUnitor (tensorPowObj X n)).inv) ≫
-        (associator (tensorPowObj X m)
-          (tensorPowObj X n) (𝟙_ C)).inv := by
-      have h := rightUnitor_tensor_inv
-        (tensorPowObj X m) (tensorPowObj X n)
-      rwa [← id_tensorHom] at h
-    have hNat := rightUnitor_naturality (tensorPowAddIso X m n).hom
-    have hNat' : ((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 _) ≫
-        (rightUnitor (tensorPowObj X m ⊗ tensorPowObj X n)).hom =
-        (rightUnitor (tensorPowObj X (m + n))).hom ≫
-          (tensorPowAddIso X m n).hom := by
-      rw [tensorHom_id]
-      exact hNat
-    have hVW : (rightUnitor (tensorPowObj X (m + n))).inv ≫
-        ((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 _) =
-        (tensorPowAddIso X m n).hom ≫
-        (rightUnitor (tensorPowObj X m ⊗ tensorPowObj X n)).inv := by
-      have h1 : (rightUnitor (tensorPowObj X (m + n))).hom ≫
-          ((rightUnitor (tensorPowObj X (m + n))).inv ≫
-          ((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 _)) =
-          (rightUnitor (tensorPowObj X (m + n))).hom ≫
-          ((tensorPowAddIso X m n).hom ≫
-          (rightUnitor (tensorPowObj X m ⊗ tensorPowObj X n)).inv) := by
-        rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp,
-          ← Category.assoc, ← hNat', Category.assoc, Iso.hom_inv_id,
-          Category.comp_id]
-      exact (Iso.cancel_iso_hom_left (rightUnitor (tensorPowObj X (m + n))) _ _).mp h1
-    rw [← Category.assoc, hVW, Category.assoc, hTinv,
-      Category.assoc, Iso.inv_hom_id, Category.comp_id] at ⊢
+    change 𝟙 _ ≫ (tensorPowAddIso X m n).hom ≫ tensorPowObj X m ◁ (ρ_ (tensorPowObj X n)).inv =
+      (ρ_ (tensorPowObj X (m + n))).inv ≫ (tensorPowAddIso X m n).hom ▷ (𝟙_ C) ≫
+        (α_ (tensorPowObj X m) (tensorPowObj X n) (𝟙_ C)).hom
+    rw [Category.id_comp, ← rightUnitor_inv_naturality_assoc, rightUnitor_tensor_inv,
+      Category.assoc, Iso.inv_hom_id, Category.comp_id]
   | succ k ih =>
-    have hAddR : (tensorPowAddIso X (m + n) (k + 1)).hom =
-          (tensorIso (tensorPowAddIso X (m + n) k) (Iso.refl X)).hom ≫
-          (associator (tensorPowObj X (m + n))
-            (tensorPowObj X k) X).hom := rfl
-    have hAddM : (tensorPowAddIso X m (n + (k + 1))).hom =
-          (tensorIso (tensorPowAddIso X m (n + k)) (Iso.refl X)).hom ≫
-          (associator (tensorPowObj X m)
-            (tensorPowObj X (n + k)) X).hom := rfl
-    have hAddN : (tensorPowAddIso X n (k + 1)).hom =
-          (tensorIso (tensorPowAddIso X n k) (Iso.refl X)).hom ≫
-          (associator (tensorPowObj X n)
-            (tensorPowObj X k) X).hom := rfl
-    have hIsoR : (tensorIso
-        (tensorPowAddIso X (m + n) k) (Iso.refl X)).hom =
-        (tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X := rfl
-    have hIsoM : (tensorIso
-        (tensorPowAddIso X m (n + k)) (Iso.refl X)).hom =
-        (tensorPowAddIso X m (n + k)).hom ⊗ₘ 𝟙 X := rfl
-    have hIsoN : (tensorIso (tensorPowAddIso X n k) (Iso.refl X)).hom =
-        (tensorPowAddIso X n k).hom ⊗ₘ 𝟙 X := rfl
-    have hD : Nat.add_assoc m n (k + 1) =
-        congrArg Nat.succ (Nat.add_assoc m n k) := rfl
-    rw [hD] at ⊢
-    rw [hAddR, hAddM, hAddN, hIsoR, hIsoM, hIsoN] at ⊢
-    change (eqToIso (congrArg (fun j => tensorPowObj X j ⊗ X)
-            (Nat.add_assoc m n k))).hom ≫
-          (((tensorPowAddIso X m (n + k)).hom ⊗ₘ 𝟙 X) ≫
-          (associator (tensorPowObj X m)
-            (tensorPowObj X (n + k)) X).hom) ≫
-          (𝟙 _ ⊗ₘ (((tensorPowAddIso X n k).hom ⊗ₘ 𝟙 X) ≫
-            (associator (tensorPowObj X n)
-              (tensorPowObj X k) X).hom)) =
-        (((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X) ≫
-        (associator (tensorPowObj X (m + n))
-          (tensorPowObj X k) X).hom) ≫
-        (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 _) ≫
-        (associator (tensorPowObj X m)
-          (tensorPowObj X n)
-          (tensorPowObj X k ⊗ X)).hom)
-    have hindex := MonoidalCategory.eqToHom_whiskerRight
-      (congrArg (tensorPowObj X) (Nat.add_assoc m n k)) X
-    have hindex' :
-        ((eqToIso (congrArg (tensorPowObj X) (Nat.add_assoc m n k))).hom ⊗ₘ 𝟙 X) =
-          (eqToIso (congrArg (fun j => tensorPowObj X j ⊗ X)
-            (Nat.add_assoc m n k))).hom := by
-      simpa only [eqToIso.hom, tensorHom_id] using hindex
-    rw [← hindex'] at ⊢
-    simp only [← Category.assoc, tensorHom_comp_tensorHom,
-      Category.comp_id] at ⊢
-    have e1 : (𝟙 (tensorPowObj X m)) =
-        𝟙 (tensorPowObj X m) ≫ 𝟙 (tensorPowObj X m) :=
-      (Category.id_comp _).symm
-    rw [e1] at ⊢
-    rw [← tensorHom_comp_tensorHom] at ⊢
-    have hNat3 := associator_naturality
-      (𝟙 (tensorPowObj X m)) (tensorPowAddIso X n k).hom (𝟙 X)
-    rw [Category.assoc _ _
-      ((𝟙 (tensorPowObj X m) ⊗ₘ
-        ((tensorPowAddIso X n k).hom ⊗ₘ 𝟙 X)) ≫
-      (𝟙 (tensorPowObj X m) ⊗ₘ
-        (associator (tensorPowObj X n)
-          (tensorPowObj X k) X).hom))] at ⊢
-    rw [← Category.assoc
-      (associator (tensorPowObj X m)
-        (tensorPowObj X (n + k)) X).hom
-      (𝟙 (tensorPowObj X m) ⊗ₘ
-        ((tensorPowAddIso X n k).hom ⊗ₘ 𝟙 X))
-      (𝟙 (tensorPowObj X m) ⊗ₘ
-        (associator (tensorPowObj X n)
-          (tensorPowObj X k) X).hom)] at ⊢
-    rw [← hNat3] at ⊢
-    rw [Category.assoc
-      (((𝟙 (tensorPowObj X m) ⊗ₘ (tensorPowAddIso X n k).hom) ⊗ₘ 𝟙 X))
-      (associator (tensorPowObj X m)
-        (tensorPowObj X n ⊗ tensorPowObj X k) X).hom
-      (𝟙 (tensorPowObj X m) ⊗ₘ
-        (associator (tensorPowObj X n)
-          (tensorPowObj X k) X).hom)] at ⊢
-    rw [← Category.assoc
-      (((eqToIso (congrArg (tensorPowObj X) (Nat.add_assoc m n k))).hom ≫
-          (tensorPowAddIso X m (n + k)).hom) ⊗ₘ 𝟙 X)
-      ((𝟙 (tensorPowObj X m) ⊗ₘ (tensorPowAddIso X n k).hom) ⊗ₘ 𝟙 X)
-      ((associator (tensorPowObj X m)
-        (tensorPowObj X n ⊗ tensorPowObj X k) X).hom ≫
-      (𝟙 (tensorPowObj X m) ⊗ₘ
-        (associator (tensorPowObj X n)
-          (tensorPowObj X k) X).hom))] at ⊢
-    rw [tensorHom_comp_tensorHom, Category.comp_id] at ⊢
-    rw [Category.assoc
-      (eqToIso (congrArg (tensorPowObj X) (Nat.add_assoc m n k))).hom
-      (tensorPowAddIso X m (n + k)).hom
-      (𝟙 (tensorPowObj X m) ⊗ₘ (tensorPowAddIso X n k).hom)] at ⊢
-    rw [ih] at ⊢
-    have e2 : (𝟙 X) = 𝟙 X ≫ 𝟙 X :=
-      (Category.id_comp _).symm
-    conv_lhs =>
-      rw [e2, ← tensorHom_comp_tensorHom]
-    conv_lhs =>
-      rw [e2, ← tensorHom_comp_tensorHom, Category.comp_id]
-    rw [Category.assoc] at ⊢
-    rw [Category.assoc] at ⊢
-    have hPent : (((associator (tensorPowObj X m)
-            (tensorPowObj X n) (tensorPowObj X k)).hom ⊗ₘ 𝟙 X) ≫
-        ((associator (tensorPowObj X m)
-          (tensorPowObj X n ⊗ tensorPowObj X k) X).hom ≫
-        (𝟙 (tensorPowObj X m) ⊗ₘ
-          (associator (tensorPowObj X n)
-            (tensorPowObj X k) X).hom))) =
-        (associator (tensorPowObj X m ⊗ tensorPowObj X n)
-          (tensorPowObj X k) X).hom ≫
-        (associator (tensorPowObj X m)
-          (tensorPowObj X n)
-          (tensorPowObj X k ⊗ X)).hom := by
-      have h := pentagon
-        (tensorPowObj X m) (tensorPowObj X n) (tensorPowObj X k) X
-      simp only [← tensorHom_id, ← id_tensorHom] at h ⊢
-      exact h
-    rw [hPent] at ⊢
-    rw [← Category.assoc
-      (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 (tensorPowObj X k)) ⊗ₘ 𝟙 X)
-      (associator (tensorPowObj X m ⊗ tensorPowObj X n)
-        (tensorPowObj X k) X).hom
-      (associator (tensorPowObj X m)
-        (tensorPowObj X n)
-        (tensorPowObj X k ⊗ X)).hom] at ⊢
-    have hNat9 : (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 (tensorPowObj X k))
-          ⊗ₘ 𝟙 X) ≫
-        (associator (tensorPowObj X m ⊗ tensorPowObj X n)
-          (tensorPowObj X k) X).hom =
-        (associator (tensorPowObj X (m + n))
-          (tensorPowObj X k) X).hom ≫
-        ((tensorPowAddIso X m n).hom ⊗ₘ
-          (𝟙 (tensorPowObj X k) ⊗ₘ 𝟙 X)) :=
-      associator_naturality
-        (tensorPowAddIso X m n).hom (𝟙 (tensorPowObj X k)) (𝟙 X)
-    rw [hNat9] at ⊢
-    simp only [id_tensorHom] at ⊢
-    rw [← Category.assoc
-      ((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X)
-      ((associator (tensorPowObj X (m + n))
-        (tensorPowObj X k) X).hom ≫
-      ((tensorPowAddIso X m n).hom ⊗ₘ
-        (tensorPowObj X k ◁ 𝟙 X)))
-      (associator (tensorPowObj X m)
-        (tensorPowObj X n)
-        (tensorPowObj X k ⊗ X)).hom] at ⊢
-    rw [← Category.assoc
-      ((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X)
-      (associator (tensorPowObj X (m + n))
-        (tensorPowObj X k) X).hom
-      ((tensorPowAddIso X m n).hom ⊗ₘ
-        (tensorPowObj X k ◁ 𝟙 X))] at ⊢
-    rw [Category.assoc
-      ((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X)
-      (associator (tensorPowObj X (m + n))
-        (tensorPowObj X k) X).hom
-      ((tensorPowAddIso X m n).hom ⊗ₘ
-        (tensorPowObj X k ◁ 𝟙 X))] at ⊢
-    have hLast : (associator (tensorPowObj X (m + n))
-          (tensorPowObj X k) X).hom ≫
-        ((tensorPowAddIso X m n).hom ⊗ₘ (tensorPowObj X k ◁ 𝟙 X)) =
-        (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 (tensorPowObj X k)) ⊗ₘ 𝟙 X) ≫
-        (associator (tensorPowObj X m ⊗ tensorPowObj X n)
-          (tensorPowObj X k) X).hom := by
-      have h := (associator_naturality (tensorPowAddIso X m n).hom
-        (𝟙 (tensorPowObj X k)) (𝟙 X)).symm
-      have hBridge : (tensorPowObj X k ◁ 𝟙 X) =
-          (𝟙 (tensorPowObj X k) ⊗ₘ 𝟙 X) := by simp
-      rw [hBridge]
-      exact h
-    rw [hLast] at ⊢
-    have hBridge2 : (𝟙 (tensorPowObj X k ⊗ X)) =
-        (tensorPowObj X k ◁ 𝟙 X) := by simp
-    conv_rhs =>
-      rw [Category.assoc ((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X)
-        (associator (tensorPowObj X (m + n))
-          (tensorPowObj X k) X).hom
-        ((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 (tensorPowObj X k ⊗ X))]
-      rw [hBridge2]
-      rw [hLast]
-      rw [← Category.assoc ((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X)
-        (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 (tensorPowObj X k)) ⊗ₘ 𝟙 X)
-        (associator (tensorPowObj X m ⊗ tensorPowObj X n)
-          (tensorPowObj X k) X).hom]
-    rw [Category.assoc ((tensorPowAddIso X (m + n) k).hom ⊗ₘ 𝟙 X)
-      (((tensorPowAddIso X m n).hom ⊗ₘ 𝟙 (tensorPowObj X k)) ⊗ₘ 𝟙 X)
-      (associator (tensorPowObj X m ⊗ tensorPowObj X n)
-        (tensorPowObj X k) X).hom] at ⊢
+    have hsplit (a b : ℕ) : (tensorPowAddIso X a (b + 1)).hom =
+        (tensorPowAddIso X a b).hom ▷ X ≫ (α_ (tensorPowObj X a) (tensorPowObj X b) X).hom := by
+      rw [← tensorHom_id]
+      rfl
+    have hcast : eqToHom (congrArg (tensorPowObj X) (Nat.add_assoc m n (k + 1))) =
+        eqToHom (congrArg (tensorPowObj X) (Nat.add_assoc m n k)) ▷ X := by
+      rw [eqToHom_whiskerRight]
+      rfl
+    rw [hcast]
+    change eqToHom (congrArg (tensorPowObj X) (Nat.add_assoc m n k)) ▷ X ≫
+        (tensorPowAddIso X m (n + k + 1)).hom ≫
+        tensorPowObj X m ◁ (tensorPowAddIso X n (k + 1)).hom =
+      (tensorPowAddIso X (m + n) (k + 1)).hom ≫
+        (tensorPowAddIso X m n).hom ▷ (tensorPowObj X k ⊗ X) ≫
+        (α_ (tensorPowObj X m) (tensorPowObj X n) (tensorPowObj X k ⊗ X)).hom
+    rw [hsplit m (n + k), hsplit n k, hsplit (m + n) k]
+    -- Whisker the induction square by X and use the pentagon to reassociate its target.
+    have step {A B M N K U V : C} (f : A ⟶ B) (g : B ⟶ M ⊗ U) (h : U ⟶ N ⊗ K)
+        (p : A ⟶ V ⊗ K) (q : V ⟶ M ⊗ N)
+        (e : f ≫ g ≫ M ◁ h = p ≫ q ▷ K ≫ (α_ M N K).hom) :
+        f ▷ X ≫ (g ▷ X ≫ (α_ M U X).hom) ≫ M ◁ (h ▷ X ≫ (α_ N K X).hom) =
+          (p ▷ X ≫ (α_ V K X).hom) ≫ q ▷ (K ⊗ X) ≫ (α_ M N (K ⊗ X)).hom := by
+      simp only [Category.assoc, whiskerLeft_comp]
+      rw [← associator_naturality_middle_assoc, ← comp_whiskerRight_assoc,
+        ← comp_whiskerRight_assoc, Category.assoc, e]
+      simp only [comp_whiskerRight, Category.assoc, pentagon, associator_naturality_left_assoc]
+    exact step _ _ _ _ _ ih
 
 section LaxMonoidalImage
 

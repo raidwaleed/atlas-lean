@@ -96,6 +96,43 @@ lemma val_det_alGL (W : AtkinLehnerDatum M q) [NeZero M] : ((W.alGL).det : ℝ) 
   rw [h, W.det_mat]
   simp
 
+/-- **Square of an Atkin–Lehner matrix.** Let $M\ge 1$, $q$ and $R$ be natural numbers with
+$M=qR$, and let $a,b$ be integers with $qa-Rb=1$, so that the Atkin–Lehner matrix
+$W=\left(\begin{smallmatrix}qa&b\\ qR&q\end{smallmatrix}\right)$ has determinant $q$. Then
+there is a matrix $\gamma\in\Gamma_0(M)$ whose lower-right entry is $Rb+q$ and such that
+$W^2=q\,\gamma$ in $\mathrm{GL}_2(\mathbb{R})$.
+
+Source: derived here. -/
+theorem exists_alGL_mul_alGL_eq_scalar_mul (W : AtkinLehnerDatum M q) [NeZero M] :
+    ∃ γ ∈ CongruenceSubgroup.Gamma0 M, (γ 1 1 : ℤ) = (W.R : ℤ) * W.b + q ∧
+      W.alGL * W.alGL = Matrix.GeneralLinearGroup.scalar (Fin 2)
+        (Units.mk0 (q : ℝ) (by exact_mod_cast W.q_pos.ne')) *
+        Matrix.SpecialLinearGroup.mapGL ℝ γ := by
+  -- `γ = !![q * a ^ 2 + b * R, b * (a + 1); q * R * (a + 1), R * b + q]`, of determinant `1` by
+  -- the Bezout identity; its lower-left entry `q * R * (a + 1) = M * (a + 1)` puts it in `Γ₀(M)`.
+  set G : Matrix (Fin 2) (Fin 2) ℤ := !![(q : ℤ) * W.a ^ 2 + W.b * W.R, W.b * (W.a + 1);
+    (q : ℤ) * W.R * (W.a + 1), W.R * W.b + q] with hG
+  have hdet : G.det = 1 := by
+    rw [hG, Matrix.det_fin_two_of]
+    linear_combination ((q : ℤ) * W.a - W.R * W.b + 1) * W.bezout
+  have hmul : W.mat * W.mat = (q : ℤ) • G := by
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [mat, hG, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  let γ : Matrix.SpecialLinearGroup (Fin 2) ℤ := ⟨G, hdet⟩
+  refine ⟨γ, ?_, rfl, ?_⟩
+  · rw [CongruenceSubgroup.Gamma0_mem]
+    refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 ⟨W.a + 1, ?_⟩
+    change (q : ℤ) * W.R * (W.a + 1) = (M : ℤ) * (W.a + 1)
+    rw [W.hM_int]
+  · refine Units.ext ?_
+    rw [Units.val_mul, Units.val_mul, alGL_coe, ← Matrix.map_mul, hmul,
+      Matrix.GeneralLinearGroup.coe_scalar, Matrix.SpecialLinearGroup.mapGL_coe_matrix,
+      Matrix.scalar_apply, ← Matrix.smul_eq_diagonal_mul]
+    ext i j
+    change algebraMap ℤ ℝ (((q : ℤ) • G) i j) = (q : ℝ) * algebraMap ℤ ℝ (G i j)
+    rw [Matrix.smul_apply, smul_eq_mul, map_mul, map_natCast]
+
 end AtkinLehnerDatum
 
 /-- The Atkin-Lehner slash action of weight `k`: slash by the

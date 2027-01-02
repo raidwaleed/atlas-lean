@@ -9,11 +9,11 @@ Let $M$ be a nonempty compact connected topological $3$-manifold without boundar
 
 ## Proof depends on
 
-None.
+- [Residual finiteness passes between a nonorientable manifold and its orientation cover](../../../../Topology/algebraic-topology/orientation-duality/orientation-cover/residual-finiteness-and-the-orientation-cover.md), for the reduction to orientable $M$
 
 ## Expansion
 
-The geometric and group-theoretic inputs to residual finiteness still need separate pages. Isolate the decomposition results, the finite-quotient separation results for the pieces and their gluing subgroups, and the passage from orientable double covers to nonorientable manifolds.
+The geometric and group-theoretic inputs to residual finiteness for orientable manifolds still need separate pages. Isolate the decomposition results, and the finite-quotient separation results for the pieces and their gluing subgroups.
 
 ## Sources
 

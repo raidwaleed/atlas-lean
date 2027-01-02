@@ -15,16 +15,20 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Cartan's lemma on independent vectors with vanishing sum of wedge products
-2. Over a field a multivector is divisible by a nonzero vector exactly when their wedge product vanishes
-3. Plücker relations characterising decomposable multivectors over a field
-4. Normal form of a bivector and determination of its rank by exterior powers in characteristic zero
-5. Divided top exterior power of a bivector and its Pfaffian coefficient
-6. Gaussian integral over anticommuting variables as a Pfaffian
-7. Meet and join of extensors in the Grassmann–Cayley algebra
-8. Classification of trivectors on a six-dimensional complex vector space
+- Cartan's lemma on independent vectors with vanishing sum of wedge products: [Cartan's lemma on sums of wedge products over a field](exterior-algebra/cartan-lemma.md), over every field, characteristic two included
+- Over a field a multivector is divisible by a nonzero vector exactly when their wedge product vanishes: [Divisibility of a multivector by a nonzero vector over a field](exterior-algebra/divisibility-by-a-vector.md)
+- Normal form of a bivector: [Normal form of a bivector over a field](exterior-algebra/normal-form-of-a-bivector.md), over every field, characteristic two included
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Plücker relations characterising decomposable multivectors over a field
+2. Determination of the rank of a bivector by exterior powers in characteristic zero; a part, a special case or a related result is on [Normal form of a bivector over a field](exterior-algebra/normal-form-of-a-bivector.md)
+3. Divided top exterior power of a bivector and its Pfaffian coefficient
+4. Gaussian integral over anticommuting variables as a Pfaffian
+5. Meet and join of extensors in the Grassmann–Cayley algebra
+6. Classification of trivectors on a six-dimensional complex vector space
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

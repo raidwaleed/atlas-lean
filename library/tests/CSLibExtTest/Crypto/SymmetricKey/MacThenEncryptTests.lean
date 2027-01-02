@@ -81,13 +81,12 @@ example : (reduction frame true noFrame).OracleBounded 1 ∧
 example {K L T C : ℕ → Type} (q : ℕ → ℕ)
     (M : (n : ℕ) → MACScheme (Fin n → Bool) (L n) (T n))
     (E : (n : ℕ) → SymmEncScheme ((Fin n → Bool) × T n) (K n) (C n))
-    (hE : ∀ n, (E n).Correct)
     (hM : ∀ S : ℕ → SampleFam.{0}, AsymptoticallySecure
       (fun n (B : MMACForger (S n) (Fin n → Bool) (T n)) => mMacAdvantage (M n) B)
       (fun B => ∀ n, (B n).OracleBounded (q n + 1))) :
     (plaintextIntegrity (fun _ A => ∀ n, (A n).QueryBounded (q n))).1
       (fun n => scheme (M n) (E n)) := by
-  refine plaintextIntegrity_of_unforgeable M E hE _
+  refine plaintextIntegrity_of_unforgeable M E _
     (fun _ B => ∀ n, (B n).OracleBounded (q n + 1)) ?_
   intro S B hB
   apply hM S B

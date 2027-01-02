@@ -12,6 +12,7 @@ public import Mathlib.Topology.CWComplex.Classical.Graph
 public import Mathlib.Combinatorics.Graph.Simple
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import MathlibExt.Topology.Category.TopCat.ZerothHomotopy
+import MathlibExt.Topology.CWComplex.CellularCompactHomotopies
 import Mathlib.Topology.CWComplex.Classical.Subcomplex
 import Mathlib.Analysis.Normed.Module.Connected
 import Mathlib.Analysis.Normed.Module.Convex
@@ -46,118 +47,6 @@ private theorem disk_connected (n : ℕ) (j : cell C n) : IsPathConnected (close
   ((convex_closedBall (0 : Fin n → ℝ) 1).isPathConnected
     ⟨0, mem_closedBall_self zero_le_one⟩).image' (RelCWComplex.continuousOn n j)
 
-omit [T2Space X] in
-private theorem sphere_connected (n : ℕ) (hn : 1 < n) (j : cell C n) :
-    IsPreconnected (cellFrontier n j) :=
-  ((isPathConnected_sphere (Module.one_lt_rank_of_one_lt_finrank (by simpa using hn))
-    (0 : Fin n → ℝ) zero_le_one).image' ((RelCWComplex.continuousOn n j).mono
-      sphere_subset_closedBall)).isConnected.isPreconnected
-
--- The weak topology tests a cellwise constant two-colouring without any local finiteness.
-private theorem continuous_colour (f : X → Bool)
-    (h : ∀ n (j : cell C n), ∃ b, ∀ x ∈ closedCell n j, f x = b) : ContinuousOn f C := by
-  rw [continuousOn_iff_continuous_domRestrict]; apply continuous_iff_isClosed.mpr; intro U _
-  let T := C ∩ f ⁻¹' U
-  have hc : IsClosed T := by
-    apply (CWComplex.closed C T inter_subset_left).mpr
-    intro n j; obtain ⟨b, hb⟩ := h n j
-    by_cases hu : b ∈ U
-    · have sub : closedCell n j ⊆ T := fun x hx ↦
-        ⟨closedCell_subset_complex n j hx, show f x ∈ U by rwa [hb x hx]⟩
-      rw [inter_eq_right.mpr sub]
-      exact isClosed_closedCell
-    · rw [show T ∩ closedCell n j = ∅ from eq_empty_iff_forall_notMem.mpr
-        (fun x hx ↦ hu ((hb x hx.2) ▸ hx.1.2))]; exact isClosed_empty
-  convert hc.preimage (continuous_subtype_val (p := (· ∈ C))) using 1
-  ext x; exact ⟨fun hx ↦ ⟨x.2, hx⟩, And.right⟩
-
-private structure Layer (v : cell C 0 → Bool) (n : ℕ) where
-  colour : X → Bool
-  vertex : ∀ j, colour (point C j) = v j
-  constant : ∀ m ≤ n, ∀ j : cell C m, ∃ b, ∀ x ∈ closedCell m j, colour x = b
-
-private def first (v : cell C 0 → Bool) : Layer C v 0 := by
-  classical
-  let f (x : X) := if h : ∃ j, point C j = x then v h.choose else false
-  have he (j) : f (point C j) = v j := by
-    have h : ∃ k, point C k = point C j := ⟨j, rfl⟩
-    exact (dite_eq_left h).trans (congrArg v (RelCWComplex.injective_map_zero C h.choose_spec))
-  refine ⟨f, he, ?_⟩
-  rintro m hm; obtain rfl : m = 0 := Nat.eq_zero_of_le_zero hm
-  intro j; refine ⟨v j, fun x hx ↦ ?_⟩; rw [closedCell_zero_eq_singleton] at hx; exact hx ▸ he j
-
-private theorem extend {v : cell C 0 → Bool} (hv : ∀ a b, (OneSkeletonGraph C).Adj a b → v a = v b)
-    {n : ℕ} (F : Layer C v n) : ∃ G : Layer C v (n + 1), EqOn G.colour F.colour (Sk n) := by
-  classical
-  have hc : ContinuousOn F.colour (Sk n) := by
-    apply continuous_colour (Sk n) F.colour
-    intro m j; rw [RelCWComplex.Subcomplex.closedCell_eq]
-    obtain ⟨i, hi⟩ := j
-    have hm : (m : ℕ∞) < (n : ℕ∞) + 1 := by simpa [skeleton, RelCWComplex.skeletonLT_I] using hi
-    exact F.constant m (Nat.lt_succ_iff.mp (by exact_mod_cast hm)) i
-  have hf (i : cell C (n + 1)) : ∃ b, ∀ x ∈ cellFrontier (n + 1) i, F.colour x = b := by
-    cases n with
-    | zero =>
-      obtain ⟨a, b, hab⟩ := exists_cellFrontier_one_eq i
-      have he := hv a b ⟨i, hab⟩
-      refine ⟨v a, ?_⟩; rw [hab, closedCell_zero_eq_singleton, closedCell_zero_eq_singleton]
-      rintro x (h | h)
-      · exact h ▸ F.vertex a
-      · exact h ▸ (F.vertex b).trans he.symm
-    | succ n =>
-      have h := (sphere_connected C _ (by omega) i).image F.colour
-        (hc.mono (cellFrontier_subset_skeleton _ i))
-      obtain ⟨z, hz⟩ := RelCWComplex.nonempty_cellFrontier (by omega) i
-      exact ⟨F.colour z, fun x hx ↦ h.subsingleton (mem_image_of_mem _ hx) (mem_image_of_mem _ hz)⟩
-  choose b hb using hf
-  let g (x : X) := if x ∈ Sk n then F.colour x else
-    if h : ∃ j : cell C (n + 1), x ∈ openCell _ j then b h.choose else false
-  have hg (x) (hx : x ∈ Sk n) : g x = F.colour x := by dsimp only [g]; rw [ite_eq_left hx]
-  refine ⟨⟨g, fun j ↦ (hg _ (closedCell_subset_skeleton 0 j |>.trans (skeleton_mono (C := C) bot_le)
-    (by rw [closedCell_zero_eq_singleton]; rfl))).trans (F.vertex j), ?_⟩, fun _ hx ↦ hg _ hx⟩
-  intro m hm j
-  rcases Nat.lt_or_eq_of_le hm with h | rfl
-  · have hl : m ≤ n := by omega
-    obtain ⟨t, ht⟩ := F.constant m hl j
-    have hs := (closedCell_subset_skeleton m j).trans
-      (skeleton_mono (C := C) (show (m : ℕ∞) ≤ n by exact_mod_cast hl))
-    exact ⟨t, fun x hx ↦ (hg _ (hs hx)).trans (ht x hx)⟩
-  · refine ⟨b j, ?_⟩; intro x hx
-    rw [← cellFrontier_union_openCell_eq_closedCell] at hx
-    rcases hx with hs | ho
-    · exact (hg x (cellFrontier_subset_skeleton n j hs)).trans (hb j x hs)
-    · have lt : (n : ℕ∞) < ((n + 1 : ℕ) : ℕ∞) := by exact_mod_cast n.lt_succ_self
-      have hn : x ∉ Sk n := (disjoint_skeleton_openCell (j := j) lt).notMem_of_mem_right ho
-      have he : ∃ k : cell C (n + 1), x ∈ openCell _ k := ⟨j, ho⟩
-      have ej : he.choose = j := by
-        by_contra ne
-        exact (disjoint_openCell_of_ne (fun e ↦ ne (sigma_mk_injective e))).notMem_of_mem_left
-          he.choose_spec ho
-      dsimp only [g]; rw [ite_eq_right hn, dite_eq_left he, ej]
-
--- Compatible colours at the finite stages define a continuous colour on the full carrier.
-private theorem vertex_separation (v : cell C 0 → Bool)
-    (hv : ∀ a b, (OneSkeletonGraph C).Adj a b → v a = v b) :
-    ∃ f : X → Bool, ContinuousOn f C ∧ ∀ j, f (point C j) = v j := by
-  classical
-  let F : (n : ℕ) → Layer C v n := Nat.rec (first C v) (fun _ L ↦ (extend C hv L).choose)
-  have step (n : ℕ) : EqOn (F (n + 1)).colour (F n).colour (Sk n) := (extend C hv (F n)).choose_spec
-  have stable (n m : ℕ) (hle : n ≤ m) : EqOn (F m).colour (F n).colour (Sk n) := by
-    induction m, hle using Nat.le_induction with
-    | base => exact fun _ _ ↦ rfl
-    | succ m hm ih =>
-      exact fun x hx ↦ (step m (skeleton_mono (by exact_mod_cast hm) hx)).trans (ih hx)
-  let f (x : X) := if h : ∃ n : ℕ, x ∈ Sk n then (F h.choose).colour x else false
-  have agree (n : ℕ) (x : X) (hx : x ∈ Sk n) : f x = (F n).colour x := by
-    have h : ∃ k : ℕ, x ∈ Sk k := ⟨n, hx⟩
-    dsimp only [f]; rw [dite_eq_left h]
-    exact (stable h.choose (max h.choose n) (le_max_left ..) h.choose_spec).symm.trans
-      (stable n _ (le_max_right ..) hx)
-  refine ⟨f, continuous_colour C f ?_, fun j ↦ (agree 0 _ (closedCell_subset_skeleton 0 j
-    (by rw [closedCell_zero_eq_singleton]; rfl))).trans ((F 0).vertex j)⟩
-  intro n j; obtain ⟨b, hb⟩ := (F n).constant n le_rfl j
-  exact ⟨b, fun x hx ↦ (agree n x (closedCell_subset_skeleton n j hx)).trans (hb x hx)⟩
-
 -- Every point in a skeleton can reach a vertex without leaving that same skeleton.
 private theorem anchor (n : ℕ) {x : X} (hx : x ∈ Sk n) :
     ∃ v : cell C 0, JoinedIn (Sk n) x (point C v) := by
@@ -180,8 +69,8 @@ private theorem anchor (n : ℕ) {x : X} (hx : x ∈ Sk n) :
       have path := (disk_connected C _ i).joinedIn x hi z (cellFrontier_subset_closedCell _ i hz)
       exact ⟨v, (path.mono (closedCell_subset_skeleton _ i)).trans (hv.mono sub)⟩
 
-private theorem vertex_mem (v : cell C 0) : point C v ∈ Sk 1 := by
-  apply skeleton_mono (C := C) (show (0 : ℕ∞) ≤ 1 from bot_le)
+private theorem vertex_mem (v : cell C 0) (n : ℕ := 1) : point C v ∈ Sk n := by
+  apply skeleton_mono (C := C) (show (0 : ℕ∞) ≤ n from bot_le)
   apply closedCell_subset_skeleton 0 v; rw [closedCell_zero_eq_singleton]; rfl
 
 -- Regard a zero-cell as a point of the carrier.
@@ -209,6 +98,57 @@ private theorem walk_path {a b : (OneSkeletonGraph C).vertexSet} (p : (G C).Reac
   | nil => exact JoinedIn.refl (vertex_mem C _)
   | cons h _ ih => exact (edge_path C h.2).trans ih
 
+-- A continuous two-colouring cannot tell apart two points joined by a path.
+private theorem joined_colour {Z : Type*} [TopologicalSpace Z] {f : Z → Bool} (hf : Continuous f)
+    {x y : Z} (h : Joined x y) : f x = f y := by
+  obtain ⟨p⟩ := h.map hf
+  exact p.source.symm.trans ((p.continuous.isConst_of_preconnectedSpace 0 1).trans p.target)
+
+-- Each skeleton has a continuous two-colouring that is true at exactly the vertices reachable
+-- from `a`. Boundary values on each new cell are constant, so constant disk maps extend it.
+private theorem exists_colour (a : (OneSkeletonGraph C).vertexSet) (n : ℕ) :
+    ∃ f : C(Sk n, Bool), ∀ v, f ⟨point C v, vertex_mem C v n⟩ = true ↔
+      (G C).Reachable a (vertex C v) := by
+  classical
+  induction n with
+  | zero =>
+    let f (x : Sk 0) := decide (∃ v, (G C).Reachable a (vertex C v) ∧ point C v = x.val)
+    have hf : Continuous f := by
+      apply CWContraction.continuous_of_comp_characteristicDiskMap (C := Sk 0) f
+        continuous_of_discreteTopology
+      rintro n ⟨i, hi⟩
+      obtain rfl : n = 0 := by simpa [skeleton, RelCWComplex.skeletonLT_I] using hi
+      exact continuous_of_discreteTopology
+    refine ⟨⟨f, hf⟩, fun v ↦ decide_eq_true_iff.trans ⟨?_, fun h ↦ ⟨v, h, rfl⟩⟩⟩
+    rintro ⟨w, hw, he⟩; exact RelCWComplex.injective_map_zero C he ▸ hw
+  | succ n ih =>
+    obtain ⟨f, hf⟩ := ih
+    let rim (i : cell C (n + 1)) : C(sphere (0 : Fin (n + 1) → ℝ) 1, Sk n) :=
+      ⟨CWContraction.skeletonPointOfSphere n i, ((RelCWComplex.continuousOn (n + 1) i).mono
+        sphere_subset_closedBall).domRestrict.subtype_mk _⟩
+    have flat (i s t) : f (rim i s) = f (rim i t) := by
+      cases n with
+      | zero =>
+        obtain ⟨u, v, h⟩ := exists_cellFrontier_one_eq i
+        have huv : (G C).Reachable (vertex C u) (vertex C v) := by
+          by_cases e : u = v
+          · rw [e]
+          · exact SimpleGraph.Adj.reachable ⟨fun he ↦ e (congrArg Subtype.val he), i, h⟩
+        have key (s) : f (rim i s) = true ↔ (G C).Reachable a (vertex C u) := by
+          rcases h.le ⟨s.val, s.2, rfl⟩ with e | e <;> rw [closedCell_zero_eq_singleton] at e
+          · rw [show rim i s = ⟨_, vertex_mem C u 0⟩ from Subtype.ext e, hf]
+          · rw [show rim i s = ⟨_, vertex_mem C v 0⟩ from Subtype.ext e, hf]
+            exact ⟨fun r ↦ r.trans huv.symm, fun r ↦ r.trans huv⟩
+        exact Bool.eq_iff_iff.mpr ((key s).trans (key t).symm)
+      | succ n =>
+        have := isPreconnected_iff_preconnectedSpace.mp (isPreconnected_sphere
+          (Module.one_lt_rank_of_one_lt_finrank (by simp)) (0 : Fin (n + 2) → ℝ) 1)
+        exact (f.comp (rim i)).continuous.isConst_of_preconnectedSpace s t
+    obtain ⟨F, old, -⟩ := CWContraction.exists_extension_skeleton_succ n f
+      (fun i ↦ .const _ (decide (∃ s, f (rim i s) = true))) fun i s ↦ Bool.eq_iff_iff.mpr
+        (decide_eq_true_iff.trans ⟨fun ⟨t, h⟩ ↦ (flat i s t).trans h, fun h ↦ ⟨s, h⟩⟩)
+    exact ⟨F, fun v ↦ (old ⟨_, vertex_mem C v n⟩).symm ▸ hf v⟩
+
 /-- **Vertex paths are detected by finite edge walks.** In a classical CW complex $C$ in a
 Hausdorff space, two vertices can be joined by a path in $C$ if and only if they are connected
 by a finite walk in the one-skeleton graph. Forgetting loops and parallel edges does not
@@ -224,21 +164,24 @@ theorem joined_iff_reachable (a b : (OneSkeletonGraph C).vertexSet) :
   classical
   constructor
   · intro hj
-    let c (v : cell C 0) := decide ((G C).Reachable a (vertex C v))
-    have stable (u v : cell C 0) (hadj : (OneSkeletonGraph C).Adj u v) : c u = c v := by
-      by_cases h : u = v
-      · rw [h]
-      · have e : (G C).Adj (vertex C u) (vertex C v) := ⟨fun he ↦ h (congrArg Subtype.val he), hadj⟩
-        exact congrArg (fun q : Prop ↦ @decide q (Classical.propDecidable q))
-          (propext ⟨fun r ↦ r.trans e.reachable, fun r ↦ r.trans e.reachable.symm⟩)
-    obtain ⟨f, hf, hv⟩ := vertex_separation C c stable
-    obtain ⟨p⟩ := hj.map (continuousOn_iff_continuous_domRestrict.mp hf)
-    have ep := (isPreconnected_range p.continuous).subsingleton
-      (Set.mem_range_self (f := ⇑p) 0) (Set.mem_range_self (f := ⇑p) 1)
-    have eq : f (point C a.val) = f (point C b.val) := p.source.symm.trans (ep.trans p.target)
-    rw [hv, hv] at eq
-    have ha : c a.val = true := decide_eq_true (SimpleGraph.Reachable.refl a)
-    exact of_decide_eq_true (eq ▸ ha : c b.val = true)
+    -- Mark the points that a finite skeleton joins to a vertex reachable from `a`. The marking
+    -- is constant on closed cells, hence continuous, and so takes the same value at both ends.
+    let c (x : C) := decide (∃ n v, (G C).Reachable a (vertex C v) ∧ JoinedIn (Sk n) x (point C v))
+    have hc : Continuous c := CWContraction.continuous_of_comp_characteristicDiskMap c
+      continuous_of_discreteTopology fun n i ↦ continuous_of_const fun s t ↦ by
+        have key (s t : closedBall (0 : Fin n → ℝ) 1) :
+            c (CWContraction.characteristicDiskMap i s) = true →
+              c (CWContraction.characteristicDiskMap i t) = true := by
+          simp only [c, decide_eq_true_iff]; rintro ⟨m, v, hr, h⟩
+          have e := (disk_connected C n i).joinedIn _ ⟨t, t.2, rfl⟩ _ ⟨s, s.2, rfl⟩
+          exact ⟨max n m, v, hr, (e.mono ((closedCell_subset_skeleton n i).trans
+            (skeleton_mono (by simp)))).trans (h.mono (skeleton_mono (by simp)))⟩
+        exact Bool.eq_iff_iff.mpr ⟨key s t, key t s⟩
+    have ha : c (vertexPoint C a.val) = true :=
+      decide_eq_true ⟨1, a.val, .refl a, .refl (vertex_mem C a.val)⟩
+    obtain ⟨n, v, hr, h⟩ := of_decide_eq_true ((joined_colour hc hj).symm.trans ha)
+    obtain ⟨f, hf⟩ := exists_colour C a n
+    exact (hf b.val).mp ((joined_colour f.continuous h.joined_subtype).trans ((hf v).mpr hr))
   · intro h; exact ((walk_path C h).mono (skeleton C 1).subset_complex).joined_subtype
 
 /-- **Graph components classify the path components of a CW complex.** For a classical CW

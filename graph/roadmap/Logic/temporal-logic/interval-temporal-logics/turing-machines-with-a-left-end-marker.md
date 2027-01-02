@@ -21,17 +21,15 @@ The cell holding a pair is the *active cell*, and the state in that pair is the 
 
 A left move never starts at cell $0$, since there $s = \triangleright$.
 
-The *computation of $\mathcal A$ with empty input* is the sequence $(C_n \mid n < H)$ of configurations with $C_0 = ((q_0, \triangleright), \sqcup, \sqcup, \dots)$ and $C_{n+1}$ the successor of $C_n$, where $H = n + 1$ for the least $n$ such that some cell of $C_n$ holds a pair $(q_f, s)$, and $H = \omega$ if there is no such $n$. Write $C_n(m)$ for cell $m$ of $C_n$. The machine $\mathcal A$ *halts with empty input* if $H < \omega$, and *diverges with empty input* if $H = \omega$.
+If the current state is $q_f$, the successor of $C$ is $C$ itself.
+
+The *computation of $\mathcal A$ with empty input* is given by the sequence $(C_n)_{n \ge 0}$ with $C_0 = ((q_0, \triangleright), \sqcup, \sqcup, \dots)$ and $C_{n+1}$ the successor of $C_n$. Write $C_n(m)$ for cell $m$ of $C_n$.
+
+Let $H = n + 1$ for the least $n$ such that some cell of $C_n$ holds a pair $(q_f, s)$, and $H = \omega$ if there is no such $n$. Each $C_n$ is a configuration. The sequence $(C_n \mid n < H)$ is the part of the computation up to the first configuration whose current state is $q_f$, if there is one, and all later $C_n$ are equal to that configuration; if $H = \omega$, it is the whole sequence. Where a page speaks of the computation as the sequence $(C_n \mid n < H)$, this part is meant. The machine $\mathcal A$ *halts with empty input* if $H < \omega$, and *diverges with empty input* if $H = \omega$. This paragraph is not part of the formal statement, and neither is the notion of a configuration: the formal successor is defined for every sequence of cell contents, and it agrees with the one above on configurations.
+
+## Remarks
 
 The source writes £ for the marker. It describes the three kinds of transitions without spelling out the successor configuration, which the page spells out as above.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

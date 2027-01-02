@@ -73,64 +73,41 @@ instance (pats : List (List α)) (text : List α) (i : ℕ) (p : List α) :
     Decidable (ReportsSpec pats text i p) :=
   inferInstanceAs (Decidable (_ ∧ _))
 
-private theorem stateSpec_nil (pats : List (List α)) :
-    stateSpec pats [] = [] := by
-  simp [stateSpec]
-
-private theorem stateSpec_cons_of_mem (pats : List (List α)) (a : α) (l : List α)
-    (h : IsPatternPrefix pats (a :: l)) : stateSpec pats (a :: l) = a :: l := by
-  simp [stateSpec, h]
-
-private theorem stateSpec_cons_of_not_mem (pats : List (List α)) (a : α) (l : List α)
-    (h : ¬ IsPatternPrefix pats (a :: l)) : stateSpec pats (a :: l) = stateSpec pats l := by
-  simp [stateSpec, h]
+private theorem stateSpec_cons (pats : List (List α)) (a : α) (l : List α) :
+    stateSpec pats (a :: l) =
+      if IsPatternPrefix pats (a :: l) then a :: l else stateSpec pats l := by
+  split_ifs with h <;> simp [stateSpec, h]
 
 /-- The state is a suffix of the input. -/
 theorem stateSpec_isSuffix (pats : List (List α)) (w : List α) :
     stateSpec pats w <:+ w := by
   induction w with
-  | nil =>
-    rw [stateSpec_nil]
+  | nil => simp [stateSpec]
   | cons a l ih =>
-    by_cases h : IsPatternPrefix pats (a :: l)
-    · rw [stateSpec_cons_of_mem _ _ _ h]
-    · rw [stateSpec_cons_of_not_mem _ _ _ h]
-      exact List.IsSuffix.trans ih ⟨[a], rfl⟩
+    rw [stateSpec_cons]
+    split_ifs
+    exacts [List.suffix_rfl, ih.trans (List.suffix_cons a l)]
 
 /-- The state is the empty fallback or a prefix of some pattern. -/
 theorem stateSpec_isPrefix (pats : List (List α)) (w : List α) :
     stateSpec pats w = [] ∨ IsPatternPrefix pats (stateSpec pats w) := by
   induction w with
-  | nil =>
-    rw [stateSpec_nil]
-    exact Or.inl rfl
+  | nil => simp [stateSpec]
   | cons a l ih =>
-    by_cases h : IsPatternPrefix pats (a :: l)
-    · rw [stateSpec_cons_of_mem _ _ _ h]
-      exact Or.inr h
-    · rw [stateSpec_cons_of_not_mem _ _ _ h]
-      exact ih
+    rw [stateSpec_cons]
+    split_ifs with h
+    exacts [Or.inr h, ih]
 
 /-- Maximality: every suffix of `w` that is a pattern prefix is a suffix of the state. -/
 theorem stateSpec_maximal (pats : List (List α)) (w : List α)
     (s : List α) (hs : s <:+ w) (hsp : IsPatternPrefix pats s) :
     s <:+ stateSpec pats w := by
-  induction w generalizing s with
-  | nil =>
-    rw [stateSpec_nil]
-    exact hs
+  induction w with
+  | nil => simpa [stateSpec] using hs
   | cons a l ih =>
-    by_cases h : IsPatternPrefix pats (a :: l)
-    · rw [stateSpec_cons_of_mem _ _ _ h]
-      exact hs
-    · rw [stateSpec_cons_of_not_mem _ _ _ h]
-      rw [List.suffix_cons_iff] at hs
-      cases hs with
-      | inl heq =>
-        rw [heq] at hsp
-        exact absurd hsp h
-      | inr hs' =>
-        exact ih _ hs' hsp
+    rw [stateSpec_cons]
+    split_ifs with h
+    exacts [hs, ih ((List.suffix_cons_iff.mp hs).resolve_left fun he => h (he ▸ hsp))]
 
 -- `stateSpec pats y` is the longest suffix of `y` that is empty or a prefix of some pattern.
 theorem stateSpec_eq_iff (pats : List (List α)) (y t : List α) :
@@ -163,27 +140,17 @@ theorem eq_nil_or_isPatternPrefix_of_prefix {pats : List (List α)} {s t : List 
 -- after `stateSpec pats y ++ [a]`.
 theorem stateSpec_stateSpec_append_singleton (pats : List (List α)) (y : List α) (a : α) :
     stateSpec pats (stateSpec pats y ++ [a]) = stateSpec pats (y ++ [a]) := by
-  have hsy : stateSpec pats y <:+ y := stateSpec_isSuffix pats y
-  have hsa : stateSpec pats y ++ [a] <:+ y ++ [a] := by
-    obtain ⟨pre, hpre⟩ := hsy
-    exact ⟨pre, by rw [← List.append_assoc, hpre]⟩
   obtain ⟨ht, hty, hmax⟩ :=
     (stateSpec_eq_iff pats (y ++ [a]) (stateSpec pats (y ++ [a]))).mp rfl
-  rw [stateSpec_eq_iff]
-  refine ⟨ht, ?_, fun r hr hrs => hmax r hr (hrs.trans hsa)⟩
-  rcases List.eq_nil_or_concat' (stateSpec pats (y ++ [a])) with h | ⟨t, b, h⟩
+  refine (stateSpec_eq_iff ..).mpr ⟨ht, ?_, fun r hr hrs => hmax r hr
+    (hrs.trans (List.suffix_append_self_iff.mpr (stateSpec_isSuffix pats y)))⟩
+  rcases List.suffix_concat_iff.mp hty with h | ⟨t, h, hty⟩
   · rw [h]
     exact List.nil_suffix
-  · rw [h] at hty ht ⊢
-    obtain ⟨pre, hpre⟩ := hty
-    rw [← List.append_assoc, List.append_singleton_inj] at hpre
-    obtain ⟨hpre, rfl⟩ := hpre
-    have hts : t <:+ stateSpec pats y := by
-      rcases eq_nil_or_isPatternPrefix_of_prefix ht (List.prefix_append t [b]) with rfl | ht'
-      · exact List.nil_suffix
-      · exact stateSpec_maximal pats y t ⟨pre, hpre⟩ ht'
-    obtain ⟨pre', hpre'⟩ := hts
-    exact ⟨pre', by rw [← List.append_assoc, hpre']⟩
+  · rw [h] at ht ⊢
+    refine List.suffix_append_self_iff.mpr ?_
+    rcases eq_nil_or_isPatternPrefix_of_prefix ht (List.prefix_append t [a]) with rfl | ht'
+    exacts [List.nil_suffix, stateSpec_maximal pats y t hty ht']
 
 /-- The specified reports are the occurrences: a nonempty pattern is reported ending at position
 `i` iff it occurs in the text ending exactly at `i`. This characterizes `ReportsSpec`; it is not
@@ -193,26 +160,12 @@ theorem reportsSpec_iff_occurs {pats : List (List α)}
     (hne : p ≠ []) (hi : i < text.length) :
     ReportsSpec pats text i p ↔
       ∃ pre, text.take (i + 1) = pre ++ p := by
-  unfold ReportsSpec
   constructor
-  · intro h
-    obtain ⟨-, -, -, hsuf⟩ := h
-    have hstate : stateSpec pats (text.take (i + 1)) <:+ text.take (i + 1) :=
-      stateSpec_isSuffix _ _
-    have hp_take : p <:+ text.take (i + 1) :=
-      List.IsSuffix.trans hsuf hstate
-    rw [List.suffix_iff_exists_append_eq] at hp_take
-    obtain ⟨pre, hpre⟩ := hp_take
+  · rintro ⟨-, -, -, hsuf⟩
+    obtain ⟨pre, hpre⟩ := hsuf.trans (stateSpec_isSuffix pats _)
     exact ⟨pre, hpre.symm⟩
-  · intro h
-    obtain ⟨pre, hpre⟩ := h
-    have hp_take : p <:+ text.take (i + 1) := by
-      rw [List.suffix_iff_exists_append_eq]
-      exact ⟨pre, hpre.symm⟩
-    have hpp : IsPatternPrefix pats p := ⟨p, hp, List.prefix_refl p⟩
-    have hsuf : p <:+ stateSpec pats (text.take (i + 1)) :=
-      stateSpec_maximal pats _ p hp_take hpp
-    exact ⟨hi, hp, hne, hsuf⟩
+  · rintro ⟨pre, hpre⟩
+    exact ⟨hi, hp, hne, stateSpec_maximal pats _ p ⟨pre, hpre.symm⟩ ⟨p, hp, List.prefix_rfl⟩⟩
 
 /-- The specified reports in the shared string-matching semantics: a nonempty pattern `p` is
 reported ending at position `i` iff it fits before `i + 1` and matches at the offset

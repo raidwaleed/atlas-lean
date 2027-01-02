@@ -12,4 +12,8 @@ Named transcendental functions and their series, integral representations and id
 - [Airy’s equation at the origin](airy-equation-at-zero/README.md)
 - [Bessel functions](bessel-functions/README.md)
 - [Elliptic functions](elliptic-functions/README.md)
+- [Incomplete gamma and beta functions, error functions and Fresnel integrals](incomplete-gamma-and-error-functions/README.md)
+- [Special families of orthogonal polynomials](special-orthogonal-polynomials/README.md)
+- [Basic hypergeometric functions](basic-hypergeometric-functions/README.md)
+- [Further special functions](further-special-functions/README.md)
 - [Jacobi triple product for the two-variable theta function](jacobi-theta-eq-tprod.md)

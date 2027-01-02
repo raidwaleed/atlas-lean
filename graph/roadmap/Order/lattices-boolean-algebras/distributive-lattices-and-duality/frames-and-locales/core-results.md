@@ -14,14 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Presentation of frames by generators and relations, and coproducts of frames
-2. Localic Tychonoff theorem without the axiom of choice (Johnstone)
-3. Under the Boolean prime ideal theorem, compact regular locales are spatial and correspond to compact Hausdorff spaces
+- Presentation of frames by generators and relations: [Presentation of frames by generators and relations](presentation-of-frames-by-generators-and-relations.md)
+- Coherent frames are the frames of ideals of bounded distributive lattices: [Coherent frames and ideals of bounded distributive lattices](coherent-frames-and-ideals-of-distributive-lattices.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Coproducts of frames; a part, a special case or a related result is on [Presentation of frames by generators and relations](presentation-of-frames-by-generators-and-relations.md)
+2. Localic Tychonoff theorem without the axiom of choice (Johnstone); a part, a special case or a related result is on [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
+3. Under the Boolean prime ideal theorem, compact regular locales are spatial and correspond to compact Hausdorff spaces; the spatiality, with a proof that does not derive it from the Boolean prime ideal theorem alone, is on [Spatiality of compact regular frames](spatiality-of-compact-regular-frames.md)
 4. Stone–Čech compactification of a locale (Banaschewski–Mulvey)
-5. Coherent frames are the frames of ideals of bounded distributive lattices
-6. Open surjections of locales are effective descent morphisms (Joyal–Tierney)
+5. Open surjections of locales are effective descent morphisms (Joyal–Tierney)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

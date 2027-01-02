@@ -83,7 +83,7 @@ theorem card_solSet (A : Matrix m (Fin d) K) (b : m → K)
       have := LinearMap.finrank_range_add_finrank_ker (f := A.mulVecLin)
       simpa [Module.finrank_fintype_fun_eq_card] using this
     have hker_eq : finrank K (LinearMap.ker A.mulVecLin) = d - A.rank := by
-      have : A.rank = finrank K (LinearMap.range A.mulVecLin) := rfl
+      have : A.rank = finrank K (LinearMap.range A.mulVecLin) := (by simpa only [Matrix.finrank_range_mulVecLin] using rfl)
       omega
     rw [hcard, hker_eq]
   have e : SolSet A b ≃ LinearMap.ker A.mulVecLin :=
@@ -148,13 +148,7 @@ theorem card_meeting (a : ι → (Fin d → K)) (b : ι → K) (B : Finset ι) :
     · intro h i hi
       have := congrFun h ⟨i, hi⟩
       simpa [Matrix.mulVec, Matrix.of_apply] using this
-  have hcard : (meeting a b B).card = Nat.card (SolSet A bB) := by
-    have e : SolSet A bB ≃ {u : Fin d → K // u ∈ meeting a b B} :=
-      { toFun := fun u => ⟨u.1, (hmem u.1).mpr u.2⟩
-        invFun := fun u => ⟨u.1, (hmem u.1).mp u.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-    rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe]
+  have hcard : (meeting a b B).card = Nat.card (SolSet A bB) := (Nat.subtype_card _ hmem).symm
   by_cases hb : bB ∈ Set.range A.mulVecLin
   · rw [hcard, card_solSet A bB hb]
     simp [hb]
@@ -207,18 +201,9 @@ def IsCircuit (a : ι → (Fin d → K)) (b : ι → K) (C : Finset ι) : Prop :
 /-- A dependent subfamily contains a circuit. -/
 theorem exists_circuit_of_isDep (a : ι → (Fin d → K)) (b : ι → K) :
     ∀ D : Finset ι, IsDep a b D → ∃ C ⊆ D, IsCircuit a b C := by
-  classical
-  intro D
-  induction D using Finset.strongInductionOn with
-  | _ D ih =>
-      intro hD
-      by_cases hmin : ∀ E ⊂ D, ¬ IsDep a b E
-      · exact ⟨D, Finset.Subset.refl D, hD, hmin⟩
-      · obtain ⟨E, hED, hE⟩ : ∃ E, E ⊂ D ∧ IsDep a b E := by
-          by_contra hcon
-          exact hmin fun E hE hdepE => hcon ⟨E, hE, hdepE⟩
-        obtain ⟨C, hCE, hC⟩ := ih E hED hE
-        exact ⟨C, hCE.trans hED.subset, hC⟩
+  intro D hD
+  obtain ⟨C, hCD, hC⟩ := exists_minimal_le_of_wellFoundedLT (IsDep a b) D hD
+  exact ⟨C, hCD, hC.prop, fun _ hE => hC.not_prop_of_lt hE⟩
 
 namespace Internal
 
@@ -254,10 +239,7 @@ private theorem meeting_insert_eq_of_circuit [Fintype K] [DecidableEq K] [Decida
     intro f
     refine (Finset.sum_subset hsub ?_).symm
     intro i _ hiC
-    have hci : c i = 0 := by
-      simp only [hc]
-      exact ite_eq_right_iff.mpr fun h => absurd h hiC
-    rw [hci, zero_mul]
+    simp only [hc, ite_eq_right hiC, zero_mul]
   have hkey : ∀ f : ι → K, (∑ i ∈ C, lam i * f i = 0) → f e = ∑ i ∈ B, c i * f i := by
     intro f hf
     have h1 : lam e * f e = -∑ i ∈ C.erase e, lam i * f i := by
@@ -270,10 +252,7 @@ private theorem meeting_insert_eq_of_circuit [Fintype K] [DecidableEq K] [Decida
       exact Finset.sum_congr rfl fun i _ => by field_simp
     rw [hcsum f, h2]
     refine Finset.sum_congr rfl fun i hi => ?_
-    have hci : c i = -(lam i / lam e) := by
-      simp only [hc]
-      exact ite_eq_left_iff.mpr fun hnot => absurd hi hnot
-    rw [hci]
+    simp only [hc, ite_eq_left hi]
   refine meeting_insert_eq a b c (fun j => hkey (fun i => a i j) (ha j)) (hkey b hb)
 
 end Internal
@@ -456,51 +435,17 @@ omit [Fintype ι] [LinearOrder ι] in
 private theorem rank_eq_card_of_not_isDep (a : ι → (Fin d → K)) (b : ι → K)
     {B : Finset ι} (hB : ¬ IsDep a b B) (hcons : (meeting a b B).Nonempty) :
     (Matrix.of fun i : B => a i).rank = B.card := by
-  classical
   obtain ⟨u, hu⟩ := hcons
-  have hu' : ∀ i ∈ B, ∑ k, a i k * u k = b i := by
-    have : ∀ i ∈ B, (Matrix.of a).mulVec u i = b i := by simpa [meeting] using hu
-    intro i hi
-    simpa [Matrix.mulVec, Matrix.of_apply, dotProduct] using this i hi
-  have hindep : LinearIndependent K (fun i : B => a (i : ι)) := by
-    rw [Fintype.linearIndependent_iff]
-    intro g hg i
-    by_contra hgi
-    set lam : ι → K := fun j => if hj : j ∈ B then g ⟨j, hj⟩ else 0 with hlam
-    have hlamB : ∀ (j : ι) (hj : j ∈ B), lam j = g ⟨j, hj⟩ := by
-      intro j hj
-      simp [hlam, hj]
-    have hsum : ∀ k, ∑ j ∈ B, lam j * a j k = 0 := by
-      intro k
-      have hgk := congrFun hg k
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hgk
-      rw [← Finset.sum_coe_sort B (fun j => lam j * a j k)]
-      rw [← hgk]
-      exact Finset.sum_congr rfl fun j _ => by rw [hlamB (j : ι) j.2]
-    refine hB ⟨lam, ⟨(i : ι), i.2, ?_⟩, hsum, ?_⟩
-    · rw [hlamB (i : ι) i.2]
-      simpa using hgi
-    · have : ∑ j ∈ B, lam j * b j = ∑ j ∈ B, lam j * ∑ k, a j k * u k :=
-        Finset.sum_congr rfl fun j hj => by rw [hu' j hj]
-      rw [this]
-      have hswap : ∑ j ∈ B, lam j * ∑ k, a j k * u k
-          = ∑ k, (∑ j ∈ B, lam j * a j k) * u k := by
-        calc ∑ j ∈ B, lam j * ∑ k, a j k * u k
-            = ∑ j ∈ B, ∑ k, lam j * (a j k * u k) :=
-              Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
-          _ = ∑ k, ∑ j ∈ B, lam j * (a j k * u k) := Finset.sum_comm
-          _ = ∑ k, (∑ j ∈ B, lam j * a j k) * u k := by
-              refine Finset.sum_congr rfl fun k _ => ?_
-              rw [Finset.sum_mul]
-              exact Finset.sum_congr rfl fun j _ => by ring
-      rw [hswap]
-      exact Finset.sum_eq_zero fun k _ => by rw [hsum k, zero_mul]
-  have hcard : (Matrix.of fun i : B => a i).rank
-      = Module.finrank K (Submodule.span K
-        (Set.range (Matrix.of fun i : B => a i).row)) := Matrix.rank_eq_finrank_span_row _
-  rw [hcard]
-  have hrow : (Matrix.of fun i : B => a i).row = fun i : B => a (i : ι) := rfl
-  rw [hrow, finrank_span_eq_card hindep, Fintype.card_coe]
+  have hu' : ∀ i ∈ B, dotProduct (a i) u = b i := (Finset.mem_filter.mp hu).2
+  have hindep : LinearIndepOn K a (B : Set ι) := by
+    by_contra h
+    obtain ⟨lam, hsum, hne⟩ := not_linearIndepOn_finset_iff.mp h
+    refine hB ⟨lam, hne, fun j => by simpa using congrFun hsum j, ?_⟩
+    calc ∑ i ∈ B, lam i * b i = dotProduct (∑ i ∈ B, lam i • a i) u := by
+          rw [sum_dotProduct]
+          exact Finset.sum_congr rfl fun i hi => by rw [smul_dotProduct, hu' i hi, smul_eq_mul]
+      _ = 0 := by rw [hsum, zero_dotProduct]
+  exact (LinearIndependent.rank_matrix hindep).trans (Fintype.card_coe B)
 
 end Internal
 

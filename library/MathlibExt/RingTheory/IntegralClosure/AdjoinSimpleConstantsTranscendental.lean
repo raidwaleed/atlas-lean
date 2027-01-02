@@ -62,9 +62,6 @@ private theorem range_algebraMap_subfield (F : IntermediateField ℚ ℂ) :
     Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) :=
   (Set.image_eq_range (algebraMap ℂ K) (F : Set ℂ)).symm
 
-private theorem charZero_K : CharZero K :=
-  charZero_of_injective_algebraMap (algebraMap ℂ K).injective
-
 variable (F : IntermediateField ℚ ℂ) (t : K) (S : Set K)
 
 private abbrev KFld : IntermediateField ↥F K := IntermediateField.adjoin ↥F S
@@ -116,6 +113,9 @@ private theorem mem_KFldT_iff (htS : t ∈ S) (z : K) : z ∈ KFldT F t S ↔ z 
 section instances
 
 private instance : IsDomain ↥(TRng F t) := Subalgebra.isDomain _
+
+-- A shortcut: without it, the search goes through normed structures over `ℂ` and times out.
+private instance smulF_TRng : SMul ↥F ↥(TRng F t) := Algebra.toSMul
 
 private def TRngEquiv (ht : Transcendental ℂ t) : (↥F)[X] ≃ₐ[↥F] ↥(TRng F t) :=
   Polynomial.algEquivOfTranscendental ↥F t

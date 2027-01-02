@@ -325,7 +325,7 @@ theorem kmGrid_bootstrap_consistent (X : ℕ → Ω → ℝ × ℝ)
     exact h
   refine ⟨?_, ?_⟩
   · -- sampling law: multivariate CLT, then the delta method, then the grid bridge
-    have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub
+    have hclt := tendstoInDistribution_inv_sqrt_smul_sum_sub_of_inner
       (X := fun i ω => obsVec t (X i ω)) hZ hZlaw hmem hindep' hident'
     have hclt' : TendstoInDistribution
         (fun (n : ℕ) ω => √(n : ℝ) •

@@ -1,6 +1,5 @@
 # Integrating a noise-stability bound over the noise parameter
 
-- [Roe integral exp mul](roe-integral-exp-mul.md)
 - [Roe integral exp le](roe-integral-exp-le.md)
 - [Roe integral one sub pow](roe-integral-one-sub-pow.md)
 - [Roe rpow integrable](roe-rpow-integrable.md)

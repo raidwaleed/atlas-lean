@@ -24,6 +24,13 @@ $$
 
 is a [semialgebraic set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-sets/is-semialgebraic.md). Consequently, for every semialgebraic set $X$ of pairs of real $2 \times 2$ matrices, viewed in $\mathbb R^8$, the set $\{t \in E : (A_1(t), A_2(t)) \in X\}$ is a semialgebraic subset of $\mathbb R$.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- Consider the semialgebraic set of the points $(t, c, A, B)$ with $t \in E$, $c \ge 0$, $c^2 = 1 - t^2$ and $(A, B) = (A_1(t), A_2(t))$, whose projection forgetting $c$ is the graph;
+- The preimage statement follows by intersecting the graph with $\mathbb R \times X$ and projecting to $t$.
+
 ## Depends on
 
 - [Semialgebraic set](../../../../AlgebraicGeometry/varieties-and-projective-geometry/real-algebraic-geometry/semialgebraic-sets/is-semialgebraic.md)

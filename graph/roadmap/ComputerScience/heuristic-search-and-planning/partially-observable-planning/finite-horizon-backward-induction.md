@@ -12,6 +12,16 @@ Then, for every initial state $s$, the supremum of the expected total reward $\m
 
 So over a finite horizon neither history nor randomization helps: an optimal policy is computed backwards from the horizon, one step at a time.
 
+## Remarks
+
+The source's claims beyond the statement above.
+
+Kallenberg's Theorem 2.1 (Section 2.2, p. 30) allows more general data. The set $A(i)$ of actions, finite and nonempty as here, may depend on the state $i$, and the rewards $r_i^t(a)$ and transition probabilities $p_{ij}^t(a)$ may depend on the stage $t = 1, \dots, T$. Set $x^{T+1} = 0$ and compute (Eq. (2.1) there), for $t = T, T - 1, \dots, 1$ and every state $i$,
+
+$$x_i^t = \max_{a \in A(i)} \Bigl( r_i^t(a) + \sum_j p_{ij}^t(a)\, x_j^{t+1} \Bigr).$$
+
+Let the decision rule $f^t$ choose in each state $i$ an action $f^t(i)$ that attains this maximum. Then the deterministic policy $(f^1, \dots, f^T)$ is optimal, and $x^1$ is the value vector $v^T$: the supremum of the expected total reward over all policies, history-dependent and randomized ones included.
+
 ## Depends on
 
 - [Markov decision process](../value-iteration/mdp.md)
@@ -28,4 +38,4 @@ So over a finite horizon neither history nor randomization helps: an optimal pol
 ## Sources
 
 - L. Kallenberg, *Markov Decision Processes*, lecture notes, University of Leiden, version of September 5, 2013 (the date of the PDF), <https://www.math.leidenuniv.nl/~spieksmafm//colleges/LNMB-MDP/Lecture-notes-Kallenberg.pdf>: Section 1.2, (1.1) and (1.2), describes histories and the decision rules they support; (1.8) gives the finite-horizon expected reward. The value is the supremum of this reward over policies. For the time-independent rewards and transitions here, the [truncated-horizon bound](../markov-decision-processes/sum-range-discounted-reward-add-le-value.md) with $\gamma=1$ and $W=0$ bounds the expected total of every history-dependent randomized policy by $\max_a Q_0(s,a)$. Attainment follows from Section 2.2, Theorem 2.1 and its proof (p. 30): starting with zero terminal value and taking a maximizing action at each backward step gives a deterministic optimal policy. We number stages from zero.
-- A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory and Algorithms*, working draft of June 27, 2026 (an unrefereed working draft, cited beside the notes above), <https://rltheorybook.github.io/rltheorybook_ABJKS.pdf>: Section 1.2, pp. 9–10, treats randomized decisions based on the observed history, with time-dependent transitions and rewards in $[0,1]$. Theorem 1.9 identifies the optimal action values by (1.7) with zero terminal values and proves optimality of maximizing actions. Section 1.3.3, p. 15, gives the backward computation in (1.8). Here rewards are real and neither rewards nor transitions depend on the stage.
+- A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning: Theory and Algorithms*, working draft of June 27, 2026 (an unrefereed working draft, cited beside the notes above), <https://rltheorybook.github.io/rltheorybook_ABJKS.pdf>: Section 1.2, pp. 9–10, treats randomized decisions based on the observed history, with time-dependent transitions and rewards in $[0,1]$. Theorem 1.9 identifies the optimal action values, the suprema over all policies, nonstationary and randomized ones included, by (1.7) with zero terminal values and proves optimality of maximizing actions. Section 1.3.3, p. 15, gives the backward computation in (1.8). Here rewards are real and neither rewards nor transitions depend on the stage.

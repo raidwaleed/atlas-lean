@@ -19,16 +19,17 @@ $Q_i=\rho(Y_i)$. The following conditions are equivalent:
 
 The automorphism fixes $K$ pointwise. No simplicity assumption is needed.
 
-## Depends on
+## Proof sketch
 
-- [Shamsuddin derivations and simplicity](shamsuddin-derivation.md)
-- [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
-- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for substitution in the coordinate polynomials.
+The proof uses:
 
-## Proof depends on
-
-- [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), at the first iterate.
 - [Multivariate polynomials](../../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), as finite sums of monomials.
+
+## Informally uses
+
+- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for substitution in the coordinate polynomials.
+- [Leibniz rule for iterated derivations](../../../../RingTheory/algebras-and-differentials/kahler-differentials-and-derivations/iterated-derivations-and-the-leibniz-rule/iterated-leibniz-rule/iterate-mul.md), at the first iterate.
+- [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md), for the meaning of the isotropy group.
 
 ## Expansion
 

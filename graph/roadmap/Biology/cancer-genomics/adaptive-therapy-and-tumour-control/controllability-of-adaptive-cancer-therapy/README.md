@@ -848,7 +848,7 @@ Control-theoretic limits of containing a tumour whose drug-resistance trait co-e
 
 - [Maximum principle before the critical line](exists-is-extremal-lift-of-is-time-optim.md)
 - [Singular arcs are not optimal](bang-bang-before-critical-line.md)
-- [Synthesis of the time-optimal dose](has-switching-structure-of-is-time-optim.md)
+- [Synthesis of the time-optimal dose without induced resistance](has-switching-structure-of-is-time-optim.md)
 
 ## Optimal chemotherapy and lactate-targeting controls for a brain tumour model
 

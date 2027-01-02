@@ -77,4 +77,13 @@ example : ((transferV testStructNoncomp (fun _ => 0) 0).denom.natDegree ≤ 2)
   have hmem : (fun _ : Fin 1 => (0 : ℝ)) ∈ testStructNoncomp.Theta := Set.mem_univ _
   exact ⟨hVden _ hmem _, hWden _ hmem _ _⟩
 
+/-- The initial-condition transfer of the test structure is a fraction over the characteristic
+determinant whose numerator has degree at most one. -/
+example : ∃ Q : Polynomial ℝ, Q.natDegree ≤ 1 ∧
+    transferV testStruct (fun _ => 0) 0 = algebraMap (Polynomial ℝ) (RatFunc ℝ) Q /
+      algebraMap (Polynomial ℝ) (RatFunc ℝ)
+        (((Polynomial.X : Polynomial ℝ) • (1 : Matrix (Fin 2) (Fin 2) (Polynomial ℝ)) -
+          (testStruct.A fun _ => 0).map Polynomial.C).det) :=
+  transferV_rep (testStruct.A fun _ => 0) (testStruct.C fun _ => 0) (testStruct.x0 fun _ => 0) 0
+
 end DomainsTest.Biology.LtiTransferIdentifiabilityTransferDegreeBounds

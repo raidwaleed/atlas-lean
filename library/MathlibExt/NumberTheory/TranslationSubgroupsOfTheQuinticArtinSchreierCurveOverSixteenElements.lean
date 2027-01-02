@@ -283,8 +283,6 @@ private lemma eight (i : Fin 35) :
   refine ⟨e0.trans e1, ?_⟩; intro x y; refine ⟨rfl, ?_⟩
   change E (image8 i (mod8 (typ i) x y)) = _; rw [h.2.2.2.2, liftComp]; rfl
 
-private lemma squareOne : (1 : K) ^ 10 + (1 : K) ^ 5 = 0 := by decide +kernel
-
 private lemma qDec (a : V) : dec (q a) = dec a ^ 10 + dec a ^ 5 :=
   (ops.1 _ _).trans
     (congrArg₂ (fun (l r : K) => l + r) (ops.2.2 a ⟨10, by decide⟩)

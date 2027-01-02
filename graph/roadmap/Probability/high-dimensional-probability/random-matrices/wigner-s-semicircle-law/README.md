@@ -4,11 +4,13 @@ For a Wigner matrix $W_n$ (real symmetric, with independent, identically distrib
 upper-triangular entries of mean $0$ and variance $1$; Tao's Theorem 2.4.2 allows the diagonal a
 different law), the empirical spectral distribution of $W_n / \sqrt{n}$ converges almost surely
 to the semicircle distribution $\sigma$, with density $\frac{1}{2\pi}\sqrt{4 - x^2}$ on $[-2, 2]$.
-The moment method proves it by showing that
+For entries with finite moments of all orders the moment method proves it by showing that
 $\frac{1}{n}\mathbb{E}\operatorname{tr}(W_n/\sqrt{n})^{2k}$ tends to the Catalan number $C_k$,
-which counts non-crossing pair partitions (equivalently Dyck words), and that $C_k$ is the $2k$-th
-moment of $\sigma$;
-concentration then upgrades convergence in expectation to almost sure convergence.
+which counts non-crossing pair partitions (equivalently Dyck words), that the odd moments tend to $0$,
+and that $C_k$ is the $2k$-th moment of $\sigma$, whose odd moments vanish;
+concentration then upgrades convergence in expectation to almost sure convergence. The
+convergence of the expected moment of a fixed order $m$ needs only a finite absolute moment of order $m$
+of the entries. Truncation reduces the general case to bounded entries.
 
 - [Wigner matrix](wigner-matrix.md)
 - [Wigner matrices are Hermitian](wigner-matrix-is-hermitian.md)

@@ -16,6 +16,8 @@ $$\sigma_n^2 = n_1^{-1}\sum_{i=1}^n e_i^2(1) + n_0^{-1}\sum_{i=1}^n e_i^2(0) - n
 
 **Assumptions.** (A1) $n/n_1 = O(1)$, $n/n_0 = O(1)$; (A2) $\kappa\log p = o(1)$; (A3) the correlation of $e(1)$ and $e(0)$ exceeds $-1+\eta$ for a fixed $\eta > 0$; (A4) $E_\infty^2/(nE_2) = o(1)$, where $E_2 = n^{-1}\max\{\|e(0)\|_2^2, \|e(1)\|_2^2\}$ and $E_\infty = \max\{\|e(0)\|_\infty, \|e(1)\|_\infty\}$.
 
+**Conventions.** *Asymptotic frame:* the finite populations, each with $n_1 + n_0 = n$, form a sequence along which $n \to \infty$, and (A1)–(A4) and $o_P(1)$ refer to this sequence (the source embeds the finite populations in a sequence and imposes its regularity conditions on that sequence, Section 3.1). *Covariate count:* $p \ge 2$ for all large $n$, so that $\log p > 0$ in (A2) (assumed here; not stated in the source). *Degenerate cases:* (A3) uses the ordinary correlation of $e(1)$ and $e(0)$, so it requires both to be nonzero. Only the variance estimators $\hat\sigma^2_{\mathrm{HC}j}$ take a fallback, on the assignments where their formulas are undefined: the inverse of a singular arm Gram matrix $X_t^\top X_t$ is read as the zero matrix, and a division by zero is read as zero (assumed here; not stated in the source). The theorem thus leaves out the case $p = 1$ and the cases $e(1) = 0$ or $e(0) = 0$.
+
 **Theorem.** Under (A1)–(A4), the HC0–HC3 variance estimators $\hat\sigma^2_{\mathrm{HC}j}$ are asymptotically conservative: $\hat\sigma^2_{\mathrm{HC}j}/\sigma_n^2 \ge 1 - o_P(1)$.
 
 ## Depends on
@@ -24,7 +26,8 @@ $$\sigma_n^2 = n_1^{-1}\sum_{i=1}^n e_i^2(1) + n_0^{-1}\sum_{i=1}^n e_i^2(0) - n
 
 ## Proof depends on
 
-None.
+- [Variance of the sample mean under simple random sampling](../../../../../Probability/statistical-estimation/finite-population-survey-sampling/rand-exp-sq-sample-mean-sub-pop-mean.md)
+- [Unbiasedness of the sample mean under simple random sampling](../../../../../Probability/statistical-estimation/finite-population-survey-sampling/rand-exp-sample-mean.md)
 
 ## Sources
 

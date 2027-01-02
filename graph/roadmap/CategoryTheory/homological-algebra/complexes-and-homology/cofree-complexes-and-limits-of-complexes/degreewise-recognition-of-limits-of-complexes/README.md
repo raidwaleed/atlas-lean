@@ -12,5 +12,5 @@ Uniqueness at each target degree forces the two candidate composites with its di
 
 ## In Mathlib
 
-- [Identify the degree object of a binary biproduct (`HomologicalComplex.biprodXIso`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomologicalComplexBiprod.lean#L46 "HomologicalComplex.biprodXIso")
-- [Construct a kernel when the component maps have kernels (`HomologicalComplex.hasKernel_of_hasKernel_f`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Homology/HomologicalComplexKernels.lean#L23 "HomologicalComplex.hasKernel_of_hasKernel_f")
+- [Identify the degree object of a binary biproduct (`HomologicalComplex.biprodXIso`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HomologicalComplexBiprod.lean#L49 "HomologicalComplex.biprodXIso")
+- [Construct a kernel when the component maps have kernels (`HomologicalComplex.hasKernel_of_hasKernel_f`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Homology/HomologicalComplexKernels.lean#L26 "HomologicalComplex.hasKernel_of_hasKernel_f")

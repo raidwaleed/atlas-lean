@@ -4,7 +4,7 @@ Let $\mathcal{F}$ be a ranked alphabet whose symbols have arity at most $k$. Cod
 tuple of finite sets of words in $\{1, \dots, k\}^*$ consisting of its set of positions and, for each $f \in \mathcal{F}$, the
 set of positions labelled $f$. A set $L$ of ground terms is
 [recognizable](bottom-up-runs-and-languages/is-recognizable.md) if and only if the set of codes of the terms in $L$ is
-definable in [WS$k$S](weak-monadic-second-order-logic-of-k-successors.md) (Thatcher and Wright; Doner). Both translations are
+[definable in WS$k$S](wsks-syntax-and-semantics/wsk-sdefinable.md) (Thatcher and Wright; Doner). Both translations are
 effective: a formula becomes an automaton by induction on the formula, using projection for existential quantifiers, and an
 automaton becomes a formula that guesses a successful run with one set variable per state. More generally, a relation on
 ground terms is in the class Rec of relations recognized by automata on tuples of terms if and only if it is definable in
@@ -14,7 +14,8 @@ WS$k$S.
 
 - [Position in a ranked ground term](bottom-up-runs-and-languages/ground-tree-position.md)
 - [Recognizable tree language](bottom-up-runs-and-languages/is-recognizable.md)
-- [Weak monadic second-order logic of $k$ successors](weak-monadic-second-order-logic-of-k-successors.md)
+- [Nodes of the $k$-ary tree](wsks-syntax-and-semantics/node.md)
+- [WS$k$S-definable sets](wsks-syntax-and-semantics/wsk-sdefinable.md)
 
 ## Proof depends on
 

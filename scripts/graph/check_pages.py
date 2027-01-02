@@ -42,8 +42,13 @@ Errors are what the site's build fails on or publishes broken, on what the chang
   head's tree and rows, as cards.check_moves checks it in the site's ledger step; and the reconciliation of every
   change of address or id since the base with the rows the change adds, as cards.reconcile does it in
   `check the cards`, which reads the checkout's files where this check reads the head's tree (see reconcile below);
-- a Lean declaration the change removes or renames that a row of the head still credits, holds back (`held`) or
-  lists among its `duplicates`, the last two of which no required check catches and stop every graph-sync batch;
+- a placement (graph/taxonomy/) that would stop the graph sync or leave pages out, when the change edits the taxonomy,
+  removes a folder page or makes a folder a card: its `to` is no field of the taxonomy; or its `folder` key is no folder
+  name, differs from the topic's other ones, or names another topic's folder, a subfield's, a card or one with no folder
+  page in the field (generate_wiki.folder_faults and missing_folders);
+- a Lean declaration the change removes or renames that a row of the head credits as the project's, holds back
+  (`held`) or lists among its `duplicates`, the last two of which no required check catches and stop every graph-sync
+  batch; and one it leaves private, written so, that a row of the head credits so;
 - a changed path with a `..`, `.` or empty part, or an absolute one, which a crafted tree may hold and no checkout
   writes: the check reads nothing of it.
 
@@ -51,9 +56,9 @@ Warnings: a page or folder the change adds that its folder page does not list (a
 listed by the heading that links it, as the sync writes one); a folder the change adds whose name is
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
 but for generate_wiki.slugify's cut at 48 characters or the letters that are not ASCII, which slugify drops, so that
-the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
-change touches whose folder breaks the card rules that need no build (docs/graph/cards.md: 1 to 24 statement pages and no
-subfolder, its main statement one of them and first under `## Statements`, which lists each once, and no dependency
+the tools would name the topic otherwise (slugify is mirrored, not imported); a card the change touches whose folder
+breaks the card rules that need no build (docs/graph/cards.md: 1 to 24 statement pages and no subfolder, its main
+statement one of them and first under `## Statements`, which lists each once, and no dependency
 section); a `_defaults.json` that differs from this checkout's; a changed page over 250 KB, or with a paragraph longer
 than 20,000 characters or with more than 3,000 links, which it does not read, nor such a page that may link to what
 the change removes; and, for each declaration a row of the base credits whose statement (a theorem's type; any other
@@ -63,8 +68,8 @@ row feeds its page from it (`from: docstring`) at the base or the head, docstrin
 MathlibExt, CSLibExt, PhyslibExt, Domains or WantedExt, its page when the change leaves the page as it was ("linked page
 not updated": check that the page still states what the declaration states, and if not fix it as
 docs/contributing/working.md's "Say how a pull request touches the graph" says). Only those Lean files are read, at both
-commits, with Autoform's source index of a folder holding just them; a removed name, or the target of an alias, is
-looked for in the head's other Lean files before it counts as removed or as unknown.
+commits, with Autoform's source index of a folder holding just them; a name removed or made private, or the target of
+an alias, is looked for in the head's other Lean files before it counts as removed, as private or as unknown.
 
 It prints the first 100 findings, errors first, then the time it took and what it checked; --report FILE writes them
 all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits 1 when it finds an error, 0
@@ -90,7 +95,7 @@ import sys
 import tempfile
 import time
 import unicodedata
-from collections import Counter
+from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -114,18 +119,20 @@ else:
 IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
                   "blocks", "PART_HEADING", "masked_item", "ITEM_LABEL", "held_name", "LINKS", "template_of",
-                  "page_owner", "CreditError"),
-    "graph_batch": ("math_findings",),
-    "generate_wiki": ("ROOT", "VAULT", "docstring_before", "module_parts", "safe_math_markdown", "source_folder"),
+                  "page_owner", "page_text", "CreditError"),
+    "graph_batch": ("fields_of", "math_findings"),
+    "generate_wiki": ("ROOT", "VAULT", "BOLD_TITLE", "Target", "UNPLACED", "docstring_before", "docstring_parts",
+                      "folder_faults", "missing_folders", "module_parts", "page_body", "remark_text",
+                      "safe_math_markdown", "source_folder"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
     "fragments": ("link_id", "link_path", "is_legacy_link_file", "to_legacy", "legacy_text", "strict_loads",
-                  "read_taxonomy", "Revision", "Worktree", "LayoutError"),
+                  "read_taxonomy", "placement_module", "Revision", "Worktree", "LayoutError", "MissingObjects"),
     "graph_folder": ("ROADMAP", "at", "laid_out", "rebase"),
     "autoform_cli.lean": ("index_project",),
     "autoform_cli.ui.publishable": ("publishable_article",),
 }
-# What it mirrors rather than imports, each held to its original by a test: generate_wiki.slugify (folder names, which
-# the check may not import), generate_wiki.DISPLAY_MATH, sync_wiki.KINDS and cards.reconcile (see reconcile).
+# What it mirrors rather than imports, each held to its original by a test: generate_wiki.slugify, sync_wiki.KINDS and
+# cards.reconcile (see reconcile).
 
 ROOT = wiki.ROOT
 # The wiki's folder, graph/ or blueprint/ (graph_folder), and its parts, from the repository's root: the head's, which
@@ -172,10 +179,9 @@ KINDS = frozenset({"theorem", "lemma", "def", "abbrev", "instance", "structure",
 SLUG_LIMIT = 48
 CARD_LIMIT = 24
 CARD_FORBIDDEN = ("depends on", "proof depends on", "informally uses")
+# The topics, folders or placements that one message about placements names, at most.
+LISTED = 5
 PART = re.compile(r"part-\d+")
-# generate_wiki.DISPLAY_MATH: a display formula on lines of its own in a docstring, which the generator sets apart as a
-# Markdown block of its own when it writes the docstring's page (test_check_pages holds the two to one pattern).
-DISPLAY_MATH = re.compile(r"\s*^[ \t]*(\$\$(?:\\.|(?!\$\$)[^\\])+?\$\$)[ \t]*$\s*", re.M | re.S)
 
 
 def quoted(text: str, limit: int = QUOTED) -> str:
@@ -595,6 +601,53 @@ class Side:
         return [path for path in self.under(folder) if "/" not in path[len(folder) + 1:] and is_page(path)
                 and not path.endswith("/README.md") and self.is_file(path)]
 
+    # The taxonomy.
+    @functools.cached_property
+    def taxonomy(self) -> dict:
+        """The commit's taxonomy, in either layout (fragments.read_taxonomy); {} when it has none, or one that cannot be
+        read, which `fragments.py check` refuses."""
+        try:
+            found = fragments.read_taxonomy(fragments.Revision(self.commit, self.git.root),
+                                            graph_folder.at(self.commit, run=self.git.run))
+        except fragments.MissingObjects:
+            raise
+        except (ValueError, RecursionError):
+            return {}
+        return found if isinstance(found, dict) else {}
+
+    @functools.cached_property
+    def placements(self) -> dict[str, dict]:
+        """The taxonomy's placements, by module, that have a field and a title: `fragments.py check` refuses others."""
+        placements = self.taxonomy.get("placements")
+        return {module: spot for module, spot in placements.items() if isinstance(spot, dict) and isinstance(
+            spot.get("to"), str) and isinstance(spot.get("title"), str)} if isinstance(placements, dict) else {}
+
+    @functools.cached_property
+    def topics(self) -> dict[tuple[str, str], dict[str | None, list[str]]]:
+        """The modules placed in each topic, a field and a title, by the folder their placement names, None for none."""
+        found: dict[tuple[str, str], dict[str | None, list[str]]] = defaultdict(lambda: defaultdict(list))
+        for module, spot in sorted(self.placements.items()):
+            found[spot["to"], spot["title"]][str(spot["folder"]) if "folder" in spot else None].append(module)
+        return found
+
+    @functools.cached_property
+    def named_folders(self) -> set[tuple[tuple[str, str], str]]:
+        """Each topic with each folder that its placements name."""
+        return {(topic, folder) for topic, folders in self.topics.items() for folder in folders if folder is not None}
+
+    def folders_of(self, topic: tuple[str, str]) -> set[str]:
+        """The folders *topic* has: those its placements name, or its title's slug when they name none."""
+        names = self.topics.get(topic, {})
+        return {slugify(topic[1])} if names.keys() == {None} else {name for name in names if name is not None}
+
+    @functools.cached_property
+    def misplaced(self) -> dict[str, str]:
+        """The modules placed in no field or subfield of the taxonomy (graph_batch.fields_of), nor in a subject's
+        `not-yet-classified`, each with the place its placement gives."""
+        subjects = self.taxonomy.get("subjects") or {}
+        places = batch.fields_of({"subjects": subjects}) | {f"{name}/{wiki.UNPLACED['slug']}" for name in subjects}
+        return {module: spot["to"] for module, spot in self.placements.items() if spot["to"] not in places}
+
     # The rows.
     def read_template(self):
         """The template the links folder's `_defaults.json` gives its rows (sync_wiki.template_of): {} with none,
@@ -701,6 +754,12 @@ class Side:
         found = self.by_page.get(page)
         return found[-1] if found else None
 
+    def is_card(self, page: str) -> bool:
+        """Whether a row about the folder page *page* makes its folder a card, as the sync reads it
+        (graph_batch.card_folders): by its key `card`, whatever that holds."""
+        self.rows
+        return any("card" in own_extension(row.data) for row in self.by_page.get(page, ()))
+
 
 def is_page(path: str) -> bool:
     """A roadmap page as Autoform reads it: a `.md` file below the roadmap (ROADMAP), in no hidden folder."""
@@ -778,6 +837,17 @@ def card_record(page: str, data: dict | None) -> dict | None:
         return None
     own = own_extension(data)
     return own.get("card") if isinstance(own.get("card"), dict) else None
+
+
+def folder_page(topic: tuple[str, str], folder: str) -> str:
+    """The folder page of the *folder* that a placement in *topic*, a field and a title, names."""
+    return f"{ROADMAP}{topic[0]}/{folder}/README.md"
+
+
+def shortlist(names: list[str]) -> str:
+    """The first of *names* (LISTED), and how many more there are."""
+    listed = names[:LISTED] + ([f"{len(names) - LISTED} more"] if len(names) > LISTED else [])
+    return f"{', '.join(listed[:-1])} and {listed[-1]}" if len(listed) > 1 else listed[0]
 
 
 def cards_of(side: Side) -> dict[str, Row]:
@@ -1423,9 +1493,11 @@ class Check:
         return any(is_page(path) and not path.endswith("/README.md") and self.head.is_file(path)
                    for path in self.head.under(folder))
 
-    def credited_by(self, side: Side, names: set[str]) -> dict[str, list[tuple[Row, str]]]:
-        """By declaration, among *names*, the rows of *side* that credit it (`credit`), hold it back (`held`) or list
-        it among their duplicates (`duplicate`, sync_wiki.listed_duplicates)."""
+    def credited_by(self, side: Side, names: set[str],
+                    owners: tuple[str, ...] = ("atlas", "mathlib")) -> dict[str, list[tuple[Row, str]]]:
+        """By declaration, among *names*, the rows of *side* that credit it (`credit`), as the project's or Mathlib's
+        (*owners*), hold it back (`held`) or list it among their duplicates (`duplicate`,
+        sync_wiki.listed_duplicates)."""
         found: dict[str, list[tuple[Row, str]]] = {}
         if not names:
             return found
@@ -1439,7 +1511,7 @@ class Check:
             if not listed and not named & names or row.data is None:
                 continue
             owner, name = credit(row.data)
-            if owner in ("atlas", "mathlib") and name in names:
+            if owner in owners and name in names:
                 found.setdefault(name, []).append((row, "credit"))
             if (marker := held(row.data)) in names:
                 found.setdefault(marker, []).append((row, "held"))
@@ -1652,10 +1724,11 @@ class Check:
             return
         from autoform_cli.lean import index_project
 
-        def index(commit: str, paths: list[str]) -> tuple[dict, dict[str, list[str]]]:
+        def index(commit: str, paths: list[str], wide: bool = False) -> tuple[dict, dict[str, list[str]]]:
             """The declarations of the Lean files *paths* at *commit*, each by name as (path, line, private, keyword,
             target): an alias's *target* is the declaration it names, as (path, line, keyword, name), when the index
-            can tell which (SourceIndex.reached), else None; and the lines of each file."""
+            can tell which (SourceIndex.reached, or alias_target when *wide*, *paths* holding every file that may
+            declare it), else None; and the lines of each file."""
             entries = self.git.tree(commit, *paths) if paths else {}
             wanted = {path: entry[2] for path, entry in entries.items() if entry[0] in REGULAR and entry[1] == "blob"}
             data = self.git.blobs(list(wanted.values()))
@@ -1684,7 +1757,7 @@ class Check:
                 for name, declaration in found.items():
                     target = None
                     if getattr(declaration, "alias", None) is not None:
-                        reached = alias_target(source, declaration)
+                        reached = alias_target(source, declaration) if wide else source.reached(declaration)
                         target = (where(reached), reached.line, reached.keyword, reached.name) if reached else None
                     declared[name] = (where(declaration), declaration.line, declaration.private, declaration.keyword,
                                       target)
@@ -1694,8 +1767,8 @@ class Check:
         after, after_lines = index(self.head.commit, [new for _, new in files if new])
         self.counted["modules"] += len({path for pair in files for path in pair if path})
         removed, edited = [], []
-        # An alias the change's files hold whose target they do not: the head's files that name its target are read
-        # with them, once, so that the index can follow it.
+        # An alias the change's files hold whose target is not above it in its file: the head's files that name its
+        # target are read with them, once, so that the index can follow it to the nearest declaration of that name.
         unresolved = {name for name, entry in after.items() if entry[3] == "alias" and entry[4] is None
                       and name in before}
         if unresolved:
@@ -1706,12 +1779,11 @@ class Check:
             others = sorted(path for path in self.git.grep(self.head.commit, words,
                                                            *(wiki.source_folder(library) for library in LIBRARIES))
                             if in_libraries(path) and path not in heads) if words else []
-            if others:
-                wider, wider_lines = index(self.head.commit, heads + others)
-                for name in unresolved:
-                    if name in wider and wider[name][4] is not None:
-                        after[name] = wider[name]
-                        after_lines.update({path: wider_lines[path] for path in (wider[name][0], wider[name][4][0])})
+            wider, wider_lines = index(self.head.commit, heads + others, wide=True)
+            for name in unresolved:
+                if name in wider and wider[name][4] is not None:
+                    after[name] = wider[name]
+                    after_lines.update({path: wider_lines[path] for path in (wider[name][0], wider[name][4][0])})
         for name, (new_path, new_line, private, _keyword, _target) in sorted(after.items()):
             # The page the next graph-sync batch writes from a docstring the change adds or edits fails the site's
             # check, or shows math as typed, as that batch's make warns or stops (docs/graph/maintaining.md, Graph-sync
@@ -1734,8 +1806,8 @@ class Check:
                         continue
                     self.warning("lean", f"{new_path}:{new_line}", f"the docstring of {name} {what}: “{item}”; write "
                                  "`$G$ =`, not `$G = $`, and a `$` that is no delimiter in code")
-        for name, (path, line, _private, keyword, _target) in sorted(before.items()):
-            if name not in after:
+        for name, (path, line, private, keyword, _target) in sorted(before.items()):
+            if name not in after or after[name][2] and not private:
                 removed.append(name)
                 continue
             new_path, new_line, _, new_keyword, target = after[name]
@@ -1757,33 +1829,36 @@ class Check:
                                                ("docstring", old_doc != new_doc)) if changed]
             if what:
                 edited.append((name, what, f"{new_path}:{new_line}"))
-        names = set(removed) | {name for name, _, _ in edited}
-        if not names:
-            return
-        credited = self.credited_by(self.base, names)
-        for name in list(removed):
-            if name in credited:
-                continue
-            removed.remove(name)
+        # The rows that name the project's declarations: one that credits Mathlib's of the same name does not.
+        now = self.credited_by(self.head, set(removed), ("atlas",))
+        removed = [name for name in removed if name in now]
+        declared: dict = {}
         if removed:
-            # A name the change's files no longer declare may be declared in another file of the head. All the files that
-            # hold its word are read together, the change's own too: private copies in several of them declare nothing.
+            # A name the change's files no longer declare, or make private, may be declared in another file of the head.
+            # All the files that hold its word are read together, the change's own too: private copies in several of
+            # them declare nothing, and one alone does not stand for a public declaration.
             short = {name.rsplit(".", 1)[-1].strip("«»") for name in removed}
             holding = sorted(path for path in self.git.grep(self.head.commit, sorted(short),
                                                             *(wiki.source_folder(library) for library in LIBRARIES))
                              if in_libraries(path))
             if holding:
                 declared, _ = index(self.head.commit, holding)
-                removed = [name for name in removed if name not in declared]
-        now = self.credited_by(self.head, set(removed))
+                removed = [name for name in removed
+                           if name not in declared or declared[name][2] and not before[name][2]]
         for name in removed:
             path = before[name][0]
-            for row, how in now.get(name, []):
+            for row, how in now[name]:
                 page = self.head.page_of(row)
+                if how == "credit" and credit(row.data)[0] == "mathlib":
+                    # Mathlib has it now, under the same name: the row credits its successor.
+                    continue
                 if how == "credit":
-                    self.error("lean", row.where, f"credits {name}, which the change removes or renames ({path}): "
-                               "relink the row to its successor, keeping its id", pages=(page,) if page else ())
-                else:
+                    lost, more = "removes or renames", ""
+                    if name in declared:
+                        lost, more = "leaves private", ", or hold the declaration back (docs/graph/maintaining.md)"
+                    self.error("lean", row.where, f"credits {name}, which the change {lost} ({path}): relink the row "
+                               f"to its successor, keeping its id{more}", pages=(page,) if page else ())
+                elif name not in declared:  # A private declaration may be held back, or listed as a duplicate.
                     what = "holds back" if how == "held" else "lists as a duplicate"
                     entry = "held marker" if how == "held" else "duplicates entry"
                     self.error("lean", row.where, f"{what} {name}, which the change removes or renames ({path}): "
@@ -1792,6 +1867,7 @@ class Check:
         fed_at_head = {self.head.page_of(r)
                        for rows in self.credited_by(self.head, {n for n, w, _ in edited if w == ["docstring"]}).values()
                        for r, how in rows if how == "credit" and own_extension(r.data).get("from") == "docstring"}
+        credited = self.credited_by(self.base, {name for name, _, _ in edited}, ("atlas",))
         for name, what, where in edited:
             for row, how in credited.get(name, []):
                 page = self.base.page_of(row)
@@ -1809,17 +1885,109 @@ class Check:
                              "what the declaration states; if not, fix it as docs/contributing/working.md's "
                              "\"Say how a pull request touches the graph\" says", pages=(page,))
 
+    # Placements.
+    def check_places(self, files: dict[str | None, str], core: str) -> None:
+        """The head's placements in no field of the taxonomy (Side.misplaced) that were not so at the base: each that
+        the change edits (*files*, by module) at its own file; the others, whose field the change takes away, field by
+        field at the taxonomy's *core*."""
+        found: dict[tuple[str, str], list[str]] = defaultdict(list)
+        for module, place in sorted(self.head.misplaced.items()):
+            if self.base.misplaced.get(module) == place:
+                self.preexisting += 1
+            else:
+                found[files.get(module, core), place].append(module)
+        for (path, place), (first, *more) in sorted(found.items()):
+            # The sync stops at a page placed so, but passes over a module in a subject the taxonomy does not have.
+            known = place.split("/")[0] in (self.head.taxonomy.get("subjects") or {})
+            self.error("placements", path, first + (f" and {len(more)} more are" if more else " is")
+                       + f" placed in {place!r}, which is no field of the taxonomy; the graph sync would "
+                       + ("stop at a page there" if known else "leave out every page there"))
+
+    def placement_faults(self, side: Side, core: str, cards: set[str]) -> dict[tuple, tuple[set[tuple], str, str]]:
+        """What would stop the graph sync, before it writes, of the folders *side*'s placements name
+        (generate_wiki.folder_faults, missing_folders): each fault with its claims, a topic and a folder each, its
+        message, and the file besides the placements that it may come from, the folder's page or the taxonomy's *core*.
+        Only the folder pages *cards* lists are looked up as cards, since reading the rows takes seconds."""
+        found: dict[tuple, tuple[set[tuple], str, str]] = {}
+        for fault, claims, message in wiki.folder_faults(side.placements, side.taxonomy.get("subjects")):
+            found.setdefault(fault, (set(), message, core))[0].update(claims)
+        for topic, folder in sorted(side.named_folders):
+            if ("name", topic, folder) in found:
+                continue
+            page = folder_page(topic, folder)
+            for message in wiki.missing_folders({topic: folder}, lambda _: side.is_file(page),
+                                                lambda _: page in cards and side.is_card(page)):
+                found["page", topic, folder] = {(topic, folder)}, message, page
+        return found
+
+    def claims_made(self, claims: set[tuple[tuple[str, str], str]]) -> dict[tuple, list[str]]:
+        """Of *claims*, each a topic with a folder (placement_faults), those the change makes, with the modules whose
+        placements it adds, edits or removes to make them: the claims of topics that did not have the folder at the
+        base, else of those that had it by their title and now name it."""
+        made, named = {}, {}
+        for topic, folder in claims:
+            now, then = self.head.topics[topic], self.base.topics.get(topic, {})
+            had = folder in self.base.folders_of(topic)
+            if folder in now:
+                if folder not in then:
+                    (named if had else made)[topic, folder] = now[folder]
+            elif not then:
+                made[topic, folder] = [module for modules in now.values() for module in modules]
+            elif not had and folder in self.head.folders_of(topic):
+                # By its title, as the placements that named another folder are gone.
+                made[topic, folder] = [module for name in then if name is not None for module in then[name]]
+        return made or named
+
+    def check_placements(self) -> None:
+        """What would stop the graph sync, or leave pages out, of where the head's placements put their modules
+        (check_places) and of the folders they name (placement_faults). A fault is the change's when the base did not
+        have it, or had it without one of its claims: an error at the change's placement that makes such a claim, else
+        at the folder's page or the taxonomy's core. A change of none of these reads no placement."""
+        core = f"{VAULT}taxonomy.json"
+        # The taxonomy's files it changes, by module, None for the core: also those that --files leaves out, as one that
+        # it lists may be at fault together with them.
+        files = {module: path for _letter, old, new in self.changes for path in (old, new) if path and (
+            (module := fragments.placement_module(path, VAULT.rstrip("/"))) or path == core)}
+        # The folder pages it removes or makes a card's, each with the file that does.
+        pages = {page: page for page in self.removed_pages if page.endswith("/README.md")}
+        pages |= {page: row.file for row in (self.changed_rows()[0] if self.scope.links else ())
+                  if "card" in own_extension(row.data) and (page := self.head.page_of(row)) is not None}
+        if files:
+            self.check_places(files, core)
+        elif not pages or not any(folder_page(*claim) in pages for claim in self.head.named_folders):
+            return
+        # The base is asked only about folders that the change's placements name: reading its placements takes a second.
+        cards = {*pages, *(folder_page(topic, folder) for topic, folder in self.head.named_folders
+                           if any(module in files for module in self.head.topics[topic][folder])
+                           and (topic, folder) not in self.base.named_folders)}
+        found = self.placement_faults(self.head, core, cards)
+        had = self.placement_faults(self.base, core, cards) if found else {}
+        for fault, (claims, message, where) in found.items():
+            if fault in had and claims <= had[fault][0]:
+                self.preexisting += 1
+                continue
+            made = self.claims_made(claims)
+            claimed = sorted(claims, key=lambda claim: (claim not in made, claim))  # the change's own first
+            (to, title), folder = claimed[0]
+            if fault[0] == "folders":
+                message = (f"the placements of topic {title!r} in {to} name the folders "
+                           + shortlist([repr(name) for _, name in claimed]))
+            elif fault[0] == "topics":
+                message = (f"topics {shortlist([repr(name) for (_, name), _ in claimed])} in {to} have, or would be "
+                           f"numbered to, the folder {folder!r}")
+            message += "; the graph sync would stop on it"
+            if modules := sorted({module for modules in made.values() for module in modules}):
+                more = f" (the change's placements at fault: {shortlist(modules)})" if len(modules) > 1 else ""
+                paths = [files.get(module, core) for module in modules]
+                self.error("placements", paths[0], message + more, paths)
+            else:
+                self.error("placements", pages.get(where, where),
+                           f"{message} (named by {shortlist(self.head.topics[to, title][folder])})", [where])
+
     # Warnings about folders and cards.
     def placed_folders(self) -> set[str]:
-        """The folder names the head's taxonomy gives its placements (their `folder`), read in either layout
-        (fragments.read_taxonomy); none when it has no taxonomy, or one that cannot be read."""
-        try:
-            taxonomy = fragments.read_taxonomy(fragments.Revision(self.head.commit, self.git.root), VAULT.rstrip("/"))
-        except (ValueError, RecursionError):
-            return set()
-        placements = taxonomy.get("placements") if isinstance(taxonomy, dict) else None
-        return {value["folder"] for value in placements.values() if isinstance(value, dict)
-                and isinstance(value.get("folder"), str)} if isinstance(placements, dict) else set()
+        """The folder names the head's placements give (their `folder`)."""
+        return {spot["folder"] for spot in self.head.placements.values() if isinstance(spot.get("folder"), str)}
 
     def check_folders(self) -> None:
         listed_cache: dict[str, set[str]] = {}
@@ -1920,7 +2088,7 @@ class Check:
         if self.scope.links or self.removed_pages or self.scope.ledger or any(
                 old != page for page, old in self.changed_pages.items()):
             steps.append(self.check_rows)
-        steps += [self.check_ledger, self.check_lean, self.check_folders]
+        steps += [self.check_ledger, self.check_lean, self.check_placements, self.check_folders]
         for step in steps:
             try:
                 step()
@@ -1963,12 +2131,16 @@ def page_title(text: str) -> str | None:
 
 
 def page_body(docstring_text: str) -> str:
-    """The body of the page the generator writes from a docstring, as far as math goes (generate_wiki's targets): its
-    display formulas set apart as blocks of their own, a line that would open a heading escaped, and the text made
-    safe for the site's Markdown (generate_wiki.safe_math_markdown)."""
-    body = "\n".join("\\" + row if row.lstrip().startswith("#") else row
-                     for row in DISPLAY_MATH.sub(r"\n\n\1\n\n", docstring_text).strip().splitlines())
-    return wiki.safe_math_markdown(body)
+    """The page the next graph-sync batch writes from a docstring (sync_wiki.page_text), its sources linked with this
+    checkout's bibliography. One that opens with no title of its own gets one from the declaration's name, which holds
+    no math: "Page" stands for it."""
+    parts = wiki.docstring_parts(docstring_text)
+    bold = wiki.BOLD_TITLE.match(parts.statement)
+    return sync.page_text(wiki.Target(
+        book="", idx=0, title=" ".join(bold["title"].split()).rstrip(".") if bold else "Page", slug="", location="",
+        description=wiki.safe_math_markdown(wiki.page_body(parts.statement)), declaration="theorem", lean=None,
+        statement=True, proof=True, names=[], citations=parts.citations, path=wiki.VAULT / "page.md",
+        remarks=[wiki.remark_text(claim) for claim in parts.remarks]))[0]
 
 
 def docstring(lines: list[str], line: int) -> str | None:
@@ -2194,7 +2366,10 @@ def alias_target(source, declaration):
     """The declaration an alias names, through any chain, or None: SourceIndex.reached, which knows it when the
     target is above the alias in its file, else the first of the alias's candidate names that the index declares
     once, as Lean takes the first it can see, here assuming the file that declares it is imported. What Lean does
-    not see there does not count: a declaration below the alias, and a private or wanted one of another file."""
+    not see there does not count: a declaration below the alias, a private or wanted one of another file, and a
+    protected one, unless private too, that the alias names without its namespace. One that a `module` leaves
+    private without saying so does count: the index does not tell it from a public one. A nearer one that the index
+    lacks, such as Mathlib's, goes unseen."""
     for _ in range(20):
         if declaration.alias is None:
             return declaration
@@ -2204,7 +2379,8 @@ def alias_target(source, declaration):
         for candidate in declaration.alias.candidates:
             found = [item for item in source.occurrences(candidate)
                      if (item.line < declaration.line if item.path == declaration.path
-                         else not (item.private or item.keyword.endswith("_wanted")))]
+                         else not (item.private or item.keyword.endswith("_wanted")))
+                     and (item.private or not (item.protected and declaration.alias.atomic))]
             if len(found) > 1:
                 return None
             if found:

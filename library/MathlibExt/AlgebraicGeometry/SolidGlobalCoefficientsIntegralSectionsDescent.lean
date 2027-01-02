@@ -254,17 +254,20 @@ private theorem exists_prime_residue {O O₁ O₂ : Type*} [CommRing O] [IsLocal
   let F₂ : O₂ →ₐ[O] Ω := { f₂ with commutes' := fun x ↦ (RingHom.congr_fun hf x).symm }
   let F := Algebra.TensorProduct.productMap F₁ F₂
   have : IsDomain Ω := Ideal.Quotient.isDomain n
-  refine ⟨RingHom.ker F, RingHom.ker_isPrime F, fun a ha ↦ ?_, fun a ha ↦ ?_⟩
+  refine ⟨RingHom.ker (RingHomClass.toRingHom F), RingHom.ker_isPrime _, fun a ha ↦ ?_,
+    fun a ha ↦ ?_⟩
   · have h1 : IsLocalRing.residue O₁ a = 0 := by
       rw [IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal]
       exact ha
-    rw [RingHom.mem_ker, Algebra.TensorProduct.productMap_apply_tmul, map_one, mul_one]
+    rw [RingHom.mem_ker, RingHom.coe_coe, Algebra.TensorProduct.productMap_apply_tmul, map_one,
+      mul_one]
     change f₁ a = 0
     simp [f₁, h1]
   · have h1 : IsLocalRing.residue O₂ a = 0 := by
       rw [IsLocalRing.residue_eq_zero_iff, IsLocalRing.mem_maximalIdeal]
       exact ha
-    rw [RingHom.mem_ker, Algebra.TensorProduct.productMap_apply_tmul, map_one, one_mul]
+    rw [RingHom.mem_ker, RingHom.coe_coe, Algebra.TensorProduct.productMap_apply_tmul, map_one,
+      one_mul]
     change f₂ a = 0
     simp [f₂, h1]
 

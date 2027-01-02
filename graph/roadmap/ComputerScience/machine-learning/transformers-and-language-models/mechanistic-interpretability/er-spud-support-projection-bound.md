@@ -8,14 +8,6 @@ $$
 
 Here $\|u\|_1$ is the sum of the absolute values of the entries of $u$, with the empty sum equal to zero.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. A. Spielman, H. Wang, and J. Wright, “Exact Recovery of Sparsely-Used Dictionaries,” Proceedings of the 25th Annual Conference on Learning Theory (COLT 2012), PMLR 23, published proceedings version, Section 7, equation (6), p. 37.9. https://proceedings.mlr.press/v23/spielman12.html

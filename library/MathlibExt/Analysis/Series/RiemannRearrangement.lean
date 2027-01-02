@@ -53,85 +53,17 @@ theorem orderedHasSum_tendsto_zero (f : ℕ → ℝ) (s : ℝ) (h : OrderedHasSu
     ring
   rwa [heq] at hdiff
 
-private theorem max_neg_eq (x : ℝ) : max (-x) 0 = max x 0 - x := by
-  by_cases h : 0 ≤ x
-  · simp [max_eq_left h, max_eq_right (by linarith : -x ≤ 0)]
-  · push Not at h
-    simp [max_eq_right (le_of_lt (by linarith : x < 0)), max_eq_left (by linarith : 0 ≤ -x)]
-
-private theorem abs_eq_max_add (x : ℝ) : |x| = max x 0 + max (-x) 0 := by
-  by_cases h : 0 ≤ x
-  · simp [max_eq_left h, max_eq_right (by linarith : -x ≤ 0), abs_of_nonneg h]
-  · push Not at h
-    simp [max_eq_right (le_of_lt (by linarith : x < 0)), max_eq_left (by linarith : 0 ≤ -x),
-      abs_of_neg (by linarith : x < 0)]
-
 /-- Positive part diverges for a conditionally convergent series. -/
 private theorem not_summable_pos_of (f : ℕ → ℝ) (s : ℝ) (hf : OrderedHasSum f s)
     (hfa : ¬ Summable (fun n => |f n|)) :
     ¬ Summable (fun n => max (f n) 0) := by
   intro hpos
-  have hpos_sum : OrderedHasSum (fun n => max (f n) 0) (∑' n, max (f n) 0) :=
-    (hpos.hasSum).tendsto_sum_nat
-  have hneg_eq : (fun n => max (-f n) 0) = (fun n => max (f n) 0 - f n) := by
-    funext n
-    exact max_neg_eq (f n)
-  have hneg_sum : OrderedHasSum (fun n => max (-f n) 0) ((∑' n, max (f n) 0) - s) := by
-    rw [hneg_eq]
-    have hsub : Filter.Tendsto
-        (fun N => (∑ n ∈ Finset.range N, max (f n) 0) - (∑ n ∈ Finset.range N, f n))
-        Filter.atTop (nhds ((∑' n, max (f n) 0) - s)) := hpos_sum.sub hf
-    have heq : (fun N => (∑ n ∈ Finset.range N, (max (f n) 0 - f n)))
-        = (fun N => (∑ n ∈ Finset.range N, max (f n) 0) - (∑ n ∈ Finset.range N, f n)) := by
-      funext N
-      rw [Finset.sum_sub_distrib]
-    change Filter.Tendsto _ _ _
-    rw [heq]
-    exact hsub
-  have habs_eq : (fun n => |f n|) = (fun n => max (f n) 0 + max (-f n) 0) := by
-    funext n
-    exact abs_eq_max_add (f n)
-  have hnonneg_abs : ∀ n : ℕ, 0 ≤ |f n| := fun n => abs_nonneg _
-  have habs_sum :
-      OrderedHasSum (fun n => |f n|) ((∑' n, max (f n) 0) + ((∑' n, max (f n) 0) - s)) := by
-    rw [habs_eq]
-    have hadd : Filter.Tendsto
-        (fun N => (∑ n ∈ Finset.range N, max (f n) 0) + (∑ n ∈ Finset.range N, max (-f n) 0))
-        Filter.atTop (nhds ((∑' n, max (f n) 0) + ((∑' n, max (f n) 0) - s))) :=
-      hpos_sum.add hneg_sum
-    have heq : (fun N => (∑ n ∈ Finset.range N, (max (f n) 0 + max (-f n) 0)))
-        = (fun N => (∑ n ∈ Finset.range N, max (f n) 0) +
-            (∑ n ∈ Finset.range N, max (-f n) 0)) := by
-      funext N
-      rw [Finset.sum_add_distrib]
-    change Filter.Tendsto _ _ _
-    rw [heq]
-    exact hadd
-  have habs_summable : Summable (fun n => |f n|) :=
-    ((hasSum_iff_tendsto_nat_of_nonneg hnonneg_abs _).mpr habs_sum).summable
-  exact hfa habs_summable
-
-/-- Negative part diverges for a conditionally convergent series. -/
-private theorem not_summable_neg_of (f : ℕ → ℝ) (s : ℝ) (hf : OrderedHasSum f s)
-    (hfa : ¬ Summable (fun n => |f n|)) :
-    ¬ Summable (fun n => max (-f n) 0) := by
-  have hneg_ordered : OrderedHasSum (fun n => -f n) (-s) := by
-    have h : Filter.Tendsto (fun N => -(∑ n ∈ Finset.range N, f n)) Filter.atTop (nhds (-s)) :=
-      hf.neg
-    have heq : (fun N => ∑ n ∈ Finset.range N, (-f n))
-        = (fun N => -(∑ n ∈ Finset.range N, f n)) := by
-      funext N
-      rw [Finset.sum_neg_distrib]
-    change Filter.Tendsto _ _ _
-    rw [heq]
-    exact h
-  have habs_eq : (fun n => |(-f n)|) = (fun n => |f n|) := by
-    funext n
-    rw [abs_neg]
-  have hfa' : ¬ Summable (fun n => |(-f n)|) := by
-    rwa [habs_eq]
-  have h := not_summable_pos_of (fun n => -f n) (-s) hneg_ordered hfa'
-  simpa using h
+  -- `|f n| = max (f n) 0 + (max (f n) 0 - f n)`, and both summands converge in order.
+  have h := hpos.hasSum.tendsto_sum_nat.add (hpos.hasSum.tendsto_sum_nat.sub hf)
+  simp only [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib] at h
+  refine hfa ((hasSum_iff_tendsto_nat_of_nonneg (fun n => abs_nonneg _) _).mpr
+    (h.congr fun N => Finset.sum_congr rfl fun n _ => ?_)).summable
+  linarith [max_zero_add_max_neg_zero_eq_abs_self (f n), max_zero_sub_eq_self (f n)]
 
 /-- Nonnegative indices, enumerated in increasing order. Zeros are included here. -/
 private noncomputable def posEnum (f : ℕ → ℝ) : ℕ → ℕ :=
@@ -140,42 +72,6 @@ private noncomputable def posEnum (f : ℕ → ℝ) : ℕ → ℕ :=
 /-- Negative indices, enumerated in increasing order. -/
 private noncomputable def negEnum (f : ℕ → ℝ) : ℕ → ℕ :=
   Nat.nth (fun n => f n < 0)
-
-/-- Infinitely many nonnegative terms; otherwise the positive part would be summable. -/
-private theorem posSet_infinite (f : ℕ → ℝ) (s : ℝ) (hf : OrderedHasSum f s)
-    (hfa : ¬ Summable (fun n => |f n|)) :
-    (Set.ofPred fun n => 0 ≤ f n).Infinite := by
-  have hpos : ¬ Summable (fun n => max (f n) 0) := not_summable_pos_of f s hf hfa
-  by_contra hfin
-  rw [Set.not_infinite] at hfin
-  apply hpos
-  apply summable_of_hasFiniteSupport
-  apply hfin.subset
-  intro n hn
-  simp only [Set.mem_ofPred_eq] at hn ⊢
-  by_contra hlt
-  push Not at hlt
-  apply hn
-  change max (f n) 0 = 0
-  rw [max_eq_right (le_of_lt hlt)]
-
-/-- Infinitely many negative terms; otherwise the negative part would be summable. -/
-private theorem negSet_infinite (f : ℕ → ℝ) (s : ℝ) (hf : OrderedHasSum f s)
-    (hfa : ¬ Summable (fun n => |f n|)) :
-    (Set.ofPred fun n => f n < 0).Infinite := by
-  have hneg : ¬ Summable (fun n => max (-f n) 0) := not_summable_neg_of f s hf hfa
-  by_contra hfin
-  rw [Set.not_infinite] at hfin
-  apply hneg
-  apply summable_of_hasFiniteSupport
-  apply hfin.subset
-  intro n hn
-  simp only [Set.mem_ofPred_eq] at hn ⊢
-  by_contra hlt
-  push Not at hlt
-  apply hn
-  change max (-f n) 0 = 0
-  rw [max_eq_right (neg_nonpos.mpr hlt)]
 
 /-- For a decidable predicate `p` on `ℕ` that holds at infinitely many indices and a function
 `g : ℕ → ℝ` that vanishes off `p`, the sum of `g (Nat.nth p i)` over `i < N` equals the sum of
@@ -193,60 +89,25 @@ private theorem sum_nth_eq_sum_range_nth (p : ℕ → Prop) [DecidablePred p]
     rw [Finset.sum_range_succ, ih, Nat.filter_range_nth_eq_insert_of_infinite hp,
       Finset.sum_insert (by simp), add_comm]
 
-/-- The enumerated nonnegative terms still diverge to `+∞`: their partial sums form a
-subsequence of the positive-part partial sums. -/
-private theorem enum_pos_diverge (f : ℕ → ℝ)
-    (htop : Filter.Tendsto (fun N => ∑ n ∈ Finset.range N, max (f n) 0)
-      Filter.atTop Filter.atTop)
-    (hP : (Set.ofPred fun n => 0 ≤ f n).Infinite) :
-    Filter.Tendsto (fun N => ∑ i ∈ Finset.range N, f (posEnum f i))
-      Filter.atTop Filter.atTop := by
-  have hp : StrictMono (posEnum f) := Nat.nth_strictMono hP
-  have hmem : ∀ i : ℕ, 0 ≤ f (posEnum f i) :=
-    fun i => Nat.nth_mem_of_infinite hP i
-  have key : ∀ N : ℕ, (∑ i ∈ Finset.range N, f (posEnum f i))
-      = ∑ n ∈ Finset.range (posEnum f N), max (f n) 0 := by
-    intro N
-    calc (∑ i ∈ Finset.range N, f (posEnum f i))
-        = ∑ i ∈ Finset.range N, max (f (posEnum f i)) 0 := by
-          apply Finset.sum_congr rfl
-          intro i _
-          rw [max_eq_left (hmem i)]
-      _ = ∑ n ∈ Finset.range (posEnum f N), max (f n) 0 :=
-          sum_nth_eq_sum_range_nth (fun n => 0 ≤ f n) hP (fun n => max (f n) 0)
-            (fun n hn => max_eq_right (le_of_lt (lt_of_not_ge hn))) N
-  have hcomp : (fun N => ∑ i ∈ Finset.range N, f (posEnum f i))
-      = (fun N => ∑ n ∈ Finset.range N, max (f n) 0) ∘ posEnum f :=
-    funext key
-  rw [hcomp]
-  exact htop.comp hp.tendsto_atTop
-
-/-- The enumerated negative terms (negated) still diverge to `+∞`. -/
-private theorem enum_neg_diverge (f : ℕ → ℝ)
-    (htop : Filter.Tendsto (fun N => ∑ n ∈ Finset.range N, max (-f n) 0)
-      Filter.atTop Filter.atTop)
-    (hQ : (Set.ofPred fun n => f n < 0).Infinite) :
-    Filter.Tendsto (fun N => ∑ j ∈ Finset.range N, -f (negEnum f j))
-      Filter.atTop Filter.atTop := by
-  have hq : StrictMono (negEnum f) := Nat.nth_strictMono hQ
-  have hmem : ∀ j : ℕ, 0 ≤ -f (negEnum f j) :=
-    fun j => le_of_lt (neg_pos.mpr (Nat.nth_mem_of_infinite hQ j))
-  have key : ∀ N : ℕ, (∑ j ∈ Finset.range N, -f (negEnum f j))
-      = ∑ n ∈ Finset.range (negEnum f N), max (-f n) 0 := by
-    intro N
-    calc (∑ j ∈ Finset.range N, -f (negEnum f j))
-        = ∑ j ∈ Finset.range N, max (-f (negEnum f j)) 0 := by
-          apply Finset.sum_congr rfl
-          intro j _
-          rw [max_eq_left (hmem j)]
-      _ = ∑ n ∈ Finset.range (negEnum f N), max (-f n) 0 :=
-          sum_nth_eq_sum_range_nth (fun n => f n < 0) hQ (fun n => max (-f n) 0)
-            (fun n hn => max_eq_right (neg_nonpos.mpr (not_lt.mp hn))) N
-  have hcomp : (fun N => ∑ j ∈ Finset.range N, -f (negEnum f j))
-      = (fun N => ∑ n ∈ Finset.range N, max (-f n) 0) ∘ negEnum f :=
-    funext key
-  rw [hcomp]
-  exact htop.comp hq.tendsto_atTop
+/-- Let the series of `g : ℕ → ℝ` converge in order to `s : ℝ` while `n ↦ |g n|` is not summable,
+and let `p` be a predicate on `ℕ` such that `0 ≤ g n` if `p n` holds and `g n ≤ 0` otherwise. Then
+`p` holds at infinitely many indices, and the partial sums of `g` over these indices, taken in
+increasing order, tend to `+∞`. -/
+private theorem infinite_and_tendsto_sum_nth {g : ℕ → ℝ} {s : ℝ} (hg : OrderedHasSum g s)
+    (hga : ¬ Summable (fun n => |g n|)) {p : ℕ → Prop} (hpos : ∀ n, p n → 0 ≤ g n)
+    (hneg : ∀ n, ¬ p n → g n ≤ 0) :
+    (Set.ofPred p).Infinite ∧
+      Filter.Tendsto (fun N => ∑ i ∈ Finset.range N, g (Nat.nth p i))
+        Filter.atTop Filter.atTop := by
+  classical
+  have hns := not_summable_pos_of g s hg hga
+  have hzero : ∀ n, ¬ p n → max (g n) 0 = 0 := fun n hn => max_eq_right (hneg n hn)
+  have hp : (Set.ofPred p).Infinite := fun hfin =>
+    hns (summable_of_hasFiniteSupport (hfin.subset fun n hn => by_contra fun h => hn (hzero n h)))
+  have htop := (not_summable_iff_tendsto_nat_atTop_of_nonneg fun n => le_max_right (g n) 0).mp hns
+  refine ⟨hp, (htop.comp (Nat.nth_strictMono hp).tendsto_atTop).congr fun N => ?_⟩
+  rw [Function.comp_apply, ← sum_nth_eq_sum_range_nth p hp _ hzero]
+  exact Finset.sum_congr rfl fun i _ => max_eq_left (hpos _ (Nat.nth_mem_of_infinite hp i))
 
 /-- One greedy step: take the next fresh nonnegative index if the partial sum is at
 most `a`, otherwise the next fresh negative index. -/
@@ -318,39 +179,19 @@ private theorem greedySum_succ_neg (f : ℕ → ℝ) (a : ℝ) (n : ℕ)
   simp only [greedySum, greedyQj, greedyState]
   rw [greedyStep_neg f a _ h]
 
-private theorem greedyPi_mono_step (f : ℕ → ℝ) (a : ℝ) (n : ℕ) :
-    greedyPi f a n ≤ greedyPi f a (n + 1) := by
-  by_cases h : greedySum f a n ≤ a
-  · rw [greedyPi_succ_pos f a n h]
-    exact Nat.le_succ _
-  · rw [greedyPi_succ_neg f a n h]
-
-private theorem greedyQj_mono_step (f : ℕ → ℝ) (a : ℝ) (n : ℕ) :
-    greedyQj f a n ≤ greedyQj f a (n + 1) := by
-  by_cases h : greedySum f a n ≤ a
-  · rw [greedyQj_succ_pos f a n h]
-  · rw [greedyQj_succ_neg f a n h]
-    exact Nat.le_succ _
+/-- Let `p` be a predicate on `ℕ`. A counter `c : ℕ → ℕ` is monotone if `c (n + 1) = c n + 1` at
+every step `n` satisfying `p n` and `c (n + 1) = c n` at every other step. -/
+private theorem monotone_of_increments {c : ℕ → ℕ} {p : ℕ → Prop}
+    (hinc : ∀ n, p n → c (n + 1) = c n + 1) (hconst : ∀ n, ¬ p n → c (n + 1) = c n) :
+    Monotone c :=
+  monotone_nat_of_le_succ fun n => by by_cases h : p n <;> simp [hinc, hconst, h]
 
 private theorem greedyPi_monotone (f : ℕ → ℝ) (a : ℝ) : Monotone (greedyPi f a) :=
-  monotone_nat_of_le_succ (greedyPi_mono_step f a)
+  monotone_of_increments (greedyPi_succ_pos f a) (greedyPi_succ_neg f a)
 
 private theorem greedyQj_monotone (f : ℕ → ℝ) (a : ℝ) : Monotone (greedyQj f a) :=
-  monotone_nat_of_le_succ (greedyQj_mono_step f a)
-
-private theorem greedyPi_le_succ (f : ℕ → ℝ) (a : ℝ) (n : ℕ) :
-    greedyPi f a (n + 1) ≤ greedyPi f a n + 1 := by
-  by_cases h : greedySum f a n ≤ a
-  · rw [greedyPi_succ_pos f a n h]
-  · rw [greedyPi_succ_neg f a n h]
-    exact Nat.le_succ _
-
-private theorem greedyQj_le_succ (f : ℕ → ℝ) (a : ℝ) (n : ℕ) :
-    greedyQj f a (n + 1) ≤ greedyQj f a n + 1 := by
-  by_cases h : greedySum f a n ≤ a
-  · rw [greedyQj_succ_pos f a n h]
-    exact Nat.le_succ _
-  · rw [greedyQj_succ_neg f a n h]
+  monotone_of_increments (greedyQj_succ_neg f a)
+    fun n hn => greedyQj_succ_pos f a n (not_not.mp hn)
 
 private theorem greedyIdx_pos (f : ℕ → ℝ) (a : ℝ) (n : ℕ) (h : greedySum f a n ≤ a) :
     greedyIdx f a n = posEnum f (greedyPi f a n) := by
@@ -368,144 +209,28 @@ private theorem greedy_sum_eq (f : ℕ → ℝ) (a : ℝ) (n : ℕ) :
   | succ n ih =>
     rw [Finset.sum_range_succ, ← ih]
     by_cases h : greedySum f a n ≤ a
-    · have hs : greedySum f a (n + 1)
-          = greedySum f a n + f (posEnum f (greedyPi f a n)) :=
-        greedySum_succ_pos f a n h
-      have he : greedyIdx f a n = posEnum f (greedyPi f a n) :=
-        greedyIdx_pos f a n h
-      rw [he, hs]
-    · have hs : greedySum f a (n + 1)
-          = greedySum f a n + f (negEnum f (greedyQj f a n)) :=
-        greedySum_succ_neg f a n h
-      have he : greedyIdx f a n = negEnum f (greedyQj f a n) :=
-        greedyIdx_neg f a n h
-      rw [he, hs]
+    · rw [greedyIdx_pos f a n h, greedySum_succ_pos f a n h]
+    · rw [greedyIdx_neg f a n h, greedySum_succ_neg f a n h]
 
-/-- If every step from `T` on is positive, the shifted partial sums diverge to `+∞`. -/
-private theorem greedy_allPos_tail (f : ℕ → ℝ) (a : ℝ) (T : ℕ)
-    (hall : ∀ m ≥ T, greedySum f a m ≤ a)
-    (hEpos : Filter.Tendsto (fun N => ∑ i ∈ Finset.range N, f (posEnum f i))
-      Filter.atTop Filter.atTop) :
-    Filter.Tendsto (fun k => greedySum f a (T + k)) Filter.atTop Filter.atTop := by
-  have hpi : ∀ k : ℕ, greedyPi f a (T + k) = greedyPi f a T + k := by
+/-- Let `s g : ℕ → ℝ`, `c : ℕ → ℕ` and `T : ℕ` satisfy `c (m + 1) = c m + 1` and
+`s (m + 1) = s m + g (c m)` for every `m ≥ T`. If the partial sums `∑ i < N, g i` tend to `+∞`
+as `N → ∞`, then `s (T + k)` tends to `+∞` as `k → ∞`. -/
+private theorem tendsto_counted_tail {s g : ℕ → ℝ} {c : ℕ → ℕ} {T : ℕ}
+    (hc : ∀ m ≥ T, c (m + 1) = c m + 1) (hs : ∀ m ≥ T, s (m + 1) = s m + g (c m))
+    (hg : Filter.Tendsto (fun N => ∑ i ∈ Finset.range N, g i) Filter.atTop Filter.atTop) :
+    Filter.Tendsto (fun k => s (T + k)) Filter.atTop Filter.atTop := by
+  have h : ∀ k, c (T + k) = k + c T ∧
+      s (T + k) = s T - ∑ i ∈ Finset.range (c T), g i + ∑ i ∈ Finset.range (k + c T), g i := by
     intro k
     induction k with
     | zero => simp
     | succ k ih =>
-      have h1 : T + (k + 1) = (T + k) + 1 := by omega
-      rw [h1, greedyPi_succ_pos f a _ (hall _ (by omega)), ih]
-      omega
-  have hS : ∀ k : ℕ, greedySum f a (T + k)
-      = greedySum f a T
-        + ∑ i ∈ Finset.range k, f (posEnum f (greedyPi f a T + i)) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have h1 : T + (k + 1) = (T + k) + 1 := by omega
-      rw [h1, greedySum_succ_pos f a _ (hall _ (by omega)), ih, hpi k,
+      have hk := Nat.le_add_right T k
+      rw [← Nat.add_assoc, hc _ hk, hs _ hk, ih.1, ih.2, Nat.add_right_comm k 1,
         Finset.sum_range_succ]
-      ring
-  have htail_eq : ∀ k : ℕ,
-      (∑ i ∈ Finset.range (greedyPi f a T + k), f (posEnum f i))
-        = (∑ i ∈ Finset.range (greedyPi f a T), f (posEnum f i))
-          + (∑ i ∈ Finset.range k, f (posEnum f (greedyPi f a T + i))) :=
-    fun k => Finset.sum_range_add _ _ _
-  have hplus : Filter.Tendsto (fun k => greedyPi f a T + k)
-      Filter.atTop Filter.atTop := by
-    rw [Filter.tendsto_atTop]
-    intro b
-    rw [Filter.eventually_atTop]
-    exact ⟨b, fun k hk => by omega⟩
-  have htail : Filter.Tendsto
-      (fun k => ∑ i ∈ Finset.range k, f (posEnum f (greedyPi f a T + i)))
-      Filter.atTop Filter.atTop := by
-    have hG : Filter.Tendsto
-        (fun k => ∑ i ∈ Finset.range (greedyPi f a T + k), f (posEnum f i))
-        Filter.atTop Filter.atTop := hEpos.comp hplus
-    rw [Filter.tendsto_atTop] at hG ⊢
-    intro b
-    filter_upwards [hG ((∑ i ∈ Finset.range (greedyPi f a T), f (posEnum f i)) + b)]
-      with k hk
-    have hsplit := htail_eq k
-    linarith
-  have hfun : (fun k => greedySum f a (T + k))
-      = fun k => greedySum f a T
-        + (∑ i ∈ Finset.range k, f (posEnum f (greedyPi f a T + i))) :=
-    funext hS
-  rw [hfun]
-  rw [Filter.tendsto_atTop] at htail ⊢
-  intro b
-  filter_upwards [htail (b - greedySum f a T)] with k hk
-  linarith
-
-/-- If every step from `T` on is negative, the shifted partial sums diverge to `-∞`. -/
-private theorem greedy_allNeg_tail (f : ℕ → ℝ) (a : ℝ) (T : ℕ)
-    (hall : ∀ m ≥ T, ¬ greedySum f a m ≤ a)
-    (hEneg : Filter.Tendsto (fun N => ∑ j ∈ Finset.range N, -f (negEnum f j))
-      Filter.atTop Filter.atTop) :
-    Filter.Tendsto (fun k => greedySum f a (T + k)) Filter.atTop Filter.atBot := by
-  have hqj : ∀ k : ℕ, greedyQj f a (T + k) = greedyQj f a T + k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have h1 : T + (k + 1) = (T + k) + 1 := by omega
-      rw [h1, greedyQj_succ_neg f a _ (hall _ (by omega)), ih]
-      omega
-  have hS : ∀ k : ℕ, greedySum f a (T + k)
-      = greedySum f a T
-        + ∑ j ∈ Finset.range k, f (negEnum f (greedyQj f a T + j)) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      have h1 : T + (k + 1) = (T + k) + 1 := by omega
-      rw [h1, greedySum_succ_neg f a _ (hall _ (by omega)), ih, hqj k,
-        Finset.sum_range_succ]
-      ring
-  have hF : Filter.Tendsto (fun M => ∑ j ∈ Finset.range M, f (negEnum f j))
-      Filter.atTop Filter.atBot := by
-    have hFG : ∀ M : ℕ, (∑ j ∈ Finset.range M, f (negEnum f j))
-        = -(∑ j ∈ Finset.range M, -f (negEnum f j)) := by
-      intro M
-      simp only [← Finset.sum_neg_distrib, neg_neg]
-    have hfun : (fun M => ∑ j ∈ Finset.range M, f (negEnum f j))
-        = fun M => -(∑ j ∈ Finset.range M, -f (negEnum f j)) := funext hFG
-    rw [hfun]
-    exact Filter.tendsto_neg_atTop_atBot.comp hEneg
-  have htail_eq : ∀ k : ℕ,
-      (∑ j ∈ Finset.range (greedyQj f a T + k), f (negEnum f j))
-        = (∑ j ∈ Finset.range (greedyQj f a T), f (negEnum f j))
-          + (∑ j ∈ Finset.range k, f (negEnum f (greedyQj f a T + j))) :=
-    fun k => Finset.sum_range_add _ _ _
-  have hplus : Filter.Tendsto (fun k => greedyQj f a T + k)
-      Filter.atTop Filter.atTop := by
-    rw [Filter.tendsto_atTop]
-    intro b
-    rw [Filter.eventually_atTop]
-    exact ⟨b, fun k hk => by omega⟩
-  have htail : Filter.Tendsto
-      (fun k => ∑ j ∈ Finset.range k, f (negEnum f (greedyQj f a T + j)))
-      Filter.atTop Filter.atBot := by
-    have hG : Filter.Tendsto
-        (fun k => ∑ j ∈ Finset.range (greedyQj f a T + k), f (negEnum f j))
-        Filter.atTop Filter.atBot := hF.comp hplus
-    rw [Filter.tendsto_atBot] at hG ⊢
-    intro b
-    filter_upwards [hG ((∑ j ∈ Finset.range (greedyQj f a T), f (negEnum f j)) + b)]
-      with k hk
-    have hsplit := htail_eq k
-    linarith
-  have hfun : (fun k => greedySum f a (T + k))
-      = fun k => greedySum f a T
-        + (∑ j ∈ Finset.range k, f (negEnum f (greedyQj f a T + j))) :=
-    funext hS
-  rw [hfun]
-  rw [Filter.tendsto_atBot] at htail ⊢
-  intro b
-  filter_upwards [htail (b - greedySum f a T)] with k hk
-  linarith
+      exact ⟨rfl, add_assoc _ _ _⟩
+  simp only [(h _).2]
+  exact Filter.tendsto_atTop_add_const_left _ _ (hg.comp (Filter.tendsto_add_atTop_nat (c T)))
 
 /-- Positive steps occur arbitrarily far out: otherwise the tail would consist only of
 negative steps and the partial sums would diverge to `-∞`, against the greedy rule. -/
@@ -513,12 +238,12 @@ private theorem greedy_posSteps_infinite (f : ℕ → ℝ) (a : ℝ)
     (hEneg : Filter.Tendsto (fun N => ∑ j ∈ Finset.range N, -f (negEnum f j))
       Filter.atTop Filter.atTop) :
     ∀ B : ℕ, ∃ n ≥ B, greedySum f a n ≤ a := by
-  by_contra hcon
-  push Not at hcon
+  by_contra! hcon
   obtain ⟨B, hB⟩ := hcon
-  have hneg : ∀ n ≥ B, ¬ greedySum f a n ≤ a := fun n hn => not_le.mpr (hB n hn)
-  have hSlim := greedy_allNeg_tail f a B hneg hEneg
-  obtain ⟨k, hk⟩ := (hSlim.eventually (Filter.eventually_lt_atBot a)).exists
+  have hlim := tendsto_counted_tail (s := fun m => -greedySum f a m)
+    (fun m hm => greedyQj_succ_neg f a m (hB m hm).not_ge)
+    (fun m hm => by rw [greedySum_succ_neg f a m (hB m hm).not_ge, neg_add]) hEneg
+  obtain ⟨k, hk⟩ := (hlim.eventually (Filter.eventually_gt_atTop (-a))).exists
   linarith [hB (B + k) (by omega)]
 
 /-- Negative steps occur arbitrarily far out: otherwise the tail would consist only of
@@ -527,11 +252,11 @@ private theorem greedy_negSteps_infinite (f : ℕ → ℝ) (a : ℝ)
     (hEpos : Filter.Tendsto (fun N => ∑ i ∈ Finset.range N, f (posEnum f i))
       Filter.atTop Filter.atTop) :
     ∀ B : ℕ, ∃ n ≥ B, ¬ greedySum f a n ≤ a := by
-  by_contra hcon
-  push Not at hcon
+  by_contra! hcon
   obtain ⟨B, hB⟩ := hcon
-  have hSlim := greedy_allPos_tail f a B hB hEpos
-  obtain ⟨k, hk⟩ := (hSlim.eventually (Filter.eventually_gt_atTop a)).exists
+  have hlim := tendsto_counted_tail (fun m hm => greedyPi_succ_pos f a m (hB m hm))
+    (fun m hm => greedySum_succ_pos f a m (hB m hm)) hEpos
+  obtain ⟨k, hk⟩ := (hlim.eventually (Filter.eventually_gt_atTop a)).exists
   linarith [hB (B + k) (by omega)]
 
 /-- A monotone counter `c : ℕ → ℕ` tends to `+∞` if, for every `B`, some step `n ≥ B`
@@ -566,6 +291,17 @@ private theorem greedyQj_tendsto (f : ℕ → ℝ) (a : ℝ)
   tendsto_atTop_of_frequent_increments (greedyQj f a) (greedyQj_monotone f a)
     (fun n => ¬ greedySum f a n ≤ a) hsteps (greedyQj_succ_neg f a)
 
+/-- If a monotone counter `c : ℕ → ℕ` satisfies `c (m + 1) = c m + 1`, `c (n + 1) = c n + 1`
+and `c m = c n`, then `m = n`. -/
+private theorem eq_of_increments {c : ℕ → ℕ} (hc : Monotone c) {m n : ℕ}
+    (hm : c (m + 1) = c m + 1) (hn : c (n + 1) = c n + 1) (h : c m = c n) : m = n := by
+  rcases lt_trichotomy m n with hlt | heq | hgt
+  · have := hc (show m + 1 ≤ n from hlt)
+    omega
+  · exact heq
+  · have := hc (show n + 1 ≤ m from hgt)
+    omega
+
 /-- The greedy index selection is injective: same-sign steps reuse no index (counters
 strictly increase between same-sign steps), and the two enumerations are disjoint. -/
 private theorem greedyIdx_injective (f : ℕ → ℝ) (a : ℝ)
@@ -581,19 +317,8 @@ private theorem greedyIdx_injective (f : ℕ → ℝ) (a : ℝ)
   intro m1 m2 h
   by_cases h1 : greedySum f a m1 ≤ a <;> by_cases h2 : greedySum f a m2 ≤ a
   · rw [greedyIdx_pos f a m1 h1, greedyIdx_pos f a m2 h2] at h
-    have hpi : greedyPi f a m1 = greedyPi f a m2 := hp.injective h
-    rcases lt_trichotomy m1 m2 with hlt | heq | hgt
-    · exfalso
-      have hle : greedyPi f a (m1 + 1) ≤ greedyPi f a m2 :=
-        (greedyPi_monotone f a) (by omega)
-      have hstep := greedyPi_succ_pos f a m1 h1
-      omega
-    · exact heq
-    · exfalso
-      have hle : greedyPi f a (m2 + 1) ≤ greedyPi f a m1 :=
-        (greedyPi_monotone f a) (by omega)
-      have hstep := greedyPi_succ_pos f a m2 h2
-      omega
+    exact eq_of_increments (greedyPi_monotone f a) (greedyPi_succ_pos f a m1 h1)
+      (greedyPi_succ_pos f a m2 h2) (hp.injective h)
   · rw [greedyIdx_pos f a m1 h1, greedyIdx_neg f a m2 h2] at h
     have h1' := hmemP (greedyPi f a m1)
     have h2' := hmemQ (greedyQj f a m2)
@@ -605,19 +330,21 @@ private theorem greedyIdx_injective (f : ℕ → ℝ) (a : ℝ)
     rw [h] at h1'
     linarith
   · rw [greedyIdx_neg f a m1 h1, greedyIdx_neg f a m2 h2] at h
-    have hqj : greedyQj f a m1 = greedyQj f a m2 := hq.injective h
-    rcases lt_trichotomy m1 m2 with hlt | heq | hgt
-    · exfalso
-      have hle : greedyQj f a (m1 + 1) ≤ greedyQj f a m2 :=
-        (greedyQj_monotone f a) (by omega)
-      have hstep := greedyQj_succ_neg f a m1 h1
-      omega
-    · exact heq
-    · exfalso
-      have hle : greedyQj f a (m2 + 1) ≤ greedyQj f a m1 :=
-        (greedyQj_monotone f a) (by omega)
-      have hstep := greedyQj_succ_neg f a m2 h2
-      omega
+    exact eq_of_increments (greedyQj_monotone f a) (greedyQj_succ_neg f a m1 h1)
+      (greedyQj_succ_neg f a m2 h2) (hq.injective h)
+
+/-- Let `c : ℕ → ℕ` start at `c 0 = 0`, with `c (n + 1) = c n + 1` at every step `n` satisfying
+`p n` and `c (n + 1) = c n` at every other step. If `c` tends to `+∞`, then for every `i` some
+step `n` satisfies both `p n` and `c n = i`. -/
+private theorem exists_increment_at {c : ℕ → ℕ} {p : ℕ → Prop} (h0 : c 0 = 0)
+    (hinc : ∀ n, p n → c (n + 1) = c n + 1) (hconst : ∀ n, ¬ p n → c (n + 1) = c n)
+    (hc : Filter.Tendsto c Filter.atTop Filter.atTop) (i : ℕ) : ∃ n, p n ∧ c n = i := by
+  obtain ⟨n, hle, hlt⟩ := Nat.exists_not_and_succ_of_not_zero_of_exists (p := fun n => i < c n)
+    (by simp [h0]) (hc.eventually (Filter.eventually_gt_atTop i)).exists
+  by_cases hn : p n
+  · have := hinc n hn
+    exact ⟨n, hn, by omega⟩
+  · exact absurd (hconst n hn ▸ hlt) hle
 
 /-- The greedy index selection is surjective: every nonnegative index is eventually taken
 at a positive step (the counter hits every value), and symmetrically for negatives. -/
@@ -625,93 +352,14 @@ private theorem greedyIdx_surjective (f : ℕ → ℝ) (a : ℝ)
     (hpi : Filter.Tendsto (greedyPi f a) Filter.atTop Filter.atTop)
     (hqj : Filter.Tendsto (greedyQj f a) Filter.atTop Filter.atTop) :
     Function.Surjective (greedyIdx f a) := by
-  have hPnth : ∀ n : ℕ, 0 ≤ f n →
-      Nat.nth (fun n => 0 ≤ f n) (Nat.count (fun n => 0 ≤ f n) n) = n :=
-    fun n hn => Nat.nth_count hn
-  have hQnth : ∀ n : ℕ, f n < 0 →
-      Nat.nth (fun n => f n < 0) (Nat.count (fun n => f n < 0) n) = n :=
-    fun n hn => Nat.nth_count hn
-  have hpi0 : greedyPi f a 0 = 0 := by simp [greedyPi, greedyState]
-  have hqj0 : greedyQj f a 0 = 0 := by simp [greedyQj, greedyState]
   intro n
-  by_cases hPn : 0 ≤ f n
-  · set i := Nat.count (fun n => 0 ≤ f n) n with hi_def
-    have hpin : posEnum f i = n := hPnth n hPn
-    have hex : ∃ M : ℕ, i + 1 ≤ greedyPi f a M := by
-      rw [Filter.tendsto_atTop] at hpi
-      obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp (hpi (i + 1))
-      exact ⟨M, hM M le_rfl⟩
-    obtain ⟨M, hM⟩ := hex
-    have H : ∃ M : ℕ, i + 1 ≤ greedyPi f a M := ⟨M, hM⟩
-    have hNspec : i + 1 ≤ greedyPi f a (Nat.find H) := Nat.find_spec H
-    have hNpos : 1 ≤ Nat.find H := by
-      by_contra hcon
-      push Not at hcon
-      have hN0 : Nat.find H = 0 := by omega
-      rw [hN0, hpi0] at hNspec
-      omega
-    have hmin : greedyPi f a (Nat.find H - 1) ≤ i := by
-      by_contra hcon
-      push Not at hcon
-      have hle := Nat.find_min' H (show i + 1 ≤ greedyPi f a (Nat.find H - 1) by omega)
-      omega
-    have hstep : greedyPi f a (Nat.find H)
-        = greedyPi f a (Nat.find H - 1) + 1 := by
-      have hle1 := greedyPi_le_succ f a (Nat.find H - 1)
-      have hNM : Nat.find H - 1 + 1 = Nat.find H := by omega
-      rw [hNM] at hle1
-      have hmono := (greedyPi_monotone f a) (show Nat.find H - 1 ≤ Nat.find H by omega)
-      omega
-    have hpos : greedySum f a (Nat.find H - 1) ≤ a := by
-      by_contra hcon
-      have hsame := greedyPi_succ_neg f a _ hcon
-      have hNM : Nat.find H - 1 + 1 = Nat.find H := by omega
-      rw [hNM] at hsame
-      omega
-    have hpi_eq : greedyPi f a (Nat.find H - 1) = i := by omega
-    refine ⟨Nat.find H - 1, ?_⟩
-    have heq := greedyIdx_pos f a _ hpos
-    rw [heq, hpi_eq]
-    exact hpin
-  · have hQn : f n < 0 := lt_of_not_ge hPn
-    set j := Nat.count (fun n => f n < 0) n with hj_def
-    have hqin : negEnum f j = n := hQnth n hQn
-    have hex : ∃ M : ℕ, j + 1 ≤ greedyQj f a M := by
-      rw [Filter.tendsto_atTop] at hqj
-      obtain ⟨M, hM⟩ := Filter.eventually_atTop.mp (hqj (j + 1))
-      exact ⟨M, hM M le_rfl⟩
-    obtain ⟨M, hM⟩ := hex
-    have H : ∃ M : ℕ, j + 1 ≤ greedyQj f a M := ⟨M, hM⟩
-    have hNspec : j + 1 ≤ greedyQj f a (Nat.find H) := Nat.find_spec H
-    have hNpos : 1 ≤ Nat.find H := by
-      by_contra hcon
-      push Not at hcon
-      have hN0 : Nat.find H = 0 := by omega
-      rw [hN0, hqj0] at hNspec
-      omega
-    have hmin : greedyQj f a (Nat.find H - 1) ≤ j := by
-      by_contra hcon
-      push Not at hcon
-      have hle := Nat.find_min' H (show j + 1 ≤ greedyQj f a (Nat.find H - 1) by omega)
-      omega
-    have hstep : greedyQj f a (Nat.find H)
-        = greedyQj f a (Nat.find H - 1) + 1 := by
-      have hle1 := greedyQj_le_succ f a (Nat.find H - 1)
-      have hNM : Nat.find H - 1 + 1 = Nat.find H := by omega
-      rw [hNM] at hle1
-      have hmono := (greedyQj_monotone f a) (show Nat.find H - 1 ≤ Nat.find H by omega)
-      omega
-    have hnegstep : ¬ greedySum f a (Nat.find H - 1) ≤ a := by
-      by_contra hcon
-      have hsame := greedyQj_succ_pos f a _ hcon
-      have hNM : Nat.find H - 1 + 1 = Nat.find H := by omega
-      rw [hNM] at hsame
-      omega
-    have hqj_eq : greedyQj f a (Nat.find H - 1) = j := by omega
-    refine ⟨Nat.find H - 1, ?_⟩
-    have heq := greedyIdx_neg f a _ hnegstep
-    rw [heq, hqj_eq]
-    exact hqin
+  by_cases hn : 0 ≤ f n
+  · obtain ⟨m, hm, hi⟩ := exists_increment_at rfl (greedyPi_succ_pos f a)
+      (greedyPi_succ_neg f a) hpi (Nat.count (fun k => 0 ≤ f k) n)
+    exact ⟨m, by rw [greedyIdx_pos f a m hm, hi]; exact Nat.nth_count hn⟩
+  · obtain ⟨m, hm, hj⟩ := exists_increment_at rfl (greedyQj_succ_neg f a)
+      (fun m hm => greedyQj_succ_pos f a m (not_not.mp hm)) hqj (Nat.count (fun k => f k < 0) n)
+    exact ⟨m, by rw [greedyIdx_neg f a m hm, hj]; exact Nat.nth_count (not_le.mp hn)⟩
 
 /-- Once the greedy sum is within `ε` of `a` at a point past `T` (where every remaining
 term is `< ε` in absolute value), it stays within `ε` thereafter: each step moves the
@@ -771,141 +419,29 @@ private theorem greedy_tendsto (f : ℕ → ℝ) (a : ℝ)
     fun j => Nat.nth_mem_of_infinite hQ j
   rw [Metric.tendsto_atTop]
   intro ε hε
-  have hsmallP' : ∀ᶠ i : ℕ in Filter.atTop, f (posEnum f i) ∈ Metric.ball 0 ε :=
-    hf0p (Metric.ball_mem_nhds 0 hε)
-  have hsmallQ' : ∀ᶠ j : ℕ in Filter.atTop, f (negEnum f j) ∈ Metric.ball 0 ε :=
-    hf0q (Metric.ball_mem_nhds 0 hε)
-  obtain ⟨I, hI⟩ := Filter.eventually_atTop.mp hsmallP'
-  obtain ⟨J, hJ⟩ := Filter.eventually_atTop.mp hsmallQ'
-  have hsmallP : ∀ i : ℕ, I ≤ i → |f (posEnum f i)| < ε := by
-    intro i hi
-    have hd := hI i hi
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hd
-    exact hd
-  have hsmallQ : ∀ j : ℕ, J ≤ j → |f (negEnum f j)| < ε := by
-    intro j hj
-    have hd := hJ j hj
-    rw [Metric.mem_ball, Real.dist_eq, sub_zero] at hd
-    exact hd
+  obtain ⟨I, hI⟩ := Metric.tendsto_atTop.mp hf0p ε hε
+  obtain ⟨J, hJ⟩ := Metric.tendsto_atTop.mp hf0q ε hε
+  simp only [Real.dist_eq, sub_zero] at hI hJ
   have hposSteps := greedy_posSteps_infinite f a hEneg
   have hnegSteps := greedy_negSteps_infinite f a hEpos
   have hpi := greedyPi_tendsto f a hposSteps
   have hqj := greedyQj_tendsto f a hnegSteps
-  obtain ⟨N1, hN1⟩ :=
-    Filter.eventually_atTop.mp (hpi.eventually (Filter.eventually_ge_atTop I))
-  obtain ⟨N2, hN2⟩ :=
-    Filter.eventually_atTop.mp (hqj.eventually (Filter.eventually_ge_atTop J))
-  have hT : ∀ n ≥ max N1 N2, I ≤ greedyPi f a n ∧ J ≤ greedyQj f a n := by
-    intro n hn
-    have hn1 : N1 ≤ n := le_trans (Nat.le_max_left _ _) hn
-    have hn2 : N2 ≤ n := le_trans (Nat.le_max_right _ _) hn
-    exact ⟨le_trans (hN1 N1 le_rfl) ((greedyPi_monotone f a) hn1),
-      le_trans (hN2 N2 le_rfl) ((greedyQj_monotone f a) hn2)⟩
-  by_cases hST : greedySum f a (max N1 N2) ≤ a
-  · have hcross : ∃ M : ℕ, a < greedySum f a (max N1 N2 + M) := by
-      by_contra hcon
-      push Not at hcon
-      have hall : ∀ m ≥ max N1 N2, greedySum f a m ≤ a := by
-        intro m hm
-        obtain ⟨k, rfl⟩ : ∃ k, max N1 N2 + k = m := ⟨m - max N1 N2, by omega⟩
-        exact hcon k
-      have hlim := greedy_allPos_tail f a (max N1 N2) hall hEpos
-      obtain ⟨k, hk⟩ :=
-        (hlim.eventually (Filter.eventually_gt_atTop a)).exists
-      have hle := hall (max N1 N2 + k) (by omega)
-      linarith
-    have H : ∃ M : ℕ, a < greedySum f a (max N1 N2 + M) := hcross
-    have hM0spec : a < greedySum f a (max N1 N2 + Nat.find H) := Nat.find_spec H
-    have hM0pos : 1 ≤ Nat.find H := by
-      by_contra hcon
-      push Not at hcon
-      have hM00 : Nat.find H = 0 := by omega
-      rw [hM00] at hM0spec
-      simp only [add_zero] at hM0spec
-      linarith
-    have hprev : greedySum f a (max N1 N2 + (Nat.find H - 1)) ≤ a := by
-      by_contra hcon
-      have hlt : a < greedySum f a (max N1 N2 + (Nat.find H - 1)) :=
-        lt_of_not_ge hcon
-      have hle := Nat.find_min' H hlt
-      omega
-    have hstep_ge : max N1 N2 ≤ max N1 N2 + (Nat.find H - 1) := by omega
-    obtain ⟨hcI, hcJ⟩ := hT _ hstep_ge
-    have hSeq : greedySum f a (max N1 N2 + Nat.find H)
-        = greedySum f a (max N1 N2 + (Nat.find H - 1))
-          + f (posEnum f (greedyPi f a (max N1 N2 + (Nat.find H - 1)))) := by
-      have h1 : max N1 N2 + Nat.find H = (max N1 N2 + (Nat.find H - 1)) + 1 := by
-        omega
-      rw [h1]
-      exact greedySum_succ_pos f a _ hprev
-    have hclose : |greedySum f a (max N1 N2 + Nat.find H) - a| < ε := by
-      have hlt : greedySum f a (max N1 N2 + Nat.find H) < a + ε := by
-        rw [hSeq]
-        have htε := (abs_lt.mp (hsmallP _ hcI)).2
-        linarith
-      rw [abs_of_pos (by linarith : 0 < greedySum f a (max N1 N2 + Nat.find H) - a)]
-      linarith
-    have hMT : max N1 N2 ≤ max N1 N2 + Nat.find H := by omega
-    have hmain := greedy_stable f a (max N1 N2) (max N1 N2 + Nat.find H) ε I J
-      hmemP hmemQ hsmallP hsmallQ hT hMT hclose
-    refine ⟨max N1 N2 + Nat.find H, fun n hn => ?_⟩
-    obtain ⟨k, rfl⟩ : ∃ k, max N1 N2 + Nat.find H + k = n :=
-      ⟨n - (max N1 N2 + Nat.find H), by omega⟩
-    rw [Real.dist_eq]
-    exact hmain k
-  · have hST' : a < greedySum f a (max N1 N2) := lt_of_not_ge hST
-    have hcross : ∃ M : ℕ, greedySum f a (max N1 N2 + M) ≤ a := by
-      by_contra hcon
-      push Not at hcon
-      have hall : ∀ m ≥ max N1 N2, ¬ greedySum f a m ≤ a := by
-        intro m hm
-        obtain ⟨k, rfl⟩ : ∃ k, max N1 N2 + k = m := ⟨m - max N1 N2, by omega⟩
-        exact not_le.mpr (hcon k)
-      have hlim := greedy_allNeg_tail f a (max N1 N2) hall hEneg
-      obtain ⟨k, hk⟩ :=
-        (hlim.eventually (Filter.eventually_lt_atBot a)).exists
-      have hle := hall (max N1 N2 + k) (by omega)
-      exact hle (le_of_lt hk)
-    have H : ∃ M : ℕ, greedySum f a (max N1 N2 + M) ≤ a := hcross
-    have hM0spec : greedySum f a (max N1 N2 + Nat.find H) ≤ a := Nat.find_spec H
-    have hM0pos : 1 ≤ Nat.find H := by
-      by_contra hcon
-      push Not at hcon
-      have hM00 : Nat.find H = 0 := by omega
-      rw [hM00] at hM0spec
-      simp only [add_zero] at hM0spec
-      linarith
-    have hprev : a < greedySum f a (max N1 N2 + (Nat.find H - 1)) := by
-      by_contra hcon
-      have hle : greedySum f a (max N1 N2 + (Nat.find H - 1)) ≤ a :=
-        le_of_not_gt hcon
-      have hmin := Nat.find_min' H hle
-      omega
-    have hstep_ge : max N1 N2 ≤ max N1 N2 + (Nat.find H - 1) := by omega
-    obtain ⟨hcI, hcJ⟩ := hT _ hstep_ge
-    have hSeq : greedySum f a (max N1 N2 + Nat.find H)
-        = greedySum f a (max N1 N2 + (Nat.find H - 1))
-          + f (negEnum f (greedyQj f a (max N1 N2 + (Nat.find H - 1)))) := by
-      have h1 : max N1 N2 + Nat.find H = (max N1 N2 + (Nat.find H - 1)) + 1 := by
-        omega
-      rw [h1]
-      exact greedySum_succ_neg f a _ (not_le.mpr hprev)
-    have hclose : |greedySum f a (max N1 N2 + Nat.find H) - a| < ε := by
-      have hgt : a - ε < greedySum f a (max N1 N2 + Nat.find H) := by
-        rw [hSeq]
-        have htlo := (abs_lt.mp (hsmallQ _ hcJ)).1
-        linarith
-      have hle : greedySum f a (max N1 N2 + Nat.find H) - a ≤ 0 := by linarith
-      rw [abs_of_nonpos hle]
-      linarith
-    have hMT : max N1 N2 ≤ max N1 N2 + Nat.find H := by omega
-    have hmain := greedy_stable f a (max N1 N2) (max N1 N2 + Nat.find H) ε I J
-      hmemP hmemQ hsmallP hsmallQ hT hMT hclose
-    refine ⟨max N1 N2 + Nat.find H, fun n hn => ?_⟩
-    obtain ⟨k, rfl⟩ : ∃ k, max N1 N2 + Nat.find H + k = n :=
-      ⟨n - (max N1 N2 + Nat.find H), by omega⟩
-    rw [Real.dist_eq]
-    exact hmain k
+  obtain ⟨T, hT⟩ := Filter.eventually_atTop.mp
+    ((hpi.eventually_ge_atTop I).and (hqj.eventually_ge_atTop J))
+  -- From a step past `T` where the sum is at most `a`, take the next upward crossing of `a`.
+  obtain ⟨m, hm, hlow⟩ := hposSteps T
+  obtain ⟨_, hmn, hhigh⟩ := hnegSteps m
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hmn
+  obtain ⟨k, hle, hgt : a < greedySum f a (m + k + 1)⟩ :=
+    Nat.exists_not_and_succ_of_not_zero_of_exists (p := fun k => a < greedySum f a (m + k))
+      hlow.not_gt ⟨d, not_le.mp hhigh⟩
+  have hTk : T ≤ m + k := by omega
+  have hclose : |greedySum f a (m + k + 1) - a| < ε := by
+    rw [abs_of_pos (sub_pos.mpr hgt), greedySum_succ_pos f a _ (not_lt.mp hle)]
+    linarith [(abs_lt.mp (hI _ (hT _ hTk).1)).2]
+  refine ⟨m + k + 1, fun N hN => ?_⟩
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hN
+  exact greedy_stable f a T (m + k + 1) ε I J hmemP hmemQ hI hJ hT (by omega) hclose j
 
 /--
 **Riemann rearrangement theorem.** Let $f : \mathbb{N} \to \mathbb{R}$ be such that the series
@@ -929,20 +465,12 @@ theorem riemann_rearrangement
   -- once, and the partial sums converge to `a`.
   have hz : Filter.Tendsto f Filter.atTop (nhds 0) :=
     orderedHasSum_tendsto_zero f s hfs
-  have hpos : ¬ Summable (fun n => max (f n) 0) := not_summable_pos_of f s hfs hfa
-  have hneg : ¬ Summable (fun n => max (-f n) 0) := not_summable_neg_of f s hfs hfa
-  have htop_pos : Filter.Tendsto (fun N => ∑ n ∈ Finset.range N, max (f n) 0)
-      Filter.atTop Filter.atTop :=
-    (not_summable_iff_tendsto_nat_atTop_of_nonneg (fun n => le_max_right _ _)).mp hpos
-  have htop_neg : Filter.Tendsto (fun N => ∑ n ∈ Finset.range N, max (-f n) 0)
-      Filter.atTop Filter.atTop :=
-    (not_summable_iff_tendsto_nat_atTop_of_nonneg (fun n => le_max_right _ _)).mp hneg
-  have hP : (Set.ofPred fun n => 0 ≤ f n).Infinite := posSet_infinite f s hfs hfa
-  have hQ : (Set.ofPred fun n => f n < 0).Infinite := negSet_infinite f s hfs hfa
-  have hEpos : Filter.Tendsto (fun N => ∑ i ∈ Finset.range N, f (posEnum f i))
-      Filter.atTop Filter.atTop := enum_pos_diverge f htop_pos hP
-  have hEneg : Filter.Tendsto (fun N => ∑ j ∈ Finset.range N, -f (negEnum f j))
-      Filter.atTop Filter.atTop := enum_neg_diverge f htop_neg hQ
+  obtain ⟨hP, hEpos⟩ := infinite_and_tendsto_sum_nth hfs hfa (p := fun n => 0 ≤ f n)
+    (fun _ hn => hn) fun _ hn => (not_le.mp hn).le
+  obtain ⟨hQ, hEneg⟩ := infinite_and_tendsto_sum_nth (g := fun n => -f n) (s := -s)
+    (by simpa only [orderedHasSum_iff, Finset.sum_neg_distrib] using hfs.neg)
+    (by simpa only [abs_neg] using hfa) (p := fun n => f n < 0)
+    (fun _ hn => neg_nonneg.mpr hn.le) fun _ hn => neg_nonpos.mpr (not_lt.mp hn)
   have hf0p : Filter.Tendsto (fun i => f (posEnum f i)) Filter.atTop (nhds 0) :=
     hz.comp (Nat.nth_strictMono hP).tendsto_atTop
   have hf0q : Filter.Tendsto (fun j => f (negEnum f j)) Filter.atTop (nhds 0) :=

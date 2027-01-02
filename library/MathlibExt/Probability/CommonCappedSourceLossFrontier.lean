@@ -30,19 +30,34 @@ open MathlibExt.Combinatorics.Coding.LosslessCondenserExpansion (tv)
 /-- **Distance paid for replacing one finite law by another.**
 For normalized nonnegative masses on the same finite alphabet, the unmatched mass is one
 minus their coordinatewise overlap. This is their total variation distance. No cap is
-imposed in the definition.
+imposed in the definition. It makes sense for arbitrary real vectors, signed entries and the
+empty alphabet included, and `loss_eq_tv_add` gives its value there. Outside probability laws
+it need not be a distance: two zero vectors have loss one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definition 6.2, p. 169; §6.1.2, Definition 6.9, p. 173. Vadhan defines statistical
 distance by the largest event discrepancy. Here it is written in overlap units for the common
 repair problem. -/
-private lemma tv_eq_overlap {I : Type*} [Fintype I] {p : I → ℝ} (hp : ∑ i, p i = 1)
-    (r : I → ℝ) : tv p r = 1 - ∑ i, min (p i) (r i) := by
+noncomputable def loss {I : Type*} [Fintype I] (p r : I → ℝ) := 1 - ∑ i, min (p i) (r i)
+
+/-- **Overlap loss of arbitrary real vectors.** For real vectors $p,r$ on a finite alphabet, signed
+entries and the empty alphabet included, `loss p r` is $\sum_i\max(p_i-r_i,0)+1-\sum_ip_i$. The
+first sum is `tv p r`, so the two agree exactly when the entries of $p$ sum to one.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§6.1.1, Definition 6.2, p. 169. Vadhan defines statistical distance by the largest event
+discrepancy. The comparison for arbitrary vectors is proved here. -/
+theorem loss_eq_tv_add {I : Type*} [Fintype I] (p r : I → ℝ) :
+    loss p r = tv p r + 1 - ∑ i, p i := by
   have point (i : I) : max (p i - r i) 0 = p i - min (p i) (r i) := by
     rcases le_total (p i) (r i) with h | h
     · rw [min_eq_left h, sub_self, max_eq_right (sub_nonpos.mpr h)]
     · rw [min_eq_right h, max_eq_left (sub_nonneg.mpr h)]
-  simp only [tv, point, sum_sub_distrib, hp]
+  simp only [loss, tv, point, sum_sub_distrib]; ring
+
+private lemma tv_eq_overlap {I : Type*} [Fintype I] {p : I → ℝ} (hp : ∑ i, p i = 1)
+    (r : I → ℝ) : tv p r = 1 - ∑ i, min (p i) (r i) := by
+  have h := loss_eq_tv_add p r; rw [hp, loss] at h; linarith only [h]
 
 /-- **The clipped common mass fixes the tradeoff between two simultaneous repair budgets.**
 Take two nonnegative laws of mass one on a finite alphabet and nonnegative atom caps.

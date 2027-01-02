@@ -19,6 +19,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
+public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDecision
 public import CSLibExt.Complexity.NPComplete.GridGraphHamiltonianCircuitDefs
 public import MathlibExt.Computability.Complexity
 public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
@@ -26,9 +27,6 @@ public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianCircuit
-
-open MetaMathlibExt.Complexity.NPComplete.HamiltonianCycleUndirected
-  (HamiltonianCycleUndirectedInstance HamiltonianCycleUndirectedFeasible)
 
 /-!
 # HAMILTONIAN CIRCUIT IN GRID GRAPHS is NP-complete
@@ -66,26 +64,9 @@ reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it wit
 NP-completeness.
 -/
 
-open Classical in
-/-- HAMILTONIAN CIRCUIT IN GRID GRAPHS as a decision problem over bitstrings. -/
-noncomputable def gridGraphHamiltonianCircuitDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := GridGraphHamiltonianCircuitInstance) x with
-  | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible (toHamiltonianInstance i))
-  | none => false
-
 /-- **HAMILTONIAN CIRCUIT IN GRID GRAPHS belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem_wanted gridGraphHamiltonianCircuit_mem_NP :
     gridGraphHamiltonianCircuitDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to HAMILTONIAN CIRCUIT IN GRID GRAPHS.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Itai, Papadimitriou and Szwarcfiter (1982). -/
-public theorem_wanted satDec_polyManyOneRed_gridGraphHamiltonianCircuit :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec gridGraphHamiltonianCircuitDec
 
 end MetaMathlibExt.Complexity.NPComplete.GridGraphHamiltonianCircuit

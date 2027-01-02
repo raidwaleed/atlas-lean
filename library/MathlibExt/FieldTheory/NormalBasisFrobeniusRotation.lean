@@ -28,11 +28,10 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 namespace MetaMathlibExt
 
--- The extension field's finiteness is a hypothesis of the result, not data in its conclusion.
-set_option linter.unusedFintypeInType false in
 /-- **Normal basis coordinates turn Frobenius into rotation.** Let $K$ be a finite field that is an
-algebra over a finite field $F$, let $q = |F|$ and $n = [K : F]$, and let $\beta \in K$ be such
-that $\beta, \beta^q, \dots, \beta^{q^{n-1}}$ are linearly independent over $F$. Define
+algebra over a finite field $F$, let $q = |F|$, let $n \ge [K : F]$, and let $\beta \in K$ be such
+that $\beta, \beta^q, \dots, \beta^{q^{n-1}}$ are linearly independent over $F$ (which forces
+$n = [K : F]$). Define
 $\Phi : F^n \to K$ by $\Phi(a_0, \dots, a_{n-1}) = \sum_{i=0}^{n-1} a_i \beta^{q^i}$. Then $\Phi$ is
 a bijection, and for every $a \in F^n$,
 $$\Phi(a_0, \dots, a_{n-1})^q = \Phi(a_{n-1}, a_0, a_1, \dots, a_{n-2}),$$
@@ -40,15 +39,19 @@ that is, raising to the $q$-th power rotates the coordinates one step.
 
 Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Product*,
 Journal of Integer Sequences 29 (2026), Article 26.4.6, Lemma 28, with `Φ` as defined in
-Section 9 of the arXiv text (`jis-2026-26.4.6-lem-28`). -/
+Section 9 of the arXiv text (`jis-2026-26.4.6-lem-28`). The source's setting $n = [K : F]$ is the
+special case of the hypothesis $[K : F] \le n$. -/
 public theorem normalBasisMap_bijective_frobenius (F K : Type*)
-    [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K] (n : ℕ)
-    (hn : Module.finrank F K = n) (β : K)
+    [Field F] [Fintype F] [Field K] [Finite K] [Algebra F K] (n : ℕ)
+    (hn : Module.finrank F K ≤ n) (β : K)
     (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ)))) :
     Function.Bijective (fun a : Fin n → F => ∑ i, a i • β ^ (Fintype.card F ^ (i : ℕ))) ∧
       ∀ a : Fin n → F, (∑ i, a i • β ^ (Fintype.card F ^ (i : ℕ))) ^ Fintype.card F =
         ∑ i, (a ∘ ⇑(finRotate n).symm) i • β ^ (Fintype.card F ^ (i : ℕ)) := by
   classical
+  let := Fintype.ofFinite K
+  replace hn : Module.finrank F K = n :=
+    le_antisymm hn (by simpa using hβ.fintype_card_le_finrank)
   let q := Fintype.card F
   let b := basisOfLinearIndependentOfCardEqFinrank'
     (fun i : Fin n ↦ β ^ (q ^ (i : ℕ))) hβ (by simpa using hn.symm)
@@ -102,7 +105,7 @@ public theorem normalBasisMap_image_tupleRotationOrbit (F K : Type*) [Field F] [
     subst n
     exact FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow F K
   let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
-  have hrot := (normalBasisMap_bijective_frobenius F K n hn β hβ).2
+  have hrot := (normalBasisMap_bijective_frobenius F K n hn.le β hβ).2
   -- Frobenius precomposes by the inverse rotation, so forward rotation uses inverse Frobenius.
   have hstep (a : Fin n → F) : e (a ∘ ⇑(finRotate n)) = σ⁻¹ (e a) := by
     apply σ.injective

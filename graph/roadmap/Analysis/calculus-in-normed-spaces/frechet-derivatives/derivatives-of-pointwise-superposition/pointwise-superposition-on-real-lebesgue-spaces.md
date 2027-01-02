@@ -8,5 +8,5 @@ Both spaces use real-valued functions modulo almost-everywhere equality.
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.3, Example 13.13, (13.18), pp. 391–392](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=14), for the superposition map under the displayed growth condition.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §13.3, Example 13.13, (13.18), pp. 391–392, for the superposition map under the displayed growth condition.
 - [Composition by a zero-preserving Lipschitz map in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/LpSpace/Basic.lean#L763-L772), with equal exponents; [pointwise composition on continuous functions in ATLAS](https://github.com/facebookresearch/atlas-lean/blob/f9e34da2475ade7d9ce7af74a1d17aef8d9713a4/MathlibExt/Analysis/PDE/SemilinearFlow/Interface.lean#L617-L625), on a different space.

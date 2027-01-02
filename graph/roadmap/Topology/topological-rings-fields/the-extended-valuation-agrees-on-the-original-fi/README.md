@@ -12,4 +12,4 @@ Passing to Cauchy limits can add field elements but should not rescale the value
 
 ## In Mathlib
 
-- [Agreement on field elements for the extension of a valuation compatible with a valuative relation and its topology](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ValuativeRel/Completion.lean#L289 "Valuation.extension_apply_coe")
+- [Agreement on field elements for the extension of a valuation compatible with a valuative relation and its topology](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/ValuativeRel/Completion.lean#L296 "Valuation.extension_apply_coe")

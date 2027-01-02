@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.CurveAdeles.LocalRings
 public import MathlibExt.AlgebraicGeometry.Modules.SectionsVanishingAtAllOrders
 
 public import MathlibExt.AlgebraicGeometry.CurveAdeles.Cohomology
+import MathlibExt.AlgebraicGeometry.CurvePrincipalParts.CurveRationalSheaf
 import MathlibExt.AlgebraicGeometry.Modules.FrameGerm
 import MathlibExt.AlgebraicGeometry.Modules.InvertibleTensorSections
 import MathlibExt.AlgebraicGeometry.RationalFunctionModules
@@ -44,27 +45,10 @@ public section
 open CategoryTheory Limits AlgebraicGeometry TopologicalSpace Opposite
 open MathlibExt.AlgebraicGeometry.CoherentCurveLinearSeries
 open MathlibExt.AlgebraicGeometry.CurveCohomologyCalculus
+open MathlibExt.AlgebraicGeometry.CurvePrincipalParts
 open MathlibExt.AlgebraicGeometry.RationalFunctionModules
 
 universe u
-
-namespace AlgebraicGeometry.Scheme.Modules
-
-/-- The specialization maps between the stalks of a sheaf of modules are semilinear over those of
-the structure sheaf. -/
-private theorem stalkSpecializes_smul {X : Scheme.{u}} (M : X.Modules) {x y : X} (h : x ⤳ y)
-    (r : X.presheaf.stalk y) (m : M.presheaf.stalk y) :
-    M.presheaf.stalkSpecializes h (r • m) =
-      X.presheaf.stalkSpecializes h r • M.presheaf.stalkSpecializes h m := by
-  obtain ⟨U, hU, r, rfl⟩ := X.presheaf.exists_germ_eq r
-  obtain ⟨V, hV, m, rfl⟩ := M.presheaf.exists_germ_eq m
-  have hy : y ∈ U ⊓ V := ⟨hU, hV⟩
-  rw [← X.presheaf.germ_res_apply (homOfLE inf_le_left : U ⊓ V ⟶ U) y hy r,
-    ← M.presheaf.germ_res_apply (homOfLE inf_le_right : U ⊓ V ⟶ V) y hy m, ← germ_smul,
-    TopCat.Presheaf.germ_stalkSpecializes_apply, TopCat.Presheaf.germ_stalkSpecializes_apply,
-    TopCat.Presheaf.germ_stalkSpecializes_apply, germ_smul]
-
-end AlgebraicGeometry.Scheme.Modules
 
 namespace CurveAdeles
 
@@ -80,95 +64,44 @@ private noncomputable abbrev toGenericStalk (x : C) (m : L.presheaf.stalk x) :
     L.presheaf.stalk (genericPoint C) :=
   L.presheaf.stalkSpecializes (genericPoint_specializes x) m
 
-private theorem toGenericStalk_smul (x : C) (r : C.presheaf.stalk x) (m : L.presheaf.stalk x) :
-    toGenericStalk L x (r • m) =
-      (show C.presheaf.stalk (genericPoint C) from algebraMap _ C.functionField r) •
-        toGenericStalk L x m :=
-  Scheme.Modules.stalkSpecializes_smul L _ r m
-
 private theorem toGenericStalk_germ {U : C.Opens} {x : C} (hx : x ∈ U) (s : Γ(L, U)) :
     toGenericStalk L x (L.presheaf.germ U x hx s) = L.presheaf.germ U (genericPoint C)
       ((genericPoint_specializes x).mem_open U.isOpen hx) s :=
   TopCat.Presheaf.germ_stalkSpecializes_apply _ _ _ _
 
+private theorem toGenericStalk_smul (x : C) (r : C.presheaf.stalk x) (m : L.presheaf.stalk x) :
+    toGenericStalk L x (r • m) =
+      (show C.presheaf.stalk (genericPoint C) from algebraMap _ C.functionField r) •
+        toGenericStalk L x m := by
+  obtain ⟨U, hU, r, rfl⟩ := C.presheaf.exists_germ_eq r
+  obtain ⟨W, i, hW, m, rfl⟩ := L.presheaf.exists_le_germ_eq m hU
+  rw [← C.presheaf.germ_res_apply (homOfLE i) x hW r, ← Scheme.Modules.germ_smul,
+    toGenericStalk_germ, toGenericStalk_germ, Scheme.Modules.germ_smul]
+  exact congrArg (· • _) (TopCat.Presheaf.germ_stalkSpecializes_apply _ _ _ _).symm
+
 variable (c : L.presheaf.stalk (genericPoint C)
   →ₗ[C.presheaf.stalk (genericPoint C)] C.presheaf.stalk (genericPoint C))
 
-open Classical in
-/-- The map on sections underlying `toRationalFunctions`. -/
-private noncomputable def functionalApp (U : C.Opens) : Γ(L, U) →+ Γ(rationalFunctions C, U) :=
-  if _h : Nonempty U then
-    (rationalFunctionsEquiv U).symm.toLinearMap.toAddMonoidHom.comp
-      (c.toAddMonoidHom.comp (L.presheaf.germ U (genericPoint C) (genericPoint_mem U)).hom)
-  else 0
-
-private theorem functionalApp_apply (U : C.Opens) [Nonempty U] (s : Γ(L, U)) :
-    functionalApp L c U s = (rationalFunctionsEquiv U).symm
-      (c (L.presheaf.germ U (genericPoint C) (genericPoint_mem U) s)) := by
-  rw [functionalApp, dite_eq_left ‹Nonempty U›]
-  rfl
-
-private theorem functionalApp_map {U V : C.Opens} (i : U ⟶ V) (s : Γ(L, V)) :
-    functionalApp L c U (L.presheaf.map i.op s) =
-      (rationalFunctions C).presheaf.map i.op (functionalApp L c V s) := by
-  by_cases hU : Nonempty U
-  · have hV : Nonempty V := ⟨⟨_, i.le hU.some.2⟩⟩
-    rw [functionalApp_apply, functionalApp_apply, map_rationalFunctionsEquiv_symm,
-      TopCat.Presheaf.germ_res_apply]
-  · exact (subsingleton_rationalFunctions hU).elim _ _
-
-private theorem functionalApp_smul (U : C.Opens) (r : Γ(C, U)) (s : Γ(L, U)) :
-    functionalApp L c U (r • s) = r • functionalApp L c U s := by
-  by_cases hU : Nonempty U
-  · rw [functionalApp_apply, functionalApp_apply, Scheme.Modules.germ_smul, map_smul]
-    exact (rationalFunctionsEquiv U).symm.map_smul r _
-  · exact (subsingleton_rationalFunctions hU).elim _ _
-
-/-- The morphism from a sheaf of modules `L` on an integral scheme to the sheaf of rational
-functions given by a linear functional `c` on the stalk of `L` at the generic point: a section of
-`L` over a nonempty open subset is sent to the value of `c` at its germ at the generic point. -/
-private noncomputable def toRationalFunctions : L ⟶ rationalFunctions C :=
-  ⟨PresheafOfModules.homMk (M₁ := L.val) (M₂ := (rationalFunctions C).val)
-    { app := fun U ↦ AddCommGrpCat.ofHom (functionalApp L c U.unop)
-      naturality := fun _ _ i ↦ AddCommGrpCat.ext fun s ↦ functionalApp_map L c i.unop s }
-    fun U r s ↦ functionalApp_smul L c U.unop r s⟩
-
-private theorem toRationalFunctions_app (U : C.Opens) [Nonempty U] (s : Γ(L, U)) :
-    (toRationalFunctions L c).app U s = (rationalFunctionsEquiv U).symm
-      (c (L.presheaf.germ U (genericPoint C) (genericPoint_mem U) s)) :=
-  functionalApp_apply L c U s
-
-private theorem mem_lattice_toRationalFunctions_iff (x : C) (g : C.functionField) :
-    g ∈ lattice (toRationalFunctions L c) x ↔
+private theorem mem_lattice_toRational_iff (x : C) (g : C.functionField) :
+    g ∈ lattice (toRational c) x ↔
       ∃ m : L.presheaf.stalk x, c (toGenericStalk L x m) = g := by
   constructor
   · rintro ⟨U, hx, t, ht⟩
     have : Nonempty U := ⟨⟨x, hx⟩⟩
-    rw [toRationalFunctions_app] at ht
     refine ⟨L.presheaf.germ U x hx t, ?_⟩
     rw [toGenericStalk_germ]
-    exact (rationalFunctionsEquiv U).symm.injective ht
+    exact (toRational_apply c t).symm.trans ((LinearEquiv.eq_symm_apply _).mp ht)
   · rintro ⟨m, rfl⟩
     obtain ⟨U, hx, t, rfl⟩ := L.presheaf.exists_germ_eq m
     have : Nonempty U := ⟨⟨x, hx⟩⟩
-    refine ⟨U, hx, t, ?_⟩
-    rw [toRationalFunctions_app, toGenericStalk_germ]
+    refine ⟨U, hx, t, (LinearEquiv.eq_symm_apply _).mpr ?_⟩
+    rw [toRational_apply, toGenericStalk_germ]
 
 end Functional
 
 section Frame
 
 variable {L : C.Modules}
-
-private theorem eq_zero_of_smul_genericStalk_eq_zero {r : C.functionField}
-    {m : L.presheaf.stalk (genericPoint C)}
-    (h : (show C.presheaf.stalk (genericPoint C) from r) • m = 0) (hm : m ≠ 0) : r = 0 := by
-  by_contra hr
-  apply hm
-  have h1 : (show C.presheaf.stalk (genericPoint C) from r⁻¹) *
-      (show C.presheaf.stalk (genericPoint C) from r) = 1 :=
-    inv_mul_cancel₀ (G₀ := C.functionField) hr
-  rw [← one_smul (C.presheaf.stalk (genericPoint C)) m, ← h1, mul_smul, h, smul_zero]
 
 omit [IsIntegral C] in
 /-- A line bundle has, near each point, a section whose germs freely generate the stalks. -/
@@ -195,47 +128,24 @@ private theorem toGenericStalk_ne_zero (hL : IsLineBundle L) (x : C) {e : L.pres
   have h2 := (hs _ hη 0).unique (y₁ := 1) (y₂ := 0) (by rw [h1, smul_zero]) (by rw [zero_smul])
   exact one_ne_zero (α := C.functionField) h2
 
-private theorem eq_zero_of_toGenericStalk_eq_zero (hL : IsLineBundle L) (x : C)
-    {m : L.presheaf.stalk x} (hm : toGenericStalk L x m = 0) : m = 0 := by
-  obtain ⟨V, hxV, s, hs⟩ := exists_forall_existsUnique_smul_germ hL x
-  obtain ⟨r, hr, -⟩ := hs x hxV m
-  have hgen : Submodule.span (C.presheaf.stalk x) {L.presheaf.germ V x hxV s} = ⊤ :=
-    eq_top_iff.mpr fun m _ ↦ Submodule.mem_span_singleton.mpr (hs x hxV m).exists
-  rw [← hr, toGenericStalk_smul] at hm
-  have hr0 : r = 0 := by
-    apply IsFractionRing.injective (C.presheaf.stalk x) C.functionField
-    rw [map_zero]
-    exact eq_zero_of_smul_genericStalk_eq_zero hm (toGenericStalk_ne_zero hL x hgen)
-  rw [← hr, hr0, zero_smul]
-
 variable (c : L.presheaf.stalk (genericPoint C)
   ≃ₗ[C.presheaf.stalk (genericPoint C)] C.presheaf.stalk (genericPoint C))
 
 /-- Let `L` be a line bundle on an integral scheme and `c` an isomorphism of its stalk at the
 generic point with the function field. Then the morphism from `L` to the sheaf of rational functions
 given by `c` is a monomorphism. -/
-private theorem mono_toRationalFunctions (hL : IsLineBundle L) :
-    Mono (toRationalFunctions L c.toLinearMap) := by
-  have hinj : ∀ (U : C.Opens) (s : Γ(L, U)),
-      (toRationalFunctions L c.toLinearMap).app U s = 0 → s = 0 := by
-    intro U s hs
-    refine TopCat.Presheaf.section_ext (⟨L.presheaf, L.isSheaf⟩ : TopCat.Sheaf Ab.{u} C) U s 0
-      fun x hx ↦ ?_
-    have : Nonempty U := ⟨⟨x, hx⟩⟩
-    change L.presheaf.germ U x hx s = L.presheaf.germ U x hx 0
-    rw [map_zero]
-    refine eq_zero_of_toGenericStalk_eq_zero hL x ?_
-    rw [toGenericStalk_germ]
-    apply c.injective
-    rw [map_zero]
-    rw [toRationalFunctions_app] at hs
-    exact (map_eq_zero_iff _ (rationalFunctionsEquiv U).symm.injective).mp hs
+private theorem mono_toRational (hL : IsLineBundle L) : Mono (toRational c.toLinearMap) := by
   refine ⟨fun g h hgh ↦ Scheme.Modules.hom_ext _ _ fun U ↦ ?_⟩
   ext t
-  rw [← sub_eq_zero]
-  refine hinj U _ ?_
-  rw [map_sub]
-  exact sub_eq_zero.mpr (congrArg (fun φ ↦ Scheme.Modules.Hom.app φ U t) hgh)
+  by_cases hU : Nonempty U
+  · have hL1 := (MathlibExt.AlgebraicGeometry.CurveVectorBundles.isVectorBundle_one_iff L).mpr hL
+    refine sub_eq_zero.mp (Scheme.Modules.eq_zero_of_germ_eq_zero hL1 _ (genericPoint_mem U) ?_)
+    rw [map_sub, sub_eq_zero]
+    have h1 := congrArg (fun φ ↦ rationalFunctionsEquiv U (Scheme.Modules.Hom.app φ U t)) hgh
+    exact c.injective ((toRational_apply c.toLinearMap _).symm.trans
+      (h1.trans (toRational_apply c.toLinearMap _)))
+  · exact TopCat.Presheaf.section_ext (⟨L.presheaf, L.isSheaf⟩ : TopCat.Sheaf Ab.{u} C) U _ _
+      fun x hx ↦ absurd ⟨⟨x, hx⟩⟩ hU
 
 /-- A free generator `v` of the stalk of a sheaf of modules at the generic point gives an
 isomorphism of that stalk with the function field sending `v` to one. -/
@@ -267,7 +177,7 @@ private theorem exists_idele [NoetherianSpace C] (hdim : topologicalKrullDim C �
     (e : ∀ x, L.presheaf.stalk x) (he : ∀ x, Submodule.span (C.presheaf.stalk x) {e x} = ⊤) :
     ∃ a : (adeles (localRings hf))ˣ,
       (∀ x, (a : adeles (localRings hf)).1 x = c (toGenericStalk L x (e x))) ∧
-      ∀ x g, g ∈ lattice (toRationalFunctions L c.toLinearMap) x ↔
+      ∀ x g, g ∈ lattice (toRational c.toLinearMap) x ↔
         ∃ o ∈ localRings hf x, g = (a : adeles (localRings hf)).1 x * o := by
   let α : C → C.functionField := fun x ↦ c (toGenericStalk L x (e x))
   have hα0 : ∀ x, α x ≠ 0 := fun x h ↦
@@ -302,24 +212,22 @@ private theorem exists_idele [NoetherianSpace C] (hdim : topologicalKrullDim C �
     intro h
     obtain ⟨o, -, ho⟩ := (h1 _ hV).1
     exact hα0 _ (by rw [ho, h, mul_zero])
-  have hmem : α ∈ adeles (localRings hf) := by
-    refine (hfin.union (finite_notMem_localRings hf hdim b)).subset fun x hx ↦ ?_
-    by_contra h
-    simp only [Set.mem_union, not_or] at h
-    obtain ⟨o, ho, h2⟩ := (h1 x (not_not.mp h.1)).1
-    exact hx (h2 ▸ mul_mem ho (not_not.mp h.2))
-  have hmem' : α⁻¹ ∈ adeles (localRings hf) := by
-    refine (hfin.union (finite_notMem_localRings hf hdim b⁻¹)).subset fun x hx ↦ ?_
-    by_contra h
-    simp only [Set.mem_union, not_or] at h
-    obtain ⟨o, ho, h2⟩ := (h1 x (not_not.mp h.1)).2
-    have h3 : (α⁻¹) x = o * b⁻¹ := by
-      rw [Pi.inv_apply, eq_mul_inv_iff_mul_eq₀ hb0, h2, mul_comm o,
-        inv_mul_cancel_left₀ (hα0 x)]
-    exact hx (h3 ▸ mul_mem ho (not_not.mp h.2))
+  -- a family that on `V` consists of local multiples of one rational function is an adele
+  have hadele (β : C → C.functionField) (g : C.functionField)
+      (h : ∀ x ∈ V, ∃ o ∈ localRings hf x, β x = o * g) : β ∈ adeles (localRings hf) := by
+    refine (hfin.union (finite_notMem_localRings hf hdim g)).subset fun x hx ↦ ?_
+    by_contra h'
+    simp only [Set.mem_union, not_or] at h'
+    obtain ⟨o, ho, h2⟩ := h x (not_not.mp h'.1)
+    exact hx (h2 ▸ mul_mem ho (not_not.mp h'.2))
+  have hmem : α ∈ adeles (localRings hf) := hadele α b fun x hx ↦ (h1 x hx).1
+  have hmem' : α⁻¹ ∈ adeles (localRings hf) := hadele α⁻¹ b⁻¹ fun x hx ↦ by
+    obtain ⟨o, ho, h2⟩ := (h1 x hx).2
+    exact ⟨o, ho, by rw [Pi.inv_apply, eq_mul_inv_iff_mul_eq₀ hb0, h2, mul_comm o,
+      inv_mul_cancel_left₀ (hα0 x)]⟩
   refine ⟨⟨⟨α, hmem⟩, ⟨α⁻¹, hmem'⟩, Subtype.ext (funext fun x ↦ mul_inv_cancel₀ (hα0 x)),
     Subtype.ext (funext fun x ↦ inv_mul_cancel₀ (hα0 x))⟩, fun _ ↦ rfl, fun x g ↦ ?_⟩
-  rw [mem_lattice_toRationalFunctions_iff]
+  rw [mem_lattice_toRational_iff]
   constructor
   · rintro ⟨m, rfl⟩
     obtain ⟨r, rfl⟩ := hspan x m
@@ -358,7 +266,7 @@ theorem Internal.structureModule_index [NoetherianSpace C] (hdim : topologicalKr
     refine Subtype.ext (funext fun x ↦ (ha x).trans ?_)
     rw [toGenericStalk_germ]
     exact hc
-  have := mono_toRationalFunctions c (isLineBundle_structureModule C)
+  have := mono_toRational c (isLineBundle_structureModule C)
   rw [← ha1]
   exact ⟨finrankEuler01_eq_index hf hdim _ hla, nonempty_cohomology_zero_equiv hf hdim _ hla⟩
 
@@ -400,7 +308,7 @@ theorem exists_degree_eq [IsProperCurve f] (hL : IsLineBundle L) (e : ∀ x, L.p
   obtain ⟨V, hV, s, hs⟩ := exists_forall_existsUnique_smul_germ hL (genericPoint C)
   obtain ⟨c, -⟩ := exists_genericStalk_equiv (hs _ hV)
   obtain ⟨a, ha, hla⟩ := exists_idele hf hdim hL c e he
-  have := mono_toRationalFunctions c hL
+  have := mono_toRational c hL
   refine ⟨c, a, ha, ?_⟩
   rw [degree_eq_finrankEuler01_sub, finrankEuler01_eq_index hf hdim _ hla,
     (Internal.structureModule_index hf hdim).1, IsAdelic.toAdd_degree]

@@ -167,32 +167,13 @@ private theorem tsum_take_drop (f : List β → List β → ℝ≥0∞) :
     ∑' w : List β, ∑ j ∈ Finset.range (w.length + 1), f (w.take j) (w.drop j) =
       ∑' u, ∑' v, f u v := by
   rw [← tsum_prod]
-  let F : List β × ℕ → ℝ≥0∞ := fun x : List β × ℕ =>
-    if x.2 ≤ x.1.length then f (x.1.take x.2) (x.1.drop x.2) else 0
-  have hinj : Function.Injective (fun p : List β × List β => (p.1 ++ p.2, p.1.length)) := by
-    rintro ⟨u, v⟩ ⟨u', v'⟩ h
-    simp only [Prod.mk.injEq] at h
-    obtain ⟨h1, h2⟩ := h
-    have := List.append_inj h1 h2
-    simp [this.1, this.2]
-  have hF : ∀ p : List β × List β, F (p.1 ++ p.2, p.1.length) = f p.1 p.2 := by
-    rintro ⟨u, v⟩; simp [F]
-  have key : ∑' p : List β × List β, f p.1 p.2 = ∑' x, F x := by
-    rw [← hinj.tsum_eq]
-    · exact tsum_congr fun p => (hF p).symm
-    · intro x hx
-      by_cases hle : x.2 ≤ x.1.length
-      · refine ⟨(x.1.take x.2, x.1.drop x.2), ?_⟩
-        simp [List.take_append_drop, Nat.min_eq_left hle]
-      · simp [F, hle] at hx
-  rw [key, tsum_prod']
-  refine tsum_congr fun w => ?_
-  rw [tsum_eq_sum (s := Finset.range (w.length + 1))]
-  · refine Finset.sum_congr rfl fun j hj => ?_
-    simp [F, Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)]
-  · intro j hj
-    simp only [Finset.mem_range, not_lt] at hj
-    simp [F, show ¬ j ≤ w.length by omega]
+  let e : (Σ w : List β, Fin (w.length + 1)) ≃ List β × List β :=
+    { toFun := fun x => (x.1.take x.2, x.1.drop x.2)
+      invFun := fun p => ⟨p.1 ++ p.2, p.1.length, by simp⟩
+      left_inv := fun x => Sigma.ext (by simp) ((Fin.heq_ext_iff (by simp)).mpr (by simp; omega))
+      right_inv := fun p => by simp }
+  rw [← e.tsum_eq, tsum_sigma']
+  exact tsum_congr fun w => by rw [tsum_fintype, Finset.sum_range]; rfl
 
 private theorem exists_replicate_append (c : β) (w : List β) :
     ∃ n v, v.head? ≠ some c ∧ w = List.replicate n c ++ v := by
@@ -241,6 +222,11 @@ private theorem tsum_replicate_append [DecidableEq β] (c : β) (f : List β →
     rfl
   · intro p hp
     exact fun hc => hp (by simp [hc])
+
+/-- For any `f : List β → ℝ≥0∞`, summing `f` over the reversals of all lists gives its sum over all
+lists. -/
+private theorem tsum_reverse (f : List β → ℝ≥0∞) : ∑' u : List β, f u.reverse = ∑' u, f u :=
+  (List.reverse_involutive.toPerm _).tsum_eq f
 
 end Tsum
 
@@ -494,30 +480,19 @@ private theorem tsum_walkFrom_eq_one {q : ProfileState × ℕ} (hq : IsState L q
     by_cases hle : L - k ≤ n
     · exact ih _ hq hle
     have hk : k < L := by simp at hle; omega
-    have hM : ∑' w, h.toENNReal.walkFrom (.M, k + 1) w = 1 :=
-      ih _ ⟨by simpa using hk, by simp, by simp⟩ (by simp at hn ⊢; omega)
-    have hD : ∑' w, h.toENNReal.walkFrom (.D, k + 1) w = 1 :=
-      ih _ ⟨by simpa using hk, by simp, by simp⟩ (by simp at hn ⊢; omega)
+    have hMD : ∀ t, t ≠ .I → ∑' w, h.toENNReal.walkFrom (t, k + 1) w = 1 := fun t ht =>
+      ih _ ⟨by simpa using hk, by simp, fun h => absurd h ht⟩ (by simp at hn ⊢; omega)
+    have hI : 0 < k → ∑' w, h.toENNReal.walkFrom (.I, k) w = 1 := fun h0 =>
+      tsum_walkFrom_I_eq_one hs h0 hk (hMD _ (by decide)) (hMD _ (by decide))
     by_cases hsI : s = .I
-    · subst hsI
-      exact tsum_walkFrom_I_eq_one hs (hq.2.2 rfl).1 hk hM hD
-    · have hnext : ∀ t : ProfileState, t ≠ .I → next (s, k) t = (t, k + 1) := by
-        intro t ht; simp [next, ht]
-      rw [tsum_walkFrom, hnext .M (by decide), hnext .D (by decide), hM, hD]
-      have hsum := toENNReal_sum hs (s := s) hk (fun h0 => hq.2.1 h0)
-      rcases Nat.eq_zero_or_pos k with h0 | h0
-      · subst h0
-        have hI0 : h.toENNReal.trans 0 s .I = 0 := by simp [toENNReal, hs.no_I₀]
-        simp only [hI0, zero_mul, walkFrom] at hsum ⊢
-        simp only [show (0 : ℕ) ≠ L by omega, ↓reduceIte]
-        simpa [add_comm] using hsum
-      · have hIk : ∑' w, h.toENNReal.walkFrom (next (s, k) .I) w = 1 := by
-          simp only [next, ↓reduceIte]
-          have hM' := hM; have hD' := hD
-          exact tsum_walkFrom_I_eq_one hs h0 hk hM' hD'
-        rw [hIk]
-        simp only [walkFrom, show k ≠ L by omega, ↓reduceIte, mul_one, zero_add]
-        rw [← hsum]; ring
+    · exact hsI ▸ hI (hq.2.2 hsI).1
+    · have hI' : h.toENNReal.trans k s .I * ∑' w, h.toENNReal.walkFrom (.I, k) w =
+          h.toENNReal.trans k s .I := by
+        rcases Nat.eq_zero_or_pos k with rfl | h0
+        · simp [toENNReal, hs.no_I₀]
+        · rw [hI h0, mul_one]
+      rw [tsum_walkFrom, ← toENNReal_sum hs hk hq.2.1]
+      simp [walkFrom, next, hk.ne, hMD, hI', add_right_comm]
 
 end Stochastic
 
@@ -544,19 +519,11 @@ private theorem foldl_next_mem (q : ProfileState × ℕ) {u : List ProfileState}
     · subst hu'; simp
     · exact List.mem_cons_of_mem _ (ih _ hu')
 
-private theorem foldl_next_ne_begin {u : List ProfileState} (hu : u ≠ []) :
-    u.foldl next (.M, 0) ≠ (.M, 0) := fun he => by
-  have := lt_of_mem_visitsFrom (foldl_next_mem (.M, 0) hu) (by rw [he]; decide)
-  rw [he] at this
-  exact lt_irrefl _ this
-
-private theorem foldl_next_ne_D_zero (u : List ProfileState) : u.foldl next (.M, 0) ≠ (.D, 0) := by
-  intro he
-  by_cases hu : u = []
-  · subst hu; simp at he
-  · have := lt_of_mem_visitsFrom (foldl_next_mem (.M, 0) hu) (by rw [he]; decide)
-    rw [he] at this
-    exact lt_irrefl _ this
+/-- For `s ≠ I`, a nonempty list `u` of moves from `q` does not end at the state of type `s` at the
+node of `q`. -/
+private theorem foldl_next_ne {s : ProfileState} (hs : s ≠ .I) (q : ProfileState × ℕ)
+    {u : List ProfileState} (hu : u ≠ []) : u.foldl next q ≠ (s, q.2) := fun he =>
+  lt_irrefl q.2 (lt_of_mem_visitsFrom (r := (s, q.2)) (he ▸ foldl_next_mem q hu) hs)
 
 private theorem count_cons_visitsFrom (q r : ProfileState × ℕ) (w : List ProfileState) :
     ((q :: visitsFrom q w).count r : ℝ≥0∞) =
@@ -627,14 +594,6 @@ private theorem tsum_ite_mem_mul (g : ProfileHMM L α ℝ≥0∞) {s : ProfileSt
     simp [this]
   · simp [List.count_eq_zero.mpr hm]
 
-private theorem foldl_next_ne_of_I (k : ℕ) (u : List ProfileState) :
-    u.foldl next (.I, k) ≠ (.M, k) ∧ u.foldl next (.I, k) ≠ (.D, k) := by
-  by_cases hu : u = []
-  · subst hu; simp
-  · have hm := foldl_next_mem (.I, k) hu
-    constructor <;> intro he <;> rw [he] at hm <;>
-      exact lt_irrefl k (lt_of_mem_visitsFrom hm (by simp))
-
 -- The walk enters node `k` at `M k` or `D k` right after the prefix `u`, and `φ` weighs the
 -- rest `v` of the walk.
 private noncomputable def entryWith (k : ℕ) (q : ProfileState × ℕ) (φ : List ProfileState → ℝ≥0∞)
@@ -677,119 +636,78 @@ private theorem count_visitsFrom_I (k : ℕ) (w : List ProfileState) :
 `(I, k)` along the walk `w` from `q` is the sum, over the splittings `w = u ++ v` such that
 following `u` from `q` ends at `(M, k)` or `(D, k)`, of `ψ` of the number of insert moves at the
 start of `v`. -/
-private theorem apply_count_visits_I_eq_sum_entryWith (ψ : ℕ → ℝ≥0∞) (hψ : ψ 0 = 0) {k : ℕ} {q : ProfileState × ℕ}
-    (hq : q ≠ (.I, k)) (w : List ProfileState) :
+private theorem apply_count_visits_I_eq_sum_entryWith (ψ : ℕ → ℝ≥0∞) (hψ : ψ 0 = 0) {k : ℕ}
+    {q : ProfileState × ℕ} (hq : q ≠ (.I, k)) (w : List ProfileState) :
     ψ ((visitsFrom q w).count (.I, k)) =
       ∑ j ∈ Finset.range (w.length + 1),
         entryWith k q (fun v => ψ (runLen v)) (w.take j) (w.drop j) := by
   induction w generalizing q with
   | nil => simp [visitsFrom, entryWith, runLen, hψ]
   | cons t w ih =>
-    rw [sum_entryWith_cons]
+    rw [sum_entryWith_cons, visitsFrom, List.count_cons]
     by_cases hn : next q t = (.I, k)
-    · have hz : ∑ j ∈ Finset.range (w.length + 1),
-          entryWith k (next q t) (fun v => ψ (runLen v)) (w.take j) (w.drop j) = 0 := by
-        rw [hn]
-        refine Finset.sum_eq_zero fun j _ => ?_
-        simp [entryWith, (foldl_next_ne_of_I k (List.take j w)).1,
-          (foldl_next_ne_of_I k (List.take j w)).2]
-      rw [hz, add_zero]
-      obtain ⟨s', k'⟩ := q
-      have hn' := hn
-      simp only [next, Prod.mk.injEq] at hn'
-      obtain ⟨rfl, hk'⟩ := hn'
-      simp only [↓reduceIte] at hk'
-      subst hk'
-      have hs' : s' ≠ .I := fun h => hq (by rw [h])
-      have hqs : s' = .M ∨ s' = .D := by cases s' <;> simp_all
-      rw [visitsFrom, hn, List.count_cons, count_visitsFrom_I]
-      rcases hqs with h | h <;> subst h <;> simp [entryWith, runLen]
+    · rw [hn, count_visitsFrom_I, Finset.sum_eq_zero fun j _ => ?_]
+      · obtain ⟨s', k'⟩ := q
+        obtain rfl : t = .I := congrArg Prod.fst hn
+        obtain rfl : k' = k := by simpa [next] using hn
+        cases s' <;> simp [entryWith, runLen] at hq ⊢
+      · rcases eq_or_ne (w.take j) [] with h | h
+        · simp [entryWith, h]
+        · simp [entryWith, foldl_next_ne (s := .M) (by decide) (.I, k) h,
+            foldl_next_ne (s := .D) (by decide) (.I, k) h]
     · have h0 : entryWith k q (fun v => ψ (runLen v)) [] (t :: w) = 0 := by
-        simp only [entryWith, List.foldl_nil]
-        by_cases hqk : q = (.M, k) ∨ q = (.D, k)
-        · have : t ≠ .I := by
-            rintro rfl
-            apply hn
-            rcases hqk with rfl | rfl <;> simp [next]
-          simp [runLen, this, hψ]
-        · simp [hqk]
-      rw [← ih hn, h0, zero_add, visitsFrom, List.count_cons]
-      simp [hn]
+        obtain ⟨s', k'⟩ := q
+        by_cases ht : t = .I
+        · simp [entryWith, show k' ≠ k by simpa [next, ht] using hn]
+        · simp [entryWith, runLen, ht, hψ]
+      simp [← ih hn, h0, hn]
 
-private theorem ite_mem_visits_I {k : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
-    (w : List ProfileState) :
-    (if (.I, k) ∈ visitsFrom q w then 1 else 0 : ℝ≥0∞) =
-      ∑ j ∈ Finset.range (w.length + 1),
-        entryWith k q (fun v => if v.head? = some .I then 1 else 0) (w.take j) (w.drop j) := by
-  have hrun : ∀ v, 0 < runLen v ↔ v.head? = some .I := by
-    intro v
-    cases v with
-    | nil => simp [runLen]
-    | cons t v => by_cases ht : t = .I <;> simp [runLen, ht]
-  have h := apply_count_visits_I_eq_sum_entryWith (fun m => if 0 < m then 1 else 0) (by simp) hq w
-  simpa only [List.count_pos_iff, hrun] using h
-
-/-- Sum over all walks `w` from the begin state `(M, 0)`, multiplying each walk's weight by the
-sum of `φ v` over the splittings `w = u ++ v` such that following `u` from `(M, 0)` ends at
-`(M, k)` or `(D, k)`. The result is `fwd (M, k)` times the sum over walks `v` from `(M, k)` of
-`φ v` times their weight, plus the same term for `(D, k)`. -/
-private theorem tsum_entryWith_prefix (g : ProfileHMM L α ℝ≥0∞) (k : ℕ)
-    (φ : List ProfileState → ℝ≥0∞) :
-    ∑' w, (∑ j ∈ Finset.range (w.length + 1), entryWith k (.M, 0) φ (w.take j) (w.drop j)) *
-        g.walkFrom (.M, 0) w =
-      g.fwd (.M, k) * ∑' v, φ v * g.walkFrom (.M, k) v +
-        g.fwd (.D, k) * ∑' v, φ v * g.walkFrom (.D, k) v := by
+/-- For any transition weights `g`, any `k` and any `ψ : ℕ → ℝ≥0∞` with `ψ 0 = 0`, sum over all
+walks from the begin state `(M, 0)` the walk's weight times `ψ` of its number of visits to `(I, k)`.
+The result is `fwd (M, k)` times the sum over walks `v` from `(M, k)` of `ψ` of the number of insert
+moves at the start of `v` times the weight of `v`, plus the same term for `(D, k)`. -/
+private theorem tsum_apply_count_visits_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) (ψ : ℕ → ℝ≥0∞)
+    (hψ : ψ 0 = 0) :
+    ∑' w, ψ ((visitsFrom (.M, 0) w).count (.I, k)) * g.walkFrom (.M, 0) w =
+      g.fwd (.M, k) * ∑' v, ψ (runLen v) * g.walkFrom (.M, k) v +
+        g.fwd (.D, k) * ∑' v, ψ (runLen v) * g.walkFrom (.D, k) v := by
+  simp only [apply_count_visits_I_eq_sum_entryWith ψ hψ (q := (.M, 0)) (k := k) (by simp)]
   rw [tsum_sum_prefix, fwd, fwd, ← ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_right, ← tsum_add]
   refine tsum_congr fun u => ?_
-  have hrw : ∀ v, entryWith k (.M, 0) φ u v *
-      (g.prefixFrom (.M, 0) u * g.walkFrom (u.foldl next (.M, 0)) v) =
-      (if u.foldl next (.M, 0) = (.M, k) ∨ u.foldl next (.M, 0) = (.D, k) then
-        g.prefixFrom (.M, 0) u else 0) * (φ v * g.walkFrom (u.foldl next (.M, 0)) v) := by
-    intro v; simp only [entryWith]; split_ifs <;> ring
-  rw [tsum_congr hrw, ENNReal.tsum_mul_left]
   by_cases hM : u.foldl next (.M, 0) = (.M, k)
-  · simp [hM]
+  · simp [entryWith, hM, ← ENNReal.tsum_mul_left, mul_left_comm]
   · by_cases hD : u.foldl next (.M, 0) = (.D, k)
-    · simp [hD]
-    · simp [hM, hD]
+    · simp [entryWith, hD, ← ENNReal.tsum_mul_left, mul_left_comm]
+    · simp [entryWith, hM, hD]
 
 private theorem tsum_ite_mem_mul_I (g : ProfileHMM L α ℝ≥0∞) (k : ℕ) :
     ∑' w, (if (.I, k) ∈ visitsFrom (.M, 0) w then g.walkFrom (.M, 0) w else 0) =
       (g.fwd (.M, k) * g.trans k .M .I + g.fwd (.D, k) * g.trans k .D .I) *
         ∑' v, g.walkFrom (.I, k) v := by
-  have hv : ∀ s, ∑' v, (if v.head? = some .I then 1 else 0) * g.walkFrom (s, k) v =
+  have hv : ∀ s, ∑' v, (if 0 < runLen v then 1 else 0) * g.walkFrom (s, k) v =
       g.trans k s .I * ∑' v, g.walkFrom (.I, k) v := by
     intro s
     rw [tsum_list_profileState]
-    simp [walkFrom, next, ENNReal.tsum_mul_left]
-  calc ∑' w, (if (.I, k) ∈ visitsFrom (.M, 0) w then g.walkFrom (.M, 0) w else 0)
-      = ∑' w, (∑ j ∈ Finset.range (w.length + 1), entryWith k (.M, 0)
-          (fun v => if v.head? = some .I then 1 else 0) (w.take j) (w.drop j)) *
-          g.walkFrom (.M, 0) w := by
-        refine tsum_congr fun w => ?_
-        rw [← ite_mem_visits_I (by simp) w]
-        split_ifs <;> simp
-    _ = _ := by
-        rw [tsum_entryWith_prefix, hv .M, hv .D]
-        ring
+    simp [runLen, walkFrom, next, ENNReal.tsum_mul_left]
+  have key := tsum_apply_count_visits_I g k (fun m => if 0 < m then 1 else 0) (by simp)
+  simp only [hv] at key
+  simp only [List.count_pos_iff, ite_mul, one_mul, zero_mul] at key
+  rw [key]
+  ring
 
 private theorem tsum_list_snoc (f : List ProfileState → ℝ≥0∞) :
     ∑' u, f u = f [] + (∑' u, f (u ++ [.M]) + ∑' u, f (u ++ [.I]) + ∑' u, f (u ++ [.D])) := by
-  have he : ∀ F : List ProfileState → ℝ≥0∞, ∑' u : List ProfileState, F u.reverse = ∑' u, F u :=
-    (List.reverse_involutive.toPerm _).tsum_eq
-  rw [← he f, tsum_list_profileState]
-  simp only [List.reverse_nil, List.reverse_cons]
-  rw [he (fun u : List ProfileState => f (u ++ [ProfileState.M])),
-    he (fun u : List ProfileState => f (u ++ [ProfileState.I])),
-    he (fun u : List ProfileState => f (u ++ [ProfileState.D]))]
+  rw [← tsum_reverse f, tsum_list_profileState]
+  have ht : ∀ t, ∑' u : List ProfileState, f (u.reverse ++ [t]) = ∑' u, f (u ++ [t]) := fun t =>
+    tsum_reverse fun u => f (u ++ [t])
+  simp [ht]
 
-private theorem fwd_begin (g : ProfileHMM L α ℝ≥0∞) : g.fwd (.M, 0) = 1 := by
-  rw [fwd, tsum_eq_single []]
-  · simp [prefixFrom]
-  · intro u hu; simp [foldl_next_ne_begin hu]
-
-private theorem fwd_D_zero (g : ProfileHMM L α ℝ≥0∞) : g.fwd (.D, 0) = 0 := by
-  simp [fwd, foldl_next_ne_D_zero]
+/-- For any transition weights `g` and any `s ≠ I`, the total weight `fwd (s, 0)` of the prefixes
+that end at node `0` is `1` for the begin state `s = M` and `0` for `s = D`. -/
+private theorem fwd_zero (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠ .I) :
+    g.fwd (s, 0) = if s = .M then 1 else 0 := by
+  rw [fwd, tsum_eq_single [] fun u hu => by simp [foldl_next_ne hs (.M, 0) hu]]
+  simp [prefixFrom, eq_comm]
 
 private theorem fwd_succ (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs : s ≠ .I) (k : ℕ) :
     g.fwd (s, k + 1) = g.fwd (.M, k) * g.trans k .M s + g.fwd (.I, k) * g.trans k .I s +
@@ -816,13 +734,10 @@ private theorem fwd_succ (g : ProfileHMM L α ℝ≥0∞) {s : ProfileState} (hs
 private theorem tsum_append_replicate {β : Type*} [DecidableEq β] (c : β) (f : List β → ℝ≥0∞) :
     ∑' u, f u = ∑' n : ℕ, ∑' u : List β,
       (if u.getLast? = some c then 0 else f (u ++ List.replicate n c)) := by
-  have he : ∀ F : List β → ℝ≥0∞, ∑' u : List β, F u.reverse = ∑' u, F u :=
-    (List.reverse_involutive.toPerm _).tsum_eq
-  rw [← he f, tsum_replicate_append c (fun u => f u.reverse)]
+  rw [← tsum_reverse f, tsum_replicate_append c (fun u => f u.reverse)]
   refine tsum_congr fun n => ?_
-  conv_rhs => rw [← he]
-  refine tsum_congr fun u => ?_
-  simp [List.reverse_append, List.reverse_replicate, List.getLast?_reverse]
+  rw [← tsum_reverse]
+  simp
 
 private theorem foldl_next_replicate_succ (q : ProfileState × ℕ) (n : ℕ) :
     (List.replicate (n + 1) ProfileState.I).foldl next q = (.I, q.2) := by
@@ -973,41 +888,36 @@ private theorem tsum_length_mul :
       tsum_walkFrom_eq_one hs ⟨by omega, by omega, fun _ => ⟨by omega, by omega⟩⟩, mul_one]
 
 private theorem fwd_I_zero : h.toENNReal.fwd (.I, 0) = 0 := by
-  rw [fwd_I, fwd_begin, fwd_D_zero]
-  simp [toENNReal, hs.no_I₀]
+  simp [fwd_I, fwd_zero, toENNReal, hs.no_I₀]
 
-private theorem fwd_M_add_fwd_D {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
+private theorem fwd_M_add_fwd_D {k : ℕ} (hkL : k ≤ L) :
     h.toENNReal.fwd (.M, k) + h.toENNReal.fwd (.D, k) = 1 := by
   induction k with
-  | zero => omega
+  | zero => simp [fwd_zero]
   | succ k ih =>
     rw [fwd_succ _ (by decide) k, fwd_succ _ (by decide) k]
-    have hrow := toENNReal_sum hs (s := .M) (k := k) (by omega)
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · rw [fwd_begin, fwd_D_zero, fwd_I_zero hs]
-      have hI0 : h.toENNReal.trans 0 .M .I = 0 := by simp [toENNReal, hs.no_I₀]
-      rw [hI0, add_zero] at hrow
-      simpa using hrow (fun _ => rfl)
-    · have ih' := ih hk0 (by omega)
-      have hrowM := toENNReal_sum hs (s := .M) (k := k) (by omega) (fun h0 => by omega)
-      have hrowD := toENNReal_sum hs (s := .D) (k := k) (by omega) (fun h0 => by omega)
-      have hexit := toENNReal_exit_I hs hk0 (by omega)
-      have hinv := inv_one_sub_mul_one_sub hs hk0 (show k < L by omega)
-      rw [fwd_I]
-      set M := h.toENNReal.fwd (.M, k)
-      set D := h.toENNReal.fwd (.D, k)
-      set c := (1 - h.toENNReal.trans k .I .I)⁻¹
-      have key : c * (h.toENNReal.trans k .I .M + h.toENNReal.trans k .I .D) = 1 := by
-        rw [hexit, hinv]
-      calc _ = M * h.toENNReal.trans k .M .M + M * h.toENNReal.trans k .M .D +
-              D * h.toENNReal.trans k .D .M + D * h.toENNReal.trans k .D .D +
-              (M * h.toENNReal.trans k .M .I + D * h.toENNReal.trans k .D .I) *
-                (c * (h.toENNReal.trans k .I .M + h.toENNReal.trans k .I .D)) := by ring
-        _ = M * (h.toENNReal.trans k .M .M + h.toENNReal.trans k .M .D +
-                h.toENNReal.trans k .M .I) +
-              D * (h.toENNReal.trans k .D .M + h.toENNReal.trans k .D .D +
-                h.toENNReal.trans k .D .I) := by rw [key]; ring
-        _ = 1 := by rw [hrowM, hrowD, mul_one, mul_one, ih']
+    have hD : h.toENNReal.fwd (.D, k) * (h.toENNReal.trans k .D .M + h.toENNReal.trans k .D .D +
+        h.toENNReal.trans k .D .I) = h.toENNReal.fwd (.D, k) := by
+      rcases Nat.eq_zero_or_pos k with rfl | hk0
+      · simp [fwd_zero]
+      · rw [toENNReal_sum hs hkL (by omega), mul_one]
+    have hI : h.toENNReal.fwd (.I, k) * (h.toENNReal.trans k .I .M + h.toENNReal.trans k .I .D) =
+        h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
+          h.toENNReal.fwd (.D, k) * h.toENNReal.trans k .D .I := by
+      rcases Nat.eq_zero_or_pos k with rfl | hk0
+      · rw [fwd_I_zero hs]
+        simp [fwd_zero, toENNReal, hs.no_I₀]
+      · rw [fwd_I, toENNReal_exit_I hs hk0 hkL, mul_right_comm, inv_one_sub_mul_one_sub hs hk0 hkL,
+          one_mul]
+    calc _ = h.toENNReal.fwd (.M, k) * (h.toENNReal.trans k .M .M + h.toENNReal.trans k .M .D) +
+            h.toENNReal.fwd (.D, k) * (h.toENNReal.trans k .D .M + h.toENNReal.trans k .D .D) +
+            h.toENNReal.fwd (.I, k) *
+              (h.toENNReal.trans k .I .M + h.toENNReal.trans k .I .D) := by ring
+      _ = h.toENNReal.fwd (.M, k) * (h.toENNReal.trans k .M .M + h.toENNReal.trans k .M .D +
+              h.toENNReal.trans k .M .I) +
+            h.toENNReal.fwd (.D, k) * (h.toENNReal.trans k .D .M + h.toENNReal.trans k .D .D +
+              h.toENNReal.trans k .D .I) := by rw [hI]; ring
+      _ = 1 := by rw [toENNReal_sum hs hkL fun _ => rfl, mul_one, hD, ih (by omega)]
 
 end Stochastic
 
@@ -1046,9 +956,12 @@ private theorem hasSum_walkProb : HasSum h.walkProb 1 := by
   rwa [← ENNReal.tsum_toReal_eq (walkFrom_begin_ne_top hs), h1, ENNReal.toReal_one,
     ← funext (walkProb_eq_toReal hs)] at h2
 
-private theorem hit_eq_tsum (s : ProfileState) (i : ℕ) :
-    h.hit s i = (∑' w, if (s, i) ∈ visitsFrom (.M, 0) w then
-      h.toENNReal.walkFrom (.M, 0) w else 0).toReal := by
+/-- For `h` with transition probabilities (`IsStochastic`) and any decidable property `p` of walks,
+the weights `walkProb` of the walks with `p` sum to the real value of the `ℝ≥0∞` sum of the same
+weights. -/
+private theorem tsum_ite_walkProb (p : List ProfileState → Prop) [DecidablePred p] :
+    ∑' w, (if p w then h.walkProb w else 0) =
+      (∑' w, if p w then h.toENNReal.walkFrom (.M, 0) w else 0).toReal := by
   rw [ENNReal.tsum_toReal_eq fun w => by split_ifs <;> simp [walkFrom_begin_ne_top hs]]
   exact tsum_congr fun w => by split_ifs <;> simp [walkProb_eq_toReal hs]
 
@@ -1068,38 +981,29 @@ private theorem toReal_trans {k : ℕ} {s : ProfileState} (t : ProfileState) (hk
     (h0 : k = 0 → s = .M) : (h.toENNReal.trans k s t).toReal = h.trans k s t :=
   ENNReal.toReal_ofReal (hs.nonneg k hk s t h0)
 
-private theorem fwd_M_ne_top {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.toENNReal.fwd (.M, k) ≠ ∞ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (fwd_M_add_fwd_D hs hk1 hkL ▸ le_self_add)
+private theorem fwd_M_ne_top {k : ℕ} (hkL : k ≤ L) : h.toENNReal.fwd (.M, k) ≠ ∞ :=
+  ne_top_of_le_ne_top ENNReal.one_ne_top (fwd_M_add_fwd_D hs hkL ▸ le_self_add)
 
-private theorem fwd_D_ne_top {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.toENNReal.fwd (.D, k) ≠ ∞ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (fwd_M_add_fwd_D hs hk1 hkL ▸ le_add_self)
-
-private theorem entry_I_ne_top {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
-    h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
-      h.toENNReal.fwd (.D, k) * h.toENNReal.trans k .D .I ≠ ∞ :=
-  ENNReal.add_ne_top.mpr ⟨ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top,
-    ENNReal.mul_ne_top (fwd_D_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top⟩
+private theorem fwd_D_ne_top {k : ℕ} (hkL : k ≤ L) : h.toENNReal.fwd (.D, k) ≠ ∞ :=
+  ne_top_of_le_ne_top ENNReal.one_ne_top (fwd_M_add_fwd_D hs hkL ▸ le_add_self)
 
 private theorem fwd_I_ne_top {k : ℕ} (hk0 : 0 < k) (hkL : k < L) : h.toENNReal.fwd (.I, k) ≠ ∞ := by
   rw [fwd_I]
-  exact ENNReal.mul_ne_top (ENNReal.inv_ne_top.mpr
-    (tsub_pos_iff_lt.mpr (toENNReal_self_lt_one hs hk0 hkL)).ne') (entry_I_ne_top hs hk0 hkL)
+  simp [ENNReal.mul_ne_top, trans_toENNReal_ne_top, fwd_M_ne_top hs hkL.le, fwd_D_ne_top hs hkL.le,
+    (tsub_pos_iff_lt.mpr (toENNReal_self_lt_one hs hk0 hkL)).ne']
 
-private theorem hit_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
-    h.hit .M k = (h.toENNReal.fwd (.M, k)).toReal := by
-  rw [hit_eq_tsum hs, tsum_ite_mem_mul _ (by decide)
-    (by simp only [ne_eq, Prod.mk.injEq, true_and]; omega),
-    tsum_walkFrom_eq_one hs ⟨hkL, by omega, by simp⟩, mul_one]
-
-private theorem hit_D_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
-    h.hit .D k = (h.toENNReal.fwd (.D, k)).toReal := by
-  rw [hit_eq_tsum hs, tsum_ite_mem_mul _ (by decide) (by simp),
-    tsum_walkFrom_eq_one hs ⟨hkL, by omega, by simp⟩, mul_one]
+/-- For `h` with transition probabilities (`IsStochastic`), `s ≠ I` and `1 ≤ k ≤ L`, the hitting
+probability of the state of type `s` at node `k` is the total weight `fwd (s, k)` of the prefixes
+that end there. -/
+private theorem hit_eq_fwd {s : ProfileState} (hsI : s ≠ .I) {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
+    h.hit s k = (h.toENNReal.fwd (s, k)).toReal := by
+  rw [hit, tsum_ite_walkProb hs, tsum_ite_mem_mul _ hsI (by rintro ⟨⟩; omega),
+    tsum_walkFrom_eq_one hs ⟨hkL, by omega, fun h => absurd h hsI⟩, mul_one]
 
 private theorem hit_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .I k = (h.toENNReal.fwd (.M, k) * h.toENNReal.trans k .M .I +
       h.toENNReal.fwd (.D, k) * h.toENNReal.trans k .D .I).toReal := by
-  rw [hit_eq_tsum hs, tsum_ite_mem_mul_I _ k,
+  rw [hit, tsum_ite_walkProb hs, tsum_ite_mem_mul_I _ k,
     tsum_walkFrom_eq_one hs ⟨hkL.le, by omega, fun _ => ⟨hk0, hkL⟩⟩, mul_one]
 
 private theorem contrib_eq_fwd {s : ProfileState} (hsD : s ≠ .D) {k : ℕ} (hk : (s, k) ≠ (.M, 0))
@@ -1110,21 +1014,21 @@ private theorem contrib_eq_fwd {s : ProfileState} (hsD : s ≠ .D) {k : ℕ} (hk
 
 private theorem hit_M_add_hit_D {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) :
     h.hit .M k + h.hit .D k = 1 := by
-  rw [hit_M_eq hs hk1 hkL, hit_D_eq hs hk1 hkL,
-    ← ENNReal.toReal_add (fwd_M_ne_top hs hk1 hkL) (fwd_D_ne_top hs hk1 hkL),
-    fwd_M_add_fwd_D hs hk1 hkL, ENNReal.toReal_one]
+  rw [hit_eq_fwd hs (by decide) hk1 hkL, hit_eq_fwd hs (by decide) hk1 hkL,
+    ← ENNReal.toReal_add (fwd_M_ne_top hs hkL) (fwd_D_ne_top hs hkL), fwd_M_add_fwd_D hs hkL,
+    ENNReal.toReal_one]
 
 private theorem hit_I_eq_add {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .I k = h.hit .M k * h.trans k .M .I + h.hit .D k * h.trans k .D .I := by
-  rw [hit_I_eq hs hk0 hkL, ENNReal.toReal_add
-      (ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) (trans_toENNReal_ne_top h k .M .I))
-      (ENNReal.mul_ne_top (fwd_D_ne_top hs hk0 hkL.le) (trans_toENNReal_ne_top h k .D .I)),
-    ENNReal.toReal_mul, ENNReal.toReal_mul, ← hit_M_eq hs hk0 hkL.le, ← hit_D_eq hs hk0 hkL.le,
+  rw [hit_I_eq hs hk0 hkL, ENNReal.toReal_add, ENNReal.toReal_mul, ENNReal.toReal_mul,
+    ← hit_eq_fwd hs (by decide) hk0 hkL.le, ← hit_eq_fwd hs (by decide) hk0 hkL.le,
     toReal_trans hs _ hkL (by omega), toReal_trans hs _ hkL (by omega)]
+  all_goals simp [ENNReal.mul_ne_top, trans_toENNReal_ne_top, fwd_M_ne_top hs hkL.le,
+    fwd_D_ne_top hs hkL.le]
 
 private theorem contrib_M_eq {k : ℕ} (hk1 : 1 ≤ k) (hkL : k ≤ L) : h.contrib .M k = h.hit .M k := by
   rw [contrib_eq_fwd hs (by decide) (by simp only [ne_eq, Prod.mk.injEq, true_and]; omega)
-    ⟨hkL, by omega, by simp⟩, hit_M_eq hs hk1 hkL]
+    ⟨hkL, by omega, by simp⟩, hit_eq_fwd hs (by decide) hk1 hkL]
 
 private theorem contrib_I_eq {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.contrib .I k = h.hit .I k / (1 - h.trans k .I .I) := by
@@ -1141,8 +1045,8 @@ private theorem hit_le_contrib_I {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
   · linarith [hs.nonneg k hkL .I .I (by omega)]
 
 private theorem hit_M_one (hL : 0 < L) : h.hit .M 1 = h.trans 0 .M .M := by
-  rw [hit_M_eq hs le_rfl hL, fwd_succ _ (by decide) 0, fwd_begin, fwd_I_zero hs, fwd_D_zero]
-  simp [toENNReal, ENNReal.toReal_ofReal (hs.nonneg 0 hL .M .M (fun _ => rfl))]
+  rw [hit_eq_fwd hs (by decide) le_rfl hL, fwd_succ _ (by decide) 0, fwd_I_zero hs]
+  simp [fwd_zero, toENNReal, ENNReal.toReal_ofReal (hs.nonneg 0 hL .M .M (fun _ => rfl))]
 
 private theorem hit_M_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
     h.hit .M (k + 1) = h.hit .M k * h.trans k .M .M + h.hit .D k * h.trans k .D .M +
@@ -1150,24 +1054,20 @@ private theorem hit_M_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) :
   have hc : (h.toENNReal.fwd (.I, k)).toReal = h.hit .I k / (1 - h.trans k .I .I) := by
     rw [← contrib_I_eq hs hk0 hkL,
       contrib_eq_fwd hs (by decide) (by simp) ⟨hkL.le, by omega, fun _ => ⟨hk0, hkL⟩⟩]
-  rw [hit_M_eq hs (by omega) hkL, fwd_succ _ (by decide) k, ENNReal.toReal_add, ENNReal.toReal_add,
-    ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul, hc, ← hit_M_eq hs hk0 hkL.le,
-    ← hit_D_eq hs hk0 hkL.le, toReal_trans hs _ hkL (by omega), toReal_trans hs _ hkL (by omega),
+  rw [hit_eq_fwd hs (by decide) (by omega) hkL, fwd_succ _ (by decide) k, ENNReal.toReal_add,
+    ENNReal.toReal_add, ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_mul, hc,
+    ← hit_eq_fwd hs (by decide) hk0 hkL.le, ← hit_eq_fwd hs (by decide) hk0 hkL.le,
+    toReal_trans hs _ hkL (by omega), toReal_trans hs _ hkL (by omega),
     toReal_trans hs _ hkL (by omega)]
   · ring
-  all_goals first
-    | exact ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top
-    | exact ENNReal.mul_ne_top (fwd_I_ne_top hs hk0 hkL) ENNReal.ofReal_ne_top
-    | exact ENNReal.mul_ne_top (fwd_D_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top
-    | exact ENNReal.add_ne_top.mpr
-        ⟨ENNReal.mul_ne_top (fwd_M_ne_top hs hk0 hkL.le) ENNReal.ofReal_ne_top,
-          ENNReal.mul_ne_top (fwd_I_ne_top hs hk0 hkL) ENNReal.ofReal_ne_top⟩
+  all_goals simp [ENNReal.mul_ne_top, trans_toENNReal_ne_top, fwd_M_ne_top hs hkL.le,
+    fwd_D_ne_top hs hkL.le, fwd_I_ne_top hs hk0 hkL]
 
 private theorem expectedLength_eq_sum :
     h.expectedLength = ∑ k ∈ Finset.Icc 1 L, h.contrib .M k +
       ∑ k ∈ Finset.Icc 1 (L - 1), h.contrib .I k := by
-  have hM : ∀ k ∈ Finset.Icc 1 L, h.toENNReal.fwd (.M, k) ≠ ∞ := fun k hk => by
-    simp only [Finset.mem_Icc] at hk; exact fwd_M_ne_top hs hk.1 hk.2
+  have hM : ∀ k ∈ Finset.Icc 1 L, h.toENNReal.fwd (.M, k) ≠ ∞ := fun k hk =>
+    fwd_M_ne_top hs (Finset.mem_Icc.mp hk).2
   have hI : ∀ k ∈ Finset.Icc 1 (L - 1), h.toENNReal.fwd (.I, k) ≠ ∞ := fun k hk => by
     simp only [Finset.mem_Icc] at hk; exact fwd_I_ne_top hs (by omega) (by omega)
   rw [expectedLength_eq_tsum hs, tsum_length_mul hs,
@@ -1194,13 +1094,6 @@ private theorem runLen_replicate_append {v : List ProfileState} (hv : v.head? �
     | nil => rfl
     | cons t v => simp only [List.head?_cons, ne_eq, Option.some.injEq] at hv; simp [runLen, hv]
   | succ m ih => simp [List.replicate_succ, runLen, ih]
-
-private theorem ite_count_visits_I {k n : ℕ} {q : ProfileState × ℕ} (hq : q ≠ (.I, k))
-    (w : List ProfileState) :
-    (if (visitsFrom q w).count (.I, k) = n + 1 then 1 else 0 : ℝ≥0∞) =
-      ∑ j ∈ Finset.range (w.length + 1),
-        entryWith k q (fun v => if runLen v = n + 1 then 1 else 0) (w.take j) (w.drop j) :=
-  apply_count_visits_I_eq_sum_entryWith (fun m => if m = n + 1 then 1 else 0) (by simp) hq w
 
 private theorem tsum_runLen (g : ProfileHMM L α ℝ≥0∞) (s : ProfileState) {k : ℕ} (hk : k ≠ L)
     (n : ℕ) :
@@ -1234,35 +1127,23 @@ private theorem tsum_count_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : 
     rw [tsum_walkFrom_eq_one hs ⟨by omega, by omega, by simp⟩,
       tsum_walkFrom_eq_one hs ⟨by omega, by omega, by simp⟩, mul_one, mul_one,
       toENNReal_exit_I hs hk0 hkL]
-  let φ : List ProfileState → ℝ≥0∞ := fun v => if runLen v = n + 1 then 1 else 0
-  calc ∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
-        h.toENNReal.walkFrom (.M, 0) w else 0)
-      = ∑' w, (∑ j ∈ Finset.range (w.length + 1), entryWith k (.M, 0) φ (w.take j) (w.drop j)) *
-          h.toENNReal.walkFrom (.M, 0) w := by
-        refine tsum_congr fun w => ?_
-        rw [← ite_count_visits_I (by simp) w]
-        split_ifs <;> simp
-    _ = _ := by
-        rw [tsum_entryWith_prefix, tsum_runLen _ .M (by omega) n, tsum_runLen _ .D (by omega) n,
-          hexit]
-        ring
+  have key := tsum_apply_count_visits_I h.toENNReal k (fun m => if m = n + 1 then 1 else 0)
+    (by simp)
+  simp only [tsum_runLen _ _ hkL.ne, hexit] at key
+  simp only [ite_mul, one_mul, zero_mul] at key
+  rw [key]
+  ring
 
 private theorem tsum_letters_I_eq_succ {k : ℕ} (hk0 : 0 < k) (hkL : k < L) (n : ℕ) :
     ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0) =
       h.hit .I k * (1 - h.trans k .I .I) * h.trans k .I .I ^ n := by
-  calc ∑' w, (if letters .I k w = n + 1 then h.walkProb w else 0)
-      = (∑' w, (if (visitsFrom (.M, 0) w).count (.I, k) = n + 1 then
-          h.toENNReal.walkFrom (.M, 0) w else 0)).toReal := by
-        rw [ENNReal.tsum_toReal_eq fun w => by split_ifs <;> simp [walkFrom_begin_ne_top hs]]
-        exact tsum_congr fun w => by
-          simp only [letters, reduceCtorEq, ↓reduceIte]
-          split_ifs <;> simp [walkProb_eq_toReal hs]
-    _ = _ := by
-        rw [tsum_count_I_eq_succ hs hk0 hkL n, ENNReal.toReal_mul, ENNReal.toReal_mul,
-          ← hit_I_eq hs hk0 hkL, ENNReal.toReal_pow,
-          ENNReal.toReal_sub_of_le (toENNReal_self_lt_one hs hk0 hkL).le ENNReal.one_ne_top,
-          ENNReal.toReal_one, toReal_trans hs _ hkL (by omega)]
-        ring
+  rw [tsum_ite_walkProb hs]
+  simp only [letters, reduceCtorEq, ↓reduceIte]
+  rw [tsum_count_I_eq_succ hs hk0 hkL n, ENNReal.toReal_mul, ENNReal.toReal_mul,
+    ← hit_I_eq hs hk0 hkL, ENNReal.toReal_pow,
+    ENNReal.toReal_sub_of_le (toENNReal_self_lt_one hs hk0 hkL).le ENNReal.one_ne_top,
+    ENNReal.toReal_one, toReal_trans hs _ hkL (by omega)]
+  ring
 
 end Stochastic
 
@@ -1305,7 +1186,7 @@ include hs
 
 private theorem hit_eq_zero_of_not_isState {s : ProfileState} {i : ℕ} (hp : ¬ IsState L (s, i)) :
     h.hit s i = 0 := by
-  rw [hit_eq_tsum hs]
+  rw [hit, tsum_ite_walkProb hs]
   have : ∀ w, (if (s, i) ∈ visitsFrom (.M, 0) w then h.toENNReal.walkFrom (.M, 0) w else 0) =
       0 := by
     intro w
@@ -1530,11 +1411,8 @@ theorem hit_contrib [Fintype α] (h : ProfileHMM L α ℝ) (hs : h.IsStochastic)
       ∑ i ∈ Finset.Icc 1 (L - 1), h.hit .I i / (1 - h.trans i .I .I) ∧
     ((h.logo π).map LogoStack.width).sum = h.expectedLength ∧
     ∀ st ∈ h.logo π, st.hitWidth ≤ st.width := by
-  have hI : ∀ i, 1 ≤ i → i < L →
-      h.hit .I i = h.hit .M i * h.trans i .M .I + h.hit .D i * h.trans i .D .I ∧
-      h.hit .M (i + 1) = h.hit .M i * h.trans i .M .M + h.hit .D i * h.trans i .D .M +
-        h.hit .I i * (h.trans i .I .M / (1 - h.trans i .I .I)) :=
-    fun i hi hiL => ⟨hit_I_eq_add hs hi hiL, hit_M_succ hs hi hiL⟩
+  have hI := fun i (hi : 1 ≤ i) (hiL : i < L) =>
+    And.intro (hit_I_eq_add hs hi hiL) (hit_M_succ hs hi hiL)
   refine ⟨⟨hasSum_walkProb hs, fun w => (walkFrom_toENNReal hs isState_begin w).1⟩,
     fun w hw i hi hiL => mem_M_iff_not_mem_D h hw hi hiL,
     fun i hi hiL => by linarith [hit_M_add_hit_D hs hi hiL], hit_M_one hs, hI,

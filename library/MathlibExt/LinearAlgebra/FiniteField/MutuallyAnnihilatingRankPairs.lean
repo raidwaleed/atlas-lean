@@ -147,12 +147,12 @@ private theorem matrix_rank_card (K : Type*) [Field K] [Finite K] (n r : ℕ) :
   let V := Fin n → K
   have e : {A : Matrix (Fin n) (Fin n) K // A.rank = r} ≃
       {f : V →ₗ[K] V // finrank K f.range = r} :=
-    Matrix.toLin'.toEquiv.subtypeEquiv (fun _ => Iff.rfl)
+    Matrix.toLin'.toEquiv.subtypeEquiv fun A => Eq.congr_left A.finrank_range_mulVecLin.symm
   exact (Nat.card_congr e).trans (by simpa [V, rankNumber] using rank_card K V V r)
 
 private theorem mul_zero_iff_comp {K : Type*} [Field K] {n : ℕ}
     (A B : Matrix (Fin n) (Fin n) K) : A * B = 0 ↔ A.toLin'.comp B.toLin' = 0 := by
-  rw [← Matrix.toLin'_mul]
+  rw [show A.toLin'.comp B.toLin' = (A * B).toLin' from (Matrix.mulVecLin_mul A B).symm]
   exact ⟨fun h => by rw [h, map_zero], fun h => Matrix.toLin'.injective (by rwa [map_zero])⟩
 
 private theorem fixed_matrix_card {K : Type*} [Field K] [Finite K] {n : ℕ}
@@ -164,12 +164,12 @@ private theorem fixed_matrix_card {K : Type*} [Field K] [Finite K] {n : ℕ}
   have e : {B : Matrix (Fin n) (Fin n) K // A * B = 0 ∧ B * A = 0 ∧ B.rank = b} ≃
       {g : V →ₗ[K] V // f.comp g = 0 ∧ g.comp f = 0 ∧ finrank K g.range = b} :=
     Matrix.toLin'.toEquiv.subtypeEquiv fun B =>
-      and_congr (mul_zero_iff_comp A B) (and_congr (mul_zero_iff_comp B A) Iff.rfl)
+      and_congr (mul_zero_iff_comp A B) (and_congr (mul_zero_iff_comp B A)
+        (Eq.congr_left B.finrank_range_mulVecLin.symm))
+  have hr : finrank K f.range = A.rank := A.finrank_range_mulVecLin
   have h₁ := f.finrank_range_add_finrank_ker
-  have h₂ := f.range.finrank_quotient_add_finrank
-  change A.rank + finrank K f.ker = finrank K (Fin n → K) at h₁
-  change finrank K (V ⧸ f.range) + A.rank = finrank K (Fin n → K) at h₂
-  rw [finrank_fin_fun] at h₁ h₂
+  have h₂ : finrank K (V ⧸ f.range) + _ = _ := f.range.finrank_quotient_add_finrank
+  rw [hr, finrank_fin_fun] at h₁ h₂
   have hk : finrank K f.ker = n - A.rank := by omega
   have hc : finrank K (V ⧸ f.range) = n - A.rank := by omega
   refine (Nat.card_congr e).trans ((fixed_card f b).trans ?_)

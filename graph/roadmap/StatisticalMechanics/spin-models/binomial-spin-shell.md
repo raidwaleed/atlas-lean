@@ -10,6 +10,12 @@ Because $\epsilon>0$, equality of the real energies $\epsilon w(x)=\epsilon r$ i
 
 To compute **all** multiplicities without enumerating configurations, use the [descending row update](two-level-shell-counts.md). For three sites the energies $0,\epsilon,2\epsilon,3\epsilon$ have multiplicities $1,3,3,1$. On the $\epsilon$ shell each possible location of the excitation has mass $1/3$; the energy itself has probability one. Both endpoint shells are singletons, so their entropies vanish. For $r>N$ there are no configurations with $r$ excitations: a zero count is not a normalized law.
 
+## Proof sketch
+
+One proof uses:
+
+- [Fixed-size subsets with a prescribed overlap](../../Combinatorics/elementary-enumeration/fibre-and-double-counting/card-filter-powerset-card-inter-eq-choos.md): take the distinguished set to be empty and the prescribed overlap zero.
+
 ## Sources
 
 - David Tong, *Statistical Physics*, [§1.2 and §1.2.1, equations (1.1)–(1.2)](https://www.damtp.cam.ac.uk/user/tong/statphys/statmechhtml/S1.html#SS2): the postulate, multiplicity and Boltzmann entropy.

@@ -881,8 +881,8 @@ private lemma exists_relative_automorphism {p v l : ℕ} (hp : p.Prime)
     simpa [e] using
       IsCyclotomicExtension.autEquivPow_apply_of_pow_eq_one K hirr (e.symm r) hz.pow_eq_one
   have hfixed : e.symm r ∈ F.fixingSubgroup := by
-    refine (IntermediateField.mem_fixingSubgroup_iff _ _).mpr
-      ((IntermediateField.forall_mem_adjoin_smul_eq_self_iff ℚ (e.symm r)).mpr ?_)
+    refine (IntermediateField.mem_fixingSubgroup_iff _ _).mpr fun x hx ↦
+      (IntermediateField.forall_mem_adjoin_smul_eq_self_iff ℚ (e.symm r)).mpr ?_ x hx
     rintro _ rfl
     rw [AlgEquiv.smul_def, map_pow, hσ, pow_right_comm]
     exact (pow_eq_pow_of_modEq hfix (primePower_pow_root hp hlv hz).pow_eq_one).trans
@@ -1769,7 +1769,7 @@ open MetacyclicProof MetacyclicArithmetic MetacyclicCyclotomic MetacyclicConstru
 private def piSigma {F : Type*} [CommSemiring F] {ι : Type*} {J : ι → Type*}
     (A : (i : ι) → J i → Type*) [∀ i j, Semiring (A i j)] [∀ i j, Algebra F (A i j)] :
     ((ij : Sigma J) → A ij.1 ij.2) ≃ₐ[F] ((i : ι) → (j : J i) → A i j) :=
-  .ofLinearEquiv (LinearEquiv.piCurry F A) rfl fun _ _ ↦ rfl
+  .ofLinearEquiv (LinearEquiv.piCurry F A) fun _ _ ↦ rfl
 
 /-- As an `F`-algebra, the product of a family of `F`-algebras over a disjoint union `ι ⊕ Σ k, J k`
 is the product of its part over `ι` and, for each `k`, its part over `J k`. -/
@@ -1777,7 +1777,7 @@ private def piSumSigma {F : Type*} [CommSemiring F] {ι κ : Type*} {J : κ → 
     (A : ι ⊕ Sigma J → Type*) [∀ i, Semiring (A i)] [∀ i, Algebra F (A i)] :
     ((i : ι ⊕ Sigma J) → A i) ≃ₐ[F]
       ((i : ι) → A (.inl i)) × ((k : κ) → (j : J k) → A (.inr ⟨k, j⟩)) :=
-  (AlgEquiv.ofLinearEquiv (LinearEquiv.sumPiEquivProdPi F ι (Sigma J) A) rfl fun _ _ ↦ rfl).trans
+  (AlgEquiv.ofLinearEquiv (LinearEquiv.sumPiEquivProdPi F ι (Sigma J) A) fun _ _ ↦ rfl).trans
     (AlgEquiv.prodCongr AlgEquiv.refl (piSigma fun k j ↦ A (.inr ⟨k, j⟩)))
 
 private def piReindex {F : Type*} [CommSemiring F] {ι κ : Type*}
@@ -1804,7 +1804,7 @@ private def piRangeSplit {F : Type*} [CommSemiring F] (A : ℕ → Type*)
     · funext i; simp only [show ¬i.val ≤ k by have := i.prop; omega, dite_false]
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 section
 
@@ -2036,11 +2036,11 @@ private def piProd {F : Type*} [CommSemiring F] {ι : Type*} (A B : ι → Type 
   __ := Equiv.arrowProdEquivProdArrow ι A B
   map_add' _ _ := rfl
   map_mul' _ _ := rfl
-  commutes' _ := rfl
+  map_smul' _ _ := rfl
 
 private def prodAssoc {F A B C : Type*} [CommSemiring F] [Semiring A] [Semiring B] [Semiring C]
     [Algebra F A] [Algebra F B] [Algebra F C] : ((A × B) × C) ≃ₐ[F] A × (B × C) :=
-  .ofLinearEquiv (LinearEquiv.prodAssoc F A B C) rfl fun _ _ ↦ rfl
+  .ofLinearEquiv (LinearEquiv.prodAssoc F A B C) fun _ _ ↦ rfl
 
 private def total_split (p h m s : ℕ) : TotalAlgebra p h m s ≃ₐ[ℚ]
     LinearAlgebra p h m × ((t : Range 1 s) → ShellAlgebra p h (m - t.val) (p ^ t.val)) :=
@@ -2060,9 +2060,8 @@ private lemma nonlinear_long (p h m l u : ℕ) (hp : p.Prime) (hh : 1 ≤ h)
       ((t : Set.Icc l u) → (i : Set.Icc (h + 1) (m - t.1)) →
         Fin (p ^ h - p ^ (h - 1)) →
           Matrix (Fin (p ^ t.1)) (Fin (p ^ t.1)) (CyclotomicField (p ^ i.1) ℚ))) := by
-  refine ⟨(AlgEquiv.piCongrRight (fun t ↦
-    (shell_long p h (m - t.val) (p ^ t.val) hp hh (hb t)).some)).trans ?_⟩
-  exact piProd _ _
+  let e (t : Range l u) := (shell_long p h (m - t.val) (p ^ t.val) hp hh (hb t)).some
+  exact ⟨(AlgEquiv.piCongrRight e).trans (piProd _ _)⟩
 
 private def appendTriple {F A B C D : Type*} [CommSemiring F] [Semiring A] [Semiring B]
     [Semiring C] [Semiring D] [Algebra F A] [Algebra F B] [Algebra F C] [Algebra F D] :

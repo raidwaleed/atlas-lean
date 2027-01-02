@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/existence-of-the-unfolding-of-a-petri-net.md"}], "id": "af_8c6aabb921f9ed1b088447f8", "object": [{"location": {"declaration": "Cslib.PetriNet.exists_isUnfolding"}}]}

@@ -14,20 +14,20 @@ is a collateral equilibrium. It has the given consumptions, it trades only $j^*$
 
 **Proof.**
 
-1. By [state prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md), parts 3 and 5, $a > 0$ and $b > 0$, and $\pi'_j = \pi_j$ for every traded $j$. Also $\pi'_{j^*} = (a + b) j^* = \pi_{j^*}$. So $\pi' \in \mathbb{R}^J_+$.
+1. The [up-state price](up-state-price-of-a-binomial-collateral-equilibrium.md) $a$ and the [down-state price](down-state-price-of-a-binomial-collateral-equilibrium.md) $b$ are positive, and $\pi'_j = \pi_j$ for every traded $j$ by [prices of traded contracts](prices-of-traded-contracts-in-a-binomial-collateral-equilibrium.md). Also $\pi'_{j^*} = (a + b) j^* = \pi_{j^*}$. So $\pi' \in \mathbb{R}^J_+$.
 
 2. Take $\bar y^h, \bar\varphi^h$ from the [binomial no-default theorem](binomial-no-default-theorem.md). Then $\bigl((p, \pi), (c^h, \bar y^h, \bar\varphi^h)_h\bigr)$ is a collateral equilibrium in which only $j^*$ is traded. Changing $\pi$ to $\pi'$ changes neither the market clearing conditions nor the budget constraints of the plans $(c^h, \bar y^h, \bar\varphi^h)$, because these involve only the price of $j^*$. So each such plan lies in $B_h(p, \pi')$.
 
 3. *Optimality at the new prices.* Let $(c, y, \varphi) \in B_h(p, \pi')$.
-    - Its portfolio is collateralized, so by part 1 of the state-price lemma its payoff $w = w(y, \varphi)$ satisfies $w_U \ge w_D \ge 0$.
+    - Its portfolio is collateralized, so by the [payoff cone](payoff-cone-of-a-binomial-collateral-economy.md) its payoff $w = w(y, \varphi)$ satisfies $w_U \ge w_D \ge 0$.
     - Its cost at prices $(p, \pi')$ is linear in the deliveries: $p y - \sum_j \varphi_j \pi'_j = a w_U + b w_D$.
-    - The replicating portfolio $R(w)$ of part 2 of that lemma trades only $j^*$, is collateralized, pays $w$, and costs $a w_U + b w_D$ at prices $(p, \pi)$, since it uses only the prices $p$ and $\pi_{j^*}$.
+    - Let $R(w)$ hold $\hat y = (w_U - w_D)/(d_U - d_D) \ge 0$ units of the asset and sell $\hat y - w_D/j^*$ units of $j^*$. It trades only $j^*$, is collateralized, pays $w$, and costs $a w_U + b w_D$ at prices $(p, \pi)$, since it uses only the prices $p$ and $\pi_{j^*}$.
 
     So $(c, R(w))$ satisfies the date-$0$ and date-$1$ constraints at prices $(p, \pi)$ and lies in $B_h(p, \pi)$. Optimality of $c^h$ in the given equilibrium gives $U_h(c) \le U_h(c^h)$.
 
 4. The state prices of the new equilibrium are again the unique solution of $p = a d_U + b d_D$ and $\pi'_{j^*} = (a + b) j^*$, so they are $a$ and $b$. ∎
 
-Only the prices of contracts that are not traded change. The source notes that this repricing affects nothing, and step 3 writes that out. The positivity of $a$ and $b$ uses the hypotheses stated above; see the state-price lemma.
+Only the prices of contracts that are not traded change. The positivity of $a$ and $b$ uses the hypotheses stated above.
 
 ## Depends on
 
@@ -37,6 +37,10 @@ Only the prices of contracts that are not traded change. The source notes that t
 
 - [Binomial no-default theorem](binomial-no-default-theorem.md)
 - [State prices of a binomial collateral equilibrium](state-prices-of-a-binomial-collateral-equilibrium.md)
+- [Payoff cone of a binomial collateral economy](payoff-cone-of-a-binomial-collateral-economy.md)
+- [Prices of traded contracts in a binomial collateral equilibrium](prices-of-traded-contracts-in-a-binomial-collateral-equilibrium.md)
+- [Sign of the up-state price in a binomial collateral equilibrium](up-state-price-of-a-binomial-collateral-equilibrium.md)
+- [Sign of the down-state price in a binomial collateral equilibrium](down-state-price-of-a-binomial-collateral-equilibrium.md)
 
 ## Sources
 

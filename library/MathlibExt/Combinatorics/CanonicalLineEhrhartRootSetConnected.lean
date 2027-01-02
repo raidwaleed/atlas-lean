@@ -156,49 +156,41 @@ private theorem isSNN_of_hasDiamond {f : ℂ[X]} (h : HasDiamond f) : IsSNN f :=
 /-- Multiplying a CL-polynomial by `2X + 1` gives a CL-polynomial. -/
 private theorem isCL_two_mul_X_add_one_mul {f : ℂ[X]} (hf : IsCL f) :
     IsCL ((2 * X + 1) * f) := by
-  have hf0 := isCL_ne_zero hf
-  have hdeg := natDegree_two_mul_X_add_one_mul hf0
+  have hdeg := natDegree_two_mul_X_add_one_mul (isCL_ne_zero hf)
   obtain ⟨a, cs, ha, hcs, hfac⟩ := hf
   split at hfac
   · rename_i heven
-    obtain ⟨hfe, hlen⟩ := hfac
-    have hodd : ¬ Even ((2 * X + 1) * f).natDegree := by
-      rw [hdeg, Nat.even_add_one]
-      exact not_not.mpr heven
     refine ⟨a, cs, ha, hcs, ?_⟩
-    simp only [hodd, ↓reduceIte]
-    rw [hdeg]
-    refine ⟨by rw [hfe]; ring, ?_⟩
-    obtain ⟨k, hk⟩ := heven
-    omega
+    simp only [hdeg, Nat.even_add_one, heven, not_true, ↓reduceIte]
+    rw [Nat.even_iff] at heven
+    exact ⟨by rw [hfac.1, mul_left_comm, mul_assoc], by rw [hfac.2]; omega⟩
   · rename_i hodd
-    obtain ⟨hfe, hlen⟩ := hfac
-    have heven : Even ((2 * X + 1) * f).natDegree := by
-      rw [hdeg, Nat.even_add_one]
-      exact hodd
-    refine ⟨4 * a, (1 / 4) :: cs, by positivity, ?_, ?_⟩
-    · intro c hc
-      rcases List.mem_cons.mp hc with rfl | hc
-      · exact le_rfl
-      · exact hcs c hc
-    simp only [heven, ↓reduceIte]
-    rw [hdeg]
-    refine ⟨?_, ?_⟩
-    · rw [hfe, clQuadraticProduct_cons]
-      have h4 : C (((4 * a : ℝ)) : ℂ) = 4 * C (a : ℂ) := by
-        rw [← map_ofNat C 4, ← C_mul]
-        push_cast
-        rfl
-      have h14 : C (((1 / 4 : ℝ)) : ℂ) * 4 = 1 := by
-        rw [← map_ofNat C 4, ← C_mul, ← C_1]
-        congr 1
-        push_cast
-        norm_num
-      rw [h4]
-      linear_combination (-(C (a : ℂ) * clQuadraticProduct cs)) * h14
-    · obtain ⟨k, hk⟩ := Nat.not_even_iff_odd.mp hodd
-      simp only [List.length_cons]
-      omega
+    refine ⟨4 * a, (1 / 4) :: cs, by positivity, List.forall_mem_cons.mpr ⟨le_rfl, hcs⟩, ?_⟩
+    rw [hdeg, ite_eq_left (Nat.even_add_one.mpr hodd)]
+    rw [Nat.even_iff] at hodd
+    refine ⟨?_, by rw [List.length_cons, hfac.2]; omega⟩
+    rw [hfac.1, clQuadraticProduct_cons, Complex.ofReal_mul, Complex.ofReal_ofNat, C_mul,
+      map_ofNat]
+    have hquarter : C (((1 / 4 : ℝ)) : ℂ) * 4 = 1 := by
+      rw [← map_ofNat C 4, ← C_mul]
+      norm_num
+    linear_combination (-(C (a : ℂ) * clQuadraticProduct cs)) * hquarter
+
+private theorem natDegree_clQuadratic_mul (c : ℝ) {f : ℂ[X]} (hf : f ≠ 0) :
+    ((X ^ 2 + X + C (c : ℂ)) * f).natDegree = f.natDegree + 2 := by
+  rw [Monic.natDegree_mul' (p := X ^ 2 + X + C (c : ℂ)) (by monicity!) hf, add_comm]
+  congr 1
+  compute_degree!
+
+private theorem isCL_quadratic_mul {f : ℂ[X]} (hf : IsCL f) {c : ℝ} (hc : 1 / 4 ≤ c) :
+    IsCL ((X ^ 2 + X + C (c : ℂ)) * f) := by
+  have hdeg := natDegree_clQuadratic_mul c (isCL_ne_zero hf)
+  obtain ⟨a, cs, ha, hcs, hfac⟩ := hf
+  refine ⟨a, c :: cs, ha, List.forall_mem_cons.mpr ⟨hc, hcs⟩, ?_⟩
+  simp only [hdeg, Nat.even_add, even_two, iff_true]
+  split_ifs at hfac ⊢ <;>
+    exact ⟨by rw [hfac.1, clQuadraticProduct_cons, mul_left_comm],
+      by rw [List.length_cons, hfac.2]; omega⟩
 
 /-- The polynomial `2X + 1` is an SNN CL-polynomial of degree one. -/
 private theorem two_mul_X_add_one_props :
@@ -226,18 +218,11 @@ private theorem mem_canonicalLineRootSet_succ {d : ℕ} {z : ℂ}
 
 /-! ### Polynomials with real coefficients -/
 
-private theorem eval_map_conj (G : ℝ[X]) (z : ℂ) :
-    (G.map Complex.ofRealHom).eval ((starRingEnd ℂ) z) =
-      (starRingEnd ℂ) ((G.map Complex.ofRealHom).eval z) := by
-  have h : ∀ w : ℂ, (G.map Complex.ofRealHom).eval w = aeval w G := fun w => by
-    rw [aeval_def, eval_map]
-    rfl
-  rw [h, h]
-  exact aeval_algHom_apply Complex.conjAe z G
-
 private theorem isRoot_conj {G : ℝ[X]} {z : ℂ} (h : (G.map Complex.ofRealHom).IsRoot z) :
     (G.map Complex.ofRealHom).IsRoot ((starRingEnd ℂ) z) := by
-  rw [IsRoot, eval_map_conj, h.eq_zero, map_zero]
+  change (G.map (algebraMap ℝ ℂ)).eval ((starRingEnd ℂ) z) = 0
+  have hz : aeval z G = 0 := by rw [← eval_map_algebraMap]; exact h.eq_zero
+  simp [aeval_conj, hz]
 
 private theorem clQuadraticProduct_replicate (m : ℕ) (c : ℝ) :
     clQuadraticProduct (List.replicate m c) = (X ^ 2 + X + C (c : ℂ)) ^ m := by
@@ -254,107 +239,37 @@ private theorem isCL_map_of_roots_mem_canonicalLine :
   induction n using Nat.strong_induction_on with
   | _ n ih =>
   intro G hGn hG0 hline
-  have hg0 : G.map Complex.ofRealHom ≠ 0 := Polynomial.map_ne_zero hG0
   have hgn : (G.map Complex.ofRealHom).natDegree = n := by rw [natDegree_map]; exact hGn
   by_cases hz : ∃ z ∈ (G.map Complex.ofRealHom).roots, z.im ≠ 0
   · obtain ⟨z, hzr, hzim⟩ := hz
     have hzre : z.re = -(1 / 2) := hline z hzr
-    have hroot : (G.map Complex.ofRealHom).IsRoot z := isRoot_of_mem_roots hzr
-    have hroot' := isRoot_conj hroot
-    have hne : (starRingEnd ℂ) z ≠ z := by
-      intro h
-      apply hzim
-      have := congrArg Complex.im h
-      simp only [Complex.conj_im] at this
-      linarith
-    set c : ℝ := 1 / 4 + z.im ^ 2 with hc
-    have hQmap : (X ^ 2 + X + C c : ℝ[X]).map Complex.ofRealHom =
-        (X - C z) * (X - C ((starRingEnd ℂ) z)) := by
-      have hsum : z + (starRingEnd ℂ) z = -1 := by
-        apply Complex.ext <;> simp [hzre]
-        norm_num
-      have hprod : z * (starRingEnd ℂ) z = ((c : ℝ) : ℂ) := by
-        rw [Complex.mul_conj, Complex.normSq_apply, hzre, hc]
-        push_cast
-        ring
-      have hexp : (X - C z) * (X - C ((starRingEnd ℂ) z)) =
-          X ^ 2 - C (z + (starRingEnd ℂ) z) * X + C (z * (starRingEnd ℂ) z) := by
-        rw [C_add, C_mul]
-        ring
-      rw [hexp, hsum, hprod]
-      simp only [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C,
-        Complex.ofRealHom_eq_coe, map_neg, C_1]
-      ring
-    have hdvd : (X ^ 2 + X + C c : ℝ[X]).map Complex.ofRealHom ∣ G.map Complex.ofRealHom := by
-      rw [hQmap]
-      obtain ⟨h, hh⟩ := dvd_iff_isRoot.mpr hroot
-      have hh' : h.IsRoot ((starRingEnd ℂ) z) := by
-        have := hroot'.eq_zero
-        rw [hh, eval_mul] at this
-        simp only [eval_sub, eval_X, eval_C] at this
-        exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hne)
-      rw [hh]
-      exact mul_dvd_mul_left _ (dvd_iff_isRoot.mpr hh')
-    obtain ⟨H, hH⟩ := (map_dvd_map' Complex.ofRealHom).mp hdvd
-    have hH0 : H ≠ 0 := by
-      rintro rfl
-      exact hG0 (by simpa using hH)
-    have hQdeg : (X ^ 2 + X + C c : ℝ[X]).natDegree = 2 := by
-      have := congrArg natDegree hQmap
-      rw [natDegree_map, natDegree_mul (X_sub_C_ne_zero _) (X_sub_C_ne_zero _),
-        natDegree_X_sub_C, natDegree_X_sub_C] at this
-      exact this
-    have hQ0 : (X ^ 2 + X + C c : ℝ[X]) ≠ 0 := by
-      intro h
-      rw [h, natDegree_zero] at hQdeg
-      exact absurd hQdeg (by norm_num)
-    have hHdeg : H.natDegree = n - 2 := by
-      have := congrArg natDegree hH
-      rw [natDegree_mul hQ0 hH0, hQdeg, hGn] at this
-      omega
-    have hn2 : 2 ≤ n := by
-      have := congrArg natDegree hH
-      rw [natDegree_mul hQ0 hH0, hQdeg, hGn] at this
-      omega
+    have hc : 1 / 4 ≤ ‖z‖ ^ 2 := by
+      have h := Complex.sq_norm_sub_sq_re z
+      rw [hzre] at h
+      linarith [sq_nonneg z.im]
+    have hroot : aeval z G = 0 := (mem_aroots.mp (show z ∈ G.aroots ℂ from hzr)).2
+    have hdvd := G.quadratic_dvd_of_aeval_eq_zero_im_ne_zero hroot hzim
+    rw [show 2 * z.re = -1 by rw [hzre]; norm_num, map_neg, C_1, neg_one_mul,
+      sub_neg_eq_add] at hdvd
+    obtain ⟨H, hH⟩ := hdvd
+    set c := ‖z‖ ^ 2
+    have hprod : (X ^ 2 + X + C c) * H ≠ 0 := hH ▸ hG0
+    have hH0 := (mul_ne_zero_iff.mp hprod).2
     have hgmap : G.map Complex.ofRealHom =
         (X ^ 2 + X + C (c : ℂ)) * H.map Complex.ofRealHom := by
       rw [hH, Polynomial.map_mul]
       simp
-    have hlineH : ∀ w ∈ (H.map Complex.ofRealHom).roots, w ∈ canonicalLine := by
+    have hlt : H.natDegree < n := by
+      rw [← hgn, hgmap, natDegree_clQuadratic_mul c (Polynomial.map_ne_zero hH0), natDegree_map]
+      omega
+    have hlineH : ∀ w ∈ H.aroots ℂ, w ∈ canonicalLine := by
       intro w hw
       apply hline w
-      rw [hgmap, roots_mul (by rw [← hgmap]; exact hg0)]
+      change w ∈ G.aroots ℂ
+      rw [hH, aroots_mul hprod]
       exact Multiset.mem_add.mpr (Or.inr hw)
-    obtain ⟨a, cs, ha, hcs, hfac⟩ :=
-      ih (n - 2) (by omega) H hHdeg hH0 hlineH
-    have hHmdeg : (H.map Complex.ofRealHom).natDegree = n - 2 := by
-      rw [natDegree_map]; exact hHdeg
-    refine ⟨a, c :: cs, ha, ?_, ?_⟩
-    · intro x hx
-      rcases List.mem_cons.mp hx with rfl | hx
-      · rw [hc]
-        nlinarith [sq_nonneg z.im]
-      · exact hcs x hx
-    rw [hgn]
-    rw [hHmdeg] at hfac
-    have hpar : Even n ↔ Even (n - 2) := by
-      constructor
-      · rintro ⟨k, hk⟩; exact ⟨k - 1, by omega⟩
-      · rintro ⟨k, hk⟩; exact ⟨k + 1, by omega⟩
-    by_cases heven : Even n
-    · simp only [heven, hpar.mp heven, ↓reduceIte] at hfac ⊢
-      refine ⟨?_, ?_⟩
-      · rw [hgmap, hfac.1, clQuadraticProduct_cons]
-        ring
-      · simp only [List.length_cons, hfac.2]
-        omega
-    · have hodd' : ¬ Even (n - 2) := fun h => heven (hpar.mpr h)
-      simp only [heven, hodd', ↓reduceIte] at hfac ⊢
-      refine ⟨?_, ?_⟩
-      · rw [hgmap, hfac.1, clQuadraticProduct_cons]
-        ring
-      · simp only [List.length_cons, hfac.2]
-        omega
+    rw [hgmap]
+    exact isCL_quadratic_mul (ih _ hlt H rfl hH0 hlineH) hc
   · push Not at hz
     have hcard : Multiset.card (G.map Complex.ofRealHom).roots = n := by
       rw [IsAlgClosed.card_roots_eq_natDegree, hgn]
@@ -677,26 +592,15 @@ private theorem mem_of_perturbation {d : ℕ} (hd : 0 < d) {z : ℂ}
     · rw [← hqmap]
       exact hqline
   have hsnn : IsSNN q := by
-    rcases hw.eq_or_lt with hw0 | hwpos
-    · have hq : q = pBasis (d + 1) 0 := by
-        rw [hqdef, ← hw0]
-        simp
-      rw [hq]
-      exact pBasis_zero_isSNN hd1
-    · have hA := pBasis_zero_isSNN hd1
-      have hB := two_mul_X_add_one_preserves_snn _ (pBasis_zero_isSNN hd)
-      refine ⟨hq0, fun i hi => ?_⟩
-      rw [hqdeg] at hi
-      have hA' := hA.2 i (by rw [pBasis_zero_natDegree hd1]; exact hi)
-      have hB' := hB.2 i (by rw [hBdeg]; exact hi)
-      rw [hStarCoeff_eq_hStarAt, hqdeg, hqassoc, hStarAt_add, hStarAt_C_mul]
-      rw [hStarCoeff_eq_hStarAt, pBasis_zero_natDegree hd1] at hA'
-      rw [hStarCoeff_eq_hStarAt, hBdeg] at hB'
-      simp only [Complex.add_re, Complex.add_im, Complex.mul_re, Complex.mul_im,
-        Complex.ofReal_re, Complex.ofReal_im, hA'.2, hB'.2]
-      constructor
-      · nlinarith [hA'.1, hB'.1]
-      · ring
+    refine ⟨hq0, fun i hi => ?_⟩
+    rw [hqdeg] at hi
+    have hA := (pBasis_zero_isSNN hd1).2 i (by rwa [pBasis_zero_natDegree hd1])
+    have hB := (two_mul_X_add_one_preserves_snn _ (pBasis_zero_isSNN hd)).2 i (by rwa [hBdeg])
+    rw [hStarCoeff_eq_hStarAt, hqdeg, hqassoc, hStarAt_add, hStarAt_C_mul]
+    rw [hStarCoeff_eq_hStarAt, pBasis_zero_natDegree hd1] at hA
+    rw [hStarCoeff_eq_hStarAt, hBdeg] at hB
+    simpa [Complex.mul_re, Complex.mul_im, hA.2, hB.2] using
+      add_nonneg hA.1 (mul_nonneg hw hB.1)
   refine ⟨show (⟨-(1 / 2), s⟩ : ℂ).re = -(1 / 2) from rfl, q, hqdeg, hcl,
     hasDiamond_of_isCL_of_isSNN hcl hsnn, ?_⟩
   have hlin : 2 * (⟨-(1 / 2), s⟩ : ℂ) + 1 = 2 * (s : ℂ) * Complex.I := by

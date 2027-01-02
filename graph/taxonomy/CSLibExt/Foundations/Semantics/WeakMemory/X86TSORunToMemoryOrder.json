@@ -1,0 +1,1 @@
+{"module": "CSLibExt/Foundations/Semantics/WeakMemory/X86TSORunToMemoryOrder", "title": "Peterson's mutual-exclusion algorithm", "to": "ComputerScience/concurrent-systems-and-protocols/mutual-exclusion-and-deadlock"}

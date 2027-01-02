@@ -16,6 +16,24 @@ A Markov process is *uniformly ergodic* when it converges exponentially fast to 
 
 None.
 
+## Proof sketch
+
+*Silent window.* Fix an admissible path of the input rates. Given the past, the network and input neurons together fire at a rate of at most $R$. So with probability at least $\varepsilon=e^{-R\tau}$ nothing fires in $(t,t+\tau]$, and the network is then in its resting state $\mathbf 0$ at time $t+\tau$. For this, a silent window of length $\tau$ has to reset all internal variables as well. Let $P_{t,t+\tau}$ be the transition kernel of the network state along this path. Then
+
+$$
+P_{t,t+\tau}(\mathbf z,\cdot)\ \ge\ \varepsilon\,\delta_{\mathbf 0}(\cdot)
+$$
+
+for every state $\mathbf z$, every time $t$ and every admissible path. The bound concerns the state of the network, not the state of a Markov process that drives the input rates.
+
+*Contraction.* Let $\mu$ and $\nu$ be two distributions of the network state at time $t$. The positive and the negative part of $\mu-\nu$ have the same mass. Over the window each of them moves at least the fraction $\varepsilon$ of its mass to $\mathbf 0$, and these two contributions cancel. Hence
+
+$$
+\|\mu P_{t,t+\tau}-\nu P_{t,t+\tau}\|_{TV}\ \le\ (1-\varepsilon)\,\|\mu-\nu\|_{TV} .
+$$
+
+*Convergence.* Over $k$ windows the distance shrinks at least by the factor $(1-\varepsilon)^k$. For constant input rates the kernel is the same for every window, so there is a unique stationary distribution, and the convergence at the times $k\tau$ is geometric. Between these times the distance cannot grow, because no transition kernel increases total variation. The distribution of every subset of neurons converges too, because total variation does not increase under projection. Input rates that follow a uniformly ergodic Markov process need a further argument for the joint process, which is not given here.
+
 ## Remarks
 
 The source's claims beyond the statement above. As an illustration of Theorem 1, the relative frequency of a specific network state of a subset of three neurons converges quickly to its stationary value, regardless of the initial network state (Results, after Theorem 1; Figure 1H). Deterministic network models, such as leaky integrate-and-fire neurons without noise, violate the assumptions of Theorems 1 and 2; the assumptions could also fail if some strong input overrules the noise and leads to a firing probability 1 in some time interval, which corresponds to an infinite instantaneous firing rate (Discussion, "Deterministic network models and chaos"; Methods, "Scope of theoretical results").
@@ -23,3 +41,4 @@ The source's claims beyond the statement above. As an illustration of Theorem 1,
 ## Sources
 
 - S. Habenschuss, Z. Jonke, W. Maass, "Stochastic computations in cortical microcircuit models", PLoS Computational Biology (2013), Results, Theorem 1; Methods, Lemma 2 (fixed inputs) and Lemma 3 (Markov inputs). <https://doi.org/10.1371/journal.pcbi.1003311> (PMC3828141).
+- For the silent window and the contraction: the same article, Methods, Proposition 1 (return probability, Eq. 8) and Lemma 1 (Contraction Lemma, Eq. 9).

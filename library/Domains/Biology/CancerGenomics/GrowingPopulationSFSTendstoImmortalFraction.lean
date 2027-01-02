@@ -325,13 +325,17 @@ private theorem exists_isAlive_anc (hbd : 0 < b + d) {s : ℝ} (hs : 0 ≤ s) {e
 private def Imm (b d : ℝ) (c : Cell) : Set Noise :=
   {ω | ∀ n : ℕ, ∃ r : List Bool, r.length = n ∧ RelBorn b d ω c r}
 
+private theorem death_bound_of_notMem_imm (hbd : 0 < b + d) {c : Cell} (hc : ω ∉ Imm b d c) :
+    ∃ T : ℝ, ∀ r, RelBorn b d ω c r →
+      birthTime b d ω c.1 (r ++ c.2) + lifetime b d ω (c.1, r ++ c.2) ≤ T := by
+  simp only [Imm, Set.mem_ofPred_eq, not_forall, not_exists, not_and] at hc
+  obtain ⟨n, hn⟩ := hc
+  exact exists_death_bound hbd n c hn
+
 private theorem mem_imm_of_forall (hbd : 0 < b + d) {t : ℝ} {c : Cell}
     (h : ∀ s, t ≤ s → ∃ c', IsDescendant c c' ∧ IsAlive N₀ b d ω s c') : ω ∈ Imm b d c := by
   by_contra hc
-  have hc' : ¬∀ n : ℕ, ∃ r : List Bool, r.length = n ∧ RelBorn b d ω c r := hc
-  push Not at hc'
-  obtain ⟨n, hn⟩ := hc'
-  obtain ⟨T, hT⟩ := exists_death_bound hbd n c hn
+  obtain ⟨T, hT⟩ := death_bound_of_notMem_imm hbd hc
   obtain ⟨⟨i', p'⟩, ⟨h1, r, hr⟩, ha⟩ := h (max t T) (le_max_left _ _)
   simp only at h1 hr
   subst h1 hr
@@ -358,8 +362,7 @@ private theorem forall_of_mem_imm (hbd : 0 < b + d) {t : ℝ} {c : Cell}
     (hc : IsAlive 1 b d ω t c) (hi : ω ∈ Imm b d c) (hne : ω ∈ NonExpl b d) :
     ∀ s, t ≤ s → ∃ c', IsDescendant c c' ∧ IsAlive 1 b d ω s c' := by
   intro s hs
-  have h0 : c.1 < 1 := isBorn_of_suffix c.1 List.nil_suffix hc.1.1
-  have hc1 : c.1 = 0 := by omega
+  have hc1 : c.1 = 0 := Nat.lt_one_iff.mp (isBorn_lt hc.1.1)
   obtain ⟨n, hn⟩ := lt_birthTime_of_nonExpl hbd hne ⌈s⌉₊
   obtain ⟨r, hr, hrel⟩ := hi n
   have hborn : IsBorn 1 b d ω c.1 (r ++ c.2) := (isBorn_append_iff c.1 c.2 r).2 ⟨hc.1.1, hrel⟩
@@ -375,8 +378,7 @@ private theorem finite_isAlive (hbd : 0 < b + d) {t : ℝ} (hne : ω ∈ NonExpl
   obtain ⟨n, hn⟩ := lt_birthTime_of_nonExpl hbd hne ⌈t⌉₊
   refine ((Set.finite_singleton 0).prod (List.finite_length_lt Bool n)).subset ?_
   rintro ⟨i, p⟩ hc
-  have hi : i < 1 := isBorn_of_suffix i List.nil_suffix hc.1.1
-  have hi0 : i = 0 := by omega
+  have hi0 : i = 0 := Nat.lt_one_iff.mp (isBorn_lt hc.1.1)
   subst hi0
   refine ⟨rfl, ?_⟩
   by_contra hp
@@ -412,19 +414,6 @@ private theorem measurableSet_relBorn_mT (b d : ℝ) (c : Cell) : ∀ r : List B
   | _ :: r => (measurableSet_relBorn_mT b d c r).inter
       (measurableSet_divides_mT (c := (c.1, r ++ c.2)) b d ⟨rfl, rfl, List.suffix_append r c.2⟩)
 
-private theorem measurableSet_imm_mT (b d : ℝ) (c : Cell) :
-    MeasurableSet[mT (Sub c)] (Imm b d c) := by
-  have : Imm b d c = ⋂ n : ℕ, ⋃ r : List Bool,
-      {_ω : Noise | r.length = n} ∩ {ω | RelBorn b d ω c r} := by
-    ext ω
-    simp [Imm]
-  rw [this]
-  exact MeasurableSet.iInter fun n ↦ MeasurableSet.iUnion fun r ↦
-    (MeasurableSet.const _).inter (measurableSet_relBorn_mT b d c r)
-
-private theorem measurableSet_imm (b d : ℝ) (c : Cell) : MeasurableSet (Imm b d c) :=
-  mT_le _ _ (measurableSet_imm_mT b d c)
-
 private theorem disjoint_sub {c c' : Cell} (h : ¬IsDescendant c c') (h' : ¬IsDescendant c' c) :
     Disjoint (Sub c) (Sub c') := by
   rw [Set.disjoint_left]
@@ -436,6 +425,10 @@ private theorem disjoint_sub {c c' : Cell} (h : ¬IsDescendant c c') (h' : ¬IsD
 /-- The cells alive at time `t` are exactly those of `S`. -/
 private def AliveEq (b d t : ℝ) (S : Finset Cell) : Set Noise :=
   {ω | {c | IsAlive 1 b d ω t c} = ↑S}
+
+private theorem mem_aliveEq {t : ℝ} {S : Finset Cell} {ω : Noise} :
+    ω ∈ AliveEq b d t S ↔ ∀ c, IsAlive 1 b d ω t c ↔ c ∈ S :=
+  Set.ext_iff
 
 /-- `S` is an antichain for the descendant relation. -/
 private def Antichain (S : Finset Cell) : Prop :=
@@ -452,13 +445,8 @@ private theorem aliveEq_eq_empty (hbd : 0 < b + d) (t : ℝ) {S : Finset Cell}
   simp only [Antichain, not_forall] at hS
   obtain ⟨c, hc, c', hc', hd, hne⟩ := hS
   refine Set.eq_empty_iff_forall_notMem.2 fun ω hω ↦ ?_
-  have hc1 : IsAlive 1 b d ω t c := by
-    have : c ∈ {c | IsAlive 1 b d ω t c} := by rw [hω]; exact hc
-    exact this
-  have hc2 : IsAlive 1 b d ω t c' := by
-    have : c' ∈ {c | IsAlive 1 b d ω t c} := by rw [hω]; exact hc'
-    exact this
-  exact not_isAlive_of_lt hbd hc1 hd (length_lt_of_isDescendant hd hne) hc2
+  have ha := mem_aliveEq.mp hω
+  exact not_isAlive_of_lt hbd ((ha c).2 hc) hd (length_lt_of_isDescendant hd hne) ((ha c').2 hc')
 
 private theorem measurableSet_aliveEq_mT (hbd : 0 < b + d) (t : ℝ) (S : Finset Cell) :
     MeasurableSet[mT (SubS S)ᶜ] (AliveEq b d t S) := by
@@ -467,18 +455,11 @@ private theorem measurableSet_aliveEq_mT (hbd : 0 < b + d) (t : ℝ) (S : Finset
         ⋂ e ∈ {e : Cell | e ∉ S ∧ ∀ c ∈ S, ¬IsDescendant c e},
           {ω | IsAlive 1 b d ω t e}ᶜ := by
       ext ω
-      simp only [AliveEq, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter, Set.mem_compl_iff]
+      simp only [mem_aliveEq, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter,
+        Set.mem_compl_iff]
       constructor
-      · intro h
-        refine ⟨fun c hc ↦ ?_, fun e he ha ↦ he.1 ?_⟩
-        · have : c ∈ {c | IsAlive 1 b d ω t c} := by rw [h]; exact hc
-          exact this
-        · have : e ∈ {c | IsAlive 1 b d ω t c} := ha
-          rw [h] at this
-          exact this
-      · rintro ⟨h1, h2⟩
-        ext e
-        simp only [Set.mem_ofPred_eq, Finset.mem_coe]
+      · exact fun h ↦ ⟨fun c ↦ (h c).2, fun e he ha ↦ he.1 ((h e).1 ha)⟩
+      · rintro ⟨h1, h2⟩ e
         refine ⟨fun ha ↦ ?_, fun he ↦ h1 e he⟩
         by_contra he
         by_cases hd : ∃ c ∈ S, IsDescendant c e
@@ -547,6 +528,19 @@ private theorem measurableSet_bornAt_mT (b d : ℝ) (n : ℕ) (c : Cell) :
 private theorem imm_eq_iInter (b d : ℝ) (c : Cell) : Imm b d c = ⋂ n, BornAt b d n c := by
   ext ω
   simp [Imm, BornAt]
+
+private theorem measurableSet_imm_mT (b d : ℝ) (c : Cell) :
+    MeasurableSet[mT (Sub c)] (Imm b d c) := by
+  rw [imm_eq_iInter]
+  exact MeasurableSet.iInter fun n ↦ measurableSet_bornAt_mT b d n c
+
+private theorem measurableSet_imm (b d : ℝ) (c : Cell) : MeasurableSet (Imm b d c) :=
+  mT_le _ _ (measurableSet_imm_mT b d c)
+
+private theorem measurableSet_iInter_imm_compl_mT (b d : ℝ) (S : Finset Cell) :
+    MeasurableSet[mT (SubS S)] (⋂ c ∈ S, (Imm b d c)ᶜ) :=
+  Finset.measurableSet_biInter S fun c hc ↦
+    mT_mono (sub_subset_subS hc) _ (measurableSet_imm_mT b d c).compl
 
 private theorem bornAt_succ_subset (b d : ℝ) (n : ℕ) (c : Cell) :
     BornAt b d (n + 1) c ⊆ BornAt b d n c := by
@@ -720,28 +714,6 @@ section NonExplosion
 
 variable {b d : ℝ}
 
-/-- The daughter-choice lists of length `n`. -/
-private def lists : ℕ → Finset (List Bool)
-  | 0 => {[]}
-  | n + 1 => (lists n).image (List.cons false) ∪ (lists n).image (List.cons true)
-
-private theorem mem_lists : ∀ {n : ℕ} {r : List Bool}, r ∈ lists n ↔ r.length = n
-  | 0, r => by simp [lists]
-  | n + 1, r => by
-    cases r with
-    | nil => simp [lists]
-    | cons x r => cases x <;> simp [lists, mem_lists]
-
-private theorem card_lists : ∀ n : ℕ, (lists n).card ≤ 2 ^ n
-  | 0 => by simp [lists]
-  | n + 1 => by
-    have h := card_lists n
-    rw [lists, pow_succ]
-    calc _ ≤ ((lists n).image (List.cons false)).card + ((lists n).image (List.cons true)).card :=
-          Finset.card_union_le _ _
-      _ ≤ (lists n).card + (lists n).card := add_le_add Finset.card_image_le Finset.card_image_le
-      _ ≤ 2 ^ n * 2 := by omega
-
 private def gSet : Set I := {u | (u : ℝ) = 0 ∨ 3 / 4 < (u : ℝ)}
 
 private theorem measurableSet_gSet : MeasurableSet gSet :=
@@ -877,8 +849,8 @@ private theorem noiseLaw_birthTime_le (hbd : 0 < b + d) (T : ℝ) (r : List Bool
         exact lintegral_gFun
 
 private theorem noiseLaw_nonExpl_compl (hbd : 0 < b + d) : noiseLaw 0 (NonExpl b d)ᶜ = 0 := by
-  have hsub : (NonExpl b d)ᶜ ⊆
-      ⋃ T : ℕ, ⋂ n : ℕ, ⋃ r ∈ lists n, {ω | birthTime b d ω 0 r ≤ (T : ℝ)} := by
+  let early (T n : ℕ) (r : List.Vector Bool n) := {ω | birthTime b d ω 0 r.1 ≤ (T : ℝ)}
+  have hsub : (NonExpl b d)ᶜ ⊆ ⋃ T : ℕ, ⋂ n : ℕ, ⋃ r, early T n r := by
     intro ω hω
     have h : ¬∀ T : ℕ, ∃ n : ℕ, ∀ r : List Bool, r.length = n → IsBorn 1 b d ω 0 r →
         (T : ℝ) < birthTime b d ω 0 r := hω
@@ -886,7 +858,7 @@ private theorem noiseLaw_nonExpl_compl (hbd : 0 < b + d) : noiseLaw 0 (NonExpl b
     obtain ⟨T, hT⟩ := h
     refine Set.mem_iUnion.2 ⟨T, Set.mem_iInter.2 fun n ↦ ?_⟩
     obtain ⟨r, hr, -, hle⟩ := hT n
-    exact Set.mem_biUnion (mem_lists.2 hr) hle
+    exact Set.mem_iUnion.2 ⟨⟨r, hr⟩, hle⟩
   refine measure_mono_null hsub (measure_iUnion_null fun T ↦ ?_)
   set C := ENNReal.ofReal (Real.exp (8 * (b + d) * T))
   have hρ : ENNReal.ofReal (3 / 4) < 1 := by
@@ -899,19 +871,16 @@ private theorem noiseLaw_nonExpl_compl (hbd : 0 < b + d) : noiseLaw 0 (NonExpl b
     rw [← ENNReal.ofReal_ofNat 2, ← ENNReal.ofReal_mul (by norm_num)]
     norm_num
   refine le_antisymm (ge_of_tendsto' hlim fun n ↦ ?_) zero_le
-  calc noiseLaw 0 (⋂ n, ⋃ r ∈ lists n, {ω | birthTime b d ω 0 r ≤ (T : ℝ)})
-      ≤ noiseLaw 0 (⋃ r ∈ lists n, {ω | birthTime b d ω 0 r ≤ (T : ℝ)}) :=
-        measure_mono (Set.iInter_subset _ n)
-    _ ≤ ∑ r ∈ lists n, noiseLaw 0 {ω | birthTime b d ω 0 r ≤ (T : ℝ)} :=
-        measure_biUnion_finset_le _ _
-    _ ≤ ∑ _r ∈ lists n, C * ENNReal.ofReal (3 / 8) ^ n := Finset.sum_le_sum fun r hr ↦ by
-        have := noiseLaw_birthTime_le hbd (T : ℝ) r
-        rwa [mem_lists.1 hr] at this
-    _ = (lists n).card * (C * ENNReal.ofReal (3 / 8) ^ n) := by
-        rw [Finset.sum_const, nsmul_eq_mul]
-    _ ≤ 2 ^ n * (C * ENNReal.ofReal (3 / 8) ^ n) := by
-        gcongr
-        exact_mod_cast card_lists n
+  calc noiseLaw 0 (⋂ n, ⋃ r, early T n r)
+      ≤ noiseLaw 0 (⋃ r, early T n r) := measure_mono (Set.iInter_subset _ n)
+    _ ≤ ∑ r, noiseLaw 0 (early T n r) := measure_iUnion_fintype_le _ _
+    _ ≤ ∑ _r : List.Vector Bool n, C * ENNReal.ofReal (3 / 8) ^ n := by
+        refine Finset.sum_le_sum fun r _ ↦ ?_
+        have := noiseLaw_birthTime_le hbd (T : ℝ) r.1
+        rwa [r.2] at this
+    _ = 2 ^ n * (C * ENNReal.ofReal (3 / 8) ^ n) := by
+        rw [Finset.sum_const, Finset.card_univ, card_vector, Fintype.card_bool, nsmul_eq_mul,
+          Nat.cast_pow, Nat.cast_ofNat]
     _ = C * ENNReal.ofReal (3 / 4) ^ n := by
         rw [← h2, mul_pow]
         ring
@@ -923,6 +892,10 @@ end NonExplosion
 section Binomial
 
 variable {b d : ℝ}
+
+private theorem Antichain.sub_disjoint {S : Finset Cell} (hS : Antichain S) {c c' : Cell}
+    (hc : c ∈ S) (hc' : c' ∈ S) (hne : c ≠ c') : Disjoint (Sub c) (Sub c') :=
+  disjoint_sub (fun h ↦ hne (hS c hc c' hc' h)) (fun h ↦ hne (hS c' hc' c hc h).symm)
 
 private theorem noiseLaw_iInter_imm_compl (hd : 0 ≤ d) (hdb : d < b) {S : Finset Cell}
     (hS : Antichain S) : ∀ T ⊆ S,
@@ -936,14 +909,10 @@ private theorem noiseLaw_iInter_imm_compl (hd : 0 ≤ d) (hdb : d < b) {S : Fins
   have hdisj : Disjoint (Sub c) (SubS T) := by
     rw [SubS, Set.disjoint_iUnion₂_right]
     intro c' hc'
-    have hne : c ≠ c' := fun h ↦ hc (h ▸ hc')
-    exact disjoint_sub (fun h ↦ hne (hS c hcS c' (hTS hc') h))
-      (fun h ↦ hne (hS c' (hTS hc') c hcS h).symm)
-  have hmeas : MeasurableSet[mT (SubS T)] (⋂ c' ∈ T, (Imm b d c')ᶜ) :=
-    Finset.measurableSet_biInter T fun c' hc' ↦
-      mT_mono (sub_subset_subS hc') _ (measurableSet_imm_mT b d c').compl
-  rw [Finset.set_biInter_insert, measure_inter_mT 0 hdisj (measurableSet_imm_mT b d c).compl hmeas,
-    noiseLaw_imm_compl hd hdb, ih hTS, Finset.card_insert_of_notMem hc, pow_succ']
+    exact hS.sub_disjoint hcS (hTS hc') fun h ↦ hc (h ▸ hc')
+  rw [Finset.set_biInter_insert, measure_inter_mT 0 hdisj (measurableSet_imm_mT b d c).compl
+    (measurableSet_iInter_imm_compl_mT b d T), noiseLaw_imm_compl hd hdb, ih hTS,
+    Finset.card_insert_of_notMem hc, pow_succ']
 
 /-- The number of cells of `S` whose families never die out. -/
 private noncomputable def immCount (b d : ℝ) (S : Finset Cell) : Noise → ℝ :=
@@ -989,8 +958,7 @@ private theorem noiseLaw_dev_le (hd : 0 ≤ d) (hdb : d < b) {ε : ℝ} (hε : 0
       IndepFun ((Imm b d c).indicator (1 : Noise → ℝ)) ((Imm b d c').indicator (1 : Noise → ℝ))
         (noiseLaw 0) := by
     intro c hc c' hc' hne
-    have hd1 : Disjoint (Sub c) (Sub c') := disjoint_sub (fun h ↦ hne (hS c hc c' hc' h))
-      (fun h ↦ hne (hS c' hc' c hc h).symm)
+    have hd1 := hS.sub_disjoint hc hc' hne
     have hm : ∀ c, Measurable[mT (Sub c)] ((Imm b d c).indicator (1 : Noise → ℝ)) := fun c ↦
       (measurable_const (a := (1 : ℝ))).indicator (measurableSet_imm_mT b d c)
     rw [IndepFun_iff]
@@ -1066,18 +1034,9 @@ private theorem aliveEq_inter_subset_lateDeath (hbd : 0 < b + d) {t : ℝ} (ht :
     {S : Finset Cell} (hne : S.Nonempty) :
     AliveEq b d t S ∩ (⋂ c ∈ S, (Imm b d c)ᶜ) ⊆ LateDeath b d t := by
   rintro ω ⟨hω, hI⟩
-  have halive : ∀ c, IsAlive 1 b d ω t c ↔ c ∈ S := fun c ↦ by
-    have : c ∈ {c | IsAlive 1 b d ω t c} ↔ c ∈ (S : Set Cell) := by rw [hω]
-    exact this
+  have halive := mem_aliveEq.mp hω
   rw [Set.mem_iInter₂] at hI
-  have hT : ∀ c ∈ S, ∃ T : ℝ, ∀ r, RelBorn b d ω c r →
-      birthTime b d ω c.1 (r ++ c.2) + lifetime b d ω (c.1, r ++ c.2) ≤ T := by
-    intro c hc
-    have h' : ¬∀ n : ℕ, ∃ r : List Bool, r.length = n ∧ RelBorn b d ω c r := hI c hc
-    push Not at h'
-    obtain ⟨n, hn⟩ := h'
-    exact exists_death_bound hbd n c hn
-  choose! Tf hTf using hT
+  choose! Tf hTf using fun c hc ↦ death_bound_of_notMem_imm hbd (hI c hc)
   set M := t + ∑ c ∈ S, |Tf c| with hMdef
   have hM : ∀ c ∈ S, Tf c ≤ M := fun c hc ↦ (le_abs_self _).trans
     ((Finset.single_le_sum (f := fun c ↦ |Tf c|) (fun _ _ ↦ abs_nonneg _) hc).trans
@@ -1123,20 +1082,14 @@ private theorem noiseLaw_aliveEq_mul (hd : 0 ≤ d) (hdb : d < b) (t : ℝ) {S :
     (hS : Antichain S) : noiseLaw 0 (AliveEq b d t S) * ENNReal.ofReal (d / b) ^ S.card =
       noiseLaw 0 (AliveEq b d t S ∩ ⋂ c ∈ S, (Imm b d c)ᶜ) := by
   have hbd : 0 < b + d := by linarith
-  have hmeas : MeasurableSet[mT (SubS S)] (⋂ c ∈ S, (Imm b d c)ᶜ) :=
-    Finset.measurableSet_biInter S fun c hc ↦
-      mT_mono (sub_subset_subS hc) _ (measurableSet_imm_mT b d c).compl
-  rw [noiseLaw_aliveEq_inter hbd t S hmeas, noiseLaw_iInter_imm_compl hd hdb hS S subset_rfl]
+  rw [noiseLaw_aliveEq_inter hbd t S (measurableSet_iInter_imm_compl_mT b d S),
+    noiseLaw_iInter_imm_compl hd hdb hS S subset_rfl]
 
 private theorem pairwise_disjoint_aliveEq (b d t : ℝ) :
     Pairwise (Function.onFun Disjoint fun S : Finset Cell ↦ AliveEq b d t S) := by
   intro S S' hne
   refine Set.disjoint_left.2 fun ω h1 h2 ↦ hne ?_
-  have h : (S : Set Cell) = S' := by
-    have h1' : {c | IsAlive 1 b d ω t c} = ↑S := h1
-    have h2' : {c | IsAlive 1 b d ω t c} = ↑S' := h2
-    rw [← h1', ← h2']
-  exact_mod_cast h
+  exact Finset.ext fun c ↦ (mem_aliveEq.mp h1 c).symm.trans (mem_aliveEq.mp h2 c)
 
 private theorem tendsto_noiseLaw_bad (hd : 0 ≤ d) (hdb : d < b) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun t ↦ noiseLaw 0 (⋃ S : Finset Cell, AliveEq b d t S ∩ Dev b d ε S)) atTop
@@ -1175,8 +1128,8 @@ private theorem tendsto_noiseLaw_bad (hd : 0 ≤ d) (hdb : d < b) {ε : ℝ} (h�
   have hKm : ∀ S, MeasurableSet (K S) := fun S ↦ by
     simp only [hK]
     split_ifs
-    · exact (measurableSet_aliveEq hbd t S).inter (Finset.measurableSet_biInter S fun c _ ↦
-        (measurableSet_imm b d c).compl)
+    · exact (measurableSet_aliveEq hbd t S).inter
+        (mT_le _ _ (measurableSet_iInter_imm_compl_mT b d S))
     · exact MeasurableSet.empty
   have hKsub : ∀ S, K S ⊆ AliveEq b d t S := fun S ↦ by
     simp only [hK]
@@ -1294,9 +1247,7 @@ public theorem tendsto_immortalFraction {b d ε : ℝ} (hd : 0 ≤ d) (hdb : d <
       atTop (𝓝 0) := by
   have hbd : 0 < b + d := by linarith
   by_cases hP : noiseLaw 0 (Persists 1 b d) = 0
-  · have h0 : (noiseLaw 0)[|Persists 1 b d] = 0 := by
-      rw [ProbabilityTheory.cond, Measure.restrict_eq_zero.2 hP, smul_zero]
-    simp only [h0, FunLike.coe_zero, Pi.zero_apply]
+  · simp only [cond_eq_zero_of_meas_eq_zero hP, FunLike.coe_zero, Pi.zero_apply]
     exact tendsto_const_nhds
   have hinv : (noiseLaw 0 (Persists 1 b d))⁻¹ ≠ ⊤ := ENNReal.inv_ne_top.2 hP
   have hlim := ENNReal.Tendsto.const_mul (tendsto_noiseLaw_bad hd hdb hε) (Or.inr hinv)
@@ -1304,45 +1255,14 @@ public theorem tendsto_immortalFraction {b d ε : ℝ} (hd : 0 ≤ d) (hdb : d <
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
     (Eventually.of_forall fun _ ↦ zero_le) ?_
   filter_upwards [eventually_ge_atTop 0] with t ht
-  set B := ⋃ S : Finset Cell, AliveEq b d t S ∩ Dev b d ε S with hBdef
-  have hBm : MeasurableSet B := MeasurableSet.iUnion fun S ↦
-    (measurableSet_aliveEq hbd t S).inter (mT_le _ _ (measurableSet_dev_mT b d ε S))
-  have hSurv : Survives 1 b d t = ⋃ c, {ω | IsAlive 1 b d ω t c} := by
-    ext ω
-    simp [Survives]
-  have hSm : MeasurableSet (Survives 1 b d t)ᶜ := by
-    rw [hSurv]
-    exact (MeasurableSet.iUnion fun c ↦ measurableSet_isAlive 1 b d t c).compl
-  have hsub : {ω | ε < |(immortalCount 1 b d t ω : ℝ) / popSize 1 b d t ω - (b - d) / b|} ⊆
-      B ∪ (Survives 1 b d t)ᶜ ∪ (NonExpl b d)ᶜ := by
-    intro ω hω
-    by_cases h1 : ω ∈ Survives 1 b d t
-    · by_cases h2 : ω ∈ NonExpl b d
-      · exact Or.inl (Or.inl (subset_bad hd hdb ⟨⟨hω, h1⟩, h2⟩))
-      · exact Or.inr h2
-    · exact Or.inl (Or.inr h1)
-  have h1 : (noiseLaw 0)[|Persists 1 b d] B ≤ (noiseLaw 0 (Persists 1 b d))⁻¹ * noiseLaw 0 B := by
-    rw [cond_apply' hBm]
-    exact mul_le_mul' le_rfl (measure_mono Set.inter_subset_right)
-  have h2 : (noiseLaw 0)[|Persists 1 b d] (Survives 1 b d t)ᶜ = 0 := by
-    rw [cond_apply' hSm, show Persists 1 b d ∩ (Survives 1 b d t)ᶜ = ∅ from
-      Set.eq_empty_iff_forall_notMem.2 fun ω hω ↦ hω.2 (hω.1 t ht), measure_empty, mul_zero]
-  have h3 : (noiseLaw 0)[|Persists 1 b d] (NonExpl b d)ᶜ = 0 := by
-    refine le_antisymm ?_ zero_le
-    rw [ProbabilityTheory.cond, smul_apply, smul_eq_mul]
-    calc _ ≤ (noiseLaw 0 (Persists 1 b d))⁻¹ * noiseLaw 0 (NonExpl b d)ᶜ :=
-          mul_le_mul' le_rfl (Measure.le_iff'.1 Measure.restrict_le_self _)
-      _ = 0 := by rw [noiseLaw_nonExpl_compl hbd, mul_zero]
-  calc (noiseLaw 0)[|Persists 1 b d]
-        {ω | ε < |(immortalCount 1 b d t ω : ℝ) / popSize 1 b d t ω - (b - d) / b|}
-      ≤ (noiseLaw 0)[|Persists 1 b d] (B ∪ (Survives 1 b d t)ᶜ ∪ (NonExpl b d)ᶜ) :=
-        measure_mono hsub
-    _ ≤ (noiseLaw 0)[|Persists 1 b d] B + (noiseLaw 0)[|Persists 1 b d] (Survives 1 b d t)ᶜ +
-        (noiseLaw 0)[|Persists 1 b d] (NonExpl b d)ᶜ :=
-        (measure_union_le _ _).trans (add_le_add (measure_union_le _ _) le_rfl)
-    _ ≤ (noiseLaw 0 (Persists 1 b d))⁻¹ * noiseLaw 0 B := by
-        rw [h2, h3, add_zero, add_zero]
-        exact h1
+  have hsub : Persists 1 b d ⊆ Survives 1 b d t := fun _ h ↦ h t ht
+  have hSm : MeasurableSet (Survives 1 b d t) := by
+    rw [Survives, Set.ofPred_exists]
+    exact MeasurableSet.iUnion fun c ↦ measurableSet_isAlive 1 b d t c
+  rw [ProbabilityTheory.cond, smul_apply, smul_eq_mul]
+  refine mul_le_mul' le_rfl ((Measure.le_iff'.1 (Measure.restrict_mono_set _ hsub) _).trans ?_)
+  rw [Measure.restrict_apply' hSm, ← measure_inter_conull (noiseLaw_nonExpl_compl hbd)]
+  exact measure_mono (subset_bad hd hdb)
 
 
 end WantedExt.Biology.CancerGenomics.GrowingPopulationSFSWanted

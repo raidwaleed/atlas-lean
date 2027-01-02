@@ -11,6 +11,7 @@ public import MathlibExt.NumberTheory.HassePrincipleRandomFano.Internal.PlaneBas
 public import MathlibExt.NumberTheory.HassePrincipleRandomFano.Internal.Cross
 public import MathlibExt.LinearAlgebra.Matrix.PosDef.MinkowskiSecondTheorem
 public import MathlibExt.LinearAlgebra.Matrix.PosSemidefDeterminant
+import Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 /-!
 # A Gram determinant bound for primitive points without short independent relations

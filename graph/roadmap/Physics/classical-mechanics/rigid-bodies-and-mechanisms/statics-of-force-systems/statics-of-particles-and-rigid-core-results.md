@@ -36,7 +36,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Pin-jointed trusses](../../../elasticity-and-structures/pin-jointed-trusses/README.md)
 - [Grasping and contact](../../grasping-and-contact/README.md)
-- [Buoyancy and flotation of a prism](../../../fluid-mechanics/buoyancy-and-flotation-of-a-prism/README.md)
+- [Buoyancy and flotation of a prism](../../../fluid-mechanics/hydrostatics/buoyancy-and-flotation-of-a-prism/README.md)
 - [Elasticity and structural mechanics](../../../elasticity-and-structures/README.md)
 
 ## Sources

@@ -22,11 +22,17 @@ The decimal-word avoidance set is defined above.
 
 - [Reciprocal sum of block-avoiding integers of a given length](kempner-omitted-block-proof/band-reciprocal-bound.md)
 - [Convergence of the reciprocal series over integers avoiding a digit block](kempner-omitted-block-proof/block-avoiding-reciprocal-series.md)
+- [A prefix that preserves digit block counts under zero padding](kempner-omitted-block-proof/prefix-preserving-digit-block-counts.md)
+- [Comparison test for summable families](../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/comparison-test-for-summable-families.md)
 
 ## Expansion
 
 When $w$ starts with $0$ and contains a nonzero digit, $A_w$ can be larger (for $w = 05$ it contains
 $5$). The same bound holds without padding. For $D=q\ell+r$ ordinary digits, each of the $q$ disjoint low blocks excludes $w$, leaving at most $10^r(10^\ell-1)^q$ choices. Sum the same digit-band bounds as below.
+
+Use the prefix map for a separate comparison that preserves the exact number of
+occurrences of $w$, including overlaps. For zero occurrences this gives another
+proof of convergence, not the digit-band bound.
 
 ## Remarks
 

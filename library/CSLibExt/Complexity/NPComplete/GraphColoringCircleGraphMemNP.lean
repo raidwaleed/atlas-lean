@@ -213,7 +213,9 @@ private theorem check_iff {F G : Bits → Bits} (hf : Projects Prod.fst F)
     check F G x w = true ↔ WellFormed (C, K) ∧ (∀ a ∈ A, a < K) ∧ proper C A := by
   obtain ⟨hl, hk⟩ := decode_pair_fields hx
   have ek : decodeNat (afterFrame x) = K := Option.some.inj hk
-  rw [check, allF_decode hl (Q := fun c => decide (c.1 < c.2)) fun p c hp => by
+  rw [check]
+  dsimp only
+  rw [allF_decode hl (Q := fun c => decide (c.1 < c.2)) fun p c hp => by
       rw [increasing, (Prod.mk.inj (chord_eq hp)).1, (Prod.mk.inj (chord_eq hp)).2],
     allF_decode hw (Q := fun a => decide (a < K)) fun p a hp => by
       rw [below, ek, (Option.some.inj hp : decodeNat p = a)],

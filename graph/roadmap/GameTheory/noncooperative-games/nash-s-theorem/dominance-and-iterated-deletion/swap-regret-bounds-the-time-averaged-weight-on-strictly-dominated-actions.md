@@ -10,11 +10,6 @@ $$
 
 Consider the swap function that replaces each dominated action $a \in D$ by its dominating mixture. Its gain is at least $\varepsilon$ times the total weight placed on $D$, and this gain is bounded by the swap regret $R$.
 
-## Depends on
-
-- [Strict dominance by a mixed strategy](strict-weak-and-strict-dominance-by-mixed-strategies.md)
-- [Swap regret](../../no-regret-dynamics/external-and-swap-regret/swap-regret.md)
-
 ## Sources
 
 - Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", Algorithmic Game Theory, Cambridge University Press, 2007.

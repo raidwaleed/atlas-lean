@@ -14,7 +14,8 @@ A uniformly random index $i \le 2^n$ corresponds to a uniformly random path $B_1
 
 ## Depends on
 
-- [Binary memoryless symmetric channels, symmetric capacity and the Bhattacharyya parameter](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Binary-input memoryless symmetric channels](bhattacharyya-parameter-and-symmetric-capacity.md)
+- [Symmetric capacity of a binary-input channel](symmetric-capacity-of-a-binary-input-channel.md)
 - [Synthesized polar subchannels](synthesized-polar-subchannels.md)
 
 ## Proof depends on

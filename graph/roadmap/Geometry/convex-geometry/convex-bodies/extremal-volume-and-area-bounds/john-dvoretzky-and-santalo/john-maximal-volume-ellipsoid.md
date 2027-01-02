@@ -10,16 +10,6 @@ Then:
 2. (**Uniqueness.**) The maximal-volume inscribed ellipsoid $E$ is unique: if $T_1(B_2^n) + c_1 \subseteq K$ and $T_2(B_2^n) + c_2 \subseteq K$ both attain the maximum volume, then $T_1 = T_2$ and $c_1 = c_2$ (by strict log-concavity of $\det$ on the cone of positive-definite symmetric matrices).
 3. (**Symmetry preservation.**) If $K$ is origin-symmetric ($-K = K$), then its unique John ellipsoid $E$ is also centered at the origin ($c = 0$).
 
-## Depends on
-
-- [Convex set](../../../convex-set.md)
-- [Ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
-
-## Proof depends on
-
-- [Convex set](../../../convex-set.md)
-- [Ellipsoid](../../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/ellipsoid.md)
-
 ## Sources
 
 - F. John, *Extremum problems with inequalities as subsidiary conditions*, in *Studies and Essays Presented to R. Courant*, Interscience, 1948, 187–204 (reprinted in [*Traces and Emergence of Nonlinear Programming*](https://doi.org/10.1007/978-3-0348-0439-4_9), Birkhäuser, 2014).

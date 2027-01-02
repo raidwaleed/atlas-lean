@@ -6,9 +6,9 @@ Mathematics Subject Classification (MSC2020): 76E05.
 
 ## Depends on
 
-- [Rayleigh's inflection-point criterion](../../rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
-- [Plane Couette flow solves the Navier-Stokes equations](../../laminar-flow-ports/couette-flow-navier-stokes.md)
-- [Plane Poiseuille flow solves Navier-Stokes](../../laminar-flow-ports/plane-poiseuille-flow-navier-stokes.md)
+- [Rayleigh's inflection-point criterion](../../inviscid-flow/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
+- [Plane Couette flow solves the Navier-Stokes equations](../../viscous-flow/laminar-flow-ports/couette-flow-navier-stokes.md)
+- [Plane Poiseuille flow solves Navier-Stokes](../../viscous-flow/laminar-flow-ports/plane-poiseuille-flow-navier-stokes.md)
 - [Orr–Sommerfeld and Squire equations](../orr-sommerfeld-and-squire-equations.md)
 
 ## Proof depends on
@@ -32,9 +32,9 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Rayleigh's broken-line shear profiles](../../rotational-fluid-motion/rayleigh-broken-line-profiles/README.md)
-- [Rotational fluid motion](../../rotational-fluid-motion/README.md)
-- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../laminar-flow-ports/README.md)
+- [Rayleigh's broken-line shear profiles](../../inviscid-flow/rotational-fluid-motion/rayleigh-broken-line-profiles/README.md)
+- [Rotational fluid motion](../../inviscid-flow/rotational-fluid-motion/README.md)
+- [Bernoulli streamlines and Hagen–Poiseuille pipe flow](../../viscous-flow/laminar-flow-ports/README.md)
 
 ## Sources
 

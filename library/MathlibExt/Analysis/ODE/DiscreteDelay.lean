@@ -174,7 +174,9 @@ private theorem odeSolution_spec [CompleteSpace E] {g : ℝ → E → E} {K : �
   rw [he]
   exact h.choose_spec
 
-/-- One step: keep `Y` on `(-∞, a]` and continue it by the frozen equation on `(a, ∞)`. -/
+/-- One step: keep `Y` on `(-∞, a]` and continue it on `(a, ∞)` by a solution of the frozen
+equation on the whole line with value `Y a` at `a`, if there is one, and otherwise by the constant
+`Y a`. -/
 private noncomputable def stepMap (f : ℝ → E → (ι → E) → E) (τ : ι → ℝ) (a : ℝ) (Y : ℝ → E) :
     ℝ → E := fun t =>
   if t ≤ a then Y t else odeSolution (frozenField f τ Y) a (Y a) t
@@ -185,11 +187,13 @@ private noncomputable def stepIter (f : ℝ → E → (ι → E) → E) (τ : ι
   | 0 => ψ
   | n + 1 => stepMap f τ (n * h) (stepIter f τ h ψ n)
 
-/-- The history extended to the whole line, constant outside `[-r, 0]`. -/
+/-- The history extended to the whole line, by `φ (-r)` before `-r` and by `φ 0` after `0` (for
+`r ≥ 0`). -/
 private noncomputable def historyExt (r : ℝ) (φ : ℝ → E) : ℝ → E := fun t =>
   φ (max (-r) (min t 0))
 
-/-- The solution built by the method of steps. -/
+/-- The function built by the method of steps. The proof of `exists_isDelaySolution` shows that it
+is a solution under the hypotheses there, for a suitable step `h`. -/
 private noncomputable def stepSolution (f : ℝ → E → (ι → E) → E) (τ : ι → ℝ) (h r : ℝ)
     (φ : ℝ → E) : ℝ → E := fun t =>
   stepIter f τ h (historyExt r φ) ⌈t / h⌉₊ t

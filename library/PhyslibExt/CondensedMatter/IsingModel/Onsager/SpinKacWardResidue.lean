@@ -104,27 +104,12 @@ lemma ons_spinKacWardMatrixIdentities_zero :
     ons_spinKacWardMatrixIdentities 0 := by
   intro L hL
   let : Fact (2 < L) := ⟨hL⟩
-  have hmat : ons_KWmatPhase L (0 : ℂ) ons_turnRoot
-      (ons_spinPhase L 0) (ons_spinPhase L 0) = 0 := by
+  have hmat (a b : Fin 2) : ons_KWmatPhase L (0 : ℂ) ons_turnRoot
+      (ons_spinPhase L a) (ons_spinPhase L b) = 0 := by
     ext p q
     simp [ons_KWmatPhase, ons_KWmat]
-  have hmat10 : ons_KWmatPhase L (0 : ℂ) ons_turnRoot
-      (ons_spinPhase L 1) (ons_spinPhase L 0) = 0 := by
-    ext p q
-    simp [ons_KWmatPhase, ons_KWmat]
-  have hmat01 : ons_KWmatPhase L (0 : ℂ) ons_turnRoot
-      (ons_spinPhase L 0) (ons_spinPhase L 1) = 0 := by
-    ext p q
-    simp [ons_KWmatPhase, ons_KWmat]
-  have hmat11 : ons_KWmatPhase L (0 : ℂ) ons_turnRoot
-      (ons_spinPhase L 1) (ons_spinPhase L 1) = 0 := by
-    ext p q
-    simp [ons_KWmatPhase, ons_KWmat]
-  simp only [Real.tanh_zero, Complex.ofReal_zero]
-  rw [hmat, hmat10, hmat01, hmat11]
-  simp [ons_spin00, ons_spin10, ons_spin01, ons_spin11,
-    ons_sector00, ons_sector10, ons_sector01, ons_sector11,
-    ons_sectorWeight_zero]
+  simp [hmat, ons_spin00, ons_spin10, ons_spin01, ons_spin11, ons_sector00, ons_sector10,
+    ons_sector01, ons_sector11, ons_sectorWeight_zero]
 
 /-! ## B. Growth of the even-subgraph sums -/
 
@@ -143,181 +128,80 @@ private lemma spin_abs_pos_of_sq_eq {p d : ℝ} (hd : 0 < d) (h : p ^ 2 = d) :
   have hd0 : d = 0 := by rw [← h, hp]; norm_num
   exact hd.ne' hd0
 
+/-- For a real sequence `f` defined at natural sizes `L > 2`, its logarithmic density is
+`log |f L| / L²` there and zero for `L ≤ 2`. -/
+private noncomputable def spinDensity (f : ∀ (L : ℕ) [Fact (2 < L)], ℝ) (L : ℕ) : ℝ :=
+  if hL : 2 < L then
+    letI : Fact (2 < L) := ⟨hL⟩
+    Real.log |f L| / (L : ℝ) ^ 2
+  else 0
+
+private lemma tendsto_spinDensity {beta : ℝ} (hbeta : 0 ≤ beta) (hcrit : beta ≠ ons_betaC)
+    (f : ∀ (L : ℕ) [Fact (2 < L)], ℝ) (a b : Fin 2)
+    (hf : ∀ (L : ℕ) [Fact (2 < L)], f L ^ 2 = ons_spinDet L beta a b) :
+    Filter.Tendsto (spinDensity f) Filter.atTop
+      (nhds (ons_freeEnergyIntegral beta - 2 * Real.log (Real.cosh beta))) := by
+  refine (ons_spinDet_density_tendsto beta hbeta hcrit a b).congr' ?_
+  filter_upwards [Filter.eventually_gt_atTop 2] with L hL
+  let : Fact (2 < L) := ⟨hL⟩
+  rw [spinDensity, dite_eq_left hL, log_abs_of_sq_eq (hf L), div_div]
+
 lemma ons_KacWardResidue_of_spinKacWard (beta : ℝ) (hbeta : 0 ≤ beta)
     (hcrit : beta ≠ ons_betaC) (hspin : ons_spinKacWardIdentities beta) :
     ons_KacWardResidue beta := by
-  let q : ℝ := ons_freeEnergyIntegral beta - 2 * Real.log (Real.cosh beta)
-  let s11 : ℕ → ℝ := fun L => if hL : 2 < L then
-      letI : Fact (2 < L) := ⟨hL⟩
-      Real.log |ons_spin11 L (Real.tanh beta)| / (L : ℝ) ^ 2
-    else 0
-  let s01 : ℕ → ℝ := fun L => if hL : 2 < L then
-      letI : Fact (2 < L) := ⟨hL⟩
-      Real.log |ons_spin01 L (Real.tanh beta)| / (L : ℝ) ^ 2
-    else 0
-  let s10 : ℕ → ℝ := fun L => if hL : 2 < L then
-      letI : Fact (2 < L) := ⟨hL⟩
-      Real.log |ons_spin10 L (Real.tanh beta)| / (L : ℝ) ^ 2
-    else 0
-  let s00 : ℕ → ℝ := fun L => if hL : 2 < L then
-      letI : Fact (2 < L) := ⟨hL⟩
-      Real.log |ons_spin00 L (Real.tanh beta)| / (L : ℝ) ^ 2
-    else 0
-  have hs11 : Filter.Tendsto s11 Filter.atTop (nhds q) := by
-    have ht := ons_spinDet_density_tendsto beta hbeta hcrit (0 : Fin 2) (0 : Fin 2)
-    refine ht.congr' (Filter.eventually_atTop.2 ⟨3, fun L hL => ?_⟩)
-    have h2 : 2 < L := by omega
-    let : Fact (2 < L) := ⟨h2⟩
-    rw [show s11 L = Real.log |ons_spin11 L (Real.tanh beta)| / (L : ℝ) ^ 2 by
-      simp [s11, h2]]
-    rw [log_abs_of_sq_eq (hspin L h2).1]
-    ring
-  have hs01 : Filter.Tendsto s01 Filter.atTop (nhds q) := by
-    have ht := ons_spinDet_density_tendsto beta hbeta hcrit (1 : Fin 2) (0 : Fin 2)
-    refine ht.congr' (Filter.eventually_atTop.2 ⟨3, fun L hL => ?_⟩)
-    have h2 : 2 < L := by omega
-    let : Fact (2 < L) := ⟨h2⟩
-    rw [show s01 L = Real.log |ons_spin01 L (Real.tanh beta)| / (L : ℝ) ^ 2 by
-      simp [s01, h2]]
-    rw [log_abs_of_sq_eq (hspin L h2).2.1]
-    ring
-  have hs10 : Filter.Tendsto s10 Filter.atTop (nhds q) := by
-    have ht := ons_spinDet_density_tendsto beta hbeta hcrit (0 : Fin 2) (1 : Fin 2)
-    refine ht.congr' (Filter.eventually_atTop.2 ⟨3, fun L hL => ?_⟩)
-    have h2 : 2 < L := by omega
-    let : Fact (2 < L) := ⟨h2⟩
-    rw [show s10 L = Real.log |ons_spin10 L (Real.tanh beta)| / (L : ℝ) ^ 2 by
-      simp [s10, h2]]
-    rw [log_abs_of_sq_eq (hspin L h2).2.2.1]
-    ring
-  have hs00 : Filter.Tendsto s00 Filter.atTop (nhds q) := by
-    have ht := ons_spinDet_density_tendsto beta hbeta hcrit (1 : Fin 2) (1 : Fin 2)
-    refine ht.congr' (Filter.eventually_atTop.2 ⟨3, fun L hL => ?_⟩)
-    have h2 : 2 < L := by omega
-    let : Fact (2 < L) := ⟨h2⟩
-    rw [show s00 L = Real.log |ons_spin00 L (Real.tanh beta)| / (L : ℝ) ^ 2 by
-      simp [s00, h2]]
-    rw [log_abs_of_sq_eq (hspin L h2).2.2.2]
-    ring
+  let s11 := spinDensity fun L _ => ons_spin11 L (Real.tanh beta)
+  let s01 := spinDensity fun L _ => ons_spin01 L (Real.tanh beta)
+  let s10 := spinDensity fun L _ => ons_spin10 L (Real.tanh beta)
+  let s00 := spinDensity fun L _ => ons_spin00 L (Real.tanh beta)
   let mlog : ℕ → ℝ := fun L => max (s00 L) (max (s10 L) (max (s01 L) (s11 L)))
-  have hmlog : Filter.Tendsto mlog Filter.atTop (nhds q) := by
-    have ht := hs00.max (hs10.max (hs01.max hs11))
-    simpa [mlog] using ht
-  let xlog : ℕ → ℝ := fun L => if hL : 2 < L then
-      letI : Fact (2 < L) := ⟨hL⟩
-      Real.log (ons_X (onsTorusGraph L) (Real.tanh beta)) / (L : ℝ) ^ 2
-    else 0
+  have hmlog : Filter.Tendsto mlog Filter.atTop
+      (nhds (ons_freeEnergyIntegral beta - 2 * Real.log (Real.cosh beta))) := by
+    have hs11 := tendsto_spinDensity hbeta hcrit _ 0 0 fun L h => (hspin L h.out).1
+    have hs01 := tendsto_spinDensity hbeta hcrit _ 1 0 fun L h => (hspin L h.out).2.1
+    have hs10 := tendsto_spinDensity hbeta hcrit _ 0 1 fun L h => (hspin L h.out).2.2.1
+    have hs00 := tendsto_spinDensity hbeta hcrit _ 1 1 fun L h => (hspin L h.out).2.2.2
+    simpa only [max_self] using hs00.max (hs10.max (hs01.max hs11))
+  let xlog : ℕ → ℝ := spinDensity fun L _ => ons_X (onsTorusGraph L) (Real.tanh beta)
   have htanh : 0 ≤ Real.tanh beta := by
     rw [Real.tanh_eq_sinh_div_cosh]
     exact div_nonneg (Real.sinh_nonneg_iff.mpr hbeta) (Real.cosh_pos beta).le
-  have hlower : mlog ≤ xlog := by
-    intro L
-    by_cases h2 : 2 < L
-    · let : Fact (2 < L) := ⟨h2⟩
-      have hbounds := ons_abs_spin_le_X L htanh
-      have hXpos := ons_X_pos (onsTorusGraph L) (Real.tanh beta) htanh
-      have hden : 0 ≤ (L : ℝ) ^ 2 := sq_nonneg _
-      have hlog_le {p : ℝ} (hppos : 0 < |p|)
-          (hp : |p| ≤ ons_X (onsTorusGraph L) (Real.tanh beta)) :
-          Real.log |p| / (L : ℝ) ^ 2 ≤
-            Real.log (ons_X (onsTorusGraph L) (Real.tanh beta)) / (L : ℝ) ^ 2 := by
-        exact div_le_div_of_nonneg_right
-          (Real.log_le_log hppos hp)
-          hden
-      have hp11 := spin_abs_pos_of_sq_eq
-        (ons_spinDet_pos L beta hbeta hcrit 0 0) (hspin L h2).1
-      have hp01 := spin_abs_pos_of_sq_eq
-        (ons_spinDet_pos L beta hbeta hcrit 1 0) (hspin L h2).2.1
-      have hp10 := spin_abs_pos_of_sq_eq
-        (ons_spinDet_pos L beta hbeta hcrit 0 1) (hspin L h2).2.2.1
-      have hp00 := spin_abs_pos_of_sq_eq
-        (ons_spinDet_pos L beta hbeta hcrit 1 1) (hspin L h2).2.2.2
-      simp only [mlog, s00, s10, s01, s11, xlog, dite_eq_left h2]
-      refine max_le (hlog_le hp00 hbounds.1) (max_le (hlog_le hp10 hbounds.2.1)
-        (max_le (hlog_le hp01 hbounds.2.2.1) (hlog_le hp11 hbounds.2.2.2)))
-    · simp [mlog, s00, s10, s01, s11, xlog, h2]
-  have hupper : xlog ≤ fun L => mlog L + Real.log 2 / (L : ℝ) ^ 2 := by
-    intro L
-    by_cases h2 : 2 < L
-    · let : Fact (2 < L) := ⟨h2⟩
-      let p00 := ons_spin00 L (Real.tanh beta)
-      let p10 := ons_spin10 L (Real.tanh beta)
-      let p01 := ons_spin01 L (Real.tanh beta)
-      let p11 := ons_spin11 L (Real.tanh beta)
-      let M := max |p00| (max |p10| (max |p01| |p11|))
-      have hp11 : 0 < |p11| := by
-        dsimp [p11]
-        exact spin_abs_pos_of_sq_eq
-          (ons_spinDet_pos L beta hbeta hcrit 0 0) (hspin L h2).1
-      have hMpos : 0 < M := by
-        dsimp [M]
-        exact lt_of_lt_of_le hp11 <| le_trans (le_max_right _ _) <|
-          le_trans (le_max_right _ _) (le_max_right _ _)
-      have hsum_le : |p00| + |p10| + |p01| + |p11| ≤ 4 * M := by
-        have h00 : |p00| ≤ M := le_max_left _ _
-        have h10 : |p10| ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
-        have h01 : |p01| ≤ M :=
-          le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
-        have h11 : |p11| ≤ M :=
-          le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))
-        linarith
-      have hXM : ons_X (onsTorusGraph L) (Real.tanh beta) ≤ 2 * M := by
-        have hrev := ons_two_mul_X_le_sum_abs_spin L (Real.tanh beta)
-        change 2 * ons_X (onsTorusGraph L) (Real.tanh beta) ≤
-          |p00| + |p10| + |p01| + |p11| at hrev
-        linarith
-      have hXpos := ons_X_pos (onsTorusGraph L) (Real.tanh beta) htanh
-      have hlogXM : Real.log (ons_X (onsTorusGraph L) (Real.tanh beta)) ≤
-          Real.log 2 + Real.log M := by
-        calc
-          Real.log (ons_X (onsTorusGraph L) (Real.tanh beta)) ≤ Real.log (2 * M) :=
-            Real.log_le_log hXpos hXM
-          _ = Real.log 2 + Real.log M := Real.log_mul (by norm_num) hMpos.ne'
-      have hlogM : Real.log M =
-          max (Real.log |p00|) (max (Real.log |p10|)
-            (max (Real.log |p01|) (Real.log |p11|))) := by
-        have hp00 : 0 < |p00| := spin_abs_pos_of_sq_eq
-          (ons_spinDet_pos L beta hbeta hcrit 1 1) (hspin L h2).2.2.2
-        have hp10 : 0 < |p10| := spin_abs_pos_of_sq_eq
-          (ons_spinDet_pos L beta hbeta hcrit 0 1) (hspin L h2).2.2.1
-        have hp01 : 0 < |p01| := spin_abs_pos_of_sq_eq
-          (ons_spinDet_pos L beta hbeta hcrit 1 0) (hspin L h2).2.1
-        have hp0111 : 0 < max |p01| |p11| :=
-          lt_of_lt_of_le hp11 (le_max_right _ _)
-        have hp100111 : 0 < max |p10| (max |p01| |p11|) :=
-          lt_of_lt_of_le hp0111 (le_max_right _ _)
-        exact (Real.strictMonoOn_log.monotoneOn.map_max hp00
-          hp100111).trans <|
-          congrArg (max (Real.log |p00|)) <|
-            (Real.strictMonoOn_log.monotoneOn.map_max hp10
-              hp0111).trans <|
-              congrArg (max (Real.log |p10|)) <|
-                Real.strictMonoOn_log.monotoneOn.map_max hp01 hp11
-      have hdenpos : 0 < (L : ℝ) ^ 2 := sq_pos_of_pos (by exact_mod_cast (show 0 < L by omega))
-      have hdiv := div_le_div_of_nonneg_right hlogXM hdenpos.le
-      rw [hlogM] at hdiv
-      simp only [xlog, mlog, s00, s10, s01, s11, dite_eq_left h2]
-      rw [max_div_div_right hdenpos.le, max_div_div_right hdenpos.le,
-        max_div_div_right hdenpos.le]
-      calc
-        Real.log (ons_X (onsTorusGraph L) (Real.tanh beta)) / (L : ℝ) ^ 2 ≤
-            (Real.log 2 + max (Real.log |p00|)
-              (max (Real.log |p10|) (max (Real.log |p01|) (Real.log |p11|)))) /
-              (L : ℝ) ^ 2 := hdiv
-        _ = max (Real.log |p00|) (max (Real.log |p10|)
-              (max (Real.log |p01|) (Real.log |p11|))) / (L : ℝ) ^ 2 +
-              Real.log 2 / (L : ℝ) ^ 2 := by ring
-    · simp only [xlog, mlog, s00, s10, s01, s11, dite_eq_right h2, max_self,
-        zero_add]
-      exact div_nonneg (Real.log_nonneg (by norm_num)) (sq_nonneg _)
-  have herr : Filter.Tendsto (fun L : ℕ => Real.log 2 / (L : ℝ) ^ 2)
-      Filter.atTop (nhds 0) := by
-    have ht := (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ)).pow 2
-    have ht' := (tendsto_const_nhds.mul ht : Filter.Tendsto
-      (fun L : ℕ => Real.log 2 * (1 / (L : ℝ)) ^ 2) Filter.atTop (nhds (Real.log 2 * 0 ^ 2)))
-    simpa [div_eq_mul_inv, one_div, inv_pow] using ht'
-  have hxlog : Filter.Tendsto xlog Filter.atTop (nhds q) :=
-    Filter.Tendsto.squeeze hmlog (by simpa using hmlog.add herr) hlower hupper
-  exact hxlog
+  have hbounds : ∀ᶠ L in Filter.atTop,
+      mlog L ≤ xlog L ∧ xlog L ≤ mlog L + Real.log 2 / (L : ℝ) ^ 2 := by
+    filter_upwards [Filter.eventually_gt_atTop 2] with L hL
+    let : Fact (2 < L) := ⟨hL⟩
+    have hXpos := ons_X_pos (onsTorusGraph L) (Real.tanh beta) htanh
+    have hle := ons_abs_spin_le_X L htanh
+    have hsum := ons_two_mul_X_le_sum_abs_spin L (Real.tanh beta)
+    have hp11 := spin_abs_pos_of_sq_eq
+      (ons_spinDet_pos L beta hbeta hcrit 0 0) (hspin L hL).1
+    have hp01 := spin_abs_pos_of_sq_eq
+      (ons_spinDet_pos L beta hbeta hcrit 1 0) (hspin L hL).2.1
+    have hp10 := spin_abs_pos_of_sq_eq
+      (ons_spinDet_pos L beta hbeta hcrit 0 1) (hspin L hL).2.2.1
+    have hp00 := spin_abs_pos_of_sq_eq
+      (ons_spinDet_pos L beta hbeta hcrit 1 1) (hspin L hL).2.2.2
+    simp only [mlog, s00, s10, s01, s11, xlog, spinDensity, dite_eq_left hL, abs_of_pos hXpos]
+    generalize ons_X (onsTorusGraph L) (Real.tanh beta) = X at hXpos hle hsum ⊢
+    constructor
+    · have lower {p : ℝ} (hp : 0 < |p|) (h : |p| ≤ X) :
+          Real.log |p| / (L : ℝ) ^ 2 ≤ Real.log X / (L : ℝ) ^ 2 :=
+        div_le_div_of_nonneg_right (Real.log_le_log hp h) (sq_nonneg _)
+      exact max_le (lower hp00 hle.1) (max_le (lower hp10 hle.2.1)
+        (max_le (lower hp01 hle.2.2.1) (lower hp11 hle.2.2.2)))
+    · have upper {p : ℝ} (hp : 0 < |p|) (h : X ≤ 2 * |p|) :
+          Real.log X / (L : ℝ) ^ 2 ≤ Real.log |p| / (L : ℝ) ^ 2 + Real.log 2 / (L : ℝ) ^ 2 := by
+        rw [← add_div, add_comm, ← Real.log_mul two_ne_zero hp.ne']
+        exact div_le_div_of_nonneg_right (Real.log_le_log hXpos h) (sq_nonneg _)
+      -- Since the four absolute values sum to at least 2X, one is at least X/2.
+      simp only [← max_add_add_right, le_max_iff]
+      refine Or.imp (upper hp00) (Or.imp (upper hp10) (Or.imp (upper hp01) (upper hp11))) ?_
+      by_contra! h
+      linarith only [hsum, h.1, h.2.1, h.2.2.1, h.2.2.2]
+  have herr : Filter.Tendsto (fun L : ℕ => Real.log 2 / (L : ℝ) ^ 2) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop
+      ((Filter.tendsto_pow_atTop two_ne_zero).comp tendsto_natCast_atTop_atTop)
+  obtain ⟨hlower, hupper⟩ := Filter.eventually_and.mp hbounds
+  refine (hmlog.squeeze' (by simpa using hmlog.add herr) hlower hupper).congr fun L => ?_
+  simp only [xlog, spinDensity, Real.log_abs]
 
 end StatMech.Onsager

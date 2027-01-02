@@ -17,6 +17,7 @@ Fix a Noetherian local ring $(R, \mathfrak m)$ and a finitely generated $R$-modu
 - [Support dimension after avoiding minimal primes](../../dimension-of-modules-and-regular-sequences/support-dimension-after-avoiding-minimal-primes.md), with [The support dimension of a quotient ring as a module](../../krull-dimension/krull-dimension-of-the-support-of-a-module/dimension-of-a-cyclic-quotient.md), for $\dim R/(\mathfrak p + (x)) = \dim R/\mathfrak p - 1$.
 - [A prime minimal over an associated prime and an element is associated to a quotient by a power of it](primes-minimal-over-an-associated-prime-and-an-element.md)
 - [Depth drops by one modulo a nonzerodivisor](../depth-quot-smul-top.md), applied to $x^n$.
+- [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](../depth-at-most-dimension.md), with [The Krull dimension of a Noetherian local ring is at most the number of generators of its maximal ideal](../../noetherian-local-dimension-bound.md), for the finiteness of $\operatorname{depth} M$ in the induction.
 
 ## Expansion
 
@@ -24,4 +25,4 @@ A good expansion adds a page for the fact that a Noetherian local ring $A$ has K
 
 ## Sources
 
-- The Stacks Project Authors, *The Stacks Project*, version 586f51c (24 December 2026, the latest commit the site listed when it was read on 29 December 2026), Section 10.72, Lemma 10.72.9 and its proof, <https://stacks.math.columbia.edu/tag/0BK4>. Its proof leaves one step to the reader, with the hint named in the Expansion.
+- The Stacks Project Authors, *The Stacks Project*, version 586f51c (24 December 2026, the latest commit the site listed when it was read on 29 December 2026), Section 10.72, Lemma 10.72.9 and its proof, <https://stacks.math.columbia.edu/tag/0BK4>. Its proof leaves one step to the reader.

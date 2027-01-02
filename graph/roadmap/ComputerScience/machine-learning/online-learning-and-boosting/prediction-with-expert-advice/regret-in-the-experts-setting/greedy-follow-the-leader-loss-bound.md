@@ -12,6 +12,8 @@ $$
 
 Whenever Greedy incurs a loss of $1$ while $L_{\min}$ does not increase, at least one action leaves the set of current leaders, which can happen at most $N$ times before $L_{\min}$ increases by $1$; inductively $L_{\mathrm{Greedy}}^t \le N - |S^t| + N \cdot L_{\min}^t$, where $S^t$ is the leader set (proof of Theorem 4.2).
 
+Argument given here; not taken from the source. Derived (not stated in the cited source, which only remarks that the binary case can be easily extended): the same bound holds for arbitrary loss vectors $\ell_t \in [0,1]^X$ and any play $x_t$ that is a current leader, $\sum_{s<t} \ell_s(x_t) = \min_{i} \sum_{s<t} \ell_s(i)$, with ties broken arbitrarily. Track the potential $\Phi_t = \sum_i \max\{0, 1 + L_{\min}^{t-1} - \sum_{s<t}\ell_s(i)\}$, which lies in $[1, N]$; a round in which the played leader suffers loss $\lambda$ decreases the potential by at least $\lambda$ with the minimum held fixed; updating the minimum adds at most $N(L_{\min}^t-L_{\min}^{t-1})$, and telescoping gives the bound.
+
 ## Sources
 
 - Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4, Section 4.3.1 and Theorem 4.2.

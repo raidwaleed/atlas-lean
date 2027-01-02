@@ -8,7 +8,7 @@ Neither top component is assumed to preserve $I$.
 
 ## Remarks
 
-The source's claims beyond the statement above. The source states its Theorem 3.14 for every integer $p\ge2$ and every commutative base ring, under the [no-leap condition](nonpower-logarithmic-integrability.md) $H^I_{p,a}$. To remove a component in degree $m$, its proof uses two facts on exponents. Let $p\ge2$, $s\ge1$, $e\ge1$ and $m$ be integers with $e\le m<ep^s$. There is a largest integer $r\ge0$ with $mp^r<ep^s$, and $r<s$ (Definition 3.1 and Lemma 3.2). If $e$ does not divide $m$, then $mp^{r+1}-1\ge ep^s$ (Lemma 3.3).
+The source's claims beyond the statement above. The source states its Theorem 3.14 for every integer $p\ge2$ and every commutative base ring, under the [no-leap condition](nonpower-logarithmic-integrability.md) $H^I_{p,a}$. To remove a component in degree $m$, its proof uses two facts on exponents. Let $p\ge2$, $s\ge1$, $e\ge1$ and $m$ be integers with $e\le m<ep^s$. There is a largest integer $r\ge0$ with $mp^r<ep^s$, and $r<s$ (§3.1, Definition 3.1 and Lemma 3.2, p. 15). If $e$ does not divide $m$, then $mp^{r+1}-1\ge ep^s$ (§3.1, Lemma 3.3, p. 16).
 
 ## Depends on
 
@@ -44,6 +44,8 @@ Induct on $s$, for all $e$ at once, and put $N=ep^s$. For $e=1$ take $E=D$. For 
 5. **The block.** The copy now has no nonzero component at the indices $1,\dots,je$. Take the nonzero components in the block in increasing order. Each has a correction of full length $N$, and cancelling it in the copy does not change the others in the block. Then compose $D$ itself on the right with these corrections of length $N$, and with no others. Within the block each of them changes only the component at its own index $m$, because $2m>(j+1)e$ and the components of $D$ at $1,\dots,e-1$ are zero. So the block of $D$ is cleared, and the components up to $je$, among them $D_e$, stay the same. The component at $N$ changes by [a map that preserves $I$](composition-preserves-top-obstruction.md).
 
 After the last block, $D$ has become a sequence $D'$ supported on the multiples of $e$, with $D'_e=D_e$ and $(D'_N-D_N)(I)\subseteq I$. The maps $E_i=D'_{ei}$ for $0\le i\le p^s$ [form the required integral](sequences-supported-on-multiples.md).
+
+The coefficient rules for composition that combine the corrections at full length are in Lemmas 1.16–1.19 and 3.18 of the source.
 
 ## Sources
 

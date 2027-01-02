@@ -1,5 +1,9 @@
 # Holonomically constrained mechanical systems
 
+Mathematics Subject Classification (MSC2020): 70F20.
+
+- [Particle motion under geometric constraints and steep confining forces: core results](particle-motion-under-geometric-core-results.md)
+
 ## Motion with Lagrange multipliers
 
 - [Position, velocity and acceleration constraints](holonomic-constraint-levels.md)

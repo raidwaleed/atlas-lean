@@ -14,6 +14,9 @@
 ## Groups of fixed size
 
 - [Gaussian groups with incidental means](gaussian-group-model.md)
+- [Sum of squares about the mean of one group](sum-of-squares-about-one-group-mean.md)
+- [Likelihood of one Gaussian group](gaussian-group-likelihood.md)
+- [Closed form of the likelihood of one Gaussian group](closed-form-of-the-gaussian-group-likelihood.md)
 - [Profile likelihood for a Gaussian group mean](profile-likelihood-for-one-group.md)
 - [Residual law and moments for one Neyman–Scott group](law-of-the-within-group-sum-of-squares.md)
 - [Integrating out a Gaussian group mean](integrating-out-a-group-mean.md)

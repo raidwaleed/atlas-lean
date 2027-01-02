@@ -11,7 +11,6 @@
 - [ARG-Needle insertion in a marginal tree](arg-needle-marginal-tree-insertion.md)
 - [ARG-Needle normalization of node times](arg-needle-normalization.md)
 - [SINGER](singer.md)
-- [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
 - [Mutation-age benchmark on simulated and inferred topologies](mutation-age-benchmark-on-simulated-and-inferred-topologies.md)
 - [Triplet topology error rate](triplet-topology-error-rate.md)
@@ -26,3 +25,28 @@
 - [Gene conversion on ancestral material](gene-conversion-tract.md)
 - [Start and length of an informative gene conversion](informative-gene-conversion.md)
 - [Time and type of the next ancestral event with conversion and crossover](conversion-and-crossover-event-law.md)
+- [Available recombination links at two sites](hudson-two-site-available-links.md)
+- [Each ancestor carrying both sites contributes one available link](hudson-two-site-link-count.md)
+- [Normalized marked jump rule for two-site Hudson simulation](hudson-two-site-normalized-jumps.md)
+- [A full-span Hudson merger records the same coalescence at both sites](hudson-two-site-full-span-merger.md)
+- [Sparse parent vector of a local tree](sparse-parent-vector-for-local-tree.md)
+- [Grouped coalescence record on a genomic interval](grouped-interval-coalescence-record.md)
+- [Covering records recover the parent vector at a position](decode-parent-vector-at-position.md)
+- [Removing outgoing records before inserting incoming records gives the next parent vector](remove-before-insert-parent-update.md)
+
+## Relatedness and trait mapping
+
+- [Expected genetic relatedness from branches](branch-egrm.md)
+- [The eGRM as a conditional expectation under Poisson mutation](egrm-poisson-expectation.md)
+- [Local eGRM for a genomic window](local-egrm.md)
+- [Variance-component test for a local eGRM](local-egrm-test.md)
+- [Tree reconstruction and power of the local eGRM test](local-egrm-reconstruction.md)
+
+## Reconstructing a population's mean polygenic score
+
+- [Allele frequency from the proportion of ancestral lineages](proportion-of-lineages.md)
+- [Allele frequency from coalescence waiting times](waiting-time-frequency.md)
+- [Allele frequency from lineages remaining at grid times](lineages-remaining-frequency.md)
+- [Historical mean polygenic score from marginal trees](historical-polygenic-score.md)
+- [Variance of the reconstructed polygenic score at independent loci](historical-score-variance.md)
+- [Tree reconstruction and uncertainty in historical scores](score-reconstruction.md)

@@ -6,6 +6,10 @@ $$P_{V^{(s)}}(X)=X^{q^k}+\sum_{j=0}^{k-1}a_j^{q^s}X^{q^j}.$$
 
 The variable exponents are unchanged. It is the elements of $V$ and the coefficients of its polynomial that undergo the field automorphism.
 
+## Proof sketch
+
+The coefficient automorphism carries each root to its Frobenius image and preserves the number of distinct roots. The monic polynomial of the same degree with that root set is unique.
+
 ## Depends on
 
 - [The monic polynomial attached to a finite-field subspace](root-product.md)

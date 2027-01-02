@@ -128,9 +128,9 @@ private theorem card_eq (s : Finset ℕ) (hs : s ⊆ range 471) :
     have hk : k ∈ s → k < 471 := fun h => mem_range.mp (hs h)
     simp only [body, mem_union, mem_inter, mem_singleton, mem_filter]
     grind
-  have hd : Disjoint (body s) ({469} ∩ s) := by simp [disjoint_left, body]; omega
+  have hd : Disjoint (body s) ({469} ∩ s) := by simp [disjoint_left, body]
   have hf : Disjoint (body s ∪ ({469} ∩ s)) ({470} ∩ s) := by
-    simp [disjoint_left, body]; omega
+    simp [disjoint_left, body]
   have hw (k : ℕ) : (({k} : Finset ℕ) ∩ s).card = weight s k := by
     by_cases hk : k ∈ s <;> simp [weight, hk]
   exact (congrArg Finset.card he).trans (by

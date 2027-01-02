@@ -107,11 +107,12 @@ private theorem exists_pushout {A : Type u} {V : Type v} {W : Type w} [CommRing 
   let := (r.comp f).toAlgebra
   have : Module.Flat A V := flat_of_injective hf
   have : Module.Flat A W := flat_of_injective hg
-  let ρ : V ⊗[A] W →ₐ[A] F := Algebra.TensorProduct.lift ⟨r, fun _ ↦ rfl⟩
-    ⟨s, fun x ↦ (congr($hrs x)).symm⟩ fun _ _ ↦ .all _ _
+  let ρ : V ⊗[A] W →ₐ[A] F := Algebra.TensorProduct.lift
+    { r with commutes' := fun _ ↦ rfl } { s with commutes' := fun x ↦ (congr($hrs x)).symm }
+    fun _ _ ↦ .all _ _
   refine ⟨V ⊗[A] W, inferInstance, Algebra.TensorProduct.includeLeftRingHom,
-    (Algebra.TensorProduct.includeRight : W →ₐ[A] V ⊗[A] W).toRingHom, RingHom.ker ρ,
-    RingHom.ker_isPrime ρ, ?_, ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
+    (Algebra.TensorProduct.includeRight : W →ₐ[A] V ⊗[A] W).toRingHom, RingHom.ker ρ.toRingHom,
+    RingHom.ker_isPrime ρ.toRingHom, ?_, ?_, ?_, fun x hx ↦ ?_, fun x hx ↦ ?_⟩
   · ext x
     exact Algebra.TensorProduct.algebraMap_apply' x
   · rw [← hr]

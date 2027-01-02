@@ -37,12 +37,43 @@ Kingman's coalescent is not part of this result. Use positive times $0<z<s\le s_
 - Prove that if $\operatorname{supp}(\Lambda)\subset[0,1/4]$ and $n_0$ is as above, then $P\bigl(\inf_{t\in[z,s]}M_t<-x\bigr)=O(r(x;s-z))$ for $x>2K_0(s-z)$, where $r(x;s)=\exp\{-x\sqrt{\log[x/(K_0s)]}/4\}$ (Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 18).
 - Prove that if $\operatorname{supp}(\Lambda)\subset[0,1/4]$ and $n_0$ is as above, then $P\bigl(\sup_{0<t\le s}\bigl|\log\frac{N(t\wedge\tau_{n_0})}{v(t\wedge\tau_{n_0})}\bigr|\le2(x+Cs)\bigr)\ge1-O(r(x;s))$ (Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, (33), p. 18, by Lemmas 9 and 10, pp. 11–12, and $\lim_{z\to0}X_z=0$, Lemma 11, p. 13).
 - For $\operatorname{supp}(\Lambda)\subset[0,1/4]$, put $\Xi_s=\sup_{0<t\le s}|\log(N(t)/v(t))|$. Deduce $P(\Xi_s>2(x+Cs)+\log n_0)=O(r(x;s))$ for $x>2K_0s$. Indeed, after the stopping time, $1\le N(t)\le n_0$ and $1\le v(t)\le v(\tau_{n_0})$, so the stopped bound costs at most an extra $\log n_0$. This is the threshold obtained from the preceding estimate, rather than an unshifted estimate at $x$ (compare Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19).
+- For $\operatorname{supp}(\Lambda)\subset[0,1/4]$ and $\Xi_s$ as in the previous step, prove the estimate without the shift: $P(\Xi_s>x)=O(r(x;s))$ for $0<s\le s_0$ and $x>2K_0s$ (stated without proof in Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19). The previous step gives only about half of this exponent, because its threshold is larger than $2x$. An argument of our own follows the list.
 - Prove that if $\operatorname{supp}(\Lambda)\subset[0,1/4]$, then for every $d\ge1$ there is $D(d)<\infty$ with $E\bigl(\sup_{0<t\le s}|N(t)/v(t)|^d\bigr)<D(d)$ (Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, (34), p. 19).
 - Prove that if $\operatorname{supp}(\Lambda)\subset[0,1/4]$, then for every $d\ge1$ there is $D(d)<\infty$ with $E\bigl(\sup_{0<t\le s}|N(t)/v(t)-1|^d\bigr)<D(d)$ (Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19).
 - Prove that when $\operatorname{supp}(\Lambda)\subset[0,1/4]$ the bound (34) and the almost sure convergence $N(t)/v(t)\to1$ as $t\to0$ of Theorem 1 give, by dominated convergence, $\lim_{s\downarrow0}E\bigl[\sup_{0<t\le s}|N(t)/v(t)-1|^d\bigr]=0$ for every $d\ge1$ (Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19).
 - Prove that the number-of-blocks processes of the $\Lambda$- and $\Lambda_{1/4}$-coalescents, with $\Lambda_{1/4}(dx)=\Lambda(dx)\mathbf 1_{[0,1/4]}(x)$, can be coupled so that $N_{1/4}(t)\ge N(t)$ for all $t\ge0$ (stated without proof in Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19, from the coupling in the proof of Lemma 14, p. 15).
 - Prove that $\sup_{0<t\le s}v_{1/4}(t)/v(t)<\infty$ (stated without proof in Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19).
 - Prove that the bound (34) for the $\Lambda_{1/4}$-coalescent implies (34), with a different constant $D(d)$, for the $\Lambda$-coalescent (Berestycki, Berestycki and Limic, 2012, arXiv:0807.4278v3, Section 4.3, p. 19).
+
+**The estimate without the shift.** This argument is our own, not the source's. Let $\operatorname{supp}(\Lambda)\subset[0,1/4]$ and, as above, $\Lambda([0,1])=1$ and $0<z<s\le s_0$.
+
+*Jumps.* When $k$ of $b$ blocks merge, $\log N$ falls by $j_{b,k}=\log(b/(b-k+1))$. Let $q_{b,k}$ be the total rate of these mergers. We first show that
+
+$$J=\sup_{b\ge2}\,\sum_{k=2}^b q_{b,k}\,j_{b,k}^2\,e^{j_{b,k}^2}<\infty .$$
+
+The part of $\Lambda$ on $(0,1/4]$ contributes $\int P(Y=k)\,p^{-2}\,\Lambda(dp)$ to $q_{b,k}$, where $Y$ is binomial with parameters $b$ and $p$. If $2\le Y\le b/2$, then $j_{b,Y}\le2(Y-1)/b\le1$, and $E[Y(Y-1)]=b(b-1)p^2$ bounds this part of the sum by a constant. The event $Y>b/2$, $Y\ge2$ has probability at most $2^{-b/2}E\bigl[2^Y\binom Y2\bigr]=2^{1-b/2}\,b(b-1)\,p^2(1+p)^{b-2}$, and there $j_{b,Y}\le\log b$. Since $1+p\le5/4<\sqrt2$, the factor next to $p^2$ decays exponentially in $b$, which outweighs the growth of $(\log b)^2e^{(\log b)^2}$. An atom at zero adds only mergers of two blocks, with rate $\binom b2\Lambda(\{0\})$ and $j_{b,2}\le2/b$.
+
+*An exponential bound.* For $z\le t\le s$ let $U_t=\log\frac{N(t)}{N(z)}+\int_z^t\sum_kq_{N(r),k}\,j_{N(r),k}\,dr$ be the compensated change of $\log N$, without stopping. Let $\theta>0$. Since $e^y-1-y\le\frac12y^2e^{|y|}$ and $\theta j\le j^2+\theta^2/4$,
+
+$$\sum_kq_{b,k}\bigl(e^{\pm\theta j_{b,k}}-1\mp\theta j_{b,k}\bigr)\le\tfrac12\theta^2e^{\theta^2/4}J\le A\,e^{\theta^2/2}\qquad\text{with }A=2J .$$
+
+Given $N(z)$, the chain has finitely many states. So both processes $\exp\bigl(\pm\theta U_t-A\,e^{\theta^2/2}(t-z)\bigr)$ are supermartingales started from $1$, and the maximal inequality gives for every real $u$
+
+$$P\Bigl(\sup_{z\le t\le s}|U_t|>u\Bigr)\le2\exp\bigl(-\theta u+A\,s\,e^{\theta^2/2}\bigr).$$
+
+*The log ratio.* Put $L=\log(N/v)$. Since $v'=-\psi(v)$,
+
+$$L_t=L_z+U_t+\int_z^t\Bigl(h(r)-\frac{\psi(N(r))}{N(r)}+\frac{\psi(v(r))}{v(r)}\Bigr)\,dr$$
+
+with $h$ from the first step of the list. There is a constant $H$ with $|h|\le H$: above the level $n_0$ by Proposition 7, and at the finitely many levels up to $n_0$ because $h(r)$ depends only on $N(r)$. The function $\psi$ is convex with $\psi(0)=0$, so $\psi(q)/q$ does not decrease in $q$, and $\psi(N)/N-\psi(v)/v=aL$ with a bounded function $a\ge0$ on $[z,s]$. Hence $R=L-U$ satisfies $R'=h-a(U+R)$ and $R_z=L_z$. With the integrating factor $\exp\int_z^ta(r)\,dr$ this gives $|R_t|\le|L_z|+\sup_{[z,s]}|U|+Hs$, and so
+
+$$\sup_{z\le t\le s}|L_t|\le|L_z|+2\sup_{z\le t\le s}|U_t|+Hs .$$
+
+*Conclusion.* Let $z\downarrow0$. Then $L_z\to0$ by the almost sure statement, so for all $x>0$ and $\theta>0$
+
+$$P(\Xi_s>x)\le2\exp\Bigl(-\tfrac12\theta(x-Hs)+A\,s\,e^{\theta^2/2}\Bigr).$$
+
+For $x>2K_0s$ take $\theta=\sqrt{\log(x/(K_0s))}$. Then $e^{\theta^2/2}=\sqrt{x/(K_0s)}$ and $r(x;s)=e^{-\theta x/4}$. If $x/s$ is larger than a constant that depends only on $A$, $H$ and $K_0$, the exponent is at most $-\theta x/4$, which gives $P(\Xi_s>x)\le2r(x;s)$. For smaller $x/s$ both $x$ and $\theta$ are bounded, because $s\le s_0$. So $r(x;s)$ stays above a positive constant, and $P\le1$ is enough.
 
 ## Sources
 

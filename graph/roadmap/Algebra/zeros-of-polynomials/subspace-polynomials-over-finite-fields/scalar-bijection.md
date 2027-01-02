@@ -10,21 +10,6 @@ $$
 
 is an $\mathbb F_q$-linear bijection, with inverse $u\mapsto c^{-1}u$.
 
-## Depends on
-
-- [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Field](../../rings-and-fields/field.md)
-- [Submodule](../../modules/submodule.md)
-- [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
-- [Any two bases are indexed by sets of the same cardinality](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
-- [Semilinear equivalences — definition](../../modules/semilinear-equivalences/statement.md)
-
-## Proof depends on
-
-- [Linear map](../../modules/linear-map.md)
-- [Range of a linear map as a subspace of its target](../../modules/range-linear-map.md)
-- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
-
 ## Sources
 
 - [E. Ben-Sasson, T. Etzion, A. Gabizon and N. Raviv, *Subspace Polynomials and Cyclic Subspace Codes*, IEEE Trans. Inform. Theory 62 (2016), 1157–1165][benSasson2016subspacev3]. In arXiv:1404.7739v3, §I, p. 1, cyclic shifts and their dimension; §II, p. 2, standing range, and proof of Lemma 5, p. 5, the indexing bijection.

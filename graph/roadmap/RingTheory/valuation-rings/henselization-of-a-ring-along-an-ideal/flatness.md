@@ -2,6 +2,10 @@
 
 Let $A$ be a commutative ring with identity, $I$ any ideal of $A$, and $\eta:(A,I)\to(A^h,I^h)$ a henselization of the pair. The ring homomorphism $\eta:A\to A^h$ is flat: $A^h$ is flat as an $A$-module via $\eta$. Neither Noetherianity of $A$ nor finite generation of $I$ is required.
 
+## Remarks
+
+Stacks Lemma 15.12.2 uses flatness of each étale stage (Tag 00U2) and preservation of flatness under filtered colimits (Tag 05UT). These two ring/module facts are required; flatness of an adic completion is not a substitute.
+
 ## Depends on
 
 - [Maps of rings with chosen ideals](maps-of-pairs.md)

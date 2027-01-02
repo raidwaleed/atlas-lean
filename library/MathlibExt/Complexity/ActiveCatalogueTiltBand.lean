@@ -25,6 +25,11 @@ feasible ray. Each point fixes both background laws and absolute anchor odds. A 
 identifies the multiplier; the other two background names need not have distinct source-mass
 ratios.
 
+Derived here, not part of the Lean statement: three settings identify every positive multiplier,
+also one below `1`. If the first two readings of a label differ, the ratio of its second increment
+to its first is the multiplier; if they agree, the multiplier is `1`. This concerns three settings
+only. The open ray for two settings is stated for a multiplier above `1`.
+
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.23(b), p. 38, compares labels from independent draws. The
 one-catalogue tilt experiment after match erasure is proved here. -/

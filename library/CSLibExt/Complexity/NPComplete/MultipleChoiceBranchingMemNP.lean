@@ -10,15 +10,9 @@ module
 
 public import CSLibExt.Complexity.NPComplete.MultipleChoiceBranchingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.BusRoutingMemNP
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.MinimumEquivalentDigraphMemNP
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameRows
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import CSLibExt.Computability.Complexity.PolyTimeKit.NatArith
 
@@ -39,16 +33,17 @@ for each chosen arc, the total weight `S` of the chosen arcs and the slack `S - 
 * every chosen arc entering the tail of a chosen arc has a lower rank than it;
 * the weights add up to `S`, and `K` plus the slack is `S`.
 
-The decoded checks read the two sums and the indexed arcs directly. To detect repeated entries,
-they apply the frame-multiplicity check to the canonical encoding of each decoded list.
+The proof uses this check directly on decoded values. For the four tests for repeated entries,
+it compares the list of pairs, positions, heads or classes with its deduplication.
 
 * `check_sound`: a passing certificate gives a well-formed instance with a solution.
 * `check_complete`: in a well-formed instance, the certificate `certificateOf` of a solution passes
   the check.
-* `length_cert_le`: for an instance decoded from a bit string `x` and any sublist of its arcs, the
-  certificate of that sublist has at most `100 (|x| + 1)²` bits.
-* `checkPoly`: a polynomial-time test agrees with `check` on every successful decoding.
-* `multipleChoiceBranching_mem_NP`: the problem belongs to NP.
+* `checkPoly`: `check` runs in polynomial time on canonical encodings of instance-certificate pairs.
+* `length_cert_le`: for any sublist of the arcs, `certificateOf` constructs a certificate of at
+  most `100 (N + 1)²` bits, where `N` is the length of the canonical encoding of the instance.
+* `multipleChoiceBranching_mem_NP`: `mem_NP_of_polyRaw` handles decoding and canonicalization to
+  give membership in NP.
 -/
 
 public section
@@ -356,109 +351,37 @@ private theorem check_complete {i : MultipleChoiceBranchingInstance} (hw : WellF
 
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 
 -- The executable bit-string version of `check` used by the verifier examples.
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode q.1).any fun i => (bitDecode q.2).any (check i)
 
--- The simultaneous traversals in `check` and `rankB` also require equal lengths.
-private theorem checkZip {σ α β : Type} [BitstringEncoding σ] [BitstringEncoding α]
-    [BitstringEncoding β] {l : σ → List α} {r : σ → List β} {P : σ → α × β → Prop}
-    (hl : Reads l) (hr : Reads r) (hp : Checks (fun z : σ × α × β => P z.1 z.2)) :
-    Checks (fun x => (l x).length = (r x).length ∧ ∀ p ∈ (l x).zip (r x), P x p) := by
-  have hz := BusRouting.Reads.zip hl hr (p := fun x a b => P x (a, b)) hp
-  simp only [List.forall₂_iff_zip, Prod.forall] at hz ⊢
-  exact hz
+attribute [local fun_prop] PolyRaw.zip PolyRaw.listSum in
+private theorem checkPoly : PolyRaw (fun z : MultipleChoiceBranchingInstance × Certificate =>
+    check z.1 z.2) := by
+  simp only [check, twoB, rankB, arcAt, ← List.dedup_eq_self]
+  fun_prop
 
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst) in
-private theorem checkNodup {σ α : Type} [BitstringEncoding σ] [BitstringEncoding α]
-    {l : σ → List α} (hl : Reads l) (hc : PolyCanonical α) : Checks (fun x => (l x).Nodup) := by
-  classical
-  obtain ⟨L, hL, eL⟩ := hl
-  obtain ⟨C, hC, eC⟩ := polyCanonical_list hc
-  refine ⟨_, (StreamScan.polyPair (hL.comp hC) (polyConst [true, true])).comp
-    (FrameCount.isPolyTime_countCheck false), ?_⟩
-  intro s x h
-  simp only [Function.comp_apply, eC _ _ (eL h), FrameRows.countCheck_bitEncode, decide_eq_true_eq]
+/-! ### Encoding length of the constructed witness -/
 
-private theorem checkPoly : Checks (fun z : MultipleChoiceBranchingInstance × Certificate =>
-    check z.1 z.2 = true) := by
-  have h : Reads (fun z : MultipleChoiceBranchingInstance × Certificate => z) := Reads.self
-  have hA := h.fst.snd.fst
-  have hI := h.snd.snd.fst
-  have hHd := h.snd.snd.snd.fst
-  have hCl := h.snd.snd.snd.snd.fst
-  have hWt := h.snd.snd.snd.snd.snd.fst
-  have hRk := h.snd.snd.snd.snd.snd.snd.fst
-  have hS := h.snd.snd.snd.snd.snd.snd.snd
-  have ha := Decoded.Readable.get (hA.lift (γ := ℕ × ℕ)) Reads.self.snd.fst (0, 0, 0, 0)
-  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
-  refine Checks.and ?_ (Checks.eq (Decoded.Readable.add h.fst.snd.snd hS.snd) hS.fst)
-  refine Checks.and ?_ (Checks.eq (Decoded.Readable.sum hWt) hS.fst)
-  refine Checks.and ?_ (checkZip hI hRk ?_)
-  · refine Checks.and ?_ (checkZip hI hWt (Checks.eq Reads.self.snd.snd ha.snd.snd.fst))
-    refine Checks.and ?_ (checkNodup hCl polyCanonical_nat)
-    refine Checks.and ?_ (checkZip hI hCl (Checks.eq Reads.self.snd.snd ha.snd.snd.snd))
-    refine Checks.and ?_ (checkNodup hHd polyCanonical_nat)
-    refine Checks.and ?_ (checkZip hI hHd (Checks.eq Reads.self.snd.snd ha.snd.fst))
-    refine Checks.and ?_ (checkNodup hI polyCanonical_nat)
-    refine Checks.and ?_ (Checks.all hI (Checks.lt Reads.self.snd (Decoded.Readable.len hA.lift)))
-    refine Checks.and ?_ (Checks.lt (.const 0) h.fst.snd.snd)
-    refine Checks.and ?_ (Checks.all hA ?_)
-    · refine Checks.and (checkZip hA h.snd.fst ?_)
-        (checkNodup h.snd.fst (polyCanonical_list polyCanonical_nat))
-      simp only [twoB, Bool.and_eq_true, decide_eq_true_eq]
-      exact ((Checks.lengthEq Reads.self.snd.snd (.const 2)).and
-        (Checks.eq (Decoded.Readable.get Reads.self.snd.snd (.const 0) 0)
-          Reads.self.snd.fst.fst)).and
-        (Checks.eq (Decoded.Readable.get Reads.self.snd.snd (.const 1) 0)
-          Reads.self.snd.fst.snd.fst)
-    · simp only [Bool.not_eq_true', decide_eq_false_iff_not]
-      exact (((Checks.lt Reads.self.snd.fst h.fst.fst.lift).and
-        (Checks.lt Reads.self.snd.snd.fst h.fst.fst.lift)).and
-        (Checks.eq Reads.self.snd.fst Reads.self.snd.snd.fst).not).and
-        (Checks.lt (.const 0) Reads.self.snd.snd.snd.fst)
-  · simp only [rankB, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
-      Bool.not_eq_true', decide_eq_false_iff_not]
-    apply checkZip hHd.lift hRk.lift
-    exact (Checks.eq Reads.self.snd.fst ha.fst.lift).not.or
-      (Checks.lt Reads.self.snd.snd Reads.self.fst.snd.snd)
-
-/-! ### The certificate is short -/
-
-/-- **The certificate is short.** For an instance decoded from a bit string `x` and any sublist of
-its arcs, the certificate of that sublist is at most `100 (|x| + 1)²` bits long. -/
-private theorem length_cert_le {x : List Bool} {i : MultipleChoiceBranchingInstance}
-    (hx : bitDecode x = some i) {A' : List (ℕ × ℕ × ℕ × ℕ)} (hsub : A'.Sublist i.2.1) :
-    (bitEncode (certificateOf i A')).length ≤ 100 * (x.length + 1) ^ 2 := by
+/-- For any instance and any sublist of its arcs, the certificate built by `certificateOf` has
+at most `100 (N + 1)²` bits, where `N` is the length of the canonical instance encoding. -/
+private theorem length_cert_le {i : MultipleChoiceBranchingInstance}
+    {A' : List (ℕ × ℕ × ℕ × ℕ)} (hsub : A'.Sublist i.2.1) :
+    (bitEncode (certificateOf i A')).length ≤ 100 * ((bitEncode i).length + 1) ^ 2 := by
   obtain ⟨n, A, K⟩ := i
   dsimp only at hsub
-  set N := x.length
-  have hA : A.length ≤ N := decoded_middle_list_length_le hx
+  set N := (bitEncode (n, A, K)).length
+  have henc : (bitEncode A).length ≤ N := by
+    simp only [N, length_bitEncode_prod]
+    omega
+  have hA := (length_le_length_bitEncode A).trans henc
   have hA' := hsub.length_le.trans hA
-  -- A raw arc has room for the binary size of each field, even on noncanonical inputs.
-  let width := fun a : ℕ × ℕ × ℕ × ℕ =>
-    max a.1.size (max a.2.1.size (max a.2.2.1.size a.2.2.2.size))
-  have hwidth : (A.map width).sum ≤ N := by
-    obtain ⟨p, r, hx', -, hr⟩ := decoded_pair_parts hx
-    obtain ⟨b, k, hr', hb, -⟩ := decoded_pair_parts hr
-    refine (sum_le_of_decode width ?_ hb).trans ?_
-    · intro s a hs
-      obtain ⟨u, t, rfl, hu, ht⟩ := decoded_pair_parts hs
-      obtain ⟨v, t', rfl, hv, ht'⟩ := decoded_pair_parts ht
-      obtain ⟨w, c, rfl, hw, hc⟩ := decoded_pair_parts ht'
-      have bound {y : List Bool} {n : ℕ} (hy : bitDecode y = some n) : n.size ≤ y.length + 1 := by
-        rw [← show decodeNat y = n from Option.some.inj hy]
-        exact MinimumEquivalentDigraph.size_decodeNat_le _
-      simp only [width, max_le_iff, List.length_append, length_delimit]
-      exact ⟨(bound hu).trans (by omega), (bound hv).trans (by omega),
-        (bound hw).trans (by omega), (bound hc).trans (by omega)⟩
-    · simp only [N, hx', hr', List.length_append, length_delimit]
-      omega
-  have fields (a) (ha : a ∈ A) := (List.le_sum_of_mem (List.mem_map_of_mem (f := width) ha)).trans
-    hwidth
-  simp only [width, max_le_iff] at fields
+  have fields (a) (ha : a ∈ A) : a.1.size ≤ N ∧ a.2.1.size ≤ N ∧
+      a.2.2.1.size ≤ N ∧ a.2.2.2.size ≤ N := by
+    have h := (length_bitEncode_le_of_mem ha).trans henc
+    simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode] at h
+    omega
   have hG := length_bitEncode_list_le (l := A.map fun a => [a.1, a.2.1])
     (m := 2 * (2 * N + 1)) (by
       simp only [List.forall_mem_map]
@@ -500,23 +423,18 @@ certificate checkable in polynomial time. -/
 public theorem multipleChoiceBranching_mem_NP :
     multipleChoiceBranchingDec ∈ Cslib.Complexity.NP := by
   classical
-  have hnats : PolyDecodable (List ℕ) := polyDecodable_list polyDecodable_nat
-  have harcs : PolyDecodable (List (ℕ × ℕ × ℕ × ℕ)) :=
-    polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod polyDecodable_nat
-      (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
-  have hinst : PolyDecodable MultipleChoiceBranchingInstance :=
-    polyDecodable_prod polyDecodable_nat (polyDecodable_prod harcs polyDecodable_nat)
-  have hcert : PolyDecodable Certificate :=
-    polyDecodable_prod (polyDecodable_list hnats) (polyDecodable_prod hnats (polyDecodable_prod
-      hnats (polyDecodable_prod hnats (polyDecodable_prod hnats (polyDecodable_prod hnats
-        (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ MultipleChoiceBranchingFeasible i)
-    (check := fun i c => check i c = true) hinst hcert (Polynomial.C 100 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun _ _ => check_sound) ?_
-  · cases hx : bitDecode (α := MultipleChoiceBranchingInstance) x <;>
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ MultipleChoiceBranchingFeasible i)
+    ?_ ?_ ?_ ?_ (fun x => ?decode) checkPoly (fun _ _ => check_sound)
+    (Polynomial.C 100 * (Polynomial.X + 1) ^ 2) ?complete
+  case decode =>
+    cases hx : bitDecode (α := MultipleChoiceBranchingInstance) x <;>
       simp [multipleChoiceBranchingDec, hx]
-  · rintro x i hx ⟨hw, A', hsub, hK, hhead, hacyc, hclass⟩
+  case complete =>
+    rintro i ⟨hw, A', hsub, hK, hhead, hacyc, hclass⟩
     exact ⟨certificateOf i A', check_complete hw hsub hK hhead hacyc hclass,
-      by simpa using length_cert_le hx hsub⟩
+      by simpa using length_cert_le hsub⟩
+  all_goals
+    apply_rules [polyCanonical_prod, polyCanonical_list, polyCanonical_nat,
+      polyDecodable_prod, polyDecodable_list, polyDecodable_nat]
 
 end MetaMathlibExt.Complexity.NPComplete.MultipleChoiceBranching

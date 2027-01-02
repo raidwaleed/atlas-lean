@@ -7,14 +7,6 @@ Let $A,B$ be sets of clauses and let $\Pi$ be a [resolution refutation of their 
 
 The output is the gate $I_{\varnothing}$. A binary gate refers to its two parent gates; it does not copy the formulas representing them.
 
-## Depends on
-
-- [Resolution refutations with set-valued clauses](resolution-refutations-with-set-clauses.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - K. L. McMillan, [“Interpolation and SAT-Based Model Checking”](https://mcmil.net/pubs/CAV03.pdf), CAV 2003, §2, Definition 2 (global and left-local variables, root labels and resolution labels).

@@ -355,7 +355,7 @@ theorem exists_zeroCochain_of_isOpen (U : Subgroup Gal(L/K)) (hU : IsOpen (U : S
       (continuous_const.prodMk hrc)).comp Additive.toMul
   obtain ⟨z, hz⟩ := groupCohomology.isMulCoboundary₁_of_isMulCocycle₁_of_isLocallyConstant f hf hflc
   have hz' : ∀ u ∈ U, u • Additive.ofMul z = Additive.ofMul z + κ (1, u) := fun u hu ↦ by
-    let τ : Gal(L/E) := AlgEquiv.ofRingEquiv (f := (u : L ≃+* L)) fun x ↦ by
+    let τ : Gal(L/E) := AlgEquiv.ofRingEquiv (u : L ≃+* L) fun x ↦ by
       have h3 : u ∈ E.fixingSubgroup := hE ▸ hu
       exact (IntermediateField.mem_fixingSubgroup_iff _ _).1 h3 x x.2
     have hτ : r τ = u := AlgEquiv.ext fun _ ↦ rfl

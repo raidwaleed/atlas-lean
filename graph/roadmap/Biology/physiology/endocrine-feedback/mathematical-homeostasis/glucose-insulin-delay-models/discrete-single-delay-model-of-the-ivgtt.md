@@ -22,13 +22,11 @@ $$T_{gh}=K_{xgI}\,I_b\,G_b\,V_g,\qquad T_{igmax}=K_{xi}\,I_b\,V_i\,\frac{1+(G_b/
 
 The exponent $\gamma$ sets the shape of the secretion response: $\gamma=1$ gives a Michaelis–Menten response with half-maximal glycemia $G^*$, $\gamma>1$ a sigmoidal one, and $0<\gamma<1$ a Michaelis–Menten-like one with sharper curvature towards the asymptote. Applying the minimal-model definition of insulin sensitivity, $-\partial^2\dot G/\partial I\,\partial G$, to this model gives $K_{xgI}$.
 
+This page is a definition. The two steady-state relations and the insulin-sensitivity computation are the source's.
+
 ## Context
 
 The model's glucose equation lumps insulin-dependent uptake and insulin-dependent hepatic output into one bilinear term, and its zero-order term $T_{gh}/V_g$ is the net of constant hepatic output and insulin-independent (mainly brain) uptake. Its source compares four variants, with or without a first-order glucose elimination term $-K_{xg}G$ and with or without a delay in insulin action, and selects this one, without either, by the Akaike criterion on its data set; that model selection is an empirical finding about the fitted data, not part of the definition.
-
-## Expansion
-
-This page is a definition. The two steady-state relations and the insulin-sensitivity computation are the source's.
 
 ## Sources
 

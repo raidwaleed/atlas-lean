@@ -494,9 +494,9 @@ private theorem rho_fix_unique {n : ℕ} (i j : Fin n) (hi : rho n i = i) (hj : 
   omega
 
 private theorem square_support {n : ℕ} (x : Equiv.Perm (Fin n)) (h : x ^ 2 = rho n) :
-    x.support = (rho n).support := by
+    x.supportFinset = (rho n).supportFinset := by
   ext i
-  rw [Equiv.Perm.mem_support, Equiv.Perm.mem_support, not_iff_not]
+  rw [Equiv.Perm.mem_supportFinset_iff, Equiv.Perm.mem_support, not_iff_not]
   constructor
   · intro hi
     rw [← h, pow_two, Equiv.Perm.mul_apply, hi, hi]
@@ -522,8 +522,8 @@ private theorem square_type {n : ℕ} (x : Equiv.Perm (Fin n)) (h : x ^ 2 = rho 
     obtain ⟨i, hi, _⟩ := hc
     have ht : t i = i := (hct i).resolve_left hi
     have hxi : x i ≠ i := by rwa [he, Equiv.Perm.mul_apply, ht]
-    have hx' : i ∈ x.support := Equiv.Perm.mem_support.mpr hxi
-    rw [square_support x h, Equiv.Perm.mem_support, ← h, he, hct.commute.mul_pow,
+    have hx' : i ∈ x.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr hxi
+    rw [square_support x h, Equiv.Perm.mem_supportFinset_iff, ← h, he, hct.commute.mul_pow,
       hc₂, one_mul, pow_two, Equiv.Perm.mul_apply, ht, ht] at hx'
     contradiction
   interval_cases m <;> first | rfl | contradiction
@@ -891,18 +891,18 @@ private theorem pair_type {α : Type} [Fintype α] [DecidableEq α] {k : ℕ} (h
     exact Nat.dvd_antisymm hd hmk
   have he : x.cycleType = Multiset.replicate x.cycleType.card k :=
     Multiset.eq_replicate.mpr ⟨rfl, ht⟩
-  have hs : x.cycleType.card * k = x.support.card := by
+  have hs : x.cycleType.card * k = x.supportFinset.card := by
     have hh := Equiv.Perm.sum_cycleType x
     rw [he, Multiset.sum_replicate, smul_eq_mul] at hh
     exact hh
-  have hfix : x.supportᶜ.card ≤ 1 := by
+  have hfix : x.supportFinsetᶜ.card ≤ 1 := by
     apply Finset.card_le_one.mpr
     intro i hi j hj
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hi hj
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hi hj
     by_contra hne
     have hh := h.2 i j hne 1 (by rw [pow_one, hi]) (by rw [pow_one, hj])
     exact (not_le.mpr hk) (Nat.le_of_dvd (by decide : 0 < 1) hh)
-  have hcard := Finset.card_add_card_compl x.support
+  have hcard := Finset.card_add_card_compl x.supportFinset
   rw [← hs] at hcard
   have hq : Fintype.card α / k = x.cycleType.card := by
     apply Nat.div_eq_of_lt_le (by omega : x.cycleType.card * k ≤ Fintype.card α)

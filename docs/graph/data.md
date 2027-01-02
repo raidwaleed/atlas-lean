@@ -5,7 +5,7 @@ JSON row that links the page to Lean. Separate small files say which folder a Le
 pages go in and describe each work cited. Editors write all of these; the tools write what
 they derive from the Lean. This guide says [which file to edit](#the-data-files) for each
 change, [what to leave to the tools](#what-the-tools-own) and
-[how to render the graph](#rendering-the-graph) for the website.
+[how to render the graph](#rendering-the-graph) for a website.
 
 ## Source ownership
 
@@ -21,7 +21,7 @@ change, [what to leave to the tools](#what-the-tools-own) and
   which dependencies:
   [Statement and proof prerequisites](pages.md#statement-and-proof-prerequisites)).
 - `autoform/`: autoform's
-  [blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md),
+  [blueprint format](../autoform/blueprint-format.md),
   which these guides extend only where ATLAS needs it; add missing format
   features in `autoform/`.
 
@@ -72,6 +72,10 @@ file in that form. `fragments.py export --out DIR` writes the combined files,
 one per subject, the taxonomy and the bibliography, for readers that want
 them.
 
+A placement's `to` is a field or subfield of `graph/taxonomy.json`, or a
+subject's `not-yet-classified`: `check_pages.py` refuses any other, as the sync
+would stop at the module's pages or leave them out.
+
 A placement's file names its module in a `module` member, which is mandatory
 and must be the module its path names. Without it, two modules placed in one
 spot would have identical files, and git's rename detection, which pairs a
@@ -102,9 +106,9 @@ Merges that touch these files have checks of their own:
 
 ## Rendering the graph
 
-`autoform render` writes the data that the website shows: the map, in `dependencies/map/data/`,
-and the dependency catalog, `dependencies/index.json`
-([what each holds](../../autoform/autoform_cli/reference/site.md#files-render-writes)). To
+`autoform render` writes the data that a website needs to show the graph: the map, in
+`dependencies/map/data/`, and the dependency catalog, `dependencies/index.json`
+([what each holds](../autoform/outputs.md#render)). To
 make them at a commit X, use a dedicated checkout of X, because `lean-facts` rewrites pages and
 annotations ([What the tools own](#what-the-tools-own)). You need Python 3.11 to 3.14, uv and
 the toolchain in `lean-toolchain`. In Bash:

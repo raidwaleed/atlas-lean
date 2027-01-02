@@ -111,25 +111,14 @@ theorem finiteChainKernel_comp (K : NNReal → Kernel E E)
     finiteChainKernel K u t ∘ₖ K (u - s) = finiteChainKernel K s t := by
   cases n with
   | zero =>
-      rw [finiteChainKernel, finiteChainKernel,
-        Kernel.deterministic_comp_eq_map]
-      apply Kernel.ext
-      intro x
-      rw [Kernel.map_apply _ (by fun_prop)]
-      rw [Measure.map_const]
-      rw [Kernel.deterministic_apply]
+      rw [finiteChainKernel, finiteChainKernel, Kernel.deterministic_comp_eq_map]
+      ext1 x
+      rw [Kernel.map_apply _ (by fun_prop), Measure.map_const, Kernel.deterministic_apply]
       simp
   | succ n =>
-      rw [finiteChainKernel, finiteChainKernel, ← Kernel.map_comp]
-      apply congrArg (fun L : Kernel E (E × (Fin n → E)) =>
-        Kernel.map L (MeasurableEquiv.piFinSuccAbove
-          (fun _ : Fin (n + 1) => E) 0).symm)
-      rw [Kernel.compProd_prodMkLeft_eq_comp,
-        Kernel.compProd_prodMkLeft_eq_comp, Kernel.comp_assoc]
-      congr 1
-      rw [← hKadd]
-      congr 1
-      rw [add_comm, tsub_add_tsub_cancel (hut 0) hsu]
+      rw [finiteChainKernel, finiteChainKernel, ← Kernel.map_comp,
+        Kernel.compProd_prodMkLeft_eq_comp, Kernel.compProd_prodMkLeft_eq_comp, Kernel.comp_assoc,
+        ← hKadd, add_comm (u - s), tsub_add_tsub_cancel (hut 0) hsu]
 
 /-- Remove one coordinate from a finite vector. -/
 def eraseCoordinate {n : ℕ} (j : Fin (n + 1)) :
@@ -224,19 +213,6 @@ theorem finiteChainKernel_map_eraseCoordinate
         simp only [Fin.succ_succAbove_zero,
           Fin.succ_succAbove_succ]
 
-private theorem finiteChainKernel_map_empty
-    (K : NNReal → Kernel E E) [∀ t, IsMarkovKernel (K t)]
-    {s : NNReal} {n : ℕ} (t : Fin n → NNReal) :
-    (finiteChainKernel K s t).map
-        (fun (_ : Fin n → E) (i : Fin 0) => Fin.elim0 i) =
-      finiteChainKernel K s (fun i : Fin 0 => Fin.elim0 i) := by
-  rw [finiteChainKernel]
-  apply Kernel.ext
-  intro x
-  rw [Kernel.map_apply _ (by fun_prop), Measure.map_const,
-    Kernel.deterministic_apply]
-  simp
-
 /-- Restrict an ordered finite Markov law along any strictly increasing map
 of coordinate sets. -/
 theorem finiteChainKernel_map_strictMono
@@ -247,81 +223,25 @@ theorem finiteChainKernel_map_strictMono
     (e : Fin m → Fin n) (he : StrictMono e) :
     (finiteChainKernel K s t).map (fun z i => z (e i)) =
       finiteChainKernel K s (fun i => t (e i)) := by
-  induction n using Nat.strong_induction_on generalizing m s with
-  | ind n ih =>
-      cases m with
-      | zero =>
-          have hmap :
-              (fun z : Fin n → E => fun i : Fin 0 => z (e i)) =
-                (fun (_ : Fin n → E) (i : Fin 0) => Fin.elim0 i) := by
-            funext z i
-            exact Fin.elim0 i
-          have htime :
-              (fun i : Fin 0 => t (e i)) =
-                (fun i : Fin 0 => Fin.elim0 i) := by
-            funext i
-            exact Fin.elim0 i
-          rw [hmap, htime]
-          exact finiteChainKernel_map_empty K t
-      | succ m =>
-          have hmn : m + 1 ≤ n := Fin.le_of_injective e he.injective
-          rcases eq_or_lt_of_le hmn with hEq | hlt
-          · subst n
-            rw [he.eq_id]
-            simp
-          · have hnpos : 0 < n :=
-              (Nat.zero_lt_succ m).trans_le hmn
-            obtain ⟨N, rfl⟩ :=
-              Nat.exists_eq_succ_of_ne_zero hnpos.ne'
-            have hnot : ¬Function.Surjective e := by
-              intro hsurj
-              have hc := Fintype.card_le_of_surjective e hsurj
-              simp only [Fintype.card_fin] at hc
-              omega
-            have hex : ∃ j, ∀ i, e i ≠ j := by
-              simpa only [Function.Surjective, not_forall,
-                not_exists, not_not] using hnot
-            obtain ⟨j, hj⟩ := hex
-            let e' : Fin (m + 1) → Fin N := fun i =>
-              Classical.choose (Fin.exists_succAbove_eq (hj i))
-            have he'_factor (i : Fin (m + 1)) :
-                j.succAbove (e' i) = e i :=
-              Classical.choose_spec (Fin.exists_succAbove_eq (hj i))
-            have he' : StrictMono e' := by
-              intro a b hab
-              apply (Fin.succAboveOrderEmb j).lt_iff_lt.mp
-              change j.succAbove (e' a) < j.succAbove (e' b)
-              rw [he'_factor, he'_factor]
-              exact he hab
-            have he'_measurable :
-                Measurable (fun z : Fin N → E => fun i => z (e' i)) := by
-              apply Measurable.of_eval
-              intro i
-              exact measurable_pi_apply (e' i)
-            calc
-              (finiteChainKernel K s t).map (fun z i => z (e i)) =
-                  ((finiteChainKernel K s t).map
-                    (eraseCoordinate (E := E) j)).map
-                    (fun z i => z (e' i)) := by
-                rw [← Kernel.map_comp_right _
-                  (measurable_eraseCoordinate (E := E) j)
-                  he'_measurable]
-                congr 1
-                funext z i
-                rw [Function.comp_apply, eraseCoordinate, he'_factor]
-              _ = (finiteChainKernel K s
-                    (fun i => t (j.succAbove i))).map
-                    (fun z i => z (e' i)) := by
-                rw [finiteChainKernel_map_eraseCoordinate K hKadd t
-                  (hst 0) ht j]
-              _ = finiteChainKernel K s
-                    (fun i => t (j.succAbove (e' i))) := by
-                exact ih N (by omega) _ (fun i => hst _)
-                  (ht.comp (Fin.strictMono_succAbove j)) e' he'
-              _ = finiteChainKernel K s (fun i => t (e i)) := by
-                congr 1
-                funext i
-                rw [he'_factor]
+  have hmn := Fin.le_of_injective e he.injective
+  induction hmn with
+  | refl => simp [he.eq_id]
+  | @step n hmn ih =>
+      -- Factor the restriction through deletion of a coordinate missed by `e`.
+      have hns : ¬Function.Surjective e := by
+        intro hs
+        have hcard : n + 1 ≤ m := by simpa using Fintype.card_le_of_surjective e hs
+        exact Nat.not_succ_le_self n (Nat.le_trans hcard hmn)
+      obtain ⟨j, hj⟩ := not_forall.mp hns
+      choose e' he' using fun i => Fin.exists_succAbove_eq (not_exists.mp hj i)
+      obtain rfl : (fun i => j.succAbove (e' i)) = e := funext he'
+      have hmono : StrictMono e' := fun _ _ hab =>
+        (Fin.strictMono_succAbove j).lt_iff_lt.mp (he hab)
+      rw [← ih (fun i => t (j.succAbove i)) (fun _ => hst _)
+          (ht.comp (Fin.strictMono_succAbove j)) e' hmono,
+        ← finiteChainKernel_map_eraseCoordinate K hKadd t (hst 0) ht j,
+        ← Kernel.map_comp_right _ (measurable_eraseCoordinate (E := E) j) (by fun_prop)]
+      rfl
 
 /-- Measure form of `finiteChainKernel_map_strictMono`. -/
 theorem finiteChainLaw_map_strictMono
@@ -514,50 +434,14 @@ theorem isProjectiveMeasureFamily_finiteLaw
     IsProjectiveMeasureFamily (α := fun _ : NNReal => E)
       (finiteLaw K x) := by
   intro I J hJI
-  let e := orderRestriction hJI
-  have he : StrictMono e := e.strictMono
-  have heMeasurable :
-      Measurable (fun z : Fin I.card → E => fun i => z (e i)) := by
-    apply Measurable.of_eval
-    intro i
-    exact measurable_pi_apply (e i)
-  have hchain :
-      (finiteChainLaw K x 0 (I.orderEmbOfFin rfl)).map
-          (fun z i => z (e i)) =
-        finiteChainLaw K x 0 (J.orderEmbOfFin rfl) := by
-    calc
-      (finiteChainLaw K x 0 (I.orderEmbOfFin rfl)).map
-          (fun z i => z (e i)) =
-          finiteChainLaw K x 0
-            (fun i => I.orderEmbOfFin rfl (e i)) :=
-        finiteChainLaw_map_strictMono K hKadd x _
-          (fun _ => bot_le) (I.orderEmbOfFin rfl).strictMono e he
-      _ = finiteChainLaw K x 0 (J.orderEmbOfFin rfl) := by
-        congr 1
-        funext i
-        exact orderEmbOfFin_orderRestriction hJI i
-  calc
-    finiteLaw K x J =
-        (finiteChainLaw K x 0 (J.orderEmbOfFin rfl)).map
-          (orderMeasurableEquiv J) := rfl
-    _ = ((finiteChainLaw K x 0 (I.orderEmbOfFin rfl)).map
-          (fun z i => z (e i))).map (orderMeasurableEquiv J) := by
-        rw [hchain]
-    _ = (finiteChainLaw K x 0 (I.orderEmbOfFin rfl)).map
-          (orderMeasurableEquiv J ∘ fun z i => z (e i)) := by
-        rw [Measure.map_map (orderMeasurableEquiv J).measurable
-          heMeasurable]
-    _ = (finiteChainLaw K x 0 (I.orderEmbOfFin rfl)).map
-          (Finset.restrict₂ (π := fun _ => E) hJI ∘
-            orderMeasurableEquiv I) := by
-        rw [restrict_orderMeasurableEquiv hJI]
-    _ = ((finiteChainLaw K x 0 (I.orderEmbOfFin rfl)).map
-          (orderMeasurableEquiv I)).map
-            (Finset.restrict₂ (π := fun _ => E) hJI) := by
-        exact (Measure.map_map (Finset.measurable_restrict₂ hJI)
-          (orderMeasurableEquiv I).measurable).symm
-    _ = (finiteLaw K x I).map
-          (Finset.restrict₂ (π := fun _ => E) hJI) := rfl
+  unfold finiteLaw
+  rw [Measure.map_map (Finset.measurable_restrict₂ (X := fun _ => E) hJI)
+      (orderMeasurableEquiv I).measurable,
+    restrict_orderMeasurableEquiv hJI,
+    ← Measure.map_map (orderMeasurableEquiv J).measurable (by fun_prop),
+    finiteChainLaw_map_strictMono K hKadd x (s := 0) _ (fun _ => bot_le)
+      (I.orderEmbOfFin rfl).strictMono _ (orderRestriction hJI).strictMono,
+    funext (orderEmbOfFin_orderRestriction hJI)]
 
 section Extension
 
@@ -617,20 +501,10 @@ theorem map_ordered_pathMeasure
     (pathMeasure K hKadd x).map
         (fun ω i => ω (J.orderEmbOfFin rfl i)) =
       finiteChainLaw K x 0 (J.orderEmbOfFin rfl) := by
-  calc
-    (pathMeasure K hKadd x).map
-        (fun ω i => ω (J.orderEmbOfFin rfl i)) =
-        ((pathMeasure K hKadd x).map J.restrict).map
-          (orderMeasurableEquiv J).symm := by
-      rw [Measure.map_map (orderMeasurableEquiv J).symm.measurable
-        (Finset.measurable_restrict J)]
-      rfl
-    _ = (finiteLaw K x J).map (orderMeasurableEquiv J).symm := by
-      rw [map_restrict_pathMeasure]
-    _ = ((finiteChainLaw K x 0 (J.orderEmbOfFin rfl)).map
-        (orderMeasurableEquiv J)).map (orderMeasurableEquiv J).symm := rfl
-    _ = finiteChainLaw K x 0 (J.orderEmbOfFin rfl) :=
-      MeasurableEquiv.map_symm_map (orderMeasurableEquiv J)
+  change (pathMeasure K hKadd x).map ((orderMeasurableEquiv J).symm ∘ J.restrict) = _
+  rw [← Measure.map_map (orderMeasurableEquiv J).symm.measurable (Finset.measurable_restrict J),
+    map_restrict_pathMeasure]
+  exact MeasurableEquiv.map_symm_map (orderMeasurableEquiv J)
 
 end Extension
 

@@ -131,41 +131,22 @@ linear part has positive determinant. -/
 private def PosConj (Γ Γ' : Subgroup (AffineGroup 3)) : Prop :=
   ∃ φ : AffineGroup 3, 0 < (φ.linear.det : ℝ) ∧ conjBy φ Γ = Γ'
 
-/-- If the linear parts of two affine maps have positive determinants, so has that of their product.
--/
-private theorem det_mul_pos {φ ψ : AffineGroup 3} (hφ : 0 < (φ.linear.det : ℝ))
-    (hψ : 0 < (ψ.linear.det : ℝ)) : 0 < ((φ * ψ).linear.det : ℝ) := by
-  have h : (φ * ψ).linear = φ.linear * ψ.linear := map_mul AffineEquiv.linearHom φ ψ
-  rw [h, map_mul, Units.val_mul]
-  exact mul_pos hφ hψ
-
-/-- The determinant of the linear part of $\varphi^{-1}$ is the inverse of that of $\varphi$. -/
-private theorem det_inv (φ : AffineGroup 3) :
-    (φ⁻¹.linear.det : ℝ) = (φ.linear.det : ℝ)⁻¹ := by
-  have h : φ⁻¹.linear = φ.linear⁻¹ := map_inv AffineEquiv.linearHom φ
-  rw [h, map_inv, Units.val_inv_eq_inv_val]
-
-/-- The linear parts of $\varphi g \varphi^{-1}$ and of $g$ have the same determinant. -/
-private theorem det_conj (φ g : AffineGroup 3) :
-    ((φ * g * φ⁻¹).linear.det : ℝ) = (g.linear.det : ℝ) := by
-  have h : (φ * g * φ⁻¹).linear = φ.linear * g.linear * φ.linear⁻¹ := by
-    refine (map_mul AffineEquiv.linearHom (φ * g) φ⁻¹).trans ?_
-    rw [map_mul, map_inv]
-    rfl
-  rw [h, map_mul, map_mul, map_inv, mul_comm φ.linear.det, mul_inv_cancel_right]
+/-- The homomorphism sending each invertible affine map of $\mathbb{R}^3$ to the determinant of
+its linear part. -/
+private noncomputable def affDet : AffineGroup 3 →* ℝˣ :=
+  LinearEquiv.det.comp AffineEquiv.linearHom
 
 /-- `PosConj` is reflexive. -/
 private theorem PosConj.refl (Γ : Subgroup (AffineGroup 3)) : PosConj Γ Γ :=
-  ⟨1, by
-    change 0 < ((LinearEquiv.det (1 : E 3 ≃ₗ[ℝ] E 3) : ℝˣ) : ℝ)
-    simp, conjBy_one Γ⟩
+  ⟨1, by change 0 < (affDet 1 : ℝ); simp, conjBy_one Γ⟩
 
 /-- `PosConj` is symmetric. -/
 private theorem PosConj.symm {Γ Γ' : Subgroup (AffineGroup 3)} (h : PosConj Γ Γ') :
     PosConj Γ' Γ := by
   obtain ⟨φ, hφ, rfl⟩ := h
   refine ⟨φ⁻¹, ?_, by rw [← conjBy_mul, inv_mul_cancel, conjBy_one]⟩
-  rw [det_inv]
+  change 0 < (affDet φ⁻¹ : ℝ)
+  rw [map_inv, Units.val_inv_eq_inv_val]
   exact inv_pos.mpr hφ
 
 /-- `PosConj` is transitive. -/
@@ -173,30 +154,20 @@ private theorem PosConj.trans {Γ₁ Γ₂ Γ₃ : Subgroup (AffineGroup 3)} (h�
     (h₂ : PosConj Γ₂ Γ₃) : PosConj Γ₁ Γ₃ := by
   obtain ⟨φ, hφ, rfl⟩ := h₁
   obtain ⟨ψ, hψ, rfl⟩ := h₂
-  exact ⟨ψ * φ, det_mul_pos hψ hφ, conjBy_mul ψ φ Γ₁⟩
+  refine ⟨ψ * φ, ?_, conjBy_mul ψ φ Γ₁⟩
+  change 0 < (affDet (ψ * φ) : ℝ)
+  rw [map_mul, Units.val_mul]
+  exact mul_pos hψ hφ
 
 /-- Two groups of isometries are orientation-preserving affinely equivalent if and only if the
 groups of their elements, seen as affine maps, satisfy `PosConj`. -/
 private theorem affOPEquivalent_iff {G₁ G₂ : Subgroup (EuclideanIsom 3)} :
     AffOPEquivalent G₁ G₂ ↔ PosConj (toAff G₁) (toAff G₂) := by
   refine exists_congr fun φ ↦ and_congr_right fun _ ↦ ?_
-  have h₁ : {h : AffineGroup 3 | ∃ g ∈ G₁, h = φ * g.toAffineEquiv * φ⁻¹} =
-      (conjBy φ (toAff G₁) : Set (AffineGroup 3)) := by
-    ext h
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨_, ⟨g, hg, rfl⟩, rfl⟩
-    · rintro ⟨_, ⟨g, hg, rfl⟩, rfl⟩
-      exact ⟨g, hg, rfl⟩
-  have h₂ : {h : AffineGroup 3 | ∃ g ∈ G₂, h = g.toAffineEquiv} =
-      (toAff G₂ : Set (AffineGroup 3)) := by
-    ext h
-    constructor
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨g, hg, rfl⟩
-    · rintro ⟨g, hg, rfl⟩
-      exact ⟨g, hg, rfl⟩
-  rw [h₁, h₂, SetLike.coe_set_eq]
+  refine Iff.trans ?_ SetLike.coe_set_eq
+  rw [conjBy, toAff, Subgroup.map_map, toAff]
+  refine (congrArg₂ Eq ?_ ?_).to_iff <;>
+    exact Set.ext fun _ ↦ exists_congr fun _ ↦ and_congr_right fun _ ↦ eq_comm
 
 /-! ### Counting classes -/
 
@@ -243,17 +214,13 @@ $G$ are orientation-preserving if and only if `i < 54` or `219 ≤ i`. -/
 private theorem forall_isOrientationPreservingIsom_iff {G : CrystallographicGroup 3} {i : Fin 230}
     (h : PosConj (toAff G.1) (rowGroup i)) :
     (∀ g, g ∈ G.1 → IsOrientationPreservingIsom g) ↔ i.val < 54 ∨ 219 ≤ i.val := by
-  rw [← forall_det_pos_iff]
   obtain ⟨φ, -, h⟩ := h
-  rw [← h]
-  constructor
-  · rintro hG _ ⟨_, ⟨g, hg, rfl⟩, rfl⟩
-    rw [← LinearEquiv.coe_det]
-    exact (hG g hg).trans_eq (det_conj φ g.toAffineEquiv).symm
-  · intro hG g hg
-    have h1 := hG _ ⟨g.toAffineEquiv, ⟨g, hg, rfl⟩, rfl⟩
-    rw [← LinearEquiv.coe_det] at h1
-    exact h1.trans_eq (det_conj φ g.toAffineEquiv)
+  rw [← forall_det_pos_iff, ← h, conjBy, toAff, Subgroup.map_map]
+  simp only [Subgroup.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+  refine forall_congr' fun g ↦ forall_congr' fun _ ↦ ?_
+  rw [IsOrientationPreservingIsom, LinearEquiv.coe_det]
+  exact (congrArg (0 < ·) (LinearMap.det_conj (g.toAffineEquiv.linear : E 3 →ₗ[ℝ] E 3)
+    φ.linear)).symm.to_iff
 
 /-- For every family of groups of isometries, orientation-preserving affine equivalence of the
 groups is an equivalence relation on the index set. -/
@@ -280,8 +247,8 @@ private theorem eq_or_mirrorRow_eq {i j : Fin 230} (h : AffConj (rowGroup i) (ro
   · obtain ⟨ψ, hψ, h'⟩ := exists_affConj_mirrorRow i
     refine Or.inr (congrArg Fin.val (eq_of_posConj
       (i := ⟨mirrorRow i, mirrorRow_lt i.2⟩) ⟨φ * ψ⁻¹, ?_, ?_⟩))
-    · have h1 : (φ * ψ⁻¹).linear = φ.linear * ψ⁻¹.linear := map_mul AffineEquiv.linearHom _ _
-      rw [h1, map_mul, Units.val_mul, det_inv]
+    · change 0 < (affDet (φ * ψ⁻¹) : ℝ)
+      rw [map_mul, map_inv, Units.val_mul, Units.val_inv_eq_inv_val]
       exact mul_pos_of_neg_of_neg hneg (inv_neg''.mpr hψ)
     · rw [← h', ← conjBy_mul, inv_mul_cancel_right, h]
   · exact Or.inl (eq_of_posConj ⟨φ, hpos, h⟩)

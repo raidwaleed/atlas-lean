@@ -86,7 +86,6 @@ theorem ιTensorObj_koszulTensorBraidingIso_hom
         (mapBifunctorFlipBraidingIso L K).hom c).f n) = _
   rw [HomologicalComplex₂.ιTotal_map]
   rw [mapBifunctorFlipBraidingIso_hom_f_f]
-  congr
 
 /-- Let C be preadditive braided monoidal with tensor product additive in both variables. Let I be
 an additive commutative monoid with decidable equality and c a complex shape with TensorSigns

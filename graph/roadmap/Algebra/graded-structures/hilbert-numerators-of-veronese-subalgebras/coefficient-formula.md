@@ -14,6 +14,8 @@ The upper index $m$ bounds the degree; its coefficient need not be nonzero.
 
 ## Depends on
 
+- [The Veronese subalgebra](veronese-subalgebra.md)
+- [Poincaré series for an additive function on graded pieces](../../../RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/poincare-series-of-a-graded-module.md), with dimension over $k$ as the additive function.
 - [Field](../../rings-and-fields/field.md)
 - [Standard Graded Presentation](../../../RingTheory/syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/finite-degree-one-presentations-of-graded-algebr/standard-graded-presentation.md), for a finite collection of degree-one algebra generators.
 - [Krull dimension of a commutative semiring](../../../RingTheory/local-rings/krull-dimension/krull-dimension.md)

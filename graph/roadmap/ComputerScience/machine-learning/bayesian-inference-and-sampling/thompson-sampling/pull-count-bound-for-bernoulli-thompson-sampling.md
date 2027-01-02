@@ -48,6 +48,8 @@ $$
 - [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
 - [Lower-tail Hoeffding inequality for averages](../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-le-neg-le.md)
 - [Convexity of the binary relative entropy](../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/convexity-of-the-binary-relative-entropy.md)
+- [A one-sided empirical divergence below a fixed level has a summable tail](one-sided-empirical-divergence-below-a-fixed-level.md)
+- [Each value of a pull count precedes at most one choice of that arm](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/each-pull-count-value-precedes-at-most-one-choice.md)
 
 ## Expansion
 
@@ -66,12 +68,14 @@ with $D(\varepsilon, \mu_1, \mu_a)$ independent of $T$. The source takes it (p. 
 G. Stoltz, COLT 2011, whose proof of Theorem 3, steps 4–5 (pp. 504–506), bounds the corresponding sum for the full
 divergence $K$ in place of $K^+$.
 
+This bound is on the graph: [a one-sided empirical divergence below a fixed level has a summable tail](one-sided-empirical-divergence-below-a-fixed-level.md), applied to the rewards of arm $a$ with $p=\mu_a$, $q=\mu_1$ and $c=K(\mu_a,\mu_1)/(1+\varepsilon/2)$, bounds the whole series over $s\ge1$, and $K^+$ agrees with $d^+$ there.
+
 A good expansion also states three facts that the proof uses:
 
 - for $T \ge 3$ and $1 \le t < T$, the auxiliary upper index of arm $a$ after $t$ rounds is $1$ when arm $a$ has
   no pulls or only successes in those rounds, and otherwise it is the KL-UCB index of the Bayes-UCB comparison,
   with $m = N_{a,t}$, $s$ the number of successes of arm $a$ in those rounds and level $\gamma = 1/(t \ln(T))$;
-- for every integer $k \ge 0$, at most one round $t + 1 \le T$ that selects arm $a$ has $N_{a,t} = k$;
+- for every integer $k \ge 0$, at most one round $t + 1 \le T$ that selects arm $a$ has $N_{a,t} = k$ ([on the graph](../../reinforcement-learning/bandits-and-exploration/multi-armed-bandits/canonical-bandit-model/each-pull-count-value-precedes-at-most-one-choice.md));
 - the horizon $T = 2$ is handled by $N_{a,2} \le 2$; for $T \ge 3$ the first round is counted separately, and the level
   $\gamma = 1/(t \ln(T))$ lies in $(0, 1)$ for $1 \le t < T$.
 

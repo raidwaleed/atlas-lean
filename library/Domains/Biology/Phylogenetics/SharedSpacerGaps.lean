@@ -829,7 +829,7 @@ private lemma map_gapOf {p : unitInterval} (hp : 0 < (p : ℝ))
     by_cases hi : i ∈ s
     · simpa [hi] using h i hi
     · simp [hi]
-  rw [Measure.map_apply measurable_gapOf (.pi s.countable_toSet fun i _ => ht i), h2,
+  rw [Measure.map_apply measurable_gapOf (.pi s.countable_toSet ht), h2,
     hn n fun i => if i ∈ s then t i else Set.univ,
     ← Finset.prod_subset hsn fun i _ hi => by simp [hi]]
   exact Finset.prod_congr rfl fun i hi => by simp [hi]

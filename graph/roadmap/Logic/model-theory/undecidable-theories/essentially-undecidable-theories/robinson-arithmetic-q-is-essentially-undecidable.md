@@ -6,6 +6,10 @@ Robinson's finitely axiomatized arithmetic Q is essentially undecidable: every c
 
 In particular Q itself, and every consistent theory in the language of arithmetic that contains Q, such as Peano arithmetic, is undecidable.
 
+## Proof sketch
+
+The classical proof shows that every total recursive function is representable in Q, and then applies a diagonal argument: a consistent decidable extension of Q would make the set of Gödel numbers of its theorems strongly representable in Q, which yields a sentence that is provable iff it is not. The [arithmetization and diagonal-lemma page](../../../proof-theory/arithmetization-of-syntax-and-the-diagonal-lemma.md) defines strong representability and states the diagonalization lemma.
+
 ## Depends on
 
 - [Language of arithmetic](../../../first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md)

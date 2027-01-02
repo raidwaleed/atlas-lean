@@ -29,31 +29,31 @@ open scoped ComplexConjugate
 namespace MathlibExt.NumberTheory.SquarefreeBinomial
 
 private lemma reflected_mode (n : ℤ) (c x : AddCircle (1 : ℝ)) :
-    fourier n (c - x) = fourier n c * conj (fourier n x) := by
-  simp only [fourier_apply, sub_eq_add_neg, zsmul_add, zsmul_neg, toCircle_add, toCircle_neg,
+    AddCircle.fourier n (c - x) = AddCircle.fourier n c * conj (AddCircle.fourier n x) := by
+  simp only [AddCircle.fourier_apply, sub_eq_add_neg, zsmul_add, zsmul_neg, toCircle_add, toCircle_neg,
     Circle.coe_mul, Circle.coe_inv_eq_conj]
 
 private def Controlled (f : C(AddCircle (1 : ℝ), ℂ)) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ I : Finset ℤ, ∃ δ : ℝ, 0 < δ ∧
     ∀ (S : Finset ℕ) (x : ℕ → AddCircle (1 : ℝ)) (c : AddCircle (1 : ℝ)),
-    (∀ n ∈ I, n ≠ 0 → ‖∑ i ∈ S, fourier n (x i)‖ ≤ δ * S.card) →
+    (∀ n ∈ I, n ≠ 0 → ‖∑ i ∈ S, AddCircle.fourier n (x i)‖ ≤ δ * S.card) →
     ‖∑ i ∈ S, (f (x i) - f (c - x i))‖ ≤ ε * S.card
 
-private lemma controlled_mode (n : ℤ) : Controlled (fourier n) := by
+private lemma controlled_mode (n : ℤ) : Controlled (AddCircle.fourier n) := by
   intro ε hε
   refine ⟨{n}, ε / 2, by positivity, ?_⟩
   intro S x c h
   by_cases hn : n = 0
-  · simp only [hn, fourier_zero, sub_self, sum_const_zero, norm_zero]
+  · simp only [hn, AddCircle.fourier_zero, sub_self, sum_const_zero, norm_zero]
     positivity
   have hb := h n (mem_singleton_self n) hn
   simp only [reflected_mode, sum_sub_distrib, ← mul_sum, ← map_sum]
   refine (norm_sub_le _ _).trans ?_
-  rw [norm_mul, show ‖fourier n c‖ = 1 from Circle.norm_coe _, Complex.norm_conj]
+  rw [norm_mul, show ‖AddCircle.fourier n c‖ = 1 from Circle.norm_coe _, Complex.norm_conj]
   linarith
 
 private lemma controlled_span {f : C(AddCircle (1 : ℝ), ℂ)}
-    (hf : f ∈ Submodule.span ℂ (Set.range (@fourier 1))) : Controlled f := by
+    (hf : f ∈ Submodule.span ℂ (Set.range (@AddCircle.fourier 1))) : Controlled f := by
   induction hf using Submodule.span_induction with
   | mem f h =>
     obtain ⟨n, rfl⟩ := h
@@ -62,7 +62,7 @@ private lemma controlled_span {f : C(AddCircle (1 : ℝ), ℂ)}
     intro ε hε
     refine ⟨∅, 1, zero_lt_one, ?_⟩
     intro S x c _
-    simp only [ContinuousMap.zero_apply, sub_self, sum_const_zero, norm_zero]
+    simp only [zero_apply, sub_self, sum_const_zero, norm_zero]
     positivity
   | add f g _ _ ih jh =>
     intro ε hε
@@ -74,14 +74,14 @@ private lemma controlled_span {f : C(AddCircle (1 : ℝ), ℂ)}
       (h _ (mem_union_left _ hn) hn').trans (by gcongr; exact min_le_left _ _))
     have he' := hj S x c (fun n hn hn' =>
       (h _ (mem_union_right _ hn) hn').trans (by gcongr; exact min_le_right _ _))
-    simp only [ContinuousMap.add_apply, add_sub_add_comm, sum_add_distrib]
+    simp only [add_apply, add_sub_add_comm, sum_add_distrib]
     exact (norm_add_le _ _).trans ((add_le_add he he').trans (by linarith))
   | smul a f _ ih =>
     intro ε hε
     obtain ⟨I, δ, hδ, hi⟩ := ih (ε / (‖a‖ + 1)) (by positivity)
     refine ⟨I, δ, hδ, ?_⟩
     intro S x c h
-    simp only [ContinuousMap.smul_apply, smul_eq_mul, ← mul_sub, ← mul_sum, norm_mul]
+    simp only [smul_apply, smul_eq_mul, ← mul_sub, ← mul_sum, norm_mul]
     refine (mul_le_mul_of_nonneg_left (hi S x c h) (norm_nonneg a)).trans ?_
     rw [← mul_assoc]
     have : ‖a‖ * (ε / (‖a‖ + 1)) ≤ ε := by field_simp; linarith
@@ -96,12 +96,12 @@ This uses `span_fourier_closure_eq_top`. -/
 theorem fourier_reflection (f : C(AddCircle (1 : ℝ), ℂ)) {ε : ℝ} (hε : 0 < ε) :
     ∃ I : Finset ℤ, ∃ δ : ℝ, 0 < δ ∧
       ∀ (S : Finset ℕ) (x : ℕ → AddCircle (1 : ℝ)) (c : AddCircle (1 : ℝ)),
-      (∀ n ∈ I, n ≠ 0 → ‖∑ i ∈ S, fourier n (x i)‖ ≤ δ * S.card) →
+      (∀ n ∈ I, n ≠ 0 → ‖∑ i ∈ S, AddCircle.fourier n (x i)‖ ≤ δ * S.card) →
       ‖∑ i ∈ S, (f (x i) - f (c - x i))‖ ≤ ε * S.card := by
-  let V := Submodule.span ℂ (Set.range (@fourier 1))
+  let V := Submodule.span ℂ (Set.range (@AddCircle.fourier 1))
   have hd : f ∈ closure (V : Set C(AddCircle (1 : ℝ), ℂ)) := by
     rw [← Submodule.topologicalClosure_coe]
-    simp [V, span_fourier_closure_eq_top]
+    simp [V, AddCircle.span_fourier_closure_eq_top]
   obtain ⟨g, hg, he⟩ := Metric.mem_closure_iff.mp hd (ε / 4) (by positivity)
   obtain ⟨I, δ, hδ, hi⟩ := controlled_span hg (ε / 2) (by positivity)
   refine ⟨I, δ, hδ, ?_⟩

@@ -1,6 +1,6 @@
 # Gill's steady tropical response to equatorially symmetric heating
 
-Gill (1980) states that in the damped steady long-wave equatorial beta-plane shallow-water model driven by equatorially symmetric localized heating that is Gaussian in latitude, nonnegative and not identically zero, the bounded response separates into an eastward-decaying Kelvin wave and a westward-decaying planetary Rossby wave with off-equatorial low-pressure gyres.
+Gill (1980) states that in the damped steady long-wave equatorial beta-plane shallow-water model driven by equatorially symmetric localized heating that is Gaussian in latitude, nonnegative and not identically zero, the bounded response separates into an eastward-decaying Kelvin wave and a westward-decaying planetary Rossby wave.
 
 Work in dimensionless equatorial beta-plane units (length scale $(c/(2\beta))^{1/2}$, velocity scale $c$) with equal Rayleigh friction and Newtonian cooling rate $\varepsilon > 0$. The steady long-wave system below for horizontal velocity $(u, v)$ and geopotential perturbation $p$ on $\mathbb{R}^2$, driven by heating $Q(x, y)$, uses the long-wave approximation of Gill (1980, Section 2, eq. (2.12), p. 450), in which $\varepsilon v$ is neglected in the meridional momentum balance so that the zonal flow is geostrophic:
 
@@ -32,19 +32,14 @@ Gill (1980, Section 2, eqs. (2.6), (2.8) and (2.11), p. 450, and Sections 3–4,
 4. for $x > L$, $q_2(x) = 0$ and $q_0(x) = q_0(L)\,e^{-\varepsilon(x - L)}$ (the Kelvin component decays eastward), and for $x < -L$, $q_0(x) = 0$ and $q_2(x) = q_2(-L)\,e^{3\varepsilon(x + L)}$ (the long-Rossby component decays westward, three times faster);
 5. if $F \ge 0$ and $F \not\equiv 0$, then $u(x, 0) < 0$ for every $x > L$ and $u(x, 0) > 0$ for every $x < -L$.
 
+## Proof sketch
+
+The proof uses [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md).
+
 ## Remarks
 
 - Gill (1980, Sections 3–4, pp. 451–455) states further that the vertical velocity is $w = \varepsilon p + Q$, and that when $F \ge 0$ and $F \not\equiv 0$, west of the forcing the geopotential $p(x, y) = \frac{1}{2}q_2(x)(1 + y^2)e^{-y^2/4}$ attains its off-equatorial minima at $y = \pm\sqrt{3}$ (the low-pressure gyres).
 - Matsuno (1966, Section 3), Gill (1982, Section 11.12) and Vallis (2017, Section 8.4) state that $q_0$ and $q_2$ are the amplitudes of the Kelvin mode and of the lowest symmetric long Rossby mode of the equatorial wave spectrum.
-
-## Depends on
-
-- [Rotating shallow-water equations on the f-plane and beta-plane](f-plane-and-beta-plane-shallow-water-equations.md)
-- [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md)
-
-## Proof depends on
-
-- [Matsuno equatorial wave spectrum and the equatorial Kelvin wave](equatorial-beta-plane-kelvin-and-matsuno-waves.md)
 
 ## Sources
 

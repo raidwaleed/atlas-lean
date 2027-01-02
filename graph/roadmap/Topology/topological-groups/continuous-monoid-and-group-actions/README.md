@@ -17,5 +17,5 @@ Rotating a point on a circle varies continuously when both the angle and the poi
 
 ## In Mathlib
 
-- [Continuity in the point for each fixed scalar](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/ConstMulAction.lean#L60 "ContinuousConstSMul")
-- [The homeomorphism identifying the acting type with its domain-action copy](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Constructions/DomMulAct.lean#L48 "DomMulAct.mkHomeomorph")
+- [Continuity in the point for each fixed scalar](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/ConstMulAction.lean#L65 "ContinuousConstSMul")
+- [The homeomorphism identifying the acting type with its domain-action copy](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Constructions/DomMulAct.lean#L48 "DomMulAct.mkHomeomorph")

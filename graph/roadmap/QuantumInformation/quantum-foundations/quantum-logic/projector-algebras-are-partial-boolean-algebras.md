@@ -1,6 +1,6 @@
 # Projector algebras are partial Boolean algebras
 
-Let $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ and let $\mathcal{H}$ be a nonzero $\mathbb{K}$-Hilbert space, finite-dimensional or not. The orthogonal projections on $\mathcal{H}$, with $1 = I$, $0 = 0$, $E \odot F$ iff $EF = FE$, $\neg E = I - E$, $E \vee F = E + F - EF$ and $E \wedge F = EF$, form a [partial Boolean algebra](satisfiability-in-projector-partial-algebras.md). So every member of $\mathbf{P}(\mathbb{K}^{<\omega})$ and of $\mathbf{P}(\mathbb{K}^\infty)$ is a partial Boolean algebra.
+Let $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ and let $\mathcal{H}$ be a nonzero $\mathbb{K}$-Hilbert space, finite-dimensional or not. The orthogonal projections on $\mathcal{H}$, with $1 = I$, $0 = 0$, $E \odot F$ iff $EF = FE$, $\neg E = I - E$, $E \vee F = E + F - EF$ and $E \wedge F = EF$, form a [partial Boolean algebra](is-partial-boolean-algebra.md). So every member of $\mathbf{P}(\mathbb{K}^{<\omega})$ and of $\mathbf{P}(\mathbb{K}^\infty)$ is a partial Boolean algebra.
 
 ## Sources
 

@@ -32,7 +32,7 @@ $$\widehat{\mathcal J}''(R^*)[h,h] = \int_Q\big(\beta h + \tilde\rho_h\big)h\,dx
 
 where $\tilde\rho_h$ is the derivative at $R^*$, in the direction $h$, of the control-to-costate map $R \mapsto \rho$, and $C(R^*)$ is the critical cone of the source's Definition 6.2: the set of $h \in \mathcal U \cap L^\infty(Q)$ with $h = 0$ a.e. where $\rho^* + \beta R^* \ne 0$, $h \ge 0$ a.e. where $\rho^* + \beta R^* = 0$ and $R^* = R_{\min}$, and $h \le 0$ a.e. where $\rho^* + \beta R^* = 0$ and $R^* = R_{\max}$. Then there are $\lambda, \theta > 0$ with $\widehat{\mathcal{J}}(R) \ge \widehat{\mathcal{J}}(R^*) + \theta\|R - R^*\|_{L^2(Q)}^2$ for all $R \in \mathcal U_{\mathrm{ad}}$ with $\|R - R^*\|_{L^2(Q)} < \lambda$; thus $R^*$ is a strict local minimizer on $\mathcal U_{\mathrm{ad}}$.
 
-## Expansion
+## Proof sketch
 
 The singular potential keeps $\varphi$ in $[-1,1]$, but its derivative blows up at $\pm1$; the key a priori estimate is the uniform separation property, which in two dimensions follows from higher-order energy estimates and makes $\Psi$ effectively smooth along the solution. The mass constraint on $R$ ensures that the spatial mean of $\varphi$, which evolves by $\frac{d}{dt}\overline{\varphi} = \overline{R}$ (since $S$ has zero mean), stays away from $\pm 1$. With strong solutions and Lipschitz dependence, the control-to-state map is Fréchet (and twice) differentiable; existence follows from weak compactness of $\mathcal{U}_{\mathrm{ad}}$ and weak lower semicontinuity of $\mathcal{J}$, the first-order condition from the linearized system and its adjoint, and the quadratic growth from a standard second-order argument on the reduced cost.
 

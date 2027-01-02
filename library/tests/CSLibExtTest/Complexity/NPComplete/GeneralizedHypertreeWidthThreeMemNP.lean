@@ -18,12 +18,13 @@ example : generalizedHypertreeWidthThreeDec ∈ Cslib.Complexity.NP :=
   generalizedHypertreeWidthThree_mem_NP
 
 -- No edge is needed for an empty bag, even when there are no vertices.
-example : Accept (0, []) [(0, [])] := by
-  simp [Accept, WellFormed, Guarded, OrderedBags]
+example : verify ((0, []), [(0, [])]) = true := by decide
 
 -- Gaps in the ranks and repeated vertices and edges are harmless.
-example : Accept (8, [[7, 7], [7, 7]]) [(5, [7])] := by
-  simp [Accept, WellFormed, Guarded, OrderedBags]
+example : verify ((8, [[7, 7], [7, 7]]), [(5, [7])]) = true := by decide
+
+-- The same bag cannot certify an instance with a label outside the vertex range.
+example : verify ((7, [[7, 7], [7, 7]]), [(5, [7])]) = false := by decide
 
 -- A single bag can use three different guards, but not four.
 example : Guarded [[0], [1], [2]] [0, 1, 2] := by

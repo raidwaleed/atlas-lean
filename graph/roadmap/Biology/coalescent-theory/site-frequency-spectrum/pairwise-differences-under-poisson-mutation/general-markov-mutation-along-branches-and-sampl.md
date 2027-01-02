@@ -6,6 +6,10 @@ If $Q$ is reversible with respect to $\pi$, two samples whose pair coalescence t
 
 $$\mathbb{P}(\text{identical in state}) = \sum_i \pi_i\, \mathbb{E}\bigl[(e^{\theta \tau Q})_{ii}\bigr].$$
 
+## Proof sketch
+
+Conditional on $\tau$, the two lineages are joined by a path of length $2\tau$, and reversibility turns the sum over the root type into $\sum_i \pi_i (e^{\theta \tau Q})_{ii}$. Reversibility is used only for this closed formula.
+
 ## Depends on
 
 - [Rate matrix](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)

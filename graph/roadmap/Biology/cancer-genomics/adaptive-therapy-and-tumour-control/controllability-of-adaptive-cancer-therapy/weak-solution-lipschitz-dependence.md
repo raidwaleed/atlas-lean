@@ -9,8 +9,7 @@ Miranville, Theorem 2.6 (iii)). Let the model `P` satisfy the hypotheses (H1)–
 `‖u - u'‖_{H¹(0,T;H¹)}` and `‖z - z'‖_{L^∞(0,T;L²) ∩ L²(0,T;H¹)}` is at most
 `C ‖χ - χ'‖_{L²(Q)}`, each component norm separately (`Model.DifferenceBound`).
 
-The hypotheses `χ₂ ≥ 0` and `χ₂' ≥ 0` are added to the printed wording of Theorem 2.6 (iii),
-"For every couple of controls `χ, χ̄ ∈ U_R` with associated solutions to the state system".
+The hypotheses `χ₂ ≥ 0` and `χ₂' ≥ 0` are added to the printed wording of Theorem 2.6 (iii).
 
 ## Sources
 

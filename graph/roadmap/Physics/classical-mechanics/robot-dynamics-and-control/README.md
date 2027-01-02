@@ -2,6 +2,11 @@
 
 Rigid-body spatial inertia, Lie-algebraic Newton–Euler equations, Euler–Lagrange open-chain manipulator equations and their structural properties, recursive Newton–Euler inverse dynamics, nonholonomic Lagrange–d'Alembert dynamics, and feedback stabilization, with safety-critical synthesis: computed-torque, passivity-based and adaptive tracking, operational-space and impedance control, LQR tracking, control Lyapunov and barrier functions, input-to-state stability and safety, and robust tube MPC.
 
+Mathematics Subject Classification (MSC2020): 70E60, 93C85.
+
+- [Motion and feedback laws of robots and manipulators: core results](motion-and-feedback-laws-of-robots-core-results.md)
+- [Robotics and automated systems: core results](robotics-and-automated-systems-core-results.md)
+
 ## Rigid-body and open-chain manipulator dynamics
 
 - [Spatial inertia matrix and rigid-body kinetic energy](spatial-inertia-matrix-and-rigid-body-kinetic-energy.md)

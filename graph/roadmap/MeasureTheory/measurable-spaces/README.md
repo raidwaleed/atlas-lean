@@ -1,6 +1,10 @@
 # Measurable spaces and measurable functions
 
 σ-algebras and their generation, measurable maps and isomorphisms, product and countably generated σ-algebras, and Borel structures on topological and Polish spaces. Measures and their extensions are in Measures and measurable sets.
+
+Mathematics Subject Classification (MSC2020): 28A05.
+
+- [Generation of sigma-algebras and the Borel separation theorem of Lusin: core results](generation-of-sigma-algebras-core-results.md)
 - [Countably generated σ-algebras](countably-generated-algebras/README.md)
 - [Cylinder sets](cylinder-sets/README.md)
 - [Eventually measurable sets](eventually-measurable-sets/README.md)

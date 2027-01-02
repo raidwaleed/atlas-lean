@@ -35,6 +35,7 @@ import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
+import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 import Mathlib.MeasureTheory.Function.Floor
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 import Mathlib.MeasureTheory.Function.UniformIntegrable
@@ -393,6 +394,15 @@ private theorem mk_ae {Ω : Set (Sp d)} {f : Sp d → ℝ} (h : MemLp f 2 (𝓛 
     mk Ω f =ᵐ[𝓛 Ω] f := by
   rw [mk, dite_eq_left h]
   exact h.coeFn_toLp
+
+/-- An a.e. nonnegative function has an a.e. nonnegative `mk` representative, even when
+it is not square integrable and `mk` returns zero. -/
+private lemma mk_nonneg_ae {Ω : Set (Sp d)} {f : Sp d → ℝ} (hf : ∀ᵐ x ∂𝓛 Ω, 0 ≤ f x) :
+    ∀ᵐ x ∂𝓛 Ω, 0 ≤ mk Ω f x := by
+  by_cases h : MemLp f 2 (𝓛 Ω)
+  · filter_upwards [mk_ae h, hf] with x hx hfx using hfx.trans_eq hx.symm
+  · rw [mk, dite_eq_right h]
+    filter_upwards [Lp.coeFn_zero ℝ 2 (𝓛 Ω)] with x hx using le_of_eq hx.symm
 
 /-- `H¹(Ω)` as the graph of the weak gradient. -/
 private noncomputable def gradSub (Ω : Set (Sp d)) : Submodule ℝ (WithLp 2 (HH Ω × KK Ω)) :=
@@ -1300,12 +1310,13 @@ private theorem msc_mk_meas {α β : Type*} [MeasurableSpace α] [MeasurableSpac
         (fun t => eLpNorm (fun x => v (t, x) - w x) 2 ν) fun _ => edist 0 w := by
     funext t
     by_cases ht : eLpNorm (fun x => v (t, x)) 2 ν < ⊤
-    · have ht' : MemLp (fun x => v (t, x)) 2 ν := ht
+    · have ht' : MemLp (fun x => v (t, x)) 2 ν :=
+        (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ht
       rw [piecewise_eq_of_mem _ _ _ ht, eDist_eq_eNorm_sub, msc_mk_of ht', Lp.eNorm_def]
       refine eLpNorm_congr_ae ?_
       filter_upwards [Lp.coeFn_sub (ht'.toLp _) w, ht'.coeFn_toLp] with x h1 h2
       rw [h1, Pi.sub_apply, h2]
-    · have ht' : ¬ MemLp (fun x => v (t, x)) 2 ν := ht
+    · have ht' : ¬ MemLp (fun x => v (t, x)) 2 ν := fun h => ht h.eLpNorm_lt_top
       rw [piecewise_eq_of_notMem _ _ _ ht, msc_mk, dite_eq_right ht']
   rw [h1]
   exact Measurable.piecewise hS (msc_nm (v := fun z => v z - w z.2)
@@ -2143,7 +2154,7 @@ private lemma geo_near_i {Ω : Set (Sp dm)} (hb : Bornology.IsBounded Ω) (v : V
       (𝓛 Ω) :=
     (geo_c_cont_memLp hb (geo_c_grad hψ).1 2).sub (geo_vv_vec v).2.2
   rw [geo_dist ht]
-  refine ENNReal.toReal_mono h5.ne (eLpNorm_mono_ae
+  refine ENNReal.toReal_mono h5.eLpNorm_ne_top (eLpNorm_mono_ae
     (ht.aestronglyMeasurable.sub (Lp.memLp _).aestronglyMeasurable) (.of_forall fun x => ?_))
   have h6 := geo_a_grad ψ x (EuclideanSpace.single i 1)
   simp only [EuclideanSpace.inner_single_right, conj_trivial, one_mul] at h6
@@ -2910,7 +2921,7 @@ private lemma sob_s6 (hdm : dm = 2 ∨ dm = 3) (hd : Dm Ω) : ∃ C : ℝ≥0∞
     have hA : ∫⁻ x in Ω, ‖ζ x‖ₑ ^ 6 ≠ ⊤ := by
       have h2 := lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top (p := 6) (by norm_num)
         (by norm_num) ((hw.1.continuous.memLp_of_hasCompactSupport (μ := volume)
-          hw.2.1).restrict Ω)
+          hw.2.1).restrict Ω).eLpNorm_lt_top
       simpa using h2.ne
     norm_num only [Nat.reduceMul] at h1
     set A := ∫⁻ x in Ω, ‖ζ x‖ₑ ^ 6
@@ -2942,7 +2953,7 @@ private theorem sob6 {Ω : Set (Sp dm)} (hdm : dm = 2 ∨ dm = 3) (hΩ : Dm Ω) 
   suffices h1 : ∀ u : VV Ω, eLpNorm (inc Ω u) 6 (𝓛 Ω) ≤ C ^ (1 / 6 : ℝ) * ‖u‖ₑ by
     refine ⟨(C ^ (1 / 6 : ℝ)).toReal, ENNReal.toReal_nonneg, fun u => ?_⟩
     rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hC', ofReal_norm]
-    exact ⟨(h1 u).trans_lt (by finiteness), h1 u⟩
+    exact ⟨(memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 ((h1 u).trans_lt (by finiteness)), h1 u⟩
   intro u
   obtain ⟨w, hw, hwt⟩ := mem_closure_iff_seq_limit.1 (show u ∈ closure {w | ∃ ζ, IsRes Ω ζ w} from
     Metric.mem_closure_iff.2 fun ε hε => by
@@ -3139,18 +3150,8 @@ private lemma cal_ibp {f φ : Sp dm → ℝ} (hf : ContDiff ℝ 1 f) (hφ : IsTe
 private lemma cal_mkVV {f : Sp dm → ℝ} {g : Fin dm → Sp dm → ℝ}
     (hf : MemLp f 2 (𝓛 Ω)) (hg : ∀ i, MemLp (g i) 2 (𝓛 Ω))
     (h : ∀ i, IsWeakPartialDerivOn Ω i f (g i)) :
-    ∃ w : VV Ω, inc Ω w = mk Ω f ∧ ∀ i, gr Ω w i = mk Ω (g i) := by
-  refine ⟨⟨WithLp.toLp 2 (mk Ω f, WithLp.toLp 2 fun i => mk Ω (g i)), ?_⟩, rfl, fun i => rfl⟩
-  refine (mem_gradSub _).2 fun i ψ hψ => ?_
-  have e1 : ∫ x in Ω, mk Ω f x * ∂ₚ i ψ x = ∫ x in Ω, f x * ∂ₚ i ψ x := by
-    refine integral_congr_ae ?_
-    filter_upwards [mk_ae hf] with x hx
-    rw [hx]
-  have e2 : ∫ x in Ω, mk Ω (g i) x * ψ x = ∫ x in Ω, g i x * ψ x := by
-    refine integral_congr_ae ?_
-    filter_upwards [mk_ae (hg i)] with x hx
-    rw [hx]
-  exact e1.trans ((h i ψ hψ).trans (congrArg Neg.neg e2.symm))
+    ∃ w : VV Ω, inc Ω w = mk Ω f ∧ ∀ i, gr Ω w i = mk Ω (g i) :=
+  geo_mkVV hf hg h
 
 private lemma cal_ii (a b : HH Ω) : Integrable (fun x => a x * b x) (𝓛 Ω) :=
   (Lp.memLp a).integrable_mul (Lp.memLp b)
@@ -3976,7 +3977,8 @@ private lemma rfl_norm (hρ : ContDiff ℝ 3 ρ) (h : E2Geo ρ x0 r K R S A) {f 
       exact h.K_pos
     refine (ENNReal.rpow_le_rpow_of_exponent_le h3 (z := 1) ?_).trans (ENNReal.rpow_one _).le
     norm_num
-  exact ⟨h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf), h1⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)), h1⟩
 
 end Meas
 
@@ -4320,8 +4322,8 @@ private lemma rfl_func {μ ν : Measure (Sp dm)} {T : Sp dm → Sp dm} {K : ℝ}
   refine (rfl_cs e3.1 hb).trans ?_
   have e5 : (eLpNorm (fun x => (f - g : Lp ℝ 2 μ) (T x)) 2 ν).toReal ≤ K * ‖f - g‖ := by
     rw [Lp.norm_def]
-    have := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp (f - g)).ne)
-      e3.2
+    have := ENNReal.toReal_mono
+      (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (Lp.memLp (f - g)).eLpNorm_ne_top) e3.2
     rwa [ENNReal.toReal_mul, ENNReal.toReal_ofReal hK] at this
   calc _ ≤ K * ‖f - g‖ * (eLpNorm b 2 ν).toReal := by gcongr
     _ = _ := by ring
@@ -4679,7 +4681,8 @@ private lemma rfl_mulbd {s : Set (Sp dm)} (hs : MeasurableSet s) {c f : Sp dm �
     rw [abs_mul]
     gcongr
     exact hb x hx
-  exact ⟨h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf), h1⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+    (h1.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hf.eLpNorm_lt_top)), h1⟩
 
 private lemma rfl_det_cont (h : E2Geo ρ x0 r K R S A) :
     ContinuousOn (fun x => |(fderiv ℝ R x).det|) (ball x0 r) := fun x hx => by
@@ -4700,7 +4703,7 @@ private lemma rfl_E_int (hρ : ContDiff ℝ 3 ρ) (h : E2Geo ρ x0 r K R S A) {p
 
 private lemma rfl_lpn {Ω : Set (Sp dm)} (f : HH Ω) :
     eLpNorm f 2 (𝓛 Ω) = ofReal ‖f‖ := by
-  rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.memLp f).ne]
+  rw [Lp.norm_def, ENNReal.ofReal_toReal (Lp.memLp f).eLpNorm_ne_top]
 
 private lemma rfl_nrm {Ω : Set (Sp dm)} (j : VV Ω) : ‖inc Ω j‖ ≤ ‖j‖ ∧ ∀ l, ‖gr Ω j l‖ ≤ ‖j‖ := by
   have h := vv_nsq j
@@ -4760,7 +4763,7 @@ private lemma rfl_D_bd (hρ : ContDiff ℝ 3 ρ) (h : E2Geo ρ x0 r K R S A) (j 
       nsmul_eq_mul]
     refine ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (by linarith) ?_)
     exact mul_nonneg hKK (norm_nonneg j)
-  exact ⟨hle.trans_lt ENNReal.ofReal_lt_top, hle⟩
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (hle.trans_lt ENNReal.ofReal_lt_top), hle⟩
 
 private lemma rfl_nE {p q : Sp dm → ℝ} (hρ : ContDiff ℝ 3 ρ) {s t C : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t)
     (hp : MemLp p 2 (𝓛 (rfl_Q ρ x0 r)) ∧
@@ -5129,11 +5132,13 @@ private lemma h2a_lim {b G : ℕ → Sp dm → ℝ} {f g : Sp dm → ℝ} {B l :
   refine (add_zero (l * _) ▸ h1.add (squeeze_zero_norm'
     (f := fun n => ∫ x, f x * (b n x * (G n - g) x)) ?_ h2)).congr' ?_
   · filter_upwards [hG.eventually_lt_const ENNReal.zero_lt_top] with n hn
+    replace hn := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
     refine (norm_integral_le_of_norm_le ((rfl_im hf.abs (MemLp.abs hn)).const_mul B)
       (.of_forall (bd n))).trans ?_
     rw [integral_const_mul]
     exact mul_le_mul_of_nonneg_left (h2a_ca hf hn) ((abs_nonneg _).trans (hB 0 0))
   · filter_upwards [hG.eventually_lt_const ENNReal.zero_lt_top] with n hn
+    replace hn := (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 hn
     rw [← integral_add (((rfl_im hf.abs hg.abs).const_mul B).mono' (me n hg) (.of_forall (bd n)))
       (((rfl_im hf.abs (MemLp.abs hn)).const_mul B).mono' (me n hn) (.of_forall (bd n)))]
     exact integral_congr_ae (.of_forall fun x => by simp only [Pi.sub_apply]; ring)
@@ -7850,24 +7855,31 @@ private theorem phv_L1 (hΩ : Dm Ω) (u : HH Ω) : Integrable (fun x => u x) (�
   have := phv_fin hΩ
   (Lp.memLp u).integrable one_le_two
 
+/-- On a finite-volume domain, for `H¹` phase fields and an `H¹` temperature bounded above
+and away from zero by positive constants a.e., smoothing data satisfying `Sm` give the
+constant-entropy temperature formula a.e. -/
+private lemma tsn_ae_of_pb [hfin : IsFiniteMeasure (𝓛 Ω)] {R : HH Ω →L[ℝ] HH Ω}
+    {Rv : VV Ω →L[ℝ] VV Ω} {M : ℝ} (hR : Sm Ω R Rv M) {θ : VV Ω} (hθ : Pb Ω (inc Ω θ))
+    (φm φ : VV Ω) : ∀ᵐ x ∂𝓛 Ω, tsn Ω R θ φm φ x =
+      inc Ω θ x * Real.exp (-(R (inc Ω φ - inc Ω φm) x)) := by
+  obtain ⟨m, K, hm, hK⟩ := hθ
+  refine mk_ae (MemLp.of_bound ((Lp.aestronglyMeasurable _).mul
+    (Real.continuous_exp.comp_aestronglyMeasurable (Lp.aestronglyMeasurable _).neg))
+    (K * Real.exp (M * ‖inc Ω φ - inc Ω φm‖)) ?_)
+  filter_upwards [hK, hR.sup (inc Ω φ - inc Ω φm)] with x h1 h2
+  rw [Real.norm_eq_abs, abs_mul, Real.abs_exp, abs_of_pos (hm.trans_le h1.1)]
+  exact mul_le_mul h1.2 (Real.exp_le_exp.2 ((neg_le_abs _).trans h2)) (Real.exp_pos _).le
+    ((hm.trans_le h1.1).le.trans h1.2)
+
 /-- The temperature `tsn` is given by its formula and is nonnegative. -/
 private theorem phv_t (hΩ : Dm Ω) {R : HH Ω →L[ℝ] HH Ω} {Rv : VV Ω →L[ℝ] VV Ω} {M : ℝ}
     (hR : Sm Ω R Rv M) {φm θ φ : VV Ω} (hθ : Pb Ω (inc Ω θ)) :
     ∀ᵐ x ∂𝓛 Ω, 0 < inc Ω θ x ∧ tsn Ω R θ φm φ x =
       inc Ω θ x * Real.exp (-(R (inc Ω φ - inc Ω φm) x)) := by
   have := phv_fin hΩ
+  have ht := tsn_ae_of_pb hR hθ φm φ
   obtain ⟨m, K, hm, hK⟩ := hθ
-  have h : MemLp (fun x => inc Ω θ x * Real.exp (-(R (inc Ω φ - inc Ω φm) x))) 2
-      (𝓛 Ω) := by
-    refine MemLp.of_bound ((Lp.aestronglyMeasurable _).mul
-      (Real.continuous_exp.comp_aestronglyMeasurable (Lp.aestronglyMeasurable _).neg))
-      (K * Real.exp (M * ‖inc Ω φ - inc Ω φm‖)) ?_
-    filter_upwards [hK, hR.sup (inc Ω φ - inc Ω φm)] with x h1 h2
-    rw [Real.norm_eq_abs, abs_mul, Real.abs_exp, abs_of_pos (hm.trans_le h1.1)]
-    exact mul_le_mul h1.2 (Real.exp_le_exp.2 ((neg_le_abs _).trans h2)) (Real.exp_pos _).le
-      ((hm.trans_le h1.1).le.trans h1.2)
-  filter_upwards [mk_ae h, hK] with x h1 h2
-  exact ⟨hm.trans_le h2.1, h1⟩
+  filter_upwards [ht, hK] with x h1 h2 using ⟨hm.trans_le h2.1, h1⟩
 
 private theorem phv_sq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (a b : E) :
     ‖a‖ ^ 2 / 2 ≤ ‖b‖ ^ 2 / 2 + ⟪a, a - b⟫ := by
@@ -8429,16 +8441,8 @@ private theorem phs_sc {A a E I G τ D : ℝ} (hA : 0 ≤ A) (ha : 0 ≤ a) (hE 
 private theorem phs_nn (R : HH Ω →L[ℝ] HH Ω) {θ : VV Ω} (hθ : Pb Ω (inc Ω θ)) (φm φ : VV Ω) :
     0 ≤ ∫ x in Ω, tsn Ω R θ φm φ x := by
   obtain ⟨m, M, hm, h⟩ := hθ
-  refine integral_nonneg_of_ae ?_
-  rw [tsn]
-  by_cases hf : MemLp (fun x => inc Ω θ x * Real.exp (-(R (inc Ω φ - inc Ω φm) x))) 2
-      (𝓛 Ω)
-  · filter_upwards [h, mk_ae hf] with x h1 h2
-    rw [h2]
-    exact mul_nonneg (hm.le.trans h1.1) (Real.exp_nonneg _)
-  · rw [mk, dite_eq_right hf]
-    filter_upwards [Lp.coeFn_zero ℝ 2 (𝓛 Ω)] with x h2
-    rw [h2]
+  refine integral_nonneg_of_ae (mk_nonneg_ae ?_)
+  filter_upwards [h] with x hx using mul_nonneg (hm.le.trans hx.1) (Real.exp_nonneg _)
 
 /-- The integral of `|φ|` is controlled by the energy. -/
 private theorem phs_l1 (hΩ : Dm Ω) {c : ℝ} {b Bh : ℝ → ℝ} (hb : Rg p c b Bh) (u : HH Ω) :
@@ -8671,52 +8675,43 @@ private theorem sch_tsn (hΩ : Dm Ω) {R : HH Ω →L[ℝ] HH Ω} {Rv : VV Ω �
     (hR : Sm Ω R Rv M) {θ : VV Ω} (hθ : Pb Ω (inc Ω θ)) (φm φ : VV Ω) :
     Pb Ω (tsn Ω R θ φm φ) := by
   have := conv_finite hΩ.2.1
+  have ht := tsn_ae_of_pb hR hθ φm φ
   obtain ⟨m, B, hm, hB⟩ := hθ
-  obtain ⟨w, hw⟩ : ∃ w, w = R (inc Ω φ - inc Ω φm) := ⟨_, rfl⟩
-  obtain ⟨A, hA⟩ : ∃ A, ∀ᵐ x ∂𝓛 Ω, |w x| ≤ A := ⟨_, hw ▸ hR.sup _⟩
-  have hb : ∀ᵐ x ∂𝓛 Ω, m * Real.exp (-A) ≤ inc Ω θ x * Real.exp (-(w x)) ∧
-      inc Ω θ x * Real.exp (-(w x)) ≤ |B| * Real.exp A := by
-    filter_upwards [hB, hA] with x h1 h2
-    have h3 := abs_le.1 h2
-    exact ⟨mul_le_mul h1.1 (Real.exp_le_exp.2 (by linarith)) (Real.exp_nonneg _)
-      (hm.le.trans h1.1), mul_le_mul (h1.2.trans (le_abs_self B))
-        (Real.exp_le_exp.2 (by linarith)) (Real.exp_nonneg _) (abs_nonneg _)⟩
-  have hf : MemLp (fun x => inc Ω θ x * Real.exp (-(w x))) 2 (𝓛 Ω) := by
-    refine MemLp.of_bound ((Lp.aestronglyMeasurable _).mul
-      (Real.continuous_exp.comp_aestronglyMeasurable (Lp.aestronglyMeasurable w).neg))
-      (|B| * Real.exp A) ?_
-    filter_upwards [hb] with x h1
-    rw [Real.norm_eq_abs, abs_of_nonneg (le_trans (by positivity) h1.1)]
-    exact h1.2
+  let A := M * ‖inc Ω φ - inc Ω φm‖
   refine ⟨m * Real.exp (-A), |B| * Real.exp A, by positivity, ?_⟩
-  rw [tsn, ← hw]
-  filter_upwards [hb, mk_ae hf] with x h1 h2
-  rwa [h2]
+  filter_upwards [ht, hB, hR.sup (inc Ω φ - inc Ω φm)] with x hx h1 h2
+  rw [hx]
+  exact ⟨mul_le_mul h1.1 (Real.exp_le_exp.2 (neg_le_neg (abs_le.1 h2).2))
+    (Real.exp_nonneg _) (hm.le.trans h1.1), mul_le_mul (h1.2.trans (le_abs_self B))
+      (Real.exp_le_exp.2 ((neg_le_abs _).trans h2)) (Real.exp_nonneg _) (abs_nonneg _)⟩
+
+/-- With `ε > 0`, the truncation of a nonnegative scalar lies in `[0, 1 / ε]`. -/
+private lemma fe_bounds {ε t : ℝ} (hε : 0 < ε) (ht : 0 ≤ t) :
+    0 ≤ t / (1 + ε * t) ∧ t / (1 + ε * t) ≤ 1 / ε := by
+  refine ⟨by positivity, ?_⟩
+  rw [div_le_div_iff₀ (by positivity) hε]
+  linarith
+
+/-- On a finite-volume domain, for `ε > 0` and `μ ∈ H¹`, the truncated heat source agrees
+almost everywhere with the truncation of the squared gradient. -/
+private lemma fe_ae [hfin : IsFiniteMeasure (𝓛 Ω)] {ε : ℝ} (hε : 0 < ε) (μ : VV Ω) :
+    fe Ω ε μ =ᵐ[𝓛 Ω] fun x => (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2) := by
+  have hs : AEMeasurable (fun x => ∑ i, gr Ω μ i x ^ 2) (𝓛 Ω) :=
+    Finset.aemeasurable_fun_sum _ fun i _ =>
+      (Lp.aestronglyMeasurable (gr Ω μ i)).aemeasurable.pow_const 2
+  refine mk_ae (.of_bound (hs.div ((hs.const_mul ε).const_add 1)).aestronglyMeasurable (1 / ε)
+    (.of_forall fun x => ?_))
+  have hb := fe_bounds hε (show 0 ≤ ∑ i, gr Ω μ i x ^ 2 by positivity)
+  rw [Real.norm_of_nonneg hb.1]
+  exact hb.2
 
 /-- The truncated heat source is bounded. -/
 private theorem sch_fe (hΩ : Dm Ω) {ε : ℝ} (hε : 0 < ε) (μ : VV Ω) :
     ∀ᵐ x ∂𝓛 Ω, 0 ≤ fe Ω ε μ x ∧ fe Ω ε μ x ≤ 1 / ε := by
   have := conv_finite hΩ.2.1
-  have hb : ∀ t : ℝ, 0 ≤ t → 0 ≤ t / (1 + ε * t) ∧ t / (1 + ε * t) ≤ 1 / ε := fun t ht => by
-    refine ⟨by positivity, ?_⟩
-    rw [div_le_div_iff₀ (by positivity) hε]
-    linarith
-  have hb' : ∀ x, 0 ≤ (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2) ∧
-      (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2) ≤ 1 / ε :=
-    fun x => hb _ (Finset.sum_nonneg fun i _ => sq_nonneg _)
-  have hs : AEMeasurable (fun x => ∑ i, gr Ω μ i x ^ 2) (𝓛 Ω) :=
-    Finset.aemeasurable_fun_sum _ fun i _ =>
-      (Lp.aestronglyMeasurable (gr Ω μ i)).aemeasurable.pow_const 2
-  have hf : MemLp (fun x => (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2)) 2
-      (𝓛 Ω) := by
-    refine MemLp.of_bound (hs.div ((hs.const_mul ε).const_add 1)).aestronglyMeasurable (1 / ε)
-      (.of_forall fun x => ?_)
-    rw [Real.norm_eq_abs, abs_of_nonneg (hb' x).1]
-    exact (hb' x).2
-  rw [fe]
-  filter_upwards [mk_ae hf] with x h1
-  rw [h1]
-  exact hb' x
+  filter_upwards [fe_ae hε μ] with x hx
+  rw [hx]
+  exact fe_bounds hε (by positivity)
 
 private theorem sch_add {u v : HH Ω} {τ B : ℝ} (hτ : 0 ≤ τ) (hu : Pb Ω u)
     (hv : ∀ᵐ x ∂𝓛 Ω, 0 ≤ v x ∧ v x ≤ B) : Pb Ω (u + τ • v) := by
@@ -9386,33 +9381,15 @@ private theorem est_src (hp : Asm p) (Sx : ℝ) : ∃ S0 : ℝ, 0 ≤ S0 ∧ ∀
 
 private theorem est_tsn (hR : Sm Ω R Rv M) (hθ : Pb Ω (inc Ω θ)) :
     ∀ᵐ x ∂𝓥, tsn Ω R θ φm φ x =
-      inc Ω θ x * Real.exp (-(R (𝓦) x)) := by
-  obtain ⟨m, K, hm, h⟩ := hθ
-  refine mk_ae (MemLp.of_bound ((Lp.aestronglyMeasurable _).mul
-    (Real.continuous_exp.comp_aestronglyMeasurable (Lp.aestronglyMeasurable _).neg))
-    (K * Real.exp (M * ‖𝓦‖)) ?_)
-  filter_upwards [h, hR.sup (𝓦)] with x hx h1
-  rw [norm_mul, Real.norm_of_nonneg (hm.trans_le hx.1).le, Real.norm_of_nonneg (Real.exp_pos _).le]
-  exact mul_le_mul hx.2 (Real.exp_le_exp.2 (by linarith [neg_abs_le (R (𝓦) x)]))
-    (Real.exp_pos _).le ((hm.trans_le hx.1).le.trans hx.2)
+      inc Ω θ x * Real.exp (-(R (𝓦) x)) :=
+  tsn_ae_of_pb hR hθ φm φ
 
 private theorem est_fe (hε : 0 < ε) (μ : VV Ω) : ∀ᵐ x ∂𝓥,
     0 ≤ fe Ω ε μ x ∧ fe Ω ε μ x ≤ ∑ i, gr Ω μ i x ^ 2 := by
-  have hm := (est_ksi (gr Ω μ)).aestronglyMeasurable
-  have h0 : ∀ x, 0 ≤ ∑ i, gr Ω μ i x ^ 2 := fun x => Finset.sum_nonneg fun i _ => sq_nonneg _
-  have h1 : fe Ω ε μ =ᵐ[𝓥]
-      fun x => (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2) := by
-    refine mk_ae (MemLp.of_bound (hm.div₀ (aestronglyMeasurable_const.add (hm.const_mul ε)))
-      (1 / ε) (.of_forall fun x => ?_))
-    have h2 := h0 x
-    have h3 : 0 ≤ ε * ∑ i, gr Ω μ i x ^ 2 := by positivity
-    rw [Real.norm_of_nonneg (by positivity), div_le_div_iff₀ (by positivity) hε]
-    linarith
-  filter_upwards [h1] with x hx
-  have h2 := h0 x
-  have h3 : 0 ≤ ε * ∑ i, gr Ω μ i x ^ 2 := by positivity
+  filter_upwards [fe_ae hε μ] with x hx
+  have h0 : 0 ≤ ∑ i, gr Ω μ i x ^ 2 := by positivity
   rw [hx]
-  exact ⟨by positivity, div_le_self h2 (by linarith)⟩
+  exact ⟨(fe_bounds hε h0).1, div_le_self h0 (le_add_of_nonneg_right (mul_nonneg hε.le h0))⟩
 
 private theorem est_fei (hε : 0 < ε) (μ : VV Ω) :
     0 ≤ ∫ x in Ω, fe Ω ε μ x ∧ ∫ x in Ω, fe Ω ε μ x ≤ ‖gr Ω μ‖ ^ 2 := by
@@ -10031,16 +10008,8 @@ private theorem den_lg {a b : ℝ} (ha : 0 < a) (hab : 0 < a + b) :
 /-- The truncated heat source is nonnegative. -/
 private theorem den_fe {ε : ℝ} (hε : 0 < ε) (μ : VV Ω) :
     ∀ᵐ x ∂𝓛 Ω, 0 ≤ fe Ω ε μ x := by
-  by_cases h : MemLp (fun x => (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2)) 2
-      (𝓛 Ω)
-  · filter_upwards [mk_ae h] with x hx
-    rw [fe, hx]
-    have : 0 ≤ ∑ i, gr Ω μ i x ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
-    positivity
-  · rw [fe, mk, dite_eq_right h]
-    filter_upwards [Lp.coeFn_zero ℝ 2 (𝓛 Ω)] with x hx
-    rw [hx]
-    rfl
+  refine mk_nonneg_ae (.of_forall fun x => ?_)
+  exact (fe_bounds hε (show 0 ≤ ∑ i, gr Ω μ i x ^ 2 by positivity)).1
 
 /-- The logarithm of the new temperature. -/
 private theorem den_ae {R : HH Ω →L[ℝ] HH Ω} {M τ : ℝ}
@@ -12816,8 +12785,10 @@ private theorem reg_z (hΩ : Dm Ω) {q : ℝ} (hq : 2 ≤ q) (hz : MemLp z 2 (tm
     exact cyl_slice hq0 h1 hC h2 (h6 (z t)).2
   refine ⟨?_, ?_⟩
   · filter_upwards [hb] with t h1
-    exact h1.trans_lt ENNReal.ofReal_lt_top
-  · have h1 := (hz.norm_rpow_div (ofReal (2 / q))).const_mul (C ^ (2 / q))
+    exact (memLp_iff_eLpNorm_of_ne_zero (ENNReal.ofReal_pos.2 (by positivity)).ne').2
+      (h1.trans_lt ENNReal.ofReal_lt_top)
+  · have h1 := (hz.norm_rpow_div (q := ofReal (2 / q)) (.inl two_ne_zero)
+      ENNReal.ofReal_ne_top).const_mul (C ^ (2 / q))
     rw [(cyl_exp hq0).1, ENNReal.toReal_ofReal (by positivity)] at h1
     refine h1.of_le ?_ ?_
     · have h2 : AEMeasurable (fun t => (∫⁻ x in Ω, ‖u t x‖ₑ ^ (3 * q)) ^ (1 / (3 * q))) (tm T) :=
@@ -12868,8 +12839,9 @@ private theorem cyl_int (hΩ : Dm Ω) {y : ℝ → HH Ω} (hy : MemLp y 2 (tm T)
       rw [← hx]
     have e2 : eLpNorm f 2 ((tm T).prod (𝓛 Ω)) ^ 2 < ⊤ := by
       rw [conv_sq hf, e]
-      exact ENNReal.pow_lt_top hy
-    exact (ENNReal.pow_lt_top_iff.1 e2).resolve_right two_ne_zero
+      exact ENNReal.pow_lt_top hy.eLpNorm_lt_top
+    exact (memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2
+      ((ENNReal.pow_lt_top_iff.1 e2).resolve_right two_ne_zero)
   have hi : Integrable (fun z => f z * ψ z) ((tm T).prod (𝓛 Ω)) :=
     h2.integrable_mul (cyl_ψ hΩ hψ)
   refine ⟨hi, ?_⟩
@@ -14226,14 +14198,7 @@ private theorem lim_D (hΩ : Dm Ω) {T : ℝ} {μ : ℝ → VV Ω} {y : ℝ → 
 private theorem lim_fe (hΩ : Dm Ω) {ε : ℝ} (hε : 0 < ε) (μ : VV Ω) : fe Ω ε μ =ᵐ[νΩ]
     fun x => (∑ i, gr Ω μ i x ^ 2) / (1 + ε * ∑ i, gr Ω μ i x ^ 2) := by
   have hf := lim_fin hΩ
-  have hm : AEMeasurable (fun x => ∑ i, gr Ω μ i x ^ 2) νΩ :=
-    Finset.aemeasurable_fun_sum _ fun i _ => (Lp.aestronglyMeasurable _).aemeasurable.pow_const 2
-  refine mk_ae (.of_bound (hm.div ((hm.const_mul ε).const_add 1)).aestronglyMeasurable ε⁻¹
-    (.of_forall fun x => ?_))
-  have h0 : 0 ≤ ∑ i, gr Ω μ i x ^ 2 := by positivity
-  rw [Real.norm_of_nonneg (by positivity), div_le_iff₀ (by positivity), mul_add,
-    inv_mul_cancel_left₀ hε.ne']
-  linarith [inv_pos.2 hε]
+  exact fe_ae hε μ
 
 private theorem lim_spl {ν : Measure ℝ} {a b c d : ℝ → ℝ} (ha : Integrable a ν)
     (hb : Integrable b ν) (hc : Integrable c ν) (hd : Integrable d ν) :

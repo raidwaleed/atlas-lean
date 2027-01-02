@@ -55,8 +55,7 @@ example : let u := fun t : ℝ => -t
   have hu : u^[2] 1 = 1 := by norm_num [u, iterate_succ_apply]
   have he : Differentiable ℝ e := by change Differentiable ℝ (fun s : ℝ => s + 1); fun_prop
   have hi : Differentiable ℝ e.symm := by change Differentiable ℝ (fun s : ℝ => s - 1); fun_prop
-  have hv : Differentiable ℝ v := by dsimp [v]; fun_prop
-  have hh := return_charpoly_det e hc hu (he 1) (hi _) (hv.iterate 2 _)
+  have hh := return_charpoly_det e hc hu (he 1) (hi _)
   simpa only [show e 1 = 2 by norm_num [e]] using hh
 
 -- The Euclidean fixed-point theorem also handles a singular fixed point, not only invertible g.
@@ -67,5 +66,5 @@ example (a : Fin 2 → ℝ) : let e := Equiv.addRight a
   have he : Differentiable ℝ e := by change Differentiable ℝ (fun s => s + a); fun_prop
   have hi : Differentiable ℝ e.symm := by change Differentiable ℝ (fun s => s - a); fun_prop
   have hz : e 0 = a := zero_add a
-  simpa only [hz] using fixed_point_jacobian e he hi (g := fun _ => a) (p := 0)
-    (differentiableAt_const _) hz.symm
+  simpa only [hz] using fixed_point_jacobian e (he 0) (hi _) (g := fun _ => a) (p := 0)
+    hz.symm

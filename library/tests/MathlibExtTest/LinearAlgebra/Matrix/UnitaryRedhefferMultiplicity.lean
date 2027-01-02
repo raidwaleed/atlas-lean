@@ -150,11 +150,13 @@ private theorem multiplicities_ten : (R 10).charpoly.rootMultiplicity 1 = 7 ∧
         fin_cases i <;> fin_cases j <;> simp +decide [tenPattern, unitaryDivisorRedheffer]
       rw [charpoly, h, det_tenPattern]
     · norm_num
-  · have hd := (R 10 - 1).toLin'.finrank_range_add_finrank_ker
-    change (R 10 - 1).rank + Module.finrank ℚ (R 10 - 1).toLin'.ker = _ at hd
-    rw [shifted_rank_ten, map_sub, Matrix.toLin'_one, Module.finrank_fin_fun] at hd
+  · have hd := (R 10 - 1).mulVecLin.finrank_range_add_finrank_ker
+    have hs : (R 10 - 1).mulVecLin = (R 10).mulVecLin - LinearMap.id := by
+      rw [← mulVecLin_one]
+      exact map_sub toLin' _ _
+    rw [finrank_range_mulVecLin, shifted_rank_ten, hs, Module.finrank_fin_fun] at hd
     rw [Module.End.eigenspace_def, one_smul]
-    change Module.finrank ℚ ((R 10).toLin' - LinearMap.id).ker = 6
+    change Module.finrank ℚ ((R 10).mulVecLin - LinearMap.id).ker = 6
     omega
 
 -- Negative control: replacing algebraic multiplicity by eigenspace dimension is false.

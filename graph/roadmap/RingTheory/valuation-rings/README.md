@@ -2,6 +2,9 @@
 
 Discrete valuation rings and general valuation rings, their completions and finite extensions, residue fields, Hensel's lemma and the Krull–Akizuki theorem.
 
+Mathematics Subject Classification (MSC2020): 13F30.
+
+- [Valuation rings: core results](valuation-rings-core-results.md)
 - [Valuation rings and discrete valuations](discrete-valuation-rings/README.md)
 - [Valuation domain: divisibility is total](valuation-domain-divisibility.md)
 - [Discrete valuation rings as power series quotients](discrete-valuation-rings-as-power-series-quotien/README.md)

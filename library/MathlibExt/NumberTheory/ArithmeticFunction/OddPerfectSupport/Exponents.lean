@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSupport.Abundance
 import Mathlib.Tactic.IntervalCases
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Admissible exponents in the absence of three

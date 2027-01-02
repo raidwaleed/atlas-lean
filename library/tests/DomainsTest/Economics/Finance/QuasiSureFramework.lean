@@ -106,7 +106,7 @@ private theorem martingale_of_ae_zero {X : ℝ≥0 → PathSpace T → ℝ}
     (hX : StronglyAdapted (canonicalFiltration T) X)
     (h0 : ∀ t, X t =ᵐ[Measure.dirac (zeroPath (T := T))] 0) :
     Martingale X (canonicalFiltration T) (Measure.dirac zeroPath) :=
-  ⟨hX, fun s t _ ↦ (condExp_congr_ae (h0 t)).trans <| by
+  ⟨hX, fun {s t} _ ↦ (condExp_congr_ae (h0 t)).trans <| by
     rw [condExp_zero]
     exact (h0 s).symm⟩
 

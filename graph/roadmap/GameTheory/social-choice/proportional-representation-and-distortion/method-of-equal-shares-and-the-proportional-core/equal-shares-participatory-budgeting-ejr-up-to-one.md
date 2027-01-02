@@ -8,11 +8,17 @@ The budget argument for committees carries over: if an $(\alpha, T)$-cohesive gr
 
 ## Depends on
 
-- [Participatory budgeting with approval ballots and project costs](participatory-budgeting-approval-costs.md)
+- [Participatory budgeting instance with approval ballots](participatory-budgeting-with-approval-costs/participatory-budgeting-instance.md)
+- [Feasible outcomes in participatory budgeting](participatory-budgeting-with-approval-costs/feasible-budget-outcome.md)
+- [Approval utility of a project](participatory-budgeting-with-approval-costs/approval-project-utility.md)
+- [Approval EJR in participatory budgeting](participatory-budgeting-with-approval-costs/budget-approval-ejr.md)
+- [Additive EJR in participatory budgeting](participatory-budgeting-with-approval-costs/budget-additive-ejr.md)
+- [Additive EJR up to one project](participatory-budgeting-with-approval-costs/budget-ejr-up-to-one.md)
 - [Method of Equal Shares for approval committees](is-mesoutput.md)
 
 ## Proof depends on
 
+- [Equivalence of EJR requirements for approval utilities](participatory-budgeting-with-approval-costs/approval-ejr-equivalence.md)
 - [The Method of Equal Shares satisfies extended justified representation and priceability](method-of-equal-shares-ejr-priceability.md)
 
 ## Sources

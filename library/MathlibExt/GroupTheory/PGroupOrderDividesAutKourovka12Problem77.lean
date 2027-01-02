@@ -11,6 +11,7 @@ module
 public import Mathlib.GroupTheory.PGroup
 import Mathlib.Algebra.Group.MinimalAxioms
 import Mathlib.Tactic.Ring
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 /-!
 # Orders of finite groups and their automorphism groups

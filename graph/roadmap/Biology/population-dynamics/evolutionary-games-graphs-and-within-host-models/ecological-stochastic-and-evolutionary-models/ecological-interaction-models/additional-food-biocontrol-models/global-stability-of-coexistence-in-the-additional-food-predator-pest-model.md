@@ -1,6 +1,6 @@
 # Global stability of coexistence in the additional-food predator–pest model
 
-**Model.** A predator $y(t)$ with a Holling type II response hunts a pest $x(t)$ and is also supplied with additional food (AF) of quantity $\xi \ge 0$ and quality $1/\alpha > 0$:
+**Model.** A predator $y(t)$ with a Holling type II response hunts a pest $x(t)$ and is also supplied with additional food (AF) of quantity $\xi \ge 0$ and handling-time ratio $\alpha \ge 0$ (quality $1/\alpha$):
 
 $$\frac{dx}{dt} = x\left(1 - \frac{x}{\gamma}\right) - \frac{xy}{1 + \alpha\xi + x}, \qquad \frac{dy}{dt} = \frac{\beta (x + \xi)\, y}{1 + \alpha\xi + x} - \delta y,$$
 
@@ -10,11 +10,11 @@ $$\hat\delta = \delta - \frac{\beta\xi}{1 + \alpha\xi},$$
 
 the predator's effective death rate once the AF is accounted for at zero pest density.
 
-**Theorem.** Suppose $\hat\delta > 0$ and a positive coexistence equilibrium exists. If
+**Theorem.** Suppose $\hat\delta > 0$, and let $(x^*, y^*)$ be a positive equilibrium: $x^* > 0$, $y^* > 0$ and the right-hand sides vanish at $(x^*, y^*)$. If
 
 $$\gamma < \frac{(1 + \alpha\xi)(\beta + \hat\delta)}{\beta - \hat\delta},$$
 
-then the coexistence equilibrium is globally asymptotically stable for positive initial data.
+then $(x^*, y^*)$ is globally asymptotically stable for positive initial data: it is Lyapunov stable, and every solution on $[0, \infty)$ with $x(0) > 0$ and $y(0) > 0$ converges to it.
 
 ## Remarks
 

@@ -8,6 +8,7 @@ Quantitative convergence of finite Markov chains, including cutoff phenomena, fu
 - [Lubetzky-Sly cutoff for Glauber dynamics of the high-temperature Ising model](lubetzky-sly-ising-glauber-cutoff.md)
 - [Lubetzky-Sly cutoff for random walk on random regular graphs](lubetzky-sly-cutoff-random-regular-graphs.md)
 - [Matthews' bounds on cover times](matthews-cover-time-bounds.md)
+- [Matthews' lower bound on cover times from a start outside the target set](matthews-lower-bound-from-an-outside-start.md)
 - [Morris-Peres evolving-set bound via the isoperimetric profile](morris-peres-evolving-sets-mixing-bound.md)
 - [Neves-Schonmann critical droplet theorem for low-temperature Ising dynamics](neves-schonmann-critical-droplet-metastability.md)
 - [Wilson's algorithm samples uniform spanning trees](wilson-algorithm-uniform-spanning-tree.md)

@@ -12,5 +12,5 @@ The two cyclic factors need not commute with one another. For instance, the symm
 
 ## In Mathlib
 
-- [`IsZGroup.isCyclic_commutator`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L146 "IsZGroup.isCyclic_commutator") — the commutator subgroup of a finite Z-group is cyclic.
-- [`IsZGroup.coprime_commutator_index`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L285 "IsZGroup.coprime_commutator_index") — the order of that subgroup is coprime to its index.
+- [`IsZGroup.isCyclic_commutator`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L149 "IsZGroup.isCyclic_commutator") — the commutator subgroup of a finite Z-group is cyclic.
+- [`IsZGroup.coprime_commutator_index`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/GroupTheory/SpecificGroups/ZGroup.lean#L288 "IsZGroup.coprime_commutator_index") — the order of that subgroup is coprime to its index.

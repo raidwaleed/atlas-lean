@@ -17,6 +17,10 @@ The **one-species model** ($\omega_0 = \omega_1 = \omega$, $\sigma_0 < \sigma_1$
 ## Depends on
 
 - [Tropical Laplace distribution on the tropical projective torus](tropical-laplace-distribution-on-the-tropical-projective-torus.md)
+- [Tropical metric on the tropical projective torus](tropical-metric-on-the-tropical-projective-torus.md)
+- [Metric axioms for the tropical metric](metric-axioms-for-the-tropical-metric.md)
+- [Normalising constant of the tropical Laplace density](normalising-constant-of-the-tropical-laplace-density.md)
+- [Gamma law of powers of the tropical distance to the centre](gamma-law-of-powers-of-the-tropical-distance.md)
 
 ## Expansion
 

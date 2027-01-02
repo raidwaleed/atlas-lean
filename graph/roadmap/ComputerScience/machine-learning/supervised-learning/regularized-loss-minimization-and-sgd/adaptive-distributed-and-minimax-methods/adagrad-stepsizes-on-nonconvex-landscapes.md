@@ -28,11 +28,11 @@ The difficulty is the correlation between the step size $\eta/b_j$ and the curre
 
 ## Depends on
 
-- [AdaGrad-Norm: data-dependent regret $\sqrt2\, D \sqrt{\varepsilon + \sum \|g_t\|^2}$ without knowing G or T](../../../online-learning-and-boosting/online-convex-optimization-algorithms/adagrad-norm-regret.md)
+- [Data-dependent regret bound for AdaGrad-Norm](../../../online-learning-and-boosting/online-convex-optimization-algorithms/adagrad-norm-regret.md)
 
 ## Proof depends on
 
-- [AdaGrad-Norm: data-dependent regret $\sqrt2\, D \sqrt{\varepsilon + \sum \|g_t\|^2}$ without knowing G or T](../../../online-learning-and-boosting/online-convex-optimization-algorithms/adagrad-norm-regret.md)
+- [Data-dependent regret bound for AdaGrad-Norm](../../../online-learning-and-boosting/online-convex-optimization-algorithms/adagrad-norm-regret.md)
 
 ## Sources
 

@@ -31,7 +31,7 @@ example {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
     (hT : Even T.card) (c : E → ℝ) (hc : ∀ e, 0 ≤ c e) :
     ∃ J : Finset E, IsTJoin M T J.val ∧ ∀ y ∈ dominant M T, ∑ e ∈ J, c e ≤ ∑ e, c e * y e := by
   classical
-  obtain ⟨-, -, -, H⟩ := edmonds_johnson_tJoin_dominant M T hT
+  obtain ⟨-, -, -, H⟩ := edmonds_johnson_tJoin_dominant M T
   obtain ⟨J, hJ, -, hmin, -⟩ := (H c hc).1 fun C ↦ by
     have hs : C.supp = Set.univ := Set.eq_univ_of_forall fun v ↦
       (C.mem_supp_iff v).mpr ((ConnectedComponent.sound (h v C.out)).trans C.out_eq)
@@ -59,7 +59,7 @@ private theorem isolated_supp (C : isolated.underlying.ConnectedComponent) :
 open Classical in
 example : dominant isolated univ = ∅ ∧ (¬∃ J, IsTJoin isolated univ J) ∧
     ∀ c : Empty → ℝ, ¬BddAbove ((fun z ↦ ∑ S, z S) '' tCutPackings isolated univ c) := by
-  obtain ⟨-, hjoin, hdom, H⟩ := edmonds_johnson_tJoin_dominant isolated univ (by decide)
+  obtain ⟨-, hjoin, hdom, H⟩ := edmonds_johnson_tJoin_dominant isolated univ
   have hodd : ∃ C : isolated.underlying.ConnectedComponent, Odd (univ ∩ C.supp.toFinset).card := by
     let C := isolated.underlying.connectedComponentMk false
     obtain ⟨v, hv⟩ := isolated_supp C
@@ -95,7 +95,7 @@ example : let c : Bool → ℝ := fun e ↦ if e then 5 else 2
     IsLeast ((fun y ↦ ∑ e, c e * y e) '' dominant parallel univ) 2 ∧
       IsGreatest ((fun z ↦ ∑ S, z S) '' tCutPackings parallel univ c) 2 := by
   intro c
-  obtain ⟨-, -, -, H⟩ := edmonds_johnson_tJoin_dominant parallel univ (by decide)
+  obtain ⟨-, -, -, H⟩ := edmonds_johnson_tJoin_dominant parallel univ
   obtain ⟨J, hJ, hmin, hdom, hpack⟩ := (H c (fun e ↦ by cases e <;> norm_num [c])).1
     fun C ↦ by simp [parallel_supp C]
   have hodd : Odd J.card := (mem_oddDegreeVertices_parallel J.val false).mp (by

@@ -32,6 +32,11 @@ which is injective, and which is $f^*$ when $\varphi$ is induced by $f$.
 - [Geometrically pro-$p$ étale fundamental group](geometrically-pro-p-fundamental-group.md)
 - [The degree-one Hodge–Tate extension of a smooth proper curve](the-degree-one-hodgetate-extension-of-a-smooth-proper-curve.md), for the setting
 - [Cyclotomic character and Tate twists](../../../../NumberTheory/algebraic-number-theory/galois-representations/cyclotomic-character/exists-cyclotomic-character-tate-twists.md), for $C(1)$
+- [Universal property of the sheaf of relative differentials](../../../../Algebra/categories-of-algebraic-structures/sheaves-of-modules/the-sheaf-of-relative-k-hler-differentials-unive/kaehler-hom-equiv.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/base-change-and-hom-comparisons-for-tensor-products/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [Kernel of a homomorphism from a group](../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
+- [Hodge–Tate representations](../../../../NumberTheory/algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/hodge-tate-representations.md)
+- [Conjugation homomorphism from a group to its automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
 
 ## Proof depends on
 
@@ -44,15 +49,21 @@ which is injective, and which is $f^*$ when $\varphi$ is induced by $f$.
   $\Delta_X^{(p)}$ to $\mathbb{Z}/p^n\mathbb{Z}$
 - [Étale fundamental group of a curve over an algebraically closed field of characteristic zero](fundamental-group-of-a-curve-in-characteristic-zero.md),
   for the finite generation of $\Delta_X^{(p)}$, which gives $\operatorname{Hom}(\Delta_X^{(p)}, C(1)) = C(1) \otimes_{\mathbb{Z}_p} \operatorname{Hom}(\Delta_X^{(p)}, \mathbb{Z}_p)$
+- [Twisted first cohomology and geometric characters](twisted-first-cohomology-and-geometric-characters.md)
+- [Differentials in the twisted Hodge–Tate decomposition](differentials-in-the-twisted-hodge-tate-decomposition.md)
+- [Open image and pullback of geometric characters](open-image-and-pullback-of-geometric-characters.md)
 
 ## Expansion
 
-A good expansion starts by comparing the statement with the places in the sources below. The first source speaks of étale cohomology and not of the fundamental group; the second
-gives the step for the fundamental group in outline, for surjective homomorphisms. It then has pages for
+Send $\omega$ to the fixed tensor corresponding to $(0,1\otimes\omega)$ under the twisted Hodge–Tate decomposition, then evaluate the tensor as a geometric character. Both steps are natural, so their composite $\theta_X$ identifies pullback of differentials with precomposition. Conjugating the geometric homomorphism makes no difference because the target is abelian.
 
-- the equivariant homomorphisms $\Delta_X^{(p)} \to C(1)$ as the invariants of $C(1) \otimes_{\mathbb{Q}_p} H^1_{\mathrm{\acute{e}t}}(X_{\overline{K}}, \mathbb{Q}_p)$;
-- the isomorphism $\theta_X$ with its naturality;
-- the map $\varphi^*$ and its injectivity.
+For an open-image homomorphism over $G_K$, let $v$ denote its induced map of geometric pro-$p$ groups. The notation $\theta_X(\omega)\circ\varphi$ means precomposition with this $v$, after restricting to the geometric kernel and factoring through its maximal pro-$p$ quotient. Thus
+
+$$\varphi^*\omega=\theta_{X'}^{-1}\bigl(\theta_X(\omega)\circ v\bigr).$$
+
+The middle operation is injective by the open-image argument. If the homomorphism comes from $f$, naturality gives $f^*$.
+
+Source comparison pending: check the cohomological comparison and its naturality, and distinguish the surjective case from the open-image argument above.
 
 ## Sources
 

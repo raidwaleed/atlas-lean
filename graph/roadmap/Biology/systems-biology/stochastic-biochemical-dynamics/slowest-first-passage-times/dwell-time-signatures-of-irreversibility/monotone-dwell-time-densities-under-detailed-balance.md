@@ -10,7 +10,7 @@ so $f$ is completely monotone: in particular $f$ is non-increasing and attains i
 
 **Special case.** If $A$ is a single microstate (for example the two-state random telegraph model of transcription), $\tau$ is exponential with rate equal to the total exit rate, whether or not detailed balance holds.
 
-## Expansion
+## Proof sketch
 
 Let $Q_{AA}$ be the generator restricted to $A$ (diagonal entries minus total exit rates) and $e_i = \sum_{j \in A^c} w_{ij}$ the exit rate from $i \in A$ into $A^c$. The entry distribution into $A$ is proportional to $\sum_{j \in A^c}\pi_j w_{ji}$, which under detailed balance equals $\pi_i e_i$. Hence, with $\Pi = \mathrm{diag}(\pi_i)_{i \in A}$ and normalizer $Z = \sum_{i \in A}\pi_i e_i$,
 

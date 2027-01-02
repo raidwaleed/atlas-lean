@@ -25,7 +25,7 @@ namespace GravityGasTest
 -- A uniform gas at rest in zero background potential satisfies the Cowling model, but
 -- its strictly positive density rules out the same potential for self-gravity.
 example : cowling univ 0 1 1 0 0 ∧ ¬solution univ 1 1 1 0 0 := by
-  have iso := (laws isOpen_univ ordConnected_univ isOpen_univ 1 1 1 0 0 0).2.2.1 1
+  have iso := (laws isOpen_univ isOpen_univ 1 1 1 0 0 0).2.2.1 1
     zero_lt_one (fun _ _ ↦ zero_lt_one)
   have law : thermal univ 1 1 0 := by
     refine Or.inr (Or.inr ⟨fun a ↦ 1 ^ 2 * a, ?_⟩)
@@ -59,7 +59,7 @@ example (ρ : F) : thermal univ ρ (fun x ↦ ρ x * exp (x.2 0 - x.1))
 -- A polytrope admits a single pressure law for the whole range of positive densities.
 example (ρ : F) (hρ : ∀ x, 0 < ρ x) :
     barotropic univ ρ (fun x ↦ 3 * ρ x ^ (5 / 3 : ℝ)) (fun a ↦ 3 * a ^ (5 / 3 : ℝ)) := by
-  simpa using (laws isOpen_univ ordConnected_univ isOpen_univ 1 ρ 1 0 0 0).2.2.2
+  simpa using (laws isOpen_univ isOpen_univ 1 ρ 1 0 0 0).2.2.2
     3 (5 / 3) (by norm_num) (by norm_num) (fun x _ ↦ hρ x)
 
 /-- A quadratic potential in the first coordinate. -/
@@ -82,7 +82,7 @@ example : solution (univ ×ˢ {y : X | y 0 ^ 2 < 1}) (2 / (4 * π)) 1
     (fun x ↦ 1 - potential x) potential 0 := by
   have ho : IsOpen {y : X | y 0 ^ 2 < 1} := isOpen_lt (by fun_prop) continuous_const
   have hφ : ContDiff ℝ 1 potential := by unfold potential; fun_prop
-  apply (laws isOpen_univ ordConnected_univ ho _ _ _ _ _ 0).1.mpr
+  apply (laws isOpen_univ ho _ _ _ _ _ 0).1.mpr
   refine ⟨by positivity, ⟨contDiffOn_const, (contDiff_const.sub hφ).contDiffOn,
     fun _ ↦ contDiffOn_const, hφ.contDiffOn, ?_, fun _ hx ↦ ⟨zero_lt_one, sub_pos.mpr hx.2⟩⟩,
     ?_, ?_, ?_, Or.inl ⟨2, by norm_num, ?_⟩⟩

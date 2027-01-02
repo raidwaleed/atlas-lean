@@ -14,8 +14,6 @@ Large values of $\omega_{\max}$, calibrated against neutral coalescent simulatio
 
 The authors expect stronger association within flanks than across them (Kim and Nielsen 2004, Abstract).
 
-## Expansion
-
 Kim and Nielsen predict the pattern of LD after a sweep with a genealogical approach and examine it by simulation. In the cited simulations, association tends to be stronger between sites on the same side of the selected site than between sites on opposite sides, and a large $\omega_\ell$ at a split near the selected site reflects this. It is a tendency of the simulated samples: the lineages on one side need not share one recombination history, the recombination events on the two sides are not claimed to be independent, and a uniform recombination rate does not by itself guarantee a particular value of $\omega_\ell$ without selection. When the sum over the pairs straddling the split is $0$, the value is $0$. The authors also fold LD into a composite-likelihood sweep test; including LD improves power only modestly over tests using the spatial distribution and frequencies of polymorphisms alone.
 
 ## Sources

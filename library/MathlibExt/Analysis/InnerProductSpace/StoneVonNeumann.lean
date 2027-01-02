@@ -13,6 +13,8 @@ public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.Analysis.Convolution
+import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.Fourier.FourierTransform
@@ -20,6 +22,7 @@ import Mathlib.Analysis.Fourier.Inversion
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.MeasureTheory.Group.Measure
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
@@ -261,33 +264,11 @@ lemma W_conj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 /-- Joint strong continuity of $(a, b) \mapsto W(a, b) v$. -/
 lemma continuous_W {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (ρ : WeylRep H) (v : H) : Continuous (fun p : ℝ × ℝ => ρ.W p.1 p.2 v) := by
-  have hUV : Continuous (fun p : ℝ × ℝ => ρ.U p.1 (ρ.V p.2 v)) := by
-    rw [continuous_iff_continuousAt]
-    intro ⟨a₀, b₀⟩
-    rw [Metric.continuousAt_iff]
-    intro ε hε
-    have hU := Metric.continuousAt_iff.mp ((ρ.continuous_U (ρ.V b₀ v)).continuousAt (x := a₀))
-      (ε / 2) (half_pos hε)
-    have hV := Metric.continuousAt_iff.mp ((ρ.continuous_V v).continuousAt (x := b₀))
-      (ε / 2) (half_pos hε)
-    obtain ⟨δ₁, hδ₁, hU'⟩ := hU
-    obtain ⟨δ₂, hδ₂, hV'⟩ := hV
-    refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, ?_⟩
-    rintro ⟨a, b⟩ hdist
-    have ha : dist a a₀ < δ₁ :=
-      lt_of_le_of_lt (le_max_left _ _) (lt_of_lt_of_le hdist (min_le_left _ _))
-    have hb : dist b b₀ < δ₂ :=
-      lt_of_le_of_lt (le_max_right _ _) (lt_of_lt_of_le hdist (min_le_right _ _))
-    calc dist (ρ.U a (ρ.V b v)) (ρ.U a₀ (ρ.V b₀ v))
-        ≤ dist (ρ.U a (ρ.V b v)) (ρ.U a (ρ.V b₀ v)) +
-            dist (ρ.U a (ρ.V b₀ v)) (ρ.U a₀ (ρ.V b₀ v)) := dist_triangle _ _ _
-      _ = dist (ρ.V b v) (ρ.V b₀ v) + dist (ρ.U a (ρ.V b₀ v)) (ρ.U a₀ (ρ.V b₀ v)) := by
-            rw [(ρ.U a).dist_map]
-      _ < ε / 2 + ε / 2 := add_lt_add (hV' hb) (hU' ha)
-      _ = ε := add_halves ε
+  have h : Continuous fun q : H × ℝ => ρ.U q.2 q.1 :=
+    continuous_prod_of_continuous_lipschitzWith _ 1 ρ.continuous_U fun a => (ρ.U a).lipschitzWith
   have hexp : Continuous (fun p : ℝ × ℝ => Complex.exp (I * (p.1 : ℂ) * (p.2 : ℂ) / 2)) := by
     fun_prop
-  exact hexp.smul hUV
+  exact hexp.smul (h.comp (((ρ.continuous_V v).comp continuous_snd).prodMk continuous_fst))
 
 /-- **Irreducibility of a Weyl representation.** `ρ` is irreducible if the only closed complex
 subspaces of `H` invariant under all Weyl operators `W a b` are `⊥` and `⊤`. -/
@@ -353,6 +334,13 @@ lemma proj0_smul {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
   simp only [map_smul, smul_comm _ c]
   rw [integral_smul, smul_comm]
 
+private lemma integrable_inner_W {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (ρ : WeylRep H) (u v : H) :
+    Integrable (fun p : ℝ × ℝ => (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) * ⟪u, ρ.W p.1 p.2 v⟫_ℂ)
+      (volume.prod volume) := by
+  simpa only [innerSL_apply_apply, inner_smul_right] using
+    (innerSL ℂ u).integrable_comp (ρ.integrable_W_gaussian v)
+
 lemma inner_proj0_right {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (ρ : WeylRep H) (u v : H) :
     ⟪u, ρ.proj0 v⟫_ℂ = ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
@@ -362,71 +350,29 @@ lemma inner_proj0_right {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
   rw [inner_smul_right]
   congr 1
   have h := (innerSL ℂ u).integral_comp_comm (ρ.integrable_W_gaussian v)
-  change (innerSL ℂ u) (∫ p : ℝ × ℝ, (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) •
-      ρ.W p.1 p.2 v ∂(volume.prod volume)) = _
-  rw [← h]
-  refine integral_congr_ae (Eventually.of_forall fun p => ?_)
-  simp only [innerSL_apply_apply, inner_smul_right]
+  simp only [innerSL_apply_apply, inner_smul_right] at h
+  exact h.symm
 
 /-- `proj0` is symmetric: $\langle u, P_0 v \rangle = \langle P_0 u, v \rangle$. -/
 lemma inner_proj0_symm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (ρ : WeylRep H) (u v : H) : ⟪ρ.proj0 u, v⟫_ℂ = ⟪u, ρ.proj0 v⟫_ℂ := by
   rw [← inner_conj_symm, ρ.inner_proj0_right v u, ρ.inner_proj0_right u v, map_mul,
-    map_inv₀, Complex.conj_ofReal]
+    map_inv₀, Complex.conj_ofReal, ← integral_conj, ← integral_neg_eq_self]
   congr 1
-  have hconj : starRingEnd ℂ
-      (∫ p : ℝ × ℝ, (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) * ⟪v, ρ.W p.1 p.2 u⟫_ℂ
-        ∂(volume.prod volume)) =
-      ∫ p : ℝ × ℝ, (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) * ⟪u, ρ.W (-p.1) (-p.2) v⟫_ℂ
-        ∂(volume.prod volume) := by
-    have h1 := (Complex.conjCLE.toContinuousLinearMap).integral_comp_comm
-      (φ := fun p : ℝ × ℝ => (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) * ⟪v, ρ.W p.1 p.2 u⟫_ℂ)
-      (by
-        have hi := (innerSL ℂ v).integrable_comp (ρ.integrable_W_gaussian u)
-        simpa [inner_smul_right] using hi)
-    change Complex.conjCLE.toContinuousLinearMap
-        (∫ p : ℝ × ℝ, (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) * ⟪v, ρ.W p.1 p.2 u⟫_ℂ
-          ∂(volume.prod volume)) = _
-    rw [← h1]
-    refine integral_congr_ae (Eventually.of_forall fun p => ?_)
-    change starRingEnd ℂ _ = _
-    rw [map_mul, Complex.conj_ofReal, inner_conj_symm, ρ.inner_W_left]
-  rw [hconj]
-  have hmp : MeasurePreserving (fun p : ℝ × ℝ => (-p.1, -p.2))
-      (volume.prod volume) (volume.prod volume) :=
-    (Measure.measurePreserving_neg volume).prod (Measure.measurePreserving_neg volume)
-  have hme : MeasurableEmbedding (fun p : ℝ × ℝ => (-p.1, -p.2)) :=
-    (Homeomorph.neg ℝ |>.prodCongr (Homeomorph.neg ℝ)).measurableEmbedding
-  rw [← hmp.integral_comp hme]
-  refine integral_congr_ae (Eventually.of_forall fun ⟨a, b⟩ => ?_)
-  simp
+  refine integral_congr_ae (.of_forall fun p => ?_)
+  simp only [map_mul, Complex.conj_ofReal, inner_conj_symm, ρ.inner_W_left, Prod.fst_neg,
+    Prod.snd_neg, neg_neg, neg_sq]
 
-/-- Helper 1D Gaussian integral arising in the proof of $P_0 W(c, d) P_0 = e^{-(c^2+d^2)/4} P_0$. -/
-private lemma gaussian_convolution_1d (α β : ℝ) :
-    ∫ a : ℝ, Complex.exp (-(a ^ 2 + (α - a) ^ 2 : ℝ) / 4 + I * (a : ℂ) * (β : ℂ) / 2) ∂volume =
-      ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) *
-        Complex.exp (-((α ^ 2 + β ^ 2 : ℝ) : ℂ) / 8 + I * (α : ℂ) * (β : ℂ) / 4) := by
-  have heq : (fun a : ℝ =>
-      Complex.exp (-(a ^ 2 + (α - a) ^ 2 : ℝ) / 4 + I * (a : ℂ) * (β : ℂ) / 2)) =
-      fun a : ℝ => Complex.exp ((-1 / 2 : ℂ) * (a : ℂ) ^ 2 +
-        (((α : ℂ) + I * (β : ℂ)) / 2) * (a : ℂ) + (-((α : ℂ) ^ 2) / 4)) := by
-    funext a
-    congr 1
-    push_cast
-    ring
-  rw [heq, integral_cexp_quadratic (by norm_num : (-1 / 2 : ℂ).re < 0)]
-  have hpi : ((Real.pi : ℂ) / -(-1 / 2 : ℂ)) ^ (1 / 2 : ℂ) =
-      ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) := by
-    have h1 : (Real.pi : ℂ) / -(-1 / 2 : ℂ) = ((2 * Real.pi : ℝ) : ℂ) := by push_cast; ring
-    have hhalf : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; rfl
-    rw [h1, hhalf, ← Complex.ofReal_cpow (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
-      Real.sqrt_eq_rpow]
-  rw [hpi]
-  congr 2
+/-- One-dimensional Gaussian integral: for real $b > 0$ and complex $\beta, \gamma$, the integral
+of $e^{-b x^2 + \beta x + \gamma}$ over $\mathbb{R}$ is
+$\sqrt{\pi / b}\, e^{\gamma + \beta^2 / (4b)}$. -/
+private lemma integral_gaussian_quadratic {b : ℝ} (hb : 0 < b) (β γ : ℂ) :
+    ∫ x : ℝ, Complex.exp (-(b : ℂ) * (x : ℂ) ^ 2 + β * x + γ) =
+      Real.sqrt (Real.pi / b) * Complex.exp (γ + β ^ 2 / (4 * b)) := by
+  rw [integral_cexp_quadratic (by simpa using hb), Real.sqrt_eq_rpow,
+    Complex.ofReal_cpow (by positivity)]
   push_cast
-  ring_nf
-  rw [I_sq]
-  ring
+  congr 2 <;> ring
 
 /-- **Fundamental von Neumann projection identity:**
 $$
@@ -437,255 +383,79 @@ theorem proj0_W_proj0 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ 
     [CompleteSpace H] (ρ : WeylRep H) (c d : ℝ) (v : H) :
     ρ.proj0 (ρ.W c d (ρ.proj0 v)) =
       (Real.exp (-(c ^ 2 + d ^ 2) / 4) : ℂ) • ρ.proj0 v := by
-  apply ext_inner_left ℂ
-  intro u
-  rw [ρ.inner_proj0_right, inner_smul_right, ρ.inner_proj0_right]
-  have hinner_W : ∀ a b : ℝ,
-      ⟪u, ρ.W a b (ρ.W c d (ρ.proj0 v))⟫_ℂ =
-        ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-          ∫ q : ℝ × ℝ,
-            (Real.exp (-(q.1 ^ 2 + q.2 ^ 2) / 4) : ℂ) *
-              ⟪u, ρ.W a b (ρ.W c d (ρ.W q.1 q.2 v))⟫_ℂ ∂(volume.prod volume) := by
-    intro a b
-    have h1 := ρ.inner_proj0_right (ρ.W (-c) (-d) (ρ.W (-a) (-b) u)) v
-    rw [ρ.inner_W_right, ρ.inner_W_right, h1]
+  refine ext_inner_left ℂ fun u => ?_
+  let F (p r : ℝ × ℝ) : ℂ :=
+    Complex.exp (-(p.1 ^ 2 + p.2 ^ 2 + (r.1 - c - p.1) ^ 2 + (r.2 - d - p.2) ^ 2 : ℝ) / 4 +
+      I * (p.2 * (r.1 + c) - p.1 * (r.2 + d) + (d * r.1 - c * r.2) : ℝ) / 2) * ⟪u, ρ.W r.1 r.2 v⟫_ℂ
+  -- the outer integrand as an integral over `r`, the inner variable shifted by `(c + p.1, d + p.2)`
+  have h1 (p : ℝ × ℝ) : (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
+      ⟪u, ρ.W p.1 p.2 (ρ.W c d (ρ.proj0 v))⟫_ℂ =
+        ((2 * Real.pi : ℝ) : ℂ)⁻¹ * ∫ r, F p r ∂(volume.prod volume) := by
+    rw [ρ.inner_W_right, ρ.inner_W_right, ρ.inner_proj0_right,
+      ← integral_sub_right_eq_self _ (c + p.1, d + p.2), mul_left_comm, ← integral_const_mul]
     congr 1
-    refine integral_congr_ae (Eventually.of_forall fun q => ?_)
-    dsimp only
-    rw [ρ.inner_W_left, ρ.inner_W_left]
-    simp
-  have hstep1 :
-      ∫ p : ℝ × ℝ, (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
-          ⟪u, ρ.W p.1 p.2 (ρ.W c d (ρ.proj0 v))⟫_ℂ ∂(volume.prod volume) =
-      ((2 * Real.pi : ℝ) : ℂ)⁻¹ *
-        ∫ p : ℝ × ℝ, ∫ q : ℝ × ℝ,
-          (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
-            (Real.exp (-(q.1 ^ 2 + q.2 ^ 2) / 4) : ℂ) *
-            ⟪u, ρ.W p.1 p.2 (ρ.W c d (ρ.W q.1 q.2 v))⟫_ℂ
-          ∂(volume.prod volume) ∂(volume.prod volume) := by
-    rw [← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun ⟨a, b⟩ => ?_)
-    dsimp only
-    rw [hinner_W a b, ← mul_assoc, mul_comm _ (((2 * Real.pi : ℝ) : ℂ)⁻¹), mul_assoc,
-      ← integral_const_mul]
-    congr 1
-    refine integral_congr_ae (Eventually.of_forall fun q => ?_)
-    ring
-  rw [hstep1]
-  have hshift_q : ∀ a b : ℝ,
-      ∫ q : ℝ × ℝ,
-          (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * (Real.exp (-(q.1 ^ 2 + q.2 ^ 2) / 4) : ℂ) *
-            ⟪u, ρ.W a b (ρ.W c d (ρ.W q.1 q.2 v))⟫_ℂ ∂(volume.prod volume) =
-      ∫ r : ℝ × ℝ,
-          Complex.exp (-((a ^ 2 + (r.1 - c - a) ^ 2 + b ^ 2 + (r.2 - d - b) ^ 2 : ℝ) : ℂ) / 4 +
-            I * (((b * (r.1 + c) - a * (r.2 + d) + (d * r.1 - c * r.2) : ℝ) : ℂ) / 2)) *
-            ⟪u, ρ.W r.1 r.2 v⟫_ℂ ∂(volume.prod volume) := by
-    intro a b
-    have hmp : MeasurePreserving (fun r : ℝ × ℝ => (r.1 - (c + a), r.2 - (d + b)))
-        (volume.prod volume) (volume.prod volume) :=
-      (measurePreserving_sub_right volume (c + a)).prod (measurePreserving_sub_right volume (d + b))
-    have hme : MeasurableEmbedding (fun r : ℝ × ℝ => (r.1 - (c + a), r.2 - (d + b))) :=
-      ((Homeomorph.subRight (c + a)).prodCongr (Homeomorph.subRight (d + b))).measurableEmbedding
-    rw [← hmp.integral_comp hme]
-    refine integral_congr_ae (Eventually.of_forall fun ⟨s, t⟩ => ?_)
-    dsimp only
-    have hW3 : ρ.W a b (ρ.W c d (ρ.W (s - (c + a)) (t - (d + b)) v)) =
-        Complex.exp (I * (((b * (s + c) - a * (t + d) + (d * s - c * t) : ℝ) : ℂ) / 2)) •
-          ρ.W s t v := by
-      rw [ρ.W_mul c d, map_smul, ρ.W_mul, smul_smul, ← Complex.exp_add]
-      have hs : a + (c + (s - (c + a))) = s := by ring
-      have ht : b + (d + (t - (d + b))) = t := by ring
-      rw [hs, ht]
-      congr 2
-      push_cast
-      ring
-    rw [hW3, inner_smul_right, ← mul_assoc, Complex.ofReal_exp, Complex.ofReal_exp,
-      ← Complex.exp_add, ← Complex.exp_add]
+    refine integral_congr_ae (.of_forall fun r => ?_)
+    dsimp only [F, Prod.fst_sub, Prod.snd_sub]
+    rw [← ρ.inner_W_right, ← ρ.inner_W_right, ρ.W_mul c d, map_smul, ρ.W_mul, smul_smul,
+      ← Complex.exp_add, inner_smul_right, show p.1 + (c + (r.1 - (c + p.1))) = r.1 by ring,
+      show p.2 + (d + (r.2 - (d + p.2))) = r.2 by ring, ← mul_assoc, ← mul_assoc,
+      Complex.ofReal_exp, Complex.ofReal_exp, ← Complex.exp_add, ← Complex.exp_add]
     congr 2
     push_cast
     ring
-  have hFub :
-      Integrable (fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-          Complex.exp (-((z.1.1 ^ 2 + (z.2.1 - c - z.1.1) ^ 2 +
-              z.1.2 ^ 2 + (z.2.2 - d - z.1.2) ^ 2 : ℝ) : ℂ) / 4 +
-            I * (((z.1.2 * (z.2.1 + c) - z.1.1 * (z.2.2 + d) +
-              (d * z.2.1 - c * z.2.2) : ℝ) : ℂ) / 2)) *
-            ⟪u, ρ.W z.2.1 z.2.2 v⟫_ℂ)
-        ((volume.prod volume).prod (volume.prod volume)) := by
-    have hcont : Continuous (fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-          Complex.exp (-((z.1.1 ^ 2 + (z.2.1 - c - z.1.1) ^ 2 +
-              z.1.2 ^ 2 + (z.2.2 - d - z.1.2) ^ 2 : ℝ) : ℂ) / 4 +
-            I * (((z.1.2 * (z.2.1 + c) - z.1.1 * (z.2.2 + d) +
-              (d * z.2.1 - c * z.2.2) : ℝ) : ℂ) / 2)) *
-            ⟪u, ρ.W z.2.1 z.2.2 v⟫_ℂ) := by
-      have h1 : Continuous (fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-          Complex.exp (-((z.1.1 ^ 2 + (z.2.1 - c - z.1.1) ^ 2 +
-              z.1.2 ^ 2 + (z.2.2 - d - z.1.2) ^ 2 : ℝ) : ℂ) / 4 +
-            I * (((z.1.2 * (z.2.1 + c) - z.1.1 * (z.2.2 + d) +
-              (d * z.2.1 - c * z.2.2) : ℝ) : ℂ) / 2))) := by fun_prop
-      have h2 : Continuous (fun z : (ℝ × ℝ) × (ℝ × ℝ) => ⟪u, ρ.W z.2.1 z.2.2 v⟫_ℂ) :=
-        continuous_const.inner ((ρ.continuous_W v).comp continuous_snd)
-      exact h1.mul h2
-    have hbound : Integrable (fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-        Real.exp (-(z.1.1 ^ 2 + z.1.2 ^ 2) / 4) *
-          Real.exp (-((z.2.1 - c - z.1.1) ^ 2 + (z.2.2 - d - z.1.2) ^ 2) / 4) *
-          (‖u‖ * ‖v‖)) ((volume.prod volume).prod (volume.prod volume)) := by
-      have hmeas : AEStronglyMeasurable (fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-          Real.exp (-(z.1.1 ^ 2 + z.1.2 ^ 2) / 4) *
-            Real.exp (-((z.2.1 - c - z.1.1) ^ 2 + (z.2.2 - d - z.1.2) ^ 2) / 4))
-          ((volume.prod volume).prod (volume.prod volume)) :=
-        (by fun_prop : Continuous fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-          Real.exp (-(z.1.1 ^ 2 + z.1.2 ^ 2) / 4) *
-            Real.exp (-((z.2.1 - c - z.1.1) ^ 2 + (z.2.2 - d - z.1.2) ^ 2) / 4)
-        ).aestronglyMeasurable
-      have hint_inner : Integrable (fun z : (ℝ × ℝ) × (ℝ × ℝ) =>
-          Real.exp (-(z.1.1 ^ 2 + z.1.2 ^ 2) / 4) *
-            Real.exp (-((z.2.1 - c - z.1.1) ^ 2 + (z.2.2 - d - z.1.2) ^ 2) / 4))
-          ((volume.prod volume).prod (volume.prod volume)) := by
-        rw [integrable_prod_iff hmeas]
-        refine ⟨Eventually.of_forall fun ⟨a, b⟩ => ?_, ?_⟩
-        · have hmp : MeasurePreserving (fun r : ℝ × ℝ => (r.1 - (c + a), r.2 - (d + b)))
-              (volume.prod volume) (volume.prod volume) :=
-            (measurePreserving_sub_right volume (c + a)).prod
-              (measurePreserving_sub_right volume (d + b))
-          have hme : MeasurableEmbedding (fun r : ℝ × ℝ => (r.1 - (c + a), r.2 - (d + b))) :=
-            ((Homeomorph.subRight (c + a)).prodCongr
-              (Homeomorph.subRight (d + b))).measurableEmbedding
-          have hi := ((hmp.integrable_comp_emb hme).mpr integrable_gaussian_2d).const_mul
-            (Real.exp (-(a ^ 2 + b ^ 2) / 4))
-          exact hi.congr (Eventually.of_forall fun ⟨s, t⟩ => by
-            simp only [Function.comp_apply]; congr 3; ring)
-        · have heq : (fun p : ℝ × ℝ => ∫ r : ℝ × ℝ,
-              ‖Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) *
-                Real.exp (-((r.1 - c - p.1) ^ 2 + (r.2 - d - p.2) ^ 2) / 4)‖
-                ∂(volume.prod volume)) =
-              fun p : ℝ × ℝ => Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) *
-                ∫ q : ℝ × ℝ, Real.exp (-(q.1 ^ 2 + q.2 ^ 2) / 4) ∂(volume.prod volume) := by
-            funext ⟨a, b⟩
-            have hmp : MeasurePreserving (fun r : ℝ × ℝ => (r.1 - (c + a), r.2 - (d + b)))
-                (volume.prod volume) (volume.prod volume) :=
-              (measurePreserving_sub_right volume (c + a)).prod
-                (measurePreserving_sub_right volume (d + b))
-            have hme : MeasurableEmbedding (fun r : ℝ × ℝ => (r.1 - (c + a), r.2 - (d + b))) :=
-              ((Homeomorph.subRight (c + a)).prodCongr
-                (Homeomorph.subRight (d + b))).measurableEmbedding
-            rw [← integral_const_mul]
-            conv_rhs => rw [← hmp.integral_comp hme]
-            refine integral_congr_ae (Eventually.of_forall fun ⟨s, t⟩ => ?_)
-            dsimp only
-            rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)]
-            congr 3; ring
-          rw [heq]
-          exact integrable_gaussian_2d.mul_const _
-      exact hint_inner.mul_const (‖u‖ * ‖v‖)
-    refine hbound.mono' hcont.aestronglyMeasurable (Eventually.of_forall fun ⟨⟨a, b⟩, ⟨s, t⟩⟩ => ?_)
-    rw [norm_mul, Complex.norm_exp]
-    have hre : (-((a ^ 2 + (s - c - a) ^ 2 + b ^ 2 + (t - d - b) ^ 2 : ℝ) : ℂ) / 4 +
-        I * (((b * (s + c) - a * (t + d) + (d * s - c * t) : ℝ) : ℂ) / 2)).re =
-        -(a ^ 2 + b ^ 2) / 4 + -((s - c - a) ^ 2 + (t - d - b) ^ 2) / 4 := by
-      simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.mul_re,
-        Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, Complex.div_ofNat_im]
-      ring
-    rw [hre, Real.exp_add]
-    refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (Real.exp_pos _).le (Real.exp_pos _).le)
-    calc ‖⟪u, ρ.W s t v⟫_ℂ‖ ≤ ‖u‖ * ‖ρ.W s t v‖ := norm_inner_le_norm _ _
-      _ = ‖u‖ * ‖v‖ := by rw [(ρ.W s t).norm_map]
-  have hswap :
-      ∫ p : ℝ × ℝ, ∫ q : ℝ × ℝ,
-          (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
-            (Real.exp (-(q.1 ^ 2 + q.2 ^ 2) / 4) : ℂ) *
-            ⟪u, ρ.W p.1 p.2 (ρ.W c d (ρ.W q.1 q.2 v))⟫_ℂ
-          ∂(volume.prod volume) ∂(volume.prod volume) =
-      ∫ r : ℝ × ℝ,
-          ((2 * Real.pi : ℝ) : ℂ) * (Real.exp (-(c ^ 2 + d ^ 2) / 4) : ℂ) *
-            (Real.exp (-(r.1 ^ 2 + r.2 ^ 2) / 4) : ℂ) * ⟪u, ρ.W r.1 r.2 v⟫_ℂ
-          ∂(volume.prod volume) := by
-    have h1 :
-        ∫ p : ℝ × ℝ, ∫ q : ℝ × ℝ,
-            (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
-              (Real.exp (-(q.1 ^ 2 + q.2 ^ 2) / 4) : ℂ) *
-              ⟪u, ρ.W p.1 p.2 (ρ.W c d (ρ.W q.1 q.2 v))⟫_ℂ
-            ∂(volume.prod volume) ∂(volume.prod volume) =
-        ∫ p : ℝ × ℝ, ∫ r : ℝ × ℝ,
-            Complex.exp (-((p.1 ^ 2 + (r.1 - c - p.1) ^ 2 +
-                p.2 ^ 2 + (r.2 - d - p.2) ^ 2 : ℝ) : ℂ) / 4 +
-              I * (((p.2 * (r.1 + c) - p.1 * (r.2 + d) + (d * r.1 - c * r.2) : ℝ) : ℂ) / 2)) *
-              ⟪u, ρ.W r.1 r.2 v⟫_ℂ
-            ∂(volume.prod volume) ∂(volume.prod volume) :=
-      integral_congr_ae (Eventually.of_forall fun ⟨a, b⟩ => hshift_q a b)
-    rw [h1, ← integral_prod _ hFub, integral_prod_symm _ hFub]
-    refine integral_congr_ae (Eventually.of_forall fun ⟨s, t⟩ => ?_)
-    dsimp only
-    have hsep :
-        (fun p : ℝ × ℝ =>
-          Complex.exp (-((p.1 ^ 2 + (s - c - p.1) ^ 2 +
-              p.2 ^ 2 + (t - d - p.2) ^ 2 : ℝ) : ℂ) / 4 +
-            I * (((p.2 * (s + c) - p.1 * (t + d) + (d * s - c * t) : ℝ) : ℂ) / 2)) *
-            ⟪u, ρ.W s t v⟫_ℂ) =
-        fun p : ℝ × ℝ =>
-          (Complex.exp (-(p.1 ^ 2 + ((s - c) - p.1) ^ 2 : ℝ) / 4 +
-              I * (p.1 : ℂ) * ((-(t + d) : ℝ) : ℂ) / 2) *
-            Complex.exp (-(p.2 ^ 2 + ((t - d) - p.2) ^ 2 : ℝ) / 4 +
-              I * (p.2 : ℂ) * ((s + c : ℝ) : ℂ) / 2)) *
-            (Complex.exp (I * (((d * s - c * t : ℝ) : ℂ) / 2)) * ⟪u, ρ.W s t v⟫_ℂ) := by
-      funext ⟨a, b⟩
-      rw [← mul_assoc, ← Complex.exp_add, ← Complex.exp_add]
+  -- the double integrand is dominated by a convolution integrand of two Gaussians
+  have hF : Integrable (Function.uncurry F) ((volume.prod volume).prod (volume.prod volume)) := by
+    have h := ((integrable_gaussian_2d.convolution_integrand (ContinuousLinearMap.mul ℝ ℝ)
+      (integrable_gaussian_2d.comp_sub_right (c, d))).mul_const (‖u‖ * ‖v‖)).swap
+    refine h.mono' ?_ (.of_forall fun ⟨p, r⟩ => ?_)
+    · exact (Continuous.mul (by fun_prop) (continuous_const.inner
+        ((ρ.continuous_W v).comp continuous_snd))).aestronglyMeasurable
+    · simp only [Function.uncurry, F, norm_mul, Complex.norm_exp, Function.comp_apply, Prod.swap,
+        ContinuousLinearMap.mul_apply', ← Real.exp_add]
+      gcongr
+      · refine le_of_eq ?_
+        simp only [Complex.add_re, Complex.neg_re, Complex.div_ofNat_re, Complex.mul_re,
+          Complex.I_re, Complex.I_im, Complex.ofReal_re, Complex.ofReal_im, Prod.fst_sub,
+          Prod.snd_sub]
+        ring
+      · exact (norm_inner_le_norm _ _).trans_eq (by rw [(ρ.W r.1 r.2).norm_map])
+  -- the integral over `p` is a product of two Gaussian integrals
+  have h2 (r : ℝ × ℝ) : ∫ p, F p r ∂(volume.prod volume) =
+      ((2 * Real.pi : ℝ) : ℂ) * (Real.exp (-(c ^ 2 + d ^ 2) / 4) : ℂ) *
+        ((Real.exp (-(r.1 ^ 2 + r.2 ^ 2) / 4) : ℂ) * ⟪u, ρ.W r.1 r.2 v⟫_ℂ) := by
+    let β₁ : ℂ := ((r.1 - c : ℝ) - I * (r.2 + d : ℝ)) / 2
+    let β₂ : ℂ := ((r.2 - d : ℝ) + I * (r.1 + c : ℝ)) / 2
+    let γ : ℂ := -((r.1 - c) ^ 2 + (r.2 - d) ^ 2 : ℝ) / 4 + I * (d * r.1 - c * r.2 : ℝ) / 2
+    have h (p : ℝ × ℝ) : F p r = Complex.exp (-(1 / 2 : ℝ) * (p.1 : ℂ) ^ 2 + β₁ * p.1 + γ) *
+        Complex.exp (-(1 / 2 : ℝ) * (p.2 : ℂ) ^ 2 + β₂ * p.2 + 0) * ⟪u, ρ.W r.1 r.2 v⟫_ℂ := by
+      rw [← Complex.exp_add]
+      dsimp only [F, β₁, β₂, γ]
       congr 2
       push_cast
       ring
-    have hprod_c :
-        ∫ p : ℝ × ℝ,
-          Complex.exp (-(p.1 ^ 2 + ((s - c) - p.1) ^ 2 : ℝ) / 4 +
-              I * (p.1 : ℂ) * ((-(t + d) : ℝ) : ℂ) / 2) *
-            Complex.exp (-(p.2 ^ 2 + ((t - d) - p.2) ^ 2 : ℝ) / 4 +
-              I * (p.2 : ℂ) * ((s + c : ℝ) : ℂ) / 2) ∂(volume.prod volume) =
-        (∫ a : ℝ, Complex.exp (-(a ^ 2 + ((s - c) - a) ^ 2 : ℝ) / 4 +
-              I * (a : ℂ) * ((-(t + d) : ℝ) : ℂ) / 2) ∂volume) *
-          (∫ b : ℝ, Complex.exp (-(b ^ 2 + ((t - d) - b) ^ 2 : ℝ) / 4 +
-              I * (b : ℂ) * ((s + c : ℝ) : ℂ) / 2) ∂volume) :=
-      MeasureTheory.integral_prod_mul
-        (fun a : ℝ => Complex.exp (-(a ^ 2 + ((s - c) - a) ^ 2 : ℝ) / 4 +
-          I * (a : ℂ) * ((-(t + d) : ℝ) : ℂ) / 2))
-        (fun b : ℝ => Complex.exp (-(b ^ 2 + ((t - d) - b) ^ 2 : ℝ) / 4 +
-          I * (b : ℂ) * ((s + c : ℝ) : ℂ) / 2))
-    rw [hsep, integral_mul_const, hprod_c,
-      gaussian_convolution_1d (s - c) (-(t + d)),
-      gaussian_convolution_1d (t - d) (s + c)]
-    have hsq : ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) * ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) =
+    have h' : (Real.sqrt (Real.pi / (1 / 2)) : ℂ) * (Real.sqrt (Real.pi / (1 / 2)) : ℂ) =
         ((2 * Real.pi : ℝ) : ℂ) := by
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]
-    calc _ = (((Real.sqrt (2 * Real.pi) : ℝ) : ℂ) * ((Real.sqrt (2 * Real.pi) : ℝ) : ℂ)) *
-          (Complex.exp (-(((s - c) ^ 2 + (-(t + d)) ^ 2 : ℝ) : ℂ) / 8 +
-              I * ((s - c : ℝ) : ℂ) * ((-(t + d) : ℝ) : ℂ) / 4) *
-            Complex.exp (-(((t - d) ^ 2 + (s + c) ^ 2 : ℝ) : ℂ) / 8 +
-              I * ((t - d : ℝ) : ℂ) * ((s + c : ℝ) : ℂ) / 4) *
-            Complex.exp (I * (((d * s - c * t : ℝ) : ℂ) / 2))) * ⟪u, ρ.W s t v⟫_ℂ := by ring
-      _ = ((2 * Real.pi : ℝ) : ℂ) *
-            (Complex.exp (-(c ^ 2 + d ^ 2 : ℝ) / 4) * Complex.exp (-(s ^ 2 + t ^ 2 : ℝ) / 4)) *
-            ⟪u, ρ.W s t v⟫_ℂ := by
-          rw [hsq, ← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
-          congr 3
-          push_cast
-          ring
-      _ = ((2 * Real.pi : ℝ) : ℂ) * (Real.exp (-(c ^ 2 + d ^ 2) / 4) : ℂ) *
-            (Real.exp (-(s ^ 2 + t ^ 2) / 4) : ℂ) * ⟪u, ρ.W s t v⟫_ℂ := by
-          simp only [Complex.ofReal_exp, Complex.ofReal_div, Complex.ofReal_neg,
-            Complex.ofReal_add, Complex.ofReal_pow, Complex.ofReal_ofNat]
-          ring
-  rw [hswap]
-  have hconst :
-      ∫ r : ℝ × ℝ, ((2 * Real.pi : ℝ) : ℂ) * (Real.exp (-(c ^ 2 + d ^ 2) / 4) : ℂ) *
-          (Real.exp (-(r.1 ^ 2 + r.2 ^ 2) / 4) : ℂ) * ⟪u, ρ.W r.1 r.2 v⟫_ℂ
-        ∂(volume.prod volume) =
-      (((2 * Real.pi : ℝ) : ℂ) * (Real.exp (-(c ^ 2 + d ^ 2) / 4) : ℂ)) *
-        ∫ r : ℝ × ℝ, (Real.exp (-(r.1 ^ 2 + r.2 ^ 2) / 4) : ℂ) * ⟪u, ρ.W r.1 r.2 v⟫_ℂ
-          ∂(volume.prod volume) := by
-    rw [← integral_const_mul]
-    refine integral_congr_ae (Eventually.of_forall fun r => ?_)
-    ring
-  rw [hconst]
+      congr 1
+      ring
+    simp only [h]
+    rw [integral_mul_const, integral_prod_mul (fun x : ℝ =>
+      Complex.exp (-(1 / 2 : ℝ) * (x : ℂ) ^ 2 + β₁ * x + γ)) (fun x : ℝ =>
+      Complex.exp (-(1 / 2 : ℝ) * (x : ℂ) ^ 2 + β₂ * x + 0)), integral_gaussian_quadratic
+      (by norm_num), integral_gaussian_quadratic (by norm_num), mul_mul_mul_comm, h',
+      ← Complex.exp_add, mul_assoc, mul_assoc, Complex.ofReal_exp, Complex.ofReal_exp,
+      ← mul_assoc (Complex.exp _) (Complex.exp _), ← Complex.exp_add]
+    congr 3
+    dsimp only [β₁, β₂, γ]
+    push_cast
+    linear_combination (((r.2 : ℂ) + d) ^ 2 / 8 + ((r.1 : ℂ) + c) ^ 2 / 8) * I_sq
+  rw [ρ.inner_proj0_right, inner_smul_right, ρ.inner_proj0_right]
+  simp only [h1]
+  rw [integral_const_mul, integral_integral_swap hF]
+  simp only [h2]
+  rw [integral_const_mul]
   have hpi0 : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
-  field_simp [hpi0]
+  field_simp
 
 /-- `proj0` is idempotent: $P_0^2 = P_0$. -/
 theorem proj0_idem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -695,171 +465,85 @@ theorem proj0_idem {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     Real.exp_zero, Complex.ofReal_one, one_smul] at h
   exact h
 
+/-- If $P_0 u = u$ and $P_0 v = v$, then
+$\langle u, W(a, b) v \rangle = e^{-(a^2 + b^2)/4} \langle u, v \rangle$ for all real $a, b$. -/
+private lemma inner_W_of_proj0_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (ρ : WeylRep H) {u v : H} (hu : ρ.proj0 u = u) (hv : ρ.proj0 v = v)
+    (a b : ℝ) : ⟪u, ρ.W a b v⟫_ℂ = (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * ⟪u, v⟫_ℂ := by
+  have h := congrArg (inner ℂ u) (ρ.proj0_W_proj0 a b v)
+  rwa [hv, ← ρ.inner_proj0_symm, hu, inner_smul_right] at h
+
+/-- A continuous integrable function $f : \mathbb{R} \to \mathbb{C}$ with
+$\int_{\mathbb{R}} e^{i t x} f(x)\, dx = 0$ for every real $t$ is zero, by Fourier inversion. -/
+private lemma eq_zero_of_integral_exp {f : ℝ → ℂ} (hc : Continuous f) (hf : Integrable f)
+    (h : ∀ t : ℝ, ∫ x : ℝ, Complex.exp (I * (t * x : ℝ)) * f x = 0) : f = 0 := by
+  have hF : 𝓕 f = 0 := by
+    funext ξ
+    rw [Real.fourier_eq', Pi.zero_apply, ← h (-2 * Real.pi * ξ)]
+    refine integral_congr_ae (.of_forall fun x => ?_)
+    simp only [smul_eq_mul, RCLike.inner_apply, conj_trivial]
+    congr 2
+    push_cast
+    ring
+  rw [← hc.fourierInv_fourier_eq hf (by rw [hF]; exact integrable_zero _ _ _), hF]
+  funext x
+  simp [Real.fourierInv_eq]
+
+/-- For every $v \ne 0$ there are real $x, y$ with $P_0 W(x, y) v \ne 0$. -/
+private lemma exists_proj0_W_ne_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (ρ : WeylRep H) {v : H} (hv : v ≠ 0) :
+    ∃ x y : ℝ, ρ.proj0 (ρ.W x y v) ≠ 0 := by
+  by_contra! h
+  let f (p : ℝ × ℝ) : ℂ := (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) * ⟪v, ρ.W p.1 p.2 v⟫_ℂ
+  have hfc : Continuous f :=
+    Continuous.mul (by fun_prop) (continuous_const.inner (ρ.continuous_W v))
+  have hexp (x : ℝ) : ‖Complex.exp (I * x)‖ = 1 := by rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
+  have hbound (p : ℝ × ℝ) : ‖f p‖ ≤ Real.exp (-(1 / 4 : ℝ) * p.2 ^ 2) * (‖v‖ * ‖v‖) := by
+    rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.exp_pos _).le]
+    gcongr
+    · nlinarith [sq_nonneg p.1]
+    · exact (norm_inner_le_norm _ _).trans_eq (by rw [(ρ.W p.1 p.2).norm_map])
+  have hg : Integrable (fun b : ℝ => Real.exp (-(1 / 4 : ℝ) * b ^ 2) * (‖v‖ * ‖v‖)) :=
+    (integrable_exp_neg_mul_sq (by norm_num)).mul_const _
+  -- inversion in the first variable
+  have h1 (t : ℝ) : (fun a : ℝ => ∫ b : ℝ, Complex.exp (I * (t * b : ℝ)) * f (a, b)) = 0 := by
+    have hint : Integrable (fun p : ℝ × ℝ => Complex.exp (I * (t * p.2 : ℝ)) * f p)
+        (volume.prod volume) :=
+      (ρ.integrable_inner_W v v).norm.mono' (by fun_prop) (.of_forall fun p => by
+        rw [norm_mul, hexp, one_mul])
+    refine eq_zero_of_integral_exp ?_ hint.integral_prod_left fun s => ?_
+    · refine continuous_of_dominated (fun a => by fun_prop) (fun a => .of_forall fun b => ?_) hg
+        (.of_forall fun b => by fun_prop)
+      rw [norm_mul, hexp, one_mul]
+      exact hbound (a, b)
+    · have h2 := ρ.inner_proj0_right (ρ.W t (-s) v) (ρ.W t (-s) v)
+      rw [h, inner_zero_right, eq_comm, mul_eq_zero, or_iff_right (inv_ne_zero
+        (Complex.ofReal_ne_zero.mpr (by positivity))), integral_prod _ (ρ.integrable_inner_W _ _)]
+        at h2
+      rw [← h2]
+      refine integral_congr_ae (.of_forall fun a => ?_)
+      simp only [← integral_const_mul]
+      refine integral_congr_ae (.of_forall fun b => ?_)
+      have h3 := ρ.W_conj (-t) s a b v
+      rw [neg_neg] at h3
+      simp only [f, ρ.inner_W_left, neg_neg, h3, inner_smul_right]
+      rw [mul_left_comm (Real.exp _ : ℂ), ← mul_assoc (Complex.exp _), ← Complex.exp_add]
+      congr 2
+      push_cast
+      ring
+  -- inversion in the second variable
+  have h2 := congrFun (eq_zero_of_integral_exp (f := fun b => f (0, b)) (by fun_prop)
+    (hg.mono' (by fun_prop) (.of_forall fun b => hbound (0, b))) fun t => congrFun (h1 t) 0) 0
+  exact hv (by simpa [f, ρ.U_zero] using h2)
+
 /-- **Non-vanishing of the von Neumann projection:** if $H$ is nontrivial, then there exists
 $v \in H$ with $P_0 v \ne 0$. Proved by iterated 1D Fourier inversion on
 $f_{u,v}(a, b) = e^{-(a^2+b^2)/4} \langle u, W(a, b) v \rangle$. -/
 theorem exists_proj0_ne_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (ρ : WeylRep H) [Nontrivial H] : ∃ v : H, ρ.proj0 v ≠ 0 := by
-  by_contra h
-  push Not at h
   obtain ⟨v, hv⟩ := exists_ne (0 : H)
-  have hconj_zero : ∀ x y : ℝ,
-      ∫ a : ℝ, ∫ b : ℝ,
-          Complex.exp (I * ((a * y - b * x : ℝ) : ℂ)) *
-            (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * ⟪v, ρ.W a b v⟫_ℂ ∂volume ∂volume = 0 := by
-    intro x y
-    have h0 : ⟪v, ρ.W x y (ρ.proj0 (ρ.W (-x) (-y) v))⟫_ℂ = 0 := by
-      rw [h, map_zero, inner_zero_right]
-    rw [ρ.inner_W_right, ρ.inner_proj0_right] at h0
-    have hpi0 : ((2 * Real.pi : ℝ) : ℂ)⁻¹ ≠ 0 :=
-      inv_ne_zero (Complex.ofReal_ne_zero.mpr (by positivity))
-    have hint0 := (mul_eq_zero.mp h0).resolve_left hpi0
-    have hint_f : Integrable (fun p : ℝ × ℝ =>
-        (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
-          ⟪ρ.W (-x) (-y) v, ρ.W p.1 p.2 (ρ.W (-x) (-y) v)⟫_ℂ) (volume.prod volume) := by
-      have hi := (innerSL ℂ (ρ.W (-x) (-y) v)).integrable_comp
-        (ρ.integrable_W_gaussian (ρ.W (-x) (-y) v))
-      simpa [inner_smul_right] using hi
-    rw [integral_prod _ hint_f] at hint0
-    rw [← hint0]
-    refine integral_congr_ae (Eventually.of_forall fun a => ?_)
-    refine integral_congr_ae (Eventually.of_forall fun b => ?_)
-    dsimp only
-    rw [ρ.inner_W_left, neg_neg, neg_neg, ρ.W_conj, inner_smul_right]
-    ring
-  have hgx_zero : ∀ x : ℝ, ∀ a : ℝ,
-      ∫ b : ℝ, Complex.exp (-I * ((b * x : ℝ) : ℂ)) *
-        (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * ⟪v, ρ.W a b v⟫_ℂ ∂volume = 0 := by
-    intro x
-    let g : ℝ → ℂ := fun a =>
-      ∫ b : ℝ, Complex.exp (-I * ((b * x : ℝ) : ℂ)) *
-        (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * ⟪v, ρ.W a b v⟫_ℂ ∂volume
-    have hg_cont : Continuous g := by
-      refine continuous_of_dominated
-        (bound := fun b : ℝ => Real.exp (-b ^ 2 / 4) * (‖v‖ * ‖v‖)) ?_ ?_ ?_ ?_
-      · intro a
-        have hc1 : Continuous (fun b : ℝ =>
-            Complex.exp (-I * ((b * x : ℝ) : ℂ)) *
-              (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ)) := by fun_prop
-        have hc : Continuous (fun b : ℝ =>
-            Complex.exp (-I * ((b * x : ℝ) : ℂ)) *
-              (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * ⟪v, ρ.W a b v⟫_ℂ) :=
-          hc1.mul (continuous_const.inner
-            ((ρ.continuous_W v).comp (continuous_const.prodMk continuous_id)))
-        exact hc.aestronglyMeasurable
-      · intro a
-        refine Eventually.of_forall fun b => ?_
-        rw [norm_mul, norm_mul]
-        have h1 : ‖Complex.exp (-I * ((b * x : ℝ) : ℂ))‖ = 1 := by
-          have : -I * ((b * x : ℝ) : ℂ) = (((-(b * x) : ℝ) : ℂ) * I) := by push_cast; ring
-          rw [this, Complex.norm_exp_ofReal_mul_I]
-        rw [h1, one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-        have hexp : Real.exp (-(a ^ 2 + b ^ 2) / 4) ≤ Real.exp (-b ^ 2 / 4) := by
-          apply Real.exp_le_exp.mpr
-          nlinarith [sq_nonneg a]
-        have hinner : ‖⟪v, ρ.W a b v⟫_ℂ‖ ≤ ‖v‖ * ‖v‖ := by
-          calc ‖⟪v, ρ.W a b v⟫_ℂ‖ ≤ ‖v‖ * ‖ρ.W a b v‖ := norm_inner_le_norm _ _
-            _ = ‖v‖ * ‖v‖ := by rw [(ρ.W a b).norm_map]
-        exact mul_le_mul hexp hinner (norm_nonneg _) (Real.exp_pos _).le
-      · have h1 : Integrable (fun b : ℝ => Real.exp (-(1 / 4 : ℝ) * b ^ 2)) volume :=
-          integrable_exp_neg_mul_sq (by norm_num)
-        refine (h1.mul_const (‖v‖ * ‖v‖)).congr (Eventually.of_forall fun b => ?_)
-        dsimp only
-        congr 2; ring
-      · refine Eventually.of_forall fun b => ?_
-        have hc1 : Continuous (fun a : ℝ =>
-            Complex.exp (-I * ((b * x : ℝ) : ℂ)) *
-              (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ)) := by fun_prop
-        exact hc1.mul (continuous_const.inner
-          ((ρ.continuous_W v).comp (continuous_id.prodMk continuous_const)))
-    have hg_int : Integrable g volume := by
-      have h1 : Integrable (fun a : ℝ => Real.exp (-(1 / 4 : ℝ) * a ^ 2)) volume :=
-        integrable_exp_neg_mul_sq (by norm_num)
-      have hb : Integrable (fun b : ℝ => Real.exp (-(1 / 4 : ℝ) * b ^ 2)) volume :=
-        integrable_exp_neg_mul_sq (by norm_num)
-      refine (h1.mul_const ((∫ b : ℝ, Real.exp (-(1 / 4 : ℝ) * b ^ 2) ∂volume) * (‖v‖ * ‖v‖))).mono'
-        hg_cont.aestronglyMeasurable (Eventually.of_forall fun a => ?_)
-      calc ‖g a‖ ≤ ∫ b : ℝ, ‖Complex.exp (-I * ((b * x : ℝ) : ℂ)) *
-              (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) * ⟪v, ρ.W a b v⟫_ℂ‖ ∂volume :=
-            norm_integral_le_integral_norm _
-        _ ≤ ∫ b : ℝ, Real.exp (-(1 / 4 : ℝ) * a ^ 2) *
-              (Real.exp (-(1 / 4 : ℝ) * b ^ 2) * (‖v‖ * ‖v‖)) ∂volume := by
-            refine integral_mono_of_nonneg (Eventually.of_forall fun _ => norm_nonneg _)
-              ((hb.mul_const _).const_mul _) (Eventually.of_forall fun b => ?_)
-            dsimp only
-            rw [norm_mul, norm_mul]
-            have h1' : ‖Complex.exp (-I * ((b * x : ℝ) : ℂ))‖ = 1 := by
-              have : -I * ((b * x : ℝ) : ℂ) = (((-(b * x) : ℝ) : ℂ) * I) := by push_cast; ring
-              rw [this, Complex.norm_exp_ofReal_mul_I]
-            rw [h1', one_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-            have hexp : Real.exp (-(a ^ 2 + b ^ 2) / 4) =
-                Real.exp (-(1 / 4 : ℝ) * a ^ 2) * Real.exp (-(1 / 4 : ℝ) * b ^ 2) := by
-              rw [← Real.exp_add]; congr 1; ring
-            rw [hexp, mul_assoc]
-            refine mul_le_mul_of_nonneg_left
-              (mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le) (Real.exp_pos _).le
-            calc ‖⟪v, ρ.W a b v⟫_ℂ‖ ≤ ‖v‖ * ‖ρ.W a b v‖ := norm_inner_le_norm _ _
-              _ = ‖v‖ * ‖v‖ := by rw [(ρ.W a b).norm_map]
-        _ = Real.exp (-(1 / 4 : ℝ) * a ^ 2) *
-              ((∫ b : ℝ, Real.exp (-(1 / 4 : ℝ) * b ^ 2) ∂volume) * (‖v‖ * ‖v‖)) := by
-            rw [integral_const_mul, integral_mul_const]
-    have hFg : 𝓕 g = 0 := by
-      funext ξ
-      simp only [Pi.zero_apply]
-      rw [Real.fourier_eq']
-      have h0 := hconj_zero x (-2 * Real.pi * ξ)
-      rw [← h0]
-      refine integral_congr_ae (Eventually.of_forall fun a => ?_)
-      simp only [smul_eq_mul, g, ← integral_const_mul]
-      refine integral_congr_ae (Eventually.of_forall fun b => ?_)
-      dsimp only
-      rw [← mul_assoc, ← mul_assoc, ← Complex.exp_add]
-      congr 2
-      simp only [RCLike.inner_apply, conj_trivial]
-      push_cast
-      ring
-    have hinv := hg_cont.fourierInv_fourier_eq hg_int (by rw [hFg]; exact integrable_zero _ _ _)
-    rw [hFg] at hinv
-    intro a
-    have hval := congrFun hinv a
-    simp only [Real.fourierInv_eq, Pi.zero_apply, smul_zero, integral_zero] at hval
-    exact hval.symm
-  let h0f : ℝ → ℂ := fun b => (Real.exp (-b ^ 2 / 4) : ℂ) * ⟪v, ρ.W 0 b v⟫_ℂ
-  have hh0_cont : Continuous h0f := by
-    have hc1 : Continuous (fun b : ℝ => (Real.exp (-b ^ 2 / 4) : ℂ)) := by fun_prop
-    exact hc1.mul (continuous_const.inner
-      ((ρ.continuous_W v).comp (continuous_const.prodMk continuous_id)))
-  have hh0_int : Integrable h0f volume := by
-    have h1 : Integrable (fun b : ℝ => Real.exp (-(1 / 4 : ℝ) * b ^ 2)) volume :=
-      integrable_exp_neg_mul_sq (by norm_num)
-    refine (h1.mul_const (‖v‖ * ‖v‖)).mono' hh0_cont.aestronglyMeasurable
-      (Eventually.of_forall fun b => ?_)
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    have hexp : Real.exp (-b ^ 2 / 4) = Real.exp (-(1 / 4 : ℝ) * b ^ 2) := by congr 1; ring
-    rw [hexp]
-    refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
-    calc ‖⟪v, ρ.W 0 b v⟫_ℂ‖ ≤ ‖v‖ * ‖ρ.W 0 b v‖ := norm_inner_le_norm _ _
-      _ = ‖v‖ * ‖v‖ := by rw [(ρ.W 0 b).norm_map]
-  have hFh0 : 𝓕 h0f = 0 := by
-    funext ξ
-    simp only [Pi.zero_apply]
-    rw [Real.fourier_eq']
-    have hz := hgx_zero (2 * Real.pi * ξ) 0
-    rw [← hz]
-    refine integral_congr_ae (Eventually.of_forall fun b => ?_)
-    dsimp only
-    simp only [smul_eq_mul, h0f, RCLike.inner_apply, conj_trivial, zero_pow two_ne_zero, zero_add]
-    rw [← mul_assoc]
-    congr 2
-    push_cast
-    ring
-  have hinv0 := hh0_cont.fourierInv_fourier_eq hh0_int (by rw [hFh0]; exact integrable_zero _ _ _)
-  rw [hFh0] at hinv0
-  have h00 := congrFun hinv0 0
-  simp only [Real.fourierInv_eq, Pi.zero_apply, smul_zero, integral_zero, h0f,
-    zero_pow two_ne_zero, neg_zero, zero_div, Real.exp_zero, Complex.ofReal_one, one_mul,
-    ρ.W_zero_zero] at h00
-  exact hv (inner_self_eq_zero.mp h00.symm)
+  obtain ⟨x, y, h⟩ := ρ.exists_proj0_W_ne_zero hv
+  exact ⟨_, h⟩
 
 end WeylRep
 
@@ -991,223 +675,36 @@ private lemma norm_sq_WaveL2 (ψ : WaveL2) : ‖ψ‖ ^ 2 = ∫ x : ℝ, ‖ψ x
 
 lemma continuous_schrodingerU (ψ : WaveL2) :
     Continuous (fun a : ℝ => schrodingerU a ψ) := by
-  rw [continuous_iff_continuousAt]
-  intro a₀
-  rw [Metric.continuousAt_iff']
-  intro ε hε
-  have hdom : Integrable (fun x : ℝ => 4 * ‖ψ x‖ ^ 2) volume :=
-    ((memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable ψ)).mp (Lp.memLp ψ)).const_mul 4
-  have ht : Tendsto (fun a : ℝ =>
-      ∫ x : ℝ, ‖(Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-        Complex.exp (I * (a₀ : ℂ) * (x : ℂ))) * ψ x‖ ^ 2 ∂volume)
-      (𝓝 a₀) (𝓝 (∫ _ : ℝ, (0 : ℝ) ∂volume)) := by
-    refine tendsto_integral_filter_of_dominated_convergence (fun x => 4 * ‖ψ x‖ ^ 2) ?_ ?_ hdom ?_
-    · refine Eventually.of_forall fun a => ?_
-      have hm : AEStronglyMeasurable (fun x : ℝ =>
-          (Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-            Complex.exp (I * (a₀ : ℂ) * (x : ℂ))) * ψ x) volume :=
-        ((by fun_prop : Continuous fun x : ℝ =>
-            Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-              Complex.exp (I * (a₀ : ℂ) * (x : ℂ))).aestronglyMeasurable).mul
-          (Lp.aestronglyMeasurable ψ)
-      exact (hm.norm.pow 2)
-    · refine Eventually.of_forall fun a => Eventually.of_forall fun x => ?_
-      rw [Real.norm_of_nonneg (sq_nonneg _), norm_mul, mul_pow]
-      have htri : ‖Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-          Complex.exp (I * (a₀ : ℂ) * (x : ℂ))‖ ≤ 2 := by
-        have h1 : ‖Complex.exp (I * (a : ℂ) * (x : ℂ))‖ = 1 := by
-          have : I * (a : ℂ) * (x : ℂ) = (((a * x : ℝ) : ℂ) * I) := by push_cast; ring
-          rw [this, Complex.norm_exp_ofReal_mul_I]
-        have h2 : ‖Complex.exp (I * (a₀ : ℂ) * (x : ℂ))‖ = 1 := by
-          have : I * (a₀ : ℂ) * (x : ℂ) = (((a₀ * x : ℝ) : ℂ) * I) := by push_cast; ring
-          rw [this, Complex.norm_exp_ofReal_mul_I]
-        calc _ ≤ ‖Complex.exp (I * (a : ℂ) * (x : ℂ))‖ +
-              ‖Complex.exp (I * (a₀ : ℂ) * (x : ℂ))‖ := norm_sub_le _ _
-          _ = 2 := by rw [h1, h2]; norm_num
-      have hsq : ‖Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-          Complex.exp (I * (a₀ : ℂ) * (x : ℂ))‖ ^ 2 ≤ 4 := by
-        nlinarith [norm_nonneg (Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-          Complex.exp (I * (a₀ : ℂ) * (x : ℂ)))]
-      exact mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
-    · refine Eventually.of_forall fun x => ?_
-      have hc : Continuous (fun a : ℝ =>
-          ‖(Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-            Complex.exp (I * (a₀ : ℂ) * (x : ℂ))) * ψ x‖ ^ 2) := by fun_prop
-      simpa using (hc.continuousAt (x := a₀)).tendsto
-  simp only [integral_zero] at ht
-  have hball := Metric.tendsto_nhds.mp ht (ε ^ 2) (sq_pos_of_pos hε)
-  filter_upwards [hball] with a ha
-  rw [dist_zero_right, Real.norm_of_nonneg (integral_nonneg fun _ => sq_nonneg _)] at ha
-  have hnorm_sq : ‖schrodingerU a ψ - schrodingerU a₀ ψ‖ ^ 2 =
-      ∫ x : ℝ, ‖(Complex.exp (I * (a : ℂ) * (x : ℂ)) -
-        Complex.exp (I * (a₀ : ℂ) * (x : ℂ))) * ψ x‖ ^ 2 ∂volume := by
-    rw [norm_sq_WaveL2]
-    refine integral_congr_ae ?_
-    filter_upwards [Lp.coeFn_sub (schrodingerU a ψ) (schrodingerU a₀ ψ),
-      schrodingerU_ae a ψ, schrodingerU_ae a₀ ψ] with x hs h1 h2
-    rw [hs, Pi.sub_apply, h1, h2, ← sub_mul]
-  rw [dist_eq_norm]
-  nlinarith [norm_nonneg (schrodingerU a ψ - schrodingerU a₀ ψ)]
-
-private lemma continuous_schrodingerV_schwartz (η : 𝓢(ℝ, ℂ)) :
-    Continuous (fun b : ℝ => schrodingerV b (η.toLp 2 volume)) := by
-  rw [continuous_iff_continuousAt]
-  intro b₀
-  rw [Metric.continuousAt_iff']
-  intro ε hε
-  obtain ⟨C, hC⟩ := η.decay' 2 0
-  have hC0 : 0 ≤ C := by
-    have := hC 0
-    simp only [norm_zero, zero_pow two_ne_zero, zero_mul] at this
-    exact le_trans (by norm_num) this
-  obtain ⟨C0, hC0'⟩ := η.decay' 0 0
-  let M : ℝ := max C C0
-  have hM0 : 0 ≤ M := le_trans hC0 (le_max_left _ _)
-  have hη_bound : ∀ y : ℝ, ‖η y‖ ≤ (2 * M) / (1 + y ^ 2) := by
-    intro y
-    have h0 : ‖η y‖ ≤ C0 := by
-      change ‖η.toFun y‖ ≤ C0
-      simpa using hC0' y
-    have h2 : |y| ^ 2 * ‖η y‖ ≤ C := by
-      change |y| ^ 2 * ‖η.toFun y‖ ≤ C
-      simpa [Real.norm_eq_abs] using hC y
-    have hpos : 0 < 1 + y ^ 2 := by positivity
-    rw [le_div_iff₀ hpos]
-    have hy2 : ‖η y‖ * y ^ 2 ≤ M := by
-      calc ‖η y‖ * y ^ 2 = |y| ^ 2 * ‖η y‖ := by rw [sq_abs, mul_comm]
-        _ ≤ C := h2
-        _ ≤ M := le_max_left _ _
-    have hy0 : ‖η y‖ ≤ M := h0.trans (le_max_right _ _)
-    nlinarith
-  let R : ℝ := |b₀| + 1
-  have hbound_int : Integrable (fun x : ℝ =>
-      4 * ((2 * M) / (1 + (max (|x| - R) 0) ^ 2)) ^ 2) volume := by
-    have hbase : Integrable (fun x : ℝ => (1 + (max (|x| - R) 0) ^ 2)⁻¹ ^ 2) volume := by
-      have h1 : Integrable (fun x : ℝ => (1 + x ^ 2)⁻¹) volume := integrable_inv_one_add_sq
-      have hle : ∀ x : ℝ, (1 + (max (|x| - R) 0) ^ 2)⁻¹ ^ 2 ≤
-          ((1 + R ^ 2) * 2) * (1 + x ^ 2)⁻¹ := by
-        intro x
-        have hpos1 : 0 < 1 + (max (|x| - R) 0) ^ 2 := by positivity
-        have hpos2 : 0 < 1 + x ^ 2 := by positivity
-        have hsq_le : (1 + (max (|x| - R) 0) ^ 2)⁻¹ ^ 2 ≤ (1 + (max (|x| - R) 0) ^ 2)⁻¹ := by
-          have : (1 + (max (|x| - R) 0) ^ 2)⁻¹ ≤ 1 :=
-            inv_le_one_of_one_le₀ (by linarith [sq_nonneg (max (|x| - R) 0)])
-          nlinarith [inv_nonneg.mpr hpos1.le]
-        refine hsq_le.trans ?_
-        rw [inv_le_iff_one_le_mul₀ hpos1]
-        have hmul : ((1 + R ^ 2) * 2) * (1 + x ^ 2)⁻¹ * (1 + (max (|x| - R) 0) ^ 2) =
-            ((1 + R ^ 2) * 2 * (1 + (max (|x| - R) 0) ^ 2)) / (1 + x ^ 2) := by ring
-        rw [hmul, one_le_div hpos2]
-        by_cases hx : |x| ≤ R
-        · have hx2 : x ^ 2 ≤ R ^ 2 := by
-            rw [← sq_abs x]
-            nlinarith [abs_nonneg x]
-          nlinarith [sq_nonneg (max (|x| - R) 0)]
-        · push Not at hx
-          have hm : max (|x| - R) 0 = |x| - R := max_eq_left (by linarith)
-          rw [hm]
-          have htri : x ^ 2 ≤ 2 * ((|x| - R) ^ 2 + R ^ 2) := by
-            have : |x| = (|x| - R) + R := by ring
-            have hsq : x ^ 2 = ((|x| - R) + R) ^ 2 := by rw [← sq_abs, ← this]
-            nlinarith [sq_nonneg ((|x| - R) - R)]
-          nlinarith [sq_nonneg R, sq_nonneg (|x| - R)]
-      refine (h1.const_mul ((1 + R ^ 2) * 2)).mono' ?_ (Eventually.of_forall fun x => ?_)
-      · have hcont : Continuous (fun x : ℝ => (1 + (max (|x| - R) 0) ^ 2)⁻¹ ^ 2) :=
-          ((Continuous.inv₀ (by fun_prop) fun x => by positivity).pow 2)
-        exact hcont.aestronglyMeasurable
-      · rw [Real.norm_of_nonneg (sq_nonneg _)]
-        exact hle x
-    refine (hbase.const_mul (4 * (2 * M) ^ 2)).congr (Eventually.of_forall fun x => ?_)
-    ring
-  have ht : Tendsto (fun b : ℝ => ∫ x : ℝ, ‖η (x + b) - η (x + b₀)‖ ^ 2 ∂volume)
-      (𝓝 b₀) (𝓝 (∫ _ : ℝ, (0 : ℝ) ∂volume)) := by
-    refine tendsto_integral_filter_of_dominated_convergence
-      (fun x => 4 * ((2 * M) / (1 + (max (|x| - R) 0) ^ 2)) ^ 2) ?_ ?_ hbound_int ?_
-    · refine Eventually.of_forall fun b => ?_
-      exact (by fun_prop : Continuous fun x : ℝ =>
-        ‖η (x + b) - η (x + b₀)‖ ^ 2).aestronglyMeasurable
-    · filter_upwards [Metric.ball_mem_nhds b₀ zero_lt_one] with b hb
-      refine Eventually.of_forall fun x => ?_
-      rw [Metric.mem_ball, Real.dist_eq] at hb
-      have hb_abs : |b| ≤ R := by
-        have := abs_sub_abs_le_abs_sub b b₀
-        linarith
-      have hb0_abs : |b₀| ≤ R := by linarith
-      have hshift : ∀ t : ℝ, |t| ≤ R → ‖η (x + t)‖ ≤ (2 * M) / (1 + (max (|x| - R) 0) ^ 2) := by
-        intro t ht'
-        refine (hη_bound (x + t)).trans ?_
-        have hmax : max (|x| - R) 0 ≤ |x + t| := by
-          apply max_le _ (abs_nonneg _)
-          have := abs_sub_abs_le_abs_sub x (-t)
-          simp only [sub_neg_eq_add, abs_neg] at this
-          linarith
-        have hsq : max (|x| - R) 0 ^ 2 ≤ (x + t) ^ 2 := by
-          rw [← sq_abs (x + t)]
-          nlinarith [hmax, le_max_right (|x| - R) 0, abs_nonneg (x + t)]
-        exact div_le_div_of_nonneg_left (by positivity) (by positivity) (by linarith)
-      have htri : ‖η (x + b) - η (x + b₀)‖ ≤ 2 * ((2 * M) / (1 + (max (|x| - R) 0) ^ 2)) := by
-        calc ‖η (x + b) - η (x + b₀)‖
-            ≤ ‖η (x + b)‖ + ‖η (x + b₀)‖ := norm_sub_le _ _
-          _ ≤ (2 * M) / (1 + (max (|x| - R) 0) ^ 2) +
-                (2 * M) / (1 + (max (|x| - R) 0) ^ 2) :=
-              add_le_add (hshift b hb_abs) (hshift b₀ hb0_abs)
-          _ = 2 * ((2 * M) / (1 + (max (|x| - R) 0) ^ 2)) := by ring
-      rw [Real.norm_of_nonneg (sq_nonneg _)]
-      nlinarith [norm_nonneg (η (x + b) - η (x + b₀)),
-        div_nonneg (by positivity : 0 ≤ 2 * M) (by positivity : 0 ≤ 1 + (max (|x| - R) 0) ^ 2)]
-    · refine Eventually.of_forall fun x => ?_
-      have hc : Continuous (fun b : ℝ => ‖η (x + b) - η (x + b₀)‖ ^ 2) := by fun_prop
-      simpa using (hc.continuousAt (x := b₀)).tendsto
-  simp only [integral_zero] at ht
-  have hball := Metric.tendsto_nhds.mp ht (ε ^ 2) (sq_pos_of_pos hε)
-  filter_upwards [hball] with b hb
-  rw [dist_zero_right, Real.norm_of_nonneg (integral_nonneg fun _ => sq_nonneg _)] at hb
-  have hnorm_sq : ‖schrodingerV b (η.toLp 2 volume) - schrodingerV b₀ (η.toLp 2 volume)‖ ^ 2 =
-      ∫ x : ℝ, ‖η (x + b) - η (x + b₀)‖ ^ 2 ∂volume := by
-    rw [norm_sq_WaveL2]
-    refine integral_congr_ae ?_
-    have h1 := (measurePreserving_add_right volume b).quasiMeasurePreserving.ae_eq_comp
-      (SchwartzMap.coeFn_toLp η 2 volume)
-    have h2 := (measurePreserving_add_right volume b₀).quasiMeasurePreserving.ae_eq_comp
-      (SchwartzMap.coeFn_toLp η 2 volume)
-    filter_upwards [Lp.coeFn_sub (schrodingerV b (η.toLp 2 volume))
-        (schrodingerV b₀ (η.toLp 2 volume)),
-      schrodingerV_ae b (η.toLp 2 volume), schrodingerV_ae b₀ (η.toLp 2 volume), h1, h2]
-      with x hs hv1 hv2 hη1 hη2
-    simp only [Function.comp_apply] at hη1 hη2
-    rw [hs, Pi.sub_apply, hv1, hv2, hη1, hη2]
-  rw [dist_eq_norm]
-  nlinarith [norm_nonneg (schrodingerV b (η.toLp 2 volume) - schrodingerV b₀ (η.toLp 2 volume))]
+  refine continuous_iff_continuousAt.2 fun a₀ => tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  have hψ : Integrable (fun x : ℝ => ‖ψ x‖ ^ 2) volume :=
+    (memLp_two_iff_integrable_sq_norm (Lp.aestronglyMeasurable ψ)).mp (Lp.memLp ψ)
+  let e (a x : ℝ) : ℂ := Complex.exp (I * (a : ℂ) * (x : ℂ))
+  have he (a x : ℝ) : ‖e a x‖ = 1 := by
+    rw [show e a x = Complex.exp ((a * x : ℝ) * I) by dsimp only [e]; push_cast; ring_nf,
+      Complex.norm_exp_ofReal_mul_I]
+  have hg : Continuous fun a : ℝ => ∫ x : ℝ, ‖e a x - e a₀ x‖ ^ 2 * ‖ψ x‖ ^ 2 := by
+    refine continuous_of_dominated (bound := fun x => 2 ^ 2 * ‖ψ x‖ ^ 2) (fun a => ?_)
+      (fun a => .of_forall fun x => ?_) (hψ.const_mul _) (.of_forall fun x => by fun_prop)
+    · exact (by fun_prop : Continuous fun x => ‖e a x - e a₀ x‖ ^ 2).aestronglyMeasurable.mul
+        hψ.aestronglyMeasurable
+    · rw [Real.norm_of_nonneg (by positivity)]
+      gcongr
+      exact (norm_sub_le _ _).trans_eq (by rw [he, he, one_add_one_eq_two])
+  have h := (hg.tendsto a₀).sqrt
+  simp only [sub_self, norm_zero, zero_pow two_ne_zero, zero_mul, integral_zero,
+    Real.sqrt_zero] at h
+  refine h.congr fun a => ?_
+  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (norm_nonneg _), ← sq, norm_sq_WaveL2]
+  refine integral_congr_ae ?_
+  filter_upwards [Lp.coeFn_sub (schrodingerU a ψ) (schrodingerU a₀ ψ),
+    schrodingerU_ae a ψ, schrodingerU_ae a₀ ψ] with x hs h1 h2
+  rw [hs, Pi.sub_apply, h1, h2, ← sub_mul, norm_mul, mul_pow]
 
 lemma continuous_schrodingerV (ψ : WaveL2) :
     Continuous (fun b : ℝ => schrodingerV b ψ) := by
-  rw [continuous_iff_continuousAt]
-  intro b₀
-  rw [Metric.continuousAt_iff]
-  intro ε hε
-  have hdense : Dense (Set.range (SchwartzMap.toLpCLM ℝ ℂ 2 (volume : Measure ℝ))) :=
-    SchwartzMap.denseRange_toLpCLM (μ := (volume : Measure ℝ)) (by simp : (2 : ℝ≥0∞) ≠ ⊤)
-  obtain ⟨_, ⟨η, rfl⟩, hη⟩ := Metric.mem_closure_iff.mp (hdense ψ) (ε / 3) (by positivity)
-  have hcont := Metric.continuousAt_iff.mp
-    ((continuous_schrodingerV_schwartz η).continuousAt (x := b₀)) (ε / 3) (by positivity)
-  obtain ⟨δ, hδ, hV⟩ := hcont
-  refine ⟨δ, hδ, fun b hb => ?_⟩
-  calc dist (schrodingerV b ψ) (schrodingerV b₀ ψ)
-      ≤ dist (schrodingerV b ψ) (schrodingerV b (η.toLp 2 volume)) +
-          dist (schrodingerV b (η.toLp 2 volume)) (schrodingerV b₀ (η.toLp 2 volume)) +
-          dist (schrodingerV b₀ (η.toLp 2 volume)) (schrodingerV b₀ ψ) := by
-        linarith [dist_triangle (schrodingerV b ψ) (schrodingerV b (η.toLp 2 volume))
-            (schrodingerV b₀ ψ),
-          dist_triangle (schrodingerV b (η.toLp 2 volume)) (schrodingerV b₀ (η.toLp 2 volume))
-            (schrodingerV b₀ ψ)]
-    _ = dist ψ (η.toLp 2 volume) +
-          dist (schrodingerV b (η.toLp 2 volume)) (schrodingerV b₀ (η.toLp 2 volume)) +
-          dist (η.toLp 2 volume) ψ := by
-        rw [(schrodingerV b).dist_map, (schrodingerV b₀).dist_map]
-    _ < ε / 3 + ε / 3 + ε / 3 := by
-        rw [dist_comm (η.toLp 2 volume) ψ]
-        exact add_lt_add (add_lt_add hη (hV hb)) hη
-    _ = ε := by ring
+  let g : C(ℝ × ℝ, ℝ) := ⟨fun p => p.2 + p.1, by fun_prop⟩
+  exact continuous_const.compMeasurePreservingLp g.curry.continuous
+    (fun b => measurePreserving_add_right volume b) (by simp)
 
 /-- **The Schrödinger Weyl representation on $L^2(\mathbb{R}, \mathbb{C})$** (wave mechanics):
 $(U_S(a)\psi)(x) = e^{iax}\psi(x)$ and $(V_S(b)\psi)(x) = \psi(x + b)$. -/
@@ -1284,58 +781,37 @@ $\langle \psi_0, W_S(a, b)\psi_0 \rangle = e^{-(a^2 + b^2)/4}$. -/
 theorem inner_groundGaussian_W (a b : ℝ) :
     ⟪groundGaussian, schrodingerWeylRep.W a b groundGaussian⟫_ℂ =
       (Real.exp (-(a ^ 2 + b ^ 2) / 4) : ℂ) := by
-  rw [L2.inner_def]
+  let C : ℂ := ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ)
   have h1 := (measurePreserving_add_right volume b).quasiMeasurePreserving.ae_eq_comp
     groundGaussian_ae
-  have hint :
-      ∫ x : ℝ, ⟪groundGaussian x, (schrodingerWeylRep.W a b groundGaussian) x⟫_ℂ ∂volume =
-      ((Real.pi ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
-        ∫ x : ℝ, Complex.exp ((-1 : ℂ) * (x : ℂ) ^ 2 +
-          ((-(b : ℂ) + I * (a : ℂ))) * (x : ℂ) +
-          (-(b : ℂ) ^ 2 / 2 + I * (a : ℂ) * (b : ℂ) / 2)) ∂volume := by
-    rw [← integral_const_mul]
+  have h : ∫ x : ℝ, ⟪groundGaussian x, (schrodingerWeylRep.W a b groundGaussian) x⟫_ℂ =
+      ∫ x : ℝ, C * C * Complex.exp (-(1 : ℝ) * (x : ℂ) ^ 2 + (-(b : ℂ) + I * a) * x +
+        (-(b : ℂ) ^ 2 / 2 + I * a * b / 2)) := by
     refine integral_congr_ae ?_
     filter_upwards [groundGaussian_ae,
       Lp.coeFn_smul (Complex.exp (I * (a : ℂ) * (b : ℂ) / 2))
         (schrodingerU a (schrodingerV b groundGaussian)),
       schrodingerU_ae a (schrodingerV b groundGaussian),
       schrodingerV_ae b groundGaussian, h1] with x hg0 hsm hU hV hg1
-    rw [RCLike.inner_apply']
+    change ⟪groundGaussian x, (Complex.exp (I * (a : ℂ) * (b : ℂ) / 2) •
+      schrodingerU a (schrodingerV b groundGaussian)) x⟫_ℂ = _
     simp only [Function.comp_apply] at hg1
-    have hW : schrodingerWeylRep.W a b groundGaussian =
-        Complex.exp (I * (a : ℂ) * (b : ℂ) / 2) •
-          schrodingerU a (schrodingerV b groundGaussian) := rfl
-    rw [hW, hsm, Pi.smul_apply, smul_eq_mul, hU, hV, hg1, hg0, map_mul,
-      Complex.conj_ofReal, Complex.conj_ofReal]
-    have hpi : ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ) * ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ) =
-        ((Real.pi ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) := by
-      rw [← Complex.ofReal_mul, ← Real.rpow_add Real.pi_pos]
-      congr 2; norm_num
-    calc _ = (((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ) * ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ)) *
-          ((Real.exp (-x ^ 2 / 2) : ℂ) * Complex.exp (I * (a : ℂ) * (b : ℂ) / 2) *
-            Complex.exp (I * (a : ℂ) * (x : ℂ)) * (Real.exp (-(x + b) ^ 2 / 2) : ℂ)) := by ring
-      _ = ((Real.pi ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * _ := by
-          rw [hpi]
-          congr 1
-          simp only [Complex.ofReal_exp]
-          rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
-          congr 1
-          push_cast
-          ring
-  rw [hint, integral_cexp_quadratic (by norm_num : (-1 : ℂ).re < 0)]
-  have hpi : ((Real.pi ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) *
-      ((Real.pi : ℂ) / -(-1 : ℂ)) ^ (1 / 2 : ℂ) = 1 := by
-    have h1 : (Real.pi : ℂ) / -(-1 : ℂ) = (Real.pi : ℂ) := by ring
-    have hhalf : (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) := by push_cast; rfl
-    rw [h1, hhalf, ← Complex.ofReal_cpow Real.pi_pos.le, ← Complex.ofReal_mul,
-      ← Real.rpow_add Real.pi_pos]
+    rw [RCLike.inner_apply', hsm, Pi.smul_apply, smul_eq_mul, hU, hV, hg1, hg0, map_mul,
+      Complex.conj_ofReal, Complex.conj_ofReal, mul_left_comm _ (C : ℂ), mul_left_comm _ (C : ℂ),
+      mul_mul_mul_comm, Complex.ofReal_exp, Complex.ofReal_exp, ← Complex.exp_add,
+      ← Complex.exp_add, ← Complex.exp_add]
+    congr 2
+    push_cast
+    ring
+  have hC : C * C * Real.sqrt (Real.pi / 1) = 1 := by
+    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, Real.sqrt_eq_rpow, div_one,
+      ← Real.rpow_add Real.pi_pos, ← Real.rpow_add Real.pi_pos]
     norm_num
-  rw [← mul_assoc, hpi, one_mul, Complex.ofReal_exp]
+  rw [L2.inner_def, h, integral_const_mul, WeylRep.integral_gaussian_quadratic one_pos,
+    ← mul_assoc, hC, one_mul, Complex.ofReal_exp]
   congr 1
   push_cast
-  ring_nf
-  rw [I_sq]
-  ring
+  linear_combination ((a : ℂ) ^ 2 / 4) * I_sq
 
 /-- The ground Gaussian is a unit vector in $L^2(\mathbb{R})$. -/
 lemma norm_groundGaussian : ‖groundGaussian‖ = 1 := by
@@ -1352,6 +828,47 @@ lemma nontrivial_waveL2 : Nontrivial WaveL2 :=
     rw [h, norm_zero] at h1
     norm_num at h1⟩⟩
 
+/-- If $g \in L^2(\mathbb{R}, \mathbb{C})$ satisfies $\langle W_S(a, b)\psi_0, g \rangle = 0$ for
+all real $a, b$, then $g = 0$: the Fourier transform of $\psi_0 g$ vanishes, so $\psi_0 g = 0$
+almost everywhere. -/
+private lemma eq_zero_of_inner_W_groundGaussian {g : WaveL2}
+    (hg : ∀ a b, ⟪schrodingerWeylRep.W a b groundGaussian, g⟫_ℂ = 0) : g = 0 := by
+  let C : ℂ := ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ)
+  let f (x : ℝ) : ℂ := C * (Real.exp (-x ^ 2 / 2) : ℂ) * g x
+  have hf : Integrable f volume := memLp_groundGaussian.integrable_mul (Lp.memLp g)
+  have hFf : 𝓕 f = 0 := by
+    funext ξ
+    have h := hg (2 * Real.pi * ξ) 0
+    rw [schrodingerWeylRep.W_zero_right, L2.inner_def] at h
+    rw [Real.fourier_eq', Pi.zero_apply, ← h]
+    refine integral_congr_ae ?_
+    filter_upwards [schrodingerU_ae (2 * Real.pi * ξ) groundGaussian, groundGaussian_ae]
+      with x hU hG
+    change _ = ⟪schrodingerU (2 * Real.pi * ξ) groundGaussian x, g x⟫_ℂ
+    simp only [RCLike.inner_apply', hU, hG, map_mul, Complex.conj_ofReal, ← Complex.exp_conj,
+      smul_eq_mul, f, C, ← mul_assoc]
+    congr 4
+    simp only [Complex.conj_I, conj_trivial]
+    push_cast
+    ring
+  have h0 : ∀ᵐ x, f x = 0 := by
+    refine ae_eq_zero_of_integral_contDiff_smul_eq_zero hf.locallyIntegrable fun φ hφ hφc => ?_
+    let ψ : 𝓢(ℝ, ℂ) := (hφc.comp_left Complex.ofReal_zero).toSchwartzMap
+      (Complex.ofRealCLM.contDiff.comp hφ)
+    have h := VectorFourier.integral_fourierIntegral_smul_eq_flip
+      (e := Real.fourierChar) (μ := volume) (ν := volume) (L := innerₗ ℝ)
+      (f := f) (g := (𝓕⁻ ψ : 𝓢(ℝ, ℂ)))
+      Real.continuous_fourierChar continuous_inner hf (𝓕⁻ ψ).integrable
+    have h1 (x : ℝ) : 𝓕 ((𝓕⁻ ψ : 𝓢(ℝ, ℂ)) : ℝ → ℂ) x = φ x := by
+      rw [← SchwartzMap.fourier_coe, FourierInvPair.fourier_fourierInv_eq]
+      rfl
+    rw [show (innerₗ ℝ).flip = innerₗ ℝ from LinearMap.ext₂ fun x y => real_inner_comm x y] at h
+    change ∫ ξ, 𝓕 f ξ • _ = ∫ x, f x • 𝓕 ((𝓕⁻ ψ : 𝓢(ℝ, ℂ)) : ℝ → ℂ) x at h
+    simpa [hFf, h1, mul_comm] using h.symm
+  refine (Lp.eq_zero_iff_ae_eq_zero).2 ?_
+  filter_upwards [h0] with x hx
+  simpa [f, C, Real.pi_pos.ne', Real.rpow_eq_zero_iff_of_nonneg Real.pi_pos.le] using hx
+
 /-- **Cyclicity of the ground Gaussian in the Schrödinger representation:** the Weyl orbit
 $\{W_S(a, b)\psi_0 : a, b \in \mathbb{R}\}$ spans a dense subspace of
 $L^2(\mathbb{R}, \mathbb{C})$. -/
@@ -1359,276 +876,63 @@ theorem dense_span_W_groundGaussian :
     (Submodule.span ℂ
       (Set.range fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian)).topologicalClosure =
       ⊤ := by
-  rw [Submodule.topologicalClosure_eq_top_iff]
-  refine (Submodule.eq_bot_iff _).mpr ?_
-  intro g hg
-  let f : ℝ → ℂ := fun x => (Real.exp (-x ^ 2 / 2) : ℂ) * g x
-  have hf1 : Integrable f volume := by
-    have hgauss : MemLp (fun x : ℝ => (Real.exp (-x ^ 2 / 2) : ℂ)) 2 volume := by
-      rw [memLp_two_iff_integrable_sq_norm (by fun_prop : Continuous fun x : ℝ =>
-        (Real.exp (-x ^ 2 / 2) : ℂ)).aestronglyMeasurable]
-      have h1 : Integrable (fun x : ℝ => Real.exp (-(1 : ℝ) * x ^ 2)) volume :=
-        integrable_exp_neg_mul_sq zero_lt_one
-      refine h1.congr (Eventually.of_forall fun x => ?_)
-      dsimp only
-      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), ← Real.exp_nat_mul]
-      congr 1; ring
-    exact hgauss.integrable_mul (Lp.memLp g)
-  have hf2 : MemLp f 2 volume := by
-    refine (Lp.memLp g).norm.mono'
-      ((by fun_prop : Continuous fun x : ℝ => (Real.exp (-x ^ 2 / 2) : ℂ)).aestronglyMeasurable.mul
-        (Lp.aestronglyMeasurable g)) (Eventually.of_forall fun x => ?_)
-    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-    have hle : Real.exp (-x ^ 2 / 2) ≤ 1 := Real.exp_le_one_iff.mpr (by nlinarith [sq_nonneg x])
-    calc Real.exp (-x ^ 2 / 2) * ‖g x‖ ≤ 1 * ‖g x‖ := mul_le_mul_of_nonneg_right hle (norm_nonneg _)
-      _ = ‖g x‖ := one_mul _
-  have hFf : 𝓕 f = 0 := by
-    funext ξ
-    rw [Real.fourier_eq']
-    have horth : ⟪schrodingerWeylRep.W (2 * Real.pi * ξ) 0 groundGaussian, g⟫_ℂ = 0 := by
-      rw [Submodule.mem_orthogonal'] at hg
-      have h := hg _ (Submodule.subset_span ⟨(2 * Real.pi * ξ, 0), rfl⟩)
-      rw [← inner_conj_symm, h, map_zero]
-    rw [schrodingerWeylRep.W_zero_right, L2.inner_def] at horth
-    have hscale :
-        ∫ x : ℝ, ⟪(schrodingerU (2 * Real.pi * ξ) groundGaussian) x, g x⟫_ℂ ∂volume =
-        ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ) *
-          ∫ x : ℝ, Complex.exp (((-2 * Real.pi * ⟪x, ξ⟫_ℝ : ℝ) : ℂ) * I) • f x ∂volume := by
-      rw [← integral_const_mul]
-      refine integral_congr_ae ?_
-      filter_upwards [schrodingerU_ae (2 * Real.pi * ξ) groundGaussian, groundGaussian_ae]
-        with x hU hg0
-      rw [RCLike.inner_apply', hU, hg0, map_mul, map_mul, Complex.conj_ofReal, Complex.conj_ofReal,
-        ← Complex.exp_conj]
-      simp only [smul_eq_mul, f, RCLike.inner_apply, conj_trivial]
-      have hexp : starRingEnd ℂ (I * ((2 * Real.pi * ξ : ℝ) : ℂ) * (x : ℂ)) =
-          (((-2 * Real.pi * (ξ * x) : ℝ) : ℂ) * I) := by
-        simp [map_mul, Complex.conj_I, Complex.conj_ofReal, map_ofNat]
-        ring
-      rw [hexp]
-      ring
-    change ∫ x : ℝ, ⟪(schrodingerU (2 * Real.pi * ξ) groundGaussian) x, g x⟫_ℂ ∂volume = 0 at horth
-    rw [hscale] at horth
-    have hpi0 : ((Real.pi ^ (-(1 / 4 : ℝ)) : ℝ) : ℂ) ≠ 0 :=
-      Complex.ofReal_ne_zero.mpr (Real.rpow_pos_of_pos Real.pi_pos _).ne'
-    exact (mul_eq_zero.mp horth).resolve_left hpi0
-  have hf_zero : f =ᵐ[volume] 0 := by
-    have horthS : ∀ η : 𝓢(ℝ, ℂ), ⟪η.toLp 2 volume, hf2.toLp f⟫_ℂ = 0 := by
-      intro η
-      let ψ : 𝓢(ℝ, ℂ) := SchwartzMap.postcompCLM Complex.conjCLE.toContinuousLinearMap η
-      let φ : 𝓢(ℝ, ℂ) := 𝓕⁻ ψ
-      have hφ_eq : ∀ x : ℝ, 𝓕 (φ : ℝ → ℂ) x = starRingEnd ℂ (η x) := fun x => by
-        have h1 : 𝓕 φ = ψ := FourierInvPair.fourier_fourierInv_eq ψ
-        have h2 := congrFun (congrArg DFunLike.coe h1) x
-        simpa [ψ, SchwartzMap.postcompCLM_apply, SchwartzMap.fourier_coe] using h2
-      have hflip :
-          ∫ ξ : ℝ, (𝓕 f ξ) • (φ ξ) ∂volume = ∫ x : ℝ, (f x) • (𝓕 (φ : ℝ → ℂ) x) ∂volume := by
-        have h := VectorFourier.integral_fourierIntegral_smul_eq_flip
-          (e := Real.fourierChar) (μ := volume) (ν := volume) (L := innerₗ ℝ)
-          (f := f) (g := (φ : ℝ → ℂ))
-          Real.continuous_fourierChar continuous_inner hf1 φ.integrable
-        have hsymm : (innerₗ ℝ).flip = innerₗ ℝ :=
-          LinearMap.ext₂ fun x y => real_inner_comm x y
-        rw [hsymm] at h
-        exact h
-      have hzero : ∫ x : ℝ, (f x) • (𝓕 (φ : ℝ → ℂ) x) ∂volume = 0 := by
-        rw [← hflip]
-        simp [hFf]
-      rw [L2.inner_def, ← hzero]
-      refine integral_congr_ae ?_
-      filter_upwards [SchwartzMap.coeFn_toLp η 2 volume, hf2.coeFn_toLp] with x hη hf'
-      rw [hη, hf', RCLike.inner_apply', smul_eq_mul, mul_comm, hφ_eq x]
-    let S : Submodule ℂ WaveL2 :=
-      Submodule.span ℂ (Set.range (SchwartzMap.toLpCLM ℝ ℂ 2 (volume : Measure ℝ)))
-    have hmem : hf2.toLp f ∈ Sᗮ := by
-      rw [Submodule.mem_orthogonal]
-      intro u hu
-      refine Submodule.span_induction ?_ ?_ ?_ ?_ hu
-      · rintro _ ⟨η, rfl⟩; exact horthS η
-      · simp
-      · intro x y _ _ hx hy; rw [inner_add_left, hx, hy, add_zero]
-      · intro c x _ hx; rw [inner_smul_left, hx, mul_zero]
-    have htop : S.topologicalClosure = ⊤ := by
-      have hdense : Dense (Set.range (SchwartzMap.toLpCLM ℝ ℂ 2 (volume : Measure ℝ))) :=
-        SchwartzMap.denseRange_toLpCLM (μ := (volume : Measure ℝ)) (by simp : (2 : ℝ≥0∞) ≠ ⊤)
-      rw [eq_top_iff]
-      intro w _
-      exact closure_mono Submodule.subset_span (hdense w)
-    have hbot : Sᗮ = ⊥ := Submodule.topologicalClosure_eq_top_iff.mp htop
-    rw [hbot] at hmem
-    have h1 := hf2.coeFn_toLp
-    rw [hmem] at h1
-    exact h1.symm.trans (Lp.coeFn_zero ℂ 2 volume)
-  refine Lp.ext_iff.mpr ?_
-  filter_upwards [hf_zero, Lp.coeFn_zero ℂ 2 volume] with x hx hz
-  simp only [f, Pi.zero_apply, mul_eq_zero, Complex.ofReal_eq_zero, Real.exp_ne_zero,
-    false_or] at hx hz
-  rw [hx, hz]
+  rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
+  exact fun g hg => eq_zero_of_inner_W_groundGaussian fun a b =>
+    Submodule.inner_right_of_mem_orthogonal
+      (Submodule.subset_span (Set.mem_range_self (a, b))) hg
 
 /-- The ground Gaussian is fixed by `schrodingerWeylRep.proj0`. -/
 lemma proj0_groundGaussian : schrodingerWeylRep.proj0 groundGaussian = groundGaussian := by
-  have hinner : ⟪groundGaussian, schrodingerWeylRep.proj0 groundGaussian⟫_ℂ = 1 := by
+  have h1 : ⟪groundGaussian, schrodingerWeylRep.proj0 groundGaussian⟫_ℂ = 1 := by
     rw [schrodingerWeylRep.inner_proj0_right]
-    have h1 : (fun p : ℝ × ℝ => (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
-        ⟪groundGaussian, schrodingerWeylRep.W p.1 p.2 groundGaussian⟫_ℂ) =
-        fun p : ℝ × ℝ => ((Real.exp (-(1 / 2 : ℝ) * p.1 ^ 2) *
-          Real.exp (-(1 / 2 : ℝ) * p.2 ^ 2) : ℝ) : ℂ) := by
-      funext ⟨a, b⟩
+    have h (p : ℝ × ℝ) : (Real.exp (-(p.1 ^ 2 + p.2 ^ 2) / 4) : ℂ) *
+        ⟪groundGaussian, schrodingerWeylRep.W p.1 p.2 groundGaussian⟫_ℂ =
+          ((Real.exp (-(1 / 2 : ℝ) * p.1 ^ 2) * Real.exp (-(1 / 2 : ℝ) * p.2 ^ 2) : ℝ) : ℂ) := by
       rw [inner_groundGaussian_W, ← Complex.ofReal_mul, ← Real.exp_add, ← Real.exp_add]
-      congr 2; ring
-    have hprod :
-        ∫ p : ℝ × ℝ, Real.exp (-(1 / 2 : ℝ) * p.1 ^ 2) * Real.exp (-(1 / 2 : ℝ) * p.2 ^ 2)
-          ∂(volume.prod volume) =
-        (∫ a : ℝ, Real.exp (-(1 / 2 : ℝ) * a ^ 2) ∂volume) *
-          (∫ b : ℝ, Real.exp (-(1 / 2 : ℝ) * b ^ 2) ∂volume) :=
-      MeasureTheory.integral_prod_mul
-        (fun a : ℝ => Real.exp (-(1 / 2 : ℝ) * a ^ 2))
-        (fun b : ℝ => Real.exp (-(1 / 2 : ℝ) * b ^ 2))
-    rw [h1, integral_complex_ofReal, hprod, integral_gaussian]
-    have hpi : ((Real.sqrt (Real.pi / (1 / 2 : ℝ)) * Real.sqrt (Real.pi / (1 / 2 : ℝ)) : ℝ) : ℂ) =
-        ((2 * Real.pi : ℝ) : ℂ) := by
-      rw [Real.mul_self_sqrt (by positivity)]
-      push_cast; ring
-    rw [hpi]
-    have hpi0 : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by positivity)
-    exact inv_mul_cancel₀ hpi0
-  have hsq : ‖schrodingerWeylRep.proj0 groundGaussian - groundGaussian‖ ^ 2 = 0 := by
-    have h := @norm_sub_sq ℂ WaveL2 _ _ _ (schrodingerWeylRep.proj0 groundGaussian) groundGaussian
-    simp only [RCLike.re_to_complex] at h
-    have hnormP : ‖schrodingerWeylRep.proj0 groundGaussian‖ ^ 2 = 1 := by
-      have h2 : (⟪schrodingerWeylRep.proj0 groundGaussian,
-          schrodingerWeylRep.proj0 groundGaussian⟫_ℂ).re =
-          ‖schrodingerWeylRep.proj0 groundGaussian‖ ^ 2 := by
-        rw [inner_self_eq_norm_sq_to_K]; norm_cast
-      rw [← h2, schrodingerWeylRep.inner_proj0_symm, schrodingerWeylRep.proj0_idem, hinner]
-      simp
-    have hre : (⟪schrodingerWeylRep.proj0 groundGaussian, groundGaussian⟫_ℂ).re = 1 := by
-      rw [← inner_conj_symm, hinner]; simp
-    rw [hnormP, norm_groundGaussian, hre] at h
-    linarith
-  exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hsq))
+      congr 2
+      ring
+    simp only [h]
+    rw [integral_complex_ofReal, integral_prod_mul (fun x : ℝ => Real.exp (-(1 / 2 : ℝ) * x ^ 2))
+      (fun x : ℝ => Real.exp (-(1 / 2 : ℝ) * x ^ 2)), integral_gaussian,
+      Real.mul_self_sqrt (by positivity), show Real.pi / (1 / 2) = 2 * Real.pi by ring]
+    exact inv_mul_cancel₀ (Complex.ofReal_ne_zero.mpr (by positivity))
+  have h2 : ‖schrodingerWeylRep.proj0 groundGaussian‖ = 1 := by
+    have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (schrodingerWeylRep.proj0 groundGaussian)
+    rw [schrodingerWeylRep.inner_proj0_symm, schrodingerWeylRep.proj0_idem, h1] at h
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1
+      (Complex.ofReal_injective (by simpa using h.symm))
+  exact ((inner_eq_one_iff_of_norm_eq_one norm_groundGaussian h2).1 h1).symm
 
 /-- **Irreducibility of the Schrödinger Weyl representation on $L^2(\mathbb{R}, \mathbb{C})$.** -/
 theorem schrodingerWeylRep_isIrreducible : schrodingerWeylRep.IsIrreducible := by
-  intro K hKclosed hKinv
-  by_cases hbot : K = ⊥
-  · exact Or.inl hbot
-  · right
-    have : Nontrivial K := Submodule.nontrivial_iff_ne_bot.mpr hbot
-    have : CompleteSpace K := hKclosed.completeSpace_coe
-    let ρK : WeylRep K := {
-      U a := LinearIsometryEquiv.ofLinearIsometry
-        { toFun v := ⟨schrodingerWeylRep.U a v.1, by
-            simpa [schrodingerWeylRep.W_zero_right] using hKinv a 0 v.1 v.2⟩
-          map_add' _ _ := Subtype.ext (map_add _ _ _)
-          map_smul' _ _ := Subtype.ext (map_smul _ _ _)
-          norm_map' v := (schrodingerWeylRep.U a).norm_map v.1 }
-        { toFun v := ⟨schrodingerWeylRep.U (-a) v.1, by
-            simpa [schrodingerWeylRep.W_zero_right] using hKinv (-a) 0 v.1 v.2⟩
-          map_add' _ _ := Subtype.ext (map_add _ _ _)
-          map_smul' _ _ := Subtype.ext (map_smul _ _ _) }
-        (by ext v; simp [← schrodingerWeylRep.U_add, schrodingerWeylRep.U_zero])
-        (by ext v; simp [← schrodingerWeylRep.U_add, schrodingerWeylRep.U_zero])
-      V b := LinearIsometryEquiv.ofLinearIsometry
-        { toFun v := ⟨schrodingerWeylRep.V b v.1, by
-            simpa [schrodingerWeylRep.W_zero_left] using hKinv 0 b v.1 v.2⟩
-          map_add' _ _ := Subtype.ext (map_add _ _ _)
-          map_smul' _ _ := Subtype.ext (map_smul _ _ _)
-          norm_map' v := (schrodingerWeylRep.V b).norm_map v.1 }
-        { toFun v := ⟨schrodingerWeylRep.V (-b) v.1, by
-            simpa [schrodingerWeylRep.W_zero_left] using hKinv 0 (-b) v.1 v.2⟩
-          map_add' _ _ := Subtype.ext (map_add _ _ _)
-          map_smul' _ _ := Subtype.ext (map_smul _ _ _) }
-        (by ext v; simp [← schrodingerWeylRep.V_add, schrodingerWeylRep.V_zero])
-        (by ext v; simp [← schrodingerWeylRep.V_add, schrodingerWeylRep.V_zero])
-      U_zero v := Subtype.ext (schrodingerWeylRep.U_zero v.1)
-      U_add a b v := Subtype.ext (schrodingerWeylRep.U_add a b v.1)
-      V_zero v := Subtype.ext (schrodingerWeylRep.V_zero v.1)
-      V_add a b v := Subtype.ext (schrodingerWeylRep.V_add a b v.1)
-      continuous_U v := (schrodingerWeylRep.continuous_U v.1).subtype_mk _
-      continuous_V v := (schrodingerWeylRep.continuous_V v.1).subtype_mk _
-      weyl_ccr a b v := Subtype.ext (schrodingerWeylRep.weyl_ccr a b v.1)
-    }
-    obtain ⟨w, hw⟩ := ρK.exists_proj0_ne_zero
-    have hval_proj : ((ρK.proj0 w : K) : WaveL2) = schrodingerWeylRep.proj0 (w : WaveL2) := by
-      unfold WeylRep.proj0
-      rw [SetLike.val_smul]
-      congr 1
-      have hcomm := K.subtypeL.integral_comp_comm (ρK.integrable_W_gaussian w)
-      exact hcomm.symm
-    let u : WaveL2 := (ρK.proj0 w : K)
-    have hu_mem : u ∈ K := (ρK.proj0 w).2
-    have hu_ne : u ≠ 0 := fun h => hw (Subtype.ext h)
-    have hu_fix : schrodingerWeylRep.proj0 u = u := by
-      dsimp [u]
-      rw [hval_proj, schrodingerWeylRep.proj0_idem]
-    have hinner_ne : ⟪groundGaussian, u⟫_ℂ ≠ 0 := by
-      intro h0
-      have horth : ∀ a b : ℝ, ⟪schrodingerWeylRep.W a b groundGaussian, u⟫_ℂ = 0 := by
-        intro a b
-        rw [← hu_fix, ← proj0_groundGaussian, schrodingerWeylRep.inner_W_left,
-          schrodingerWeylRep.inner_proj0_symm, schrodingerWeylRep.proj0_W_proj0,
-          inner_smul_right, hu_fix, h0, mul_zero]
-      have hmem : u ∈ (Submodule.span ℂ
-          (Set.range fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian))ᗮ := by
-        rw [Submodule.mem_orthogonal]
-        intro x hx
-        refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
-        · rintro _ ⟨⟨a, b⟩, rfl⟩; exact horth a b
-        · simp
-        · intro x y _ _ hx' hy'; rw [inner_add_left, hx', hy', add_zero]
-        · intro c x _ hx'; rw [inner_smul_left, hx', mul_zero]
-      have hbot' := Submodule.topologicalClosure_eq_top_iff.mp dense_span_W_groundGaussian
-      rw [hbot'] at hmem
-      exact hu_ne hmem
-    have hψ0_mem : groundGaussian ∈ K := by
-      have hu_eq : u = ⟪groundGaussian, u⟫_ℂ • groundGaussian := by
-        let r : WaveL2 := u - ⟪groundGaussian, u⟫_ℂ • groundGaussian
-        have hr_fix : schrodingerWeylRep.proj0 r = r := by
-          change schrodingerWeylRep.proj0 (u - ⟪groundGaussian, u⟫_ℂ • groundGaussian) =
-            u - ⟪groundGaussian, u⟫_ℂ • groundGaussian
-          rw [sub_eq_add_neg, ← neg_one_smul ℂ (⟪groundGaussian, u⟫_ℂ • groundGaussian),
-            schrodingerWeylRep.proj0_add, schrodingerWeylRep.proj0_smul,
-            schrodingerWeylRep.proj0_smul, hu_fix, proj0_groundGaussian]
-        have hr_orth0 : ⟪groundGaussian, r⟫_ℂ = 0 := by
-          dsimp only [r]
-          rw [inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K, norm_groundGaussian]
-          simp
-        have hr_orth : ∀ a b : ℝ, ⟪schrodingerWeylRep.W a b groundGaussian, r⟫_ℂ = 0 := by
-          intro a b
-          rw [← hr_fix, ← proj0_groundGaussian, schrodingerWeylRep.inner_W_left,
-            schrodingerWeylRep.inner_proj0_symm, schrodingerWeylRep.proj0_W_proj0,
-            inner_smul_right, hr_fix, hr_orth0, mul_zero]
-        have hmem : r ∈ (Submodule.span ℂ
-            (Set.range fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian))ᗮ := by
-          rw [Submodule.mem_orthogonal]
-          intro x hx
-          refine Submodule.span_induction ?_ ?_ ?_ ?_ hx
-          · rintro _ ⟨⟨a, b⟩, rfl⟩; exact hr_orth a b
-          · simp
-          · intro x y _ _ hx' hy'; rw [inner_add_left, hx', hy', add_zero]
-          · intro c x _ hx'; rw [inner_smul_left, hx', mul_zero]
-        have hbot' := Submodule.topologicalClosure_eq_top_iff.mp dense_span_W_groundGaussian
-        rw [hbot'] at hmem
-        exact sub_eq_zero.mp hmem
-      have h1 : (⟪groundGaussian, u⟫_ℂ)⁻¹ • u = groundGaussian := by
-        calc (⟪groundGaussian, u⟫_ℂ)⁻¹ • u
-            = (⟪groundGaussian, u⟫_ℂ)⁻¹ • (⟪groundGaussian, u⟫_ℂ • groundGaussian) := by
-              rw [← hu_eq]
-          _ = ((⟪groundGaussian, u⟫_ℂ)⁻¹ * ⟪groundGaussian, u⟫_ℂ) • groundGaussian := by
-              rw [smul_smul]
-          _ = groundGaussian := by rw [inv_mul_cancel₀ hinner_ne, one_smul]
-      rw [← h1]
-      exact K.smul_mem _ hu_mem
-    let S_orb : Submodule ℂ WaveL2 :=
-      Submodule.span ℂ (Set.range fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian)
-    have hspan : S_orb ≤ K :=
-      Submodule.span_le.mpr (by rintro _ ⟨⟨a, b⟩, rfl⟩; exact hKinv a b groundGaussian hψ0_mem)
-    have hcl : S_orb.topologicalClosure ≤ K := by
-      intro x hx
-      exact hKclosed.closure_subset_iff.mpr hspan hx
-    rw [show S_orb.topologicalClosure = ⊤ from dense_span_W_groundGaussian, top_le_iff] at hcl
-    exact hcl
+  intro K hK hKinv
+  refine or_iff_not_imp_left.2 fun hbot => ?_
+  obtain ⟨v, hv, hv0⟩ := K.ne_bot_iff.1 hbot
+  -- a nonzero vector of `K` fixed by `P₀`
+  obtain ⟨u, huK, hu0, hu⟩ : ∃ u ∈ K, u ≠ 0 ∧ schrodingerWeylRep.proj0 u = u := by
+    obtain ⟨x, y, hxy⟩ := schrodingerWeylRep.exists_proj0_W_ne_zero hv0
+    refine ⟨_, ?_, hxy, schrodingerWeylRep.proj0_idem _⟩
+    rw [← K.orthogonal_orthogonal, Submodule.mem_orthogonal]
+    intro w hw
+    simp [schrodingerWeylRep.inner_proj0_right,
+      Submodule.inner_left_of_mem_orthogonal (hKinv _ _ _ (hKinv x y v hv)) hw]
+  -- it is a multiple of the ground Gaussian
+  let c := ⟪groundGaussian, u⟫_ℂ
+  have hr : u - c • groundGaussian = 0 := by
+    refine eq_zero_of_inner_W_groundGaussian fun a b => ?_
+    rw [schrodingerWeylRep.inner_W_left, schrodingerWeylRep.inner_W_of_proj0_eq
+      proj0_groundGaussian, inner_sub_right, inner_smul_right, inner_self_eq_norm_sq_to_K,
+      norm_groundGaussian]
+    · simp [c]
+    · rw [sub_eq_add_neg, ← neg_smul, schrodingerWeylRep.proj0_add, schrodingerWeylRep.proj0_smul,
+        hu, proj0_groundGaussian]
+  rw [sub_eq_zero] at hr
+  have hc : c ≠ 0 := fun h => hu0 (by rw [hr, h, zero_smul])
+  have hG : groundGaussian ∈ K := (K.smul_mem_iff hc).1 (hr ▸ huK)
+  rw [eq_top_iff, ← dense_span_W_groundGaussian]
+  refine Submodule.topologicalClosure_minimal _ (Submodule.span_le.2 ?_) hK
+  rintro _ ⟨p, rfl⟩
+  exact hKinv _ _ _ hG
 
 /-!
 
@@ -1645,117 +949,50 @@ theorem stone_von_neumann {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 
   obtain ⟨w, hw⟩ := ρ.exists_proj0_ne_zero
   let v₀ : H := ((‖ρ.proj0 w‖ : ℝ) : ℂ)⁻¹ • ρ.proj0 w
   have hv₀_norm : ‖v₀‖ = 1 := by
-    dsimp [v₀]
-    rw [norm_smul, norm_inv, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (norm_pos_iff.mpr hw), inv_mul_cancel₀ (norm_ne_zero_iff.mpr hw)]
-  have hv₀_fix : ρ.proj0 v₀ = v₀ := by
-    dsimp [v₀]
-    rw [ρ.proj0_smul, ρ.proj0_idem]
-  have hinner_eq : ∀ a b c d : ℝ,
-      ⟪ρ.W a b v₀, ρ.W c d v₀⟫_ℂ =
-        ⟪schrodingerWeylRep.W a b groundGaussian,
-          schrodingerWeylRep.W c d groundGaussian⟫_ℂ := by
-    intro a b c d
-    rw [ρ.inner_W_left, ρ.W_mul, inner_smul_right,
-      schrodingerWeylRep.inner_W_left, schrodingerWeylRep.W_mul, inner_smul_right]
-    congr 1
-    rw [← hv₀_fix, ρ.inner_proj0_symm, ρ.proj0_W_proj0, inner_smul_right, hv₀_fix,
-      inner_self_eq_norm_sq_to_K, hv₀_norm, inner_groundGaussian_W]
+    rw [norm_smul, norm_inv, Complex.norm_real, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 hw)]
+  have hv₀ : ρ.proj0 v₀ = v₀ := by rw [ρ.proj0_smul, ρ.proj0_idem]
+  let G (p : ℝ × ℝ) : WaveL2 := schrodingerWeylRep.W p.1 p.2 groundGaussian
+  let G' (p : ℝ × ℝ) : H := ρ.W p.1 p.2 v₀
+  have hinner (p q : ℝ × ℝ) : ⟪G' p, G' q⟫_ℂ = ⟪G p, G q⟫_ℂ := by
+    simp only [G, G', WeylRep.inner_W_left, WeylRep.W_mul, inner_smul_right,
+      inner_groundGaussian_W, ρ.inner_W_of_proj0_eq hv₀ hv₀, inner_self_eq_norm_sq_to_K, hv₀_norm]
     simp
-  let e : ((ℝ × ℝ) →₀ ℂ) →ₗ[ℂ] WaveL2 :=
-    Finsupp.linearCombination ℂ (fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian)
-  let f : ((ℝ × ℝ) →₀ ℂ) →ₗ[ℂ] H :=
-    Finsupp.linearCombination ℂ (fun p : ℝ × ℝ => ρ.W p.1 p.2 v₀)
-  have h_dense : DenseRange e := by
-    let S_orb : Submodule ℂ WaveL2 :=
-      Submodule.span ℂ (Set.range fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian)
-    intro ψ
-    have hrange : Set.range e = (S_orb : Set WaveL2) := by
-      have := Finsupp.range_linearCombination ℂ
-        (v := fun p : ℝ × ℝ => schrodingerWeylRep.W p.1 p.2 groundGaussian)
-      exact congrArg SetLike.coe this
-    rw [hrange]
-    have hmem : ψ ∈ S_orb.topologicalClosure := by
-      rw [show S_orb.topologicalClosure = ⊤ from dense_span_W_groundGaussian]
-      trivial
-    exact hmem
-  have h_norm : ∀ x : (ℝ × ℝ) →₀ ℂ, ‖f x‖ = ‖e x‖ := by
-    intro x
-    have hsq : ‖f x‖ ^ 2 = ‖e x‖ ^ 2 := by
-      have h1 : (⟪f x, f x⟫_ℂ).re = ‖f x‖ ^ 2 := by rw [inner_self_eq_norm_sq_to_K]; norm_cast
-      have h2 : (⟪e x, e x⟫_ℂ).re = ‖e x‖ ^ 2 := by rw [inner_self_eq_norm_sq_to_K]; norm_cast
-      rw [← h1, ← h2]
-      congr 1
+  let e := Finsupp.linearCombination ℂ G
+  let f := Finsupp.linearCombination ℂ G'
+  have hG : Dense (Submodule.span ℂ (Set.range G) : Set WaveL2) :=
+    Submodule.dense_iff_topologicalClosure_eq_top.2 dense_span_W_groundGaussian
+  have he : DenseRange e := by
+    rwa [← Finsupp.range_linearCombination] at hG
+  have hnorm (x : (ℝ × ℝ) →₀ ℂ) : ‖f x‖ = ‖e x‖ := by
+    have h : ⟪f x, f x⟫_ℂ = ⟪e x, e x⟫_ℂ := by
       simp only [f, e, Finsupp.linearCombination_apply, Finsupp.sum, sum_inner, inner_sum,
-        inner_smul_left, inner_smul_right]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      congr 1
-      refine Finset.sum_congr rfl fun q _ => ?_
-      rw [hinner_eq q.1 q.2 p.1 p.2]
-    nlinarith [norm_nonneg (f x), norm_nonneg (e x)]
-  let T : WaveL2 →ₗᵢ[ℂ] H := f.extendOfIsometry h_dense h_norm
-  have hT_W : ∀ a b : ℝ, ∀ ψ : WaveL2, T (schrodingerWeylRep.W a b ψ) = ρ.W a b (T ψ) := by
-    intro a b
-    have hclosed : IsClosed {ψ : WaveL2 | T (schrodingerWeylRep.W a b ψ) = ρ.W a b (T ψ)} :=
-      isClosed_eq (T.continuous.comp (schrodingerWeylRep.W a b).continuous)
-        ((ρ.W a b).continuous.comp T.continuous)
-    intro ψ
-    refine h_dense.induction ?_ hclosed ψ
-    rintro _ ⟨x, rfl⟩
-    rw [LinearMap.extendOfIsometry_eq]
-    have hlin : schrodingerWeylRep.W a b (e x) =
-        e (x.sum fun p c =>
-          Finsupp.single (a + p.1, b + p.2)
-            (c * Complex.exp (I * (((b * p.1 - a * p.2 : ℝ) : ℂ) / 2)))) := by
-      rw [map_finsuppSum]
-      change schrodingerWeylRep.W a b
-          (x.sum fun p c => c • schrodingerWeylRep.W p.1 p.2 groundGaussian) = _
-      rw [map_finsuppSum]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      dsimp only [e]
-      rw [Finsupp.linearCombination_single, map_smul, schrodingerWeylRep.W_mul, smul_smul]
-    have hlin_f : ρ.W a b (f x) =
-        f (x.sum fun p c =>
-          Finsupp.single (a + p.1, b + p.2)
-            (c * Complex.exp (I * (((b * p.1 - a * p.2 : ℝ) : ℂ) / 2)))) := by
-      rw [map_finsuppSum]
-      change ρ.W a b (x.sum fun p c => c • ρ.W p.1 p.2 v₀) = _
-      rw [map_finsuppSum]
-      refine Finset.sum_congr rfl fun p _ => ?_
-      dsimp only [f]
-      rw [Finsupp.linearCombination_single, map_smul, ρ.W_mul, smul_smul]
-    rw [hlin, LinearMap.extendOfIsometry_eq, ← hlin_f]
-  have hT_surj : Function.Surjective T := by
-    let K : Submodule ℂ H := T.toLinearMap.range
-    have hKclosed : IsClosed (K : Set H) :=
-      T.isometry.isClosedEmbedding.isClosed_range
-    have hKinv : ∀ a b : ℝ, ∀ v ∈ K, ρ.W a b v ∈ K := by
-      rintro a b _ ⟨ψ, rfl⟩
-      exact ⟨schrodingerWeylRep.W a b ψ, hT_W a b ψ⟩
-    rcases hirr K hKclosed hKinv with hbot | htop
-    · exfalso
-      have hv0_mem : v₀ ∈ K := by
-        refine ⟨groundGaussian, ?_⟩
-        have h1 : e (Finsupp.single (0, 0) 1) = groundGaussian := by
-          simp [e, Finsupp.linearCombination_single, schrodingerWeylRep.W_zero_zero]
-        have h2 : f (Finsupp.single (0, 0) 1) = v₀ := by
-          simp [f, Finsupp.linearCombination_single, ρ.W_zero_zero]
-        rw [← h1, ← h2]
-        exact LinearMap.extendOfIsometry_eq f h_dense h_norm _
-      rw [hbot] at hv0_mem
-      have : ‖v₀‖ = 0 := by rw [hv0_mem, norm_zero]
-      linarith
-    · intro y
-      have hy : y ∈ K := by rw [htop]; trivial
-      exact hy
-  let Uequiv : WaveL2 ≃ₗᵢ[ℂ] H := LinearIsometryEquiv.ofSurjective T hT_surj
-  refine ⟨{
-    toLinearIsometryEquiv := Uequiv
-    map_U := fun a ψ => by
-      simpa [Uequiv, schrodingerWeylRep.W_zero_right, ρ.W_zero_right] using hT_W a 0 ψ
-    map_V := fun b ψ => by
-      simpa [Uequiv, schrodingerWeylRep.W_zero_left, ρ.W_zero_left] using hT_W 0 b ψ
-  }⟩
+        inner_smul_left, inner_smul_right, hinner]
+    rw [@norm_eq_sqrt_re_inner ℂ, @norm_eq_sqrt_re_inner ℂ, h]
+  let T : WaveL2 →ₗᵢ[ℂ] H := f.extendOfIsometry he hnorm
+  have hTG (p : ℝ × ℝ) : T (G p) = G' p := by
+    rw [show G p = e (Finsupp.single p 1) by simp [e],
+      show G' p = f (Finsupp.single p 1) by simp [f]]
+    exact f.extendOfIsometry_eq he hnorm _
+  have hTW (a b : ℝ) (ψ : WaveL2) : T (schrodingerWeylRep.W a b ψ) = ρ.W a b (T ψ) := by
+    refine DFunLike.congr_fun (ContinuousLinearMap.ext_on
+      (f := T.toContinuousLinearMap.comp (schrodingerWeylRep.W a b : WaveL2 →L[ℂ] WaveL2))
+      (g := (ρ.W a b : H →L[ℂ] H).comp T.toContinuousLinearMap) hG ?_) ψ
+    rintro _ ⟨p, rfl⟩
+    change T (schrodingerWeylRep.W a b (G p)) = ρ.W a b (T (G p))
+    rw [hTG]
+    simp only [G, G', WeylRep.W_mul, map_smul]
+    exact congrArg _ (hTG (a + p.1, b + p.2))
+  have hT : Function.Surjective T := by
+    refine LinearMap.range_eq_top.1 ((hirr T.toLinearMap.range
+      T.isometry.isClosedEmbedding.isClosed_range ?_).resolve_left fun h => ?_)
+    · rintro a b _ ⟨ψ, rfl⟩
+      exact ⟨_, hTW a b ψ⟩
+    · have h0 : v₀ ∈ T.toLinearMap.range := ⟨G (0, 0), (hTG _).trans (ρ.W_zero_zero v₀)⟩
+      rw [h, Submodule.mem_bot] at h0
+      simp [h0] at hv₀_norm
+  refine ⟨⟨LinearIsometryEquiv.ofSurjective T hT, fun a ψ => ?_, fun b ψ => ?_⟩⟩
+  · simpa using hTW a 0 ψ
+  · simpa using hTW 0 b ψ
 
 /-- **Uniqueness of irreducible Weyl representations:** any two irreducible strongly continuous
 1D Weyl representations on nontrivial complex Hilbert spaces are unitarily equivalent. -/

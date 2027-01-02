@@ -96,125 +96,56 @@ private theorem rootD_union (uf : UnionFind) (x y : Fin uf.size) (i : ℕ) :
   · rw [← UnionFind.rootD_eq_self]
     simp only [UnionFind.find_root_1, UnionFind.find_root_2, UnionFind.rootD_rootD]
 
-private theorem card_filter_or {s : Finset ℕ} {f : ℕ → ℕ} {a b : ℕ} (hab : a ≠ b) :
-    (s.filter (fun i => f i = a ∨ f i = b)).card =
-      (s.filter (fun i => f i = a)).card + (s.filter (fun i => f i = b)).card := by
-  rw [Finset.filter_or, Finset.card_union_of_disjoint]
-  rw [Finset.disjoint_filter]
-  intro i _ h1 h2
-  exact hab (h1.symm.trans h2)
-
 theorem rankBounded_empty : RankBounded UnionFind.empty := by
   intro r hr
   simp [UnionFind.empty, UnionFind.mkEmpty, UnionFind.size] at hr
 
 theorem rankBounded_push {uf : UnionFind} (h : RankBounded uf) : RankBounded uf.push := by
   intro r hr hroot
-  rw [size_push] at hr
-  have hrank : uf.push.rank r = uf.rank r := UnionFind.rank_push
-  have hpar : uf.push.parent r = uf.parent r := UnionFind.parent_push
   have hcls : classSize uf.push r =
       ((insert uf.size (Finset.range uf.size)).filter (fun i => uf.rootD i = r)).card := by
     simp only [classSize, size_push, UnionFind.root_push, Finset.range_add_one]
-  rw [hrank, hcls, Finset.filter_insert, rootD_of_not_lt (lt_irrefl _)]
-  by_cases hrn : r = uf.size
-  · subst hrn
-    rw [ite_eq_left rfl, rank_of_not_lt (lt_irrefl _), pow_zero, Nat.one_le_iff_ne_zero]
-    simp
-  · rw [ite_eq_right (Ne.symm hrn)]
-    exact h r (by omega) (hpar ▸ hroot)
+  rw [size_push] at hr
+  rw [UnionFind.parent_push] at hroot
+  rw [UnionFind.rank_push, hcls, Finset.filter_insert, rootD_of_not_lt (lt_irrefl _)]
+  split_ifs with hrn
+  · simp [← hrn, rank_of_not_lt]
+  · exact h r (by omega) hroot
 
 theorem rankBounded_find {uf : UnionFind} (h : RankBounded uf) (x : Fin uf.size) :
     RankBounded (uf.find x).1 := by
   intro r hr hroot
-  rw [UnionFind.find_size] at hr
-  have hroot' : uf.parent r = r := by
-    rw [← UnionFind.rootD_eq_self] at hroot ⊢
-    rwa [UnionFind.find_root_1] at hroot
-  have hcls : classSize (uf.find x).1 r = classSize uf r := by
-    simp only [classSize, UnionFind.find_size, UnionFind.find_root_1]
-  rw [rank_find, hcls]
-  exact h r hr hroot'
-
-/-- Merging the classes of `a` and `b` into `w ∈ {a, b}`: the elements of `s` sent to `w`
-after the merge are those whose image under `f` was `a` or `b`. -/
-private theorem filter_merge_self (s : Finset ℕ) (f : ℕ → ℕ) {a b w : ℕ} (hw : w = a ∨ w = b) :
-    s.filter (fun i => (if f i = a ∨ f i = b then w else f i) = w) =
-      s.filter (fun i => f i = a ∨ f i = b) := by
-  apply Finset.filter_congr
-  intro i _
-  by_cases h1 : f i = a ∨ f i = b
-  · simp [h1]
-  · rw [ite_eq_right h1]
-    exact ⟨fun h2 => absurd (h2 ▸ hw) h1, fun h2 => absurd h2 h1⟩
-
-/-- Merging the classes of `a` and `b` into `w ∈ {a, b}` leaves the class of any `r ∉ {a, b}`
-unchanged: the elements of `s` sent to `r` after the merge are those with `f i = r`. -/
-private theorem filter_merge_other (s : Finset ℕ) (f : ℕ → ℕ) {a b w r : ℕ}
-    (hw : w = a ∨ w = b) (hra : r ≠ a) (hrb : r ≠ b) :
-    s.filter (fun i => (if f i = a ∨ f i = b then w else f i) = r) =
-      s.filter (fun i => f i = r) := by
-  apply Finset.filter_congr
-  intro i _
-  by_cases h1 : f i = a ∨ f i = b
-  · rw [ite_eq_left h1]
-    have hr : ¬ (r = a ∨ r = b) := fun h => h.elim hra hrb
-    exact ⟨fun h2 => absurd (h2 ▸ hw) hr, fun h2 => absurd (h2 ▸ h1) hr⟩
-  · rw [ite_eq_right h1]
+  rw [← UnionFind.rootD_eq_self, UnionFind.find_root_1, UnionFind.rootD_eq_self] at hroot
+  simpa only [classSize, rank_find, UnionFind.find_size, UnionFind.find_root_1] using
+    h r (by simpa using hr) hroot
 
 theorem rankBounded_union {uf : UnionFind} (h : RankBounded uf) (x y : Fin uf.size) :
     RankBounded (uf.union x y) := by
   intro r hr hroot
-  rw [size_union] at hr
-  have hr' : (uf.union x y).rootD r = r := UnionFind.rootD_eq_self.2 hroot
-  have ha : uf.rootD x < uf.size := UnionFind.rootD_lt.2 x.2
-  have hb : uf.rootD y < uf.size := UnionFind.rootD_lt.2 y.2
-  have haroot : uf.parent (uf.rootD x) = uf.rootD x :=
-    UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD
-  have hbroot : uf.parent (uf.rootD y) = uf.rootD y :=
-    UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD
-  have hcls : classSize (uf.union x y) r =
-      ((Finset.range uf.size).filter (fun i =>
-        (if uf.rootD i = uf.rootD x ∨ uf.rootD i = uf.rootD y then
-          (if uf.rank (uf.rootD y) < uf.rank (uf.rootD x) then uf.rootD x else uf.rootD y)
-        else uf.rootD i) = r)).card := by
-    simp only [classSize, size_union, rootD_union]
-  rw [hcls, Batteries.UnionFind.rank_union]
-  rw [rootD_union] at hr'
-  set a := uf.rootD x with ha_def
-  set b := uf.rootD y with hb_def
-  have hca := h a ha haroot
-  have hcb := h b hb hbroot
-  set w := (if uf.rank b < uf.rank a then a else b) with hw_def
-  have hw : w = a ∨ w = b := by
-    by_cases hlt : uf.rank b < uf.rank a
-    · exact Or.inl (ite_eq_left hlt)
-    · exact Or.inr (ite_eq_right hlt)
-  by_cases hab : uf.rootD r = a ∨ uf.rootD r = b
-  · rw [ite_eq_left hab] at hr'
-    subst hr'
-    by_cases heq : a = b
-    · have hwa : w = a := by rcases hw with hw | hw <;> [exact hw; exact hw.trans heq.symm]
-      rw [filter_merge_self _ uf.rootD hw, ← heq, ite_eq_right (fun hc => hc.1 rfl), hwa]
-      simp only [or_self]
-      exact hca
-    · rw [filter_merge_self _ uf.rootD hw, card_filter_or heq]
-      change _ ≤ classSize uf a + classSize uf b
-      by_cases hrk : uf.rank a = uf.rank b
-      · have hwb : w = b := ite_eq_right (by omega)
-        rw [ite_eq_left ⟨heq, hrk, hwb.symm⟩, pow_succ]
-        rw [hrk] at hca
-        omega
-      · rw [ite_eq_right (fun hc => hrk hc.2.1)]
-        rcases hw with hw | hw
-        · rw [hw]; omega
-        · rw [hw]; omega
-  · rw [ite_eq_right hab] at hr'
-    have hpar : uf.parent r = r := UnionFind.rootD_eq_self.1 hr'
-    have hra : r ≠ a := fun h' => hab (Or.inl (hr'.trans h'))
-    have hrb : r ≠ b := fun h' => hab (Or.inr (hr'.trans h'))
-    rw [filter_merge_other _ uf.rootD hw hra hrb, ite_eq_right (fun hc => hrb hc.2.2.symm)]
-    exact h r hr hpar
+  have hr' := UnionFind.rootD_eq_self.2 hroot
+  have ha := h _ (UnionFind.rootD_lt.2 x.2) (UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD)
+  have hb := h _ (UnionFind.rootD_lt.2 y.2) (UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD)
+  have hc := h r (size_union uf x y ▸ hr)
+  rw [← UnionFind.rootD_eq_self] at hc
+  rw [Batteries.UnionFind.rank_union]
+  simp only [rootD_union, classSize, size_union] at *
+  generalize uf.rootD x = a at *
+  generalize uf.rootD y = b at *
+  by_cases hab : a = b
+  · -- Equal roots: every node keeps its root and its rank.
+    subst b
+    have hroots (i) : (if uf.rootD i = a ∨ uf.rootD i = a then a else uf.rootD i) = uf.rootD i := by
+      grind
+    simp only [ite_self, hroots] at hr' ⊢
+    simpa using hc hr'
+  · by_cases hra : uf.rootD r = a ∨ uf.rootD r = b
+    · -- `r` is the merged root: its class is the disjoint union of the classes of `a` and `b`.
+      rw [Finset.filter_congr (q := fun i => uf.rootD i = a ∨ uf.rootD i = b) (by grind),
+        Finset.filter_or, Finset.card_union_of_disjoint (Finset.disjoint_filter.2 (by grind))]
+      grind [pow_succ]
+    · -- Any other root keeps its class and its rank.
+      rw [Finset.filter_congr (q := fun i => uf.rootD i = r) (by grind)]
+      grind
 
 theorem rankBounded_of_reachable {uf : UnionFind} (h : Reachable uf) : RankBounded uf := by
   induction h with
@@ -239,15 +170,11 @@ empty one by make-set, find with path compression and union by rank, every node 
 theorem rank_le_log {uf : UnionFind} (h : Reachable uf) (i : ℕ) :
     uf.rank i ≤ Nat.log 2 uf.size := by
   by_cases hi : i < uf.size
-  · have hr : uf.rootD i < uf.size := UnionFind.rootD_lt.2 hi
-    have hroot : uf.parent (uf.rootD i) = uf.rootD i :=
-      UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD
-    have hpow : 2 ^ uf.rank (uf.rootD i) ≤ uf.size :=
-      (two_pow_rank_le_classSize h hr hroot).trans
-        ((Finset.card_filter_le _ _).trans (by simp [Finset.card_range]))
-    exact UnionFind.le_rank_root.trans (Nat.le_log_of_pow_le Nat.one_lt_two hpow)
-  · rw [rank_of_not_lt hi]
-    exact Nat.zero_le _
+  · have hpow := (two_pow_rank_le_classSize h (UnionFind.rootD_lt.2 hi)
+      (UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD)).trans (Finset.card_filter_le _ _)
+    exact UnionFind.le_rank_root.trans
+      (Nat.le_log_of_pow_le Nat.one_lt_two (by simpa using hpow))
+  · simp [rank_of_not_lt hi]
 
 private theorem iterate_parent_root_or_le (uf : UnionFind) (i : ℕ) (k : ℕ) :
     uf.parent (uf.parent^[k] i) = uf.parent^[k] i ∨ k ≤ uf.rank (uf.parent^[k] i) := by
@@ -256,13 +183,8 @@ private theorem iterate_parent_root_or_le (uf : UnionFind) (i : ℕ) (k : ℕ) :
   | succ k ih =>
       rw [Function.iterate_succ_apply']
       by_cases hk : uf.parent (uf.parent^[k] i) = uf.parent^[k] i
-      · left
-        rw [hk, hk]
-      · right
-        have hlt := UnionFind.rank_lt hk
-        rcases ih with ih | ih
-        · exact absurd ih hk
-        · omega
+      · exact Or.inl (by rw [hk, hk])
+      · exact Or.inr ((ih.resolve_left hk).trans_lt (UnionFind.rank_lt hk))
 
 private theorem rootD_iterate_parent (uf : UnionFind) (i : ℕ) :
     ∀ k, uf.rootD (uf.parent^[k] i) = uf.rootD i
@@ -278,15 +200,11 @@ has length exceeding log n", here for the compressed structure; ranks strictly i
 parent pointers and are at most `log₂ n`). -/
 theorem iterate_parent_log {uf : UnionFind} (h : Reachable uf) (i : ℕ) :
     uf.parent^[Nat.log 2 uf.size] i = uf.rootD i := by
-  have hroot : uf.parent (uf.parent^[Nat.log 2 uf.size] i) =
-      uf.parent^[Nat.log 2 uf.size] i := by
-    rcases iterate_parent_root_or_le uf i (Nat.log 2 uf.size) with hk | hk
-    · exact hk
-    · by_contra hne
-      have h1 := UnionFind.lt_rank_root.2 hne
-      have h2 := rank_le_log h (uf.rootD (uf.parent^[Nat.log 2 uf.size] i))
-      omega
-  rw [← rootD_iterate_parent uf i (Nat.log 2 uf.size)]
-  exact (UnionFind.rootD_eq_self.2 hroot).symm
+  rw [← rootD_iterate_parent uf i (Nat.log 2 uf.size), eq_comm, UnionFind.rootD_eq_self]
+  refine (iterate_parent_root_or_le uf i _).elim id fun hk => ?_
+  by_contra hne
+  have := UnionFind.lt_rank_root.2 hne
+  have := rank_le_log h (uf.rootD (uf.parent^[Nat.log 2 uf.size] i))
+  omega
 
 end Cslib.Algorithms.Lean.UnionByRank

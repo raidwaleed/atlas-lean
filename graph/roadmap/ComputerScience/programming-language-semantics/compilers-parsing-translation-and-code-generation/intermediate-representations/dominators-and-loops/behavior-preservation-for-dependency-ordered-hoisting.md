@@ -13,7 +13,7 @@ Myers's notes give the expression screening and assignment conditions, not a pro
 ## Depends on
 
 - [Back edges and natural loops](back-edges-and-natural-loops.md): the header and the edges entering the loop.
-- [Reaching definitions analysis](../../../static-analysis/classical-dataflow-analyses/reaching-definitions-analysis.md): the operand convention and the order of the moves.
+- [Definitions reaching a point of a program](../../../static-analysis/classical-dataflow-analyses/definitions-reaching-a-point-of-a-program.md): the operand convention and the order of the moves.
 - [Greatest fixed point of a monotone map](../../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md): the recursive test on expressions.
 - [Assignment test for loop-invariant code motion](assignment-test-for-loop-invariant-code-motion.md): the checks on the destination variable.
 - [Notions of semantic preservation](../../compiler-correctness/notions-of-semantic-preservation.md): equality of the two behavior sets.

@@ -2,6 +2,9 @@
 
 Typed lambda calculi and type inference: the simply typed lambda calculus (syntax, substitution, normalization, logical relations, normalization by evaluation, elaboration, its models), lambda calculus with references and type safety, and Hindley-Milner let-polymorphism with Algorithm W.
 
+Mathematics Subject Classification (MSC2020): 68N15.
+
+- [Semantics and type systems of programming languages: core results](semantics-and-type-systems-core-results.md)
 - [Normalization by evaluation and syntax with binders](normalization-by-evaluation-and-binders/README.md)
 - [Calculus of constructions](calculus-of-constructions/README.md)
 - [Callcc and type safety](callcc-and-type-safety/README.md)

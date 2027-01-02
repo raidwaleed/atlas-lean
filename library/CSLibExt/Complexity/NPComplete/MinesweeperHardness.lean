@@ -165,6 +165,14 @@ private theorem obeys_first : ∀ o v, Obeys (cell o v false) (3, 2, 2) := by
 private theorem obeys_last : ∀ v, Obeys (cell none v true) (3, 4, 1) := by
   decide
 
+-- The clues that all tiles share already pass the value of the variable on.
+private theorem common_sound {x : ℕ → ℕ → Bool} (h : ∀ t ∈ common, Obeys x t) :
+    (x 7 4).toNat = (x 0 4).toNat := by
+  have hb (r c : ℕ) := Bool.toNat_le (x r c)
+  simp only [common, Obeys, around, List.forall_mem_cons, List.not_mem_nil, false_imp_iff,
+    implies_true, and_true, Nat.reduceAdd, Nat.add_eq_zero_iff, Bool.toNat_eq_zero] at h
+  grind
+
 -- Every placement that obeys the clues of a tile passes the value of the variable on, and passes
 -- the state on as true only if it was true or the slot holds. The two clues above lie on the cells
 -- `(4, 3)` and `(4, 5)`, which show the state.
@@ -178,11 +186,15 @@ private theorem tile_sound {o : Option Bool} {x : ℕ → ℕ → Bool} (h : ∀
     have hp : (some true == some (x 0 4)).toNat = (x 0 4).toNat := by cases x 0 4 <;> rfl
     have hn : (some false == some (x 0 4)).toNat + (x 0 4).toNat = 1 := by
       cases x 0 4 <;> rfl
+    have hc : (x 7 4).toNat = (x 0 4).toNat := common_sound fun t ht => h t (by
+      rcases o with _ | _ | _ <;> exact List.mem_append_left _ ht)
+    refine ⟨hc, ?_⟩
+    clear hc
     rcases o with _ | _ | _ <;>
     · simp only [tile, common, Obeys, around, List.cons_append, List.nil_append,
         List.forall_mem_cons, List.not_mem_nil, false_imp_iff, implies_true, and_true,
         Nat.reduceAdd, Nat.add_eq_zero_iff, Bool.toNat_eq_zero] at h
-      grind
+      refine ⟨?_, ?_, ?_⟩ <;> grind
   obtain ⟨h₁, h₂, h₃, h₄⟩ := key
   have eq : ∀ a b : Bool, a.toNat = b.toNat → a = b := by decide
   have le : ∀ a b c : Bool, a.toNat ≤ b.toNat + c.toNat → a = true → b = true ∨ c = true := by

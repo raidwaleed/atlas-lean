@@ -19,9 +19,6 @@ public import CSLibExt.Logics.Propositional.CNF.Restriction
 This file renames the variables occurring in a canonical CNF to a dense initial range. The
 renaming follows the source algorithm exactly: variables are deduplicated in last-occurrence
 order, then replaced by their `List.idxOf` positions.
-
-Adapted from `eth/proof/variables/VariableBound/Paper/Rename/{Defs,Math}.lean` at
-https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5.
 -/
 
 @[expose] public section
@@ -76,21 +73,16 @@ theorem nodup_compact_iff (formula : CNF) :
     formula.compact.Nodup ↔ formula.Nodup := by
   let L := (formula.flatMap fun clause => clause.map Prod.fst).dedup
   let rename := fun literal : Nat × Bool => (L.idxOf literal.1, literal.2)
-  change (formula.map fun clause => clause.map rename).Nodup ↔ formula.Nodup
-  have mapBack (clause : CNFClause) (hclause : clause ∈ formula) :
+  have mapBack {clause : CNFClause} (hclause : clause ∈ formula) :
       (clause.map rename).map (fun literal => (L.getD literal.1 0, literal.2)) = clause := by
     rw [List.map_map]
     conv_rhs => rw [← List.map_id clause]
     refine List.map_congr_left fun literal hliteral => ?_
-    have hlt : L.idxOf literal.1 < L.length := List.idxOf_lt_length_iff.mpr
-      (mem_dedup_names_iff formula literal.1 |>.mpr <| CNF.mem_vars.mpr
-        ⟨clause, hclause, literal.2, hliteral⟩)
-    simp [rename, List.getElem?_eq_getElem hlt]
-  constructor
-  · exact List.Nodup.of_map _
-  · intro hnodup
-    refine hnodup.map_on fun clause hclause other hother heq => ?_
-    rw [← mapBack clause hclause, ← mapBack other hother, heq]
+    have hx : literal.1 ∈ L := (mem_dedup_names_iff formula _).mpr
+      (CNF.mem_vars.mpr ⟨clause, hclause, literal.2, hliteral⟩)
+    simp [rename, List.getElem?_idxOf hx]
+  refine ⟨.of_map _, fun hnodup => hnodup.map_on fun clause hclause other hother heq => ?_⟩
+  rw [← mapBack hclause, ← mapBack hother, heq]
 
 /-- The deduplicated list of literal names of a formula has one entry per variable of the
 formula. -/
@@ -105,35 +97,22 @@ private theorem length_dedup_names (formula : CNF) :
 theorem vars_compact (formula : CNF) :
     formula.compact.vars = Finset.range formula.vars.card := by
   let L := (formula.flatMap fun clause => clause.map Prod.fst).dedup
-  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := mem_dedup_names_iff formula x
-  have hnodup : L.Nodup := List.nodup_dedup _
-  have hlength : L.length = formula.vars.card := length_dedup_names formula
+  have himage : formula.compact.vars = formula.vars.image (L.idxOf ·) := by
+    ext j
+    simp only [CNF.mem_vars, compact, List.mem_map, Finset.mem_image]
+    constructor
+    · rintro ⟨_, ⟨clause, hclause, rfl⟩, b, hj⟩
+      obtain ⟨literal, hliteral, heq⟩ := List.mem_map.mp hj
+      exact ⟨_, ⟨clause, hclause, _, hliteral⟩, congrArg Prod.fst heq⟩
+    · rintro ⟨x, ⟨clause, hclause, b, hx⟩, rfl⟩
+      exact ⟨_, ⟨clause, hclause, rfl⟩, b, List.mem_map_of_mem hx⟩
+  rw [himage, ← length_dedup_names]
   ext j
-  rw [Finset.mem_range]
+  simp only [Finset.mem_image, Finset.mem_range, ← mem_dedup_names_iff]
   constructor
-  · intro hj
-    obtain ⟨clause, hclause, polarity, hliteral⟩ := CNF.mem_vars.mp hj
-    obtain ⟨sourceClause, hsourceClause, rfl⟩ := List.mem_map.mp hclause
-    obtain ⟨literal, hliteral, heq⟩ := List.mem_map.mp hliteral
-    rw [Prod.mk.injEq] at heq
-    rw [← heq.1, ← hlength]
-    exact List.idxOf_lt_length_iff.mpr
-      (hmem literal.1 |>.mpr <| CNF.mem_vars.mpr
-        ⟨sourceClause, hsourceClause, literal.2, hliteral⟩)
-  · intro hj
-    have hjL : j < L.length := by simpa [hlength] using hj
-    let x := L[j]
-    have hxL : x ∈ L := List.getElem_mem hjL
-    obtain ⟨sourceClause, hsourceClause, polarity, hliteral⟩ :=
-      CNF.mem_vars.mp (hmem x |>.mp hxL)
-    apply CNF.mem_vars.mpr
-    refine ⟨sourceClause.map fun literal => (L.idxOf literal.1, literal.2), ?_, polarity, ?_⟩
-    · simpa [compact, L] using List.mem_map_of_mem
-        (f := fun clause => clause.map fun literal => (L.idxOf literal.1, literal.2))
-        hsourceClause
-    · apply List.mem_map.mpr
-      refine ⟨(x, polarity), hliteral, Prod.ext ?_ rfl⟩
-      exact hnodup.idxOf_getElem j hjL
+  · rintro ⟨x, hx, rfl⟩
+    exact List.idxOf_lt_length_iff.mpr hx
+  · exact fun hj => ⟨L[j], List.getElem_mem hj, (List.nodup_dedup _).idxOf_getElem j hj⟩
 
 /-- Satisfaction after compaction is satisfaction before compaction with names translated by
 their exact last-occurrence positions. -/
@@ -141,89 +120,26 @@ theorem satisfies_compact_iff (formula : CNF) (assignment : Nat → Bool) :
     formula.compact.Satisfies assignment ↔
       formula.Satisfies fun x =>
         assignment ((formula.flatMap fun C => C.map Prod.fst).dedup.idxOf x) := by
-  let rename := fun literal : Nat × Bool =>
-    ((formula.flatMap fun C => C.map Prod.fst).dedup.idxOf literal.1, literal.2)
-  change CNF.Satisfies assignment (formula.map fun clause => clause.map rename) ↔ _
-  constructor
-  · intro hsatisfies clause hclause
-    obtain ⟨renamed, hrenamed, heq⟩ := hsatisfies (clause.map rename)
-      (List.mem_map_of_mem hclause)
-    obtain ⟨literal, hliteral, rfl⟩ := List.mem_map.mp hrenamed
-    exact ⟨literal, hliteral, heq⟩
-  · intro hsatisfies renamedClause hrenamedClause
-    obtain ⟨clause, hclause, rfl⟩ := List.mem_map.mp hrenamedClause
-    obtain ⟨literal, hliteral, heq⟩ := hsatisfies clause hclause
-    exact ⟨rename literal, List.mem_map_of_mem hliteral, heq⟩
+  simp [compact, CNF.satisfies_def, CNFClause.satisfies_def]
 
 /-- Exact variable compaction preserves the number of assignments to the occurring variables. -/
 theorem modelCount_compact (formula : CNF) :
     formula.compact.modelCount = formula.modelCount := by
   classical
   let L := (formula.flatMap fun clause => clause.map Prod.fst).dedup
-  have hmem (x : Nat) : x ∈ L ↔ x ∈ formula.vars := mem_dedup_names_iff formula x
-  have hnodup : L.Nodup := List.nodup_dedup _
-  have hlength : L.length = formula.vars.card := length_dedup_names formula
-  let pos0 : {x // x ∈ formula.vars} → Fin formula.vars.card := fun x =>
-    ⟨L.idxOf x.1, by
-      rw [← hlength]
-      exact List.idxOf_lt_length_iff.mpr (hmem x.1 |>.mpr x.2)⟩
-  have hpos0 : Function.Bijective pos0 := by
-    constructor
-    · intro x y hxy
-      apply Subtype.ext
-      exact (List.idxOf_inj (hmem x.1 |>.mpr x.2)).mp (congrArg Fin.val hxy)
-    · intro j
-      have hj : j.1 < L.length := by simp [hlength]
-      let x := L[j.1]
-      refine ⟨⟨x, hmem x |>.mp (List.getElem_mem hj)⟩, Fin.ext ?_⟩
-      exact hnodup.idxOf_getElem j.1 hj
-  let pos : {x // x ∈ formula.vars} ≃ Fin formula.vars.card :=
-    Equiv.ofBijective pos0 hpos0
-  let dense : {x // x ∈ formula.compact.vars} ≃ Fin formula.vars.card :=
-    { toFun := fun x =>
-        ⟨x.1, Finset.mem_range.mp (by simpa [vars_compact] using x.2)⟩
-      invFun := fun j =>
-        ⟨j.1, by simp [vars_compact]⟩
-      left_inv := fun _ => Subtype.ext rfl
-      right_inv := fun _ => Fin.ext rfl }
-  let supportEquiv : {x // x ∈ formula.vars} ≃ {x // x ∈ formula.compact.vars} :=
-    pos.trans dense.symm
-  let assignmentEquiv :
-      ({x // x ∈ formula.vars} → Bool) ≃ ({x // x ∈ formula.compact.vars} → Bool) :=
-    Equiv.arrowCongr supportEquiv (Equiv.refl Bool)
-  have hassignment (a : {x // x ∈ formula.vars} → Bool) :
-      formula.Satisfies (fun x => if h : x ∈ formula.vars then a ⟨x, h⟩ else false) ↔
-        formula.compact.Satisfies (fun x => if h : x ∈ formula.compact.vars then
-          assignmentEquiv a ⟨x, h⟩ else false) := by
-    rw [satisfies_compact_iff]
-    apply iff_of_eq
-    apply propext
-    apply CNF.satisfies_def.trans
-    rw [CNF.satisfies_def]
-    apply forall₂_congr
-    intro clause hclause
-    apply exists_congr
-    intro literal
-    apply and_congr_right
-    intro hliteral
-    have hx : literal.1 ∈ formula.vars :=
-      CNF.mem_vars.mpr ⟨clause, hclause, literal.2, hliteral⟩
-    have hidx : L.idxOf literal.1 ∈ formula.compact.vars := by
-      rw [vars_compact]
-      exact Finset.mem_range.mpr (pos0 ⟨literal.1, hx⟩).isLt
-    simp only [L] at hidx ⊢
-    rw [CNFLiteral.satisfies_def, CNFLiteral.satisfies_def]
-    simp only [hx, hidx, dite_true]
-    have heqSupport : supportEquiv ⟨literal.1, hx⟩ =
-        ⟨(formula.flatMap fun C => C.map Prod.fst).dedup.idxOf literal.1, hidx⟩ := by
-      apply Subtype.ext
-      rfl
-    rw [← heqSupport]
-    simp [assignmentEquiv]
+  let rename (x : {x // x ∈ formula.vars}) : {x // x ∈ formula.compact.vars} := ⟨L.idxOf x.1, by
+    rw [vars_compact, Finset.mem_range, ← length_dedup_names]
+    exact List.idxOf_lt_length_iff.mpr ((mem_dedup_names_iff formula _).mpr x.2)⟩
+  have hinj : Function.Injective rename := fun x y hxy => Subtype.ext <|
+    (List.idxOf_inj ((mem_dedup_names_iff formula _).mpr x.2)).mp (congrArg Subtype.val hxy)
+  let supportEquiv := Equiv.ofBijective rename
+    ((Fintype.bijective_iff_injective_and_card _).mpr ⟨hinj, by simp [vars_compact]⟩)
   rw [modelCount, modelCount, ← Fintype.card_subtype, ← Fintype.card_subtype]
-  exact Fintype.card_congr
-    (assignmentEquiv.symm.subtypeEquiv fun a => by
-      simpa using (hassignment (assignmentEquiv.symm a)).symm)
+  refine Fintype.card_congr
+    ((supportEquiv.arrowCongr (Equiv.refl Bool)).symm.subtypeEquiv fun a => ?_)
+  rw [satisfies_compact_iff]
+  refine ⟨CNF.satisfies_congr fun x hx => ?_, CNF.satisfies_congr fun x hx => ?_⟩ <;>
+    simp [hx, supportEquiv, rename, L, (rename ⟨x, hx⟩).2]
 
 /-- If every occurring name is below `N`, the count over all `Fin N` assignments is the support
 count times one Boolean choice for each unused ambient variable. -/

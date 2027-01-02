@@ -2,6 +2,9 @@
 
 Classical inequalities for sums, sequences, means and integrals of real or complex numbers: Hardy, Hilbert, Carleman, Wirtinger, Opial, Landau–Kolmogorov, Hermite–Hadamard, Kantorovich and Popoviciu, power-sum and elementary log/exp bounds; inequalities stated with Sobolev norms go to Function spaces, eigenvalue inequalities to Operator theory.
 
+Mathematics Subject Classification (MSC2020): 26D20.
+
+- [Analytic inequalities: core results](analytic-inequalities-core-results.md)
 - [Hölder conjugate exponents](h-lder-conjugate-exponents/README.md)
 - [Natural powers of a weighted arithmetic mean](natural-powers-of-a-weighted-arithmetic-mean/README.md)
 - [Bernoulli's inequality](bernoulli-s-inequality/README.md)
@@ -28,4 +31,5 @@ Classical inequalities for sums, sequences, means and integrals of real or compl
 - [The one-step payoff has a unique maximiser](payoff-le-of-eq-max-sqrt.md)
 - [The first-order equation holds at the maximiser exactly when $D \ge b$](sq-eq-mul-iff-of-eq-max-sqrt.md)
 - [Autissier's simplified matrix lemma from his Théorème 1.1](matrix-lemma-of-height-lower-bound.md)
+- [Classical inequalities for functions, sums and means](inequalities-for-sums-and-means/README.md)
 - [Weighted Frobenius Bound](sum-norm-sum-of-real-mul-mul-sq-le.md)

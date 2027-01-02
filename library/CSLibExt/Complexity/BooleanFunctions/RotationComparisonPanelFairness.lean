@@ -91,6 +91,10 @@ endpoints. A uniform shortfall of at most $E$ in these guarantees bounds every
 individual chord price error by the number of starts times $E$. The interior blocks may be any sets
 excluding the two named endpoints, including the circular open arcs.
 
+Derived here, not part of the Lean statement: the sharp upper bound for the worst start alone
+holds for every price matrix, with any diagonal and without symmetry. For symmetric prices with
+any diagonal, the equality case and the error bound still hold off the diagonal.
+
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
 draft, Chapter 11, decision trees and input queries, pp. 211–212,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The text gives ordered input queries.

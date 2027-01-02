@@ -80,7 +80,7 @@ private theorem ray_step (s : Multiset ℕ) (m p : ℕ) :
         simp only [pow_zero, mul_one, ite_true]
         have := Multiset.card_le_card (Multiset.filter_le_filter (OnRay (m * p) p)
           (Multiset.le_cons_self s m))
-        omega
+        grind
       | succ k =>
         have h : OnRay (m * p) p (m * p ^ (k + 1)) :=
           ⟨k, by rw [pow_succ', mul_assoc]⟩

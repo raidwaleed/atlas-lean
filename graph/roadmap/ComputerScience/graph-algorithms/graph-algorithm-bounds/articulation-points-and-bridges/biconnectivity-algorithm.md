@@ -26,11 +26,6 @@ $v$ in order:
 The output is the list of components, in the order in which they are started; the source calls
 each of them a biconnected component.
 
-## Depends on
-
-- [Directed adjacency graph](../../traversal-and-connectivity/adjacency-list/directed-adjacency.md),
-  for the adjacency structure
-
 ## Sources
 
 - R. E. Tarjan, "Depth-first search and linear graph algorithms", *SIAM Journal on Computing*

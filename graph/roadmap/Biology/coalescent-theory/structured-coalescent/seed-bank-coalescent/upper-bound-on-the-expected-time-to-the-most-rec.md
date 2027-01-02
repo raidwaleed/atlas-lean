@@ -6,6 +6,21 @@ relative seed-bank size $1/K$. Then
 
 $$\limsup_{n \to \infty} \frac{\mathbb E\, T_{\mathrm{MRCA}}[n]}{\log \log n} < \infty .$$
 
+## Proof sketch
+
+In the source's proof, at $\rho_n$ exactly one active block contains labels that
+have not yet visited the seed bank; comparison with Kingman's coalescent
+gives $\mathbb E \rho_n \le 2$. By the strong Markov property and monotone comparison,
+
+$$\mathbb E\, T_{\mathrm{MRCA}}[n] \le 2 + \mathbb E\, T(0,\, N_{\rho_n} + M_{\rho_n}),$$
+
+that is, the remaining mixed population is dominated by one in which every block starts dormant. The
+total $N_{\rho_n} + M_{\rho_n}$ is at most $A_n + 1$ with $\mathbb E A_n\sim 2c \log n$, and an auxiliary
+process in which coalescence is suppressed while fewer than $\sqrt{n + m}$ of the $n + m$ blocks are active,
+coupled with the seed-bank coalescent so that its time to one block is at least as large, has expected
+time to one block at most $C \log m$ from $m$ dormant blocks. The source gives the computations for
+this auxiliary bound only for $c = K = 1$ and leaves the general case to the reader.
+
 ## Depends on
 
 - [Seed-bank coalescent: active/dormant lineages](seed-bank-coalescent-active-dormant-lineages.md)

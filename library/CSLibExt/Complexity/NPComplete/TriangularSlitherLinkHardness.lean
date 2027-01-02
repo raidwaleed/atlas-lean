@@ -554,7 +554,7 @@ private theorem sound_empty : SoundTile .empty := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 10 local constraints on this tile.
@@ -564,7 +564,7 @@ private theorem sound_pinL : SoundTile .pinL := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, one3, two3] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 13 local constraints on this tile.
@@ -574,7 +574,7 @@ private theorem sound_pinR : SoundTile .pinR := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, one3, two3] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 3000000 in
@@ -587,7 +587,7 @@ private theorem sound_lr : SoundTile .lr := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 3000000 in
@@ -600,7 +600,7 @@ private theorem sound_ud : SoundTile .ud := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 19 local constraints on this tile.
@@ -610,7 +610,7 @@ private theorem sound_lu : SoundTile .lu := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 40 local constraints on this tile.
@@ -621,7 +621,7 @@ private theorem sound_ld : SoundTile .ld := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 3000000 in
@@ -634,7 +634,7 @@ private theorem sound_ru : SoundTile .ru := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 38 local constraints on this tile.
@@ -645,7 +645,7 @@ private theorem sound_rd : SoundTile .rd := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 31 local constraints on this tile.
@@ -656,7 +656,7 @@ private theorem sound_rud : SoundTile .rud := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 24 local constraints on this tile.
@@ -667,7 +667,7 @@ private theorem sound_lRU : SoundTile .lRU := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 30 local constraints on this tile.
@@ -678,7 +678,7 @@ private theorem sound_lRD : SoundTile .lRD := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 25 local constraints on this tile.
@@ -689,7 +689,7 @@ private theorem sound_rLU : SoundTile .rLU := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 36 local constraints on this tile.
@@ -700,7 +700,7 @@ private theorem sound_rLD : SoundTile .rLD := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 25 local constraints on this tile.
@@ -711,7 +711,7 @@ private theorem sound_lUD : SoundTile .lUD := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 46 local constraints on this tile.
@@ -723,7 +723,7 @@ private theorem sound_rUD : SoundTile .rUD := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 32 local constraints on this tile.
@@ -734,7 +734,7 @@ private theorem sound_uLR : SoundTile .uLR := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 set_option maxHeartbeats 3000000 in
 -- Resolve the Boolean clauses from 30 local constraints on this tile.
@@ -745,7 +745,7 @@ private theorem sound_dLR : SoundTile .dLR := by
   clear h
   simp [localLaw, digit, Tile.word, Lines.faces, Lines.star, one3, two3, six] at H
   simp [Tile.simple, paired, fitsPorts, Tile.choices, Lines.taken]
-  grind (splits := 2000) only
+  grind (branches := 262144) only
 
 private theorem tile_sound (t : Tile) : SoundTile t := by
   cases t

@@ -12,4 +12,4 @@ At base $2$, removing factors of two from $72$ leaves $9$ after three steps. At 
 
 ## In Mathlib
 
-- [`Nat.divMaxPow_mul_pow_padicValNat`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/PadicValNat.lean#L25 "Nat.divMaxPow_mul_pow_padicValNat") — multiplying the remaining factor by the extracted power recovers the original natural number.
+- [`Nat.divMaxPow_mul_pow_padicValNat`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Nat/PadicValNat.lean#L28 "Nat.divMaxPow_mul_pow_padicValNat") — multiplying the remaining factor by the extracted power recovers the original natural number.

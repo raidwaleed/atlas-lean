@@ -22,12 +22,13 @@ Off the diagonal this agrees with the radial Bessel kernel in dimension one at $
 ## Proof depends on
 
 - [Fourier representation of the free energy projection on the line](free-energy-projection-in-fourier-coordinates.md): includes nonpositive energies.
+- [Real-line integral under scalar dilation](../../../../MeasureTheory/haar-measure/real-line-integral-under-scalar-dilation.md), for the substitution $\xi=2\pi\nu$ and its Jacobian $2\pi$
 - [Band integral of a complex exponential is a sinc kernel](../../../control-theory/transfer-functions-and-feedback/sampled-data-systems/band-limited-signals-and-sampling/integral-cexp-band-eq-sinc.md): the phase there uses ordinary frequency, not angular frequency.
 - [Sine evaluation of the half-order Bessel series](sine-evaluation-of-the-half-order-bessel-series.md)
 
 ## Expansion
 
-Match the band integral at period $T=\pi/\sqrt E$ with the angular-frequency kernel. Treat $x=y$ separately and compare the two off-diagonal formulas at positive distance.
+The proof is short and uses only the pages listed above: the substitution $\xi=2\pi\nu$ turns the angular-frequency integral of the free cutoff kernel into the band integral at period $T=\pi/\sqrt E$, which gives $(\sqrt E/\pi)\operatorname{sinc}(\sqrt E\,s)$, with the value $\sqrt E/\pi$ at $s=0$; and the Bessel function of order one half turns the radial kernel in dimension one into the same expression at $r>0$. The pages on the Fourier integral, the radial kernel and the Bessel function of order one half are still planned; it remains to settle them.
 
 ## Sources
 

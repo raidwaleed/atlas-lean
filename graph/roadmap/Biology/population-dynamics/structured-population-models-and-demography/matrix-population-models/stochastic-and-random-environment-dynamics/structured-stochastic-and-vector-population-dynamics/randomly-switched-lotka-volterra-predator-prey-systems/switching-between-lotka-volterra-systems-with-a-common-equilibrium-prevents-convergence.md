@@ -16,7 +16,7 @@ $$\limsup_{t\to\infty}x_t = \limsup_{t\to\infty}y_t = +\infty, \qquad \liminf_{t
 
 Each deterministic system has only neutrally stable closed orbits around $(p,q)$, and an earlier dichotomy showed that the switched process either converges to $(p,q)$ almost surely or oscillates as above; the theorem shows convergence never happens.
 
-## Expansion
+## Proof sketch
 
 Near the common equilibrium the process is governed by the linear switched system $\dot u = A_{I_t}u$ with $A_i = DF^i(p,q)$, matrices with purely imaginary eigenvalues. The key step shows that this linear random product has a strictly positive top Lyapunov exponent: switching between two distinct centers produces net radial growth, proved through an invariant measure of the projected angular process and a multiplicative-system framework. A positive exponent yields a Lyapunov function $V \approx \|u\|^{-\theta}$ that decreases geometrically in expectation near $(p,q)$, giving the exponential moment bound for the exit time $\tau^\varepsilon$. Hence the process leaves every neighbourhood of the equilibrium, which excludes the convergence alternative of the dichotomy.
 

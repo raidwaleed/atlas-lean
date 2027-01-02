@@ -15,6 +15,10 @@ Let $a_0 = (\alpha-\beta)^2/(4\bar\alpha\bar\beta)$ and $a_{\max} = (1-\alpha\be
 3. Because $\operatorname{Re}\lambda = (\alpha+\beta)/2 > 0$, every stable oscillating EF neuron has intrinsic frequency $f < f_N/2$, where $f_N = 1/(2\Delta t)$ is the Nyquist frequency.
 4. The supremum of stable oscillation angles is $\varphi_{\max} = \arcsin\!\big(\tfrac12\sqrt{4 - (\alpha+\beta)^2}\big)$, which tends to $0$ as $\tau_u, \tau_w \to \infty$: for slow membranes the stable oscillation band of the EF neuron collapses.
 
+## Proof sketch
+
+The characteristic polynomial is $\lambda^2 - (\alpha+\beta)\lambda + \alpha\beta + a\bar\alpha\bar\beta$ with discriminant $(\alpha-\beta)^2 - 4a\bar\alpha\bar\beta$, negative exactly when $a > a_0$. In the complex regime the modulus is $\sqrt{\det\bar A_{EF}} = \sqrt{\alpha\beta + a\bar\alpha\bar\beta}$, which is below $1$ iff $a < a_{\max}$. In this regime the real part of the upper eigenvalue does not depend on $a$, so as $a$ grows that eigenvalue climbs a vertical line in the right half-plane and leaves the unit disk; the argument therefore stays below $\pi/2$. At $a_{\max}$ the modulus is $1$ and $\operatorname{Im}\lambda = \frac12\sqrt{4 - (\alpha+\beta)^2}$, and $\alpha, \beta \to 1$ as the time constants grow. On the real side the larger root reaches $1$ at $a = -1$. These are Lemmas 1.3, 1.4, 1.7, 1.8 and Corollary 1.4.1 of the source; the contrast with the symplectic-Euler scheme, whose eigenvalue modulus in the oscillatory regime does not depend on $a$, is the source's argument for using it in trained spiking networks.
+
 ## Remarks
 
 The source's claims beyond the statement above.

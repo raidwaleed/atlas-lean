@@ -24,7 +24,7 @@ converges absolutely and does not depend on $a$; these facts, and the Airy equat
 ## Related topics
 
 - [Airy](../../../Probability/stochastic-processes/stochastic-heat-equation-and-kpz/airy.md): the Airy contour integral along rays.
-- [The cubic Fourier phase of a tempered Airy solution](the-cubic-fourier-phase-of-a-tempered-airy-solution.md)
+- [Tempered solutions of the Airy equation in angular frequency](tempered-solutions-of-the-airy-equation-in-angular-frequency.md)
 
 ## Expansion
 

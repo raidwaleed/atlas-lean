@@ -15,11 +15,6 @@ $$\mathrm{P\text{-}value}(M,\alpha)=\mathrm{P\text{-}value}(M_\varepsilon,\alpha
 
 so the exact p-value of the real matrix is obtained from a finite integer computation, and refinement $\varepsilon\downarrow$ can stop.
 
-## Depends on
-
-- [Exact p-value of a score threshold](../position-weight-matrices/p-value.md)
-- [Good-word decomposition of the PWM p-value](good-word-decomposition-of-the-pwm-p-value.md)
-
 ## Expansion
 
 Lemma 8 holds columnwise because $0\le M(i,x)-M_\varepsilon(i,x)$ and each column contributes at most its maximal error. For the stopping rule take $N=N'=M_\varepsilon$ and $\beta$ above the best score: if $\mathrm{Score}(u,M)\ge\alpha$ then $\mathrm{Score}(u,M_\varepsilon)\ge\alpha-E$, and the plateau (no word of positive probability scores in $[\alpha-E,\alpha)$ under $M_\varepsilon$) forces $\mathrm{Score}(u,M_\varepsilon)\ge\alpha$; the converse follows from $M_\varepsilon\le M$. The source's Algorithm 3 iterates over decreasing granularities, adding the exact mass of each newly certified score range (Lemma 10 invariant $P=\mathrm{P\text{-}value}(M,\beta)$), so fine granularity is spent only where the rounded distribution has no plateau.

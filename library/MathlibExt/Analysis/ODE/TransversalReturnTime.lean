@@ -59,7 +59,7 @@ Studies in Mathematics 140, author's preliminary version, §6.4, p. 197, (6.23)�
 Lemma 6.9; §6.2, p. 188, standing hypotheses following
 (6.7))][teschl2012ode] (not read; unverified). -/
 theorem sectionTime {n k : ℕ} (hk : 1 ≤ k) {M U : Set (Space n)} (hm : IsOpen M)
-    (hu : IsOpen U) (_sub : U ⊆ M) (f : Space n → Space n) (_hf : ContDiffOn ℝ k f M)
+    (hu : IsOpen U) (f : Space n → Space n)
     {D : Set (Space n × ℝ)} (op : IsOpen D) (Φ : Space n × ℝ → Space n)
     (reg : ContDiffOn ℝ k Φ D)
     (flow : ∀ y ∈ M, (y, 0) ∈ D ∧ Φ (y, 0) = y ∧ {t | (y, t) ∈ D}.OrdConnected ∧

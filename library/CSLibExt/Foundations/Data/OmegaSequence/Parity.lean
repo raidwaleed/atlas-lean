@@ -16,6 +16,7 @@ public import Cslib.Foundations.Data.OmegaSequence.InfOcc
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Order.Filter.Cofinite
+import Cslib.Foundations.Data.Nat.Segment
 
 /-!
 # The max-parity condition on priority sequences

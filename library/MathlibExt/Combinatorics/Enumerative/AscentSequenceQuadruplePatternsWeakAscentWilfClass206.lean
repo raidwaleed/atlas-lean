@@ -48,32 +48,15 @@ private theorem encode_spec (lo hi : ℕ) (t : List ℕ) (hl : lo ≤ hi) (ht : 
   | nil => simp [encode, decode]
   | cons a t ih =>
     by_cases ha : a = hi
-    · subst a
-      have ih' := ih lo hl (by simpa [sparse] using ht)
-      rw [encode, ite_eq_left (rfl : hi = hi)]
-      change (lo :: encode lo hi t).length = (hi :: t).length ∧
-        (lo :: encode lo hi t).Pairwise (· ≤ ·) ∧
-        (∀ b ∈ lo :: encode lo hi t, lo ≤ b ∧ b ≤ hi) ∧
-        decode lo hi (lo :: encode lo hi t) = hi :: t
-      refine ⟨by simp [ih'.1], List.pairwise_cons.mpr
-        ⟨fun b hb => (ih'.2.2.1 b hb).1, ih'.2.1⟩, ?_, ?_⟩
-      · intro b hb
-        rcases List.mem_cons.mp hb with rfl | hb
-        · exact ⟨le_rfl, hl⟩
-        · exact ih'.2.2.1 b hb
-      · simp [decode, ih'.2.2.2]
+    · obtain ⟨hlen, hs, hb, hd⟩ := ih lo hl (by simpa [sparse, ha] using ht)
+      simpa [encode, decode, ha, hl, hlen, hs, hd] using ⟨fun b h => (hb b h).1, hb⟩
     · obtain ⟨hla, hah, ht⟩ : lo ≤ a ∧ a < hi ∧ sparse (a + 1) hi t := by
         simpa [sparse, ha] using ht
-      have ih' := ih (a + 1) (by omega) ht
+      obtain ⟨hlen, hs, hb, hd⟩ := ih (a + 1) hah ht
       have hn : a + 1 ≠ lo := by omega
-      rw [encode, ite_eq_right ha]
-      refine ⟨by simp [ih'.1], List.pairwise_cons.mpr
-        ⟨fun b hb => (ih'.2.2.1 b hb).1, ih'.2.1⟩, ?_, ?_⟩
-      · intro b hb
-        rcases List.mem_cons.mp hb with rfl | hb
-        · exact ⟨by omega, by omega⟩
-        · exact ⟨by have := (ih'.2.2.1 b hb).1; omega, (ih'.2.2.1 b hb).2⟩
-      · simp [decode, hn, ih'.2.2.2]
+      simp only [encode, decode, ha, hn, hlen, hd, ite_false, List.length_cons, List.pairwise_cons,
+        List.forall_mem_cons, Nat.add_sub_cancel, true_and, and_true]
+      exact ⟨⟨fun b h => (hb b h).1, hs⟩, by omega, fun b h => by have := hb b h; omega⟩
 
 private theorem decode_spec (lo hi : ℕ) (t : List ℕ) (hl : lo ≤ hi)
     (hs : t.Pairwise (· ≤ ·)) (hb : ∀ a ∈ t, lo ≤ a ∧ a ≤ hi) :
@@ -270,42 +253,18 @@ private theorem sparse_iff (lo hi : ℕ) (t : List ℕ) (hl : lo ≤ hi) :
   induction t generalizing lo with
   | nil => simp [sparse]
   | cons a t ih =>
-    constructor
-    · intro h
-      by_cases ha : a = hi
-      · subst a
-        have ih' := (ih lo hl).mp (by simpa [sparse] using h)
-        refine ⟨?_, List.pairwise_cons.mpr ⟨?_, ih'.2⟩⟩
-        · intro b hb
-          rcases List.mem_cons.mp hb with rfl | hb
-          · exact ⟨hl, le_rfl⟩
-          · exact ih'.1 b hb
-        · intro b _
-          exact Or.inl rfl
-      · obtain ⟨hla, hah, h⟩ : lo ≤ a ∧ a < hi ∧ sparse (a + 1) hi t := by
-          simpa [sparse, ha] using h
-        have ih' := (ih (a + 1) (by omega)).mp h
-        refine ⟨?_, List.pairwise_cons.mpr ⟨?_, ih'.2⟩⟩
-        · intro b hb
-          rcases List.mem_cons.mp hb with rfl | hb
-          · exact ⟨hla, hah.le⟩
-          · exact ⟨by have := (ih'.1 b hb).1; omega, (ih'.1 b hb).2⟩
-        · intro b hb
-          exact Or.inr (Or.inr (by have := (ih'.1 b hb).1; omega))
-    · rintro ⟨hb, hr⟩
-      obtain ⟨har, hr⟩ := List.pairwise_cons.mp hr
-      have hba := hb a (by simp)
-      by_cases ha : a = hi
-      · rw [sparse, ite_eq_left ha]
-        exact (ih lo hl).mpr ⟨fun b h => hb b (by simp [h]), hr⟩
-      · have hah : a < hi := by omega
-        rw [sparse, ite_eq_right ha]
-        refine ⟨hba.1, hah, (ih (a + 1) (by omega)).mpr ⟨?_, hr⟩⟩
-        intro b h
-        have hbb := hb b (by simp [h])
-        have hab := har b h
-        simp only [tailRel] at hab
-        exact ⟨by omega, hbb.2⟩
+    rw [List.forall_mem_cons, List.pairwise_cons]
+    by_cases ha : a = hi
+    · simp [sparse, tailRel, ha, hl, ih lo hl]
+    · simp only [sparse, tailRel, ha, ite_false, false_or]
+      constructor
+      · rintro ⟨hla, hah, h⟩
+        obtain ⟨hb, hr⟩ := (ih (a + 1) hah).mp h
+        exact ⟨⟨by omega, fun b h => by have := hb b h; omega⟩,
+          fun b h => by have := hb b h; omega, hr⟩
+      · rintro ⟨⟨hba, hb⟩, har, hr⟩
+        exact ⟨hba.1, by omega, (ih (a + 1) (by omega)).mpr
+          ⟨fun b h => by have := hb b h; have := har b h; omega, hr⟩⟩
 
 private theorem tail_form (front : Bool) (lo hi : ℕ) (t : List ℕ)
     (hs : t.Pairwise (tailRel (if front then .c else .d) hi))
@@ -320,51 +279,27 @@ private theorem tail_form (front : Bool) (lo hi : ℕ) (t : List ℕ)
     obtain ⟨hla, hah⟩ := hb a (by simp)
     by_cases ha : a = hi
     · subst a
+      refine ⟨k + 1, v, ?_, hv, hbv⟩
       cases front with
-      | true =>
-        refine ⟨k + 1, v, ?_, hv, hbv⟩
-        simpa [List.replicate_succ] using congrArg (List.cons hi) he
+      | true => simpa [List.replicate_succ] using he
       | false =>
-        cases v with
-        | nil =>
-          refine ⟨k + 1, [], ?_, List.Pairwise.nil, by simp⟩
-          simpa [List.replicate_succ] using congrArg (List.cons hi) he
-        | cons b v =>
-          have hm : b ∈ t := by simp [he]
-          have hh := hat b hm
-          have hb' := hbv b (by simp)
-          simp only [Bool.false_eq_true, ite_false, tailRel] at hh
-          omega
+        have hv0 : v = [] := List.eq_nil_iff_forall_not_mem.mpr fun b h =>
+          (hbv b h).2.not_ge (hat b (by simp [he, h]))
+        simpa [hv0, List.replicate_succ] using he
     · have hah' : a < hi := by omega
-      cases front with
-      | true =>
-        cases k with
-        | zero =>
-          have htv : t = v := by simpa using he
-          refine ⟨0, a :: v, by simp [htv], List.pairwise_cons.mpr ⟨?_, hv⟩, ?_⟩
-          · intro b hb
-            have hh := hat b (htv.symm ▸ hb)
-            simp only [ite_true, tailRel] at hh
-            omega
-          · intro b hb
-            rcases List.mem_cons.mp hb with rfl | hb
-            · exact ⟨hla, hah'⟩
-            · exact hbv b hb
-        | succ k =>
-          have hm : hi ∈ t := by simp [he, List.replicate_succ]
-          have hh := hat hi hm
-          simp only [ite_true, tailRel] at hh
-          omega
-      | false =>
-        refine ⟨k, a :: v, by simpa using congrArg (List.cons a) he,
-          List.pairwise_cons.mpr ⟨?_, hv⟩, ?_⟩
-        · intro b hb
-          have hh := hat b (by simp [he, hb])
-          simpa only [Bool.false_eq_true, ite_false, tailRel] using hh
-        · intro b hb
-          rcases List.mem_cons.mp hb with rfl | hb
-          · exact ⟨hla, hah'⟩
-          · exact hbv b hb
+      have hk : front = true → k = 0 := by
+        rintro rfl
+        by_contra hk
+        have hh := hat hi (by simp [he, hk])
+        simp only [ite_true, tailRel] at hh
+        omega
+      have hav : ∀ b ∈ v, a ≤ b := fun b h => by
+        have hh := hat b (by cases front <;> simp [he, h])
+        cases front
+        · exact hh
+        · exact (hh.resolve_left ha).1
+      exact ⟨k, a :: v, by cases front <;> simp [he, hk], List.pairwise_cons.mpr ⟨hav, hv⟩,
+        List.forall_mem_cons.mpr ⟨⟨hla, hah'⟩, hbv⟩⟩
 
 private def roll (front : Bool) (hi : ℕ) (t : List ℕ) : List ℕ :=
   let low := t.filter (· != hi)

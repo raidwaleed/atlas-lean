@@ -23,7 +23,7 @@ shows that the correspondence $z_i \mapsto w_i$ is well-defined (if $z_i = z_j$ 
 
 ## Proof depends on
 
-- [Kirszbraun–Valentine extension theorem](kirszbraun-valentine-extension-theorem.md)
+- [Kirszbraun extension theorem for Hilbert spaces](../../../../hilbert-spaces/kirszbraun-theorem/kirszbraun.md)
 - [Minty bijection between maximally monotone and firmly nonexpansive operators](minty-bijection-maximal-monotone-and-firmly-nonexpansive.md)
 
 ## Sources

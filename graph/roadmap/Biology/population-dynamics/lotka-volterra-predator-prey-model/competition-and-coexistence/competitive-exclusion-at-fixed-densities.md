@@ -21,12 +21,15 @@ The condition on $R$ is necessary, not a prescription for the dynamics of the fa
 
 ## Proof depends on
 
-- [Nonzero polynomials over nondiscrete fields have Haar-null zero sets](../../../../MeasureTheory/lebesgue-measure/null-sets/zero-sets-of-polynomials/measure-set-of-eval-eq-zero-of-ne-zero.md)
+- [Nonzero polynomials over nondiscrete fields have Haar-null zero sets](../../../../MeasureTheory/lebesgue-measure/null-sets/zero-sets-of-polynomials/measure-set-of-eval-eq-zero-of-ne-zero.md), with $F=\mathbb R$ on the finite coordinate space $\mathbb R^\iota$, where $\iota=(\{1,\dots,n\}\times\{1,\dots,k\})\sqcup\{1,\dots,n\}$ indexes the entries of $(B,m)$, for the null zero set of the minor $\Delta$. Lebesgue measure on $\mathbb R^\iota$ is an additive Haar measure, and regrouping the coordinates as $\mathbb R^{n\times k}\times\mathbb R^n$ preserves the product Lebesgue measure, so null sets correspond (plain text; Mathlib, `MeasureTheory.isAddHaarMeasure_volume_pi`, `MeasureTheory.volume_measurePreserving_sumPiEquivProdPi`, `MeasureTheory.MeasurePreserving.measure_preimage_equiv`).
+- [Zero determinant and nonzero solutions of a homogeneous system](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/zero-determinant-and-nonzero-solutions.md), for $\Delta=0$ when the square matrix has a nonzero kernel vector.
+- [The set where two continuous maps into a Hausdorff space agree is closed](../../../../Topology/general-topology/hausdorff-separation/hausdorff-agreement-set-closed.md), for the zero set of $\Delta$, with the evaluation of a polynomial in several variables continuous (plain text; Mathlib, `MvPolynomial.continuous_eval`).
+- The minor is the evaluation at the entries of $(B,m)$ of one polynomial in all these variables: by the Leibniz formula the determinant of a square matrix is a polynomial in its entries, and evaluating the matrix of variables at the entries gives the minor, with the variables of the unused rows absent (plain text; Mathlib, `Matrix.det_apply`, `MvPolynomial.eval_X`, `RingHom.map_det`). It is a nonzero polynomial, as the determinant of a square matrix of distinct variables, and it takes the value $\det I=1$ at one point (plain text; Mathlib, `Matrix.det_mvPolynomialX_ne_zero`, `Matrix.det_one`).
+- The rows of $[B\mid m]\,v$ for $v=(R,-1)$ are $(BR)_i-m_i$ (plain text; Mathlib, `Matrix.mulVec_eq_sum`), and a product $x_i\,y=0$ with $x_i>0$ forces $y=0$ (plain text; Mathlib, `mul_left_cancel₀`).
 
 ## Expansion
 
-Separate the generic inconsistency of the rectangular linear system from the
-necessary condition for a positive equilibrium of the consumer equations.
+- Formalize the statement.
 
 ## Sources
 

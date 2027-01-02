@@ -2,6 +2,9 @@
 
 Grothendieck's axiomatic Galois theory: Galois categories and fiber functors, Galois objects, pro-representability of fiber functors, and the fundamental group of a Galois category with its action on fibers.
 
+Mathematics Subject Classification (MSC2020): 18E50.
+
+- [Categorical Galois theory: core results](categorical-galois-theory-core-results.md)
 - [Galois categories: a graduate reading guide](curriculum/README.md)
 - [Finite étale maps through a prescribed separable closure](finite-tale-maps-through-a-prescribed-separable/README.md)
 - [Connected components in Galois categories](connected-components-in-galois-categories/README.md)

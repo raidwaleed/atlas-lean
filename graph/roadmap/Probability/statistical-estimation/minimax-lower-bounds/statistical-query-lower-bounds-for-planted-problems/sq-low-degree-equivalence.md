@@ -26,11 +26,12 @@ Both directions go through the moments of the pairwise correlations $\langle D_u
 ## Depends on
 
 - [Low-degree likelihood ratio and low-degree advantage](../low-degree-likelihood-ratio-method/low-degree-likelihood-ratio.md)
-- [VSTAT oracle and statistical dimension with average correlation](vstat-oracle-statistical-dimension.md)
+- [VSTAT oracle](vstat-oracle.md)
 
 ## Proof depends on
 
-- [Statistical dimension lower bounds statistical query complexity](statistical-dimension-query-lower-bound.md)
+- [Pairwise correlation relative to a reference distribution](pairwise-correlation-relative-to-a-reference-distribution.md)
+- [Statistical query lower bounds from the statistical dimension](statistical-dimension-query-lower-bound.md)
 - [Low-degree advantage of the additive Gaussian model](../low-degree-likelihood-ratio-method/additive-gaussian-low-degree-advantage.md)
 
 ## Sources

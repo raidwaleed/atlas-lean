@@ -14,6 +14,7 @@ import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic
 import Mathlib.Topology.Connected.LocallyPathConnected
 import MathlibExt.Dynamics.CubicParameterJordanBoundary.Degree
+import Mathlib.Topology.Maps.Proper.CompactlyGenerated
 
 /-!
 # The slit domain and univalent pullbacks

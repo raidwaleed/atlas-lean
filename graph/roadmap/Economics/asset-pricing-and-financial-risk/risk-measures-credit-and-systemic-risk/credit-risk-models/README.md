@@ -2,6 +2,9 @@
 
 Models of default: the hazard process of a default time and the conditional expectations and martingales it gives; a structural model with jumps and endogenous default, with its optimal barrier, capital structure and short-maturity spreads; a default time seen through partial information and its intensity; self-exciting default intensities in a large portfolio and their law of large numbers; the pricing of credit default swaps in a hazard process model; and the valuation of defaultable securities under a survival measure.
 
+Mathematics Subject Classification (MSC2020): 91G40.
+
+- [Credit risk: core results](credit-risk-core-results.md)
 - [Hazard process of a default time](hazard-process-of-a-default-time.md)
 - [Structural model with double exponential jumps and endogenous default](structural-model-with-double-exponential-jumps-and-endogenous-default.md)
 - [Endogenous default with two-sided jumps](endogenous-default-with-two-sided-jumps.md)

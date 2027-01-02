@@ -1,5 +1,8 @@
 # Linear codes
 
+Mathematics Subject Classification (MSC2020): 94B05.
+
+- [Linear codes: core results](linear-codes-core-results.md)
 - [Linear code](linear-code.md)
 
 ## Generator and parity-check matrices

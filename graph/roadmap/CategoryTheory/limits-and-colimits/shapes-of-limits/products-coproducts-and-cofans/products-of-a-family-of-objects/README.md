@@ -13,7 +13,7 @@ A map to the product remembers its component to each factor, with no compatibili
 
 ## In Mathlib
 
-- [Combining product cones](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/CombinedProducts.lean#L49 "CategoryTheory.Limits.Fan.combPairIsLimit")
-- [Existence of all finite products](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/FiniteProducts.lean#L37 "CategoryTheory.Limits.HasFiniteProducts")
-- [Products in the opposite category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/Opposites/Products.lean#L60 "CategoryTheory.Limits.hasProducts_opposite")
-- [Obtaining binary products from indexed products](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Limits/Shapes/PiProd.lean#L57 "CategoryTheory.Limits.hasBinaryProduct_of_products")
+- [Combining product cones](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/CombinedProducts.lean#L52 "CategoryTheory.Limits.Fan.combPairIsLimit")
+- [Existence of all finite products](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/FiniteProducts.lean#L36 "CategoryTheory.Limits.HasFiniteProducts")
+- [Products in the opposite category](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/Opposites/Products.lean#L56 "CategoryTheory.Limits.hasProducts_opposite")
+- [Obtaining binary products from indexed products](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Limits/Shapes/PiProd.lean#L60 "CategoryTheory.Limits.hasBinaryProduct_of_products")

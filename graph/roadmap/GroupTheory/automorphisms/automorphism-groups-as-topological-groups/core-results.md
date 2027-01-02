@@ -18,14 +18,14 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. The isometry group of a proper metric space is locally compact and acts properly
 2. Gao–Kechris theorem that every Polish group is the isometry group of a separable complete metric space
-3. Small index property of the infinite symmetric group (Dixon–Neumann–Thomas)
-4. Automatic continuity of homomorphisms from Polish groups with ample generics to separable topological groups
+3. Automatic continuity of homomorphisms from Polish groups with ample generics to separable topological groups
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Closed subgroups of the infinite symmetric group are the automorphism groups of relational structures (20B07)
 - Myers–Steenrod theorem that the isometry group of a connected Riemannian manifold is a Lie group (53C30)
 - Polishness of the homeomorphism group of a compact metric space using uniform distance on both maps and inverses (54E40)
+- Dixon–Neumann–Thomas theorem: a subgroup of index less than the continuum in the countably infinite symmetric group contains the pointwise stabiliser of a finite set (20B07)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

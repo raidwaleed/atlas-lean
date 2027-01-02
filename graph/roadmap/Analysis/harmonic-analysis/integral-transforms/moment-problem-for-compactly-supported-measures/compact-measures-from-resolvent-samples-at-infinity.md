@@ -18,27 +18,41 @@ In particular two compactly supported finite complex Borel measures are equal if
 
 ## Depends on
 
-- [Finite total variation of a complex measure](../../../../MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/is-finite-measure-variation-2.md): the total variation $|\mu|$ in $M$.
-- [Integral pairing of a bounded measurable function and complex measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md): the integrals defining $m_j$ and $F$.
+- [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Vector measures, including real and complex measures](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/scalar-measure.md)
+- [Total variation of a vector measure](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/variation.md)
+- [Finite total variation of a complex measure](../../../../MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/is-finite-measure-variation-2.md)
+- [Integral pairing of a bounded measurable function and complex measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md)
+- [Sum over a finite set](../../../../Algebra/big-operators/sums-and-products-over-finite-sets/sum.md)
+- [Modulus of a complex number](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
+- [Eventual bounds at every positive scale](../../../asymptotic-analysis/little-o-along-a-filter/eventual-bounds-at-every-positive-scale.md)
+- [A complex sequence limit in real coordinates](../../../sequences-and-series/coordinate-tests-for-complex-convergence/a-complex-sequence-limit-in-real-coordinates.md): convergence convention: test the modulus of the difference against each positive tolerance.
 
 ## Proof depends on
 
-- [Total-variation norm bound for a bounded complex integral](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/norm-complex-integral-le.md)
-- [Jordan decomposition of a finite signed measure](../../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md)
-- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
+- [Monotonicity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md): enlarging a carrying interval only shrinks its null complement.
+- [Changing the carrying interval in a complex integral](changing-the-carrying-interval-in-a-complex-integral.md): pass to a common larger interval only for samples outside both radii.
+- [Finite remainder for the resolvent of a complex measure](finite-remainder-for-the-resolvent-of-a-complex-measure.md): subtract $m_n$ to leave the integral with denominator $z-x$.
+- [Triangle inequality for pseudometric distance](../../../../Topology/metric-spaces/triangle-inequality-for-pseudometric-distance.md): for $|x|\le R$, $|z-x|\ge |z|-R$.
+- [A multiplicative norm inducing the metric](../../../normed-groups-and-fields/normed-division-rings/a-multiplicative-norm-inducing-the-metric.md): the absolute value of the quotient is at most $R^{n+1}/(|z|-R)$, and the zero extension satisfies the same bound.
+- [Total-variation norm bound for a bounded complex integral](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/norm-complex-integral-le.md): apply with the bounded remainder kernel on the line.
+- [Vector space of scalar measures](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/space.md): take the difference of the measures on the common interval.
+- [Total variation of a vector measure](../../../../MeasureTheory/signed-vector-measures/total-variation-of-scalar-measures/variation.md): every piece of a partition of its complement has zero mass for both measures, hence for their difference.
+- [Additivity in the complex measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-add-measure.md)
+- [Complex homogeneity in the measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral-smul-measure.md): apply with scalar $-1$.
+- [Vanishing moments of a complex measure on an interval](vanishing-moments-of-a-complex-measure-on-an-interval.md): apply to the difference measure once all its moments vanish.
+- [Jordan decomposition of a finite signed measure](../../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md): in the last step decompose both signed coordinates of the difference.
+- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): the determinacy input in that reduction concerns finite positive measures on a common interval.
 
 ## Expansion
 
-A good expansion links:
+The remainder bound above tends to zero for fixed $n$: for tolerance $\epsilon>0$ it suffices that $|z_k|>R+MR^{n+1}/\epsilon$. Thus $-z_k F(z_k)$ first recovers $m_0$; after recovering the lower moments the displayed expression for $A_n$ recovers $m_n$.
 
-- a page stating the remainder identity $A_n(z)=m_n+\int x^{n+1}(z-x)^{-1}\,d\mu(x)$ for $|z|>R$, with the integral over $[-R,R]$;
-- a page stating that a finite complex Borel measure supported on $[-R,R]$ whose moments all vanish is zero;
-- a page stating that the transform and the moments of a compactly supported finite complex measure do not depend on the interval $[-R',R']$ carrying it over which they are computed;
-- [Finite total variation of a complex measure](../../../../MeasureTheory/signed-vector-measures/regular-total-variation-of-vector-signed-and-com/is-finite-measure-variation-2.md);
-- [Integral pairing of a bounded measurable function and complex measure](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/complex-integral.md);
-- [Total-variation norm bound for a bounded complex integral](../../../../MeasureTheory/signed-vector-measures/bounded-measurable-integration-against-complex-m/norm-complex-integral-le.md);
-- [Jordan decomposition of a finite signed measure](../../../../MeasureTheory/signed-vector-measures/jordan-decomposition-of-signed-measures/to-signed-measure-to-jordan-decomposition.md);
-- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md).
+For uniqueness take a common carrying interval and let $\rho$ be the difference of the two measures. On the tail of the sequence its transform $F_\rho$ is the difference of the given transforms. Inductively suppose $m_j(\rho)=0$ for $j<n$, with no assumption when $n=0$. Then
+
+$$A_n^\rho(z_k)=-z_k^{n+1}F_\rho(z_k).$$
+
+The little-o hypothesis with $N=n+1$ makes its modulus eventually at most any positive tolerance. The remainder estimate makes its distance from $m_n(\rho)$ arbitrarily small too, so the triangle inequality gives $m_n(\rho)=0$. This proves equality of the measures; exact agreement of samples is a special case.
 
 ## Sources
 

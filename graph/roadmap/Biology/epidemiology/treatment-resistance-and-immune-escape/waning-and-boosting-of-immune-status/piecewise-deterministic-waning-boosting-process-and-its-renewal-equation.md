@@ -16,7 +16,7 @@ where $Q^0_t(y, \Gamma) = e^{-\Lambda t}\, \delta_{\pi(t, y)}(\Gamma)$ (no expos
 
 $$Q^k_t\bigl(y, (0, \infty)\bigr) = \frac{(\Lambda t)^k}{k!}\, e^{-\Lambda t}, \qquad Q_t\bigl(y, (0, \infty)\bigr) = 1 .$$
 
-## Expansion
+## Proof sketch
 
 Conditioning on whether the first exposure after age $a$ happens before $a + t$ gives the renewal equation directly: either there is none (probability $e^{-\Lambda t}$, level $\pi(t, y)$), or it happens at time $\sigma$ with density $\Lambda e^{-\Lambda \sigma}$, the level becomes $f(\pi(\sigma, y))$, and the process restarts. The mass identity follows by induction, since each generation integrates $\Lambda e^{-\Lambda s}$ against the previous Poisson weight, so the kernels are exactly the Poisson probabilities of $k$ events and sum to one. Under the extra condition $f'(y) g(y) / g(f(y)) < 1$ the kernels $Q^k$ with $k \ge 1$ have densities, which makes the induced semigroup on $L^1$ partially integral. For $g(y) = -wy$ and $f(y) = y(1 + \sigma_2 y^{-\sigma_1})$ ($\sigma_1 > 1$, $\sigma_2 > 0$) this condition holds.
 

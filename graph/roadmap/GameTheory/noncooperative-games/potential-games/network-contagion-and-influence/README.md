@@ -22,3 +22,4 @@
 - [Morris's 1/2 bound on the contagion threshold](morriss-1-2-bound-on-the-contagion-threshold.md)
 - [Mossel–Roch: local submodularity implies global submodularity](mossel-roch-local-submodularity-implies-global-submodularity.md)
 - [Greedy influence maximization is a (1 − 1/e)-approximation](greedy-influence-maximization-is-a-1-1-e-approximation.md)
+- [Random reverse-reachable sets and expected spread in the independent cascade model](random-reverse-reachable-sets-and-expected-spread.md)

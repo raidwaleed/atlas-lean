@@ -2,7 +2,7 @@
 
 For Witten's partition function $Z_{\mathrm{WK}} = \exp(F)$, the first two Virasoro constraints $L_{-1} Z_{\mathrm{WK}} = 0$ and $L_0 Z_{\mathrm{WK}} = 0$ are equivalent respectively to the string equation (with $\langle \tau_0^3 \rangle_0 = 1$) and the dilaton equation (with $\langle \tau_1 \rangle_1 = 1/24$).
 
-Because $L_{-1}$ and $L_0$ are first-order linear differential operators plus a scalar multiplication term, $L_m e^F = 0$ is equivalent to $L_m F = 0$ for $m \in \{-1, 0\}$:
+Writing $L_m = V_m + c_m$ with $V_m$ its derivation part and $c_m = L_m(1)$, the equation $L_m e^F = 0$ is equivalent to $V_m(F) + c_m = 0$ for $m \in \{-1, 0\}$:
 
 1. **String constraint ($m = -1$)**: $L_{-1} Z_{\mathrm{WK}} = 0$ reads
 

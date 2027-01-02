@@ -3,7 +3,9 @@
 The plus construction and sheafification, its left exactness and compatibility with functors, sheaves as a localization of presheaves, limits and colimits of sheaves, local injectivity and surjectivity, subsheaves, regular epimorphisms, abelian and cartesian structure, and change of coefficients.
 
 - [Limits and colimits of sheaves](limits-and-colimits-of-sheaves/README.md)
+- [Sections of the limit of an inverse sequence of sheaves](sections-of-an-inverse-sequence-of-sheaves.md)
 - [Local injectivity and surjectivity of presheaf morphisms](local-injectivity-and-surjectivity-of-presheaf-m/README.md)
+- [Testing sheaf epimorphisms by closed sieves](testing-sheaf-epimorphisms-by-closed-sieves.md)
 - [Sheafification and its left exactness](sheafification-and-its-left-exactness/README.md)
 - [Subsheaves and sheafification of subpresheaves](subsheaves-and-sheafification-of-subpresheaves/README.md)
 - [Cartesian products of sheaves](cartesian-products-of-sheaves/README.md)

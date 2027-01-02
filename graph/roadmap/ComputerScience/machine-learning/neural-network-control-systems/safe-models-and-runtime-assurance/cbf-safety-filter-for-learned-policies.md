@@ -19,12 +19,12 @@ which is uniquely well-defined whenever $K_{\mathrm{cbf}}(x)$ is nonempty, close
 
 - [Discrete-time control barrier function](discrete-time-control-barrier-function.md)
 - [Neural-network control systems](../neural-network-control-systems.md)
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Proof depends on
 
 - [Discrete-time control barrier function](discrete-time-control-barrier-function.md)
-- [Control barrier functions keep the safe set forward invariant](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
+- [Forward invariance of the safe set under the control-barrier inequality](../../../../Analysis/control-theory/nonlinear-controllability-and-stabilisation/control-barrier-functions-keep-the-safe-set-forward-invariant.md)
 
 ## Sources
 

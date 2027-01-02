@@ -153,51 +153,9 @@ private theorem faceDiffEq {k B : Type} [Field k] [CommRing B] [Algebra k B]
         (CommAlgCat.resolutionCotangentSimplicialModule k (CommAlgCat.of k B) R.algebra
           R.augmentation).object 0 ≫ (affineDegreeIso R 0).inv :=
     affineComplex_d R 0
-  rw [hd]
-  change (affineDegreeIso R 0).hom ((affineDegreeIso R 0).inv
-      (AlternatingFaceMapComplex.objD
-        (CommAlgCat.resolutionCotangentSimplicialModule k (CommAlgCat.of k B) R.algebra
-          R.augmentation).object 0 ((affineDegreeIso R 1).hom
-        ((affineDegreeIso R 1).inv (CommAlgCat.resolutionCotangentTermDifferential k
-          (CommAlgCat.of k B) R.algebra R.augmentation (op ⦋1⦌) p)))))
-    = CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋0⦌) (R.algebra.δ 0 p)
-      - CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋0⦌) (R.algebra.δ 1 p)
-  have he1app : (affineDegreeIso R 1).hom ((affineDegreeIso R 1).inv
-      (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋1⦌) p))
-      = CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋1⦌) p :=
-    Iso.inv_hom_id_apply _ _
-  rw [he1app]
-  have he0app : (affineDegreeIso R 0).hom ((affineDegreeIso R 0).inv
-      (AlternatingFaceMapComplex.objD
-        (CommAlgCat.resolutionCotangentSimplicialModule k (CommAlgCat.of k B) R.algebra
-          R.augmentation).object 0
-        (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-          R.augmentation (op ⦋1⦌) p)))
-      = AlternatingFaceMapComplex.objD
-        (CommAlgCat.resolutionCotangentSimplicialModule k (CommAlgCat.of k B) R.algebra
-          R.augmentation).object 0
-        (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-          R.augmentation (op ⦋1⦌) p) :=
-    Iso.inv_hom_id_apply _ _
-  rw [he0app, objD_zero]
-  change (CommAlgCat.resolutionCotangentSimplicialModule k (CommAlgCat.of k B) R.algebra
-        R.augmentation).object.δ 0
-        (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-          R.augmentation (op ⦋1⦌) p)
-      - (CommAlgCat.resolutionCotangentSimplicialModule k (CommAlgCat.of k B) R.algebra
-        R.augmentation).object.δ 1
-        (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-          R.augmentation (op ⦋1⦌) p)
-    = CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋0⦌) (R.algebra.δ 0 p)
-      - CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋0⦌) (R.algebra.δ 1 p)
-  rw [face_differential R 0 p, face_differential R 1 p]
-  rfl
+  rw [hd, ModuleCat.comp_apply]
+  erw [ModuleCat.comp_apply, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply, objD_zero]
+  exact congrArg₂ (· - ·) (face_differential R 0 p) (face_differential R 1 p)
 
 /-- The homotopy component from degree zero to degree minus one. -/
 private def homotopyMap0 {k B : Type} [Field k] [CommRing B] [Algebra k B]
@@ -302,13 +260,7 @@ private theorem homotopyMap0_cancel {k B : Type} [Field k] [CommRing B] [Algebra
         (ModuleCat.of B Q.Cotangent)).hom
         (homotopyMap0 R Q L L' y)
       = homotopyMap' R Q L L' ((affineDegreeIso R 0).hom y) := by
-  change (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-      (ModuleCat.of B Q.Cotangent)).hom
-      ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-        (ModuleCat.of B Q.Cotangent)).inv
-        (homotopyMap' R Q L L' ((affineDegreeIso R 0).hom y)))
-    = homotopyMap' R Q L L' ((affineDegreeIso R 0).hom y)
-  exact Iso.inv_hom_id_apply _ _
+  rw [homotopyMap0, ModuleCat.comp_apply, ModuleCat.comp_apply, Iso.inv_hom_id_apply]
 
 /-- The homotopy boundary on a pure differential is the difference of lift errors. -/
 private theorem homotopyBoundary_pure {k B : Type} [Field k] [CommRing B] [Algebra k B]
@@ -320,45 +272,11 @@ private theorem homotopyBoundary_pure {k B : Type} [Field k] [CommRing B] [Algeb
       (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
         R.augmentation (op ⦋1⦌) p)
     = liftError R Q L p - liftError R Q L' p := by
-  calc ((affineDegreeIso R 1).inv ≫ (((affineComplex R).d (-1) 0 ≫ homotopyMap0 R Q L L') ≫
-          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-            (ModuleCat.of B Q.Cotangent)).hom))
-          (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-            R.augmentation (op ⦋1⦌) p)
-        = (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-          (ModuleCat.of B Q.Cotangent)).hom
-          (homotopyMap0 R Q L L' ((affineComplex R).d (-1) 0
-            ((affineDegreeIso R 1).inv
-              (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-                R.augmentation (op ⦋1⦌) p)))) := rfl
-      _ = homotopyMap' R Q L L' ((affineDegreeIso R 0).hom
-          ((affineComplex R).d (-1) 0 ((affineDegreeIso R 1).inv
-            (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-              R.augmentation (op ⦋1⦌) p)))) :=
-          homotopyMap0_cancel R Q L L' ((affineComplex R).d (-1) 0
-            ((affineDegreeIso R 1).inv
-              (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-                R.augmentation (op ⦋1⦌) p)))
-      _ = homotopyMap' R Q L L'
-          (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-            R.augmentation (op ⦋0⦌) (R.algebra.δ 0 p)
-          - CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-            R.augmentation (op ⦋0⦌) (R.algebra.δ 1 p)) :=
-          congrArg (homotopyMap' R Q L L') (faceDiffEq R p)
-      _ = homotopyMap' R Q L L'
-            (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-              R.augmentation (op ⦋0⦌) (R.algebra.δ 0 p))
-          - homotopyMap' R Q L L'
-            (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-              R.augmentation (op ⦋0⦌) (R.algebra.δ 1 p)) :=
-          map_sub _ _ _
-      _ = Algebra.Extension.Cotangent.mk
-            ((liftHom R Q L).subToKer (liftHom R Q L') (R.algebra.δ 0 p))
-          - Algebra.Extension.Cotangent.mk
-            ((liftHom R Q L).subToKer (liftHom R Q L') (R.algebra.δ 1 p)) := by
-          rw [homotopyMap'_pure, homotopyMap'_pure]
-      _ = liftError R Q L p - liftError R Q L' p :=
-          liftDiff_faceError R Q L L' p
+  refine (homotopyMap0_cancel R Q L L' ((affineComplex R).d (-1) 0
+    ((affineDegreeIso R 1).inv (CommAlgCat.resolutionCotangentTermDifferential k
+      (CommAlgCat.of k B) R.algebra R.augmentation (op ⦋1⦌) p)))).trans ?_
+  rw [faceDiffEq, map_sub, homotopyMap'_pure, homotopyMap'_pure]
+  exact liftDiff_faceError R Q L L' p
 
 /-- Application distributes over sums of maps out of the degree-one term. -/
 private theorem homAdd_apply {k B : Type} [Field k] [CommRing B] [Algebra k B]
@@ -382,32 +300,8 @@ private theorem cocycle_homotopy_neg_one {k B : Type} [Field k] [CommRing B] [Al
   apply CommAlgCat.resolutionCotangentTerm_hom_ext k (CommAlgCat.of k B) R.algebra
     R.augmentation (op ⦋1⦌)
   intro p
-  have hβ : (affineDegreeIso R 1).inv ≫
-        (((affineComplex R).d (-1) 0 ≫ homotopyMap0 R Q L L') + C'.morphism.f (-1)) ≫
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-          (ModuleCat.of B Q.Cotangent)).hom
-      = ((affineDegreeIso R 1).inv ≫ (((affineComplex R).d (-1) 0 ≫ homotopyMap0 R Q L L') ≫
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-          (ModuleCat.of B Q.Cotangent)).hom))
-        + ((affineDegreeIso R 1).inv ≫ (C'.morphism.f (-1) ≫
-        (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-          (ModuleCat.of B Q.Cotangent)).hom)) := by
-    simp only [Preadditive.add_comp, Preadditive.comp_add]
-  rw [hβ, homAdd_apply]
-  have hC : ((affineDegreeIso R 1).inv ≫ (C.morphism.f (-1) ≫
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-        (ModuleCat.of B Q.Cotangent)).hom))
-      (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋1⦌) p) = liftError R Q L p :=
-    C.normalization p
-  have hC' : ((affineDegreeIso R 1).inv ≫ (C'.morphism.f (-1) ≫
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) (-1)
-        (ModuleCat.of B Q.Cotangent)).hom))
-      (CommAlgCat.resolutionCotangentTermDifferential k (CommAlgCat.of k B) R.algebra
-        R.augmentation (op ⦋1⦌) p) = liftError R Q L' p :=
-    C'.normalization p
-  rw [hC, hC', homotopyBoundary_pure R Q L L' p]
-  exact (sub_add_cancel _ _).symm
+  rw [Preadditive.add_comp, Preadditive.comp_add, homAdd_apply, C.normalization p,
+    C'.normalization p, homotopyBoundary_pure R Q L L' p, sub_add_cancel]
 
 /-- The two normalized cocycles are homotopic. -/
 private def cocycleHomotopy {k B : Type} [Field k] [CommRing B] [Algebra k B]

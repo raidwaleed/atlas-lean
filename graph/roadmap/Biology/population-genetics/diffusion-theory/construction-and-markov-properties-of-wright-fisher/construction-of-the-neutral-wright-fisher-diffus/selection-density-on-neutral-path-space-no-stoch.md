@@ -6,6 +6,14 @@ $$Z^\alpha_t = W^\alpha_t(X) = \exp\!\left(\alpha(X_t-X_0) - \frac{\alpha^2}{2}\
 
 Then $Z^\alpha$ is a positive $(\mathcal F_t)$-martingale under $P_x$, with $\mathbb E_{P_x} Z^\alpha_t=1$ for every $t\ge 0$. Moreover $0<Z^\alpha_t\le e^{|\alpha|}$ for every $t\ge 0$, and $Z^0\equiv 1$.
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+- that the neutral process solves the martingale problem for the neutral generator $L_0$ on a domain containing $g(x) = e^{\alpha x}$;
+- the identity $L_0 g / g = \frac{\alpha^2}{2} x(1-x)$ and the resulting form of $Z^\alpha$;
+- the bound $Z^\alpha_t \le e^{|\alpha|}$, from $|X_t - X_0| \le 1$ and the nonnegativity of the integral.
+
 ## Depends on
 
 - [Genic selection weight of a frequency path](genic-selection-path-weight.md)

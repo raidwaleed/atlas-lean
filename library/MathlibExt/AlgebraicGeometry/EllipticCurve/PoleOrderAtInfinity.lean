@@ -80,11 +80,23 @@ theorem existsUnique_eq_add_mul_affineY (f : W.toAffine.CoordinateRing) :
   rw [sub_eq_zero] at hp hq
   rw [hp, hq]
 
+private lemma of_X_eq : AdjoinRoot.of W.toAffine.polynomial X = W.affineX := rfl
+
+private lemma of_linear (r u : R) :
+    AdjoinRoot.of W.toAffine.polynomial (C u * X + C r) =
+      algebraMap R _ r + algebraMap R _ u * W.affineX := by
+  have hC (c : R) : AdjoinRoot.of W.toAffine.polynomial (C c) =
+      algebraMap R W.toAffine.CoordinateRing c := by
+    simp [IsScalarTower.algebraMap_apply R R[X] (AdjoinRoot _), AdjoinRoot.algebraMap_eq]
+  rw [map_add, map_mul, hC, hC, of_X_eq, add_comm]
+
+private lemma eq_add_zero_mul (a : W.toAffine.CoordinateRing) :
+    a = a + AdjoinRoot.of W.toAffine.polynomial 0 * W.affineY := by
+  simp
+
 end CommRing
 
 variable {F : Type*} [Field F] (W : WeierstrassCurve F)
-
-private lemma of_X_eq : AdjoinRoot.of W.toAffine.polynomial X = W.affineX := rfl
 
 open scoped Classical in
 /-- **`ord_O p(x) = -2 deg p`.** Let `W` be a Weierstrass curve over a field `F` and let
@@ -173,18 +185,10 @@ theorem valuationAtInfinity_add_mul_affineY_le_exp_iff (p q : F[X]) (k : ℤ) :
   classical
   rw [valuationAtInfinity_add_mul_affineY, max_le_iff, ite_le_exp_iff, ite_le_exp_iff]
 
-private lemma of_linear (r u : F) :
-    AdjoinRoot.of W.toAffine.polynomial (C u * X + C r) =
-      algebraMap F _ r + algebraMap F _ u * W.affineX := by
-  rw [map_add, map_mul, of_C_eq_algebraMap, of_C_eq_algebraMap, of_X_eq, add_comm]
-
-private lemma eq_add_zero_mul (a : W.toAffine.CoordinateRing) :
-    a = a + AdjoinRoot.of W.toAffine.polynomial 0 * W.affineY := by
-  simp
-
-/-- For `k ∈ ℤ` with `2 ≤ k ≤ 3`, a polynomial `p ∈ F[x]` satisfies `p = 0` or `2 deg p ≤ k` if
-and only if `deg p ≤ 1`. -/
-private lemma eq_zero_or_two_mul_natDegree_le_iff {p : F[X]} {k : ℤ} (hk₂ : 2 ≤ k) (hk₃ : k ≤ 3) :
+/-- For `k ∈ ℤ` with `2 ≤ k ≤ 3`, a polynomial `p ∈ S[x]` over a semiring `S` satisfies `p = 0` or
+`2 deg p ≤ k` if and only if `deg p ≤ 1`. -/
+private lemma eq_zero_or_two_mul_natDegree_le_iff {S : Type*} [Semiring S] {p : S[X]} {k : ℤ}
+    (hk₂ : 2 ≤ k) (hk₃ : k ≤ 3) :
     p = 0 ∨ 2 * (p.natDegree : ℤ) ≤ k ↔ p.natDegree ≤ 1 := by
   refine ⟨?_, fun hp ↦ Or.inr (by omega)⟩
   rintro (rfl | hp)

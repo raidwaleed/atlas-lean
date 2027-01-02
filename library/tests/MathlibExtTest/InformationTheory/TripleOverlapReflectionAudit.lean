@@ -26,3 +26,13 @@ example : let d : ℝ := 5/8; let p := (![1,1/2,1] : Fin 3 → ℝ)
   have a : B 0 1 2 := by norm_num [B,J,p,d]
   have b : B 0 0 1 := by norm_num [B,J,p,d]
   refine ⟨a,b,?_⟩; intro c; have eq := h.mp ⟨a,b,c⟩ 0; norm_num [p,d] at eq
+
+-- At contamination probability 1 every audit reports 1, so the odds (2,2,2) pass all of them.
+example (i j k : Fin 3) : let d : ℝ := 1; let p := fun _ : Fin 3 => (2 : ℝ)
+    let J := fun x y z : ℝ => let a := x+y+z; let b := x*y+y*z+z*x
+      1-(1-d)*((a+b)/(d+a+b+x*y*z))
+    p 0≠d/p 0 ∧ J (p i) (p j) (p k)=J (d/p i) (d/p j) (d/p k) := by
+  intro d p J
+  have one := (triple_overlap_reflection_audit_ambiguity d ⟨one_pos, le_rfl⟩).2 rfl
+  exact ⟨by norm_num [p, d],
+    (one (p i) (p j) (p k)).trans (one (d/p i) (d/p j) (d/p k)).symm⟩

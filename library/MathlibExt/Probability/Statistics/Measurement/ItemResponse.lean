@@ -138,14 +138,8 @@ theorem twoPLPMF_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
 theorem raschPMF_eq_twoPLPMF_one {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : ι → ℝ) (θ : ℝ) :
     raschPMF b θ = twoPLPMF (fun _ => 1) b θ := by
-  apply PMF.ext
-  intro x
-  rw [raschPMF_apply, twoPLPMF_apply]
-  apply Finset.prod_congr rfl
-  intro i _
-  by_cases hx : x i = true
-  · simp [hx, one_mul]
-  · simp [hx]
+  ext x
+  simp only [raschPMF_apply, twoPLPMF_apply, one_mul]
 
 private theorem raschPMF_factor_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : ι → ℝ) (x : ι → Bool) (θ : ℝ) :
@@ -154,94 +148,23 @@ private theorem raschPMF_factor_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
         * ∏ i, ENNReal.ofReal ((1 + Real.exp (θ - b i))⁻¹))
         * ENNReal.ofReal (Real.exp
           (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i)) := by
-  classical
   rw [raschPMF_apply]
-  have hsig : ∀ i : ι, Real.sigmoid (θ - b i)
-      = Real.exp (θ - b i) / (1 + Real.exp (θ - b i)) := by
-    intro i
-    rw [Real.sigmoid_def, Real.exp_neg]
-    have hne : (1 + Real.exp (θ - b i)) ≠ 0 := ne_of_gt (by positivity)
-    field_simp
-    ring
-  have h1sig : ∀ i : ι, 1 - Real.sigmoid (θ - b i)
-      = 1 / (1 + Real.exp (θ - b i)) := by
-    intro i
-    rw [hsig i]
-    have hpos : (0 : ℝ) < 1 + Real.exp (θ - b i) := by
-      positivity
-    field_simp
-    ring
-  have hmass : ∀ i : ι, (if x i then ENNReal.ofReal
-      (Real.sigmoid (θ - b i))
+  have hmass (i : ι) : (if x i then ENNReal.ofReal (Real.sigmoid (θ - b i))
       else ENNReal.ofReal (1 - Real.sigmoid (θ - b i)))
-      = ENNReal.ofReal ((1 + Real.exp (θ - b i))⁻¹)
-        * (if x i then ENNReal.ofReal (Real.exp (θ - b i))
-          else 1) := by
-    intro i
-    by_cases hx : x i = true
-    · rw [ite_eq_left hx, ite_eq_left hx, hsig i]
-      rw [← ENNReal.ofReal_mul (by positivity)]
+      = ENNReal.ofReal ((1 + Real.exp (θ - b i))⁻¹) *
+        (if x i then ENNReal.ofReal (Real.exp (θ - b i)) else 1) := by
+    split
+    · rw [← ENNReal.ofReal_mul (by positivity)]
       congr 1
-      rw [div_eq_inv_mul, mul_comm]
-    · rw [ite_eq_right hx, ite_eq_right hx, h1sig i, mul_one, one_div]
-  rw [Finset.prod_congr rfl (fun i _ => hmass i)]
-  rw [Finset.prod_mul_distrib]
-  have hscore : totalScore x = (Finset.univ.filter
-      (fun i => x i = true)).card := by
-    exact rfl
-  have hcard : (∑ i ∈ Finset.univ.filter (fun i => x i = true), θ)
-      = θ * (totalScore x : ℝ) := by
-    rw [Finset.sum_const, nsmul_eq_mul, mul_comm, hscore]
-  have hbase : (∏ i, (if x i then Real.exp (θ - b i) else 1))
-      = ∏ i ∈ Finset.univ.filter (fun i => x i = true),
-        Real.exp (θ - b i) := by
-    have h1 : (∏ i ∈ Finset.univ.filter (fun i => x i = true),
-        (if x i then Real.exp (θ - b i) else 1))
-        = ∏ i ∈ (Finset.univ : Finset ι),
-          (if x i then Real.exp (θ - b i) else 1) := by
-      apply Finset.prod_subset (Finset.subset_univ _)
-      intro i _ hi
-      simp_all
-    have h2 : (∏ i ∈ Finset.univ.filter (fun i => x i = true),
-        (if x i then Real.exp (θ - b i) else 1))
-        = ∏ i ∈ Finset.univ.filter (fun i => x i = true),
-          Real.exp (θ - b i) := by
-      apply Finset.prod_congr rfl
-      intro i hi
-      simp_all
-    rw [← h1, h2]
-  have hsum : (∑ i ∈ Finset.univ.filter (fun i => x i = true), (θ - b i))
-      = θ * (totalScore x : ℝ)
-        - ∑ i ∈ Finset.univ.filter (fun i => x i = true), b i := by
-    rw [Finset.sum_sub_distrib, hcard]
-  have hprod_real : (∏ i, (if x i then Real.exp (θ - b i) else 1))
-      = Real.exp (θ * (totalScore x : ℝ)
-        - ∑ i ∈ Finset.univ.filter (fun i => x i = true), b i) := by
-    rw [hbase, ← Real.exp_sum, hsum]
-  have hB : (∏ i, if x i then ENNReal.ofReal (Real.exp (θ - b i)) else 1)
-      = ENNReal.ofReal (Real.exp (θ * (totalScore x : ℝ)))
-        * ENNReal.ofReal (Real.exp
-          (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i)) := by
-    have hnn : ∀ i ∈ (Finset.univ : Finset ι),
-        0 ≤ (if x i then Real.exp (θ - b i) else 1) := by
-      intro i _
-      by_cases hx : x i = true
-      · simp [hx, Real.exp_nonneg _]
-      · simp [hx]
-    have hof : (∏ i, if x i then ENNReal.ofReal (Real.exp (θ - b i))
-        else 1)
-        = ENNReal.ofReal
-          (∏ i, (if x i then Real.exp (θ - b i) else 1)) := by
-      rw [ENNReal.ofReal_prod_of_nonneg hnn]
-      apply Finset.prod_congr rfl
-      intro i _
-      by_cases hx : x i = true
-      · simp [hx]
-      · simp [hx, ENNReal.ofReal_one]
-    rw [hof, hprod_real, sub_eq_add_neg, Real.exp_add,
-      ENNReal.ofReal_mul (Real.exp_nonneg _)]
-  rw [hB]
-  ring
+      simpa only [Real.sigmoid_def, neg_neg] using
+        (Real.sigmoid_mul_rexp_neg (-(θ - b i))).symm
+    · rw [← Real.sigmoid_neg, Real.sigmoid_def, neg_neg, mul_one]
+  rw [Finset.prod_congr rfl (fun i _ => hmass i), Finset.prod_mul_distrib,
+    ← Finset.prod_filter, ← ENNReal.ofReal_prod_of_nonneg (fun i _ => Real.exp_nonneg _),
+    ← Real.exp_sum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+    mul_comm _ θ, sub_eq_add_neg, Real.exp_add, ENNReal.ofReal_mul (Real.exp_nonneg _)]
+  unfold totalScore
+  ac_rfl
 
 /-- The Rasch likelihood factors through the raw score: the first factor sees
 the data only through `totalScore x`, and the second is free of `θ`. -/
@@ -270,29 +193,17 @@ theorem totalScore_sufficient_rasch {ι : Type*} [Fintype ι]
     (fun x => (ENNReal.ofReal (Real.exp
       (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i))).toNNReal)
     (fun θ x => ?_)
-  have hg : ∀ (s : ℕ) (θ : ℝ),
-      (ENNReal.ofReal (Real.exp (θ * s))
-        * ∏ i, ENNReal.ofReal ((1 + Real.exp (θ - b i))⁻¹)) ≠ ⊤ := by
-    intro s θ
-    apply ENNReal.mul_ne_top ENNReal.ofReal_ne_top
-    have hnn : ∀ i ∈ (Finset.univ : Finset ι),
-        0 ≤ ((1 + Real.exp (θ - b i))⁻¹) := fun i _ => by positivity
-    rw [← ENNReal.ofReal_prod_of_nonneg hnn]
-    exact ENNReal.ofReal_ne_top
-  have hh : ∀ x : ι → Bool, ENNReal.ofReal (Real.exp
-      (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i)) ≠ ⊤ :=
-    fun _ => ENNReal.ofReal_ne_top
-  rw [ENNReal.coe_mul, ENNReal.coe_toNNReal (hg _ _),
-    ENNReal.coe_toNNReal (hh _)]
-  exact raschPMF_factor_eq b x θ
+  rw [ENNReal.coe_mul, ENNReal.coe_toNNReal, ENNReal.coe_toNNReal ENNReal.ofReal_ne_top]
+  · exact raschPMF_factor_eq b x θ
+  · exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+      (ENNReal.prod_ne_top fun _ _ => ENNReal.ofReal_ne_top)
 
-/-- **Rasch pattern probability given the raw score.** For `k ≥ 1` items with centered
-difficulties `b`, the patterns of any score `r ≤ k` have a positive normalizing sum `Z`.
-At every ability the score has positive probability. Conditional on that score, each
-pattern has probability `w x / Z`, independent of ability, where `w x` is the exponential
-of minus the sum of difficulties of the items answered correctly. This includes both
-extreme scores. The item count and centering hypotheses specify the model convention.
-The cancellation itself also holds for zero items and uncentered difficulties.
+/-- **Rasch pattern probability given the raw score.** For `k` items with real difficulties `b`,
+the patterns of any score `r ≤ k` have a positive normalizing sum `Z`. At every ability the score
+has positive probability. Conditional on that score, each pattern has probability `w x / Z`,
+independent of ability, where `w x` is the exponential of minus the sum of difficulties of the
+items answered correctly (including both extreme scores). The cited model takes `k ≥ 1` and
+centered difficulties `∑ i, b i = 0`; the cancellation also holds for `k = 0` and arbitrary `b`.
 
 Source: [Helmut Strasser, *The covariance structure of cml-estimates in the Rasch model*
 (manuscript of 23 August 2012, §1, p. 2 and §3, p. 10, definitions
@@ -302,8 +213,8 @@ negative of the difficulty used here.
 Source: [Patrick Mair and Reinhold Hatzinger, *Extended Rasch Modeling: The eRm Package
 for the Application of IRT Models in R* (§2.2, (3), p. 3)][mair2007extended]
 (not read; unverified). -/
-theorem raschPMF_given_totalScore {k : ℕ} (_hk : 1 ≤ k) (b : Fin k → ℝ)
-    (_hb : ∑ i, b i = 0) (r : ℕ) (hr : r ≤ k) :
+theorem raschPMF_given_totalScore {k : ℕ} (b : Fin k → ℝ)
+    (r : ℕ) (hr : r ≤ k) :
     let D := Finset.univ.filter (fun x : Fin k → Bool => totalScore x = r)
     let w := fun x : Fin k → Bool =>
       Real.exp (-∑ i ∈ Finset.univ.filter (fun i => x i = true), b i)
@@ -352,16 +263,9 @@ theorem twoPLPMF_affine {ι : Type*} [Fintype ι] [DecidableEq ι]
     (a b : ι → ℝ) (θ A B : ℝ) (hA : A ≠ 0) :
     twoPLPMF a b θ = twoPLPMF (fun i => a i / A)
       (fun i => A * b i + B) (A * θ + B) := by
-  apply PMF.ext
-  intro x
-  rw [twoPLPMF_apply, twoPLPMF_apply]
-  apply Finset.prod_congr rfl
-  intro i _
-  have harg : a i * (θ - b i) = (a i / A)
-      * ((A * θ + B) - (A * b i + B)) := by
-    field_simp
-    ring
-  rw [harg]
+  ext x
+  simp only [twoPLPMF_apply, add_sub_add_right_eq_sub, ← mul_sub, ← mul_assoc,
+    div_mul_cancel₀ _ hA]
 
 /-- Under a positive affine change of the ability scale with positive
 discriminations, the transformed discriminations stay positive and the 2PL law
@@ -382,15 +286,8 @@ theorem affine_eq_of_anchor {ι : Type*} (a b : ι → ℝ) (k : ι)
     (A B : ℝ) (hA : A ≠ 0) (ha : a k ≠ 0)
     (hda : a k / A = a k) (hdb : A * b k + B = b k) :
     A = 1 ∧ B = 0 := by
-  have hmul : a k = a k * A := (div_eq_iff hA).mp hda
-  have hA1 : A = 1 := by
-    have h2 : a k * 1 = a k * A := by
-      rw [mul_one]
-      exact hmul
-    exact (mul_left_cancel₀ ha h2).symm
-  refine ⟨hA1, ?_⟩
-  rw [hA1, one_mul] at hdb
-  exact (add_eq_left).mp hdb
+  have hA1 : A = 1 := mul_left_cancel₀ ha (by rw [mul_one, ← (div_eq_iff hA).mp hda])
+  exact ⟨hA1, by simpa [hA1] using hdb⟩
 
 /-- Graded-response cumulative probability (Weeks 2010, (2)) in the logistic
 metric `D = 1`: the argument is `a * (θ - b)` where Weeks has
@@ -433,21 +330,9 @@ noncomputable def gradedProb (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
 /-- Category probabilities telescope to one (Weeks 2010, (3)). -/
 theorem gradedProb_sum (a : ℝ) {m : ℕ} (b : Fin m → ℝ) (θ : ℝ) :
     ∑ j : Fin (m + 1), gradedProb a b θ j.val = 1 := by
-  have hrange : ∑ j ∈ Finset.range (m + 1), gradedProb a b θ j = 1 := by
-    have htel : ∑ j ∈ Finset.range (m + 1), gradedProb a b θ j
-        = gradedCumulative a b θ 0
-          - gradedCumulative a b θ (m + 1) := by
-      have h := Finset.sum_range_sub'
-        (fun j => gradedCumulative a b θ j) (m + 1)
-      simpa [gradedProb] using h
-    rw [htel, gradedCumulative_zero]
-    have hbey : gradedCumulative a b θ (m + 1) = 0 := by
-      exact gradedCumulative_beyond a b θ (m + 1) (by omega)
-    rw [hbey, sub_zero]
-  have hfin : ∑ j : Fin (m + 1), gradedProb a b θ j.val
-      = ∑ j ∈ Finset.range (m + 1), gradedProb a b θ j := by
-    exact Fin.sum_univ_eq_sum_range _ _
-  rw [hfin, hrange]
+  rw [Fin.sum_univ_eq_sum_range (gradedProb a b θ)]
+  simpa only [gradedProb, gradedCumulative_zero, gradedCumulative_beyond a b θ (m + 1)
+    (by omega), sub_zero] using Finset.sum_range_sub' (gradedCumulative a b θ) (m + 1)
 
 private theorem gradedCumulative_step_le (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
     (θ : ℝ) (ha : 0 ≤ a) (hb : Monotone b) (j : ℕ) (hj1 : 1 ≤ j)
@@ -456,14 +341,8 @@ private theorem gradedCumulative_step_le (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
   obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
   rw [gradedCumulative_succ a b θ (k + 1) (by omega),
     gradedCumulative_succ a b θ k (by omega)]
-  have hble : b ⟨k, by omega⟩ ≤ b ⟨k + 1, by omega⟩ := by
-    apply hb
-    rw [Fin.mk_le_mk]
-    omega
-  have harg : a * (θ - b ⟨k + 1, by omega⟩) ≤ a * (θ - b ⟨k, by omega⟩) := by
-    apply mul_le_mul_of_nonneg_left _ ha
-    linarith
-  exact Real.sigmoid_monotone harg
+  exact Real.sigmoid_monotone (mul_le_mul_of_nonneg_left
+    (sub_le_sub_left (hb (Fin.mk_le_mk.mpr (Nat.le_succ k))) θ) ha)
 
 private theorem gradedCumulative_step_lt (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
     (θ : ℝ) (ha : 0 < a) (hb : StrictMono b) (j : ℕ) (hj1 : 1 ≤ j)
@@ -472,14 +351,8 @@ private theorem gradedCumulative_step_lt (a : ℝ) {m : ℕ} (b : Fin m → ℝ)
   obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
   rw [gradedCumulative_succ a b θ (k + 1) (by omega),
     gradedCumulative_succ a b θ k (by omega)]
-  have hblt : b ⟨k, by omega⟩ < b ⟨k + 1, by omega⟩ := by
-    apply hb
-    rw [Fin.mk_lt_mk]
-    omega
-  have harg : a * (θ - b ⟨k + 1, by omega⟩) < a * (θ - b ⟨k, by omega⟩) := by
-    apply mul_lt_mul_of_pos_left _ ha
-    linarith
-  exact Real.sigmoid_strictMono harg
+  exact Real.sigmoid_strictMono (mul_lt_mul_of_pos_left
+    (sub_lt_sub_left (hb (Fin.mk_lt_mk.mpr (Nat.lt_succ_self k))) θ) ha)
 
 /-- The cumulative probability `gradedCumulative a b θ j` is less than one for
 every index `1 ≤ j`. -/

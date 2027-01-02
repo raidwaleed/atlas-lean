@@ -42,9 +42,10 @@ public import Mathlib.Analysis.Complex.Schwarz
 import MathlibExt.Analysis.Complex.HarmonicConjugateSimplyConnected
 
 /-!
-# Boundary distance for a normalized univalent map
+# Boundary distance for a univalent map with derivative of norm at most one at zero
 
-The distance from zero to the boundary of the image of the unit disc is at most one.
+For a univalent map `f` on the unit disc with `f 0 = 0` and `‖f' 0‖ ≤ 1`, the distance from zero
+to the boundary of the image of the unit disc is at most one.
 Schwarz's lemma applied to the inverse bounds the radius of every disc centered at zero
 that lies in the image.
 -/
@@ -56,11 +57,14 @@ open scoped Topology
 
 namespace MathlibExt.Analysis.Complex.UnivalentImageBoundaryDistLeOneWanted
 
-/-- **The boundary of a normalized univalent image of the disc is within distance one of the
-origin.** Let $D=\{z\in\mathbb{C}:|z|<1\}$ be the unit disk and suppose $f:D\to\mathbb{C}$ is an
-injective holomorphic function with $f(0)=0$ and $f'(0)=1$. Let $\Omega=f(D)$ and let
+/-- **The boundary of a univalent image of the disc, with $f(0)=0$ and $|f'(0)|\le 1$, is
+within distance one of the origin.** Let
+$D=\{z\in\mathbb{C}:|z|<1\}$ be the unit disk and suppose $f:D\to\mathbb{C}$ is an injective
+holomorphic function with $f(0)=0$ and $|f'(0)|\le 1$. Let $\Omega=f(D)$ and let
 $\partial\Omega$ be its boundary. Then
 $\mathrm{dist}(0,\partial\Omega)=\inf\{|z|:z\in\partial\Omega\}\le 1$.
+
+The source's statement, with the normalization $f'(0)=1$, is a special case.
 
 Source: MA-ProofBench (L. Pu et al., arXiv:2606.13782), Level II (Functions of a complex
 variable; Geometric function theory), `benchmark/level2/ma_proofbench_l2_18.lean` at
@@ -68,7 +72,7 @@ openbmb/ma-proofbench@31bab4c.
 -/
 theorem infDist_zero_frontier_image_ball_le_one
   (f : ℂ → ℂ) (hf_holo : DifferentiableOn ℂ f (Metric.ball (0 : ℂ) 1))
-  (hf_inj : Set.InjOn f (Metric.ball (0 : ℂ) 1)) (hf0 : f 0 = 0) (hf'0 : deriv f 0 = 1) :
+  (hf_inj : Set.InjOn f (Metric.ball (0 : ℂ) 1)) (hf0 : f 0 = 0) (hf'0 : ‖deriv f 0‖ ≤ 1) :
   Metric.infDist (0 : ℂ) (frontier (f '' (Metric.ball (0 : ℂ) 1))) ≤ 1 := by
   let D := ball (0 : ℂ) 1
   let Ω := f '' D
@@ -82,7 +86,15 @@ theorem infDist_zero_frontier_image_ball_le_one
   have hgf : g ∘ f =ᶠ[𝓝 0] id := Filter.eventually_of_mem (ball_mem_nhds _ zero_lt_one) hleft
   have hg'0 := hgf.deriv_eq (𝕜 := ℂ)
   rw [deriv_comp 0 (hg 0 h0) (hf_holo.differentiableAt (ball_mem_nhds _ zero_lt_one)),
-    hf0, hf'0, mul_one, deriv_id] at hg'0
+    hf0, deriv_id] at hg'0
+  -- `‖deriv g 0‖ * ‖deriv f 0‖ = 1` and `‖deriv f 0‖ ≤ 1`, so `1 ≤ ‖deriv g 0‖`.
+  have hnorm : ‖deriv g 0‖ * ‖deriv f 0‖ = 1 := by
+    rw [← norm_mul, hg'0, norm_one]
+  have hg1 : 1 ≤ ‖deriv g 0‖ := by
+    by_contra hlt
+    push Not at hlt
+    have := mul_le_mul hlt.le hf'0 (norm_nonneg _) zero_le_one
+    nlinarith [norm_nonneg (deriv g 0), norm_nonneg (deriv f 0)]
   have radius_le_one (r : ℝ) (hr : ball 0 r ⊆ Ω) : r ≤ 1 := by
     rcases le_or_gt r 0 with hrnonpos | hrpos
     · exact hrnonpos.trans zero_le_one
@@ -95,8 +107,9 @@ theorem infDist_zero_frontier_image_ball_le_one
         intro w hw
         exact ball_subset_closedBall (invFunOn_mem (hr hw))
       have h := Complex.norm_deriv_le_div_of_mapsTo_ball hdiff hmaps hrpos
-      rw [hg'0, norm_one] at h
-      simpa only [one_mul] using (le_div_iff₀ hrpos).mp h
+      have h' : 1 ≤ 1 / r := hg1.trans h
+      rw [le_div_iff₀ hrpos, one_mul] at h'
+      exact h'
   -- The image omits a point, so the distance to its complement is attained on the frontier.
   have hproper : Ω ≠ univ := by
     intro h

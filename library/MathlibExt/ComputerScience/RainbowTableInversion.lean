@@ -196,6 +196,7 @@ private theorem regen_go_snd_le {X : Type*} [DecidableEq X]
   | zero => simp [rainbowRegenCounted.go.eq_1]
   | succ fuel ih =>
     rw [rainbowRegenCounted.go.eq_2]
+    dsimp only
     split
     · dsimp only
       omega
@@ -393,6 +394,7 @@ private theorem search_go_all {X : Type*} [DecidableEq X]
   | succ fuel ih =>
     obtain ⟨ihSound, ihLook, ihCount, ihEvals, ihComp⟩ := ih
     rw [rainbowSearch.go.eq_2]
+    dsimp only
     generalize hsc : rainbowSuffixCounted f R y (fuel + 1) (t - (fuel + 1)) = p
     obtain ⟨cand, c0⟩ := p
     dsimp only

@@ -104,6 +104,9 @@ private lemma rootNorm (p a : ℤ) (h : a ^ 2 < 4 * p) (z : ℂ)
 For the cubic y²+y=x³−x² the traces at 2, 3, 5 and 7 are −2, −1, 1 and −2, and the roots of z²−az+p
 have absolute value √p for each such trace $a$. Over $\mathbb F_{625}$ the curve has $595$ points.
 As background, not part of the statement, the local numerator at $p$ is 1−aT+pT².
+The earlier example on the same model, an order-five rational point and the count at thirteen,
+is `WeierstrassCurve.Affine.milne_five_torsion_curve_at_thirteen` in
+`MathlibExt.NumberTheory.MilneFiveTorsionThirteen`; it is background, not a hypothesis here.
 
 Source: The four local factors and extension-field count were posed as an exercise in J. S.
 Milne, *Elliptic Curves*, second edition, IV, Exercise 9.13, p. 157, with Theorem 9.10,

@@ -2,6 +2,9 @@
 
 Covering and placement problems on lattices and boards: domino and lozenge tilings and perfect matchings of grid regions (Aztec diamonds, Möbius grids, cylinders and tori), polyominoes and polycubes, tilings of groups by translates and the periodic tiling conjecture, nonattacking chess pieces, rook and file placements on Ferrers boards, and self-avoiding walks on lattices.
 
+Mathematics Subject Classification (MSC2020): 05B45.
+
+- [Tilings and tessellations as combinatorial problems: core results](tilings-and-tessellations-as-core-results.md)
 - [Placements of prototiles under a group action](placements-of-prototiles-under-a-group-action/README.md)
 - [Aztec dragon tilings](aztec-dragon-tilings/README.md)
 - [Domino tilings and Fibonacci–Pell products](domino-tilings-and-fibonacci-pell-products/README.md)
@@ -22,4 +25,5 @@ Covering and placement problems on lattices and boards: domino and lozenge tilin
 - [Common multiple shapes of polyominoes](common-multiple-shapes-of-polyominoes/README.md)
 - [Periodic Z2](exists-periodic-tiling.md)
 - [Periodicity of integer tilings by translates](integer-periodicity/README.md)
+- [Polyominoes](polyominoes/README.md)
 - [Number of tiles of the integer box](lattice-tile-count/README.md)

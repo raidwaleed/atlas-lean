@@ -14,6 +14,7 @@ Borel sets.
 ## Statements
 
 - [Continuous maps are Borel measurable](borel-measurable.md)
+- [Testing measurability by preimages of closed sets](testing-measurability-by-preimages-of-closed-sets.md)
 
 ## Background
 

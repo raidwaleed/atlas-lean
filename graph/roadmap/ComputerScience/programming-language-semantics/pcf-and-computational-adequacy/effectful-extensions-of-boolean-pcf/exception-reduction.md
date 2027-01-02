@@ -24,6 +24,7 @@ These are exactly the rules displayed in §3.1 together with Figure 2. The sourc
 ## Depends on
 
 - [Expressions of Boolean PCF with exceptions](exception-expressions.md)
+- [Values of Boolean PCF with exceptions](exception-values.md)
 - [Types of Boolean PCF](ty.md)
 - [Values of Boolean PCF](is-value.md)
 - [Evaluation contexts](ectx.md)

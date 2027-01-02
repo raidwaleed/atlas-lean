@@ -12,5 +12,5 @@ A compact neighbourhood of zero contains a closed valuation ball of nonzero radi
 
 ## In Mathlib
 
-- [`instIsNonarchimedeanLocalFieldPadic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/LocalField.lean#L28 "instIsNonarchimedeanLocalFieldPadic") — the local-field structure of the p-adic rationals.
-- [`PadicInt.totallyBounded_univ`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Padics/ProperSpace.lean#L48 "PadicInt.totallyBounded_univ") — finite covers at each scale for the p-adic integer ball.
+- [`instIsNonarchimedeanLocalFieldPadic`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/LocalField.lean#L28 "instIsNonarchimedeanLocalFieldPadic") — the local-field structure of the p-adic rationals.
+- [`PadicInt.totallyBounded_univ`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Padics/ProperSpace.lean#L51 "PadicInt.totallyBounded_univ") — finite covers at each scale for the p-adic integer ball.

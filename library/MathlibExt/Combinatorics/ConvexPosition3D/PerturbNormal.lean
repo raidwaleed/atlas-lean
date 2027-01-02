@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Topology.Baire.Lemmas
+import Mathlib.Topology.Baire.CompleteMetrizable
 
 /-!
 # Perturbing a separator under finite linear exclusions

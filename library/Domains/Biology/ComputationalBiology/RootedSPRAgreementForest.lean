@@ -341,59 +341,8 @@ ground set. -/
 private theorem isBinaryHierarchy_restr {S W : Finset α} {H : Finset (Finset α)}
     (hH : IsBinaryHierarchy S H) (hW : W ⊆ S) (hWne : W.Nonempty) :
     IsBinaryHierarchy W (restr H W) := by
-  obtain ⟨hS, hsub, hsing, hlam, hsplit⟩ := hH
-  refine ⟨mem_restr.mpr ⟨hWne.ne_empty, S, hS, Finset.inter_eq_right.mpr hW⟩, ?_, ?_, ?_, ?_⟩
-  · intro C hC
-    obtain ⟨hne, D, -, rfl⟩ := mem_restr.mp hC
-    exact ⟨Finset.nonempty_iff_ne_empty.mpr hne, Finset.inter_subset_right⟩
-  · intro x hx
-    exact mem_restr.mpr ⟨by simp, {x}, hsing x (hW hx), by simp [hx]⟩
-  · intro C hC D hD
-    obtain ⟨-, C', hC', rfl⟩ := mem_restr.mp hC
-    obtain ⟨-, D', hD', rfl⟩ := mem_restr.mp hD
-    rcases hlam C' hC' D' hD' with h | h | h
-    · exact Or.inl (Finset.inter_subset_inter_right h)
-    · exact Or.inr (Or.inl (Finset.inter_subset_inter_right h))
-    · exact Or.inr (Or.inr (h.mono Finset.inter_subset_left Finset.inter_subset_left))
-  · -- every member with two or more elements splits
-    suffices h : ∀ n (C' : Finset α), C'.card ≤ n → C' ∈ H → 1 < (C' ∩ W).card →
-        ∃ D₁ ∈ restr H W, ∃ D₂ ∈ restr H W, Disjoint D₁ D₂ ∧ D₁ ∪ D₂ = C' ∩ W by
-      intro C hC hc
-      obtain ⟨-, C', hC', rfl⟩ := mem_restr.mp hC
-      exact h C'.card C' le_rfl hC' hc
-    intro n
-    induction n with
-    | zero =>
-      intro C' hcard hC' hc
-      have : C' = ∅ := Finset.card_eq_zero.mp (by omega)
-      simp [this] at hc
-    | succ n ih =>
-      intro C' hcard hC' hc
-      have hC'card : 1 < C'.card := lt_of_lt_of_le hc (Finset.card_le_card Finset.inter_subset_left)
-      obtain ⟨E₁, hE₁, E₂, hE₂, hd, hu⟩ := hsplit C' hC' hC'card
-      have hne₁ := (hsub E₁ hE₁).1
-      have hne₂ := (hsub E₂ hE₂).1
-      have hcard₁ : E₁.card ≤ n := by
-        have : E₁.card + E₂.card = C'.card := by
-          rw [← hu, Finset.card_union_of_disjoint hd]
-        have := hne₂.card_pos
-        omega
-      have hcard₂ : E₂.card ≤ n := by
-        have : E₁.card + E₂.card = C'.card := by
-          rw [← hu, Finset.card_union_of_disjoint hd]
-        have := hne₁.card_pos
-        omega
-      have hsplitW : (E₁ ∩ W) ∪ (E₂ ∩ W) = C' ∩ W := by
-        rw [← Finset.union_inter_distrib_right, hu]
-      by_cases h₁ : (E₁ ∩ W) = ∅
-      · rw [← hsplitW, h₁, Finset.empty_union] at hc ⊢
-        exact ih E₂ hcard₂ hE₂ hc
-      by_cases h₂ : (E₂ ∩ W) = ∅
-      · rw [← hsplitW, h₂, Finset.union_empty] at hc ⊢
-        exact ih E₁ hcard₁ hE₁ hc
-      exact ⟨E₁ ∩ W, mem_restr.mpr ⟨h₁, E₁, hE₁, rfl⟩, E₂ ∩ W,
-        mem_restr.mpr ⟨h₂, E₂, hE₂, rfl⟩,
-        hd.mono Finset.inter_subset_left Finset.inter_subset_left, hsplitW⟩
+  simpa only [restr, Finset.nonempty_iff_ne_empty, Finset.filter_ne'] using
+    isBinaryHierarchy_restrict hH hW hWne
 
 /-- Triplets inside the restricting set are the same before and after restriction. -/
 private theorem displaysTriplet_restr {W : Finset α} {H : Finset (Finset α)}
@@ -1209,6 +1158,14 @@ section Graft
 
 variable {α : Type} [DecidableEq α]
 
+/-- Pruning a proper subset `A` of the ground set `S` of a binary hierarchy leaves a binary
+hierarchy on the remaining taxa. -/
+private theorem isBinaryHierarchy_pruned {S A : Finset α} {H : Finset (Finset α)}
+    (hH : IsBinaryHierarchy S H) (hA : A ⊆ S) (hAS : A ≠ S) :
+    IsBinaryHierarchy (S \ A) (restr H (S \ A)) :=
+  isBinaryHierarchy_restr hH Finset.sdiff_subset
+    (Finset.sdiff_nonempty.mpr fun h => hAS (Finset.Subset.antisymm hA h))
+
 /-- Binary hierarchies on the same set are equal as soon as one contains the other. -/
 private theorem eq_of_subset_hierarchy {S : Finset α} {H H' : Finset (Finset α)}
     (hH : IsBinaryHierarchy S H) (hH' : IsBinaryHierarchy S H') (h : H ⊆ H') : H = H' := by
@@ -1275,16 +1232,12 @@ private theorem exists_graft (ρ : Y) (T : UnrootedBinaryTree Y) {A D : Finset Y
   set K : Finset (Finset Y) := restr H (S \ A) with hKdef
   have hAsub : A ⊆ S := (hHb.2.1 A hA).2
   have hAne : A.Nonempty := (hHb.2.1 A hA).1
-  have hSAne : (S \ A).Nonempty := by
-    rcases (S \ A).eq_empty_or_nonempty with he | h
-    · exact absurd (Finset.Subset.antisymm hAsub (Finset.sdiff_eq_empty_iff_subset.mp he)) hAS
-    · exact h
-  have hKb : IsBinaryHierarchy (S \ A) K := isBinaryHierarchy_restr hHb Finset.sdiff_subset hSAne
+  have hKb : IsBinaryHierarchy (S \ A) K := isBinaryHierarchy_pruned hHb hAsub hAS
   have hJ : restr H A = H.filter (· ⊆ A) := restr_eq_filter hHb hA
   have hJb : IsBinaryHierarchy A (restr H A) := isBinaryHierarchy_restr hHb hAsub hAne
   have hKsub : ∀ E ∈ K, E ⊆ S \ A := fun E hE => (hKb.2.1 E hE).2
   have hdisjAK : ∀ E ∈ K, Disjoint A E := fun E hE =>
-    Finset.disjoint_left.mpr fun z hz hzE => (Finset.mem_sdiff.mp (hKsub E hE hzE)).2 hz
+    (Finset.subset_sdiff.mp (hKsub E hE)).2.symm
   set G : Finset (Finset Y) := restr H A ∪ (K.filter (fun E => ¬ D ⊆ E ∨ E = D)) ∪
     ((K.filter (fun E => D ⊆ E)).image (fun E => A ∪ E)) with hGdef
   have hmemG : ∀ C ∈ G, (C ∈ restr H A) ∨ (C ∈ K ∧ (¬ D ⊆ C ∨ C = D)) ∨
@@ -1355,13 +1308,11 @@ private theorem exists_graft (ρ : Y) (T : UnrootedBinaryTree Y) {A D : Finset Y
     exact mem_restr.mpr ⟨(hJb.2.1 C hC).1.ne_empty, C, hsubG C (hinJ C hC),
       Finset.inter_eq_left.mpr hCA⟩
   · refine (eq_of_subset_hierarchy hKb
-      (isBinaryHierarchy_restr (hT₁ ▸ hH₁b) Finset.sdiff_subset hSAne) fun E hE => ?_).symm
+      (isBinaryHierarchy_pruned (hT₁ ▸ hH₁b) hAsub hAS) fun E hE => ?_).symm
     by_cases hDE : D ⊆ E
     · refine mem_restr.mpr ⟨(hKb.2.1 E hE).1.ne_empty, A ∪ E, hprod₁ E hE hDE, ?_⟩
       rw [Finset.union_inter_distrib_right, Finset.inter_eq_left.mpr (hKsub E hE)]
-      have : A ∩ (S \ A) = ∅ := Finset.disjoint_iff_inter_eq_empty.mp
-        (Finset.disjoint_left.mpr fun z hz hz' => (Finset.mem_sdiff.mp hz').2 hz)
-      rw [this, Finset.empty_union]
+      rw [Finset.inter_sdiff_self, Finset.empty_union]
     · exact mem_restr.mpr ⟨(hKb.2.1 E hE).1.ne_empty, E, hprod₂ E hE hDE,
         Finset.inter_eq_left.mpr (hKsub E hE)⟩
 
@@ -1501,91 +1452,48 @@ section StepMerge
 
 variable {Y : Type} [Fintype Y] [DecidableEq Y]
 
-/-- The complement of a set away from the root. -/
-private theorem compl_erase (ρ : Y) {A : Finset Y} :
-    (Aᶜ : Finset Y).erase ρ = Finset.univ.erase ρ \ A := by
-  ext z
-  simp only [Finset.mem_erase, Finset.mem_compl, Finset.mem_sdiff, Finset.mem_univ]
-  tauto
+/-- If `A` avoids the root and the two cluster systems agree on `A` and on all remaining
+nonroot taxa, the trees agree on both rooted restrictions required for an rSPR step. -/
+private theorem rootedAgreements_of_restr {ρ : Y} {T T₁ : UnrootedBinaryTree Y} {A : Finset Y}
+    (hρA : ρ ∉ A) (hrA : restr (clusterSet T ρ) A = restr (clusterSet T₁ ρ) A)
+    (hrSA : restr (clusterSet T ρ) (Finset.univ.erase ρ \ A) =
+      restr (clusterSet T₁ ρ) (Finset.univ.erase ρ \ A)) :
+    RootedRestrictionsAgree ρ T T₁ Aᶜ ∧ RootedRestrictionsAgree ρ T T₁ (insert ρ A) := by
+  constructor
+  · rw [rootedRestrictionsAgree_iff, Finset.compl_eq_univ_sdiff, ← Finset.erase_sdiff_comm, hrSA]
+  · rw [rootedRestrictionsAgree_iff, Finset.erase_insert hρA, hrA]
+
+/-- If `L` is disjoint from the pruned set `A`, its nonroot taxa remain after pruning. -/
+private theorem erase_subset_pruned (ρ : Y) {L A : Finset Y} (h : Disjoint L A) :
+    L.erase ρ ⊆ Finset.univ.erase ρ \ A :=
+  Finset.subset_sdiff.mpr ⟨Finset.erase_subset_erase ρ (Finset.subset_univ L),
+    h.mono_left (Finset.erase_subset ρ L)⟩
 
 omit [Fintype Y] in
 /-- The taxa of the merged part. -/
 private theorem merge_erase {ρ : Y} {A Lj : Finset Y} (hρA : ρ ∉ A) :
     (A ∪ Lj).erase ρ = A ∪ Lj.erase ρ := by
-  ext z
-  simp only [Finset.mem_erase, Finset.mem_union]
-  constructor
-  · rintro ⟨hzρ, hz | hz⟩
-    · exact Or.inl hz
-    · exact Or.inr ⟨hzρ, hz⟩
-  · rintro (hz | ⟨hzρ, hz⟩)
-    · exact ⟨fun h => hρA (h ▸ hz), Or.inl hz⟩
-    · exact ⟨hzρ, Or.inr hz⟩
+  rw [Finset.erase_union_distrib, Finset.erase_eq_of_notMem hρA]
 
 private theorem inter_sdiff_erase {ρ : Y} {B A : Finset Y} (hρ : ρ ∉ B) :
     B ∩ (Finset.univ.erase ρ \ A) = B \ A := by
-  ext z
-  constructor
-  · intro hz
-    rw [Finset.mem_inter] at hz
-    exact Finset.mem_sdiff.mpr ⟨hz.1, (Finset.mem_sdiff.mp hz.2).2⟩
-  · intro hz
-    rw [Finset.mem_sdiff] at hz
-    refine Finset.mem_inter.mpr ⟨hz.1, Finset.mem_sdiff.mpr
-      ⟨Finset.mem_erase.mpr ⟨?_, Finset.mem_univ z⟩, hz.2⟩⟩
-    intro h
-    exact hρ (h ▸ hz.1)
-
-omit [Fintype Y] in
-private theorem union_inter_union (A E V : Finset Y) :
-    (A ∪ E) ∩ (A ∪ V) = A ∪ (E ∩ V) := by
-  ext z
-  simp only [Finset.mem_inter, Finset.mem_union]
-  tauto
+  rw [← Finset.inter_sdiff_assoc, Finset.inter_erase, Finset.inter_univ,
+    Finset.erase_eq_of_notMem hρ]
 
 omit [Fintype Y] in
 private theorem inter_union_of_subset {C A V : Finset Y} (h : A ⊆ C) :
     C ∩ (A ∪ V) = A ∪ (C ∩ V) := by
-  ext z
-  simp only [Finset.mem_inter, Finset.mem_union]
-  exact ⟨fun ⟨hz, hz'⟩ => hz'.imp id (fun hzV => ⟨hz, hzV⟩),
-    fun hz => hz.elim (fun hzA => ⟨h hzA, Or.inl hzA⟩)
-      (fun ⟨hzC, hzV⟩ => ⟨hzC, Or.inr hzV⟩)⟩
+  rw [Finset.inter_union_distrib_left, Finset.inter_eq_right.mpr h]
 
 omit [Fintype Y] in
 private theorem inter_union_of_disjoint {C A V : Finset Y} (h : Disjoint C A) :
     C ∩ (A ∪ V) = C ∩ V := by
-  ext z
-  simp only [Finset.mem_inter, Finset.mem_union]
-  exact ⟨fun ⟨hz, hz'⟩ => ⟨hz, hz'.resolve_left (Finset.disjoint_left.mp h hz)⟩,
-    fun ⟨hz, hz'⟩ => ⟨hz, Or.inr hz'⟩⟩
+  rw [Finset.inter_union_distrib_left, Finset.disjoint_iff_inter_eq_empty.mp h, Finset.empty_union]
 
 omit [Fintype Y] in
 private theorem inter_union_of_empty {C A V : Finset Y} (h : C ∩ V = ∅) :
     C ∩ (A ∪ V) = C ∩ A := by
-  ext z
-  simp only [Finset.mem_inter, Finset.mem_union]
-  constructor
-  · rintro ⟨hz, hzA | hzV⟩
-    · exact ⟨hz, hzA⟩
-    · exact absurd (Finset.mem_inter.mpr ⟨hz, hzV⟩) (by simp [h])
-  · exact fun ⟨hz, hzA⟩ => ⟨hz, Or.inl hzA⟩
-
-/-- A smallest member of a hierarchy containing a nonempty subset. -/
-private theorem exists_min_cluster_of_hierarchy {α : Type} [DecidableEq α] {U : Finset α}
-    {K : Finset (Finset α)} (hKb : IsBinaryHierarchy U K) {N : Finset α} (hNne : N.Nonempty)
-    (hNU : N ⊆ U) : ∃ E ∈ K, N ⊆ E ∧ ∀ C ∈ K, N ⊆ C → E ⊆ C := by
-  classical
-  obtain ⟨E, hE, hmin⟩ := Finset.exists_min_image (K.filter (N ⊆ ·)) Finset.card
-    ⟨U, Finset.mem_filter.mpr ⟨hKb.1, hNU⟩⟩
-  obtain ⟨hEK, hNE⟩ := Finset.mem_filter.mp hE
-  refine ⟨E, hEK, hNE, fun C hC hNC => ?_⟩
-  have hcard := hmin C (Finset.mem_filter.mpr ⟨hC, hNC⟩)
-  rcases hKb.2.2.2.1 E hEK C hC with h | h | h
-  · exact h
-  · exact le_of_eq (Finset.eq_of_subset_of_card_le h hcard).symm
-  · obtain ⟨z, hz⟩ := hNne
-    exact absurd (hNC hz) (Finset.disjoint_left.mp h (hNE hz))
+  rw [Finset.inter_union_distrib_left, h, Finset.union_empty]
 
 /-- **The prune-and-regraft that moves `A` beside `Lj`**, when `Lj` has taxa besides the root. -/
 private theorem exists_step_merge {ρ : Y} {T T' : UnrootedBinaryTree Y} {A Lj : Finset Y}
@@ -1612,20 +1520,9 @@ private theorem exists_step_merge {ρ : Y} {T T' : UnrootedBinaryTree Y} {A Lj :
   have hHb : IsBinaryHierarchy S H := isBinaryHierarchy_clusterSet T ρ
   have hH'b : IsBinaryHierarchy S H' := isBinaryHierarchy_clusterSet T' ρ
   have hAsub : A ⊆ S := (hHb.2.1 A hAcl).2
-  have hSAne : (S \ A).Nonempty := by
-    rcases (S \ A).eq_empty_or_nonempty with he | h
-    · exact absurd (Finset.Subset.antisymm hAsub (Finset.sdiff_eq_empty_iff_subset.mp he)) hAS
-    · exact h
   set K : Finset (Finset Y) := restr H (S \ A) with hKdef
-  have hKb : IsBinaryHierarchy (S \ A) K := isBinaryHierarchy_restr hHb Finset.sdiff_subset hSAne
-  have hdisjALj' : Disjoint A Lj' :=
-    Finset.disjoint_left.mpr fun z hz hz' =>
-      Finset.disjoint_left.mp hdisjALj hz (Finset.mem_erase.mp hz').2
-  have hLj'sub : Lj' ⊆ S \ A := by
-    intro z hz
-    obtain ⟨hzρ, hzLj⟩ := Finset.mem_erase.mp hz
-    exact Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨hzρ, Finset.mem_univ z⟩,
-      fun hzA => Finset.disjoint_left.mp hdisjALj hzA hzLj⟩
+  have hKb : IsBinaryHierarchy (S \ A) K := isBinaryHierarchy_pruned hHb hAsub hAS
+  have hLj'sub : Lj' ⊆ S \ A := erase_subset_pruned ρ hdisjALj.symm
   have hrestrLj : restr K Lj' = restr H' Lj' := by rw [hKdef, restr_restr hLj'sub, hLjagree]
   set W : Finset Y := A ∪ Lj' with hWdef
   have hWsub : W ⊆ S := Finset.union_subset hAsub (hLj'sub.trans Finset.sdiff_subset)
@@ -1639,16 +1536,15 @@ private theorem exists_step_merge {ρ : Y} {T T' : UnrootedBinaryTree Y} {A Lj :
   set H₁ : Finset (Finset Y) := clusterSet T₁ ρ with hH₁def
   have hH₁b : IsBinaryHierarchy S H₁ := isBinaryHierarchy_clusterSet T₁ ρ
   have hKdisjA : ∀ E ∈ K, Disjoint E A := fun E hE =>
-    Finset.disjoint_left.mpr fun z hz hzA => (Finset.mem_sdiff.mp ((hKb.2.1 E hE).2 hz)).2 hzA
+    (Finset.subset_sdiff.mp (hKb.2.1 E hE).2).2
   have hmemE : ∀ G₀ ∈ restr H' Lj', ∃ E ∈ K, E ∩ Lj' = G₀ := by
     intro G₀ hG₀
     rw [← hrestrLj] at hG₀
     obtain ⟨-, E, hE, hEG⟩ := mem_restr.mp hG₀
     exact ⟨E, hE, hEG⟩
   refine ⟨T₁, ⟨A, hρA, mem_edgeSplits_of_mem_clusterSet hAcl,
-    mem_edgeSplits_of_mem_clusterSet hAcl₁, ?_, ?_⟩, hAcl₁, hrA, hrSA, ?_, ?_⟩
-  · rw [rootedRestrictionsAgree_iff, compl_erase ρ, ← hSdef, ← hHdef, ← hH₁def, hrSA]
-  · rw [rootedRestrictionsAgree_iff, Finset.erase_insert hρA, ← hHdef, ← hH₁def, hrA]
+    mem_edgeSplits_of_mem_clusterSet hAcl₁, rootedAgreements_of_restr hρA hrA.symm hrSA.symm⟩,
+    hAcl₁, hrA, hrSA, ?_, ?_⟩
   · rw [merge_erase hρA, ← hLj'def, ← hWdef]
     refine (eq_of_subset_hierarchy (isBinaryHierarchy_restr hH'b hWsub hWne)
       (isBinaryHierarchy_restr hH₁b hWsub hWne) fun C hC => ?_).symm
@@ -1693,7 +1589,8 @@ private theorem exists_step_merge {ρ : Y} {T T' : UnrootedBinaryTree Y} {A Lj :
         have hDE : D ⊆ E := hDabove E hEK (by
           rw [hELj]; exact Finset.inter_subset_inter_right hMC')
         refine mem_restr.mpr ⟨hCne, A ∪ E, hprod₁ E hEK hDE, ?_⟩
-        rw [hWdef, union_inter_union, hELj, ← inter_union_of_subset hAC', ← hWdef, hC'W]
+        rw [hWdef, ← Finset.union_inter_distrib_left, hELj, ← inter_union_of_subset hAC',
+          ← hWdef, hC'W]
     · -- the cluster misses the other part, so it lies inside the pruned set
       have hCA' : C = C' ∩ A := by
         rw [← hC'W, hWdef, inter_union_of_empty (Finset.not_nonempty_iff_eq_empty.mp hCLj)]
@@ -1734,8 +1631,8 @@ private theorem exists_step_merge {ρ : Y} {T T' : UnrootedBinaryTree Y} {A Lj :
       · exact (Finset.mem_sdiff.mp hz').2 hz
       · exact (Finset.mem_compl.mp (Finset.mem_sdiff.mp hz').1) (hLjB hz)
     · have hBcl : B ∈ H := mem_clusterSet_of_mem_edgeSplits hB hρB
-      have hLjsub : Lj' ⊆ B \ A := fun z hz => Finset.mem_sdiff.mpr
-        ⟨hLjB (Finset.mem_erase.mp hz).2, fun hzA => Finset.disjoint_left.mp hdisjALj' hzA hz⟩
+      have hLjsub : Lj' ⊆ B \ A :=
+        (Finset.erase_subset ρ Lj).trans (Finset.subset_sdiff.mpr ⟨hLjB, hdisjALj.symm⟩)
       have hEne : (B \ A) ≠ ∅ := (hLj'ne.mono hLjsub).ne_empty
       have hEK : B \ A ∈ K := mem_restr.mpr ⟨hEne, B, hBcl, by
         rw [hSdef, inter_sdiff_erase hρB]⟩
@@ -1767,49 +1664,21 @@ private theorem exists_step_merge_root {ρ : Y} {T T' : UnrootedBinaryTree Y} {A
         restr (clusterSet T' ρ) ((A ∪ {ρ}).erase ρ) ∧
       ∀ N : Finset Y, N.Nonempty → ρ ∉ N → Disjoint N A →
         Disjoint (spanVerts T₁ N) (spanVerts T₁ (A ∪ {ρ})) := by
-  classical
-  set S : Finset Y := Finset.univ.erase ρ with hSdef
-  set H : Finset (Finset Y) := clusterSet T ρ with hHdef
-  have hHb : IsBinaryHierarchy S H := isBinaryHierarchy_clusterSet T ρ
-  have hAsub : A ⊆ S := (hHb.2.1 A hAcl).2
-  have hSAne : (S \ A).Nonempty := by
-    rcases (S \ A).eq_empty_or_nonempty with he | h
-    · exact absurd (Finset.Subset.antisymm hAsub (Finset.sdiff_eq_empty_iff_subset.mp he)) hAS
-    · exact h
-  set K : Finset (Finset Y) := restr H (S \ A) with hKdef
-  have hKb : IsBinaryHierarchy (S \ A) K := isBinaryHierarchy_restr hHb Finset.sdiff_subset hSAne
-  have hDK : S \ A ∈ K := mem_restr.mpr ⟨hSAne.ne_empty, S, hHb.1,
-    Finset.inter_eq_right.mpr Finset.sdiff_subset⟩
-  obtain ⟨T₁, hAcl₁, hDcl₁, hrA, hrSA, hprod₁, hprod₂⟩ := exists_graft ρ T hAcl hAS hDK
-  set H₁ : Finset (Finset Y) := clusterSet T₁ ρ with hH₁def
-  have hAW : (A ∪ ({ρ} : Finset Y)).erase ρ = A := by
-    ext z
-    simp only [Finset.mem_erase, Finset.mem_union, Finset.mem_singleton]
-    exact ⟨fun ⟨hz, h⟩ => h.resolve_right hz, fun hz => ⟨fun h => hρA (h ▸ hz), Or.inl hz⟩⟩
-  have hKmem : ∀ E ∈ K, E ∈ H₁ := by
-    intro E hE
-    by_cases hDE : S \ A ⊆ E
-    · have : E = S \ A := Finset.Subset.antisymm (hKb.2.1 E hE).2 hDE
-      rw [this]; exact hDcl₁
-    · exact hprod₂ E hE hDE
+  let S := Finset.univ.erase ρ
+  have hHb := isBinaryHierarchy_clusterSet T ρ
+  have hKb := isBinaryHierarchy_pruned hHb (hHb.2.1 A hAcl).2 hAS
+  obtain ⟨T₁, hAcl₁, hDcl₁, hrA, hrSA, -⟩ := exists_graft ρ T hAcl hAS hKb.1
   refine ⟨T₁, ⟨A, hρA, mem_edgeSplits_of_mem_clusterSet hAcl,
-    mem_edgeSplits_of_mem_clusterSet hAcl₁, ?_, ?_⟩, hAcl₁, hrA, hrSA, ?_, ?_⟩
-  · rw [rootedRestrictionsAgree_iff, compl_erase ρ, ← hSdef, ← hHdef, ← hH₁def, hrSA]
-  · rw [rootedRestrictionsAgree_iff, Finset.erase_insert hρA, ← hHdef, ← hH₁def, hrA]
-  · rw [hAW, hrA, hAagree]
-  · intro N hNne hρN hNA
-    have hNsub : N ⊆ S \ A := fun z hz => Finset.mem_sdiff.mpr
-      ⟨Finset.mem_erase.mpr ⟨fun h => hρN (h ▸ hz), Finset.mem_univ z⟩,
-        Finset.disjoint_left.mp hNA hz⟩
-    obtain ⟨E, hEK, hNE, hEmin⟩ := exists_min_cluster_of_hierarchy hKb hNne hNsub
-    refine disjoint_spanVerts_of_split T₁ (mem_edgeSplits_of_mem_clusterSet (hKmem E hEK))
-      hNE ?_
-    refine Finset.disjoint_left.mpr fun z hz hzE => ?_
-    have hzSA : z ∈ S \ A := (hKb.2.1 E hEK).2 hzE
-    rcases Finset.mem_union.mp hz with hz | hz
-    · exact (Finset.mem_sdiff.mp hzSA).2 hz
-    · exact (Finset.mem_erase.mp (Finset.mem_sdiff.mp hzSA).1).1
-        (Finset.mem_singleton.mp hz)
+    mem_edgeSplits_of_mem_clusterSet hAcl₁, rootedAgreements_of_restr hρA hrA.symm hrSA.symm⟩,
+    hAcl₁, hrA, hrSA, ?_, ?_⟩
+  · rw [merge_erase hρA, Finset.erase_singleton, Finset.union_empty, hrA, hAagree]
+  · intro N _ hρN hNA
+    -- The graft target itself separates every other part from the merged part.
+    have hNsub : N ⊆ S \ A := Finset.subset_sdiff.mpr
+      ⟨Finset.subset_erase.mpr ⟨Finset.subset_univ N, hρN⟩, hNA⟩
+    refine disjoint_spanVerts_of_split T₁ (mem_edgeSplits_of_mem_clusterSet hDcl₁) hNsub ?_
+    exact Finset.disjoint_union_left.mpr ⟨Finset.disjoint_sdiff,
+      Finset.disjoint_singleton_left.mpr fun h => Finset.notMem_erase _ _ (Finset.sdiff_subset h)⟩
 
 end StepMerge
 
@@ -2060,21 +1929,15 @@ private theorem exists_reach_of_af {ρ : Y} : ∀ (k : ℕ) {T T' : UnrootedBina
       · intro M hM
         rcases mem_mergeAt.mp hM with rfl | ⟨hMp, hMA, hMLj⟩
         · rw [rootedRestrictionsAgree_iff, hrW]
-        · have hMsub : M.erase ρ ⊆ Finset.univ.erase ρ \ A := by
-            intro z hz
-            obtain ⟨hzρ, hzM⟩ := Finset.mem_erase.mp hz
-            exact Finset.mem_sdiff.mpr ⟨Finset.mem_erase.mpr ⟨hzρ, Finset.mem_univ z⟩,
-              fun hzA => Finset.disjoint_left.mp (F.disjoint hMp hAp hMA) hzM hzA⟩
+        · have hMsub : M.erase ρ ⊆ Finset.univ.erase ρ \ A :=
+            erase_subset_pruned ρ (F.disjoint hMp hAp hMA)
           rw [rootedRestrictionsAgree_iff, ← restr_restr (H := clusterSet T₁ ρ) hMsub, hrSA,
             restr_restr hMsub]
           exact (rootedRestrictionsAgree_iff ρ T T' M).mp (hF.1 M hMp)
       · intro M hM N hN hMN
         have hAT : A ∈ edgeSplits T := mem_edgeSplits_of_mem_clusterSet hAcl
         have hAT₁ : A ∈ edgeSplits T₁ := mem_edgeSplits_of_mem_clusterSet hAcl₁
-        have hAρ' : RootedRestrictionsAgree ρ T₁ T (insert ρ A) := by
-          rw [rootedRestrictionsAgree_iff, Finset.erase_insert hρA, hrA]
-        have hAc' : RootedRestrictionsAgree ρ T₁ T Aᶜ := by
-          rw [rootedRestrictionsAgree_iff, compl_erase ρ, hrSA]
+        obtain ⟨hAc', hAρ'⟩ := rootedAgreements_of_restr hρA hrA hrSA
         have hmerged : ∀ P ∈ F.parts, P ≠ A → P ≠ Lj →
             Disjoint (spanVerts T' (A ∪ Lj)) (spanVerts T' P) := by
           intro P hP hPA hPLj

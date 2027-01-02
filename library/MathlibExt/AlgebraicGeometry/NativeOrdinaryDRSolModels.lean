@@ -53,10 +53,6 @@ variable (n : ℕ) (X : Type) [TopologicalSpace X]
   [HolomorphicCoefficientSheaves.SheafCondition
     (TemperedDistributionSectionModels.ComplexCoordinates n) X]
   [CotangentSectionCalculus (n := n) (M := X)] [CotangentSheafCondition (n := n) (M := X)]
-  [HasSheafify (Opens.grothendieckTopology X) RingCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
-  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [HasSheafify (Opens.grothendieckTopology X) (ModuleCat.{0} ℂ)]
   [CompactSheafSource ℂ (TopCat.of X)] [CX : IndSpaceSource (TopCat.of X)]
   [DifferentialBetaSource X (analyticCoefficients n X)]
   [OppositeDifferentialBetaSource X (analyticCoefficients n X)]
@@ -124,14 +120,7 @@ def actualOrdinaryDR :
 
 section Regular
 
-variable [∀ V : Opens X, HasWeakSheafify ((Opens.grothendieckTopology X).over V) AddCommGrpCat.{0}]
-  [∀ V : Opens X,
-    ((Opens.grothendieckTopology X).over V).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  [∀ (V : Opens X) (W : Over V), HasWeakSheafify
-    (((Opens.grothendieckTopology X).over V).over W) AddCommGrpCat.{0}]
-  [∀ (V : Opens X) (W : Over V),
-    (((Opens.grothendieckTopology X).over V).over W).WEqualsLocallyBijective AddCommGrpCat.{0}]
-  (RegularBounded : ∀ L : RegularHolonomicModels.RegularHolonomicDerived n X,
+variable (RegularBounded : ∀ L : RegularHolonomicModels.RegularHolonomicDerived n X,
     IsBoundedDerived (OrdinarySheaf ℂ (TopCat.of X))
       ((actualOrdinaryDR n X Ordinary Normalize BetaExact Structure Omega
         RBack UnitOpp RightView RightExact CoefficientExact AlphaExact).obj L.obj))

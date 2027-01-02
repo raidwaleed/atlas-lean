@@ -12,4 +12,4 @@ A difference between two arrows must be visible to at least one probe from the c
 
 ## In Mathlib
 
-- [The singleton is a separator in the category of types](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Generator/Type.lean#L22 "CategoryTheory.Types.isSeparator_punit")
+- [The singleton is a separator in the category of types](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Generator/Type.lean#L25 "CategoryTheory.Types.isSeparator_punit")

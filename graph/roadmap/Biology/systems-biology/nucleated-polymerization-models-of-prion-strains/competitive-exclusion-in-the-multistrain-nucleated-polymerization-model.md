@@ -21,7 +21,7 @@ with all other strains absent, is globally asymptotically stable on $\{U_1 > 0, 
 
 So at most one strain propagates stably: the one with the largest $R_0^i$.
 
-## Expansion
+## Proof sketch
 
 Strain $i$ can invade the monomer pool only if the steady monomer level $V$ exceeds its break-even level $(\mu_i + \beta_i x_i)^2/(\beta_i \tau_i)$, which is $\lambda/\gamma$ divided by $R_0^i$; the strain with the lowest break-even level pushes $V$ below every other strain's threshold, as in resource competition with one shared resource. Global stability is proved with Lyapunov functions: for the disease-free state $L = \tfrac12 (V - \lambda/\gamma)^2 + \sum_i b_i(\mu_i U_i/\beta_i + P_i)$ with constants $b_i > 0$ chosen so that $\dot L \le 0$ when all $R_0^i \le 1$, and a Volterra-type function in the variables $(V, U_i, W_i)$ for the endemic state. The paper's extension in which templating proceeds through a subunit species breaks this exclusion.
 

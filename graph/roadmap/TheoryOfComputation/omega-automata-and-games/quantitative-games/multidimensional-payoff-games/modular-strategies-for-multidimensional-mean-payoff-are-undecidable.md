@@ -18,6 +18,8 @@ The source's claims beyond the statement above. For one-dimensional mean-payoff 
 
 - [Reachability games over the integer plane are undecidable](reachability-games-over-the-integer-plane-are-undecidable.md)
 - [The modular mean-payoff game of a reachability game has the same winner](modular-mean-payoff-game-of-a-reachability-game-has-the-same-winner.md)
+- [Two-dimensional robot games are undecidable](../../infinite-state-games/robot-games/two-dimensional-robot-games-are-undecidable.md)
+- [Robot games as reachability games over the integer plane](robot-games-as-reachability-games-over-the-integer-plane.md), whose games meet the condition on edges of the page on the same winner
 
 ## Sources
 

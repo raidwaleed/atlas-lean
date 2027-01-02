@@ -1,14 +1,12 @@
 # Transformed Gibbs energy at specified pH and pMg
 
-The transformed Gibbs energy is the partial Legendre transform of the Gibbs energy that subtracts, for hydrogen and for magnesium, the total amount of the element times the chemical potential of its free ion, which the medium keeps fixed. It makes pH and pMg independent variables of biochemical thermodynamics.
-
-**Data.** Fix a temperature $T>0$, a pressure $P$ and an ionic strength $I$. Let $J$ be a finite set of aqueous species containing the hydrogen ion $\mathrm{H^+}$ and the magnesium ion $\mathrm{Mg^{2+}}$, with amounts $n_j>0$ (in moles) and integer atom counts $N_{\mathrm H}(j)\ge0$ and $N_{\mathrm{Mg}}(j)\ge0$, where
+**Data.** Let $J$ be the finite set of species of an aqueous solution, among them the free hydrogen ion $\mathrm{H^+}$ and the free magnesium ion $\mathrm{Mg^{2+}}$. Species $j$ has integer atom counts $N_{\mathrm H}(j)\ge0$ and $N_{\mathrm{Mg}}(j)\ge0$, where
 
 $$
 N_{\mathrm H}(\mathrm{H^+})=1,\quad N_{\mathrm{Mg}}(\mathrm{H^+})=0,\quad N_{\mathrm H}(\mathrm{Mg^{2+}})=0,\quad N_{\mathrm{Mg}}(\mathrm{Mg^{2+}})=1 .
 $$
 
-Let $\mu_j$ be the molar chemical potentials of the species in an equilibrium state, and $G=U-TS+PV$ its Gibbs energy. Assume the state lies in the domain of a differentiable homogeneous fundamental relation and satisfies $U=TS-PV+\sum_{j\in J}\mu_jn_j$. For the particle-number convention of the linked Euler relation, use $N_j=N_A n_j$ and $\mu_j^{\mathrm{particle}}=\mu_j/N_A$, where $N_A>0$ is the Avogadro constant.
+The solution is in an equilibrium state with internal energy $U>0$, volume $V>0$ in litres and amounts $n_j>0$ in moles. Let $N_A>0$ be the Avogadro constant and $N_j=N_An_j$ the particle numbers. The state $(U,V,(N_j)_{j\in J})$ lies in the domain of an entropy function $S$ that satisfies the [equilibrium postulates](../fundamental-relation-of-thermodynamics/fundamental-relation.md). The [temperature](../fundamental-relation-of-thermodynamics/temp.md) $T$, which is positive, and the [pressure](../fundamental-relation-of-thermodynamics/press.md) $P$ are those that $S$ gives at this state, and $\mu_j=N_A\mu_j^{\mathrm{particle}}$ is the molar chemical potential of species $j$, where $\mu_j^{\mathrm{particle}}$ is its [chemical potential](../fundamental-relation-of-thermodynamics/chem-pot.md) per particle. The Gibbs energy of the state is $G=U-TS+PV$.
 
 **Component amounts.** The amounts of the hydrogen and magnesium components are the total amounts of these atoms,
 
@@ -16,48 +14,31 @@ $$
 n_c(\mathrm H)=\sum_{j\in J}N_{\mathrm H}(j)\,n_j,\qquad n_c(\mathrm{Mg})=\sum_{j\in J}N_{\mathrm{Mg}}(j)\,n_j .
 $$
 
-**Fixed free-ion potentials.** Concentrations are the [molarities](../../solutions-and-aqueous-equilibria/concentration-units-of-solutions/molarity.md) $n/V$ of the species in the solution of volume $V>0$, divided by $c^\circ=1\ \mathrm{mol\,L^{-1}}$, so $[\mathrm{B}]$ is dimensionless; $\mathrm{pH}=-\log_{10}[\mathrm{H^+}]$ and $\mathrm{pMg}=-\log_{10}[\mathrm{Mg^{2+}}]$ use concentrations, not activities. With the standard Gibbs energies of formation $\Delta_fG^\circ(\mathrm{H^+})$ and $\Delta_fG^\circ(\mathrm{Mg^{2+}})$ at the given $T$ and $I$ (the first is zero at $I=0$ by convention, but not at $I>0$), the medium fixes
+**Fixed free-ion potentials.** For a free ion $\mathrm B$, let $[\mathrm B]$ be its [molarity](../../solutions-and-aqueous-equilibria/concentration-units-of-solutions/molarity.md) $n_{\mathrm B}/V$ divided by $c^\circ=1\ \mathrm{mol\,L^{-1}}$, so $[\mathrm B]$ is dimensionless. Then $\mathrm{pH}=-\log_{10}[\mathrm{H^+}]$ and $\mathrm{pMg}=-\log_{10}[\mathrm{Mg^{2+}}]$ use concentrations, not activities. Let $\Delta_fG^\circ(\mathrm{H^+})$ and $\Delta_fG^\circ(\mathrm{Mg^{2+}})$ be the standard molar Gibbs energies of formation of the two ions at the temperature $T$ and the ionic strength $I$ of the medium. By convention the first is zero when $I=0$; this convention is not made for $I>0$. With the gas constant $R>0$, the medium fixes
 
 $$
-\mu(\mathrm{H^+})=\Delta_fG^\circ(\mathrm{H^+})-RT\ln(10)\,\mathrm{pH},\qquad \mu(\mathrm{Mg^{2+}})=\Delta_fG^\circ(\mathrm{Mg^{2+}})-RT\ln(10)\,\mathrm{pMg},
+\mu(\mathrm{H^+})=\Delta_fG^\circ(\mathrm{H^+})-RT\ln(10)\,\mathrm{pH},\qquad \mu(\mathrm{Mg^{2+}})=\Delta_fG^\circ(\mathrm{Mg^{2+}})-RT\ln(10)\,\mathrm{pMg}.
 $$
 
-with $R>0$ the gas constant.
-
-**Definition.** The transformed Gibbs energy and the transformed chemical potentials of the species are
+**Definition.** The transformed Gibbs energy of the state at specified pH and pMg is
 
 $$
-G'=G-n_c(\mathrm H)\,\mu(\mathrm{H^+})-n_c(\mathrm{Mg})\,\mu(\mathrm{Mg^{2+}}),
+G'=G-n_c(\mathrm H)\,\mu(\mathrm{H^+})-n_c(\mathrm{Mg})\,\mu(\mathrm{Mg^{2+}}).
 $$
 
-$$
-\mu_j'=\mu_j-N_{\mathrm H}(j)\,\mu(\mathrm{H^+})-N_{\mathrm{Mg}}(j)\,\mu(\mathrm{Mg^{2+}})\qquad(j\in J).
-$$
+See [Transformed chemical potential of a species at specified pH and pMg](transformed-chemical-potential-at-specified-ph-and-pmg.md) for the potentials $\mu_j'$ of the species, [Transformed chemical potentials of the free hydrogen and magnesium ions](transformed-potentials-of-the-free-hydrogen-and-magnesium-ions.md) for their values at the two free ions, and [Transformed Gibbs energy as a sum over species](transformed-gibbs-energy-as-a-sum-over-species.md) for $G'$ in terms of the $\mu_j'$. The pH-only variant, at specified pH with pMg not specified, omits the magnesium reservoir terms; see [Transformed Gibbs energy at specified pH](transformed-gibbs-energy-at-specified-ph.md).
 
-For the pH-only variant, omit the magnesium reservoir terms and its specified-potential condition. If no magnesium species is present, omit $\mathrm{Mg^{2+}}$ from $J$ rather than retaining it with zero amount.
+## Remarks
 
-**Immediate consequences.**
+The condition $U>0$ is part of the domain on which the equilibrium postulates are stated. For a state with $U\le0$ in the domain of a differentiable homogeneous fundamental relation, with $T>0$ and $U=TS-PV+\sum_{j\in J}\mu_jn_j$, the component amounts, the fixed potentials, $G'$ and $\mu_j'$ are defined by the same formulas. Then $G'=\sum_{j\in J}\mu_j'\,n_j$, and if $\mu_{\mathrm{H^+}}=\mu(\mathrm{H^+})$ and $\mu_{\mathrm{Mg^{2+}}}=\mu(\mathrm{Mg^{2+}})$, then $\mu'_{\mathrm{H^+}}=\mu'_{\mathrm{Mg^{2+}}}=0$: the computations on the pages on these two results do not use the sign of $U$. The same holds for the pH-only variant.
 
-1. If the free ions in the state are at the specified pH and pMg, that is $\mu_{\mathrm{H^+}}=\mu(\mathrm{H^+})$ and $\mu_{\mathrm{Mg^{2+}}}=\mu(\mathrm{Mg^{2+}})$ for the species potentials, then $\mu'_{\mathrm{H^+}}=\mu'_{\mathrm{Mg^{2+}}}=0$.
-2. Since $G=\sum_j\mu_jn_j$ by the Euler relation, $G'=\sum_{j\in J}\mu_j'\,n_j$.
+The source's claims beyond the statement above.
 
-**Sign convention.** Both exchanged terms are subtracted. The 2011 manuscript prints its magnesium transform with $+\,n_c(\mathrm{Mg})\mu(\mathrm{Mg^{2+}})$; with that sign consequence 1 fails for $\mathrm{Mg^{2+}}$ ($\mu'_{\mathrm{Mg^{2+}}}$ would be $2\mu(\mathrm{Mg^{2+}})$), and the reciprocal relation printed in the same section would change sign. The minus sign is the one consistent with that manuscript's pH transform and with that relation, and the 1994 recommendations print the two-reservoir transform and the transformed species potentials with both terms subtracted.
+The transformed Gibbs energy is the partial Legendre transform of the Gibbs energy that subtracts, for hydrogen and for magnesium, the total amount of the element times the chemical potential of its free ion, which the medium keeps fixed. It makes pH and pMg independent variables of biochemical thermodynamics.
+
+**Sign convention.** Both exchanged terms are subtracted. The 2011 manuscript prints its magnesium transform with $+\,n_c(\mathrm{Mg})\mu(\mathrm{Mg^{2+}})$. With that sign the transformed potential of a free magnesium ion whose chemical potential is $\mu(\mathrm{Mg^{2+}})$ would be $2\mu(\mathrm{Mg^{2+}})$, which is zero only if $\mu(\mathrm{Mg^{2+}})=0$, and the reciprocal relation printed in the same section would change sign. The minus sign is the one consistent with that manuscript's pH transform and with that relation, and the 1994 recommendations print the two-reservoir transform and the transformed species potentials with both terms subtracted.
 
 Holding further component potentials fixed, such as that of solvent water or of coenzymes, gives the 2011 manuscript's further transformed Gibbs energies $G''$; those transforms are not part of this page.
-
-## Depends on
-
-- [Euler relation for the internal energy](../fundamental-relation-of-thermodynamics/euler-relation.md)
-- [Chemical potential from the entropy](../fundamental-relation-of-thermodynamics/chem-pot.md)
-- [Molarity of a solution](../../solutions-and-aqueous-equilibria/concentration-units-of-solutions/molarity.md)
-
-## Proof depends on
-
-- [Euler relation for the internal energy](../fundamental-relation-of-thermodynamics/euler-relation.md)
-
-## Expansion
-
-Consequence 1 is $\mu(\mathrm{H^+})-1\cdot\mu(\mathrm{H^+})-0=0$ and the same for $\mathrm{Mg^{2+}}$. For consequence 2, the Euler relation $U=TS-PV+\sum_j\mu_jn_j$ gives $G=\sum_j\mu_jn_j$; substituting the definitions of $n_c(\mathrm H)$ and $n_c(\mathrm{Mg})$ and collecting the coefficient of each $n_j$ gives $\sum_j\mu_j'n_j$. The Euler relation is written with particle numbers and potentials per particle; with amounts in moles and molar potentials it is the same identity after rescaling both by the Avogadro constant.
 
 ## Sources
 

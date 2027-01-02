@@ -28,10 +28,16 @@ private def small : Numerical3DMInstance := ([1, 2], [2, 1], [1, 1], 4)
 -- The certificate `(R, P, Q)` of `p = (0, 1)` and `q = (1, 0)`.
 private def matched : List (ℕ × ℕ) × List ℕ × List ℕ := ([(0, 1), (1, 0)], [0, 1], [1, 0])
 
--- The check passes, and so does the verifier on the encodings.
+/-- As in `mem_NP_of_polyRaw`, accept a bit string exactly when it decodes to an instance and
+certificate that pass `check`, returning `false` on a failed decode. -/
+private def checkEncoded (bits : List Bool) : Bool :=
+  (bitDecode (α := Numerical3DMInstance × List (ℕ × ℕ) × List ℕ × List ℕ) bits).elim false
+    fun z => check z.1 z.2
+
+-- The check passes before and after encoding the pair.
 example : check small matched = true := by decide
-example : verify (bitEncode small, bitEncode matched) = true := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+example : checkEncoded (bitEncode (small, matched)) = true := by
+  rw [checkEncoded, bitDecode_bitEncode]
   decide
 
 -- With `B = (2, 5)`, `p = (0, 0)` makes both sums `4`, but it is not a permutation.
@@ -46,13 +52,13 @@ example : check small ([(0, 1), (1, 0)], [1, 0], [1, 0]) = false := by decide
 example : check ([1, 2], [2, 1], [1, 1], 5) matched = false := by decide
 example : check ([1, 2], [2], [1, 1], 4) matched = false := by decide
 
--- On the encodings, the verifier rejects the repeated value of `p` above.
-example : verify (bitEncode (([1, 1], [2, 5], [1, 1], 4) : Numerical3DMInstance),
-    bitEncode (([(0, 0), (0, 1)], [0, 0], [0, 1]) : List (ℕ × ℕ) × List ℕ × List ℕ)) = false := by
-  rw [verify_eq (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+-- The encoded pair with a repeated value of `p` is still rejected.
+example : checkEncoded (bitEncode (([1, 1], [2, 5], [1, 1], 4),
+    [(0, 0), (0, 1)], [0, 0], [0, 1])) = false := by
+  rw [checkEncoded, bitDecode_bitEncode]
   decide
 
 -- Bit strings that do not decode are rejected.
-example : verify ([true], []) = false := by decide
+example : checkEncoded (delimit [true] ++ []) = false := by decide
 
 end MetaMathlibExt.Complexity.NPComplete.Numerical3DM

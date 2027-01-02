@@ -22,7 +22,7 @@ An endemic equilibrium $\Sigma_+$ exists iff $R_0>1$; its susceptible component 
 
 So successive relaxations and tightenings of public-health measures, which push $R_0$ across $1$ in alternation, produce multiple epidemic waves without any intrinsic oscillatory mechanism. The same well-posedness holds for a complex network of non-identical SAIRP nodes coupled by mobility, used to fit regional COVID-19 data.
 
-## Expansion
+## Proof sketch
 
 With infected compartments $(A,I)$, the next-generation matrix has a single nonzero eigenvalue. The product $\frac{\delta\theta+\mu\theta+\nu}{(\delta+\mu)(\nu+\mu)}$ is the expected infectiousness accumulated through the $A$ and $I$ stages, and $\frac{\omega+\mu}{p\phi+\mu+\omega}$ is the unprotected fraction of $S_0$ in $\Lambda/\mu$. Global stability of $\Sigma_0$ uses a Lyapunov function combining Volterra terms $x-x_0-x_0\ln(x/x_0)$ for $S$, $P$ and $N$ with linear terms in the infected compartments. On the invariant simplex $\Gamma$ off the disease-free face $\{A=I=0\}$, global stability of $\Sigma_+$ uses a Volterra-type Lyapunov function $\sum_jc_j\big(x_j-x_j^+-x_j^+\ln(x_j/x_j^+)\big)$. The pseudo-oscillation theorem is a concatenation argument. Under $\alpha_0$ the trajectory enters any neighbourhood of $\Sigma_0$ in finite time. At that moment it lies in $\Omega^+$, so after switching to $\alpha^+$ it reaches any neighbourhood of $\Sigma^+$ in finite time, and the argument repeats.
 

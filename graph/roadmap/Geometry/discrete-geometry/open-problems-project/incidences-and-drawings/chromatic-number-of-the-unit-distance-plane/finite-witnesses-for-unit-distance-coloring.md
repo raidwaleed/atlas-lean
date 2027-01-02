@@ -2,6 +2,19 @@
 
 Work in classical set theory and fix a positive integer $k$. There is a function from the Euclidean plane to $\{1,\ldots,k\}$ giving different colors to points at distance one if and only if every finite subset $S\subseteq\mathbb R^2$ has a coloring of $S$ with that palette, imposing the condition on all unit-distance pairs in $S$. Equivalently, if no such coloring of the plane exists, some finite set with all its unit-distance edges is not $k$-colorable. Colors may be unused, and the colorings need not be measurable.
 
+## Proof sketch
+
+One proof uses:
+
+- [Finite topological spaces are compact](../../../../../Topology/compactness/finite-topological-space-compact.md): use the discrete topology on the palette.
+- [Tychonoff's theorem](../../../../../Topology/compactness/tychonoff-theorem.md): the space of all assignments on $\mathbb R^2$ with that palette is compact in the product topology.
+
+## Remarks
+
+The statement uses:
+
+- View the plane as a graph joining points at Euclidean distance one. The required coloring is a proper vertex coloring, and each finite subset gives an induced subgraph.
+
 ## Sources
 
 - N. G. de Bruijn and P. Erdős, [*A colour problem for infinite graphs and a problem in the theory of relations*](https://pure.tue.nl/ws/files/4237754/597497.pdf), *Proceedings of the Koninklijke Nederlandse Akademie van Wetenschappen*, Series A 54 (1951), 371–373, graph-coloring result.

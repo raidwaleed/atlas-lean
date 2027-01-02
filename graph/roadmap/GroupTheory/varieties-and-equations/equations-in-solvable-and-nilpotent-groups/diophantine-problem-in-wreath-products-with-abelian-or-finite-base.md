@@ -21,7 +21,7 @@ A system is a finite list of words over the generators, the variables and their 
 
 ## Proof depends on
 
-- [In a wreath product with abelian base, a nontrivial base element has the base group as centralizer](centralizer-of-a-base-element-in-a-wreath-product.md), for case 1.
+- [Centralizer of an element of the base factor in a restricted wreath product](centralizer-of-a-base-element-in-a-wreath-product.md), for case 1.
 - [Quotients by normal subgroups definable by equations are interpretable by equations](quotients-by-equationally-definable-normal-subgroups.md), for the quotient by the base group (Lemma 3, §3.1, pp. 6–7 of the source).
 - [Interpretability by equations reduces one Diophantine problem to another](e-interpretation-reduces-the-diophantine-problem.md)
 - [First isomorphism theorem for groups](../../group-basics/first-isomorphism-groups.md)

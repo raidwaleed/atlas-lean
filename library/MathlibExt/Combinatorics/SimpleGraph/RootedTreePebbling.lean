@@ -111,6 +111,17 @@ omit [Fintype V] in
 private lemma move_transfer {G : SimpleGraph V} (B : V → ℕ) {x y : V} (edge : G.Adj x y) :
     Move G (B + pile x 2) (B + pile y 1) :=
   ⟨x, y, edge, two_pos, by simp [pile], (move_eq B edge.ne).symm⟩
+
+omit [Fintype V] in
+/-- **A move over any background.** Let `x` and `y` be adjacent, and let `B` be any distribution.
+One legal move leads from `B` with two more pebbles on `x` to `B` with one more pebble on `y`.
+The background `B` stays as it is, including its piles at `x` and `y`.
+
+Source: derived here, as another form of `Move`. -/
+public theorem Move.transfer {G : SimpleGraph V} (B : V → ℕ) {x y : V} (edge : G.Adj x y) :
+    Move G (B + fun v => if v = x then 2 else 0) (B + fun v => if v = y then 1 else 0) :=
+  move_transfer B edge
+
 omit [Fintype V] in
 private lemma move_split {G : SimpleGraph V} {D E : V → ℕ} (m : Move G D E) :
     ∃ B x y, G.Adj x y ∧ D = B + pile x 2 ∧ E = B + pile y 1 := by
@@ -836,7 +847,7 @@ public theorem Frame.isTree [Finite V] (T : Frame V) : T.graph.IsTree := by
       rw [h.2] at xlt; rw [← h.1] at ylt; omega
   have sur : Surjective f := by
     rintro ⟨e, he⟩; induction e using Sym2.inductionOn with
-    | hf u v =>
+    | mk u v =>
       rcases he with ⟨ne, edge⟩ | ⟨ne, edge⟩
       · exact ⟨⟨u, ne⟩, Subtype.ext (Sym2.eq_iff.mpr (Or.inl ⟨rfl, edge⟩))⟩
       · exact ⟨⟨v, ne⟩, Subtype.ext (Sym2.eq_iff.mpr (Or.inr ⟨rfl, edge⟩))⟩

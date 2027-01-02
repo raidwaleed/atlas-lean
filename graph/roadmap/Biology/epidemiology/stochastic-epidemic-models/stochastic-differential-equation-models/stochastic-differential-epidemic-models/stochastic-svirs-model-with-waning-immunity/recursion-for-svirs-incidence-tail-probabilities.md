@@ -35,6 +35,14 @@ where the product is taken with $j$ decreasing from $i-1$ on the left to $m$ on 
 
 None.
 
+## Proof sketch
+
+Incidence counts infection transitions, which move the chain up one level; conditioning on the first jump gives a linear system for the $\mathbf x_i^k$ in terms of the $\mathbf x_i^{k-1}$ (an upward jump uses up one infection). Level by level this reads
+
+$$-\mathbf A_{i,i-1}\mathbf x_{i-1}^k - \mathbf A_{i,i}\mathbf x_i^k = \mathbf d_i^k.$$
+
+The block-tridiagonal structure lets this be solved by forward elimination, avoiding the inversion of the full generator of size $\binom{N+3}{3}$.
+
 ## Sources
 
 - M. J. Lopez-Herrero and D. Taipe, "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", in *Lecture Notes in Computer Science*, Springer Nature Switzerland, 2025, 199–212, <https://doi.org/10.1007/978-3-031-83885-9_19>. Preprint version: arXiv:2410.14883 (2024), model description (Section 2), Theorem 1 in Section 3 (Incidence of the disease during an outbreak), <https://doi.org/10.48550/arXiv.2410.14883>.

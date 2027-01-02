@@ -6,6 +6,12 @@ $$\lim_{n \to \infty} \frac{1}{n} \sum_{k=0}^{n-1} f(T^k x) = \int_X f \, d\mu .
 
 Then $T$ is ergodic.
 
+## Proof sketch
+
+One proof uses:
+
+- [Invariant set is invariant under every iterate](../../birkhoff-ergodic-theorem/iterate.md): for an invariant set $A$ the Birkhoff averages of its indicator function equal that function at every point.
+
 ## Remarks
 
 The source's claims beyond the statement above. Exercise E.13 lists this hypothesis on every $f \in L^1(X, \mu)$ as its assertion (7), among the assertions that it asks the reader to show equivalent to the ergodicity of a probability-preserving system $(X, \mathcal{B}, \mu, \varphi)$ (Paulin, p. 66). The functions in the source's $L^1(X, \mu)$ are complex-valued: where it derives Birkhoff's theorem for a probability measure from Kingman's subadditive theorem, it reduces such a function to real-valued ones by taking its real and imaginary parts (Paulin, p. 45).

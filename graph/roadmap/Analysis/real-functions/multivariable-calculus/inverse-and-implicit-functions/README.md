@@ -2,6 +2,9 @@
 
 The implicit function theorem and the second derivatives of an implicit function, an implicit function solved near a point, local injectivity of a map whose derivative is invertible, and the tangent spaces of regular level sets. The [inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md) itself is in differential calculus in normed spaces.
 
+Mathematics Subject Classification (MSC2020): 26B10.
+
+- [Implicit functions and maps between Euclidean spaces: core results](implicit-functions-and-maps-between-core-results.md)
 - [A level set as a local implicit graph](a-level-set-as-a-local-implicit-graph/README.md)
 - [Two multipliers for a single equality constraint](two-multipliers-for-a-single-equality-constraint/README.md)
 - [Implicit function theorem](implicit-function-theorem.md)

@@ -18,8 +18,9 @@ public import CSLibExt.Complexity.NPComplete.TreewidthDefs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.TreewidthRankedBags
 import CSLibExt.Computability.Complexity.Karp.CliqueComplete
-import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatGcd
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Range
 import CSLibExt.Computability.Complexity.PolyTime.Combinators
 import CSLibExt.Computability.Complexity.PolyTime.Fold
@@ -1161,7 +1162,6 @@ private theorem instance_correct {n k : ℕ} {b : List Bool} (hk : 0 < k) (hn : 
 open Cslib.Complexity.PolynomialEncoding
 
 open StreamScan FrameLoop
-open BinaryNatArith
 open MetaMathlibExt.ComplexityTheory
 
 private abbrev Word := List Bool
@@ -1222,25 +1222,7 @@ private theorem countRange {f : Word → ℕ} (hf : PolyCount f) :
   exact ((PolyRaw.of_bits hf).comp PolyRaw.rangeLength).congr fun x => by simp
 
 section
-variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-
-private theorem rawAdd {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a + g a) := (hf.pair hg).comp natAdd_raw
-
-private theorem rawMul {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a * g a) := (hf.pair hg).comp natMul_raw
-
-private theorem rawSub {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a - g a) := (hf.pair hg).comp natSub_raw
-
-private theorem rawDiv {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a / g a) := (hf.pair hg).comp natDiv_raw
-
-private theorem rawMod {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => f a % g a) := (hf.pair hg).comp natMod_raw
-
-private theorem rawLt {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => decide (f a < g a)) := (hf.pair hg).comp PolyRaw.natLt
+variable {α : Type} [BitstringEncoding α]
 
 private theorem rawEq {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => f a == g a) :=
@@ -1255,27 +1237,23 @@ private theorem rawAnd {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
 private theorem rawOr {f g : α → Bool} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => f a || g a) := PolyRaw.boolOp Bool.or hf hg
 
-private theorem rawIf {p : α → Prop} [DecidablePred p] {f g : α → β}
-    (hp : PolyRaw (fun a => decide (p a))) (hf : PolyRaw f) (hg : PolyRaw g) :
-    PolyRaw (fun a => if p a then f a else g a) :=
-  (PolyRaw.ite hp hf hg).congr (fun a => by simp)
-
 private theorem rawMin {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => min (f a) (g a)) :=
-  (rawIf (rawLt hf hg) hf hg).congr fun a => by
+  (PolyRaw.ite_comp (BinaryNatGcd.lt2 hf hg) hf hg).congr fun a => by
     split_ifs with h
     · exact (min_eq_left h.le).symm
     · exact (min_eq_right (le_of_not_gt h)).symm
 
 private theorem rawMax {f g : α → ℕ} (hf : PolyRaw f) (hg : PolyRaw g) :
     PolyRaw (fun a => max (f a) (g a)) :=
-  (rawIf (rawLt hf hg) hg hf).congr fun a => by
+  (PolyRaw.ite_comp (BinaryNatGcd.lt2 hf hg) hg hf).congr fun a => by
     split_ifs with h
     · exact (max_eq_right h.le).symm
     · exact (max_eq_left (le_of_not_gt h)).symm
 
 end
 
+open BinaryNatGcd in
 private theorem rawPairs : PolyRaw (fun x => pairs (readN x)) := by
   have rr := countRange countN
   let f (x : Word) (i j : ℕ) :=
@@ -1286,8 +1264,8 @@ private theorem rawPairs : PolyRaw (fun x => pairs (readN x)) := by
       (PolyRaw.fst.comp PolyRaw.fst).comp (rawCount countN)
     have hi : PolyRaw (fun p : (Word × ℕ) × ℕ => p.1.2) := PolyRaw.fst.comp PolyRaw.snd
     have hr : PolyRaw (fun p : (Word × ℕ) × ℕ => readN p.1.1 - 1 - p.2) := by
-      exact rawSub (rawSub hn (PolyRaw.const 1)) PolyRaw.snd
-    exact rawIf (rawLt hi hr) ((hi.pair hr).singleton) PolyRaw.nil
+      exact sub2 (sub2 hn (PolyRaw.const 1)) PolyRaw.snd
+    exact PolyRaw.ite_comp (lt2 hi hr) ((hi.pair hr).singleton) PolyRaw.nil
   refine (PolyRaw.listFlatMap (f := fun x i => (List.range (readN x)).flatMap (f x i)) rr
     (PolyRaw.listFlatMap (f := fun p j => f p.1 p.2 j) (PolyRaw.fst.comp rr) hF)).congr ?_
   intro x
@@ -1341,6 +1319,7 @@ private theorem rawLookup : PolyRaw (fun p : (ℕ × ℕ) × Table => (p.2.looku
       rw [List.flatMap_cons, he, List.nil_append, List.lookup_cons, beq_false_of_ne h]
       exact ih
 
+open BinaryNatGcd in
 private theorem rawAdjacency {α : Type} [BitstringEncoding α] {x : α → Word} {u v : α → ℕ}
     (hx : PolyRaw x) (hu : PolyRaw u) (hv : PolyRaw v) :
     PolyRaw (fun a => paddedAdj (readN (x a)) (readBits (x a)) (u a) (v a)) := by
@@ -1349,44 +1328,47 @@ private theorem rawAdjacency {α : Type} [BitstringEncoding α] {x : α → Word
   have hlo := rawMin hu hv
   have hhi := rawMax hu hv
   have ha := ((hlo.pair hhi).pair htab).comp rawLookup
-  exact rawAnd (rawAnd (rawAnd (rawLt hu hn) (rawLt hv hn)) (rawNot (rawEq hu hv))) ha
+  exact rawAnd (rawAnd (rawAnd (lt2 hu hn) (lt2 hv hn)) (rawNot (rawEq hu hv))) ha
 
+open BinaryNatGcd in
 private theorem rawCross {α : Type} [BitstringEncoding α] {x : α → Word} {u r : α → ℕ}
     (hx : PolyRaw x) (hu : PolyRaw u) (hr : PolyRaw r) :
     PolyRaw (fun a => crossBit (readN (x a)) (readBits (x a)) (u a) (r a)) := by
-  have hm := rawAdd (hx.comp (rawCount countN)) (PolyRaw.const 1)
-  have hs := rawMul hm hm
-  have hd := rawAdd hs (PolyRaw.const 1)
-  have hh := rawMul hs hd
-  have hp := rawDiv hr hd
-  have hv := rawDiv (rawSub hr hh) hm
-  have hw := rawMod (rawSub hr hh) hm
-  exact rawIf (rawLt hr hh)
-    (rawOr (rawEq hu (rawDiv hp hm)) (rawEq hu (rawMod hp hm)))
+  have hm := add2 (hx.comp (rawCount countN)) (PolyRaw.const 1)
+  have hs := mul2 hm hm
+  have hd := add2 hs (PolyRaw.const 1)
+  have hh := mul2 hs hd
+  have hp := div2 hr hd
+  have hv := div2 (sub2 hr hh) hm
+  have hw := mod2 (sub2 hr hh) hm
+  exact PolyRaw.ite_comp (lt2 hr hh)
+    (rawOr (rawEq hu (div2 hp hm)) (rawEq hu (mod2 hp hm)))
     (rawOr (rawOr (rawEq hu hv) (rawEq hu hw))
       (rawNot (rawOr (rawEq hv hw) (rawAdjacency hx hv hw))))
 
+open BinaryNatGcd in
 private theorem rawOriginal {α : Type} [BitstringEncoding α] {x : α → Word} {u v : α → ℕ}
     (hx : PolyRaw x) (hu : PolyRaw u) (hv : PolyRaw v) :
     PolyRaw (fun a => originalBit (readN (x a)) (readK (x a)) (readBits (x a)) (u a) (v a)) := by
-  have hn := rawAdd (hx.comp (rawCount countN)) (PolyRaw.const 1)
-  have hd := rawAdd (rawMul hn hn) (PolyRaw.const 1)
-  have hw := rawMul (rawMul (PolyRaw.const 2) hd) (hx.comp (rawCount countK))
-  have hl := rawMul hn hw
+  have hn := add2 (hx.comp (rawCount countN)) (PolyRaw.const 1)
+  have hd := add2 (mul2 hn hn) (PolyRaw.const 1)
+  have hw := mul2 (mul2 (PolyRaw.const 2) hd) (hx.comp (rawCount countK))
+  have hl := mul2 hn hw
   have hne := rawNot (rawEq hu hv)
-  exact rawIf (rawLt hu hl)
-    (rawIf (rawLt hv hl) hne (rawCross hx (rawDiv hu hw) (rawSub hv hl)))
-    (rawIf (rawLt hv hl) (rawCross hx (rawDiv hv hw) (rawSub hu hl)) hne)
+  exact PolyRaw.ite_comp (lt2 hu hl)
+    (PolyRaw.ite_comp (lt2 hv hl) hne (rawCross hx (div2 hu hw) (sub2 hv hl)))
+    (PolyRaw.ite_comp (lt2 hv hl) (rawCross hx (div2 hv hw) (sub2 hu hl)) hne)
 
+open BinaryNatGcd in
 private theorem rawIncidence {α : Type} [BitstringEncoding α] {x : α → Word} {u v : α → ℕ}
     (hx : PolyRaw x) (hu : PolyRaw u) (hv : PolyRaw v)
     (hm : PolyRaw (fun a => oldCount (readN (x a) + 1) (readK (x a))))
     (hw : PolyRaw (fun a => bagBound (readN (x a) + 1) (readK (x a)) - 1)) :
     PolyRaw (fun a => incidenceBit (readN (x a)) (readK (x a)) (readBits (x a)) (u a) (v a)) := by
-  have hp := rawDiv (rawSub hv hm) (rawAdd hw (PolyRaw.const 1))
-  have ha := rawDiv hp hm
-  have hc := rawMod hp hm
-  exact rawIf (rawLt hv hm) (rawEq hu hv)
+  have hp := div2 (sub2 hv hm) (add2 hw (PolyRaw.const 1))
+  have ha := div2 hp hm
+  have hc := mod2 hp hm
+  exact PolyRaw.ite_comp (lt2 hv hm) (rawEq hu hv)
     (rawAnd (rawOriginal hx ha hc) (rawOr (rawEq hu ha) (rawEq hu hc)))
 
 private theorem countPred {f : Word → ℕ} (hf : PolyCount f) :
@@ -1435,7 +1417,7 @@ private theorem rawEdges : PolyRaw (fun x => edgeList (readN x) (readK x) (readB
     have hv : PolyRaw (fun p : (Word × ℕ) × ℕ => p.2) := PolyRaw.snd
     have hi := rawIncidence hx hu hv (hx.comp (rawCount hm)) (hx.comp (rawCount hw))
     exact PolyRaw.ite hi
-      ((hu.pair (rawAdd (hx.comp (rawCount hm)) hv)).singleton) PolyRaw.nil
+      ((hu.pair (BinaryNatGcd.add2 (hx.comp (rawCount hm)) hv)).singleton) PolyRaw.nil
   let f (x : Word) (u v : ℕ) :=
     if incidenceBit (readN x) (readK x) (readBits x) u v then
       [(u, oldCount (n x) (readK x) + v)] else []
@@ -1454,7 +1436,7 @@ private theorem polyReduction : IsPolyTime reduction := by
   have enc : IsPolyTime (bitEncode : TreewidthInstance → Word) :=
     MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyEncode
   have hOut := rawInstance.isPolyTime.comp enc
-  have ht := PolyTime.ite (rawLt (rawCount countN) (rawCount countK)).isPolyTime
+  have ht := PolyTime.ite (BinaryNatGcd.lt2 (rawCount countN) (rawCount countK)).isPolyTime
     (PolyTime.const ([] : Word)) hOut
   refine PolyTime.of_eq (PolyTime.ite (countK.eq (PolyCount.const 0))
     (PolyTime.const (bitEncode acceptEmpty)) ht) fun x => ?_

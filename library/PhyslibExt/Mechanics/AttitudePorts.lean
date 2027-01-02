@@ -224,7 +224,7 @@ lemma crossProductVee_transpose_mul_deriv_rotMatrix {q : ℝ → ℍ} {ω : ℝ 
   have hN : normSq (q t) = 1 := by
     rw [Quaternion.normSq_eq_norm_mul_self, hunit, mul_one]
   have hd : deriv (fun s => rotMatrix (q s)) t = rotMatrix (q t) * crossProductMatrix (ω t) := by
-    exact HasDerivAt.deriv (F := Fin 3 → Fin 3 → ℝ) (hasDerivAt_rotMatrix hq)
+    exact (hasDerivAt_rotMatrix hq).deriv
   rw [hd, ← Matrix.mul_assoc, rotMatrix_transpose_mul_self, hN, one_pow, one_smul,
     Matrix.one_mul]
   ext i
@@ -246,12 +246,8 @@ lemma norm_eq_one_of_hasDerivAt {q : ℝ → ℍ} {ω : ℝ → Fin 3 → ℝ}
     ring
   have hconst := is_const_of_deriv_eq_zero (f := fun s => ‖q s‖ ^ 2)
     (fun s => (hderiv s).differentiableAt) (fun s => (hderiv s).deriv)
-  have h1 : ‖q t‖ ^ 2 = 1 := by
-    have := hconst t 0
-    simp only [h₀, one_pow] at this
-    exact this
-  have hn := norm_nonneg (q t)
-  nlinarith
+  exact (pow_eq_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1
+    ((hconst t 0).trans (by simp only [h₀, one_pow]))
 
 /-! ## C. The other multiplication order -/
 
@@ -292,11 +288,8 @@ inertia of the body with the wheel locked and `h` the wheel's momentum relative 
 `h'`. The identity does not use the value of `J`; the model takes `J > 0`. -/
 lemma hasDerivAt_wheel_totalMomentum {J : ℝ} {ω ω' h u τ : ℝ → ℝ} {t : ℝ}
     (hω : HasDerivAt ω (ω' t) t) (hh : HasDerivAt h (u t) t) (hbody : J * ω' t = τ t - u t) :
-    HasDerivAt (fun s => J * ω s + h s) (τ t) t := by
-  have hsum := (hω.const_mul J).add hh
-  have heq : J * ω' t + u t = τ t := by linarith
-  rw [heq] at hsum
-  exact hsum.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => rfl)
+    HasDerivAt (fun s => J * ω s + h s) (τ t) t :=
+  ((hω.const_mul J).add hh).congr_deriv (by linarith)
 
 /-- For `J > 0`, without external torque on `[0, T]` the total momentum `J ω + h` is conserved,
 whatever the command `u`, and the body rate changes by `-(h t - h 0) / J`: the momentum the wheel
@@ -305,21 +298,12 @@ lemma wheel_momentum_exchange {J T : ℝ} (hJ : 0 < J) {ω ω' h u τ : ℝ → 
     (hω : ∀ t ∈ Icc 0 T, HasDerivAt ω (ω' t) t) (hh : ∀ t ∈ Icc 0 T, HasDerivAt h (u t) t)
     (hbody : ∀ t ∈ Icc 0 T, J * ω' t = τ t - u t) (hτ : ∀ t ∈ Icc 0 T, τ t = 0) :
     ∀ t ∈ Icc 0 T, J * ω t + h t = J * ω 0 + h 0 ∧ ω t - ω 0 = -(h t - h 0) / J := by
-  have hH : ∀ t ∈ Icc 0 T, HasDerivAt (fun s => J * ω s + h s) 0 t := by
-    intro t ht
-    have hsum := ((hω t ht).const_mul J).add (hh t ht)
-    have heq : J * ω' t + u t = 0 := by
-      have hb := hbody t ht
-      have hτt := hτ t ht
-      linarith
-    rw [heq] at hsum
-    exact hsum.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x => rfl)
-  have hconst : ∀ t ∈ Icc 0 T, (fun s => J * ω s + h s) t = (fun s => J * ω s + h s) 0 :=
-    constant_of_has_deriv_right_zero (HasDerivAt.continuousOn hH)
-      (fun x hx => (hH x (Ico_subset_Icc_self hx)).hasDerivWithinAt)
+  have hH : ∀ t ∈ Icc 0 T, HasDerivAt (fun s => J * ω s + h s) 0 t := fun t ht =>
+    hτ t ht ▸ hasDerivAt_wheel_totalMomentum (hω t ht) (hh t ht) (hbody t ht)
   intro t ht
-  have hJne : J ≠ 0 := ne_of_gt hJ
-  have hc : J * ω t + h t = J * ω 0 + h 0 := hconst t ht
+  have hc : J * ω t + h t = J * ω 0 + h 0 :=
+    constant_of_has_deriv_right_zero (HasDerivAt.continuousOn hH)
+      (fun x hx => (hH x (Ico_subset_Icc_self hx)).hasDerivWithinAt) t ht
   refine ⟨hc, ?_⟩
   field_simp
   linarith
@@ -332,56 +316,23 @@ lemma wheelAdmissible_iff_integral {umax hmax T : ℝ} {u h : ℝ → ℝ}
     (hu : IntervalIntegrable u MeasureTheory.volume 0 T) :
     WheelAdmissible umax hmax T u h ↔
       0 ≤ T ∧ ∀ t ∈ Icc 0 T, |u t| ≤ umax ∧ |h 0 + ∫ s in (0 : ℝ)..t, u s| ≤ hmax := by
-  have hftc : ∀ t ∈ Icc 0 T, h t = h 0 + ∫ s in (0 : ℝ)..t, u s := by
-    intro t ht
-    have hsub : ∫ s in (0 : ℝ)..t, u s = h t - h 0 := by
-      refine intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => ?_) ?_
-      · rw [uIcc_of_le ht.1] at hx
-        exact hh x ⟨hx.1, le_trans hx.2 ht.2⟩
-      · apply hu.mono_set
-        have h0T : (0 : ℝ) ≤ T := le_trans ht.1 ht.2
-        rw [uIcc_of_le ht.1, uIcc_of_le h0T]
-        intro x hx
-        exact ⟨hx.1, le_trans hx.2 ht.2⟩
-    rw [hsub]
-    ring
-  constructor
-  · rintro ⟨hT, hadm⟩
-    refine ⟨hT, fun t ht => ?_⟩
-    obtain ⟨hu1, hh1⟩ := hadm t ht
-    refine ⟨hu1, ?_⟩
-    rw [← hftc t ht]
-    exact hh1
-  · rintro ⟨hT, hrhs⟩
-    refine ⟨hT, fun t ht => ?_⟩
-    obtain ⟨hu1, hh1⟩ := hrhs t ht
-    refine ⟨hu1, ?_⟩
-    rw [hftc t ht]
-    exact hh1
+  refine and_congr_right fun hT => forall₂_congr fun t ht => ?_
+  have hsub : uIcc 0 t ⊆ Icc 0 T := (uIcc_of_le ht.1).trans_subset (Icc_subset_Icc_right ht.2)
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x hx => hh x (hsub hx))
+    (hu.mono_set (hsub.trans (uIcc_of_le hT).ge)), add_sub_cancel]
 
 /-- Finite-horizon reserve condition: along the wheel equation `h' = u` on `[0, T]`, `T ≥ 0`, a
 command with `|u| ≤ umax` on `[0, T]` is admissible on `[0, T]` whenever `|h 0| + umax T ≤ hmax`. -/
 lemma wheelAdmissible_of_reserve {umax hmax T : ℝ} {u h : ℝ → ℝ} (hT : 0 ≤ T)
     (hh : ∀ t ∈ Icc 0 T, HasDerivAt h (u t) t) (hu : ∀ t ∈ Icc 0 T, |u t| ≤ umax)
     (hres : |h 0| + umax * T ≤ hmax) : WheelAdmissible umax hmax T u h := by
-  refine ⟨hT, fun t ht => ?_⟩
-  have humax : 0 ≤ umax := le_trans (abs_nonneg _) (hu t ht)
+  refine ⟨hT, fun t ht => ⟨hu t ht, ?_⟩⟩
   have hbound := norm_image_sub_le_of_norm_deriv_le_segment' (f := h) (f' := u) (C := umax)
-    (a := 0) (b := T)
-    (fun x hx => (hh x hx).hasDerivWithinAt)
-    (fun x hx => by
-      have h1 := hu x (Ico_subset_Icc_self hx)
-      rwa [Real.norm_eq_abs])
-    t ht
-  have htri : |h t - h 0| ≤ umax * t := by
-    simpa [Real.norm_eq_abs] using hbound
-  have h2 : umax * t ≤ umax * T := mul_le_mul_of_nonneg_left ht.2 humax
-  have h1 : |h t| ≤ |h 0| + |h t - h 0| := by
-    have e : h t = h 0 + (h t - h 0) := by ring
-    conv_lhs => rw [e]
-    exact abs_add_le (h 0) (h t - h 0)
-  refine ⟨hu t ht, ?_⟩
-  linarith
+    (a := 0) (b := T) (fun x hx => (hh x hx).hasDerivWithinAt)
+    (fun x hx => hu x (Ico_subset_Icc_self hx)) t ht
+  rw [Real.norm_eq_abs, sub_zero] at hbound
+  linarith [abs_sub_abs_le_abs_sub (h t) (h 0),
+    mul_le_mul_of_nonneg_left ht.2 ((abs_nonneg _).trans (hu t ht))]
 
 /-- A constant command `c` drives the affine momentum `h t = h 0 + c * t` on `[0, T]`. -/
 private lemma constCommand_eq {c T : ℝ} {h : ℝ → ℝ}
@@ -401,67 +352,35 @@ lemma constCommand_admissible_iff {umax hmax c T : ℝ} {h : ℝ → ℝ} (hT : 
     (hh : ∀ t ∈ Icc 0 T, HasDerivAt h c t) :
     WheelAdmissible umax hmax T (fun _ => c) h ↔
       |c| ≤ umax ∧ |h 0| ≤ hmax ∧ |h 0 + c * T| ≤ hmax := by
-  have hform : ∀ t ∈ Icc 0 T, h t = h 0 + c * t := constCommand_eq hh
-  have h0mem : (0 : ℝ) ∈ Icc 0 T := ⟨le_refl 0, hT⟩
-  have hTmem : T ∈ Icc 0 T := ⟨hT, le_refl T⟩
+  have hform := constCommand_eq hh
+  have hTmem : T ∈ Icc 0 T := ⟨hT, le_rfl⟩
   constructor
   · rintro ⟨-, hadm⟩
-    obtain ⟨huc, hh0⟩ := hadm 0 h0mem
-    obtain ⟨-, hhT⟩ := hadm T hTmem
-    refine ⟨?_, hh0, ?_⟩
-    · simpa using huc
-    · rw [hform T hTmem] at hhT
-      exact hhT
+    exact ⟨(hadm T hTmem).1, (hadm 0 ⟨le_rfl, hT⟩).2, hform T hTmem ▸ (hadm T hTmem).2⟩
   · rintro ⟨huc, hh0, hhT⟩
-    refine ⟨hT, fun t ht => ⟨?_, ?_⟩⟩
-    · simpa using huc
-    · rw [hform t ht]
-      by_cases hTeq : T = 0
-      · have ht0 : t = 0 := le_antisymm (hTeq ▸ ht.2) ht.1
-        rw [ht0]
-        simpa using hh0
-      · have hTpos : 0 < T := lt_of_le_of_ne hT (Ne.symm hTeq)
-        have hconv : h 0 + c * t = (1 - t / T) * h 0 + (t / T) * (h 0 + c * T) := by
-          have hTne : T ≠ 0 := hTeq
-          field_simp
-          ring
-        rw [hconv]
-        have hw1 : 0 ≤ (1 : ℝ) - t / T := by
-          have hle : t / T ≤ 1 := (div_le_one hTpos).mpr ht.2
-          linarith
-        have hw2 : 0 ≤ t / T := div_nonneg ht.1 hT
-        have hsum : (1 - t / T) + t / T = 1 := by ring
-        calc |(1 - t / T) * h 0 + (t / T) * (h 0 + c * T)|
-            ≤ |(1 - t / T) * h 0| + |(t / T) * (h 0 + c * T)| :=
-              abs_add_le ((1 - t / T) * h 0) ((t / T) * (h 0 + c * T))
-          _ = (1 - t / T) * |h 0| + (t / T) * |h 0 + c * T| := by
-              rw [abs_mul, abs_mul, abs_of_nonneg hw1, abs_of_nonneg hw2]
-          _ ≤ (1 - t / T) * hmax + (t / T) * hmax := by
-              apply add_le_add
-              · exact mul_le_mul_of_nonneg_left hh0 hw1
-              · exact mul_le_mul_of_nonneg_left hhT hw2
-          _ = hmax := by
-              rw [← add_mul, hsum, one_mul]
+    refine ⟨hT, fun t ht => ⟨huc, ?_⟩⟩
+    rw [hform t ht, abs_le]
+    rw [abs_le] at hh0 hhT
+    rcases le_total 0 c with hc | hc
+    · have h1 := mul_nonneg hc ht.1
+      have h2 := mul_le_mul_of_nonneg_left ht.2 hc
+      constructor <;> linarith
+    · have h1 := mul_nonpos_of_nonpos_of_nonneg hc ht.1
+      have h2 := mul_le_mul_of_nonpos_left ht.2 hc
+      constructor <;> linarith
 
 /-- If `h` has constant derivative `c > 0` at every `t ≥ 0` and `h 0 ≤ hmax`, then there exists
 a time `T_sat ≥ 0` such that `h T_sat = hmax` and `hmax < h T` for every `T > T_sat`. -/
 private lemma constCommand_reaches_limit_of_pos {hmax c : ℝ} {h : ℝ → ℝ} (hc : 0 < c)
     (hh : ∀ t ∈ Ici (0 : ℝ), HasDerivAt h c t) (h0 : h 0 ≤ hmax) :
     ∃ Tsat, 0 ≤ Tsat ∧ h Tsat = hmax ∧ ∀ T, Tsat < T → hmax < h T := by
-  have hform : ∀ t : ℝ, 0 ≤ t → h t = h 0 + c * t := by
-    intro t ht0
-    exact constCommand_eq (T := t) (fun s hs => hh s (Set.mem_Ici.mpr hs.1)) t ⟨ht0, le_refl t⟩
-  have hTsat0 : 0 ≤ (hmax - h 0) / c := by
-    apply div_nonneg _ (le_of_lt hc)
-    linarith
+  have hform (t : ℝ) (ht0 : 0 ≤ t) : h t = h 0 + c * t :=
+    constCommand_eq (T := t) (fun s hs => hh s hs.1) t ⟨ht0, le_rfl⟩
+  have hTsat0 : 0 ≤ (hmax - h 0) / c := div_nonneg (sub_nonneg.2 h0) hc.le
   refine ⟨(hmax - h 0) / c, hTsat0, ?_, fun T hT => ?_⟩
-  · rw [hform _ hTsat0]
-    field_simp
-    ring
-  · rw [hform T (le_trans hTsat0 (le_of_lt hT))]
-    have hmul : c * ((hmax - h 0) / c) < c * T := mul_lt_mul_of_pos_left hT hc
-    have e : c * ((hmax - h 0) / c) = hmax - h 0 := by field_simp
-    linarith
+  · rw [hform _ hTsat0, mul_div_cancel₀ _ hc.ne', add_sub_cancel]
+  · rw [hform T (hTsat0.trans hT.le)]
+    linarith [(div_lt_iff₀' hc).1 hT]
 
 /-- A constant command reaches a finite momentum limit: applied at every `t ≥ 0` from
 `|h 0| ≤ hmax`, a command `c ≠ 0` brings the wheel momentum to the limit, `|h T_sat| = hmax`, at a
@@ -485,10 +404,7 @@ lemma constCommand_momentum_limit {umax hmax c : ℝ} {h : ℝ → ℝ} (hc : c 
       refine ⟨Tsat, hTsat0, ?_, fun T hT => lt_of_lt_of_le (hlim T hT) (le_abs_self _)⟩
       rw [hTsat, abs_of_nonneg hhmax]
   obtain ⟨Tsat, hTsat0, hTsat, hlim⟩ := hsat
-  refine ⟨Tsat, hTsat0, hTsat, ?_⟩
-  rintro T hT ⟨-, h_adm⟩
-  obtain ⟨-, hhT⟩ := h_adm T ⟨le_trans hTsat0 (le_of_lt hT), le_refl T⟩
-  have hcon := hlim T hT
-  linarith
+  exact ⟨Tsat, hTsat0, hTsat, fun T hT hadm =>
+    (hlim T hT).not_ge (hadm.2 T ⟨hTsat0.trans hT.le, le_rfl⟩).2⟩
 
 end Mechanics.AttitudePorts

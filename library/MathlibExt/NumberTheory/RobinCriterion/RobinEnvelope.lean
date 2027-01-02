@@ -16,6 +16,7 @@ import MathlibExt.Analysis.Complex.LogOnBall
 import Mathlib.Analysis.Complex.Liouville
 import Mathlib.Analysis.Meromorphic.NormalForm
 import Mathlib.Analysis.Normed.Module.Connected
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Removing paired zeros on a disk

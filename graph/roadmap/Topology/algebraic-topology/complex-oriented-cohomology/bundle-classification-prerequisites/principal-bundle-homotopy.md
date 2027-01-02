@@ -5,12 +5,6 @@ and let $X$ be a CW complex. For homotopic continuous maps
 $f_0,f_1:X\to B$, the pullbacks $f_0^*P$ and $f_1^*P$ are isomorphic
 as principal $G$-bundles over $X$.
 
-## Expansion
-
-Isolate the extension of bundle morphisms along a subcomplex inclusion
-that is a weak homotopy equivalence. Separate the cylinder comparison
-from its application to a homotopy.
-
 ## Depends on
 
 - [Principal bundles and associated bundles](principal-bundle-classes.md)
@@ -22,6 +16,7 @@ from its application to a homotopy.
 
 - [Morphisms of principal bundles are isomorphisms](principal-bundle-morphism.md)
 - [Fibre bundle projections are Serre fibrations](../../../not-yet-classified/serre-lifting/is-serre-fibration-proj.md)
+- [Principal bundles over a CW cylinder](principal-bundle-cylinder.md)
 
 ## Sources
 

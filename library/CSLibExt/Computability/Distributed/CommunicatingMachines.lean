@@ -10,6 +10,7 @@ module
 
 public import Cslib.Foundations.Semantics.LTS.Basic
 public import Mathlib.Logic.Function.Basic
+public import Mathlib.Order.SetNotation
 
 /-!
 # Synchronizability of communicating machines

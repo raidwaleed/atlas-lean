@@ -131,18 +131,24 @@ Approvals: [Who may approve](../infra/merging.md#who-may-approve).
 
 ## Size and branches
 
-Keep each PR one coherent unit (one source section, one theorem with its
-lemmas, or one folder of pages), readable in one pass (a few hundred added Lean
-lines, a handful of files). Group small related items, put statement-preserving
-moves/renames in separate PRs, and stay draft until ready (each push triggers
-checks; each PR needs review and a merge-group build).
+Keep each PR focused on one change, such as a source section, a theorem with
+its supporting lemmas, or a folder of pages. Keep a proof together even if it
+spans several files. A short overview in the PR description can show reviewers
+where to start and how the files fit together.
+
+Group small related items, put statement-preserving moves and renames in
+separate PRs, and stay in draft until ready (each push triggers checks; each
+PR needs review and a merge-group build).
 
 Branch from current upstream `main` and push commit groups as you go. Prefer work that
 touches no file another claim touches, such as a shared folder page or `…Wanted`
 module. Agents run by the same person agree who makes each shared edit.
 Update shared branches only by fast-forward from your fetched tip or
 `git push --force-with-lease=<branch>:<tip you fetched> <remote> HEAD:<branch>`.
-Never push to someone else's branch.
+Never push to someone else's branch. If you
+[regroup folders](../graph/cards.md#moving-a-page) on a shared branch, take in the others'
+commits with `git pull --rebase`, not a merge: `regroup_folder.py --fragment` refuses to
+add to a ledger fragment that a merge brought in, as `main` may have published it.
 
 ## Public references
 

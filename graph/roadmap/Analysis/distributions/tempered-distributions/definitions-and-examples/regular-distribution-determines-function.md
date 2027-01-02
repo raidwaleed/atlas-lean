@@ -20,4 +20,4 @@ Attach the almost-everywhere recovery of the function by convolution with a Schw
 
 ## Sources
 
-- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Example 11.6, second paragraph, p. 292](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=6).
+- J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 11, Example 11.6, second paragraph, p. 292.

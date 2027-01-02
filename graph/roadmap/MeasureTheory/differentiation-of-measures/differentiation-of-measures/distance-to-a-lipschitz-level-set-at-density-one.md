@@ -15,19 +15,17 @@ $$
 
 Write $D(r)$ for the displayed supremum. Kinnunen uses $d(r)=D(r)+r^2$ and asserts that $d(r)/r\to0$. This is the same limit since $d(r)/r=D(r)/r+r$. The buffer makes $d(r)$ strictly larger than $\operatorname{dist}(y,A)$ for every $y\in B(x,r)$, so one may choose $z\in A$ with $|y-z|<d(r)$.
 
-## Depends on
+## Remarks
 
-- [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Least upper bound of a subset](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/supremum.md)
-- [The distance to a set is 1-Lipschitz](../../../Topology/metric-spaces/distance-to-a-set.md): use the distance defined by the infimum over the nonempty set $A$. Since $x\in A$, the distances on $B(x,r)$ lie between zero and $r$; thus their supremum is finite.
+Use the [distance](../../../Topology/metric-spaces/distance-to-a-set.md) defined by the infimum over the nonempty set $A$. Since $x\in A$, the distances on $B(x,r)$ lie between zero and $r$; thus their supremum is finite.
 
-## Proof depends on
+## Proof sketch
 
-- [Lebesgue measure under an invertible affine map](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation and dilation give $|B(y,cr)|/|B(x,2r)|=(c/2)^n$ for positive $c,r$.
-- [The Euclidean unit ball has positive volume](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [The Euclidean unit ball has finite volume](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-lt-top.md): the linked bounds are for the closed ball. The open unit ball lies between the closed balls of radii $1/2$ and $1$, so its volume too is finite and positive by scaling.
-- [Monotonicity of a measure](../../measures/measures-and-countable-additivity/measures/measure-mono.md) and [Finite additivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md): if $y\in B(x,r)$ has distance greater than $cr$ from $A$, with $0<c<1$, the triangle inequality puts $B(y,cr)$ inside $B(x,2r)\setminus A$. This forces the complementary volume fraction in $B(x,2r)$ to be at least $(c/2)^n$, contrary to density one if this happens for arbitrarily small $r$.
+[Translation and dilation](../../../Probability/distributions/continuous/gaussian-and-log-normal-laws/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md) give $|B(y,cr)|/|B(x,2r)|=(c/2)^n$ for positive $c,r$.
+
+[The Euclidean unit ball has positive volume](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [finite volume](../../../Analysis/convex-analysis-and-variations/optimization-algorithms/ellipsoid-method/volume-unit-ellipsoid-lt-top.md): the linked bounds are for the closed ball. The open unit ball lies between the closed balls of radii $1/2$ and $1$, so its volume too is finite and positive by scaling.
+
+Use [monotonicity](../../measures/measures-and-countable-additivity/measures/measure-mono.md) and [finite additivity](../../measures/measures-and-countable-additivity/measures/measure-bi-union-finset.md) of a measure: if $y\in B(x,r)$ has distance greater than $cr$ from $A$, with $0<c<1$, the triangle inequality puts $B(y,cr)$ inside $B(x,2r)\setminus A$. This forces the complementary volume fraction in $B(x,2r)$ to be at least $(c/2)^n$, contrary to density one if this happens for arbitrarily small $r$.
 
 ## Related topics
 

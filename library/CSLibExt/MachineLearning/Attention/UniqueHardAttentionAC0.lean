@@ -506,8 +506,8 @@ have distinct encodings of length $s$; so the alphabet is finite.
 For $s \ge 1$ the decision problem holds of the encoding of a word exactly when $T$ accepts the
 word (`encodedLanguage_encodeWord`); the empty word is included.
 
-Source: Y. Hao, D. Angluin and R. Frank, "Formal language recognition by hard attention
-transformers: perspectives from circuit complexity", TACL 10 (2022), 800–810, Theorem 1 (not read;
+Source: [Y. Hao, D. Angluin and R. Frank, *Formal language recognition by hard attention
+transformers: perspectives from circuit complexity* (Theorem 1)][hao2022formal] (not read;
 unverified). The statement for every fixed-length encoding of the symbols and for the masked
 versions, and the proof, are derived here. -/
 theorem uniqueHardAttention_encodedLanguage_mem_AC0 {α : Type*} {K H s : ℕ}

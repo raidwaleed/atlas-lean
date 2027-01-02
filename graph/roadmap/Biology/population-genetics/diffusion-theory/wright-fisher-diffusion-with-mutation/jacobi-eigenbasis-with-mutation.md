@@ -8,6 +8,14 @@ Let $\theta_1, \theta_2 > 0$, $\theta = \theta_1 + \theta_2$, and let $L = \frac
 
 Griffiths and Spanò (2010, Section 1) state the eigenvalue equation in the form $LP_n = -\frac12n(n + \theta - 1)P_n$ for these orthonormal polynomials; in their Dirichlet construction (Section 2), the two-type case is a complete orthonormal polynomial set on the Beta distribution.
 
+## Proof sketch
+
+One argument goes as follows:
+
+1. The eigenvalue equation is the Jacobi equation $x(1 - x)R_n'' + (\theta_1 - \theta x)R_n' = -n(n + \theta - 1)R_n$ divided by $2$; for $n\ge1$, distinctness follows from $\lambda_n - \lambda_{n-1} = n - 1 + \theta/2 > 0$.
+2. Completeness: $R_0, \dots, R_N$ span the polynomials of degree at most $N$, polynomials are uniformly dense in $C[0, 1]$ by Weierstrass approximation, and continuous functions are dense in $L^2$ of a finite measure on $[0, 1]$; uniform convergence implies $L^2$ convergence for a probability measure.
+3. Orthonormality and completeness give the Parseval identity and the $L^2$ expansion.
+
 ## Depends on
 
 - [Wright–Fisher generator with two-way mutation](mutation-generator.md)

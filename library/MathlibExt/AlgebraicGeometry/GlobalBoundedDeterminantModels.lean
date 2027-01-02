@@ -108,12 +108,12 @@ structure DeterminantLine (P : AffineFamily K) where
 
 variable [HasDerivedPushforwards.{0}]
 
-variable [∀ R : CommRingCat.{0}, BoundedProjectiveDeterminants.ProjectiveSources R]
-
 /-- Every signed local factor uses the computed scalar determinant
-transition or its inverse dual. -/
+transition or its inverse dual. Projective sources are needed only on the
+source ring, where the inverse dual uses them. -/
 def pairingFactorComparison {Y : Scheme.{0}} (f : X ⟶ Y) {m : ℕ}
-    (L : Fin m → X.Modules) {R S : CommRingCat.{0}} (g : R ⟶ S)
+    (L : Fin m → X.Modules) {R S : CommRingCat.{0}}
+    [BoundedProjectiveDeterminants.ProjectiveSources R] (g : R ⟶ S)
     (a : Spec R ⟶ Y) (a' : Spec S ⟶ Y) (h : Spec.map g ≫ a = a')
     (P : Presentations f L R a) (Q : Presentations f L S a')
     (C : Coherence.{0}) (B : DerivedComparison g) (F : (derivedTilde S).FullyFaithful)
@@ -135,9 +135,11 @@ def pairingFold {Y : Scheme.{0}} {f : X ⟶ Y} {m : ℕ} {L : Fin m → X.Module
   ss.foldr (fun s M ↦ factor P s ⊗ M) (𝟙_ (ModuleCat.{0} R))
 
 /-- The whole local pairing comparison is computed by native scalar
-tensor maps and actual factors. -/
+tensor maps and actual factors. Projective sources are needed only on the
+source ring. -/
 def pairingFoldComparison {Y : Scheme.{0}} (f : X ⟶ Y) {m : ℕ}
-    (L : Fin m → X.Modules) {R S : CommRingCat.{0}} (g : R ⟶ S)
+    (L : Fin m → X.Modules) {R S : CommRingCat.{0}}
+    [BoundedProjectiveDeterminants.ProjectiveSources R] (g : R ⟶ S)
     (a : Spec R ⟶ Y) (a' : Spec S ⟶ Y) (h : Spec.map g ≫ a = a')
     (P : Presentations f L R a) (Q : Presentations f L S a')
     (C : Coherence.{0}) (B : DerivedComparison g) (F : (derivedTilde S).FullyFaithful)
@@ -149,9 +151,11 @@ def pairingFoldComparison {Y : Scheme.{0}} (f : X ⟶ Y) {m : ℕ}
     tensorIso (pairingFactorComparison I f L g a a' h P Q C B F T s)
       (pairingFoldComparison f L g a a' h P Q C B F T ss)
 
-/-- The exact scalar pairing transition retains every subset in the original expression. -/
+/-- The exact scalar pairing transition retains every subset in the original expression.
+Projective sources are needed only on the source ring. -/
 def pairingTransition {Y : Scheme.{0}} (f : X ⟶ Y) {m : ℕ}
-    (L : Fin m → X.Modules) {R S : CommRingCat.{0}} (g : R ⟶ S)
+    (L : Fin m → X.Modules) {R S : CommRingCat.{0}}
+    [BoundedProjectiveDeterminants.ProjectiveSources R] (g : R ⟶ S)
     (a : Spec R ⟶ Y) (a' : Spec S ⟶ Y) (h : Spec.map g ≫ a = a')
     (P : Presentations f L R a) (Q : Presentations f L S a')
     (C : Coherence.{0}) (B : DerivedComparison g) (F : (derivedTilde S).FullyFaithful)
@@ -159,6 +163,8 @@ def pairingTransition {Y : Scheme.{0}} (f : X ⟶ Y) {m : ℕ}
     (ModuleCat.extendScalars g.hom).obj (localPairing P) ≅ localPairing Q :=
   pairingFoldComparison I f L g a a' h P Q C B F T
     (Finset.univ : Finset (Finset (Fin m))).toList
+
+variable [∀ R : CommRingCat.{0}, BoundedProjectiveDeterminants.ProjectiveSources R]
 
 /-- The actual global Deligne algebraic line retains the entire subset determinant expression. -/
 structure DeligneLine {Y : Scheme.{0}} (f : X ⟶ Y) (n : ℕ) (L : Fin (n + 1) → X.Modules)

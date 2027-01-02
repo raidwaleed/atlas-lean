@@ -2,6 +2,9 @@
 
 Stable marked nodal curves and their stacks, Knudsen stabilization after forgetting a marking, clutching and gluing along stable graphs with the cotangent lines at the branches, and moduli of curves with cohomological field theories and Hurwitz theory. Stable maps are under enumerative geometry.
 
+Mathematics Subject Classification (MSC2020): 14H10.
+
+- [Families of curves and their moduli spaces: core results](families-of-curves-and-their-moduli-core-results.md)
 - [Moduli spaces of curves, cohomological field theories, Hurwitz numbers, and integrable hierarchies](moduli-of-curves/README.md)
 - [Clutching morphisms for stable graphs on families of curves](graph-clutching-models/README.md)
 - [Cotangent lines at the branches of stable graphs](graph-cotangent-lines/README.md)

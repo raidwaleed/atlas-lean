@@ -10,7 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.ConstructibleComplexes
 
 import Mathlib.Topology.Sheaves.LocallySurjective
-import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
+public import Mathlib.CategoryTheory.Sites.PreservesLocallyBijective
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Kernels
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 

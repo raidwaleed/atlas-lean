@@ -839,7 +839,7 @@ private theorem hom_ext_sec {X Y : ValuedSpace} {f g : X ⟶ Y} (h : ⇑f.val.ba
     exact congrFun h x
   obtain rfl : c = c' := by
     ext Ω s
-    exact eq_of_heq (Sigma.mk.inj (congrFun h' ⟨Ω, s⟩)).2
+    exact eq_of_heq (Sigma.mk.inj (congrFun h' ⟨Ω.unop, s⟩)).2
   rfl
 
 /-- Maps respecting all relations between valued spaces are morphisms. -/

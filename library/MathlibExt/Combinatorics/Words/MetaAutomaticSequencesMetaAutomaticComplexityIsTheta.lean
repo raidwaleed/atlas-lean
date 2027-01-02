@@ -116,72 +116,28 @@ private theorem eventual_period_of_complexity_plateau {B : Type*} [Finite B]
     (w : ℕ → B) (n : ℕ)
     (h : wordFactorComplexity w (n + 1) ≤ wordFactorComplexity w n) :
     ∃ p, 0 < p ∧ ∃ N, ∀ i, N ≤ i → w (i + p) = w i := by
-  classical
-  let pre : (Fin (n + 1) → B) → Fin n → B := fun v j => v j.castSucc
-  have hpre (i : ℕ) : pre (InfiniteWord.factor w (n + 1) i) =
-      InfiniteWord.factor w n i := rfl
-  have himage : pre '' InfiniteWord.factorSet w (n + 1) =
-      InfiniteWord.factorSet w n := by
-    ext v
-    constructor
-    · rintro ⟨v, ⟨i, rfl⟩, rfl⟩
-      exact ⟨i, hpre i⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨InfiniteWord.factor w (n + 1) i, ⟨i, rfl⟩, hpre i⟩
-  have hinj : Set.InjOn pre (InfiniteWord.factorSet w (n + 1)) := by
-    refine Set.injOn_of_ncard_image_eq ?_ (InfiniteWord.finite_factorSet w (n + 1))
-    have hle := Set.ncard_image_le (f := pre)
-      (s := InfiniteWord.factorSet w (n + 1))
-    rw [himage] at hle ⊢
-    change wordFactorComplexity w n ≤ wordFactorComplexity w (n + 1) at hle
-    change wordFactorComplexity w n = wordFactorComplexity w (n + 1)
-    omega
-  have hnext (i j : ℕ) (he : InfiniteWord.factor w n i = InfiniteWord.factor w n j) :
-      InfiniteWord.factor w n (i + 1) = InfiniteWord.factor w n (j + 1) := by
-    have hext := hinj ⟨i, rfl⟩ ⟨j, rfl⟩ he
-    funext d
-    have hd := congrFun hext (⟨d.val + 1, by omega⟩ : Fin (n + 1))
-    simpa only [InfiniteWord.factor_apply, Nat.add_assoc, Nat.add_comm 1 d.val] using hd
-  let r := wordFactorComplexity w n
-  have hcard : (InfiniteWord.factorSet w n).ncard <
-      (Set.univ : Set (Fin (r + 1))).ncard := by
-    simp [r, wordFactorComplexity]
-  obtain ⟨i, _, j, _, hne, he⟩ := Set.exists_ne_map_eq_of_ncard_lt_of_maps_to hcard
-    (f := fun i : Fin (r + 1) => InfiniteWord.factor w n i.val)
-    (fun i _ => ⟨i.val, rfl⟩)
-  have hij : i.val ≠ j.val := fun h => hne (Fin.ext h)
-  obtain ⟨i, j, hlt, he⟩ : ∃ i j : Fin (r + 1), i.val < j.val ∧
-      InfiniteWord.factor w n i.val = InfiniteWord.factor w n j.val := by
-    by_cases hlt : i.val < j.val
-    · exact ⟨i, j, hlt, he⟩
-    · exact ⟨j, i, by omega, he.symm⟩
-  refine ⟨j.val - i.val, by omega, i.val, ?_⟩
-  have hshift (t : ℕ) : InfiniteWord.factor w n (i.val + t) =
-      InfiniteWord.factor w n (j.val + t) := by
+  have hinj : Set.InjOn (· ∘ Fin.castSucc) (InfiniteWord.factorSet w (n + 1)) :=
+    Set.injOn_of_ncard_image_eq (le_antisymm Set.ncard_image_le
+      (h.trans_eq (congrArg Set.ncard
+        (Set.range_comp (· ∘ Fin.castSucc) (InfiniteWord.factor w (n + 1))))))
+  obtain ⟨i, j, hij, he⟩ :=
+    (InfiniteWord.finite_factorSet w n).exists_lt_map_eq_of_forall_mem Set.mem_range_self
+  have hshift (t : ℕ) : InfiniteWord.factor w (n + 1) (i + t) =
+      InfiniteWord.factor w (n + 1) (j + t) := by
     induction t with
-    | zero => simpa using he
-    | succ t ih => simpa only [Nat.add_assoc] using hnext _ _ ih
-  intro a ha
-  have hext := hinj ⟨i.val + (a - i.val), rfl⟩
-    ⟨j.val + (a - i.val), rfl⟩ (hshift (a - i.val))
-  have hbit := congrFun hext (⟨0, by omega⟩ : Fin (n + 1))
-  simp only [InfiniteWord.factor_apply, Nat.add_zero] at hbit
-  have h1 : i.val + (a - i.val) = a := by omega
-  have h2 : j.val + (a - i.val) = a + (j.val - i.val) := by omega
-  rw [h1, h2] at hbit
-  exact hbit.symm
+    | zero => exact hinj ⟨i, rfl⟩ ⟨j, rfl⟩ he
+    | succ t ih =>
+      refine hinj ⟨_, rfl⟩ ⟨_, rfl⟩ (funext fun d => ?_)
+      simpa [Nat.add_assoc, Nat.add_comm 1] using congrFun ih d.succ
+  refine ⟨j - i, by omega, i, fun a ha => ?_⟩
+  simpa [show j + (a - i) = a + (j - i) by omega, ha] using (congrFun (hshift (a - i)) 0).symm
 
 private theorem complexity_lower_of_no_period {B : Type*} [Finite B]
     (w : ℕ → B)
     (hw : ¬ ∃ p, 0 < p ∧ ∃ N, ∀ i, N ≤ i → w (i + p) = w i)
-    (n : ℕ) : n ≤ wordFactorComplexity w n := by
-  induction n with
-  | zero => exact Nat.zero_le _
-  | succ n ih =>
-    have hs : wordFactorComplexity w n < wordFactorComplexity w (n + 1) := by
-      by_contra h
-      exact hw (eventual_period_of_complexity_plateau w n (by omega))
-    omega
+    (n : ℕ) : n ≤ wordFactorComplexity w n :=
+  (strictMono_nat_of_lt_succ fun m => lt_of_not_ge fun h =>
+    hw (eventual_period_of_complexity_plateau w m h)).le_apply
 
 private theorem balanced_dilation_no_period (w : ℕ → Bool) (t : ℕ) (ht : 0 < t)
     (hb : ∀ n, (w (2 * n)).toNat + (w (2 * n + 1)).toNat = 1)

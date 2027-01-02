@@ -16,11 +16,29 @@ public import Mathlib.Data.Fintype.Basic
 /-!
 # PLURALITY-WEIGHTED-$BRIBERY: definitions
 
-The definitions that the statements of
-`WantedExt.Complexity.NPComplete.PluralityWeightedPricedBriberyWanted` use, moved here unchanged so
-that their proofs can import them. The module docstring of
-`WantedExt.Complexity.NPComplete.PluralityWeightedPricedBriberyWanted` states the problem and the
-encoding conventions that these definitions follow.
+INSTANCE: a set `C` of candidates, a collection `V` of voters specified via their preference
+lists `prefs₁, …, prefsₙ`, their nonnegative integer weights `w₁, …, wₙ` and their nonnegative
+integer prices `π₁, …, πₙ`, a distinguished candidate `p ∈ C`, and a nonnegative integer `k` (the
+budget). QUESTION: is there a set `B ⊆ {1, …, n}` with `∑_{i ∈ B} πᵢ ≤ k` and a way to bribe the
+voters in `B` (replace their preference lists by arbitrary ones) such that `p` becomes a plurality
+winner?
+
+In weighted plurality a candidate's score is the total weight of the voters who rank it first,
+and the winners are the candidates of maximum score (the nonunique-winner model, the source's
+default). Candidates are `0, …, m - 1`; each preference list is a permutation of them (every
+candidate exactly once and no other label), most preferred first; voters are the list positions
+`Fin n`. Binary encoding of all numbers (Faliszewski, Hemaspaandra and Hemaspaandra give a
+pseudo-polynomial algorithm).
+
+Encoding: the instance is decoded from a bitstring with the repository's canonical
+`MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
+instances, are no-instances.
+
+`pluralityWeightedPricedBribery_npComplete` in
+`CSLibExt.Complexity.NPComplete.PluralityWeightedPricedBribery` proves that the problem is
+NP-complete, in the same form as the results under `CSLibExt.Computability.Complexity.Karp`:
+membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one reduction from
+every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
 
 Source:
 P. Faliszewski, E. Hemaspaandra and L. A. Hemaspaandra, "How hard is bribery in elections?",

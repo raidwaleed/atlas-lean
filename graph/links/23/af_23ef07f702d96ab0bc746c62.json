@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/undecidable-problems/automata-over-data-and-structures/non-global-parikh-tree-automata/language-of-a-non-global-parikh-tree-automaton.md"}], "id": "af_23ef07f702d96ab0bc746c62", "object": [{"location": {"declaration": "Cslib.Automata.ParikhTreeAutomaton.language"}}]}

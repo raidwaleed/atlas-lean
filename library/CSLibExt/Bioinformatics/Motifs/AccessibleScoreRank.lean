@@ -61,30 +61,20 @@ theorem searchRanks_iff (q : ℕ → ℤ) (t : ℤ) : ∀ (fuel lo hi : ℕ), 1 
       · simp only [hs, ↓reduceIte, true_iff]
         exact ⟨_, hmid1, hmid2, hs⟩
       · simp only [hs, ↓reduceIte]
-        by_cases hts : t < q ((lo + hi) / 2)
-        · simp only [hts, ↓reduceIte]
-          have hsz' : hi + 1 - ((lo + hi) / 2 + 1) < 2 ^ f := by
-            rw [pow_succ] at hsz; omega
-          rw [ih _ _ (by omega) hsz' (fun k k' h1 h2 h3 => hanti k k' (by omega) h2 h3)]
-          constructor
-          · rintro ⟨k, h1, h2, h3⟩; exact ⟨k, by omega, h2, h3⟩
-          · rintro ⟨k, h1, h2, h3⟩
-            refine ⟨k, ?_, h2, h3⟩
-            by_contra hk
-            have := hanti k ((lo + hi) / 2) h1 (by omega) hmid2
-            omega
-        · simp only [hts, ↓reduceIte]
-          have hlt' : q ((lo + hi) / 2) < t := by omega
-          have hsz' : (lo + hi) / 2 - 1 + 1 - lo < 2 ^ f := by
-            rw [pow_succ] at hsz; omega
-          rw [ih _ _ hlo hsz' (fun k k' h1 h2 h3 => hanti k k' h1 h2 (by omega))]
-          constructor
-          · rintro ⟨k, h1, h2, h3⟩; exact ⟨k, h1, by omega, h3⟩
-          · rintro ⟨k, h1, h2, h3⟩
-            refine ⟨k, h1, ?_, h3⟩
-            by_contra hk
-            have := hanti ((lo + hi) / 2) k hmid1 (by omega) h2
-            omega
+        rw [pow_succ] at hsz
+        split <;>
+          refine Iff.trans (ih _ _ (by omega) (by omega)
+            (fun k k' h1 h2 h3 => hanti k k' (by omega) h2 (by omega)))
+            (exists_congr fun k => ⟨fun ⟨h1, h2, hk⟩ => ⟨by omega, by omega, hk⟩, ?_⟩) <;>
+          rintro ⟨h1, h2, hk⟩
+        · refine ⟨?_, h2, hk⟩
+          by_contra h
+          have := hanti k _ h1 (by omega) hmid2
+          omega
+        · refine ⟨h1, ?_, hk⟩
+          by_contra h
+          have := hanti _ k hmid1 (by omega) h2
+          omega
 
 /-- The number of words whose score is at least `t`.
 
@@ -116,26 +106,13 @@ theorem rank_char {cs : List (ℤ × ℤ)} {q : ℕ → ℤ}
     ∀ t : ℤ, (∃ k, 1 ≤ k ∧ k ≤ 2 ^ cs.length ∧ q k = t) ↔
       Accessible (twoLetterMatrix cs) t := by
   classical
-  set W := twoLetterMatrix cs with hW
+  set W := twoLetterMatrix cs
   have hpos : (0 : ℝ) < 2 ^ cs.length := by positivity
   have hS : ∀ k, 1 ≤ k → k ≤ 2 ^ cs.length →
       IsGreatest {t' : ℤ | Accessible W t' ∧ k ≤ tailCount W t'} (q k) := by
     intro k h1 h2
-    have h := hq k h1 h2
-    unfold HighestAccessibleThreshold at h
-    have e : {t' : ℤ | Accessible W t' ∧ k ≤ tailCount W t'} =
-        {t' : ℤ | Accessible (twoLetterMatrix cs) t' ∧
-          (((k : ℚ) / ((2 ^ cs.length : ℕ) : ℚ) : ℚ) : ℝ) ≤
-            pValue (fun _ : Bool => (1 : ℝ) / 2) (twoLetterMatrix cs) t'} := by
-      ext t'
-      simp only [Set.mem_ofPred_eq, hW, pValue_uniform]
-      apply and_congr_right
-      intro _
-      push_cast
-      rw [div_le_div_iff_of_pos_right hpos]
-      exact_mod_cast Iff.rfl
-    rw [e]
-    exact h
+    simpa [HighestAccessibleThreshold, ↓pValue_uniform, div_le_div_iff_of_pos_right hpos] using
+      hq k h1 h2
   refine ⟨fun k k' h1 hkk h2 => ?_, fun t => ⟨?_, ?_⟩⟩
   · have := (hS k' (by omega) h2).1
     exact (hS k h1 (by omega)).2 ⟨this.1, by simpa using hkk.trans this.2⟩
@@ -151,24 +128,11 @@ theorem rank_char {cs : List (ℤ × ℤ)} {q : ℕ → ℤ}
     refine ⟨tailCount W t, hk1, hk2, ?_⟩
     have hG := hS _ hk1 hk2
     have hle : t ≤ q (tailCount W t) := hG.2 ⟨⟨w0, hw0⟩, le_rfl⟩
-    by_contra hne
-    have hlt : t < q (tailCount W t) := lt_of_le_of_ne hle (Ne.symm hne)
-    have hsub : (Finset.univ.filter fun w : Fin cs.length → Bool => q (tailCount W t) ≤ score W w) ⊂
-        (Finset.univ.filter fun w : Fin cs.length → Bool => t ≤ score W w) := by
-      refine Finset.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩
-      · intro w hw
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-        omega
-      · intro h
-        have : w0 ∈ Finset.univ.filter
-            fun w : Fin cs.length → Bool => q (tailCount W t) ≤ score W w := by
-          rw [h]; exact hmem
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at this
-        omega
-    have := Finset.card_lt_card hsub
-    have h2 := hG.1.2
-    unfold tailCount at this h2
-    omega
+    have hsub : (Finset.univ.filter fun w : Fin cs.length → Bool => q (tailCount W t) ≤ score W w) ⊆
+        (Finset.univ.filter fun w : Fin cs.length → Bool => t ≤ score W w) :=
+      Finset.monotone_filter_right _ fun _ _ hw => hle.trans hw
+    rw [← Finset.eq_of_subset_of_card_le hsub hG.1.2] at hmem
+    exact Int.le_antisymm ((Finset.mem_filter.mp hmem).2.trans_eq hw0) hle
 
 /-- For an oracle that computes exact thresholds under the uniform background, the binary search
 over the ranks decides accessibility of nonnegative two-letter tables.
@@ -196,24 +160,10 @@ theorem accessibleViaThreshold_exact {f : List Bool × (ℕ × ℕ) → Bool × 
       exact hf (castCols cols) k (2 ^ cols.length) (by positivity) h2
     obtain ⟨hanti, hiff⟩ := rank_char hq
     rw [hlen] at hanti
-    have hiff' : ∀ t' : ℤ, (∃ k, 1 ≤ k ∧ k ≤ 2 ^ cols.length ∧ q k = t') ↔
-        Accessible (twoLetterMatrix (castCols cols)) t' := by
-      intro t'
-      rw [← hiff t']
-      simp only [hlen]
     have hs := searchRanks_iff q (t : ℤ) (cols.length + 1) 1 (2 ^ cols.length) le_rfl
-      (by rw [pow_succ]; have := Nat.one_le_two_pow (n := cols.length); omega)
-      (fun k k' h1 h2 h3 => hanti k k' (by omega) h2 h3)
+      (by rw [pow_succ]; have := Nat.one_le_two_pow (n := cols.length); omega) hanti
     apply Bool.eq_iff_iff.mpr
     simp only [decide_eq_true_eq]
-    rw [hs]
-    constructor
-    · intro h
-      rw [← accessible_castCols] at h
-      obtain ⟨k, h1, h2, h3⟩ := (hiff' (t : ℤ)).mpr h
-      exact ⟨k, h1, h2, h3⟩
-    · rintro ⟨k, h1, h2, h3⟩
-      rw [← accessible_castCols]
-      exact (hiff' (t : ℤ)).mp ⟨k, h1, h2, h3⟩
+    rw [hs, ← accessible_castCols, ← hiff, hlen]
 
 end Cslib.Bioinformatics.Motifs.PWM

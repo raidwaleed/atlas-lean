@@ -6,7 +6,7 @@
 
 $$x' = \varepsilon\big(c\,y - \sigma x - a + O(x^2, y^3, xy, \varepsilon y^2)\big), \qquad y' = y^2 - x + \beta y^3 + O(y^4),$$
 
-with $\sigma = \pm 1$, $\sigma c \ge 0$ and $\beta \ne 0$, where $a$, $c$, $\beta$ are explicit functions of $(I,\lambda,\varepsilon)$. For $a < 0$ there is a stable equilibrium on $S_a^-$; for $a > 0$ there is none and $F^-$ is a jump point. The fold is a singular Andronov–Hopf point when $a = 0$, $c > 0$, and a singular Bogdanov–Takens point when $a = c = 0$. Neglecting the higher-order terms, a cusp of equilibria occurs at
+with $\sigma = \pm 1$, $\sigma c \ge 0$ and $\beta \ne 0$, where $a$, $c$, $\beta$ are explicit functions of $(I,\lambda,\varepsilon)$. For $\sigma = 1$ (assumed here; source not consulted), for $a < 0$ there is a stable equilibrium on $S_a^-$ near $F^-$, and for $a > 0$ there is none and $F^-$ is a jump point; for $\sigma = -1$, which forces $c \le 0$, no equilibrium near $F^-$ is stable. The fold is a singular Andronov–Hopf point when $a = 0$, $c > 0$, and a singular Bogdanov–Takens point when $a = c = 0$. Neglecting the higher-order terms, a cusp of equilibria occurs at
 
 $$a_{\mathrm{cusp}} = \frac{\sigma}{27\beta^2}, \qquad c_{\mathrm{cusp}} = -\frac{\sigma}{3\beta}.$$
 
@@ -22,7 +22,7 @@ the bifurcation is supercritical if $K_1^a > 0$ and subcritical if $K_1^a < 0$. 
 
 ## Expansion
 
-The proof straightens the $v$-nullcline by dividing by a positive factor of $f$, translates the fold to the origin, and uses near-identity changes of variables to remove the $y^2$ term from the slow equation, then rescales so that the coefficient of $x$ is $\pm 1$. The equilibrium near the fold sits at $y \approx \varepsilon H_1^a/c$ and the trace of the linearization is $-\sigma + 2H_1^a/c + O(\varepsilon^2)$, which vanishes at $H_1^a = \sigma c/2$. The canard value is where the slow manifold admits a smooth expansion $x = \varphi_0(y) + \varepsilon\varphi_1(y) + \varepsilon^2\varphi_2(y) + \cdots$ through the fold; requiring $\varphi_2$ to have no pole at $y = 0$ fixes $K_1^a$, which doubles as the first Lyapunov coefficient. The cusp values come from a triple root of the equilibrium equation $\sigma(y^2 + \beta y^3) - c y + a = 0$. In the canonical neuron model of the paper, $\sigma = 1$, $\beta = -1/d^2$ and $c_{\mathrm{bautin}} = 2d^2/3$.
+The proof straightens the $v$-nullcline by dividing by a positive factor of $f$, translates the fold to the origin, and uses near-identity changes of variables to remove the $y^2$ term from the slow equation, then rescales so that the coefficient of $x$ is $\pm 1$. The equilibrium near the fold sits at $y \approx \varepsilon H_1^a/c$ and the trace of the linearization is $\varepsilon(-\sigma + 2H_1^a/c) + o(\varepsilon)$, whose leading term vanishes at $H_1^a = \sigma c/2$. The canard value is where the slow manifold admits a smooth expansion $x = \varphi_0(y) + \varepsilon\varphi_1(y) + \varepsilon^2\varphi_2(y) + \cdots$ through the fold; requiring $\varphi_2$ to have no pole at $y = 0$ fixes $K_1^a$, which doubles as the first Lyapunov coefficient. The cusp values come from a triple root of the equilibrium equation $\sigma(y^2 + \beta y^3) - c y + a = 0$. In the canonical neuron model of the paper, $\sigma = 1$, $\beta = -1/d^2$ and $c_{\mathrm{bautin}} = 2d^2/3$.
 
 ## Sources
 

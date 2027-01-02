@@ -13,6 +13,7 @@
 - [Adjacency in a tree is symmetric](symm.md)
 - [The second endpoint of a tree edge is a vertex](mem-right.md)
 - [Adjacency test](adjacent-b.md)
+- [Correctness of the adjacency test](adjacent-b-eq-true-iff.md)
 - [Grafting a tree below a vertex](graft-at.md)
 - [Vertices after grafting](mem-vertices-graft-at.md)
 - [Grafting keeps the root](root-graft-at.md)

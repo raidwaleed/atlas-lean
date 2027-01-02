@@ -64,7 +64,7 @@ def eval : Protocol X Y → X → Y → Bool
   | bob g p₀ p₁, x, y => if g y then p₁.eval x y else p₀.eval x y
 
 /-- **Communication cost of a protocol.** The depth of its tree: the largest number of bits
-exchanged on any input. -/
+announced along any path from the root to a leaf. -/
 def depth : Protocol X Y → ℕ
   | output _ => 0
   | alice _ p₀ p₁ => max p₀.depth p₁.depth + 1

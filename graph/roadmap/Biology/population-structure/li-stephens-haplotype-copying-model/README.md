@@ -5,8 +5,8 @@
 - [Li–Stephens copying transition probability](trans.md)
 - [Li–Stephens emission probability](emit.md)
 - [The Li–Stephens copying model](hmm.md)
-- [Li–Stephens transition rows sum to one](trans-row-sum.md)
-- [Uniform initial law over haplotypes sums to one](init-sum.md)
+- [Li–Stephens transition rows sum to one when the panel size is nonzero in the weight field](trans-row-sum.md)
+- [Uniform initial law over haplotypes sums to one when the panel size is nonzero in the weight field](init-sum.md)
 - [Biallelic emission probabilities sum to one](emit-sum-bool.md)
 - [One step of the collapsed forward recursion](fast-step.md)
 - [Forward variables of the collapsed recursion](fast-forward.md)
@@ -27,6 +27,12 @@
 - [MaCH mosaic model: per-marker crossover and error parameters, genotype emissions and read-count likelihood](mach-genotype-error-emission-and-read-count-likelihood.md)
 - [MaCH imputed dosage and the estimated imputation $r^2$](mach-imputed-dosage-and-estimated-imputation-r2.md)
 - [HAPMIX local-ancestry hidden Markov model](hapmix-local-ancestry-hidden-markov-model.md)
+- [HAPMIX transition probability](hapmix-transition-probability.md)
+- [Detailed balance for the HAPMIX transitions](detailed-balance-for-hapmix-transitions.md)
+- [HAPMIX transitions within one population](hapmix-transitions-within-one-population.md)
+- [HAPMIX transition probabilities from Poisson switch points](hapmix-transitions-from-poisson-switch-points.md)
+- [Collapse of the forward sum for the HAPMIX transitions](collapse-of-the-forward-sum-for-hapmix.md)
+- [Diploid HAPMIX hidden Markov model](diploid-hapmix-hidden-markov-model.md)
 - [Archaic introgression detection](archaic-introgression-detection/README.md)
 
 ## Products of approximate conditionals

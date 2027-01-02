@@ -70,6 +70,9 @@ theorem restriction_mean_cross_covariance {n : ℕ} (f g : BoolCube n → ℝ) (
     · by_cases l : S⊆R <;> by_cases r : S⊆T <;> simp [l,r,z,subset_inter_iff]
   refine ⟨all ..,?_,?_⟩
   · simpa [sq] using all f f A A
-  · intro dis; rw [all,Finset.disjoint_iff_inter_eq_empty.mp dis]; simp
+  · intro dis; rw [all,Finset.disjoint_iff_inter_eq_empty.mp dis]
+    refine sum_eq_zero fun S hS => ?_
+    obtain ⟨ne,sub⟩ := (mem_filter.mp hS).2
+    exact absurd (subset_empty.mp sub) ne
 
 end BooleanCube

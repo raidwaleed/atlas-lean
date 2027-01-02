@@ -45,6 +45,28 @@ starting at $n=\lceil 4r/\delta\rceil$ and multiplying $n$ by four while
 $4n\delta\le R$. Independence concerns the bands for one fixed color,
 not the open and closed crossing events.
 
+A second route stays with Euclidean annuli instead of graph-distance bands:
+
+- On the triangular lattice with mesh $\delta$, mark sites open
+  independently with chance $1/2$. In a discrete $m\times n$ rectangle let
+  $E$ mean that an open path confined to the rectangle connects its two
+  edges of length $m$. Show that $\Pr(E)\ge q(m/n)$ for a strictly positive
+  function $q$ independent of the mesh and scale (used
+  without proof in Sun, 2011, §3.2, p. 173, citing L. Russo, *A note on
+  percolation*, 1978, and P. D. Seymour and D. J. A. Welsh, *Percolation
+  probabilities on the square lattice*, 1978).
+- Prove that there are $p_0>0$ and $c_0$ such that, for critical
+  Bernoulli($1/2$) site percolation on the triangular lattice of mesh
+  $\delta$, every $w\in\mathbb C$ and every $\rho\ge c_0\delta$, the annulus
+  centered at $w$ with radii $\rho$ and $3\rho$ contains a circuit of
+  closed sites around $w$ with probability at least $p_0$ (not covered in
+  Sun, 2011, §3.2).
+- Prove that, for critical Bernoulli($1/2$) site percolation on the
+  triangular lattice of mesh $\delta$, the events that the disjoint
+  half-open annuli $\{z:3^jr\le|z-w|<3^{j+1}r\}$, $0\le j<k$, contain
+  circuits of closed sites around $w$ are independent (not covered in Sun,
+  2011, §3.2).
+
 ## Sources
 
 - The bound is derived here from the Russo–Seymour–Welsh circuit estimate.

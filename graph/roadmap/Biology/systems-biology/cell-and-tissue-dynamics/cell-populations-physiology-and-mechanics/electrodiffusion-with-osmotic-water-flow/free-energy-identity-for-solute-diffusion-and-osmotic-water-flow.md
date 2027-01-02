@@ -30,7 +30,7 @@ $$
 
 with $|\nabla\mathbf u|$ the Frobenius norm. Moreover $I_p\ge 0$ and $J_p\ge 0$ for every $t\in[a,b]$, and if $a_k=0$ on $\Gamma_t$ for every $t\in[a,b]$ and every $k$, then $G_S+E_{\mathrm{elas}}$ is nonincreasing on $[a,b]$.
 
-## Expansion
+## Proof sketch
 
 Multiply the solute equation by $\mu_k$, integrate over each subdomain, and use the transport theorem on the moving domains; the boundary terms on $\Gamma$ combine, through the solute flux condition and the slip condition, into the contribution $-\sum_k[\mu_k]\,(j_k+a_k)-[\pi_w]\,j_w$ to $\frac{d}{dt}G_S$ (the source's (2.26)-(2.27), with $[\omega]-\sum_k[\mu_kc_k]=[\pi_w]$). Testing Stokes with $\mathbf u$ gives viscous dissipation and the boundary work $[\Sigma_m\mathbf n]\cdot\mathbf u$; force balance and the hyperelastic identity turn the part along $\partial_t\mathbf X$ into $-\frac{d}{dt}E_{\mathrm{elas}}$, and the slip condition leaves $[\mathbf n\cdot\Sigma_m\mathbf n]j_w$. Adding the two leaves exactly $-[\pi_w]j_w+[\mathbf n\cdot\Sigma_m\mathbf n]j_w=-[\widehat{\psi_w}]j_w$; the requirement that this cancellation work is what forces the definition of $\pi_w$ as minus the Legendre transform of $\omega$. Under zero flow, $[\widehat{\psi_w}]=[p-k_BT\sum_kc_k]$, the van 't Hoff statement that water moves down the difference of mechanical and osmotic pressure.
 

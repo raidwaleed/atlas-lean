@@ -9,7 +9,7 @@ In [matching with slot-specific priorities](matching-with-slot-specific-prioriti
 
 ## Proof depends on
 
-- [Adding contracts of a new agent improves every slot](adding-contracts-of-a-new-agent-improves-every-slot.md)
+- [Adding contracts of a new agent leaves every slot weakly better off](adding-contracts-of-a-new-agent-improves-every-slot.md)
 - [Slot assignments improve during the cumulative offer process](slot-assignments-improve-during-the-cumulative-offer-process.md)
 - [Slot-stable slot-outcomes project to stable outcomes](slot-stable-slot-outcomes-project-to-stable-outcomes.md)
 

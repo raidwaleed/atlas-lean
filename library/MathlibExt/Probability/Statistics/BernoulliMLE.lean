@@ -179,16 +179,18 @@ private theorem empPMF_true {k n : ℕ} (hkn : k ≤ n) :
 private theorem empPMF_false {k n : ℕ} (hkn : k ≤ n) :
     empPMF k n hkn false = ENNReal.ofReal (1 - (k : ℝ) / n) := rfl
 
+/- The law of a Boolean that is `true` with probability `q`. -/
+private noncomputable def bernoulliPMF (q : NNReal) (h : q ≤ 1) : PMF Bool :=
+  PMF.ofFintype (fun b => ((bif b then q else 1 - q : NNReal) : ENNReal)) (by simp [h])
+
 private theorem bernoulli_true_eq (q : NNReal) (h : q ≤ 1) :
-    PMF.bernoulli q h true = ENNReal.ofReal (q : ℝ) := by
-  have hb : (bif true then q else 1 - q) = q := by simp
-  rw [PMF.bernoulli_apply, hb, ← ENNReal.ofReal_coe_nnreal]
+    bernoulliPMF q h true = ENNReal.ofReal (q : ℝ) :=
+  ENNReal.ofReal_coe_nnreal.symm
 
 private theorem bernoulli_false_eq (q : NNReal) (h : q ≤ 1) :
-    PMF.bernoulli q h false = ENNReal.ofReal (1 - (q : ℝ)) := by
-  have hb : (bif false then q else 1 - q) = 1 - q := by simp
-  rw [PMF.bernoulli_apply, hb, ← ENNReal.ofReal_coe_nnreal, NNReal.coe_sub h]
-  simp
+    bernoulliPMF q h false = ENNReal.ofReal (1 - (q : ℝ)) := by
+  rw [← NNReal.coe_one, ← NNReal.coe_sub h, ENNReal.ofReal_coe_nnreal]
+  rfl
 
 private theorem surprisal_ofReal_of_pos {t : ℝ} (ht0 : 0 < t) :
     InformationTheory.surprisal (ENNReal.ofReal t) = ENNReal.ofReal (-Real.logb 2 t) := by
@@ -199,7 +201,7 @@ private theorem surprisal_ofReal_of_pos {t : ℝ} (ht0 : 0 < t) :
   rw [ite_eq_right hne, ENNReal.toReal_ofReal ht0.le]
 
 private theorem empPMF_eq_bernoulli {k n : ℕ} (hkn : k ≤ n) (q : NNReal) (h : q ≤ 1)
-    (hq : (q : ℝ) = (k : ℝ) / n) : empPMF k n hkn = PMF.bernoulli q h := by
+    (hq : (q : ℝ) = (k : ℝ) / n) : empPMF k n hkn = bernoulliPMF q h := by
   apply PMF.ext
   intro b
   cases b
@@ -208,7 +210,7 @@ private theorem empPMF_eq_bernoulli {k n : ℕ} (hkn : k ≤ n) (q : NNReal) (h 
 
 private theorem crossEntropy_emp_bernoulli_eq {k n : ℕ} (hkn : k ≤ n)
     (q : NNReal) (h : q ≤ 1) (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
-    InformationTheory.crossEntropy (empPMF k n hkn) (PMF.bernoulli q h)
+    InformationTheory.crossEntropy (empPMF k n hkn) (bernoulliPMF q h)
       = ENNReal.ofReal ((k : ℝ) / n) * ENNReal.ofReal (-Real.logb 2 (q : ℝ))
         + ENNReal.ofReal (1 - (k : ℝ) / n) * ENNReal.ofReal (-Real.logb 2 (1 - (q : ℝ))) := by
   unfold InformationTheory.crossEntropy
@@ -218,7 +220,7 @@ private theorem crossEntropy_emp_bernoulli_eq {k n : ℕ} (hkn : k ≤ n)
 
 private theorem crossEntropy_emp_bernoulli_ne_top {k n : ℕ} (hkn : k ≤ n)
     (q : NNReal) (h : q ≤ 1) (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
-    InformationTheory.crossEntropy (empPMF k n hkn) (PMF.bernoulli q h) ≠ ∞ := by
+    InformationTheory.crossEntropy (empPMF k n hkn) (bernoulliPMF q h) ≠ ∞ := by
   have hCE := crossEntropy_emp_bernoulli_eq hkn q h hq0 hq1
   rw [hCE, ne_eq, ENNReal.add_eq_top, not_or]
   exact ⟨ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top,
@@ -226,7 +228,7 @@ private theorem crossEntropy_emp_bernoulli_ne_top {k n : ℕ} (hkn : k ≤ n)
 
 private theorem crossEntropy_toReal_emp_bernoulli {k n : ℕ} (hkn : k ≤ n)
     (q : NNReal) (h : q ≤ 1) (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
-    (InformationTheory.crossEntropy (empPMF k n hkn) (PMF.bernoulli q h)).toReal
+    (InformationTheory.crossEntropy (empPMF k n hkn) (bernoulliPMF q h)).toReal
       = ((k : ℝ) / n) * (-Real.logb 2 (q : ℝ))
         + (1 - (k : ℝ) / n) * (-Real.logb 2 (1 - (q : ℝ))) := by
   have hCE := crossEntropy_emp_bernoulli_eq hkn q h hq0 hq1
@@ -247,7 +249,7 @@ private theorem crossEntropy_toReal_emp_bernoulli {k n : ℕ} (hkn : k ≤ n)
 
 private theorem crossEntropy_emp_bernoulli_self {k n : ℕ} (hkn : k ≤ n)
     (q : NNReal) (h : q ≤ 1) (hq : (q : ℝ) = (k : ℝ) / n) :
-    InformationTheory.crossEntropy (empPMF k n hkn) (PMF.bernoulli q h)
+    InformationTheory.crossEntropy (empPMF k n hkn) (bernoulliPMF q h)
       = ENNReal.ofReal (InformationTheory.shannonEntropy (empPMF k n hkn)) := by
   rw [empPMF_eq_bernoulli hkn q h hq]
   exact (InformationTheory.crossEntropy_eq_shannonEntropy_iff _ _).mpr rfl
@@ -256,7 +258,7 @@ private theorem log_likelihood_bridge {n k : ℕ} (hn : 0 < n) (hkn : k ≤ n)
     (q : NNReal) (h : q ≤ 1) (hq0 : 0 < (q : ℝ)) (hq1 : (q : ℝ) < 1) :
     Real.log ((q : ℝ) ^ k * (1 - (q : ℝ)) ^ (n - k))
       = -((n : ℝ) * Real.log 2)
-        * (InformationTheory.crossEntropy (empPMF k n hkn) (PMF.bernoulli q h)).toReal := by
+        * (InformationTheory.crossEntropy (empPMF k n hkn) (bernoulliPMF q h)).toReal := by
   have h1q0 : (0 : ℝ) < 1 - (q : ℝ) := sub_pos.mpr hq1
   have e1 := log_likelihood_eq hkn _ (ne_of_gt hq0) (ne_of_gt h1q0)
   have e2 := crossEntropy_toReal_emp_bernoulli hkn q h hq0 hq1
@@ -301,12 +303,12 @@ private theorem pow_mul_pow_le_and_eq_imp_at_sample {n k : ℕ} (hn : 0 < n)
         exact_mod_cast hphat1.le
       have eθ : Real.log (θ ^ k * (1 - θ) ^ (n - k)) = -((n : ℝ) * Real.log 2)
           * (InformationTheory.crossEntropy (empPMF k n hkn.le)
-            (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)).toReal :=
+            (bernoulliPMF ⟨θ, hθ0'.le⟩ hθle)).toReal :=
         log_likelihood_bridge hn hkn.le _ hθle hθ0' hθ1'
       have ephat : Real.log (((k : ℝ) / n) ^ k * (1 - (k : ℝ) / n) ^ (n - k))
           = -((n : ℝ) * Real.log 2)
           * (InformationTheory.crossEntropy (empPMF k n hkn.le)
-            (PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle)).toReal :=
+            (bernoulliPMF ⟨(k : ℝ) / n, hphat0.le⟩ hphatle)).toReal :=
         log_likelihood_bridge hn hkn.le _ hphatle hphat0 hphat1
       have hCEeq := crossEntropy_emp_bernoulli_self hkn.le _ hphatle rfl
       have hneθ := crossEntropy_emp_bernoulli_ne_top hkn.le _ hθle hθ0' hθ1'
@@ -314,24 +316,24 @@ private theorem pow_mul_pow_le_and_eq_imp_at_sample {n k : ℕ} (hn : 0 < n)
         neg_lt_zero.mpr (mul_pos hnR (Real.log_pos one_lt_two))
       refine ⟨?_, fun hcon => ?_⟩
       · have hGibbs := InformationTheory.shannonEntropy_le_crossEntropy
-          (empPMF k n hkn.le) (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
+          (empPMF k n hkn.le) (bernoulliPMF ⟨θ, hθ0'.le⟩ hθle)
         rw [← Real.log_le_log_iff hLHS hRHS, eθ, ephat, hCEeq]
         exact mul_le_mul_of_nonpos_left (ENNReal.toReal_mono hneθ hGibbs) hCneg.le
       · have hlogeq := congrArg Real.log hcon
         rw [eθ, ephat, hCEeq] at hlogeq
         have hGibbsEq : InformationTheory.crossEntropy (empPMF k n hkn.le)
-              (PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle)
+              (bernoulliPMF ⟨θ, hθ0'.le⟩ hθle)
             = ENNReal.ofReal (InformationTheory.shannonEntropy (empPMF k n hkn.le)) :=
           (ENNReal.toReal_eq_toReal_iff' hneθ ENNReal.ofReal_ne_top).mp
             (mul_left_cancel₀ hCneg.ne hlogeq)
-        have hbb : PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle
-            = PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle :=
+        have hbb : bernoulliPMF ⟨θ, hθ0'.le⟩ hθle
+            = bernoulliPMF ⟨(k : ℝ) / n, hphat0.le⟩ hphatle :=
           ((InformationTheory.crossEntropy_eq_shannonEntropy_iff _ _).mp hGibbsEq).trans
             (empPMF_eq_bernoulli hkn.le _ hphatle rfl)
         have hOfReal : ENNReal.ofReal θ = ENNReal.ofReal ((k : ℝ) / n) :=
-          calc ENNReal.ofReal θ = PMF.bernoulli ⟨θ, hθ0'.le⟩ hθle true :=
+          calc ENNReal.ofReal θ = bernoulliPMF ⟨θ, hθ0'.le⟩ hθle true :=
                 (bernoulli_true_eq _ hθle).symm
-            _ = PMF.bernoulli ⟨(k : ℝ) / n, hphat0.le⟩ hphatle true := by rw [hbb]
+            _ = bernoulliPMF ⟨(k : ℝ) / n, hphat0.le⟩ hphatle true := by rw [hbb]
             _ = ENNReal.ofReal ((k : ℝ) / n) := bernoulli_true_eq _ hphatle
         exact (ENNReal.ofReal_eq_ofReal_iff hθ0'.le hphat0.le).mp hOfReal
 

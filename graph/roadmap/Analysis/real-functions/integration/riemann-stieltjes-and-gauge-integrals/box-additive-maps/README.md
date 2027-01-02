@@ -12,4 +12,4 @@ Subdividing a cell changes neither its total volume nor the value of any other b
 
 ## In Mathlib
 
-- [Euclidean volume acting by scalar multiplication](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/BoxIntegral/Partition/Measure.lean#L140 "BoxIntegral.BoxAdditiveMap.volume") (`Analysis/BoxIntegral/Partition/Measure`)
+- [Euclidean volume acting by scalar multiplication](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/BoxIntegral/Partition/Measure.lean#L143 "BoxIntegral.BoxAdditiveMap.volume") (`Analysis/BoxIntegral/Partition/Measure`)

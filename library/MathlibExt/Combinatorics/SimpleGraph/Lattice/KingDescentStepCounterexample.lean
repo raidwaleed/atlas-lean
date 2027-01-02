@@ -203,76 +203,17 @@ theorem kda_interior_eq :
     jil_offSupportInterior kda_stairDR =
       {(![1, 2] : Site 2), (![2, 2] : Site 2), (![3, 1] : Site 2)} := by
   ext z
-  rw [jil_mem_offSupportInterior, jec_mem_leftRegion, kda_stairDR_raycount]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  have mkEq : ∀ c0 c1 : ℤ, (z = (![c0, c1] : Site 2) ↔ z 0 = c0 ∧ z 1 = c1) := fun c0 c1 =>
-    ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
-     fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
-  rw [mkEq 1 2, mkEq 2 2, mkEq 3 1]
-  have h13 : ¬ (z 0 = 1 ∧ z 1 = 3 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
-    c ((mkEq 1 3).mpr ⟨a, b⟩ ▸ kda_on_13)
-  have h23 : ¬ (z 0 = 2 ∧ z 1 = 3 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
-    c ((mkEq 2 3).mpr ⟨a, b⟩ ▸ kda_on_23)
-  have h32 : ¬ (z 0 = 3 ∧ z 1 = 2 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
-    c ((mkEq 3 2).mpr ⟨a, b⟩ ▸ kda_on_32)
-  have h33 : ¬ (z 0 = 3 ∧ z 1 = 3 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
-    c ((mkEq 3 3).mpr ⟨a, b⟩ ▸ kda_on_33)
-  have h41 : ¬ (z 0 = 4 ∧ z 1 = 1 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
-    c ((mkEq 4 1).mpr ⟨a, b⟩ ▸ kda_on_41)
-  have h42 : ¬ (z 0 = 4 ∧ z 1 = 2 ∧ z ∉ kda_stairDR.support) := fun ⟨a, b, c⟩ =>
-    c ((mkEq 4 2).mpr ⟨a, b⟩ ▸ kda_on_42)
-  set R : ℤ → ℤ → ℕ := fun a b =>
-      (if 0 ≤ a - 1 ∧ 1 ≤ b - 1 ∧ b - 1 ≤ 1 + (2 : ℤ) - 1 then 1 else 0)
-      + (if 3 ≤ a - 1 ∧ 2 ≤ b - 1 ∧ b - 1 ≤ 2 + (1 : ℤ) - 1 then 1 else 0)
-      + (if 4 ≤ a - 1 ∧ 0 ≤ b - 1 ∧ b - 1 ≤ 0 + (2 : ℤ) - 1 then 1 else 0)
-      + (if 2 ≤ a - 1 ∧ 0 ≤ b - 1 ∧ b - 1 ≤ 0 + (1 : ℤ) - 1 then 1 else 0) with hR
-  have bounds : ∀ a b : ℤ, ¬ Even (R a b) → (1 ≤ b ∧ b ≤ 3) ∧ 1 ≤ a := by
-    intro a b hodd
-    refine ⟨⟨?_, ?_⟩, ?_⟩ <;>
-    · by_contra hcon
-      revert hodd
-      simp only [hR]
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_right (by omega)]
-      decide
-  have evenBig : ∀ a b : ℤ, 1 ≤ b → b ≤ 3 → 5 ≤ a → Even (R a b) := by
-    intro a b _ _ ha
-    simp only [hR]
-    rcases (by omega : b = 1 ∨ b = 2 ∨ b = 3) with hb | hb | hb <;> subst hb
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
-          ite_eq_left (by omega)]; decide
-    · rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_left (by omega),
-          ite_eq_right (by omega)]; decide
-    · rw [ite_eq_left (by omega), ite_eq_left (by omega), ite_eq_right (by omega),
-          ite_eq_right (by omega)]; decide
+  obtain ⟨a, b, rfl⟩ : ∃ a b : ℤ, z = ![a, b] :=
+    ⟨z 0, z 1, by simp [funext_iff, Fin.forall_fin_two]⟩
   constructor
-  · rintro ⟨hoff, hodd⟩
-    have hoddR : ¬ Even (R (z 0) (z 1)) := by simpa only [hR] using hodd
-    obtain ⟨⟨hb1, hb2⟩, ha1⟩ := bounds (z 0) (z 1) hoddR
-    have ha2 : z 0 ≤ 4 := by
-      by_contra hcon
-      exact hoddR (evenBig (z 0) (z 1) hb1 hb2 (by omega))
-    rcases (by omega : z 0 = 1 ∨ z 0 = 2 ∨ z 0 = 3 ∨ z 0 = 4) with h0 | h0 | h0 | h0 <;>
-      rcases (by omega : z 1 = 1 ∨ z 1 = 2 ∨ z 1 = 3) with h1 | h1 | h1
-    · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-    · exact Or.inl ⟨h0, h1⟩
-    · exact absurd ⟨h0, h1, hoff⟩ h13
-    · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-    · exact Or.inr (Or.inl ⟨h0, h1⟩)
-    · exact absurd ⟨h0, h1, hoff⟩ h23
-    · exact Or.inr (Or.inr ⟨h0, h1⟩)
-    · exact absurd ⟨h0, h1, hoff⟩ h32
-    · exact absurd ⟨h0, h1, hoff⟩ h33
-    · exact absurd ⟨h0, h1, hoff⟩ h41
-    · exact absurd ⟨h0, h1, hoff⟩ h42
-    · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-  · rintro (⟨h0, h1⟩ | ⟨h0, h1⟩ | ⟨h0, h1⟩)
-    · refine ⟨((mkEq 1 2).mpr ⟨h0, h1⟩) ▸ kda_off_12, ?_⟩
-      simp only [h0, h1]; decide
-    · refine ⟨((mkEq 2 2).mpr ⟨h0, h1⟩) ▸ kda_off_22, ?_⟩
-      simp only [h0, h1]; decide
-    · refine ⟨((mkEq 3 1).mpr ⟨h0, h1⟩) ▸ kda_off_31, ?_⟩
-      simp only [h0, h1]; decide
+  · rw [jil_mem_offSupportInterior, jec_mem_leftRegion, kda_stairDR_raycount, Nat.even_iff]
+    rintro ⟨hoff, hodd⟩
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] at hodd
+    obtain ⟨_, _, _, _⟩ : 1 ≤ a ∧ a ≤ 4 ∧ 1 ≤ b ∧ b ≤ 3 := by split_ifs at hodd <;> omega
+    interval_cases a <;> interval_cases b <;>
+      simp_all [kda_on_13, kda_on_23, kda_on_32, kda_on_33, kda_on_41, kda_on_42]
+  · rintro (h | h | h) <;> rw [h]
+    exacts [kda_mem_interior_12, kda_mem_interior_22, kda_mem_interior_31]
 
 /-- The fourteen sites of `kda_stairDR`. -/
 theorem kda_support_cells (p : Site 2) (hp : p ∈ kda_stairDR.support) :
@@ -295,67 +236,9 @@ theorem kda_support_cells (p : Site 2) (hp : p ∈ kda_stairDR.support) :
 
 /-- The walk `kda_stairDR` is 4-thin. -/
 theorem kda_stairDR_fourThin : mci_FourThin kda_stairDR := by
-  intro u v hu hv hadj
-  have edges_mem : ∀ e : Sym2 (Site 2),
-      (e = s((![0, 1] : Site 2), (![0, 2] : Site 2)) ∨
-       e = s((![0, 2] : Site 2), (![0, 3] : Site 2)) ∨
-       e = s((![0, 3] : Site 2), (![1, 3] : Site 2)) ∨
-       e = s((![1, 3] : Site 2), (![2, 3] : Site 2)) ∨
-       e = s((![2, 3] : Site 2), (![3, 3] : Site 2)) ∨
-       e = s((![3, 3] : Site 2), (![3, 2] : Site 2)) ∨
-       e = s((![3, 2] : Site 2), (![4, 2] : Site 2)) ∨
-       e = s((![4, 2] : Site 2), (![4, 1] : Site 2)) ∨
-       e = s((![4, 1] : Site 2), (![4, 0] : Site 2)) ∨
-       e = s((![4, 0] : Site 2), (![3, 0] : Site 2)) ∨
-       e = s((![3, 0] : Site 2), (![2, 0] : Site 2)) ∨
-       e = s((![2, 0] : Site 2), (![2, 1] : Site 2)) ∨
-       e = s((![2, 1] : Site 2), (![1, 1] : Site 2)) ∨
-       e = s((![1, 1] : Site 2), (![0, 1] : Site 2))) →
-      e ∈ kda_stairDR.edges := by
-    rintro e (h|h|h|h|h|h|h|h|h|h|h|h|h|h) <;> subst h <;> unfold kda_stairDR <;>
-      simp only [SimpleGraph.Walk.edges_append, SimpleGraph.Walk.edges_copy,
-        SimpleGraph.Walk.edges_reverse, List.mem_append, List.mem_reverse]
-    · left; have := ksd_vsegUp_edge_mem' 0 1 2 1 (by norm_num) (by norm_num); simpa using this
-    · left; have := ksd_vsegUp_edge_mem' 0 1 2 2 (by norm_num) (by norm_num); simpa using this
-    · right; left; have := ksd_hsegRight_edge_mem' 3 0 3 0 (by norm_num) (by norm_num)
-      simpa using this
-    · right; left; have := ksd_hsegRight_edge_mem' 3 0 3 1 (by norm_num) (by norm_num)
-      simpa using this
-    · right; left; have := ksd_hsegRight_edge_mem' 3 0 3 2 (by norm_num) (by norm_num)
-      simpa using this
-    · right; right; left
-      have := ksd_vsegUp_edge_mem' 3 2 1 2 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-    · right; right; right; left
-      have := ksd_hsegRight_edge_mem' 2 3 1 3 (by norm_num) (by norm_num); simpa using this
-    · right; right; right; right; left
-      have := ksd_vsegUp_edge_mem' 4 0 2 1 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-    · right; right; right; right; left
-      have := ksd_vsegUp_edge_mem' 4 0 2 0 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-    · right; right; right; right; right; left
-      have := ksd_hsegRight_edge_mem' 0 2 2 3 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-    · right; right; right; right; right; left
-      have := ksd_hsegRight_edge_mem' 0 2 2 2 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-    · right; right; right; right; right; right; left
-      have := ksd_vsegUp_edge_mem' 2 0 1 0 (by norm_num) (by norm_num); simpa using this
-    · right; right; right; right; right; right; right
-      have := ksd_hsegRight_edge_mem' 1 0 2 1 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-    · right; right; right; right; right; right; right
-      have := ksd_hsegRight_edge_mem' 1 0 2 0 (by norm_num) (by norm_num); rw [Sym2.eq_swap]
-      simpa using this
-  have hu14 := kda_support_cells u hu
-  have hv14 := kda_support_cells v hv
-  apply edges_mem
-  rcases hu14 with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-    rcases hv14 with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-      first
-        | (exfalso; revert hadj; rw [hypercubicLattice_adj, Fin.sum_univ_two]; decide)
-        | (revert hadj; decide)
+  have h : ∀ u ∈ kda_stairDR.support, ∀ v ∈ kda_stairDR.support,
+      ∑ i, (u i - v i).natAbs = 1 → s(u, v) ∈ kda_stairDR.edges := by decide +kernel
+  exact fun u v hu hv => h u hu v hv
 
 /-- One-step king descent: every off-support interior site `z ≠ seed` has its left, lower-left,
 lower, or lower-right neighbour in the off-support interior. -/

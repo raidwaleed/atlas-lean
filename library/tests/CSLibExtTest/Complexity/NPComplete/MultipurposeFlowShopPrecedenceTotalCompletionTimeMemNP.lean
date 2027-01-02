@@ -13,12 +13,12 @@ import all CSLibExt.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCom
 /-!
 # MPM flow shop with precedence constraints and total completion time belongs to NP: tests
 
-The verifier that NP membership provides, run on encoded instances and certificates: one stage
-with one machine and two unit jobs, job `0` preceding job `1`. Starting job `j` at time `j`
-completes the jobs at times `1` and `2`, so the running sums are `0, 1, 3`: the verifier accepts
-this certificate for the bound `K = 3` and rejects it for `K = 2`. It rejects starting job `1`
-first, which breaks the precedence pair although the running sums are recomputed from the new
-completion times, and it rejects the encoding of the good certificate cut short by one bit.
+The verifier on decoded instances and certificates: one stage with one machine and two unit
+jobs, job `0` preceding job `1`. Starting job `j` at time `j` completes the jobs at times `1`
+and `2`, so the running sums are `0, 1, 3`: the verifier accepts this certificate for the bound
+`K = 3` and rejects it for `K = 2`. It rejects starting job `1` first, which breaks the precedence
+pair although the running sums are recomputed from the new completion times. The good certificate's
+encoding cut short by one bit fails to decode.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTimeMemNP
@@ -42,24 +42,19 @@ private abbrev swapped : Cert :=
 -- `K = 3` or `K = 2`.
 
 -- Accepted at the exact budget `K = 3`.
-example : verifier (bitEncode ((1, [[0]], [[1], [1]], [(0, 1)], 3) :
-    MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance), bitEncode good) = true := by
+example : verifier ((1, [[0]], [[1], [1]], [(0, 1)], 3), good) = true := by
   decide +kernel
 
 -- Rejected just below it.
-example : verifier (bitEncode ((1, [[0]], [[1], [1]], [(0, 1)], 2) :
-    MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance), bitEncode good) = false := by
+example : verifier ((1, [[0]], [[1], [1]], [(0, 1)], 2), good) = false := by
   decide +kernel
 
 -- Starting job `1` first breaks the pair `(0, 1)`.
-example : verifier (bitEncode ((1, [[0]], [[1], [1]], [(0, 1)], 3) :
-    MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance), bitEncode swapped) = false := by
+example : verifier ((1, [[0]], [[1], [1]], [(0, 1)], 3), swapped) = false := by
   decide +kernel
 
 -- A certificate that does not decode.
-example : verifier (bitEncode ((1, [[0]], [[1], [1]], [(0, 1)], 3) :
-    MultipurposeFlowShopPrecedenceTotalCompletionTimeInstance), (bitEncode good).dropLast) =
-      false := by
+example : bitDecode (α := Cert) (bitEncode good).dropLast = none := by
   decide +kernel
 
 end CSLibExtTest.Complexity.NPComplete.MultipurposeFlowShopPrecedenceTotalCompletionTimeMemNP

@@ -15,7 +15,8 @@ For distinct messages the difference $H(k, m) - H(k, m') - \delta$ is a nonzero 
 ## Depends on
 
 - [$\varepsilon$-almost-$\Delta$-universal and pairwise-unpredictable hash families](delta-universal-hash-families.md)
-- [One-time and multi-query security of Carter–Wegman MACs](carter-wegman-mac-security.md)
+- [One-time security of Carter–Wegman MACs with a uniform pad](carter-wegman-mac-security.md)
+- [Security of Carter–Wegman MACs with independent counter pads](carter-wegman-mac-counter-pads.md)
 - [Nonce-based and randomized Carter–Wegman MACs](nonce-based-carter-wegman.md)
 
 ## Sources

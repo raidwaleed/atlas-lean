@@ -19,8 +19,8 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 # Definitions moved from `MinimumCutLinearArrangementPlanarMaxDegreeThreeWanted`
 
 These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThreeWanted` use,
-moved here from that module so that their proofs can import them from `CSLibExt`.
+`WantedExt.Complexity.NPComplete.MinimumCutLinearArrangementPlanarMaxDegreeThreeWanted` used,
+moved here from that module, since retired, so that their proofs can import them from `CSLibExt`.
 -/
 
 @[expose] public section

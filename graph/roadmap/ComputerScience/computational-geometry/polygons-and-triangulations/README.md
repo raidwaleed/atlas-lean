@@ -1,7 +1,6 @@
 # Polygons and triangulations
 
 - [Simple polygons](simple-polygons.md)
-- [The complement of a simple polygon has at most two components](the-complement-of-a-simple-polygon-has-at-most-two-components.md)
 - [The complement of a simple polygon has at least two components](the-complement-of-a-simple-polygon-has-at-least-two-components.md)
 - [Jordan curve theorem for polygons](jordan-curve-theorem-for-polygons.md)
 - [The even–odd point-in-polygon test](the-evenodd-point-in-polygon-test.md)
@@ -44,9 +43,12 @@
 - [Balanced polygon-cutting theorem](balanced-polygon-cutting-theorem.md)
 - [Conformal visibility submaps](conformal-visibility-submaps.md)
 - [Size of a $\gamma$-granular conformal visibility submap](size-of-a-gamma-granular-conformal-visibility-submap.md)
-- [Lipton–Tarjan planar separator theorem](lipton-tarjan-planar-separator-theorem.md)
 - [Chazelle's deterministic linear-time polygon triangulation](chazelle-deterministic-linear-time-polygon-triangulation.md)
-- [Seidel's randomized algorithm for two-variable linear programming](seidel-s-randomized-incremental-algorithm-for.md)
+- [One-dimensional linear programming in linear time](one-dimensional-linear-programming-in-linear-time.md)
+- [A violated constraint contains the new lexicographic optimum](a-violated-constraint-contains-the-new-lexicographic-optimum.md)
+- [The two-dimensional lexicographic optimum changes with probability at most $2/m$](the-two-dimensional-lexicographic-optimum-changes-with-probability-at-most-two-over-m.md)
+- [Linear-time initialization for two-dimensional linear programming](linear-time-initialization-for-two-dimensional-linear-programming.md)
+- [Randomized linear programming in two dimensions](randomized-linear-programming-in-two-dimensions.md)
 - [Project vertical](project-vertical.md)
 - [Face pair](face-pair.md)
 - [Card eq two](card-eq-two.md)

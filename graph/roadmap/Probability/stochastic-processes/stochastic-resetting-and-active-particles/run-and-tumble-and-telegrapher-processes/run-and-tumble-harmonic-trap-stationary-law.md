@@ -1,8 +1,8 @@
-# Stationary Beta law and shape transition of a confined run-and-tumble particle
+# Stationary Beta law and shape transition of a harmonically confined run-and-tumble particle
 
-A one-dimensional run-and-tumble particle confined by a harmonic potential $U(x) = \frac{1}{2}\kappa x^2$ is trapped inside $[-v/\kappa, v/\kappa]$ with an exact Beta stationary density that transitions from unimodal passive-like to bimodal active boundary accumulation at $\gamma = \kappa$.
+The position of a one-dimensional run-and-tumble particle in the harmonic potential $U(x)=\frac12\kappa x^2$ has an exact Beta stationary density on $(-v/\kappa,v/\kappa)$. The density has a single maximum at $0$ for $\gamma>\kappa$, is constant for $\gamma=\kappa$, and diverges at both ends of the interval for $\gamma<\kappa$.
 
-Consider the confined one-dimensional run-and-tumble process $\dot{X}_t = -\kappa X_t + v \sigma_t$ with harmonic stiffness $\kappa > 0$, active speed $v > 0$, and dichotomous Poisson velocity $\sigma_t \in \{-1, +1\}$ flipping at rate $\gamma > 0$. Set the turning-point radius $x_e = v / \kappa > 0$. Because the drift satisfies $-\kappa x + v \le 0$ for $x \ge x_e$ and $-\kappa x - v \ge 0$ for $x \le -x_e$, any trajectory enters $[-x_e, x_e]$ and never leaves it once inside.
+Consider the confined one-dimensional run-and-tumble process $\dot{X}_t = -\kappa X_t + v \sigma_t$ with harmonic stiffness $\kappa > 0$, active speed $v > 0$, and dichotomous Poisson velocity $\sigma_t \in \{-1, +1\}$ flipping at rate $\gamma > 0$. Set the turning-point radius $x_e = v / \kappa > 0$. The drift satisfies $-\kappa x+v\le0$ for $x\ge x_e$ and $-\kappa x-v\ge0$ for $x\le-x_e$, so a trajectory never leaves $[-x_e,x_e]$ once it is inside. From every starting point, almost every trajectory enters this interval, because there is almost surely a stretch of time between two reversals that is long enough and in which the velocity points inward.
 
 On $(-x_e, x_e)$, the coupled stationary Fokker–Planck equations $0 = -\partial_x[(-\kappa x \pm v) P_\pm] \mp \gamma(P_+ - P_-)$ with zero total probability flux admit a unique normalized stationary probability density $p_{\mathrm{st}} = P_+ + P_-$, given by the symmetric Beta law
 
@@ -14,11 +14,11 @@ and zero outside $(-x_e, x_e)$. As the dimensionless persistence ratio $\gamma /
 
 ## Depends on
 
-- [One-dimensional run-and-tumble (telegrapher) process](one-dimensional-run-and-tumble-process.md)
+- [Orientation of a one-dimensional run-and-tumble motion](run-and-tumble-orientation.md)
 
 ## Proof depends on
 
-- [One-dimensional run-and-tumble (telegrapher) process](one-dimensional-run-and-tumble-process.md)
+- [Orientation of a one-dimensional run-and-tumble motion](run-and-tumble-orientation.md)
 - [Kac's telegrapher equation and its diffusive scaling limit](kac-telegrapher-equation-and-diffusive-limit.md)
 - [Beta density integrates to one](../../../distributions/continuous/beta-laws-and-order-statistics/beta-distribution/integral-beta-pdfreal.md)
 

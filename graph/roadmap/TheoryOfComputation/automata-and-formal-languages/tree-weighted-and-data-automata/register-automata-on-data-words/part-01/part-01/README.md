@@ -1,6 +1,7 @@
 # Register automata on data words (part-01) (part 1 of 15)
 
 - [Register automata on data words](register-automata-on-data-words.md)
+- [A lossy counter machine has finitely many reachable configurations exactly when its bad run encodings form a DRA language](lcm-finiteness-is-dra-membership-of-the-bad-encodings.md)
 - [Deterministic membership of one-register automata is undecidable](deterministic-membership-for-one-register-automata.md)
 - [Alternating register automata on data trees become undecidable with upward moves or two registers](alternating-register-automata-on-data-trees.md)
 - [Visibly pushdown register automata](visibly-pushdown-register-automata.md)
@@ -8,9 +9,9 @@
 - [Nonemptiness of one-way universal two-register automata is undecidable](nonemptiness-of-one-way-universal-two-register.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](bisimilarity-of-vpdra-sf-undecidable.md)
 - [Nested data class memory automaton](nested-data-class-memory-automaton.md)
+- [A nested data class memory automaton of level two for a two-counter machine](nested-automaton-of-level-two-for-a-two-counter-machine.md)
 - [Emptiness of nested data class memory automata of level two is undecidable](emptiness-of-level-two-nested-class-memory-automata.md)
 - [Emptiness of weak nested data class memory automata is decidable and Ackermann-hard](emptiness-of-weak-nested-class-memory-automata.md)
-- [Nonemptiness of alternating one-register automata on data ω-words is undecidable](nonemptiness-of-alternating-one-register.md)
 - [Synchronization of nondeterministic register automata is undecidable](synchronization-of-register-automata.md)
 - [Register automata with total register valuations](register-automata-with-total-valuations.md)
 - [Universality of register automata with two registers is undecidable](universality-of-two-register-automata-is-undecidable.md)

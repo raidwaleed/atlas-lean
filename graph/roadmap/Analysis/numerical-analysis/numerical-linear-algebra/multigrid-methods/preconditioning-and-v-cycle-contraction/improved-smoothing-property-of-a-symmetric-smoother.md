@@ -25,7 +25,7 @@ None.
 
 ## Related topics
 
-- [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md): the smoothing property in matrix norms.
+- [Hackbusch's smoothing property](hackbusch-smoothing-and-approximation-properties.md): the smoothing property in matrix norms.
 - [Weighted Jacobi smoothing for the one-dimensional model problem](../weighted-jacobi-smoothing-for-the-one-dimensional-model-problem.md)
 
 ## Sources

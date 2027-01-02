@@ -19,6 +19,10 @@ Let $G = (V, E)$ be a finite connected undirected simple graph with $|V| \ge 2$,
     \operatorname{stab}\bigl(\operatorname{stab}(c_1) + c_2\bigr) = \operatorname{stab}(c_1 + c_2).
     $$
 
+## Proof sketch
+
+First establish local confluence (the diamond property): if two distinct vertices $x \ne y$ are both unstable in $c$, then toppling $x$ adds $\mathbf{1}_{\{x, y\} \in E} \ge 0$ chips to $y$, leaving $y$ unstable; hence both orders $(x, y)$ and $(y, x)$ are legal and produce the identical configuration $c - \Delta_s e_x - \Delta_s e_y$ with the same toppling counts. Applying Newman's lemma to configurations together with their cumulative toppling counts (each toppling subtracts one from the nonnegative potential $\Phi(c) = \mathbf{1}^\top \Delta_s^{-1} c$) yields uniqueness of both $\operatorname{stab}(c)$ and the odometer $u$. For the least-action property, if $w \in \mathbb{Z}_{\ge 0}^{\tilde{V}}$ satisfies $c - \Delta_s w < \deg_G$ on $\tilde{V}$, induction along the legal sequence $(v_1, \dots, v_k)$ (with $u_r,c_r$ the counts and configuration after $r$ steps) proves $u_r \le w$ at every step $r$ (at the first step where $u_r(v_r)$ would exceed $w(v_r)$, $w(v_r) = u_{r-1}(v_r)$ and $w(y) \ge u_{r-1}(y)$ for $y \ne v_r$ would force $(c - \Delta_s w)(v_r) \ge c_{r-1}(v_r) \ge \deg_G(v_r)$, a contradiction). Finally, any legal sequence for $c_1$ remains legal for $c_1 + c_2$ because $c_2 \ge 0$, so Abelian commutativity follows from uniqueness of stabilization.
+
 ## Sources
 
 - D. Dhar, ["Self-organized critical state of sandpile automaton models"](https://doi.org/10.1103/PhysRevLett.64.1613), *Physical Review Letters* 64 (1990), no. 14, 1613–1616.

@@ -4,6 +4,8 @@ If the restricted chase of the rule set $R_M$ fails to terminate on some databas
 
 **Lemma.** Let $M$ be a [machine](non-recurrence-through-a-machine-state.md) with a designated state $q_r$, and let $R_M$ be its [rule set with emergency brakes](rule-set-simulating-a-machine.md). If, for some database $D$, the pair $\langle R_M, D \rangle$ has an infinite [restricted chase sequence](restricted-chase-sequences.md), then there is a configuration $\rho$ of $M$ such that $\langle R_M, D_\rho \rangle$ has an infinite restricted chase sequence.
 
+As stated (for every database) this fails: see the counterexample in the change that added this sentence; the source's proof of Lemma 25 has the same gap.
+
 ## Depends on
 
 - [Non-recurrence of a nondeterministic Turing machine through a state](non-recurrence-through-a-machine-state.md), for configurations

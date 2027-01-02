@@ -1,18 +1,22 @@
 # Riskiness is the reciprocal of the indifferent CARA coefficient
 
-For a gamble $g$ as on [the riskiness index page](riskiness-index-duality-characterization.md), the riskiness $R(g)$ is $1/\alpha$, where $\alpha > 0$ is the coefficient of absolute risk aversion of the constant-absolute-risk-aversion utility $u_\alpha(x) = -e^{-\alpha x}$ that is indifferent between taking and not taking $g$, that is, $\mathbb{E}[u_\alpha(w + g)] = u_\alpha(w)$ at a wealth $w$. A CARA agent $u_\beta$ with $0 < \beta < \alpha$ accepts $g$, and one with $\beta > \alpha$ rejects it.
+Let $\Omega$ be a finite probability space in which every point has positive probability, and let $g : \Omega \to \mathbb{R}$ be a gamble: $g$ takes a negative value and $\mathbb{E}[g] > 0$. Its [riskiness](riskiness-index-duality-characterization.md) $R(g)$ is the unique positive number with $\mathbb{E}[e^{-g/R(g)}] = 1$. For $\alpha > 0$ let $u_\alpha(x) = -e^{-\alpha x}$ be the [CARA (exponential) utility](../../arrow-pratt-measures-of-risk-aversion/cara-utility.md) with parameter $\alpha$; CARA stands for constant absolute risk aversion. An agent with utility $u$ accepts $g$ at wealth $w$ if $\mathbb{E}[u(w + g)] > u(w)$, rejects it otherwise, and is indifferent if $\mathbb{E}[u(w + g)] = u(w)$.
 
-Proof (from (3.1) and the form of CARA utilities): $\mathbb{E}[u_\alpha(w+g)] = u_\alpha(w)$ reads $e^{-\alpha w}\,\mathbb{E}[e^{-\alpha g}] = e^{-\alpha w}$, which is $\mathbb{E}[e^{-g/R(g)}] = 1$ with $\alpha = 1/R(g)$.
+Then, for every wealth $w \in \mathbb{R}$:
 
-## Depends on
+1. for $\alpha > 0$, the agent $u_\alpha$ is indifferent at $w$ if and only if $\alpha = 1/R(g)$;
+2. for $0 < \beta < 1/R(g)$, the agent $u_\beta$ accepts $g$ at $w$;
+3. for $\beta > 1/R(g)$, one has $\mathbb{E}[u_\beta(w + g)] < u_\beta(w)$, so the agent $u_\beta$ rejects $g$ at $w$.
 
-- [The Aumann–Serrano riskiness index and its axiomatic characterization](riskiness-index-duality-characterization.md)
-- [CARA (exponential) utility](../../arrow-pratt-measures-of-risk-aversion/cara-utility.md)
-- [CARA utility has constant absolute risk aversion](../../arrow-pratt-measures-of-risk-aversion/absolute-risk-aversion-cara-utility.md)
+The utility $u_{1/R(g)}$ has the [coefficient of absolute risk aversion](../../arrow-pratt-measures-of-risk-aversion/absolute-risk-aversion.md) $1/R(g)$ at every wealth ([CARA utility has constant absolute risk aversion](../../arrow-pratt-measures-of-risk-aversion/absolute-risk-aversion-cara-utility.md)). So $R(g) = 1/\alpha$, where $\alpha$ is the coefficient of the one agent $u_\alpha$ with $\alpha > 0$ that is indifferent to $g$.
 
-## Proof depends on
+## Remarks
 
-None beyond the statement prerequisites: the proof above substitutes the CARA utility into the equation that defines the riskiness.
+The source's claims beyond the statement above. The source takes for a gamble any real random variable with finitely many values, each with positive probability, at least one of them negative, and with positive expectation. The statement holds for these too. Derived here: every expectation above depends only on the distribution of the gamble, so one can take for $\Omega$ the set of its values.
+
+## Proof sketch
+
+For $a > 0$ one has $\mathbb{E}[u_a(w + g)] = u_a(w)\,\mathbb{E}[e^{-a g}]$, and $u_a(w) < 0$. So the agent $u_a$ is indifferent, accepts $g$, or has $\mathbb{E}[u_a(w + g)] < u_a(w)$ according as $f(a) = \mathbb{E}[e^{-a g}] - 1$ is zero, negative or positive. The function $f$ is strictly convex with $f(0) = 0$, $f'(0) = -\mathbb{E}[g] < 0$ and $f(1/R(g)) = 0$. So $f < 0$ on $(0, 1/R(g))$ and $f > 0$ beyond $1/R(g)$.
 
 ## Sources
 

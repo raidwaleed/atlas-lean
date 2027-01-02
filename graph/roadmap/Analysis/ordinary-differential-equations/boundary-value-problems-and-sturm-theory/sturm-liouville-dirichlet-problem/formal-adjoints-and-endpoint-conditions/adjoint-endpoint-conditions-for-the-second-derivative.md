@@ -19,4 +19,4 @@ For $A u=u''$ on the unit interval take $u,v\in C^2([0,1];\mathbb C)$. The adjoi
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=8), §10.2, definition of adjoint boundary conditions after (10.7) and Example 10.10, printed pp. 251–252; endpoint notation on p. 250.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 10, §10.2, definition of adjoint boundary conditions after (10.7) and Example 10.10, printed pp. 251–252; endpoint notation on p. 250.

@@ -16,7 +16,7 @@ and the number of contractions is the number of internal edges of $T$. A greedy 
 
 ## Expansion
 
-Minimizing flips is not the same as making all labels equal, which would take $\min\{\#\mathrm{Spe}, \#\mathrm{Dup}\}$ flips: one flip of a central node followed by contractions merges a whole neighbourhood into one node, reducing the eccentricity of the centre by one. Each round lowers the diameter by two, giving $\lceil \mathrm{diam}/2\rceil - 1$ rounds before a star remains. For the approximation, any optimal path must contract every bad edge and spend at least one flip or good-edge contraction per bad subtree, while the algorithm contracts only bad edges and uses at most the number of bad edges plus twice the number of bad subtrees in flips. Comparing the two-sided contraction (both trees to stars) with contract-then-extend costs at most one extra flip per subtree pair.
+Minimizing flips is not the same as making all labels equal, which would take $\min\{\#\mathrm{Spe}, \#\mathrm{Dup}\}$ flips: one flip of a central node followed by contractions merges a whole neighbourhood into one node, reducing the eccentricity of the centre by one. This gives $\lceil \mathrm{diam}/2\rceil - 1$ rounds before a star remains. For the approximation, any optimal path must contract every bad edge, while the algorithm contracts only bad edges and uses at most the number of bad edges plus twice the number of bad subtrees in flips. Comparing the two-sided contraction (both trees to stars) with contract-then-extend costs at most one extra flip per subtree pair.
 
 ## Sources
 

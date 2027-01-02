@@ -38,7 +38,10 @@ the uniprocess (depth-first) execution.
 the predicate telling whether an access misses; `Cache.misses` counts the misses along an access
 sequence. `Cache.IsStable C` says that the same access sequence run from two cache states
 differs by at most `C` misses, the property that Acar, Blelloch and Blumofe establish for caches
-of `C` blocks managed by a simple (deterministic, locally decided) replacement policy.
+of `C` blocks managed by a simple (deterministic, locally decided) replacement policy. A
+deterministic policy is *simple* if it decides whether to overwrite a cache line from the accesses
+made since that line was last accessed, and from nothing else; least-recently-used and
+direct-mapped caches are simple. `Cache.IsStable` itself asks for no such policy.
 `Cache.lru` is the least-recently-used cache of `C` blocks, one of their examples; it is the
 repository's `Cslib.Algorithms.Lean.Online.Paging.lruStep` as a `Cache`, and
 `Cache.misses_lru` identifies its miss count with `Paging.lruMisses`.

@@ -58,7 +58,7 @@ private theorem expect_erase_pow (s : Finset (Fin n)) {u : ℝ} (hu : 0 ≤ u) (
   classical
   by_cases hs : s = ∅
   · simp [hs]
-  have hcard : 0 < s.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hs)
+  have hcard : 0 < s.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hs)
   have hone : s.card - 1 + 1 = s.card := by omega
   have hterm (i : Fin n) : (1 - u) ^ (s.erase i).card =
       (1 - u) ^ s.card + (if i ∈ s then (1 - u) ^ (s.card - 1) * u else 0) := by
@@ -79,7 +79,7 @@ private theorem expect_erase_pow (s : Finset (Fin n)) {u : ℝ} (hu : 0 ≤ u) (
     ring
 
 private noncomputable def moved (s : Finset (Fin n)) (σ : WalkPerm n) : ℝ :=
-  if s ⊆ σ.support then 1 else 0
+  if s ⊆ σ.supportFinset then 1 else 0
 
 private noncomputable def movedMass (k : ℕ) (s : Finset (Fin n)) : ℝ :=
   ∑ σ, walk n k σ * moved s σ
@@ -88,13 +88,13 @@ private noncomputable def movedMass (k : ℕ) (s : Finset (Fin n)) : ℝ :=
 omit [NeZero n] in
 private theorem moved_swap_le (s : Finset (Fin n)) (i j : Fin n) (σ : WalkPerm n) :
     moved s (swap i j * σ) ≤ moved ((s.erase i).erase j) σ := by
-  have hsub : s ⊆ (swap i j * σ).support → (s.erase i).erase j ⊆ σ.support := by
+  have hsub : s ⊆ (swap i j * σ).supportFinset → (s.erase i).erase j ⊆ σ.supportFinset := by
     intro h x hx
     obtain ⟨hxj, hxi, hxs⟩ := (by simpa only [Finset.mem_erase] using hx :
       x ≠ j ∧ x ≠ i ∧ x ∈ s)
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     intro he
-    have := Perm.mem_support.mp (h hxs)
+    have := Perm.mem_supportFinset_iff.mp (h hxs)
     exact this (by simp [Perm.mul_apply, he, swap_apply_of_ne_of_ne hxi hxj])
   unfold moved
   split_ifs <;> grind
@@ -136,8 +136,8 @@ private theorem uniform_movedMass :
     ∑ σ : WalkPerm n, uniform _ σ * moved Finset.univ σ =
       (numDerangements n : ℝ) / n.factorial := by
   classical
-  have he (σ : WalkPerm n) : Finset.univ ⊆ σ.support ↔ σ ∈ derangements (Fin n) := by
-    simp [derangements, Finset.subset_iff, Perm.mem_support]
+  have he (σ : WalkPerm n) : Finset.univ ⊆ σ.supportFinset ↔ σ ∈ derangements (Fin n) := by
+    simp [derangements, Finset.subset_iff, Perm.mem_supportFinset_iff]
   simp only [uniform, moved, he, mul_ite, mul_one, mul_zero, ← Finset.sum_filter,
     Finset.sum_const, nsmul_eq_mul]
   rw [← Fintype.card_subtype, card_derangements_fin_eq_numDerangements, Fintype.card_perm,
@@ -204,11 +204,11 @@ private theorem cover_error (hn : 1 < n) (m : ℕ) (hm : (m : ℝ) ≤ n * Real.
       _ = (m / N) / (N - 1) := by field_simp; ring
       _ ≤ _ := by gcongr; exact (div_le_iff₀ hN0).mpr (by linarith)
   have hdiff := (le_abs_self _).trans hgap
-  rw [Real.exp_add, Real.exp_log hN0, Real.exp_nat_mul, Real.exp_log hq] at hdiff
+  rw [Real.exp_add, Real.exp_log hN0, Real.exp_natCast_mul, Real.exp_log hq] at hdiff
   have hpow := pow_le_pow_left₀ (sub_nonneg.mpr (pow_le_one₀ hq.le hq' (n := m)))
     (by linarith [Real.add_one_le_exp (-((1 - 1 / N) ^ m))] :
       1 - (1 - 1 / N) ^ m ≤ Real.exp (-((1 - 1 / N) ^ m))) n
-  rw [← Real.exp_nat_mul, mul_neg] at hpow
+  rw [← Real.exp_natCast_mul, mul_neg] at hpow
   change _ ≤ Real.exp (-(N * (1 - 1 / N) ^ m)) at hpow
   linarith
 

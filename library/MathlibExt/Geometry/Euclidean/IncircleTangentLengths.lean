@@ -13,6 +13,7 @@ public import Mathlib.Geometry.Euclidean.Incenter.Basic
 import Mathlib.Analysis.Normed.Affine.Convex
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
+public import Mathlib.Geometry.Euclidean.Incenter.Touchpoint
 
 /-!
 # Tangent lengths of a triangle's incircle

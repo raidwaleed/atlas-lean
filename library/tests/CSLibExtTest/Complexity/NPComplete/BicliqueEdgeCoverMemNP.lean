@@ -15,7 +15,8 @@ meta import MathlibExt.Computability.BinaryNatEncoding
 /-!
 # Tests for the BICLIQUE EDGE COVER verifier
 
-Run the verifier on raw bits, including distinct encodings of the same edge.
+Decode raw bits and run the check on the decoded values, including distinct encodings of the same
+edge.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.BicliqueEdgeCoverMemNP
@@ -24,6 +25,11 @@ open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.BicliqueEdgeCover
 
 example : bicliqueEdgeCoverDec ∈ Cslib.Complexity.NP := bicliqueEdgeCover_mem_NP
+
+-- Decode the instance and the certificate together, as in `mem_NP_of_polyRaw`, and check them.
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := BicliqueEdgeCoverInstance × Groups) (delimit q.1 ++ q.2)).elim false fun z =>
+    decide (Check z.1 z.2)
 
 private def diagonal (k : ℕ) : List Bool :=
   bitEncode ((2, 2, [(0, 0), (1, 1)], k) : BicliqueEdgeCoverInstance)

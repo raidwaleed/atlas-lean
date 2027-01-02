@@ -34,7 +34,7 @@ inequality holds for `ρ`, then by induction on the dimension `‖T_ρ f‖₂ �
   (`StatMech.Probability.bnt_noiseOp_eq_boolNoiseOp`).
 * `StatMech.Probability.bnt_VectorTwoPoint ρ`: the two-point inequality for functions on a cube,
   `(‖((1+ρ)/2) u + ((1-ρ)/2) v‖₂² + ‖((1-ρ)/2) u + ((1+ρ)/2) v‖₂²) / 2
-  ≤ ((‖u‖_q^q + ‖v‖_q^q) / 2)^(2/q)` with `q = 1 + ρ²`.
+  ≤ ((‖u‖₂^q + ‖v‖₂^q) / 2)^(2/q)` with `q = 1 + ρ²`.
 * `StatMech.Probability.bnt_TensorStep ρ`: the induction step from dimension `n` to `n + 1`.
 
 ## Main results
@@ -222,7 +222,7 @@ theorem bnt_qnorm_const_mul {n : ℕ} {p : ℝ} (hp : 0 < p) (c : ℝ) (f : (Fin
 
 /-- The vector-valued two-point inequality at noise `ρ`, with `q = 1 + ρ²`: for all `n` and
 `u v : (Fin n → Bool) → ℝ`, the average of `‖((1+ρ)/2) u + ((1-ρ)/2) v‖₂²` and
-`‖((1-ρ)/2) u + ((1+ρ)/2) v‖₂²` is at most `((‖u‖_q^q + ‖v‖_q^q) / 2)^(2/q)`. -/
+`‖((1-ρ)/2) u + ((1+ρ)/2) v‖₂²` is at most `((‖u‖₂^q + ‖v‖₂^q) / 2)^(2/q)`. -/
 def bnt_VectorTwoPoint (ρ : ℝ) : Prop :=
   ∀ (n : ℕ) (u v : (Fin n → Bool) → ℝ),
     (bnt_qnormPow 2 (fun ω => (1 + ρ) / 2 * u ω + (1 - ρ) / 2 * v ω)

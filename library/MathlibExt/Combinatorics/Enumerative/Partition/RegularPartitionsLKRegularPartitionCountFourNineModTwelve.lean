@@ -167,7 +167,7 @@ private lemma f_cube (k : ℕ) (hk : 0 < k) : f 3 k ^ 3 = f 3 (3 * k) := by
   simp only [f, ← map_pow, coeff_map, Int.coe_castRingHom]
   apply (ZMod.intCast_eq_intCast_iff _ _ 3).mpr
   simpa [mul_comm k] using qEulerProduct_iterated_primePower_congruence 3 1 k 1 1
-    (by decide) hk (by decide) (by decide) (by decide) n
+    (by decide) hk (by decide) n
 
 private lemma regular_odd_mod_three (n : ℕ) (hn : 0 < n) :
     regularPartitionCount 4 9 (2 * n + 1) ≡ 0 [MOD 3] := by

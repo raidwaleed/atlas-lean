@@ -110,19 +110,18 @@ open Set
 
 /-! ### Two paths across a strip -/
 
-/-- A continuous real function on `[0, 2]` starting at `0` whose sine is nonnegative ends at a
-nonnegative value. -/
-private lemma nonneg_of_sin_nonneg {g : ℝ → ℝ} (hg : Continuous g) (h0 : g 0 = 0)
-    (hs : ∀ x ∈ Icc (0 : ℝ) 2, 0 ≤ Real.sin (g x)) : 0 ≤ g 2 := by
+/-- A continuous real function that is nonnegative at `0` and whose sine is nonnegative on `[0, 1]`
+is nonnegative at `1`. -/
+private lemma nonneg_of_sin_nonneg {g : ℝ → ℝ} (hg : Continuous g) (h0 : 0 ≤ g 0)
+    (hs : ∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ Real.sin (g x)) : 0 ≤ g 1 := by
   by_contra! h
-  have hw : max (g 2) (-1) ∈ Icc (g 2) (g 0) := ⟨le_max_left _ _, by rw [h0]; simp [h.le]⟩
-  obtain ⟨x, hx, hxw⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 2) hg.continuousOn hw
+  have hw : max (g 1) (-1) ∈ Icc (g 1) (g 0) :=
+    ⟨le_max_left _ _, max_le (h.le.trans h0) (by linarith)⟩
+  obtain ⟨x, hx, hxw⟩ := intermediate_value_Icc' zero_le_one hg.continuousOn hw
   have h1 := hs x hx
   rw [hxw] at h1
-  have h2 : max (g 2) (-1) < 0 := max_lt h (by norm_num)
-  have h3 : -Real.pi < max (g 2) (-1) :=
-    lt_of_lt_of_le (by linarith [Real.two_le_pi]) (le_max_right _ _)
-  linarith [Real.sin_neg_of_neg_of_neg_pi_lt h2 h3]
+  exact h1.not_gt (Real.sin_neg_of_neg_of_neg_pi_lt (max_lt h (by norm_num))
+    (lt_max_of_lt_right (by linarith [Real.two_le_pi])))
 
 /-- A continuous nowhere zero map `D : ℝ² → ℂ` cannot have nonpositive imaginary part on the
 left and top sides of the unit square and nonnegative imaginary part on the bottom and right
@@ -131,68 +130,30 @@ private lemma no_square_map {D : ℝ × ℝ → ℂ} (hD : Continuous D) (h0 : �
     (hl : ∀ t ∈ Icc (0 : ℝ) 1, (D (0, t)).im ≤ 0) (ht : ∀ t ∈ Icc (0 : ℝ) 1, (D (t, 1)).im ≤ 0)
     (hb : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ (D (t, 0)).im) (hr : ∀ t ∈ Icc (0 : ℝ) 1, 0 ≤ (D (1, t)).im)
     (h00 : (D (0, 0)).re < 0) (h11 : 0 < (D (1, 1)).re) : False := by
-  obtain ⟨F, hF, hFD⟩ : ∃ F : ℝ × ℝ → ℂ, Continuous F ∧ ∀ p, Complex.exp (F p) = D p := by
-    let D' : C(ℝ × ℝ, {z : ℂ // z ≠ 0}) := ⟨fun p => ⟨D p, h0 p⟩, by fun_prop⟩
-    obtain ⟨F, ⟨-, hF⟩, -⟩ := Complex.isCoveringMap_exp.existsUnique_continuousMap_lifts D' (0, 0)
-      (Complex.log (D (0, 0))) (Subtype.ext (Complex.exp_log (h0 _)))
-    exact ⟨F, F.continuous, fun p => congrArg Subtype.val (congrFun hF p)⟩
-  have him : ∀ p, (D p).im = Real.exp (F p).re * Real.sin (F p).im := fun p => by
-    rw [← hFD, Complex.exp_im]
-  have hre : ∀ p, (D p).re = Real.exp (F p).re * Real.cos (F p).im := fun p => by
-    rw [← hFD, Complex.exp_re]
-  set θ : ℝ := (F (0, 0)).im with hθ
-  have hs0 : Real.sin θ = 0 := by
-    have h1 := hl 0 (by simp)
-    have h2 := hb 0 (by simp)
-    have h3 : (D (0, 0)).im = 0 := le_antisymm h1 h2
-    rw [him] at h3
-    exact (mul_eq_zero.1 h3).resolve_left (Real.exp_pos _).ne'
-  have hc0 : Real.cos θ = -1 := by
-    have h1 : Real.cos θ < 0 := by
-      rw [hre] at h00
-      by_contra! h
-      exact absurd (mul_nonneg (Real.exp_pos (F (0, 0)).re).le h) (not_le.2 h00)
-    have h2 := Real.sin_sq_add_cos_sq θ
-    rw [hs0] at h2
-    nlinarith
-  have hsin : ∀ p, Real.sin ((F p).im - θ) = -Real.sin (F p).im := fun p => by
-    rw [Real.sin_sub, hs0, hc0]; ring
-  have hcos : ∀ p, Real.cos ((F p).im - θ) = -Real.cos (F p).im := fun p => by
-    rw [Real.cos_sub, hs0, hc0]; ring
-  have hneg : ∀ p, (D p).im ≤ 0 → 0 ≤ Real.sin ((F p).im - θ) := fun p hp => by
-    rw [hsin]
-    by_contra! h
-    rw [him] at hp
-    nlinarith [mul_pos (Real.exp_pos (F p).re) (show 0 < Real.sin (F p).im by linarith)]
-  have hpos : ∀ p, 0 ≤ (D p).im → 0 ≤ Real.sin (-((F p).im - θ)) := fun p hp => by
-    rw [Real.sin_neg, hsin, neg_neg]
-    by_contra! h
-    rw [him] at hp
-    nlinarith [mul_pos (Real.exp_pos (F p).re) (show 0 < -Real.sin (F p).im by linarith)]
-  have hA : 0 ≤ (F (max 0 ((2 : ℝ) - 1), min 2 1)).im - θ := by
-    refine nonneg_of_sin_nonneg (g := fun x => (F (max 0 (x - 1), min x 1)).im - θ)
-      (by fun_prop) ?_ fun x hx => hneg _ ?_
-    · simp [hθ]
-    · rcases le_total x 1 with h | h
-      · rw [max_eq_left (by linarith), min_eq_left h]
-        exact hl x ⟨hx.1, h⟩
-      · rw [max_eq_right (by linarith), min_eq_right h]
-        exact ht _ ⟨by linarith, by linarith [hx.2]⟩
-  have hB : 0 ≤ -((F (min 2 1, max 0 ((2 : ℝ) - 1))).im - θ) := by
-    refine nonneg_of_sin_nonneg (g := fun x => -((F (min x 1, max 0 (x - 1))).im - θ))
-      (by fun_prop) ?_ fun x hx => hpos _ ?_
-    · simp [hθ]
-    · rcases le_total x 1 with h | h
-      · rw [max_eq_left (by linarith), min_eq_left h]
-        exact hb x ⟨hx.1, h⟩
-      · rw [max_eq_right (by linarith), min_eq_right h]
-        exact hr _ ⟨by linarith, by linarith [hx.2]⟩
-  norm_num at hA hB
-  have hz : (F (1, 1)).im - θ = 0 := by linarith
-  have h1 := hcos (1, 1)
-  rw [hz, Real.cos_zero] at h1
-  rw [hre] at h11
-  nlinarith [Real.exp_pos (F (1, 1)).re]
+  obtain ⟨F, ⟨hF0, hF⟩, -⟩ := Complex.isCoveringMap_exp.existsUnique_continuousMap_lifts
+    ⟨fun p => ⟨D p, h0 p⟩, by fun_prop⟩ (0, 0) _ (Subtype.ext (Complex.exp_log (h0 (0, 0))))
+  have hFD : ∀ p, D p = Complex.exp (F p) := fun p => (congrArg Subtype.val (congrFun hF p)).symm
+  have hπ : (F (0, 0)).im = Real.pi := by
+    rw [hF0, Complex.log_im, Complex.arg_eq_pi_iff]
+    exact ⟨h00, le_antisymm (hl 0 (by simp)) (hb 0 (by simp))⟩
+  have hneg : ∀ p, (D p).im ≤ 0 → 0 ≤ Real.sin ((F p).im - Real.pi) := fun p hp => by
+    rw [hFD, Complex.exp_im] at hp
+    rw [Real.sin_sub_pi, neg_nonneg]
+    exact nonpos_of_mul_nonpos_right hp (Real.exp_pos _)
+  have hpos : ∀ p, 0 ≤ (D p).im → 0 ≤ Real.sin (Real.pi - (F p).im) := fun p hp => by
+    rw [hFD, Complex.exp_im] at hp
+    rw [Real.sin_pi_sub]
+    exact nonneg_of_mul_nonneg_right hp (Real.exp_pos _)
+  have hA : 0 ≤ (F (1, 1)).im - Real.pi :=
+    nonneg_of_sin_nonneg (g := fun t => (F (t, 1)).im - Real.pi) (by fun_prop)
+      (nonneg_of_sin_nonneg (g := fun t => (F (0, t)).im - Real.pi) (by fun_prop) (by simp [hπ])
+        fun t h => hneg _ (hl t h)) fun t h => hneg _ (ht t h)
+  have hB : 0 ≤ Real.pi - (F (1, 1)).im :=
+    nonneg_of_sin_nonneg (g := fun t => Real.pi - (F (1, t)).im) (by fun_prop)
+      (nonneg_of_sin_nonneg (g := fun t => Real.pi - (F (t, 0)).im) (by fun_prop) (by simp [hπ])
+        fun t h => hpos _ (hb t h)) fun t h => hpos _ (hr t h)
+  rw [hFD, Complex.exp_re, show (F (1, 1)).im = Real.pi by linarith, Real.cos_pi] at h11
+  linarith [Real.exp_pos (F (1, 1)).re]
 
 /-- Two paths `P` and `Q` that cross the strip `0 ≤ y ≤ H` from bottom to top, and whose
 endpoints appear in opposite orders on the two sides of the strip, meet. -/
@@ -202,41 +163,17 @@ private lemma strip_paths_meet {P Q : ℝ → ℝ × ℝ} (hP : Continuous P) (h
     (hQs : ∀ t ∈ uIcc c d, 0 ≤ (Q t).2 ∧ (Q t).2 ≤ H) (h1 : (P a).1 < (Q c).1)
     (h2 : (Q d).1 < (P b).1) : ∃ σ ∈ uIcc a b, ∃ τ ∈ uIcc c d, P σ = Q τ := by
   by_contra! hne
-  have hmem : ∀ a b x : ℝ, a + max 0 (min 1 x) * (b - a) ∈ uIcc a b := fun a b x => by
-    have hx0 : 0 ≤ max 0 (min 1 x) := le_max_left _ _
-    have hx1 : max 0 (min 1 x) ≤ 1 := by simp
-    rcases le_total a b with h | h
-    · rw [uIcc_of_le h]
-      constructor <;> nlinarith
-    · rw [uIcc_of_ge h]
-      constructor <;> nlinarith
-  let D : ℝ × ℝ → ℂ := fun p =>
-    ⟨(P (a + max 0 (min 1 p.1) * (b - a))).1 - (Q (c + max 0 (min 1 p.2) * (d - c))).1,
-      (P (a + max 0 (min 1 p.1) * (b - a))).2 - (Q (c + max 0 (min 1 p.2) * (d - c))).2⟩
-  have hD : Continuous D := by
-    have h : D = fun p => (((P (a + max 0 (min 1 p.1) * (b - a))).1 -
-        (Q (c + max 0 (min 1 p.2) * (d - c))).1 : ℝ) : ℂ) +
-        (((P (a + max 0 (min 1 p.1) * (b - a))).2 -
-        (Q (c + max 0 (min 1 p.2) * (d - c))).2 : ℝ) : ℂ) * Complex.I := by
-      funext p
-      apply Complex.ext <;> simp [D]
-    rw [h]
-    fun_prop
-  refine no_square_map hD (fun p hp => ?_) (fun t ht => ?_) (fun t ht => ?_) (fun t ht => ?_)
-    (fun t ht => ?_) ?_ ?_
-  · refine hne _ (hmem a b p.1) _ (hmem c d p.2) (Prod.ext ?_ ?_)
-    · simpa [D, sub_eq_zero] using congrArg Complex.re hp
-    · simpa [D, sub_eq_zero] using congrArg Complex.im hp
-  · have := (hQs _ (hmem c d t)).1
-    simpa [D, hPa] using this
-  · have := (hPs _ (hmem a b t)).2
-    simpa [D, hQd] using this
-  · have := (hPs _ (hmem a b t)).1
-    simpa [D, hQc] using this
-  · have := (hQs _ (hmem c d t)).2
-    simpa [D, hPb] using this
-  · simpa [D] using h1
-  · simpa [D] using h2
+  let u (a b x : ℝ) : ℝ := AffineMap.lineMap a b (projIcc (0 : ℝ) 1 zero_le_one x : ℝ)
+  have hu : ∀ a b x, u a b x ∈ uIcc a b := fun a b x =>
+    segment_eq_uIcc a b ▸ lineMap_mem_segment ℝ a b (projIcc _ _ _ x).2
+  exact no_square_map
+    (D := fun p => Complex.equivRealProdCLM.symm (P (u a b p.1) - Q (u c d p.2))) (by fun_prop)
+    (fun p hp => hne _ (hu a b p.1) _ (hu c d p.2) (by simpa [sub_eq_zero] using hp))
+    (fun t _ => by simpa [u, hPa] using (hQs _ (hu c d t)).1)
+    (fun t _ => by simpa [u, hQd] using (hPs _ (hu a b t)).2)
+    (fun t _ => by simpa [u, hQc] using (hPs _ (hu a b t)).1)
+    (fun t _ => by simpa [u, hPb] using (hQs _ (hu c d t)).2)
+    (by simpa [u] using h1) (by simpa [u] using h2)
 
 /-! ### The lattice, the three slopes and curves of slope `(1, -1)` -/
 
@@ -1567,31 +1504,17 @@ private lemma exists_section {e : Pl → Circle × Circle} (he : Continuous e) :
   have hpi : 2 * Real.pi ≠ 0 := by positivity
   simp only [cov, mul_div_cancel₀ _ hpi, hg', hk', Function.comp_apply]
 
-open scoped Classical in
 /-- The map of the plane that moves the points over `U` by `u`. -/
 private noncomputable def glue (U : Set (Circle × Circle)) (u : Circle × Circle → ℝ × ℝ)
-    (x : ℝ × ℝ) : ℝ × ℝ := if cov x ∈ U then x + u (cov x) else x
+    (x : ℝ × ℝ) : ℝ × ℝ := x + U.indicator u (cov x)
 
 private lemma continuous_glue {U K : Set (Circle × Circle)} {u : Circle × Circle → ℝ × ℝ}
     (hU : IsOpen U) (hu : ContinuousOn u U) (hK : IsClosed K) (hKU : K ⊆ U)
     (h0 : ∀ q ∈ U, q ∉ K → u q = 0) : Continuous (glue U u) := by
-  rw [continuous_iff_continuousAt]
-  intro x
-  by_cases hx : cov x ∈ U
-  · have h1 : glue U u =ᶠ[nhds x] fun x => x + u (cov x) := by
-      filter_upwards [(hU.preimage continuous_cov).mem_nhds hx] with y hy
-      exact ite_eq_left hy
-    refine ContinuousAt.congr ?_ h1.symm
-    exact continuousAt_id.add (ContinuousAt.comp (hu.continuousAt (hU.mem_nhds hx))
-      continuous_cov.continuousAt)
-  · have h1 : glue U u =ᶠ[nhds x] id := by
-      filter_upwards [(hK.isOpen_compl.preimage continuous_cov).mem_nhds
-        (show cov x ∈ Kᶜ from fun h => hx (hKU h))] with y hy
-      unfold glue
-      split_ifs with h2
-      · rw [h0 _ h2 hy, add_zero]; rfl
-      · rfl
-    exact continuousAt_id.congr h1.symm
+  have h1 : tsupport (U.indicator u) ⊆ K := closure_minimal (fun q hq => by_contra fun h =>
+    hq (indicator_apply_eq_zero.2 fun hqU => h0 q hqU h)) hK
+  exact continuous_id.add (((hu.congr (eqOn_indicator (f := u))).continuous_of_tsupport_subset hU
+    (h1.trans hKU)).comp continuous_cov)
 
 /-- A compactly supported homeomorphism of an open disc in the torus lifts to a homeomorphism of
 the plane that commutes with the lattice. -/
@@ -1609,11 +1532,9 @@ private lemma exists_planar {e : Pl → Circle × Circle} (he : Topology.IsOpenE
   let u : (Pl ≃ₜ Pl) → Circle × Circle → ℝ × ℝ := fun Q q => s (Q (ι.symm q)) - s (ι.symm q)
   have hval : ∀ (Q : Pl ≃ₜ Pl) x v, cov x = e v →
       glue (range e) (u Q) x = x + (s (Q v) - s v) := fun Q x v h => by
-    unfold glue
-    rw [ite_eq_left (by rw [h]; exact mem_range_self v)]
-    simp only [u, h, hι]
+    simp only [glue, h, indicator_of_mem (mem_range_self v), u, hι]
   have hnot : ∀ (Q : Pl ≃ₜ Pl) x, cov x ∉ range e → glue (range e) (u Q) x = x :=
-    fun Q x h => ite_eq_right h
+    fun Q x h => by rw [glue, indicator_of_notMem h, add_zero]
   have hcont : ∀ Q : Pl ≃ₜ Pl, (∀ v, R < ‖v‖ → Q v = v) →
       Continuous (glue (range e) (u Q)) := by
     intro Q hQ
@@ -1640,11 +1561,7 @@ private lemma exists_planar {e : Pl → Circle × Circle} (he : Topology.IsOpenE
     hinv _ _ Q.apply_symm_apply⟩, hcont Q hQ, hcont _ hQ'⟩, fun x n => ?_, hnot Q, hval Q⟩
   change glue (range e) (u Q) (x + lat n) = glue (range e) (u Q) x + lat n
   have h1 : cov (x + lat n) = cov x := by rw [cov_add, cov_lat, mul_one]
-  unfold glue
-  rw [h1]
-  split_ifs
-  · abel
-  · rfl
+  rw [glue, glue, h1, add_right_comm]
 
 /-- Homeomorphisms of the plane that rescale the distance to the origin. -/
 private lemma exists_radial {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g) (f0 : f 0 = 0)

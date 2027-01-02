@@ -16,14 +16,6 @@ concentrations nonnegative: a nonnegative initial concentration gives a solution
 exists, and a species whose concentration is zero cannot be consumed by the reactions. Fellner, Latos and Tang (p. 958)
 likewise say that the condition ensures nonnegative solutions for nonnegative initial data.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Morgan and B. Q. Tang, [*Boundedness for reaction-diffusion systems with Lyapunov functions and intermediate sum conditions*](https://doi.org/10.1088/1361-6544/ab8772), Nonlinearity 33 (2020) 3105-3133, §1, assumption (A2), p. 3106.

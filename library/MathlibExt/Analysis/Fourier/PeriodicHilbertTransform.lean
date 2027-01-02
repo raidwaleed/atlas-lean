@@ -70,33 +70,33 @@ Source: J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 
 Example 8.32, p. 200) (not read; unverified). -/
 def periodicHilbertTransform :
     Lp ℂ 2 (haarAddCircle : Measure T) →L[ℂ] Lp ℂ 2 (haarAddCircle : Measure T) :=
-  diagonalOperator fourierBasis (fun n : ℤ => if 0 < n then I else if n = 0 then 0 else -I)
+  diagonalOperator AddCircle.fourierBasis (fun n : ℤ => if 0 < n then I else if n = 0 then 0 else -I)
     (C := 1) (fun n => by split_ifs <;> simp)
 
 -- The periodic Hilbert transform of `f` is the sum in `L²` of `mₙ cₙ eⁱⁿˣ`: this is
 -- `HilbertBasisDiagonal.diagonalOperator_eq_tsum` for `fourierBasis`, with `fourierBasis_repr`.
 theorem periodicHilbertTransform_apply (f : Lp ℂ 2 (haarAddCircle : Measure T)) :
     periodicHilbertTransform f =
-      ∑' n : ℤ, ((if 0 < n then I else if n = 0 then 0 else -I) * fourierCoeff f n) •
-        fourierLp 2 n := by
+      ∑' n : ℤ, ((if 0 < n then I else if n = 0 then 0 else -I) * AddCircle.fourierCoeff f n) •
+        AddCircle.fourierLp 2 n := by
   rw [periodicHilbertTransform, diagonalOperator_eq_tsum]
   congr 1
   funext n
-  rw [← HilbertBasis.repr_apply_apply, fourierBasis_repr, coe_fourierBasis]
+  rw [← HilbertBasis.repr_apply_apply, AddCircle.fourierBasis_repr, AddCircle.coe_fourierBasis]
 
 -- The Fourier coefficients of the periodic Hilbert transform of `f` are `mₙ cₙ`: this is
 -- `HilbertBasisDiagonal.repr_diagonalOperator_apply` for `fourierBasis`, with `fourierBasis_repr`.
 theorem fourierCoeff_periodicHilbertTransform (f : Lp ℂ 2 (haarAddCircle : Measure T)) (n : ℤ) :
-    fourierCoeff (periodicHilbertTransform f) n =
-      (if 0 < n then I else if n = 0 then 0 else -I) * fourierCoeff f n := by
-  rw [← fourierBasis_repr, periodicHilbertTransform, repr_diagonalOperator_apply,
-    ← HilbertBasis.repr_apply_apply, fourierBasis_repr]
+    AddCircle.fourierCoeff (periodicHilbertTransform f) n =
+      (if 0 < n then I else if n = 0 then 0 else -I) * AddCircle.fourierCoeff f n := by
+  rw [← AddCircle.fourierBasis_repr, periodicHilbertTransform, repr_diagonalOperator_apply,
+    ← HilbertBasis.repr_apply_apply, AddCircle.fourierBasis_repr]
 
 -- The periodic Hilbert transform sends `eⁱⁿˣ` to `mₙ eⁱⁿˣ`: this is
 -- `HilbertBasisDiagonal.diagonalOperator_apply_basis` for `fourierBasis`, with `coe_fourierBasis`.
 theorem periodicHilbertTransform_fourierLp (n : ℤ) :
-    periodicHilbertTransform (fourierLp 2 n) =
-      (if 0 < n then I else if n = 0 then 0 else -I) • fourierLp 2 n := by
-  rw [← coe_fourierBasis, periodicHilbertTransform, diagonalOperator_apply_basis]
+    periodicHilbertTransform (AddCircle.fourierLp 2 n) =
+      (if 0 < n then I else if n = 0 then 0 else -I) • AddCircle.fourierLp 2 n := by
+  rw [← AddCircle.coe_fourierBasis, periodicHilbertTransform, diagonalOperator_apply_basis]
 
 end MathlibExt.Analysis.Fourier

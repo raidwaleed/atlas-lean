@@ -25,8 +25,8 @@ Consider [portfolio compression in a payment network](portfolio-compression-in-a
 
 ## Proof depends on
 
-- [Compression reduces obligations and gross positions](compression-reduces-obligations-and-gross-positions.md): the obligations of nodes on the cycle drop by $V\mu$ and all others are unchanged.
-- [Compression raises initial equities, and fundamental defaults default](compression-raises-initial-equities-and-fundamental-defaults-default.md): compression raises initial equities, and fundamental defaults default (part 2).
+- [Obligations, claims and net positions under compression](compression-reduces-obligations-and-gross-positions.md): the obligations of nodes on the cycle drop by $V\mu$ and all others are unchanged.
+- [Initial equities and fundamental defaults under compression](compression-raises-initial-equities-and-fundamental-defaults-default.md): compression does not lower any initial equity, and every node in fundamental default defaults (part 2).
 - [Iteration from the initial equity converges to the greatest re-evaluated equity](iteration-from-the-initial-equity-converges-to-the-greatest-re-evaluated-equity.md): the iterations of both systems from their initial equities decrease to $E^*$ and $E^{\mathcal{C},\mu;\gamma;*}$, so comparing the iterates compares the greatest re-evaluated equities.
 - [Compression risk orbit and unaffected equities](compression-risk-orbit-and-unaffected-equities.md)
 - [Compression cannot create fundamental defaults](compression-cannot-create-fundamental-defaults.md)

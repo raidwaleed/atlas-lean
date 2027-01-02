@@ -2,6 +2,10 @@
 
 Infinite two-player games of perfect information on A^ℕ: the Gale–Stewart theorem for open and closed games, Martin's Borel determinacy, analytic determinacy from a measurable cardinal, the failure of the axiom of determinacy under the axiom of choice, and the regularity properties (perfect set property, property of Baire, measurability) that determinacy gives to sets of reals. The Banach–Mazur game on the reals is under Topology/descriptive-set-theory.
 
+Mathematics Subject Classification (MSC2020): 03E60, 91A44.
+
+- [Infinite games and determinacy: core results](infinite-games-and-determinacy-core-results.md)
+- [Determinacy, Borel payoffs and winning strategies in topological games: core results](determinacy-borel-payoffs-core-results.md)
 - [Gale–Stewart games](gale-stewart-games/README.md)
 - [Non-determined games](non-determined-games/README.md)
 - [Borel and analytic determinacy](borel-and-analytic-determinacy/README.md)

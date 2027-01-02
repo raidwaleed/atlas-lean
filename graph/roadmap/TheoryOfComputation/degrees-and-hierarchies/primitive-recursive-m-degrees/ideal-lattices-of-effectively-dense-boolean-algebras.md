@@ -17,10 +17,11 @@ The source's claims beyond the statement above. Nies proves the theorem for c.e.
 ## Proof depends on
 
 - [Hereditary undecidability passes to a structure interpreting another with parameters](transfer-of-hereditary-undecidability-through-interpretations.md)
+- [The inclusion orders of the Σ⁰ₖ sets have hereditarily undecidable theories](lattices-of-sigma-k-sets-have-hereditarily-undecidable-theories.md), for $k=3$
 
 ## Expansion
 
-A good expansion states, as their own pages: the hereditary undecidability of the theory of $(\Sigma^0_k,\subseteq)$ for every $k\ge1$, which Nies obtains by relativizing earlier proofs for the lattice of c.e. sets (p. 684); and Nies's interpretation of $(\Sigma^0_3,\subseteq)$ with parameters in $I(\mathcal B)$ (pp. 685 and 689).
+The hereditary undecidability of the theory of $(\Sigma^0_k,\subseteq)$ for every $k\ge1$, which Nies obtains by relativizing earlier proofs for the lattice of c.e. sets (p. 684), has a page, listed above. A good expansion adds a page for the remaining step, Nies's interpretation of $(\Sigma^0_3,\subseteq)$ with parameters in $I(\mathcal B)$ (pp. 685 and 689), with its exact form from the source.
 
 ## Sources
 

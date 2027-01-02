@@ -345,7 +345,6 @@ theorem hasSubst_nsmulFam (n : ℕ) : HasSubst (nsmulFam p R n) := by
   rw [hw]
   exact Nat.lt_pow_self hp.out.one_lt
 
-omit hp in
 private theorem peval_tautological (φ : MvPolynomial (Fin 1 × ℕ) ℤ) :
     WittVector.peval φ ![(WittVector.mk p fun m => (MvPolynomial.X (0, m) :
       MvPolynomial (Fin 1 × ℕ) ℤ)).coeff] = φ := by
@@ -647,7 +646,7 @@ theorem coeff_one_curve [Φ.IsComm] (f : CartierModule p Φ) (j : Fin d) :
         ext n
         by_cases hn : n = 0
         · subst hn; simp
-        · rw [Finsupp.single_apply, ite_eq_right (Ne.symm hn)]
+        · rw [Finsupp.single_apply, ite_eq_right hn]
           by_contra hne
           exact hn (hsupp n (Finsupp.mem_support_iff.mpr hne))
       have hk : e 0 ≠ 1 := fun h1 => he (by rw [he0, h1])

@@ -12,6 +12,8 @@ One special case has finite state and action spaces and finite first moments.
 
 Bellemare, Dabney and Munos define greediness by comparing mean returns (Definition 2, §3.4). In the control update of Rowland et al. (§2.3), the action chosen at the next state has maximal mean return.
 
+The definition compares means only: two return-distribution functions with the same mean vector have the same greedy policies, however different their laws. The quantifier over all $x$ is implicit in Bellemare, Dabney and Munos's display and is written out here. Rowland and coauthors use a deterministic selection $a^*(x') \in \arg\max_{a'} \mathbb{E}_{R \sim \eta(x',a')} R$ in their finite-moment setting; the policy assigning probability one to the selected action at each state belongs to $\mathcal{G}_\eta$.
+
 ## Sources
 
 - M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement Learning*, Proceedings of the 34th International Conference on Machine Learning (ICML 2017); numbers from arXiv:1707.06887v1, <https://arxiv.org/abs/1707.06887v1>: Section 3.4, Definition 2.

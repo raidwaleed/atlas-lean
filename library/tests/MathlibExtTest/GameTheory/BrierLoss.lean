@@ -56,8 +56,7 @@ example : (∑ i, (![(1 : ℝ) / 2, 1 / 3, 1 / 6] i) *
       brierLoss ![(1 : ℝ) / 2, 1 / 3, 1 / 6] i) = 1 / 6 := by
   rw [brierLoss_regret]
   · norm_num [Fin.sum_univ_three]
-  · exact (MathlibExt.GameTheory.Regret.isSimplex_iff _).mpr
-      ⟨fun i => by fin_cases i <;> norm_num, by norm_num [Fin.sum_univ_three]⟩
+  · norm_num [Fin.sum_univ_three]
 
 example : expectedScore (Fin 3) (fun _ i => ![(2 : ℝ), -1, 4] i)
     ![(1 : ℝ) / 2, 1 / 3, 1 / 6] (fun _ => 1 / 3) = 4 / 3 := by

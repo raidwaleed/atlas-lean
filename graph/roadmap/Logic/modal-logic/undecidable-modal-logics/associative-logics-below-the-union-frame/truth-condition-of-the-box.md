@@ -4,7 +4,7 @@ Let $(X, R, V)$ be a model on an [associative frame](../is-associative.md) $(X, 
 
 ## Depends on
 
-- [The hooked arrows and the box defined from the binary diamond](hooked-arrows-and-box.md)
+- [The box defined from the binary diamond](hooked-arrows-and-box.md)
 - [The relation S of an associative frame](relation-s-of-an-associative-frame.md)
 - [Is Associative](../is-associative.md)
 - [Frame](../frame.md)

@@ -155,7 +155,7 @@ private lemma coheight_le_length {R : Type*} [CommRing R] [IsLocalRing R] [IsNoe
       obtain ⟨r, hr, rfl⟩ := ha
       have : r ∈ (maximalIdeal (R ⧸ P)).comap f := hcomap ▸ hym r hr
       exact this
-    · have hmem : (⟨q.comap f, Ideal.comap_isPrime f q⟩ : PrimeSpectrum R) ∈
+    · have hmem : (⟨q.comap f, Ideal.comap_isPrime q f⟩ : PrimeSpectrum R) ∈
           Module.support R (M ⧸ (Ideal.ofList (y :: ys)) • (⊤ : Submodule R M)) := by
         rw [Module.support_quotient]
         refine ⟨?_, ?_⟩

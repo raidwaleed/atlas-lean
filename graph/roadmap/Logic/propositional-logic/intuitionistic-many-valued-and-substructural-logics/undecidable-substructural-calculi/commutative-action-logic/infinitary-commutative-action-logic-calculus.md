@@ -40,14 +40,6 @@ $$
 
 The set of sequents *derivable* in $\mathbf{CommACT}_\omega$ is the smallest set of sequents that contains every instance of the axioms and is closed under the rules. A derivation may branch infinitely at ${*}L_\omega$ but has no infinite path.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Remarks
 
 The source's claims beyond the statement above. Since the product is commutative, the formula built with the mirrored residual from $B$ and $A$ is equivalent to $A \multimap B$, which is why the calculus has a single residual (Section 2.1, p. 4); and the calculus is the commutative counterpart of Palka's calculus for $\mathbf{ACT}_\omega$ (p. 3).

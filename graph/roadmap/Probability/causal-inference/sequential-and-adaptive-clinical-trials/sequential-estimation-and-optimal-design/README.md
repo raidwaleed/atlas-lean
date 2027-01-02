@@ -2,17 +2,24 @@
 
 Stein's two-stage procedure uses the pilot variance to choose the total sample size. Chow and Robbins instead consider a sequential stopping rule.
 
+Mathematics Subject Classification (MSC2020): 62L12.
+
+- [Sequential estimation: core results](sequential-estimation-core-results.md)
 - [Exact Student pivot for Stein's two-stage interval](student-pivot-at-pilot-variance-sample-size.md)
 - [Coverage of Stein's two-stage fixed-width interval](stein-two-stage-interval-coverage.md)
 
 - [Adaptive experiments and sequential tests](adaptive-experiments-and-sequential-tests.md)
 - [Max–min information and experiment selection](max-min-experiment-selection.md)
+- [Likelihood of a finite adaptive history](likelihood-of-a-finite-adaptive-history.md)
+- [An observation score given the current experiment](an-observation-score-given-the-current-experiment.md)
+- [Summing adaptive scores through the last draw](summing-adaptive-scores-through-the-last-draw.md)
 - [Stopped likelihood ratios and Wald's identity for adaptive experiments](stopped-adaptive-likelihood-ratios.md)
 - [Sample size and loss bounds for adaptive tests](adaptive-test-sample-size-lower-bound.md)
 - [Information bound for an event at the stopping time of an adaptive experiment](information-bound-for-a-decision-event-in-adaptive-experiments.md)
 - [The max–min rate bounds the information of experiment counts](max-min-rate-bounds-the-information-of-experiment-counts.md)
 - [Prior-averaged cost from error-dependent sample size bounds](prior-averaged-cost-from-error-dependent-sample-size-bounds.md)
-- [Stabilization of maximum likelihood under max–min sampling](max-min-likelihood-stabilization.md)
+- [A likelihood supermartingale penalizing repeated wrong leaders](a-likelihood-supermartingale-penalizing-repeated-wrong-leaders.md)
+- [Eventual max–min stabilization and realized adaptive frequencies](eventual-max-min-stabilization-and-realized-adaptive-frequencies.md)
 - [Crossing a strict likelihood boundary under max–min sampling](max-min-boundary-crossing.md)
 - [Chernoff's asymptotically optimal sequential design of experiments](chernoff-asymptotically-optimal-sequential-design.md)
 - [Chow–Robbins sequential fixed-width confidence intervals](chow-robbins-sequential-fixed-width-intervals.md)

@@ -325,7 +325,7 @@ private lemma product3 {A B C D : Set (ConfigSpace (Sym2 (Site 2)))}
     (measureReal_mono hsub)
 
 private lemma stripProduct {a m m' b c d : ℤ}
-    (h₁ : a ≤ m) (h₂ : m ≤ m') (h₃ : m' ≤ b) (h₄ : a < m') (h₅ : m < b) (h₆ : c ≤ d) :
+    (h₁ : a ≤ m) (h₂ : m ≤ m') (h₃ : m' ≤ b) (h₄ : a < m') (h₅ : m < b) (_h₆ : c ≤ d) :
     halfMeasure.real (horizontalCrossingEvent a m' c d) *
       halfMeasure.real (verticalCrossingEvent m m' c d) *
       halfMeasure.real (horizontalCrossingEvent m b c d) ≤
@@ -336,8 +336,8 @@ private lemma stripProduct {a m m' b c d : ℤ}
     (RSW.Strip.horizontalCrossingEvent_isIncreasing ..)
   rintro ω ⟨⟨hL, hV⟩, hR⟩
   exact hvIntersection_of_crossingSeparatesH ω h₁ h₂ h₃
-    (crossingSeparatesH_of_crossingArcSides ω _ _ _ _ _ _ (jec_crossingArcSides ω h₄ h₆))
-    (crossingSeparatesH_of_crossingArcSides ω _ _ _ _ _ _ (jec_crossingArcSides ω h₅ h₆))
+    (crossingSeparatesH_of_crossingArcSides ω _ _ _ _ _ _ (jec_crossingArcSides ω h₄))
+    (crossingSeparatesH_of_crossingArcSides ω _ _ _ _ _ _ (jec_crossingArcSides ω h₅))
     hL hV hR
 
 private lemma integerRectangles {γ : ℝ} (hγ : 0 < γ) {n : ℤ} (hn : 0 < n)
@@ -1141,7 +1141,7 @@ private lemma span_connects {n η}
   have hpos : (0 : ℤ) < (n + 2 : ℕ) - 1 := by omega
   have hsep := crossingSeparatesH_of_crossingArcSides η 0 ((n + 2 : ℕ) - 1 : ℤ)
       0 ((n + 2 : ℕ) - 1 : ℤ) (-1) n
-      (jec_crossingArcSides η hpos (by omega))
+      (jec_crossingArcSides η hpos)
   obtain ⟨_, _, _, hx, hb⟩ := hvMeet_of_crossingSeparatesH η _ _ _ _ _ _ hsep
     le_rfl hpos.le le_rfl x y hH b t (hbz.trans hzt)
   exact ⟨hz, hx.trans (hb.symm.trans hbz)⟩

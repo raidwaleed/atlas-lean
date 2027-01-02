@@ -26,3 +26,4 @@ The [particle-removal bound](spherical-laughlin-particle-removal-bound.md) gives
 - [Particle-removal recursion](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Laughlin/Charge/Recursion.lean#L45-L69)
 - [Rank-one bound from the fermionic frame estimate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Laughlin/Charge/Overlap.lean#L107-L141)
 - [Kernel rank and vanishing ground energies](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Analysis/Laughlin/Charge/LaughlinGround.lean#L73-L103)
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), whose proofs we have not checked.

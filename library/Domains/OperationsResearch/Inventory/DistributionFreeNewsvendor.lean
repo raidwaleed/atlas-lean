@@ -332,24 +332,6 @@ theorem worstSales_attained {μ σ Q : ℝ} (hμ : 0 < μ) (hQ : 0 ≤ Q) :
       rw [min_eq_right (by linarith), min_eq_left (by linarith), hw]
       nlinarith
 
--- Cauchy–Schwarz in the plane: `σ² + uv ≤ √(σ² + u²) √(σ² + v²)`, strictly when `σ ≠ 0`
--- and `u ≠ v`.
-private theorem cs_le (σ u v : ℝ) : σ ^ 2 + u * v ≤ √(σ ^ 2 + u ^ 2) * √(σ ^ 2 + v ^ 2) := by
-  simpa [Fin.sum_univ_two, sq] using
-    Real.sum_mul_le_sqrt_mul_sqrt Finset.univ ![σ, u] ![σ, v]
-
-private theorem cs_lt {σ u v : ℝ} (hσ : σ ≠ 0) (huv : u ≠ v) :
-    σ ^ 2 + u * v < √(σ ^ 2 + u ^ 2) * √(σ ^ 2 + v ^ 2) := by
-  rw [← Real.sqrt_mul (by positivity)]
-  by_cases h : σ ^ 2 + u * v < 0
-  · exact lt_of_lt_of_le h (Real.sqrt_nonneg _)
-  · push Not at h
-    rw [Real.lt_sqrt h]
-    have : 0 < (σ * (u - v)) ^ 2 := by
-      have : σ * (u - v) ≠ 0 := mul_ne_zero hσ (sub_ne_zero.2 huv)
-      positivity
-    nlinarith
-
 -- The worst sales are `Q μ²/(μ² + σ²)` up to `t = (μ² + σ²)/(2μ)` and
 -- `(Q + μ - √(σ² + (Q - μ)²))/2` from `t` on; at `t` both are `μ/2`.
 private theorem worstSales_low {μ σ Q : ℝ} (hQ : Q ≤ (μ ^ 2 + σ ^ 2) / (2 * μ)) :
@@ -376,91 +358,24 @@ private theorem worstSales_high {μ σ Q : ℝ} (hμ : 0 < μ) (hQ : (μ ^ 2 + �
     have hn : ¬Q ≤ (μ ^ 2 + σ ^ 2) / (2 * μ) := not_le.2 h
     simp only [hn, ↓reduceIte]
 
--- The worst sales never exceed the line `Q μ²/(μ² + σ²)`, and for `σ ≠ 0` meet it only up to
--- `(μ² + σ²)/(2μ)`.
-private theorem worstSales_le_line {μ σ Q : ℝ} (hμ : 0 < μ) :
-    worstSales μ σ Q ≤ Q * μ ^ 2 / (μ ^ 2 + σ ^ 2) ∧
-      (σ ≠ 0 → worstSales μ σ Q = Q * μ ^ 2 / (μ ^ 2 + σ ^ 2) →
-        Q ≤ (μ ^ 2 + σ ^ 2) / (2 * μ)) := by
-  set t := (μ ^ 2 + σ ^ 2) / (2 * μ) with ht
-  have hpos : 0 < μ ^ 2 + σ ^ 2 := by positivity
-  have htpos : 0 < t := by positivity
-  -- The tangent line of `√(σ² + (Q - μ)²)` at `t`, where its value is `t`.
-  have hline : (σ ^ 2 + (Q - μ) * (t - μ)) / t =
-      Q + μ - 2 * (Q * μ ^ 2 / (μ ^ 2 + σ ^ 2)) := by
-    rw [ht]
-    field_simp
-    ring
-  have htan : σ ^ 2 + (Q - μ) * (t - μ) ≤ √(σ ^ 2 + (Q - μ) ^ 2) * t := by
-    have h := cs_le σ (Q - μ) (t - μ)
-    rw [ht, sqrt_at_threshold hμ] at h
-    rw [ht]
-    exact h
-  rcases le_or_gt Q t with hQ | hQ
-  · refine ⟨(worstSales_low hQ).le, fun _ _ => hQ⟩
-  · rw [worstSales_high hμ hQ.le]
-    have hge : Q + μ - 2 * (Q * μ ^ 2 / (μ ^ 2 + σ ^ 2)) ≤ √(σ ^ 2 + (Q - μ) ^ 2) := by
-      rw [← hline, div_le_iff₀ htpos]
-      exact htan
-    refine ⟨by linarith, fun hσ heq => ?_⟩
-    have hlt : σ ^ 2 + (Q - μ) * (t - μ) < √(σ ^ 2 + (Q - μ) ^ 2) * t := by
-      have h := cs_lt hσ (show Q - μ ≠ t - μ by intro h; linarith)
-      rw [ht, sqrt_at_threshold hμ] at h
-      rw [ht]
-      exact h
-    have hgt : Q + μ - 2 * (Q * μ ^ 2 / (μ ^ 2 + σ ^ 2)) < √(σ ^ 2 + (Q - μ) ^ 2) := by
-      rw [← hline, div_lt_iff₀ htpos]
-      exact hlt
-    linarith
-
--- Beyond the threshold the worst profit is `g(Q) = p (Q + μ - √(σ² + (Q - μ)²))/2 - c Q`. When
--- the tangent line of `√(σ² + u²)` at `v`, of value `r`, gives `g` a zero slope, `g` is largest
--- at `μ + v`, strictly for `σ ≠ 0`.
-private theorem tangent_max {p c σ μ v r : ℝ} (hp : 0 < p) (hσ : σ ≠ 0) (hr : 0 < r)
-    (hr_eq : √(σ ^ 2 + v ^ 2) = r) (hslope : p * (1 - v / r) / 2 - c = 0) (Q : ℝ) :
-    p * ((Q + μ - √(σ ^ 2 + (Q - μ) ^ 2)) / 2) - c * Q ≤
-        p * (((μ + v) + μ - r) / 2) - c * (μ + v) ∧
-      (Q ≠ μ + v → p * ((Q + μ - √(σ ^ 2 + (Q - μ) ^ 2)) / 2) - c * Q <
-        p * (((μ + v) + μ - r) / 2) - c * (μ + v)) := by
-  have hr2 : r ^ 2 = σ ^ 2 + v ^ 2 := by
-    rw [← hr_eq, Real.sq_sqrt (by positivity)]
-  have hcs := cs_le σ (Q - μ) v
-  rw [hr_eq] at hcs
-  -- The tangent line, as a function of `Q`, is constant.
-  have hA : p * ((Q + μ - (σ ^ 2 + (Q - μ) * v) / r) / 2) - c * Q =
-      p * (((μ + v) + μ - r) / 2) - c * (μ + v) := by
-    have hlin : p * ((Q + μ - (σ ^ 2 + (Q - μ) * v) / r) / 2) - c * Q -
-        (p * (((μ + v) + μ - (σ ^ 2 + v * v) / r) / 2) - c * (μ + v)) =
-        (Q - (μ + v)) * (p * (1 - v / r) / 2 - c) := by
-      ring
-    have hrr : (σ ^ 2 + v * v) / r = r := by
-      rw [div_eq_iff hr.ne']
-      nlinarith
-    rw [hslope, mul_zero, sub_eq_zero, hrr] at hlin
-    exact hlin
-  have hdiv : (σ ^ 2 + (Q - μ) * v) / r ≤ √(σ ^ 2 + (Q - μ) ^ 2) := by
-    rw [div_le_iff₀ hr]
-    exact hcs
-  refine ⟨by nlinarith, fun hne => ?_⟩
-  have hcs' := cs_lt hσ (show Q - μ ≠ v by intro h; apply hne; linarith)
-  rw [hr_eq] at hcs'
-  have hdiv' : (σ ^ 2 + (Q - μ) * v) / r < √(σ ^ 2 + (Q - μ) ^ 2) := by
-    rw [div_lt_iff₀ hr]
-    exact hcs'
-  nlinarith
-
--- With `a = √((p - c)/c)`, the tangent at `v = σ(a - 1/a)/2`, of value `r = σ(a + 1/a)/2`, has
--- the zero slope `p (1 - v/r)/2 - c`.
-private theorem scarf_slope {p c σ a : ℝ} (hc : 0 < c) (hσ : σ ≠ 0) (ha : 0 < a)
-    (ha2 : a ^ 2 = (p - c) / c) :
-    p * (1 - σ / 2 * (a - a⁻¹) / (σ / 2 * (a + a⁻¹))) / 2 - c = 0 := by
-  have hp : p = c * (a ^ 2 + 1) := by
-    rw [ha2]
-    field_simp
-    ring
-  rw [hp]
-  field_simp
-  ring
+-- From the threshold `(μ² + σ²)/(2μ)` on, the worst profit is
+-- `p (Q + μ - √(σ² + (Q - μ)²))/2 - c Q`. For `μ, p > 0` and `σ ≠ 0`, an order `q` in this range
+-- where it has slope zero, `p (q - μ) = (p - 2c) r` with `r = √(σ² + (q - μ)²)`, does strictly
+-- better than every other order in this range.
+private theorem worstProfit_lt {p c σ μ q r Q : ℝ} (hμ : 0 < μ) (hp : 0 < p) (hσ : σ ≠ 0)
+    (hr : √(σ ^ 2 + (q - μ) ^ 2) = r) (hslope : p * (q - μ) = (p - 2 * c) * r)
+    (hq : (μ ^ 2 + σ ^ 2) / (2 * μ) ≤ q) (hQ : (μ ^ 2 + σ ^ 2) / (2 * μ) ≤ Q) (hne : Q ≠ q) :
+    p * worstSales μ σ Q - c * Q < p * worstSales μ σ q - c * q := by
+  rw [worstSales_high hμ hQ, worstSales_high hμ hq, hr]
+  have hr0 : 0 < r := hr ▸ Real.sqrt_pos.2 (by positivity)
+  have hr2 : r ^ 2 = σ ^ 2 + (q - μ) ^ 2 := by rw [← hr, Real.sq_sqrt (by positivity)]
+  -- Cauchy–Schwarz in the plane, strict since `σ ≠ 0` and `Q ≠ q`.
+  have hcs : σ ^ 2 + (Q - μ) * (q - μ) < √(σ ^ 2 + (Q - μ) ^ 2) * r := by
+    have : 0 < (σ * (Q - q)) ^ 2 := by have := mul_ne_zero hσ (sub_ne_zero.2 hne); positivity
+    rw [← hr, ← Real.sqrt_mul (by positivity)]
+    exact Real.lt_sqrt_of_sq_lt (by linarith)
+  refine lt_of_mul_lt_mul_right ?_ hr0.le
+  linear_combination p / 2 * hcs + (q - Q) / 2 * hslope + p / 2 * hr2
 
 -- The order of Scarf's rule lies beyond the threshold `(μ² + σ²)/(2μ)` when
 -- `σ²/μ² < (p - c)/c`.
@@ -490,12 +405,21 @@ private theorem robust_order_spread {μ σ p c : ℝ} (hμ : 0 < μ) (hσ : 0 < 
   have hinv : √(c / (p - c)) = a⁻¹ := by
     rw [ha, ← Real.sqrt_inv, inv_div]
   rw [← ha, hinv] at hQs
-  have hr : 0 < σ / 2 * (a + a⁻¹) := by positivity
-  have hr_eq : √(σ ^ 2 + (σ / 2 * (a - a⁻¹)) ^ 2) = σ / 2 * (a + a⁻¹) := by
-    have : σ ^ 2 + (σ / 2 * (a - a⁻¹)) ^ 2 = (σ / 2 * (a + a⁻¹)) ^ 2 := by
+  -- At Scarf's order the root is `σ(a + 1/a)/2` and the slope is zero.
+  have hr : √(σ ^ 2 + (Qs - μ) ^ 2) = σ / 2 * (a + a⁻¹) := by
+    have : σ ^ 2 + (Qs - μ) ^ 2 = (σ / 2 * (a + a⁻¹)) ^ 2 := by
+      rw [hQs]
       field_simp
       ring
-    rw [this, Real.sqrt_sq hr.le]
+    rw [this, Real.sqrt_sq (by positivity)]
+  have hslope : p * (Qs - μ) = (p - 2 * c) * (σ / 2 * (a + a⁻¹)) := by
+    have : p = c * (a ^ 2 + 1) := by
+      rw [ha2]
+      field_simp
+      ring
+    rw [hQs, this]
+    field_simp
+    ring
   have hσμ : σ < a * μ := by
     have h1 : σ ^ 2 / μ ^ 2 < a ^ 2 := by rw [ha2]; exact hgt
     rw [div_lt_iff₀ (by positivity)] at h1
@@ -503,32 +427,18 @@ private theorem robust_order_spread {μ σ p c : ℝ} (hμ : 0 < μ) (hσ : 0 < 
   have hbeyond := scarf_beyond hμ hσ hapos hσμ
   rw [← hQs] at hbeyond
   have htpos : 0 < (μ ^ 2 + σ ^ 2) / (2 * μ) := by positivity
-  have hmax := tangent_max (μ := μ) hp hσ.ne' hr hr_eq (scarf_slope hc hσ.ne' hapos ha2)
-  have hQsv : μ + σ / 2 * (a - a⁻¹) = Qs := hQs.symm
-  rw [hQsv] at hmax
-  have hval : p * worstSales μ σ Qs - c * Qs =
-      p * ((Qs + μ - σ / 2 * (a + a⁻¹)) / 2) - c * Qs := by
-    rw [worstSales_high hμ hbeyond.le]
-    congr 3
-    rw [hQs, show μ + σ / 2 * (a - a⁻¹) - μ = σ / 2 * (a - a⁻¹) by ring, hr_eq]
   refine ⟨htpos.trans hbeyond, fun Q hQ hne => ?_⟩
-  rw [hval]
   rcases le_or_gt ((μ ^ 2 + σ ^ 2) / (2 * μ)) Q with hQt | hQt
-  · rw [worstSales_high hμ hQt]
-    exact (hmax Q).2 hne
+  · exact worstProfit_lt hμ hp hσ.ne' hr hslope hbeyond.le hQt hne
   · -- Below the threshold the worst profit grows along the line up to the threshold.
     have hk0 : 0 < p * (μ ^ 2 / (μ ^ 2 + σ ^ 2)) - c := by
       have hpos : 0 < μ ^ 2 + σ ^ 2 := by positivity
       rw [div_lt_div_iff₀ (by positivity) hc] at hgt
       rw [sub_pos, ← mul_div_assoc, lt_div_iff₀ hpos]
       nlinarith
-    have h1 := (hmax ((μ ^ 2 + σ ^ 2) / (2 * μ))).1
-    rw [← worstSales_high hμ le_rfl, worstSales_low le_rfl] at h1
-    rw [worstSales_low hQt.le]
-    have : Q * μ ^ 2 / (μ ^ 2 + σ ^ 2) = μ ^ 2 / (μ ^ 2 + σ ^ 2) * Q := by ring
-    have : (μ ^ 2 + σ ^ 2) / (2 * μ) * μ ^ 2 / (μ ^ 2 + σ ^ 2) =
-        μ ^ 2 / (μ ^ 2 + σ ^ 2) * ((μ ^ 2 + σ ^ 2) / (2 * μ)) := by ring
-    nlinarith
+    refine lt_trans ?_ (worstProfit_lt hμ hp hσ.ne' hr hslope hbeyond.le le_rfl hbeyond.ne)
+    rw [worstSales_low hQt.le, worstSales_low le_rfl]
+    linear_combination mul_lt_mul_of_pos_left hQt hk0
 
 /-- **Over all nonnegative demand laws of mean $\mu > 0$ and standard deviation $\sigma \ge 0$, for
 a unit cost $c > 0$ and a price $p > c$, the worst expected profit $pS(Q) - cQ$ over orders
@@ -562,7 +472,6 @@ theorem robust_order {μ σ p c : ℝ} (hμ : 0 < μ) (hσ : 0 ≤ σ) (hc : 0 <
       profit Q ≤ profit 0 ∧ (profit Q = profit 0 ↔ Q ≤ (μ ^ 2 + σ ^ 2) / (2 * μ))) := by
   intro profit Qstar
   have hp : 0 < p := by linarith
-  have hpos : 0 < μ ^ 2 + σ ^ 2 := by positivity
   set t := (μ ^ 2 + σ ^ 2) / (2 * μ) with ht
   have htpos : 0 < t := by positivity
   set k := μ ^ 2 / (μ ^ 2 + σ ^ 2) with hk
@@ -572,33 +481,35 @@ theorem robust_order {μ σ p c : ℝ} (hμ : 0 < μ) (hσ : 0 ≤ σ) (hc : 0 <
     rw [worstSales_low htpos.le]
     ring
   -- The sign of `p k - c` is that of `(p - c)/c - σ²/μ²`.
-  have hsign : (p - c) / c - σ ^ 2 / μ ^ 2 = (p * k - c) * (μ ^ 2 + σ ^ 2) / (c * μ ^ 2) := by
+  have hsign : (p - c) / c - σ ^ 2 / μ ^ 2 = (p * k - c) * ((μ ^ 2 + σ ^ 2) / (c * μ ^ 2)) := by
     rw [hk]
     field_simp
     ring
   have hfac : 0 < (μ ^ 2 + σ ^ 2) / (c * μ ^ 2) := by positivity
-  have hsign' : (p - c) / c - σ ^ 2 / μ ^ 2 = (p * k - c) * ((μ ^ 2 + σ ^ 2) / (c * μ ^ 2)) := by
-    rw [hsign]
-    ring
-  -- The worst profit lies below the line `(p k - c) Q`, which it follows up to `t`.
-  have hline : ∀ Q, profit Q ≤ (p * k - c) * Q := fun Q => by
-    have h := (worstSales_le_line (σ := σ) (Q := Q) hμ).1
-    rw [hkQ] at h
-    simp only [profit]
-    nlinarith
+  -- The worst profit follows the line `(p k - c) Q` up to `t`, and lies below it beyond if `σ ≠ 0`.
   have hlow : ∀ Q, Q ≤ t → profit Q = (p * k - c) * Q := fun Q hQ => by
     simp only [profit]
     rw [worstSales_low hQ, hkQ]
     ring
+  have hhigh : σ ≠ 0 → ∀ Q, t < Q → profit Q < (p * k - c) * Q := fun hσ0 Q hQ => by
+    have h := worstProfit_lt (c := p * k) hμ hp hσ0 (sqrt_at_threshold hμ)
+      (by rw [hk]; field_simp) le_rfl hQ.le hQ.ne'
+    rw [worstSales_low le_rfl, hkQ] at h
+    simp only [profit]
+    linarith
+  have hσ0 : (p - c) / c ≤ σ ^ 2 / μ ^ 2 → σ ≠ 0 := by
+    rintro h rfl
+    have : 0 < (p - c) / c := div_pos (by linarith) hc
+    rw [zero_pow two_ne_zero, zero_div] at h
+    linarith
   refine ⟨hprofit0, fun hlt Q hQ => ?_, fun hgt => ?_, fun heq Q hQ => ?_⟩
   · -- Below the threshold every positive order loses.
-    have hneg : p * k - c < 0 := by
-      by_contra h
-      push Not at h
-      have : 0 ≤ (p * k - c) * ((μ ^ 2 + σ ^ 2) / (c * μ ^ 2)) := mul_nonneg h hfac.le
-      linarith
+    have hneg : p * k - c < 0 := neg_of_mul_neg_left (hsign ▸ sub_neg.2 hlt) hfac.le
     rw [hprofit0]
-    nlinarith [hline Q]
+    have := mul_neg_of_neg_of_pos hneg hQ
+    rcases le_or_gt Q t with h | h
+    · rwa [hlow Q h]
+    · exact (hhigh (hσ0 hlt.le) Q h).trans this
   · rcases eq_or_lt_of_le hσ with h0 | hσpos
     · -- Without spread the order is the mean.
       subst h0
@@ -616,27 +527,12 @@ theorem robust_order {μ σ p c : ℝ} (hμ : 0 < μ) (hσ : 0 ≤ σ) (hc : 0 <
         nlinarith
     · exact robust_order_spread hμ hσpos hc hcp hgt rfl
   · -- At the threshold every order up to `t` breaks even, and larger orders lose.
-    have hk0 : p * k - c = 0 := by
-      have : (p * k - c) * ((μ ^ 2 + σ ^ 2) / (c * μ ^ 2)) = 0 := by rw [← hsign', heq]; ring
-      rcases mul_eq_zero.1 this with h | h
-      · exact h
-      · exact absurd h hfac.ne'
-    have hσ0 : σ ≠ 0 := by
-      intro h0
-      rw [h0, zero_pow two_ne_zero, zero_div] at heq
-      have : 0 < (p - c) / c := div_pos (by linarith) hc
-      linarith
+    have hk0 : p * k - c = 0 := (mul_eq_zero_iff_right hfac.ne').1 (hsign ▸ sub_eq_zero.2 heq)
     rw [hprofit0]
-    refine ⟨by linarith [hline Q, show (p * k - c) * Q = 0 by rw [hk0, zero_mul]], ?_⟩
-    constructor
-    · intro h
-      have hS : worstSales μ σ Q = Q * μ ^ 2 / (μ ^ 2 + σ ^ 2) := by
-        simp only [profit] at h
-        rw [hkQ]
-        have : p * worstSales μ σ Q = p * (k * Q) := by nlinarith
-        exact mul_left_cancel₀ hp.ne' this
-      exact (worstSales_le_line hμ).2 hσ0 hS
-    · intro h
-      rw [hlow Q h, hk0, zero_mul]
+    rcases le_or_gt Q t with h | h
+    · simp [hlow Q h, hk0, h]
+    · have := hhigh (hσ0 heq.le) Q h
+      rw [hk0, zero_mul] at this
+      exact ⟨this.le, iff_of_false this.ne h.not_ge⟩
 
 end Domains.OperationsResearch.Inventory.DistributionFreeNewsvendor

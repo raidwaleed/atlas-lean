@@ -13,4 +13,5 @@ Distance-preserving maps of Euclidean space, their classification, and discrete 
 - [Quadratic equations under Euclidean motions](euclidean-congruence-of-quadratic-equations/README.md)
 - [Discrete groups and crystallography](discrete-symmetry/README.md)
 - [Rotations of space from unit quaternions](quaternion-rotation/README.md)
+- [Reflection groups](reflection-groups/README.md)
 - [Axis-angle quaternions and the Rodrigues formula](quaternion-rotation-axis-angle/README.md)

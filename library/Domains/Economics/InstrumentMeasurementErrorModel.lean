@@ -97,7 +97,9 @@ $T$, and that of $X$ given $(T,Z)$ equals that given $T$. The operators with den
 $f_{X\mid T}$ and $f_{Z\mid X}$ have trivial kernel for the same choice $G$ of $L^1$
 or bounded $L^1$. For any distinct $t,u$, the outcome densities given $t$ and $u$ differ
 on a set of positive marginal outcome probability. The fixed location functional $M$
-returns $t$ on the measurement density given $t$ for every $t$.
+returns $t$ on every function that equals the measurement density given $t$ almost
+everywhere, for every $t$, so the label depends only on the conditional law of $X$ given
+$T = t$ and not on the chosen version of its density.
 
 Source: [Y. Hu and S. M. Schennach, *Instrumental variable treatment of nonclassical
 measurement error models* (Section 2, Assumptions 1–5, Definition 1, equations (2)–(4);
@@ -121,7 +123,7 @@ structure Model (μ : Measure Y) (X T : Set (Fin n → ℝ)) (Z : Set (Fin k →
   measurementInjective : IsInjective G volume volume xGivenT.f
   instrumentInjective : IsInjective G volume volume zGivenX.f
   distinct : ∀ t u, t ≠ u → 0 < P.map Prod.fst {y | yGivenT.f y t ≠ yGivenT.f y u}
-  location : ∀ t, M (fun x => xGivenT.f x t) = t.val
+  location : ∀ t (g : X → ℝ), g =ᵐ[volume] (fun x => xGivenT.f x t) → M g = t.val
 
 variable {M : (X → ℝ) → Fin n → ℝ} (m : Model μ X T Z G M)
 

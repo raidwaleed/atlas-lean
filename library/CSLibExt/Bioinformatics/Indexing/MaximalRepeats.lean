@@ -134,11 +134,7 @@ theorem matchAt_cons_append_singleton_iff {S α : List σ} {l r : σ} {p : ℕ} 
     MatchAt (l :: (α ++ [r])) S p ↔
       MatchAt α S (p + 1) ∧ leftChar S (p + 1) = some l ∧ rightChar S α (p + 1) = some r := by
   rw [matchAt_cons_iff, matchAt_append_singleton_iff]
-  constructor
-  · rintro ⟨⟨h, hr⟩, hl⟩
-    exact ⟨h, hl, hr⟩
-  · rintro ⟨h, hl, hr⟩
-    exact ⟨⟨h, hr⟩, hl⟩
+  tauto
 
 -- An occurrence of `β` at `p` reads `β` from position `p` on.
 private theorem getElem?_add_of_matchAt {S β : List σ} {p i : ℕ} (h : MatchAt β S p)
@@ -418,35 +414,29 @@ private theorem mark_mem_alt {S α : List σ} (h : RightBranching S α) : mark S
   rw [mark, he]
   exact hi
 
-private theorem mark_lt {S α : List σ} (h : RightBranching S α) : mark S α < S.length := by
+/-- Over an alphabet with decidable equality, the mark of a right-branching word `α` of `S` lies
+before the last occurrence of `α`. -/
+private theorem mark_lt_top {S α : List σ} (h : RightBranching S α) : mark S α < top S α := by
   obtain ⟨hm, hne⟩ := mem_alt.mp (mark_mem_alt h)
-  have h₁ : mark S α ≤ top S α := le_top hm
-  have h₂ : mark S α ≠ top S α := fun he => hne (by rw [he])
-  have h₃ : top S α ≤ S.length := (top_matchAt h).1
-  omega
+  exact (le_top hm).lt_of_ne fun he => hne (by rw [he])
+
+private theorem mark_lt {S α : List σ} (h : RightBranching S α) : mark S α < S.length :=
+  (mark_lt_top h).trans_le (top_matchAt h).1
 
 -- Two right-branching words with the same mark, one a prefix of the other, are equal: otherwise
 -- the last occurrence of the longer word would be a later mark of the shorter one.
 private theorem eq_of_mark_eq_of_prefix {S α β : List σ} (hα : RightBranching S α)
     (hβ : RightBranching S β) (he : mark S α = mark S β) (hp : α <+: β) : α = β := by
   by_contra hne
-  have hlen : α.length < β.length := by
-    have := hp.length_le
-    have : α.length ≠ β.length := fun h => hne (hp.eq_of_length h)
-    omega
+  have hlen : α.length < β.length := hp.length_le.lt_of_ne fun h => hne (hp.eq_of_length h)
   have ht := top_matchAt hβ
-  obtain ⟨hq, hqr⟩ := mem_alt.mp (mark_mem_alt hβ)
-  have hlt : mark S β < top S β := by
-    have h₁ : mark S β ≤ top S β := le_top hq
-    have h₂ : mark S β ≠ top S β := fun h => hqr (by rw [h])
-    omega
+  obtain ⟨hq, -⟩ := mem_alt.mp (mark_mem_alt hβ)
   have hαt : MatchAt α S (top S β) := ⟨ht.1, hp.trans ht.2⟩
   have hsame : rightChar S α (top S β) = rightChar S α (mark S β) := by
     rw [rightChar, rightChar, getElem?_add_of_matchAt ht hlen, getElem?_add_of_matchAt hq hlen]
   obtain ⟨-, hαr⟩ := mem_alt.mp (mark_mem_alt hα)
   rw [he, ← hsame] at hαr
-  have := le_mark (mem_alt.mpr ⟨hαt, hαr⟩)
-  omega
+  exact ((le_mark (mem_alt.mpr ⟨hαt, hαr⟩)).trans_eq he).not_gt (mark_lt_top hβ)
 
 end Mark
 
@@ -713,10 +703,34 @@ private theorem map_coe_prefix_suffix_iff {S α : List σ} {p : ℕ} (hp : p ≤
   rw [suffix_withSentinel S p hp, map_coe_prefix_append_bot_cons_iff, matchAt_iff]
   exact ⟨fun h => ⟨hp, h⟩, fun h => h.2⟩
 
-private theorem getElem?_suffix_length {S α : List σ} {p : ℕ} (h : MatchAt α S p) :
-    (suffix (withSentinel S) p)[α.length]? = some (toBot (rightChar S α p)) := by
-  rw [suffix_withSentinel S p h.1]
+/-- At an occurrence of `α` at `p` in `S`, the suffix at `p` of `S` with a sentinel appended starts
+with `α` followed by the right character of the occurrence, the sentinel `⊥` standing for `†`. -/
+private theorem map_coe_append_prefix_suffix {S α : List σ} {p : ℕ} (h : MatchAt α S p) :
+    α.map (↑) ++ [toBot (rightChar S α p)] <+: suffix (withSentinel S) p := by
+  refine append_singleton_prefix_iff.mpr ⟨(map_coe_prefix_suffix_iff h.1).mpr h, ?_⟩
+  rw [List.length_map, suffix_withSentinel S p h.1]
   exact getElem?_map_drop_append_of_matchAt toBot h
+
+/-- For lists over a type with decidable equality, if `u` is a prefix of `y`, then `u` is a prefix
+of `x` exactly when it is no longer than the longest common prefix of `x` and `y`. -/
+private theorem prefix_iff_length_le_lcp {β : Type*} [DecidableEq β] {u x y : List β}
+    (hy : u <+: y) : u <+: x ↔ u.length ≤ lcp x y := by
+  have hu := List.prefix_iff_eq_take.mp hy
+  refine ⟨fun hx => le_lcp_iff.mpr ⟨le_min hx.length_le hy.length_le, ?_⟩, fun h => ?_⟩
+  · rw [← hu, ← List.prefix_iff_eq_take.mp hx]
+  · rw [List.prefix_iff_eq_take, take_eq_of_le_lcp h, ← hu]
+
+/-- For lists over a type with decidable equality, if `x` starts with `u` followed by `a` and `y`
+starts with `u` followed by `b`, then the longest common prefix of `x` and `y` is as long as `u`
+exactly when `a ≠ b`. -/
+private theorem lcp_eq_length_iff {β : Type*} [DecidableEq β] {u x y : List β} {a b : β}
+    (hx : u ++ [a] <+: x) (hy : u ++ [b] <+: y) : lcp x y = u.length ↔ a ≠ b := by
+  constructor
+  · rintro h rfl
+    simpa [h] using (prefix_iff_length_le_lcp hy).mp hx
+  · refine fun hne => lcp_eq_length_of_concat_prefix hx ((List.prefix_append u [b]).trans hy) ?_
+    exact fun h => hne (Option.some.inj ((append_singleton_prefix_iff.mp h).2.symm.trans
+      (append_singleton_prefix_iff.mp hy).2))
 
 variable [LinearOrder σ]
 
@@ -724,11 +738,20 @@ private theorem length_suffixArray_withSentinel (S : List σ) :
     (suffixArray (withSentinel S)).length = S.length + 1 := by
   rw [suffixArray_length, length_withSentinel]
 
-private theorem exists_row {S : List σ} {p : ℕ} (hp : p ≤ S.length) :
-    ∃ k < S.length + 1, (suffixArray (withSentinel S)).getD k 0 = p := by
-  obtain ⟨k, hk, he⟩ := exists_getD_suffixArray_eq (s := withSentinel S) (p := p)
-    (by rw [length_withSentinel]; omega)
-  exact ⟨k, by rwa [length_withSentinel] at hk, he⟩
+/-- For a string `S` and a word `α` over a linearly ordered alphabet and a property `Q` of
+positions, some occurrence of `α` in `S` satisfies `Q` exactly when, in the suffix array of `S` with
+a sentinel appended, the position of some row `k < |S| + 1` that starts with `α` does. -/
+private theorem exists_matchAt_iff_exists_row {S α : List σ} (Q : ℕ → Prop) :
+    (∃ p, MatchAt α S p ∧ Q p) ↔ ∃ k < S.length + 1,
+      α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0) ∧
+        Q ((suffixArray (withSentinel S)).getD k 0) := by
+  constructor
+  · rintro ⟨p, hp, hQ⟩
+    obtain ⟨k, hk, rfl⟩ := exists_getD_suffixArray_eq (s := withSentinel S) (p := p)
+      (by rw [length_withSentinel]; exact Nat.lt_succ_of_le hp.1)
+    exact ⟨k, by rwa [length_withSentinel] at hk, (map_coe_prefix_suffix_iff hp.1).mpr hp, hQ⟩
+  · rintro ⟨k, hk, hpre, hQ⟩
+    exact ⟨_, (map_coe_prefix_suffix_iff (getD_suffixArray_le S hk)).mp hpre, hQ⟩
 
 -- The Burrows–Wheeler symbol of a row is the left character of its position, `⊥` for `#`.
 private theorem getD_bwt {S : List σ} {k : ℕ} (hk : k < S.length + 1) :
@@ -763,86 +786,40 @@ theorem isMaximalRepeat_iff_suffixArray {S α : List σ} :
         α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k₁ 0) ∧
         α.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k₂ 0) ∧
         (bwt S).getD k₁ ⊥ ≠ (bwt S).getD k₂ ⊥ := by
-  -- the row of rank `r` and the symbol after `α` in it
-  let row : ℕ → List (WithBot σ) := fun r =>
-    suffix (withSentinel S) ((suffixArray (withSentinel S)).getD r 0)
-  let sym : ℕ → Option (WithBot σ) := fun r => (row r)[α.length]?
-  have hocc : ∀ r < S.length + 1, α.map (↑) <+: row r →
-      MatchAt α S ((suffixArray (withSentinel S)).getD r 0) ∧
-        sym r = some (toBot (rightChar S α ((suffixArray (withSentinel S)).getD r 0))) := by
-    intro r hr hpre
-    have hm := (map_coe_prefix_suffix_iff (getD_suffixArray_le S hr)).mp hpre
-    exact ⟨hm, getElem?_suffix_length hm⟩
-  -- adjacent rows that start with `α` and differ right after it have `α` as longest common prefix
-  have hlcp : ∀ m < S.length, α.map (↑) <+: row m → α.map (↑) <+: row (m + 1) →
-      sym m ≠ sym (m + 1) → (lcpArray (withSentinel S)).getD m 0 = α.length := by
-    intro m hm h₁ h₂ hne
-    obtain ⟨-, hs⟩ := hocc m (by omega) h₁
-    have hx := append_singleton_prefix_iff.mpr ⟨h₁, by rw [List.length_map]; exact hs⟩
-    have hn : ¬ (α.map (↑) ++ [toBot (rightChar S α ((suffixArray (withSentinel S)).getD m 0))]
-        <+: row (m + 1)) := fun h => by
-      have := (append_singleton_prefix_iff.mp h).2
-      rw [List.length_map] at this
-      exact hne (hs.trans this.symm)
-    rw [getD_lcpArray hm, lcp_eq_length_of_concat_prefix hx h₂ hn, List.length_map]
+  -- the position of the row of rank `r`
+  let pos : ℕ → ℕ := fun r => (suffixArray (withSentinel S)).getD r 0
+  have hocc : ∀ {r}, r < S.length + 1 → α.map (↑) <+: suffix (withSentinel S) (pos r) →
+      MatchAt α S (pos r) := fun hr =>
+    (map_coe_prefix_suffix_iff (getD_suffixArray_le S hr)).mp
+  -- two adjacent rows that start with `α` have LCP entry `|α|` exactly when their right characters
+  -- differ
+  have hlcp : ∀ {m}, m < S.length → α.map (↑) <+: suffix (withSentinel S) (pos m) →
+      α.map (↑) <+: suffix (withSentinel S) (pos (m + 1)) →
+      ((lcpArray (withSentinel S)).getD m 0 = α.length ↔
+        rightChar S α (pos m) ≠ rightChar S α (pos (m + 1))) := fun hm h₁ h₂ => by
+    rw [getD_lcpArray hm, ← List.length_map (f := ((↑) : σ → WithBot σ)), ← toBot_injective.ne_iff]
+    exact lcp_eq_length_iff (map_coe_append_prefix_suffix (hocc (by omega) h₁))
+      (map_coe_append_prefix_suffix (hocc (by omega) h₂))
   constructor
   · rintro ⟨p₁, p₂, -, h₁, h₂, hl, hr⟩
-    obtain ⟨r₁, hr₁, he₁⟩ := exists_row h₁.1
-    obtain ⟨r₂, hr₂, he₂⟩ := exists_row h₂.1
-    have hp₁ : α.map ((↑) : σ → WithBot σ) <+: row r₁ := by
-      have := (map_coe_prefix_suffix_iff h₁.1).mpr h₁
-      rwa [← he₁] at this
-    have hp₂ : α.map ((↑) : σ → WithBot σ) <+: row r₂ := by
-      have := (map_coe_prefix_suffix_iff h₂.1).mpr h₂
-      rwa [← he₂] at this
-    have hsym : sym r₁ ≠ sym r₂ := by
-      rw [(hocc r₁ hr₁ hp₁).2, (hocc r₂ hr₂ hp₂).2, he₁, he₂]
-      exact fun h => hr (toBot_injective (Option.some.inj h))
+    obtain ⟨r₁, hr₁, hp₁, rfl⟩ := (exists_matchAt_iff_exists_row (· = p₁)).mp ⟨p₁, h₁, rfl⟩
+    obtain ⟨r₂, hr₂, hp₂, rfl⟩ := (exists_matchAt_iff_exists_row (· = p₂)).mp ⟨p₂, h₂, rfl⟩
     refine ⟨?_, r₁, hr₁, r₂, hr₂, hp₁, hp₂, ?_⟩
-    · have key : ∀ a b, a ≤ b → b < S.length + 1 → α.map (↑) <+: row a →
-          α.map (↑) <+: row b → sym a ≠ sym b → ∃ k < S.length,
-            (lcpArray (withSentinel S)).getD k 0 = α.length ∧ α.map (↑) <+: row (k + 1) := by
-        intro a b hab hb ha' hb' hne
-        obtain ⟨m, ham, hmb, hm⟩ := exists_ne_succ sym hab hne
-        have hrow : ∀ c, a ≤ c → c ≤ b → α.map (↑) <+: row c := fun c hac hcb =>
-          prefix_suffixArray_of_le_of_le _ _ hac hcb
-            (by rw [length_withSentinel]; omega) ha' hb'
-        exact ⟨m, by omega, hlcp m (by omega) (hrow m ham hmb.le) (hrow (m + 1) (by omega) hmb)
-          hm, hrow (m + 1) (by omega) hmb⟩
-      rcases le_total r₁ r₂ with h | h
-      · exact key r₁ r₂ h hr₂ hp₁ hp₂ hsym
-      · exact key r₂ r₁ h hr₁ hp₂ hp₁ (Ne.symm hsym)
-    · rw [getD_bwt hr₁, getD_bwt hr₂, he₁, he₂]
-      exact fun h => hl (toBot_injective h)
+    · wlog hle : r₁ ≤ r₂ generalizing r₁ r₂
+      · exact this r₂ hr₂ hp₂ h₂ r₁ hr₁ hp₁ h₁ hl.symm hr.symm (le_of_not_ge hle)
+      obtain ⟨m, ham, hmb, hm⟩ := exists_ne_succ (fun r => rightChar S α (pos r)) hle hr
+      have hrow : ∀ c, r₁ ≤ c → c ≤ r₂ → α.map (↑) <+: suffix (withSentinel S) (pos c) :=
+        fun c hac hcb => prefix_suffixArray_of_le_of_le _ _ hac hcb
+          (by rwa [length_withSentinel]) hp₁ hp₂
+      have hm₁ := hrow (m + 1) (by omega) hmb
+      exact ⟨m, by omega, (hlcp (by omega) (hrow m ham hmb.le) hm₁).mpr hm, hm₁⟩
+    · rwa [getD_bwt hr₁, getD_bwt hr₂, toBot_injective.ne_iff]
   · rintro ⟨⟨k, hk, hk', hpk⟩, k₁, hk₁, k₂, hk₂, hp₁, hp₂, hb⟩
-    change α.map (↑) <+: row (k + 1) at hpk
-    have hpk₀ : α.map (↑) <+: row k := by
-      have hle : α.length ≤ lcp (row k) (row (k + 1)) := by
-        rw [← getD_lcpArray hk, hk']
-      have htake := take_eq_of_le_lcp hle
-      have hlen : α.length ≤ (row k).length := hle.trans (lcp_le_left _ _)
-      rw [List.prefix_iff_eq_take, List.length_map, htake]
-      exact List.prefix_iff_eq_take.mp hpk |>.trans (by rw [List.length_map])
-    obtain ⟨hm₀, hs₀⟩ := hocc k (by omega) hpk₀
-    obtain ⟨hm₁, hs₁⟩ := hocc (k + 1) (by omega) hpk
-    obtain ⟨hn₁, -⟩ := hocc k₁ hk₁ hp₁
-    obtain ⟨hn₂, -⟩ := hocc k₂ hk₂ hp₂
-    refine isMaximalRepeat_of_leftChar_ne_of_rightChar_ne hn₁ hn₂ ?_ hm₀ hm₁ ?_
-    · rw [getD_bwt hk₁, getD_bwt hk₂] at hb
-      exact fun h => hb (by rw [h])
-    · intro hr
-      have hpre₀ := append_singleton_prefix_iff.mpr ⟨hpk₀, by rw [List.length_map]; exact hs₀⟩
-      have hpre₁ := append_singleton_prefix_iff.mpr ⟨hpk, by rw [List.length_map]; exact hs₁⟩
-      have hgt : α.length + 1 ≤ lcp (row k) (row (k + 1)) := by
-        refine le_lcp_iff.mpr ⟨le_min ?_ ?_, ?_⟩
-        · simpa using hpre₀.length_le
-        · simpa using hpre₁.length_le
-        · have e₀ := List.prefix_iff_eq_take.mp hpre₀
-          have e₁ := List.prefix_iff_eq_take.mp hpre₁
-          simp only [List.length_append, List.length_map, List.length_singleton] at e₀ e₁
-          rw [← e₀, ← e₁, hr]
-      rw [← getD_lcpArray hk, hk'] at hgt
-      omega
+    have hpk₀ := (prefix_iff_length_le_lcp hpk).mpr
+      (by rw [← getD_lcpArray hk, hk', List.length_map])
+    rw [getD_bwt hk₁, getD_bwt hk₂, toBot_injective.ne_iff] at hb
+    exact isMaximalRepeat_of_leftChar_ne_of_rightChar_ne (hocc hk₁ hp₁) (hocc hk₂ hp₂) hb
+      (hocc (by omega) hpk₀) (hocc (by omega) hpk) ((hlcp hk hpk₀ hpk).mp hk')
 
 -- (b) The characters of Theorem 2 read off the rows of the suffix array of `S` with a sentinel
 -- appended and the Burrows–Wheeler transform: `l` precedes an occurrence of `α` when a row that
@@ -857,46 +834,20 @@ theorem enclosing_iff_suffixArray {S α : List σ} {l r : σ} :
     ((some l, some r) ∈ enclosingPairs S α ↔ ∃ k < S.length + 1,
         (α ++ [r]).map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0) ∧
         (bwt S).getD k ⊥ = ↑l) := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [mem_leftChars]
-    constructor
-    · rintro ⟨p, hp, hl⟩
-      obtain ⟨k, hk, he⟩ := exists_row hp.1
-      refine ⟨k, hk, ?_, ?_⟩
-      · rw [he]
-        exact (map_coe_prefix_suffix_iff hp.1).mpr hp
-      · rw [getD_bwt hk, he, hl]
-        rfl
-    · rintro ⟨k, hk, hpre, hb⟩
-      refine ⟨_, (map_coe_prefix_suffix_iff (getD_suffixArray_le S hk)).mp hpre,
-        toBot_injective ?_⟩
-      rw [← getD_bwt hk, hb]
-      rfl
+  -- the rows that start with `β` and have the symbol `l` are the occurrences of `β` after an `l`
+  have hrow : ∀ β : List σ, (∃ p, MatchAt β S p ∧ leftChar S p = some l) ↔ ∃ k < S.length + 1,
+      β.map (↑) <+: suffix (withSentinel S) ((suffixArray (withSentinel S)).getD k 0) ∧
+        (bwt S).getD k ⊥ = ↑l := fun β => by
+    rw [exists_matchAt_iff_exists_row]
+    refine exists_congr fun k => and_congr_right fun hk => and_congr_right fun _ => ?_
+    rw [getD_bwt hk]
+    exact (toBot_injective.eq_iff (b := some l)).symm
+  refine ⟨mem_leftChars.trans (hrow α), ?_, mem_enclosingPairs.trans (.trans ?_ (hrow _))⟩
   · rw [some_mem_rightChars, ← exists_matchAt_iff_isInfix]
-    constructor
-    · rintro ⟨p, hp⟩
-      obtain ⟨k, hk, he⟩ := exists_row hp.1
-      exact ⟨k, hk, by rw [he]; exact (map_coe_prefix_suffix_iff hp.1).mpr hp⟩
-    · rintro ⟨k, hk, hpre⟩
-      exact ⟨_, (map_coe_prefix_suffix_iff (getD_suffixArray_le S hk)).mp hpre⟩
-  · rw [mem_enclosingPairs]
-    constructor
-    · rintro ⟨p, hp, he⟩
-      obtain ⟨hl, hr⟩ := Prod.mk.inj he
-      obtain ⟨k, hk, hk'⟩ := exists_row hp.1
-      refine ⟨k, hk, ?_, ?_⟩
-      · rw [hk']
-        exact (map_coe_prefix_suffix_iff hp.1).mpr (matchAt_append_singleton_iff.mpr ⟨hp, hr⟩)
-      · rw [getD_bwt hk, hk', hl]
-        rfl
-    · rintro ⟨k, hk, hpre, hb⟩
-      obtain ⟨hp, hr⟩ := matchAt_append_singleton_iff.mp
-        ((map_coe_prefix_suffix_iff (getD_suffixArray_le S hk)).mp hpre)
-      have hl : leftChar S ((suffixArray (withSentinel S)).getD k 0) = some l := by
-        apply toBot_injective
-        rw [← getD_bwt hk, hb]
-        rfl
-      exact ⟨_, hp, by rw [hl, hr]⟩
+    simpa using exists_matchAt_iff_exists_row (S := S) (α := α ++ [r]) fun _ => True
+  · refine exists_congr fun p => ?_
+    rw [matchAt_append_singleton_iff, Prod.mk.injEq]
+    tauto
 
 end SuffixArray
 

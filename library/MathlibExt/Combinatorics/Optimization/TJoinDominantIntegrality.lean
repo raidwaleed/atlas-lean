@@ -607,7 +607,7 @@ Sources:
 - Anna R. Karlin, Nathan Klein and Shayan Oveis Gharan, "A (Slightly) Improved Approximation
   Algorithm for Metric TSP", STOC (2021), arXiv:2007.01409, Proposition 2.3
   (not read; unverified). -/
-theorem edmonds_johnson_tJoin_dominant [Fintype E] (T : Finset V) (_hT : Even T.card) :
+theorem edmonds_johnson_tJoin_dominant [Fintype E] (T : Finset V) :
     dominant M T = convexHull ℝ {x | ∃ J : Finset E, IsTJoin M T J.val ∧
       x = multiplicityVector J.val} + Set.Ici 0 ∧
     ((¬∃ J, IsTJoin M T J) ↔

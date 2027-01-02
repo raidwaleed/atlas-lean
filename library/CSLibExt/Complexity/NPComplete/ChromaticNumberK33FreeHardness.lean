@@ -76,7 +76,9 @@ The identity for the edges of the grid (`grid_cross`) follows from the order of 
 the edges lie in different cells, and is checked by evaluation for the edges of one cell
 (`cell_check`).
 
-Source: derived here. The NP-completeness of 3-colorability of planar graphs is due to M. R. Garey,
+The hardness rests on that of 3-colorability of planar graphs, due to Garey, Johnson and Stockmeyer
+(1976); the reduction here was built independently. The NP-completeness of 3-colorability of planar
+graphs is due to M. R. Garey,
 D. S. Johnson and L. Stockmeyer, "Some simplified NP-complete graph problems", Theoretical Computer
 Science 1 (1976), 237-267, doi:10.1016/0304-3975(76)90059-1 (not read; unverified).
 -/

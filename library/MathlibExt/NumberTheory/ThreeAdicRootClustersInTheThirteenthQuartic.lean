@@ -123,6 +123,10 @@ private lemma allRoots :
 private abbrev L :=
   CyclotomicField 13 ℚ
 
+-- `CyclotomicField` has its own scalar action of `ℚ`. It equals the one of the `ℚ`-algebra `L`,
+-- but not by unfolding instances alone, and Lean then misses the action of `L ≃ₐ[ℚ] L` on `L`.
+attribute [-instance] CyclotomicField.instSMulOfAlgebra
+
 private instance c13 : IsCyclotomicExtension { 13 } ℚ L := by
   let _ : NeZero ((13 : ℕ) : ℚ) := ⟨by norm_num⟩;
   exact CyclotomicField.isCyclotomicExtension 13 ℚ

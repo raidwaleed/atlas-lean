@@ -5,3 +5,4 @@
 - [The orientation cover of a manifold is an orientable manifold](orientation-double-cover-orientable.md)
 - [A nonempty connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
 - [A connected manifold whose fundamental group has no subgroup of index two is orientable](orientable-if-no-index-two-subgroup.md)
+- [Residual finiteness passes between a nonorientable manifold and its orientation cover](residual-finiteness-and-the-orientation-cover.md)

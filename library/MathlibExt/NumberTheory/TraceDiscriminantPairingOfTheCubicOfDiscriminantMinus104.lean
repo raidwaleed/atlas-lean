@@ -137,6 +137,7 @@ private lemma cLat (i j k : ℤ) : lattice (c i j k) ↔ 4 ∣ i ∧ 2 ∣ j ∧
     · exact ⟨u + v + 9 * w, by dsimp [c]; push_cast; ring⟩
     · exact ⟨u + 10 * w, by dsimp [c]; push_cast; ring⟩
 
+set_option maxHeartbeats 800000 in
 private lemma iso_res (i j k : ℤ) (h : iv (form (c i j k) (c i j k))) :
     2 ∣ i ∧ 2 ∣ j ∧ 13 ∣ k := by
   obtain ⟨d, D⟩ := h; obtain ⟨e, E⟩ := pair i j k i j k; rw [D] at E; push_cast at E

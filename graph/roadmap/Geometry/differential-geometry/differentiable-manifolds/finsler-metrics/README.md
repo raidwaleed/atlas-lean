@@ -1,5 +1,10 @@
 # Finsler metrics
 
+Mathematics Subject Classification (MSC2020): 53B40.
+
+- [Local Finsler geometry and area metrics: core results](local-finsler-geometry-and-area-core-results.md)
+- [Finsler manifolds in the large](global-finsler-geometry/README.md)
+
 ## Definition
 
 - [Finsler metric](finsler-metric.md)

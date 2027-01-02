@@ -49,11 +49,6 @@ private lemma crtMk (f : I → K[X]) (P : Pairwise (Function.onFun IsCoprime f))
     (i : I) : crt f P (AdjoinRoot.mk _ g) i = AdjoinRoot.mk (f i) g :=
   rfl
 
-private lemma qcard [Fintype K] {f : K[X]} (M : f.Monic) :
-    Nat.card (Q f) = Fintype.card K ^ f.natDegree := by
-  rw [Nat.card_congr (AdjoinRoot.powerBasisAux' M).equivFun.toEquiv, Nat.card_fun,
-    Nat.card_fin, Nat.card_eq_fintype_card]
-
 private lemma scalar [Fintype K] {E : Type*} [Field E] [Algebra K E] (x : E)
     (H : x ^ Fintype.card K = x) : ∃ a : K, algebraMap K E a = x := by
   classical

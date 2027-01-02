@@ -17,6 +17,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Topology.Algebra.Projectivization
 public import Mathlib.Analysis.Normed.Module.Ball.Action
 import MathlibExt.Topology.Homotopy.BorsukUlam
+import MathlibExt.Topology.Homotopy.CircleWindingCriterion
 import Mathlib.Analysis.Normed.Module.Ball.RadialEquiv
 import Mathlib.Topology.FiberBundle.Constructions
 import Mathlib.Tactic
@@ -833,48 +834,9 @@ private lemma wind_linear (k : ℤ) :
 /-! ## Degrees of the discriminants on a circle base -/
 
 local notation "generator" => AddCircle.zsmulLoop 1 0 1
-private def pathArgument (f : C(T, T)) : C(unitInterval, ℝ) :=
-  let c := f.comp (generator).toContinuousMap
-  let a : ℝ := (AddCircle.equivIco 1 0 (c 0)).val
-  universal.liftPath c a (show c 0 = modOne a from AddCircle.coe_equivIco.symm)
-
-private lemma arg_proj (f : C(T, T)) (t : unitInterval) :
-    modOne (pathArgument f t) = f (generator t) := by
-  let c := f.comp (generator).toContinuousMap
-  let a : ℝ := (AddCircle.equivIco 1 0 (c 0)).val
-  exact
-    congrFun
-      (universal.liftPath_lifts c a (show c 0 = modOne a from AddCircle.coe_equivIco.symm))
-      t
-
-private lemma deg_calc (f : C(T, T)) (L : C(unitInterval, ℝ))
-    (h : ∀ t, modOne (L t) = f (generator t)) : (winding f generator : ℝ) = L 1 - L 0 := by
-  simpa only [div_one] using
-    AddCircle.windingNumber_eq_div ((generator).map f.continuous) L (funext h)
-
 private lemma wind_sub (f g : C(T, T)) :
-    winding (g - f) generator = winding g generator - winding f generator := by
-  let L := pathArgument g - pathArgument f
-  have h (t : unitInterval) : modOne (L t) = (g - f) (generator t) := by
-    change modOne (_ - _) = g _ - f _; rw [map_sub, arg_proj, arg_proj]
-  apply Int.cast_injective (α := ℝ)
-  rw [Int.cast_sub, deg_calc _ L h, deg_calc _ _ (arg_proj g), deg_calc _ _ (arg_proj f)]
-  change (pathArgument g 1 - pathArgument f 1) - (pathArgument g 0 - pathArgument f 0) = _
-  ring
-
-private lemma null_wind (f : C(T, T)) (H : (0 : C(T, T)).Homotopy f) :
-    winding f generator = 0 := by
-  have h₀ (x : T) : H (0, x) = modOne ((0 : C(T, ℝ)) x) :=
-    (H.apply_zero x).trans (map_zero modOne).symm
-  let L := universal.liftHomotopy H.toContinuousMap (0 : C(T, ℝ)) h₀
-  let g := L.comp ((ContinuousMap.const _ 1).prodMk (generator).toContinuousMap)
-  have hg (t : unitInterval) : modOne (g t) = f (generator t) :=
-    (congrFun (universal.liftHomotopy_lifts H.toContinuousMap (0 : C(T, ℝ)) h₀)
-          (1, generator t)).trans
-      (H.apply_one _)
-  apply Int.cast_injective (α := ℝ); rw [deg_calc _ g hg]
-  change L (1, generator 1) - L (1, generator 0) = (0 : ℤ); rw [Path.target, Path.source]
-  simp
+    winding (g - f) generator = winding g generator - winding f generator :=
+  AddCircle.Phase.winding_sub f g 0 (.of (.mk generator))
 
 private lemma circ_generated (g : FundamentalGroup T 0) :
     ∃ n : ℤ, g = (.of (.mk generator) : FundamentalGroup T 0) ^ n := by
@@ -885,49 +847,16 @@ private lemma circ_generated (g : FundamentalGroup T 0) :
   refine ⟨(e g).toAdd, e.injective ?_⟩; change _ = e (z ^ _); rw [map_zpow, hz]
   apply Multiplicative.toAdd.injective; change (e g).toAdd = (e g).toAdd • (1 : ℤ); simp
 
-private lemma null_of_wind (f : C(T, T)) (h : winding f generator = 0) :
-    (0 : C(T, T)).Homotopic f := by
+private lemma circ_homotopic (f g : C(T, T)) :
+    f.Homotopic g ↔ winding f generator = winding g generator := by
   let _ : LocallyPathConnectedSpace T :=
     (QuotientAddGroup.isQuotientMap_mk
         (AddSubgroup.zmultiples (1 : ℝ))).locallyPathConnectedSpace
-  let a : ℝ := (AddCircle.equivIco 1 0 (f 0)).val
-  have ha : modOne a = f 0 := AddCircle.coe_equivIco
-  have le :
-    (FundamentalGroup.map f 0).range ≤
-      (FundamentalGroup.mapOfEq ⟨modOne, universal.continuous⟩ ha).range := by
-    rintro _ ⟨g, rfl⟩; obtain ⟨n, rfl⟩ := circ_generated g
-    have hz : FundamentalGroup.map f 0 (.of (.mk generator)) = 1 := by
-      apply (AddCircle.windingNumberIso (f 0)).injective; rw [map_one]
-      exact Multiplicative.toAdd.injective h
-    rw [map_zpow, hz, one_zpow]; exact Subgroup.one_mem _
-  obtain ⟨L, hl, _⟩ := universal.existsUnique_continuousMap_lifts_of_range_le ha le
-  exact
-    ⟨{ toFun := fun z ↦ modOne ((z.1 : ℝ) * L z.2),
-        continuous_toFun :=
-          universal.continuous.comp
-            ((continuous_subtype_val.comp continuous_fst).mul
-              (L.continuous.comp continuous_snd)),
-        map_zero_left := fun x ↦ by change modOne (0 * L x) = 0; simp,
-        map_one_left := fun x ↦ by
-          change modOne (1 * L x) = _; rw [one_mul]
-          exact congrFun hl.2 x }⟩
-
-private lemma circ_homotopic (f g : C(T, T)) :
-    f.Homotopic g ↔ winding f generator = winding g generator := by
-  constructor
-  · rintro ⟨H⟩
-    have J : (0 : C(T, T)).Homotopy (g - f) :=
-      { toContinuousMap := H.toContinuousMap - f.comp ContinuousMap.snd
-        map_zero_left := fun x ↦ by change H (0, x) - f x = 0; rw [H.apply_zero, sub_self]
-        map_one_left := fun x ↦ by change H (1, x) - f x = _; rw [H.apply_one]; rfl }
-    have eq := null_wind _ J; rw [wind_sub] at eq; exact (sub_eq_zero.mp eq).symm
-  · intro h; obtain ⟨J⟩ := null_of_wind (g - f) (by rw [wind_sub, h, sub_self])
-    refine
-      ⟨{ toContinuousMap := f.comp ContinuousMap.snd + J.toContinuousMap,
-          map_zero_left := ?_, map_one_left := ?_ }⟩
-    · intro x; change f x + J (0, x) = f x; rw [J.apply_zero]; exact add_zero _
-    · intro x; change f x + J (1, x) = g x; rw [J.apply_one]
-      change f x + (g x - f x) = g x; abel
+  let z : FundamentalGroup T 0 := .of (.mk generator)
+  refine (AddCircle.Phase.homotopic_iff_winding_eq f g 0).trans
+    ⟨fun h ↦ congrArg (fun w ↦ (w z).toAdd) h, fun h ↦ MonoidHom.ext fun γ ↦ ?_⟩
+  obtain ⟨n, rfl⟩ := circ_generated γ; rw [map_zpow, map_zpow]
+  exact congrArg (· ^ n) (Multiplicative.toAdd.injective h)
 
 theorem classes_by_degree {q : E → T} (hq : IsCoveringMap q)
     (h₂ : ∀ b, Nat.card (q ⁻¹' {b}) = 2) (f g : C(E, ℂ)) (hf : Separates h₂ f)
@@ -940,8 +869,7 @@ theorem classes_by_degree {q : E → T} (hq : IsCoveringMap q)
 private lemma twice_degree (h : C(T, T)) :
     winding (2 • h) generator = 2 * winding h generator := by
   have eq := wind_sub (-h) h; have en := wind_sub h 0
-  have hz : winding (0 : C(T, T)) generator = 0 :=
-    null_wind _ (ContinuousMap.Homotopy.refl _)
+  have hz : winding (0 : C(T, T)) generator = 0 := by simpa using wind_linear 0
   rw [hz, zero_sub, zero_sub] at en
   rw [en, sub_neg_eq_add, sub_neg_eq_add, ← two_nsmul] at eq; simpa [two_mul] using eq
 

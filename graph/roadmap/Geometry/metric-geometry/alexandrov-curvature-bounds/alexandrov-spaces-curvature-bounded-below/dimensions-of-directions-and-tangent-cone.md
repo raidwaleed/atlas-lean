@@ -17,15 +17,24 @@ where $\Sigma_pX$ is the completed space of directions, $T_pX$ is its Euclidean 
 
 ## Proof depends on
 
-- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md)
-- [Local strainer index and Hausdorff dimension](local-strainer-dimension.md)
-- [Comparison strainers at a point](comparison-strainers.md)
-- [Curvature of the space of directions](curvature-of-the-space-of-directions.md)
-- [Nonnegative curvature of the tangent cone](nonnegative-curvature-of-the-tangent-cone.md)
+- [Packing bound for small balls in an Alexandrov space](packing-bound-for-small-balls.md)
+- [Hausdorff dimensions of a Euclidean cone and its base](dimension-of-a-euclidean-cone-and-its-base.md)
+- [Hausdorff dimension cannot drop in the tangent cone](hausdorff-dimension-cannot-drop-in-the-tangent-cone.md)
+- [Model Angle of ne zero](../four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-of-ne-zero.md) and [Model Angle zero left](../four-point-comparison/angle-formulas-bounds-and-symmetries/model-angle-zero-left.md), the cosine laws of the model planes, for the limit of small hinges
+
+## Related results
+
+- [Local strainer index and Hausdorff dimension](local-strainer-dimension.md) and [comparison strainers](comparison-strainers.md): an earlier outline of
+  this proof lifted a strainer from the space of directions to $X$; the proof meant here does not use strainers.
+- [Curvature of the space of directions](curvature-of-the-space-of-directions.md) and [nonnegative curvature of the tangent cone](nonnegative-curvature-of-the-tangent-cone.md): the
+  curvature bounds for these two spaces.
 
 ## Expansion
 
-For the upper bound, lift a strainer in the space of directions to one more pair near the base point. Relate the dimension of the cone to the dimension of its unit sphere.
+The steps for the upper bounds have pages, listed above. Separated finite sets in the unit ball of the cone are lifted to small balls around $p$ along
+geodesics, where the packing bound applies; so the unit ball of the cone satisfies a packing bound with the exponent $n$, and the page on cones gives
+$\dim_H(T_pX)\le n$ and $\dim_H(\Sigma_pX)\le n-1$. The lower bounds follow from the page on the lower dimension bound for the cone. No further steps need
+pages.
 
 ## Sources
 

@@ -14,7 +14,7 @@ where $\mathcal P_{uv}$ is the set of up-down paths between $u$ and $v$. Equival
 
 $$l_h = \ell(hw) + \sum_{i=1}^n \gamma(u_ih)\,\ell(u_ih).$$
 
-Consequently, replacing the parent-edge lengths by $0$ and $\ell(hw)$ by $l_h$ ("zipping up" $h$; first inserting a length-$0$ tree edge below $h$ if $h$ has several children) leaves every tip-to-tip average distance unchanged. Distances involving internal nodes can change: the distance from $h$ to $w$ becomes $l_h$ instead of $\ell(hw)$.
+Consequently, replacing the parent-edge lengths by $0$ and $\ell(hw)$ by $l_h$ ("zipping up" $h$; first inserting a length-$0$ tree edge below $h$ if $h$ has several children) leaves every tip-to-tip average distance unchanged. Distances involving internal nodes can change: when $hw$ is a tree edge, the distance from $h$ to $w$ becomes $l_h$ instead of $\ell(hw)$.
 
 **Proposition (parallel edges).** If all parent edges $e_1,\dots,e_n$ of a hybrid node $h$ join the same two nodes $v$ and $h$, replacing them by a single tree edge $vh$ of length $\sum_i \gamma(e_i)\ell(e_i)$ leaves $d_N$ unchanged.
 

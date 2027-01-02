@@ -18,7 +18,7 @@ open WantedExt.Biology.GraphFiltrationWanted MathlibExt.Topology.TDA
 example (ε : ℝ) (hε : 0 ≤ ε) : binaryNetwork (fun _ : Sym2 (Fin 1) => -4) ε = ⊥ := by
   have hp (e : Sym2 (Fin 1)) (he : ¬e.IsDiag) : (0 : ℝ) < -4 := by
     induction e using Sym2.inductionOn with
-    | hf x y => exact (he (Sym2.mk_isDiag_iff.mpr (Subsingleton.elim x y))).elim
+    | mk x y => exact (he (Sym2.mk_isDiag_iff.mpr (Subsingleton.elim x y))).elim
   obtain ⟨_, _, _, _, _, _, hs, _⟩ := graph_filtration_and_betti_curves (fun _ => -4) hp
   exact (hs (by decide)).2 ε hε
 

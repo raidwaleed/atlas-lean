@@ -1,6 +1,6 @@
 # Small divisors and rotation domains in holomorphic dynamics: core results
 
-Linearisation of holomorphic germs at indifferent fixed points, where resonant denominators nearly vanish, and the Siegel discs and Herman rings on which a rational map is a rotation.
+Linearisation of holomorphic germs at indifferent fixed points, where resonant denominators nearly vanish, and the Siegel discs and Herman rings of a rational map, on which its first return map is conjugate to an irrational rotation.
 
 Mathematics Subject Classification (MSC2020): 37F50.
 

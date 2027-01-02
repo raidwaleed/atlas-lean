@@ -25,4 +25,5 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md)
 - [Local coefficient systems](local-coefficients.md)
 - [Singular homology with local coefficients](homology-with-local-coefficients.md)
+- [Homology theories, coefficients and products](homology-theories-and-products/README.md)
 - [Singular cohomology with local coefficients](cohomology-with-local-coefficients.md)

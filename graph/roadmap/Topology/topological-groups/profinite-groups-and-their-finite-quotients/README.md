@@ -13,4 +13,4 @@ An open normal subgroup gives a discrete quotient, which is finite by compactnes
 
 ## In Mathlib
 
-- [A profinite group is topologically isomorphic to the inverse limit of its quotients by open normal subgroups](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean#L143 "ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor")
+- [A profinite group is topologically isomorphic to the inverse limit of its quotients by open normal subgroups](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Algebra/Category/ProfiniteGrp/Limits.lean#L144 "ProfiniteGrp.continuousMulEquivLimittoFiniteQuotientFunctor")

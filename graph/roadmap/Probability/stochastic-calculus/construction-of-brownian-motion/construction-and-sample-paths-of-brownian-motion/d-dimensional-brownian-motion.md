@@ -24,11 +24,6 @@ independent.
 When $x = 0$, the origin, the process is a *standard* $d$-dimensional Brownian motion.
 For $d = 1$ the process is a linear Brownian motion, and for $d = 2$ a planar Brownian motion.
 
-## Depends on
-
-- [Independence of σ-fields, random variables and events](../../../foundations/independence-and-zero-one-laws/independent-events-and-random-variables/independence/independence-sigma-fields.md)
-- [Gaussian (normal) distribution on the real line](../../../distributions/continuous/gaussian-and-log-normal-laws/normal-distribution-on-the-real-line/gaussian-distribution-on-the-real-line.md)
-
 ## Sources
 
 - P. Mörters and Y. Peres, *Brownian Motion*, Cambridge Series in Statistical and Probabilistic Mathematics 30, Cambridge University Press (2010), Definition 2.1 (p. 36), with linear Brownian motion as in Definition 1.1 (p. 7) and independence of processes as defined on p. 37 (copy read: the authors' revised manuscript of January 2010, linked from the book's web page; its chapter page ranges agree with the published edition's).

@@ -9,6 +9,8 @@ $$
 
 is an isomorphism of $\mathbb Z[G_{K_0}]$-modules. It identifies $\operatorname{Hom}(\mathbb Z[1/p],\mathcal O_C^\times)$ with $R^\times$.
 
+Write $\mathfrak m_C$ and $\mathfrak m_R$ for the maximal ideals of $\mathcal O_C$ and $R$. Through the same identification, $U_R^+=\operatorname{Hom}(\mathbb Z[1/p],1+\mathfrak m_C)$, where $U_R^+=1+\mathfrak m_R=\{x\in R:v_R(x-1)>0\}$.
+
 ## Depends on
 
 - [Fontaine's ring R and its valuation](the-ring-r.md)
@@ -21,6 +23,7 @@ is an isomorphism of $\mathbb Z[G_{K_0}]$-modules. It identifies $\operatorname{
 
 - [Compatible powers in an abelian group](compatible-powers-in-an-abelian-group.md), for evaluation in the two multiplicative groups
 - [Fontaine's ring R and its valuation](the-ring-r.md), for the sequence model of the fraction field, its valuation and the action on coordinates
+- The decomposition $\mathcal O_C^\times=\bar k^\times\times(1+\mathfrak m_C)$ through the Teichmüller map, and the uniqueness of $p$-th roots in $\bar k$, for the principal units
 
 ## Expansion
 

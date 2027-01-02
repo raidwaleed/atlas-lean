@@ -27,6 +27,8 @@ The hypothesis $p\geq 3$ is essential for the construction as stated. Section 2.
 
 The source's claims beyond the statement above. Its Acknowledgements reports that the first version had a flaw in the construction of the bigger filler $F^+$; this page follows the corrected construction in arXiv:2409.00846v2.
 
+Before bumps and dents are added, its functional blocks are cubes of $8\times8\times8$ cells; the bumps and dents encode the edge colors (Section 2.1) (not read; unverified). It reduces the domino problem directly in dimension three, without lifting a planar construction (Section 2) (not read; unverified).
+
 ## Sources
 
 - Chao Yang and Zhujun Zhang, "Undecidability of translational tiling of the 4-dimensional space with a set of 4 polyhypercubes", *Science China Mathematics* 68(9), 2025, pp. 2173--2188, doi:[10.1007/s11425-024-2365-2](https://doi.org/10.1007/s11425-024-2365-2); numbering of arXiv:2409.00846v2 ([arXiv](https://arxiv.org/abs/2409.00846v2)): Section 2.1 and Figures 3--11 (functional blocks and the two fillers), Section 2.2 and Figures 12--14 (the encoder, selector and linker, including the general $p$-tile, $q$-color dimensions and the five-tile summary on pp. 8--9), and the Acknowledgements on p. 17 (the corrected bigger filler).

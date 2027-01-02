@@ -122,15 +122,15 @@ private lemma exists_supported_cycle {A : Matrix C C ℝ}
     (hn : ∀ i j, i ≠ j → 0 ≤ A j i)
     (hcol : ∀ i, ∑ j, A j i = 0) (hrow : ∀ j, ∑ i, A j i = 0)
     (hE : (positiveEdges A).Nonempty) :
-    ∃ σ : Equiv.Perm C, σ.IsCycle ∧ (∀ i ∈ σ.support, 0 < A (σ i) i) ∧
-      (A.transpose = A → σ.support.card = 2 ∧ σ.symm = σ) := by
+    ∃ σ : Equiv.Perm C, σ.IsCycle ∧ (∀ i ∈ σ.supportFinset, 0 < A (σ i) i) ∧
+      (A.transpose = A → σ.supportFinset.card = 2 ∧ σ.symm = σ) := by
   classical
   obtain ⟨⟨u, v⟩, huv⟩ := hE
   obtain ⟨hne, huv⟩ := mem_positiveEdges.mp huv
   by_cases hs : A.transpose = A
-  · refine ⟨Equiv.swap u v, isCycle_swap hne, ?_, fun _ => ⟨card_support_swap hne, by simp⟩⟩
+  · refine ⟨Equiv.swap u v, isCycle_swap hne, ?_, fun _ => ⟨card_supportFinset_swap hne, by simp⟩⟩
     intro i hi
-    rw [support_swap hne] at hi
+    rw [supportFinset_swap hne] at hi
     rcases mem_insert.mp hi with rfl | hi
     · simpa using huv
     · have hv : i = v := mem_singleton.mp hi
@@ -171,14 +171,14 @@ private lemma exists_supported_cycle {A : Matrix C C ℝ}
   have htx : τ x ≠ x := by rw [ht x hx]; exact (hf x (hiter l)).1.symm
   refine ⟨τ.cycleOf x, τ.isCycle_cycleOf htx, ?_, fun h => (hs h).elim⟩
   intro i hi
-  have hmove := mem_support.mp (support_cycleOf_le τ x hi)
+  have hmove := mem_supportFinset_iff.mp (supportFinset_cycleOf_le τ x hi)
   have hi' : i ∈ Function.periodicPts f := by
     by_contra h
     exact hmove (Equiv.Perm.ofSubtype_apply_of_not_mem _ h)
   have hPi : P i := by
     by_contra h
     exact hmove (by rw [ht i hi']; simp [f, h])
-  rw [((mem_support_cycleOf_iff' htx).mp hi).cycleOf_apply, ht i hi']
+  rw [((mem_supportFinset_cycleOf_iff' htx).mp hi).cycleOf_apply, ht i hi']
   exact (hf i hPi).2
 
 -- Subtract the least current on a supported cycle. At least one edge disappears.
@@ -194,10 +194,10 @@ private lemma decompose_circulation (A : Matrix C C ℝ)
   classical
   by_cases hE : (positiveEdges A).Nonempty
   · obtain ⟨τ, ht, hedge, hsym⟩ := exists_supported_cycle hn hcol hrow hE
-    let V := τ.support
-    have hV : V.Nonempty := card_pos.mp (zero_lt_two.trans_le ht.two_le_card_support)
+    let V := τ.supportFinset
+    have hV : V.Nonempty := card_pos.mp (zero_lt_two.trans_le ht.two_le_card_supportFinset)
     have hcycle : τ.IsCycleOn (↑V : Set C) := by
-      simpa only [V, coe_support_eq_set_support] using ht.isCycleOn
+      simpa only [V, coe_supportFinset_eq_support] using ht.isCycleOn
     obtain ⟨i₀, hi₀, hmin⟩ := exists_min_image V (fun i => A (τ i) i) hV
     let w := A (τ i₀) i₀
     let D := cycleAdjacency V τ
@@ -238,7 +238,7 @@ private lemma decompose_circulation (A : Matrix C C ℝ)
         obtain ⟨hij, hp⟩ := mem_positiveEdges.mp he
         exact mem_positiveEdges.mpr ⟨hij, hp.trans_le (hle i j hij)⟩
       · intro h
-        have hne : i₀ ≠ τ i₀ := (mem_support.mp hi₀).symm
+        have hne : i₀ ≠ τ i₀ := (mem_supportFinset_iff.mp hi₀).symm
         have hz : B (τ i₀) i₀ = 0 := by
           rw [hentry _ _ hne, ite_eq_left ⟨hi₀, rfl⟩, sub_self]
         have he : (i₀, τ i₀) ∈ positiveEdges B :=
@@ -248,8 +248,9 @@ private lemma decompose_circulation (A : Matrix C C ℝ)
     refine ⟨m + 1, Fin.cons V W, Fin.cons τ σ, Fin.cons w c, ?_, ?_, ?_, ?_⟩
     · exact Fin.cases hw hc
     · refine Fin.cases ?_ (fun a => ?_)
-      · exact ⟨ht.two_le_card_support, hcycle, fun i hi => not_not.mp (mt mem_support.mpr hi),
-          fun i hi => ⟨(mem_support.mp hi).symm, hedge i hi⟩⟩
+      · exact ⟨ht.two_le_card_supportFinset, hcycle, fun i hi =>
+          not_not.mp (mt mem_supportFinset_iff.mpr hi),
+          fun i hi => ⟨(mem_supportFinset_iff.mp hi).symm, hedge i hi⟩⟩
       · obtain ⟨hcard, hcyc, hfix, he⟩ := hσ a
         exact ⟨hcard, hcyc, hfix, fun i hi =>
           ⟨(he i hi).1, (he i hi).2.trans_le (hle _ _ (he i hi).1)⟩⟩

@@ -10,5 +10,6 @@
 - [Constant folding preserves the value of an IMP Boolean expression when the table agrees with the state](bfold-eval.md)
 - [Constant folding and propagation of IMP commands](fold.md)
 - [Constant folding preserves terminating IMP executions when the table agrees with the initial state](fold-equiv.md)
+- [The outgoing constant table of IMP constant folding approximates the final state](outgoing-table-approximates-the-final-state.md)
 - [Constant folding from the empty table preserves all terminating IMP executions](fold-equiv-empty.md)
 - [Stack-machine code compiled from IMP commands constant-folded from the empty table is correct](compile-fold-correct.md)

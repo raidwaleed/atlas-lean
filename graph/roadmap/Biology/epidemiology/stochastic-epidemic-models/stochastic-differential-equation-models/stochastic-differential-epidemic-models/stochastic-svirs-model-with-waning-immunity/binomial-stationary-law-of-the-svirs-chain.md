@@ -34,6 +34,10 @@ so each individual is independently susceptible with probability $\theta/(\theta
 - [Stationary law of a finite birth–death chain](../../../../../../Probability/markov-chains/birth-death-processes/stationary-law-of-a-finite-birth-death-chain.md)
 - [Certain absorption of the SVIRS epidemic chain](certain-absorption-of-the-svirs-epidemic-chain.md)
 
+## Proof sketch
+
+The absorbing class $\mathcal{S}_A$ consists of the states with $i = 0$ and $R = 0$, where only vaccination and waning of vaccine protection act, each person switching independently between susceptible (rate $\rho$ to vaccinated) and vaccinated (rate $\theta$ back), which explains the binomial law.
+
 ## Sources
 
 - M. J. Lopez-Herrero and D. Taipe, "Disease Incidence in a Stochastic SVIRS Model with Waning Immunity", in *Lecture Notes in Computer Science*, Springer Nature Switzerland, 2025, 199–212, <https://doi.org/10.1007/978-3-031-83885-9_19>. Preprint version: arXiv:2410.14883 (2024), model description (Section 2), Section 2.1 (Long term behavior), <https://doi.org/10.48550/arXiv.2410.14883>.

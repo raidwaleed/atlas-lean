@@ -21,7 +21,6 @@ import Mathlib.Topology.Instances.Rat
 import Mathlib.Topology.Sequences
 import Mathlib.Tactic.Choose
 import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
 
 /-!
 # Kapranov's theorem for tropical hypersurfaces
@@ -201,13 +200,6 @@ private lemma dominates_sub (p q : K[X]) {k : ℕ} {m : ℝ} (hp : Dominates v p
   · intro j hj
     exact (lt_min (hp.2 j hj) (hq j)).trans_le (v.map_sub ..)
 
-private lemma dominates_sub_right (p q : K[X]) {k : ℕ} {m : ℝ} (hq : Dominates v q k m)
-    (hp : ∀ j, (m : WithTop ℝ) < v (p.coeff j)) : Dominates v (p - q) k m := by
-  constructor
-  · rw [coeff_sub, v.map_sub_eq_of_lt_right (hq.1.trans_lt (hp k)), hq.1]
-  · intro j hj
-    exact (lt_min (hp j) (hq.2 j hj)).trans_le (v.map_sub ..)
-
 private lemma dominates_le {p : K[X]} {k : ℕ} {m : ℝ} (h : Dominates v p k m) (j : ℕ) :
     (m : WithTop ℝ) ≤ v (p.coeff j) := by
   rcases eq_or_ne j k with rfl | hne
@@ -224,21 +216,20 @@ private lemma dominates_mul_linear {p : K[X]} {k : ℕ} {m : ℝ} (h : Dominates
   rw [mul_sub]
   rcases lt_or_gt_of_ne ha with hneg | hpos
   · obtain ⟨b, hb⟩ := WithTop.ne_top_iff_exists.mp (ne_top_of_lt hneg)
-    have hbneg : b < 0 := by exact_mod_cast hb.trans_lt hneg
-    have hlt : ((m + b : ℝ) : WithTop ℝ) < m := WithTop.coe_lt_coe.mpr (by linarith)
-    refine ⟨k, m + b, dominates_sub_right v _ _ ⟨?_, ?_⟩
-      (fun j ↦ hlt.trans_le (dominates_le v hx j))⟩
+    have hbneg : b < 0 := WithTop.coe_lt_zero.mp (hb.trans_lt hneg)
+    have hlt := WithTop.coe_lt_coe.mpr (add_lt_of_neg_right m hbneg)
+    refine ⟨k, m + b, ?_⟩
+    rw [← neg_sub (p * C a)]
+    simp only [Dominates, coeff_neg, v.map_neg]
+    refine dominates_sub v _ _ ⟨?_, ?_⟩ fun j ↦ hlt.trans_le (dominates_le v hx j)
     · simp only [coeff_mul_C, v.map_mul, h.1, ← hb, WithTop.coe_add]
     · intro j hj
-      simp only [coeff_mul_C, v.map_mul, ← hb, WithTop.coe_add]
-      exact (add_lt_add_iff_left_of_ne_top (WithTop.coe_ne_top : (b : WithTop ℝ) ≠ ⊤)).mpr
-        (h.2 j hj)
+      rw [coeff_mul_C, v.map_mul, ← hb, WithTop.coe_add]
+      exact WithTop.add_lt_add_right WithTop.coe_ne_top (h.2 j hj)
   · refine ⟨k + 1, m, dominates_sub v _ _ hx fun j ↦ ?_⟩
     rw [coeff_mul_C, v.map_mul]
-    have hlt : (m : WithTop ℝ) + 0 < m + v a :=
-      (add_lt_add_iff_right_of_ne_top WithTop.coe_ne_top).mpr hpos
-    exact (by simpa using hlt : (m : WithTop ℝ) < m + v a).trans_le
-      (add_le_add_left (dominates_le v h j) _)
+    refine lt_of_lt_of_le ?_ (add_le_add_left (dominates_le v h j) _)
+    simpa using WithTop.add_lt_add_left (WithTop.coe_ne_top (a := m)) hpos
 
 private lemma dominates_of_no_root [IsAlgClosed K] (p : K[X]) (hp : p ≠ 0)
     (hroot : ∀ a, p.eval a = 0 → v a ≠ 0) : ∃ k m, Dominates v p k m := by
@@ -267,20 +258,13 @@ private lemma separating_direction (s : Finset (Fin n → ℤ)) :
   have coeffP (u : Fin n → ℤ) (i : Fin n) : (P u).coeff i = u i := by
     simp [P, coeff_monomial, Finsupp.single_apply, Fin.val_inj]
   have hev : ∀ᶠ t : ℤ in cofinite, ∀ a ∈ s, ∀ b ∈ s, a ≠ b → (P a).eval t ≠ (P b).eval t := by
-    apply (eventually_all_finset s).mpr
-    intro a ha
-    apply (eventually_all_finset s).mpr
-    intro b hb
-    by_cases h : a = b
-    · simp [h]
+    simp only [eventually_all_finset, eventually_all]
+    intro a ha b hb h
     have hP : P a ≠ P b := fun he ↦ h (funext fun i ↦ by rw [← coeffP a i, he, coeffP])
-    filter_upwards [eventually_eval_ne_zero_cofinite (sub_ne_zero.mpr hP)] with t ht
-    simpa only [eval_sub, sub_ne_zero, ne_eq, h, not_false_eq_true, true_implies] using ht
+    simpa only [eval_sub, sub_ne_zero] using eventually_eval_ne_zero_cofinite (sub_ne_zero.mpr hP)
   obtain ⟨t, ht⟩ := hev.exists
-  refine ⟨fun i ↦ t ^ (i : ℕ), fun a ha b hb he ↦ by
-    by_contra hn
-    apply ht a ha b hb hn
-    simpa [P, eval_finsetSum, mul_comm] using he⟩
+  refine ⟨fun i ↦ t ^ (i : ℕ), fun a ha b hb he ↦ by_contra fun hn ↦ ht a ha b hb hn ?_⟩
+  simpa [P, eval_finsetSum, mul_comm] using he
 
 private lemma monomial_curve [IsAlgClosed K] (f : LaurentPoly K n) (y : Fin n → Kˣ)
     (hw : (fun i ↦ (unitVal v (y i)).toAdd) ∈ tropicalHypersurface v f) :
@@ -299,22 +283,15 @@ private lemma monomial_curve [IsAlgClosed K] (f : LaurentPoly K n) (y : Fin n �
   have hinj : Set.InjOn e S := by
     intro a ha b hb hab
     apply hd ha hb
-    have h := congrArg Int.ofNat hab
-    change (e a : ℤ) = (e b : ℤ) at h
-    rw [hedeg a ha, hedeg b hb] at h
     change deg a = deg b
-    omega
+    rw [← sub_left_inj (a := lo), ← hedeg a ha, ← hedeg b hb, hab]
   let c (a : Fin n → ℤ) := f.coeff a * (charVal y a : K)
   let p : K[X] := ∑ a ∈ S, monomial (e a) (c a)
   -- Separation identifies each curve coefficient with a single original term.
   have hc a (ha : a ∈ S) : p.coeff (e a) = c a := by
-    rw [show p.coeff (e a) = ∑ b ∈ S, (monomial (e b) (c b)).coeff (e a) by
-      simp [p], Finset.sum_eq_single a]
-    · simp
-    · intro b hb hba
-      have hne : e b ≠ e a := fun h ↦ hba (hinj hb ha h)
-      simp [coeff_monomial, hne]
-    · simp [ha]
+    unfold p
+    rw [finsetSum_coeff, Finset.sum_eq_single_of_mem a ha, coeff_monomial_same]
+    exact fun b hb hba ↦ coeff_monomial_of_ne _ (hinj.ne ha hb hba.symm)
   have hvterm a : v (c a) = tropTerm v f (fun i ↦ (unitVal v (y i)).toAdd) a :=
     valuation_mul_charVal v f y (fun i ↦ (coe_unitVal v (y i)).symm) a
   have hp : p ≠ 0 := by
@@ -324,14 +301,10 @@ private lemma monomial_curve [IsAlgClosed K] (f : LaurentPoly K n) (y : Fin n �
   have existsRoot : ∃ z, p.eval z = 0 ∧ v z = 0 := by
     by_contra! h
     obtain ⟨k, m, hdom⟩ := dominates_of_no_root v p hp h
-    have hk : k ∈ S.image e := by
-      by_contra hn
-      have hk0 : p.coeff k = 0 := by
-        simp only [p, finsetSum_coeff, coeff_monomial, Finsupp.single_apply]
-        exact Finset.sum_eq_zero fun b hb ↦
-          ite_eq_right (fun h ↦ hn (Finset.mem_image.mpr ⟨b, hb, h⟩))
-      simpa [hk0] using hdom.1
-    obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hk
+    have hk : p.coeff k ≠ 0 := v.ne_top_iff.mp (hdom.1 ▸ WithTop.coe_ne_top)
+    simp only [p, finsetSum_coeff] at hk
+    obtain ⟨b, hb, hbk⟩ := Finset.exists_ne_zero_of_sum_ne_zero hk
+    obtain rfl : k = e b := by_contra fun hne ↦ hbk (coeff_monomial_of_ne _ hne)
     have hleast : v (p.coeff (e u)) ≤ m := by
       rw [← hdom.1, hc u hu, hc b hb, hvterm, hvterm]
       exact hmin b hb
@@ -348,22 +321,17 @@ private lemma monomial_curve [IsAlgClosed K] (f : LaurentPoly K n) (y : Fin n �
   have hchar (a : Fin n → ℤ) : charVal Y a = charVal y a * t ^ deg a := by
     simp only [Y, charVal, deg, mul_zpow, ← zpow_mul, Finset.prod_mul_distrib]
     congr 1
-    induction (Finset.univ : Finset (Fin n)) using Finset.cons_induction with
-    | empty => simp
-    | cons b s hb ih => simp [hb, ih, zpow_add]
+    change _ = zpowersHom Kˣ t (.ofAdd (∑ i, d i * a i))
+    rw [ofAdd_sum, map_prod]
+    rfl
   refine ⟨Y, ?_, fun i ↦ ?_⟩
   · have heval : p.eval z = evalTorus f Y * ((t ^ (-lo) : Kˣ) : K) := by
       simp only [p, eval_finsetSum, eval_monomial, evalTorus, Finsupp.sum, Finset.sum_mul]
       apply Finset.sum_congr rfl
       intro a ha
-      have heq : (t ^ e a : Kˣ) = t ^ deg a * t ^ (-lo) := by
-        rw [← zpow_natCast, hedeg a ha, sub_eq_add_neg, zpow_add]
-      have heq' := congrArg (fun x : Kˣ ↦ (x : K)) heq
-      change c a * z ^ e a = f.coeff a * (charVal Y a : K) * _
-      rw [hchar]
-      simp only [Units.val_pow_eq_pow_val, Units.val_mul, Units.val_mk0, t] at heq'
-      rw [heq']
-      simp [c, mul_assoc, t]
+      change c a * (t : K) ^ e a = f.coeff a * (charVal Y a : K) * _
+      rw [← Units.val_pow_eq_pow_val, ← zpow_natCast, hedeg a ha, sub_eq_add_neg, zpow_add, hchar]
+      simp only [c, Units.val_mul, mul_assoc]
     exact (mul_eq_zero.mp (heval.symm.trans hz)).resolve_right (Units.ne_zero _)
   · have ht : (unitVal v t).toAdd = 0 := WithTop.coe_injective ((coe_unitVal v t).trans hzv)
     rw [← coe_unitVal]

@@ -20,3 +20,4 @@ Near the origin, the exponential gives normal coordinates, and its radii minimis
 - [Radial minimisation in a normal ball](radial-minimisation/README.md)
 - [The Jacobi field from varying initial velocity](radial-jacobi-field-formula.md)
 - [Covering a closed manifold by normal cubes](covering-a-closed-manifold-by-normal-cubes.md)
+- [Small-scale geometry of a compact submanifold](small-scale-geometry-of-a-compact-submanifold.md)

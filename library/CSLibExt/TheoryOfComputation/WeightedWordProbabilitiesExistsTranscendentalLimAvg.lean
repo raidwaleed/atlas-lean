@@ -1257,8 +1257,8 @@ public theorem exists_transcendental_limAvg :
   have h : ∃ b : Bool, Transcendental ℚ (meanCost b) := by
     classical
     by_contra! h
-    have hfalse : IsAlgebraic ℚ (meanCost false) := not_not.mp (h false)
-    have htrue : IsAlgebraic ℚ (meanCost true) := not_not.mp (h true)
+    have hfalse : IsAlgebraic ℚ (meanCost false) := h false
+    have htrue : IsAlgebraic ℚ (meanCost true) := h true
     exact ht (hfalse.isIntegral.sub htrue.isIntegral).isAlgebraic
   obtain ⟨b, hb⟩ := h
   have hAE := checker_ae b

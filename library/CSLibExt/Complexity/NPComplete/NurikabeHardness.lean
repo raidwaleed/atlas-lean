@@ -1564,6 +1564,7 @@ private theorem rowsBits_eq {w : List Bool} {j : ℕ} (hj : j < (decodeCNF w).le
   rw [pick, firstFrame_delimit, afterFrame_delimit, List.length_replicate, h, firstFrame_delimit,
     List.getD_eq_getElem _ _ hj]
   obtain ⟨h₁, h₂⟩ := slot_nth (decodeCNF w)[j] i
+  dsimp only
   rw [h₁, h₂]
   rcases (decodeCNF w)[j].getD i none with _ | _ | _ <;> rfl
 

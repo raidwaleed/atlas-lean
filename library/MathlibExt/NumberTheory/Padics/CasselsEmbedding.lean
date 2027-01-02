@@ -23,6 +23,7 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.RingTheory.AlgebraicIndependent.Adjoin
 import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 import Mathlib.Topology.Algebra.Module.Cardinality
+import Mathlib.RingTheory.MvPolynomial.Tower
 
 /-!
 # Cassels' embedding theorem
@@ -130,7 +131,7 @@ private theorem cassels_exists_fractionRing_equiv {K : Type*} [Field K] [CharZer
       ∀ P : MvPolynomial (Fin d) ℤ,
         e (algebraMap _ _ (P.map (Int.castRingHom ℚ))) = cassels_iota d T P := by
   -- `(_)` takes the `ℚ`-algebra structures from `aevalEquivField` instead of instance search.
-  refine ⟨@AlgEquiv.toRingEquiv _ _ _ _ _ _ (_) (_) hT.aevalEquivField, fun P => Subtype.ext ?_⟩
+  refine ⟨@AlgEquiv.toRingEquiv _ _ _ _ _ _ (_) (_) _ hT.aevalEquivField, fun P => Subtype.ext ?_⟩
   rw [cassels_coe_iota]
   exact (hT.aevalEquivField_algebraMap_apply_coe _).trans
     (MvPolynomial.aeval_map_algebraMap ℚ T P)

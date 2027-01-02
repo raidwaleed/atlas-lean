@@ -35,7 +35,7 @@ private lemma select_minor {I J : Type*} [Fintype I] [Finite J] [DecidableEq I]
   have hcard := linearIndependent_iff_card_eq_finrank_span.mp hi
   change Fintype.card b = Module.finrank ℝ
     (Submodule.span ℝ (Set.range (Subtype.val : b → _))) at hcard
-  rw [Subtype.range_coe, hs, ← A.rank_eq_finrank_span_cols, h.rank_matrix] at hcard
+  rw [Subtype.range_coe, hs, A.finrank_span_range_col, h.rank_matrix] at hcard
   let e := (Fintype.equivOfCardEq hcard).symm
   choose f hf using fun i : I ↦ hb (e i).property
   refine ⟨f, ?_⟩

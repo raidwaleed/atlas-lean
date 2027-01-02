@@ -29,4 +29,5 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Injectivity of base change for a linear map whose cokernel is flat over the base](flat-cokernel-base-change/README.md)
 - [Freeness from a regular sequence generating the maximal ideal](free-of-regular-sequence/README.md)
 - [Ideal multiples of a direct sum are formed in each summand](ideal-multiples-of-direct-sums.md)
+- [Classes of modules over commutative rings](classes-of-modules/README.md)
 - [Multiplication of a projective module by ideals commutes with intersections](projective-modules-and-intersections-of-ideals.md)

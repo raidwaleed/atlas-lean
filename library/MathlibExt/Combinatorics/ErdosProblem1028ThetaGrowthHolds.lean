@@ -206,53 +206,17 @@ private lemma finite_coloring (n : ℕ) :
       (if σ i then (1 : ℝ) else -1) * v (X, b) i) =
       (if b then 1 else -1) * (∑ x ∈ X, ∑ y ∈ X.filter (fun y => x < y),
         (f x y : ℝ)) := by
-    simp only [Fintype.sum_prod_type]
     have hval (x y : V) : ((f x y : ℤ) : ℝ) =
         (if σ (x, y) then (1 : ℝ) else -1) := by
       simp only [f, x.property, y.property, dite_true]
       split_ifs <;> norm_num
-    simp_rw [← hval]
-    simp only [v]
-    have hsum (g : ℕ → ℝ) : (∑ x : V, g x) = ∑ x ∈ Finset.Icc 1 n, g x :=
-      (Finset.sum_subtype (Finset.Icc 1 n) (fun _ => Iff.rfl) g).symm
-    have hgrid (g : ℕ → ℕ → ℝ) : (∑ x : V, ∑ y : V, g x y) =
-        ∑ x ∈ Finset.Icc 1 n, ∑ y ∈ Finset.Icc 1 n, g x y := by
-      calc
-        _ = ∑ x : V, ∑ y ∈ Finset.Icc 1 n, g x y := by
-          apply Finset.sum_congr rfl
-          intro x _
-          exact hsum (g x)
-        _ = _ := hsum (fun x => ∑ y ∈ Finset.Icc 1 n, g x y)
-    rw [hgrid (fun x y => (f x y : ℝ) *
-      (if x ∈ X ∧ y ∈ X ∧ x < y then (if b then 1 else -1) else 0))]
-    calc
-      _ = ∑ x ∈ X, ∑ y ∈ Finset.Icc 1 n, (f x y : ℝ) *
-          (if x ∈ X ∧ y ∈ X ∧ x < y then (if b then 1 else -1) else 0) := by
-        symm
-        apply Finset.sum_subset hX
-        intro x hx hnot
-        simp [hnot]
-      _ = _ := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro x hx
-        calc
-          _ = ∑ y ∈ X.filter (fun y => x < y), (f x y : ℝ) *
-              (if x ∈ X ∧ y ∈ X ∧ x < y then (if b then 1 else -1) else 0) := by
-            symm
-            apply Finset.sum_subset (Finset.filter_subset _ _ |>.trans hX)
-            intro y hy hnot
-            simp only [Finset.mem_filter, not_and] at hnot
-            by_cases hyX : y ∈ X
-            · have hxy := hnot hyX
-              simp [hxy]
-            · simp [hyX]
-          _ = _ := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro y hy
-            have hy' := Finset.mem_filter.mp hy
-            simp [hx, hy'.1, hy'.2, mul_comm]
+    have hsum (g : ℕ → ℝ) : ∑ x ∈ X, g x = ∑ x : V, if (x : ℕ) ∈ X then g x else 0 := by
+      rw [Finset.sum_coe_sort (Finset.Icc 1 n) (fun x => if x ∈ X then g x else 0),
+        ← Finset.sum_filter, Finset.filter_mem_eq_of_subset hX]
+    simp only [Fintype.sum_prod_type, ← hval, v]
+    generalize (if b then (1 : ℝ) else -1) = s
+    simp only [ite_and, Finset.sum_filter, hsum, Finset.mul_sum, mul_ite, mul_zero,
+      Finset.sum_ite_irrel, Finset.sum_const_zero, mul_comm _ s]
   have hplus := hbound true
   have hminus := hbound false
   rw [heq] at hplus hminus
@@ -354,18 +318,11 @@ private lemma raw_sum_union (f : ℕ → ℕ → ℤ) (A B : Finset ℕ)
   have hd : Disjoint A B := Finset.disjoint_left.mpr fun x hx hy =>
     (lt_irrefl x) (hAB x hx x hy)
   have hcross : (∑ x ∈ A, ∑ y ∈ B, if x < y then f x y else 0) =
-      ∑ x ∈ A, ∑ y ∈ B, f x y := by
-    apply Finset.sum_congr rfl
-    intro x hx
-    apply Finset.sum_congr rfl
-    intro y hy
-    simp [hAB x hx y hy]
-  have hback : (∑ x ∈ B, ∑ y ∈ A, if x < y then f x y else 0) = 0 := by
-    apply Finset.sum_eq_zero
-    intro x hx
-    apply Finset.sum_eq_zero
-    intro y hy
-    simp [not_lt_of_ge (hAB y hy x hx).le]
+      ∑ x ∈ A, ∑ y ∈ B, f x y :=
+    Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun y hy => ite_eq_left (hAB x hx y hy)
+  have hback : (∑ x ∈ B, ∑ y ∈ A, if x < y then f x y else 0) = 0 :=
+    Finset.sum_eq_zero fun x hx => Finset.sum_eq_zero fun y hy =>
+      ite_eq_right (hAB y hy x hx).not_gt
   simp only [Finset.sum_filter, Finset.sum_union hd, Finset.sum_add_distrib]
   rw [hcross, hback]
   ring
@@ -376,18 +333,10 @@ private lemma rectangle_bound (f : ℕ → ℕ → ℤ) (m : ℕ)
     (hbound : ∀ X ⊆ I, imbalance f X ≤ (m : ℤ)) :
     |∑ x ∈ A, ∑ y ∈ B, f x y| ≤ 3 * (m : ℤ) := by
   have hsum := raw_sum_union f A B hAB
-  have hu := hbound (A ∪ B) (Finset.union_subset hA hB)
-  have ha := hbound A hA
-  have hb := hbound B hB
-  unfold imbalance at hu ha hb
-  rw [eq_sub_of_add_eq' hsum.symm]
-  calc
-    _ ≤ |∑ x ∈ A ∪ B, ∑ y ∈ (A ∪ B).filter (fun y => x < y), f x y| +
-        |(∑ x ∈ A, ∑ y ∈ A.filter (fun y => x < y), f x y) +
-          (∑ x ∈ B, ∑ y ∈ B.filter (fun y => x < y), f x y)| := abs_sub _ _
-    _ ≤ (m : ℤ) + ((m : ℤ) + m) :=
-      add_le_add hu ((abs_add_le _ _).trans (add_le_add ha hb))
-    _ = _ := by ring
+  have hu := abs_le.mp (hbound (A ∪ B) (Finset.union_subset hA hB))
+  have ha := abs_le.mp (hbound A hA)
+  have hb := abs_le.mp (hbound B hB)
+  exact abs_le.mpr ⟨by linarith, by linarith⟩
 
 private lemma signed_rectangle_bound (f : ℕ → ℕ → ℤ) (m : ℕ)
     (I A B : Finset ℕ) (hA : A ⊆ I) (hB : B ⊆ I)

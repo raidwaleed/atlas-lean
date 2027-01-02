@@ -1,9 +1,10 @@
 # Isolated points of a graph are countable
 
 Let $E \subseteq \mathbb{R}^n$, let
-$f : \mathbb{R}^n \to \mathbb{R}^n$, and let $F$ be the set of $x\in E$ for which there is a
-sequence $(x_k)$ in $E\setminus\{x\}$ with $x_k \to x$ and $f(x_k) \to f(x)$. Then $E \setminus F$
-is countable.
+$f : \mathbb{R}^n \to \mathbb{R}^n$, and let $F$ be any set containing every $x\in E$ for which
+there is a sequence $(x_k)$ in $E\setminus\{x\}$ with $x_k \to x$ and $f(x_k) \to f(x)$. Then
+$E \setminus F$ is countable. The source's statement, where $F$ is exactly the set of such $x$, is
+the special case.
 
 ## Sources
 

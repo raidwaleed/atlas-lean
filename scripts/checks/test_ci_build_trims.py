@@ -31,6 +31,8 @@ import unittest
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "landing"))  # scripts/landing/, for the workflow helpers
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import clean_git_environment  # noqa: E402,F401
 import audit_rebuilt_modules as scoped  # noqa: E402
 from test_merge_queue_checks import block, jobs, value, workflow  # noqa: E402
 

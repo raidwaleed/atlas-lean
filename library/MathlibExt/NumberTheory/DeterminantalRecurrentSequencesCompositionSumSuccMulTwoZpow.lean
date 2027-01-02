@@ -132,7 +132,7 @@ private lemma compSum_eq (n : ℕ) :
     compositionSum weight n = ∑ c : Composition n, ∏ i : Fin c.length,
       ((c.blocksFun i : ℚ) + 1) * (2 : ℚ) ^ ((c.blocksFun i : ℤ) - 2) := by
   simp only [← weight_eq]
-  exact Finset.sum_congr rfl fun c _ => by simpa using prod_map_mul_pow weight 1 c
+  exact compositionSum_eq_sum_prod weight n
 
 /-- **A composition sum with weights $(c_i + 1) 2^{c_i - 2}$ in terms of Fibonacci and Lucas
 numbers.** Let $F_k$ be the Fibonacci numbers and $L_k$ the Lucas numbers. For every $n \ge 1$,

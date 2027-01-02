@@ -124,6 +124,7 @@ private lemma main {ι : Type*} [Fintype ι] (hf : f.Monic) (g : ι → K[X]) :
   have codim : Module.finrank K (AdjoinRoot d) = d.natDegree := finrank_quotient_span_eq_natDegree
   rw [codim] at dim; simp only [Module.finrank_fin_fun] at dim
   change d.natDegree + Module.finrank K (LinearMap.ker q) = f.natDegree at dim
+  simp only [← Matrix.finrank_range_mulVecLin]
   change Module.finrank K (LinearMap.range M.mulVecLin) = f.natDegree - d.natDegree
   rw [exactness]
   exact (Nat.add_sub_cancel_left d.natDegree _).symm.trans (congrArg (· - d.natDegree) dim)

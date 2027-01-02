@@ -4,10 +4,6 @@ For an injective holomorphic map $f$ of the open unit disk $\mathbb D$ with $f(0
 
 The *Kraetzer conjecture* asserts that $B_b(t)=t^2/4$ for $-2\le t\le2$.
 
-## Depends on
-
-- [Normalized univalent functions](../hadamard-products-of-univalent-functions/class-s.md).
-
 ## Remarks
 
 **The source's formulation.** Bertilsson (Section 1.1) defines $B_b(t)$, the universal integral means spectrum of bounded conformal maps, in the same way as $B(t)$. Kraetzer's computer experiments led him to conjecture $B_b(t)=\frac{t^2}{4}$ for $-2\le t\le2$, which would imply Brennan's conjecture $B(-2)=1$, the Carleson–Jones conjecture and (1.11). Hedenmalm and Shimorin (Section 1) leave open the portion of Kraetzer's conjecture relevant to $B_{\mathcal S}$ (for the conjecture, see [10, page 309]), which asserts $B_\Sigma(t)=\frac{t^2}{4}$ for $-2\le t\le2$. Here $\Sigma$ is their class of conformal maps $\varphi$ of the exterior disk $\{1<|z|\le+\infty\}$ with $\varphi(z)=z+O(1)$ as $|z|\to+\infty$, and $B_\Sigma$ its universal integral means spectrum; they note that Makarov's comparison of spectra, stated for bounded maps, carries over to $\Sigma$ because the two classes are close enough (Section 1).
@@ -19,3 +15,4 @@ The *Kraetzer conjecture* asserts that $B_b(t)=t^2/4$ for $-2\le t\le2$.
 - P. Kraetzer, "Experimental bounds for the universal integral means spectrum of conformal maps", Complex Variables, Theory and Application 31(4) (1996), 305–309, <https://doi.org/10.1080/17476939608814969>. Its conjecture is quoted from Bertilsson, Section 1.1, and from Hedenmalm and Shimorin, Section 1.
 - D. Bertilsson, *On Brennan's conjecture in conformal mapping*, doctoral thesis, Royal Institute of Technology, Stockholm (1999), Section 1.1, <https://www.diva-portal.org/smash/get/diva2:8593/FULLTEXT01.pdf>.
 - H. Hedenmalm and S. Shimorin, "Weighted Bergman spaces and the integral means spectrum of conformal mappings", Duke Mathematical Journal 127(2) (2005), 341–393, Section 1, <https://doi.org/10.1215/s0012-7094-04-12725-3>.
+- One of the sources given here is OpenAI's published material (the openai/math repository at revision 3344da59), which we have not read, so we have not checked the statement against it.

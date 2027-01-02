@@ -16,6 +16,14 @@ $$
 \lim_{t\to\infty}\mathcal{H}(t)=0.
 $$
 
+If $v^*$ is continuous from the right at every $t$, with values in $V$, then $v^*(t)$ maximizes $H(x^*(t),\cdot,p(t),\lambda_0,t)$ over $V$ at every date, not only at almost every one, and for all $t\ge0$
+
+$$
+\mathcal{H}(t)=H(x^*(t),v^*(t),p(t),\lambda_0,t)=\lambda_0\rho\int_t^\infty e^{-\rho s}F(x^*(s),v^*(s))\,ds.
+$$
+
+To see the first claim, approach $t$ from the right by dates at which $v^*$ maximizes; the state, the costate and $H$ are continuous, so the inequality against every fixed $v\in V$ passes to the limit. A piecewise continuous control whose limits from the right lie in $V$ can be set at every discontinuity, including removable ones, to its right limit, and then has this property. Other changes on a null set can destroy it.
+
 ## Depends on
 
 None.
@@ -28,7 +36,7 @@ None.
 
 - Reparametrize time on finite horizons $[0,T]$ and apply the finite-horizon maximum principle with a free terminal time, obtaining multipliers for each $T$.
 - Use autonomy to show $\frac{d}{dt}\mathcal{H}(t)=-\lambda_0\rho e^{-\rho t}F(x^*(t),v^*(t))$, so $\mathcal{H}(t)=h_\infty+\lambda_0\rho\int_t^\infty e^{-\rho s}F(x^*(s),v^*(s))\,ds$ with a terminal constant $h_\infty=\lim_{t\to\infty}\mathcal{H}(t)$, which exists because the integral converges. It cannot be dropped before transversality is shown.
-- Normalize the multipliers, extract a convergent subsequence as $T\to\infty$, and show that $h_\infty=0$; the integral term tends to zero because the optimal value is finite.
+- Normalize the multipliers, extract a convergent subsequence as $T\to\infty$, and show that $h_\infty=0$; the integral term tends to zero because the optimal value is finite. With $h_\infty=0$ the Hamiltonian equals the integral term at every $t$.
 
 ## Sources
 

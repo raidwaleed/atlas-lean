@@ -30,7 +30,8 @@ The source's claims beyond the statement above. The source recalls that, when pl
 
 ## Proof depends on
 
-- [Randomized almost-sure coBüchi and positive Büchi winning in POMDPs are undecidable](randomized-qualitative-buchi-cobuchi-in-pomdps-undecidable.md)
+- [Randomized almost-sure coBüchi winning in POMDPs is undecidable](randomized-qualitative-buchi-cobuchi-in-pomdps-undecidable.md)
+- [Randomized positive Büchi winning in POMDPs is undecidable](randomized-positive-buchi-winning-in-pomdps-is-undecidable.md)
 - [Probabilistic transitions can be removed from turn-based games in which player 2 has complete observation](probabilistic-states-removed-in-one-sided-turn-based-games.md)
 - [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 

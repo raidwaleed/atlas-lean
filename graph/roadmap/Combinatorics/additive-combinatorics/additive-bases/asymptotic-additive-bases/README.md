@@ -9,5 +9,6 @@
 - [Sumset of a set of naturals](add-sumset.md)
 - [Additive basis of order 2](is-additive-basis-order2.md)
 - [Minimal additive basis of order 2](is-minimal-additive-basis-order2.md)
+- [Minimal asymptotic bases of every order $h \ge 2$ from powers of two](minimal-asymptotic-bases-from-powers-of-two.md)
 - [Erdős Problem 869 (disjoint bases and minimal bases)](statement.md)
 - [Negation of Erdős Problem 869 (Larsen), as a statement](statement-refuted.md)

@@ -21,9 +21,16 @@ public import Mathlib.Analysis.CStarAlgebra.Spectrum
 
 Every coordinate is an original nonunital star homomorphism on its original
 complete complex Hilbert space. The bounded diagonal operator is the stock
-lp.mapCLM on the same actual lp H2 carrier; its uniform coefficient bound
-comes from the existing C-star map norm bound. The original map laws and
-adjoint identity construct the actual direct-sum representation.
+lp.mapCLM on the same actual lp H2 carrier; its uniform coefficient bound is
+`‖ρᵢ(a)‖ ≤ √‖star a * a‖`, which holds for every star homomorphism from a
+complete normed complex algebra with a star operation into a C-star algebra
+(the spectrum of `ρᵢ(star a * a)` lies in the quasispectrum of `star a * a`,
+and the C-star identity holds in the target). The source therefore need not
+be a C-star algebra: it is a complete normed complex algebra with a bare
+`Star`, and the classical construction for C-star algebras is the special case
+in which the source is a C-star algebra. Completeness of the source is kept:
+without it the coordinate norms need not be uniformly bounded. The original
+map laws and adjoint identity construct the actual direct-sum representation.
 
 This strict constructor is needed by the original cyclic/zero-complement
 decomposition and normal multiplication-operator statements. No chosen
@@ -50,22 +57,54 @@ open scoped InnerProductSpace
 
 namespace NonUnitalStarAlgHom
 
-universe uA uI uH
+universe uA uB uI uH
 
-variable {A : Type uA} [NonUnitalCStarAlgebra A]
+/-- A star homomorphism from a complete normed complex algebra with a star operation into a
+C*-algebra satisfies `‖φ a‖ ≤ √‖star a * a‖`. -/
+private theorem norm_apply_le_sqrt_norm_star_mul_self {A : Type uA} [NonUnitalNormedRing A]
+    [NormedSpace ℂ A] [IsScalarTower ℂ A A] [SMulCommClass ℂ A A] [CompleteSpace A] [Star A]
+    {B : Type uB} [NonUnitalCStarAlgebra B] (φ : A →⋆ₙₐ[ℂ] B) (a : A) :
+    ‖φ a‖ ≤ Real.sqrt ‖star a * a‖ := by
+  set s := star a * a
+  have hs : IsSelfAdjoint (φ s) := by
+    simp only [s, map_mul, map_star]
+    exact IsSelfAdjoint.star_mul_self _
+  have hb' : IsSelfAdjoint ((φ s : B) : Unitization ℂ B) := by
+    rw [IsSelfAdjoint, ← Unitization.inr_star, hs.star_eq]
+  have key : ‖φ s‖₊ ≤ ‖s‖₊ := by
+    have h2 : spectralRadius ℂ ((φ s : B) : Unitization ℂ B) ≤ (‖s‖₊ : ENNReal) := by
+      refine iSup₂_le fun k hk => ?_
+      rw [Unitization.quasispectrum_inr_eq ℂ ℂ] at hk
+      have hk' := NonUnitalAlgHom.quasispectrum_apply_subset φ s hk
+      have := quasispectrum.norm_le_norm_of_mem hk'
+      exact ENNReal.coe_le_coe.2 (by exact_mod_cast this)
+    rw [hb'.spectralRadius_eq_nnNorm, Unitization.nnNorm_inr] at h2
+    exact_mod_cast h2
+  have key' : ‖φ s‖ ≤ ‖s‖ := by exact_mod_cast key
+  have hsq : ‖φ a‖ * ‖φ a‖ = ‖φ s‖ := by
+    simp only [s, map_mul, map_star]
+    exact (CStarRing.norm_star_mul_self).symm
+  rw [Real.le_sqrt (norm_nonneg _) (norm_nonneg _), sq, hsq]
+  exact key'
+
+variable {A : Type uA} [NonUnitalNormedRing A] [NormedSpace ℂ A]
+variable [IsScalarTower ℂ A A] [SMulCommClass ℂ A A] [CompleteSpace A] [Star A]
 variable {I : Type uI} {H : I → Type uH}
 variable [∀ i, NormedAddCommGroup (H i)] [∀ i, InnerProductSpace ℂ (H i)]
 variable [∀ i, CompleteSpace (H i)]
 
-/-- **Operator on the Hilbert direct sum.** Let `A` be a nonunital complex C*-algebra and let `(Hᵢ)ᵢ∈I`
-be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be nonunital complex
-star homomorphisms. For `a ∈ A`, the bounded operator on `⨁₂ Hᵢ` sends `(xᵢ)` to `(ρᵢ(a)(xᵢ))`. -/
+/-- **Operator on the Hilbert direct sum.** Let `A` be a complete normed nonunital complex algebra
+with a star operation (a nonunital complex C*-algebra is the special case of the classical
+construction) and let `(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let
+`ρᵢ : A → B(Hᵢ)` be nonunital complex star homomorphisms. For `a ∈ A`, the bounded operator on
+`⨁₂ Hᵢ` sends `(xᵢ)` to `(ρᵢ(a)(xᵢ))`. -/
 def hilbertSumOperator (ρ : ∀ i, A →⋆ₙₐ[ℂ] (H i →L[ℂ] H i)) (a : A) :
     lp H 2 →L[ℂ] lp H 2 :=
-  lp.mapCLM 2 (fun i => ρ i a) (K := ‖a‖) (norm_nonneg a)
-    (fun i => NonUnitalStarAlgHom.norm_apply_le (ρ i) a)
+  lp.mapCLM 2 (fun i => ρ i a) (K := Real.sqrt ‖star a * a‖) (Real.sqrt_nonneg _)
+    (fun i => by exact norm_apply_le_sqrt_norm_star_mul_self (ρ i) a)
 
-/-- **Coordinates of the Hilbert-sum operator.** Let `A` be a nonunital complex C*-algebra and let
+/-- **Coordinates of the Hilbert-sum operator.** Let `A` be a complete normed nonunital complex
+algebra with a star operation (a nonunital complex C*-algebra is the special case) and let
 `(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be
 nonunital complex star homomorphisms. For `a ∈ A` and `x ∈ ⨁₂ Hᵢ`, its `i` coordinate is
 `ρᵢ(a)(xᵢ)`. -/
@@ -80,10 +119,11 @@ private theorem hilbertSumOperator_ext
     (h : ∀ (x : lp H 2) (i : I), T x i = S x i) : T = S :=
   ContinuousLinearMap.ext fun x => lp.ext (funext fun i => h x i)
 
-/-- **Hilbert direct sum of representations.** Let `A` be a nonunital complex C*-algebra and let
-`(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be
-nonunital complex star homomorphisms. The coordinatewise action defines a representation on the ℓ²
-Hilbert direct sum of the `Hᵢ`, with its Hilbert norm. -/
+/-- **Hilbert direct sum of representations.** Let `A` be a complete normed nonunital complex
+algebra with a star operation (a nonunital complex C*-algebra is the special case of the classical
+construction) and let `(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let
+`ρᵢ : A → B(Hᵢ)` be nonunital complex star homomorphisms. The coordinatewise action defines a
+representation on the ℓ² Hilbert direct sum of the `Hᵢ`, with its Hilbert norm. -/
 def hilbertDirectSum (ρ : ∀ i, A →⋆ₙₐ[ℂ] (H i →L[ℂ] H i)) :
     A →⋆ₙₐ[ℂ] (lp H 2 →L[ℂ] lp H 2) where
   toFun := hilbertSumOperator ρ
@@ -121,7 +161,8 @@ def hilbertDirectSum (ρ : ∀ i, A →⋆ₙₐ[ℂ] (H i →L[ℂ] H i)) :
     rw [hstar]
     exact ContinuousLinearMap.adjoint_inner_left _ _ _
 
-/-- **Coordinates of the Hilbert-sum representation.** Let `A` be a nonunital complex C*-algebra and let
+/-- **Coordinates of the Hilbert-sum representation.** Let `A` be a complete normed nonunital
+complex algebra with a star operation (a nonunital complex C*-algebra is the special case) and let
 `(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be
 nonunital complex star homomorphisms. For `a ∈ A`, `x ∈ ⨁₂ Hᵢ`, and `i ∈ I`, the direct-sum
 representation has coordinate `ρᵢ(a)(xᵢ)`. -/
@@ -136,15 +177,16 @@ namespace StarAlgHom
 
 universe uA uI uH
 
-variable {A : Type uA} [CStarAlgebra A]
+variable {A : Type uA} [NormedRing A] [NormedAlgebra ℂ A] [CompleteSpace A] [Star A]
 variable {I : Type uI} {H : I → Type uH}
 variable [∀ i, NormedAddCommGroup (H i)] [∀ i, InnerProductSpace ℂ (H i)]
 variable [∀ i, CompleteSpace (H i)]
 
-/-- **Hilbert direct sum of representations.** Let `A` be a unital complex C*-algebra and let `(Hᵢ)ᵢ∈I`
-be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be unital complex
-star homomorphisms. The coordinatewise action defines a representation on the ℓ² Hilbert direct sum
-of the `Hᵢ`, with its Hilbert norm. -/
+/-- **Hilbert direct sum of representations.** Let `A` be a complete normed unital complex algebra
+with a star operation (a unital complex C*-algebra is the special case of the classical
+construction) and let `(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let
+`ρᵢ : A → B(Hᵢ)` be unital complex star homomorphisms. The coordinatewise action defines a
+representation on the ℓ² Hilbert direct sum of the `Hᵢ`, with its Hilbert norm. -/
 def hilbertDirectSum (ρ : ∀ i, A →⋆ₐ[ℂ] (H i →L[ℂ] H i)) :
     A →⋆ₐ[ℂ] (lp H 2 →L[ℂ] lp H 2) where
   __ := NonUnitalStarAlgHom.hilbertDirectSum (fun i => (ρ i).toNonUnitalStarAlgHom)
@@ -167,9 +209,10 @@ def hilbertDirectSum (ρ : ∀ i, A →⋆ₐ[ℂ] (H i →L[ℂ] H i)) :
     simp only [Algebra.algebraMap_eq_smul_one, smul_apply, one_apply_eq_self,
       lp.coeFn_smul, Pi.smul_apply]
 
-/-- **Coordinates of the Hilbert-sum representation.** Let `A` be a unital complex C*-algebra and let
-`(Hᵢ)ᵢ∈I` be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be unital
-complex star homomorphisms. For `a ∈ A`, `x ∈ ⨁₂ Hᵢ`, and `i ∈ I`, the direct-sum representation has
+/-- **Coordinates of the Hilbert-sum representation.** Let `A` be a complete normed unital complex
+algebra with a star operation (a unital complex C*-algebra is the special case) and let `(Hᵢ)ᵢ∈I`
+be an arbitrary family of complete complex Hilbert spaces. Let `ρᵢ : A → B(Hᵢ)` be unital complex
+star homomorphisms. For `a ∈ A`, `x ∈ ⨁₂ Hᵢ`, and `i ∈ I`, the direct-sum representation has
 coordinate `ρᵢ(a)(xᵢ)`. -/
 @[simp]
 theorem hilbertDirectSum_apply (ρ : ∀ i, A →⋆ₐ[ℂ] (H i →L[ℂ] H i))

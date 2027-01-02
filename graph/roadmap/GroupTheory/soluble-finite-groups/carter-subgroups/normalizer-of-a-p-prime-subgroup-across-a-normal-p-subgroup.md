@@ -14,7 +14,7 @@ Let $p$ be a prime and $f:K\to B$ a surjective homomorphism of finite groups wit
 
 ## Proof depends on
 
-- [Normalizer indices for lifts of coprime characteristic subgroups](normalizer-indices-for-coprime-lifts.md), for item 1
+- [The image of a lifted Hall subgroup normalizer](the-image-of-a-lifted-hall-subgroup-normalizer.md), for item 1
 - [Characterizations of finite nilpotent groups](../../commutators-and-engel-conditions/criteria-for-nilpotency/finite-nilpotent-groups/characterizations-of-finite-nilpotent-groups.md)
 - [Schur–Zassenhaus theorem: existence of complements](schur-zassenhaus-existence-of-complements.md)
 - [Finite p-groups are solvable](../../finite-p-groups/composition-series-of-finite-p-groups/is-solvable.md)

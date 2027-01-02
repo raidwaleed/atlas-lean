@@ -4,11 +4,17 @@ Every regular-reducible graph property is testable with two-sided error and a nu
 
 ## Proof sketch
 
-Let $\mathcal P$ be regular-reducible and let $\varepsilon > 0$ and $n$ be given. Take $\delta = \varepsilon/4$, $r = r_{\mathcal P}(\varepsilon/4)$ and the family $\mathcal R_n$ of at most $r$ instances of complexity at most $r$. Each property "satisfying $R$" is testable, so by distance estimation there is, for each $R \in \mathcal R_n$, an algorithm that tells graphs $\varepsilon/4$-close to satisfying $R$ from graphs $3\varepsilon/4$-far from satisfying it; repeating it and taking the majority vote raises its success probability to $1 - 1/(3r)$ at a cost depending only on $\varepsilon$. The tester runs this for every $R \in \mathcal R_n$ and accepts exactly when some run reports "close". By the union bound, with probability at least $2/3$ no run errs. A graph in $\mathcal P$ is $\varepsilon/4$-close to satisfying some $R \in \mathcal R_n$ and is then accepted; a graph $\varepsilon$-far from $\mathcal P$ is $3\varepsilon/4$-far from satisfying every $R \in \mathcal R_n$ and is then rejected. The source bounds the number of queries by a function of $\varepsilon$ alone, since the number $r$ of instances and their complexities are bounded in terms of $\varepsilon$.
+The reduction uses the common ordinary testing bound in the Expansion below. For proximity $\varepsilon>0$, write $e=\min(\varepsilon,1)$ and take $\delta=e/4$. Use regular-reducibility of $\mathcal P$ with a bound $r\ge 1$ and family $\mathcal R_n$. Under the common bound, distance estimation and uniform transfer give a single query budget for telling $e/4$-close from $3e/4$-far for all instances in these families, even as $n$ varies.
+
+For each instance, independent repetitions and a majority vote reduce the error on promised inputs to at most $1/(3r)$. Accept if at least one majority reports “close”, rejecting if the family is empty. A member of $\mathcal P$ has at least one close witness, so only that vote needs to succeed. A graph $\varepsilon$-far from $\mathcal P$ is $e$-far from it and hence $3e/4$-far from every instance. In this case the union bound gives error at most $1/3$.
+
+Alon, Fischer, Newman and Shapira (§6, proof of Theorem 2, second direction) bound the query count by a function of $\varepsilon$ alone using the bounds on the size and complexity of the family of instances. They state the resulting bound without the uniformity argument.
 
 ## Expansion
 
-The source's proof bounds the number of queries of this tester by a function of $\varepsilon$ alone, from the bounds on the number $r$ of instances in $\mathcal R_n$ and on their complexity. Since $\mathcal R_n$ changes with $n$, this needs the query bounds of the testers for the instances (the linked page on testing a regularity instance, whose bound depends on $\varepsilon$ and on the order and error parameter of the instance) and of the close-or-far algorithms built from them (the linked distance-estimation page) to hold uniformly over all regularity instances of complexity at most $r$; the source states the resulting bound without this argument. Expanding this node means stating such uniform bounds, from a settling source or with a proof, and checking the proof sketch above against them.
+The remaining input is a common ordinary testing bound: for every integer $r\ge 1$ there is a function $q_r:(0,\infty)\to\mathbb N$ such that, for every $\delta>0$, every [regularity instance](regularity-instance.md) of complexity at most $r$ and every $n\ge 1$, the property of satisfying that instance on $n$ vertices has a two-sided $\delta$-tester using at most $q_r(\delta)$ queries. The bound must be independent of the densities and uniform over $1\le k\le r$ and $1/r\le\gamma\le 1$.
+
+The [individual testing bound](satisfying-a-regularity-instance-is-testable.md) permits dependence on $\gamma$, which ranges over a real interval. The [editing threshold](near-instance-equipartition-is-close-to-the-instance.md) also depends on the target densities and that lemma assumes $k$ divides $n$. The [uniform transfer](uniform-tolerant-testing.md) applies once a common ordinary bound is available; it does not supply that bound.
 
 ## Depends on
 
@@ -17,9 +23,11 @@ The source's proof bounds the number of queries of this tester by a function of 
 
 ## Proof depends on
 
-- [Satisfying a regularity instance is testable](satisfying-a-regularity-instance-is-testable.md): each instance of the family is testable.
-- [Testable graph properties have constant-query distance estimation](testable-properties-admit-distance-estimation.md): telling close from far for each instance.
+- [Satisfying a regularity instance is testable](satisfying-a-regularity-instance-is-testable.md): for each instance separately; the common query bound remains to be established.
+- [Testable graph properties have constant-query distance estimation](testable-properties-admit-distance-estimation.md): the individual tolerant bounds for all nonuniformly testable properties.
+- [Uniform tolerant testing from a common query bound](uniform-tolerant-testing.md): the same tolerant query budget for all the instances, conditional on a common ordinary bound.
 - [Majority-vote amplification at any advantage](../../../../Probability/concentration-inequalities/majority-vote-amplification/majority-vote-amplification-at-any-advantage.md): the majority vote over repetitions.
+- [Countable subadditivity of a measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the union bound over the finite family.
 
 ## Sources
 

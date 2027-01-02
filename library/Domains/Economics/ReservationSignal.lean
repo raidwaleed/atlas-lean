@@ -76,43 +76,46 @@ private theorem exists_measurable_integral (P : Population) {w : ℝ → ℝ} (h
   have hmem : (θ, x) ∈ R := ⟨hθ, hx⟩
   simp only [Set.piecewise, hmem, ite_true]
 
+-- So does the integral of a measurable function against the posterior given the signal.
+private theorem exists_measurable_integral_posterior (P : Population) {w : ℝ → ℝ}
+    (hw : Measurable w) :
+    ∃ g : ℝ → ℝ, Measurable g ∧ ∀ θ ∈ P.signals,
+      ∫ x in P.types, w x * P.posterior x θ = g θ := by
+  obtain ⟨g₁, hg₁, e₁⟩ := exists_measurable_integral P hw
+  obtain ⟨g₀, hg₀, e₀⟩ := exists_measurable_integral P (w := fun _ => 1) measurable_const
+  refine ⟨fun θ => g₁ θ / g₀ θ, hg₁.div hg₀, fun θ hθ => ?_⟩
+  have hm : P.marginal θ = g₀ θ := by
+    rw [← e₀ θ hθ, Population.marginal]
+    simp only [one_mul]
+  change _ = g₁ θ / g₀ θ
+  rw [← e₁ θ hθ, ← hm, ← integral_div]
+  simp only [Population.posterior, mul_div_assoc]
+
 -- The acceptance probability, as a function of the signal, agrees on the signals with a
 -- measurable function.
 private theorem exists_measurable_acceptanceProbability (partner own : Population)
     (σ : StationaryProfile) {y : ℝ} (hy : y ∈ own.types) :
     ∃ g : ℝ → ℝ, Measurable g ∧ ∀ θ ∈ partner.signals,
-      acceptanceProbability partner own σ θ y = g θ := by
-  obtain ⟨g₁, hg₁, e₁⟩ := exists_measurable_integral partner
-    (measurable_partnerAcceptance own σ hy)
-  obtain ⟨g₀, hg₀, e₀⟩ := exists_measurable_integral partner (w := fun _ => 1) measurable_const
-  refine ⟨fun θ => g₁ θ / g₀ θ, hg₁.div hg₀, fun θ hθ => ?_⟩
-  have hm : partner.marginal θ = g₀ θ := by
-    rw [← e₀ θ hθ, Population.marginal]
-    simp only [one_mul]
-  change _ = g₁ θ / g₀ θ
-  rw [← e₁ θ hθ, ← hm, acceptanceProbability, ← integral_div]
-  refine setIntegral_congr_fun measurableSet_Icc fun x _ => ?_
-  simp only [Population.posterior]
-  ring
+      acceptanceProbability partner own σ θ y = g θ :=
+  exists_measurable_integral_posterior partner (measurable_partnerAcceptance own σ hy)
 
 -- So does the expected payoff of an accepted match.
 private theorem exists_measurable_acceptedPayoff (partner own : Population) (β : ℝ)
     (σ : StationaryProfile) {y : ℝ} (hy : y ∈ own.types) :
     ∃ g : ℝ → ℝ, Measurable g ∧ ∀ θ ∈ partner.signals,
       acceptedPayoff partner own β σ θ y = g θ := by
-  obtain ⟨g₁, hg₁, e₁⟩ := exists_measurable_integral partner
+  simpa only [acceptedPayoff, mul_assoc] using exists_measurable_integral_posterior partner
     (w := fun x => x / (1 - β) * partnerAcceptance own σ x y)
     ((measurable_id.div_const _).mul (measurable_partnerAcceptance own σ hy))
-  obtain ⟨g₀, hg₀, e₀⟩ := exists_measurable_integral partner (w := fun _ => 1) measurable_const
-  refine ⟨fun θ => g₁ θ / g₀ θ, hg₁.div hg₀, fun θ hθ => ?_⟩
-  have hm : partner.marginal θ = g₀ θ := by
-    rw [← e₀ θ hθ, Population.marginal]
-    simp only [one_mul]
-  change _ = g₁ θ / g₀ θ
-  rw [← e₁ θ hθ, ← hm, acceptedPayoff, ← integral_div]
-  refine setIntegral_congr_fun measurableSet_Icc fun x _ => ?_
-  simp only [Population.posterior]
-  ring
+
+-- A function that agrees on the signals with a measurable function is measurable once it is set to
+-- zero off the signals.
+private theorem measurable_indicator_signals {P : Population} {f : ℝ → ℝ}
+    (h : ∃ g : ℝ → ℝ, Measurable g ∧ ∀ θ ∈ P.signals, f θ = g θ) :
+    Measurable (P.signals.indicator f) := by
+  obtain ⟨g, hg, e⟩ := h
+  rw [Set.indicator_congr e]
+  exact hg.indicator measurableSet_Icc
 
 /-! ### Bounds -/
 
@@ -179,25 +182,11 @@ private theorem payM_of_mem {θ : ℝ} (hθ : θ ∈ p.women.signals) :
     payM p W y θ = acceptedPayoff p.women p.men p.discount W θ y :=
   Set.indicator_of_mem hθ _
 
-private theorem measurable_accM (hy : y ∈ p.men.types) : Measurable (accM p W y) := by
-  obtain ⟨g, hg, e⟩ := exists_measurable_acceptanceProbability p.women p.men W hy
-  have : accM p W y = p.women.signals.indicator g := by
-    funext θ
-    by_cases hθ : θ ∈ p.women.signals
-    · rw [accM_of_mem hθ, Set.indicator_of_mem hθ, e θ hθ]
-    · rw [accM, Set.indicator_of_notMem hθ, Set.indicator_of_notMem hθ]
-  rw [this]
-  exact hg.indicator measurableSet_Icc
+private theorem measurable_accM (hy : y ∈ p.men.types) : Measurable (accM p W y) :=
+  measurable_indicator_signals (exists_measurable_acceptanceProbability p.women p.men W hy)
 
-private theorem measurable_payM (hy : y ∈ p.men.types) : Measurable (payM p W y) := by
-  obtain ⟨g, hg, e⟩ := exists_measurable_acceptedPayoff p.women p.men p.discount W hy
-  have : payM p W y = p.women.signals.indicator g := by
-    funext θ
-    by_cases hθ : θ ∈ p.women.signals
-    · rw [payM_of_mem hθ, Set.indicator_of_mem hθ, e θ hθ]
-    · rw [payM, Set.indicator_of_notMem hθ, Set.indicator_of_notMem hθ]
-  rw [this]
-  exact hg.indicator measurableSet_Icc
+private theorem measurable_payM (hy : y ∈ p.men.types) : Measurable (payM p W y) :=
+  measurable_indicator_signals (exists_measurable_acceptedPayoff p.women p.men p.discount W hy)
 
 private theorem accM_mem (hy : y ∈ p.men.types) (θ : ℝ) : accM p W y θ ∈ Icc (0 : ℝ) 1 := by
   by_cases hθ : θ ∈ p.women.signals
@@ -221,6 +210,9 @@ private theorem payM_mem (hy : y ∈ p.men.types) (θ : ℝ) :
   · rw [payM, accM, Set.indicator_of_notMem hθ, Set.indicator_of_notMem hθ, mul_zero]
     exact ⟨le_rfl, le_rfl⟩
 
+private theorem payM_le (hy : y ∈ p.men.types) (θ : ℝ) : payM p W y θ ≤ payBound p :=
+  (payM_mem hy θ).2.trans (mul_le_of_le_one_right (payBound_pos p).le (accM_mem hy θ).2)
+
 private theorem integrableOn_marginal (P : Population) : IntegrableOn P.marginal P.signals := by
   by_contra hne
   have := Population.integral_marginal P
@@ -242,14 +234,9 @@ private theorem gain_nonneg (c θ : ℝ) : 0 ≤ gain (p := p) (W := W) (y := y)
 
 private theorem gain_le (hy : y ∈ p.men.types) {c : ℝ} (hc : 0 ≤ c) (θ : ℝ) :
     gain (p := p) (W := W) (y := y) c θ ≤ payBound p := by
-  have h1 := payM_mem (W := W) hy θ
-  have h2 := accM_mem (W := W) hy θ
-  have hβ := p.discount_pos
-  have : payBound p * accM p W y θ ≤ payBound p :=
-    mul_le_of_le_one_right (payBound_pos p).le h2.2
-  unfold gain
   refine max_le ?_ (payBound_pos p).le
-  linarith [h1.2, mul_nonneg (mul_nonneg hβ.le hc) h2.1]
+  linarith [payM_le (W := W) hy θ, mul_nonneg (mul_nonneg p.discount_pos.le hc)
+    (accM_mem (W := W) hy θ).1]
 
 -- The gain falls with the continuation value, by at most `β` per unit.
 private theorem gain_anti (hy : y ∈ p.men.types) {c c' : ℝ} (hcc' : c ≤ c') (θ : ℝ) :
@@ -290,6 +277,16 @@ private theorem integrable_gain_mul (hy : y ∈ p.men.types) (c : ℝ) :
 -- The expected gain `G(c) = ∫ gain(c, θ) m(θ) dθ`.
 private def expectedGain (c : ℝ) : ℝ :=
   ∫ θ in p.women.signals, gain (p := p) (W := W) (y := y) c θ * p.women.marginal θ
+
+-- The marginal has integral one, so for a type `y` of the men a constant `a` added to the gain adds
+-- `a` to the expected gain.
+private theorem integral_add_gain_mul (hy : y ∈ p.men.types) (a c : ℝ) :
+    ∫ θ in p.women.signals, (a + gain (p := p) (W := W) (y := y) c θ) * p.women.marginal θ =
+      a + expectedGain (p := p) (W := W) (y := y) c := by
+  simp only [add_mul]
+  rw [integral_add ((integrableOn_marginal p.women).const_mul _) (integrable_gain_mul hy c),
+    integral_const_mul, Population.integral_marginal, mul_one]
+  rfl
 
 private theorem expectedGain_nonneg (c : ℝ) : 0 ≤ expectedGain (p := p) (W := W) (y := y) c :=
   setIntegral_nonneg measurableSet_Icc fun θ hθ =>
@@ -385,15 +382,10 @@ private theorem root_of_solution (hy : y ∈ p.men.types) {v : ℝ → ℝ → �
         (∫ s in p.women.signals, v s y * p.women.marginal s) := by
   set c := ∫ s in p.women.signals, v s y * p.women.marginal s with hc
   have e : ∫ s in p.women.signals, v s y * p.women.marginal s =
-      ∫ s in p.women.signals, (p.discount * c * p.women.marginal s +
-        gain (p := p) (W := W) (y := y) c s * p.women.marginal s) :=
-    setIntegral_congr_fun measurableSet_Icc fun s hs => by
-      rw [hv s hs, max_eq_add_gain hy hs]
-      ring
-  have e2 := e
-  rw [integral_add ((integrableOn_marginal p.women).const_mul _) (integrable_gain_mul hy c),
-    integral_const_mul, Population.integral_marginal, ← hc] at e2
-  unfold expectedGain
+      ∫ s in p.women.signals, (p.discount * c + gain (p := p) (W := W) (y := y) c s) *
+        p.women.marginal s :=
+    setIntegral_congr_fun measurableSet_Icc fun s hs => by rw [hv s hs, max_eq_add_gain hy hs]
+  rw [integral_add_gain_mul hy, ← hc] at e
   linarith
 
 end FunctionalEquation
@@ -961,13 +953,65 @@ private theorem integral_draw_add (hy : y ∈ p.men.types) {c : ℝ} (hc0 : 0 �
       have h4 := gain_le (W := W) hy hc0 θ
       rw [abs_of_nonneg (by have := p.discount_pos; positivity)]
       linarith⟩]
-  have e : ∫ θ in p.women.signals, (p.discount * c + gain (p := p) (W := W) (y := y) c θ) *
-      p.women.marginal θ = ∫ θ in p.women.signals, (p.discount * c * p.women.marginal θ +
-        gain (p := p) (W := W) (y := y) c θ * p.women.marginal θ) :=
-    setIntegral_congr_fun measurableSet_Icc fun θ _ => by ring
-  rw [e, integral_add ((integrableOn_marginal p.women).const_mul _) (integrable_gain_mul hy c),
-    integral_const_mul, Population.integral_marginal, mul_one]
-  rfl
+  exact integral_add_gain_mul hy _ c
+
+-- For a type `y` of the men and an admissible policy, the weight `stay` of the first `t` meetings
+-- times a measurable function of the last signal, `u` where the policy accepts and `v` where it
+-- does not, is integrable when `C` bounds `|u|` and `|v|`.
+private theorem integrable_stay_mul (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible π)
+    (t : ℕ) {u v : ℝ → ℝ} (hu : Measurable u) (hv : Measurable v) {C : ℝ} (huC : ∀ θ, |u θ| ≤ C)
+    (hvC : ∀ θ, |v θ| ≤ C) :
+    Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y) π t q.2 *
+      (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then u q.1.1 else v q.1.1))
+      ((draw p).prod (histLaw p t)) :=
+  integrable_of_bound (((measurable_stay (W := W) hy hπ t).comp measurable_snd).mul
+    (measurable_dec hπ t (hu.comp measurable_fst) (hv.comp measurable_fst))) (C := C) fun q => by
+      rw [abs_mul, abs_of_nonneg (stay_mem hy π q.2).1]
+      refine (mul_le_of_le_one_left (abs_nonneg _) (stay_mem hy π q.2).2).trans ?_
+      split_ifs
+      exacts [huC _, hvC _]
+
+-- For a type `y` of the men, an admissible policy and a continuation value `c ≥ 0` that solves
+-- `(1 - β) c = G(c)`, both sides of one period's step are `β ^ t` times the integral of an
+-- integrable function of the last meeting and the first `t` meetings.
+private theorem step_integrals (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible π) {c : ℝ}
+    (hc0 : 0 ≤ c) (hc : (1 - p.discount) * c = expectedGain (p := p) (W := W) (y := y) c)
+    (t : ℕ) :
+    let μ := (draw p).prod (histLaw p t)
+    let F := fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y) π t q.2 *
+        (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then payM p W y q.1.1 else 0) +
+      p.discount * c * (stay (p := p) (W := W) (y := y) π t q.2 *
+        (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then 1 - accM p W y q.1.1
+          else 1))
+    let K := fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y) π t q.2 *
+      (p.discount * c + gain (p := p) (W := W) (y := y) c q.1.1)
+    periodPayoff p.women p.men p.discount W y π t +
+        p.discount ^ (t + 1) * c * J (p := p) (W := W) (y := y) π (t + 1) =
+          p.discount ^ t * ∫ q, F q ∂μ ∧
+      p.discount ^ t * c * J (p := p) (W := W) (y := y) π t = p.discount ^ t * ∫ q, K q ∂μ ∧
+      Integrable F μ ∧ Integrable K μ := by
+  intro μ F K
+  have hβ := p.discount_pos
+  have hA := integrable_stay_mul (W := W) hy hπ t (measurable_payM (W := W) hy) measurable_const
+    (fun θ => (abs_of_nonneg (payM_mem hy θ).1).trans_le (payM_le hy θ))
+    (fun _ => abs_zero.trans_le (payBound_pos p).le)
+  have hB := (integrable_stay_mul (W := W) hy hπ t (u := fun θ => 1 - accM p W y θ)
+    (measurable_const.sub (measurable_accM hy)) measurable_const (C := 1)
+    (fun θ => abs_le.2 ⟨by linarith [(accM_mem (W := W) hy θ).2],
+      by linarith [(accM_mem (W := W) hy θ).1]⟩) (fun _ => abs_one.le)).const_mul (p.discount * c)
+  have hKm : Measurable fun θ => p.discount * c + gain (p := p) (W := W) (y := y) c θ :=
+    measurable_const.add (measurable_gain hy c)
+  have hKb (θ : ℝ) : |p.discount * c + gain (p := p) (W := W) (y := y) c θ| ≤
+      p.discount * c + payBound p := by
+    rw [abs_of_nonneg (add_nonneg (by positivity) (gain_nonneg c θ))]
+    exact add_le_add_right (gain_le hy hc0 θ) _
+  refine ⟨?_, ?_, hA.add hB, by
+    simpa only [ite_self] using integrable_stay_mul hy hπ t hKm hKm hKb hKb⟩
+  · rw [periodPayoff_eq, J_succ, integral_add hA hB, integral_const_mul]
+    ring
+  · rw [J_eq_prod π t (fun θ => p.discount * c + gain (p := p) (W := W) (y := y) c θ),
+      integral_draw_add hy hc0, ← hc]
+    ring
 
 -- One period: the period's payoff plus the discounted value of continuing is at most the value
 -- now, for the continuation value `c` that solves `(1 - β) c = G(c)`.
@@ -977,84 +1021,16 @@ private theorem step_le (hy : y ∈ p.men.types) {π : Policy} (hπ : Admissible
     periodPayoff p.women p.men p.discount W y π t +
         p.discount ^ (t + 1) * c * J (p := p) (W := W) (y := y) π (t + 1) ≤
       p.discount ^ t * c * J (p := p) (W := W) (y := y) π t := by
-  set β := p.discount
-  have hβ := p.discount_pos
-  set μ := (draw p).prod (histLaw p t)
-  have hS : Measurable fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) =>
-      stay (p := p) (W := W) (y := y) π t q.2 :=
-    (measurable_stay (W := W) hy hπ t).comp measurable_snd
-  have hA : Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y)
-      π t q.2 * (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
-        payM p W y q.1.1 else 0)) μ :=
-    integrable_of_bound (hS.mul (measurable_dec hπ t ((measurable_payM hy).comp measurable_fst)
-      measurable_const)) (C := payBound p) fun q => by
-      have h1 := stay_mem (W := W) hy π q.2
-      have h2 := payM_mem (W := W) hy q.1.1
-      have h3 := accM_mem (W := W) hy q.1.1
-      have : payBound p * accM p W y q.1.1 ≤ payBound p :=
-        mul_le_of_le_one_right (payBound_pos p).le h3.2
-      rw [abs_le]
-      split_ifs <;> constructor <;> nlinarith [h1.1, h1.2, h2.1, h2.2, (payBound_pos p).le]
-  have hB : Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y)
-      π t q.2 * (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
-        1 - accM p W y q.1.1 else 1)) μ :=
-    integrable_of_bound (hS.mul (measurable_dec hπ t (measurable_const.sub
-      ((measurable_accM hy).comp measurable_fst)) measurable_const)) (C := 1) fun q => by
-      have h1 := stay_mem (W := W) hy π q.2
-      have h3 := accM_mem (W := W) hy q.1.1
-      rw [abs_le]
-      split_ifs <;> constructor <;> nlinarith [h1.1, h1.2, h3.1, h3.2]
-  have hC : Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y)
-      π t q.2 * (β * c + gain (p := p) (W := W) (y := y) c q.1.1)) μ :=
-    integrable_of_bound (hS.mul (measurable_const.add ((measurable_gain hy c).comp
-      (measurable_fst.comp measurable_fst)))) (C := β * c + payBound p) fun q => by
-      have h1 := stay_mem (W := W) hy π q.2
-      have h4 := gain_le (W := W) hy hc0 q.1.1
-      have h5 := gain_nonneg (p := p) (W := W) (y := y) c q.1.1
-      have h6 : 0 ≤ β * c + gain (p := p) (W := W) (y := y) c q.1.1 := by
-        have := mul_nonneg hβ.le hc0
-        linarith
-      rw [abs_of_nonneg (mul_nonneg h1.1 h6)]
-      calc stay (p := p) (W := W) (y := y) π t q.2 *
-            (β * c + gain (p := p) (W := W) (y := y) c q.1.1)
-          ≤ 1 * (β * c + gain (p := p) (W := W) (y := y) c q.1.1) :=
-            mul_le_mul_of_nonneg_right h1.2 h6
-        _ ≤ β * c + payBound p := by linarith
-  have hpoint : ∀ q : (ℝ × ℝ) × (Fin t → ℝ × ℝ),
-      stay (p := p) (W := W) (y := y) π t q.2 *
-          (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then payM p W y q.1.1
-            else 0) +
-        β * c * (stay (p := p) (W := W) (y := y) π t q.2 *
-          (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then 1 - accM p W y q.1.1
-            else 1)) ≤
-      stay (p := p) (W := W) (y := y) π t q.2 *
-        (β * c + gain (p := p) (W := W) (y := y) c q.1.1) := fun q => by
-    have h1 := (stay_mem (W := W) hy π q.2).1
-    have hg1 : payM p W y q.1.1 - β * c * accM p W y q.1.1 ≤
-        gain (p := p) (W := W) (y := y) c q.1.1 := le_max_left _ _
-    have hg2 := gain_nonneg (p := p) (W := W) (y := y) c q.1.1
-    split_ifs <;> nlinarith
-  have hint := integral_mono (μ := μ) (f := fun q => stay (p := p) (W := W) (y := y) π t q.2 *
-      (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then payM p W y q.1.1 else 0) +
-      β * c * (stay (p := p) (W := W) (y := y) π t q.2 *
-        (if π (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then 1 - accM p W y q.1.1
-          else 1)))
-    (hA.add (hB.const_mul (β * c))) hC hpoint
-  rw [integral_add hA (hB.const_mul _), integral_const_mul] at hint
-  have hCeq : ∫ q, stay (p := p) (W := W) (y := y) π t q.2 *
-      (β * c + gain (p := p) (W := W) (y := y) c q.1.1) ∂μ =
-      J (p := p) (W := W) (y := y) π t * (β * c + expectedGain (p := p) (W := W) (y := y) c) := by
-    rw [J_eq_prod π t (fun θ => β * c + gain (p := p) (W := W) (y := y) c θ),
-      integral_draw_add hy hc0]
-  rw [hCeq] at hint
-  rw [periodPayoff_eq, J_succ]
-  have hJ := (J_mem (W := W) hy π t).1
-  have : p.discount ^ (t + 1) = p.discount ^ t * β := pow_succ _ _
-  rw [this]
-  have hbt : 0 ≤ p.discount ^ t := pow_nonneg hβ.le t
-  rw [← hc] at hint
-  have key := mul_le_mul_of_nonneg_left hint hbt
-  nlinarith [key]
+  obtain ⟨hl, hr, hF, hK⟩ := step_integrals (W := W) hy hπ hc0 hc t
+  rw [hl, hr]
+  refine mul_le_mul_of_nonneg_left (integral_mono hF hK fun q => ?_)
+    (pow_nonneg p.discount_pos.le t)
+  have h1 := (stay_mem (W := W) hy π q.2).1
+  have hg1 : payM p W y q.1.1 - p.discount * c * accM p W y q.1.1 ≤
+      gain (p := p) (W := W) (y := y) c q.1.1 := le_max_left _ _
+  have hg2 := gain_nonneg (p := p) (W := W) (y := y) c q.1.1
+  dsimp only
+  split_ifs <;> nlinarith
 
 -- The stationary policy decides on the current signal.
 private theorem stationaryPolicy_snoc (H : StationaryProfile) {t : ℕ} (g : Fin t → ℝ × ℝ)
@@ -1081,73 +1057,21 @@ private theorem step_eq (hy : y ∈ p.men.types) {c : ℝ} (hc0 : 0 ≤ c)
     periodPayoff p.women p.men p.discount W y (stationaryPolicy H y) t +
         p.discount ^ (t + 1) * c * J (p := p) (W := W) (y := y) (stationaryPolicy H y) (t + 1) =
       p.discount ^ t * c * J (p := p) (W := W) (y := y) (stationaryPolicy H y) t := by
-  set β := p.discount
-  have hπ := admissible_stationaryPolicy H y
-  have hβ := p.discount_pos
-  set μ := (draw p).prod (histLaw p t)
-  have hS : Measurable fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) =>
-      stay (p := p) (W := W) (y := y) (stationaryPolicy H y) t q.2 :=
-    (measurable_stay (W := W) hy hπ t).comp measurable_snd
-  rw [periodPayoff_eq, J_succ]
-  -- the period's payoff and the continuation combine into the gain, almost surely
-  have hpoint : ∀ᵐ q ∂μ,
-      stay (p := p) (W := W) (y := y) (stationaryPolicy H y) t q.2 *
-          (if (stationaryPolicy H y) (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
-            payM p W y q.1.1
-            else 0) +
-        β * c * (stay (p := p) (W := W) (y := y) (stationaryPolicy H y) t q.2 *
-          (if (stationaryPolicy H y) (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
-            1 - accM p W y q.1.1
-            else 1)) =
-      stay (p := p) (W := W) (y := y) (stationaryPolicy H y) t q.2 *
-        (β * c + gain (p := p) (W := W) (y := y) c q.1.1) := by
-    have h1 : ∀ᵐ q ∂μ, q.1.1 ∈ p.women.signals :=
-      QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst (ae_draw_mem p)
-    have h2 : ∀ᵐ q ∂μ, q.1.1 ≠ θhat :=
-      QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst (ae_draw_ne p θhat)
-    filter_upwards [h1, h2] with q hq1 hq2
-    rw [stationaryPolicy_snoc]
-    have hiff := hd q.1.1 hq1 hq2
-    by_cases hdd : H.strategy y q.1.1 = true
-    · simp only [hdd, ↓reduceIte, gain]
-      rw [max_eq_left (hiff.1 hdd)]
-      ring
-    · have hu : payM p W y q.1.1 - β * c * accM p W y q.1.1 < 0 :=
-        lt_of_not_ge fun h => hdd (hiff.2 h)
-      simp only [hdd, Bool.false_eq_true, ↓reduceIte, gain]
-      rw [max_eq_right hu.le]
-      ring
-  have hA : Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y)
-      (stationaryPolicy H y) t q.2 *
-        (if (stationaryPolicy H y) (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
-        payM p W y q.1.1 else 0)) μ :=
-    integrable_of_bound (hS.mul (measurable_dec hπ t ((measurable_payM hy).comp measurable_fst)
-      measurable_const)) (C := payBound p) fun q => by
-      have h1 := stay_mem (W := W) hy (stationaryPolicy H y) q.2
-      have h2 := payM_mem (W := W) hy q.1.1
-      have h3 := accM_mem (W := W) hy q.1.1
-      have : payBound p * accM p W y q.1.1 ≤ payBound p :=
-        mul_le_of_le_one_right (payBound_pos p).le h3.2
-      rw [abs_le]
-      split_ifs <;> constructor <;> nlinarith [h1.1, h1.2, h2.1, h2.2, (payBound_pos p).le]
-  have hB : Integrable (fun q : (ℝ × ℝ) × (Fin t → ℝ × ℝ) => stay (p := p) (W := W) (y := y)
-      (stationaryPolicy H y) t q.2 *
-        (if (stationaryPolicy H y) (List.ofFn (Fin.snoc q.2 q.1 : Fin (t + 1) → ℝ × ℝ)) then
-        1 - accM p W y q.1.1 else 1)) μ :=
-    integrable_of_bound (hS.mul (measurable_dec hπ t (measurable_const.sub
-      ((measurable_accM hy).comp measurable_fst)) measurable_const)) (C := 1) fun q => by
-      have h1 := stay_mem (W := W) hy (stationaryPolicy H y) q.2
-      have h3 := accM_mem (W := W) hy q.1.1
-      rw [abs_le]
-      split_ifs <;> constructor <;> nlinarith [h1.1, h1.2, h3.1, h3.2]
-  have hsum := integral_congr_ae hpoint
-  rw [integral_add hA (hB.const_mul _), integral_const_mul] at hsum
-  rw [J_eq_prod (stationaryPolicy H y) t
-    (fun θ => β * c + gain (p := p) (W := W) (y := y) c θ), integral_draw_add hy hc0] at hsum
-  have : p.discount ^ (t + 1) = p.discount ^ t * β := pow_succ _ _
-  rw [this]
-  linear_combination p.discount ^ t * hsum -
-    p.discount ^ t * J (p := p) (W := W) (y := y) (stationaryPolicy H y) t * hc
+  obtain ⟨hl, hr, -, -⟩ := step_integrals (W := W) hy (admissible_stationaryPolicy H y) hc0 hc t
+  rw [hl, hr]
+  refine congrArg _ (integral_congr_ae ?_)
+  filter_upwards [QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst (ae_draw_mem p),
+    QuasiMeasurePreserving.ae Measure.quasiMeasurePreserving_fst (ae_draw_ne p θhat)]
+    with q hq1 hq2
+  rw [stationaryPolicy_snoc]
+  have hiff := hd q.1.1 hq1 hq2
+  by_cases hdd : H.strategy y q.1.1 = true
+  · simp only [hdd, ↓reduceIte, gain]
+    rw [max_eq_left (hiff.1 hdd)]
+    ring
+  · simp only [hdd, Bool.false_eq_true, ↓reduceIte, gain]
+    rw [max_eq_right (lt_of_not_ge fun h => hdd (hiff.2 h)).le]
+    ring
 
 -- The partial sums of every admissible policy's discounted payoffs, with the continuation value
 -- of the meetings still to come, are at most the continuation value.
@@ -1200,13 +1124,8 @@ private theorem le_expectedUtility_of_sign (hy : y ∈ p.men.types) {c : ℝ} (h
       rw [Finset.sum_range_succ]
       have := step_eq hy hc0 hc hd T
       linarith
-  have hsummable : Summable (periodPayoff p.women p.men p.discount W y π) :=
-    summable_of_sum_range_le (c := c) (periodPayoff_nonneg hy π) fun T => by
-      have := hsum T
-      have : 0 ≤ p.discount ^ T * c * J (p := p) (W := W) (y := y) π T :=
-        mul_nonneg (mul_nonneg (pow_nonneg p.discount_pos.le T) hc0) (J_mem hy π T).1
-      linarith
-  have hlim := hsummable.hasSum.tendsto_sum_nat
+  have hlim := (summable_periodPayoff (W := W) hy
+    (admissible_stationaryPolicy H y)).hasSum.tendsto_sum_nat
   rw [expectedUtility]
   have hpow : Filter.Tendsto (fun T : ℕ => c - p.discount ^ T * c) Filter.atTop (nhds c) := by
     have := (tendsto_pow_atTop_nhds_zero_of_lt_one p.discount_pos.le p.discount_lt_one).mul_const c
@@ -1329,17 +1248,10 @@ theorem reservationSignal_optimal (p : Market) (W : StationaryProfile) :
           ring) measurableSet_Icc
     have hE : ∀ y ∈ p.men.types, ∫ s in p.women.signals, v s y * p.women.marginal s = Ψ y :=
       fun y hy => by
-        have e : ∫ s in p.women.signals, v s y * p.women.marginal s =
-            ∫ s in p.women.signals, (p.discount * Ψ y * p.women.marginal s +
-              gain (p := p) (W := W) (y := y) (Ψ y) s * p.women.marginal s) :=
-          setIntegral_congr_fun measurableSet_Icc fun s hs => by
-            rw [hv y hy s hs]
-            ring
-        rw [e, integral_add ((integrableOn_marginal p.women).const_mul _)
-          (integrable_gain_mul hy (Ψ y)), integral_const_mul, Population.integral_marginal]
-        have := (hΨ y hy).2
-        unfold expectedGain at this
-        linarith
+        have e := setIntegral_congr_fun (μ := volume)
+          (measurableSet_Icc : MeasurableSet p.women.signals) fun s hs =>
+            congrArg (· * p.women.marginal s) (hv y hy s hs)
+        exact e.trans ((integral_add_gain_mul hy _ _).trans (by linarith [(hΨ y hy).2]))
     refine ⟨v, ⟨fun θ hθ y hy => ?_, ?_, fun y hy => ⟨hvint y hy, fun θ hθ => ?_⟩⟩,
       fun v' _ _ hv' θ hθ y hy => ?_⟩
     · exact (mul_nonneg hβ'.le (hΨ y hy).1).trans (le_max_right _ _)

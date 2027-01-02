@@ -22,4 +22,4 @@ Setwise stability allows a coalition to block a many-to-many matching by forming
 
 ## Sources
 
-- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Sections 2, 4, 6–8, 11 and 12–13. <http://econtheory.org/ojs/index.php/te/article/viewFile/2006233/614/23>
+- Federico Echenique and Jorge Oviedo, "A theory of stability in many-to-many matching markets", Theoretical Economics 1(2) (2006), 233–273, Sections 2, 4, 6–8, 11 and 12–13.

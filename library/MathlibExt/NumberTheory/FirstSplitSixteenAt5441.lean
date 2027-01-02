@@ -152,9 +152,6 @@ private lemma bridge {n m : ℕ} (spec : List Entries) (gs : Fin m → GroupAt n
   unfold grp generated; congr 1; ext u; rw [←h]
   simp only [List.mem_ofFn,Set.mem_ofPred_eq,Set.mem_range]
   exact ⟨fun ⟨i,e⟩ => ⟨i,congrArg Units.val e⟩,fun ⟨i,e⟩ => ⟨i,Units.ext e⟩⟩
-private lemma subgroup_in {G : Type*} [Group G] {m n : ℕ} (gs : Fin m → G) (ks : Fin n → G)
-    (w : Fin n → List (Fin m)) (h : ∀ i, ks i = word gs (w i)) : grp ks ≤ grp gs := by
-  apply (Subgroup.closure_le _).mpr; rintro _ ⟨i,rfl⟩; exact (h i).symm ▸ wordMem gs (w i)
 /-- The integral generators, reduced at the chosen level. -/
 @[expose] public def h556 : List Entries :=
   [(7, 0, 0, 3), (3, 5, 14, 7), (7, 7, 2, 1)]

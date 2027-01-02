@@ -158,9 +158,6 @@ private noncomputable def constVecCLM : ℝ →L[ℝ] EuclideanSpace ℝ (Fin 1)
     rw [hnorm]
     exact le_of_eq (one_mul _).symm)
 
-private lemma constVecCLM_apply (y : ℝ) :
-    constVecCLM y = WithLp.toLp 2 (fun _ : Fin 1 => y) := rfl
-
 private lemma fderiv_time_transport (ψ : ℝ → ℝ) (ψ' : ℝ) (t' : Time)
     (hψ : HasDerivAt ψ ψ' t'.val) :
     fderiv ℝ (fun s : Time => WithLp.toLp 2 (fun _ : Fin 1 => ψ s.val)) t' 1 =

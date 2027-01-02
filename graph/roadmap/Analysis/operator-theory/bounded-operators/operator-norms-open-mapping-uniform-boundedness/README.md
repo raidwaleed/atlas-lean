@@ -2,6 +2,9 @@
 
 Bounded linear maps between normed spaces and their operator norms, norms of bilinear maps, completeness of spaces of operators and extension from dense subspaces, the open mapping and bounded inverse theorems, the Bartle–Graves theorem, uniform boundedness and the Hellinger–Toeplitz theorem.
 
+Mathematics Subject Classification (MSC2020): 47A30.
+
+- [Heinz bounds for positive operators, renorming and norm attainment: core results](heinz-bounds-for-positive-operators-core-results.md)
 - [Operator norm of a bounded linear map](operator-norm-of-a-bounded-linear-map/README.md)
 - [Operator norm bound for a bilinear map](operator-norm-bound-for-a-bilinear-map/README.md)
 - [Completeness of the space of continuous linear maps](completeness-of-the-space-of-continuous-linear-m/README.md)

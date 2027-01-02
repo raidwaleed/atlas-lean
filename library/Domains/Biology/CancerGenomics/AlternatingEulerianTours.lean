@@ -377,6 +377,14 @@ variable {μ : Edge ι κ α → ℕ} [DecidableEq ι]
 /-- `+1` on interval edges, `-1` on the other edges. -/
 private def sgn (e : Edge ι κ α) : ℤ := if e.isInterval then 1 else -1
 
+omit [DecidableEq ι] in
+/-- An interval edge and a reference or variant edge have opposite signs. -/
+private theorem sgn_eq_neg_of_ne {e e' : Edge ι κ α} (h : e.isInterval ≠ e'.isInterval) :
+    sgn e' = -sgn e := by
+  unfold sgn
+  revert h
+  cases e.isInterval <;> cases e'.isInterval <;> simp
+
 /-- How many of the two ends of a step are `v`. -/
 private def inc (v : IntervalEnd ι) (d : Step μ) : ℤ :=
   (if d.src = v then 1 else 0) + (if d.tgt = v then 1 else 0)
@@ -398,13 +406,8 @@ private theorem sum_sgn_inc_walk (v : IntervalEnd ι) :
     rw [IsAlternating, List.isChain_cons_cons] at ha
     have ih := sum_sgn_inc_walk v d.tgt w (d' :: ds) h' ha.2
     have hd' : d'.src = d.tgt := h'.1
-    have hs : sgn d'.copy.1 = -sgn d.copy.1 := by
-      have h1 := ha.1
-      unfold sgn
-      revert h1
-      cases d.copy.1.isInterval <;> cases d'.copy.1.isInterval <;> simp
     rw [List.map_cons, List.sum_cons, ih, List.getLast?_cons_cons, List.head?_cons,
-      List.head?_cons, Option.elim, Option.elim, hs, inc]
+      List.head?_cons, Option.elim, Option.elim, sgn_eq_neg_of_ne ha.1, inc]
     ring
 
 /-- Away from its two end vertices, an alternating walk has signed incidence count zero. -/
@@ -592,11 +595,7 @@ private theorem sum_sgn_inc_closed {T : Set (IntervalEnd ι)} {ds : List (Step �
     (ds.map fun d => sgn d.copy.1 * inc v d).sum = 0 := by
   obtain ⟨⟨u, hw, ha, -⟩, -, d₀, hd₀, d₁, hd₁, hne⟩ := h
   rw [G.sum_sgn_inc_walk v u u ds hw ha, Option.mem_def.1 hd₀, Option.mem_def.1 hd₁]
-  have hs : sgn d₀.copy.1 = -sgn d₁.copy.1 := by
-    unfold sgn
-    revert hne
-    cases d₀.copy.1.isInterval <;> cases d₁.copy.1.isInterval <;> simp
-  simp only [Option.elim, hs]
+  simp only [Option.elim, sgn_eq_neg_of_ne hne.symm]
   ring
 
 /-- Telomeric and closed alternating trails have zero signed incidence count outside `T`. -/
@@ -697,39 +696,30 @@ private theorem exists_extend {T : Set (IntervalEnd ι)}
 /-- Among lists with a property whose lengths are bounded, every list with the property extends to
 one with the property that cannot be extended by one more element. -/
 private theorem exists_maximal {β : Type*} (P : List β → Prop) (N : ℕ)
-    (hN : ∀ l, P l → l.length ≤ N) : ∀ (k : ℕ) (l₀ : List β), N - l₀.length = k → P l₀ →
-      ∃ l, P l ∧ l₀ <+: l ∧ ∀ b, ¬ P (l ++ [b]) := by
-  intro k
-  induction k with
-  | zero =>
-    intro l₀ hk h₀
-    refine ⟨l₀, h₀, List.prefix_refl _, fun b hb => ?_⟩
-    have := hN _ hb
-    simp only [List.length_append, List.length_singleton] at this
-    omega
-  | succ k ih =>
-    intro l₀ hk h₀
-    by_cases hext : ∃ b, P (l₀ ++ [b])
-    · obtain ⟨b, hb⟩ := hext
-      have := hN _ hb
-      simp only [List.length_append, List.length_singleton] at this
-      have hk' : N - (l₀ ++ [b]).length = k := by
-        simp only [List.length_append, List.length_singleton]
-        omega
-      obtain ⟨l, hl, hpre, hmax⟩ := ih (l₀ ++ [b]) hk' hb
-      exact ⟨l, hl, (List.prefix_append _ _).trans hpre, hmax⟩
-    · exact ⟨l₀, h₀, List.prefix_refl _, fun b hb => hext ⟨b, hb⟩⟩
+    (hN : ∀ l, P l → l.length ≤ N) (l₀ : List β) (h₀ : P l₀) :
+    ∃ l, P l ∧ l₀ <+: l ∧ ∀ b, ¬ P (l ++ [b]) := by
+  by_contra! h
+  have hlong (n : ℕ) : ∃ l, P l ∧ l₀ <+: l ∧ n ≤ l.length := by
+    induction n with
+    | zero => exact ⟨l₀, h₀, List.prefix_refl _, Nat.zero_le _⟩
+    | succ n ih =>
+      obtain ⟨l, hl, hpre, hn⟩ := ih
+      obtain ⟨b, hb⟩ := h l hl hpre
+      exact ⟨l ++ [b], hb, hpre.trans (List.prefix_append _ _), by simpa using hn⟩
+  obtain ⟨l, hl, -, hn⟩ := hlong (N + 1)
+  exact absurd (hN l hl) (by omega)
 
-omit [DecidableEq ι] in
-/-- A trail of copies of `S`, starting with the step `d₀`, that cannot be extended inside `S`. -/
-private theorem exists_maximal_trail
-    (S : Finset (Σ e : Edge ι κ α, Fin (μ e))) (d₀ : Step μ)
+/-- **Maximal trails end at `T` or close up.** Let the set `S` of edge copies have zero signed
+incidence count at every vertex outside `T`, and let the step `d₀` traverse a copy of `S` between
+the two ends of its edge. Then some alternating trail of copies of `S` starts with `d₀` and either
+ends at a vertex of `T`, or returns to the vertex that `d₀` leaves and alternates there. -/
+private theorem exists_trail_to_telomere_or_closed {T : Set (IntervalEnd ι)}
+    {S : Finset (Σ e : Edge ι κ α, Fin (μ e))} (hS : ∀ v ∉ T, G.setDefect S v = 0) (d₀ : Step μ)
     (hd₀ : s(d₀.src, d₀.tgt) = G.edgeEnds d₀.copy.1) (hS₀ : d₀.copy ∈ S) :
-    ∃ (l : List (Step μ)) (w : IntervalEnd ι), G.IsAlternatingTrail d₀.src w (d₀ :: l) ∧
-      (∀ c ∈ (d₀ :: l).map Step.copy, c ∈ S) ∧
-      ∀ d : Step μ, d.src = w → s(d.src, d.tgt) = G.edgeEnds d.copy.1 → d.copy ∈ S →
-        d.copy ∉ (d₀ :: l).map Step.copy →
-          ∀ dl ∈ (d₀ :: l).getLast?, dl.copy.1.isInterval = d.copy.1.isInterval := by
+    ∃ (l : List (Step μ)) (w : IntervalEnd ι) (dl : Step μ),
+      G.IsAlternatingTrail d₀.src w (d₀ :: l) ∧ (∀ c ∈ (d₀ :: l).map Step.copy, c ∈ S) ∧
+      (d₀ :: l).getLast? = some dl ∧
+      (w ∈ T ∨ d₀.src = w ∧ d₀.copy.1.isInterval ≠ dl.copy.1.isInterval) := by
   classical
   let P : List (Step μ) → Prop := fun l => ∃ w, G.IsAlternatingTrail d₀.src w l ∧
     ∀ c ∈ l.map Step.copy, c ∈ S
@@ -739,16 +729,20 @@ private theorem exists_maximal_trail
     exact Finset.card_le_card fun c hc => hsub c (List.mem_toFinset.1 hc)
   have h₀ : P [d₀] := ⟨d₀.tgt, ⟨⟨rfl, hd₀, rfl⟩, List.isChain_singleton _, by simp⟩,
     by simpa using hS₀⟩
-  obtain ⟨l, ⟨w, htrail, hsub⟩, hpre, hmax⟩ := exists_maximal P S.card hN _ [d₀] rfl h₀
+  obtain ⟨l, ⟨w, htrail, hsub⟩, hpre, hmax⟩ := exists_maximal P S.card hN [d₀] h₀
   obtain ⟨t, rfl⟩ := hpre
   simp only [List.singleton_append] at htrail hsub hmax
-  refine ⟨t, w, htrail, hsub, fun d hdw hd hdS hdn dl hdl => ?_⟩
-  by_contra hcol
+  obtain ⟨dl, hdl⟩ : ∃ dl, (d₀ :: t).getLast? = some dl :=
+    ⟨_, List.getLast?_eq_some_getLast (List.cons_ne_nil d₀ t)⟩
+  refine ⟨t, w, dl, htrail, hsub, hdl, ?_⟩
+  by_contra! hno
+  obtain ⟨d, hdw, hd, hdS, hdn, hcol⟩ := G.exists_extend hS htrail hsub hno.1 hdl
+    (or_iff_not_imp_left.2 fun h => ⟨d₀, rfl, hno.2 (not_not.1 h)⟩)
   apply hmax d
   refine ⟨d.tgt, ⟨G.isWalk_append htrail.1 ⟨hdw, hd, rfl⟩, ?_, ?_⟩, ?_⟩
   · rw [IsAlternating, List.isChain_append]
     refine ⟨htrail.2.1, List.isChain_singleton _, fun x hx y hy => ?_⟩
-    rw [Option.mem_def.1 hdl] at hx
+    rw [hdl] at hx
     simp only [Option.mem_def, Option.some.injEq, List.head?_cons] at hx hy
     subst hx hy
     exact hcol
@@ -778,15 +772,9 @@ private theorem exists_good_trail {T : Set (IntervalEnd ι)}
   by_cases hstart : ∃ c ∈ S, ∃ t ∈ T, t ∈ G.edgeEnds c.1
   · obtain ⟨c, hcS, t, htT, htc⟩ := hstart
     let d₀ : Step μ := ⟨c, t, Sym2.Mem.other htc⟩
-    obtain ⟨l, w, htrail, hsub, hmax⟩ :=
-      G.exists_maximal_trail S d₀ (Sym2.other_spec htc) hcS
-    obtain ⟨dl, hdl⟩ : ∃ dl, (d₀ :: l).getLast? = some dl :=
-      ⟨_, List.getLast?_eq_some_getLast (List.cons_ne_nil d₀ l)⟩
-    have hwT : w ∈ T := by
-      by_contra hwT
-      obtain ⟨d, hdw, hd, hdS, hdn, hcol⟩ := G.exists_extend hS htrail hsub hwT hdl
-        (Or.inl fun h => hwT (h ▸ htT))
-      exact hcol (hmax d hdw hd hdS hdn dl hdl)
+    obtain ⟨l, w, dl, htrail, hsub, hdl, hend⟩ :=
+      G.exists_trail_to_telomere_or_closed hS d₀ (Sym2.other_spec htc) hcS
+    have hwT : w ∈ T := hend.elim id fun h => h.1 ▸ htT
     have hlast : dl.copy.1.isInterval = true := by
       have hdlw := G.tgt_eq_of_isWalk htrail.1 hdl
       refine hT w hwT _ ?_
@@ -801,9 +789,7 @@ private theorem exists_good_trail {T : Set (IntervalEnd ι)}
     obtain ⟨c, hcS⟩ := hne
     obtain ⟨⟨x, y⟩, hxy⟩ := Quot.exists_rep (G.edgeEnds c.1)
     let d₀ : Step μ := ⟨c, x, y⟩
-    obtain ⟨l, w, htrail, hsub, hmax⟩ := G.exists_maximal_trail S d₀ hxy hcS
-    obtain ⟨dl, hdl⟩ : ∃ dl, (d₀ :: l).getLast? = some dl :=
-      ⟨_, List.getLast?_eq_some_getLast (List.cons_ne_nil d₀ l)⟩
+    obtain ⟨l, w, dl, htrail, hsub, hdl, hend⟩ := G.exists_trail_to_telomere_or_closed hS d₀ hxy hcS
     have hoff : ∀ d ∈ d₀ :: l, d.src ∉ T ∧ d.tgt ∉ T := by
       intro d hd
       have hdS := hsub d.copy (List.mem_map_of_mem hd)
@@ -811,15 +797,7 @@ private theorem exists_good_trail {T : Set (IntervalEnd ι)}
       exact ⟨fun h => hstart d.copy hdS d.src h (hends ▸ Sym2.mem_mk_left _ _),
         fun h => hstart d.copy hdS d.tgt h (hends ▸ Sym2.mem_mk_right _ _)⟩
     have hwT : w ∉ T := G.tgt_eq_of_isWalk htrail.1 hdl ▸ (hoff dl (List.mem_of_getLast? hdl)).2
-    have hclosed : x = w ∧ c.1.isInterval ≠ dl.copy.1.isInterval := by
-      by_contra hshape
-      have hshape' : x ≠ w ∨ ∃ d ∈ (d₀ :: l).head?, d.copy.1.isInterval = dl.copy.1.isInterval := by
-        by_cases hxw : x = w
-        · exact Or.inr ⟨d₀, rfl, by_contra fun h => hshape ⟨hxw, h⟩⟩
-        · exact Or.inl hxw
-      obtain ⟨d, hdw, hd, hdS, hdn, hcol⟩ := G.exists_extend hS htrail hsub hwT hdl hshape'
-      exact hcol (hmax d hdw hd hdS hdn dl hdl)
-    obtain ⟨rfl, hcol⟩ := hclosed
+    obtain ⟨rfl, hcol⟩ := hend.resolve_left hwT
     exact ⟨d₀ :: l, List.cons_ne_nil _ _,
       Or.inr ⟨⟨x, htrail⟩, hoff, d₀, rfl, dl, hdl, hcol⟩, htrail.2.2, hsub⟩
 
@@ -827,16 +805,15 @@ private theorem exists_good_trail {T : Set (IntervalEnd ι)}
 of telomeric trails and closed alternating trails through no vertex of `T`. -/
 private theorem exists_decomposition_of_setDefect
     {T : Set (IntervalEnd ι)} (hT : ∀ v ∈ T, ∀ e, v ∈ G.edgeEnds e → e.isInterval = true) :
-    ∀ (n : ℕ) (S : Finset (Σ e : Edge ι κ α, Fin (μ e))), S.card = n →
-      (∀ v ∉ T, G.setDefect S v = 0) →
+    ∀ S : Finset (Σ e : Edge ι κ α, Fin (μ e)), (∀ v ∉ T, G.setDefect S v = 0) →
       ∃ dss : List (List (Step μ)),
         (∀ ds ∈ dss, G.IsTelomericTrail T ds ∨ G.IsClosedAlternatingTrail T ds) ∧
           (dss.flatten.map Step.copy).Nodup ∧ ∀ c, c ∈ dss.flatten.map Step.copy ↔ c ∈ S := by
   classical
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro S hcard hS
+  intro S
+  induction S using Finset.strongInduction with
+  | H S ih =>
+    intro hS
     rcases S.eq_empty_or_nonempty with rfl | hne
     · exact ⟨[], by simp, by simp, by simp⟩
     obtain ⟨ds, hds, hgood, hnodup, hsub⟩ := G.exists_good_trail hT hS hne
@@ -847,15 +824,9 @@ private theorem exists_decomposition_of_setDefect
       have := G.setDefect_sdiff hends hnodup hsub v
       rw [hS v hv, G.sum_sgn_inc_eq_zero_of_good hgood hv, add_zero] at this
       exact this.symm
-    have hlt : S'.card < n := by
-      rw [← hcard]
-      refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨Finset.sdiff_subset, ?_⟩)
-      obtain ⟨d, hd⟩ := List.exists_mem_of_ne_nil ds hds
-      intro heq
-      have hdS : d.copy ∈ S := hsub _ (List.mem_map_of_mem hd)
-      rw [← heq] at hdS
-      exact (Finset.mem_sdiff.1 hdS).2 (List.mem_toFinset.2 (List.mem_map_of_mem hd))
-    obtain ⟨dss, hgood', hnodup', hmem'⟩ := ih _ hlt S' rfl hS'zero
+    have hlt : S' ⊂ S := Finset.sdiff_ssubset (fun c hc => hsub c (List.mem_toFinset.1 hc))
+      (by simpa [List.toFinset_nonempty_iff] using hds)
+    obtain ⟨dss, hgood', hnodup', hmem'⟩ := ih S' hlt hS'zero
     refine ⟨ds :: dss, ?_, ?_, fun c => ?_⟩
     · intro x hx
       rcases List.mem_cons.1 hx with rfl | hx
@@ -867,14 +838,7 @@ private theorem exists_decomposition_of_setDefect
       exact (Finset.mem_sdiff.1 ((hmem' a).1 hb)).2 (List.mem_toFinset.2 ha)
     · rw [List.flatten_cons, List.map_append, List.mem_append, hmem', hS', Finset.mem_sdiff,
         List.mem_toFinset]
-      constructor
-      · rintro (h | ⟨h, -⟩)
-        · exact hsub c h
-        · exact h
-      · intro h
-        by_cases hc : c ∈ ds.map Step.copy
-        · exact Or.inl hc
-        · exact Or.inr ⟨h, hc⟩
+      exact ⟨fun h => h.elim (hsub c) And.left, fun h => (em _).imp_right fun hc => ⟨h, hc⟩⟩
 
 /-- **Balance as a trail decomposition.** If every vertex of `T` meets only interval edges, then
 `μ` satisfies the balance conditions (1) outside `T` if and only if the edge copies of `G_μ`
@@ -887,7 +851,7 @@ theorem balanced_iff_exists_isTrailDecomposition [Finite ι] [Fintype κ] [Finty
   classical
   have := Fintype.ofFinite ι
   refine ⟨fun hbal => ?_, fun ⟨dss, h⟩ => G.balanced_of_isTrailDecomposition h⟩
-  obtain ⟨dss, hgood, hnodup, hmem⟩ := G.exists_decomposition_of_setDefect hT _ Finset.univ rfl
+  obtain ⟨dss, hgood, hnodup, hmem⟩ := G.exists_decomposition_of_setDefect hT Finset.univ
     fun v hv => G.setDefect_univ hbal hv
   exact ⟨dss, hgood, hnodup, fun c => (hmem c).2 (Finset.mem_univ c)⟩
 
@@ -1107,29 +1071,14 @@ private theorem map_tourPosition_referenceTour (j : Fin (m + 1)) :
 
 private theorem tourPosition_injective :
     Function.Injective (tourPosition (m := m) (α := α)) := by
+  have hsub : ∀ e : Edge (Fin (m + 1)) (Fin m) α, Subsingleton (Fin (referenceMultiplicity e)) := by
+    rintro (_ | _ | _) <;> simp only [referenceMultiplicity] <;> infer_instance
   rintro ⟨e, i⟩ ⟨e', i'⟩ h
-  cases e with
-  | interval j =>
-    cases e' with
-    | interval j' =>
-      have hj : j = j' := Fin.ext (by simp only [tourPosition] at h; omega)
-      subst hj
-      have hi : i = i' := Fin.ext (by
-        have := i.isLt; have := i'.isLt; simp_all [referenceMultiplicity])
-      rw [hi]
-    | reference r' => simp only [tourPosition] at h; omega
-    | variant a' => exact i'.elim0
-  | reference r =>
-    cases e' with
-    | interval j' => simp only [tourPosition] at h; omega
-    | reference r' =>
-      have hr : r = r' := Fin.ext (by simp only [tourPosition] at h; omega)
-      subst hr
-      have hi : i = i' := Fin.ext (by
-        have := i.isLt; have := i'.isLt; simp_all [referenceMultiplicity])
-      rw [hi]
-    | variant a' => exact i'.elim0
-  | variant a => exact i.elim0
+  obtain rfl : e = e' := by
+    rcases e with j | k | a <;> rcases e' with j' | k' | a' <;>
+      first | exact i.elim0 | exact i'.elim0 | simp only [tourPosition] at h
+    all_goals first | omega | exact congrArg _ (Fin.ext (by omega))
+  rw [(hsub e).elim i i']
 
 private theorem tourPosition_lt (c : Σ e : Edge (Fin (m + 1)) (Fin m) α,
     Fin (referenceMultiplicity e)) : tourPosition c < 2 * (Fin.last m : ℕ) + 1 := by
@@ -1194,6 +1143,18 @@ theorem exists_balanced_iff_exists_isAlternatingEulerianTour [Fintype α] :
     fun ⟨μ, _, h⟩ => ⟨μ, balanced_of_isAlternatingEulerianTour _
       (by simp [oneChromosomeTelomeres]) (by simp [oneChromosomeTelomeres]) h⟩⟩
 
+/-- If no variant edge meets the telomeric vertex `v ∈ {s_1, t_n}` of one chromosome, then every
+edge at `v` is an interval edge. -/
+private theorem isInterval_of_mem_telomeres {v : IntervalEnd (Fin (m + 1))}
+    (hv : v ∈ oneChromosomeTelomeres m) (hvariant : ∀ a, v ∉ variantEdge a) :
+    ∀ e, v ∈ (oneChromosome m variantEdge hvar).edgeEnds e → e.isInterval = true := by
+  rintro (j | k | a) he
+  · rfl
+  · rcases hv with rfl | rfl
+    · simp [oneChromosome, (Fin.succ_ne_zero k).symm] at he
+    · simp [oneChromosome, (Fin.castSucc_lt_last k).ne'] at he
+  · exact absurd he (hvariant a)
+
 /-- **Fixed `μ`, first telomere.** If no variant edge meets `s_1`, an alternating Eulerian tour of
 `G_μ` from `s_1` to `t_n` forces `μ(e_I(1)) = 1` for the interval edge of `I_1` (index `0`). -/
 theorem interval_zero_eq_one_of_isAlternatingEulerianTour [Finite α]
@@ -1201,15 +1162,8 @@ theorem interval_zero_eq_one_of_isAlternatingEulerianTour [Finite α]
     (hs : ∀ a, (IntervalEnd.s 0 : IntervalEnd (Fin (m + 1))) ∉ variantEdge a)
     (h : (oneChromosome m variantEdge hvar).IsAlternatingEulerianTour (.s 0) (.t (Fin.last m)) ds) :
     μ (.interval 0) = 1 := by
-  have hv : ∀ e, (IntervalEnd.s 0 : IntervalEnd (Fin (m + 1))) ∈
-      (oneChromosome m variantEdge hvar).edgeEnds e → e.isInterval = true := by
-    intro e he
-    cases e with
-    | interval j => rfl
-    | reference r =>
-      simp [oneChromosome, Sym2.mem_iff, (Fin.succ_ne_zero r).symm] at he
-    | variant a => exact absurd he (hs a)
-  simpa using interval_eq_of_isAlternatingEulerianTour _ hv (by simp) h
+  simpa using interval_eq_of_isAlternatingEulerianTour _
+    (isInterval_of_mem_telomeres (by simp [oneChromosomeTelomeres]) hs) (by simp) h
 
 /-- **Fixed `μ`, last telomere.** If no variant edge meets `t_n`, an alternating Eulerian tour of
 `G_μ` from `s_1` to `t_n` forces `μ(e_I(n)) = 1` for the interval edge of `I_n` (index
@@ -1219,17 +1173,8 @@ theorem interval_last_eq_one_of_isAlternatingEulerianTour [Finite α]
     (ht : ∀ a, (IntervalEnd.t (Fin.last m) : IntervalEnd (Fin (m + 1))) ∉ variantEdge a)
     (h : (oneChromosome m variantEdge hvar).IsAlternatingEulerianTour (.s 0) (.t (Fin.last m)) ds) :
     μ (.interval (Fin.last m)) = 1 := by
-  have hv : ∀ e, (IntervalEnd.t (Fin.last m) : IntervalEnd (Fin (m + 1))) ∈
-      (oneChromosome m variantEdge hvar).edgeEnds e → e.isInterval = true := by
-    intro e he
-    cases e with
-    | interval j => rfl
-    | reference r =>
-      simp only [oneChromosome, edgeEnds_reference, Sym2.mem_iff, IntervalEnd.t.injEq,
-        reduceCtorEq, or_false] at he
-      exact absurd he (Fin.castSucc_lt_last r).ne'
-    | variant a => exact absurd he (ht a)
-  simpa using interval_eq_of_isAlternatingEulerianTour _ hv (by simp) h
+  simpa using interval_eq_of_isAlternatingEulerianTour _
+    (isInterval_of_mem_telomeres (by simp [oneChromosomeTelomeres]) ht) (by simp) h
 
 end OneChromosome
 
@@ -1382,23 +1327,6 @@ theorem neg_log_prod_poissonProbMeasure {ι : Type*} [Fintype ι] (ρ : ι → �
   push_cast
   ring
 
-/-- Each term of objective (2) is convex in the multiplicity `x > 0`. -/
-theorem convexOn_poissonTerm {ρ r : ℝ} (hρ : 0 ≤ ρ) (hr : 0 ≤ r) :
-    ConvexOn ℝ (Set.Ioi 0) (poissonTerm ρ r) := by
-  refine ⟨convex_Ioi 0, fun x hx y hy a b ha hb hab => ?_⟩
-  have hx' : (0 : ℝ) < x := hx
-  have hy' : (0 : ℝ) < y := hy
-  simp only [smul_eq_mul, poissonTerm]
-  rcases hρ.eq_or_lt with rfl | hρ
-  · simp
-  have hxy : 0 < a * x + b * y := (convex_Ioi (0 : ℝ)) hx hy ha hb hab
-  have hlog := strictConcaveOn_log_Ioi.concaveOn.2 hx hy ha hb hab
-  simp only [smul_eq_mul] at hlog
-  rw [Real.log_mul hρ.ne' hxy.ne', Real.log_mul hρ.ne' hx'.ne', Real.log_mul hρ.ne' hy'.ne']
-  have hab' : a * (r * Real.log ρ) + b * (r * Real.log ρ) = r * Real.log ρ := by
-    rw [← add_mul, hab, one_mul]
-  nlinarith [mul_le_mul_of_nonneg_left hlog hr]
-
 /-- With reads (`r > 0`) and `ρ > 0`, each term of objective (2) is strictly convex in `x > 0`. -/
 theorem strictConvexOn_poissonTerm {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r) :
     StrictConvexOn ℝ (Set.Ioi 0) (poissonTerm ρ r) := by
@@ -1413,6 +1341,15 @@ theorem strictConvexOn_poissonTerm {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r) :
   have hab' : a * (r * Real.log ρ) + b * (r * Real.log ρ) = r * Real.log ρ := by
     rw [← add_mul, hab, one_mul]
   nlinarith [mul_lt_mul_of_pos_left hlog hr]
+
+/-- Each term of objective (2) is convex in the multiplicity `x > 0`. -/
+theorem convexOn_poissonTerm {ρ r : ℝ} (hρ : 0 ≤ ρ) (hr : 0 ≤ r) :
+    ConvexOn ℝ (Set.Ioi 0) (poissonTerm ρ r) := by
+  rcases hρ.eq_or_lt with rfl | hρ
+  · exact (convexOn_const 0 (convex_Ioi 0)).congr fun x _ => by simp [poissonTerm]
+  rcases hr.eq_or_lt with rfl | hr
+  · exact ((LinearMap.mulLeft ℝ ρ).convexOn (convex_Ioi 0)).congr fun x _ => by simp [poissonTerm]
+  · exact (strictConvexOn_poissonTerm hρ hr).convexOn
 
 /-- **Convexity of the Poisson objective.** Objective Eq. (2) is convex on the multiplicities `x`
 with every `x_j > 0`: it is a sum of convex functions of one coordinate each (separable
@@ -1441,18 +1378,13 @@ smallest when the mean is the read count: `ρ x₀ = r` gives `poissonTerm ρ r 
 for every `x` with `ρ x > 0`, and, when `r = 0`, for every `x` with `ρ x ≥ 0`. -/
 theorem poissonTerm_le_of_mul_eq {ρ r x₀ x : ℝ} (hr : 0 ≤ r) (hx₀ : ρ * x₀ = r)
     (hx : 0 < ρ * x ∨ (r = 0 ∧ 0 ≤ ρ * x)) : poissonTerm ρ r x₀ ≤ poissonTerm ρ r x := by
-  rcases hx with hx | ⟨rfl, hx⟩
-  · rcases hr.eq_or_lt with hr0 | hr0
-    · subst hr0
-      simp [poissonTerm, hx₀, hx.le]
+  rcases hr.eq_or_lt with rfl | hr
+  · simpa [poissonTerm, hx₀] using hx.elim le_of_lt And.right
+  · have hx := hx.resolve_right fun h => hr.ne' h.1
+    have h := Real.log_le_sub_one_of_pos (div_pos hx hr)
+    rw [Real.log_div hx.ne' hr.ne', le_sub_iff_add_le, le_div_iff₀ hr] at h
     rw [poissonTerm, poissonTerm, hx₀]
-    have h := Real.log_le_sub_one_of_pos (div_pos hx hr0)
-    rw [Real.log_div hx.ne' hr0.ne'] at h
-    have h' := mul_le_mul_of_nonneg_left h hr0.le
-    have hrne := hr0.ne'
-    have h'' : r * (ρ * x / r - 1) = ρ * x - r := by field_simp
-    nlinarith
-  · simp [poissonTerm, hx₀, hx]
+    linarith
 
 /-- **Unconstrained maximum likelihood, one interval.** With reads (`r > 0`) and `ρ > 0`, the term
 `ρ x - r log(ρ x)` of objective (2) is minimized over `x > 0` exactly at `x = r / ρ`. -/
@@ -1464,20 +1396,10 @@ theorem poissonTerm_div_le {ρ r x : ℝ} (hρ : 0 < ρ) (hr : 0 < r) (hx : 0 < 
 theorem poissonTerm_eq_div_iff {ρ r x : ℝ} (hρ : 0 < ρ) (hr : 0 < r) (hx : 0 < x) :
     poissonTerm ρ r x = poissonTerm ρ r (r / ρ) ↔ x = r / ρ := by
   refine ⟨fun h => ?_, fun h => h ▸ rfl⟩
-  by_contra hne
-  have hy : 0 < ρ * x := mul_pos hρ hx
-  have hyr : ρ * x / r ≠ 1 := by
-    intro h1
-    apply hne
-    field_simp
-    linarith [(div_eq_one_iff_eq hr.ne').1 h1]
-  have hlt := Real.log_lt_sub_one_of_pos (div_pos hy hr) hyr
-  rw [Real.log_div hy.ne' hr.ne'] at hlt
-  have h' := mul_lt_mul_of_pos_left hlt hr
-  have hrne := hr.ne'
-  have h'' : r * (ρ * x / r - 1) = ρ * x - r := by field_simp
-  rw [poissonTerm_div hρ, poissonTerm] at h
-  nlinarith
+  have hmin : ∀ y ∈ Set.Ioi 0, poissonTerm ρ r (r / ρ) ≤ poissonTerm ρ r y :=
+    fun y hy => poissonTerm_div_le hρ hr hy
+  exact (strictConvexOn_poissonTerm hρ hr).eq_of_isMinOn
+    (isMinOn_iff.2 fun y hy => h.trans_le (hmin y hy)) (isMinOn_iff.2 hmin) hx (div_pos hr hρ)
 
 /-- With no reads (`r = 0`), the term `ρ x` of objective (2) has no minimizer over `x > 0` when
 `ρ > 0`: halving `x` always lowers it, and its infimum `0` is attained only at `x = 0`. -/
@@ -1500,17 +1422,13 @@ theorem negLogLikelihood_eq_div_iff {ι : Type*} [Fintype ι] {ρ : ι → ℝ�
     (hρ : ∀ j, 0 < ρ j) (hr : ∀ j, 0 < r j) {x : ι → ℝ} (hx : ∀ j, 0 < x j) :
     negLogLikelihood ρ r x = negLogLikelihood ρ r (fun j => r j / ρ j) ↔
       x = fun j => (r j : ℝ) / ρ j := by
-  refine ⟨fun h => funext fun j => ?_, fun h => h ▸ rfl⟩
-  have hρj : (0 : ℝ) < ρ j := by exact_mod_cast hρ j
-  have hrj : (0 : ℝ) < r j := by exact_mod_cast hr j
-  have hle : ∀ i ∈ Finset.univ, 0 ≤ poissonTerm (ρ i) (r i) (x i) -
-      poissonTerm (ρ i) (r i) (r i / ρ i) := fun i _ => sub_nonneg.2
-    (poissonTerm_div_le (by exact_mod_cast hρ i) (by exact_mod_cast hr i) (hx i))
-  have hsum : ∑ i, (poissonTerm (ρ i) (r i) (x i) - poissonTerm (ρ i) (r i) (r i / ρ i)) = 0 := by
-    rw [Finset.sum_sub_distrib]
-    exact sub_eq_zero.2 h
-  have hj := (Finset.sum_eq_zero_iff_of_nonneg hle).1 hsum j (Finset.mem_univ j)
-  exact (poissonTerm_eq_div_iff hρj hrj (hx j)).1 (sub_eq_zero.1 hj)
+  have hle : ∀ j ∈ Finset.univ,
+      poissonTerm (ρ j) (r j) (r j / ρ j) ≤ poissonTerm (ρ j) (r j) (x j) :=
+    fun j _ => poissonTerm_div_le (by exact_mod_cast hρ j) (by exact_mod_cast hr j) (hx j)
+  rw [eq_comm, negLogLikelihood, negLogLikelihood, Finset.sum_eq_sum_iff_of_le hle, funext_iff]
+  simp only [Finset.mem_univ, true_imp_iff]
+  exact forall_congr' fun j => eq_comm.trans
+    (poissonTerm_eq_div_iff (by exact_mod_cast hρ j) (by exact_mod_cast hr j) (hx j))
 
 namespace IntervalAdjacencyGraph
 
@@ -1553,20 +1471,11 @@ private theorem real_singleton_pos_iff (lam : ℝ≥0) (r : ℕ) :
 every interval with reads has a positive expected count `ρ_j μ_j`. -/
 theorem positiveLikelihood_iff [Fintype ι] {ρ : ι → ℝ≥0} {r : ι → ℕ} {μ : Edge ι κ α → ℕ} :
     PositiveLikelihood ρ r μ ↔ 0 < likelihood ρ r μ := by
-  constructor
-  · intro h
-    refine Finset.prod_pos fun j _ => (real_singleton_pos_iff _ _).2 fun hr => ?_
-    push_cast
-    exact h j hr
-  · intro h j hr
-    by_contra hj
-    have h0 : (poissonProbMeasure (ρ j * μ (.interval j)) : Measure ℝ).real {(r j : ℝ)} = 0 := by
-      refine le_antisymm (not_lt.1 fun hp => hj ?_) measureReal_nonneg
-      have h' := (real_singleton_pos_iff _ _).1 hp hr
-      push_cast at h'
-      exact h'
-    rw [likelihood, Finset.prod_eq_zero (Finset.mem_univ j) h0] at h
-    exact lt_irrefl _ h
+  have hj (j : ι) : 0 < (poissonProbMeasure (ρ j * μ (.interval j)) : Measure ℝ).real {(r j : ℝ)} ↔
+      (r j ≠ 0 → 0 < (ρ j : ℝ) * μ (.interval j)) := by
+    simpa using real_singleton_pos_iff (ρ j * μ (.interval j)) (r j)
+  exact ⟨fun h => Finset.prod_pos fun j _ => (hj j).2 (h j), fun h j => (hj j).1
+    (measureReal_nonneg.lt_of_ne' (Finset.prod_ne_zero_iff.1 h.ne' j (Finset.mem_univ j)))⟩
 
 /-- **Zero likelihood.** If some interval with reads has expected count `ρ_j μ_j = 0`, the
 Poisson likelihood of the read counts is zero. -/

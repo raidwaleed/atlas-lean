@@ -5,3 +5,6 @@ Elements with $e^2=e$: Peirce decompositions, orthogonal and central idempotents
 Mathematics Subject Classification (MSC2020): 16U40.
 
 - [Idempotents in rings: core results](core-results.md)
+- [The Peirce decomposition of a ring by an idempotent](peirce-decomposition.md)
+- [Isomorphic idempotents and the one-sided ideals that they generate](isomorphic-idempotents.md)
+- [Decompositions of the identity into primitive central idempotents](primitive-central-idempotents.md)

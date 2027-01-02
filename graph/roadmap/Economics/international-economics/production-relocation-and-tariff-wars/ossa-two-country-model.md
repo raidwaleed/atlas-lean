@@ -22,6 +22,11 @@ over differentiated manufacturing goods ($m_{ij}(v)$ is the consumption in $j$ o
     $$q = p^{-\sigma} G_1^{\sigma-1}\mu L_1 + p^{-\sigma}(\theta\tau_{12})^{1-\sigma} G_2^{\sigma-1}\mu L_2, \qquad q = p^{-\sigma}(\theta\tau_{21})^{1-\sigma} G_1^{\sigma-1}\mu L_1 + p^{-\sigma} G_2^{\sigma-1}\mu L_2.$$
 
 - **Welfare.** The indirect utility at income $I \ge 0$ and price index $G > 0$ is $\mu^{\mu}(1-\mu)^{1-\mu} I G^{-\mu}$, and country $j$'s welfare is its value at $I = L_j$ and $G = G_j$, $V_j = \mu^{\mu}(1-\mu)^{1-\mu} L_j G_j^{-\mu}$. An admissible tariff pair $(t_{21}, t_{12})$ is *Pareto efficient* if no equilibrium at an admissible pair gives both countries at least the welfare of an equilibrium at $(t_{21}, t_{12})$ and one of them strictly more.
+  In the formula for $V_j$, lower $G_j$ means higher welfare.
+
+## Remarks
+
+The source's claims beyond the statement above. Manufacturing is under monopolistic competition with free entry, and the nonmanufacturing good is produced competitively (Section II.A). The first parameter restriction makes the manufacturing sector active in both countries for all tariffs, and the second does the same for the nonmanufacturing sector (Appendix A.1). The wages equal $1$ because of the second restriction: where the nonmanufacturing sector is active, competition makes the wage of one unit of labor equal to the price of the one unit of the numeraire that it produces.
 
 ## Expansion
 

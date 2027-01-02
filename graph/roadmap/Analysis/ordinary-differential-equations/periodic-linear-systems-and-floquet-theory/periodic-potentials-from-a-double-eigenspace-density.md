@@ -22,7 +22,8 @@ The admissible indices themselves can form **any** prescribed nonempty subset of
 
 ## Depends on
 
-- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md), for the monodromy matrix of the cell and its multipliers.
+- [Monodromy matrix of a periodic linear system](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md), for the monodromy matrix of the cell.
+- [Floquet multipliers of a periodic linear system](floquet-multipliers-of-a-periodic-linear-system.md), for the multipliers of the monodromy matrix of the cell.
 
 ## Proof depends on
 

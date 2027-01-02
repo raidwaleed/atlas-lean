@@ -9,6 +9,7 @@ Status (18 December 2026): the boundary-flux form for a bounded open region with
 - [Reynolds transport theorem in boundary-flux form](reynolds-transport-theorem-flux-form.md)
 - [Local mass balance from mass conservation on material volumes](local-mass-balance-from-material-volumes.md)
 - [Local momentum balance from Newton's law on material volumes](local-momentum-balance-from-material-volumes.md)
+- [Momentum flux in a continuum](momentum-flux-in-a-continuum.md)
 - [Conservative momentum balance with variable density and forcing](conservative-momentum-balance-with-variable-density.md)
 - [Kinetic energy flux and body-force work](kinetic-energy-flux-and-body-force-work.md)
 - [Surface divergence of an isotropic surface tension](surface-divergence-of-an-isotropic-surface-tension.md)

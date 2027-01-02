@@ -12,14 +12,11 @@ The uniqueness here is among all field isomorphisms over $K$, not just isomorphi
 ## Proof depends on
 
 - [Extending an ordered field embedding to an algebraic ordered extension](extending-an-ordered-embedding.md), applied with each real closure in turn as target.
+- [Nonnegative elements are exactly the squares](../../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/squares-and-powers-in-real-closed-fields/nonnegative-squares.md), for why a field isomorphism between real closed fields respects their orders.
 
-## Expansion
+## Proof sketch
 
-Supply the preservation of the square-cone orders by field isomorphisms and the two identity-composite comparisons from Theorem 1.7.5 used in the proof of Corollary 1.7.6.
-
-## Related results
-
-- [Nonnegative elements are exactly the squares](https://github.com/facebookresearch/atlas-lean/blob/588b7a741f2e8052ee97f47ce46b6fd1197caeab/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/squares-and-powers-in-real-closed-fields/nonnegative-squares.md), for why a field isomorphism between real closed fields respects their orders.
+By the [extension theorem](extending-an-ordered-embedding.md) there are unique order-preserving embeddings $R_1\to R_2$ and $R_2\to R_1$ over $K$. Each composite is an order-preserving embedding of a real closure into itself over $K$, so by uniqueness it is the identity (Schweighofer, proof of Corollary 1.7.6, p. 30, with Theorem 1.7.5) (not read; unverified).
 
 ## Sources
 

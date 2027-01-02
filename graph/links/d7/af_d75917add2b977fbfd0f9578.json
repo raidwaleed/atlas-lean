@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/abstract-interpretation/numerical-abstract-domains/affine-span-insertion-and-lattice-operations.md"}], "id": "af_d75917add2b977fbfd0f9578", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.galoisInsertion_affineSpan"}}]}

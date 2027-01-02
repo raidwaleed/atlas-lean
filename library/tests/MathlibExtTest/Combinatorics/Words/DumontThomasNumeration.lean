@@ -45,7 +45,7 @@ private theorem path_isLetterAdmissible : IsLetterAdmissibleSequence letterMap f
 example : (morphIterate letterMap 2 [false])[2]? =
     substitutionAutomaton letterMap false [1, 0] := by
   exact morphIterate_getElem_eq_substitutionAutomaton_tail
-    letterMap letterMap_isSubstitution 2 (by decide) false path path_isLetterAdmissible
+    letterMap 2 false path (fun _ => path_isLetterAdmissible)
 
 -- A single pair can have an empty word. Its digit still makes a transition.
 example : substitutionAutomaton letterMap false [0] = some true := by
@@ -68,13 +68,13 @@ namespace MetaMathlibExt.morphIterate_getElem_eq_substitutionAutomaton_tail
 -- At depth zero the terminal word is unchanged and the only summand is `|m₀|`.
 example : (∑ j ∈ Finset.range (0 + 1), (morphIterate letterMap j [true]).length) <
     (morphIterate letterMap 0 [true, false]).length :=
-  admissibleSequence_weightedLength_lt letterMap letterMap_isSubstitution
+  admissibleSequence_weightedLength_lt letterMap
     (fun _ => ([true], false)) 0 (isAdmissibleSequence_zero _ _)
 
 -- Two transitions: `m₁a₁` is a full image, while `m₀a₀` is a proper prefix.
 example : (∑ j ∈ Finset.range (2 + 1), (morphIterate letterMap j (path j).1).length) <
     (morphIterate letterMap 2 [true, false]).length := by
-  apply admissibleSequence_weightedLength_lt letterMap letterMap_isSubstitution path 2
+  apply admissibleSequence_weightedLength_lt letterMap path 2
   refine IsAdmissibleSequence.of_prefixes (fun i hi => ?_)
   have h : i = 0 ∨ i = 1 := by omega
   rcases h with rfl | rfl
@@ -107,7 +107,7 @@ example : onePair 0 = onePair' 0 ∧ onePair 1 ≠ onePair' 1 := by
   have hw : (∑ j ∈ Finset.range (0 + 1), (morphIterate letterMap j (onePair j).1).length) = 1 ∧
       (∑ j ∈ Finset.range (0 + 1), (morphIterate letterMap j (onePair' j).1).length) = 1 := by
     decide
-  exact ⟨letterAdmissibleSequence_eq_of_weightedLength_eq letterMap letterMap_isSubstitution 0
+  exact ⟨letterAdmissibleSequence_eq_of_weightedLength_eq letterMap 0
     false onePair onePair' hs hs' (hw.1.trans hw.2.symm) 0 (by decide), by decide⟩
 
 private def pathWithTail (i : ℕ) : List Bool × Bool :=
@@ -130,7 +130,7 @@ example : path 0 = pathWithTail 0 ∧ path 1 = pathWithTail 1 ∧ path 2 ≠ pat
       (∑ j ∈ Finset.range (1 + 1), (morphIterate letterMap j (pathWithTail j).1).length) = 2 := by
     decide
   have h := letterAdmissibleSequence_eq_of_weightedLength_eq (η := letterMap)
-    (hη := letterMap_isSubstitution) (k := 1) (b := false) (s := path) (s' := pathWithTail)
+    (k := 1) (b := false) (s := path) (s' := pathWithTail)
     (hs := hs) (hs' := hs') (hsum := hw.1.trans hw.2.symm)
   exact ⟨h 0 (by decide), h 1 (by decide), by decide⟩
 
@@ -193,7 +193,7 @@ example : ([0, 1] : List ℕ) < [1, 0] := by
       (IsAdmissibleSequence.of_prefixes (fun i hi => ?_)) ⟨[false], rfl⟩
     obtain rfl : i = 0 := by omega
     exact ⟨[], rfl⟩
-  exact (tail_injective_and_strictMono letterMap letterMap_isSubstitution 2 (by decide)
+  exact (tail_injective_and_strictMono letterMap 2 (by decide)
     false smallerTop path hs path_isLetterAdmissible).2.mp (by decide)
 
 -- With a shared top digit, the bottom digit breaks the tie: [1, 0] < [1, 1].
@@ -202,7 +202,7 @@ example : (∑ j ∈ Finset.range 2, (morphIterate letterMap j (path j).1).lengt
   have hs : IsLetterAdmissibleSequence letterMap false largerBottom 1 :=
     IsLetterAdmissibleSequence.of_top_prefix
       (IsAdmissibleSequence.of_prefixes (fun _ _ => ⟨[], rfl⟩)) ⟨[], rfl⟩
-  exact (tail_injective_and_strictMono letterMap letterMap_isSubstitution 2 (by decide)
+  exact (tail_injective_and_strictMono letterMap 2 (by decide)
     false path largerBottom path_isLetterAdmissible hs).2.mpr (by decide)
 
 -- At depth one, equality of the retained digit determines the weight, not the unused pairs.
@@ -212,7 +212,7 @@ example : (∑ j ∈ Finset.range 1, (morphIterate letterMap j (path j).1).lengt
     IsLetterAdmissibleSequence.of_top_prefix (isAdmissibleSequence_zero _ _) ⟨[false], rfl⟩
   have hs' : IsLetterAdmissibleSequence letterMap false (fun _ => path 0) 0 :=
     IsLetterAdmissibleSequence.of_top_prefix (isAdmissibleSequence_zero _ _) ⟨[false], rfl⟩
-  exact (tail_injective_and_strictMono letterMap letterMap_isSubstitution 1 (by decide)
+  exact (tail_injective_and_strictMono letterMap 1 (by decide)
     false path (fun _ => path 0) hs hs').1.mpr rfl
 
 end MetaMathlibExt.tail_injective_and_strictMono.Tests

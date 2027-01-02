@@ -10,15 +10,16 @@ $$
 
 Both approaches omit $a$. The left side means that, given $M>0$, some $\delta>0$ makes $|f(z)|>M$ throughout $0<|z-a|<\delta$. In a reciprocal of a function value, use $1/0=\infty$ on the extended plane. For that reciprocal to tend to zero, each open disc about zero must contain all its values sufficiently far along the indicated approach; the point $\infty$ belongs to none of these discs.
 
-## Depends on
+## Proof sketch
+
+[Sphere inversion is continuous](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/cont-mdiff-inv.md) at both ends of the exchange between zero and infinity. [Tending to complex infinity](../../../geometric-function-theory/loewner-equation/properties-of-half-plane-capacity/tendsto-cocompact-iff-norm.md) means escape beyond every norm bound.
+
+## Remarks
+
+The statement uses:
 
 - [Open ball in a pseudometric space](../../../../../Topology/metric-spaces/metric-open-ball.md): the punctured source disc and the target discs about zero.
 - [Inv](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/inv.md): the reciprocal of a zero value is the point at infinity.
-
-## Proof depends on
-
-- [Cont MDiff inv](../../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/the-riemann-sphere/cont-mdiff-inv.md): sphere inversion is continuous at both ends of the exchange between zero and infinity.
-- [Tendsto cocompact iff norm](../../../geometric-function-theory/loewner-equation/properties-of-half-plane-capacity/tendsto-cocompact-iff-norm.md): tending to complex infinity means escape beyond every norm bound.
 
 ## Sources
 

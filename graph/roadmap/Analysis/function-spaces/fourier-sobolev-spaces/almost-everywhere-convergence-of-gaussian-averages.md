@@ -22,12 +22,20 @@ $$
 
 ## Proof depends on
 
+- [Gaussian integration by closed-ball averages](gaussian-integration-by-closed-ball-averages.md), with $h(u)=|f(x+\sqrt{\varepsilon}\,u)-f(x)|$, to use one integrable weight for all scales.
 - [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 - [Fourier transform of a Gaussian on a real inner product space](../../harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
 - [Almost every point is a Lebesgue point, for doubling measures](../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-points-almost-everywhere/ae-tendsto-average-norm-sub.md)
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+
+## Expansion
+
+At a Lebesgue point $x$, bound the averages of $|f-f(x)|$ over all closed balls centered
+at $x$ by a constant depending on $x$. Separate the small radii controlled by differentiation
+from the larger radii controlled by $\|f\|_1$ and the volume of a fixed ball. Check the
+cited use of the convergence separately.
 
 ## Sources
 
@@ -36,5 +44,6 @@ $$
 
 ## Related topics
 
+- [Almost everywhere convergence of radial decreasing convolutions](../../../MeasureTheory/integration/convolution/convolutions-with-radial-decreasing-kernels/almost-everywhere-limit-of-radial-decreasing-convolutions.md), an alternative for the real and imaginary parts.
 - [Gaussian smoothing](../../partial-differential-equations/parabolic-equations/gaussian-smoothing/heat.md)
 - [Pointwise recovery by concentrating Euclidean kernels](../../harmonic-analysis/fourier-transform/approximate-identities/pointwise-recovery-by-concentrating-euclidean-kernels.md)

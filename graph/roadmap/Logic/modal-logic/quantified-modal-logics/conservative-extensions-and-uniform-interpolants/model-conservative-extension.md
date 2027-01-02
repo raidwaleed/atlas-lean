@@ -1,6 +1,6 @@
 # Model conservative extensions in Q¹S5 and Q¹K
 
-Let $L$ be $\mathsf{Q^1S5}$ or $\mathsf{Q^1K}$, with the formulas, constant-domain models, truth relation and signatures of the page on [one-variable first-order modal logics](../one-variable-first-order-modal-logics-q1k-and.md). An *$L$-model* is a model $\mathfrak M = (W, R, D, I)$ with $R = W \times W$ when $L = \mathsf{Q^1S5}$, and any model when $L = \mathsf{Q^1K}$. Given formulas $\alpha$ and $\beta$, $\alpha$ is a *model conservative extension* of $\beta$ in $L$ if $\models_L \alpha \to \beta$ and, for every $L$-model $\mathfrak M = (W, R, D, I)$, every $w \in W$ and every $d \in D$ with $\mathfrak M, w, d \models \beta$, there is a model $\mathfrak M' = (W, R, D, I')$ with $\mathfrak M', w, d \models \alpha$ such that $p^{I'(v)} = p^{I(v)}$ for every world $v \in W$ and every predicate symbol $p \notin \mathrm{sig}(\alpha) \setminus \mathrm{sig}(\beta)$.
+Let $L$ be $\mathsf{Q^1S5}$ or $\mathsf{Q^1K}$, with the formulas, constant-domain models, truth relation and signatures of the pages on [formulas of the one-variable fragment](../formulas-of-the-one-variable-modal-fragment.md), [truth in constant-domain models](../truth-in-constant-domain-models.md) and [signatures](../signature-of-a-one-variable-modal-formula.md). An *$L$-model* is a model $\mathfrak M = (W, R, D, I)$ with $R = W \times W$ when $L = \mathsf{Q^1S5}$, and any model when $L = \mathsf{Q^1K}$. Given formulas $\alpha$ and $\beta$, $\alpha$ is a *model conservative extension* of $\beta$ in $L$ if $\models_L \alpha \to \beta$ and, for every $L$-model $\mathfrak M = (W, R, D, I)$, every $w \in W$ and every $d \in D$ with $\mathfrak M, w, d \models \beta$, there is a model $\mathfrak M' = (W, R, D, I')$ with $\mathfrak M', w, d \models \alpha$ such that $p^{I'(v)} = p^{I(v)}$ for every world $v \in W$ and every predicate symbol $p \notin \mathrm{sig}(\alpha) \setminus \mathrm{sig}(\beta)$.
 
 ## Remarks
 
@@ -8,7 +8,11 @@ The source's claims beyond the statement above. The source gives this definition
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](../one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](../formulas-of-the-one-variable-modal-fragment.md)
+- [Truth of one-variable modal formulas in constant-domain models](../truth-in-constant-domain-models.md)
+- [Signature of a one-variable modal formula](../signature-of-a-one-variable-modal-formula.md)
+- [One-variable first-order modal logic Q¹K](../one-variable-first-order-modal-logics-q1k-and.md)
+- [One-variable first-order modal logic Q¹S5](../one-variable-first-order-modal-logic-q1s5.md)
 
 ## Sources
 

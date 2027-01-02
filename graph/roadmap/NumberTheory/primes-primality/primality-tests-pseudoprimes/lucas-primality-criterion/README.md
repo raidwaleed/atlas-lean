@@ -12,5 +12,5 @@ For $n>1$ the first power test makes $a$ a unit whose order divides $n-1$. Any p
 
 ## In Mathlib
 
-- [`lucas_primality`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LucasPrimality.lean#L40 "lucas_primality") — a witness certifies primality.
-- [`reverse_lucas_primality`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/LucasPrimality.lean#L58 "reverse_lucas_primality") — a prime modulus admits such a witness.
+- [`lucas_primality`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/LucasPrimality.lean#L42 "lucas_primality") — a witness certifies primality.
+- [`reverse_lucas_primality`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/LucasPrimality.lean#L60 "reverse_lucas_primality") — a prime modulus admits such a witness.

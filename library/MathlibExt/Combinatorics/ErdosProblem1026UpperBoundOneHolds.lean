@@ -48,110 +48,62 @@ private theorem coordinates_lt (k : ℕ) (hk : 0 < k) (i : Fin (k ^ 2)) :
 private theorem blockValue_bounds (k : ℕ) (hk : 0 < k) (a : ℝ) (ha : 0 ≤ a)
     (i : Fin (k ^ 2)) : 1 ≤ blockValue k a i ∧
       blockValue k a i ≤ 1 + 2 * a * (k : ℝ) ^ 2 := by
-  have hq : ((i.val / k : ℕ) : ℝ) < k := by exact_mod_cast (coordinates_lt k hk i).1
-  have hr : ((i.val % k : ℕ) : ℝ) < k := by exact_mod_cast (coordinates_lt k hk i).2
-  have hq₀ : (0 : ℝ) ≤ (i.val / k : ℕ) := Nat.cast_nonneg _
-  have hr₀ : (0 : ℝ) ≤ (i.val % k : ℕ) := Nat.cast_nonneg _
+  obtain ⟨hq, hr⟩ := coordinates_lt k hk i
   have hk₁ : (1 : ℝ) ≤ k := by exact_mod_cast hk
-  have hs₀ : 0 ≤ (k : ℝ) ^ 2 - k * (i.val / k : ℕ) + (i.val % k : ℕ) := by
-    nlinarith
-  have hs₁ : (k : ℝ) ^ 2 - k * (i.val / k : ℕ) + (i.val % k : ℕ) ≤
-      2 * (k : ℝ) ^ 2 := by nlinarith
   dsimp [blockValue]
   constructor
-  · exact le_add_of_nonneg_right (mul_nonneg ha hs₀)
-  · nlinarith [mul_le_mul_of_nonneg_left hs₁ ha]
+  · refine le_add_of_nonneg_right (mul_nonneg ha ?_)
+    nlinarith [(Nat.cast_lt (α := ℝ)).mpr hq, Nat.cast_nonneg (α := ℝ) (i.val % k)]
+  · rw [mul_comm (2 : ℝ) a, mul_assoc a]
+    refine add_le_add_right (mul_le_mul_of_nonneg_left ?_ ha) _
+    nlinarith [(Nat.cast_lt (α := ℝ)).mpr hr, Nat.cast_nonneg (α := ℝ) (i.val / k)]
+
+/-- For `0 < k`, `0 < a` and `i < j` in `Fin (k ^ 2)`, equal quotients by `k` give increasing
+remainders and block values; otherwise the quotient increases and the block value decreases. -/
+private theorem blockValue_order {k : ℕ} (hk : 0 < k) {a : ℝ} (ha : 0 < a)
+    {i j : Fin (k ^ 2)} (hij : i < j) :
+    (i.val / k = j.val / k ∧ i.val % k < j.val % k ∧ blockValue k a i < blockValue k a j) ∨
+      (i.val / k < j.val / k ∧ blockValue k a j < blockValue k a i) := by
+  dsimp [blockValue]
+  have h : i.val < j.val := hij
+  rcases (Nat.div_le_div_right (c := k) h.le).eq_or_lt with hq | hq
+  · rw [← Nat.mod_add_div i.val k, ← Nat.mod_add_div j.val k, hq] at h
+    have hr := Nat.add_lt_add_iff_right.mp h
+    refine Or.inl ⟨hq, hr, add_lt_add_right (mul_lt_mul_of_pos_left ?_ ha) _⟩
+    rw [hq]
+    exact add_lt_add_right (Nat.cast_lt.mpr hr) _
+  · refine Or.inr ⟨hq, add_lt_add_right (mul_lt_mul_of_pos_left ?_ ha) _⟩
+    have hgap := Nat.mul_le_mul_left k (Nat.succ_le_of_lt hq)
+    rw [Nat.mul_succ] at hgap
+    have hstep : (k : ℝ) * (i.val / k : ℕ) + (j.val % k : ℕ) < k * (j.val / k : ℕ) := by
+      exact_mod_cast (add_lt_add_right (Nat.mod_lt j.val hk) _).trans_le hgap
+    linarith [Nat.cast_nonneg (α := ℝ) (i.val % k)]
 
 private theorem blockValue_injective (k : ℕ) (hk : 0 < k) (a : ℝ) (ha : 0 < a) :
     Function.Injective (blockValue k a) := by
-  intro i j hij
-  have hi := coordinates_lt k hk i
-  have hj := coordinates_lt k hk j
-  have hri : ((i.val % k : ℕ) : ℝ) < k := by exact_mod_cast hi.2
-  have hrj : ((j.val % k : ℕ) : ℝ) < k := by exact_mod_cast hj.2
-  have hri₀ : (0 : ℝ) ≤ (i.val % k : ℕ) := Nat.cast_nonneg _
-  have hrj₀ : (0 : ℝ) ≤ (j.val % k : ℕ) := Nat.cast_nonneg _
-  have hk₀ : (0 : ℝ) < k := by exact_mod_cast hk
-  have he : (k : ℝ) ^ 2 - k * (i.val / k : ℕ) + (i.val % k : ℕ) =
-      (k : ℝ) ^ 2 - k * (j.val / k : ℕ) + (j.val % k : ℕ) := by
-    dsimp [blockValue] at hij
-    exact mul_left_cancel₀ ha.ne' (add_left_cancel hij)
-  have hq : i.val / k = j.val / k := by
-    rcases lt_trichotomy (i.val / k) (j.val / k) with h | h | h
-    · have h' : ((i.val / k : ℕ) : ℝ) + 1 ≤ (j.val / k : ℕ) := by
-        exact_mod_cast Nat.succ_le_of_lt h
-      nlinarith
-    · exact h
-    · have h' : ((j.val / k : ℕ) : ℝ) + 1 ≤ (i.val / k : ℕ) := by
-        exact_mod_cast Nat.succ_le_of_lt h
-      nlinarith
-  have hr : i.val % k = j.val % k := by
-    rw [hq] at he
-    exact_mod_cast (by linarith [he] : ((i.val % k : ℕ) : ℝ) = (j.val % k : ℕ))
-  apply Fin.ext
-  have hi' := Nat.mod_add_div i.val k
-  have hj' := Nat.mod_add_div j.val k
-  rw [hq, hr] at hi'
-  exact hi'.symm.trans hj'
+  have hne {i j : Fin (k ^ 2)} (hij : i < j) : blockValue k a i ≠ blockValue k a j :=
+    (blockValue_order hk ha hij).elim (fun h ↦ h.2.2.ne) (fun h ↦ h.2.ne')
+  intro i j he
+  by_contra hij
+  exact (lt_or_gt_of_ne hij).elim (fun h ↦ hne h he) (fun h ↦ hne h he.symm)
 
 private theorem selection_card_le (k : ℕ) (hk : 0 < k) (a : ℝ) (ha : 0 < a)
     (I : Finset (Fin (k ^ 2)))
     (hI : MonotoneOn (blockValue k a) ↑I ∨ AntitoneOn (blockValue k a) ↑I) :
     I.card ≤ k := by
-  classical
-  have heq (i j : Fin (k ^ 2)) (hq : i.val / k = j.val / k)
-      (hr : i.val % k = j.val % k) : i = j := by
-    apply Fin.ext
-    have hi := Nat.mod_add_div i.val k
-    have hj := Nat.mod_add_div j.val k
-    rw [hq, hr] at hi
-    exact hi.symm.trans hj
+  have bound (f : Fin (k ^ 2) → Fin k) (hf : StrictMonoOn f ↑I) : I.card ≤ k := by
+    simpa only [Finset.card_image_of_injOn hf.injOn] using card_finset_fin_le (I.image f)
   rcases hI with hI | hI
-  · calc
-      I.card ≤ (Finset.range k).card := by
-        apply Finset.card_le_card_of_injOn (fun i : Fin (k ^ 2) ↦ i.val % k)
-        · intro i hi
-          exact Finset.mem_range.2 (coordinates_lt k hk i).2
-        · intro i hi j hj hr
-          change i.val % k = j.val % k at hr
-          wlog hij : i ≤ j generalizing i j
-          · exact (this (i := j) (j := i) hj hi hr.symm (le_of_not_ge hij)).symm
-          have hqle := Nat.div_le_div_right (c := k) (show i.val ≤ j.val from hij)
-          have hqle' : ((i.val / k : ℕ) : ℝ) ≤ (j.val / k : ℕ) := by exact_mod_cast hqle
-          have hx := hI hi hj hij
-          dsimp [blockValue] at hx
-          rw [hr] at hx
-          have hs := (mul_le_mul_iff_of_pos_left ha).1 (le_of_add_le_add_left hx)
-          have hk₀ : (0 : ℝ) < k := by exact_mod_cast hk
-          have hq : i.val / k = j.val / k := by
-            have : ((i.val / k : ℕ) : ℝ) = (j.val / k : ℕ) := by nlinarith [hs]
-            exact_mod_cast this
-          exact heq i j hq hr
-      _ = k := Finset.card_range k
-  · calc
-      I.card ≤ (Finset.range k).card := by
-        apply Finset.card_le_card_of_injOn (fun i : Fin (k ^ 2) ↦ i.val / k)
-        · intro i hi
-          exact Finset.mem_range.2 (coordinates_lt k hk i).1
-        · intro i hi j hj hq
-          change i.val / k = j.val / k at hq
-          wlog hij : i ≤ j generalizing i j
-          · exact (this (i := j) (j := i) hj hi hq.symm (le_of_not_ge hij)).symm
-          have hx := hI hi hj hij
-          dsimp [blockValue] at hx
-          rw [hq] at hx
-          have hrle : i.val % k ≤ j.val % k := by
-            have hi' := Nat.mod_add_div i.val k
-            have hj' := Nat.mod_add_div j.val k
-            have hij' : i.val ≤ j.val := hij
-            rw [hq] at hi'
-            omega
-          have hrle' : ((i.val % k : ℕ) : ℝ) ≤ (j.val % k : ℕ) := by exact_mod_cast hrle
-          have hr : i.val % k = j.val % k := by
-            have : ((i.val % k : ℕ) : ℝ) = (j.val % k : ℕ) := by nlinarith
-            exact_mod_cast this
-          exact heq i j hq hr
-      _ = k := Finset.card_range k
+  · refine bound (fun i ↦ ⟨i.val % k, (coordinates_lt k hk i).2⟩) ?_
+    intro i hi j hj hij
+    rcases blockValue_order hk ha hij with ⟨_, hr, _⟩ | ⟨_, hlt⟩
+    · exact hr
+    · exact (hlt.not_ge (hI hi hj hij.le)).elim
+  · refine bound (fun i ↦ ⟨i.val / k, (coordinates_lt k hk i).1⟩) ?_
+    intro i hi j hj hij
+    rcases blockValue_order hk ha hij with ⟨_, _, hlt⟩ | ⟨hq, _⟩
+    · exact (hlt.not_ge (hI hi hj hij.le)).elim
+    · exact hq
 
 /-- **Upper Bound One holds.** Sources:
 - Erdos Problems #1026, https://www.erdosproblems.com/1026; J. Tidor, V. Wang, B. Yang, 1-color-avoiding paths, special tournaments, and incidence geometry (2016), https://arxiv.org/abs/1608.04153; formal-conjectures erdos_1026 and variants, https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/1026.lean. Moved from `OpenConjectures/Combinatorics/ErdosProblem1026`.

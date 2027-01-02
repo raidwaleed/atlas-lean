@@ -26,6 +26,8 @@ The source does not describe $k$ and puts no upper bound on it in Remark 1; its 
 
 The source does not state that estrogen relaxes to an equilibrium level, nor the transformation flux at that level; the theorem's last sentence derives both from the estrogen equation, which involves no other variable. What the source states is the estrogen value $(1-k)p/\theta$ of its equilibria (Section III.B), and the proof of its Theorem 2 notes that $E$ stays bounded.
 
+With $k<1$, $p>0$ and $l_1>0$, the transformation term feeds the tumor compartment whenever $N,E>0$: at $E=E^*>0$, any equilibrium with $T=0$ must have $N=0$, so the system has no tumor-free equilibrium with healthy tissue (derived). The source's tumor-free point $P_0$ (Section III.B), at which its stability analysis (Section IV) linearizes, has $T=0$ and $\bar N_0>0$, so for $k<1$, $p>0$ and $l_1>0$ it is not an equilibrium of system (1); the source's stability theorems are not stated here.
+
 ## Sources
 
 - Hassnaa Akil and Nadia Idrissi Fatmi, "A mathematical model of Breast cancer (ER+) with excess estrogen: Mixed treatments using Ketogenic diet, endocrine therapy and Immunotherapy", arXiv:2205.11974v1 (2022). Section II (system (1) and its parameters), Section III.A (Theorem 1, Remark 1, Theorem 2 and its proof), Section III.B (the positivity of all parameters, the equilibria and Lemma 1), Section IV (stability analysis). <https://doi.org/10.48550/arXiv.2205.11974>. Published version: Communications in Mathematical Biology and Neuroscience 2023 (2023), Article ID 1, <https://doi.org/10.28919/cmbn/7784>, with Sections 2–4 for Sections II–IV; locators above refer to the arXiv version.

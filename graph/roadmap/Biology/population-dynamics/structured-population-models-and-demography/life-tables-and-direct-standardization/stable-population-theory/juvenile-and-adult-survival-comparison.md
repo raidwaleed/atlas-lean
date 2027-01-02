@@ -13,7 +13,7 @@ $$
 (Tv)_1 = cb\sum_{x=1}^{\infty} v_x, \qquad (Tv)_{x+1} = p v_x \quad (x \ge 1).
 $$
 
-As in the [model with full survival](annual-and-perennial-breeding-profiles.md), a growth
+As in the [model with full survival](unique-breeding-profiles-for-the-annual-and-the-immortal-perennial.md), a growth
 factor is a nonnegative real multiplier of a nonnegative profile of total mass one under the
 update. The annual and perennial each have a unique growth factor, respectively
 $\lambda_A=cB$ and $\lambda_P=cb+p$. Their intrinsic rates, the natural logarithms of these
@@ -25,10 +25,11 @@ $$
 
 ## Depends on
 
-- [Breeding-age profiles of annuals and immortal perennials](annual-and-perennial-breeding-profiles.md)
+- [Unique breeding profiles for the annual and the immortal perennial](unique-breeding-profiles-for-the-annual-and-the-immortal-perennial.md)
 
 ## Proof depends on
 
+- [Age recursion for a normalized immortal perennial profile](age-recursion-for-a-normalized-immortal-perennial-profile.md), for $p > 0$
 - [Growth factor of the immortal perennial](../../life-tables/perennial-has-sum-iff.md)
 - [Cole's paradox](../../life-tables/log-annual-eq-log-perennial-iff.md)
 

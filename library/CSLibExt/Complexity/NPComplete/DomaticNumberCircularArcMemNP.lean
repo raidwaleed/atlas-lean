@@ -9,61 +9,41 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.DomaticNumberCircularArcDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
 import Mathlib.Data.Finset.Sort
 
 /-!
 # DOMATIC NUMBER of circular-arc graphs belongs to NP
 
-The binary vertex count can be exponential in the input length. The certificate lists arcs
-only for edge endpoints. If some vertex is missing, it is isolated, so the threshold must be
-one. Its arc leaves a gap in the listed family: the verifier checks such a gap, which can be
-stretched to accommodate arbitrarily many isolated vertices. Ranks of the listed endpoints
-and the gap suffice, since two closed arcs meet exactly when one contains the other's start.
+The binary vertex count can be exponential in the input length. For a yes-instance we give
+one row for each vertex incident to an edge, recording its colour and arc. If any vertex is
+omitted, it is isolated, so the threshold must be one. Its arc leaves a gap in the listed family:
+the verifier checks such a gap, which can be stretched to accommodate arbitrarily many isolated
+vertices. Ranks of the listed endpoints and the gap suffice, since two closed arcs meet exactly
+when one contains the other's start.
 
-In the full case we certify enumerations of vertices and colours by stars: the edges `(j,t)`
-for `j < t` form a simple graph with `t` edges. This lets the same GRAPH COLORING verifier
-check both input simplicity and the absence of duplicate enumeration entries.
+In the full case the verifier checks that there are `n` rows covering all `n` vertices and
+that every colour dominates. Since `0 < K ≤ n`, it can enumerate the `K` colours using the
+length of the first `K` rows. Both ranges are bounded by the row count even on malformed inputs.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DomaticNumberCircularArc
 
-open DomaticNumber (DomaticNumberInstance Graph DomaticNumberFeasible)
+open DomaticNumber (DomaticNumberInstance DomaticNumberFeasible)
 open CircularArcColoring (OnArc)
-open GraphColoring.Verification
-open ComplexityTheory BitstringEncoding Computability
+open BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod size_le_self)
-open DecodedInputTests
-
-private abbrev Edges := List (ℕ × ℕ)
-
-private def Simple (n : ℕ) (es : Edges) := GraphColoring.WellFormed (n, es, n)
-
--- The edge list itself supplies the colours of its endpoints under the identity colouring.
-private theorem simple_iff (n : ℕ) (es : Edges) : ok n n es es = true ↔ Simple n es := by
-  refine ⟨fun h => (sound h).1, fun ⟨hd, he⟩ => ?_⟩
-  have hr : recs es es = es.map fun e => (e.1, e.2, e.1, e.2) := by
-    simpa using recs_map es id
-  simp only [ok, hr, Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, bne_iff_ne,
-    List.all_eq_true, List.forall_mem_map, single_iff, allPairs_iff, List.pairwise_map]
-  refine ⟨⟨⟨trivial, em _⟩, fun e h => ?_⟩, hd.imp_of_mem fun {e f} h h' hne => ?_⟩
-  · obtain ⟨ha, hb, hc, -⟩ := he e h
-    exact ⟨ha, hb, ha, hb, hc, hc⟩
-  · rw [pairOk_iff]
-    exact ⟨fun h => hne (Prod.ext h.1 h.2), fun p => (he e h).2.2.2
-      ((Prod.ext p.2 p.1 : (e.2, e.1) = f).symm ▸ h'), id, id, id, id⟩
 
 /-! ### The certificate relation -/
 
+private abbrev Edges := List (ℕ × ℕ)
 private abbrev Row := (ℕ × ℕ) × ℕ × ℕ
-private abbrev Cert := ℕ × ℕ × Edges × Edges × List Row
-
-private def Star (t B : ℕ) (S : Edges) : Prop :=
-  Simple B S ∧ S.length = t ∧ ∀ e ∈ S, e.1 < t ∧ e.2 = t
+private abbrev Cert := ℕ × List Row
 
 private def Seen (R : List Row) (u : ℕ) : Prop := ∃ r ∈ R, r.1.1 = u
 
@@ -71,70 +51,37 @@ private def Link (E : Edges) (u v : ℕ) : Prop := (u, v) ∈ E ∨ (v, u) ∈ E
 
 private def Hit (a b : ℕ × ℕ) : Prop := OnArc a b.1 ∨ OnArc b a.1
 
-private def Valid (n : ℕ) (E : Edges) (K B gap : ℕ) (V J : Edges) (R : List Row) : Prop :=
-  Simple n E ∧ 0 < K ∧ K ≤ n ∧
+private def Valid (n : ℕ) (E : Edges) (K gap : ℕ) (R : List Row) : Prop :=
+  DomaticNumber.WellFormed (n, E, K) ∧
   (∀ e ∈ E, Seen R e.1 ∧ Seen R e.2) ∧
   (∀ r ∈ R, r.1.1 < n ∧ r.1.2 < K) ∧
   (∀ r ∈ R, ∀ s ∈ R,
     (r.1.1 = s.1.1 → r.1.2 = s.1.2) ∧
     (r.1.1 ≠ s.1.1 → (Link E r.1.1 s.1.1 ↔ Hit r.2 s.2))) ∧
   ((K = 1 ∧ ∀ r ∈ R, ¬ OnArc r.2 gap) ∨
-    (Star n B V ∧ Star K B J ∧ (∀ e ∈ V, Seen R e.1) ∧
-      ∀ r ∈ R, ∀ j ∈ J, ∃ s ∈ R, s.1.2 = j.1 ∧ (s.1.1 = r.1.1 ∨ Link E s.1.1 r.1.1)))
+    (R.length = n ∧ (∀ v ∈ List.range R.length, Seen R v) ∧
+      ∀ r ∈ R, ∀ j ∈ List.range (R.take K).length,
+        ∃ s ∈ R, s.1.2 = j ∧ (s.1.1 = r.1.1 ∨ Link E s.1.1 r.1.1)))
 
-private def Accept (i : DomaticNumberInstance) (w : Cert) : Prop :=
-  Valid i.1 i.2.1 i.2.2 w.1 w.2.1 w.2.2.1 w.2.2.2.1 w.2.2.2.2
+private def check (i : DomaticNumberInstance) (w : Cert) : Bool :=
+  @decide (Valid i.1 i.2.1 i.2.2 w.1 w.2) (by
+    unfold Valid DomaticNumber.WellFormed Seen Link Hit OnArc
+    repeat' refine @instDecidableAnd _ _ ?_ ?_
+    all_goals infer_instance)
 
-/-! ### Checking formulas on the decoded fields
+attribute [local fun_prop] PolyRaw.le
 
-A field reader need not canonicalise a payload. Under a bounded quantifier the context
-is extended with the raw payload of one element, as a framed pair. -/
-
-private theorem testArc {A : Type} [BitstringEncoding A] {a : A → ℕ × ℕ} {u : A → ℕ}
-    (ha : Reads a) (hu : Reads u) : Checks (fun x => OnArc (a x) (u x)) := by
-  have l := (Checks.lt hu ha.fst).not
-  have r := (Checks.lt ha.snd hu).not
-  have d := (Checks.lt ha.snd ha.fst).not
-  simpa only [OnArc, ite_prop_iff_and, not_lt] using (d.imp (l.and r)).and (d.not.imp (l.or r))
-
-private theorem testAccept : Checks (fun z : DomaticNumberInstance × Cert => Accept z.1 z.2) := by
-  simp only [Accept, Valid, Star, Seen, Link, Hit, ← simple_iff, ne_eq, ← not_lt,
-    iff_iff_implies_and_implies]
-  repeat' first
-    | exact Reads.self
-    | exact Reads.const (0 : ℕ)
-    | exact Reads.const (1 : ℕ)
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Checks.colour
-    | apply Checks.lengthEq
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.edge
-    | apply testArc
-    | apply Checks.eq
-    | apply Checks.lt
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.not
-    | apply Checks.imp
+private theorem poly_check : PolyRaw (fun z : DomaticNumberInstance × Cert => check z.1 z.2) := by
+  classical
+  have nodup (E : Edges) : decide E.Nodup = decide (E.dedup = E) :=
+    decide_eq_decide.mpr List.dedup_eq_self.symm
+  simp only [check, Valid, DomaticNumber.WellFormed, Seen, Link, Hit, OnArc, decide_ite,
+    nodup, ne_eq, List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and,
+    Bool.decide_or, Bool.decide_iff_dist, beq_eq_decide, decide_not, decide_implies,
+    dite_eq_ite, ite_not]
+  fun_prop
 
 /-! ### Reconstructing the graph -/
-
-private theorem star_mem {t B : ℕ} {S : Edges} (h : Star t B S) {j : ℕ} (hj : j < t) :
-    (j, t) ∈ S := by
-  have hd : (S.map Prod.fst).Nodup := h.1.1.map_on fun x hx y hy he =>
-    Prod.ext he ((h.2.2 x hx).2.trans (h.2.2 y hy).2.symm)
-  have he : (S.map Prod.fst).toFinset = Finset.range t := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro a ha
-      obtain ⟨e, he, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp ha)
-      exact Finset.mem_range.mpr (h.2.2 e he).1
-    · rw [List.toFinset_card_of_nodup hd, List.length_map, h.2.1, Finset.card_range]
-  have hm := Finset.mem_range.mpr hj
-  rw [← he] at hm
-  obtain ⟨e, he, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hm)
-  rwa [← (h.2.2 e he).2, Prod.mk.eta]
 
 private theorem start_on (a : ℕ × ℕ) : OnArc a a.1 := by
   unfold OnArc
@@ -184,28 +131,28 @@ private theorem miss_stretch {g n : ℕ} {a : ℕ × ℕ} (h : ¬ OnArc a g) (v 
   simp only [Hit, stretch, OnArc] at *
   split_ifs at * <;> omega
 
-private theorem checked_sound {n K B g : ℕ} {E V J : Edges} {R : List Row}
-    (h : Valid n E K B g V J R) :
-    WellFormed (n, E, K) ∧ DomaticNumberFeasible (n, E, K) := by
+private theorem checked_sound {n K g : ℕ} {E : Edges} {R : List Row}
+    (h : Valid n E K g R) : WellFormed (n, E, K) ∧ DomaticNumberFeasible (n, E, K) := by
   classical
-  obtain ⟨he, hk, hkn, hc, hr, hp, mode⟩ := h
+  obtain ⟨hw, hc, hr, hp, mode⟩ := h
+  simp only [List.mem_range, List.length_take] at mode
   have hseen {u v : ℕ} (hl : Link E u v) : Seen R u ∧ Seen R v := by
     rcases hl with h | h
     · exact hc _ h
     · exact (hc _ h).symm
-  have hfull (hs : Star n B V) (hv : ∀ e ∈ V, Seen R e.1) (v : Fin n) : Seen R v :=
-    hv _ (star_mem hs v.isLt)
+  have hfull (hn : R.length = n) (hv : ∀ u < R.length, Seen R u) (v : Fin n) : Seen R v :=
+    hv _ (v.isLt.trans_le hn.ge)
   have hgap (v : Fin n) (hv : ¬ Seen R v) : ∀ r ∈ R, ¬ OnArc r.2 g := by
     rcases mode with h | h
     · exact h.2
-    · exact absurd (hfull h.1 h.2.2.1 v) hv
+    · exact absurd (hfull h.1 h.2.1 v) hv
   have pick (v : Fin n) : ∃ r : Row, Seen R v → r ∈ R ∧ r.1.1 = v := by
     by_cases hv : Seen R v
     · obtain ⟨r, hm, he⟩ := hv
       exact ⟨r, fun _ => ⟨hm, he⟩⟩
     · exact ⟨default, fun h => absurd h hv⟩
   choose row hrow using pick
-  refine ⟨⟨⟨he, hk, hkn⟩, model_iff.mpr ?_⟩, ?_⟩
+  refine ⟨⟨hw, model_iff.mpr ?_⟩, ?_⟩
   · let a := fun v : Fin n => if Seen R v then stretch g n (row v).2 else (g + v.val, g + v.val)
     refine ⟨a, fun (u v : Fin n) huv => ?_⟩
     change Link E u v ↔ Hit (a u) (a v)
@@ -224,12 +171,13 @@ private theorem checked_sound {n K B g : ℕ} {E V J : Edges} {R : List Row}
     · refine iff_of_false (fun l => hu (hseen l).1) ?_
       simp only [a, hu, hv, ↓reduceIte, Hit, OnArc]
       split_ifs <;> omega
-  · rcases mode with ⟨rfl, -⟩ | ⟨hs, hj, hv, hd⟩
+  · rcases mode with ⟨rfl, -⟩ | ⟨hn, hv, hd⟩
     · exact ⟨1, le_rfl, fun _ => 0, fun j _ => Or.inl (Subsingleton.elim _ j)⟩
-    · have hm (v : Fin n) := hrow v (hfull hs hv v)
+    · have hm (v : Fin n) := hrow v (hfull hn hv v)
+      rw [hn, min_eq_left (show K ≤ n from hw.2.2)] at hd
       let c := fun v : Fin n => (⟨(row v).1.2, (hr _ (hm v).1).2⟩ : Fin K)
       refine ⟨K, le_rfl, c, fun j v => ?_⟩
-      obtain ⟨s, hms, ec, link⟩ := hd _ (hm v).1 _ (star_mem hj j.isLt)
+      obtain ⟨s, hms, ec, link⟩ := hd _ (hm v).1 _ j.isLt
       let u : Fin n := ⟨s.1.1, (hr s hms).1⟩
       have hcol : c u = j := Fin.ext (((hp _ (hm u).1 s hms).1 (hm u).2).trans ec)
       by_cases huv : u = v
@@ -238,18 +186,6 @@ private theorem checked_sound {n K B g : ℕ} {E V J : Edges} {R : List Row}
         exact Or.inr ⟨u, hcol, huv, link.resolve_left (fun h => huv (Fin.ext h))⟩
 
 /-! ### Building a certificate -/
-
-private def spokes (t : ℕ) : Edges := (List.range t).map fun j => (j, t)
-
-private theorem star_spokes {t B : ℕ} (ht : t < B) : Star t B (spokes t) := by
-  have h (e : ℕ × ℕ) (he : e ∈ spokes t) : e.1 < t ∧ e.2 = t := by
-    obtain ⟨j, hj, rfl⟩ := List.mem_map.mp he
-    exact ⟨List.mem_range.mp hj, rfl⟩
-  refine ⟨⟨List.nodup_range.map (fun _ _ he => (Prod.mk.inj he).1), fun e he => ?_⟩,
-    by simp [spokes], h⟩
-  obtain ⟨hl, r⟩ := h e he
-  exact ⟨hl.trans ht, r.symm ▸ ht, hl.ne.trans_eq r.symm, fun hr =>
-    hl.ne (h (e.2, e.1) hr).2⟩
 
 -- Only the order of the endpoints and one extra point p will be tested.
 private theorem compress {n : ℕ} (D : Finset (Fin n)) (a : Fin n → ℕ × ℕ) (p : ℕ) :
@@ -298,16 +234,13 @@ private theorem colours {n K : ℕ} {E : Edges} (hk : 0 < K)
 
 private theorem build_cert {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K))
     (hf : DomaticNumberFeasible (n, E, K)) :
-    ∃ B g v j R, Valid n E K B g (spokes v) (spokes j) R ∧
-      B ≤ 2 * E.length + 1 ∧ g ≤ 4 * E.length ∧ v ≤ 2 * E.length ∧ j ≤ 2 * E.length ∧
-      R.length ≤ 2 * E.length ∧ ∀ r ∈ R,
-        r.1.1 < n ∧ r.1.2 < n ∧ r.2.1 ≤ 4 * E.length ∧ r.2.2 ≤ 4 * E.length := by
+    ∃ g R, Valid n E K g R ∧ g ≤ 4 * E.length ∧ R.length ≤ 2 * E.length ∧
+      ∀ r ∈ R, r.1.1 < n ∧ r.1.2 < n ∧ r.2.1 ≤ 4 * E.length ∧ r.2.2 ≤ 4 * E.length := by
   classical
-  obtain ⟨⟨he, hk, hkn⟩, ha⟩ := hw
-  change Simple n E at he
+  obtain ⟨he, hk, hkn⟩ := hw.1
   change 0 < K at hk
   change K ≤ n at hkn
-  obtain ⟨a, ha⟩ := model_iff.mp ha
+  obtain ⟨a, ha⟩ := model_iff.mp hw.2
   change Fin n → ℕ × ℕ at a
   change ∀ u v : Fin n, u ≠ v → (Link E u v ↔ Hit (a u) (a v)) at ha
   obtain ⟨c, hc⟩ := colours hk hf
@@ -351,8 +284,7 @@ private theorem build_cert {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K))
     List.mem_map.mpr ⟨u, Finset.mem_toList.mpr hu, rfl⟩
   have rows {r} (hr : r ∈ R) : ∃ u ∈ D, row u = r := by
     simpa only [R, List.mem_map, Finset.mem_toList] using hr
-  refine ⟨D.card + 1, g, D.card, min K D.card, R, ⟨he, hk, hkn, ?_, ?_, ?_, ?_⟩,
-    by omega, by omega, bound, le_trans (min_le_right _ _) bound, by simpa [R] using bound, ?_⟩
+  refine ⟨g, R, ⟨hw.1, ?_, ?_, ?_, ?_⟩, by omega, by simpa [R] using bound, ?_⟩
   · intro e h
     obtain ⟨hu, hv⟩ := edge e h
     exact ⟨⟨_, mem _ hu, rfl⟩, ⟨_, mem _ hv, rfl⟩⟩
@@ -368,51 +300,33 @@ private theorem build_cert {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K))
     · refine Or.inl ⟨hk, fun r hr => ?_⟩
       obtain ⟨u, hu, rfl⟩ := rows hr
       exact fun h => miss u hu ((hgap u hu).mp h)
-    · have hd : D.card = n := by
-        rw [Finset.eq_univ_of_forall full, Finset.card_univ, Fintype.card_fin]
-      rw [hd, min_eq_left hkn]
-      have hv := star_spokes (Nat.lt_succ_self n)
-      have hj := star_spokes (Nat.lt_succ_of_le hkn)
-      refine Or.inr ⟨hv, hj, fun e he => ?_, fun r hr j h => ?_⟩
-      · exact ⟨row ⟨e.1, (hv.2.2 e he).1⟩, mem _ (full _), rfl⟩
-      · obtain ⟨u, -, rfl⟩ := rows hr
-        obtain ⟨v, eq, hv⟩ := hc u ⟨j.1, (hj.2.2 j h).1⟩
-        exact ⟨row v, mem v (full v), congrArg Fin.val eq, hv.imp_left (congrArg Fin.val)⟩
+    · have hn : R.length = n := by simp [R, Finset.eq_univ_of_forall full]
+      refine Or.inr ⟨hn, ?_⟩
+      simp only [List.mem_range, List.length_take, hn, min_eq_left hkn]
+      refine ⟨fun v hv => ⟨row ⟨v, hv⟩, mem _ (full _), rfl⟩, fun r hr j hj => ?_⟩
+      obtain ⟨u, -, rfl⟩ := rows hr
+      obtain ⟨v, eq, hv⟩ := hc u ⟨j, hj⟩
+      exact ⟨row v, mem v (full v), congrArg Fin.val eq, hv.imp_left (congrArg Fin.val)⟩
   · intro r h
     obtain ⟨u, hu, rfl⟩ := rows h
     obtain ⟨hl, hr⟩ := hb u hu
     exact ⟨u.isLt, (c u).isLt.trans_le hkn, hl.trans (by omega), hr.trans (by omega)⟩
 
-/-! ### Size on the actual bit string -/
+/-! ### Size relative to the canonical instance encoding -/
 
-private theorem bounded_cert {x : List Bool} {n K : ℕ} {E : Edges}
-    (hx : bitDecode x = some (n, E, K)) (hw : WellFormed (n, E, K))
+private theorem bounded_cert {n K : ℕ} {E : Edges} (hw : WellFormed (n, E, K))
     (hf : DomaticNumberFeasible (n, E, K)) :
-    ∃ w, Accept (n, E, K) w ∧ (bitEncode w).length ≤ 200 * (x.length + 1) ^ 2 := by
-  have hm : E.length ≤ x.length := decoded_middle_list_length_le hx
-  have hn : n.size ≤ x.length + 1 := by
-    obtain ⟨p, r, rfl, hp, -⟩ := decoded_pair_parts hx
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
-      show decodeNat p = n from Option.some.inj hp, BinaryNatEncoding.length_encodeNat] at h
-    rw [List.length_append, length_delimit]
+    ∃ w, check (n, E, K) w = true ∧
+      (bitEncode w).length ≤ 12 * ((bitEncode (n, E, K)).length + 1) ^ 2 := by
+  obtain ⟨g, R, valid, hg, hR, rows⟩ := build_cert hw hf
+  refine ⟨(g, R), by simpa only [check, decide_eq_true_eq] using valid, ?_⟩
+  let m := (bitEncode (n, E, K)).length
+  have hm : 2 * E.length + 2 * n.size + 2 ≤ m := by
+    have := PolyRaw.length_le_encode_list E
+    simp only [m, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  obtain ⟨B, g, v, j, R, valid, hB, hg, hv, hj, hR, rows⟩ := build_cert hw hf
-  refine ⟨(B, g, spokes v, spokes j, R), valid, ?_⟩
-  have stars (t : ℕ) (ht : t ≤ 2 * E.length) :
-      (bitEncode (spokes t)).length ≤ 2 * x.length * (12 * x.length + 9) := by
-    refine (length_bitEncode_list_le (m := 6 * x.length + 4) ?_).trans ?_
-    · intro e h
-      obtain ⟨hl, he⟩ := (star_spokes (Nat.lt_succ_self t)).2.2 e h
-      rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-      have := size_le_self e.1
-      have := size_le_self e.2
-      omega
-    · rw [show (spokes t).length = t by simp [spokes]]
-      exact Nat.mul_le_mul (by omega) (by omega)
-  have br : (bitEncode R).length ≤ 2 * x.length * (2 * (18 * x.length + 10) + 1) := by
-    refine (length_bitEncode_list_le (m := 18 * x.length + 10) ?_).trans
-      (Nat.mul_le_mul_right _ (hR.trans (Nat.mul_le_mul_left 2 hm)))
+  have br : (bitEncode R).length ≤ m * (2 * (6 * m) + 1) := by
+    refine (length_bitEncode_list_le (m := 6 * m) ?_).trans (Nat.mul_le_mul_right _ (by omega))
     intro r hr
     obtain ⟨hu, hc, ha, hb⟩ := rows r hr
     have := Nat.size_le_size hu.le
@@ -422,34 +336,29 @@ private theorem bounded_cert {x : List Bool} {n K : ℕ} {E : Edges}
     rw [length_bitEncode_prod, BinaryNatEncoding.bitEncode_pair_nat_length,
       BinaryNatEncoding.bitEncode_pair_nat_length]
     omega
-  have bv := stars v hv
-  have bj := stars j hj
-  have bB := size_le_self B
-  have bg := size_le_self g
-  change (delimit (bitEncode B) ++ (delimit (bitEncode g) ++ (delimit (bitEncode (spokes v)) ++
-    (delimit (bitEncode (spokes j)) ++ bitEncode R)))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  have bg : g.size ≤ 2 * m := (size_le_self g).trans (by omega)
+  rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   nlinarith
 
 /-- **DOMATIC NUMBER of circular-arc graphs belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem domaticNumberCircularArc_mem_NP :
     domaticNumberCircularArcDec ∈ Cslib.Complexity.NP := by
-  have pn := polyDecodable_nat
-  have pp := polyDecodable_prod pn pn
-  have pe := polyDecodable_list pp
-  have pi : PolyDecodable DomaticNumberInstance := polyDecodable_prod pn (polyDecodable_prod pe pn)
-  have pc : PolyDecodable Cert := polyDecodable_prod pn (polyDecodable_prod pn
-    (polyDecodable_prod pe (polyDecodable_prod pe (polyDecodable_list (polyDecodable_prod pp pp)))))
-  refine mem_NP_of_checks (check := Accept)
-    (good := fun i => WellFormed i ∧ DomaticNumberFeasible i)
-    pi pc (Polynomial.C 200 * (Polynomial.X + 1) ^ 2) (fun x => ?_)
-    testAccept (fun i c h => ?_) (fun x i hx h => ?_)
+  have cn := polyCanonical_nat
+  have cp := polyCanonical_prod cn cn
+  have dn := polyDecodable_nat
+  have dp := polyDecodable_prod dn dn
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ DomaticNumberFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod (polyCanonical_list cp) cn))
+    (polyDecodable_prod dn (polyDecodable_prod (polyDecodable_list dp) dn))
+    (polyCanonical_prod cn (polyCanonical_list (polyCanonical_prod cp cp)))
+    (polyDecodable_prod dn (polyDecodable_list (polyDecodable_prod dp dp)))
+    (fun x => ?_) poly_check (fun i w h => ?_)
+    (Polynomial.C 12 * (Polynomial.X + 1) ^ 2) (fun i h => ?_)
   · cases hx : bitDecode (α := DomaticNumberInstance) x <;> simp [domaticNumberCircularArcDec, hx]
+  · simp only [check, decide_eq_true_eq] at h
+    exact checked_sound h
   · obtain ⟨n, E, K⟩ := i
-    obtain ⟨B, g, V, J, R⟩ := c
-    exact checked_sound (B := B) (g := g) (V := V) (J := J) (R := R) h
-  · obtain ⟨n, E, K⟩ := i
-    simpa using bounded_cert hx h.1 h.2
+    simpa using bounded_cert h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.DomaticNumberCircularArc

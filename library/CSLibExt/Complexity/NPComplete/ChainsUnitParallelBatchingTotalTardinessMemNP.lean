@@ -10,167 +10,87 @@ module
 
 public import CSLibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardinessDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Decoded
-import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLists
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # NP membership for parallel batching with chain precedence and total tardiness
 
-Compress occupied slots to consecutive times. This bounds both completion times and delays by
-the number of jobs. A certificate gives each job a lane in its batch and accounts for delay
-with a running total. Unary list lengths witness the small additions; a large binary
-due date never needs to be written out in unary when the job is on time.
+A certificate lists the start time of each job. The check asks that the instance is well formed,
+that the list has one entry per job, that no start time occurs more than `b` times, that every
+precedence pair starts in order, and that the total tardiness is at most `K`. A schedule of a
+well-formed instance with total tardiness at most `K` starts each job no later than its due date
+plus `K`, so a yes-instance with `ℓ` bits has an accepted certificate of at most `ℓ (2 ℓ + 1)`
+bits.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardiness
 
 open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit
-open DecodedInputTests
 open SequencingToMinimizeWeightedTardiness (Task taskLength weight deadline)
 open PrecedenceUnitTaskTardiness (Prec)
+open ChainsUnitTaskTardiness (ImmediatePredecessor)
 
-local notation "Bits" => List Bool
-
-/-! ### Certificate and local checks -/
+/-! ### The check on decoded instances and start times -/
 
 private abbrev Instance := ChainsUnitParallelBatchingTotalTardinessInstance
-private abbrev Edges := List (ℕ × ℕ)
-private abbrev Row := (ℕ × ℕ × ℕ × ℕ) × Bits × Bits × Bits × Bits
-private abbrev Cert := ℕ × List Row
 
--- The four numbers are job index, completion, lane and cumulative charge. The four lists
--- witness index, due date (only if late), delay and charge before this job, respectively.
-private abbrev idx (r : Row) := r.1.1
-private abbrev finish (r : Row) := r.1.2.1
-private abbrev lane (r : Row) := r.1.2.2.1
-private abbrev total (r : Row) := r.1.2.2.2
-private abbrev ticks (r : Row) := r.2.1
-private abbrev due (r : Row) := r.2.2.1
-private abbrev delay (r : Row) := r.2.2.2.1
-private abbrev spent (r : Row) := r.2.2.2.2
+-- The pair `p` is in `E`, and no job `c` in `J` lies between its two jobs.
+private def direct (E : List (ℕ × ℕ)) (J : List ℕ) (p : ℕ × ℕ) : Bool :=
+  decide (p ∈ E) && J.all fun c => !(decide ((p.1, c) ∈ E) && decide ((c, p.2) ∈ E))
 
-private def Direct (E : Edges) (p : ℕ × ℕ) : Prop :=
-  ¬ ∃ q ∈ E, q.1 = p.1 ∧ (q.2, p.2) ∈ E
+-- On the jobs in `J`, the pairs in `E` form a strict partial order in which every job has at most
+-- one immediate predecessor and at most one immediate successor.
+private def chains (E : List (ℕ × ℕ)) (J : List ℕ) : Bool :=
+  J.all fun a => !decide ((a, a) ∈ E) && J.all fun b => J.all fun c =>
+    (!(decide ((a, b) ∈ E) && decide ((b, c) ∈ E)) || decide ((a, c) ∈ E)) &&
+    (!(direct E J (b, a) && direct E J (c, a)) || decide (b = c)) &&
+    (!(direct E J (a, b) && direct E J (a, c)) || decide (b = c))
 
-private def Shape (E : Edges) (n : ℕ) : Prop :=
-  ∀ p ∈ E, p.1 < n ∧ p.2 < n ∧ ¬p.1 = p.2 ∧ ∀ q ∈ E,
-    (p.2 = q.1 → (p.1, q.2) ∈ E) ∧
-    (Direct E p → Direct E q → (p.2 = q.2 → p.1 = q.1) ∧ (p.1 = q.1 → p.2 = q.2))
+-- The instance is well formed.
+private def inputOk (i : Instance) : Bool :=
+  i.1.1.1.all (fun j => decide (0 < j.1) && decide (0 < j.2.1) && decide (0 < j.2.2)) &&
+    decide (0 < i.1.1.2) && i.1.1.1.all (fun j => decide (j.1 = 1) && decide (j.2.1 = 1)) &&
+    i.1.2.all (fun p => decide (p.1 < i.1.1.1.length) && decide (p.2 < i.1.1.1.length)) &&
+    chains i.1.2 (List.range i.1.1.1.length) && decide (0 < i.2) && decide (i.2 < i.1.1.1.length)
 
-private def InputOk (i : Instance) (n : ℕ) : Prop :=
-  i.1.1.1.length = n ∧ 0 < i.2 ∧ i.2 < n ∧ 0 < i.1.1.2 ∧
-  (∀ j ∈ i.1.1.1, j.1 = 1 ∧ j.2.1 = 1 ∧ 0 < j.2.2) ∧ Shape i.1.2 n
+-- The instance `i` is well formed, and the start times `s` give a schedule of it that keeps to the
+-- batch capacity, the precedence pairs and the bound on the total tardiness.
+private def check (i : Instance) (s : List ℕ) : Bool :=
+  inputOk i && decide (s.length = i.1.1.1.length) &&
+    s.all (fun u => decide (s.count u ≤ i.2)) &&
+    i.1.2.all (fun p => decide (s.getD p.1 0 < s.getD p.2 0)) &&
+    decide (((i.1.1.1.zip s).map fun q => q.2 + 1 - q.1.2.2).sum ≤ i.1.1.2)
 
-private abbrev date (i : Instance) (k : ℕ) := (i.1.1.1.getD k (0, 0, 0)).2.2
+attribute [local fun_prop] PolyRaw.le PolyRaw.listSum PolyRaw.zip
 
-private def RowOk (i : Instance) (r : Row) : Prop :=
-  (ticks r).length = idx r ∧ 0 < finish r ∧ lane r < i.2 ∧ ¬i.1.1.2 < total r ∧
-  (spent r).length + (delay r).length = total r ∧
-  (date i (idx r) < finish r → (due r).length = date i (idx r) ∧
-    (due r).length + (delay r).length = finish r)
+private theorem polyCheck : PolyRaw fun z : Instance × List ℕ => check z.1 z.2 := by
+  simp only [check, inputOk, chains, direct, List.count_eq_length_filter, beq_eq_decide]
+  fun_prop
 
-private def Compatible (E : Edges) (r s : Row) : Prop :=
-  (finish r = finish s → lane r = lane s → idx r = idx s) ∧
-  ((idx r, idx s) ∈ E → finish r < finish s) ∧
-  ((ticks r).length + 1 = idx s → (spent s).length = total r)
+/-! ### Relating the check to the model -/
 
-private def Valid (i : Instance) (c : Cert) : Prop :=
-  InputOk i c.1 ∧ (∃ r ∈ c.2, idx r = 0) ∧ ∀ r ∈ c.2,
-    RowOk i r ∧ (¬(ticks r).length + 1 = c.1 → ∃ s ∈ c.2, (ticks r).length + 1 = idx s) ∧
-    ∀ s ∈ c.2, Compatible i.1.2 r s
+variable {i : Instance}
 
-private theorem checks_valid : Checks (fun y : Instance × Cert => Valid y.1 y.2) := by
-  unfold Valid InputOk Shape Direct RowOk Compatible date
-  unfold idx finish lane total ticks due delay spent
-  repeat'
-    first
-    | apply Checks.and
-    | apply Checks.not
-    | apply Checks.imp
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.edge
-    | apply Checks.lengthEq
-    | apply Checks.eq
-    | apply Checks.lt
-    | exact Reads.self
-    | exact Reads.const _
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Decoded.Readable.get
-    | apply Decoded.Readable.len
-    | apply Decoded.Readable.add
+private theorem inputOk_iff : inputOk i = true ↔ WellFormed i := by
+  have ho : IsStrictOrder (Task i.1.1) (Prec i.1) ↔ (∀ a, ¬Prec i.1 a a) ∧
+      ∀ a b c, Prec i.1 a b → Prec i.1 b c → Prec i.1 a c :=
+    ⟨fun h => ⟨h.irrefl, h.trans⟩, fun h => { irrefl := h.1, trans := h.2 }⟩
+  simp only [inputOk, chains, direct, WellFormed, ChainsUnitTaskTardiness.WellFormed,
+    PrecedenceUnitTaskTardiness.WellFormed, SequencingToMinimizeWeightedTardiness.WellFormed, ho,
+    ChainsUnitTaskTardiness.IsChainLike, ImmediatePredecessor, Prec, Fin.forall_iff, Fin.ext_iff,
+    List.all_eq_true, List.mem_range, Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+    ← Bool.not_eq_true, decide_eq_true_eq, ← imp_iff_not_or, and_imp, forall_and, and_assoc]
 
-/-! ### Relating the checks to the model -/
-
-variable {i : Instance} {c : Cert}
-
-private theorem direct_iff (hb : ∀ p ∈ i.1.2, p.1 < i.1.1.1.length ∧ p.2 < i.1.1.1.length)
-    {a b : Task i.1.1} (h : Prec i.1 a b) :
-    Direct i.1.2 (a.val, b.val) ↔ ChainsUnitTaskTardiness.ImmediatePredecessor i.1 a b := by
-  constructor
-  · exact fun hd => ⟨h, fun t ht => hd ⟨(a, t), ht.1, rfl, ht.2⟩⟩
-  · rintro ⟨-, hd⟩ ⟨⟨u, v⟩, hp, he, hq⟩
-    change u = a.val at he
-    subst u
-    exact hd ⟨v, (hb _ hp).2⟩ ⟨hp, hq⟩
-
-private theorem input_iff {n : ℕ} : InputOk i n ↔ i.1.1.1.length = n ∧ WellFormed i := by
-  constructor
-  · rintro ⟨rfl, hpos, hcap, hk, hj, hs⟩
-    have hb := fun p hp => And.intro (hs p hp).1 (hs p hp).2.1
-    refine ⟨rfl, ⟨⟨⟨⟨fun j h => ?_, hk⟩, fun j h => ?_, hb,
-      { irrefl := ?_, trans := ?_ }⟩, ?_, ?_⟩, hpos, hcap⟩⟩
-    · obtain ⟨hl, hw, hd⟩ := hj j h
-      exact ⟨hl.symm ▸ Nat.one_pos, hw.symm ▸ Nat.one_pos, hd⟩
-    · exact ⟨(hj j h).1, (hj j h).2.1⟩
-    · exact fun a h => (hs (a, a) h).2.2.1 rfl
-    · exact fun a b d h g => ((hs (a, b) h).2.2.2 (b, d) g).1 rfl
-    · intro t a b ha hb'
-      exact Fin.ext ((((hs (a, t) ha.1).2.2.2 (b, t) hb'.1).2
-        ((direct_iff (i := i) hb ha.1).mpr ha) ((direct_iff (i := i) hb hb'.1).mpr hb')).1 rfl)
-    · intro t a b ha hb'
-      exact Fin.ext ((((hs (t, a) ha.1).2.2.2 (t, b) hb'.1).2
-        ((direct_iff (i := i) hb ha.1).mpr ha) ((direct_iff (i := i) hb hb'.1).mpr hb')).2 rfl)
-  · rintro ⟨rfl, ⟨⟨⟨⟨hj, hk⟩, hu, hb, ho⟩, hpred, hsucc⟩, hpos, hcap⟩⟩
-    refine ⟨rfl, hpos, hcap, hk, fun j h => ⟨(hu j h).1, (hu j h).2, (hj j h).2.2⟩, ?_⟩
-    intro p hp
-    let a : Task i.1.1 := ⟨p.1, (hb p hp).1⟩
-    let b : Task i.1.1 := ⟨p.2, (hb p hp).2⟩
-    have hab : Prec i.1 a b := hp
-    refine ⟨a.isLt, b.isLt, fun h => ?_, ?_⟩
-    · have he : a = b := Fin.ext h
-      exact ho.irrefl a (he.symm ▸ hab)
-    intro q hq
-    let d : Task i.1.1 := ⟨q.1, (hb q hq).1⟩
-    let e : Task i.1.1 := ⟨q.2, (hb q hq).2⟩
-    have hde : Prec i.1 d e := hq
-    refine ⟨fun h => ?_, fun h₁ h₂ => ?_⟩
-    · have he : b = d := Fin.ext h
-      exact ho.trans a b e hab (he.symm ▸ hde)
-    have h₁' := (direct_iff (i := i) hb hab).mp h₁
-    have h₂' := (direct_iff (i := i) hb hde).mp h₂
-    constructor
-    · intro h
-      have he : b = e := Fin.ext h
-      exact congrArg Fin.val (hpred b a d h₁' (he.symm ▸ h₂'))
-    · intro h
-      have he : a = d := Fin.ext h
-      exact congrArg Fin.val (hsucc a b e h₁' (he.symm ▸ h₂'))
-
+-- Every job of a well-formed instance has length and weight `1`.
 private theorem units (hw : WellFormed i) (t : Task i.1.1) :
     taskLength i.1.1 t = 1 ∧ weight i.1.1 t = 1 :=
   hw.1.1.2.1 _ (List.get_mem _ t)
 
-private theorem date_eq (i : Instance) (t : Task i.1.1) : date i t.val = deadline i.1.1 t := by
-  simp [date, List.getD_eq_getElem?_getD, deadline]
-
+-- The total tardiness of a well-formed instance, as a sum over all jobs.
 private theorem charge_eq (hw : WellFormed i) (σ : Task i.1.1 → ℕ) :
     (∑ t ∈ Finset.univ.filter (fun t => deadline i.1.1 t < σ t + taskLength i.1.1 t),
       (σ t + taskLength i.1.1 t - deadline i.1.1 t) * weight i.1.1 t) =
@@ -180,239 +100,82 @@ private theorem charge_eq (hw : WellFormed i) (σ : Task i.1.1 → ℕ) :
   rw [(units hw t).1, (units hw t).2, Nat.mul_one]
   split <;> omega
 
-private theorem covered (h : Valid i c) (k : ℕ) (hk : k < c.1) : ∃ r ∈ c.2, idx r = k := by
-  induction k with
-  | zero => exact h.2.1
-  | succ k ih =>
-    obtain ⟨r, hr, he⟩ := ih (by omega)
-    obtain ⟨ho, hn, -⟩ := h.2.2 r hr
-    rw [ho.1, he] at hn
-    obtain ⟨s, hs, hidx⟩ := hn (by omega)
-    exact ⟨s, hs, hidx.symm⟩
-
-private theorem sound (h : Valid i c) :
-    WellFormed i ∧ ChainsUnitParallelBatchingTotalTardinessFeasible i := by
-  obtain ⟨hn, hw⟩ := input_iff.mp h.1
-  have rows (t : Task i.1.1) := covered h t.val (hn ▸ t.isLt)
-  choose r hr he using rows
-  have ok (t) := (h.2.2 (r t) (hr t)).1
-  have pair (t u) := (h.2.2 (r t) (hr t)).2.2 (r u) (hr u)
-  let σ (t : Task i.1.1) := finish (r t) - 1
-  have hf (t) : σ t + 1 = finish (r t) := Nat.sub_add_cancel (ok t).2.1
-  refine ⟨hw, σ, fun u => ?_, fun t u hp => ?_, ?_⟩
-  · rw [← Finset.card_range i.2]
-    apply Finset.card_le_card_of_injOn (fun t => lane (r t))
-    · exact fun t _ => Finset.mem_range.mpr (ok t).2.2.1
-    intro t ht v hv hl
-    have eq : finish (r t) = finish (r v) := by
-      rw [← hf, ← hf, (Finset.mem_filter.mp ht).2, (Finset.mem_filter.mp hv).2]
-    exact Fin.ext ((he t).symm.trans (((pair t v).1 eq hl).trans (he v)))
-  · have hlt := (pair t u).2.1 (by rw [he, he]; exact hp)
-    rw [(units hw t).1, hf]
-    rw [← hf u] at hlt
-    exact Nat.le_of_lt_succ hlt
+-- The check accepts the start times `σ` exactly when the instance is well formed and `σ` is a
+-- schedule as in `ChainsUnitParallelBatchingTotalTardinessFeasible`.
+private theorem check_ofFn (σ : Task i.1.1 → ℕ) : check i (List.ofFn σ) = true ↔ WellFormed i ∧
+    (∀ u, (Finset.univ.filter fun t => σ t = u).card ≤ i.2) ∧
+    (∀ t t', Prec i.1 t t' → σ t + taskLength i.1.1 t ≤ σ t') ∧
+    ∑ t ∈ Finset.univ.filter (fun t => deadline i.1.1 t < σ t + taskLength i.1.1 t),
+      (σ t + taskLength i.1.1 t - deadline i.1.1 t) * weight i.1.1 t ≤ i.1.1.2 := by
+  have hs : ((i.1.1.1.zip (List.ofFn σ)).map fun q => q.2 + 1 - q.1.2.2).sum =
+      ∑ t, (σ t + 1 - deadline i.1.1 t) := by
+    rw [← List.sum_ofFn]
+    exact congrArg List.sum (List.ext_getElem (by simp) (by simp [deadline]))
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, inputOk_iff,
+    List.length_ofFn, and_true, and_assoc, hs, List.count_ofFn]
+  refine and_congr_right fun hw => ?_
   rw [charge_eq hw]
-  let f (k : ℕ) := if hk : k < i.1.1.1.length then
-    finish (r ⟨k, hk⟩) - date i k else 0
-  have fe (t : Task i.1.1) : σ t + 1 - deadline i.1.1 t = f t.val := by
-    rw [hf, ← date_eq i t]
-    simp only [f, dite_eq_left t.isLt]
-  simp only [fe, Fin.sum_univ_eq_sum_range]
-  have step (k : ℕ) (hk : k < i.1.1.1.length) :
-      (spent (r ⟨k, hk⟩)).length + f k ≤ total (r ⟨k, hk⟩) := by
-    let t : Task i.1.1 := ⟨k, hk⟩
-    obtain ⟨-, -, -, -, hadd, hd⟩ := ok t
-    rw [he t] at hd
-    change (spent (r t)).length + f k ≤ total (r t)
-    rw [← hadd]
-    apply Nat.add_le_add_left
-    simp only [f, dite_eq_left hk]
-    change finish (r t) - date i t.val ≤ (delay (r t)).length
-    by_cases hl : date i t.val < finish (r t)
-    · obtain ⟨h₁, h₂⟩ := hd hl
+  refine and_congr ⟨fun h u => ?_, fun h u _ => h u⟩ (and_congr_left' ⟨fun h t t' ht => ?_,
+    fun h p hp => ?_⟩)
+  · by_cases hu : u ∈ List.ofFn σ
+    · exact h u hu
+    · rw [Finset.card_eq_zero.mpr (Finset.filter_eq_empty_iff.mpr fun t _ ht =>
+        hu (List.mem_ofFn.mpr ⟨t, ht⟩))]
+      exact Nat.zero_le _
+  · simpa [(units hw t).1] using h _ ht
+  · obtain ⟨h₁, h₂⟩ := hw.1.1.2.2.1 p hp
+    simpa [h₁, h₂, (units hw _).1] using h ⟨p.1, h₁⟩ ⟨p.2, h₂⟩ hp
+
+private theorem sound {s : List ℕ} (h : check i s = true) :
+    WellFormed i ∧ ChainsUnitParallelBatchingTotalTardinessFeasible i := by
+  have hl : s.length = i.1.1.1.length := by simp_all [check]
+  have hs : s = List.ofFn fun t : Task i.1.1 => s.getD t 0 :=
+    List.ext_getElem (by simp [hl]) (by simp +contextual)
+  rw [hs] at h
+  exact ((check_ofFn _).mp h).imp_right fun h => ⟨_, h⟩
+
+-- For a well-formed instance with `ℓ` bits, the list of the start times of a feasible schedule
+-- passes the check and has at most `ℓ (2 ℓ + 1)` bits.
+private theorem complete (hw : WellFormed i)
+    (hf : ChainsUnitParallelBatchingTotalTardinessFeasible i) :
+    ∃ s, check i s = true ∧
+      (bitEncode s).length ≤ (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
+  obtain ⟨σ, hσ⟩ := hf
+  have hsum := hσ.2.2
+  refine ⟨_, (check_ofFn σ).mpr ⟨hw, hσ⟩, (PolyRaw.length_encode_list_le _ _ fun a ha => ?_).trans
+    (Nat.mul_le_mul_right _ ?_)⟩
+  · obtain ⟨t, rfl⟩ := List.mem_ofFn.mp ha
+    rw [charge_eq hw] at hsum
+    have ht : σ t ≤ deadline i.1.1 t + i.1.1.2 := by
+      have := (Finset.single_le_sum (f := fun t => σ t + 1 - deadline i.1.1 t)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ t)).trans hsum
       omega
-    · omega
-  have bound (k : ℕ) (hk : k < i.1.1.1.length) :
-      ∑ j ∈ Finset.range (k + 1), f j ≤ total (r ⟨k, hk⟩) := by
-    rw [Finset.sum_range_succ]
-    induction k with
-    | zero => simpa using (Nat.le_add_left _ _).trans (step 0 hk)
-    | succ k ih =>
-      have hk' := Nat.lt_of_succ_lt hk
-      have link := (pair ⟨k, hk'⟩ ⟨k + 1, hk⟩).2.2
-        (by rw [(ok _).1, he, he])
-      rw [Finset.sum_range_succ]
-      apply le_trans _ (step _ hk)
-      rw [link]
-      exact Nat.add_le_add_right (ih hk') _
-  have hn' : 0 < i.1.1.1.length := lt_trans hw.2.1 hw.2.2
-  obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hn'.ne'
-  have hlt : k < i.1.1.1.length := by omega
-  have hsum := bound k hlt
-  rw [Nat.succ_eq_add_one] at hk
-  rw [← hk] at hsum
-  exact hsum.trans (not_lt.mp (ok ⟨k, hlt⟩).2.2.2.1)
-
-/-! ### Constructing a short certificate -/
-
--- Deleting empty slots preserves both strict precedence and the batches. Number the lanes
--- independently in each batch so that no two jobs there use the same lane.
-private theorem compress (hw : WellFormed i)
-    (hf : ChainsUnitParallelBatchingTotalTardinessFeasible i) :
-    ∃ C L : Task i.1.1 → ℕ,
-      (∀ t, 0 < C t ∧ C t ≤ i.1.1.1.length ∧ L t < i.2) ∧
-      (∀ t u, C t = C u → L t = L u → t = u) ∧
-      (∀ t u, Prec i.1 t u → C t < C u) ∧
-      ∑ t, (C t - deadline i.1.1 t) ≤ i.1.1.2 := by
-  obtain ⟨σ, hcap, hp, hsum⟩ := hf
-  let slots := Finset.univ.image σ
-  let earlier (t) := slots.filter (· < σ t)
-  let C (t) := (earlier t).card + 1
-  have hs (t) : σ t ∈ slots := Finset.mem_image_of_mem σ (Finset.mem_univ t)
-  have mono (t u) (h : σ t < σ u) : C t < C u := by
-    apply Nat.succ_lt_succ
-    apply Finset.card_lt_card
-    refine ⟨fun v hv => ?_, fun hsub => ?_⟩
-    · obtain ⟨hmem, hlt⟩ := Finset.mem_filter.mp hv
-      exact Finset.mem_filter.mpr ⟨hmem, lt_trans hlt h⟩
-    exact lt_irrefl _ (Finset.mem_filter.mp (hsub (Finset.mem_filter.mpr ⟨hs t, h⟩))).2
-  let batch (v) := Finset.univ.filter fun t => σ t = v
-  let seats (v) := (batch v).equivFin
-  let L (t) := (seats (σ t) ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ t, rfl⟩⟩).val
-  have inj (v) (t u : batch v) (h : (seats v t).val = (seats v u).val) : t.val = u.val :=
-    congrArg Subtype.val ((seats v).injective (Fin.ext h))
-  refine ⟨C, L, fun t => ⟨Nat.succ_pos _, ?_, lt_of_lt_of_le (Fin.isLt _) (hcap _)⟩,
-    fun t u he hl => ?_, fun t u h => mono t u ?_, ?_⟩
-  · have h : earlier t ⊂ slots := ⟨Finset.filter_subset _ _,
-      fun hsub => lt_irrefl _ (Finset.mem_filter.mp (hsub (hs t))).2⟩
-    have hc : slots.card ≤ i.1.1.1.length := by
-      simpa [SequencingToMinimizeWeightedTardiness.Task] using
-        (Finset.card_image_le (s := Finset.univ) (f := σ))
-    exact (Finset.card_lt_card h).trans_le hc
-  · have eq : σ t = σ u := le_antisymm (le_of_not_gt fun h => (mono u t h).ne he.symm)
-      (le_of_not_gt fun h => (mono t u h).ne he)
-    have seat (j) (v) (h : σ j = v) :
-        L j = (seats v ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, h⟩⟩).val := by
-      subst v
-      rfl
-    rw [seat t _ eq, seat u _ rfl] at hl
-    exact inj (σ u) _ _ hl
-  · simpa [(units hw t).1] using hp t u h
-  · rw [charge_eq hw] at hsum
-    refine (Finset.sum_le_sum fun t _ => Nat.sub_le_sub_right ?_ _).trans hsum
-    have h : earlier t ⊆ Finset.range (σ t) :=
-      fun _ ht => Finset.mem_range.mpr (Finset.mem_filter.mp ht).2
-    exact Nat.succ_le_succ (by simpa using Finset.card_le_card h)
-
-private def makeRow (k C L d P : ℕ) : Row :=
-  ((k, C, L, P + (C - d)), List.replicate k false, List.replicate (min d C) false,
-    List.replicate (C - d) false, List.replicate P false)
-
-private theorem row_length (k C L d P n : ℕ) (hk : k < n) (hc : C ≤ n) (hl : L < n)
-    (hp : P ≤ n * n) : (bitEncode (makeRow k C L d P)).length ≤ 40 * (n * n + n + 1) := by
-  simp only [makeRow, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode,
-    length_bitEncode_bits, List.length_replicate]
-  have := size_le_self (P + (C - d))
-  have := size_le_self k
-  have := size_le_self C
-  have := size_le_self L
-  omega
-
-open Polynomial in
-private noncomputable def budget : Polynomial ℕ :=
-  C 2 * X + 1 + X * (C 80 * (X * X + X + 1) + 1)
-
-private theorem cert_length {n m : ℕ} (r : Fin n → Row) (hn : n ≤ m)
-    (hr : ∀ t, (bitEncode (r t)).length ≤ 40 * (m * m + m + 1)) :
-    (bitEncode (n, List.ofFn r)).length ≤ budget.eval m := by
-  have hl := length_bitEncode_list_le (l := List.ofFn r) (m := 40 * (m * m + m + 1)) (by
-    intro a ha
-    obtain ⟨t, rfl⟩ := List.mem_ofFn.mp ha
-    exact hr t)
-  rw [List.length_ofFn, ← Nat.mul_assoc, show 2 * 40 = 80 by rfl] at hl
-  have hle := hl.trans (Nat.mul_le_mul_right _ hn)
-  have hs := size_le_self n
-  rw [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
-  simp only [budget, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-    Polynomial.eval_X, Polynomial.eval_one]
-  omega
-
-private theorem complete {x : Bits} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (hf : ChainsUnitParallelBatchingTotalTardinessFeasible i) :
-    ∃ c, (bitEncode c).length ≤ budget.eval x.length ∧ Valid i c := by
-  obtain ⟨C, L, hCL, hinj, hp, hsum⟩ := compress hw hf
-  let n := i.1.1.1.length
-  have hn : n ≤ x.length := by
-    have hj := (decode_pair_fields (decode_pair_fields (decode_pair_fields hx).1).1).1
-    apply (decoded_list_length_le hj).trans
-    have := length_frames x
-    have := length_frames (firstFrame x)
-    have := length_frames (firstFrame (firstFrame x))
+    have hd := PolyRaw.length_encode_mem_le (List.get_mem i.1.1.1 t)
+    refine (PolyRaw.length_encode_nat_mono ht).trans ((PolyRaw.length_encode_add_le _ _).trans ?_)
+    simp only [PolyRaw.length_encode_prod, deadline] at hd ⊢
     omega
-  let f (k : ℕ) := if hk : k < n then C ⟨k, hk⟩ - date i k else 0
-  have fe (t : Fin n) : f t.val = C t - date i t.val := by simp [f]
-  let P (k) := ∑ j ∈ Finset.range k, f j
-  have step (t : Fin n) : P (t.val + 1) = P t.val + (C t - date i t.val) := by
-    rw [show P (t.val + 1) = P t.val + f t.val from Finset.sum_range_succ f t.val, fe]
-  have le (k : ℕ) (h : k ≤ n) : P k ≤ P n :=
-    Finset.sum_le_sum_of_subset (Finset.range_mono h)
-  have hK : P n ≤ i.1.1.2 := by
-    unfold P
-    rw [← Fin.sum_univ_eq_sum_range]
-    simpa only [fe, date_eq] using hsum
-  have hB : P n ≤ x.length * x.length := by
-    apply le_trans _ (Nat.mul_le_mul hn hn)
-    have hb := Finset.sum_le_card_nsmul (Finset.range n) f n fun j hj => by
-      have hj' := Finset.mem_range.mp hj
-      simp only [f, dite_eq_left hj']
-      exact (Nat.sub_le _ _).trans (hCL ⟨j, hj'⟩).2.1
-    simpa [P] using hb
-  let r (t : Fin n) := makeRow t.val (C t) (L t) (date i t.val) (P t.val)
-  have mem (t : Fin n) : r t ∈ List.ofFn r := List.mem_ofFn.mpr ⟨t, rfl⟩
-  have pos : 0 < n := lt_trans hw.2.1 hw.2.2
-  refine ⟨(n, List.ofFn r), cert_length r hn (fun t => ?_), input_iff.mpr ⟨rfl, hw⟩,
-    ⟨_, mem ⟨0, pos⟩, rfl⟩, ?_⟩
-  · exact row_length _ _ _ _ _ _ (lt_of_lt_of_le t.isLt hn) ((hCL t).2.1.trans hn)
-      (lt_trans (hCL t).2.2 (lt_of_lt_of_le hw.2.2 hn)) ((le _ t.isLt.le).trans hB)
-  intro a ha
-  obtain ⟨t, rfl⟩ := List.mem_ofFn.mp ha
-  refine ⟨?_, ?_, ?_⟩
-  · simp only [RowOk, r, makeRow, ticks, idx, finish, lane, total, spent, delay, due,
-      List.length_replicate]
-    refine ⟨trivial, (hCL t).1, (hCL t).2.2, ?_, trivial, fun h => ?_⟩
-    · rw [← step]
-      exact not_lt.mpr ((le _ t.isLt).trans hK)
-    · exact ⟨min_eq_left h.le, by omega⟩
-  · intro h
-    have hne : t.val + 1 ≠ n := by simpa [ticks, r, makeRow] using h
-    refine ⟨_, mem ⟨t.val + 1, by omega⟩, ?_⟩
-    simp [ticks, idx, r, makeRow]
-  · intro b hb
-    obtain ⟨u, rfl⟩ := List.mem_ofFn.mp hb
-    simp only [Compatible, r, makeRow, finish, lane, idx, ticks, spent, total,
-      List.length_replicate]
-    refine ⟨fun e l => congrArg Fin.val (hinj t u e l), hp t u, fun h => ?_⟩
-    rw [← h, step]
+  · have := PolyRaw.length_le_encode_list i.1.1.1
+    simp only [PolyRaw.length_encode_prod, List.length_ofFn]
+    omega
 
 /-- **PARALLEL BATCHING `1|chains;p_i=1;p-batch;b<n|ΣT_i` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/
 public theorem chainsUnitParallelBatchingTotalTardiness_mem_NP :
     chainsUnitParallelBatchingTotalTardinessDec ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_prod hn hn
-  have ht := polyDecodable_prod hn hp
-  have hi : PolyDecodable Instance := polyDecodable_prod (polyDecodable_prod
-    (polyDecodable_prod (polyDecodable_list ht) hn) (polyDecodable_list hp)) hn
-  have hb := polyDecodable_list polyDecodable_bool
-  have hr : PolyDecodable Row := polyDecodable_prod (polyDecodable_prod hn ht)
-    (polyDecodable_prod hb (polyDecodable_prod hb (polyDecodable_prod hb hb)))
-  have hc : PolyDecodable Cert := polyDecodable_prod hn (polyDecodable_list hr)
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧
-    ChainsUnitParallelBatchingTotalTardinessFeasible i) (check := Valid) hi hc budget
-    (fun x => ?_) checks_valid (fun _ _ h => sound h) (fun x i hx hg => ?_)
-  · cases hx : bitDecode (α := Instance) x <;>
-      simp [chainsUnitParallelBatchingTotalTardinessDec, hx]
-  · obtain ⟨c, hlen, hc⟩ := complete hx hg.1 hg.2
-    exact ⟨c, hc, hlen⟩
+  have hn := polyCanonical_nat
+  have hp := polyCanonical_prod hn hn
+  have hd := polyDecodable_nat
+  have hq := polyDecodable_prod hd hd
+  refine mem_NP_of_polyRaw
+    (polyCanonical_prod (polyCanonical_prod (polyCanonical_prod (polyCanonical_list
+      (polyCanonical_prod hn hp)) hn) (polyCanonical_list hp)) hn)
+    (polyDecodable_prod (polyDecodable_prod (polyDecodable_prod (polyDecodable_list
+      (polyDecodable_prod hd hq)) hd) (polyDecodable_list hq)) hd)
+    (polyCanonical_list hn) (polyDecodable_list hd)
+    (P := fun i => WellFormed i ∧ ChainsUnitParallelBatchingTotalTardinessFeasible i) (fun x => ?_)
+    polyCheck (fun _ _ => sound) (Polynomial.X * (2 * Polynomial.X + 1)) fun i ⟨hw, hf⟩ => by
+      simpa using complete hw hf
+  cases hx : bitDecode (α := Instance) x <;>
+    simp [chainsUnitParallelBatchingTotalTardinessDec, hx]
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsUnitParallelBatchingTotalTardiness

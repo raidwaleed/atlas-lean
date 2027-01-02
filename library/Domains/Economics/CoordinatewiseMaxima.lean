@@ -90,57 +90,17 @@ public theorem isPureNash_iff_forall_potential_le
     have hconv : ConvexOn ℝ (Set.pi Set.univ S) (fun z => -F z) := hConcave.neg
     have hdir : ∀ i, ∀ t ∈ S i, 0 ≤ (-fderiv ℝ F x') (Function.update x' i t - x') := by
       intro i t ht
-      set T : Set (ι → ℝ) :=
-        Set.pi Set.univ (Function.update (fun j => ({x' j} : Set ℝ)) i (S i))
-      have hTsub : T ⊆ Set.pi Set.univ S := by
-        intro z hz j _
-        have hzj := hz j (Set.mem_univ j)
-        by_cases h : j = i
-        · subst h
-          simpa using hzj
-        · rw [Function.update_of_ne h, Set.mem_singleton_iff] at hzj
-          rw [hzj]
-          exact (x j).2
-      have hTconv : Convex ℝ T := by
-        refine convex_pi fun j _ => ?_
-        by_cases h : j = i
-        · subst h
-          simpa using hConvex j
-        · rw [Function.update_of_ne h]
-          exact convex_singleton _
-      have hxT : x' ∈ T := by
-        intro j _
-        by_cases h : j = i
-        · subst h
-          rw [Function.update_self]
-          exact (x j).2
-        · rw [Function.update_of_ne h]
-          rfl
-      have huT : Function.update x' i t ∈ T := by
-        intro j _
-        by_cases h : j = i
-        · subst h
-          simpa using ht
-        · rw [Function.update_of_ne h, Function.update_of_ne h]
-          rfl
-      have hmin : IsMinOn (fun z => -F z) T x' := by
+      have hu : Function.update x' i t ∈ Set.pi Set.univ S :=
+        (Set.update_mem_pi_iff_of_mem hx'mem).2 fun _ => ht
+      have hmin : IsMinOn (fun z => -F z) (segment ℝ x' (Function.update x' i t)) x' := by
         intro z hz
-        have hzi : z i ∈ S i := by simpa using hz i (Set.mem_univ i)
-        have hzeq : z = Function.update x' i (z i) := by
-          funext j
-          by_cases h : j = i
-          · subst h
-            simp
-          · rw [Function.update_of_ne h]
-            have hzj := hz j (Set.mem_univ j)
-            rwa [Function.update_of_ne h, Set.mem_singleton_iff] at hzj
-        have hle := hcoord i ⟨z i, hzi⟩
-        have hFz : F z = F (Function.update x' i (z i)) := congrArg F hzeq
-        change -F x' ≤ -F z
-        simp only at hle
-        linarith
+        -- every point of the segment differs from `x'` in coordinate `i` only
+        obtain ⟨a, ha, rfl⟩ : z ∈ Function.update x' i '' segment ℝ (x' i) t := by
+          rwa [Pi.image_update_segment, Function.update_eq_self]
+        exact neg_le_neg (hcoord i ⟨a, (hConvex i).segment_subset (x i).2 ht ha⟩)
       exact (MathlibExt.Analysis.Convex.FirstOrderCondition.isMinOn_iff_forall_fderiv_nonneg
-        (hconv.subset hTsub hTconv) hxT hG).1 hmin _ huT
+        (hconv.subset (hconv.1.segment_subset hx'mem hu) (convex_segment _ _))
+        (left_mem_segment ℝ _ _) hG).1 hmin _ (right_mem_segment ℝ _ _)
     set y' : ι → ℝ := fun i => (y i : ℝ)
     have hy'mem : y' ∈ Set.pi Set.univ S := fun i _ => (y i).2
     have hsum : y' - x' = ∑ i, (Function.update x' i (y' i) - x') := by

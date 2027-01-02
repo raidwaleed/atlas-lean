@@ -32,7 +32,7 @@ A lower-degree representative $P$ of the power function $a\mapsto a^m$ gives the
 
 ## Related results
 
-- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](consecutive-residues.md)
+- [Vanishing on consecutive residues annihilates every coefficient after factorial scaling](factorial-annihilation.md)
 - [Consecutive-factor products attain the two least degrees for null polynomials](basic-null-polynomials.md)
 
 ## Sources

@@ -9,6 +9,7 @@ Multivariate expressivity bounds and depth-width tradeoffs for feedforward netwo
 - [Exponential-in-depth lower bound on ReLU linear regions](deep-relu-linear-region-lower-bound.md)
 - [Width-bounded universal approximation for deep ReLU networks](width-bounded-relu-universal-approximation.md)
 - [Eldan–Shamir radial depth separation between two and three layers](radial-function-depth-separation.md)
+- [Least squared error of an affine approximation to a quadratic on an interval](affine-approximation-error-for-a-quadratic-on-an-interval.md)
 - [Depth-width separation for the Euclidean ball and smooth functions](smooth-function-depth-separation.md)
 - [Compositional approximation without the curse of dimensionality](hierarchical-compositional-approximation.md)
 - [Smoothness unit ball on a cube](cube-smoothness-unit-ball.md)

@@ -9,42 +9,29 @@ module
 
 public import CSLibExt.Complexity.NPComplete.L21LabelingDefs
 public import CSLibExt.Computability.Complexity.Defs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
-import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import Mathlib.Tactic.Linarith
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 
 /-!
 # L(2,1)-LABELING belongs to NP
 
-The first part of the certificate is an ordinary GRAPH COLORING certificate on the very same
-input. Its verifier checks the edge list, including the absence of duplicate and reversed edges.
-Halving the labels and rounding down gives a proper coloring with `K` colors when `K > 0`.
+The verifier checks that the decoded instance has a positive vertex count and span bound,
+with in-range endpoints, no loops and no repeated edges in either orientation. For each edge
+it requires a row in each direction giving the endpoint labels and a natural number strictly
+between them. The verifier checks each starting label against the span bound. On the listed
+edges, comparing rows enforces consistent labels and different labels for distinct neighbors
+of the same vertex. Isolated vertices need no rows.
 
-The second part gives both orientations of each edge, with the labels of its ends and an integer
-strictly between them. This lets the verifier use only order and equality tests on the binary
-fields. It compares every two rows: a starting vertex must have the same label at every
-occurrence, and rows starting together must give distinct neighbors different labels. Both
-orientations are required for each listed edge, so each of its ends occurs as a starting vertex.
-Extra rows do not affect soundness. Isolated vertices need no rows, even when the binary vertex
-count is exponentially larger than the input length.
-
-For an input of length `N`, the witness constructed from a labeling uses two rows per edge.
-All five numbers in each row have at most `N + 1` bits, giving a quadratic bound including
-the auxiliary coloring certificate and all delimiters.
+For a well-formed instance with a feasible labeling and canonical encoding of length `N`,
+we construct an accepted witness with two rows per edge and at most `N * (14 * N + 1)` bits.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.L21Labeling
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open MetaMathlibExt BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding FrameLoop
-open Cslib.Complexity.PolyTimeKit Cslib.Complexity.FramedCNF
-open GraphColoring.Verification (gcCheck ok witness_length_le)
-open DecodedInputTests
+open Cslib.Complexity.PolyTimeKit
 
 /-! ### The certificate on decoded data -/
 
@@ -131,15 +118,6 @@ private theorem feasible_of_rows {i : L21LabelingInstance} {rs : List Row}
     rw [le_abs]
     omega
 
-private theorem coloring_of_labels {i : L21LabelingInstance} (hk : 0 < i.2.2)
-    (hf : L21LabelingFeasible i) : GraphColoring.GraphColoringFeasible i := by
-  obtain ⟨f, hb, ha, -⟩ := hf
-  refine ⟨SimpleGraph.Coloring.mk (fun v => ⟨f v / 2, by have := hb v; omega⟩) ?_⟩
-  intro x y h e
-  have he : f x / 2 = f y / 2 := congrArg Fin.val e
-  have := le_abs.mp (ha x y h)
-  omega
-
 private def boundedRow (i : L21LabelingInstance) (r : Row) : Prop :=
   r.1.1 < i.1 ∧ r.1.2 < i.1 ∧ r.2.1.1 ≤ i.2.2 ∧ r.2.1.2 ≤ i.2.2 ∧ r.2.2 ≤ i.2.2
 
@@ -198,124 +176,52 @@ private theorem rows_of_feasible {i : L21LabelingInstance} (hw : WellFormed i)
     have hy := hb y
     exact ⟨x.isLt, y.isLt, hx, hy, by dsimp only; omega⟩
 
--- Bit-string examples run the decoded predicates directly.
-private def rawRows (x w : List Bool) : Bool :=
-  match bitDecode (α := L21LabelingInstance) x, bitDecode (α := List Row) w with
-  | some i, some rs => checkRows i rs
-  | _, _ => false
+private def check (z : L21LabelingInstance × List Row) : Bool :=
+  letI : Decidable (WellFormed z.1) := by unfold WellFormed; infer_instance
+  decide (WellFormed z.1) && checkRows z.1 z.2
 
-private theorem rawRows_eq {x w : List Bool} {i : L21LabelingInstance} {rs : List Row}
-    (hx : bitDecode x = some i) (hw : bitDecode w = some rs) : rawRows x w = checkRows i rs := by
-  simp [rawRows, hx, hw]
-
-private def positiveFields (x : List Bool) : Bool :=
-  match bitDecode (α := L21LabelingInstance) x with
-  | some i => decide (0 < i.1 ∧ 0 < i.2.2)
-  | none => false
-
-private theorem positiveFields_iff {x : List Bool} {i : L21LabelingInstance}
-    (hx : bitDecode x = some i) : positiveFields x = true ↔ 0 < i.1 ∧ 0 < i.2.2 := by
-  simp [positiveFields, hx]
-
-private def verify (q : List Bool × List Bool) : Bool :=
-  gcCheck q.1 (firstFrame q.2) && positiveFields q.1 &&
-    (bitDecode (α := List Row) (afterFrame q.2)).isSome && rawRows q.1 (afterFrame q.2)
-
-private abbrev Cert := List (ℕ × ℕ) × List Row
-
-private def check (i : L21LabelingInstance) (c : Cert) : Prop :=
-  ok i.1 i.2.2 i.2.1 c.1 = true ∧ (0 < i.1 ∧ 0 < i.2.2) ∧ checkRows i c.2 = true
-
-private theorem checkPoly : Checks (fun z : L21LabelingInstance × Cert => check z.1 z.2) := by
-  have h := Reads.self (α := L21LabelingInstance × Cert)
-  have rs := h.snd.snd
-  have k := h.fst.snd.snd
-  unfold check
-  apply Checks.and
-  · -- Use the given span as the color bound, rather than the number of vertices.
-    refine ⟨_, (StreamScan.polyPair polyFirstFrame (polyAfterFrame.comp polyFirstFrame)).comp
-      GraphColoring.Verification.isPolyTime_gcCheck, ?_⟩
-    intro s z hz
-    obtain ⟨hi, hc⟩ := decode_pair_fields hz
-    simp only [Function.comp_apply, gcCheck, hi, (decode_pair_fields hc).1]
-  apply Checks.and ((Checks.lt (.const 0) h.fst.fst).and (Checks.lt (.const 0) k))
-  simp only [checkRows, Bool.and_eq_true, List.all_eq_true, covers, List.any_eq_true,
-    decide_eq_true_eq, fits_iff, compatible_iff, Prod.ext_iff, Prod.fst_swap, Prod.snd_swap,
-    ne_eq, ← not_lt]
-  apply Checks.and
-  · apply Checks.and
-    · apply Checks.all h.fst.snd.fst
-      apply Checks.and
-      · apply Checks.any rs.lift
-        exact (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst.fst).and
-          (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.fst.snd)
-      · apply Checks.any rs.lift
-        exact (Checks.eq Reads.self.fst.snd.snd Reads.self.snd.fst.fst).and
-          (Checks.eq Reads.self.fst.snd.fst Reads.self.snd.fst.snd)
-    · apply Checks.all rs
-      have r := (Reads.self (α := (L21LabelingInstance × Cert) × Row)).snd
-      have a := r.snd.fst.fst
-      have b := r.snd.fst.snd
-      have m := r.snd.snd
-      exact (Checks.lt k.lift a).not.and (((Checks.lt a m).and (Checks.lt m b)).or
-        ((Checks.lt b m).and (Checks.lt m a)))
-  · apply Checks.all rs
-    apply Checks.all rs.lift
-    have t := Reads.self (α := ((L21LabelingInstance × Cert) × Row) × Row)
-    have r := t.fst.snd
-    have s := t.snd
-    exact ((Checks.eq r.fst.fst s.fst.fst).imp ((Checks.eq r.snd.fst.fst s.snd.fst.fst).and
-      ((Checks.eq r.fst.snd s.fst.snd).or (Checks.eq r.snd.fst.snd s.snd.fst.snd).not))).and
-      ((Checks.eq r.fst.snd s.fst.fst).imp (Checks.eq r.snd.fst.snd s.snd.fst.fst))
+private theorem checkPoly : PolyRaw check := by
+  unfold check checkRows fits compatible
+  simp only [WellFormed, ← List.dedup_eq_self, Bool.decide_and, List.decide_forall_mem,
+    ne_eq, decide_not, covers, Prod.swap]
+  fun_prop
 
 /-- **L(2,1)-LABELING belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
 public theorem l21Labeling_mem_NP :
     l21LabelingDec ∈ Cslib.Complexity.NP := by
-  classical
-  have hn := polyDecodable_nat
-  have pair := polyDecodable_prod hn hn
-  have edges := polyDecodable_list pair
-  have inst := polyDecodable_prod hn (polyDecodable_prod edges hn)
-  have rows := polyDecodable_list (polyDecodable_prod pair (polyDecodable_prod pair hn))
-  refine mem_NP_of_checks (good := fun i => WellFormed i ∧ L21LabelingFeasible i)
-    inst (polyDecodable_prod edges rows) (Polynomial.C 100 * (Polynomial.X + 1) ^ 2)
-    (fun x => ?_) checkPoly (fun i c h => ?_) (fun x i hx hg => ?_)
+  have cNat := polyCanonical_nat
+  have dNat := polyDecodable_nat
+  have cPair := polyCanonical_prod cNat cNat
+  have dPair := polyDecodable_prod dNat dNat
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ L21LabelingFeasible i)
+    (polyCanonical_prod cNat (polyCanonical_prod (polyCanonical_list cPair) cNat))
+    (polyDecodable_prod dNat (polyDecodable_prod (polyDecodable_list dPair) dNat))
+    (polyCanonical_list (polyCanonical_prod cPair (polyCanonical_prod cPair cNat)))
+    (polyDecodable_list (polyDecodable_prod dPair (polyDecodable_prod dPair dNat)))
+    (fun x => ?_) checkPoly (fun i rs h => ?_)
+    (Polynomial.X * (Polynomial.C 14 * Polynomial.X + 1)) (fun i h => ?_)
   · cases hx : bitDecode (α := L21LabelingInstance) x <;> simp [l21LabelingDec, hx]
-  · obtain ⟨hc, ⟨hn, hk⟩, hr⟩ := h
-    exact ⟨⟨hn, (GraphColoring.Verification.sound hc).1, hk⟩, feasible_of_rows hr⟩
-  · obtain ⟨hw, hf⟩ := hg
-    obtain ⟨cs, hc, hcs, hbcs⟩ := GraphColoring.Verification.complete (n := i.1)
-      (es := i.2.1) (K := i.2.2) hw.2.1 (coloring_of_labels hw.2.2 hf)
-    obtain ⟨rs, hr, hl, hb⟩ := rows_of_feasible hw hf
-    refine ⟨(cs, rs), ⟨hc, ⟨hw.1, hw.2.2⟩, hr⟩, ?_⟩
-    have hE := decoded_middle_list_length_le hx
-    have colors := witness_length_le cs (2 * i.2.1.length) hbcs
-    obtain ⟨u, rest, rfl, hu, ht⟩ := decoded_pair_parts hx
-    obtain ⟨e, k, rfl, _, hk⟩ := decoded_pair_parts ht
-    have su := length_normalizeNat_le u
-    have sk := length_normalizeNat_le k
-    simp only [normalizeNat_eq_encode_decode, BinaryNatEncoding.length_encodeNat,
-      Option.some.inj hu, Option.some.inj hk] at su sk
-    let N := (delimit u ++ (delimit e ++ k)).length
-    have hrow : ∀ r ∈ rs, (bitEncode r).length ≤ 13 * (N + 1) + 6 := by
+  · simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
+    exact ⟨h.1, feasible_of_rows h.2⟩
+  · obtain ⟨rs, hr, hl, hb⟩ := rows_of_feasible h.1 h.2
+    refine ⟨rs, by simp [check, h.1, hr], ?_⟩
+    have hlen : rs.length ≤ (bitEncode i).length := by
+      have := length_le_length_bitEncode i.2.1
+      simp only [length_bitEncode_prod]
+      omega
+    have hrow : ∀ r ∈ rs, (bitEncode r).length ≤ 7 * (bitEncode i).length := by
       intro r h
       obtain ⟨hu, hv, ha, hb, hm⟩ := hb r h
-      have := (Nat.size_le_size hu.le).trans su
-      have := (Nat.size_le_size hv.le).trans su
-      have := (Nat.size_le_size ha).trans sk
-      have := (Nat.size_le_size hb).trans sk
-      have := (Nat.size_le_size hm).trans sk
-      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode, N,
-        List.length_append, length_delimit]
+      have := Nat.size_le_size hu.le
+      have := Nat.size_le_size hv.le
+      have := Nat.size_le_size ha
+      have := Nat.size_le_size hb
+      have := Nat.size_le_size hm
+      simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
       omega
-    have hrows := length_bitEncode_list_le hrow
-    rw [hl] at hrows
-    rw [hcs] at colors
-    rw [length_bitEncode_prod]
-    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_add,
-      Polynomial.eval_X, Polynomial.eval_one]
-    change i.2.1.length ≤ N at hE
-    nlinarith
+    simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_add, Polynomial.eval_X,
+      Polynomial.eval_one]
+    exact (length_bitEncode_list_le hrow).trans (Nat.mul_le_mul hlen (by omega))
 
 end MetaMathlibExt.Complexity.NPComplete.L21Labeling

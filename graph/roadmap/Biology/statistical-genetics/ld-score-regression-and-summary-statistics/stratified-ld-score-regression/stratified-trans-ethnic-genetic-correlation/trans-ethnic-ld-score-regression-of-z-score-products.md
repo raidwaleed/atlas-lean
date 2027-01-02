@@ -1,31 +1,30 @@
 # Trans-ethnic LD score regression of z-score products
 
-Let two populations $p = 1, 2$ have GWAS of the same trait with sample sizes $N_1, N_2$ and no sample overlap. Model each SNP $k$ as having per-allele causal effects $(\beta_{1k}, \beta_{2k})$ in the two populations, with genotype standard deviations $\sigma_{pk}$, LD (Pearson correlation) $r_{pjk}$ between SNPs $j$ and $k$ in population $p$, and annotations $a_C(k)$ (binary or continuous) for categories $C$. Treat the causal effects as random: $\mathbb E[\beta_{pk}] = 0$, effects at distinct SNPs are uncorrelated within and across populations, $\operatorname{Cov}(\beta_{pk}, \beta_{p'l}) = 0$ for $k \ne l$ and all $p, p'$, and the effects are independent of the sampling noise. Assume the per-SNP trans-ethnic covariance of causal effects is linear in the annotations,
+Let two populations $p=1,2$ have association studies of the same trait with $N_1$ and $N_2$ individuals, and let $1,\dots,M$ be the SNPs. Let $a_C(k)$ be real numbers, the values of finitely many annotations $C$ at the SNPs $k$, and let $\theta_C$ be real coefficients. On a probability space let $\beta_{pk}$ be the per-allele causal effect of SNP $k$ in population $p$ and $e_{pj}$ the sampling noise at SNP $j$ in population $p$, random variables such that
 
-$$\operatorname{Cov}(\beta_{1k}, \beta_{2k}) = \sum_C a_C(k)\,\theta_C .$$
+- the effects are square integrable with $\mathbb E[\beta_{pk}]=0$, and $\mathbb E[\beta_{pk}\beta_{pl}]=0$ for $k\ne l$ in each population $p$;
+- $\operatorname{Cov}(\beta_{1k},\beta_{2k})=\sum_Ca_C(k)\,\theta_C$ for every $k$, and $\operatorname{Cov}(\beta_{1k},\beta_{2l})=0$ for $k\ne l$;
+- the noise is integrable with $\mathbb E[e_{pj}]=0$, the vectors $(e_{1j})_j$ and $(e_{2j})_j$ are independent, and the vector of all effects is independent of the vector of all noise terms.
 
-Approximate the marginal z-score of SNP $j$ in population $p$, for small effects and standardized genotypes, by
+For real numbers $r_{pjk}$ (the linkage disequilibrium between SNPs $j$ and $k$ in population $p$) and $\sigma_{pk}$ (the genotype standard deviation of SNP $k$ in population $p$) put
 
-$$Z_{pj} = \sqrt{N_p}\sum_k r_{pjk}\,\sigma_{pk}\beta_{pk} + e_{pj},$$
+$$Z_{pj}=\sqrt{N_p}\sum_kr_{pjk}\,\sigma_{pk}\,\beta_{pk}+e_{pj},\qquad\ell_\times(j,C)=\sum_kr_{1jk}\,r_{2jk}\,\sigma_{1k}\,\sigma_{2k}\,a_C(k).$$
 
-with sampling noise $e_{pj}$ of mean zero, independent of the effects and, because the samples do not overlap, independent between the two populations. Under this approximation the product of marginal z-scores of SNP $j$ satisfies
+Then for every SNP $j$
 
-$$\mathbb E\bigl[Z_{1j}Z_{2j}\bigr] = \sqrt{N_1N_2}\sum_C \ell_\times(j, C)\,\theta_C, \qquad
-\ell_\times(j, C) = \sum_k r_{1jk}\,r_{2jk}\,\sigma_{1k}\sigma_{2k}\,a_C(k),$$
+$$\mathbb E[Z_{1j}Z_{2j}]=\sqrt{N_1N_2}\sum_C\ell_\times(j,C)\,\theta_C.$$
 
-so for the actual marginal statistics the identity holds approximately, to the accuracy of the marginal-score approximation; here $\ell_\times(j,C)$ is the trans-ethnic LD score of SNP $j$ with respect to $C$, computed from population-matched reference panels. The coefficients $\theta_C$ are estimated by weighted least squares of $Z_{1j}Z_{2j}$ on the $\ell_\times(j,C)$. The trans-ethnic genetic covariance of a binary annotation $C$ is then
+See [Weighted least-squares fit of trans-ethnic z-score products](weighted-least-squares-fit-of-trans-ethnic-z-score-products.md) for estimates of the coefficients $\theta_C$, and [Trans-ethnic genetic covariance and heritability of a SNP category](trans-ethnic-genetic-covariance-and-heritability-of-a-snp-category.md) for the quantities of a category that are computed from such coefficients.
 
-$$\rho_g(C) = \sum_{j \in C}\sum_{C'} a_{C'}(j)\,\theta_{C'},$$
+## Remarks
 
-summing the fitted per-SNP covariances over the SNPs in $C$ using all annotations $C'$ in the model; population-specific heritabilities $h^2_{g1}(C), h^2_{g2}(C)$ are obtained the same way from single-population LD score regressions.
+In the small-effect approximation with standardised genotypes, $r_{pjk}$ is the Pearson correlation of the genotypes at $j$ and $k$ in population $p$. A one-standard-deviation change at $k$ corresponds to the effect $\sigma_{pk}\beta_{pk}$ because $\beta_{pk}$ is measured per allele. These choices explain the coefficients of the approximation; the expectation identity is exact for the displayed model. This is not part of the formal statement.
 
-## Depends on
+The number $\ell_\times(j,C)$ is called the trans-ethnic LD score of SNP $j$ with respect to $C$; in practice it can be computed from reference panels matched to the two populations. In applications $Z_{pj}$ can be taken as an approximation of the marginal z-score of SNP $j$ in the study of population $p$; the identity is exact for $Z_{pj}$, and holds for the observed statistics only as far as this approximation does. The statement needs no assumption on the residuals of the individual phenotypes in the two studies. The independence of the two noise vectors is an assumption that is made for studies without common individuals. It does not remove the terms with $k\ne l$ in the proof below, which concern the effects and not the noise. The model has effects per allele, so the genotype standard deviations $\sigma_{pk}$, which depend on the allele frequencies, appear in the formula. This is not part of the formal statement.
 
-- [Random-effects model of stratified LD-score regression](../model.md)
+## Proof sketch
 
-## Expansion
-
-Multiplying the two populations' expressions gives a double sum $N_1^{1/2}N_2^{1/2}\sum_{k}\sum_{l} r_{1jk}r_{2jl}\,\sigma_{1k}\sigma_{2l}\,\beta_{1k}\beta_{2l}$ plus terms containing the noise, where $\sigma_{pk}\beta_{pk}$ is SNP $k$'s per-standardized-genotype effect in population $p$. The noise terms have mean zero: $e_{1j}$ and $e_{2j}$ are independent of each other, because the samples do not overlap, and of the effects. In the double sum, $\mathbb E[\beta_{1k}\beta_{2l}] = \operatorname{Cov}(\beta_{1k}, \beta_{2l})$ because the effects are centred, and this vanishes for $k \ne l$ by the cross-SNP assumption; non-overlapping samples alone would not remove those terms, since they concern the effects and not the noise. What remains is $\sqrt{N_1N_2}\sum_k r_{1jk}r_{2jk}\sigma_{1k}\sigma_{2k}\operatorname{Cov}(\beta_{1k},\beta_{2k})$; substituting the linear annotation model yields the regression. A category is enriched for trans-ethnic covariance when SNPs in strong LD with it (in both populations) have larger z-score products. Modelling per-allele rather than per-standardized-genotype effects lets allele-frequency differences between populations enter through $\sigma_{pk}$ instead of being confused with effect-size differences.
+Multiplying the two expressions gives the double sum $\sqrt{N_1N_2}\sum_k\sum_lr_{1jk}r_{2jl}\,\sigma_{1k}\sigma_{2l}\,\beta_{1k}\beta_{2l}$ and three terms that contain noise. The latter have mean zero, because $e_{1j}$ and $e_{2j}$ are centred, independent of each other and of the effects. In the double sum $\mathbb E[\beta_{1k}\beta_{2l}]=\operatorname{Cov}(\beta_{1k},\beta_{2l})$, because the effects are centred, and this vanishes for $k\ne l$. What remains is $\sqrt{N_1N_2}\sum_kr_{1jk}r_{2jk}\sigma_{1k}\sigma_{2k}\operatorname{Cov}(\beta_{1k},\beta_{2k})$, and inserting the linear annotation model gives the formula.
 
 ## Sources
 

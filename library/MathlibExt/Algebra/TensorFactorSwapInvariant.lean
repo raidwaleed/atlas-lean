@@ -140,9 +140,7 @@ private theorem flatten_action (A B : SpecialLinearGroup (Fin 4) ℂ)
   ext ⟨u,v⟩ a
   simp only [Matrix.mul_apply, flatten, tensorAction, Fintype.sum_prod_type, kronecker_apply,
     transpose_apply, Finset.mul_sum]
-  apply Finset.sum_congr rfl; intro i _
-  apply Finset.sum_congr rfl; intro j _
-  apply Finset.sum_congr rfl; intro k _
+  iterate 3 (apply Finset.sum_congr rfl; intro _ _)
   ring
 
 private theorem square_det_invariant (A B : SpecialLinearGroup (Fin 4) ℂ)
@@ -173,15 +171,10 @@ private theorem square_det_invariant (A B : SpecialLinearGroup (Fin 4) ℂ)
 
 private theorem map_square {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S)
     (F : Matrix V W R) : (square F).map f = square (F.map f) := by
-  have hh (x : Rows) (y : Half) :
-      f ((F ⊗ₖ (1 : Matrix V V R)) x y) = (F.map f ⊗ₖ (1 : Matrix V V S)) x y := by
-    simp [kroneckerMap_apply, Matrix.one_apply, apply_ite f]
-  have hf : (frame F).map f = frame (F.map f) := by
-    ext i (j | j)
-    · exact hh i j
-    · change f (3 • _ + _) = 3 • _ + _
-      simp only [map_add, map_nsmul, submatrix_apply, id_eq, hh]
-  exact congrArg (fun M => M.submatrix rowNumber.symm colNumber.symm) hf
+  refine congrArg (fun M => M.submatrix rowNumber.symm colNumber.symm)
+    (show (frame F).map f = frame (F.map f) from ?_)
+  ext i (j | j) <;>
+    simp [frame, legSwap, kroneckerMap_apply, Matrix.one_apply, apply_ite f, map_ofNat]
 
 /-- The determinant of `[H | 3sH + tH]`, where `F[(i,j),a] = X_(i,j,a)`, `H = F ⊗ I₁₆`,
 and `sH` and `tH` read row `(k,j,i,l)` and `(k,l,i,j)`, respectively, at row `(i,j,k,l)`.
@@ -218,6 +211,11 @@ private abbrev Sparse (K : Type*) := List (ℕ × K)
 private def value {K : Type*} [Field K] (r : Sparse K) (v : ℕ → K) : K :=
   (r.map fun e => e.2 * v e.1).sum
 
+/-- Over a field, prepending an index-coefficient pair to a sparse row adds the coefficient
+times the vector entry at that index to the row's value on any vector. -/
+private theorem value_cons {K : Type*} [field : Field K] (x : ℕ × K) (r : Sparse K) (v : ℕ → K) :
+    value (x :: r) v = x.2 * v x.1 + value r v := rfl
+
 private def addTerm {K : Type*} [Field K] [DecidableEq K] (i : ℕ) (c : K) : Sparse K → Sparse K
   | [] => if c = 0 then [] else [(i,c)]
   | (j,d) :: xs => if i < j then (i,c) :: (j,d) :: xs else if i = j then
@@ -229,31 +227,21 @@ private theorem value_addTerm {K : Type*} [Field K] [DecidableEq K] (i : ℕ) (c
   induction r with
   | nil => by_cases h : c = 0 <;> simp [addTerm, value, h]
   | cons hd tl ih =>
-    obtain ⟨j,d⟩ := hd
-    simp only [addTerm]
-    split
-    · simp [value]
-    · split
-      · subst j
-        split
-        · rename_i h
-          have hx : c * v i + d * v i = 0 := by rw [← add_mul, h, zero_mul]
-          simp [value, ← add_assoc, hx]
-        · simp [value, add_mul, add_assoc]
-      · change d * v j + value (addTerm i c tl) v = c * v i + (d * v j + value tl v)
-        rw [ih, add_left_comm]
+    obtain ⟨j, d⟩ := hd
+    by_cases h : i = j
+    · subst j
+      by_cases hz : c + d = 0 <;> simp [addTerm, value_cons, ← add_assoc, ← add_mul, hz]
+    · by_cases hlt : i < j <;> simp [addTerm, hlt, h, value_cons, ih, add_left_comm]
 
 private def addScaled {K : Type*} [Field K] [DecidableEq K] (c : K) (p r : Sparse K) : Sparse K :=
   p.foldr (fun x t => addTerm x.1 (c*x.2) t) r
 
 private theorem value_addScaled {K : Type*} [Field K] [DecidableEq K] (c : K) (p r : Sparse K)
     (v : ℕ → K) : value (addScaled c p r) v = c * value p v + value r v := by
+  unfold addScaled
   induction p with
-  | nil => simp [value, addScaled]
-  | cons x xs ih =>
-    change value (addTerm x.1 (c*x.2) (addScaled c xs r)) v = _
-    rw [value_addTerm, ih]
-    simp [value, mul_add, mul_assoc, add_assoc]
+  | nil => simp [value]
+  | cons x xs ih => simp [value_addTerm, value_cons, ih, mul_add, mul_assoc, add_assoc]
 
 -- On arbitrary input the checks below may fail; a success only uses genuine row combinations.
 private def clearPivot {K : Type*} [Field K] [DecidableEq K] (i : ℕ) (a : K) (p : Sparse K)
@@ -265,19 +253,16 @@ private def clearPivot {K : Type*} [Field K] [DecidableEq K] (i : ℕ) (a : K) (
 private theorem clearPivot_sound {K : Type*} [Field K] [DecidableEq K] (i : ℕ) (a : K)
     (p r : Sparse K) (v : ℕ → K) (ha : a ≠ 0) (hp : value ((i,a)::p) v = 0)
     (hr : value r v = 0) : value (clearPivot i a p r) v = 0 := by
-  cases r with
-  | nil => exact hr
-  | cons x xs =>
-    obtain ⟨k,b⟩ := x
-    by_cases h : k = i
-    · subst k
-      simp only [clearPivot, ↓reduceIte, value_addScaled]
-      change a * v i + value p v = 0 at hp
-      change b * v i + value xs v = 0 at hr
-      rw [eq_neg_of_add_eq_zero_right hp, eq_neg_of_add_eq_zero_right hr]
-      field_simp
-      ring
-    · simpa [clearPivot, h] using hr
+  rcases r with _ | ⟨⟨k, b⟩, xs⟩
+  · exact hr
+  by_cases h : k = i
+  · subst k
+    simp only [value_cons] at hp hr
+    simp only [clearPivot, ↓reduceIte, value_addScaled, eq_neg_of_add_eq_zero_right hp,
+      eq_neg_of_add_eq_zero_right hr]
+    field_simp
+    ring
+  · simpa [clearPivot, h] using hr
 
 private def pivots {K : Type*} [Field K] [DecidableEq K] (i : ℕ) : ℕ → List (Sparse K) → Bool
   | 0, _ => true
@@ -301,22 +286,16 @@ private theorem pivots_sound {K : Type*} [Field K] [DecidableEq K] (i k : ℕ)
       obtain ⟨⟨⟨hj, ha⟩, htail⟩, hnext⟩ := hp
       subst j
       have hr := hz _ (List.mem_of_find?_eq_some hf)
-      have hn := ih (i+1) _ hnext (by
-        intro x hx
-        obtain ⟨r, hmem, rfl⟩ := List.mem_map.mp hx
-        exact clearPivot_sound _ _ _ _ _ ha hr (hz _ hmem))
+      have hn := ih (i+1) _ hnext (List.forall_mem_map.mpr fun r hmem =>
+        clearPivot_sound _ _ _ _ _ ha hr (hz r hmem))
       intro t ht hb
-      by_cases he : t = i
-      · subst t
-        have ht0 : value p v = 0 := by
-          apply List.sum_eq_zero
-          intro x hx
-          obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hx
-          have ⟨hu₁,hu₂⟩ := htail u hu
-          rw [hn u.1 (by omega) (by omega), mul_zero]
-        change a * v i + value p v = 0 at hr
-        simpa [ht0, ha] using hr
-      · exact hn t (by omega) (by omega)
+      rcases ht.eq_or_lt with rfl | hlt
+      · have ht0 : value p v = 0 := by
+          refine List.sum_eq_zero (List.forall_mem_map.mpr fun u hu => ?_)
+          have ⟨hu₁, hu₂⟩ := htail u hu
+          rw [hn u.1 hu₁ (by omega), mul_zero]
+        simpa [value_cons, ht0, ha] using hr
+      · exact hn t hlt (by omega)
     · contradiction
 
 -- Each position in a four-by-four slice occurs in exactly one of the eight slices.
@@ -351,12 +330,9 @@ private abbrev witnessMatrix := square ((flatten specializedTensor).map (Int.cas
 private theorem halfEntry (r : Rows) (h : Half) :
     (((flatten specializedTensor).map (Int.castRingHom K)) ⊗ₖ (1 : Matrix V V K)) r h =
       if ((supportData r.1).1,r.2) = h then coeff r else 0 := by
-  obtain ⟨⟨i,j⟩, v⟩ := r
   obtain ⟨a, w⟩ := h
-  change ((if (supportData (i,j)).1 = a then ((supportData (i,j)).2 : ℤ) else 0 : ℤ) : K) *
-    (1 : Matrix V V K) v w = _
-  by_cases h₁ : (supportData (i,j)).1 = a <;> by_cases h₂ : v = w <;>
-    simp [coeff, h₁, h₂, Matrix.one_apply]
+  simp [kroneckerMap_apply, flatten, specializedTensor, coeff, Matrix.one_apply, mul_ite,
+    ← ite_and, and_comm]
 
 private def impulse (c : Fin 256) (a : K) (j : Fin 256) : K := if c = j then a else 0
 
@@ -365,17 +341,11 @@ private theorem frameEntry (i j : Fin 256) :
     witnessMatrix i j = impulse (cLeft r) (coeff r) j +
       3 * impulse (cRight (swapFirst r)) (coeff (swapFirst r)) j +
       impulse (cRight (swapBoth r)) (coeff (swapBoth r)) j := by
-  generalize hr : rowNumber.symm i = r
   change frame _ (rowNumber.symm i) (colNumber.symm j) = _
-  rw [hr]
   have hc (x : Cols) : colNumber x = j ↔ x = colNumber.symm j := colNumber.eq_symm_apply.symm
-  cases hj : colNumber.symm j with
-  | inl h =>
-    simp only [frame, fromCols_apply_inl, halfEntry]
-    simp [cLeft, cRight, impulse, hc, hj]
-  | inr h =>
-    simp only [frame, fromCols_apply_inr, legSwap, Matrix.add_apply, Matrix.smul_apply,
-      submatrix_apply, id_eq, halfEntry, nsmul_eq_mul]
+  cases hj : colNumber.symm j <;>
+    simp only [frame, fromCols_apply_inl, fromCols_apply_inr, legSwap, Matrix.add_apply,
+      Matrix.smul_apply, submatrix_apply, id_eq, halfEntry, nsmul_eq_mul] <;>
     simp [cLeft, cRight, impulse, hc, hj]
 
 private theorem certRow_value (i : Fin 256) (v : Fin 256 → K) :
@@ -391,18 +361,16 @@ private theorem certRow_value (i : Fin 256) (v : Fin 256 → K) :
   simp [add_assoc]
 
 private theorem witness_mod_ne_zero : witnessMatrix.det ≠ 0 := by
-  apply IsUnit.ne_zero
-  apply (isUnit_iff_isUnit_det _).mp
-  apply mulVec_injective_iff_isUnit.mp
-  intro v w eqv
-  have h₀ : witnessMatrix *ᵥ (v - w) = 0 := by rw [mulVec_sub, eqv, sub_self]
-  have hv := pivots_sound 0 256 _ (fun j => (v-w) (Fin.ofNat 256 j)) sparseCheck (by
+  refine ((isUnit_iff_isUnit_det _).mp (mulVec_injective_iff_isUnit.mp ?_)).ne_zero
+  apply (injective_iff_map_eq_zero witnessMatrix.mulVecLin).mpr
+  intro v h₀
+  have hv := pivots_sound 0 256 _ (fun j => v (Fin.ofNat 256 j)) sparseCheck (by
     intro r hr
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hr
     rw [certRow_value]
     exact congrFun h₀ i)
   funext i
-  exact sub_eq_zero.mp (by simpa using hv i.val (Nat.zero_le _) i.isLt)
+  simpa using hv i.val (Nat.zero_le _) i.isLt
 
 private theorem det_specialization_map {S : Type*} [CommRing S] (f : ℤ →+* S) :
     f (square (flatten specializedTensor)).det =
@@ -412,13 +380,10 @@ private theorem det_specialization_map {S : Type*} [CommRing S] (f : ℤ →+* S
 
 private theorem witness_nonzero :
     (square ((flatten specializedTensor).map (Int.castRingHom ℂ))).det ≠ 0 := by
-  have hm := witness_mod_ne_zero
-  have hz : (square (flatten specializedTensor)).det ≠ 0 := by
-    intro h
-    apply hm
-    rw [← det_specialization_map, h, map_zero]
   rw [← det_specialization_map]
-  exact Int.cast_ne_zero.mpr hz
+  apply Int.cast_ne_zero.mpr ∘ ne_zero_of_map (f := Int.castRingHom K)
+  rw [det_specialization_map]
+  exact witness_mod_ne_zero
 
 /-- For every complex tensor `T`, every `A, B ∈ SL₄(ℂ)` and every `C ∈ SL₈(ℂ)`, the
 factor-swap polynomial has the same value at `(A ⊗ B ⊗ C) T` as at `T`. -/

@@ -2,6 +2,9 @@
 
 The upper and lower central series, the nilpotency class and the agreement of the two series' lengths, the characterization of nilpotency class through iterated commutators, and the description of the commutator subgroup as the smallest normal subgroup with abelian quotient; closure of nilpotency under subgroups, quotients, direct products and extensions by a normal subgroup inside the upper central series; nilpotent groups are solvable, satisfy the normalizer condition, and have every nontrivial normal subgroup meeting the center. Commutators are $[x, y] = x y x^{-1} y^{-1}$. The characterizations of finite nilpotent groups are in [Finite nilpotent groups](../finite-nilpotent-groups/README.md). The [definition of a nilpotent group](../../nilpotent-group.md) and the [nontriviality of its center](../../nilpotent-group-nontrivial-center.md) are in the folder on commutators and Engel conditions; the Fitting subgroup is in the folder on Fitting and Frattini structure.
 
+Mathematics Subject Classification (MSC2020): 20F18.
+
+- [Nilpotent groups: core results](nilpotent-groups-core-results.md)
 - [Upper central series](upper-central-series.md)
 - [Lower central series](lower-central-series.md)
 - [Nilpotency class](nilpotency-class.md)

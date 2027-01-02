@@ -1,12 +1,12 @@
 # Hulten's theorem
 
-**Theorem.** In an [efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md), suppose equilibrium output $Y(A)$ is differentiable at $A$. Then, at $A$, for every producer $i$,
+**Theorem.** In an [efficient production economy with Hicks-neutral productivity](efficient-production-economy-with-hicks-neutral-productivity.md), let $A$ be a technology vector such that every technology vector in a neighbourhood of $A$ admits a competitive equilibrium. Suppose that equilibrium output $Y(A)$ is positive and differentiable at $A$, that nominal GDP $\sum_j p_j c_j$ of the equilibrium selected in the model at $A$ is positive, and that the selected equilibrium's gross outputs $y_j$ and final consumptions $c_j$ are continuous functions of the technology vector at $A$. Then, at $A$, for every producer $i$,
 
 $$\frac{\partial \log Y}{\partial \log A_i} = \lambda_i,$$
 
 the equilibrium sales share of producer $i$ in GDP.
 
-The source derives this from the first welfare theorem: the equilibrium solves the planner's problem, prices are the multipliers on the resource constraints, and the envelope theorem gives the derivative.
+The source derives this from the first welfare theorem: the equilibrium solves the planner's problem, prices are the multipliers on the resource constraints, and the envelope theorem gives the derivative. The step on prices needs them normalized so that $\sum_j p_j c_j = Y(A)$; this normalization is an assumption made on this page and is not attributed to the source.
 
 ## Depends on
 
@@ -22,7 +22,7 @@ A proof must write out:
 
 - the planner's problem: maximize $D(c)$ over feasible allocations given $A$, with $Y(A)$ its value, and the statement that competitive equilibria are planner optima, with the hypotheses this uses (constant returns, no distortions, local nonsatiation of $D$);
 - the envelope step: the derivative of the planner's value in $A_i$ equals the multiplier on good $i$'s resource constraint times $F_i$ at the optimum. This needs differentiability and a constraint qualification, or a direct supporting-hyperplane argument at a differentiable point;
-- the identification of the multipliers with equilibrium prices, normalized so that $\sum_j p_j c_j$ is the multiplier on income, which turns the derivative into $\lambda_i$.
+- the identification of the multipliers with equilibrium prices, normalized so that $\sum_j p_j c_j = Y(A)$, which makes the multiplier on income $1$ and turns the derivative into $\lambda_i$.
 
 ## Sources
 

@@ -133,7 +133,7 @@ private theorem rect_card (K : Type*) [Field K] [Finite K] (n m r : ℕ) :
   let _ := Fintype.ofFinite K
   by_cases hr : r ≤ m
   · let maps := (toLin' (R := K) (m := Fin n) (n := Fin m)).toEquiv.subtypeEquiv
-      (p := fun A ↦ A.rank = r) (q := fun f ↦ finrank K f.range = r) (fun _ ↦ Iff.rfl)
+      (p := fun A ↦ A.rank = r) (q := fun f ↦ finrank K f.range = r) (fun _ ↦ (by rw [← Matrix.finrank_range_mulVecLin]; exact Iff.rfl))
     let images := Equiv.sigmaSubtypeFiberEquivSubtype
       (fun f : (Fin m → K) →ₗ[K] (Fin n → K) ↦ f.range)
       (q := fun W ↦ finrank K W = r) (p := fun f ↦ finrank K f.range = r) (fun _ ↦ Iff.rfl)
@@ -190,11 +190,11 @@ private theorem compare_rank (K : Type*) [Field K] [Finite K] (n r : ℕ) :
       {x : X // finrank K (H x) = r} :=
     (e.toEquiv.subtypeEquiv (p := fun A => IsNilpotent A ∧ A.rank = r)
       (q := fun f : End K V => IsNilpotent f ∧ finrank K f.range = r)
-      (fun A => and_congr (IsNilpotent.map_iff (f := e) e.injective).symm Iff.rfl)).trans
+      (fun A => and_congr (IsNilpotent.map_iff (f := e) e.injective).symm (by rw [← Matrix.finrank_range_mulVecLin]; exact Iff.rfl))).trans
       (Equiv.subtypeSubtypeEquivSubtypeInter (fun f : End K V => IsNilpotent f)
         (fun f => finrank K f.range = r)).symm
   let er : {B : Matrix (Fin n) (Fin (n - 1)) K // B.rank = r} ≃
-      {y : Y // finrank K (F y) = r} := Matrix.toLin'.toEquiv.subtypeEquiv (fun _ => Iff.rfl)
+      {y : Y // finrank K (F y) = r} := Matrix.toLin'.toEquiv.subtypeEquiv (fun _ => (by rw [← Matrix.finrank_range_mulVecLin]; exact Iff.rfl))
   rw [Nat.card_congr en, Nat.card_congr er,
     group_by_image H (fun W => finrank K W = r), group_by_image F (fun W => finrank K W = r)]
   exact Finset.sum_congr rfl (fun W _ => he W.val)

@@ -3,12 +3,12 @@
 **Setting.** $N$ individuals occupy the nodes of a network; residents have fitness $1$ and mutants fitness $r > 0$. Under *birth–death updating*, at each step an individual is chosen to reproduce with probability proportional to fitness and its offspring replaces a neighbour chosen with probability proportional to edge weight. In a *switching network* $(G_1, G_2, \tau)$ the contact network alternates between the static networks $G_1$ and $G_2$ on the same node set, every $\tau$ time steps (or at Markovian random times). Let $\rho$ be the fixation probability of a single mutant placed uniformly at random, and compare with the Moran (complete-graph) value
 
 $$
-\rho_{\mathrm{Moran}} = \frac{1 - 1/r}{1 - 1/r^{N}} .
+\rho_{\mathrm{Moran}} = \frac{1 - 1/r}{1 - 1/r^{N}} \quad (r \ne 1), \qquad \rho_{\mathrm{Moran}} = \frac{1}{N} \quad (r = 1).
 $$
 
 A network is an *amplifier* of selection if $\rho > \rho_{\mathrm{Moran}}$ for $r > 1$ and $\rho < \rho_{\mathrm{Moran}}$ for $r < 1$, a *suppressor* if the reverse holds, and *isothermal* if $\rho = \rho_{\mathrm{Moran}}$.
 
-**Theorem.** If $G_1$ and $G_2$ are both isothermal (for undirected, possibly weighted networks: all nodes have equal weighted degree) and their union is connected, then for every $\tau\ge1$ the switching network $(G_1, G_2, \tau)$ is isothermal.
+**Theorem.** If all temperatures in $G_1$ and in $G_2$ equal $1$ and the union of the two networks is connected, then for every $\tau\ge1$ the switching network $(G_1, G_2, \tau)$ is isothermal. The temperature of a node is the sum, over all nodes $i$, of the probability that the offspring of $i$ replaces it when $i$ reproduces. For undirected, possibly weighted networks, all temperatures equal $1$ if all nodes have equal positive weighted degree. By itself, a network whose temperatures all equal $1$ is isothermal in the sense above exactly when it is connected. Other networks can be isothermal in that sense too, but for them the theorem can fail.
 
 ## Depends on
 

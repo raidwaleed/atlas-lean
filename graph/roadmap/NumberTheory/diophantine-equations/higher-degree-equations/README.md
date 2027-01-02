@@ -2,6 +2,9 @@
 
 Thue equations, generalized Fermat equations, sums of cubes, x^y = y^x, abc conjecture, Brocard–Ramanujan and symmetric-function equations.
 
+Mathematics Subject Classification (MSC2020): 11D41.
+
+- [Higher-degree Diophantine equations: core results](higher-degree-diophantine-equations-core-results.md)
 - [Brocard–Ramanujan equation](brocard-ramanujan-equation/README.md)
 - [Common values of k(m − k)](common-values-of-k-m-k/README.md)
 - [Consecutive powerful numbers](consecutive-powerful-numbers/README.md)

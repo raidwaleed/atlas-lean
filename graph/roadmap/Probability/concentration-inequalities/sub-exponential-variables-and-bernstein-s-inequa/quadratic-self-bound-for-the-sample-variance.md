@@ -17,20 +17,6 @@ $$
 \sum_{i=1}^n D_i^2\le F.
 $$
 
-## Depends on
-
-- [Divide-by-n sample variance](../../moments/finite-probability-moments-least-squares-and-mod/sample-var.md)
-
-## Proof depends on
-
-- [Sum of squared deviations about a point](../../statistical-estimation/bias-and-mean-squared-error-of-estimators/sample-mean-sample-variance-and-sampling-distrib/sum-sq-sub-eq-sum-sq-sub-sample-mean-add.md)
-
-## Expansion
-
-It remains to check the exact change in the sum of squares when the mean moves,
-and the coefficient one in the bound on the sum of squared decreases, including
-when $n=2$ or all entries coincide.
-
 ## Sources
 
 This result is derived here. The citation below identifies the empirical Bernstein bound and its conventions.

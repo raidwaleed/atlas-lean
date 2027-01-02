@@ -2,6 +2,9 @@
 
 Smooth and Cⁿ functions of one variable: Borel's lemma on prescribed derivatives, gluing Cⁿ functions on adjacent intervals, even C² functions of x², smooth functions on the closed unit interval and with vanishing derivatives, generic nowhere analyticity, and absolutely monotone functions.
 
+Mathematics Subject Classification (MSC2020): 26E10.
+
+- [Derivative bounds and Taylor uniqueness in Denjoy–Carleman classes: core results](derivative-bounds-and-taylor-core-results.md)
 - [Absolute monotonicity on a set](absolute-monotonicity-on-a-set/README.md)
 - [Functions with zero fourth derivative on an interval](functions-with-zero-fourth-derivative-on-an-inte/README.md)
 - [Smooth functions on the closed unit interval](smooth-functions-on-the-closed-unit-interval/README.md)

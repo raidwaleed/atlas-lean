@@ -9,6 +9,10 @@ For every $n \ge 2$ there is a [well-formed](../../lamport-clocks/well-formed.md
 
 For $d = 1$, clause 2 says that no scalar timestamps in a linear order characterize happened-before on this execution, even when concurrent events may receive equal timestamps.
 
+## Proof sketch
+
+Construct $n$ pairs of events $a_p,b_p$ (indices modulo $n$) with the $b_p$ pairwise concurrent and with $a_p$ concurrent to $b_{p+1}$ but $a_p$ before $b_q$ for all other $q$ (a crown of order dimension $n$); each $a_p$ must outrank $b_{p+1}$ in some coordinate (equal vectors are impossible since $a_p$ precedes $b_p$ but $b_{p+1}$ is concurrent with $b_p$). The cross-comparisons force distinct coordinates for distinct pairs, so $d \ge n$.
+
 ## Remarks
 
 The source's claims beyond the statement above. Lamport's scalar timestamps increase strictly along happened-before ([the clock condition](../../lamport-clocks/clock-condition.md)), and breaking their ties by process yields a total order that extends happened-before ([Lamport's total order extends happened-before](../../lamport-clocks/total-before-of-happens-before.md), [Lamport's order is total](../../lamport-clocks/total-before-total.md)). The vector timestamps of Mattern and Fidge characterize happened-before in every execution ([vector clocks characterize happened-before](../../vector-clocks/happens-before-iff-lt.md)). The witness execution is the [crown](../crown.md).

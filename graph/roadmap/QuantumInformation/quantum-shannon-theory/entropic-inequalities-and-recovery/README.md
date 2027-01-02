@@ -2,6 +2,9 @@
 
 Concavity of quantum conditional entropy, the Alicki–Fannes–Winter tight continuity bound, the Petz recovery map and saturation of data processing and strong subadditivity, and sandwiched Rényi data processing for alpha in [1/2, 1).
 
+Mathematics Subject Classification (MSC2020): 81P17.
+
+- [Quantum entropies: core results](quantum-entropies-core-results.md)
 - [Concavity of quantum conditional entropy](concavity-of-quantum-conditional-entropy.md)
 - [Alicki–Fannes–Winter tight continuity bound for conditional entropy](alicki-fannes-winter-continuity-bound.md)
 - [Petz recovery map and saturation of data processing and strong subadditivity](petz-recovery-map-and-ssa-equality-condition.md)

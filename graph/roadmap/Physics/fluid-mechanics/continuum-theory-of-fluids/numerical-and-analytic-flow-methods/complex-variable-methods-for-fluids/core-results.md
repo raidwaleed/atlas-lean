@@ -6,8 +6,8 @@ Mathematics Subject Classification (MSC2020): 76M40.
 
 ## Depends on
 
-- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
-- [Blasius contour-integral force and pitching-moment theorem](../../../thin-airfoil-theory/blasius-contour-force-and-moment-theorem.md)
+- [Complex velocity potential for steady two-dimensional irrotational incompressible flow](../../../inviscid-flow/rotational-fluid-motion/complex-velocity-potential-for-planar-irrotational-flow.md)
+- [Blasius contour-integral force and pitching-moment theorem](../../../inviscid-flow/thin-airfoil-theory/blasius-contour-force-and-moment-theorem.md)
 
 ## Proof depends on
 
@@ -30,9 +30,9 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 ## Related topics
 
-- [Thin-airfoil theory](../../../thin-airfoil-theory/README.md)
+- [Thin-airfoil theory](../../../inviscid-flow/thin-airfoil-theory/README.md)
 - [Complex analysis](../../../../../Analysis/complex-analysis/README.md)
-- [Point vortices, vortex patches and vortex rings](../../../rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
+- [Point vortices, vortex patches and vortex rings](../../../inviscid-flow/rotational-fluid-motion/point-vortices-vortex-patches-and-vortex-rings/README.md)
 
 ## Sources
 

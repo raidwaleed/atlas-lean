@@ -1,6 +1,8 @@
 # Residue theorem
 
 - [Circle integrals of functions with simple poles](circle-integral-eq-sum-residue-of-simple.md)
+- [Symmetric and separate cutoffs for the odd Cauchy kernel](symmetric-and-separate-cutoffs-for-the-odd-cauchy-kernel.md)
+- [Identifying the square-integrable transform from symmetric cutoffs](identifying-the-square-integrable-transform-from-symmetric-cutoffs.md)
 - [Fourier jumps of an odd Cauchy kernel under sine and cosine modulation](fourier-jumps-of-a-modulated-odd-cauchy-kernel.md)
 - [Residue of a function at a point](residue.md)
 - [The residue as a circle integral](residue-eq-circle-integral.md)

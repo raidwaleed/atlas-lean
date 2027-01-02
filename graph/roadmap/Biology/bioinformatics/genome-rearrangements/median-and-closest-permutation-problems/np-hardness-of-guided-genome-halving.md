@@ -22,7 +22,17 @@ Undecodable bit strings and malformed instances are no-instances.
 
 ## Remarks
 
+The source's claims beyond the statement above.
+
 Section 5 of Zheng et al. relates this problem to breakpoint median; its Theorem 1 gives the optimality implication.
+
+**Optimization version.** Given a doubled genome $T$ and an ordinary outgroup genome $R$, find a doubled ancestor $A' \oplus A''$ minimizing $d_B(A' \oplus A'', T) + d_B(A, R)$, where $A$ denotes $A'$ with copy labels erased. For two genomes $G, H$ on the same genes $\{1, \dots, n\}$ with the same number $\chi$ of chromosomes, $d_B(G, H) = n + \chi - \#\{\text{shared adjacencies}\}$.
+
+**The implication.** For genomes $P, Q, R$ on the same genes with the same number of chromosomes, set $T = P^1 \oplus Q^2$ (copy label $1$ on every gene of $P$, label $2$ on every gene of $Q$; these stand for the two Boolean labels above). Then the halved genome $A$ of any optimal solution for $(T, R)$ minimizes $d_B(A,P) + d_B(A,Q) + d_B(A,R)$, i.e. it solves the breakpoint median problem for $P, Q, R$, which is NP-hard.
+
+Every internal link of $T = P^1 \oplus Q^2$ joins genes of the same copy label. Each telomere of $A$ occurs with both labels in either doubled ancestor. Hence replacing an optimal $A' \oplus A''$ by $A^1 \oplus A^2$ (all labels $1$ in the first half, all $2$ in the second) keeps every adjacency shared with $T$ and does not change the outgroup term, so an optimal solution of this labelled form exists (Lemma 1). For such solutions the shared adjacencies split into those of $A^1$ with $P^1$ and those of $A^2$ with $Q^2$, giving $d_B(A^1 \oplus A^2, T) = d_B(A, P) + d_B(A, Q)$ (Lemma 2). The objective therefore equals the breakpoint median objective. A genome $A^*$ with a smaller median score would give a solution with a smaller objective, a contradiction.
+
+In contrast, genomic distance and unguided genome halving are computable in linear time. The hardness motivates heuristics: guided halving algorithms steer the arbitrary choices of the linear-time halving algorithm toward the outgroups and then improve the result by local search along trajectories to median solutions. They were applied to reconstruct the pre-doubling ancestor of baker's yeast and *Candida glabrata*.
 
 ## Sources
 

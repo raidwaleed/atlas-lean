@@ -72,7 +72,7 @@
 - [Metric of a dated rooted tree](is-dated-tree-metric.md)
 - [Ultrametrics satisfy the four-point condition](four-point-condition.md)
 - [Every ultrametric is a tree metric](is-tree-metric.md)
-- [Ultrametrics are dated tree metrics](is-ultrametric-iff-is-dated-tree-metric.md)
+- [Ultrametrics are dated tree metrics on nonempty finite sets](is-ultrametric-iff-is-dated-tree-metric.md)
 - [Average linkage between clusters](avg-dist.md)
 - [Merging two clusters averages their rows](avg-dist-union-left.md)
 - [Merging two clusters averages their columns](avg-dist-union-right.md)

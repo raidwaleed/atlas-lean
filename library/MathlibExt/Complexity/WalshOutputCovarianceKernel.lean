@@ -59,7 +59,7 @@ theorem walsh_output_covariance_kernel {n : ℕ} {I : Type*} [Fintype I] (f : I 
     apply sum_congr rfl; intro j _; apply sum_congr rfl; intro i _; ring
   have zero : Q = 0 ↔ ∀ S, S.Nonempty → a S = 0 := by
     rw [quadratic,sum_eq_zero_iff_of_nonneg fun S _ => sq_nonneg _]
-    simp [T,nonempty_iff_ne_empty]
+    simp [T]
   let u := fun x => ∑ i,v i*f i x
   have coef S : boolFourierCoeff n u S = a S := by
     dsimp only [a,F,u]; simp_rw [boolFourierCoeff_eq_expect,sum_mul,expect_sum_comm,mul_assoc,

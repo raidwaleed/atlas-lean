@@ -10,6 +10,7 @@ Languages of finite-state nondeterministic Büchi automata (ω-regular languages
 - [Rank-based complement of a Büchi automaton](rank-complement.md)
 - [The rank-based complement accepts exactly the rejected words](language-rank-complement.md)
 - [Rank-based Büchi complementation with an explicit state bound](buchi-complement-bounded-wanted.md)
+- [Büchi automata for the suffixes at marked positions](buchi-automata-for-suffixes-at-marked-positions.md)
 
 ## Why the plain product fails
 

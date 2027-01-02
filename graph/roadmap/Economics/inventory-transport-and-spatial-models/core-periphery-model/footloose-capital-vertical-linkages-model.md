@@ -17,14 +17,6 @@ The *footloose-capital vertical-linkages (FCVL) model* has two regions and the p
 
     $$x_{VL} = \bigl(\sigma - \alpha(\sigma - 1)\bigr)/\bigl(\sigma + \alpha(\sigma - 1)\bigr).$$
 
-## Depends on
-
-- [Krugman's core–periphery model](krugman-core-periphery-model.md)
-
-## Proof depends on
-
-No page: a definition has no proof.
-
 ## Sources
 
 - F. Robert-Nicoud, "The structure of simple ‘New Economic Geography’ models (or, On identical twins)", *Journal of Economic Geography* 5(2):201–234, 2005, <https://doi.org/10.1093/jnlecg/lbh037>: Appendix 2.1, pp. 233–234: the cost function (59), the law of motion (60), the normalizations, the instantaneous-equilibrium system (61), and the natural variables and parameters (62)–(63). As on the core–periphery page, the system (61) is taken as the definition. Read in the published version.

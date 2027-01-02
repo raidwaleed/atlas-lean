@@ -4,10 +4,6 @@ Assume that every finite bridgeless loopless multigraph admits an orientation an
 
 The hypothesis supplies flows on every graph in the class, including cubic expansions that belong to the class. A cycle double cover is a finite list of circuits, with repetition allowed, in which each edge object belongs to exactly two list entries.
 
-## Expansion
-
-Formalize the implication by choosing a rotation system, applying the six-flow premise to the bridgeless expansion, reducing modulo eight, transferring to the elementary abelian group of order eight, and applying the cover prerequisite.
-
 ## Depends on
 
 - [Circuits and double covers of finite loopless multigraphs](loopless-multigraph-circuit-cover.md)
@@ -19,7 +15,7 @@ Formalize the implication by choosing a rotation system, applying the six-flow p
 - [The cubic expansion of a bridgeless loopless multigraph is bridgeless](bridgelessness-of-a-cubic-expansion.md)
 - [A bounded nowhere-zero integer flow reduces to a nowhere-zero modular flow](modular-reduction-of-a-bounded-integer-flow.md)
 - [The number of nowhere-zero flows depends only on the group order](nowhere-zero-flow-count-by-group-order.md)
-- [Cycle double cover from a nowhere-zero flow on a cubic expansion](cycle-double-cover-from-eight-flow-on-expansion.md)
+- [Cycle double cover from a nowhere-zero flow on a cubic expansion](cubic-expansion-flow-to-cycle-double-cover.md)
 
 ## Sources
 

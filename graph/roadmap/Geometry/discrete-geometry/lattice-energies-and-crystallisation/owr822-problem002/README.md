@@ -7,4 +7,4 @@
 - [Is Admissible](is-admissible.md)
 - [Is Sharp Auxiliary](is-sharp-auxiliary.md)
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Cohn and Kumar's conjecture for the hexagonal lattice, as a statement](conjecture-holds.md)

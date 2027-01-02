@@ -21,4 +21,4 @@ converge uniformly as $N\to\infty$. Here the factor is one for $q=0$. The limits
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=13), §7.2, the one-dimensional derivative-series conclusion in the paragraph immediately after Theorem 7.9, printed p. 160; see (7.12), p. 157, and Lemma 7.8, pp. 159–160. The compact-interval verification is separate from the paragraph in the book.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 7, §7.2, the one-dimensional derivative-series conclusion in the paragraph immediately after Theorem 7.9, printed p. 160; see (7.12), p. 157, and Lemma 7.8, pp. 159–160. The compact-interval verification is separate from the paragraph in the book.

@@ -36,17 +36,23 @@ def Smaller (V : Finset Plane) : Prop :=
 def Lower (V : Finset Plane) (L : ℝ) : Prop :=
   ∀ es : Links, Spans es V → L ≤ linkCost es
 
+/-- Links span `V` if every predicate stable on them agrees at each terminal in `V`
+with its value at a fixed point `p`. -/
+private theorem spans_of_root {es : Links} (p : Plane)
+    (h : ∀ P, Stable es P → ∀ x ∈ V, P x ↔ P p) : Spans es V :=
+  fun P hs x hx y hy => (h P hs x hx).trans (h P hs y hy).symm
+
 /-- Two paid networks meeting at a common terminal combine at the sum of their budgets. -/
 theorem Paid.glue (ha : Paid V L) (hb : Paid U M) (hp : p ∈ V) (hq : p ∈ U) :
     Paid (V ∪ U) (L + M) := by
   obtain ⟨es, hs, hi, hl⟩ := ha
   obtain ⟨fs, ht, hj, hm⟩ := hb
   refine ⟨es ++ fs, ?_, internal_append.mpr ⟨?_, ?_⟩, by rw [linkCost_append]; linarith⟩
-  · intro P hP
+  · apply spans_of_root p
+    intro P hP
     obtain ⟨he, hf⟩ := stable_append.mp hP
-    have eq (x : Plane) (hx : x ∈ V ∪ U) : P x ↔ P p :=
-      (Finset.mem_union.mp hx).elim (fun h => hs P he x h p hp) (fun h => ht P hf x h p hq)
-    exact fun x hx y hy => (eq x hx).trans (eq y hy).symm
+    exact Finset.forall_mem_union.mpr
+      ⟨fun x hx => hs P he x hx p hp, fun x hx => ht P hf x hx p hq⟩
   · exact fun e he => ⟨Finset.mem_union_left _ (hi e he).1, Finset.mem_union_left _ (hi e he).2⟩
   · exact fun e he => ⟨Finset.mem_union_right _ (hj e he).1, Finset.mem_union_right _ (hj e he).2⟩
 
@@ -101,13 +107,10 @@ private theorem less (h : Hub V L p a b c) (hp : p ∈ V) : insert p a.leaves �
 
 private theorem pay_one (h : Hub V L p a b c) (ih : Smaller V) (hp : p ∈ V) :
     Paid (insert p a.leaves) (a.cost p) := by
-  apply ih _ (h.less hp) (a.links p)
+  refine ih _ (h.less hp) (a.links p) (spans_of_root p ?_)
   intro P hP
-  have eq (x : Plane) (hx : x ∈ insert p a.leaves) : P x ↔ P p := by
-    rcases Finset.mem_insert.mp hx with rfl | h
-    · rfl
-    · exact a.connected p hP x h
-  exact fun x hx y hy => (eq x hx).trans (eq y hy).symm
+  rw [Finset.forall_mem_insert]
+  exact ⟨Iff.rfl, a.connected p hP⟩
 
 /-- If the network bound holds on every proper subset of `V` but `V` cannot be paid for
 at the cost of a hub spanning `V`, the center of that hub is not a terminal. -/
@@ -117,32 +120,39 @@ theorem nonterminal (h : Hub V L p a b c) (ih : Smaller V) (bad : ¬ Paid V L) :
     (Finset.mem_insert_self p _)
   have g' := g.glue (h.rotate.rotate.pay_one ih hp) (Finset.mem_union_left _
     (Finset.mem_insert_self p _)) (Finset.mem_insert_self p _)
-  apply bad
-  rw [h.cost]
-  have e : (insert p a.leaves ∪ insert p b.leaves) ∪ insert p c.leaves = V := by
-    rw [h.parts] at hp ⊢
-    ext z
-    simp only [Finset.mem_union, Finset.mem_insert] at hp ⊢
-    by_cases he : z = p
-    · subst z; tauto
-    · tauto
-  rwa [e] at g'
+  rw [← Finset.insert_union_distrib, ← Finset.insert_union_distrib, Finset.union_assoc,
+    ← h.parts, Finset.insert_eq_of_mem hp, ← h.cost] at g'
+  exact bad g'
 
 end Hub
+
+/-- The links beyond the first vertex. -/
+def Branch.rest : Branch → Links
+  | .tip _ => []
+  | .fork x l r => l.links x ++ r.links x
+
+/-- The links of a branch attached at `p` start with the link from `p` to its head,
+followed by the links in `rest`. -/
+theorem Branch.links_eq (a : Branch) (p : Plane) :
+    a.links p = (p, a.head) :: a.rest := by cases a <;> rfl
+
+/-- A branch costs the distance from its attachment point to its head plus the total
+length of the remaining links. -/
+theorem Branch.cost_eq (a : Branch) (p : Plane) :
+    a.cost p = ‖p - a.head‖ + linkCost a.rest := by rw [Branch.cost, Branch.links_eq, linkCost_cons]
+
+/-- A predicate stable across the links beyond the head of a branch takes the same truth
+value at every tip as at the head. -/
+theorem Branch.rest_connected (a : Branch) {P : Plane → Prop} (h : Stable a.rest P) :
+    ∀ x ∈ a.leaves, P x ↔ P a.head :=
+  a.connected a.head (by rw [Branch.links_eq]; exact stable_cons.mpr ⟨Iff.rfl, h⟩)
 
 private def Exposed (a : Branch) (p q : Plane) : Prop :=
   p ≠ q ∧ ∃ s : Links, a.cost p = ‖p - q‖ + linkCost s ∧
     ∀ P, Stable s P → (P p ↔ P q) → ∀ z ∈ a.leaves, P z ↔ P p
 
-private theorem exposed_head (h : p ≠ a.head) : Exposed a p a.head := by
-  refine ⟨h, ?_⟩
-  cases a with
-  | tip x =>
-    exact ⟨[], by simp [Branch.head],
-      fun _ _ e => by simpa [Branch.leaves, Branch.head] using e.symm⟩
-  | fork x l r =>
-    exact ⟨l.links x ++ r.links x, by simp [Branch.head, Branch.cost, Branch.links],
-      fun P hs e => Branch.connected _ _ (stable_cons.mpr ⟨e, hs⟩)⟩
+private theorem exposed_head (h : p ≠ a.head) : Exposed a p a.head :=
+  ⟨h, a.rest, a.cost_eq p, fun _ hs e z hz => (a.rest_connected hs z hz).trans e.symm⟩
 
 private theorem Exposed.left (h : Exposed a p q) (b : Branch) : Exposed (.fork p a b) p q := by
   obtain ⟨hn, s, hs, he⟩ := h
@@ -152,14 +162,8 @@ private theorem Exposed.left (h : Exposed a p q) (b : Branch) : Exposed (.fork p
   exact (Finset.mem_union.mp hz).elim (he P hp hq z) (b.connected p hb z)
 
 private theorem Exposed.right (h : Exposed b p q) (a : Branch) : Exposed (.fork p a b) p q := by
-  obtain ⟨hn, s, hs, he⟩ := h
-  refine ⟨hn, s ++ a.links p, ?_, ?_⟩
-  · rw [Branch.cost_fork, hs, linkCost_append, sub_self, norm_zero, zero_add]
-    unfold Branch.cost
-    ring
-  intro P hP hq z hz
-  obtain ⟨hp, ha⟩ := stable_append.mp hP
-  exact (Finset.mem_union.mp hz).elim (a.connected p ha z) (he P hp hq z)
+  simpa only [Exposed, Branch.cost_fork, Branch.leaves, add_comm (a.cost p),
+    Finset.union_comm a.leaves] using h.left a
 
 private theorem expose (a : Branch) (hp : p ∉ a.leaves) : ∃ q, Exposed a p q := by
   induction a with
@@ -182,16 +186,12 @@ private theorem bound (h : Hub V L p a b c) (hl : Lower V L)
   intro z
   let s : Links := (p, z) :: (z, x) :: (z, y) :: (es ++ fs ++ c.links p)
   have hc : Spans s V := by
+    apply spans_of_root p
     intro P hP
     simp only [s, stable_cons, stable_append] at hP
     obtain ⟨hp, hu, hv, ⟨h₃, h₄⟩, h₅⟩ := hP
-    have eq (i : Plane) (hi : i ∈ V) : P i ↔ P p := by
-      rw [h.parts, Finset.mem_union, Finset.mem_union] at hi
-      rcases hi with hi | hi | hi
-      · exact h₁ P h₃ (hp.trans hu) _ hi
-      · exact h₂ P h₄ (hp.trans hv) _ hi
-      · exact c.connected p h₅ _ hi
-    exact fun i hi j hj => (eq i hi).trans (eq j hj).symm
+    rw [h.parts, Finset.forall_mem_union, Finset.forall_mem_union]
+    exact ⟨h₁ P h₃ (hp.trans hu), h₂ P h₄ (hp.trans hv), c.connected p h₅⟩
   have hb := hl _ hc
   simp only [s, linkCost_cons, linkCost_append] at hb
   have hs := h.cost
@@ -235,33 +235,6 @@ theorem directions (h : Hub V L p a b c) (hl : Lower V L) (hn : p ∉ V) :
 
 end Hub
 
-/-- The links beyond the first vertex. -/
-def Branch.rest : Branch → Links
-  | .tip _ => []
-  | .fork x l r => l.links x ++ r.links x
-
-/-- The links of a branch attached at `p` start with the link from `p` to its head,
-followed by the links in `rest`. -/
-theorem Branch.links_eq (a : Branch) (p : Plane) :
-    a.links p = (p, a.head) :: a.rest := by cases a <;> rfl
-
-/-- A branch costs the distance from its attachment point to its head plus the total
-length of the remaining links. -/
-theorem Branch.cost_eq (a : Branch) (p : Plane) :
-    a.cost p = ‖p - a.head‖ + linkCost a.rest := by rw [Branch.cost, Branch.links_eq, linkCost_cons]
-
-/-- A predicate stable across the links beyond the head of a branch takes the same truth
-value at every tip as at the head. -/
-theorem Branch.rest_connected (a : Branch) {P : Plane → Prop} (h : Stable a.rest P) :
-    ∀ x ∈ a.leaves, P x ↔ P a.head :=
-  a.connected a.head (by rw [Branch.links_eq]; exact stable_cons.mpr ⟨Iff.rfl, h⟩)
-
-private theorem Branch.rest_endpoints (a : Branch) {P : Plane → Prop} (h : Stable a.rest P) :
-    ∀ e ∈ a.rest, P e.1 ↔ P a.head := by
-  have g := a.endpoints_connected a.head (P := P)
-  rw [a.links_eq, stable_cons] at g
-  exact fun e he => g ⟨Iff.rfl, h⟩ e (List.mem_cons_of_mem _ he)
-
 private theorem along_step {outside : Bool → Plane → Prop} {u v : Plane}
     (hn : p ≠ a.head) (hu : u = bearing p a.head)
     (hf : ∀ x, OnLinks (a.links p) x → outside true x)
@@ -292,35 +265,22 @@ private theorem Hub.walk (h : Hub V L p a b c) (hl : Lower V L) (ih : Smaller V)
     have g := h.rotate.rotate.reroot
     have hn := g.nonterminal ih bad
     have hg := g.directions hl hn
-    have hq : inner ℝ (bearing q (Branch.fork p a b).head) u = -(1 / 2 : ℝ) := by
-      rw [Branch.head, bearing_rev]
-      exact he
-    change Alternating outside q u v
-    rcases hg.exits hu hq with hs | hs
-    · have sub : s.links q ⊆ (Branch.fork q s t).rest := List.subset_append_left ..
-      have ext : ∀ z, OnLinks (s.links q) z → outside true z :=
-        fun z ⟨e, hm, hw⟩ => hf z ⟨e, sub hm, hw⟩
-      apply along_step (g.separated hl hn) hs ext
-      apply is' g.rotate _ (fun z hz => ht z (Finset.mem_union_left _ hz))
-        v u hv hu (by rwa [real_inner_comm])
-      · rw [← hs, inner_neg_left, huv]
-      · intro z hz
-        apply ext
-        rw [Branch.links_eq]
-        obtain ⟨e, hm, hw⟩ := hz
-        exact ⟨e, List.mem_cons_of_mem _ hm, hw⟩
-    · have sub : t.links q ⊆ (Branch.fork q s t).rest := List.subset_append_right ..
-      have ext : ∀ z, OnLinks (t.links q) z → outside true z :=
-        fun z ⟨e, hm, hw⟩ => hf z ⟨e, sub hm, hw⟩
-      apply along_step (g.rotate.separated hl hn) hs ext
-      apply it g.rotate.rotate _ (fun z hz => ht z (Finset.mem_union_right _ hz))
-        v u hv hu (by rwa [real_inner_comm])
-      · rw [← hs, inner_neg_left, huv]
-      · intro z hz
-        apply ext
-        rw [Branch.links_eq]
-        obtain ⟨e, hm, hw⟩ := hz
-        exact ⟨e, List.mem_cons_of_mem _ hm, hw⟩
+    rw [Branch.head, ← bearing_rev] at he
+    rw [Branch.leaves, Finset.forall_mem_union] at ht
+    have restrict (d : Branch) (sub : d.links q ⊆ (Branch.fork q s t).rest) :
+        (∀ z, OnLinks (d.links q) z → outside true z) ∧
+        (∀ z, OnLinks d.rest z → outside true z) := by
+      rw [d.links_eq] at sub ⊢
+      exact ⟨fun z ⟨e, hm, hw⟩ => hf z ⟨e, sub hm, hw⟩,
+        fun z ⟨e, hm, hw⟩ => hf z ⟨e, sub (List.mem_cons_of_mem _ hm), hw⟩⟩
+    have hvu := (real_inner_comm u v).trans huv
+    have hneg : inner ℝ (-u) v = -(1 / 2 : ℝ) := by rw [inner_neg_left, huv]
+    rcases hg.exits hu he with rfl | rfl
+    · obtain ⟨hs, hr⟩ := restrict s (List.subset_append_left ..)
+      exact along_step (g.separated hl hn) rfl hs (is' g.rotate hr ht.1 v _ hv hu hvu hneg)
+    · obtain ⟨hs, hr⟩ := restrict t (List.subset_append_right ..)
+      exact along_step (g.rotate.separated hl hn) rfl hs
+        (it g.rotate.rotate hr ht.2 v _ hv hu hvu hneg)
 
 /-- Outside attachment points, expressed relative to o. A full-price link
 may end at the head or on any remaining link. A deferred link must end at a tip. -/

@@ -6,10 +6,12 @@ $$\pi(H_{11}) = \frac{\tfrac52 f + (1 - f)}{3f + 2(1 - f)} = \frac12 + \frac{f}{
 
 $$\pi(H_{12}) = \frac{\tfrac32 f + (1 - f)}{3f + 2(1 - f)} = \frac12, \qquad \pi(H_2) = \frac12 - \frac f4, \qquad \pi(H_{22}) = \frac12 - \frac{f}{2 + f}.$$
 
-## Depends on
+## Remarks
 
-- [Inheritance Vector](../inheritance-vector.md): the maternal inheritance state records which maternal homolog was transmitted
-- [Mendel's law of segregation](../../../../population-genetics/hardy-weinberg-law/transmit.md): transmission of one parental homolog per meiosis
+The statement uses:
+
+- [Inheritance Vector](../inheritance-vector.md): for a euploid fetus, the maternal inheritance state records which maternal homolog was transmitted
+- [Mendel's law of segregation](../../../../population-genetics/hardy-weinberg-law/transmit.md): in a normal meiosis, one parental homolog is transmitted
 
 ## Expansion
 

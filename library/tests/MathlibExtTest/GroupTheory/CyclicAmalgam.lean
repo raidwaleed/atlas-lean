@@ -14,8 +14,8 @@ import Mathlib.Data.Int.Cast.Lemmas
 /-!
 # Tests for the cyclic amalgam
 
-The two letters agree when both exponents are one. Even when the exponents have a common
-factor, the powers of each letter form an embedded infinite cyclic subgroup.
+The two letters agree when both exponents are one. For the exponents `2` and `4`, which have a
+common factor, each letter still generates an infinite cyclic subgroup.
 -/
 
 open Multiplicative Monoid

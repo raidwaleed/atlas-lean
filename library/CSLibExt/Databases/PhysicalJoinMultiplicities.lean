@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Databases.PhysicalJoins
+import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-!
 # Physical join operators: output multiplicities
@@ -66,14 +67,8 @@ theorem count_occurrenceJoin {A D : Type*} [Fintype A] [DecidableEq D]
     (r s : Multiset (Tuple A D)) (w : Tuple A D) :
     (occurrenceJoin r s).count w =
       Multiset.card ((r ×ˢ s).filter fun p => Compatible p.1 p.2 ∧ merge p.1 p.2 = w) := by
-  unfold occurrenceJoin
-  rw [Multiset.count_map, Multiset.filter_filter]
-  congr 1
-  refine Multiset.filter_congr fun p _ => ⟨?_, ?_⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2, h1.symm⟩
-  · rintro ⟨h1, h2⟩
-    exact ⟨h2.symm, h1⟩
+  rw [occurrenceJoin, Multiset.count_map, Multiset.filter_filter]
+  exact congrArg _ (Multiset.filter_congr fun p _ => by rw [and_comm, eq_comm])
 
 /-- **The occurrence join refines the natural join.** For all multisets `r` and `s` of tuples,
 the set of tuples of `occurrenceJoin r s` is the natural join of the sets of tuples of `r` and
@@ -82,13 +77,7 @@ theorem occurrenceJoin_toFinset {A D : Type*} [Fintype A] [DecidableEq D]
     (r s : Multiset (Tuple A D)) :
     (occurrenceJoin r s).toFinset = join r.toFinset s.toFinset := by
   ext x
-  simp only [occurrenceJoin, Multiset.mem_toFinset, Multiset.mem_map, Multiset.mem_filter,
-    Multiset.mem_product, mem_join]
-  constructor
-  · rintro ⟨⟨t, u⟩, ⟨⟨ht, hu⟩, hcomp⟩, rfl⟩
-    exact ⟨t, ht, u, hu, hcomp, rfl⟩
-  · rintro ⟨t, ht, u, hu, hcomp, rfl⟩
-    exact ⟨(t, u), ⟨⟨ht, hu⟩, hcomp⟩, rfl⟩
+  simp [occurrenceJoin, mem_join, and_assoc]
 
 /-- **Multiplicities in a product of multisets.** For multisets `r` and `s`, the multiplicity
 of the pair `(a, b)` in `r ×ˢ s` is the product of the multiplicity of `a` in `r` and the
@@ -106,25 +95,6 @@ private theorem count_product {α β : Type*} [DecidableEq α] [DecidableEq β]
       simp [Multiset.count_map_eq_count' _ _ (Prod.mk_right_injective a)]
     · simp [hxa, Ne.symm hxa]
 
-/-- **Restrictions of a tuple over `S ∪ S'` are compatible and merge back to it.** If `w` is
-over `S ∪ S'`, then `w.restrict S` and `w.restrict S'` are compatible and their merge is `w`.
-Needs `[DecidableEq A]`. -/
-private theorem compatible_restrict_merge {A D : Type*} [DecidableEq A] {S S' : Finset A}
-    {w : Tuple A D} (hw : w.IsOver (S ∪ S')) :
-    Compatible (w.restrict S) (w.restrict S') ∧
-      merge (w.restrict S) (w.restrict S') = w := by
-  refine ⟨fun a => ?_, ?_⟩
-  · by_cases ha : a ∈ S <;> by_cases ha' : a ∈ S' <;> simp [ha, ha']
-  · funext a
-    by_cases ha : a ∈ S
-    · obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp ((hw a).2 (Finset.mem_union_left _ ha))
-      simp [merge, ha, hx]
-    · by_cases ha' : a ∈ S'
-      · simp [merge, ha, ha']
-      · have hnone : w a = none := by
-          simpa [Option.not_isSome_iff_eq_none] using mt (hw a).1 (by simp [ha, ha'])
-        simp [merge, ha, ha', hnone]
-
 /-- **Product law for exact-schema inputs.** If every tuple of `r` is over the schema `S`, every
 tuple of `s` is over the schema `S'`, and the tuple `w` is over `S ∪ S'`, then the multiplicity
 of `w` in `occurrenceJoin r s` is the multiplicity of `w.restrict S` in `r` times the
@@ -134,29 +104,15 @@ theorem count_occurrenceJoin_of_isOver {A D : Type*} [Fintype A] [DecidableEq A]
     [DecidableEq D] {S S' : Finset A} {r s : Multiset (Tuple A D)} (hr : ∀ t ∈ r, t.IsOver S)
     (hs : ∀ u ∈ s, u.IsOver S') {w : Tuple A D} (hw : w.IsOver (S ∪ S')) :
     (occurrenceJoin r s).count w = r.count (w.restrict S) * s.count (w.restrict S') := by
-  rw [count_occurrenceJoin]
-  obtain ⟨hcompat, hmerge⟩ := compatible_restrict_merge hw
   have hfil : ((r ×ˢ s).filter fun p => Compatible p.1 p.2 ∧ merge p.1 p.2 = w) =
       (r ×ˢ s).filter fun p => (w.restrict S, w.restrict S') = p := by
     apply Multiset.filter_congr
-    intro p hp
-    rw [Multiset.mem_product] at hp
-    obtain ⟨ht, hu⟩ := hp
-    constructor
-    · rintro ⟨hcomp, hmer⟩
-      have e1 : w.restrict S = p.1 := by
-        have h : (merge p.1 p.2).restrict S = p.1 :=
-          Tuple.restrict_merge_left (hr p.1 ht)
-        rwa [hmer] at h
-      have e2 : w.restrict S' = p.2 := by
-        have h : (merge p.1 p.2).restrict S' = p.2 :=
-          Tuple.restrict_merge_right (hs p.2 hu) hcomp
-        rwa [hmer] at h
-      exact Prod.ext e1 e2
-    · intro h
-      subst h
-      exact ⟨hcompat, hmerge⟩
-  rw [hfil, ← Multiset.count_eq_card_filter_eq, count_product]
+    rintro ⟨t, u⟩ hp
+    obtain ⟨ht, hu⟩ := Multiset.mem_product.mp hp
+    have h₁ : IsOver S {t} := by simpa [IsOver] using hr t ht
+    have h₂ : IsOver S' {u} := by simpa [IsOver] using hs u hu
+    simpa [mem_join, hw] using (mem_join_iff h₁ h₂ (t := w))
+  rw [count_occurrenceJoin, hfil, ← Multiset.count_eq_card_filter_eq, count_product]
 
 /-- **No malformed output tuples.** If every tuple of `r` is over the schema `S` and every tuple
 of `s` is over the schema `S'`, then a tuple `w` that is not over `S ∪ S'` has multiplicity
@@ -215,27 +171,13 @@ one output occurrence per compatible pair of input occurrences. Needs `[Fintype 
 theorem coe_nestedLoopJoin {A D : Type*} [Fintype A] [DecidableEq D] (r s : List (Tuple A D)) :
     (nestedLoopJoin r s : Multiset (Tuple A D)) = occurrenceJoin r s := by
   induction r with
-  | nil =>
-      simp [nestedLoopJoin, occurrenceJoin]
+  | nil => simp [nestedLoopJoin, occurrenceJoin]
   | cons t r ih =>
-      have hhead : nestedLoopJoin (t :: r) s =
-          (s.filter fun u => decide (Compatible t u)).map (fun u => merge t u) ++
-            nestedLoopJoin r s := by
-        simp only [nestedLoopJoin, List.flatMap_cons]
-      rw [hhead, ← Multiset.coe_add, ih]
-      unfold occurrenceJoin
-      rw [← Multiset.cons_coe, Multiset.cons_product, Multiset.filter_add,
-        Multiset.map_add]
-      congr 1
-      rw [← Multiset.map_coe, ← Multiset.filter_coe, Multiset.filter_map]
-      have hF : Multiset.filter ((fun p => Compatible p.1 p.2) ∘ Prod.mk t) ↑s =
-          Multiset.filter (fun u => Compatible t u) ↑s :=
-        Multiset.filter_congr fun u _ => Iff.rfl
-      rw [hF, Multiset.map_map]
-      have hfg : (fun u => merge t u) = (fun p => merge p.1 p.2) ∘ Prod.mk t := by
-        funext u
-        rfl
-      rw [hfg]
+    rw [nestedLoopJoin, List.flatMap_cons, ← Multiset.coe_add, ← nestedLoopJoin, ih,
+      ← Multiset.cons_coe]
+    simp only [occurrenceJoin, Multiset.cons_product, Multiset.filter_add, Multiset.map_add,
+      Multiset.filter_map, Multiset.map_map]
+    rfl
 
 /-- **Block nested-loop join over a single outer block.** For a block `rb` and a list `ss`
 of inner blocks, the multiset of output tuples of joining `rb` with each block of `ss` is the
@@ -246,15 +188,10 @@ private theorem coe_blockNestedLoopJoin_single {A D : Type*} [Fintype A] [Decida
     ((ss.flatMap fun sb => nestedLoopJoin rb sb : List (Tuple A D)) :
       Multiset (Tuple A D)) = occurrenceJoin rb ss.flatten := by
   induction ss with
-  | nil =>
-      simp only [List.flatMap_nil, Multiset.coe_nil, List.flatten_nil, occurrenceJoin,
-        Multiset.product_zero, Multiset.filter_zero, Multiset.map_zero]
+  | nil => simp [occurrenceJoin]
   | cons sb ss ih =>
-      have hflat : ((sb :: ss).flatMap fun sb => nestedLoopJoin rb sb) =
-          nestedLoopJoin rb sb ++ (ss.flatMap fun sb => nestedLoopJoin rb sb) := by
-        simp only [List.flatMap_cons]
-      rw [hflat, ← Multiset.coe_add, coe_nestedLoopJoin, ih, List.flatten_cons,
-        ← Multiset.coe_add, occurrenceJoin_add_right]
+    rw [List.flatMap_cons, ← Multiset.coe_add, coe_nestedLoopJoin, ih, List.flatten_cons,
+      ← Multiset.coe_add, occurrenceJoin_add_right]
 
 /-- **Block nested-loop join computes the occurrence join (bag semantics), for every partition
 of the inputs into blocks.** For all lists of blocks `rs` and `ss`, the multiset of output
@@ -264,14 +201,11 @@ theorem coe_blockNestedLoopJoin {A D : Type*} [Fintype A] [DecidableEq D]
     (rs ss : List (List (Tuple A D))) :
     (blockNestedLoopJoin rs ss : Multiset (Tuple A D)) = occurrenceJoin rs.flatten ss.flatten := by
   induction rs with
-  | nil =>
-      simp [blockNestedLoopJoin, occurrenceJoin]
+  | nil => simp [blockNestedLoopJoin, occurrenceJoin]
   | cons rb rs ih =>
-      have hhead : blockNestedLoopJoin (rb :: rs) ss =
-          (ss.flatMap fun sb => nestedLoopJoin rb sb) ++ blockNestedLoopJoin rs ss := by
-        simp only [blockNestedLoopJoin, List.flatMap_cons]
-      rw [hhead, ← Multiset.coe_add, ih, List.flatten_cons, ← Multiset.coe_add,
-        occurrenceJoin_add_left, coe_blockNestedLoopJoin_single]
+    rw [blockNestedLoopJoin, List.flatMap_cons, ← Multiset.coe_add, ← blockNestedLoopJoin, ih,
+      List.flatten_cons, ← Multiset.coe_add, occurrenceJoin_add_left,
+      coe_blockNestedLoopJoin_single]
 
 /-- **Merge join computes the occurrence join (bag semantics).** Hypotheses: a linear order on
 the key type `κ`; both inputs sorted by `key` (`hr`, `hs`, as `List.Pairwise` of `≤` on keys);
@@ -294,24 +228,14 @@ theorem coe_sortMergeJoin {A D κ : Type*} [Fintype A] [DecidableEq D] [LinearOr
     {key : Tuple A D → κ} {r s : List (Tuple A D)}
     (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
     (sortMergeJoin key r s : Multiset (Tuple A D)) = occurrenceJoin r s := by
+  have hr := List.mergeSort_perm r fun t t' => decide (key t ≤ key t')
+  have hs := List.mergeSort_perm s fun u u' => decide (key u ≤ key u')
   unfold sortMergeJoin
-  have hperm1 : (r.mergeSort fun t t' => decide (key t ≤ key t')).Perm r :=
-    List.mergeSort_perm _ _
-  have hperm2 : (s.mergeSort fun u u' => decide (key u ≤ key u')).Perm s :=
-    List.mergeSort_perm _ _
-  have hcoe1 : ((r.mergeSort fun t t' => decide (key t ≤ key t') : List (Tuple A D)) :
-      Multiset (Tuple A D)) = ↑r :=
-    Multiset.coe_eq_coe.mpr hperm1
-  have hcoe2 : ((s.mergeSort fun u u' => decide (key u ≤ key u') : List (Tuple A D)) :
-      Multiset (Tuple A D)) = ↑s :=
-    Multiset.coe_eq_coe.mpr hperm2
-  have hkey' : ∀ t ∈ (r.mergeSort fun t t' => decide (key t ≤ key t')),
-      ∀ u ∈ (s.mergeSort fun u u' => decide (key u ≤ key u')),
-      Compatible t u → key t = key u :=
-    fun t ht u hu h => hkey t (hperm1.mem_iff.mp ht) u (hperm2.mem_iff.mp hu) h
-  have hmain := coe_mergeJoin (by exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) r)
-    (by exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) s) hkey'
-  rw [hmain, hcoe1, hcoe2]
+  refine (coe_mergeJoin ?_ ?_ ?_).trans ?_
+  · exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) r
+  · exact List.pairwise_mergeSort' (key ⁻¹'o (· ≤ ·)) s
+  · exact fun t ht u hu => hkey t (hr.mem_iff.mp ht) u (hs.mem_iff.mp hu)
+  · rw [Multiset.coe_eq_coe.mpr hr, Multiset.coe_eq_coe.mpr hs]
 
 /-- **The restriction to the common attributes is a join key.** If every tuple of the list `r`
 is over the schema `S` and every tuple of the list `s` is over the schema `S'`, then for every
@@ -338,78 +262,6 @@ theorem coe_sortMergeJoin_of_isOver {A D κ : Type*} [Fintype A] [DecidableEq A]
       occurrenceJoin r s := by
   exact coe_sortMergeJoin (restrict_inter_key_eq_of_compatible enc hr hs)
 
-/-- **Splitting off one partition from the remaining input.** If the partition index `i`
-is not in the list `is`, then filtering `r` to the partitions outside `is` splits, as a
-multiset, into partition `i` and the partitions outside `i :: is`. -/
-private theorem filter_notMem_split {A D κ : Type*} {m : ℕ}
-    {key : Tuple A D → κ} (h : κ → Fin m) (r : List (Tuple A D)) {i : Fin m}
-    {is : List (Fin m)} (hni : i ∉ is) :
-    (↑(r.filter fun t => decide (h (key t) ∉ is)) : Multiset (Tuple A D)) =
-      ↑(r.filter fun t => decide (h (key t) = i)) +
-        ↑(r.filter fun t => decide (h (key t) ∉ i :: is)) := by
-  rw [← Multiset.filter_add_not (fun t : Tuple A D => h (key t) = i)
-    (↑(r.filter fun t => decide (h (key t) ∉ is)))]
-  simp only [Multiset.filter_coe, List.filter_filter]
-  congr 2 <;> refine List.filter_congr fun t _ => ?_ <;> by_cases ht : h (key t) = i <;>
-    simp [ht, hni]
-
-/-- **Hash join over a list of partitions, with the remaining input.** For a list `is` of
-pairwise distinct partition indices, joining the partitions of `r` indexed by `is` (each by
-nested loops against the same partition of `s`) together with the occurrence join of the rest
-of `r` (the partitions outside `is`) with `s` gives the occurrence join of `r` with `s`.
-Hypothesis `hkey`: `key` is a join key for `r` and `s`. Needs `[Fintype A]` and
-`[DecidableEq D]`. -/
-private theorem hashJoin_accum {A D κ : Type*} [Fintype A] [DecidableEq D] {m : ℕ}
-    {key : Tuple A D → κ} (h : κ → Fin m) (r s : List (Tuple A D))
-    (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) (is : List (Fin m))
-    (hnod : is.Nodup) :
-    ((is.flatMap fun i => nestedLoopJoin
-        (r.filter fun t => decide (h (key t) = i))
-        (s.filter fun u => decide (h (key u) = i)) : List (Tuple A D)) :
-      Multiset (Tuple A D)) +
-      occurrenceJoin (r.filter fun t => decide (h (key t) ∉ is) : Multiset (Tuple A D))
-        (s : Multiset (Tuple A D)) =
-      occurrenceJoin (r : Multiset (Tuple A D)) (s : Multiset (Tuple A D)) := by
-  induction is with
-  | nil =>
-      have hempty : r.filter (fun t => decide (h (key t) ∉ ([] : List (Fin m)))) = r := by
-        have htrue : ∀ t ∈ r, decide (h (key t) ∉ ([] : List (Fin m))) = true := by
-          intro t _
-          simp
-        rw [List.filter_congr htrue, List.filter_true]
-      simp only [List.flatMap_nil, Multiset.coe_nil, hempty, Multiset.zero_add]
-  | cons i is ih =>
-      obtain ⟨hni, hnod'⟩ := List.nodup_cons.mp hnod
-      have hhead : ((i :: is).flatMap fun i => nestedLoopJoin
-          (r.filter fun t => decide (h (key t) = i))
-          (s.filter fun u => decide (h (key u) = i))) =
-          nestedLoopJoin (r.filter fun t => decide (h (key t) = i))
-            (s.filter fun u => decide (h (key u) = i)) ++
-            (is.flatMap fun i => nestedLoopJoin
-              (r.filter fun t => decide (h (key t) = i))
-              (s.filter fun u => decide (h (key u) = i))) := by
-        simp only [List.flatMap_cons]
-      have hfsplit := filter_notMem_split (key := key) h r hni
-      have ih' := ih hnod'
-      rw [hhead, ← Multiset.coe_add, ← ih']
-      rw [hfsplit, occurrenceJoin_add_left]
-      have hone : (↑(nestedLoopJoin
-          (r.filter fun t => decide (h (key t) = i))
-          (s.filter fun u => decide (h (key u) = i))) : Multiset (Tuple A D)) =
-          occurrenceJoin (r.filter fun t => decide (h (key t) = i) : Multiset (Tuple A D))
-            (s : Multiset (Tuple A D)) := by
-        rw [← Multiset.filter_add_not (fun u : Tuple A D => h (key u) = i) (↑s : Multiset _),
-          occurrenceJoin_add_right]
-        have hvan : occurrenceJoin
-            (r.filter fun t => decide (h (key t) = i) : Multiset (Tuple A D))
-            (Multiset.filter (fun u => ¬(h (key u) = i)) (↑s)) = 0 := by
-          refine occurrenceJoin_eq_zero fun t ht u hu hcomp => ?_
-          have ht' := List.mem_filter.mp ht
-          have hu' := Multiset.mem_filter.mp hu
-          exact hu'.2 (hkey t ht'.1 u hu'.1 hcomp ▸ of_decide_eq_true ht'.2)
-        rw [hvan, Multiset.add_zero, Multiset.filter_coe, ← coe_nestedLoopJoin]
-      rw [hone, add_assoc, add_left_comm]
-
 /-- **Hash join computes the occurrence join (bag semantics), for every partitioning
 function.** Hypothesis: `key` is a join key for the inputs (`hkey`): compatible tuples of `r`
 and `s` have equal keys. The number of partitions `m` and the function `h` are arbitrary
@@ -419,16 +271,33 @@ theorem coe_hashJoin {A D κ : Type*} [Fintype A] [DecidableEq D] {m : ℕ}
     {key : Tuple A D → κ} (h : κ → Fin m) {r s : List (Tuple A D)}
     (hkey : ∀ t ∈ r, ∀ u ∈ s, Compatible t u → key t = key u) :
     (hashJoin key h r s : Multiset (Tuple A D)) = occurrenceJoin r s := by
-  unfold hashJoin
-  have hmain := hashJoin_accum (key := key) h r s hkey (List.finRange m)
-    (List.nodup_finRange m)
-  have hempty : r.filter (fun t => decide (h (key t) ∉ List.finRange m)) = [] := by
-    rw [List.filter_eq_nil_iff]
-    intro t _
-    have hmem : h (key t) ∈ List.finRange m := List.mem_finRange _
-    simp [hmem]
-  rw [hempty, Multiset.coe_nil, occurrenceJoin_eq_zero (by simp), Multiset.add_zero] at hmain
-  exact hmain
+  let bucket (l : List (Tuple A D)) (i : Fin m) := l.filter fun t => decide (h (key t) = i)
+  -- A tuple in bucket `i` can only join with tuples in the same bucket.
+  have hpart (i : Fin m) : (nestedLoopJoin (bucket r i) (bucket s i) : Multiset (Tuple A D)) =
+      occurrenceJoin (bucket r i) s := by
+    unfold bucket
+    simp only [coe_nestedLoopJoin, ← Multiset.filter_coe]
+    conv_rhs => rw [← Multiset.filter_add_not (fun u => h (key u) = i) (↑s : Multiset _)]
+    rw [occurrenceJoin_add_right, left_eq_add]
+    refine occurrenceJoin_eq_zero fun t ht u hu hcomp => ?_
+    rw [Multiset.mem_filter] at ht hu
+    exact hu.2 (hkey t ht.1 u hu.1 hcomp ▸ ht.2)
+  -- Joining with `s` is additive in the outer input.
+  let J : Multiset (Tuple A D) →+ Multiset (Tuple A D) :=
+    { toFun := (occurrenceJoin · s)
+      map_zero' := occurrenceJoin_eq_zero (by simp)
+      map_add' := fun r r' => occurrenceJoin_add_left r r' s }
+  calc (hashJoin key h r s : Multiset (Tuple A D))
+      = ∑ i, (nestedLoopJoin (bucket r i) (bucket s i) : Multiset (Tuple A D)) :=
+        (Multiset.coe_bind _ _).symm
+    _ = ∑ i, J (bucket r i) := Finset.sum_congr rfl fun i _ => hpart i
+    _ = J r := by
+        rw [← map_sum]
+        apply congrArg J
+        -- Each tuple contributes its full multiplicity in exactly one partition.
+        ext t
+        simp only [bucket, ← Multiset.filter_coe, Multiset.count_sum', Multiset.count_filter,
+          Fintype.sum_ite_eq]
 
 /-- **Hash join of relations on their common attributes (bag semantics).** If every tuple of
 the list `r` is over the schema `S` and every tuple of the list `s` is over the schema `S'`,

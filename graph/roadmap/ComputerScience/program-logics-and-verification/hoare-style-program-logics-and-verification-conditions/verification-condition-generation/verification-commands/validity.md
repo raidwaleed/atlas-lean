@@ -10,20 +10,11 @@ where validity means truth in every store in the chosen integer interpretation. 
 
 Check `assume P; C; assert Q` against `true`. Failure can occur either inside $C$ or at the final assertion. Working backward through the initial assumption and final assertion gives the formula $P\Rightarrow W(C,Q\land\mathsf{true})$. It is not the displayed formula, but it is true in the same stores. A state-only [weakest liberal precondition for IMP](../../hoare-logic/wlp.md) also constrains terminating states, but has no distinguished assertion-failure outcome.
 
-## Depends on
-
-- [Executions of verification commands](executions.md)
-- [Weakest preconditions of verification commands](weakest-preconditions.md)
-
 ## Worked examples
 
 `assert false; assume false` fails in every store; reversing the commands discards the path before the assertion. A successful nondeterministic choice does not excuse a failing one: the verification condition for `havoc x; assert x > 0` with postcondition `true` is refuted by $x=0$. With `assume x > 0` before the assertion, the corresponding condition is $\forall x.\,x>0\Rightarrow(x>0\land\mathsf{true})$, which is valid.
 
 To see why substitution must avoid capture, take `x := y; havoc y` and the postcondition $x=y$. Working backward gives $(\forall y.\,x=y)[y/x]$, that is, $\forall z.\,y=z$ with $z$ fresh. This is false over the integers: `x` retains the original value of `y`, but `havoc y` can choose a different integer. Capturing the free $y$ instead would give the always-true $\forall y.\,y=y$.
-
-## Proof depends on
-
-- [Weakest preconditions of verification commands](weakest-preconditions.md)
 
 ## Proof sketch
 

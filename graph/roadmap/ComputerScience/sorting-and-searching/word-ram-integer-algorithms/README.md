@@ -1,6 +1,8 @@
 # Word-RAM Integer Algorithms
 
 - [Compressed-sparse-row encoding of a directed graph](compressed-sparse-row-graph-encoding.md)
+- [Word count of a compressed-sparse-row graph encoding](compressed-sparse-row-word-count.md)
+- [Scanning one compressed sparse row on the word RAM](compressed-sparse-row-scan.md)
 - [A sharper comparison bound for merge sort](merge-sort-sharp-comparison-bound.md)
 - [Multiword counters on the word RAM](multiword-counter.md)
 - [Randomized word RAM](randomized-word-ram.md)

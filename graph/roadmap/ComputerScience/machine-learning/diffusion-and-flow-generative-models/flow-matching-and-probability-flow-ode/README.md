@@ -13,6 +13,8 @@ Deterministic and continuous-time transport foundations for flow-based and diffu
 - [Local commutator control along a spatially Lipschitz diffusion field](local-commutator-control-along-a-spatially-lipschitz-diffusion-field.md)
 - [Directional zero-set locality for weak diffusion densities](directional-zero-set-locality-for-weak-diffusion-densities.md)
 - [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
+- [Transition expectations of a smooth diffusion solve the backward Kolmogorov equation](smooth-transition-expectation-solves-backward-kolmogorov.md)
+- [Stability of a Lipschitz diffusion under convergence of its coefficients](diffusion-stability-under-coefficient-approximation.md)
 - [A Brownian increment tested against a later diffusion value](brownian-increment-against-a-diffusion-observable.md)
 - [Brownian motion in the enlarged backward filtration](brownian-motion-in-the-backward-filtration.md)
 - [Anderson's reverse-time stochastic differential equation](anderson-reverse-time-sde.md)

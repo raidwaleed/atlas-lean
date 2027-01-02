@@ -68,6 +68,19 @@ private theorem eq_of_cos_sin_eq {s t : ℝ} (hs : s ∈ Ico 0 (2 * Real.pi))
   exact Complex.ext (by simpa only [circleMap_zero_re, one_mul] using hc)
     (by simpa only [circleMap_zero_im, one_mul] using hi)
 
+/-- If the coordinates `x`, `y`, `z` of a curve in `ℝ³` have derivatives `x'`, `y'`, `z'` at `t`
+with `x' ^ 2 + y' ^ 2 + z' ^ 2` positive, then the derivative of the curve at `t` is nonzero. -/
+private theorem deriv_ne_zero_of_coords {x y z : ℝ → ℝ} {x' y' z' t : ℝ} (hx : HasDerivAt x x' t)
+    (hy : HasDerivAt y y' t) (hz : HasDerivAt z z' t) (h : 0 < x' ^ 2 + y' ^ 2 + z' ^ 2) :
+    deriv (fun s => (!₂[x s, y s, z s] : R3)) t ≠ 0 := by
+  have hp : HasDerivAt (fun s => ![x s, y s, z s]) ![x', y', z'] t :=
+    hasDerivAt_pi.2 fun i => by fin_cases i <;> assumption
+  have hd :=
+    (PiLp.continuousLinearEquiv 2 ℝ fun _ : Fin 3 => ℝ).symm.hasFDerivAt.comp_hasDerivAt t hp
+  intro h0
+  have hv : ![x', y', z'] = 0 := congrArg WithLp.ofLp (hd.deriv.symm.trans h0)
+  simp_all
+
 private noncomputable def equator : Knot where
   curve t := !₂[Real.cos t, Real.sin t, 0]
   smooth := (contDiff_piLp 2).2 fun i => by
@@ -80,22 +93,8 @@ private noncomputable def equator : Knot where
     intro s hs t ht h
     exact eq_of_cos_sin_eq hs ht
       (congrArg (fun p : R3 => p 0) h) (congrArg (fun p : R3 => p 1) h)
-  immersion t := by
-    have h : HasDerivAt (fun s : ℝ => ![Real.cos s, Real.sin s, 0])
-        ![-Real.sin t, Real.cos t, 0] t := by
-      refine hasDerivAt_pi.2 fun i => ?_
-      fin_cases i
-      · exact Real.hasDerivAt_cos t
-      · exact Real.hasDerivAt_sin t
-      · exact hasDerivAt_const t 0
-    let e := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm
-    have h' := (e.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t h).deriv
-    change deriv (e.toContinuousLinearMap ∘ (fun s : ℝ => ![Real.cos s, Real.sin s, 0])) t ≠ 0
-    rw [h']
-    intro hz
-    have hs : -Real.sin t = 0 := congrArg (fun p : R3 => p 0) hz
-    have hc : Real.cos t = 0 := congrArg (fun p : R3 => p 1) hz
-    nlinarith [Real.sin_sq_add_cos_sq t]
+  immersion t := deriv_ne_zero_of_coords (Real.hasDerivAt_cos t) (Real.hasDerivAt_sin t)
+    (hasDerivAt_const t 0) (by simp)
 
 private noncomputable def meridian (c : ℝ) : Knot where
   curve t := !₂[c + Real.cos t / 2, 0, Real.sin t / 2]
@@ -112,25 +111,9 @@ private noncomputable def meridian (c : ℝ) : Knot where
     have hx : c + Real.cos s / 2 = c + Real.cos t / 2 := congrArg (fun p : R3 => p 0) h
     have hz : Real.sin s / 2 = Real.sin t / 2 := congrArg (fun p : R3 => p 2) h
     exact eq_of_cos_sin_eq hs ht (by linarith) (by linarith)
-  immersion t := by
-    have h : HasDerivAt (fun s : ℝ => ![c + Real.cos s / 2, 0, Real.sin s / 2])
-        ![-Real.sin t / 2, 0, Real.cos t / 2] t := by
-      refine hasDerivAt_pi.2 fun i => ?_
-      fin_cases i
-      · exact ((Real.hasDerivAt_cos t).div_const 2).const_add c
-      · exact hasDerivAt_const t 0
-      · exact (Real.hasDerivAt_sin t).div_const 2
-    let e := (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 3 => ℝ)).symm
-    have h' := (e.toContinuousLinearMap.hasFDerivAt.comp_hasDerivAt t h).deriv
-    change deriv (e.toContinuousLinearMap ∘
-      (fun s : ℝ => ![c + Real.cos s / 2, 0, Real.sin s / 2])) t ≠ 0
-    rw [h']
-    intro hz
-    have hs : -Real.sin t / 2 = 0 := congrArg (fun p : R3 => p 0) hz
-    have hc : Real.cos t / 2 = 0 := congrArg (fun p : R3 => p 2) hz
-    have : Real.sin t = 0 := by linarith
-    have : Real.cos t = 0 := by linarith
-    nlinarith [Real.sin_sq_add_cos_sq t]
+  immersion t := deriv_ne_zero_of_coords (((Real.hasDerivAt_cos t).div_const 2).const_add c)
+    (hasDerivAt_const t 0) ((Real.hasDerivAt_sin t).div_const 2)
+    (by linarith [Real.sin_sq_add_cos_sq t])
 
 -- The factor of two normalizes the radius of the meridian in the Hopf link.
 private noncomputable def complementCoord (p : R3) : ℂ :=
@@ -236,24 +219,12 @@ private theorem unlink_not_isotopic_hopfLink : ¬ unlink.Isotopic hopfLink := by
       (show Continuous (fun x : R3 => ((1 : ℝ), x)) by fun_prop)
   have hd : Continuous unlinkExtension := by
     unfold unlinkExtension
-    apply (PiLp.continuous_toLp 2 (fun _ : Fin 3 => ℝ)).comp
-    apply continuous_pi
-    intro i
-    fin_cases i
-    · change Continuous (fun w : ℂ => 3 + max (-1) w.re / 2)
-      fun_prop
-    · exact continuous_const
-    · change Continuous (fun w : ℂ => w.im / 2)
-      fun_prop
+    fun_prop
   have he : Continuous complementCoord := by
     have hmk : Continuous (fun q : ℝ × ℝ => Complex.mk q.1 q.2) :=
       Complex.equivRealProdCLM.symm.continuous
-    have hproj (i : Fin 3) : Continuous (fun p : R3 => p i) :=
-      (EuclideanSpace.proj (𝕜 := ℝ) i).continuous
-    have hxy : Continuous (fun p : R3 => (⟨p 0, p 1⟩ : ℂ)) :=
-      hmk.comp ((hproj 0).prodMk (hproj 1))
-    exact hmk.comp ((continuous_const.mul (hxy.norm.sub continuous_const)).prodMk
-      (continuous_const.mul (hproj 2)))
+    unfold complementCoord
+    fun_prop
   let F : C(ℂ, {z : ℂ // z ≠ 0}) :=
     ⟨fun w => ⟨complementCoord (Φ.H 1 (unlinkExtension w)), fun hz =>
       hΦ w ((complementCoord_eq_zero_iff _).1 hz)⟩, (he.comp (hc.comp hd)).subtype_mk _⟩

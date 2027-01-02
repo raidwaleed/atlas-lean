@@ -2,6 +2,10 @@
 
 [Topological entropy](../topological-entropy/README.md) counts distinguishable orbit segments. Pressure lets one segment count more than another. For a continuous self-map $T$ of a nonempty compact metric space $(X,d)$ and a continuous real potential $\varphi$, the weight of the segment starting at $x$ is $\exp(S_n\varphi(x))$, where $S_n\varphi(x)=\sum_{j=0}^{n-1}\varphi(T^jx)$. All logarithms are natural. Adding a constant $c$ to the potential multiplies every weight by $e^{nc}$: it adds $c$ to the pressure without changing the map or its entropy.
 
+Mathematics Subject Classification (MSC2020): 37D35.
+
+- [Thermodynamic formalism: core results](thermodynamic-formalism-core-results.md)
+
 ## Comparing weighted samples
 
 Write $d_n(x,y)=\max_{0\le j<n}d(T^jx,T^jy)$. Let $Z_n(\varepsilon)$ be the supremum of the weight sums over $d_n$-separated sets (distinct points at distance **at least** $\varepsilon$), and $Q_n(\varepsilon)$ the infimum over finite sets whose **closed** $d_n$-balls of radius $\varepsilon$ cover $X$. A maximal separated set spans. Conversely, assign each point of a $3\varepsilon$-separated set to a spanning centre within $\varepsilon$. Two assigned to the same centre would be at distance at most $2\varepsilon$. This injection need not preserve weights: at each of the $n$ visits the potential can change by at most $\omega(\varepsilon)=\sup_{d(u,v)\le\varepsilon}|\varphi(u)-\varphi(v)|$. Thus

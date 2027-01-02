@@ -2,11 +2,13 @@
 
 The synthesis problem lies in NP for Petri games with two players and in NEXP for Petri games with three or four players.
 
-**Theorem.** The synthesis problem for $2$-player [Petri games](petri-games-and-winning-strategies.md) is in [NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md), and the synthesis problems for $3$-player and for $4$-player Petri games are in [NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md).
+**Theorem.** The [synthesis problem](synthesis-problem-for-petri-games.md) for [$2$-player](k-player-petri-games.md) [Petri games](petri-games-and-winning-strategies.md) is in [NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md), and the synthesis problems for $3$-player and for $4$-player Petri games are in [NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md).
 
 ## Depends on
 
-- [Petri games and winning strategies](petri-games-and-winning-strategies.md)
+- [Petri games](petri-games-and-winning-strategies.md)
+- [Synthesis problem for Petri games](synthesis-problem-for-petri-games.md)
+- [K-player Petri games](k-player-petri-games.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [The complexity class NEXP](../../../complexity-classes/time-and-space-complexity-classes/nexp.md)
 

@@ -114,7 +114,7 @@ private theorem torsion_of_dual_zero {A : Type} [CommGroup A] (x : A)
   let y := Additive.ofMul x
   have hi : Function.Injective (zmultiplesHom _ y) :=
     injective_zsmul_iff_not_isOfFinAddOrder.mpr hx
-  obtain ⟨f, hf⟩ := (Module.Baer.of_divisible K).extension_property_addMonoidHom _ hi
+  obtain ⟨f, hf⟩ := (Module.Baer.of_isDivisibleBy K).extension_property_addMonoidHom _ hi
     (Int.castAddHom K)
   have he := DFunLike.congr_fun hf (1 : ℤ)
   simp [y, h f] at he

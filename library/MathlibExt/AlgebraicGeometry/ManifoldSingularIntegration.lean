@@ -85,6 +85,7 @@ def native_smooth_singular_integration : SingularIntegrationSource (n := n) (M :
   intro p
   refine ModuleCat.hom_ext (LinearMap.ext fun α => ?_)
   change GlobalForms ℝ (Coordinates n) M p at α
+  symm
   change (X.chainComplex R).d (p + 1) p ≫ integrate p α =
     integrate (p + 1) (((realDeRhamComplex (n := n) (M := M)).d p (p + 1)).hom α)
   simp only [realDeRhamComplex, CochainComplex.of_d]

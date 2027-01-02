@@ -1,6 +1,6 @@
 # Variable-byte code is prefix-free and self-delimiting
 
-Let $\mathrm{vbEncode}$ and $\mathrm{vbDecodeOne}$ be the single-integer encoder and decoder of the [variable-byte code](variable-byte-code.md) over the byte alphabet $\mathcal{B} = \{0, \dots, 255\}$, with $\cdot$ denoting concatenation.
+Let $\mathrm{vbEncode}$ and $\mathrm{vbDecodeOne}$ be the [single-integer encoder](variable-byte-code.md) and [decoder](variable-byte-single-codeword-decoder.md) of the variable-byte code over the byte alphabet $\mathcal{B} = \{0, \dots, 255\}$, with $\cdot$ denoting concatenation.
 
 1. For every positive integer $x \ge 1$, the codeword $\mathrm{vbEncode}(x)$ is nonempty (it has length at least $1$ byte).
 2. For every positive integer $x \ge 1$ and every byte list $t \in \mathcal{B}^*$,
@@ -13,7 +13,8 @@ Let $\mathrm{vbEncode}$ and $\mathrm{vbDecodeOne}$ be the single-integer encoder
 
 ## Depends on
 
-- [Variable-byte code](variable-byte-code.md)
+- [Variable-byte encoding of one positive integer](variable-byte-code.md)
+- [Variable-byte decoding of one codeword](variable-byte-single-codeword-decoder.md)
 - [Prefix-free code](../../../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
 
 ## Sources

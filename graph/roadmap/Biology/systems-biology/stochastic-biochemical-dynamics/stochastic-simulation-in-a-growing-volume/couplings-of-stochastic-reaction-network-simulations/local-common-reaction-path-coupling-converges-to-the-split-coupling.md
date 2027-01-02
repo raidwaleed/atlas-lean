@@ -18,7 +18,7 @@ $$\big(X^{\pi_n}_{\rm crp},Z^{\pi_n}_{\rm crp}\big)\Longrightarrow\big(X_{\rm sc
 
 weakly in the product Skorokhod topology on $D_{\mathbb{R}^d}[0,\infty)^2$.
 
-## Expansion
+## Proof sketch
 
 On a short interval of length $\Delta$, a shared unit Poisson process run at rates $\lambda_k(X)$ and $\tilde\lambda_k(Z)$ produces a common jump with probability about $(\lambda_k\wedge\tilde\lambda_k)\Delta$ and a jump of only the faster process with probability about $|\lambda_k-\tilde\lambda_k|\Delta$, up to $O(\Delta^2)$. These are exactly the split-coupling generator rates $\min\{\lambda_k(x),\tilde\lambda_k(z)\}$ for joint jumps and the excesses for solo jumps. Convergence of finite-dimensional distributions follows from this generator comparison, and relative compactness in Skorokhod space from the Ethier–Kurtz relative-compactness criterion, giving process-level convergence. The result explains why split coupling outperforms CRP over long horizons: it is the infinitely-frequently resynchronized version of CRP.
 

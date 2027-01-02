@@ -31,6 +31,8 @@ values in $[0,\infty]$ here; when it is infinite, the exponential lower bound is
 
 * The scalar binary relative-entropy inequality.
 * Its event form for probability measures.
+* `binaryRelativeEntropy_le_sq`: for $x \in [0, 1]$ and $0 < y < 1$, the binary relative entropy
+  is at most the chi-square divergence $(x - y)^2 / (y (1 - y))$.
 
 ## References
 
@@ -159,5 +161,34 @@ theorem measureReal_mul_log_inv_le_klDiv_add_log_two (P Q : Measure Ω)
       (le_div_iff₀ hPA).2 (by simpa only [mul_comm] using hreal)
     have hexp := exp_le_exp.mpr (neg_le_neg hdiv)
     rwa [one_div, log_inv, neg_neg, exp_log hQA] at hexp
+
+/-- **For $x \in [0, 1]$ and $0 < y < 1$, the binary relative entropy $d(x, y)$, the relative
+entropy in nats of the Bernoulli law of mean $x$ to that of mean $y$, is at most
+$(x - y)^2 / (y (1 - y))$.**
+
+Source: derived here. -/
+theorem binaryRelativeEntropy_le_sq {x y : unitInterval} (hy0 : 0 < (y : ℝ))
+    (hy1 : (y : ℝ) < 1) :
+    binaryRelativeEntropy x y ≤ ENNReal.ofReal (((x : ℝ) - y) ^ 2 / (y * (1 - y))) := by
+  have hy0' : y ≠ 0 := fun h ↦ by simp [h] at hy0
+  have hy1' : y ≠ 1 := fun h ↦ by simp [h] at hy1
+  rw [binaryRelativeEntropy_eq_ofReal x y (fun h ↦ absurd h hy0') (fun h ↦ absurd h hy1')]
+  refine ENNReal.ofReal_le_ofReal ?_
+  have hx0 : 0 ≤ (x : ℝ) := x.2.1
+  have hx1 : (x : ℝ) ≤ 1 := x.2.2
+  have h1y : 0 < 1 - (y : ℝ) := by linarith
+  have t1 : (x : ℝ) * Real.log (x / y) ≤ x * (x / y - 1) := by
+    rcases hx0.eq_or_lt with h | h
+    · rw [← h]; simp
+    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) hx0
+  have t2 : (1 - (x : ℝ)) * Real.log ((1 - x) / (1 - y)) ≤ (1 - x) * ((1 - x) / (1 - y) - 1) := by
+    rcases (sub_nonneg.2 hx1).eq_or_lt with h | h
+    · rw [← h]; simp
+    · exact mul_le_mul_of_nonneg_left (Real.log_le_sub_one_of_pos (by positivity)) h.le
+  have heq : (x : ℝ) * (x / y - 1) + (1 - x) * ((1 - x) / (1 - y) - 1) =
+      ((x : ℝ) - y) ^ 2 / (y * (1 - y)) := by
+    field_simp
+    ring
+  linarith
 
 end MathlibExt.InformationTheory

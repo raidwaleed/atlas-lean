@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/complexity-classes/catalytic-space-and-tree-evaluation/catalytic-class-collapses/bounded-error-catalytic-computation.md"}], "id": "af_db9e5a83238c5b566d21e988", "object": [{"location": {"declaration": "Cslib.Complexity.Catalytic.BoundedErrorComputes"}}]}

@@ -2,6 +2,9 @@
 
 Extensions and complements (Schur–Zassenhaus), splitting of extensions, homology and first cohomology of groups, cohomological dimension, and integrability of groups as derived subgroups.
 
+Mathematics Subject Classification (MSC2020): 20J05.
+
+- [Homology and dimension of discrete groups: core results](homology-and-dimension-of-discrete-core-results.md)
 - [Cohomological dimension of just-non-polycyclic groups](cohomological-dimension-of-just-non-polycyclic-g/README.md)
 - [Cohomological finiteness conditions](cohomological-finiteness-conditions/README.md)
 - [Complements and transversals of subgroups](complements-and-transversals-of-subgroups/README.md)

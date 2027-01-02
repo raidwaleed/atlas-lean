@@ -10,6 +10,19 @@ The exponent of $p$ in this order is $n(n-1)/2$. The subgroup $U$ of upper trian
 
 For $n=0$, the product is empty and both groups have order $1$.
 
+## Proof sketch
+
+One proof uses:
+
+- [A finite group is a p-group exactly when its order is a power of p](../../finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md), since $|U|$ is a power of $p$
+- [Lagrange's theorem: the order of a group is the number of cosets of a subgroup times its order](../../group-basics/lagrange-theorem.md), since no $p$-subgroup of $\mathrm{GL}_n(\mathbb{F}_p)$ has order larger than the $p$-part of the group order, so $U$ is a maximal $p$-subgroup
+
+## Remarks
+
+The statement uses:
+
+- [Sylow p-subgroup: a maximal p-subgroup](../sylow-theorems/sylow-subgroup.md), for Sylow $p$-subgroups
+
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), <https://www.jmilne.org/math/CourseNotes/GT.pdf>, Example 5.3, pp. 78–79.

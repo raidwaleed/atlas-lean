@@ -4,6 +4,10 @@ Why can a quark scatter weakly at short distances even though no isolated quark 
 
 For the group notation, specialize the [special unitary group](../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-unitary-group.md) to three complex coordinates; compactness itself is not needed here.
 
+Mathematics Subject Classification (MSC2020): 81V05.
+
+- [Strong interaction and quantum chromodynamics: core results](strong-interaction-and-quantum-core-results.md)
+
 ## 1. What carries color?
 
 The color group $SU(3)$ consists of unitary $3\times3$ complex matrices of determinant one. For each flavor, a quark has a color index in the fundamental representation $\mathbf 3$: its color column transforms as $q\mapsto Uq$. An antiquark carries the conjugate representation $\bar{\mathbf 3}$. A color rotation mixes the three components of one flavor; it does not turn an up quark into a down quark. A singlet is unchanged by every color rotation. For instance, contracting a quark with an antiquark gives a singlet because $U^\dagger U=1$.
@@ -42,7 +46,8 @@ Use the worked comparison on the coupling definition page to predict what change
 
 - [Hard-scattering model of large-transverse-momentum hadron production](hard-scattering-model.md)
 - [Leading-order splitting functions for parton distributions](leading-order-splitting-functions-for-parton-distributions.md)
-- [Leading-logarithmic scale dependence of parton distributions](leading-logarithmic-evolution-of-parton-moments.md)
+- [Moment entries and conserved rows of the four-flavor splitting system](moment-entries-and-conserved-rows-of-the-four-flavor-splitting-system.md)
+- [Closed four-flavor row evolution and recovery from the moments](closed-four-flavor-row-evolution-and-recovery-from-the-moments.md)
 
 Read the hard-scattering model first. It combines incoming quark densities, a quark–quark scattering cross section and fragmentation into the observed hadron; the running coupling alone supplies none of those distributions. Then read the moment-evolution page: evolution relates moments at two scales **given** their values at a reference scale and an evolution matrix. Its historical four-flavor choice is separate from the three-flavor exercise. See [Field and Feynman, §IV A, Eq. (4.1), p. 2601](https://authors.library.caltech.edu/records/sh6yj-zya21) and [Feynman, Field and Fox, §III B, Eqs. (3.4)–(3.5), pp. 3324–3325](https://authors.library.caltech.edu/records/a8xmb-q6107).
 

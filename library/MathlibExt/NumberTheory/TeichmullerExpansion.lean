@@ -16,6 +16,7 @@ import Mathlib.RingTheory.AdicCompletion.Topology
 import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.RingTheory.WittVector.TeichmullerSeries
+public import Mathlib.FieldTheory.Finite.Polynomial
 
 
 /-!

@@ -18,11 +18,19 @@ $$M_1|x-\bar x| \le |v(x) - v(\bar x)| \le M_2|x-\bar x|, \qquad L_1|y-\bar y| \
 
 $$R_0 = \frac{b_1 f_y(x^*, 0)}{r\,p'(0) + d_1}.$$
 
+## Proof sketch
+
+Argument given here; not taken from the source.
+
+**Theorem 3.4 fails as printed.** Since $f_x(x^*,0) = 0$, the characteristic equation of the linearization at the disease-free equilibrium factors as $\big(\lambda - b_1 f_y(x^*,0) + r p'(0) + d_1\big)(\lambda+\alpha)\big(\lambda + d + c\,v'(x^*)\,e^{-\lambda\eta}\big) = 0$. So the equilibrium is unstable if $R_0 > 1$; if $R_0 < 1$ and either $\eta = 0$ or $c\,v'(x^*) < d$, it is locally asymptotically stable for all $\tau, \delta \ge 0$. The printed condition plays no role.
+
+**Theorem 4.1 fails as printed.** A lower Lipschitz bound for $f$ forces $K_1 = 0$, because $f(x,0) = 0$. There is no endemic equilibrium when $d_1 + rL_1 > b_1K_4$. And under the printed conditions an endemic equilibrium cannot attract the solutions in the invariant set $\{y = 0\}$.
+
 ## Remarks
 
-**The source's version.** Theorem 3.4 prints that for $R_0<1$ the system is locally stable under the condition $\dfrac{r}{\alpha}e^{-\lambda \delta}\dfrac{dp(0)}{d y_\delta}< 1$. As printed, it fails: see the Expansion.
+**The source's version.** Theorem 3.4 prints that for $R_0<1$ the system is locally stable under the condition $\dfrac{r}{\alpha}e^{-\lambda \delta}\dfrac{dp(0)}{d y_\delta}< 1$. As printed, it fails: see the Proof sketch.
 
-**The source's version.** Theorem 4.1 (preprint numbering; Theorem 5 of the published article) states that, with no time lags, the endemic equilibrium is globally asymptotically stable when $f$, $v$ and $p$ are Lipschitz in the required sense and $b K_1 -b_1 K_3 +d+c M_ 1>0$ and $b K_2-b_1 K_4+ r L_1+r L_2+d_1 >0$ hold, where $K_1, K_2$ are lower Lipschitz constants of $f$. As printed, it fails: see the Expansion.
+**The source's version.** Theorem 4.1 (preprint numbering; Theorem 5 of the published article) states that, with no time lags, the endemic equilibrium is globally asymptotically stable when $f$, $v$ and $p$ are Lipschitz in the required sense and $b K_1 -b_1 K_3 +d+c M_ 1>0$ and $b K_2-b_1 K_4+ r L_1+r L_2+d_1 >0$ hold, where $K_1, K_2$ are lower Lipschitz constants of $f$. As printed, it fails: see the Proof sketch.
 
 ## Expansion
 

@@ -2,6 +2,9 @@
 
 Positive definite and semidefinite matrices, criteria for definiteness, and inequalities for their determinants, traces and eigenvalues.
 
+Mathematics Subject Classification (MSC2020): 15A45.
+
+- [Matrix inequalities: core results](matrix-inequalities-core-results.md)
 - [Determinant inequalities](determinant-inequalities/README.md)
 - [Trace and eigenvalue inequalities](trace-and-eigenvalue-inequalities/README.md)
 - [Matched-filter signal-to-noise bound](matched-filter-signal-to-noise-bound/README.md)

@@ -14,14 +14,6 @@ Membership in the grant bag means positive multiplicity. The **eligible bag** $E
 
 This is a correlated existence test, not a join followed by `DISTINCT`: two genuine input occurrences may be equal after projection and still both contribute. The interval is half open; an empty interval never matches. Time here is the time of the query, not the acquisition time of the observation. Keys, intervals and purposes are stipulated inputs to this mathematical model.
 
-## Depends on
-
-- [Bag relations and bag relational algebra](../../bags-and-nulls/bag-relations-and-bag-relational-algebra.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [PostgreSQL 16, §9.23.1, `EXISTS`](https://www.postgresql.org/docs/16/functions-subquery.html): the correlated example gives at most one output per outer row even with several matches. [§8.17.3, inclusive and exclusive bounds](https://www.postgresql.org/docs/16/rangetypes.html) supplies the interval convention. The matching columns here are an example, not a policy prescribed by SQL.

@@ -2,6 +2,9 @@
 
 Ordered, canonically ordered and linearly ordered monoids and groups: monotonicity of multiplication, truncated subtraction, absolute values, positive and negative parts, lattice-ordered groups, adjoined top and bottom elements, ordered groups with zero, order-preserving monoid homomorphisms and arithmetic of intervals.
 
+Mathematics Subject Classification (MSC2020): 06F05.
+
+- [Natural order, residuation and ordinal sums in semigroup theory: core results](natural-order-residuation-core-results.md)
 - [Multiplying a lower set by an arbitrary set](multiplying-a-lower-set-by-an-arbitrary-set/README.md)
 - [Order-compatible multiplication on a commutative monoid](order-compatible-multiplication-on-a-commutative/README.md)
 - [An action monotone in both arguments](an-action-monotone-in-both-arguments/README.md)

@@ -53,22 +53,11 @@ private theorem gridRowCapacity_bound {g L m : ℕ} (hm : 1 ≤ m)
     g * L + ∑ k : X × X with k ∈ orderedPairs X, F k ≤ g ^ 2 * (m * L) := by
   have hpairs : 2 * (orderedPairs X).card = g * (g - 1) := by
     rw [two_mul_card_orderedPairs, hX]
-  have hsum : ∑ k ∈ orderedPairs X, F k ≤ (orderedPairs X).card * (2 * m * L) :=
-    sum_le_card_mul _ _ _ fun k _ => hF k
-  have hsum' : ∑ k : X × X with k ∈ orderedPairs X, F k ≤
-      (orderedPairs X).card * (2 * m * L) := by
-    rw [show (univ.filter fun k : X × X => k ∈ orderedPairs X) = orderedPairs X by
-      ext k
-      simp]
-    exact hsum
-  have hrewrite : (orderedPairs X).card * (2 * m * L) =
-      g * (g - 1) * (m * L) := by
-    rw [← hpairs]
-    ring
-  rw [hrewrite] at hsum'
   have hfirst : g * L ≤ g * (m * L) :=
     Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ hm)
-  refine (Nat.add_le_add hfirst hsum').trans (le_of_eq ?_)
+  rw [Finset.filter_univ_mem]
+  refine (Nat.add_le_add hfirst (sum_le_card_mul _ _ _ fun k _ => hF k)).trans_eq ?_
+  rw [Nat.mul_assoc 2, Nat.mul_left_comm _ 2, ← Nat.mul_assoc 2, hpairs]
   rcases g with _ | n
   · simp
   · simp only [Nat.add_sub_cancel]
@@ -78,11 +67,8 @@ private theorem sum_erase_le {g c : ℕ} (X : Type*) [Fintype X] [DecidableEq X]
     (hX : Fintype.card X = g) (F : X → ℕ) (hF : ∀ b, F b ≤ g ^ 2 * c) (a : X) :
     ∑ b ∈ univ.erase a, F b ≤ g ^ 3 * c := by
   refine (sum_le_card_mul _ _ _ fun b _ => hF b).trans ?_
-  rw [Finset.card_erase_of_mem (mem_univ a), Finset.card_univ, hX, ← Nat.mul_assoc]
-  refine Nat.mul_le_mul_right _ ?_
-  calc
-    (g - 1) * g ^ 2 ≤ g * g ^ 2 := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
-    _ = g ^ 3 := by ring
+  rw [pow_succ' g 2, Nat.mul_assoc]
+  exact Nat.mul_le_mul_right _ ((Finset.card_le_univ _).trans_eq hX)
 
 private theorem sum_pairIndex_eq_two_mul [Fintype ρ] [LinearOrder ρ]
     (h : ρ × ρ → ℕ) :
@@ -114,11 +100,7 @@ private theorem sum_gridRectangles_eq [Fintype ρ] [LinearOrder ρ]
     [Fintype γ] [LinearOrder γ] (F : ((ρ × ρ) × (γ × γ)) → ℕ) :
     (∑ p ∈ orderedPairs ρ, ∑ k : γ × γ with k ∈ orderedPairs γ, F (p, k)) =
       ∑ ω ∈ gridRectangles ρ γ, F ω := by
-  rw [gridRectangles, Finset.sum_product]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [show (univ.filter fun k : γ × γ => k ∈ orderedPairs γ) = orderedPairs γ by
-    ext k
-    simp]
+  simp only [Finset.filter_univ_mem, gridRectangles, Finset.sum_product]
 
 /-- Let `ι` be a finite type with decidable equality, `s : ι → Finset α`, and `c : ι → ℕ`.
 If each `s i` has at most `2 ^ c i` elements, then `Fintype.piFinset s` has at most
@@ -131,7 +113,7 @@ private theorem card_piFinset_le_two_pow {ι α : Type*} [Fintype ι] [Decidable
     (Finset.prod_pow_eq_pow_sum univ c 2).le
 
 private theorem card_gridRowStates_le [Fintype ρ] [LinearOrder ρ]
-    [Fintype γ] [LinearOrder γ] [DecidableEq A]
+    [Fintype γ] [LinearOrder γ]
     {g L : ℕ} (hρ : Fintype.card ρ = g) (hγ : Fintype.card γ = g)
     (labels diagonalLabels : Finset A) (hlabels : labels.card ≤ 2 ^ L)
     (hdiagonal : diagonalLabels.card ≤ 2 ^ L) (a : ρ) :
@@ -148,7 +130,7 @@ private theorem card_gridRowStates_le [Fintype ρ] [LinearOrder ρ]
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, hρ, hγ, smul_eq_mul]
   ring
 
-private theorem card_gridRowLabels_le [Fintype γ] [LinearOrder γ] [DecidableEq A]
+private theorem card_gridRowLabels_le [Fintype γ] [LinearOrder γ]
     {g L : ℕ} (hγ : Fintype.card γ = g)
     (labels : Finset A) (hlabels : labels.card ≤ 2 ^ L)
     (cutLabels : ((ρ × ρ) × (γ × γ)) → Finset T)
@@ -164,22 +146,8 @@ private theorem card_gridRowLabels_le [Fintype γ] [LinearOrder γ] [DecidableEq
     rw [Finset.sum_const, Finset.card_univ, hγ, smul_eq_mul]
   have hcuts := card_piFinset_le_two_pow (fun k : {k : γ × γ // k ∈ orderedPairs γ} =>
     cutLabels (p, k)) (fun k => cap (p, k)) fun k => hcut (p, k)
-  have hsum : (∑ k : {k : γ × γ // k ∈ orderedPairs γ}, cap (p, k)) =
-      ∑ k : γ × γ with k ∈ orderedPairs γ, cap (p, k) := by
-    calc
-      _ = ∑ k ∈ orderedPairs γ, cap (p, k) :=
-        (Finset.sum_subtype (orderedPairs γ) (fun _ => Iff.rfl) fun k => cap (p, k)).symm
-      _ = _ := by
-        rw [show (univ.filter fun k : γ × γ => k ∈ orderedPairs γ) =
-            orderedPairs γ by
-          ext k
-          simp]
-  calc
-    _ ≤ 2 ^ (g * L) *
-        2 ^ ∑ k : {k : γ × γ // k ∈ orderedPairs γ}, cap (p, k) :=
-      Nat.mul_le_mul hedge hcuts
-    _ = 2 ^ (g * L + ∑ k : γ × γ with k ∈ orderedPairs γ, cap (p, k)) := by
-      rw [← pow_add, hsum]
+  refine (Nat.mul_le_mul hedge hcuts).trans_eq ?_
+  rw [← pow_add, Finset.filter_univ_mem, ← Finset.sum_coe_sort (orderedPairs γ)]
 
 private theorem abs_indicator_mul_prod_le {ι κ : Type*}
     (s : Finset ι) (e : ι → ℤ) (t : Finset κ) (f : κ → ℤ) {b m : ℕ}
@@ -187,20 +155,11 @@ private theorem abs_indicator_mul_prod_le {ι κ : Type*}
     (hm : t.card * b ≤ m) :
     |(∏ i ∈ s, e i) * ∏ k ∈ t, f k| ≤ 2 ^ m := by
   rw [abs_mul, Finset.abs_prod, Finset.abs_prod]
-  have heprod : (∏ i ∈ s, |e i|) ≤ 1 := by
-    calc
-      _ ≤ ∏ _i ∈ s, (1 : ℤ) := Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) he
-      _ = 1 := by simp
-  have hfprod : (∏ k ∈ t, |f k|) ≤ 2 ^ (t.card * b) := by
-    calc
-      _ ≤ ∏ _k ∈ t, (2 : ℤ) ^ b :=
-        Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) hf
-      _ = 2 ^ (t.card * b) := by rw [Finset.prod_const, ← pow_mul, Nat.mul_comm]
-  calc
-    (∏ i ∈ s, |e i|) * ∏ k ∈ t, |f k| ≤ 1 * 2 ^ (t.card * b) :=
-      mul_le_mul heprod hfprod (Finset.prod_nonneg fun _ _ => abs_nonneg _) zero_le_one
-    _ = 2 ^ (t.card * b) := one_mul _
-    _ ≤ 2 ^ m := pow_le_pow_right₀ (by norm_num) hm
+  have heprod := Finset.prod_le_one₀ (fun _ _ => abs_nonneg _) he
+  refine (mul_le_of_le_one_left (Finset.prod_nonneg fun _ _ => abs_nonneg _) heprod).trans ?_
+  refine (Finset.prod_le_prod₀ (fun _ _ => abs_nonneg _) hf).trans ?_
+  rw [Finset.prod_const, ← pow_mul, Nat.mul_comm]
+  exact pow_le_pow_right₀ (by norm_num) hm
 
 private theorem card_orderedPairs_le_sq [Fintype γ] [LinearOrder γ]
     {g : ℕ} (hγ : Fintype.card γ = g) :
@@ -322,21 +281,11 @@ theorem gridRowNetwork_sized [Fintype ρ] [LinearOrder ρ]
       exact (Nat.mul_le_mul_right b (card_orderedPairs_le_sq hγ)).trans
         (Nat.le_add_left _ _)
     simp only [gridRowNetwork]
-    split_ifs
-    · refine abs_indicator_mul_prod_le univ _ univ _
-        (b := b) (m := g * B + g ^ 2 * b) ?_ ?_ ?_
-      · intro i _
-        split_ifs <;> simp
-      · intro k _
-        exact htop _ _ _ _
-      · simpa using hcount
-    · refine abs_indicator_mul_prod_le univ _ univ _
-        (b := b) (m := g * B + g ^ 2 * b) ?_ ?_ ?_
-      · intro i _
-        split_ifs <;> simp
-      · intro k _
-        exact hbottom _ _ _ _
-      · simpa using hcount
+    split_ifs <;>
+      refine abs_indicator_mul_prod_le univ _ univ _ (b := b)
+        (fun i _ => by split_ifs <;> simp) ?_ (by simpa using hcount)
+    · exact fun k _ => htop _ _ _ _
+    · exact fun k _ => hbottom _ _ _ _
   abs_interaction a c z z' hac := by
     rcases lt_or_gt_of_ne hac with h | h
     · exact (abs_gridRowNetwork_interaction_le hγ labels diagonalLabels R cutLabels

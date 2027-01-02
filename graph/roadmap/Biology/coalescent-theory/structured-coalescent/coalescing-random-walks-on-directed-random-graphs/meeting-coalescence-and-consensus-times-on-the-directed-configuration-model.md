@@ -20,7 +20,7 @@ for the voter model started from i.i.d. $\mathrm{Bernoulli}(u)$ opinions, where 
 
 **Examples.** For $d$-regular in- and out-degrees, $\vartheta = \sqrt{d/(d-1)} \in (1,\sqrt2]$. If all out-degrees equal $d$, $\vartheta = \sqrt{d(d-1)}/(\beta - 1) \le \sqrt{d/(d-1)}$; for Eulerian degree sequences ($d^+_x = d^-_x$), $\vartheta = \big(\beta/\delta - 1 + \sqrt{1 - 1/\delta}\big)^{-1}$.
 
-## Expansion
+## Proof sketch
 
 Oliveira's mean-field theorem says that when $t_{\mathrm{mix}}\,\pi_{\max}\log^5 n \to 0$, coalescence and consensus times divided by the expected stationary meeting time converge to the Kingman-type sums above; on the DCM the mixing time is $O(\log n)$ with cutoff at the entropic time and $\pi_{\max} \le n^{-1+\varepsilon}$, so this applies. The meeting time of two walks is the hitting time of the diagonal by the product chain; by a first-visit-time lemma it is approximately exponential with mean $\big(\pi\otimes\pi(\text{diagonal})\big)^{-1}$ times the expected number of returns to the diagonal in a short window. The first factor is $n\sum_x\pi(x)^2 \approx \mathfrak{p}$, computed from the local tree-like structure of in-neighborhoods, and the return factor $\approx \mathfrak{r}$ accounts for walks that meet and quickly re-meet through short directed loops in the local tree.
 

@@ -636,11 +636,6 @@ private theorem no_row (r : Fin n) (ms : List (Move n)) (h : Sum.inl r ∉ ms) :
     have hn : m ≠ .inl r := Ne.symm h.1
     simp [oddRow, hn, ih h.2]
 
-private theorem no_column_append (x : Fin n) (pre post : List (Move n)) :
-    ¬ columnUsed x (pre ++ post) ↔ ¬ columnUsed x pre ∧ ¬ columnUsed x post := by
-  simp only [columnUsed, List.mem_append]
-  tauto
-
 private theorem single_column_values (x y : Fin n) (hx : x ≠ x.rev)
     (t b e w no so : ℕ) (pre post : List (Move n))
     (hp : ¬ columnUsed x pre) (hq : ¬ columnUsed x post)

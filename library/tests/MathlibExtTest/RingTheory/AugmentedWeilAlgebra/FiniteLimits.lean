@@ -198,7 +198,8 @@ example : QP.augmentation productSample = 3 := rfl
 
 example : QP.order = 1 := rfl
 
-example : RingHom.ker QP.augmentation ^ 2 = ⊥ := QP.augmentationKernel_pow_succ
+example : RingHom.ker (RingHomClass.toRingHom QP.augmentation) ^ 2 = ⊥ :=
+  QP.augmentationKernel_pow_succ
 
 /-- The directions `(ε, 0)` and `(0, ε)` of `QP`. -/
 def productLeftDirection : QP.carrier := ⟨(epsilon, 0), rfl⟩

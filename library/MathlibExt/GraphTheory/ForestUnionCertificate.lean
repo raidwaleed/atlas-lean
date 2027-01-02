@@ -45,6 +45,10 @@ private theorem restrict_cut (G : Graph V E) (A : Set E) (S : Set V) :
 private theorem prefix_succ (F : ℕ → Set E) (k : ℕ) :
     prefixEdges F (k + 1) = prefixEdges F k ∪ F k := Set.biUnion_lt_succ F k
 
+/-- For a label `e` not in `S` (`hn`), the symmetric difference of `{e}` and `S` is `insert e S`. -/
+private theorem singleton_symmDiff {e : E} {S : Set E} (hn : e ∉ S) : {e} ∆ S = insert e S :=
+  (Set.disjoint_singleton_left.mpr hn).symmDiff_eq_sup.trans Set.singleton_union
+
 /-- **Cut characterization and size of a labelled forest.** In a finite undirected multigraph
 with $n\ge1$ vertices, an edge set $A$ is a forest exactly when every subset of $A$ is a cut
 of the spanning restriction to $A$. Equivalently, it suffices to check the singleton cuts,
@@ -70,9 +74,7 @@ theorem forest_cut_subsets_and_size (G : Graph V E) [Finite G.vertexSet] [Finite
     | @insert e S hn _ ih =>
       have prev := ih (fun x hx ↦ sub (Set.mem_insert_of_mem _ hx))
       have one := (h e (sub (Set.mem_insert ..))).isEdgeCut_singleton
-      have eq : ({e} : Set E) ∆ S = insert e S :=
-        (Set.disjoint_singleton_left.mpr hn).symmDiff_eq_sup.trans Set.singleton_union
-      exact eq ▸ one.symmDiff prev
+      exact singleton_symmDiff hn ▸ one.symmDiff prev
   refine ⟨⟨all, fun h e he ↦ h {e} (Set.singleton_subset_iff.mpr he)⟩, ?_⟩
   intro hf
   obtain ⟨r, hr⟩ := vertices
@@ -80,10 +82,9 @@ theorem forest_cut_subsets_and_size (G : Graph V E) [Finite G.vertexSet] [Finite
     intro B hB
     obtain ⟨S, hs, eq⟩ := (all hf B hB).exists_edgeCut
     by_cases mem : r ∈ S
-    · refine ⟨H.vertexSet \ S,
-        fun x hx ↦ ⟨hx.1, fun same ↦ hx.2 ((Set.mem_singleton_iff.mp same).symm ▸ mem)⟩,
+    · exact ⟨H.vertexSet \ S, Set.sdiff_subset_sdiff_right (Set.singleton_subset_iff.mpr mem),
         H.edgeCut_vertexSet_diff.trans eq⟩
-    · exact ⟨S, fun x hx ↦ ⟨hs hx, fun same ↦ mem (Set.mem_singleton_iff.mp same ▸ hx)⟩, eq⟩
+    · exact ⟨S, Set.subset_sdiff_singleton hs mem, eq⟩
   have hA := (Set.toFinite G.edgeSet).subset (fun e he ↦ ((hf e he).mem_edgeSet).1)
   have hV : (G.vertexSet \ {r}).Finite := (Set.toFinite G.vertexSet).sdiff
   have bound := (Set.ncard_le_ncard sub (hV.powerset.image _)).trans
@@ -93,40 +94,31 @@ theorem forest_cut_subsets_and_size (G : Graph V E) [Finite G.vertexSet] [Finite
   have split := Set.ncard_sdiff_singleton_add_one hr
   omega
 
--- A new edge that is alone across a shore can be added to a forest: cancel it from any
--- previous singleton witness on which it also appears.
-private theorem insert_alone {A D : Set E} {e : E} {S : Set V}
-    (h : forest G A) (ha : A ⊆ D) (he : e ∈ D) (cross : e ∈ G.edgeCut S)
-    (miss : Disjoint A (G.edgeCut S)) :
-    insert e A ⊆ D ∧ forest G (insert e A) := by
-  classical
-  let H := G.restrict (insert e A)
-  have singleton : H.edgeCut S = {e} := by
-    rw [restrict_cut]; ext x; constructor
-    · rintro ⟨(eq | hx), hcut⟩
-      · exact eq
-      · exact (Set.disjoint_left.mp miss hx hcut).elim
-    · rintro rfl; exact ⟨Set.mem_insert .., cross⟩
-  refine ⟨Set.insert_subset he ha, ?_⟩
+/-- If every edge of `A` is a bridge of the restriction to `A` (`h`), and the edge `e` crosses the
+shore `S` (`cross`) while no edge of `A` does (`miss`), then every edge of `insert e A` is a bridge
+of the restriction to `insert e A`. -/
+private theorem insert_alone {A : Set E} {e : E} {S : Set V} (h : forest G A)
+    (cross : e ∈ G.edgeCut S) (miss : Disjoint A (G.edgeCut S)) : forest G (insert e A) := by
+  have one : (G.restrict (insert e A)).IsBridge e := isBridge_iff_exists_edgeCut_eq.mpr
+    ⟨S, by rw [restrict_cut, Set.insert_inter_of_mem cross, miss.inter_eq, insert_empty_eq]⟩
   rintro a (rfl | ha)
-  · exact isBridge_iff_exists_edgeCut_eq.mpr ⟨S, singleton⟩
-  apply isBridge_iff_exists_edgeCut_eq.mpr
+  · exact one
   obtain ⟨T, ht⟩ := isBridge_iff_exists_edgeCut_eq.mp (h a ha)
-  change (G.restrict A).edgeCut T = {a} at ht
   rw [restrict_cut] at ht
-  have hx : H.edgeCut T = (if e ∈ G.edgeCut T then {e} else ∅) ∪ {a} := by
-    rw [restrict_cut, ← ht]; ext g; by_cases m : e ∈ G.edgeCut T <;> simp [m] <;> grind
-  have ne : e ≠ a := fun eq ↦ Set.disjoint_left.mp miss (eq.symm ▸ ha) cross
+  have cut := (G.restrict (insert e A)).isEdgeCut_edgeCut T
+  rw [restrict_cut] at cut
   by_cases m : e ∈ G.edgeCut T
-  · refine ⟨T ∆ S, ?_⟩; rw [Graph.edgeCut_symmDiff, hx, singleton, ite_eq_left m]
-    ext g; simp [Set.mem_symmDiff]; grind
-  · exact ⟨T, hx.trans (by simp [m])⟩
+  · have ne : e ∉ ({a} : Set E) := fun eq ↦ Set.disjoint_left.mp miss (eq ▸ ha) cross
+    rw [Set.insert_inter_of_mem m, ht, ← singleton_symmDiff ne] at cut
+    exact one.isEdgeCut_singleton.right_of_symmDiff cut
+  · rwa [Set.insert_inter_of_notMem m, ht] at cut
 
 private theorem layer_hits {A D : Set E} (h : Maximal (fun A ↦ A ⊆ D ∧ forest G A) A)
     {S : Set V} {e : E} (he : e ∈ D) (hc : e ∈ G.edgeCut S) : (A ∩ G.edgeCut S).Nonempty := by
   by_contra! miss
   have dis : Disjoint A (G.edgeCut S) := Set.disjoint_iff_inter_eq_empty.mpr miss
-  have up := h.le_of_ge (insert_alone h.prop.2 h.prop.1 he hc dis) (Set.subset_insert ..)
+  have up := h.le_of_ge ⟨Set.insert_subset he h.prop.1, insert_alone h.prop.2 hc dis⟩
+    (Set.subset_insert ..)
   exact Set.disjoint_left.mp dis (up (Set.mem_insert ..)) hc
 
 private theorem captured {F : ℕ → Set E} [Finite G.edgeSet] (hF : greedy G F) (S : Set V) (k : ℕ) :
@@ -147,17 +139,6 @@ private theorem captured {F : ℕ → Set E} [Finite G.edgeSet] (hF : greedy G F
           ⟨a, ⟨Or.inr ha, ca⟩, fun m ↦ fresh m.1⟩
       have lt := Set.ncard_lt_ncard grow (Set.toFinite G.edgeSet |>.subset
         (Set.inter_subset_right.trans G.edgeCut_subset_edgeSet)); omega
-
-private theorem min_family {α : Type*} (D : Set α) (a b : α → ℕ) (k : ℕ)
-    (lo : ∀ S, min (a S) k ≤ b S) (hi : ∀ S, b S ≤ a S) :
-    min (sInf (b '' D)) k = min (sInf (a '' D)) k := by
-  obtain rfl | hn := D.eq_empty_or_nonempty
-  · simp
-  obtain ⟨X, hX, eqX⟩ := Nat.sInf_mem (hn.image a)
-  obtain ⟨Y, hY, eqY⟩ := Nat.sInf_mem (hn.image b)
-  have hx := Nat.sInf_le (s := b '' D) ⟨X, hX, rfl⟩
-  have hy := Nat.sInf_le (s := a '' D) ⟨Y, hY, rfl⟩
-  have lx := hi X; have ly := lo Y; omega
 
 /-- **Successive maximal forests preserve every cut up to the threshold.** In a finite
 undirected multigraph on $n\ge1$ vertices, take a maximal spanning forest of the remaining
@@ -200,71 +181,35 @@ theorem forest_union_cut_certificate (G : Graph V E) [Finite G.vertexSet] [Finit
     rw [restrict_cut]; rcases captured (G := G) layers S k with all | le
     · exact Or.inl (Set.inter_eq_right.mpr all)
     · exact Or.inr le
-  have smaller (S : Set V) : (H.edgeCut S).ncard ≤ (G.edgeCut S).ncard := by
-    rw [restrict_cut]; exact Set.ncard_le_ncard Set.inter_subset_right (fin S)
-  refine ⟨size k, cuts, ?_, fun D ↦ min_family D _ _ k ?_ smaller⟩
-  · intro S hs; rcases cuts S with eq | le
-    · exact eq
-    · exact Set.eq_of_subset_of_ncard_le (by rw [restrict_cut]; exact Set.inter_subset_right)
-        (hs.trans le) (fin S)
-  · intro S; rcases cuts S with eq | le
-    · rw [eq]; exact min_le_left ..
-    · exact (min_le_right ..).trans le
+  have sub (S : Set V) : H.edgeCut S ⊆ G.edgeCut S :=
+    (restrict_cut G A S).trans_subset Set.inter_subset_right
+  refine ⟨size k, cuts, fun S hs ↦ (cuts S).elim id fun le ↦
+    Set.eq_of_subset_of_ncard_le (sub S) (hs.trans le) (fin S), fun D ↦ ?_⟩
+  obtain rfl | hn := D.eq_empty_or_nonempty
+  · simp
+  have mono : Monotone (min · k) := fun _ _ le ↦ min_le_min_right k le
+  have capped (S : Set V) : min (H.edgeCut S).ncard k = min (G.edgeCut S).ncard k := by
+    rcases cuts S with eq | le
+    · rw [eq]
+    · rw [min_eq_right le, min_eq_right (le.trans (Set.ncard_le_ncard (sub S) (fin S)))]
+  rw [mono.map_csInf (hn.image _), mono.map_csInf (hn.image _)]
+  simp only [Set.image_image, capped]
 
--- The component of a fixed root supplies a cut with empty boundary.
-private theorem component_cut (K : Graph V E) (r : K.vertexSet) :
-    let S := {v | ∃ hv : v ∈ K.vertexSet, K.toSimpleGraph.Reachable r ⟨v, hv⟩}
-    K.edgeCut S = ∅ := by
-  intro S; apply Set.eq_empty_iff_forall_notMem.mpr
-  intro a hit
-  obtain ⟨u, v, link, ⟨hu, reach⟩, miss⟩ := Graph.mem_edgeCut_iff.mp hit
-  by_cases same : u = v
-  · exact miss (same ▸ ⟨hu, reach⟩)
-  · exact miss ⟨link.right_mem, reach.trans (SimpleGraph.Adj.reachable
-      ⟨fun eq ↦ same (congrArg Subtype.val eq), a, link⟩)⟩
-
+/-- If no edge of `K` crosses `S` (`empty`) and a chain of adjacencies of `K` (`reach`) joins a
+point `x` of `S` (`hx`) to `y`, then `y` lies in `S`. -/
 private theorem closed_on_walk (K : Graph V E) {S : Set V} (empty : K.edgeCut S = ∅)
-    {x y : K.vertexSet} (reach : K.toSimpleGraph.Reachable x y) : (x.val ∈ S ↔ y.val ∈ S) := by
-  refine ((SimpleGraph.reachable_iff_reflTransGen ..).mp reach).trans_induction_on
-    (motive := fun {u v} _ ↦ (u.val ∈ S ↔ v.val ∈ S)) (fun _ ↦ Iff.rfl) ?_
-    (fun _ _ h g ↦ h.trans g)
-  rintro a b ⟨_, e, link⟩
-  have no : e ∉ K.edgeCut S := by simp [empty]
-  rw [link.mem_edgeCut_iff] at no; tauto
+    {x y : V} (reach : Relation.ReflTransGen K.Adj x y) (hx : x ∈ S) : y ∈ S := by
+  induction reach with
+  | refl => exact hx
+  | tail _ step ih =>
+    obtain ⟨e, link⟩ := step
+    by_contra out
+    exact Set.eq_empty_iff_forall_notMem.mp empty e (mem_edgeCut_iff.mpr ⟨_, _, link, ih, out⟩)
 
 private theorem cut_after_deletion (P : Graph V E) (S : Set V) (D : Set E) :
     (P.deleteEdges D).edgeCut S = P.edgeCut S \ D := by
-  rw [Graph.deleteEdges_le.edgeCut_eq_inter, Graph.edgeSet_deleteEdges]
-  ext e; constructor
-  · rintro ⟨⟨_, out⟩, cut⟩; exact ⟨cut, out⟩
-  · rintro ⟨cut, out⟩; exact ⟨⟨P.edgeCut_subset_edgeSet cut, out⟩, cut⟩
-
-private theorem preserve_after_deletion (G : Graph V E) (A : Set E) (k : ℕ)
-    (cert : ∀ S : Set V, (G.restrict A).edgeCut S = G.edgeCut S ∨
-      k ≤ ((G.restrict A).edgeCut S).ncard) (D : Set E) (small : D.encard < k)
-    (x y : G.vertexSet) :
-    ((G.restrict A).deleteEdges D).toSimpleGraph.Reachable x y ↔
-      (G.deleteEdges D).toSimpleGraph.Reachable x y := by
-  let H := G.restrict A
-  let J := H.deleteEdges D
-  let K := G.deleteEdges D
-  constructor
-  · intro r; refine r.mono ?_
-    rintro u v ⟨ne, e, link⟩
-    exact ⟨ne, e, Graph.restrict_le.isLink_mono link.1, link.2⟩
-  · intro r
-    let S := {v | ∃ hv : v ∈ J.vertexSet, J.toSimpleGraph.Reachable x ⟨v, hv⟩}
-    have noJ : J.edgeCut S = ∅ := component_cut J x
-    have sub : H.edgeCut S ⊆ D := Set.sdiff_eq_empty.mp ((cut_after_deletion H S D).symm.trans noJ)
-    have hDfin := Set.finite_of_encard_le_coe small.le
-    rw [← hDfin.cast_ncard_eq] at small
-    have hDsmall : D.ncard < k := by exact_mod_cast small
-    have eq : H.edgeCut S = G.edgeCut S :=
-      (cert S).resolve_right (lt_of_le_of_lt (Set.ncard_le_ncard sub hDfin) hDsmall).not_ge
-    have noK : K.edgeCut S = ∅ :=
-      (cut_after_deletion G S D).trans (Set.sdiff_eq_empty.mpr (eq ▸ sub))
-    have start : x.val ∈ S := ⟨x.prop, SimpleGraph.Reachable.refl _⟩
-    exact ((closed_on_walk K noK r).mp start).choose_spec
+  rw [← restrict_edgeSet_sdiff_eq_deleteEdges, restrict_cut, Set.sdiff_inter_right_comm,
+    Set.inter_eq_right.mpr P.edgeCut_subset_edgeSet]
 
 /-- **Cut certificates and edge failures are equivalent.** For a spanning restriction of an
 undirected multigraph with finitely many edges, keeping all or at least $k$ labels on
@@ -282,9 +227,23 @@ theorem cut_certificate_iff_preserves_failures (G : Graph V E) [Finite G.edgeSet
     ∀ D : Set E, D.encard < k → ∀ x y : G.vertexSet,
       (((G.restrict A).deleteEdges D).toSimpleGraph.Reachable x y ↔
         (G.deleteEdges D).toSimpleGraph.Reachable x y) := by
-  refine ⟨preserve_after_deletion G A k, ?_⟩
-  intro preserve S
   let H := G.restrict A
+  constructor
+  · intro cert D small x y
+    refine ⟨fun r ↦ r.mono ?_, fun r ↦ ?_⟩
+    · exact fun _ _ h ↦ ⟨h.1, h.2.mono (deleteEdges_mono_left restrict_le D)⟩
+    let S := {v | Relation.ReflTransGen (H.deleteEdges D).Adj x v}
+    have closed : (H.deleteEdges D).edgeCut S = ∅ := by
+      refine Set.eq_empty_iff_forall_notMem.mpr fun e he ↦ ?_
+      obtain ⟨u, v, link, hu, hv⟩ := mem_edgeCut_iff.mp he
+      exact hv (hu.tail ⟨e, link⟩)
+    rw [cut_after_deletion, Set.sdiff_eq_empty] at closed
+    have eq : H.edgeCut S = G.edgeCut S := (cert S).resolve_right fun le ↦ small.not_ge
+      ((Nat.cast_le.mpr le).trans ((Set.ncard_le_encard _).trans (Set.encard_le_encard closed)))
+    exact toSimpleGraph_reachable_iff.mpr (closed_on_walk (G.deleteEdges D)
+      ((cut_after_deletion G S D).trans (Set.sdiff_eq_empty.mpr (eq ▸ closed)))
+      (toSimpleGraph_reachable_iff.mp r) .refl)
+  intro preserve S
   let D := H.edgeCut S
   by_cases big : k ≤ D.ncard
   · exact .inr big
@@ -298,11 +257,12 @@ theorem cut_certificate_iff_preserves_failures (G : Graph V E) [Finite G.edgeSet
   have path : (G.deleteEdges D).toSimpleGraph.Reachable x y :=
     SimpleGraph.Adj.reachable
       ⟨fun eq ↦ hv ((show u = v from congrArg Subtype.val eq) ▸ hu), e, link, miss⟩
-  have no : (H.deleteEdges D).edgeCut S = ∅ := by rw [cut_after_deletion, sdiff_self]
+  have no : (H.deleteEdges D).edgeCut S = ∅ := by rw [cut_after_deletion, Set.sdiff_self]
   have fin : D.Finite := (Set.toFinite G.edgeSet).subset
     (fun e he ↦ (H.edgeCut_subset_edgeSet he).1)
   have small : D.encard < k := by rw [← fin.cast_ncard_eq]; exact_mod_cast lt_of_not_ge big
-  exact hv ((closed_on_walk _ no ((preserve D small x y).mpr path)).mp hu)
+  exact hv (closed_on_walk _ no
+    (toSimpleGraph_reachable_iff.mp ((preserve D small x y).mpr path)) hu)
 
 /-- **Nested sparse certificates exist simultaneously for every threshold.** In a finite
 undirected multigraph with $n\ge1$ vertices, there is a single sequence of successive maximal

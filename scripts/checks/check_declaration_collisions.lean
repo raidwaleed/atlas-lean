@@ -26,6 +26,11 @@ not show that every group of them, or every order, loads: which names declared b
 modules Lean accepts (`subsumesInfo` in `finalizeImport`), and what an initializer does, can
 depend on what was loaded before.
 
+The build must be up to date, as `lake build` leaves it. Since Lean v4.37, this import does not
+compare again two modules that a listed module loaded in full, private declarations included, when
+it was compiled (`checkImportConflicts`). If that module is outdated, a name the two now share goes
+unreported; compiled again, the module fails.
+
 Two modules that never import each other each build on their own, so building them does not
 show that they declare one name; only an environment that imports both does, as a module
 importing both would.

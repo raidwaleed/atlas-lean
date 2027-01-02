@@ -460,8 +460,8 @@ private lemma measurePreserving_update (c : ι) :
     ext z
     rw [Finset.coe_erase]
     exact Set.update_mem_pi_iff
-  rw [Measure.map_apply measurable_update' (.pi s.countable_toSet fun _ _ ↦ ht _), hpre,
-    Measure.prod_prod, Measure.infinitePi_pi _ fun a _ ↦ ht a]
+  rw [Measure.map_apply measurable_update' (.pi s.countable_toSet ht), hpre,
+    Measure.prod_prod, Measure.infinitePi_pi _ fun a ha ↦ ht a (Finset.mem_of_mem_erase ha)]
   by_cases hc : c ∈ s
   · simp [hc, Finset.prod_erase_mul s (fun a ↦ ν (t a)) hc]
   · simp [hc]

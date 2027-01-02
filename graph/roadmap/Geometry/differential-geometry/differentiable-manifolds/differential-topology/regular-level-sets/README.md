@@ -18,6 +18,8 @@ For $S$ a point the transversality test is precisely regularity of the value; a 
 - [Cutting a submanifold at a regular height](regular-height-cut.md)
 - [Regular fibres at a smooth boundary](regular-fibres-with-boundary.md)
 - [Transverse inverse images and the boundary restriction](transverse-inverse-images.md)
+- [A transverse intersection of two embedded submanifolds without boundary is an embedded submanifold](transverse-intersection-of-two-submanifolds.md)
+- [Constant rank theorem for smooth maps between manifolds](constant-rank-theorem-for-maps-between-manifolds.md)
 - [Charted Space](charted-space.md)
 - [Chart At self eq zero](chart-at-self-eq-zero.md)
 - [Regular level sets are manifolds](is-manifold.md)

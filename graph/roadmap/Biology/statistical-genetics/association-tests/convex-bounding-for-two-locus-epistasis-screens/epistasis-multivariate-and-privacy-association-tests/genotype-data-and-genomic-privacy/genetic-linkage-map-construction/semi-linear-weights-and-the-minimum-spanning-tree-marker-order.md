@@ -1,28 +1,27 @@
-# Semi-linear weights make the minimum spanning tree the true marker order
+# Optimal marker order for semi-linear weights
 
-**Setting.** Let $M = \{l_1,\dots,l_m\}$ be biallelic markers on one linkage group of a doubled-haploid (or backcross, haploid, RIL) mapping population, and let $P_{i,j} \in [0, \tfrac12]$ be the probability that an individual is recombinant between $l_i$ and $l_j$. A pair $(l_i,l_j)$ is **enclosed** in $(l_p,l_q)$ if the chromosomal segment spanned by $l_i,l_j$ lies inside the segment spanned by $l_p,l_q$. The basic genetic law is
+Let $V$ be a set of $n \ge 0$ markers, and let the bijection $r \colon V \to \{1, \dots, n\}$ give the position of each marker in the true order. Let $w$ assign a real weight to every unordered pair of markers, and suppose that $w$ is [semi-linear](semi-linear-weight.md) for $r$: $w(\{i,j\}) \le w(\{a,b\})$ whenever $r(a) \le r(i) < r(j) \le r(b)$.
 
-$$(l_i,l_j) \text{ enclosed in } (l_p,l_q) \;\Longrightarrow\; P_{i,j} \le P_{p,q}.$$
+For a bijection $s \colon V \to \{1, \dots, n\}$, let $P_s$ be the path through the markers in the order $s$. It is the graph on $V$ in which two markers are adjacent when their positions under $s$ differ by $1$. The weight of a graph on $V$ is the sum of $w$ over its edges, and the [minimum spanning trees](../../../../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/minimum-weight-outgoing-edges-and-mst-uniqueness/is-minimum-spanning-tree-iff.md) below are those of the complete graph on $V$ with weights $w$.
 
-A pair weight $w : M\times M \to \mathbb{R}$ is **semi-linear** if $w(i,j) \le w(p,q)$ whenever $(l_i,l_j)$ is enclosed in $(l_p,l_q)$. Examples: $w(i,j) = P_{i,j}$, $w(i,j) = \log P_{i,j}$, and $w(i,j) = -[P_{i,j}\log P_{i,j} + (1-P_{i,j})\log(1-P_{i,j})]$, which is increasing on $[0,\tfrac12]$. Let $G$ be the complete graph on $M$ with edge weights $w$.
+**Theorem.**
 
-**Theorem.** If $w$ is semi-linear, then
-1. the true chromosomal order of the markers is a minimum-weight traveling-salesman path of $G$;
-2. if, in addition, the minimum spanning tree of $G$ is unique, it is that path, so the true order is recovered by any MST algorithm (e.g. Prim's) in polynomial time.
+1. The path $P_r$ in the true order has weight at most that of $P_s$ for every bijection $s$. So, for $n \ge 1$, it is a Hamiltonian path of least weight in the complete graph.
+2. If there is exactly one minimum spanning tree, then it is $P_r$.
 
-**Estimation.** In a doubled-haploid population genotyped on $n$ individuals, the number $d_{i,j}$ of recombinants is the Hamming distance between the genotype rows of $l_i$ and $l_j$, and $d_{i,j}/n$ is the maximum-likelihood estimate of $P_{i,j}$. Substituting it gives the approximate weights $d_{i,j}/n$ (equivalent to the SARF/COUNT criterion), $\log(d_{i,j}/n)$ (log PARF), and the binary-entropy weight (negative log-likelihood ML criterion); with clean, large samples these are semi-linear or nearly so.
+No sign or strict inequality is assumed for the weights. For $n = 0$ the first clause is trivial, and the second says nothing because there is no spanning tree.
 
-## Depends on
+See [Minimum spanning tree in a semi-linear marker order](minimum-spanning-tree-in-a-semi-linear-marker-order.md) for the case where minimum spanning trees may tie, [Recovering a marker order by Prim's algorithm](recovering-a-marker-order-by-prims-algorithm.md) for the computation of the path, and [Semi-linear weights from recombination probabilities](semi-linear-weights-from-recombination-probabilities.md) for the weights used in genetics.
 
-- [Prim's algorithm returns a minimum spanning tree](../../../../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/prim-s-algorithm/prim-minimum-spanning-tree.md)
+## Remarks
 
-## Proof depends on
+The source's claims beyond the statement above. If the minimum spanning tree is unique, it is $P_r$, so any MST algorithm that runs in polynomial time (e.g. Prim's) recovers the true order, up to reversal, in polynomial time. The restrictions to algorithms that run in polynomial time and to the order up to reversal are added here: the only orders with the path $P_r$ are $r$ and its reversal, and reading the order off the path takes $O(n^2)$ further steps. For Prim's algorithm a machine is assumed here that reads, writes, compares and adds single weights, numbers and references in one step; the reason, also added here, is that [the counts of its operations](recovering-a-marker-order-by-prims-algorithm.md) are bounded by a polynomial in $n$.
 
-Its proof consists of the steps listed under Expansion.
+## Proof sketch
 
-## Expansion
+(outline; not compared with the source's proof)
 
-In the true order $l_{\pi(1)},\dots,l_{\pi(m)}$, every non-adjacent pair encloses each adjacent pair lying between its endpoints, so its weight is at least theirs. Any spanning tree using a non-adjacent edge can therefore exchange it for an enclosed adjacent edge that reconnects the two components without increasing the weight; this exchange argument shows the path of adjacent pairs is a minimum spanning tree, and a fortiori a minimum Hamiltonian path (a Hamiltonian path is a spanning tree). When the MST is unique it must equal this path. Markers with $d_{i,j} = 0$ (co-segregating) are collapsed first so that all weights are positive. With noisy or missing genotypes the MST is used as a starting point and refined by local TSP heuristics (2-opt and related moves).
+For $n \ge 1$, this [exchange argument](minimum-spanning-tree-in-a-semi-linear-marker-order.md) shows the path of adjacent pairs is a minimum spanning tree, and a fortiori a minimum Hamiltonian path (a Hamiltonian path is a spanning tree). When the MST is unique it must equal this path.
 
 ## Sources
 

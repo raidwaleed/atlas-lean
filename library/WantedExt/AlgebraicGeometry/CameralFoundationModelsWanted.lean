@@ -43,11 +43,6 @@ def_wanted nativeSymbolCoefficientMap
     (f : B →ₐ[k] B') (commutes : ∀ b : B, s' (f b) = f (s b)) :
     CoefficientMap (s := s) (s' := s') f
 
-def_wanted nativeSymbolSheafMap
-    {k : Type} [Field k] {B B' : Type} [CommRing B] [Algebra k B]
-    [CommRing B'] [Algebra k B'] (s : B ≃ₐ[k] B) (s' : B' ≃ₐ[k] B')
-    (f : B →ₐ[k] B') (C : CoefficientMap (s := s) (s' := s') f) : SheafMap f C
-
 def_wanted nativeTorusTensorOperations
     {k : Type} [Field k] {r : ℕ} (T : TorusTheory k r) :
     letI := T.group; TensorOperations (torusScheme k r)

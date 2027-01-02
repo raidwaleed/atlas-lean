@@ -14,5 +14,5 @@ Finite support is what makes it possible to sum the components into a single tar
 
 ## In Mathlib
 
-- [For a constant family of semimodules, finite-support functions are linearly equivalent to the direct sum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/DirectSum/Finsupp.lean#L36 "finsuppLEquivDirectSum")
-- [Extend a family of linear maps from the summands to one target to a linear map on the direct sum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/DirectSum/Module.lean#L106 "DirectSum.toModule")
+- [For a constant family of semimodules, finite-support functions are linearly equivalent to the direct sum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/DirectSum/Finsupp.lean#L38 "finsuppLEquivDirectSum")
+- [Extend a family of linear maps from the summands to one target to a linear map on the direct sum](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/DirectSum/Module.lean#L109 "DirectSum.toModule")

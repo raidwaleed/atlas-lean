@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.InterceptHull
 public import MathlibExt.GameTheory.MechanismDesign.RightSlopeIntegral
 import Mathlib.Analysis.Convex.Continuous
+import MathlibExt.GameTheory.MechanismDesign.ShiftVirtualObjective
 
 @[expose] public section
 
@@ -63,20 +64,11 @@ pricing", STOC 2019, arXiv:1811.00763v1, Lemma 2 (shape of the curves) and §4.3
 -/
 
 open MeasureTheory Set Filter Topology
+open MathlibExt.GameTheory.MechanismDesign.SharpAnonymousPricing (Lemma2Shape)
 
 namespace MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 variable {r : ℝ → ℝ} {c : ℝ}
-
-/-- The hypotheses of a Lemma 2 curve with peak quantile `a`. -/
-private structure LShape (r : ℝ → ℝ) (a : ℝ) : Prop where
-  concave : ConcaveOn ℝ (Icc 0 1) r
-  cont : ContinuousOn r (Icc 0 1)
-  zero_nonneg : 0 ≤ r 0
-  pos : 0 < a
-  lt_one : a < 1
-  mono : MonotoneOn r (Icc 0 a)
-  lin : ∀ q ∈ Icc a 1, r q = r a * (1 - q) / (1 - a)
 
 /-- **Supporting line of a concave curve.** If `r` is concave on `[0, 1]` and `q ∈ (0, 1)`, then
 for every `y ∈ [0, 1]`, `r(y) ≤ r(q) + ∂₊r(q) (y - q)`, where `∂₊r(q) = rightSlope r q`.
@@ -209,11 +201,11 @@ theorem lt_price_of_supportIntercept_pos (hr : ConcaveOn ℝ (Icc 0 1) r) {q₀ 
   have h2 : r q₀ * Q ≤ β * q₀ * Q := mul_le_mul_of_nonneg_right hge hQ0.le
   nlinarith [mul_pos (sub_pos.mpr hlt) (sub_pos.mpr hpos), hq₀.1]
 
-private lemma r_one {a : ℝ} (h : LShape r a)
+private lemma r_one {a : ℝ} (h : Lemma2Shape r a)
     : r 1 = 0 := by rw [h.lin 1 ⟨h.lt_one.le, le_rfl⟩]; ring
 
 /-- On the linear part the supporting line passes through `(1, 0)`. -/
-private lemma support_one {a : ℝ} (h : LShape r a) {q : ℝ} (hq : q ∈ Ioo a 1) :
+private lemma support_one {a : ℝ} (h : Lemma2Shape r a) {q : ℝ} (hq : q ∈ Ioo a 1) :
     r q + rightSlope r q * (1 - q) = 0 := by
   have hlin : ∀ x ∈ Icc a 1, r x = r a / (1 - a) - r a / (1 - a) * x := fun x hx => by
     rw [h.lin x hx]; ring
@@ -230,7 +222,7 @@ private lemma support_one {a : ℝ} (h : LShape r a) {q : ℝ} (hq : q ∈ Ioo a
   ring
 
 /-- `interceptHull r c ≤ r + (c - r(0))` on `[0, 1]` for `c > r(0)`. -/
-private theorem hull_le_add {a c : ℝ} (h : LShape r a) (hcr : r 0 < c)
+private theorem hull_le_add {a c : ℝ} (h : Lemma2Shape r a) (hcr : r 0 < c)
     {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) :
     interceptHull r c q ≤ r q + (c - r 0) := by
   rcases eq_or_lt_of_le hq.1 with hq0 | hq0
@@ -262,7 +254,7 @@ private theorem hull_le_add {a c : ℝ} (h : LShape r a) (hcr : r 0 < c)
 
 /-- **Locality of the raise.** If `supportIntercept r q₀ ≥ c` for some `q₀ ∈ (0, 1)`, the hull
 agrees with `r` on `[q₀, 1]`. -/
-private theorem hull_eq_of_intercept_le {a c : ℝ} (h : LShape r a)
+private theorem hull_eq_of_intercept_le {a c : ℝ} (h : Lemma2Shape r a)
     {q₀ : ℝ} (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1)
     (hint : c ≤ supportIntercept r q₀) {q : ℝ} (hq : q ∈ Icc q₀ 1) : interceptHull r c q = r q := by
   have hqI : q ∈ Icc (0 : ℝ) 1 := ⟨hq₀.1.le.trans hq.1, hq.2⟩
@@ -287,7 +279,7 @@ private theorem hull_eq_of_intercept_le {a c : ℝ} (h : LShape r a)
     simp only [supportIntercept] at this
     linarith
 
-private lemma continuousOn_hull {a c q₀ : ℝ} (h : LShape r a) (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1)
+private lemma continuousOn_hull {a c q₀ : ℝ} (h : Lemma2Shape r a) (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1)
     (hcr : r 0 < c)
     (hint : c ≤ supportIntercept r q₀) : ContinuousOn (interceptHull r c) (Icc 0 1) := by
   have hcv : ConcaveOn ℝ (Icc 0 1) (interceptHull r c) := concaveOn_interceptHull h.cont
@@ -331,7 +323,7 @@ private lemma continuousOn_hull {a c q₀ : ℝ} (h : LShape r a) (hq₀ : q₀ 
     exact hull_eq_of_intercept_le h hq₀ hint ⟨hq.1.le, hq.2⟩
 
 /-- On the linear part (from `a` on) the supporting-line intercept is `r(a)/(1-a)`. -/
-private lemma supportIntercept_linear {a : ℝ} (h : LShape r a) {q : ℝ} (hq : q ∈ Ico a 1) :
+private lemma supportIntercept_linear {a : ℝ} (h : Lemma2Shape r a) {q : ℝ} (hq : q ∈ Ico a 1) :
     supportIntercept r q = r a / (1 - a) := by
   have h1a : 0 < 1 - a := by linarith [h.lt_one]
   have hlin : ∀ x ∈ Icc a 1, r x = r a / (1 - a) - r a / (1 - a) * x := fun x hx => by
@@ -350,9 +342,9 @@ private lemma supportIntercept_linear {a : ℝ} (h : LShape r a) {q : ℝ} (hq :
 
 /-- **The raise keeps the Lemma 2 shape.** For `r(0) < c ≤ min (supportIntercept r q₀) (r a)`
 the raised curve `interceptHull r c` is Lemma-2-shaped with the same monopoly quantile `a`. -/
-private theorem lemma2Shape_hull {a c q₀ : ℝ} (h : LShape r a) (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1)
+private theorem lemma2Shape_hull {a c q₀ : ℝ} (h : Lemma2Shape r a) (hq₀ : q₀ ∈ Ioo (0 : ℝ) 1)
     (hcr : r 0 < c)
-    (hint : c ≤ supportIntercept r q₀) (hca : c ≤ r a) : LShape (interceptHull r c) a := by
+    (hint : c ≤ supportIntercept r q₀) (hca : c ≤ r a) : Lemma2Shape (interceptHull r c) a := by
   have hcv : ConcaveOn ℝ (Icc 0 1) (interceptHull r c) := concaveOn_interceptHull h.cont
   -- the hull agrees with `r` on `[min q₀ a, 1]`
   set q₁ := min q₀ a

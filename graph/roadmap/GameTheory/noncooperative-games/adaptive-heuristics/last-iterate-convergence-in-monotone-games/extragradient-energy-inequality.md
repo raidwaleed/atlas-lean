@@ -14,7 +14,7 @@ The projection inequalities for $z_{t+1/2}$ and $z_{t+1}$ give $\lVert z_{t+1} -
 
 ## Depends on
 
-- [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
+- [Extragradient method](extragradient-and-optimistic-gradient.md)
 - [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
 
 ## Sources

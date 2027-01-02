@@ -290,7 +290,7 @@ P. W. O'Hearn, "Incorrectness logic", *Proceedings of the ACM on Programming Lan
 4(POPL), Article 10 (2020), Theorem 5, Section 5.1 and Theorem 6 (not read; unverified).
 DOI: 10.1145/3371078. -/
 public theorem derivable_sound_and_relatively_complete {Var Val : Type*} [Infinite Var]
-    [_hVar : Countable Var] (_hVal : Nonempty (ℕ ↪ Val)) :
+    [_hVar : Countable Var] :
     (∀ (p : Assertion Var Val) (C : Command Var Val) (ε : Outcome) (q : Assertion Var Val),
       Derivable p C ε q → Valid p C ε q) ∧
     ∀ (p : Assertion Var Val) (C : Command Var Val) (ε : Outcome) (q : Assertion Var Val),

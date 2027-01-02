@@ -353,7 +353,9 @@ private lemma average_translate_bound {d : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p) 
       exact eLpNorm_le_eLpNorm_of_exponent_le hp
     · have hinf : eLpNorm (F x) p ν = ⊤ := by
         by_contra h
-        exact hi ((show MemLp (F x) p ν from lt_top_iff_ne_top.mpr h).integrable hp)
+        exact hi ((show MemLp (F x) p ν from
+          (memLp_iff_eLpNorm_of_ne_zero (zero_lt_one.trans_le hp).ne').mpr
+              (lt_top_iff_ne_top.mpr h)).integrable hp)
       rw [hinf]; exact le_top
   have hL : Measurable (fun x : E d => (∫ y, f (x - y) ∂ν) - f x) := by
     apply Measurable.sub _ hf

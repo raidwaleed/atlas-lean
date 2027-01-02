@@ -9,14 +9,6 @@ $$
 
 The almost-everywhere convention accounts for the spheres $\|x\|_2=a_i$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - I. Safran and O. Shamir, Depth-width tradeoffs in approximating natural functions with neural networks, Proceedings of the 34th International Conference on Machine Learning (ICML 2017), PMLR 70, 2979–2987, https://proceedings.mlr.press/v70/safran17a.html, Section 3, proof of Theorem 1, signed-shell decomposition following equation (4).

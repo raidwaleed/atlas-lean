@@ -6,14 +6,6 @@ For gate $i$ with input wires $a,b$ and output wire $c$, put $H(k_a,k_b,i)\oplus
 
 Starting with the chosen labels on the circuit input wires, evaluate the gates in order. At each gate, select the entry indexed by the two current pointer bits and XOR it with $H$ evaluated on the two current keys and that gate's index. Decode each circuit output by selecting the entry indexed by its resulting pointer and XORing it with $h$ evaluated on its resulting key, the output tag, and the driving gate's index. For every choice of labels, $H$, and inactive entries, this procedure recovers the chosen label on every gate-output wire and returns the prescribed bits in circuit-output order.
 
-## Depends on
-
-- [Garbling schemes and Yao's construction](garbled-circuits-and-the-correctness-of-yao-s.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - D. Evans, V. Kolesnikov and M. Rosulek, A Pragmatic Introduction to Secure Multi-Party Computation, Foundations and Trends in Privacy and Security 2(2–3), 2018, June 11, 2022 version, https://securecomputation.org/docs/pragmaticmpc.pdf, Section 3.1.1, pp. 36–37, and Section 3.1.2, Figures 3.1–3.2, pp. 38–39.

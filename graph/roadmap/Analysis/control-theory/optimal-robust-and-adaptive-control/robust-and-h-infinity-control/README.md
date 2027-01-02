@@ -2,6 +2,9 @@
 
 Induced gains of causal operators, the small-gain theorem, dissipation inequalities and linear matrix inequality certificates for gain bounds.
 
+Mathematics Subject Classification (MSC2020): 93B36.
+
+- [H-infinity control: core results](h-infinity-control-core-results.md)
 - [Discrete-time dissipation inequality and an ℓ² gain certificate](discrete-time-dissipation-inequality-and-an-l2-gain-certificate.md)
 - [Small-gain inverse for causal bounded operators](small-gain-inverse-for-causal-bounded-operators.md)
 - [Incremental small-gain theorem](incremental-small-gain-theorem.md)

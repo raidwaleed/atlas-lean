@@ -1,5 +1,8 @@
 # Least squares, ridge and lasso regression
 
+Mathematics Subject Classification (MSC2020): 62J07.
+
+- [Ridge, lasso and shrinkage regression: core results](ridge-lasso-and-shrinkage-core-results.md)
 - [Residual sum of squares](rss.md)
 - [Expansion of the residual sum of squares](rss-add.md)
 - [Pythagoras for least squares](rss-eq-of-normal.md)

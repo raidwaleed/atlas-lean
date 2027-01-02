@@ -150,9 +150,10 @@ Failed runs catch up on the next run.
 
 ## The control board
 
-`https://facebookresearch.github.io/atlas-lean/board.html` (built by
-`scripts/graph/control_board.py`) shows open PRs by stage, reviewer, author and
-search. It reads the two files mirrored by `work-data.yml` onto the parentless,
-non-building branch `work-data-files`. In a terminal, `autoform board status`
+`python3 scripts/graph/control_board.py --out board.html` writes a page that shows
+open PRs by stage, reviewer, author and search, with a snapshot of the published
+work data. With `--no-snapshot`, the page instead reads the two files mirrored by
+`work-data.yml` onto the parentless, non-building branch `work-data-files` each
+time it is opened. In a terminal, `autoform board status`
 counts the open PRs by stage, with the takeovers and each merge area's holder;
 `--mine` lists your PRs and the reviews you hold.

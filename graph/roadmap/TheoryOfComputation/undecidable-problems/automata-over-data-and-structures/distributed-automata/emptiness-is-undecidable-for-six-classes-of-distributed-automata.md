@@ -33,6 +33,8 @@ The decidability observation in footnote 1 (p. 3) uses the collapse of $\mathtt{
 
 The safety problem in §5 (p. 13) takes both the automaton and a recognizer for the danger set as input. Intersection gives the test for a common accepted graph. This does not assert undecidability for each fixed danger set; for instance, the empty danger set always gives a negative answer.
 
+With both as input, the safety problem (does the automaton accept some graph of a given recognizable class of dangerous graphs) is undecidable as well for these six classes. The source concludes that it is undecidable, without naming the classes there (§5, p. 13, first paragraph).
+
 ## Expansion
 
 Lemmas 4 and 5, with the closure lemma, give the classes with $xy = \mathtt{DA}$; the source treats the other two pairs separately. For $xy = \mathtt{dA}$, an agent can detect whether some neighbor is in a given state but cannot count such neighbors ([existence detection](is-existence-detection.md)). Numbered linear graphs are then out of reach: in the class $\mathtt{dA\$f}$, two copies of the origin attached to the second node always share a state, so the second node cannot tell one left neighbor from two (Section 3.3, p. 8). Section 3.3 therefore replaces numbered linear graphs by *numbered quasi-linear graphs* (its Definition 6) and the family-recognizing automaton by the one of its Lemma 7, the head simulation of Lemma 5 carrying over. For $xy = \mathtt{Da}$ (counting detection with halting acceptance), Section 4 does the same with its own family and automaton. A good expansion gives those two families and their automata a page each.

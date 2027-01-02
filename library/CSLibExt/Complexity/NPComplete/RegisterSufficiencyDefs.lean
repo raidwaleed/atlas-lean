@@ -16,8 +16,7 @@ public import MathlibExt.Computability.Complexity
 /-!
 # REGISTER SUFFICIENCY: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.RegisterSufficiencyWanted`
-use, moved here so that their proofs can import them.
+This module defines the instances and decision problem of REGISTER SUFFICIENCY.
 
 Given a directed acyclic graph `G = (V, A)` and a positive integer `K`, is there a computation
 for `G` that uses `K` or fewer registers, i.e., an ordering `v₁, …, vₙ` of the vertices in `V`,

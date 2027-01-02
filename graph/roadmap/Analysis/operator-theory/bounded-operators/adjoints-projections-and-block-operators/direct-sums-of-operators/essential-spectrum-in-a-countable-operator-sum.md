@@ -8,7 +8,8 @@ Here the essential spectrum is the spectrum with its isolated eigenvalues of fin
 
 ## Depends on
 
-- [Spectrum and eigenvalues of a closed operator](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Spectrum of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
+- [Eigenvalues of an operator with a domain](../../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/eigenvalues-of-an-operator-with-a-domain.md)
 - [Hilbert direct sum of representations](../../../../operator-algebras/representations-and-states/hilbert-direct-sum/hilbert-direct-sum.md): the underlying space is the Hilbert direct sum, so a single-block vector embeds isometrically, and $A$ acts on its stated domain by $(Ax)_n=A_nx_n$.
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness includes equality of adjoint domains; none of the blocks is assumed bounded.
 - [Eigenspace of a linear map](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md): multiplicity here is the dimension of the space of vectors in the operator domain satisfying $A_nx=\lambda x$.

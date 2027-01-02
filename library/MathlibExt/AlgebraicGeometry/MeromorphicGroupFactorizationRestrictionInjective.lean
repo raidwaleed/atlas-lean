@@ -387,8 +387,9 @@ private theorem section_eq_zero_of_supported {p : ℕ} {P : TatePair p} (M : Aff
   have hT : IsLeftRegular T := fun a b hab ↦
     e.injective (ht (by simpa [T, e] using congrArg e hab))
   have hcl : IsClosed (Ideal.span {T} : Set P.ring) := by
-    have heq : Ideal.span {T} = (Ideal.span {t}).comap e := by
+    have heq : Ideal.span {T} = (Ideal.span {t}).comap (e : P.ring →+* _) := by
       rw [← Ideal.map_symm, Ideal.map_span, Set.image_singleton]
+      rfl
     let _ := M.valued.sectionTopology ⊤
     exact heq ▸ hclosed.preimage M.globalRing_continuous
   have hL := P.parameter_nilpotent.eventually_mem

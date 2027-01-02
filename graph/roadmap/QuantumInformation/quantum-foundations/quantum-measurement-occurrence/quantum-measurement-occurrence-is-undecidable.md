@@ -14,6 +14,10 @@ $$
 
 By contrast, the source proves the corresponding classical problem decidable: there a selective measurement is a decomposition of a stochastic matrix into $K$ matrices with nonnegative entries.
 
+## Proof sketch
+
+The proof reduces the matrix mortality problem for eight integer $3 \times 3$ matrices, which the source quotes as undecidable (Paterson; Halava and Harju). Given $M_1, \dots, M_8$, retaining them and adjoining their right products with the sign matrices $\mathrm{diag}(-1,1,1)$, $\mathrm{diag}(1,-1,1)$ and $\mathrm{diag}(1,1,-1)$ gives 32 matrices whose sum $\sum_j M_j^\dagger M_j$ is diagonal. Lagrange's four-square theorem then supplies four integer diagonal matrices completing the sum to $c^2 \mathbb{1}_3$ for a sufficiently large positive integer $c$. For $j \leq 8$ let $A_j$ be $\tfrac{4}{5c}$ times the $15 \times 15$ matrix whose first three columns stack $M_j, M_{8+j}, M_{16+j}, M_{24+j}, M_{32+j}$ (with $M_{37}=\cdots=M_{40}=0$) and whose other columns vanish, and let $A_9 = \tfrac{3}{5}\mathbb{1}_3 \oplus \mathbb{1}_{12}$. Then $\sum_{j=1}^{9} A_j^\dagger A_j = \mathbb{1}_{15}$. If $M_{j_n} \cdots M_{j_1} = 0$, the product $A_{j_n} \cdots A_{j_1}$ is strictly lower triangular, hence nilpotent, so some power of it vanishes and the corresponding outcome sequence never occurs. Conversely, if $A_{j_n} \cdots A_{j_1} = 0$, deleting the letters $9$ from the sequence leaves a word whose product of the $M_j$ vanishes.
+
 ## Depends on
 
 - [Positive-operator-valued measurements and the Born rule](../../quantum-operations/povms-and-measurement-readout/povm-and-born-rule.md)

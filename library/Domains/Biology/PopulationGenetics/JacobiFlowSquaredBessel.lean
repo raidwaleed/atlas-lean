@@ -245,6 +245,24 @@ def IsFlow {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (bridge killed : B
     (bridge = true → ∀ s ≥ 0, ∀ r ≥ s, ∀ t ≥ r, ∀ v ∈ Icc 0 1,
       Y ω s r v = 1 → Y ω s t v = 1)
 
+/-- Order preservation needs only the diagonal and one direction of the comparison. Suppose that in
+one realization `Y` every line starts at its label, `Y s s v = v`, and that a line started at time
+`r` strictly below an older line stays weakly below it: `b < Y s r a` implies `Y r t b ≤ Y s t a`.
+Then all label maps `Y s t`, `0 ≤ s ≤ t`, are nondecreasing on their natural domain. Neither the
+comparison in the other direction nor absorption at one is assumed, so this also covers Jacobi
+flows with this one direction only, which is what the first arXiv version asks of them.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definitions 2.2 and 4.2; comparison at `r = s`. -/
+theorem monotoneOn_of_diagonal_of_comparison {bridge : Bool} {Y : ℝ → ℝ → ℝ → ℝ}
+    (hdiag : ∀ s ≥ 0, ∀ v ∈ labels bridge, Y s s v = v)
+    (hcomp : ∀ s ≥ 0, ∀ r ≥ s, ∀ t ≥ r, ∀ a ∈ labels bridge, ∀ b ∈ labels bridge,
+      b < Y s r a → Y r t b ≤ Y s t a) :
+    ∀ s ≥ 0, ∀ t ≥ s, MonotoneOn (Y s t) (labels bridge) := by
+  intro s hs t ht a ha b hb hab
+  rcases hab.eq_or_lt with rfl | hab
+  · rfl
+  · apply hcomp s hs s le_rfl t ht b hb a ha
+    rwa [hdiag s hs b hb]
+
 /-- Almost surely all label maps of a common-noise flow are nondecreasing on their natural
 domain, simultaneously over `0 ≤ s ≤ t`. This holds for both families, for either admissible
 boundary convention, and for all dimensions appearing in the flow assumption.
@@ -254,11 +272,8 @@ theorem IsFlow.monotoneOn {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {br
     (h : IsFlow P bridge killed d e W Y) :
     ∀ᵐ ω ∂P, ∀ s ≥ 0, ∀ t ≥ s, MonotoneOn (Y ω s t) (labels bridge) := by
   filter_upwards [h.2.2] with ω hω
-  intro s hs t ht a ha b hb hab
-  rcases hab.eq_or_lt with rfl | hab
-  · rfl
-  · apply (hω.2.2.1 s hs s le_rfl t ht b hb a ha).1
-    rwa [hω.1 s hs b hb]
+  exact monotoneOn_of_diagonal_of_comparison hω.1 fun s hs r hr t ht a ha b hb ↦
+    (hω.2.2.1 s hs r hr t ht a ha b hb).1
 
 /-- Compatibility for a competing solution: at each `t ≥ s` future driver increments are
 independent of the history of the line from `s` and of the driver from zero through `t`.

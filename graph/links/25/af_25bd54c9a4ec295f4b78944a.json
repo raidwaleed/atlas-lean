@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/free-groups/free-products/free-normal-subgroup-of-finite-index.md"}], "id": "af_25bd54c9a4ec295f4b78944a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Monoid.CoprodI.isFreeGroup_ker_lift_mulSingle"}}]}

@@ -1,5 +1,8 @@
 # Sufficient statistics and the factorization theorem
 
+Mathematics Subject Classification (MSC2020): 62B05.
+
+- [Sufficiency and completeness: core results](sufficiency-and-completeness-core-results.md)
 - [Sufficient sub-σ-algebra](is-sufficient.md)
 - [Common conditional expectation under a sufficient σ-algebra](exists-common-cond-exp.md)
 - [Factorization implies sufficiency](is-sufficient-of-with-density.md)

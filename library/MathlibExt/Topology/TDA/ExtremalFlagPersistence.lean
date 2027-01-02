@@ -39,14 +39,10 @@ private lemma weighted_column (H : SimpleGraph (Fin n)) (w : Fin n → ℚ)
     (e : facesOfCard (flagFaces H) 2) {i j : Fin n} (hij : i < j)
     (he : e.val = ({i, j} : Finset (Fin n)).map Fin.valEmbedding) :
     (∑ k, w k * boundaryMatrix (flagFaces H) 1 (vertexFace H k) e) = w j - w i := by
-  classical
-  have entry (k : Fin n) : boundaryMatrix (flagFaces H) 1 (vertexFace H k) e =
-      (if j = k then 1 else 0) - if i = k then 1 else 0 := by
-    have h : i.val < j.val := hij
-    simp [boundaryMatrix, vertexFace, he, h.ne, erase_insert_of_ne, filter_insert,
-      filter_singleton, h, not_lt_of_ge h.le, Fin.ext_iff, sub_eq_add_neg]
-    split_ifs <;> ring
-  simp [entry, mul_sub, sum_sub_distrib, mul_ite]
+  have h : i.val < j.val := hij
+  simp [boundaryMatrix, vertexFace, he, h.ne, erase_insert_of_ne, filter_insert,
+    filter_singleton, h, not_lt_of_ge h.le, ← Fin.ext_iff, mul_add, mul_ite,
+    sum_add_distrib, sub_eq_add_neg]
 
 -- A cycle has zero coefficient on the sole edge across which a vertex weight changes.
 private lemma cycle_zero_of_cut (H : SimpleGraph (Fin n)) (w : Fin n → ℚ)
@@ -73,17 +69,9 @@ private lemma cycle_zero_of_cut (H : SimpleGraph (Fin n)) (w : Fin n → ℚ)
 private lemma birth_zero_of_supported (K J : Finset (Finset ℕ))
     (h : ∀ (z : LinearMap.ker (boundaryMatrix J 1).mulVecLin) (e : facesOfCard J 2),
       e.val ∉ K → z.val e = 0) : oneBirthMultiplicity K J = 0 := by
-  let Z := LinearMap.ker (boundaryMatrix J 1).mulVecLin
-  let old : Submodule ℚ Z := ⨅ (e : facesOfCard J 2) (_ : e.val ∉ K),
-    LinearMap.ker ((LinearMap.proj e : (_ → ℚ) →ₗ[ℚ] ℚ).comp Z.subtype)
-  have hold : old = ⊤ := by
-    apply top_unique
-    intro z _
-    simp only [old, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.comp_apply,
-      Submodule.subtype_apply, LinearMap.proj_apply]
-    exact h z
-  change Module.finrank ℚ (Z ⧸ (old ⊔ _)) = 0
-  rw [hold, top_sup_eq, Submodule.finrank_quotient, finrank_top, Nat.sub_self]
+  apply (Module.finrank_eq_zero_iff_of_free ℚ _).mpr
+  refine Submodule.Quotient.subsingleton_iff.mpr (top_unique (le_sup_of_le_left ?_))
+  exact fun z _ ↦ (Submodule.mem_iInf _).mpr fun e ↦ (Submodule.mem_iInf _).mpr (h z e)
 
 -- A two-vertex face records exactly adjacency of its distinct endpoints.
 private lemma pair_mem (G : SimpleGraph (Fin n)) {i j : Fin n} (hij : i < j) :
@@ -97,14 +85,6 @@ variable {X : Type*} [MetricSpace X] (p : Fin n ↪ X)
     (hd : Set.InjOn (fun e : Fin n × Fin n ↦ dist (p e.1) (p e.2)) {e | e.1 < e.2})
 
 include hd
-
--- At one critical distance, every closed-stage edge is either old or the unique new pair.
-private lemma edge_cases {a b i j : Fin n} (hab : a < b) (hij : i < j)
-    (h : ((ripsGraph (dist (p a) (p b)) : SimpleGraph X).comap p).Adj i j) :
-    (strictRipsGraph p (dist (p a) (p b))).Adj i j ∨ (i, j) = (a, b) := by
-  rcases lt_or_eq_of_le h.2 with hlt | heq
-  · exact Or.inl ⟨hij.ne, hlt⟩
-  · exact Or.inr (hd (x₁ := (i, j)) (x₂ := (a, b)) hij hab heq)
 
 -- Only the new edge crosses the cut defined by the old component of `a`.
 private lemma joining_birth_zero {a b : Fin n} (hab : a < b) (hj : (ripsJoiningGraph p).Adj a b) :
@@ -121,23 +101,21 @@ private lemma joining_birth_zero {a b : Fin n} (hab : a < b) (hj : (ripsJoiningG
   intro z e hnew
   have classify (f : facesOfCard (flagFaces H) 2) {i j : Fin n} (hij : i < j)
       (hf : f.val = ({i, j} : Finset (Fin n)).map Fin.valEmbedding) :
-      G.Adj i j ∨ (i, j) = (a, b) := by
-    apply edge_cases p hd hab hij
-    exact (pair_mem H hij).mp (hf ▸ (mem_filter.mp f.property).1)
+      G.Adj i j ∨ f.val = ({a, b} : Finset (Fin n)).map Fin.valEmbedding := by
+    have h := (pair_mem H hij).mp (hf ▸ (mem_filter.mp f.property).1)
+    rcases lt_or_eq_of_le h.2 with hlt | heq
+    · exact Or.inl ⟨hij.ne, hlt⟩
+    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj (hd (x₁ := (i, j)) (x₂ := (a, b)) hij hab heq)
+      exact Or.inr hf
   have he : e.val = ({a, b} : Finset (Fin n)).map Fin.valEmbedding := by
     obtain ⟨i, j, hij, hf⟩ := exists_lt_of_flagEdge e
-    rcases classify e hij hf with h | eqn
-    · exact (hnew (hf ▸ (pair_mem G hij).mpr h)).elim
-    · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eqn
-      exact hf
+    exact (classify e hij hf).resolve_left fun h ↦ hnew (hf ▸ (pair_mem G hij).mpr h)
   apply cycle_zero_of_cut H w e hab he hdiff _ z
   intro f hfe i j hij hf
-  rcases classify f hij hf with h | eqn
-  · have same : G.Reachable a j ↔ G.Reachable a i :=
-      ⟨fun t ↦ t.trans h.symm.reachable, fun t ↦ t.trans h.reachable⟩
-    simp only [w, same]
-  · obtain ⟨rfl, rfl⟩ := Prod.mk.inj eqn
-    exact (hfe (Subtype.ext (hf.trans he.symm))).elim
+  have h := (classify f hij hf).resolve_right fun eqn ↦ hfe (Subtype.ext (eqn.trans he.symm))
+  have same : G.Reachable a j ↔ G.Reachable a i :=
+    ⟨fun t ↦ t.trans h.symm.reachable, fun t ↦ t.trans h.reachable⟩
+  simp only [w, same]
 
 open scoped Classical in
 -- Only relative neighborhood edges outside the joining tree can contribute at a stage.
@@ -163,28 +141,19 @@ private lemma pair_count_le_remaining : ripsOnePairCount p ≤
   classical
   let G := relativeNeighborhoodGraph p \ ripsJoiningGraph p
   let pairs := (univ : Finset (Fin n × Fin n)).filter (fun e ↦ e.1 < e.2)
-  let len (e : Fin n × Fin n) := dist (p e.1) (p e.2)
-  have hinj : Set.InjOn len (pairs : Set _) := fun _ he _ hf ↦
-    hd (mem_filter.mp he).2 (mem_filter.mp hf).2
-  let edges := pairs.filter (fun e ↦ G.Adj e.1 e.2)
-  have ordered {e : Fin n × Fin n} (he : e ∈ edges) : e.1 < e.2 :=
-    (mem_filter.mp (mem_filter.mp he).1).2
-  change (∑ r ∈ pairs.image len, _) ≤ _
-  rw [sum_image hinj]
+  change (∑ r ∈ pairs.image (fun e ↦ dist (p e.1) (p e.2)), _) ≤ _
+  rw [sum_image (s := pairs) (hd.mono fun _ he ↦ (mem_filter.mp he).2)]
   calc
     _ ≤ ∑ e ∈ pairs, if G.Adj e.1 e.2 then 1 else 0 :=
       sum_le_sum fun e he ↦ birth_le_remaining_indicator p hd (mem_filter.mp he).2
-    _ = edges.card := (card_filter _ _).symm
-    _ ≤ G.edgeFinset.card := by
-      apply card_le_card_of_injOn (fun e ↦ s(e.1, e.2))
-      · exact fun e he ↦ SimpleGraph.mem_edgeFinset.mpr (mem_filter.mp he).2
-      · rintro ⟨i, j⟩ he ⟨k, l⟩ hf eqn
-        have hij : i < j := ordered he
-        have hkl : k < l := ordered hf
-        rcases Sym2.eq_iff.mp eqn with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · rfl
-        · exact (lt_asymm hij hkl).elim
-    _ = _ := by rw [SimpleGraph.edgeFinset_card, ← Nat.card_eq_fintype_card]; rfl
+    _ ≤ G.edgeSet.ncard := by
+      rw [sum_boole, Nat.cast_id, ← Set.ncard_coe_finset]
+      refine Set.ncard_le_ncard_of_injOn (fun e ↦ s(e.1, e.2)) (fun _ he ↦ (mem_filter.mp he).2) ?_
+      intro e he f hf eqn
+      rcases Sym2.mk_eq_mk_iff.mp eqn with h | rfl
+      · exact h
+      · simp only [pairs, mem_coe, mem_filter, mem_univ, true_and] at he hf
+        exact (lt_asymm he.1 hf.1).elim
 
 -- The remaining edges are bounded by the cycle rank of the triangle-free neighborhood graph.
 private lemma rips_count_le_bound (hn : 0 < n) : (ripsOnePairCount p : ℤ) ≤ flagPairBound n := by

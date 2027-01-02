@@ -18,8 +18,6 @@ The drug effect $E(t)$ is the [baseline-plus-increment Hill response](../pharmac
 
 The source's claims beyond the statement above. Sahinovic, Struys and Absalom give this model as a diagram of a PK and PD model with three compartments ("Compartmental Modelling", Fig. 2), one of the multicompartmental mammillary models of propofol ("Adult Population"), with the rate constants $K_{10}, K_{12}, K_{13}, K_{21}, K_{31}$ of its parameter sets (Table 2), and the drug effect as a sigmoidal $E_{\max}$ model of the concentration in the effect site ("Pharmacodynamics (PD)", subsection "PD Modelling"). For propofol they give the hypnotic half-time of plasma–effect-site equilibration ($T_{1/2}k_{eo}$) as 2.5 min whatever the age, and the haemodynamic one as 5 min for young patients and at most 10 min for elderly ones ("Pharmacodynamics (PD)", subsection "Cardiovascular System"), and describe target-controlled infusion pumps as pumps that infuse a drug under the control of a mathematical model of PK and PD, programmed to bring the drug concentration in plasma or at the effect site quickly to a preset value ("Methods of Drug Delivery").
 
-## Expansion
-
 Consequences of this model are proved in [the three-compartment effect-site theorem](three-compartment-effect-site.md).
 
 ## Sources

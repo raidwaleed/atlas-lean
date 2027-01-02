@@ -12,6 +12,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Computability.Complexity.Path
 public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphsDefs
+public import CSLibExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphsDefs
 import CSLibExt.Computability.Complexity.Karp.HamPathComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.BinaryNatArith
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
@@ -20,7 +21,7 @@ import MathlibExt.Computability.TuringMachine.Composition
 import Mathlib.GroupTheory.Perm.Fin
 
 /-!
-# SAT reduces to HAMILTONIAN CIRCUIT on chordal graphs
+# SAT reduces to HAMILTONIAN CIRCUIT on chordal and split graphs
 
 As in `PartitionIntoHamiltonianSubgraphsUndirectedBounded`, start with `reduceHam` and
 read a directed path back from a cyclic permutation. Here we close the path by making the
@@ -94,6 +95,16 @@ private theorem clique_adj {x y : Fin (4 * n)} (h : x ≠ y) (hx : x.val % 2 = 0
   rcases lt_or_gt_of_ne h with hxy | hyx
   · exact .inl ⟨hx, .inl ⟨hy, hxy⟩⟩
   · exact .inr ⟨hy, .inl ⟨hx, hyx⟩⟩
+
+private theorem isSplitGraph (s t n : ℕ) (es : Edges) :
+    DominatingSetSplitGraphs.IsSplitGraph (gadget s t n es) := by
+  refine ⟨Finset.univ.filter (fun x : Fin (4 * n) => x.val % 2 = 0), ?_, ?_⟩
+  · intro x hx y hy hne
+    exact clique_adj hne (Finset.mem_filter.mp hx).2 (Finset.mem_filter.mp hy).2
+  · intro x hx y hy _ hxy
+    simp only [Finset.mem_coe, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ,
+      true_and] at hx hy
+    exact (split_adj hxy).elim hx hy
 
 -- Vertices 0 and 2 of an induced cycle would both have to lie in the clique:
 -- each has two nonadjacent neighbors. But they are not adjacent to one another.
@@ -534,13 +545,26 @@ public theorem reframe_path (s t n : ℕ) (es : List (ℕ × ℕ)) :
     reframe_field 1 2 (by decide) rfl, reframe_field 2 3 (by decide) rfl, reframe_edges]
   rfl
 
-private theorem correct (hs : s < n) (t : ℕ) (es : Edges) :
-    hamPathDec (Path.encodeP s t n es) =
-      hamiltonianCircuitChordalGraphsDec (bitEncode (instanceOf s t n es)) := by
-  have hn : 0 < n := by omega
-  rw [Bool.eq_iff_iff, hamPathDec_encodeP, hamiltonianCircuitChordalGraphsDec, bitDecode_bitEncode]
-  simp only [decide_eq_true_eq, wellFormed s t hn es, true_and]
-  exact ⟨fun ⟨p, hp⟩ => ⟨show 3 ≤ 4 * n by omega, expand hp hn⟩, fun h => contract hs h.2⟩
+-- On the image of the reduction both restrictions hold, so only feasibility remains.
+private theorem reduction {L : DecisionProblem}
+    (hL : ∀ i, WellFormed i → HamiltonianCircuitSplitGraphs.WellFormed i →
+      (L (bitEncode i) = true ↔ HamiltonianCycleUndirectedFeasible i)) :
+    PolyManyOneRed Cslib.CookLevin.satDec L := by
+  obtain ⟨F, hF, hbuild⟩ := polyBuild
+  have hr : IsPolyTime (reframe 0) := polyScan _ _ _
+  refine ⟨F ∘ reframe 0 ∘ reduceHam, (isPolyTime_reduceHam.comp hr).comp hF, fun x => ?_⟩
+  have spec {s t n : ℕ} {es : Edges} (hs : s < n) : hamPathDec (Path.encodeP s t n es) =
+      L (F (reframe 0 (Path.encodeP s t n es))) := by
+    have hn : 0 < n := by omega
+    have hw := wellFormed s t hn es
+    rw [reframe_path, hbuild, build_fields, Bool.eq_iff_iff, hamPathDec_encodeP,
+      hL _ hw ⟨hw.1, isSplitGraph s t n es⟩]
+    exact ⟨fun ⟨p, hp⟩ => ⟨show 3 ≤ 4 * n by omega, expand hp hn⟩, fun h => contract hs h.2⟩
+  rw [satDec_eq_hamPathDec_reduceHam, Function.comp_apply, Function.comp_apply, reduceHam]
+  split
+  · unfold toHam
+    exact spec (Nat.lt_succ_of_le (hpT_mono (Nat.zero_le _)))
+  · exact spec (s := 0) (t := 0) (n := 2) (es := []) (by decide)
 
 /-- **SAT reduces to HAMILTONIAN CIRCUIT on chordal graphs.** The reduction is polynomial-time and
 preserves the decision on every bit string.
@@ -550,16 +574,24 @@ and Bonuccelli (1986). -/
 public theorem satDec_polyManyOneRed_hamiltonianCircuitChordalGraphs :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec hamiltonianCircuitChordalGraphsDec := by
-  obtain ⟨F, hF, hbuild⟩ := polyBuild
-  have hr : IsPolyTime (reframe 0) := polyScan _ _ _
-  refine ⟨F ∘ reframe 0 ∘ reduceHam, (isPolyTime_reduceHam.comp hr).comp hF, fun x => ?_⟩
-  have spec {s t n : ℕ} {es : Edges} (hs : s < n) : hamPathDec (Path.encodeP s t n es) =
-      hamiltonianCircuitChordalGraphsDec (F (reframe 0 (Path.encodeP s t n es))) := by
-    rw [reframe_path, hbuild, build_fields, correct hs]
-  rw [satDec_eq_hamPathDec_reduceHam, Function.comp_apply, Function.comp_apply, reduceHam]
-  split
-  · unfold toHam
-    exact spec (Nat.lt_succ_of_le (hpT_mono (Nat.zero_le _)))
-  · exact spec (s := 0) (t := 0) (n := 2) (es := []) (by decide)
+  apply reduction
+  intro i hw _
+  simp [hamiltonianCircuitChordalGraphsDec, hw]
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitChordalGraphs
+
+namespace MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphs
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on split graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Müller (1996); Johnson
+(1985), Table 1. -/
+public theorem satDec_polyManyOneRed_hamiltonianCircuitSplitGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitSplitGraphsDec := by
+  apply HamiltonianCircuitChordalGraphs.reduction
+  intro i _ hw
+  simp [hamiltonianCircuitSplitGraphsDec, hw]
+
+end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphs

@@ -74,18 +74,10 @@ private theorem digitCompare_ofFn_eq_none_iff (n : ℕ) (d bits : ℕ → Bool) 
   induction n generalizing d bits with
   | zero => simp [digitCompare]
   | succ n ih =>
-    simp only [List.ofFn_succ, digitCompare, Fin.val_zero, Fin.val_succ]
+    simp only [List.ofFn_succ, digitCompare, Fin.val_zero, Fin.val_succ, Nat.forall_lt_succ_left]
     split_ifs with hb
-    · rw [ih (fun i => d (i + 1)) (fun i => bits (i + 1))]
-      constructor
-      · intro h i hi
-        rcases i with _ | i
-        · exact hb
-        · exact h i (by omega)
-      · intro h i hi
-        exact h (i + 1) (by omega)
-    · simp only [false_iff, not_forall]
-      exact ⟨0, by omega, hb⟩
+    · simpa [hb] using ih (fun i => d (i + 1)) (fun i => bits (i + 1))
+    · simp [hb]
 
 private theorem digitCompare_ofFn_eq_some_iff (n : ℕ) (d bits : ℕ → Bool) (a : Bool) :
     digitCompare d (List.ofFn fun i : Fin n => bits i) = some a ↔
@@ -93,26 +85,11 @@ private theorem digitCompare_ofFn_eq_some_iff (n : ℕ) (d bits : ℕ → Bool) 
   induction n generalizing d bits with
   | zero => simp [digitCompare]
   | succ n ih =>
-    simp only [List.ofFn_succ, digitCompare, Fin.val_zero, Fin.val_succ]
+    simp only [List.ofFn_succ, digitCompare, Fin.val_zero, Fin.val_succ, Nat.exists_lt_succ_left,
+      Nat.forall_lt_succ_left]
     split_ifs with hb
-    · rw [ih (fun i => d (i + 1)) (fun i => bits (i + 1))]
-      constructor
-      · rintro ⟨i, hi, hpre, hne, hda⟩
-        refine ⟨i + 1, by omega, fun j hj => ?_, hne, hda⟩
-        rcases j with _ | j
-        · exact hb
-        · exact hpre j (by omega)
-      · rintro ⟨i, hi, hpre, hne, hda⟩
-        rcases i with _ | i
-        · exact absurd hb hne
-        · exact ⟨i, by omega, fun j hj => hpre (j + 1) (by omega), hne, hda⟩
-    · constructor
-      · intro h
-        exact ⟨0, by omega, fun j hj => absurd hj (Nat.not_lt_zero _), hb, Option.some.inj h⟩
-      · rintro ⟨i, hi, hpre, hne, hda⟩
-        rcases i with _ | i
-        · rw [hda]
-        · exact absurd (hpre 0 (by omega)) hb
+    · simpa [hb] using ih (fun i => d (i + 1)) (fun i => bits (i + 1))
+    · simp [hb]
 
 private theorem coinStream_fairBias_cylinder (s : Finset ℕ) (t : ℕ → Bool) :
     DDGTree.coinStream fairBias (Set.pi (s : Set ℕ) fun i => {t i}) = (2⁻¹ : ℝ≥0∞) ^ s.card := by
@@ -134,56 +111,36 @@ private theorem prefixMass_none (d : ℕ → Bool) (n : ℕ) :
 private theorem prefixMass_some (d : ℕ → Bool) (n : ℕ) (a : Bool) :
     (digitComparisonTree d).prefixMass fairBias n (some a) =
       ∑ i ∈ Finset.range n, if d i = a then (2⁻¹ : ℝ≥0∞) ^ (i + 1) else 0 := by
-  classical
-  let t : ℕ → ℕ → Bool := fun i j => if j = i then !d i else d j
-  have hset : {bits | (digitComparisonTree d).evalPrefix n bits = some a} =
-      ⋃ i ∈ (Finset.range n).filter (fun i => d i = a),
-        Set.pi ((Finset.range (i + 1) : Finset ℕ) : Set ℕ) fun j => {t i j} := by
-    ext bits
-    simp only [Set.mem_iUnion, Finset.mem_filter, Finset.mem_range, Set.mem_pi,
-      Finset.coe_range, Set.mem_Iio, Set.mem_singleton_iff, exists_prop]
-    change digitCompare d _ = some a ↔ _
-    rw [digitCompare_ofFn_eq_some_iff]
-    constructor
-    · rintro ⟨i, hi, hpre, hne, hda⟩
-      refine ⟨i, ⟨hi, hda⟩, fun j hj => ?_⟩
-      by_cases hji : j = i
-      · subst hji
-        simp only [t, ↓reduceIte]
-        cases hb : bits j <;> cases hd : d j <;> simp_all
-      · simp only [t, hji, ↓reduceIte]
-        exact hpre j (by omega)
-    · rintro ⟨i, ⟨hi, hda⟩, h⟩
-      refine ⟨i, hi, fun j hj => ?_, ?_, hda⟩
-      · have := h j (by omega)
-        simpa [t, Nat.ne_of_lt hj] using this
-      · have := h i (by omega)
-        simp only [t, ↓reduceIte] at this
-        rw [this]
-        cases d i <;> simp
-  rw [DDGTree.prefixMass, hset, measure_biUnion_finset, Finset.sum_filter]
-  · refine Finset.sum_congr rfl fun i _ => ?_
-    split_ifs
-    · rw [coinStream_fairBias_cylinder, Finset.card_range]
-    · rfl
-  · intro i hi i' hi' hne
-    rw [Function.onFun, Set.disjoint_left]
-    intro bits h1 h2
-    simp only [Set.mem_pi, Finset.coe_range, Set.mem_Iio, Set.mem_singleton_iff] at h1 h2
-    rcases Nat.lt_or_gt_of_ne hne with hlt | hlt
-    · have e1 := h1 i (by omega)
-      have e2 := h2 i (by omega)
-      simp only [t, ↓reduceIte, Nat.ne_of_lt hlt] at e1 e2
-      rw [e1] at e2
-      cases d i <;> simp at e2
-    · have e1 := h1 i' (by omega)
-      have e2 := h2 i' (by omega)
-      simp only [t, ↓reduceIte, Nat.ne_of_lt hlt] at e1 e2
-      rw [e2] at e1
-      cases d i' <;> simp at e1
-  · intro i _
-    exact MeasurableSet.pi (Finset.range (i + 1)).countable_toSet
-      fun j _ => measurableSet_singleton _
+  induction n with
+  | zero =>
+    have h : {bits | (digitComparisonTree d).evalPrefix 0 bits = some a} = ∅ := by
+      ext bits
+      exact (digitCompare_ofFn_eq_some_iff 0 d bits a).trans (by simp)
+    rw [DDGTree.prefixMass, h, measure_empty, Finset.sum_range_zero]
+  | succ n ih =>
+    let stop : Set (ℕ → Bool) := {bits | (∀ j < n, bits j = d j) ∧ bits n ≠ d n ∧ d n = a}
+    have hset : {bits | (digitComparisonTree d).evalPrefix (n + 1) bits = some a} =
+        {bits | (digitComparisonTree d).evalPrefix n bits = some a} ∪ stop := by
+      ext bits
+      refine (digitCompare_ofFn_eq_some_iff (n + 1) d bits a).trans
+        (Nat.exists_lt_succ_right.trans (or_congr_left ?_))
+      exact (digitCompare_ofFn_eq_some_iff n d bits a).symm
+    have hdisj : Disjoint {bits | (digitComparisonTree d).evalPrefix n bits = some a} stop := by
+      refine Set.disjoint_left.mpr fun bits h₁ h₂ => ?_
+      obtain ⟨i, hi, _, hne, _⟩ := (digitCompare_ofFn_eq_some_iff n d bits a).mp h₁
+      exact hne (h₂.1 i hi)
+    rw [Finset.sum_range_succ, ← ih, DDGTree.prefixMass, DDGTree.prefixMass, hset,
+      measure_union' hdisj ((digitComparisonTree d).measurableSet_evalPrefix n (some a))]
+    split_ifs with h
+    · have hcyl : stop = Set.pi ((Finset.range (n + 1) : Finset ℕ) : Set ℕ) fun j =>
+          {Function.update d n (!d n) j} := by
+        ext bits
+        simp only [stop, Set.mem_ofPred_eq, Set.mem_pi, Finset.coe_range, Set.mem_Iio,
+          Set.mem_singleton_iff, Nat.forall_lt_succ_right, Function.update_self, h, and_true]
+        refine and_congr (forall₂_congr fun j hj => ?_) (by cases a <;> simp)
+        rw [Function.update_of_ne hj.ne]
+      rw [hcyl, coinStream_fairBias_cylinder, Finset.card_range]
+    · simp [stop, h]
 
 private theorem outputMass_eq_tsum (d : ℕ → Bool) (a : Bool) :
     (digitComparisonTree d).outputMass fairBias a =

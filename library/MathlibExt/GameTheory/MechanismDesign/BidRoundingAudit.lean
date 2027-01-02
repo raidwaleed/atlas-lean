@@ -24,7 +24,10 @@ submits a nonnegative integer bid $b$ in a two-bidder second-price auction. Audi
 rival threshold $1/2,3/2,\ldots,H-1/2$ once, with a common horizon $H$ that is at least $v$ and at
 least every bid compared. Winning pays value minus threshold; losing pays zero. For $b≤H$ this
 audit sums exactly the first $b$ terms, independently of the tie-breaking rule. This sum does not
-posit a private-value prior for the rival.
+posit a private-value prior for the rival. For the prefix identity alone, $v$ may be any integer,
+because the winning thresholds depend only on the bid; nonnegative values and a horizon covering
+the truthful bid are needed for the loss comparison below. The Lean definition takes natural
+numbers.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 14.2, p. 264, asks for a rival bid

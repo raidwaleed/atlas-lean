@@ -18,7 +18,6 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Connected.Separation
 import Mathlib.Topology.Separation.Lemmas
-import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 
 @[expose] public section
 
@@ -39,64 +38,22 @@ private theorem multiplicityOneFree_factor (i : ℕ) :
       (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * (j + 1))) =
     (∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (2 * (i + 1) * j)) *
       (1 + (PowerSeries.X : PowerSeries ℤ) ^ (3 * (i + 1))) := by
-  let y : PowerSeries ℤ := PowerSeries.X ^ (i + 1)
-  have hy : y.constantCoeff = 0 := by simp [y]
-  have hs : Summable (fun j : ℕ => y ^ j) :=
-    PowerSeries.WithPiTopology.summable_pow_of_constantCoeff_eq_zero hy
+  have hgeom : Summable fun j => (PowerSeries.X : PowerSeries ℤ) ^ (2 * (i + 1) * j) := by
+    simpa only [pow_mul] using PowerSeries.WithPiTopology.summable_pow_of_constantCoeff_eq_zero
+      (by simp : ((PowerSeries.X ^ 2) ^ (i + 1) : PowerSeries ℤ).constantCoeff = 0)
   let f : ℕ → PowerSeries ℤ := fun j =>
-    (if j + 1 ≠ 1 then (1 : ℤ) else 0) •
-      (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * (j + 1))
+    (if j + 1 ≠ 1 then (1 : ℤ) else 0) • PowerSeries.X ^ ((i + 1) * (j + 1))
   have hsum : Summable f :=
-    Nat.Partition.summable_genFun_term
-      (fun _ c => if c ≠ 1 then (1 : ℤ) else 0) i
-  have hseries :
-      (∑' j, (if j + 1 ≠ 1 then (1 : ℤ) else 0) •
-        (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * (j + 1))) =
-      y ^ 2 * ∑' j, y ^ j := by
-    change ∑' j, f j = _
-    calc
-      _ = f 0 + ∑' j, f (j + 1) :=
-        tsum_eq_zero_add' (hsum.comp_injective Nat.succ_injective)
-      _ = ∑' j, f (j + 1) := by rw [show f 0 = 0 by simp [f], zero_add]
-      _ = ∑' j, y ^ 2 * y ^ j := by
-        apply tsum_congr
-        intro j
-        simp only [f]
-        split_ifs
-        · simp only [one_smul]
-          ring
-        · omega
-      _ = y ^ 2 * ∑' j, y ^ j := hs.tsum_mul_left (y ^ 2)
-  have hright :
-      (∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (2 * (i + 1) * j)) =
-      ∑' j, (y ^ 2) ^ j := by
-    apply tsum_congr
-    intro j
-    simp only [y]
-    rw [← pow_mul, ← pow_mul]
-    congr 1
-    ring
-  rw [hseries, hright]
-  apply mul_right_cancel₀ (b := 1 - y ^ 2) (by
-    intro h
-    have h' := congrArg PowerSeries.constantCoeff h
-    simp [hy] at h')
-  have hgeom :=
-    PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero hy
-  have hy2 : (y ^ 2).constantCoeff = 0 := by simp [hy]
-  have hgeom2 :=
-    PowerSeries.WithPiTopology.tsum_pow_mul_one_sub_of_constantCoeff_eq_zero hy2
-  calc
-    (1 + y ^ 2 * ∑' j, y ^ j) * (1 - y ^ 2) =
-        (1 - y ^ 2) + y ^ 2 * ((∑' j, y ^ j) * (1 - y)) * (1 + y) := by ring
-    _ = 1 + y ^ 3 := by rw [hgeom]; ring
-    _ = ((∑' j, (y ^ 2) ^ j) * (1 + y ^ 3)) * (1 - y ^ 2) := by
-      rw [show ((∑' j, (y ^ 2) ^ j) * (1 + y ^ 3)) * (1 - y ^ 2) =
-        ((∑' j, (y ^ 2) ^ j) * (1 - y ^ 2)) * (1 + y ^ 3) by ring, hgeom2]
-      ring
-    _ = ((∑' j, (y ^ 2) ^ j) *
-        (1 + PowerSeries.X ^ (3 * (i + 1)))) * (1 - y ^ 2) := by
-      simp [y, pow_mul, mul_comm]
+    Nat.Partition.summable_genFun_term (fun _ c => if c ≠ 1 then (1 : ℤ) else 0) i
+  have heven : Summable fun k => f (2 * k) :=
+    hsum.comp_injective (mul_right_injective₀ two_ne_zero)
+  have hodd : Summable fun k => f (2 * k + 1) :=
+    hsum.comp_injective ((add_left_injective 1).comp (mul_right_injective₀ two_ne_zero))
+  change 1 + ∑' j, f j = _
+  rw [← tsum_even_add_odd heven hodd, heven.tsum_eq_zero_add, mul_one_add, ← hgeom.tsum_mul_right,
+    hgeom.tsum_eq_zero_add, add_left_comm, add_comm]
+  simp [f, ← pow_add]
+  ring_nf
 
 /-- For `k : ℕ` with `0 < k` and a decidable predicate `P : ℕ → Prop`, in formal power series
 over `ℤ`, the product over the indices `i` with `P (i + 1)` of the geometric series
@@ -135,75 +92,33 @@ private theorem multipliable_geometric_mul_index (k : ℕ) (hk : k ≠ 0) :
       (PowerSeries.X : PowerSeries ℤ) ^ (k * (i + 1) * j)) := by
   simpa using (hasProd_geometric_mul_index k (Nat.pos_of_ne_zero hk) (fun _ => True)).multipliable
 
-private theorem multipliable_distinct_mul_index (k : ℕ) (hk : k ≠ 0) :
-    Multipliable (fun i =>
-      1 + (PowerSeries.X : PowerSeries ℤ) ^ (k * (i + 1))) := by
-  have hx : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℤ) ^ k) :=
-    PowerSeries.HasSubst.X_pow hk
+/-- In formal power series over `ℤ`, the product over all `i : ℕ` of `1 + X ^ (3 * (i + 1))`
+converges to the product over the `i` with `¬2 ∣ i + 1` of the geometric series
+`∑' j, X ^ (3 * (i + 1) * j)`: this is the generating function form of Glaisher's theorem for
+`m = 2`, with `X ^ 3` substituted for `X`. -/
+private theorem hasProd_one_add_X_pow_three_mul :
+    HasProd (fun i => 1 + (PowerSeries.X : PowerSeries ℤ) ^ (3 * (i + 1)))
+      (∏' i, if ¬2 ∣ i + 1 then
+        ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (3 * (i + 1) * j) else 1) := by
+  have hx : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℤ) ^ 3) :=
+    PowerSeries.HasSubst.X_pow three_ne_zero
   have hcont : Continuous ⇑(PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx) := by
-    rw [PowerSeries.substAlgHom, MvPowerSeries.coe_substAlgHom]
+    rw [PowerSeries.coe_substAlgHom]
     exact MvPowerSeries.continuous_subst hx.const
-  have hbase := Nat.Partition.multipliable_powerSeriesMk_card_countRestricted ℤ 2
-  apply (hbase.map (PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx) hcont).congr
-  intro i
-  simp only [Function.comp_apply]
-  norm_num [Finset.sum_range_succ, PowerSeries.substAlgHom_X, ← pow_mul]
-
-private theorem euler_scaled_three :
-    (∏' i, (1 + (PowerSeries.X : PowerSeries ℤ) ^ (3 * (i + 1)))) =
-    ∏' i, if ¬2 ∣ i + 1 then
-      ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (3 * (i + 1) * j) else 1 := by
-  have heuler :
-      (∏' i, ∑ j ∈ Finset.range 2,
-        (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j)) =
-      ∏' i, if ¬2 ∣ i + 1 then
-        ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j) else 1 := by
-    rw [← Nat.Partition.powerSeriesMk_card_countRestricted_eq_tprod ℤ (by norm_num : 0 < 2)]
-    rw [← Nat.Partition.powerSeriesMk_card_restricted_eq_tprod ℤ (¬2 ∣ ·)]
-    exact (Nat.Partition.powerSeriesMk_card_restricted_eq_powerSeriesMk_card_countRestricted
-      ℤ (by norm_num : 0 < 2)).symm
-  have hx3 : PowerSeries.HasSubst ((PowerSeries.X : PowerSeries ℤ) ^ 3) :=
-    PowerSeries.HasSubst.X_pow (by norm_num)
-  have hcont : Continuous ⇑(PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3) := by
-    rw [PowerSeries.substAlgHom, MvPowerSeries.coe_substAlgHom]
-    exact MvPowerSeries.continuous_subst hx3.const
-  have hcount := Nat.Partition.multipliable_powerSeriesMk_card_countRestricted ℤ 2
-  have hrestricted :=
-    Nat.Partition.multipliable_powerSeriesMk_card_restricted ℤ (¬2 ∣ ·)
-  calc
-    _ = ∏' i, PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3
-        (∑ j ∈ Finset.range 2,
-          (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j)) := by
-      apply tprod_congr
-      intro i
-      norm_num [Finset.sum_range_succ, PowerSeries.substAlgHom_X, ← pow_mul]
-    _ = PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3
-        (∏' i, ∑ j ∈ Finset.range 2,
-          (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j)) :=
-      (hcount.map_tprod (PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3) hcont).symm
-    _ = PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3
-        (∏' i, if ¬2 ∣ i + 1 then
-          ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j) else 1) := by rw [heuler]
-    _ = ∏' i, PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3
-        (if ¬2 ∣ i + 1 then
-          ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j) else 1) :=
-      hrestricted.map_tprod (PowerSeries.substAlgHom (R := ℤ) (S := ℤ) hx3) hcont
-    _ = _ := by
-      apply tprod_congr
-      intro i
-      split_ifs
-      · exact map_one _
-      · have hsum := PowerSeries.WithPiTopology.summable_pow_of_constantCoeff_eq_zero
-          (by simp : (PowerSeries.X ^ (i + 1) : PowerSeries ℤ).constantCoeff = 0)
-        have hsum' : Summable (fun j =>
-            (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j)) := by
-          simpa [pow_mul] using hsum
-        rw [hsum'.map_tsum _ hcont]
-        apply tsum_congr
-        intro j
-        simp [PowerSeries.substAlgHom_X, ← pow_mul]
-        congr 1
-        ring
+  have hodd := (Nat.Partition.hasProd_powerSeriesMk_card_restricted ℤ (¬2 ∣ ·)).map _ hcont
+  rw [Nat.Partition.powerSeriesMk_card_restricted_eq_powerSeriesMk_card_countRestricted ℤ
+    Nat.two_pos] at hodd
+  convert (Nat.Partition.hasProd_powerSeriesMk_card_countRestricted ℤ Nat.two_pos).map _ hcont
+    using 1
+  · ext1 i
+    simp [Finset.sum_range_succ, PowerSeries.substAlgHom_X, ← pow_mul]
+  · refine (tprod_congr fun i => ?_).trans hodd.tprod_eq
+    have hsum : Summable fun j => (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j) := by
+      simpa only [pow_mul] using PowerSeries.WithPiTopology.summable_pow_of_constantCoeff_eq_zero
+        (by simp : (PowerSeries.X ^ (i + 1) : PowerSeries ℤ).constantCoeff = 0)
+    rw [Function.comp_apply, apply_ite (PowerSeries.substAlgHom hx), map_one,
+      hsum.map_tsum _ hcont]
+    simp [PowerSeries.substAlgHom_X, ← pow_mul, mul_assoc]
 
 private theorem tprod_geometric_mul_index (k : ℕ) (hk : 0 < k) :
     (∏' i, ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (k * (i + 1) * j)) =
@@ -243,7 +158,7 @@ theorem macmahon_multiplicity_one_free (n : ℕ) :
       ∀ m ∈ p.parts, Multiset.count m p.parts ≠ 1)).card =
     (Nat.Partition.restricted n (fun m => m % 2 = 0 ∨ m % 6 = 3)).card := by
   have hEven := multipliable_geometric_mul_index 2 (by norm_num)
-  have hTripleDistinct := multipliable_distinct_mul_index 3 (by norm_num)
+  have hTripleDistinct := hasProd_one_add_X_pow_three_mul.multipliable
   have hEvenRestricted :=
     Nat.Partition.multipliable_powerSeriesMk_card_restricted ℤ (2 ∣ ·)
   have hOddTripleRestricted :=
@@ -270,7 +185,7 @@ theorem macmahon_multiplicity_one_free (n : ℕ) :
             ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j) else 1) *
           ∏' i, if ¬2 ∣ i + 1 then
             ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ (3 * (i + 1) * j) else 1 := by
-        rw [tprod_geometric_mul_index 2 (by norm_num), euler_scaled_three]
+        rw [tprod_geometric_mul_index 2 (by norm_num), hasProd_one_add_X_pow_three_mul.tprod_eq]
       _ = (∏' i, if 2 ∣ i + 1 then
             ∑' j, (PowerSeries.X : PowerSeries ℤ) ^ ((i + 1) * j) else 1) *
           ∏' i, if (i + 1) % 6 = 3 then

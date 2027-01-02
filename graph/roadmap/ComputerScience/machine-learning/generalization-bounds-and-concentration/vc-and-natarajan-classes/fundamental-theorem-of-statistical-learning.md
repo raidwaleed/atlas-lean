@@ -9,8 +9,8 @@ the uniform-convergence argument. The following are equivalent: (1) $H$ has the 
 
 - Define the VC dimension of a class $H$ of functions from $X$ to $\{0,1\}$ as the maximal size of a set $C\subseteq X$ shattered by $H$, infinite if arbitrarily large sets are shattered (Shalev-Shwartz and Ben-David, 2014, §6.2, Definition 6.5, p. 70).
 - Define an ERM rule for $H$ as a learner that outputs a hypothesis in $H$ minimizing the empirical risk on the training sample (Shalev-Shwartz and Ben-David, 2014, §2.2–2.3, p. 35).
-- Prove that if $\operatorname{VCdim}(H)\le d<\infty$, then the growth function satisfies $\tau_H(m)\le\sum_{i=0}^d\binom mi$ for all $m$, and $\tau_H(m)\le(em/d)^d$ for $m>d+1$ (Shalev-Shwartz and Ben-David, 2014, §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles) and its proof, pp. 74–75).
-- Prove that for every distribution $D$ and $\delta\in(0,1)$, with probability at least $1-\delta$ over $S\sim D^m$, every $h\in H$ has $|L_D(h)-L_S(h)|\le(4+\sqrt{\log\tau_H(2m)})/(\delta\sqrt{2m})$ (Shalev-Shwartz and Ben-David, 2014, §6.5.2, Theorem 6.11 and its proof, pp. 75–77).
+- Prove that if $\operatorname{VCdim}(H)\le d<\infty$, then the growth function satisfies $\tau_H(m)\le\sum_{i=0}^d\binom mi$ for all $m$, and, if $d\ge1$, $\tau_H(m)\le(em/d)^d$ for $m>d+1$; for $d=0$ the sum gives $\tau_H(m)\le1$ (Shalev-Shwartz and Ben-David, 2014, §6.5.1, Lemma 6.10 (Sauer–Shelah–Perles) and its proof, pp. 74–75).
+- Prove that for a nonempty $H$, every distribution $D$ and $\delta\in(0,1)$, with probability at least $1-\delta$ over $S\sim D^m$, every $h\in H$ has $|L_D(h)-L_S(h)|\le(4+2\sqrt{\ln b})/(\delta\sqrt{2m})$, where $b=\tau_H(\min\{2m,|X|\})$. The minimum is $2m$ unless $X$ has fewer than $2m$ points, where the growth function at $2m$ is $0$ (compare Shalev-Shwartz and Ben-David, 2014, §6.5.2, Theorem 6.11 and its proof, pp. 75–77).
 
 ## Depends on
 

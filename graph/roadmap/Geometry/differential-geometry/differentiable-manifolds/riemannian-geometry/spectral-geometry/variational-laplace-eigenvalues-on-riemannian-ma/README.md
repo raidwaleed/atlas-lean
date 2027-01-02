@@ -1,5 +1,8 @@
 # Variational Laplace eigenvalues on Riemannian manifolds
 
+Mathematics Subject Classification (MSC2020): 58C40.
+
+- [Laplace eigenvalues of Riemannian manifolds and their geometry: core results](laplace-eigenvalues-of-riemannian-core-results.md)
 - [Dirichlet energy](dirichlet-energy.md)
 - [Rayleigh quotient](rayleigh-quotient.md)
 - [Variational min-max values](variational-eigenvalue.md)

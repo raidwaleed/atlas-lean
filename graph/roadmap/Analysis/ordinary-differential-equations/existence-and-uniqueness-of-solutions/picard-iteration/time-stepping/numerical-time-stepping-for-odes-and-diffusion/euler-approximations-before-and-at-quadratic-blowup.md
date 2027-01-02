@@ -8,6 +8,12 @@ has the derivative $y(x)^2/3$ at every $x \in [0, 3)$; every such function has $
 tends to $+\infty$ as $x$ increases to $3$; and no function $y$ with $y(0) = 1$ has the derivative
 $y(x)^2/3$ at every $x \in [0, 3]$.
 
+## Proof sketch
+
+One proof uses:
+
+- [Mean value theorem for real functions](../../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): on the forward solution interval $y'\ge0$, so $y\ge1$. Then $(1/y)'=-1/3$, hence $1/y=1-x/3$. The resulting profile solves the IVP on $0\le x<3$ and diverges at the right endpoint.
+
 ## Sources
 
 - [J. Lebl, *Notes on Diffy Qs* (§1.7, pp. 57–59)](<https://www.jirka.org/diffyqs/diffyqs.pdf>), which computes $Y_2 = \frac{52}{27}$ and gives the value $y(2) = 3$ of the solution on p. 57, and notes on p. 59 that the solution tends to infinity at $3$ and has no value there; the exact value of $Y_3$, the solution's formula and uniqueness, and this form of the statement are derived here.

@@ -5,7 +5,7 @@ Let $\mathcal{L}_1, \dots, \mathcal{L}_m$ be disjoint sets of proteins, one per 
 A **within-degree node-label permutation** is a bijection $\sigma: V \to V$ satisfying $d(\sigma(v)) = d(v)$ for all $v$, drawn uniformly from the permutations with that property; it swaps vertices within each degree class and fixes every vertex whose degree no other vertex shares. A random network $G^*$ of the null is built in two steps:
 
 1. **Permutation step.** Draw such a $\sigma$ and relabel $G$ by it, $G^\sigma = (V, \{\sigma(u)\sigma(v) : uv \in E\})$.
-2. **Edge step.** Let $G_{\mathrm{unique}}$ be the union of the subnetworks consisting of the unique-degree vertices and their edges. Randomize $G_{\mathrm{unique}}$ inside $G^\sigma$ by degree-preserving edge switching: repeatedly select a pair of its edges $A$–$B$, $C$–$D$ at random and exchange their ends, giving $A$–$D$, $C$–$B$.
+2. **Edge step.** Let $G_{\mathrm{unique}}$ be the union of the subnetworks consisting of the unique-degree vertices and their edges. Randomize $G_{\mathrm{unique}}$ inside $G^\sigma$ by degree-preserving edge switching: repeatedly select a pair of its edges $A$–$B$, $C$–$D$ at random and exchange their ends, giving $A$–$D$, $C$–$B$, rejecting any switch that would create a self-loop or an edge already present.
 
 The null distribution of $T$ is the distribution of $T_{G^*}(\mathcal{L}_1, \dots, \mathcal{L}_m)$ over many such $G^*$, and the $p$-value is the proportion of random networks reaching the observed value $T_G(\mathcal{L}_1, \dots, \mathcal{L}_m)$.
 

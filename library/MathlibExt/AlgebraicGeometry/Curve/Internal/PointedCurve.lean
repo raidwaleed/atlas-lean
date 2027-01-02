@@ -80,8 +80,8 @@ private theorem exists_isPrime_le_of_ne_zero {K B : Type*} [Field K] [IsAlgClose
       simp [l]
     have h := AlgHom.congr_fun this P
     simpa [Polynomial.aeval_def, Polynomial.eval₂_eq_eval_map] using h
-  let q : Ideal (MvPolynomial (Fin d) K) := RingHom.ker l
-  have hq : q.IsPrime := RingHom.ker_isPrime l
+  let q : Ideal (MvPolynomial (Fin d) K) := RingHom.ker (RingHomClass.toRingHom l)
+  have hq : q.IsPrime := RingHom.ker_isPrime (RingHomClass.toRingHom l)
   have hqm : q ≤ m.under (MvPolynomial (Fin d) K) := by
     intro P hP
     rw [ha₀']
@@ -352,9 +352,9 @@ private theorem exists_pointedCurve_algHom [IsAlgClosed K] {B : Type u} [CommRin
       (∀ r : chartRing K ({C.t} : Set C.L), (r : C.L) ∈ O) ∧
       ∀ r : chartRing K ({C.t} : Set C.L), C.point r = 0 → (r : C.L) ∈ O.nonunits := by
   have hεs : Function.Surjective ε := fun x ↦ ⟨algebraMap K B x, ε.commutes x⟩
-  have hm : (RingHom.ker ε).IsMaximal := RingHom.ker_isMaximal_of_surjective ε hεs
+  have hm : (RingHom.ker (RingHomClass.toRingHom ε)).IsMaximal := RingHom.ker_isMaximal_of_surjective (RingHomClass.toRingHom ε) hεs
   obtain ⟨p, hp, hpm, hfp, φ, hφ, hφi⟩ :=
-    exists_isPrime_le_of_ne_zero (K := K) (RingHom.ker ε) hf hεf
+    exists_isPrime_le_of_ne_zero (K := K) (RingHom.ker (RingHomClass.toRingHom ε)) hf hεf
   let F := FractionRing (B ⧸ p)
   obtain ⟨hx, hx'⟩ := finiteDimensional_of_isIntegral (F := F) φ hφ hφi
   have : IsCurveOver K F := isCurveOver_of_transcendental_of_perfectField hx hx'
@@ -366,7 +366,7 @@ private theorem exists_pointedCurve_algHom [IsAlgClosed K] {B : Type u} [CommRin
   have hψ (b : B) : ψ b = 0 ↔ b ∈ p := by
     change algebraMap (B ⧸ p) F (Ideal.Quotient.mk p b) = 0 ↔ _
     rw [map_eq_zero_iff _ (IsFractionRing.injective (B ⧸ p) F), Ideal.Quotient.eq_zero_iff_mem]
-  let I : Ideal ψ.toRingHom.range := (RingHom.ker ε).map ψ.toRingHom.rangeRestrict
+  let I : Ideal ψ.toRingHom.range := (RingHom.ker (RingHomClass.toRingHom ε)).map ψ.toRingHom.rangeRestrict
   have hI : I ≠ ⊤ := by
     intro h
     obtain ⟨b, hb, hb1⟩ := (Ideal.mem_map_iff_of_surjective _

@@ -1,5 +1,8 @@
 # Krull dimension
 
+Mathematics Subject Classification (MSC2020): 13C15.
+
+- [Dimension, depth and catenarity in commutative rings: core results](dimension-depth-and-catenarity-core-results.md)
 - [Krull dimension does not increase along integral algebras](ring-krull-dim-le-of-integral.md)
 - [Prime chains lift along injective integral maps](exists-lt-series-of-integral-of-injectiv.md)
 - [A height formula under going down](height-over-a-contracted-prime.md)

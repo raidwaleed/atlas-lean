@@ -25,7 +25,7 @@ So $p_s$ is the kernel of $e^{-s\mathcal K}$ on polynomials with respect to the 
 
 ## Proof depends on
 
-- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](../../../../../Physics/fluid-mechanics/thin-airfoil-theory/glauert-principal-value-integral.md)
+- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](../../../../../Physics/fluid-mechanics/inviscid-flow/thin-airfoil-theory/glauert-principal-value-integral.md)
 
 ## Expansion
 

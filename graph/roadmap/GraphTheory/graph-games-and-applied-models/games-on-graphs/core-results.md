@@ -16,19 +16,24 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
 
-1. Nonempty finite cop-win graphs are exactly the dismantlable graphs
-2. The Aigner–Fromme theorem that three cops suffice on a connected planar graph
-3. The Aigner–Fromme bound of the cop number from below by the minimum degree when the girth is at least five
-4. Seymour–Thomas theorem: cops with helicopters and treewidth
-5. The pebbling number of a graph and its bounds by order and diameter
-6. Vertex geography on an undirected graph: the first player wins exactly when every maximum matching covers the start
-7. Lehman's theorem: the Shannon switching game and two disjoint spanning trees
-8. Game chromatic number and its bound for forests
-9. The Kierstead–Trotter bound on the game chromatic number of planar graphs
-10. Jackson–Wolinsky connections model: pairwise stable and efficient networks
-11. Network creation game: trees and stars as equilibria and the price of anarchy
+- Nonempty finite cop-win graphs are exactly the dismantlable graphs: [One cop can force capture exactly on dismantlable finite boards](../../../GameTheory/not-yet-classified/part-02/cop-win-dismantling/cop-win-iff-dismantlable.md)
+- The Aigner–Fromme bound of the cop number from below by the minimum degree when the girth is at least five: [Cop number and minimum degree in graphs of girth at least five](cop-number-and-girth.md)
+- The pebbling number of a graph and its bounds by order and diameter: [The pebbling number of a finite connected graph](pebbling-number.md)
+- Vertex geography on an undirected graph: the first player wins exactly when every maximum matching covers the start: [Undirected vertex geography and maximum matchings](undirected-vertex-geography.md), for finite graphs
+- Game chromatic number and its bound for forests: [The least winning palette of a finite forest has size at most four](../../../GameTheory/not-yet-classified/part-02/forest-coloring/least-winning-palette-le-four.md)
+- Jackson–Wolinsky connections model: efficient networks: [Jackson–Wolinsky theorem: pairwise stability versus efficiency](../../../GameTheory/cooperative-games/economic-network-formation/jackson-wolinsky-stability-vs-efficiency.md), in its second paragraph, for link costs different from the two thresholds
+- Network creation game: stars as equilibria and the price of anarchy: [Stars and complete graphs as equilibria of the local connection game](../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/local-connection-game/stars-and-complete-graphs-as-equilibria-of-the-local-connection-game.md), for stars, and [Equilibrium diameter O(√α) and price of anarchy O(√α)](../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/local-connection-game/equilibrium-diameter-o-and-price-of-anarchy-o.md), for an upper bound of the price of anarchy
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. The Aigner–Fromme theorem that three cops suffice on a connected planar graph
+2. Seymour–Thomas theorem: cops with helicopters and treewidth; a part, a special case or a related result is on [Tree-width duality theorem (Seymour–Thomas)](../../planar-graphs-and-minors/tree-width/has-treewidth-at-most-iff-forall-bramble.md)
+3. Lehman's theorem: the Shannon switching game and two disjoint spanning trees; a part, a special case or a related result is on [Short wins moving first on the wired rectangular grid](../../../GameTheory/not-yet-classified/part-02/shannon-switching/short-wins-first.md)
+4. The Kierstead–Trotter bound on the game chromatic number of planar graphs
+5. Jackson–Wolinsky connections model: pairwise stable networks; a part, a special case or a related result is on [Pairwise-stable network formation model](../../../GameTheory/cooperative-games/economic-network-formation/pairwise-stable-network-formation-model.md)
+6. Network creation game: trees as equilibria; a part, a special case or a related result is on [Stars and complete graphs as equilibria of the local connection game](../../../GameTheory/noncooperative-games/selfish-routing-and-the-price-of-anarchy/local-connection-game/stars-and-complete-graphs-as-equilibria-of-the-local-connection-game.md)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

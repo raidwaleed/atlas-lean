@@ -40,6 +40,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.Analysis.Complex.AbsMax
 import Mathlib.Analysis.Complex.Schwarz
 import Mathlib.Topology.Order.IsLUB

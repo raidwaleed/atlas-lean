@@ -14,15 +14,18 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; see there for the statement and its hypotheses:
+
+- Universal coefficient theorem for singular cohomology with its Ext term, and its splitting: [Universal coefficient theorem for singular cohomology](universal-coefficient-theorem-for-singular-cohomology.md)
+- Long exact Bockstein sequence of a short exact sequence of coefficient groups: [Long exact Bockstein sequences in singular homology and cohomology](long-exact-bockstein-sequences.md)
+- Comparison of the mod-$p$ Bockstein with reduction of the integral connecting map, yielding the square-zero derivation law: [The mod p Bockstein homomorphism on singular cohomology](mod-p-bockstein-homomorphism.md)
+- First Steenrod square as the mod-2 Bockstein homomorphism: [Relative Cartan stability and the first square as Bockstein](../../../stable-homotopy-theory/steenrod-algebra-and-adams-spectral-sequence/relative-cartan-stability-and-the-first-square-as-bockstein.md), for CW pairs
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
 
 1. Detection of integral $p$-primary torsion by homology with coefficients modulo successive powers of $p$ for finite CW complexes
-2. Universal coefficient theorem for singular cohomology with its Ext term, and its splitting
-3. Failure of naturality for the splittings of the universal coefficient sequences
-4. Long exact Bockstein sequence of a short exact sequence of coefficient groups
-5. Comparison of the mod-$p$ Bockstein with reduction of the integral connecting map, yielding the square-zero derivation law
-6. First Steenrod square as the mod-2 Bockstein homomorphism
-7. Bockstein spectral sequence and its description of integral torsion
+2. Failure of naturality for the splittings of the universal coefficient sequences; a part, a special case or a related result is on [Universal coefficient theorem for homology of pairs](../../../orientation-duality/universal-coefficient-homology-pairs.md)
+3. Bockstein spectral sequence and its description of integral torsion
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

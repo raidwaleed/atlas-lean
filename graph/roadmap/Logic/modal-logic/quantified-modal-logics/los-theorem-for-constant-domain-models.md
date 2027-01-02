@@ -1,6 +1,6 @@
 # Łoś's theorem for one-variable formulas in constant-domain models
 
-Formulas, constant-domain models and truth are as on the page [One-variable first-order modal logics Q¹K and Q¹S5](one-variable-first-order-modal-logics-q1k-and.md).
+Formulas, constant-domain models and truth are as on the pages [Formulas of the one-variable fragment of first-order modal logic](formulas-of-the-one-variable-modal-fragment.md) and [Truth of one-variable modal formulas in constant-domain models](truth-in-constant-domain-models.md).
 
 Let $S$ be a set, let $U$ be an ultrafilter on $S$, and let $\mathfrak M_i = (W_i, R_i, D_i, I_i)$ be a constant-domain model for each $i \in S$. For $w \in \prod_{i \in S} W_i$ write $[w]$ for the class of all $v \in \prod_{i \in S} W_i$ with $\{i \in S : v_i = w_i\} \in U$, and define $[d]$ for $d \in \prod_{i \in S} D_i$ in the same way.
 
@@ -21,7 +21,8 @@ The source's claims beyond the statement above. The source uses an ultraproduct 
 
 ## Depends on
 
-- [One-variable first-order modal logics Q¹K and Q¹S5](one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](formulas-of-the-one-variable-modal-fragment.md)
+- [Truth of one-variable modal formulas in constant-domain models](truth-in-constant-domain-models.md)
 - [Ultrafilters](../../../Order/filters/filter-bases/ultrafilters/ultrafilters.md)
 
 ## Proof depends on

@@ -22,4 +22,7 @@ Categories built from other categories: products, sums and joins, comma, arrow, 
 - [The Karoubi envelope](the-karoubi-envelope/README.md)
 - [The category of formal coproducts](the-category-of-formal-coproducts/README.md)
 - [The groupoid core](the-groupoid-core/README.md)
+- [Spans, relations and partial maps](spans-relations-and-partial-maps/README.md)
+- [Universal categories and concrete embeddings](universal-categories-and-embeddings/README.md)
+- [Internal categories and groupoids: nerves, actions and equivalences](categories-groupoids-and-profunctors-internal/README.md)
 - [Wide subcategories from arrow properties](wide-subcategories-from-arrow-properties/README.md)

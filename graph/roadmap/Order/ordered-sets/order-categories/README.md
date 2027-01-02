@@ -2,6 +2,9 @@
 
 Monotone maps bundled as order homomorphisms, embeddings and isomorphisms, bounded and lexicographic variants, order-continuous maps, and the categories of preorders, partial orders and linear orders.
 
+Mathematics Subject Classification (MSC2020): 18B35.
+
+- [Adjoint monotone maps, categorical duality and recursive domain equations: core results](adjoint-monotone-maps-categorical-core-results.md)
 - [Objects of the category of bounded partial orders](objects-of-the-category-of-bounded-partial-order/README.md)
 - [Bundled finite partial orders](bundled-finite-partial-orders/README.md)
 - [Morphisms in the category of linear orders](morphisms-in-the-category-of-linear-orders/README.md)

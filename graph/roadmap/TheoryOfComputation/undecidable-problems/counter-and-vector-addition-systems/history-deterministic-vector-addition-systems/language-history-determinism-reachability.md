@@ -4,6 +4,10 @@ In the reachability semantics no algorithm decides whether the language of a vec
 
 **Theorem.** No algorithm decides, given an $\varepsilon$-free [VASS](history-deterministic-vector-addition-systems.md) $\mathcal{A}$, whether its language in the reachability semantics is recognized, in the reachability semantics, by some $\varepsilon$-free history-deterministic VASS of some dimension.
 
+## Remarks
+
+The source's claims beyond the statement above. No algorithm decides whether the language of a VASS in the reachability semantics contains every word. The source uses this in the proof of its Theorem 18 and cites Theorem 10 of Valk and Vidal-Naquet for it.
+
 ## Depends on
 
 - [History-deterministic vector addition systems](history-deterministic-vector-addition-systems.md)
@@ -12,10 +16,11 @@ In the reachability semantics no algorithm decides whether the language of a vec
 ## Proof depends on
 
 - [The language of words a^n b^m with m ≤ n is not HD-VASS recognizable in the reachability semantics](a-n-b-at-most-n-is-not-hd-in-reachability.md)
-
-## Expansion
-
-A good expansion links, under Proof depends on, a page stating that no algorithm decides whether the language of a VASS in the reachability semantics contains every word, written from a source that proves it (the source cites Theorem 10 of Valk and Vidal-Naquet for it).
+- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines with increment, decrement and zero-test transitions](../../../equivalence-of-models/counter-machines/two-counter-machines-with-zero-test-transitions.md)
+- [Many-one reducibility of predicates](../../../degrees-and-hierarchies/many-one-reducibility/a-computable-transformation-of-inputs.md)
+- [Decidability transfers along mapping reductions](../../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../computability/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

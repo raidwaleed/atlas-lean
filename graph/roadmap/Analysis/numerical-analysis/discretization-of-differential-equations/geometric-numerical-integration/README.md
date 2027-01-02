@@ -2,10 +2,15 @@
 
 One-step methods that reproduce a structural property of the exact flow: time reversibility, symplecticity of Hamiltonian flows, or conservation of first integrals. The Störmer–Verlet (leapfrog) method is the basic example: it is symmetric, reversible and symplectic, it preserves linear first integrals and the quadratic ones of the form $v^{\mathsf T}(Cq + c)$, such as angular momentum, and it keeps the energy of a Hamiltonian system within $O(h^2)$ over very long times. Among Runge–Kutta methods, the algebraic condition $b_i a_{ij} + b_j a_{ji} = b_i b_j$ gives conservation of every quadratic invariant and symplecticity; the Gauss methods satisfy it.
 
+Mathematics Subject Classification (MSC2020): 37M15, 65P10.
+
+- [Structure-preserving time stepping and long-term energy error: core results](structure-preserving-time-stepping-core-results.md)
 - [Störmer–Verlet method](stormer-verlet-method.md)
 - [Symmetry and reversibility of the Störmer–Verlet method](symmetry-and-reversibility-of-the-stormer-verlet-method.md)
 - [Symplecticity of the Störmer–Verlet method](symplecticity-of-the-stormer-verlet-method.md)
 - [First integrals preserved by the Störmer–Verlet method](first-integrals-preserved-by-the-stormer-verlet-method.md)
+- [Total angular momentum under the Störmer–Verlet method](total-angular-momentum-under-the-stormer-verlet-method.md)
+- [Noether integrals of configuration symmetries under the Störmer–Verlet method](noether-integrals-under-the-stormer-verlet-method.md)
 - [Runge–Kutta methods preserving quadratic invariants](runge-kutta-methods-preserving-quadratic-invariants.md)
 - [Symplectic Runge–Kutta methods](symplectic-runge-kutta-methods.md)
 - [Long-time energy conservation of the Störmer–Verlet method](long-time-energy-conservation-of-the-stormer-verlet-method.md)

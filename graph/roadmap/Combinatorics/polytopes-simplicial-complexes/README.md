@@ -2,6 +2,9 @@
 
 Face numbers and h-vectors of simplicial spheres and polytopes (Dehn–Sommerville, upper bound theorem), Cohen–Macaulay, partitionable and interval-decomposable complexes, simplicial homology, Sperner's lemma on coloured triangulations, Ehrhart polynomials, h*-vectors and the integer decomposition property, lattice parallelograms, and hyperplane arrangements.
 
+Mathematics Subject Classification (MSC2020): 05E45.
+
+- [Combinatorics of simplicial complexes: core results](combinatorics-of-simplicial-core-results.md)
 - [Abstract simplicial complexes](abstract-simplicial-complexes/README.md)
 - [Ordinary Ehrhart count](ordinary-ehrhart-count.md)
 - [Faces of convex polytopes](faces-of-convex-polytopes/README.md)

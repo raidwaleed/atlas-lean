@@ -1,6 +1,6 @@
 # Proportional response dynamics
 
-In a linear Fisher market with positive utility rates and budgets summing to one, the proportional response dynamics, in which prices are the sums of the bids and each buyer splits her budget in proportion to the utility each good gave her in the last round, decrease Shmyrev's convex objective $\varphi$ monotonically, with $\varphi(b(t)) - \min_S \varphi \le D(b^\star \| b(0))/t$ for every $t \ge 1$, and at most $\log(mn)/t$ from uniform initial bids; each round is one step of mirror descent with the Kullback–Leibler divergence.
+In a linear Fisher market with positive utility rates and budgets summing to one, let $S$ be the set of feasible bid matrices, let $\varphi$ be Shmyrev's objective, which is convex on $S$, and let $b^\star$ minimize $\varphi$ over $S$. In the proportional response dynamics, prices are the sums of the bids and each buyer splits her budget in proportion to the utility each good gave her in the last round. Started from a matrix $b(0) \in S$ with all entries positive, they never increase $\varphi$, and $\varphi(b(t)) - \varphi(b^\star) \le D(b^\star \| b(0))/t$ for every $t \ge 1$, which is at most $\log(mn)/t$ from the uniform initial bids $b_{ij}(0) = B_i/m$ of $n$ buyers with budgets $B_i$ on $m$ goods; each round is one step of mirror descent with the Kullback–Leibler divergence.
 
 ## Idea
 
@@ -8,9 +8,16 @@ The dynamics are simple and distributed: a good only needs its bids and a buyer 
 
 ## Statements
 
-- [Proportional response converges at rate one over t](proportional-response-converges-at-rate-one-over-t.md)
-- [Proportional response is entropic mirror descent](proportional-response-is-entropic-mirror-descent.md): each round is a mirror-descent step, and the gap of the objective to its linearization.
-- [Proportional response dynamics and Shmyrev's objective](proportional-response-dynamics-and-shmyrev-objective.md): the dynamics, the objective and the divergence.
+- [Shmyrev's objective along proportional response dynamics](proportional-response-converges-at-rate-one-over-t.md)
+- [Proportional response and entropic mirror descent](proportional-response-is-entropic-mirror-descent.md)
+- [Proportional response dynamics in a linear Fisher market](proportional-response-dynamics-and-shmyrev-objective.md)
+- [Feasible bid matrices of a linear Fisher market](feasible-bid-matrices.md)
+- [Prices of a bid matrix](prices-of-a-bid-matrix.md)
+- [Shmyrev's objective](shmyrev-objective.md)
+- [Kullback–Leibler divergence of bid matrices](divergence-of-bid-matrices.md)
+- [Linearization of Shmyrev's objective](linearization-of-shmyrev-objective.md)
+- [Convexity of Shmyrev's objective on the feasible bid matrices](convexity-of-shmyrev-objective.md)
+- [Gradient of Shmyrev's objective at positive prices](gradient-of-shmyrev-objective.md)
 
 ## Sources
 

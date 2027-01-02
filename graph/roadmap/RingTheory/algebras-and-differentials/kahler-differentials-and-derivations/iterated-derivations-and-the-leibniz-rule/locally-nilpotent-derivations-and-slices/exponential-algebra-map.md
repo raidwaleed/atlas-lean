@@ -12,6 +12,7 @@ is a $k$-algebra homomorphism. Here $D^0$ is the identity, and each sum has only
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Field](../../../../../Algebra/rings-and-fields/field.md)
 - [Local nilpotence of a derivation](local-nilpotence.md)
+- [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
 ## Proof depends on
 

@@ -1248,8 +1248,9 @@ private theorem saddle_node {E : ℝ} (hb : 0 < b) (hE0 : 0 < E) (hE1 : E < 1) (
     rw [hF₀'']; exact mul_pos_of_neg_of_neg (by linarith) hBE
   obtain ⟨r, hr, hrle, ε, hε, hsingle, hfold⟩ :=
     MathlibExt.Analysis.Calculus.FoldZeros.saddle_node_zeros
-      (δ₀ := min (min E (1 - E)) rd) (lt_min (lt_min hE0 (by linarith)) hrd) hF₀ hB hPE hF₀'
-      (by rw [hF₀'']; linarith) hBE.ne
+      (δ₀ := min (min E (1 - E)) rd) (lt_min (lt_min hE0 (by linarith)) hrd)
+      (hF₀.differentiable (by norm_num)) (hB.of_le (by norm_num)) hPE hF₀'
+      (by rw [hF₀'']; linarith)
   have hrE : r ≤ E := hrle.trans ((min_le_left _ _).trans (min_le_left _ _))
   have hrE1 : r ≤ 1 - E := hrle.trans ((min_le_left _ _).trans (min_le_right _ _))
   have hrd' : r ≤ rd := hrle.trans (min_le_right _ _)

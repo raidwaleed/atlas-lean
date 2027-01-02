@@ -1,4 +1,9 @@
 # Irreducibility criteria for integer polynomials
+
+Mathematics Subject Classification (MSC2020): 11R09.
+
+- [Irreducibility of polynomials over number fields: core results](irreducibility-of-polynomials-over-core-results.md)
+
 ## Prime-power constant terms
 
 - [Factorization of integer trinomials with prime-power constant term](factorization-of-integer-trinomials-with-prime-p/README.md)
@@ -13,6 +18,7 @@
 - [Quadratics in integer power series](quadratics-in-integer-power-series/README.md)
 - [Cyclotomic factors under a prime coefficient balance](prime-balance-and-cyclotomic-factors/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
+- [Excluding factor degrees of an integer polynomial by the valuations of its coefficients](excluded-factor-degrees-from-prime-valuations.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
 
 ## Two integer values and an Apollonius circle

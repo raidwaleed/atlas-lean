@@ -11,7 +11,6 @@ The second increment obeys $M_2(h)\le 2\sqrt{C_n\log 2}\,h$ at every step size, 
 
 ## Depends on
 
-- [Homogeneous Sobolev seminorm for the high-frequency sup-norm bound](dot-hseminorm.md): the norm here is the $n$-dimensional angular-frequency version at order $s=n/2+1$. The unit ball about zero is omitted in frequency, so there is no issue at the origin.
 - [Fourier Inv eq integral](../../harmonic-analysis/fourier-transform/restriction-and-smoothing/fourier-inv-eq-integral.md): Fourier inversion introduces $(2\pi)^{-n/2}$ in the chosen unitary angular convention. The inverse integral converges absolutely by Cauchy–Schwarz because $|\xi|^{-(n+2)}$ is integrable on $|\xi|\ge1$.
 
 ## Proof depends on
@@ -19,6 +18,10 @@ The second increment obeys $M_2(h)\le 2\sqrt{C_n\log 2}\,h$ at every step size, 
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for an increment multiplier $m(\xi)$ its squared evaluation norm is $(2\pi)^{-n}\int_{|\xi|\ge1}|m(\xi)|^2|\xi|^{-n-2}\,d\xi$. Equality at $x=0$ is realized by normalizing $\widehat f=1_{|\xi|\ge1}\overline m\,|\xi|^{-n-2}$, and other $x$ only change a unit phase. In polar coordinates the radial weight is $dr/r^3$. Put $a=e\cdot\omega$ and $L(u)=2-2\cos u$. For the first difference $|m|^2=L(hra)$. On $1\le r\le1/h$ insert $L(hra)=(hra)^2+O((hr)^4)$: the error integrates to $O(h^2)$ there and the bounded tail beyond $1/h$ is also $O(h^2)$. The leading coefficient is the angular integral of $a^2$, namely $|S^{n-1}|/n$ by rotation and the sum of the squared coordinates.
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for the centered second difference $|m|^2=4L(u)-L(2u)$ at $u=hra$. In the second radial integral change $r$ to $2r$. All frequencies above radius two cancel, leaving exactly $4\int_1^2 L(hra)\,dr/r^3$ for each direction. Since $0\le L(hra)/h^2\le r^2a^2$ with limit $r^2a^2$, integration gives the uniform bound and its limiting constant. For a fixed $f$, first cut off its Fourier transform at finite radius. The cutoff has bounded second directional derivatives and hence second increment $O(h^2)$. The remainder is arbitrarily small in the given norm, so its second increment divided by $h$ is uniformly arbitrarily small.
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md): the normed space is complete by its weighted $L^2$ Fourier description. At $x=0$ the norms of the first-difference quotients for $h=1/j$ grow like $\sqrt{C_n\log j}$. If every individual function were Lipschitz, these continuous linear functionals would be pointwise bounded. Uniform boundedness gives a contradiction.
+
+## Related topics
+
+- [Homogeneous Sobolev seminorm](../sobolev-embedding-theorem/dot-hseminorm.md): the one-dimensional analogue; the norm here is its $n$-dimensional angular-frequency version at order $s=n/2+1$, with the unit ball about zero omitted in frequency, so there is no issue at the origin.
 
 ## Sources
 

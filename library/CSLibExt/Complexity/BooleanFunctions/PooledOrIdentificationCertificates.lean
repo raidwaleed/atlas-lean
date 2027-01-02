@@ -113,7 +113,8 @@ theorem factor {I J : Type*} [Finite J] [DecidableEq I]
       card_image_of_injective _ (fun _ _ h => ident w h)]; simp
   have clean {z} (hz : Cover P S z) (w : W) : Disjoint z (pos w) := by
     apply disjoint_left.mpr; intro j jm im; obtain ⟨i,_,rfl⟩ := mem_image.mp im
-    have a := hz.1 _ jm; have b := (w i).property; dsimp [priv] at b; simp [a] at b
+    have a := hz.1 _ jm; have b := (w i).property; dsimp [priv] at b
+    exact singleton_ne_empty _ (b.symm.trans a)
   have subset (C) (c : Cert P S C) : ∃ z w,Cover P S z ∧ z ∪ pos w ⊆ C := by
     let z := C.filter neg; have h := (test C).1 c
     let w : W := fun i => ⟨(h.2 i i.property).choose,(h.2 i i.property).choose_spec.2⟩
@@ -137,7 +138,7 @@ theorem factor {I J : Type*} [Finite J] [DecidableEq I]
       · rintro ⟨a|b,n⟩
         · exact a
         · obtain ⟨i,_,rfl⟩ := mem_image.mp b; have e := (w i).property
-          dsimp [neg,priv] at n e; simp [n] at e
+          dsimp [neg,priv] at n e; exact absurd (e.symm.trans n) (singleton_ne_empty _)
       · intro jm; exact ⟨Or.inl jm,z.property.1.1 j jm⟩
     have bij : Function.Bijective encode := by
       constructor

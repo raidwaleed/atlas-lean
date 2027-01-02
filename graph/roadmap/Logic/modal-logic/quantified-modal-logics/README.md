@@ -3,7 +3,11 @@
 First-order modal logics with Kripke semantics, and the undecidability of their fragments with few variables and predicate letters.
 
 - [Quantified modal logic $\mathbf{Q}L$](quantified-modal-logic-ql.md)
-- [One-variable first-order modal logics Q¹K and Q¹S5](one-variable-first-order-modal-logics-q1k-and.md)
+- [Formulas of the one-variable fragment of first-order modal logic](formulas-of-the-one-variable-modal-fragment.md)
+- [Signature of a one-variable modal formula](signature-of-a-one-variable-modal-formula.md)
+- [Truth of one-variable modal formulas in constant-domain models](truth-in-constant-domain-models.md)
+- [One-variable first-order modal logic Q¹K](one-variable-first-order-modal-logics-q1k-and.md)
+- [One-variable first-order modal logic Q¹S5](one-variable-first-order-modal-logic-q1s5.md)
 - [Łoś's theorem for one-variable formulas in constant-domain models](los-theorem-for-constant-domain-models.md)
 - [First-order modal logics of single Kripke frames](first-order-modal-logics-of-linear-frames.md)
 - [Two-variable monadic quantified modal logics](two-variable-monadic-quantified-modal-logics/README.md)

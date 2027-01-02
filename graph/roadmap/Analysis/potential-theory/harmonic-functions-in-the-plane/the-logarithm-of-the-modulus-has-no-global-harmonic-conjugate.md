@@ -17,7 +17,7 @@ On $U=\mathbb C\setminus\{0\}$, the function $u(z)=\log|z|$ is harmonic. There i
 
 ## Related topics
 
-- [Harmonic functions on simply connected domains are real parts](../exists-differentiable-on-re-eq-of-harmon.md): simple connectivity suffices for existence; the punctured plane is not simply connected.
+- [Real harmonic functions on simply connected plane domains are real parts of holomorphic functions](../exists-differentiable-on-re-eq-of-harmon.md): simple connectivity suffices for existence; the punctured plane is not simply connected.
 
 ## Sources
 

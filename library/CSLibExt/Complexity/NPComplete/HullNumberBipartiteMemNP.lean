@@ -9,11 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.HullNumberBipartiteDefs
-import CSLibExt.Complexity.NPComplete.DecodedInputTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.DecodedTests
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
 import CSLibExt.Computability.Complexity.PolyTimeKit.Bounds
-import Mathlib.Data.Finset.Sort
 
 /-!
 # HULL NUMBER on bipartite graphs belongs to NP
@@ -31,7 +29,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.HullNumberBipartite
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open Cslib.Complexity.PolynomialEncoding FrameLoop
 open SimpleGraph
-open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le size_le_self)
+open Cslib.Complexity.PolyTimeKit (length_bitEncode_list_le length_bitEncode_prod)
 
 private abbrev Pairs := List (ℕ × ℕ)
 private abbrev Row := ℕ × ℕ × ℕ
@@ -50,7 +48,7 @@ private def Valid (n : ℕ) (E : Pairs) (D : Table) : Prop :=
       (¬ r.1 = r.2.1) ∧
       (∃ s ∈ D, s.2.1 = r.2.1 ∧ s.2.2 < r.2.2 ∧ ∃ e ∈ E, Joins e r.1 s.1) ∧
       ∀ e ∈ E, (e.1 = r.1 ∨ e.2 = r.1) → ∃ s ∈ D,
-        s.2.1 = r.2.1 ∧ Joins e r.1 s.1 ∧ (r.2.2 < s.2.2 ∨ r.2.2 = s.2.2 ∨ s.2.2 + 1 = r.2.2))
+        s.2.1 = r.2.1 ∧ Joins e r.1 s.1 ∧ r.2.2 ≤ s.2.2 + 1)
 
 variable {i : HullNumberBipartiteInstance} {D : Table}
 
@@ -257,45 +255,37 @@ decreasing_by
   have := Fintype.card_fin i.1
   omega
 
--- Certificate: edge colours, seed count, non-seed count, sorted non-seeds with
--- their rounds, and the distance table.
-private abbrev Cert := Pairs × ℕ × ℕ × Pairs × Table
+-- One colour class, the non-seeds with their rounds, and the distance table.
+private abbrev Cert := List ℕ × Pairs × Table
 
 private def Check (i : HullNumberBipartiteInstance) (c : Cert) : Prop :=
-  GraphColoring.Verification.ok i.1 2 i.2.1 c.1 = true ∧ 0 < i.2.2 ∧ ¬ i.2.2 < c.2.1 ∧
-  c.2.1 + c.2.2.1 = i.1 ∧ c.2.2.2.1.length = c.2.2.1 ∧
-  (c.2.2.1 = 0 ∨ MaximumLeafSpanningTree.ascending Prod.fst c.2.2.2.1 (i.1, 0) = true) ∧
-  Valid i.1 i.2.1 c.2.2.2.2 ∧ Derived c.2.2.2.2 c.2.2.2.1
+  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+  (∀ e ∈ i.2.1, decide (e.1 ∈ c.1) ≠ decide (e.2 ∈ c.1)) ∧ 0 < i.2.2 ∧
+  i.1 - c.2.1.length ≤ i.2.2 ∧ (c.2.1.map Prod.fst).Nodup ∧
+  Valid i.1 i.2.1 c.2.2 ∧ Derived c.2.2 c.2.1
 
 private theorem sound {c : Cert} (h : Check i c) :
     WellFormed i ∧ HullNumberBipartiteFeasible i := by
   classical
-  obtain ⟨col, k, l, R, D⟩ := c
-  unfold Check at h
-  dsimp only at h
-  obtain ⟨hg, hk, hb, hn, hl, hsort, hd, hr⟩ := h
-  obtain ⟨he, hc⟩ := GraphColoring.Verification.sound hg
-  have hw : WellFormed i := ⟨he, hc, hk⟩
-  have hs : (R.map Prod.fst).Pairwise (· < ·) ∧ ∀ r ∈ R, r.1 < i.1 := by
-    rcases hsort with h0 | ha
-    · have := List.length_eq_zero_iff.mp (hl.trans h0)
-      simp [this]
-    · exact (MaximumLeafSpanningTree.ascending_iff.mp ha).2
+  obtain ⟨col, R, D⟩ := c
+  obtain ⟨he, hc, hk, hb, hnd, hd, hr⟩ := h
+  have coloring : (Graph i).Coloring Bool := Coloring.mk (fun x => decide (x.val ∈ col)) (by
+    intro x y hxy
+    exact hxy.2.elim (fun h => hc _ h) (fun h => (hc _ h).symm))
+  have hw : WellFormed i := ⟨he, by simpa using coloring.colorable, hk⟩
   let M := Finset.univ.filter fun x : Fin i.1 => x.val ∈ R.map Prod.fst
-  have him : M.image Fin.val = (R.map Prod.fst).toFinset := by
-    ext a
-    simp only [Finset.mem_image, M, Finset.mem_filter, Finset.mem_univ, true_and, List.mem_toFinset]
-    constructor
-    · rintro ⟨x, hx, rfl⟩; exact hx
-    · intro ha
-      obtain ⟨r, hR, rfl⟩ := List.mem_map.mp ha
-      exact ⟨⟨r.1, hs.2 _ hR⟩, List.mem_map_of_mem hR, rfl⟩
-  have hm : M.card = l := by
-    rw [← Finset.card_image_of_injective M Fin.val_injective, him,
-      List.toFinset_card_of_nodup (hs.1.imp ne_of_lt), List.length_map, hl]
+  have him : (R.map Prod.fst).toFinset ⊆ M.image Fin.val := by
+    intro a ha
+    obtain ⟨r, hR, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp ha)
+    obtain ⟨a, ha, _, _, _, _, hax, _⟩ := hr r hR
+    exact Finset.mem_image.mpr ⟨⟨r.1, hax ▸ (hd a ha).2.1⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, List.mem_map_of_mem hR⟩, rfl⟩
   refine ⟨hw, Mᶜ, ?_, fun C hsub hconv => Set.eq_univ_of_forall fun x => ?_⟩
-  · rw [Finset.card_compl, Fintype.card_fin, hm]
-    omega
+  · have hm := Finset.card_le_card him
+    rw [Finset.card_image_of_injective _ Fin.val_injective, List.toFinset_card_of_nodup hnd,
+      List.length_map] at hm
+    rw [Finset.card_compl, Fintype.card_fin]
+    exact (Nat.sub_le_sub_left hm _).trans hb
   · have seed (y : Fin i.1) (hy : y.val ∉ R.map Prod.fst) : y ∈ C :=
       hsub (Finset.mem_compl.mpr fun h => hy (Finset.mem_filter.mp h).2)
     by_cases hx : x.val ∈ R.map Prod.fst
@@ -326,69 +316,53 @@ private theorem short_table {B : ℕ} (hn : i.1.size ≤ B) (he : i.2.1.length �
   have := (Nat.size_le_size hd.le).trans hn
   have := (Nat.size_le_size x.isLt.le).trans hn
   have := (Nat.size_le_size y.isLt.le).trans hn
-  change (delimit (bitEncode x.val) ++ bitEncode (y.val, (Graph i).dist x y)).length ≤ _
-  rw [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-    BinaryNatEncoding.bitEncode_pair_nat_length]
-  dsimp
+  simp only [length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
   omega
 
-private theorem short_cert {x : List Bool} (hx : bitDecode x = some i) {col R : Pairs}
-    (hl : col.length = i.2.1.length) (hc : ∀ c ∈ col, c.1 < 2 * i.2.1.length ∧
-      c.2 < 2 * i.2.1.length) (hr : R.length ≤ 2 * i.2.1.length)
-    (hb : ∀ r ∈ R, r.1 < i.1 ∧ r.2 < i.1) {k l : ℕ} (hkl : k + l = i.1) :
-    (bitEncode (col, k, l, R, distances i)).length ≤ 400 * (x.length + 1) ^ 3 := by
-  have he := decoded_middle_list_length_le (a := i.1) (bs := i.2.1) (c := i.2.2) hx
-  have hn : i.1.size ≤ x.length + 1 := by
-    obtain ⟨p, r, rfl, hp, _⟩ := decoded_pair_parts (a := i.1) (b := i.2) hx
-    have h := Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, Option.some.inj hp,
-      BinaryNatEncoding.length_encodeNat] at h
-    rw [List.length_append, length_delimit]
+private theorem short_cert {A : Finset (Fin i.1)} (ha : A ⊆ active i) {R : Pairs}
+    (hr : R.length ≤ (active i).card) (hb : ∀ r ∈ R, r.1 < i.1 ∧ r.2 < i.1) :
+    (bitEncode (A.toList.map Fin.val, R, distances i)).length ≤
+      100 * ((bitEncode i).length + 1) ^ 3 := by
+  let B := (bitEncode i).length
+  have ⟨hn, he⟩ : i.1.size ≤ B ∧ i.2.1.length ≤ B := by
+    have := PolyRaw.length_le_encode_list i.2.1
+    simp only [B, length_bitEncode_prod, BinaryNatEncoding.length_bitEncode]
     omega
-  have hcol : (bitEncode col).length ≤ x.length * (2 * (6 * x.length + 1) + 1) := by
-    refine (length_bitEncode_list_le (m := 6 * x.length + 1) ?_).trans
-      (Nat.mul_le_mul_right _ (hl.trans_le he))
-    intro c hm
-    rw [BinaryNatEncoding.bitEncode_pair_nat_length]
-    obtain ⟨ha, hb'⟩ := hc c hm
-    have := size_le_self c.1
-    have := size_le_self c.2
-    omega
-  have hR : (bitEncode R).length ≤ 2 * x.length * (2 * (3 * (x.length + 1) + 1) + 1) := by
-    refine (length_bitEncode_list_le (m := 3 * (x.length + 1) + 1) ?_).trans
-      (Nat.mul_le_mul_right _ (hr.trans (Nat.mul_le_mul_left _ he)))
+  have hsize := (active_card i).trans (Nat.mul_le_mul_left 2 he)
+  have hcol : (bitEncode (A.toList.map Fin.val)).length ≤ 2 * B * (2 * B + 1) := by
+    refine (length_bitEncode_list_le (m := B) ?_).trans (Nat.mul_le_mul_right _ ?_)
+    · intro c hm
+      obtain ⟨x, _, rfl⟩ := List.mem_map.mp hm
+      rw [BinaryNatEncoding.length_bitEncode]
+      exact (Nat.size_le_size x.isLt.le).trans hn
+    · simpa using (Finset.card_le_card ha).trans hsize
+  have hR : (bitEncode R).length ≤ 2 * B * (2 * (3 * B + 1) + 1) := by
+    refine (length_bitEncode_list_le (m := 3 * B + 1) ?_).trans
+      (Nat.mul_le_mul_right _ (hr.trans hsize))
     intro r hm
     rw [BinaryNatEncoding.bitEncode_pair_nat_length]
     have := (Nat.size_le_size (hb r hm).1.le).trans hn
     have := (Nat.size_le_size (hb r hm).2.le).trans hn
     omega
-  have ht := short_table hn (he.trans (Nat.le_succ _))
-  have hk := (Nat.size_le_size (show k ≤ i.1 by omega)).trans hn
-  have hl' := (Nat.size_le_size (show l ≤ i.1 by omega)).trans hn
-  change (delimit (bitEncode col) ++ (delimit (bitEncode k) ++ (delimit (bitEncode l) ++
-    (delimit (bitEncode R) ++ bitEncode (distances i))))).length ≤ _
-  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
-  nlinarith
+  conv_lhs => simp only [length_bitEncode_prod]
+  nlinarith only [short_table hn he, hcol, hR]
 
-private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellFormed i)
-    (hf : HullNumberBipartiteFeasible i) :
-    ∃ c : Cert, Check i c ∧ (bitEncode c).length ≤ 400 * (x.length + 1) ^ 3 := by
+private theorem complete (hw : WellFormed i) (hf : HullNumberBipartiteFeasible i) :
+    ∃ c : Cert, Check i c ∧ (bitEncode c).length ≤ 100 * ((bitEncode i).length + 1) ^ 3 := by
   classical
-  obtain ⟨col, hg, hl, hc⟩ := GraphColoring.Verification.complete
-    (n := i.1) (es := i.2.1) (K := 2) hw.1 hw.2.1
+  let f : (Graph i).Coloring Bool := hw.2.1.toColoring (by decide)
+  let A := (active i).filter fun v => f v
+  have color (v : Fin i.1) (hv : v ∈ (Graph i).support) :
+      decide (v.val ∈ A.toList.map Fin.val) = f v := by
+    rw [Bool.eq_iff_iff]
+    simp [A, Fin.val_inj, mem_active, hv]
   obtain ⟨S, hk, hS⟩ := hf
   obtain ⟨t, ht⟩ := ranks (i := i) hS
-  let L := Sᶜ.sort (· ≤ ·)
-  let R : Pairs := L.map fun v => (v.val, t v)
+  let R : Pairs := Sᶜ.toList.map fun v => (v.val, t v)
   have hm (r) (hr : r ∈ R) : ∃ v ∉ S, r = (v.val, t v) := by
     obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hr
-    exact ⟨v, by simpa [L] using hv, rfl⟩
-  have hb : ∀ r ∈ R, r.1 < i.1 ∧ r.2 < i.1 := by
-    intro r hr
-    obtain ⟨v, hv, rfl⟩ := hm r hr
-    exact ⟨v.isLt, (ht v hv).2.1⟩
-  have hlen : R.length = Sᶜ.card := by simp [R, L]
-  have hn : S.card + Sᶜ.card = i.1 := by rw [Finset.card_add_card_compl, Fintype.card_fin]
+    exact ⟨v, by simpa using hv, rfl⟩
+  have hlen : R.length = Sᶜ.card := by simp [R]
   have hlt {u w : Fin i.1} (hw : w ∉ S) (hu : u ∈ S ∨ t u < t w) : u ≠ w := by
     rintro rfl
     exact hu.elim hw (lt_irrefl _)
@@ -398,18 +372,20 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
     obtain ⟨_, _, u, v, hu, _, p, _, hp⟩ := ht w hwS
     exact mem_active.mpr (mem_support_of_reachable (hlt hwS hu).symm
       (p.takeUntil w hp).reachable.symm)
-  refine ⟨(col, S.card, Sᶜ.card, R, distances i), ⟨hg, hw.2.2, not_lt.mpr hk, hn, hlen,
-    ?_, distances_valid hw, ?_⟩, short_cert hx hl hc
-      (hlen.trans_le ((Finset.card_le_card hs).trans (active_card i))) hb hn⟩
-  · by_cases hz : Sᶜ.card = 0
-    · exact Or.inl hz
-    right
-    apply MaximumLeafSpanningTree.ascending_iff.mpr
-    refine ⟨fun h => hz (hlen.symm.trans (List.length_eq_zero_iff.mpr h)), ?_,
-      fun r hr => (hb r hr).1⟩
-    have hL : L.Pairwise (· < ·) := Sᶜ.sortedLT_sort.pairwise
-    rw [List.pairwise_map, List.pairwise_map]
-    exact hL
+  refine ⟨(A.toList.map Fin.val, R, distances i), ⟨hw.1, ?_, hw.2.2, ?_, ?_,
+    distances_valid hw, ?_⟩, short_cert (Finset.filter_subset _ _)
+      (hlen.trans_le (Finset.card_le_card hs)) ?_⟩
+  · intro e he
+    obtain ⟨hx, hy, _⟩ := hw.1.2 e he
+    have h : (Graph i).Adj ⟨e.1, hx⟩ ⟨e.2, hy⟩ := joined_adj hw he (.inl ⟨rfl, rfl⟩)
+    exact (color _ h.mem_support_left).trans_ne
+      ((f.valid h).trans_eq (color _ h.mem_support_right).symm)
+  · have hn := Finset.card_add_card_compl S
+    rw [Fintype.card_fin] at hn
+    dsimp only
+    omega
+  · simp only [R, List.map_map]
+    exact Sᶜ.nodup_toList.map Fin.val_injective
   · intro r hr
     obtain ⟨w, hwS, rfl⟩ := hm r hr
     obtain ⟨_, _, u, v, hu, hv, p, hp, hw'⟩ := ht w hwS
@@ -430,63 +406,41 @@ private theorem complete {x : List Bool} (hx : bitDecode x = some i) (hw : WellF
     rw [← length_eq_dist_of_subwalk hp (p.isSubwalk_takeUntil hw'),
       ← length_eq_dist_of_subwalk hp (p.isSubwalk_dropUntil hw'), ← Walk.length_append,
       p.take_spec hw', hp]
+  · intro r hr
+    obtain ⟨v, hv, rfl⟩ := hm r hr
+    exact ⟨v.isLt, (ht v hv).2.1⟩
 
-/-! ## Polynomial-time tests on decoded data
+/-! ## Polynomial-time verification -/
 
-A reader need only preserve the decoded value, not the particular encoding. This
-lets us nest bounded quantifiers without normalising the enclosing records.
--/
-
-open DecodedInputTests
-
--- The bipartiteness check uses two colours rather than one colour per vertex.
-private theorem testsColors {A : Type} [BitstringEncoding A] {n : A → ℕ} {E C : A → Pairs}
-    (hn : Reads n) (he : Reads E) (hc : Reads C) :
-    Checks (fun a => GraphColoring.Verification.ok (n a) 2 (E a) (C a) = true) := by
-  obtain ⟨_, hx, ex⟩ := hn.pair (he.pair (Reads.const (2 : ℕ)))
-  obtain ⟨_, hy, ey⟩ := hc
-  refine ⟨_, (StreamScan.polyPair hx hy).comp GraphColoring.Verification.isPolyTime_gcCheck,
-    fun ha => ?_⟩
-  simp only [Function.comp_apply, GraphColoring.Verification.gcCheck, ex ha, ey ha]
-
-private theorem testsCheck :
-    Checks (fun q : HullNumberBipartiteInstance × Cert => Check q.1 q.2) := by
-  simp only [Check, Valid, Joins, Derived, Earlier]
-  repeat' first
-    | exact Reads.self
-    | exact Reads.const (0 : ℕ)
-    | exact Reads.const (1 : ℕ)
-    | apply Reads.fst
-    | apply Reads.snd
-    | apply Decoded.Reads.add
-    | apply testsColors
-    | apply Checks.ordered
-    | apply Checks.lengthEq
-    | apply Checks.all
-    | apply Checks.any
-    | apply Checks.eq
-    | apply Checks.lt
-    | apply Checks.and
-    | apply Checks.or
-    | apply Checks.not
-    | apply Checks.imp
+open Classical in
+private theorem polyCheck :
+    PolyRaw (fun q : HullNumberBipartiteInstance × Cert => decide (Check q.1 q.2)) := by
+  simp only [Check, Valid, Joins, Derived, Earlier, ← List.dedup_eq_self, ne_eq, ← not_lt,
+    List.decide_forall_mem, List.decide_exists_mem, Bool.decide_and, Bool.decide_or,
+    decide_not, decide_implies, dite_eq_ite, ite_or]
+  fun_prop
 
 /-- **HULL NUMBER belongs to NP on bipartite graphs.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem hullNumberBipartite_mem_NP :
     hullNumberBipartiteDec ∈ Cslib.Complexity.NP := by
-  have hn := polyDecodable_nat
-  have hp := polyDecodable_list (polyDecodable_prod hn hn)
-  have hi : PolyDecodable HullNumberBipartiteInstance :=
-    polyDecodable_prod hn (polyDecodable_prod hp hn)
-  have ht := polyDecodable_list (polyDecodable_prod hn (polyDecodable_prod hn hn))
-  have hc : PolyDecodable Cert := polyDecodable_prod hp (polyDecodable_prod hn
-    (polyDecodable_prod hn (polyDecodable_prod hp ht)))
-  refine mem_NP_of_checks (check := Check)
-    (good := fun i => WellFormed i ∧ HullNumberBipartiteFeasible i)
-    hi hc (Polynomial.C 400 * (Polynomial.X + 1) ^ 3) (fun x => ?_)
-    testsCheck (fun _ _ h => sound h) (fun x i hx h => ?_)
+  classical
+  have cn := polyCanonical_nat
+  have dn := polyDecodable_nat
+  have cp := polyCanonical_prod cn cn
+  have dp := polyDecodable_prod dn dn
+  have cl := polyCanonical_list cp
+  have dl := polyDecodable_list dp
+  refine mem_NP_of_polyRaw (P := fun i => WellFormed i ∧ HullNumberBipartiteFeasible i)
+    (polyCanonical_prod cn (polyCanonical_prod cl cn))
+    (polyDecodable_prod dn (polyDecodable_prod dl dn))
+    (polyCanonical_prod (polyCanonical_list cn)
+      (polyCanonical_prod cl (polyCanonical_list (polyCanonical_prod cn cp))))
+    (polyDecodable_prod (polyDecodable_list dn)
+      (polyDecodable_prod dl (polyDecodable_list (polyDecodable_prod dn dp))))
+    (fun x => ?_) polyCheck (fun _ _ h => sound (of_decide_eq_true h))
+    (Polynomial.C 100 * (Polynomial.X + 1) ^ 3) (fun i h => ?_)
   · cases hx : bitDecode (α := HullNumberBipartiteInstance) x <;> simp [hullNumberBipartiteDec, hx]
-  · simpa using complete hx h.1 h.2
+  · simpa using complete h.1 h.2
 
 end MetaMathlibExt.Complexity.NPComplete.HullNumberBipartite

@@ -22,12 +22,16 @@ public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 # The original compact-support L2 separation and completion
 
 The literal compact-support inclusion determines the original L2 seminorm,
-with its integral squared-norm and inner-product formulas. Its locally
-activated seminormed structure retains the original addition and complex
-scalar action. The actual separation quotient and ordinary completion then
-map isometrically onto the same Lp H 2 measure carrier by dense extension.
+with its integral squared-norm formula and, for an inner-product target, its
+inner-product formula. Its locally activated seminormed structure retains the
+original addition and complex scalar action. The actual separation quotient and
+ordinary completion then map isometrically onto the same Lp H 2 measure carrier
+by dense extension.
 
-The raw source remains seminormed for arbitrary regular Radon measures.
+The raw source remains seminormed for every measure finite on compact sets and
+every complex normed target; regular Radon measures and Hilbert-space targets
+are the special case. Only the final identification with Lp uses regularity,
+local compactness, the R₁ property and completeness of the target.
 No full-support positivity, desired comparison input or open theorem is used.
 The completed scalar-Haar-L2 tensor H comparison is a separate transport.
 -/
@@ -47,35 +51,46 @@ noncomputable section
 
 universe uG uH
 
-variable {G : Type uG} [TopologicalSpace G] [MeasurableSpace G] [BorelSpace G]
-variable (μ : Measure G) [μ.Regular]
-variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+variable {G : Type uG} [TopologicalSpace G] [MeasurableSpace G]
+variable (μ : Measure G)
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+section Finite
+
+variable [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
+
+section NormedH
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The compact-support L2 seminorm, from the exact computed inclusion. -/
 def compactSupportL2Seminorm : Seminorm ℂ C_c(G, H) :=
   (normSeminorm ℂ (Lp H 2 μ)).comp (compactSupportInclusion (H := H) μ)
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The seminorm's square is the integral of squared vector norms. -/
 theorem compactSupportL2Seminorm_sq (f : C_c(G, H)) :
     compactSupportL2Seminorm (H := H) μ f ^ 2 = ∫ s : G, ‖f s‖ ^ 2 ∂μ :=
   norm_compactSupportInclusion_sq μ f
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The compact-support additive group with its computed L2 seminorm. -/
 @[instance_reducible]
 def compactSupportSeminormedAddCommGroup : SeminormedAddCommGroup C_c(G, H) :=
   (compactSupportL2Seminorm (H := H) μ).toAddGroupSeminorm.toSeminormedAddCommGroup
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The complex module with the same computed source seminorm. -/
 @[instance_reducible]
@@ -90,8 +105,15 @@ def compactSupportL2NormedSpace :
           ‖c‖ * compactSupportL2Seminorm (H := H) μ f
         exact (map_smul_eq_mul (compactSupportL2Seminorm (H := H) μ) c f).le }
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end NormedH
+
+section InnerH
+
+variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed inner-product space. A regular
+measure on the Borel σ-algebra is a special case.
 
 The integral inner product, compatible with the computed source seminorm. -/
 @[instance_reducible]
@@ -111,16 +133,24 @@ def compactSupportInnerProductSpace :
       add_left f g h := by rw [map_add, inner_add_left]
       smul_left f g c := by rw [map_smul, inner_smul_left] }
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end InnerH
+
+section NormedH
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The quotient by zero distance in the compact-support L2 seminorm. -/
 abbrev SeparatedCore : Type (max uG uH) :=
   let _ : SeminormedAddCommGroup C_c(G, H) := compactSupportSeminormedAddCommGroup (H := H) μ
   SeparationQuotient C_c(G, H)
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The quotient carries the normed additive group for the same source seminorm. -/
 instance instSeparatedNormedAddCommGroup : NormedAddCommGroup (SeparatedCore (H := H) μ) := by
@@ -128,8 +158,15 @@ instance instSeparatedNormedAddCommGroup : NormedAddCommGroup (SeparatedCore (H 
   change NormedAddCommGroup (SeparationQuotient C_c(G, H))
   infer_instance
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end NormedH
+
+section InnerH
+
+variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed inner-product space. A regular
+measure on the Borel σ-algebra is a special case.
 
 The quotient inner product descends the exact integral pairing. -/
 instance instSeparatedInnerProductSpace : InnerProductSpace ℂ (SeparatedCore (H := H) μ) := by
@@ -138,22 +175,41 @@ instance instSeparatedInnerProductSpace : InnerProductSpace ℂ (SeparatedCore (
   change InnerProductSpace ℂ (SeparationQuotient C_c(G, H))
   infer_instance
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end InnerH
+
+section NormedH
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space.
+
+The quotient carries the complex normed space for the same source seminorm. For a complex
+inner-product space `H` this is the normed space underlying `instSeparatedInnerProductSpace`. -/
+instance instSeparatedNormedSpace : NormedSpace ℂ (SeparatedCore (H := H) μ) := by
+  let _ : SeminormedAddCommGroup C_c(G, H) := compactSupportSeminormedAddCommGroup (H := H) μ
+  let _ : NormedSpace ℂ C_c(G, H) := compactSupportL2NormedSpace (H := H) μ
+  change NormedSpace ℂ (SeparationQuotient C_c(G, H))
+  infer_instance
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The source-to-separation map with its complex linear action. -/
 def toSeparated : C_c(G, H) →ₗ[ℂ] SeparatedCore (H := H) μ := by
   let _ : SeminormedAddCommGroup C_c(G, H) := compactSupportSeminormedAddCommGroup (H := H) μ
-  let _ : InnerProductSpace ℂ C_c(G, H) := compactSupportInnerProductSpace (H := H) μ
+  let _ : NormedSpace ℂ C_c(G, H) := compactSupportL2NormedSpace (H := H) μ
   exact (SeparationQuotient.mkCLM ℂ C_c(G, H)).toLinearMap
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The computed inclusion descends isometrically through the source separation quotient. -/
 def separatedToLp : SeparatedCore (H := H) μ →ₗᵢ[ℂ] Lp H 2 μ := by
   let _ : SeminormedAddCommGroup C_c(G, H) := compactSupportSeminormedAddCommGroup (H := H) μ
-  let _ : InnerProductSpace ℂ C_c(G, H) := compactSupportInnerProductSpace (H := H) μ
+  let _ : NormedSpace ℂ C_c(G, H) := compactSupportL2NormedSpace (H := H) μ
   let I : C_c(G, H) →ₗᵢ[ℂ] Lp H 2 μ :=
     { toLinearMap := compactSupportInclusion μ
       norm_map' f := rfl }
@@ -167,15 +223,17 @@ def separatedToLp : SeparatedCore (H := H) μ →ₗᵢ[ℂ] Lp H 2 μ := by
   rw [SeparationQuotient.liftCLM_mk, SeparationQuotient.norm_mk]
   exact I.norm_map f
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The ordinary completion of the same separated compact-support L2 source. -/
 abbrev CompletionCore : Type (max uG uH) :=
   UniformSpace.Completion (SeparatedCore (H := H) μ)
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. A regular measure on the
+Borel σ-algebra and a complex inner-product space `H` form a special case.
 
 The source map is quotient followed by the dense completion coercion. -/
 def toCompletion : C_c(G, H) →ₗ[ℂ] CompletionCore (H := H) μ := by
@@ -184,10 +242,13 @@ def toCompletion : C_c(G, H) →ₗ[ℂ] CompletionCore (H := H) μ := by
   exact (UniformSpace.Completion.toComplₗᵢ :
     SeparatedCore (H := H) μ →ₗᵢ[ℂ] CompletionCore (H := H) μ).toLinearMap.comp (toSeparated μ)
 
+section Complete
+
 variable [CompleteSpace H]
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space. Assume `H` is complete.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. Assume `H` is complete.
+A regular measure on the Borel σ-algebra and a complex Hilbert space `H` form a special case.
 
 Dense extension of the computed quotient inclusion to the same ordinary completion. -/
 def completionEmbedding : CompletionCore (H := H) μ →ₗᵢ[ℂ] Lp H 2 μ := by
@@ -207,8 +268,9 @@ def completionEmbedding : CompletionCore (H := H) μ →ₗᵢ[ℂ] Lp H 2 μ :=
   rw [ContinuousLinearMap.fromCompletion_apply_coe, UniformSpace.Completion.norm_coe]
   exact (separatedToLp μ).norm_map q
 
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space. Assume `H` is complete.
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed space. Assume `H` is complete.
+A regular measure on the Borel σ-algebra and a complex Hilbert space `H` form a special case.
 
 The extended inclusion has the exact compact-support value on every source element. -/
 theorem completionEmbedding_apply_toCompletion (f : C_c(G, H)) :
@@ -223,11 +285,20 @@ theorem completionEmbedding_apply_toCompletion (f : C_c(G, H)) :
   rw [ContinuousLinearMap.fromCompletion_apply_coe]
   rfl
 
-variable [R1Space G] [LocallyCompactSpace G]
+end Complete
+
+end NormedH
+
+end Finite
+
+section Dense
+
+variable {H : Type uH} [NormedAddCommGroup H] [NormedSpace ℂ H]
+variable [CompleteSpace H] [BorelSpace G] [μ.Regular] [R1Space G] [LocallyCompactSpace G]
 
 /-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space. Assume `G` is locally compact and R₁.
-Assume `H` is complete.
+and let `H` be a complex normed space. Assume `G` is locally compact and R₁. Assume `H` is
+complete. A complex Hilbert space `H` is a special case.
 
 The separated C_c completion is canonically and isometrically the Lp H 2 carrier. -/
 def completionToLp : CompletionCore (H := H) μ ≃ₗᵢ[ℂ] Lp H 2 μ := by
@@ -247,17 +318,24 @@ def completionToLp : CompletionCore (H := H) μ ≃ₗᵢ[ℂ] Lp H 2 μ := by
   exact LinearIsometryEquiv.ofSurjective I hsurj
 
 /-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space. Assume `G` is locally compact and R₁.
-Assume `H` is complete.
+and let `H` be a complex normed space. Assume `G` is locally compact and R₁. Assume `H` is
+complete. A complex Hilbert space `H` is a special case.
 
 The canonical comparison retains every compact-support vector almost everywhere. -/
 theorem completionToLp_apply (f : C_c(G, H)) :
     completionToLp (H := H) μ (toCompletion μ f) = compactSupportInclusion μ f :=
   completionEmbedding_apply_toCompletion μ f
 
-omit [CompleteSpace H] [R1Space G] [LocallyCompactSpace G] in
-/-- Let `G` be a topological space with its Borel σ-algebra, let `μ` be a regular measure on `G`,
-and let `H` be a complex normed inner-product space.
+end Dense
+
+section InnerH
+
+variable [OpensMeasurableSpace G] [IsFiniteMeasureOnCompacts μ]
+variable {H : Type uH} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+
+/-- Let `G` be a topological space whose σ-algebra contains the open sets, let `μ` be a measure on
+`G` that is finite on compact sets, and let `H` be a complex normed inner-product space. A regular
+measure on the Borel σ-algebra is a special case.
 
 The ordinary source completion retains the exact compact-support integral inner product. -/
 theorem toCompletion_inner (f g : C_c(G, H)) :
@@ -273,6 +351,8 @@ theorem toCompletion_inner (f g : C_c(G, H)) :
   rw [UniformSpace.Completion.inner_coe, SeparationQuotient.inner_mk_mk]
   change ⟪compactSupportInclusion μ f, compactSupportInclusion μ g⟫_ℂ = _
   exact compactSupportInclusion_inner μ f g
+
+end InnerH
 
 end
 

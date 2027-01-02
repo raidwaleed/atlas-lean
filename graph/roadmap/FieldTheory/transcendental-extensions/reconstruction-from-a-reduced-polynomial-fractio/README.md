@@ -12,4 +12,4 @@ Think of reducing $X/X^2$ to $1/X$ over a field. The written pair of polynomials
 
 ## In Mathlib
 
-- [The normalized denominator is monic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/RatFunc/Basic.lean#L932 "RatFunc.monic_denom")
+- [The normalized denominator is monic](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/FieldTheory/RatFunc/Basic.lean#L954 "RatFunc.monic_denom")

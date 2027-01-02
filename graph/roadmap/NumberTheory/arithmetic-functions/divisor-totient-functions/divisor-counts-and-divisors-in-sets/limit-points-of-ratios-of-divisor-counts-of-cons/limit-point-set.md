@@ -6,3 +6,8 @@ these limit points, and that "Mehtaab Sawhney has shared the following simple ar
 that the above limit points are in fact the only ones", adding that this "had already been proved,
 with essentially the same argument, by Erdős, Graham, Ivić, and Pomerance [EGIP96]"
 (erdosproblems.com/419, page read 10 December 2026, in a stored copy of 28 November 2026).
+
+## Sources
+
+- P. Erdős, S. W. Graham, A. Ivić, and C. Pomerance, “On the number of divisors
+  of n!” (1996), pp. 337–355. See [Erdős Problems #419](https://www.erdosproblems.com/419).

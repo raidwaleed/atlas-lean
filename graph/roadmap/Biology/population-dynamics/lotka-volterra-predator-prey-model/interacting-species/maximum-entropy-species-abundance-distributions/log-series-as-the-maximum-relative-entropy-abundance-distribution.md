@@ -16,6 +16,10 @@ $$P(n) = \phi\,\frac{\omega^n}{n}, \qquad \phi = \frac{-1}{\log(1-\omega)},$$
 
 is a species abundance distribution with mean abundance $\bar n$. For every $c > 0$, the series defining $\Delta H_c[Q]$ converges absolutely for every species abundance distribution $Q$ with mean abundance $\bar n$, and $\Delta H_c[Q] \le \Delta H_c[P]$, with equality only for $Q = P$.
 
+## Proof sketch
+
+For motivation, model the abundances of $S$ species as independent draws with probabilities proportional to $1/n$ on a finite abundance range, so the counts $s_n$ of species with abundance $n$ are multinomial; maximizing that multinomial probability with Stirling's approximation at fixed mean amounts at leading order to maximizing $\Delta H_c$ for the empirical frequencies $s_n/S$. Returning to $n\ge1$, substituting $P_\pi \propto 1/n$ and $h_1 = n$ into the Gibbs form gives $P(n) \propto e^{-\lambda_1 n}/n$, and normalization gives $\phi$ via $\sum_{n\ge1}\omega^n/n = -\log(1-\omega)$. Adding $h_2(n) = \log n$ gives $P(n) \propto n^{-1-\lambda_2}e^{-\lambda_1 n}$, and using $\log n$ and $(\log n)^2$ instead of $n$ gives a discretized log-normal form for a positive quadratic multiplier in the negative exponent. The log-series is thus reached without the demographic assumptions of neutral theory, as the least informative abundance distribution relative to $c/n$ consistent with a fixed mean.
+
 ## Remarks
 
 For further claims on constrained optimisation and scale invariance, see Eqs. (12)–(13), Eq. (7) and Appendix B.

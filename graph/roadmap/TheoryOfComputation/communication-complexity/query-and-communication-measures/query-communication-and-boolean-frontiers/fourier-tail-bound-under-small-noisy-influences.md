@@ -6,7 +6,11 @@ $$\mathrm{W}^{>k}[f] \ge \frac{1}{\sqrt{k}} \cdot \frac{1}{C \log^{1.5} k} \cdot
 
 ## Remarks
 
-Kindler and O’Donnell (§3.7, Corollary 3.21) derive approximation by a junta under their quantitative tail hypothesis. A small tail alone does not force a large influence: a constant function has none.
+The source's claims beyond the statement above. Following Bourgain's paper, Kindler and O'Donnell (Section 3.7) conclude that a function with a small enough tail is close to a junta. With $C'$ the constant of their Theorem 3.20: if $k \ge 2$, $0 < \varepsilon < 1$ and
+
+$$\mathrm{W}^{>k}[f] \le \frac{\varepsilon}{2C' \sqrt{k} \log^{1.5} k},$$
+
+then $f$ is $\varepsilon$-close to a function that depends on at most $(k/\varepsilon)^{O(k)}$ coordinates (Corollary 3.21), that is, on at most $k^{O(k)}$ of them for fixed $\varepsilon$. A small tail alone does not force a large influence: a constant function has none.
 
 ## Depends on
 

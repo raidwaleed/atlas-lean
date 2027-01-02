@@ -4,6 +4,12 @@ For an [interval](interval.md) $X = [a, b]$ write $w(X) = b - a$ for its [width]
 
 $$w(X \cdot Y) \le \lvert X \rvert\, w(Y) + \lvert Y \rvert\, w(X) .$$
 
+## Proof sketch
+
+One proof uses:
+
+- The identity $xy - x'y' = x(y - y') + y'(x - x')$ for reals and the triangle inequality for the absolute value.
+
 ## Related topics
 
 - [Width mul le](../interval-expressions/width-mul-le.md): the same bound for intervals with rational endpoints.

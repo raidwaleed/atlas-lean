@@ -20,16 +20,6 @@ including out-of-range indices, trailing bits and, for $n$-RSP, channel counts
 above $n$. As a natural-number input, use the binary numeral formed by
 prefixing the bit string with a single $1$; reject zero.
 
-## Depends on
-
-- [Lossy channel systems](lossy-channel-systems.md)
-- [Global State](../global-state.md)
-- [Operation](../operation.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Parosh Aziz Abdulla and Bengt Jonsson, [*Undecidable verification problems for programs with unreliable channels*](https://www.it.uu.se/research/docs/fm/apv/publications/files/icalp94_ic.ps). Typeset edition: *Information and Computation* 130(1) (1996), 71–90, doi:10.1006/inco.1996.0083 (not read; unverified). Read the revised research report in the [authors' archive](https://www.it.uu.se/research/docs/fm/apv/publications/LCS.html#AbJo_lossy:undecidable:journal). In the report, §2, pp. 5–7 gives the finite data and computations, §4.2, p. 10 defines RSP, and §4.5, p. 15 defines the channel bound. The bit representation is a convention here, not part of the paper.

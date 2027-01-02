@@ -14,7 +14,7 @@ public import CSLibExt.Computability.CookLevin
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryRange
 
 /-!
 # SAT reduces to 0-1 integer programming
@@ -121,26 +121,12 @@ private theorem encodeSystem_encodeSS (as : List ℕ) (t : ℕ) :
     show bitEncode ([] : List (List (ℕ × ℕ))) = [] from rfl, List.append_nil]
 
 private theorem polyEncodeSystem : IsPolyTime encodeSystem := by
-  -- Count only the frames, not the binary values: the unary counter is input-bounded.
-  have binary : IsPolyTime (fun y : List Bool => encodeNat y.length) := by
-    refine Host.isPolyTime_reduction (c := UnaryNat.component false) (cX := EmitSS.K.A)
-      (cO := EmitSS.K.O) (gX := fun _ => EmitSS.U) (start := UnaryNat.Lab.emit .hv)
-      (done := UnaryNat.Lab.done) (Equiv.refl Bool) _
-      (Polynomial.C 710 * Polynomial.X + Polynomial.C 306) rfl ?_
-    intro y
-    let S : ∀ k, List (EmitSS.Γ k) := Function.update (fun _ => []) EmitSS.K.A
-      (y.map fun _ => EmitSS.U)
-    obtain ⟨v, U, run, out, _⟩ := UnaryNat.run_raw y.length [] false S
-      (by simp [S, TM2Program.cnt]) (by simp [S]) (by simp [S]) (by simp [S]) (by simp [S])
-    refine ⟨v, U, ?_, ?_⟩
-    · simpa [UnaryNat.component, S] using run
-    · simpa [UnaryNat.component, Equiv.refl_symm] using out
   have hm : IsPolyTime FrameMap.frameMarks := polyScan _ _ _
   have hp : IsPolyTime positiveRow := polyBlocks _ _ _
   have hn : IsPolyTime negativeRow := polyBlocks _ _ _
   have hi := polyField false true
   have ht := (polyField true false).comp polyDelimit
-  exact polyAppend (((hi.comp hm).comp binary).comp polyDelimit)
+  exact polyAppend (((hi.comp hm).comp FrameLoop.polyLength).comp polyDelimit)
     (polyAppend ((polyAppend ((hi.comp hp).comp polyDelimit)
       ((hi.comp hn).comp polyDelimit)).comp polyDelimit)
       (polyAppend (ht.comp hp) (ht.comp hn)))

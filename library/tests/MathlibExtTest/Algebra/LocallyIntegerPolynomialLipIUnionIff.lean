@@ -61,7 +61,8 @@ private theorem cofinite_intersections (i j : Bool) (a : ℤ) (_ha : a ∈ cofin
 example (f : ℤ → ℤ) :
     Set.univ.domRestrict f ∈ lipSubring Set.univ ↔
       ∀ i : Bool, (cofinite i).domRestrict f ∈ lipSubring (cofinite i) := by
-  have h := lip_iUnion_iff cofinite f cofinite_intersections
+  have h := lip_iUnion_iff cofinite f fun i j a ha b hb hbi ↦
+    cofinite_intersections i j a ha b hb fun e ↦ hbi (e ▸ ha)
   rw [cofinite_union] at h
   exact h
 
@@ -70,7 +71,7 @@ example : ∃ i : Bool,
   by_contra h
   push Not at h
   have hu := (lip_iUnion_iff cofinite (fun x : ℤ => x * (x + 1) / 2)
-    cofinite_intersections).mpr h
+    fun i j a ha b hb hbi ↦ cofinite_intersections i j a ha b hb fun e ↦ hbi (e ▸ ha)).mpr h
   rw [cofinite_union] at hu
   exact triangular_not_mem_lipSubring_univ hu
 

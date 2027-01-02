@@ -11,3 +11,4 @@
 - [Group schemes locally of finite type over a field are equidimensional](locally-algebraic-group-scheme-is-equidimensional.md)
 - [Disjoint, locally finite irreducible components are open](is-open-of-mem-irreducible-components-of.md)
 - [Connected group schemes are irreducible](irreducible-space-of-connected-space-of.md)
+- [The local rings of a group scheme at the closed points have the same dimension](ring-krull-dim-stalk-eq-of-grp-obj-of-is.md)

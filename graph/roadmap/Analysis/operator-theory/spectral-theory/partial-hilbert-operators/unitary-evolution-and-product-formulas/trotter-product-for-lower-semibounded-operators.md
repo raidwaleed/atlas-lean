@@ -17,20 +17,22 @@ $$
 
 ## Proof depends on
 
-- [Spectral integration against a projection-valued measure](../../spectral-measures-and-integrals/spectral-integration-against-a-pvm.md)
+- [The semigroup of a self-adjoint operator bounded from below](semigroup-of-a-self-adjoint-operator-bounded-from-below.md), for $A$, $B$ and $C$
+- [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md)
 - [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md)
 - [On a compact space an equicontinuous family converges uniformly if and only if it converges pointwise](../../../../../Topology/uniform-spaces/pointwise-and-uniform-convergence-of-equicontinuous-families/equicontinuous-family-converges-uniformly-iff-pointwise.md)
 
 ## Expansion
 
-Attach the telescoping estimate on the complete graph-norm domain, the right derivative and norm bounds for the lower-semibounded exponentials, and the passage to all vectors in the argument indicated before Theorem 5.12 (Teschl, §5.3, pp. 155–156).
+The norm bounds, the continuity and the right derivative of the exponentials have a page of their own, listed first under Proof depends on. After subtracting lower bounds from $A$ and $B$, all exponentials are contractions. The rest is one argument: the telescoping identity $X^n-Y^n=\sum_{j=0}^{n-1}X^{n-1-j}(X-Y)Y^j$ for $X=e^{-\tau A}e^{-\tau B}$ and $Y=e^{-\tau C}$ with $\tau=t/n$, uniform convergence of $(X-Y)/\tau$ to $0$ on the orbit $\{e^{-sC}x:0\le s\le t\}$, which is compact in the graph norm of $C$ for $x\in D(C)$, and the density of $D(C)$. No step of it needs a page. It remains to compare it with the source, which refers to the proof for unitary groups (Teschl, §5.3, pp. 155–156).
 
-- Prove that for $t > 0$, $n \ge 1$ and $\tau = t/n$, $(e^{-\tau A}e^{-\tau B})^n - e^{-tC} = \sum_{j=0}^{n-1} (e^{-\tau A}e^{-\tau B})^{n-1-j}(e^{-\tau A}e^{-\tau B} - e^{-\tau C})e^{-j\tau C}$ (stated without proof in Teschl, 2014, §5.3, proof of Theorem 5.11, p. 155, for the unitary groups, with the sentence before Theorem 5.12, p. 156, "the same proof shows").
+Teschl, §5.3, proof of Theorem 5.11, p. 155, states the telescoping identity for the unitary groups without proof; the sentence before Theorem 5.12 on p. 156 refers back to that argument.
 
 ## Related topics
 
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md) — the real-time unitary formula.
 - [Trotter product formula](../../../../operator-algebras/banach-algebras-and-functional-calculus/exponential-limits-and-the-lie-trotter-formula/tendsto-trotter-product.md) — the normed-algebra formula.
+- [Trotter–Kato approximation theorem](../../../trotter-kato-approximation-theorem.md) — its discrete-time version, for contractions $V_n$ and $n(V_n-I)$, gives another proof.
 
 ## Sources
 

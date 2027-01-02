@@ -22,11 +22,8 @@ example {n : ℕ} (a : EuclideanSpace ℝ (Fin n))
     ({a} : Set (EuclideanSpace ℝ (Fin n))).Countable := by
   rw [← Set.sdiff_empty (s := {a})]
   apply countable_diff_setOf_exists_seq_tendsto_and_tendsto_apply {a} ∅ f
-  intro x
-  constructor
-  · simp
-  · rintro ⟨rfl, u, hu, -⟩
-    exact (hu 0).2 (hu 0).1
+  rintro x ⟨rfl, u, hu, -⟩
+  exact (hu 0).2 (hu 0).1
 
 -- If f is constant except for a different value at a, its graph is isolated over a.
 example {n : ℕ} (a b : EuclideanSpace ℝ (Fin n))

@@ -54,7 +54,7 @@ For a real-valued Schwartz function `f` on `ℝ`, the main result
 It is the square root of the real form of Heisenberg's uncertainty principle,
 `HeisenbergUncertainty.heisenberg_uncertainty_real`:
 `(∫ f²)² ≤ 4 * (∫ x² f²) * (∫ f'²)`. That inequality comes from the integration by parts
-`∫ f² = -2 * ∫ x f f'` and the bound `2 |x f f'| ≤ ε x² f² + f'² / ε`, optimized over `ε > 0`.
+`∫ f² = -2 * ∫ x f f'` and the Cauchy–Schwarz inequality.
 -/
 
 public section

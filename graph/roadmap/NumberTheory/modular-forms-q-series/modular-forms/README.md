@@ -2,6 +2,9 @@
 
 Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruences, Ramanujan–Petersson conjecture, spectral gaps.
 
+Mathematics Subject Classification (MSC2020): 11F11.
+
+- [Modular forms of integral weight and their Hecke theory: core results](modular-forms-of-integral-weight-core-results.md)
 - [Hecke theory, Eisenstein series, newforms and congruences](hecke-theory-eisenstein-series-newforms-congruences/README.md)
 - [Cusps, fundamental domains and indices of congruence subgroups](cusps-fundamental-domains-and-indices/README.md)
 - [Eichler integrals](eichler-integrals/README.md)
@@ -15,8 +18,13 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 - [The Dedekind eta function and eta products](dedekind-eta-function-and-eta-products/README.md)
 - [Modular forms for cocompact groups](modular-form-eq-const-and-eq-zero-of-is.md)
 - [Sturm bounds for modular forms](sturm-bounds-for-modular-forms/README.md)
+- [Monomial basis of the integral cusp forms of level one](monomial-basis-of-integral-cusp-forms.md)
+- [Holomorphic Poincaré series and the space of cusp forms](poincare-series-and-cusp-forms.md)
+- [Algebraic independence of the Eisenstein series of weights two, four and six](algebraic-independence-of-e2-e4-e6.md)
 - [Peaked exponents for Siegel units](exists-peaked-exponent.md)
 
 - [Automorphic forms on adelic GL₂](automorphic-forms-on-adelic-gl/README.md)
 - [Component groups and periods of modular curves](component-groups-and-periods-of-modular-curves/README.md)
+- [Automorphic forms on the upper half-plane](maass-forms-on-the-upper-half-plane/README.md)
+- [Half-integral weight and nonholomorphic modular forms](half-integral-weight-and-mock-modular-forms/README.md)
 - [Ramanujan’s derivative identity for the weight-two series](ramanujan-s-derivative-identity-for-the-weight-t/README.md)

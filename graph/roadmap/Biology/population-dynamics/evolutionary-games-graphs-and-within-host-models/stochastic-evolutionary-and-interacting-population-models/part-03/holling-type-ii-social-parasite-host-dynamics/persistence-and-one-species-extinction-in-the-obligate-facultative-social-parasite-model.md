@@ -33,7 +33,7 @@ Condition 1 is the criterion $c_1>c_2^2/(3c_3)$ proved in the source's Theorem 3
 
 Kang and Fewell discuss the possible counts of interior equilibria (Theorem 3.2) and illustrate bistability numerically (Figures 1–2).
 
-## Expansion
+## Proof sketch
 
 Local stability at the boundary follows from the Jacobian's triangular structure there: at $(K_1,0)$ the parasite's invasion rate is $\frac{eaK_1}{1+ahK_1}-d+r_2$, and at $(0,K_2(1-d/r_2))$ the host's invasion rate is $r_1-aK_2(1-d/r_2)$. Persistence follows from these invasion rates together with the simple boundary dynamics (logistic growth on each axis). Interior equilibria are roots of a polynomial of degree at most three obtained by eliminating $x_2$ from the host nullcline $x_2=\frac{r_1}{a}(1-x_1/K_1)(1+ahx_1)$; the listed conditions rule out roots with $0<x_1<K_1$, so no interior equilibrium exists and the trajectories starting in the closed quadrant with positive host density (in the case $\rho<0$) or positive parasite density (in the other case), bounded for $r_2>0$ by logistic comparison with bounds that also depend on the initial data (the case $r_2=0$ requires a separate argument), converge to the only stable boundary equilibrium.
 

@@ -23,7 +23,6 @@ import Mathlib.LinearAlgebra.Matrix.SchurComplement
 import Mathlib.LinearAlgebra.Matrix.Polynomial
 import Mathlib.Algebra.MvPolynomial.Funext
 import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.Topology.Instances.Matrix
 
 /-!
@@ -215,6 +214,16 @@ private theorem expSlope_pos' (x : ℝ) : 0 < expSlope x := by
 private theorem mul_expSlope (x : ℝ) : x * expSlope x = Real.exp x - 1 := by
   simpa [expSlope] using sub_smul_dslope Real.exp 0 x
 
+/-- `b (e^x - 1) = b φ(x) x` for `φ(x) = (e^x - 1) / x`. -/
+private theorem mul_exp_sub_self (b x : ℝ) : b * Real.exp x - b = b * expSlope x * x := by
+  rw [mul_assoc, mul_comm (expSlope x), mul_expSlope]
+  ring
+
+/-- Positive rate constants and concentrations give positive rates. -/
+private theorem rate_pos [Fintype S] (N : ReactionNetwork S ρ) {k : ρ → ℝ} (hk : ∀ r, 0 < k r)
+    {c : S → ℝ} (hc : ∀ s, 0 < c s) (r : ρ) : 0 < N.rate k c r :=
+  mul_pos (hk r) (Finset.prod_pos fun s _ => pow_pos (hc s) _)
+
 /-- The key identity behind the Jacobian characterization: the difference of two mass-action fields
 at `b ⊙ e^u` and `b` is a Jacobian at `b ⊙ φ(u)` applied to `b ⊙ φ(u) ⊙ u`, for rate constants
 related through `φ`. -/
@@ -284,9 +293,8 @@ theorem isInjective_iff_ker_fderiv_inf_eq_bot [Fintype S] [Fintype ρ]
       ((∏ t, b t ^ N.src r t) * expSlope (∑ t, (N.src r t : ℝ) * u t)) with hκdef
     have hprod : ∀ r, 0 < ∏ t, b t ^ N.src r t := fun r =>
       Finset.prod_pos fun t _ => pow_pos (hb t) _
-    have hκ : ∀ r, 0 < κ r := fun r => by
-      refine div_pos ?_ (mul_pos (hprod r) (expSlope_pos' _))
-      exact mul_pos (hη r) (Finset.prod_pos fun t _ => pow_pos (hc t) _)
+    have hκ : ∀ r, 0 < κ r := fun r =>
+      div_pos (rate_pos N hη hc r) (mul_pos (hprod r) (expSlope_pos' _))
     have hrel : ∀ r, N.rate η (fun s => b s * expSlope (u s)) r =
         N.rate κ b r * expSlope (∑ t, (N.src r t : ℝ) * u t) := by
       intro r
@@ -309,9 +317,7 @@ theorem isInjective_iff_ker_fderiv_inf_eq_bot [Fintype S] [Fintype ρ]
       simp [hus]
     · have hdiff : (fun s => b s * Real.exp (u s)) - b = fun s => b s * expSlope (u s) * u s := by
         funext s
-        simp only [Pi.sub_apply]
-        rw [mul_assoc, mul_comm (expSlope _), mul_expSlope]
-        ring
+        exact mul_exp_sub_self _ _
       rw [hdiff, hγ]
       exact hΓ
   · intro hJ κ hκ a b ha hb hΓ hab
@@ -327,22 +333,16 @@ theorem isInjective_iff_ker_fderiv_inf_eq_bot [Fintype S] [Fintype ρ]
       ∏ t, c t ^ N.src r t with hηdef
     have hcprod : ∀ r, 0 < ∏ t, c t ^ N.src r t := fun r =>
       Finset.prod_pos fun t _ => pow_pos (hc t) _
-    have hη : ∀ r, 0 < η r := fun r => by
-      refine div_pos (mul_pos ?_ (expSlope_pos' _)) (hcprod r)
-      exact mul_pos (hκ r) (Finset.prod_pos fun t _ => pow_pos (hb t) _)
-    have hrel : ∀ r, N.rate η c r = N.rate κ b r * expSlope (∑ t, (N.src r t : ℝ) * u t) := by
-      intro r
-      change η r * ∏ t, c t ^ N.src r t = _
-      simp only [hηdef]
-      rw [div_mul_cancel₀ _ (hcprod r).ne']
+    have hη : ∀ r, 0 < η r := fun r =>
+      div_pos (mul_pos (rate_pos N hκ hb r) (expSlope_pos' _)) (hcprod r)
+    have hrel : ∀ r, N.rate η c r = N.rate κ b r * expSlope (∑ t, (N.src r t : ℝ) * u t) :=
+      fun r => div_mul_cancel₀ _ (hcprod r).ne'
     have key := massActionField_sub_eq_fderiv N hb hrel
     rw [hab', hab, sub_self] at key
     have hdiff : (fun s => b s * expSlope (u s) * u s) = a - b := by
       rw [← hab']
       funext s
-      simp only [Pi.sub_apply]
-      rw [mul_assoc, mul_comm (expSlope _), mul_expSlope]
-      ring
+      exact (mul_exp_sub_self _ _).symm
     have hmem : (fun s => b s * expSlope (u s) * u s) ∈
         LinearMap.ker (fderiv ℝ (N.massActionField η) c).toLinearMap ⊓
           N.stoichiometricSubspace := by
@@ -491,31 +491,33 @@ def projectedNetwork [Fintype S] [DecidableEq S] [Fintype ρ] (N : ReactionNetwo
   src p := p.1.1
   prod p := p.1.2
 
+/-- The standard basis vector of a species with an outflow reaction in `N` lies in the
+stoichiometric subspace of `N`. -/
+private theorem single_mem_of_not_mem_missingOutflows [Fintype S] [DecidableEq S] [Fintype ρ]
+    (N : ReactionNetwork S ρ) {i : S} (hi : i ∉ missingOutflows N) :
+    (fun j => if i = j then (1 : ℝ) else 0) ∈ N.stoichiometricSubspace := by
+  simp only [missingOutflows, Finset.mem_filter, Finset.mem_univ, true_and, not_forall,
+    not_not] at hi
+  obtain ⟨r, hsrc, hprod⟩ := hi
+  have key : (fun j => (N.prod r j : ℝ) - N.src r j) ∈ N.stoichiometricSubspace :=
+    Submodule.subset_span ⟨r, rfl⟩
+  convert neg_mem key using 1
+  funext j
+  simp only [hsrc, hprod, Pi.zero_apply, Nat.cast_zero, Pi.neg_apply, zero_sub, neg_neg]
+  by_cases hj : i = j
+  · subst hj; simp
+  · simp [hj, Ne.symm hj]
+
 /-- Every species has an outflow reaction in the fully open extension, so every standard basis
 vector lies in its stoichiometric subspace. -/
 private theorem single_mem_fullyOpen [Fintype S] [DecidableEq S] [Fintype ρ]
     (N : ReactionNetwork S ρ) (i : S) :
     (fun j => if i = j then (1 : ℝ) else 0) ∈ (fullyOpen N).stoichiometricSubspace := by
-  have key : (fun j => -(if i = j then (1 : ℝ) else 0)) ∈
-      (fullyOpen N).stoichiometricSubspace := by
-    by_cases hi : i ∈ missingOutflows N
-    · refine Submodule.subset_span ⟨Sum.inr ⟨i, hi⟩, ?_⟩
-      funext j
-      by_cases hj : i = j
-      · subst hj; simp [fullyOpen]
-      · simp [fullyOpen, hj, Ne.symm hj]
-    · simp only [missingOutflows, Finset.mem_filter, Finset.mem_univ, true_and, not_forall,
-        not_not] at hi
-      obtain ⟨r, hsrc, hprod⟩ := hi
-      refine Submodule.subset_span ⟨Sum.inl r, ?_⟩
-      funext j
-      simp only [fullyOpen, Sum.elim_inl, hsrc, hprod, Pi.zero_apply, Nat.cast_zero]
-      by_cases hj : i = j
-      · subst hj; simp
-      · simp [hj, Ne.symm hj]
-  convert neg_mem key using 1
-  funext j
-  simp
+  refine single_mem_of_not_mem_missingOutflows (fullyOpen N) fun hi => ?_
+  have h := (Finset.mem_filter.mp hi).2
+  have hN : i ∈ missingOutflows N :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ i, fun r => h (Sum.inl r)⟩
+  exact h (Sum.inr ⟨i, hN⟩) ⟨rfl, rfl⟩
 
 /-- **The fully open extension is open.** For a reaction network $N$ with a finite set $S$ of
 species and finitely many reactions, the stoichiometric subspace of its fully open extension $N^o$
@@ -577,58 +579,22 @@ private theorem fderiv_apply_eq_jacOn [Fintype S] [Fintype ρ] (N : ReactionNetw
   rw [div_eq_mul_inv]
   ring
 
-/-- The kernel condition of the Jacobian characterization as a determinant condition. -/
+/-- The kernel condition of the Jacobian characterization as a determinant condition, at a positive
+state. -/
 private theorem ker_inf_eq_bot_iff_det_ne_zero [Fintype S] [Fintype ρ] (N : ReactionNetwork S ρ)
     (k : ρ → ℝ)
     {c : S → ℝ} (hc : ∀ s, 0 < c s) :
     LinearMap.ker (fderiv ℝ (N.massActionField k) c).toLinearMap ⊓
         N.stoichiometricSubspace = ⊥ ↔
       LinearMap.det (jacOn N (fun r => N.rate k c r) fun s => (c s)⁻¹) ≠ 0 := by
-  rw [Ne, LinearMap.det_eq_zero_iff_ker_ne_bot, not_not]
-  constructor
-  · intro h
-    rw [eq_bot_iff]
-    intro v hv
-    rw [LinearMap.mem_ker] at hv
-    have hmem : (v : S → ℝ) ∈ LinearMap.ker (fderiv ℝ (N.massActionField k) c).toLinearMap ⊓
-        N.stoichiometricSubspace := by
-      refine Submodule.mem_inf.mpr ⟨LinearMap.mem_ker.mpr ?_, v.2⟩
-      change fderiv ℝ (N.massActionField k) c v = 0
-      rw [fderiv_apply_eq_jacOn N k hc, hv]
-      rfl
-    rw [h, Submodule.mem_bot] at hmem
-    rw [Submodule.mem_bot]
-    exact Subtype.ext hmem
-  · intro h
-    rw [eq_bot_iff]
-    intro v hv
-    obtain ⟨hker, hΓ⟩ := Submodule.mem_inf.mp hv
-    have hker : fderiv ℝ (N.massActionField k) c v = 0 := LinearMap.mem_ker.mp hker
-    have h0 : jacOn N (fun r => N.rate k c r) (fun s => (c s)⁻¹) ⟨v, hΓ⟩ = 0 := by
-      apply Subtype.ext
-      rw [← fderiv_apply_eq_jacOn N k hc]
-      exact hker
-    have := (LinearMap.mem_ker.mpr h0 : _ ∈ LinearMap.ker _)
-    rw [h, Submodule.mem_bot] at this
-    rw [Submodule.mem_bot]
-    exact congrArg Subtype.val this
-
-/-- The standard basis vector of a species with an outflow reaction in `N` lies in the
-stoichiometric subspace of `N`. -/
-private theorem single_mem_of_not_mem_missingOutflows [Fintype S] [DecidableEq S] [Fintype ρ]
-    (N : ReactionNetwork S ρ) {i : S} (hi : i ∉ missingOutflows N) :
-    (fun j => if i = j then (1 : ℝ) else 0) ∈ N.stoichiometricSubspace := by
-  simp only [missingOutflows, Finset.mem_filter, Finset.mem_univ, true_and, not_forall,
-    not_not] at hi
-  obtain ⟨r, hsrc, hprod⟩ := hi
-  have key : (fun j => (N.prod r j : ℝ) - N.src r j) ∈ N.stoichiometricSubspace :=
-    Submodule.subset_span ⟨r, rfl⟩
-  convert neg_mem key using 1
-  funext j
-  simp only [hsrc, hprod, Pi.zero_apply, Nat.cast_zero, Pi.neg_apply, zero_sub, neg_neg]
-  by_cases hj : i = j
-  · subst hj; simp
-  · simp [hj, Ne.symm hj]
+  rw [Ne, LinearMap.det_eq_zero_iff_ker_ne_bot, not_not, LinearMap.ker_eq_bot',
+    Submodule.eq_bot_iff]
+  have h : ∀ v : N.stoichiometricSubspace,
+      jacOn N (fun r => N.rate k c r) (fun s => (c s)⁻¹) v = 0 ↔
+      fderiv ℝ (N.massActionField k) c v = 0 := fun v => by
+    rw [fderiv_apply_eq_jacOn N k hc, Submodule.coe_eq_zero]
+  exact ⟨fun H v hv => Subtype.ext (H v ⟨(h v).mp hv, v.2⟩),
+    fun H v hv => congrArg Subtype.val (H ⟨v, hv.2⟩ ((h _).mpr hv.1))⟩
 
 /-- The coordinate projection `v ↦ (v_i [i has no outflow in N])_i`. -/
 private def outflowDiag [Fintype S] [DecidableEq S] [Fintype ρ] (N : ReactionNetwork S ρ) :
@@ -713,6 +679,11 @@ private theorem fderiv_fullyOpen_apply [Fintype S] [DecidableEq S] [Fintype ρ]
     Finset.sum_coe_sort (missingOutflows N) (fun i => -(t * if i = j then v j else 0))]
   simp [Finset.sum_neg_distrib, Finset.sum_ite_eq']
 
+/-- For positive concentrations `c`, the rate constants `κ_r / c^{y_r}` give the rates `κ`. -/
+private theorem rate_div_prod [Fintype S] (N : ReactionNetwork S ρ) (κ : ρ → ℝ) {c : S → ℝ}
+    (hc : ∀ s, 0 < c s) : (fun r => N.rate (fun r => κ r / ∏ s, c s ^ N.src r s) c r) = κ :=
+  funext fun _ => div_mul_cancel₀ _ (Finset.prod_pos fun s _ => pow_pos (hc s) _).ne'
+
 /-- The Jacobian of the fully open extension, at the weights `u`, the rates `κ̃ / c^y` on the
 reactions of `N` and `t` on the added outflows, acts on the stoichiometric subspace of `N` as `jacOn
 N κ̃ u - t • outflowOn N`. -/
@@ -723,15 +694,9 @@ private theorem fderiv_fullyOpen_apply_eq_jacOn [Fintype S] [DecidableEq S] [Fin
         (Sum.elim (fun r => κ r / ∏ s, (u s)⁻¹ ^ N.src r s) fun _ => t)) (fun s => (u s)⁻¹) v =
       ((jacOn N κ u - t • outflowOn N) v : S → ℝ) := by
   have hc : ∀ s, 0 < (u s)⁻¹ := fun s => inv_pos.mpr (hu s)
-  have hrate : (fun r => N.rate (fun r => κ r / ∏ s, (u s)⁻¹ ^ N.src r s)
-      (fun s => (u s)⁻¹) r) = κ := by
-    funext r
-    have hprod : 0 < ∏ s, (u s)⁻¹ ^ N.src r s := Finset.prod_pos fun s _ => pow_pos (hc s) _
-    simp only [ReactionNetwork.rate]
-    rw [div_mul_cancel₀ _ hprod.ne']
-  have hinv : (fun s => ((u s)⁻¹)⁻¹) = u := funext fun s => inv_inv _
-  rw [fderiv_fullyOpen_apply N _ t hc, fderiv_apply_eq_jacOn N _ hc v, hrate, hinv,
+  rw [fderiv_fullyOpen_apply N _ t hc, fderiv_apply_eq_jacOn N _ hc v, rate_div_prod N κ hc,
     LinearMap.sub_apply, Submodule.coe_sub, LinearMap.smul_apply, Submodule.coe_smul]
+  simp only [inv_inv]
   rfl
 
 /-- If the fully open extension is injective, `jacOn N κ u - t • outflowOn N` is invertible for all
@@ -807,22 +772,10 @@ private theorem det_jacOn_mul_nonneg [Fintype S] [DecidableEq S] [Fintype ρ]
     have hg0 : g 0 = Ψ (κ₁, u₁, t) := by simp [g]
     have hg1 : g 1 = Ψ (κ₂, u₂, t) := by simp [g]
     rw [← hg0, ← hg1]
-    have h0 := hne 0 ⟨le_refl _, zero_le_one⟩
-    have h1 := hne 1 ⟨zero_le_one, le_refl _⟩
-    by_contra hneg
-    rcases lt_or_gt_of_ne h0 with h0' | h0'
-    · have h1' : 0 < g 1 := by
-        rcases lt_or_gt_of_ne h1 with h | h
-        · exact absurd (mul_pos_of_neg_of_neg h0' h) hneg
-        · exact h
-      obtain ⟨l, hl, hgl⟩ := intermediate_value_Icc zero_le_one hg.continuousOn ⟨h0'.le, h1'.le⟩
-      exact hne l hl hgl
-    · have h1' : g 1 < 0 := by
-        rcases lt_or_gt_of_ne h1 with h | h
-        · exact h
-        · exact absurd (mul_pos h0' h) hneg
-      obtain ⟨l, hl, hgl⟩ := intermediate_value_Icc' zero_le_one hg.continuousOn ⟨h1'.le, h0'.le⟩
-      exact hne l hl hgl
+    by_contra! hneg
+    obtain ⟨l, hl, hgl⟩ := intermediate_value_uIcc (a := 0) (b := 1) hg.continuousOn
+      (Set.mem_uIcc.mpr ((mul_nonpos_iff.mp hneg).symm.imp_right And.symm))
+    exact hne l (by rwa [Set.uIcc_of_le zero_le_one] at hl) hgl
   have hlim : Filter.Tendsto (fun t : ℝ => Ψ (κ₁, u₁, t) * Ψ (κ₂, u₂, t))
       (nhdsWithin 0 (Set.Ioi 0)) (nhds (Ψ (κ₁, u₁, 0) * Ψ (κ₂, u₂, 0))) := by
     have : Continuous fun t : ℝ => Ψ (κ₁, u₁, t) * Ψ (κ₂, u₂, t) :=
@@ -890,6 +843,22 @@ private theorem jacOn_update_weight [Fintype S] [DecidableEq S] [Fintype ρ]
   rw [hrest]
   ring
 
+/-- The determinant of `jacOn` is affine in each rate. -/
+private theorem det_jacOn_update_rate [Fintype S] [Fintype ρ] [DecidableEq ρ]
+    (N : ReactionNetwork S ρ) (u : S → ℝ) (κ : ρ → ℝ) (r : ρ) :
+    ∃ p q : ℝ, ∀ t, LinearMap.det (jacOn N (Function.update κ r t) u) = p + q * t := by
+  obtain ⟨p, q, h⟩ := det_add_smul_smulRight (jacOn N (Function.update κ r 0) u)
+    (weightForm N (N.src r) u) (reactionVec N r)
+  exact ⟨p, q, fun t => by rw [jacOn_update_rate, h]⟩
+
+/-- The determinant of `jacOn` is affine in each weight. -/
+private theorem det_jacOn_update_weight [Fintype S] [DecidableEq S] [Fintype ρ]
+    (N : ReactionNetwork S ρ) (κ : ρ → ℝ) (u : S → ℝ) (k : S) :
+    ∃ p q : ℝ, ∀ t, LinearMap.det (jacOn N κ (Function.update u k t)) = p + q * t := by
+  obtain ⟨p, q, h⟩ := det_add_smul_smulRight (jacOn N κ (Function.update u k 0)) (coordOn N k)
+    (∑ r, (κ r * N.src r k) • reactionVec N r)
+  exact ⟨p, q, fun t => by rw [jacOn_update_weight, h]⟩
+
 /-- A function that is affine in each coordinate, nonnegative on the positive orthant and zero at
 one of its points vanishes on the whole positive orthant. -/
 private theorem eq_zero_of_affine_of_nonneg {ι : Type*} [Finite ι] [DecidableEq ι]
@@ -897,43 +866,26 @@ private theorem eq_zero_of_affine_of_nonneg {ι : Type*} [Finite ι] [DecidableE
     (hnn : ∀ x, (∀ i, 0 < x i) → 0 ≤ F x) {x₀ : ι → ℝ} (hx₀ : ∀ i, 0 < x₀ i) (h0 : F x₀ = 0)
     {x : ι → ℝ} (hx : ∀ i, 0 < x i) : F x = 0 := by
   cases nonempty_fintype ι
-  suffices h : ∀ T : Finset ι, F (fun i => if i ∈ T then x i else x₀ i) = 0 by
-    simpa using h Finset.univ
+  suffices h : ∀ T : Finset ι, F (T.piecewise x x₀) = 0 by simpa using h Finset.univ
   intro T
   induction T using Finset.induction_on with
   | empty => simpa using h0
-  | insert i T hi ih =>
-    set z : ι → ℝ := fun j => if j ∈ T then x j else x₀ j with hzdef
-    have hz : ∀ j, 0 < z j := fun j => by
-      simp only [hzdef]
-      split_ifs
-      exacts [hx j, hx₀ j]
-    obtain ⟨p, q, hpq⟩ := haff z i
-    have hupd : ∀ t, 0 < t → ∀ j, 0 < Function.update z i t j := fun t ht j => by
-      rcases eq_or_ne j i with rfl | hj
-      · simpa using ht
-      · simpa [Function.update_of_ne hj] using hz j
+  | insert i T _ ih =>
+    have hz : ∀ j, 0 < T.piecewise x x₀ j := fun j =>
+      T.piecewise_cases x x₀ (fun y : ℝ => 0 < y) (hx j) (hx₀ j)
+    obtain ⟨p, q, hpq⟩ := haff (T.piecewise x x₀) i
     have hnn' : ∀ t, 0 < t → 0 ≤ p + q * t := fun t ht => by
       rw [← hpq]
-      exact hnn _ (hupd t ht)
-    have e : p + q * z i = 0 := by
-      rw [← hpq, Function.update_eq_self]
-      exact ih
-    have hq : q = 0 := by
-      by_contra hq
-      rcases lt_or_gt_of_ne hq with hq | hq
-      · have := hnn' (2 * z i) (by linarith [hz i])
-        nlinarith [hz i]
-      · have := hnn' (z i / 2) (by linarith [hz i])
-        nlinarith [hz i]
-    have hp : p = 0 := by rw [hq] at e; linarith
-    have key := hpq (x i)
-    rw [hp, hq, zero_mul, add_zero] at key
-    convert key using 2
-    funext j
-    rcases eq_or_ne j i with rfl | hj
-    · simp
-    · simp [hzdef, Finset.mem_insert, hj]
+      refine hnn _ fun j => ?_
+      rcases eq_or_ne j i with rfl | hj
+      · simpa using ht
+      · simpa [hj] using hz j
+    have hzero : p + q * T.piecewise x x₀ i = 0 := by rw [← hpq, Function.update_eq_self, ih]
+    have h1 := hnn' (2 * T.piecewise x x₀ i) (by linarith [hz i])
+    have h2 := hnn' (T.piecewise x x₀ i / 2) (by linarith [hz i])
+    have hq : q = 0 := (mul_eq_zero.mp (by linarith)).resolve_right (hz i).ne'
+    rw [Finset.piecewise_insert, hpq]
+    simpa [hq] using hzero
 
 /-- For a map `A` with values in the stoichiometric subspace, `det (A - outflowDiag N)` is `(-1)^d`
 times the determinant of its restriction `B` to that subspace, `d` being the codimension. -/
@@ -1083,177 +1035,102 @@ private theorem eval_homogeneousComponent_openJacobianDet [Fintype S] [Decidable
     simp only [Finset.mem_range, not_lt] at h
     omega
 
-/-- A function affine in each coordinate and zero on the positive orthant is zero everywhere. -/
-private theorem eq_zero_of_affine_of_eq_zero_on_pos {ι : Type*} [Finite ι] [DecidableEq ι]
+/-- A function affine in each of finitely many coordinates that vanishes at every point whose `i`-th
+coordinate is `a i` or `b i` for each `i` vanishes at every `y` with `y i = a i` whenever
+`a i = b i`. -/
+private theorem eq_zero_of_affine_of_eq_zero_on_pairs {ι : Type*} [Finite ι] [DecidableEq ι]
     {F : (ι → ℝ) → ℝ} (haff : ∀ x i, ∃ p q : ℝ, ∀ t, F (Function.update x i t) = p + q * t)
-    (hpos : ∀ x, (∀ i, 0 < x i) → F x = 0) (x : ι → ℝ) : F x = 0 := by
+    (a b : ι → ℝ) (hab : ∀ z : ι → ℝ, (∀ i, z i = a i ∨ z i = b i) → F z = 0) {y : ι → ℝ}
+    (hy : ∀ i, a i = b i → y i = a i) : F y = 0 := by
   cases nonempty_fintype ι
-  suffices h : ∀ T : Finset ι, ∀ z : ι → ℝ, (∀ i, 0 < z i) →
-      F (fun i => if i ∈ T then x i else z i) = 0 by
-    simpa using h Finset.univ (fun _ => 1) fun _ => one_pos
+  suffices h : ∀ (T : Finset ι) (z : ι → ℝ), (∀ i ∉ T, z i = a i ∨ z i = b i) →
+      (∀ i, a i = b i → z i = a i) → F z = 0 from h Finset.univ y (by simp) hy
   intro T
   induction T using Finset.induction_on with
-  | empty => intro z hz; simpa using hpos z hz
-  | insert i T hi ih =>
-    intro z hz
-    set w : ι → ℝ := fun j => if j ∈ T then x j else z j with hwdef
-    obtain ⟨p, q, hpq⟩ := haff w i
-    have hzero : ∀ t, 0 < t → p + q * t = 0 := fun t ht => by
+  | empty => exact fun z hz _ => hab z fun i => hz i (Finset.notMem_empty i)
+  | insert i T _ ih =>
+    intro z hz hz'
+    obtain ⟨p, q, hpq⟩ := haff z i
+    have hval : ∀ t, t = a i ∨ t = b i → p + q * t = 0 := fun t ht => by
       rw [← hpq]
-      have hupd : Function.update w i t =
-          fun j => if j ∈ T then x j else Function.update z i t j := by
-        funext j
-        rcases eq_or_ne j i with rfl | hj
-        · simp [hi]
-        · simp [Function.update_of_ne hj, hwdef]
-      rw [hupd]
-      refine ih _ fun j => ?_
-      rcases eq_or_ne j i with rfl | hj
+      refine ih _ (fun j hj => ?_) fun j hj => ?_ <;> rcases eq_or_ne j i with rfl | hji
       · simpa using ht
-      · simpa [Function.update_of_ne hj] using hz j
-    have h1 := hzero 1 one_pos
-    have h2 := hzero 2 two_pos
-    have hq : q = 0 := by linarith
-    have hp : p = 0 := by linarith
-    have key := hpq (x i)
-    rw [hp, hq, zero_mul, add_zero] at key
-    convert key using 2
-    funext j
-    rcases eq_or_ne j i with rfl | hj
-    · simp
-    · simp [hwdef, Finset.mem_insert, hj]
+      · simpa [hji] using hz j (by simp [hji, hj])
+      · simpa [← hj] using ht
+      · simpa [hji] using hz' j hj
+    have ha := hval _ (Or.inl rfl)
+    rw [← Function.update_eq_self i z, hpq]
+    rcases eq_or_ne (a i) (b i) with h | h
+    · rwa [hz' i h]
+    · have hq : q = 0 := (mul_eq_zero.mp (by linarith [hval _ (Or.inr rfl)] :
+        q * (a i - b i) = 0)).resolve_right (sub_ne_zero.mpr h)
+      simpa [hq] using ha
 
-/-- A function affine in each coordinate that vanishes at the indicator vectors of all subsets of a
-finite set `C` of coordinates vanishes at every vector supported in `C`. -/
-private theorem eq_zero_of_affine_of_eq_zero_on_indicators {ι : Type*}
-    [DecidableEq ι] {F : (ι → ℝ) → ℝ}
-    (haff : ∀ x i, ∃ p q : ℝ, ∀ t, F (Function.update x i t) = p + q * t) {C : Finset ι}
-    (h01 : ∀ T ⊆ C, F (fun i => if i ∈ T then 1 else 0) = 0) {y : ι → ℝ}
-    (hy : ∀ i ∉ C, y i = 0) : F y = 0 := by
-  suffices h : ∀ B ⊆ C, ∀ T ⊆ C,
-      F (fun i => if i ∈ B then y i else if i ∈ T then 1 else 0) = 0 by
-    convert h C le_rfl ∅ (Finset.empty_subset _) using 2
-    funext i
-    by_cases hi : i ∈ C
-    · simp [hi]
-    · simp [hi, hy i hi]
-  intro B
-  induction B using Finset.induction_on with
-  | empty => intro _ T hT; simpa using h01 T hT
-  | insert a B ha ih =>
-    intro hB T hT
-    have haC : a ∈ C := hB (Finset.mem_insert_self a B)
-    have hBC : B ⊆ C := (Finset.subset_insert a B).trans hB
-    set z : ι → ℝ := fun i => if i ∈ B then y i else if i ∈ T then 1 else 0 with hzdef
-    obtain ⟨p, q, hpq⟩ := haff z a
-    have h0 : p = 0 := by
-      have := hpq 0
-      rw [mul_zero, add_zero] at this
-      rw [← this]
-      convert ih hBC (T.erase a) ((Finset.erase_subset a T).trans hT) using 2
-      funext i
-      rcases eq_or_ne i a with rfl | hia
-      · simp [ha]
-      · simp [hzdef, hia]
-    have h1 : p + q = 0 := by
-      have := hpq 1
-      rw [mul_one] at this
-      rw [← this]
-      convert ih hBC (insert a T) (Finset.insert_subset haC hT) using 2
-      funext i
-      rcases eq_or_ne i a with rfl | hia
-      · simp [ha]
-      · simp [hzdef, hia]
-    have hq : q = 0 := by linarith
-    have key := hpq (y a)
-    rw [h0, hq, zero_mul, add_zero] at key
-    convert key using 2
-    funext i
-    rcases eq_or_ne i a with rfl | hia
-    · simp
-    · simp [hzdef, hia]
+/-- A function affine in each of finitely many coordinates and zero on the positive orthant is zero
+everywhere. -/
+private theorem eq_zero_of_affine_of_eq_zero_on_pos {ι : Type*} [Finite ι] [DecidableEq ι]
+    {F : (ι → ℝ) → ℝ} (haff : ∀ x i, ∃ p q : ℝ, ∀ t, F (Function.update x i t) = p + q * t)
+    (hpos : ∀ x, (∀ i, 0 < x i) → F x = 0) (x : ι → ℝ) : F x = 0 :=
+  eq_zero_of_affine_of_eq_zero_on_pairs haff (fun _ => 1) (fun _ => 2)
+    (fun z hz => hpos z fun i => by rcases hz i with h | h <;> norm_num [h]) (by norm_num)
 
-/-- A function affine in each coordinate that vanishes at the indicator vectors of all proper
-subsets of a finite set `A` of coordinates is, on vectors supported in `A`, its value at the
-indicator of `A` times the product of the coordinates in `A`. -/
-private theorem eq_mul_prod_of_affine {ι : Type*} [DecidableEq ι]
+/-- A function affine in each of finitely many coordinates that vanishes at the indicator vectors of
+all proper subsets of a finite set `A` of coordinates is, on vectors supported in `A`, its value at
+the indicator of `A` times the product of the coordinates in `A`. -/
+private theorem eq_mul_prod_of_affine {ι : Type*} [Finite ι] [DecidableEq ι]
     {F : (ι → ℝ) → ℝ} (haff : ∀ x i, ∃ p q : ℝ, ∀ t, F (Function.update x i t) = p + q * t)
     {A : Finset ι} (h01 : ∀ T ⊂ A, F (fun i => if i ∈ T then 1 else 0) = 0) (x : ι → ℝ) :
-    F (fun i => if i ∈ A then x i else 0) =
-      F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ A, x i := by
-  suffices h : ∀ B ⊆ A, F (fun i => if i ∈ B then x i else if i ∈ A then 1 else 0) =
-      F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ B, x i by
-    convert h A le_rfl using 2
-    funext i
-    by_cases hi : i ∈ A <;> simp [hi]
-  intro B
-  induction B using Finset.induction_on with
-  | empty => intro _; simp
-  | insert a B ha ih =>
-    intro hB
-    have haA : a ∈ A := hB (Finset.mem_insert_self a B)
-    have hBA : B ⊆ A := (Finset.subset_insert a B).trans hB
-    set z : ι → ℝ := fun i => if i ∈ B then x i else if i ∈ A then 1 else 0 with hzdef
-    obtain ⟨p, q, hpq⟩ := haff z a
-    have h0 : p = 0 := by
-      have := hpq 0
-      rw [mul_zero, add_zero] at this
-      rw [← this]
-      refine eq_zero_of_affine_of_eq_zero_on_indicators haff (C := A.erase a)
-        (fun T hT => h01 T (lt_of_le_of_lt hT (Finset.erase_ssubset haA))) fun i hi => ?_
-      rcases eq_or_ne i a with rfl | hia
-      · simp
-      · have hiA : i ∉ A := fun h => hi (Finset.mem_erase.mpr ⟨hia, h⟩)
-        have hiB : i ∉ B := fun h => hiA (hBA h)
-        simp [Function.update_of_ne hia, hzdef, hiA, hiB]
-    have h1 : p + q = F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ B, x i := by
-      have := hpq 1
-      rw [mul_one] at this
-      rw [← this, ← ih hBA]
-      congr 1
+    F (A.piecewise x 0) = F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ A, x i := by
+  refine sub_eq_zero.mp (eq_zero_of_affine_of_eq_zero_on_pairs (y := x) (F := fun x =>
+    F (A.piecewise x 0) - F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ A, x i)
+    (fun x i => ?_) 0 1 (fun z hz => ?_) (by simp))
+  · by_cases hi : i ∈ A
+    · obtain ⟨p, q, hpq⟩ := haff (A.piecewise x 0) i
+      refine ⟨p, q - F (fun i => if i ∈ A then 1 else 0) * ∏ j ∈ A \ {i}, x j, fun t => ?_⟩
+      have h : A.piecewise (Function.update x i t) 0 = Function.update (A.piecewise x 0) i t := by
+        simp [Finset.update_piecewise_of_mem _ _ _ hi]
+      rw [h, hpq, Finset.prod_update_of_mem hi]
+      ring
+    · refine ⟨F (A.piecewise x 0) - F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ A, x i, 0,
+        fun t => ?_⟩
+      rw [zero_mul, add_zero, Finset.prod_update_of_notMem hi, A.piecewise_congr
+        (fun j hj => Function.update_of_ne (ne_of_mem_of_not_mem hj hi) t x) fun _ _ => rfl]
+  · have hz1 : A.piecewise z 0 = fun i => if i ∈ A.filter (z · = 1) then 1 else 0 := by
       funext i
-      rcases eq_or_ne i a with rfl | hia
-      · simp [hzdef, ha, haA]
-      · simp [Function.update_of_ne hia, hzdef]
-    have hmix : (fun i => if i ∈ insert a B then x i else if i ∈ A then 1 else 0) =
-        Function.update z a (x a) := by
-      funext i
-      rcases eq_or_ne i a with rfl | hia
-      · simp
-      · simp [hzdef, hia]
-    rw [Finset.prod_insert ha, hmix, hpq (x a),
-      show q = F (fun i => if i ∈ A then 1 else 0) * ∏ i ∈ B, x i by linarith, h0]
-    ring
+      rcases hz i with h | h <;> by_cases hi : i ∈ A <;> simp [h, hi]
+    by_cases hA : ∀ i ∈ A, z i = 1
+    · simp only [hz1, Finset.filter_true_of_mem hA, Finset.prod_congr rfl hA, Finset.prod_const_one,
+        mul_one, sub_self]
+    · push Not at hA
+      obtain ⟨i, hi, hzi⟩ := hA
+      simp only [hz1, h01 _ (Finset.filter_ssubset (p := (z · = 1)).mpr ⟨i, hi, hzi⟩),
+        Finset.prod_eq_zero hi ((hz i).resolve_right hzi), mul_zero, sub_self]
 
-/-- A function that is affine in each coordinate and homogeneous of degree `n` and that does not
-vanish identically is nonzero at the indicator vector of some set of `n` coordinates. -/
+/-- A function of finitely many coordinates that is affine in each of them and homogeneous of degree
+`n` and that does not vanish identically is nonzero at the indicator vector of some set of `n`
+coordinates. -/
 private theorem exists_card_eq_of_affine_of_homogeneous {ι : Type*} [Finite ι] [DecidableEq ι]
     {F : (ι → ℝ) → ℝ} {n : ℕ}
     (haff : ∀ x i, ∃ p q : ℝ, ∀ t, F (Function.update x i t) = p + q * t)
     (hhom : ∀ (t : ℝ) x, F (t • x) = t ^ n * F x) {x₀ : ι → ℝ} (hx₀ : F x₀ ≠ 0) :
     ∃ T : Finset ι, T.card = n ∧ F (fun i => if i ∈ T then 1 else 0) ≠ 0 := by
   cases nonempty_fintype ι
-  have hex : ∃ m, ∃ T : Finset ι, T.card = m ∧ F (fun i => if i ∈ T then 1 else 0) ≠ 0 := by
-    by_contra h
-    push Not at h
-    exact hx₀ (eq_zero_of_affine_of_eq_zero_on_indicators haff (C := Finset.univ)
-      (fun T _ => h T.card T rfl) fun i hi => absurd (Finset.mem_univ i) hi)
-  obtain ⟨T, hTcard, hT⟩ := Nat.find_spec hex
-  have hmin : ∀ T' ⊂ T, F (fun i => if i ∈ T' then 1 else 0) = 0 := by
-    intro T' hT'
-    by_contra h
-    have hlt : T'.card < Nat.find hex := hTcard ▸ Finset.card_lt_card hT'
-    exact Nat.find_min hex hlt ⟨T', rfl, h⟩
-  refine ⟨T, ?_, hT⟩
-  have h2 := eq_mul_prod_of_affine haff hmin (fun _ => 2)
+  have hex : ∃ T : Finset ι, F (fun i => if i ∈ T then 1 else 0) ≠ 0 := by
+    by_contra! h
+    refine hx₀ (eq_zero_of_affine_of_eq_zero_on_pairs haff 0 1 (fun z hz => ?_) (by simp))
+    convert h (Finset.univ.filter (z · = 1)) using 2
+    funext i
+    rcases hz i with h | h <;> simp [h]
+  obtain ⟨T, hT⟩ := exists_minimal_of_wellFoundedLT _ hex
+  refine ⟨T, ?_, hT.prop⟩
+  have h2 := eq_mul_prod_of_affine haff (fun T' hT' => not_not.mp (hT.not_prop_of_lt hT'))
+    (fun _ => 2)
   have h3 := hhom 2 (fun i => if i ∈ T then 1 else 0)
-  have h4 : (2 : ℝ) • (fun i => if i ∈ T then (1 : ℝ) else 0) =
-      fun i => if i ∈ T then (fun _ => (2 : ℝ)) i else 0 := by
+  have h4 : (2 : ℝ) • (fun i => if i ∈ T then (1 : ℝ) else 0) = T.piecewise (fun _ => 2) 0 := by
     funext i
     by_cases hi : i ∈ T <;> simp [hi]
   rw [h4, h2, Finset.prod_const, mul_comm] at h3
-  have h5 : (2 : ℝ) ^ T.card = 2 ^ n := mul_right_cancel₀ hT h3
-  exact Nat.pow_right_injective (le_refl 2) (by exact_mod_cast h5)
+  exact Nat.pow_right_injective (le_refl 2) (by exact_mod_cast mul_right_cancel₀ hT.prop h3)
 
 /-- The projected condition with reactions of `N`: the condition of `projectedNetwork` holds if and
 only if it holds for `s` reactions of `N` with the coordinates of `I` forgotten. -/
@@ -1296,203 +1173,67 @@ private theorem exists_projectedReactions_iff [Fintype S] [DecidableEq S] [Finty
     exact ⟨fun j => ⟨_, hmem j⟩, by simpa [projectedNetwork] using h1,
       by simpa [projectedNetwork] using h2⟩
 
-/-- If `s` reactions of `N` have linearly independent reaction vectors and linearly independent
-reactant complexes once the coordinates of a set `I` of `n - s` species are forgotten, then `jacOn`
-at the indicator rates of these reactions and the indicator weights of the species outside `I` is
-invertible. -/
-private theorem det_jacOn_indicator_ne_zero [Fintype S] [DecidableEq S] [Fintype ρ]
+/-- Let `I` be a set of `n - s` species, and let `r` list `s` distinct reactions of `N`, `n` being
+the number of species and `s` the dimension of the stoichiometric subspace. The map `jacOn` at the
+indicator rates of these reactions and the indicator weights of the species outside `I` is
+invertible if and only if these reactions have linearly independent reaction vectors and linearly
+independent reactant complexes once the coordinates in `I` are forgotten. -/
+private theorem det_jacOn_indicator_ne_zero_iff [Fintype S] [DecidableEq S] [Fintype ρ]
     [DecidableEq ρ] (N : ReactionNetwork S ρ) {I : Finset S}
     (hI : I.card = Fintype.card S - Module.finrank ℝ N.stoichiometricSubspace)
-    {r : Fin (Module.finrank ℝ N.stoichiometricSubspace) → ρ}
-    (h1 : LinearIndependent ℝ fun j (i : {i // i ∉ I}) => (N.src (r j) i : ℝ) - N.prod (r j) i)
-    (h2 : LinearIndependent ℝ fun j (i : {i // i ∉ I}) => (N.src (r j) i : ℝ)) :
+    {r : Fin (Module.finrank ℝ N.stoichiometricSubspace) → ρ} (hr : Function.Injective r) :
     LinearMap.det (jacOn N (fun x => if x ∈ Finset.univ.image r then 1 else 0)
-      (fun i => if i ∈ I then 0 else 1)) ≠ 0 := by
-  have hsn : Module.finrank ℝ N.stoichiometricSubspace ≤ Fintype.card S := by
-    have := Submodule.finrank_le N.stoichiometricSubspace
-    rwa [Module.finrank_fintype_fun_eq_card] at this
+      (fun i => if i ∈ I then 0 else 1)) ≠ 0 ↔
+      LinearIndependent ℝ (fun j (i : {i // i ∉ I}) => (N.src (r j) i : ℝ) - N.prod (r j) i) ∧
+      LinearIndependent ℝ (fun j (i : {i // i ∉ I}) => (N.src (r j) i : ℝ)) := by
   have hcard : Fintype.card {i // i ∉ I} = Module.finrank ℝ N.stoichiometricSubspace := by
+    have := (Submodule.finrank_le N.stoichiometricSubspace).trans_eq
+      (Module.finrank_fintype_fun_eq_card ℝ)
     rw [Fintype.card_subtype_compl, Fintype.card_coe]
     omega
-  have hrinj : Function.Injective r := fun j j' h => h1.injective (by simp only [h])
-  set P : (S → ℝ) →ₗ[ℝ] ({i // i ∉ I} → ℝ) := LinearMap.funLeft ℝ ℝ Subtype.val with hP
-  -- the reaction vectors, restricted
-  have h1' : LinearIndependent ℝ fun j => P
-      (fun i => (N.prod (r j) i : ℝ) - N.src (r j) i) := by
-    have := h1.units_smul fun _ => -1
-    convert this using 1
-    funext j i
-    simp [hP, LinearMap.funLeft_apply]
-  -- `P` is injective on the stoichiometric subspace
-  have hinjΓ : ∀ v ∈ N.stoichiometricSubspace, P v = 0 → v = 0 := by
-    let Q := P ∘ₗ N.stoichiometricSubspace.subtype
-    have hw : ∀ j, (fun i => (N.prod (r j) i : ℝ) - N.src (r j) i) ∈ N.stoichiometricSubspace :=
-      fun j => Submodule.subset_span ⟨r j, rfl⟩
-    have hli : LinearIndependent ℝ fun j => (⟨Q ⟨_, hw j⟩, ⟨_, rfl⟩⟩ : LinearMap.range Q) :=
-      LinearIndependent.of_comp (LinearMap.range Q).subtype h1'
-    have hle := hli.fintype_card_le_finrank
-    rw [Fintype.card_fin] at hle
-    have hrn := LinearMap.finrank_range_add_finrank_ker Q
-    have hker : Module.finrank ℝ (LinearMap.ker Q) = 0 := by omega
-    have hbot : LinearMap.ker Q = ⊥ := Submodule.finrank_eq_zero.mp hker
-    intro v hv hPv
-    have : (⟨v, hv⟩ : N.stoichiometricSubspace) ∈ LinearMap.ker Q := hPv
-    rw [hbot, Submodule.mem_bot] at this
-    exact congrArg Subtype.val this
-  rw [Ne, LinearMap.det_eq_zero_iff_ker_ne_bot, not_not, eq_bot_iff]
-  intro v hv
-  rw [LinearMap.mem_ker] at hv
-  rw [Submodule.mem_bot]
-  have hv' : ((jacOn N (fun x => if x ∈ Finset.univ.image r then 1 else 0)
-      (fun i => if i ∈ I then 0 else 1) v : N.stoichiometricSubspace) : S → ℝ) = 0 := by
-    rw [hv]
-    rfl
-  rw [coe_jacOn_apply] at hv'
-  set c : Fin (Module.finrank ℝ N.stoichiometricSubspace) → ℝ := fun j =>
-    ∑ t, (N.src (r j) t : ℝ) * (if t ∈ I then 0 else 1) * (v : S → ℝ) t with hcdef
-  have hsum : ∑ j, c j • (fun i => (N.prod (r j) i : ℝ) - N.src (r j) i) = 0 := by
-    rw [← hv']
-    simp only [ite_mul, one_mul, zero_mul, ite_smul, zero_smul]
-    rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter,
-      Finset.sum_image fun x _ y _ h => hrinj h]
-  have hc0 : ∀ j, c j = 0 := by
-    have := congrArg (P) hsum
-    rw [map_sum, map_zero] at this
-    simp only [map_smul] at this
-    exact Fintype.linearIndependent_iff.mp h1' c this
-  -- orthogonality: the restricted `v` vanishes
-  let φ : ({i // i ∉ I} → ℝ) →ₗ[ℝ] ℝ :=
-    ∑ i : {i // i ∉ I}, (v : S → ℝ) i •
-      LinearMap.proj (R := ℝ) (φ := fun _ : {i // i ∉ I} => ℝ) i
-  have hsub : ∀ y : S → ℝ, ∑ t, y t * (if t ∈ I then 0 else 1) * (v : S → ℝ) t =
-      ∑ i : {i // i ∉ I}, (v : S → ℝ) i * y i := by
-    intro y
-    rw [← Finset.sum_subtype (Finset.univ.filter (· ∉ I)) (by simp)
-      (fun t => (v : S → ℝ) t * y t), Finset.sum_filter]
-    refine Finset.sum_congr rfl fun t _ => ?_
-    by_cases ht : t ∈ I <;> simp [ht, mul_comm]
-  have hφ : φ = 0 := by
-    refine LinearMap.ext_on_range (h2.span_eq_top_of_card_eq_finrank' ?_) fun j => ?_
-    · rw [Fintype.card_fin, Module.finrank_fintype_fun_eq_card, hcard]
-    · have hcj := hc0 j
-      rw [hcdef] at hcj
-      simp only at hcj
-      rw [LinearMap.zero_apply, ← hcj]
-      simp only [φ, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply,
-        LinearMap.proj_apply, smul_eq_mul]
-      rw [hsub]
-  have hzero : P (v : S → ℝ) = 0 := by
-    have h := congrArg (fun f => f (P (v : S → ℝ))) hφ
-    simp only [φ, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smul_apply,
-      LinearMap.proj_apply, smul_eq_mul, LinearMap.zero_apply] at h
-    have hsq : ∀ i ∈ (Finset.univ : Finset {i // i ∉ I}),
-        0 ≤ (v : S → ℝ) i * P (v : S → ℝ) i := fun i _ => by
-      simpa [hP, LinearMap.funLeft_apply] using mul_self_nonneg ((v : S → ℝ) i)
-    funext i
-    have := (Finset.sum_eq_zero_iff_of_nonneg hsq).mp h i (Finset.mem_univ i)
-    simpa [hP, LinearMap.funLeft_apply] using this
-  exact Subtype.ext (hinjΓ _ v.2 hzero)
-
-/-- If `jacOn` at the indicator rates of `s` reactions and the indicator weights of a set `K` of
-species is invertible, these reactions have linearly independent reaction vectors and linearly
-independent reactant complexes once the coordinates outside `K` are forgotten. -/
-private theorem exists_independent_of_det_jacOn_indicator_ne_zero [Fintype S] [DecidableEq S]
-    [Fintype ρ] [DecidableEq ρ] (N : ReactionNetwork S ρ) {R : Finset ρ} {K : Finset S}
-    (hR : R.card = Module.finrank ℝ N.stoichiometricSubspace)
-    (hdet : LinearMap.det (jacOn N (fun x => if x ∈ R then 1 else 0)
-      (fun i => if i ∈ K then 1 else 0)) ≠ 0) :
-    ∃ r : Fin (Module.finrank ℝ N.stoichiometricSubspace) → ρ,
-      LinearIndependent ℝ (fun j (i : {i // i ∉ Finset.univ \ K}) =>
-        (N.src (r j) i : ℝ) - N.prod (r j) i) ∧
-      LinearIndependent ℝ (fun j (i : {i // i ∉ Finset.univ \ K}) => (N.src (r j) i : ℝ)) := by
-  classical
-  let e : Fin (Module.finrank ℝ N.stoichiometricSubspace) ≃ R :=
-    (Fintype.equivFinOfCardEq (by rw [Fintype.card_coe, hR])).symm
-  let r : Fin (Module.finrank ℝ N.stoichiometricSubspace) → ρ := fun j => (e j : ρ)
-  have hrinj : Function.Injective r := fun a b h => e.injective (Subtype.ext h)
-  have himage : Finset.univ.image r = R := by
-    ext x
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    constructor
-    · rintro ⟨j, rfl⟩
-      exact (e j).2
-    · intro hx
-      exact ⟨e.symm ⟨x, hx⟩, by simp [r]⟩
-  set L := jacOn N (fun x => if x ∈ R then 1 else 0) (fun i => if i ∈ K then 1 else 0) with hLdef
-  set a : N.stoichiometricSubspace → Fin (Module.finrank ℝ N.stoichiometricSubspace) → ℝ :=
-    fun v j => ∑ t, (N.src (r j) t : ℝ) * (if t ∈ K then 1 else 0) * (v : S → ℝ) t with hadef
-  have hL : ∀ v, L v = ∑ j, a v j • reactionVec N (r j) := by
-    intro v
-    apply Subtype.ext
-    rw [hLdef, coe_jacOn_apply, Submodule.coe_sum]
-    simp only [ite_mul, one_mul, zero_mul, ite_smul, zero_smul, Submodule.coe_smul, reactionVec]
-    rw [← Finset.sum_filter, Finset.filter_mem_eq_inter, Finset.univ_inter, ← himage,
-      Finset.sum_image fun x _ y _ h => hrinj h]
-  have hinj : Function.Injective L := by
-    have hker : LinearMap.ker L ≠ ⊥ → False := fun h =>
-      hdet (LinearMap.det_eq_zero_iff_ker_ne_bot.mpr h)
-    exact LinearMap.ker_eq_bot.mp (by_contra hker)
-  have hsurj : Function.Surjective L := LinearMap.injective_iff_surjective.mp hinj
-  let wΓ : Fin (Module.finrank ℝ N.stoichiometricSubspace) → N.stoichiometricSubspace :=
-    fun j => reactionVec N (r j)
-  have hwli : LinearIndependent ℝ wΓ := by
-    refine linearIndependent_of_top_le_span_of_card_eq_finrank (fun γ _ => ?_) (by simp)
-    obtain ⟨v, rfl⟩ := hsurj γ
-    rw [hL]
-    exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩)
-  let Q := LinearMap.funLeft ℝ ℝ (Subtype.val : {i // i ∉ Finset.univ \ K} → S) ∘ₗ
-    N.stoichiometricSubspace.subtype
-  have hQ : LinearMap.ker Q = ⊥ := by
-    rw [eq_bot_iff]
-    intro v hv
-    rw [LinearMap.mem_ker] at hv
-    rw [Submodule.mem_bot]
-    apply hinj
-    rw [map_zero, hL]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    have : a v j = 0 := by
-      refine Finset.sum_eq_zero fun t _ => ?_
-      by_cases ht : t ∈ K
-      · have hvt := congrFun hv ⟨t, by simp [ht]⟩
-        simp only [Q, LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
-          LinearMap.funLeft_apply, Pi.zero_apply] at hvt
-        simp [hvt]
-      · simp [ht]
-    rw [this, zero_smul]
-  refine ⟨r, ?_, ?_⟩
-  · have := (hwli.map' Q hQ).units_smul fun _ => -1
-    convert this using 1
-    funext j i
-    simp [Q, LinearMap.funLeft_apply, wΓ, reactionVec]
-  · rw [Fintype.linearIndependent_iff]
-    intro b hb
-    obtain ⟨v, hv⟩ := hsurj (∑ j, b j • wΓ j)
-    have hcoef : ∀ j, a v j = b j := by
-      rw [hL] at hv
-      have h0 := Fintype.linearIndependent_iff.mp hwli (fun j => a v j - b j)
-        (by simp only [sub_smul, Finset.sum_sub_distrib, wΓ]; rw [hv, sub_self])
-      exact fun j => sub_eq_zero.mp (h0 j)
-    have hsq : ∑ j, b j * b j = 0 := by
-      calc ∑ j, b j * b j = ∑ j, b j * a v j := by simp [hcoef]
-        _ = ∑ t, (∑ j, b j * (N.src (r j) t : ℝ)) * (if t ∈ K then 1 else 0) *
-            (v : S → ℝ) t := by
-          simp only [hadef, Finset.mul_sum, Finset.sum_mul]
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun t _ => Finset.sum_congr rfl fun j _ => ?_
-          ring
-        _ = 0 := by
-          refine Finset.sum_eq_zero fun t _ => ?_
-          by_cases ht : t ∈ K
-          · have hbt := congrFun hb ⟨t, by simp [ht]⟩
-            simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at hbt
-            rw [hbt]
-            ring
-          · simp [ht]
-    have hnn : ∀ j ∈ (Finset.univ : Finset (Fin (Module.finrank ℝ N.stoichiometricSubspace))),
-        0 ≤ b j * b j := fun j _ => mul_self_nonneg _
-    intro j
-    exact mul_self_eq_zero.mp ((Finset.sum_eq_zero_iff_of_nonneg hnn).mp hsq j
-      (Finset.mem_univ j))
+  let e := (Fintype.equivFinOfCardEq hcard).symm
+  let b := Module.finBasis ℝ N.stoichiometricSubspace
+  have hli : ∀ f : Fin (Module.finrank ℝ N.stoichiometricSubspace) → {i // i ∉ I} → ℝ,
+      LinearIndependent ℝ f ↔ (Matrix.of fun j l => f j (e l)).det ≠ 0 := fun f => by
+    rw [← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det,
+      ← Matrix.linearIndependent_row_iff_isUnit]
+    exact (LinearMap.linearIndependent_iff (LinearEquiv.funCongrLeft ℝ ℝ e).toLinearMap
+      (LinearEquiv.ker _)).symm
+  -- the matrices of the reaction vectors, of the reactant complexes and of the restriction
+  let R := Matrix.of fun l j => b.repr (reactionVec N (r j)) l
+  let Y := Matrix.of fun j l => (N.src (r j) (e l) : ℝ)
+  let Q := Matrix.of fun i l => (b l : S → ℝ) (e i)
+  have hJ : LinearMap.toMatrix b b (jacOn N (fun x => if x ∈ Finset.univ.image r then 1 else 0)
+      (fun i => if i ∈ I then 0 else 1)) = R * (Y * Q) := by
+    ext l m
+    have hw : ∀ j, weightForm N (N.src (r j)) (fun i => if i ∈ I then 0 else 1) (b m) =
+        (Y * Q) j m := fun j => by
+      change _ = ∑ l, (N.src (r j) (e l) : ℝ) * (b m : S → ℝ) (e l)
+      rw [weightForm_apply, e.sum_comp
+        (fun i : {i // i ∉ I} => (N.src (r j) i : ℝ) * (b m : S → ℝ) i),
+        ← Finset.sum_subtype (Finset.univ.filter (· ∉ I)) (by simp)
+          (fun i => (N.src (r j) i : ℝ) * (b m : S → ℝ) i), Finset.sum_filter]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      by_cases hi : i ∈ I <;> simp [hi]
+    rw [LinearMap.toMatrix_apply, Matrix.mul_apply]
+    simp only [← hw, jacOn, ite_smul, one_smul, zero_smul, Finset.sum_ite_mem, Finset.univ_inter,
+      Finset.sum_image hr.injOn, LinearMap.sum_apply, LinearMap.smulRight_apply, map_sum, map_smul,
+      Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
+    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+  have hW : (Matrix.of fun j l => (N.src (r j) (e l) : ℝ) - N.prod (r j) (e l)) =
+      -(Q * R).transpose := by
+    ext j l
+    have h := congrArg (fun v : N.stoichiometricSubspace => (v : S → ℝ) (e l))
+      (b.sum_repr (reactionVec N (r j)))
+    simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
+      reactionVec] at h
+    simp only [Matrix.of_apply, Matrix.neg_apply, Matrix.transpose_apply, Matrix.mul_apply, Q, R,
+      reactionVec, mul_comm ((b _ : S → ℝ) _), h, neg_sub]
+  rw [hli, hli, hW, ← LinearMap.det_toMatrix b, hJ]
+  simp only [Matrix.det_neg, Matrix.det_transpose, Matrix.det_mul, mul_ne_zero_iff]
+  have : ((-1 : ℝ) ^ Fintype.card (Fin (Module.finrank ℝ N.stoichiometricSubspace))) ≠ 0 :=
+    pow_ne_zero _ (by norm_num)
+  tauto
 
 /-- The determinant of `jacOn` is homogeneous of degree `dim Γ` in the rates. -/
 private theorem det_jacOn_smul_rate [Fintype S] [Fintype ρ] (N : ReactionNetwork S ρ)
@@ -1531,26 +1272,20 @@ private theorem exists_independent_of_det_jacOn_ne_zero [Fintype S] [Fintype ρ]
         LinearIndependent ℝ (fun j (i : {i // i ∉ I}) => (N.src (r j) i : ℝ)) := by
   classical
   obtain ⟨R, hR, hRdet⟩ := exists_card_eq_of_affine_of_homogeneous
-    (F := fun κ => LinearMap.det (jacOn N κ u₀))
-    (fun x r => by
-      obtain ⟨p, q, h⟩ := det_add_smul_smulRight (jacOn N (Function.update x r 0) u₀)
-        (weightForm N (N.src r) u₀) (reactionVec N r)
-      exact ⟨p, q, fun t => by rw [jacOn_update_rate, h]⟩)
+    (F := fun κ => LinearMap.det (jacOn N κ u₀)) (det_jacOn_update_rate N u₀)
     (fun t x => det_jacOn_smul_rate N x u₀ t) h₀
   obtain ⟨K, hK, hKdet⟩ := exists_card_eq_of_affine_of_homogeneous
     (F := fun u => LinearMap.det (jacOn N (fun x => if x ∈ R then 1 else 0) u))
-    (fun x i => by
-      obtain ⟨p, q, h⟩ := det_add_smul_smulRight
-        (jacOn N (fun x => if x ∈ R then 1 else 0) (Function.update x i 0)) (coordOn N i)
-        (∑ r, ((if r ∈ R then (1 : ℝ) else 0) * N.src r i) • reactionVec N r)
-      exact ⟨p, q, fun t => by rw [jacOn_update_weight, h]⟩)
-    (fun t x => det_jacOn_smul_weight N _ x t) hRdet
-  obtain ⟨r, h1, h2⟩ := exists_independent_of_det_jacOn_indicator_ne_zero N hR hKdet
-  have hsn : Module.finrank ℝ N.stoichiometricSubspace ≤ Fintype.card S := by
-    have := Submodule.finrank_le N.stoichiometricSubspace
-    rwa [Module.finrank_fintype_fun_eq_card] at this
-  refine ⟨Finset.univ \ K, ?_, r, h1, h2⟩
-  rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, hK]
+    (det_jacOn_update_weight N _) (fun t x => det_jacOn_smul_weight N _ x t) hRdet
+  let e := (R.equivFinOfCardEq hR).symm
+  have himage : Finset.univ.image (fun j => (e j : ρ)) = R := by
+    ext x
+    simpa using ⟨fun ⟨j, hj⟩ => hj ▸ (e j).2, fun hx => ⟨e.symm ⟨x, hx⟩, by simp⟩⟩
+  have hI : Kᶜ.card = Fintype.card S - Module.finrank ℝ N.stoichiometricSubspace := by
+    rw [Finset.card_compl, hK]
+  refine ⟨Kᶜ, hI, fun j => e j, (det_jacOn_indicator_ne_zero_iff N hI
+    (Subtype.val_injective.comp e.injective)).mp ?_⟩
+  simpa only [Function.comp_def, himage, Finset.mem_compl, ite_not] using hKdet
 
 /-- An invertible `jacOn` at some real rates and weights is invertible at some positive ones. -/
 private theorem exists_pos_det_jacOn_ne_zero [Fintype S] [Fintype ρ] (N : ReactionNetwork S ρ)
@@ -1561,19 +1296,9 @@ private theorem exists_pos_det_jacOn_ne_zero [Fintype S] [Fintype ρ] (N : React
   classical
   by_contra h
   push Not at h
-  have hall : ∀ κ u, (∀ s, 0 < u s) → LinearMap.det (jacOn N κ u) = 0 := fun κ u hu =>
-    eq_zero_of_affine_of_eq_zero_on_pos (F := fun κ => LinearMap.det (jacOn N κ u))
-      (fun x r => by
-        obtain ⟨p, q, h'⟩ := det_add_smul_smulRight (jacOn N (Function.update x r 0) u)
-          (weightForm N (N.src r) u) (reactionVec N r)
-        exact ⟨p, q, fun t => by rw [jacOn_update_rate, h']⟩)
-      (fun κ hκ => h κ hκ u hu) κ
-  exact h₀ (eq_zero_of_affine_of_eq_zero_on_pos (F := fun u => LinearMap.det (jacOn N κ₀ u))
-    (fun x i => by
-      obtain ⟨p, q, h'⟩ := det_add_smul_smulRight (jacOn N κ₀ (Function.update x i 0))
-        (coordOn N i) (∑ r, (κ₀ r * N.src r i) • reactionVec N r)
-      exact ⟨p, q, fun t => by rw [jacOn_update_weight, h']⟩)
-    (fun u hu => hall κ₀ u hu) u₀)
+  exact h₀ (eq_zero_of_affine_of_eq_zero_on_pos (det_jacOn_update_weight N κ₀) (fun u hu =>
+    eq_zero_of_affine_of_eq_zero_on_pos (det_jacOn_update_rate N u) (fun κ hκ => h κ hκ u hu) κ₀)
+    u₀)
 
 /-- An invertible `jacOn` at positive rates and weights is the Jacobian condition at some positive
 rate constants and concentrations. -/
@@ -1588,15 +1313,8 @@ private theorem exists_ker_inf_eq_bot_of_det_jacOn_ne_zero [Fintype S] [Fintype 
     Finset.prod_pos fun s _ => pow_pos (hc s) _
   refine ⟨fun r => κ r / ∏ s, (u s)⁻¹ ^ N.src r s, fun r => div_pos (hκ r) (hprod r),
     fun s => (u s)⁻¹, hc, ?_⟩
-  rw [ker_inf_eq_bot_iff_det_ne_zero N _ hc]
-  have hrate : (fun r => N.rate (fun r => κ r / ∏ s, (u s)⁻¹ ^ N.src r s)
-      (fun s => (u s)⁻¹) r) = κ := by
-    funext r
-    simp only [ReactionNetwork.rate]
-    rw [div_mul_cancel₀ _ (hprod r).ne']
-  have hinv : (fun s => ((u s)⁻¹)⁻¹) = u := funext fun s => inv_inv _
-  rw [hrate, hinv]
-  exact h
+  rw [ker_inf_eq_bot_iff_det_ne_zero N _ hc, rate_div_prod N κ hc]
+  simpa only [inv_inv] using h
 
 
 /-- **Injectivity from a single point, when the fully open extension is injective.** Let $N$ be a
@@ -1633,44 +1351,23 @@ theorem isInjective_iff_exists_ker_fderiv_inf_eq_bot [Fintype S] [DecidableEq S]
     intro k hk c hc
     rw [ker_inf_eq_bot_iff_det_ne_zero N k hc]
     rw [ker_inf_eq_bot_iff_det_ne_zero N k₀ hc₀] at h₀
-    set κ₀ : ρ → ℝ := fun r => N.rate k₀ c₀ r with hκ₀def
-    set u₀ : S → ℝ := fun s => (c₀ s)⁻¹ with hu₀def
-    set κ₁ : ρ → ℝ := fun r => N.rate k c r with hκ₁def
-    set u₁ : S → ℝ := fun s => (c s)⁻¹ with hu₁def
-    have hκ₀ : ∀ r, 0 < κ₀ r := fun r =>
-      mul_pos (hk₀ r) (Finset.prod_pos fun s _ => pow_pos (hc₀ s) _)
-    have hκ₁ : ∀ r, 0 < κ₁ r := fun r =>
-      mul_pos (hk r) (Finset.prod_pos fun s _ => pow_pos (hc s) _)
-    have hu₀ : ∀ s, 0 < u₀ s := fun s => inv_pos.mpr (hc₀ s)
-    have hu₁ : ∀ s, 0 < u₁ s := fun s => inv_pos.mpr (hc s)
+    have hκ₀ := rate_pos N hk₀ hc₀
+    have hu₀ : ∀ s, 0 < (c₀ s)⁻¹ := fun s => inv_pos.mpr (hc₀ s)
+    have hu₁ : ∀ s, 0 < (c s)⁻¹ := fun s => inv_pos.mpr (hc s)
     intro hzero
-    set ε := LinearMap.det (jacOn N κ₀ u₀) with hε
-    have hstep₁ : ε * LinearMap.det (jacOn N κ₀ u₁) = 0 := by
-      refine eq_zero_of_affine_of_nonneg (F := fun κ => ε * LinearMap.det (jacOn N κ u₁))
-        ?_ ?_ hκ₁ ?_ hκ₀
-      · intro x r
-        obtain ⟨p, q, h⟩ := det_add_smul_smulRight (jacOn N (Function.update x r 0) u₁)
-          (weightForm N (N.src r) u₁) (reactionVec N r)
-        refine ⟨ε * p, ε * q, fun t => ?_⟩
-        rw [jacOn_update_rate, h]
-        ring
-      · intro x hx
-        have := det_jacOn_mul_nonneg hopen hx hκ₀ hu₁ hu₀
-        linarith [mul_comm (LinearMap.det (jacOn N x u₁)) ε]
-      · rw [hzero, mul_zero]
-    have hstep₂ : ε * ε = 0 := by
-      refine eq_zero_of_affine_of_nonneg (F := fun u => ε * LinearMap.det (jacOn N κ₀ u))
-        ?_ ?_ hu₁ hstep₁ hu₀
-      · intro x i
-        obtain ⟨p, q, h⟩ := det_add_smul_smulRight (jacOn N κ₀ (Function.update x i 0))
-          (coordOn N i) (∑ r, (κ₀ r * N.src r i) • reactionVec N r)
-        refine ⟨ε * p, ε * q, fun t => ?_⟩
-        rw [jacOn_update_weight, h]
-        ring
-      · intro x hx
-        have := det_jacOn_mul_nonneg hopen hκ₀ hκ₀ hx hu₀
-        linarith [mul_comm (LinearMap.det (jacOn N κ₀ x)) ε]
-    exact h₀ (mul_self_eq_zero.mp hstep₂)
+    set ε := LinearMap.det (jacOn N (fun r => N.rate k₀ c₀ r) fun s => (c₀ s)⁻¹)
+    have haff : ∀ {f : ℝ → ℝ}, (∃ p q : ℝ, ∀ t, f t = p + q * t) →
+        ∃ p q : ℝ, ∀ t, f t * ε = p + q * t := fun ⟨p, q, h⟩ =>
+      ⟨p * ε, q * ε, fun t => by rw [h]; ring⟩
+    have hstep : LinearMap.det (jacOn N (fun r => N.rate k₀ c₀ r) fun s => (c s)⁻¹) * ε = 0 :=
+      eq_zero_of_affine_of_nonneg (F := fun κ => LinearMap.det (jacOn N κ fun s => (c s)⁻¹) * ε)
+        (fun κ r => haff (det_jacOn_update_rate N _ κ r))
+        (fun κ hκ => det_jacOn_mul_nonneg hopen hκ hκ₀ hu₁ hu₀) (rate_pos N hk hc)
+        (by simp only [hzero, zero_mul]) hκ₀
+    exact h₀ (mul_self_eq_zero.mp (eq_zero_of_affine_of_nonneg
+      (F := fun u => LinearMap.det (jacOn N (fun r => N.rate k₀ c₀ r) u) * ε)
+      (fun u i => haff (det_jacOn_update_weight N _ u i))
+      (fun u hu => det_jacOn_mul_nonneg hopen hκ₀ hκ₀ hu hu₀) hu₁ hstep hu₀))
 
 /-- **The monomial criterion, when the fully open extension is injective.** Let $N$ be a reaction
 network with a finite set $S$ of species and finitely many reactions $r$, $y_r \to y'_r$, with
@@ -1778,7 +1475,8 @@ theorem isInjective_iff_exists_projectedNetwork [Fintype S] [DecidableEq S] [Fin
   · rintro ⟨I, hI, ht⟩
     obtain ⟨r, h1, h2⟩ := (exists_projectedReactions_iff N I _).mp ht
     obtain ⟨κ, hκ, u, hu, hdet⟩ :=
-      exists_pos_det_jacOn_ne_zero N (det_jacOn_indicator_ne_zero N hI h1 h2)
+      exists_pos_det_jacOn_ne_zero N ((det_jacOn_indicator_ne_zero_iff N hI
+        fun j j' h => h1.injective (by simp only [h])).mpr ⟨h1, h2⟩)
     exact (isInjective_iff_exists_ker_fderiv_inf_eq_bot N hopen).mpr
       (exists_ker_inf_eq_bot_of_det_jacOn_ne_zero N hκ hu hdet)
 

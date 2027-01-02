@@ -59,24 +59,12 @@ lemma forget_apply (a : Conf (n + k) ℂ) (i : Fin n) :
 
 private lemma sep_exists (u : Conf n ℂ) :
     ∃ r : ℝ, 0 < r ∧ ∀ i j, i ≠ j → 2 * r ≤ dist (u.val i) (u.val j) := by
-  classical
-  let S : Finset ℝ := {1} ∪ univ.image (fun p : Fin n × Fin n ↦
-    if p.1 = p.2 then 1 else dist (u.val p.1) (u.val p.2))
-  have hn : S.Nonempty := ⟨1, by simp [S]⟩
-  have hp : ∀ t ∈ S, 0 < t := by
-    intro t ht
-    dsimp only [S] at ht
-    rcases Finset.mem_union.mp ht with ht | ht
-    · obtain rfl := Finset.mem_singleton.mp ht; norm_num
-    · obtain ⟨⟨i, j⟩, _, rfl⟩ := Finset.mem_image.mp ht
-      split_ifs with e
-      · norm_num
-      · exact dist_pos.mpr (u.property.ne e)
-  refine ⟨S.min' hn / 2, by exact div_pos (hp _ (S.min'_mem hn)) (by norm_num), ?_⟩
-  intro i j hij
-  have h : dist (u.val i) (u.val j) ∈ S := Finset.mem_union_right _ <|
-    Finset.mem_image.mpr ⟨(i, j), mem_univ _, by simp [hij]⟩
-  have := S.min'_le _ h; linarith
+  apply Filter.Eventually.exists (f := 𝓝[>] (0 : ℝ))
+  refine Filter.Eventually.and self_mem_nhdsWithin ?_
+  refine Filter.eventually_all.mpr fun i ↦ Filter.eventually_all.mpr fun j ↦
+    Filter.eventually_all.mpr fun hij ↦ ?_
+  exact (continuousWithinAt_id.const_mul (2 : ℝ)).tendsto.eventually_le_const
+    (by simpa using dist_pos.mpr (u.property.ne hij))
 
 def diskRadius (u : Conf n ℂ) : ℝ := (sep_exists u).choose
 lemma diskRadius_pos (u : Conf n ℂ) : 0 < diskRadius u := (sep_exists u).choose_spec.1
@@ -166,36 +154,22 @@ private def inverse (u : Conf n ℂ) (v : chartDomain u) (b : ℂ) :=
 private lemma inverse_eq (u : Conf n ℂ) (v : chartDomain u) (b : ℂ) :
     backFn u v b (inverse u v b) = inverse u v b := (contraction u v b).fixedPoint_isFixedPt
 
-private lemma fix_cont {X : Type*} [TopologicalSpace X] (f : X → ℂ → ℂ)
-    (h : ∀ x, ContractingWith (1 / 2 : NNReal) (f x)) (hc : ∀ z, Continuous (fun x ↦ f x z)) :
-    Continuous (fun x ↦ (h x).fixedPoint (f x)) := by
-  rw [continuous_iff_continuousAt]; intro a
-  let z := (h a).fixedPoint (f a)
-  change Filter.Tendsto (fun x ↦ (h x).fixedPoint (f x)) (𝓝 a) (𝓝 z)
-  rw [tendsto_iff_dist_tendsto_zero]
-  let D (x : X) := dist z (f x z) / (1 - ((1 / 2 : NNReal) : ℝ))
-  have bound (x : X) : dist ((h x).fixedPoint (f x)) z ≤ D x := by
-    rw [dist_comm]; exact (h x).dist_fixedPoint_le z
-  have cd : Continuous D := (continuous_const.dist (hc z)).div_const _
-  have e : D a = 0 := by
-    change dist z (f a z) / _ = 0
-    rw [show f a z = z from (h a).fixedPoint_isFixedPt, dist_self, zero_div]
-  have lim : Filter.Tendsto D (𝓝 a) (𝓝 0) := e ▸ cd.continuousAt (x := a)
-  exact squeeze_zero (fun _ ↦ dist_nonneg) bound lim
-
 private lemma back_cont (u : Conf n ℂ) (z : ℂ) :
     Continuous (fun x : chartDomain u × ℂ ↦ backFn u x.1 x.2 z) := by
   have cv : Continuous (fun x : chartDomain u × ℂ ↦ (x.1.val, z)) :=
     (continuous_subtype_val.comp continuous_fst).prodMk continuous_const
   have cs := (shift_cont u).comp cv
-  have hb := (continuous_snd (X := (chartDomain u : Type _)) (Y := ℂ)).sub cs
-  exact hb
+  exact (continuous_snd (X := ↥(chartDomain u)) (Y := ℂ)).sub cs
 
 private lemma inv_cont (u : Conf n ℂ) :
     Continuous (fun x : chartDomain u × ℂ ↦ inverse u x.1 x.2) := by
-  unfold inverse
-  exact fix_cont (X := chartDomain u × ℂ) (fun x ↦ backFn u x.1 x.2) (fun x ↦ contraction u x.1 x.2)
-    (back_cont u)
+  refine continuous_iff_continuousAt.mpr fun a ↦ tendsto_iff_dist_tendsto_zero.mpr ?_
+  let z := inverse u a.1 a.2
+  refine squeeze_zero (fun _ ↦ dist_nonneg)
+    (fun x ↦ (dist_comm _ z).trans_le ((contraction u x.1 x.2).dist_fixedPoint_le z)) ?_
+  have lim := ((tendsto_const_nhds (x := z)).dist ((back_cont u z).tendsto a)).div_const
+    (1 - ((1 / 2 : NNReal) : ℝ))
+  rwa [show backFn u a.1 a.2 z = z from inverse_eq .., dist_self, zero_div] at lim
 
 /-! ## Ambient motion of the punctures -/
 
@@ -414,13 +388,12 @@ private lemma bound_cont : Continuous (bound (n := n)) :=
   continuous_finsetSum _ (fun i _ ↦ (coordinate i).continuous.norm)
 
 private def far (u : Conf n ℂ) (j : Fin k) : ℂ := ((bound u + 1 + (j.val : ℝ) : ℝ) : ℂ)
-private lemma far_avoids (u : Conf n ℂ) (j : Fin k) (i : Fin n) : u.val i ≠ far u j := by
-  intro h; have e := congrArg Complex.re h; change (u.val i).re = bound u + 1 + (j.val : ℝ) at e
-  have := le_bound u i; have := Complex.re_le_norm (u.val i)
-  have : (0 : ℝ) ≤ j.val := by positivity
-  linarith
+private lemma far_avoids (u : Conf n ℂ) (j : Fin k) (i : Fin n) : (u.val i).re ≠ (far u j).re := by
+  apply ne_of_lt
+  change (u.val i).re < bound u + 1 + (j.val : ℝ)
+  linarith [le_bound u i, Complex.re_le_norm (u.val i), Nat.cast_nonneg (α := ℝ) j.val]
 private def freeSlots (u : Conf n ℂ) (k : ℕ) : Conf k (puncturedPlane u) where
-  val j := ⟨far u j, fun ⟨i, e⟩ ↦ far_avoids u j i e⟩
+  val j := ⟨far u j, fun ⟨i, e⟩ ↦ far_avoids u j i (congrArg Complex.re e)⟩
   property := by
     intro i j h; have eq := congrArg (fun z : puncturedPlane u ↦ z.val.re) h
     change bound u + 1 + (i.val : ℝ) = bound u + 1 + (j.val : ℝ) at eq
@@ -570,20 +543,17 @@ private lemma connect (u v : Conf n ℂ) : Joined u v := by
   · apply Subtype.ext; funext i; simp [a, c]
 
 private lemma ambient_exists (u v : Conf n ℂ) : ∃ H : ℂ ≃ₜ ℂ, ∀ i, H (u.val i) = v.val i := by
-  let R (w : Conf n ℂ) := ∃ H : ℂ ≃ₜ ℂ, ∀ i, H (u.val i) = w.val i
-  have stable {w : Conf n ℂ} (x : chartDomain w) : R w ↔ R x.val := by
-    constructor
-    · rintro ⟨h, e⟩; exact ⟨h.trans (ambientMove w x), fun i ↦ (congrArg (ambientMove w x)
-        (e i)).trans (move_mark w x i)⟩
-    · rintro ⟨h, e⟩; exact ⟨h.trans (ambientMove w x).symm, fun i ↦ (congrArg (ambientMove w x).symm
-        (e i)).trans ((ambientMove w x).symm_apply_eq.mpr (move_mark w x i).symm)⟩
-  have op : IsOpen {w | R w} := isOpen_iff_forall_mem_open.mpr fun w hw ↦
-    ⟨chartDomain w, fun z hz ↦ (stable ⟨z, hz⟩).mp hw, chartDomain_open w, mem_chartDomain w⟩
-  have cl : IsOpen {w | ¬ R w} := isOpen_iff_forall_mem_open.mpr fun w hw ↦
-    ⟨chartDomain w, fun z hz h ↦ hw ((stable ⟨z, hz⟩).mpr h), chartDomain_open w, mem_chartDomain w⟩
   have : PathConnectedSpace (Conf n ℂ) := ⟨⟨u⟩, connect⟩
-  have c : IsClopen {w | R w} := ⟨isOpen_compl_iff.mp cl, op⟩
-  change v ∈ {w | R w}; rw [c.eq_univ ⟨u, Homeomorph.refl _, fun _ ↦ rfl⟩]; trivial
+  refine PreconnectedSpace.induction₂'
+    (fun x y : Conf n ℂ ↦ ∃ H : ℂ ≃ₜ ℂ, ∀ i, H (x.val i) = y.val i) ?_ ?_ u v
+  · intro x
+    filter_upwards [(chartDomain_open x).mem_nhds (mem_chartDomain x)] with y hy
+    let H := ambientMove x ⟨y, hy⟩
+    exact ⟨⟨H, move_mark x ⟨y, hy⟩⟩, H.symm, fun i ↦
+      H.symm_apply_eq.mpr (move_mark x ⟨y, hy⟩ i).symm⟩
+  · constructor
+    rintro _ _ _ ⟨g, hg⟩ ⟨h, hh⟩
+    exact ⟨g.trans h, fun i ↦ (congrArg h (hg i)).trans (hh i)⟩
 
 private def fixedChart (k : ℕ) (u w : Conf n ℂ) :
     (forget n k) ⁻¹' chartDomain u ≃ₜ chartDomain u × Conf k (puncturedPlane w) :=
@@ -599,11 +569,8 @@ theorem local_product (k : ℕ) (w u : Conf n ℂ) : ∃ U : Set (Conf n ℂ), u
 
 private def displaced (k : ℕ) (u : Conf n ℂ) (t : ℝ) : Conf k (puncturedPlane u) where
   val j := ⟨far u j + (t : ℂ) * Complex.I, by
-    rintro ⟨i, e⟩; have eq := congrArg Complex.re e
-    have h : (u.val i).re = bound u + 1 + (j.val : ℝ) := by simpa [far] using eq
-    have := le_bound u i; have := Complex.re_le_norm (u.val i)
-    have : 0 ≤ (j.val : ℝ) := by positivity
-    linarith⟩
+    rintro ⟨i, e⟩
+    exact far_avoids u j i (by simpa using congrArg Complex.re e)⟩
   property := by
     intro i j e; have he := congrArg (fun z : puncturedPlane u ↦ z.val) e
     exact (freeSlots u k).property (Subtype.ext (add_right_cancel he))

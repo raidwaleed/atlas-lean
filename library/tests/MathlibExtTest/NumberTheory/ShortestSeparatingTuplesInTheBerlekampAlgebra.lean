@@ -42,9 +42,9 @@ example :
         exact (by decide +kernel : ∀ x : ZMod 2, x ^ 2 + x + 1 ≠ 0) x
     · change Irreducible (factors 2)
       have h : (factors 2).natDegree = 4 := degrees 2
-      apply (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [h]; decide)).mpr
+      apply Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
       rw [h, Nat.card_zmod]
+      refine ⟨by decide, ?_⟩
       constructor
       · use X ^ 12 + X ^ 9 + X ^ 8 + X ^ 6 + X ^ 4 + X ^ 3 + X ^ 2 + X
         change X ^ 16 - X = (X ^ 4 + X + 1) * _
@@ -64,9 +64,9 @@ example :
           linear_combination ((1) * X ^ 4) * twoZero
     · change Irreducible (factors 3)
       have h : (factors 3).natDegree = 4 := degrees 3
-      apply (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [h]; decide)).mpr
+      apply Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
       rw [h, Nat.card_zmod]
+      refine ⟨by decide, ?_⟩
       constructor
       · use X ^ 12 + X ^ 11 + X ^ 10 + X ^ 9 + X ^ 7 + X ^ 5 + X ^ 4 + X
         change X ^ 16 - X = (X ^ 4 + X ^ 3 + 1) * _
@@ -86,9 +86,9 @@ example :
           linear_combination ((1) * X ^ 3 + (1) * X ^ 5 + (1) * X ^ 6 + (1) * X ^ 7) * twoZero
     · change Irreducible (factors 4)
       have h : (factors 4).natDegree = 4 := degrees 4
-      apply (Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime
-        (by rw [h]; decide)).mpr
+      apply Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime.mpr
       rw [h, Nat.card_zmod]
+      refine ⟨by decide, ?_⟩
       constructor
       · use X ^ 12 + X ^ 11 + X ^ 7 + X ^ 6 + X ^ 2 + X
         change X ^ 16 - X = (X ^ 4 + X ^ 3 + X ^ 2 + X + 1) * _

@@ -10,7 +10,7 @@ $$S^{(u)} = \frac{1}{\deg(u)} \sum_{v \sim u} S^{(v)} \qquad \text{for every } u
 
 where $v \sim u$ ranges over the tree neighbours of $u$ (its parent, if any, and its children). Each minimizing $S^{(u)}$ is a convex combination of the leaf matrices; in particular, if every $S^{(l)}$ is positive semidefinite, so is every $S^{(u)}$. Holding one internal node's neighbours fixed, the minimizer over that node alone is the same neighbour average.
 
-## Expansion
+## Proof sketch
 
 $\Phi$ is a sum of squared entrywise differences, so it decouples over matrix entries; for one entry it is the Dirichlet energy of a function on the tree with boundary values prescribed on the leaves. Setting the gradient with respect to $S^{(u)}$ to zero gives $\sum_{v \sim u} (S^{(u)} - S^{(v)}) = 0$, the stated averaging (discrete harmonic) condition. The energy is strictly convex in the internal values because every internal node is connected to a leaf: the graph Laplacian restricted to $\mathcal{I}$ is positive definite, so the linear system has exactly one solution. The harmonic extension at $u$ equals the expected leaf value at which a simple random walk started at $u$ first hits $\mathcal{L}$, which exhibits it as a convex combination of leaf matrices. In the hierarchical graphical lasso across related tissues the internal nodes appear only in the parent-similarity penalty, so with the leaves fixed their update is this closed-form linear solve, which is why the internal-node step is essentially instantaneous.
 

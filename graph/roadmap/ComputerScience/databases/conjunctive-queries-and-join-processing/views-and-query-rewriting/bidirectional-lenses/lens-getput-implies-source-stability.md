@@ -6,6 +6,10 @@ Fischer, Hu and Pacheco state that if GetPut holds, meaning $p(s,g(s))=s$ for
 every $s \in S$, then $p$ is source-stable: for every $s \in S$ some
 $v \in V$ satisfies $p(s,v)=s$ (not read; unverified). PutGet is not required.
 
+## Proof sketch
+
+For $s \in S$ take $v = g(s)$; then GetPut says $p(s,v)=s$.
+
 ## Depends on
 
 - [Source stability of a lens put](lens-put-source-stability.md)

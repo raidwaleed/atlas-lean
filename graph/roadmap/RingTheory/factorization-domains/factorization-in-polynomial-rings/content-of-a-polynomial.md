@@ -1,16 +1,14 @@
 # Content of a polynomial over the field of fractions of a unique factorization domain
 
-Let $A$ be a unique factorization domain with fraction field $F$. For $f\in F[X]$, a *content* of $f$ is a scalar $c\in F$ for which $f=cg$ with $g\in A[X]$ primitive. Contents are taken modulo multiplication by units of $A$.
-
-## Depends on
-
-- [Primitive polynomial](primitive-polynomial.md)
-- [Every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md)
-- [Field](../../../Algebra/rings-and-fields/field.md)
+Let $A$ be a unique factorization domain with fraction [field](../../../Algebra/rings-and-fields/field.md) $F$, and regard $A[X]$ as a subring of $F[X]$. For $f\in F[X]$, a *content* of $f$ is a scalar $c\in F$ for which $f=cg$ with $g\in A[X]$ [primitive](primitive-polynomial.md).
 
 ## Remarks
 
-- Mathlib defines the content of a polynomial $p \in R[X]$, for a commutative ring $R$ with a normalized gcd structure, as the gcd of the coefficients of $p$, an element of $R$ ([Polynomial.content](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Content.lean#L87 "Polynomial.content")).
+The source's claims beyond the statement above. Contents are taken modulo multiplication by units of $A$.
+
+See [Every polynomial over the field of fractions is a constant times a primitive polynomial](content-decomposition.md) for the existence of a content.
+
+Mathlib defines the content of a polynomial $p \in R[X]$, for a commutative ring $R$ with a normalized gcd structure, as the gcd of the coefficients of $p$, an element of $R$ ([Polynomial.content](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/Content.lean#L87 "Polynomial.content")).
 
 ## Sources
 

@@ -9,15 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
-import MathlibExt.Algebra.Homology.CyclicComplexHomology
-import MathlibExt.Algebra.Homology.ShortComplex.CokernelSequence
-import MathlibExt.AlgebraicGeometry.SchemeModulesEpi
+import MathlibExt.Algebra.Category.ModuleCat.Sheaf.ToSheafColimits
+import MathlibExt.Algebra.Homology.DerivedCategory.AdaptedClass
 import Mathlib.Algebra.Category.Grp.Adjunctions
 import Mathlib.Algebra.Category.ModuleCat.Presheaf.EpiMono
-import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import Mathlib.Algebra.Homology.ShortComplex.Pullback
 import Mathlib.CategoryTheory.Functor.Derived.RightDerivedComposition
 import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.RingTheory.Flat.Equalizer
 
 /-!
 # Derived global sections of a derived direct image of continuous coefficient modules
@@ -55,7 +54,7 @@ variable {A : Type u} [Category.{v} A] [Abelian A] {B : Type u'} [Category.{v'} 
 private def IsTorsionFree (P : A) : Prop := ∀ n : ℤ, n ≠ 0 → Mono (n • 𝟙 P)
 
 /-- Morphisms to `M` extend along monomorphisms with torsion-free cokernel. -/
-private def IsCotorsion (M : A) : Prop :=
+private def IsCotorsion : ObjectProperty A := fun M ↦
   ∀ S : ShortComplex A, S.ShortExact → IsTorsionFree S.X₃ →
     ∀ f : S.X₁ ⟶ M, ∃ g : S.X₂ ⟶ M, S.f ≫ g = f
 
@@ -118,87 +117,51 @@ private theorem IsCotorsion.of_adjunction {L : A ⥤ B} {G : B ⥤ A} (adj : L �
   rw [← adj.homEquiv_naturality_left]
   exact (congrArg _ hg).trans (Equiv.apply_symm_apply _ _)
 
+/-- In an abelian category, `M` is cotorsion if `𝟙 M = p₁ ≫ i₁ + p₂ ≫ i₂` for maps `p₁`, `i₁` and
+`p₂`, `i₂` to and from cotorsion objects `M₁` and `M₂`. -/
+private theorem IsCotorsion.of_add {M M₁ M₂ : A} (h₁ : IsCotorsion M₁) (h₂ : IsCotorsion M₂)
+    (p₁ : M ⟶ M₁) (i₁ : M₁ ⟶ M) (p₂ : M ⟶ M₂) (i₂ : M₂ ⟶ M) (h : p₁ ≫ i₁ + p₂ ≫ i₂ = 𝟙 M) :
+    IsCotorsion M := fun S hS hS₃ f ↦ by
+  obtain ⟨g₁, hg₁⟩ := h₁ S hS hS₃ (f ≫ p₁)
+  obtain ⟨g₂, hg₂⟩ := h₂ S hS hS₃ (f ≫ p₂)
+  exact ⟨g₁ ≫ i₁ + g₂ ≫ i₂, by
+    rw [Preadditive.comp_add, reassoc_of% hg₁, reassoc_of% hg₂, ← Preadditive.comp_add, h,
+      Category.comp_id]⟩
+
+/-- In an abelian category, an object isomorphic to a cotorsion object is cotorsion. -/
+private instance isCotorsion_isClosedUnderIsomorphisms :
+    (IsCotorsion (A := A)).IsClosedUnderIsomorphisms where
+  of_iso e h := h.of_add h e.inv e.hom 0 0 (by simp)
+
 end Cotorsion
 
 section Adapted
 
-variable {A : Type u} [Category.{v} A] [Abelian A] {B : Type u'} [Category.{v'} B] [Abelian B]
-  (F : A ⥤ B) [F.Additive] (P : A → Prop)
+open MathlibExt.RightDerivedKInjective (IsAdapted)
 
-private theorem acyclic_map_of_adapted (hzero : ∀ Z : A, IsZero Z → P Z)
-    (hcoker : ∀ S : ShortComplex A, S.ShortExact → P S.X₁ → P S.X₂ → P S.X₃)
-    (hF : ∀ S : ShortComplex A, S.ShortExact → P S.X₁ → (S.map F).ShortExact)
-    (K : CochainComplex A ℤ) (n : ℤ) [K.IsStrictlyGE n] (hK : K.Acyclic) (hP : ∀ i, P (K.X i)) :
-    ((F.mapHomologicalComplex (.up ℤ)).obj K).Acyclic := by
-  have hS (i : ℤ) := K.shortExact_mk_iCycles_toCycles i (i + 1) (by simp) (hK _)
-  have hZ (i : ℤ) : P (K.cycles i) := by
-    have hz (i : ℤ) (hi : i < n) : P (K.cycles i) :=
-      hzero _ (IsZero.of_mono (K.iCycles i) (K.isZero_of_isStrictlyGE n i hi))
-    obtain hi | hi := lt_or_ge i n
-    · exact hz i hi
-    · obtain ⟨k, rfl⟩ : ∃ k : ℕ, i = n - 1 + k := ⟨(i - (n - 1)).toNat, by lia⟩
-      clear hi
-      induction k with
-      | zero => exact hz _ (by simp)
-      | succ k hk =>
-        rw [Nat.cast_succ, ← add_assoc]
-        exact hcoker _ (hS _) hk (hP _)
-  intro j
-  obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by simp⟩
-  have : Epi (F.map (K.toCycles i (i + 1))) := (hF _ (hS i) (hZ i)).epi_g
-  have : Mono (F.map (K.iCycles (i + 1 + 1))) := (hF _ (hS (i + 1 + 1)) (hZ _)).mono_f
-  rw [HomologicalComplex.exactAt_iff' _ i (i + 1) (i + 1 + 1) (by simp) (by simp)]
-  -- The complex and the image of the cycle sequence both map to `F(Zⁱ⁺¹) ⟶ F(Kⁱ⁺¹) ⟶ F(Kⁱ⁺²)`.
-  let T : ShortComplex B := .mk (F.map (K.iCycles (i + 1))) (F.map (K.d (i + 1) (i + 1 + 1)))
-    (by simp [← F.map_comp])
-  refine (ShortComplex.exact_iff_of_epi_of_isIso_of_mono (S₂ := T)
-    (S₁ := ((F.mapHomologicalComplex (.up ℤ)).obj K).sc' i (i + 1) (i + 1 + 1))
-    { τ₁ := F.map (K.toCycles i (i + 1)), τ₂ := 𝟙 _, τ₃ := 𝟙 _
-      comm₁₂ := by simp [T, ← F.map_comp]
-      comm₂₃ := by simp [T] }).2 ?_
-  exact (ShortComplex.exact_iff_of_epi_of_isIso_of_mono (S₂ := T)
-    (S₁ := (ShortComplex.mk _ _ (K.iCycles_toCycles (i + 1) (i + 1 + 1))).map F)
-    { τ₁ := 𝟙 _, τ₂ := 𝟙 _, τ₃ := F.map (K.iCycles (i + 1 + 1))
-      comm₁₂ := by simp [T]
-      comm₂₃ := by simp [T, ← F.map_comp] }).1 (hF _ (hS (i + 1)) (hZ _)).exact
-
-/-- The unit of the right derived functor of `F` is an isomorphism on a bounded-below complex whose
-terms lie in a class that contains the injectives, is stable under cokernels of monomorphisms, and
-on whose short exact sequences `F` is exact. -/
-private theorem isIso_unit_of_adapted [EnoughInjectives A] (hinj : ∀ I : A, Injective I → P I)
-    (hcoker : ∀ S : ShortComplex A, S.ShortExact → P S.X₁ → P S.X₂ → P S.X₃)
-    (hF : ∀ S : ShortComplex A, S.ShortExact → P S.X₁ → (S.map F).ShortExact)
-    (K : CochainComplex.Plus A) (hK : ∀ n, P (K.obj.X n)) :
+/-- Let `F` be an additive functor between abelian categories that preserves finite limits, and let
+the source have enough injectives. The unit of the right derived functor of `F` is an isomorphism on
+a bounded-below complex whose terms lie in a class that is adapted to `F`, is closed under
+isomorphisms and contains the injectives. -/
+private theorem isIso_unit_of_adapted {A : Type u} [Category.{v} A] [Abelian A] {B : Type u'}
+    [Category.{v'} B] [Abelian B] (F : A ⥤ B) [F.Additive] [PreservesFiniteLimits F]
+    [EnoughInjectives A] {P : ObjectProperty A} [P.IsClosedUnderIsomorphisms] (hP : IsAdapted F P)
+    (hinj : ∀ I : A, Injective I → P I) (K : CochainComplex.Plus A) (hK : ∀ n, P (K.obj.X n)) :
     IsIso (F.rightDerivedFunctorPlusUnit.app K) := by
   obtain ⟨n, _⟩ := K.property
-  obtain ⟨L, i, _, _, hL, _⟩ :=
-    CochainComplex.Plus.modelCategoryQuillen.exists_mono_quasiIso_injective K.obj (n - 1) n
-  let S : ShortComplex (CochainComplex A ℤ) := .mk i (cokernel.π i) (cokernel.condition i)
-  have hS : S.ShortExact := { exact := ShortComplex.exact_cokernel i }
-  have hSn (m : ℤ) : (S.map (HomologicalComplex.eval A (.up ℤ) m)).ShortExact := hS.map_of_exact _
-  have : (cokernel i).IsStrictlyGE (n - 1) := by
-    rw [CochainComplex.isStrictlyGE_iff]
-    intro m hm
-    have := (hSn m).epi_g
-    exact IsZero.of_epi (S.map (HomologicalComplex.eval A (.up ℤ) m)).g
-      (L.isZero_of_isStrictlyGE (n - 1) m hm)
-  have hFC := acyclic_map_of_adapted F P (fun Z hZ ↦ hinj Z hZ.injective) hcoker hF (cokernel i)
-    (n - 1) (hS.acyclic_X₃ ‹_›) (fun m ↦ hcoker _ (hSn m) (hK m) (hinj _ (hL m)))
-  have hFS : (S.map (F.mapHomologicalComplex (.up ℤ))).ShortExact :=
-    HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun m ↦ hF _ (hSn m) (hK m))
-  have hFi : QuasiIso ((F.mapHomologicalComplex (.up ℤ)).map i) := hFS.quasiIso_f_iff.2 hFC
-  let L' : CochainComplex.Plus (InjectiveObject A) :=
-    ⟨HomologicalComplex.liftObjectProperty _ L hL, n - 1, by
-      rwa [← CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ (InjectiveObject.ι _)]⟩
-  let i' : K ⟶ (InjectiveObject.ι A).mapCochainComplexPlus.obj L' := ObjectProperty.homMk i
-  have : IsIso (DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map i')) :=
+  obtain ⟨L, _, i, hi⟩ := CochainComplex.Plus.exists_quasiIso_injective K n
+  have : QuasiIso i.hom := hi
+  have : ((InjectiveObject.ι A).mapCochainComplexPlus.obj L).obj.IsStrictlyGE n :=
+    (CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff _ _ n).2 ‹_›
+  have hFi := hP.quasiIso_map i.hom n hK fun m ↦ hinj _ (L.obj.X m).property
+  have : IsIso (DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map i)) :=
     Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso B) _ hFi
-  have : IsIso (DerivedCategory.Plus.Q.map i') :=
-    Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso A) i' ‹QuasiIso i›
-  have h : DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map i') ≫
+  have : IsIso (DerivedCategory.Plus.Q.map i) :=
+    Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso A) i hi
+  have h : DerivedCategory.Plus.Q.map (F.mapCochainComplexPlus.map i) ≫
       F.rightDerivedFunctorPlusUnit.app _ = F.rightDerivedFunctorPlusUnit.app K ≫
-        F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map i') :=
-    F.rightDerivedFunctorPlusUnit.naturality i'
+        F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Q.map i) :=
+    F.rightDerivedFunctorPlusUnit.naturality i
   exact IsIso.of_isIso_fac_right h.symm
 
 end Adapted
@@ -207,64 +170,59 @@ section Tensor
 
 variable {C : Type u'} [Category.{v'} C] {R : Cᵒᵖ ⥤ RingCat.{u}}
 
-variable (R) in
-/-- The presheaf of abelian groups `U ↦ R(U) ⊗[ℤ] M(U)`. -/
-private def tensorPresheaf (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) : Cᵒᵖ ⥤ AddCommGrpCat.{u} where
-  obj U := .of (R.obj U ⊗[ℤ] M.obj U)
-  map f := AddCommGrpCat.ofHom (TensorProduct.map (R.map f).hom.toAddMonoidHom.toIntLinearMap
-    (M.map f).hom.toIntLinearMap).toAddMonoidHom
-  map_id U := by
-    ext x
-    induction x using TensorProduct.inductionOn with
-    | tmul r m => simp
-    | add x y hx hy => simp_all
-  map_comp f g := by
-    ext x
-    induction x using TensorProduct.inductionOn with
-    | tmul r m => simp
-    | add x y hx hy => simp_all
+/-- The `A`-linear map `a ⊗ m ↦ a • f m` given by an additive map `f` from an abelian group to a
+module over a ring `A`. -/
+private def tensorLift {A M : Type u} [Ring A] [AddCommGroup M] {N : ModuleCat.{u} A} (f : M →+ N) :
+    ModuleCat.of A (A ⊗[ℤ] M) ⟶ N :=
+  ModuleCat.ofHom (TensorProduct.AlgebraTensorModule.lift
+    (LinearMap.toSpanSingleton A _ f.toIntLinearMap))
 
-private instance tensorPresheafModule (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) (U : Cᵒᵖ) :
-    Module (R.obj U) ((tensorPresheaf R M).obj U) :=
-  inferInstanceAs (Module (R.obj U) (R.obj U ⊗[ℤ] M.obj U))
+/-- For a ring `A` and an additive map `f` from an abelian group to an `A`-module, `tensorLift f`
+sends `1 ⊗ m` to `f m`. -/
+private theorem tensorLift_one {A M : Type u} [Ring A] [AddCommGroup M] {N : ModuleCat.{u} A}
+    (f : M →+ N) (m : M) : tensorLift f ((1 : A) ⊗ₜ[ℤ] m) = f m :=
+  one_smul A (f m)
 
-private theorem tensorPresheaf_ext {M : Cᵒᵖ ⥤ AddCommGrpCat.{u}} {U : Cᵒᵖ} {G : Type*}
-    [AddCommGroup G] {f g : (tensorPresheaf R M).obj U →+ G}
-    (h : ∀ (r : R.obj U) (m : M.obj U), f (r ⊗ₜ[ℤ] m) = g (r ⊗ₜ[ℤ] m)) : f = g :=
-  AddMonoidHom.ext fun x ↦ TensorProduct.inductionOn (motive := fun x ↦ f x = g x) x h
-    fun x y hx hy ↦ (map_add f x y).trans ((congrArg₂ _ hx hy).trans (map_add g x y).symm)
+/-- For a ring `A` and an abelian group `M`, two `A`-linear maps on `A ⊗[ℤ] M` that agree on every
+`1 ⊗ m` are equal. -/
+private theorem tensor_ext {A M : Type u} [Ring A] [AddCommGroup M] {N : ModuleCat.{u} A}
+    {f g : ModuleCat.of A (A ⊗[ℤ] M) ⟶ N}
+    (h : ∀ m : M, f ((1 : A) ⊗ₜ[ℤ] m) = g ((1 : A) ⊗ₜ[ℤ] m)) : f = g :=
+  ModuleCat.hom_ext (by ext m; exact h m)
+
+/-- For a presheaf of rings `R`, a presheaf of abelian groups `M` and `f : U ⟶ V` in `Cᵒᵖ`, the
+`R(U)`-linear map `r ⊗ m ↦ R(f) r ⊗ M(f) m`. -/
+private def tensorRestrict (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) {U V : Cᵒᵖ} (f : U ⟶ V) :
+    ModuleCat.of (R.obj U) (R.obj U ⊗[ℤ] M.obj U) ⟶ (ModuleCat.restrictScalars (R.map f).hom).obj
+      (.of (R.obj V) (R.obj V ⊗[ℤ] M.obj V)) :=
+  tensorLift ((TensorProduct.mk ℤ (R.obj V) (M.obj V) 1).toAddMonoidHom.comp (M.map f).hom)
+
+/-- For a presheaf of rings `R`, a presheaf of abelian groups `M` and `f : U ⟶ V` in `Cᵒᵖ`, the
+restriction map along `f` sends `1 ⊗ m` to `1 ⊗ M(f) m`. -/
+private theorem tensorRestrict_one (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) {U V : Cᵒᵖ} (f : U ⟶ V)
+    (m : M.obj U) : tensorRestrict (R := R) M f (1 ⊗ₜ m) = (1 : R.obj V) ⊗ₜ[ℤ] M.map f m :=
+  tensorLift_one _ m
 
 variable (R) in
 /-- The presheaf of `R`-modules `U ↦ R(U) ⊗[ℤ] M(U)`. -/
-private def tensorObj (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) : PresheafOfModules.{u} R :=
-  .ofPresheaf (tensorPresheaf R M) fun _ _ f r x ↦ DFunLike.congr_fun
-    (f := ((tensorPresheaf R M).map f).hom.comp (DistribSMul.toAddMonoidHom _ r))
-    (g := (DistribSMul.toAddMonoidHom _ (R.map f r)).comp ((tensorPresheaf R M).map f).hom)
-    (tensorPresheaf_ext fun s m ↦ congrArg (· ⊗ₜ[ℤ] M.map f m) (map_mul (R.map f).hom r s)) x
+private def tensorObj (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) : PresheafOfModules.{u} R where
+  obj U := .of (R.obj U) (R.obj U ⊗[ℤ] M.obj U)
+  map f := tensorRestrict M f
+  map_id U := tensor_ext fun m ↦
+    (tensorRestrict_one M _ m).trans congr((1 : R.obj U) ⊗ₜ[ℤ] ($(M.map_id U) m))
+  map_comp {U V W} f g := tensor_ext fun m ↦ by
+    have h := congrArg (tensorRestrict (R := R) M g) (tensorRestrict_one M f m)
+    exact (tensorRestrict_one M _ m).trans (congr((1 : R.obj W) ⊗ₜ[ℤ] ($(M.map_comp f g) m)).trans
+      (h.trans (tensorRestrict_one M g _)).symm)
 
 /-- The `R`-linear map `r ⊗ m ↦ r • f m` given by an additive map `f`. -/
 private def tensorDesc {M : Cᵒᵖ ⥤ AddCommGrpCat.{u}} {N : PresheafOfModules.{u} R}
-    (f : M ⟶ (PresheafOfModules.toPresheaf R).obj N) : tensorObj R M ⟶ N :=
-  let L (U : Cᵒᵖ) : R.obj U ⊗[ℤ] M.obj U →ₗ[R.obj U] N.presheaf.obj U :=
-    TensorProduct.AlgebraTensorModule.lift (LinearMap.toSpanSingleton (R.obj U)
-      (M.obj U →ₗ[ℤ] N.presheaf.obj U) (f.app U).hom.toIntLinearMap)
-  PresheafOfModules.homMk (M₁ := tensorObj R M)
-    { app U := AddCommGrpCat.ofHom (L U).toAddMonoidHom
-      naturality U V g := AddCommGrpCat.hom_ext (tensorPresheaf_ext fun r m ↦ by
-        have h : f.app V (M.map g m) = N.map g (f.app U m) := congr($(f.naturality g) m)
-        exact (congrArg (fun y : N.obj V ↦ R.map g r • y) h).trans
-          (N.map_smul g r (f.app U m)).symm) }
-    fun U ↦ map_smul (L U)
-
-/-- The `R`-linear map `r ⊗ a ↦ r ⊗ i a`. -/
-private def tensorMap {A B : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (i : A ⟶ B) :
-    tensorObj R A ⟶ tensorObj R B :=
-  let L (U : Cᵒᵖ) := (i.app U).hom.toIntLinearMap.baseChange (R.obj U)
-  PresheafOfModules.homMk (M₁ := tensorObj R A) (M₂ := tensorObj R B)
-    { app U := AddCommGrpCat.ofHom (L U).toAddMonoidHom
-      naturality _ _ g := AddCommGrpCat.hom_ext (tensorPresheaf_ext fun r m ↦
-        congrArg (R.map g r ⊗ₜ[ℤ] ·) congr($(i.naturality g) m)) }
-    fun U ↦ map_smul (L U)
+    (f : M ⟶ (PresheafOfModules.toPresheaf R).obj N) : tensorObj R M ⟶ N where
+  app U := tensorLift (f.app U).hom
+  naturality {U V} g := tensor_ext (N := (ModuleCat.restrictScalars _).obj (N.obj V)) fun m ↦ by
+    have h := congrArg (tensorLift (N := N.obj V) (f.app V).hom) (tensorRestrict_one M g m)
+    have h' := congrArg (N.map g) (tensorLift_one (N := N.obj U) (f.app U).hom m)
+    exact (h.trans (tensorLift_one _ _)).trans (congr($(f.naturality g) m).trans h'.symm)
 
 /-- The additive map `m ↦ 1 ⊗ m`. -/
 private def tensorUnit (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) :
@@ -273,27 +231,13 @@ private def tensorUnit (M : Cᵒᵖ ⥤ AddCommGrpCat.{u}) :
     (TensorProduct.mk ℤ (R.obj U) (M.obj U) 1).toAddMonoidHom
   naturality U V g := by
     ext x
-    exact congrArg (· ⊗ₜ[ℤ] M.map g x) (map_one (R.map g).hom).symm
+    exact (tensorRestrict_one M g x).symm
 
 private theorem tensorUnit_desc {M : Cᵒᵖ ⥤ AddCommGrpCat.{u}} {N : PresheafOfModules.{u} R}
     (f : M ⟶ (PresheafOfModules.toPresheaf R).obj N) :
     tensorUnit M ≫ (PresheafOfModules.toPresheaf R).map (tensorDesc f) = f := by
   ext U x
-  exact one_smul (R.obj U) (α := N.obj U) (f.app U x)
-
-private theorem tensorUnit_map {A B : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (i : A ⟶ B) :
-    tensorUnit A ≫ (PresheafOfModules.toPresheaf R).map (tensorMap i) = i ≫ tensorUnit B := by
-  ext U x
-  rfl
-
-private theorem mono_tensorMap {A B P : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (i : A ⟶ B) (g : B ⟶ P)
-    (hi : ∀ U, Function.Injective (i.app U)) (hig : ∀ U, Function.Exact (i.app U) (g.app U))
-    (hP : ∀ U, Module.IsTorsionFree ℤ (P.obj U)) : Mono (tensorMap (R := R) i) := by
-  refine PresheafOfModules.mono_of_injective fun U ↦ ?_
-  have := hP U
-  let g' := (g.app U).hom.toIntLinearMap
-  exact LinearMap.lTensor_injective_of_exact_of_flat g'.rangeRestrict g'.surjective_rangeRestrict
-    (i.app U).hom.toIntLinearMap (hi U) (fun x ↦ Subtype.ext_iff.trans (hig U x)) (R.obj U)
+  exact tensorLift_one (N := N.obj U) (f.app U).hom x
 
 /-- Additive maps to an injective presheaf of modules extend along injections whose cokernel embeds
 in a presheaf of torsion-free groups. -/
@@ -303,10 +247,20 @@ private theorem exists_extension (N : PresheafOfModules.{u} R) [Injective N]
     (hP : ∀ U, Module.IsTorsionFree ℤ (P.obj U))
     (f : A ⟶ (PresheafOfModules.toPresheaf R).obj N) :
     ∃ f' : B ⟶ (PresheafOfModules.toPresheaf R).obj N, i ≫ f' = f := by
-  have := mono_tensorMap (R := R) i g hi hig hP
+  -- The `R`-linear map `r ⊗ a ↦ r ⊗ i a`.
+  let j : tensorObj R A ⟶ tensorObj R B := tensorDesc (i ≫ tensorUnit B)
+  have : Mono j := PresheafOfModules.mono_of_injective fun U ↦ by
+    have := hP U
+    let g' := (g.app U).hom.toIntLinearMap
+    let i' := (i.app U).hom.toIntLinearMap
+    have h : j.app U = ModuleCat.ofHom (i'.baseChange (R.obj U)) :=
+      tensor_ext fun m ↦ tensorLift_one ((i ≫ tensorUnit B).app U).hom m
+    rw [h]
+    exact LinearMap.lTensor_injective_of_exact_of_flat g'.rangeRestrict
+      g'.surjective_rangeRestrict i' (hi U) (fun x ↦ Subtype.ext_iff.trans (hig U x)) (R.obj U)
   refine ⟨tensorUnit B ≫ (PresheafOfModules.toPresheaf R).map
-    (Injective.factorThru (tensorDesc f) (tensorMap i)), ?_⟩
-  rw [← Category.assoc, ← tensorUnit_map, Category.assoc, ← Functor.map_comp,
+    (Injective.factorThru (tensorDesc f) j), ?_⟩
+  rw [← Category.assoc, ← tensorUnit_desc (i ≫ tensorUnit B), Category.assoc, ← Functor.map_comp,
     Injective.comp_factorThru, tensorUnit_desc]
 
 end Tensor
@@ -379,12 +333,9 @@ variable [J.WEqualsLocallyBijective AddCommGrpCat.{u}] {R : Sheaf J RingCat.{u}}
 
 private theorem shortExact_toSheaf {S : ShortComplex (SheafOfModules.{u} R)} (hS : S.ShortExact) :
     (S.map (SheafOfModules.toSheaf R)).ShortExact := by
-  have := hS.mono_f
-  have := hS.epi_g
-  exact
-    { exact := hS.exact.map_of_mono_of_preservesKernel _ hS.mono_f inferInstance
-      mono_f := inferInstanceAs (Mono ((SheafOfModules.toSheaf R).map S.f))
-      epi_g := SheafOfModules.epi_toSheaf_map_of_epi S.g }
+  have : PreservesFiniteColimits (SheafOfModules.toSheaf.{u} R) :=
+    ⟨fun _ _ _ ↦ SheafOfModules.preservesColimitsOfShape_toSheaf⟩
+  exact hS.map_of_exact _
 
 /-- The abelian sheaf underlying an injective sheaf of modules is cotorsion. -/
 private theorem isCotorsion_toSheaf (I : SheafOfModules.{u} R) [Injective I] :
@@ -428,17 +379,16 @@ private theorem isCotorsion_pushforward {X Y : Scheme.{0}} (p : X ⟶ Y) (I : Mo
   have := adj.left_adjoint_additive
   exact (isCotorsion_toSheaf I).of_adjunction adj
 
-private theorem shortExact_sections (X : Scheme.{0}) {S : ShortComplex (ModuleSheaf E X)}
-    (hS : S.ShortExact)
-    (h : IsCotorsion ((SheafOfModules.toSheaf (coefficientRing E X)).obj S.X₁)) :
-    (S.map (sections E X)).ShortExact := by
-  have hS' := shortExact_toSheaf hS
-  obtain ⟨hf, hfg⟩ := exact_app hS' (op (⊤_ X.ProEt))
-  exact
-    { exact := (ShortComplex.moduleCat_exact_iff _).2 fun x hx ↦ (hfg x).1 hx
-      mono_f := (ModuleCat.mono_iff_injective _).2 hf
-      epi_g := (ModuleCat.epi_iff_surjective _).2
-        (surjective_app hS' h (terminalIsTerminal (C := X.ProEt))) }
+/-- Global sections of `E_X`-modules preserve finite limits, for a topological commutative ring `E`
+and a scheme `X`. -/
+private instance sections_preservesFiniteLimits (X : Scheme.{0}) :
+    PreservesFiniteLimits (sections E X) := by
+  have : PreservesFiniteLimits (sections E X ⋙ forget₂ (ModuleCat.{1} E) AddCommGrpCat.{1}) :=
+    inferInstanceAs (PreservesFiniteLimits (SheafOfModules.toSheaf (coefficientRing E X) ⋙
+      sheafToPresheaf _ _ ⋙ (CategoryTheory.evaluation _ _).obj (op (⊤_ X.ProEt))))
+  have : HasLimits (ModuleCat.{1} E) := ModuleCat.hasLimitsOfSize.{1, 1, 1, 0}
+  exact preservesFiniteLimits_of_reflects_of_preserves _
+    (forget₂ (ModuleCat.{1} E) AddCommGrpCat.{1})
 
 /-- The unit of derived global sections on `Y` is an isomorphism on the direct image of a
 bounded-below complex of injective modules. -/
@@ -447,12 +397,15 @@ private theorem isIso_sections_unit {X Y : Scheme.{0}} (p : X ⟶ Y) [ModuleInje
     IsIso ((sections E Y).rightDerivedFunctorPlusUnit.app
       ((pushforward E p).mapCochainComplexPlus.obj
         ((InjectiveObject.ι _).mapCochainComplexPlus.obj K))) :=
-  isIso_unit_of_adapted (sections E Y)
-    (fun M ↦ IsCotorsion ((SheafOfModules.toSheaf (coefficientRing E Y)).obj M))
-    (fun I _ ↦ isCotorsion_toSheaf I)
-    (fun _ hS ↦ IsCotorsion.of_shortExact (shortExact_toSheaf hS) exists_epi_isTorsionFree)
-    (fun _ hS ↦ shortExact_sections E Y hS) _
-    (fun n ↦ isCotorsion_pushforward E p (K.obj.X n).obj)
+  let G := SheafOfModules.toSheaf (coefficientRing E Y)
+  isIso_unit_of_adapted (sections E Y) (P := IsCotorsion.inverseImage G)
+    { zero M hM := have := hM.injective; isCotorsion_toSheaf M
+      biprod M N hM hN := hM.of_add hN (G.map biprod.fst) (G.map biprod.inl) (G.map biprod.snd)
+        (G.map biprod.inr) (by simp only [← G.map_comp, ← G.map_add, biprod.total, G.map_id])
+      quot _ hS := .of_shortExact (shortExact_toSheaf hS) exists_epi_isTorsionFree
+      epi _ hS h := (ModuleCat.epi_iff_surjective _).2
+        (surjective_app (shortExact_toSheaf hS) h (terminalIsTerminal (C := Y.ProEt))) }
+    (fun I _ ↦ isCotorsion_toSheaf I) _ fun n ↦ isCotorsion_pushforward E p (K.obj.X n).obj
 
 end ProEtale
 

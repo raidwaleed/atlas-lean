@@ -12,4 +12,4 @@ Disks, their boundary spheres and open balls are the cells from which CW complex
 
 ## In Mathlib
 
-- [The n-sphere as the boundary of the disk in one dimension more](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Category/TopCat/Sphere.lean#L36 "TopCat.sphere")
+- [The n-sphere as the boundary of the disk in one dimension more](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Category/TopCat/Sphere.lean#L39 "TopCat.sphere")

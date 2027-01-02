@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.NumberTheory.LSeries.HurwitzZeta
+import Mathlib.Analysis.Analytic.Uniqueness
 import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 
 /-! # Lerch's formulas for the Hurwitz zeta function

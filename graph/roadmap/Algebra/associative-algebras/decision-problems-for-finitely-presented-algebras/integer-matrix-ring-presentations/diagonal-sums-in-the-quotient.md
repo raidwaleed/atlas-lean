@@ -19,11 +19,11 @@ $$
 
 ## Proof depends on
 
-- [The quotient generators shift the indices of the monomial differences](generator-action-on-monomial-differences.md)
+- [Telescoping a sum of backward differences](../../../big-operators/sums-and-products-over-finite-sets/telescoping-backward-differences.md)
 
-## Expansion
+## Related results
 
-Link the finite telescoping identity for successive differences in an abelian group to account for the endpoints of the main diagonal sum.
+- [The quotient generators shift the indices of the monomial differences](generator-action-on-monomial-differences.md): another way to get the second and third sums from the first
 
 ## Sources
 

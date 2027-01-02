@@ -22,6 +22,8 @@ On a rectangular grid over a commutative ring, suppose differences of distinct e
 - [Fixing the last entry bounds the product minimum](fixing-the-last-entry.md)
 - [The root bound for a set with cancellable differences](root-bound-with-cancellable-differences.md)
 - [Counting nonzero values on fibers with a nonzero leading coefficient](nonzero-values-on-leading-coefficient-fibers.md)
+- [The product minimum grows with the prescribed sum](product-minimum-grows-with-the-sum.md)
+- [The degree comparison in the induction for the grid bound](degree-comparison-in-the-grid-induction.md)
 
 ## Sources
 

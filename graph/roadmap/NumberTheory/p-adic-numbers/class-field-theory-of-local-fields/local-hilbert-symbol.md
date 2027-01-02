@@ -29,7 +29,7 @@ criterion. The nondegeneracy statement needs the density of the image of the loc
 ## Depends on
 
 - [Kummer map](../../../RepresentationTheory/group-cohomology/kummer-classes-in-first-galois-cohomology/kummer-map.md)
-- [Cup products for profinite groups](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/discrete-coefficients/cup-products.md)
+- [Cup products for profinite groups](../../../RepresentationTheory/group-cohomology/continuous-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/cup-products-properties/discrete-cohomology.md)
 - [Degree-two Galois symbol and cyclic algebras in the Brauer group](../../../AlgebraicGeometry/nonarchimedean-geometry/valuations-and-milnor-k-theory/hilbert-symbol-and-brauer-group-identification.md), for the identification with $\mathrm{Br}(K)[n]$
 - [The local invariant map](local-invariant-map.md)
 - [Norm of an element of an algebra](../../../RingTheory/algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/algebra-norm.md)

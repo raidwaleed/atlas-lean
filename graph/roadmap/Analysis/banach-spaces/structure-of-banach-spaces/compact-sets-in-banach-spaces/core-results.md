@@ -19,14 +19,14 @@ A good expansion replaces this node by pages that each state one result and cite
 
 1. Mazur's theorem on the closed convex hull of a compact set
 2. Grothendieck's theorem that a compact set lies in the closed convex hull of a null sequence
-3. Darbo–Sadovskii fixed-point theorem
-4. Relative norm compactness by boundedness and uniform approximation from finite-dimensional subspaces
+3. Relative norm compactness by boundedness and uniform approximation from finite-dimensional subspaces
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Entropy numbers and Carl's inequality with Kolmogorov and approximation numbers (47B06)
 - Kuratowski and Hausdorff measures of noncompactness and their invariance under closed convex hulls (47H08)
 - Completely continuous operators and the Dunford–Pettis property of $C(K)$ and $L^1(\mu)$ (47B01)
+- Sadovskii's fixed-point theorem for condensing maps (47H08)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

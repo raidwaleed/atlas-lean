@@ -27,6 +27,10 @@ A good expansion replaces this node by pages that each state one result and cite
 8. Unconditional stability of the alternating-direction implicit scheme
 9. Consistency of the centred finite-difference frequency-domain curl–curl stencil on a uniform Cartesian grid
 
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Engquist–Majda absorbing boundary conditions for the wave equation (65M06)
+
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 
 ## Related topics

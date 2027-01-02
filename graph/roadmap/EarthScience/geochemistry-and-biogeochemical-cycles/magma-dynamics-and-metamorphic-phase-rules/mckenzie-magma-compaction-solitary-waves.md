@@ -32,6 +32,10 @@ For any real exponent $n>1$ and scaled peak porosity $A>1$, the theorem has thre
 
     $$|\xi|=\sqrt{A+\tfrac{1}{2}}\left[2\sqrt{A-y}+\frac{1}{\sqrt{A-1}}\ln\frac{\sqrt{A-1}+\sqrt{A-y}}{\sqrt{A-1}-\sqrt{A-y}}\right].$$
 
+## Remarks
+
+The source's claims beyond the statement above. McKenzie (1984) and Scott and Stevenson (1984) state that the one-dimensional magma equation has a one-parameter family of solitary porosity waves whose speed increases with amplitude, so $c$ increases with $A$ (not read; unverified). Scott and Stevenson (1984) and Barcilon and Richter (1986) state that for each amplitude the traveling wave $\phi=f(z-ct)$ is unique up to translation (not read; unverified). For the dispersion relation in item 1, Barcilon and Richter (1986) take small perturbations $\phi=1+\epsilon e^{i(\kappa z-\omega t)}$ to first order in $\epsilon$ (not read; unverified). The mode $\psi$ is the real part of the coefficient $e^{i(\kappa z-\omega t)}$ of $\epsilon$.
+
 ## Sources
 
 - D. McKenzie, The generation and compaction of partially molten rock, *Journal of Petrology* 25 (1984), no. 3, pp. 713-765, [DOI:10.1093/petrology/25.3.713](https://doi.org/10.1093/petrology/25.3.713), at the sections that derive the equations of melt percolation through a compacting matrix and define the compaction length, for the compaction length and the percolation speed in the preamble (not read; unverified).

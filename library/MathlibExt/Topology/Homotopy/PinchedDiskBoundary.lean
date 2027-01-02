@@ -404,41 +404,28 @@ lemma winding_criterion (f : C(m.Boundary, T)) :
 private def clock : C(I, T) :=
   ⟨fun t ↦ (t.val : T), (AddCircle.continuous_mk' 1).comp continuous_subtype_val⟩
 
-private lemma clock0 : clock 0 = 0 := rfl
-
 private lemma clock1 : clock 1 = 0 :=
   AddCircle.coe_period 1
 
+private lemma clockMemIco {t : I} (ht : t ≠ 1) : t.val ∈ Ico (0 : ℝ) 1 :=
+  ⟨t.property.1, unitInterval.lt_one_iff_ne_one.mpr ht⟩
+
 private lemma clockEnd {t : I} : clock t = 0 ↔ EndPt t := by
-  constructor
-  · intro h; obtain ⟨n, hn⟩ := (AddCircle.coe_eq_zero_iff ..).mp h
-    rw [zsmul_eq_mul, mul_one] at hn; have l : (0 : ℝ) ≤ n := hn ▸ t.property.1
-    have u : (n : ℝ) ≤ 1 := hn ▸ t.property.2
-    have a : (0 : ℤ) ≤ n := by exact_mod_cast l
-    have b : n ≤ 1 := by exact_mod_cast u
-    interval_cases n <;>
-      first
-      | exact .inl (Subtype.ext (by simpa using hn.symm))
-      | exact .inr (Subtype.ext (by simpa using hn.symm))
-  · rintro (rfl | rfl)
-    · exact clock0
-    · exact clock1
+  by_cases ht : t = 1
+  · simp [ht, clock1, EndPt]
+  rw [EndPt, or_iff_left ht]
+  exact (AddCircle.coe_eq_zero_iff_of_mem_Ico (clockMemIco ht)).trans Set.Icc.coe_eq_zero
 
 private lemma clockEq {u v : I} : clock u = clock v ↔ (EndPt u ∧ EndPt v) ∨ u = v := by
   constructor
-  · intro eq; by_cases h : EndPt u
-    · exact .inl ⟨h, clockEnd.mp (eq ▸ clockEnd.mpr h)⟩
-    · right
-      have k : ¬EndPt v := fun hv ↦ h (clockEnd.mp (eq.trans (clockEnd.mpr hv)))
-      apply Subtype.ext
-      apply
-        (AddCircle.coe_eq_coe_iff_of_mem_Ico (p := 1) (a := 0)
-            ⟨u.property.1, by
-              simpa using lt_of_le_of_ne u.property.2 (fun e ↦ h (.inr (Subtype.ext e)))⟩
-            ⟨v.property.1, by
-              simpa using
-                lt_of_le_of_ne v.property.2 (fun e ↦ k (.inr (Subtype.ext e)))⟩).mp
-      exact eq
+  · intro eq
+    by_cases hu : u = 1
+    · subst u; exact .inl ⟨.inr rfl, clockEnd.mp (eq.symm.trans clock1)⟩
+    by_cases hv : v = 1
+    · subst v; exact .inl ⟨clockEnd.mp (eq.trans clock1), .inr rfl⟩
+    have inj := AddCircle.injOn_coe_Ico (1 : ℝ) 0
+    rw [zero_add] at inj
+    exact .inr (Subtype.ext (inj (clockMemIco hu) (clockMemIco hv) eq))
   · rintro (⟨a, b⟩ | rfl)
     · exact (clockEnd.mpr a).trans (clockEnd.mpr b).symm
     · rfl

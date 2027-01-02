@@ -13,7 +13,8 @@ Degenerate cases: since the classes of an equipartition are nonempty, no graph w
 
 ## Depends on
 
-- [Regular pairs and regular equipartitions](regular-pairs-and-regular-equipartitions.md): $\gamma$-regular pairs, densities and equipartitions.
+- [Regular pair of vertex sets](regular-pair-of-vertex-sets.md): $\gamma$-regular pairs and densities.
+- [Regular equipartitions of a graph](regular-pairs-and-regular-equipartitions.md): equipartitions and their order.
 - [Testable graph properties (two-sided error)](testable-graph-property.md): closeness and farness.
 
 ## Proof depends on

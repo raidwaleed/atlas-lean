@@ -2,6 +2,9 @@
 
 The Hohenberg–Kohn theorem, the constrained-search formulation, N-representability of densities, the Kohn–Sham equations, the Lieb–Oxford bound, Lieb's convex duality, fractional electron numbers and Janak's theorem.
 
+Mathematics Subject Classification (MSC2020): 82M36.
+
+- [Energy minimisation and numerical approximation of electron densities: core results](energy-minimisation-and-numerical-core-results.md)
 - [Many-body Schrödinger Hamiltonian](many-body-schrodinger-hamiltonian.md)
 - [Vanishing to infinite order](vanishing-to-infinite-order.md)
 - [Strong unique continuation](strong-unique-continuation.md)
@@ -19,3 +22,6 @@ The Hohenberg–Kohn theorem, the constrained-search formulation, N-representabi
 - [Perdew–Parr–Levy–Balduz fractional-electron piecewise linearity and derivative discontinuity theorem](pplb-fractional-electron-derivative-discontinuity.md)
 - [Kohn–Sham energy with fractional occupations](fractional-occupation-kohn-sham-functional.md)
 - [Janak's theorem in Kohn–Sham density-functional theory](janak-theorem-in-kohn-sham-dft.md)
+- [Harriman–Lieb orbitals](harriman-lieb-orbitals.md)
+- [Orthonormality of Harriman–Lieb orbitals](harriman-lieb-orbital-orthonormality.md)
+- [Hoffmann–Ostenhof inequality for electron wavefunctions](hoffmann-ostenhof-inequality.md)

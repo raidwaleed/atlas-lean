@@ -5,7 +5,7 @@ Let $\omega>0$ and $M,a\ge 0$ be real. Suppose that $f\colon[0,\infty)\to\mathbb
 There is a unique twice continuously differentiable function $x\colon[0,\infty)\to\mathbb C$ satisfying
 
 $$
-x''(t)+\omega^2 x(t)=f(t),\qquad x(0)=x'(0)=0,
+x''(t)+\omega^2 x(t)=f(t)\quad(t\ge 0),\qquad x(0)=x'(0)=0,
 $$
 
 where the derivatives at zero are taken from the right. Its displacement is
@@ -20,16 +20,11 @@ $$
 \max\{|x(t)|,|x'(t)|,|x''(t)|\}\le C e^{bt}.
 $$
 
-## Depends on
+## Proof sketch
 
-- [A derivative vector within a set](../../../calculus-in-normed-spaces/frechet-derivatives/derivatives-of-functions-of-one-variable/derivative-vector-within-a-set.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
+For a solution $x$ and a fixed $t\ge 0$, the function $u\mapsto \omega\cos(\omega(t-u))\,x(u)+\sin(\omega(t-u))\,x'(u)$ has derivative $\sin(\omega(t-u))f(u)$. Integrating from $0$ to $t$ gives the formula for $x(t)$, and so uniqueness. In the same way $x'(t)=\int_0^t\cos(\omega(t-u))f(u)\,du$. Conversely, the formula defines a solution.
 
-## Proof depends on
-
-- [Derivative of an interval integral at the upper endpoint](../../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md)
-- [Constancy from a zero right derivative](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/constancy-from-a-zero-right-derivative.md)
-- [Maximum of the function $u\mapsto u e^{-u}$](../../../special-functions/elementary-transcendental-functions/maximum-of-x-e-x-and-small-argument-asymptotics/mul-exp-neg-lt-exp-neg-one.md)
+Both integrals have absolute value at most $tMe^{at}$, and $(b-a)t\le e^{(b-a)t}$, so they are at most $\frac{M}{b-a}e^{bt}$. This bounds $x$ and $x'$, and $x''=f-\omega^2x$ gives the bound for $x''$.
 
 ## Sources
 

@@ -12,6 +12,8 @@ where the colonization rate $c$ and extinction rate $e$ are bounded, continuous 
 
 The source's claims beyond the statement above. The preprint describes the spectrum using the lower and upper Bohl exponents (Appendix A, Proposition 1) and treats persistence and extinction in the cases inside and outside that spectrum (Appendix A, Theorem 1; Appendix B, Theorem 2). Section 4.1 explains the reduction to the classical Levins results for positive constant rates.
 
+For $p(0)>0$, the substitution $u=1/p$ linearises the Bernoulli equation to $u' = \mathcal{D}(t)u + c(t)$, solved by variation of constants. When the linear part has an exponential dichotomy with negative spectrum, $\Phi(t,0)\to0$ exponentially and the integral term from zero is a bounded attracting solution, positive for $t>0$, of the $u$-equation; when the spectrum is positive, $u$ grows exponentially and $p=1/u$ decays. Constant rates recover the classical threshold $p^* = 1-e/c$ for $c>e$.
+
 ## Sources
 
 - G. Robledo and R. Bustamante, "Generalizing the Levins metapopulation model to time varying colonization and extinction rates", arXiv:2504.20396v1 (2025), Section 2.2 ((2.4) and (2.5)), Section 3.1 ((3.4), (3.5), (3.8) and (3.9)), Section 4.1, Appendix A (Definitions 1 and 2, Proposition 1, Theorem 1) and Appendix B (Theorem 2), <https://arxiv.org/abs/2504.20396v1>.

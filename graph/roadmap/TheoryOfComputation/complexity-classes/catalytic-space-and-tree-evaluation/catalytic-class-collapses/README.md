@@ -1,6 +1,11 @@
 # Collapses of Catalytic Space Classes
 
 - [Valid catalytic machines with nondeterministic or random choices](valid-catalytic-machines-with-choices.md)
+- [Nondeterministic catalytic computation of a Boolean function](nondeterministic-catalytic-computation.md)
+- [Co-nondeterministic catalytic computation of a Boolean function](co-nondeterministic-catalytic-computation.md)
+- [Bounded-error catalytic computation of a Boolean function](bounded-error-catalytic-computation.md)
+- [Unbounded-error catalytic computation of a Boolean function](unbounded-error-catalytic-computation.md)
+- [Zero-error catalytic computation of a Boolean function](zero-error-catalytic-computation.md)
 - [Nondeterministic, bounded-error, unbounded-error and zero-error catalytic space classes](catalytic-resource-classes.md)
 - [Configuration graphs and halting 0-trees of a catalytic machine](configuration-graphs-and-halting-zero-trees.md)
 - [Transparent register programs (Buhrman–Cleve–Koucký–Loff–Speelman)](transparent-register-programs.md)

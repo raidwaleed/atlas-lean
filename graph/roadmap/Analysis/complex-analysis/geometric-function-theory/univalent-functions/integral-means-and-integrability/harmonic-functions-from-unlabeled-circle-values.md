@@ -10,7 +10,7 @@ For real harmonic polynomials of degree at most $n\ge1$ with the same noncritica
 
 ## Proof depends on
 
-- [Harmonic functions on simply connected domains are real parts](../../../../potential-theory/exists-differentiable-on-re-eq-of-harmon.md): a harmonic function on the disc is the real part of a holomorphic function, unique up to an additive imaginary constant.
+- [Real harmonic functions on simply connected plane domains are real parts of holomorphic functions](../../../../potential-theory/exists-differentiable-on-re-eq-of-harmon.md): a harmonic function on the disc is the real part of a holomorphic function, unique up to an additive imaginary constant.
 - [Complex differentiability implies the Cauchy–Riemann equations](../../../cauchy-theory/cauchy-riemann-equations/cauchy-riemann-equations-at-a-point.md): the Cauchy–Riemann equations, giving $f'(0)=u_x(0)-i\,u_y(0)$.
 - [Mean value property of holomorphic functions](../../../cauchy-theory/cauchy-integral-theorem-and-formula/mean-value-property-on-circles.md): the mean value of a holomorphic function over a circle is its value at the centre.
 - [Taylor series of a holomorphic function on an open disc](../../../cauchy-theory/cauchy-integral-theorem-and-formula/taylor-series-on-open-disc.md): a holomorphic function on an open disc is the sum of its Taylor series there.

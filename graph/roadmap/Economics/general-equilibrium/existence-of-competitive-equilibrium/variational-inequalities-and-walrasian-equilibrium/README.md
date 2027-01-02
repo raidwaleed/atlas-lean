@@ -1,6 +1,6 @@
 # Variational inequalities and Walrasian equilibrium
 
-In a production economy whose consumption sets lie in the nonnegative orthant, whose concave utilities may be infinite on the boundary, whose producers have bounded profit maximizers at some positive prices, and whose consumers are strongly survivable, a Walrasian equilibrium exists; Jofré, Rockafellar and Wets obtain it by solving a bounded variational inequality of functional type.
+In a [production economy](production-economy-and-walrasian-equilibrium.md), let the consumption sets, in the nonnegative orthant, and the production sets be nonempty, closed and convex. Let every bundle that is at least as large as one in a consumption set belong to it and be at least as good. Let the utilities be concave and upper semicontinuous, without a maximum, and finite on the interior of the consumption sets; they may be $-\infty$ on the boundary. If the producers have nonempty bounded sets of profit maximizers at some common price vector with positive coordinates, and the consumers are strongly survivable, a Walrasian equilibrium exists; Jofré, Rockafellar and Wets obtain it by solving a bounded variational inequality of functional type.
 
 ## Idea
 

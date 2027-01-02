@@ -36,7 +36,7 @@ example :
     rw [hx]
     intro i
     fin_cases i <;> norm_num
-  have he := monomorphismTime_equation (by decide) x hlt
+  have he := monomorphismTime_equation x hlt
   rw [hx] at he
   exact ⟨he.2, by simpa using he.1 2⟩
 

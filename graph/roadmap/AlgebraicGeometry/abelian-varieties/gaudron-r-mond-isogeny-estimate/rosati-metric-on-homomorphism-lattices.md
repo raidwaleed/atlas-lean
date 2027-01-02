@@ -16,6 +16,8 @@ space.
 Write $\Lambda(\operatorname{Hom}_K(A,B))$ for the
 [last minimum](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/first-and-last-minima-of-euclidean-lattices/last-minimum.md)
 of $\Gamma$ with this norm, with value $0$ when $H=0$.
+This case occurs, for instance $\operatorname{Hom}_K(A,B)=0$ for non-isogenous elliptic curves $A$
+and $B$ over $K$.
 
 ## Depends on
 
@@ -32,6 +34,17 @@ of $\Gamma$ with this norm, with value $0$ when $H=0$.
 - [The ℓ-adic map on homomorphisms of abelian varieties is injective with torsion-free cokernel](../../grothendieck-topologies/etale-cohomology-of-abelian-varieties/homomorphisms-and-tate-modules/l-adic-homomorphisms-and-tate-modules.md), for finite freeness of $H$
 - [Identities for the generalized Rosati involution](rosati-form-on-a-product/rosati-identities.md)
 - [The Rosati pairing on homomorphisms is an inner product](rosati-pairing-on-homomorphisms.md)
+
+## Remarks
+
+The Rosati metric depends on $A$, $B$ and the two polarizations. Gaudron and Rémond write
+$f^\dagger=\phi_L^{-1}\circ\widehat f\circ\phi_M$ for polarized abelian varieties $(A,L)$ and
+$(B,M)$, where $\phi_L$ and $\phi_M$ are the polarizations given by the ample sheaves $L$ and $M$.
+They note that the Rosati involution and the degree depend only on the polarization, the one
+difficulty being the field of definition, as a polarization defined over a field may be of the
+form $\phi_L$ only over an extension (p. 2064). The metric is stated here for the polarizations
+themselves, which is how the principal polarizations given by Zarhin's trick enter the isogeny
+estimate.
 
 ## Sources
 

@@ -12,8 +12,7 @@ import MathlibExt.Probability.FiniteMarkovChainConvergence
 import MathlibExt.Probability.StationaryDistributionContinuity
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 import MathlibExt.LinearAlgebra.Matrix.EntryDeletionNeumannSeries
-import Mathlib.Analysis.Convex.Jensen
-import Mathlib.Analysis.Convex.Mul
+import MathlibExt.Probability.MarkovChain.WeightedSquares
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Topology.Instances.Matrix
 import Mathlib.Topology.MetricSpace.Contracting
@@ -362,32 +361,15 @@ private theorem pow_apply_le_of_le {ι : Type*} [Fintype ι] [DecidableEq ι] {X
       _ ≤ (X ^ m) i l * X l j := mul_le_mul (ih i l) (hXY l j) (mul_nonneg hc (hY l j))
           ((mul_nonneg (pow_nonneg hc m) hYm).trans (ih i l))
 
--- Under a stationary law of a stochastic matrix, the matrix does not increase the mean square.
-private theorem sum_mul_mulVec_sq_le {ι : Type*} [Fintype ι] {K : Matrix ι ι ℝ}
-    (hK0 : ∀ i j, 0 ≤ K i j) (hK1 : ∀ i, ∑ j, K i j = 1) {d : ι → ℝ} (hd0 : ∀ i, 0 ≤ d i)
-    (hdK : d ᵥ* K = d) (v : ι → ℝ) : ∑ i, d i * (K *ᵥ v) i ^ 2 ≤ ∑ i, d i * v i ^ 2 := by
-  have hrow : ∀ i, (K *ᵥ v) i ^ 2 ≤ ∑ j, K i j * v j ^ 2 := fun i => by
-    simpa [mulVec, dotProduct] using even_two.convexOn_pow.map_sum_le (t := Finset.univ)
-      (w := K i) (p := v) (fun j _ => hK0 i j) (hK1 i) (fun j _ => Set.mem_univ _)
-  calc ∑ i, d i * (K *ᵥ v) i ^ 2 ≤ ∑ i, d i * ∑ j, K i j * v j ^ 2 :=
-        Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left (hrow i) (hd0 i)
-    _ = ∑ j, (∑ i, d i * K i j) * v j ^ 2 := by
-        simp only [Finset.mul_sum, Finset.sum_mul]
-        rw [Finset.sum_comm]
-        exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-    _ = ∑ j, d j * v j ^ 2 := by
-        refine Finset.sum_congr rfl fun j _ => ?_
-        have h := congrFun hdK j
-        simp only [vecMul, dotProduct] at h
-        rw [h]
-
 -- The quadratic form of the temporal-difference equation is at least `1 - γ` times the mean
 -- square.
 private theorem le_sum_mul_sub_mulVec {ι : Type*} [Fintype ι] {K : Matrix ι ι ℝ}
     (hK0 : ∀ i j, 0 ≤ K i j) (hK1 : ∀ i, ∑ j, K i j = 1) {d : ι → ℝ} (hd0 : ∀ i, 0 ≤ d i)
     (hdK : d ᵥ* K = d) {γ : ℝ} (hγ0 : 0 ≤ γ) (q : ι → ℝ) :
     (1 - γ) * ∑ i, d i * q i ^ 2 ≤ ∑ i, d i * q i * (q i - γ * (K *ᵥ q) i) := by
-  have hJ := sum_mul_mulVec_sq_le hK0 hK1 hd0 hdK q
+  have hJ : ∑ i, d i * (K *ᵥ q) i ^ 2 ≤ ∑ i, d i * q i ^ 2 :=
+    (MathlibExt.Probability.WeightedSquares.sum_mul_mulVec_sq_le_of_nonneg hK0 hK1 hd0 q).trans_eq
+      (sum_congr rfl fun j _ ↦ by rw [show ∑ i, d i * K i j = d j from congrFun hdK j])
   have hcross : ∑ i, d i * q i * (K *ᵥ q) i ≤ ∑ i, d i * q i ^ 2 := by
     have h : ∑ i, d i * q i * (K *ᵥ q) i ≤
         ∑ i, d i * ((q i ^ 2 + (K *ᵥ q) i ^ 2) / 2) :=

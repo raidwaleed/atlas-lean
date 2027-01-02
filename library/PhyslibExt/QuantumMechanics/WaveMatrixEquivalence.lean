@@ -12,7 +12,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Physlib.QuantumMechanics.HarmonicOscillator.Eigenstates
 public import Physlib.QuantumMechanics.HarmonicOscillator.OneDimension.Completeness
+public import Physlib.QuantumMechanics.Operators.EssentiallySelfAdjoint
 public import Physlib.QuantumMechanics.Operators.Unbounded
+public import Physlib.QuantumMechanics.Operators.UnitaryConj
 
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -66,7 +68,7 @@ oscillator `HarmonicOscillator 1` on `SpaceDHilbertSpace 1` ($L^2(\mathbb{R}, \m
    Hermiticity of $Q$ and $P$, the matrix canonical commutation relation
    $[Q, P]_{m,n} = i\hbar \delta_{m,n}$, and the diagonal matrix Hamiltonian identity
    $\frac{1}{2m} P^2 + \frac{1}{2}m\omega^2 Q^2 = \mathrm{diag}(E_n)$.
-4. **Unbounded self-adjoint equivalence:** We extend Physlib's `LinearPMap.unitaryConj` to
+4. **Unbounded self-adjoint equivalence:** We extend Physlib's `LinearIsometryEquiv.unitaryConj` to
    preserve adjoints, closures, self-adjointness, and essential self-adjointness; prove that the
    unbounded diagonal matrix operator `matrixDiagonalOp E` on $\ell^2(\mathbb{N}, \mathbb{C})$ is
    self-adjoint with the finite-support span as a core; deduce that the wave harmonic oscillator
@@ -225,30 +227,13 @@ def spaceOneHilbertEquiv : SpaceDHilbertSpace 1 ≃ₗᵢ[ℂ] OneDimension.Hilb
   map_smul' c ψ := (Lp.compMeasurePreservingₗᵢ (E := ℂ) (p := 2) ℂ Space.oneEquiv.symm
     Space.oneEquiv_symm_measurePreserving).map_smul c ψ
   left_inv ψ := by
-    refine Lp.ext_iff.mpr ?_
-    have h1 := Lp.coeFn_compMeasurePreserving ψ Space.oneEquiv_symm_measurePreserving
-    have h2 := Lp.coeFn_compMeasurePreserving
-      (Lp.compMeasurePreserving Space.oneEquiv.symm Space.oneEquiv_symm_measurePreserving ψ)
-      Space.oneEquiv_measurePreserving
-    have h1' := Space.oneEquiv_measurePreserving.quasiMeasurePreserving.ae_eq_comp h1
-    filter_upwards [h2, h1'] with x hx2 hx1
-    change (Lp.compMeasurePreserving Space.oneEquiv Space.oneEquiv_measurePreserving
-      (Lp.compMeasurePreserving Space.oneEquiv.symm
-        Space.oneEquiv_symm_measurePreserving ψ)) x = ψ x
-    rw [hx2, hx1]
-    simp
+    refine (Lp.compMeasurePreserving_comp_apply (g := ψ) Space.oneEquiv_symm_measurePreserving
+      Space.oneEquiv_measurePreserving).symm.trans ?_
+    simp only [LinearIsometryEquiv.symm_comp_self, Lp.compMeasurePreserving_id_apply]
   right_inv ψ := by
-    refine Lp.ext_iff.mpr ?_
-    have h1 := Lp.coeFn_compMeasurePreserving ψ Space.oneEquiv_measurePreserving
-    have h2 := Lp.coeFn_compMeasurePreserving
-      (Lp.compMeasurePreserving Space.oneEquiv Space.oneEquiv_measurePreserving ψ)
-      Space.oneEquiv_symm_measurePreserving
-    have h1' := Space.oneEquiv_symm_measurePreserving.quasiMeasurePreserving.ae_eq_comp h1
-    filter_upwards [h2, h1'] with x hx2 hx1
-    change (Lp.compMeasurePreserving Space.oneEquiv.symm Space.oneEquiv_symm_measurePreserving
-      (Lp.compMeasurePreserving Space.oneEquiv Space.oneEquiv_measurePreserving ψ)) x = ψ x
-    rw [hx2, hx1]
-    simp
+    refine (Lp.compMeasurePreserving_comp_apply (g := ψ) Space.oneEquiv_measurePreserving
+      Space.oneEquiv_symm_measurePreserving).symm.trans ?_
+    simp only [LinearIsometryEquiv.self_comp_symm, Lp.compMeasurePreserving_id_apply]
   norm_map' ψ := (Lp.compMeasurePreservingₗᵢ (E := ℂ) (p := 2) ℂ Space.oneEquiv.symm
     Space.oneEquiv_symm_measurePreserving).norm_map ψ
 
@@ -279,26 +264,21 @@ span of the eigenstates `Q.eigenstate (fun _ => n)` ($n \in \mathbb{N}$) is all 
 theorem eigenstates_complete_oneDim (Q : HarmonicOscillator 1) :
     (Submodule.span ℂ
       (Set.range (fun n : ℕ => (Q.eigenstate (fun _ => n) : Q.HS)))).topologicalClosure = ⊤ := by
-  rw [Submodule.topologicalClosure_eq_top_iff]
-  refine (Submodule.eq_bot_iff _).mpr ?_
+  rw [Submodule.topologicalClosure_eq_top_iff, Submodule.eq_bot_iff]
   intro ψ hψ
-  let S₁ : Submodule ℂ OneDimension.HilbertSpace :=
-    Submodule.span ℂ (Set.range (fun n : ℕ =>
-      OneDimension.HilbertSpace.mk ((Q.oneDim 0).eigenfunction_memHS n)))
-  have hψ' : spaceOneHilbertEquiv ψ ∈ S₁ᗮ := by
-    rw [Submodule.mem_orthogonal']
-    intro u hu
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hu
-    · rintro _ ⟨n, rfl⟩
-      dsimp only
-      rw [← spaceOneHilbertEquiv_eigenstate Q n, spaceOneHilbertEquiv.inner_map_map]
-      exact (Submodule.mem_orthogonal' _ _).mp hψ _ (Submodule.subset_span ⟨n, rfl⟩)
-    · simp
-    · intro x y _ _ hx hy; rw [inner_add_right, hx, hy, add_zero]
-    · intro c x _ hx; rw [inner_smul_right, hx, mul_zero]
-  have hbot : S₁ᗮ = ⊥ :=
-    Submodule.topologicalClosure_eq_top_iff.mp (oneDim_eigenfunction_completeness (Q.oneDim 0))
-  rw [hbot] at hψ'
+  have hspan : Submodule.span ℂ (Set.range fun n : ℕ =>
+      OneDimension.HilbertSpace.mk ((Q.oneDim 0).eigenfunction_memHS n)) ≤
+        (ℂ ∙ spaceOneHilbertEquiv ψ)ᗮ := by
+    refine Submodule.span_le.2 ?_
+    rintro _ ⟨n, rfl⟩
+    dsimp only
+    rw [SetLike.mem_coe, Submodule.mem_orthogonal_singleton_iff_inner_right,
+      ← spaceOneHilbertEquiv_eigenstate Q n, spaceOneHilbertEquiv.inner_map_map]
+    exact (Submodule.mem_orthogonal' _ _).mp hψ _ (Submodule.subset_span ⟨n, rfl⟩)
+  have hψ' := (Submodule.mem_orthogonal' _ _).2 fun u hu =>
+    Submodule.mem_orthogonal_singleton_iff_inner_right.1 (hspan hu)
+  rw [Submodule.topologicalClosure_eq_top_iff.mp (oneDim_eigenfunction_completeness (Q.oneDim 0))]
+    at hψ'
   exact spaceOneHilbertEquiv.injective (by simpa using hψ')
 
 /-!
@@ -312,11 +292,7 @@ lemma eigenstates_orthonormal_nat (Q : HarmonicOscillator 1) :
     Orthonormal ℂ (fun n : ℕ => (Q.eigenstate (fun _ => n) : Q.HS)) := by
   rw [orthonormal_iff_ite]
   intro m n
-  rw [Q.eigenstates_orthonormal]
-  by_cases hmn : m = n
-  · subst hmn; simp [KroneckerDelta.kroneckerDelta]
-  · have hne : (fun _ : Fin 1 => m) ≠ (fun _ : Fin 1 => n) := fun h => hmn (congrFun h 0)
-    simp [KroneckerDelta.kroneckerDelta, hmn, hne]
+  simp [Q.eigenstates_orthonormal, KroneckerDelta.kroneckerDelta, funext_iff]
 
 /-- **The Hermite Hilbert basis of $L^2(\mathbb{R})$.** For any 1D harmonic oscillator
 `Q : HarmonicOscillator 1`, the eigenstates `Q.eigenstate (fun _ => n)` ($n \in \mathbb{N}$) form
@@ -453,14 +429,8 @@ lemma inner_eigenstate_lowering (Q : HarmonicOscillator 1) (m n : ℕ) :
     map_smul, Submodule.coe_smul, inner_smul_right]
   rw [← HarmonicOscillator.eigenstate_eq, ← HarmonicOscillator.eigenstate_eq,
     Q.eigenstates_orthonormal]
-  unfold loweringMatrix
-  rcases n with _ | n
-  · simp [KroneckerDelta.kroneckerDelta]
-  · simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
-    by_cases h : m = n
-    · subst h; simp [KroneckerDelta.kroneckerDelta]
-    · have hne : (fun _ : Fin 1 => m) ≠ (fun _ : Fin 1 => n) := fun he => h (congrFun he 0)
-      simp [KroneckerDelta.kroneckerDelta, hne, h]
+  rcases n with _ | n <;>
+    simp [loweringMatrix, KroneckerDelta.kroneckerDelta, funext_iff]
 
 /-- **Matrix elements of the wave raising operator:**
 $\langle \psi_m, a^\dagger \psi_n \rangle = (A^\dagger)_{m,n}$. -/
@@ -472,11 +442,19 @@ lemma inner_eigenstate_raising (Q : HarmonicOscillator 1) (m n : ℕ) :
     map_smul, Submodule.coe_smul, inner_smul_right]
   rw [← HarmonicOscillator.eigenstate_eq, ← HarmonicOscillator.eigenstate_eq,
     Q.eigenstates_orthonormal]
-  unfold raisingMatrix
-  by_cases h : m = n + 1
-  · subst h; simp [KroneckerDelta.kroneckerDelta]
-  · have hne : (fun _ : Fin 1 => m) ≠ (fun _ : Fin 1 => n + 1) := fun he => h (congrFun he 0)
-    simp [KroneckerDelta.kroneckerDelta, h, hne]
+  simp [raisingMatrix, KroneckerDelta.kroneckerDelta, funext_iff]
+
+private lemma schwartzEquiv_loweringCLM (Q : HarmonicOscillator 1) (n : ℕ) :
+    (schwartzEquiv volume (Q.loweringCLM 0 (Q.eigenfunction (fun _ => n))) : Q.HS) =
+      Q.loweringOperator 0 (Q.eigenstate (fun _ => n)) := by
+  rw [HarmonicOscillator.loweringOperator_apply, HarmonicOscillator.eigenstate_eq,
+    LinearEquiv.symm_apply_apply]
+
+private lemma schwartzEquiv_raisingCLM (Q : HarmonicOscillator 1) (n : ℕ) :
+    (schwartzEquiv volume (Q.raisingCLM 0 (Q.eigenfunction (fun _ => n))) : Q.HS) =
+      Q.raisingOperator 0 (Q.eigenstate (fun _ => n)) := by
+  rw [HarmonicOscillator.raisingOperator_apply, HarmonicOscillator.eigenstate_eq,
+    LinearEquiv.symm_apply_apply]
 
 /-- **Wave-to-matrix correspondence for the position operator:** in the Hermite eigenbasis, the
 wave multiplication operator $\hat{x}$ has exact matrix elements equal to the Heisenberg–Born–Jordan
@@ -489,15 +467,8 @@ theorem inner_eigenstate_position (Q : HarmonicOscillator 1) (m n : ℕ) :
   rw [hpos]
   simp only [_root_.smul_apply, _root_.add_apply, map_smul, map_add,
     Submodule.coe_smul, Submodule.coe_add, inner_smul_right, inner_add_right]
-  have hL : (schwartzEquiv volume (Q.loweringCLM 0 (Q.eigenfunction (fun _ => n))) : Q.HS) =
-      Q.loweringOperator 0 (Q.eigenstate (fun _ => n)) := by
-    rw [HarmonicOscillator.loweringOperator_apply, HarmonicOscillator.eigenstate_eq,
-      LinearEquiv.symm_apply_apply]
-  have hR : (schwartzEquiv volume (Q.raisingCLM 0 (Q.eigenfunction (fun _ => n))) : Q.HS) =
-      Q.raisingOperator 0 (Q.eigenstate (fun _ => n)) := by
-    rw [HarmonicOscillator.raisingOperator_apply, HarmonicOscillator.eigenstate_eq,
-      LinearEquiv.symm_apply_apply]
-  rw [hL, hR, inner_eigenstate_lowering, inner_eigenstate_raising, positionMatrix]
+  rw [schwartzEquiv_loweringCLM, schwartzEquiv_raisingCLM, inner_eigenstate_lowering,
+    inner_eigenstate_raising, positionMatrix]
 
 /-- **Wave-to-matrix correspondence for the momentum operator:** in the Hermite eigenbasis, the
 wave differential operator $\hat{p} = -i\hbar\frac{d}{dx}$ has exact matrix elements equal to the
@@ -508,16 +479,8 @@ theorem inner_eigenstate_momentum (Q : HarmonicOscillator 1) (m n : ℕ) :
   simp only [momentumOperator_apply, HarmonicOscillator.eigenstate_eq, LinearEquiv.symm_apply_apply,
     Q.momentum_eq_raising_sub_lowering 0, _root_.smul_apply, _root_.sub_apply, map_smul, map_sub,
     Submodule.coe_smul, Submodule.coe_sub, inner_smul_right, inner_sub_right]
-  have hL : (schwartzEquiv volume (Q.loweringCLM 0 (Q.eigenfunction (fun _ => n))) : Q.HS) =
-      Q.loweringOperator 0 (Q.eigenstate (fun _ => n)) := by
-    rw [HarmonicOscillator.loweringOperator_apply, HarmonicOscillator.eigenstate_eq,
-      LinearEquiv.symm_apply_apply]
-  have hR : (schwartzEquiv volume (Q.raisingCLM 0 (Q.eigenfunction (fun _ => n))) : Q.HS) =
-      Q.raisingOperator 0 (Q.eigenstate (fun _ => n)) := by
-    rw [HarmonicOscillator.raisingOperator_apply, HarmonicOscillator.eigenstate_eq,
-      LinearEquiv.symm_apply_apply]
-  rw [hL, hR, ← HarmonicOscillator.eigenstate_eq, inner_eigenstate_raising,
-    inner_eigenstate_lowering, momentumMatrix]
+  rw [schwartzEquiv_loweringCLM, schwartzEquiv_raisingCLM, ← HarmonicOscillator.eigenstate_eq,
+    inner_eigenstate_raising, inner_eigenstate_lowering, momentumMatrix]
 
 /-- **Wave-to-matrix correspondence for the harmonic oscillator Hamiltonian:** in the Hermite
 eigenbasis, the wave Hamiltonian $\hat{H} = \frac{\hat{p}^2}{2m} + \frac{1}{2}m\omega^2 \hat{x}^2$
@@ -527,11 +490,7 @@ theorem inner_eigenstate_hamiltonian (Q : HarmonicOscillator 1) (m n : ℕ) :
         Q.hamiltonian ⟨Q.eigenstate (fun _ => n), Q.eigenstate_mem_hamiltonian_domain _⟩⟫_ℂ =
       hamiltonianMatrix Q m n := by
   rw [Q.hamiltonian_eigenstate, inner_smul_right, Q.eigenstates_orthonormal]
-  unfold hamiltonianMatrix
-  by_cases h : m = n
-  · subst h; simp [KroneckerDelta.kroneckerDelta]
-  · have hne : (fun _ : Fin 1 => m) ≠ (fun _ : Fin 1 => n) := fun he => h (congrFun he 0)
-    simp [KroneckerDelta.kroneckerDelta, h, hne]
+  simp [hamiltonianMatrix, KroneckerDelta.kroneckerDelta, funext_iff]
 
 /-- **Intertwining of wave position with the Heisenberg position matrix on eigenstates.** -/
 lemma waveToMatrixEquiv_position_eigenstate (Q : HarmonicOscillator 1) (m n : ℕ) :
@@ -551,43 +510,35 @@ lemma waveToMatrixEquiv_hamiltonian_eigenstate (Q : HarmonicOscillator 1) (m n :
       hamiltonianMatrix Q m n := by
   rw [waveToMatrixEquiv_apply, inner_eigenstate_hamiltonian]
 
-/-- Helper computing finite matrix products of `loweringMatrix` and `raisingMatrix`. -/
-private lemma tsum_lowering_mul_raising (m n : ℕ) :
-    (∑' k : ℕ, loweringMatrix m k * raisingMatrix k n) =
-      if m = n then ((n : ℂ) + 1) else 0 := by
-  rw [tsum_eq_single (m + 1)]
-  · unfold loweringMatrix raisingMatrix
-    simp only [↓reduceIte]
-    by_cases h : m = n
+private lemma hasSum_lowering_mul_raising (m n : ℕ) :
+    HasSum (fun k : ℕ => loweringMatrix m k * raisingMatrix k n)
+      (if m = n then ((n : ℂ) + 1) else 0) := by
+  convert hasSum_single (f := fun k : ℕ => loweringMatrix m k * raisingMatrix k n) (m + 1)
+    (fun k hk => by simp [loweringMatrix, hk.symm]) using 1
+  split_ifs with h
+  · subst h
+    simp only [loweringMatrix, raisingMatrix, ↓reduceIte, Nat.cast_add, Nat.cast_one]
+    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]
+    push_cast; rfl
+  · simp [raisingMatrix, h]
+
+private lemma hasSum_raising_mul_lowering (m n : ℕ) :
+    HasSum (fun k : ℕ => raisingMatrix m k * loweringMatrix k n)
+      (if m = n then (n : ℂ) else 0) := by
+  convert hasSum_single (f := fun k : ℕ => raisingMatrix m k * loweringMatrix k n) (m - 1)
+    (fun k hk => by simp [raisingMatrix, show m ≠ k + 1 by lia]) using 1
+  rcases m with _ | m
+  · simp +contextual [raisingMatrix, eq_comm]
+  · split_ifs with h
     · subst h
-      simp only [↓reduceIte, Nat.cast_add, Nat.cast_one]
+      simp only [loweringMatrix, raisingMatrix, Nat.add_sub_cancel, ↓reduceIte, Nat.cast_add,
+        Nat.cast_one]
       rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]
       push_cast; rfl
-    · simp [h]
-  · intro k hk
-    unfold loweringMatrix
-    simp [Ne.symm hk]
+    · simp [loweringMatrix, h]
 
-private lemma tsum_raising_mul_lowering (m n : ℕ) :
-    (∑' k : ℕ, raisingMatrix m k * loweringMatrix k n) =
-      if m = n then (n : ℂ) else 0 := by
-  rcases m with _ | m
-  · simp only [raisingMatrix, Nat.zero_ne_add_one, ↓reduceIte, zero_mul, tsum_zero]
-    by_cases h : 0 = n
-    · subst h; simp
-    · simp [h]
-  · rw [tsum_eq_single m]
-    · unfold raisingMatrix loweringMatrix
-      simp only [↓reduceIte]
-      by_cases h : m + 1 = n
-      · subst h
-        simp only [↓reduceIte, Nat.cast_add, Nat.cast_one]
-        rw [← Complex.ofReal_mul, Real.mul_self_sqrt (by positivity)]
-        push_cast; rfl
-      · simp [h]
-    · intro k hk
-      unfold raisingMatrix
-      simp [hk.symm]
+private lemma sqrt_two_ofReal_ne_zero : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 :=
+  Complex.ofReal_ne_zero.2 (by positivity)
 
 /-- **Heisenberg–Born–Jordan matrix canonical commutation relation.** For any 1D harmonic
 oscillator `Q : HarmonicOscillator 1` and all $m, n \in \mathbb{N}$, the Heisenberg position
@@ -604,52 +555,15 @@ theorem matrix_canonical_commutation_relation (Q : HarmonicOscillator 1) (m n : 
           (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ))) =
         I * (ℏ : ℂ) / 2 := by
     have hξ := Q.ξ_ofReal_ne_zero 0
-    have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-    have hs2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := HarmonicOscillator.sqrt_two_sq_ofReal
-    field_simp [hξ, hs]
-    rw [hs2]
-  have hterm : ∀ k : ℕ,
-      positionMatrix Q m k * momentumMatrix Q k n - momentumMatrix Q m k * positionMatrix Q k n =
-        (I * (ℏ : ℂ)) * (loweringMatrix m k * raisingMatrix k n -
-          raisingMatrix m k * loweringMatrix k n) := by
-    intro k
-    unfold positionMatrix momentumMatrix
-    calc
-      ((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ) * (loweringMatrix m k + raisingMatrix m k) *
-          (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ)) *
-            (raisingMatrix k n - loweringMatrix k n)) -
-        I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ)) *
-            (raisingMatrix m k - loweringMatrix m k) *
-          (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ) * (loweringMatrix k n + raisingMatrix k n))
-        = (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ) *
-            (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ)))) *
-          ((loweringMatrix m k + raisingMatrix m k) * (raisingMatrix k n - loweringMatrix k n) -
-            (raisingMatrix m k - loweringMatrix m k) *
-              (loweringMatrix k n + raisingMatrix k n)) := by
-            ring
-      _ = (I * (ℏ : ℂ) / 2) *
-          (2 * (loweringMatrix m k * raisingMatrix k n -
-            raisingMatrix m k * loweringMatrix k n)) := by
-            rw [hcoeff]; congr 1; ring
-      _ = I * (ℏ : ℂ) * (loweringMatrix m k * raisingMatrix k n -
-            raisingMatrix m k * loweringMatrix k n) := by ring
-  simp_rw [hterm]
-  rw [tsum_mul_left]
-  have hs1 : Summable (fun k : ℕ => loweringMatrix m k * raisingMatrix k n) :=
-    summable_of_ne_finset_zero (s := {m + 1}) fun k hk => by
-      simp only [Finset.mem_singleton] at hk
-      unfold loweringMatrix; simp [Ne.symm hk]
-  have hs2 : Summable (fun k : ℕ => raisingMatrix m k * loweringMatrix k n) :=
-    summable_of_ne_finset_zero (s := {m - 1}) fun k hk => by
-      simp only [Finset.mem_singleton] at hk
-      unfold raisingMatrix
-      have : m ≠ k + 1 := by omega
-      simp [this]
-  rw [hs1.tsum_sub hs2, tsum_lowering_mul_raising, tsum_raising_mul_lowering]
-  by_cases h : m = n
-  · subst h; simp
-  · simp [h]
+    have hs := sqrt_two_ofReal_ne_zero
+    rw [← HarmonicOscillator.sqrt_two_sq_ofReal]
+    field_simp
+  refine (((hasSum_lowering_mul_raising m n).sub (hasSum_raising_mul_lowering m n)).mul_left
+    (I * (ℏ : ℂ))).congr_fun (fun k => ?_) |>.tsum_eq.trans ?_
+  · rw [positionMatrix, momentumMatrix, momentumMatrix, positionMatrix]
+    linear_combination (2 * (loweringMatrix m k * raisingMatrix k n -
+      raisingMatrix m k * loweringMatrix k n)) * hcoeff
+  · split_ifs <;> simp
 
 /-- **Heisenberg–Born–Jordan matrix Hamiltonian identity.** For any 1D harmonic oscillator
 `Q : HarmonicOscillator 1` and all $m, n \in \mathbb{N}$,
@@ -661,32 +575,24 @@ theorem matrix_hamiltonian_eq_kinetic_add_potential (Q : HarmonicOscillator 1) (
         ((2⁻¹ * Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) *
           (∑' k : ℕ, positionMatrix Q m k * positionMatrix Q k n) =
       hamiltonianMatrix Q m n := by
-  have hsP : Summable (fun k : ℕ => momentumMatrix Q m k * momentumMatrix Q k n) :=
+  have hfin (A B : ℕ → ℕ → ℂ) (hA : ∀ k, k ≠ m + 1 → k ≠ m - 1 → A m k = 0) :
+      Summable fun k => A m k * B k n :=
     summable_of_ne_finset_zero (s := {m + 1, m - 1}) fun k hk => by
       simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-      have h1 : loweringMatrix m k = 0 := by unfold loweringMatrix; simp [Ne.symm hk.1]
-      have h2 : raisingMatrix m k = 0 := by
-        unfold raisingMatrix; have : m ≠ k + 1 := by omega
-        simp [this]
-      simp [momentumMatrix, h1, h2]
-  have hsQ : Summable (fun k : ℕ => positionMatrix Q m k * positionMatrix Q k n) :=
-    summable_of_ne_finset_zero (s := {m + 1, m - 1}) fun k hk => by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-      have h1 : loweringMatrix m k = 0 := by unfold loweringMatrix; simp [Ne.symm hk.1]
-      have h2 : raisingMatrix m k = 0 := by
-        unfold raisingMatrix; have : m ≠ k + 1 := by omega
-        simp [this]
-      simp [positionMatrix, h1, h2]
+      rw [hA k hk.1 hk.2, zero_mul]
+  have hsP := hfin (momentumMatrix Q) (momentumMatrix Q) fun k h1 h2 => by
+    simp [momentumMatrix, loweringMatrix, raisingMatrix, h1.symm, show m ≠ k + 1 by lia]
+  have hsQ := hfin (positionMatrix Q) (positionMatrix Q) fun k h1 h2 => by
+    simp [positionMatrix, loweringMatrix, raisingMatrix, h1.symm, show m ≠ k + 1 by lia]
   rw [← tsum_mul_left, ← tsum_mul_left, ← (hsP.mul_left _).tsum_add (hsQ.mul_left _)]
+  have hξ := Q.ξ_sq_mul_ofReal 0
+  have hξ0 := Q.ξ_ofReal_ne_zero 0
+  have hm0 : ((Q.m : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Q.m_ne_zero
+  have hs := sqrt_two_ofReal_ne_zero
+  have hs2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := HarmonicOscillator.sqrt_two_sq_ofReal
   have hc1 :
       ((2 * Q.m : ℝ) : ℂ)⁻¹ * (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ))) ^ 2 =
         -((ℏ * Q.ω 0 : ℝ) : ℂ) / 4 := by
-    have hξ := Q.ξ_sq_mul_ofReal 0
-    have hξ0 := Q.ξ_ofReal_ne_zero 0
-    have hm0 : ((Q.m : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Q.m_ne_zero
-    have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-    have hs2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := HarmonicOscillator.sqrt_two_sq_ofReal
     push_cast
     rw [← hξ]
     field_simp [hξ0, hm0, hs]
@@ -695,62 +601,23 @@ theorem matrix_hamiltonian_eq_kinetic_add_potential (Q : HarmonicOscillator 1) (
   have hc2 :
       ((2⁻¹ * Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) * (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ)) ^ 2 =
         ((ℏ * Q.ω 0 : ℝ) : ℂ) / 4 := by
-    have hξ := Q.ξ_sq_mul_ofReal 0
-    have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-    have hs2 : ((Real.sqrt 2 : ℝ) : ℂ) ^ 2 = 2 := HarmonicOscillator.sqrt_two_sq_ofReal
     push_cast
     rw [← hξ]
     field_simp [hs]
     rw [hs2]
     ring
-  have hterm : ∀ k : ℕ,
-      ((2 * Q.m : ℝ) : ℂ)⁻¹ * (momentumMatrix Q m k * momentumMatrix Q k n) +
-        ((2⁻¹ * Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) * (positionMatrix Q m k * positionMatrix Q k n) =
-        (((ℏ * Q.ω 0 : ℝ) : ℂ) / 2) *
-          (loweringMatrix m k * raisingMatrix k n + raisingMatrix m k * loweringMatrix k n) := by
-    intro k
-    unfold momentumMatrix positionMatrix
-    have h1 :
-        ((2 * Q.m : ℝ) : ℂ)⁻¹ *
-            ((I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ)) *
-                (raisingMatrix m k - loweringMatrix m k)) *
-              (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ)) *
-                (raisingMatrix k n - loweringMatrix k n))) =
-          (((2 * Q.m : ℝ) : ℂ)⁻¹ * (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ))) ^ 2) *
-            ((raisingMatrix m k - loweringMatrix m k) *
-              (raisingMatrix k n - loweringMatrix k n)) := by
+  refine (((hasSum_lowering_mul_raising m n).add (hasSum_raising_mul_lowering m n)).mul_left
+    (((ℏ * Q.ω 0 : ℝ) : ℂ) / 2)).congr_fun (fun k => ?_) |>.tsum_eq.trans ?_
+  · rw [positionMatrix, momentumMatrix, momentumMatrix, positionMatrix]
+    linear_combination (raisingMatrix m k - loweringMatrix m k) *
+      (raisingMatrix k n - loweringMatrix k n) * hc1 +
+      (loweringMatrix m k + raisingMatrix m k) * (loweringMatrix k n + raisingMatrix k n) * hc2
+  · rw [hamiltonianMatrix]
+    split_ifs
+    · simp only [HarmonicOscillator.eigenEnergy_eq, Fin.sum_univ_one]
+      push_cast
       ring
-    have h2 :
-        ((2⁻¹ * Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) *
-            ((((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ) * (loweringMatrix m k + raisingMatrix m k)) *
-              (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ) * (loweringMatrix k n + raisingMatrix k n))) =
-          (((2⁻¹ * Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) * (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ)) ^ 2) *
-            ((loweringMatrix m k + raisingMatrix m k) *
-              (loweringMatrix k n + raisingMatrix k n)) := by
-      ring
-    rw [h1, h2, hc1, hc2]
-    ring
-  simp_rw [hterm]
-  rw [tsum_mul_left]
-  have hs1 : Summable (fun k : ℕ => loweringMatrix m k * raisingMatrix k n) :=
-    summable_of_ne_finset_zero (s := {m + 1}) fun k hk => by
-      simp only [Finset.mem_singleton] at hk
-      unfold loweringMatrix; simp [Ne.symm hk]
-  have hs2 : Summable (fun k : ℕ => raisingMatrix m k * loweringMatrix k n) :=
-    summable_of_ne_finset_zero (s := {m - 1}) fun k hk => by
-      simp only [Finset.mem_singleton] at hk
-      unfold raisingMatrix
-      have : m ≠ k + 1 := by omega
-      simp [this]
-  rw [hs1.tsum_add hs2, tsum_lowering_mul_raising, tsum_raising_mul_lowering]
-  unfold hamiltonianMatrix
-  by_cases h : m = n
-  · subst h
-    simp only [↓reduceIte, HarmonicOscillator.eigenEnergy_eq, Fin.sum_univ_one]
-    push_cast
-    ring
-  · simp [h]
+    · simp
 
 /-!
 
@@ -765,12 +632,12 @@ lemma unitaryConj_symm_unitaryConj {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     (u : H ≃ₗᵢ[ℂ] H') (A : H →ₗ.[ℂ] H) :
-    LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A) = A := by
+    LinearIsometryEquiv.unitaryConj u.symm (LinearIsometryEquiv.unitaryConj u A) = A := by
   apply LinearPMap.ext
   · ext x
-    simp [LinearPMap.mem_unitaryConj_domain_iff]
+    simp [LinearIsometryEquiv.mem_unitaryConj_domain_iff]
   · intro x hx hg
-    simp only [LinearPMap.unitaryConj_apply, LinearIsometryEquiv.symm_symm,
+    simp only [LinearIsometryEquiv.unitaryConj_map_apply, LinearIsometryEquiv.symm_symm,
       LinearIsometryEquiv.symm_apply_apply]
 
 /-- Unitary conjugation is monotone in the extension order on partially-defined operators. -/
@@ -778,9 +645,9 @@ lemma unitaryConj_mono {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H']
     (u : H ≃ₗᵢ[ℂ] H') {A B : H →ₗ.[ℂ] H} (h : A ≤ B) :
-    LinearPMap.unitaryConj u A ≤ LinearPMap.unitaryConj u B := by
+    LinearIsometryEquiv.unitaryConj u A ≤ LinearIsometryEquiv.unitaryConj u B := by
   refine ⟨fun x hx => h.1 hx, fun x y hxy => ?_⟩
-  simp only [LinearPMap.unitaryConj_apply]
+  simp only [LinearIsometryEquiv.unitaryConj_map_apply]
   congr 1
   exact h.2 (congrArg u.symm hxy)
 
@@ -790,15 +657,17 @@ lemma unitaryConj_adjoint {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hdense : A.HasDenseDomain) :
-    (LinearPMap.unitaryConj u A).adjoint = LinearPMap.unitaryConj u A.adjoint := by
-  have hdense' : (LinearPMap.unitaryConj u A).HasDenseDomain :=
-    hdense.unitaryConj_dense_domain
+    (LinearIsometryEquiv.unitaryConj u A).adjoint =
+      LinearIsometryEquiv.unitaryConj u A.adjoint := by
+  have hdense' : (LinearIsometryEquiv.unitaryConj u A).HasDenseDomain :=
+    hdense.unitaryConj u
   apply le_antisymm
   · have h1 : A.IsFormalAdjoint
-        (LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A).adjoint) := by
+        (LinearIsometryEquiv.unitaryConj u.symm (LinearIsometryEquiv.unitaryConj u A).adjoint) := by
       have hfa := ((LinearPMap.adjoint_isFormalAdjoint hdense').unitaryConj (u := u.symm)).symm
       rwa [unitaryConj_symm_unitaryConj] at hfa
-    have h2 : LinearPMap.unitaryConj u.symm (LinearPMap.unitaryConj u A).adjoint ≤ A.adjoint :=
+    have h2 : LinearIsometryEquiv.unitaryConj u.symm
+        (LinearIsometryEquiv.unitaryConj u A).adjoint ≤ A.adjoint :=
       h1.le_adjoint hdense
     have h3 := unitaryConj_mono u h2
     exact (unitaryConj_symm_unitaryConj u.symm _).symm.trans_le h3
@@ -810,7 +679,7 @@ lemma isSelfAdjoint_unitaryConj {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : IsSelfAdjoint A) :
-    IsSelfAdjoint (LinearPMap.unitaryConj u A) := by
+    IsSelfAdjoint (LinearIsometryEquiv.unitaryConj u A) := by
   rw [LinearPMap.isSelfAdjoint_def, unitaryConj_adjoint u hA.dense_domain,
     LinearPMap.isSelfAdjoint_def.mp hA]
 
@@ -820,12 +689,13 @@ lemma unitaryConj_closure {H H' : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H} (hA : A.IsUnbounded) :
-    (LinearPMap.unitaryConj u A).closure = LinearPMap.unitaryConj u A.closure := by
-  have hA' : (LinearPMap.unitaryConj u A).IsUnbounded := by
-    refine ⟨hA.1.unitaryConj_dense_domain, ?_⟩
+    (LinearIsometryEquiv.unitaryConj u A).closure =
+      LinearIsometryEquiv.unitaryConj u A.closure := by
+  have hA' : (LinearIsometryEquiv.unitaryConj u A).IsUnbounded := by
+    refine ⟨hA.1.unitaryConj u, ?_⟩
     exact LinearPMap.isClosable_of_exists_dense_formalAdjoint
-      hA.1.unitaryConj_dense_domain
-      ⟨LinearPMap.unitaryConj u A.adjoint, hA.adjoint.1.unitaryConj_dense_domain,
+      (hA.1.unitaryConj u)
+      ⟨LinearIsometryEquiv.unitaryConj u A.adjoint, hA.adjoint.1.unitaryConj u,
         (LinearPMap.adjoint_isFormalAdjoint hA.1).unitaryConj (u := u)⟩
   rw [← hA'.adjoint_adjoint_eq_closure, unitaryConj_adjoint u hA.1,
     unitaryConj_adjoint u hA.adjoint.1, hA.adjoint_adjoint_eq_closure]
@@ -836,7 +706,7 @@ lemma isEssentiallySelfAdjoint_unitaryConj {H H' : Type*}
     [NormedAddCommGroup H'] [InnerProductSpace ℂ H'] [CompleteSpace H']
     (u : H ≃ₗᵢ[ℂ] H') {A : H →ₗ.[ℂ] H}
     (hA : A.IsEssentiallySelfAdjoint) :
-    (LinearPMap.unitaryConj u A).IsEssentiallySelfAdjoint := by
+    (LinearIsometryEquiv.unitaryConj u A).IsEssentiallySelfAdjoint := by
   rw [LinearPMap.isEssentiallySelfAdjoint_def, unitaryConj_closure u hA.isUnbounded]
   exact isSelfAdjoint_unitaryConj u hA
 
@@ -877,11 +747,13 @@ def matrixDiagonalOp (E : ℕ → ℝ) : ℓ²(ℕ, ℂ) →ₗ.[ℂ] ℓ²(ℕ,
     toFun c := ⟨fun n => (E n : ℂ) * c.1 n, c.2⟩
     map_add' c d := by
       ext n
-      simp only [lp.coeFn_add, Pi.add_apply, Submodule.coe_add]
+      change (E n : ℂ) * ((c : ℓ²(ℕ, ℂ)) + (d : ℓ²(ℕ, ℂ))) n = (E n : ℂ) * c.1 n + (E n : ℂ) * d.1 n
+      rw [lp.coeFn_add, Pi.add_apply]
       ring
     map_smul' a c := by
       ext n
-      simp only [lp.coeFn_smul, Pi.smul_apply, Submodule.coe_smul, smul_eq_mul, RingHom.id_apply]
+      change (E n : ℂ) * (a • (c : ℓ²(ℕ, ℂ))) n = a * ((E n : ℂ) * c.1 n)
+      rw [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
       ring
   }
 
@@ -917,21 +789,10 @@ def finiteBasisSpan : Submodule ℂ (ℓ²(ℕ, ℂ)) :=
 lemma finiteBasisSpan_dense : Dense (finiteBasisSpan : Set (ℓ²(ℕ, ℂ))) := by
   let e : HilbertBasis ℕ ℂ (ℓ²(ℕ, ℂ)) :=
     HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℂ (ℓ²(ℕ, ℂ)))
-  have hrange : Set.range e = Set.range (fun n : ℕ => lp.single 2 n (1 : ℂ)) := by
-    ext x
-    simp only [Set.mem_range]
-    constructor
-    · rintro ⟨n, rfl⟩
-      exact ⟨n, e.repr_symm_single n⟩
-    · rintro ⟨n, rfl⟩
-      exact ⟨n, (e.repr_symm_single n).symm⟩
-  have htop : finiteBasisSpan.topologicalClosure = ⊤ := by
-    unfold finiteBasisSpan
-    rw [← hrange]
-    exact e.dense_span
-  intro x
-  have hx : x ∈ (finiteBasisSpan.topologicalClosure : Set (ℓ²(ℕ, ℂ))) := by rw [htop]; trivial
-  exact hx
+  have he : ⇑e = fun n : ℕ => lp.single 2 n (1 : ℂ) := funext fun n => e.repr_symm_single n ▸ rfl
+  have h := e.dense_span
+  rw [he] at h
+  exact Submodule.dense_iff_topologicalClosure_eq_top.2 h
 
 /-- `matrixDiagonalOp E` has dense domain in $\ell^2(\mathbb{N}, \mathbb{C})$. -/
 lemma matrixDiagonalOp_hasDenseDomain (E : ℕ → ℝ) : (matrixDiagonalOp E).HasDenseDomain := by
@@ -951,37 +812,20 @@ private lemma matrixDiagonalOp_shift_surjective (E : ℕ → ℝ) (s : ℝ) (hs 
     (matrixDiagonalOp E + ((s : ℂ) * I) • (1 : ℓ²(ℕ, ℂ) →ₗ.[ℂ] ℓ²(ℕ, ℂ))).toFun.range = ⊤ := by
   rw [LinearMap.range_eq_top]
   intro y
-  have hsq_norm : ∀ n : ℕ, ‖(E n : ℂ) + (s : ℂ) * I‖ ^ 2 = (E n) ^ 2 + 1 := fun n => by
-    rw [← Complex.normSq_eq_norm_sq]
-    simp only [Complex.normSq_apply, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-      Complex.I_re, mul_zero, Complex.ofReal_im, Complex.I_im, mul_one, sub_zero, add_zero,
-      Complex.add_im, Complex.mul_im, zero_add]
-    nlinarith [hs]
-  have hden_pos : ∀ n : ℕ, 1 ≤ ‖(E n : ℂ) + (s : ℂ) * I‖ := by
-    intro n
-    have hsq := hsq_norm n
-    nlinarith [norm_nonneg ((E n : ℂ) + (s : ℂ) * I), sq_nonneg (E n)]
-  have hden_ne : ∀ n : ℕ, (E n : ℂ) + (s : ℂ) * I ≠ 0 := fun n h => by
-    have := hden_pos n
-    rw [h, norm_zero] at this
-    linarith
-  have hc_mem : Memℓp (fun n : ℕ => y n / ((E n : ℂ) + (s : ℂ) * I)) 2 := by
-    refine y.2.mono' fun n => ?_
+  have hre (n : ℕ) : |E n| ≤ ‖(E n : ℂ) + (s : ℂ) * I‖ := by
+    simpa using Complex.abs_re_le_norm ((E n : ℂ) + (s : ℂ) * I)
+  have hden_pos (n : ℕ) : 1 ≤ ‖(E n : ℂ) + (s : ℂ) * I‖ := by
+    have h : |s| = 1 := (pow_eq_one_iff_of_nonneg (abs_nonneg s) two_ne_zero).1 (by rwa [sq_abs])
+    simpa [h] using Complex.abs_im_le_norm ((E n : ℂ) + (s : ℂ) * I)
+  have hden_ne (n : ℕ) : (E n : ℂ) + (s : ℂ) * I ≠ 0 :=
+    norm_pos_iff.1 (zero_lt_one.trans_le (hden_pos n))
+  let c : ℓ²(ℕ, ℂ) := ⟨fun n => y n / ((E n : ℂ) + (s : ℂ) * I), y.2.mono' fun n => by
     rw [norm_div]
-    exact div_le_self (norm_nonneg _) (hden_pos n)
-  let c : ℓ²(ℕ, ℂ) := ⟨fun n => y n / ((E n : ℂ) + (s : ℂ) * I), hc_mem⟩
-  have hc_dom : c ∈ matrixDiagonalDomain E := by
-    change Memℓp (fun n : ℕ => (E n : ℂ) * (y n / ((E n : ℂ) + (s : ℂ) * I))) 2
-    refine y.2.mono' fun n => ?_
-    rw [norm_mul, norm_div, Complex.norm_real, Real.norm_eq_abs, ← mul_div_assoc, mul_comm |E n|,
-      mul_div_assoc]
-    have hratio : |E n| / ‖(E n : ℂ) + (s : ℂ) * I‖ ≤ 1 := by
-      rw [div_le_one (lt_of_lt_of_le zero_lt_one (hden_pos n))]
-      have hsq := hsq_norm n
-      nlinarith [norm_nonneg ((E n : ℂ) + (s : ℂ) * I), sq_abs (E n)]
-    calc ‖y n‖ * (|E n| / ‖(E n : ℂ) + (s : ℂ) * I‖)
-        ≤ ‖y n‖ * 1 := mul_le_mul_of_nonneg_left hratio (norm_nonneg _)
-      _ = ‖y n‖ := mul_one _
+    exact div_le_self (norm_nonneg _) (hden_pos n)⟩
+  have hc_dom : c ∈ matrixDiagonalDomain E := y.2.mono' fun n => by
+    change ‖(E n : ℂ) * (y n / ((E n : ℂ) + (s : ℂ) * I))‖ ≤ ‖y n‖
+    rw [mul_div_left_comm, norm_mul, norm_div, Complex.norm_real, Real.norm_eq_abs]
+    exact mul_le_of_le_one_right (norm_nonneg _) (div_le_one_of_le₀ (hre n) (norm_nonneg _))
   refine ⟨⟨c, ⟨hc_dom, trivial⟩⟩, ?_⟩
   ext n
   have happ : (matrixDiagonalOp E + ((s : ℂ) * I) • (1 : ℓ²(ℕ, ℂ) →ₗ.[ℂ] ℓ²(ℕ, ℂ))).toFun
@@ -1139,64 +983,22 @@ lemma hamiltonian_hasDenseDomain (Q : HarmonicOscillator 1) : Q.hamiltonian.HasD
 matrix Hamiltonian `matrixDiagonalOpFin (fun n => Q.eigenEnergy (fun _ => n))`. -/
 lemma matrixDiagonalOpFin_le_unitaryConj_hamiltonian (Q : HarmonicOscillator 1) :
     matrixDiagonalOpFin (fun n => Q.eigenEnergy (fun _ => n)) ≤
-      LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian := by
-  let E : ℕ → ℝ := fun n => Q.eigenEnergy (fun _ => n)
-  let H₀ := LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian
-  have hdom : (matrixDiagonalOpFin E).domain ≤ H₀.domain := by
-    rw [matrixDiagonalOpFin_domain]
-    refine Submodule.span_le.mpr ?_
-    rintro _ ⟨n, rfl⟩
-    have hmem : (waveToMatrixEquiv Q).symm (lp.single 2 n (1 : ℂ)) ∈ Q.hamiltonian.domain := by
-      rw [waveToMatrixEquiv_symm_single]
-      exact Q.eigenstate_mem_hamiltonian_domain (fun _ => n)
-    exact (LinearPMap.mem_unitaryConj_domain_iff (waveToMatrixEquiv Q) Q.hamiltonian).mpr hmem
-  refine ⟨hdom, ?_⟩
-  intro x y hxy
-  have hx_mem : (x : ℓ²(ℕ, ℂ)) ∈ finiteBasisSpan :=
-    matrixDiagonalOpFin_domain E ▸ x.2
-  suffices ∀ (z : ℓ²(ℕ, ℂ)) (hz1 : z ∈ (matrixDiagonalOpFin E).domain) (hz2 : z ∈ H₀.domain),
-      matrixDiagonalOpFin E ⟨z, hz1⟩ = H₀ ⟨z, hz2⟩ by
-    have h := this x.1 x.2 (hxy ▸ y.2)
-    have hy' : (⟨x.1, hxy ▸ y.2⟩ : H₀.domain) = y := Subtype.ext hxy
-    rw [hy'] at h
-    exact h
-  intro z hz1 hz2
-  have hz_span : z ∈ finiteBasisSpan := matrixDiagonalOpFin_domain E ▸ hz1
-  revert hz1 hz2
-  refine Submodule.span_induction ?_ ?_ ?_ ?_ hz_span
-  · rintro _ ⟨n, rfl⟩ hz1 hz2
-    have hle := (matrixDiagonalOpFin_le E).2
-      (x := ⟨lp.single 2 n (1 : ℂ), hz1⟩)
-      (y := ⟨lp.single 2 n (1 : ℂ), single_mem_matrixDiagonalDomain E n⟩) rfl
-    rw [hle, matrixDiagonalOp_single]
-    have hconj : H₀ ⟨lp.single 2 n (1 : ℂ), hz2⟩ =
-        waveToMatrixEquiv Q
-          (Q.hamiltonian ⟨(waveToMatrixEquiv Q).symm (lp.single 2 n (1 : ℂ)),
-            (LinearPMap.mem_unitaryConj_domain_iff _ _).mp hz2⟩) := rfl
-    rw [hconj]
-    have hsub : (⟨(waveToMatrixEquiv Q).symm (lp.single 2 n (1 : ℂ)),
-        (LinearPMap.mem_unitaryConj_domain_iff _ _).mp hz2⟩ : Q.hamiltonian.domain) =
-        ⟨Q.eigenstate (fun _ => n), Q.eigenstate_mem_hamiltonian_domain _⟩ :=
-      Subtype.ext (waveToMatrixEquiv_symm_single Q n)
-    rw [hsub, Q.hamiltonian_eigenstate, map_smul, waveToMatrixEquiv_eigenstate]
-  · intro hz1 hz2
-    have h01 : (⟨0, hz1⟩ : (matrixDiagonalOpFin E).domain) = 0 := Subtype.ext rfl
-    have h02 : (⟨0, hz2⟩ : H₀.domain) = 0 := Subtype.ext rfl
-    rw [h01, h02, LinearPMap.map_zero, LinearPMap.map_zero]
-  · intro u v hu hv ihu ihv hz1 hz2
-    have hu1 : u ∈ (matrixDiagonalOpFin E).domain := matrixDiagonalOpFin_domain E ▸ hu
-    have hv1 : v ∈ (matrixDiagonalOpFin E).domain := matrixDiagonalOpFin_domain E ▸ hv
-    have hu2 : u ∈ H₀.domain := hdom hu1
-    have hv2 : v ∈ H₀.domain := hdom hv1
-    have h1 : (⟨u + v, hz1⟩ : (matrixDiagonalOpFin E).domain) = ⟨u, hu1⟩ + ⟨v, hv1⟩ := rfl
-    have h2 : (⟨u + v, hz2⟩ : H₀.domain) = ⟨u, hu2⟩ + ⟨v, hv2⟩ := rfl
-    rw [h1, h2, LinearPMap.map_add, LinearPMap.map_add, ihu hu1 hu2, ihv hv1 hv2]
-  · intro a u hu ihu hz1 hz2
-    have hu1 : u ∈ (matrixDiagonalOpFin E).domain := matrixDiagonalOpFin_domain E ▸ hu
-    have hu2 : u ∈ H₀.domain := hdom hu1
-    have h1 : (⟨a • u, hz1⟩ : (matrixDiagonalOpFin E).domain) = a • ⟨u, hu1⟩ := rfl
-    have h2 : (⟨a • u, hz2⟩ : H₀.domain) = a • ⟨u, hu2⟩ := rfl
-    rw [h1, h2, LinearPMap.map_smul, LinearPMap.map_smul, ihu hu1 hu2]
+      LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian := by
+  refine LinearPMap.le_of_eqLocus_ge ?_
+  rw [matrixDiagonalOpFin_domain]
+  refine Submodule.span_le.2 ?_
+  rintro _ ⟨n, rfl⟩
+  have h1 : lp.single 2 n (1 : ℂ) ∈
+      (matrixDiagonalOpFin (fun n => Q.eigenEnergy (fun _ => n))).domain :=
+    matrixDiagonalOpFin_domain _ ▸ Submodule.subset_span ⟨n, rfl⟩
+  have h2 : (waveToMatrixEquiv Q).symm (lp.single 2 n (1 : ℂ)) ∈ Q.hamiltonian.domain := by
+    rw [waveToMatrixEquiv_symm_single]
+    exact Q.eigenstate_mem_hamiltonian_domain (fun _ => n)
+  refine ⟨h1, h2, ((matrixDiagonalOpFin_le _).2 (x := ⟨_, h1⟩)
+    (y := ⟨_, single_mem_matrixDiagonalDomain _ n⟩) rfl).trans ?_⟩
+  rw [matrixDiagonalOp_single, LinearIsometryEquiv.unitaryConj_map_apply]
+  simp only [waveToMatrixEquiv_symm_single, Q.hamiltonian_eigenstate, map_smul,
+    waveToMatrixEquiv_eigenstate]
 
 /-- **Unitary equivalence of the wave and matrix harmonic oscillator Hamiltonians.** For any 1D
 quantum harmonic oscillator `Q : HarmonicOscillator 1`, conjugating the closure of the wave
@@ -1204,15 +1006,15 @@ Hamiltonian `Q.hamiltonian` on $L^2(\mathbb{R})$ by `waveToMatrixEquiv Q` yields
 self-adjoint diagonal matrix Hamiltonian `matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n))`
 on $\ell^2(\mathbb{N}, \mathbb{C})$. -/
 theorem unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp (Q : HarmonicOscillator 1) :
-    LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure =
+    LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure =
       matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n)) := by
   let E : ℕ → ℝ := fun n => Q.eigenEnergy (fun _ => n)
-  let H₀ := LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian
+  let H₀ := LinearIsometryEquiv.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian
   have hQ_unb : Q.hamiltonian.IsUnbounded :=
     (hamiltonian_isSymmetric Q).isUnbounded_iff_hasDenseDomain.mpr (hamiltonian_hasDenseDomain Q)
   rw [← unitaryConj_closure (waveToMatrixEquiv Q) hQ_unb]
-  have hH₀_sym : H₀.IsSymmetric := (hamiltonian_isSymmetric Q).unitaryConj
-  have hH₀_dense : H₀.HasDenseDomain := (hamiltonian_hasDenseDomain Q).unitaryConj_dense_domain
+  have hH₀_sym : H₀.IsSymmetric := (hamiltonian_isSymmetric Q).unitaryConj _
+  have hH₀_dense : H₀.HasDenseDomain := (hamiltonian_hasDenseDomain Q).unitaryConj _
   have hH₀_clos : H₀.IsClosable := hH₀_sym.isClosable hH₀_dense
   have hfin_le : matrixDiagonalOpFin E ≤ H₀ := matrixDiagonalOpFin_le_unitaryConj_hamiltonian Q
   have h1 : matrixDiagonalOp E ≤ H₀.closure := by
@@ -1237,6 +1039,21 @@ theorem hamiltonian_isEssentiallySelfAdjoint (Q : HarmonicOscillator 1) :
   rw [← unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q, unitaryConj_symm_unitaryConj] at h
   exact h
 
+private lemma mem_hamiltonian_closure_domain_iff (Q : HarmonicOscillator 1) (φ : Q.HS) :
+    φ ∈ Q.hamiltonian.closure.domain ↔
+      waveToMatrixEquiv Q φ ∈ matrixDiagonalDomain (fun n => Q.eigenEnergy (fun _ => n)) := by
+  change _ ↔ _ ∈ (matrixDiagonalOp _).domain
+  rw [← unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp,
+    LinearIsometryEquiv.mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_apply_apply]
+
+private lemma waveToMatrixEquiv_hamiltonian_closure (Q : HarmonicOscillator 1)
+    (φ : Q.hamiltonian.closure.domain) :
+    waveToMatrixEquiv Q (Q.hamiltonian.closure φ) =
+      matrixDiagonalOp (fun n => Q.eigenEnergy (fun _ => n)) ⟨waveToMatrixEquiv Q (φ : Q.HS),
+        (mem_hamiltonian_closure_domain_iff Q φ).1 φ.2⟩ :=
+  (LinearIsometryEquiv.unitaryConj_map_apply' (waveToMatrixEquiv Q) φ).symm.trans
+    ((unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q).le.2 rfl)
+
 /-- **Exact point spectrum of the self-adjoint 1D harmonic oscillator Hamiltonian:** a complex
 number $\mu$ is an eigenvalue of `Q.hamiltonian.closure` if and only if
 $\mu = E_n = \hbar\omega(n + \tfrac{1}{2})$ for some $n \in \mathbb{N}$. -/
@@ -1244,33 +1061,17 @@ theorem hamiltonian_closure_eigenvalue_iff (Q : HarmonicOscillator 1) (μ : ℂ)
     (∃ ψ : Q.hamiltonian.closure.domain, (ψ : Q.HS) ≠ 0 ∧
         Q.hamiltonian.closure ψ = μ • (ψ : Q.HS)) ↔
       μ ∈ Set.range (fun n : ℕ => (Q.eigenEnergy (fun _ => n) : ℂ)) := by
-  let E : ℕ → ℝ := fun n => Q.eigenEnergy (fun _ => n)
-  let U := waveToMatrixEquiv Q
-  have hconj := unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q
   constructor
   · rintro ⟨ψ, hψ0, hψeq⟩
-    have hc_dom : U (ψ : Q.HS) ∈ (matrixDiagonalOp E).domain := by
-      rw [← hconj]
-      exact LinearPMap.map_mem_unitaryConj_domain U Q.hamiltonian.closure ψ
-    have hc_eq : matrixDiagonalOp E ⟨U (ψ : Q.HS), hc_dom⟩ = μ • U (ψ : Q.HS) := by
-      have h1 : LinearPMap.unitaryConj U Q.hamiltonian.closure
-          ⟨U (ψ : Q.HS), LinearPMap.map_mem_unitaryConj_domain U Q.hamiltonian.closure ψ⟩ =
-          U (Q.hamiltonian.closure ψ) :=
-        LinearPMap.unitaryConj_apply_map U Q.hamiltonian.closure ψ
-      have h2 : matrixDiagonalOp E ⟨U (ψ : Q.HS), hc_dom⟩ =
-          LinearPMap.unitaryConj U Q.hamiltonian.closure
-            ⟨U (ψ : Q.HS), LinearPMap.map_mem_unitaryConj_domain U Q.hamiltonian.closure ψ⟩ :=
-        (le_of_eq hconj.symm).2 rfl
-      rw [h2, h1, hψeq, map_smul]
-    have hc_ne : U (ψ : Q.HS) ≠ 0 := fun h => hψ0 (U.injective (by simpa using h))
-    have hex : ∃ n : ℕ, U (ψ : Q.HS) n ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hc_ne (lp.ext (funext h))
-    obtain ⟨n, hn⟩ := hex
-    have hcoord := congrFun (congrArg (fun z : ℓ²(ℕ, ℂ) => (z : ℕ → ℂ)) hc_eq) n
+    have hc := waveToMatrixEquiv_hamiltonian_closure Q ψ
+    rw [hψeq, map_smul] at hc
+    obtain ⟨n, hn⟩ : ∃ n : ℕ, waveToMatrixEquiv Q (ψ : Q.HS) n ≠ 0 := by
+      by_contra! h
+      have h0 : waveToMatrixEquiv Q (ψ : Q.HS) = 0 := lp.ext (funext h)
+      exact hψ0 (by simpa using h0)
+    have hcoord := congrFun (congrArg (fun z : ℓ²(ℕ, ℂ) => (z : ℕ → ℂ)) hc) n
     simp only [matrixDiagonalOp_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hcoord
-    exact ⟨n, mul_right_cancel₀ hn hcoord⟩
+    exact ⟨n, mul_right_cancel₀ hn hcoord.symm⟩
   · rintro ⟨n, rfl⟩
     have hle := LinearPMap.le_closure Q.hamiltonian
     have hdom : (Q.eigenstate (fun _ => n) : Q.HS) ∈ Q.hamiltonian.closure.domain :=
@@ -1307,7 +1108,8 @@ def matrixTimeEvolution (Q : HarmonicOscillator 1) (t : ℝ) : ℓ²(ℕ, ℂ) �
         have h : -I * (Q.eigenEnergy (fun _ => n) : ℂ) * (t : ℂ) / (ℏ : ℂ) =
             (((-(Q.eigenEnergy (fun _ => n) * t / ℏ) : ℝ) : ℂ) * I) := by push_cast; ring
         rw [h, Complex.norm_exp_ofReal_mul_I]
-      rw [norm_mul, h1, one_mul]⟩
+      rw [norm_mul, h1, one_mul]
+      exact le_rfl⟩
   invFun c :=
     ⟨fun n =>
         Complex.exp (-I * (Q.eigenEnergy (fun _ => n) : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ)) * c n, by
@@ -1317,14 +1119,15 @@ def matrixTimeEvolution (Q : HarmonicOscillator 1) (t : ℝ) : ℓ²(ℕ, ℂ) �
         have h : -I * (Q.eigenEnergy (fun _ => n) : ℂ) * ((-t : ℝ) : ℂ) / (ℏ : ℂ) =
             (((-(Q.eigenEnergy (fun _ => n) * (-t) / ℏ) : ℝ) : ℂ) * I) := by push_cast; ring
         rw [h, Complex.norm_exp_ofReal_mul_I]
-      rw [norm_mul, h1, one_mul]⟩
+      rw [norm_mul, h1, one_mul]
+      exact le_rfl⟩
   map_add' c d := by
     ext n
-    simp only [lp.coeFn_add, Pi.add_apply]
+    simp only [lp.coe_mk, lp.coeFn_add, Pi.add_apply]
     ring
   map_smul' a c := by
     ext n
-    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [lp.coe_mk, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
   left_inv c := by
     ext n
@@ -1510,18 +1313,9 @@ lemma matrixTimeEvolution_mem_matrixDiagonalDomain (Q : HarmonicOscillator 1) (t
 lemma waveTimeEvolution_mem_hamiltonian_closure_domain (Q : HarmonicOscillator 1) (t : ℝ)
     {ψ : Q.HS} (hψ : ψ ∈ Q.hamiltonian.closure.domain) :
     waveTimeEvolution Q t ψ ∈ Q.hamiltonian.closure.domain := by
-  have hconj := unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q
-  have hdom : ∀ φ : Q.HS, φ ∈ Q.hamiltonian.closure.domain ↔
-      waveToMatrixEquiv Q φ ∈ matrixDiagonalDomain (fun n => Q.eigenEnergy (fun _ => n)) := by
-    intro φ
-    have hmem : waveToMatrixEquiv Q φ ∈
-        (LinearPMap.unitaryConj (waveToMatrixEquiv Q) Q.hamiltonian.closure).domain ↔
-        φ ∈ Q.hamiltonian.closure.domain := by
-      rw [LinearPMap.mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_apply_apply]
-    rw [← hmem, hconj]
-    rfl
-  rw [hdom, waveToMatrixEquiv_waveTimeEvolution]
-  exact matrixTimeEvolution_mem_matrixDiagonalDomain Q t ((hdom ψ).mp hψ)
+  rw [mem_hamiltonian_closure_domain_iff] at hψ ⊢
+  rw [waveToMatrixEquiv_waveTimeEvolution]
+  exact matrixTimeEvolution_mem_matrixDiagonalDomain Q t hψ
 
 private lemma norm_phase_diff_quot_le_qm (α h : ℝ) (hh : h ≠ 0) :
     ‖(Complex.exp (I * ((α * h : ℝ) : ℂ)) - 1) / (h : ℂ) - I * (α : ℂ)‖ ≤ 2 * |α| := by
@@ -1689,47 +1483,14 @@ theorem hasDerivAt_waveTimeEvolution (Q : HarmonicOscillator 1)
         Q.hamiltonian.closure
           ⟨waveTimeEvolution Q t ψ,
             waveTimeEvolution_mem_hamiltonian_closure_domain Q t hψ⟩) t := by
-  let E : ℕ → ℝ := fun n => Q.eigenEnergy (fun _ => n)
   let U := waveToMatrixEquiv Q
-  have hconj := unitaryConj_hamiltonian_closure_eq_matrixDiagonalOp Q
-  have hc_dom : U ψ ∈ matrixDiagonalDomain E := by
-    have hmem : U ψ ∈ (LinearPMap.unitaryConj U Q.hamiltonian.closure).domain := by
-      rw [LinearPMap.mem_unitaryConj_domain_iff, LinearIsometryEquiv.symm_apply_apply]
-      exact hψ
-    rw [hconj] at hmem
-    exact hmem
-  have hmat := hasDerivAt_matrixTimeEvolution Q hc_dom t
+  have hc_dom := (mem_hamiltonian_closure_domain_iff Q ψ).1 hψ
   let L : ℓ²(ℕ, ℂ) →L[ℝ] Q.HS :=
     U.symm.toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ
-  have hcomp : HasDerivAt (fun s : ℝ => U.symm (matrixTimeEvolution Q s (U ψ)))
-      (U.symm ((-I / (ℏ : ℂ)) •
-        matrixDiagonalOp E ⟨matrixTimeEvolution Q t (U ψ),
-          matrixTimeEvolution_mem_matrixDiagonalDomain Q t hc_dom⟩)) t :=
-    L.hasFDerivAt.comp_hasDerivAt t hmat
-  have hfun : (fun s : ℝ => waveTimeEvolution Q s ψ) =
-      fun s : ℝ => U.symm (matrixTimeEvolution Q s (U ψ)) := rfl
-  rw [hfun]
-  convert hcomp using 1
-  rw [map_smul]
-  congr 1
-  apply U.injective
-  rw [U.apply_symm_apply]
-  have hmem_t : U (waveTimeEvolution Q t ψ) ∈
-      (LinearPMap.unitaryConj U Q.hamiltonian.closure).domain := by
-    rw [LinearPMap.mem_unitaryConj_domain_iff, U.symm_apply_apply]
-    exact waveTimeEvolution_mem_hamiltonian_closure_domain Q t hψ
-  have h1 : LinearPMap.unitaryConj U Q.hamiltonian.closure ⟨U (waveTimeEvolution Q t ψ), hmem_t⟩ =
-      U (Q.hamiltonian.closure ⟨waveTimeEvolution Q t ψ,
-        waveTimeEvolution_mem_hamiltonian_closure_domain Q t hψ⟩) :=
-    LinearPMap.unitaryConj_apply_map U Q.hamiltonian.closure
-      ⟨waveTimeEvolution Q t ψ, waveTimeEvolution_mem_hamiltonian_closure_domain Q t hψ⟩
-  have h2 : LinearPMap.unitaryConj U Q.hamiltonian.closure ⟨U (waveTimeEvolution Q t ψ), hmem_t⟩ =
-      matrixDiagonalOp E ⟨matrixTimeEvolution Q t (U ψ),
-        matrixTimeEvolution_mem_matrixDiagonalDomain Q t hc_dom⟩ := by
-    have hval : U (waveTimeEvolution Q t ψ) = matrixTimeEvolution Q t (U ψ) :=
-      waveToMatrixEquiv_waveTimeEvolution Q t ψ
-    exact (le_of_eq hconj).2 hval
-  rw [← h1, h2]
+  refine (L.hasFDerivAt.comp_hasDerivAt t (hasDerivAt_matrixTimeEvolution Q hc_dom t)).congr_deriv
+    (U.injective ((U.apply_symm_apply _).trans ?_))
+  rw [map_smul, waveToMatrixEquiv_hamiltonian_closure]
+  simp only [waveToMatrixEquiv_waveTimeEvolution]
 
 /-- **Heisenberg-picture time-dependent position matrix:**
 $Q_H(t)_{m,n} = e^{i(E_m - E_n)t/\hbar} Q_{m,n}$. -/
@@ -1794,6 +1555,35 @@ private lemma eigenEnergy_diff_div_hbar (Q : HarmonicOscillator 1) (m n : ℕ) :
   field_simp [hℏ0]
   ring
 
+private lemma hasDerivAt_heisenberg_phase (Q : HarmonicOscillator 1) (m n : ℕ) (c : ℂ) (t : ℝ) :
+    HasDerivAt (fun s : ℝ =>
+        Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
+          (s : ℂ) / (ℏ : ℂ)) * c)
+      (Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
+        (t : ℂ) / (ℏ : ℂ)) * (I * (((Q.ω 0 : ℝ) : ℂ) * ((m : ℂ) - (n : ℂ))) * c)) t := by
+  refine ((((hasDerivAt_id t).ofReal_comp.const_mul _).div_const _).cexp.mul_const c).congr_deriv ?_
+  rw [← eigenEnergy_diff_div_hbar]
+  simp only [id_eq, Complex.ofReal_one]
+  ring
+
+private lemma sub_mul_loweringMatrix (m n : ℕ) :
+    ((m : ℂ) - n) * loweringMatrix m n = -loweringMatrix m n := by
+  unfold loweringMatrix
+  split_ifs with h
+  · subst h
+    push_cast
+    ring
+  · simp
+
+private lemma sub_mul_raisingMatrix (m n : ℕ) :
+    ((m : ℂ) - n) * raisingMatrix m n = raisingMatrix m n := by
+  unfold raisingMatrix
+  split_ifs with h
+  · subst h
+    push_cast
+    ring
+  · simp
+
 /-- **Heisenberg's first matrix equation of motion for the harmonic oscillator:**
 $$
 \frac{d}{dt} Q_H(t)_{m,n} = \frac{1}{m_{\mathrm{mass}}} P_H(t)_{m,n}
@@ -1802,56 +1592,19 @@ for every $m, n \in \mathbb{N}$ and $t \in \mathbb{R}$. -/
 theorem hasDerivAt_positionMatrixHeisenberg (Q : HarmonicOscillator 1) (m n : ℕ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => positionMatrixHeisenberg Q s m n)
       (((Q.m : ℝ) : ℂ)⁻¹ * momentumMatrixHeisenberg Q t m n) t := by
-  have heq_fn : (fun s : ℝ => positionMatrixHeisenberg Q s m n) =
-      fun s : ℝ =>
-        Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-          (s : ℂ) / (ℏ : ℂ)) * positionMatrix Q m n := rfl
-  rw [heq_fn]
-  have hlin : HasDerivAt
-      (fun s : ℝ => I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-        (s : ℂ) / (ℏ : ℂ))
-      (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) * 1 / (ℏ : ℂ)) t :=
-    (((hasDerivAt_id t).ofReal_comp).const_mul
-      (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ))).div_const (ℏ : ℂ)
-  have hexp := (hlin.cexp).mul_const (positionMatrix Q m n)
-  convert hexp using 1
-  unfold momentumMatrixHeisenberg
-  rw [← mul_assoc, mul_comm (((Q.m : ℝ) : ℂ)⁻¹), mul_assoc]
-  have hmul :
-      Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-          (t : ℂ) / (ℏ : ℂ)) *
-        (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) * 1 / (ℏ : ℂ)) *
-        positionMatrix Q m n =
-      Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-          (t : ℂ) / (ℏ : ℂ)) *
-        (I * (((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) / (ℏ : ℂ)) *
-          positionMatrix Q m n) := by ring
-  rw [hmul]
-  congr 1
-  rw [eigenEnergy_diff_div_hbar]
-  unfold positionMatrix momentumMatrix
-  have hξ := Q.ξ_sq_mul_ofReal 0
-  have hξ0 := Q.ξ_ofReal_ne_zero 0
+  refine (hasDerivAt_heisenberg_phase Q m n _ t).congr_deriv ?_
+  rw [momentumMatrixHeisenberg, mul_left_comm (_⁻¹), positionMatrix, momentumMatrix]
+  refine congrArg _ ?_
   have hm0 : ((Q.m : ℝ) : ℂ) ≠ 0 := by exact_mod_cast Q.m_ne_zero
-  have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-  by_cases h1 : m + 1 = n
-  · subst h1
-    have h2 : m ≠ m + 1 + 1 := by omega
-    simp only [loweringMatrix, raisingMatrix, h2, ↓reduceIte, add_zero, zero_sub]
-    push_cast
-    rw [← hξ]
-    field_simp [hξ0, hm0, hs]
-    ring
-  · by_cases h2 : m = n + 1
-    · subst h2
-      have h1' : n + 1 + 1 ≠ n := by omega
-      simp only [loweringMatrix, raisingMatrix, h1', ↓reduceIte, zero_add, sub_zero]
-      push_cast
-      rw [← hξ]
-      field_simp [hξ0, hm0, hs]
-      ring
-    · simp [loweringMatrix, raisingMatrix, h1, h2]
+  have hξ0 := Q.ξ_ofReal_ne_zero 0
+  have hs := sqrt_two_ofReal_ne_zero
+  have hc : ((Q.m : ℝ) : ℂ)⁻¹ * (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ))) =
+      I * ((Q.ω 0 : ℝ) : ℂ) * (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ)) := by
+    rw [← Q.ξ_sq_mul_ofReal 0]
+    field_simp
+  linear_combination (I * ((Q.ω 0 : ℝ) : ℂ) * (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ))) *
+    (sub_mul_loweringMatrix m n + sub_mul_raisingMatrix m n) -
+      (raisingMatrix m n - loweringMatrix m n) * hc
 
 /-- **Heisenberg's second matrix equation of motion for the harmonic oscillator:**
 $$
@@ -1861,58 +1614,20 @@ for every $m, n \in \mathbb{N}$ and $t \in \mathbb{R}$. -/
 theorem hasDerivAt_momentumMatrixHeisenberg (Q : HarmonicOscillator 1) (m n : ℕ) (t : ℝ) :
     HasDerivAt (fun s : ℝ => momentumMatrixHeisenberg Q s m n)
       (-((Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) * positionMatrixHeisenberg Q t m n) t := by
-  have heq_fn : (fun s : ℝ => momentumMatrixHeisenberg Q s m n) =
-      fun s : ℝ =>
-        Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-          (s : ℂ) / (ℏ : ℂ)) * momentumMatrix Q m n := rfl
-  rw [heq_fn]
-  have hlin : HasDerivAt
-      (fun s : ℝ => I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-        (s : ℂ) / (ℏ : ℂ))
-      (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) * 1 / (ℏ : ℂ)) t :=
-    (((hasDerivAt_id t).ofReal_comp).const_mul
-      (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ))).div_const (ℏ : ℂ)
-  have hexp := (hlin.cexp).mul_const (momentumMatrix Q m n)
-  convert hexp using 1
-  unfold positionMatrixHeisenberg
-  rw [← mul_assoc, mul_comm (-((Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ)), mul_assoc]
-  have hmul :
-      Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-          (t : ℂ) / (ℏ : ℂ)) *
-        (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) * 1 / (ℏ : ℂ)) *
-        momentumMatrix Q m n =
-      Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-          (t : ℂ) / (ℏ : ℂ)) *
-        (I * (((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) / (ℏ : ℂ)) *
-          momentumMatrix Q m n) := by ring
-  rw [hmul]
-  congr 1
-  rw [eigenEnergy_diff_div_hbar]
-  unfold positionMatrix momentumMatrix
-  have hξ := Q.ξ_sq_mul_ofReal 0
+  refine (hasDerivAt_heisenberg_phase Q m n _ t).congr_deriv ?_
+  rw [positionMatrixHeisenberg, mul_left_comm (-_), positionMatrix, momentumMatrix]
+  refine congrArg _ ?_
   have hξ0 := Q.ξ_ofReal_ne_zero 0
-  have hs : ((Real.sqrt 2 : ℝ) : ℂ) ≠ 0 := by
-    exact_mod_cast (Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)).ne'
-  push_cast
-  by_cases h1 : m + 1 = n
-  · subst h1
-    have h2 : m ≠ m + 1 + 1 := by omega
-    simp only [loweringMatrix, raisingMatrix, h2, ↓reduceIte, add_zero, zero_sub]
+  have hs := sqrt_two_ofReal_ne_zero
+  have hc : I * ((Q.ω 0 : ℝ) : ℂ) * (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) * ((Q.ξ 0 : ℝ) : ℂ))) =
+      -((Q.m * (Q.ω 0) ^ 2 : ℝ) : ℂ) * (((Q.ξ 0 : ℝ) : ℂ) / (Real.sqrt 2 : ℂ)) := by
     push_cast
-    rw [← hξ]
-    field_simp [hξ0, hs]
+    rw [← Q.ξ_sq_mul_ofReal 0]
+    field_simp
     rw [I_sq]
-    ring
-  · by_cases h2 : m = n + 1
-    · subst h2
-      have h1' : n + 1 + 1 ≠ n := by omega
-      simp only [loweringMatrix, raisingMatrix, h1', ↓reduceIte, zero_add, sub_zero]
-      push_cast
-      rw [← hξ]
-      field_simp [hξ0, hs]
-      rw [I_sq]
-      ring
-    · simp [loweringMatrix, raisingMatrix, h1, h2]
+  linear_combination (I * ((Q.ω 0 : ℝ) : ℂ) * (I * (ℏ : ℂ) / ((Real.sqrt 2 : ℂ) *
+    ((Q.ξ 0 : ℝ) : ℂ)))) * (sub_mul_raisingMatrix m n - sub_mul_loweringMatrix m n) +
+      (raisingMatrix m n + loweringMatrix m n) * hc
 
 /-- **Time invariance of the Heisenberg-picture matrix canonical commutation relation:**
 $$
@@ -1936,38 +1651,18 @@ theorem matrix_canonical_commutation_relation_heisenberg (Q : HarmonicOscillator
     congr 1
     push_cast
     ring
-  have hterm : ∀ k : ℕ,
-      positionMatrixHeisenberg Q t m k * momentumMatrixHeisenberg Q t k n -
-        momentumMatrixHeisenberg Q t m k * positionMatrixHeisenberg Q t k n =
-      Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
+  calc
+    _ = ∑' k : ℕ,
+        Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
           (t : ℂ) / (ℏ : ℂ)) *
         (positionMatrix Q m k * momentumMatrix Q k n -
-          momentumMatrix Q m k * positionMatrix Q k n) := fun k => by
-    unfold positionMatrixHeisenberg momentumMatrixHeisenberg
-    have h1 :
-        Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => k) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ)) * positionMatrix Q m k *
-          (Complex.exp (I * ((Q.eigenEnergy (fun _ => k) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ)) * momentumMatrix Q k n) =
-        (Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => k) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ)) *
-          Complex.exp (I * ((Q.eigenEnergy (fun _ => k) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ))) * (positionMatrix Q m k * momentumMatrix Q k n) := by ring
-    have h2 :
-        Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => k) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ)) * momentumMatrix Q m k *
-          (Complex.exp (I * ((Q.eigenEnergy (fun _ => k) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ)) * positionMatrix Q k n) =
-        (Complex.exp (I * ((Q.eigenEnergy (fun _ => m) - Q.eigenEnergy (fun _ => k) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ)) *
-          Complex.exp (I * ((Q.eigenEnergy (fun _ => k) - Q.eigenEnergy (fun _ => n) : ℝ) : ℂ) *
-            (t : ℂ) / (ℏ : ℂ))) * (momentumMatrix Q m k * positionMatrix Q k n) := by ring
-    rw [h1, h2, hphase k, mul_sub]
-  simp_rw [hterm]
-  rw [tsum_mul_left, matrix_canonical_commutation_relation]
-  by_cases h : m = n
-  · subst h; simp
-  · simp [h]
+          momentumMatrix Q m k * positionMatrix Q k n) := tsum_congr fun k => by
+      rw [← hphase k]
+      unfold positionMatrixHeisenberg momentumMatrixHeisenberg
+      ring
+    _ = _ := by
+      rw [tsum_mul_left, matrix_canonical_commutation_relation]
+      split_ifs with h <;> simp [h]
 
 end WaveMatrixEquivalence
 end QuantumMechanics

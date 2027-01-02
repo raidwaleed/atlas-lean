@@ -72,79 +72,30 @@ theorem sphereSuspensionQuotientMap_eq (m : ℕ)
     apply Subtype.ext
     exact smul_right_injective _ hscale hsmul
 
+open scoped Pointwise in
 private theorem sphereSuspensionQuotientMap_surjective (m : ℕ) :
     Function.Surjective (sphereSuspensionQuotientMap m) := by
   intro z
   let e := EuclideanSpace.finAddEquivProd (n := m + 1) (m := 1) (𝕜 := ℝ)
   let y : EuclideanSpace ℝ (Fin (m + 1)) := (e z.1).1
   let a : ℝ := (e z.1).2 (0 : Fin 1)
-  have hzNorm : ‖z.1‖ = 1 := by
-    have h := z.2
-    rw [Metric.mem_sphere, dist_zero_right] at h
-    exact h
   have hsum : ‖y‖ ^ 2 + a ^ 2 = 1 := by
-    have h := norm_sq_eq_finAdd m z.1
-    rw [hzNorm, one_pow, sq_abs] at h
-    simpa [e, y, a] using h.symm
-  have haLower : -1 ≤ a := by nlinarith [sq_nonneg (a + 1), sq_nonneg ‖y‖]
-  have haUpper : a ≤ 1 := by nlinarith [sq_nonneg (a - 1), sq_nonneg ‖y‖]
-  let tval : ℝ := (a + 1) / 2
-  have htval0 : 0 ≤ tval := by dsimp [tval]; linarith
-  have htval1 : tval ≤ 1 := by dsimp [tval]; linarith
-  let t : unitInterval := ⟨tval, htval0, htval1⟩
-  have hlast : WithLp.toLp 2 (fun _ : Fin 1 => 2 * tval - 1) = (e z.1).2 := by
-    apply PiLp.ext
-    intro i
+    simpa [e, y, a] using (norm_sq_eq_finAdd m z.1).symm
+  have haLower : -1 ≤ a := by nlinarith [sq_nonneg ‖y‖]
+  have haUpper : a ≤ 1 := by nlinarith [sq_nonneg ‖y‖]
+  let t : unitInterval := ⟨(a + 1) / 2, by linarith, by linarith⟩
+  have hscale : 2 * Real.sqrt (t.1 * (1 - t.1)) = ‖y‖ := by
+    have hsqrtSq := Real.sq_sqrt (mul_nonneg t.2.1 (sub_nonneg.mpr t.2.2))
+    dsimp only [t] at hsqrtSq ⊢
+    nlinarith [norm_nonneg y, Real.sqrt_nonneg ((a + 1) / 2 * (1 - (a + 1) / 2))]
+  obtain ⟨x, hx, hxy⟩ : y ∈ ‖y‖ • Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 := by
+    simp [smul_sphere]
+  refine ⟨(⟨x, hx⟩, t), Subtype.ext (e.symm_apply_eq.mpr (Prod.ext ?_ ?_))⟩
+  · exact (congrArg (· • x) hscale).trans hxy
+  · ext i
     fin_cases i
-    change 2 * tval - 1 = a
-    dsimp [tval]
+    change 2 * ((a + 1) / 2) - 1 = a
     ring
-  have hez : e z.1 = (y, WithLp.toLp 2 (fun _ : Fin 1 => 2 * tval - 1)) := by
-    apply Prod.ext
-    · rfl
-    · exact hlast.symm
-  obtain ⟨x, hx⟩ : ∃ x : Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1,
-      (2 * Real.sqrt (tval * (1 - tval))) • x.1 = y := by
-    by_cases hy : y = 0
-    · refine ⟨northPt m, ?_⟩
-      have haSq : a ^ 2 = 1 := by simpa [hy] using hsum
-      have hrad : tval * (1 - tval) = 0 := by
-        dsimp [tval]
-        nlinarith
-      have hscale : 2 * Real.sqrt (tval * (1 - tval)) = 0 := by
-        rw [hrad]
-        simp
-      rw [hscale, zero_smul, hy]
-    · have hyNorm : 0 < ‖y‖ := norm_pos_iff.mpr hy
-      have hxmem : ‖y‖⁻¹ • y ∈
-          Metric.sphere (0 : EuclideanSpace ℝ (Fin (m + 1))) 1 := by
-        rw [Metric.mem_sphere, dist_zero_right, norm_smul, Real.norm_eq_abs,
-          abs_of_pos (inv_pos.mpr hyNorm)]
-        exact inv_mul_cancel₀ hyNorm.ne'
-      have hradNonneg : 0 ≤ tval * (1 - tval) :=
-        mul_nonneg htval0 (sub_nonneg.mpr htval1)
-      have hradEq : 4 * (tval * (1 - tval)) = ‖y‖ ^ 2 := by
-        dsimp [tval]
-        nlinarith
-      have hscale : 2 * Real.sqrt (tval * (1 - tval)) = ‖y‖ := by
-        have hsqrtSq := Real.sq_sqrt hradNonneg
-        have hsqrtNonneg := Real.sqrt_nonneg (tval * (1 - tval))
-        nlinarith [norm_nonneg y]
-      refine ⟨⟨‖y‖⁻¹ • y, hxmem⟩, ?_⟩
-      change (2 * Real.sqrt (tval * (1 - tval))) • (‖y‖⁻¹ • y) = y
-      rw [hscale, smul_smul, mul_inv_cancel₀ hyNorm.ne', one_smul]
-  refine ⟨(x, t), ?_⟩
-  apply Subtype.ext
-  apply e.injective
-  change
-    e (EuclideanSpace.finAddEquivProd.symm
-      ((2 * Real.sqrt (t.1 * (1 - t.1))) • x.1,
-        WithLp.toLp 2 (fun _ : Fin 1 => 2 * t.1 - 1))) = e z.1
-  rw [ContinuousLinearEquiv.apply_symm_apply]
-  change
-    ((2 * Real.sqrt (tval * (1 - tval))) • x.1,
-      WithLp.toLp 2 (fun _ : Fin 1 => 2 * tval - 1)) = e z.1
-  rw [hez, hx]
 
 theorem sphereSuspensionQuotientMap_isQuotientMap (m : ℕ) :
     Topology.IsQuotientMap (sphereSuspensionQuotientMap m) :=

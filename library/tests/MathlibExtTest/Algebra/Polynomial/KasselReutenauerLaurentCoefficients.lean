@@ -39,7 +39,8 @@ example : ((T 1 - 2 + T (-1)) * aeval (T 1 + T (-1) : LaurentPolynomial ℤ)
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at h
     exact Finsupp.mem_support_iff.mp hi (by
       simp [AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_sub, AddMonoidAlgebra.coeff_ofNat,
-        Ne.symm h.1, Ne.symm h.2.1, Ne.symm h.2.2])
+        Ne.symm h.1, Ne.symm h.2.1, Ne.symm h.2.2]
+      omega)
   rw [Finsupp.sum_of_support_subset _ hs _ (by simp)]
   norm_num [Finset.sum_insert, AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_sub,
     AddMonoidAlgebra.coeff_ofNat, Finsupp.single_apply]
@@ -61,7 +62,8 @@ example : kasselReutenauerPoly 3 ≠ chebyshevCPartialSum 2 := by
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hmem
     exact Finsupp.mem_support_iff.mp hi (by
       simp [AddMonoidAlgebra.coeff_add, AddMonoidAlgebra.coeff_sub, Ne.symm hmem.1,
-        Ne.symm hmem.2.1, Ne.symm hmem.2.2.1, Ne.symm hmem.2.2.2])
+        Ne.symm hmem.2.1, Ne.symm hmem.2.2.1, Ne.symm hmem.2.2.2]
+      omega)
   norm_num at hcount
   change ((T 3 + T (-3) - T 2 - T (-2)) : LaurentPolynomial ℤ).coeff.sum
     (fun _ c => |c|) = 8 at hcount

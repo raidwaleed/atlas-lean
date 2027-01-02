@@ -6,6 +6,7 @@ Recognition-based grammars with prioritized choice, greedy repetition and syntac
 - [Parsing expression grammars](parsing-expression-grammars.md)
 - [The interpretation of a parsing expression grammar is a function](the-interpretation-of-a-parsing-expression-grammar.md)
 - [Closure properties of parsing expression languages](closure-properties-of-parsing-expression-languages.md)
+- [A parsing expression grammar for $a^n b^n c^n$](a-grammar-for-anbncn.md)
 - [Undecidable problems for parsing expression grammars](undecidable-problems-for-parsing-expression-gramma.md)
 - [Well-formed parsing expression grammars are complete](well-formed-parsing-expression-grammars-are-comple.md)
 - [GTDPL grammars](gtdpl-grammars.md)

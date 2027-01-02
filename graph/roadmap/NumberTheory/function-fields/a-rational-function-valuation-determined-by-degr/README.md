@@ -16,4 +16,4 @@ When $v(X)>1$, the leading monomial of a polynomial has strictly larger value th
 
 ## In Mathlib
 
-- [`RatFunc.valuation_isEquiv_infty_or_adic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/RatFunc/Ostrowski.lean#L259 "RatFunc.valuation_isEquiv_infty_or_adic") — classification into the place at infinity or a finite prime.
+- [`RatFunc.valuation_isEquiv_infty_or_adic`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/RatFunc/Ostrowski.lean#L260 "RatFunc.valuation_isEquiv_infty_or_adic") — classification into the place at infinity or a finite prime.

@@ -23,6 +23,12 @@ are linearly independent, the Arnoldi vectors are the normalized Gram–Schmidt 
 `q_0, …, q_{k-1}` of the Krylov vectors (`arnoldiVec`). The coefficients
 `h_ij = ⟪q_i, T q_j⟫` form the matrix `H_k = Q_kᴴ T Q_k` (`hessenberg`).
 
+The Hessenberg, Arnoldi-relation and tridiagonal statements below need no independence
+assumption: the normalized Gram–Schmidt vectors are always pairwise orthogonal, and each is
+either `0` or a unit vector, so they also hold after breakdown. The breakdown-free setting of
+Trefethen and Bau is the special case of linearly independent Krylov vectors; only
+`orthonormal_arnoldiVec` needs independence.
+
 * `span_arnoldiVec_Iic`: `span {q_0, …, q_j} = span {r, …, T^j r}`, the Krylov space
   `𝒦_{j+1}` (Trefethen–Bau, Lecture 33).
 * `hessenberg_eq_zero`, `isUpperHessenberg_hessenberg`: `H_k` is **upper Hessenberg**
@@ -54,13 +60,19 @@ open Submodule InnerProductSpace Set
 
 namespace MathlibExt.Analysis.InnerProductSpace.Arnoldi
 
+section Krylov
+
+variable {𝕜 E : Type*} [Semiring 𝕜] [AddCommMonoid E] [Module 𝕜 E]
+
+/-- The Krylov vectors `r, T r, …, T^{k-1} r`, for a linear operator `T` on any module. -/
+def krylovVec (T : E →ₗ[𝕜] E) (r : E) (k : ℕ) (j : Fin k) : E :=
+  (T ^ (j : ℕ)) r
+
+end Krylov
+
 variable {𝕜 : Type*} [RCLike 𝕜] {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 𝕜 E]
 
 local notation "⟪" x ", " y "⟫" => inner 𝕜 x y
-
-/-- The Krylov vectors `r, T r, …, T^{k-1} r`. -/
-def krylovVec (T : E →ₗ[𝕜] E) (r : E) (k : ℕ) (j : Fin k) : E :=
-  (T ^ (j : ℕ)) r
 
 /-- The Arnoldi vectors: the normalized Gram–Schmidt vectors of the Krylov vectors. -/
 noncomputable def arnoldiVec (T : E →ₗ[𝕜] E) (r : E) (k : ℕ) : Fin k → E :=
@@ -82,15 +94,22 @@ theorem span_arnoldiVec_Iic (T : E →ₗ[𝕜] E) (r : E) (j : Fin k) :
     span 𝕜 (arnoldiVec T r k '' Iic j) = span 𝕜 (krylovVec T r k '' Iic j) := by
   rw [arnoldiVec, span_gramSchmidtNormed, span_gramSchmidt_Iic]
 
-/-- An element of the span of an orthonormal family is the sum of its components. -/
+/-- An element of the span of a pairwise orthogonal family whose nonzero members are unit
+vectors is the sum of its components. Orthonormal families are the special case with no zero
+members. -/
 lemma eq_sum_inner_smul_of_mem_span {ι : Type*} [Fintype ι] {q : ι → E}
-    (hq : Orthonormal 𝕜 q) {x : E} (hx : x ∈ span 𝕜 (range q)) :
+    (hq : Pairwise fun i j => ⟪q i, q j⟫ = 0) (hn : ∀ i, q i ≠ 0 → ‖q i‖ = 1)
+    {x : E} (hx : x ∈ span 𝕜 (range q)) :
     x = ∑ i, ⟪q i, x⟫ • q i := by
   classical
   induction hx using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨l, rfl⟩ := hy
-    simp [orthonormal_iff_ite.1 hq, ite_smul]
+    rw [Finset.sum_eq_single l (fun i _ hil => by rw [hq hil, zero_smul]) (by simp)]
+    by_cases h0 : q l = 0
+    · simp [h0]
+    · rw [inner_self_eq_norm_sq_to_K, hn l h0]
+      simp
   | zero => simp
   | add x y _ _ hx hy =>
     conv_lhs => rw [hx, hy]
@@ -99,13 +118,15 @@ lemma eq_sum_inner_smul_of_mem_span {ι : Type*} [Fintype ι] {q : ι → E}
     conv_lhs => rw [hx]
     simp only [inner_smul_right, Finset.smul_sum, smul_smul]
 
-/-- `q_i` is orthogonal to the span of the `q_l` with `l ≠ i`. -/
-lemma inner_eq_zero_of_mem_span {q : Fin k → E} (hq : Orthonormal 𝕜 q) {s : Set (Fin k)}
-    {i : Fin k} (hi : i ∉ s) {x : E} (hx : x ∈ span 𝕜 (q '' s)) : ⟪q i, x⟫ = 0 := by
+/-- For a pairwise orthogonal family (e.g. an orthonormal one), `q_i` is orthogonal to the
+span of the `q_l` with `l ∈ s`, whenever `i ∉ s`. -/
+lemma inner_eq_zero_of_mem_span {q : Fin k → E} (hq : Pairwise fun i j => ⟪q i, q j⟫ = 0)
+    {s : Set (Fin k)} {i : Fin k} (hi : i ∉ s) {x : E} (hx : x ∈ span 𝕜 (q '' s)) :
+    ⟪q i, x⟫ = 0 := by
   induction hx using Submodule.span_induction with
   | mem y hy =>
     obtain ⟨l, hl, rfl⟩ := hy
-    exact hq.2 (fun h => hi (h ▸ hl))
+    exact hq (fun h => hi (h ▸ hl))
   | zero => simp
   | add x y _ _ hx hy => rw [inner_add_right, hx, hy, add_zero]
   | smul a x _ hx => rw [inner_smul_right, hx, mul_zero]
@@ -128,35 +149,48 @@ theorem map_arnoldiVec_mem_span (T : E →ₗ[𝕜] E) (r : E) {j : Fin k} (hj :
     exact Nat.succ_le_succ (Fin.le_iff_val_le_val.1 this)
   · simp [krylovVec, pow_succ', Module.End.mul_apply]
 
-/-- **The Arnoldi matrix is upper Hessenberg**: `h_ij = 0` for `i > j + 1`. -/
-theorem hessenberg_eq_zero (h : LinearIndependent 𝕜 (krylovVec T r k)) {i j : Fin k}
+/-- **The Arnoldi matrix is upper Hessenberg**: `h_ij = 0` for `i > j + 1`. No independence
+of the Krylov vectors is needed; the breakdown-free case (Trefethen–Bau, Lecture 33) is a
+special case. -/
+theorem hessenberg_eq_zero {i j : Fin k}
     (hij : j.val + 1 < i.val) : hessenberg T r k i j = 0 := by
   have hj : j.val + 1 < k := hij.trans i.isLt
-  refine inner_eq_zero_of_mem_span (orthonormal_arnoldiVec h) ?_
+  refine inner_eq_zero_of_mem_span (fun a b hab => ?_) ?_
     (map_arnoldiVec_mem_span T r hj)
-  simp only [Set.mem_Iic, Fin.le_iff_val_le_val, not_le]
-  exact hij
+  · simp [arnoldiVec, gramSchmidtNormed, inner_smul_left, inner_smul_right,
+      gramSchmidt_orthogonal 𝕜 _ hab]
+  · simp only [Set.mem_Iic, Fin.le_iff_val_le_val, not_le]
+    exact hij
 
-/-- The Arnoldi matrix is upper Hessenberg in the sense of Mathlib's `Matrix.IsUpperHessenberg`. -/
-theorem isUpperHessenberg_hessenberg (h : LinearIndependent 𝕜 (krylovVec T r k)) :
+/-- The Arnoldi matrix is upper Hessenberg in the sense of Mathlib's `Matrix.IsUpperHessenberg`,
+with or without breakdown. -/
+theorem isUpperHessenberg_hessenberg :
     (hessenberg T r k).IsUpperHessenberg :=
-  Matrix.isUpperHessenberg_fin_iff.2 fun _ _ hij => hessenberg_eq_zero h hij
+  Matrix.isUpperHessenberg_fin_iff.2 fun _ _ hij => hessenberg_eq_zero hij
 
 /-- **The Arnoldi relation** (Trefethen–Bau, Lecture 33): if `j + 1 < k` then
-`T q_j = ∑_i h_ij q_i`, where only the terms `i ≤ j + 1` are nonzero (`hessenberg_eq_zero`). -/
-theorem arnoldi_relation (h : LinearIndependent 𝕜 (krylovVec T r k)) {j : Fin k}
+`T q_j = ∑_i h_ij q_i`, where only the terms `i ≤ j + 1` are nonzero (`hessenberg_eq_zero`).
+No independence of the Krylov vectors is needed: after breakdown some `q_i` are `0` and the
+relation still holds. The breakdown-free statement of Trefethen–Bau is the special case. -/
+theorem arnoldi_relation {j : Fin k}
     (hj : j.val + 1 < k) :
     T (arnoldiVec T r k j) = ∑ i, hessenberg T r k i j • arnoldiVec T r k i := by
   have hmem : T (arnoldiVec T r k j) ∈ span 𝕜 (range (arnoldiVec T r k)) :=
     span_mono (Set.image_subset_range _ _) (map_arnoldiVec_mem_span T r hj)
-  exact eq_sum_inner_smul_of_mem_span (orthonormal_arnoldiVec h) hmem
+  exact eq_sum_inner_smul_of_mem_span
+    (fun a b hab => by
+      simp [gramSchmidtNormed, inner_smul_left, inner_smul_right,
+        gramSchmidt_orthogonal 𝕜 _ hab])
+    (fun i hi => gramSchmidtNormed_unit_length' hi) hmem
 
 /-- **Lanczos: for symmetric `T` the Arnoldi matrix is tridiagonal**; together with
-`hessenberg_eq_zero`, `h_ij = 0` whenever `|i - j| > 1`. Here: `h_ij = 0` for `j > i + 1`. -/
+`hessenberg_eq_zero`, `h_ij = 0` whenever `|i - j| > 1`. Here: `h_ij = 0` for `j > i + 1`.
+No independence of the Krylov vectors is needed (Trefethen–Bau, Lecture 36, is the
+breakdown-free special case). -/
 theorem hessenberg_eq_zero_of_isSymmetric (hT : T.IsSymmetric)
-    (h : LinearIndependent 𝕜 (krylovVec T r k)) {i j : Fin k} (hij : i.val + 1 < j.val) :
+    {i j : Fin k} (hij : i.val + 1 < j.val) :
     hessenberg T r k i j = 0 := by
-  have h0 := hessenberg_eq_zero h hij
+  have h0 := hessenberg_eq_zero (T := T) (r := r) hij
   simp only [hessenberg, Matrix.of_apply] at h0 ⊢
   rw [← hT, ← inner_conj_symm, h0, map_zero]
 

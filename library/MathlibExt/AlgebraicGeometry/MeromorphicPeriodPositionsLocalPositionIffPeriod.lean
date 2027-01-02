@@ -169,8 +169,8 @@ private def testAlgEquiv (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : Coeffi
   letI := (positiveScalars p E.field d U Q).toAlgebra
   letI := V.scalar.map.toAlgebra
   exact
-    { (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary) with
-      commutes' := fun a => B.scalars a }
+    AlgEquiv.ofCommutes (positivePeriod p K R I A T D V d U Q B.toCompletionDictionary)
+      fun a => B.scalars a
 
 private def testIso (p : ℕ) [Fact p.Prime] {E : MixedField p} (K : CoefficientData p E)
     (R : AffineRealization p) (I : IntegerPresentation p K)

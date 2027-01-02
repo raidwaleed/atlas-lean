@@ -12,6 +12,6 @@ In $\mathbb{Q}$ the integer floor of $-1/2$ is $-1$, but the natural floor is $0
 
 ## In Mathlib
 
-- [Floor after division by a natural number in a semifield — `Nat.floor_div_natCast`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Floor/Semifield.lean#L34 "Nat.floor_div_natCast")
-- [For a nonnegative input, the interval criterion for natural floor — `Nat.floor_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Floor/Semiring.lean#L50 "Nat.floor_eq_iff")
-- [Computing the natural floor after including a nonnegative element — `Nonneg.nat_floor_coe`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Order/Nonneg/Floor.lean#L44 "Nonneg.nat_floor_coe")
+- [Floor after division by a natural number in a semifield — `Nat.floor_div_natCast`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Floor/Semifield.lean#L38 "Nat.floor_div_natCast")
+- [For a nonnegative input, the interval criterion for natural floor — `Nat.floor_eq_iff`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Floor/Semiring.lean#L53 "Nat.floor_eq_iff")
+- [Computing the natural floor after including a nonnegative element — `Nonneg.nat_floor_coe`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Algebra/Order/Nonneg/Floor.lean#L44 "Nonneg.nat_floor_coe")

@@ -7,6 +7,10 @@ Distributions are probability mass functions on finite sets, and $\delta(p, q) =
 3. (Convexity) Hiding the sample, $\delta(\sum_s \pi(s) K(s), q) \le \sum_s \pi(s)\,\delta(K(s), q)$ for every distribution $q$.
 4. (Bounded scores) For $g$ with $|g| \le B$, $|\mathbb{E}_p g - \mathbb{E}_q g| \le 2B\,\delta(p,q)$, and $\sum_a \min(p(a), q(a)) = 1 - \delta(p,q)$.
 
+## Proof sketch
+
+For products, replace one coordinate at a time (hybrid argument) and use the triangle inequality; each step costs that coordinate's distance. The shared-sample identity holds because the joint laws agree on the first coordinate, so the $\ell_1$ distance splits over $s$. The remaining items are Jensen's inequality and direct computations with the positive part of $p - q$.
+
 ## Sources
 
 - D. Boneh and V. Shoup, "A Graduate Course in Applied Cryptography", version 0.6, 2023.

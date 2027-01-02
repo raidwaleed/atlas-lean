@@ -8,6 +8,10 @@ $$
 
 so that $p_i$ is the total payment of node $i$, and node $i$ pays $a_{ij} p_i$ to node $j$.
 
+## Remarks
+
+The source's claims beyond the statement above. Glasserman and Young state the model for nonnegative data and bounded shocks. In their Section 5 (p. 794), $\bar p_{ij} \ge 0$ is the amount node $i$ has to pay node $j$ when the period closes, with $\bar p_{ii} = 0$; $c_i \ge 0$ is what the nonfinancial sector owes node $i$; and $b_i \ge 0$ is what node $i$ owes the nonfinancial sector. A shock is a vector $x$ with $0 \le x_i \le c_i$ for each node $i$ (Section 5, p. 795).
+
 ## Sources
 
 - P. Glasserman and H. P. Young, “Contagion in financial networks”, *Journal of Economic Literature* 54(3) (2016), 779–831, <https://doi.org/10.1257/jel.20151228>; authors’ copy in the LSE repository: <http://researchonline.lse.ac.uk/68681/1/Young_Contagion%20in%20financial.pdf>: Section 5 (the network model, the relative liabilities matrix and the chain-of-obligations assumption), Section 5.1 (clearing payments (4)–(7), existence, the fictitious default algorithm (8) with its convergence argument and the appeal to Tarski's theorem) and Section 5.3 (recovery functions and the clearing condition (10)). Glasserman and Young state the model for nonnegative data and shocks with $0 \le x_i \le c_i$ (Section 5, pp. 794–795); the version for data of any sign is introduced here.

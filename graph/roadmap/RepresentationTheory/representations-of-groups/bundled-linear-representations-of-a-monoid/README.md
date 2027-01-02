@@ -12,4 +12,4 @@ Bundling the space with the action distinguishes two actions on the same underly
 
 ## In Mathlib
 
-- [The category of monoid actions on finitely generated modules over a ring (`FDRep`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/FDRep.lean#L62 "FDRep").
+- [The category of monoid actions on finitely generated modules over a ring (`FDRep`)](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/RepresentationTheory/FDRep.lean#L67 "FDRep").

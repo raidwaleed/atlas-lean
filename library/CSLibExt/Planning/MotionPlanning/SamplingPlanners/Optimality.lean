@@ -75,24 +75,15 @@ noncomputable def polyLength {C : Type*} [PseudoEMetricSpace C] : List C → ℝ
 /-- On the plane, the extended polyline length agrees with `PathShortening.polyLen`. -/
 theorem polyLength_eq_ofReal_polyLen (l : List plane) :
     polyLength l = ENNReal.ofReal (PathShortening.polyLen l) := by
-  have hnonneg : ∀ m : List plane, 0 ≤ PathShortening.polyLen m := by
-    intro m
-    induction m with
-    | nil => rw [PathShortening.polyLen_nil]
-    | cons a m ih =>
-      cases m with
-      | nil => rw [PathShortening.polyLen_singleton]
-      | cons b rest =>
-        rw [PathShortening.polyLen_cons_cons]
-        exact add_nonneg dist_nonneg ih
-  induction l with
-  | nil => simp only [polyLength, PathShortening.polyLen_nil, ENNReal.ofReal_zero]
-  | cons a l ih =>
-    cases l with
-    | nil => simp only [polyLength, PathShortening.polyLen_singleton, ENNReal.ofReal_zero]
-    | cons b rest =>
-      simp only [polyLength, PathShortening.polyLen_cons_cons]
-      rw [ENNReal.ofReal_add dist_nonneg (hnonneg _), edist_dist, ih]
+  suffices 0 ≤ PathShortening.polyLen l ∧ polyLength l = ENNReal.ofReal (PathShortening.polyLen l)
+      from this.2
+  induction l using polyLength.induct with
+  | case1 => simp [polyLength]
+  | case2 => simp [polyLength]
+  | case3 a b rest ih =>
+    rw [polyLength, PathShortening.polyLen_cons_cons, ENNReal.ofReal_add dist_nonneg ih.1,
+      edist_dist, ih.2]
+    exact ⟨add_nonneg dist_nonneg ih.1, rfl⟩
 
 /-! ## BV distance and weak clearance -/
 
@@ -121,25 +112,16 @@ through the constant homotopy. -/
 theorem StrongClearance.weakClearance {E : Type*} [NormedAddCommGroup E] {F : Set E} {δ : ℝ}
     (hδ : 0 < δ) {x y : E} {σ : Path x y} (hbv : IsBVPath σ) (h : StrongClearance F δ σ) :
     WeakClearance F δ σ := by
-  have heval : ∀ α : unitInterval, (Path.Homotopy.refl σ).eval α = σ := by
-    intro α
+  have heval (α : unitInterval) : (Path.Homotopy.refl σ).eval α = σ := by
     ext t
     simp [Path.Homotopy.eval]
-  have hbvDist : bvDist σ σ = 0 := by
+  have hdist : bvDist σ σ = 0 := by
     unfold bvDist
     simp only [sub_self, eNorm_zero, lintegral_zero, zero_add]
-    rw [eVariationOn.eq_zero_iff]
-    exact fun x _ y _ => edist_self _
-  refine ⟨σ, Path.Homotopy.refl σ, h, ?_, ?_, ?_⟩
-  · intro α
-    rw [heval α]
-    exact ⟨hbv, fun t => (h t).1⟩
-  · intro α _
-    exact ⟨δ, hδ, by rw [heval α]; exact h⟩
-  · have hfun (α : unitInterval) : bvDist ((Path.Homotopy.refl σ).eval α) σ = 0 := by
-      rw [heval α, hbvDist]
-    simp only [hfun]
-    exact tendsto_const_nhds
+    exact (eVariationOn.eq_zero_iff _).mpr fun _ _ _ _ => edist_self _
+  refine ⟨σ, Path.Homotopy.refl σ, h, ?_⟩
+  simp only [heval, hdist]
+  exact ⟨fun _ => ⟨hbv, fun t => (h t).1⟩, fun _ _ => ⟨δ, hδ, h⟩, tendsto_const_nhds⟩
 
 /-- A path with weak clearance is the BV limit of finite-variation paths with the same
 endpoints and positive strong clearance. -/
@@ -148,33 +130,8 @@ theorem WeakClearance.exists_tendsto_bvDist {E : Type*} [NormedAddCommGroup E] {
     ∃ σs : ℕ → Path x y, (∀ n, IsBVPath (σs n) ∧ ∃ δn > 0, StrongClearance F δn (σs n)) ∧
       Tendsto (fun n => bvDist (σs n) σ) atTop (𝓝 0) := by
   obtain ⟨_, H, _, hBV, hPos, hTend⟩ := h
-  have hmem : ∀ n : ℕ, (1 / ((n : ℝ) + 2) : ℝ) ∈ unitInterval := by
-    intro n
-    apply unitInterval.div_mem zero_le_one _ _
-    · positivity
-    · have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-      linarith
-  have hpos : ∀ n : ℕ, 0 < (1 / ((n : ℝ) + 2) : ℝ) := by
-    intro n
-    positivity
-  let α : ℕ → unitInterval := fun n => ⟨1 / ((n : ℝ) + 2), hmem n⟩
-  have hα0 : Tendsto (fun n : ℕ => ((α n : unitInterval) : ℝ)) atTop (𝓝 0) := by
-    have hlim : Tendsto (fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ))) atTop (𝓝 0) :=
-      (tendsto_add_atTop_iff_nat 2).2 tendsto_one_div_atTop_nhds_zero_nat
-    have heq : (fun n : ℕ => ((α n : unitInterval) : ℝ)) =
-        fun n : ℕ => 1 / (((n + 2 : ℕ) : ℝ)) := by
-      funext n
-      simp only [α]
-      congr 1
-      push_cast
-      ring
-    rw [heq]
-    exact hlim
-  have hα : Tendsto α atTop (𝓝 0) := tendsto_subtype_rng.mpr hα0
-  refine ⟨fun n => H.eval (α n), ?_, hTend.comp hα⟩
-  intro n
-  refine ⟨(hBV (α n)).1, ?_⟩
-  exact hPos (α n) (hpos n)
+  obtain ⟨u, -, hu, hlim⟩ := exists_seq_strictAnti_tendsto' (zero_lt_one (α := unitInterval))
+  exact ⟨fun n => H.eval (u n), fun n => ⟨(hBV _).1, hPos _ (hu n).1⟩, hTend.comp hlim⟩
 
 /-! ## The KF cost class -/
 
@@ -202,28 +159,19 @@ structure KFCost {E : Type*} [MetricSpace E] (F : Set E) where
 when it is constant. -/
 theorem pathLength_eq_zero_iff {C : Type*} [EMetricSpace C] {x y : C} (σ : Path x y) :
     pathLength σ = 0 ↔ ∀ t, σ t = x := by
+  rw [pathLength, eVariationOn.eq_zero_iff]
   constructor
   · intro h t
-    have h2 := (eVariationOn.eq_zero_iff σ.extend).mp h
-    calc σ t = σ.extend t := (Path.extend_apply σ t.2).symm
-      _ = σ.extend 0 := edist_eq_zero.mp (h2 _ t.2 _ ⟨le_rfl, zero_le_one⟩)
-      _ = x := Path.extend_zero σ
-  · intro h
-    exact (eVariationOn.eq_zero_iff σ.extend).mpr (fun a ha b hb => by
-      rw [Path.extend_apply σ ha, Path.extend_apply σ hb, h _, h _]
-      exact edist_self _)
+    simpa using h _ t.2 0 ⟨le_rfl, zero_le_one⟩
+  · intro h a ha b hb
+    rw [Path.extend_apply σ ha, Path.extend_apply σ hb, h, h, edist_self]
 
 /-- In a separated extended metric space, the real length of an
 admissible path is zero exactly when the path is constant. -/
 theorem pathLength_toNNReal_eq_zero_iff {C : Type*} [EMetricSpace C] {x y : C}
     {σ : Path x y} (h : IsBVPath σ) : (pathLength σ).toNNReal = 0 ↔ ∀ t, σ t = x := by
-  rw [ENNReal.toNNReal_eq_zero_iff]
-  constructor
-  · rintro (h0 | htop)
-    · exact (pathLength_eq_zero_iff σ).mp h0
-    · exact absurd htop (ne_top_of_lt ((isBVPath_iff_pathLength_lt_top σ).mp h))
-  · intro hforall
-    exact Or.inl ((pathLength_eq_zero_iff σ).mpr hforall)
+  rw [ENNReal.toNNReal_eq_zero_iff, ← pathLength_eq_zero_iff]
+  exact or_iff_left h
 
 /-- Length is monotone under concatenation with a suffix. -/
 theorem pathLength_le_pathLength_trans {C : Type*} [PseudoEMetricSpace C] {x y z : C}
@@ -276,13 +224,10 @@ is a strongly clear feasible path with the same endpoints. -/
 theorem RegionProblem.IsRobustlyOptimal.robustlyFeasible {E : Type*} [NormedAddCommGroup E]
     {P : RegionProblem E} {c : KFCost P.free} {y : E} {σ : Path P.init y}
     (h : P.IsRobustlyOptimal c σ) : P.RobustlyFeasible := by
-  obtain ⟨hFeas, hWeak, _, _⟩ := h
-  obtain ⟨δ, hδpos, hW⟩ := hWeak
-  obtain ⟨σ', H, hStrong, hBV, _, _⟩ := hW
-  have heq : H.eval 1 = σ' := Path.Homotopy.eval_one H
-  obtain ⟨hbv1, hmem1⟩ := hBV 1
-  rw [heq] at hbv1 hmem1
-  exact ⟨y, σ', ⟨hbv1, hmem1, hFeas.2.2⟩, δ, hδpos, hStrong⟩
+  obtain ⟨hFeas, ⟨δ, hδpos, σ', H, hStrong, hBV, -⟩, -⟩ := h
+  have h1 := hBV 1
+  rw [Path.Homotopy.eval_one H] at h1
+  exact ⟨y, σ', ⟨h1.1, h1.2, hFeas.2.2⟩, δ, hδpos, hStrong⟩
 
 end Cslib.Planning.MotionPlanning
 
@@ -311,24 +256,18 @@ theorem PPath.isBVPath_realize {E : Type} [NormedAddCommGroup E] [NormedSpace �
   | refl =>
     rw [PPath.realize_refl, isBVPath_iff_pathLength_lt_top, pathLength_refl]
     exact ENNReal.zero_lt_top
-  | step p _ ih =>
-    change IsBVPath (p.realize.trans (Path.segment _ _))
-    exact IsBVPath.trans ih (isBVPath_segment _ _)
+  | step p _ ih => exact ih.trans (isBVPath_segment _ _)
 
 /-- Polyline length splits off the last edge of an appended pair. -/
 private theorem polyLength_append_pair {C : Type*} [PseudoEMetricSpace C]
     (l : List C) (a b : C) :
     polyLength (l ++ [a, b]) = polyLength (l ++ [a]) + edist a b := by
-  induction l with
-  | nil => simp only [List.nil_append, polyLength, add_zero, zero_add]
-  | cons x l ih =>
-    cases l with
-    | nil => simp only [List.cons_append, List.nil_append, polyLength, add_zero]
-    | cons y rest =>
-      simp only [List.cons_append] at ih ⊢
-      simp only [polyLength] at ih ⊢
-      rw [ih]
-      exact (add_assoc _ _ _).symm
+  induction l using polyLength.induct with
+  | case1 => simp [polyLength]
+  | case2 => simp [polyLength]
+  | case3 x y rest ih =>
+    simp only [List.cons_append, polyLength] at ih ⊢
+    rw [ih, add_assoc]
 
 /-- Every walk's vertex list ends with its target. -/
 private theorem verts_eq_append_last {C : Type} {edges : List (C × C)} {u v : C} {k : ℕ}
@@ -356,41 +295,19 @@ theorem PPath.pathLength_realize {E : Type} [NormedAddCommGroup E] [NormedSpace 
     change pathLength (p.realize.trans (Path.segment _ _)) = _
     rw [PPath_polyLength_step, pathLength_trans, ih, pathLength_segment]
 
-/-- Points of a concatenated path lie in one of the factors. -/
-private theorem trans_mem_of_mem_factors {C : Type*} [TopologicalSpace C] {x y z : C}
-    {γ₁ : Path x y} {γ₂ : Path y z} {F : Set C}
-    (h₁ : ∀ t, γ₁ t ∈ F) (h₂ : ∀ t, γ₂ t ∈ F) (t : unitInterval) :
-    (γ₁.trans γ₂) t ∈ F := by
-  have hmem : (γ₁.trans γ₂) t ∈ Set.range γ₁ ∪ Set.range γ₂ := by
-    rw [← Path.trans_range]
-    exact ⟨t, rfl⟩
-  rcases hmem with ⟨s, hs⟩ | ⟨s, hs⟩
-  · rw [← hs]
-    exact h₁ s
-  · rw [← hs]
-    exact h₂ s
-
 /-- Collision safety: if every edge in the graph has its straight
 segment in `F`, a walk from a point of `F` realizes a path in `F`. -/
 theorem PPath.realize_mem {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {edges : List (E × E)} {F : Set E} {u v : E} {k : ℕ} (hu : u ∈ F)
     (hE : ∀ e ∈ edges, segment ℝ e.1 e.2 ⊆ F) (p : PPath edges u v k) :
     ∀ t, p.realize t ∈ F := by
+  rw [← Set.range_subset_iff]
   induction p with
-  | refl =>
-    intro t
-    change u ∈ F
-    exact hu
+  | refl => exact Set.range_subset_iff.mpr fun _ => hu
   | step p hmem ih =>
-    intro t
-    have htrans : (PPath.step p hmem).realize = p.realize.trans (Path.segment _ _) := rfl
-    rw [htrans]
-    refine trans_mem_of_mem_factors ih ?_ t
-    intro s
-    have h2 (a b : E) : (Path.segment a b) s ∈ segment ℝ a b := by
-      have hm : (Path.segment a b) s ∈ Set.range (Path.segment a b) := Set.mem_range_self s
-      rwa [Path.range_segment] at hm
-    exact hE _ hmem (h2 _ _)
+    change Set.range (p.realize.trans (Path.segment _ _)) ⊆ F
+    rw [Path.trans_range, Path.range_segment]
+    exact Set.union_subset ih (hE _ hmem)
 
 /-! ## Graph costs -/
 
@@ -428,45 +345,23 @@ private theorem graphBestCost_lt_top_iff_exists {E : Type} [NormedAddCommGroup E
     (T : Set E) :
     graphBestCost c V edges start T < ⊤ ↔
       ∃ v ∈ V, v ∈ T ∧ ∃ (k : ℕ) (p : PPath edges start v k), c p.realize < ⊤ := by
-  constructor
-  · intro hlt
-    simpa only [graphBestCost, iInf_lt_top, exists_prop] using hlt
-  · rintro ⟨v, hvV, hvT, k, p, hp⟩
-    exact lt_of_le_of_lt (graphBestCost_le_of_walk c hvV hvT p) hp
+  simp only [graphBestCost, iInf_lt_top, exists_prop]
 
 /-- For a finite-valued cost, the graph cost is finite exactly on graph success. -/
 theorem graphBestCost_coe_lt_top_iff {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (c : ∀ {x y : E}, Path x y → ℝ≥0) (V : List E) (edges : List (E × E)) (start : E)
     (T : Set E) :
     graphBestCost (fun σ => (c σ : ℝ≥0∞)) V edges start T < ⊤ ↔ GoalReached V edges start T := by
-  rw [graphBestCost_lt_top_iff_exists]
-  constructor
-  · rintro ⟨v, hvV, hvT, k, p, -⟩
-    exact ⟨v, hvV, hvT, k, ⟨p⟩⟩
-  · rintro ⟨v, hvV, hvT, k, ⟨p⟩⟩
-    exact ⟨v, hvV, hvT, k, p, ENNReal.coe_lt_top⟩
+  simp [graphBestCost_lt_top_iff_exists, GoalReached]
 
 /-- The geometric length cost is finite exactly on graph success. -/
 theorem graphBestCost_pathLength_lt_top_iff {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (V : List E) (edges : List (E × E)) (start : E) (T : Set E) :
     graphBestCost (fun σ => pathLength σ) V edges start T < ⊤ ↔
       GoalReached V edges start T := by
-  have hfin : ∀ l : List E, polyLength l < ⊤ := by
-    intro l
-    induction l using polyLength.induct with
-    | case1 => exact ENNReal.zero_lt_top
-    | case2 _ => exact ENNReal.zero_lt_top
-    | case3 a b rest ih =>
-      simp only [polyLength]
-      exact ENNReal.add_lt_top.mpr ⟨edist_lt_top a b, ih⟩
-  rw [graphBestCost_lt_top_iff_exists]
-  constructor
-  · rintro ⟨v, hvV, hvT, k, p, -⟩
-    exact ⟨v, hvV, hvT, k, ⟨p⟩⟩
-  · rintro ⟨v, hvV, hvT, k, ⟨p⟩⟩
-    refine ⟨v, hvV, hvT, k, p, ?_⟩
-    rw [PPath.pathLength_realize p]
-    exact hfin p.verts
+  have hfin {v : E} {k : ℕ} (p : PPath edges start v k) : pathLength p.realize < ⊤ :=
+    (isBVPath_iff_pathLength_lt_top _).mp p.isBVPath_realize
+  simp [graphBestCost_lt_top_iff_exists, GoalReached, hfin]
 
 /-- Appending a list `t` to a list `l` does not decrease `polyLength`. -/
 private theorem polyLength_le_append {C : Type*} [PseudoEMetricSpace C] (l t : List C) :
@@ -510,15 +405,6 @@ private theorem PPath_exists_nodup_le {C : Type} [PseudoEMetricSpace C]
       rw [PPath_polyLength_step]
       exact add_le_add_left hle _
 
-/-- Every vertex of a walk is the start or an endpoint of an edge. -/
-private theorem PPath_verts_subset {C : Type} {edges : List (C × C)} {start : C} {v : C} {k : ℕ}
-    (p : PPath edges start v k) :
-    p.verts ⊆ start :: (edges.map Prod.fst ++ edges.map Prod.snd) := by
-  intro x hx
-  apply PPath.verts_mem _ p List.mem_cons_self _ x hx
-  intro e he
-  exact List.mem_cons_of_mem _ (List.mem_append_right _ (List.mem_map.mpr ⟨e, he, rfl⟩))
-
 /-- On graph success, the geometric length cost is attained by a walk without repeated
 vertices (cycle removal). -/
 theorem exists_pathLength_realize_eq_graphBestCost {E : Type} [NormedAddCommGroup E]
@@ -527,63 +413,26 @@ theorem exists_pathLength_realize_eq_graphBestCost {E : Type} [NormedAddCommGrou
     ∃ v ∈ V, v ∈ T ∧ ∃ (k : ℕ) (p : PPath edges start v k), p.verts.Nodup ∧
       pathLength p.realize = graphBestCost (fun σ => pathLength σ) V edges start T := by
   obtain ⟨v₀, hvV₀, hvT₀, _, ⟨p₀⟩⟩ := h
-  obtain ⟨k₁, q₁, hNodup₁, _⟩ := PPath_exists_nodup_le p₀
-  let verts₀ : List E := start :: (edges.map Prod.fst ++ edges.map Prod.snd)
-  have hFinA : Finite { x // x ∈ verts₀ } := by
-    have := (List.finite_toSet verts₀).fintype
-    exact Finite.of_fintype _
-  have hFinB : Finite { l : List { x // x ∈ verts₀ } // l.length ≤ verts₀.length } := by
-    have := (List.finite_length_le { x // x ∈ verts₀ } verts₀.length).fintype
-    exact Finite.of_fintype _
-  let S : Set ℝ≥0∞ := { x | ∃ v ∈ V, v ∈ T ∧ ∃ (k : ℕ) (p : PPath edges start v k),
-    p.verts.Nodup ∧ x = pathLength p.realize }
-  have hSub : S ⊆ Set.range (fun l : { l : List { x // x ∈ verts₀ } // l.length ≤ verts₀.length } =>
-    polyLength (l.val.map Subtype.val)) := by
-    intro x hx
-    obtain ⟨_, _, _, _, p, hNodup, rfl⟩ := hx
-    have hSubset : p.verts ⊆ verts₀ := PPath_verts_subset p
-    have hLen : p.verts.length ≤ verts₀.length := hNodup.length_le_of_subset hSubset
-    have hMem : ∀ a ∈ p.verts, a ∈ verts₀ := fun a ha => hSubset ha
-    have hLen' : (p.verts.pmap (fun x h => (⟨x, h⟩ : { x // x ∈ verts₀ })) hMem).length ≤
-      verts₀.length := by
-      rw [List.length_pmap]
-      exact hLen
-    have hMap : ((p.verts.pmap (fun x h => (⟨x, h⟩ : { x // x ∈ verts₀ })) hMem).map
-      Subtype.val) = p.verts := by
-      rw [List.map_pmap]
-      have heq : (fun a h => Subtype.val (⟨a, h⟩ : { x // x ∈ verts₀ })) = fun a _ => a := rfl
-      rw [heq, List.pmap_eq_map]
-      simp
-    refine ⟨⟨p.verts.pmap (fun x h => (⟨x, h⟩ : { x // x ∈ verts₀ })) hMem, hLen'⟩, ?_⟩
-    change polyLength (((p.verts.pmap (fun x h => (⟨x, h⟩ : { x // x ∈ verts₀ })) hMem).map
-      Subtype.val)) = pathLength p.realize
-    rw [hMap, PPath.pathLength_realize]
-  have hFinRange : (Set.range
-      (fun l : { l : List { x // x ∈ verts₀ } // l.length ≤ verts₀.length } =>
-        polyLength (l.val.map Subtype.val))).Finite := Set.finite_range _
-  have hFin : S.Finite := hFinRange.subset hSub
-  have hNe : S.Nonempty := ⟨pathLength q₁.realize, v₀, hvV₀, hvT₀, k₁, q₁, hNodup₁, rfl⟩
-  have hFinS : Finite ↥S := hFin
-  have hNeS : Nonempty ↥S := hNe.to_subtype
-  obtain ⟨x₀, hx₀⟩ := Finite.exists_min (fun x : ↥S => x.val)
-  obtain ⟨vStar, hvVStar, hvTStar, kStar, pStar, hNodupStar, hxStar⟩ := x₀.property
-  have hLe1 : (x₀.val : ℝ≥0∞) ≤ graphBestCost (fun σ => pathLength σ) V edges start T := by
-    unfold graphBestCost
-    refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => le_iInf fun k =>
-      le_iInf fun p => ?_
-    obtain ⟨k', q', hNodup', hcost'⟩ := PPath_exists_nodup_le p
-    have hMemS : pathLength q'.realize ∈ S := ⟨v, hvV, hvT, k', q', hNodup', rfl⟩
-    have hle1 : (x₀.val : ℝ≥0∞) ≤ pathLength q'.realize := hx₀ ⟨_, hMemS⟩
-    have hle2 : pathLength q'.realize ≤ pathLength p.realize := by
-      rw [PPath.pathLength_realize q', PPath.pathLength_realize p]
-      exact hcost'
-    exact le_trans hle1 hle2
-  have hLe2 : graphBestCost (fun σ => pathLength σ) V edges start T ≤ (x₀.val : ℝ≥0∞) := by
-    have hle := graphBestCost_le_of_walk (fun σ => pathLength σ) hvVStar hvTStar pStar
-    exact hle.trans_eq hxStar.symm
-  have hEq : (x₀.val : ℝ≥0∞) = graphBestCost (fun σ => pathLength σ) V edges start T :=
-    le_antisymm hLe1 hLe2
-  exact ⟨vStar, hvVStar, hvTStar, kStar, pStar, hNodupStar, hxStar.symm.trans hEq⟩
+  obtain ⟨k₁, q₁, hq₁, -⟩ := PPath_exists_nodup_le p₀
+  let A : Set (List E) := {l | ∃ v ∈ V, v ∈ T ∧ ∃ (k : ℕ) (p : PPath edges start v k),
+    p.verts.Nodup ∧ p.verts = l}
+  -- Each such list is a permutation of a sublist of the start and the edge targets.
+  have hfin : A.Finite := by
+    let vertices := start :: edges.map Prod.snd
+    refine (List.finite_toSet (vertices.sublists.flatMap List.permutations)).subset ?_
+    rintro _ ⟨v, -, -, k, p, hp, rfl⟩
+    have hsub : p.verts ⊆ vertices := fun x hx =>
+      PPath.verts_mem vertices p List.mem_cons_self
+        (fun _ he => List.mem_cons_of_mem _ (List.mem_map_of_mem he)) x hx
+    obtain ⟨l, hperm, hl⟩ := List.subperm_of_subset hp hsub
+    exact List.mem_flatMap.mpr ⟨l, List.mem_sublists.mpr hl, List.mem_permutations.mpr hperm.symm⟩
+  obtain ⟨_, ⟨v, hvV, hvT, k, p, hp, rfl⟩, hmin⟩ := Set.exists_min_image A polyLength hfin
+    ⟨_, v₀, hvV₀, hvT₀, k₁, q₁, hq₁, rfl⟩
+  refine ⟨v, hvV, hvT, k, p, hp, le_antisymm ?_ (graphBestCost_le_of_walk _ hvV hvT p)⟩
+  refine le_iInf₂ fun w hwV => le_iInf fun hwT => le_iInf₂ fun k' q => ?_
+  obtain ⟨k'', q', hq', hle⟩ := PPath_exists_nodup_le q
+  simp only [PPath.pathLength_realize]
+  exact (hmin _ ⟨w, hwV, hwT, k'', q', hq', rfl⟩).trans hle
 
 /-- The geometric lower bound: when the edges are straight segments in the free set and
 the terminal set lies in the closure of the goal, the cost of a robustly optimal path is
@@ -594,14 +443,10 @@ theorem _root_.Cslib.Planning.MotionPlanning.RegionProblem.IsRobustlyOptimal.cos
     (V : List E) {edges : List (E × E)} (hE : ∀ e ∈ edges, segment ℝ e.1 e.2 ⊆ P.free)
     {T : Set E} (hT : T ⊆ closure P.goal) :
     (c.cost σ : ℝ≥0∞) ≤ graphBestCost (fun γ => (c.cost γ : ℝ≥0∞)) V edges P.init T := by
-  obtain ⟨_, _, _, hmin⟩ := h
-  unfold graphBestCost
-  refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => le_iInf fun k =>
-    le_iInf fun p => ?_
-  have hFeas : P.IsFeasiblePath p.realize :=
-    ⟨PPath.isBVPath_realize p, PPath.realize_mem P.init_mem hE p, hT hvT⟩
-  have hle : c.cost σ ≤ c.cost p.realize := hmin v p.realize hFeas
-  exact ENNReal.coe_le_coe.mpr hle
+  obtain ⟨-, -, -, hmin⟩ := h
+  refine le_iInf₂ fun v _ => le_iInf fun hvT => le_iInf₂ fun _ p => ?_
+  exact ENNReal.coe_le_coe.mpr (hmin v p.realize
+    ⟨PPath.isBVPath_realize p, PPath.realize_mem P.init_mem hE p, hT hvT⟩)
 
 /-- The named source-agreement interface for exact source minimum-cost claims. A source
 solution class `S` of paths from `start` is bound to the native graph's realized walks into
@@ -628,14 +473,11 @@ theorem GraphSourceAgreement.iInf_eq {E : Type} [NormedAddCommGroup E] [NormedSp
     {T : Set E} {S : Set (Σ y : E, Path start y)} (h : GraphSourceAgreement c V edges start T S) :
     (⨅ s ∈ S, c s.2) = graphBestCost c V edges start T := by
   apply le_antisymm
-  · unfold graphBestCost
-    refine le_iInf fun v => le_iInf fun hvV => le_iInf fun hvT => le_iInf fun k =>
-      le_iInf fun p => ?_
-    have hmem := h.realize_mem v hvV hvT k p
-    exact iInf_le_of_le ⟨v, p.realize⟩ (iInf_le_of_le hmem le_rfl)
-  · refine le_iInf fun s => le_iInf fun hs => ?_
+  · refine le_iInf₂ fun v hvV => le_iInf fun hvT => le_iInf₂ fun k p => ?_
+    exact iInf₂_le _ (h.realize_mem v hvV hvT k p)
+  · refine le_iInf₂ fun s hs => ?_
     obtain ⟨v, hvV, hvT, k, p, hle⟩ := h.exists_le s hs
-    exact le_trans (graphBestCost_le_of_walk c hvV hvT p) hle
+    exact (graphBestCost_le_of_walk c hvV hvT p).trans hle
 
 /-- Under the agreement interface, on graph success the source minimum is attained by a
 realized walk whose cost is the graph cost. -/
@@ -682,19 +524,8 @@ private theorem measurable_getD_apply {α : Type*} [MeasurableSpace α] (m : ℕ
     Measurable fun l : List α => l.getD m d := by
   refine measurable_list_of_ofFn fun n => ?_
   by_cases h : m < n
-  · have eqn : ∀ v : Fin n → α, (List.ofFn v).getD m d = v ⟨m, h⟩ := by
-      intro v
-      have hlen : m < (List.ofFn v).length := by rw [List.length_ofFn]; omega
-      rw [List.getD_eq_getElem (List.ofFn v) d hlen]
-      rw [List.getElem_ofFn]
-    simp only [eqn]
-    exact measurable_pi_apply _
-  · have eqn : ∀ v : Fin n → α, (List.ofFn v).getD m d = d := by
-      intro v
-      have hlen : (List.ofFn v).length ≤ m := by rw [List.length_ofFn]; omega
-      exact List.getD_eq_default (List.ofFn v) d hlen
-    simp only [eqn]
-    exact measurable_const
+  · simpa [h] using measurable_pi_apply (⟨m, h⟩ : Fin n)
+  · simp [h]
 
 /-- The point number `t` read off from `start` and a list `L` of positions in the edge list `Es`:
 `start` for `t = 0`, and otherwise the target of the edge at position `L[t - 1]`. Entries past
@@ -894,18 +725,10 @@ theorem almostSurelyOptimal_iff_tendsto {Ω : Type*} [MeasurableSpace Ω] {μ : 
     {Y : ℕ → Ω → ℝ≥0∞} {cstar : ℝ≥0∞} (hlb : ∀ N ω, cstar ≤ Y N ω) :
     AlmostSurelyOptimal μ Y cstar ↔
       IsProbabilityMeasure μ ∧ cstar < ⊤ ∧ ∀ᵐ ω ∂μ, Tendsto (fun N => Y N ω) atTop (𝓝 cstar) := by
-  unfold AlmostSurelyOptimal
-  constructor
-  · intro h
-    obtain ⟨hμ, hc, hae⟩ := h
-    refine ⟨hμ, hc, hae.mono fun ω hω => ?_⟩
-    have hinf : cstar ≤ liminf (fun N => Y N ω) atTop :=
-      le_liminf_of_le isCobounded_ge_of_top (Eventually.of_forall fun N => hlb N ω)
-    exact tendsto_of_le_liminf_of_limsup_le hinf (le_of_eq hω) isBounded_le_of_top
-      isBounded_ge_of_bot
-  · intro h
-    obtain ⟨hμ, hc, hae⟩ := h
-    exact ⟨hμ, hc, hae.mono fun ω hω => hω.limsup_eq⟩
+  refine and_congr_right fun _ => and_congr_right fun _ => ⟨fun h => h.mono fun ω hω => ?_,
+    fun h => h.mono fun ω hω => hω.limsup_eq⟩
+  exact tendsto_of_le_liminf_of_limsup_le (le_liminf_of_le isCobounded_ge_of_top
+    (Eventually.of_forall fun N => hlb N ω)) hω.le isBounded_le_of_top isBounded_ge_of_bot
 
 /-- For measurable costs, the limsup event is measurable. -/
 theorem measurableSet_limsup_eq {Ω : Type*} [MeasurableSpace Ω] {Y : ℕ → Ω → ℝ≥0∞}
@@ -922,18 +745,8 @@ theorem almostSurelyOptimal_iff_measure_eq_one {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {Y : ℕ → Ω → ℝ≥0∞} {cstar : ℝ≥0∞}
     (hc : cstar < ⊤) (hY : ∀ N, Measurable (Y N)) :
     AlmostSurelyOptimal μ Y cstar ↔ μ {ω | limsup (fun N => Y N ω) atTop = cstar} = 1 := by
-  unfold AlmostSurelyOptimal
-  have hmeas : MeasurableSet {ω | limsup (fun N => Y N ω) atTop = cstar} :=
-    measurableSet_limsup_eq hY cstar
-  constructor
-  · intro h
-    obtain ⟨-, -, hae⟩ := h
-    rw [← prob_compl_eq_zero_iff hmeas, Set.compl_ofPred]
-    exact ae_iff.mp hae
-  · intro h
-    refine ⟨inferInstance, hc, ae_iff.mpr ?_⟩
-    rw [← Set.compl_ofPred]
-    exact (prob_compl_eq_zero_iff hmeas).mpr h
+  rw [← mem_ae_iff_prob_eq_one (measurableSet_limsup_eq hY cstar)]
+  exact ⟨fun h => h.2.2, fun h => ⟨inferInstance, hc, h⟩⟩
 
 /-- Squeeze transfer: the kernel passes to any process between the optimum and a process
 that satisfies it, such as the closure-of-goal view below the goal view. -/
@@ -941,18 +754,9 @@ theorem AlmostSurelyOptimal.of_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
     {Y Y' : ℕ → Ω → ℝ≥0∞} {cstar : ℝ≥0∞} (h : AlmostSurelyOptimal μ Y cstar)
     (hlb : ∀ N ω, cstar ≤ Y' N ω) (hle : ∀ N ω, Y' N ω ≤ Y N ω) :
     AlmostSurelyOptimal μ Y' cstar := by
-  unfold AlmostSurelyOptimal at h ⊢
-  obtain ⟨hμ, hc, hae⟩ := h
-  refine ⟨hμ, hc, hae.mono fun ω hω => ?_⟩
-  have hle' : limsup (fun N => Y' N ω) atTop ≤ limsup (fun N => Y N ω) atTop :=
-    limsup_le_limsup (Eventually.of_forall fun N => hle N ω) isCobounded_le_of_bot
-      isBounded_le_of_top
-  have hge : cstar ≤ liminf (fun N => Y' N ω) atTop :=
-    le_liminf_of_le isCobounded_ge_of_top (Eventually.of_forall fun N => hlb N ω)
-  have hle2 : liminf (fun N => Y' N ω) atTop ≤ limsup (fun N => Y' N ω) atTop :=
-    liminf_le_limsup isBounded_le_of_top isBounded_ge_of_bot
-  rw [hω] at hle'
-  exact le_antisymm hle' (hge.trans hle2)
+  rw [almostSurelyOptimal_iff_tendsto fun N ω => (hlb N ω).trans (hle N ω)] at h
+  exact (almostSurelyOptimal_iff_tendsto hlb).mpr ⟨h.1, h.2.1, h.2.2.mono fun ω hω =>
+    tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hω (hlb · ω) (hle · ω)⟩
 
 /-- KF Definition 24 for a planner graph on the box domain, with i.i.d. samples from the
 free-set law read through the raw prefix of size `N`. The planner output may depend on

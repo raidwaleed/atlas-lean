@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Geometry.SchurDiameterSimplex.Intersection
+import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
-import Mathlib.Tactic.Linarith
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Counting diameter simplices
@@ -31,28 +33,16 @@ section FiniteSets
 
 variable {α : Type*} [DecidableEq α] {A B : Finset α}
 
-private lemma same_diff (hc : A.card = B.card) : (A \ B).card = (B \ A).card := by
-  have e := card_sdiff_add_card_inter A B
-  rw [inter_comm] at e
-  have := card_sdiff_add_card_inter B A
-  omega
-
+/-- Distinct finite sets `A` and `B` of equal size with at most one element of `A` outside `B`
+differ by replacing one element `i` of `A` with one element `x` outside `A`. -/
 private lemma diff_one (hc : A.card = B.card) (hne : A ≠ B) (h : (A \ B).card ≤ 1) :
     ∃ i ∈ A, ∃ x ∉ A, B = insert x (A.erase i) := by
-  have hpos : 0 < (A \ B).card := by
-    by_contra! hz
-    exact hne (eq_of_subset_of_card_le (sdiff_eq_empty_iff_subset.mp
-      (card_eq_zero.mp (Nat.eq_zero_of_le_zero hz))) hc.ge)
-  obtain ⟨i, hi⟩ := card_eq_one.mp (show (A \ B).card = 1 by omega)
-  obtain ⟨x, hx⟩ := card_eq_one.mp (show (B \ A).card = 1 by rw [← same_diff hc]; omega)
-  have hi' := mem_sdiff.mp (show i ∈ A \ B by simp [hi])
-  have hx' := mem_sdiff.mp (show x ∈ B \ A by simp [hx])
-  refine ⟨i, hi'.1, x, hx'.2, ?_⟩
-  ext k
-  have hik := Finset.ext_iff.mp hi k
-  have hxk := Finset.ext_iff.mp hx k
-  simp only [mem_sdiff, mem_singleton, mem_insert, mem_erase] at hik hxk ⊢
-  grind
+  have hpos : 0 < (A \ B).card := card_pos.mpr (sdiff_nonempty.mpr fun hs =>
+    hne (eq_of_subset_of_card_le hs hc.ge))
+  have := card_sdiff_add_card_inter A B
+  obtain ⟨i, hi, hA⟩ := exists_eq_insert_iff.mpr ⟨inter_subset_left (s₁ := A) (s₂ := B), by omega⟩
+  obtain ⟨x, hx, hB⟩ := exists_eq_insert_iff.mpr ⟨inter_subset_right (s₁ := A) (s₂ := B), by omega⟩
+  exact ⟨i, by grind, x, by grind, by grind⟩
 
 private lemma forced {i j : α} (h : (A \ B).card ≤ 2) (hi : i ∈ A) (hj : j ∈ A)
     (hij : i ≠ j) (hi' : i ∉ B) (hj' : j ∉ B) {k : α} (hk : k ∈ A)
@@ -61,49 +51,35 @@ private lemma forced {i j : α} (h : (A \ B).card ≤ 2) (hi : i ∈ A) (hj : j 
   exact h.not_gt (two_lt_card.mpr ⟨i, mem_sdiff.mpr ⟨hi, hi'⟩, j, mem_sdiff.mpr ⟨hj, hj'⟩,
     k, mem_sdiff.mpr ⟨hk, hkb⟩, hij, hki.symm, hkj.symm⟩)
 
-/- The characteristic vectors of distinct equal-sized sets with constant
-intersection size smaller than their size are linearly independent. -/
-private lemma constant_inter {S : Finset α} {F : Finset (Finset α)} {d : ℕ} (hd : 0 < d)
+/-- A family of `d`-element subsets of `S`, where `2 ≤ d`, has at most `S.card` members if
+any two distinct members `A` and `B` satisfy `(A \ B).card = 2`: the Gram matrix of the
+characteristic vectors is positive definite. -/
+private lemma constant_inter {S : Finset α} {F : Finset (Finset α)} {d : ℕ} (hd : 2 ≤ d)
     (hs : ∀ A ∈ F, A ⊆ S) (hc : ∀ A ∈ F, A.card = d)
     (hp : ∀ A ∈ F, ∀ B ∈ F, A ≠ B → (A \ B).card = 2) : F.card ≤ S.card := by
-  let v (A : F) (x : S) : ℝ := if (x : α) ∈ (A : Finset α) then 1 else 0
-  have hv : LinearIndependent ℝ v := by
-    rw [Fintype.linearIndependent_iff]
-    intro w hw A
-    have hzero : ∑ B : F, w B = 0 := by
-      have hsum := congrArg (fun g : S → ℝ => ∑ x : S, g x) hw
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply,
-        sum_const_zero] at hsum
-      rw [sum_comm] at hsum
-      have e (B : F) : ∑ x : S, w B * v B x = w B * d := by
-        rw [← mul_sum]
-        congr 1
-        unfold v
-        rw [sum_coe_sort S (fun x => if x ∈ B.val then (1 : ℝ) else 0), sum_boole,
-          show S.filter (· ∈ B.val) = B.val by
-            ext x; simp only [mem_filter, and_iff_right_iff_imp]; exact fun h => hs _ B.prop h,
-          hc _ B.prop]
-      simp_rw [e, ← sum_mul] at hsum
-      exact (mul_eq_zero.mp hsum).resolve_right (Nat.cast_ne_zero.mpr hd.ne')
-    have he (x : α) (hx : x ∈ A.val) : (∑ B : F, w B * if x ∈ B.val then 1 else 0) = 0 := by
-      simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v, Pi.zero_apply] using
-        congrFun hw ⟨x, hs _ A.prop hx⟩
-    have ht := sum_eq_zero he
-    rw [sum_comm] at ht
-    have e (B : F) : (∑ x ∈ A.val, w B * if x ∈ B.val then 1 else 0) =
-        w B * ((d : ℝ) - 2) + if A = B then 2 * w B else 0 := by
-      rw [← mul_sum, sum_boole, show A.val.filter (· ∈ B.val) = A.val ∩ B.val by ext; simp]
-      by_cases hab : A = B
-      · rw [ite_eq_left hab, hab, inter_self, hc _ B.prop]; ring
-      have h := card_sdiff_add_card_inter A.val B.val
-      rw [hp _ A.prop _ B.prop (Subtype.coe_injective.ne hab), hc _ A.prop] at h
-      have hr : (↑(A.val ∩ B.val).card : ℝ) = d - (2 : ℝ) := by
-        have eq : (2 : ℝ) + (A.val ∩ B.val).card = d := by exact_mod_cast h
-        linarith
-      rw [ite_eq_right hab, add_zero, hr]
-    simp_rw [e, sum_add_distrib, ← sum_mul, hzero, zero_mul, zero_add] at ht
-    simpa using ht
-  simpa [Module.finrank_pi] using hv.fintype_card_le_finrank
+  let M : Matrix F S ℝ := Matrix.of fun A x => if x.val ∈ A.val then 1 else 0
+  have hM : M * M.transpose =
+      (2 : ℝ) • 1 + ((d - 2 : ℕ) : ℝ) • Matrix.vecMulVec 1 (star 1) := by
+    ext A B
+    have he : (M * M.transpose) A B = ((A.val ∩ B.val).card : ℝ) := by
+      simp only [Matrix.mul_apply, Matrix.transpose_apply, M, Matrix.of_apply, ← ite_and,
+        mul_ite, mul_one, mul_zero]
+      rw [sum_coe_sort S (fun x => if x ∈ B.val ∧ x ∈ A.val then (1 : ℝ) else 0), sum_boole]
+      congr 2
+      ext x
+      have := @hs _ A.prop x
+      simp only [mem_filter, mem_inter]
+      tauto
+    have h := card_sdiff_add_card_inter A.val B.val
+    rw [hc _ A.prop] at h
+    by_cases hab : A = B
+    · subst B
+      simp [he, hc _ A.prop, Nat.cast_sub hd]
+    rw [hp _ A.prop _ B.prop (Subtype.coe_injective.ne hab)] at h
+    simp [he, hab, ← h]
+  have hr := Matrix.rank_of_isUnit _ (hM ▸ ((Matrix.PosDef.one.smul two_pos).add_posSemidef
+    ((Matrix.posSemidef_vecMulVec_self_star 1).smul (Nat.cast_nonneg _))).isUnit)
+  simpa [hr] using (Matrix.rank_mul_le_left M M.transpose).trans M.rank_le_card_width
 
 end FiniteSets
 
@@ -180,14 +156,10 @@ private lemma Family.no_middle (H : Family S F) (hl : Leafless F)
     apply hiy
     apply completion_unique hpos (H.size _ hb) (H.unit _ hb) _ _
       (H.diam i (H.new_vertex ha) y (H.new_vertex hc))
-    · intro k hk
-      rcases mem_insert.mp hk with rfl | h
-      · exact e
-      · exact H.adj ha hiA (mem_insert_of_mem h) (ne_of_mem_of_not_mem h hi).symm
-    · intro k hk
-      rcases mem_insert.mp hk with rfl | h
-      · rwa [dist_comm]
-      · exact H.adj hc (mem_insert_self _ _) (mem_insert_of_mem h) (ne_of_mem_of_not_mem h hy).symm
+    · exact (forall_mem_insert _ _ _).mpr ⟨e, fun k h =>
+        H.adj ha hiA (mem_insert_of_mem h) (ne_of_mem_of_not_mem h hi).symm⟩
+    · exact (forall_mem_insert _ _ _).mpr ⟨by rwa [dist_comm], fun k h =>
+        H.adj hc (mem_insert_self _ _) (mem_insert_of_mem h) (ne_of_mem_of_not_mem h hy).symm⟩
   obtain ⟨j, hj, z, hz, hij, h⟩ := H.next hl ha hiA hxA hb' hne
   have hzs := H.new_vertex h
   exact no_replacement_of_longest (H.size _ ha) (H.unit _ ha) hiA hj hij hxA hyA hz
@@ -200,10 +172,8 @@ private lemma Family.two (H : Family S F) (hl : Leafless F) (A : Finset E)
   classical
   have ex (B) (hb : B ∈ F.filter (A ⊆ ·)) : ∃ x ∉ A, B = insert x A := by
     obtain ⟨hf, hs⟩ := mem_filter.mp hb
-    obtain ⟨x, hx, hx'⟩ := exists_mem_notMem_of_card_lt_card (show A.card < B.card by
-      rw [H.size _ hf]; omega)
-    exact ⟨x, hx', (eq_of_subset_of_card_le (insert_subset hx hs)
-      (by rw [card_insert_of_notMem hx', hc, H.size _ hf])).symm⟩
+    obtain ⟨x, hx, h⟩ := exists_eq_insert_iff.mpr ⟨hs, hc.trans (H.size _ hf).symm⟩
+    exact ⟨x, hx, h.symm⟩
   by_contra! h
   obtain ⟨B, hb, C, hc', D, hd, hbc, hbd, hcd⟩ := two_lt_card.mp h
   obtain ⟨i, hi, rfl⟩ := ex B hb
@@ -263,11 +233,10 @@ private lemma Family.full (H : Family S F) (hl : Leafless F) (hd : 3 ≤ d)
     have hjq := mem_of_mem_erase hj
     by_contra! h
     obtain ⟨x, hx, y, hy, hxy⟩ := one_lt_card.mp h
-    have hsub : A \ Q ⊆ A \ Q.erase j := sdiff_subset_sdiff (Subset.refl _) (erase_subset _ _)
-    exact (near j hjq).not_gt (two_lt_card.mpr ⟨x, hsub hx, y, hsub hy, j,
-      mem_sdiff.mpr ⟨hja, notMem_erase j Q⟩, hxy,
-      (ne_of_mem_of_not_mem hjq (mem_sdiff.mp hx).2).symm,
-      (ne_of_mem_of_not_mem hjq (mem_sdiff.mp hy).2).symm⟩)
+    obtain ⟨hxa, hxq⟩ := mem_sdiff.mp hx
+    obtain ⟨hya, hyq⟩ := mem_sdiff.mp hy
+    exact notMem_erase j Q (forced (near j hjq) hxa hya hxy (hxq ∘ mem_of_mem_erase)
+      (hyq ∘ mem_of_mem_erase) hja (ne_of_mem_of_not_mem hjq hxq) (ne_of_mem_of_not_mem hjq hyq))
   have sub (A) (ha : A ∈ F) : A ⊆ Q := by
     intro x hx
     by_contra hxq
@@ -308,16 +277,12 @@ private lemma Family.other (H : Family S F) (hl : Leafless F) (hd : 3 ≤ d)
   intro e
   apply hbig.not_ge (H.full hl hd (insert x A) (insert_subset (H.new_vertex hb) (H.sub _ ha))
     (by rw [card_insert_of_notMem hx, H.size _ ha]) ?_)
-  have h (k) (hk : k ∈ A) : dist x k = 1 := by
-    by_cases hki : k = i
-    · rwa [hki, dist_comm]
-    exact H.swap hx hb k hk hki
-  intro u hu v hv huv
-  rcases mem_insert.mp hu with rfl | hu' <;> rcases mem_insert.mp hv with rfl | hv'
-  · exact (huv rfl).elim
-  · exact h _ hv'
-  · rw [dist_comm]; exact h _ hu'
-  · exact H.adj ha hu' hv' huv
+  rw [coe_insert, Set.pairwise_insert]
+  refine ⟨H.unit _ ha, fun k hk _ => ?_⟩
+  rw [dist_comm k, and_self]
+  by_cases hki : k = i
+  · rwa [hki, dist_comm]
+  exact H.swap hx hb k hk hki
 
 /- Start with two simplices differing in one vertex, `i` versus `x`.
 A second simplex at `i` replaces `j` with `y`, and a second one at `x`
@@ -393,7 +358,7 @@ private lemma Family.bound (H : Family S F) (hd : 0 < d) (hl : Leafless F) :
   by_cases he' : d = 2
   · exact H.core_bound hl ∅ (by simp [he']) (fun _ _ => empty_subset _)
   by_contra! hbig
-  apply hbig.not_ge (constant_inter hd H.sub H.size ?_)
+  apply hbig.not_ge (constant_inter (by omega) H.sub H.size ?_)
   intro A ha B hb hne
   have h := H.diff ha hb
   by_contra hlt

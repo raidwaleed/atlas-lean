@@ -62,25 +62,15 @@ theorem atomise_singleton_parts {s B : Finset α} (hB : B ⊆ s)
     (hBne : B.Nonempty) (hcompl : (s \ B).Nonempty) :
     (atomise s ({B} : Finset (Finset α))).parts = {B, s \ B} := by
   ext t
-  simp only [mem_insert, mem_singleton]
-  rw [mem_atomise]
+  rw [mem_atomise, mem_insert, mem_singleton]
   constructor
-  · rintro ⟨_, Q, hQsub, hQeq⟩
-    have hQcases : Q = ∅ ∨ Q = {B} := by
-      rwa [Finset.subset_singleton_iff] at hQsub
-    rcases hQcases with rfl | rfl
-    · right
-      exact hQeq.symm.trans filter_atomise_empty_eq
-    · left
-      exact hQeq.symm.trans (filter_atomise_singleton_eq hB)
-  · intro ht
-    rcases ht with h_eq | h_eq
-    · rw [h_eq]
-      exact ⟨hBne, {B}, Subset.rfl,
-        filter_atomise_singleton_eq hB⟩
-    · rw [h_eq]
-      exact ⟨hcompl, ∅, empty_subset _,
-        filter_atomise_empty_eq⟩
+  · rintro ⟨-, Q, hQ, rfl⟩
+    obtain rfl | rfl := subset_singleton_iff.mp hQ
+    · exact .inr filter_atomise_empty_eq
+    · exact .inl (filter_atomise_singleton_eq hB)
+  · rintro (rfl | rfl)
+    · exact ⟨hBne, {t}, Subset.rfl, filter_atomise_singleton_eq hB⟩
+    · exact ⟨hcompl, ∅, empty_subset _, filter_atomise_empty_eq⟩
 
 private theorem filter_atomise_compl_empty_eq {s B : Finset α} (hB : B ⊆ s) :
     (s.filter fun i =>
@@ -111,99 +101,24 @@ theorem atomise_compl_singletons_parts {s B : Finset α}
       (⟨singleton, singleton_injective⟩ : α ↪ Finset α))).parts =
       insert B ((s \ B).map
         (⟨singleton, singleton_injective⟩ : α ↪ Finset α)) := by
-  set C := s \ B
-  set F := C.map (⟨singleton, singleton_injective⟩ : α ↪ Finset α)
   ext t
-  rw [mem_atomise]
+  rw [mem_atomise, mem_insert]
   constructor
-  · rintro ⟨htNe, Q, hQsub, hQeq⟩
-    have hQmemF : ∀ u ∈ Q, u ∈ F := fun u hu => hQsub hu
-    have hExists : ∃ i, i ∈ s ∧ ∀ u ∈ F, (u ∈ Q ↔ i ∈ u) := by
-      have hNe : (s.filter fun i => ∀ u ∈ F, u ∈ Q ↔ i ∈ u).Nonempty := by
-        rw [hQeq]
-        exact htNe
-      obtain ⟨i, hi⟩ := hNe
-      rw [mem_filter] at hi
-      exact ⟨i, hi.1, hi.2⟩
-    obtain ⟨i, hiS, hiCond⟩ := hExists
-    have hQsmall : ∀ u1 ∈ Q, ∀ u2 ∈ Q, u1 = u2 := by
-      intro u1 hu1 u2 hu2
-      have h1 : i ∈ u1 := (hiCond u1 (hQmemF u1 hu1)).mp hu1
-      have h2 : i ∈ u2 := (hiCond u2 (hQmemF u2 hu2)).mp hu2
-      have hF1 : u1 ∈ F := hQmemF u1 hu1
-      have hF2 : u2 ∈ F := hQmemF u2 hu2
-      rw [mem_map] at hF1 hF2
-      obtain ⟨y1, _, rfl⟩ := hF1
-      obtain ⟨y2, _, rfl⟩ := hF2
-      have hy1 : i = y1 := mem_singleton.mp h1
-      have hy2 : i = y2 := mem_singleton.mp h2
-      have hyEq : y1 = y2 := hy1.symm.trans hy2
-      rw [hyEq]
-    have hQcard : Q = ∅ ∨ ∃ x, Q = { {x} } ∧ x ∈ C := by
-      by_cases hQempty : Q = ∅
-      · left; exact hQempty
-      · right
-        have hQne : Q.Nonempty := by
-          rw [nonempty_iff_ne_empty]
-          exact hQempty
-        obtain ⟨u, hu⟩ := hQne
-        have huF : u ∈ F := hQsub hu
-        rw [mem_map] at huF
-        obtain ⟨x, hxC, hxEq⟩ := huF
-        subst hxEq
-        refine ⟨x, ?_, hxC⟩
-        ext v
-        simp only [mem_singleton]
-        constructor
-        · intro hv
-          have := hQsmall v hv {x} hu
-          exact this
-        · intro hEq
-          rw [hEq]
-          exact hu
-    rcases hQcard with hQempty | ⟨x, hQx, hxC⟩
-    · have hBEq : (s.filter fun i => ∀ u ∈ F, u ∈ (∅ : Finset (Finset α)) ↔ i ∈ u) = B :=
-        filter_atomise_compl_empty_eq hB
-      have hTEq : t = B := by
-        calc t = (s.filter fun i => ∀ u ∈ F, u ∈ Q ↔ i ∈ u) := hQeq.symm
-          _ = (s.filter fun i => ∀ u ∈ F, u ∈ (∅ : Finset (Finset α)) ↔ i ∈ u) := by
-              rw [hQempty]
-          _ = B := hBEq
-      rw [hTEq]
-      exact mem_insert.mpr (Or.inl rfl)
-    · have hFilterSingle :
-          (s.filter fun i => ∀ u ∈ F, u ∈ ({ {x} } : Finset (Finset α)) ↔ i ∈ u) = {x} :=
-        filter_atomise_compl_singleton_eq hxC
-      have hTEq : t = {x} := by
-        calc t = (s.filter fun i => ∀ u ∈ F, u ∈ Q ↔ i ∈ u) := hQeq.symm
-          _ = (s.filter fun i => ∀ u ∈ F, u ∈ ({ {x} } : Finset (Finset α)) ↔ i ∈ u) := by
-              rw [hQx]
-          _ = {x} := hFilterSingle
-      rw [hTEq]
-      have hMem : ({x} : Finset α) ∈ F := by
-        rw [mem_map]
-        exact ⟨x, hxC, rfl⟩
-      exact mem_insert.mpr (Or.inr hMem)
-  · intro ht
-    rw [mem_insert] at ht
-    rcases ht with hEq | hMap
-    · rw [hEq]
-      refine ⟨hBne, ∅, empty_subset _, ?_⟩
-      exact filter_atomise_compl_empty_eq hB
-    · rw [mem_map] at hMap
-      obtain ⟨x, hxC, hxEq⟩ := hMap
-      have hEqT : t = {x} := by
-        have hEmb : (⟨singleton, singleton_injective⟩ : α ↪ Finset α) x = {x} := rfl
-        calc t = (⟨singleton, singleton_injective⟩ : α ↪ Finset α) x := hxEq.symm
-          _ = {x} := hEmb
-      rw [hEqT]
-      have hSingNe : ({x} : Finset α).Nonempty := ⟨x, mem_singleton_self x⟩
-      refine ⟨hSingNe, { {x} }, ?_, ?_⟩
-      · intro v hv
-        rw [mem_singleton] at hv
-        rw [hv]
-        rw [mem_map]
-        exact ⟨x, hxC, rfl⟩
-      · exact filter_atomise_compl_singleton_eq hxC
+  · rintro ⟨⟨i, hi⟩, Q, hQ, rfl⟩
+    obtain rfl | ⟨u, hu⟩ := Q.eq_empty_or_nonempty
+    · exact .inl (filter_atomise_compl_empty_eq hB)
+    · have hQi : ∀ v ∈ Q, v = {i} := fun v hv => by
+        have hiv := ((mem_filter.mp hi).2 v (hQ hv)).mp hv
+        obtain ⟨y, -, rfl⟩ := mem_map.mp (hQ hv)
+        exact congrArg singleton (mem_singleton.mp hiv).symm
+      obtain rfl : Q = {u} :=
+        eq_singleton_iff_unique_mem.mpr ⟨hu, fun v hv => (hQi v hv).trans (hQi u hu).symm⟩
+      obtain ⟨x, hx, rfl⟩ := mem_map.mp (hQ hu)
+      exact .inr (filter_atomise_compl_singleton_eq hx ▸ hQ hu)
+  · rintro (rfl | ht)
+    · exact ⟨hBne, ∅, empty_subset _, filter_atomise_compl_empty_eq hB⟩
+    · obtain ⟨x, hx, rfl⟩ := mem_map.mp ht
+      refine ⟨singleton_nonempty x, {{x}}, singleton_subset_iff.mpr ht, ?_⟩
+      exact filter_atomise_compl_singleton_eq hx
 
 end Finpartition

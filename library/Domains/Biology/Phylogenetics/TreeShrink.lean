@@ -36,6 +36,8 @@ removal leaves the least diameter.
   $S_0(A), \dots, S_k(A)$ have $(k + 1)(k + 2)/2$ sets in all.
 - `exists_mem_removingSpace_of_diam`: for a diameter pair $(a, b)$ of $A$ and $1 \le k < |A|$,
   some optimal $k$-removing set lies in $S_k(A)$ and contains $a$ or $b$.
+- `removingSpace_persistence_optimality_card_ties`: the four results in one statement, the second
+  one for $1 \le k < |A|$.
 
 ## Notes
 
@@ -653,5 +655,47 @@ theorem exists_mem_removingSpace_of_diam {δ : L → L → ℝ} (hδ : IsTreeMet
   exact exists_pair_step hδ hk ha hb hab habd
     (exists_mem_removingSpace_isOptimalRemoval hδ k (by rw [card_erase_of_mem ha]; omega))
     (exists_mem_removingSpace_isOptimalRemoval hδ k (by rw [card_erase_of_mem hb]; omega))
+
+/-! ### The four results together -/
+
+/-- **The reasonable removing spaces of the k-shrink problem.** Let $L$ be a set of leaves and
+$\delta$ the leaf distances of a tree: for a finite tree with positive edge lengths and a placement
+of the leaves on its vertices, $\delta(a, b)$ is the length of the path between the vertices of $a$
+and $b$. For a finite set $A$ of leaves, the diameter $\mathrm{diam}(A)$ is the largest
+$\delta(a, b)$ over $a, b \in A$, and $0$ if $A$ is empty; a diameter pair of $A$ is an unordered
+pair of two distinct leaves of $A$ at distance $\mathrm{diam}(A)$, and the diameter set $D(A)$ is
+the set of the leaves of $A$ in a diameter pair. For $i \ge 0$, the reasonable $i$-removing space
+$S_i(A)$ is the set of the sets $\{x_1, \dots, x_i\}$ of $i$ leaves of $A$ with
+$x_j \in D(A \setminus \{x_1, \dots, x_{j-1}\})$ for every $j$, and an optimal $k$-removing set of
+$A$ is a set of $k$ leaves of $A$ whose removal leaves the least diameter among all sets of $k$
+leaves of $A$. The set $A$ is singly paired if every subset of $A$ with at least two leaves has
+exactly one diameter pair. For every finite set $A$ of leaves:
+
+1. If $A$ has at least three leaves and $a \in D(A)$, then
+   $D(A) \setminus \{a\} \subseteq D(A \setminus \{a\})$.
+2. If $A$ is singly paired and $1 \le k < |A|$, every optimal $k$-removing set of $A$ lies in
+   $S_k(A)$.
+3. If $A$ is singly paired and $k < |A|$, then $S_k(A)$ has $k + 1$ sets, and the spaces
+   $S_0(A), \dots, S_k(A)$ have $(k + 1)(k + 2)/2$ sets in all.
+4. If $\{a, b\}$ is a diameter pair of $A$ and $1 \le k < |A|$, some optimal $k$-removing set of
+   $A$ lies in $S_k(A)$ and contains $a$ or $b$.
+
+Source: U. Mai and S. Mirarab, BMC Genomics 19 (Suppl 5) (2018), 272, Methods, Proposition 1,
+Theorems 1 to 3 and Corollary 1. Here a diameter pair has two distinct leaves, where the source
+allows a leaf paired with itself. The bounds on $k$ other than $k \ge 1$ in 2, the bound on the
+number of leaves and the total in 3 are added here. -/
+theorem removingSpace_persistence_optimality_card_ties {δ : L → L → ℝ} (hδ : IsTreeMetric δ)
+    (A : Finset L) :
+    (3 ≤ #A → ∀ a ∈ diamSet δ A, (diamSet δ A).erase a ⊆ diamSet δ (A.erase a)) ∧
+      (IsSinglyPaired δ A → ∀ k, 1 ≤ k → k < #A → ∀ R, IsOptimalRemoval δ A k R →
+        R ∈ removingSpace δ k A) ∧
+      (IsSinglyPaired δ A → ∀ k < #A, #(removingSpace δ k A) = k + 1 ∧
+        2 * ∑ i ∈ range (k + 1), #(removingSpace δ i A) = (k + 1) * (k + 2)) ∧
+      ∀ k, 1 ≤ k → k < #A → ∀ a ∈ A, ∀ b ∈ A, a ≠ b → δ a b = diam δ A →
+        ∃ R ∈ removingSpace δ k A, (a ∈ R ∨ b ∈ R) ∧ IsOptimalRemoval δ A k R :=
+  ⟨fun hA _ ha => diamSet_erase_subset hδ hA ha,
+    fun hs k _ hk _ hR => mem_removingSpace_of_isOptimalRemoval hδ k hs hk hR,
+    fun hs _ hk => card_removingSpace hδ hs hk,
+    fun _ hk₁ hk _ ha _ hb hab habd => exists_mem_removingSpace_of_diam hδ hk₁ hk ha hb hab habd⟩
 
 end Domains.Biology.Phylogenetics.TreeShrink

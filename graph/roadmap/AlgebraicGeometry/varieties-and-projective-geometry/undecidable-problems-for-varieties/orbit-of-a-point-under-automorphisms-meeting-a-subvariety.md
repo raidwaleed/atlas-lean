@@ -6,7 +6,7 @@ No multi-stack machine [decides](../../../TheoryOfComputation/computability/deci
 
 ## Remarks
 
-The source's claims beyond the statement above. It states a uniform version: there are a nice variety over $\mathbb Q$ and a rational point on it for which the problem, with only the subvariety as input, is already undecidable, the variety being chosen with the same automorphisms over $\mathbb Q$ and over $\mathbb C$ (Theorem 1.2 and the remark after it, p. 1; §5, p. 4); its proof in §5 is a sketch that asserts without proof that the resolutions in an algebraic family have bounded complexity. It also notes that both problems are decidable when $X$ is nice and of general type, since $\operatorname{Aut} X$ is then finite and computable (Remark 1.3, p. 2), which it states without proof. Along the way it proves [Hilbert's tenth problem stays undecidable for systems with a smooth projective closure](integer-solvability-undecidable-with-smooth-projective-closures.md) (Corollary 4.3, p. 4).
+The source's claims beyond the statement above. It states a uniform version: there are a nice variety over $\mathbb Q$ and a rational point on it for which the problem, with only the subvariety as input, is already undecidable, the variety being chosen with the same automorphisms over $\mathbb Q$ and over $\mathbb C$ (Theorem 1.2 and the remark after it, p. 1; §5, p. 4) (not read; unverified); its proof in §5 (not read; unverified) is a sketch that asserts without proof that the resolutions in an algebraic family have bounded complexity. It also notes that both problems are decidable when $X$ is nice and of general type, since $\operatorname{Aut} X$ is then finite and computable (Remark 1.3, p. 2) (not read; unverified), which it states without proof. Along the way it proves [Hilbert's tenth problem stays undecidable for systems with a smooth projective closure](integer-solvability-undecidable-with-smooth-projective-closures.md) (Corollary 4.3, p. 4) (not read; unverified).
 
 ## Depends on
 
@@ -17,10 +17,10 @@ The source's claims beyond the statement above. It states a uniform version: the
 
 ## Proof depends on
 
-- [The automorphism orbit of a point on the exceptional divisor of a blown-up power of an elliptic curve](orbit-on-the-exceptional-divisor-of-a-blown-up-elliptic-power.md)
+- [Exceptional orbit of the last coordinate line on a non-CM power](exceptional-orbit-of-the-last-coordinate-line-on-a-non-cm-power.md)
 - [Hilbert's tenth problem stays undecidable for systems with a smooth projective closure](integer-solvability-undecidable-with-smooth-projective-closures.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
-- B. Poonen, *Automorphisms mapping a point into a subvariety*, Journal of Algebraic Geometry 20(4):785–794, 2011, doi:10.1090/S1056-3911-2011-00543-2; read as arXiv:0902.3571v1, <https://arxiv.org/abs/0902.3571v1>, whose numbering and page numbers are used: Theorem 1.1 with the conventions of §1 (p. 1), §3 (pp. 2–3), and the sentence after Corollary 4.3 (p. 4).
+- B. Poonen, *Automorphisms mapping a point into a subvariety*, Journal of Algebraic Geometry 20(4):785–794, 2011, doi:10.1090/S1056-3911-2011-00543-2. Numbering follows [arXiv:0902.3571v1](https://arxiv.org/abs/0902.3571v1) (2009): Theorem 1.1 with the conventions of §1 (p. 1) (not read; unverified), §3 (pp. 2–3) (not read; unverified), and the sentence after Corollary 4.3 (p. 4) (not read; unverified).

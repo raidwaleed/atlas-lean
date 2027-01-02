@@ -24,4 +24,4 @@ In contrast, $N_\varphi:L^2(\Omega)\to L^2(\Omega)$ cannot be Fréchet different
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, §13.3, Example 13.13, final paragraph on p. 392](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=15), states the limiting Gâteaux result and the affine exception to Fréchet differentiability; [Definition 13.9, p. 389](https://www.math.ucdavis.edu/~hunter/book/ch13.pdf#page=12) specifies the directional limit. The example omits the measure-theoretic proofs; it does not give an indicator-function remainder calculation.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §13.3, Example 13.13, final paragraph on p. 392, states the limiting Gâteaux result and the affine exception to Fréchet differentiability; Definition 13.9, p. 389 specifies the directional limit. The example omits the measure-theoretic proofs; it does not give an indicator-function remainder calculation.

@@ -7,6 +7,11 @@ for every $s \in S$ and $v \in V$, then $p$ is view-determining: if
 $p(s,v)=p(t,w)$ for $s,t \in S$ and $v,w \in V$, then $v=w$ (not read; unverified).
 GetPut is not required.
 
+## Proof sketch
+
+If $p(s,v)=p(t,w)$, apply $g$ to both sides: by PutGet,
+$v = g(p(s,v)) = g(p(t,w)) = w$.
+
 ## Depends on
 
 - [View determination for a lens put](lens-put-view-determination.md)

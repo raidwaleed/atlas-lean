@@ -12,4 +12,4 @@ It suffices to replace the first arrow of a triangle by an isomorphic test arrow
 
 ## In Mathlib
 
-- The dual triangulatedness criterion uses a shift-compatible comparison in the opposite direction: [`CategoryTheory.Functor.isTriangulated_of_leftExtension`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/Derived/RightDerivedTriangulated.lean#L38 "CategoryTheory.Functor.isTriangulated_of_leftExtension").
+- The dual triangulatedness criterion uses a shift-compatible comparison in the opposite direction: [`CategoryTheory.Functor.isTriangulated_of_leftExtension`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/Derived/RightDerivedTriangulated.lean#L41 "CategoryTheory.Functor.isTriangulated_of_leftExtension").

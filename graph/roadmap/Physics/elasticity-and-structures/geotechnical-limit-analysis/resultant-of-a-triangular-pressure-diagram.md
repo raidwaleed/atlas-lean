@@ -14,21 +14,14 @@ $$
 
 So for $P\ne0$ the resultant acts at the distance $b/3$ from the end $x=0$ with the largest absolute pressure.
 
-## Depends on
+## Proof sketch
 
-- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md) with length measure
-
-## Proof depends on
-
-- [Integral quadratic](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-quadratic.md) for the force and first moment
+On $[0,b]$ both integrands are polynomials in $x$ of degree at most two, and [Integral quadratic](../../../Analysis/real-functions/integration/evaluations-of-definite-and-improper-integrals/definite-integrals-of-elementary-functions/integral-quadratic.md) gives their integrals.
 
 ## Related results
 
-- [Closed form of the resultant force of a linear pressure](../../fluid-mechanics/resultant-of-a-linear-pressure-distribution/linear-pressure-force-eq.md) and [of its first moment](../../fluid-mechanics/resultant-of-a-linear-pressure-distribution/linear-pressure-moment-eq.md) measure the position from the point of zero pressure instead.
-
-## Expansion
-
-A good expansion evaluates both integrals as integrals of polynomials of degree at most two and then takes their quotient.
+- [Closed form of the resultant force of a linear pressure](../../fluid-mechanics/hydrostatics/resultant-of-a-linear-pressure-distribution/linear-pressure-force-eq.md)
+- [Closed form of the first moment of a linear pressure](../../fluid-mechanics/hydrostatics/resultant-of-a-linear-pressure-distribution/linear-pressure-moment-eq.md)
 
 ## Sources
 

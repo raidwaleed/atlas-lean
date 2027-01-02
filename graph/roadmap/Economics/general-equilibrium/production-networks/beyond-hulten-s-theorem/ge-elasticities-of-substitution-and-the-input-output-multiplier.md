@@ -17,7 +17,7 @@ In an [efficient production economy](efficient-production-economy-with-hicks-neu
 
     the percentage change in aggregate output from a uniform one-percent increase in every technology.
 
-By [Hulten's theorem](hulten-s-theorem.md), $\xi = \sum_i \lambda_i$, the ratio of total sales to GDP.
+Under the hypotheses of [Hulten's theorem](hulten-s-theorem.md), $\xi = \sum_i \lambda_i$, the ratio of total sales to GDP.
 
 ## Depends on
 

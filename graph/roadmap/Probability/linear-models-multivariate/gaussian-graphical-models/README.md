@@ -53,6 +53,8 @@ is.
 - [Matrix supported on the edges of a graph](is-supported-on.md)
 - [Dempster's covariance-selection MLE](gauss-log-lik-le-of-inv-eq-on-graph.md)
 - [Uniqueness of Dempster's MLE](eq-of-gauss-log-lik-eq.md)
+- [For a finite graph, the real positive definite completion of largest determinant has an inverse that is zero off the graph](maximum-determinant-completion.md)
+- [Maximum likelihood estimate of a Gaussian graphical model on a decomposable graph](decomposable-gaussian-graphical-model-mle.md)
 
 ## Related topics
 

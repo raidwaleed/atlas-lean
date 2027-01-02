@@ -28,6 +28,6 @@ Source: Mathlib, [the diameter pairing](https://github.com/leanprover-community/
 
 ## In Mathlib
 
-- [Centre in terms of the circumcentre and centroid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L56 "Affine.Simplex.ninePointCircle_center")
-- [Radius in terms of the circumradius](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L74 "Affine.Simplex.ninePointCircle_radius")
-- [Definition of the Euler point of a vertex](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L140 "Affine.Simplex.eulerPoint")
+- [Centre in terms of the circumcentre and centroid](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L58 "Affine.Simplex.ninePointCircle_center")
+- [Radius in terms of the circumradius](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L76 "Affine.Simplex.ninePointCircle_radius")
+- [Definition of the Euler point of a vertex](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/NinePointCircle.lean#L142 "Affine.Simplex.eulerPoint")

@@ -46,6 +46,7 @@
 ## Interarrival times of a Poisson process
 
 - [Interarrival times of a counting process](interarrival.md)
+- [Stopping a compensated count across one arrival gap](stopping-a-compensated-count-across-one-arrival-gap.md)
 - [Hitting times as arrival times](arrival-time-interarrival.md)
 - [Independent interarrival times of a Poisson process](i-indep-fun-interarrival.md)
 - [Exponential interarrival times of a Poisson process](has-law-interarrival.md)

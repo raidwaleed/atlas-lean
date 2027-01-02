@@ -10,6 +10,8 @@ $$u_{tt}+(\alpha+\beta)\Delta^2 u=f,$$
 
 where $\Delta^2 u=\Delta(\Delta u)$. The action sums over ordered pairs, so the two mixed Hessian entries are both counted. The interior equation uses only the sum of the coefficients; this does not mean the boundary conditions depend only on their sum.
 
+For arbitrary sets $\Omega$ and $I$ and an integrand that is integrable on $\Omega\times I$, see [Plate equation for a stationary action with an integrable integrand](plate-equation-for-a-stationary-integrable-action.md).
+
 ## Depends on
 
 - [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md): use both diagonal entries and both off-diagonal entries of the spatial Hessian.

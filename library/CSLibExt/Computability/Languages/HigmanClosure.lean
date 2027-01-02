@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Computability.Languages.RegularLanguage
+import Cslib.Computability.Languages.Language
 import Mathlib.Order.WellFoundedSet
 
 /-!

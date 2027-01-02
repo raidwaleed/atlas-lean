@@ -430,8 +430,7 @@ private theorem bsak_exists_isCompact_weakSpace_superset_closedBall
       calc ((topDualPairing ℝ E).flip) (T a) f
           = f ((toWeakSpace ℝ E).symm (T a)) := rfl
         _ = a f := hcoord f a
-    rw [heq]
-    exact WeakDual.eval_continuous f
+    exact (WeakDual.eval_continuous f).congr fun a => (congrFun heq a).symm
   refine ⟨T '' (WeakDual.toStrongDual ⁻¹'
     (Metric.closedBall (0 : StrongDual ℝ (StrongDual ℝ E)) M)), ?_, ?_⟩
   · exact (WeakDual.isCompact_closedBall 0 M).image hTcont

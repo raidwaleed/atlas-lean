@@ -7,6 +7,9 @@ power on the pages [Shortening velocity under Hill's law](../../../Physics/class
 [Hill's power is maximal at the interior force √(a(a + F₀)) − a](../../../Physics/classical-mechanics/particles-and-oscillations/power-of-a-muscle-under-hill-s-law/muscle-power-max.md), in
 [Power of a muscle under Hill's law](../../../Physics/classical-mechanics/particles-and-oscillations/power-of-a-muscle-under-hill-s-law/README.md).
 
+Mathematics Subject Classification (MSC2020): 92C10.
+
+- [Biomechanics: core results](biomechanics-core-results.md)
 - [Sliding-filament model of sarcomere shortening](sliding-filament-model.md)
 - [Equal contributions from overlapping cross-bridges](equal-contributions-from-overlapping-cross-bridges.md)
 - [Active length–tension relation of a sarcomere](active-isometric-tension-and-sarcomere-length.md)

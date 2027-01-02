@@ -67,24 +67,16 @@ def Term.negatedDNF (t : Term) : DNF :=
 @[simp]
 theorem DNF.satisfies_ofClause {a : Nat → Bool} {C : CNFClause} :
     (ofClause C).Satisfies a ↔ C.Satisfies a := by
+  simp only [DNF.Satisfies, ofClause, Finset.mem_image, List.mem_toFinset]
   constructor
-  · rintro ⟨t, ht, hs⟩
-    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp ht
-    exact ⟨l, List.mem_toFinset.mp hl, hs l (Finset.mem_singleton_self l)⟩
+  · rintro ⟨_, ⟨l, hl, rfl⟩, hs⟩
+    exact ⟨l, hl, hs l (Finset.mem_singleton_self l)⟩
   · rintro ⟨l, hl, hs⟩
-    refine ⟨{l}, Finset.mem_image.mpr ⟨l, List.mem_toFinset.mpr hl, rfl⟩, ?_⟩
-    simpa [Term.Satisfies] using hs
+    exact ⟨_, ⟨l, hl, rfl⟩, by simpa [Term.Satisfies] using hs⟩
 
 private theorem satisfies_insert {a : Nat → Bool} {F : DNF} {t : Term} :
     DNF.Satisfies a (insert t F) ↔ t.Satisfies a ∨ F.Satisfies a := by
-  simp only [DNF.Satisfies, Finset.mem_insert]
-  constructor
-  · rintro ⟨s, rfl | hs, h⟩
-    · exact Or.inl h
-    · exact Or.inr ⟨s, hs, h⟩
-  · rintro (h | ⟨s, hs, h⟩)
-    · exact ⟨t, Or.inl rfl, h⟩
-    · exact ⟨s, Or.inr hs, h⟩
+  simp [DNF.Satisfies]
 
 private theorem satisfies_literal_insert {a : Nat → Bool} {F : DNF} {l : Nat × Bool} :
     DNF.Satisfies a (insert {l} F) ↔ CNFLiteral.Satisfies a l ∨ F.Satisfies a := by
@@ -93,19 +85,11 @@ private theorem satisfies_literal_insert {a : Nat → Bool} {F : DNF} {l : Nat �
 
 private theorem satisfies_union {a : Nat → Bool} {F G : DNF} :
     DNF.Satisfies a (F ∪ G) ↔ F.Satisfies a ∨ G.Satisfies a := by
-  simp only [DNF.Satisfies, Finset.mem_union]
-  constructor
-  · rintro ⟨t, ht | ht, hs⟩
-    · exact Or.inl ⟨t, ht, hs⟩
-    · exact Or.inr ⟨t, ht, hs⟩
-  · rintro (⟨t, ht, hs⟩ | ⟨t, ht, hs⟩)
-    · exact ⟨t, Or.inl ht, hs⟩
-    · exact ⟨t, Or.inr ht, hs⟩
+  simp [DNF.Satisfies, or_and_right, exists_or]
 
 private theorem not_satisfies_both {a : Nat → Bool} {l : Nat × Bool}
-    (h : CNFLiteral.Satisfies a (l.1, !l.2)) (hl : CNFLiteral.Satisfies a l) : False := by
-  rcases l with ⟨x, b⟩
-  cases b <;> cases e : a x <;> simp_all
+    (h : CNFLiteral.Satisfies a (l.1, !l.2)) (hl : CNFLiteral.Satisfies a l) : False :=
+  Bool.not_ne_self l.2 (h.symm.trans hl)
 
 /-- A single axiom or rule application whose premises occur among the earlier lines.
 The line width is enforced separately by `IsProof`. -/
@@ -131,24 +115,18 @@ theorem Step.satisfies {φ : CNF} {earlier : List DNF} {F : DNF} {a : Nat → Bo
   cases h with
   | ax hC => exact DNF.satisfies_ofClause.mpr (hφ _ hC)
   | weaken hF => exact satisfies_literal_insert.mpr (Or.inr (hprev _ hF))
-  | @andIntro G t _ ht =>
-      apply satisfies_insert.mpr
-      by_cases hG : G.Satisfies a
-      · exact Or.inr hG
-      · exact Or.inl fun l hl => (satisfies_literal_insert.mp (hprev _ (ht l hl))).resolve_right hG
+  | andIntro _ ht =>
+    refine satisfies_insert.mpr (or_iff_not_imp_right.mpr fun hG l hl => ?_)
+    exact (satisfies_literal_insert.mp (hprev _ (ht l hl))).resolve_right hG
   | andElim hl hF =>
-      apply satisfies_literal_insert.mpr
-      exact (satisfies_insert.mp (hprev _ hF)).imp (fun ht => ht _ hl) id
-  | @cut G H t _ hG hH =>
-      apply satisfies_union.mpr
-      by_cases h₁ : G.Satisfies a
-      · exact Or.inl h₁
-      · by_cases h₂ : H.Satisfies a
-        · exact Or.inr h₂
-        · have ht := (satisfies_insert.mp (hprev _ hG)).resolve_right h₁
-          obtain ⟨s, hs, hsat⟩ := (satisfies_union.mp (hprev _ hH)).resolve_left h₂
-          obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hs
-          exact False.elim (not_satisfies_both (hsat _ (Finset.mem_singleton_self _)) (ht l hl))
+    exact satisfies_literal_insert.mpr ((satisfies_insert.mp (hprev _ hF)).imp_left (· _ hl))
+  | cut _ hG hH =>
+    rcases satisfies_insert.mp (hprev _ hG) with ht | h
+    · refine satisfies_union.mpr ((satisfies_union.mp (hprev _ hH)).elim Or.inr ?_)
+      rintro ⟨s, hs, hsat⟩
+      obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hs
+      exact (not_satisfies_both (hsat _ (Finset.mem_singleton_self _)) (ht l hl)).elim
+    · exact satisfies_union.mpr (Or.inl h)
 
 /-- A finite trace is valid if each successive line is a legal step from its strict prefix
 and meets the width bound. -/
@@ -164,12 +142,7 @@ theorem IsProof.satisfies {φ : CNF} {k : Nat} {lines : List DNF} {a : Nat → B
     (h : IsProof φ k lines) (hφ : φ.Satisfies a) : ∀ F ∈ lines, DNF.Satisfies a F := by
   induction h with
   | nil => simp
-  | snoc _ hstep _ ih =>
-      intro F hF
-      rw [List.mem_append, List.mem_singleton] at hF
-      rcases hF with hf | rfl
-      · exact ih F hf
-      · exact hstep.satisfies hφ ih
+  | snoc _ hstep _ ih => simpa [or_imp, forall_and] using ⟨ih, hstep.satisfies hφ ih⟩
 
 /-- A valid Res(k) trace whose final line is the empty disjunction. -/
 structure Refutation (φ : CNF) (k : Nat) where
@@ -217,14 +190,7 @@ private theorem ofClause_split {C : CNFClause} {l : Nat × Bool} (h : l ∈ C) :
   ext t
   simp only [DNF.ofClause, Finset.mem_insert, Finset.mem_image, List.mem_toFinset,
     List.mem_filter, decide_eq_true_eq]
-  constructor
-  · rintro (rfl | ⟨m, ⟨hm, _⟩, rfl⟩)
-    · exact ⟨l, h, rfl⟩
-    · exact ⟨m, hm, rfl⟩
-  · rintro ⟨m, hm, rfl⟩
-    by_cases he : m = l
-    · exact Or.inl (by rw [he])
-    · exact Or.inr ⟨m, ⟨hm, he⟩, rfl⟩
+  grind
 
 private theorem ofClause_resolvent (x : Nat) (C D : CNFClause) :
     DNF.ofClause (CNFClause.resolvent x C D) =
@@ -239,38 +205,24 @@ theorem proof_of_resolutionDerivable {φ : CNF} {C : CNFClause} {k : Nat}
   induction h with
   | ax hC => exact ⟨[], .snoc .nil (.ax hC) (ofClause_widthLE hk)⟩
   | @resolve C D x _ _ hC hD ihC ihD =>
-      obtain ⟨xs, hp⟩ := ihC
-      obtain ⟨ys, hq⟩ := ihD
-      let left := xs ++ [DNF.ofClause C]
-      let right := ys ++ [DNF.ofClause D]
-      let F := DNF.ofClause (C.filter (· ≠ (x, true)))
-      let G := DNF.ofClause (D.filter (· ≠ (x, false)))
-      have hprem : insert {(x, true)} F ∈ left ++ right := by
-        change insert {(x, true)} (DNF.ofClause (C.filter (· ≠ (x, true)))) ∈ left ++ right
-        rw [ofClause_split hC]
-        exact List.mem_append.mpr (Or.inl (List.mem_append.mpr (Or.inr (by simp))))
-      have hn : ({(x, true)} : Term).negatedDNF = {{(x, false)}} := by
-        simp [Term.negatedDNF]
-      have hnprem : G ∪ ({(x, true)} : Term).negatedDNF ∈ left ++ right := by
-        rw [hn, Finset.union_comm, Finset.singleton_union]
-        change insert {(x, false)} (DNF.ofClause (D.filter (· ≠ (x, false)))) ∈ left ++ right
-        rw [ofClause_split hD]
-        exact List.mem_append.mpr (Or.inr (List.mem_append.mpr (Or.inr (by simp))))
-      have hcut : Step φ (left ++ right) (DNF.ofClause (CNFClause.resolvent x C D)) := by
-        rw [ofClause_resolvent]
-        exact .cut (t := {(x, true)}) (by simp) hprem hnprem
-      exact ⟨left ++ right, (hp.append hq).snoc hcut (ofClause_widthLE hk)⟩
+    obtain ⟨xs, hp⟩ := ihC
+    obtain ⟨ys, hq⟩ := ihD
+    refine ⟨_, (hp.append hq).snoc ?_ (ofClause_widthLE hk)⟩
+    rw [ofClause_resolvent]
+    refine .cut (t := {(x, true)}) (by simp) ?_ ?_
+    · rw [ofClause_split hC]
+      simp
+    · rw [show ({(x, true)} : Term).negatedDNF = {{(x, false)}} by simp [Term.negatedDNF],
+        Finset.union_comm, Finset.singleton_union, ofClause_split hD]
+      simp
 
 /-- At every positive width, a Res(k) refutation exists exactly for unsatisfiable CNFs.
 This equivalence concerns existence, not preservation of the number of lines. -/
 theorem refutable_iff_not_cnfSat {φ : CNF} {k : Nat} (hk : 1 ≤ k) :
     Nonempty (Refutation φ k) ↔ ¬ CNFSat φ := by
-  constructor
-  · rintro ⟨r⟩
-    exact r.not_cnfSat
-  · intro h
-    obtain ⟨earlier, htrace⟩ :=
-      proof_of_resolutionDerivable (CNF.resolutionDerivable_nil_of_not_cnfSat h) hk
-    exact ⟨⟨earlier, by simpa [DNF.ofClause] using htrace⟩⟩
+  refine ⟨fun ⟨r⟩ => r.not_cnfSat, fun h => ?_⟩
+  obtain ⟨earlier, htrace⟩ :=
+    proof_of_resolutionDerivable (CNF.resolutionDerivable_nil_of_not_cnfSat h) hk
+  exact ⟨⟨earlier, by simpa [DNF.ofClause] using htrace⟩⟩
 
 end Cslib.Logic.LegacyPL.ResK

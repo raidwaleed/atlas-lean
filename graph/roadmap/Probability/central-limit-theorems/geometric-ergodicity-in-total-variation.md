@@ -10,7 +10,9 @@ $$
 
 for every integer $n\ge 1$ and $\pi$-almost every $x$. The rate $\rho$ is common to all these starting states. Since the time index is countable, the bounds hold simultaneously for all $n\ge 1$ on a single set of full $\pi$-measure.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Total variation distance between finite measures](../convergence-of-measures/distances-between-probability-measures/total-variation-distance/total-variation-dist.md), in the supremum-over-events convention for probability measures.
 

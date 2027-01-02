@@ -94,7 +94,7 @@ private theorem coeff_xCoeff {F : Biv} (hF : ArcBounded F) (n l : ℕ) :
     (xCoeff F n).coeff l = ((MvPowerSeries.coeff (idx n l) F : ℚ) : ℂ) := by
   rw [xCoeff, Polynomial.finsetSum_coeff]
   simp only [Polynomial.coeff_monomial, Finsupp.single_apply]
-  rw [sum_ite_eq' (range (n + 1)) l]
+  rw [sum_ite_eq (range (n + 1)) l]
   split_ifs with h
   · rfl
   · rw [hF n l (by simpa using h), Rat.cast_zero]

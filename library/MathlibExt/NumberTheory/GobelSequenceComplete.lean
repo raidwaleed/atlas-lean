@@ -466,7 +466,7 @@ private lemma coeff_eq_bell_sum {k : ℕ} (hk : 2 ≤ k) (r : ℕ) :
   have hX : ∀ j ∈ (Finset.univ : Finset (Fin r)),
       (X : ℝ[X]) ∣ monomial ((j : ℕ) + 1) (b j) := by
     intro j _
-    rw [X_dvd_iff, coeff_monomial_apply, ite_eq_right (Nat.succ_ne_zero _)]
+    rw [X_dvd_iff, coeff_monomial_apply, ite_eq_right (Nat.succ_ne_zero _).symm]
   have hdvd : (X : ℝ[X]) ^ (r + 1) ∣
       expPoly k r - ∏ j : Fin r, expTrunc r (monomial ((j : ℕ) + 1) (b j)) := by
     rw [expPoly_eq_expTrunc, hlp]
@@ -494,7 +494,7 @@ private lemma coeff_eq_bell_sum {k : ℕ} (hk : 2 ≤ k) (r : ℕ) :
   rw [hcoeff_eq]
   simp_rw [hexp_mono]
   rw [hprod_sum, finsetSum_coeff]
-  simp_rw [prod_monomial_eq, coeff_monomial_apply]
+  simp_rw [prod_monomial_eq, coeff_monomial_apply, eq_comm (a := r)]
   rw [Finset.sum_filter]
   refine Finset.sum_congr rfl fun m _ => ?_
   split_ifs with h

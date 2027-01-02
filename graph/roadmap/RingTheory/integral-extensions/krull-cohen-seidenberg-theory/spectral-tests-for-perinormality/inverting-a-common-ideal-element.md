@@ -8,15 +8,9 @@ $$
 
 is an isomorphism.
 
-## Depends on
+## Proof sketch
 
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Ideal of a ring](../../../commutative-rings/ideals-and-ideal-operations/ideal.md)
-- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md), applied to each ring as a module over itself.
-
-## Proof depends on
-
-- The fraction equality relation on the localization page above, including the criterion for a fraction to be zero.
+The proof uses the fraction equality relation of the [localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md), applied to each ring as a module over itself, including the criterion for a fraction to be zero.
 
 ## Sources
 

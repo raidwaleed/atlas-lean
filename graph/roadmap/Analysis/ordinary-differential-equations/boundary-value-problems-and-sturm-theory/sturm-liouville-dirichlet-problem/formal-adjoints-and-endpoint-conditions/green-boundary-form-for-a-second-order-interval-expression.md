@@ -22,5 +22,5 @@ The bracket is the value at one minus the value at zero; derivatives at those en
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=7), §10.2, Proposition 10.8, (10.5)–(10.6) and proof, printed pp. 250–251.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 10, §10.2, Proposition 10.8, (10.5)–(10.6) and proof, printed pp. 250–251.
 - For integration by parts with complex-valued factors and interval derivatives, see [the interval formula in pinned Mathlib](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.lean#L122).

@@ -43,8 +43,6 @@ Related results address uniqueness, ancestry labels, two-state complexity and th
 - For two states and two samples, the decision problem is [in NP](../two-state-two-sample-dec-mem-np.md) and has [a polynomial-time reduction from SUBSET SUM](../subset-sum-dec-poly-many-one-red-two-sta.md) (Section 3.2, Theorem 3).
 - [Proposition 2 (cladistic case)](../generates-and-consistent-with-iff.md): the same characterization for trees that are consistent with given state trees (Section 3.3, Proposition 2).
 
-## Expansion
-
 In the two-state case $D_{(c,1)}=\{1\}$ and the condition reduces to the classical sum condition: a mutation's frequency must be at least the total frequency of its children. With more states, the cells "in state $i$ or a descendant state" are what a clone's subtree contributes, so cumulative frequencies replace raw frequencies.
 
 ## Sources

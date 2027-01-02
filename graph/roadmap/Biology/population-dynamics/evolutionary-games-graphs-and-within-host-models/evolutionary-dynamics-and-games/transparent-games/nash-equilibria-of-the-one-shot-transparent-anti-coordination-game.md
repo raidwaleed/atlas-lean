@@ -21,15 +21,15 @@ The same classification holds for every one-shot transparent game with $S > T > 
 
 ## Remarks
 
-The source presents these lists as all the Nash equilibria of the game: when (5) holds, it finds two pure-strategy NE together with one mixed-strategy NE, and else a single pure-strategy NE (Propositions 4 and 8); for the Example, $(1; 0; 1)$ is the unique NE whenever $p_{\mathrm{see}} \ge 1/3$ (Corollary 7). Its proof takes the best responses among the strategies $(s_1; 0; 1)$, by Lemma 5 (proof of Lemma 6). These claims fail: the lists are not complete over all strategies, and among the strategies $(s_1; 0; 1)$ the case of equality in (6) and the Example at $p = 1/3$ have further equilibria; see the Expansion.
+The source presents these lists as all the Nash equilibria of the game: when (5) holds, it finds two pure-strategy NE together with one mixed-strategy NE, and else a single pure-strategy NE (Propositions 4 and 8); for the Example, $(1; 0; 1)$ is the unique NE whenever $p_{\mathrm{see}} \ge 1/3$ (Corollary 7). Its proof takes the best responses among the strategies $(s_1; 0; 1)$, by Lemma 5 (proof of Lemma 6). These claims fail: the lists are not complete over all strategies, and among the strategies $(s_1; 0; 1)$ the case of equality in (6) and the Example at $p = 1/3$ have further equilibria; see the Proof sketch.
 
-The source calls the equilibrium given by $s^1_1$ and $s^2_1$ mixed; this fails when (5) holds with equality and $p_{12} = p_{21}$, see the Expansion.
+The source calls the equilibrium given by $s^1_1$ and $s^2_1$ mixed; this fails when (5) holds with equality and $p_{12} = p_{21}$, see the Proof sketch.
 
-The source's Lemma 5 adds that $(s_1; 0; s_3)$ dominates strictly when $s_1 > 0$ and $(s_1; s_2; 1)$ dominates strictly when $s_1 < 1$ (Methods), strict dominance being Definition 2's, with both inequalities strict; this fails, see the Expansion.
+The source's Lemma 5 adds that $(s_1; 0; s_3)$ dominates strictly when $s_1 > 0$ and $(s_1; s_2; 1)$ dominates strictly when $s_1 < 1$ (Methods), strict dominance being Definition 2's, with both inequalities strict; this fails, see the Proof sketch.
 
 The source assumes $0 < p_{12}, p_{21} < 1$ to keep things simple, since otherwise the game is equivalent to the classic sequential or simultaneous game (Methods, "Analysis of one-shot transparent games"), and that $p_{12} + p_{21} \le 1$ (Methods, "Transparent games between two players").
 
-## Expansion
+## Proof sketch
 
 Against $(1;0;1)$, player 2's payoff from $(s_1; 0; 1)$ is $T + s_1\big(p_{12}(S - R) + p_{21}(T - R) - (T - R)\big)$ since with probability $p_{12}$ player 1 sees player 2 insist and yields, and with probability $p_{21}$ player 2 sees player 1 insist and yields; so accommodating blindly is a best response exactly when the coefficient $p_{12}(S - R) - (1 - p_{21})(T - R)$ is $\le 0$, which is condition (6), and insisting blindly exactly when it is $\ge 0$ (Eq. (8) in the proof of Lemma 6, before any division); this best-response lemma yields the pure equilibria among the strategies $(s_1; 0; 1)$. The mixed equilibrium equalizes the partner's payoffs from insisting and accommodating when unseen. Unlike the simultaneous game, visibility rewards acting first, so in the iterated game fast players can secure the insisting role, which suppresses turn-taking cooperation at high transparency.
 

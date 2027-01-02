@@ -22,21 +22,19 @@ namespace CSLibExtTest.Complexity.NPComplete.MinBisectionMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MinBisection
 
-private def accepts (i : MinBisectionInstance) (c : Certificate) : Bool :=
-  verify (bitEncode i, bitEncode c)
+example : check (2, [(0, 1)], 1) ([], [], [(0, 1)]) = true := by decide
+example : check (2, [(0, 1)], 0) ([], [], [(0, 1)]) = false := by decide
+example : check (2, [(0, 1)], 0) ([0, 1], [], []) = false := by decide
+example : check (4, [(0, 1), (1, 0)], 0) ([0, 1], [], []) = false := by decide
+example : check (4, [(0, 1), (1, 2)], 0) ([0, 1], [1, 2], []) = false := by decide
+example : check (3, [], 0) ([], [], []) = false := by decide
+example : check (0, [], 0) ([], [], []) = true := by decide
+example : minBisectionDec [] = false := by rfl
 
-example : accepts (2, [(0, 1)], 1) ([], [], [(0, 1)]) = true := by decide
-example : accepts (2, [(0, 1)], 0) ([], [], [(0, 1)]) = false := by decide
-example : accepts (2, [(0, 1)], 0) ([0, 1], [], []) = false := by decide
-example : accepts (4, [(0, 1), (1, 0)], 0) ([0, 1], [], []) = false := by decide
-example : accepts (4, [(0, 1), (1, 2)], 0) ([0, 1], [1, 2], []) = false := by decide
-example : accepts (3, [], 0) ([], [], []) = false := by decide
-example : accepts (0, [], 0) ([], [], []) = true := by decide
-example : verify ([], []) = false := by decide
-
--- The noncanonical payload `[false]` decodes to two. Its normalised tail encodes one.
-example : verify (delimit [false] ++ bitEncode (([(0, 1)], 1) : List (ℕ × ℕ) × ℕ),
-    bitEncode (([0], [1], [(0, 1)]) : Certificate)) = true := by decide
+-- The noncanonical payload `[false]` decodes to two.
+example : (bitDecode (α := MinBisectionInstance)
+    (delimit [false] ++ bitEncode (([(0, 1)], 1) : List (ℕ × ℕ) × ℕ))).any
+      (fun i => check i ([0], [1], [(0, 1)])) = true := by decide
 
 -- A constant-size certificate suffices even when almost all vertices are isolated.
 example : minBisectionDec (bitEncode ((2 ^ 60, [(0, 1)], 0) : MinBisectionInstance)) = true := by

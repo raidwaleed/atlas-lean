@@ -37,7 +37,7 @@ A good expansion links:
 - Integration by parts $\operatorname{Re}\int(x-c)\bar\varphi\varphi'\,dx=-\tfrac12\|\varphi\|_2^2$ for locally absolutely continuous $\varphi$ with $\varphi,\varphi',x\varphi\in L^2$, with vanishing boundary terms (no page yet).
 - Removing the linear and quadratic phase: for $\psi=py+Cy^2/(2V)$ and $v=e^{-i\psi}f$, $\|v'\|_2^2=W-C^2/V$ (no page yet).
 - The deficit as a squared residual: $VW-C^2-\tfrac14=V\|v'+\tfrac{y}{2V}v\|_2^2$ (no page yet).
-- The weighted inequality $\int|h-h(m)|^2w\le V\int|h'|^2w$ for the locally absolutely continuous function $h=v/\sqrt{w}=e^{-i\psi}f/\sqrt{w}$, where $w$ is the Gaussian density of mean $m$ and variance $V$ (no page yet).
+- The weighted inequality $\int|h-h(m)|^2w\le V\int|h'|^2w$ for every locally absolutely continuous complex function $h$ on $\mathbb R$, where $w$ is the Gaussian density of mean $m$ and variance $V$ (no page yet). It applies to $h=v/\sqrt{w}=e^{-i\psi}f/\sqrt{w}$.
 - The mean, mean momentum, variance and covariance of the Gaussian $G$ of the page (no page yet).
 - [Gaussian integral](../../../real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
 - [Orthogonal projection onto the line of a unit vector](../../../hilbert-spaces/hilbert-projection-theorem/orthogonal-projection-onto-a-unit-vector-line.md)

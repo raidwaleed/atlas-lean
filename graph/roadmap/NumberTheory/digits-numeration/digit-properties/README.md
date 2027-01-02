@@ -2,6 +2,9 @@
 
 Digit sums and products, Niven, happy, Kaprekar, Keith numbers, comma sequences, decimal expansions of fractions (Midy, repetends).
 
+Mathematics Subject Classification (MSC2020): 11A63.
+
+- [Digits of integers in a fixed base: core results](digits-of-integers-in-a-fixed-base-core-results.md)
 - [Binary digit sums and the Trollope–Delange formula](binary-digit-sums-and-the-trollope-delange-formu/README.md)
 - [Comma sequences](comma-sequences/README.md)
 - [Decimal expansion of reciprocals of Mersenne primes](decimal-expansion-of-reciprocals-of-mersenne-pri/README.md)

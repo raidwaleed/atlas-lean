@@ -1,8 +1,10 @@
 # Boolean analogue of Borell's noise sensitivity bound
 
-Let $f : \{-1, 1\}^n \to \{-1, 1\}$ and $\delta \in (0, \tfrac12]$, and suppose every coordinate $i \in [n]$ has [noisy influence](noise-sensitivity-and-influences-on-the-boolean-cube.md) $\mathrm{Inf}_i^{(\sqrt{1 - \delta})}[f] \le \kappa$. Then
+Let $f : \{-1, 1\}^n \to \{-1, 1\}$ and $\delta \in [0, \tfrac12]$, and suppose every coordinate $i \in [n]$ has [noisy influence](noise-sensitivity-and-influences-on-the-boolean-cube.md) $\mathrm{Inf}_i^{(\sqrt{1 - \delta})}[f] \le \kappa$. Then
 
-$$\mathrm{NS}_f(\delta) \ge \frac{\sqrt{\delta}}{10 \log^{1.5}(8/\delta)} \cdot \operatorname{Var}[f] - \delta^{1/4} \kappa^{\delta/16}.$$
+$$\mathrm{NS}_f(\delta) \ge \frac{\sqrt{\delta}}{10 \log^{1.5}(8/\delta)} \cdot \operatorname{Var}[f] - \delta^{1/4} \kappa^{\delta/16},$$
+
+where the first term on the right is $0$ for $\delta = 0$.
 
 ## Depends on
 

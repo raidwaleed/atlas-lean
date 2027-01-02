@@ -8,7 +8,7 @@ The relation $|w_y|^{e_y}=\exp(\pi/2-\pi y_\kappa)$ on the punctured chart puts 
 
 ## Depends on
 
-- [Belyi covers of the modular curve $X(2)$](../belyi-cover-of-x2.md)
+- [Belyi covers of the modular curve $X(2)$](../belyi-covers-of-x2-and-their-cusp-charts.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../arakelov-invariants-of-curves/arakelov-green-function.md)
 
 ## Sources

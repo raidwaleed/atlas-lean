@@ -2,6 +2,9 @@
 
 These pages cover tangential derivatives on real hypersurfaces, restrictions of holomorphic functions, and local extension of real-analytic CR data.
 
+Mathematics Subject Classification (MSC2020): 32V10.
+
+- [CR functions: core results](cr-functions-core-results.md)
 - [Smooth and real-analytic data on a real hypersurface](real-hypersurface-and-data.md)
 - [Antiholomorphic tangent vectors to a real hypersurface](antiholomorphic-tangent-space.md)
 - [The tangential CR condition on a real hypersurface](tangential-cr-condition.md)

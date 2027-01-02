@@ -212,7 +212,9 @@ theorem oracleFanInAtMost_iff (c : Circuit signature N 1) (ℓ : ℕ) :
     OracleFanInAtMost c ℓ ↔ ∀ j : Fin c.size, ∀ m : ℕ, (c.program.lines j).op = .inr m → m ≤ ℓ :=
   Iff.rfl
 
-/-- **Oracle depths of the empty program.** A program without gates has no gate to record.
+/-- **Oracle depths of the empty program.** The oracle depths of a program assign to each gate the
+largest number of oracle gates on a path from an input to that gate, the gate included, and $\bot$
+when no input reaches it. A program without gates has no gate to record.
 
 Source: derived here. -/
 @[simp]
@@ -220,9 +222,12 @@ theorem oracleDepths_empty : oracleDepths (.empty : Program signature N 0) = Fin
   unfold oracleDepths
   rfl
 
-/-- **Oracle depths of a program with a last gate.** The earlier gates keep their values; the last
-gate gets the largest value among its argument wires, an input wire counting $0$ and no argument
-giving $\bot$, plus $1$ if it is an oracle gate.
+/-- **Oracle depths of a program with a last gate.** The oracle depths of a program assign to each
+gate the largest number of oracle gates on a path from an input to that gate, the gate included,
+and $\bot$ when no input reaches it. The earlier gates keep their values; the last gate gets the
+largest value among its argument wires, an input wire counting $0$ and no argument giving $\bot$,
+plus $1$ if it is an oracle gate. Since $\bot + 1 = \bot$, an oracle gate without arguments also
+gets $\bot$, not $1$.
 
 Source: derived here. -/
 @[simp]
@@ -235,8 +240,10 @@ theorem oracleDepths_gate {g : ℕ} (p : Program signature N g) (line : Line sig
         (oracleDepths p) := by
   conv_lhs => unfold oracleDepths
 
-/-- **Adaptivity.** The adaptivity of an oracle circuit is $0$ when its output is an input variable,
-and otherwise the value that the oracle depths assign to the output gate.
+/-- **Adaptivity.** The adaptivity of an oracle circuit is the largest number of oracle gates on a
+path from an input to the output, and $\bot$ when no input reaches the output. It is $0$ when the
+output is an input variable, and otherwise the value that the oracle depths assign to the output
+gate.
 
 Source: derived here. -/
 theorem adaptivity_def (c : Circuit signature N 1) :

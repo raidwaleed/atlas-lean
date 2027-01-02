@@ -24,7 +24,9 @@ both rules and data are written in binary.
 ## Depends on
 
 - [Propositional metric atoms of real-time datalogMTL](datalogmtl-propositional-atoms.md)
-- [Time intervals and metric ranges in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Time intervals in real-time datalogMTL](datalogmtl-time-intervals.md)
+- [Time points of an interval in real-time datalogMTL](datalogmtl-interval-time-points.md)
+- [Metric ranges in real-time datalogMTL](datalogmtl-metric-ranges.md)
 - [Terms with variables and constants](../../conjunctive-queries-and-join-processing/conjunctive-queries/term.md)
 
 ## Proof depends on

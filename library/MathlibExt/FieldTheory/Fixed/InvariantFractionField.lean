@@ -132,7 +132,7 @@ theorem coe_residualActRingEquiv [IsDomain M] (N : Subgroup G) [N.Normal] (g : G
 def residualAct [IsDomain M] (N : Subgroup G) [N.Normal] :
     G →* ((FixedPoints.intermediateField N : IntermediateField K (FractionRing M)) ≃ₐ[K]
       (FixedPoints.intermediateField N : IntermediateField K (FractionRing M))) where
-  toFun g := AlgEquiv.ofRingEquiv (f := residualActRingEquiv K G M N g) (fun c =>
+  toFun g := AlgEquiv.ofRingEquiv (residualActRingEquiv K G M N g) (fun c =>
     Subtype.ext (by
       rw [coe_residualActRingEquiv]
       exact smul_algebraMap g c))
@@ -144,7 +144,7 @@ theorem coe_residualAct [IsDomain M] (N : Subgroup G) [N.Normal] (g : G)
     ((residualAct K G M N g x :
       (FixedPoints.intermediateField N : IntermediateField K (FractionRing M))) :
         FractionRing M) =
-      g • (x : FractionRing M) := rfl
+      g • (x : FractionRing M) := rfl.symm
 
 theorem residualAct_eq_one_of_mem [IsDomain M] (N : Subgroup G) [N.Normal] {g : G}
     (hg : g ∈ N) :
@@ -448,7 +448,7 @@ def conjTransport [IsDomain M] (g : G) (Δ Δ' : Subgroup G)
     (h : ∀ d : G, d ∈ Δ' ↔ g⁻¹ * d * g ∈ Δ) :
     (FixedPoints.intermediateField Δ : IntermediateField K (FractionRing M)) ≃ₐ[K]
       (FixedPoints.intermediateField Δ' : IntermediateField K (FractionRing M)) :=
-  AlgEquiv.ofRingEquiv (f := conjTransportRingEquiv K G M g Δ Δ' h) (fun c => Subtype.ext (by
+  AlgEquiv.ofRingEquiv (conjTransportRingEquiv K G M g Δ Δ' h) (fun c => Subtype.ext (by
     rw [coe_conjTransportRingEquiv]
     exact smul_algebraMap g c))
 
@@ -459,7 +459,7 @@ theorem coe_conjTransport [IsDomain M] (g : G) (Δ Δ' : Subgroup G)
       (FixedPoints.intermediateField Δ' : IntermediateField K (FractionRing M))) :
         FractionRing M) =
       g • (x : FractionRing M) :=
-  rfl
+  rfl.symm
 
 theorem coe_conjTransport_symm [IsDomain M] (g : G) (Δ Δ' : Subgroup G)
     (h : ∀ d : G, d ∈ Δ' ↔ g⁻¹ * d * g ∈ Δ)
@@ -468,7 +468,7 @@ theorem coe_conjTransport_symm [IsDomain M] (g : G) (Δ Δ' : Subgroup G)
       (FixedPoints.intermediateField Δ : IntermediateField K (FractionRing M))) :
         FractionRing M) =
       g⁻¹ • (y : FractionRing M) :=
-  rfl
+  rfl.symm
 
 theorem mem_map_conj_iff (g : G) (Δ : Subgroup G) (d : G) :
     d ∈ Δ.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * d * g ∈ Δ := by
@@ -492,7 +492,7 @@ theorem coe_normalizerAct [IsDomain M] (Δ : Subgroup G)
       (FixedPoints.intermediateField Δ : IntermediateField K (FractionRing M))) :
         FractionRing M) =
       (n : G) • (x : FractionRing M) :=
-  rfl
+  rfl.symm
 
 theorem normalizerAct_eq_one_of_mem [IsDomain M] (Δ : Subgroup G)
     {n : ↥(Subgroup.normalizer (Δ : Set G))} (hn : (n : G) ∈ Δ) :
@@ -502,7 +502,7 @@ theorem normalizerAct_eq_one_of_mem [IsDomain M] (Δ : Subgroup G)
 theorem normalizerAct_eq_residualAct [IsDomain M] (N : Subgroup G) [N.Normal]
     (n : ↥(Subgroup.normalizer (N : Set G))) :
     normalizerAct K G M N n = residualAct K G M N (n : G) :=
-  AlgEquiv.ext fun _ => Subtype.ext rfl
+  AlgEquiv.ext fun _ => Subtype.ext rfl.symm
 
 theorem coeffActOf_comm_conjTransport [IsDomain M] (s : AmbientSemilinearAut K G M) (g : G)
     (Δ Δ' : Subgroup G)
@@ -536,7 +536,7 @@ theorem coe_conjTransport_eq_of_le [IsDomain M] (g : G) {Δ₁ Δ₂ Δ₁' Δ�
       ((conjTransport K G M g Δ₁ Δ₁' h₁ x :
         (FixedPoints.intermediateField Δ₁' : IntermediateField K (FractionRing M))) :
           FractionRing M) :=
-  rfl
+  rfl.symm
 
 end Normalizer
 

@@ -30,14 +30,6 @@ Put $S_n = \sum_{i=1}^n \ln(x_i / x_{\min}) \ge 0$.
 
 Differentiating $\ell(\alpha)$ twice on $(1, \infty)$ gives $\ell'(\alpha) = \frac{n}{\alpha - 1} - S_n$ and $\ell''(\alpha) = -\frac{n}{(\alpha - 1)^2} < 0$. Thus $\ell$ is strictly concave on $(1, \infty)$. When $S_n > 0$, the unique stationary point $\ell'(\hat{\alpha}) = 0$ solves $\hat{\alpha} - 1 = n / S_n > 0$, giving the unique global maximizer $\hat{\alpha} = 1 + n / S_n$. When $S_n = 0$, $\ell'(\alpha) = n / (\alpha - 1) > 0$ everywhere on $(1, \infty)$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - B. M. Hill, ["A simple general approach to inference about the tail of a distribution"](https://doi.org/10.1214/aos/1176343247), *The Annals of Statistics* 3 (1975), no. 5, 1163–1174, Equation (7).

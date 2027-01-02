@@ -11,7 +11,7 @@ module
 import MathlibExt.Topology.Covering.InvolutionRoseCayley
 
 noncomputable section
-open GridComb (Rose positive)
+open GridComb (Rose marking positive)
 open Function Set Topology InvolutionRose
 namespace InvolutionRoseTest
 
@@ -50,5 +50,14 @@ example (r : Pairs) : ∃ (v : GroupWord) (p : Path.Homotopic.Quotient (vertex 1
     QuotientGroup.mk v = r ∧
       (bigonBasis 1 (FreeGroup.of r)).asHom = (p.trans (.mk (bigon v))).trans p.symm :=
   based_bigon r
+-- Distinct rose words act differently on the covering labelled by the free group itself. So the
+-- endpoint rule alone shows that `marking` is injective, without van Kampen's theorem.
+example : Injective marking := by
+  intro u v e; let c := FreeGroup.of (α := Bool); have a := Drawing.endpoint c u 1
+  rw [e, Drawing.endpoint] at a; have h := (Drawing.fibreLabels c).injective a
+  have l : FreeGroup.lift c = MonoidHom.id (FreeGroup Bool) := by
+    apply FreeGroup.ext_hom; intro j
+    exact FreeGroup.lift_apply_of
+  rw [l, one_mul, one_mul] at h; exact inv_injective h.symm
 
 end InvolutionRoseTest

@@ -36,3 +36,15 @@ the infectious period, and let `β̃ = β τ`, `β* = β / (β + γ)`, `b = β̃
    `f(t) - 1 - ε₀(t) → 0`. Here `f - 1` solves the linear equation forced by `v` with history
    `φ - 1` (`IsScaledSolution.isLinearSolution_deviation`), so `f - 1 - ε₀` is the response to
    `v` from the zero history.
+
+## Proof sketch
+
+On each of the steps $[0,1), [1,2), \ldots$ the delayed values are already known, and writing $g = 1/f$ turns the equation, of Bernoulli type there, into a linear ordinary differential equation for $g$, which an integrating factor solves; this proves positivity; dropping the nonnegative delayed recovery term yields a logistic comparison equation and hence the upper bound. The delay term is what makes the dynamics oscillatory: the linearized equation $\varepsilon' = -b(\varepsilon(t) + \rho\,\varepsilon(t-1))$ is the classical Hayes-type equation, whose infinitely many complex characteristic roots are located along the curve $k(x)$ obtained by separating real and imaginary parts of $h(x+iy)=0$, giving estimates such as $\log\frac{e^{-(b+1)}}{(n+1)\pi} < x_n < \log\frac{c}{n\pi}$ for the higher roots.
+
+## Remarks
+
+When the dominant roots cross into the right half-plane, numerical solutions of the nonlinear equation show sustained oscillations (limit cycles); this is observed numerically in the source, not proved.
+
+## Sources
+
+- Niko Sauer, "Epidemics: towards understanding undulation and decay", Afrika Matematika 36 (2025), 100, <https://doi.org/10.1007/s13370-025-01318-5>; numbering as in arXiv:2206.03133: equations (3.1)–(3.4), Theorems 4.1, 4.2, 6.1, 8.1, 8.2 and 9.1, Corollary 8.1.

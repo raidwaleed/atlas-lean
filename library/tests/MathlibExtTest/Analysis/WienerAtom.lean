@@ -19,7 +19,7 @@ open MeasureTheory Filter Topology MathlibExt.Analysis.WienerAtomWanted.Analysis
 local notation "Torus" => AddCircle (2 * Real.pi)
 
 -- A point mass evaluates the character at its location, including at negative frequencies.
-example (x : Torus) (k : ℤ) : fourierCoeffMeasure (Measure.dirac x) k = fourier k x := by
+example (x : Torus) (k : ℤ) : fourierCoeffMeasure (Measure.dirac x) k = AddCircle.fourier k x := by
   simp [fourierCoeffMeasure]
 
 -- The squared mass of the only atom contributes one.

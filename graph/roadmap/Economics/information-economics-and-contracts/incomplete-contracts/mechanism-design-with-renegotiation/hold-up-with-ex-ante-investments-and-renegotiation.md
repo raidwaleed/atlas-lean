@@ -20,7 +20,7 @@ $$
 
 for all $x \in X$ and $\varepsilon \in \mathcal E$.
 
-Under Condition A, a contract determines, for each $(\phi, \varepsilon)$, the equilibrium value $U_i(\phi, \varepsilon)$ of $u_i(x, \phi, \varepsilon) + t_i$; it *sustains* $a^0 \in A_1 \times A_2$ if the expectations below exist and $a^0_i$ maximizes
+Under Condition A, a contract whose message game has a Nash equilibrium for each $(\phi, \varepsilon)$ determines, for each $(\phi, \varepsilon)$, the equilibrium value $U_i(\phi, \varepsilon)$ of $u_i(x, \phi, \varepsilon) + t_i$; it *sustains* $a^0 \in A_1 \times A_2$ if the expectations below exist and $a^0_i$ maximizes
 
 $$
 \mathbb{E}_\varepsilon[U_i(\phi(a_i, a^0_{-i}), \varepsilon) + g_i(a_i, a^0_{-i}, \varepsilon)]

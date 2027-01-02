@@ -12,4 +12,4 @@ Application consumes one argument at a time; the residual value can itself still
 
 ## In Mathlib
 
-- [The successor-arity rule when every argument has the same type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Logic/Function/OfArity.lean#L37 "Function.ofArity_succ").
+- [The successor-arity rule when every argument has the same type](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Logic/Function/OfArity.lean#L42 "Function.ofArity_succ").

@@ -226,9 +226,10 @@ theorem meanField_le_linearization {ι : Type*} [Fintype ι] [DecidableEq ι]
       have hud : ∀ t, 0 ≤ t → HasDerivAt u (A *ᵥ (NormedSpace.exp (t • A) *ᵥ x₀) -
           fun i => (1 - χ t i - z t i) * (β *ᵥ χ t) i - δ i * χ t i) t := fun t ht =>
         HasDerivAt.sub (by
-          simpa [MathlibExt.Analysis.ODE.LinearFlow.linearFlow, Matrix.exp_to_clm] using
-            MathlibExt.Analysis.ODE.LinearFlow.hasDerivAt_linearFlow
-              (LinearMap.toContinuousLinearMap A.toLin') x₀ t) (hχ t ht)
+          have h := MathlibExt.Analysis.ODE.LinearFlow.hasDerivAt_linearFlow
+            (LinearMap.toContinuousLinearMap A.toLin') x₀ t
+          simp only [MathlibExt.Analysis.ODE.LinearFlow.linearFlow, Matrix.exp_to_clm] at h
+          simpa using h) (hχ t ht)
       have huc : ∀ t, 0 ≤ t → ContinuousAt u t := fun t ht => (hud t ht).continuousAt
       have h0 : 0 ≤ u 0 := fun i => by
         simp only [hu_def, zero_smul, NormedSpace.exp_zero, one_mulVec, Pi.sub_apply,
@@ -340,9 +341,10 @@ theorem nodeImpact {ι : Type*} [Fintype ι] [DecidableEq ι] (β : Matrix ι ι
     obtain ⟨M, α, hM, hα, hdec⟩ := hH.exists_norm_exp_smul_mulVec_le
     set e : ℝ → ι → ℝ := fun t => NormedSpace.exp (t • B) *ᵥ x₀ with he_def
     have hed : ∀ t, HasDerivAt e (B *ᵥ e t) t := fun t => by
-      simpa [he_def, MathlibExt.Analysis.ODE.LinearFlow.linearFlow, Matrix.exp_to_clm] using
-        MathlibExt.Analysis.ODE.LinearFlow.hasDerivAt_linearFlow
-          (LinearMap.toContinuousLinearMap B.toLin') x₀ t
+      have h := MathlibExt.Analysis.ODE.LinearFlow.hasDerivAt_linearFlow
+        (LinearMap.toContinuousLinearMap B.toLin') x₀ t
+      simp only [MathlibExt.Analysis.ODE.LinearFlow.linearFlow, Matrix.exp_to_clm] at h
+      simpa [he_def] using h
     have hec : Continuous e := continuous_iff_continuousAt.2 fun t => (hed t).continuousAt
     -- The primitive `F t = -(p ⬝ e t)`.
     have hF : ∀ t, HasDerivAt (fun s => -(p ⬝ᵥ e s)) (C ⬝ᵥ e t) t := by

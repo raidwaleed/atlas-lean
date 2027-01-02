@@ -2,6 +2,9 @@
 
 Observations $X_1, X_2, \dots$ arrive one at a time and the statistician decides after each one whether to stop. To test $P_0$ against $P_1$, two mutually absolutely continuous laws, with i.i.d. observations, Wald's sequential probability ratio test stops when the log-likelihood ratio $\Lambda_n$ leaves an interval $(a, b)$; Wald's inequalities bound its error probabilities by the boundaries, and the Wald–Wolfowitz theorem says that, for distinct laws and $a < 0 < b$, the SPRT minimises expected sample size under each hypothesis among nonrandomised tests with finite mean sample sizes and no larger errors. In quickest change detection the law switches from $P_0$ to $P_1$ at an unknown time. With a geometric change-point prior, a Shiryaev posterior threshold attaining false-alarm probability $\alpha$ minimises average delay among stopping times with false-alarm probability at most $\alpha$, under the linked theorem's assumptions. Without a prior, a positive CUSUM threshold minimises Lorden's worst-case delay among stopping times whose mean time to false alarm is at least that achieved by this threshold (Moustakides 1986). Wald's inequalities follow from the likelihood-ratio change of measure on the first $n$ observations. Peskir and Shiryaev, *Optimal Stopping and Free-Boundary Problems* (2006), Introduction (B), describe the optimal-stopping reduction for testing Brownian drift and Poisson intensity; Chapter VI also treats related quickest-detection problems.
 
+Mathematics Subject Classification (MSC2020): 62L10.
+
+- [Sequential tests: core results](sequential-tests-core-results.md)
 - [Anytime-valid confidence sequences](anytime-valid-confidence-sequences/README.md)
 - [Group sequential designs and alpha spending](group-sequential-designs-and-alpha-spending/README.md)
 
@@ -50,7 +53,6 @@ Shiryaev's formulation: a geometric prior on the change point, the false-alarm p
 ## Sequential monitoring of a defect rate
 
 - [Sequential test of a defect rate](sequential-test-of-a-defect-rate.md)
-- [Run length of a sequential alarm](run-length-of-a-sequential-alarm.md)
 
 ## Count CUSUM and EWMA statistics
 
@@ -84,3 +86,4 @@ Shiryaev's formulation: a geometric prior on the change point, the false-alarm p
 - [Wald's equations](../../martingales/wald-s-equations/README.md): Wald's identity, which gives the average sample number of the SPRT.
 - [Neyman–Pearson lemma](../neyman-pearson-dominated-two-simple.md): the fixed-sample-size counterpart of the SPRT, also based on the likelihood ratio.
 - [Score, Wald and likelihood-ratio tests](../score-wald-and-likelihood-ratio-tests/README.md): fixed-sample likelihood-ratio tests.
+- [Run length of a sequential likelihood-ratio alarm for Bernoulli defects](../alarm-run-length/README.md)

@@ -1956,7 +1956,7 @@ private theorem sob6 (D : C2Domain d) (hd : d = 2 ∨ d = 3) : ∃ C, 0 ≤ C �
     rw [← ENNReal.ofReal_toReal
       (S1.cont_memLp' D (hη (φ k)).smooth.continuous 6).eLpNorm_ne_top]
     exact ENNReal.ofReal_le_ofReal (hC _ (hη (φ k)).smooth)
-  exact ⟨memLp_iff.mpr (hle.trans_lt ENNReal.ofReal_lt_top),
+  exact ⟨(memLp_iff_eLpNorm_of_ne_zero (by norm_num)).2 (hle.trans_lt ENNReal.ofReal_lt_top),
     ENNReal.toReal_le_of_le_ofReal (mul_nonneg hC0 (nH_nonneg D u Du)) hle⟩
 
 /-- the cube of an `H¹(Ω)` function -/
@@ -1969,7 +1969,7 @@ private theorem cube_est (D : C2Domain d) (hd : d = 2 ∨ d = 3) : ∃ C, 0 ≤ 
   have h3 : eLpNorm (fun x => u x ^ 3) 2 (om D) = eLpNorm u 6 (om D) ^ 3 := by
     rw [S1.eLpNorm_pow' h1.aestronglyMeasurable 3 (by norm_num)]
     norm_num
-  refine ⟨memLp_iff.mpr ?_, ?_⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 ?_, ?_⟩
   · rw [h3]
     exact ENNReal.pow_lt_top h1.eLpNorm_lt_top
   · rw [n2, h3, ENNReal.toReal_pow, ← mul_pow]
@@ -2026,7 +2026,7 @@ private theorem mul_est (D : C2Domain d) (hd : d = 2 ∨ d = 3) : ∃ C, 0 ≤ C
   have h2 : eLpNorm u 6 (om D) * (eLpNorm g 2 (om D) * eLpNorm g 6 (om D)) ^ (1 / 2 : ℝ) ≠ ⊤ :=
     ENNReal.mul_ne_top u1.eLpNorm_ne_top (ENNReal.rpow_ne_top_of_nonneg (by norm_num)
       (ENNReal.mul_ne_top hg.mem.eLpNorm_ne_top g1.eLpNorm_ne_top))
-  refine ⟨memLp_iff.mpr (h1.trans_lt h2.lt_top), ?_⟩
+  refine ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).2 (h1.trans_lt h2.lt_top), ?_⟩
   refine (ENNReal.toReal_mono h2 h1).trans ?_
   rw [ENNReal.toReal_mul, ← ENNReal.toReal_rpow, ENNReal.toReal_mul, ← Real.sqrt_eq_rpow]
   change _ * √(n2 (om D) g * _) ≤ _

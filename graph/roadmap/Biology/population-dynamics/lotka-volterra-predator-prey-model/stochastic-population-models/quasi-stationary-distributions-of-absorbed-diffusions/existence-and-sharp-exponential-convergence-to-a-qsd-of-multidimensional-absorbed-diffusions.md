@@ -26,7 +26,7 @@ Here $\lambda_1>0$ is the extinction rate of $\mu_1$: $\mathbb{P}^{\mu_1}[t<T_\G
 
 The source's claims beyond the statement above. Hening, Qi, Shen and Yi (published version), Remark 1.1: the QSD $\mu_1$ is in essence the positive eigenfunction belonging to the principal eigenvalue $-\lambda_1<0$, whose absolute value is the corresponding extinction rate, and the sharp exponential convergence rate $r_1$ is the spectral gap separating the principal eigenvalue from the remainder of the spectrum.
 
-## Expansion
+## Proof sketch
 
 The change of variables $x_i=\xi_i(z_i)=\int^{z_i}a_i^{-1/2}$ gives unit diffusion, and conjugating the Fokker–Planck operator by $e^{Q/2+\beta U}$ produces a uniformly elliptic operator with singular coefficients only in its zeroth-order terms. For that operator one proves compact resolvent in a weighted Hilbert space, a simple dominant principal eigenvalue with an a.e. positive eigenfunction (Krein–Rutman type), an analytic, positive, immediately compact semigroup, and a stochastic representation of the semigroup in terms of the killed process. The spectral decomposition then yields the QSD and the exponential rate. Because the process is irreversible, the remaining spectrum can be complex, which is the source of the oscillations behind the sharpness statement.
 

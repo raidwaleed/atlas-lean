@@ -13,11 +13,8 @@ This is again a finite staircase. The operation is commutative and associative, 
 
 ## Proof depends on
 
-- [Column heights of a finite staircase](columns.md)
-
-## Expansion
-
-The predecessor condition for staircases, the initial intervals of their columns and the comparison of heights at adjacent tails.
+- [Column heights of a finite staircase](columns.md): each column is an initial interval, so the heights determine the staircase; the heights do not decrease when a positive tail coordinate is lowered by one.
+- [Finite exponent staircases](finite-exponent-staircases.md): the predecessor condition to check for the new set.
 
 ## Sources
 

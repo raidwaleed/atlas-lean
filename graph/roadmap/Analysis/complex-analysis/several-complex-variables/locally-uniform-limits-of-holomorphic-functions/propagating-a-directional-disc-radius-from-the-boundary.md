@@ -12,7 +12,8 @@ The direction $c$ of the displaced discs need not be the direction $b$ of the di
 
 ## Depends on
 
-- [Closed analytic discs and the compactness condition for their images](../pseudoconvex-domains/analytic-discs-and-boundary-distance/closed-analytic-discs.md): the closed analytic discs and the disc compactness condition assumed of $U$.
+- [Closed analytic disc](../pseudoconvex-domains/analytic-discs-and-boundary-distance/closed-analytic-discs.md): the case of the closed unit disc.
+- [Disc compactness condition](../pseudoconvex-domains/analytic-discs-and-boundary-distance/disc-compactness-condition.md): the compactness property assumed of $U$.
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md) and [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): a domain is a connected open subset of $\mathbb C^n$, and a neighborhood of $\overline\Delta$ is an open set containing it.
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md), [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md) and [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): respectively for $\overline\Delta$ and compact closure in $U$, for the interior of the parameter disc, and for $\partial\Delta$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): a closed analytic disc is continuous on the closed parameter disc.

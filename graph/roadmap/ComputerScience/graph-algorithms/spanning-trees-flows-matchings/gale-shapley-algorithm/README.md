@@ -28,6 +28,7 @@
 
 - [Remaining proposals](remaining.md)
 - [A proposal adds one to the proposal count](sum-next-propose.md)
+- [Final state of deferred acceptance](gale-shapley-spec.md)
 - [Deferred acceptance makes at most n² proposals](sum-next-gale-shapley-le.md)
 
 ## The output is a perfect matching

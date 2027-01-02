@@ -24,7 +24,7 @@ private local instance smooth : E.IsElliptic := by
 private def pt (x y : ℚ) (h : y ^ 2 = x * (x - (-25)) * (x - (-49))) : E.Point := .some x y <|
   equation_iff_nonsingular.mp ((equation_iff ..).mpr (by
     change y^2+0*x*y+0*y=x^3+(74)*x^2+(1225)*x+0; linear_combination h))
-private def xy : E.Point → Option (ℚ×ℚ) | .zero => none | .some x y _ => some (x,y)
+public def xy : E.Point → Option (ℚ×ℚ) | .zero => none | .some x y _ => some (x,y)
 public local instance prime11 : Fact (Nat.Prime 11) := ⟨by decide⟩
 private lemma c11 : Nat.card (W⁄(ZMod 11)).Point=16 := by
   let _ : (W⁄(ZMod 11)).IsElliptic := (isElliptic_iff _).mpr (isUnit_iff_ne_zero.mpr

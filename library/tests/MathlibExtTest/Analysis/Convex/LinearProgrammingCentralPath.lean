@@ -90,6 +90,7 @@ private theorem rank_A : A.rank = 1 := by
     ext i
     fin_cases i
     simp [A, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  simp only [← Matrix.finrank_range_mulVecLin]
   change Module.finrank ℝ (LinearMap.range A.mulVecLin) = 1
   rw [LinearMap.range_eq_top.mpr h, finrank_top]
   simp

@@ -6,6 +6,8 @@ Let $T_o$ be a rooted binary tree with root $o$, nonnegative edge weights $w$, l
 
 **Greedy algorithms.** Set $B(v) = 0$ for every leaf. Visit internal nodes $u$ in post-order, with children $u_l, u_r$ and child-edge weights $w_l, w_r$. For max-diameter, $B(u)$ is the distance from $u$ to the farthest leaf still connected to $u$ inside its subtree. For sum-length, $B(u)$ is the total weight of descendant edges still connected to $u$. Without the clade constraint, if $B(u_l) + w_l + B(u_r) + w_r > \alpha$ the algorithms cut only the child edge with the larger $B(\cdot) + w_\cdot$. Otherwise they set $B(u)$ to $\max(B(u_l) + w_l, B(u_r) + w_r)$ for max-diameter, or to $B(u_l) + w_l + B(u_r) + w_r$ for sum-length.
 
+**Clade constraint.** Spelled out, the target is this statement, which the page does not settle: on a rooted tree, requiring each cluster to be a clade is enforced by cutting *both* child edges of $u$ whenever $B(u_l) + w_l + B(u_r) + w_r > \alpha$, and likewise at every ancestor of such a node $u$; the problems remain linear-time.
+
 ## Depends on
 
 None.

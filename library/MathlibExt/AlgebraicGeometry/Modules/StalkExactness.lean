@@ -10,6 +10,7 @@ module
 public import MathlibExt.AlgebraicGeometry.Modules.StalkAdjunctions
 public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+public import Mathlib.Algebra.Category.Grp.AB
 
 /-!
 # Stalk criteria for sheaves of modules on schemes

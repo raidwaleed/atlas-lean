@@ -27,7 +27,7 @@ $$
 - [Duhamel's formula](../duhamel-variation-of-constants.md): the unforced solution operator for a constant matrix.
 - [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
 - [Real and complex stability of a real linear system agree](../stability-and-bifurcation/stability-of-linear-systems/real-and-complex-stability-of-a-real-linear-system-agree.md): the operator norm identity in part 1.
-- [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md): the smallness condition on $B$ is required only from some time onward.
+- [Uniform exponential decay under an eventually bounded coefficient perturbation](../contractive-solutions/perturbation-bounds-for-linear-propagators/exponential-decay-under-a-bounded-tail-perturbation.md): the smallness condition on $B$ is required only from some time onward.
 - [Decaying exponential tends to zero](../linear-systems-and-fundamental-matrices/tendsto-exp-neg-mul.md)
 
 ## Sources

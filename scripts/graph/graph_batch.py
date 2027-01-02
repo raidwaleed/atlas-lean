@@ -16,9 +16,10 @@ later. It first places the modules the Lean added since then that nothing places
 request's `Place:` line asks, else where the module whose declarations it took was placed, as a proof takes its wanted
 statement; and it drops the place of each module that no longer exists. It links each planned page that a merged pull
 request's `Graph:` line names to the one declaration that pull request adds in the page's topic and that could state it,
-and gives no page to the declarations that may state a named planned page it cannot link so (see link_plan). It then
-runs `sync_wiki.py declarations` scoped to every Lean change since that commit, on main's wiki with those links (see
-synthetic_base); when that writes nothing, as for Lean that only edits docstrings or adds declarations the batch
+or to the one the line gives the page, and gives no page to the declarations that may state a named planned page it
+cannot link so, nor to those that a pull request's `No page:` lines call steps of a page's proof (see link_plan). It
+then runs `sync_wiki.py declarations` scoped to every Lean change since that commit, on main's wiki with those links
+(see synthetic_base); when that writes nothing, as for Lean that only edits docstrings or adds declarations the batch
 withholds, it commits nothing, says so, and leaves the next batch to start from the same commit. It stops before it
 commits when a page it writes holds a math delimiter that does not pair, as the site's check would find it, which the
 page did not have on main, and warns of a math span there that opens or closes on a space, which the site shows as typed
@@ -132,9 +133,9 @@ it.
 make and verify read the descriptions of the pull requests merged since the base with `gh`, unless --bodies gives them
 as JSON (see read_bodies), which may withhold a description, as a `withhold-pr` line of scripts/graph-batch-resolved.txt
 does for the pull request it names, such as one whose change is reverted, with why (withheld_pulls): its pull request's
-`Place:` and `Graph:` lines then count for nothing. A description is untrusted text: only its `Place:` lines and the
-article ids of its `Graph:` lines are read, those GitHub's rendering shows as lines of plain text (visible_lines), none
-of a description edited after the merge or given with no rendering (see parse_place, graph_claims); a `Place:` line
+`Place:`, `Graph:` and `No page:` lines then count for nothing. A description is untrusted text: only these lines are
+read, those GitHub's rendering shows as lines of plain text (visible_lines), none of a description edited after the
+merge or given with no rendering (see parse_place, graph_names, author_lines); a `Place:` line
 counts only for a module that the pull request's own merge changed, that no placement covers and that has no page
 outside that topic yet, under a field or subfield the taxonomy has, and an article id only for a planned page of main's
 wiki.
@@ -328,12 +329,29 @@ ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
 # `Graph:` line's label in any case, which counts only as written.
 ARTICLE_LIKE = re.compile(r"(?<![0-9A-Za-z_])[Aa][Ff]_[0-9A-Za-z_]*")
 ANY_CASE_GRAPH = re.compile(r"(?i:graph):[ \t]*(.*?)[ \t]*")
+# An item of a `Graph:` line: an article id and, right after it, the declaration that states the page, if the line gives
+# it, as in `af_… (Lean.name)`, `af_… -> Lean.name` and `af_… Lean.name`. Only a whole name counts: its parts, each in
+# «» or with none, with one dot between two. Or `new` and, right after it, the full names of the declarations it asks
+# pages for, with commas between them, each in backticks or with none; an ordinary word with none is no name. Only an
+# id, `new`, a comma, a semicolon or the end of the line may follow them, so neither `Ext.` nor `Ext.one (` counts.
+LEAN_PART = r"(?:«[^«»]+»|[^\s.,;()«»]+)"
+LEAN_NAME = rf"(?!«_root_»){LEAN_PART}(?:\.{LEAN_PART})*"
+FULL_NAME = r"(?:«[^«»]+»|[^\W\d][\w'!?]*)(?:\.(?:«[^«»]+»|[^\W\d][\w'!?]*))*"
+NEW_NAME = rf"(?!`?af_)(?:`{FULL_NAME}`|(?![A-Za-z][a-z]*(?:[\s,;]|\.?$)){FULL_NAME})"
+GRAPH_ITEM = re.compile(rf"(?<![^\s,;(])(?P<article>{ARTICLE.pattern})"
+                        rf"(?:\s*\(\s*(?!(?i:new)\s*\)|af_)(?P<bracketed>{LEAN_NAME})\s*\)"
+                        rf"|(?:\s*(?:->|→)\s*|\s+)(?!(?i:new)\b|af_)(?P<bare>{LEAN_NAME}))?"
+                        rf"|(?<![^\s,;])(?i:new)\s+{NEW_NAME}(?:\s*,\s*{NEW_NAME})*"
+                        rf"(?=\s*(?:[,;]|\.?$)|\s+(?:af_|(?i:new)\b))")
+# A `No page:` line, and its value: a declaration's full name, and the page whose proof it is a step of (author_lines).
+NO_PAGE = re.compile(r"(?i:No page):[ \t]*(.*?)[ \t]*")
+STEP = re.compile(rf"(?P<name>{LEAN_NAME})[ \t]+\(intermediate step of (?P<article>af_[0-9a-f]{{24}})\)")
 # The kinds of a result. A planned page that records one links only a theorem or a lemma, and one that records another
 # kind (sync_wiki.KINDS) states a definition, and links only a definition.
 RESULT_KINDS = frozenset({"theorem", "lemma"})
 # What the wiki's own extension on a planned page's row may hold for a batch to link the page: its kind and its
-# counterparts, which a linked row does not carry (docs/graph/cards.md), and its seed, which it keeps.
-LINKABLE = frozenset({"kind", "counterpart", "seed"})
+# counterparts, which a linked row does not carry (docs/graph/cards.md), and its seed and its steps, which it keeps.
+LINKABLE = frozenset({"kind", "counterpart", "seed", "steps"})
 # The opening of a fenced code block: at most three spaces, then a run of three or more backticks or tildes.
 FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
 # The markers that open a list item, a quotation, a heading or a table row, whose lines GitHub shows in an element of
@@ -341,7 +359,7 @@ FENCE = re.compile(r" {0,3}(`{3,}|~{3,})")
 BLOCK_MARKERS = re.compile(r"(?:>[ \t]?|[-*+][ \t]+|\d{1,9}[.)][ \t]+|#{1,6}[ \t]+|\|[ \t]*)*")
 # Emphasis or code around a line's label, which GitHub shows as markup, not as a line of plain text: the line is read
 # for the notes on lines left out too.
-LABEL_MARKUP = re.compile(r"[*_`]+((?:Place|Graph):)[*_`]*")
+LABEL_MARKUP = re.compile(r"[*_`]+((?:Place|Graph|(?i:No page)):)[*_`]*")
 PLACE_VALUE = re.compile(r"(?P<module>\S+)[ \t]+->[ \t]+(?P<to>\S+)(?:[ \t]+\|[ \t]+(?P<title>\S.*))?")
 # The first line of a placement entry of scripts/taxonomy.json: two spaces, then the module as a JSON string.
 PLACEMENT_START = re.compile(r'  "(?:[^"\\]|\\.)*": ')
@@ -1358,7 +1376,7 @@ def read_bodies(path: Path) -> dict[int, Body]:
 
 
 def place_lines(text: str, pattern: re.Pattern = PLACE) -> list[str]:
-    """The values of a description's `Place:` lines (or `Graph:` lines, with *pattern* GRAPH), read from its Markdown,
+    """The values of a description's `Place:` lines (or those *pattern* reads, GRAPH or NO_PAGE), from its Markdown,
     for the notes on lines GitHub's rendering does not show (visible_lines reads that, and only it counts): lines of
     their own, as Markdown ends lines (at a line feed or a carriage return only), indented by less than four columns,
     outside fenced code blocks and HTML comments, which the rendered description does not show as text, possibly after
@@ -1399,7 +1417,8 @@ VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "met
 class VisibleLines(html.parser.HTMLParser):
     """The lines of plain text of a rendered description's top-level paragraphs, split at `<br>`: what GitHub shows as
     lines of their own. A line that holds any element (a link, code, emphasis, an image), or that an element spans,
-    is left out, as is everything in another element: a list, a quotation, a table, a code block, a `<details>`."""
+    is left out, as is everything in another element: a list, a quotation, a table, a code block, a `<details>`. Only
+    code after `new` on a `Graph:` line, which may be a name there (GRAPH_ITEM), counts as text in backticks."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -1416,6 +1435,9 @@ class VisibleLines(html.parser.HTMLParser):
         if self.paragraph:
             if tag == "br":
                 self.flush()
+                return
+            if tag == "code" and not self.inner and re.match(r"\s*Graph:.*\b(?i:new)\b", "".join(self.current)):
+                self.current.append("`")
                 return
             self.tainted = True
             self.inner += tag not in VOID
@@ -1436,6 +1458,8 @@ class VisibleLines(html.parser.HTMLParser):
                 self.paragraph = False
             elif tag not in VOID and self.inner:
                 self.inner -= 1
+            elif tag == "code":
+                self.current.append("`")
         elif tag not in VOID and self.depth:
             self.depth -= 1
 
@@ -1445,7 +1469,7 @@ class VisibleLines(html.parser.HTMLParser):
 
 
 def visible_lines(rendered: str, pattern: re.Pattern = PLACE) -> list[str]:
-    """The values of the `Place:` lines (or `Graph:` lines, with *pattern* GRAPH) that GitHub's rendering of a
+    """The values of the `Place:` lines (or those *pattern* reads, GRAPH or NO_PAGE) that GitHub's rendering of a
     description shows as lines of plain text in a top-level paragraph (VisibleLines)."""
     parser = VisibleLines()
     parser.feed(rendered)
@@ -2144,14 +2168,17 @@ def withheld_trailers(message: str) -> list[str]:
 def request_problem(names: list[str], links: "LinkPlan", index) -> str | None:
     """Why the batch cannot give no page by request to the declarations *names* (--withhold, a `Graph-sync-withheld:`
     trailer), given its link plan *links* and the Lean index *index* of the commit it is made on, or None: a name that
-    is no declaration there, that the batch withholds for a planned page left for an editor already, or that a release
-    gives a page (release_plan), which would then be withheld and given a page at once."""
+    is no declaration there, that the batch withholds for a planned page left for an editor already, that has no page by
+    its author's word (LinkPlan.steps), or that a release gives a page (release_plan), which would then be withheld and
+    given a page at once."""
     if unknown := [name for name in names if name not in index.declarations]:
         return (f"{', '.join(unknown[:10])} {'is' if len(unknown) == 1 else 'are'} no declaration where the batch is "
                 "made")
     if overlap := sorted(set(names) & set(links.withheld)):
         return (f"{', '.join(overlap[:10])} {'is' if len(overlap) == 1 else 'are'} withheld for a planned page left "
                 "for an editor already")
+    if steps := sorted(set(names) & set(links.stepped)):
+        return f"{', '.join(steps[:10])} {'has' if len(steps) == 1 else 'have'} no page by a `No page:` line already"
     if released := sorted(set(names) & {name for item in links.released for name in item.names}):
         return (f"{', '.join(released[:10])} {'is' if len(released) == 1 else 'are'} given a page by a release "
                 "(--release, `Graph-sync-release:`), so cannot be withheld by request")
@@ -2192,11 +2219,30 @@ class Link:
     row: dict
     kind: str = ""
     keyword: str = ""
+    # What it keeps of its own dependency sections, by the section whose end they go to (own_notes).
+    notes: dict[str, str] = field(default_factory=dict)
+    # Whether the pull request's line names the declaration, which the batch else infers.
+    named: bool = False
+
+
+@dataclass(frozen=True)
+class Step:
+    """A declaration given no page by its author's word, a `No page:` line (author_lines): its name, the article id of
+    a page whose proof it is a step of, and the pull request that adds it and says so; and the file of that page's row,
+    under the links folder, with the row. For an entry that ended (LinkPlan.ended), whether another declaration has its
+    name now."""
+    declaration: str
+    article: str
+    number: int
+    links_file: str = ""
+    row: dict = field(default_factory=dict)
+    replaced: bool = False
 
 
 @dataclass
 class LinkPlan:
-    """What a batch does for the pages that the `Graph:` lines of the pull requests it covers name (see link_plan)."""
+    """What a batch does for the pages that the `Graph:` lines of the pull requests it covers name, and for the
+    declarations their `No page:` lines name (see link_plan)."""
     links: list[Link] = field(default_factory=list)
     # The planned pages it does not link, each with its path, why, and the declarations that may state it, which it
     # gives no page.
@@ -2205,8 +2251,15 @@ class LinkPlan:
     # pages linked already, each with the pull requests that name it.
     unchanged: list[tuple[str, list[int], str]] = field(default_factory=list)
     linked: dict[str, list[int]] = field(default_factory=dict)
-    # The descriptions whose `Graph:` lines it leaves out, and why.
+    # The descriptions whose `Graph:` lines it leaves out, the `No page:` lines it leaves out, and the pull requests
+    # whose lines are not clear, and why.
     notes: list[str] = field(default_factory=list)
+    # The declarations given no page by their authors' word, by name, each once for each page it is a step of, whose row
+    # then lists it (link_edits); and the entries of such lists whose declaration main has no more, which go.
+    steps: list[Step] = field(default_factory=list)
+    ended: list[Step] = field(default_factory=list)
+    # The declarations that such lists give no page already.
+    listed: list[str] = field(default_factory=list)
     # The planned pages left for an editor that wait for the pages of some of the declarations withheld for them, by
     # article id (release_plan); `left` gives each the declarations still withheld.
     released: list[Released] = field(default_factory=list)
@@ -2231,13 +2284,88 @@ class LinkPlan:
 
     @property
     def unpaged(self) -> list[str]:
-        """Every declaration the batch gives no page, as the scoped sync's --withhold takes them: those it withholds
-        for a planned page, and those withheld by request."""
+        """The declarations the scoped sync's --withhold gives no page: those the batch withholds for a planned page,
+        and those withheld by request."""
         return sorted({*self.withheld, *self.requested})
+
+    @property
+    def stepped(self) -> list[str]:
+        """The declarations given no page by their authors' word."""
+        return sorted({step.declaration for step in self.steps})
 
 
 def numbered(numbers: list[int]) -> str:
     return ", ".join(f"#{number}" for number in numbers)
+
+
+def graph_names(value: str) -> dict[str, set[str]] | None:
+    """The article ids that a `Graph:` line's *value* names, each with the declarations it gives the page (GRAPH_ITEM).
+    None when the line says anything more than that and `new`, with the full names it asks pages for or with none."""
+    names: dict[str, set[str]] = {}
+    for item in GRAPH_ITEM.finditer(value):
+        if item["article"]:
+            names.setdefault(item["article"], set()).update(name for name in item.group("bracketed", "bare") if name)
+    return None if re.sub(r"(?i:\bnew\b)|[\s,;.()]", "", GRAPH_ITEM.sub(" ", value)) else names
+
+
+def graph_articles(value: str) -> list[str]:
+    """The article ids that a `Graph:` line's *value* names: its items' (graph_names), not one that a declaration's name
+    holds; or, when the line says anything more, every one it holds."""
+    names = graph_names(value)
+    return ARTICLE.findall(value) if names is None else list(names)
+
+
+@dataclass
+class Lines:
+    """What a pull request's lines say of the declarations it adds (author_lines), as written: those its `Graph:` lines
+    give its pages, by article id; those its `No page:` lines call steps of a page's proof, each with the page's article
+    id, or with none when the line has another form; and why the batch cannot follow them, if so."""
+    names: dict[str, set[str]] = field(default_factory=dict)
+    steps: list[tuple[str, str]] = field(default_factory=list)
+    unclear: str = ""
+
+
+def author_lines(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[int, Lines], list[str]]:
+    """The lines of each pull request merged after *base*, up to *head*, that names a page on a `Graph:` line or has a
+    `No page:` line; and a note for each description whose `No page:` lines are left out. A line counts as a `Place:`
+    line does: only as GitHub's rendering shows it, as a line of plain text in a top-level paragraph (visible_lines),
+    and in no description edited after its pull request merged or given with no rendering (Body)."""
+    found: dict[int, Lines] = {}
+    notes = []
+    for number, _ in merged_pull_requests(base, head):
+        # A description that is not known, or withheld, gets its note with its `Graph:` lines (graph_claims).
+        if number not in bodies or getattr(bodies[number], "withheld", False):
+            continue
+        rendered = getattr(bodies[number], "html", None)
+        written = len(place_lines(bodies[number], NO_PAGE))
+        if (edited := getattr(bodies[number], "edited", False)) or rendered is None:
+            if written:
+                notes.append(f"#{number}: its `No page:` lines are left out: " + (
+                    "its description was edited after the merge" if edited else "its rendering is not known"))
+            continue
+        lines, graph, values = Lines(), visible_lines(rendered, GRAPH), visible_lines(rendered, NO_PAGE)
+        unread = len(graph) < max(len(visible_lines(rendered, ANY_CASE_GRAPH)), len(place_lines(bodies[number], GRAPH)))
+        if not written and not values and not any(map(ARTICLE.search, graph)):
+            continue
+        for value in graph:
+            if value.casefold() in ("none", "new", "batch"):
+                continue
+            if (names := graph_names(value)) is None:
+                lines.unclear = "its `Graph:` line says more than its pages, the declaration that states each and `new`"
+            for article, given in (names or {}).items():
+                lines.names.setdefault(article, set()).update(given)
+        if unread or written > len(values):
+            lines.unclear = ("one of its `Graph:` or `No page:` lines is labelled another way, or GitHub does not show "
+                             "it as a line of plain text")
+        for value in values:
+            if match := STEP.fullmatch(value):
+                lines.steps.append((match["name"], match["article"]))
+                continue
+            lines.unclear = "one of its `No page:` lines is not `No page: <Lean name> (intermediate step of af_…)`"
+            if match := re.match(LEAN_NAME, value):
+                lines.steps.append((match[0], ""))
+        found[number] = lines
+    return found, notes
 
 
 def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str, list[int]], list[str]]:
@@ -2259,10 +2387,11 @@ def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str
                          f"{getattr(bodies[number], 'why', Body.why)}")
             continue
         rendered = getattr(bodies[number], "html", None)
-        written = {article for value in place_lines(bodies[number], GRAPH) for article in ARTICLE.findall(value)}
+        written = {article for value in place_lines(bodies[number], GRAPH) for article in graph_articles(value)}
         values = visible_lines(rendered, GRAPH) if rendered is not None else []
-        shown = [article for value in values for article in ARTICLE.findall(value)]
-        odd = [word for value in values for word in ARTICLE_LIKE.findall(value) if not ARTICLE.fullmatch(word)]
+        shown = [article for value in values for article in graph_articles(value)]
+        odd = [word for value in values if graph_names(value) is None for word in ARTICLE_LIKE.findall(value)
+               if not ARTICLE.fullmatch(word)]
         cased = len(visible_lines(rendered, ANY_CASE_GRAPH)) - len(values) if rendered is not None else 0
         if not written and not shown and not odd and not cased:
             continue
@@ -2536,8 +2665,8 @@ def page_state(head: str, row: dict) -> tuple[str, str, str | None]:
         return page, "keep", "its folder page does not list it: listing and linking it are an editor's call"
     if not (set(row) <= {"subject", "id", "extensions"} and isinstance(extensions, dict)
             and set(extensions) <= {sync.OWN} and isinstance(own, dict) and set(own) <= LINKABLE):
-        return page, "keep", ("its row holds more than its kind, its counterparts and its seed: linking it is an "
-                              "editor's call")
+        return page, "keep", ("its row holds more than its kind, its counterparts, its seed and its steps: linking it "
+                              "is an editor's call")
     return page, "link", None
 
 
@@ -2560,11 +2689,16 @@ def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> d
     """The declarations a page may be keyed by in the Lean files *paths* of *commit*, as the sync reads them with
     *taxonomy* (wiki.load_library, sync_wiki.declaration_key), each with its target and whether it is deprecated
     (sync_wiki.deprecated): read from those files alone, with *index*, the Lean index of the whole commit, else theirs."""
+    return lean_at(commit, paths, taxonomy, index)[0]
+
+
+def lean_at(commit: str, paths: set[str], taxonomy: dict, index=None) -> tuple[dict[str, tuple], object]:
+    """keyed_targets of the Lean files *paths* of *commit*, with the Lean index that read them, or None with no file."""
     from autoform_cli.lean import index_project
 
     found: dict[str, tuple] = {}
     if not paths:
-        return found
+        return found, None
     with tempfile.TemporaryDirectory(prefix="atlas-batch-files-") as folder:
         root = Path(folder).resolve()
         sync.extract_tree(seen(commit), root, lambda path: path in paths, tuple(sorted(paths)))
@@ -2577,7 +2711,7 @@ def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> d
                 for target in wiki.load_library(library, index, taxonomy)[0]:
                     if key := sync.declaration_key(target):
                         found[key] = (target, sync.deprecated(target))
-    return found
+    return found, index
 
 
 def page_keys(head: str, index) -> set[str]:
@@ -2610,21 +2744,168 @@ def complete(target) -> bool:
     return target.statement if target.declaration in wiki.DEFINITION_DECLARATIONS else target.proof
 
 
+# The sections a page may give its proof in, the first of them written where a page has none.
+SKETCHES = ("Proof sketch", "Proof", "Proof outline", "Proof idea", "Proof route", "Proof strategy")
+
+
+def linked_text(text: str, notes: dict[str, str] | None = None) -> str:
+    """A page's *text* once link_edits links it: without its own dependency sections (sync_wiki.without_sections), and
+    with each of *notes* (own_notes) at the end of the `## ` section it is for, or in a new one where the dependency
+    sections began, but before its `## Sources`."""
+    for title, note in (notes or {}).items():
+        headings = {match.group(1).strip(): match for match in sync.SECTION.finditer(text)}
+        if title in headings:
+            following = sync.SECTION.search(text, headings[title].end())
+            at = following.start() if following else len(text)
+        else:
+            at = min((headings[other].start() for other in (*sync.LEAN_SECTIONS, "Sources") if other in headings),
+                     default=len(text))
+            note = f"## {title}\n\n{note}"
+        text = text[:at].rstrip("\n") + f"\n\n{note}\n\n" + text[at:]
+    return sync.without_sections(text, sync.LEAN_SECTIONS) if sync.has_lean_sections(text) else text
+
+
+def shown(text: str) -> list[tuple[str, str, str, list[tuple[str, str]]]] | None:
+    """What the site shows of a page, block by block: the `## ` section a block stands in, in lower case; the block's
+    HTML, space for space; the text after it that stands in no block, as after a stray `</p>`; and its links, each as
+    its target and its HTML. None for a page that cannot be rendered, or written as HTML, as when its markup is nested
+    too deep."""
+    from xml.etree.ElementTree import tostring
+
+    from autoform_cli.markdown import published_page, render_tree
+
+    def html(element) -> str:
+        tail, element.tail = element.tail, None
+        written, element.tail = tostring(element, "unicode"), tail
+        return written
+
+    tree = render_tree(published_page(text))
+    if tree is None:
+        return None
+    blocks, section = [], ""
+    try:
+        for block in tree.find("body"):
+            if block.tag == "h2":
+                section = " ".join("".join(block.itertext()).split()).casefold()
+            loose = block.tail if (block.tail or "").strip() else ""
+            links = [(link.get("href", ""), html(link)) for link in block.iter("a")]
+            blocks.append((section, html(block), loose, links))
+    except (TypeError, ValueError, RecursionError):
+        return None
+    return blocks
+
+
 def cut_exactly(page: str, text: str) -> bool:
-    """Whether link_edits drops a page's own dependency sections exactly as Autoform reads them: what it leaves holds
-    no dependency link that Autoform reads (own_prerequisites), and every other part of the page, as Autoform splits it
-    (autoform_cli.markdown.article_parts), stays as it was. It does not for a heading the sync's exact match misses (in
-    another case, say), or one in a code block, which the sync would cut from."""
+    """Whether link_edits drops a page's own dependency sections exactly as Autoform reads them and as the site shows
+    them: what it leaves holds no dependency link that Autoform reads (own_prerequisites); every other part of the
+    page, as Autoform splits it (autoform_cli.markdown.article_parts), and every other block of it (shown) stays as it
+    was; and the links the site shows in these sections are those Autoform reads, and all their text stands in blocks,
+    which own_notes compares. It does not for a heading the sync's exact match misses (in another case, say), for one in
+    a code block, which the sync would cut from, for a link elsewhere on the page whose definition stands in one of
+    them, or for a page the batch cannot compare (shown)."""
     from autoform_cli.markdown import DEPENDENCY_SECTIONS, article_parts
 
-    edited = sync.without_sections(text, sync.LEAN_SECTIONS) if sync.has_lean_sections(text) else text
-    if own_prerequisites(edited, page) != ([], []):
+    edited = linked_text(text)
+    blocks, left = shown(text), shown(edited)
+    if blocks is None or left is None or own_prerequisites(edited, page) != ([], []):
         return False
     before, after = article_parts(text), article_parts(edited)
     kept = [(part.title, part.heading, part.body) for part in before.sections
             if part.title.strip().casefold() not in DEPENDENCY_SECTIONS]
+    listed = [{target for section, *_, links in blocks if section == title for target, _ in links}
+              for title in ("depends on", "proof depends on")]
     return (after.statement == before.statement
-            and [(part.title, part.heading, part.body) for part in after.sections] == kept)
+            and [(part.title, part.heading, part.body) for part in after.sections] == kept
+            and left == [block for block in blocks if block[0] not in DEPENDENCY_SECTIONS]
+            and not any(loose for section, _, loose, _ in blocks if section in DEPENDENCY_SECTIONS)
+            and listed == [set(targets) for targets in own_prerequisites(text, page)])
+
+
+# The sentences that say no more than that a dependency section lists nothing, or why, as main's planned pages write
+# them; any other text that starts like most of them, and not with a link, may say more (UNSURE).
+EMPTY = frozenset((
+    "All terminology is defined in the statement.", "Definition only.", "Definition only; no proof prerequisites.",
+    "Definitions only; no proof prerequisites.", "Dependencies not recorded.",
+    "Its statement uses only the notions recalled above.", "No page prerequisites beyond those under Depends on.",
+    "No page.", "No page: a definition has no proof.", "No page: the statement is self-contained.",
+    "No proof is written here yet.", "None", "None (definition).", "None among the pages.",
+    "None beyond the definitions listed above; the argument is given on this page.",
+    "None beyond the definitions on this page.", "None beyond the linked prerequisites and the cited source.",
+    "None beyond the page linked under Depends on.", "None beyond the pages linked under Depends on.",
+    "None beyond the statement prerequisite.", "None beyond the statement prerequisites.",
+    "None beyond the statement prerequisites; this is a definition.",
+    "None beyond the statement prerequisites; this page is a definition.", "None for the definition.", "None.",
+    "None. The statement defines the model in full.", "None. These are definitions.", "None. This is a definition.",
+    "None. This page defines the object or relation above.", "None. This page is a definition.",
+    "None: a definition has no proof.", "None: the argument is self-contained.",
+    "None: the model is stated directly; it uses no other page of the graph.",
+    "None: the page introduces every object it uses.", "None: the statement introduces every object it uses.",
+    "None: this page defines objects and states no result that needs a proof.", "None: this page defines objects.",
+    "None: this page is a definition and has no proof.",
+    "None: this page is a definition and states no result to prove.", "None; this is a definition.",
+    "None; this page defines the object.", "Not broken down here.",
+    "The page states definitions only; nothing on it needs a proof.", "The proof is not broken down here.",
+    "This definition has no proof prerequisites.", "This is a definition.", "This node has no prerequisites.",
+    "This page gives a definition; there is no proof."))
+UNSURE = re.compile(r"(?:[^\w[]|\d)*(?:None|No pages?|Nothing)\b")
+# A section that holds only links to pages, its code and its formulas masked: links in their plain form, with no link in
+# their text, list markers, commas, "and" and full stops; no image, no HTML and no line indented as code.
+LINK = r"\[(?:\\.|[^][\\]|\[(?:\\.|[^][\\]|\[[^][]*\])*\](?!\())+\]\(([^()\s]+\.md(?:#[^()\s]*)?)\)"
+LINKS = re.compile(rf"(?ms)(?!.*(?:!\[|<[A-Za-z/!?]|^(?: {{4}}| *\t)))"
+                   rf"(?:^ {{0,3}}(?:[-*+]|\d+\.)[ \t]|{LINK}|[\s,.]|\band\b)*")
+# The line that stands for a dependency section's heading where a linked page keeps the section.
+LEAD = re.compile(r"(?m)^(?:The statement|One proof|The proof) uses:\s*$")
+
+
+def own_notes(page: str, text: str, files: set[str], proved: bool) -> dict[str, str] | None:
+    """What a page, by its path, keeps of its own dependency sections when link_edits links it, by the section whose end
+    it goes to: `## Proof depends on` goes to the page's section on its proof (SKETCHES), `## Depends on` to its
+    `## Remarks`. Each is judged as a whole. It is dropped when it is empty, a sentence that says so (EMPTY), or only
+    links to pages of the graph (LINKS), those of *files*, as the build writes them from the Lean; but the pages that a
+    proof still to come needs stay (not *proved*), as the Lean cannot record them. Any other section moves whole, letter
+    for letter, under a line that stands for its heading (LEAD).
+
+    None for a page that an editor links: one with one of these sections twice, or with text after "None" (UNSURE); one
+    with the section it goes to twice, or with such a line there already; and one where the site would not show what
+    moves as it does now, and all else as it does without it. Of a page that cut_exactly accepts."""
+    from autoform_cli.markdown import DEPENDENCY_SECTIONS
+
+    def only_links(section: str, body: str) -> bool:
+        masked = "\n".join(map(sync.masked_item, sync.blocks(body)))
+        links = [link for block in before if block[0] == section.casefold() for link, _ in block[3]]
+        return (LINKS.fullmatch(masked) is not None and re.findall(LINK, masked) == links and files.issuperset(
+            os.path.normpath(os.path.join(os.path.dirname(page), link.split("#")[0])) for link in links))
+
+    _, *split = sync.SECTION.split(text)
+    sections: dict[str, list[str]] = {}
+    for title, body in zip(split[::2], split[1::2]):
+        sections.setdefault(title.strip(), []).append(body.strip("\n"))
+    sketch = next((title for title in SKETCHES if title in sections), SKETCHES[0])
+    before = shown(text)
+    notes: dict[str, str] = {}
+    moved: dict[str, list[tuple[str, str]]] = {}
+    # A finished proof may go another way than the page's author had in mind.
+    for section, title, lead in (("Proof depends on", sketch, "One proof uses:" if proved else "The proof uses:"),
+                                 ("Depends on", "Remarks", "The statement uses:")):
+        body, *twice = sections.get(section, [""])
+        there = sections.get(title, [])
+        if twice:
+            return None
+        if not body or body in EMPTY or (proved or section == "Depends on") and only_links(section, body):
+            continue
+        if UNSURE.match(body) or len(there) > 1 or any(map(LEAD.search, there)):
+            return None
+        notes[title] = f"{lead}\n\n{body}"
+        # Its blocks as the site shows them, the line in place of its heading.
+        moved[title] = [(f"<p>{lead}</p>", ""), *[block[1:3] for block in before if block[0] == section.casefold()][1:]]
+    after = shown(linked_text(text, notes)) or []
+    for title, blocks in moved.items():
+        stop = max((at for at, block in enumerate(after, 1) if block[0] == title.casefold()), default=0)
+        start = stop - len(blocks)
+        if [block[1:3] for block in after[start:stop]] != blocks:
+            return None
+        del after[start - all(block[0] != title.casefold() for block in before):stop]
+    return notes if after == [block for block in before if block[0] not in DEPENDENCY_SECTIONS] else None
 
 
 def linked_row(row: dict, name: str) -> dict | None:
@@ -2659,41 +2940,67 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
               held: frozenset[str] = frozenset()) -> LinkPlan:
     """What a batch from *base* to *head*, which writes *taxonomy*, does for the pages that the `Graph:` lines of the
     pull requests merged in between name (graph_claims). For a planned page (page_state), each pull request that names
-    it has as candidates the declarations its merge adds, documents, makes public or undeprecates, compared with its
-    merge's first parent, whose sort fits the kind the page records: a theorem or a lemma for a result's kind
-    (RESULT_KINDS), a definition for any other. Of them, those in the page's module or topic are those whose module
-    *taxonomy* places, by its own entry or its folder's, in the topic whose folder holds the page, in it or in a part,
-    a card or any folder within it (in_topic_folder); a page right in a field's folder is in no topic here. The batch
-    gives a page to those still pageless: those the scoped sync from *base* takes as its own and no row stands for
-    (page_keys).
+    it has as candidates the declarations its merge adds, documents, makes public or undeprecates, or proves or defines
+    when a wanted one had the name, compared with its merge's first parent, whose sort fits the kind the page records: a
+    theorem or a lemma for a result's kind (RESULT_KINDS), a definition for any other. Of them, those in the page's
+    module or topic are those whose module *taxonomy* places, by its own entry or its folder's, in the topic whose
+    folder holds the page, in it or in a part, a card or any folder within it (in_topic_folder); a page right in a
+    field's folder is in no topic here. The batch gives a page to those still pageless: those the scoped sync from
+    *base* takes as its own and no row stands for (page_keys).
 
-    The batch links the page when one pull request names it, whose candidates in its topic are exactly one declaration,
-    still pageless, which may state no other page a `Graph:` line names; it then writes the page's row as linked_row
-    does and drops the page's own dependency sections (link_edits). It links a page whose own dependency sections link
-    any page (own_prerequisites) only to a complete declaration (complete), whose Lean records what it needs, as a
-    linked page's must (docs/graph/pages.md, "Leave no gaps"). Otherwise it links nothing, and gives
-    no page to the pageless candidates in the page's topic, or to all the pageless candidates if none is there, of
-    every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a candidate
-    gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's topic or in
-    the topic of the declaration it replaces, following it through later moves and renames (successors), whatever else
-    keeps the page from being linked; when that candidate was the page's one candidate in its topic, or, with none
-    there, its one candidate, the page is left for an editor even with nothing to withhold. A planned page with no such
-    candidate, and any other page a `Graph:` line names, is left as it is, and listed (LinkPlan.unchanged,
+    The batch links the page when one pull request names it whose one candidate, wherever its merge adds any, is in the
+    page's topic, or whose line gives it the candidate, wherever that is; and when several name it whose one candidate
+    between them is a declaration that a line gives it, as when one defines what another stated as wanted. That
+    declaration must be there still as it was, pageless, on no `No page:` line, and no candidate of another page a
+    `Graph:` line names. The batch then writes the page's row as linked_row does, and drops the page's own dependency
+    sections or moves them (link_edits); it links no page whose sections are for an editor to move (own_notes). It links
+    a page whose own dependency sections link any page (own_prerequisites) only to a complete declaration (complete),
+    whose Lean records what it needs, as a linked page's must (docs/graph/pages.md, "Leave no gaps"), or to a statement
+    still to prove, a `theorem_wanted`, whose Lean records what the statement needs, and then keeps the pages its proof
+    needs too; not to a `def_wanted`, whose Lean lacks what the definition needs. It links none to a declaration that a
+    later merge replaced, under the same name, by one of a sort that does not fit the page's kind. Otherwise it links
+    nothing, and gives no page to the pageless candidates in the page's topic, or to all the pageless candidates if none
+    is there, of every pull request that names it: they are left for an editor (LinkPlan.left, LinkPlan.withheld). For a
+    candidate gone or deprecated at *head*, it withholds as well what the merges that took it away added in the page's
+    topic or in the topic of the declaration it replaces, following it through later moves and renames (successors),
+    whatever else keeps the page from being linked; when that candidate was the page's one candidate in its topic, or,
+    with none there, its one candidate, the page is left for an editor even with nothing to withhold. A planned page
+    with no such candidate, and any other page a `Graph:` line names, is left as it is, and listed (LinkPlan.unchanged,
     LinkPlan.linked).
 
     A planned page on the hold list *held* (read_held, held_trailers) is never linked: it is left for an editor
     whatever else holds, withholding its candidates as any page left so, and goes to LinkPlan.held. Its candidates
     still count for the other pages, as a declaration that may state two pages states neither. An id on the list that no
     `Graph:` line names, or that names no planned page, changes nothing.
+
+    A pull request's lines (author_lines) speak of the declarations its own merge adds, each by its name's parts, for as
+    long as main has it. One that a `No page:` line calls a step of a page's proof gets no page, if it has none yet
+    (LinkPlan.steps), and the row of that page, planned, linked or a folder's, lists it (link_edits). It is no candidate
+    for any page, whichever pull request adds or proves it, nor is one that a row lists already and main has had since
+    *base*. A listed one that came since stays a candidate, but no page is linked to it, as the row may list its name
+    for an older one. Such a line may also name one that has no docstring then, which the files the merge changes hold.
+    One that a `Graph:` line gives a page is a candidate for no other page of the pull request. When anything in the
+    lines does not hold (a word more, an id no page has, a declaration the merge does not add or that cannot state the
+    page, a line GitHub does not show), every planned page the pull request names is left for an editor, no page loses a
+    candidate to them, and none is linked to what their `No page:` lines name.
     *indexes* gives the Lean indexes of *base* and *head* (see lean_index), read otherwise."""
+    from autoform_cli.lean import _unquoted_parts
+
     plan = LinkPlan()
     claims, plan.notes = graph_claims(base, head, bodies)
-    if not claims:
-        return plan
+    said, notes = author_lines(base, head, bodies)
+    plan.notes += notes
+    asked = {number for number, lines in said.items() if lines.steps or lines.unclear}
     rows = article_rows(head)
+    listing = [(path, row, name) for found in rows.values() for path, row in found for name in sync.step_names(row)]
+    if not claims and not asked and not listing:
+        return plan
     states: dict[str, tuple] = {}
-    # What the own dependency sections of each page that the batch may link once its declaration is complete link.
+    # What each page the batch may link keeps of its own dependency sections (own_notes), linked to a statement still to
+    # prove and to any other declaration; and which pages these sections link, if any.
+    noted: dict[str, list[dict[str, str]]] = {}
     needs: dict[str, str] = {}
+    files = tree_files(head, roadmap_path()) if claims else set()
     for article, numbers in claims.items():
         found = rows.get(article, [])
         if len(found) != 1:
@@ -2710,34 +3017,57 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             elif not cut_exactly(page, text):
                 state, why = "keep", ("the batch cannot drop its own dependency sections exactly as Autoform reads them: "
                                       "linking it is an editor's call")
-            elif targets := list(dict.fromkeys([*prerequisites[0], *prerequisites[1]])):
-                needs[article] = (f"its own dependency sections link {len(targets)} page(s), such as "
-                                  f"`{targets[0].replace('`', '')}`")
+            elif None in (notes := [own_notes(roadmap_path(page), text, files, proved) for proved in (False, True)]):
+                state, why = "keep", ("the batch cannot safely move its own dependency sections (text after \"None\", "
+                                      "a section the page has twice, notes it holds already, or text that the site "
+                                      "would then show otherwise): linking it is an editor's call")
+            else:
+                noted[article] = notes
+                if targets := list(dict.fromkeys([*prerequisites[0], *prerequisites[1]])):
+                    needs[article] = (f"its own dependency sections link {len(targets)} page(s), such as "
+                                      f"`{targets[0].replace('`', '')}`")
         if state == "linked":
             plan.linked[article] = numbers
         elif state == "none":
             plan.unchanged.append((article, numbers, why))
         else:
             states[article] = (path, row, page, state, why)
-    if not states:
+    if not states and not asked and not listing:
         return plan
     old_index, index = indexes or (lean_index(base), lean_index(head))
     merges = merged_pull_requests(base, head)
     commits = dict(merges)
-    # What each merge added, as it added it.
+
+    def by_parts(lean) -> dict[tuple[str, ...], object]:
+        """Every declaration of the Lean index *lean*, documented or not, by the parts of its name, which its spelling
+        does not change: of several with one name, the one the index selects, else the first."""
+        return {_unquoted_parts(name): item for name, item in
+                ({**{name: items[0] for name, items in lean.duplicates.items()}, **lean.declarations}.items()
+                 if lean is not None else ())}
+
+    # What each merge added, as it added it, with what it proved or defined that was a wanted declaration, by the name
+    # main has it under; and the names, by their parts, of what the files it changes hold that gets no page by itself,
+    # as it has no docstring, is private or deprecated: added, or moved, proved or defined there.
+    spelled = {_unquoted_parts(name): name for name in index.declarations}
     added: dict[int, dict[str, object]] = {}
-    for number in sorted({number for article in states for number in claims[article]}):
+    bare: dict[int, set[tuple[str, ...]]] = {}
+    for number in sorted({number for article in states for number in claims[article]} | asked):
         commit = commits[number]
         files = {path for path in changed_between(f"{commit}^1", commit) if library_module(path)}
-        after, before = keyed_targets(commit, files, taxonomy), keyed_targets(f"{commit}^1", files, taxonomy)
-        added[number] = {key: target for key, (target, old) in after.items()
-                         if not old and (key not in before or before[key][1])}
+        (after, lean), (before, old_lean) = (lean_at(side, files, taxonomy) for side in (commit, f"{commit}^1"))
+        has, had = by_parts(lean), by_parts(old_lean)
+        known = {_unquoted_parts(key) for key, (_, old) in before.items() if not old}
+        added[number] = {spelled.get(name, key): target for key, (target, old) in after.items()
+                         if not old and ((name := _unquoted_parts(key)) not in known
+                                         or had[name].keyword in wiki.WANTED and has[name].keyword not in wiki.WANTED)}
+        bare[number] = has.keys() - {_unquoted_parts(key) for key, (_, old) in after.items() if not old}
     wanted = set().union(*(set(keys) for keys in added.values()))
     now = keyed_targets(head, {index.declarations[key].path.as_posix() for key in wanted if key in index.declarations},
                         taxonomy, index)
     then = keyed_targets(base, {old_index.declarations[key].path.as_posix() for key in wanted
                                 if key in old_index.declarations}, taxonomy, old_index)
     taken = page_keys(head, index) if wanted else set()
+    paged = {_unquoted_parts(key) for key in taken}
     # The declarations the batch gives a page: keyed at head and not deprecated there, not keyed at the base unless
     # deprecated there, and with no row standing for them.
     pageless = {key for key in wanted if key in now and not now[key][1] and (key not in then or then[key][1])
@@ -2764,10 +3094,87 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
     def fits(target, kind: str | None) -> bool:
         return kind is None or (kind in RESULT_KINDS) == (target.declaration in RESULT_KINDS)
 
-    # What each later merge changed, and the targets of the library files it changed, after it and before it: read
-    # once, for every candidate followed through it.
+    # What each later merge changed, and the targets of the library files it changed, after it and before it, with all
+    # they declare after it (by_parts): read once, for every candidate followed through it.
     changes: dict[str, set[str]] = {}
-    reads: dict[str, tuple[dict, dict]] = {}
+    reads: dict[str, tuple[dict, dict, dict]] = {}
+
+    @functools.cache
+    def touched() -> dict[str, dict[str, str | None]]:
+        """The Lean files each merge changes or only relocates, with their modules, by its commit: all read by one git
+        call, as most merges touch no declaration followed, and a batch may cover thousands."""
+        found: dict[str, dict[str, str | None]] = {}
+        merge = ""
+        listed = git("log", "--no-walk", "--first-parent", "-m", "--no-renames", "--name-only", "-z", "--format=%H",
+                     "--stdin", "--", "*.lean", data="\n".join(commit for _, commit in merges).encode())
+        for item in listed.split(b"\0"):
+            if (text := os.fsdecode(item).removeprefix("\n")).endswith(".lean"):
+                found[merge][text] = library_module(text)
+            else:
+                merge = text
+                found[merge] = {}
+        return found
+
+    def later_merges(number: int, followed: dict[str, str]):
+        """The merges after #*number*'s that change the library file of a declaration *followed*, by its name, with the
+        module that holds it then: modules, not files, as a module keeps its name when the libraries' folders move
+        (library_module), and a merge may predate that move. For each, the modules it changes, and what the library
+        files it changes hold (reads)."""
+        for commit in [commit for merged, commit in merges][[merged for merged, _ in merges].index(number) + 1:]:
+            if {*followed.values()}.isdisjoint(touched().get(commit, {}).values()):
+                continue
+            if commit not in changes:
+                changes[commit] = set(changed_between(f"{commit}^1", commit))
+            changed_modules = {module for path in changes[commit] if (module := library_module(path))}
+            if not set(followed.values()) & changed_modules:
+                continue
+            if commit not in reads:
+                files = {path for path in changes[commit] if library_module(path)}
+                after, lean = lean_at(commit, files, taxonomy)
+                reads[commit] = after, keyed_targets(f"{commit}^1", files, taxonomy), by_parts(lean)
+            yield changed_modules, *reads[commit]
+
+    @functools.cache
+    def lasts(key: str, number: int) -> bool:
+        """Whether *key*, as #*number* added it, is still on main, documented or not and however its name is written:
+        whether no later merge took it out of the library, after which another declaration may have its name."""
+        name, followed = _unquoted_parts(key), {key: "/".join(added[number][key].module)}
+        for *_, has in later_merges(number, followed):
+            if name not in has:
+                return False
+            followed[key] = library_module(has[name].path.as_posix())
+        return True
+
+    def arrivals() -> dict[tuple[str, ...], str | None]:
+        """Each name that rows list as a step and main has, by its parts, with the merge since *base* that brought the
+        declaration it has now, or None when main has had that since *base*. The modules that declare the name, as two
+        may, are followed back from file to file, through the merges that change their files, to the one before which
+        none of them did."""
+        names = {_unquoted_parts(name) for *_, name in listing}
+
+        def declaring(lean) -> dict[tuple[str, ...], set[str | None]]:
+            """The modules that declare each of *names* in the Lean index *lean*."""
+            found: dict[tuple[str, ...], set[str | None]] = {}
+            for name in lean.declarations.keys() | lean.duplicates.keys() if lean is not None else ():
+                if (parts := _unquoted_parts(name)) in names:
+                    found.setdefault(parts, set()).update(library_module(item.path.as_posix())
+                                                          for item in lean.occurrences(name))
+            return found
+
+        at = declaring(index)
+        arrived: dict[tuple[str, ...], str | None] = dict.fromkeys(at)
+        for _, commit in reversed(merges):
+            files = {path: module for path, module in touched().get(commit, {}).items() if module}
+            changed = {*files.values()}
+            if not (followed := [name for name, modules in at.items() if modules & changed]):
+                continue
+            had = declaring(lean_at(f"{commit}^1", {*files}, taxonomy)[1])
+            for name in followed:
+                at[name] = at[name] - changed | had.get(name, set())
+                if not at[name]:
+                    arrived[name] = commit
+                    del at[name]
+        return arrived
 
     def successors(gone: str, number: int, page: str, kind: str | None) -> tuple[list[str], bool]:
         """What later merges made of *gone*, the candidate #*number* added, which main no longer has as it was: the
@@ -2778,22 +3185,10 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         (topic_of), as a merge may add others anywhere: each judged where it was when it replaced that declaration, as
         a candidate is where the merge that added it put it, whatever later merges do with it. Only those are followed.
         With them, whether all of them were in the page's topic then."""
-        # Each declaration followed, with the module that holds it then: modules, not files, as a module keeps its
-        # name when the libraries' folders move (library_module), and a merge may predate that move.
         followed = {gone: "/".join(added[number][gone].module)}
         found: set[str] = set()
         elsewhere: set[str] = set()
-        later = [commit for merged, commit in merges][[merged for merged, _ in merges].index(number) + 1:]
-        for commit in later:
-            if commit not in changes:
-                changes[commit] = set(changed_between(f"{commit}^1", commit))
-            changed_modules = {module for path in changes[commit] if (module := library_module(path))}
-            if not set(followed.values()) & changed_modules:
-                continue
-            if commit not in reads:
-                files = {path for path in changes[commit] if library_module(path)}
-                reads[commit] = (keyed_targets(commit, files, taxonomy), keyed_targets(f"{commit}^1", files, taxonomy))
-            after, before = reads[commit]
+        for changed_modules, after, before, _ in later_merges(number, followed):
             new = {key: target for key, (target, old) in after.items()
                    if not old and (key not in before or before[key][1])}
             for key, module in list(followed.items()):
@@ -2821,6 +3216,94 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
                       and (key not in at_base or at_base[key][1]) and fits(at_head[key][0], kind))
         return kept, not elsewhere & set(kept)
 
+    # What each pull request's lines say of the declarations its merge added, each found by the parts of its name: the
+    # one that states a page, by the page's article id, and the steps of a proof, with the pull requests that call them
+    # so. A line that does not hold leaves every page of its pull request to an editor (unclear, why), gives none a
+    # declaration and takes none from any page; what its `No page:` lines name, no page is linked to (doubted).
+    given: dict[int, dict[str, str]] = {}
+    called: dict[str, list[int]] = {}
+    unclear: dict[int, str] = {}
+    doubted: dict[tuple[str, ...], int] = {}
+    steps: dict[str, list[Step]] = {}
+    order = {number: place for place, (number, _) in enumerate(merges)}
+    # The steps rows list already, by the parts of their names. One that main has had since *base* is no candidate for a
+    # page (listed). A name whose declaration came since (brought) decides no link, as the row may list it for that one
+    # or for an older one. Its entry ends if the row listed it before that merge, as does one whose declaration main has
+    # no more.
+    arrived = arrivals() if listing else {}
+    brought = {name for name, commit in arrived.items() if commit}
+    listed = arrived.keys() - brought
+    ended = {(path, name): parts in arrived for path, _, name in listing
+             if (parts := _unquoted_parts(name)) not in arrived
+             or parts in brought and parts in map(_unquoted_parts, steps_at(f"{arrived[parts]}^1", path))}
+    plan.listed = sorted({spelled[parts] for path, _, name in listing
+                          if (path, name) not in ended and (parts := _unquoted_parts(name)) in spelled})
+
+    def stepped(key: str, number: int) -> bool:
+        """Whether a `No page:` line that holds calls *key*, as #*number* added it, a step of a proof: its own, or
+        another pull request's for the same declaration, which that one proved or stated as wanted."""
+        return any(other == number or lasts(key, min(other, number, key=order.get)) for other in called.get(key, ()))
+
+    def unknown(article: str, number: int) -> bool:
+        """Whether the wiki has no page with the id *article*, and had none when #*number* merged."""
+        return article not in rows and blob(commits[number], f"{links_folder()}/{fragments.link_name(article)}") is None
+
+    for number in sorted(added):
+        lines, why = said[number], said[number].unclear
+        keys = {_unquoted_parts(key): key for key in added[number]}
+        stating = {}
+        for article, names in lines.names.items():
+            if unknown(article, number):
+                why = "its `Graph:` line names an article id that no page has"
+            for name in sorted({_unquoted_parts(name) for name in names}):
+                key = keys.get(name)
+                if article in plan.linked and _unquoted_parts(sync.lean_name(rows[article][0][1])) == name:
+                    if key is None:
+                        continue  # Linked, in the pull request or before, to a declaration it does not add.
+                elif key is None:
+                    why = "its `Graph:` line gives a page a declaration that it does not add with a docstring"
+                    continue
+                elif (article not in states or not fits(added[number][key], recorded_kind(states[article][1]))
+                      or name in listed):
+                    why = "its `Graph:` line gives a page a declaration that the batch cannot link it to"
+                if article in stating or key in stating.values():
+                    why = "its `Graph:` line gives a page two declarations, or two pages one"
+                stating[article] = key
+        for name, article in dict.fromkeys((_unquoted_parts(name), article) for name, article in lines.steps):
+            key, left_out = keys.get(name), ""
+            if not article:
+                continue  # In another form, as `why` says already.
+            path, row = next(iter(rows.get(article, [])), ("", {}))
+            if unknown(article, number):
+                why = "one of its `No page:` lines names an article id that no page has"
+            elif key is None and name not in bare[number]:
+                why = "one of its `No page:` lines names a declaration that it does not add"
+            elif key is not None and key in stating.values():
+                why = "it gives a page a declaration that it calls a step of a proof"
+            elif key is None:
+                left_out = "it had no docstring, or was private or deprecated, when the pull request merged"
+            elif key not in now or now[key][1] or name in paged or not lasts(key, number):
+                left_out = "the declaration gets no new page anyway"
+            elif len(rows.get(article, [])) != 1:
+                left_out = "`main` no longer has the page it names"
+            elif not takes_steps(row):
+                left_out = "the row of its page cannot list it"
+            else:
+                steps.setdefault(key, []).append(Step(key, article, number, path, row))
+            if left_out:
+                shown = code_span(key or spelled.get(name, ".".join(name)))
+                plan.notes.append(f"#{number}: its `No page:` line for {shown} is left out: {left_out}")
+        given[number] = {} if why else stating
+        for name in dict.fromkeys(_unquoted_parts(name) for name, _ in lines.steps):
+            if why or name not in keys:
+                doubted.setdefault(name, number)
+            else:
+                called.setdefault(keys[name], []).append(number)
+        if why:
+            unclear[number] = why
+            plan.notes.append(f"#{number}: its lines are not clear, so an editor links the planned pages it names, if "
+                              f"any: {why}")
+
     fields = fields_of(taxonomy)
     decided = {}
     for article, (path, row, page, state, why) in sorted(states.items()):
@@ -2829,36 +3312,69 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         each = []
         for number in numbers:
             # The merge's own candidates, as it added them: later Lean can rename, deprecate or remove one, but not
-            # make the choice the merge left open.
-            sorts = {key: target for key, target in added[number].items() if fits(target, kind)}
-            each.append((number, sorted(sorts),
-                         sorted(key for key, target in sorts.items() if in_its_topic(target, page))))
+            # make the choice the merge left open. A step of a proof is none, nor is a declaration that the pull
+            # request's line gives to another page; the one it gives this page comes alone, wherever it is.
+            stated = given[number].get(article)
+            elsewhere = {key for other, key in given[number].items() if other != article}
+            sorts = {key: target for key, target in added[number].items() if fits(target, kind)
+                     and not stepped(key, number) and _unquoted_parts(key) not in listed and key not in elsewhere
+                     and stated in (None, key)}
+            each.append((number, sorted(sorts), sorted(key for key, target in sorts.items()
+                                                       if stated or in_its_topic(target, page))))
         target, vanished = None, False
+        every = {key for _, mine, _ in each for key in mine}
+        if (len(numbers) > 1 and len(every) == 1 and unclear.keys().isdisjoint(numbers)
+                and (naming := [n for n in numbers if given[n].get(article) in every and lasts(given[n][article], n)])):
+            # They add one declaration between them, and a line gives it the page, as when one defines what another
+            # stated as wanted.
+            numbers = naming[-1:]
+            each = [item for item in each if item[0] in numbers]
         if len(numbers) > 1:
             why = f"{numbered(numbers)} name it, and the batch does not choose between them" + (f"; {why}" if why else "")
-            candidates = sorted({key for _, mine, near in each for key in near or mine if key in pageless})
+            candidates = sorted({key for number, mine, near in each for key in near or mine
+                                 if key in pageless and lasts(key, number)})
         else:
             number, mine, near = each[0]
+            stated = given[number].get(article)
+            if state != "keep" and number in unclear:
+                state, why = "keep", (f"#{number}'s lines are not clear, as {unclear[number]}: linking the page is an "
+                                      "editor's call")
+            only = (f"the declaration #{number}'s `Graph:` line gives it" if stated else
+                    f"the one declaration{' in its topic' if near else ''} that #{number} adds and that could state it")
             pool = near or mine
-            candidates = [key for key in pool if key in pageless]
+            candidates = [key for key in pool if key in pageless and lasts(key, number)]
             if state == "keep":
                 pass
-            elif len(near) == 1 and near[0] in pageless:
-                if article not in needs or complete(now[near[0]][0]):
+            elif len(near) == 1 and _unquoted_parts(near[0]) in brought and lasts(near[0], number):
+                why = f"`{near[0]}`, {only}, has a name that a row lists as a step: linking it is an editor's call"
+            elif len(near) == 1 and near[0] in candidates:
+                declared, unproved = now[near[0]][0], index.declarations[near[0]].keyword == "theorem_wanted"
+                if len(mine) > 1:
+                    why = (f"#{number} adds {len(mine)} documented declarations that could state it, only "
+                           f"`{near[0]}` in its topic, and its line names none: choosing one is an editor's call")
+                elif (other := doubted.get(_unquoted_parts(near[0]))) is not None:
+                    why = (f"`{near[0]}`, {only}, is named on a `No page:` line of #{other} that the batch cannot "
+                           "follow: linking it is an editor's call")
+                elif not fits(declared, kind):
+                    why = (f"`{near[0]}`, {only}, is a Lean `{declared.declaration}` on `main` now, and the page "
+                           f"records the kind `{kind}`: linking it is an editor's call")
+                elif article not in needs or unproved or complete(declared):
                     target = near[0]
                 else:
                     why = (f"{needs[article]}, and `{near[0]}`, its one candidate, is not complete, so its Lean may "
                            "not record all of them: linking it is an editor's call")
-            elif len(pool) == 1 and (pool[0] not in now or now[pool[0]][1]):
+            elif len(pool) == 1 and (pool[0] not in now or now[pool[0]][1] or not lasts(pool[0], number)):
                 # Renamed, deprecated or removed since: what it became, which may get a page, is the editor's to judge.
-                where = " in its topic" if near else ""
                 (candidates, inside), vanished = successors(pool[0], number, page, kind), True
-                why = (f"`{pool[0]}`, the one declaration{where} that #{number} adds and that could state it, is "
-                       "gone or deprecated on `main` now"
+                again = pool[0] in now and not now[pool[0]][1]
+                why = (f"`{pool[0]}`, {only}, is gone or deprecated on `main` now"
+                       + ", and another has its name" * again
                        + (", and the pull requests that took it away add these" + " in its topic" * inside
                           if candidates else ": compare what replaced it, if anything, with the page"))
             elif len(near) == 1:
-                why = (f"#{number} adds one documented declaration in its topic that could state it, `{near[0]}`, which "
+                why = ((f"#{number}'s `Graph:` line gives it" if stated else
+                        f"#{number} adds one documented declaration in its topic that could state it,")
+                       + f" `{near[0]}`, which "
                        + ("a row stands for already" if near[0] in taken else "`main` had before this batch's base"))
             elif near:
                 why = f"#{number} adds {len(near)} documented declarations in its topic that could state it"
@@ -2868,13 +3384,17 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             elif mine:
                 why = f"#{number} adds no documented declaration in its topic that could state it, only elsewhere"
             else:
-                why = f"#{number} adds no documented declaration that could state it"
+                why = (f"#{number} adds no documented declaration that could state it"
+                       + ", but for steps of a proof" * any(
+                           fits(target, kind) and (stepped(key, number) or _unquoted_parts(key) in listed)
+                           for key, target in added[number].items()))
         if target is None and not vanished:
             # What later merges made of a candidate that main no longer has as it was, which may state the page too.
             renamed: dict[str, tuple[list[str], str]] = {}
             for number, mine, near in each:
                 for key in near or mine:
-                    if (key not in now or now[key][1]) and (found := successors(key, number, page, kind))[0]:
+                    if ((key not in now or now[key][1] or not lasts(key, number))
+                            and (found := successors(key, number, page, kind))[0]):
                         renamed[key] = (found[0], " in its topic" * found[1])
             if renamed:
                 candidates = sorted(set(candidates).union(*(found for found, _ in renamed.values())))
@@ -2899,7 +3419,8 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         if target is not None and linked is None:
             target, why = None, f"no row the batch can write credits `{target}`"
         if target is not None:
-            plan.links.append(Link(article, page, target, numbers[0], path, linked, recorded_kind(row) or "", keyword))
+            plan.links.append(Link(article, page, target, numbers[0], path, linked, recorded_kind(row) or "", keyword,
+                                   noted[article][keyword != "theorem_wanted"], article in given[numbers[0]]))
             continue
         if not (candidates or vanished) and (state == "keep" or len(numbers) > 1):
             why += ("; " + (f"#{numbers[0]} adds" if len(numbers) == 1 else f"{numbered(numbers)} add")
@@ -2911,6 +3432,10 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             plan.left.append((article, page, why, candidates))
         else:
             plan.unchanged.append((article, numbers, why))
+    plan.steps = [step for _, found in sorted(steps.items()) for step in found]
+    kept = {(step.links_file, _unquoted_parts(step.declaration)) for step in plan.steps}
+    plan.ended = [Step(name, row["id"], 0, path, row, ended[path, name]) for path, row, name in listing
+                  if (path, name) in ended and (path, _unquoted_parts(name)) not in kept]
     return plan
 
 
@@ -2965,6 +3490,12 @@ def release_plan(plan: LinkPlan, releases: list[Release], base: str, head: str, 
         if stray := [name for name in release.names if name not in names]:
             raise BatchError(f"{source} releases {named(stray)} for {release.article} (`{page}`), which the batch "
                              f"does not withhold for it: it withholds {named(names)}")
+        if inner := [name for name in release.names if sync.internal(name)]:
+            raise BatchError(f"{source} releases {named(inner)} for {release.article} (`{page}`): a declaration in a "
+                             "namespace `Internal` gets no page of its own")
+        if steps := [name for name in release.names if name in plan.stepped or name in plan.listed]:
+            raise BatchError(f"{source} releases {named(steps)} for {release.article} (`{page}`), which a `No page:` "
+                             "line of the pull request that adds it, or a row that lists it as a step, gives no page")
         if release.stating not in names:
             raise BatchError(f"{source} names `{release.stating}` as the declaration that states {release.article} "
                              f"(`{page}`), which the batch does not withhold for it: it withholds {named(names)}, and "
@@ -3728,23 +4259,56 @@ def earlier_left(base: str, head: str, links: LinkPlan, bodies: dict[int, str],
     return found, notes
 
 
-def link_edits(head: str, links: list[Link]) -> dict[str, bytes]:
+def steps_at(commit: str, path: str) -> list[str]:
+    """The steps the row in the file *path* lists at *commit* (sync_wiki.step_names); none with no such file."""
+    return sync.step_names(json.loads(blob(commit, path) or b"{}"))
+
+
+def takes_steps(row: dict) -> bool:
+    """Whether the batch can add to *row*'s steps list: it has none, or one of names (sync_wiki.step_names)."""
+    extensions = row.get("extensions", {})
+    own = extensions.get(sync.OWN, {}) if isinstance(extensions, dict) else None
+    return isinstance(own, dict) and sync.step_names(row) == own.get("steps", [])
+
+
+def with_steps(row: dict, more: list[str] = (), gone: list[str] = ()) -> dict:
+    """*row* with the declarations *more* on its steps list (sync_wiki.step_names), but for those it lists already,
+    however their names are written, and those of *gone* off it, and with no list when none is left."""
+    row = json.loads(json.dumps(row))
+    own = row.setdefault("extensions", {}).setdefault(sync.OWN, {})
+    kept = [name for name in sync.step_names(row) if name not in gone]
+    known = sync.one_of(kept)
+    own["steps"] = sorted({*kept, *(name for name in more if not known(name))})
+    for holder, key in ((own, "steps"), (row["extensions"], sync.OWN), (row, "extensions")):
+        if not holder[key]:
+            del holder[key]
+    return row
+
+
+def link_edits(head: str, links: list[Link], steps: list[Step] = (), ended: list[Step] = ()) -> dict[str, bytes]:
     """What the files a batch's *links* change hold then, by their path from the repository's root: each page's row,
     its own file, as linked_row wrote it, in the bytes every writer writes (fragments.link_bytes); and each page without
-    its own `## Depends on` and `## Proof depends on` (sync_wiki.without_sections), which `sync_wiki.py lean-facts`
-    writes from the Lean for a linked page, its other text kept. BatchError for a row in a file other than its own, as a
-    links file from before the cutover holds rows: make and verify link pages only after it."""
+    its own `## Depends on` and `## Proof depends on`, which `sync_wiki.py lean-facts` writes from the Lean for a linked
+    page, its other text kept, and with those it keeps moved (linked_text, own_notes). So does the row of each page one
+    of *steps* is a step of, which then lists it (with_steps), and the row that lists one of *ended*, which then does
+    not. BatchError for a row in a file other than its own, as a links file from before the cutover holds rows: make and
+    verify link pages only after it."""
     texts: dict[str, bytes] = {}
+    rows = {link.links_file: link.row for link in links}
+    for step in steps:
+        rows[step.links_file] = with_steps(rows.get(step.links_file, step.row), more=[step.declaration])
+    for step in ended:
+        rows[step.links_file] = with_steps(rows.get(step.links_file, step.row), gone=[step.declaration])
     for link in links:
         page = roadmap_path(link.page)
         text = blob(head, page).decode("utf-8")
         if sync.has_lean_sections(text):
-            texts[page] = sync.without_sections(text, sync.LEAN_SECTIONS).encode("utf-8")
-        name, data = fragments.link_bytes(link.row)
-        if link.links_file != f"{links_folder()}/{name}":
-            raise BatchError(f"{link.links_file} holds the row of {link.article}, whose own file is "
-                             f"{links_folder()}/{name}")
-        texts[link.links_file] = data
+            texts[page] = linked_text(text, link.notes).encode("utf-8")
+    for path, row in rows.items():
+        name, data = fragments.link_bytes(row)
+        if path != f"{links_folder()}/{name}":
+            raise BatchError(f"{path} holds the row of {row['id']}, whose own file is {links_folder()}/{name}")
+        texts[path] = data
     return texts
 
 
@@ -4049,13 +4613,18 @@ def make(options) -> int:
     if links.withheld:
         print(f"Withheld, so with no page, as they may state a planned page left for an editor: "
               f"{', '.join(links.withheld)}", flush=True)
+    if links.steps:
+        print(f"With no page by their authors' word (`No page:` lines): {', '.join(links.stepped)}", flush=True)
+    if links.ended:
+        print("Taken off the steps a page's row lists, as main has the declaration no more: "
+              f"{', '.join(step.declaration for step in links.ended)}", flush=True)
     if options.withhold:
         links.requested = read_withhold(options.withhold)
         if problem := request_problem(links.requested, links, indexes[1]):
             raise BatchError(f"the withhold list {options.withhold} cannot be applied: {problem}; nothing is written")
         print(f"Withheld by request, so with no page: {', '.join(links.requested)}", flush=True)
     placements = write_placements(added, dropped, wiki.ROOT, vault())
-    edits = link_edits(head, links.links)
+    edits = link_edits(head, links.links, links.steps, links.ended)
     for path, data in edits.items():
         (wiki.ROOT / path).write_bytes(data)
     # The files the batch writes before the sync, each with its blob, or None for a placement it drops.
@@ -4083,7 +4652,9 @@ def make(options) -> int:
         print("Nothing to sync: the graph is in step with the Lean merged up to here.")
         for note in (plan.notes + [f"{module} gets no pages: its folder has no subject" for module in plan.subjectless]
                      + links.notes + [f"{article} ({page}) is left for an editor: {why}"
-                                      for article, page, why, _ in links.left]):
+                                      for article, page, why, _ in links.left]
+                     + [f"{article} ({numbered(numbers)}) stays as it is: {why}"
+                        for article, numbers, why in links.unchanged]):
             print(f"note: {note}")
         return 0
     # Every file the run changed is a batch's, so in the wiki's folder.
@@ -4294,7 +4865,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
     if problem := request_problem(requested, links, indexes[1] if indexes else lean_index(through)):
         raise BatchError(f"the batch's {WITHHELD_TRAILER} trailers cannot be: {problem}")
     links.requested = requested
-    edits = link_edits(through, links.links)
+    edits = link_edits(through, links.links, links.steps, links.ended)
     written = {**changes, **{path: git("hash-object", "-w", "--stdin", data=data).decode().strip()
                              for path, data in edits.items()}}
     synthetic = synthetic_base(base, through, written)
@@ -4335,6 +4906,7 @@ def verify_commit(commit: str, bodies: dict[int, str], plan: PlacementPlan | Non
           + (f", withholding {len(links.withheld)} declarations" if links.withheld else "")
           + (f" and releasing {released_count(links)} for {len(links.released)} planned "
              f"pages an editor splits, as its {RELEASE_TRAILER} trailers say" if links.released else "")
+          + (f", giving {len(links.stepped)} declarations no page by their authors' word" if links.steps else "")
           + (f", leaving {len(links.held)} planned pages on a hold list unlinked, as its {HELD_TRAILER} trailers say"
              if links.held else "")
           + (f", giving {len(links.requested)} declarations no page by request, as its {WITHHELD_TRAILER} trailers say"
@@ -4366,12 +4938,18 @@ LEFT_KINDS = (("does not choose between them", "several pull requests name it"),
               ("records no kind", "it records no kind"),
               ("records the kind `instance`", "it records the kind instance"),
               ("its folder page does not list it", "its folder page does not list it"),
-              ("its row holds more than", "its row holds more than its kind, counterparts and seed"),
+              ("its row holds more than", "its row holds more than its kind, counterparts, seed and steps"),
               ("Autoform cannot read", "Autoform cannot read it"),
               ("own dependency sections link", "its own dependency sections link pages"),
               ("cannot drop its own dependency sections", "its dependency sections cannot be cut as Autoform reads them"),
+              ("cannot safely move", "its own dependency sections are for an editor to move"),
               ("is gone or deprecated on `main` now", "a candidate is gone or deprecated"),
+              ("and the page records the kind", "its one candidate is of another sort now"),
               ("documented declarations in its topic", "several candidates in its topic"),
+              ("lines are not clear", "the lines of the pull request that names it are not clear"),
+              ("and its line names none", "one candidate in its topic and others elsewhere"),
+              ("that the batch cannot follow", "a `No page:` line names its one candidate"),
+              ("that a row lists as a step", "a row lists its one candidate as a step"),
               ("right in a field's folder", "it sits right in a field's folder"),
               ("only elsewhere", "its candidates are all outside its topic"),
               ("may also state another page", "its one candidate may state another page"),
@@ -4457,9 +5035,14 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
              "written or extended.",
              f"- {len(plan.added)} modules placed in `{fragments.GRAPH}/taxonomy/`, {len(plan.dropped)} placements of "
              "modules that no longer exist dropped."]
+    if inner := report.get("internal"):
+        lines.append(f"- {len(inner)} new declarations in a namespace `Internal`, which get no page of their own.")
     if links.links or links.left:
+        kept = sum(bool(link.notes) for link in links.links)
         lines.append(f"- {len(links.links)} planned pages that merged pull requests' `Graph:` lines name linked to a "
-                     f"declaration; {len(links.left)} left for an editor, and {len(links.withheld)} declarations that "
+                     "declaration"
+                     + (f", {kept} of them with notes that their own dependency sections held" if kept else "")
+                     + f"; {len(links.left)} left for an editor, and {len(links.withheld)} declarations that "
                      "may state them given no page"
                      + (f"; {released_count(links)} more, which may state "
                         f"{len(links.released)} of them, released for the pull requests that split those pages, and "
@@ -4467,6 +5050,9 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     if links.held:
         lines.append(f"- {len(links.held)} planned pages on a hold list left unlinked, among those left for an editor, "
                      f"as the batch commit's `{HELD_TRAILER}:` trailers record.")
+    if links.steps:
+        lines.append(f"- {len(links.stepped)} declarations given no page by their authors' word, as `No page:` lines "
+                     "of merged pull requests say.")
     if links.requested:
         lines.append(f"- {len(links.requested)} declarations withheld by request, given no page, as the batch "
                      f"commit's `{WITHHELD_TRAILER}:` trailers record.")
@@ -4507,15 +5093,35 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
              [f"{len(links.requested)} declarations are withheld by request and get no page: "
               + ", ".join(f"`{name}`" for name in links.requested) + "."],
              f"{len(links.requested)} declarations are withheld by request and get no page, too many to name here:")
+    if links.steps:
+        part("No page, by the author's word", [
+            "A merged pull request that adds each of these declarations calls it, on a `No page:` line, a step of the "
+            "proof of the page named here, whose row now lists it under `steps`:", ""],
+            [f"- {code_span(step.declaration)}, a step of `{step.article}` (#{step.number})" for step in links.steps],
+            f"{len(links.stepped)} declarations given no page by their authors' word, too many to list here:")
+    if links.ended:
+        part("Steps `main` has no more", [
+            "These pages' rows list them no more: a step under a new name is a new declaration.", ""],
+            [f"- {code_span(step.declaration)}, of `{step.article}`"
+             + "; another declaration has its name now, and this batch or the next full sync gives it a page if it "
+             "needs one" * step.replaced for step in links.ended],
+            f"{len(links.ended)} entries taken off the pages' lists of steps, too many to list here:")
     if links.links:
         part("Planned pages linked", [
-            "A merged pull request's `Graph:` line names each of these planned pages, and the pull request adds one "
-            "documented declaration in the page's topic that could state it, which the batch links. The page keeps its "
-            "article id and its text, whose own `## Depends on` and `## Proof depends on` link nothing; its recorded "
-            "kind and counterparts go, and so do those sections, which `sync_wiki.py lean-facts` writes for a linked "
-            "page from the Lean. Compare each page with its declaration:", ""],
+            "A merged pull request's `Graph:` line names each of these planned pages. Where the line names the "
+            "declaration too, the batch links that. Else it links the one documented declaration of the page's kind "
+            "that the pull request adds or proves, besides those its lines call a step or give to another page, if it "
+            "is in the page's topic: check that no main theorem without a docstring was overlooked. The page keeps its "
+            "article id and its text; its recorded kind and counterparts go, and so do its own `## Depends on` and "
+            "`## Proof depends on`, which `sync_wiki.py lean-facts` writes for a linked page from the Lean. One of "
+            "these that says more than which pages it links stays whole, as notes at the end of `## Remarks` or of the "
+            "page's section on its proof. A page whose own sections link other pages is linked only to a definition or "
+            "a proved result, whose Lean records all it uses, or to a statement still to prove, and then keeps the "
+            "pages its proof needs too. Compare each page with its declaration:", ""],
             [f"- linked `{link.article}` (kind `{link.kind}`) to `{link.declaration}` (a Lean `{link.keyword}`), from "
-             f"#{link.number}'s `Graph:` line: `{link.page}`" for link in links.links],
+             f"#{link.number}'s `Graph:` line, {'which names it' if link.named else 'inferred'}: `{link.page}`"
+             + "; notes under " * bool(link.notes) + " and ".join(f"`## {title}`" for title in link.notes)
+             for link in links.links],
             f"{len(links.links)} planned pages linked, too many to list here; compare each with its declaration:")
     if links.released:
         released = ("The batch maker released these declarations (`--release`): the batch would withhold them, as they "
@@ -4645,9 +5251,12 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
         part("Pages to check", [f"Their declaration's docstring changed after `{base}`, up to `{head}`:", ""],
              ["```text"] + to_check + ["```"],
              f"{len(to_check)} pages whose declaration's docstring changed, too many to list here:")
-    for title, key in (("Held back, so with no page", "held"), ("Listed as duplicates, so with no page", "duplicates")):
-        if report.get(key):
-            part(title, [], ["```text"] + report[key] + ["```"], f"{len(report[key])} declarations, too many to list here:")
+    # The steps the batch lists itself stand above.
+    said = {step.declaration for step in links.steps}
+    for title, key in (("Held back, so with no page", "held"), ("Listed as duplicates, so with no page", "duplicates"),
+                       ("Listed as steps of a proof, so with no page", "steps")):
+        if names := [name for name in report.get(key, []) if name not in said]:
+            part(title, [], ["```text"] + names + ["```"], f"{len(names)} declarations, too many to list here:")
     if links.unchanged or links.linked:
         named: dict[int, list[str]] = {}
         for article, numbers in links.linked.items():
@@ -4676,6 +5285,7 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             + (f", withholding {len(links.withheld)} declarations" if links.withheld else "")
             + (f" and releasing {released_count(links)} for {len(links.released)} planned "
                f"pages an editor splits, as its `{RELEASE_TRAILER}:` trailers say" if links.released else "")
+            + (f", giving {len(links.stepped)} declarations no page by their authors' word" if links.steps else "")
             + (f", leaving {len(links.held)} planned pages on a hold list unlinked, as its `{HELD_TRAILER}:` trailers "
                "say" if links.held else "")
             + (f", giving {len(links.requested)} declarations no page by request, as its `{WITHHELD_TRAILER}:` "

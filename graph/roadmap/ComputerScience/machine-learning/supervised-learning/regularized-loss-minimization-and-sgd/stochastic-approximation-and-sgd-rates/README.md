@@ -9,3 +9,6 @@ Convergence of stochastic approximation and stochastic gradient descent: Robbins
 - [Robbins-Monro stochastic approximation and the Robbins-Siegmund theorem](robbins-monro-stochastic-approximation.md)
 - [Suffix averaging makes SGD rate-optimal for strongly convex problems](suffix-averaging-for-strongly-convex-sgd.md)
 - [Tight last-iterate bounds for nonsmooth stochastic gradient descent](tight-last-iterate-bounds-for-nonsmooth-sgd.md)
+- [Chung's lemma on recursive inequalities](chung-lemma.md)
+- [Mean square rate of the Robbins–Monro procedure with steps a/n](robbins-monro-mean-square-rate.md)
+- [The Kiefer–Wolfowitz procedure on the real line](kiefer-wolfowitz-procedure.md)

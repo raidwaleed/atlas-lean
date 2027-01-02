@@ -756,7 +756,7 @@ private theorem map_correction (d k : ℕ) (hd : d ≠ 0) (hk : 1 ≤ k) :
     apply (ZMod.intCast_eq_intCast_iff _ _ _).2
     simpa only [Nat.cast_pow, Nat.cast_ofNat, pow_one, mul_one, Nat.sub_add_cancel hk] using
       qEulerProduct_iterated_primePower_congruence 2 k d 1 1 Nat.prime_two
-        (Nat.pos_of_ne_zero hd) one_pos one_pos hk n
+        (Nat.pos_of_ne_zero hd) hk n
   rw [correction, map_mul, hpow, ← map_mul, ← mul_pow,
     euler_mul_part (d * 2) (Nat.mul_ne_zero hd two_ne_zero), one_pow, map_one]
 

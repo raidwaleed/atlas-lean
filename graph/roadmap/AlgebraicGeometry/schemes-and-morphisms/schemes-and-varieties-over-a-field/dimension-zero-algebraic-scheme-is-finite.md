@@ -5,7 +5,9 @@ $X \to \operatorname{Spec} k$ is locally of finite type. Then $X = \coprod_i \op
 where each $A_i$ is a local Artinian $k$-algebra of finite dimension as a $k$-vector space. If the
 structure morphism is of finite type, then $X$ is affine and finite over $k$.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Artinian ring](../../../RingTheory/noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md),
   for the local Artinian $k$-algebras $A_i$

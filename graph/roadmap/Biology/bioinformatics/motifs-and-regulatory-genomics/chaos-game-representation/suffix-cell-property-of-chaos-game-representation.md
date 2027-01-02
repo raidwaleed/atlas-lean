@@ -22,8 +22,6 @@ The coordinate determines a suffix of the sequence, not the whole word: with the
 
 Symmetrically, the backward map places a position by its following symbols, so a shared motif of length $k$ in two sequences produces forward and backward coordinates that are close to the same degree regardless of where the motif occurs.
 
-## Expansion
-
 Each iteration halves the distance to the vertex of the current symbol, which in binary prepends the bit $U_j(i)$ to the expansion of $u^f_j(i-1)$ and shifts the older digits right; the seed's influence decays as $2^{-i}$. This makes the CGR point a record of the sequence's recent past, to arbitrary depth, and turns $k$-mer counting into box counting at scale $2^{-k}$, so non-integer (fractal) resolutions interpolate between Markov orders. Seeding at the center $1/2$ creates artificial density at the dyadic points $1/4, 3/4, 1/8, \dots$ near the sequence start; seeding with the mirror-image coordinate removes this artifact. Kernel densities built from nested cells weighted across scales give scale-independent motif distributions.
 
 ## Sources

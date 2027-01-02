@@ -12,5 +12,5 @@ The two descriptions organise exactly the same dependence on two variables, incl
 
 ## In Mathlib
 
-- [Curry or uncurry functors in three variables](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/CurryingThree.lean#L32 "CategoryTheory.Functor.currying₃")
-- [Curry or uncurry functors in four variables](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Functor/CurryingFour.lean#L35 "CategoryTheory.Functor.currying₄")
+- [Curry or uncurry functors in three variables](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/CurryingThree.lean#L35 "CategoryTheory.Functor.currying₃")
+- [Curry or uncurry functors in four variables](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Functor/CurryingFour.lean#L36 "CategoryTheory.Functor.currying₄")

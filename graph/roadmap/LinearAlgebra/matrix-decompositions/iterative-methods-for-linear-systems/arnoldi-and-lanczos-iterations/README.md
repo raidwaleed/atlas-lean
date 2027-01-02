@@ -1,10 +1,10 @@
 # Arnoldi and Lanczos iterations
 
-Let $T$ be a linear operator on a real or complex inner product space and $r$ a vector such that the Krylov vectors $r, Tr, \dots, T^{k-1} r$ are linearly independent. Let $q_0, \dots, q_{k-1}$ be the Arnoldi vectors, obtained by Gram–Schmidt orthonormalization of the Krylov vectors, and $h_{ij} = \langle q_i, T q_j \rangle$. Then for every $j$ with $j + 1 < k$, $T q_j = \sum_{i=0}^{k-1} h_{ij}\, q_i$.
+Let $T$ be a linear operator on a real or complex inner product space and $r$ a vector. Let $q_0, \dots, q_{k-1}$ be the Arnoldi vectors, obtained by Gram–Schmidt from the Krylov vectors $r, Tr, \dots, T^{k-1} r$ (after a breakdown, when a Krylov vector lies in the span of the earlier ones, the corresponding $q_i$ is $0$), and $h_{ij} = \langle q_i, T q_j \rangle$. Then for every $j$ with $j + 1 < k$, $T q_j = \sum_{i=0}^{k-1} h_{ij}\, q_i$. This holds even after a breakdown; the classical setting, where the Krylov vectors are linearly independent, is a special case.
 
 ## Idea
 
-The Arnoldi iteration builds an orthonormal basis of the Krylov spaces $\operatorname{span}\{r, Tr, \dots, T^j r\}$ one vector at a time. Because $T$ maps the $j$-th Krylov space into the next one, $T q_j$ has components only along $q_0, \dots, q_{j+1}$, so the matrix of $T$ compressed to the Krylov space is upper Hessenberg: zero below the first subdiagonal. Hence only the terms with $i \le j + 1$ survive in the sum above; with $n = k - 1$, $Q_n = [q_0 \mid \dots \mid q_{n-1}]$ and $\tilde H_n = (h_{ij})_{0 \le i \le n,\ 0 \le j < n}$, this is the matrix relation $T Q_n = Q_{n+1} \tilde H_n$. The tall matrix $\tilde H_n$ has the square compression $H_n = Q_n^* T Q_n = (h_{ij})_{i, j < n}$ as its top $n \times n$ block, plus one more row whose only possibly nonzero entry is $h_{n, n-1}$. When $T$ is symmetric (self-adjoint), $H_n$ is Hermitian, hence tridiagonal, and the iteration becomes the three-term Lanczos recurrence. The eigenvalues of $H_n$, the Ritz values, approximate eigenvalues of $T$, and the same relation underlies GMRES and the conjugate gradient method. All statements are in exact arithmetic and assume that the Krylov vectors are independent.
+As long as the Krylov vectors are linearly independent, the Arnoldi iteration builds an orthonormal basis of the Krylov spaces $\operatorname{span}\{r, Tr, \dots, T^j r\}$ one vector at a time. Because $T$ maps the $j$-th Krylov space into the next one, $T q_j$ has components only along $q_0, \dots, q_{j+1}$, so the matrix of $T$ compressed to the Krylov space is upper Hessenberg: zero below the first subdiagonal. Hence only the terms with $i \le j + 1$ survive in the sum above; with $n = k - 1$, $Q_n = [q_0 \mid \dots \mid q_{n-1}]$ and $\tilde H_n = (h_{ij})_{0 \le i \le n,\ 0 \le j < n}$, this is the matrix relation $T Q_n = Q_{n+1} \tilde H_n$. The tall matrix $\tilde H_n$ has $H_n = Q_n^* T Q_n = (h_{ij})_{i, j < n}$ as its top $n \times n$ block (the compression of $T$ to the Krylov space when $q_0, \dots, q_{n-1}$ are independent), plus one more row whose only possibly nonzero entry is $h_{n, n-1}$. When $T$ is symmetric (self-adjoint), $H_n$ is Hermitian, hence tridiagonal, and the iteration becomes the three-term Lanczos recurrence. When $q_0, \dots, q_{n-1}$ are independent, the eigenvalues of $H_n$ are the Ritz values, which approximate eigenvalues of $T$; after a breakdown, discard the zero columns first (for $T = I$, $\|r\| = 1$ and $n = 2$, $q_1 = 0$ and $H_2 = \operatorname{diag}(1, 0)$, but the only Ritz value on the Krylov line is $1$). The relations above hold in both cases, and the same relation underlies GMRES and the conjugate gradient method. All statements are in exact arithmetic. Only the orthonormality of the Arnoldi vectors needs the Krylov vectors to be independent; the Hessenberg, Arnoldi-relation and tridiagonal statements also hold after a breakdown, when some $q_i$ are $0$.
 
 ## Statements
 
@@ -18,12 +18,12 @@ The Arnoldi iteration builds an orthonormal basis of the Krylov spaces $\operato
 - [The Arnoldi matrix is upper Hessenberg](hessenberg-eq-zero.md): the entries below the subdiagonal vanish
 - [The Arnoldi matrix is an upper Hessenberg matrix](is-upper-hessenberg-hessenberg.md): the same, as an upper Hessenberg matrix
 - [Lanczos: for symmetric operators the Arnoldi matrix is tridiagonal](hessenberg-eq-zero-of-is-symmetric.md): special case: for symmetric $T$ the matrix is tridiagonal (Lanczos)
-- [Orthonormal expansion in a finite span](eq-sum-inner-smul-of-mem-span.md): a lemma on orthonormal expansions
-- [An orthonormal vector is orthogonal to the span of the others](inner-eq-zero-of-mem-span.md): a lemma on orthogonality to a span
+- [Orthonormal expansion in a finite span](eq-sum-inner-smul-of-mem-span.md): a lemma on orthogonal expansions
+- [A vector of a pairwise orthogonal family is orthogonal to the span of the others](inner-eq-zero-of-mem-span.md): a lemma on orthogonality to a span
 
 ## Background
 
-- [QR factorization](../../qr-and-unitary-factorizations/qr-factorization/README.md): the Arnoldi vectors are the Gram–Schmidt orthonormalization of the Krylov vectors, that is, the $Q$ factor of the Krylov matrix.
+- [QR factorization](../../qr-and-unitary-factorizations/qr-factorization/README.md): when the Krylov vectors are linearly independent, the Arnoldi vectors are the Gram–Schmidt orthonormalization of the Krylov vectors, that is, the $Q$ factor of the Krylov matrix.
 
 ## Related topics
 

@@ -6,6 +6,7 @@
 - [Finite-state Markov chains satisfy the general one-step Markov property](cond-exp-indicator.md)
 - [Finite Markov chains satisfy the general Markov property](to-is-markov-chain.md)
 - [One-step forward equation](map-succ-eq-bind.md)
+- [Transition powers between two rounded observation times](transition-powers-between-two-rounded-observation-times.md)
 
 - [Möhle's lemma on Markov chains with two time scales](mohle-s-separation-of-timescales-lemma-for-finit.md)
 - [Strong lumpability onto the image of a finite Markov chain](strong-lumpability-of-finite-markov-chains.md)
@@ -46,6 +47,7 @@ that does not change either quantity.
 
 - [Invariant vectors of a stochastic matrix with a unique stationary distribution](eq-smul-of-vec-mul-eq-self.md)
 - [Poisson equation for a stochastic matrix with a unique stationary distribution](exists-sub-mul-vec-eq.md)
+- [Solutions of the Poisson equation of an irreducible chain differ by constants](poisson-solutions-of-an-irreducible-chain-differ-by-constants.md)
 - [Derivative of a unique stationary distribution](has-deriv-at-dot-product-stationary.md)
 
 ## Poisson equations and second-order expansions of absorption probabilities

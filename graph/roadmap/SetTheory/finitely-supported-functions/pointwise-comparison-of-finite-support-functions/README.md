@@ -12,5 +12,5 @@ For natural-number values, it suffices to test indices in the support of $f$: el
 
 ## In Mathlib
 
-- [Pointwise comparison with a comparison relation in each fibre](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/DFinsupp/Order.lean#L45 "DFinsupp.le_def").
-- [Testing the pointwise order on the support of the left function](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Finsupp/Order.lean#L242 "Finsupp.le_iff").
+- [Pointwise comparison with a comparison relation in each fibre](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/DFinsupp/Order.lean#L47 "DFinsupp.le_def").
+- [Testing the pointwise order on the support of the left function](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Data/Finsupp/Order.lean#L240 "Finsupp.le_iff").

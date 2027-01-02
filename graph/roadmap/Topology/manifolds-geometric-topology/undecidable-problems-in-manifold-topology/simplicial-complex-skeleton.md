@@ -1,6 +1,6 @@
 # Skeleton of a finite simplicial complex
 
-Let $K$ be a finite abstract simplicial complex and let $k$ be a nonnegative integer. The $k$-skeleton $K^{(k)}$ is the subcomplex of $K$ consisting of the faces with at most $k+1$ vertices. The empty face is retained if it belongs to $K$.
+Let $K$ be a finite abstract simplicial complex with vertices in $\mathbb N$ and let $k$ be a nonnegative integer. The $k$-skeleton $K^{(k)}$ is the subcomplex of $K$ consisting of the faces with at most $k+1$ vertices. The empty face is retained if it belongs to $K$.
 
 ## Sources
 

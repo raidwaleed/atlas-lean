@@ -18,6 +18,7 @@ public import Mathlib.NumberTheory.DiophantineApproximation.Basic
 public import Mathlib.Order.LiminfLimsup
 public import MathlibExt.NumberTheory.ContinuedFractions.CommonPrefix
 public import MathlibExt.NumberTheory.NLagrangeSpectrumIsClosedNLagrangeSpectrum
+public import MathlibExt.NumberTheory.NLagrangeSpectrumMarkoffPointsMemNLagrangeSpectrumIff
 
 namespace MetaMathlibExt
 
@@ -71,30 +72,6 @@ public theorem_wanted no_eventually_one_two_contFrac_pair_iff_eq_67 (p : ℕ) (h
         ⌊(fun x : ℝ => (Int.fract x)⁻¹)^[k] ξ⌋ ∈ ({1, 2} : Set ℤ) ∧
           ⌊(fun x : ℝ => (Int.fract x)⁻¹)^[k] ((p : ℝ) * ξ)⌋ ∈ ({1, 2} : Set ℤ)) ↔
       p = 67
-
-/-- **Congruence conditions for Markoff points in the $p$-Lagrange spectrum.** Let $p$ be a prime
-and let $L_p$ be the $p$-Lagrange spectrum. Then: (a) $\sqrt{5} \in L_p$ if and only if
-$p \equiv 0, \pm 1 \pmod 5$; (b) $2\sqrt{2} \in L_p$ if and only if $p \equiv 2, \pm 1 \pmod 8$;
-(c) $\sqrt{221}/5 \in L_p$ if and only if $p$ is a square modulo $13$ and modulo $17$;
-(d) $\sqrt{1517}/13 \in L_p$ if and only if $p$ is a square modulo $37$ and modulo $41$;
-(e) $\sqrt{7565}/29 \in L_p$ if and only if $p$ is a square modulo $5$, modulo $17$ and modulo
-$89$. Here $p$ is a square modulo $m$ when $p \equiv a^2 \pmod m$ for some integer $a$; this
-includes the case $p \equiv 0 \pmod m$.
-
-Part (f) of the source, for $10\sqrt{26}/17$, is omitted: as printed it fails at $p = 17$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Corollary 27 (`integers-2025-A47-cor-27`). -/
-public theorem_wanted markoff_points_mem_nLagrangeSpectrum_iff (p : ℕ) (hp : p.Prime) :
-    (Real.sqrt 5 ∈ nLagrangeSpectrum p ↔ p % 5 = 0 ∨ p % 5 = 1 ∨ p % 5 = 4) ∧
-      (2 * Real.sqrt 2 ∈ nLagrangeSpectrum p ↔ p % 8 = 1 ∨ p % 8 = 2 ∨ p % 8 = 7) ∧
-      (Real.sqrt 221 / 5 ∈ nLagrangeSpectrum p ↔
-        IsSquare (p : ZMod 13) ∧ IsSquare (p : ZMod 17)) ∧
-      (Real.sqrt 1517 / 13 ∈ nLagrangeSpectrum p ↔
-        IsSquare (p : ZMod 37) ∧ IsSquare (p : ZMod 41)) ∧
-      (Real.sqrt 7565 / 29 ∈ nLagrangeSpectrum p ↔
-        IsSquare (p : ZMod 5) ∧ IsSquare (p : ZMod 17) ∧ IsSquare (p : ZMod 89))
 
 end
 

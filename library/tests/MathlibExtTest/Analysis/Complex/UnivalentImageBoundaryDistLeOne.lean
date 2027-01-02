@@ -20,7 +20,7 @@ namespace MathlibExt.Analysis.Complex.UnivalentImageBoundaryDistLeOneWanted
 example : infDist (0 : ℂ) (frontier (ball (0 : ℂ) 1)) = 1 := by
   apply le_antisymm
   · simpa using infDist_zero_frontier_image_ball_le_one id differentiable_id.differentiableOn
-      Function.injective_id.injOn rfl (deriv_id _)
+      Function.injective_id.injOn rfl (by rw [deriv_id, norm_one])
   · rw [frontier_ball _ one_ne_zero, le_infDist (NormedSpace.sphere_nonempty.mpr zero_le_one)]
     intro z hz
     exact (dist_comm (0 : ℂ) z ▸ (mem_sphere.mp hz).ge)

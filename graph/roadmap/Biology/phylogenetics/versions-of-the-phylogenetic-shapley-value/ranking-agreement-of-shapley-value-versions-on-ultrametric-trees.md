@@ -10,7 +10,7 @@ $$SV_{T^r}(a)=\frac1{n!}\sum_{S\ni a}(|S|-1)!\,(n-|S|)!\,\bigl(PD^r(S)-PD^r(S\se
 
 **Proposition.** If $T^r$ is a rooted binary ultrametric tree (all leaves at the same distance $h$ from the root), then the rankings of the taxa induced by $SV_{T^r}$ and by $\widetilde{SV}_{T^r}$ are identical.
 
-## Expansion
+## Proof sketch
 
 The only coalition counted in $SV$ but not in $\widetilde{SV}$ is $S=\{a\}$, which carries weight $0!\,(n-1)!/n!=1/n$ and marginal contribution $PD^r(\{a\})-PD^r(\emptyset)=PD^r(\{a\})$. Hence
 

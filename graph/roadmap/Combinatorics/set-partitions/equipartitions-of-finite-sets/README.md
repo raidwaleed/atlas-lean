@@ -9,3 +9,4 @@ Ten objects cannot be split into three equally large blocks. Sizes four, three a
 ## Statements
 
 - [Nearly equal block sizes](nearly-equal-block-sizes.md) (`Finpartition.IsEquipartition`)
+- [Positive orders of equipartitions of a finite set](orders-of-equipartitions.md) (`Finpartition.exists_isEquipartition_card_parts_eq_iff`)

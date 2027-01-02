@@ -700,7 +700,7 @@ private theorem flat_and_faithful_quotient (A B : Type u) [CommRing A] [CommRing
     hΦ 1 N (by rw [pow_one]; exact hN)
   have hcomm : ρ r₁ ∘ₗ ρ r₂ = ρ r₂ ∘ₗ ρ r₁ := LinearMap.ext fun x => by
     simp only [ρ, LinearMap.comp_apply, LinearMap.mulLeft_apply]
-    ring
+    exact mul_left_comm _ _ _
   have hs₁ : ∀ (N : Type u) [AddCommGroup N] [Module A N], (∀ r ∈ J, ∀ y : N, r • y = 0) →
       Syz ((ρ r₁).rTensor N) ((ρ r₂).rTensor N) := by
     intro N _ _ hN a b hab
@@ -735,7 +735,8 @@ private theorem flat_and_faithful_quotient (A B : Type u) [CommRing A] [CommRing
       obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
       simp only [ρ, LinearMap.mulLeft_apply] at hab
       rw [← map_mul, ← map_mul, ← map_add, Ideal.Quotient.eq] at hab
-      have e : f = (a * r₁ + b * r₂) + (f - (r₁ * a + r₂ * b)) := by ring
+      have e : f = (a * r₁ + b * r₂) + (f - (r₁ * a + r₂ * b)) := by
+        rw [mul_comm r₁ a, mul_comm r₂ b, add_sub_cancel]
       rw [e]
       exact Submodule.add_mem_sup (Ideal.mem_span_pair.mpr ⟨a, b, rfl⟩) hab
   refine ⟨flatModIdeal_of_syz hE (ρ r₁) (ρ r₂) hcomm

@@ -23,8 +23,11 @@ A good expansion replaces this node by pages that each state one result and cite
 4. Joyal–Street classification of braided categorical groups by two abelian groups and a quadratic form
 5. Lifts of a monoidal functor to the Drinfeld centre as coherent half-braidings with every object of the target
 6. Shum's theorem: oriented framed tangles form the free ribbon category on one object
-7. Reshetikhin–Turaev invariants of coloured ribbon graphs
-8. Quasitriangular Hopf algebras are those whose modules carry a braiding
+7. Quasitriangular Hopf algebras are those whose modules carry a braiding
+
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
+
+- Reshetikhin–Turaev functor from coloured framed tangles to a ribbon category, and the invariants of coloured ribbon graphs (57K16)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

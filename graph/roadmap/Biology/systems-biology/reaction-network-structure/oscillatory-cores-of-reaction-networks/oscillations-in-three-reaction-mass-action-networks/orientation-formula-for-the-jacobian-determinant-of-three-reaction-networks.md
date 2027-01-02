@@ -26,7 +26,7 @@ three reaction vectors span a triangle with the same orientation as the triangle
 (iii) if the orientations are opposite, every positive equilibrium is a saddle and the system has no
 periodic orbit in the closed nonnegative orthant.
 
-## Expansion
+## Proof sketch
 
 The reduced Jacobian in the local coordinates given by $\tilde\Gamma$ is
 $\mu\, [c^{\mathsf T};\, d^{\mathsf T}]\,\Delta_u\, \Gamma_l^{\mathsf T}\, \Delta_{1/\bar x}\, \tilde\Gamma$,

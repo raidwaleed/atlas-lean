@@ -14,6 +14,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Linear
 public import Mathlib.Analysis.Calculus.FDeriv.Const
 public import Mathlib.Analysis.Calculus.FDeriv.Add
 public import Mathlib.Order.Interval.Set.OrdConnected
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Shift
 
 /-!
 # Global univalence of mappings with a P-matrix Jacobian (Gale-Nikaido, Theorems 3 and 4)
@@ -64,12 +66,16 @@ namespace MetaMathlibExt
 
 -- The isolated-point step of Gale-Nikaido's Theorem 3 (p. 85): if `F` is differentiable at `a`
 -- with a P-matrix Jacobian there, then for `x` close enough to `a` with `x ≠ a` and `x ≥ a`,
--- `F x` has some coordinate strictly greater than `F a`'s corresponding coordinate.
-private theorem exists_pos_of_differentiableAt_jacobianMatrix_isPMatrix {n : ℕ} (hn : 0 < n)
+-- `F x` has some coordinate strictly greater than `F a`'s corresponding coordinate. No `0 < n`
+-- hypothesis is needed: for `n = 0` the space `Fin 0 → ℝ` is a subsingleton, so `x ≠ a` is
+-- impossible and the statement is vacuous.
+private theorem exists_pos_of_differentiableAt_jacobianMatrix_isPMatrix {n : ℕ}
     {F : (Fin n → ℝ) → Fin n → ℝ} {a : Fin n → ℝ}
     (hFa : DifferentiableAt ℝ F a) (hJ : IsPMatrix (jacobianMatrix F a)) :
     ∃ δ > 0, ∀ x : Fin n → ℝ, x ≠ a → ‖x - a‖ < δ → a ≤ x → ∃ i, F a i < F x i := by
   classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact ⟨1, one_pos, fun x hx _ _ => (hx (Subsingleton.elim x a)).elim⟩
   obtain ⟨lam, hlam_pos, hlam⟩ := hJ.exists_pos_forall_mem_simplex_le_sup_mulVec hn
   have hFa' : HasFDerivAt F (fderiv ℝ F a) a := hFa.hasFDerivAt
   have hlitO := hFa'.isLittleO
@@ -169,11 +175,12 @@ theorem exists_minimal_of_isClosed_of_forall_le {n : ℕ} {a : Fin n → ℝ} {X
   linarith
 
 -- Case 1 of Gale-Nikaido's Theorem 3 minimal-element argument (p. 85): if `x̄` is strictly
--- above `a`, `F` is differentiable at `x̄` with a P-matrix Jacobian there, and `x̄` lies in an
--- open set `Ω`, then there is `x` with `a < x` strictly, `x ≤ x̄`, `x ≠ x̄`, `x ∈ Ω` and
--- `F x ≤ F x̄`, via their vector `u < 0` with `J(x̄) u < 0` from Corollary 2.
+-- above `a`, `F` is differentiable at `x̄` with a P-matrix Jacobian there, and `Ω` is a
+-- neighbourhood of `x̄` (for instance an open set containing `x̄`), then there is `x` with
+-- `a < x` strictly, `x ≤ x̄`, `x ≠ x̄`, `x ∈ Ω` and `F x ≤ F x̄`, via their vector `u < 0` with
+-- `J(x̄) u < 0` from Corollary 2.
 private theorem exists_le_lt_of_forall_lt {n : ℕ} (hn : 0 < n) {F : (Fin n → ℝ) → Fin n → ℝ}
-    {xbar a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)} (hΩ_open : IsOpen Ω) (hxbar_mem : xbar ∈ Ω)
+    {xbar a : Fin n → ℝ} {Ω : Set (Fin n → ℝ)} (hΩ : Ω ∈ nhds xbar)
     (hxbar_gt : ∀ i, a i < xbar i)
     (hFxbar : DifferentiableAt ℝ F xbar) (hJ : IsPMatrix (jacobianMatrix F xbar)) :
     ∃ x, (∀ i, a i < x i) ∧ x ≤ xbar ∧ x ≠ xbar ∧ x ∈ Ω ∧ F x ≤ F xbar := by
@@ -204,7 +211,7 @@ private theorem exists_le_lt_of_forall_lt {n : ℕ} (hn : 0 < n) {F : (Fin n →
   have hdelta1_pos : 0 < delta1 :=
     (Finset.lt_inf'_iff hNE).mpr
       (fun i _ => div_pos (by linarith [hxbar_gt i]) (by linarith [hu_neg i]))
-  obtain ⟨eps2, heps2_pos, heps2⟩ := Metric.isOpen_iff.mp hΩ_open xbar hxbar_mem
+  obtain ⟨eps2, heps2_pos, heps2⟩ := Metric.mem_nhds_iff.mp hΩ
   set delta2 : ℝ := eps2 / (2 * ‖u‖) with hdelta2_def
   have hdelta2_pos : 0 < delta2 := div_pos heps2_pos (by positivity)
   have hFxbar' : HasFDerivAt F (fderiv ℝ F xbar) xbar := hFxbar.hasFDerivAt
@@ -416,7 +423,7 @@ theorem eq_of_le_of_apply_le_of_mem_Icc :
     have ha_mem_X : a ∈ X := ⟨ha, le_refl _, le_refl _⟩
     have hx_mem_X : x ∈ X := ⟨hx, hFx, hax⟩
     obtain ⟨δ, hδ_pos, hisolated⟩ :=
-      exists_pos_of_differentiableAt_jacobianMatrix_isPMatrix n'.succ_pos (hF a ha) (hJ a ha)
+      exists_pos_of_differentiableAt_jacobianMatrix_isPMatrix (hF a ha) (hJ a ha)
     have ha_isolated : X ∩ Metric.ball a δ = {a} := by
       ext y
       simp only [Set.mem_inter_iff, Set.mem_singleton_iff]
@@ -451,7 +458,7 @@ theorem eq_of_le_of_apply_le_of_mem_Icc :
     by_cases hcase : ∀ i, a i < xbar i
     · obtain ⟨y, hy_agt, hy_lexbar, hy_nexbar, -, hy_Fle⟩ :=
         exists_le_lt_of_forall_lt n'.succ_pos (F := F) (xbar := xbar) (a := a) (Ω := Set.univ)
-          isOpen_univ (Set.mem_univ xbar) hcase (hF xbar hxbar_Icc) (hJ xbar hxbar_Icc)
+          Filter.univ_mem hcase (hF xbar hxbar_Icc) (hJ xbar hxbar_Icc)
       have hy_age : a ≤ y := fun i => (hy_agt i).le
       have hy_ne_a : y ≠ a := by
         intro h
@@ -567,37 +574,40 @@ private theorem signFlip_mem_Icc_iff {n : ℕ} (K : Finset (Fin n)) (p q x : Fin
 -- The Jacobian of `signFlip K ∘ F ∘ signFlip K` at `x` has entries the original Jacobian's
 -- entries, scaled by the sign vector in both the row and the column: "changing row and column
 -- signs", matching D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, Theorem 2 (p. 83).
+-- No differentiability of `F` is needed: `jacobianMatrix` is built from one-variable partial
+-- derivatives, which the sign flips only rescale.
 private theorem jacobianMatrix_signFlip_comp_comp {n : ℕ} (K : Finset (Fin n))
     {F : (Fin n → ℝ) → Fin n → ℝ}
-    {x : Fin n → ℝ} (hFx : DifferentiableAt ℝ F (signFlip K x)) (i j : Fin n) :
+    {x : Fin n → ℝ} (i j : Fin n) :
     jacobianMatrix (signFlip K ∘ F ∘ signFlip K) x i j =
       signVec K i * signVec K j * jacobianMatrix F (signFlip K x) i j := by
-  have hSCL : HasFDerivAt (signFlip K) (signFlipLinear K).toContinuousLinearMap x :=
-    (signFlipLinear K).toContinuousLinearMap.hasFDerivAt
-  have hFcomp : HasFDerivAt F (fderiv ℝ F (signFlip K x)) (signFlip K x) := hFx.hasFDerivAt
-  have hcomp1 : HasFDerivAt (F ∘ signFlip K)
-      ((fderiv ℝ F (signFlip K x)).comp (signFlipLinear K).toContinuousLinearMap) x :=
-    HasFDerivAt.comp x hFcomp hSCL
-  have hcomp2 : HasFDerivAt (signFlip K ∘ F ∘ signFlip K)
-      ((signFlipLinear K).toContinuousLinearMap.comp
-        ((fderiv ℝ F (signFlip K x)).comp (signFlipLinear K).toContinuousLinearMap)) x :=
-    HasFDerivAt.comp x (signFlipLinear K).toContinuousLinearMap.hasFDerivAt hcomp1
-  have hderiv_eq := hcomp2.fderiv
-  rw [jacobianMatrix_apply_of_differentiableAt _ x hcomp2.differentiableAt, hderiv_eq,
-    jacobianMatrix_apply_of_differentiableAt F (signFlip K x) hFx]
-  simp only [ContinuousLinearMap.comp_apply]
-  have hSej : (signFlipLinear K).toContinuousLinearMap (Pi.single j (1:ℝ)) =
-      signVec K j • (Pi.single j (1:ℝ) : Fin n → ℝ) := by
-    funext i'
-    change signFlip K (Pi.single j 1) i' = signVec K j * (Pi.single j (1:ℝ) : Fin n → ℝ) i'
-    by_cases h : i' = j
-    · subst h; simp [signFlip]
+  classical
+  set g : ℝ → ℝ := fun s => F (signFlip K x + s • Pi.single j (1 : ℝ)) i with hg
+  have hpt : ∀ t : ℝ, signFlip K (x + t • Pi.single j (1 : ℝ)) =
+      signFlip K x + (signVec K j * t) • Pi.single j (1 : ℝ) := by
+    intro t
+    funext l
+    by_cases h : l = j
+    · subst h
+      simp only [signFlip, Pi.add_apply, Pi.smul_apply, Pi.single_eq_same, smul_eq_mul]
+      ring
     · simp [signFlip, h]
-  rw [hSej, map_smul]
-  change signFlip K (signVec K j • fderiv ℝ F (signFlip K x) (Pi.single j 1)) i =
-      signVec K i * signVec K j * fderiv ℝ F (signFlip K x) (Pi.single j 1) i
-  simp only [signFlip, Pi.smul_apply, smul_eq_mul]
-  ring
+  have hfun : (fun t : ℝ => (signFlip K ∘ F ∘ signFlip K) (x + t • Pi.single j (1 : ℝ)) i) =
+      fun t => signVec K i * g (signVec K j * t) := by
+    funext t
+    simp only [Function.comp_apply, hpt, hg]
+    rfl
+  rw [jacobianMatrix_apply, jacobianMatrix_apply, hfun, deriv_const_mul_field', mul_assoc]
+  change signVec K i * deriv (fun t => g (signVec K j * t)) 0 =
+    signVec K i * (signVec K j * deriv g 0)
+  congr 1
+  by_cases hj : j ∈ K
+  · simp [signVec, hj]
+  · have hneg : (fun t => g (signVec K j * t)) = fun t => g (-t) := by
+      funext t
+      simp [signVec, hj]
+    rw [hneg, deriv_comp_neg]
+    simp [signVec, hj]
 
 /-- **Gale–Nikaido univalence theorem on a box.** Let $p, q \in \mathbb{R}^n$ and let
 $F : \mathbb{R}^n \to \mathbb{R}^n$ be differentiable, with a P-matrix Jacobian, at every point
@@ -650,7 +660,6 @@ theorem eq_of_eq_of_mem_Icc {n : ℕ} (p q : Fin n → ℝ) (F : (Fin n → ℝ)
     exact (signFlipLinear K).toContinuousLinearMap.differentiableAt.comp y h3
   have hH_J : ∀ y ∈ Set.Icc p' q', IsPMatrix (jacobianMatrix H y) := by
     intro y hy
-    have h1 : DifferentiableAt ℝ F (signFlip K y) := hF (signFlip K y) (hyflip_mem y hy)
     have h2 : IsPMatrix (jacobianMatrix F (signFlip K y)) := hJ (signFlip K y) (hyflip_mem y hy)
     have h3 : IsPMatrix (Matrix.of (fun i j =>
         signVec K i * signVec K j * jacobianMatrix F (signFlip K y) i j)) :=
@@ -658,7 +667,7 @@ theorem eq_of_eq_of_mem_Icc {n : ℕ} (p q : Fin n → ℝ) (F : (Fin n → ℝ)
     have h4 : jacobianMatrix H y =
         Matrix.of (fun i j => signVec K i * signVec K j * jacobianMatrix F (signFlip K y) i j) := by
       funext i j
-      exact jacobianMatrix_signFlip_comp_comp K h1 i j
+      exact jacobianMatrix_signFlip_comp_comp K i j
     rw [h4]
     exact h3
   have hHastar_eq_Hbstar : H bstar ≤ H astar := by

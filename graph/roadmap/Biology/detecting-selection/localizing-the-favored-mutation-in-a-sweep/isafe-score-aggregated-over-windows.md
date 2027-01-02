@@ -43,8 +43,6 @@ weight denominator. The authors use neutral simulations for the significance cal
 (pp. 7 and 9) and report the comparison with the composite of multiple signals (CMS) on p. 8
 and in Fig. 3a.
 
-## Expansion
-
 Recombination gives different windows different genealogies. Inserted into a window whose genealogy matches its own, the favored mutation separates the window's carrier haplotypes (with elevated HAF scores) from non-carriers and gets a high SAFE score; a non-favored mutation inserted into an unrelated window does not. Windows in the sweep's shoulders, which share the favored mutation's genealogy, therefore receive high weights $\alpha(w)$, and summing $\Psi_{e,w}$ with these weights lets the shoulders vote for the favored mutation instead of diluting it. Since $\alpha$ sums to one, iSAFE scores are normalized and comparable across samples, but they are not derived from a likelihood, so significance is assessed against neutral simulations. On simulated $5$ Mb regions under a human demographic model the favored mutation was ranked within the top $20$ in $94\%$ of cases, versus $35\%$ for the composite of multiple signals (CMS).
 
 ## Sources

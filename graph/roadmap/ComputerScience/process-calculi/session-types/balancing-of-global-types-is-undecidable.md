@@ -18,14 +18,19 @@ The paper states that the proof adapts to weak balancing by deleting the readabi
 - [Encoding queue-machine configurations as deconfined global types with queues](queue-machine-global-type-encoding.md)
 - [Diverging queue-machine configurations encode to balanced configurations](divergent-queue-machines-balance.md)
 - [Queue-machine steps preserve balancing of the encoding](queue-steps-preserve-encoded-balance.md)
+- [A balanced encoding of a queue-machine configuration has a nonempty queue](balanced-type-configurations-of-deconfined-globa/balanced-encoding-has-nonempty-queue.md)
+- [Queue-machine steps preserve weak balancing of the encoding](balanced-type-configurations-of-deconfined-globa/queue-steps-preserve-encoded-weak-balance.md)
+- [Queue-machine acceptance is undecidable](asynchronous-session-subtyping/queue-machine-acceptance-undecidable.md)
+
+## Proof sketch
+
+The starting decision problem is [queue-machine acceptance](asynchronous-session-subtyping/queue-machine-acceptance-undecidable.md): for a queue machine $M$ and a finite word $\gamma\in\Sigma^*$, does the run from $(s,\gamma\triangleleft)$ reach $(q,\varepsilon)$ for some $q\in Q$? This is the acceptance condition of Definition 5.2. A separate prerequisite is the undecidability of acceptance via Turing completeness of queue machines; Section 5 of the source cites that fact rather than proving it. Non-acceptance is also undecidable, since a decider for it could be complemented to decide acceptance.
+
+Theorem 5.3 establishes that $M$ does not accept $\gamma$ if and only if $\mathsf{G}_s\parallel\widehat{\gamma\triangleleft}$ is balanced. Non-acceptance gives an infinite run, and [Lemma 5.4](divergent-queue-machines-balance.md) gives balancing for its encoding. For the converse, the remaining assertion on successors is [Lemma 5.6](balanced-type-configurations-of-deconfined-globa/balanced-encoding-has-nonempty-queue.md): a balanced state encoding cannot have an empty queue, since its outer input needs a matching head message. Totality of the transition function then gives a machine step, and [Lemma 5.5](queue-steps-preserve-encoded-balance.md) gives balancing at its successor. Iterating these two facts yields an infinite run. This equivalence and the effective finite encoding give the reduction from non-acceptance in Corollary 5.7. The remark after that corollary adapts the argument to weak balancing by dropping the readability checks in the divergence and step-preservation proofs; the weak input rule still requires a matching head message.
 
 ## Expansion
 
-The [queue-machine definition](queue-machine.md) specifies the initial configuration and the deterministic pop-and-append step, which is defined exactly when the queue is nonempty. The [encoding](queue-machine-global-type-encoding.md) constructs one input branch per queue symbol and one output per appended symbol, with the same two distinct participants serving as sender and receiver throughout.
-
-The starting decision problem is queue-machine acceptance: for a finite word $\gamma\in\Sigma^*$, does the run from $(s,\gamma\triangleleft)$ reach $(q,\varepsilon)$ for some $q\in Q$? This is the acceptance condition of Definition 5.2. A separate prerequisite is the undecidability of acceptance via Turing completeness of queue machines; Section 5 cites that fact rather than proving it. Non-acceptance is also undecidable, since a decider for it could be complemented to decide acceptance.
-
-Theorem 5.3 establishes that $M$ does not accept $\gamma$ if and only if $\mathsf{G}_s\parallel\widehat{\gamma\triangleleft}$ is balanced. Non-acceptance gives an infinite run, and [Lemma 5.4](divergent-queue-machines-balance.md) gives balancing for its encoding. For the converse, the remaining successor assertion is Lemma 5.6: a balanced state encoding cannot have an empty queue, since its outer input needs a matching head message. Totality of the transition function then gives a machine step, and [Lemma 5.5](queue-steps-preserve-encoded-balance.md) gives balancing at its successor. Iterating these two facts yields an infinite run. This initial-configuration equivalence and the effective finite encoding give the reduction from non-acceptance in Corollary 5.7. The remark after that corollary adapts the argument to weak balancing by dropping the readability checks in the divergence and step-preservation proofs; the weak input rule still requires a matching head message.
+The [undecidability of queue-machine acceptance](asynchronous-session-subtyping/queue-machine-acceptance-undecidable.md) is stated for deciders that are deterministic single-tape Turing machines. A good expansion transfers it to the multi-stack deciders of the statement above, as the page on [bounded queue runs](asynchronous-session-subtyping/undecidable-bounded-queue-runs.md) also requires, and compares the statement with Corollary 5.7 and Theorem 5.3 of the source (not read; unverified).
 
 ## Sources
 

@@ -29,19 +29,20 @@ changes.
 
 ## Main results
 
-* `Polynomial.even_signVariations_iff`: a nonzero polynomial over a linearly ordered ring has an
-  even number of sign changes exactly when its leading and trailing coefficients have the same
-  sign;
+* `Polynomial.even_signVariations_iff`: a nonzero polynomial over a linearly ordered semiring in
+  which `a ≤ b` gives `b = a + c`, such as a linearly ordered ring, has an even number of sign
+  changes exactly when its leading and trailing coefficients have the same sign;
 * `Polynomial.even_roots_countP_pos_iff`: a nonzero real polynomial has an even number of positive
   roots, counted with multiplicity, exactly when its leading and trailing coefficients have the
   same sign;
 * `Polynomial.exists_signVariations_eq_roots_countP_pos_add_two_mul`: Descartes' rule of signs
-  with parity, the number of sign changes of a nonzero real polynomial is the number of its
-  positive roots counted with multiplicity plus an even number;
-* `Polynomial.signVariations_X_add_one_mul_le`: multiplying a polynomial over a linearly ordered
-  ring by `X + 1` does not increase the number of sign changes;
-* `Polynomial.antitone_signVariations_X_add_one_pow_mul`: for a polynomial `P` over a linearly
-  ordered ring, the number of sign changes of `(X + 1) ^ n * P` is non-increasing in `n`.
+  with parity, the number of sign changes of a real polynomial is the number of its positive
+  roots counted with multiplicity plus an even number;
+* `Polynomial.signVariations_X_add_one_mul_le`: multiplying a polynomial over a ring with a linear
+  order compatible with addition by `X + 1` does not increase the number of sign changes;
+* `Polynomial.antitone_signVariations_X_add_one_pow_mul`: for a polynomial `P` over a ring with a
+  linear order compatible with addition, the number of sign changes of `(X + 1) ^ n * P` is
+  non-increasing in `n`.
 
 ## Implementation notes
 
@@ -105,7 +106,7 @@ private theorem trailingCoeff_eraseLead_of_ne_zero {R : Type*} [Semiring R] {P :
   have hjk' : P.eraseLead.natTrailingDegree = P.natTrailingDegree := le_antisymm hjk hkj
   rw [trailingCoeff, trailingCoeff, hjk', eraseLead_coeff_of_ne _ hkn]
 
-variable {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R]
+variable {R : Type*} [Semiring R] [LinearOrder R] [IsStrictOrderedRing R]
 
 omit [IsStrictOrderedRing R] in
 -- The sign form of the parity of the sign changes.
@@ -143,15 +144,22 @@ private theorem neg_one_pow_eq_one_iff_even' (n : ℕ) : ((-1 : SignType) ^ n = 
   neg_one_pow_eq_one_iff_even (by decide)
 
 /-- **The parity of the number of sign changes.** For a nonzero polynomial $P$ over a linearly
-ordered ring, the number of sign changes of the coefficients of $P$ is even exactly when the
-leading and the trailing coefficient of $P$, its highest and its lowest nonzero coefficient, have
-the same sign, that is, when their product is positive.
+ordered semiring in which $a \le b$ gives $b = a + c$ for some $c$, the number of sign changes of
+the coefficients of $P$ is even exactly when the leading and the trailing coefficient of $P$, its
+highest and its lowest nonzero coefficient, have the same sign, that is, when their product is
+positive. A polynomial over a linearly ordered ring is a special case.
 
 Source: derived here. -/
-theorem even_signVariations_iff {P : R[X]} (hP : P ≠ 0) :
+theorem even_signVariations_iff [ExistsAddOfLE R] {P : R[X]} (hP : P ≠ 0) :
     Even P.signVariations ↔ 0 < P.leadingCoeff * P.trailingCoeff := by
+  -- Mathlib's `sign_mul` needs a ring; over a semiring, split into the cases of signs.
+  have hsign (x y : R) : SignType.sign (x * y) = SignType.sign x * SignType.sign y := by
+    rcases lt_trichotomy x 0 with (hx | hx | hx) <;>
+      rcases lt_trichotomy y 0 with (hy | hy | hy) <;>
+      simp [hx, hy, mul_pos_of_neg_of_neg, mul_neg_of_neg_of_pos, mul_neg_of_pos_of_neg,
+        sign_neg, sign_pos]
   rw [← neg_one_pow_eq_one_iff_even', ← sign_mul_sign_eq_neg_one_pow_signVariations hP,
-    ← sign_mul, sign_eq_one_iff]
+    ← hsign, sign_eq_one_iff]
 
 end Parity
 
@@ -244,17 +252,21 @@ theorem even_roots_countP_pos_iff {P : ℝ[X]} (hP : P ≠ 0) :
   rw [← neg_one_pow_eq_one_iff_even', ← sign_mul_sign_eq_neg_one_pow_roots_countP hP,
     ← sign_mul, sign_eq_one_iff]
 
-/-- **Descartes' rule of signs with parity.** For a nonzero real polynomial $P$, the number of
-sign changes of the coefficients of $P$, zero coefficients disregarded, equals the number of
-positive roots of $P$ counted with multiplicity plus $2m$ for some natural number $m$.
+/-- **Descartes' rule of signs with parity.** For a real polynomial $P$, the number of sign
+changes of the coefficients of $P$, zero coefficients disregarded, equals the number of positive
+roots of $P$ counted with multiplicity plus $2m$ for some natural number $m$. For $P = 0$ both
+numbers are $0$; the rule for a nonzero polynomial, as stated in the source below, is a special
+case.
 
 Source: derived here. M. H. Duong and T. A. Han, *On equilibrium properties of the
 replicator–mutator equation in deterministic and random games*, Dynamic Games and Applications 10
 (2020) 641–663, Lemma 2.5 in the numbering of arXiv:1904.09805v2, state the rule in this form, as
 Descartes' rule of signs, for the polynomial whose positive roots count the equilibria of the
 replicator–mutator dynamics. -/
-theorem exists_signVariations_eq_roots_countP_pos_add_two_mul {P : ℝ[X]} (hP : P ≠ 0) :
+theorem exists_signVariations_eq_roots_countP_pos_add_two_mul (P : ℝ[X]) :
     ∃ m : ℕ, P.signVariations = P.roots.countP (0 < ·) + 2 * m := by
+  rcases eq_or_ne P 0 with rfl | hP
+  · exact ⟨0, by simp [signVariations]⟩
   have hle := roots_countP_pos_le_signVariations P
   have hpar : Even P.signVariations ↔ Even (P.roots.countP (0 < ·)) :=
     (even_signVariations_iff hP).trans (even_roots_countP_pos_iff hP).symm
@@ -265,12 +277,16 @@ end RealRoots
 
 section XAddOne
 
-variable {R : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R]
+variable {R : Type*} [Ring R] [LinearOrder R] [IsOrderedAddMonoid R]
 
--- The sign of a sum of two nonzero elements with a nonzero sum.
-private theorem sign_add_of_ne_zero {x y : R} (hx : x ≠ 0) (hy : y ≠ 0) (hxy : x + y ≠ 0) :
+-- The sign of a sum of two elements with a nonzero sum.
+private theorem sign_add_of_ne_zero {x y : R} (hxy : x + y ≠ 0) :
     (SignType.sign x = SignType.sign y → SignType.sign (x + y) = SignType.sign x) ∧
       (SignType.sign (x + y) = SignType.sign x ∨ SignType.sign (x + y) = SignType.sign y) := by
+  rcases eq_or_ne x 0 with rfl | hx
+  · exact ⟨fun h => by rw [zero_add, ← h], Or.inr (by rw [zero_add])⟩
+  rcases eq_or_ne y 0 with rfl | hy
+  · exact ⟨fun _ => by rw [add_zero], Or.inl (by rw [add_zero])⟩
   rcases hx.lt_or_gt with hx | hx <;> rcases hy.lt_or_gt with hy | hy
   · rcases hxy.lt_or_gt with hs | hs
     · simp only [sign_neg, hx, hy, hs]
@@ -332,7 +348,7 @@ private theorem signVariations_cons_add_le (s x₀ x₁ : R) (T L : List R)
           omega
       · rw [List.signVariations_cons_cons_of_ne_zero _ hu h1] at hih
         have hV := List.signVariations_cons_cons_of_ne_zero L h0 h1
-        obtain ⟨hsame, hor⟩ := sign_add_of_ne_zero h0 h1 hu
+        obtain ⟨hsame, hor⟩ := sign_add_of_ne_zero hu
         by_cases hs : s = 0
         · subst hs
           simp only [List.signVariations_zero_cons]
@@ -374,8 +390,9 @@ private theorem signVariations_cons_map_range_le (c d : ℕ → R) (hd0 : d 0 = 
     rwa [hrange c N] at this
 
 /-- **Multiplying by $X + 1$ does not increase the number of sign changes.** For a polynomial $P$
-over a linearly ordered ring, the coefficients of $(X + 1) P$ have at most as many sign changes as
-those of $P$, zero coefficients disregarded.
+over a ring with a linear order compatible with addition, the coefficients of $(X + 1) P$ have at
+most as many sign changes as those of $P$, zero coefficients disregarded. A polynomial over a
+linearly ordered ring is a special case.
 
 Source: derived here. It is the step behind the monotonicity in M. H. Duong and T. A. Han, *On
 equilibrium properties of the replicator–mutator equation in deterministic and random games*,
@@ -388,6 +405,7 @@ theorem signVariations_X_add_one_mul_le (P : R[X]) :
     ((X + 1) * P).signVariations ≤ P.signVariations := by
   rcases eq_or_ne P 0 with rfl | hP
   · simp
+  have : Nontrivial R := ⟨⟨P.leadingCoeff, 0, leadingCoeff_ne_zero.mpr hP⟩⟩
   have hmonic : (X + 1 : R[X]).Monic := by simpa using monic_X_add_C (1 : R)
   have hdeg1 : (X + 1 : R[X]).natDegree = 1 := by simp
   have hXP : (X + 1) * P ≠ 0 := hmonic.mul_right_ne_zero hP
@@ -408,8 +426,9 @@ theorem signVariations_X_add_one_mul_le (P : R[X]) :
   rw [hrange, coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_self _), List.signVariations_zero_cons]
 
 /-- **The sign changes of $(X + 1)^n P$ are non-increasing in $n$.** For a polynomial $P$ over a
-linearly ordered ring, the number of sign changes of the coefficients of $(X + 1)^n P$ is a
-non-increasing function of the natural number $n$.
+ring with a linear order compatible with addition, the number of sign changes of the coefficients
+of $(X + 1)^n P$ is a non-increasing function of the natural number $n$. The statement in the
+source below, for a nonzero real polynomial, is a special case.
 
 Source: M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation
 in deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663,

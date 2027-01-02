@@ -17,14 +17,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These items of the list have a page; the exact statement and its hypotheses are there:
 
-1. Transverse intersection of two submanifolds is a submanifold
-2. Constant rank theorem for smooth maps between manifolds
-3. Straightening theorem for commuting linearly independent vector fields
-4. Smooth structure on the orbit space of a free proper smooth Lie group action
-5. Unital real algebra homomorphisms between algebras of smooth real functions are induced by smooth maps
-6. Whitney's theorem that every closed subset is the zero set of a smooth function
+- Transverse intersection of two submanifolds is a submanifold: [A transverse intersection of two embedded submanifolds without boundary is an embedded submanifold](differential-topology/regular-level-sets/transverse-intersection-of-two-submanifolds.md), for submanifolds without boundary
+- Constant rank theorem for smooth maps between manifolds: [Constant rank theorem for smooth maps between manifolds](differential-topology/regular-level-sets/constant-rank-theorem-for-maps-between-manifolds.md)
+- Unital real algebra homomorphisms between algebras of smooth real functions are induced by smooth maps: [Unital homomorphisms between algebras of smooth real functions on finite-dimensional Hausdorff second-countable smooth manifolds without boundary are induced by smooth maps](smooth-maps-between-manifolds/algebra-homomorphisms-of-smooth-functions.md)
+- Whitney's theorem that every closed subset is the zero set of a smooth function: [Open sets are supports of smooth functions](smooth-bump-functions-and-partitions-of-unity/smooth-partition-of-unity/open-sets-are-supports-of-smooth-functions.md), on Hausdorff $\sigma$-compact manifolds, stated for the complement of the closed subset
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Straightening theorem for commuting linearly independent vector fields
+2. Smooth structure on the orbit space of a free proper smooth Lie group action; a part, a special case or a related result is on [Is Manifold quotient](standard-examples/quotient-manifolds/is-manifold-quotient.md)
 
 It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
 

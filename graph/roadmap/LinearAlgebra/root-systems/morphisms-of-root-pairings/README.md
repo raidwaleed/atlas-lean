@@ -12,4 +12,4 @@ Think of a coweight as a measuring device for a weight. Measuring after the weig
 
 ## In Mathlib
 
-- [`RootPairingCat`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/RootSystem/RootPairingCat.lean#L41 "RootPairingCat"): bundled objects for the category of root pairings.
+- [`RootPairingCat`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/RootSystem/RootPairingCat.lean#L45 "RootPairingCat"): bundled objects for the category of root pairings.

@@ -102,12 +102,9 @@ variable {v : Valuation A Γ} {t : A} {h1 : v t < 1}
 
 private theorem retractRelation_vle_one {a : A} :
     (retractRelation v t h1 hb).vle a 1 ↔ v a ≤ 1 := by
-  constructor
-  · rintro (h | h)
-    · rwa [map_one] at h
-    · simpa using h 0
-  · intro h
-    exact Or.inl (by rwa [map_one])
+  change v a ≤ v 1 ∨ (∀ n : ℕ, v a ≤ v t ^ n) ↔ v a ≤ 1
+  rw [map_one, or_iff_left_iff_imp]
+  exact fun h ↦ by simpa using h 0
 
 private theorem exists_lt_of_not_retractRelation {b : A}
     (hb' : ¬ (retractRelation v t h1 hb).vle b 0) : ∃ n : ℕ, v t ^ n < v b := by
@@ -119,11 +116,8 @@ private theorem retractRelation_vlt_pow {b : A}
     (hb' : ¬ (retractRelation v t h1 hb).vle b 0) :
     ∃ n : ℕ, (retractRelation v t h1 hb).vlt (t ^ n) b := by
   obtain ⟨n, hn⟩ := exists_lt_of_not_retractRelation hb'
-  refine ⟨n, ?_⟩
-  rintro (h | h)
-  · rw [map_pow] at h
-    exact absurd h (not_le.2 hn)
-  · exact absurd (h n) (not_le.2 hn)
+  refine ⟨n, fun h ↦ hn.not_ge (h.elim ?_ fun h ↦ h n)⟩
+  exact fun h ↦ by rwa [map_pow] at h
 
 private theorem le_of_retractRelation {a b : A} (hab : (retractRelation v t h1 hb).vle a b)
     (hb' : ¬ (retractRelation v t h1 hb).vle b 0) : v a ≤ v b := by
@@ -146,45 +140,26 @@ theorem isContinuous_of_vlt_pow (hu : IsUnit t) (hn : IsTopologicallyNilpotent t
   rw [isOpen_iff_mem_nhds]
   intro a ha
   let := s.relation
-  have hb : ¬ s.relation.vle b 0 := fun h ↦ ha (s.relation.vle_trans h (ValuativeRel.zero_vle a))
-  obtain ⟨n, hn'⟩ := hc b hb
-  have h1 : (fun x ↦ x - a) ⁻¹' (scaled P.plus t n : Set P.ring) ∈ 𝓝 a := by
-    have h2 : Filter.Tendsto (fun x ↦ x - a) (𝓝 a) (𝓝 0) := by
-      have := (by fun_prop : Continuous fun x : P.ring ↦ x - a).tendsto a
-      rwa [sub_self] at this
-    exact h2 ((hasTateBasis_plus hu hn).scaled_mem n)
-  refine Filter.mem_of_superset h1 ?_
+  obtain ⟨n, hn'⟩ := hc b ((ValuativeRel.zero_vle a).trans_vlt ha)
+  rw [← nhds_translation_sub, Filter.mem_comap]
+  refine ⟨_, (hasTateBasis_plus hu hn).scaled_mem n, ?_⟩
   rintro x ⟨d, hd, hdx⟩
-  have h3 : x = a + t ^ n * d := by
-    have : t ^ n * d = x - a := hdx
-    rw [this]; ring
-  have h4 : s.relation.vlt (t ^ n * d) b := by
-    refine ValuativeRel.vle.trans_vlt ?_ hn'
-    have := ValuativeRel.mul_vle_mul_right (hs d hd) (t ^ n)
-    rwa [mul_one] at this
-  change s.relation.vlt x b
-  rw [h3]
+  change t ^ n * d = x - a at hdx
+  rw [sub_eq_iff_eq_add'.mp hdx.symm]
   rcases ValuativeRel.vle_add_cases a (t ^ n * d) with h | h
   · exact h.trans_vlt ha
-  · exact h.trans_vlt h4
+  · refine h.trans_vlt (ValuativeRel.vle.trans_vlt ?_ hn')
+    simpa only [mul_one] using ValuativeRel.mul_vle_mul_right (hs d hd) (t ^ n)
 
 /-- A topologically nilpotent element of the ring of a complete uniform Tate Huber pair has value
 less than `1` at every point of the adic spectrum. -/
 theorem vlt_one_of_space (hn : IsTopologicallyNilpotent t) (y : P.Space) :
     y.1.relation.vlt t 1 := by
   let := y.1.relation
-  have h1 : IsOpen {a : P.ring | y.1.relation.vlt a 1} := y.2.1 1
-  obtain ⟨n, hn'⟩ := (Filter.Tendsto.eventually hn
-    (h1.mem_nhds (ValuativeRel.zero_vlt_one : (0 : P.ring) <ᵥ 1))).exists
+  obtain ⟨n, hn'⟩ := hn.exists_pow_mem_of_mem_nhds ((y.2.1 1).mem_nhds ValuativeRel.zero_vlt_one)
   intro h
   refine hn' ?_
-  clear hn'
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ]
-    have := ValuativeRel.mul_vle_mul ih h
-    rwa [one_mul] at this
+  simpa only [one_pow] using ValuativeRel.pow_vle_pow h n
 
 private theorem not_vle_zero_of_isUnit (hu : IsUnit t) (y : P.Space) : ¬ y.1.relation.vle t 0 := by
   let := y.1.relation
@@ -289,23 +264,13 @@ theorem exists_realPoint_of_space (hu : IsUnit t) (hn : IsTopologicallyNilpotent
     ∃ v ∈ realPoints P.plus t, ∀ a b, y.1.relation.vle a b → v a ≤ v b := by
   let := y.1.relation
   let v := ValuativeRel.valuation P.ring
-  have hv : ∀ a b, y.1.relation.vle a b ↔ v a ≤ v b := fun a b ↦
-    Valuation.Compatible.vle_iff_le a b
-  have h0 : v t ≠ 0 := by
-    intro h
-    refine not_vle_zero_of_isUnit hu y ((hv _ _).2 ?_)
-    rw [h, map_zero]
-  have h1 : v t < 1 := by
-    rw [← map_one v, ← not_le, ← hv]
-    exact vlt_one_of_space hn y
-  obtain ⟨w, hwt, hw⟩ := exists_real_valuation v t h0 h1 fun a ↦ by
-    obtain ⟨m, hm⟩ := exists_pow_mul_mem_plus hn a
-    refine ⟨m, ?_⟩
-    rw [← map_one v, ← hv]
-    exact y.2.2 _ hm
-  refine ⟨w, ⟨fun a ha ↦ ?_, hwt⟩, fun a b h ↦ hw a b ((hv a b).1 h)⟩
-  rw [← map_one w]
-  exact hw a 1 ((hv a 1).1 (y.2.2 a ha))
+  have h0 : v t ≠ 0 := v.apply_posSubmonoid_ne_zero ⟨t, not_vle_zero_of_isUnit hu y⟩
+  have h1 : v t < 1 := v.vlt_one_iff.mp (vlt_one_of_space hn y)
+  obtain ⟨w, hwt, hw⟩ := exists_real_valuation v t h0 h1 fun a ↦
+    (exists_pow_mul_mem_plus hn a).imp fun _ hm ↦ v.vle_one_iff.mp (y.2.2 _ hm)
+  have hmono : ∀ a b, y.1.relation.vle a b → w a ≤ w b := fun a b h ↦ hw a b (v.vle_iff_le.mp h)
+  refine ⟨w, ⟨fun a ha ↦ ?_, hwt⟩, hmono⟩
+  simpa only [map_one] using hmono a 1 (y.2.2 a ha)
 
 /-- The adic spectrum of a complete uniform Tate Huber pair is quasi-compact. -/
 theorem isCompact_univ_space (P : HuberPair) : IsCompact (Set.univ : Set P.Space) := by
@@ -333,29 +298,22 @@ theorem isCompact_univ_space (P : HuberPair) : IsCompact (Set.univ : Set P.Space
       vle_mul_comm := by
         intro a b
         exact Filter.Eventually.of_forall fun y ↦ y.1.relation.vle_mul_comm }
-  let v : Valuation P.ring (@ValuativeRel.ValueGroupWithZero P.ring _ L) :=
-    @ValuativeRel.valuation P.ring _ L
-  have hv : ∀ a b, (∀ᶠ y : P.Space in (F : Filter P.Space), y.1.relation.vle a b) ↔ v a ≤ v b :=
-    fun a b ↦ @Valuation.Compatible.vle_iff_le P.ring _ _ _ v L _ a b
-  have h1 : v t < 1 := by
-    rw [← map_one v, ← not_le, ← hv, ← Ultrafilter.eventually_not]
-    exact Filter.Eventually.of_forall fun y ↦ vlt_one_of_space hn y
-  have hplus : ∀ a ∈ P.plus, v a ≤ 1 := by
-    intro a ha
-    rw [← map_one v, ← hv]
-    exact Filter.Eventually.of_forall fun y ↦ y.2.2 a ha
+  let v := ValuativeRel.valuation P.ring
+  have h1 : v t < 1 := v.vlt_one_iff.mp <| Ultrafilter.eventually_not.mp <|
+    Filter.Eventually.of_forall fun y : P.Space ↦ vlt_one_of_space hn y
+  have hplus : ∀ a ∈ P.plus, v a ≤ 1 := fun a ha ↦
+    v.vle_one_iff.mp (Filter.Eventually.of_forall fun y : P.Space ↦ y.2.2 a ha)
   refine ⟨retractPoint hu hn v h1 hplus, trivial, ?_⟩
   rw [nhds_subtype_eq_comap, ← Filter.map_le_iff_le_comap]
   refine (TopologicalSpace.tendsto_nhds_generateFrom_iff
     (m := (Subtype.val : P.Space → Spectrum P.ring)) (f := (F : Filter P.Space))).2 ?_
   rintro _ ⟨a, b, rfl⟩ ⟨hab, hb⟩
   obtain ⟨n, hn'⟩ := exists_lt_of_not_retractPoint hu hn v h1 hplus hb
-  have h2 := le_of_retractPoint hu hn v h1 hplus hab hb
-  rw [← hv] at h2
-  rw [← map_pow, ← not_le, ← hv, ← Ultrafilter.eventually_not] at hn'
-  filter_upwards [h2, hn'] with y hy hy'
-  exact ⟨hy, fun h ↦ hy' (y.1.relation.vle_trans h
-    (@ValuativeRel.zero_vle P.ring _ y.1.relation _))⟩
+  have h2 := v.vle_iff_le.mpr (le_of_retractPoint hu hn v h1 hplus hab hb)
+  rw [← map_pow, ← v.vlt_iff_lt] at hn'
+  filter_upwards [h2, Ultrafilter.eventually_not.mpr hn'] with y hy hy'
+  let := y.1.relation
+  exact ⟨hy, (ValuativeRel.zero_vle _).trans_vlt hy'⟩
 
 end Space
 

@@ -11,14 +11,9 @@ A topological group $G$ has **property (FH)** if every continuous action of $G$ 
 
 **Proof outline.** Given an affine isometric action $\alpha(g)v = \pi(g)v + b(g)$ with $1$-cocycle $b$, the function $\psi(g) = \|b(g)\|^2$ is conditionally of negative type; by Schoenberg's theorem, $g \mapsto e^{-t \psi(g)}$ ($t > 0$) is positive definite and determines a GNS unitary representation $\pi_t$ with almost-invariant vectors as $t \to 0^+$. Property (T) forces $\pi_t$ to have a nonzero invariant vector for small $t > 0$, which forces $\psi$ to be bounded, so $\alpha$ has a bounded orbit and hence a fixed point (the circumcenter of the orbit). Conversely, if $G$ lacks property (T) and is $\sigma$-compact, Guichardet constructs an unbounded $1$-cocycle on an infinite direct sum $\bigoplus_{n=1}^\infty \pi_n$ of representations with $(Q_n, 2^{-n})$-invariant vectors and no nonzero invariant vectors.
 
-## Depends on
+## Proof sketch
 
-- [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
-- [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md)
-
-## Proof depends on
-
-- [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md)
+The proof uses [Almost-invariant vectors and Kazhdan's property (T) for locally compact groups](almost-invariant-vectors-and-kazhdan-property-t.md).
 
 ## Sources
 

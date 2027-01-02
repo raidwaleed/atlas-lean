@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Basic.Finite.Defs
 public import Mathlib.GroupTheory.FreeGroup.Basic
+import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Triangular automorphisms of free groups
@@ -59,5 +60,80 @@ public theorem filtered_surjective {X : Type} (σ : FreeGroup X →* FreeGroup X
   ∃ (S : Type) (_ : Finite S) (r : S → ℕ) (α : MulAut (FreeGroup S)),
     Filtered FreeGroup.of r α.toMonoidHom ∧ ∃ j : G →* FreeGroup S,
       Function.Injective j ∧ ∀ w, j (φ w) = α (j w)
+
+open FreeGroup (of lift)
+
+section Twists
+
+variable {S : Type} {r : S → ℕ}
+
+/- An endomorphism of a free group and an element `c` give an endomorphism of the free group with
+one more generator, which it multiplies by `c` on the right. -/
+private def raise (f : FreeGroup S →* FreeGroup S) (c : FreeGroup S) :
+    FreeGroup (Option S) →* FreeGroup (Option S) :=
+  lift fun s => s.elim (of none * FreeGroup.map some c) fun i => FreeGroup.map some (f (of i))
+
+private theorem raise_none (f : FreeGroup S →* FreeGroup S) (c : FreeGroup S) :
+    raise f c (of none) = of none * FreeGroup.map some c := by simp [raise]
+
+private theorem raise_map (f : FreeGroup S →* FreeGroup S) (c x : FreeGroup S) :
+    raise f c (FreeGroup.map some x) = FreeGroup.map some (f x) :=
+  DFunLike.congr_fun (FreeGroup.ext_hom ((raise f c).comp (FreeGroup.map some))
+    ((FreeGroup.map some).comp f) fun i => by simp [raise]) x
+
+private theorem raise_raise (f g : FreeGroup S →* FreeGroup S) (b c : FreeGroup S)
+    (h : ∀ x, f (g x) = x) (hb : b * f c = 1) :
+    (raise f b).comp (raise g c) = MonoidHom.id _ := by
+  refine FreeGroup.ext_hom _ _ fun s => ?_
+  rcases s with _ | i
+  · rw [MonoidHom.comp_apply, raise_none, map_mul, raise_none, raise_map, mul_assoc, ← map_mul,
+      hb, map_one, mul_one]; rfl
+  · rw [show of (some i) = FreeGroup.map some (of i) from FreeGroup.map.of.symm,
+      MonoidHom.comp_apply, raise_map, raise_map, h]; rfl
+
+-- In finite rank, an inner twist of a triangular automorphism embeds equivariantly, with one more
+-- generator, into a triangular automorphism.
+public theorem exists_filtered_conj [Finite S] {α : MulAut (FreeGroup S)}
+    (h : Filtered of r α.toMonoidHom) (c : FreeGroup S) :
+    ∃ (r' : Option S → ℕ) (α' : MulAut (FreeGroup (Option S))),
+      Filtered of r' α'.toMonoidHom ∧ ∃ i : FreeGroup S →* FreeGroup (Option S),
+        Function.Injective i ∧ ∀ x, i (c * α x * c⁻¹) = α' (i x) := by
+  obtain ⟨m, hm⟩ := (Set.finite_range r).bddAbove
+  let α' : MulAut (FreeGroup (Option S)) := MonoidHom.toMulEquiv
+    (raise α.toMonoidHom c) (raise α⁻¹.toMonoidHom (α⁻¹ c)⁻¹)
+    (raise_raise _ _ _ _ (fun w => MulAut.inv_apply_self _ α w) (inv_mul_cancel _))
+    (raise_raise _ _ _ _ (fun w => MulAut.apply_inv_self _ α w) (by simp))
+  have h1 : α' (of none) = of none * FreeGroup.map some c := raise_none _ _
+  have h2 (x : FreeGroup S) : α' (FreeGroup.map some x) = FreeGroup.map some (α x) :=
+    raise_map _ _ _
+  have h3 (n : ℕ) (x : FreeGroup S) (hx : x ∈ stage of {t | r t < n}) :
+      FreeGroup.map some x ∈ stage of {t : Option S | t.elim (m + 1) r < n} := by
+    suffices stage of {t | r t < n} ≤
+      (stage of {t : Option S | t.elim (m + 1) r < n}).comap (FreeGroup.map some) from this hx
+    rw [stage, Subgroup.closure_le]
+    rintro _ ⟨t, ht, rfl⟩
+    exact Subgroup.subset_closure ⟨some t, ht, FreeGroup.map.of.symm⟩
+  refine ⟨fun s => s.elim (m + 1) r, α', fun s => ?_, (MulAut.conj (of none)).toMonoidHom.comp
+    (FreeGroup.map some), (MulAut.conj _).injective.comp
+      (FreeGroup.map_injective (Option.some_injective _)), fun x => ?_⟩
+  · rcases s with _ | i
+    · refine ⟨1, Subgroup.one_mem _, FreeGroup.map some c, h3 _ _ ?_, ?_⟩
+      · have : {t | r t < m + 1} = Set.univ :=
+          Set.eq_univ_of_forall fun t => Nat.lt_succ_of_le (hm ⟨t, rfl⟩)
+        change c ∈ stage of {t | r t < m + 1}
+        rw [this, stage, Set.image_univ, FreeGroup.closure_range_of]
+        trivial
+      · rw [one_mul]; exact h1
+    · obtain ⟨u, hu, v, hv, he⟩ := h i
+      refine ⟨_, h3 _ u hu, _, h3 _ v hv, ?_⟩
+      change α' (of (some i)) = _
+      rw [show of (some i) = FreeGroup.map some (of i) from FreeGroup.map.of.symm, h2,
+        show α (of i) = u * of i * v from he, map_mul, map_mul]
+  · change of none * FreeGroup.map some (c * α x * c⁻¹) * (of none)⁻¹ =
+      α' (of none * FreeGroup.map some x * (of none)⁻¹)
+    rw [map_mul α', map_mul α', map_inv α', h1, h2]
+    simp [mul_assoc]
+
+end Twists
 
 end MathlibExt.GroupTheory.FreeGroupAutomorphism.Internal

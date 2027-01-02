@@ -15,14 +15,6 @@ $$
 
 Here $D$ is the material derivative. The background shear is included in $v$, not added to it.
 
-## Depends on
-
-- [Coordinate partial derivative](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - [H. N. Latter and J. Papaloizou, *Local models of astrophysical discs*, arXiv:1708.09285v1 (2017; MNRAS acceptance recorded on the listing, read 2026-12-21), §2.3, (16)–(17), p. 3; (24)–(25), p. 4; §3.3, (34)–(36), p. 5; $q_R=-q$, $q_Z=0$, $p=P/\rho_0$][latterPapaloizou2017localv1].

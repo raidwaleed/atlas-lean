@@ -17,4 +17,4 @@ $n = 1$ the $k = 3$ right-hand side is $-\tfrac{17}{16}\cdot 3!$ rather than the
 
 ## Sources
 
-- Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784, Eq. (4) and Theorem 3; the range of $n$ is derived here from the generating functions of Theorem 1.
+- Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784, Eq. (4) and Theorem 3; the range of $n$ follows from the generating functions of Theorem 1.

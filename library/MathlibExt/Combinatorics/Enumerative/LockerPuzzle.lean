@@ -88,7 +88,7 @@ theorem exists_pow_succ_apply_eq_iff (σ : Perm (Fin N)) (p : Fin N) (n : ℕ) :
 
 -- The period of a moved point is the length of its cycle.
 private lemma minimalPeriod_eq_card_support (σ : Perm (Fin N)) {p : Fin N} (hp : σ p ≠ p) :
-    Function.minimalPeriod σ p = #(σ.cycleOf p).support := by
+    Function.minimalPeriod σ p = #(σ.cycleOf p).supportFinset := by
   have hc : (σ.cycleOf p).IsCycle := σ.isCycle_cycleOf hp
   have hcp : σ.cycleOf p p ≠ p := by rwa [Equiv.Perm.cycleOf_apply_self]
   have key : ∀ m, (σ ^ m) p = p ↔ orderOf (σ.cycleOf p) ∣ m := by
@@ -115,25 +115,25 @@ private lemma exists_minimalPeriod_eq_iff (σ : Perm (Fin N)) {k : ℕ} (hk : 2 
       have := Function.minimalPeriod_eq_one_iff_isFixedPt.2 h
       omega
     refine ⟨σ.cycleOf p, ?_, ?_⟩
-    · exact Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_support.2 hmove)
+    · exact Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.2 (Equiv.Perm.mem_supportFinset_iff.2 hmove)
     · simp only [Function.comp_apply]
       rw [← minimalPeriod_eq_card_support σ hmove, hp]
   · rintro ⟨c, hc, hck⟩
     have hc' : c ∈ σ.cycleFactorsFinset := hc
     obtain ⟨hcyc, hca⟩ := Equiv.Perm.mem_cycleFactorsFinset_iff.1 hc'
     simp only [Function.comp_apply] at hck
-    obtain ⟨p, hp⟩ : c.support.Nonempty := Finset.card_pos.1 (by omega)
+    obtain ⟨p, hp⟩ : c.supportFinset.Nonempty := Finset.card_pos.1 (by omega)
     have hmove : σ p ≠ p := by
       rw [← hca p hp]
-      exact Equiv.Perm.mem_support.1 hp
+      exact Equiv.Perm.mem_supportFinset_iff.1 hp
     refine ⟨p, ?_⟩
     rw [minimalPeriod_eq_card_support σ hmove, ← Equiv.Perm.cycle_is_cycleOf hp hc', hck]
 
 -- A cycle `c` is a cycle factor of exactly `(N - #c.support)!` permutations.
 private lemma card_mem_cycleFactorsFinset {c : Perm (Fin N)} (hc : c.IsCycle) :
-    #{σ : Perm (Fin N) | c ∈ σ.cycleFactorsFinset} = (N - #c.support).factorial := by
+    #{σ : Perm (Fin N) | c ∈ σ.cycleFactorsFinset} = (N - #c.supportFinset).factorial := by
   have h1 : #{σ : Perm (Fin N) | c ∈ σ.cycleFactorsFinset} =
-      #{τ : Perm (Fin N) | ∀ a ∈ c.support, τ a = a} := by
+      #{τ : Perm (Fin N) | ∀ a ∈ c.supportFinset, τ a = a} := by
     refine Finset.card_equiv (Equiv.mulLeft c⁻¹) fun σ => ?_
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Equiv.coe_mulLeft,
       Equiv.Perm.mul_apply, Equiv.Perm.mem_cycleFactorsFinset_iff, hc]
@@ -145,21 +145,21 @@ private lemma card_mem_cycleFactorsFinset {c : Perm (Fin N)} (hc : c.IsCycle) :
       have := congrArg c (h a ha)
       simpa [eq_comm] using this
   rw [h1, ← Fintype.card_subtype]
-  have h2 := Fintype.card_congr (Equiv.Perm.subtypeEquivSubtypePerm (fun a => a ∉ c.support))
+  have h2 := Fintype.card_congr (Equiv.Perm.subtypeEquivSubtypePerm (fun a => a ∉ c.supportFinset))
   rw [Fintype.card_perm, Fintype.card_subtype_compl, Fintype.card_coe, Fintype.card_fin] at h2
   rw [h2]
   exact Fintype.card_congr (Equiv.subtypeEquivRight fun τ => by simp)
 
 -- For `2k > N`, a permutation has at most one cycle factor with `k` points.
 private lemma card_cycleFactors_le_one (σ : Perm (Fin N)) {k : ℕ} (hk : N < 2 * k) :
-    #{c ∈ σ.cycleFactorsFinset | #c.support = k} ≤ 1 := by
+    #{c ∈ σ.cycleFactorsFinset | #c.supportFinset = k} ≤ 1 := by
   refine Finset.card_le_one.2 fun c hc c' hc' => ?_
   by_contra hne
   simp only [Finset.mem_filter] at hc hc'
-  have hd := (Equiv.Perm.cycleFactorsFinset_pairwise_disjoint σ hc.1 hc'.1 hne).disjoint_support
+  have hd := (Equiv.Perm.cycleFactorsFinset_pairwise_disjoint σ hc.1 hc'.1 hne).disjoint_supportFinset
   have := Finset.card_union_of_disjoint hd
-  have hle : #(c.support ∪ c'.support) ≤ N := by
-    simpa using Finset.card_le_univ (c.support ∪ c'.support)
+  have hle : #(c.supportFinset ∪ c'.supportFinset) ≤ N := by
+    simpa using Finset.card_le_univ (c.supportFinset ∪ c'.supportFinset)
   omega
 
 /-- **For $N/2 < k \le N$, exactly $N!/k$ of the $N!$ orders of $N$ items have a cycle of length
@@ -187,7 +187,7 @@ theorem card_exists_minimalPeriod_eq_mul {k : ℕ} (hk : N < 2 * k) (hkN : k ≤
       Multiset.prod_singleton, Multiset.toFinset_singleton, Finset.prod_singleton,
       Multiset.count_singleton_self, Nat.factorial_one, mul_one, hkN, hk2, and_self,
       ite_true] at hC
-    have hCyc : ∀ c ∈ C, c.IsCycle ∧ #c.support = k := by
+    have hCyc : ∀ c ∈ C, c.IsCycle ∧ #c.supportFinset = k := by
       intro c hc
       simp only [C, Finset.mem_filter, Finset.mem_univ, true_and] at hc
       have hcyc : c.IsCycle := Equiv.Perm.card_cycleType_eq_one.1 (by simp [hc])
@@ -200,7 +200,7 @@ theorem card_exists_minimalPeriod_eq_mul {k : ℕ} (hk : N < 2 * k) (hkN : k ≤
         if ∃ p, Function.minimalPeriod σ p = k then 1 else 0 := by
       intro σ
       have hsub : {c ∈ C | c ∈ σ.cycleFactorsFinset} =
-          {c ∈ σ.cycleFactorsFinset | #c.support = k} := by
+          {c ∈ σ.cycleFactorsFinset | #c.supportFinset = k} := by
         ext c
         simp only [C, Finset.mem_filter, Finset.mem_univ, true_and]
         constructor
@@ -243,7 +243,7 @@ private lemma minimalPeriod_le_card (σ : Perm (Fin N)) (p : Fin N) :
   · rw [Function.minimalPeriod_eq_one_iff_isFixedPt.2 h]
     exact Nat.one_le_iff_ne_zero.2 (Nat.pos_of_ne_zero (Nat.ne_zero_of_lt p.isLt)).ne'
   · rw [minimalPeriod_eq_card_support σ h]
-    simpa using Finset.card_le_univ (σ.cycleOf p).support
+    simpa using Finset.card_le_univ (σ.cycleOf p).supportFinset
 
 -- Two different periods above `n` cannot occur among `2n` items.
 private lemma not_two_periods {n : ℕ} (σ : Perm (Fin (2 * n))) {k k' : ℕ} (hk : n < k)

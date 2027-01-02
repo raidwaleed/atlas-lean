@@ -210,9 +210,7 @@ private lemma indexing_apply {n : ℕ} (t : S E _⦋n⦌) (g : G) :
   change evalEquiv p hq.isCoveringMap s z ((evalEquiv p hq.isCoveringMap s z).symm _) = _
   rw [Equiv.apply_symm_apply]
   apply (hq.fiberEquivGroup e).injective
-  rw [Equiv.apply_symm_apply]
-  symm
-  exact (hq.fiberEquivGroup_eq_iff e _ g).mpr rfl
+  erw [Equiv.apply_symm_apply]
 
 /-- **Transferring a projected chain sums its translates in a finite group cover.** For a
 quotient covering $p:E\to X$ given by a finite group $G$, the composite $\tau\circ p_\#$ on

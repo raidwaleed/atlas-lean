@@ -19,6 +19,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.GroupTheory.BaumslagSolitarGenerators
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 /-!
 # One-relator groups as automorphism groups

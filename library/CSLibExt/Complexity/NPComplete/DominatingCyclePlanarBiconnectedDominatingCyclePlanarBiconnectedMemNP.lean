@@ -1165,8 +1165,8 @@ private lemma sequence_of_cycle [Fintype V] (c : G.Cycle) :
   have h₃ : 3 ≤ c.length := c.isCycle.three_le_length
   have inj : ∀ i < c.length, ∀ j < c.length, c.walk.getVert i = c.walk.getVert j → i = j :=
     fun i hi j hj h => c.isCycle.getVert_injOn'
-      (show i ≤ c.walk.length - 1 from Nat.le_sub_one_of_lt hi)
-      (show j ≤ c.walk.length - 1 from Nat.le_sub_one_of_lt hj) h
+      (show i < c.walk.length from hi)
+      (show j < c.walk.length from hj) h
   refine ⟨h₃, ?_, inj, ?_, ?_⟩
   · simpa using Fintype.card_le_of_injective (fun i : Fin c.length => c.walk.getVert i)
       fun i j h => Fin.ext (inj i i.isLt j j.isLt h)

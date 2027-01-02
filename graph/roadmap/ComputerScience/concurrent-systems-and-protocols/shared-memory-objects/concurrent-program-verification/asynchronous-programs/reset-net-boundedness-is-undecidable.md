@@ -9,7 +9,7 @@ No algorithm decides, given an initialized reset net, whether only finitely many
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
+- [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-n-with-nine-unknowns.md)
 
 ## Sources
 

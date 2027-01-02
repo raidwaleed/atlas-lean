@@ -13,7 +13,7 @@ Let $X$ be an Alexandrov space of curvature at least $\kappa\in\mathbb R$ and fi
 
 ## Proof depends on
 
-- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md): $\dim_H T_pX\ge2$, so $T_pX$ is not a line and $\Sigma_pX$ is not a pair of points at distance $\pi$.
+- [Hausdorff dimension cannot drop in the tangent cone](hausdorff-dimension-cannot-drop-in-the-tangent-cone.md): $\dim_H T_pX\ge2$, so $T_pX$ is not a line and $\Sigma_pX$ is not a pair of points at distance $\pi$.
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
 - [Euclidean metric cone](euclidean-metric-cone.md)
 - [Metric tangent cone at a point](metric-tangent-cone.md)

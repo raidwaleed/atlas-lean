@@ -38,8 +38,7 @@ private def freeSum (A B : Type) : Monoid.Coprod (FreeGroup A) (FreeGroup B) ≃
     (FreeGroup.ext_hom _ _ (by rintro (a | b) <;> rfl))
 
 private lemma glue {X : Type} [TopologicalSpace X] (U V : Set X) (ho : IsOpen U) (hp : IsOpen V)
-    (cover : U ∪ V = univ) (hu : IsPathConnected U) (hv : IsPathConnected V)
-    [SimplyConnectedSpace ↥(U ∩ V)] (b : ↥(U ∩ V)) :
+    (cover : U ∪ V = univ) [SimplyConnectedSpace ↥(U ∩ V)] (b : ↥(U ∩ V)) :
     Nonempty (FundamentalGroup X b.val ≃* Monoid.Coprod
       (FundamentalGroup U ⟨b.val, b.2.1⟩) (FundamentalGroup V ⟨b.val, b.2.2⟩)) := by
   let l := map (ContinuousMap.subtypeVal U) (⟨b.val, b.2.1⟩ : U)
@@ -52,29 +51,14 @@ private lemma glue {X : Type} [TopologicalSpace X] (U V : Set X) (ho : IsOpen U)
     apply Subgroup.normalClosure_eq_bot_iff.mpr
     rintro _ ⟨q, rfl⟩; rw [Subsingleton.elim q 1]; simp
   let W : Bool → Opens X := fun i ↦ cond i ⟨V, hp⟩ ⟨U, ho⟩
-  have mem (i) : b.val ∈ W i := by cases i; exacts [b.2.1, b.2.2]
-  have hc : IsOpenCover W := by
-    apply IsOpenCover.mk; ext x; simp [W, Bool.exists_bool, ← Set.ext_iff.mp cover x]
-  have pc (i j) : IsPathConnected ((W i : Set X) ∩ W j) := by
-    cases i <;> cases j <;> dsimp [W] <;> try rw [inter_self]
-    exacts [hu, hw, inter_comm U V ▸ hw, hv]
-  let inc (i : Bool) : FundamentalGroup (W i) ⟨b.val, mem i⟩ →* FundamentalGroup X b.val :=
-    map (ContinuousMap.subtypeVal (W i : Set X)) (⟨b.val, mem i⟩ : W i)
-  let factor : ∀ i, FundamentalGroup (W i) ⟨b.val, mem i⟩ →* Monoid.Coprod _ _
-    | false => inl (M := FundamentalGroup U ⟨b.val, b.2.1⟩) (N := FundamentalGroup V ⟨b.val, b.2.2⟩)
-    | true => inr
-  have fac : F.comp (Monoid.CoprodI.lift factor) = Monoid.CoprodI.lift inc := by
-    apply Monoid.CoprodI.ext_hom; intro i; cases i <;> ext1 q
-    · exact (lift_apply_inl l r q).trans
-        (Monoid.CoprodI.lift_of (M := fun i ↦ FundamentalGroup (W i) ⟨b.val, mem i⟩) inc
-          (i := false) q).symm
-    · exact (lift_apply_inr l r q).trans
-        (Monoid.CoprodI.lift_of (M := fun i ↦ FundamentalGroup (W i) ⟨b.val, mem i⟩) inc
-          (i := true) q).symm
-  have hs := vanKampen_surjective W mem hc fun i j _ ↦ pc i j
-  refine ⟨(MulEquiv.ofBijective F ⟨hinj, fun x ↦ ?_⟩).symm⟩
-  obtain ⟨z, hz⟩ := hs x
-  exact ⟨Monoid.CoprodI.lift factor z, (DFunLike.congr_fun fac z).trans hz⟩
+  have hs := vanKampen_surjective W (Bool.forall_bool.mpr ⟨b.2.1, b.2.2⟩)
+    (.mk <| by ext x; simp [W, Bool.exists_bool, ← Set.ext_iff.mp cover x]) (by
+      rintro (_ | _) (_ | _) h
+      exacts [absurd rfl h, hw, inter_comm U V ▸ hw, absurd rfl h])
+  have hF : F.range = ⊤ := top_unique <| (MonoidHom.range_eq_top.mpr hs).ge.trans <|
+    Monoid.CoprodI.lift_range_le _ _ <| Bool.forall_bool.mpr
+      ⟨le_sup_left.trans (range_lift l r).ge, le_sup_right.trans (range_lift l r).ge⟩
+  exact ⟨(MulEquiv.ofBijective F ⟨hinj, MonoidHom.range_eq_top.mp hF⟩).symm⟩
 
 private def pull (S : Finset ℂ) {T : Set ℂ} (e : ℂ ≃ₜ T) : Finset ℂ :=
   S.preimage (fun z ↦ (e z).val) (Subtype.val_injective.comp e.injective).injOn
@@ -203,12 +187,6 @@ private lemma plane_calc (n : ℕ) : ∀ (S : Finset ℂ), S.card = n → ∀ x 
       · exact Or.inl h
       · exact Or.inr (hlr.trans_le (le_of_not_gt h))
     let eU := portion S eL; let eV := portion S eR
-    have pcu : IsPathConnected U := by
-      have := connected S₁
-      exact isPathConnected_iff_pathConnectedSpace.mpr eU.pathConnectedSpace
-    have pcv : IsPathConnected V := by
-      have := connected S₂
-      exact isPathConnected_iff_pathConnectedSpace.mpr eV.pathConnectedSpace
     let strip : (Ioo l r × ℝ) ≃ₜ ↥(U ∩ V) :=
       { toFun := fun w ↦ ⟨⟨f.symm (w.1.val, w.2), fun hz ↦ by
             rcases gap _ hz with h | h
@@ -224,7 +202,7 @@ private lemma plane_calc (n : ℕ) : ∀ (S : Finset ℂ), S.card = n → ∀ x 
       (convex_Ioo l r).contractibleSpace (Set.nonempty_Ioo.mpr hlr)
     have : ContractibleSpace ↥(U ∩ V) := strip.symm.contractibleSpace
     let b : ↥(U ∩ V) := Classical.arbitrary _
-    obtain ⟨g⟩ := glue U V ou ov cov pcu pcv b
+    obtain ⟨g⟩ := glue U V ou ov cov b
     let u : U := ⟨b.val, b.2.1⟩; let v : V := ⟨b.val, b.2.2⟩
     obtain ⟨a₁⟩ := ih S₁.card (by omega) S₁ rfl (eU.symm u)
     obtain ⟨a₂⟩ := ih S₂.card (by omega) S₂ rfl (eV.symm v)

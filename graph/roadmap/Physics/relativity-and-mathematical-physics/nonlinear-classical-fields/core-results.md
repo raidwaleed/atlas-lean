@@ -1,6 +1,6 @@
-# Nonlinear classical fields: kinks, sigma models and Born–Infeld theory: core results
+# Kinks, sigma models, Skyrme energy and Born–Infeld theory: core results
 
-Classical field models beyond the standard linear and Yang–Mills examples: interacting scalar and spinor fields, nonlinear sigma models and electrodynamics, and alternative gravitational field equations.
+Classical field models beyond the standard linear and Yang–Mills examples: interacting scalar and spinor fields, massive vector fields, nonlinear sigma models and electrodynamics.
 
 Mathematics Subject Classification (MSC2020): 70S20.
 
@@ -23,11 +23,11 @@ A good expansion replaces this node by pages that each state one result and cite
 5. Classical Dirac field: Lagrangian, conserved current and symmetric stress tensor
 6. Proca field and its transversality condition
 7. Born–Infeld electrodynamics and the finite energy of a point charge
-8. Massless scalar–tensor gravity in the Jordan and Einstein frames
 
-It also uses these results of other subjects, whose nodes list them; link their pages instead of stating them again:
+It also uses these results, which belong to other subjects (codes in brackets). Link a page of each where there is one; otherwise plan the result in its own subject:
 
 - Einstein–Cartan theory with torsion determined by spin density (83D05)
+- Massless scalar–tensor gravity in the Jordan and Einstein frames (83D05)
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

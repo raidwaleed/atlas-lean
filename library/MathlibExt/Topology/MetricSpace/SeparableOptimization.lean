@@ -13,11 +13,11 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.Semicontinuity.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.Topology.Bases
+import Mathlib.Combinatorics.Enumerative.DoubleCounting
+import Mathlib.MeasureTheory.Covering.Vitali
 import Mathlib.MeasureTheory.Integral.Lebesgue.Add
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
-import Mathlib.Order.Zorn
 import Mathlib.Topology.EMetricSpace.Basic
-import Mathlib.Topology.MetricSpace.Cover
 
 /-!
 # Maximizing continuous functions bounded above from evaluations on separable spaces
@@ -37,12 +37,12 @@ A strategy observes the list of values seen so far, so its queries and recommend
 these maps also depend on an outcome `ω` of a probability space, with no measurability in `ω`;
 the probability of an event is its outer probability.
 
-A space that is not separable contains an uncountable `δ`-separated set, whose balls of radius
-`R = min (δ / 2) 1` are disjoint. On the tent function of height `R` at a point `a` of this set, a
-run that never enters the ball around `a` sees only zeros and fails. So for each `a` there are a
-number of steps and a measurable set of positive probability on which the run on the zero function
-enters that ball; uncountably many `a` share both bounds, while each outcome enters at most
-`n + 1` balls in `n` steps.
+A space that is not separable contains uncountably many points whose closed balls of some radius
+`0 < R ≤ 1` are pairwise disjoint. On the tent function of height `R` at such a point `a`, a run
+that never enters the ball around `a` sees only zeros and fails. So for each `a` there are a number
+`n` of steps and a measurable set of positive probability on which the run on the zero function
+enters that ball. Each outcome enters at most `n + 1` balls in `n` steps, so the probabilities for
+the points `a` with a given `n` have sum at most `n + 1`, and only countably many `a` share it.
 
 ## References
 
@@ -58,7 +58,7 @@ universe u
 namespace MathlibExt.SeparableOptimization
 
 open Set Filter Topology Metric TopologicalSpace MeasureTheory Function
-open scoped NNReal ENNReal
+open scoped ENNReal
 
 variable {X : Type*}
 
@@ -88,26 +88,25 @@ private theorem observations_eq_replicate {q : List ℝ → X} {f : X → ℝ} {
   | succ t ih =>
     rw [observations, ih fun s hs => h s (by omega), h t (by omega), List.replicate_succ']
 
--- A space that is not separable contains an uncountable separated set.
-private theorem exists_uncountable_isSeparated [PseudoMetricSpace X] (h : ¬ SeparableSpace X) :
-    ∃ δ : ℝ≥0, 0 < δ ∧ ∃ A : Set X, IsSeparated (δ : ℝ≥0∞) A ∧ ¬ A.Countable := by
+-- A pseudometric space that is not separable contains an uncountable set whose closed balls of some
+-- radius `0 < R ≤ 1` are pairwise disjoint.
+private theorem exists_uncountable_pairwiseDisjoint_closedBall [PseudoMetricSpace X]
+    (h : ¬ SeparableSpace X) : ∃ R : ℝ, 0 < R ∧ R ≤ 1 ∧ ∃ A : Set X, ¬ A.Countable ∧
+      A.PairwiseDisjoint fun a => closedBall a R := by
   by_contra! hc
-  apply h
   obtain ⟨t, -, htc, ht⟩ :=
     EMetric.subset_countable_closure_of_almost_dense_set (univ : Set X) fun ε hε => by
       obtain ⟨δ, hδ, hδε⟩ := ENNReal.lt_iff_exists_nnreal_btwn.1 hε
-      obtain ⟨N, hN⟩ := zorn_subset {N : Set X | N ⊆ univ ∧ IsSeparated (δ : ℝ≥0∞) N}
-        fun c hc hchain => ⟨⋃₀ c, ⟨subset_univ _, fun x hx y hy hxy => by
-          obtain ⟨s, hs, hxs⟩ := hx
-          obtain ⟨u, hu, hyu⟩ := hy
-          rcases hchain.total hs hu with hsu | hus
-          · exact (hc hu).2 (hsu hxs) hyu hxy
-          · exact (hc hs).2 hxs (hus hyu) hxy⟩, fun s hs => subset_sUnion_of_mem hs⟩
-      have hcov := Metric.isCover_iff_subset_iUnion_closedEBall.1
-        (Metric.IsCover.of_maximal_isSeparated (s := univ) (ε := δ) hN)
-      exact ⟨N, hc δ (by exact_mod_cast hδ) N hN.1.2, hcov.trans
-        (iUnion₂_mono fun y _ => closedEBall_subset_closedEBall hδε.le)⟩
-  exact ⟨t, htc, fun x => ht (mem_univ x)⟩
+      have hR : 0 < min (δ / 4 : ℝ) 1 := lt_min (by simpa using hδ) one_pos
+      obtain ⟨A, -, hA, hcov⟩ := Vitali.exists_disjoint_subfamily_covering_enlargement_closedBall
+        univ id (fun _ : X => min (δ / 4 : ℝ) 1) _ (fun _ _ => le_rfl) 4 (by norm_num)
+      refine ⟨A, by_contra fun h => hc _ hR (min_le_right _ _) A h hA, fun x hx => ?_⟩
+      obtain ⟨y, hy, hxy⟩ := hcov x hx
+      refine mem_iUnion₂.2 ⟨y, hy, closedEBall_subset_closedEBall hδε.le ?_⟩
+      rw [closedEBall_coe]
+      exact closedBall_subset_closedBall (by linarith [min_le_left (δ / 4 : ℝ) 1])
+        (hxy (mem_closedBall_self hR.le))
+  exact h ⟨t, htc, fun x => ht (mem_univ x)⟩
 
 /-- **Continuous functions bounded above on a nonempty pseudometric space can be maximized from
 evaluations exactly when the space is separable.** Let
@@ -164,33 +163,20 @@ theorem separableSpace_tfae_maximization [PseudoMetricSpace X] [Nonempty X] :
       (Finset.le_sup' (fun i => f (x i)) (Finset.mem_range.2 (by omega)))⟩
   tfae_have 2 → 3 := by
     rintro ⟨x, hx⟩
-    classical
     -- recommend a point of the sequence with the largest value seen
-    have hne : ∀ v : List ℝ, v ≠ [] → (Finset.range v.length).Nonempty := fun v hv =>
-      Finset.nonempty_range_iff.2 (by simpa using hv)
-    let idx : List ℝ → ℕ := fun v => if hv : v = [] then 0 else
-      (Finset.exists_max_image (Finset.range v.length) (fun i => v.getD i 0) (hne v hv)).choose
+    have hmax (v : List ℝ) : ∃ i, ∀ j < v.length, i < v.length ∧ v.getD j 0 ≤ v.getD i 0 := by
+      rcases (Finset.range v.length).eq_empty_or_nonempty with hv | hv
+      · exact ⟨0, by simp_all⟩
+      · obtain ⟨i, hi, h⟩ := Finset.exists_max_image _ (fun i => v.getD i 0) hv
+        exact ⟨i, fun j hj => ⟨Finset.mem_range.1 hi, h j (Finset.mem_range.2 hj)⟩⟩
+    choose idx hidx using hmax
     refine ⟨fun v => x v.length, fun v => x (idx v), fun f hf hb => ?_⟩
-    have key (n : ℕ) : f (x (idx (observations (fun v => x v.length) f (n + 1)))) =
-        (Finset.range (n + 1)).sup' Finset.nonempty_range_add_one fun i => f (x i) := by
-      set v := observations (fun v => x v.length) f (n + 1)
-      have hv : v = (List.range (n + 1)).map fun i => f (x i) := observations_seq x f (n + 1)
-      have hget : ∀ i < n + 1, v.getD i 0 = f (x i) := fun i hi => by
-        simp [hv, List.getD_eq_getElem?_getD, hi]
-      have hlen : v.length = n + 1 := by simp [hv]
-      have hv0 : v ≠ [] := by simp [← List.length_pos_iff, hlen]
-      have hspec := (Finset.exists_max_image (Finset.range v.length) (fun i => v.getD i 0)
-        (hne v hv0)).choose_spec
-      have hidx : idx v = (Finset.exists_max_image (Finset.range v.length)
-          (fun i => v.getD i 0) (hne v hv0)).choose := by simp [idx, hv0]
-      rw [← hidx, hlen, Finset.mem_range] at hspec
-      refine le_antisymm (Finset.le_sup' (fun i => f (x i)) (Finset.mem_range.2 hspec.1))
-        (Finset.sup'_le _ _ fun j hj => ?_)
-      have hj' := Finset.mem_range.1 hj
-      have := hspec.2 j hj
-      rwa [hget j hj', hget _ hspec.1] at this
     rw [← tendsto_add_atTop_iff_nat 1]
-    simpa only [key] using hx f hf hb
+    refine (hx f hf hb).congr fun n => ?_
+    have h := hidx (observations (fun v => x v.length) f (n + 1))
+    rw [observations_seq] at h ⊢
+    exact (Finset.sup'_le _ _ fun j _ => by grind [h j]).antisymm
+      (Finset.le_sup' (fun i => f (x i)) (by grind [h 0]))
   tfae_have 3 → 4 := by
     rintro ⟨q, ρ, h⟩
     refine ⟨PUnit, ⊤, Measure.dirac PUnit.unit, inferInstance, fun _ => q, fun _ => ρ,
@@ -207,117 +193,59 @@ theorem separableSpace_tfae_maximization [PseudoMetricSpace X] [Nonempty X] :
   tfae_have 5 → 1 := by
     rintro ⟨Ω, _, P, _, q, ρ, h⟩
     by_contra hns
-    obtain ⟨δ, hδ, A, hA, hAc⟩ := exists_uncountable_isSeparated hns
-    set R : ℝ := min ((δ : ℝ) / 2) 1
-    have hR0 : 0 < R := lt_min (by positivity) one_pos
-    -- a point lies in the ball of radius `R` around at most one point of `A`
-    have hdisj : ∀ a ∈ A, ∀ b ∈ A, ∀ y, y ∈ ball a R → y ∈ ball b R → a = b := by
-      intro a ha b hb y hya hyb
-      by_contra hab
-      have h1 : (δ : ℝ) < dist a b := by
-        have : (δ : ℝ≥0∞) < edist a b := hA ha hb hab
-        rw [edist_nndist, ENNReal.coe_lt_coe] at this
-        rw [← coe_nndist]
-        exact_mod_cast this
-      have h2 := dist_triangle_left a b y
-      have h3 : R ≤ δ / 2 := min_le_left _ _
-      rw [mem_ball] at hya hyb
-      linarith
+    obtain ⟨R, hR0, hR1, A, hAc, hA⟩ := exists_uncountable_pairwiseDisjoint_closedBall hns
     -- the points queried and recommended in `n` steps when every value seen is `0`
-    set p : Ω → ℕ → ℕ → X := fun ω n t =>
-      if t < n then q ω (List.replicate t 0) else ρ ω (List.replicate n 0) with hp
-    set H : X → ℕ → Set Ω := fun a n => {ω | ∃ t ∈ Finset.range (n + 1), p ω n t ∈ ball a R}
+    let p : Ω → ℕ → ℕ → X := fun ω n t =>
+      if t < n then q ω (List.replicate t 0) else ρ ω (List.replicate n 0)
+    let H : X → ℕ → Set Ω := fun a n => {ω | ∃ t ∈ Finset.range (n + 1), p ω n t ∈ closedBall a R}
     -- a run that misses the ball around `a` fails on the tent function at `a`
-    have key : ∀ a ∈ A, ∃ n, P (H a n)ᶜ < 1 := by
-      intro a _
-      set g : X → ℝ := fun y => max 0 (R - dist y a)
-      have hg0 : ∀ y ∉ ball a R, g y = 0 := fun y hy =>
-        max_eq_left (by rw [mem_ball, not_lt] at hy; linarith)
+    have key (a : X) : ∃ n, P (H a n)ᶜ < 1 := by
+      let g : X → ℝ := fun y => max 0 (R - dist y a)
+      have hg0 : ∀ y ∉ closedBall a R, g y = 0 := fun y hy =>
+        max_eq_left (by rw [mem_closedBall] at hy; linarith)
       have hgR : ∀ y, g y ≤ R :=
         fun y => max_le hR0.le (by linarith [dist_nonneg (x := y) (y := a)])
-      have hlip : LipschitzWith 1 g := LipschitzWith.of_dist_le_mul fun y z => by
-        simp only [g, NNReal.coe_one, one_mul, Real.dist_eq]
-        calc |max 0 (R - dist y a) - max 0 (R - dist z a)|
-            = |max (R - dist y a) 0 - max (R - dist z a) 0| := by rw [max_comm 0, max_comm 0]
-          _ ≤ |(R - dist y a) - (R - dist z a)| := abs_max_sub_max_le_abs _ _ _
-          _ = |dist y a - dist z a| := by rw [abs_sub_comm]; congr 1; ring
-          _ ≤ dist y z := abs_dist_sub_le y z a
-      have hsup : (⨆ y, g y) = R := le_antisymm (ciSup_le hgR)
-        (le_ciSup_of_le ⟨R, by rintro _ ⟨y, rfl⟩; exact hgR y⟩ a (by simp [g]))
-      obtain ⟨n, hn⟩ :=
-        h g hlip (fun y => ⟨le_max_left _ _, (hgR y).trans (min_le_right _ _)⟩) R hR0
-      refine ⟨n, lt_of_le_of_lt (measure_mono fun ω hω => ?_) hn⟩
-      simp only [H, mem_compl_iff, Set.mem_ofPred_eq, not_exists, not_and, Finset.mem_range] at hω
-      have hq : ∀ s < n, g (q ω (List.replicate s 0)) = 0 := fun s hs => hg0 _ (by
-        simpa [hp, hs] using hω s (by omega))
-      have hr : g (ρ ω (List.replicate n 0)) = 0 := hg0 _ (by simpa [hp] using hω n (by omega))
+      have hlip : LipschitzWith 1 g :=
+        .const_max (.mk_one fun y z => by
+          simpa [Real.dist_eq, abs_sub_comm] using dist_dist_dist_le_left y z a) 0
+      have hsup : (⨆ y, g y) = R :=
+        IsGreatest.csSup_eq ⟨⟨a, by simp [g, hR0.le]⟩, forall_mem_range.2 hgR⟩
+      obtain ⟨n, hn⟩ := h g hlip (fun y => ⟨le_max_left _ _, (hgR y).trans hR1⟩) R hR0
+      refine ⟨n, (measure_mono fun ω hω => ?_).trans_lt hn⟩
+      have hp : ∀ t < n + 1, g (p ω n t) = 0 := fun t ht =>
+        hg0 _ fun h => hω ⟨t, Finset.mem_range.2 ht, h⟩
+      have hq : ∀ s < n, g (q ω (List.replicate s 0)) = 0 := fun s hs => by
+        simpa [p, hs] using hp s (by omega)
       change g (ρ ω (observations (q ω) g n)) ≤ (⨆ y, g y) - R
-      rw [hsup, sub_self, observations_eq_replicate hq, hr]
-    choose! N hN using key
-    -- inside each `H a (N a)`, a measurable set of positive probability
-    set K : X → Set Ω := fun a => (toMeasurable P (H a (N a))ᶜ)ᶜ
+      simpa [hsup, observations_eq_replicate hq, p] using (hp n (by omega)).le
+    -- `A` is the union of the sets `S n`, so it is enough that each of them is countable
+    let S : ℕ → Set X := fun n => {a | a ∈ A ∧ P (H a n)ᶜ < 1}
+    suffices hS : ∀ n, (S n).Countable from hAc <| (countable_iUnion hS).mono fun a ha =>
+      mem_iUnion.2 ((key a).imp fun n hn => (⟨ha, hn⟩ : a ∈ S n))
+    intro n
+    -- inside each `H a n`, a measurable set, of positive probability for `a ∈ S n`
+    let K : X → Set Ω := fun a => (toMeasurable P (H a n)ᶜ)ᶜ
     have hKm : ∀ a, MeasurableSet (K a) := fun a => (measurableSet_toMeasurable _ _).compl
-    have hKH : ∀ a, K a ⊆ H a (N a) := fun a => compl_subset_comm.1 (subset_toMeasurable _ _)
-    have hKpos : ∀ a ∈ A, 0 < P (K a) := fun a ha => by
+    have hKpos : ∀ a ∈ S n, P (K a) ≠ 0 := fun a ha => by
       rw [prob_compl_eq_one_sub (measurableSet_toMeasurable _ _), measure_toMeasurable]
-      exact tsub_pos_of_lt (hN a ha)
-    -- uncountably many points share `N a = n` and a lower bound `m⁻¹` on `P (K a)`
-    obtain ⟨n, m, hnm⟩ : ∃ n m : ℕ,
-        ¬ {a | a ∈ A ∧ N a = n ∧ (m : ℝ≥0∞)⁻¹ < P (K a)}.Countable := by
-      by_contra! hall
-      refine hAc ((countable_iUnion fun n => countable_iUnion fun m => hall n m).mono
-        fun a ha => ?_)
-      obtain ⟨m, hm⟩ := ENNReal.exists_inv_nat_lt (hKpos a ha).ne'
-      exact mem_iUnion.2 ⟨N a, mem_iUnion.2 ⟨m, ha, rfl, hm⟩⟩
-    have hinf : {a | a ∈ A ∧ N a = n ∧ (m : ℝ≥0∞)⁻¹ < P (K a)}.Infinite :=
-      fun hfin => hnm hfin.countable
-    have hm0 : (m : ℝ≥0∞) ≠ 0 := by
-      intro h0
-      obtain ⟨a, ha⟩ := hinf.nonempty
-      have := ha.2.2.trans_le prob_le_one
-      rw [h0, ENNReal.inv_zero] at this
-      exact not_top_lt this
-    obtain ⟨F, hFsub, hFcard⟩ := hinf.exists_subset_card_eq ((n + 2) * m)
-    -- each outcome lies in at most `n + 1` of the sets `K a`, `a ∈ F`
-    have hpt : ∀ ω, ∑ a ∈ F, (K a).indicator 1 ω ≤ (n + 1 : ℝ≥0∞) := by
-      intro ω
+      exact (tsub_pos_of_lt ha.2).ne'
+    -- each outcome lies in at most `n + 1` of the sets `K a`, `a ∈ S n`
+    have hsum : ∑' a : S n, P (K a) ≤ n + 1 := by
+      refine CompleteLattice.summable.tsum_le_of_sum_le fun F => ?_
+      simp_rw [← lintegral_indicator_one (hKm _)]
+      rw [← lintegral_finsetSum F fun a _ => measurable_one.indicator (hKm a)]
+      refine (lintegral_mono (g := fun _ => (n + 1 : ℝ≥0∞)) fun ω => ?_).trans (by simp)
       classical
       simp only [Set.indicator_apply, Pi.one_apply]
       rw [Finset.sum_boole]
-      have hcard : (F.filter fun a => ω ∈ K a).card ≤ n + 1 := by
-        calc (F.filter fun a => ω ∈ K a).card
-            ≤ ((Finset.range (n + 1)).biUnion fun t => F.filter fun a => p ω n t ∈ ball a R).card :=
-              Finset.card_le_card fun a ha => by
-                obtain ⟨haF, haK⟩ := Finset.mem_filter.1 ha
-                have hN' : N a = n := (hFsub haF).2.1
-                obtain ⟨t, ht, hta⟩ := hKH a haK
-                rw [hN'] at ht hta
-                exact Finset.mem_biUnion.2 ⟨t, ht, Finset.mem_filter.2 ⟨haF, hta⟩⟩
-          _ ≤ ∑ t ∈ Finset.range (n + 1), (F.filter fun a => p ω n t ∈ ball a R).card :=
-              Finset.card_biUnion_le
-          _ ≤ ∑ t ∈ Finset.range (n + 1), 1 := Finset.sum_le_sum fun t _ =>
-              Finset.card_le_one.2 fun a ha b hb => hdisj a (hFsub (Finset.mem_filter.1 ha).1).1
-                b (hFsub (Finset.mem_filter.1 hb).1).1 _ (Finset.mem_filter.1 ha).2
-                (Finset.mem_filter.1 hb).2
-          _ = n + 1 := by simp
+      have hcard : (F.filter fun a => ω ∈ K a.1).card ≤ (Finset.range (n + 1)).card :=
+        Finset.card_le_card_of_forall_subsingleton (fun (a : S n) t => p ω n t ∈ closedBall a.1 R)
+          (fun a ha => compl_subset_comm.1 (subset_toMeasurable _ _) (Finset.mem_filter.1 ha).2)
+          fun t _ a ha b hb => Subtype.ext (hA.elim_set a.2.1 b.2.1 _ ha.2 hb.2)
+      rw [Finset.card_range] at hcard
       exact_mod_cast hcard
-    -- summing over `F` gives `n + 2 ≤ n + 1`
-    have h1 : ((n + 2 : ℕ) : ℝ≥0∞) ≤ ∑ a ∈ F, P (K a) := by
-      calc ((n + 2 : ℕ) : ℝ≥0∞) = ∑ _a ∈ F, (m : ℝ≥0∞)⁻¹ := by
-            rw [Finset.sum_const, hFcard, nsmul_eq_mul, Nat.cast_mul, mul_assoc,
-              ENNReal.mul_inv_cancel hm0 (ENNReal.natCast_ne_top m), mul_one]
-        _ ≤ ∑ a ∈ F, P (K a) := Finset.sum_le_sum fun a ha => (hFsub ha).2.2.le
-    have h2 : ∑ a ∈ F, P (K a) ≤ (n + 1 : ℝ≥0∞) := by
-      calc ∑ a ∈ F, P (K a) = ∑ a ∈ F, ∫⁻ ω, (K a).indicator 1 ω ∂P :=
-            Finset.sum_congr rfl fun a _ => (lintegral_indicator_one (hKm a)).symm
-        _ = ∫⁻ ω, ∑ a ∈ F, (K a).indicator 1 ω ∂P :=
-            (lintegral_finsetSum F fun a _ => measurable_one.indicator (hKm a)).symm
-        _ ≤ ∫⁻ _, (n + 1 : ℝ≥0∞) ∂P := lintegral_mono hpt
-        _ = n + 1 := by rw [lintegral_const, measure_univ, mul_one]
-    have h3 : ((n + 2 : ℕ) : ℝ≥0∞) ≤ ((n + 1 : ℕ) : ℝ≥0∞) :=
-      h1.trans (by exact_mod_cast h2)
-    have h4 := Nat.cast_le.1 h3
-    omega
+    have := Summable.countable_support_ennreal (hsum.trans_lt (by finiteness)).ne
+    rwa [support_eq_univ fun a : S n => hKpos a a.2, countable_univ_iff] at this
   tfae_finish
 
 end MathlibExt.SeparableOptimization

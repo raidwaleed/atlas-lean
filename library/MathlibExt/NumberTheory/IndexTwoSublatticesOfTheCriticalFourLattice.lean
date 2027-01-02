@@ -105,9 +105,6 @@ private def unitVec (i : Fin 4) : V :=
 private lemma dotUnit (m : Fin 15) (i : Fin 4) : lab m (unitVec i) = bits m i := by
   simp [lab, unitVec, Pi.single_apply, mul_ite]
 
-private lemma nonzeroBits (m : Fin 15) : bits m ≠ 0 :=
-  (by decide +kernel : ∀ m : Fin 15, bits m ≠ 0) m
-
 private lemma onto (m : Fin 15) : Function.Surjective (lab m) := by
   intro y; have cases : y = 0 ∨ y = 1 := (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) y
   rcases cases with rfl | rfl

@@ -7,7 +7,7 @@ For every integer $n \ge 2$, the following protocol solves equality negation for
 - [Equality negation](equality-negation.md)
 - [The negation object type](negation-object.md)
 - [Shared objects with nondeterministic responses](shared-objects-with-nondeterministic-responses.md)
-- [The asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md)
+- [The asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](../progress-conditions-for-concurrent.md)
 
 ## Sources

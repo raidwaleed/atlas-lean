@@ -35,7 +35,7 @@ theorem MvPolynomial.omegaAlgHom_esymm_two :
   have h := MvPolynomial.esymmAlgEquiv_symm_apply (σ := Fin 2) ℤ
     (show Fintype.card (Fin 2) = 2 from rfl) 1
   rw [MvPolynomial.omegaAlgHom, AlgHom.comp_apply,
-    AlgEquiv.coe_algHom]
+    AlgEquiv.coe_toAlgHom]
   erw [h, MvPolynomial.aeval_X]
   rfl
 
@@ -167,30 +167,32 @@ theorem symmetricScalarProduct_values :
   simp only [ha, hP, hQ]
   refine ⟨?_, ?_, ?_⟩
   · rw [Finset.sum_eq_single (Finsupp.single 0 2)]
-    · simp [MvPolynomial.coeff_X_pow, s20]
+    · simp [MvPolynomial.coeff_X_pow, s20]; grind
     · intro b hb hne
       rw [Finset.mem_filter] at hb
       simp [MvPolynomial.coeff_X_pow, Ne.symm hne,
         (bad b hb.2).1]
+      grind
     · intro h
       exfalso
       apply h
       rw [Finset.mem_filter, MvPolynomial.mem_support_iff]
-      refine ⟨by simp [MvPolynomial.coeff_X_pow, s20], ?_⟩
+      refine ⟨by simp [MvPolynomial.coeff_X_pow, s20]; grind, ?_⟩
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
   · rw [Finset.sum_eq_single
       (Finsupp.single 0 2 + Finsupp.single 1 1)]
-    · simp [MvPolynomial.coeff_monomial, e12]
+    · simp [MvPolynomial.coeff_monomial, e12]; grind
     · intro b hb hne
       rw [Finset.mem_filter] at hb
       simp [MvPolynomial.coeff_monomial, Ne.symm hne,
         (bad b hb.2).2]
+      grind
     · intro h
       exfalso
       apply h
       rw [Finset.mem_filter, MvPolynomial.mem_support_iff]
-      refine ⟨by simp [MvPolynomial.coeff_monomial, e12], ?_⟩
+      refine ⟨by simp [MvPolynomial.coeff_monomial, e12]; grind, ?_⟩
       intro i j hij
       fin_cases i <;> fin_cases j <;> simp_all
   · refine Finset.sum_eq_zero fun b hb => ?_
@@ -210,8 +212,10 @@ theorem symmetricScalarProduct_values :
         have := congrArg (fun g : Fin 2 →₀ ℕ => g 0) h
         simp at this
       simp [MvPolynomial.coeff_monomial, h1, h2]
+      grind
     · simp [MvPolynomial.coeff_X_pow, Ne.symm hb0,
         (bad b hb.2).1]
+      grind
 
 -- Combinatorics 497: Skew Shape
 

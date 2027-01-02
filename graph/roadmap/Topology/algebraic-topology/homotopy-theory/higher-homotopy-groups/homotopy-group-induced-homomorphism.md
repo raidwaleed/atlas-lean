@@ -12,6 +12,10 @@ This assignment is functorial. For a continuous map $g\colon Y\to Z$ to a pointe
 
 Postcomposition with $f$ sends the boundary value $x_0$ to $y_0$ and [preserves homotopies fixed on the boundary](../../map-of-eq-2.md), so it gives a [map on classes](../../map-of-eq-3.md). It [commutes with concatenation](../../map-of-eq-trans-at.md) because it acts separately on the two halves of the cube. For the [cubical group law](homotopy-group-group-structure.md), the product $[\alpha]\cdot[\beta]$ runs $\beta$ first and $\alpha$ second. Hence $f_*$ [preserves products](../../map-of-eq-monoid-hom.md). It also preserves the first-coordinate sum, since $a+b=b\cdot a$ for any two classes $a,b$ in either group. The functor laws follow from associativity and the identity laws for composition of maps.
 
+## Remarks
+
+For $n \ge 1$, concatenation in the first coordinate is well defined on homotopy classes rel $\partial I^n$ of maps $(I^n, \partial I^n) \to (X, x_0)$ and makes $\pi_n(X, x_0)$ a group, with the class of the constant map as identity and the class of $(s_1,\dots,s_n)\mapsto\alpha(1-s_1,s_2,\dots,s_n)$ as inverse of $[\alpha]$. Homotopy relative to a subset $A$: a homotopy $H\colon X \times [0,1] \to Y$ between continuous maps of topological spaces with $H(a,t) = H(a,0)$ for all $a \in A$ and $t \in [0,1]$.
+
 ## Sources
 
 - ATLAS, [`PointedTopCat.homotopyGroupFunctor` and `PointedTopCat.homotopyGroupFunctor_map_mk`](https://github.com/facebookresearch/atlas-lean/blob/ef71538492ad303b6c7319de238b025a49db8e66/library/MathlibExt/Topology/Homotopy/HomotopyGroupFunctor.lean#L49-L60).

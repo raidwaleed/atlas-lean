@@ -5,3 +5,6 @@ Algebras of infinite-valued Łukasiewicz logic, equivalently unit intervals of l
 Mathematics Subject Classification (MSC2020): 06D35.
 
 - [MV-algebras: core results](core-results.md)
+- [Subdirect representation of MV-algebras by chains](subdirect-representation-by-chains.md)
+- [Totally ordered MV-algebras and totally ordered abelian groups](totally-ordered-mv-algebras.md)
+- [Chang's completeness theorem for MV-algebras](chang-completeness-theorem.md)

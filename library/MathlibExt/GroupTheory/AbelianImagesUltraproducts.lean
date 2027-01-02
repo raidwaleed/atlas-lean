@@ -208,7 +208,7 @@ private theorem extendAcross {A F B : Type} [AddCommGroup A] [AddCommGroup F] [A
       map_add' := fun a b => funext fun c => map_add c a b }
   have hj : Function.Injective j := (injective_iff_map_eq_zero j).2 fun _ h =>
     CharacterModule.eq_zero_of_character_apply fun c => congrFun h c
-  obtain ⟨u, hu⟩ := (Module.Baer.of_divisible D).extension_property_addMonoidHom i hi (j.comp f)
+  obtain ⟨u, hu⟩ := (Module.Baer.of_isDivisibleBy D).extension_property_addMonoidHom i hi (j.comp f)
   let p := QuotientAddGroup.mk' j.range
   let q := QuotientAddGroup.mk' i.range
   let obs := QuotientAddGroup.lift i.range (p.comp u) (by
@@ -219,7 +219,7 @@ private theorem extendAcross {A F B : Type} [AddCommGroup A] [AddCommGroup F] [A
   let h := DivisibleHull.coeAddMonoidHom (B ⧸ i.range)
   let : DivisibleBy (D ⧸ j.range) ℤ :=
     (QuotientAddGroup.mk'_surjective j.range).divisibleBy p (fun a n => map_zsmul p n a)
-  obtain ⟨v, hv⟩ := (Module.Baer.of_divisible _).extension_property_addMonoidHom h
+  obtain ⟨v, hv⟩ := (Module.Baer.of_isDivisibleBy _).extension_property_addMonoidHom h
     DivisibleHull.coe_injective obs
   obtain ⟨w, hw⟩ := liftRatSpace p (liftRatQuotient solve j) v
   let correction := w.comp (h.comp q)

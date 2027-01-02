@@ -87,7 +87,7 @@ private def crossBit (a b c d : α) : ℕ :=
 private theorem three_pairings {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
     crossBit a b c d + crossBit a c b d + crossBit a d c b = 1 := by
-  grind (splits := 24) [crossBit]
+  grind (splits := 24) (branches := 8192) [crossBit]
 
 private theorem sum_after_swap {k : ℕ} (p q : Fin k × Bool)
     (g : (Fin k × Bool ≃ Fin (2 * k)) → ℕ) :

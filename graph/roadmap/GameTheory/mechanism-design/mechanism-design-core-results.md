@@ -15,14 +15,17 @@ None.
 
 ## Expansion
 
-A good expansion replaces this node by pages that each state one result and cite the source they follow. It has at least these, in this order:
+These results of the subject have a page, each under the conditions stated there:
 
-1. Maskin monotonicity is necessary for Nash implementation and, with no veto power and at least three agents, sufficient
-2. Moore–Repullo implementation in subgame-perfect equilibrium
-3. Green–Laffont impossibility of balancing a Groves mechanism at every valuation profile for an unrestricted binary public project
-4. Expected-externality mechanism of Arrow and d’Aspremont–Gérard-Varet under independent private values: efficiency, Bayesian incentive compatibility and budget balance
-5. Equivalence of ex-post incentive compatibility and truthful Bayesian implementation for every belief system including degenerate beliefs
-6. Virtual implementation of Abreu and Matsushima
+- Maskin monotonicity is necessary for Nash implementation and, with no veto power and at least three agents, sufficient: [Maskin's Nash implementation theorem](../social-choice/monotonicity-and-the-gibbard-satterthwaite-reduction/nash-implementation/maskin-nash-implementation-theorem.md)
+- Moore–Repullo implementation in subgame-perfect equilibrium: [Moore-Repullo condition C+ suffices for SPE implementation](divisible-resource-allocation/implementation-and-robust-design/moore-repullo-spe-sufficiency.md)
+- Expected-externality mechanism of Arrow and d’Aspremont–Gérard-Varet under independent private values: efficiency, Bayesian incentive compatibility and budget balance: [AGV expected-externality mechanism](online-mechanism-design/incentive-compatibility-and-multi-item/agv-expected-externality-mechanism.md)
+- Virtual implementation of Abreu and Matsushima: [Virtual implementation in iterated strict dominance](divisible-resource-allocation/implementation-and-robust-design/abreu-matsushima-virtual-dominance.md)
+
+A good expansion replaces this node by pages that each state one result and cite the source they follow. At least these are still missing, in this order:
+
+1. Green–Laffont impossibility of balancing a Groves mechanism at every valuation profile for an unrestricted binary public project; a part, a special case or a related result is on [Efficiency and truthfulness do not imply budget balance](vickrey-clarke-groves-mechanisms/vcg-is-not-budget-balanced.md)
+2. Equivalence of ex-post incentive compatibility and truthful Bayesian implementation for every belief system including degenerate beliefs
 
 Search the graph for each of them first, and link a page that states it. Before you remove this node, compare the folder with a graduate textbook or a survey of the subject, and leave a node for each part of the subject that has no page.
 

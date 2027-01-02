@@ -15,6 +15,11 @@ Mathematical control theory of finite-dimensional systems: controllability of li
 - [Safety, hybrid systems and human-in-the-loop control](safety-hybrid-and-human-in-the-loop-control/README.md)
 - [Optimal, robust and adaptive control](optimal-robust-and-adaptive-control/README.md)
 - [Finite-horizon model predictive control](finite-horizon-model-predictive-control/README.md)
+- [Steering, chaos suppression and delayed feedback](control-of-differential-equations/README.md)
+- [Reachability, feedback and Lyapunov methods](system-structure-and-stability/README.md)
+- [Relaxed controls, maximum principles and switching times](optimal-control-existence-and-optimality/README.md)
+- [Dynamic programming, feedback and differential games](dynamic-programming-and-differential-games/README.md)
+- [Control, filtering and identification under noise](control-and-filtering-under-noise/README.md)
 - [Mechanical systems and passivity](mechanical-systems-and-passivity/README.md)
 
 ## Single-input single-output linear systems

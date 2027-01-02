@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/transformed-gibbs-energy-at-specified-ph-as-a-sum-over-species.md"}], "id": "af_1f46d83a34a9b4e3db8c6682", "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.BufferedState.transformedGibbsPH_eq_sum"}}]}

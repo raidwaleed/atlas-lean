@@ -18,9 +18,11 @@ A division of a cell with $i$ copies removes it and adds two daughters, each of 
 
 Its consequences have pages of their own: [the population grows exponentially](total-count-eq.md), [the densities](has-deriv-within-at-density.md), [the mean copy number is conserved](moment-one-eq.md), [`dM₂/dt = M₁`](has-deriv-within-at-moment-two.md), [the second moment grows linearly](moment-two-eq.md), [the copy-number variance grows linearly](copy-number-variance-eq.md) and [from one cell with one copy](moment-of-single.md).
 
-## Expansion
+## Proof sketch
 
 Summing the equation over $k$ gives $dN/dt = N$, and for $N(0) > 0$ differentiating $N_k/N$ gives the density equation (use zero densities for the zero solution). With finite initial second moment the variance grows linearly in time, and random segregation is the source of this growth; an equal split would keep every cell at its starting copy number.
+
+For $N(0)>0$ and finite second moments, put $\rho_i=N_i/N$ and $M_j=\sum_i i^j\rho_i$. In the density equation $\rho'_k=-2\rho_k+2\sum_i\rho_i p_{i,k}$, a $\mathrm{Bin}(2i, 1/2)$ variable has mean $i$ and second moment $i^2 + i/2$. Hence $\sum_k k\,(d\rho_k/dt) = -2M_1 + 2M_1 = 0$, and $\sum_k k^2 (d\rho_k/dt) = -2M_2 + 2(M_2 + M_1/2) = M_1$. Termwise differentiation on $[0,T]$ is justified by $N_i(t)\le e^T N_i(T)$ and the finite second moment at $T$. Thus the variance $M_2-M_1^2$ grows with slope $M_1$. The paper checks these predictions against stochastic Gillespie simulations, live-cell imaging of segregation and single-cell copy-number distributions.
 
 ## Remarks
 

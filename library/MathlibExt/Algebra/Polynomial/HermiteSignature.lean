@@ -12,10 +12,11 @@ public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Trace.Defs
 public import Mathlib.LinearAlgebra.BilinearForm.Hom
 public import MathlibExt.RingTheory.PoincareDuality.Signature
-import MathlibExt.LinearAlgebra.Eigenspace.CharpolyPowTrace
+import MathlibExt.LinearAlgebra.Eigenspace.PolynomialPrimaryMapping
+import Mathlib.LinearAlgebra.Charpoly.BaseChange
+import Mathlib.LinearAlgebra.Eigenspace.Charpoly
 import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
-import Mathlib.Algebra.BigOperators.Field
 import Mathlib.RingTheory.Trace.Basic
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.LinearAlgebra.Lagrange
@@ -37,100 +38,75 @@ private def ev {p : ℝ[X]} (z : Z p) : A p →ₐ[ℝ] ℂ :=
   AdjoinRoot.liftAlgHom p (Algebra.ofId ℝ ℂ) z.val
     (mem_aroots.mp (Multiset.mem_toFinset.mp z.property)).2
 
+/-- For a real polynomial $p$ and a real number $x$, the set of complex roots of $p$ contains $x$
+exactly when the set of real roots does. Both sets are taken to be empty when $p=0$. -/
+private lemma ofReal_mem {p : ℝ[X]} {x : ℝ} :
+    (x : ℂ) ∈ (p.aroots ℂ).toFinset ↔ x ∈ p.roots.toFinset := by
+  have h := aeval_ofReal (K := ℂ) p x
+  simp_all
+
+private def inc {p : ℝ[X]} (t : T p) : Z p := ⟨t.val, ofReal_mem.mpr t.property⟩
+
+private lemma inc_inj {p : ℝ[X]} : Injective (inc (p := p)) :=
+  fun _ _ h ↦ Subtype.ext (Complex.ofReal_injective (congrArg Subtype.val h))
+
 private def realEv {p : ℝ[X]} (t : T p) : A p →ₐ[ℝ] ℝ :=
   AdjoinRoot.liftAlgHom p (Algebra.ofId ℝ ℝ) t.val
     ((isRoot_of_mem_roots (Multiset.mem_toFinset.mp t.property)) : p.eval t.val = 0)
-
-private def inc {p : ℝ[X]} (t : T p) : Z p := ⟨(t.val : ℂ), by
-  rw [Multiset.mem_toFinset, mem_aroots]
-  have h := mem_roots'.mp (Multiset.mem_toFinset.mp t.property)
-  exact ⟨h.1, (aeval_ofReal (K := ℂ) p t.val).trans (by simp [h.2.eq_zero])⟩⟩
-
-private lemma inc_inj {p : ℝ[X]} : Injective (inc (p := p)) := by
-  intro x y h; apply Subtype.ext; exact Complex.ofReal_injective (congrArg Subtype.val h)
 
 private lemma ev_inc {p : ℝ[X]} (t : T p) (x : A p) : ev (inc t) x = (realEv t x : ℂ) := by
   obtain ⟨r, rfl⟩ := AdjoinRoot.mk_surjective x; exact aeval_ofReal (K := ℂ) r t.val
 
 private lemma real_or_nonreal {p : ℝ[X]} (z : Z p) : (∃ t : T p, inc t = z) ∨ z.val.im ≠ 0 := by
-  by_cases h : z.val.im = 0
-  · left; have ez : (z.val.re : ℂ) = z.val := Complex.ext rfl (by simp [h])
-    have root := mem_aroots.mp (Multiset.mem_toFinset.mp z.property)
-    have er := aeval_ofReal (K := ℂ) p z.val.re
-    change aeval (z.val.re : ℂ) p = _ at er; rw [ez, root.2] at er
-    exact ⟨⟨z.val.re, Multiset.mem_toFinset.mpr ((mem_roots root.1).mpr
-      (Complex.ofReal_injective (er.symm.trans (by simp))))⟩, Subtype.ext ez⟩
-  · exact Or.inr h
+  obtain ⟨z, hz⟩ := z
+  by_cases h : z.im = 0
+  · lift z to ℝ using h; exact .inl ⟨⟨z, ofReal_mem.mp hz⟩, rfl⟩
+  · exact .inr h
 
 private abbrev mult {p : ℝ[X]} (z : Z p) := (p.aroots ℂ).count z.val
 
 -- This trace is the regular-representation trace, including multiplicities, not the
--- trace of the reduced quotient. Newton's identity applies to the whole multiplication map.
+-- trace of the reduced quotient. Spectral mapping applies to the whole multiplication map.
 private lemma trace_eval {p : ℝ[X]} (hp : p.Monic) (x : A p) :
     (Algebra.trace ℝ (A p) x : ℂ) = ∑ z : Z p, (mult z : ℂ) * ev z x := by
   classical
   let := hp.finite_adjoinRoot
-  let L := Algebra.lmul ℝ (A p)
-  let g := AdjoinRoot.root p
+  let L := Algebra.lmul ℝ (A p) (AdjoinRoot.root p)
   let b := AdjoinRoot.powerBasis hp.ne_zero
-  have char : (L g).charpoly = p := by
+  have char : L.charpoly = p := by
     rw [← LinearMap.charpoly_toMatrix _ b.basis]
     exact (charpoly_leftMulMatrix b).trans (AdjoinRoot.minpoly_powerBasis_gen_of_monic hp)
-  have power (n : ℕ) : (Algebra.trace ℝ (A p) (g ^ n) : ℂ) =
-      ∑ z : Z p, (mult z : ℂ) * z.val ^ n := by
-    have e := LinearMap.sum_roots_charpoly_map_pow_eq_trace_pow ℂ (L g) n
-    rw [char] at e
-    change ((p.aroots ℂ).map (fun z ↦ z ^ n)).sum = _ at e
-    rw [Finset.sum_multiset_map_count] at e
-    rw [Algebra.trace_apply, map_pow]
-    exact e.symm.trans (by rw [← Finset.sum_attach]; simp [mult, nsmul_eq_mul])
   obtain ⟨r, rfl⟩ := AdjoinRoot.mk_surjective x
-  induction r using Polynomial.induction_on' with
-  | add r s hr hs => simp only [map_add, Complex.ofReal_add, mul_add, sum_add_distrib, hr, hs]
-  | monomial n c =>
-    rw [← C_mul_X_pow_eq_monomial, map_mul, map_pow, AdjoinRoot.mk_C, AdjoinRoot.mk_X,
-      ← AdjoinRoot.algebraMap_eq,
-      ← Algebra.smul_def, map_smul, smul_eq_mul, Complex.ofReal_mul, power, mul_sum]
-    apply sum_congr rfl; intro z _
-    have root : ev z g = z.val := by apply AdjoinRoot.liftAlgHom_root
-    rw [map_smul, map_pow, root]; change _ = _ * ((c : ℂ) * _); ring
+  have e : (aeval L r).baseChange ℂ = aeval (L.baseChange ℂ) (r.map (algebraMap ℝ ℂ)) := by
+    rw [aeval_map_algebraMap]
+    exact (aeval_algHom_apply (Module.End.baseChangeHom ℝ ℂ (A p)) L r).symm
+  rw [Algebra.trace_apply, ← AdjoinRoot.aeval_eq, ← aeval_algHom_apply]
+  change algebraMap ℝ ℂ (LinearMap.trace ℝ (A p) _) = _
+  rw [← LinearMap.trace_baseChange, e, Module.End.trace_eq_sum_roots_charpoly_of_splits
+    (IsAlgClosed.splits _), Module.End.roots_charpoly_aeval, LinearMap.charpoly_baseChange, char,
+    Finset.sum_multiset_map_count, ← Finset.sum_attach]
+  simp [mult, eval_map_algebraMap]; rfl
 
 -- Interpolate over C, then average coefficients with their conjugates. This realizes
 -- any conjugation-compatible data on the distinct roots by a real polynomial.
 private lemma interpolate_real {p : ℝ[X]} (f : ℂ → ℂ) (hf : ∀ z, f (conj z) = conj (f z)) :
     ∃ r : ℝ[X], ∀ z : Z p, aeval z.val r = f z.val := by
   classical
-  let S := (p.aroots ℂ).toFinset
-  let h := Lagrange.interpolate S id f
-  have atNode (z : ℂ) (hz : z ∈ S) : h.eval z = f z :=
-    Lagrange.eval_interpolate_at_node f (v := id) injective_id.injOn hz
-  refine ⟨∑ i ∈ h.support, C (h.coeff i).re * X ^ i, fun z ↦ ?_⟩
+  have avg (h : ℂ[X]) : ∃ r : ℝ[X], ∀ z, aeval z r = (h.eval z + conj (h.eval (conj z))) / 2 := by
+    induction h using Polynomial.induction_on' with
+    | add g h hg hh =>
+      obtain ⟨⟨r, hr⟩, s, hs⟩ := hg, hh
+      exact ⟨r + s, fun z ↦ by simp only [map_add, eval_add, hr, hs]; ring⟩
+    | monomial n c => exact ⟨monomial n c.re, fun z ↦ by
+        simp [aeval_monomial, Complex.re_eq_add_conj]; ring⟩
+  obtain ⟨r, hr⟩ := avg (Lagrange.interpolate (p.aroots ℂ).toFinset id f)
+  refine ⟨r, fun z ↦ ?_⟩
+  have node {w : ℂ} (hw : w ∈ (p.aroots ℂ).toFinset) :=
+    Lagrange.eval_interpolate_at_node f (v := id) injective_id.injOn hw
   have root := mem_aroots.mp (Multiset.mem_toFinset.mp z.property)
-  have hconj : conj z.val ∈ S := Multiset.mem_toFinset.mpr (mem_aroots.mpr
-    ⟨root.1, by rw [aeval_conj, root.2, map_zero]⟩)
-  have e0 := atNode z.val z.property; have e1 := congrArg conj (atNode (conj z.val) hconj)
-  rw [hf, RingHomCompTriple.comp_apply, RingHom.id_apply] at e1
-  simp only [eval_eq_sum, sum_def, map_sum, map_mul, map_pow, starRingEnd_self_apply] at e0 e1
-  simp only [map_sum, map_mul, map_pow, aeval_C, aeval_X]
-  change (∑ i ∈ h.support, ((h.coeff i).re : ℂ) * z.val ^ i) = _
-  have pair (w : ℂ) : (w.re : ℂ) = (w + conj w) / 2 := by apply Complex.ext <;> simp
-  simp_rw [pair, div_mul_eq_mul_div, add_mul]; rw [← Finset.sum_div, sum_add_distrib, e0, e1]; ring
-
--- A map reversing the sign of a possibly degenerate form exchanges its indices even if
--- it kills radical directions: on every definite subspace it is necessarily injective.
-private lemma pos_le_of_map {V W : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-    [AddCommGroup W] [Module ℝ W] [FiniteDimensional ℝ W] (P : QuadraticForm ℝ V)
-    (H : QuadraticForm ℝ W) (f : V →ₗ[ℝ] W) (h : ∀ x, H (f x) = P x) : sigPos P ≤ sigPos H := by
-  obtain ⟨U, dim, pos⟩ := exists_finrank_eq_sigPos_and_posDef P
-  let g := f.comp U.subtype
-  have inj : Injective g := (injective_iff_map_eq_zero g).mpr fun x hx ↦ by
-    by_contra ne; have gt := pos x ne; change 0 < P x.val at gt
-    rw [← h, show f x.val = 0 from hx, H.map_zero] at gt; exact lt_irrefl _ gt
-  rw [← dim, ← LinearMap.finrank_range_of_inj inj]
-  apply le_sigPos_of_posDef; intro x ne
-  obtain ⟨u, hu⟩ := x.property
-  change 0 < H x.val; rw [← hu]; change 0 < H (f u.val); rw [h]
-  apply pos u; rintro rfl; exact ne (Subtype.ext (hu.symm.trans g.map_zero))
+  rw [hr, show eval z.val _ = _ from node z.property, show eval (conj z.val) _ = _ from
+    node (Multiset.mem_toFinset.mpr (mem_aroots.mpr ⟨root.1, by simp [aeval_conj, root.2]⟩))]
+  simp [hf]
 
 private lemma eval_square {p : ℝ[X]} (hp : p.Monic) (q : ℝ[X]) (x : A p) :
     (Q p q x : ℂ) = ∑ z : Z p, (mult z : ℂ) * aeval z.val q * (ev z x) ^ 2 := by
@@ -143,120 +119,93 @@ private lemma eval_square {p : ℝ[X]} (hp : p.Monic) (q : ℝ[X]) (x : A p) :
 private lemma section_exists (p : ℝ[X]) : ∃ s : (T p → ℝ) →ₗ[ℝ] A p,
     (∀ v t, realEv t (s v) = v t) ∧ (∀ v (z : Z p), z.val.im ≠ 0 → ev z (s v) = 0) := by
   classical
-  have delta (t : T p) : ∃ c : ℝ[X], ∀ z : Z p,
-      aeval z.val c = if z.val = (t.val : ℂ) then 1 else 0 := by
-    apply interpolate_real (p := p) (fun z ↦ if z = (t.val : ℂ) then 1 else 0); intro z
-    have eq : conj z = (t.val : ℂ) ↔ z = (t.val : ℂ) := by
-      constructor <;> intro h
-      · simpa using congrArg conj h
-      · simp [h]
-    by_cases h : z = (t.val : ℂ) <;> simp [eq, h]
+  have delta (t : T p) : ∃ c : A p, ∀ z : Z p, ev z c = if z.val = t.val then 1 else 0 := by
+    obtain ⟨r, hr⟩ := interpolate_real (p := p) (fun z ↦ if z = t.val then 1 else 0) fun z ↦ by
+      simp [apply_ite, ← (starRingEnd ℂ).injective.eq_iff (a := z)]
+    exact ⟨AdjoinRoot.mk p r, hr⟩
   choose c hc using delta
-  let s := ∑ t : T p, (LinearMap.proj (R := ℝ) (φ := fun _ : T p ↦ ℝ) t).smulRight
-    (AdjoinRoot.mk p (c t))
-  have calc_ev (z : Z p) (v : T p → ℝ) : ev z (s v) =
-      ∑ t : T p, (v t : ℂ) * (if z.val = (t.val : ℂ) then 1 else 0) := by
-    simp only [s, LinearMap.sum_apply, LinearMap.smulRight_apply, LinearMap.proj_apply,
-      map_sum, map_smul]; apply sum_congr rfl; intro t _
-    change (v t : ℂ) * aeval z.val (c t) = _; rw [hc]
-  refine ⟨s, fun v t ↦ Complex.ofReal_injective ?_, fun v z h ↦ ?_⟩
-  · rw [← ev_inc, calc_ev]; change (∑ i : T p, (v i : ℂ) * (if (t.val : ℂ) = (i.val : ℂ)
-      then 1 else 0)) = _; simp [mul_ite]
-  · rw [calc_ev]; apply sum_eq_zero; intro t _
-    have ne : z.val ≠ (t.val : ℂ) := fun ez ↦ h (by rw [ez]; rfl)
-    simp [ne]
+  refine ⟨Fintype.linearCombination ℝ c, fun v t ↦ Complex.ofReal_injective ?_, fun v z h ↦ ?_⟩
+  · rw [← ev_inc]; simp [Fintype.linearCombination_apply, hc, inc]
+  · have ne (t : T p) : z.val ≠ t.val := fun ez ↦ h (by simp [ez])
+    simp [Fintype.linearCombination_apply, hc, ne]
 
-private lemma sign_switch (p : ℝ[X]) : ∃ h : A p, ∀ z : Z p, z.val.im ≠ 0 → (ev z h) ^ 2 = -1 := by
-  let f (z : ℂ) : ℂ := if 0 < z.im then Complex.I else if z.im < 0 then -Complex.I else 0
-  have symm (z : ℂ) : f (conj z) = conj (f z) := by
-    rcases lt_trichotomy z.im 0 with h | h | h
-    · simp [f, h, not_lt_of_ge h.le]
-    · simp [f, h]
-    · simp [f, h, not_lt_of_ge h.le]
-  obtain ⟨r, er⟩ := interpolate_real (p := p) f symm
-  refine ⟨AdjoinRoot.mk p r, fun z hz ↦ ?_⟩; change (aeval z.val r) ^ 2 = -1
-  rw [er]; rcases lt_or_gt_of_ne hz with h | h <;> simp [f, h, not_lt_of_ge h.le, Complex.I_sq]
+/-- For a nonzero real polynomial $p$, some unit $h$ of $\mathbb R[X]/(p)$ has value $h(z)$ with
+$h(z)^2=-1$ at every nonreal complex root $z$ of $p$. -/
+private lemma sign_switch {p : ℝ[X]} (hp : p ≠ 0) :
+    ∃ h : A p, IsUnit h ∧ ∀ z : Z p, z.val.im ≠ 0 → (ev z h) ^ 2 = -1 := by
+  let f (z : ℂ) : ℂ := if z.im = 0 then 1 else (z.im / |z.im| : ℝ) * Complex.I
+  obtain ⟨r, er⟩ := interpolate_real (p := p) f fun z ↦ by
+    by_cases h : z.im = 0 <;> simp [f, h, neg_div]
+  refine ⟨AdjoinRoot.mk p r, ?_, fun z hz ↦ ?_⟩
+  · obtain ⟨a, b, h⟩ := (isCoprime_iff_aeval_ne_zero_of_isAlgClosed _ ℂ r p).mpr fun z ↦ by
+      by_contra! h
+      have e := h.1.symm.trans (er ⟨z, Multiset.mem_toFinset.mpr (mem_aroots.mpr ⟨hp, h.2⟩)⟩)
+      by_cases hz : z.im = 0 <;> simp [f, hz] at e
+    exact .of_mul_eq_one_right (AdjoinRoot.mk p a) (by simpa using congrArg (AdjoinRoot.mk p) h)
+  · change (aeval z.val r) ^ 2 = -1
+    rw [er]; simp [f, hz, mul_pow, div_pow]
+    norm_cast; simp [hz]
 
 private lemma sig_formula {p : ℝ[X]} (hp : p.Monic) (q : ℝ[X]) :
     (sigPos (Q p q) : ℤ) - sigNeg (Q p q) =
-      #{t : T p | 0 < q.eval t.val} - (#{t : T p | q.eval t.val < 0} : ℤ) := by
+      #{x ∈ p.roots.toFinset | 0 < q.eval x} - (#{x ∈ p.roots.toFinset | q.eval x < 0} : ℤ) := by
   classical
   let := hp.finite_adjoinRoot
   let P := Q p q
   let E : A p →ₗ[ℝ] (T p → ℝ) := LinearMap.pi fun t ↦ (realEv t).toLinearMap
   obtain ⟨s, section_eq, section_zero⟩ := section_exists p
-  have sec (v : T p → ℝ) : E (s v) = v := by ext t; exact section_eq v t
+  have sec : LeftInverse E s := fun v ↦ by ext t; exact section_eq v t
   let K := E.ker
   let U := s.range
+  have zero {y : A p} (hy : y ∈ K) (t : T p) : realEv t y = 0 := congrFun hy t
   have compl : IsCompl U K := by
-    constructor
-    · rw [Submodule.disjoint_def]; rintro x ⟨v, rfl⟩ hx
-      have h : E (s v) = 0 := hx; rw [sec] at h; simp [h]
-    · rw [codisjoint_iff_le_sup]; intro x _
-      exact Submodule.mem_sup.mpr ⟨s (E x), ⟨_, rfl⟩, x - s (E x),
-        by change E (x - s (E x)) = 0; rw [map_sub, sec, sub_self], by abel⟩
-  have disjvals {x y : A p} (hx : x ∈ U) (hy : y ∈ K) (z : Z p) : ev z x = 0 ∨ ev z y = 0 := by
-    rcases hx with ⟨v, rfl⟩; rcases real_or_nonreal z with ⟨t, rfl⟩ | h
-    · right; rw [ev_inc]; have zero : realEv t y = 0 := congrFun (show E y = 0 from hy) t
-      simp [zero]
-    · exact Or.inl (section_zero v z h)
+    simpa [LinearMap.ker_comp, LinearMap.ker_eq_bot.mpr sec.injective] using
+      LinearMap.isCompl_of_proj (f := s.rangeRestrict ∘ₗ E) (by
+        rintro ⟨_, v, rfl⟩; exact Subtype.ext (congrArg s (sec v)))
   have orth (x) (hx : x ∈ U) (y) (hy : y ∈ K) : QuadraticMap.polar P x y = 0 := by
-    change P (x + y) - P x - P y = 0; apply Complex.ofReal_injective
+    obtain ⟨v, rfl⟩ := hx
+    change P (s v + y) - P (s v) - P y = 0; apply Complex.ofReal_injective
     simp only [Complex.ofReal_sub, Complex.ofReal_zero, P, eval_square hp, ← sum_sub_distrib]
-    apply sum_eq_zero; intro z _; rcases disjvals hx hy z with h | h <;> simp [map_add, h]
+    apply sum_eq_zero; intro z _
+    rcases real_or_nonreal z with ⟨t, rfl⟩ | h
+    · simp [ev_inc, zero hy]
+    · simp [section_zero v z h]
   let w (t : T p) : ℝ := (mult (inc t) : ℝ) * q.eval t.val
   have diag (v) : P (s v) = QuadraticMap.weightedSumSquares ℝ w v := by
-    apply Complex.ofReal_injective; rw [eval_square hp]
-    let S := univ.image (inc (p := p))
-    rw [← sum_subset (s₁ := S) (subset_univ S) (by
-      intro z _ hz; rcases real_or_nonreal z with ⟨t, rfl⟩ | h
-      · exact (hz (mem_image.mpr ⟨t, mem_univ _, rfl⟩)).elim
-      · simp [section_zero v z h])]
-    rw [sum_image inc_inj.injOn, QuadraticMap.weightedSumSquares_apply, Complex.ofReal_sum]
-    apply sum_congr rfl; intro t _; rw [ev_inc, section_eq]
-    have er : aeval (inc t).val q = ((q.eval (t.val : ℝ) : ℝ) : ℂ) := aeval_ofReal (K := ℂ) _ _
-    rw [er]; simp [w, smul_eq_mul, pow_two, mul_assoc]
-  have inj : Injective s := (show LeftInverse E s from sec).injective
-  let e := LinearEquiv.ofInjective s inj
+    apply Complex.ofReal_injective
+    rw [eval_square hp, QuadraticMap.weightedSumSquares_apply, Complex.ofReal_sum]
+    refine (Fintype.sum_of_injective inc inc_inj _ _ (fun z hz ↦ ?_) fun t ↦ ?_).symm
+    · simp [section_zero v z ((real_or_nonreal z).resolve_left hz)]
+    · have er : aeval (inc t).val q = (q.eval t.val : ℝ) := aeval_ofReal (K := ℂ) _ _
+      rw [ev_inc, section_eq, er]; simp [w, pow_two, mul_assoc]
   have iso : QuadraticMap.Equivalent (QuadraticMap.weightedSumSquares ℝ w) (P.restrict U) :=
-    ⟨⟨e, diag⟩⟩
-  obtain ⟨h, hh⟩ := sign_switch p
-  let L := Algebra.lmul ℝ (A p) h
-  have stable : ∀ x ∈ K, L x ∈ K := by
-    intro x hx; change E (h * x) = 0; ext t
-    change realEv t (h * x) = 0
-    rw [map_mul, show realEv t x = 0 from congrFun (show E x = 0 from hx) t, mul_zero]
-  let J := L.restrict stable
-  let N := P.restrict K
-  have flip (x : K) : N (J x) = -N x := by
-    change P (h * x.val) = -P x.val; apply Complex.ofReal_injective
-    rw [Complex.ofReal_neg, eval_square hp, eval_square hp, ← sum_neg_distrib]
-    apply sum_congr rfl; intro z _; rw [map_mul, mul_pow]
-    rcases real_or_nonreal z with ⟨t, rfl⟩ | zn
-    · have zero : realEv t x.val = 0 := congrFun (show E x.val = 0 from x.property) t
-      rw [ev_inc t x.val, zero]; simp
-    · rw [hh z zn]; ring
-  have balance : sigPos N = sigNeg N := by
-    rw [← sigPos_neg]; exact le_antisymm
-      (pos_le_of_map N (-N) J fun x ↦ by simp [flip])
-      (pos_le_of_map (-N) N J fun x ↦ by simp [flip])
+    ⟨⟨LinearEquiv.ofInjective s sec.injective, diag⟩⟩
+  obtain ⟨h, unit, hh⟩ := sign_switch hp.ne_zero
+  have stable : ∀ x ∈ K, Algebra.lmul ℝ (A p) h x ∈ K := fun x hx ↦ by
+    ext t; change realEv t (h * x) = 0; rw [map_mul, zero hx, mul_zero]
+  let J := LinearEquiv.ofInjectiveEndo ((Algebra.lmul ℝ (A p) h).restrict stable) fun x y e ↦
+    Subtype.ext (unit.mul_right_injective (congrArg Subtype.val e))
+  have balance : sigPos (P.restrict K) = sigNeg (P.restrict K) :=
+    QuadraticForm.sigPos_eq_sigNeg_of_map_eq_mul_of_neg J neg_one_lt_zero fun x ↦ by
+      change P (h * x.val) = -1 * P x.val; apply Complex.ofReal_injective
+      rw [neg_one_mul, Complex.ofReal_neg, eval_square hp, eval_square hp, ← sum_neg_distrib]
+      apply sum_congr rfl; intro z _; rw [map_mul, mul_pow]
+      rcases real_or_nonreal z with ⟨t, rfl⟩ | zn
+      · simp [ev_inc, zero x.property]
+      · rw [hh z zn]; ring
   have wp (t : T p) : 0 < (mult (inc t) : ℝ) := by
     exact_mod_cast Multiset.count_pos.mpr (Multiset.mem_toFinset.mp (inc t).property)
-  have pos : sigPos (P.restrict U) = #{t : T p | 0 < q.eval t.val} := by
-    rw [← iso.sigPos_eq, QuadraticForm.sigPos_weightedSumSquares]
-    have eq (i : T p) : 0 < w i ↔ 0 < q.eval i.val := mul_pos_iff_of_pos_left (wp i)
-    simp [eq, Set.ncard_eq_toFinset_card']
-  have neg : sigNeg (P.restrict U) = #{t : T p | q.eval t.val < 0} := by
-    rw [← iso.sigNeg_eq, QuadraticForm.sigNeg_weightedSumSquares]
-    have eq (i : T p) : w i < 0 ↔ q.eval i.val < 0 := by
-      constructor
-      · intro h; by_contra! ge; exact (not_lt_of_ge (mul_nonneg (wp i).le ge)) h
-      · exact mul_neg_of_pos_of_neg (wp i)
-    simp [eq, Set.ncard_eq_toFinset_card']
+  have wpos (t) : 0 < w t ↔ 0 < q.eval t.val := mul_pos_iff_of_pos_left (wp t)
+  have wneg (t) : w t < 0 ↔ q.eval t.val < 0 := smul_neg_iff_of_pos_left (wp t)
+  have card (f : ℝ → Prop) [DecidablePred f] :
+      {t : T p | f t.val}.ncard = #{x ∈ p.roots.toFinset | f x} := by
+    rw [Set.ncard_eq_toFinset_card']; simp [univ_eq_attach, filter_attach f]
   change (sigPos P : ℤ) - sigNeg P = _
   rw [QuadraticForm.sigPos_eq_add_of_isCompl compl orth,
-    QuadraticForm.sigNeg_eq_add_of_isCompl compl orth, pos, neg]
-  change sigPos (P.restrict K) = sigNeg (P.restrict K) at balance; omega
+    QuadraticForm.sigNeg_eq_add_of_isCompl compl orth, balance, ← iso.sigPos_eq, ← iso.sigNeg_eq,
+    QuadraticForm.sigPos_weightedSumSquares, QuadraticForm.sigNeg_weightedSumSquares,
+    ← card, ← card]
+  simp [wpos, wneg]
 
 end HermiteSignature
 
@@ -278,16 +227,6 @@ theorem hermite_traceForm_signature (p q : ℝ[X]) (hp : p.Monic) :
     let Q := B.toQuadraticMap
     (sigPos Q : ℤ) - sigNeg Q =
       #{x ∈ p.roots.toFinset | 0 < q.eval x} - (#{x ∈ p.roots.toFinset | q.eval x < 0} : ℤ) := by
-  classical
-  have card (f : ℝ → Prop) [DecidablePred f] :
-      #{t : HermiteSignature.T p | f t.val} = (p.roots.toFinset.filter f).card := by
-    apply Finset.card_bij (fun t _ ↦ t.val)
-    · intro t ht; exact Finset.mem_filter.mpr ⟨t.property, (Finset.mem_filter.mp ht).2⟩
-    · intro x _ y _; exact Subtype.ext
-    · intro y hy; obtain ⟨h1, h2⟩ := Finset.mem_filter.mp hy
-      exact ⟨⟨y, h1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, h2⟩, rfl⟩
-  have res := HermiteSignature.sig_formula hp q
-  rw [card (fun x ↦ 0 < q.eval x), card (fun x ↦ q.eval x < 0)] at res
-  exact res
+  exact HermiteSignature.sig_formula hp q
 
 end Polynomial

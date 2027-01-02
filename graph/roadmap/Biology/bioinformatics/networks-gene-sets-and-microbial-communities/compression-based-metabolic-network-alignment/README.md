@@ -4,7 +4,6 @@ To align two large reaction-level metabolic networks, each network is first comp
 
 - [Round Steps](round-steps.md)
 - [Minimum Degree Selection optimality Bound](minimum-degree-selection-optimality-boun.md)
-- [Minimum-degree selection compression and its optimality bound](minimum-degree-selection-compression-and-its-optimality-bound.md)
 - [Block Arc](block-arc.md)
 - [Neighbors](neighbors.md)
 - [Bidirected](bidirected.md)

@@ -18,7 +18,8 @@ On $\{k<T_1\}$, conditional on the positions through time $k$, the probability t
 
 ## Depends on
 
-- [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
+- [Finite ladder times and first upcrossings](../../random-walk-ladder-epochs/strict-ladder-time-spec.md)
+- [Height at a finite ascending ladder epoch](../../random-walk-ladder-epochs/strict-ladder-height.md)
 - [Ascending ladder renewal function](pollaczek-spitzer-ladder-renewal-transform.md)
 - [Integration](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 

@@ -12,4 +12,4 @@ The pushout is required after passage to sheaves. This lets a square express glu
 
 ## In Mathlib
 
-- [The exact sequence in sheaf cohomology associated with the square — `CategoryTheory.GrothendieckTopology.MayerVietorisSquare.sequence_exact`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Sites/SheafCohomology/MayerVietoris.lean#L138 "CategoryTheory.GrothendieckTopology.MayerVietorisSquare.sequence_exact")
+- [The exact sequence in sheaf cohomology associated with the square — `CategoryTheory.GrothendieckTopology.MayerVietorisSquare.sequence_exact`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/CategoryTheory/Sites/SheafCohomology/MayerVietoris.lean#L141 "CategoryTheory.GrothendieckTopology.MayerVietorisSquare.sequence_exact")

@@ -13,6 +13,7 @@ public import Mathlib.FieldTheory.Minpoly.Field
 public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
 
 /-!
 # Identifiability of a finite random walk clock
@@ -67,6 +68,7 @@ theorem horizon {I : Type*} [Fintype I] [DecidableEq I] (T : Matrix I I ℝ) :
   have cf k : F.coeff k=if k ≤ H then |M.coeff k|+1 else 0 := by
     dsimp only [F]; rw [finsetSum_coeff]
     simp only [coeff_monomial,Finsupp.single_apply,sum_ite_eq',mem_range,Nat.lt_succ_iff]
+    simp
   have cm k (out : H < k) : M.coeff k=0 := coeff_eq_zero_of_natDegree_lt out
   have fdeg : F.natDegree ≤ H :=
     natDegree_le_iff_coeff_eq_zero.mpr (fun k h ↦ by simp [cf,h.not_ge])

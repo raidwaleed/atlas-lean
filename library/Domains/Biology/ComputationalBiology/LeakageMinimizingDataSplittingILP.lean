@@ -341,6 +341,27 @@ private theorem sum_mul_ite_eq {m k : ℕ} (S : Finset (Fin m)) (a : Fin m → �
   refine Finset.sum_congr rfl fun x _ => ?_
   split_ifs <;> simp
 
+/-- Checking any predicate on all constraint indices amounts to checking the row, size,
+stratification and pair indices separately. -/
+private theorem forall_ilpConstraint {m k R C : ℕ} (P : ILPConstraint m k R C → Prop) :
+    (∀ j, P j) ↔ (∀ x, P (.inl x)) ∧ (∀ i r, P (.inr (.inl (i, r)))) ∧
+      (∀ i r c, P (.inr (.inr (.inl (i, r, c))))) ∧ ∀ p i, P (.inr (.inr (.inr (p, i)))) := by
+  simp only [ILPConstraint, Sum.forall, Prod.forall]
+
+/-- If the row coordinates of the point of `π` encode `π'`, the splits agree. -/
+private theorem eq_of_ilpPoint_rows {m k : ℕ} {π π' : Fin m → Fin k}
+    (h : ∀ x i, ilpPoint π (.inl (x, i)) = if π' x = i then 1 else 0) : π' = π := by
+  funext x
+  simpa using h x (π x)
+
+/-- The pair coordinate of a split is binary and is one whenever the split separates the pair. -/
+private theorem ilpPoint_pair {m k : ℕ} (π : Fin m → Fin k)
+    (p : {p : Fin m × Fin m // p.1 < p.2}) :
+    (ilpPoint π (.inr p) = 0 ∨ ilpPoint π (.inr p) = 1) ∧
+      (π p.1.1 ≠ π p.1.2 → ilpPoint π (.inr p) = 1) := by
+  rw [ilpPoint_inr]
+  split_ifs <;> simp_all
+
 private theorem feasible_iff_core {m k : ℕ} (P : (Fin m → Fin k) → Prop)
     (Q : (Fin m → Fin k → ℝ) → Prop)
     (hQ : ∀ π : Fin m → Fin k, Q (fun x i => if π x = i then 1 else 0) ↔ P π)
@@ -419,8 +440,7 @@ private theorem optimal_iff_core {m k : ℕ} (F : (ILPVariable m k → ℝ) → 
     rw [hL]
     exact WeightedMultiwayCut.cost_le _ _ hw π (hepi π u hζ)
   have hpoint : ∀ π, P π → F (ilpPoint π) := fun π hP =>
-    (hF _).mpr ⟨π, hP, fun x i => rfl, fun p => ⟨by rw [ilpPoint_inr]; split_ifs <;> simp,
-      fun h => by simp [h]⟩⟩
+    (hF _).mpr ⟨π, hP, fun x i => rfl, ilpPoint_pair π⟩
   have hval : ∀ π, ∑ p, w p * ilpPoint π (.inr p) = L π := fun π => by
     rw [hL]
     rfl
@@ -462,18 +482,8 @@ theorem isILPFeasible_iff_forall (R C : ℕ) (s : Fin k → ℝ) (ε δ : ℝ)
         (∀ (p : {p : Fin d.size × Fin d.size // p.1 < p.2}) (i : Fin k),
           v (.inl (p.1.1, i)) - v (.inl (p.1.2, i)) ≤ v (.inr p)) ∧
         ∀ u, v u = 0 ∨ v u = 1 := by
-  constructor
-  · rintro ⟨hc, hb⟩
-    exact ⟨fun x => hc (.inl x), ⟨fun i r => hc (.inr (.inl (i, r))),
-      fun i r c => hc (.inr (.inr (.inl (i, r, c))))⟩,
-      fun p i => hc (.inr (.inr (.inr (p, i)))), hb⟩
-  · rintro ⟨h1, ⟨h2, h3⟩, h4, hb⟩
-    refine ⟨fun j => ?_, hb⟩
-    rcases j with x | ⟨i, r⟩ | ⟨i, r, c⟩ | ⟨p, i⟩
-    · exact h1 x
-    · exact h2 i r
-    · exact h3 i r c
-    · exact h4 p i
+  simp only [IsILPFeasible, forall_ilpConstraint, and_assoc]
+  rfl
 
 private theorem isFeasibleSplit_iff_rows (R C : ℕ) (s : Fin k → ℝ) (ε δ : ℝ)
     (π : Fin d.size → Fin k) :
@@ -482,12 +492,8 @@ private theorem isFeasibleSplit_iff_rows (R C : ℕ) (s : Fin k → ℝ) (ε δ 
       ∀ (i : Fin k) (r : Fin R) (c : Fin C), (1 - δ) * s i * d.classTotal r c ≤
         ∑ x ∈ univ.filter (fun x => d.type x = r ∧ (c : ℕ) ∈ d.classes x),
           (d.card x : ℝ) * (if π x = i then 1 else 0)) ↔ d.IsFeasibleSplit R C s ε δ π := by
-  simp only [sum_mul_ite_eq]
-  constructor
-  · rintro ⟨hs, ht⟩
-    exact ⟨fun i r hr => hs i ⟨r, hr⟩, fun i r hr c hc => ht i ⟨r, hr⟩ ⟨c, hc⟩⟩
-  · rintro ⟨hs, ht⟩
-    exact ⟨fun i r => hs i r r.isLt, fun i r c => ht i r r.isLt c c.isLt⟩
+  simp only [sum_mul_ite_eq, Fin.forall_iff, IsFeasibleSplit, SatisfiesSizeConstraints,
+    SatisfiesStratificationConstraints, foldTypeTotal, foldClassTotal]
 
 /-- **Feasible points of the DataSAIL integer linear program are the points of feasible
 splits.** For a dataset, $k$ folds, $R$ entity types, $C$ classes, split fractions $s$ and
@@ -594,15 +600,10 @@ theorem isILPOptimal_ilpPoint_iff (hsim : ∀ x x', x < x' → 0 ≤ d.sim x x')
   rw [d.isILPOptimal_iff hsim]
   constructor
   · rintro ⟨π', hπ', hξ, -⟩
-    have : π' = π := by
-      funext x
-      simpa [ilpPoint] using hξ x (π x)
-    exact this ▸ hπ'
+    exact eq_of_ilpPoint_rows hξ ▸ hπ'
   · intro hπ
-    refine ⟨π, hπ, fun x i => rfl, fun p => ⟨?_, fun h => by simp [ilpPoint, h],
+    exact ⟨π, hπ, fun x i => rfl, fun p => ⟨(ilpPoint_pair π p).1, (ilpPoint_pair π p).2,
       fun _ => rfl⟩, d.ilpObjective_ilpPoint π⟩
-    simp only [ilpPoint]
-    split_ifs <;> simp
 
 end Dataset
 
@@ -751,41 +752,6 @@ theorem averageLinkage_def (γ : Fin d.size → Fin K) (A A' : Fin K) :
         d.sim x x' * d.card x * d.card x') / (d.clusterCard γ A * d.clusterCard γ A') := by
   rw [averageLinkage]
 
-private theorem sum_clusterCard_type (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
-    (hγ : ∀ x, d.type x = tC (γ x)) (r : ℕ) :
-    ∑ A ∈ univ.filter (fun A => tC A = r), d.clusterCard γ A = d.typeTotal r := by
-  rw [sum_clusterCard]
-  unfold typeTotal
-  simp only [hγ]
-
-private theorem sum_clusterCard_fold (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
-    (hγ : ∀ x, d.type x = tC (γ x)) (πC : Fin K → Fin k) (i : Fin k) (r : ℕ) :
-    ∑ A ∈ (univ.filter (fun A => tC A = r)).filter (fun A => πC A = i), d.clusterCard γ A =
-      d.foldTypeTotal (πC ∘ γ) i r := by
-  rw [filter_filter, sum_clusterCard]
-  unfold foldTypeTotal
-  rw [filter_filter]
-  simp only [hγ, Function.comp_apply]
-
-private theorem sum_clusterClassCard_type (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
-    (hγ : ∀ x, d.type x = tC (γ x)) (r c : ℕ) :
-    ∑ A ∈ univ.filter (fun A => tC A = r), d.clusterClassCard γ A c = d.classTotal r c := by
-  rw [sum_clusterClassCard]
-  unfold classTotal
-  simp only [hγ]
-
-private theorem sum_clusterClassCard_fold (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
-    (hγ : ∀ x, d.type x = tC (γ x)) (πC : Fin K → Fin k) (i : Fin k) (r c : ℕ) :
-    ∑ A ∈ (univ.filter (fun A => tC A = r)).filter (fun A => πC A = i),
-        d.clusterClassCard γ A c = d.foldClassTotal (πC ∘ γ) i r c := by
-  rw [filter_filter, sum_clusterClassCard]
-  unfold foldClassTotal
-  rw [filter_filter]
-  refine Finset.sum_congr ?_ fun _ _ => rfl
-  ext x
-  simp only [mem_filter, mem_univ, true_and, hγ, Function.comp_apply]
-  tauto
-
 /-- **Feasibility of an unpacked split, with per-class cardinalities.** Let $d$ be a dataset
 whose elements $x$ have entity types $t(x)$, cardinalities $\kappa(x)$ and class sets
 $\sigma(x)$, let $\gamma$ assign the elements to clusters $0, \dots, K - 1$ with
@@ -824,8 +790,8 @@ theorem isFeasibleSplit_comp_iff (γ : Fin d.size → Fin K) (tC : Fin K → ℕ
         ((∑ A ∈ (univ.filter (fun A => tC A = r)).filter (fun A => πC A = i),
           d.clusterClassCard γ A c : ℕ) : ℝ) := by
   simp only [IsFeasibleSplit, SatisfiesSizeConstraints, SatisfiesStratificationConstraints,
-    d.sum_clusterCard_type γ tC hγ, d.sum_clusterCard_fold γ tC hγ,
-    d.sum_clusterClassCard_type γ tC hγ, d.sum_clusterClassCard_fold γ tC hγ]
+    typeTotal, foldTypeTotal, classTotal, foldClassTotal, filter_filter, sum_clusterCard,
+    sum_clusterClassCard, hγ, Function.comp_apply, and_right_comm]
 
 /-- **Linear constraints of the DataSAIL integer linear program on clusters.** Let $d$ be a
 dataset whose elements $x$ have entity types $t(x)$, cardinalities $\kappa(x)$ and class sets
@@ -952,18 +918,8 @@ theorem isClusterILPFeasible_iff_forall (γ : Fin d.size → Fin K) (tC : Fin K 
         (∀ (p : {p : Fin K × Fin K // p.1 < p.2}) (i : Fin k),
           v (.inl (p.1.1, i)) - v (.inl (p.1.2, i)) ≤ v (.inr p)) ∧
         ∀ u, v u = 0 ∨ v u = 1 := by
-  constructor
-  · rintro ⟨hc, hb⟩
-    exact ⟨fun A => hc (.inl A), ⟨fun i r => hc (.inr (.inl (i, r))),
-      fun i r c => hc (.inr (.inr (.inl (i, r, c))))⟩,
-      fun p i => hc (.inr (.inr (.inr (p, i)))), hb⟩
-  · rintro ⟨h1, ⟨h2, h3⟩, h4, hb⟩
-    refine ⟨fun j => ?_, hb⟩
-    rcases j with A | ⟨i, r⟩ | ⟨i, r, c⟩ | ⟨p, i⟩
-    · exact h1 A
-    · exact h2 i r
-    · exact h3 i r c
-    · exact h4 p i
+  simp only [IsClusterILPFeasible, forall_ilpConstraint, and_assoc]
+  rfl
 
 -- The objective of the program on clusters, unfolded.
 theorem isClusterILPOptimal_def (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
@@ -990,12 +946,7 @@ private theorem isFeasibleSplit_comp_iff_rows (γ : Fin d.size → Fin K) (tC : 
             (d.clusterClassCard γ A c : ℝ) * (if πC A = i then 1 else 0)) ↔
       d.IsFeasibleSplit R C s ε δ (πC ∘ γ) := by
   rw [d.isFeasibleSplit_comp_iff γ tC hγ]
-  simp only [sum_mul_ite_eq]
-  constructor
-  · rintro ⟨hs, ht⟩
-    exact ⟨fun i r hr => hs i ⟨r, hr⟩, fun i r hr c hc => ht i ⟨r, hr⟩ ⟨c, hc⟩⟩
-  · rintro ⟨hs, ht⟩
-    exact ⟨fun i r => hs i r r.isLt, fun i r c => ht i r r.isLt c c.isLt⟩
+  simp only [sum_mul_ite_eq, Fin.forall_iff]
 
 /-- **Feasible points of the program on clusters are the points of splits with feasible
 unpacking.** Let $d$ be a dataset with entity types $t(x)$, let $\gamma$ assign its elements to
@@ -1047,14 +998,9 @@ theorem isClusterILPFeasible_ilpPoint_iff (γ : Fin d.size → Fin K) (tC : Fin 
   rw [d.isClusterILPFeasible_iff γ tC hγ]
   constructor
   · rintro ⟨πC', h, hξ, -⟩
-    have : πC' = πC := by
-      funext A
-      simpa using hξ A (πC A)
-    exact this ▸ h
+    exact eq_of_ilpPoint_rows hξ ▸ h
   · intro h
-    refine ⟨πC, h, fun A i => rfl, fun p => ⟨?_, fun hne => by simp [hne]⟩⟩
-    rw [ilpPoint_inr]
-    split_ifs <;> simp
+    exact ⟨πC, h, fun A i => rfl, ilpPoint_pair πC⟩
 
 /-- **Unpacking a feasible point of the program on clusters.** Let $d$ be a dataset with entity
 types $t(x)$, let $\gamma$ assign its elements to clusters $0, \dots, K - 1$ with
@@ -1157,6 +1103,14 @@ namespace Dataset
 
 variable (d : Dataset) {k K : ℕ}
 
+/-- For symmetric cardinality-weighted similarities, summing over all ordered pairs in
+separate folds gives twice the leakage. -/
+private theorem two_mul_leakage (π : Fin d.size → Fin k)
+    (hsymm : ∀ x y, d.sim x y * d.card x * d.card y = d.sim y x * d.card y * d.card x) :
+    2 * d.leakage π = ∑ x, ∑ y, if π x = π y then 0 else d.sim x y * d.card x * d.card y :=
+  two_mul_sum_lt (fun x y => if π x = π y then 0 else d.sim x y * d.card x * d.card y)
+    (fun x y => by simp only [eq_comm, hsymm x y]) (fun x => by simp)
+
 private theorem leakage_clusterDataset (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
     (simC : Fin K → Fin K → ℝ) (πC : Fin K → Fin k) :
     (d.clusterDataset γ tC simC).leakage πC =
@@ -1207,61 +1161,24 @@ $\kappa$-weighted average linkage. -/
 theorem leakage_comp_eq (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
     (hsymm : ∀ x x', d.sim x x' = d.sim x' x) (πC : Fin K → Fin k) :
     d.leakage (πC ∘ γ) = (d.clusterDataset γ tC (d.averageLinkage γ)).leakage πC := by
-  set N : Fin K → Fin K → ℝ := fun A A' =>
-    ∑ x ∈ univ.filter (fun x => γ x = A), ∑ x' ∈ univ.filter (fun x' => γ x' = A'),
-      d.sim x x' * d.card x * d.card x' with hN
-  have hNs : ∀ A A', N A A' = N A' A := by
-    intro A A'
-    simp only [hN]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun x' _ => Finset.sum_congr rfl fun x _ => ?_
-    rw [hsymm]
-    ring
-  have hl : 2 * d.leakage (πC ∘ γ) = ∑ x, ∑ x', (if πC (γ x) = πC (γ x') then 0 else
-      d.sim x x' * d.card x * d.card x') :=
-    two_mul_sum_lt (fun x x' => if πC (γ x) = πC (γ x') then 0 else
-      d.sim x x' * d.card x * d.card x')
-      (fun x x' => by
-        by_cases h : πC (γ x) = πC (γ x')
-        · simp [h]
-        · simp only [h, Ne.symm h, ↓reduceIte, hsymm x x']
-          ring)
-      (fun x => by simp)
-  have hc : 2 * (d.clusterDataset γ tC (d.averageLinkage γ)).leakage πC =
-      ∑ A, ∑ A', (if πC A = πC A' then 0 else N A A') := by
-    have hterm : ∀ A A' : Fin K, (if πC A = πC A' then (0 : ℝ) else
-        d.averageLinkage γ A A' * d.clusterCard γ A * d.clusterCard γ A') =
-          if πC A = πC A' then 0 else N A A' := fun A A' => by
-      rw [averageLinkage_mul]
-    rw [← Finset.sum_congr rfl fun A _ => Finset.sum_congr rfl fun A' _ => hterm A A']
-    exact two_mul_sum_lt (fun A A' => if πC A = πC A' then 0 else
-      d.averageLinkage γ A A' * d.clusterCard γ A * d.clusterCard γ A')
-      (fun A A' => by
-        rw [hterm, hterm]
-        by_cases h : πC A = πC A'
-        · simp [h]
-        · simp only [h, Ne.symm h, ↓reduceIte, hNs A A'])
-      (fun A => by simp)
-  have hsplit : ∀ A A', (if πC A = πC A' then (0 : ℝ) else N A A') =
-      ∑ x ∈ univ.filter (fun x => γ x = A), ∑ x' ∈ univ.filter (fun x' => γ x' = A'),
-        (if πC (γ x) = πC (γ x') then 0 else d.sim x x' * d.card x * d.card x') := by
-    intro A A'
-    split_ifs with h
-    · refine (Finset.sum_eq_zero fun x hx => Finset.sum_eq_zero fun x' hx' => ?_).symm
-      rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2]
-      simp [h]
-    · refine Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun x' hx' => ?_
-      rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2]
-      simp [h]
-  have hdouble : ∑ A, ∑ A', (if πC A = πC A' then (0 : ℝ) else N A A') =
-      ∑ x, ∑ x', (if πC (γ x) = πC (γ x') then 0 else d.sim x x' * d.card x * d.card x') := by
-    simp only [hsplit]
-    rw [← Finset.sum_fiberwise univ γ]
-    refine Finset.sum_congr rfl fun A _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    exact Finset.sum_fiberwise univ γ _
-  linarith [hl, hc, hdouble]
+  have hw : ∀ x y, d.sim x y * d.card x * d.card y = d.sim y x * d.card y * d.card x :=
+    fun x y => by rw [hsymm x y, mul_right_comm]
+  have hwC : ∀ A B, d.averageLinkage γ A B * d.clusterCard γ A * d.clusterCard γ B =
+      d.averageLinkage γ B A * d.clusterCard γ B * d.clusterCard γ A := by
+    intro A B
+    rw [averageLinkage_mul, averageLinkage_mul, Finset.sum_comm]
+    exact Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun x _ => hw x y
+  rw [← mul_right_inj' (two_ne_zero : (2 : ℝ) ≠ 0), d.two_mul_leakage _ hw,
+    (d.clusterDataset γ tC (d.averageLinkage γ)).two_mul_leakage πC hwC]
+  simp only [clusterDataset, averageLinkage_mul, Finset.ite_zero_sum, Function.comp_apply]
+  rw [← Finset.sum_fiberwise univ γ]
+  refine Finset.sum_congr rfl fun A _ => ?_
+  symm
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun x hx => ?_
+  rw [← Finset.sum_fiberwise univ γ]
+  refine Finset.sum_congr rfl fun B _ => Finset.sum_congr rfl fun y hy => ?_
+  simp only [(mem_filter.mp hx).2, (mem_filter.mp hy).2]
 
 /-- **Bounds on the leakage of an unpacked split.** Let $d$ be a dataset with a symmetric
 similarity $\mathrm{sim}$ and cardinalities $\kappa$, let $\gamma$ assign its elements to
@@ -1292,38 +1209,32 @@ theorem leakage_comp_le_and_ge (γ : Fin d.size → Fin K) (tC : Fin K → ℕ)
         (d.clusterDataset γ tC simC).leakage πC ≤ d.leakage (πC ∘ γ)) := by
   have hmul : ∀ A A' : Fin K, (simC A A' * d.clusterCard γ A * d.clusterCard γ A' : ℝ) =
       ∑ x ∈ univ.filter (fun x => γ x = A), ∑ x' ∈ univ.filter (fun x' => γ x' = A'),
-        simC A A' * d.card x * d.card x' := by
+        simC (γ x) (γ x') * d.card x * d.card x' := by
     intro A A'
-    rw [clusterCard, clusterCard, Nat.cast_sum, Nat.cast_sum, mul_assoc, Finset.sum_mul_sum,
-      Finset.mul_sum]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun x' _ => ?_
-    ring
+    rw [clusterCard, clusterCard, Nat.cast_sum, Nat.cast_sum, mul_assoc, Finset.sum_mul_sum]
+    simp only [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x hx => Finset.sum_congr rfl fun x' hx' => ?_
+    rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2, mul_assoc]
+  let cost (f : Fin d.size → Fin d.size → ℝ) :=
+    ∑ p ∈ (univ : Finset (Fin K × Fin K)).filter (fun p => p.1 < p.2),
+      if πC p.1 = πC p.2 then 0 else
+        ∑ x ∈ univ.filter (fun x => γ x = p.1), ∑ y ∈ univ.filter (fun y => γ y = p.2),
+          f x y * d.card x * d.card y
+  have cost_mono (f g : Fin d.size → Fin d.size → ℝ)
+      (h : ∀ x y, γ x ≠ γ y → f x y ≤ g x y) : cost f ≤ cost g := by
+    refine Finset.sum_le_sum fun p hp => ?_
+    split_ifs
+    · exact le_rfl
+    · refine Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun y hy => ?_
+      have hne : γ x ≠ γ y := by
+        rw [(mem_filter.mp hx).2, (mem_filter.mp hy).2]
+        exact (mem_filter.mp hp).2.ne
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h x y hne)
+        (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
   rw [d.leakage_comp_eq γ tC hsymm πC, leakage_clusterDataset, leakage_clusterDataset]
-  constructor
-  · intro hle
-    refine Finset.sum_le_sum fun p hp => ?_
-    have hne : p.1 ≠ p.2 := ne_of_lt (mem_filter.mp hp).2
-    split_ifs
-    · exact le_rfl
-    · rw [averageLinkage_mul, hmul]
-      refine Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun x' hx' => ?_
-      have h := hle x x' (by rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2]; exact hne)
-      rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2] at h
-      have hc : (0 : ℝ) ≤ d.card x * d.card x' := by positivity
-      nlinarith
-  · intro hge
-    refine Finset.sum_le_sum fun p hp => ?_
-    have hne : p.1 ≠ p.2 := ne_of_lt (mem_filter.mp hp).2
-    split_ifs
-    · exact le_rfl
-    · rw [averageLinkage_mul, hmul]
-      refine Finset.sum_le_sum fun x hx => Finset.sum_le_sum fun x' hx' => ?_
-      have h := hge x x' (by rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2]; exact hne)
-      rw [(mem_filter.mp hx).2, (mem_filter.mp hx').2] at h
-      have hc : (0 : ℝ) ≤ d.card x * d.card x' := by positivity
-      nlinarith
+  simp only [averageLinkage_mul, hmul]
+  exact ⟨cost_mono d.sim (fun x y => simC (γ x) (γ y)),
+    cost_mono (fun x y => simC (γ x) (γ y)) d.sim⟩
 
 /-- **Average linkage between clusters of different types.** Let $d$ be a dataset whose
 similarity vanishes between elements of different entity types, let $\gamma$ assign its elements

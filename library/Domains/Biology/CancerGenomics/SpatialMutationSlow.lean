@@ -684,7 +684,7 @@ private lemma squeeze_laws {ν ρ : ℕ → ProbabilityMeasure ℝ} {μ : Probab
     (fun n => (measurable_cdfQuantile (ν n)).aemeasurable)
     (measurable_cdfQuantile μ).aemeasurable ht).tendsto
   have hmap (p : ProbabilityMeasure ℝ) :
-      (⟨U.map (cdfQuantile p), inferInstance⟩ : ProbabilityMeasure ℝ) = p :=
+      (U.map (cdfQuantile p)).toProbabilityMeasure = p :=
     Subtype.ext (map_cdfQuantile_restrict_Icc p)
   simpa only [hmap] using h
 

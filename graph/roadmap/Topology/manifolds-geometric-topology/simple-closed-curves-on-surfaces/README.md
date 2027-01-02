@@ -16,3 +16,5 @@ A double cover has either one circle above the curve, wrapping twice, or two cir
 - [Genus of a connected double cover of a compact surface](genus-of-a-double-cover-of-a-compact-surface.md)
 
 These are unbranched double covers. In the genus-two surface with a separating curve between two one-holed tori, a character that is nonzero on both sides gives two pieces of genus one with two boundary circles each, joined along both circles to a surface of genus three. A character that is zero on one side gives genus three as well, but there both circles above the curve separate.
+
+Each of these covers belongs to one chosen character. They are not the mod-two homology cover, which belongs to all characters together and has $2^{2g}$ sheets for a closed surface of genus $g$, so sixteen for genus two.

@@ -1,13 +1,18 @@
-# Length series of unambiguous language operations
+# Length series of an unambiguous regular expression
 
-For a language $L$ over a finite alphabet, use $L(z)=\sum_{n\ge0}\operatorname{countAtLength}(L,n)z^n$. Disjoint union gives the sum of the length series. If each word of $LM$ has one decomposition into an $L$ word and an $M$ word, the length series of $LM$ is $L(z)M(z)$.
+Let $r$ be an [unambiguous regular expression](unambiguous-regular-expression.md) over a finite alphabet, let $L$ be the language that $r$ denotes, and let $L(z)\in\mathbb Q[[z]]$ be the [length series](length-series-of-a-language.md) of $L$. Then there are polynomials $P,Q\in\mathbb Q[z]$ with $Q(0)=1$ and
 
-If $L$ excludes the empty word and every word in $L^*$ has a unique ordered factorisation into words of $L$, with zero factors allowed, the length series of $L^*$ is the formal inverse $(1-L(z))^{-1}$. Applying the rules throughout an unambiguous regular expression gives a rational length series.
+$$L(z)\,Q(z)=P(z).$$
 
-## Depends on
+So $L(z)=P(z)/Q(z)$ is a rational series.
 
-- [Count At Length](../../../../../TheoryOfComputation/undecidable-problems/extended-finite-automata/count-at-length.md)
-- [Language denoted by a regular expression](../../../../../TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
+See [Length series of a disjoint union of languages](length-series-of-a-disjoint-union.md), [Length series of an unambiguous product of languages](length-series-of-an-unambiguous-product.md) and [Length series of the Kleene star of a uniquely decodable language](length-series-of-a-kleene-star.md).
+
+## Proof sketch
+
+(outline; not compared with the source's proof)
+
+Apply the rules for [disjoint unions](length-series-of-a-disjoint-union.md), [unambiguous products](length-series-of-an-unambiguous-product.md) and [Kleene stars](length-series-of-a-kleene-star.md) throughout the unambiguous regular expression, except inside a product in which one factor denotes the empty language; such a product has the length series $0$.
 
 ## Sources
 

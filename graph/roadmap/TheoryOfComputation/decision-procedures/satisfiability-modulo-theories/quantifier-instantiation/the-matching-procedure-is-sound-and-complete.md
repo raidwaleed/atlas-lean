@@ -15,11 +15,11 @@ So the procedure finds all E-matches up to $E$-equality of the values. In partic
 
 ## Proof depends on
 
-- [Ground terms that are equal to a represented term of an E-graph](ground-terms-equal-to-a-represented-term.md), for the step from a pattern $f(p_1, \dots, p_n)$ to its arguments
+- [Soundness and completeness of the matching procedure for an arbitrary start set](matching-procedure-with-an-arbitrary-start-set.md)
 
 ## Expansion
 
-A good expansion proves both statements by induction on the pattern for a general third argument $S$ of the procedure. It also compares them with the claim in Section 2.1 of the paper of de Moura and Bjørner, which is stated for the start from $\emptyset$.
+The induction on the pattern for a general third argument $S$ of the procedure has a page of its own, listed under Proof depends on; the start from $\{\emptyset\}$ follows from it directly. It remains to compare both statements with the claim in Section 2.1 of the paper of de Moura and Bjørner, which is stated for the start from $\emptyset$.
 
 ## Sources
 

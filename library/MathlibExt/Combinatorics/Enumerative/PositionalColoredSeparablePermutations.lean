@@ -88,43 +88,26 @@ private theorem before_zero {f : ℕ → ℕ} (hb : Function.Bijective f) (ha : 
     exact ha.no2413 i (i + 1) z r (by omega) h hzr (by have := pos i (by omega); omega)
       (by omega) gap
 
--- All values below the first one occur in increasing order just after zero. A high
--- value interrupting this second run would lie in a 3142 pattern.
+-- The inverse of an avoiding permutation of ℕ is an avoider: 321 is its own inverse, and
+-- 2413 and 3142 are inverse to each other.
+private theorem Avoid.symm {e : Equiv.Perm ℕ} (h : Avoid e) : Avoid e.symm := by
+  have lt {i j : ℕ} (hij : i < j) : e (e.symm i) < e (e.symm j) := by simpa using hij
+  exact ⟨fun _ _ _ hab hbc hcb hba => h.no321 _ _ _ hcb hba (lt hab) (lt hbc),
+    fun _ _ _ _ hab hbc hcd hca had hdb =>
+      h.no3142 _ _ _ _ hca had hdb (lt hab) (lt hbc) (lt hcd),
+    fun _ _ _ _ hab hbc hcd hbd hda hac =>
+      h.no2413 _ _ _ _ hbd hda hac (lt hab) (lt hbc) (lt hcd)⟩
+
+-- If a bijective avoider f has f(z) = 0, all values below f(0) occur in increasing order just
+-- after zero. This is `before_zero` for the inverse, which sends 0 to z and f(0) to 0.
 private theorem after_zero {f : ℕ → ℕ} (hb : Function.Bijective f) (ha : Avoid f)
-    {z : ℕ} (hz : f z = 0) (hu : 0 < f 0) : ∀ j < f 0, f (z + j) = j := by
-  have hzpos : 0 < z := Nat.pos_of_ne_zero (fun e => hu.ne' (e ▸ hz))
-  have pre := before_zero hb ha hz
-  intro j
-  induction j with
-  | zero => simp [hz]
-  | succ j ih =>
-    intro h
-    have prev := ih (by omega)
-    obtain ⟨r, hr⟩ := hb.2 (j + 1)
-    have hrz : z ≤ r := by
-      by_contra! hlt
-      have := pre r hlt
-      omega
-    have hbefore : z + j < r := by
-      rcases lt_trichotomy r (z + j) with lt | eq | gt
-      · exact (ha.no321 0 r (z + j) (by omega) lt (by omega) (by omega)).elim
-      · rw [eq, prev] at hr
-        omega
-      · exact gt
-    let i := z + j + 1
-    by_cases hi : r = i
-    · simpa [hi, i, Nat.add_assoc] using hr
-    have hir : i < r := by dsimp [i] at *; omega
-    have h0i : 0 < i := by dsimp [i]; omega
-    have hi0 := hb.1.ne h0i.ne
-    have hiprev : f (z + j) ≠ f i := hb.1.ne (Nat.lt_succ_self (z + j)).ne
-    have hir' := hb.1.ne hir.ne
-    exfalso
-    rcases lt_or_gt_of_ne (Ne.symm hi0) with low | high
-    · by_cases hlow : f i < j
-      · exact ha.no321 0 (z + j) i (by omega) (by dsimp [i]; omega) (by omega) (by omega)
-      · exact ha.no321 0 i r h0i hir (by omega) low
-    · exact ha.no3142 0 z i r hzpos (by dsimp [i]; omega) hir (by omega) (by omega) high
+    {z : ℕ} (hz : f z = 0) : ∀ j < f 0, f (z + j) = j := by
+  let e := Equiv.ofBijective f hb
+  have he : Avoid e := ha
+  intro j hj
+  have h := before_zero e.symm.bijective he.symm (e.symm_apply_apply 0) j hj
+  rw [e.symm_apply_eq.2 hz.symm] at h
+  exact h ▸ e.apply_symm_apply j
 
 -- Prepend the interval [0,z+u), written [u,u+z) followed by [0,u).
 private def join (z u : ℕ) (f : ℕ → ℕ) (i : ℕ) : ℕ :=
@@ -155,45 +138,38 @@ private theorem join_avoid (z u : ℕ) {f : ℕ → ℕ} (h : Avoid f) : Avoid (
   let g := join z u f
   have right {i : ℕ} (hi : z + u ≤ i) : g i = z + u + f (i - (z + u)) := by
     simp [g, join, show ¬ i < z by omega, Nat.not_lt.mpr hi]
-  have cross {i j : ℕ} (hi : i < z + u) (hj : z + u ≤ j) : g i < g j := by
+  -- Left block: a descent leaves the first run, with values at least u, for the second, below u.
+  have inv {i j : ℕ} (hij : i < j) (hj : j < z + u) (hji : g j < g i) :
+      i < z ∧ z ≤ j ∧ g j < u ∧ u ≤ g i := by
+    dsimp [g, join] at hji ⊢
+    split_ifs at hji ⊢ <;> omega
+  -- Right block: a descent ending there starts there, and `g` compares its positions as `f` does.
+  have back {i j : ℕ} (hj : z + u ≤ j) (hji : g j < g i) : z + u ≤ i := by
+    by_contra! hi
     have : g i < z + u := join_left f hi
-    rw [right hj]; omega
-  have inv {i j : ℕ} (hij : i < j) (hj : j < z + u) (hji : g j < g i) : i < z ∧ z ≤ j := by
-    dsimp [g, join] at hji
-    split_ifs at hji <;> omega
+    rw [right hj] at hji; omega
+  have lift {i j : ℕ} (hi : z + u ≤ i) (hj : z + u ≤ j) (hij : g i < g j) :
+      f (i - (z + u)) < f (j - (z + u)) := by
+    rw [right hi, right hj] at hij; omega
   change Avoid g
   constructor
   · intro a b c hab hbc hcb hba
-    by_cases hc : c < z + u
+    rcases lt_or_ge c (z + u) with hc | hc
     · have := inv hbc hc hcb; have := inv hab (by omega) hba; omega
-    · by_cases hb : b < z + u
-      · exact (cross hb (by omega)).asymm hcb
-      by_cases ha : a < z + u
-      · exact (cross ha (by omega)).asymm hba
-      rw [right (by omega), right (by omega)] at hcb hba
-      exact h.no321 _ _ _ (by omega) (by omega) (Nat.lt_of_add_lt_add_left hcb)
-        (Nat.lt_of_add_lt_add_left hba)
+    · have hb := back hc hcb; have ha := back hb hba
+      exact h.no321 _ _ _ (by omega) (by omega) (lift hc hb hcb) (lift hb ha hba)
   · intro a b c d hab hbc hcd hca had hdb
-    by_cases hd : d < z + u
-    · obtain ⟨haz, _⟩ := inv (hab.trans hbc) (by omega) hca
-      obtain ⟨_, hzd⟩ := inv (hbc.trans hcd) hd hdb
-      simp [g, join, haz, Nat.not_lt.mpr hzd, hd] at had
-      omega
-    · by_cases hb : b < z + u
-      · exact (cross hb (by omega)).asymm hdb
-      by_cases ha : a < z + u
-      · exact (cross ha (by omega)).asymm hca
-      rw [right (by omega), right (by omega)] at hca had hdb
-      exact h.no2413 _ _ _ _ (by omega) (by omega) (by omega) (Nat.lt_of_add_lt_add_left hca)
-        (Nat.lt_of_add_lt_add_left had) (Nat.lt_of_add_lt_add_left hdb)
+    rcases lt_or_ge d (z + u) with hd | hd
+    · have := inv (hab.trans hbc) (by omega) hca; have := inv (hbc.trans hcd) hd hdb; omega
+    · have hb := back hd hdb; have hc := hb.trans hbc.le; have ha := back hc hca
+      exact h.no2413 _ _ _ _ (by omega) (by omega) (by omega)
+        (lift hc ha hca) (lift ha hd had) (lift hd hb hdb)
   · intro a b c d hab hbc hcd hbd hda hac
-    by_cases hd : d < z + u
+    rcases lt_or_ge d (z + u) with hd | hd
     · have := inv hab (by omega) (hbd.trans hda); have := inv hcd hd (hda.trans hac); omega
-    · by_cases ha : a < z + u
-      · exact (cross ha (by omega)).asymm hda
-      rw [right (by omega), right (by omega)] at hbd hda hac
-      exact h.no3142 _ _ _ _ (by omega) (by omega) (by omega) (Nat.lt_of_add_lt_add_left hbd)
-        (Nat.lt_of_add_lt_add_left hda) (Nat.lt_of_add_lt_add_left hac)
+    · have ha := back hd hda; have hb := ha.trans hab.le; have hc := hb.trans hbc.le
+      exact h.no3142 _ _ _ _ (by omega) (by omega) (by omega)
+        (lift hb hd hbd) (lift hd ha hda) (lift ha hc hac)
 
 -- The color specifies where the two increasing runs meet. A singleton has one color;
 -- every larger block rotates by at least one position and by less than its length.
@@ -363,7 +339,7 @@ private theorem assemble_surjective (n : ℕ) : Function.Surjective (assemble (n
     have := w.fixed z h
     omega
   have pre := before_zero w.bij w.avoid hz
-  have post := after_zero w.bij w.avoid hz hu
+  have post := after_zero w.bij w.avoid hz
   have last := pre (z - 1) (by omega)
   have upper := w.lt (show z - 1 < n + 1 by omega)
   change w.val (z - 1) = u + (z - 1) at last
@@ -405,36 +381,29 @@ private def toWord {n : ℕ} (p : Good n) : Word n where
   bij := extend_bij p.val
   fixed i hi := dite_eq_right (by omega)
   avoid := by
-    have bound (i j : ℕ) (hij : i < j) (hj : n ≤ j) : extend p.val i < extend p.val j := by
-      simp only [extend, dite_eq_right (by omega : ¬ j < n)]
-      split_ifs with hi
-      · exact (p.val ⟨i, hi⟩).isLt.trans_le hj
-      · exact hij
+    -- A descent ends below n, and below n `extend` compares positions as the permutation does.
+    have last {i j : ℕ} (hij : i < j) (hji : extend p.val j < extend p.val i) : j < n := by
+      by_contra! hj
+      simp only [extend, dite_eq_right (by omega : ¬ j < n)] at hji
+      split_ifs at hji with hi
+      · exact (hji.trans (p.val ⟨i, hi⟩).isLt).not_ge hj
+      · exact hij.asymm hji
+    have low {i j : ℕ} (hi : i < n) (hj : j < n) (hij : extend p.val i < extend p.val j) :
+        p.val ⟨i, hi⟩ < p.val ⟨j, hj⟩ := by simpa [extend, hi, hj] using hij
     constructor
     · intro a b c hab hbc hcb hba
-      by_cases hc : c < n
-      · exact p.property.1 ⟨⟨a, by omega⟩, ⟨b, by omega⟩, ⟨c, hc⟩, hab, hbc,
-          by simpa [extend, hc, show b < n by omega] using hcb,
-          by simpa [extend, show b < n by omega, show a < n by omega] using hba⟩
-      · exact (bound b c hbc (by omega)).asymm hcb
+      have hc := last hbc hcb; have hb := hbc.trans hc; have ha := hab.trans hb
+      exact p.property.1 ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, hab, hbc, low hc hb hcb, low hb ha hba⟩
     · intro a b c d hab hbc hcd hca had hdb
-      by_cases hd : d < n
-      · have ha : a < n := by omega
-        have hb : b < n := by omega
-        have hc : c < n := by omega
-        exact p.property.2.1 ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, hab, hbc, hcd,
-          by simpa [extend, ha, hc] using hca, by simpa [extend, ha, hd] using had,
-          by simpa [extend, hd, hb] using hdb⟩
-      · exact (bound b d (by omega) (by omega)).asymm hdb
+      have hd := last (hbc.trans hcd) hdb
+      have hc := hcd.trans hd; have hb := hbc.trans hc; have ha := hab.trans hb
+      exact p.property.2.1 ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, hab, hbc, hcd,
+        low hc ha hca, low ha hd had, low hd hb hdb⟩
     · intro a b c d hab hbc hcd hbd hda hac
-      by_cases hd : d < n
-      · have ha : a < n := by omega
-        have hb : b < n := by omega
-        have hc : c < n := by omega
-        exact p.property.2.2 ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, hab, hbc, hcd,
-          by simpa [extend, hb, hd] using hbd, by simpa [extend, hd, ha] using hda,
-          by simpa [extend, ha, hc] using hac⟩
-      · exact (bound a d (by omega) (by omega)).asymm hda
+      have hd := last (hab.trans (hbc.trans hcd)) hda
+      have hc := hcd.trans hd; have hb := hbc.trans hc; have ha := hab.trans hb
+      exact p.property.2.2 ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨c, hc⟩, ⟨d, hd⟩, hab, hbc, hcd,
+        low hb hd hbd, low hd ha hda, low ha hc hac⟩
 
 private theorem equiv_word (n : ℕ) : Nat.card (Good n) = Nat.card (Word n) := by
   apply Nat.card_congr (Equiv.ofBijective toWord ?_)

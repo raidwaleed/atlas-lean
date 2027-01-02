@@ -1,5 +1,9 @@
 # Bundle classification prerequisites
 
+Mathematics Subject Classification (MSC2020): 55R15.
+
+- [Classification of bundles and fibrations: core results](classification-of-bundles-core-results.md)
+
 ## Bundles and pullbacks
 
 - [Numerable covers by positive loci](numerable-covers-by-positive-loci.md)
@@ -18,19 +22,25 @@
 - [Pullback of principal bundles and of their classes](pullback-of-principal-bundle-classes.md)
 - [Local charts of associated bundles](local-charts-of-associated-bundles.md)
 - [Morphisms of principal bundles are isomorphisms](principal-bundle-morphism.md)
+- [Extending principal bundle morphisms across a CW pair](principal-bundle-morphism-extension.md)
+- [Principal bundles over a CW cylinder](principal-bundle-cylinder.md)
 - [Homotopy invariance of principal bundle pullback](principal-bundle-homotopy.md)
 - [Homotopic maps give isomorphic complex bundle pullbacks](complex-bundle-homotopy.md)
 
 ## Classifying spaces and frames
 
+- [Equivariant maps are sections of the associated bundle](equivariant-maps-and-sections-of-associated-bundles.md)
 - [Extending equivariant maps from a restricted principal bundle](equivariant-map-extension.md)
 - [Classifying principal bundles by a weakly contractible total space](principal-bundle-classification.md)
 - [Unitary frames of a complex vector bundle](unitary-frames.md)
 - [Hermitian metrics on numerable complex vector bundles](complex-bundle-metric.md)
 - [Unitary frames and complex bundle classes](unitary-frame-correspondence.md)
 - [The tautological complex bundle in the Grassmannian model](tautological-complex-bundle.md)
+- [The tautological bundle over the infinite Grassmannian is locally trivial](tautological-bundle-local-trivializations.md)
 - [Connectivity of finite complex Stiefel manifolds](complex-stiefel-connectivity.md)
-- [The contractible complex Stiefel space](complex-stiefel-contractibility.md)
+- [Relative smooth triangulations of complex frame manifolds](relative-smooth-triangulations-of-complex-frame-manifolds.md)
+- [A compatible CW exhaustion of stable complex frames](a-compatible-cw-exhaustion-of-stable-complex-frames.md)
+- [Local unitary gauges in the weak Grassmannian union](local-unitary-gauges-in-the-weak-grassmannian-union.md)
 
 ## Complex bundle conventions
 

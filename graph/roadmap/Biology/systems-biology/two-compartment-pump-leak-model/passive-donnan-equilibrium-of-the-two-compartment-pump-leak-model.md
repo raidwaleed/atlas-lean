@@ -16,7 +16,7 @@ $$[\mathrm{Cl}]_j^{eq} = \tfrac12\big(O_e + (z_j - 1)\xi_j\big), \qquad [\mathrm
 
 $$w_j^{eq} = \frac{X_j}{\xi_j}, \qquad V_j^{eq} = \frac{RT}{F}\ln\frac{O_e + (z_j-1)\xi_j}{2[\mathrm{Cl}]_e}.$$
 
-## Expansion
+## Proof sketch
 
 Setting the ion fluxes to zero in both compartments and using that at least two conductances per ion are positive forces $V_j^{eq} = E_{\mathrm{ion},j}^{eq}$ for every ion and both compartments (Eq. 14): each ion is in electrochemical equilibrium with the bath, so $[\mathrm{Na}]_j/[\mathrm{Na}]_e = [\mathrm{K}]_j/[\mathrm{K}]_e = [\mathrm{Cl}]_e/[\mathrm{Cl}]_j$ (the Donnan ratio). Zero water flux with at least two positive water permeabilities forces equal osmolarities, $[\mathrm{Na}]_j + [\mathrm{K}]_j + [\mathrm{Cl}]_j + [X]_j = O_e$ (Eq. 17). Electroneutrality, $[\mathrm{Na}]_j + [\mathrm{K}]_j - [\mathrm{Cl}]_j + z_j[X]_j = 0$, combined with osmotic balance gives $[\mathrm{Cl}]_j = \tfrac12(O_e + (z_j-1)[X]_j)$ and $[\mathrm{Na}]_j + [\mathrm{K}]_j = \tfrac12(O_e - (z_j+1)[X]_j)$. The Donnan ratio gives $[\mathrm{Cl}]_j([\mathrm{Na}]_j + [\mathrm{K}]_j) = C_{eq}^2$, i.e.
 

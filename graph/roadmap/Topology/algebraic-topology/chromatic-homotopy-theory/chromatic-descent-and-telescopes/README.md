@@ -20,7 +20,6 @@ This chapter extends Chromatic homotopy theory with Nishida nilpotence, Morava s
 - [Testing the height-$n$ comparison on one telescope](single-telescope-comparison-criterion.md)
 - [Sphere test for the finite chromatic localization comparison](finite-localization-sphere-test.md)
 - [Height-one telescope theorem](height-one-telescope-theorem.md)
-- [Equivalent forms of the telescope statement at one height](telescope-statement-at-one-height.md)
 - [Ravenel telescope conjecture](ravenel-telescope-conjecture.md)
 - [Presentation of the graded Morava stabilizer algebra](morava-stabilizer-algebra-presentation.md)
 - [Specializing Morava stabilizer Ext at v_n = 1](morava-stabilizer-ext-specialization.md)

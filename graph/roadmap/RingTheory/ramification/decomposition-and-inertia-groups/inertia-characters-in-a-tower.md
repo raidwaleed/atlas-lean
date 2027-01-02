@@ -42,7 +42,7 @@ $\mathfrak{m}_K \mathcal{O}_M = \mathfrak{m}_M^{e(M/K)}$
 ## Sources
 
 - The Stacks Project, commit a04446e57ec1fbc252a871afcec7752fb2807b14,
-  <https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/more-algebra.tex>,
+  more-algebra.tex,
   Section 15.114, "Galois extensions and ramification" (displays quoted inline; the source's $M/L/K$ is $L/M/K$ here):
   - Lemma 15.114.11 (Tag 0BU7), <https://stacks.math.columbia.edu/tag/0BU7>: "Let $A$ be a discrete valuation ring
     with fraction field $K$. Let $M/L/K$ be a tower with $M/K$ and $L/K$ finite Galois. Let $C$, $B$ be the integral

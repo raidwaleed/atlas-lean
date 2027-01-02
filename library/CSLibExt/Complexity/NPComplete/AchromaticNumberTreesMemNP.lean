@@ -90,7 +90,7 @@ private theorem key_getElem {R : List VRec} {n : ℕ} (hl : R.length = n)
   exact h
 
 -- A simple edge list has one edge of the graph per entry.
-private theorem card_edgeSet {n k : ℕ} {es : List (ℕ × ℕ)}
+public theorem card_edgeSet {n k : ℕ} {es : List (ℕ × ℕ)}
     (hw : AchromaticNumber.WellFormed (n, es, k)) :
     Nat.card (Cslib.Complexity.Karp.edgeGraph n es).edgeSet = es.length := by
   classical

@@ -36,4 +36,4 @@ $$
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=199), §7.1, (7.1)–(7.3), printed p. 187 (notation, Schwartz condition and normalization), and Lemma 7.1, first identity of (7.4) and its proof, p. 188.
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=15), World Scientific, 2001, §11.5, Definition 11.24, (11.18), and Proposition 11.25(b), (11.20), printed pp. 301–302.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, §11.5, Definition 11.24, (11.18), and Proposition 11.25(b), (11.20), printed pp. 301–302.

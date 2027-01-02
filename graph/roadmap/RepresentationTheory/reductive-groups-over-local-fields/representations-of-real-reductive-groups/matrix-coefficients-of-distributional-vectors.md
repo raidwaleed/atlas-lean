@@ -4,7 +4,7 @@ Let $G$ be a real reductive group, and let $U^{\infty}$ and $V^{\infty}$ be [Cas
 
 ## Expansion
 
-Pages needed: the integration of Schwartz densities against a Hilbert representation whose smoothing is $U^{\infty}$ (the source's Lemmas 3.1 and 3.2); the continuity of the resulting bilinear maps and of the extended matrix coefficient map (Lemmas 3.3 to 3.6); the quotient of a smooth Fréchet representation of moderate growth by the kernel of a map into a Casselman–Wallach representation (Lemma 3.7); transposes of topological homomorphisms between nuclear Fréchet spaces (Lemma 3.8); and, for real reductive groups in Sun and Zhu's sense, the facts of the Casselman–Wallach theory that the proof uses directly: each Casselman–Wallach representation arises by smoothing a representation on a Hilbert space, and its space is nuclear Fréchet. The source takes these facts from Wallach, *Real Reductive Groups II*, Chapter 11 (not read; unverified).
+Pages needed: the integration of Schwartz densities against a Hilbert representation whose smoothing is $U^{\infty}$ (the source's Lemmas 3.1 and 3.2); the continuity of the resulting bilinear maps and of the extended matrix coefficient map (Lemmas 3.3 to 3.6); the quotient of a smooth Fréchet representation of moderate growth by the kernel of a map into a Casselman–Wallach representation (Lemma 3.7); the identification of the matrix coefficient map with a strong transpose, including the tensor product topologies (compare Sun and Zhu, arXiv:0903.1409v6, Lemma 3.8 (not read; unverified)); and, for real reductive groups in Sun and Zhu's sense, the facts of the Casselman–Wallach theory that the proof uses directly: each Casselman–Wallach representation arises by smoothing a representation on a Hilbert space, and its space is nuclear Fréchet. The source takes these facts from Wallach, *Real Reductive Groups II*, Chapter 11 (not read; unverified).
 
 ## Depends on
 
@@ -15,6 +15,8 @@ Pages needed: the integration of Schwartz densities against a Hilbert representa
 ## Proof depends on
 
 - [Casselman–Wallach globalization theorem](casselman-wallach-globalization.md)
+- [Nuclear, Montel and Schwartz spaces: core results](../../../Analysis/banach-spaces/topological-vector-spaces/nuclear-montel-and-schwartz-spaces/core-results.md), item 4, for relative compactness of bounded sets in a nuclear Fréchet space
+- [Closed range and openness of a strong transpose](closed-range-strong-transpose.md), for the topological homomorphism and closed image after passing to strong duals
 
 ## Sources
 

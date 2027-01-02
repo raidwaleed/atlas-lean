@@ -13,12 +13,11 @@ import all CSLibExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespanMemNP
 /-!
 # Tests for the unit open-shop verifier
 
-Exercise the raw certificate checks as well as the public membership result.
+Exercise the decoded certificate checks as well as the public membership result.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespan
 
-open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.UnitFlowShopPrecedenceMakespan
   (UnitFlowShopPrecedenceMakespanInstance)
 
@@ -26,11 +25,10 @@ example : unitOpenShopPrecedenceMakespanDec ∈ Cslib.Complexity.NP :=
   unitOpenShopPrecedenceMakespan_mem_NP
 
 -- No operation needs a time, despite the large machine count.
-example : verify (bitEncode ((1024, [], [], 0) : UnitFlowShopPrecedenceMakespanInstance), []) =
-    true := by decide
+example : verify ((1024, [], [], 0), []) = true := by decide
 
-private def jobs (arcs : List (ℕ × ℕ)) :=
-  bitEncode ((2, [[1, 1], [1, 1]], arcs, 4) : UnitFlowShopPrecedenceMakespanInstance)
+private def jobs (arcs : List (ℕ × ℕ)) : UnitFlowShopPrecedenceMakespanInstance :=
+  (2, [[1, 1], [1, 1]], arcs, 4)
 
 -- Simultaneous starts are allowed exactly when neither machine nor job is shared.
 private def swapTimes := certificate (fun k j : Fin 2 => (k.val + j.val) % 2)
@@ -47,9 +45,15 @@ example : verify (jobs [(0, 1)], serial) = true := by decide
 example : verify (jobs [(0, 1), (1, 0)], serial) = false := by decide
 example : verify (jobs [(0, 2)], serial) = false := by decide
 
+-- A missing row, a missing operation and a start at the deadline all fail.
+example : verify (jobs [], []) = false := by decide
+example : verify ((1, [[1]], [], 1), [(0, [])]) = false := by decide
+example : verify ((1, [[1]], [], 1), [(0, [(0, 1)])]) = false := by decide
+
 -- Duplicate or out-of-range position tags cannot hide a collision.
-example : numbered (bitEncode ([(0, 1), (0, 2)] : List (ℕ × ℕ))) = false := by decide
-example : numbered (bitEncode ([(0, 1), (2, 2)] : List (ℕ × ℕ))) = false := by decide
-example : verify ([true], []) = false := by decide
+example : numbered 2 [(0, 1), (0, 2)] = false := by decide
+example : numbered 2 [(0, 1), (2, 2)] = false := by decide
+
+example : unitOpenShopPrecedenceMakespanDec [true] = false := by rfl
 
 end MetaMathlibExt.Complexity.NPComplete.UnitOpenShopPrecedenceMakespan

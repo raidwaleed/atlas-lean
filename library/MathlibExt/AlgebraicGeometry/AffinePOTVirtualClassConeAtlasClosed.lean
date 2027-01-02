@@ -36,24 +36,10 @@ variable {R : Type} [CommRing R]
 
 private lemma homology_zero_iff (S : ShortComplex (ModuleCat R)) (c : S.cycles) :
     S.homologyπ c = 0 ↔ ∃ x : S.X₁, S.f x = S.iCycles c := by
-  have hi : S.moduleCatLeftHomologyData.i (S.moduleCatCyclesIso.hom c) =
-      S.iCycles c := congr($(S.moduleCatCyclesIso_hom_i) c)
-  have hp : S.moduleCatHomologyIso.hom (S.homologyπ c) =
-      S.moduleCatLeftHomologyData.π (S.moduleCatCyclesIso.hom c) :=
-    congr($(S.π_moduleCatCyclesIso_hom) c)
-  rw [← (ModuleCat.mono_iff_injective S.moduleCatHomologyIso.hom).mp inferInstance
-    |>.eq_iff, map_zero, hp]
-  change (LinearMap.range S.moduleCatToCycles).mkQ (S.moduleCatCyclesIso.hom c) = 0 ↔ _
-  rw [Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  constructor
-  · rintro ⟨x, hx⟩
-    have he : S.f x = S.moduleCatLeftHomologyData.i (S.moduleCatCyclesIso.hom c) :=
-      congr(Subtype.val $hx)
-    exact ⟨x, he.trans hi⟩
-  · rintro ⟨x, hx⟩
-    refine ⟨x, ?_⟩
-    apply Subtype.ext
-    exact hx.trans hi.symm
+  rw [← (ModuleCat.mono_iff_injective S.homologyι).mp inferInstance |>.eq_iff,
+    map_zero, ← ModuleCat.comp_apply, S.homology_π_ι, ModuleCat.comp_apply,
+    S.moduleCat_pOpcycles_eq_zero_iff]
+  rfl
 
 private lemma homology_mono_lift {K L : CochainComplex (ModuleCat R) ℤ}
     (φ : K ⟶ L) (j : ℤ) [Mono (HomologicalComplex.homologyMap φ j)]
@@ -70,10 +56,7 @@ private lemma homology_mono_lift {K L : CochainComplex (ModuleCat R) ℤ}
     refine ⟨y, ?_⟩
     change L.d ((ComplexShape.up ℤ).prev j) j y =
       L.iCycles j (HomologicalComplex.cyclesMap φ j c)
-    have hi := congr($(HomologicalComplex.cyclesMap_i φ j) c)
-    change L.iCycles j (HomologicalComplex.cyclesMap φ j c) = φ.f j (K.iCycles j c) at hi
-    rw [hi, hc]
-    exact hy.symm
+    rw [← ModuleCat.comp_apply, HomologicalComplex.cyclesMap_i, ModuleCat.comp_apply, hc, hy]
   have hz : K.homologyπ j c = 0 := by
     apply (ModuleCat.mono_iff_injective (HomologicalComplex.homologyMap φ j)).mp
       inferInstance
@@ -103,10 +86,8 @@ private lemma homology_epi_lift {K L : CochainComplex (ModuleCat R) ℤ}
   · exact congr($(K.iCycles_d j ((ComplexShape.up ℤ).next j)) a)
   · change L.d ((ComplexShape.up ℤ).prev j) j z =
       L.iCycles j (HomologicalComplex.cyclesMap φ j a - c) at hz
-    rw [map_sub] at hz
-    have hi := congr($(HomologicalComplex.cyclesMap_i φ j) a)
-    change L.iCycles j (HomologicalComplex.cyclesMap φ j a) = φ.f j (K.iCycles j a) at hi
-    rw [hi, hc] at hz
+    rw [map_sub, ← ModuleCat.comp_apply, HomologicalComplex.cyclesMap_i,
+      ModuleCat.comp_apply, hc] at hz
     exact hz.symm
 
 open _root_.CategoryTheory.Limits
@@ -180,9 +161,8 @@ private lemma zeroIso_map {M N M' N' : ModuleCat R}
 private lemma d_negativeIso {M N : ModuleCat R} (f : M ⟶ N) :
     (CochainComplex.mappingCone (singleMap f)).d (-1) 0 ≫ (zeroIso f).hom =
       (negativeIso f).hom ≫ f := by
-  rw [← cancel_epi (negativeIso f).inv]
-  rw [← Category.assoc, negativeIso_d]
-  simp
+  exact (CommSq.horiz_inv (f := (negativeIso f).symm) (i := (zeroIso f).symm)
+    ⟨negativeIso_d f⟩).w.symm
 
 private lemma twoTerm_mono_lift {M N M' N' : ModuleCat R}
     (f : M ⟶ N) (g : M' ⟶ N') (a : M ⟶ M') (b : N ⟶ N')
@@ -191,30 +171,13 @@ private lemma twoTerm_mono_lift {M N M' N' : ModuleCat R}
       (map (singleMap f) (singleMap g) (singleMap a) (singleMap b) h) 0)]
     (x : N) (y : M') (hy : b x = g y) : ∃ z : M, f z = x := by
   let φ := map (singleMap f) (singleMap g) (singleMap a) (singleMap b) h
-  have hx : (CochainComplex.mappingCone (singleMap f)).d 0 (0 + 1)
-      ((zeroIso f).inv x) = 0 := by rw [show (0 : ℤ) + 1 = 1 by rfl, cone_d_zero]; rfl
-  have he : φ.f 0 ((zeroIso f).inv x) =
-      (CochainComplex.mappingCone (singleMap g)).d (0 - 1) 0
-        ((negativeIso g).inv y) := by
-    have h₁ := congr($(zeroIso_map f g a b h) x)
-    have h₂ := congr($(negativeIso_d g) y)
-    change φ.f 0 ((zeroIso f).inv x) = (zeroIso g).inv (b x) at h₁
-    change (CochainComplex.mappingCone (singleMap g)).d (-1) 0
-      ((negativeIso g).inv y) = (zeroIso g).inv (g y) at h₂
-    rw [hy] at h₁
-    exact h₁.trans h₂.symm
-  have hl : ∀ (x : (CochainComplex.mappingCone (singleMap f)).X 0)
-      (_ : (CochainComplex.mappingCone (singleMap f)).d 0
-        ((ComplexShape.up ℤ).next 0) x = 0)
-      (y : (CochainComplex.mappingCone (singleMap g)).X ((ComplexShape.up ℤ).prev 0)),
-      φ.f 0 x = (CochainComplex.mappingCone (singleMap g)).d
-        ((ComplexShape.up ℤ).prev 0) 0 y →
-      ∃ z : (CochainComplex.mappingCone (singleMap f)).X ((ComplexShape.up ℤ).prev 0),
-        (CochainComplex.mappingCone (singleMap f)).d ((ComplexShape.up ℤ).prev 0) 0 z = x :=
-    homology_mono_lift φ 0
+  have hl := homology_mono_lift φ 0
   rw [ComplexShape.next_eq' (ComplexShape.up ℤ) (show (ComplexShape.up ℤ).Rel 0 1 from rfl),
     ComplexShape.prev_eq' (ComplexShape.up ℤ) (show (ComplexShape.up ℤ).Rel (-1) 0 from rfl)] at hl
-  obtain ⟨z, hz⟩ := hl _ hx _ he
+  obtain ⟨z, hz⟩ := hl ((zeroIso f).inv x) (by rw [cone_d_zero]; rfl)
+    ((negativeIso g).inv y) (by
+      rw [← ModuleCat.comp_apply, ← ModuleCat.comp_apply, negativeIso_d g]
+      simpa only [ModuleCat.comp_apply, hy] using congr($(zeroIso_map f g a b h) x))
   refine ⟨(negativeIso f).hom z, ?_⟩
   have hd := congr($(d_negativeIso f) z)
   simpa only [ModuleCat.comp_apply, hz, Iso.inv_hom_id_apply] using hd.symm
@@ -226,24 +189,12 @@ private lemma twoTerm_epi_lift {M N M' N' : ModuleCat R}
       (map (singleMap f) (singleMap g) (singleMap a) (singleMap b) h) (-1))]
     (y : M') (hy : g y = 0) : ∃ z : M, f z = 0 ∧ a z = y := by
   let φ := map (singleMap f) (singleMap g) (singleMap a) (singleMap b) h
-  have hx : (CochainComplex.mappingCone (singleMap g)).d (-1) (-1 + 1)
-      ((negativeIso g).inv y) = 0 := by
-    change (CochainComplex.mappingCone (singleMap g)).d (-1) 0 _ = 0
-    have hd := congr($(negativeIso_d g) y)
-    simpa only [ModuleCat.comp_apply, hy, map_zero] using hd
-  have hl : ∀ (y : (CochainComplex.mappingCone (singleMap g)).X (-1)),
-      (CochainComplex.mappingCone (singleMap g)).d (-1)
-        ((ComplexShape.up ℤ).next (-1)) y = 0 →
-      ∃ (x : (CochainComplex.mappingCone (singleMap f)).X (-1))
-        (z : (CochainComplex.mappingCone (singleMap g)).X ((ComplexShape.up ℤ).prev (-1))),
-        (CochainComplex.mappingCone (singleMap f)).d (-1)
-          ((ComplexShape.up ℤ).next (-1)) x = 0 ∧
-        φ.f (-1) x - y = (CochainComplex.mappingCone (singleMap g)).d
-          ((ComplexShape.up ℤ).prev (-1)) (-1) z := homology_epi_lift φ (-1)
+  have hl := homology_epi_lift φ (-1)
   rw [ComplexShape.next_eq' (ComplexShape.up ℤ) (show (ComplexShape.up ℤ).Rel (-1) 0 from rfl),
     ComplexShape.prev_eq' (ComplexShape.up ℤ)
       (show (ComplexShape.up ℤ).Rel (-2) (-1) from rfl)] at hl
-  obtain ⟨x, z, hx, hz⟩ := hl _ hx
+  obtain ⟨x, z, hx, hz⟩ := hl ((negativeIso g).inv y) (by
+    simpa only [ModuleCat.comp_apply, hy, map_zero] using congr($(negativeIso_d g) y))
   have he : φ.f (-1) x = (negativeIso g).inv y := by
     rw [cone_d_before] at hz
     change φ.f (-1) x - (negativeIso g).inv y = 0 at hz
@@ -251,15 +202,10 @@ private lemma twoTerm_epi_lift {M N M' N' : ModuleCat R}
   refine ⟨(negativeIso f).hom x, ?_, ?_⟩
   · have hd := congr($(d_negativeIso f) x)
     simpa only [ModuleCat.comp_apply, hx, map_zero] using hd.symm
-  · have hm : φ.f (-1) ≫ (negativeIso g).hom = (negativeIso f).hom ≫ a := by
-      rw [← cancel_epi (negativeIso f).inv]
-      change (negativeIso f).inv ≫
-        (map (singleMap f) (singleMap g) (singleMap a) (singleMap b) h).f (-1) ≫
-          (negativeIso g).hom = _
-      rw [← Category.assoc, negativeIso_map]
-      simp
-    have hm' := congr($hm x)
-    simpa only [ModuleCat.comp_apply, he, Iso.inv_hom_id_apply] using hm'.symm
+  · have hm : (negativeIso f).hom ≫ a = φ.f (-1) ≫ (negativeIso g).hom :=
+      (CommSq.horiz_inv (f := (negativeIso f).symm) (i := (negativeIso g).symm)
+        ⟨negativeIso_map f g a b h⟩).w
+    simpa only [ModuleCat.comp_apply, he, Iso.inv_hom_id_apply] using congr($hm x)
 
 variable {k B : Type} [CommRing k] [CommRing B] [Algebra k B]
   {P : Algebra.Extension.{0} k B} (F : ConePresentation P)

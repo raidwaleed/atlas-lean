@@ -31,30 +31,26 @@ example : diameter (pairs 5) ∅ = 0 := by decide
 
 example : diameter (pairs 5) {⟨2, by decide⟩, ⟨3, by decide⟩} = 3 := by decide
 
-example : verify (bitEncode (pairs 5), witness (pairs 5) [0, 1, 2, 3] [0, 0, 1, 1] [2, 3]) =
-    true := by
-  apply verify_complete (bitDecode_bitEncode _)
-  · unfold Valid
-    decide
-  · decide
+example : Valid (pairs 5) [0, 0, 1, 1] [2, 3] := by decide
+
+example : clusteringSumOfDiametersDec (bitEncode (pairs 5)) = true := by
+  simpa only [clusteringSumOfDiametersDec, bitDecode_bitEncode, decide_eq_true_eq] using
+    Valid.sound (l := [0, 0, 1, 1]) (d := [2, 3]) (by decide)
+
+-- Part of the budget may remain unused.
+example : Valid (pairs 6) [0, 0, 1, 1] [2, 3] := by decide
 
 -- Spending five cannot pass the sum check against a budget of four.
-example : budget (bitEncode (4 : ℕ)) (bitEncode ([0, 2, 3] : List ℕ)) = false := by
-  rw [← Bool.not_eq_true, budget_iff, value_encode]
-  rintro ⟨ns, he, hs⟩
-  have : [0, 2, 3] = ns := by simpa using congrArg (bitDecode (α := List ℕ)) he
-  subst ns
-  contradiction
+example : ¬ Valid (pairs 4) [0, 0, 1, 1] [2, 3] := by decide
 
 -- Lowering one bound to meet the budget fails the within-cluster test.
-example : ¬ Valid (pairs 4) [0, 1, 2, 3] [0, 0, 1, 1] [2, 2] := by
-  unfold Valid
-  decide
+example : ¬ Valid (pairs 4) [0, 0, 1, 1] [2, 2] := by decide
 
--- Repeating an index cannot hide a large entry.
-example : ¬ Valid (pairs 4) [0, 1, 2, 2] [0, 0, 1, 1] [2, 2] := by
-  unfold Valid
-  decide
+-- The last point needs an entry of its own in the list of labels.
+example : ¬ Valid (pairs 5) [1, 1, 0] [3, 2] := by decide
+
+-- Every label must occur, even if the bounds suffice.
+example : ¬ Valid (pairs 9) [0, 0, 0, 0] [9, 0] := by decide
 
 -- A spare label is forbidden even if the diameter bound would suffice.
 example : clusteringSumOfDiametersDec (bitEncode (([[0]], 2, 5) : ClusteringInstance)) = false := by

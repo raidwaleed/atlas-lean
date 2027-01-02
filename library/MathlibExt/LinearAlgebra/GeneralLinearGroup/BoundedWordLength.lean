@@ -318,7 +318,7 @@ private lemma lower_factor (s : (A × A) ≃ₗ[K] A) (f : A →ₗ[K] B) :
   apply LinearEquiv.ext
   intro x
   simp only [mul_apply_eq_comp, block_apply, regroup_apply, regroup_symm_apply,
-    lower_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.inl_apply,
+    lower_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.inl_apply,
     LinearMap.inr_apply, LinearEquiv.trans_apply, LinearEquiv.trans_symm,
     LinearEquiv.prodComm_apply, LinearEquiv.symm_prodComm, Prod.fst_swap, Prod.snd_swap,
     LinearEquiv.apply_symm_apply, LinearEquiv.symm_apply_apply, Prod.mk.eta]
@@ -439,7 +439,7 @@ private lemma injective_part (f : D →ₗ[K] A)
   intro x y hxy
   apply e.injective
   apply Subtype.ext
-  simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, hfs] using hxy
+  simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, hfs] using hxy
 
 private lemma common_injection (hA : Cardinal.aleph0 ≤ Module.rank K A)
     (p q : D →ₗ[K] A) (hp : Surjective p) (hq : Surjective q) :
@@ -525,7 +525,8 @@ private lemma some_block_bounded (hA : Cardinal.aleph0 ≤ Module.rank K A)
   let f : A →ₗ[K] (ℕ →₀ A) :=
     (Finsupp.lsingle i).comp (ez.toLinearMap.comp (Finsupp.lsingle (0 : ℤ)))
   let p : (ℕ →₀ A) →ₗ[K] A :=
-    (Finsupp.lapply (0 : ℤ)).comp (ez.symm.toLinearMap.comp (Finsupp.lapply i))
+    (FunLike.evalLinearMap K (ℤ →₀ A) 0).comp
+      (ez.symm.toLinearMap.comp (FunLike.evalLinearMap K (ℕ →₀ A) i))
   have hp : ∀ x, p (f x) = x := by intro x; simp [p, f]
   let j : A →ₗ[K] LinearMap.ker p :=
     (Finsupp.lsingle (i + 1)).codRestrict (LinearMap.ker p) (by

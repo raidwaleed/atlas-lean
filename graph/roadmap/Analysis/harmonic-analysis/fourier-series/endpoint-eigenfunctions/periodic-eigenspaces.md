@@ -15,7 +15,7 @@ There are no negative eigenvalues.
 
 - [For μ ≥ 0, the modal response solves q″ + μ q = 0 with its data](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-solves.md) and [For μ > 0, the modal response is an oscillation at √μ](../../../../Physics/classical-mechanics/particles-and-oscillations/modal-analysis-of-multi-degree-of-freedom-system/modal-coordinate-of-pos.md): The value condition gives $B\sin(\sqrt\lambda\pi)=0$. The derivative condition gives $A\sin(\sqrt\lambda\pi)=0$; its verification is posed as an exercise in Example 4.1.5.
 - [Variation of constants on a compact interval](../../../ordinary-differential-equations/variation-of-constants-on-a-compact-interval.md): uniqueness on the interval identifies the general trigonometric solution from its initial values, without a global-domain assumption.
-- [Zero derivative within a closed interval gives a constant function](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): the zero-parameter solution is affine and equality of its endpoint values forces its slope to vanish.
+- [A function with zero derivative within a closed interval is constant on that interval](../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): the zero-parameter solution is affine and equality of its endpoint values forces its slope to vanish.
 
 ## Expansion
 

@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.MeasureTheory.Integral.CircleIntegral
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
+import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-!
 # Normalizing a regular plane curve

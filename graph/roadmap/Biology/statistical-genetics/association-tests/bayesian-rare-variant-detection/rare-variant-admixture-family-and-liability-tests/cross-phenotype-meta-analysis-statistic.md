@@ -6,7 +6,7 @@ $$\mathrm{CPMA} = 2\bigl[\ell(\hat\lambda) - \ell(1)\bigr] = 2\Bigl[n \ln \frac{
 
 **Proposition.** Under $H_0$, $\mathrm{CPMA} \to \chi^2_1$ in distribution as $n \to \infty$. A value of $\hat\lambda < 1$ (slower decay of $-\ln p$, i.e. an excess of small $p$-values) indicates association with several, though not necessarily all, of the phenotypes.
 
-## Expansion
+## Proof sketch
 
 $\ell$ is strictly concave with $\ell'(\lambda) = n/\lambda - S$, so $\hat\lambda = n/S$, and substitution gives the closed form. Wilks' theorem for the one-parameter exponential family yields the $\chi^2_1$ limit; for finite $n$ the exact null law follows from $S \sim \mathrm{Gamma}(n, 1)$, since $\mathrm{CPMA}$ is a function of $S$ alone. Because a single rate parameter is tested, the statistic spends one degree of freedom however many phenotypes are combined, instead of testing every subset of phenotypes. As a two-sided test it also rejects for unusually large $p$-values ($\hat\lambda > 1$), which carries no evidence of sharing and is discarded in practice. Applied to 107 immune-mediated disease risk SNPs across seven diseases, 47 had $P_{\mathrm{CPMA}} < 0.01$, about one being expected by chance.
 

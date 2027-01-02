@@ -12,6 +12,10 @@ For a trio with $y\ge 1$ calls in the parent, let $z$ count the calls observed i
 
 The [successive likelihood ratio](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/binomial-size-likelihood-ratio.md) helps compare candidate counts. For [ties](../../../../../Probability/statistical-estimation/likelihood-fisher-information-and-efficiency/likelihood-and-maximum-likelihood-estimators/is-max-on-binomial-size-iff-floor.md), see the [least fitted false discovery fraction](../../is-least-fitted-false-discovery-fraction.md). For two children, see the [sibling observation counts](../../has-law-sibling-counts.md) and [pattern probabilities](../../measure-real-sibling-pattern.md).
 
+## Proof sketch
+
+For $L(w)=\binom{w}{z}q^z(1-q)^{w-z}$ and $w>z$, the ratio $L(w)/L(w-1)=(1-q)w/(w-z)$ follows from $\binom{w}{z} / \binom{w-1}{z} = w/(w - z)$. Since $z/q \ge z$, the unimodal likelihood restricted to $[z, y]$ peaks at $\min(y, \lfloor z/q \rfloor)$. For $z = 0$, $L(w) = (1 - q)^w$ is decreasing. If $z/q$ is a positive integer at most $y$, then $z/q-1$ also maximizes $L$.
+
 ## Remarks
 
 The source's claims beyond the statement above.

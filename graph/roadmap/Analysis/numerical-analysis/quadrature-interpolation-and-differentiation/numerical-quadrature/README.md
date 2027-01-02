@@ -4,12 +4,18 @@ Quadrature rules $\int_a^b f(x) w(x)\, dx \approx \sum_i A_i f(x_i)$: interpolat
 
 The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) + \dots + f(b - h) + \tfrac12 f(b)\bigr)$, $h = (b - a)/N$. For $N \ge 1$ and a twice continuously differentiable integrand its error is at most $|b - a|^3 \max|f''| / (12 N^2)$ ([`trapezoidal_error_le_of_c2`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Integral/IntervalIntegral/TrapezoidalRule.lean#L252 "trapezoidal_error_le_of_c2") in Mathlib); for a periodic integrand that extends analytically to a strip the error decays geometrically in $N$.
 
+Mathematics Subject Classification (MSC2020): 41A55, 65D30.
+
+- [Weights, exactness and node counts in quadrature and cubature rules: core results](weights-exactness-and-node-counts-core-results.md)
+- [Numerical integration: core results](numerical-integration-core-results.md)
+
 ## Quadrature rules
 
 - [Quadrature rule](quadrature-rule.md)
 - [Interpolatory quadrature rules](interpolatory-quadrature.md)
 - [Peano kernel theorem](peano-kernel-theorem.md)
 - [Error of the midpoint rule](midpoint-rule-error.md)
+- [Exactness of the midpoint rule for polynomials of degree at most one](midpoint-rule-exactness.md)
 - [Error of the composite midpoint rule](composite-midpoint-rule-error.md)
 - [Composite trapezoidal rule](trapezoidal-integral.md)
 - [The error of the nonuniform periodic trapezoid rule is $\int v'f'$ for the piecewise quadratic kernel $v(x_j+z)=z(h_j-z)/2$](error-identity-of-the-nonuniform-periodic-trapezoid-rule.md)
@@ -20,6 +26,7 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 - [Trapezoidal error bound on an inner rectangle for a periodic integrand](trapezoidal-error-bound-on-an-inner-rectangle.md)
 - [Geometric convergence of the trapezoidal rule for periodic analytic functions](geometric-convergence-of-the-trapezoidal-rule-for-periodic-analytic-functions.md)
 - [Error of Simpson's rule](simpson-rule-error.md)
+- [Exactness of Simpson's rule for polynomials of degree at most three](simpson-rule-exactness.md)
 - [Error of the composite Simpson rule](composite-simpson-rule-error.md)
 
 ## Gaussian quadrature

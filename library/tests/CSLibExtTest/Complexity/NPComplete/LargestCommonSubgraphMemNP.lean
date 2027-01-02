@@ -30,13 +30,11 @@ private abbrev sparse : LargestCommonSubgraphInstance :=
 
 private abbrev witness : Certificate := ([(0, 1)], [(0, 3), (1, 4)])
 
-private theorem accepts : verify (bitEncode sparse, bitEncode witness) = true := by
-  rw [verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
-  simp [Accept, WellFormed, Valid, Consistent, Matches]
+private theorem accepts : check (sparse, witness) = true := by decide
 
 example : largestCommonSubgraphDec (bitEncode sparse) = true := by
   simp only [largestCommonSubgraphDec, bitDecode_bitEncode, decide_eq_true_eq]
-  exact sound ((verify_iff (bitDecode_bitEncode _) (bitDecode_bitEncode _)).mp accepts)
+  exact sound (T := witness) (by simpa only [check, decide_eq_true_eq] using accepts)
 
 -- Both selected edges could map to the only target edge if we allowed `0` and `2` to coincide.
 example : ¬ Accept sparse ([(0, 1), (1, 2)], [(0, 3), (1, 4), (2, 3)]) := by
@@ -60,12 +58,17 @@ example : largestCommonSubgraphDec (bitEncode
     ((5, [(0, 1)], 5, [(4, 3)], 0) : LargestCommonSubgraphInstance)) = false := by
   simp [largestCommonSubgraphDec, WellFormed]
 
-example (w : List Bool) : verify ([], w) = false := by
-  have hx : bitDecode (α := LargestCommonSubgraphInstance) [] = none := rfl
-  simp [verify, hx]
+-- The shared verifier decodes the packed pair and returns false on failure.
+example (w : List Bool) : (bitDecode (delimit [] ++ w)).elim false check = false := rfl
 
-example (x : List Bool) : verify (x, []) = false := by
+open Cslib.Complexity.PolynomialEncoding.FrameLoop in
+example (x : List Bool) : (bitDecode (delimit x ++ [])).elim false check = false := by
   have hw : bitDecode (α := Certificate) [] = none := rfl
-  simp [verify, hw]
+  cases h : bitDecode (α := LargestCommonSubgraphInstance × Certificate) (delimit x ++ []) with
+  | none => rfl
+  | some p =>
+    have := (decode_pair_fields h).2
+    rw [afterFrame_delimit, hw] at this
+    contradiction
 
 end CSLibExtTest.Complexity.NPComplete.LargestCommonSubgraphMemNP

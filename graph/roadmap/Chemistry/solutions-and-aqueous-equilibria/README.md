@@ -10,4 +10,5 @@ Concentrations of solutions and the equilibria of aqueous systems: charge and ma
 - [Henry's law](henry-s-law/README.md)
 - [Interphase mass transfer](interphase-mass-transfer/README.md)
 - [Debye–Hückel theory of electrolytes](debye-hueckel-theory-of-electrolytes/README.md)
+- [Electrochemistry](electrochemistry/README.md)
 - [Electric double-layer capacitance](electric-double-layer-capacitance/README.md)

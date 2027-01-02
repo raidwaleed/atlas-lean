@@ -130,67 +130,29 @@ private def NextChoice (h : ℕ) (z : ℤ) :=
 
 -- For positive h, subtract the first step from the relevant endpoint of the band.
 -- For h = 0 the first step is uniquely determined by the suffix displacement.
-private noncomputable def stepChoiceEquiv (h : ℕ) (z : ℤ) : StepChoice h z ≃ NextChoice h z := by
-  cases h with
-  | zero =>
-    refine Equiv.ofBijective (fun a => ⟨1, ?_⟩) ⟨?_, ?_⟩
-    · rcases a.property with ⟨hl, hu⟩
-      have ha := a.val.isLt
-      simp only [Follows, Nat.cast_zero, Nat.cast_one, neg_zero, motzkinStep_eq_sub_one] at hl hu ⊢
-      omega
-    · intro a b _
-      apply Subtype.ext
-      apply Fin.ext
-      have ha := a.property
-      have hb := b.property
-      simp only [motzkinStep_eq_sub_one, Nat.cast_zero, neg_zero] at ha hb
-      omega
-    · intro b
-      have hb : b.val = 1 := by
-        have hb := b.property.1
-        simp only [Follows, zero_add, true_and] at hb
-        exact Nat.le_antisymm hb.1 (Nat.one_le_iff_ne_zero.mpr hb.2.2)
-      have hz := b.property.2
-      rw [hb] at hz
-      refine ⟨⟨⟨(1 - z).toNat, by omega⟩, ?_⟩, Subtype.ext hb.symm⟩
-      simp only [motzkinStep_eq_sub_one, Nat.cast_zero, neg_zero]
-      omega
-  | succ h =>
-    let next (a : Fin 3) : ℤ := (h + 1 : ℕ) + if z < 0 then motzkinStep a else -motzkinStep a
-    have hnext (a : Fin 3) : 0 ≤ next a := by
-      have ha := a.isLt
-      by_cases hz : z < 0 <;>
-        simp only [next, hz, ite_true, ite_false, motzkinStep_eq_sub_one] <;> omega
-    refine Equiv.ofBijective (fun a => ⟨(next a.val).toNat, ?_⟩) ⟨?_, ?_⟩
-    · have ha := a.val.isLt
-      have hb := Int.toNat_of_nonneg (hnext a.val)
-      have hs := a.property
-      by_cases hz : z < 0 <;>
-        simp only [Follows, next, hz, ite_true, ite_false, motzkinStep_eq_sub_one] at hb hs ⊢ <;>
-        omega
-    · intro a b hab
-      have hab' := congrArg Subtype.val hab
-      change (next a.val).toNat = (next b.val).toNat at hab'
-      have heq : next a.val = next b.val := by
-        rw [← Int.toNat_of_nonneg (hnext a.val), ← Int.toNat_of_nonneg (hnext b.val), hab']
-      apply Subtype.ext
-      apply Fin.ext
-      by_cases hz : z < 0 <;>
-        simp only [next, hz, ite_true, ite_false, motzkinStep_eq_sub_one] at heq <;> omega
-    · intro b
-      have hb := b.property.1
-      have hz' := b.property.2
-      let k : ℤ := 1 + if z < 0 then (b.val : ℤ) - (h + 1 : ℕ) else (h + 1 : ℕ) - b.val
-      have hk : k.toNat < 3 := by
-        by_cases hz : z < 0 <;> simp only [Follows, k, hz, ite_true, ite_false] at hb ⊢ <;> omega
-      refine ⟨⟨⟨k.toNat, hk⟩, ?_⟩, ?_⟩
-      · by_cases hz : z < 0 <;>
-          simp only [Follows, motzkinStep_eq_sub_one, k, hz, ite_true, ite_false] at hb ⊢ <;> omega
-      · apply Subtype.ext
-        change (next ⟨k.toNat, hk⟩).toNat = b.val
-        by_cases hz : z < 0 <;>
-          simp only [Follows, next, motzkinStep_eq_sub_one, k, hz, ite_true, ite_false] at hb ⊢ <;>
-          omega
+private def stepChoiceEquiv (h : ℕ) (z : ℤ) : StepChoice h z ≃ NextChoice h z where
+  toFun a := ⟨if h = 0 then 1 else
+      (if z < 0 then (h : ℤ) + a.val.val - 1 else (h : ℤ) + 1 - a.val.val).toNat, by
+    have ha := a.property
+    simp only [motzkinStep_eq_sub_one] at ha
+    split_ifs <;> unfold Follows <;> omega⟩
+  invFun b := by
+    let k : ℤ := if h = 0 then 1 - z else
+      1 + if z < 0 then (b.val : ℤ) - h else (h : ℤ) - b.val
+    have hb := b.property
+    unfold Follows at hb
+    refine ⟨⟨k.toNat, ?_⟩, ?_⟩ <;>
+      simp only [k, motzkinStep_eq_sub_one] <;> split_ifs <;> omega
+  left_inv a := Subtype.ext (Fin.ext (by
+    have ha := a.property
+    simp only [motzkinStep_eq_sub_one] at ha
+    dsimp only
+    split_ifs <;> omega))
+  right_inv b := Subtype.ext (by
+    have hb := b.property
+    unfold Follows at hb
+    dsimp only
+    split_ifs <;> omega)
 
 private def splitBand (n h : ℕ) : Band (n + 1) h ≃
     Σ w : Fin n → Fin 3, StepChoice h (motzkinPrefixHeight w n) :=

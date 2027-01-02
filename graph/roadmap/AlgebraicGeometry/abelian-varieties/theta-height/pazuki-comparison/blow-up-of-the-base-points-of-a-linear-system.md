@@ -44,7 +44,7 @@ This node has no prerequisites.
   blowing up."; "(it exists by the properness of the map ν : X̃ → X)"). (not read; unverified)
 - The Stacks Project, commit `a04446e57ec1fbc252a871afcec7752fb2807b14`, Chapter Divisors,
   Section Blowing up,
-  <https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/divisors.tex>,
+  divisors.tex,
   lines 8277–8467: Definition, Tag 01OG ("The blowing up of X along Z, or the blowing up of X in the ideal sheaf I
   is the morphism b : Proj_X(⊕_{n ≥ 0} I^n) → X"); Lemma, Tag 02OS, (1) and (2) ("b restricted to
   b^{-1}(X ∖ Z) → X ∖ Z is an isomorphism"; "the exceptional divisor E = b^{-1}(Z) is an effective

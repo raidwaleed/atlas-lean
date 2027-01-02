@@ -4,8 +4,9 @@ Let `W` be a Weierstrass
 curve over `ℚ` and `p` an odd prime. Let `b` be a basis of the `p`-torsion `W[p]` over `ℤ/pℤ`
 (an identification `W[p] ≅ (ℤ/pℤ)²`), and assume that every `g ∈ GL₂(ℤ/pℤ)` is the matrix in the
 basis `b` of the action of some element of the absolute Galois group of `ℚ` on `W[p]` (the mod-`p`
-Galois representation `galRep`). Let `F ⊆ ℚ̄` be a finite Galois extension of `ℚ` whose Galois
-group has an abelian subgroup `A` of index at most `2`. Then no point of `W(F)` has order `p`.
+Galois representation `galRep`). Let `F ⊆ ℚ̄` be a finite normal (equivalently, as `ℚ` has
+characteristic `0`, Galois) extension of `ℚ` whose Galois group has an abelian subgroup `A` of
+index at most `2`. Then no point of `W(F)` has order `p`.
 
 The hypothesis on `b` says that the image of the absolute Galois group in the automorphisms of
 `W[p]` is all of `GL₂(ℤ/pℤ)` through `b`; this image is the Galois group of the field `ℚ(W[p])`

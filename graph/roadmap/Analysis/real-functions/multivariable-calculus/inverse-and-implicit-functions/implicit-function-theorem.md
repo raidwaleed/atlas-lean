@@ -1,6 +1,6 @@
 # Implicit function theorem
 
-Let $n,m,k\ge1$ be integers, let $U\subseteq\mathbb R^n\times\mathbb R^m$ be open, and let $F:U\to\mathbb R^m$ be of class $C^k$. Write $D_xF$ and $D_yF$ for the partial derivatives in the two factors. Suppose $(a,b)\in U$, $F(a,b)=0$ and $D_yF(a,b)$ is invertible.
+Let $n,m,k\ge1$ be integers, let $(a,b)\in\mathbb R^n\times\mathbb R^m$, let $U\subseteq\mathbb R^n\times\mathbb R^m$ be a neighbourhood of $(a,b)$, and let $F:\mathbb R^n\times\mathbb R^m\to\mathbb R^m$ be of class $C^k$ at $(a,b)$, that is, on some neighbourhood of $(a,b)$. Write $D_xF$ and $D_yF$ for the partial derivatives in the two factors. Suppose $F(a,b)=0$ and $D_yF(a,b)$ is invertible.
 
 There are open neighbourhoods $A\subseteq\mathbb R^n$ of $a$ and $B\subseteq\mathbb R^m$ of $b$ with $A\times B\subseteq U$ and a unique map $g:A\to B$ such that for all $(x,y)\in A\times B$
 
@@ -12,7 +12,7 @@ $$
 Dg(x)=-D_yF(x,g(x))^{-1}D_xF(x,g(x)).
 $$
 
-In extensions of $F$ and $g$ to the ambient spaces, the values outside $U$ and $A$, respectively, are unrestricted.
+In an extension of $g$ to $\mathbb R^n$, the values outside $A$ are unrestricted.
 
 ## Related topics
 

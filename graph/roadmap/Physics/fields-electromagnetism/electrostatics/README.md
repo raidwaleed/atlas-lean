@@ -2,6 +2,9 @@
 
 Static charge distributions in vacuum: fields of symmetric charges, harmonic potentials, conductors, images, capacitance, energy and screening.
 
+Mathematics Subject Classification (MSC2020): 78A30.
+
+- [Electrostatics and magnetostatics: core results](electrostatics-and-magnetostatics-core-results.md)
 - [Electric field of a uniformly charged ball](field-of-a-uniformly-charged-ball.md)
 - [Earnshaw's theorem: no stable electrostatic equilibrium in a charge-free region](earnshaw-theorem.md)
 - [The electric field vanishes in an empty cavity of a conductor](field-in-an-empty-cavity-of-a-conductor.md)

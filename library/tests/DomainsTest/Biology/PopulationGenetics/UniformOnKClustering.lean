@@ -14,7 +14,7 @@ import Domains.Biology.PopulationGenetics.UniformOnKClustering
 
 open Finset MeasureTheory
 open scoped ENNReal
-open WantedExt.Biology.UniformOnKClusteringWanted
+open WantedExt.Biology WantedExt.Biology.UniformOnKClusteringWanted
 
 private def observations : Alignment 4 1 (fun _ ↦ 1) :=
   fun i _ ↦ if i = 0 then 0 else 1
@@ -39,14 +39,15 @@ example : (partitionsWith 4 2).card = 7 ∧
   rw [h] at hcard hformula
   exact ⟨hcard, hformula.symm⟩
 
-example (S : Partition 4) :
+example (S : UniformOnKClusteringWanted.Partition 4) :
     (1 ≤ S.parts.card ∧ S.parts.card ≤ 4) ∧
     siteCount observations ({0, 1, 2} : Finset (Fin 4)) 0 = 3 ∧
-    0 ≤ partitionPrior 3 S ∧ (∑ T : Partition 4, partitionPrior 3 T) = 1 := by
+    0 ≤ partitionPrior 3 S ∧
+    (∑ T : UniformOnKClusteringWanted.Partition 4, partitionPrior 3 T) = 1 := by
   obtain ⟨_, hbounds, hsites, hprior, _⟩ := clustering
   exact ⟨hbounds S, hsites _ _, hprior.1 S, hprior.2⟩
 
-example (S : Partition 4) (hS : S ∈ partitionsWith 4 2) :
+example (S : UniformOnKClusteringWanted.Partition 4) (hS : S ∈ partitionsWith 4 2) :
     (∑ T ∈ partitionsWith 4 2, partitionPrior 3 T) = (3 : ℝ)⁻¹ ∧
     partitionPrior 3 S / (3 : ℝ)⁻¹ = (7 : ℝ)⁻¹ ∧
     partitionPrior 3 S = (3 : ℝ)⁻¹ * (7 : ℝ)⁻¹ := by
@@ -58,27 +59,28 @@ example (S : Partition 4) (hS : S ∈ partitionsWith 4 2) :
   · simpa only [h, Nat.cast_ofNat] using hconditional S hS
   · simpa only [hblocks, h, Nat.cast_ofNat] using hmass S (by omega)
 
-example (S : Partition 4) (θ : Frequencies (fun _ : Fin 1 ↦ 1) S) :
+example (S : UniformOnKClusteringWanted.Partition 4) (θ : Frequencies (fun _ : Fin 1 ↦ 1) S) :
     sequenceLikelihood observations S θ =
       ∏ c : S.parts, ∏ j : Fin 1, ∏ a,
         ENNReal.ofReal (θ c j a) ^ variantCount observations c.val j a := by
   obtain ⟨_, _, _, _, _, _, hlik, _⟩ := clustering
   exact hlik S θ
 
-example (S : Partition 4) :
+example (S : UniformOnKClusteringWanted.Partition 4) :
     IsProbabilityMeasure (frequencyPrior parameters S) ∧
     marginalLikelihood observations parameters S =
       ENNReal.ofReal (gammaLikelihood observations parameters S) ∧
     0 < evidence observations parameters 3 ∧
     0 ≤ posterior observations parameters 3 S ∧
-    (∑ T : Partition 4, posterior observations parameters 3 T) = 1 ∧
+    (∑ T : UniformOnKClusteringWanted.Partition 4, posterior observations parameters 3 T) = 1 ∧
     posterior observations parameters 3 S =
       (evidence observations parameters 3)⁻¹ *
         (marginalLikelihood observations parameters S).toReal * partitionPrior 3 S := by
   obtain ⟨_, _, _, _, _, _, _, hfreq, hmarginal, ⟨hev, hpos, hsum, hform⟩, _⟩ := clustering
   exact ⟨hfreq S, hmarginal S, hev, hpos S, hsum, hform S⟩
 
-example (S T : Partition 4) (hS : S.parts.card = 1) (hT : T.parts.card = 2) :
+example (S T : UniformOnKClusteringWanted.Partition 4) (hS : S.parts.card = 1)
+    (hT : T.parts.card = 2) :
     StrictMonoOn (Nat.stirlingSecond 4) (Set.Icc 1 2) ∧
     AntitoneOn (Nat.stirlingSecond 4) (Set.Icc 2 4) ∧
     partitionPrior 3 T < partitionPrior 3 S ∧
@@ -104,10 +106,10 @@ example :
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, hsites⟩ := clustering
   exact hsites _
 
-example : partitionPrior 3 (⊥ : Partition 4) = 0 ∧
-    posterior observations parameters 3 (⊥ : Partition 4) = 0 := by
+example : partitionPrior 3 (⊥ : UniformOnKClusteringWanted.Partition 4) = 0 ∧
+    posterior observations parameters 3 (⊥ : UniformOnKClusteringWanted.Partition 4) = 0 := by
   obtain ⟨_, _, _, _, _, _, _, _, _, ⟨_, _, _, hform⟩, _⟩ := clustering
-  have hprior : partitionPrior 3 (⊥ : Partition 4) = 0 := by
+  have hprior : partitionPrior 3 (⊥ : UniformOnKClusteringWanted.Partition 4) = 0 := by
     simp [partitionPrior]
   exact ⟨hprior, by rw [hform, hprior, mul_zero]⟩
 

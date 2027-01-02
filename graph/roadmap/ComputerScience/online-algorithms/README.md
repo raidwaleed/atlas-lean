@@ -2,6 +2,9 @@
 
 Algorithms that act on a request sequence without knowing the future, and competitive-ratio upper and lower bounds: paging, list update, ski rental, online bipartite matching.
 
+Mathematics Subject Classification (MSC2020): 68W27.
+
+- [Competitive analysis of online algorithms, and streaming sketches: core results](competitive-analysis-of-online-core-results.md)
 - [Competitive framework](competitive-framework/README.md)
 - [Competitive paging](competitive-paging/README.md)
 - [List update competitive](list-update-competitive/README.md)

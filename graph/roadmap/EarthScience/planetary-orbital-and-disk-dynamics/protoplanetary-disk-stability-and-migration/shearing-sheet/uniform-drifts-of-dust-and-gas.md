@@ -1,6 +1,6 @@
 # The linear balance of uniform drifts of dust and gas
 
-In the [Keplerian sheet of dust and gas with linear drag](dust-and-gas-with-linear-drag.md) with the parameters $\Omega,t_s,\epsilon,V_K>0$ and $\eta$ real, let $u_d,v_d,u_g,v_g$ be real constants and let both fluids move with constant offsets from the background shear:
+In the [Keplerian sheet of dust and gas with linear drag](dust-and-gas-with-linear-drag.md) with the parameters $\Omega,t_s,\epsilon,V_K>0$ and $\eta$ real, let $u_d,v_d,u_g,v_g$ be real constants and let both fluids move with constant offsets from the background shear, over a nonempty open time interval:
 
 $$
 (U_i,V_i)=\bigl(u_i,\ -\tfrac32\Omega x+v_i\bigr)\qquad(i=d,g).
@@ -17,17 +17,9 @@ $$
 \end{aligned}
 $$
 
-## Depends on
+## Remarks
 
-- [Dust and gas with linear drag in the Keplerian sheet](dust-and-gas-with-linear-drag.md)
-
-## Proof depends on
-
-- [Coordinate partial derivative](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md), with two facts on derivatives of functions of one variable: a constant has the derivative $0$, and $x\mapsto cx+v$ has the derivative $c$ (`hasDerivAt_const`, `HasDerivAt.const_mul` and `HasDerivAt.add_const` in Mathlib)
-
-## Expansion
-
-Compare the linear balance with the equations for the steady drift in the article cited below.
+The statement can be derived from the definition of the [coordinate partial derivative](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md) and two facts on derivatives of functions of one variable: a constant has the derivative $0$, and $x\mapsto cx+v$ has the derivative $c$.
 
 ## Related topics
 

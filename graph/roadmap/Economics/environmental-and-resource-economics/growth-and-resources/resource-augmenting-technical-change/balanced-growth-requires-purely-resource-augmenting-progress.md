@@ -1,6 +1,6 @@
-# Balanced growth requires purely resource-augmenting progress
+# Balanced growth in the capital–resource economy with directed technical change
 
-Consider the [capital–resource economy with directed technical change](capital-resource-economy-with-directed-technical-change.md), with elasticity of substitution $\sigma < 1$.
+Consider the [capital–resource economy with directed technical change](capital-resource-economy-with-directed-technical-change.md), with elasticity of substitution $0 < \sigma < 1$ and the notation of that page. Every claim holds at each time $t \ge 0$.
 
 **Theorem.**
 
@@ -13,15 +13,9 @@ Consider the [capital–resource economy with directed technical change](capital
 2. In a balanced growth equilibrium the augmented capital–resource ratio $x$ is constant.
 3. In a balanced growth equilibrium technical progress is purely resource-augmenting: $\dot N/N = 0$ and $\dot M/M = r$, and the interest rate $r$ is constant.
 
-The first part follows by differentiating the resource-good price $p_R = (1-\gamma) f(x)^{1/\sigma}$ and combining $q = \beta p_R M$ with the Hotelling rule and $r = \beta N f_x(x)$. For the second, constant growth rates force $f_x/f_x$ and $f/f$ to grow at the rate of $x$, which is incompatible with $\dot f_x/f_x = \frac{1}{\sigma}(\dot f/f - \dot x/x)$ when $\sigma < 1$ unless $\dot x = 0$. The third follows from the first two: $\dot x = 0$ gives $r = \beta N f_x(x) = \dot M/M$, and a constant $\dot M/M$ with constant $x$ forces $N$ to be constant.
+## Proof sketch
 
-## Depends on
-
-- [Capital–resource economy with directed technical change](capital-resource-economy-with-directed-technical-change.md)
-
-## Proof depends on
-
-None.
+The first part follows by differentiating the resource-good price $p_R = (1-\gamma) f(x)^{1/\sigma}$ and combining $q = \beta p_R M$ with the Hotelling rule and $r = \beta N f_x(x)$. For the second, $\dot f/f = \frac{x f_x(x)}{f(x)}\, \frac{\dot x}{x}$, and $x$ and $f(x)$ grow at constant rates in a balanced growth equilibrium. If the rate of $x$ were not zero, the factor $x f_x(x)/f(x)$ would be constant while $x$ varies, but it is strictly decreasing in $x$ when $\sigma < 1$. Hence $\dot x = 0$. The third follows from the first two: $\dot x = 0$ gives $r = \beta N f_x(x) = \dot M/M$, and a constant $\dot M/M$ with constant $x$ forces $N$ to be constant.
 
 ## Sources
 

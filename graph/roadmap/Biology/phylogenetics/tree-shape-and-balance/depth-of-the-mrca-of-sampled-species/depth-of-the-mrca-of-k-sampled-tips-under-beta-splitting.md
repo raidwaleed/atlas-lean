@@ -22,6 +22,10 @@
 
 So for balanced trees ($\beta > -1$) the sample MRCA stays within $O(1)$ edges of the root, while for the more caterpillar-like shapes typical of real phylogenies it drifts down like $\log n$ or $\sqrt n$.
 
+## Proof sketch
+
+The MRCA is strictly below the root iff all $k$ sampled leaves fall in the same root subclade, so $\mathbb{P}(D_{n,k} \ge 1) = \sum_i \pi_{n,i}\big[\binom ik + \binom{n-i}{k}\big]/\binom nk$ over the root split law $\pi_{n,\cdot}$, which sums in closed form; iterating the split gives a recursion for the full law. For $\beta > -1$, the root split fraction converges to a Beta$(\beta+1,\beta+1)$ variable, and each step down has asymptotically the same chance $q(\beta,k) = 2\,\mathbb{E}[U^k]$, $U \sim$ Beta$(\beta+1,\beta+1)$, to keep all $k$ leaves together, giving a geometric limit. For $\beta = -1$ and $\beta = -3/2$ the splits are typically very unbalanced, and the factorial moment asymptotics on the $\log n$ and $\sqrt n$ scales give the exponential and moment-determined limits.
+
 ## Sources
 
 - M. Fuchs and M. Steel, "Predicting the depth of the most recent common ancestor of a random sample of $k$ species: the impact of phylogenetic tree shape", *Journal of Mathematical Biology* 92(2) (2026), 24, Theorems 1, 2, 9, 12, Corollaries 5, 6 and Proposition 14, <https://doi.org/10.1007/s00285-025-02337-3> (preprint arXiv:2501.09270).

@@ -34,7 +34,7 @@ private abbrev kerM (A : Mat m n) := LinearMap.ker A.mulVecLin
 private abbrev ranM (A : Mat m n) := LinearMap.range A.mulVecLin
 
 private lemma nullity (A : Mat m n) : A.rank + dim (kerM A) = n := by
-  simpa only [Matrix.rank, dim, kerM, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
+  simpa only [← Matrix.finrank_range_mulVecLin, dim, kerM, Module.finrank_fintype_fun_eq_card, Fintype.card_fin]
     using A.mulVecLin.finrank_range_add_finrank_ker
 
 -- Rank-nullity for the restriction of A to the range of B.
@@ -47,6 +47,7 @@ private lemma restricted {k : ℕ} (A : Mat m n) (B : Mat n k) :
     rw [map_comap_eq, range_subtype]
   change (A * B).rank + finrank ℂ ↥(S ⊓ kerM A) = B.rank
   rw [← e, Submodule.finrank_map_subtype_eq]
+  simp only [← Matrix.finrank_range_mulVecLin]
   change finrank ℂ (range (A * B).mulVecLin) + _ = _
   rw [mulVecLin_mul, LinearMap.range_comp]; exact h
 
@@ -85,7 +86,7 @@ private lemma projection_matrix {H T : Submodule ℂ (Fin n → ℂ)} (h : IsCom
     ∃ Q : Mat n n, ranM Q = T ∧ kerM Q = H ∧ Q * Q = Q := by
   let q := T.projection H h.symm
   let Q := LinearMap.toMatrix' q
-  have l : Q.mulVecLin = q := by rw [← Matrix.toLin'_apply']; exact Matrix.toLin'_toMatrix' _
+  have l : Q.mulVecLin = q := by rw [← Matrix.toLin'_apply']; exact LinearMap.mulVecLin_toMatrix' _
   refine ⟨Q, ?_, ?_, ?_⟩
   · change range Q.mulVecLin = T; rw [l]; exact Submodule.range_projection h.symm
   · change ker Q.mulVecLin = H; rw [l]; exact Submodule.ker_projection h.symm

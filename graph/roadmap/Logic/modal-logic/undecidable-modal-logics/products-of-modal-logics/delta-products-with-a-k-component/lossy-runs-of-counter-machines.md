@@ -17,6 +17,7 @@ The source's claims beyond the statement above. The source explains the lossy se
 ## Depends on
 
 - [Counter machines with terminal states](counter-machines-with-terminal-states.md)
+- [Configurations of a counter machine](configurations-of-a-counter-machine.md)
 
 ## Proof depends on
 

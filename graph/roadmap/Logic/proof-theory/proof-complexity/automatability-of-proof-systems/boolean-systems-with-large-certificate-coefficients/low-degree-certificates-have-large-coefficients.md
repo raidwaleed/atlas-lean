@@ -15,6 +15,7 @@ The coefficients are those of the polynomials in the certificate in the usual mo
 ## Depends on
 
 - [Boolean block system for repeated squaring](boolean-block-repeated-squaring-system.md)
+- [Objective of the Boolean block system](boolean-block-system-objective.md)
 - [Sum-of-squares certificate of nonnegativity](../../algebraic-and-semialgebraic-proof-systems/sum-of-squares-certificate-of-nonnegativity.md)
 
 ## Proof depends on

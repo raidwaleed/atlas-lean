@@ -26,6 +26,9 @@ As the mesh $\delta$ tends to zero, the [continuous interpolants](smirnov-observ
 
 Separate the passage from discrete contour sums to integrals around a fixed interior triangle (Sun, §3.4, proof of Theorem 3.5) from the boundary estimates. Link the identification of the affine coordinates under the change from Beffara's triangle with vertices $1,\tau,\tau^2$ to the unit-side normalization above. Werner's general-domain argument gives the unit-side coordinates (§2.2, p. 24).
 
+- Prove that [the two combinations of the triple](identifying-the-harmonic-limit/holomorphic-combinations.md) are holomorphic without any boundary condition: if a continuous triple $(f_1,f_\tau,f_{\tau^2})$ on $\overline D$ satisfies $\int_C f_{\tau\beta}\,dz=\tau\int_C f_\beta\,dz$ for every $\beta\in\{1,\tau,\tau^2\}$ and every triangular contour $C$ in $D$, then $f_1+\tau f_\tau+\tau^2f_{\tau^2}$ and $f_1+f_\tau+f_{\tau^2}$ are holomorphic in $D$ (Sun, 2011, §3.4, proof of Lemma 3.11, p. 178).
+- Prove that a function holomorphic in a Jordan domain $D$ and continuous on $\overline D$, whose restriction to $\partial D$ traverses the boundary of a Jordan domain $\Delta$ once in the positive sense, is a conformal equivalence of $D$ with $\Delta$ (used without proof in Sun, 2011, §3.4, proof of Lemma 3.11, p. 178, citing E. M. Stein and R. Shakarchi, *Complex Analysis*, 2003, Theorem 4.1).
+
 ## Related topics
 
 - [Cardy's conformal crossing formula in Carleson's coordinates](cardy-carleson-conformal-crossing-formula.md)

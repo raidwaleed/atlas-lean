@@ -1,5 +1,8 @@
 # Generalized hypergeometric series
 
+Mathematics Subject Classification (MSC2020): 33C20.
+
+- [Generalised hypergeometric series: core results](generalised-hypergeometric-series-core-results.md)
 - [Clausen's relation for $_2F_1(1/4, 3/4; 1)$](clausen-relation.md)
 - [Gauss's summation theorem](g-eq.md)
 - [Cusp constant](tendsto-cusp-ordinary-hypergeometric.md)

@@ -1,20 +1,16 @@
 # The sum of 1/n^k over integers n, k ≥ 2 is 1
 
+The real series of $1/n^k$ converges to $1$ when each pair of integers
+$n,k\ge 2$ contributes separately, even if different pairs give the same power.
+Summing first over the exponent also gives
+
 $$
-\sum_{n\ge2}\sum_{k\ge2}\frac1{n^k}=\sum_{n\ge2}\frac1{n(n-1)}=1,
+\sum_{n\ge2}\sum_{k\ge2}\frac1{n^k}=\sum_{n\ge2}\frac1{n(n-1)}=1.
 $$
-
-the double series converging.
-
-Proof: for $n\ge2$ the inner geometric series has sum
-$n^{-2}/(1-n^{-1})=1/(n(n-1))$, and the outer series telescopes, since
-$1/(n(n-1))=1/(n-1)-1/n$.
-
-## Depends on
-
-None.
 
 ## Sources
+
+- Derived here in Lean.
 
 - Pelegrí Viader, Lluís Bibiloni and Jaume Paradís, *On a Series of Goldbach
   and Euler*, American Mathematical Monthly 113 (2006), 206–220,

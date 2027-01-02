@@ -4,13 +4,12 @@ A Bayes correlated equilibrium of a finite game of incomplete information, given
 
 ## Idea
 
-An analyst who knows the payoffs and the prior, and knows that the players observe at least a given information structure but possibly more, can predict exactly the Bayes correlated equilibria: these are the behaviors of Bayes Nash equilibria under all expansions of the information structure. The same object is the feasible set of an information designer, who chooses what extra signals the players get. Giving players more information, in the sense of individual sufficiency, adds obedience constraints and shrinks the set of equilibrium outcomes, and this incentive ordering characterizes individual sufficiency.
+An analyst who knows the payoffs and the prior, and knows that the players observe at least a given information structure but possibly more, can predict exactly the Bayes correlated equilibria: these are the behaviors of Bayes Nash equilibria under all expansions of the information structure. The same object is the feasible set of an information designer, who chooses what extra signals the players get. Giving players more information, in the sense of [individual sufficiency](../../../../GameTheory/not-yet-classified/part-02/individual-sufficiency/is-individually-sufficient.md), adds obedience constraints and shrinks the set of equilibrium outcomes, and this incentive ordering characterizes individual sufficiency.
 
 ## Statements
 
 - [Bayes correlated equilibrium](bayes-correlated-equilibrium.md)
 - [Bayes correlated equilibria are the Bayes Nash behavior of expanded information structures](bayes-correlated-equilibria-are-bayes-nash-outcomes-of-expansions.md): the epistemic characterization.
-- [Individual sufficiency of information structures](individual-sufficiency.md): the many-player Blackwell order.
 - [More information shrinks the Bayes correlated equilibrium outcomes](individual-sufficiency-iff-more-incentive-constrained.md): individual sufficiency is the incentive ordering.
 
 ## Sources

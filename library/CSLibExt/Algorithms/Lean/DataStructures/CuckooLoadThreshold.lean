@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Bounds on the closed-form cuckoo threshold constants for three and four hash functions
@@ -32,58 +31,34 @@ namespace Cslib.Algorithms.Lean.DAryCuckooHashing
 
 open Real
 
-/-- For $s \le 1$ and $u \ge 0$, $(s - u) e^u \le s$. -/
-private theorem sub_mul_exp_le {s u : ℝ} (hs1 : s ≤ 1) (hu : 0 ≤ u) :
-    (s - u) * exp u ≤ s := by
-  have h1 := one_sub_le_exp_neg u
-  have hle : exp (-u) ≤ 1 := exp_le_one_iff.mpr (by linarith)
-  have h2 : s - u ≤ s * exp (-u) := by
-    rcases le_or_gt 0 s with hs0 | hs0
-    · nlinarith
-    · nlinarith [exp_pos (-u)]
-  calc (s - u) * exp u ≤ s * exp (-u) * exp u :=
-        mul_le_mul_of_nonneg_right h2 (exp_pos u).le
-    _ = s := by rw [mul_assoc, ← exp_add, neg_add_cancel, exp_zero, mul_one]
-
-/-- $e^2 < 7.38906$. -/
-private theorem exp_two_lt : exp 2 < 738906 / 100000 := by
-  have h : exp 2 = exp 1 * exp 1 := by rw [← exp_add]; norm_num
-  have he := exp_one_lt_d9
-  have he0 := exp_pos 1
-  rw [h]
-  nlinarith
-
-/-- $e^3 < 20.0856$. -/
-private theorem exp_three_lt : exp 3 < 200856 / 10000 := by
-  have h : exp 3 = exp 2 * exp 1 := by rw [← exp_add]; norm_num
-  have h2 := exp_two_lt
-  have he := exp_one_lt_d9
-  have he0 := exp_pos 1
-  have h20 := exp_pos 2
-  rw [h]
-  nlinarith
-
 /-- $e^{2.154} < 8.625$. -/
 private theorem exp_two_point_one_five_four_lt : exp (2154 / 1000) < 8625 / 1000 := by
-  have h : exp (2154 / 1000) = exp 2 * exp (154 / 1000) := by rw [← exp_add]; norm_num
-  have hb := exp_bound' (x := 154 / 1000) (by norm_num) (by norm_num) (n := 4) (by norm_num)
+  have hb := exp_bound' (x := 359 / 500) (by norm_num) (by norm_num) (n := 7) (by norm_num)
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb
-  have h2 := exp_two_lt
-  have h20 := exp_pos 2
-  have hr0 := exp_pos (154 / 1000)
-  rw [h]
-  nlinarith
+  rw [show (2154 / 1000 : ℝ) = (3 : ℕ) * (359 / 500) by norm_num, exp_nat_mul]
+  refine (pow_le_pow_left₀ (exp_pos _).le hb 3).trans_lt ?_
+  norm_num
 
 /-- $e^{3.6} < 37$. -/
 private theorem exp_three_point_six_lt : exp (36 / 10) < 37 := by
-  have h : exp (36 / 10) = exp 3 * exp (6 / 10) := by rw [← exp_add]; norm_num
-  have hb := exp_bound' (x := 6 / 10) (by norm_num) (by norm_num) (n := 5) (by norm_num)
+  have hb := exp_bound' (x := 9 / 10) (by norm_num) (by norm_num) (n := 7) (by norm_num)
   norm_num [Finset.sum_range_succ, Nat.factorial] at hb
-  have h3 := exp_three_lt
-  have h30 := exp_pos 3
-  have hr0 := exp_pos (6 / 10)
-  rw [h]
-  nlinarith
+  rw [show (36 / 10 : ℝ) = (4 : ℕ) * (9 / 10) by norm_num, exp_nat_mul]
+  refine (pow_le_pow_left₀ (exp_pos _).le hb 4).trans_lt ?_
+  norm_num
+
+/-- For real numbers $k$, $c$ and $M$ with $k \ge 1$, $k - 1 \le c < k$, $e^c < M$ and
+$(k - c) M \le k + (k - 1) c$, every real number $\xi$ with
+$(k - \xi) e^{\xi} = k + (k - 1) \xi$ is less than $c$. -/
+private theorem lt_of_exp_lt {k c M ξ : ℝ} (hk : 1 ≤ k) (hc : k - 1 ≤ c) (hck : c < k)
+    (hM : exp c < M) (h : (k - c) * M ≤ k + (k - 1) * c)
+    (hE : (k - ξ) * exp ξ = k + (k - 1) * ξ) : ξ < c := by
+  by_contra! hle
+  have h1 := mul_le_mul_of_nonneg_left (add_one_le_exp (c - ξ)) (sub_pos.mpr hck).le
+  have h2 : k - ξ ≤ (k - c) * exp (c - ξ) := by nlinarith
+  have h3 := mul_le_mul_of_nonneg_right h2 (exp_pos ξ).le
+  rw [mul_assoc, ← exp_add, sub_add_cancel] at h3
+  nlinarith [mul_lt_mul_of_pos_left hM (sub_pos.mpr hck)]
 
 /-- For $0 < x \le 2.146$, $3 + 2x < (3 - x) e^x$. -/
 private theorem lower_three {x : ℝ} (hx : 0 < x) (hxa : x ≤ 2146 / 1000) :
@@ -156,86 +131,40 @@ theorem load_threshold_three_four :
       |ξ / (4 * (1 - exp (-ξ)) ^ 3) - 0.977| < 0.0005 := by
   refine ⟨fun ξ hξ h => ?_, fun ξ hξ h => ?_⟩
   · have hden : 0 < exp ξ - 1 - ξ := by linarith [add_one_lt_exp hξ.ne']
-    have hE : (3 - ξ) * exp ξ = 3 + 2 * ξ := by
+    have hE : (3 - ξ) * exp ξ = 3 + (3 - 1) * ξ := by
       field_simp at h
       linarith
-    have ha : 2146 / 1000 < ξ := by
-      by_contra hle
-      have := lower_three hξ (not_lt.mp hle)
-      linarith
-    have hb : ξ < 2154 / 1000 := by
-      by_contra hle
-      have hu : 0 ≤ ξ - 2154 / 1000 := by linarith [not_lt.mp hle]
-      have hs := sub_mul_exp_le (s := 3 - 2154 / 1000) (by norm_num) hu
-      have hsplit : exp ξ = exp (2154 / 1000) * exp (ξ - 2154 / 1000) := by
-        rw [← exp_add]; ring_nf
-      have hlt := exp_two_point_one_five_four_lt
-      have hpos := exp_pos (2154 / 1000)
-      have : (3 - ξ) * exp ξ ≤ exp (2154 / 1000) * (3 - 2154 / 1000) := by
-        rw [hsplit]
-        have : (3 - ξ) = (3 - 2154 / 1000) - (ξ - 2154 / 1000) := by ring
-        rw [this]
-        nlinarith [mul_le_mul_of_nonneg_left hs hpos.le]
-      nlinarith
-    have h3ξ : 0 < 3 - ξ := by linarith
-    have hexp : exp (-ξ) = (3 - ξ) / (3 + 2 * ξ) := by
-      rw [exp_neg]
+    have ha : 2146 / 1000 < ξ := not_le.mp fun hle => by linarith [lower_three hξ hle]
+    have hb : ξ < 2154 / 1000 := lt_of_exp_lt (by norm_num) (by norm_num) (by norm_num)
+      exp_two_point_one_five_four_lt (by norm_num) hE
+    have hexp : 1 - exp (-ξ) = 3 * ξ / (3 + 2 * ξ) := by
+      rw [exp_neg, eq_div_of_mul_eq (by linarith : 3 - ξ ≠ 0) ((mul_comm _ _).trans hE)]
       field_simp
-      linarith
+      ring
     have hc : ξ / (3 * (1 - exp (-ξ)) ^ 2) = (3 + 2 * ξ) ^ 2 / (27 * ξ) := by
-      have hξ0 : ξ ≠ 0 := hξ.ne'
-      have h32 : 3 + 2 * ξ ≠ 0 := by positivity
-      rw [hexp, one_sub_div h32]
-      have : 3 + 2 * ξ - (3 - ξ) = 3 * ξ := by ring
-      rw [this]
+      rw [hexp]
       field_simp
       ring
-    rw [hc, abs_lt]
-    constructor
-    · rw [lt_sub_iff_add_lt, lt_div_iff₀ (by positivity)]
-      nlinarith
-    · rw [sub_lt_iff_lt_add, div_lt_iff₀ (by positivity)]
-      nlinarith
+    rw [hc, abs_lt, lt_sub_iff_add_lt, sub_lt_iff_lt_add, lt_div_iff₀ (by positivity),
+      div_lt_iff₀ (by positivity)]
+    constructor <;> nlinarith
   · have hden : 0 < exp ξ - 1 - ξ := by linarith [add_one_lt_exp hξ.ne']
-    have hE : (4 - ξ) * exp ξ = 4 + 3 * ξ := by
+    have hE : (4 - ξ) * exp ξ = 4 + (4 - 1) * ξ := by
       field_simp at h
       linarith
-    have ha : 3591 / 1000 < ξ := by
-      by_contra hle
-      have := lower_four hξ (not_lt.mp hle)
-      linarith
-    have hb : ξ < 36 / 10 := by
-      by_contra hle
-      have hu : 0 ≤ ξ - 36 / 10 := by linarith [not_lt.mp hle]
-      have hs := sub_mul_exp_le (s := 4 - 36 / 10) (by norm_num) hu
-      have hsplit : exp ξ = exp (36 / 10) * exp (ξ - 36 / 10) := by
-        rw [← exp_add]; ring_nf
-      have hlt := exp_three_point_six_lt
-      have hpos := exp_pos (36 / 10)
-      have : (4 - ξ) * exp ξ ≤ exp (36 / 10) * (4 - 36 / 10) := by
-        rw [hsplit]
-        have : (4 - ξ) = (4 - 36 / 10) - (ξ - 36 / 10) := by ring
-        rw [this]
-        nlinarith [mul_le_mul_of_nonneg_left hs hpos.le]
-      nlinarith
-    have h4ξ : 0 < 4 - ξ := by linarith
-    have hexp : exp (-ξ) = (4 - ξ) / (4 + 3 * ξ) := by
-      rw [exp_neg]
-      field_simp
-      linarith
-    have hc : ξ / (4 * (1 - exp (-ξ)) ^ 3) = (4 + 3 * ξ) ^ 3 / (256 * ξ ^ 2) := by
-      have hξ0 : ξ ≠ 0 := hξ.ne'
-      have h43 : 4 + 3 * ξ ≠ 0 := by positivity
-      rw [hexp, one_sub_div h43]
-      have : 4 + 3 * ξ - (4 - ξ) = 4 * ξ := by ring
-      rw [this]
+    have ha : 3591 / 1000 < ξ := not_le.mp fun hle => by linarith [lower_four hξ hle]
+    have hb : ξ < 36 / 10 := lt_of_exp_lt (by norm_num) (by norm_num) (by norm_num)
+      exp_three_point_six_lt (by norm_num) hE
+    have hexp : 1 - exp (-ξ) = 4 * ξ / (4 + 3 * ξ) := by
+      rw [exp_neg, eq_div_of_mul_eq (by linarith : 4 - ξ ≠ 0) ((mul_comm _ _).trans hE)]
       field_simp
       ring
-    rw [hc, abs_lt]
-    constructor
-    · rw [lt_sub_iff_add_lt, lt_div_iff₀ (by positivity)]
-      nlinarith [mul_pos hξ hξ]
-    · rw [sub_lt_iff_lt_add, div_lt_iff₀ (by positivity)]
-      nlinarith [mul_pos hξ hξ]
+    have hc : ξ / (4 * (1 - exp (-ξ)) ^ 3) = (4 + 3 * ξ) ^ 3 / (256 * ξ ^ 2) := by
+      rw [hexp]
+      field_simp
+      ring
+    rw [hc, abs_lt, lt_sub_iff_add_lt, sub_lt_iff_lt_add, lt_div_iff₀ (by positivity),
+      div_lt_iff₀ (by positivity)]
+    constructor <;> nlinarith [mul_pos hξ hξ]
 
 end Cslib.Algorithms.Lean.DAryCuckooHashing

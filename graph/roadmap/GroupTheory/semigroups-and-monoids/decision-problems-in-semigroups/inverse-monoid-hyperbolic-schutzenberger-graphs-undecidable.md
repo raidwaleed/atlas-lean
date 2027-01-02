@@ -12,7 +12,7 @@ By contrast, for finitely presented inverse monoids whose Schützenberger graphs
 
 ## Depends on
 
-- [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
+- [Monoid Of](monoid-of.md), for inverse monoid presentations
 - [Is Finite Presentation](is-finite-presentation.md)
 - [Is Special](is-special.md), for the condition on the right-hand sides of the relations
 - [To Group Of](to-group-of.md), for the canonical group map in the definition of $E$-unitarity

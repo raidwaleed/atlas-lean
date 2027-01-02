@@ -124,7 +124,8 @@ noncomputable def pgf (n : ℕ) : Polynomial ℚ :=
 
 /-- Coefficient extraction from the fixed-size polynomial recovers the cherry-count marginal. -/
 theorem coeff_pgf (n k : ℕ) : (pgf n).coeff k = mass n k := by
-  simp only [pgf, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply]
+  simp only [pgf, Polynomial.finsetSum_coeff, Polynomial.coeff_monomial, Finsupp.single_apply,
+    eq_comm (a := k)]
   simp [mass, Finset.sum_ite, div_eq_mul_inv]
 
 /-- Substituting one for the cherry marker gives total mass one at each leaf size. -/

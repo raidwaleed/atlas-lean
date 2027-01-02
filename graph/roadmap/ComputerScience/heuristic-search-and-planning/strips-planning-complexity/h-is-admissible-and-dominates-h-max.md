@@ -12,13 +12,15 @@ goal is not relaxed reachable from $s$, and then $h^*(s) = \infty$.
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [STRIPS operator](../propositional-strips-semantics/operator.md)
 - [STRIPS state](../propositional-strips-semantics/state.md)
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 - [Delete relaxation](delete-relaxation.md)
+- [Relaxed reachable set of a STRIPS task](relaxed-reachable-set-of-a-strips-task.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
 
 ## Proof depends on
 
-- [Relaxed solvability is polynomial and necessary](relaxed-solvability-is-polynomial-and-necessary.md)
+- [Relaxed solvability of STRIPS tasks in positive normal form](relaxed-solvability-is-polynomial-and-necessary.md)
 
 ## Sources
 

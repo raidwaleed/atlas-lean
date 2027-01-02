@@ -60,11 +60,11 @@ private theorem exists_ne_zero_iff_comp_eq {R S A : Type} [CommRing R] [CommRing
   let _ := (α.comp f).toAlgebra
   have : Module.Finite R S := hfin
   have : Algebra.FormallyUnramified R S := hf
-  let α' : S →ₐ[R] A := ⟨α, fun _ ↦ rfl⟩
-  let β' : S →ₐ[R] A := ⟨β, fun x ↦ congr($h x).symm⟩
+  let α' : S →ₐ[R] A := { toRingHom := α, commutes' := fun _ ↦ rfl }
+  let β' : S →ₐ[R] A := { toRingHom := β, commutes' := fun x ↦ congr($h x).symm }
   refine ⟨Algebra.FormallyUnramified.equalizerIdempotent α' β', fun B _ _ φ ↦ ?_⟩
   let _ := (φ.comp (α.comp f)).toAlgebra
-  let φ' : A →ₐ[R] B := ⟨φ, fun _ ↦ rfl⟩
+  let φ' : A →ₐ[R] B := { toRingHom := φ, commutes' := fun _ ↦ rfl }
   have h1 : φ (Algebra.FormallyUnramified.equalizerIdempotent α' β') =
       Algebra.FormallyUnramified.equalizerIdempotent (φ'.comp α') (φ'.comp β') :=
     Algebra.FormallyUnramified.map_equalizerIdempotent α' β' φ'
@@ -156,7 +156,7 @@ private theorem isOpen_agreeAt {V W P : Affine p} {w : W ⟶ P} (hw : IsEtale p 
     have ho : IsOpen (AffineAdicSpectra.basicOpen 0 e) :=
       TopologicalSpace.isOpen_generateFrom_of_mem ⟨_, _, rfl⟩
     rw [h]
-    exact ho.preimage continuous_subtype_val
+    exact ho.preimage continuous_subtypeVal
   · obtain ⟨k, hk, -⟩ := factor_at_closed hm₀ D h₀ (hD.ge ⟨C.point, hbC⟩)
     refine ⟨spaceMap p k m₀, ?_, congrArg (fun x : M₀ ⟶ V ↦ spaceMap p x m₀) hk⟩
     refine (key hm₀ k).2 ?_
@@ -183,7 +183,7 @@ private theorem exists_rationalModel_agreeAt {V W : Affine p} (a b : V ⟶ W)
     have ho : IsOpen (AffineAdicSpectra.basicOpen (t ^ i.2) (d i.1)) :=
       TopologicalSpace.isOpen_generateFrom_of_mem ⟨_, _, rfl⟩
     rw [h]
-    exact ho.preimage continuous_subtype_val
+    exact ho.preimage continuous_subtypeVal
   have hcov : {v : Space p V | AgreeAt a b v}ᶜ ⊆
       ⋃ i : W.ring × ℕ, {v : Space p V | v.1.relation.vle (t ^ i.2) (d i.1)} := by
     intro v hv

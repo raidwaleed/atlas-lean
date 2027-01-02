@@ -5,17 +5,13 @@ Let $U\subseteq\mathbb C^n$ be open, let $f:U\to\mathbb C^n$ be holomorphic, and
 $$\det_{\mathbb R} B=\left|\det_{\mathbb C} A\right|^2.$$
 
 
-## Depends on
+## Proof sketch
 
-- [Jacobian matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the real matrix differentiates the real and imaginary components with respect to the underlying real coordinates.
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the complex derivative at the point is a complex-linear map.
-- [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): use the determinant over the indicated scalar field.
+As [the Jacobian is the matrix of the derivative](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-eq-to-matrix-fderiv.md), it suffices to compare the real and complex matrices of the derivative at the point.
 
-## Proof depends on
+The barred-coordinate derivatives of each holomorphic component [vanish](bar-deriv-along-eq-zero-of-differentiabl.md). After complexifying and passing to $(z,\bar z)$ coordinates, the derivative on $(f,\bar f)$ has diagonal blocks $A$ and $\bar A$ with both off-diagonal blocks zero.
 
-- [The Jacobian is the matrix of the derivative](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-eq-to-matrix-fderiv.md): it suffices to compare the real and complex matrices of the derivative at the point.
-- [Bar Deriv Along eq zero of differentiable At](bar-deriv-along-eq-zero-of-differentiabl.md): the barred-coordinate derivatives of each holomorphic component vanish. After complexifying and passing to $(z,\bar z)$ coordinates, the derivative on $(f,\bar f)$ has diagonal blocks $A$ and $\bar A$ with both off-diagonal blocks zero.
-- [Trace and determinant are invariant under semiconjugacy](../../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/trace-eq-and-det-eq-of-semiconj.md): the same change of basis in source and target preserves the determinant. The block diagonal determinant is $\det A\,\det\bar A$, and conjugation takes $\det A$ to $\det\bar A$.
+The same change of basis in source and target [preserves the determinant](../../../../LinearAlgebra/linear-maps-and-duality/similarity-invariants-of-linear-maps/trace-and-determinant/trace-eq-and-det-eq-of-semiconj.md). The block diagonal determinant is $\det A\,\det\bar A$, and conjugation takes $\det A$ to $\det\bar A$.
 
 ## Related topics
 
@@ -25,6 +21,8 @@ $$\det_{\mathbb R} B=\left|\det_{\mathbb C} A\right|^2.$$
 ## Remarks
 
 The source's claims beyond the statement above. Lebl, following Proposition 1.3.7, p. 31, interprets the nonnegative real Jacobian as preservation of complex orientation at regular points.
+
+The [real matrix](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md) differentiates the real and imaginary components with respect to the underlying real coordinates. The [complex derivative](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md) at the point is a complex-linear map. Use the [determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md) over the indicated scalar field.
 
 ## Sources
 

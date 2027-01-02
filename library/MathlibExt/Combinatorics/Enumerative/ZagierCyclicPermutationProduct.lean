@@ -36,51 +36,18 @@ public theorem zagCard_fullCycles (n : ℕ) (hn : 0 < n) :
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   simpa using Nat.stirlingFirst_one_right m
 
-private theorem zagMultiset_card_le_sum (m : Multiset ℕ)
-    (hm : ∀ a ∈ m, 1 ≤ a) : m.card ≤ m.sum := by
-  induction m using Multiset.induction_on with
-  | empty => simp
-  | @cons a m ih =>
-      have ha : 1 ≤ a := hm a (by simp)
-      have hm' : ∀ b ∈ m, 1 ≤ b := by
-        intro b hb
-        exact hm b (by simp [hb])
-      simp only [Multiset.card_cons, Multiset.sum_cons]
-      have := ih hm'
-      omega
-
-private theorem zagCycleCount_even_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
-    Even (n - (Multiset.card σ.cycleType +
-      Fintype.card (Function.fixedPoints σ))) ↔
-      Even (σ.cycleType.sum + Multiset.card σ.cycleType) := by
-  rw [Equiv.Perm.card_fixedPoints]
-  simp only [Fintype.card_fin]
-  have hsum : σ.cycleType.sum ≤ n := by
-    simpa using σ.sum_cycleType_le
-  have hcard : Multiset.card σ.cycleType ≤ σ.cycleType.sum :=
-    zagMultiset_card_le_sum σ.cycleType fun a ha =>
-      (Equiv.Perm.two_le_of_mem_cycleType ha).trans' (by omega)
-  have hsub :
-      n - (Multiset.card σ.cycleType + (n - σ.cycleType.sum)) =
-        σ.cycleType.sum - Multiset.card σ.cycleType := by
-    omega
-  rw [hsub]
-  constructor
-  · rintro ⟨r, hr⟩
-    refine ⟨r + Multiset.card σ.cycleType, ?_⟩
-    omega
-  · rintro ⟨r, hr⟩
-    have hcr : Multiset.card σ.cycleType ≤ r := by omega
-    refine ⟨r - Multiset.card σ.cycleType, ?_⟩
-    omega
-
-private theorem zagSign_eq_neg_one_pow_cycleCount {n : ℕ}
-    (σ : Equiv.Perm (Fin n)) :
-    σ.sign = (-1 : ℤˣ) ^
-      (n - (Multiset.card σ.cycleType +
-        Fintype.card (Function.fixedPoints σ))) := by
-  rw [Equiv.Perm.sign_of_cycleType]
-  exact neg_one_pow_congr (zagCycleCount_even_iff σ).symm
+/-- The size `n` and the numbers of cycles of `σ`, `τ` and `σ * τ` add up to an even number, for
+permutations `σ` and `τ` of `Fin n`. -/
+private theorem zagEven_add_cycleCounts {n : ℕ} (σ τ : Equiv.Perm (Fin n)) :
+    Even (n + cycleQuotientCount σ + cycleQuotientCount τ + cycleQuotientCount (σ * τ)) := by
+  have h := Equiv.Perm.sign_mul σ τ
+  simp only [sign_eq_neg_one_pow_card_add_cycleQuotientCount, Fintype.card_fin, ← pow_add] at h
+  have heven : Even (n + cycleQuotientCount (σ * τ) +
+      (n + cycleQuotientCount σ + (n + cycleQuotientCount τ))) := by
+    rw [← neg_one_pow_eq_one_iff_even (by decide : (-1 : ℤˣ) ≠ 1), pow_add, h,
+      Int.units_mul_self]
+  rw [Nat.even_iff] at heven ⊢
+  omega
 
 private noncomputable def zagCycleMinPos {n : ℕ} (e π : Equiv.Perm (Fin n))
     (x : Fin n) : Fin n :=
@@ -187,26 +154,6 @@ private noncomputable def ZagMarkedTriple.toFinset {n : ℕ}
     {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) : Finset (Fin n) :=
   {m.first, m.middle, m.third}
 
-private theorem ZagMarkedTriple.toFinset_subset {n : ℕ}
-    {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) :
-    m.toFinset ⊆ zagCycleMinima e π := by
-  intro x hx
-  simp only [ZagMarkedTriple.toFinset, Finset.mem_insert,
-    Finset.mem_singleton] at hx
-  rcases hx with rfl | rfl | rfl
-  · exact m.first_mem
-  · exact m.middle_mem
-  · exact m.third_mem
-
-private theorem ZagMarkedTriple.toFinset_card {n : ℕ}
-    {e π : Equiv.Perm (Fin n)} (m : ZagMarkedTriple e π) :
-    m.toFinset.card = 3 := by
-  have hfm : m.first ≠ m.middle := ne_of_lt m.first_lt_middle
-  have hmt : m.middle ≠ m.third := ne_of_lt m.middle_lt_third
-  have hft : m.first ≠ m.third :=
-    ne_of_lt (m.first_lt_middle.trans m.middle_lt_third)
-  simp [ZagMarkedTriple.toFinset, hfm, hmt, hft]
-
 private theorem zagMarkedTriple_ext {n : ℕ} {e π : Equiv.Perm (Fin n)}
     {m m' : ZagMarkedTriple e π}
     (hfirst : m.first = m'.first) (hmiddle : m.middle = m'.middle)
@@ -215,115 +162,16 @@ private theorem zagMarkedTriple_ext {n : ℕ} {e π : Equiv.Perm (Fin n)}
   cases m'
   simp_all
 
-private noncomputable def zagMarkedTripleEquivPowerset {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) :
-    ZagMarkedTriple e π ≃
-      {s : Finset (Fin n) // s ∈ (zagCycleMinima e π).powersetCard 3} := by
-  classical
-  let toMarked : ZagMarkedTriple e π →
-      {s : Finset (Fin n) // s ∈ (zagCycleMinima e π).powersetCard 3} := fun m =>
-    ⟨m.toFinset, Finset.mem_powersetCard.mpr
-      ⟨m.toFinset_subset, m.toFinset_card⟩⟩
-  refine Equiv.ofBijective toMarked ?_
-  constructor
-  · intro m m' hmm'
-    have hset : m.toFinset = m'.toFinset := congrArg Subtype.val hmm'
-    have hfirst_le (x : Fin n) (hx : x ∈ m.toFinset) : m.first ≤ x := by
-      simp only [ZagMarkedTriple.toFinset, Finset.mem_insert,
-        Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact le_rfl
-      · exact m.first_lt_middle.le
-      · exact (m.first_lt_middle.trans m.middle_lt_third).le
-    have hfirst_le' (x : Fin n) (hx : x ∈ m'.toFinset) : m'.first ≤ x := by
-      simp only [ZagMarkedTriple.toFinset, Finset.mem_insert,
-        Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl
-      · exact le_rfl
-      · exact m'.first_lt_middle.le
-      · exact (m'.first_lt_middle.trans m'.middle_lt_third).le
-    have hfirst : m.first = m'.first := le_antisymm
-      (hfirst_le m'.first (by rw [hset]; simp [ZagMarkedTriple.toFinset]))
-      (hfirst_le' m.first (by rw [← hset]; simp [ZagMarkedTriple.toFinset]))
-    have hmm_le : m.middle ≤ m'.middle := by
-      have hm : m'.middle ∈ m.toFinset := by
-        rw [hset]
-        simp [ZagMarkedTriple.toFinset]
-      simp only [ZagMarkedTriple.toFinset, Finset.mem_insert,
-        Finset.mem_singleton] at hm
-      rcases hm with hm | hm | hm
-      · exfalso
-        apply m'.first_lt_middle.ne
-        exact (hfirst.symm.trans hm.symm)
-      · exact hm.symm.le
-      · rw [hm]
-        exact m.middle_lt_third.le
-    have hmm_ge : m'.middle ≤ m.middle := by
-      have hm : m.middle ∈ m'.toFinset := by
-        rw [← hset]
-        simp [ZagMarkedTriple.toFinset]
-      simp only [ZagMarkedTriple.toFinset, Finset.mem_insert,
-        Finset.mem_singleton] at hm
-      rcases hm with hm | hm | hm
-      · exfalso
-        apply m.first_lt_middle.ne
-        exact hfirst.trans hm.symm
-      · exact hm.symm.le
-      · rw [hm]
-        exact m'.middle_lt_third.le
-    have hmiddle : m.middle = m'.middle := le_antisymm hmm_le hmm_ge
-    have hthird : m.third = m'.third := by
-      have hm : m.third ∈ m'.toFinset := by
-        rw [← hset]
-        simp [ZagMarkedTriple.toFinset]
-      simp only [ZagMarkedTriple.toFinset, Finset.mem_insert,
-        Finset.mem_singleton] at hm
-      rcases hm with hm | hm | hm
-      · exfalso
-        apply (m.first_lt_middle.trans m.middle_lt_third).ne
-        exact hfirst.trans hm.symm
-      · exfalso
-        apply m.middle_lt_third.ne
-        exact hmiddle.trans hm.symm
-      · exact hm
-    exact zagMarkedTriple_ext hfirst hmiddle hthird
-  · intro s
-    have hcard : s.1.card = 3 := (Finset.mem_powersetCard.mp s.2).2
-    let o := s.1.orderIsoOfFin hcard
-    let m : ZagMarkedTriple e π := {
-      first := (o 0).1
-      middle := (o 1).1
-      third := (o 2).1
-      first_mem := (Finset.mem_powersetCard.mp s.2).1 (o 0).2
-      middle_mem := (Finset.mem_powersetCard.mp s.2).1 (o 1).2
-      third_mem := (Finset.mem_powersetCard.mp s.2).1 (o 2).2
-      first_lt_middle := by
-        exact o.lt_iff_lt.mpr (by decide)
-      middle_lt_third := by
-        exact o.lt_iff_lt.mpr (by decide)
-    }
-    refine ⟨m, Subtype.ext ?_⟩
-    apply Finset.eq_of_subset_of_card_le
-    · intro x hx
-      change x ∈ {m.first, m.middle, m.third} at hx
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with hx | hx | hx
-      · rw [hx]
-        change ↑(o 0) ∈ s.1
-        exact (o 0).2
-      · rw [hx]
-        change ↑(o 1) ∈ s.1
-        exact (o 1).2
-      · rw [hx]
-        change ↑(o 2) ∈ s.1
-        exact (o 2).2
-    · rw [ZagMarkedTriple.toFinset_card, hcard]
-
-private noncomputable instance zagMarkedTripleFintype {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) : Fintype (ZagMarkedTriple e π) :=
-  Fintype.ofEquiv
-    {s : Finset (Fin n) // s ∈ (zagCycleMinima e π).powersetCard 3}
-    (zagMarkedTripleEquivPowerset e π).symm
+/-- Two marked triples of `(e, π)` with the same set of marks are equal. -/
+private theorem ZagMarkedTriple.eq_of_toFinset {n : ℕ} {e π : Equiv.Perm (Fin n)}
+    {m m' : ZagMarkedTriple e π} (h : m.toFinset = m'.toFinset) : m = m' := by
+  have hsorted (m : ZagMarkedTriple e π) : [m.first, m.middle, m.third].SortedLT := by
+    simp [List.sortedLT_cons, List.sortedLT_nil, m.first_lt_middle, m.middle_lt_third,
+      m.first_lt_middle.trans m.middle_lt_third]
+  have hlist := (hsorted m).eq_of_mem_iff (hsorted m') fun x => by
+    simpa [ZagMarkedTriple.toFinset] using Finset.ext_iff.mp h x
+  simp only [List.cons.injEq, and_true] at hlist
+  exact zagMarkedTriple_ext hlist.1 hlist.2.1 hlist.2.2
 
 private def zagExceedance {n : ℕ} (e π : Equiv.Perm (Fin n)) (x : Fin n) : Prop :=
   e.symm x < e.symm (π x)
@@ -440,24 +288,6 @@ private theorem zagCard_nontrivialAntiExceedances {n : ℕ}
   rw [Nat.card_congr (zagNontrivialAntiExceedanceEquiv e π), hsplit,
     hanti, htrivial]
 
-private theorem zagProduct_cycleCount_even {n : ℕ}
-    (σ τ : Equiv.Perm (Fin n))
-    (hσ : Multiset.card σ.cycleType +
-      Fintype.card (Function.fixedPoints σ) = 1)
-    (hτ : Multiset.card τ.cycleType +
-      Fintype.card (Function.fixedPoints τ) = 1) :
-    Even (n - (Multiset.card (σ * τ).cycleType +
-      Fintype.card (Function.fixedPoints (σ * τ)))) := by
-  have hs : σ.sign = (-1 : ℤˣ) ^ (n - 1) := by
-    rw [zagSign_eq_neg_one_pow_cycleCount, hσ]
-  have ht : τ.sign = (-1 : ℤˣ) ^ (n - 1) := by
-    rw [zagSign_eq_neg_one_pow_cycleCount, hτ]
-  have hp : (σ * τ).sign = 1 := by
-    rw [Equiv.Perm.sign_mul, hs, ht, ← pow_add]
-    exact (Even.add_self (n - 1)).neg_one_pow
-  rw [zagSign_eq_neg_one_pow_cycleCount] at hp
-  exact (neg_one_pow_eq_one_iff_even (by decide)).mp hp
-
 private theorem zagCard_cyclePairs_eq_zero_of_odd (n k : ℕ) (hodd : Odd (n - k)) :
     Fintype.card {p : Equiv.Perm (Fin n) × Equiv.Perm (Fin n) //
       Multiset.card p.1.cycleType + Fintype.card (Function.fixedPoints p.1) = 1 ∧
@@ -466,9 +296,13 @@ private theorem zagCard_cyclePairs_eq_zero_of_odd (n k : ℕ) (hodd : Odd (n - k
         Fintype.card (Function.fixedPoints (p.1 * p.2)) = k} = 0 := by
   apply Fintype.card_eq_zero_iff.mpr
   refine ⟨fun p => ?_⟩
-  have heven := zagProduct_cycleCount_even p.1.1 p.1.2 p.2.1 p.2.2.1
-  rw [p.2.2.2] at heven
-  exact (Nat.not_even_iff_odd.mpr hodd heven).elim
+  have heven := zagEven_add_cycleCounts p.1.1 p.1.2
+  have hle := cycleQuotientCount_le_card (p.1.1 * p.1.2)
+  rw [cycleQuotientCount_eq, p.2.2.2, Fintype.card_fin] at hle
+  rw [cycleQuotientCount_eq, p.2.1, cycleQuotientCount_eq, p.2.2.1, cycleQuotientCount_eq,
+    p.2.2.2, Nat.even_iff] at heven
+  rw [Nat.odd_iff] at hodd
+  omega
 
 private def zagBlockSwapNat (a b c p : ℕ) : ℕ :=
   if p ≤ a then p
@@ -720,19 +554,11 @@ private def zagHorizontal {n : ℕ} (e : Equiv.Perm (Fin n)) :
     Equiv.Perm (Fin n) :=
   e * finRotate n * e⁻¹
 
-private theorem zagConj_swap {α : Type*} [DecidableEq α]
-    (e : Equiv.Perm α) (a b : α) :
-    e * Equiv.swap a b * e⁻¹ = Equiv.swap (e a) (e b) := by
-  ext x
-  simpa using e.injective.map_swap a b (e.symm x)
-
 private theorem zagConj_triangle {α : Type*} [DecidableEq α]
     (e : Equiv.Perm α) (a b c : α) :
     e * zagTriangle a b c * e⁻¹ = zagTriangle (e a) (e b) (e c) := by
-  simp only [zagTriangle]
-  rw [show e * (Equiv.swap a c * Equiv.swap a b) * e⁻¹ =
-      (e * Equiv.swap a c * e⁻¹) * (e * Equiv.swap a b * e⁻¹) by group,
-    zagConj_swap, zagConj_swap]
+  simp only [zagTriangle, Equiv.swap_apply_apply]
+  group
 
 private theorem zagHorizontal_blockSwap {n : ℕ} (e : Equiv.Perm (Fin n))
     (a b c : Fin n) (hab : a < b) (hbc : b < c) :
@@ -759,189 +585,50 @@ private theorem zagVertical_blockSwap {n : ℕ} (D e : Equiv.Perm (Fin n))
   simp only [zagVertical, zagHorizontal_blockSwap]
   group
 
-private theorem zagSameCycle_of_step {α : Type*} [Finite α]
-    (f g : Equiv.Perm α)
-    (hstep : ∀ z, f.SameCycle z (g z)) {a b : α}
-    (hab : g.SameCycle a b) : f.SameCycle a b := by
-  obtain ⟨m, hm⟩ := hab.exists_nat_pow_eq
-  have hpow : ∀ r : ℕ, f.SameCycle a ((g ^ r) a) := by
-    intro r
-    induction r with
-    | zero => exact Equiv.Perm.SameCycle.rfl
-    | succ r ih =>
-        exact ih.trans (by simpa [pow_succ'] using hstep ((g ^ r) a))
-  simpa [hm] using hpow m
+/-- If `a` and `b` share a cycle of `f * Equiv.swap x y`, then they share a cycle of `f`, or `f` has
+a cycle through `a` and `x` and one through `y` and `b`, or a cycle through `a` and `y` and one
+through `x` and `b`. -/
+private theorem zagSameCycle_mul_swap_cases {α : Type*} [DecidableEq α]
+    (f : Equiv.Perm α) {x y a b : α} (hab : (f * Equiv.swap x y).SameCycle a b) :
+    f.SameCycle a b ∨ (f.SameCycle a x ∧ f.SameCycle y b) ∨
+      (f.SameCycle a y ∧ f.SameCycle x b) := by
+  have h : (Equiv.Perm.SameCycle.setoid (Equiv.swap x y * f⁻¹) ⊔
+      Equiv.Perm.SameCycle.setoid (Equiv.swap x y)) a b :=
+    sup_sameCycle_setoid_swap_iff.2 (Or.inl (by
+      change (Equiv.swap x y * f⁻¹).SameCycle a b
+      rwa [← Equiv.Perm.sameCycle_inv, mul_inv_rev, inv_inv, Equiv.swap_inv]))
+  rw [sameCycle_setoid_swap_mul_sup, sameCycle_setoid_inv] at h
+  exact sup_sameCycle_setoid_swap_iff.1 h
 
-private theorem zagSameCycle_mul_swap_refines {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) {x y a b : α}
+private theorem zagSameCycle_mul_swap_refines {α : Type*} [DecidableEq α]
+    (f : Equiv.Perm α) {x y a b : α}
     (hxy : f.SameCycle x y)
     (hab : (f * Equiv.swap x y).SameCycle a b) :
     f.SameCycle a b := by
-  apply zagSameCycle_of_step f (f * Equiv.swap x y) _ hab
-  intro z
-  have hz : f.SameCycle z (Equiv.swap x y z) := by
-    rw [Equiv.swap_apply_def]
-    split_ifs with hzx hzy
-    · simpa [hzx] using hxy
-    · simpa [hzy] using hxy.symm
-    · exact Equiv.Perm.SameCycle.rfl
-  exact hz.trans (by
-    simpa [Equiv.Perm.mul_apply] using
-      (Equiv.Perm.SameCycle.refl f (Equiv.swap x y z)).apply_right)
+  rcases zagSameCycle_mul_swap_cases f hab with h | ⟨hax, hyb⟩ | ⟨hay, hxb⟩
+  exacts [h, hax.trans (hxy.trans hyb), hay.trans (hxy.symm.trans hxb)]
 
-private theorem zagSameCycle_mul_swap_of_not_affected {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) {x y a b : α}
-    (hxy : f.SameCycle x y) (hab : f.SameCycle a b)
-    (hax : ¬f.SameCycle a x) :
-    (f * Equiv.swap x y).SameCycle a b := by
-  obtain ⟨m, hm⟩ := hab.exists_nat_pow_eq
-  have hpow : ∀ r : ℕ, (f * Equiv.swap x y).SameCycle a ((f ^ r) a) := by
-    intro r
-    induction r with
-    | zero => exact Equiv.Perm.SameCycle.rfl
-    | succ r ih =>
-        let z := (f ^ r) a
-        have haz : f.SameCycle a z := by
-          exact ⟨(r : ℤ), by simp [z]⟩
-        have hzx : z ≠ x := fun h => hax (by simpa [h] using haz)
-        have hzy : z ≠ y := fun h => hax (haz.trans (by simpa [h] using hxy.symm))
-        have hstep : (f * Equiv.swap x y) z = f z := by
-          simp [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hzx hzy]
-        have hrel : (f * Equiv.swap x y).SameCycle z (f z) := by
-          rw [← hstep]
-          exact (Equiv.Perm.SameCycle.refl (f * Equiv.swap x y) z).apply_right
-        exact ih.trans (by simpa [z, pow_succ', Equiv.Perm.mul_apply] using hrel)
-  simpa [hm] using hpow m
-
-private theorem zagSameCycle_mul_swap_iff_of_disjoint {α : Type*} [Finite α]
+private theorem zagSameCycle_mul_swap_iff_of_disjoint {α : Type*}
     [DecidableEq α] (f : Equiv.Perm α) {a b x y : α}
     (hxa : ¬f.SameCycle x a) (hxb : ¬f.SameCycle x b) :
     (f * Equiv.swap a b).SameCycle x y ↔ f.SameCycle x y := by
-  let g := f * Equiv.swap a b
-  have hpow (r : ℕ) : (g ^ r) x = (f ^ r) x := by
-    induction r with
-    | zero => rfl
-    | succ r ih =>
-        have hcycle : f.SameCycle x ((f ^ r) x) :=
-          ⟨(r : ℤ), by simp⟩
-        have hne_a : (f ^ r) x ≠ a := fun h => hxa (by simpa [h] using hcycle)
-        have hne_b : (f ^ r) x ≠ b := fun h => hxb (by simpa [h] using hcycle)
-        rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ih]
-        simp only [Equiv.Perm.mul_apply,
-          Equiv.swap_apply_of_ne_of_ne hne_a hne_b]
-  constructor
-  · intro hxy
-    obtain ⟨r, hr⟩ := hxy.exists_nat_pow_eq
-    exact ⟨(r : ℤ), by rw [zpow_natCast, ← hpow]; exact hr⟩
-  · intro hxy
-    obtain ⟨r, hr⟩ := hxy.exists_nat_pow_eq
-    exact ⟨(r : ℤ), by rw [zpow_natCast, hpow]; exact hr⟩
+  have hf {z : α} (h : (f * Equiv.swap a b).SameCycle x z) : f.SameCycle x z := by
+    rcases zagSameCycle_mul_swap_cases f h with h | ⟨h, -⟩ | ⟨h, -⟩
+    exacts [h, (hxa h).elim, (hxb h).elim]
+  refine ⟨hf, fun h => ?_⟩
+  rcases zagSameCycle_mul_swap_cases (f * Equiv.swap a b) (x := a) (y := b) (a := x) (b := y)
+    (by rwa [Equiv.mul_swap_mul_self]) with h | ⟨h, -⟩ | ⟨h, -⟩
+  exacts [h, (hxa (hf h)).elim, (hxb (hf h)).elim]
 
-private theorem zagSameCycle_mul_triangle_iff_of_disjoint {α : Type*} [Finite α]
+private theorem zagSameCycle_mul_triangle_iff_of_disjoint {α : Type*}
     [DecidableEq α] (f : Equiv.Perm α) {a b c x y : α}
     (hxa : ¬f.SameCycle x a) (hxb : ¬f.SameCycle x b)
     (hxc : ¬f.SameCycle x c) :
     (f * zagTriangle a b c).SameCycle x y ↔ f.SameCycle x y := by
-  let g := f * Equiv.swap a c
-  have hg : ∀ z, g.SameCycle x z ↔ f.SameCycle x z := fun z =>
+  have hg {z : α} : (f * Equiv.swap a c).SameCycle x z ↔ f.SameCycle x z :=
     zagSameCycle_mul_swap_iff_of_disjoint f hxa hxc
-  have hga : ¬g.SameCycle x a := fun h => hxa ((hg a).mp h)
-  have hgb : ¬g.SameCycle x b := fun h => hxb ((hg b).mp h)
-  calc
-    (f * zagTriangle a b c).SameCycle x y ↔
-        (g * Equiv.swap a b).SameCycle x y := by
-      simp only [g, zagTriangle, mul_assoc]
-    _ ↔ g.SameCycle x y :=
-      zagSameCycle_mul_swap_iff_of_disjoint g hga hgb
-    _ ↔ f.SameCycle x y := hg y
-
-private theorem zagMulSwap_sameCycle_of_not_sameCycle {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) {x y : α}
-    (hxy : ¬f.SameCycle x y) :
-    (f * Equiv.swap x y).SameCycle x y := by
-  let returns (m : ℕ) : Prop := 0 < m ∧ (f ^ m) y = y
-  have hex : ∃ m, returns m := by
-    refine ⟨orderOf f, orderOf_pos f, ?_⟩
-    rw [pow_orderOf_eq_one]
-    rfl
-  let m := Nat.find hex
-  have hm : returns m := Nat.find_spec hex
-  let g := f * Equiv.swap x y
-  have hpow (r : ℕ) (hr : r < m) :
-      (g ^ (r + 1)) x = (f ^ (r + 1)) y := by
-    induction r with
-    | zero => simp [g, Equiv.Perm.mul_apply]
-    | succ r ih =>
-        have hrm : r < m := by omega
-        have hne_y : (f ^ (r + 1)) y ≠ y := by
-          intro heq
-          have hle := Nat.find_min' hex ⟨by omega, heq⟩
-          omega
-        have hne_x : (f ^ (r + 1)) y ≠ x := by
-          intro heq
-          apply hxy
-          have hyx : f.SameCycle y x :=
-            ⟨((r + 1 : ℕ) : ℤ), by rw [zpow_natCast]; exact heq⟩
-          exact hyx.symm
-        calc
-          (g ^ (r + 1 + 1)) x = g ((g ^ (r + 1)) x) := by
-            rw [pow_succ', Equiv.Perm.mul_apply]
-          _ = g ((f ^ (r + 1)) y) := by rw [ih hrm]
-          _ = f ((f ^ (r + 1)) y) := by
-            simp only [g, Equiv.Perm.mul_apply]
-            rw [Equiv.swap_apply_of_ne_of_ne hne_x hne_y]
-          _ = (f ^ (r + 1 + 1)) y := by
-            simp [pow_succ', Equiv.Perm.mul_apply]
-  have hlt : m - 1 < m := by omega
-  have hlast := hpow (m - 1) hlt
-  have hsub : m - 1 + 1 = m := by omega
-  rw [hsub, hm.2] at hlast
-  exact ⟨(m : ℤ), by simpa using hlast⟩
-
-private theorem zagSameCycle_mul_swap_union {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) {x y z : α}
-    (hz : f.SameCycle x z) :
-    (f * Equiv.swap x y).SameCycle x z ∨
-      (f * Equiv.swap x y).SameCycle y z := by
-  obtain ⟨m, hm⟩ := hz.exists_nat_pow_eq
-  have hpow : ∀ r : ℕ,
-      (f * Equiv.swap x y).SameCycle x ((f ^ r) x) ∨
-        (f * Equiv.swap x y).SameCycle y ((f ^ r) x) := by
-    intro r
-    induction r with
-    | zero => exact Or.inl Equiv.Perm.SameCycle.rfl
-    | succ r ih =>
-        let w := (f ^ r) x
-        by_cases hwx : w = x
-        · right
-          have hstep : (f * Equiv.swap x y) y = f x := by
-            simp [Equiv.Perm.mul_apply]
-          have hrel :=
-            (Equiv.Perm.SameCycle.refl (f * Equiv.swap x y) y).apply_right
-          simpa [pow_succ', w, Equiv.Perm.mul_apply, hstep, hwx] using hrel
-        · by_cases hwy : w = y
-          · left
-            have hstep : (f * Equiv.swap x y) x = f y := by
-              simp [Equiv.Perm.mul_apply]
-            have hrel :=
-              (Equiv.Perm.SameCycle.refl (f * Equiv.swap x y) x).apply_right
-            simpa [pow_succ', w, Equiv.Perm.mul_apply, hstep, hwy] using hrel
-          · have hstep : (f * Equiv.swap x y) w = f w := by
-              simp [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hwx hwy]
-            rcases ih with hxw | hyw
-            · left
-              have hrel : (f * Equiv.swap x y).SameCycle w (f w) := by
-                rw [← hstep]
-                exact (Equiv.Perm.SameCycle.refl (f * Equiv.swap x y) w).apply_right
-              exact hxw.trans (by
-                simpa [w, pow_succ', Equiv.Perm.mul_apply] using hrel)
-            · right
-              have hrel : (f * Equiv.swap x y).SameCycle w (f w) := by
-                rw [← hstep]
-                exact (Equiv.Perm.SameCycle.refl (f * Equiv.swap x y) w).apply_right
-              exact hyw.trans (by
-                simpa [w, pow_succ', Equiv.Perm.mul_apply] using hrel)
-  simpa [hm] using hpow m
+  rw [zagTriangle, ← mul_assoc,
+    zagSameCycle_mul_swap_iff_of_disjoint _ (mt hg.1 hxa) (mt hg.1 hxb), hg]
 
 private theorem zagTriangle_merge_sameCycles {α : Type*} [Finite α]
     [DecidableEq α] (f : Equiv.Perm α) {a b c : α}
@@ -949,169 +636,82 @@ private theorem zagTriangle_merge_sameCycles {α : Type*} [Finite α]
     (hbc : ¬f.SameCycle b c) :
     let g := f * zagTriangle a b c
     g.SameCycle a b ∧ g.SameCycle a c := by
-  let h := f * Equiv.swap a c
-  have hac_h : h.SameCycle a c :=
-    zagMulSwap_sameCycle_of_not_sameCycle f hac
-  have hab_h : ¬h.SameCycle a b := by
-    intro hab_h'
-    have hu := zagSameCycle_mul_swap_union (f := h)
-      (x := a) (y := c) (z := b) hab_h'
-    have hundo : h * Equiv.swap a c = f := by
-      simp [h, mul_assoc]
-    rw [hundo] at hu
-    rcases hu with hab' | hcb'
-    · exact hab hab'
-    · exact hbc hcb'.symm
-  let g := h * Equiv.swap a b
-  have hab_g : g.SameCycle a b :=
-    zagMulSwap_sameCycle_of_not_sameCycle h hab_h
-  have hac_or : g.SameCycle a c ∨ g.SameCycle b c :=
-    zagSameCycle_mul_swap_union (f := h)
-      (x := a) (y := b) (z := c) hac_h
-  have hac_g : g.SameCycle a c := hac_or.elim id (fun hbc' => hab_g.trans hbc')
-  simpa only [g, h, zagTriangle, mul_assoc] using ⟨hab_g, hac_g⟩
+  have hac_h : (f * Equiv.swap a c).SameCycle a c :=
+    (sameCycle_mul_swap_iff fun h => hac (h.sameCycle f)).2 hac
+  have hab_h : ¬(f * Equiv.swap a c).SameCycle a b := fun h => by
+    rcases zagSameCycle_mul_swap_cases f h with h | ⟨-, h⟩ | ⟨h, -⟩
+    exacts [hab h, hbc h.symm, hac h]
+  have hab_g := (sameCycle_mul_swap_iff fun h => hab (h.sameCycle f)).2 hab_h
+  rw [zagTriangle, ← mul_assoc]
+  refine ⟨hab_g, ?_⟩
+  rcases zagSameCycle_mul_swap_cases (f * Equiv.swap a c * Equiv.swap a b) (x := a) (y := b)
+    (a := a) (b := c) (by rwa [Equiv.mul_swap_mul_self]) with h | ⟨-, h⟩ | ⟨-, h⟩
+  exacts [h, hab_g.trans h, h]
 
-private theorem zagTriangle_merge_cases {α : Type*} [Finite α]
+private theorem zagTriangle_merge_cases {α : Type*}
     [DecidableEq α] (f : Equiv.Perm α) {a b c x : α}
-    (hab : ¬f.SameCycle a b) (hac : ¬f.SameCycle a c)
-    (hbc : ¬f.SameCycle b c)
     (hx : (f * zagTriangle a b c).SameCycle a x) :
     f.SameCycle a x ∨ f.SameCycle b x ∨ f.SameCycle c x := by
-  let h := f * Equiv.swap a c
-  let g := h * Equiv.swap a b
-  have hac_h : h.SameCycle a c :=
-    zagMulSwap_sameCycle_of_not_sameCycle f hac
-  have hab_h : ¬h.SameCycle a b := by
-    intro hab_h'
-    have hu := zagSameCycle_mul_swap_union (f := h)
-      (x := a) (y := c) (z := b) hab_h'
-    have hundo : h * Equiv.swap a c = f := by simp [h, mul_assoc]
-    rw [hundo] at hu
-    rcases hu with hab' | hcb'
-    · exact hab hab'
-    · exact hbc hcb'.symm
-  have hxg : g.SameCycle a x := by
-    simpa only [g, h, zagTriangle, mul_assoc] using hx
-  have hsplit := zagSameCycle_mul_swap_union (f := g)
-    (x := a) (y := b) (z := x) hxg
-  have hgundo : g * Equiv.swap a b = h := by simp [g, mul_assoc]
-  rw [hgundo] at hsplit
-  rcases hsplit with hax | hbx
-  · have hsplit' := zagSameCycle_mul_swap_union (f := h)
-      (x := a) (y := c) (z := x) hax
-    have hhundo : h * Equiv.swap a c = f := by simp [h, mul_assoc]
-    rw [hhundo] at hsplit'
-    exact hsplit'.elim Or.inl (fun hcx => Or.inr (Or.inr hcx))
-  · right
-    left
-    have hnot : ¬h.SameCycle b a := fun hba => hab_h hba.symm
-    have hpres := zagSameCycle_mul_swap_of_not_affected h hac_h hbx hnot
-    have hhundo : h * Equiv.swap a c = f := by simp [h, mul_assoc]
-    rwa [hhundo] at hpres
+  rw [zagTriangle, ← mul_assoc] at hx
+  rcases zagSameCycle_mul_swap_cases _ hx with h | ⟨-, h⟩ | ⟨-, h⟩ <;>
+    rcases zagSameCycle_mul_swap_cases f h with h | ⟨-, h⟩ | ⟨-, h⟩ <;> simp [h]
 
-private theorem zagExists_positive_return {α : Type*} [Finite α]
-    (f : Equiv.Perm α) (x : α) :
-    ∃ m : ℕ, 0 < m ∧ (f ^ m) x = x := by
-  refine ⟨orderOf f, orderOf_pos f, ?_⟩
-  rw [pow_orderOf_eq_one]
-  rfl
-
-private noncomputable def zagReturnTime {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) (x : α) : ℕ :=
-  Nat.find (zagExists_positive_return f x)
+private noncomputable def zagReturnTime {α : Type*} (f : Equiv.Perm α) (x : α) : ℕ :=
+  Function.minimalPeriod f x
 
 private theorem zagReturnTime_pos {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) (x : α) :
+    (f : Equiv.Perm α) (x : α) :
     0 < zagReturnTime f x :=
-  (Nat.find_spec (zagExists_positive_return f x)).1
+  Function.minimalPeriod_pos_of_mem_periodicPts (f.injective.mem_periodicPts x)
 
-private theorem zagReturnTime_spec {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) (x : α) :
-    (f ^ zagReturnTime f x) x = x :=
-  (Nat.find_spec (zagExists_positive_return f x)).2
+private theorem zagReturnTime_spec {α : Type*} (f : Equiv.Perm α) (x : α) :
+    (f ^ zagReturnTime f x) x = x := by
+  rw [← Equiv.Perm.iterate_eq_pow]
+  exact Function.iterate_minimalPeriod
 
-private theorem zagReturnTime_no_return {α : Type*} [Finite α]
-    [DecidableEq α] (f : Equiv.Perm α) (x : α) {r : ℕ}
+private theorem zagReturnTime_no_return {α : Type*} (f : Equiv.Perm α) (x : α) {r : ℕ}
     (hr0 : 0 < r) (hr : r < zagReturnTime f x) :
     (f ^ r) x ≠ x := by
-  intro hreturn
-  have hle := Nat.find_min' (zagExists_positive_return f x) ⟨hr0, hreturn⟩
-  exact (not_le_of_gt hr) hle
+  rw [← Equiv.Perm.iterate_eq_pow]
+  exact Function.not_isPeriodicPt_of_pos_of_lt_minimalPeriod hr0.ne' hr
 
-private theorem zagTriangle_merge_pow_left {α : Type*} [Finite α]
+/-- If `g u = f v`, and `g` and `f` agree at `(f ^ s) v` for `0 < s < L`, then
+`(g ^ r) u = (f ^ r) v` for `0 < r ≤ L`. -/
+private theorem zagPow_apply_eq_of_agree {α : Type*} {f g : Equiv.Perm α} {u v : α} {L : ℕ}
+    (hstart : g u = f v) (hagree : ∀ s, 0 < s → s < L → g ((f ^ s) v) = f ((f ^ s) v))
+    {r : ℕ} (hr0 : 0 < r) (hr : r ≤ L) : (g ^ r) u = (f ^ r) v := by
+  induction r with
+  | zero => omega
+  | succ r ih =>
+      rcases Nat.eq_zero_or_pos r with rfl | hr0'
+      · simpa using hstart
+      · rw [pow_succ', pow_succ', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
+          ih hr0' (by omega), hagree r hr0' (by omega)]
+
+private theorem zagTriangle_merge_pow_left {α : Type*}
     [DecidableEq α] (f : Equiv.Perm α) {a b c : α}
     (hab : ¬f.SameCycle a b)
     (hbc : ¬f.SameCycle b c) {r : ℕ}
     (hr0 : 0 < r) (hr : r ≤ zagReturnTime f b) :
     ((f * zagTriangle a b c) ^ r) a = (f ^ r) b := by
-  let g := f * zagTriangle a b c
-  let L := zagReturnTime f b
-  induction r using Nat.case_strong_induction_on with
-  | zero => omega
-  | succ r ih =>
-      by_cases hrz : r = 0
-      · subst r
-        have hab_ne : a ≠ b := fun h => hab (h.sameCycle f)
-        have hbc_ne : b ≠ c := fun h => hbc (h.sameCycle f)
-        simp [Equiv.Perm.mul_apply,
-          zagTriangle_apply_left hab_ne hbc_ne]
-      · have hr0' : 0 < r := Nat.pos_of_ne_zero hrz
-        have hrlt : r < L := by omega
-        have ihr := ih r le_rfl hr0' (by omega)
-        have hbr : f.SameCycle b ((f ^ r) b) :=
-          ⟨(r : ℤ), by simp⟩
-        have hne_b : (f ^ r) b ≠ b :=
-          zagReturnTime_no_return f b hr0' hrlt
-        have hne_a : (f ^ r) b ≠ a := fun hra =>
-          hab (by simpa [hra] using hbr.symm)
-        have hne_c : (f ^ r) b ≠ c := fun hrc =>
-          hbc (by simpa [hrc] using hbr)
-        calc
-          (g ^ (r + 1)) a = g ((g ^ r) a) := by
-            rw [pow_succ', Equiv.Perm.mul_apply]
-          _ = g ((f ^ r) b) := by rw [ihr]
-          _ = f ((f ^ r) b) := by
-            rw [show g = f * zagTriangle a b c by rfl,
-              Equiv.Perm.mul_apply,
-              zagTriangle_apply_of_ne hne_a hne_b hne_c]
-          _ = (f ^ (r + 1)) b := by
-            rw [pow_succ', Equiv.Perm.mul_apply]
+  refine zagPow_apply_eq_of_agree ?_ (fun s hs0 hs => ?_) hr0 hr
+  · rw [Equiv.Perm.mul_apply, zagTriangle_apply_left (fun h => hab (h.sameCycle f))
+      fun h => hbc (h.sameCycle f)]
+  · have hbs : f.SameCycle b ((f ^ s) b) := (Equiv.Perm.SameCycle.refl f b).pow_right
+    rw [Equiv.Perm.mul_apply, zagTriangle_apply_of_ne]
+    exacts [fun h => hab (h ▸ hbs.symm), zagReturnTime_no_return f b hs0 hs,
+      fun h => hbc (h ▸ hbs)]
 
-private theorem zagTriangle_merge_pow_middle {α : Type*} [Finite α]
+private theorem zagTriangle_merge_pow_middle {α : Type*}
     [DecidableEq α] (f : Equiv.Perm α) {a b c : α}
     (hac : ¬f.SameCycle a c)
     (hbc : ¬f.SameCycle b c) {r : ℕ}
     (hr0 : 0 < r) (hr : r ≤ zagReturnTime f c) :
     ((f * zagTriangle a b c) ^ r) b = (f ^ r) c := by
-  let g := f * zagTriangle a b c
-  let L := zagReturnTime f c
-  induction r using Nat.case_strong_induction_on with
-  | zero => omega
-  | succ r ih =>
-      by_cases hrz : r = 0
-      · subst r
-        simp [Equiv.Perm.mul_apply]
-      · have hr0' : 0 < r := Nat.pos_of_ne_zero hrz
-        have hrlt : r < L := by omega
-        have ihr := ih r le_rfl hr0' (by omega)
-        have hcr : f.SameCycle c ((f ^ r) c) :=
-          ⟨(r : ℤ), by simp⟩
-        have hne_c : (f ^ r) c ≠ c :=
-          zagReturnTime_no_return f c hr0' hrlt
-        have hne_a : (f ^ r) c ≠ a := fun hra =>
-          hac (by simpa [hra] using hcr.symm)
-        have hne_b : (f ^ r) c ≠ b := fun hrb =>
-          hbc (by simpa [hrb] using hcr.symm)
-        calc
-          (g ^ (r + 1)) b = g ((g ^ r) b) := by
-            rw [pow_succ', Equiv.Perm.mul_apply]
-          _ = g ((f ^ r) c) := by rw [ihr]
-          _ = f ((f ^ r) c) := by
-            rw [show g = f * zagTriangle a b c by rfl,
-              Equiv.Perm.mul_apply,
-              zagTriangle_apply_of_ne hne_a hne_b hne_c]
-          _ = (f ^ (r + 1)) c := by
-            rw [pow_succ', Equiv.Perm.mul_apply]
+  refine zagPow_apply_eq_of_agree (by simp) (fun s hs0 hs => ?_) hr0 hr
+  have hcs : f.SameCycle ((f ^ s) c) c := (Equiv.Perm.SameCycle.refl f c).pow_left
+  rw [Equiv.Perm.mul_apply, zagTriangle_apply_of_ne]
+  exacts [fun h => hac (h ▸ hcs), fun h => hbc (h ▸ hcs), zagReturnTime_no_return f c hs0 hs]
 
 private theorem zagTriangle_merge_pow_after_left {α : Type*} [Finite α]
     [DecidableEq α] (f : Equiv.Perm α) {a b c : α}
@@ -1131,88 +731,6 @@ private theorem zagTriangle_merge_pow_after_left {α : Type*} [Finite α]
     _ = (g ^ r) b := by rw [hleft, zagReturnTime_spec]
     _ = (f ^ r) c := hmiddle
 
-private theorem zagCycleQuotientCount_mul_swap {n : ℕ}
-    (f : Equiv.Perm (Fin n)) {x y : Fin n} (hxy_ne : x ≠ y)
-    (hxy : f.SameCycle x y) :
-    cycleQuotientCount (f * Equiv.swap x y) =
-      cycleQuotientCount f + 1 := by
-  classical
-  let Qf := Quotient (Equiv.Perm.SameCycle.setoid f)
-  let Qg := Quotient (Equiv.Perm.SameCycle.setoid (f * Equiv.swap x y))
-  let forget : Qg → Qf := Quotient.map id fun {_ _} h =>
-    zagSameCycle_mul_swap_refines f hxy h
-  have hforget : Function.Surjective forget := by
-    intro q
-    refine Quotient.inductionOn q ?_
-    intro z
-    exact ⟨Quotient.mk _ z, rfl⟩
-  have hlower : cycleQuotientCount f ≤
-      cycleQuotientCount (f * Equiv.swap x y) := by
-    exact Nat.card_le_card_of_surjective forget hforget
-  let qx : Qf := Quotient.mk _ x
-  let cover : Qf ⊕ Unit → Qg
-    | Sum.inl q => if q = qx then Quotient.mk _ x else Quotient.mk _ q.out
-    | Sum.inr _ => Quotient.mk _ y
-  have hcover : Function.Surjective cover := by
-    intro q
-    refine Quotient.inductionOn q ?_
-    intro z
-    by_cases hzx : f.SameCycle z x
-    · rcases zagSameCycle_mul_swap_union f hzx.symm with hxz | hyz
-      · refine ⟨Sum.inl qx, ?_⟩
-        simp only [cover, ite_eq_left rfl]
-        exact Quotient.sound hxz
-      · refine ⟨Sum.inr (), ?_⟩
-        exact Quotient.sound hyz
-    · let qz : Qf := Quotient.mk _ z
-      have hqz : qz ≠ qx := fun h => hzx (Quotient.exact h)
-      refine ⟨Sum.inl qz, ?_⟩
-      simp only [cover, ite_eq_right hqz]
-      apply Quotient.sound
-      have houtz : f.SameCycle qz.out z := by
-        change (Equiv.Perm.SameCycle.setoid f).r qz.out z
-        apply Quotient.exact
-        change (Quotient.mk _ qz.out : Qf) = qz
-        exact Quotient.out_eq qz
-      have houtx : ¬f.SameCycle qz.out x := fun h =>
-        hzx (houtz.symm.trans h)
-      exact zagSameCycle_mul_swap_of_not_affected f hxy houtz houtx
-  have hupper : cycleQuotientCount (f * Equiv.swap x y) ≤
-      cycleQuotientCount f + 1 := by
-    have h := Nat.card_le_card_of_surjective cover hcover
-    change Nat.card Qg ≤ Nat.card Qf + 1
-    simpa only [Nat.card_sum, Nat.card_unique] using h
-  have hsign_ne : (f * Equiv.swap x y).sign ≠ f.sign := by
-    have hsign : (f * Equiv.swap x y).sign = (-1 : ℤˣ) * f.sign := by
-      rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hxy_ne]
-      ac_rfl
-    intro heq
-    have hcancel : (-1 : ℤˣ) * f.sign = 1 * f.sign := by
-      rw [← hsign, heq, one_mul]
-    exact (by decide : (-1 : ℤˣ) ≠ 1) (mul_right_cancel hcancel)
-  have hcount_ne : cycleQuotientCount (f * Equiv.swap x y) ≠
-      cycleQuotientCount f := by
-    intro hcount
-    apply hsign_ne
-    rw [zagSign_eq_neg_one_pow_cycleCount,
-      ← cycleQuotientCount_eq,
-      zagSign_eq_neg_one_pow_cycleCount,
-      ← cycleQuotientCount_eq, hcount]
-  omega
-
-private theorem zagMulSwap_not_sameCycle {n : ℕ}
-    (f : Equiv.Perm (Fin n)) {x y : Fin n} (hxy_ne : x ≠ y)
-    (hxy : f.SameCycle x y) :
-    ¬(f * Equiv.swap x y).SameCycle x y := by
-  intro hsame
-  have hforward := zagCycleQuotientCount_mul_swap f hxy_ne hxy
-  have hbackward := zagCycleQuotientCount_mul_swap
-    (f * Equiv.swap x y) hxy_ne hsame
-  have hundo : (f * Equiv.swap x y) * Equiv.swap x y = f := by
-    rw [mul_assoc, Equiv.swap_mul_self, mul_one]
-  rw [hundo, hforward] at hbackward
-  omega
-
 private theorem zagCycleQuotientCount_mul_triangle {n : ℕ}
     (f : Equiv.Perm (Fin n)) {a b c : Fin n}
     (hac_ne : a ≠ c) (hac : f.SameCycle a c)
@@ -1220,11 +738,8 @@ private theorem zagCycleQuotientCount_mul_triangle {n : ℕ}
     (hab : (f * Equiv.swap a c).SameCycle a b) :
     cycleQuotientCount (f * zagTriangle a b c) =
       cycleQuotientCount f + 2 := by
-  have hfirst := zagCycleQuotientCount_mul_swap f hac_ne hac
-  have hsecond := zagCycleQuotientCount_mul_swap
-    (f * Equiv.swap a c) hab_ne hab
-  simp only [zagTriangle, mul_assoc] at hsecond ⊢
-  omega
+  rw [zagTriangle, ← mul_assoc, cycleQuotientCount_mul_swap_of_sameCycle hab_ne hab,
+    cycleQuotientCount_mul_swap_of_sameCycle hac_ne hac]
 
 private theorem zagSameCycle_mul_triangle_refines {n : ℕ}
     (f : Equiv.Perm (Fin n)) {a b c x y : Fin n}
@@ -1246,10 +761,10 @@ private theorem zagTriangle_split_pairwise {n : ℕ}
     ¬g.SameCycle a b ∧ ¬g.SameCycle a c ∧ ¬g.SameCycle b c := by
   let h := f * Equiv.swap a c
   let g := h * Equiv.swap a b
-  have hac_h : ¬h.SameCycle a c := by
-    exact zagMulSwap_not_sameCycle f hac_ne hac
-  have hab_g : ¬g.SameCycle a b := by
-    exact zagMulSwap_not_sameCycle h hab_ne hab
+  have hac_h : ¬h.SameCycle a c := fun hcycle =>
+    (sameCycle_mul_swap_iff hac_ne).1 hcycle hac
+  have hab_g : ¬g.SameCycle a b := fun hcycle =>
+    (sameCycle_mul_swap_iff hab_ne).1 hcycle hab
   have hrefine (x y : Fin n) (hxy : g.SameCycle x y) : h.SameCycle x y := by
     exact zagSameCycle_mul_swap_refines h hab hxy
   have hac_g : ¬g.SameCycle a c := fun hcycle =>
@@ -1333,50 +848,23 @@ private theorem zagMulSwap_sameCycle_right_arc {n : ℕ}
     ∃ r : ℕ, 0 < r ∧ r ≤ zagCycleHit π a c hac ∧
       (π ^ r) a = x := by
   let H := zagCycleHit π a c hac
-  let g := π * Equiv.swap a c
-  have hHpos : 0 < H := zagCycleHit_pos π hac_ne hac
+  have hH0 : 0 < H := zagCycleHit_pos π hac_ne hac
+  have hpow {r : ℕ} (hr0 : 0 < r) (hr : r ≤ H) :
+      ((π * Equiv.swap a c) ^ r) c = (π ^ r) a :=
+    zagPow_apply_eq_of_agree (by simp) (fun s hs0 hs => by
+      rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne
+        (zagCycleHit_no_return π hac hs0 hs)
+        fun h => (zagCycleHit_minimal π a c hac h).not_gt hs]) hr0 hr
+  have hperiod : ((π * Equiv.swap a c) ^ H) c = c :=
+    (hpow hH0 le_rfl).trans (zagCycleHit_spec π a c hac)
   obtain ⟨m, hm⟩ := hx.exists_nat_pow_eq
-  have hstate : ∀ q : ℕ, ∃ r : ℕ, 0 < r ∧ r ≤ H ∧
-      (g ^ q) c = (π ^ r) a := by
-    intro q
-    induction q with
-    | zero =>
-        exact ⟨H, hHpos, le_rfl, by
-          simpa [H] using (zagCycleHit_spec π a c hac).symm⟩
-    | succ q ih =>
-        obtain ⟨r, hr0, hrH, hqr⟩ := ih
-        by_cases hre : r = H
-        · refine ⟨1, by omega, hHpos, ?_⟩
-          calc
-            (g ^ (q + 1)) c = g ((g ^ q) c) := by
-              simpa only [Equiv.Perm.mul_apply] using
-                congrArg (fun p : Equiv.Perm (Fin n) => p c) (pow_succ' g q)
-            _ = g ((π ^ r) a) := by rw [hqr]
-            _ = g c := by
-              rw [hre]
-              simpa [H] using zagCycleHit_spec π a c hac
-            _ = π a := by simp [g, Equiv.Perm.mul_apply]
-            _ = (π ^ 1) a := by simp
-        · have hrlt : r < H := lt_of_le_of_ne hrH hre
-          have hra : (π ^ r) a ≠ a :=
-            zagCycleHit_no_return π hac hr0 hrlt
-          have hrc : (π ^ r) a ≠ c := fun hrc =>
-            (not_lt_of_ge (zagCycleHit_minimal π a c hac hrc)) hrlt
-          refine ⟨r + 1, by omega, by omega, ?_⟩
-          calc
-            (g ^ (q + 1)) c = g ((g ^ q) c) := by
-              simpa only [Equiv.Perm.mul_apply] using
-                congrArg (fun p : Equiv.Perm (Fin n) => p c) (pow_succ' g q)
-            _ = g ((π ^ r) a) := by rw [hqr]
-            _ = π ((π ^ r) a) := by
-              simp [g, Equiv.Perm.mul_apply,
-                Equiv.swap_apply_of_ne_of_ne hra hrc]
-            _ = (π ^ (r + 1)) a := by
-              simpa only [Equiv.Perm.mul_apply] using
-                (congrArg (fun p : Equiv.Perm (Fin n) => p a)
-                  (pow_succ' π r)).symm
-  obtain ⟨r, hr0, hrH, hr⟩ := hstate m
-  exact ⟨r, hr0, hrH, hr.symm.trans hm⟩
+  rw [← Nat.mod_add_div m H, pow_add, pow_mul, Equiv.Perm.mul_apply,
+    Equiv.Perm.pow_apply_eq_self_of_apply_eq_self hperiod] at hm
+  rcases Nat.eq_zero_or_pos (m % H) with h0 | h0
+  · refine ⟨H, hH0, le_rfl, (zagCycleHit_spec π a c hac).trans ?_⟩
+    rwa [h0, pow_zero] at hm
+  · have hlt := (Nat.mod_lt m hH0).le
+    exact ⟨m % H, h0, hlt, (hpow h0 hlt).symm.trans hm⟩
 
 private theorem zagFirstSwap_pow_between {n : ℕ}
     (π : Equiv.Perm (Fin n)) {a b c : Fin n}
@@ -1386,52 +874,17 @@ private theorem zagFirstSwap_pow_between {n : ℕ}
     (hrle : r ≤ zagCycleHit π a b hab - zagCycleHit π a c hac) :
     ((π * Equiv.swap a c) ^ r) a =
       (π ^ (zagCycleHit π a c hac + r)) a := by
-  let T := zagCycleHit π a c hac
-  let H := zagCycleHit π a b hab
-  let h := π * Equiv.swap a c
-  induction r using Nat.case_strong_induction_on with
-  | zero => omega
-  | succ r ih =>
-      by_cases hrz : r = 0
-      · subst r
-        calc
-          (h ^ (0 + 1)) a = h a := by simp
-          _ = π c := by simp [h, Equiv.Perm.mul_apply]
-          _ = π ((π ^ T) a) := by
-            rw [zagCycleHit_spec π a c hac]
-          _ = (π ^ (T + (0 + 1))) a := by
-            simpa only [Nat.zero_add, Equiv.Perm.mul_apply] using
-              (congrArg (fun p : Equiv.Perm (Fin n) => p a)
-                (pow_succ' π T)).symm
-      · have hr0' : 0 < r := Nat.pos_of_ne_zero hrz
-        have hrle' : r ≤ H - T := by omega
-        have ihr := ih r le_rfl hr0' hrle'
-        have hur : T + r < H := by omega
-        have hne_a : (π ^ (T + r)) a ≠ a :=
-          zagCycleHit_no_return π hab (by omega) hur
-        have hne_c : (π ^ (T + r)) a ≠ c := by
-          intro heq
-          have hreturn : (π ^ r) a = a := by
-            apply (π ^ T).injective
-            calc
-              (π ^ T) ((π ^ r) a) = (π ^ (T + r)) a := by
-                rw [pow_add, Equiv.Perm.mul_apply]
-              _ = c := heq
-              _ = (π ^ T) a := (zagCycleHit_spec π a c hac).symm
-          exact zagCycleHit_no_return π hab hr0' (by omega) hreturn
-        calc
-          (h ^ (r + 1)) a = h ((h ^ r) a) := by
-            simpa only [Equiv.Perm.mul_apply] using
-              congrArg (fun p : Equiv.Perm (Fin n) => p a) (pow_succ' h r)
-          _ = h ((π ^ (T + r)) a) := by rw [ihr]
-          _ = π ((π ^ (T + r)) a) := by
-            simp [h, Equiv.Perm.mul_apply,
-              Equiv.swap_apply_of_ne_of_ne hne_a hne_c]
-          _ = (π ^ (T + (r + 1))) a := by
-            rw [show T + (r + 1) = (T + r) + 1 by omega]
-            simpa only [Equiv.Perm.mul_apply] using
-              (congrArg (fun p : Equiv.Perm (Fin n) => p a)
-                (pow_succ' π (T + r))).symm
+  have hpow (s : ℕ) : (π ^ (zagCycleHit π a c hac + s)) a = (π ^ s) c := by
+    rw [add_comm, pow_add, Equiv.Perm.mul_apply, zagCycleHit_spec]
+  rw [hpow]
+  refine zagPow_apply_eq_of_agree (by simp) (fun s hs0 hs => ?_) hr0 hrle
+  rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne]
+  · rw [← hpow]
+    exact zagCycleHit_no_return π hab (by omega) (by omega)
+  · intro h
+    apply zagCycleHit_no_return π hab hs0 (by omega)
+    apply (π ^ zagCycleHit π a c hac).injective
+    rw [← Equiv.Perm.mul_apply, ← pow_add, hpow, h, zagCycleHit_spec]
 
 private noncomputable def zagCutHit {n : ℕ} (e π : Equiv.Perm (Fin n))
     (ε : Fin n) : ℕ :=
@@ -1482,18 +935,25 @@ private noncomputable def zagCutCandidates {n : ℕ}
       0 < t ∧ t < zagCutHit e π ε ∧
         (π ^ t) (e (zagCycleMinPos e π ε)) = e i
 
-private theorem zagCutCandidates_nonempty {n : ℕ}
+/-- The position of a nontrivial anti-exceedance `ε` of `(e, π)` (hypothesis `hε`) is a candidate
+for its cut position. -/
+private theorem zagPoint_mem_cutCandidates {n : ℕ}
     (e π : Equiv.Perm (Fin n)) {ε : Fin n}
     (hε : zagNontrivialAntiExceedance e π ε) :
-    (zagCutCandidates e π ε).Nonempty := by
+    e.symm ε ∈ zagCutCandidates e π ε := by
   classical
-  refine ⟨e.symm ε, ?_⟩
   rw [zagCutCandidates, Finset.mem_filter]
   refine ⟨Finset.mem_univ _, zagNTAE_image_lt e π hε,
     zagCutHit e π ε - 1, ?_⟩
   refine ⟨by have := zagCutHit_two_le e π hε; omega,
     by have := zagCutHit_two_le e π hε; omega, ?_⟩
   simpa using zagCutHit_pred e π hε
+
+private theorem zagCutCandidates_nonempty {n : ℕ}
+    (e π : Equiv.Perm (Fin n)) {ε : Fin n}
+    (hε : zagNontrivialAntiExceedance e π ε) :
+    (zagCutCandidates e π ε).Nonempty :=
+  ⟨_, zagPoint_mem_cutCandidates e π hε⟩
 
 private noncomputable def zagCutPos {n : ℕ} (e π : Equiv.Perm (Fin n))
     (ε : Fin n) (hε : zagNontrivialAntiExceedance e π ε) : Fin n :=
@@ -1527,25 +987,34 @@ private theorem zagCutPos_min {n : ℕ} (e π : Equiv.Perm (Fin n))
     zagCutPos e π ε hε ≤ i :=
   Finset.min'_le _ _ hi
 
-private theorem zagCutHit_no_return {n : ℕ} (e π : Equiv.Perm (Fin n))
-    (ε : Fin n) {r : ℕ} (hr0 : 0 < r) (hrh : r < zagCutHit e π ε) :
-    (π ^ r) (e (zagCycleMinPos e π ε)) ≠
-      e (zagCycleMinPos e π ε) := by
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let H := zagCutHit e π ε
-  let hab : π.SameCycle a b := (zagCycleMinPos_mem e π ε).apply_right
-  intro hreturn
-  have hearly : (π ^ (H - r)) a = b := by
-    calc
-      (π ^ (H - r)) a = (π ^ (H - r)) ((π ^ r) a) := by rw [hreturn]
-      _ = (π ^ ((H - r) + r)) a := by
-        rw [pow_add, Equiv.Perm.mul_apply]
-      _ = (π ^ H) a := by congr 2; omega
-      _ = b := by simpa [a, b, H] using zagCutHit_spec e π ε
-  have hmin : H ≤ H - r := by
-    exact zagCycleHit_minimal π a b hab hearly
-  omega
+/-- For a nontrivial anti-exceedance `ε` of `(e, π)` (hypothesis `hε`), the three cut labels, those
+of the minimal position of the cycle of `ε`, of the position of `π ε` and of the cut position, are
+pairwise different. -/
+private theorem zagCutLabels_ne {n : ℕ} (e π : Equiv.Perm (Fin n)) (ε : Fin n)
+    (hε : zagNontrivialAntiExceedance e π ε) :
+    e (zagCycleMinPos e π ε) ≠ π ε ∧
+      e (zagCycleMinPos e π ε) ≠ e (zagCutPos e π ε hε) ∧
+      π ε ≠ e (zagCutPos e π ε hε) := by
+  have hij := zagNTAE_min_lt_image e π hε
+  have hjl := zagImage_lt_cutPos e π ε hε
+  exact ⟨fun h => hij.ne (e.eq_symm_apply.2 h), fun h => (hij.trans hjl).ne (e.injective h),
+    fun h => hjl.ne (e.symm_apply_eq.2 h)⟩
+
+/-- For a nontrivial anti-exceedance `ε` of `(e, π)` (hypothesis `hε`), the label of the cut
+position is in the cycle of `π` through the label of the minimal position of the cycle of `ε`. -/
+private theorem zagCutPos_sameCycle {n : ℕ} (e π : Equiv.Perm (Fin n)) (ε : Fin n)
+    (hε : zagNontrivialAntiExceedance e π ε) :
+    π.SameCycle (e (zagCycleMinPos e π ε)) (e (zagCutPos e π ε hε)) := by
+  obtain ⟨t, -, -, ht⟩ := zagCutPos_path e π ε hε
+  exact ⟨(t : ℤ), by simpa using ht⟩
+
+/-- For a nontrivial anti-exceedance `ε` of `(e, π)` (hypothesis `hε`), iterating `π` from the label
+of the minimal position of the cycle of `ε` reaches the label of the cut position before `π ε`. -/
+private theorem zagCutPos_hit_lt {n : ℕ} (e π : Equiv.Perm (Fin n)) (ε : Fin n)
+    (hε : zagNontrivialAntiExceedance e π ε) :
+    zagCycleHit π _ _ (zagCutPos_sameCycle e π ε hε) < zagCutHit e π ε := by
+  obtain ⟨t, -, ht, hpath⟩ := zagCutPos_path e π ε hε
+  exact (zagCycleHit_minimal π _ _ _ hpath).trans_lt ht
 
 private theorem zagCutAfterSwap_same_image {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -1553,90 +1022,11 @@ private theorem zagCutAfterSwap_same_image {n : ℕ}
     (π * Equiv.swap (e (zagCycleMinPos e π ε))
       (e (zagCutPos e π ε hε))).SameCycle
         (e (zagCycleMinPos e π ε)) (π ε) := by
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let c := e (zagCutPos e π ε hε)
-  let H := zagCutHit e π ε
-  obtain ⟨t, ht0, htH, htc⟩ := zagCutPos_path e π ε hε
-  have hac : (π ^ t) a = c := by simpa [a, c] using htc
-  have hH : (π ^ H) a = b := by
-    simpa [a, b, H] using zagCutHit_spec e π ε
-  have htadd : t + (H - t) = H := by omega
-  have hpath : ∀ r : ℕ, 0 < r → r ≤ H - t →
-      ((π * Equiv.swap a c) ^ r) a = (π ^ (t + r)) a := by
-    intro r hr0 hrd
-    induction r using Nat.case_strong_induction_on with
-    | zero => omega
-    | succ r ih =>
-        by_cases hrz : r = 0
-        · subst r
-          calc
-            ((π * Equiv.swap a c) ^ (0 + 1)) a =
-                (π * Equiv.swap a c) a := by simp
-            _ = π c := by simp [Equiv.Perm.mul_apply]
-            _ = π ((π ^ t) a) := by rw [hac]
-            _ = (π ^ (t + (0 + 1))) a := by
-              simpa only [Nat.zero_add, Equiv.Perm.mul_apply] using
-                (congrArg (fun q : Equiv.Perm (Fin n) => q a)
-                  (pow_succ' π t)).symm
-        · have hr0' : 0 < r := Nat.pos_of_ne_zero hrz
-          have hrd' : r ≤ H - t := by omega
-          have ih' := ih r le_rfl hr0' hrd'
-          have hjH : t + r < H := by omega
-          have hja : (π ^ (t + r)) a ≠ a := by
-            apply zagCutHit_no_return e π ε
-            · omega
-            · simpa [H] using hjH
-          have hjc : (π ^ (t + r)) a ≠ c := by
-            intro hjc
-            have hperiod : (π ^ r) a = a := by
-              apply (π ^ t).injective
-              simpa [pow_add, Equiv.Perm.mul_apply, hac] using hjc
-            exact zagCutHit_no_return e π ε hr0' (by omega) hperiod
-          calc
-            ((π * Equiv.swap a c) ^ (r + 1)) a =
-                (π * Equiv.swap a c) (((π * Equiv.swap a c) ^ r) a) := by
-              simpa only [Equiv.Perm.mul_apply] using
-                congrArg (fun q : Equiv.Perm (Fin n) => q a)
-                  (pow_succ' (π * Equiv.swap a c) r)
-            _ = (π * Equiv.swap a c) ((π ^ (t + r)) a) := by rw [ih']
-            _ = π ((π ^ (t + r)) a) := by
-              rw [Equiv.Perm.mul_apply,
-                Equiv.swap_apply_of_ne_of_ne hja hjc]
-            _ = (π ^ (t + (r + 1))) a := by
-              rw [show t + (r + 1) = (t + r) + 1 by omega]
-              simpa only [Equiv.Perm.mul_apply] using
-                (congrArg (fun q : Equiv.Perm (Fin n) => q a)
-                  (pow_succ' π (t + r))).symm
-  have hdpos : 0 < H - t := by omega
-  refine ⟨((H - t : ℕ) : ℤ), ?_⟩
-  rw [zpow_natCast, hpath (H - t) hdpos le_rfl, htadd, hH]
-
-private theorem zagNTAE_triangle_count {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε) :
-    cycleQuotientCount
-        (π * zagTriangle (e (zagCycleMinPos e π ε)) (π ε)
-          (e (zagCutPos e π ε hε))) =
-      cycleQuotientCount π + 2 := by
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let c := e (zagCutPos e π ε hε)
-  have habpos : e.symm a < e.symm b := by
-    simpa [a, b] using zagNTAE_min_lt_image e π hε
-  have hbcpos : e.symm b < e.symm c := by
-    simpa [b, c] using zagImage_lt_cutPos e π ε hε
-  have hac_ne : a ≠ c := fun h => by
-    have := congrArg e.symm h
-    omega
-  have hab_ne : a ≠ b := fun h => by
-    have := congrArg e.symm h
-    omega
-  have hac : π.SameCycle a c := by
-    obtain ⟨t, _, _, ht⟩ := zagCutPos_path e π ε hε
-    exact ⟨(t : ℤ), by simpa [a, c] using ht⟩
-  exact zagCycleQuotientCount_mul_triangle π hac_ne hac hab_ne
-    (by simpa [a, b, c] using zagCutAfterSwap_same_image e π ε hε)
+  have hlt := zagCutPos_hit_lt e π ε hε
+  refine ⟨((zagCutHit e π ε - zagCycleHit π _ _ (zagCutPos_sameCycle e π ε hε) : ℕ) : ℤ), ?_⟩
+  rw [zpow_natCast, zagFirstSwap_pow_between π (zagCycleMinPos_mem e π ε).apply_right
+    (zagCutPos_sameCycle e π ε hε) hlt (Nat.sub_pos_of_lt hlt) le_rfl,
+    Nat.add_sub_of_le hlt.le, zagCutHit_spec]
 
 private noncomputable def zagSliceOrder {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -1721,7 +1111,9 @@ private theorem zagSliceVertical_count {n : ℕ}
     (hε : zagNontrivialAntiExceedance e π ε) :
     cycleQuotientCount (zagSliceVertical e π ε hε) =
       cycleQuotientCount π + 2 :=
-  zagNTAE_triangle_count e π ε hε
+  have ⟨hab_ne, hac_ne, _⟩ := zagCutLabels_ne e π ε hε
+  zagCycleQuotientCount_mul_triangle π hac_ne (zagCutPos_sameCycle e π ε hε) hab_ne
+    (zagCutAfterSwap_same_image e π ε hε)
 
 private theorem zagSliceVertical_pairwise {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -1731,42 +1123,18 @@ private theorem zagSliceVertical_pairwise {n : ℕ}
     let b := π ε
     let c := e (zagCutPos e π ε hε)
     ¬π'.SameCycle a b ∧ ¬π'.SameCycle a c ∧
-      ¬π'.SameCycle b c := by
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let c := e (zagCutPos e π ε hε)
-  have habpos : e.symm a < e.symm b := by
-    simpa [a, b] using zagNTAE_min_lt_image e π hε
-  have hbcpos : e.symm b < e.symm c := by
-    simpa [b, c] using zagImage_lt_cutPos e π ε hε
-  have hac_ne : a ≠ c := fun h => by
-    have := congrArg e.symm h
-    omega
-  have hab_ne : a ≠ b := fun h => by
-    have := congrArg e.symm h
-    omega
-  have hac : π.SameCycle a c := by
-    obtain ⟨t, _, _, ht⟩ := zagCutPos_path e π ε hε
-    exact ⟨(t : ℤ), by simpa [a, c] using ht⟩
-  simpa only [zagSliceVertical, a, b, c] using
-    zagTriangle_split_pairwise π hac_ne hac hab_ne
-      (by simpa [a, b, c] using zagCutAfterSwap_same_image e π ε hε)
+      ¬π'.SameCycle b c :=
+  have ⟨hab_ne, hac_ne, _⟩ := zagCutLabels_ne e π ε hε
+  zagTriangle_split_pairwise π hac_ne (zagCutPos_sameCycle e π ε hε) hab_ne
+    (zagCutAfterSwap_same_image e π ε hε)
 
 private theorem zagSliceVertical_sameCycle_refines {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
     (hε : zagNontrivialAntiExceedance e π ε) {x y : Fin n}
     (hxy : (zagSliceVertical e π ε hε).SameCycle x y) :
-    π.SameCycle x y := by
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let c := e (zagCutPos e π ε hε)
-  have hac : π.SameCycle a c := by
-    obtain ⟨t, _, _, ht⟩ := zagCutPos_path e π ε hε
-    exact ⟨(t : ℤ), by simpa [a, c] using ht⟩
-  have hab : (π * Equiv.swap a c).SameCycle a b := by
-    simpa [a, b, c] using zagCutAfterSwap_same_image e π ε hε
-  exact zagSameCycle_mul_triangle_refines π hac hab (by
-    simpa only [zagSliceVertical, a, b, c] using hxy)
+    π.SameCycle x y :=
+  zagSameCycle_mul_triangle_refines π (zagCutPos_sameCycle e π ε hε)
+    (zagCutAfterSwap_same_image e π ε hε) hxy
 
 private theorem zagSlice_cycleMinPos_left {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -1883,15 +1251,9 @@ private theorem zagSlice_cycleMinPos_middle {n : ℕ}
   let c := e l
   let h := π * Equiv.swap a c
   let m := zagCycleMinPos e' π' c
-  have hac_ne : a ≠ c := fun hac => by
-    have := congrArg e.symm hac
-    simp only [a, c, e.symm_apply_apply] at this
-    omega
-  obtain ⟨t, ht0, htH, htc⟩ := zagCutPos_path e π ε hε
-  have hac : π.SameCycle a c :=
-    ⟨(t : ℤ), by simpa [a, c, i, l] using htc⟩
-  have hab : h.SameCycle a b := by
-    simpa [h, a, b, c, i, l] using zagCutAfterSwap_same_image e π ε hε
+  have hac_ne : a ≠ c := (zagCutLabels_ne e π ε hε).2.1
+  have hac : π.SameCycle a c := zagCutPos_sameCycle e π ε hε
+  have hab : h.SameCycle a b := zagCutAfterSwap_same_image e π ε hε
   have hma : π'.SameCycle (e' m) c := zagCycleMinPos_mem e' π' c
   have hmc : h.SameCycle (e' m) c := by
     apply zagSameCycle_mul_swap_refines h hab
@@ -1899,17 +1261,13 @@ private theorem zagSlice_cycleMinPos_middle {n : ℕ}
       zagTriangle, mul_assoc] using hma
   obtain ⟨r, hr0, hrT, hrx⟩ :=
     zagMulSwap_sameCycle_right_arc π hac_ne hac hmc.symm
-  have hTlt : zagCycleHit π a c hac < zagCutHit e π ε := by
-    have hTle := zagCycleHit_minimal π a c hac (by
-      simpa [a, c, i, l] using htc)
-    omega
-  have hrH : r < zagCutHit e π ε := lt_of_le_of_lt hrT hTlt
+  have hrH : r < zagCutHit e π ε := hrT.trans_lt (zagCutPos_hit_lt e π ε hε)
   let p := e.symm (e' m)
   have hpB : p = B m := by
     simp only [p, e', zagSliceOrder, B, i, j, l,
       Equiv.Perm.mul_apply, e.symm_apply_apply]
-  have hnot_ac : ¬h.SameCycle a c := by
-    exact zagMulSwap_not_sameCycle π hac_ne hac
+  have hnot_ac : ¬h.SameCycle a c := fun hcycle =>
+    (sameCycle_mul_swap_iff hac_ne).1 hcycle hac
   have hp_ne : p ≠ i := by
     intro hpi
     have hem : e' m = a := by
@@ -2002,31 +1360,25 @@ private theorem zagSlice_residual_ne_cut {n : ℕ}
     rw [heps]
     exact lt_of_le_of_ne hle hne.symm
 
+/-- For a nontrivial anti-exceedance `ε` of `(e, π)` (hypothesis `hε`) that is not the label of its
+cut position (hypothesis `hcut`), the sliced vertical permutation still sends `ε` to `π ε`. -/
+private theorem zagSliceVertical_apply_point {n : ℕ}
+    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
+    (hε : zagNontrivialAntiExceedance e π ε)
+    (hcut : e (zagCutPos e π ε hε) ≠ ε) :
+    zagSliceVertical e π ε hε ε = π ε := by
+  have hlt := zagNTAE_image_lt e π hε
+  rw [zagSliceVertical, Equiv.Perm.mul_apply, zagTriangle_apply_of_ne ?_ ?_ hcut.symm]
+  · exact fun h => ((zagNTAE_min_lt_image e π hε).trans hlt).ne' (e.symm_apply_eq.2 h)
+  · exact fun h => hlt.ne' (congrArg e.symm h)
+
 private theorem zagSlice_residual_apply {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
     (hε : zagNontrivialAntiExceedance e π ε)
     (hres : zagNontrivialAntiExceedance
       (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    zagSliceVertical e π ε hε ε = π ε := by
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let c := e (zagCutPos e π ε hε)
-  have hae : a ≠ ε := fun hae => by
-    have hp := congrArg e.symm hae
-    have h1 := zagNTAE_min_lt_image e π hε
-    have h2 := zagNTAE_image_lt e π hε
-    simp only [a, e.symm_apply_apply] at hp
-    omega
-  have hbe : b ≠ ε := fun hbe => by
-    have hp := congrArg e.symm hbe
-    have h2 := zagNTAE_image_lt e π hε
-    simp only [b] at hp
-    omega
-  have hce : c ≠ ε := zagSlice_residual_ne_cut e π ε hε hres
-  change π (zagTriangle a b c ε) = π ε
-  simp only [zagTriangle, Equiv.Perm.mul_apply,
-    Equiv.swap_apply_of_ne_of_ne hae.symm hbe.symm,
-    Equiv.swap_apply_of_ne_of_ne hae.symm hce.symm]
+    zagSliceVertical e π ε hε ε = π ε :=
+  zagSliceVertical_apply_point e π ε hε (zagSlice_residual_ne_cut e π ε hε hres)
 
 private theorem zagSlice_residual_min_gt_middle {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -2056,22 +1408,16 @@ private theorem zagSlice_residual_min_gt_middle {n : ℕ}
   let b := π ε
   let c := e l
   let hab : π.SameCycle a b := (zagCycleMinPos_mem e π ε).apply_right
-  obtain ⟨t, ht0, htCut, htc⟩ := zagCutPos_path e π ε hε
-  let hac : π.SameCycle a c := ⟨(t : ℤ), by simpa [a, c, i, l] using htc⟩
+  let hac : π.SameCycle a c := zagCutPos_sameCycle e π ε hε
   let T := zagCycleHit π a c hac
   let H := zagCycleHit π a b hab
   let h := π * Equiv.swap a c
-  let habh : h.SameCycle a b := by
-    simpa [h, a, b, c, i, l] using zagCutAfterSwap_same_image e π ε hε
+  let habh : h.SameCycle a b := zagCutAfterSwap_same_image e π ε hε
   let d := zagCycleMinPos e' g ε
   let x := e' d
   have hH : H = zagCutHit e π ε := by
     rfl
-  have hTlt : T < H := by
-    have hTle := zagCycleHit_minimal π a c hac (by
-      simpa [a, c, i, l] using htc)
-    rw [hH]
-    omega
+  have hTlt : T < H := zagCutPos_hit_lt e π ε hε
   have hg_apply : g ε = b := by
     simpa [g, b] using zagSlice_residual_apply e π ε hε hres
   have hxd : g.SameCycle x ε := zagCycleMinPos_mem e' g ε
@@ -2085,10 +1431,7 @@ private theorem zagSlice_residual_min_gt_middle {n : ℕ}
       zagTriangle, mul_assoc]
   have hbx' : (h * Equiv.swap a b).SameCycle b x := by
     simpa only [← hg_form] using hbx
-  have hab_ne : a ≠ b := fun hab_eq => by
-    have hp := congrArg e.symm hab_eq
-    simp only [a, b, i, e.symm_apply_apply] at hp
-    omega
+  have hab_ne : a ≠ b := (zagCutLabels_ne e π ε hε).1
   obtain ⟨s, hs0, hsU, hsx⟩ :=
     zagMulSwap_sameCycle_right_arc h hab_ne habh hbx'
   have hHTpos : 0 < H - T := by omega
@@ -2191,19 +1534,7 @@ private theorem zagSlice_terminal_cycleMinPos_right {n : ℕ}
   by_contra hnle
   have hdl' : d < l := lt_of_not_ge hnle
   by_cases hcε : c = ε
-  · have hab_ne : a ≠ b := fun hab => by
-      have hp := congrArg e.symm hab
-      simp only [a, b, i, e.symm_apply_apply] at hp
-      omega
-    have hac_ne : a ≠ c := fun hac => by
-      have hp := congrArg e.symm hac
-      simp only [a, c, i, l, e.symm_apply_apply] at hp
-      omega
-    have hbc_ne : b ≠ c := fun hbc => by
-      have hp := congrArg e.symm hbc
-      simp only [b, c, l, e.symm_apply_apply] at hp
-      omega
-    have hgb : g b = b := by
+  · have hgb : g b = b := by
       change π (zagTriangle a b c b) = b
       have htri : zagTriangle a b c b = c := by
         simp [zagTriangle, Equiv.Perm.mul_apply]
@@ -2214,32 +1545,9 @@ private theorem zagSlice_terminal_cycleMinPos_right {n : ℕ}
       apply e'.injective
       simpa [heb] using hdb
     omega
-  · have hae : a ≠ ε := fun hae => by
-      have hp := congrArg e.symm hae
-      have h1 := zagNTAE_min_lt_image e π hε
-      have h2 := zagNTAE_image_lt e π hε
-      simp only [a, i, e.symm_apply_apply] at hp
-      omega
-    have hbe : b ≠ ε := fun hbe => by
-      have hp := congrArg e.symm hbe
-      have h2 := zagNTAE_image_lt e π hε
-      simp only [b] at hp
-      omega
-    have hge : g ε = b := by
-      change π (zagTriangle a b c ε) = π ε
-      simp only [zagTriangle, Equiv.Perm.mul_apply,
-        Equiv.swap_apply_of_ne_of_ne hae.symm hbe.symm,
-        Equiv.swap_apply_of_ne_of_ne hae.symm (Ne.symm hcε)]
-    have hl_eps_le : l ≤ e.symm ε := by
-      apply zagCutPos_min e π ε hε
-      rw [zagCutCandidates, Finset.mem_filter]
-      refine ⟨Finset.mem_univ _, zagNTAE_image_lt e π hε,
-        zagCutHit e π ε - 1, ?_, ?_, ?_⟩
-      · have := zagCutHit_two_le e π hε
-        omega
-      · have := zagCutHit_two_le e π hε
-        omega
-      · simpa using zagCutHit_pred e π hε
+  · have hge : g ε = b := zagSliceVertical_apply_point e π ε hε hcε
+    have hl_eps_le : l ≤ e.symm ε :=
+      zagCutPos_min e π ε hε (zagPoint_mem_cutCandidates e π hε)
     have hl_eps : l < e.symm ε := by
       apply lt_of_le_of_ne hl_eps_le
       intro heq
@@ -2281,55 +1589,6 @@ private noncomputable def zagSliceMarked {n : ℕ}
     zagCycleMinPos e' π' (π ε),
     zagCycleMinPos e' π' (e (zagCutPos e π ε hε))}
 
-private theorem zagSliceMarked_eq_terminal {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hterm : ¬zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    let i := zagCycleMinPos e π ε
-    let j := e.symm (π ε)
-    let l := zagCutPos e π ε hε
-    let hij := zagNTAE_min_lt_image e π hε
-    let hjl := zagImage_lt_cutPos e π ε hε
-    zagSliceMarked e π ε hε =
-      {i, zagBlockMiddle i j l hij hjl, l} := by
-  dsimp only
-  rw [zagSliceMarked]
-  simp only [zagSlice_cycleMinPos_left,
-    zagSlice_terminal_cycleMinPos_right e π ε hε hterm,
-    zagSlice_cycleMinPos_middle]
-  ext x
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
-private theorem zagSliceMarked_eq_residual {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hres : zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    let i := zagCycleMinPos e π ε
-    let j := e.symm (π ε)
-    let l := zagCutPos e π ε hε
-    let hij := zagNTAE_min_lt_image e π hε
-    let hjl := zagImage_lt_cutPos e π ε hε
-    let e' := zagSliceOrder e π ε hε
-    let π' := zagSliceVertical e π ε hε
-    zagSliceMarked e π ε hε =
-      {i, zagBlockMiddle i j l hij hjl, zagCycleMinPos e' π' ε} := by
-  dsimp only
-  rw [zagSliceMarked]
-  have happ := zagSlice_residual_apply e π ε hε hres
-  have hsame : (zagSliceVertical e π ε hε).SameCycle
-      (π ε) ε := by
-    have hs := (Equiv.Perm.SameCycle.rfl :
-      (zagSliceVertical e π ε hε).SameCycle ε ε).apply_right
-    simpa [happ] using hs.symm
-  rw [zagSlice_cycleMinPos_left, zagSlice_cycleMinPos_middle,
-    zagCycleMinPos_eq_of_sameCycle _ _ hsame]
-  ext x
-  simp only [Finset.mem_insert, Finset.mem_singleton]
-  tauto
-
 private theorem zagSlice_merge_order {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
     (hε : zagNontrivialAntiExceedance e π ε) :
@@ -2357,28 +1616,10 @@ private theorem zagSlice_merge_vertical {n : ℕ}
     let e' := zagSliceOrder e π ε hε
     zagSliceVertical e π ε hε * zagTriangle (e' i) (e' q) (e' l) = π := by
   dsimp only
-  let a := e (zagCycleMinPos e π ε)
-  let b := π ε
-  let c := e (zagCutPos e π ε hε)
-  have hab : a ≠ b := fun h => by
-    have hp := congrArg e.symm h
-    have hlt := zagNTAE_min_lt_image e π hε
-    exact (ne_of_lt hlt) (by simpa [a, b] using hp)
-  have hac : a ≠ c := fun h => by
-    have hp := congrArg e.symm h
-    have h1 := zagNTAE_min_lt_image e π hε
-    have h2 := zagImage_lt_cutPos e π ε hε
-    simp only [a, c, e.symm_apply_apply] at hp
-    omega
-  have hbc : b ≠ c := fun h => by
-    have hp := congrArg e.symm h
-    have h2 := zagImage_lt_cutPos e π ε hε
-    simp only [b, c, e.symm_apply_apply] at hp
-    omega
+  obtain ⟨hab, hac, hbc⟩ := zagCutLabels_ne e π ε hε
   rw [zagSliceOrder_apply_left, zagSliceOrder_apply_middle,
-    zagSliceOrder_apply_right]
-  change (π * zagTriangle a b c) * zagTriangle a c b = π
-  rw [mul_assoc, zagTriangle_mul_reverse hab hac hbc, mul_one]
+    zagSliceOrder_apply_right, zagSliceVertical, mul_assoc,
+    zagTriangle_mul_reverse hab hac hbc, mul_one]
 
 /-- If `f * zagTriangle a b c` sends `x` to `c`, and neither `a` nor `b` is in the cycle of `c`
 under `f`, then `x = b`, or `x ≠ c` and `f` itself sends `x` to `c`. -/
@@ -2532,7 +1773,7 @@ private theorem ZagMergeData.cycleMinPos_point {n : ℕ} {e π : Equiv.Perm (Fin
     rwa [d.order_symm_apply, zagBlockSwap_symm_apply_left] at hle
   · rw [← zagBlockSwap_preserves_leftCut m.first m.middle d.last _
       m.first_lt_middle d.middle_lt_last, ← e.symm_apply_apply (zagBlockSwap _ _ _ _ _ _)]
-    rcases zagTriangle_merge_cases π hab hac hbc (hpoint.trans
+    rcases zagTriangle_merge_cases π (hpoint.trans
       (zagCycleMinPos_mem d.order d.vertical d.point).symm) with h | h | h
     · have hle := zagCycleMinPos_le e π h.symm
       rwa [(zag_mem_cycleMinima_iff e π m.first).mp m.first_mem] at hle
@@ -2709,43 +1950,50 @@ private theorem zagTerminalMerge_not_nontrivialAntiExceedance {n : ℕ}
       (Equiv.Perm.SameCycle.refl π _).apply_right, h, (zagTerminalMerge m).cycleMinPos_last]
     rfl
 
+/-- The marked triple of the slice of `(e, π)` at a nontrivial anti-exceedance `ε` (hypothesis `hε`)
+whose third mark `third` is the minimal position of the sliced cycle of `π ε` (hypothesis `hthird`)
+and lies right of the middle position of the sliced blocks (hypothesis `hlt`). -/
+private noncomputable def zagSliceTriple {n : ℕ}
+    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
+    (hε : zagNontrivialAntiExceedance e π ε) (third : Fin n)
+    (hthird : zagCycleMinPos (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) (π ε) = third)
+    (hlt : zagBlockMiddle (zagCycleMinPos e π ε) (e.symm (π ε)) (zagCutPos e π ε hε)
+      (zagNTAE_min_lt_image e π hε) (zagImage_lt_cutPos e π ε hε) < third) :
+    ZagMarkedTriple (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) where
+  first := zagCycleMinPos e π ε
+  middle := zagBlockMiddle (zagCycleMinPos e π ε) (e.symm (π ε)) (zagCutPos e π ε hε)
+    (zagNTAE_min_lt_image e π hε) (zagImage_lt_cutPos e π ε hε)
+  third := third
+  first_mem := zagSlice_cycleMinPos_left e π ε hε ▸ zag_cycleMinPos_mem_cycleMinima _ _ _
+  middle_mem := zagSlice_cycleMinPos_middle e π ε hε ▸ zag_cycleMinPos_mem_cycleMinima _ _ _
+  third_mem := hthird ▸ zag_cycleMinPos_mem_cycleMinima _ _ _
+  first_lt_middle := (zagBlockMiddle_bounds _ _ _ _ _).1
+  middle_lt_third := hlt
+
+/-- For a nontrivial anti-exceedance `ε` of `(e, π)` (hypothesis `hε`), if `third` is the minimal
+position of the sliced cycle of `π ε` (hypothesis `hthird`) and lies right of the middle position of
+the sliced blocks (hypothesis `hlt`), then the marks of `zagSliceTriple` are the minimal positions
+of the sliced cycles of the three cut labels. -/
+private theorem zagSliceTriple_toFinset {n : ℕ}
+    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
+    (hε : zagNontrivialAntiExceedance e π ε) (third : Fin n)
+    (hthird : zagCycleMinPos (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) (π ε) = third)
+    (hlt : zagBlockMiddle (zagCycleMinPos e π ε) (e.symm (π ε)) (zagCutPos e π ε hε)
+      (zagNTAE_min_lt_image e π hε) (zagImage_lt_cutPos e π ε hε) < third) :
+    (zagSliceTriple e π ε hε third hthird hlt).toFinset = zagSliceMarked e π ε hε := by
+  simp only [ZagMarkedTriple.toFinset, zagSliceTriple, zagSliceMarked,
+    zagSlice_cycleMinPos_left, zagSlice_cycleMinPos_middle, hthird]
+  rw [Finset.pair_comm]
+
 private noncomputable def zagSliceTerminalTriple {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
     (hε : zagNontrivialAntiExceedance e π ε)
     (hterm : ¬zagNontrivialAntiExceedance
       (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
     ZagMarkedTriple (zagSliceOrder e π ε hε)
-      (zagSliceVertical e π ε hε) := by
-  let i := zagCycleMinPos e π ε
-  let j := e.symm (π ε)
-  let l := zagCutPos e π ε hε
-  let hij := zagNTAE_min_lt_image e π hε
-  let hjl := zagImage_lt_cutPos e π ε hε
-  let q := zagBlockMiddle i j l hij hjl
-  let e' := zagSliceOrder e π ε hε
-  let π' := zagSliceVertical e π ε hε
-  exact {
-    first := i
-    middle := q
-    third := l
-    first_mem := by
-      rw [zag_mem_cycleMinima_iff]
-      change zagCycleMinPos e' π' (e' i) = i
-      rw [show e' i = e i by exact zagSliceOrder_apply_left e π ε hε]
-      exact zagSlice_cycleMinPos_left e π ε hε
-    middle_mem := by
-      rw [zag_mem_cycleMinima_iff]
-      change zagCycleMinPos e' π' (e' q) = q
-      rw [show e' q = e l by exact zagSliceOrder_apply_middle e π ε hε]
-      exact zagSlice_cycleMinPos_middle e π ε hε
-    third_mem := by
-      rw [zag_mem_cycleMinima_iff]
-      change zagCycleMinPos e' π' (e' l) = l
-      rw [show e' l = π ε by exact zagSliceOrder_apply_right e π ε hε]
-      exact zagSlice_terminal_cycleMinPos_right e π ε hε hterm
-    first_lt_middle := (zagBlockMiddle_bounds i j l hij hjl).1
-    middle_lt_third := (zagBlockMiddle_bounds i j l hij hjl).2
-  }
+      (zagSliceVertical e π ε hε) :=
+  zagSliceTriple e π ε hε (zagCutPos e π ε hε)
+    (zagSlice_terminal_cycleMinPos_right e π ε hε hterm) (zagBlockMiddle_bounds _ _ _ _ _).2
 
 private noncomputable def zagSliceResidualTriple {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -2753,34 +2001,13 @@ private noncomputable def zagSliceResidualTriple {n : ℕ}
     (hres : zagNontrivialAntiExceedance
       (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
     ZagMarkedTriple (zagSliceOrder e π ε hε)
-      (zagSliceVertical e π ε hε) := by
-  let i := zagCycleMinPos e π ε
-  let j := e.symm (π ε)
-  let l := zagCutPos e π ε hε
-  let hij := zagNTAE_min_lt_image e π hε
-  let hjl := zagImage_lt_cutPos e π ε hε
-  let q := zagBlockMiddle i j l hij hjl
-  let e' := zagSliceOrder e π ε hε
-  let π' := zagSliceVertical e π ε hε
-  let d := zagCycleMinPos e' π' ε
-  exact {
-    first := i
-    middle := q
-    third := d
-    first_mem := by
-      rw [zag_mem_cycleMinima_iff]
-      change zagCycleMinPos e' π' (e' i) = i
-      rw [show e' i = e i by exact zagSliceOrder_apply_left e π ε hε]
-      exact zagSlice_cycleMinPos_left e π ε hε
-    middle_mem := by
-      rw [zag_mem_cycleMinima_iff]
-      change zagCycleMinPos e' π' (e' q) = q
-      rw [show e' q = e l by exact zagSliceOrder_apply_middle e π ε hε]
-      exact zagSlice_cycleMinPos_middle e π ε hε
-    third_mem := zag_cycleMinPos_mem_cycleMinima e' π' ε
-    first_lt_middle := (zagBlockMiddle_bounds i j l hij hjl).1
-    middle_lt_third := zagSlice_residual_min_gt_middle e π ε hε hres
-  }
+      (zagSliceVertical e π ε hε) :=
+  zagSliceTriple e π ε hε
+    (zagCycleMinPos (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε)
+    (zagCycleMinPos_eq_of_sameCycle _ _ (by
+      rw [← zagSlice_residual_apply e π ε hε hres]
+      exact (Equiv.Perm.SameCycle.refl _ ε).apply_left))
+    (zagSlice_residual_min_gt_middle e π ε hε hres)
 
 private theorem zagSliceResidualTriple_third {n : ℕ}
     (e π : Equiv.Perm (Fin n)) (ε : Fin n)
@@ -2791,28 +2018,6 @@ private theorem zagSliceResidualTriple_third {n : ℕ}
       (zagSliceVertical e π ε hε) ε =
         (zagSliceResidualTriple e π ε hε hres).third :=
   rfl
-
-private theorem zagSliceTerminalTriple_toFinset {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hterm : ¬zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    (zagSliceTerminalTriple e π ε hε hterm).toFinset =
-      zagSliceMarked e π ε hε := by
-  have hs := zagSliceMarked_eq_terminal e π ε hε hterm
-  dsimp only at hs
-  simpa only [zagSliceTerminalTriple, ZagMarkedTriple.toFinset] using hs.symm
-
-private theorem zagSliceResidualTriple_toFinset {n : ℕ}
-    (e π : Equiv.Perm (Fin n)) (ε : Fin n)
-    (hε : zagNontrivialAntiExceedance e π ε)
-    (hres : zagNontrivialAntiExceedance
-      (zagSliceOrder e π ε hε) (zagSliceVertical e π ε hε) ε) :
-    (zagSliceResidualTriple e π ε hε hres).toFinset =
-      zagSliceMarked e π ε hε := by
-  have hs := zagSliceMarked_eq_residual e π ε hε hres
-  dsimp only at hs
-  simpa only [zagSliceResidualTriple, ZagMarkedTriple.toFinset] using hs.symm
 
 private structure ZagPointedPlane (n : ℕ) where
   order : Equiv.Perm (Fin n)
@@ -2838,10 +2043,7 @@ private theorem zagMarkedTriple_heq_of_toFinset {n : ℕ}
     (hset : m.toFinset = m'.toFinset) : HEq m m' := by
   subst e'
   subst π'
-  apply heq_of_eq
-  apply (zagMarkedTripleEquivPowerset e π).injective
-  apply Subtype.ext
-  exact hset
+  exact heq_of_eq (ZagMarkedTriple.eq_of_toFinset hset)
 
 private theorem zagMarkedTriple_heq_of_fields {n : ℕ}
     {e π e' π' : Equiv.Perm (Fin n)} {m : ZagMarkedTriple e π}
@@ -2950,7 +2152,7 @@ private theorem zagSliceStep_mergeStep_terminal {n : ℕ} (p : ZagMarkedPlane n)
     simpa only [he, hπ] using hres
   have hset :
       (zagSliceTerminalTriple e' π' ε hε hterm).toFinset = m.toFinset :=
-    (zagSliceTerminalTriple_toFinset e' π' ε hε hterm).trans d.sliceMarked
+    (zagSliceTriple_toFinset e' π' ε hε _ _ _).trans d.sliceMarked
   have hm : HEq (zagSliceTerminalTriple e' π' ε hε hterm) m :=
     zagMarkedTriple_heq_of_toFinset he hπ hset
   have hp : ZagMarkedPlane.mk (zagSliceOrder e' π' ε hε)
@@ -2977,7 +2179,7 @@ private theorem zagSliceStep_mergeStep_residual {n : ℕ}
     simpa only [he, hπ] using hε
   have hset :
       (zagSliceResidualTriple e' π' ε hε' hres).toFinset = m.toFinset :=
-    (zagSliceResidualTriple_toFinset e' π' ε hε' hres).trans d.sliceMarked
+    (zagSliceTriple_toFinset e' π' ε hε' _ _ _).trans d.sliceMarked
   have hm : HEq (zagSliceResidualTriple e' π' ε hε' hres) m :=
     zagMarkedTriple_heq_of_toFinset he hπ hset
   have hp : ZagResidualMarkedPlane.mk (zagSliceOrder e' π' ε hε')
@@ -3425,6 +2627,24 @@ private structure ZagFullMergeResult {n : ℕ} (q : ZagOddMarkedPlane n) where
     r ∈ zagCycleMinima q.order q.vertical →
     r ∈ zagCycleMinima out.order out.vertical
 
+/-- The marked triple on the merge result `next` of `q` with marks `first < middle` (hypothesis
+`first_lt_middle`), cycle minima of `q` (hypotheses `first_mem` and `middle_mem`), and third mark
+the root of `q`, right of `middle` (hypothesis `middle_lt_root`). -/
+private def ZagFullMergeResult.marked {n : ℕ} {q : ZagOddMarkedPlane n}
+    (next : ZagFullMergeResult q) {first middle : Fin n}
+    (first_mem : first ∈ zagCycleMinima q.order q.vertical)
+    (middle_mem : middle ∈ zagCycleMinima q.order q.vertical)
+    (first_lt_middle : first < middle) (middle_lt_root : middle < q.root) :
+    ZagMarkedTriple next.out.order next.out.vertical where
+  first := first
+  middle := middle
+  third := q.root
+  first_mem := next.preserves_before first (first_lt_middle.trans middle_lt_root) first_mem
+  middle_mem := next.preserves_before middle middle_lt_root middle_mem
+  third_mem := next.root_eq ▸ zag_cycleMinPos_mem_cycleMinima _ _ _
+  first_lt_middle := first_lt_middle
+  middle_lt_third := middle_lt_root
+
 private noncomputable def zagFullMergeCore {n : ℕ}
     (e π : Equiv.Perm (Fin n)) {root : Fin n}
     (marks : ZagOddMarks e π root) :
@@ -3441,30 +2661,8 @@ private noncomputable def zagFullMergeCore {n : ℕ}
   | prepend _ middle third first_mem middle_mem first_lt_middle
       middle_lt_third tail =>
       let next := zagFullMergeCore e π tail
-      have hfirst : root ∈
-          zagCycleMinima next.out.order next.out.vertical := by
-        apply next.preserves_before root
-        · exact first_lt_middle.trans middle_lt_third
-        · exact first_mem
-      have hmiddle : middle ∈
-          zagCycleMinima next.out.order next.out.vertical := by
-        apply next.preserves_before middle middle_lt_third middle_mem
-      have hthird : third ∈
-          zagCycleMinima next.out.order next.out.vertical := by
-        have hmem := zag_cycleMinPos_mem_cycleMinima next.out.order
-          next.out.vertical next.out.point
-        rwa [next.root_eq] at hmem
-      let m : ZagMarkedTriple next.out.order next.out.vertical := {
-        first := root
-        middle := middle
-        third := third
-        first_mem := hfirst
-        middle_mem := hmiddle
-        third_mem := hthird
-        first_lt_middle := first_lt_middle
-        middle_lt_third := middle_lt_third
-      }
-      let d := zagResidualMerge m next.out.point next.out.point_property next.root_eq
+      let d := zagResidualMerge (next.marked first_mem middle_mem first_lt_middle middle_lt_third)
+        next.out.point next.out.point_property next.root_eq
       exact {
         out := d.pointed
         root_eq := d.cycleMinPos_point
@@ -3492,20 +2690,7 @@ private theorem zagFullMerge_prepend_out {n : ℕ}
     (first_lt_middle : first < middle) (middle_lt_third : middle < third)
     (tail : ZagOddMarks e π third) :
     let next := zagFullMerge ⟨e, π, third, tail⟩
-    let m : ZagMarkedTriple next.out.order next.out.vertical := {
-      first := first
-      middle := middle
-      third := third
-      first_mem := next.preserves_before first
-        (first_lt_middle.trans middle_lt_third) first_mem
-      middle_mem := next.preserves_before middle middle_lt_third middle_mem
-      third_mem := by
-        have hmem := zag_cycleMinPos_mem_cycleMinima next.out.order
-          next.out.vertical next.out.point
-        rwa [next.root_eq] at hmem
-      first_lt_middle := first_lt_middle
-      middle_lt_third := middle_lt_third
-    }
+    let m := next.marked first_mem middle_mem first_lt_middle middle_lt_third
     (zagFullMerge ⟨e, π, first, .prepend first middle third first_mem middle_mem
       first_lt_middle middle_lt_third tail⟩).out =
       (zagResidualMerge m next.out.point next.out.point_property next.root_eq).pointed := by
@@ -3521,20 +2706,7 @@ private theorem zagFullMerge_fullSlice {n : ℕ} (p : ZagPointedPlane n) :
       let innerResult := zagFullMerge ⟨next.out.order, next.out.vertical,
         next.out.root, next.out.marks⟩
       let inner := innerResult.out
-      let m₂ : ZagMarkedTriple inner.order inner.vertical := {
-        first := m.first
-        middle := m.middle
-        third := next.out.root
-        first_mem := innerResult.preserves_before m.first
-          (m.first_lt_middle.trans hmiddle_root) hmfirst
-        middle_mem := innerResult.preserves_before m.middle hmiddle_root hmmiddle
-        third_mem := by
-          have hmem := zag_cycleMinPos_mem_cycleMinima inner.order inner.vertical
-            inner.point
-          rwa [innerResult.root_eq] at hmem
-        first_lt_middle := m.first_lt_middle
-        middle_lt_third := hmiddle_root
-      }
+      let m₂ := innerResult.marked hmfirst hmmiddle m.first_lt_middle hmiddle_root
       let r₂ : ZagResidualMarkedPlane n :=
         ⟨inner.order, inner.vertical, m₂, inner.point, inner.point_property,
           innerResult.root_eq⟩
@@ -3584,20 +2756,7 @@ private theorem zagFullSlice_fullMerge {n : ℕ} (q : ZagOddMarkedPlane n) :
   | prepend first middle third first_mem middle_mem first_lt_middle
       middle_lt_third tail ih =>
       let next := zagFullMerge ⟨e, π, third, tail⟩
-      let m : ZagMarkedTriple next.out.order next.out.vertical := {
-        first := first
-        middle := middle
-        third := third
-        first_mem := next.preserves_before first
-          (first_lt_middle.trans middle_lt_third) first_mem
-        middle_mem := next.preserves_before middle middle_lt_third middle_mem
-        third_mem := by
-          have hmem := zag_cycleMinPos_mem_cycleMinima next.out.order
-            next.out.vertical next.out.point
-          rwa [next.root_eq] at hmem
-        first_lt_middle := first_lt_middle
-        middle_lt_third := middle_lt_third
-      }
+      let m := next.marked first_mem middle_mem first_lt_middle middle_lt_third
       let residual : ZagResidualMarkedPlane n :=
         ⟨next.out.order, next.out.vertical, m, next.out.point,
           next.out.point_property, next.root_eq⟩
@@ -4017,6 +3176,13 @@ private theorem zagReflected_exceedance_iff {n : ℕ} (hn : 0 < n)
     rw [e.symm_apply_apply]
     exact Fin.ext hzero
 
+/-- For `n` positive (hypothesis `hn`), the preimage under `π` of the label that `e` puts at the
+base position `0` is not an exceedance of `(e, π)`. -/
+private theorem zagNot_exceedance_symm_base {n : ℕ} (hn : 0 < n) (e π : Equiv.Perm (Fin n)) :
+    ¬zagExceedance e π (π.symm (e (zagBasePoint ⟨0, hn⟩))) := by
+  rw [zagExceedance, π.apply_symm_apply, e.symm_apply_apply, Fin.lt_def]
+  exact Nat.not_lt_zero _
+
 private theorem zagCard_reflected_exceedances {n : ℕ} (hn : 0 < n)
     (e π : Equiv.Perm (Fin n)) :
     Nat.card {x : Fin n //
@@ -4044,15 +3210,7 @@ private theorem zagCard_reflected_exceedances {n : ℕ} (hn : 0 < n)
       {x : {x : Fin n // ¬zagExceedance e π x} // π x.1 = base} = 1 := by
     apply Fintype.card_eq_one_iff.mpr
     let x₀ : Fin n := π.symm base
-    have hx₀ : ¬zagExceedance e π x₀ := by
-      intro hx
-      have hright : e.symm (π x₀) = zagBasePoint ⟨0, hn⟩ := by
-        change e.symm (π (π.symm base)) = zagBasePoint ⟨0, hn⟩
-        rw [π.apply_symm_apply]
-        change e.symm (e (zagBasePoint ⟨0, hn⟩)) = zagBasePoint ⟨0, hn⟩
-        rw [e.symm_apply_apply]
-      rw [zagExceedance, hright, Fin.lt_def] at hx
-      exact Nat.not_lt_zero _ hx
+    have hx₀ : ¬zagExceedance e π x₀ := zagNot_exceedance_symm_base hn e π
     let q₀ : {x : {x : Fin n // ¬zagExceedance e π x} // π x.1 = base} :=
       ⟨⟨x₀, hx₀⟩, π.apply_symm_apply base⟩
     refine ⟨q₀, fun q => ?_⟩
@@ -4097,21 +3255,10 @@ private theorem zagCard_original_add_reflected {n k : ℕ} (hn : 0 < n)
   have href : Nat.card (ZagReflectedPoints q) = n - (n - exc - 1) - 1 := by
     simpa only [e, π, D, hDinv, hrefExc] using
       zagCard_nontrivialAntiExceedances (zagReverseOrder hn e) D⁻¹
-  let base := e (zagBasePoint ⟨0, hn⟩)
-  let x₀ := π.symm base
-  have hx₀ : ¬zagExceedance e π x₀ := by
-    intro hx
-    have hright : e.symm (π x₀) = zagBasePoint ⟨0, hn⟩ := by
-      change e.symm (π (π.symm base)) = zagBasePoint ⟨0, hn⟩
-      rw [π.apply_symm_apply]
-      change e.symm (e (zagBasePoint ⟨0, hn⟩)) = zagBasePoint ⟨0, hn⟩
-      rw [e.symm_apply_apply]
-    rw [zagExceedance, hright, Fin.lt_def] at hx
-    exact Nat.not_lt_zero _ hx
   have hexc_lt_raw : Nat.card {x : Fin n // zagExceedance e π x} < n := by
     rw [Nat.card_eq_fintype_card]
     simpa only [Fintype.card_fin] using
-      (Fintype.card_subtype_lt (p := zagExceedance e π) hx₀)
+      (Fintype.card_subtype_lt (p := zagExceedance e π) (zagNot_exceedance_symm_base hn e π))
   have hexc_lt : exc < n := by
     simpa only [exc] using hexc_lt_raw
   have hanti_card :
@@ -4294,46 +3441,14 @@ private theorem zagVertical_cycleCount_odd {n k j : ℕ} (hn : 0 < n)
     (hparity : Even (n - k)) (e π : Equiv.Perm (Fin n))
     (hj : cycleQuotientCount π = j)
     (hdiag : cycleQuotientCount (zagDiagonal e π) = k) : Odd j := by
-  let D := zagDiagonal e π
-  let s := zagHorizontal e
-  have hsignCount (σ : Equiv.Perm (Fin n)) :
-      σ.sign = (-1 : ℤˣ) ^ (n - cycleQuotientCount σ) := by
-    simpa only [cycleQuotientCount_eq] using zagSign_eq_neg_one_pow_cycleCount σ
-  have hDsign : D.sign = 1 := by
-    rw [hsignCount, show cycleQuotientCount D = k by exact hdiag]
-    exact hparity.neg_one_pow
-  have hfactor : D * π = s := by
-    simp only [D, s, zagDiagonal]
-    group
-  have hsign : π.sign = s.sign := by
-    have h := congrArg Equiv.Perm.sign hfactor
-    rw [Equiv.Perm.sign_mul, hDsign, one_mul] at h
-    exact h
-  rw [hsignCount, hj] at hsign
-  rw [hsignCount, show cycleQuotientCount s = 1 by
-    exact zagHorizontal_cycleCount e hn] at hsign
-  have hpowParity : Even (n - j) ↔ Even (n - 1) := by
-    constructor
-    · intro hjEven
-      by_contra hsEven
-      have hsOdd : Odd (n - 1) := Nat.not_even_iff_odd.mp hsEven
-      have hone : (1 : ℤˣ) = -1 := by
-        simpa only [hjEven.neg_one_pow, hsOdd.neg_one_pow] using hsign
-      exact (by decide : (1 : ℤˣ) ≠ -1) hone
-    · intro hsEven
-      by_contra hjEven
-      have hjOdd : Odd (n - j) := Nat.not_even_iff_odd.mp hjEven
-      have hone : (-1 : ℤˣ) = 1 := by
-        simpa only [hjOdd.neg_one_pow, hsEven.neg_one_pow] using hsign
-      exact (by decide : (-1 : ℤˣ) ≠ 1) hone
-  have hjle : j ≤ n := by
-    simpa only [hj, Fintype.card_fin] using cycleQuotientCount_le_card π
-  rw [Nat.even_sub' hjle, Nat.even_sub' (by omega : 1 ≤ n)] at hpowParity
-  simp only [odd_one, iff_true] at hpowParity
-  by_cases hnOdd : Odd n
-  · exact (hpowParity.mpr hnOdd).mp hnOdd
-  · by_contra hjOdd
-    exact hnOdd (hpowParity.mp ⟨fun h => (hnOdd h).elim, fun h => (hjOdd h).elim⟩)
+  have heven := zagEven_add_cycleCounts (zagDiagonal e π) π
+  have hle := cycleQuotientCount_le_card (zagDiagonal e π)
+  rw [show zagDiagonal e π * π = zagHorizontal e from inv_mul_cancel_right _ _,
+    zagHorizontal_cycleCount e hn, hj, hdiag, Nat.even_iff] at heven
+  rw [hdiag, Fintype.card_fin] at hle
+  rw [Nat.even_iff] at hparity
+  rw [Nat.odd_iff]
+  omega
 
 private abbrev ZagAnchoredOrder (n : ℕ) (hn : 0 < n) :=
   {e : Equiv.Perm (Fin n) //
@@ -4935,16 +4050,7 @@ private theorem zagStirlingPolynomial_taylor_sub_coeff_lhs
 
 private theorem zagTwo_mul_choose_two (n : ℕ) :
     2 * n.choose 2 = n * (n - 1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      rw [Nat.choose_succ_succ, Nat.choose_one_right]
-      cases n with
-      | zero => simp
-      | succ m =>
-          rw [Nat.succ_sub_one] at ih
-          simp only [Nat.succ_sub_one]
-          nlinarith
+  rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self n).two_dvd]
 
 private theorem zagStirlingFirst_recurrence
     (n k : ℕ) (hn : 0 < n) (hk : 0 < k) (hkn : k ≤ n) :

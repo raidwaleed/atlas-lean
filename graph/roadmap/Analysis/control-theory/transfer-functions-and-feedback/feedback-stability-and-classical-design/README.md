@@ -2,6 +2,9 @@
 
 Closed-loop stability and classical design for single loops: Routh–Hurwitz conditions, stabilizing proportional and PI gains, sensitivity and complementary sensitivity, step-response overshoot, and lead and lag compensation.
 
+Mathematics Subject Classification (MSC2020): 93C80.
+
+- [Frequency-response analysis of feedback loops: core results](frequency-response-analysis-core-results.md)
 - [Routh–Hurwitz criterion for cubic polynomials](routh-hurwitz-criterion-for-cubic-polynomials.md)
 - [Step response and overshoot of an underdamped second-order system](step-response-and-overshoot-of-an-underdamped-second-order-system.md)
 - [Gain and phase of a lead or lag compensator](gain-and-phase-of-a-lead-or-lag-compensator.md)

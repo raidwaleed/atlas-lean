@@ -67,28 +67,28 @@ private theorem fg_iff_finite {P : Subring X.functionField} {h : P ≤ N.stab} {
     have : Submodule.span P (S : Set _) ≤ G' := Submodule.span_le.2 hG
     exact this (hS ▸ Submodule.mem_top)
 
+/-- For a ring `P` of multipliers of `N`, the action of `P` on the cohomology of `N` commutes with
+the action of all the multipliers of `N`. -/
+private theorem smulCommClass_modOf (P : Subring X.functionField) (h : P ≤ N.stab) (U : X.Opens)
+    (n : ℕ) : letI := modOf P h U n; SMulCommClass N.stab P (HOn U N.sheaf n) :=
+  let _ := modOf P h U n
+  ⟨fun g c x ↦ smul_comm g (Subring.inclusion h c) x⟩
+
 -- Multiplication by a multiplier as a linear map.
 private def mulEnd (P : Subring X.functionField) (h : P ≤ N.stab) (g : N.stab) (U : X.Opens)
     (n : ℕ) :
     letI := modOf P h U n
     Module.End P (HOn U N.sheaf n) :=
   letI := modOf P h U n
-  { toFun := fun x ↦ g • x
-    map_add' := smul_add g
-    map_smul' := fun c x ↦ by
-      change g • ((⟨c.1, h c.2⟩ : N.stab) • x) = (⟨c.1, h c.2⟩ : N.stab) • (g • x)
-      exact smul_comm _ _ _ }
+  haveI := smulCommClass_modOf P h U n
+  Module.toModuleEnd P _ g
 
 private theorem mulEnd_pow (P : Subring X.functionField) (h : P ≤ N.stab) (g : N.stab) (U : X.Opens)
     (n k : ℕ) (x : HOn U N.sheaf n) :
     letI := modOf P h U n
     (mulEnd P h g U n ^ k) x = g ^ k • x := by
-  let _ := modOf P h U n
-  induction k with
-  | zero =>
-    change x = g ^ 0 • x
-    rw [pow_zero, one_smul]
-  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_smul]; rfl
+  rw [mulEnd, ← map_pow]
+  rfl
 
 -- Finite generation over `P[g]` in terms of iterates of `g`.
 private theorem FG.fgBy {P R : Subring X.functionField} (h : P ≤ N.stab) (hR : R ≤ N.stab)
@@ -99,59 +99,29 @@ private theorem FG.fgBy {P R : Subring X.functionField} (h : P ≤ N.stab) (hR :
   obtain ⟨S, hS⟩ := hfg
   refine ⟨S, fun v ↦ ?_⟩
   set G := Submodule.span P {w | ∃ s ∈ S, ∃ k : ℕ, w = (mulEnd P h g ⊤ n ^ k) s} with hG
-  have hg (x) (hx : x ∈ G) : g • x ∈ G := by
-    induction hx using Submodule.span_induction with
-    | mem x hx =>
-      obtain ⟨s, hs, k, rfl⟩ := hx
-      exact Submodule.subset_span ⟨s, hs, k + 1, by rw [mulEnd_pow, mulEnd_pow, pow_succ',
-        mul_smul]⟩
-    | zero => rw [smul_zero]; exact G.zero_mem
-    | add a b _ _ ha hb => rw [smul_add]; exact G.add_mem ha hb
-    | smul c a _ ha =>
-      have : g • (c • a) = c • (g • a) := (mulEnd P h g ⊤ n).map_smul c a
-      rw [this]
-      exact G.smul_mem c ha
-  have hc (c) (hc : c ∈ Subring.closure ((P : Set X.functionField) ∪ {g.1})) :
-      ∃ hc' : c ∈ N.stab, ∀ x ∈ G, (⟨c, hc'⟩ : N.stab) • x ∈ G := by
-    induction hc using Subring.closure_induction with
-    | mem c hc =>
-      rcases hc with hc | rfl
-      · exact ⟨h hc, fun x hx ↦ G.smul_mem (⟨c, hc⟩ : P) hx⟩
-      · exact ⟨g.2, hg⟩
-    | zero => exact ⟨zero_mem _, fun x _ ↦ by
-        rw [show (⟨0, zero_mem _⟩ : N.stab) = 0 from rfl, zero_smul]; exact G.zero_mem⟩
-    | one => exact ⟨one_mem _, fun x hx ↦ by
-        rwa [show (⟨1, one_mem _⟩ : N.stab) = 1 from rfl, one_smul]⟩
-    | add a b _ _ ha hb =>
-      obtain ⟨ha, ha'⟩ := ha
-      obtain ⟨hb, hb'⟩ := hb
-      refine ⟨add_mem ha hb, fun x hx ↦ ?_⟩
-      rw [show (⟨a + b, add_mem ha hb⟩ : N.stab) = ⟨a, ha⟩ + ⟨b, hb⟩ from rfl, add_smul]
-      exact G.add_mem (ha' x hx) (hb' x hx)
-    | neg a _ ha =>
-      obtain ⟨ha, ha'⟩ := ha
-      refine ⟨neg_mem ha, fun x hx ↦ ?_⟩
-      rw [show (⟨-a, neg_mem ha⟩ : N.stab) = -⟨a, ha⟩ from rfl, neg_smul]
-      exact G.neg_mem (ha' x hx)
-    | mul a b _ _ ha hb =>
-      obtain ⟨ha, ha'⟩ := ha
-      obtain ⟨hb, hb'⟩ := hb
-      refine ⟨mul_mem ha hb, fun x hx ↦ ?_⟩
-      rw [show (⟨a * b, mul_mem ha hb⟩ : N.stab) = ⟨a, ha⟩ * ⟨b, hb⟩ from rfl, mul_smul]
-      exact ha' _ (hb' x hx)
-  refine hS G.toAddSubgroup (fun s hs ↦ Submodule.subset_span ⟨s, hs, 0, rfl⟩) ?_ v
-  intro c hcR x hx
-  exact (hc c (hRg hcR)).2 x hx
+  have hg : G ≤ G.comap (mulEnd P h g ⊤ n) := Submodule.span_le.2 <| by
+    rintro _ ⟨s, hs, k, rfl⟩
+    exact Submodule.subset_span ⟨s, hs, k + 1, by rw [pow_succ', mul_apply_eq_comp]⟩
+  let T : Subring N.stab :=
+    { carrier := {c | ∀ x ∈ G, c • x ∈ G}
+      mul_mem' := fun ha hb x hx ↦ by rw [mul_smul]; exact ha _ (hb x hx)
+      one_mem' := fun x hx ↦ by rwa [one_smul]
+      add_mem' := fun ha hb x hx ↦ by rw [add_smul]; exact G.add_mem (ha x hx) (hb x hx)
+      zero_mem' := fun x _ ↦ by rw [zero_smul]; exact G.zero_mem
+      neg_mem' := fun ha x hx ↦ by rw [neg_smul]; exact G.neg_mem (ha x hx) }
+  have hT : Subring.closure (P ∪ {g.1}) ≤ T.map N.stab.subtype := Subring.closure_le.2 <|
+    Set.union_subset (fun c hc ↦ ⟨⟨c, h hc⟩, fun x hx ↦ G.smul_mem (⟨c, hc⟩ : P) hx, rfl⟩)
+      (Set.singleton_subset_iff.2 ⟨g, hg, rfl⟩)
+  refine hS G.toAddSubgroup (fun s hs ↦ Submodule.subset_span ⟨s, hs, 0, rfl⟩)
+    (fun c hc x hx ↦ ?_) v
+  obtain ⟨c, hc', rfl⟩ := hT (hRg hc)
+  exact hc' x hx
 
 /-! ### Linearity of the maps of the two-chart sequence -/
 
 private theorem act_incl (h : N ≤ N') (c : X.functionField) (hc : c ∈ N.stab) (hc' : c ∈ N'.stab) :
     act (⟨c, hc⟩ : N.stab) ≫ incl h = incl h ≫ act (⟨c, hc'⟩ : N'.stab) :=
-  hom_ext' fun U hU s ↦ by
-    refine (val_incl h hU _).trans ?_
-    refine Eq.trans ?_ (val_mulHom c hc' hU ((incl h).app U s)).symm
-    rw [val_incl]
-    rfl
+  hom_ext' fun _ hU s ↦ mul_left_comm 1 c (N.val hU s)
 
 private theorem post_incl_smul (h : N ≤ N') (c : X.functionField) (hc : c ∈ N.stab)
     (hc' : c ∈ N'.stab) {U : X.Opens} {n : ℕ} (x : HOn U N.sheaf n) :
@@ -199,13 +169,9 @@ theorem stab_inf' {P : Subring X.functionField} (hP₀ : P ≤ N₀.stab) (hP₁
 private theorem post_eq_zero_of_seqF {n : ℕ} (x : HOn (⊤ : X.Opens) (N₀.inf' N₁).sheaf n)
     (h₀ : post (incl inf'_le_left) ⊤ n x = 0) (h₁ : post (incl inf'_le_right) ⊤ n x = 0) :
     post (seqF N₀ N₁) ⊤ n x = 0 := by
-  have h : seqF N₀ N₁ = seqF N₀ N₁ ≫ biprod.fst ≫ biprod.inl +
-      seqF N₀ N₁ ≫ biprod.snd ≫ biprod.inr := by
-    rw [← Preadditive.comp_add, biprod.total, Category.comp_id]
-  have e₀ : seqF N₀ N₁ ≫ biprod.fst = incl inf'_le_left := biprod.lift_fst _ _
-  have e₁ : seqF N₀ N₁ ≫ biprod.snd = incl inf'_le_right := biprod.lift_snd _ _
-  rw [h, post_apply, Ext.mk₀_add, Ext.comp_add, ← post_apply, ← post_apply, ← Category.assoc,
-    ← Category.assoc, e₀, e₁, post_comp, post_comp, h₀, h₁, map_zero, map_zero, add_zero]
+  refine Ext.addEquivBiprod.injective ((Prod.ext ?_ ?_).trans (map_zero _).symm)
+  · exact (post_comp _ _ _ _ _).symm.trans (by rw [seqF, biprod.lift_fst, h₀]; rfl)
+  · exact (post_comp _ _ _ _ _).symm.trans (by rw [seqF, biprod.lift_snd, h₁]; rfl)
 
 private theorem post_seqG_inl {n : ℕ} (a : HOn (⊤ : X.Opens) N₀.sheaf n) :
     post (seqG h₀ h₁) ⊤ n (post biprod.inl ⊤ n a) = post (incl h₀) ⊤ n a := by
@@ -220,10 +186,8 @@ variable (hs : (seq h₀ h₁).ShortExact)
 
 -- The connecting map of the two-chart sequence.
 private def conn (n : ℕ) : HOn (⊤ : X.Opens) N₂.sheaf n →+
-    HOn (⊤ : X.Opens) (N₀.inf' N₁).sheaf (n + 1) where
-  toFun w := w.comp hs.extClass rfl
-  map_zero' := Ext.zero_comp _ _ _ _ _
-  map_add' _ _ := Ext.add_comp _ _ _ _
+    HOn (⊤ : X.Opens) (N₀.inf' N₁).sheaf (n + 1) :=
+  hs.extClass.postcomp _ rfl
 
 private theorem conn_smul (n : ℕ) (c : X.functionField) (hc₀ : c ∈ N₀.stab) (hc₁ : c ∈ N₁.stab)
     (hc₂ : c ∈ N₂.stab) (hc : c ∈ (N₀.inf' N₁).stab) (w : HOn (⊤ : X.Opens) N₂.sheaf n) :
@@ -233,39 +197,30 @@ private theorem conn_smul (n : ℕ) (c : X.functionField) (hc₀ : c ∈ N₀.st
     { τ₁ := act (⟨c, hc⟩ : (N₀.inf' N₁).stab)
       τ₂ := biprod.map (act (⟨c, hc₀⟩ : N₀.stab)) (act (⟨c, hc₁⟩ : N₁.stab))
       τ₃ := act (⟨c, hc₂⟩ : N₂.stab)
-      comm₁₂ := by
-        change act _ ≫ biprod.lift _ _ = biprod.lift _ _ ≫ biprod.map _ _
-        apply biprod.hom_ext
-        · rw [Category.assoc, Category.assoc, biprod.lift_fst, biprod.map_fst,
-            biprod.lift_fst_assoc, act_incl _ c hc hc₀]
-        · rw [Category.assoc, Category.assoc, biprod.lift_snd, biprod.map_snd,
-            biprod.lift_snd_assoc, act_incl _ c hc hc₁]
-      comm₂₃ := by
-        change biprod.map _ _ ≫ biprod.desc _ _ = biprod.desc _ _ ≫ act _
-        apply biprod.hom_ext'
-        · rw [biprod.inl_map_assoc, biprod.inl_desc, biprod.inl_desc_assoc,
-            act_incl _ c hc₀ hc₂]
-        · rw [biprod.inr_map_assoc, biprod.inr_desc, biprod.inr_desc_assoc,
-            Preadditive.comp_neg, Preadditive.neg_comp, act_incl _ c hc₁ hc₂] }
+      comm₁₂ := biprod.hom_ext _ _ (by simp [seqF, act_incl _ c hc hc₀])
+        (by simp [seqF, act_incl _ c hc hc₁])
+      comm₂₃ := biprod.hom_ext' _ _ (by simp [seqG, act_incl _ c hc₀ hc₂])
+        (by simp [seqG, act_incl _ c hc₁ hc₂]) }
   have h := ShortComplex.ShortExact.extClass_naturality hs hs φ
   change (w.comp (Ext.mk₀ (act (⟨c, hc₂⟩ : N₂.stab))) (add_zero n)).comp hs.extClass rfl =
     (w.comp hs.extClass rfl).comp (Ext.mk₀ (act (⟨c, hc⟩ : (N₀.inf' N₁).stab))) (add_zero (n + 1))
   rw [Ext.comp_assoc_of_second_deg_zero, Ext.comp_assoc_of_third_deg_zero]
   exact congrArg (fun e ↦ w.comp e rfl) h.symm
 
+/-- If the two-chart sequence is short exact, its connecting map kills the image of its second
+map. -/
+private theorem conn_seqG (n : ℕ) (a : HOn (⊤ : X.Opens) (N₀.sheaf ⊞ N₁.sheaf) n) :
+    conn h₀ h₁ hs n (post (seqG h₀ h₁) ⊤ n a) = 0 := by
+  change (Ext.comp a (Ext.mk₀ (seq h₀ h₁).g) (add_zero n)).comp hs.extClass rfl = 0
+  rw [Ext.comp_assoc_of_second_deg_zero, ShortComplex.ShortExact.comp_extClass, Ext.comp_zero]
+
 private theorem conn_incl₀ (n : ℕ) (a : HOn (⊤ : X.Opens) N₀.sheaf n) :
     conn h₀ h₁ hs n (post (incl h₀) ⊤ n a) = 0 := by
-  rw [← post_seqG_inl h₀ h₁]
-  change (Ext.comp (post biprod.inl ⊤ n a) (Ext.mk₀ (seq h₀ h₁).g) (add_zero n)).comp
-    hs.extClass rfl = 0
-  rw [Ext.comp_assoc_of_second_deg_zero, ShortComplex.ShortExact.comp_extClass, Ext.comp_zero]
+  rw [← post_seqG_inl h₀ h₁, conn_seqG]
 
 private theorem conn_incl₁ (n : ℕ) (a : HOn (⊤ : X.Opens) N₁.sheaf n) :
     conn h₀ h₁ hs n (post (incl h₁) ⊤ n a) = 0 := by
-  rw [← neg_eq_zero, ← map_neg, ← post_seqG_inr h₀ h₁]
-  change (Ext.comp (post biprod.inr ⊤ n a) (Ext.mk₀ (seq h₀ h₁).g) (add_zero n)).comp
-    hs.extClass rfl = 0
-  rw [Ext.comp_assoc_of_second_deg_zero, ShortComplex.ShortExact.comp_extClass, Ext.comp_zero]
+  rw [← neg_eq_zero, ← map_neg, ← post_seqG_inr h₀ h₁, conn_seqG]
 
 end Step
 
@@ -297,35 +252,9 @@ variable {P : Subring X.functionField} {g : X.functionField} {N₀ N₁ N₂ : R
 private def y (n : ℕ) : letI := modOf P D.hP₂ ⊤ n
     HOn (⊤ : X.Opens) N₂.sheaf n ≃ₗ[P] HOn (⊤ : X.Opens) N₂.sheaf n :=
   letI := modOf P D.hP₂ ⊤ n
-  LinearEquiv.ofLinearMap (mulEnd P D.hP₂ ⟨g, D.hg₂⟩ ⊤ n) (mulEnd P D.hP₂ ⟨g⁻¹, D.hg₂'⟩ ⊤ n)
-    (LinearMap.ext fun x ↦ by
-      change (⟨g, D.hg₂⟩ : N₂.stab) • ((⟨g⁻¹, D.hg₂'⟩ : N₂.stab) • x) = x
-      rw [← mul_smul, show (⟨g, D.hg₂⟩ : N₂.stab) * ⟨g⁻¹, D.hg₂'⟩ = 1 from
-        Subtype.ext (mul_inv_cancel₀ D.hg), one_smul])
-    (LinearMap.ext fun x ↦ by
-      change (⟨g⁻¹, D.hg₂'⟩ : N₂.stab) • ((⟨g, D.hg₂⟩ : N₂.stab) • x) = x
-      rw [← mul_smul, show (⟨g⁻¹, D.hg₂'⟩ : N₂.stab) * ⟨g, D.hg₂⟩ = 1 from
-        Subtype.ext (inv_mul_cancel₀ D.hg), one_smul])
-
-private theorem y_pow (n k : ℕ) (x : HOn (⊤ : X.Opens) N₂.sheaf n) :
-    letI := modOf P D.hP₂ ⊤ n
-    (D.y n ^ k) x = (⟨g, D.hg₂⟩ : N₂.stab) ^ k • x := by
-  let _ := modOf P D.hP₂ ⊤ n
-  induction k with
-  | zero =>
-    change x = (⟨g, D.hg₂⟩ : N₂.stab) ^ 0 • x
-    rw [pow_zero, one_smul]
-  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_smul]; rfl
-
-private theorem y_inv_pow (n k : ℕ) (x : HOn (⊤ : X.Opens) N₂.sheaf n) :
-    letI := modOf P D.hP₂ ⊤ n
-    ((D.y n)⁻¹ ^ k) x = (⟨g⁻¹, D.hg₂'⟩ : N₂.stab) ^ k • x := by
-  let _ := modOf P D.hP₂ ⊤ n
-  induction k with
-  | zero =>
-    change x = (⟨g⁻¹, D.hg₂'⟩ : N₂.stab) ^ 0 • x
-    rw [pow_zero, one_smul]
-  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, pow_succ', mul_smul]; rfl
+  haveI := smulCommClass_modOf P D.hP₂ ⊤ n
+  DistribMulAction.toModuleAut P _ (⟨⟨g, D.hg₂⟩, ⟨g⁻¹, D.hg₂'⟩, Subtype.ext (mul_inv_cancel₀ D.hg),
+    Subtype.ext (inv_mul_cancel₀ D.hg)⟩ : N₂.stabˣ)
 
 variable (hX : AffInf X) [CompactSpace X]
 
@@ -333,14 +262,14 @@ include hX in
 private theorem surj₀ (n : ℕ) (w : HOn (⊤ : X.Opens) N₂.sheaf n) : letI := modOf P D.hP₂ ⊤ n
     ∃ (k : ℕ) (v : HOn (⊤ : X.Opens) N₀.sheaf n), post (incl D.h₀) ⊤ n v = (D.y n ^ k) w := by
   obtain ⟨k, v, hv⟩ := (locAt_incl hX D.h₀ D.q₀ D.q₂ g D.hg₀ D.hg₂ D.l₀ n).2 w
-  exact ⟨k, v, by rw [hv, y_pow, it_act]; rfl⟩
+  exact ⟨k, v, by rw [hv, y, ← map_pow, it_act]; rfl⟩
 
 include hX in
 private theorem surj₁ (n : ℕ) (w : HOn (⊤ : X.Opens) N₂.sheaf n) : letI := modOf P D.hP₂ ⊤ n
     ∃ (k : ℕ) (v : HOn (⊤ : X.Opens) N₁.sheaf n),
       post (incl D.h₁) ⊤ n v = ((D.y n)⁻¹ ^ k) w := by
   obtain ⟨k, v, hv⟩ := (locAt_incl hX D.h₁ D.q₁ D.q₂ g⁻¹ D.hg₁ D.hg₂' D.l₁ n).2 w
-  exact ⟨k, v, by rw [hv, y_inv_pow, it_act]; rfl⟩
+  exact ⟨k, v, by rw [hv, y, ← map_inv, ← map_pow, it_act]; rfl⟩
 
 include hX in
 private theorem coker_part {R₀ : Subring X.functionField} (hR₀ : R₀ ≤ N₀.stab)

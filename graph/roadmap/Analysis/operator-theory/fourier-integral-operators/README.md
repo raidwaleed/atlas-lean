@@ -2,6 +2,10 @@
 
 Cotangent symplectic geometry, conic Lagrangian submanifolds, nondegenerate phase functions, Lagrangian distributions, canonical relations, Fourier integral operator composition and $L^2$-boundedness, Egorov's theorem, Hörmander's propagation of singularities along null bicharacteristics, and Duistermaat–Hörmander distinguished parametrices.
 
+Mathematics Subject Classification (MSC2020): 35S30, 58J47.
+
+- [Oscillatory kernels, hyperbolic propagators and microlocal normal forms: core results](oscillatory-kernels-hyperbolic-core-results.md)
+- [Wavefronts along bicharacteristics, reflection and diffraction: core results](wavefronts-along-bicharacteristics-core-results.md)
 - [Canonical symplectic structure and Hamilton vector fields on $T^*X$](canonical-symplectic-structure-on-cotangent-bundle.md)
 - [Conic Lagrangian submanifolds of $T^*X \setminus 0$](conic-lagrangian-submanifolds-of-cotangent-bundle.md)
 - [Nondegenerate phase functions and local parametrization of conic Lagrangians](nondegenerate-phase-functions-and-parametrization.md)

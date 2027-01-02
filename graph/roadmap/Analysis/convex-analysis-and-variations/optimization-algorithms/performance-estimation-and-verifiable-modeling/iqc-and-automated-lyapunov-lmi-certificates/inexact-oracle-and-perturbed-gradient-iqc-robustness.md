@@ -1,6 +1,6 @@
 # IQC robustness and noise-sensitivity LMI for inexact gradient oracles
 
-Adding an exogenous disturbance channel $w_k$ (modeling additive stochastic or adversarial gradient perturbations $u_k = \nabla f(y_k) + w_k$) to the Lur'e feedback loop turns the IQC dissipation LMI into an input-to-state stability and $\ell_2$-gain certificate quantifying the exact trade-off between convergence rate $\rho$ and noise amplification $\gamma$.
+Adding an exogenous disturbance channel $w_k$ (modeling additive stochastic or adversarial gradient perturbations $u_k = \nabla f(y_k) + w_k$) to the Lur'e feedback loop turns the IQC dissipation LMI into an input-to-state stability and $\ell_2$-gain certificate, which bounds the noise amplification $\gamma$ from above at a prescribed convergence rate $\rho$.
 
 Let $0 < \mu < L < \infty$, let $f \in \mathcal{F}_{\mu, L}(\mathbb{R}^d)$ with unique minimizer $x_\star$, and consider the perturbed Lur'e iteration
 
@@ -20,9 +20,9 @@ $$
 \hat{\xi}_N^\top(P \otimes I_d)\hat{\xi}_N + \sum_{k=0}^{N-1} \rho^{2(N - 1 - k)}\|z^{\text{perf}}_k\|^2 \le \rho^{2N}\hat{\xi}_0^\top(P \otimes I_d)\hat{\xi}_0 + \gamma^2 \sum_{k=0}^{N-1} \rho^{2(N - 1 - k)}\|w_k\|^2.
 $$
 
-Consequently, for bounded perturbations $\|w_k\| \le \delta$ (or zero-mean i.i.d. noise with $\mathbb{E}[\|w_k\|^2] \le \sigma^2$), the steady-state error satisfies $\limsup_{N \to \infty} \|z^{\text{perf}}_N\|^2 \le \frac{\gamma^2 \delta^2}{1 - \rho^2}$ (respectively $\frac{\gamma^2 \sigma^2}{1 - \rho^2}$), and at $\rho = 1$ with $\xi_0 = \xi_\star$ the $\ell_2$ gain from $w$ to $z^{\text{perf}}$ is at most $\gamma$.
+Consequently, for bounded perturbations $\|w_k\| \le \delta$, the steady-state error satisfies $\limsup_{N \to \infty} \|z^{\text{perf}}_N\|^2 \le \frac{\gamma^2 \delta^2}{1 - \rho^2}$. If the LMI is feasible at $\rho = 1$, with a $1$-hard IQC, the displayed bound holds at $\rho = 1$, and for $\xi_0 = \xi_\star$ the $\ell_2$ gain from $w$ to $z^{\text{perf}}$ is at most $\gamma$.
 
-This LMI reveals the fundamental rate-robustness trade-off of momentum methods: unregularized accelerated methods exhibit higher $\gamma$ than gradient descent, while Cyrus–Hu–Van Scoy–Lessard's Robust Momentum Method parametrizes the Pareto frontier between $\rho$ and $\gamma$.
+The LMI supplies an upper bound on the gain at a prescribed rate and for a prescribed output. Such bounds are used to weigh the rate of momentum methods against their robustness; the Robust Momentum Method of Cyrus, Hu, Van Scoy and Lessard has one parameter that trades one for the other.
 
 ## Depends on
 

@@ -78,60 +78,24 @@ theorem terminates_or_goesWrong_or_reacts {Config : Type u} {Label : Type v}
     (∃ (μs : List Label) (c' : Config), S.lts.MTr c μs c' ∧ S.Final c') ∨
     (∃ (μs : List Label) (c' : Config), S.lts.MTr c μs c' ∧ S.Stuck c') ∨
     ∃ μs : Cslib.ωSequence Label, Behavior.reacts μs ∈ Beh S c := by
-  by_cases hterm : ∃ (μs : List Label) (c' : Config), S.lts.MTr c μs c' ∧ S.Final c'
-  · exact Or.inl hterm
-  · by_cases hwrong : ∃ (μs : List Label) (c' : Config), S.lts.MTr c μs c' ∧ S.Stuck c'
-    · exact Or.inr (Or.inl hwrong)
-    · have hsucc : ∀ x : {x // S.Steps c x}, ∃ y : {x // S.Steps c x}, S.Step x.1 y.1 := by
-        intro x
-        have hnotfin : ¬ S.Final x.1 := by
-          intro hfin
-          obtain ⟨μs, hmtr⟩ := x.2
-          exact hterm ⟨μs, x.1, hmtr, hfin⟩
-        have hnotstuck : ¬ S.Stuck x.1 := by
-          intro hstuck
-          obtain ⟨μs, hmtr⟩ := x.2
-          exact hwrong ⟨μs, x.1, hmtr, hstuck⟩
-        have hnotterm : ¬ S.lts.IsTerminal x.1 := by
-          intro hterml
-          exact hnotstuck ((OpSem.stuck_iff S).mpr ⟨hnotfin, hterml⟩)
-        have hex : ∃ μ y, S.lts.Tr x.1 μ y := by
-          by_contra hcon
-          apply hnotterm
-          intro μ y htr
-          exact hcon ⟨μ, y, htr⟩
-        obtain ⟨μ, y, htr⟩ := hex
-        have hstep : S.Step x.1 y := ⟨μ, htr⟩
-        obtain ⟨μs, hmtr⟩ := x.2
-        have hsingle : S.lts.MTr x.1 [μ] y := Cslib.LTS.MTr.single S.lts htr
-        have hmtr' : S.lts.MTr c (μs ++ [μ]) y := Cslib.LTS.MTr.comp S.lts hmtr hsingle
-        exact ⟨⟨y, μs ++ [μ], hmtr'⟩, hstep⟩
-      have hbase : S.Steps c c := ⟨[], Cslib.LTS.MTr.refl⟩
-      obtain ⟨seq, hseq0, hseqS⟩ : ∃ seq : Nat → {x // S.Steps c x},
-          seq 0 = ⟨c, hbase⟩ ∧ ∀ n, seq (n + 1) = Classical.choose (hsucc (seq n)) :=
-        ⟨Nat.rec (motive := fun _ => {x // S.Steps c x}) ⟨c, hbase⟩
-          (fun _ x => Classical.choose (hsucc x)), rfl, fun n => rfl⟩
-      suffices hdiv : S.Diverges c by
-        obtain ⟨ss, μs, h0, hexec⟩ := hdiv
-        exact Or.inr (Or.inr ⟨μs, (reacts_mem_iff S).mpr ⟨ss, h0, hexec⟩⟩)
-      refine (OpSem.diverges_iff S).mpr ⟨fun n => (seq n).1, ?_, ?_⟩
-      · change (seq 0).1 = c
-        rw [hseq0]
-      · change ∀ i, S.Step (seq i).1 (seq (i + 1)).1
-        intro i
-        rw [hseqS i]
-        exact Classical.choose_spec (hsucc (seq i))
+  by_contra! h
+  obtain ⟨hterm, hwrong, hreact⟩ := h
+  have hsucc : ∀ x : {x // S.Steps c x}, ∃ y : {x // S.Steps c x}, S.Step x.1 y.1 := by
+    rintro ⟨x, μs, hmtr⟩
+    obtain ⟨μ, y, htr⟩ : ∃ μ y, S.lts.Tr x μ y := by_contra fun h =>
+      hwrong μs x hmtr ((OpSem.stuck_iff S).mpr ⟨hterm μs x hmtr, fun μ y htr => h ⟨μ, y, htr⟩⟩)
+    exact ⟨⟨y, μs ++ [μ], .comp S.lts hmtr (.single S.lts htr)⟩, μ, htr⟩
+  choose next hnext using hsucc
+  obtain ⟨ss, μs, h0, hexec⟩ := (OpSem.diverges_iff S).mpr
+    ⟨fun n => (next^[n] ⟨c, [], .refl⟩).1, rfl, fun i => by
+      simpa only [Function.iterate_succ_apply'] using hnext _⟩
+  exact hreact μs ⟨ss, h0, hexec⟩
 
 /-- Every configuration has at least one behavior. -/
 theorem exists_behavior {Config : Type u} {Label : Type v} (S : OpSem Config Label) (c : Config) :
     (Beh S c).Nonempty := by
-  obtain hterm | hwrong | hreact := terminates_or_goesWrong_or_reacts S c
-  · obtain ⟨μs, c', hmtr, hfin⟩ := hterm
-    exact ⟨Behavior.terminates μs, (terminates_mem_iff S).mpr ⟨c', hmtr, hfin⟩⟩
-  · obtain ⟨μs, c', hmtr, hstuck⟩ := hwrong
-    exact ⟨Behavior.goesWrong μs, (goesWrong_mem_iff S).mpr ⟨c', hmtr, hstuck⟩⟩
-  · obtain ⟨μs, hmem⟩ := hreact
-    exact ⟨Behavior.reacts μs, hmem⟩
+  rcases terminates_or_goesWrong_or_reacts S c with ⟨μs, h⟩ | ⟨μs, h⟩ | ⟨μs, h⟩
+  exacts [⟨.terminates μs, h⟩, ⟨.goesWrong μs, h⟩, ⟨.reacts μs, h⟩]
 
 /-- Leroy form (1): source and target share exactly the same behaviors. -/
 def Preserves1 {Config : Type u} {Label : Type v} (S T : OpSem Config Label) (src tgt : Config) :
@@ -146,33 +110,15 @@ def Preserves2 {Config : Type u} {Label : Type v} (S T : OpSem Config Label) (sr
 /-- Preservation in form (2) sends safe sources to safe targets. -/
 theorem Preserves2.safe_target {Config : Type u} {Label : Type v} {S T : OpSem Config Label}
     {src tgt : Config} : Preserves2 S T src tgt → S.Safe src → T.Safe tgt := by
-  intro hpres hsafeS
-  unfold Preserves2 at hpres
-  have hsub := hpres hsafeS
-  unfold OpSem.Safe
-  intro d hsteps hstuck
-  unfold OpSem.Steps at hsteps
-  obtain ⟨μs, hmtr⟩ := hsteps
-  have hmemT : Behavior.goesWrong μs ∈ Beh T tgt :=
-    (goesWrong_mem_iff T).mpr ⟨d, hmtr, hstuck⟩
-  have hmemS := hsub hmemT
-  rw [goesWrong_mem_iff] at hmemS
-  obtain ⟨s, hmtrS, hstuckS⟩ := hmemS
-  unfold OpSem.Safe at hsafeS
-  exact hsafeS s ⟨μs, hmtrS⟩ hstuckS
+  rintro hpres hsafe d ⟨μs, hmtr⟩ hstuck
+  obtain ⟨s, hs, hstuckS⟩ := hpres hsafe (show .goesWrong μs ∈ Beh T tgt from ⟨d, hmtr, hstuck⟩)
+  exact hsafe s ⟨μs, hs⟩ hstuckS
 
 /-- Preservation in form (2) composes vertically. -/
 theorem Preserves2.trans {Config : Type u} {Label : Type v} {S T U : OpSem Config Label}
     {src mid tgt : Config} : Preserves2 S T src mid → Preserves2 T U mid tgt →
-      Preserves2 S U src tgt := by
-  intro h1 h2
-  unfold Preserves2
-  intro hsafeS
-  have hsafeT : T.Safe mid := Preserves2.safe_target h1 hsafeS
-  unfold Preserves2 at h1 h2
-  have hsub1 := h1 hsafeS
-  have hsub2 := h2 hsafeT
-  exact hsub2.trans hsub1
+      Preserves2 S U src tgt :=
+  fun h1 h2 hsafe => (h2 (h1.safe_target hsafe)).trans (h1 hsafe)
 
 /-- Configurations of the nondeterminism counterexample toy semantics: exactly `a`, `b1` and
 `b2`. -/
@@ -198,64 +144,34 @@ def detToy : OpSem NondetToyCfg Bool where
 starting at `a`. -/
 theorem preserves1_fails_nondet_to_det :
     ¬ Preserves1 nondetToy detToy NondetToyCfg.a NondetToyCfg.a := by
-  unfold Preserves1
   intro heq
-  have hTrN : nondetToy.lts.Tr NondetToyCfg.a false NondetToyCfg.b2 :=
-    Or.inr ⟨rfl, rfl, rfl⟩
-  have hMTrN : nondetToy.lts.MTr NondetToyCfg.a [false] NondetToyCfg.b2 :=
-    Cslib.LTS.MTr.single _ hTrN
-  have hFinN : nondetToy.Final NondetToyCfg.b2 := Or.inr rfl
-  have hmemN : Behavior.terminates [false] ∈
-      Beh nondetToy NondetToyCfg.a :=
-    (terminates_mem_iff nondetToy).mpr ⟨NondetToyCfg.b2, hMTrN, hFinN⟩
-  rw [heq] at hmemN
-  obtain ⟨e, hMTrD, _⟩ := (terminates_mem_iff detToy).mp hmemN
-  have hTrD : detToy.lts.Tr NondetToyCfg.a false e :=
-    (Cslib.LTS.MTr.singleton_iff detToy.lts _ _ _).mp hMTrD
-  obtain ⟨_, hlabel, _⟩ := hTrD
-  cases hlabel
+  have hmem : .terminates [false] ∈ Beh nondetToy .a :=
+    ⟨.b2, .single _ (.inr ⟨rfl, rfl, rfl⟩), .inr rfl⟩
+  rw [show Beh nondetToy .a = Beh detToy .a from heq] at hmem
+  obtain ⟨_, hmtr, _⟩ := hmem
+  cases ((Cslib.LTS.MTr.singleton_iff detToy.lts _ _ _).mp hmtr).2.1
 
 /-- Preservation in form (2) holds from the nondeterministic to the deterministic toy, both
 starting at `a`. -/
 theorem preserves2_nondet_to_det :
     Preserves2 nondetToy detToy NondetToyCfg.a NondetToyCfg.a := by
-  unfold Preserves2
   intro _ b hb
-  have hTr : ∀ {x : NondetToyCfg} {μ : Bool} {y : NondetToyCfg},
-      detToy.lts.Tr x μ y → nondetToy.lts.Tr x μ y := fun h => Or.inl h
-  have hMTr : ∀ {x : NondetToyCfg} {μs : List Bool} {y : NondetToyCfg},
-      detToy.lts.MTr x μs y → nondetToy.lts.MTr x μs y := by
-    intro x μs y h
-    induction h with
-    | refl => exact Cslib.LTS.MTr.refl
-    | stepL htr _ ih => exact Cslib.LTS.MTr.stepL (hTr htr) ih
-  have hfrom : ∀ {μs : List Bool} {y : NondetToyCfg},
-      detToy.lts.MTr NondetToyCfg.a μs y → y = NondetToyCfg.a ∨ y = NondetToyCfg.b1 := by
-    intro μs y h
-    cases h with
-    | refl => exact Or.inl rfl
-    | stepL htr hrest =>
-      obtain ⟨_, _, rfl⟩ := htr
-      cases hrest with
-      | refl => exact Or.inr rfl
-      | stepL htr2 _ =>
-        obtain ⟨hb1, _, _⟩ := htr2
-        cases hb1
   cases b with
   | terminates μs =>
-    obtain ⟨c', hm, hf⟩ := (terminates_mem_iff detToy).mp hb
-    exact (terminates_mem_iff nondetToy).mpr ⟨c', hMTr hm, hf⟩
+    obtain ⟨c', hm, hf⟩ := hb
+    refine ⟨c', ?_, hf⟩
+    clear hf
+    generalize NondetToyCfg.a = x at hm ⊢
+    induction hm with
+    | refl => exact .refl
+    | stepL htr _ ih => exact .stepL (.inl htr) ih
   | reacts μs =>
-    obtain ⟨ss, _, hexec⟩ := (reacts_mem_iff detToy).mp hb
-    obtain ⟨_, _, h1⟩ := hexec 0
-    obtain ⟨h2, _, _⟩ := hexec 1
-    have hcontra : NondetToyCfg.b1 = NondetToyCfg.a := h1.symm.trans h2
-    cases hcontra
+    obtain ⟨ss, _, hexec⟩ := hb
+    cases (hexec 0).2.2.symm.trans (hexec 1).1
   | goesWrong μs =>
-    obtain ⟨c', hm, hst⟩ := (goesWrong_mem_iff detToy).mp hb
+    obtain ⟨c', _, hst⟩ := hb
     obtain ⟨hnf, hterm⟩ := (OpSem.stuck_iff detToy).mp hst
-    rcases hfrom hm with rfl | rfl
-    · exact (hterm true NondetToyCfg.b1 ⟨rfl, rfl, rfl⟩).elim
-    · exact (hnf (Or.inl rfl)).elim
+    cases c'
+    exacts [(hterm true .b1 ⟨rfl, rfl, rfl⟩).elim, (hnf (.inl rfl)).elim, (hnf (.inr rfl)).elim]
 
 end Cslib.Languages.ProgramBehaviors

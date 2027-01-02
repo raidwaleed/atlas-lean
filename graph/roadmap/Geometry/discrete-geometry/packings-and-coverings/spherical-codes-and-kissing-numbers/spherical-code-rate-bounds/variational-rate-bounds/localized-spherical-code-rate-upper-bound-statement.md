@@ -21,4 +21,4 @@ The bound these results are compared with is Kabatianskii and Levenshtein's of 1
 - H. Cohn and Y. Zhao, ["Sphere packing bounds via spherical codes"](https://arxiv.org/abs/1212.5966), *Duke Mathematical Journal* 163 (2014), 1965–2002: abstract, read 9 December 2026; §2, (2.3)–(2.5), pp. 4–5 of the arXiv version of 20 December 2013.
 - A. Salmon, [*The Rate of the Delsarte Bound for Binary Codes and Spheres*](https://arxiv.org/abs/2610.21263), preprint (13 October 2026): §2, Definitions 2.1 and 2.3, and §5.1, (5.1), Lemma 5.3 and Theorem 5.4.
 - OpenAI, formal development accompanying *Ten Advances in Mathematics and Theoretical Computer Science*: claimed statement of the form above (not read; unverified).
-- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), which we have not read, so we have not checked the statement against it.
+- One of the sources given here is OpenAI's published material (the openai/ten-proofs repository at revision 94bc0feb), whose proofs we have not checked.

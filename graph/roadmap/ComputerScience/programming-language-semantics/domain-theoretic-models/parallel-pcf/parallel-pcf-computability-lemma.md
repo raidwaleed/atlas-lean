@@ -18,6 +18,8 @@ Then all $\mathcal{L}_{PA}$ terms, open or closed, are computable at their types
 ## Depends on
 
 - [PCF with the parallel conditional](../pcf-with-the-parallel-conditional.md)
+- [Immediate reduction of PCF with the parallel conditional](immediate-reduction.md)
+- [The standard interpretation of PCF with the parallel conditional](standard-interpretation.md)
 
 ## Sources
 

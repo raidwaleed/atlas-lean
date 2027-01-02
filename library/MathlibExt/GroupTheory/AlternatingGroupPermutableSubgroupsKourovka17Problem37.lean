@@ -18,6 +18,8 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating.MaximalSubgroups
 import Mathlib.GroupTheory.Sylow
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.NumberTheory.LSeries.WeakPNT
+import Mathlib.GroupTheory.Perm.Basic
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 /-!
 # Permutable subgroups of large alternating groups (Kourovka Notebook Problem 17.37)
@@ -106,14 +108,14 @@ private theorem apply_mem_iff {α : Type*} [Finite α] (g : Perm α) {s : Set α
 length that fixes at least three points contains the alternating group. -/
 private theorem alternatingGroup_le_of_isCycle_mem {α : Type*} [Fintype α] [DecidableEq α]
     {G : Subgroup (Perm α)} (hG : IsPreprimitive G α) {p : ℕ} (hp : p.Prime) {c : Perm α}
-    (hc : c.IsCycle) (hcp : c.support.card = p) (hcG : c ∈ G)
+    (hc : c.IsCycle) (hcp : c.supportFinset.card = p) (hcG : c ∈ G)
     (hcard : p + 3 ≤ Fintype.card α) : alternatingGroup α ≤ G := by
   classical
   obtain ⟨n, hn⟩ : ∃ n, Fintype.card α = p + n + 3 := ⟨Fintype.card α - p - 3, by omega⟩
-  set Δ : Set α := ((c.support : Set α))ᶜ with hΔ
+  set Δ : Set α := ((c.supportFinset : Set α))ᶜ with hΔ
   have hmemΔ : ∀ x, x ∈ Δ ↔ c x = x := fun x => by simp [hΔ]
   have hs : Δ.ncard = (n + 2) + 1 := by
-    have := Set.ncard_add_ncard_compl (c.support : Set α)
+    have := Set.ncard_add_ncard_compl (c.supportFinset : Set α)
     rw [Set.ncard_coe_finset, hcp, Nat.card_eq_fintype_card, hn, ← hΔ] at this
     omega
   have hprim : IsPreprimitive (fixingSubgroup G Δ) (SubMulAction.ofFixingSubgroup G Δ) := by
@@ -145,19 +147,19 @@ private theorem alternatingGroup_le_of_isCycle_mem {α : Type*} [Fintype α] [De
   let K : Subgroup (Perm α) := G ⊓ fixingSubgroup (Perm α) Δ
   have hmemK : ∀ k : Perm α, k ∈ K ↔ k ∈ G ∧ ∀ x ∈ Δ, k x = x := fun k => by
     simp [K, Subgroup.mem_inf, mem_fixingSubgroup_iff]
-  have hKC : ∀ k ∈ K, ∀ x, k x ∈ c.support ↔ x ∈ c.support := by
+  have hKC : ∀ k ∈ K, ∀ x, k x ∈ c.supportFinset ↔ x ∈ c.supportFinset := by
     intro k hk x
     have h := apply_mem_iff k (s := Δ) (fun x hx => by rwa [((hmemK k).1 hk).2 x hx]) x
     simpa [hΔ] using not_congr h
   have hKcard : ¬ p ^ 2 ∣ Nat.card K := by
-    let f : K →* Perm c.support :=
+    let f : K →* Perm c.supportFinset :=
       { toFun := fun k => (k : Perm α).subtypePerm (fun x => hKC k k.2 x)
         map_one' := by ext; simp
         map_mul' := fun a b => by ext; rfl }
     have hf : Function.Injective f := by
       intro a b hab
       ext x
-      by_cases hx : x ∈ c.support
+      by_cases hx : x ∈ c.supportFinset
       · simpa [f] using congrArg Subtype.val (Equiv.congr_fun hab ⟨x, hx⟩)
       · have hxΔ : x ∈ Δ := by simpa [hΔ] using hx
         rw [((hmemK a).1 a.2).2 x hxΔ, ((hmemK b).1 b.2).2 x hxΔ]
@@ -241,7 +243,7 @@ private theorem alternatingGroup_le_of_isCycle_mem {α : Type*} [Fintype α] [De
         simp only [hτ, Perm.mul_apply]
         exact hswap a b ha hb _ (hswap a d ha hd _ (hswap a b ha hb _ (hswap a d ha hd x hx)))
       exact (zpow_apply_eq_self_of_apply_eq_self ((hmemΔ _).1 h4) (-j)).symm
-    · have hxC : x ∈ c.support := by simpa [hΔ] using hx
+    · have hxC : x ∈ c.supportFinset := by simpa [hΔ] using hx
       have h1 : w x = (c ^ j) x := by
         rw [hj, ofSubtype_apply_of_mem _ hxC]
         rfl
@@ -410,9 +412,9 @@ private theorem PrimOn.union {H : Subgroup (Perm α)} {X Y : Set α} (hX : PrimO
 
 /-- The support of a cycle of prime length is primitive for any group containing the cycle. -/
 private theorem PrimOn.of_isCycle [Fintype α] [DecidableEq α] {H : Subgroup (Perm α)} {c : Perm α}
-    (hc : c.IsCycle) (hp : c.support.card.Prime) (hcH : c ∈ H) :
-    PrimOn H (c.support : Set α) := by
-  have hfix : ∀ n : ℕ, ∀ z ∉ (c.support : Set α), (c ^ n) z = z := fun n z hz =>
+    (hc : c.IsCycle) (hp : c.supportFinset.card.Prime) (hcH : c ∈ H) :
+    PrimOn H (c.supportFinset : Set α) := by
+  have hfix : ∀ n : ℕ, ∀ z ∉ (c.supportFinset : Set α), (c ^ n) z = z := fun n z hz =>
     pow_apply_eq_self_of_apply_eq_self (by simpa using hz) n
   constructor
   · intro x hx y hy
@@ -490,8 +492,8 @@ private theorem PrimOn.isPreprimitive {H : Subgroup (Perm α)} {X : Set α} [Dec
 length inside `X` that fixes at least three points of `X`, then `H` contains every even permutation
 moving points of `X` only. -/
 private theorem PrimOn.mem_of_isCycle [Fintype α] [DecidableEq α] {H : Subgroup (Perm α)}
-    {X : Set α} (hX : PrimOn H X) {c : Perm α} (hc : c.IsCycle) (hp : c.support.card.Prime)
-    (hcH : c ∈ H) (hcX : (c.support : Set α) ⊆ X) (hcard : c.support.card + 3 ≤ X.ncard)
+    {X : Set α} (hX : PrimOn H X) {c : Perm α} (hc : c.IsCycle) (hp : c.supportFinset.card.Prime)
+    (hcH : c ∈ H) (hcX : (c.supportFinset : Set α) ⊆ X) (hcard : c.supportFinset.card + 3 ≤ X.ncard)
     {σ : Perm α} (hσ : σ ∈ alternatingGroup α) (hσX : ∀ z ∉ X, σ z = z) : σ ∈ H := by
   classical
   have hcfix : ∀ z ∉ X, c z = z := fun z hz => by
@@ -514,24 +516,24 @@ private theorem PrimOn.mem_of_isCycle [Fintype α] [DecidableEq α] {H : Subgrou
     rwa [Subgroup.mem_comap, hof σ hσX] at h3
   · rw [← card_cycleType_eq_one, ← cycleType_ofSubtype, hof c hcfix, card_cycleType_eq_one]
     exact hc
-  · rw [← Finset.card_map (Function.Embedding.subtype _), ← support_ofSubtype, hof c hcfix]
+  · rw [← Finset.card_map (Function.Embedding.subtype _), ← supportFinset_ofSubtype, hof c hcfix]
   · rw [Subgroup.mem_comap, hof c hcfix]; exact hcH
   · rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]; exact hcard
 
 private theorem isCycle_of_cycleType_eq [Fintype α] [DecidableEq α] {c : Perm α} {l : ℕ}
-    (hc : c.cycleType = {l}) : c.IsCycle ∧ c.support.card = l :=
+    (hc : c.cycleType = {l}) : c.IsCycle ∧ c.supportFinset.card = l :=
   ⟨by rw [← card_cycleType_eq_one, hc, Multiset.card_singleton],
     by rw [← sum_cycleType, hc, Multiset.sum_singleton]⟩
 
 private theorem card_support_le_ncard [Fintype α] [DecidableEq α] {g : Perm α} {X : Set α}
-    (h : (g.support : Set α) ⊆ X) : g.support.card ≤ X.ncard := by
+    (h : (g.supportFinset : Set α) ⊆ X) : g.supportFinset.card ≤ X.ncard := by
   rw [← Set.ncard_coe_finset]
   exact Set.ncard_le_ncard h (Set.toFinite _)
 
 /-- A set with at least `q ≥ 2` points carries a `q`-cycle. -/
 private theorem exists_isCycle_of_le_ncard [Fintype α] [DecidableEq α] {X : Set α} {q : ℕ}
     (hq : 2 ≤ q) (hqX : q ≤ X.ncard) :
-    ∃ σ : Perm α, σ.IsCycle ∧ σ.support.card = q ∧ ∀ z ∉ X, σ z = z := by
+    ∃ σ : Perm α, σ.IsCycle ∧ σ.supportFinset.card = q ∧ ∀ z ∉ X, σ z = z := by
   classical
   obtain ⟨g, hg⟩ := (exists_with_cycleType_iff {x // x ∈ X} (m := {q})).2
     ⟨by rw [Multiset.sum_singleton, ← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]; exact hqX,
@@ -615,27 +617,27 @@ private theorem IsProd.exists_conj_mem {A H : Subgroup (Perm α)} {c : Perm α}
 /-- A cycle of `H` of prime length not dividing the order of `c` has a conjugate in `A`. -/
 private theorem IsProd.exists_isCycle_mem [Fintype α] [DecidableEq α] {A H : Subgroup (Perm α)}
     {c : Perm α} (hP : IsProd A H c) {q : ℕ} (hq : q.Prime) (hqc : ¬ q ∣ orderOf c) {g : Perm α}
-    (hg : g ∈ H) (hgc : g.IsCycle) (hgq : g.support.card = q) :
-    ∃ g' ∈ A, g'.IsCycle ∧ g'.support.card = q := by
+    (hg : g ∈ H) (hgc : g.IsCycle) (hgq : g.supportFinset.card = q) :
+    ∃ g' ∈ A, g'.IsCycle ∧ g'.supportFinset.card = q := by
   obtain ⟨h, hh⟩ := hP.exists_conj_mem hq hqc hg (by rw [hgc.orderOf, hgq])
   refine ⟨_, hh, ?_, ?_⟩
   · have := hgc.conj (g := h⁻¹)
     rwa [inv_inv] at this
-  · have := card_support_conj (σ := h⁻¹) (τ := g)
+  · have := card_supportFinset_conj (σ := h⁻¹) (τ := g)
     rw [inv_inv] at this
     rw [this, hgq]
 
 /-- A cycle in `A` moves points of a single orbit. -/
 private theorem support_subset_orbit [Fintype α] [DecidableEq α] {A : Subgroup (Perm α)}
-    {g : Perm α} (hg : g ∈ A) (hgc : g.IsCycle) {x : α} (hx : x ∈ g.support) :
-    (g.support : Set α) ⊆ orbit A x := by
+    {g : Perm α} (hg : g ∈ A) (hgc : g.IsCycle) {x : α} (hx : x ∈ g.supportFinset) :
+    (g.supportFinset : Set α) ⊆ orbit A x := by
   intro y hy
   obtain ⟨n, hn⟩ := hgc.exists_pow_eq (by simpa using hx) (by simpa using hy)
   exact mem_orbit_perm.2 ⟨g ^ n, A.pow_mem hg n, hn⟩
 
 private theorem exists_le_ncard_orbit [Fintype α] [DecidableEq α] {A : Subgroup (Perm α)}
-    {g : Perm α} (hg : g ∈ A) (hgc : g.IsCycle) : ∃ x : α, g.support.card ≤ (orbit A x).ncard := by
-  obtain ⟨x, hx⟩ := hgc.nonempty_support
+    {g : Perm α} (hg : g ∈ A) (hgc : g.IsCycle) : ∃ x : α, g.supportFinset.card ≤ (orbit A x).ncard := by
+  obtain ⟨x, hx⟩ := hgc.nonempty_supportFinset
   exact ⟨x, card_support_le_ncard (support_subset_orbit hg hgc hx)⟩
 
 /-- Let `H` be the product of `A` and the cyclic group generated by `c`, and let `q` be an odd prime
@@ -644,9 +646,9 @@ that does not divide the order of `c` and is not the length of a cycle in `A`. A
 points. -/
 private theorem IsProd.ncard_le_of_no_cycle [Fintype α] [DecidableEq α] {A H : Subgroup (Perm α)}
     {c : Perm α} (hP : IsProd A H c) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (hqc : ¬ q ∣ orderOf c)
-    (hA : ∀ g ∈ A, g.IsCycle → g.support.card ≠ q) {X : Set α} (hX : PrimOn H X)
-    (hqX : q ≤ X.ncard) {d : Perm α} (hd : d.IsCycle) (hp : d.support.card.Prime) (hdH : d ∈ H)
-    (hdX : (d.support : Set α) ⊆ X) : X.ncard ≤ d.support.card + 2 := by
+    (hA : ∀ g ∈ A, g.IsCycle → g.supportFinset.card ≠ q) {X : Set α} (hX : PrimOn H X)
+    (hqX : q ≤ X.ncard) {d : Perm α} (hd : d.IsCycle) (hp : d.supportFinset.card.Prime) (hdH : d ∈ H)
+    (hdX : (d.supportFinset : Set α) ⊆ X) : X.ncard ≤ d.supportFinset.card + 2 := by
   by_contra h
   obtain ⟨σ, hσ, hσq, hσX⟩ := exists_isCycle_of_le_ncard hq.two_le hqX
   have h1 : σ ∈ H := by
@@ -803,13 +805,13 @@ private def CycPerm (A : Subgroup (Perm α)) : Prop :=
 primes as its length and lies in `H`. -/
 private theorem mem_of_mem_cycleFactorsFinset {H : Subgroup (Perm α)} {c d : Perm α} {S : Finset ℕ}
     (hS : ∀ p ∈ S, p.Prime) (hc : c.cycleType = S.val) (hcH : c ∈ H)
-    (hd : d ∈ c.cycleFactorsFinset) : d.IsCycle ∧ d.support.card ∈ S ∧ d ∈ H := by
+    (hd : d ∈ c.cycleFactorsFinset) : d.IsCycle ∧ d.supportFinset.card ∈ S ∧ d ∈ H := by
   have hdc : d.IsCycle := (mem_cycleFactorsFinset_iff.1 hd).1
-  have hdS : d.support.card ∈ S := by
+  have hdS : d.supportFinset.card ∈ S := by
     rw [← Finset.mem_val, ← hc, cycleType_def]
-    exact Multiset.mem_map_of_mem (Finset.card ∘ support) hd
+    exact Multiset.mem_map_of_mem (Finset.card ∘ supportFinset) hd
   refine ⟨hdc, hdS, ?_⟩
-  set p := d.support.card with hp
+  set p := d.supportFinset.card with hp
   have hdisj := disjoint_mul_inv_of_mem_cycleFactorsFinset hd
   set r := c * d⁻¹ with hr
   have hrt : r.cycleType = (S.erase p).val := by
@@ -832,15 +834,15 @@ private theorem mem_of_mem_cycleFactorsFinset {H : Subgroup (Perm α)} {c d : Pe
 
 private theorem eq_of_mem_cycleFactorsFinset {c d d' : Perm α} {S : Finset ℕ}
     (hc : c.cycleType = S.val) (hd : d ∈ c.cycleFactorsFinset) (hd' : d' ∈ c.cycleFactorsFinset)
-    (h : d.support.card = d'.support.card) : d = d' := by
-  have h1 : (c.cycleFactorsFinset.val.map (Finset.card ∘ support)).Nodup := by
+    (h : d.supportFinset.card = d'.supportFinset.card) : d = d' := by
+  have h1 : (c.cycleFactorsFinset.val.map (Finset.card ∘ supportFinset)).Nodup := by
     rw [← cycleType_def, hc]; exact S.nodup
   exact Multiset.inj_on_of_nodup_map h1 d hd d' hd' h
 
 private theorem exists_cycleFactor {c : Perm α} {y : α} (hy : c y ≠ y) :
-    ∃ d ∈ c.cycleFactorsFinset, y ∈ d.support :=
-  ⟨c.cycleOf y, cycleOf_mem_cycleFactorsFinset_iff.2 (mem_support.2 hy),
-    by rw [mem_support_cycleOf_iff]; exact ⟨SameCycle.refl _ _, mem_support.2 hy⟩⟩
+    ∃ d ∈ c.cycleFactorsFinset, y ∈ d.supportFinset :=
+  ⟨c.cycleOf y, cycleOf_mem_cycleFactorsFinset_iff.2 (mem_supportFinset_iff.2 hy),
+    by rw [mem_supportFinset_cycleOf_iff]; exact ⟨SameCycle.refl _ _, mem_support.2 hy⟩⟩
 
 private theorem not_dvd_orderOf {c : Perm α} {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime)
     (hc : c.cycleType = S.val) {q : ℕ} (hq : q.Prime) (hqS : q ∉ S) : ¬ q ∣ orderOf c := by
@@ -855,12 +857,12 @@ private theorem not_dvd_orderOf {c : Perm α} {S : Finset ℕ} (hS : ∀ p ∈ S
 private theorem exists_apply_ne {c : Perm α} {Y : Set α}
     (hY : Fintype.card α < c.cycleType.sum + Y.ncard) : ∃ y ∈ Y, c y ≠ y := by
   by_contra! h
-  have h1 : Disjoint (c.support : Set α) Y := by
+  have h1 : Disjoint (c.supportFinset : Set α) Y := by
     rw [Set.disjoint_left]
     intro y hy hyY
-    exact (mem_support.1 (Finset.mem_coe.1 hy)) (h y hyY)
+    exact (mem_supportFinset_iff.1 (Finset.mem_coe.1 hy)) (h y hyY)
   have h2 := Set.ncard_union_eq h1 (Set.toFinite _) (Set.toFinite _)
-  have h3 := Set.ncard_le_card (c.support ∪ Y : Set α)
+  have h3 := Set.ncard_le_card (c.supportFinset ∪ Y : Set α)
   rw [Set.ncard_coe_finset] at h2
   rw [Nat.card_eq_fintype_card] at h3
   rw [sum_cycleType] at hY
@@ -880,12 +882,12 @@ private theorem inter_nonempty_of_card_lt {X Y : Set α} (h : Fintype.card α < 
 degree and at most the degree minus three, contains the alternating group. -/
 private theorem alternatingGroup_le_of_transitive {K : Subgroup (Perm α)}
     (hK : ∀ x y : α, y ∈ orbit K x) {g : Perm α} (hg : g ∈ K) (hgc : g.IsCycle)
-    (hp : g.support.card.Prime) (h2 : Fintype.card α < 2 * g.support.card)
-    (h3 : g.support.card + 3 ≤ Fintype.card α) :
+    (hp : g.supportFinset.card.Prime) (h2 : Fintype.card α < 2 * g.supportFinset.card)
+    (h3 : g.supportFinset.card + 3 ≤ Fintype.card α) :
     alternatingGroup α ≤ K := by
   obtain ⟨M, hM, hgM, hmax⟩ := (PrimOn.of_isCycle hgc hp hg).exists_max
   have hMcard := card_support_le_ncard hgM
-  obtain ⟨x₀, hx₀⟩ := hgc.nonempty_support
+  obtain ⟨x₀, hx₀⟩ := hgc.nonempty_supportFinset
   have hMu : M = Set.univ := by
     refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨h, hh, rfl⟩ := mem_orbit_perm.1 (hK x₀ x)
@@ -930,7 +932,7 @@ private theorem CycPerm.support_card_ne {A : Subgroup (Perm α)} (hA : CycPerm A
     (hn : ∀ x : α, (orbit A x).ncard ≤ n) {p q q' : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hq' : q'.Prime) (hnq : n < q') (hqp' : q' < p) (hpm : p ≤ Fintype.card α)
     (hpq : Fintype.card α < p + q)
-    (hqp : q + 3 ≤ p) (hq2 : q' ≠ 2) : ∀ g ∈ A, g.IsCycle → g.support.card ≠ q := by
+    (hqp : q + 3 ≤ p) (hq2 : q' ≠ 2) : ∀ g ∈ A, g.IsCycle → g.supportFinset.card ≠ q := by
   intro g hg hgc hgq
   obtain ⟨c, H, hc, hP⟩ := hA {p} (by
       have := hq.two_le
@@ -939,7 +941,7 @@ private theorem CycPerm.support_card_ne {A : Subgroup (Perm α)} (hA : CycPerm A
   obtain ⟨hcc, hcp⟩ := isCycle_of_cycleType_eq hc
   obtain ⟨M, hM, hcM, hmax⟩ := (PrimOn.of_isCycle hcc (by rwa [hcp]) hP.mem).exists_max
   have hMcard : p ≤ M.ncard := hcp ▸ card_support_le_ncard hcM
-  have hgM : (g.support : Set α) ⊆ M :=
+  have hgM : (g.supportFinset : Set α) ⊆ M :=
     hmax _ (PrimOn.of_isCycle hgc (by rwa [hgq]) (hP.le hg)) (inter_nonempty_of_card_lt (by
       rw [Set.ncard_coe_finset, hgq]; omega))
   have := hP.ncard_le_of_no_cycle hq' hq2
@@ -958,7 +960,7 @@ private theorem IsProd.ncard_orbit_le {A H : Subgroup (Perm α)} {c : Perm α} (
     {S : Finset ℕ} (hSn : S.Nonempty) (hS : ∀ p ∈ S, p.Prime) (hc : c.cycleType = S.val)
     (hgap : ∀ p ∈ S, ∀ p' ∈ S, p ≤ p' + 2 → p' ≤ p + 2 → p = p')
     (hr : ∀ p ∈ S, Fintype.card α < (∑ p ∈ S, p) + p) {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
-    (hqS : ∀ p ∈ S, q < p) (hA : ∀ g ∈ A, g.IsCycle → g.support.card ≠ q) {B : ℕ}
+    (hqS : ∀ p ∈ S, q < p) (hA : ∀ g ∈ A, g.IsCycle → g.supportFinset.card ≠ q) {B : ℕ}
     (hB : ∀ p ∈ S, p + 2 ≤ B) (x : α) : (orbit A x).ncard ≤ B := by
   by_contra! h
   have hqc : ¬ q ∣ orderOf c := not_dvd_orderOf hS hc hq fun h => (hqS q h).false
@@ -969,8 +971,8 @@ private theorem IsProd.ncard_orbit_le {A H : Subgroup (Perm α)} {c : Perm α} (
   obtain ⟨b, hb, hby⟩ := mem_orbit_perm.1 hy
   obtain ⟨d, hd, hyd⟩ := exists_cycleFactor hcy
   -- a maximal primitive set around a cycle of `c` is not much larger than the cycle
-  have hbig : ∀ d ∈ c.cycleFactorsFinset, ∀ X, PrimOn H X → (d.support : Set α) ⊆ X →
-      d.support.card ≤ X.ncard ∧ X.ncard ≤ d.support.card + 2 := by
+  have hbig : ∀ d ∈ c.cycleFactorsFinset, ∀ X, PrimOn H X → (d.supportFinset : Set α) ⊆ X →
+      d.supportFinset.card ≤ X.ncard ∧ X.ncard ≤ d.supportFinset.card + 2 := by
     intro d hd X hX hdX
     obtain ⟨hdc, hdS, hdH⟩ := mem_of_mem_cycleFactorsFinset hS hc hP.mem hd
     have h1 := card_support_le_ncard hdX
@@ -987,7 +989,7 @@ private theorem IsProd.ncard_orbit_le {A H : Subgroup (Perm α)} {c : Perm α} (
       rw [hsum, hcard]; have := hr _ hdS; have := (hbig d hd M hM hdM).1; omega)
     obtain ⟨d', hd', hzd'⟩ := exists_cycleFactor hcz
     obtain ⟨hdc', hdS', hdH'⟩ := mem_of_mem_cycleFactorsFinset hS hc hP.mem hd'
-    have h1 : (d'.support : Set α) ⊆ a '' M := by
+    have h1 : (d'.supportFinset : Set α) ⊆ a '' M := by
       have h2 := hmax _ ((PrimOn.of_isCycle hdc' (hS _ hdS') hdH').translate
         (H.inv_mem (hP.le ha))) ⟨a⁻¹ z, ⟨z, Finset.mem_coe.2 hzd', rfl⟩, by
           obtain ⟨w, hw, rfl⟩ := hz; simpa using hw⟩
@@ -1496,12 +1498,12 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 /-- A permutation acts on the support of one of its cycles as that cycle. -/
 private theorem pow_eq_of_mem_support {c d : Perm α} (hd : d ∈ c.cycleFactorsFinset) {y : α}
-    (hy : y ∈ d.support) (n : ℕ) : (c ^ n) y = (d ^ n) y := by
+    (hy : y ∈ d.supportFinset) (n : ℕ) : (c ^ n) y = (d ^ n) y := by
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [pow_succ', pow_succ', Perm.mul_apply, Perm.mul_apply, ih]
-    exact ((mem_cycleFactorsFinset_iff.1 hd).2 _ (by rwa [pow_apply_mem_support])).symm
+    exact ((mem_cycleFactorsFinset_iff.1 hd).2 _ (by rwa [pow_apply_mem_supportFinset])).symm
 
 /-- Let `H` be the product of `A` and the cyclic group generated by `c`, whose cycle lengths are
 distinct primes. If all orbits of `A` have at most `n` points and there is an odd prime larger than
@@ -1510,25 +1512,25 @@ private theorem IsProd.apply_mem_support {A H : Subgroup (Perm α)} {c : Perm α
     {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (hc : c.cycleType = S.val) {n q : ℕ}
     (hn : ∀ x : α, (orbit A x).ncard ≤ n) (hq : q.Prime) (hq2 : q ≠ 2) (hnq : n < q)
     (hqS : ∀ p ∈ S, q < p) {d : Perm α} (hd : d ∈ c.cycleFactorsFinset) {h : Perm α} (hh : h ∈ H)
-    {x : α} (hx : x ∈ d.support) : h x ∈ d.support := by
+    {x : α} (hx : x ∈ d.supportFinset) : h x ∈ d.supportFinset := by
   have hqc : ¬ q ∣ orderOf c := not_dvd_orderOf hS hc hq fun h => (hqS q h).false
-  have hA : ∀ g ∈ A, g.IsCycle → g.support.card ≠ q := fun g hg hgc h => by
+  have hA : ∀ g ∈ A, g.IsCycle → g.supportFinset.card ≠ q := fun g hg hgc h => by
     obtain ⟨x, hx⟩ := exists_le_ncard_orbit hg hgc
     have := hn x
     omega
-  have hprim : ∀ d ∈ c.cycleFactorsFinset, PrimOn H (d.support : Set α) := fun d hd => by
+  have hprim : ∀ d ∈ c.cycleFactorsFinset, PrimOn H (d.supportFinset : Set α) := fun d hd => by
     obtain ⟨hdc, hdS, hdH⟩ := mem_of_mem_cycleFactorsFinset hS hc hP.mem hd
     exact PrimOn.of_isCycle hdc (hS _ hdS) hdH
-  have hbig : ∀ d ∈ c.cycleFactorsFinset, ∀ X, PrimOn H X → (d.support : Set α) ⊆ X →
-      q < X.ncard ∧ X.ncard ≤ d.support.card + 2 := by
+  have hbig : ∀ d ∈ c.cycleFactorsFinset, ∀ X, PrimOn H X → (d.supportFinset : Set α) ⊆ X →
+      q < X.ncard ∧ X.ncard ≤ d.supportFinset.card + 2 := by
     intro d hd X hX hdX
     obtain ⟨hdc, hdS, hdH⟩ := mem_of_mem_cycleFactorsFinset hS hc hP.mem hd
     have h1 := card_support_le_ncard hdX
     have h2 := (hqS _ hdS).trans_le h1
     exact ⟨h2, hP.ncard_le_of_no_cycle hq hq2 hqc hA hX h2.le hdc (hS _ hdS) hdH hdX⟩
   -- a primitive set around a cycle of `c` is the support of that cycle
-  have heq : ∀ d ∈ c.cycleFactorsFinset, ∀ X, PrimOn H X → (d.support : Set α) ⊆ X →
-      X ⊆ d.support := by
+  have heq : ∀ d ∈ c.cycleFactorsFinset, ∀ X, PrimOn H X → (d.supportFinset : Set α) ⊆ X →
+      X ⊆ d.supportFinset := by
     intro d hd X hX hdX y hy
     by_contra hyd
     by_cases hcy : c y = y
@@ -1540,20 +1542,20 @@ private theorem IsProd.apply_mem_support {A H : Subgroup (Perm α)} {c : Perm α
       have h1 := (hbig d hd _ (hX.union (hprim d' hd') ⟨y, hy, hyd'⟩)
         (hdX.trans Set.subset_union_left)).2
       have hne : d ≠ d' := fun h => hyd (h ▸ hyd')
-      have h2 : Disjoint (d.support : Set α) d'.support := by
-        rw [Finset.disjoint_coe, ← disjoint_iff_disjoint_support]
+      have h2 : Disjoint (d.supportFinset : Set α) d'.supportFinset := by
+        rw [Finset.disjoint_coe, ← disjoint_iff_disjoint_supportFinset]
         exact cycleFactorsFinset_pairwise_disjoint c hd hd' hne
       have h3 := Set.ncard_union_eq h2 (Set.toFinite _) (Set.toFinite _)
-      have h4 := Set.ncard_le_ncard (Set.union_subset_union_left (d'.support : Set α) hdX)
+      have h4 := Set.ncard_le_ncard (Set.union_subset_union_left (d'.supportFinset : Set α) hdX)
         (Set.toFinite _)
       rw [Set.ncard_coe_finset, Set.ncard_coe_finset] at h3
       have h5 := hqS _ (mem_of_mem_cycleFactorsFinset hS hc hP.mem hd').2.1
       have := hq.two_le
       omega
   have hY := (hprim d hd).translate hh
-  have hcard : (h '' (d.support : Set α)).ncard = d.support.card := by
+  have hcard : (h '' (d.supportFinset : Set α)).ncard = d.supportFinset.card := by
     rw [Set.ncard_image_of_injective _ h.injective, Set.ncard_coe_finset]
-  have hhx : h x ∈ h '' (d.support : Set α) := ⟨x, hx, rfl⟩
+  have hhx : h x ∈ h '' (d.supportFinset : Set α) := ⟨x, hx, rfl⟩
   by_cases hcx : c (h x) = h x
   · exfalso
     have h1 := Set.ncard_le_ncard (hP.subset_orbit hY hhx hcx) (Set.toFinite _)
@@ -1578,13 +1580,13 @@ invariant under `H`. If this length is more than twice the size of every orbit o
 fixes a point moved by `d`. -/
 private theorem IsProd.exists_fixed_mem_support {A H : Subgroup (Perm α)} {c : Perm α}
     (hP : IsProd A H c) {n : ℕ} (hn : ∀ x : α, (orbit A x).ncard ≤ n) {d : Perm α} (hdH : d ∈ H)
-    (hd : d ∈ c.cycleFactorsFinset) (hp : d.support.card.Prime) (hnp : 2 * n < d.support.card)
-    (hinv : ∀ h ∈ H, ∀ x ∈ d.support, h x ∈ d.support) : ∃ x ∈ d.support, x ∈ fixedPoints A α := by
+    (hd : d ∈ c.cycleFactorsFinset) (hp : d.supportFinset.card.Prime) (hnp : 2 * n < d.supportFinset.card)
+    (hinv : ∀ h ∈ H, ∀ x ∈ d.supportFinset, h x ∈ d.supportFinset) : ∃ x ∈ d.supportFinset, x ∈ fixedPoints A α := by
   have hdc : d.IsCycle := (mem_cycleFactorsFinset_iff.1 hd).1
-  set p := d.support.card
+  set p := d.supportFinset.card
   have : Fact p.Prime := ⟨hp⟩
   have hord : orderOf d = p := hdc.orderOf
-  obtain ⟨x₀, hx₀⟩ := hdc.nonempty_support
+  obtain ⟨x₀, hx₀⟩ := hdc.nonempty_supportFinset
   let e : ZMod p → α := fun i => (d ^ i.val) x₀
   have hen : ∀ k : ℕ, e k = (d ^ k) x₀ := fun k => by
     simp only [e]
@@ -1592,14 +1594,14 @@ private theorem IsProd.exists_fixed_mem_support {A H : Subgroup (Perm α)} {c : 
   have headd : ∀ i : ZMod p, ∀ k : ℕ, e (i + k) = (d ^ k) (e i) := by
     intro i k
     rw [← ZMod.natCast_zmod_val i, ← Nat.cast_add, hen, hen, add_comm, pow_add, Perm.mul_apply]
-  have hesupp : ∀ i, e i ∈ d.support := fun i => by
-    simp only [e]; rwa [pow_apply_mem_support]
-  have hesurj : ∀ y ∈ d.support, ∃ i, e i = y := by
+  have hesupp : ∀ i, e i ∈ d.supportFinset := fun i => by
+    simp only [e]; rwa [pow_apply_mem_supportFinset]
+  have hesurj : ∀ y ∈ d.supportFinset, ∃ i, e i = y := by
     intro y hy
-    obtain ⟨k, hk⟩ := hdc.exists_pow_eq (mem_support.1 hx₀) (mem_support.1 hy)
+    obtain ⟨k, hk⟩ := hdc.exists_pow_eq (mem_supportFinset_iff.1 hx₀) (mem_supportFinset_iff.1 hy)
     exact ⟨k, by rw [hen, hk]⟩
   have heinj : Function.Injective e := by
-    have h1 : univ.image e = d.support := by
+    have h1 : univ.image e = d.supportFinset := by
       ext y
       constructor
       · intro hy
@@ -1657,24 +1659,24 @@ private theorem IsProd.exists_fixed_mem_support {A H : Subgroup (Perm α)} {c : 
   rw [← hσa, hz σ hσ]
 
 private theorem ncard_compl_support_add (c : Perm α) :
-    ((c.support : Set α)ᶜ).ncard + c.support.card = Fintype.card α := by
+    ((c.supportFinset : Set α)ᶜ).ncard + c.supportFinset.card = Fintype.card α := by
   rw [← Set.ncard_coe_finset, add_comm, Set.ncard_add_ncard_compl, Nat.card_eq_fintype_card]
 
 /-- The number of fixed points of `A` on a cycle of `c` is zero or divides the length of the
 cycle. -/
 private theorem IsProd.ncard_fixedPoints_inter_dvd {A H : Subgroup (Perm α)} {c : Perm α}
     (hP : IsProd A H c) {d : Perm α} (hd : d ∈ c.cycleFactorsFinset) :
-    fixedPoints A α ∩ d.support = ∅ ∨ (fixedPoints A α ∩ d.support).ncard ∣ d.support.card := by
-  rcases Set.eq_empty_or_nonempty (fixedPoints A α ∩ (d.support : Set α)) with h | ⟨x₀, hx₀, hx₀d⟩
+    fixedPoints A α ∩ d.supportFinset = ∅ ∨ (fixedPoints A α ∩ d.supportFinset).ncard ∣ d.supportFinset.card := by
+  rcases Set.eq_empty_or_nonempty (fixedPoints A α ∩ (d.supportFinset : Set α)) with h | ⟨x₀, hx₀, hx₀d⟩
   · exact Or.inl h
   right
   have hdc : d.IsCycle := (mem_cycleFactorsFinset_iff.1 hd).1
-  set Fd : Set α := fixedPoints A α ∩ (d.support : Set α)
-  have hx₀' : d x₀ ≠ x₀ := mem_support.1 (Finset.mem_coe.1 hx₀d)
+  set Fd : Set α := fixedPoints A α ∩ (d.supportFinset : Set α)
+  have hx₀' : d x₀ ≠ x₀ := mem_supportFinset_iff.1 (Finset.mem_coe.1 hx₀d)
   have key : ∀ k : ℕ, (d ^ k) x₀ ∈ fixedPoints A α → ∀ x ∈ Fd, (d ^ k) x ∈ Fd := by
     rintro k hk x ⟨hxA, hxd⟩
     refine ⟨mem_fixedPoints_perm.2 fun a ha => ?_,
-      Finset.mem_coe.2 (pow_apply_mem_support.2 (Finset.mem_coe.1 hxd))⟩
+      Finset.mem_coe.2 (pow_apply_mem_supportFinset.2 (Finset.mem_coe.1 hxd))⟩
     obtain ⟨a', ha', j, hj⟩ := hP.right ((c ^ k)⁻¹ * a * c ^ k)
       (H.mul_mem (H.mul_mem (H.inv_mem (H.pow_mem hP.mem k)) (hP.le ha)) (H.pow_mem hP.mem k))
     obtain ⟨n, hn⟩ := exists_pow_eq_zpow c j
@@ -1700,7 +1702,7 @@ private theorem IsProd.ncard_fixedPoints_inter_dvd {A H : Subgroup (Perm α)} {c
       have h1 : g '' Fd = Fd := hg
       exact h1 ▸ Set.mem_image_of_mem g ⟨hx₀, hx₀d⟩
     · intro hx
-      obtain ⟨k, hk⟩ := hdc.exists_pow_eq hx₀' (mem_support.1 (Finset.mem_coe.1 hx.2))
+      obtain ⟨k, hk⟩ := hdc.exists_pow_eq hx₀' (mem_supportFinset_iff.1 (Finset.mem_coe.1 hx.2))
       refine ⟨d ^ k, ⟨⟨k, by simp⟩, ?_⟩, hk⟩
       change (d ^ k) '' Fd = Fd
       refine Set.eq_of_subset_of_ncard_le ?_ ?_ (Set.toFinite _)
@@ -1729,14 +1731,14 @@ private theorem CycPerm.three_mul_ncard_fixedPoints_le {A : Subgroup (Perm α)} 
   obtain ⟨hcc, hcl⟩ := isCycle_of_cycleType_eq hc
   have hcm : c ∈ c.cycleFactorsFinset := mem_cycleFactorsFinset_iff.2 ⟨hcc, fun _ _ => rfl⟩
   have hcompl := ncard_compl_support_add c
-  have hsplit : (fixedPoints A α).ncard ≤ (fixedPoints A α ∩ (c.support : Set α)).ncard + 1 := by
+  have hsplit : (fixedPoints A α).ncard ≤ (fixedPoints A α ∩ (c.supportFinset : Set α)).ncard + 1 := by
     have h1 : fixedPoints A α ⊆
-        (fixedPoints A α ∩ (c.support : Set α)) ∪ (c.support : Set α)ᶜ := fun x hx => by
-      by_cases h : x ∈ (c.support : Set α)
+        (fixedPoints A α ∩ (c.supportFinset : Set α)) ∪ (c.supportFinset : Set α)ᶜ := fun x hx => by
+      by_cases h : x ∈ (c.supportFinset : Set α)
       · exact Or.inl ⟨hx, h⟩
       · exact Or.inr h
     have h2 := Set.ncard_le_ncard h1 (Set.toFinite _)
-    have h3 := Set.ncard_union_le (fixedPoints A α ∩ (c.support : Set α)) (c.support : Set α)ᶜ
+    have h3 := Set.ncard_union_le (fixedPoints A α ∩ (c.supportFinset : Set α)) (c.supportFinset : Set α)ᶜ
     omega
   rcases hP.ncard_fixedPoints_inter_dvd hcm with h | ⟨k, hk⟩
   · rw [h, Set.ncard_empty] at hsplit
@@ -1747,26 +1749,26 @@ private theorem CycPerm.three_mul_ncard_fixedPoints_le {A : Subgroup (Perm α)} 
       apply hA1
       rw [Subgroup.eq_bot_iff_forall]
       intro a ha
-      have h1 : (c.support : Set α) ⊆ fixedPoints A α := by
-        have h2 : fixedPoints A α ∩ (c.support : Set α) = c.support := by
+      have h1 : (c.supportFinset : Set α) ⊆ fixedPoints A α := by
+        have h2 : fixedPoints A α ∩ (c.supportFinset : Set α) = c.supportFinset := by
           refine Set.eq_of_subset_of_ncard_le Set.inter_subset_right ?_ (Set.toFinite _)
           rw [Set.ncard_coe_finset, hcl, hk, mul_one]
         rw [← h2]; exact Set.inter_subset_left
       by_contra hne
-      have h2 : a.support.card ≤ 1 := by
+      have h2 : a.supportFinset.card ≤ 1 := by
         rw [← Set.ncard_coe_finset]
         refine le_trans (Set.ncard_le_ncard ?_ (Set.toFinite _))
-          (by omega : ((c.support : Set α)ᶜ).ncard ≤ 1)
+          (by omega : ((c.supportFinset : Set α)ᶜ).ncard ≤ 1)
         intro x hx hxc
-        exact (mem_support.1 (Finset.mem_coe.1 hx)) (mem_fixedPoints_perm.1 (h1 hxc) a ha)
-      have h3 := two_le_card_support_of_ne_one hne
+        exact (mem_supportFinset_iff.1 (Finset.mem_coe.1 hx)) (mem_fixedPoints_perm.1 (h1 hxc) a ha)
+      have h3 := two_le_card_supportFinset_of_ne_one hne
       omega
     have hk0 : k ≠ 0 := by rintro rfl; omega
     have hk2 : k ≠ 2 := by
       rintro rfl
       rw [hk] at hl
       exact (Nat.not_odd_iff_even.2 (even_two.mul_left _)) hl
-    have : (fixedPoints A α ∩ (c.support : Set α)).ncard * 3 ≤ l := by
+    have : (fixedPoints A α ∩ (c.supportFinset : Set α)).ncard * 3 ≤ l := by
       rw [hk]; exact Nat.mul_le_mul_left _ (by omega)
     omega
 
@@ -1785,7 +1787,7 @@ private theorem CycPerm.exists_dvd {A : Subgroup (Perm α)} (hA : CycPerm A) {q 
       · exact ⟨hq.odd_of_ne_two (by omega), by omega⟩
       · rw [Multiset.mem_singleton.1 hk]; exact ⟨hl, hl3⟩)
     (by rwa [Multiset.sum_cons, Multiset.sum_singleton])
-  obtain ⟨d, hd, hdq⟩ : ∃ d ∈ c.cycleFactorsFinset, d.support.card = q := by
+  obtain ⟨d, hd, hdq⟩ : ∃ d ∈ c.cycleFactorsFinset, d.supportFinset.card = q := by
     have h1 : q ∈ c.cycleType := by rw [hc]; exact Multiset.mem_cons_self _ _
     rw [cycleType_def] at h1
     obtain ⟨d, hd, h⟩ := Multiset.mem_map.1 h1
@@ -1801,36 +1803,36 @@ private theorem CycPerm.exists_dvd {A : Subgroup (Perm α)} (hA : CycPerm A) {q 
     have h1 : r ∈ r.cycleFactorsFinset := mem_cycleFactorsFinset_iff.2 ⟨hrc, fun _ _ => rfl⟩
     rw [hr, cycleFactorsFinset_mul_inv_mem_eq_sdiff hd] at h1
     exact (Finset.mem_sdiff.1 h1).1
-  have hsupp : c.support = d.support ∪ r.support := by
+  have hsupp : c.supportFinset = d.supportFinset ∪ r.supportFinset := by
     have : c = r * d := by rw [hr]; group
-    rw [this, hdisj.support_mul, Finset.union_comm]
-  have hcsupp : c.support.card = q + l := by
+    rw [this, hdisj.supportFinset_mul, Finset.union_comm]
+  have hcsupp : c.supportFinset.card = q + l := by
     rw [← sum_cycleType, hc, Multiset.sum_cons, Multiset.sum_singleton]
   have hcompl := ncard_compl_support_add c
-  have hsplit : (fixedPoints A α).ncard ≤ (fixedPoints A α ∩ (d.support : Set α)).ncard +
-      (fixedPoints A α ∩ (r.support : Set α)).ncard + 1 := by
-    have h1 : fixedPoints A α ⊆ ((fixedPoints A α ∩ (d.support : Set α)) ∪
-        (fixedPoints A α ∩ (r.support : Set α))) ∪ (c.support : Set α)ᶜ := fun x hx => by
-      by_cases h : x ∈ c.support
+  have hsplit : (fixedPoints A α).ncard ≤ (fixedPoints A α ∩ (d.supportFinset : Set α)).ncard +
+      (fixedPoints A α ∩ (r.supportFinset : Set α)).ncard + 1 := by
+    have h1 : fixedPoints A α ⊆ ((fixedPoints A α ∩ (d.supportFinset : Set α)) ∪
+        (fixedPoints A α ∩ (r.supportFinset : Set α))) ∪ (c.supportFinset : Set α)ᶜ := fun x hx => by
+      by_cases h : x ∈ c.supportFinset
       · rw [hsupp, Finset.mem_union] at h
         rcases h with h | h
         · exact Or.inl (Or.inl ⟨hx, h⟩)
         · exact Or.inl (Or.inr ⟨hx, h⟩)
       · exact Or.inr h
     have h2 := Set.ncard_le_ncard h1 (Set.toFinite _)
-    have h3 := Set.ncard_union_le ((fixedPoints A α ∩ (d.support : Set α)) ∪
-      (fixedPoints A α ∩ (r.support : Set α))) (c.support : Set α)ᶜ
-    have h4 := Set.ncard_union_le (fixedPoints A α ∩ (d.support : Set α))
-      (fixedPoints A α ∩ (r.support : Set α))
+    have h3 := Set.ncard_union_le ((fixedPoints A α ∩ (d.supportFinset : Set α)) ∪
+      (fixedPoints A α ∩ (r.supportFinset : Set α))) (c.supportFinset : Set α)ᶜ
+    have h4 := Set.ncard_union_le (fixedPoints A α ∩ (d.supportFinset : Set α))
+      (fixedPoints A α ∩ (r.supportFinset : Set α))
     omega
-  have hd1 : (fixedPoints A α ∩ (d.support : Set α)).ncard ≤ 1 := by
+  have hd1 : (fixedPoints A α ∩ (d.supportFinset : Set α)).ncard ≤ 1 := by
     rcases hP.ncard_fixedPoints_inter_dvd hd with h | h
     · rw [h, Set.ncard_empty]; exact zero_le_one
     · rw [hdq] at h
       rcases (Nat.dvd_prime hq).1 h with h | h
       · exact h.le
       · have := Set.ncard_le_ncard
-          (Set.inter_subset_left (s := fixedPoints A α) (t := (d.support : Set α))) (Set.toFinite _)
+          (Set.inter_subset_left (s := fixedPoints A α) (t := (d.supportFinset : Set α))) (Set.toFinite _)
         omega
   rcases hP.ncard_fixedPoints_inter_dvd hrm with h | h
   · rw [h, Set.ncard_empty] at hsplit
@@ -1977,7 +1979,7 @@ private theorem IsGPermutable.cycPerm {A : Subgroup (alternatingGroup α)} (hA :
 as `c` has cycles. -/
 private theorem card_le_ncard_fixedPoints {A : Subgroup (Perm α)} {c : Perm α} {S : Finset ℕ}
     (hc : c.cycleType = S.val)
-    (h : ∀ d ∈ c.cycleFactorsFinset, ∃ x ∈ d.support, x ∈ fixedPoints A α) :
+    (h : ∀ d ∈ c.cycleFactorsFinset, ∃ x ∈ d.supportFinset, x ∈ fixedPoints A α) :
     S.card ≤ (fixedPoints A α).ncard := by
   classical
   have h1 : S.card = c.cycleFactorsFinset.card := by
@@ -1992,7 +1994,7 @@ private theorem card_le_ncard_fixedPoints {A : Subgroup (Perm α)} {c : Perm α}
   have h2 : Set.InjOn f (c.cycleFactorsFinset : Set (Perm α)) := by
     intro d hd d' hd' hdd
     by_contra hne
-    have h3 := (cycleFactorsFinset_pairwise_disjoint c hd hd' hne).disjoint_support
+    have h3 := (cycleFactorsFinset_pairwise_disjoint c hd hd' hne).disjoint_supportFinset
     exact Finset.disjoint_left.1 h3 (hf d hd) (hdd ▸ hf d' hd')
   rw [← Finset.card_image_of_injOn h2, ← Set.ncard_coe_finset]
   refine Set.ncard_le_ncard ?_ (Set.toFinite _)

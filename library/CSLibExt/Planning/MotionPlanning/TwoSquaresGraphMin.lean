@@ -16,7 +16,7 @@ public import Mathlib.Topology.Bornology.Basic
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.Order.OrderClosed
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
-public import Mathlib.Data.Real.Sqrt
+public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Basic
@@ -493,14 +493,6 @@ private theorem min_eq :
 /-- Length of a graph walk, measured by its vertex list. -/
 noncomputable def walkWeight {a b : Vtx} (p : visGraph.Walk a b) : ℝ :=
   PathShortening.polyLen (p.support.map coord)
-
-private theorem last?_eq (l : List Vtx) : last? l = l.getLast? := by
-  induction l with
-  | nil => rfl
-  | cons x xs ih =>
-      cases xs with
-      | nil => rfl
-      | cons y ys => exact ih
 
 theorem head?_support {a b : Vtx} (p : visGraph.Walk a b) :
     p.support.head? = some a := by

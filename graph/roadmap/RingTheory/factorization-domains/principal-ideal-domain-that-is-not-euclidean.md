@@ -2,20 +2,17 @@
 
 Let $R = \mathbb{Z}[\omega]$ be the quadratic algebra over $\mathbb{Z}$ with $\omega^2 = \omega - 5$: its elements are $x + y\omega$ with $x, y \in \mathbb{Z}$, and $\omega$ stands for $(1 + \sqrt{-19})/2$. Then $R$ is a [principal ideal domain](principal-ideal-ring.md), and $R$ is not Euclidean in the classical sense: there is no function $d \colon R \setminus \{0\} \to \mathbb{N}$ such that for all $x, b \in R$ with $b \ne 0$ there are $q, r \in R$ with $x = bq + r$ and either $r = 0$ or $d(r) < d(b)$. The statement is made for Euclidean functions with values in $\mathbb{N}$, the notion its sources prove it for, and not for Mathlib's more general Euclidean domains, whose well-founded relation need not come from a function to $\mathbb{N}$.
 
-## Depends on
+## Proof sketch
 
-- [Principal ideal ring and principal ideal domain](principal-ideal-ring.md)
+The [norm](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-in-coordinates.md) $N(x+y\omega)=x^2+xy+5y^2$ is multiplicative, takes positive values on nonzero elements, and is $1$ exactly at the [units](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/units-and-the-norm.md), which are $\pm1$.
 
-## Proof depends on
+*Not Euclidean.* Suppose that $R$ has a Euclidean function to $\mathbb N$. As $2$ is not a unit, $R$ is not a field, so it has a [universal side divisor](euclidean-domain-has-universal-side-divisor.md): an element $a$, neither $0$ nor a unit, that divides one of $z$, $z-1$, $z+1$ for every $z\in R$. For $z=2$ this shows that $N(a)$ divides one of $4$, $1$, $9$, and for $z=\omega$ that it divides one of $5$, $5$, $7$. So $N(a)=1$ and $a$ is a unit, a contradiction.
 
-- [The norm is the product of the two conjugates](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-as-a-product.md)
-- [The norm form of a quadratic algebra](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-in-coordinates.md)
-- [The norm detects units in a quadratic algebra](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/units-and-the-norm.md)
-- [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
-- [A Euclidean domain in the classical sense that is not a field has a universal side divisor](euclidean-domain-has-universal-side-divisor.md)
-- [Quotient ring of a commutative ring by an ideal](../commutative-rings/ideals-and-ideal-operations/quotient-ring.md)
+*Principal.* It suffices to find, for every $z=x+y\omega$ with rational $x,y$ that is not in $R$, elements $\lambda,\mu\in R$ with $\lambda z\ne\mu$ and $N(\lambda z-\mu)$ less than $1$. For $z=\alpha/\beta$ with $\beta\ne0$ and $\beta\nmid\alpha$, multiplying by $\beta$ then shows that $N(\lambda\alpha-\mu\beta)$ is positive and less than $N(\beta)$, as the [Dedekind–Hasse criterion](dedekind-hasse-criterion.md) requires for $N$.
+
+Choose an integer $b$ nearest to $y$ and put $v=y-b$. If $|v|\le1/3$, choose an integer $a$ nearest to $x+v/2$. Then $\mu=a+b\omega$ gives $N(z-\mu)=(x+v/2-a)^2+19v^2/4\le1/4+19/36$, which is less than $1$, and $z\ne\mu$. Otherwise $2y$ is within $1/3$ of $2b+1$ or of $2b-1$, and the same rounding for $2z$ gives $w\in R$ with $N(2z-w)$ less than $1$. If $2z\ne w$, take $\lambda=2$ and $\mu=w$. If $2z=w$, then $w$ is not divisible by $2$, so $N(w)$ is odd, and by the [product of the conjugates](../algebras-and-differentials/norms-traces-and-discriminants/norm-and-trace-of-algebras/quadratic-algebra-trace-and-norm/norm-as-a-product.md) $\lambda=\bar w$ and $\mu=(N(w)-1)/2$ give $\lambda z-\mu=1/2$, which has norm $1/4$.
 
 ## Sources
 
-- Keith Conrad, *Remarks about Euclidean domains*, expository notes, https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf, Definition 1.2, Theorem 5.22 and Section 5, for the non-Euclidean half in full, for Euclidean functions with values in $\mathbb{N}$, and for the statement of the norm inequality used in the principal ideal half.
-- Franz Lemmermeyer, *The Euclidean algorithm in algebraic number fields*, Expo. Math. 13 (1995), 385–416, updated version of 14 February 2004, http://www.fen.bilkent.edu.tr/~franz/publ/survey.pdf, Proposition 4.1, which states that the ring of integers of $\mathbb{Q}(\sqrt{-19})$, the ring $R$ above, is not Euclidean for its Section 2 notion, a Euclidean function with values in $\mathbb{N}$, and the remark after Proposition 4.3 that the Dedekind–Hasse test with $f = N$ has often been applied to show that this ring is a principal ideal domain.
+- Keith Conrad, *Remarks about Euclidean domains*, expository notes, https://kconrad.math.uconn.edu/blurbs/ringtheory/euclideanrk.pdf, Definition 1.2, Theorem 5.22 and Section 5, for the non-Euclidean half in full, for Euclidean functions with values in $\mathbb{N}$, and for the statement of the norm inequality used in the principal ideal half (not read; unverified).
+- Franz Lemmermeyer, *The Euclidean algorithm in algebraic number fields*, Expo. Math. 13 (1995), 385–416, updated version of 14 February 2004, http://www.fen.bilkent.edu.tr/~franz/publ/survey.pdf, Proposition 4.1, which states that the ring of integers of $\mathbb{Q}(\sqrt{-19})$, the ring $R$ above, is not Euclidean for its Section 2 notion, a Euclidean function with values in $\mathbb{N}$, and the remark after Proposition 4.3 that the Dedekind–Hasse test with $f = N$ has often been applied to show that this ring is a principal ideal domain (not read; unverified).

@@ -9,6 +9,7 @@ Definition 12 of the source (p. 8) takes consistent KBs $\mathcal{K}_1$, $\mathc
 ## Depends on
 
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
+- [Consistent knowledge bases](consistent-knowledge-bases.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 
 ## Sources

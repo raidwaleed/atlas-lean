@@ -32,6 +32,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 import Mathlib.Combinatorics.Pigeonhole
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 
 /-!
 # Erdős Problem 426 on graphs with many unique subgraphs is false
@@ -361,11 +362,11 @@ variable [Fintype V] [DecidableEq V]
 
 /-- A permutation moving `k` of the `n` vertices moves at least `k * (n - 2) / 2` pairs. -/
 private lemma card_support_mul_le (π : Equiv.Perm V) :
-    #π.support * (Fintype.card V - 2) ≤ 2 * #{e : Slot V | π • e ≠ e} := by
+    #π.supportFinset * (Fintype.card V - 2) ≤ 2 * #{e : Slot V | π • e ≠ e} := by
   rw [mul_comm 2]
   refine card_mul_le_card_mul (fun x (e : Slot V) => x ∈ (e : Sym2 V)) (fun x hx => ?_)
     fun e _ => ?_
-  · have hx : π x ≠ x := Equiv.Perm.mem_support.mp hx
+  · have hx : π x ≠ x := Equiv.Perm.mem_supportFinset_iff.mp hx
     have h1 : #((univ.erase x).erase (π x)) = Fintype.card V - 2 := by
       rw [card_erase_of_mem (by simp [hx]), card_erase_of_mem (mem_univ _), card_univ]
       omega
@@ -381,12 +382,12 @@ private lemma card_support_mul_le (π : Equiv.Perm V) :
 
 /-- A bound for the permutations of the vertices, weighted by the number of points they move. -/
 private lemma sum_pow_card_support_le {r : ℝ} (hr : 0 ≤ r) :
-    ∑ π : Equiv.Perm V, r ^ #π.support ≤ (1 + Fintype.card V * r) ^ Fintype.card V := by
+    ∑ π : Equiv.Perm V, r ^ #π.supportFinset ≤ (1 + Fintype.card V * r) ^ Fintype.card V := by
   let w (f : V → V) : ℝ := ∏ x, if f x = x then 1 else r
-  have hw (π : Equiv.Perm V) : r ^ #π.support = w π := by
+  have hw (π : Equiv.Perm V) : r ^ #π.supportFinset = w π := by
     simp only [w, prod_ite, prod_const_one, one_mul, prod_const]
     congr 2
-  calc ∑ π : Equiv.Perm V, r ^ #π.support
+  calc ∑ π : Equiv.Perm V, r ^ #π.supportFinset
       = ∑ f ∈ univ.map ⟨fun π : Equiv.Perm V => ⇑π, DFunLike.coe_injective⟩, w f := by
         simp [hw]
     _ ≤ ∑ f : V → V, w f := sum_le_sum_of_subset_of_nonneg (subset_univ _)
@@ -406,10 +407,10 @@ private lemma card_fixedPairs_le {q : ℕ} (hq : 6 * q ≤ Fintype.card V - 2) :
       ((1 + Fintype.card V * (1 / 2) ^ q) ^ Fintype.card V - 1) * 2 ^ Fintype.card (Slot V) := by
   classical
   have h (π : Equiv.Perm V) : (#{Γ : Finset (Slot V) | π • Γ = Γ} : ℝ) ≤
-      ((1 / 2 : ℝ) ^ q) ^ #π.support * 2 ^ Fintype.card (Slot V) := by
+      ((1 / 2 : ℝ) ^ q) ^ #π.supportFinset * 2 ^ Fintype.card (Slot V) := by
     obtain ⟨T, hT, hcard⟩ := exists_card_moved_le (E := Slot V) π
-    have h1 : q * #π.support ≤ #T := by
-      have := Nat.mul_le_mul_left #π.support hq
+    have h1 : q * #π.supportFinset ≤ #T := by
+      have := Nat.mul_le_mul_left #π.supportFinset hq
       have := card_support_mul_le π
       nlinarith
     rw [← pow_mul, one_div, inv_pow, le_inv_mul_iff₀' (by positivity)]
@@ -423,11 +424,11 @@ private lemma card_fixedPairs_le {q : ℕ} (hq : 6 * q ≤ Fintype.card V - 2) :
     exact sum_congr rfl fun π hπ => by simp [ne_of_mem_erase hπ]
   have hsum := sum_pow_card_support_le (V := V) (r := (1 / 2) ^ q) (by positivity)
   rw [← add_sum_erase _ _ (mem_univ (1 : Equiv.Perm V))] at hsum
-  simp only [Equiv.Perm.support_one, card_empty, pow_zero] at hsum
+  simp only [Equiv.Perm.supportFinset_one, card_empty, pow_zero] at hsum
   rw [hcard]
   push_cast
   calc _ ≤ ∑ π ∈ univ.erase (1 : Equiv.Perm V),
-        ((1 / 2 : ℝ) ^ q) ^ #π.support * 2 ^ Fintype.card (Slot V) := sum_le_sum fun π _ => h π
+        ((1 / 2 : ℝ) ^ q) ^ #π.supportFinset * 2 ^ Fintype.card (Slot V) := sum_le_sum fun π _ => h π
     _ ≤ _ := by
       rw [← sum_mul]
       gcongr
@@ -587,7 +588,7 @@ private lemma not_disjoint_swapSlots {H : SimpleGraph V} {Γ : Finset (Slot V)}
   by_cases hv : v ∈ (e : Sym2 V)
   · exact .inl (key (Equiv.swap_comm u v) hv)
   have hfix : (e : Sym2 V).map (Equiv.swap u v) = (e : Sym2 V).map id :=
-    Sym2.map_congr fun x hx => Equiv.swap_apply_of_ne_of_ne (fun h => hu (h ▸ hx))
+    Sym2.map_congr rfl fun x hx => Equiv.swap_apply_of_ne_of_ne (fun h => hu (h ▸ hx))
       (fun h => hv (h ▸ hx))
   rw [hfix, Sym2.map_id] at hnot
   exact absurd hH hnot

@@ -27,6 +27,8 @@ Theorem 4.3 states the undecidability result, but its proof sketch does not just
 
 Remark 4.4 identifies the shared store as the means by which the parallel components interact. It conjectures decidability after removing variables; that is a different restriction from the recursion-free case treated in Section 5.
 
+The source's unmodified construction starts from the Post correspondence problem over the binary alphabet $\{0, 1\}$. For an instance $(s_1, t_1), \dots, (s_n, t_n)$, participants $A_1, \dots, A_n$ repeatedly open sessions with a participant $B$ and write their index $i$ into the variable $r@B$, so that $r@B$ holds a nondeterministically chosen index. In parallel, participant $A$ repeatedly opens a session with $B$, sends its two current words into $tmp_1@B$ and $tmp_2@B$, and receives them back extended by $s_r$ and $t_r$ according to a conditional on $r@B$ (Definition 4.2 of the source). Both components are recursive, and the initial state has all words empty.
+
 ## Sources
 
 - Marco Carbone, Davide Grohmann, Thomas T. Hildebrandt, and Hugo A. López, "A Logic for Choreographies," *Electronic Proceedings in Theoretical Computer Science* 69 (2011), pp. 29–43, <https://doi.org/10.4204/EPTCS.69.3>; [arXiv version 1](https://arxiv.org/pdf/1110.4159v1), Table 3 and Definition 4.1 (p. 37), Definition 4.2 (pp. 37–38), Theorem 4.3 and Remark 4.4 (p. 38), and Section 5 (pp. 39–42).

@@ -32,7 +32,7 @@ Then:
    $2 \lambda_{\min}(B) \min_k M(k)$, so all of them tend to infinity as every $M(k) \to \infty$
    (a lower bound derived from the source's Eq. (33) for $S$, rather than printed verbatim in Theorem 3).
 
-## Expansion
+## Proof sketch
 
 1. By the law of total covariance,
    $\operatorname{Cov}(C \mid P) = \mathbb{E}[\operatorname{Cov}(C \mid \mathbf p) \mid P] + \operatorname{Cov}(\mathbb{E}[C \mid \mathbf p] \mid P)$.

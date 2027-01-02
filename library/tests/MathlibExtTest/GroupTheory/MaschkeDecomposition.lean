@@ -10,6 +10,7 @@ module
 
 import MathlibExt.GroupTheory.MaschkeDecomposition
 import Mathlib.Analysis.Complex.Polynomial.Basic
+import Mathlib.LinearAlgebra.DirectSum.Finite
 
 open Representation
 

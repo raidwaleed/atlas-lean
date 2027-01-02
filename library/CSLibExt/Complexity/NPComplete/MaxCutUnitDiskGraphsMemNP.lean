@@ -9,170 +9,139 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Complexity.NPComplete.MaxCutUnitDiskGraphsDecision
-import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.MaxBisectionUnitDiskMemNP
-import CSLibExt.Complexity.NPComplete.MaxKCutMemNP
-import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRaw
-import CSLibExt.Computability.Complexity.Preimage
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawFunProp
+import CSLibExt.Computability.Complexity.PolynomialEncoding.PolyRawLoops
+import CSLibExt.Computability.Complexity.PolynomialEncoding.TypedVerifier
+import Mathlib.Data.List.Enum
 
 /-!
 # MAX CUT on unit disk graphs belongs to NP
 
-Use MAXIMUM k-CUT with two parts for the cut, as in `MaxCutSplitGraphsMemNP`. To check the
-geometric model, ask for a bisection cutting at least one edge. Every positive cut supplies an
-edge, and its endpoints can always be separated by a bisection. Keep a zero threshold at
-zero so that the bisection verifier rejects it as malformed.
+A certificate lists the vertices on one side of a cut. The verifier checks that the instance is
+well formed, comparing the squared distances between the rational centers in natural numbers, that
+the certificate lists only vertices, and that at least `K` listed edges cross the cut.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaxCutUnitDiskGraphs
 
-open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open MaxBisectionUnitDisk
-open MaxKCut (maxKCutDec maxKCut_mem_NP)
-open Cslib.Complexity.PolynomialEncoding FrameLoop StreamScan
-open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse
-  (Bits polyEncode polyFromRaw polyLengthLe polySize)
-open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt BitstringEncoding
+open Cslib.Complexity.PolynomialEncoding FrameLoop
+open PlanarKMeans (RatCode point)
 
-private def probe (i : MaxCutUnitDiskGraphsInstance) : MaxCutUnitDiskGraphsInstance :=
-  (i.1, i.2.1, if decide (0 < i.2.2) then 1 else 0)
+/-! ### Comparing centers in natural numbers, as in `MinBisectionUnitDiskGraphsMemNP` -/
 
-private def twoParts (i : MaxCutUnitDiskGraphsInstance) : MaxKCut.MaxKCutInstance :=
-  (i.1.length, i.2.1, 2, i.2.2)
+-- For positive denominators, the numerator of `|a.val - b.val|` over the denominator `a.2 * b.2`.
+private def gap (a b : RatCode) : ℕ :=
+  (a.1.1 * b.2 + b.1.2 * a.2 - (a.1.2 * b.2 + b.1.1 * a.2)) +
+    (a.1.2 * b.2 + b.1.1 * a.2 - (a.1.1 * b.2 + b.1.2 * a.2))
 
-private theorem bisect_one {n K : ℕ} {E : List (ℕ × ℕ)}
-    (hw : MaxCut.WellFormed (n, E, K)) (hk : 0 < K) (hf : MaxCut.MaxCutFeasible (n, E, K)) :
-    MaxBisectionPlanar.MaxBisectionFeasible (n, E, 1) := by
-  obtain ⟨_, _, C, hsub, hlen, _⟩ := hf
-  obtain ⟨e, he⟩ := List.length_pos_iff_exists_mem.mp (hk.trans_le hlen)
-  have hE := hsub.subset he
-  obtain ⟨hu, hv, hne, _⟩ := hw.2 e hE
-  have h : {e.1} ⊆ (Finset.range n).erase e.2 := by simp [hne, hu]
-  obtain ⟨S, huS, hS, hcard⟩ := Finset.exists_subsuperset_card_eq (n := n / 2) h
-    (by simp; omega) (by
-      rw [Finset.card_erase_of_mem (Finset.mem_range.mpr hv), Finset.card_range]
-      omega)
-  refine ⟨S, fun _ ha => Finset.mem_range.mp (Finset.mem_of_mem_erase (hS ha)), hcard,
-    [e], List.singleton_sublist.mpr hE, le_rfl, ?_⟩
-  intro a ha
-  obtain rfl := List.mem_singleton.mp ha
-  exact Or.inl ⟨Finset.singleton_subset_iff.mp huS, fun hvS => Finset.notMem_erase _ _ (hS hvS)⟩
+private theorem cast_gap_sq (u v : ℕ) :
+    ((u - v : ℕ) + (v - u : ℕ) : ℝ) ^ 2 = ((u : ℝ) - v) ^ 2 := by
+  rcases le_total u v with h | h <;> rw [Nat.sub_eq_zero_of_le h] <;> push_cast [h] <;> ring
 
-private theorem twoParts_iff (i : MaxCutUnitDiskGraphsInstance)
-    (hw : MaxCut.WellFormed (toMaxCut i)) :
-    MaxKCut.MaxKCutFeasible (twoParts i) ↔ MaxCutUnitDiskGraphsFeasible i := by
-  constructor
-  · rintro ⟨a, _, ha, cut, hsub, hl, hc⟩
-    let S := (Finset.range i.1.length).filter fun v => a.getD v 0 = 0
-    refine ⟨S, fun _ h => Finset.mem_range.mp (Finset.mem_filter.mp h).1, cut, hsub, hl,
-      fun e he => ?_⟩
-    obtain ⟨hu, hv, _⟩ := hw.2 e (hsub.subset he)
-    have hu' : a.getD e.1 0 < 2 := ha _ hu
-    have hv' : a.getD e.2 0 < 2 := ha _ hv
-    have := hc e he
-    simp only [S, Finset.mem_filter, Finset.mem_range, show e.1 < i.1.length from hu,
-      show e.2 < i.1.length from hv, true_and]
-    omega
-  · rintro ⟨S, _, cut, hsub, hl, hc⟩
-    let a := List.ofFn fun u : Fin i.1.length => if u.val ∈ S then 0 else 1
-    have get (u : ℕ) (hu : u < i.1.length) : a.getD u 0 = if u ∈ S then 0 else 1 := by
-      simp [a, List.getD_eq_getElem?_getD, hu]
-    refine ⟨a, List.length_ofFn, fun u hu => ?_, cut, hsub, hl, fun e he => ?_⟩
-    · rw [get u hu]; change _ < 2; split <;> decide
-    · obtain ⟨hu, hv, _⟩ := hw.2 e (hsub.subset he)
-      rw [get _ hu, get _ hv]
-      rcases hc e he with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩ <;> simp [h₁, h₂]
+-- For positive denominators, `num p q / den p q` is the squared distance between two centers.
+private def num (p q : RatCode × RatCode) : ℕ :=
+  (gap p.1 q.1 * (p.2.2 * q.2.2)) ^ 2 + (gap p.2 q.2 * (p.1.2 * q.1.2)) ^ 2
 
-private theorem accepts_iff (i : MaxCutUnitDiskGraphsInstance) :
-    WellFormed i ∧ MaxCutUnitDiskGraphsFeasible i ↔
-      maxBisectionUnitDiskDec (bitEncode (probe i)) = true ∧
-      maxKCutDec (bitEncode (twoParts i)) = true := by
-  simp only [maxBisectionUnitDiskDec, maxKCutDec, bitDecode_bitEncode, decide_eq_true_eq]
-  have hprobe : WellFormed (probe i) ↔ WellFormed i := by
-    by_cases hk : 0 < i.2.2 <;> simp [WellFormed, MaxCut.WellFormed, toMaxCut, probe, hk]
-  rw [hprobe]
-  constructor
-  · rintro ⟨hw, hf⟩
-    have he := hw.2.2.1
-    have hk := hw.2.2.2.2
-    refine ⟨⟨hw, ?_⟩, he, (twoParts_iff i he).mpr hf⟩
-    simp only [probe, hk, decide_true, ↓reduceIte]
-    exact bisect_one he hk hf
-  · rintro ⟨⟨hw, _⟩, he, hf⟩
-    exact ⟨hw, (twoParts_iff i he).mp hf⟩
+private def den (p q : RatCode × RatCode) : ℕ := (p.1.2 * q.1.2 * (p.2.2 * q.2.2)) ^ 2
 
-/-! ### Pairing the certificates -/
+-- For positive denominators: the positions `x.2` and `y.2` agree, or the centers `x.1` and `y.1`
+-- differ and an edge joins the positions exactly when the distance is at most `1`.
+private abbrev PairOK (E : List (ℕ × ℕ)) (x y : (RatCode × RatCode) × ℕ) : Prop :=
+  x.2 = y.2 ∨ 0 < num x.1 y.1 ∧
+    (((x.2, y.2) ∈ E ∨ (y.2, x.2) ∈ E) ↔ num x.1 y.1 ≤ den x.1 y.1)
 
--- Each verifier must enforce its own bound even though the combined witness can be longer.
-private theorem both_mem_NP {A B : DecisionProblem} (ha : A ∈ NP) (hb : B ∈ NP) :
-    (fun x => A x && B x) ∈ NP := by
-  obtain ⟨p, V, hv, hV⟩ := ha
-  obtain ⟨q, W, hw, hW⟩ := hb
-  refine ⟨p + p + 1 + q, fun s =>
-    (decide ((firstFrame s.2).length ≤ p.eval s.1.length) && V (s.1, firstFrame s.2)) &&
-    (decide ((afterFrame s.2).length ≤ q.eval s.1.length) && W (s.1, afterFrame s.2)),
-    ?_, fun x => ?_⟩
-  · have hu : IsPolyTime unframeBits := polyBlocks _ _ _
-    have x := polyFirstFrame.comp hu
-    have s := polyAfterFrame.comp hu
-    have u := s.comp polyFirstFrame
-    have v := s.comp polyAfterFrame
-    have a := combine Bool.and ((polyPair (x.comp (polySize p)) u).comp polyLengthLe)
-      ((polyPair x u).comp hv)
-    have b := combine Bool.and ((polyPair (x.comp (polySize q)) v).comp polyLengthLe)
-      ((polyPair x v).comp hw)
-    refine polyFromRaw (combine Bool.and a b) fun ⟨y, w⟩ => ?_
-    simp only [PolyRaw.encode_pair, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-      unframeBits_encode, List.length_replicate]
-  · simp only [Bool.and_eq_true, hV, hW, decide_eq_true_eq, Polynomial.eval_add,
-      Polynomial.eval_one]
-    constructor
-    · rintro ⟨⟨u, hu, hVu⟩, ⟨v, hv, hWv⟩⟩
-      refine ⟨delimit u ++ v, ?_, ?_⟩
-      · rw [List.length_append, length_delimit]; omega
-      · rw [firstFrame_delimit, afterFrame_delimit]
-        exact ⟨⟨hu, hVu⟩, hv, hWv⟩
-    · rintro ⟨w, _, hu, hv⟩
-      exact ⟨⟨_, hu⟩, _, hv⟩
+private theorem pairOK_iff {E : List (ℕ × ℕ)} {a b : ℕ} {p q : RatCode × RatCode}
+    (hp : 0 < p.1.2 ∧ 0 < p.2.2) (hq : 0 < q.1.2 ∧ 0 < q.2.2) :
+    PairOK E (p, a) (q, b) ↔ a = b ∨ (p.1.val, p.2.val) ≠ (q.1.val, q.2.val) ∧
+      (((a, b) ∈ E ∨ (b, a) ∈ E) ↔
+        dist (point p) (point q) ≤ 1 ∨ dist (point q) (point p) ≤ 1) := by
+  obtain ⟨⟨h₁, h₂⟩, h₃, h₄⟩ := hp, hq
+  have hd : (0 : ℝ) < den p q := by unfold den; positivity
+  have he : dist (point p) (point q) ^ 2 = num p q / den p q := by
+    simp only [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two, point, Matrix.cons_val_zero,
+      Matrix.cons_val_one, Real.dist_eq, sq_abs, num, den, gap, RatCode.val]
+    push_cast
+    simp only [mul_pow, cast_gap_sq]
+    push_cast
+    field_simp
+    ring
+  rw [show (p.1.val, p.2.val) ≠ (q.1.val, q.2.val) ↔ point p ≠ point q by simp [point],
+    dist_comm (point q), or_self, ← dist_ne_zero, ← sq_pos_iff, ← sq_le_one_iff₀ dist_nonneg, he,
+    div_le_one hd, lt_div_iff₀ hd, zero_mul, Nat.cast_le, Nat.cast_pos]
 
-private def input (x : Bits) : MaxCutUnitDiskGraphsInstance :=
-  (bitDecode (α := MaxCutUnitDiskGraphsInstance) x).elim ([], [], 0) id
+private theorem geometry_iff {P : List (RatCode × RatCode)} {E : List (ℕ × ℕ)}
+    (hP : ∀ p ∈ P, 0 < p.1.2 ∧ 0 < p.2.2) :
+    (∀ x ∈ P.zipIdx, ∀ y ∈ P.zipIdx, PairOK E x y) ↔
+      (P.map fun p => (p.1.val, p.2.val)).Nodup ∧
+        Cslib.Complexity.Karp.edgeGraph P.length E = UnitDiskDominatingSet.unitDiskGraph P := by
+  have h (a : ℕ) (ha : a < P.length) (b : ℕ) (hb : b < P.length) :=
+    pairOK_iff (E := E) (a := a) (b := b) (hP _ (List.getElem_mem ha)) (hP _ (List.getElem_mem hb))
+  simp only [List.forall_mem_zipIdx', h, List.nodup_iff_injective_getElem, Function.Injective,
+    SimpleGraph.ext_iff, funext_iff, Fin.forall_iff, List.length_map, List.getElem_map,
+    Fin.mk.injEq, eq_iff_iff, Cslib.Complexity.Karp.edgeGraph,
+    UnitDiskDominatingSet.unitDiskGraph, SimpleGraph.fromRel_adj, Fin.getElem_fin, ne_eq]
+  exact ⟨fun H => ⟨fun a ha b hb e => (H a ha b hb).resolve_right fun k => k.1 e,
+      fun a ha b hb => and_congr_right fun n => ((H a ha b hb).resolve_left n).2⟩,
+    fun H a ha b hb => or_iff_not_imp_left.mpr fun n =>
+      ⟨fun e => n (H.1 a ha b hb e), (and_congr_right_iff.mp (H.2 a ha b hb)) n⟩⟩
 
-private theorem polyInput : IsPolyTime input := by
-  have c := polyCanonical_prod polyCanonical_nat polyCanonical_nat
-  have r := polyCanonical_prod c polyCanonical_nat
-  have d := polyDecodable_prod polyDecodable_nat polyDecodable_nat
-  have t := polyDecodable_prod d polyDecodable_nat
-  exact PolyRaw.decodeElim (polyCanonical_prod (polyCanonical_list (polyCanonical_prod r r))
-    (polyCanonical_prod (polyCanonical_list c) polyCanonical_nat))
-    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod t t))
-      (polyDecodable_prod (polyDecodable_list d) polyDecodable_nat)) PolyRaw.id _
+/-! ### The verifier -/
+
+private abbrev Check (i : MaxCutUnitDiskGraphsInstance) (S : List ℕ) : Prop :=
+  (∀ p ∈ i.1, 0 < p.1.2 ∧ 0 < p.2.2) ∧ 0 < i.2.2 ∧ i.2.1.Nodup ∧
+    (∀ e ∈ i.2.1, e.1 < i.1.length ∧ e.2 < i.1.length ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2.1) ∧
+    (∀ x ∈ i.1.zipIdx, ∀ y ∈ i.1.zipIdx, PairOK i.2.1 x y) ∧ (∀ v ∈ S, v < i.1.length) ∧
+    i.2.2 ≤ (i.2.1.filter fun e => decide (e.1 ∈ S ∧ e.2 ∉ S ∨ e.1 ∉ S ∧ e.2 ∈ S)).length
+
+private theorem sound {i : MaxCutUnitDiskGraphsInstance} {S : List ℕ} (h : Check i S) :
+    WellFormed i ∧ MaxCutUnitDiskGraphsFeasible i := by
+  obtain ⟨hP, hK, hE, hw, hg, hS, hc⟩ := h
+  obtain ⟨hn, hg⟩ := (geometry_iff hP).mp hg
+  exact ⟨⟨hP, hn, ⟨hE, hw⟩, hg, hK⟩, S.toFinset, fun v hv => hS v (List.mem_toFinset.mp hv), _,
+    List.filter_sublist, hc, fun e he => by simpa using List.of_mem_filter he⟩
+
+private theorem complete {i : MaxCutUnitDiskGraphsInstance} (hw : WellFormed i)
+    (hf : MaxCutUnitDiskGraphsFeasible i) : ∃ S, Check i S ∧
+      (bitEncode S).length ≤ (bitEncode i).length * (2 * (bitEncode i).length + 1) := by
+  obtain ⟨hP, hn, ⟨hE, hw⟩, hg, hK⟩ := hw
+  obtain ⟨S, hS, C, hsub, hC, hc⟩ := hf
+  have hm : i.1.length ≤ (bitEncode i).length := decoded_fst_list_length_le (bitDecode_bitEncode i)
+  refine ⟨S.toList, ⟨hP, hK, hE, hw, (geometry_iff hP).mpr ⟨hn, hg⟩,
+    fun v hv => hS v (Finset.mem_toList.mp hv), hC.trans ((hsub.filter _).length_le.trans'
+      (congrArg List.length (List.filter_eq_self.mpr fun e he => ?_)).ge)⟩,
+    bounded_nat_list_encode_length_le _ _ ?_ fun v hv =>
+      (hS v (Finset.mem_toList.mp hv)).trans_le hm⟩
+  · simpa using hc e he
+  · simpa using Finset.card_le_card (t := Finset.range (bitEncode i).length) fun v hv =>
+      Finset.mem_range.mpr ((hS v hv).trans_le hm)
+
+attribute [local fun_prop] PolyRaw.le in
+private theorem polyCheck : PolyRaw fun z : MaxCutUnitDiskGraphsInstance × List ℕ =>
+    decide (Check z.1 z.2) := by
+  simp only [num, den, gap, sq, ← List.dedup_eq_self, ne_eq, Bool.decide_and, Bool.decide_or,
+    decide_not, Bool.decide_iff_dist, beq_eq_decide, List.decide_forall_mem]
+  fun_prop
 
 /-- **MAX CUT on unit disk graphs belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem maxCutUnitDiskGraphs_mem_NP :
     maxCutUnitDiskGraphsDec ∈ Cslib.Complexity.NP := by
-  have pts : PolyRaw (fun i : MaxCutUnitDiskGraphsInstance => i.1) := PolyRaw.fst
-  have edges : PolyRaw (fun i : MaxCutUnitDiskGraphsInstance => i.2.1) :=
-    PolyRaw.snd.comp PolyRaw.fst
-  have k : PolyRaw (fun i : MaxCutUnitDiskGraphsInstance => i.2.2) := PolyRaw.snd.comp PolyRaw.snd
-  have pos := ((PolyRaw.const 0).pair k).comp PolyRaw.natLt
-  have hp : PolyRaw probe :=
-    pts.pair (edges.pair (pos.ite (PolyRaw.const 1) (PolyRaw.const 0)))
-  have ht : PolyRaw twoParts :=
-    (pts.comp PolyRaw.length).pair (edges.pair ((PolyRaw.const 2).pair k))
-  have eq : maxCutUnitDiskGraphsDec = fun x =>
-      maxBisectionUnitDiskDec (bitEncode (probe (input x))) &&
-      maxKCutDec (bitEncode (twoParts (input x))) := by
-    funext x
-    rw [Bool.eq_iff_iff, Bool.and_eq_true, ← accepts_iff]
-    cases h : bitDecode (α := MaxCutUnitDiskGraphsInstance) x with
-    | none => simp [maxCutUnitDiskGraphsDec, input, h, WellFormed]
-    | some i => simp [maxCutUnitDiskGraphsDec, input, h]
-  rw [eq]
-  exact both_mem_NP
-    (comp_mem_NP maxBisectionUnitDisk_mem_NP ((polyInput.comp hp.isPolyTime).comp polyEncode))
-    (comp_mem_NP maxKCut_mem_NP ((polyInput.comp ht.isPolyTime).comp polyEncode))
+  have ce := polyCanonical_prod polyCanonical_nat polyCanonical_nat
+  have de := polyDecodable_prod polyDecodable_nat polyDecodable_nat
+  have cr := polyCanonical_prod ce polyCanonical_nat
+  have dr := polyDecodable_prod de polyDecodable_nat
+  refine mem_NP_of_polyRaw (α := MaxCutUnitDiskGraphsInstance) (β := List ℕ)
+    (polyCanonical_prod (polyCanonical_list (polyCanonical_prod cr cr))
+      (polyCanonical_prod (polyCanonical_list ce) polyCanonical_nat))
+    (polyDecodable_prod (polyDecodable_list (polyDecodable_prod dr dr))
+      (polyDecodable_prod (polyDecodable_list de) polyDecodable_nat))
+    (polyCanonical_list polyCanonical_nat) (polyDecodable_list polyDecodable_nat)
+    (P := fun i => WellFormed i ∧ MaxCutUnitDiskGraphsFeasible i) (fun x => ?_) polyCheck
+    (fun _ _ h => sound (of_decide_eq_true h)) (Polynomial.X * (2 * Polynomial.X + 1)) fun i h => ?_
+  · cases h : bitDecode (α := MaxCutUnitDiskGraphsInstance) x <;> simp [maxCutUnitDiskGraphsDec, h]
+  · obtain ⟨S, hS, hl⟩ := complete h.1 h.2
+    exact ⟨S, decide_eq_true hS, by simpa using hl⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MaxCutUnitDiskGraphs

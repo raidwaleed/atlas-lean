@@ -6,6 +6,10 @@ $$A^\times\cong \mathbb F_{p^\lambda}^{\times}\times P^\lambda.$$
 
 Here $\mathbb F_{p^\lambda}^{\times}$ is the multiplicative group of the field with $p^\lambda$ elements, and $P^\lambda$ is the direct product of $\lambda$ copies of $P$. The assertion is existence of a ring with this unit group, not a classification of all possible unit groups.
 
+## Proof sketch
+
+For nontrivial $P$, start with its largest cyclic factor and the coefficient ring obtained by lifting a monic irreducible polynomial of degree $\lambda$ over $\mathbb F_p$. Use the split square-zero extension of Del Corso–Dvornicich on pp. 7–8 to realize the other cyclic factors with multiplicity $\lambda$. For trivial $P$, the finite field itself realizes the required group.
+
 ## Depends on
 
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md) and [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md), for the conditions on the realizing ring.
@@ -28,4 +32,3 @@ Here $\mathbb F_{p^\lambda}^{\times}$ is the multiplicative group of the field w
 
 - Ilaria Del Corso and Roberto Dvornicich, [*Finite groups of units of finite characteristic rings*](https://doi.org/10.1007/s10231-017-0697-5), *Annali di Matematica Pura ed Applicata* (4) **197** (2018), 661–671. Locators refer to [arXiv:1607.00965v2](https://arxiv.org/pdf/1607.00965v2): Proposition 4.3, p. 7, with the ring construction on pp. 7–8 and Lemma 4.4 on pp. 8–9.
 - Ilaria Del Corso and Roberto Dvornicich, "Finite groups of units of finite characteristic rings", Annali di Matematica Pura ed Applicata (4) 197 (2018), 661–671, doi:10.1007/s10231-017-0697-5; arXiv:1607.00965v2, proof of Corollary 4.2, p. 6, for the finite-field realization.
-

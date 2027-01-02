@@ -12,15 +12,6 @@ and the same bound holds for standard normal probes. So both estimators are rela
 
 Proof: the estimator is unbiased (the linked page), and by independence of the $k$ samples its variance is that of one sample divided by $k$. Since $z_i^2 = 1$, one sample is $\operatorname{tr} A + 2\sum_{i<j} a_{ij} z_i z_j$, and the products $z_i z_j$, $i < j$, have variance $1$ and are pairwise uncorrelated, so its variance is $4\sum_{i<j} a_{ij}^2$. Next $\|A\|_F^2 = \sum_i a_{ii}^2 + 2\sum_{i<j} a_{ij}^2$, where $\sum_i a_{ii}^2 > 0$ because a nonzero positive semidefinite matrix has a positive diagonal entry. In an orthonormal eigenbasis $\|A\|_F^2 = \sum_i \lambda_i^2 \le \lambda_{\max} \sum_i \lambda_i = \|A\|_2 \operatorname{tr} A$. Chebyshev's inequality with $c = t \operatorname{tr} A$ gives the tail bound.
 
-## Depends on
-
-- [Hutchinson's randomized trace estimator](../../../Biology/statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/hutchinson-randomized-trace-estimator.md)
-
-## Proof depends on
-
-- [Chebyshev's inequality](../../../Probability/moments/variances-and-covariances/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
-- [Spectral theorem for normal matrices](../../eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
-
 ## Related topics
 
 - [Randomized range finder](../randomized-range-finder/README.md)

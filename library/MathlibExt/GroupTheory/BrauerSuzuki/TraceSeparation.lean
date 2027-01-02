@@ -30,11 +30,8 @@ open Finset
 
 variable {A : Type*} [Fintype A]
 
-private def doublePerm (p : Equiv.Perm A) : Equiv.Perm (A × A) where
-  toFun x := (x.2, p x.1)
-  invFun x := (p.symm x.2, x.1)
-  left_inv x := by simp
-  right_inv x := by simp
+private def doublePerm (p : Equiv.Perm A) : Equiv.Perm (A × A) :=
+  (Equiv.prodComm A A).trans ((Equiv.refl A).prodCongr p)
 
 private def tensorKernel (D : A → A → ℤ) (x y : A × A) := D x.1 y.1 * D x.2 y.2
 
@@ -67,11 +64,9 @@ private lemma periods_doublePerm (p : Equiv.Perm A) (k : ℕ) (hk : 0 < k) (h : 
 private lemma tensorKernel_sq (D : A → A → ℤ) (c : ℤ)
     (s : ∀ x y, ∑ z, D x z * D z y = c * D x y)
     (x y : A × A) : ∑ z, tensorKernel D x z * tensorKernel D z y = c * c * tensorKernel D x y := by
-  rw [Fintype.sum_prod_type]
-  calc
-    _ = ∑ a : A, ∑ b : A, D x.1 a * D a y.1 * (D x.2 b * D b y.2) := by
-      apply sum_congr rfl; intro a _; apply sum_congr rfl; intro b _; simp only [tensorKernel]; ring
-    _ = _ := by simp_rw [← mul_sum, s, ← sum_mul, s]; unfold tensorKernel; ring
+  simp only [Fintype.sum_prod_type, tensorKernel, mul_mul_mul_comm (D x.1 _)]
+  rw [← sum_mul_sum, s, s]
+  ring
 
 omit [Fintype A] in
 private lemma tensorKernel_invariant (p : Equiv.Perm A) (D : A → A → ℤ)
@@ -88,56 +83,32 @@ private lemma twistedTrace_doublePerm (p : Equiv.Perm A) (D : A → A → ℤ) (
   intro a _
   exact s a (p a)
 
+-- Group the sum by the cycles of `p`. No point is fixed as `0 < k`, the function `f` is
+-- constant on each cycle, and the length of a cycle is a period of its points.
 private lemma dvd_orbit_sum (p : Equiv.Perm A) (k : ℕ) (hk : 0 < k) (h : Periods p k)
     (f : A → ℤ) (hf : ∀ x, f (p x) = f x) : (2 : ℤ) ^ k ∣ ∑ x, f x := by
   classical
-  suffices hs : ∀ s : Finset A, (∀ i ∈ s, p i ∈ s) → (2 : ℤ) ^ k ∣ ∑ x ∈ s, f x by
-    exact hs univ (by simp)
-  intro s
-  induction s using Finset.strongInductionOn with
-  | _ s ih =>
-    intro hc
-    rcases s.eq_empty_or_nonempty with he | ⟨x, hx⟩
-    · simp [he]
-    have hnx : p x ≠ x := by
-      intro he
-      have hd := h x 1 (by simpa using he)
-      have := dvd_trans (show 2 ∣ 2 ^ k by
-        simpa using (pow_dvd_pow 2 hk : 2 ^ 1 ∣ (2 : ℕ) ^ k)) hd
-      omega
-    let a := (p.cycleOf x).support
-    have hx' := Equiv.Perm.mem_support.mpr hnx
-    have hm : x ∈ a := Equiv.Perm.mem_support_cycleOf_iff.mpr ⟨.refl _ _, hx'⟩
-    have sub : a ⊆ s := by
-      intro y hy
-      obtain ⟨n, rfl⟩ := (Equiv.Perm.mem_support_cycleOf_iff.mp hy).1.exists_nat_pow_eq
-      clear hy
-      induction n with
-      | zero => simpa using hx
-      | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply]; exact hc _ ih
-    rw [← sum_sdiff sub]
-    apply dvd_add
-    · apply ih _ (sdiff_ssubset sub ⟨x, hm⟩)
-      intro y hy
-      obtain ⟨hs, hn⟩ := mem_sdiff.mp hy
-      refine mem_sdiff.mpr ⟨hc _ hs, fun hpy => hn ?_⟩
-      have hxy := (Equiv.Perm.mem_support_cycleOf_iff.mp hpy).1
-      exact Equiv.Perm.mem_support_cycleOf_iff.mpr
-        ⟨hxy.trans ((Equiv.Perm.SameCycle.refl p y).apply_left), hx'⟩
-    · have hd : 2 ^ k ∣ a.card := by
-        change 2 ^ k ∣ (p.cycleOf x).support.card
-        rw [← (p.isCycle_cycleOf hnx).orderOf]
-        apply h x
-        rw [← p.cycleOf_pow_apply_self, pow_orderOf_eq_one]; rfl
-      have hh : ∀ y ∈ a, f y = f x := by
-        intro y hy
-        obtain ⟨n, rfl⟩ := (Equiv.Perm.mem_support_cycleOf_iff.mp hy).1.exists_nat_pow_eq
-        clear hy
-        induction n with
-        | zero => simp
-        | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, hf, ih]
-      rw [sum_congr rfl hh, sum_const, nsmul_eq_mul]
-      exact dvd_mul_of_dvd_left (by exact_mod_cast hd) _
+  rw [sum_partition (Equiv.Perm.SameCycle.setoid p)]
+  refine dvd_sum fun q hq => ?_
+  obtain ⟨x, -, rfl⟩ := mem_image.mp hq
+  have hx : x ∈ p.supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr fun he =>
+    (Nat.one_lt_two_pow hk.ne').ne' (Nat.dvd_one.mp (h x 1 (by simpa using he)))
+  have hs : ({y | (⟦y⟧ : Quotient (Equiv.Perm.SameCycle.setoid p)) = ⟦x⟧} : Finset A) =
+      (p.cycleOf x).supportFinset := by
+    ext y
+    rw [mem_filter_univ, Quotient.eq, Equiv.Perm.mem_supportFinset_cycleOf_iff, and_iff_left hx]
+    exact Equiv.Perm.sameCycle_comm
+  have hh : ∀ y ∈ (p.cycleOf x).supportFinset, f y = f x := by
+    intro y hy
+    obtain ⟨n, rfl⟩ := (Equiv.Perm.mem_supportFinset_cycleOf_iff.mp hy).1.exists_nat_pow_eq
+    clear hy
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [pow_succ', Equiv.Perm.mul_apply, hf, ih]
+  rw [hs, sum_congr rfl hh, sum_const, nsmul_eq_mul]
+  refine dvd_mul_of_dvd_left ?_ _
+  rw [← (p.isCycle_cycleOf (Equiv.Perm.mem_supportFinset_iff.mp hx)).orderOf]
+  exact_mod_cast h x _ (by rw [← p.cycleOf_pow_apply_self, pow_orderOf_eq_one]; rfl)
 
 -- Each doubling improves the divisor of every period, but multiplies the twisted
 -- trace only by the odd scale. Induct with the underlying finite set generalized.
@@ -171,11 +142,8 @@ private lemma twistedTrace_eq_zero (p : Equiv.Perm A) (h : Periods p 1) (D : A �
 
 variable {G : Type*} [Group G] [Fintype G]
 
-private def twist (g x : G) : Equiv.Perm G where
-  toFun y := g⁻¹ * y * x
-  invFun y := g * y * x⁻¹
-  left_inv y := by group
-  right_inv y := by group
+private def twist (g x : G) : Equiv.Perm G :=
+  (Equiv.mulLeft g⁻¹).trans (Equiv.mulRight x)
 
 omit [Fintype G] in
 private lemma twist_pow (g x y : G) (n : ℕ) :
@@ -184,7 +152,8 @@ private lemma twist_pow (g x y : G) (n : ℕ) :
   | zero => simp
   | succ n ih =>
     rw [pow_succ', Equiv.Perm.mul_apply, ih, pow_succ, pow_succ]
-    simp only [twist, Equiv.coe_fn_mk, mul_inv_rev, mul_assoc]
+    simp only [twist, Equiv.trans_apply, Equiv.coe_mulLeft, Equiv.coe_mulRight, mul_inv_rev,
+      mul_assoc]
 
 -- An odd period would make odd powers conjugate. This detects the off-diagonal
 -- entries after summing over the conjugacy class, not entry by entry.
@@ -200,17 +169,13 @@ private lemma sum_conjugates_eq_zero (D : G → G → ℤ) (c : ℤ) (hc : Odd c
     by_contra heven
     have hodd := Nat.not_even_iff_odd.mp heven
     have hy : y * x ^ n * y⁻¹ = g ^ n := by
-      calc
-        _ = g ^ n * ((g ^ n)⁻¹ * y * x ^ n) * y⁻¹ := by group
-        _ = _ := by rw [he]; group
+      rwa [mul_inv_eq_iff_eq_mul, ← inv_mul_eq_iff_eq_mul, ← mul_assoc]
     apply hn
     rw [← ho g n hodd, ← hy, hf, ho _ n hodd]
-  have ht := twistedTrace_eq_zero (twist g x) hp D c hc hs (hi g⁻¹ x)
-  convert ht using 1
-  apply sum_congr rfl
-  intro y _
+  refine (sum_congr rfl fun y _ => ?_).trans
+    (twistedTrace_eq_zero (twist g x) hp D c hc hs (hi g⁻¹ x))
   rw [← hi g y⁻¹ y (twist g x y)]
-  simp only [twist, Equiv.coe_fn_mk]
+  simp only [twist, Equiv.trans_apply, Equiv.coe_mulLeft, Equiv.coe_mulRight]
   congr 1 <;> group
 
 /-- On a finite group an integral kernel invariant under simultaneous left and right
@@ -230,13 +195,10 @@ public theorem commute_of_odd_powers (D : G → G → ℤ) (c : ℤ) (hc : Odd c
     simp only [H, hf, hw, sum_sub_distrib, ← mul_sum, ← sum_mul, ← Int.cast_sum,
       sum_conjugates_eq_zero D c hc hs hi f hf ho g x e,
       Int.cast_zero, zero_mul, mul_zero, sub_zero]
-  have sub (y : G) : ∑ x, H (y * x * y⁻¹) = ∑ x, H x := by
-    apply Fintype.sum_equiv (MulAut.conj y).toEquiv
-    intro x; rfl
-  have z : ∑ x, ∑ y, H (y * x * y⁻¹) = 0 := by simp [step]
-  rw [sum_comm] at z
+  have sub (y : G) : ∑ x, H (y * x * y⁻¹) = ∑ x, H x :=
+    Fintype.sum_equiv (MulAut.conj y).toEquiv _ _ fun _ => rfl
+  have z : ∑ y, ∑ x, H (y * x * y⁻¹) = 0 := sum_comm.trans (sum_eq_zero fun x _ => step x)
   simp only [sub, sum_const, card_univ, nsmul_eq_mul] at z
-  have hG : (Fintype.card G : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
-  exact (mul_eq_zero.mp z).resolve_left hG
+  exact (mul_eq_zero.mp z).resolve_left (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
 
 end BrauerSuzuki

@@ -1,20 +1,14 @@
 # A block cipher with super-polynomial block space is a PRP iff it is a PRF
 
-Let $E$ be a block cipher with block length $b(n)$ such that $2^{-b(n)}$ is negligible. Then $E$ is a pseudorandom permutation if and only if it is a pseudorandom function (viewed as a keyed function $\{0,1\}^{b(n)} \to \{0,1\}^{b(n)}$), against efficient adaptive adversaries. For a $Q$-query adversary the PRP and PRF advantages differ by at most $\binom{Q}{2}/2^{b(n)}$.
+Let $E$ be a [block cipher](block-cipher.md) with block length $b(n)$ such that $2^{-b(n)}$ is [negligible](../../security-games/asymptotic-security/negligible-adv.md). Then $E$ is a [pseudorandom permutation](../pseudorandom-permutations/prpsecure.md) if and only if it is a [pseudorandom function](../pseudorandom-functions/prfsecure.md) (viewed as a keyed function $\{0,1\}^{b(n)} \to \{0,1\}^{b(n)}$). In both cases the distinguishers are the [efficient randomized adaptive ones](pptforward.md) with forward queries alone, and their numbers of coins may be any polynomial in $n$.
+
+For every $n$ and every distinguisher that makes at most $Q$ queries and draws its coins uniformly from a finite nonempty set, efficient or not, the [PRP advantage](../pseudorandom-permutations/prp-advantage.md) and the [PRF advantage](../pseudorandom-functions/prf-advantage.md) against $E$ at the parameter $n$ differ by at most $\binom{Q}{2}/2^{b(n)}$.
 
 ## Proof sketch
 
-Both directions follow from the PRP/PRF switching lemma: the ideal permutation and the ideal function are distinguishable with advantage at most $\binom{Q}{2}/2^{b}$, and the real experiments coincide.
+The real experiments of the two advantages coincide. By the switching lemma, the ideal permutation and the ideal function are distinguished with advantage at most $\binom{Q}{2}/2^{b(n)}$ by $Q$ queries. This gives the bound on the difference. An efficient distinguisher has, for all coins and every oracle, the same output as one that makes at most polynomially many queries. The two advantages depend only on these outputs, so their difference is negligible, and both directions follow.
 
-## Depends on
-
-- [Block cipher (uniform family)](block-cipher.md)
-- [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
-
-## Proof depends on
-
-- [Switching lemma with the birthday bound](../../security-games/lazy-sampling-and-the-prp-prf-switching-lemma/switching-lemma-le.md)
-- [A PRP family is a PRF family](../pseudorandom-permutations/prf-secure-of-prp-secure.md)
+The proof uses [Switching lemma with the birthday bound](../../security-games/lazy-sampling-and-the-prp-prf-switching-lemma/switching-lemma-le.md) and [A PRP family is a PRF family](../pseudorandom-permutations/prf-secure-of-prp-secure.md).
 
 ## Sources
 

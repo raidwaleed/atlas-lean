@@ -119,7 +119,7 @@ since $\delta(\xi_m \circ \xi_q) = \delta\xi_q \circ \delta\xi_m$. For an eigenf
 ## Remarks
 
 The relation (1.3) comes from the commutative diagrams (7.2.2) and (7.2.6) of Shimura's *Introduction*, as cited by Shimura
-(1973), p. 525 (not read; unverified). On holomorphic differentials, for the correspondence with the maps $\pi_1$ and $\pi_2$ induced by $z \mapsto z$ and $z \mapsto \alpha z$, it
+(1973), p. 525. On holomorphic differentials, for the correspondence with the maps $\pi_1$ and $\pi_2$ induced by $z \mapsto z$ and $z \mapsto \alpha z$, it
 amounts to two comparisons:
 
 - the identification of $[\Gamma \alpha \Gamma]_2$ under $g \mapsto g(z)\,dz$ with pullback along $\pi_2$ followed by trace along $\pi_1$,

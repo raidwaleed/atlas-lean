@@ -450,6 +450,7 @@ public theorem nullity_kernel [Fintype V] [DecidableRel G.Adj] [Field R] [Decida
     (t : G.IsTree) (w : V → V → R) : Module.finrank R (kernel t w).mulVecLin.ker =
       (G.edgeFinset.filter (fun e => defect w e = 0)).card := by
   have dim := (kernel t w).mulVecLin.finrank_range_add_finrank_ker
+  simp only [Matrix.finrank_range_mulVecLin] at dim
   change (kernel t w).rank + _ = _ at dim
   rw [rank_kernel, Module.finrank_fintype_fun_eq_card] at dim
   have counts := Finset.card_filter_add_card_filter_not (s := G.edgeFinset)

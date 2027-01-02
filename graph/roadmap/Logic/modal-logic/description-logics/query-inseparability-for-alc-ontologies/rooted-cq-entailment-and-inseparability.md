@@ -1,6 +1,6 @@
 # Σ-rCQ entailment and inseparability between EL and ALC KBs are undecidable
 
-1. There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a [signature](conjunctive-queries-and-certain-answers.md) $\Sigma$, a consistent [$\mathcal{EL}$ KB](knowledge-bases-and-their-models.md) $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ [$\Sigma$-rCQ entails](query-entailment-between-knowledge-bases.md) $\mathcal{K}_2$.
+1. There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a [signature](conjunctive-queries-and-certain-answers.md) $\Sigma$, a consistent [$\mathcal{EL}$ KB](el-knowledge-bases.md) $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ [$\Sigma$-rCQ entails](query-entailment-between-knowledge-bases.md) $\mathcal{K}_2$.
 2. There is no algorithm that decides, given a signature $\Sigma$, a consistent $\mathcal{EL}$ KB $\mathcal{K}_1$ and a consistent $\mathcal{ALC}$ KB $\mathcal{K}_2$, whether $\mathcal{K}_1$ and $\mathcal{K}_2$ are [$\Sigma$-rCQ inseparable](query-entailment-between-knowledge-bases.md).
 
 ## Remarks
@@ -11,6 +11,8 @@ Theorem 22 of the source (p. 15): (i) one cannot decide whether an $\mathcal{EL}
 
 - [EL TBoxes](el-tboxes.md)
 - [Knowledge bases and their models](knowledge-bases-and-their-models.md)
+- [EL knowledge bases](el-knowledge-bases.md)
+- [Consistent knowledge bases](consistent-knowledge-bases.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between knowledge bases](query-entailment-between-knowledge-bases.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

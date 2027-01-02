@@ -25,15 +25,17 @@ time cut out tends to zero in probability.
 
 - [Rare-transition limit for the last visit and the trace](last-visit-limit.md)
 - [First entrance into a set of a finite continuous-time chain](first-entrance.md)
-- [Schur-complement generator of an occupation-time trace](trace-generator.md)
+- [An inverse occupation clock selects the return state](an-inverse-occupation-clock-selects-the-return-state.md)
+- [Joint trace holding and destination law after discarding excursions](joint-trace-holding-and-destination-law-after-discarding-excursions.md)
 - [Stability of the scaled trace generator under rare exits](scaled-generator.md)
-- [Excursion counts and the error from deleting time outside a set](clock-error.md)
+- [Excursion-start and deleted-time bounds for a finite trace chain](excursion-start-and-deleted-time-bounds-for-a-finite-trace-chain.md)
+- [Last-visit and trace discrepancy at equal clock readings](last-visit-and-trace-discrepancy-at-equal-clock-readings.md)
 
 ## In Mathlib
 
-- [Injectivity and invertibility of a square matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L358 "Matrix.mulVec_injective_iff_isUnit")
-- [Continuity of the determinant](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Instances/Matrix.lean#L213 "Continuous.matrix_det")
-- [Continuity of the exponential in a complete normed algebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Normed/Algebra/Exponential.lean#L507 "NormedSpace.exp_continuous")
+- [Injectivity and invertibility of a square matrix](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/LinearAlgebra/Matrix/NonsingularInverse.lean#L357 "Matrix.mulVec_injective_iff_isUnit")
+- [Continuity of the determinant](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Topology/Instances/Matrix.lean#L262 "Continuous.matrix_det")
+- [Continuity of the exponential in a complete normed algebra](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Analysis/Normed/Algebra/Exponential.lean#L511 "NormedSpace.exp_continuous")
 
 ## Sources
 

@@ -1,5 +1,9 @@
 # Principal component analysis
 
+Mathematics Subject Classification (MSC2020): 62H25.
+
+- [Covariance eigenvectors, factor loadings and scaling of contingency tables: core results](covariance-eigenvectors-factor-core-results.md)
+
 ## Sample covariance
 
 - [Sample mean of a data matrix column](col-mean.md)

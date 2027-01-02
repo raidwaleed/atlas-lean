@@ -12,4 +12,4 @@ Among the denominators up to $n$, only one is divisible by the largest power of 
 
 ## In Mathlib
 
-- [`padicValRat_two_harmonic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/NumberTheory/Harmonic/Int.lean#L29 "padicValRat_two_harmonic") — the two-adic valuation of the harmonic sum.
+- [`padicValRat_two_harmonic`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/NumberTheory/Harmonic/Int.lean#L32 "padicValRat_two_harmonic") — the two-adic valuation of the harmonic sum.

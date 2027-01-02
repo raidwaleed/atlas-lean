@@ -48,7 +48,7 @@ private theorem continuous_apply_of_continuous_orbit_of_dist_eq
     [TopologicalSpace G] [PseudoMetricSpace H] [TopologicalSpace X]
     (action : G → H → H)
     (continuous_orbit : ∀ x, Continuous fun g ↦ action g x)
-    (dist_action : ∀ g x y, dist (action g x) (action g y) = dist x y)
+    (dist_action : ∀ g x y, dist (action g x) (action g y) ≤ dist x y)
     {g : X → G} {x : X → H} (hg : Continuous g) (hx : Continuous x) :
     Continuous fun t ↦ action (g t) (x t) := by
   rw [continuous_iff_continuousAt]
@@ -65,20 +65,22 @@ private theorem continuous_apply_of_continuous_orbit_of_dist_eq
         dist (action (g s) (x s)) (action (g s) (x t)) +
           dist (action (g s) (x t)) (action (g t) (x t)) :=
       dist_triangle _ _ _
-    _ = dist (x s) (x t) +
+    _ ≤ dist (x s) (x t) +
           dist (action (g s) (x t)) (action (g t) (x t)) := by
-      rw [dist_action]
+      gcongr
+      exact dist_action _ _ _
     _ < ε / 2 + ε / 2 := add_lt_add hxs hgs
     _ = ε := add_halves ε
 
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space.
 
 A unitary representation whose orbit map is continuous at every vector. This is an value, not an
-ambient `MulAction`. -/
+ambient `MulAction`. Only the monoid structure of `G` is used; the usual strongly continuous unitary
+representation of a topological group is the special case where `G` is a group. -/
 structure StronglyContinuousUnitaryRepresentation
     (G : Type uG) (H : Type uH)
-    [Group G] [TopologicalSpace G]
+    [Monoid G] [TopologicalSpace G]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] where
   /-- The unitary representation as a monoid homomorphism. -/
   toMonoidHom : G →* unitary (H →L[ℂ] H)
@@ -89,11 +91,11 @@ structure StronglyContinuousUnitaryRepresentation
 namespace StronglyContinuousUnitaryRepresentation
 
 variable {G : Type uG} {H : Type uH}
-variable [Group G] [TopologicalSpace G]
+variable [Monoid G] [TopologicalSpace G]
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space.
 
 Two strongly continuous unitary representations are equal when their underlying monoid
 homomorphisms are equal. -/
@@ -138,27 +140,16 @@ theorem apply_mul (ρ : StronglyContinuousUnitaryRepresentation G H)
   rw [ρ.toMonoidHom.map_mul]
   rfl
 
-theorem norm_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
-    (g : G) (x : H) :
-    ‖((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x‖ = ‖x‖ :=
-  Unitary.norm_map (ρ g) x
-
 theorem dist_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
     (g : G) (x y : H) :
     dist (((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x)
         (((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) y) =
       dist x y := by
-  simpa only [dist_eq_norm, map_sub] using ρ.norm_apply g (x - y)
+  simpa only [dist_eq_norm, map_sub] using Unitary.norm_map (ρ g) (x - y)
 
-theorem inner_apply_apply (ρ : StronglyContinuousUnitaryRepresentation G H)
-    (g : G) (x y : H) :
-    ⟪((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x,
-        ((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) y⟫_ℂ = ⟪x, y⟫_ℂ :=
-  Unitary.inner_map_map (ρ g) x y
-
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space. Let `X` be a topological parameter space. The group or monoid parameter and the
-coefficient or vector parameter are continuous functions on `X`.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space. Let `X` be a topological parameter space. The group or monoid parameter
+and the coefficient or vector parameter are continuous functions on `X`.
 
 Strong orbit continuity and unitarity imply continuity when both the group element and vector
 vary. -/
@@ -170,10 +161,10 @@ theorem continuous_apply
       ((ρ (g t) : unitary (H →L[ℂ] H)) : H →L[ℂ] H) (x t) :=
   continuous_apply_of_continuous_orbit_of_dist_eq
     (fun g x ↦ ((ρ g : unitary (H →L[ℂ] H)) : H →L[ℂ] H) x)
-    ρ.continuous_orbit ρ.dist_apply hg hx
+    ρ.continuous_orbit (fun g x y ↦ (ρ.dist_apply g x y).le) hg hx
 
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space.
 
 Joint continuity of a strongly continuous unitary representation. -/
 theorem continuous_action (ρ : StronglyContinuousUnitaryRepresentation G H) :
@@ -181,12 +172,12 @@ theorem continuous_action (ρ : StronglyContinuousUnitaryRepresentation G H) :
       ((ρ p.1 : unitary (H →L[ℂ] H)) : H →L[ℂ] H) p.2 :=
   ρ.continuous_apply continuous_fst continuous_snd
 
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space.
 
 The trivial strongly continuous unitary representation. -/
 def trivial (G : Type uG) (H : Type uH)
-    [Group G] [TopologicalSpace G]
+    [Monoid G] [TopologicalSpace G]
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] :
     StronglyContinuousUnitaryRepresentation G H where
   toMonoidHom := 1
@@ -199,15 +190,15 @@ theorem trivial_apply (g : G) (x : H) :
 
 end StronglyContinuousUnitaryRepresentation
 
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space. Let `A` be a possibly nonunital complex C*-algebra and specify a point-norm continuous
-action `α` of `G` on `A`.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space. Let `A` be a possibly nonunital complex C*-algebra and specify a
+point-norm continuous action `α` of `G` on `A`.
 
 A covariant representation of a point-norm C-star action, with covariance oriented as `U_g *
 π(a) * U_g⁺ = π(α_g(a))`. -/
 structure CovariantRepresentation
     {G : Type uG} {A : Type uA}
-    [Group G] [TopologicalSpace G] [NonUnitalCStarAlgebra A]
+    [Monoid G] [TopologicalSpace G] [NonUnitalCStarAlgebra A]
     (α : PointNormCStarAction G A) (H : Type uH)
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] where
   /-- The representation of the coefficient algebra. -/
@@ -223,13 +214,13 @@ structure CovariantRepresentation
 namespace CovariantRepresentation
 
 variable {G : Type uG} {A : Type uA} {H : Type uH}
-variable [Group G] [TopologicalSpace G] [NonUnitalCStarAlgebra A]
+variable [Monoid G] [TopologicalSpace G] [NonUnitalCStarAlgebra A]
 variable [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 variable {α : PointNormCStarAction G A}
 
-/-- Let `G` be a group equipped with a topology and let `H` be a complete complex inner-product
-space. Let `A` be a possibly nonunital complex C*-algebra and specify a point-norm continuous
-action `α` of `G` on `A`.
+/-- Let `G` be a monoid (for instance a group) equipped with a topology and let `H` be a complete
+complex inner-product space. Let `A` be a possibly nonunital complex C*-algebra and specify a
+point-norm continuous action `α` of `G` on `A`.
 
 Covariant representations are determined by their algebra and group components. -/
 @[ext]

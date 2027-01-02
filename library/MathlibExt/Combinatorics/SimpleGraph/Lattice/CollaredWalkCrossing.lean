@@ -167,12 +167,9 @@ theorem collaredWalks_meet_on_original_supports
       z ∈ rect alpha beta bottom top :=
     horizontalWallExtension_support_rect H haBox hbBox hHBox
   have hsep : ArcSeparatingSet {z | z ∈ Vc.support}
-      alpha beta bottom top := by
-    have hxBounds := mem_rect.mp hxBox
-    have hyBounds := mem_rect.mp hyBox
-    exact jec_arcSeparatingSet alpha beta bottom top (x 0) (y 0)
-      hab hbt hxBounds.1 hxBounds.2.1 hyBounds.1 hyBounds.2.1
-        Vc hVcBox {z | z ∈ Vc.support} (fun _ hz => hz)
+      alpha beta bottom top :=
+    jec_arcSeparatingSet alpha beta bottom top (x 0) (y 0) hab
+      Vc hVcBox {z | z ∈ Vc.support} (fun _ hz => hz)
   have hHcStart : (![alpha, a 1] : Site 2) ∈
       rect alpha beta bottom top := by
     rw [mem_rect] at haBox ⊢

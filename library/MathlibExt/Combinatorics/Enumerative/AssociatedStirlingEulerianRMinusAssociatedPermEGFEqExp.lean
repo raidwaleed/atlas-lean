@@ -354,7 +354,7 @@ public theorem rMinusAssociatedPermEGF_eq_exp {R : Type*} [CommRing R] [Algebra 
 
 /-! ### Marking separated points -/
 
-private theorem coeff_iterate_derivative_permEGF {R : Type*} [CommRing R] [Algebra ℚ R]
+public theorem coeff_iterate_derivative_permEGF {R : Type*} [CommRing R] [Algebra ℚ R]
     (P : ∀ n, Equiv.Perm (Fin n) → Prop) [∀ n, DecidablePred (P n)] (x : R) (s n : ℕ) :
     PowerSeries.coeff n ((PowerSeries.derivative (R := R))^[s] (permExcedanceCycleEGF P x 1)) =
       ((n.factorial : ℚ)⁻¹) • ∑ σ ∈ Finset.univ.filter (P (n + s)),
@@ -365,7 +365,7 @@ private theorem coeff_iterate_derivative_permEGF {R : Type*} [CommRing R] [Algeb
     rw [Function.iterate_succ_apply', PowerSeries.coeff_derivative, ih,
       inv_factorial_succ_smul_mul_succ, show n + 1 + s = n + s.succ by omega]
 
-private theorem derivative_marked_cycle {R : Type*} [CommRing R] [Algebra ℚ R]
+public theorem derivative_marked_cycle {R : Type*} [CommRing R] [Algebra ℚ R]
     (x : R) (r : ℕ) (hr : 1 ≤ r) :
     PowerSeries.derivative
         (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1) =

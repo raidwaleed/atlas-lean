@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Automata.NA.EncodedNFA
 public import CSLibExt.Computability.Languages.RationalSubsetMembership
+import Cslib.Computability.Languages.Language
 import Cslib.Computability.Languages.RegularLanguage
 
 /-!

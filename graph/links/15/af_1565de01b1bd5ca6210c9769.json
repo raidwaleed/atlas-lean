@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Chemistry/chemical-thermodynamics/biochemical-transformed-thermodynamics/transformed-gibbs-energy-as-a-sum-over-species.md"}], "id": "af_1565de01b1bd5ca6210c9769", "object": [{"location": {"declaration": "Domains.Chemistry.Thermodynamics.BufferedState.transformedGibbsEnergy_eq_sum"}}]}

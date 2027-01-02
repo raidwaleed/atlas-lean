@@ -12,6 +12,10 @@ If moreover $f$ is three times continuously differentiable near $1$, the remaind
 
 Let $\mathcal W_N$ be [wald space](wald-space.md), the quotient of the forests on $N$ labelled leaves by its BHV and boundary-at-infinity rules, which the map $[F] \mapsto p_F$ [embeds](leaf-law-determines-wald-space-class.md) in the distributions on $\{0,1\}^N$. Suppose in addition (Theorem 3.1 of the source) that $d$ and $d'$ are square roots of an $f$- and an $f'$-divergence and are themselves **metrics** on the distributions of characters, as the Hellinger and Jensen–Shannon metrics are; the square root of the Kullback–Leibler divergence is not, since it is not even symmetric. Then the intrinsic (path-length) metrics $d^*$ and $d'^*$ that they induce on $\mathcal W_N$ are finite and satisfy $d^* = c\, d'^*$ for a constant $c > 0$, and distance-realizing paths solve the geodesic equation of $g$ inside each maximal orthant.
 
+## Proof sketch
+
+Since $p_\ell(s) > 0$ for finite positive edge lengths, the Peano form of Taylor's theorem for $f$ at $1$ gives $D_f(p_{\ell+\delta}; p_\ell) = \tfrac{f''(1)}{2} \sum_s (p_{\ell+\delta}(s) - p_\ell(s))^2 / p_\ell(s) + o(|\delta|^2)$ (with $O(|\delta|^3)$ when $f$ is $C^3$ near $1$), and the first-order expansion $p_{\ell+\delta} - p_\ell = \sum_i \delta_i \partial_i p_\ell + O(|\delta|^2)$ turns the chi-square sum into the Fisher quadratic form (the first-order term vanishes since $\sum_s f'(1)(p_{\ell+\delta}(s) - p_\ell(s)) = 0$). The Kullback–Leibler divergence ($f(t) = t \log t$), squared Hellinger and squared Jensen–Shannon metrics all satisfy the local expansion, so the local geometry does not depend on the divergence chosen; the global comparison uses only divergences whose square roots are metrics.
+
 ## Depends on
 
 - [Leaf covariance and conditional variance for the two-state symmetric process](two-state-leaf-covariance-and-conditional-variance.md)

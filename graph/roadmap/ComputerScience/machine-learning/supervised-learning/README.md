@@ -31,4 +31,5 @@ Prediction from labelled data: least squares, ridge, lasso, logistic regression,
 - [Empirical tangent Gram matrix for a two-layer ReLU network](empirical-relu-tangent-gram.md)
 - [Gaussian population tangent Gram matrix for two-layer ReLU](gaussian-relu-tangent-gram.md)
 - [Tangent Gram identity for two-layer ReLU gradient flow](relu-kernel-gradient-flow.md)
+- [Nonlinear regression](nonlinear-regression/README.md)
 - [Tangent Gram decomposition of a two-layer ReLU gradient step](relu-kernel-prediction-step.md)

@@ -6,15 +6,14 @@ Let $R\to S$ be an étale homomorphism of commutative rings with identity. Then 
 
 - [Étale algebra over a commutative ring](etale-algebra.md)
 - [Finitely generated algebra](../generators-and-presentations-of-algebras/finitely-generated-algebra.md)
+- [A finite polynomial surjection with finitely generated kernel](../generators-and-presentations-of-algebras/finite-presentation-of-an-algebra/a-finite-polynomial-surjection-with-finitely-gen.md), for finite presentation
 - [Module of Kähler differentials](../kahler-differentials-and-derivations/differentials-and-infinitesimal-lifting/module-of-kahler-differentials.md)
 
 ## Proof depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-
-## Expansion
-
-Relate formal étaleness to the vanishing of the differentials and pass from a finite presentation to a finite set of generators.
+- [A ring map is étale exactly when smooth and formally unramified](a-ring-map-is-tale-exactly-when-smooth-and-forma/a-ring-map-is-tale-exactly-when-smooth-and-forma.md)
+- [Formally unramified ring maps](formally-unramified-ring-maps/formally-unramified-ring-maps.md)
 
 ## Sources
 

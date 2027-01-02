@@ -10,6 +10,10 @@ Truth in the subsequence ordering is undecidable for $\Sigma_2$ sentences, even 
 
 In particular the $\mathrm{FO}^3$ theory of the basic logic is undecidable, whereas its $\mathrm{FO}^2$ theory is decidable; the $\Sigma_1$ theory of the pure logic is decidable (NP-complete), so clauses 2 and 3 are sharp, while with constants already the $\Sigma_1$ theory is [undecidable](sigma-1-theory-of-the-subword-ordering-is.md).
 
+## Proof sketch
+
+Clause 1 encodes the Post correspondence problem. The key observation is that, in the basic logic, membership of a word in certain regular languages and the projection of a word onto a subalphabet can be defined by $\Sigma_2 \cap \mathrm{FO}^3$ formulas (Lemma 3.3); an instance $(u_1, v_1), \dots, (u_n, v_n)$ then has a solution iff there are words $x \in (1u_1 + \cdots + nu_n)^+$ and $x' \in (1v_1 + \cdots + nv_n)^+$ with equal projections onto the index letters $\{1, \dots, n\}$ and onto the PCP alphabet, which is a $\Sigma_2$ sentence. Clause 2 removes the constants: a $\Sigma_2$ formula of the pure logic defines all letters and the needed constant words up to an automorphism (renaming letters and possibly reversing all words) of the structure, using Simon's congruence (Lemmas 4.2 and 4.3). Clause 3 reduces instead from a variant of PCP that is undecidable for a fixed alphabet and fixed pairs, with only a prefix word as input (Lemma 4.5).
+
 ## Depends on
 
 - [First-order logic of the subword ordering](first-order-logic-of-the-subword-ordering.md)

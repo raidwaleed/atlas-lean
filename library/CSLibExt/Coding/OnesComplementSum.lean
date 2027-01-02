@@ -20,9 +20,6 @@ residue modulo `0xFFFF`.
 The checksum update laws compare RFC 1624 and the earlier RFC 1141 formula to
 recomputation. The executable operations take natural numbers. Their 16-bit
 interpretation applies to inputs in the stated word ranges.
-
-Copied from the Internet checksum specification in an earlier formalization
-of RFC 1071, RFC 1141, and RFC 1624.
 -/
 
 @[expose] public section
@@ -87,12 +84,9 @@ is positive whenever the input is nonzero. -/
 theorem normalize_spec (x : Nat) :
     normalize x < 65536 ∧ normalize x % 65535 = x % 65535 ∧
       ((x = 0 ∧ normalize x = 0) ∨ (x ≠ 0 ∧ 1 ≤ normalize x)) := by
-  refine ⟨normalize_lt x, ?_, ?_⟩
-  · unfold normalize; split <;> omega
-  · unfold normalize
-    split
-    · next hx => exact Or.inl ⟨hx, rfl⟩
-    · next hx => exact Or.inr ⟨hx, by omega⟩
+  refine ⟨normalize_lt x, normalize_mod x, ?_⟩
+  simp only [Nat.one_le_iff_ne_zero, Ne, normalize_eq_zero_iff, and_self]
+  exact Decidable.em _
 
 /-- The normalized value is zero for zero and otherwise is the unique value in `[1, 0xFFFF]`
 with the original residue modulo `0xFFFF`. -/
@@ -123,22 +117,10 @@ theorem normalize_eq_of_ne_zero (x y : Nat) (hx : x ≠ 0) (h1 : 1 ≤ y) (h2 : 
 have the same residue modulo `0xFFFF`. -/
 theorem normalize_eq_normalize_iff (x y : Nat) :
     normalize x = normalize y ↔ ((x = 0 ∧ y = 0) ∨ (x ≠ 0 ∧ y ≠ 0)) ∧ x % 65535 = y % 65535 := by
-  unfold normalize
-  split <;> split <;> rename_i hx hy
-  · exact ⟨fun _ => ⟨Or.inl ⟨hx, hy⟩, by omega⟩, fun _ => rfl⟩
-  · constructor
-    · intro h; omega
-    · intro h; rcases h.1 with ⟨_, hy'⟩ | ⟨hx', _⟩
-      · exact absurd hy' hy
-      · exact absurd hx hx'
-  · constructor
-    · intro h; omega
-    · intro h; rcases h.1 with ⟨hx', _⟩ | ⟨_, hy'⟩
-      · exact absurd hx' hx
-      · exact absurd hy hy'
-  · constructor
-    · intro h; exact ⟨Or.inr ⟨hx, hy⟩, by omega⟩
-    · intro h; have := h.2; omega
+  rw [normalize_eq_iff, normalize_mod]
+  obtain ⟨hy, _, ⟨rfl, hn⟩ | ⟨hy0, hn⟩⟩ := normalize_spec y
+  · simp +contextual [hn]
+  · simp [hy0, hn, Nat.ne_of_gt hn, Nat.le_of_lt_succ hy, eq_comm]
 
 /-- For two 16-bit words, one end-around carry gives the normalized ordinary sum. -/
 theorem add_eq_normalize (a b : Nat) (ha : a < 65536) (hb : b < 65536) :
@@ -177,10 +159,7 @@ theorem sum_perm {ws vs : List Nat} (h : Words16 ws) (p : ws.Perm vs) :
 /-- Two groups of 16-bit words may be summed separately and combined with end-around addition (RFC 1071 §2(A)). -/
 theorem sum_append (a b : List Nat) (ha : Words16 a) (hb : Words16 b) :
     sum (a ++ b) = add (sum a) (sum b) := by
-  have hab : Words16 (a ++ b) := by
-    intro w hw; simp only [List.mem_append] at hw; rcases hw with hw | hw
-    · exact ha w hw
-    · exact hb w hw
+  have hab : Words16 (a ++ b) := List.forall_mem_append.mpr ⟨ha, hb⟩
   rw [sum_eq_normalize _ hab, sum_eq_normalize _ ha, sum_eq_normalize _ hb,
     add_eq_normalize _ _ (normalize_lt _) (normalize_lt _), List.sum_append,
     normalize_normalize_add a.sum (normalize b.sum), Nat.add_comm a.sum (normalize b.sum),
@@ -192,26 +171,12 @@ theorem sum_split_word (a b : List Nat) (j k : Nat) (ha : Words16 a) (hb : Words
     (hj : j < 256) (hk : k < 256) :
     sum (a ++ (j * 256 + k) :: b) =
       add (sum (a ++ [j * 256])) (sum (k :: b)) := by
-  have hl : Words16 (a ++ [j * 256]) := by
-    intro w hw; simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw
-    rcases hw with hw | rfl
-    · exact ha w hw
-    · omega
-  have hr : Words16 (k :: b) := by
-    intro w hw; simp only [List.mem_cons] at hw
-    rcases hw with rfl | hw
-    · omega
-    · exact hb w hw
-  have hall : Words16 (a ++ (j * 256 + k) :: b) := by
-    intro w hw; simp only [List.mem_append, List.mem_cons] at hw
-    rcases hw with hw | rfl | hw
-    · exact ha w hw
-    · omega
-    · exact hb w hw
-  have hlr : Words16 ((a ++ [j * 256]) ++ (k :: b)) := by
-    intro w hw; rcases List.mem_append.mp hw with hw | hw
-    · exact hl w hw
-    · exact hr w hw
+  have hl : Words16 (a ++ [j * 256]) :=
+    List.forall_mem_append.mpr ⟨ha, List.forall_mem_singleton.mpr (by omega)⟩
+  have hr : Words16 (k :: b) := List.forall_mem_cons.mpr ⟨by omega, hb⟩
+  have hall : Words16 (a ++ (j * 256 + k) :: b) :=
+    List.forall_mem_append.mpr ⟨ha, List.forall_mem_cons.mpr ⟨by omega, hb⟩⟩
+  have hlr : Words16 ((a ++ [j * 256]) ++ (k :: b)) := List.forall_mem_append.mpr ⟨hl, hr⟩
   rw [← sum_append _ _ hl hr, sum_eq_normalize _ hall, sum_eq_normalize _ hlr]
   congr 1
   simp only [List.sum_append, List.sum_cons, List.sum_nil]
@@ -262,12 +227,7 @@ theorem verifies_iff (ws : List Nat) (h : Words16 ws) :
 /-- Prepending the checksum to a list of 16-bit words gives a word list that verifies (RFC 1071 §1). -/
 theorem verifies_checksum (ws : List Nat) (h : Words16 ws) :
     verifies (checksum ws :: ws) = true := by
-  have hc : Words16 (checksum ws :: ws) := by
-    intro w hw
-    simp only [List.mem_cons] at hw
-    rcases hw with rfl | hw
-    · exact checksum_lt ws
-    · exact h w hw
+  have hc : Words16 (checksum ws :: ws) := List.forall_mem_cons.mpr ⟨checksum_lt ws, h⟩
   rw [verifies_iff _ hc]
   simp only [List.sum_cons, checksum, complement, sum_eq_normalize ws h]
   unfold normalize
@@ -278,23 +238,12 @@ multiple of `0xFFFF`. Both zero representations verify for a nonzero data sum di
 theorem verifies_field_iff (ws : List Nat) (h : Words16 ws) (c : Nat) (hc : c < 65536) :
     verifies (c :: ws) = true ↔
       c + ws.sum ≠ 0 ∧ (c + ws.sum) % 65535 = 0 := by
-  have hcw : Words16 (c :: ws) := by
-    intro w hw
-    simp only [List.mem_cons] at hw
-    rcases hw with rfl | hw
-    · exact hc
-    · exact h w hw
-  rw [verifies_iff _ hcw]
-  simp
+  exact verifies_iff (c :: ws) (List.forall_mem_cons.mpr ⟨hc, h⟩)
 
 private theorem words16_replace {pre post : List Nat} {m : Nat} (h : Words16 (pre ++ m :: post))
     (m' : Nat) (hm' : m' < 65536) : Words16 (pre ++ m' :: post) := by
-  intro w hw
-  simp only [List.mem_append, List.mem_cons] at hw
-  rcases hw with hw | rfl | hw
-  · exact h w (by simp [hw])
-  · exact hm'
-  · exact h w (by simp [hw])
+  simp only [Words16, List.forall_mem_append, List.forall_mem_cons] at h ⊢
+  exact ⟨h.1, hm', h.2.2⟩
 
 /-- For a list of 16-bit words, with the replacement word also fitting in 16 bits, the RFC 1624 update agrees with the recomputed checksum when the new ordinary sum is nonzero. -/
 theorem updateChecksum_eq_checksum (pre post : List Nat) (m m' : Nat)

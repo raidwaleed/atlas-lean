@@ -102,17 +102,17 @@ private lemma clip_trace (n : ℕ) (d : ℤ) (l h : ℕ) :
 
 
 private noncomputable abbrev period := 2 * π
-private noncomputable abbrev wave (d : ℤ) (θ : ℝ) := fourier d (θ : AddCircle period)
+private noncomputable abbrev wave (d : ℤ) (θ : ℝ) := AddCircle.fourier d (θ : AddCircle period)
 private noncomputable abbrev symbol (a : ℤ →₀ ℂ) (θ : ℝ) := ∑ e ∈ a.support, a e * wave e θ
 private noncomputable abbrev avg (f : ℝ → ℂ) := period⁻¹ • ∫ θ in (0 : ℝ)..period, f θ
 
 private lemma wave_cont (d : ℤ) : Continuous (wave d) :=
-  (fourier (T := period) d).continuous.comp (AddCircle.continuous_mk' period)
+  (AddCircle.fourier (T := period) d).continuous.comp (AddCircle.continuous_mk' period)
 
 private lemma avg_wave (d : ℤ) : avg (wave d) = if d = 0 then 1 else 0 := by
   let _ : Fact (0 < period) := ⟨by positivity⟩
-  have h := fourierCoeff_eq_intervalIntegral (T := period) (fourier d) 0 0
-  rw [fourierCoeff_fourier] at h
+  have h := AddCircle.fourierCoeff_eq_intervalIntegral (T := period) (AddCircle.fourier d) 0 0
+  rw [AddCircle.fourierCoeff_fourier] at h
   simpa only [Pi.single_apply, neg_zero, fourier_zero, one_smul, zero_add, one_div,
     eq_comm (a := 0) (b := d)] using h.symm
 
@@ -133,7 +133,7 @@ private lemma avg_succ (a : ℤ →₀ ℂ) (k : ℕ) (d : ℤ) :
       ∑ e ∈ a.support, a e * (wave (d + e) θ * symbol a θ ^ k) := by
     rw [pow_succ, mul_comm (symbol a θ ^ k), ← mul_assoc]; unfold symbol
     rw [Finset.mul_sum, Finset.sum_mul]; apply sum_congr rfl; intro e _
-    simp only [wave, fourier_add]; ring
+    simp only [wave, AddCircle.fourier_add]; ring
   simp_rw [avg, point]
   rw [intervalIntegral.integral_finsetSum, Finset.smul_sum]
   · apply sum_congr rfl; intro e _; rw [intervalIntegral.integral_const_mul, Algebra.smul_def,
@@ -172,7 +172,7 @@ Source: [R. M. Gray, *Toeplitz and Circulant Matrices: A Review* (author's copy,
 theorem tendsto_normalized_trace_bandToeplitz_pow (a : ℤ →₀ ℂ) (k : ℕ) :
     Tendsto (fun n : ℕ ↦ (n : ℂ)⁻¹ * (bandToeplitz a n ^ k).trace) atTop
       (𝓝 ((2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
-        (∑ d ∈ a.support, a d * fourier d (θ : AddCircle (2 * π))) ^ k)) := by
-  simpa only [clip_zero, one_mul, wave, fourier_zero] using limit a k 0 0 0
+        (∑ d ∈ a.support, a d * AddCircle.fourier d (θ : AddCircle (2 * π))) ^ k)) := by
+  simpa only [clip_zero, one_mul, wave, AddCircle.fourier_zero] using limit a k 0 0 0
 
 end Matrix

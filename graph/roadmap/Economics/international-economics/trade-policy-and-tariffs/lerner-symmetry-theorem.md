@@ -1,27 +1,45 @@
 # Lerner symmetry theorem
 
-An import tariff and an export tax at the same ad valorem rate have identical real effects. Precisely, in the [two-good economy with border taxes](two-good-border-tax-economy.md), with revenue returned lump sum, fix a rate $t\gt 0$. A production plan $y$, consumption bundle $c$, and world prices $(p^*_x,p^*_m)$ form an equilibrium under the import tariff at rate $t$ if and only if they form an equilibrium under the export tax at rate $t$. Domestic prices under the export tax are the tariff domestic prices scaled by $1/(1+t)$:
+An economy produces and consumes an exportable good $x$ and an importable good $m$. Let $Y\subseteq\mathbb R^2$ be its set of production plans, $U:\mathbb R^2\to\mathbb R$ the utility of a representative consumer, $p^*_x,p^*_m\in\mathbb R$ given world prices, and $t\gt 0$ a tax rate.
+
+At domestic prices $(q_x,q_m)$ and lump-sum revenue $T$, a production plan $y=(y_x,y_m)$ and a consumption bundle $c=(c_x,c_m)$ form a *border-tax equilibrium* when all of the following hold:
+
+1. $y\in Y$, and $y$ maximizes $q_xy'_x+q_my'_m$ over $y'\in Y$;
+2. $c_x,c_m\ge 0$ and $q_xc_x+q_mc_m\le q_xy_x+q_my_m+T$, and $c$ maximizes $U$ over the bundles $c'$ with $c'_x,c'_m\ge 0$ that satisfy the same budget inequality;
+3. trade is balanced at world prices, $p^*_x(y_x-c_x)=p^*_m(c_m-y_m)$.
+
+The pair $(y,c)$ is an *equilibrium under the import tariff* at rate $t$ when this holds with
+
+$$(q_x,q_m)=(p^*_x,\,(1+t)p^*_m),\qquad T=tp^*_m(c_m-y_m),$$
+
+and an *equilibrium under the export tax* at rate $t$ when it holds with
+
+$$(q_x,q_m)=\Big(\frac{p^*_x}{1+t},\,p^*_m\Big),\qquad T=\frac{t}{1+t}p^*_x(y_x-c_x).$$
+
+**Theorem.** The pair $(y,c)$ is an equilibrium under the import tariff at rate $t$ if and only if it is an equilibrium under the export tax at rate $t$.
+
+## Remarks
+
+The source's claims beyond the statement above. An import tariff and an export tax at the same ad valorem rate have identical real effects. Precisely, in the [two-good economy with border taxes](two-good-border-tax-economy.md), with revenue returned lump sum, fix a rate $t\gt 0$. A production plan $y$, consumption bundle $c$, and world prices $(p^*_x,p^*_m)$ form an equilibrium under the import tariff at rate $t$ if and only if they form an equilibrium under the export tax at rate $t$. Domestic prices under the export tax are the tariff domestic prices scaled by $1/(1+t)$:
 
 $$\Big(\frac{p^*_x}{1+t},\,p^*_m\Big)=\frac{1}{1+t}\big(p^*_x,\,(1+t)p^*_m\big),$$
 
-so domestic relative prices, production, consumption, and trade flows coincide.
+so domestic relative prices, production, consumption, and trade flows coincide. In this model world prices can also be endogenous, and no sign is asked of the bundles. The proof below applies: the foreign market-clearing equations contain only world prices and net trades.
 
-## Depends on
+## Proof sketch
 
-- [Two-good economy with border taxes](two-good-border-tax-economy.md)
+(derived here from the prerequisites; not the source's proof)
 
-## Proof
-
-Fix world prices and an allocation $(y,c)$ satisfying balanced trade. Let $q=(p^*_x,(1+t)p^*_m)$ be the tariff domestic prices, with revenue $T=tp^*_m(c_m-y_m)$. The export-tax domestic prices are $q'=q/(1+t)$, with revenue $T'=\frac{t}{1+t}p^*_x(y_x-c_x)$. Balanced trade gives $p^*_x(y_x-c_x)=p^*_m(c_m-y_m)$, hence
+Fix an allocation $(y,c)$ satisfying balanced trade. Let $q=(p^*_x,(1+t)p^*_m)$ be the tariff domestic prices, with revenue $T=tp^*_m(c_m-y_m)$. The export-tax domestic prices are $q'=q/(1+t)$, with revenue $T'=\frac{t}{1+t}p^*_x(y_x-c_x)$. Balanced trade gives $p^*_x(y_x-c_x)=p^*_m(c_m-y_m)$, hence
 
 $$T'=\frac{T}{1+t}.$$
 
-- Producers: maximizing $q'\cdot y$ over $Y$ is the same problem as maximizing $q\cdot y$, since the objective is scaled by a positive constant.
-- Consumers: the budget $q'\cdot c\le q'\cdot y+T'$ is the tariff budget $q\cdot c\le q\cdot y+T$ divided by $1+t$, so the budget sets and the optimal choices agree.
+- Producers: maximizing $q'\cdot y'$ over $y'\in Y$ is the same problem as maximizing $q\cdot y'$, since the objective is scaled by a positive constant.
+- Consumers: the budget inequality $q'\cdot c'\le q'\cdot y+T'$ is the tariff inequality $q\cdot c'\le q\cdot y+T$ divided by $1+t$, so the budget sets and the optimal choices agree.
 - Revenue: each regime's revenue condition holds at $(y,c)$ by the identity $T'=T/(1+t)$.
-- Trade balance and foreign market clearing are stated at world prices and in terms of the trade flows $y-c$, which are the same in both regimes.
+- Trade balance is stated at world prices and in terms of $y$ and $c$, so it is the same condition in both regimes.
 
-Every equilibrium condition in one regime is therefore equivalent to the corresponding condition in the other. $\blacksquare$
+The equivalence also holds for the triples $(y,c,p^*)$ in the linked model with endogenous world prices. At each candidate $p^*$, the foreign offer curve sees the same world prices and the same net trades $y_x-c_x$ and $c_m-y_m$ in both regimes. Adding the same foreign market-clearing equations to both sides of the equivalence therefore preserves it.
 
 ## Sources
 

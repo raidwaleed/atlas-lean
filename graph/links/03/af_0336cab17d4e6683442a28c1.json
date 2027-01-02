@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/concurrent-systems-and-protocols/petri-nets/unfolding-of-a-petri-net.md"}], "id": "af_0336cab17d4e6683442a28c1", "object": [{"location": {"declaration": "Cslib.PetriNet.BranchingProcess.IsUnfolding"}}]}

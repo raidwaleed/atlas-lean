@@ -9,6 +9,10 @@ Assuming the continuum hypothesis, the set of monadic second-order sentences tru
 
 The source states that the continuum hypothesis can be weakened to the hypothesis that $\mathbb{R}$ is not the union of fewer than $2^{\aleph_0}$ sets of the first category, a consequence of Martin's axiom. In the same section it proves (under the same hypothesis) that the monadic theory of the binary tree $(2^{\leq\omega}, \trianglelefteq, \prec)$ of finite and infinite $0$-$1$ sequences, with the initial-segment and lexicographic orders, is undecidable (Theorem 7.3). By Rabin's theorem, restricting the set quantifiers to closed or $F_\sigma$ sets gives a decidable theory.
 
+## Proof sketch
+
+The proof shows that true first-order arithmetic is recursive in the monadic theory of order (Theorem 7.14 and Conclusion 7.15). For the real line, given any first-order sentence $\theta$ it effectively builds a monadic sentence $G(\theta)$ such that $(\mathbb{R}, <) \models G(\theta)$ iff $\theta$ has an $\omega$-model, a model whose universe with its first binary relation is isomorphic to $(\omega, x + 1 = y)$ (proof of Conclusion 7.15). The construction codes, inside $\mathbb{R}$, a family of $2^{\aleph_0}$ pairwise disjoint countable dense sets and a set $Q$ that meets perfect sets in a prescribed way (Lemmas 7.4 and 7.5); building $Q$ by transfinite recursion over an enumeration of the perfect sets is where the continuum hypothesis, or the weaker covering hypothesis, is used. Since true arithmetic is not decidable (it is not even arithmetical, by Tarski's undefinability theorem), neither is the monadic theory of the reals or of the class of all orders.
+
 ## Depends on
 
 - [Monadic second-order theory of linear orders](monadic-second-order-theory-of-linear-orders.md)

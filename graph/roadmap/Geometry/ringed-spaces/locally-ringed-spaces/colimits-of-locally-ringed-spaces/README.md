@@ -20,4 +20,4 @@ The two basic constructions are the coproduct, which assembles a family, and the
 
 ## In Mathlib
 
-- [The stalk maps of the ringed-space coequalizer projection are local](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/RingedSpace/LocallyRingedSpace/HasColimits.lean#L219 "AlgebraicGeometry.LocallyRingedSpace.HasCoequalizer.coequalizer_π_stalk_isLocalHom")
+- [The stalk maps of the ringed-space coequalizer projection are local](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/RingedSpace/LocallyRingedSpace/HasColimits.lean#L219 "AlgebraicGeometry.LocallyRingedSpace.HasCoequalizer.coequalizer_π_stalk_isLocalHom")

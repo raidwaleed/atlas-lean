@@ -157,33 +157,22 @@ private lemma integral_sw_mul_nat {T : ℝ} (hT : 0 < T) {g : ℝ → ℝ} (hg :
   have h := hp.intervalIntegral_add_zsmul_eq (N : ℤ) 0 hi
   simpa [zsmul_eq_mul] using h
 
-private lemma integral_sin_first_half {ω : ℝ} (hω : 0 < ω) {m : ℕ} (hm : 1 ≤ m) (ψ : ℝ) :
-    ∫ t in (0 : ℝ)..2 * π / ω / 2, sin (m * ω * t + ψ) = (1 - (-1) ^ m) * cos ψ / (m * ω) := by
+-- For `ω > 0` and `m ≥ 1`, the integrals of `sin (m ω t + ψ)` over the two halves of a period.
+private lemma integral_sin_halves {ω : ℝ} (hω : 0 < ω) {m : ℕ} (hm : 1 ≤ m) (ψ : ℝ) :
+    ∫ t in (0 : ℝ)..2 * π / ω / 2, sin (m * ω * t + ψ) = (1 - (-1) ^ m) * cos ψ / (m * ω) ∧
+      ∫ t in 2 * π / ω / 2..2 * π / ω, sin (m * ω * t + ψ) =
+        ((-1) ^ m - 1) * cos ψ / (m * ω) := by
   have hm' : (0 : ℝ) < m := by exact_mod_cast hm
   have hc : (m : ℝ) * ω ≠ 0 := by positivity
-  rw [integral_comp_mul_add (fun x => sin x) hc ψ, integral_sin]
-  have e : (m : ℝ) * ω * (2 * π / ω / 2) + ψ = ψ + ((m : ℤ) : ℝ) * π := by
-    push_cast
+  have e₁ : (m : ℝ) * ω * (2 * π / ω / 2) + ψ = ψ + m * π := by
     field_simp
     ring
-  rw [e, cos_add_int_mul_pi, zpow_natCast, mul_zero, zero_add, smul_eq_mul]
-  field_simp
-
-private lemma integral_sin_second_half {ω : ℝ} (hω : 0 < ω) {m : ℕ} (hm : 1 ≤ m) (ψ : ℝ) :
-    ∫ t in 2 * π / ω / 2..2 * π / ω, sin (m * ω * t + ψ) = ((-1) ^ m - 1) * cos ψ / (m * ω) := by
-  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
-  have hc : (m : ℝ) * ω ≠ 0 := by positivity
-  rw [integral_comp_mul_add (fun x => sin x) hc ψ, integral_sin]
-  have e₁ : (m : ℝ) * ω * (2 * π / ω / 2) + ψ = ψ + ((m : ℤ) : ℝ) * π := by
-    push_cast
+  have e₂ : (m : ℝ) * ω * (2 * π / ω) + ψ = ψ + m * (2 * π) := by
     field_simp
     ring
-  have e₂ : (m : ℝ) * ω * (2 * π / ω) + ψ = ψ + ((m : ℤ) : ℝ) * (2 * π) := by
-    push_cast
-    field_simp
-    ring
-  rw [e₁, e₂, cos_add_int_mul_pi, cos_add_int_mul_two_pi, zpow_natCast, smul_eq_mul]
-  field_simp
+  simp only [integral_comp_mul_add (fun x => sin x) hc ψ, integral_sin, e₁, e₂,
+    cos_add_nat_mul_pi, cos_add_nat_mul_two_pi, mul_zero, zero_add, smul_eq_mul]
+  constructor <;> field_simp
 
 -- The average against the square wave of the harmonic `Vm sin (m ω t + ψ)`.
 private lemma avg_sw_harmonic {ω : ℝ} (hω : 0 < ω) {N : ℕ} (hN : 1 ≤ N) {m : ℕ} (hm : 1 ≤ m)
@@ -203,7 +192,7 @@ private lemma avg_sw_harmonic {ω : ℝ} (hω : 0 < ω) {N : ℕ} (hN : 1 ≤ N)
     simp only [e, sin_add_nat_mul_two_pi]
   rw [integral_sw_mul_nat hT hg hgp N, integral_sw_mul hT (hg.intervalIntegrable 0 _),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
-    integral_sin_first_half hω hm ψ, integral_sin_second_half hω hm ψ]
+    (integral_sin_halves hω hm ψ).1, (integral_sin_halves hω hm ψ).2]
   field_simp
   ring
 
@@ -281,22 +270,11 @@ private lemma amplitude_phase_unique {V₀ V₀' φ φ' : ℝ} (h0 : 0 < V₀) (
   have hπ : (2 / π : ℝ) ≠ 0 := by positivity
   constructor
   · rintro ⟨hc, hs⟩
-    have hc' : V₀ * cos φ = V₀' * cos φ' := by
-      refine mul_left_cancel₀ hπ ?_
-      calc 2 / π * (V₀ * cos φ) = 2 * V₀ / π * cos φ := by ring
-        _ = 2 * V₀' / π * cos φ' := hc
-        _ = 2 / π * (V₀' * cos φ') := by ring
-    have hs' : V₀ * sin φ = V₀' * sin φ' := by
-      refine mul_left_cancel₀ hπ ?_
-      calc 2 / π * (V₀ * sin φ) = 2 * V₀ / π * sin φ := by ring
-        _ = 2 * V₀' / π * sin φ' := hs
-        _ = 2 / π * (V₀' * sin φ') := by ring
+    have hc' : V₀ * cos φ = V₀' * cos φ' := mul_left_cancel₀ hπ (by linear_combination hc)
+    have hs' : V₀ * sin φ = V₀' * sin φ' := mul_left_cancel₀ hπ (by linear_combination hs)
     have hsq : V₀ ^ 2 = V₀' ^ 2 := by
-      calc V₀ ^ 2 = V₀ ^ 2 * (sin φ ^ 2 + cos φ ^ 2) := by rw [sin_sq_add_cos_sq, mul_one]
-        _ = (V₀ * sin φ) ^ 2 + (V₀ * cos φ) ^ 2 := by ring
-        _ = (V₀' * sin φ') ^ 2 + (V₀' * cos φ') ^ 2 := by rw [hs', hc']
-        _ = V₀' ^ 2 * (sin φ' ^ 2 + cos φ' ^ 2) := by ring
-        _ = V₀' ^ 2 := by rw [sin_sq_add_cos_sq, mul_one]
+      linear_combination (V₀ * sin φ + V₀' * sin φ') * hs' + (V₀ * cos φ + V₀' * cos φ') * hc' -
+        V₀ ^ 2 * sin_sq_add_cos_sq φ + V₀' ^ 2 * sin_sq_add_cos_sq φ'
     have hV : V₀ = V₀' := (pow_left_inj₀ h0.le h0'.le two_ne_zero).mp hsq
     subst hV
     have hcos : cos φ = cos φ' := mul_left_cancel₀ h0.ne' hc'

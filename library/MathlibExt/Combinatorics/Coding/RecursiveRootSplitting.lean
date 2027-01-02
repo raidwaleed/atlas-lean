@@ -302,7 +302,7 @@ public theorem recovery [Fintype F] (H : Finset F) (hH : H.card = Fintype.card F
         2 * ((S.card - 1 : ℕ) : ℝ) / d := by
   constructor
   · intro u
-    rw [recover]; split
+    rw [recover]; dsimp only; split
     · left; congr 1; ext x
       have h := (partition H d S u).2 x
       rw [mem_biUnion]; simp only [List.mem_toFinset, id_eq]

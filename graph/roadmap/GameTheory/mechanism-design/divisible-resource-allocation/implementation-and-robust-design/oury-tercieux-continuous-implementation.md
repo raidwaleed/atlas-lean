@@ -13,6 +13,8 @@ Oury and Tercieux asked which social choice functions can be partially implement
 
 **Theorem (Oury and Tercieux 2012).** (a) If a mechanism continuously implements $f$, then $f$ satisfies Maskin monotonicity. (b) Suppose $n\ge 3$, the designer may use lotteries and transfers bounded by any prescribed $\delta>0$, and $f$ is responsive and satisfies strict Maskin monotonicity and no worst alternative (see [rationalizable implementation](bmt-rationalizable-implementation.md)); then a finite mechanism, with no transfers at its rationalizable profiles under complete information, continuously implements $f$. Here the mechanism is due to Chen, Kunimoto, Sun and Xiong (2021).
 
+**Single sequences.** Continuous implementation implies a weaker property, without costs of messages: on every countable type space that contains the complete-information types and in which all messages are known to be free, there is, for each single sequence of type profiles that converges to complete information at some $\theta$, an equilibrium whose outcome converges to $f(\theta)$ along this sequence. For one equilibrium that serves all sequences serves each of them. So the conditions in (b) are sufficient for this property too. By the following remark it does not imply Maskin monotonicity.
+
 **Remark.** Without the costs of messages (a) fails. Let there be two states, let every agent be indifferent among all outcomes at both, and let $f$ take two values. Let agent $1$ name a state, and let her name the one she thinks more likely, with a fixed rule for ties; the outcome is the value of $f$ there. This is an equilibrium on every type space, and it yields $f(\theta)$ near complete information at $\theta$. But $f$ is not Maskin monotone.
 
 ## Depends on

@@ -6,6 +6,14 @@ $$\phi'''=-\tfrac13(\xi\phi)'.$$
 
 There is a constant $C$ with $\phi^{\prime\prime}+\xi\phi/3=C$ on $\mathbb R$.
 
+## Proof sketch
+
+The proof uses:
+
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): differentiate the amplitude and similarity variable at fixed $x$, and take three spatial derivatives at fixed $t$.
+- [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): differentiating the amplitude times the profile in time gives the two terms proportional to $\phi$ and $\xi\phi'$, whose sum is proportional to $(\xi\phi)'$.
+- [Zero derivative within a closed interval gives a constant function](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): apply the derivative identity on each interval to see that $\phi''+\xi\phi/3$ is constant.
+
 ## Sources
 
 - Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=127), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §3.B, Example 3.B.2, (3.B.6) and the two profile equations immediately following it, p. 117, with the dilation convention introduced in Example 3.B.1 on p. 116.

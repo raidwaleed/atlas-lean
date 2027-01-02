@@ -21,6 +21,7 @@ Conventions: $R$ need not be reduced; $0 \ne 1$ is needed, since for the zero ri
 
 
 - [Polynomial rings over reduced indecomposable rings have undecidable theories](reduced-indecomposable-polynomial-rings-are-undecidable.md)
+- [Univariate polynomial rings over reduced indecomposable rings have undecidable theories](univariate-polynomial-rings-over-reduced-indecomposable-rings-have-undecidable-theories.md), for undecidability alone, not the translation of arbitrary sentences.
 - [Reduction modulo the nilradical commutes with forming polynomial rings](polynomial-ring-reduction.md)
 - [The nilradical of a polynomial ring is uniformly definable](uniform-polynomial-nilradical.md)
 - [A definable ideal yields a one-dimensional interpretation of its quotient](interpretation-of-definable-quotients.md)

@@ -21,26 +21,24 @@ open MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopChainsWeight
 -- The first job has weight zero, but the second must still wait for it.
 private def chain : Instance := (2, [[0]], [([1], 0), ([1], 7)], [(0, 1)], 14)
 
-example : Valid chain ([0, 1, 2], [[0], [1]], [1, 2], [0, 0, 14]) := by
-  simp [Valid, Span, Layout, Arcs, Conflicts, Ledger, Loop, slot, chain, List.getD]
+example : Valid chain [([0], 1), ([1], 2)] := by decide
 
--- Charging only for one time unit of the second job understates its cost.
-example : ¬ Ledger chain ([0, 1, 2], [[0], [1]], [1, 2], [0, 0, 7]) := by
-  unfold Ledger Loop slot
+-- Claiming that the second job completes after one time unit understates its cost.
+example : ¬ Ledger chain [([0], 1), ([1], 1)] := by decide
+
+-- One unit less of budget is too little for the same schedule.
+example : ¬ Ledger (2, [[0]], [([1], 0), ([1], 7)], [(0, 1)], 13) [([0], 1), ([1], 2)] := by
   decide
 
 -- Running the second job first meets the budget but violates the arc.
-example : ¬ Ledger chain ([0, 1, 2], [[1], [0]], [2, 1], [0, 0, 7]) := by
-  unfold Ledger Loop slot
-  decide
+example : ¬ Ledger chain [([1], 2), ([0], 1)] := by decide
 
--- Omitting a job index is detected even if the final budget index is present.
-example : ¬ Span [0, 2] chain.2.2.1.length := by unfold Span; decide
+-- Omitting a job from the certificate is detected.
+example : ¬ Ledger chain [([0], 1)] := by decide
 
 -- Distinct stages may use a common machine. That machine cannot serve both jobs at once.
 example : ¬ Conflicts (2, [[0], [0, 1]], [([1, 1], 1), ([1, 1], 1)], [], 4)
-    ([0, 1, 2], [[0, 1], [1, 0]], [2, 2], [0, 2, 4]) := by
-  unfold Conflicts Loop slot
+    [([0, 1], 2), ([1, 0], 2)] := by
   decide
 
 example : multiprocessorTaskOpenShopChainsWeightedCompletionDec ∈ Cslib.Complexity.NP :=

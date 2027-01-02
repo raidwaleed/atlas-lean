@@ -2,6 +2,9 @@
 
 The Noetherian condition is preserved by taking submodules, quotients and extensions of modules. For a commutative base ring, the quotient-ring and localization results give two basic ways to construct new Noetherian rings.
 
+Mathematics Subject Classification (MSC2020): 16P40.
+
+- [One-sided Noetherian conditions on rings and modules: core results](one-sided-noetherian-conditions-core-results.md)
 - [Submodules inherit the Noetherian property](submodules.md)
 - [Quotients of Noetherian modules are Noetherian](quotient-modules.md)
 - [The submodule and quotient criterion for a Noetherian module](submodule-quotient-criterion.md)
@@ -9,6 +12,8 @@ The Noetherian condition is preserved by taking submodules, quotients and extens
 - [Finite generation and finite presentation over a Noetherian ring](finite-presentations.md)
 - [Generators of finite algebras from their fibers](generators-of-finite-algebras-from-their-fibers/README.md)
 - [A quotient of a Noetherian ring is Noetherian](quotient-rings.md)
+- [A right Noetherian triangular matrix ring that is not left Noetherian](a-right-noetherian-ring-that-is-not-left-noetherian.md)
+- [Hilbert basis theorem for skew polynomial rings of automorphism type](hilbert-basis-theorem-for-skew-polynomial-rings.md)
 - [Generating Azumaya algebras](generating-azumaya-algebras/README.md)
 - [Localizing a Noetherian commutative semiring preserves Noetherianity](localizations.md)
 - [Cohen’s prime-ideal test for Noetherianity](cohens-prime-ideal-test.md)

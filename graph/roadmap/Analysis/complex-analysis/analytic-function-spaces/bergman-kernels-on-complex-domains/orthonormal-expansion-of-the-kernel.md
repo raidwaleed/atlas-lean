@@ -18,14 +18,10 @@ The series converges uniformly on each compact subset of $U\times U^*$. It is no
 - [The Bergman kernel represents interior evaluation by a volume integral](kernel-reproducing-evaluation.md): the coefficients of the representing vector are the conjugated basis values in the convention used here.
 - [The Bergman norm controls the supremum on every compact subset](compact-evaluation-bound.md): Hilbert norm convergence gives compact-uniform convergence in the first variable for each fixed second variable.
 - [Conjugate symmetry and holomorphy of the volume Bergman kernel](holomorphy-and-conjugate-symmetry.md): The kernel is continuous on compact products; in particular its diagonal is continuous and bounded on compact sets.
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): Lebl applies the inequality to the full basis sums at the two points on p. 164. This bounds the absolute sum, not the supremum of its tails.
+- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): Lebl applies the inequality to the full basis sums at the two points on p. 164. Applied instead to the tails outside a finite set $F$, it bounds the tail of the kernel series at $(z,\bar w)$ by the square root of the product of the diagonal tails at $z$ and at $w$.
 - [Orthonormal expansion of a Bergman kernel slice in norm](kernel-slice-orthonormal-expansion-in-norm.md)
 - [The Bergman kernel diagonal is the sum of squared basis values](kernel-diagonal-basis-sum.md)
-
-## Expansion
-
-
-The fixed-parameter expansion and diagonal sum identity give a pointwise limit for the increasing finite sums of squared basis values. What remains is to apply the cited compact monotone convergence theorem to obtain uniform decay of the diagonal tails, then apply Cauchy–Schwarz to the tails rather than to the full sums.
+- [Uniform control of the diagonal tails in the Bergman kernel expansion](../../several-complex-variables/locally-uniform-limits-of-holomorphic-functions/uniform-control-of-the-diagonal-tails-in-the-bergman-kernel-expansion.md): one finite index set makes the diagonal tails small on each compact subset of $U$; a compact subset of $U\times U^*$ lies in $L_1\times L_2^*$ for compact $L_1,L_2\subset U$.
 
 ## Sources
 

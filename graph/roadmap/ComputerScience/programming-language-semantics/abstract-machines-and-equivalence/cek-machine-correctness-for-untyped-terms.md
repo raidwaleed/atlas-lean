@@ -12,6 +12,8 @@ if the CEK machine, started on $t$ with empty environment and empty
 continuation, reaches a state $\mathsf{ret}(c,\mathsf{mt})$ for some closure
 $c$ that decodes to $v$, where $\mathsf{mt}$ is the empty continuation.
 
+Spelled out, the target is this statement, which the page does not settle: for closed terms of the call-by-value lambda calculus, the CEK machine with states consisting of a control term, an environment of closures and a continuation, started on the term with the empty environment and the empty continuation, reaches a final state with a value closure $\langle u, e\rangle$ that decodes to $v$ if and only if the term evaluates by big-step call-by-value semantics to $v$, the value obtained by substituting the environment $e$ into $\lambda.\,u$. For closed simply typed terms, run on their erasures, the corresponding statement is [Correctness on erasures](../cek-machine/correct.md), and there the machine never gets stuck.
+
 ## Depends on
 
 - [Untyped lambda terms for the CEK machine](../cek-machine/tm.md)

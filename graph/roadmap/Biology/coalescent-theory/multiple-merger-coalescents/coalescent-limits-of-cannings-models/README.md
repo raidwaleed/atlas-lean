@@ -5,6 +5,7 @@
 
 - [Alternating sum of merger probabilities](alt-merge-sum.md)
 - [One-generation estimate for the lineage count](abs-lineage-prob-sub-le.md)
+- [Under the Möhle–Sagitov conditions, merger-pattern probabilities converge to the Λ-coalescent rates](merger-pattern-limits-under-mohle-sagitov.md)
 
 ## Offspring moments
 
@@ -36,4 +37,4 @@
 - [Möhle–Sagitov classification of the coalescent limits of Cannings models](mohle-sagitov-classification-limiting-merger-rat.md)
 - [Convergence of Cannings ancestral partition chains for a fixed sample size](mohle-sagitov-fixed-n-cannings-partition-generat.md)
 - [Ancestral partitions of Cannings models converge to the Λ-coalescent in Skorokhod space](cannings-partitions-converge-to-the-lambda-coalescent-in-skorokhod-space.md)
-- [Explicit skew-offspring models and their Λ-coalescent limits](explicit-skew-offspring-models.md)
+- [Explicit skew-offspring models and their Λ-coalescent limits](coalescent-limits-for-skewed-offspring.md)

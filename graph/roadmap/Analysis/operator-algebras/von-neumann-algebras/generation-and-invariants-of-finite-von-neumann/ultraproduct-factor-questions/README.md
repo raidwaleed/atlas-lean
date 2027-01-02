@@ -17,7 +17,7 @@ Questions about tracial matrix ultraproducts, existential embeddings, central se
 - [Central matrix units and absorption of the hyperfinite factor](central-matrix-units-and-absorption-of-the-hyperfinite-factor.md)
 - [Ultrapower characterizations of McDuffness](mcduff-ultrapower-characterizations.md)
 - [Central-sequence algebra](central-sequence-algebra.md)
-- [Gamma, McDuff and super McDuff properties](central-sequence-properties.md)
+- [Super McDuff and pseudocompact II$_1$ factors](super-mcduff-properties/README.md)
 - [Haar unitaries](haar-unitaries.md)
 - [Sequential commutation relation](sequential-commutation-relation.md)
 - [Sequential commutation path length](sequential-commutation-path-length.md)

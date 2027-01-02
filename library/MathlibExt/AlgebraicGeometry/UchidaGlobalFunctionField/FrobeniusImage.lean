@@ -137,7 +137,7 @@ theorem exists_frobenius_pow (F : Type*) [Field F] [Finite F] [Algebra (RatFunc 
   -- the decomposition group of `W` acts on the residue field over `k_v`
   set D := W.toValuationSubring.decompositionSubgroup K with hD
   let φ : D → (W.ResidueField ≃ₐ[(W.restrict K).ResidueField] W.ResidueField) := fun σ =>
-    AlgEquiv.ofRingEquiv (f := MulSemiringAction.toRingEquiv D W.ResidueField σ) fun c => by
+    AlgEquiv.ofCommutes (MulSemiringAction.toRingEquiv D W.ResidueField σ) fun c => by
       obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective c
       change σ • algebraMap _ W.ResidueField (IsLocalRing.residue _ a) =
         algebraMap _ W.ResidueField (IsLocalRing.residue _ a)

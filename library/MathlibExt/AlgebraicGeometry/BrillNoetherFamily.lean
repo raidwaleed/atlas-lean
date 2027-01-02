@@ -506,12 +506,12 @@ private theorem finite_cover {R : Type u} [CommRing R] [Algebra k R] [IsNoetheri
   · exact fun ⟨i, hi⟩ ↦ ⟨_, ha i, hi⟩
   · rintro ⟨c, hc, hn⟩
     by_contra! hz
-    have hl : Submodule.span R (s : Set R) ≤ RingHom.ker φ := by
+    have hl : Submodule.span R (s : Set R) ≤ RingHom.ker (RingHomClass.toRingHom φ) := by
       apply Submodule.span_le.mpr
       intro x hx
       let w : ↥t := ⟨x, Finset.mem_insert_of_mem hx⟩
       have h' : a (u w) = x := by simp [a, w]
-      exact h' ▸ (show a (u w) ∈ RingHom.ker φ from hz _)
+      exact h' ▸ (show a (u w) ∈ RingHom.ker (RingHomClass.toRingHom φ) from hz _)
     rw [←he] at hl
     exact hn (hl (Submodule.subset_span hc))
 

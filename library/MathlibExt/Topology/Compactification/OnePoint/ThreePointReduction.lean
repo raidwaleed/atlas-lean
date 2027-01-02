@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 public import MathlibExt.Algebra.Polynomial.BelyiPolynomials
+import Mathlib.Algebra.Order.Field.Basic
 
 /-!
 # Moving finitely many rational points to `0`, `1` and `∞`
@@ -59,13 +60,9 @@ private def IsZeroOneInfty (x : OnePoint ℚ) : Prop :=
 
 private lemma belyiPolynomialMap_isZeroOneInfty {m n : ℕ} (hm : 0 < m) (hn : 0 < n)
     {x : OnePoint ℚ} (hx : IsZeroOneInfty x) : IsZeroOneInfty (belyiPolynomialMap m n x) := by
-  rcases hx with rfl | rfl | rfl
-  · left
-    rw [belyiPolynomialMap, map_some, belyiPolynomial_eval_zero m n hm]
-  · left
-    rw [belyiPolynomialMap, map_some, belyiPolynomial_eval_one m n hn]
-  · right; right
-    rw [belyiPolynomialMap, map_infty]
+  rcases hx with rfl | rfl | rfl <;>
+    simp [IsZeroOneInfty, belyiPolynomialMap, belyiPolynomial_eval_zero m n hm,
+      belyiPolynomial_eval_one m n hn]
 
 -- `z ↦ 1 / z`.
 private noncomputable def invGL : GL (Fin 2) ℚ :=
@@ -88,27 +85,15 @@ private lemma divSubOneGL_smul_coe {r : ℚ} (hr : r ≠ 1) :
 
 private lemma invGL_isZeroOneInfty {x : OnePoint ℚ} (hx : IsZeroOneInfty x) :
     IsZeroOneInfty (invGL • x) := by
-  rcases hx with rfl | rfl | rfl
-  · right; right
-    rw [smul_some_eq_ite, invGL, GeneralLinearGroup.val_mkOfDetNeZero]
-    simp
-  · right; left
-    rw [invGL_smul_coe one_ne_zero, div_one]
-  · left
-    rw [smul_infty_eq_ite, invGL, GeneralLinearGroup.val_mkOfDetNeZero]
-    simp
+  rcases hx with rfl | rfl | rfl <;>
+    simp only [smul_some_eq_ite, smul_infty_eq_ite] <;>
+    rw [invGL, GeneralLinearGroup.val_mkOfDetNeZero] <;> simp [IsZeroOneInfty]
 
 private lemma divSubOneGL_isZeroOneInfty {x : OnePoint ℚ} (hx : IsZeroOneInfty x) :
     IsZeroOneInfty (divSubOneGL • x) := by
-  rcases hx with rfl | rfl | rfl
-  · left
-    rw [divSubOneGL_smul_coe zero_ne_one, zero_div]
-  · right; right
-    rw [smul_some_eq_ite, divSubOneGL, GeneralLinearGroup.val_mkOfDetNeZero]
-    simp
-  · right; left
-    rw [smul_infty_eq_ite, divSubOneGL, GeneralLinearGroup.val_mkOfDetNeZero]
-    simp
+  rcases hx with rfl | rfl | rfl <;>
+    simp only [smul_some_eq_ite, smul_infty_eq_ite] <;>
+    rw [divSubOneGL, GeneralLinearGroup.val_mkOfDetNeZero] <;> simp [IsZeroOneInfty]
 
 -- A rational point other than `0` and `1` is moved into `(0, 1)` by a fractional linear
 -- transformation that maps `{0, 1, ∞}` into itself.
@@ -131,20 +116,11 @@ private lemma exists_smul_mem_Ioo {r : ℚ} (h0 : r ≠ 0) (h1 : r ≠ 1) :
 -- A rational `s ∈ (0, 1)` is `m / (m + n)` with `m, n ≥ 1`.
 private lemma exists_eq_div_add {s : ℚ} (hs0 : 0 < s) (hs1 : s < 1) :
     ∃ m n : ℕ, 0 < m ∧ 0 < n ∧ s = m / (m + n) := by
-  have hnum : 0 < s.num := Rat.num_pos.2 hs0
-  have hden : (0 : ℚ) < s.den := by exact_mod_cast s.den_pos
-  have hlt : (s.num : ℚ) < s.den := by
-    have := hs1
-    rw [← Rat.num_div_den s, div_lt_one hden] at this
-    exact this
-  have hlt' : s.num.toNat < s.den := by
-    have h := Int.toNat_of_nonneg hnum.le
-    have : (s.num.toNat : ℤ) < s.den := by rw [h]; exact_mod_cast hlt
-    exact_mod_cast this
+  have hnum := Rat.num_pos.2 hs0
+  have hlt := Rat.num_lt_denom_iff.2 hs1
   refine ⟨s.num.toNat, s.den - s.num.toNat, by omega, by omega, ?_⟩
-  have hm : ((s.num.toNat : ℕ) : ℚ) = s.num := by
-    exact_mod_cast Int.toNat_of_nonneg hnum.le
-  rw [Nat.cast_sub hlt'.le, hm, add_sub_cancel, Rat.num_div_den]
+  rw [← Nat.cast_add, Nat.add_sub_of_le (by omega), ← Int.cast_natCast,
+    Int.toNat_of_nonneg hnum.le, Rat.num_div_den]
 
 /-- **Moving finitely many rational points to $0$, $1$ and $\infty$.** Let $T$ be a finite subset
 of $\mathbb{P}^1(\mathbb{Q}) = \mathbb{Q} \cup \{\infty\}$. Then there is a rational function
@@ -162,55 +138,32 @@ theorem exists_isThreePointComposite_image_subset (T : Finset (OnePoint ℚ)) :
     ∃ q, IsThreePointComposite q ∧ ∀ t ∈ T,
       q t = ((0 : ℚ) : OnePoint ℚ) ∨ q t = ((1 : ℚ) : OnePoint ℚ) ∨ q t = ∞ := by
   classical
-  suffices h : ∀ N (T : Finset (OnePoint ℚ)), (T.filter fun x => ¬ IsZeroOneInfty x).card = N →
-      ∃ q, IsThreePointComposite q ∧ ∀ t ∈ T, IsZeroOneInfty (q t) from h _ T rfl
-  intro N
-  induction N using Nat.strong_induction_on with
-  | _ N ih =>
-    intro T hT
-    by_cases hempty : (T.filter fun x => ¬ IsZeroOneInfty x) = ∅
-    · refine ⟨fun x => (1 : GL (Fin 2) ℚ) • x, .smul 1, fun t ht => ?_⟩
-      change IsZeroOneInfty ((1 : GL (Fin 2) ℚ) • t)
-      rw [one_smul]
-      by_contra hn
-      have : t ∈ T.filter fun x => ¬ IsZeroOneInfty x := Finset.mem_filter.2 ⟨ht, hn⟩
-      rw [hempty] at this
-      exact Finset.notMem_empty _ this
-    · obtain ⟨t, ht⟩ := Finset.nonempty_iff_ne_empty.2 hempty
-      have htT := (Finset.mem_filter.1 ht).1
-      have htS := (Finset.mem_filter.1 ht).2
-      obtain ⟨r, rfl⟩ : ∃ r : ℚ, t = r := by
-        cases t with
-        | infty => exact absurd (Or.inr (Or.inr rfl)) htS
-        | coe r => exact ⟨r, rfl⟩
-      have h0 : r ≠ 0 := fun h => htS (Or.inl (by rw [h]))
-      have h1 : r ≠ 1 := fun h => htS (Or.inr (Or.inl (by rw [h])))
-      obtain ⟨g, hg, s, hs0, hs1, hgs⟩ := exists_smul_mem_Ioo h0 h1
-      obtain ⟨m, n, hm, hn, rfl⟩ := exists_eq_div_add hs0 hs1
-      set φ : OnePoint ℚ → OnePoint ℚ := fun x => belyiPolynomialMap m n (g • x) with hφ
-      have hφr : φ r = ((1 : ℚ) : OnePoint ℚ) := by
-        rw [hφ]
-        dsimp only
-        rw [hgs, belyiPolynomialMap, map_some, belyiPolynomial_eval_div m n]
-      have hsub : ((T.image φ).filter fun x => ¬ IsZeroOneInfty x) ⊆
-          ((T.filter fun x => ¬ IsZeroOneInfty x).erase (r : OnePoint ℚ)).image φ := by
-        intro y hy
-        obtain ⟨hyT, hyS⟩ := Finset.mem_filter.1 hy
-        obtain ⟨x, hxT, rfl⟩ := Finset.mem_image.1 hyT
-        refine Finset.mem_image.2 ⟨x, Finset.mem_erase.2 ⟨fun hxr => ?_, ?_⟩, rfl⟩
-        · rw [hxr, hφr] at hyS
-          exact hyS (Or.inr (Or.inl rfl))
-        · refine Finset.mem_filter.2 ⟨hxT, fun hx => hyS ?_⟩
-          exact belyiPolynomialMap_isZeroOneInfty hm hn (hg x hx)
-      have hlt : ((T.image φ).filter fun x => ¬ IsZeroOneInfty x).card < N := by
-        calc _ ≤ (((T.filter fun x => ¬ IsZeroOneInfty x).erase (r : OnePoint ℚ)).image φ).card :=
-              Finset.card_le_card hsub
-          _ ≤ ((T.filter fun x => ¬ IsZeroOneInfty x).erase (r : OnePoint ℚ)).card :=
-              Finset.card_image_le
-          _ < N := by rw [← hT]; exact Finset.card_erase_lt_of_mem ht
-      obtain ⟨q, hq, hqT⟩ := ih _ hlt (T.image φ) rfl
-      refine ⟨q ∘ φ, .comp hq (.comp (.belyi hm hn) (.smul g)), fun x hx => ?_⟩
-      exact hqT _ (Finset.mem_image_of_mem _ hx)
+  let outside (S : Finset (OnePoint ℚ)) := S.filter fun x => ¬ IsZeroOneInfty x
+  induction T using (measure fun S => (outside S).card).wf.induction with
+  | h T ih =>
+    by_cases hT : ∀ t ∈ T, IsZeroOneInfty t
+    · exact ⟨_, .smul 1, by simpa [IsZeroOneInfty] using hT⟩
+    push Not at hT
+    obtain ⟨t, ht, htS⟩ := hT
+    have ht_ne : t ≠ ∞ := fun h => htS (.inr (.inr h))
+    obtain ⟨r, rfl⟩ := ne_infty_iff_exists.mp ht_ne
+    have ⟨h0, h1⟩ : r ≠ 0 ∧ r ≠ 1 := by simpa [IsZeroOneInfty] using htS
+    obtain ⟨g, hg, s, hs0, hs1, hgs⟩ := exists_smul_mem_Ioo h0 h1
+    obtain ⟨m, n, hm, hn, rfl⟩ := exists_eq_div_add hs0 hs1
+    let φ (x : OnePoint ℚ) := belyiPolynomialMap m n (g • x)
+    have hφr : φ r = ((1 : ℚ) : OnePoint ℚ) := by
+      simp [φ, hgs, belyiPolynomialMap, belyiPolynomial_eval_div]
+    have hlt : (outside (T.image φ)).card < (outside T).card := by
+      unfold outside
+      rw [Finset.filter_image]
+      refine lt_of_le_of_lt Finset.card_image_le (Finset.card_lt_card ?_)
+      refine (Finset.ssubset_iff_of_subset ?_).2 ⟨r, Finset.mem_filter.2 ⟨ht, htS⟩, ?_⟩
+      · exact Finset.monotone_filter_right T fun x _ hφx hx =>
+          hφx (belyiPolynomialMap_isZeroOneInfty hm hn (hg x hx))
+      · simp [hφr, IsZeroOneInfty]
+    obtain ⟨q, hq, hqT⟩ := ih (T.image φ) hlt
+    exact ⟨q ∘ φ, .comp hq (.comp (.belyi hm hn) (.smul g)),
+      fun x hx => hqT _ (Finset.mem_image_of_mem _ hx)⟩
 
 end OnePoint
 

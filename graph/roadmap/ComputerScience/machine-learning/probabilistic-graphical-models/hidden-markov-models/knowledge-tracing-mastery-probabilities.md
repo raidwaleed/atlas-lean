@@ -5,24 +5,16 @@ skill. At opportunity $i$, let $K_i\in\{0,1\}$ record mastery before the
 response and let $O_i\in\{0,1\}$ record the response. The value $1$ means
 learned for $K_i$ and correct for $O_i$.
 
-For $p_0,\ell,g,s\in[0,1]$, use the joint path law of the normalized hidden
-Markov model with initial mastery probability $P(K_1=1)=p_0$. In order $0,1$
-for both rows and columns, the transition and emission matrices are
-
-$$
-A=\begin{pmatrix}1-\ell&\ell\\0&1\end{pmatrix},
-\qquad B=\begin{pmatrix}1-g&g\\s&1-s\end{pmatrix}.
-$$
-
-The response is emitted before the learning transition. In state $0$ the
-probability of a correct guess is $g$ and the probability of learning is
-$\ell$. In state $1$ the probability of a slip is $s$ and there is no
-forgetting. Given the state path, responses are independent.
+For $p_0,\ell,g,s\in[0,1]$, take the
+[Bayesian knowledge tracing model](knowledge-tracing-model.md) with initial
+mastery, learning, guess and slip probabilities $p_0,\ell,g,s$, which is
+normalized, and use its joint path law. So $P(K_1=1)=p_0$, each response is
+emitted before the learning transition, and given the state path the responses
+are independent.
 
 In the notation of the linked joint distribution at horizon $j$, the state and
-observation sets are $\{0,1\}$, the initial weights are $\pi(1)=p_0$ and
-$\pi(0)=1-p_0$, the transition and emission weights are the entries of $A$ and
-$B$, and $K_i=z_{i-1}$ and $O_i=x_{i-1}$ for $1\le i\le j+1$.
+observation sets are $\{0,1\}$, and $K_i=z_{i-1}$ and $O_i=x_{i-1}$ for
+$1\le i\le j+1$.
 
 For a history $o_1,\ldots,o_j\in\{0,1\}$, let $H_i$ be the event that the
 first $i$ responses match the history, for $0\le i\le j$, with $H_0$ the sure
@@ -38,6 +30,7 @@ At $j=1$ the prior is $p_0$. No conditional value is assigned to an impossible h
 
 ## Depends on
 
+- [Bayesian knowledge tracing model](knowledge-tracing-model.md)
 - [Hidden Markov model](hmm.md)
 - [Normalized hidden Markov model](../../hidden-markov-and-kalman-laws/observation-likelihood-normalization-for-hidden/normalized.md)
 - [Hidden-path distribution of a normalized hidden Markov model](../../hidden-markov-and-kalman-laws/joint-law-of-a-normalized-hidden-markov-model/path-pmf.md)

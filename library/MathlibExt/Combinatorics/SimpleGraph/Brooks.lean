@@ -799,8 +799,8 @@ private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [Decidable
           exact fun s hs t htS hadj => hno' t htS s hs hadj.symm
         have hsubD : W \ S ⊆ D := by
           have h := subset_of_cut_avoiding G hxy hclosed huD (h2conn x)
-            (W \ S) (by rwa [hW] at hWTsub ⊢) hyWT
-            (by rwa [hW] at hnoB ⊢)
+            (W \ S) (by rw [hW] at hWTsub ⊢; exact hWTsub) hyWT
+            (by rw [hW] at hnoB ⊢; exact hnoB)
           exact h
         have huWT : u ∉ W \ S := fun h => huW (by rw [hW] at h ⊢; exact hWTsub h)
         have hssub : W \ S ⊂ D :=
@@ -921,7 +921,10 @@ private theorem exists_coloring_of_three_le {V : Type*} [Fintype V]
       obtain ⟨S, hSsub, hSne, hcomp, hno⟩ := hz
       exact exists_coloring_of_cut_vertex G k (by omega) hL hdeg z S hSsub hSne hcomp hno
 
-private theorem nonempty_iso_cycleGraph_of_two_regular {V : Type*} [Fintype V]
+/-- **A finite connected graph in which every vertex has degree two is a cycle.** Let `G` be a
+connected simple graph on a finite set of `n` vertices in which every vertex has degree `2`. Then
+`G` is isomorphic to the cycle graph on `n` vertices. -/
+theorem nonempty_iso_cycleGraph_of_two_regular {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (hconn : G.Connected) (hdeg2 : ∀ v, G.degree v = 2) :
     Nonempty (G ≃g SimpleGraph.cycleGraph (Fintype.card V)) := by

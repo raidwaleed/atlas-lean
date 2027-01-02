@@ -30,14 +30,14 @@ private abbrev rows : List Incidence :=
 
 example : check path rows = true := by decide
 
-example : verify (bitEncode path,
-    delimit (bitEncode ([(1, 0), (2, 0)] : List (ℕ × ℕ))) ++ bitEncode rows) = true := by
-  rw [verify, Cslib.Complexity.PolynomialEncoding.FrameLoop.firstFrame_delimit,
-    Cslib.Complexity.PolynomialEncoding.FrameLoop.afterFrame_delimit,
-    raw_eq (bitDecode_bitEncode path) (bitDecode_bitEncode rows), bitDecode_bitEncode,
-    MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.gcCheck,
-    bitDecode_bitEncode, bitDecode_bitEncode]
-  decide
+example : totalColoringDec (bitEncode path) = true := by
+  simp only [totalColoringDec, bitDecode_bitEncode, decide_eq_true_eq]
+  exact check_sound (R := rows) (by decide)
+
+-- The rows cover these lists, but an edge repeats (in either orientation) or is out of range.
+example : check (3, [(0, 1), (0, 1)], 3) rows = false := by decide
+example : check (3, [(0, 1), (1, 0)], 3) rows = false := by decide
+example : check (2, [(0, 1), (2, 1)], 3) rows = false := by decide
 
 -- The middle vertex receives two colors.
 example : check path [((0, 1), 1, 2), ((1, 0), 0, 2), ((2, 1), 0, 1), ((1, 2), 2, 1)] =
@@ -55,6 +55,6 @@ example : check (2, [(0, 1)], 3) [((0, 1), 1, 2), ((1, 0), 1, 2)] = false := by 
 -- No incidence is needed for isolated vertices, but the palette must still be nonempty.
 example : check (2 ^ 100, [], 1) [] = true := by decide
 example : check (0, [], 0) [] = false := by decide
-example : verify ([true], []) = false := by decide
+example : totalColoringDec [true] = false := by rfl
 
 end CSLibExtTest.Complexity.NPComplete.TotalColoringMemNP

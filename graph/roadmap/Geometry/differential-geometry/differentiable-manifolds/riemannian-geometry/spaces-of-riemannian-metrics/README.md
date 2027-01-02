@@ -1,5 +1,8 @@
 # Spaces of Riemannian metrics
 
+Mathematics Subject Classification (MSC2020): 58D17.
+
+- [Ebin slices and geodesics in the space of Riemannian metrics: core results](ebin-slices-and-geodesics-core-results.md)
 - [Existence of Riemannian metrics](riemannian-metric-existence.md)
 - [Coordinate expression of a Riemannian metric](metric-in-coordinates.md)
 - [Pointwise formula for a metric in coordinates](metric-in-coordinates-apply.md)

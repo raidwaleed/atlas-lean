@@ -8,6 +8,7 @@ Mathematics Subject Classification (MSC2020): 28A05.
 
 - [Analytic sets](../measures/analytic-and-universal-measurability/analytic-set.md)
 - [Suslin schemes and their nuclei](../measures/analytic-and-universal-measurability/suslin-scheme-and-nucleus.md)
+- [The Suslin operation](../measures/analytic-and-universal-measurability/suslin-operation.md)
 
 ## Proof depends on
 

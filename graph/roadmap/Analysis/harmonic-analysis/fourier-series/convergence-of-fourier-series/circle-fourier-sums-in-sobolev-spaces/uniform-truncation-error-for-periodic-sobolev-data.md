@@ -25,7 +25,7 @@ Attach completeness of the continuous complex-valued functions on the circle for
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 7](https://www.math.ucdavis.edu/~hunter/book/ch7.pdf#page=12), §7.2, the weighted-coefficient definition and Lemma 7.8, (7.14), printed pp. 159–160; Theorem 7.9, p. 160.
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis*, World Scientific, 2001, Chapter 7, §7.2, the weighted-coefficient definition and Lemma 7.8, (7.14), printed pp. 159–160; Theorem 7.9, p. 160.
 
 ## Related topics
 

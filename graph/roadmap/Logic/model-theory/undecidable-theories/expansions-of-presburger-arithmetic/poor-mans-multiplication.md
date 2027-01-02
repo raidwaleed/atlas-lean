@@ -28,7 +28,7 @@ For $m\ne 0$, Konieczny writes $a\times_m b=c$ when $(m,a,b,c)\in Q$. Whenever t
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over the integers is undecidable even with eleven unknowns and bounded degree](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-z-with-eleven-unknowns.md)
+- [Hilbert's tenth problem over the integers is undecidable even with eleven unknowns and bounded degree](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-integers/h10-over-z-with-eleven-unknowns.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources

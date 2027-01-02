@@ -12,4 +12,4 @@ The law forgets the particular outcome space. Changing a random variable on a nu
 
 ## In Mathlib
 
-- [`ProbabilityTheory.HasGaussianLaw.congr`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Distributions/Gaussian/HasGaussianLaw/Basic.lean#L43 "ProbabilityTheory.HasGaussianLaw.congr"): Transport of Gaussian law across almost-everywhere equality.
+- [`ProbabilityTheory.HasGaussianLaw.congr`](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Probability/Distributions/Gaussian/HasGaussianLaw/Basic.lean#L46 "ProbabilityTheory.HasGaussianLaw.congr"): Transport of Gaussian law across almost-everywhere equality.

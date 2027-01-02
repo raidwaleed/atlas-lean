@@ -73,22 +73,9 @@ private lemma epiComp_desc_zero
     (s₁ : (ShortComplex.mk f₁ g₁ w₁).Splitting) :
     biprod.desc f₁ (f₂ ≫ s₁.s) ≫ (g₁ ≫ g₂) = 0 := by
   apply biprod.hom_ext'
-  · calc biprod.inl ≫ biprod.desc f₁ (f₂ ≫ s₁.s) ≫ (g₁ ≫ g₂)
-        = (biprod.inl ≫ biprod.desc f₁ (f₂ ≫ s₁.s)) ≫ (g₁ ≫ g₂) := by
-          simp only [Category.assoc]
-      _ = f₁ ≫ (g₁ ≫ g₂) := by simp [biprod.inl_desc]
-      _ = (f₁ ≫ g₁) ≫ g₂ := by simp only [Category.assoc]
-      _ = 0 ≫ g₂ := by rw [w₁]
-      _ = 0 := by simp
-      _ = biprod.inl ≫ 0 := by simp
-  · calc biprod.inr ≫ biprod.desc f₁ (f₂ ≫ s₁.s) ≫ (g₁ ≫ g₂)
-        = (biprod.inr ≫ biprod.desc f₁ (f₂ ≫ s₁.s)) ≫ (g₁ ≫ g₂) := by
-          simp only [Category.assoc]
-      _ = (f₂ ≫ s₁.s) ≫ (g₁ ≫ g₂) := by simp [biprod.inr_desc]
-      _ = f₂ ≫ (s₁.s ≫ g₁) ≫ g₂ := by simp only [Category.assoc]
-      _ = f₂ ≫ g₂ := by rw [s₁.s_g]; simp
-      _ = 0 := w₂
-      _ = biprod.inr ≫ 0 := by simp
+  · rw [← Category.assoc, biprod.inl_desc, ← Category.assoc, w₁, zero_comp, comp_zero]
+  · rw [← Category.assoc, biprod.inr_desc, Category.assoc, ← Category.assoc s₁.s,
+      s₁.s_g, Category.id_comp, w₂, comp_zero]
 
 omit [HasZeroObject C] in
 private noncomputable def epiCompSplitting
@@ -103,48 +90,15 @@ private noncomputable def epiCompSplitting
   s := s₂.s ≫ s₁.s
   f_r := by
     apply biprod.hom_ext'
-    · have h_inl_desc : biprod.inl ≫ biprod.desc f₁ (f₂ ≫ s₁.s) = f₁ := by
-        simp [biprod.inl_desc]
-      have h_f₁_lift : f₁ ≫ biprod.lift s₁.r (g₁ ≫ s₂.r) = biprod.inl := by
-        apply biprod.hom_ext
-        · calc (f₁ ≫ biprod.lift s₁.r (g₁ ≫ s₂.r)) ≫ biprod.fst
-              = f₁ ≫ (biprod.lift s₁.r (g₁ ≫ s₂.r) ≫ biprod.fst) := by
-                simp only [Category.assoc]
-            _ = f₁ ≫ s₁.r := by simp [biprod.lift_fst]
-            _ = 𝟙 X₁ := s₁.f_r
-            _ = biprod.inl ≫ biprod.fst := by simp
-        · calc (f₁ ≫ biprod.lift s₁.r (g₁ ≫ s₂.r)) ≫ biprod.snd
-              = f₁ ≫ (g₁ ≫ s₂.r) := by simp only [Category.assoc, biprod.lift_snd]
-            _ = (f₁ ≫ g₁) ≫ s₂.r := by simp only [Category.assoc]
-            _ = 0 ≫ s₂.r := by rw [w₁]
-            _ = 0 := by simp
-            _ = biprod.inl ≫ biprod.snd := by simp
-      calc biprod.inl ≫ biprod.desc f₁ (f₂ ≫ s₁.s) ≫ biprod.lift s₁.r (g₁ ≫ s₂.r)
-          = f₁ ≫ biprod.lift s₁.r (g₁ ≫ s₂.r) := by
-            simp only [← Category.assoc, h_inl_desc]
-        _ = biprod.inl := h_f₁_lift
-        _ = biprod.inl ≫ 𝟙 (X₁ ⊞ X₂) := by simp
-    · have h_inr_desc : biprod.inr ≫ biprod.desc f₁ (f₂ ≫ s₁.s) = f₂ ≫ s₁.s := by
-        simp [biprod.inr_desc]
-      have h_f₂_lift : (f₂ ≫ s₁.s) ≫ biprod.lift s₁.r (g₁ ≫ s₂.r) = biprod.inr := by
-        apply biprod.hom_ext
-        · calc ((f₂ ≫ s₁.s) ≫ biprod.lift s₁.r (g₁ ≫ s₂.r)) ≫ biprod.fst
-              = (f₂ ≫ s₁.s) ≫ s₁.r := by simp only [Category.assoc, biprod.lift_fst]
-            _ = f₂ ≫ (s₁.s ≫ s₁.r) := by simp only [Category.assoc]
-            _ = f₂ ≫ 0 := by rw [s₁.s_r]
-            _ = 0 := by simp
-            _ = biprod.inr ≫ biprod.fst := by simp
-        · calc ((f₂ ≫ s₁.s) ≫ biprod.lift s₁.r (g₁ ≫ s₂.r)) ≫ biprod.snd
-              = (f₂ ≫ s₁.s) ≫ (g₁ ≫ s₂.r) := by simp only [Category.assoc, biprod.lift_snd]
-            _ = f₂ ≫ (s₁.s ≫ g₁) ≫ s₂.r := by simp only [Category.assoc]
-            _ = f₂ ≫ s₂.r := by rw [s₁.s_g]; simp
-            _ = 𝟙 X₂ := s₂.f_r
-            _ = biprod.inr ≫ biprod.snd := by simp
-      calc biprod.inr ≫ biprod.desc f₁ (f₂ ≫ s₁.s) ≫ biprod.lift s₁.r (g₁ ≫ s₂.r)
-          = (f₂ ≫ s₁.s) ≫ biprod.lift s₁.r (g₁ ≫ s₂.r) := by
-            simp only [← Category.assoc, h_inr_desc]
-        _ = biprod.inr := h_f₂_lift
-        _ = biprod.inr ≫ 𝟙 (X₁ ⊞ X₂) := by simp
+    · simp only [← Category.assoc, biprod.inl_desc, Category.comp_id]
+      apply biprod.hom_ext
+      · rw [Category.assoc, biprod.lift_fst, s₁.f_r, biprod.inl_fst]
+      · rw [Category.assoc, biprod.lift_snd, ← Category.assoc, w₁, zero_comp, biprod.inl_snd]
+    · simp only [← Category.assoc, biprod.inr_desc, Category.comp_id]
+      apply biprod.hom_ext
+      · rw [Category.assoc, biprod.lift_fst, Category.assoc, s₁.s_r, comp_zero, biprod.inr_fst]
+      · rw [Category.assoc, biprod.lift_snd, Category.assoc, ← Category.assoc s₁.s,
+          s₁.s_g, Category.id_comp, s₂.f_r, biprod.inr_snd]
   s_g := by
     calc (s₂.s ≫ s₁.s) ≫ (g₁ ≫ g₂)
         = s₂.s ≫ (s₁.s ≫ g₁) ≫ g₂ := by simp only [Category.assoc]
@@ -179,26 +133,9 @@ private lemma splitMono_pushout_comm
     {X' : C} (f' : X ⟶ X') :
     f' ≫ (biprod.inl : X' ⟶ X' ⊞ Z₁) = f ≫ biprod.lift (s₁.r ≫ f') g₁ := by
   apply biprod.hom_ext
-  · calc (f' ≫ biprod.inl) ≫ biprod.fst
-        = f' := by simp only [Category.assoc, biprod.inl_fst, Category.comp_id]
-      _ = 𝟙 X ≫ f' := by simp
-      _ = (f ≫ s₁.r) ≫ f' := by rw [s₁.f_r]
-      _ = f ≫ (s₁.r ≫ f') := by simp only [Category.assoc]
-      _ = f ≫ (biprod.lift (s₁.r ≫ f') g₁ ≫ biprod.fst) := by simp only [biprod.lift_fst]
-      _ = (f ≫ biprod.lift (s₁.r ≫ f') g₁) ≫ biprod.fst := by
-          simp only [← Category.assoc]
-  · calc (f' ≫ biprod.inl) ≫ biprod.snd
-        = 0 := by simp only [Category.assoc, biprod.inl_snd, comp_zero]
-      _ = f ≫ (0 : Y ⟶ Z₁) := by
-          have h : f ≫ (0 : Y ⟶ Z₁) = 0 := by simp
-          exact h.symm
-      _ = f ≫ g₁ := by
-          have h0 : f ≫ (0 : Y ⟶ Z₁) = 0 := by simp
-          calc f ≫ (0 : Y ⟶ Z₁) = 0 := h0
-            _ = f ≫ g₁ := w₁.symm
-      _ = f ≫ (biprod.lift (s₁.r ≫ f') g₁ ≫ biprod.snd) := by simp only [biprod.lift_snd]
-      _ = (f ≫ biprod.lift (s₁.r ≫ f') g₁) ≫ biprod.snd := by
-          simp only [← Category.assoc]
+  · rw [Category.assoc, biprod.inl_fst, Category.comp_id, Category.assoc, biprod.lift_fst,
+      ← Category.assoc, s₁.f_r, Category.id_comp]
+  · simp [w₁]
 
 omit [HasZeroObject C] in
 private noncomputable abbrev splitMono_pushoutCocone
@@ -223,60 +160,21 @@ private noncomputable def splitMono_pushout_isColimit
   intro s
   have hcomm : f' ≫ s.inl = f ≫ s.inr := s.condition
   let l : c.pt ⟶ s.pt := biprod.desc s.inl (s₁.s ≫ s.inr)
-  have hl_inl : c.inl ≫ l = s.inl := by
-    calc c.inl ≫ l = biprod.inl ≫ biprod.desc s.inl (s₁.s ≫ s.inr) := rfl
-      _ = s.inl := by simp only [biprod.inl_desc]
+  have hl_inl : c.inl ≫ l = s.inl := biprod.inl_desc _ _
   have hl_inr : c.inr ≫ l = s.inr := by
-    have h_lift_desc : c.inr ≫ l =
-        (s₁.r ≫ f') ≫ s.inl + g₁ ≫ (s₁.s ≫ s.inr) := by
-      calc c.inr ≫ l
-          = biprod.lift (s₁.r ≫ f') g₁ ≫ biprod.desc s.inl (s₁.s ≫ s.inr) := rfl
-        _ = (s₁.r ≫ f') ≫ s.inl + g₁ ≫ (s₁.s ≫ s.inr) := by rw [biprod.lift_desc]
-    calc c.inr ≫ l
-        = (s₁.r ≫ f') ≫ s.inl + g₁ ≫ (s₁.s ≫ s.inr) := h_lift_desc
-      _ = s₁.r ≫ (f' ≫ s.inl) + g₁ ≫ s₁.s ≫ s.inr := by simp only [Category.assoc]
-      _ = s₁.r ≫ (f ≫ s.inr) + g₁ ≫ s₁.s ≫ s.inr := by rw [hcomm]
-      _ = (s₁.r ≫ f + g₁ ≫ s₁.s) ≫ s.inr := by simp only [Category.assoc, add_comp]
-      _ = s.inr := by rw [s₁.id]; simp
+    change biprod.lift (s₁.r ≫ f') g₁ ≫ biprod.desc s.inl (s₁.s ≫ s.inr) = _
+    rw [biprod.lift_desc, Category.assoc, hcomm, ← Category.assoc, ← Category.assoc,
+      ← add_comp, s₁.id, Category.id_comp]
   refine ⟨l, hl_inl, hl_inr, ?_⟩
   intro m hm_inl hm_inr
-  have h_s_inr' : s₁.s ≫ (splitMono_pushoutCocone s₁ f').inr = biprod.inr := by
-    let inr' : Y ⟶ X' ⊞ Z₁ := (splitMono_pushoutCocone s₁ f').inr
-    have hinr_def : inr' = biprod.lift (s₁.r ≫ f') g₁ := rfl
-    have hpt : (splitMono_pushoutCocone s₁ f').pt = (X' ⊞ Z₁) := rfl
-    apply biprod.hom_ext
-    · calc (s₁.s ≫ inr') ≫ biprod.fst
-          = s₁.s ≫ (inr' ≫ biprod.fst) := by rw [Category.assoc]
-        _ = s₁.s ≫ (s₁.r ≫ f') := by
-            calc s₁.s ≫ (inr' ≫ biprod.fst)
-                = s₁.s ≫ (biprod.lift (s₁.r ≫ f') g₁ ≫ biprod.fst) := by rw [hinr_def]
-              _ = s₁.s ≫ (s₁.r ≫ f') := by simp only [biprod.lift_fst]
-        _ = (s₁.s ≫ s₁.r) ≫ f' := by rw [← Category.assoc]
-        _ = 0 ≫ f' := by rw [s₁.s_r]
-        _ = 0 := by simp
-        _ = biprod.inr ≫ biprod.fst := by simp
-    · calc (s₁.s ≫ inr') ≫ biprod.snd
-          = s₁.s ≫ (inr' ≫ biprod.snd) := by rw [Category.assoc]
-        _ = s₁.s ≫ g₁ := by
-            calc s₁.s ≫ (inr' ≫ biprod.snd)
-                = s₁.s ≫ (biprod.lift (s₁.r ≫ f') g₁ ≫ biprod.snd) := by rw [hinr_def]
-              _ = s₁.s ≫ g₁ := by simp only [biprod.lift_snd]
-        _ = 𝟙 Z₁ := s₁.s_g
-        _ = biprod.inr ≫ biprod.snd := by simp
   have h_s_inr : s₁.s ≫ c.inr = biprod.inr := by
-    dsimp only [c]
-    exact h_s_inr'
+    change s₁.s ≫ biprod.lift (s₁.r ≫ f') g₁ = _
+    apply biprod.hom_ext
+    · rw [Category.assoc, biprod.lift_fst, ← Category.assoc, s₁.s_r, zero_comp, biprod.inr_fst]
+    · rw [Category.assoc, biprod.lift_snd, s₁.s_g, biprod.inr_snd]
   apply biprod.hom_ext'
-  · calc biprod.inl ≫ m
-        = c.inl ≫ m := rfl
-      _ = s.inl := hm_inl
-      _ = c.inl ≫ l := hl_inl.symm
-      _ = biprod.inl ≫ l := rfl
-  · calc biprod.inr ≫ m
-        = (s₁.s ≫ c.inr) ≫ m := congrArg (· ≫ m) h_s_inr.symm
-      _ = s₁.s ≫ (c.inr ≫ m) := by rw [Category.assoc]
-      _ = s₁.s ≫ s.inr := by rw [hm_inr]
-      _ = biprod.inr ≫ l := by simp only [l, biprod.inr_desc]
+  · exact hm_inl.trans hl_inl.symm
+  · rw [← h_s_inr, Category.assoc, Category.assoc, hm_inr, hl_inr]
 
 omit [HasZeroObject C] in
 private lemma splitEpi_pullback_comm
@@ -286,24 +184,9 @@ private lemma splitEpi_pullback_comm
     {Z' : C} (g' : Z' ⟶ Z) :
     (biprod.snd : X₁ ⊞ Z' ⟶ Z') ≫ g' = biprod.desc f₁ (g' ≫ s₁.s) ≫ g₁ := by
   apply biprod.hom_ext'
-  · calc biprod.inl ≫ (biprod.snd : X₁ ⊞ Z' ⟶ Z') ≫ g'
-          = (biprod.inl ≫ biprod.snd) ≫ g' := by rw [Category.assoc]
-        _ = 0 ≫ g' := by rw [biprod.inl_snd]
-        _ = 0 := by simp
-        _ = f₁ ≫ g₁ := w₁.symm
-        _ = (biprod.inl ≫ biprod.desc f₁ (g' ≫ s₁.s)) ≫ g₁ := by
-            simp only [biprod.inl_desc]
-        _ = biprod.inl ≫ biprod.desc f₁ (g' ≫ s₁.s) ≫ g₁ := by
-            rw [← Category.assoc]
-  · calc biprod.inr ≫ (biprod.snd : X₁ ⊞ Z' ⟶ Z') ≫ g'
-          = (biprod.inr ≫ biprod.snd) ≫ g' := by rw [Category.assoc]
-        _ = g' := by simp
-        _ = g' ≫ (s₁.s ≫ g₁) := by rw [s₁.s_g]; simp
-        _ = (g' ≫ s₁.s) ≫ g₁ := by simp only [Category.assoc]
-        _ = (biprod.inr ≫ biprod.desc f₁ (g' ≫ s₁.s)) ≫ g₁ := by
-            simp only [biprod.inr_desc]
-        _ = biprod.inr ≫ biprod.desc f₁ (g' ≫ s₁.s) ≫ g₁ := by
-            rw [← Category.assoc]
+  · simp [w₁]
+  · rw [← Category.assoc, biprod.inr_snd, Category.id_comp, ← Category.assoc,
+      biprod.inr_desc, Category.assoc, s₁.s_g, Category.comp_id]
 
 omit [HasZeroObject C] in
 private noncomputable abbrev splitEpi_pullbackCone
@@ -330,58 +213,20 @@ private noncomputable def splitEpi_pullback_isLimit
   intro t
   have hcomm : t.fst ≫ g' = t.snd ≫ g₁ := t.condition
   let l : t.pt ⟶ c.pt := biprod.lift (t.snd ≫ s₁.r) t.fst
-  have hl_fst : l ≫ c.fst = t.fst := by
-    calc l ≫ c.fst
-        = biprod.lift (t.snd ≫ s₁.r) t.fst ≫ c.fst := rfl
-      _ = biprod.lift (t.snd ≫ s₁.r) t.fst ≫ biprod.snd := by rw [hc_fst]
-      _ = t.fst := by rw [biprod.lift_snd]
+  have hl_fst : l ≫ c.fst = t.fst := by rw [hc_fst, biprod.lift_snd]
   have hl_snd : l ≫ c.snd = t.snd := by
-    calc l ≫ c.snd
-        = biprod.lift (t.snd ≫ s₁.r) t.fst ≫ c.snd := rfl
-      _ = biprod.lift (t.snd ≫ s₁.r) t.fst ≫ biprod.desc f₁ (g' ≫ s₁.s) := by
-          rw [hc_snd]
-      _ = (t.snd ≫ s₁.r) ≫ f₁ + t.fst ≫ (g' ≫ s₁.s) := by
-          rw [biprod.lift_desc]
-      _ = (t.snd ≫ s₁.r) ≫ f₁ + (t.fst ≫ g') ≫ s₁.s := by
-          simp only [Category.assoc]
-      _ = (t.snd ≫ s₁.r) ≫ f₁ + (t.snd ≫ g₁) ≫ s₁.s := by rw [hcomm]
-      _ = t.snd ≫ (s₁.r ≫ f₁) + t.snd ≫ (g₁ ≫ s₁.s) := by
-          simp only [Category.assoc]
-      _ = t.snd ≫ (s₁.r ≫ f₁ + g₁ ≫ s₁.s) := by rw [← comp_add]
-      _ = t.snd := by rw [s₁.id]; simp
+    rw [hc_snd, biprod.lift_desc, ← Category.assoc t.fst, hcomm, Category.assoc,
+      Category.assoc, ← comp_add, s₁.id, Category.comp_id]
   refine ⟨l, hl_fst, hl_snd, ?_⟩
   intro m hm_fst hm_snd
   have h_desc_r : c.snd ≫ s₁.r = (biprod.fst : c.pt ⟶ X₁) := by
+    rw [hc_snd]
     apply biprod.hom_ext'
-    · calc biprod.inl ≫ (c.snd ≫ s₁.r)
-          = f₁ ≫ s₁.r := by simp [hc_snd]
-        _ = 𝟙 X₁ := s₁.f_r
-        _ = biprod.inl ≫ (biprod.fst : c.pt ⟶ X₁) := by simp
-    · calc biprod.inr ≫ (c.snd ≫ s₁.r)
-          = (g' ≫ s₁.s) ≫ s₁.r := by simp [hc_snd]
-        _ = g' ≫ (s₁.s ≫ s₁.r) := by simp only [Category.assoc]
-        _ = g' ≫ 0 := by rw [s₁.s_r]
-        _ = 0 := by simp
-        _ = biprod.inr ≫ (biprod.fst : c.pt ⟶ X₁) := by simp
-  have hl_fst' : l ≫ (biprod.fst : c.pt ⟶ X₁) = t.snd ≫ s₁.r := by
-    calc l ≫ (biprod.fst : c.pt ⟶ X₁)
-        = biprod.lift (t.snd ≫ s₁.r) t.fst ≫ (biprod.fst : c.pt ⟶ X₁) := rfl
-      _ = t.snd ≫ s₁.r := by simp [biprod.lift_fst]
-  have hl_snd' : l ≫ (biprod.snd : c.pt ⟶ Z') = t.fst := by
-    calc l ≫ (biprod.snd : c.pt ⟶ Z')
-        = biprod.lift (t.snd ≫ s₁.r) t.fst ≫ (biprod.snd : c.pt ⟶ Z') := rfl
-      _ = t.fst := by simp [biprod.lift_snd]
+    · rw [← Category.assoc, biprod.inl_desc, s₁.f_r, biprod.inl_fst]
+    · rw [← Category.assoc, biprod.inr_desc, Category.assoc, s₁.s_r, comp_zero, biprod.inr_fst]
   apply biprod.hom_ext
-  · calc m ≫ (biprod.fst : c.pt ⟶ X₁)
-        = m ≫ (c.snd ≫ s₁.r) := by rw [h_desc_r]
-      _ = (m ≫ c.snd) ≫ s₁.r := by simp only [Category.assoc]
-      _ = t.snd ≫ s₁.r := by rw [hm_snd]
-      _ = l ≫ (biprod.fst : c.pt ⟶ X₁) := hl_fst'.symm
-  · calc m ≫ (biprod.snd : c.pt ⟶ Z')
-        = m ≫ c.fst := by rw [hc_fst]
-      _ = t.fst := hm_fst
-      _ = l ≫ c.fst := hl_fst.symm
-      _ = l ≫ (biprod.snd : c.pt ⟶ Z') := by rw [hc_fst]
+  · rw [← h_desc_r, ← Category.assoc, ← Category.assoc, hm_snd, hl_snd]
+  · exact hm_fst.trans hl_fst.symm
 
 end PushoutPullback
 

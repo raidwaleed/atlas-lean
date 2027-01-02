@@ -2,6 +2,9 @@
 
 Monads and comonads, their Eilenberg–Moore and Kleisli categories, monadicity and comonadicity theorems, and algebras and coalgebras of endofunctors.
 
+Mathematics Subject Classification (MSC2020): 18C15.
+
+- [Monads and their algebras: core results](monads-and-their-algebras-core-results.md)
 - [Bar constructions and resolutions of monads](bar-constructions-and-resolutions/README.md)
 - [Idempotent monads, modalities and cohesion](idempotent-monads-and-modalities/README.md)
 - [Comparing monads induced by adjunctions](comparing-monads-induced-by-adjunctions/README.md)

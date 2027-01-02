@@ -140,7 +140,7 @@ private theorem complete {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n, 
     exact (hdeg a).resolve_left ((H.degree_pos_iff_exists_adj a).2 ⟨b, h⟩).ne'
   refine ⟨L, check_iff.2 ⟨hw, ?_, fun e he => ?_⟩, List.filter_sublist⟩
   · induction e using Sym2.ind with
-    | h a b => exact ((hadj a b).1 he).elim List.ne_nil_of_mem List.ne_nil_of_mem
+    | mk a b => exact ((hadj a b).1 he).elim List.ne_nil_of_mem List.ne_nil_of_mem
   · obtain ⟨heE, h₁, h₂, h⟩ := hL.1 he
     exact ⟨heE, h3 h, h3 h.symm⟩
 

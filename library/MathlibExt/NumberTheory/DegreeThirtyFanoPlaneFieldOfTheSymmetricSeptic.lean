@@ -618,7 +618,7 @@ private lemma fixed_base {p : ℕ} [P : Fact p.Prime] (T : Type*) [Field T] [Alg
 private lemma frob (p : ℕ) [Pr : Fact p.Prime] (Good : (ZF (ZMod p)).Separable) (kk : ℕ)
     (exp : ∀ (T : Type) [Field T] [CharP T p], ∀ x : T, hor x = 0 → x ^ (p ^ kk) = x) :
     ∃ g : Gal(L/ℚ),
-      (gact g).support.card =
+      (gact g).supportFinset.card =
           Fintype.card Pt - (Finset.univ.filter (fun x : ZMod p ↦ hor x = 0)).card ∧
         (gact g) ^ kk = 1 := by
   classical
@@ -629,7 +629,7 @@ private lemma frob (p : ℕ) [Pr : Fact p.Prime] (Good : (ZF (ZMod p)).Separable
     ∀ e : Pt ≃ q.rootSet q.SplittingField,
       ∃ h : q.Gal,
         let P := e.symm.permCongr (Gal.galActionHom q q.SplittingField h);
-        P.support.card =
+        P.supportFinset.card =
             Fintype.card Pt - (Finset.univ.filter (fun x : ZMod p ↦ hor x = 0)).card ∧
           P ^ kk = 1
   have A : claim (rat F) := by
@@ -644,7 +644,7 @@ private lemma frob (p : ℕ) [Pr : Fact p.Prime] (Good : (ZF (ZMod p)).Separable
     have root (j : Pt) : hor (v j) = 0 := by
       have b := (mem_rootSet.mp (mem (e j))).2;
       rw [me, hEval] at b; exact b
-    let S := Finset.univ.filter (fun a : ZMod p ↦ hor a = 0); let D := P.supportᶜ;
+    let S := Finset.univ.filter (fun a : ZMod p ↦ hor a = 0); let D := P.supportFinsetᶜ;
     let ρ := algebraMap (ZMod p) T
     have images : S.image ρ = D.image v := by
       ext x; constructor
@@ -660,10 +660,10 @@ private lemma frob (p : ℕ) [Pr : Fact p.Prime] (Good : (ZF (ZMod p)).Separable
         have vj : v j = ρ a := by
           dsimp only [v, j, Function.comp_apply];
           rw [e.apply_symm_apply]; exact hi
-        apply Finset.mem_image.mpr; refine ⟨j, ?_, vj⟩; change j ∈ P.supportᶜ;
+        apply Finset.mem_image.mpr; refine ⟨j, ?_, vj⟩; change j ∈ P.supportFinsetᶜ;
         rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]; apply vi; rw [action, vj];
         exact (fixed_base T _).mpr ⟨a, rfl⟩
-      · intro hx; obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx; change j ∈ P.supportᶜ at hj;
+      · intro hx; obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp hx; change j ∈ P.supportFinsetᶜ at hj;
         rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hj;
         obtain ⟨a, ha⟩ := (fixed_base T _).mp (by rw [← action, hj]);
         apply Finset.mem_image.mpr;
@@ -673,15 +673,15 @@ private lemma frob (p : ℕ) [Pr : Fact p.Prime] (Good : (ZF (ZMod p)).Separable
     rw [Finset.card_image_of_injective _ ρ.injective, Finset.card_image_of_injective _ vi,
       Finset.card_compl] at cards
     refine ⟨h, ?_, ?_⟩
-    · change P.support.card = Fintype.card Pt - S.card;
-      have le := Finset.card_le_univ P.support; omega
+    · change P.supportFinset.card = Fintype.card Pt - S.card;
+      have le := Finset.card_le_univ P.supportFinset; omega
     · change P ^ kk = 1; apply Equiv.ext; intro j; apply vi; rw [pow_action action];
       exact exp T _ (root j)
   have ⟨s, hs⟩ := (show claim f from eq ▸ A) label;
   let _ : IsGalois ℚ L := IsGalois.of_separable_splitting_field zSep;
   obtain ⟨g, hg⟩ := Gal.restrict_surjective f L s; refine ⟨g, ?_⟩;
   change
-    (label.symm.permCongr (Gal.galActionHom f L (Gal.restrict f L g))).support.card = _ ∧
+    (label.symm.permCongr (Gal.galActionHom f L (Gal.restrict f L g))).supportFinset.card = _ ∧
       (label.symm.permCongr (Gal.galActionHom f L (Gal.restrict f L g))) ^ kk = 1;
   rw [hg]; exact hs
 
@@ -694,7 +694,7 @@ private instance primeOrderCycle : Fact (Nat.Prime 7) :=
 private instance primeSwap : Fact (Nat.Prime 191) :=
   ⟨by decide +kernel⟩
 
-private lemma longCycle : ∃ h ∈ gact.range, orderOf h = 7 ∧ h.support.card = 7 := by
+private lemma longCycle : ∃ h ∈ gact.range, orderOf h = 7 ∧ h.supportFinset.card = 7 := by
   have pow (T : Type) [Field T] [CharP T 2] (x : T) (hx : hor x = 0) : x ^ (2 ^ 7) = x := by
     have hp : (2 : T) = 0 := CharP.cast_eq_zero T 2
     have h2 : x ^ 2 = x ^ 2 :=
@@ -729,7 +729,7 @@ private lemma longCycle : ∃ h ∈ gact.range, orderOf h = 7 ∧ h.support.card
         _ = _ := by dsimp only [hor] at hx; linear_combination (x) * hx + (x ^ 5 + x ^ 2) * hp
     exact h128
   obtain ⟨g, H, F⟩ := frob 2 (sepFld _ (by decide +kernel)) 7 pow;
-  have c : (gact g).support.card = 7 := H.trans (by decide +kernel);
+  have c : (gact g).supportFinset.card = 7 := H.trans (by decide +kernel);
   exact
     ⟨_, ⟨g, rfl⟩,
       orderOf_eq_prime F
@@ -746,7 +746,7 @@ private lemma full : gact.range = ⊤ := by
   rw [←
     Equiv.Perm.closure_prime_cycle_swap (σ := y) (τ := t) (by decide)
       (Equiv.Perm.isCycle_of_prime_order'' (by decide) o)
-      ((Finset.card_eq_iff_eq_univ y.support).mp c) T,
+      ((Finset.card_eq_iff_eq_univ y.supportFinset).mp c) T,
     Subgroup.closure_le];
   exact Set.insert_subset (by exact hy) (Set.singleton_subset_iff.mpr ht)
 
@@ -987,9 +987,9 @@ private lemma irrfac2x1 : Irreducible fac2x1 := by
 private lemma irreducible_binary_septic {G : (ZMod 2)[X]} (deg : G.natDegree = 7)
     (h128 : AdjoinRoot.root G ^ 128 = AdjoinRoot.root G) (cop : IsCoprime G (X ^ 2 - X)) :
     Irreducible G := by
-  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by omega),
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime,
     Nat.card_zmod, deg]
-  constructor
+  refine ⟨by omega, ?_, ?_⟩
   · rw [← AdjoinRoot.mk_eq_zero, map_sub, map_pow, AdjoinRoot.mk_X]
     exact sub_eq_zero.mpr h128
   · intro m hm ne
@@ -1218,9 +1218,9 @@ private lemma irreducible_ternary_degree_ten {G : (ZMod 3)[X]} (deg : G.natDegre
     (h59049 : AdjoinRoot.root G ^ 59049 = AdjoinRoot.root G)
     (cop9 : IsCoprime G (X ^ 9 - X)) (cop243 : IsCoprime G (X ^ 243 - X)) :
     Irreducible G := by
-  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime (by omega),
+  rw [Polynomial.irreducible_iff_dvd_X_pow_card_pow_sub_X_and_isCoprime,
     Nat.card_zmod, deg]
-  constructor
+  refine ⟨by omega, ?_, ?_⟩
   · rw [← AdjoinRoot.mk_eq_zero, map_sub, map_pow, AdjoinRoot.mk_X]
     exact sub_eq_zero.mpr h59049
   · intro m hm ne

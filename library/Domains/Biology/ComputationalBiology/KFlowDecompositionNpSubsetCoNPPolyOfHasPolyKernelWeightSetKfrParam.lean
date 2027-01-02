@@ -611,22 +611,14 @@ private theorem isArcWalk_map {V E F : Type*} {tail head : E → V} {o d : V} {g
   simp [List.isChain_map, List.head?_map, List.getLast?_map]
 
 private theorem isArcWalk_congr {V E : Type*} {t₁ h₁ t₂ h₂ : E → V} {o d : V} {l : List E}
-    (h : ∀ x ∈ l, t₁ x = t₂ x ∧ h₁ x = h₂ x) :
-    IsArcWalk t₁ h₁ o d l ↔ IsArcWalk t₂ h₂ o d l := by
-  unfold IsArcWalk
-  constructor
-  · rintro ⟨h0, h1, h2, h3⟩
-    refine ⟨h0, fun e he => ?_, ?_, fun e he => ?_⟩
-    · rw [← (h e (List.mem_of_mem_head? he)).1]; exact h1 e he
-    · refine List.IsChain.imp_of_mem_imp (fun a b ha hb hab => ?_) h2
-      rw [← (h a ha).2, ← (h b hb).1]; exact hab
-    · rw [← (h e (List.mem_of_mem_getLast? he)).2]; exact h3 e he
-  · rintro ⟨h0, h1, h2, h3⟩
-    refine ⟨h0, fun e he => ?_, ?_, fun e he => ?_⟩
-    · rw [(h e (List.mem_of_mem_head? he)).1]; exact h1 e he
-    · refine List.IsChain.imp_of_mem_imp (fun a b ha hb hab => ?_) h2
-      rw [(h a ha).2, (h b hb).1]; exact hab
-    · rw [(h e (List.mem_of_mem_getLast? he)).2]; exact h3 e he
+    (h : ∀ x ∈ l, t₁ x = t₂ x ∧ h₁ x = h₂ x) (hw : IsArcWalk t₁ h₁ o d l) :
+    IsArcWalk t₂ h₂ o d l := by
+  obtain ⟨h0, h1, h2, h3⟩ := hw
+  refine ⟨h0, fun e he => ?_, ?_, fun e he => ?_⟩
+  · rw [← (h e (List.mem_of_mem_head? he)).1]; exact h1 e he
+  · refine List.IsChain.imp_of_mem_imp (fun a b ha hb hab => ?_) h2
+    rw [← (h a ha).2, ← (h b hb).1]; exact hab
+  · rw [← (h e (List.mem_of_mem_getLast? he)).2]; exact h3 e he
 
 private theorem isArcWalk_comp {V W E : Type*} {tail head : E → V} {o d : V} {l : List E}
     (g : V → W)
@@ -678,134 +670,60 @@ private theorem nodup_flatMap_range {f : ℕ → List Lab} (n : ℕ) (g : Lab �
     hab ((hg a (List.mem_range.mp ha) y hy).symm.trans
       (hyz.trans (hg b (List.mem_range.mp hb) z hz)))
 
-private theorem disj_kd {l₁ l₂ : List Lab} (k : ℕ) (h1 : ∀ x ∈ l₁, kd x < k)
-    (h2 : ∀ y ∈ l₂, k ≤ kd y) : ∀ a ∈ l₁, ∀ b ∈ l₂, a ≠ b := fun a ha b hb hab => by
-  have := h1 a ha; have := h2 b hb; rw [hab] at *; omega
+/-- If `l₁` is duplicate-free with all kinds `kd` below `a`, and `l₂` is duplicate-free with all
+kinds in `[a, b)`, where `a ≤ b`, then `l₁ ++ l₂` is duplicate-free with all kinds below `b`. -/
+private theorem nodup_kd_append {l₁ l₂ : List Lab} {a b : ℕ}
+    (h₁ : l₁.Nodup ∧ ∀ x ∈ l₁, kd x < a) (hn : l₂.Nodup)
+    (h₂ : ∀ y ∈ l₂, a ≤ kd y ∧ kd y < b) (hab : a ≤ b) :
+    (l₁ ++ l₂).Nodup ∧ ∀ x ∈ l₁ ++ l₂, kd x < b :=
+  ⟨List.nodup_append.mpr ⟨h₁.1, hn, fun x hx y hy hxy => by
+      have := h₁.2 x hx; have := (h₂ y hy).1; rw [hxy] at *; omega⟩,
+    List.forall_mem_append.mpr
+      ⟨fun x hx => (h₁.2 x hx).trans_le hab, fun y hy => (h₂ y hy).2⟩⟩
 
-private theorem kd_map {f : ℕ → Lab} {k : ℕ} (hf : ∀ x, kd (f x) = k) (n : ℕ) :
-    ∀ y ∈ (List.range n).map f, kd y = k := by
-  intro y hy; obtain ⟨x, _, rfl⟩ := List.mem_map.mp hy; exact hf x
-
-private theorem kd_flatMap {f : ℕ → List Lab} {k : ℕ} (hf : ∀ x, ∀ y ∈ f x, kd y = k) (n : ℕ) :
-    ∀ y ∈ (List.range n).flatMap f, kd y = k := by
-  intro y hy; obtain ⟨x, _, h⟩ := List.mem_flatMap.mp hy; exact hf x y h
-
-private theorem kd_region (j : ℕ) : ∀ y ∈ D.regionLabs j, 4 ≤ kd y ∧ kd y ≤ 9 := by
+private theorem kd_region (j : ℕ) :
+    ∀ y ∈ D.regionLabs j, (4 ≤ kd y ∧ kd y < 10) ∧ rg y = j := by
   intro y hy
   simp only [regionLabs, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
     List.mem_map, List.mem_range, List.mem_flatMap] at hy
   rcases hy with ((( rfl | rfl | rfl) | ⟨_, _, rfl⟩) | ⟨_, _, _, _, rfl⟩) |
-    ⟨_, _, _, _, _, _, rfl⟩ <;> simp [kd]
+    ⟨_, _, _, _, _, _, rfl⟩ <;> simp [kd, rg]
 
 private theorem regionLabs_nodup (j : ℕ) : (D.regionLabs j).Nodup := by
-  unfold regionLabs
-  have k1 := kd_map (f := Lab.conn j) (k := 7) (fun _ => rfl) (D.m j + 1)
-  have k2 := kd_flatMap (f := fun c => (List.range 3).map (Lab.slot j c)) (k := 8)
-    (fun c => kd_map (f := Lab.slot j c) (fun _ => rfl) 3) (D.m j)
-  have k3 : ∀ y ∈ (List.range D.N).flatMap (fun i => [true, false].flatMap fun b =>
-      (List.range ((D.ps j i b).length + 1)).map (Lab.lane j i b)), kd y = 9 := by
-    intro y hy
-    simp only [List.mem_flatMap, List.mem_cons, List.mem_map, List.mem_range] at hy
-    obtain ⟨_, _, _, _, _, _, rfl⟩ := hy; rfl
-  have k0 : ∀ y ∈ [Lab.pre j, Lab.post j, Lab.ret j], kd y < 7 := by simp [kd]
-  refine List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨List.nodup_append.mpr
-    ⟨by simp, nodup_map_range (fun a b h => by cases h; rfl) _,
-      disj_kd 7 k0 (fun y hy => (k1 y hy).ge)⟩,
-    nodup_flatMap_range _ sub (fun c _ => nodup_map_range (fun a b h => by cases h; rfl) _)
-      (fun c _ y hy => ?_), disj_kd 8 ?_ (fun y hy => (k2 y hy).ge)⟩,
-    nodup_flatMap_range _ sub (fun i _ => ?_) (fun i _ y hy => ?_),
-      disj_kd 9 ?_ (fun y hy => (k3 y hy).ge)⟩
-  · simp only [List.mem_map, List.mem_range] at hy; obtain ⟨_, _, rfl⟩ := hy; rfl
-  · intro x hx
-    rcases List.mem_append.mp hx with h | h
-    · have := k0 x h; omega
-    · have := k1 x h; omega
-  · simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
-    refine List.nodup_append.mpr ⟨nodup_map_range (fun a b h => by cases h; rfl) _,
-      nodup_map_range (fun a b h => by cases h; rfl) _, disj_of pol ?_⟩
-    rintro _ h₁ _ h₂
-    obtain ⟨_, _, rfl⟩ := List.mem_map.mp h₁
-    obtain ⟨_, _, rfl⟩ := List.mem_map.mp h₂
-    simp [pol]
-  · simp only [List.mem_flatMap, List.mem_cons, List.mem_map, List.mem_range] at hy
-    obtain ⟨b, _, _, _, rfl⟩ := hy; rfl
-  · intro x hx
-    rcases List.mem_append.mp hx with h | h
-    · rcases List.mem_append.mp h with h | h
-      · have := k0 x h; omega
-      · have := k1 x h; omega
-    · have := k2 x h; omega
+  have s0 : [Lab.pre j, .post j, .ret j].Nodup ∧ ∀ x ∈ [Lab.pre j, .post j, .ret j], kd x < 7 := by
+    simp [kd]
+  have s1 := nodup_kd_append (b := 8) s0
+    (nodup_map_range (f := .conn j) (fun a b h => by cases h; rfl) (D.m j + 1)) (by simp [kd])
+    (by decide)
+  have s2 := nodup_kd_append (b := 9) s1
+    (nodup_flatMap_range (f := fun c => (List.range 3).map (.slot j c)) (D.m j) sub
+      (fun c _ => nodup_map_range (fun a b h => by cases h; rfl) _) (by simp [sub]))
+    (by simp [-List.mem_flatMap, List.forall_mem_flatMap, kd]) (by decide)
+  refine (nodup_kd_append (b := 10) s2 (nodup_flatMap_range _ sub (fun i _ => ?_)
+    (by simp [or_imp, forall_and, sub]))
+    (by simp [-List.mem_flatMap, List.forall_mem_flatMap, or_imp, forall_and, kd]) (by decide)).1
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]
+  refine List.nodup_append.mpr ⟨nodup_map_range (fun a b h => by cases h; rfl) _,
+    nodup_map_range (fun a b h => by cases h; rfl) _, disj_of pol (by simp +contextual [pol])⟩
 
-private theorem labs_nodup' : D.labs.Nodup := by
-  unfold labs
-  have hvu : ((List.range D.N).flatMap fun i => [Lab.startV i, Lab.startU i]).Nodup :=
-    nodup_flatMap_range _ rg (fun _ _ => by simp) (fun i _ y hy => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hy; rcases hy with rfl | rfl <;> rfl)
-  have hvu' : ((List.range D.N).flatMap fun i => [Lab.endV i, Lab.endU i]).Nodup :=
-    nodup_flatMap_range _ rg (fun _ _ => by simp) (fun i _ y hy => by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hy; rcases hy with rfl | rfl <;> rfl)
-  have hrg : ((List.range D.R).flatMap D.regionLabs).Nodup :=
-    nodup_flatMap_range _ rg (fun j _ => D.regionLabs_nodup j) (fun j _ y hy => by
-      simp only [regionLabs, List.mem_append, List.mem_cons, List.not_mem_nil, or_false,
-        List.mem_map, List.mem_range, List.mem_flatMap] at hy
-      rcases hy with ((( rfl | rfl | rfl) | ⟨_, _, rfl⟩) | ⟨_, _, _, _, rfl⟩) |
-        ⟨_, _, _, _, _, _, rfl⟩ <;> rfl)
-  have kq : ∀ y ∈ (List.range D.R).flatMap D.regionLabs, 4 ≤ kd y ∧ kd y ≤ 9 := by
-    intro y hy
-    obtain ⟨j, _, h⟩ := List.mem_flatMap.mp hy
-    exact D.kd_region j y h
-  have ka : ∀ y ∈ (List.range 6).map Lab.startQ, kd y = 1 :=
-    kd_map (f := Lab.startQ) (fun _ => rfl) 6
-  have kb : ∀ y ∈ (List.range D.N).flatMap fun i => [Lab.startV i, Lab.startU i],
-      2 ≤ kd y ∧ kd y ≤ 3 := by
-    intro y hy
-    simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hy
-    obtain ⟨_, _, rfl | rfl⟩ := hy <;> simp [kd]
-  have kc : ∀ y ∈ (List.range 3).map Lab.endP, kd y = 11 :=
-    kd_map (f := Lab.endP) (fun _ => rfl) 3
-  have ke : ∀ y ∈ (List.range D.N).flatMap fun i => [Lab.endV i, Lab.endU i],
-      12 ≤ kd y := by
-    intro y hy
-    simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hy
-    obtain ⟨_, _, rfl | rfl⟩ := hy <;> simp [kd]
-  refine List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨List.nodup_append.mpr
-    ⟨List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨List.nodup_append.mpr
-    ⟨by simp, nodup_map_range (fun a b h => by cases h; rfl) _,
-      disj_kd 1 (by simp [kd]) (fun y hy => (ka y hy).ge)⟩,
-    hvu, disj_kd 2 ?_ (fun y hy => (kb y hy).1)⟩, hrg, disj_kd 4 ?_ (fun y hy => (kq y hy).1)⟩,
-    by simp, disj_kd 10 ?_ (by simp [kd])⟩,
-    nodup_map_range (fun a b h => by cases h; rfl) _, disj_kd 11 ?_ (fun y hy => (kc y hy).ge)⟩,
-    hvu', disj_kd 12 ?_ ke⟩
-  all_goals
-    intro x hx
-    simp only [List.mem_append] at hx
-  · rcases hx with h | h
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-    · have := ka x h; omega
-  · rcases hx with (h | h) | h
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-    · have := ka x h; omega
-    · have := kb x h; omega
-  · rcases hx with ((h | h) | h) | h
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-    · have := ka x h; omega
-    · have := kb x h; omega
-    · have := kq x h; omega
-  · rcases hx with (((h | h) | h) | h) | h
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-    · have := ka x h; omega
-    · have := kb x h; omega
-    · have := kq x h; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-  · rcases hx with ((((h | h) | h) | h) | h) | h
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-    · have := ka x h; omega
-    · have := kb x h; omega
-    · have := kq x h; omega
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at h; subst h; simp [kd]
-    · have := kc x h; omega
-
-private theorem labs_nodup : D.labs.Nodup := D.labs_nodup'
+private theorem labs_nodup : D.labs.Nodup := by
+  have s0 : [Lab.startP].Nodup ∧ ∀ x ∈ [Lab.startP], kd x < 1 := by simp [kd]
+  have s1 := nodup_kd_append (b := 2) s0
+    (nodup_map_range (f := .startQ) (fun a b h => by cases h; rfl) 6) (by simp [kd]) (by decide)
+  have s2 := nodup_kd_append (b := 4) s1
+    (nodup_flatMap_range (f := fun i => [.startV i, .startU i]) D.N rg (by simp) (by simp [rg]))
+    (by simp [-List.mem_flatMap, List.forall_mem_flatMap, kd]) (by decide)
+  have s3 := nodup_kd_append (b := 10) s2
+    (nodup_flatMap_range D.R rg (fun j _ => D.regionLabs_nodup j) fun j _ y hy =>
+      (D.kd_region j y hy).2)
+    (fun y hy => by obtain ⟨j, _, h⟩ := List.mem_flatMap.mp hy; exact (D.kd_region j y h).1)
+    (by decide)
+  have s4 := nodup_kd_append (b := 11) s3 (l₂ := [.endQ]) (by simp) (by simp [kd]) (by decide)
+  have s5 := nodup_kd_append (b := 12) s4
+    (nodup_map_range (f := .endP) (fun a b h => by cases h; rfl) 3) (by simp [kd]) (by decide)
+  exact (nodup_kd_append (b := 14) s5
+    (nodup_flatMap_range (f := fun i => [.endV i, .endU i]) D.N rg (by simp) (by simp [rg]))
+    (by simp [-List.mem_flatMap, List.forall_mem_flatMap, kd]) (by decide)).1
 
 private theorem length_labs_pos : 0 < D.labs.length := by simp [labs]
 
@@ -901,12 +819,13 @@ private theorem length_pids : D.pids.length = 3 * D.N + 8 := by
 private theorem length_wts : D.wts.length = 3 * D.N + 8 := by
   simp [wts, length_pids]
 
+private theorem A_ge (i : ℕ) : 8 ≤ D.A i :=
+  le_trans (by omega) (Nat.le_mul_of_pos_right (D.N + 8) (Nat.pow_pos (by decide)))
+
 private theorem wt_pos (p : PId) : 0 < D.wt p := by
-  have h (i : ℕ) : 2 ≤ D.A i :=
-    le_trans (by omega) (Nat.le_mul_of_pos_right (D.N + 8) (Nat.pow_pos (by decide)))
   cases p with
-  | vee i => have := h i; simp only [wt]; omega
-  | nee i => have := h i; simp only [wt]; omega
+  | vee i => have := D.A_ge i; simp only [wt]; omega
+  | nee i => have := D.A_ge i; simp only [wt]; omega
   | _ => simp [wt]
 
 /-- The composed instance is a yes-instance exactly when its arcs carry a flow decomposition
@@ -997,6 +916,16 @@ private theorem walk_laneSeg (j i : ℕ) (b : Bool) (sl : ℕ → ℕ → ℕ) :
   rw [he] at h1
   exact walk_append_mk h0 h1
 
+/-- An arc `s` from the source to `B 0 i`, one lane of variable `i` in every region, and an arc `e`
+from `B D.R i` to the sink form a walk from the source to the sink. -/
+private theorem walk_lanes {i : ℕ} (β : ℕ → Bool) (sl : ℕ → ℕ → ℕ → ℕ) {s e : Lab}
+    (hs : D.tl s = .src) (hs' : D.hd s = .B 0 i) (he : D.tl e = .B D.R i) (he' : D.hd e = .snk) :
+    IsArcWalk D.tl D.hd .src .snk
+      ([s] ++ (List.range D.R).flatMap (fun j => D.laneSeg j i (β j) (sl j)) ++ [e]) :=
+  walk_append_mk (walk_append_mk (walk_singleton hs hs')
+    (walk_flatMap_range (v := fun j => Vert.B j i) D.R fun j _ => D.walk_laneSeg j i _ _))
+    (walk_singleton he he')
+
 section Routes
 
 variable (js : ℕ) (α : ℕ → Bool)
@@ -1059,10 +988,6 @@ private theorem walk_route (hjs : js < D.R) (p : PId) :
     rw [hR] at a3
     exact walk_append_mk (walk_append_mk (walk_append_mk (walk_append_mk
       (walk_singleton rfl rfl) a1) (D.walk_chainSeg js ch)) a3) (walk_singleton rfl rfl)
-  have lanes (i : ℕ) (bb : ℕ → Bool) (sl : ℕ → ℕ → ℕ → ℕ) :
-      IsArcWalk D.tl D.hd (.B 0 i) (.B D.R i)
-        ((List.range D.R).flatMap fun j => D.laneSeg j i (bb j) (sl j)) :=
-    walk_flatMap_range (v := fun j => Vert.B j i) D.R fun j _ => D.walk_laneSeg j i _ _
   cases p with
   | tau => exact tauLike _
   | tee a =>
@@ -1082,12 +1007,7 @@ private theorem walk_route (hjs : js < D.R) (p : PId) :
       rw [show js + (D.R - js) = D.R by omega] at a2
       exact walk_append_mk (walk_append_mk (walk_append_mk (walk_append_mk
         (walk_singleton rfl rfl) a1) (walk_singleton rfl rfl)) a2) (walk_singleton rfl rfl)
-  | vee i => exact walk_append_mk (walk_append_mk (walk_singleton rfl rfl)
-      (lanes i _ (fun _ _ k => k))) (walk_singleton rfl rfl)
-  | nee i => exact walk_append_mk (walk_append_mk (walk_singleton rfl rfl)
-      (lanes i _ (fun _ _ k => k))) (walk_singleton rfl rfl)
-  | you i => exact walk_append_mk (walk_append_mk (walk_singleton rfl rfl)
-      (lanes i _ (D.detour js α))) (walk_singleton rfl rfl)
+  | vee i | nee i | you i => exact D.walk_lanes _ _ rfl rfl rfl rfl
 
 end Routes
 
@@ -1206,6 +1126,14 @@ private theorem slot_on_lane {j c k i : ℕ} {β : Bool} (hc : c < D.m j)
     rw [← he]
     exact (List.Nodup.idxOf_getElem (D.stage_nodup j c) k hk).symm
 
+/-- For a stage `c < D.m j`, lane `(i, β)` passes slot `k` of stage `c` exactly when stage `c` has
+a literal at `k` and it is `(i, !β)`. -/
+private theorem lane_slot_iff {j c k i : ℕ} {β : Bool} (hc : c < D.m j) :
+    (c ∈ D.ps j i β ∧ k = D.kpos j c i β) ↔
+      ∃ h : k < (D.stage j c).length, (D.stage j c)[k] = (i, !β) :=
+  ⟨fun h => have hk := h.2 ▸ D.kpos_lt (D.mem_ps.mp h.1).2; ⟨hk, (D.slot_on_lane hc hk).mp h⟩,
+    fun ⟨hk, he⟩ => (D.slot_on_lane hc hk).mpr he⟩
+
 end Data
 
 end OrComp
@@ -1271,25 +1199,12 @@ private theorem sum_range_single {n x : ℕ} (f : ℕ → ℕ) (hf : ∀ i < n, 
       split_ifs <;> omega
 
 private theorem sum_range_zero {n : ℕ} (f : ℕ → ℕ) (hf : ∀ i < n, f i = 0) :
-    ((List.range n).map f).sum = 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih (fun i hi => hf i (by omega))]
-    simp [hf n (by omega)]
+    ((List.range n).map f).sum = 0 := List.sum_eq_zero (by simpa using hf)
 
 private theorem sum_ite_eq_range (n x : ℕ) (f : ℕ → ℕ) :
     ((List.range n).map fun i => if x = i then f i else 0).sum = if x < n then f x else 0 := by
   rw [sum_range_single (x := x) _ fun i _ h => by simp [Ne.symm h]]
   simp
-
-private theorem sum_ite_eq_range' (n x : ℕ) (f : ℕ → ℕ) :
-    ((List.range n).map fun i => if i = x then f i else 0).sum = if x < n then f x else 0 := by
-  rw [sum_range_single (x := x) _ fun i _ h => by simp [h]]
-  simp
-
-private theorem A_ge (i : ℕ) : 8 ≤ D.A i :=
-  le_trans (by omega) (Nat.le_mul_of_pos_right (D.N + 8) (Nat.pow_pos (by decide)))
 
 private theorem ld_pre (j : ℕ) (hj : j < D.R) : D.ld js α (.pre j) = 3 := by
   simp only [ld, sum_pids, sum_range7]
@@ -1398,25 +1313,13 @@ private theorem slot_vee {j c k i : ℕ} (hj : j < D.R) (hc : c < D.m j) :
     Lab.slot j c k ∈ D.route js α (.vee i) ↔
       ∃ h : k < (D.stage j c).length, (D.stage j c)[k] = (i, !gam js α j i) := by
   simp only [route, List.mem_append, List.mem_singleton, reduceCtorEq, false_or, or_false,
-    slot_in_lanes, hj, true_and]
-  constructor
-  · rintro ⟨h1, rfl⟩
-    refine ⟨D.kpos_lt ((D.mem_ps.mp h1).2), ?_⟩
-    exact (D.slot_on_lane hc (D.kpos_lt ((D.mem_ps.mp h1).2))).mp ⟨h1, rfl⟩
-  · rintro ⟨hk, he⟩; exact (D.slot_on_lane hc hk).mpr he
+    slot_in_lanes, hj, true_and, D.lane_slot_iff hc]
 
 private theorem slot_nee {j c k i : ℕ} (hj : j < D.R) (hc : c < D.m j) :
     Lab.slot j c k ∈ D.route js α (.nee i) ↔
       ∃ h : k < (D.stage j c).length, (D.stage j c)[k] = (i, gam js α j i) := by
   simp only [route, List.mem_append, List.mem_singleton, reduceCtorEq, false_or, or_false,
-    slot_in_lanes, hj, true_and]
-  constructor
-  · rintro ⟨h1, rfl⟩
-    refine ⟨D.kpos_lt ((D.mem_ps.mp h1).2), ?_⟩
-    have := (D.slot_on_lane hc (D.kpos_lt ((D.mem_ps.mp h1).2))).mp ⟨h1, rfl⟩
-    simpa using this
-  · rintro ⟨hk, he⟩
-    exact (D.slot_on_lane (β := !gam js α j i) hc hk).mpr (by simpa using he)
+    slot_in_lanes, hj, true_and, D.lane_slot_iff hc, Bool.not_not]
 
 private theorem slot_you {j c k i : ℕ} (hj : j < D.R) :
     Lab.slot j c k ∈ D.route js α (.you i) ↔
@@ -1456,9 +1359,7 @@ private theorem slot_heavy {j c k : ℕ} (hj : j < D.R) (hc : c < D.m j) :
     else 0 := by
   by_cases hk : k < (D.stage j c).length
   · obtain ⟨i0, b0, he⟩ : ∃ i0 b0, (D.stage j c)[k] = (i0, b0) := ⟨_, _, rfl⟩
-    have hi0 : i0 < D.N := by
-      have := D.stage_var_lt (he ▸ List.getElem_mem hk)
-      simpa using this
+    have hi0 : i0 < D.N := D.stage_var_lt (he ▸ List.getElem_mem hk)
     rw [List.getD_eq_getElem _ _ hk, he]
     simp only [hk, ↓reduceIte]
     rw [sum_range_single (x := i0) _ (fun i _ hi => by
@@ -1479,16 +1380,10 @@ private theorem slot_you_ne {j c k : ℕ} (hj : j < D.R) (hc : c < D.m j) (hjs :
   have key (i : ℕ) : Lab.slot j c k ∈ D.route js α (.you i) ↔
       ∃ h : k < (D.stage j c).length, (D.stage j c)[k] = (i, false) := by
     rw [D.slot_you js α hj, hd, hg]
-    constructor
-    · rintro ⟨h1, rfl⟩
-      exact ⟨D.kpos_lt ((D.mem_ps.mp h1).2),
-        (D.slot_on_lane hc (D.kpos_lt ((D.mem_ps.mp h1).2))).mp ⟨h1, rfl⟩⟩
-    · rintro ⟨hk, he⟩; exact (D.slot_on_lane (β := true) hc hk).mpr he
+    exact D.lane_slot_iff hc
   by_cases hk : k < (D.stage j c).length
   · obtain ⟨i0, b0, he⟩ : ∃ i0 b0, (D.stage j c)[k] = (i0, b0) := ⟨_, _, rfl⟩
-    have hi0 : i0 < D.N := by
-      have := D.stage_var_lt (he ▸ List.getElem_mem hk)
-      simpa using this
+    have hi0 : i0 < D.N := D.stage_var_lt (he ▸ List.getElem_mem hk)
     rw [sum_range_single (x := i0) _ (fun i _ hi => by simp [key, he, Ne.symm hi])]
     simp [key, he, hk, hi0]
   · rw [sum_range_zero]
@@ -1509,8 +1404,7 @@ private theorem slot_you_eq {c k : ℕ} (hj : js < D.R) (hc : c < D.m js)
   obtain ⟨is, bs, hes⟩ : ∃ is bs, st[ks]'hs.1 = (is, bs) := ⟨_, _, rfl⟩
   have hsat : α is = bs := by
     have := hs.2; rw [List.getD_eq_getElem _ _ hs.1, hes] at this; exact this
-  have his : is < D.N := by
-    have := D.stage_var_lt (hes ▸ List.getElem_mem hs.1); simpa using this
+  have his : is < D.N := D.stage_var_lt (hes ▸ List.getElem_mem hs.1)
   have hgam (i : ℕ) : gam js α js i = α i := by simp [gam]
   -- membership of `(i, α i)` and its position
   have hidx (i : ℕ) (hm : (i, α i) ∈ st) : st.idxOf (i, α i) = ks ↔ i = is := by
@@ -1568,8 +1462,7 @@ private theorem slot_you_eq {c k : ℕ} (hj : js < D.R) (hc : c < D.m js)
     simp [his]
   · by_cases hk : k < st.length
     · obtain ⟨i0, b0, he⟩ : ∃ i0 b0, st[k] = (i0, b0) := ⟨_, _, rfl⟩
-      have hi0 : i0 < D.N := by
-        have := D.stage_var_lt (he ▸ List.getElem_mem hk); simpa using this
+      have hi0 : i0 < D.N := D.stage_var_lt (he ▸ List.getElem_mem hk)
       rw [sum_range_single (x := i0) _ (fun i _ hi => by simp [he, Ne.symm hi])]
       simp only [hi0, ↓reduceIte, List.getD_eq_getElem _ _ hk, he, hk, exists_true_left,
         Prod.mk.injEq, true_and]
@@ -1682,6 +1575,18 @@ private theorem valid_laneSeg {j i : ℕ} {b : Bool} {sl : ℕ → ℕ → ℕ} 
   · refine ⟨hj, D.ps_lt hc, hsl _ _ ?_⟩
     exact lt_of_lt_of_le (D.kpos_lt (D.mem_ps.mp hc).2) (D.stage_length j c)
 
+/-- For a variable `i < D.N` and slot choices `sl` that keep slots below `3`, every arc of a path
+that runs along lanes of `i` between two valid arcs `s` and `e` is valid. -/
+private theorem valid_lanes {i : ℕ} {β : ℕ → Bool} {sl : ℕ → ℕ → ℕ → ℕ} (hi : i < D.N)
+    (hsl : ∀ j c, ∀ k < 3, sl j c k < 3) {s e l : Lab}
+    (hl : l ∈ [s] ++ (List.range D.R).flatMap (fun j => D.laneSeg j i (β j) (sl j)) ++ [e])
+    (hs : D.ValidLab s) (he : D.ValidLab e) : D.ValidLab l := by
+  simp only [List.mem_append, List.mem_singleton, List.mem_flatMap, List.mem_range] at hl
+  rcases hl with (rfl | ⟨j, hj, hl⟩) | rfl
+  · exact hs
+  · exact D.valid_laneSeg hj hi (hsl j) hl
+  · exact he
+
 private theorem kstar_lt3 (hα : ∀ c < D.m js, ∃ l ∈ D.stage js c, α l.1 = l.2) :
     ∀ c < D.m js, D.kstar js α c < 3 := fun c hc =>
   lt_of_lt_of_le (D.kstar_spec js α (hα c hc)).1 (D.stage_length js c)
@@ -1692,43 +1597,27 @@ private theorem valid_route (hjs : js < D.R) (hα : ∀ c < D.m js, ∃ l ∈ D.
   have he1 : ∀ c, D.e1 js α c < 3 := fun c => by unfold e1; split_ifs <;> omega
   have hdet : ∀ j c, ∀ k < 3, D.detour js α j c k < 3 := fun j c k hk => by
     unfold detour e2; split_ifs <;> omega
-  simp only [pids, List.mem_append, List.mem_flatMap, List.mem_range,
-    List.mem_cons, List.not_mem_nil, or_false, List.mem_map] at hp
-  rcases hp with ((rfl | ⟨i, hi, rfl | rfl⟩) | ⟨i, hi, rfl⟩) | ⟨a, ha, rfl⟩
-  · simp only [route, List.mem_append, List.mem_singleton, List.mem_map, List.mem_range] at hl
+  have token {ch : ℕ → ℕ} (hch : ∀ c < D.m js, ch c < 3) (hl : l ∈ [.startP] ++
+      (List.range js).map .pre ++ D.chainSeg js ch ++
+      (List.range (D.R - js - 1)).map (fun d => .post (js + 1 + d)) ++ [.endQ]) :
+      D.ValidLab l := by
+    simp only [List.mem_append, List.mem_singleton, List.mem_map, List.mem_range] at hl
     rcases hl with (((rfl | ⟨j, hj, rfl⟩) | hl) | ⟨d, hd, rfl⟩) | rfl
     · trivial
     · exact (show j < D.R by omega)
-    · exact D.valid_chainSeg hjs hks hl
+    · exact D.valid_chainSeg hjs hch hl
     · exact (show js + 1 + d < D.R by omega)
     · trivial
-  · simp only [route, List.mem_append, List.mem_singleton, List.mem_flatMap,
-      List.mem_range] at hl
-    rcases hl with (rfl | ⟨j, hj, hl⟩) | rfl
-    · exact hi
-    · exact D.valid_laneSeg hj hi (fun _ k hk => hk) hl
-    · exact hi
-  · simp only [route, List.mem_append, List.mem_singleton, List.mem_flatMap,
-      List.mem_range] at hl
-    rcases hl with (rfl | ⟨j, hj, hl⟩) | rfl
-    · exact hi
-    · exact D.valid_laneSeg hj hi (fun _ k hk => hk) hl
-    · exact hi
-  · simp only [route, List.mem_append, List.mem_singleton, List.mem_flatMap,
-      List.mem_range] at hl
-    rcases hl with (rfl | ⟨j, hj, hl⟩) | rfl
-    · exact hi
-    · exact D.valid_laneSeg hj hi (hdet j) hl
-    · exact hi
+  simp only [pids, List.mem_append, List.mem_flatMap, List.mem_range,
+    List.mem_cons, List.not_mem_nil, or_false, List.mem_map] at hp
+  rcases hp with ((rfl | ⟨i, hi, rfl | rfl⟩) | ⟨i, hi, rfl⟩) | ⟨a, ha, rfl⟩
+  · exact token hks hl
+  · exact D.valid_lanes hi (fun _ _ _ hk => hk) hl hi hi
+  · exact D.valid_lanes hi (fun _ _ _ hk => hk) hl hi hi
+  · exact D.valid_lanes hi hdet hl hi hi
   · simp only [route] at hl
     split_ifs at hl with h0 h3
-    · simp only [List.mem_append, List.mem_singleton, List.mem_map, List.mem_range] at hl
-      rcases hl with (((rfl | ⟨j, hj, rfl⟩) | hl) | ⟨d, hd, rfl⟩) | rfl
-      · trivial
-      · exact (show j < D.R by omega)
-      · exact D.valid_chainSeg hjs (fun c _ => he1 c) hl
-      · exact (show js + 1 + d < D.R by omega)
-      · trivial
+    · exact token (fun c _ => he1 c) hl
     · simp only [List.mem_append, List.mem_map, List.mem_range,
         List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with (((rfl | ⟨j, hj, rfl⟩) | ⟨d, hd, rfl | hl⟩)) | rfl
@@ -1767,6 +1656,26 @@ private theorem ld_eq_fl (hjs : js < D.R) (hα : ∀ c < D.m js, ∃ l ∈ D.sta
 
 end Routes
 
+private def sndT (l : Lab) : ℕ := if l ∈ D.labs then (D.tl l).id D else 0
+
+private def sndH (l : Lab) : ℕ := if l ∈ D.labs then (D.hd l).id D else 1
+
+private theorem sndT_lt (l : Lab) : D.sndT l < D.sndH l := by
+  unfold sndT sndH
+  split
+  · rename_i h; exact D.id_lt ((D.mem_labs l).mp h)
+  · omega
+
+private theorem sndIdWalk {L : List Lab} (hw : IsArcWalk D.tl D.hd .src .snk L)
+    (hL : ∀ l ∈ L, l ∈ D.labs) : IsArcWalk D.sndT D.sndH 0 (Vert.snk.id D) L := by
+  have h := isArcWalk_comp (fun v => v.id D) hw
+  refine isArcWalk_congr (fun x hx => ?_) h
+  simp [sndT, sndH, hL x hx]
+
+private theorem sndNodup {L : List Lab} (hw : IsArcWalk D.tl D.hd .src .snk L)
+    (hL : ∀ l ∈ L, l ∈ D.labs) : L.Nodup :=
+  (D.sndIdWalk hw hL).nodup_of_rank (fun v => v) D.sndT_lt
+
 private theorem sum_fin_wts (g : PId → ℕ) (F : Fin D.wts.length → ℕ)
     (hF : ∀ x : Fin D.wts.length, F x =
       D.wt (D.pids[x.1]'(by simpa [wts] using x.2)) * g (D.pids[x.1]'(by simpa [wts] using x.2))) :
@@ -1789,15 +1698,11 @@ private theorem complete {j : ℕ} (hj : j < D.R) (h : D.RegionSat j) :
       (Vert.snk.id D) ((D.route j α (pid x)).map D.idx) := by
     rw [isArcWalk_map]
     have hw := isArcWalk_comp (Vert.id D) (D.walk_route j α hj (pid x))
-    refine (isArcWalk_congr fun l h' => ?_).mp hw
+    refine isArcWalk_congr (fun l h' => ?_) hw
     rw [D.arcTail_eq, D.arcHead_eq, D.lab_idx (hmem x l h')]
     exact ⟨rfl, rfl⟩
-  have hnodup (x : Fin D.wts.length) : (D.route j α (pid x)).Nodup := by
-    have hr : ∀ e : Fin D.arcs.length, (fun v : ℕ => v) (arcTail D.arcs e) <
-        (fun v : ℕ => v) (arcHead D.arcs e) := fun e => by
-      rw [D.arcTail_eq, D.arcHead_eq]
-      exact D.id_lt ((D.mem_labs _).mp (D.lab_mem e))
-    exact (IsArcWalk.nodup_of_rank (fun v : ℕ => v) hr (hwalk x)).of_map _
+  have hnodup (x : Fin D.wts.length) : (D.route j α (pid x)).Nodup :=
+    D.sndNodup (D.walk_route j α hj (pid x)) (hmem x)
   refine (D.kfr_iff).mpr ⟨fun x => (D.route j α (pid x)).map D.idx, hwalk, fun e => ?_⟩
   have hv := (D.mem_labs _).mp (D.lab_mem e)
   rw [← D.ld_eq_fl j α hj hα hv]
@@ -1843,81 +1748,29 @@ private theorem sndFirst {V E : Type*} {tail head : E → V} {o d : V} {L : List
   | nil => exact absurd (hw.1 rfl) hne
   | cons a L => exact ⟨a, by simp, arcWalk_tail_head hw⟩
 
-private theorem sndListRange (f : ℕ → ℕ) (n : ℕ) :
-    ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.map_append, List.sum_append, ih, Finset.sum_range_succ]
-    simp
-
 private theorem sndSumGetD {α : Type*} (F : α → ℕ) (d : α) (L : List α) :
     ∑ j ∈ Finset.range L.length, F (L.getD j d) = (L.map F).sum := by
-  induction L with
-  | nil => simp
-  | cons a L ih =>
-    rw [List.length_cons, Finset.sum_range_succ', List.map_cons, List.sum_cons]
-    simp only [List.getD_cons_succ, List.getD_cons_zero]
-    rw [ih, Nat.add_comm]
-
-private theorem sndPowBound (a : ℕ → ℕ) (n : ℕ) (ha : ∀ i < n, a i ≤ 2) :
-    ∑ i ∈ Finset.range n, a i * 3 ^ i < 3 ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, pow_succ]
-    have h1 := ih fun i hi => ha i (by omega)
-    have h2 : a n * 3 ^ n ≤ 2 * 3 ^ n := Nat.mul_le_mul_right _ (ha n (by omega))
-    omega
+  rw [Finset.sum_range, ← Fin.sum_univ_fun_getElem]
+  simp
 
 private theorem sndDigits (a b : ℕ → ℕ) (n : ℕ) (ha : ∀ i < n, a i ≤ 2) (hb : ∀ i < n, b i ≤ 2)
     (h : ∑ i ∈ Finset.range n, a i * 3 ^ i = ∑ i ∈ Finset.range n, b i * 3 ^ i) :
     ∀ i < n, a i = b i := by
-  induction n with
-  | zero => intro i hi; omega
-  | succ n ih =>
-    rw [Finset.sum_range_succ, Finset.sum_range_succ] at h
-    have hA := sndPowBound a n fun i hi => ha i (by omega)
-    have hB := sndPowBound b n fun i hi => hb i (by omega)
-    have hp : 0 < 3 ^ n := Nat.pow_pos (by omega)
-    have hn : a n = b n := by
-      have e1 : (∑ i ∈ Finset.range n, a i * 3 ^ i + a n * 3 ^ n) / 3 ^ n = a n := by
-        rw [Nat.add_mul_div_right _ _ hp, Nat.div_eq_of_lt hA, Nat.zero_add]
-      have e2 : (∑ i ∈ Finset.range n, b i * 3 ^ i + b n * 3 ^ n) / 3 ^ n = b n := by
-        rw [Nat.add_mul_div_right _ _ hp, Nat.div_eq_of_lt hB, Nat.zero_add]
-      rw [← e1, ← e2, h]
-    rw [hn] at h
-    have h' := Nat.add_right_cancel h
-    intro i hi
-    rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
-    · exact ih (fun i hi => ha i (by omega)) (fun i hi => hb i (by omega)) h' i hi
-    · exact hn
+  have e (f : ℕ → ℕ) (m : ℕ) :
+      Nat.ofDigits 3 ((List.range m).map f) = ∑ i ∈ Finset.range m, f i * 3 ^ i := by
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      simp [List.range_succ, Nat.ofDigits_append, Finset.sum_range_succ, ih, Nat.mul_comm]
+  rw [← e, ← e] at h
+  simpa using Nat.ofDigits_inj_of_len_eq (by decide) (by simp)
+    (by simpa [Nat.lt_succ_iff] using ha) (by simpa [Nat.lt_succ_iff] using hb) h
 
 namespace Data
 
 variable (D : Data)
 
 /-! ## Label walks, ranks and cuts -/
-
-private def sndT (l : Lab) : ℕ := if l ∈ D.labs then (D.tl l).id D else 0
-
-private def sndH (l : Lab) : ℕ := if l ∈ D.labs then (D.hd l).id D else 1
-
-private theorem sndT_lt (l : Lab) : D.sndT l < D.sndH l := by
-  unfold sndT sndH
-  split
-  · rename_i h; exact D.id_lt ((D.mem_labs l).mp h)
-  · omega
-
-private theorem sndIdWalk {L : List Lab} (hw : IsArcWalk D.tl D.hd .src .snk L)
-    (hL : ∀ l ∈ L, l ∈ D.labs) : IsArcWalk D.sndT D.sndH 0 (Vert.snk.id D) L := by
-  have h := isArcWalk_comp (fun v => v.id D) hw
-  refine (isArcWalk_congr fun x hx => ?_).mp h
-  simp [sndT, sndH, hL x hx]
-
-private theorem sndNodup {L : List Lab} (hw : IsArcWalk D.tl D.hd .src .snk L)
-    (hL : ∀ l ∈ L, l ∈ D.labs) : L.Nodup :=
-  (D.sndIdWalk hw hL).nodup_of_rank (fun v => v) D.sndT_lt
 
 /-- The label `l` crosses the cut at `κ`. -/
 private def sndCr (κ : ℕ) (l : Lab) : Prop := (D.tl l).id D < κ ∧ κ ≤ (D.hd l).id D
@@ -1975,37 +1828,19 @@ variable (D : Data)
 
 /-! ## Stages -/
 
-private theorem sndStage_prop (j c : ℕ) : (D.stage j c).Nodup ∧ ((D.stage j c).map Prod.fst).Nodup ∧
-    (D.stage j c).length ≤ 3 ∧ ∀ l ∈ D.stage j c, l.1 < D.N := by
-  unfold stage clean
-  split
-  · rename_i h
-    simp only [good, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
-    exact ⟨List.nodup_dedup _, h.1.1, h.1.2, fun l hl => h.2 l (List.mem_dedup.mp hl)⟩
-  · simp
-
-private theorem sndStageVar {j c i : ℕ} {x y : Bool} (hx : (i, x) ∈ D.stage j c)
-    (hy : (i, y) ∈ D.stage j c) : x = y := by
-  have := List.inj_on_of_nodup_map (D.sndStage_prop j c).2.1 hx hy rfl
-  simpa using this
-
 private theorem sndGetD_mem {j c k : ℕ} (hk : k < (D.stage j c).length) :
     (D.stage j c).getD k (0, false) ∈ D.stage j c := by
   rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
 
 private theorem sndGetD_lt {j c k : ℕ} (hk : k < (D.stage j c).length) :
     ((D.stage j c).getD k (0, false)).1 < D.N :=
-  (D.sndStage_prop j c).2.2.2 _ (D.sndGetD_mem hk)
+  D.stage_var_lt (D.sndGetD_mem hk)
 
 private theorem sndKpos {j c k i : ℕ} {b : Bool} (hk : k < (D.stage j c).length)
     (h : (D.stage j c).getD k (0, false) = (i, !b)) : D.kpos j c i b = k := by
   unfold kpos
   rw [← h, List.getD_eq_getElem _ _ hk]
-  exact List.Nodup.idxOf_getElem (D.sndStage_prop j c).1 _ _
-
-private theorem sndKpos_lt {j c i : ℕ} {b : Bool} (h : (i, !b) ∈ D.stage j c) :
-    D.kpos j c i b < (D.stage j c).length :=
-  List.idxOf_lt_length_of_mem h
+  exact List.Nodup.idxOf_getElem (D.stage_nodup j c) _ _
 
 /-- If stage `c` contains the literal with variable `i` that sits at slot `k`, it is
 `(i, !b)` whenever `c` is on lane `(i, b)`. -/
@@ -2016,7 +1851,7 @@ private theorem sndSlotLit {j c k i : ℕ} {b : Bool} (hk : k < (D.stage j c).le
   have e : (D.stage j c).getD k (0, false) = (i, ((D.stage j c).getD k (0, false)).2) :=
     Prod.ext hv rfl
   rw [e] at hm ⊢
-  rw [D.sndStageVar hm hc]
+  rw [D.stage_var_inj hm hc]
 
 /-! ## Tokens -/
 
@@ -2038,25 +1873,11 @@ private theorem sndDig_le (l : Lab) (i : ℕ) : D.sndDig l i ≤ 2 := by
 private def sndW (i : ℕ) (β : Bool) : List Lab :=
   [.startV i] ++ (List.range D.R).flatMap (fun j => D.laneSeg j i β fun _ k => k) ++ [.endV i]
 
-private theorem sndW_walk (i : ℕ) (β : Bool) : IsArcWalk D.tl D.hd .src .snk (D.sndW i β) := by
-  have lanes : IsArcWalk D.tl D.hd (.B 0 i) (.B D.R i)
-      ((List.range D.R).flatMap fun j => D.laneSeg j i β fun _ k => k) :=
-    walk_flatMap_range (v := fun j => Vert.B j i) D.R fun j _ => D.walk_laneSeg j i _ _
-  exact walk_append_mk (walk_append_mk (walk_singleton rfl rfl) lanes) (walk_singleton rfl rfl)
+private theorem sndW_walk (i : ℕ) (β : Bool) : IsArcWalk D.tl D.hd .src .snk (D.sndW i β) :=
+  D.walk_lanes _ _ rfl rfl rfl rfl
 
-private theorem sndW_valid {i : ℕ} (hi : i < D.N) (β : Bool) : ∀ l ∈ D.sndW i β, l ∈ D.labs := by
-  intro l hl
-  rw [D.mem_labs]
-  simp only [sndW, List.mem_append, List.mem_singleton, List.mem_flatMap, List.mem_range] at hl
-  rcases hl with (rfl | ⟨j, hj, hl⟩) | rfl
-  · exact hi
-  · rcases D.mem_laneSeg.mp hl with ⟨q, hq, rfl⟩ | ⟨c, hc, rfl⟩
-    · exact ⟨hj, hi, hq⟩
-    · have h2 := (D.mem_ps.mp hc)
-      have := D.sndKpos_lt h2.2
-      have := (D.sndStage_prop j c).2.2.1
-      exact ⟨hj, h2.1, by omega⟩
-  · exact hi
+private theorem sndW_valid {i : ℕ} (hi : i < D.N) (β : Bool) : ∀ l ∈ D.sndW i β, l ∈ D.labs :=
+  fun l hl => (D.mem_labs l).mpr (D.valid_lanes hi (fun _ _ _ hk => hk) hl hi hi)
 
 private theorem sndTok_mem {l : Lab} (hl : D.ValidLab l) {i : ℕ} {β : Bool}
     (h : D.sndTok l i β = true) : l ∈ D.sndW i β := by
@@ -2161,16 +1982,6 @@ namespace OrComp
 open Domains.Biology.ComputationalBiology.FlowDecomposition
 open MathlibExt.Combinatorics.Graph.ArcNetwork
 
-private theorem sndSumPairs {α : Type*} (F : α → ℕ) (f g : ℕ → α) (n : ℕ) :
-    (((List.range n).flatMap fun i => [f i, g i]).map F).sum =
-      ∑ i ∈ Finset.range n, (F (f i) + F (g i)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.flatMap_append, List.map_append, List.sum_append, ih,
-      Finset.sum_range_succ]
-    simp
-
 namespace Data
 
 variable (D : Data)
@@ -2243,7 +2054,7 @@ private theorem sndSol_exists (h : weightSetKfrParam D.inst (3 * D.N + 8) = true
     simp only [pp, hj, ↓reduceDIte]
     refine D.sndVertWalk (fun l hl => ?_) ?_
     · obtain ⟨e, _, rfl⟩ := List.mem_map.mp hl; exact D.lab_mem e
-    · refine isArcWalk_map.mpr ((isArcWalk_congr fun x _ => ?_).mp (hwalk ⟨j, hj⟩))
+    · refine isArcWalk_map.mpr (isArcWalk_congr (fun x _ => ?_) (hwalk ⟨j, hj⟩))
       exact ⟨D.arcTail_eq x, D.arcHead_eq x⟩
   have hpp_nodup : ∀ j, (pp j).Nodup := by
     intro j
@@ -2283,11 +2094,8 @@ private theorem sndSol_exists (h : weightSetKfrParam D.inst (3 * D.N + 8) = true
     rw [List.getD_eq_getElem _ _ hj, List.Nodup.idxOf_getElem D.sndPids_nodup]
   rw [e1, e2] at hf
   rw [hf]
-  simp only [pids, List.map_append, List.sum_append, List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil, Nat.add_zero]
-  rw [sndSumPairs]
-  simp only [hcount, wt]
-  omega
+  simp only [sum_pids, hcount, wt]
+  exact (Nat.le_add_right _ _).trans (Nat.le_add_right _ _)
 
 end Data
 
@@ -2305,51 +2113,45 @@ variable (D : Data)
 /-- Weighted token count of a label. -/
 private def sndDd (l : Lab) : ℕ := ∑ i ∈ Finset.range D.N, D.sndDig l i * 3 ^ i
 
-private theorem sndDd_ge {l : Lab} {v : ℕ} (hv : v < D.N) : D.sndDig l v * 3 ^ v ≤ D.sndDd l :=
-  Finset.single_le_sum (f := fun i => D.sndDig l i * 3 ^ i) (fun _ _ => Nat.zero_le _)
-    (Finset.mem_range.mpr hv)
+/-- For a variable `v < D.N`, the scaled weighted token count of `l` is at least `D.A v` times the
+number of tokens of `v` on `l`. -/
+private theorem sndDd_ge {l : Lab} {v : ℕ} (hv : v < D.N) :
+    D.sndDig l v * D.A v ≤ (D.N + 8) * D.sndDd l := by
+  unfold A
+  rw [Nat.mul_left_comm]
+  exact Nat.mul_le_mul_left _ (Finset.single_le_sum (f := fun i => D.sndDig l i * 3 ^ i)
+    (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hv))
+
+private theorem sndDig_slot {j c k : ℕ} (hk : k < (D.stage j c).length) :
+    D.sndDig (.slot j c k) ((D.stage j c).getD k (0, false)).1 = 1 := by
+  simp only [sndDig, sndTok, hk, true_and]
+  generalize (D.stage j c).getD k (0, false) = x
+  obtain ⟨v, p⟩ := x
+  cases p <;> simp
+
+private theorem sndDig_lane (j i : ℕ) (b : Bool) (q : ℕ) : D.sndDig (.lane j i b q) i = 1 := by
+  cases b <;> simp [sndDig, sndTok]
 
 private theorem sndFl_le {l : Lab} (hl : l ∈ D.labs) : D.fl l ≤ (D.N + 8) * D.sndDd l + 7 := by
   have hv := (D.mem_labs l).mp hl
+  have h {i : ℕ} (hi : i < D.N) := D.sndDd_ge (l := l) hi
   cases l with
-  | startV i =>
-    simp only [ValidLab] at hv
-    have h := D.sndDd_ge (l := .startV i) hv
-    simp only [sndDig, sndTok, decide_true, ↓reduceIte] at h
-    simp only [fl, A]
-    have := Nat.mul_le_mul_left (D.N + 8) h
-    have e : (D.N + 8) * ((1 + 1) * 3 ^ i) = 2 * ((D.N + 8) * 3 ^ i) := by ring
-    omega
-  | endV i =>
-    simp only [ValidLab] at hv
-    have h := D.sndDd_ge (l := .endV i) hv
-    simp only [sndDig, sndTok, decide_true, ↓reduceIte] at h
-    simp only [fl, A]
-    have := Nat.mul_le_mul_left (D.N + 8) h
-    have e : (D.N + 8) * ((1 + 1) * 3 ^ i) = 2 * ((D.N + 8) * 3 ^ i) := by ring
+  | startV i | endV i =>
+    have := h hv
+    simp only [sndDig, sndTok, decide_true, ↓reduceIte] at this
+    simp only [fl]
     omega
   | lane j i b q =>
-    simp only [ValidLab] at hv
-    have h := D.sndDd_ge (l := .lane j i b q) hv.2.1
-    have h1 : D.sndDig (.lane j i b q) i = 1 := by cases b <;> simp [sndDig, sndTok]
-    rw [h1, Nat.one_mul] at h
-    simp only [fl, A]
-    have := Nat.mul_le_mul_left (D.N + 8) h
+    have := h hv.2.1
+    rw [D.sndDig_lane] at this
+    simp only [fl]
     omega
   | slot j c k =>
     simp only [fl]
     split
     · rename_i hk
-      have hvN := D.sndGetD_lt hk
-      have h := D.sndDd_ge (l := .slot j c k) hvN
-      have h1 : D.sndDig (.slot j c k) ((D.stage j c).getD k (0, false)).1 = 1 := by
-        simp only [sndDig, sndTok, hk, true_and]
-        generalize (D.stage j c).getD k (0, false) = x
-        obtain ⟨v, p⟩ := x
-        cases p <;> simp
-      rw [h1, Nat.one_mul] at h
-      simp only [A]
-      have := Nat.mul_le_mul_left (D.N + 8) h
+      have := h (D.sndGetD_lt hk)
+      rw [D.sndDig_slot hk] at this
       omega
     · omega
   | _ => simp [fl]
@@ -2369,7 +2171,7 @@ private theorem cnt_le (l : Lab) (i : ℕ) : H.cnt l i ≤ 2 := by
 
 private theorem term_eq (i a b : ℕ) (hb : b ≤ 1) :
     (D.N + 8) * ((a + b) * 3 ^ i) = D.A i * a + (D.A i - 1) * b + b := by
-  have hA : 1 ≤ D.A i := Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
+  have hA := D.A_ge i
   have e : (D.N + 8) * ((a + b) * 3 ^ i) = D.A i * a + D.A i * b := by simp only [A]; ring
   rw [e]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hb with rfl | rfl
@@ -2466,16 +2268,6 @@ namespace Data
 
 variable (D : Data)
 
-private theorem sndDig_slot {j c k : ℕ} (hk : k < (D.stage j c).length) :
-    D.sndDig (.slot j c k) ((D.stage j c).getD k (0, false)).1 = 1 := by
-  simp only [sndDig, sndTok, hk, true_and]
-  generalize (D.stage j c).getD k (0, false) = x
-  obtain ⟨v, p⟩ := x
-  cases p <;> simp
-
-private theorem sndDig_lane (j i : ℕ) (b : Bool) (q : ℕ) : D.sndDig (.lane j i b q) i = 1 := by
-  cases b <;> simp [sndDig, sndTok]
-
 private theorem sndPs_inj {j i : ℕ} {b : Bool} {q q' : ℕ} (hq : q < (D.ps j i b).length)
     (hq' : q' < (D.ps j i b).length) (h : (D.ps j i b).getD q 0 = (D.ps j i b).getD q' 0) :
     q = q' := by
@@ -2506,7 +2298,14 @@ private theorem room {l : Lab} (hl : l ∈ H.W .tau) {i : ℕ} (hi : i < D.N) :
     (Finset.mem_range.mpr hi)
   omega
 
-private theorem A_pos (i : ℕ) : 1 ≤ D.A i := Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
+/-- On an arc `l` of the token path, the flow exceeds `D.A i` times the number of tokens on `l` of a
+variable `i < D.N`. -/
+private theorem tau_room {l : Lab} (hl : l ∈ H.W .tau) {i : ℕ} (hi : i < D.N) :
+    1 + D.sndDig l i * D.A i ≤ D.fl l := by
+  rw [← H.digit (H.valid _ l hl) hi, cnt]
+  have := H.room hl hi
+  have := D.A_ge i
+  split_ifs at * <;> omega
 
 private theorem tauOk {l : Lab} (hl : l ∈ H.W .tau) : H.TauOk l := by
   have hlab := H.valid _ l hl
@@ -2515,50 +2314,15 @@ private theorem tauOk {l : Lab} (hl : l ∈ H.W .tau) : H.TauOk l := by
   simp only [hl, ite_true] at hload
   unfold TauOk
   cases l with
-  | startP => simp
-  | pre j => simp
-  | post j => simp
-  | ret j => simp
-  | conn j c => simp
-  | endQ => simp
-  | startQ a => exfalso; simp only [fl] at hload; omega
-  | startU a => exfalso; simp only [fl] at hload; omega
-  | endP a => exfalso; simp only [fl] at hload; omega
-  | endU a => exfalso; simp only [fl] at hload; omega
-  | startV i =>
-    exfalso
-    simp only [ValidLab] at hv
-    have hd := H.digit hlab hv
-    have r := H.room hl hv
-    have := A_pos (D := D) i
-    unfold cnt at hd
-    simp only [fl] at r
-    by_cases h1 : Lab.startV i ∈ H.W (.vee i) <;> by_cases h2 : Lab.startV i ∈ H.W (.nee i) <;>
-      simp [h1, h2, sndDig, sndTok] at hd r
-    omega
-  | endV i =>
-    exfalso
-    simp only [ValidLab] at hv
-    have hd := H.digit hlab hv
-    have r := H.room hl hv
-    have := A_pos (D := D) i
-    unfold cnt at hd
-    simp only [fl] at r
-    by_cases h1 : Lab.endV i ∈ H.W (.vee i) <;> by_cases h2 : Lab.endV i ∈ H.W (.nee i) <;>
-      simp [h1, h2, sndDig, sndTok] at hd r
+  | startP | pre j | post j | ret j | conn j c | endQ => simp
+  | startQ a | startU a | endP a | endU a => exfalso; simp only [fl] at hload; omega
+  | startV i | endV i =>
+    have r := H.tau_room hl hv
+    simp only [sndDig, sndTok, decide_true, ↓reduceIte, fl] at r
     omega
   | lane j i b q =>
-    exfalso
-    simp only [ValidLab] at hv
-    have hd := H.digit hlab hv.2.1
-    have r := H.room hl hv.2.1
-    have := A_pos (D := D) i
-    rw [D.sndDig_lane] at hd
-    unfold cnt at hd
-    simp only [fl] at r
-    by_cases h1 : Lab.lane j i b q ∈ H.W (.vee i) <;>
-      by_cases h2 : Lab.lane j i b q ∈ H.W (.nee i) <;>
-      simp [h1, h2] at hd r
+    have r := H.tau_room hl hv.2.1
+    simp only [D.sndDig_lane, fl] at r
     omega
   | slot j c k =>
     by_cases hk : k < (D.stage j c).length
@@ -2690,7 +2454,7 @@ private theorem laneStep {i j : ℕ} {b : Bool} (hi : i < D.N) {q : ℕ} (hq : q
     have hm := D.ps_getD_mem hq1
     rw [hps] at hm
     have hb : b' = b := by
-      have := D.sndStageVar (D.mem_ps.mp hm).2 hlit
+      have := D.stage_var_inj (D.mem_ps.mp hm).2 hlit
       simpa using this
     subst hb
     have := D.sndPs_inj hq1 hq hps
@@ -3014,16 +2778,6 @@ private theorem plyA_eq {a : PlyIn} {i : ℕ} (h : i ≤ a.1.length) : plyA a i 
   unfold plyA Data.A plyD
   simp [List.map_const', h]
 
-private theorem ply_clean_lt {N : ℕ} {c : List (ℕ × Bool)} {l : ℕ × Bool} (h : l ∈ clean N c) :
-    l.1 < N := by
-  unfold clean at h
-  split at h
-  · rename_i hg
-    unfold good at hg
-    simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hg
-    exact hg.2 l (List.mem_dedup.1 h)
-  · simp at h
-
 section eqs
 variable (a : PlyIn) (j c k i q : ℕ) (b : Bool)
 
@@ -3055,7 +2809,7 @@ private theorem plySlot_eq : plySlot a j c k = (plyD a).arc (.slot j c k) := by
         ((a.2.getD j []).getD c []) := by
       rw [List.getD_eq_getElem _ _ h]
       exact List.getElem_mem h
-    rw [plyA_eq (Nat.le_of_lt (ply_clean_lt hm))]
+    rw [plyA_eq (Nat.le_of_lt (clean_var_lt hm))]
     rfl
   · have h' : ¬k < ((plyD a).stage j c).length := h
     simp only [h, h', ↓reduceIte]
@@ -3383,8 +3137,7 @@ private theorem mn_mem_vars {φ : MnCNF} {c : List (ℕ × Bool)} (hc : c ∈ φ
 
 private theorem mn_exists_mem_map {α β : Type} {l : List α} {f : α → β} {p : β → Prop} :
     (∃ b ∈ l.map f, p b) ↔ ∃ a ∈ l, p (f a) :=
-  ⟨fun ⟨_, hb, hp⟩ => let ⟨a, ha, e⟩ := List.mem_map.1 hb; ⟨a, ha, e ▸ hp⟩,
-    fun ⟨a, ha, hp⟩ => ⟨f a, List.mem_map_of_mem ha, hp⟩⟩
+  by simp
 
 private theorem mn_rename_sat_iff (i : ℕ × MnCNF) (hw : WellFormed i) :
     (∃ α : ℕ → Bool, ∀ c ∈ mnRename i.2, ∃ l ∈ c, α l.1 = l.2) ↔
@@ -3416,15 +3169,9 @@ private theorem mn_good_rename (N : ℕ) (i : ℕ × MnCNF) (hw : WellFormed i)
   obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hc'
   obtain ⟨hlen, _, hpol⟩ := hw c hc
   set G := fun l : ℕ × Bool => ((mnVars i.2).idxOf l.1, l.2)
-  have hsame : ∃ b, ∀ l ∈ c.map G, l.2 = b := by
-    rcases hpol with h | h
-    · exact ⟨true, fun l hl => by
-        obtain ⟨l0, hl0, rfl⟩ := List.mem_map.mp hl
-        exact h l0 hl0⟩
-    · exact ⟨false, fun l hl => by
-        obtain ⟨l0, hl0, rfl⟩ := List.mem_map.mp hl
-        exact h l0 hl0⟩
-  obtain ⟨b, hb⟩ := hsame
+  obtain ⟨b, hb⟩ : ∃ b, ∀ l ∈ c.map G, l.2 = b :=
+    hpol.elim (fun h => ⟨true, List.forall_mem_map.mpr h⟩)
+      fun h => ⟨false, List.forall_mem_map.mpr h⟩
   have hnd : ((c.map G).dedup.map Prod.fst).Nodup := by
     refine List.Nodup.map_on (fun x hx y hy hxy => ?_) (List.nodup_dedup _)
     exact Prod.ext hxy ((hb x (List.mem_dedup.mp hx)).trans (hb y (List.mem_dedup.mp hy)).symm)

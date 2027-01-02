@@ -92,36 +92,16 @@ private theorem isCubeBase_insert {A : Finset ℕ} {a d : ℕ} {D : Finset ℕ}
       exact (hD e h).2
     · exact (hDD e h e' h' hne).1
 
-/-- Counting the pairs `x < y` of `A` from both ends: twice their number plus `#A` is `#A²`. -/
+/-- For a finite set `A` of naturals, twice the count of pairs `x < y` in `A` plus `#A` is `#A²`. -/
 private theorem two_mul_sum_card_lt_add_card (A : Finset ℕ) :
     2 * ∑ x ∈ A, (A.filter (x < ·)).card + A.card = A.card * A.card := by
-  have hcomm : ∑ x ∈ A, (A.filter (x < ·)).card = ∑ x ∈ A, (A.filter (· < x)).card := by
-    simp only [Finset.card_filter]
-    exact Finset.sum_comm
-  have hsplit : ∀ x ∈ A,
-      (A.filter (x < ·)).card + (A.filter (· < x)).card + 1 = A.card := by
-    intro x hx
-    have h1 := Finset.card_filter_add_card_filter_not (s := A) (fun y => x < y)
-    have h2 : A.filter (fun y => ¬ x < y) = insert x (A.filter (· < x)) := by
-      ext y
-      simp only [Finset.mem_filter, Finset.mem_insert, not_lt]
-      constructor
-      · rintro ⟨hy, hyx⟩
-        rcases hyx.lt_or_eq with h | h
-        · exact Or.inr ⟨hy, h⟩
-        · exact Or.inl h
-      · rintro (rfl | ⟨hy, h⟩)
-        · exact ⟨hx, le_rfl⟩
-        · exact ⟨hy, h.le⟩
-    rw [h2, Finset.card_insert_of_notMem (by simp)] at h1
-    omega
-  calc 2 * ∑ x ∈ A, (A.filter (x < ·)).card + A.card
-      = ∑ x ∈ A, ((A.filter (x < ·)).card + (A.filter (· < x)).card + 1) := by
-        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← hcomm]
-        simp only [Finset.sum_const, smul_eq_mul, mul_one]
-        ring
-    _ = ∑ x ∈ A, A.card := Finset.sum_congr rfl hsplit
-    _ = A.card * A.card := by simp
+  have hpairs : ∑ x ∈ A, (A.filter (x < ·)).card = A.card.choose 2 := by
+    simpa only [Finset.sum_boole, Nat.cast_id, Finset.card_product_filter_lt] using
+      (Finset.sum_product A A fun p => if p.1 < p.2 then (1 : ℕ) else 0).symm
+  have h := Nat.descFactorial_eq_factorial_mul_choose A.card 2
+  rw [Nat.factorial_two, Nat.descFactorial_succ, Nat.descFactorial_one, Nat.mul_comm,
+    Nat.mul_sub_one] at h
+  rw [hpairs, ← h, Nat.sub_add_cancel (Nat.le_mul_self _)]
 
 /-- For `A ⊆ {1, …, M}`, the pairs `x < y` of `A` are counted by their differences
 `y - x ∈ {1, …, M}`. -/
@@ -132,22 +112,13 @@ private theorem card_mul_card_le (M : ℕ) (A : Finset ℕ) (hA : A ⊆ Finset.I
       ∑ x ∈ A, ((Finset.Icc 1 M).filter (x + · ∈ A)).card := by
     simp only [Finset.card_filter]
     exact Finset.sum_comm
-  have h2 : ∀ x ∈ A,
-      (A.filter (x < ·)).card ≤ ((Finset.Icc 1 M).filter (x + · ∈ A)).card := by
-    intro x hx
-    refine Finset.card_le_card_of_injOn (fun y => y - x) (fun y hy => ?_) (fun y hy z hz hyz => ?_)
-    · simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_Icc] at hy ⊢
-      have := Finset.mem_Icc.1 (hA hy.1)
-      refine ⟨⟨by omega, by omega⟩, ?_⟩
-      rw [Nat.add_sub_cancel' hy.2.le]
-      exact hy.1
-    · simp only [Finset.coe_filter, Set.mem_ofPred_eq] at hy hz
-      simp only at hyz
-      omega
-  have h3 := two_mul_sum_card_lt_add_card A
-  have h4 := Finset.sum_le_sum h2
-  rw [h1]
-  omega
+  rw [← two_mul_sum_card_lt_add_card, h1]
+  gcongr 2 * (∑ x ∈ A, ?_) + A.card with x
+  refine Finset.card_le_card_of_surjOn (x + ·) fun y hy => ?_
+  obtain ⟨hy, hxy⟩ := Finset.mem_filter.mp hy
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hxy.le
+  have := (Finset.mem_Icc.mp (hA hy)).2
+  exact ⟨d, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr (by omega), hy⟩, rfl⟩
 
 /-- The cube lemma for the part of a Hilbert cube used here: for all `j`, `q` and `p`, every
 `A ⊆ {1, …, M}` with `M ≤ q * #A` has a cube base with `j` distinct positive differences avoiding
@@ -158,11 +129,7 @@ private theorem exists_isCubeBase (j : ℕ) : ∀ q p : ℕ, ∃ M₀ : ℕ, ∀
   induction j with
   | zero =>
     refine fun q p => ⟨1, fun M hM A hA hq P hP => ?_⟩
-    obtain ⟨a, ha⟩ : A.Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
-      rintro rfl
-      simp only [Finset.card_empty, mul_zero, nonpos_iff_eq_zero] at hq
-      omega
+    obtain ⟨a, ha⟩ := Finset.card_pos.mp (Nat.pos_of_mul_pos_left (hM.trans hq))
     exact ⟨a, ∅, rfl, Finset.disjoint_empty_left _, by simp, ha, by simp, by simp⟩
   | succ j ih =>
     intro q p
@@ -174,42 +141,33 @@ private theorem exists_isCubeBase (j : ℕ) : ∀ q p : ℕ, ∃ M₀ : ℕ, ∀
         M ≤ 4 * q * q * (A.filter (· + d ∈ A)).card := by
       by_contra! h
       set s := A.card
-      set S1 := ∑ d ∈ (Finset.Icc 1 M).filter (· ∉ P), (A.filter (· + d ∈ A)).card
-      set S2 := ∑ d ∈ (Finset.Icc 1 M).filter (fun d => ¬ d ∉ P), (A.filter (· + d ∈ A)).card
-      have hsum : ∑ d ∈ Finset.Icc 1 M, (A.filter (· + d ∈ A)).card = S1 + S2 :=
-        (Finset.sum_filter_add_sum_filter_not _ _ _).symm
+      set S1 := ∑ d ∈ Finset.Icc 1 M \ P, (A.filter (· + d ∈ A)).card
+      set S2 := ∑ d ∈ Finset.Icc 1 M ∩ P, (A.filter (· + d ∈ A)).card
+      have hsum : ∑ d ∈ Finset.Icc 1 M, (A.filter (· + d ∈ A)).card = S2 + S1 :=
+        (Finset.sum_inter_add_sum_sdiff _ _ _).symm
       have hpair := card_mul_card_le M A hA
       have hS1 : 4 * q * q * S1 ≤ M * M := by
         rw [Finset.mul_sum]
-        calc ∑ d ∈ (Finset.Icc 1 M).filter (· ∉ P), 4 * q * q * (A.filter (· + d ∈ A)).card
-            ≤ ∑ d ∈ (Finset.Icc 1 M).filter (· ∉ P), M := by
-              refine Finset.sum_le_sum fun d hd => ?_
-              simp only [Finset.mem_filter] at hd
-              exact (h d hd.1 hd.2).le
-          _ ≤ M * M := by
-              rw [Finset.sum_const, smul_eq_mul]
-              refine Nat.mul_le_mul_right _ ?_
-              calc _ ≤ (Finset.Icc 1 M).card := Finset.card_filter_le _ _
-                _ = M := by simp
+        refine le_trans (Finset.sum_le_card_nsmul _ _ M ?_) ?_
+        · intro d hd
+          obtain ⟨hdM, hdP⟩ := Finset.mem_sdiff.mp hd
+          exact (h d hdM hdP).le
+        · exact Nat.mul_le_mul_right _ ((Finset.card_mono Finset.sdiff_subset).trans (by simp))
       have hS2 : S2 ≤ p * s := by
-        calc S2 ≤ ∑ d ∈ (Finset.Icc 1 M).filter (fun d => ¬ d ∉ P), s :=
-              Finset.sum_le_sum fun d _ => Finset.card_filter_le _ _
-          _ ≤ p * s := by
-              rw [Finset.sum_const, smul_eq_mul]
-              refine Nat.mul_le_mul_right _ (le_trans (Finset.card_le_card fun d hd => ?_) hP)
-              simp only [Finset.mem_filter, not_not] at hd
-              exact hd.2
+        refine le_trans (Finset.sum_le_card_nsmul _ _ s fun _ _ => Finset.card_filter_le _ _) ?_
+        exact Nat.mul_le_mul_right _ ((Finset.card_mono Finset.inter_subset_right).trans hP)
       have hMq : M * M ≤ q * q * (s * s) := by
-        have := Nat.mul_le_mul hq hq
-        nlinarith [this]
-      have hq0 : 0 < q := Nat.pos_of_ne_zero fun h0 => by rw [h0] at hq; omega
-      have hs0 : 0 < s := Nat.pos_of_ne_zero fun h0 => by rw [h0] at hq; omega
+        rw [Nat.mul_mul_mul_comm q]
+        exact Nat.mul_self_le_mul_self hq
+      have hqs : 2 * q * (2 * p + 1) < q * s := hM2.trans hq
+      have hq0 := Nat.pos_of_lt_mul_right hqs
+      have hs0 := Nat.pos_of_lt_mul_left hqs
       have key : (q * q * s) * (2 * s) ≤ (q * q * s) * (4 * (2 * p + 1)) := by
         nlinarith [hpair, hsum, hS1, hS2, hMq]
       have hs_le : 2 * s ≤ 4 * (2 * p + 1) :=
         Nat.le_of_mul_le_mul_left key (by positivity)
-      have : M ≤ q * (2 * (2 * p + 1)) := le_trans hq (Nat.mul_le_mul_left _ (by omega))
-      nlinarith [this, hM2]
+      rw [Nat.mul_comm 2 q, Nat.mul_assoc] at hqs
+      exact hqs.not_ge (Nat.mul_le_mul_left _ (by omega))
     obtain ⟨a, D, hDcard, hDP, hDpos, hcube⟩ := hM₁ M hM1 (A.filter (· + d ∈ A))
       ((Finset.filter_subset _ _).trans hA) hdA (insert d P)
       ((Finset.card_insert_le _ _).trans (by omega))

@@ -6,7 +6,7 @@ Mathematics Subject Classification (MSC2020): 76T06.
 
 ## Depends on
 
-- [Stokes flow past a sphere](../../../stokes-settling-velocity/stokes-flow-past-a-sphere.md)
+- [Stokes flow past a sphere](../../../viscous-flow/stokes-settling-velocity/stokes-flow-past-a-sphere.md)
 - [Thermal fluctuations and momentum feedback in Model H](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/binary-fluid-demixing/model-h.md)
 - [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/allen-cahn-and-cahn-hilliard-energy-dissipation.md)
 
@@ -33,7 +33,7 @@ Search the graph for each of them first, and link a page that states it. Before 
 
 - [Binary-fluid demixing and coarsening](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/binary-fluid-demixing/README.md)
 - [Phase-field gradient flows](../../../../../Analysis/partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/README.md)
-- [Two-phase flow in porous media](../../../two-phase-flow-in-porous-media/README.md)
+- [Two-phase flow in porous media](../../../porous-media/two-phase-flow-in-porous-media/README.md)
 
 ## Sources
 

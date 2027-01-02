@@ -383,8 +383,9 @@ theorem DeligneDatum.exists_finite_cover_isPullback_inEdgeChart_of_finite
     rw [hd'] at hmax
     have := DrinfeldDatum.QuadAway.edgeNondegAt_of_map (π := π)
       (IsScalarTower.toAlgHom 𝒪 B Bp) _ _ _ _ hmax
-    rwa [show Ideal.comap (IsScalarTower.toAlgHom 𝒪 B Bp) (IsLocalRing.maximalIdeal Bp) =
-      𝔭.asIdeal from Localization.AtPrime.under_maximalIdeal (I := 𝔭.asIdeal)] at this
+    rwa [show Ideal.comap (RingHomClass.toRingHom (IsScalarTower.toAlgHom 𝒪 B Bp))
+      (IsLocalRing.maximalIdeal Bp) = 𝔭.asIdeal from
+        Localization.AtPrime.under_maximalIdeal (I := 𝔭.asIdeal)] at this
   choose hsel hhsel using hloc
   let U : PrimeSpectrum B → Set (PrimeSpectrum B) := fun 𝔭 =>
     {𝔮 | (DeligneDatum.pullback π B (hsel 𝔭) d).EdgeNondegAt π 𝔮.asIdeal

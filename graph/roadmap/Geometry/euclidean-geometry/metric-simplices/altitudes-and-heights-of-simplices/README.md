@@ -15,4 +15,4 @@ Work inside the affine span of the simplex, even when the ambient space is large
 
 ## In Mathlib
 
-- [Positivity of the height in positive dimension](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/Altitude.lean#L286 "Affine.Simplex.height_pos")
+- [Positivity of the height in positive dimension](https://github.com/leanprover-community/mathlib4/blob/58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf/Mathlib/Geometry/Euclidean/Altitude.lean#L287 "Affine.Simplex.height_pos")

@@ -16,9 +16,10 @@ public import CSLibExt.Complexity.NPComplete.TotalCompletionTimeWithReleaseTimes
 /-!
 # PARALLEL PROCESSOR TOTAL FLOW TIME: definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.ParallelProcessorTotalFlowTimeWanted` use, moved here from that
-module so that their proofs can import them from `CSLibExt`.
+These definitions are used by the membership in NP, in
+`ParallelProcessorTotalFlowTimeParallelProcessorTotalFlowTimeMemNP`, and by the polynomial-time
+many-one reduction from SAT, in
+`ParallelProcessorTotalFlowTimeSatDecPolyManyOneRedParallelProcessorTotalFlowTime`.
 
 INSTANCE: a set `T` of tasks, a number `m` of identical processors, for each task `t ∈ T` a
 release time `r(t) ∈ ℤ⁺` and a length `l(t) ∈ ℤ⁺`, and a positive integer `K`.

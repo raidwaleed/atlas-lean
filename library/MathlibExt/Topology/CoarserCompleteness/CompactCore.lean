@@ -58,7 +58,7 @@ public theorem algebraic_character {G : Type*} [AddCommGroup G] {x : G} (hx : x 
 private theorem extend_open {G : Type*} [AddCommGroup G] [TopologicalSpace G]
     [IsTopologicalAddGroup G] (W : AddSubgroup G) (hW : IsOpen (W : Set G)) (f : W →ₜ+ T) :
     ∃ g : G →ₜ+ T, ∀ w : W, g w = f w := by
-  obtain ⟨g, hg⟩ := (Module.Baer.of_divisible T).extension_property_addMonoidHom W.subtype
+  obtain ⟨g, hg⟩ := (Module.Baer.of_isDivisibleBy T).extension_property_addMonoidHom W.subtype
     W.subtype_injective f.toAddMonoidHom
   have eq (w : W) : g w = f w := DFunLike.congr_fun hg w
   refine ⟨⟨g, continuous_of_continuousAt_zero g ?_⟩, eq⟩

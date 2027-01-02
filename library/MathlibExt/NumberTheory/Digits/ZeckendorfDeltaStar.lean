@@ -19,8 +19,10 @@ import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionExistsPrefixEqOfL
 /-!
 # Fundamental increments for the Zeckendorf ratio
 
-The weights are geometric. To compare their first terms and bound the numerator of the
-ratio, we estimate finite reversed words before passing to infinite expansions.
+For a periodic Zeckendorf pair with fundamental weights, consider words admissible in the larger
+collection. If such a word has larger-system value `x ≥ Q' 0`, then its ratio strictly increases
+when the numerator is incremented by `Q m` and the base of the denominator by `Q' m`, provided
+`m + 1` is at least the generic exponent.
 -/
 
 namespace MetaMathlibExt
@@ -54,8 +56,12 @@ $(0, 1)$.
 Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
 Theorem 6 and Definition 18. -/
 public structure IsLStarFundamentalSequence (L : List ℕ) (Q : ℕ → ℝ) : Prop where
+  /-- The weights decrease strictly with the digit index. -/
   strictAnti : StrictAnti Q
+  /-- Every weight lies strictly between zero and one. -/
   mem_Ioo : ∀ n, Q n ∈ Set.Ioo (0 : ℝ) 1
+  /-- Every admissible word evaluates in `(0, 1)`, and every point in that interval has exactly
+  one admissible expansion. -/
   bijOn : Set.BijOn (zeckendorfRealEval Q) (lStarCollection L) (Set.Ioo 0 1)
 
 /-- **Fundamental sequences of $E^*$ are positive.** Let $L$ be a list of natural numbers and let
@@ -329,7 +335,8 @@ private theorem rev_max (L : List ℕ) (n : ℕ) :
 
 -- A discrepancy between the two maximal words gives a uniform strict upper bound
 -- for the evaluations of all finite prefixes of the smaller word in the larger system.
-public theorem first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
+/-- The first weight of the larger collection is strictly smaller. -/
+public theorem IsPeriodicZeckendorfPair.first_weight_lt (hp : IsPeriodicZeckendorfPair L L')
     (hQ : IsLStarFundamentalSequence L Q) (hQ' : IsLStarFundamentalSequence L' Q') :
     Q' 0 < Q 0 := by
   have hne : maxLStarBlock L 0 ≠ maxLStarBlock L' 0 := by
@@ -495,7 +502,7 @@ public theorem div_rpow_lt_add_div_add_rpow_of_genericBound {L L' : List ℕ}
   obtain ⟨ha, ha'⟩ := hQ.mem_Ioo 0
   obtain ⟨hb, hb'⟩ := hQ'.mem_Ioo 0
   have hx0 := (hQ'.bijOn.mapsTo hε).1
-  have hba := first_weight_lt hp hQ hQ'
+  have hba := hp.first_weight_lt hQ hQ'
   have hg := Real.logb_pos_of_base_lt_one hb hb' ha ha'
   have hg' : Real.logb (Q' 0) (Q 0) < 1 := by
     rw [Real.logb, div_lt_iff_of_neg (Real.log_neg hb hb'), one_mul]
@@ -548,7 +555,7 @@ public theorem zeckendorfDeltaStar_lt_add_fundamental {L L' : List ℕ}
   · refine div_rpow_lt_add_div_add_rpow_of_genericBound hp hQ hQ' hε hx (hQ'.pos m) (hQ.pos m) ?_
     rw [hQ.eq_pow hp.two_le_length hp.head_ne_zero m,
       hQ'.eq_pow hp.two_le_length' hp.head_ne_zero' m, ← div_pow]
-    exact pow_le_pow_right₀ ((one_lt_div hb).mpr (first_weight_lt hp hQ hQ')).le hm
+    exact pow_le_pow_right₀ ((one_lt_div hb).mpr (hp.first_weight_lt hQ hQ')).le hm
 
 private theorem rev_blocks {L : List ℕ} {x : ℕ → ℕ}
     (h : ∀ b, ∃ k, b ≤ k ∧ x k < maxLStarBlock L b k ∧

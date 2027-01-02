@@ -25,10 +25,6 @@ Here $d(z,S)$ is the infimum of the Euclidean distances from $z$ to points of $S
 - [Limits along a time filter](../../topological-symbolic-dynamics/actions-orbits-and-limit-sets/omega-limit-sets/limits-along-a-time-filter.md)
 - [Eventual entry into open sets containing the omega-limit](../../topological-symbolic-dynamics/actions-orbits-and-limit-sets/omega-limit-sets/eventual-entry-into-open-sets-containing-the-omega-limit.md)
 
-## Expansion
-
-Remaining results: unboundedness of the maximal time interval in direction $\sigma$ and agreement of the sequential limit set with the time-filter omega-limit on that interval.
-
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, author’s preliminary version, §6.3, Lemma 6.7, p. 194.

@@ -8,11 +8,11 @@ Let $N \ge 2$, $h = 1/N$, $I_h = \{h, 2h, \dots, (N - 1)h\}$, and let $C(I_h)$ b
 
 On the two-dimensional mesh of the five-point Laplacian the products $\varphi_m(x)\varphi_n(y)$ are eigenvectors of $-\Delta_h$ with eigenvalues $\lambda_m + \lambda_n \ge 16$, so $\|\Delta_h^{-1}\| \le 1/16$ in the corresponding discrete $L^2$ norm. Part 1 is the identity $\sin m\pi(x + h) - 2 \sin m\pi x + \sin m\pi(x - h) = 2(\cos m\pi h - 1) \sin m\pi x$; the bound $\lambda_1 \ge 8$ holds because $\lambda_1 = 8$ for $N = 2$ and $\lambda_1$ increases with $N$. Orthogonality follows from the symmetry of $D_h^2$ and the distinctness of the eigenvalues.
 
-## Depends on
+## Remarks
+
+The statement uses:
 
 - [Five-point Laplacian](five-point-laplacian.md): for the two-dimensional statement after the numbered parts.
-
-## Proof depends on
 
 ## Related topics
 

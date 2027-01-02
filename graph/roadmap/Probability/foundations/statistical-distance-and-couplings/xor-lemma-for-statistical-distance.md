@@ -14,6 +14,10 @@ $$
 \delta(q_0,q_1) = \delta(p_0,p_1)^k.
 $$
 
+## Proof sketch
+
+Writing $\delta=\delta(p_0,p_1)$ and expanding the parity-restricted averages as $\frac{1}{2^{k}}\sum_b (1 \pm (-1)^{\oplus b})\prod_i p_{b_i}(x_i)$, the difference of the two masses is $2^{-(k-1)}\sum_b (-1)^{\oplus b}\prod_i p_{b_i}(x_i) = 2^{-(k-1)}\prod_i (p_0(x_i) - p_1(x_i))$. Summing absolute values over $x$ factors over coordinates into $2^{-(k-1)}(2\delta)^k$, and halving gives $\delta^k$.
+
 ## Sources
 
 - A. Sahai and S. Vadhan, "A Complete Problem for Statistical Zero Knowledge", Journal of the ACM 50(2), 2003.

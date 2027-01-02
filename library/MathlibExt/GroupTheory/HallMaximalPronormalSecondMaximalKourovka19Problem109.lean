@@ -14,6 +14,7 @@ import Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import Mathlib.Tactic.NormNum.Prime
 import MathlibExt.GroupTheory.DicksonPGL2Wild
+import Mathlib.Algebra.Group.Pointwise.Set.Card
 
 /-!
 # Hall maximal subgroups and pronormal second maximal subgroups (Kourovka Notebook Problem 19.109)

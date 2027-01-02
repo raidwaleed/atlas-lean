@@ -11,18 +11,15 @@ Both arguments of the profiles are positive for $x>ct$. In the region $0<x<ct$, 
 
 Throughout, $u$ is $C^2$ in the open quadrant, and $u,u_x,u_t$ extend continuously to its closure. Initial and boundary data are traces in this sense; this includes the finite corner values used to normalize the profiles.
 
-## Depends on
+## Proof sketch
 
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
+Apply the [chain rule](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md) in the characteristic coordinates $x+ct$ and $x-ct$.
 
-## Proof depends on
+In the coordinates $\xi=x+ct$, $\eta=x-ct$, the pure second derivatives cancel in $u_{tt}-c^2u_{xx}$; the [mixed derivatives agree](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md) and add to give $-4c^2u_{\xi\eta}$ (Ivrii, Proposition 2.4.1, (2.4.2), p. 53).
 
-- [Chain rule for Jacobian matrices](../../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule in the characteristic coordinates $x+ct$ and $x-ct$.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): in the coordinates $\xi=x+ct$, $\eta=x-ct$, the pure second derivatives cancel in $u_{tt}-c^2u_{xx}$; the mixed derivatives agree and add to give $-4c^2u_{\xi\eta}$ (Ivrii, Proposition 2.4.1, (2.4.2), p. 53).
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): a zero derivative along a characteristic coordinate means constancy in that coordinate.
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate the initial velocity, which is $c(F'-G')$ on the positive half-line.
+By the [mean value theorem](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), a zero derivative along a characteristic coordinate means constancy in that coordinate.
+
+[Integrate](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md) the initial velocity, which is $c(F'-G')$ on the positive half-line.
 
 ## Sources
 

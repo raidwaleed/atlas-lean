@@ -35,7 +35,7 @@ Consequences (Corollary 1 and Eq. 11):
 
 The theorem above, with its size factor $\psi$ and the boundary behaviour of $\psi$, is also stated as a first-order expansion along a family of competition strengths $a, b, c$ with $s = 1 - d/b \to 0$ and the other three products of conditions (i)–(iv) of order $s^2$, in [weak-selection fixation probability in a competitive Lotka–Volterra diffusion](fixation-prob-weak-selection.md).
 
-## Expansion
+## Proof sketch
 
 The proof substitutes the ansatz into the transformed generator; under the stated smallness conditions all terms of second order in the perturbation drop out, the $p$- and $z$-dependence separate, and the remaining equation for $\psi$ is Eq. (10), a linear ODE in $z$ alone. Lemma 1 follows Lambert's argument for the logistic branching process: the substitution $h = -\psi'/\psi$ turns the homogeneous equation into a Riccati equation with a unique non-negative solution $h$, and variation of constants, with the two boundary behaviours fixing the free constants, gives $\psi$ as an iterated integral with positive integrand (Eq. 31). The equilibrium frequency follows from equating the two per-capita growth rates, $x/a + y/b = x/c + y/d$, which gives $y^*/x^* = \frac{bd}{ac}\cdot\frac{c-a}{b-d}$. Unlike Moran-type models with constant size, here neither type can grow without bound and both eventually go extinct, so fixation is defined by which type survives the other.
 

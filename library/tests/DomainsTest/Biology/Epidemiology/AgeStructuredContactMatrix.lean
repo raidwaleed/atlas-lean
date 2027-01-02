@@ -263,7 +263,7 @@ private theorem one_le_spectralRadius_swap :
   have hne : spectralRadius ℂ M ≠ ⊤ := by
     let _ : NormedRing (Matrix (Fin 2) (Fin 2) ℂ) := Matrix.linftyOpNormedRing
     let _ : NormedAlgebra ℂ (Matrix (Fin 2) (Fin 2) ℂ) := Matrix.linftyOpNormedAlgebra
-    exact ne_top_of_le_ne_top ENNReal.coe_ne_top (spectralRadius_le_nnNorm M)
+    exact ne_top_of_le_ne_top eNorm_ne_top (spectralRadius_le_eNorm ℂ M)
   rw [nnNorm_one, ENNReal.coe_one] at hle
   simpa using ENNReal.toReal_mono hne hle
 

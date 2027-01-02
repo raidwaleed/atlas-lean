@@ -39,6 +39,10 @@ The source's claims beyond the statement above. The source's May 2016 update cla
 
 None.
 
+## Proof sketch
+
+From the source's proof of Theorem 3 (arXiv:1108.2414v6, terms D and E, pp. 19–21, and the remark after Corollary 4, p. 22). Two terms of the estimate for the mean-square error give the rate. Averaging over the neurons within each population gives errors of order $1/N_\gamma$, and their average over the populations is of order $\epsilon(N)$. Replacing $\int_\Gamma\cdot\,d\lambda$ by the empirical average over the population locations gives a Monte Carlo error of order $1/P(N)$.
+
 ## Sources
 
 - Jonathan Touboul, "Propagation of chaos in neural fields", *The Annals of Applied Probability* 24 (2014), 1298–1328, <https://doi.org/10.1214/13-aap950>. Preprint version: arXiv:1108.2414 (2011), Section 1 (network equations, neural field limit, (H1)–(H5)), Theorem 3, <https://doi.org/10.48550/arXiv.1108.2414>.

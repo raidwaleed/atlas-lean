@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.RobinCriterion.ErrorTransform
 public import MathlibExt.NumberTheory.RobinCriterion.TaylorTail
+import Mathlib.Analysis.Analytic.IsolatedZeros
 
 /-!
 # The complex transform of the weighted Chebyshev error

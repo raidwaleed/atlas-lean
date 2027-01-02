@@ -162,7 +162,9 @@ private theorem succGateInfo_eq {C : List SCVGate} {n i : ℕ} {t : ℕ × ℕ �
     (h : describe t n <:+ scvCircuitEval C (scvBitsOf i n) n) : succGateInfo C n i = t := by
   obtain ⟨l, hl⟩ := h
   have hd : succDesc C n i = describe t n := by
-    rw [succDesc, scvCircuitOutputs, ← hl, List.length_append, length_describe,
+    rw [succDesc, scvCircuitOutputs, ← hl]
+    dsimp only
+    rw [List.length_append, length_describe,
       Nat.add_sub_cancel]
     exact List.drop_left
   have e₁ : (describe t n).take 3 = scvBitsOf t.1 3 := List.take_left' (by simp)
@@ -171,7 +173,9 @@ private theorem succGateInfo_eq {C : List SCVGate} {n i : ℕ} {t : ℕ × ℕ �
   have e₃ : (describe t n).drop (3 + n) = scvBitsOf t.2.2 n := by
     rw [← List.drop_drop, e₂]
     exact List.drop_left' (by simp)
-  rw [succGateInfo, hd, e₁, e₂, e₃, List.take_left' (by simp), scvBitsToNum_scvBitsOf,
+  rw [succGateInfo, hd]
+  dsimp only
+  rw [e₁, e₂, e₃, List.take_left' (by simp), scvBitsToNum_scvBitsOf,
     scvBitsToNum_scvBitsOf, scvBitsToNum_scvBitsOf, Nat.mod_eq_of_lt (show t.1 < 2 ^ 3 from h₁),
     Nat.mod_eq_of_lt h₂, Nat.mod_eq_of_lt h₃]
 

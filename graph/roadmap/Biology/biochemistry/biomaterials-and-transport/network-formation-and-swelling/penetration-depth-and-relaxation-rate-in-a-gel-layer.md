@@ -22,6 +22,12 @@ $$
 
 For the **nonlinear** problem, suppose a classical solution exists for all $t>0$ with $C_0\le C\le C_1$. Assume $C,C_z,C_{zz},C_t$ are continuous up to both faces for positive times, and $C$ extends continuously to $t=0$ with value $C_0$ for $0<z\le L$. No continuity at $(0,0)$ is required.
 
+For $t>0$ this solution has chemical potential $\mu=g'(C)-v\sigma/(ab)$ and nominal solvent flux $J_3=-A(C)C_z$ throughout the layer. Its concentration satisfies the scalar solvent balance and chemical boundary conditions
+
+$$
+C_t=(A(C)C_z)_z,\qquad C(0,t)=C_1,\qquad C_z(L,t)=0.
+$$
+
 For each $C_0<q<C_1$, let $r_q$ be the unique positive number satisfying
 
 $$
@@ -64,8 +70,8 @@ $$
 
 ## Expansion
 
-The remaining prerequisites are the scalar solvent balance at fixed nominal stress and a comparison principle for uniformly parabolic equations on an interval with upper limits at the initial corners.
+The remaining prerequisite is a comparison principle for uniformly parabolic equations on an interval with upper limits at the initial corners.
 
 ## Sources
 
-- [Coupled solvent diffusion and large deformation of a gel](coupled-diffusion-and-large-deformation-of-a-gel.md) for the model equations and conventions of Hong, Zhao, Zhou and Suo (not read; unverified). The linearization, penetration bounds and relaxation rate are derived here.
+- [Coupled solvent diffusion and large deformation of a gel](coupled-diffusion-and-large-deformation-of-a-gel.md) for the model equations and conventions of Hong, Zhao, Zhou and Suo (not read; unverified). The scalar solvent balance, linearization, penetration bounds and relaxation rate are derived here.

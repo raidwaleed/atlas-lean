@@ -2,6 +2,9 @@
 
 Free presentations of categories extended by relative arrows and their new generators, path categories of quivers, quivers recovered from arrow families, and path categories of filtered colimits of quivers.
 
+Mathematics Subject Classification (MSC2020): 18A10.
+
+- [Quivers, diagram schemes and free categories: core results](quivers-diagram-schemes-and-free-core-results.md)
 - [Relative Generators Evaluation](eval-reduce.md)
 - [Path categories of filtered colimits of quivers with injective transitions](fixed-label-path-filtered-colimit/README.md)
 - [Maps of quiver paths induced by maps of arrow families](fixed-label-path-maps/README.md)
